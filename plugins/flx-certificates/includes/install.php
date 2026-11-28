@@ -265,9 +265,16 @@ function flxs_install_roles() {
 	if ( ! $role ) {
 		$role = add_role(
 			'flxs_personel',
-			'Sertifika Personeli',
+			'Certificate Staff',
 			array( 'read' => true, 'flxs_use' => true )
 		);
+	}
+	// 2.4.3: the stored name is English (shown in the user's language); the old Turkish name is renamed once.
+	$wp_roles = wp_roles();
+	if ( isset( $wp_roles->roles['flxs_personel'] ) && 'Sertifika Personeli' === $wp_roles->roles['flxs_personel']['name'] ) {
+		$wp_roles->roles['flxs_personel']['name'] = 'Certificate Staff';
+		$wp_roles->role_names['flxs_personel']    = 'Certificate Staff';
+		update_option( $wp_roles->role_key, $wp_roles->roles );
 	}
 	if ( $role ) {
 		$role->add_cap( 'read' );
@@ -398,4 +405,17 @@ add_filter(
 	},
 	99,
 	2
+);
+
+/** Role name shown in the user's language. */
+add_filter(
+	'gettext_with_context',
+	function ( $translation, $text, $context, $domain ) {
+		if ( 'User role' === $context && 'default' === $domain && ( 'Certificate Staff' === $text || 'Sertifika Personeli' === $text ) ) {
+			return __( 'Certificate Staff', 'flx-certificates' );
+		}
+		return $translation;
+	},
+	10,
+	4
 );
