@@ -6013,3 +6013,67 @@ msgid "The donor gave the proxy consent (phone, face to face) for %d item"
 msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Just arrived"
+msgstr ""
+
+msgid "Search in this column"
+msgstr ""
+
+msgid "Fold the column"
+msgstr ""
+
+msgid "Show the column"
+msgstr ""
+
+msgid "Search in %s…"
+msgstr ""
+
+msgid "Searching…"
+msgstr ""
+
+msgid "No match"
+msgstr ""
+
+msgid "No file"
+msgstr ""
+
+msgid "Agreed price"
+msgstr ""
+
+msgid "by type"
+msgstr ""
+
+msgid "Price paid to %s"
+msgstr ""
+
+msgid "Agreed price of each type"
+msgstr ""
+
+msgid "No agreement"
+msgstr ""
+
+msgid "Agreed: %s"
+msgstr ""
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr ""
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr ""
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr ""
+
+msgid "Enter a valid price and currency."
+msgstr ""
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] ""
+msgstr[1] ""

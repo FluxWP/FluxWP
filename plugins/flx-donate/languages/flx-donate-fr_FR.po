@@ -6270,3 +6270,67 @@ msgid "The donor gave the proxy consent (phone, face to face) for %d item"
 msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
 msgstr[0] "Le donateur a donné son consentement de procuration pour %d éléments (téléphone, en personne)"
 msgstr[1] "Le donateur a donné son consentement de procuration pour %d éléments (téléphone, en personne)"
+
+msgid "Just arrived"
+msgstr "Arrivés à l'instant"
+
+msgid "Search in this column"
+msgstr "Rechercher dans cette colonne"
+
+msgid "Fold the column"
+msgstr "Replier la colonne"
+
+msgid "Show the column"
+msgstr "Afficher la colonne"
+
+msgid "Search in %s…"
+msgstr "Rechercher dans %s…"
+
+msgid "Searching…"
+msgstr "Recherche…"
+
+msgid "No match"
+msgstr "Aucun résultat"
+
+msgid "No file"
+msgstr "Sans fichier"
+
+msgid "Agreed price"
+msgstr "Prix convenu"
+
+msgid "by type"
+msgstr "selon le type"
+
+msgid "Price paid to %s"
+msgstr "Prix payé à %s"
+
+msgid "Agreed price of each type"
+msgstr "Prix convenu de chaque type"
+
+msgid "No agreement"
+msgstr "Pas d'accord"
+
+msgid "Agreed: %s"
+msgstr "Convenu : %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "Envoyé à ce prix ; l'accord ne change pas et l'historique garde les deux."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "Le prix convenu est utilisé. Saisissez-en un autre pour envoyer avec celui-ci."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "La procuration est donnée et l'élément est marqué comme transmis à %s."
+
+msgid "Enter a valid price and currency."
+msgstr "Saisissez un prix et une devise valides."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d éléments sans procuration : ils restent en place. La procuration est prise à l'enregistrement."
+msgstr[1] "%d éléments sans procuration : ils restent en place. La procuration est prise à l'enregistrement."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique)."
+msgstr[1] "%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique)."

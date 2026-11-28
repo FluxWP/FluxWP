@@ -6218,3 +6218,65 @@ msgstr[0] "%d 件を移動"
 msgid "The donor gave the proxy consent (phone, face to face) for %d item"
 msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
 msgstr[0] "寄付者が %d 件の委任に同意しました（電話・対面）"
+
+msgid "Just arrived"
+msgstr "新着"
+
+msgid "Search in this column"
+msgstr "この列を検索"
+
+msgid "Fold the column"
+msgstr "列を折りたたむ"
+
+msgid "Show the column"
+msgstr "列を開く"
+
+msgid "Search in %s…"
+msgstr "%s を検索…"
+
+msgid "Searching…"
+msgstr "検索中…"
+
+msgid "No match"
+msgstr "該当なし"
+
+msgid "No file"
+msgstr "ファイルなし"
+
+msgid "Agreed price"
+msgstr "合意価格"
+
+msgid "by type"
+msgstr "種類ごと"
+
+msgid "Price paid to %s"
+msgstr "%s への支払額"
+
+msgid "Agreed price of each type"
+msgstr "種類ごとの合意価格"
+
+msgid "No agreement"
+msgstr "合意なし"
+
+msgid "Agreed: %s"
+msgstr "合意：%s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "この価格で送ります。合意は変わらず、履歴に両方が残ります。"
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "合意価格が使われます。別の価格で送るには入力してください。"
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "委任を行い、記録を %s へ転送済みにします。"
+
+msgid "Enter a valid price and currency."
+msgstr "有効な価格と通貨を入力してください。"
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d 件はまだ委任がありません。そのまま残ります。委任は登録時に受け取ります。"
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d 件は動画・ファイルなし：なしで完了します（履歴に残ります）。"

@@ -2062,6 +2062,26 @@
     "%d item\u0000%d items": "%d élément\u0000%d éléments",
     "If not closed by hand, it closes by itself %d day after the file went to the owner.\u0000If not closed by hand, it closes by itself %d days after the file went to the owner.": "S'il n'est pas fermé à la main, il se ferme seul %d jours après l'envoi du fichier au titulaire.\u0000S'il n'est pas fermé à la main, il se ferme seul %d jours après l'envoi du fichier au titulaire.",
     "Move %d item\u0000Move %d items": "Déplacer %d élément\u0000Déplacer %d éléments",
-    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "Le donateur a donné son consentement de procuration pour %d éléments (téléphone, en personne)\u0000Le donateur a donné son consentement de procuration pour %d éléments (téléphone, en personne)"
+    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "Le donateur a donné son consentement de procuration pour %d éléments (téléphone, en personne)\u0000Le donateur a donné son consentement de procuration pour %d éléments (téléphone, en personne)",
+    "Just arrived": "Arrivés à l'instant",
+    "Search in this column": "Rechercher dans cette colonne",
+    "Fold the column": "Replier la colonne",
+    "Show the column": "Afficher la colonne",
+    "Search in %s…": "Rechercher dans %s…",
+    "Searching…": "Recherche…",
+    "No match": "Aucun résultat",
+    "No file": "Sans fichier",
+    "Agreed price": "Prix convenu",
+    "by type": "selon le type",
+    "Price paid to %s": "Prix payé à %s",
+    "Agreed price of each type": "Prix convenu de chaque type",
+    "No agreement": "Pas d'accord",
+    "Agreed: %s": "Convenu : %s",
+    "Sent with this price; the agreement does not change and the history keeps both.": "Envoyé à ce prix ; l'accord ne change pas et l'historique garde les deux.",
+    "The agreed price is used. Type another one to send this item with it.": "Le prix convenu est utilisé. Saisissez-en un autre pour envoyer avec celui-ci.",
+    "The proxy is given and the item is marked as forwarded to %s.": "La procuration est donnée et l'élément est marqué comme transmis à %s.",
+    "Enter a valid price and currency.": "Saisissez un prix et une devise valides.",
+    "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d éléments sans procuration : ils restent en place. La procuration est prise à l'enregistrement.\u0000%d éléments sans procuration : ils restent en place. La procuration est prise à l'enregistrement.",
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique).\u0000%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique)."
   }
 }

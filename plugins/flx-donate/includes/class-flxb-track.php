@@ -54,6 +54,14 @@ final class FLXB_Track {
 	public static function init() {
 		add_filter( 'flx_role_caps_supported', array( __CLASS__, 'supported' ) );
 		add_action( FLXB_Install::CRON_HOOK, array( __CLASS__, 'auto_close_cron' ) );
+		add_action( 'flxb_donation_recorded', array( __CLASS__, 'ping' ) );
+		add_action( 'flxb_donation_updated', array( __CLASS__, 'ping' ) );
+		add_filter(
+			'flx_realtime_topics',
+			static function ( $topics ) {
+				return array_merge( (array) $topics, self::RT_TOPICS );
+			}
+		);
 	}
 
 	public static function supported( $caps ) {
@@ -510,6 +518,38 @@ final class FLXB_Track {
 		);
 		do_action( 'flxb_kurban_item_changed', (int) $item_id, $event, $data ); // before 2.11
 		do_action( 'flxb_track_item_changed', (int) $item_id, $event, $data );
+		self::ping();
+	}
+
+	/** Who may hear the board signal: topic => capability (Flux Realtime filters by the viewer's caps). */
+	const RT_TOPICS = array(
+		'donate.track.admin' => 'manage_options',
+		'donate.track.view'  => FLXB_CAP_VIEW,
+		'donate.track.staff' => self::CAP,
+	);
+
+	/** @var bool A board signal is due at the end of this request. */
+	private static $ping = false;
+
+	/**
+	 * Flux Realtime (Docker sites with Redis): an item moved or its gift was paid. Open boards refetch at once
+	 * instead of waiting for their poll. The signal carries nothing (no ids, names or amounts); the board asks
+	 * GraphQL, which applies the viewer's rights. Sent once per request, at its end. Without Flux Realtime this
+	 * does nothing and the board polls as before.
+	 */
+	public static function ping() {
+		if ( self::$ping || ! function_exists( 'flx_realtime_publish' ) ) {
+			return;
+		}
+		self::$ping = true;
+		add_action(
+			'shutdown',
+			static function () {
+				foreach ( array_keys( self::RT_TOPICS ) as $topic ) {
+					flx_realtime_publish( $topic, array(), array( 'inv' => array() ) );
+				}
+			}
+		);
 	}
 
 	public static function history( $item_id ) {
@@ -593,7 +633,12 @@ final class FLXB_Track {
 						self::log( $id, 'revoked', $note, array( 'place' => $it['place_ref'], 'place_name' => $it['place_name'], 'reassign' => $ref ) );
 					}
 					$pid  = 0 === strpos( $ref, 'pt:' ) ? (int) substr( $ref, 3 ) : 0;
-					$cost = $pid ? FLXB_Partners::cost( $pid, (int) $it['type_id'], (string) $it['option_key'], substr( $now, 0, 10 ) ) : null;
+					$cost   = $pid ? FLXB_Partners::cost( $pid, (int) $it['type_id'], (string) $it['option_key'], substr( $now, 0, 10 ) ) : null;
+					$agreed = $cost;
+					$own    = self::cost_override( $o );
+					if ( $own ) {
+						$cost = $own;
+					}
 					self::upd(
 						$id,
 						array(
@@ -606,7 +651,16 @@ final class FLXB_Track {
 							'sent_at'       => $now,
 						)
 					);
-					self::log( $id, 'assigned', $note, array( 'place' => $ref, 'place_name' => $name, 'from' => 'sent' === $st ? $it['place_ref'] : '' ) );
+					$meta = array( 'place' => $ref, 'place_name' => $name, 'from' => 'sent' === $st ? $it['place_ref'] : '' );
+					if ( $cost ) {
+						$meta['cost']          = $cost['price'];
+						$meta['cost_currency'] = $cost['currency'];
+					}
+					if ( $own ) {
+						$meta['agreed']          = $agreed ? $agreed['price'] : null;
+						$meta['agreed_currency'] = $agreed ? $agreed['currency'] : '';
+					}
+					self::log( $id, 'assigned', $note, $meta );
 					break;
 				case 'revoke':
 					if ( 'sent' !== $st ) {
@@ -622,7 +676,7 @@ final class FLXB_Track {
 						break;
 					}
 					self::upd( $id, array( 'status' => 'done', 'done_at' => $now ) );
-					self::log( $id, 'done', $note );
+					self::log( $id, 'done', $note, self::files( $it ) ? array() : array( 'no_files' => 1 ) ); // completed without a video/file is allowed
 					break;
 				case 'delivered':
 					if ( $at < 2 ) {
@@ -638,7 +692,7 @@ final class FLXB_Track {
 						break;
 					}
 					self::upd( $id, array( 'closed_at' => $now ) );
-					self::log( $id, 'closed', $note, ! empty( $o['auto'] ) ? array( 'auto' => 1 ) : array() );
+					self::log( $id, 'closed', $note, array_filter( array( 'auto' => empty( $o['auto'] ) ? 0 : 1, 'no_files' => self::files( $it ) ? 0 : 1 ) ) );
 					break;
 				case 'reopen':
 					if ( empty( $it['closed_at'] ) ) {
@@ -1092,6 +1146,40 @@ final class FLXB_Track {
 	}
 
 	/** Days after the file went to the owner before an item closes by itself; 0 = only by hand. */
+	/**
+	 * Currencies a partner can be paid in (agreements and the price typed when sending).
+	 *
+	 * @return list<string>
+	 */
+	public static function currencies() {
+		$list = (array) apply_filters( 'flxb_track_currencies', array( 'TRY', 'USD', 'EUR' ) );
+		$out  = array();
+		foreach ( $list as $c ) {
+			$c = strtoupper( (string) $c );
+			if ( preg_match( '/^[A-Z]{3}$/', $c ) && ! in_array( $c, $out, true ) ) {
+				$out[] = $c;
+			}
+		}
+		return $out ? $out : array( 'TRY' );
+	}
+
+	/**
+	 * A price typed when sending (instead of the agreed one): { price, currency } or null.
+	 *
+	 * @param array $o Options of apply(): cost, cost_currency.
+	 */
+	public static function cost_override( array $o ) {
+		if ( ! isset( $o['cost'] ) || '' === (string) $o['cost'] || ! is_numeric( str_replace( ',', '.', (string) $o['cost'] ) ) ) {
+			return null;
+		}
+		$p   = round( (float) str_replace( ',', '.', (string) $o['cost'] ), 4 );
+		$cur = strtoupper( (string) ( $o['cost_currency'] ?? '' ) );
+		if ( $p < 0 || ! in_array( $cur, self::currencies(), true ) ) {
+			return null;
+		}
+		return array( 'price' => $p, 'currency' => $cur, 'id' => 0 );
+	}
+
 	public static function close_days(): int {
 		return max( 0, min( 365, (int) apply_filters( 'flxb_track_close_days', (int) get_option( 'flxb_track_close_days', 7 ) ) ) );
 	}

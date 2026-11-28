@@ -6221,3 +6221,65 @@ msgstr[0] "移动 %d 条记录"
 msgid "The donor gave the proxy consent (phone, face to face) for %d item"
 msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
 msgstr[0] "捐赠者已就 %d 条记录给出委托同意（电话、面对面）"
+
+msgid "Just arrived"
+msgstr "刚到达"
+
+msgid "Search in this column"
+msgstr "在此列中搜索"
+
+msgid "Fold the column"
+msgstr "折叠此列"
+
+msgid "Show the column"
+msgstr "展开此列"
+
+msgid "Search in %s…"
+msgstr "在 %s 中搜索…"
+
+msgid "Searching…"
+msgstr "搜索中…"
+
+msgid "No match"
+msgstr "无匹配"
+
+msgid "No file"
+msgstr "无文件"
+
+msgid "Agreed price"
+msgstr "约定价格"
+
+msgid "by type"
+msgstr "按类型"
+
+msgid "Price paid to %s"
+msgstr "支付给 %s 的价格"
+
+msgid "Agreed price of each type"
+msgstr "各类型的约定价格"
+
+msgid "No agreement"
+msgstr "无约定"
+
+msgid "Agreed: %s"
+msgstr "约定：%s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "以此价格发送；约定不变，历史记录保留两者。"
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "将使用约定价格。如需以其他价格发送，请输入。"
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "授予委托，并将记录标记为已转交给 %s。"
+
+msgid "Enter a valid price and currency."
+msgstr "请输入有效的价格和货币。"
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d 条记录尚无委托：保持原位。委托在登记时获取。"
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d 条记录没有视频或文件：将在无文件情况下完成（记入历史）。"

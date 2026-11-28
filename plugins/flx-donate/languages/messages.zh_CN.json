@@ -2062,6 +2062,26 @@
     "%d item\u0000%d items": "%d 条记录",
     "If not closed by hand, it closes by itself %d day after the file went to the owner.\u0000If not closed by hand, it closes by itself %d days after the file went to the owner.": "如未手动关闭，将在文件发送给本人 %d 天后自动关闭。",
     "Move %d item\u0000Move %d items": "移动 %d 条记录",
-    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "捐赠者已就 %d 条记录给出委托同意（电话、面对面）"
+    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "捐赠者已就 %d 条记录给出委托同意（电话、面对面）",
+    "Just arrived": "刚到达",
+    "Search in this column": "在此列中搜索",
+    "Fold the column": "折叠此列",
+    "Show the column": "展开此列",
+    "Search in %s…": "在 %s 中搜索…",
+    "Searching…": "搜索中…",
+    "No match": "无匹配",
+    "No file": "无文件",
+    "Agreed price": "约定价格",
+    "by type": "按类型",
+    "Price paid to %s": "支付给 %s 的价格",
+    "Agreed price of each type": "各类型的约定价格",
+    "No agreement": "无约定",
+    "Agreed: %s": "约定：%s",
+    "Sent with this price; the agreement does not change and the history keeps both.": "以此价格发送；约定不变，历史记录保留两者。",
+    "The agreed price is used. Type another one to send this item with it.": "将使用约定价格。如需以其他价格发送，请输入。",
+    "The proxy is given and the item is marked as forwarded to %s.": "授予委托，并将记录标记为已转交给 %s。",
+    "Enter a valid price and currency.": "请输入有效的价格和货币。",
+    "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d 条记录尚无委托：保持原位。委托在登记时获取。",
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d 条记录没有视频或文件：将在无文件情况下完成（记入历史）。"
   }
 }

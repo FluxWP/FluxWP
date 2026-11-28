@@ -6270,3 +6270,67 @@ msgid "The donor gave the proxy consent (phone, face to face) for %d item"
 msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
 msgstr[0] "Der Spender hat die Vollmacht für %d Einträge erteilt (Telefon, persönlich)"
 msgstr[1] "Der Spender hat die Vollmacht für %d Einträge erteilt (Telefon, persönlich)"
+
+msgid "Just arrived"
+msgstr "Gerade eingetroffen"
+
+msgid "Search in this column"
+msgstr "In dieser Spalte suchen"
+
+msgid "Fold the column"
+msgstr "Spalte einklappen"
+
+msgid "Show the column"
+msgstr "Spalte aufklappen"
+
+msgid "Search in %s…"
+msgstr "In %s suchen…"
+
+msgid "Searching…"
+msgstr "Suche läuft…"
+
+msgid "No match"
+msgstr "Kein Treffer"
+
+msgid "No file"
+msgstr "Ohne Datei"
+
+msgid "Agreed price"
+msgstr "Vereinbarter Preis"
+
+msgid "by type"
+msgstr "je nach Art"
+
+msgid "Price paid to %s"
+msgstr "An %s gezahlter Preis"
+
+msgid "Agreed price of each type"
+msgstr "Vereinbarter Preis je Art"
+
+msgid "No agreement"
+msgstr "Keine Vereinbarung"
+
+msgid "Agreed: %s"
+msgstr "Vereinbart: %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "Mit diesem Preis gesendet; die Vereinbarung bleibt, der Verlauf behält beide."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "Der vereinbarte Preis wird verwendet. Geben Sie einen anderen ein, um mit ihm zu senden."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "Die Vollmacht wird erteilt und der Eintrag als an %s weitergeleitet markiert."
+
+msgid "Enter a valid price and currency."
+msgstr "Geben Sie einen gültigen Preis und eine Währung ein."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d Einträge ohne Vollmacht: Sie bleiben, wo sie sind. Die Vollmacht wird bei der Erfassung eingeholt."
+msgstr[1] "%d Einträge ohne Vollmacht: Sie bleiben, wo sie sind. Die Vollmacht wird bei der Erfassung eingeholt."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d Einträge ohne Video oder Datei: Sie werden ohne abgeschlossen (im Verlauf vermerkt)."
+msgstr[1] "%d Einträge ohne Video oder Datei: Sie werden ohne abgeschlossen (im Verlauf vermerkt)."

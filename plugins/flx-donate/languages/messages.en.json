@@ -2060,6 +2060,26 @@
     "%d item\u0000%d items": "%d item\u0000%d items",
     "If not closed by hand, it closes by itself %d day after the file went to the owner.\u0000If not closed by hand, it closes by itself %d days after the file went to the owner.": "If not closed by hand, it closes by itself %d day after the file went to the owner.\u0000If not closed by hand, it closes by itself %d days after the file went to the owner.",
     "Move %d item\u0000Move %d items": "Move %d item\u0000Move %d items",
-    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items"
+    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items",
+    "Just arrived": "Just arrived",
+    "Search in this column": "Search in this column",
+    "Fold the column": "Fold the column",
+    "Show the column": "Show the column",
+    "Search in %s…": "Search in %s…",
+    "Searching…": "Searching…",
+    "No match": "No match",
+    "No file": "No file",
+    "Agreed price": "Agreed price",
+    "by type": "by type",
+    "Price paid to %s": "Price paid to %s",
+    "Agreed price of each type": "Agreed price of each type",
+    "No agreement": "No agreement",
+    "Agreed: %s": "Agreed: %s",
+    "Sent with this price; the agreement does not change and the history keeps both.": "Sent with this price; the agreement does not change and the history keeps both.",
+    "The agreed price is used. Type another one to send this item with it.": "The agreed price is used. Type another one to send this item with it.",
+    "The proxy is given and the item is marked as forwarded to %s.": "The proxy is given and the item is marked as forwarded to %s.",
+    "Enter a valid price and currency.": "Enter a valid price and currency.",
+    "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.",
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so)."
   }
 }

@@ -705,6 +705,47 @@ final class FLXB_Admin_Track_Service {
 		);
 	}
 
+	/**
+	 * Agreed prices: one row per partner and tracked type that has an agreement today.
+	 *
+	 * @param list<array{value: string, label: string}> $places Partners.
+	 * @return list<array{place: string, typeId: int, price: float, currency: string, text: string}>
+	 */
+	private static function prices( array $places ): array {
+		$out   = array();
+		$today = self::s( wp_date( 'Y-m-d' ) );
+		$types = array();
+		foreach ( self::arr( FLXB_Track::tracked_types() ) as $t ) {
+			$types[] = self::i( self::map( $t )['id'] ?? 0 );
+		}
+		foreach ( $places as $p ) {
+			if ( 0 !== strpos( $p['value'], 'pt:' ) ) {
+				continue;
+			}
+			$pid = (int) substr( $p['value'], 3 );
+			foreach ( $types as $tid ) {
+				$c = self::map( FLXB_Partners::cost( $pid, $tid, '', $today ) );
+				if ( ! $c ) {
+					continue;
+				}
+				$price = (float) self::s( $c['price'] ?? '0' );
+				$cur   = self::s( $c['currency'] ?? '' );
+				$out[] = array(
+					'place'    => $p['value'],
+					'typeId'   => $tid,
+					'price'    => $price,
+					'currency' => $cur,
+					'text'     => self::price_text( $price, $cur ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	private static function price_text( float $a, string $cur ): string {
+		return function_exists( 'flxb_money' ) ? self::s( flxb_money( $a, $cur ) ) : number_format_i18n( $a, 2 ) . ' ' . $cur;
+	}
+
 	/** Stored time (UTC, Y-m-d H:i:s) → Unix time; 0 without one. */
 	private static function ts( string $at ): int {
 		if ( '' === $at ) {
@@ -755,6 +796,8 @@ final class FLXB_Admin_Track_Service {
 			'amount'         => self::money( $it ),
 			'pay'            => in_array( $col, array( 'pre', 'paid' ), true ) ? self::pay( $pay ) : null,
 			'place'          => self::s( $it['place_name'] ?? '' ),
+			'typeId'         => self::i( $it['type_id'] ?? 0 ),
+			'cost'           => '' !== self::s( $it['cost_currency'] ?? '' ) ? self::price_text( (float) self::s( $it['cost'] ?? '0' ), self::s( $it['cost_currency'] ?? '' ) ) : '',
 			'target'         => $tg,
 			'late'           => 'late' === $tg['state'],
 			'since'          => self::ts( self::s( FLXB_Track::stage_at( $it ) ) ),
@@ -775,6 +818,8 @@ final class FLXB_Admin_Track_Service {
 	public static function board( array $in, array $expand = array() ): array {
 		FLXB_Track::auto_close();
 		$f    = self::board_filter( $in );
+		$only = sanitize_key( self::s( $in['searchColumn'] ?? '' ) );
+		$colq = sanitize_text_field( self::s( $in['columnSearch'] ?? '' ) );
 		$tid  = $f['type_id'];
 		$l    = self::labels( $tid );
 		$cols = array();
@@ -782,7 +827,11 @@ final class FLXB_Admin_Track_Service {
 		$now  = time();
 		foreach ( array_keys( FLXB_Track::COLUMNS ) as $key ) {
 			$per    = in_array( $key, $expand, true ) ? self::BOARD_MAX : ( 'closed' === $key ? 10 : self::BOARD_PER );
-			$res    = self::arr( FLXB_Track::query( $f + array( 'col' => $key, 'per_page' => $per, 'page' => 1, 'order' => 'closed' === $key ? 'stage_new' : 'stage' ) ) );
+			$cf     = $f;
+			if ( $only === $key ) {
+				$cf['q'] = $colq;
+			}
+			$res    = self::arr( FLXB_Track::query( $cf + array( 'col' => $key, 'per_page' => $per, 'page' => 1, 'order' => 'closed' === $key ? 'stage_new' : 'stage' ) ) );
 			$total  = self::i( $res['total'] ?? 0 );
 			$cards  = array();
 			$old    = 0;
@@ -835,8 +884,9 @@ final class FLXB_Admin_Track_Service {
 			$t                                  = self::map( $t );
 			$types[ self::s( $t['id'] ?? '' ) ] = self::s( $t['title'] ?? '' );
 		}
-		$years = array();
-		$y     = (int) wp_date( 'Y' );
+		$places = self::places( $tid );
+		$years  = array();
+		$y      = (int) wp_date( 'Y' );
 		for ( $i = 0; $i < 6; $i++ ) {
 			$years[ (string) ( $y - $i ) ] = (string) ( $y - $i );
 		}
@@ -850,7 +900,9 @@ final class FLXB_Admin_Track_Service {
 			'closeDays'    => $days,
 			'now'          => $now,
 			'types'        => count( $types ) > 1 ? self::choices( $types ) : array(),
-			'places'       => self::places( $tid ),
+			'places'       => $places,
+			'prices'       => self::prices( $places ),
+			'currencies'   => FLXB_Track::currencies(),
 			'years'        => self::choices( $years ),
 			'steps'        => self::choices(
 				array(
@@ -901,7 +953,8 @@ final class FLXB_Admin_Track_Service {
 	 * completed, close) or the way back (reopen, take back, back to waiting). Items that cannot move say why.
 	 *
 	 * @param list<int>           $ids Items.
-	 * @param array<string,mixed> $o   place, targetDate, note, consent (record proxy consent taken by staff).
+	 * @param array<string,mixed> $o   place, targetDate, note, consent (record proxy consent taken by staff),
+	 *                                 cost + currency (price paid to the partner instead of the agreed one).
 	 * @return array{message: string, warning: bool}|WP_Error
 	 */
 	public static function move( array $ids, string $to, array $o ) {
@@ -917,6 +970,14 @@ final class FLXB_Admin_Track_Service {
 		$date  = self::s( $o['targetDate'] ?? '' );
 		if ( '' !== $date && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
 			return self::invalid( __( 'Enter a valid date.', 'flx-donate' ) );
+		}
+		$args = array( 'place' => $place );
+		if ( null !== ( $o['cost'] ?? null ) ) {
+			$args['cost']          = self::s( $o['cost'] );
+			$args['cost_currency'] = strtoupper( self::s( $o['currency'] ?? '' ) );
+			if ( ! FLXB_Track::cost_override( $args ) ) {
+				return self::invalid( __( 'Enter a valid price and currency.', 'flx-donate' ) );
+			}
 		}
 		$done  = array();
 		$skip  = array();
@@ -948,7 +1009,7 @@ final class FLXB_Admin_Track_Service {
 				if ( 'pay' === $step ) {
 					$why = self::mark_paid( self::i( $it['donation_id'] ?? 0 ) );
 				} else {
-					$r   = self::map( FLXB_Track::apply( array( $id ), $step, array( 'place' => $place, 'note' => $note ) ) );
+					$r   = self::map( FLXB_Track::apply( array( $id ), $step, $args + array( 'note' => $note ) ) );
 					$why = '' !== self::s( $r['error'] ?? '' ) ? self::s( $r['error'] ) : self::s( self::arr( $r['skipped'] ?? array() )[ $id ] ?? '' );
 				}
 				if ( '' !== $why ) {

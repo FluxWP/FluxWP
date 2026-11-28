@@ -2623,6 +2623,8 @@ type FlxDonationTrackBoard {
   columns: [FlxDonationTrackColumn!]!
   """Items without proxy consent cannot be sent to a partner."""
   consentLock: Boolean!
+  """Currencies a partner can be paid in."""
+  currencies: [String!]!
   """What the files are called."""
   filesLabel: String!
   """Server time (Unix), for the live timers."""
@@ -2631,6 +2633,8 @@ type FlxDonationTrackBoard {
   partnerLabel: String!
   """Partners."""
   places: [FlxDonationChoice!]!
+  """Agreed prices of the partners per donation type."""
+  prices: [FlxDonationTrackPrice!]!
   """
   Words of the steps (pay, approve, assign, revoke, done, delivered, close, reopen, reset).
   """
@@ -2645,12 +2649,16 @@ type FlxDonationTrackBoard {
 
 """Filter of the tracking board."""
 input FlxDonationTrackBoardFilter {
+  """Search inside one column only (code, name, phone)."""
+  columnSearch: String
   """Only items past their target date."""
   late: Boolean
   """Partner ref."""
   place: String
   """Code, name, phone, donation no."""
   search: String
+  """Column that columnSearch applies to."""
+  searchColumn: String
   """Donation type."""
   typeId: Int
   """Year the item was recorded."""
@@ -2669,6 +2677,8 @@ type FlxDonationTrackCard {
   column: String!
   """The type needs the donor&#039;s proxy consent and the gift has none."""
   consentMissing: Boolean!
+  """What the partner is paid for it, formatted; empty before it is sent."""
+  cost: String!
   """Item id."""
   databaseId: Int!
   """Donation id."""
@@ -2693,6 +2703,8 @@ type FlxDonationTrackCard {
   status: String!
   """Target date."""
   target: FlxDonationTrackTarget!
+  """Donation type."""
+  typeId: Int!
   """The item page."""
   url: String!
 }
@@ -2975,6 +2987,10 @@ input FlxDonationTrackMoveInput {
   The donor's proxy consent was taken by staff (phone, face to face): record it.
   """
   consent: Boolean
+  """Price paid to the partner instead of the agreed one; null = agreed."""
+  cost: Float
+  """Currency of that price."""
+  costCurrency: String
   """Items."""
   ids: [Int!]!
   """Note for the history."""
@@ -3035,6 +3051,20 @@ type FlxDonationTrackPay {
   label: String!
   """Colour."""
   tone: String!
+}
+
+"""The price agreed with a partner for a donation type."""
+type FlxDonationTrackPrice {
+  """Currency (ISO code)."""
+  currency: String!
+  """Partner ref."""
+  place: String!
+  """Price."""
+  price: Float!
+  """Price, formatted."""
+  text: String!
+  """Donation type."""
+  typeId: Int!
 }
 
 """One item of the tracking list."""

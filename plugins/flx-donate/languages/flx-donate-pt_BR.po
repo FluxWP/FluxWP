@@ -6270,3 +6270,67 @@ msgid "The donor gave the proxy consent (phone, face to face) for %d item"
 msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
 msgstr[0] "O doador deu o consentimento de procuração para %d registros (telefone, pessoalmente)"
 msgstr[1] "O doador deu o consentimento de procuração para %d registros (telefone, pessoalmente)"
+
+msgid "Just arrived"
+msgstr "Acabaram de chegar"
+
+msgid "Search in this column"
+msgstr "Pesquisar nesta coluna"
+
+msgid "Fold the column"
+msgstr "Recolher a coluna"
+
+msgid "Show the column"
+msgstr "Mostrar a coluna"
+
+msgid "Search in %s…"
+msgstr "Pesquisar em %s…"
+
+msgid "Searching…"
+msgstr "Pesquisando…"
+
+msgid "No match"
+msgstr "Nenhum resultado"
+
+msgid "No file"
+msgstr "Sem arquivo"
+
+msgid "Agreed price"
+msgstr "Preço combinado"
+
+msgid "by type"
+msgstr "conforme o tipo"
+
+msgid "Price paid to %s"
+msgstr "Preço pago a %s"
+
+msgid "Agreed price of each type"
+msgstr "Preço combinado de cada tipo"
+
+msgid "No agreement"
+msgstr "Sem acordo"
+
+msgid "Agreed: %s"
+msgstr "Combinado: %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "Enviado com este preço; o acordo não muda e o histórico guarda os dois."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "O preço combinado é usado. Digite outro para enviar com ele."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "A procuração é dada e o registro é marcado como encaminhado a %s."
+
+msgid "Enter a valid price and currency."
+msgstr "Informe um preço e uma moeda válidos."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d registros ainda sem procuração: ficam onde estão. A procuração é obtida no cadastro."
+msgstr[1] "%d registros ainda sem procuração: ficam onde estão. A procuração é obtida no cadastro."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d registros sem vídeo ou arquivo: são concluídos sem ele (fica no histórico)."
+msgstr[1] "%d registros sem vídeo ou arquivo: são concluídos sem ele (fica no histórico)."

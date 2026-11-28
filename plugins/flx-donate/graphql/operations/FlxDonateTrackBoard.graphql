@@ -10,6 +10,8 @@ query FlxDonateTrackBoard($filter: FlxDonationTrackBoardFilter, $expand: [String
     now
     types { value label }
     places { value label }
+    prices { place typeId price currency text }
+    currencies
     years { value label }
     steps { value label }
     columns {
@@ -31,6 +33,8 @@ query FlxDonateTrackBoard($filter: FlxDonationTrackBoardFilter, $expand: [String
         amount
         pay { label tone }
         place
+        typeId
+        cost
         target { date state label }
         late
         since

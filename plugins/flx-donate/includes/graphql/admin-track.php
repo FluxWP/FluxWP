@@ -208,6 +208,8 @@ $flxb_track_types['FlxDonationTrackCard']   = array(
 		'amount'         => array( 'String!', __( 'Amount of the item, formatted; empty without one.', 'flx-donate' ) ),
 		'pay'            => array( 'FlxDonationTrackPay', __( 'Payment status before approval; null after.', 'flx-donate' ) ),
 		'place'          => array( 'String!', __( 'Partner name.', 'flx-donate' ) ),
+		'typeId'         => array( 'Int!', __( 'Donation type.', 'flx-donate' ) ),
+		'cost'           => array( 'String!', __( 'What the partner is paid for it, formatted; empty before it is sent.', 'flx-donate' ) ),
 		'target'         => array( 'FlxDonationTrackTarget!', __( 'Target date.', 'flx-donate' ) ),
 		'late'           => array( 'Boolean!', __( 'Past the target date and not completed.', 'flx-donate' ) ),
 		'since'          => array( 'Int!', __( 'When it entered its column (Unix time).', 'flx-donate' ) ),
@@ -215,6 +217,16 @@ $flxb_track_types['FlxDonationTrackCard']   = array(
 		'filesSent'      => array( 'Int!', __( 'Files sent to the owner.', 'flx-donate' ) ),
 		'consentMissing' => array( 'Boolean!', __( 'The type needs the donor\'s proxy consent and the gift has none.', 'flx-donate' ) ),
 		'url'            => array( 'String!', __( 'The item page.', 'flx-donate' ) ),
+	),
+);
+$flxb_track_types['FlxDonationTrackPrice']  = array(
+	__( 'The price agreed with a partner for a donation type.', 'flx-donate' ),
+	array(
+		'place'    => array( 'String!', __( 'Partner ref.', 'flx-donate' ) ),
+		'typeId'   => array( 'Int!', __( 'Donation type.', 'flx-donate' ) ),
+		'price'    => array( 'Float!', __( 'Price.', 'flx-donate' ) ),
+		'currency' => array( 'String!', __( 'Currency (ISO code).', 'flx-donate' ) ),
+		'text'     => array( 'String!', __( 'Price, formatted.', 'flx-donate' ) ),
 	),
 );
 $flxb_track_types['FlxDonationTrackColumn'] = array(
@@ -242,6 +254,8 @@ $flxb_track_types['FlxDonationTrackBoard']  = array(
 		'now'          => array( 'Int!', __( 'Server time (Unix), for the live timers.', 'flx-donate' ) ),
 		'types'        => array( '[FlxDonationChoice!]!', __( 'Tracked donation types; empty with one.', 'flx-donate' ) ),
 		'places'       => array( '[FlxDonationChoice!]!', __( 'Partners.', 'flx-donate' ) ),
+		'prices'       => array( '[FlxDonationTrackPrice!]!', __( 'Agreed prices of the partners per donation type.', 'flx-donate' ) ),
+		'currencies'   => array( '[String!]!', __( 'Currencies a partner can be paid in.', 'flx-donate' ) ),
 		'years'        => array( '[FlxDonationChoice!]!', __( 'Years to filter by.', 'flx-donate' ) ),
 		'steps'        => array( '[FlxDonationChoice!]!', __( 'Words of the steps (pay, approve, assign, revoke, done, delivered, close, reopen, reset).', 'flx-donate' ) ),
 		'columns'      => array( '[FlxDonationTrackColumn!]!', __( 'Columns in flow order.', 'flx-donate' ) ),
@@ -306,7 +320,9 @@ flx_gql_input(
 		'description' => __( 'Filter of the tracking board.', 'flx-donate' ),
 		'fields'      => flxb_gql_admin_fields(
 			array(
-				'search' => array( 'String', __( 'Code, name, phone, donation no.', 'flx-donate' ) ),
+				'search'       => array( 'String', __( 'Code, name, phone, donation no.', 'flx-donate' ) ),
+				'searchColumn' => array( 'String', __( 'Column that columnSearch applies to.', 'flx-donate' ) ),
+				'columnSearch' => array( 'String', __( 'Search inside one column only (code, name, phone).', 'flx-donate' ) ),
 				'typeId' => array( 'Int', __( 'Donation type.', 'flx-donate' ) ),
 				'place'  => array( 'String', __( 'Partner ref.', 'flx-donate' ) ),
 				'year'   => array( 'Int', __( 'Year the item was recorded.', 'flx-donate' ) ),
@@ -393,6 +409,8 @@ flx_gql_mutation(
 			'targetDate' => array( 'String', __( 'Target day (Y-m-d) when it goes to a partner.', 'flx-donate' ) ),
 			'note'       => array( 'String', __( 'Note for the history.', 'flx-donate' ) ),
 			'consent'    => array( 'Boolean', __( 'The donor\'s proxy consent was taken by staff (phone, face to face): record it.', 'flx-donate' ) ),
+			'cost'         => array( 'Float', __( 'Price paid to the partner instead of the agreed one; null = agreed.', 'flx-donate' ) ),
+			'costCurrency' => array( 'String', __( 'Currency of that price.', 'flx-donate' ) ),
 		),
 		static fn( array $in ) => FLXB_Admin_Track_Service::move(
 			array_values( array_map( 'flxb_gql_int', is_array( $in['ids'] ?? null ) ? $in['ids'] : array() ) ),
@@ -402,6 +420,8 @@ flx_gql_mutation(
 				'targetDate' => flxb_gql_str( $in['targetDate'] ?? '' ),
 				'note'       => flxb_gql_str( $in['note'] ?? '' ),
 				'consent'    => ! empty( $in['consent'] ),
+				'cost'       => is_numeric( $in['cost'] ?? null ) ? (float) $in['cost'] : null,
+				'currency'   => flxb_gql_str( $in['costCurrency'] ?? '' ),
 			)
 		),
 		array( 'warning' => array( 'Boolean', __( 'Some items were skipped (the message says why).', 'flx-donate' ) ) )

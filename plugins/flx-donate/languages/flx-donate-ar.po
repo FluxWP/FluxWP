@@ -6460,3 +6460,75 @@ msgstr[2] "أعطى المتبرع موافقة التوكيل لـ %d سجلا�
 msgstr[3] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
 msgstr[4] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
 msgstr[5] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
+
+msgid "Just arrived"
+msgstr "وصلت للتو"
+
+msgid "Search in this column"
+msgstr "ابحث في هذا العمود"
+
+msgid "Fold the column"
+msgstr "طي العمود"
+
+msgid "Show the column"
+msgstr "إظهار العمود"
+
+msgid "Search in %s…"
+msgstr "ابحث في %s…"
+
+msgid "Searching…"
+msgstr "جارٍ البحث…"
+
+msgid "No match"
+msgstr "لا توجد نتائج"
+
+msgid "No file"
+msgstr "بلا ملف"
+
+msgid "Agreed price"
+msgstr "السعر المتفق عليه"
+
+msgid "by type"
+msgstr "حسب النوع"
+
+msgid "Price paid to %s"
+msgstr "السعر المدفوع لـ %s"
+
+msgid "Agreed price of each type"
+msgstr "السعر المتفق عليه لكل نوع"
+
+msgid "No agreement"
+msgstr "لا يوجد اتفاق"
+
+msgid "Agreed: %s"
+msgstr "المتفق عليه: %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "يُرسل بهذا السعر؛ لا يتغير الاتفاق ويحتفظ السجل بالاثنين."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "يُستخدم السعر المتفق عليه. اكتب سعرًا آخر للإرسال به."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "يُمنح التوكيل ويُعلَّم السجل كمُحال إلى %s."
+
+msgid "Enter a valid price and currency."
+msgstr "أدخل سعرًا وعملة صالحين."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل."
+msgstr[1] "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل."
+msgstr[2] "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل."
+msgstr[3] "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل."
+msgstr[4] "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل."
+msgstr[5] "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
+msgstr[1] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
+msgstr[2] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
+msgstr[3] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
+msgstr[4] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
+msgstr[5] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."

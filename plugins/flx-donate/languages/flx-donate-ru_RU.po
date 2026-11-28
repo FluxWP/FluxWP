@@ -6319,3 +6319,69 @@ msgid_plural "The donor gave the proxy consent (phone, face to face) for %d item
 msgstr[0] "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)"
 msgstr[1] "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)"
 msgstr[2] "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)"
+
+msgid "Just arrived"
+msgstr "Только что пришли"
+
+msgid "Search in this column"
+msgstr "Искать в этой колонке"
+
+msgid "Fold the column"
+msgstr "Свернуть колонку"
+
+msgid "Show the column"
+msgstr "Развернуть колонку"
+
+msgid "Search in %s…"
+msgstr "Поиск: %s…"
+
+msgid "Searching…"
+msgstr "Поиск…"
+
+msgid "No match"
+msgstr "Нет совпадений"
+
+msgid "No file"
+msgstr "Без файла"
+
+msgid "Agreed price"
+msgstr "Согласованная цена"
+
+msgid "by type"
+msgstr "по типу"
+
+msgid "Price paid to %s"
+msgstr "Цена для %s"
+
+msgid "Agreed price of each type"
+msgstr "Согласованная цена каждого типа"
+
+msgid "No agreement"
+msgstr "Нет договорённости"
+
+msgid "Agreed: %s"
+msgstr "Согласовано: %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "Отправляется по этой цене; договорённость не меняется, в истории сохраняются обе."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "Используется согласованная цена. Введите другую, чтобы отправить по ней."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "Доверенность выдаётся, запись отмечается как переданная: %s."
+
+msgid "Enter a valid price and currency."
+msgstr "Введите корректную цену и валюту."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d записей пока без доверенности: остаются на месте. Доверенность берётся при регистрации."
+msgstr[1] "%d записей пока без доверенности: остаются на месте. Доверенность берётся при регистрации."
+msgstr[2] "%d записей пока без доверенности: остаются на месте. Доверенность берётся при регистрации."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d записей без видео или файла: завершаются без него (отмечается в истории)."
+msgstr[1] "%d записей без видео или файла: завершаются без него (отмечается в истории)."
+msgstr[2] "%d записей без видео или файла: завершаются без него (отмечается в истории)."

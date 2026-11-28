@@ -2061,6 +2061,26 @@
     "%d item\u0000%d items": "%d 件",
     "If not closed by hand, it closes by itself %d day after the file went to the owner.\u0000If not closed by hand, it closes by itself %d days after the file went to the owner.": "手動で閉じない場合、ファイル送信の %d 日後に自動で終了します。",
     "Move %d item\u0000Move %d items": "%d 件を移動",
-    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "寄付者が %d 件の委任に同意しました（電話・対面）"
+    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "寄付者が %d 件の委任に同意しました（電話・対面）",
+    "Just arrived": "新着",
+    "Search in this column": "この列を検索",
+    "Fold the column": "列を折りたたむ",
+    "Show the column": "列を開く",
+    "Search in %s…": "%s を検索…",
+    "Searching…": "検索中…",
+    "No match": "該当なし",
+    "No file": "ファイルなし",
+    "Agreed price": "合意価格",
+    "by type": "種類ごと",
+    "Price paid to %s": "%s への支払額",
+    "Agreed price of each type": "種類ごとの合意価格",
+    "No agreement": "合意なし",
+    "Agreed: %s": "合意：%s",
+    "Sent with this price; the agreement does not change and the history keeps both.": "この価格で送ります。合意は変わらず、履歴に両方が残ります。",
+    "The agreed price is used. Type another one to send this item with it.": "合意価格が使われます。別の価格で送るには入力してください。",
+    "The proxy is given and the item is marked as forwarded to %s.": "委任を行い、記録を %s へ転送済みにします。",
+    "Enter a valid price and currency.": "有効な価格と通貨を入力してください。",
+    "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d 件はまだ委任がありません。そのまま残ります。委任は登録時に受け取ります。",
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d 件は動画・ファイルなし：なしで完了します（履歴に残ります）。"
   }
 }

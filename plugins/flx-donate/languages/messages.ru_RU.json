@@ -2062,6 +2062,26 @@
     "%d item\u0000%d items": "записей: %d\u0000записей: %d\u0000записей: %d",
     "If not closed by hand, it closes by itself %d day after the file went to the owner.\u0000If not closed by hand, it closes by itself %d days after the file went to the owner.": "Если не закрыть вручную, закроется само через %d дн. после отправки файла владельцу.\u0000Если не закрыть вручную, закроется само через %d дн. после отправки файла владельцу.\u0000Если не закрыть вручную, закроется само через %d дн. после отправки файла владельцу.",
     "Move %d item\u0000Move %d items": "Переместить записей: %d\u0000Переместить записей: %d\u0000Переместить записей: %d",
-    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)\u0000Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)\u0000Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)"
+    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)\u0000Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)\u0000Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)",
+    "Just arrived": "Только что пришли",
+    "Search in this column": "Искать в этой колонке",
+    "Fold the column": "Свернуть колонку",
+    "Show the column": "Развернуть колонку",
+    "Search in %s…": "Поиск: %s…",
+    "Searching…": "Поиск…",
+    "No match": "Нет совпадений",
+    "No file": "Без файла",
+    "Agreed price": "Согласованная цена",
+    "by type": "по типу",
+    "Price paid to %s": "Цена для %s",
+    "Agreed price of each type": "Согласованная цена каждого типа",
+    "No agreement": "Нет договорённости",
+    "Agreed: %s": "Согласовано: %s",
+    "Sent with this price; the agreement does not change and the history keeps both.": "Отправляется по этой цене; договорённость не меняется, в истории сохраняются обе.",
+    "The agreed price is used. Type another one to send this item with it.": "Используется согласованная цена. Введите другую, чтобы отправить по ней.",
+    "The proxy is given and the item is marked as forwarded to %s.": "Доверенность выдаётся, запись отмечается как переданная: %s.",
+    "Enter a valid price and currency.": "Введите корректную цену и валюту.",
+    "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d записей пока без доверенности: остаются на месте. Доверенность берётся при регистрации.\u0000%d записей пока без доверенности: остаются на месте. Доверенность берётся при регистрации.\u0000%d записей пока без доверенности: остаются на месте. Доверенность берётся при регистрации.",
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d записей без видео или файла: завершаются без него (отмечается в истории).\u0000%d записей без видео или файла: завершаются без него (отмечается в истории).\u0000%d записей без видео или файла: завершаются без него (отмечается в истории)."
   }
 }

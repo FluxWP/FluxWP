@@ -6270,3 +6270,67 @@ msgid "The donor gave the proxy consent (phone, face to face) for %d item"
 msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
 msgstr[0] "El donante dio el consentimiento de poder para %d registros (teléfono, en persona)"
 msgstr[1] "El donante dio el consentimiento de poder para %d registros (teléfono, en persona)"
+
+msgid "Just arrived"
+msgstr "Recién llegados"
+
+msgid "Search in this column"
+msgstr "Buscar en esta columna"
+
+msgid "Fold the column"
+msgstr "Contraer la columna"
+
+msgid "Show the column"
+msgstr "Mostrar la columna"
+
+msgid "Search in %s…"
+msgstr "Buscar en %s…"
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+msgid "No match"
+msgstr "Sin coincidencias"
+
+msgid "No file"
+msgstr "Sin archivo"
+
+msgid "Agreed price"
+msgstr "Precio acordado"
+
+msgid "by type"
+msgstr "según el tipo"
+
+msgid "Price paid to %s"
+msgstr "Precio pagado a %s"
+
+msgid "Agreed price of each type"
+msgstr "Precio acordado de cada tipo"
+
+msgid "No agreement"
+msgstr "Sin acuerdo"
+
+msgid "Agreed: %s"
+msgstr "Acordado: %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "Se envía con este precio; el acuerdo no cambia y el historial guarda ambos."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "Se usa el precio acordado. Escriba otro para enviar con él."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "Se otorga el poder y el registro se marca como enviado a %s."
+
+msgid "Enter a valid price and currency."
+msgstr "Introduzca un precio y una moneda válidos."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d registros sin poder todavía: se quedan donde están. El poder se toma al registrar."
+msgstr[1] "%d registros sin poder todavía: se quedan donde están. El poder se toma al registrar."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d registros sin vídeo ni archivo: se completan sin él (queda en el historial)."
+msgstr[1] "%d registros sin vídeo ni archivo: se completan sin él (queda en el historial)."

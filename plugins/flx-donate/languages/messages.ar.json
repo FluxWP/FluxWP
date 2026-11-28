@@ -2060,6 +2060,26 @@
     "%d item\u0000%d items": "%d سجلات\u0000%d سجلات\u0000%d سجلات\u0000%d سجلات\u0000%d سجلات\u0000%d سجلات",
     "If not closed by hand, it closes by itself %d day after the file went to the owner.\u0000If not closed by hand, it closes by itself %d days after the file went to the owner.": "إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه.\u0000إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه.\u0000إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه.\u0000إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه.\u0000إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه.\u0000إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه.",
     "Move %d item\u0000Move %d items": "نقل %d سجلات\u0000نقل %d سجلات\u0000نقل %d سجلات\u0000نقل %d سجلات\u0000نقل %d سجلات\u0000نقل %d سجلات",
-    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
+    "The donor gave the proxy consent (phone, face to face) for %d item\u0000The donor gave the proxy consent (phone, face to face) for %d items": "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)\u0000أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)",
+    "Just arrived": "وصلت للتو",
+    "Search in this column": "ابحث في هذا العمود",
+    "Fold the column": "طي العمود",
+    "Show the column": "إظهار العمود",
+    "Search in %s…": "ابحث في %s…",
+    "Searching…": "جارٍ البحث…",
+    "No match": "لا توجد نتائج",
+    "No file": "بلا ملف",
+    "Agreed price": "السعر المتفق عليه",
+    "by type": "حسب النوع",
+    "Price paid to %s": "السعر المدفوع لـ %s",
+    "Agreed price of each type": "السعر المتفق عليه لكل نوع",
+    "No agreement": "لا يوجد اتفاق",
+    "Agreed: %s": "المتفق عليه: %s",
+    "Sent with this price; the agreement does not change and the history keeps both.": "يُرسل بهذا السعر؛ لا يتغير الاتفاق ويحتفظ السجل بالاثنين.",
+    "The agreed price is used. Type another one to send this item with it.": "يُستخدم السعر المتفق عليه. اكتب سعرًا آخر للإرسال به.",
+    "The proxy is given and the item is marked as forwarded to %s.": "يُمنح التوكيل ويُعلَّم السجل كمُحال إلى %s.",
+    "Enter a valid price and currency.": "أدخل سعرًا وعملة صالحين.",
+    "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.",
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
   }
 }
