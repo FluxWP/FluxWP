@@ -5136,3 +5136,69 @@ msgstr "Una persona por línea: número, nivel de razonamiento (role / off / low
 
 msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
 msgstr "Una reacción 👍 / ✅ a la pregunta del asistente cuenta como sí, 👎 / ❌ como no"
+
+msgid "Close tab"
+msgstr "Cerrar pestaña"
+
+msgid "Person"
+msgstr "Persona"
+
+msgid "Role default"
+msgstr "Predeterminado del rol"
+
+msgid "Trace message after each turn (not sent to the model)"
+msgstr "Mensaje de traza tras cada turno (no va al modelo)"
+
+msgid "Trace · not sent to the model"
+msgstr "Traza · no va al modelo"
+
+msgid "Automation · from the {p} tab"
+msgstr "Automatización · desde la pestaña {p}"
+
+msgid "Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab."
+msgstr "Cada pestaña es una persona. Los registros se comparten entre pestañas; un mensaje enviado a alguien llega a su pestaña."
+
+msgid "Outgoing message"
+msgstr "Mensaje saliente"
+
+msgid "→ {p} (outgoing message)"
+msgstr "→ {p} (mensaje saliente)"
+
+msgid "Assistant → {p}"
+msgstr "Asistente → {p}"
+
+msgid "{n} people"
+msgstr "{n} personas"
+
+msgid "Fast-forward"
+msgstr "Avanzar"
+
+msgid "Other people"
+msgstr "Otras personas"
+
+msgid "Expected outgoing messages"
+msgstr "Mensajes salientes esperados"
+
+msgid "One per line: key, staff or donor, name, number. Pick the person on a message to have them write it; records are shared and a message sent to someone lands in their chat."
+msgstr "Una por línea: clave, staff o donor, nombre, número. Elige la persona en un mensaje para que lo escriba; los registros se comparten y un mensaje enviado a alguien llega a su chat."
+
+msgid "One per line: person, or person: phrase|phrase. \"!person\" means no message may go to that person."
+msgstr "Una por línea: persona, o persona: frase|frase. \"!persona\" significa que no debe ir ningún mensaje a esa persona."
+
+msgid "Duration: 30m, 12h, 2d"
+msgstr "Duración: 30m, 12h, 2d"
+
+msgid "Main person"
+msgstr "Persona principal"
+
+msgid "Plays scheduled automations"
+msgstr "Reproduce las automatizaciones programadas"
+
+msgid "Fast-forward: %s"
+msgstr "Avance: %s"
+
+msgid "Outgoing message → %s"
+msgstr "Mensaje saliente → %s"
+
+msgid "Two people: staff opens, donor continues in their own chat"
+msgstr "Dos personas: el personal abre y el donante continúa en su propio chat"

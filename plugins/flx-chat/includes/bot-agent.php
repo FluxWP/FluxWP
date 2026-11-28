@@ -548,3 +548,43 @@ function flxc_bot_person_rules_text() {
 	}
 	return implode( "\n", $lines );
 }
+
+/* ---------- 1.57.0: Test sohbeti kişi sekmeleri (ortak sandbox) ---------- */
+
+/**
+ * Test sohbetinde başka birine (bağışçı, personel, uygulama yeri…) giden mesaj. Gönderilmez; tur cevabında
+ * "outbox" olarak döner, test ekranı alıcının numarasıyla eşleşen sekmeye koyar (yoksa yeni sekme açar).
+ * Diğer eklentiler sandbox dalında flxc_send yerine bunu çağırır.
+ *
+ * @param array        $state sandbox durumu (referans)
+ * @param string       $to    alıcı numarası
+ * @param string       $name  alıcının adı (yeni sekme etiketi)
+ * @param string|array $texts mesaj(lar)
+ * @param string       $kind  kaynak (araç adı ya da otomasyon anahtarı)
+ */
+function flxc_bot_sandbox_out( array &$state, $to, $name, $texts, $kind = '' ) {
+	$box = (array) ( $state['outbox'] ?? array() );
+	foreach ( (array) $texts as $t ) {
+		$t = trim( (string) $t );
+		if ( '' === $t ) {
+			continue;
+		}
+		$box[] = array(
+			'to'   => flxc_bot_phone_tail( (string) $to ),
+			'name' => mb_substr( sanitize_text_field( (string) $name ), 0, 80 ),
+			'text' => mb_substr( $t, 0, 4000 ),
+			'kind' => sanitize_key( (string) $kind ),
+		);
+	}
+	$state['outbox'] = array_slice( $box, -50 );
+}
+
+/** Sekmeler arasında ortak tutulan sandbox anahtarları (kayıtlar herkesin gördüğü "veritabanı"). */
+function flxc_bot_sandbox_shared_keys() {
+	return array_values( array_unique( array_map( 'sanitize_key', (array) apply_filters( 'flxc_bot_sandbox_shared_keys', array( 'tdons', 'rc_seen', 'clock' ) ) ) ) );
+}
+
+/** Sandbox saati: gerçek saat + ileri sarılan süre (state['clock'], saniye). Gerçek hatta time(). */
+function flxc_bot_sandbox_now( array $state = array() ) {
+	return time() + max( 0, (int) ( $state['clock'] ?? 0 ) );
+}

@@ -5916,3 +5916,69 @@ msgstr ""
 
 msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
 msgstr ""
+
+msgid "Close tab"
+msgstr ""
+
+msgid "Person"
+msgstr ""
+
+msgid "Role default"
+msgstr ""
+
+msgid "Trace message after each turn (not sent to the model)"
+msgstr ""
+
+msgid "Trace · not sent to the model"
+msgstr ""
+
+msgid "Automation · from the {p} tab"
+msgstr ""
+
+msgid "Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab."
+msgstr ""
+
+msgid "Outgoing message"
+msgstr ""
+
+msgid "→ {p} (outgoing message)"
+msgstr ""
+
+msgid "Assistant → {p}"
+msgstr ""
+
+msgid "{n} people"
+msgstr ""
+
+msgid "Fast-forward"
+msgstr ""
+
+msgid "Other people"
+msgstr ""
+
+msgid "Expected outgoing messages"
+msgstr ""
+
+msgid "One per line: key, staff or donor, name, number. Pick the person on a message to have them write it; records are shared and a message sent to someone lands in their chat."
+msgstr ""
+
+msgid "One per line: person, or person: phrase|phrase. \"!person\" means no message may go to that person."
+msgstr ""
+
+msgid "Duration: 30m, 12h, 2d"
+msgstr ""
+
+msgid "Main person"
+msgstr ""
+
+msgid "Plays scheduled automations"
+msgstr ""
+
+msgid "Fast-forward: %s"
+msgstr ""
+
+msgid "Outgoing message → %s"
+msgstr ""
+
+msgid "Two people: staff opens, donor continues in their own chat"
+msgstr ""

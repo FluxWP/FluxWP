@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.57.0
+- Test sohbetinde kişi sekmeleri: her sekme bir kişi (bağışçı ya da "Kim gibi yazıyorsunuz?" listesindeki personel), "+ Kişi" ile yenisi açılır. Kayıtlar (test bağışları, dekont izleri, test saati; `flxc_bot_sandbox_shared_keys`) sekmeler arasında ortak sandbox'ta durur; bir sekmede ödendi/iptal yapılan bağışı diğerleri de görür.
+- Test sırasında başka birine giden mesajlar (personelin açtığı bağışın bağışçıya giden ödeme mesajları, sertifika yeniden gönderimi) gönderilmez, alıcının numarasıyla eşleşen sekmeye "Otomasyon · X sekmesinden" etiketiyle düşer; o kişinin sekmesi yoksa açılır, okunmamış sayısı görünür. Eklentiler sandbox dalında `flxc_send` yerine `flxc_bot_sandbox_out( $state, $numara, $ad, $metin, $tür )` çağırır.
+- Sekme başına düşünme seviyesi (rol varsayılanı / kapalı / düşük / orta / yüksek) ve "Her turdan sonra iz mesajı": açıkken turun izi (düşünme, araç girdi → sonuç, süre, token) sohbette ayrı bir kutu olarak görünür, modele gitmez.
+- Benchmark çok kişili senaryolar: "Diğer kişiler" (anahtar, staff/donor, ad, numara) ve her müşteri mesajında "kim yazıyor" seçimi. Kişiler ortak kayıtları görür, birine giden mesaj onun geçmişine düşer ve transkriptte "→ kişi (giden mesaj)" olarak görünür. Yeni beklenti "Giden mesaj": `kişi`, `kişi: ifade|ifade`, `!kişi`.
+- Benchmark'ta "⏩ İleri sar" mesajı (30m, 12h, 2d): model çağrılmaz, ortak test saati (`clock`, `flxc_bot_sandbox_now()`) ilerler ve eklentiler `flxc_bench_advance` filtresiyle zamanı gelen otomasyon mesajlarını döndürür. Durum beklentileri `flxc_bench_state_keys` / `flxc_bench_state_has` filtreleriyle genişletilebilir (kurban aşamaları gibi).
+- Hazır senaryo p7: personel bağışı açar, ödeme mesajı bağışçının sohbetine düşer, bağışçı oradan devam eder.
+
 ## 1.56.0
 - Asistanın bir turdaki adım sayısı artık sabit 5 değil: sınırı süre bütçesi belirler, yalnız yüksek bir emniyet tavanı var (Ayarlar › Asistan "Bir cevaptaki adım için emniyet tavanı", varsayılan 40). Aynı araç aynı girdiyle üçüncü kez çağrılırsa döngü durdurulur.
 - Süre dolduğunda araçlar çalıştıysa iş yarıda bırakılmaz: kişiye "Biraz uzun sürüyor, devam ediyorum" gider, yapılanların özeti saklanır ve iş arka planda yeni bir turla (yeni istek) kaldığı yerden sürer. Üst üste en çok 3 devam (`flxc_bot_cont_max`).
