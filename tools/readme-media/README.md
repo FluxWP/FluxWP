@@ -47,6 +47,17 @@ Outputs belong to the package:
 
 Critical errors, denied pages, failed HTTP responses or missing required screenshots fail the capture. Review the images before committing. The pipeline preserves README prose and existing Turkish media during an English-only refresh.
 
+## Periodic general refresh
+
+One command runs every recipe (seed files, capture, Updater previews) and lists packages that still need a recipe:
+
+```sh
+python3 tools/readme-media/refresh-all.py --env /absolute/shared/capture-work/capture-env.json
+python3 tools/readme-media/refresh-all.py --env ... --only flx-forms flx-seo   # a few packages
+```
+
+Run it after a batch of plugin updates, review the images, commit, then refresh the website pages from the preset repository.
+
 ## 3. Refresh distribution files
 
 ```sh

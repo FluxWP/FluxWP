@@ -45,6 +45,17 @@ Diğer seçenekler: yalnız ekranlar için `--no-tour`, başka depo için `--rep
 
 Kritik hata, izinsiz sayfa, başarısız HTTP yanıtı veya eksik ekran varsa çekim durur. Commit öncesi görüntüleri kontrol edin. Yalnız İngilizce yenilenirken README metinleri ve mevcut Türkçe görseller korunur.
 
+## Düzenli genel yenileme
+
+Tek komut her tarifi çalıştırır (seed dosyaları, çekim, Updater önizlemeleri) ve tarifi olmayan paketleri listeler:
+
+```sh
+python3 tools/readme-media/refresh-all.py --env /mutlak/yol/capture-work/capture-env.json
+python3 tools/readme-media/refresh-all.py --env ... --only flx-forms flx-seo   # birkaç paket
+```
+
+Bir grup eklenti güncellemesinden sonra çalıştırın, görselleri gözden geçirin, commit edin; sonra site sayfalarını preset deposundan yenileyin.
+
 ## 3. Dağıtım dosyaları
 
 ```sh
