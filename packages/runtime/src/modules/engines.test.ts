@@ -14,6 +14,7 @@ import { tvCommandAllowed, TV_KEYS } from './tv';
 import { memoryPorts } from './ports';
 import { notifyIncoming } from './whatsapp/notify';
 import { WaEngine } from './whatsapp/engine';
+import { makeFeed } from '../feed';
 
 const html = '<p>Not</p><ul data-checklist="1"><li data-checked="1">Fidanlık</li><li data-checked="0">Kamyon</li></ul>';
 
@@ -50,6 +51,34 @@ describe('platform ports', () => {
     ports.setVisible(true);
     expect(calls.some((c) => c.includes('/read'))).toBe(true);
     engine.stop();
+  });
+
+  it('syncs at once on a chat. realtime signal and stops listening after stop()', async () => {
+    let syncs = 0;
+    const api: ApiClient = async (path) => {
+      if (path.startsWith('flx-chat/v1/bootstrap')) return { rev: 1, unread: 0, connections: [], me: { id: 1, name: 'Demo', manage: true }, agents: [], labels: [], replies: [], ai: { id: 'x', label: 'AI', auto: false } };
+      if (path === 'flx-chat/v1/chats') return { chats: [] };
+      if (path.startsWith('flx-chat/v1/sync')) {
+        syncs++;
+        return { rev: 2, unread: 0, chats: [], messages: [], incoming: [] };
+      }
+      return { ok: true };
+    };
+    const feed = makeFeed();
+    feed.set(true);
+    const engine = new WaEngine({ client: api, ports: memoryPorts(), poll: 30, realtime: feed });
+    await engine.start();
+    expect(syncs).toBe(0);
+    feed.emit({ t: 'chat.message' });
+    for (let i = 0; i < 50 && syncs === 0; i++) await new Promise((r) => setTimeout(r, 10));
+    expect(syncs).toBe(1);
+    feed.emit({ t: 'tasks.changed' });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(syncs).toBe(1);
+    engine.stop();
+    feed.emit({ t: 'chat.message' });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(syncs).toBe(1);
   });
 
   it('deletes a message for everyone through the demo and keeps its content (flx-chat 1.38)', async () => {

@@ -7,7 +7,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import type { FlxgComment, FlxgTask, FlxgTaskDetail } from '@fluxwp/core';
 import { Icon } from '@/ui/Icon';
 import { flxgGraphQL } from '@fluxwp/graphql/flx-tasks';
-import { FlxgEngine, parseChecklist, toggleChecklistItem, useAccount, useApi, useEngineVersion, useRenderer } from '@fluxwp/runtime';
+import { FlxgEngine, parseChecklist, realtimeFeed, toggleChecklistItem, useAccount, useApi, useEngineVersion, useRenderer } from '@fluxwp/runtime';
 import { KeyboardView } from '@/ui/KeyboardView';
 import { overlays } from '@/ui/overlays';
 import { Avatar, Button, EmptyState, IconButton, Skeleton, Text } from '@/ui/primitives';
@@ -72,9 +72,10 @@ export default function TasksScreen(_props: { params: Record<string, string> }) 
   const fell = useRef(false);
 
   useEffect(() => {
+    engine.attach(realtimeFeed(account.id));
     void engine.boot();
     return () => engine.dispose();
-  }, [engine]);
+  }, [engine, account.id]);
 
   // Nothing assigned to the user yet: open the first list instead of an empty "my tasks" page.
   useEffect(() => {

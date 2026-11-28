@@ -6,7 +6,7 @@ import { Drawer } from 'expo-router/drawer';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { useStore } from 'zustand';
 import { accountsStore } from '@fluxwp/core';
-import { AccountScope, useAccount, useConfig, useDeviceRegistration, useRememberSiteMark, type AppInfo } from '@fluxwp/runtime';
+import { AccountScope, useAccount, useConfig, useDeviceRegistration, useRealtime, useRememberSiteMark, type AppInfo } from '@fluxwp/runtime';
 import { brandLayer } from '@/brand';
 import { APP_VERSION } from '@/platform';
 import { accountStore } from '@/platform/storage';
@@ -57,6 +57,8 @@ function DeviceSync() {
   const info = usePushDevice();
   useDeviceRegistration(info);
   useRememberSiteMark();
+  // Docker sites with Flux Realtime: one socket per open account; screens sync on its signals, polling slows down.
+  useRealtime();
   return null;
 }
 

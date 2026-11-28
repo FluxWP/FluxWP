@@ -7,6 +7,7 @@ import {
   type FlxcDeleteScope, type FlxcFilter, type FlxcMessage, type FlxcSendArgs, type FlxcSync,
 } from '@fluxwp/core';
 import { browserPorts, type ModulePorts } from '../ports';
+import { feedPoll, type RealtimeFeed } from '../../feed';
 
 export interface ChatMsgs {
   list: FlxcMessage[];
@@ -47,6 +48,8 @@ export interface EngineOptions {
   poll?: number;
   /** Visibility, blob URLs, storage. Defaults to the browser adapter so the desktop panel is unchanged. */
   ports?: ModulePorts;
+  /** Account realtime feed: a `chat.` signal syncs at once, polling slows to a safety net while connected. */
+  realtime?: RealtimeFeed;
 }
 
 const PAGE = 50;
@@ -65,6 +68,8 @@ export class WaEngine {
   private pendingArgs = new Map<number, FlxcSendArgs>();
   private readonly ports: ModulePorts;
   private unvis: (() => void) | null = null;
+  private unrt: Array<() => void> = [];
+  private again = false;
 
   constructor(private o: EngineOptions) {
     this.ports = o.ports ?? browserPorts();
@@ -86,6 +91,14 @@ export class WaEngine {
 
   async start() {
     this.stopped = false;
+    const rt = this.o.realtime;
+    if (rt) {
+      this.unrt = [
+        rt.on('chat.', () => (this.syncing ? (this.again = true) : this.schedule(0))),
+        // Connection lost: back to the normal poll at once instead of waiting out the safety net.
+        rt.onLive((live) => (live ? undefined : this.schedule(500))),
+      ];
+    }
     this.unvis = this.ports.onVisibility((visible) => {
       if (visible) {
         this.schedule(150);
@@ -109,6 +122,8 @@ export class WaEngine {
     if (this.timer) clearTimeout(this.timer);
     this.unvis?.();
     this.unvis = null;
+    this.unrt.forEach((f) => f());
+    this.unrt = [];
   }
 
   /* ---------- liste ---------- */
@@ -308,7 +323,7 @@ export class WaEngine {
     let base = Math.max(3, this.o.poll ?? 10) * 1000;
     if (!this.ports.visible()) base = Math.max(base, 60_000);
     else if (this.botActive()) base = Math.min(base, 3000);
-    return Math.min(120_000, base * 2 ** Math.min(4, this.fails));
+    return feedPoll(this.o.realtime, Math.min(120_000, base * 2 ** Math.min(4, this.fails)));
   }
 
   async sync() {
@@ -340,7 +355,9 @@ export class WaEngine {
       else if (this.fails > 2) this.set({ offline: 'net' });
     } finally {
       this.syncing = false;
-      this.schedule(this.interval());
+      const again = this.again;
+      this.again = false;
+      this.schedule(again ? 0 : this.interval());
     }
   }
 }
