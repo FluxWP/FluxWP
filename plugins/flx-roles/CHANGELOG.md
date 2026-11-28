@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.7.6
+- Hazır rollerin (Director, Manager, Staff) veritabanındaki adı İngilizce; her dilde kullanıcının diliyle görünür, eski Türkçe adlar bir kez yeniden adlandırılır.
+
 ## 1.7.5
 - Yönetim ekranları için dil katalogları güncellendi. Uzun rol eylemleri mobilde satır kırar.
 

@@ -77,7 +77,7 @@ function flxs_normalize_template_config( $c ) {
 	$c = wp_parse_args(
 		is_array( $c ) ? $c : array(),
 		array(
-			'title'       => 'Sertifika',
+			'title'       => __( 'Sertifika', 'flx-certificates' ),
 			'page'        => array( 'w' => 841.89, 'h' => 595.28 ),
 			'background'  => array( 'type' => 'none', 'source' => '', 'file' => '', 'id' => 0, 'color' => '#ffffff' ),
 			'fields'      => array(),
