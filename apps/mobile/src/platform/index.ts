@@ -1,6 +1,7 @@
 // @fluxwp/core Platform for React Native: SecureStore tokens, MMKV storage, AppState visibility,
 // in-app auth session (ASWebAuthenticationSession / Custom Tabs) for OAuth and Application Passwords.
 import { AppState, Platform as RN } from 'react-native';
+import { focusManager } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import Constants from 'expo-constants';
@@ -83,3 +84,7 @@ export const mobilePlatform: Platform = {
 };
 
 setPlatform(mobilePlatform);
+
+// React Native has no window focus: back in the foreground counts as focus, so stale queries (site config,
+// plugin manifests after a plugin update, lists) refresh when the user returns to the app.
+if (OS !== 'web') focusManager.setEventListener((setFocused) => visibility.subscribe(setFocused));

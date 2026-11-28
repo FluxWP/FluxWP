@@ -1,5 +1,8 @@
 # @fluxwp/runtime
 
+## 0.4.5
+- `WaEngine` (REST, mobile inbox) takes `realtime?: RealtimeFeed`: a `chat.` signal syncs at once (a signal during a sync queues one more), polling falls to the 120 s safety net while connected and returns to normal as soon as the socket drops. Without the option nothing changes.
+
 ## 0.4.4
 - Bridge `dialog` message (`confirm`/`alert`/`prompt`/`choice`/`menu`) and `dialogAnswer()`: flx-app 0.9.5 asks the app to open site windows natively. `toast` carries `tone`.
 - `Renderer.preferWeb(manifest)` / `ResolveEnv.preferWeb`: picked manifests open the site's own page in the webview (targets, menu items, link capture); `native` and `web` screens and core manifests are unaffected.

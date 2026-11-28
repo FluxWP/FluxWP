@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { useStore } from 'zustand';
 import { canDeleteForEveryone, isDeletedMessage, type FlxcChannel, type FlxcChat, type FlxcFilter, type FlxcMessage } from '@fluxwp/core';
-import { notifyIncoming, useAccount, useApi, useRenderer, WaEngine } from '@fluxwp/runtime';
+import { notifyIncoming, realtimeFeed, useAccount, useApi, useRenderer, WaEngine } from '@fluxwp/runtime';
 import { KeyboardView } from '@/ui/KeyboardView';
 import { Avatar, EmptyState, IconButton, Skeleton, Text } from '@/ui/primitives';
 import { Icon } from '@/ui/Icon';
@@ -128,10 +128,11 @@ export default function InboxScreen({ params }: { params: Record<string, string>
       client: api,
       ports,
       poll: 10,
+      realtime: realtimeFeed(account.id),
       onIncoming: (items) => notifyIncoming(items, e.s.active, undefined, (id) => e.open(id), ports),
     });
     return e;
-  }, [api, ports]);
+  }, [api, ports, account.id]);
   const s = useStore(engine.store);
   const [text, setText] = useState('');
   const [note, setNote] = useState(false);

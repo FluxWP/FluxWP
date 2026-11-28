@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.3.9
+- Bundles the plugin screens released since 0.3.8 (classic layout parity of every module, 10 admin languages, Flux POS screens, Donate 2.48 without the built-in payment system, Flux AI Cloud credits, Forms/Commerce/CRM/Certificates/SEO/Speed/Social updates).
+- Content Security Policy allows `wss:` (and `ws://localhost`) so the Flux Realtime socket of Docker sites connects in the packaged app; before, the socket could be blocked and the panel fell back to polling.
+
 ## 0.3.8
 - "Open in app" links from a site (`fluxwp://connect?site=…`) open the app, find the site and start the normal sign-in. Details in `@fluxwp/panel` 0.3.10. (0.3.7 was released once without this change, so this ships as 0.3.8.)
 
