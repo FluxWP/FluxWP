@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 0.4.0
+- **Panel bundle OTA**, like Expo Updates on mobile: the Rust shell stays, the web bundle (all screens of `@fluxwp/modules`, the panel, translations) comes from the update server. The app asks `/v1/expo/<brand>/manifest` (`expo-platform: macos|windows`) 4 s after start, every hour and when accounts change, downloads a new bundle in the background, checks its RSA signature against the brand's OTA certificate (the same one as the mobile app) and the sha256 of every file, and uses it from the next launch. Nothing changes in the open window. Files that are already in the running or built-in bundle are not downloaded again.
+- The app's own `tauri://localhost` origin serves the downloaded bundle, so sign-ins, settings and the IndexedDB cache stay. HTML gets the CSP from `tauri.conf.json` (`script-src 'self'` unchanged); the publish step refuses inline scripts.
+- Safety: a bundle that does not draw the page in two launches is marked bad and the built-in bundle runs. A new shell (different Rust code, capabilities or CSP = new runtime) drops downloaded bundles and starts from its own. A signed rollback on the server returns every app to the built-in bundle.
+- App updates (the Rust shell) still download only after the user confirms.
+- Settings › About: panel bundle (built in or OTA id) and the device code for the beta list.
+- Runtime = fingerprint of `src-tauri` (`fingerprint.rs`, same as `tools/fluxapp/desktop-runtime.mjs`; CI compares them). The Mac App Store build has its own runtime (`-mas`).
+
 ## 0.3.9
 - Bundles the plugin screens released since 0.3.8 (classic layout parity of every module, 10 admin languages, Flux POS screens, Donate 2.48 without the built-in payment system, Flux AI Cloud credits, Forms/Commerce/CRM/Certificates/SEO/Speed/Social updates).
 - Content Security Policy allows `wss:` (and `ws://localhost`) so the Flux Realtime socket of Docker sites connects in the packaged app; before, the socket could be blocked and the panel fell back to polling.

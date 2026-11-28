@@ -71,6 +71,9 @@ jobs:
       - run: bun tools/fluxapp/brand.mjs && bun run --filter @fluxwp/desktop icons
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      # Panel bundle OTA reaches only shells with this runtime (Desktop OTA update workflow).
+      - name: OTA runtime
+        run: echo "Desktop OTA runtime: \`$(node tools/fluxapp/desktop-runtime.mjs)\`" >> "$GITHUB_STEP_SUMMARY"
       # İmza: APPLE_CERTIFICATE ("Developer ID Application" .p12, base64) + APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY (isteğe bağlı).
       # Notarize: App Store Connect API anahtarı (APPLE_API_ISSUER, APPLE_API_KEY, APPLE_API_KEY_P8 = .p8 içeriği)
       # ya da Apple ID (APPLE_ID, APPLE_PASSWORD = uygulamaya özel şifre, APPLE_TEAM_ID).

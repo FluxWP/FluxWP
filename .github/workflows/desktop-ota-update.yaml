@@ -1,0 +1,127 @@
+name: Desktop OTA update
+# Panel bundle for installed FluxWP desktop apps (Tauri), served by our update server like the mobile OTA
+# (FluxWP/updater, /v1/expo/<brand>/manifest, platforms macos + windows). The Rust shell keeps running; only
+# the web bundle (apps/desktop/dist) changes, downloaded silently and used from the next launch.
+# Signed here with FLUX_OTA_PRIVATE_KEY; the shell checks brands/<brand>/ota-certificate.pem.
+# A bundle reaches only shells with the same runtime (fingerprint of src-tauri, tools/fluxapp/desktop-runtime.mjs).
+# Setup and rules: docs/fluxapp/DESKTOP-OTA.md
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'apps/desktop/**'
+      - '!apps/desktop/src-tauri/**'
+      - 'brands/flux/**'
+      - 'bun.lock'
+      - 'tools/fluxapp/ota-publish.mjs'
+      - 'tools/fluxapp/desktop-runtime.mjs'
+      - '.github/workflows/desktop-ota-update.yaml'
+  workflow_dispatch:
+    inputs:
+      brand:
+        description: brands/<slug>
+        default: flux
+        required: true
+      channel:
+        description: production, or beta (only apps/users on the update server's beta list get it)
+        default: production
+        required: true
+      action:
+        type: choice
+        default: publish
+        options: [publish, rollback]
+        description: publish = new panel bundle; rollback = apps return to the bundle built into them
+      force:
+        type: boolean
+        default: false
+        description: Publish even when the served update already has the same files
+      message:
+        description: Update message (shown in the update server panel)
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: desktop-ota-${{ inputs.brand || 'flux' }}-${{ inputs.channel || vars.FLUX_DESKTOP_OTA_CHANNEL || 'production' }}
+  cancel-in-progress: false
+jobs:
+  ota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FLUX_BRAND: ${{ inputs.brand || 'flux' }}
+      # On push: repository variable FLUX_DESKTOP_OTA_CHANNEL (production by default, "off" stops automatic publishing).
+      FLUX_OTA_CHANNEL: ${{ inputs.channel || vars.FLUX_DESKTOP_OTA_CHANNEL || 'production' }}
+      FLUX_OTA_URL: ${{ vars.FLUX_OTA_URL || 'https://updater.fluxwp.com' }}
+      ACTION: ${{ inputs.action || 'publish' }}
+    steps:
+      - name: Automatic publishing switched off
+        if: env.FLUX_OTA_CHANNEL == 'off'
+        run: echo "FLUX_DESKTOP_OTA_CHANNEL=off, nothing to do" && echo "SKIP=1" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        if: env.SKIP != '1'
+      - name: Signing secrets
+        if: env.SKIP != '1'
+        env:
+          FLUX_OTA_PUBLISH_KEY: ${{ secrets.FLUX_OTA_PUBLISH_KEY }}
+          FLUX_OTA_PRIVATE_KEY: ${{ secrets.FLUX_OTA_PRIVATE_KEY }}
+        run: |
+          if [ -z "$FLUX_OTA_PUBLISH_KEY" ] || [ -z "$FLUX_OTA_PRIVATE_KEY" ] || [ ! -f "brands/$FLUX_BRAND/ota-certificate.pem" ]; then
+            msg="FLUX_OTA_PUBLISH_KEY, FLUX_OTA_PRIVATE_KEY or brands/$FLUX_BRAND/ota-certificate.pem missing: desktop OTA is off"
+            if [ "${{ github.event_name }}" = "push" ]; then echo "::warning::$msg"; echo "SKIP=1" >> "$GITHUB_ENV"; else echo "::error::$msg"; exit 1; fi
+          fi
+      - uses: oven-sh/setup-bun@v2
+        if: env.SKIP != '1'
+        with: { bun-version: 1.4.4 }
+      - uses: actions/setup-node@v5
+        if: env.SKIP != '1'
+        with: { node-version: 22 }
+      - if: env.SKIP != '1'
+        run: bun install --frozen-lockfile
+      - name: Apply brand
+        if: env.SKIP != '1'
+        run: bun tools/fluxapp/brand.mjs
+      - name: Runtime of the shell
+        if: env.SKIP != '1'
+        id: rt
+        run: |
+          rt=$(node tools/fluxapp/desktop-runtime.mjs)
+          echo "runtime=$rt" >> "$GITHUB_OUTPUT"
+          echo "Desktop runtime: \`$rt\` (Mac App Store: \`$rt-mas\`)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build and publish (Developer ID / Windows)
+        if: env.SKIP != '1' && env.ACTION == 'publish'
+        env:
+          FLUX_OTA_PUBLISH_KEY: ${{ secrets.FLUX_OTA_PUBLISH_KEY }}
+          FLUX_OTA_PRIVATE_KEY: ${{ secrets.FLUX_OTA_PRIVATE_KEY }}
+          RT: ${{ steps.rt.outputs.runtime }}
+          MESSAGE: ${{ inputs.message }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          set -euo pipefail
+          bun run --filter @fluxwp/desktop build
+          node tools/fluxapp/ota-publish.mjs desktop --dist apps/desktop/dist --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" \
+            --runtime "$RT" --platforms macos,windows --message "${MESSAGE:-${GITHUB_SHA::7}}" --commit "$GITHUB_SHA" $FORCE
+      # The store build runs a bundle without the self-updater (VITE_APP_STORE), so it has its own runtime.
+      - name: Build and publish (Mac App Store)
+        if: env.SKIP != '1' && env.ACTION == 'publish'
+        env:
+          FLUX_OTA_PUBLISH_KEY: ${{ secrets.FLUX_OTA_PUBLISH_KEY }}
+          FLUX_OTA_PRIVATE_KEY: ${{ secrets.FLUX_OTA_PRIVATE_KEY }}
+          RT: ${{ steps.rt.outputs.runtime }}
+          MESSAGE: ${{ inputs.message }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          set -euo pipefail
+          VITE_APP_STORE=true bun run --filter @fluxwp/desktop build
+          node tools/fluxapp/ota-publish.mjs desktop --dist apps/desktop/dist --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" \
+            --runtime "$RT-mas" --platforms macos --message "${MESSAGE:-${GITHUB_SHA::7}} (App Store)" --commit "$GITHUB_SHA" $FORCE
+      - name: Roll back to the built-in bundle
+        if: env.SKIP != '1' && env.ACTION == 'rollback'
+        env:
+          FLUX_OTA_PUBLISH_KEY: ${{ secrets.FLUX_OTA_PUBLISH_KEY }}
+          FLUX_OTA_PRIVATE_KEY: ${{ secrets.FLUX_OTA_PRIVATE_KEY }}
+          RT: ${{ steps.rt.outputs.runtime }}
+        run: |
+          set -euo pipefail
+          node tools/fluxapp/ota-publish.mjs rollback --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" --runtime-macos "$RT" --runtime-windows "$RT"
+          node tools/fluxapp/ota-publish.mjs rollback --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" --runtime-macos "$RT-mas"

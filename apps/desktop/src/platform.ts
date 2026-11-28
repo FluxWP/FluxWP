@@ -14,6 +14,7 @@ import { getVersion } from '@tauri-apps/api/app';
 import { brand, createI18n, newerVersion, type AppUpdate, type EmbedHooks, type EmbedRect, type EmbeddedView, type KeyValueStore, type OAuthRedirect, type Platform } from '@fluxwp/core';
 import { APP_VERSION, openConnectLink, usePrefs } from '@fluxwp/panel';
 import { embedUserAgent } from '@fluxwp/runtime';
+import { otaStatus } from './ota';
 
 const secure: KeyValueStore = {
   get: (key) => invoke<string | null>('secure_get', { key }),
@@ -224,6 +225,10 @@ export const desktopPlatform: Platform = {
   openWeb: (url, title) => openPanel(url, title ?? brand.name),
   // Store builds receive application updates through the Mac App Store.
   ...(import.meta.env.VITE_APP_STORE === 'true' ? {} : { checkUpdate }),
+  async panelBundle() {
+    const s = await otaStatus();
+    return s.enabled ? { update: s.update, pending: s.pending, device: s.device, channel: s.channel } : null;
+  },
   async openWebView(url, title) {
     return openPanel(url, title);
   },

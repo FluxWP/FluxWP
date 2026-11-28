@@ -1,4 +1,5 @@
 mod embed;
+mod ota;
 mod secure;
 
 use tauri::Manager;
@@ -19,6 +20,8 @@ pub fn run() {
             let _ = w.set_focus();
         }
     }));
+    // The app's own tauri:// scheme: downloaded panel bundle (OTA) or the embedded one. ota.rs
+    let builder = builder.register_asynchronous_uri_scheme_protocol("tauri", ota::protocol);
     let builder = builder
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_http::init())
@@ -36,6 +39,9 @@ pub fn run() {
             webview_reload,
             embed::embed_open,
             embed::embed_message,
+            ota::ota_status,
+            ota::ota_check,
+            ota::ota_ready,
         ])
         .run(tauri::generate_context!())
         .expect("tauri çalıştırılamadı");
