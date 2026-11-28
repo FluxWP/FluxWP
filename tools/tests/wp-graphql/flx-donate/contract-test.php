@@ -18,7 +18,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXB_DIR . 'graphql/p
 		$GLOBALS['flxb_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 69, count( $GLOBALS['flxb_ops'] ), 'Flux Donate ships 69 persisted operations' );
+flxt_same( 71, count( $GLOBALS['flxb_ops'] ), 'Flux Donate ships 71 persisted operations' );
 
 /**
  * @param array<string,mixed> $vars Variables.

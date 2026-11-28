@@ -2972,7 +2972,7 @@ input FlxDonationTrackMoveInput {
   """
   clientMutationId: String
   """
-  The donor&#039;s proxy consent was taken by staff (phone, face to face): record it.
+  The donor's proxy consent was taken by staff (phone, face to face): record it.
   """
   consent: Boolean
   """Items."""
