@@ -11,7 +11,6 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="woocommerce-order flxwb-order">
-	<?php if ( $order ) : ?>
 		<?php do_action( 'woocommerce_before_thankyou', $order->get_id() ); ?>
 		<?php
 		$flxb_card = FLXB_WC_Result::card( $order );
@@ -22,5 +21,4 @@ defined( 'ABSPATH' ) || exit;
 		?>
 		<?php do_action( 'woocommerce_thankyou_' . $order->get_payment_method(), $order->get_id() ); ?>
 		<?php do_action( 'woocommerce_thankyou', $order->get_id() ); ?>
-	<?php endif; ?>
 </div>
