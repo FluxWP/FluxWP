@@ -147,6 +147,40 @@ abstract class FLXPOS_Driver {
 		return array_merge( $this->ok( $more ), array( 'status' => 'pending', 'message' => (string) $message ) );
 	}
 
+	/**
+	 * Tarayıcıdan gelen "ödendi" dönüşünü bankadan durum sorgusuyla doğrular. Çekimin bankada bittiği
+	 * modellerde (3D Pay, ortak ödeme sayfası) dönüş son sözdür; imzası ise ödemenin kanıtı sayılmaz:
+	 * imzalanan alanların listesi dönüşün içinde gelir ya da değerler ayraçsız birleştirilir, yani elinde
+	 * gerçek bir dönüş olan biri aynı imzayla başka alan değerleri yazabilir. Sorgu ödemeyi görmezse işlem
+	 * ödenmiş sayılmaz, "kontrol" durumuna alınır (sipariş beklemede kalır, yönetici bankadan bakar).
+	 *
+	 * @param array $txn   İşlem.
+	 * @param array $claim Dönüşten okunan sonuç (ok() biçimi); yalnız sorgunun vermediği bilgi için kullanılır.
+	 */
+	protected function confirm( array $txn, array $claim ) {
+		$st = $this->status( $txn );
+		if ( ! is_wp_error( $st ) && 'paid' === ( $st['status'] ?? '' ) ) {
+			foreach ( array( 'bank_ref', 'auth_code', 'card', 'installment' ) as $k ) {
+				if ( empty( $st[ $k ] ) && ! empty( $claim[ $k ] ) ) {
+					$st[ $k ] = $claim[ $k ];
+				}
+			}
+			$st['data'] = array_merge( (array) ( $claim['data'] ?? array() ), (array) ( $st['data'] ?? array() ) );
+			return $st;
+		}
+		$why = is_wp_error( $st ) ? $st->get_error_message() : (string) ( $st['message'] ?? '' );
+		return array_merge(
+			$this->ok( $claim ),
+			array(
+				'status'  => 'review',
+				'amount'  => null,
+				/* translators: %s: banka sorgusunun yanıtı */
+				'message' => sprintf( __( 'Banka dönüşü ödemeyi onaylı gösteriyor ama banka sorgusu doğrulamadı (%s). Bankadan kontrol edin.', 'flx-pos' ), '' !== $why ? $why : '-' ),
+				'data'    => array_merge( (array) ( $claim['data'] ?? array() ), array( 'confirm' => 'unverified' ) ),
+			)
+		);
+	}
+
 	protected function err( $message ) {
 		return new WP_Error( 'flxpos_' . $this->p['driver'], (string) $message );
 	}

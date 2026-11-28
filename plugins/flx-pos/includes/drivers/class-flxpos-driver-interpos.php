@@ -161,12 +161,15 @@ class FLXPOS_Driver_Interpos extends FLXPOS_Driver {
 			return $this->api_result( $r, array( 'amount' => (float) $txn['amount'] ) );
 		}
 		if ( '00' === ( $d['ProcReturnCode'] ?? '' ) ) {
-			return $this->ok(
-				array(
-					'bank_ref'  => (string) ( $d['TransId'] ?? '' ),
-					'auth_code' => (string) ( $d['AuthCode'] ?? '' ),
-					'amount'    => isset( $d['PurchAmount'] ) ? flxpos_parse_amount( $d['PurchAmount'] ) : null,
-					'data'      => array( 'HostRefNum' => $d['HostRefNum'] ?? '' ),
+			// 3D Pay: çekim bankada bitti, dönüş son söz. Sorguyla doğrulanır (confirm()).
+			return $this->confirm(
+				$txn,
+				$this->ok(
+					array(
+						'bank_ref'  => (string) ( $d['TransId'] ?? '' ),
+						'auth_code' => (string) ( $d['AuthCode'] ?? '' ),
+						'data'      => array( 'HostRefNum' => $d['HostRefNum'] ?? '' ),
+					)
 				)
 			);
 		}
