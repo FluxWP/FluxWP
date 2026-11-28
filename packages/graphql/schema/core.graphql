@@ -10688,18 +10688,22 @@ enum UserRoleEnum {
   ADMINISTRATOR
   """Can publish and manage their own content."""
   AUTHOR
+  """User role with specific capabilities"""
+  CALL_CENTER_AGENT
+  """User role with specific capabilities"""
+  CERTIFICATE_STAFF
   """Can write and manage their own content but cannot publish."""
   CONTRIBUTOR
+  """User role with specific capabilities"""
+  DIRECTOR
   """Content management access without administrative capabilities."""
   EDITOR
   """User role with specific capabilities"""
-  PERSONEL
+  MANAGER
+  """User role with specific capabilities"""
+  STAFF
   """Can only manage their profile and read content."""
   SUBSCRIBER
-  """User role with specific capabilities"""
-  Y__NETICI
-  """User role with specific capabilities"""
-  _DARECI
 }
 
 """Connection between the User type and the Comment type"""
