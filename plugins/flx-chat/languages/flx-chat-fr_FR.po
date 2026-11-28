@@ -5061,3 +5061,78 @@ msgstr "Les messages prédéfinis partent dans la langue dans laquelle la person
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr "WhatsApp a refusé le message sans détails (HTTP %d). Vérifiez que le numéro connecté est toujours dans le groupe."
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Low"
+msgstr "Faible"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "High"
+msgstr "Élevé"
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr "Cela prend un peu plus de temps, je continue et je vous écris dès que c'est terminé."
+
+msgid "TRACE"
+msgstr "TRACE"
+
+msgid "Steps: %d"
+msgstr "Étapes : %d"
+
+msgid "s"
+msgstr "s"
+
+msgid "Thinking: %s"
+msgstr "Réflexion : %s"
+
+msgid "No tools called."
+msgstr "Aucun outil appelé."
+
+msgid "A repeated tool call was stopped."
+msgstr "Un appel d'outil répété a été arrêté."
+
+msgid "Time ran out; continuing in the background."
+msgstr "Temps écoulé ; la suite se fait en arrière-plan."
+
+msgid "No trace for this job."
+msgstr "Aucune trace pour cette tâche."
+
+msgid "Thinking"
+msgstr "Réflexion"
+
+msgid "Trace"
+msgstr "Trace"
+
+msgid "continued"
+msgstr "suite"
+
+msgid "Copy text"
+msgstr "Copier le texte"
+
+msgid "A repeated tool call was stopped"
+msgstr "Un appel d'outil répété a été arrêté"
+
+msgid "Time ran out; continued in the background"
+msgstr "Temps écoulé ; poursuivi en arrière-plan"
+
+msgid "Thinking and tool steps"
+msgstr "Réflexion et étapes d'outils"
+
+msgid "Safety cap for steps in one answer"
+msgstr "Plafond de sécurité d'étapes par réponse"
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr "La limite de temps ci-dessus détermine jusqu'où va l'assistant ; ce plafond n'arrête que les boucles incontrôlées. Si le temps s'écoule après l'exécution d'outils, la personne reçoit « Je continue » et le travail se termine en arrière-plan."
+
+msgid "Per-person rules"
+msgstr "Règles par personne"
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr "Une personne par ligne : numéro, niveau de réflexion (role / off / low / medium / high) et éventuellement \"trace\". Avec trace, après chaque tour de l'assistant un message WhatsApp séparé montre le résumé de la réflexion et chaque appel d'outil avec son entrée et son résultat. L'assistant ne voit pas ces messages ; ils restent dans l'historique et la trace de chaque tour est conservée sous Assistant › Arrière-plan."
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr "Une réaction 👍 / ✅ à la question de l'assistant vaut oui, 👎 / ❌ vaut non"

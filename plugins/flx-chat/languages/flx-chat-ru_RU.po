@@ -5061,3 +5061,78 @@ msgstr "Готовые сообщения отправляются на язык
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr "WhatsApp отклонил сообщение без подробностей (HTTP %d). Проверьте, что подключённый номер всё ещё в группе."
+
+msgid "Off"
+msgstr "Выкл."
+
+msgid "Low"
+msgstr "Низкий"
+
+msgid "Medium"
+msgstr "Средний"
+
+msgid "High"
+msgstr "Высокий"
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr "Это занимает чуть больше времени, я продолжаю и напишу, как только закончу."
+
+msgid "TRACE"
+msgstr "ТРАССИРОВКА"
+
+msgid "Steps: %d"
+msgstr "Шагов: %d"
+
+msgid "s"
+msgstr "с"
+
+msgid "Thinking: %s"
+msgstr "Рассуждение: %s"
+
+msgid "No tools called."
+msgstr "Инструменты не вызывались."
+
+msgid "A repeated tool call was stopped."
+msgstr "Повторный вызов инструмента остановлен."
+
+msgid "Time ran out; continuing in the background."
+msgstr "Время истекло; продолжение в фоне."
+
+msgid "No trace for this job."
+msgstr "Для этой задачи нет трассировки."
+
+msgid "Thinking"
+msgstr "Рассуждение"
+
+msgid "Trace"
+msgstr "Трассировка"
+
+msgid "continued"
+msgstr "продолжение"
+
+msgid "Copy text"
+msgstr "Скопировать текст"
+
+msgid "A repeated tool call was stopped"
+msgstr "Повторный вызов инструмента остановлен"
+
+msgid "Time ran out; continued in the background"
+msgstr "Время истекло; продолжено в фоне"
+
+msgid "Thinking and tool steps"
+msgstr "Рассуждение и шаги инструментов"
+
+msgid "Safety cap for steps in one answer"
+msgstr "Предел шагов в одном ответе"
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr "Насколько далеко зайдёт ассистент, определяет лимит времени выше; этот предел лишь останавливает зацикливание. Если время истекло после вызова инструментов, человек получает «Продолжаю», а работа завершается в фоне."
+
+msgid "Per-person rules"
+msgstr "Правила для отдельных людей"
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr "Один человек на строку: номер, уровень рассуждения (role / off / low / medium / high) и при желании \"trace\". С trace после каждого хода ассистента отдельное сообщение WhatsApp показывает краткое рассуждение и каждый вызов инструмента с входом и результатом. Ассистент эти сообщения не видит; они остаются в истории, а трассировка каждого хода хранится в Ассистент › Фон."
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr "Реакция 👍 / ✅ на вопрос ассистента считается «да», 👎 / ❌ — «нет»"

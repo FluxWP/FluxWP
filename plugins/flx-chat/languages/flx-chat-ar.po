@@ -5061,3 +5061,78 @@ msgstr "تُرسل الرسائل الجاهزة باللغة التي يكتب 
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr "رفض واتساب الرسالة دون تفاصيل (HTTP %d). تحقق من أن الرقم المتصل لا يزال في المجموعة."
+
+msgid "Off"
+msgstr "إيقاف"
+
+msgid "Low"
+msgstr "منخفض"
+
+msgid "Medium"
+msgstr "متوسط"
+
+msgid "High"
+msgstr "مرتفع"
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr "يستغرق الأمر وقتًا أطول قليلًا، سأواصل وأكتب لك فور الانتهاء."
+
+msgid "TRACE"
+msgstr "التتبع"
+
+msgid "Steps: %d"
+msgstr "الخطوات: %d"
+
+msgid "s"
+msgstr "ث"
+
+msgid "Thinking: %s"
+msgstr "التفكير: %s"
+
+msgid "No tools called."
+msgstr "لم يتم استدعاء أي أداة."
+
+msgid "A repeated tool call was stopped."
+msgstr "تم إيقاف استدعاء أداة متكرر."
+
+msgid "Time ran out; continuing in the background."
+msgstr "انتهى الوقت؛ يستمر العمل في الخلفية."
+
+msgid "No trace for this job."
+msgstr "لا يوجد تتبع لهذه المهمة."
+
+msgid "Thinking"
+msgstr "التفكير"
+
+msgid "Trace"
+msgstr "التتبع"
+
+msgid "continued"
+msgstr "متابعة"
+
+msgid "Copy text"
+msgstr "نسخ النص"
+
+msgid "A repeated tool call was stopped"
+msgstr "تم إيقاف استدعاء أداة متكرر"
+
+msgid "Time ran out; continued in the background"
+msgstr "انتهى الوقت؛ تمت المتابعة في الخلفية"
+
+msgid "Thinking and tool steps"
+msgstr "التفكير وخطوات الأدوات"
+
+msgid "Safety cap for steps in one answer"
+msgstr "الحد الآمن للخطوات في الرد الواحد"
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr "يحدد حد الوقت أعلاه إلى أي مدى يذهب المساعد؛ هذا الحد يوقف الحلقات الخارجة عن السيطرة فقط. إذا انتهى الوقت بعد تشغيل الأدوات، يتلقى الشخص \"سأواصل\" ويكتمل العمل في الخلفية."
+
+msgid "Per-person rules"
+msgstr "قواعد لكل شخص"
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr "شخص واحد في كل سطر: الرقم، مستوى التفكير (role / off / low / medium / high) واختياريًا \"trace\". مع trace، بعد كل دور للمساعد تُرسل رسالة واتساب منفصلة تعرض ملخص التفكير وكل استدعاء أداة مع مدخلاته ونتيجته. لا يرى المساعد هذه الرسائل؛ تبقى في سجل الدردشة ويُحفظ تتبع كل دور في المساعد › الخلفية."
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr "تفاعل 👍 / ✅ على سؤال المساعد يُعد نعم، و👎 / ❌ يُعد لا"

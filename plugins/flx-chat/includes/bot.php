@@ -280,7 +280,8 @@ function flxc_bot_run( $chat_id ) {
 	try {
 		// 1.54.2: bu çalıştırmada işlenen en büyük gelen mesaj id'si. Sohbet kaydındaki durum turun içinde bir yerden eski
 		// haliyle yeniden yazılırsa (last_in geri sarılırsa) aynı mesaj ikinci kez cevaplanmasın.
-		$handled = 0;
+		$handled  = 0;
+		$did_cont = false;
 		for ( $round = 0; $round < 3; $round++ ) {
 			$chat = flxc_get_chat( $chat_id );
 			if ( ! $chat || 'on' !== flxc_bot_chat_status( $chat ) ) {
@@ -289,7 +290,12 @@ function flxc_bot_run( $chat_id ) {
 			$last_in = flxc_bot_last_in_id( $chat_id );
 			$state   = flxc_bot_state( $chat );
 			if ( ! $last_in || $last_in <= max( $handled, (int) $state['last_in'] ) ) {
-				break;
+				// 1.56.0: önceki tur süre dolduğu için yarıda kaldıysa yeni mesaj olmadan bir kez devam edilir.
+				if ( empty( $state['cont'] ) || $did_cont ) {
+					break;
+				}
+				$did_cont = true;
+				$last_in  = max( $last_in, (int) $state['last_in'] );
 			}
 			$handled = $last_in;
 			$day = wp_date( 'Y-m-d' );
@@ -334,6 +340,8 @@ function flxc_bot_run( $chat_id ) {
 			flxc_bot_busy( $chat_id, true );
 			$GLOBALS['flxc_bot_turn_usage'] = array();
 			$GLOBALS['flxc_bot_turn_error'] = '';
+			$GLOBALS['flxc_bot_turn_trace'] = array();
+			$GLOBALS['flxc_bot_turn_extra'] = array();
 			$job = function_exists( 'flxc_job_start' ) ? flxc_job_start( 'reply', $chat_id, flxc_bot_budget() + 25 ) : 0;
 			$GLOBALS['flxc_bot_inflight'] = (int) $chat_id;
 			try {
@@ -347,6 +355,7 @@ function flxc_bot_run( $chat_id ) {
 					$err = (string) $GLOBALS['flxc_bot_turn_error'];
 					flxc_job_finish( $job, '' === $err ? 'done' : 'error', $err, (array) $GLOBALS['flxc_bot_turn_usage'] );
 				}
+				flxc_bot_after_turn( $chat_id, $job );
 			}
 		}
 	} finally {
@@ -621,6 +630,15 @@ function flxc_bot_turn( $chat ) {
 		}
 		$GLOBALS['flxc_bot_turn_usage'] = (array) ( $ctx['usage'] ?? array() );
 		$GLOBALS['flxc_bot_turn_error'] = is_wp_error( $reply ) ? $reply->get_error_message() : '';
+		$GLOBALS['flxc_bot_turn_trace'] = (array) ( $ctx['trace'] ?? array() );
+		$GLOBALS['flxc_bot_turn_extra'] = array_filter(
+			array(
+				'think_level' => (string) ( $ctx['think_level'] ?? '' ),
+				'loop'        => ! empty( $ctx['loop_stop'] ) ? 1 : 0,
+				'cont'        => ! empty( $ctx['cont'] ) ? 1 : 0,
+				'error'       => is_wp_error( $reply ) ? $reply->get_error_message() : '',
+			)
+		);
 		flxc_bot_stat_add( is_wp_error( $reply ) ? array( 'errors' => 1 ) : array(), (array) ( $ctx['usage'] ?? array() ), (int) $chat['id'] );
 	}
 	if ( is_wp_error( $reply ) ) {
@@ -744,7 +762,12 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 	if ( ! empty( $ctx['cache'] ) ) {
 		$opts['cache'] = (string) $ctx['cache'];
 	}
-	for ( $i = 0; $i < 5; $i++ ) {
+	// 1.56.0: düşünme seviyesi rol / kişi başına (Ayarlar › Asistan).
+	$ctx['think_level'] = flxc_bot_think_level( $chat, ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] + array( 'sandbox' => 1 ) : flxc_bot_state( $chat ) );
+	$opts               = flxc_bot_think_opts( $opts, $ctx['think_level'] );
+	// 1.56.0: adım sayısını süre bütçesi belirler; tavan yalnız emniyet içindir (eskiden sabit 5).
+	$max = flxc_bot_max_steps();
+	for ( $i = 0; $i < $max; $i++ ) {
 		if ( $tick ) {
 			$tick();
 		}
@@ -752,14 +775,21 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 		if ( ! empty( $ctx['deadline'] ) ) {
 			$left = (int) $ctx['deadline'] - time();
 			if ( $left < 8 ) {
+				// 1.56.0: araçlar çalıştıysa iş yarıda bırakılmaz; kalan kısım arka planda yeni turla sürer.
+				if ( flxc_bot_cont_plan( $chat, $ctx ) ) {
+					return '';
+				}
 				return new WP_Error( 'flxc_bot_deadline', __( 'The AI did not respond in time.', 'flx-chat' ) );
 			}
 			$opts['timeout'] = min( 40, $left );
 		}
-		$r = flxc_ai_chat( $messages, $opts );
+		$t0 = microtime( true );
+		$r  = flxc_ai_chat( $messages, $opts );
 		if ( is_wp_error( $r ) ) {
 			return $r;
 		}
+		flxc_bot_trace_step( $ctx, $r, ( microtime( true ) - $t0 ) * 1000, (array) ( $r['tool_calls'] ?? array() ) );
+		unset( $r['_thinking'] );
 		if ( isset( $r['_usage'] ) ) {
 			$ctx['usage'][] = $r['_usage'];
 			unset( $r['_usage'] );
@@ -770,7 +800,7 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 		if ( ! $calls ) {
 			$raw = (string) ( $r['content'] ?? '' );
 			// 1.25.0: "bakıyorum / kontrol ediyorum" deyip araç çağırmadan biten tur: bir kez daha, aracı çağırması istenir.
-			$stall = $tools && empty( $ctx['nudged'] ) && $i < 4 ? flxc_bot_is_stall( $raw, $ctx ) : '';
+			$stall = $tools && empty( $ctx['nudged'] ) && $i < $max - 1 ? flxc_bot_is_stall( $raw, $ctx ) : '';
 			if ( '' !== $stall ) {
 				$ctx['nudged'] = 1;
 				$messages[]    = array( 'role' => 'assistant', 'content' => $raw );
@@ -800,8 +830,13 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 			$name = (string) ( $c['function']['name'] ?? '' );
 			$args = json_decode( (string) ( $c['function']['arguments'] ?? '{}' ), true );
 			$args = is_array( $args ) ? $args : array();
+			$t1   = microtime( true );
 			if ( ! empty( $ctx['only_tools'] ) && ! in_array( $name, (array) $ctx['only_tools'], true ) ) {
 				$res = array( 'ok' => false, 'error' => 'Bu araç şu an kullanılamaz.' );
+			} elseif ( flxc_bot_loop_hit( $ctx, $name, $args ) ) {
+				// 1.56.0: aynı araç aynı girdiyle üçüncü kez: döngü durdurulur, model elindeki sonuçla cevap verir.
+				$ctx['loop_stop'] = 1;
+				$res              = array( 'ok' => false, 'error' => 'Bu aracı aynı girdiyle zaten çağırdın; sonuç değişmez. Elindeki bilgilerle cevap ver ya da farklı bir adım dene.' );
 			} else {
 				flxc_bot_tool_lang( $name, $args, $chat, $ctx ); // 1.52.0: model kişinin dilini verdiyse
 				$run = function () use ( $name, $args, $chat, &$ctx ) {
@@ -812,6 +847,7 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 			}
 			$res          = flxc_bot_hide_links( $res, $ctx );
 			$ctx['log'][] = array( 'tool' => $name, 'args' => $args, 'result' => $res );
+			flxc_bot_trace_result( $ctx, $name, $res, ( microtime( true ) - $t1 ) * 1000 );
 			$messages[] = array(
 				'role'         => 'tool',
 				'tool_call_id' => (string) ( $c['id'] ?? '' ),
@@ -1141,6 +1177,10 @@ function flxc_bot_messages( $chat ) {
 		if ( ! in_array( $m['direction'], array( 'in', 'out' ), true ) || 'deleted' === $m['type'] ) {
 			continue;
 		}
+		// 1.56.0: iz mesajları (source trace) yalnız yönetici içindir; model bunları görmez.
+		if ( in_array( (string) $m['source'], flxc_bot_hidden_sources(), true ) ) {
+			continue;
+		}
 		$role = 'in' === $m['direction'] ? 'user' : 'assistant';
 		// 1.55.4: uzun aradan sonra gelen mesaj yeni bir konuşmadır; öncesi yalnız bağlam.
 		if ( 'user' === $role && $last && (int) $m['ts'] - $last >= $gap && '' === $note ) {
@@ -1177,6 +1217,11 @@ function flxc_bot_messages( $chat ) {
 			$out[] = array( 'role' => $role, 'content' => $text );
 		}
 		$prev = $role;
+	}
+	// 1.56.0: asistanın son mesajına bırakılan 👍 / 👎 tepkisi ve süre dolup yarıda kalan turun özeti.
+	$extra = array_filter( array( flxc_bot_reaction_note( (int) $chat['id'] ), flxc_bot_cont_note( flxc_bot_state( $chat ) ) ) );
+	if ( $extra ) {
+		$note = trim( $note . "\n" . implode( "\n", $extra ) );
 	}
 	if ( 'user' !== $prev ) {
 		$out[] = array( 'role' => 'user', 'content' => '' !== $note ? $note : '…' );

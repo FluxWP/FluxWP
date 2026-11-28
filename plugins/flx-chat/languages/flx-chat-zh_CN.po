@@ -5061,3 +5061,78 @@ msgstr "预设消息以对方书写的语言发送。消息在某种语言中首
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr "WhatsApp 拒绝了该消息且未提供详情 (HTTP %d)。请检查已连接的号码是否仍在群组中。"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Low"
+msgstr "低"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "High"
+msgstr "高"
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr "处理时间稍长，我会继续处理，完成后立即回复您。"
+
+msgid "TRACE"
+msgstr "追踪"
+
+msgid "Steps: %d"
+msgstr "步骤：%d"
+
+msgid "s"
+msgstr "秒"
+
+msgid "Thinking: %s"
+msgstr "思考：%s"
+
+msgid "No tools called."
+msgstr "未调用工具。"
+
+msgid "A repeated tool call was stopped."
+msgstr "已停止重复的工具调用。"
+
+msgid "Time ran out; continuing in the background."
+msgstr "时间已到，正在后台继续。"
+
+msgid "No trace for this job."
+msgstr "此任务没有追踪记录。"
+
+msgid "Thinking"
+msgstr "思考"
+
+msgid "Trace"
+msgstr "追踪"
+
+msgid "continued"
+msgstr "继续"
+
+msgid "Copy text"
+msgstr "复制文本"
+
+msgid "A repeated tool call was stopped"
+msgstr "已停止重复的工具调用"
+
+msgid "Time ran out; continued in the background"
+msgstr "时间已到，已在后台继续"
+
+msgid "Thinking and tool steps"
+msgstr "思考与工具步骤"
+
+msgid "Safety cap for steps in one answer"
+msgstr "单次回复步骤安全上限"
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr "助手能走多远由上面的时间限制决定；此上限只用于阻止失控循环。如果工具运行后时间用完，对方会收到“我在继续处理”，工作会在后台完成。"
+
+msgid "Per-person rules"
+msgstr "按人规则"
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr "每行一人：号码、思考级别（role / off / low / medium / high），可选 \"trace\"。开启 trace 后，助手每轮结束都会另发一条 WhatsApp 消息，显示思考摘要以及每次工具调用的输入和结果。助手看不到这些消息；它们保留在聊天记录中，每轮的追踪保存在 助手 › 后台。"
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr "对助手问题的 👍 / ✅ 表情回应视为“是”，👎 / ❌ 视为“否”"

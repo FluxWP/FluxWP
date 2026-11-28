@@ -411,5 +411,11 @@ function flxc_studio_strings() {
 		'Sırada' => __( 'Queued', 'flx-chat' ),
 		'Atlandı' => __( 'Skipped', 'flx-chat' ),
 		'Yarıda kaldı' => __( 'Interrupted', 'flx-chat' ),
+		'Düşünme' => __( 'Thinking', 'flx-chat' ),
+		'İz' => __( 'Trace', 'flx-chat' ),
+		'devam' => __( 'continued', 'flx-chat' ),
+		'Metni kopyala' => __( 'Copy text', 'flx-chat' ),
+		'Tekrarlanan araç çağrısı durduruldu' => __( 'A repeated tool call was stopped', 'flx-chat' ),
+		'Süre doldu, arka planda devam edildi' => __( 'Time ran out; continued in the background', 'flx-chat' ),
 	);
 }

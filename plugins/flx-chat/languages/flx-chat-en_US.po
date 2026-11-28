@@ -5016,3 +5016,78 @@ msgstr "Ready messages go out in the language the person writes in. A message is
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
+
+msgid "Off"
+msgstr "Off"
+
+msgid "Low"
+msgstr "Low"
+
+msgid "Medium"
+msgstr "Medium"
+
+msgid "High"
+msgstr "High"
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr "This is taking a little longer, I'm continuing and will write as soon as it's done."
+
+msgid "TRACE"
+msgstr "TRACE"
+
+msgid "Steps: %d"
+msgstr "Steps: %d"
+
+msgid "s"
+msgstr "s"
+
+msgid "Thinking: %s"
+msgstr "Thinking: %s"
+
+msgid "No tools called."
+msgstr "No tools called."
+
+msgid "A repeated tool call was stopped."
+msgstr "A repeated tool call was stopped."
+
+msgid "Time ran out; continuing in the background."
+msgstr "Time ran out; continuing in the background."
+
+msgid "No trace for this job."
+msgstr "No trace for this job."
+
+msgid "Thinking"
+msgstr "Thinking"
+
+msgid "Trace"
+msgstr "Trace"
+
+msgid "continued"
+msgstr "continued"
+
+msgid "Copy text"
+msgstr "Copy text"
+
+msgid "A repeated tool call was stopped"
+msgstr "A repeated tool call was stopped"
+
+msgid "Time ran out; continued in the background"
+msgstr "Time ran out; continued in the background"
+
+msgid "Thinking and tool steps"
+msgstr "Thinking and tool steps"
+
+msgid "Safety cap for steps in one answer"
+msgstr "Safety cap for steps in one answer"
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+
+msgid "Per-person rules"
+msgstr "Per-person rules"
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
