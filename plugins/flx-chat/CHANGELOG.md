@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.56.0
+- Asistanın bir turdaki adım sayısı artık sabit 5 değil: sınırı süre bütçesi belirler, yalnız yüksek bir emniyet tavanı var (Ayarlar › Asistan "Bir cevaptaki adım için emniyet tavanı", varsayılan 40). Aynı araç aynı girdiyle üçüncü kez çağrılırsa döngü durdurulur.
+- Süre dolduğunda araçlar çalıştıysa iş yarıda bırakılmaz: kişiye "Biraz uzun sürüyor, devam ediyorum" gider, yapılanların özeti saklanır ve iş arka planda yeni bir turla (yeni istek) kaldığı yerden sürer. Üst üste en çok 3 devam (`flxc_bot_cont_max`).
+- Düşünme (reasoning) seviyesi rol başına seçilir: Bağışçı, Personel ve eklentilerin `flxc_bot_roles` / `flxc_bot_role` ile eklediği roller; kapalı / düşük / orta / yüksek, varsayılan herkes düşük. Düşünme açıkken cevap sınırı seviyeye göre büyür.
+- Kişi bazında kurallar: numara, düşünme seviyesi ve "trace". trace açıkken her asistan turundan sonra ayrı bir WhatsApp mesajı düşünme özetini ve her araç çağrısını (girdi → sonuç, süre, token, maliyet) gösterir. Bu mesajlar `source = trace` ile kaydedilir; asistanın geçmişine, kişi hafızası özetine ve kapanış kontrollerine girmez (`flxc_bot_hidden_sources`).
+- Her asistan turunun izi (model, düşünme özeti, araç adı + girdi + sonuç, süre, token, hata) arka plan işi kaydına sıkıştırılmış olarak yazılır (jobs.trace, DB 11) ve silinmez. Asistan › Arka plan'da "İz" düğmesiyle adım adım açılır, metni kopyalanabilir. REST `GET flx-chat/v1/jobs/{id}/trace`. Kart numarası, IBAN, şifre/kod alanları maskelenir.
+- Asistanın onay bekleyen son mesajına bırakılan 👍 / ✅ / ❤️ / 👌 / 🤲 tepkisi "evet", 👎 / ❌ "hayır" sayılır ve asistan turu başlar (önceden tepki yalnız mesaja işleniyordu). Eski (24 saat), onay beklemeyen ya da sonrasında yazılmış mesaja tepki yok sayılır. Ayar: "Asistanın sorusuna 👍 / ✅ tepkisi evet sayılır" (varsayılan açık).
+
 ## 1.55.4
 - Asistan eski bir şikâyet yüzünden yeni ve normal isteği ekibe devretmez. Uzun aradan (6 saat, `flxc_bot_session_gap_hours`) sonra gelen mesajın ya da ekibin asistanı yeniden açmasının ardından modele "önceki konuşma kapandı, eski şikâyet/devir yeni isteği devretme nedeni değil" notu gider. Şikâyet istisnası yalnız kişinin şu anki mesajlarına bakar. "Asistan açıldı" sistem notu artık `bot_on` meta'sı taşır (eskiler metinden tanınır).
 - "X adına N adet sertifika oluştur" yeni bağış isteği sayılır: asistan set_order ile X adına N adet özet çıkarır, onay alıp bağışı açar; mevcut kaydı değiştirme isteği sanıp ekibe aktarmaz.

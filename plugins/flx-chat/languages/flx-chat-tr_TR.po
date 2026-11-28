@@ -5868,3 +5868,78 @@ msgstr "Hazır mesajlar kişinin yazdığı dilde gider. Bir mesaj bir dilde ilk
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr "WhatsApp mesajı ayrıntı vermeden reddetti (HTTP %d). Bağlı numaranın hâlâ grupta olduğunu kontrol edin."
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Low"
+msgstr "Düşük"
+
+msgid "Medium"
+msgstr "Orta"
+
+msgid "High"
+msgstr "Yüksek"
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr "Biraz uzun sürüyor, devam ediyorum; biter bitmez yazacağım."
+
+msgid "TRACE"
+msgstr "İZ"
+
+msgid "Steps: %d"
+msgstr "%d adım"
+
+msgid "s"
+msgstr "sn"
+
+msgid "Thinking: %s"
+msgstr "Düşünme: %s"
+
+msgid "No tools called."
+msgstr "Araç çağrılmadı."
+
+msgid "A repeated tool call was stopped."
+msgstr "Tekrarlanan araç çağrısı durduruldu."
+
+msgid "Time ran out; continuing in the background."
+msgstr "Süre doldu; arka planda devam ediliyor."
+
+msgid "No trace for this job."
+msgstr "Bu iş için iz yok."
+
+msgid "Thinking"
+msgstr "Düşünme"
+
+msgid "Trace"
+msgstr "İz"
+
+msgid "continued"
+msgstr "devam"
+
+msgid "Copy text"
+msgstr "Metni kopyala"
+
+msgid "A repeated tool call was stopped"
+msgstr "Tekrarlanan araç çağrısı durduruldu"
+
+msgid "Time ran out; continued in the background"
+msgstr "Süre doldu, arka planda devam edildi"
+
+msgid "Thinking and tool steps"
+msgstr "Düşünme ve araç adımları"
+
+msgid "Safety cap for steps in one answer"
+msgstr "Bir cevaptaki adım için emniyet tavanı"
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr "Asistanın ne kadar ilerleyeceğini yukarıdaki süre belirler; bu tavan yalnız kontrolden çıkan döngüleri durdurur. Araçlar çalıştıktan sonra süre dolarsa kişiye \"devam ediyorum\" gider ve iş arka planda tamamlanır."
+
+msgid "Per-person rules"
+msgstr "Kişi bazında kurallar"
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr "Her satıra bir kişi: numara, düşünme seviyesi (role / off / low / medium / high) ve istenirse \"trace\". trace açıkken her asistan turundan sonra ayrı bir WhatsApp mesajı düşünme özetini ve her araç çağrısını girdisi ve sonucuyla gösterir. Asistan bu mesajları görmez; sohbet geçmişinde kalırlar ve her turun izi Asistan › Arka plan'da saklanır."
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr "Asistanın sorusuna 👍 / ✅ tepkisi evet, 👎 / ❌ hayır sayılır"

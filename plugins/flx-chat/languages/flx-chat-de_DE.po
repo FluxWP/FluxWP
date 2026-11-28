@@ -5061,3 +5061,78 @@ msgstr "Fertige Nachrichten werden in der Sprache gesendet, in der die Person sc
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr "WhatsApp hat die Nachricht ohne Details abgelehnt (HTTP %d). Prüfen Sie, ob die verbundene Nummer noch in der Gruppe ist."
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Low"
+msgstr "Niedrig"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "High"
+msgstr "Hoch"
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr "Das dauert etwas länger, ich mache weiter und melde mich, sobald es fertig ist."
+
+msgid "TRACE"
+msgstr "PROTOKOLL"
+
+msgid "Steps: %d"
+msgstr "Schritte: %d"
+
+msgid "s"
+msgstr "s"
+
+msgid "Thinking: %s"
+msgstr "Denken: %s"
+
+msgid "No tools called."
+msgstr "Keine Werkzeuge aufgerufen."
+
+msgid "A repeated tool call was stopped."
+msgstr "Ein wiederholter Werkzeugaufruf wurde gestoppt."
+
+msgid "Time ran out; continuing in the background."
+msgstr "Zeit abgelaufen; es geht im Hintergrund weiter."
+
+msgid "No trace for this job."
+msgstr "Für diesen Auftrag gibt es kein Protokoll."
+
+msgid "Thinking"
+msgstr "Denken"
+
+msgid "Trace"
+msgstr "Protokoll"
+
+msgid "continued"
+msgstr "fortgesetzt"
+
+msgid "Copy text"
+msgstr "Text kopieren"
+
+msgid "A repeated tool call was stopped"
+msgstr "Ein wiederholter Werkzeugaufruf wurde gestoppt"
+
+msgid "Time ran out; continued in the background"
+msgstr "Zeit abgelaufen, im Hintergrund fortgesetzt"
+
+msgid "Thinking and tool steps"
+msgstr "Denken und Werkzeugschritte"
+
+msgid "Safety cap for steps in one answer"
+msgstr "Sicherheitsobergrenze für Schritte pro Antwort"
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr "Wie weit der Assistent geht, bestimmt das Zeitlimit oben; diese Grenze stoppt nur Endlosschleifen. Läuft die Zeit nach Werkzeugaufrufen ab, erhält die Person \"Ich mache weiter\" und die Arbeit wird im Hintergrund beendet."
+
+msgid "Per-person rules"
+msgstr "Regeln pro Person"
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr "Eine Person pro Zeile: Nummer, Denkstufe (role / off / low / medium / high) und optional \"trace\". Mit trace zeigt nach jeder Assistentenrunde eine separate WhatsApp-Nachricht die Denkzusammenfassung und jeden Werkzeugaufruf mit Eingabe und Ergebnis. Der Assistent sieht diese Nachrichten nicht; sie bleiben im Verlauf und das Protokoll jeder Runde wird unter Assistent › Hintergrund gespeichert."
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr "Eine 👍 / ✅ Reaktion auf die Frage des Assistenten gilt als Ja, 👎 / ❌ als Nein"

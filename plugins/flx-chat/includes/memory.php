@@ -279,7 +279,7 @@ function flxc_mem_stats( $limit = 20 ) {
 
 function flxc_mem_transcript( $chat_id, $since_ms ) {
 	global $wpdb;
-	$rows  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND ts > %d AND direction IN ('in','out') AND type NOT IN ('reaction','deleted') ORDER BY ts DESC, id DESC LIMIT 300", $chat_id, $since_ms ), ARRAY_A ); // phpcs:ignore
+	$rows  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND ts > %d AND direction IN ('in','out') AND type NOT IN ('reaction','deleted') AND source <> 'trace' ORDER BY ts DESC, id DESC LIMIT 300", $chat_id, $since_ms ), ARRAY_A ); // phpcs:ignore
 	$lines = array();
 	$last  = 0;
 	$in    = 0;

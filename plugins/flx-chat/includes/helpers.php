@@ -62,6 +62,10 @@ function flxc_default_settings() {
 		'mirror_group'     => '',
 		'notify_to_group'  => 1,
 		'bot_time_budget'  => 50,     // 1.8.0: bir cevabın en uzun süresi (sn); aşılırsa yedek mesaj
+		'bot_max_steps'    => 40,     // 1.56.0: bir turdaki en çok model isteği (emniyet tavanı; asıl sınır süre)
+		'bot_think'        => array( 'donor' => 'low', 'staff' => 'low' ), // 1.56.0: rol başına düşünme seviyesi
+		'bot_person_rules' => array(), // 1.56.0: numara başına düşünme seviyesi ve iz mesajı
+		'bot_reaction_confirm' => 1,  // 1.56.0: onay bekleyen mesaja 👍 / 👎 tepkisi cevap sayılır
 		'bot_fallback_text' => '',
 		'rem_enabled'      => 1,      // 1.8.0: kişinin istediği hatırlatıcılar
 		'rem_time'         => '09:00', // saat söylenmezse

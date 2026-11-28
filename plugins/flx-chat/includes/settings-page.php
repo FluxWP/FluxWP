@@ -548,6 +548,25 @@ function flxc_settings_tab_ai( $s ) {
 		<label class="flxcs-field"><span><?php esc_html_e( 'Message sent when the assistant cannot answer', 'flx-chat' ); ?></span><input type="text" name="bot_fallback_text" value="<?php echo esc_attr( $s['bot_fallback_text'] ); ?>" placeholder="<?php echo esc_attr( __( 'We are sorry to keep you waiting. We will get back to you as soon as possible. Thank you for your understanding.', 'flx-chat' ) ); ?>"><small><?php esc_html_e( 'If the AI fails, the time limit is hit or the queue gets too long, this message is sent and the chat is handed to the team; the person is never left without an answer.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Minimum wait before the holding message (s)', 'flx-chat' ); ?></span><input type="number" min="0" max="45" name="bot_fallback_wait" value="<?php echo (int) $s['bot_fallback_wait']; ?>"><small><?php esc_html_e( 'The holding message is not sent until this many seconds after the person\'s message; meanwhile the assistant retries.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Longest time for one answer (s)', 'flx-chat' ); ?></span><input type="number" min="20" max="110" name="bot_time_budget" value="<?php echo (int) $s['bot_time_budget']; ?>"><small><?php esc_html_e( 'Hostinger can cut requests at ~60 s; 50 is recommended.', 'flx-chat' ); ?></small></label>
+		<h3 class="flxcs-h3"><?php esc_html_e( 'Thinking and tool steps', 'flx-chat' ); ?></h3>
+		<div class="flxcs-grid flxcs-grid-3">
+			<?php foreach ( flxc_bot_roles() as $rk => $rl ) : ?>
+				<label class="flxcs-field"><span>
+				<?php
+				/* translators: %s: role name (Donor, Staff…) */
+				echo esc_html( sprintf( __( 'Thinking: %s', 'flx-chat' ), $rl ) );
+				?>
+				</span><select name="bot_think[<?php echo esc_attr( $rk ); ?>]">
+					<?php foreach ( flxc_bot_think_levels() as $lk => $ll ) : ?>
+						<option value="<?php echo esc_attr( '' === $lk ? 'off' : $lk ); ?>" <?php selected( (string) ( ( (array) $s['bot_think'] )[ $rk ] ?? 'low' ), $lk ); ?>><?php echo esc_html( $ll ); ?></option>
+					<?php endforeach; ?>
+				</select></label>
+			<?php endforeach; ?>
+			<label class="flxcs-field"><span><?php esc_html_e( 'Safety cap for steps in one answer', 'flx-chat' ); ?></span><input type="number" min="5" max="100" name="bot_max_steps" value="<?php echo (int) $s['bot_max_steps']; ?>"><small><?php esc_html_e( 'The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets "I\'m continuing" and the work finishes in the background.', 'flx-chat' ); ?></small></label>
+		</div>
+		<label class="flxcs-field"><span><?php esc_html_e( 'Per-person rules', 'flx-chat' ); ?></span><textarea name="bot_person_rules" rows="3" placeholder="905321234567, medium, trace"><?php echo esc_textarea( flxc_bot_person_rules_text() ); ?></textarea><small><?php esc_html_e( 'One person per line: number, thinking level (role / off / low / medium / high) and optionally "trace". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn\'s trace is kept under Assistant › Background.', 'flx-chat' ); ?></small></label>
+		<label class="flxcs-check"><input type="checkbox" name="bot_reaction_confirm" value="1" <?php checked( $s['bot_reaction_confirm'] ); ?>> <?php esc_html_e( 'A 👍 / ✅ reaction on the assistant\'s question counts as yes, 👎 / ❌ as no', 'flx-chat' ); ?></label>
+
 		<label class="flxcs-field"><span><?php esc_html_e( 'Numbers notified on handoff', 'flx-chat' ); ?></span><textarea name="bot_notify_numbers" rows="2" placeholder="905321234567, 905551112233"><?php echo esc_textarea( $s['bot_notify_numbers'] ); ?></textarea><small><?php esc_html_e( 'When the assistant hands a chat over to the team, a WhatsApp message is sent to these numbers from the same line: the contact\'s name, phone, reason, last messages and panel link. Separate with commas or new lines. The assistant does not talk to these numbers.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Agent request phrases', 'flx-chat' ); ?></span><textarea name="bot_handoff_words" rows="2" placeholder="<?php echo esc_attr( implode( ', ', flxc_bot_handoff_words_default() ) ); ?>"><?php echo esc_textarea( $s['bot_handoff_words'] ); ?></textarea><small><?php esc_html_e( 'When the contact writes one of these, the assistant immediately sends the hand-off message above and turns off in that chat. If left empty, the example list is used.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Extra instructions for the assistant', 'flx-chat' ); ?></span><textarea name="bot_instructions" rows="4" placeholder="<?php esc_attr_e( 'E.g. Saplings are planted in Kocaeli. Certificates are sent once the donation is confirmed.', 'flx-chat' ); ?>"><?php echo esc_textarea( $s['bot_instructions'] ); ?></textarea></label>
@@ -802,6 +821,14 @@ function flxc_save_settings() {
 		$upd['bot_site_types']  = array_values( array_intersect( array_map( 'sanitize_key', (array) ( $in['bot_site_types'] ?? array() ) ), get_post_types( array( 'public' => true ) ) ) );
 		$upd['mirror_enabled']  = empty( $in['mirror_enabled'] ) ? 0 : 1;
 		$upd['bot_time_budget'] = min( 110, max( 20, (int) ( $in['bot_time_budget'] ?? 50 ) ) );
+		$upd['bot_max_steps']   = min( 100, max( 5, (int) ( $in['bot_max_steps'] ?? 40 ) ) );
+		$upd['bot_think']       = array();
+		foreach ( flxc_bot_roles() as $rk => $rl ) {
+			$v                       = sanitize_key( (string) ( $in['bot_think'][ $rk ] ?? 'low' ) );
+			$upd['bot_think'][ $rk ] = 'off' === $v ? '' : ( isset( flxc_bot_think_levels()[ $v ] ) ? $v : 'low' );
+		}
+		$upd['bot_person_rules']     = flxc_bot_person_rules_parse( (string) ( $in['bot_person_rules'] ?? '' ) );
+		$upd['bot_reaction_confirm'] = empty( $in['bot_reaction_confirm'] ) ? 0 : 1;
 		$upd['rem_enabled']     = empty( $in['rem_enabled'] ) ? 0 : 1;
 		$upd['rem_time']        = preg_match( '/^\d{2}:\d{2}$/', (string) ( $in['rem_time'] ?? '' ) ) ? (string) $in['rem_time'] : '09:00';
 		$upd['rem_max']         = min( 50, max( 1, (int) ( $in['rem_max'] ?? 10 ) ) );

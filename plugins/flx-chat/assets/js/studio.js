@@ -919,12 +919,34 @@
 					h('td', { text: j.finished ? dur(j.ms) : '–' }),
 					h('td', { text: j.tokens ? nf.format(j.tokens) : '–' }),
 					h('td', { text: j.cost ? money(j.cost) : '–' }),
-					h('td', { class: 'flxbs-muted', text: (j.attempts > 1 ? t('{n}. deneme', { n: j.attempts }) + ' · ' : '') + (j.note || '') })));
+					h('td', { class: 'flxbs-muted' }, (j.attempts > 1 ? t('{n}. deneme', { n: j.attempts }) + ' · ' : '') + (j.note === 'cont' ? t('devam') : (j.note || '')) + ' ',
+						j.trace ? h('button', { type: 'button', class: 'flxbs-link', onclick: function () { showTrace(j.id); } }, t('İz')) : null)));
 			});
 			card.appendChild(h('div', { class: 'flxbb-scroll' }, h('table', { class: 'flxbb-table' }, h('thead', null, h('tr', null,
 				h('th', { text: t('İş') }), h('th', { text: t('Sohbet') }), h('th', { text: t('Durum') }), h('th', { text: t('Başladı') }), h('th', { text: t('Süre') }), h('th', { text: t('Token') }), h('th', { text: t('Maliyet') }), h('th', { text: t('Not') }))), tb)));
 		}
 		body.appendChild(card);
+	}
+
+	/* 1.56.0: bir turun izi: düşünme özeti, araç + girdi + sonuç, süre, token. */
+	function showTrace(id) {
+		api('jobs/' + id + '/trace').then(function (r) {
+			var tr = r.trace || {}, steps = tr.steps || [], box = h('div', { class: 'flxbs-trace' });
+			box.appendChild(h('p', { class: 'flxbs-muted', text: (tr.think_level ? t('Düşünme') + ': ' + tr.think_level + ' · ' : '') + (tr.loop ? t('Tekrarlanan araç çağrısı durduruldu') + ' · ' : '') + (tr.cont ? t('Süre doldu, arka planda devam edildi') + ' · ' : '') + (tr.error ? t('Hata') + ': ' + tr.error : '') }));
+			steps.forEach(function (s, i) {
+				var st = h('section', { class: 'flxbs-card' }, h('h4', { text: (i + 1) + '. ' + (s.model || '') + ' · ' + dur(s.ms) + ' · ↑' + nf.format(s.in) + ' ↓' + nf.format(s.out) + (s.cost ? ' · ' + money(s.cost) : '') }));
+				if (s.think) st.appendChild(h('details', null, h('summary', { text: '💭 ' + t('Düşünme') }), h('pre', { class: 'flxbs-pre', text: s.think })));
+				(s.tools || []).forEach(function (x) {
+					st.appendChild(h('div', null, h('b', { text: x.name }), ' ', h('code', { text: x.args }), x.ms != null ? ' · ' + dur(x.ms) : ''));
+					if (x.res) st.appendChild(h('pre', { class: 'flxbs-pre', text: x.res }));
+				});
+				if (s.text) st.appendChild(h('pre', { class: 'flxbs-pre', text: s.text }));
+				box.appendChild(st);
+			});
+			modal(t('İz') + ' #' + id, box, function (close) {
+				return h('button', { type: 'button', class: 'flxbs-btn', onclick: function () { navigator.clipboard && navigator.clipboard.writeText(r.text); toast(t('Kopyalandı')); } }, t('Metni kopyala'));
+			});
+		}).catch(function (e) { toast(e.message, 1); });
 	}
 
 	/* Benchmark sekmesi bench.js'te; ortak yardımcılar buradan verilir. */

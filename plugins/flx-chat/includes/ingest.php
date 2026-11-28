@@ -322,6 +322,10 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 	}
 	if ( 'reaction' === $p['kind'] ) {
 		flxc_apply_reaction( $conn_id, $p['target'], $from_me ? 'out' : 'in', $p['body'] );
+		// 1.56.0: asistanın onay bekleyen son mesajına 👍 / ✅ (onay) ya da 👎 / ❌ (vazgeç) tepkisi turu başlatır.
+		if ( ! $from_me && '' !== $p['body'] && function_exists( 'flxc_bot_reaction_in' ) ) {
+			flxc_bot_reaction_in( $conn_id, $p['target'], $p['body'] );
+		}
 		return 0;
 	}
 	if ( 'revoke' === $p['kind'] ) {

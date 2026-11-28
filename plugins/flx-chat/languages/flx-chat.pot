@@ -5841,3 +5841,78 @@ msgstr ""
 
 msgid "WhatsApp rejected the message without details (HTTP %d). Check that the connected number is still in the group."
 msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "This is taking a little longer, I'm continuing and will write as soon as it's done."
+msgstr ""
+
+msgid "TRACE"
+msgstr ""
+
+msgid "Steps: %d"
+msgstr ""
+
+msgid "s"
+msgstr ""
+
+msgid "Thinking: %s"
+msgstr ""
+
+msgid "No tools called."
+msgstr ""
+
+msgid "A repeated tool call was stopped."
+msgstr ""
+
+msgid "Time ran out; continuing in the background."
+msgstr ""
+
+msgid "No trace for this job."
+msgstr ""
+
+msgid "Thinking"
+msgstr ""
+
+msgid "Trace"
+msgstr ""
+
+msgid "continued"
+msgstr ""
+
+msgid "Copy text"
+msgstr ""
+
+msgid "A repeated tool call was stopped"
+msgstr ""
+
+msgid "Time ran out; continued in the background"
+msgstr ""
+
+msgid "Thinking and tool steps"
+msgstr ""
+
+msgid "Safety cap for steps in one answer"
+msgstr ""
+
+msgid "The time limit above decides how far the assistant goes; this cap only stops runaway loops. If time runs out after tools have run, the person gets \"I'm continuing\" and the work finishes in the background."
+msgstr ""
+
+msgid "Per-person rules"
+msgstr ""
+
+msgid "One person per line: number, thinking level (role / off / low / medium / high) and optionally \"trace\". With trace, after every assistant turn a separate WhatsApp message shows the thinking summary and each tool call with its input and result. The assistant does not see these messages; they stay in the chat history and every turn's trace is kept under Assistant › Background."
+msgstr ""
+
+msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+msgstr ""

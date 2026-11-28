@@ -206,6 +206,7 @@ function flxc_install_tables() {
 		tokens_out int(11) NOT NULL DEFAULT 0,
 		note varchar(255) NOT NULL DEFAULT '',
 		ref bigint(20) unsigned NOT NULL DEFAULT 0,
+		trace longtext,
 		PRIMARY KEY  (id),
 		KEY status (status),
 		KEY chat_id (chat_id)

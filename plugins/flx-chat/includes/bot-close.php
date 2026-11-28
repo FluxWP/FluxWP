@@ -275,7 +275,7 @@ function flxc_bot_close_fast( $chat, $after_id ) {
 		}
 		$texts[] = (string) $m['body'];
 	}
-	$out  = (string) $wpdb->get_var( $wpdb->prepare( "SELECT body FROM $mt WHERE chat_id = %d AND direction = 'out' AND type <> 'deleted' ORDER BY id DESC LIMIT 1", (int) $chat['id'] ) ); // phpcs:ignore
+	$out  = (string) $wpdb->get_var( $wpdb->prepare( "SELECT body FROM $mt WHERE chat_id = %d AND direction = 'out' AND type <> 'deleted' AND source <> 'trace' ORDER BY id DESC LIMIT 1", (int) $chat['id'] ) ); // phpcs:ignore
 	$kind = flxc_bot_closers_kind( $texts, $out );
 	if ( '' === $kind ) {
 		return false;

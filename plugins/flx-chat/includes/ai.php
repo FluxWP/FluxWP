@@ -95,7 +95,7 @@ function flxc_ai_hub_chat( array $messages, array $opts, $model ) {
 		'timeout'     => (int) ( $opts['timeout'] ?? 45 ),
 		'cache'       => flxc_ai_cache_mode( (string) ( $opts['cache'] ?? '' ) ),
 	);
-	foreach ( array( 'tools', 'plugins', 'effort', 'chat_id' ) as $k ) {
+	foreach ( array( 'tools', 'plugins', 'effort', 'thinking', 'chat_id' ) as $k ) {
 		if ( ! empty( $opts[ $k ] ) ) {
 			$o[ $k ] = $opts[ $k ];
 		}

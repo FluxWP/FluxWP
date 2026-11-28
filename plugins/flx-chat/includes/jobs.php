@@ -356,7 +356,7 @@ function flxc_jobs_run( $id ) {
 
 function flxc_jobs_for_js( $limit = 50 ) {
 	global $wpdb;
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'jobs' ) . ' ORDER BY id DESC LIMIT %d', $limit ), ARRAY_A ); // phpcs:ignore
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, kind, chat_id, status, attempts, locked_until, created_at, started_at, finished_at, ms, cost, tokens_in, tokens_out, note, ref, trace IS NOT NULL AND trace <> \'\' AS has_trace FROM ' . flxc_table( 'jobs' ) . ' ORDER BY id DESC LIMIT %d', $limit ), ARRAY_A ); // phpcs:ignore
 	$out  = array();
 	foreach ( $rows as $r ) {
 		$chat  = flxc_get_chat( (int) $r['chat_id'] );
@@ -376,6 +376,7 @@ function flxc_jobs_for_js( $limit = 50 ) {
 			'tokens'   => (int) $r['tokens_in'] + (int) $r['tokens_out'],
 			'note'     => 'manual' === $r['note'] ? '' : (string) $r['note'],
 			'manual'   => 'manual' === $r['note'],
+			'trace'    => ! empty( $r['has_trace'] ),
 		);
 	}
 	return $out;
@@ -455,6 +456,27 @@ add_action(
 				'methods'             => 'GET',
 				'permission_callback' => $mng,
 				'callback'            => 'flxc_jobs_overview',
+			)
+		);
+		// 1.56.0: bir asistan turunun izi (düşünme, araç çağrıları, süre, token).
+		register_rest_route(
+			$ns,
+			'/jobs/(?P<id>\d+)/trace',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $mng,
+				'callback'            => function ( WP_REST_Request $req ) {
+					$id = (int) $req['id'];
+					$tr = flxc_bot_trace_get( $id );
+					if ( ! $tr ) {
+						return new WP_Error( 'flxc_trace', __( 'No trace for this job.', 'flx-chat' ), array( 'status' => 404 ) );
+					}
+					return array(
+						'id'    => $id,
+						'trace' => $tr,
+						'text'  => flxc_bot_trace_text( (array) ( $tr['steps'] ?? array() ), $id, $tr ),
+					);
+				},
 			)
 		);
 		register_rest_route(
