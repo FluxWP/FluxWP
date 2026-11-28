@@ -2036,6 +2036,19 @@
     "No payment has been taken for this order yet.": "Bu sipariş için henüz ödeme alınmadı.",
     "\"%1$s\" repeats monthly (recurring donation #%2$d); the card is stored at the payment provider.": "\"%1$s\" her ay tekrarlanıyor (düzenli bağış #%2$d); kart ödeme kuruluşunda saklanıyor.",
     "Card, monthly": "Kart, aylık",
-    "Card payments are processed with 3D Secure by a licensed bank or payment institution. Card details are not stored on this site. For bank transfers, the donation is confirmed when the money reaches the association account.": "Kartla ödemeler lisanslı bir banka ya da ödeme kuruluşu üzerinden 3D Secure ile alınır. Kart bilgileri bu sitede saklanmaz. Havale/EFT ile yapılan bağışlar, para dernek hesabına ulaştığında onaylanır."
+    "Card payments are processed with 3D Secure by a licensed bank or payment institution. Card details are not stored on this site. For bank transfers, the donation is confirmed when the money reaches the association account.": "Kartla ödemeler lisanslı bir banka ya da ödeme kuruluşu üzerinden 3D Secure ile alınır. Kart bilgileri bu sitede saklanmaz. Havale/EFT ile yapılan bağışlar, para dernek hesabına ulaştığında onaylanır.",
+    "Thank you for your donation": "Bağışınız için teşekkür ederiz",
+    "Your payment has been received.": "Ödemeniz alındı.",
+    "We are waiting for the payment result": "Ödeme sonucu bekleniyor",
+    "If you have completed the payment it will appear here in a few minutes. You can refresh this page.": "Ödemeyi tamamladıysanız birkaç dakika içinde burada görünür. Sayfayı yenileyebilirsiniz.",
+    "The payment could not be completed": "Ödeme tamamlanamadı",
+    "Your donation was not completed. You can try again or use another card. If an amount was taken from your card, please write to us.": "Bağışınız tamamlanmadı. Yeniden deneyebilir ya da başka bir kart kullanabilirsiniz. Kartınızdan tutar çekildiyse lütfen bize yazın.",
+    "This donation was cancelled": "Bu bağış iptal edildi",
+    "No payment was taken. You can make a new donation at any time.": "Ödeme alınmadı. Dilediğiniz zaman yeni bir bağış yapabilirsiniz.",
+    "This donation was refunded": "Bu bağışın iadesi yapıldı",
+    "The amount is on its way back to your card or account.": "Tutar kartınıza ya da hesabınıza geri dönüyor.",
+    "Donation no.": "Bağış no",
+    "Make a new donation": "Yeni bir bağış yap",
+    "My account": "Hesabım"
   }
 }

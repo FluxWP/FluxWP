@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.49.0
+- **Ödeme sonrası sayfa (teşekkür / başarısız / iptal / bekliyor / iade) yeniden yapıldı.** Bağış siparişinde sayfanın üstünde sitenin temasına uyan tek bir durum kartı çıkar: durum simgesi ve başlık, bağış satırları ve toplam (siparişin kendi para birimiyle), bağış no, tarih, ödeme yöntemi ve duruma uygun düğmeler (başarısız: "Yeniden dene", iptal: "Yeni bir bağış yap"). Tutarlar siparişten okunur, ziyaretçinin para birimi çerezinden etkilenmez. WooCommerce'in ikinci kez gösterdiği özet ve sipariş ayrıntıları bu sayfada gizlenir. Hem blok hem klasik ödeme sayfasında çalışır; havale paneli, sertifika kartları ve `woocommerce_thankyou*` kancaları aynen sürer. Bağış olmayan siparişlere dokunulmaz.
+- Yeni metinlerin Türkçesi eklendi.
+
 ## 2.48.1
 - Yönetim ekranları için dil katalogları güncellendi.
 

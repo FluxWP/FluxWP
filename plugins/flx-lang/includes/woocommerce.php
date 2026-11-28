@@ -26,3 +26,23 @@ add_action(
 		$order->update_meta_data( '_flxl_lang', flxl_current_language() );
 	}
 );
+
+/**
+ * Siparişin kendi adresleri (teşekkür, ödeme, sipariş görüntüle) siparişin dilinde olsun. Banka / POS dönüşü,
+ * e-posta bağlantıları ve ödeme bildirimi önek taşımayan bir istekte çalışır; adres isteğin diline göre
+ * kurulursa Türkçe seçip ödeyen ziyaretçi İngilizce sayfaya düşerdi.
+ */
+function flxl_order_url( $url, $order ) {
+	if ( ! $order || ! is_callable( array( $order, 'get_meta' ) ) ) {
+		return $url;
+	}
+	$l = (string) $order->get_meta( '_flxl_lang' );
+	if ( ! flxl_is_language( $l ) || flxl_url_language( $url ) === $l ) {
+		return $url;
+	}
+	return flxl_url_for_language( $url, $l );
+}
+foreach ( array( 'woocommerce_get_checkout_order_received_url', 'woocommerce_get_checkout_payment_url', 'woocommerce_get_view_order_url' ) as $flxl_hook ) {
+	add_filter( $flxl_hook, 'flxl_order_url', 20, 2 );
+}
+unset( $flxl_hook );
