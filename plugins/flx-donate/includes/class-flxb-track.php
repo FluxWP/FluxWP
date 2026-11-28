@@ -53,7 +53,7 @@ final class FLXB_Track {
 
 	public static function init() {
 		add_filter( 'flx_role_caps_supported', array( __CLASS__, 'supported' ) );
-		add_action( FLXB_Install::CRON_HOOK, array( __CLASS__, 'auto_close' ) );
+		add_action( FLXB_Install::CRON_HOOK, array( __CLASS__, 'auto_close_cron' ) );
 	}
 
 	public static function supported( $caps ) {
@@ -1092,7 +1092,7 @@ final class FLXB_Track {
 	}
 
 	/** Days after the file went to the owner before an item closes by itself; 0 = only by hand. */
-	public static function close_days() {
+	public static function close_days(): int {
 		return max( 0, min( 365, (int) apply_filters( 'flxb_track_close_days', (int) get_option( 'flxb_track_close_days', 7 ) ) ) );
 	}
 
@@ -1103,6 +1103,11 @@ final class FLXB_Track {
 	 * @param bool $force Skip the hourly throttle.
 	 * @return int Items closed.
 	 */
+	/** Cron entry: action callbacks return nothing. */
+	public static function auto_close_cron(): void {
+		self::auto_close();
+	}
+
 	public static function auto_close( $force = false ) {
 		global $wpdb;
 		$days = self::close_days();

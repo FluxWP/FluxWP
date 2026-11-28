@@ -92,7 +92,7 @@ final class FLXB_Admin_Track_Service {
 	}
 
 	/**
-	 * @param array<string,string> $pairs value => label.
+	 * @param array<int|string,string> $pairs value => label.
 	 * @return list<array{value: string, label: string}>
 	 */
 	private static function choices( array $pairs ): array {
@@ -973,23 +973,29 @@ final class FLXB_Admin_Track_Service {
 	}
 
 	/** Mark an item's gift paid (the manager's "Completed (paid)"); '' when it went through, else why not. */
+	/** @var array<int,string> Payment results of this request, so a gift with many items is paid once. */
+	private static array $paid = array();
+
 	private static function mark_paid( int $donation_id ): string {
-		static $paid = array();
-		if ( isset( $paid[ $donation_id ] ) ) {
-			return $paid[ $donation_id ];
+		if ( ! isset( self::$paid[ $donation_id ] ) ) {
+			self::$paid[ $donation_id ] = self::pay_now( $donation_id );
 		}
+		return self::$paid[ $donation_id ];
+	}
+
+	private static function pay_now( int $donation_id ): string {
 		$d = FLXB_Donations::get( $donation_id );
 		if ( ! is_array( $d ) ) {
-			return $paid[ $donation_id ] = __( 'Donation not found', 'flx-donate' );
+			return __( 'Donation not found', 'flx-donate' );
 		}
 		if ( in_array( self::s( $d['status'] ?? '' ), FLXB_Donations::PAID, true ) ) {
-			return $paid[ $donation_id ] = '';
+			return '';
 		}
 		$r = FLXB_Admin_Detail_Service::set_status( $donation_id, 'completed' );
 		if ( is_wp_error( $r ) ) {
-			return $paid[ $donation_id ] = $r->get_error_message();
+			return $r->get_error_message();
 		}
 		$d = FLXB_Donations::get( $donation_id );
-		return $paid[ $donation_id ] = is_array( $d ) && in_array( self::s( $d['status'] ?? '' ), FLXB_Donations::PAID, true ) ? '' : __( 'payment not received', 'flx-donate' );
+		return is_array( $d ) && in_array( self::s( $d['status'] ?? '' ), FLXB_Donations::PAID, true ) ? '' : __( 'payment not received', 'flx-donate' );
 	}
 }
