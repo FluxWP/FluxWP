@@ -7,9 +7,9 @@ The FluxWP desktop app (Tauri, `apps/desktop`) has two parts. The **shell** (Rus
 ```
 GitHub Actions "Desktop OTA update" (push to main, or by hand)
   bun run --filter @fluxwp/desktop build → manifest (index.html + every file, sha256) → signed with FLUX_OTA_PRIVATE_KEY
-  → POST <server>/v1/expo/<brand>/{assets,publish}   platforms macos + windows   (FLUX_OTA_PUBLISH_KEY)
+  → POST <server>/v1/expo/<brand>/{assets,publish}   platforms macos + windows + linux   (FLUX_OTA_PUBLISH_KEY)
 app (src-tauri/src/ota.rs)
-  ← GET <server>/v1/expo/<brand>/manifest   expo-platform, expo-runtime-version, expo-channel-name
+  ← GET <server>/v1/expo/<brand>/manifest   expo-platform (macos|windows|linux), expo-runtime-version, expo-channel-name
   verifies the signature with brands/<brand>/ota-certificate.pem, every file's sha256, stores it in app data
   next launch: serves it on tauri://localhost instead of the bundle built into the app
 ```
@@ -39,7 +39,7 @@ Same lists as mobile on the update server (OTA updates › Beta): the device cod
 
 ## Setup
 
-Nothing new beyond the mobile OTA setup: the same `FLUX_OTA_PRIVATE_KEY` and `FLUX_OTA_PUBLISH_KEY` secrets and the same `brands/<brand>/ota-certificate.pem`. `tools/fluxapp/brand.mjs` writes `src-tauri/ota.brand.json` (update server, brand, channel, the certificate's RSA public key); `build.rs` bakes it in. Without the certificate or an update server the app always runs its built-in bundle. Update server 1.23.0 or newer is needed (platforms `macos`, `windows`). The first app release with OTA is desktop 0.4.0; older apps never ask.
+Nothing new beyond the mobile OTA setup: the same `FLUX_OTA_PRIVATE_KEY` and `FLUX_OTA_PUBLISH_KEY` secrets and the same `brands/<brand>/ota-certificate.pem`. `tools/fluxapp/brand.mjs` writes `src-tauri/ota.brand.json` (update server, brand, channel, the certificate's RSA public key); `build.rs` bakes it in. Without the certificate or an update server the app always runs its built-in bundle. Update server 1.23.0 or newer is needed (platforms `macos`, `windows`, `linux`). The first app release with OTA is desktop 0.4.0; older apps never ask.
 
 ---
 

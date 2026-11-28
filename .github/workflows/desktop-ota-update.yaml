@@ -1,6 +1,6 @@
 name: Desktop OTA update
 # Panel bundle for installed FluxWP desktop apps (Tauri), served by our update server like the mobile OTA
-# (FluxWP/updater, /v1/expo/<brand>/manifest, platforms macos + windows). The Rust shell keeps running; only
+# (FluxWP/updater, /v1/expo/<brand>/manifest, platforms macos, windows, linux). The Rust shell keeps running; only
 # the web bundle (apps/desktop/dist) changes, downloaded silently and used from the next launch.
 # Signed here with FLUX_OTA_PRIVATE_KEY; the shell checks brands/<brand>/ota-certificate.pem.
 # A bundle reaches only shells with the same runtime (fingerprint of src-tauri, tools/fluxapp/desktop-runtime.mjs).
@@ -88,7 +88,7 @@ jobs:
           rt=$(node tools/fluxapp/desktop-runtime.mjs)
           echo "runtime=$rt" >> "$GITHUB_OUTPUT"
           echo "Desktop runtime: \`$rt\` (Mac App Store: \`$rt-mas\`)" >> "$GITHUB_STEP_SUMMARY"
-      - name: Build and publish (Developer ID / Windows)
+      - name: Build and publish (macOS Developer ID, Windows, Linux)
         if: env.SKIP != '1' && env.ACTION == 'publish'
         env:
           FLUX_OTA_PUBLISH_KEY: ${{ secrets.FLUX_OTA_PUBLISH_KEY }}
@@ -100,7 +100,7 @@ jobs:
           set -euo pipefail
           bun run --filter @fluxwp/desktop build
           node tools/fluxapp/ota-publish.mjs desktop --dist apps/desktop/dist --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" \
-            --runtime "$RT" --platforms macos,windows --message "${MESSAGE:-${GITHUB_SHA::7}}" --commit "$GITHUB_SHA" $FORCE
+            --runtime "$RT" --platforms macos,windows,linux --message "${MESSAGE:-${GITHUB_SHA::7}}" --commit "$GITHUB_SHA" $FORCE
       # The store build runs a bundle without the self-updater (VITE_APP_STORE), so it has its own runtime.
       - name: Build and publish (Mac App Store)
         if: env.SKIP != '1' && env.ACTION == 'publish'
@@ -123,5 +123,5 @@ jobs:
           RT: ${{ steps.rt.outputs.runtime }}
         run: |
           set -euo pipefail
-          node tools/fluxapp/ota-publish.mjs rollback --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" --runtime-macos "$RT" --runtime-windows "$RT"
+          node tools/fluxapp/ota-publish.mjs rollback --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" --runtime-macos "$RT" --runtime-windows "$RT" --runtime-linux "$RT"
           node tools/fluxapp/ota-publish.mjs rollback --brand "$FLUX_BRAND" --channel "$FLUX_OTA_CHANNEL" --runtime-macos "$RT-mas"

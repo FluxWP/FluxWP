@@ -1,6 +1,6 @@
 //! Panel bundle OTA (like Expo Updates): the Rust shell stays, the web bundle (dist) can come from the
 //! update server. Same protocol and signing as the mobile app (FluxWP/updater `/v1/expo/<brand>/manifest`,
-//! `expo-platform: macos|windows`), verified with the brand's OTA certificate (RSA PKCS#1 v1.5 SHA-256).
+//! `expo-platform: macos|windows|linux`), verified with the brand's OTA certificate (RSA PKCS#1 v1.5 SHA-256).
 //!
 //! - The app's own `tauri://` scheme is served from here: the active downloaded bundle, else the embedded
 //!   one. The origin stays `tauri://localhost`, so sign-ins, settings and the IndexedDB cache are kept, and
@@ -79,6 +79,8 @@ fn platform() -> Option<&'static str> {
         Some("macos")
     } else if cfg!(target_os = "windows") {
         Some("windows")
+    } else if cfg!(target_os = "linux") {
+        Some("linux")
     } else {
         None
     }

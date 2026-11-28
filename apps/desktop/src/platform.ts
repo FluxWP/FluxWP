@@ -187,9 +187,10 @@ async function checkUpdate(): Promise<AppUpdate | null> {
   const d = (await r.json()) as { version: string | null; notes?: string; released?: string; assets?: Record<string, { url: string } | undefined>; page?: string };
   const cur = await getVersion();
   if (!d.version || !newerVersion(d.version, cur)) return null;
-  // İmzalı paket yoksa kurulum dosyası açılır: Windows'ta setup.exe (yoksa msi), macOS'ta dmg.
-  const win = /Windows/i.test(navigator.userAgent);
-  const url = (win ? d.assets?.exe?.url ?? d.assets?.msi?.url : d.assets?.dmg?.url) ?? d.page ?? '';
+  // İmzalı paket yoksa kurulum dosyası açılır: Windows'ta setup.exe (yoksa msi), macOS'ta dmg, Linux'ta AppImage (yoksa deb).
+  const os = osName();
+  const url =
+    (os === 'windows' ? d.assets?.exe?.url ?? d.assets?.msi?.url : os === 'linux' ? d.assets?.appimage?.url ?? d.assets?.deb?.url : d.assets?.dmg?.url) ?? d.page ?? '';
   return {
     version: d.version,
     notes: d.notes,

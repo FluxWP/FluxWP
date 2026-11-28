@@ -7,7 +7,7 @@
 //        --runtime-ios <fp> --runtime-android <fp> --expo-config expoConfig.json [--message ..] [--commit sha]
 //   node tools/fluxapp/ota-publish.mjs rollback --brand flux --channel production --runtime-ios <fp> [--runtime-android <fp>]
 //   node tools/fluxapp/ota-publish.mjs desktop  --dist apps/desktop/dist --brand flux --channel production \
-//        --runtime <desktop-…> [--platforms macos,windows] [--message ..] [--commit sha] [--force]
+//        --runtime <desktop-…> [--platforms macos,windows,linux] [--message ..] [--commit sha] [--force]
 //   node tools/fluxapp/ota-publish.mjs rollback --brand flux --channel production --runtime-macos <rt> --runtime-windows <rt>
 //
 // desktop: the FluxWP desktop app's panel bundle (vite dist of apps/desktop). Launch asset index.html, each
@@ -30,7 +30,7 @@ const DESKTOP_MIME = {
   ...MIME, html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', map: 'application/json',
   ico: 'image/x-icon', avif: 'image/avif', wasm: 'application/wasm', xml: 'application/xml', webmanifest: 'application/manifest+json',
 };
-const DESKTOP_PLATFORMS = ['macos', 'windows'];
+const DESKTOP_PLATFORMS = ['macos', 'windows', 'linux'];
 const SAFE_EXT = /^[a-z0-9]{1,8}$/;
 
 const die = (msg) => {
