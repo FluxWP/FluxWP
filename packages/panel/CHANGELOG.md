@@ -2,6 +2,7 @@
 
 ## 0.3.11
 - Settings › About shows the panel bundle (built in, or the short id of the OTA update) and the device code for the beta list (click copies it) when the platform reports `panelBundle()` (desktop 0.4.0).
+- Screens of plugins kept outside this repository (built with `@fluxwp/plugin-kit`, `export const screens` in `plugins/<slug>/screens/index.ts`) open natively when a build copies them to `extras/<slug>/screens/` (the desktop OTA workflow does, `tools/fluxapp/desktop-extras.mjs`). They load lazily; an id that `@fluxwp/modules` already has wins. Without that folder nothing changes.
 
 ## 0.3.10
 - "Open in app" links (`fluxwp://connect?site=<site url>`): the app opens the add-site screen with that site found, and the normal browser sign-in follows. Works signed out and signed in. Only https addresses (http on localhost) without credentials are accepted; the link carries no secret. `openConnectLink()` is exported for the shell.

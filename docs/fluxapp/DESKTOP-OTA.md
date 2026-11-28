@@ -28,6 +28,14 @@ app (src-tauri/src/ota.rs)
 - **By hand:** Actions › Desktop OTA update › brand, channel, `publish` or `rollback`, `force`.
 - If `src-tauri` changed in the same commit, the bundle is published for the new runtime, which no installed app has yet (the summary warns). Release the desktop app first.
 
+## Private plugin screens
+
+Plugins kept in a private repository (built with `@fluxwp/plugin-kit`) can open natively too. Set the repository variable `FLUX_EXTRAS_REPO` (`owner/name`) and the secret `FLUX_EXTRAS_TOKEN` (read access to that repository). The workflow checks it out, `tools/fluxapp/desktop-extras.mjs` copies every `plugins/<slug>/screens/` that exports `screens` into `apps/desktop/extras/` (ignored by git), and the panel registers them next to `@fluxwp/modules` (`packages/panel/src/modules/registry.ts`). A screen may import only what the runtime gives plugins (react, react-i18next, i18next, @tanstack/react-query, @fluxwp/core|ui|graphql|host|tokens); anything else stops the publish.
+
+- The private repository starts a new bundle with `repository_dispatch` type `extras-screens` (a token with *Actions: write* or *Contents: write* on this repository).
+- The screens become part of the signed bundle, which anyone can download from the update server, the same as they already ship to every site in the plugin's own assets. Keep secrets out of screen code.
+- The app's built-in bundle (release builds) carries only this repository's screens; private ones arrive with the first OTA update.
+
 ## Beta
 
 Same lists as mobile on the update server (OTA updates › Beta): the device code is in the app under Settings › About (click copies it), users as `site#userID`. Publish with channel `beta`; *Promote to stable* serves the same signed bundle on `production`.
@@ -53,6 +61,7 @@ Masaüstü uygulaması iki parça: **kabuk** (Rust, `src-tauri`) seyrek değişi
 - **Runtime:** kabuğun parmak izi (`desktop-<24 hex>`, App Store yapısında `-mas`). Paket yalnız aynı Rust koduyla derlenmiş kabuklara gider; yalnız sürüm numarası değişince runtime değişmez. Yeni kabuk eski paketleri atar.
 - **Açılış denetimi:** sayfa çizilince `ota_ready` der; iki açılışta demeyen paket "bozuk" sayılır, gömülü paket açılır.
 - **Yayın:** main'e push (panel/modül/masaüstü web değişikliği) `FLUX_DESKTOP_OTA_CHANNEL` kanalına yayınlar (boşsa `production`, `beta` önce test edenlere, `off` kapatır). Dosyalar sunulanla aynıysa yayın yapılmaz. Elle: Actions › Desktop OTA update.
+- **Özel eklenti ekranları:** `FLUX_EXTRAS_REPO` değişkeni + `FLUX_EXTRAS_TOKEN` secret'ı varsa iş akışı o repoyu çeker, `plugins/<slug>/screens` ekranlarını pakete katar (yalnız runtime'ın verdiği paketleri import edebilir). Özel repo `repository_dispatch` (`extras-screens`) ile yeni paket ister. Ekranlar imzalı pakette herkese açık indirilir; sitelerde zaten olduğu gibi. Gömülü pakette yok, ilk OTA ile gelir.
 - **Beta:** cihaz kodu Ayarlar › Hakkında'da (tıklayınca kopyalanır); sunucu panelinde mobil ile aynı liste.
 - **Geri alma:** sunucu panelinde eski güncellemeyi *Uygula*, ya da iş akışında `rollback` (gömülü pakete dönüş).
 - **Kurulum:** mobil OTA ile aynı secret'lar ve sertifika; ek kurulum yok. Güncelleme sunucusu 1.23.0+, masaüstü 0.4.0+.

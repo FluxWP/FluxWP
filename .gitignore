@@ -12,6 +12,8 @@ apps/desktop/src-tauri/icons/
 apps/desktop/src-tauri/icons-windows/
 apps/desktop/src-tauri/tauri.brand.conf.json
 apps/desktop/src-tauri/ota.brand.json
+# private plugin screens copied in by tools/fluxapp/desktop-extras.mjs (desktop OTA build)
+apps/desktop/extras/
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/app-icon.svg
 apps/desktop/src-tauri/app-icon-windows.svg
