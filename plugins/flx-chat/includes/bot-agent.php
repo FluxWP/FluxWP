@@ -502,7 +502,14 @@ function flxc_bot_person_rules_parse( $text ) {
 	$out    = array();
 	$levels = flxc_bot_think_levels();
 	foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
-		$parts = array_values( array_filter( array_map( 'trim', preg_split( '/[,;|\t]+/', $line ) ), 'strlen' ) );
+		$parts = array_values(
+			array_filter(
+				array_map( 'trim', (array) preg_split( '/[,;|\t]+/', $line ) ),
+				function ( $x ) {
+					return '' !== $x;
+				}
+			)
+		);
 		if ( ! $parts ) {
 			continue;
 		}
@@ -523,7 +530,7 @@ function flxc_bot_person_rules_parse( $text ) {
 			} else {
 				$map = array( 'düşük' => 'low', 'dusuk' => 'low', 'orta' => 'medium', 'yüksek' => 'high', 'yuksek' => 'high' );
 				$p   = $map[ $p ] ?? $p;
-				if ( isset( $levels[ $p ] ) && '' !== $p ) {
+				if ( isset( $levels[ $p ] ) ) {
 					$think = $p;
 				}
 			}
