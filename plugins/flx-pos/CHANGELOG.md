@@ -5,6 +5,7 @@
 - Güvenlik: Garanti 3D modelinde provizyon tutarı ve para birimi işlem kaydından gönderilir; dönüşteki imzasız `txnamount` alanı kullanılmaz.
 - 3D modeli (doğrulama + sunucudan provizyon), Stripe ve sonucu zaten sunucudan okuyan sağlayıcılar değişmedi.
 - Test: `tests/return-confirm-test.php`.
+- Taksit farkı yeniden denemede doğru hesaplanır: ödeme başarısız olup yeniden denendiğinde (sipariş ödeme sayfası) önceki denemenin taksit farkı tutara karışıyordu; fark farkın üstüne biniyor, peşine dönen müşteri de eski farkı ödüyordu. Artık her denemede önceki fark satırı çıkarılıp tutar peşin fiyattan hesaplanır.
 
 ## 0.4.2
 - Yönetim ekranları için dil katalogları güncellendi.
