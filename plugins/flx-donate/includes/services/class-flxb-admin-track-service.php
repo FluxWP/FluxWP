@@ -682,4 +682,314 @@ final class FLXB_Admin_Track_Service {
 		}
 		return array( 'message' => __( 'Saved.', 'flx-donate' ) );
 	}
+	/* ---------- Board (2.49.0) ---------- */
+
+	/** Cards per column on the board; an expanded column shows up to BOARD_MAX. */
+	const BOARD_PER = 30;
+	const BOARD_MAX = 300;
+
+	/**
+	 * The board filter.
+	 *
+	 * @param array<string,mixed> $f search, typeId, place, year, late.
+	 * @return array{place: string, type_id: int, year: int, late: int, q: string}
+	 */
+	private static function board_filter( array $f ): array {
+		$y = self::i( $f['year'] ?? 0 );
+		return array(
+			'place'   => sanitize_text_field( self::s( $f['place'] ?? '' ) ),
+			'type_id' => max( 0, self::i( $f['typeId'] ?? 0 ) ),
+			'year'    => $y > 1999 && $y < 2200 ? $y : 0,
+			'late'    => empty( $f['late'] ) ? 0 : 1,
+			'q'       => sanitize_text_field( self::s( $f['search'] ?? '' ) ),
+		);
+	}
+
+	/** Stored time (UTC, Y-m-d H:i:s) → Unix time; 0 without one. */
+	private static function ts( string $at ): int {
+		if ( '' === $at ) {
+			return 0;
+		}
+		$t = strtotime( $at . ' UTC' );
+		return false === $t ? 0 : $t;
+	}
+
+	/**
+	 * Formatted amount of an item.
+	 *
+	 * @param array<string,mixed> $it Item row.
+	 */
+	private static function money( array $it ): string {
+		$a = (float) self::s( $it['amount'] ?? '0' );
+		if ( $a <= 0 ) {
+			return '';
+		}
+		$cur = self::s( $it['currency'] ?? '' );
+		return function_exists( 'flxb_money' ) ? self::s( flxb_money( $a, $cur ) ) : number_format_i18n( $a, 2 ) . ' ' . $cur;
+	}
+
+	/**
+	 * One card of the board.
+	 *
+	 * @param array<string,mixed> $it Item row (FLXB_Track::query()).
+	 * @return array<string,mixed>
+	 */
+	private static function card( array $it ): array {
+		$fil  = self::arr( FLXB_Track::files( $it ) );
+		$sent = 0;
+		foreach ( $fil as $v ) {
+			$sent += count( self::arr( self::map( $v )['sent'] ?? array() ) ) ? 1 : 0;
+		}
+		$tg   = self::target( $it );
+		$col  = self::s( FLXB_Track::column_of( $it ) );
+		$pay  = self::s( $it['pay_status'] ?? '' );
+		return array(
+			'databaseId'     => self::i( $it['id'] ?? 0 ),
+			'code'           => self::s( $it['code'] ?? '' ),
+			'column'         => $col,
+			'status'         => self::s( $it['status'] ?? '' ),
+			'option'         => self::s( $it['option_label'] ?? '' ),
+			'beneficiary'    => self::s( $it['beneficiary_name'] ?? '' ),
+			'donor'          => self::s( $it['donor_name'] ?? '' ),
+			'donationId'     => self::i( $it['donation_id'] ?? 0 ),
+			'amount'         => self::money( $it ),
+			'pay'            => in_array( $col, array( 'pre', 'paid' ), true ) ? self::pay( $pay ) : null,
+			'place'          => self::s( $it['place_name'] ?? '' ),
+			'target'         => $tg,
+			'late'           => 'late' === $tg['state'],
+			'since'          => self::ts( self::s( FLXB_Track::stage_at( $it ) ) ),
+			'files'          => count( $fil ),
+			'filesSent'      => $sent,
+			'consentMissing' => (bool) FLXB_Track::consent_missing( $it ),
+			'url'            => self::s( FLXB_Admin_Url::page( 'flxb-track', array( 'item' => self::i( $it['id'] ?? 0 ) ) ) ),
+		);
+	}
+
+	/**
+	 * The board: one column per stage with its first cards and count.
+	 *
+	 * @param array<string,mixed> $in     Filter (see board_filter()).
+	 * @param list<string>        $expand Columns to show in full (up to BOARD_MAX).
+	 * @return array<string,mixed>
+	 */
+	public static function board( array $in, array $expand = array() ): array {
+		FLXB_Track::auto_close();
+		$f    = self::board_filter( $in );
+		$tid  = $f['type_id'];
+		$l    = self::labels( $tid );
+		$cols = array();
+		$days = (int) FLXB_Track::close_days();
+		$now  = time();
+		foreach ( array_keys( FLXB_Track::COLUMNS ) as $key ) {
+			$per    = in_array( $key, $expand, true ) ? self::BOARD_MAX : ( 'closed' === $key ? 10 : self::BOARD_PER );
+			$res    = self::arr( FLXB_Track::query( $f + array( 'col' => $key, 'per_page' => $per, 'page' => 1, 'order' => 'closed' === $key ? 'stage_new' : 'stage' ) ) );
+			$total  = self::i( $res['total'] ?? 0 );
+			$cards  = array();
+			$old    = 0;
+			$late   = 0;
+			$miss   = 0;
+			$fresh  = 0;
+			foreach ( self::arr( $res['items'] ?? array() ) as $row ) {
+				$c       = self::card( self::map( $row ) );
+				$cards[] = $c;
+				$age     = $now - self::i( $c['since'] );
+				$old    += $age >= 3 * DAY_IN_SECONDS ? 1 : 0;
+				$late   += $c['late'] ? 1 : 0;
+				$miss   += $c['consentMissing'] ? 1 : 0;
+				$fresh  += $age < DAY_IN_SECONDS ? 1 : 0;
+			}
+			$note = '';
+			$tone = '';
+			if ( $miss && in_array( $key, array( 'pre', 'paid', 'approved' ), true ) ) {
+				/* translators: %d: number of items */
+				$note = sprintf( _n( '%d without proxy consent', '%d without proxy consent', $miss, 'flx-donate' ), $miss );
+				$tone = 'danger';
+			} elseif ( $late ) {
+				/* translators: %d: number of items */
+				$note = sprintf( _n( '%d late', '%d late', $late, 'flx-donate' ), $late );
+				$tone = 'danger';
+			} elseif ( $old && in_array( $key, array( 'pre', 'paid', 'approved', 'sent' ), true ) ) {
+				/* translators: %d: number of items */
+				$note = sprintf( _n( '%d waiting 3+ days', '%d waiting 3+ days', $old, 'flx-donate' ), $old );
+				$tone = 'warn';
+			} elseif ( 'delivered' === $key && $fresh ) {
+				/* translators: %d: number of items */
+				$note = sprintf( _n( '%d new today', '%d new today', $fresh, 'flx-donate' ), $fresh );
+				$tone = 'ok';
+			} elseif ( 'closed' === $key && $days ) {
+				/* translators: %d: days */
+				$note = sprintf( _n( 'by itself %d day after the file', 'by itself %d days after the file', $days, 'flx-donate' ), $days );
+			}
+			$cols[] = array(
+				'key'      => $key,
+				'label'    => $l[ 'col_' . $key ] ?? $key,
+				'count'    => $total,
+				'note'     => $note,
+				'noteTone' => $tone,
+				'more'     => max( 0, $total - count( $cards ) ),
+				'items'    => $cards,
+			);
+		}
+		$types = array();
+		foreach ( self::arr( FLXB_Track::tracked_types() ) as $t ) {
+			$t                                  = self::map( $t );
+			$types[ self::s( $t['id'] ?? '' ) ] = self::s( $t['title'] ?? '' );
+		}
+		$years = array();
+		$y     = (int) wp_date( 'Y' );
+		for ( $i = 0; $i < 6; $i++ ) {
+			$years[ (string) ( $y - $i ) ] = (string) ( $y - $i );
+		}
+		return array(
+			'title'        => $l['title'] ?? '',
+			'partnerLabel' => $l['partner'] ?? '',
+			'filesLabel'   => $l['files'] ?? '',
+			'canEdit'      => self::can(),
+			'canPay'       => (bool) flxb_can_manage(),
+			'consentLock'  => (bool) FLXB_Track::consent_lock(),
+			'closeDays'    => $days,
+			'now'          => $now,
+			'types'        => count( $types ) > 1 ? self::choices( $types ) : array(),
+			'places'       => self::places( $tid ),
+			'years'        => self::choices( $years ),
+			'steps'        => self::choices(
+				array(
+					'pay'       => __( 'Mark paid', 'flx-donate' ),
+					'approve'   => __( 'Approve', 'flx-donate' ),
+					'assign'    => $l['do_assign'] ?? '',
+					'revoke'    => $l['do_revoke'] ?? '',
+					'done'      => $l['do_done'] ?? '',
+					'delivered' => __( 'Mark delivered to owner', 'flx-donate' ),
+					'close'     => __( 'Close', 'flx-donate' ),
+					'reopen'    => __( 'Open again', 'flx-donate' ),
+					'reset'     => __( 'Back to waiting', 'flx-donate' ),
+				)
+			),
+			'columns'      => $cols,
+		);
+	}
+
+	/**
+	 * Steps that take an item from one column to another, in order; null when the way back is not allowed.
+	 *
+	 * @return list<string>|null
+	 */
+	private static function path( string $from, string $to ): ?array {
+		$order = array_keys( FLXB_Track::COLUMNS );
+		$a     = (int) array_search( $from, $order, true );
+		$b     = (int) array_search( $to, $order, true );
+		if ( $a === $b ) {
+			return array();
+		}
+		if ( $b > $a ) {
+			return array_slice( array( 'pay', 'approve', 'assign', 'done', 'close' ), $a, $b - $a );
+		}
+		/* Back: closed → delivered (reopen), sent → approved (revoke), approved → waiting (reset). */
+		$back = array(
+			'closed>delivered' => array( 'reopen' ),
+			'sent>approved'    => array( 'revoke' ),
+			'sent>paid'        => array( 'revoke', 'reset' ),
+			'sent>pre'         => array( 'revoke', 'reset' ),
+			'approved>paid'    => array( 'reset' ),
+			'approved>pre'     => array( 'reset' ),
+		);
+		return $back[ $from . '>' . $to ] ?? null;
+	}
+
+	/**
+	 * Move items to a board column: runs every step between (mark paid, approve, send to a partner, mark
+	 * completed, close) or the way back (reopen, take back, back to waiting). Items that cannot move say why.
+	 *
+	 * @param list<int>           $ids Items.
+	 * @param array<string,mixed> $o   place, targetDate, note, consent (record proxy consent taken by staff).
+	 * @return array{message: string, warning: bool}|WP_Error
+	 */
+	public static function move( array $ids, string $to, array $o ) {
+		$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
+		if ( ! $ids ) {
+			return self::invalid( __( 'Select at least one item.', 'flx-donate' ) );
+		}
+		if ( ! isset( FLXB_Track::COLUMNS[ $to ] ) ) {
+			return self::invalid( __( 'The action could not be completed.', 'flx-donate' ) );
+		}
+		$note  = sanitize_text_field( self::s( $o['note'] ?? '' ) );
+		$place = sanitize_text_field( self::s( $o['place'] ?? '' ) );
+		$date  = self::s( $o['targetDate'] ?? '' );
+		if ( '' !== $date && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+			return self::invalid( __( 'Enter a valid date.', 'flx-donate' ) );
+		}
+		$done  = array();
+		$skip  = array();
+		$plans = array();
+		foreach ( $ids as $id ) {
+			$it = FLXB_Track::get( $id );
+			if ( ! is_array( $it ) || '' === self::s( $it['code'] ?? '' ) ) {
+				continue;
+			}
+			$from  = self::s( FLXB_Track::column_of( $it ) );
+			$steps = '' === $from ? null : self::path( $from, $to );
+			if ( null === $steps ) {
+				$skip[ $id ] = '' === $from ? __( 'canceled', 'flx-donate' ) : __( 'cannot go back to this step', 'flx-donate' );
+				continue;
+			}
+			if ( in_array( 'assign', $steps, true ) && '' === $place ) {
+				/* translators: %s: what a partner is called */
+				return self::invalid( sprintf( __( 'Choose: %s.', 'flx-donate' ), self::labels( 0 )['partner'] ?? '' ) );
+			}
+			$plans[ $id ] = array( $it, $steps );
+		}
+		if ( ! empty( $o['consent'] ) ) {
+			FLXB_Track::record_consent( array_keys( $plans ), $note );
+		}
+		foreach ( $plans as $id => $plan ) {
+			list( $it, $steps ) = $plan;
+			$why                = '';
+			foreach ( $steps as $step ) {
+				if ( 'pay' === $step ) {
+					$why = self::mark_paid( self::i( $it['donation_id'] ?? 0 ) );
+				} else {
+					$r   = self::map( FLXB_Track::apply( array( $id ), $step, array( 'place' => $place, 'note' => $note ) ) );
+					$why = '' !== self::s( $r['error'] ?? '' ) ? self::s( $r['error'] ) : self::s( self::arr( $r['skipped'] ?? array() )[ $id ] ?? '' );
+				}
+				if ( '' !== $why ) {
+					break;
+				}
+				if ( 'assign' === $step && '' !== $date ) {
+					FLXB_Track::set_target( $id, $date );
+				}
+			}
+			if ( '' === $why ) {
+				$done[] = $id;
+			} else {
+				$skip[ $id ] = $why;
+			}
+		}
+		return self::result(
+			array(
+				'done'    => $done,
+				'skipped' => $skip,
+			)
+		);
+	}
+
+	/** Mark an item's gift paid (the manager's "Completed (paid)"); '' when it went through, else why not. */
+	private static function mark_paid( int $donation_id ): string {
+		static $paid = array();
+		if ( isset( $paid[ $donation_id ] ) ) {
+			return $paid[ $donation_id ];
+		}
+		$d = FLXB_Donations::get( $donation_id );
+		if ( ! is_array( $d ) ) {
+			return $paid[ $donation_id ] = __( 'Donation not found', 'flx-donate' );
+		}
+		if ( in_array( self::s( $d['status'] ?? '' ), FLXB_Donations::PAID, true ) ) {
+			return $paid[ $donation_id ] = '';
+		}
+		$r = FLXB_Admin_Detail_Service::set_status( $donation_id, 'completed' );
+		if ( is_wp_error( $r ) ) {
+			return $paid[ $donation_id ] = $r->get_error_message();
+		}
+		$d = FLXB_Donations::get( $donation_id );
+		return $paid[ $donation_id ] = is_array( $d ) && in_array( self::s( $d['status'] ?? '' ), FLXB_Donations::PAID, true ) ? '' : __( 'payment not received', 'flx-donate' );
+	}
 }

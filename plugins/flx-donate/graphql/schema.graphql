@@ -2205,8 +2205,16 @@ type FlxDonationSettings {
   brandPrimary: String!
   """Categories."""
   categories: [FlxDonationSettingsCategory!]!
+  """
+  Days after the file went to the owner before an item closes by itself; 0 = only by hand.
+  """
+  closeDays: Int!
   """The theme&#039;s colour."""
   colorHolder: String!
+  """
+  Items without the donor&#039;s proxy consent cannot be sent to a partner.
+  """
+  consentLock: Boolean!
   """Currencies."""
   currencies: [FlxDonationChoice!]!
   """Default currency."""
@@ -2441,6 +2449,12 @@ input FlxDonationSettingsTrackInput {
   This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
   clientMutationId: String
+  """
+  Close by itself after this many days (0–365, 0 = only by hand); null keeps it.
+  """
+  closeDays: Int
+  """Lock sending without proxy consent; null keeps it."""
+  consentLock: Boolean
   """Early days (0–30)."""
   earlyDays: Int!
   """Words."""
@@ -2595,6 +2609,110 @@ type FlxDonationTrackApplyPayload {
   message: String
   """Some items were skipped (the message says why)."""
   warning: Boolean
+}
+
+"""The tracking board."""
+type FlxDonationTrackBoard {
+  """The viewer can move items."""
+  canEdit: Boolean!
+  """The viewer can mark a gift paid."""
+  canPay: Boolean!
+  """Days after which a delivered item closes by itself; 0 = only by hand."""
+  closeDays: Int!
+  """Columns in flow order."""
+  columns: [FlxDonationTrackColumn!]!
+  """Items without proxy consent cannot be sent to a partner."""
+  consentLock: Boolean!
+  """What the files are called."""
+  filesLabel: String!
+  """Server time (Unix), for the live timers."""
+  now: Int!
+  """What a partner is called."""
+  partnerLabel: String!
+  """Partners."""
+  places: [FlxDonationChoice!]!
+  """
+  Words of the steps (pay, approve, assign, revoke, done, delivered, close, reopen, reset).
+  """
+  steps: [FlxDonationChoice!]!
+  """Page title."""
+  title: String!
+  """Tracked donation types; empty with one."""
+  types: [FlxDonationChoice!]!
+  """Years to filter by."""
+  years: [FlxDonationChoice!]!
+}
+
+"""Filter of the tracking board."""
+input FlxDonationTrackBoardFilter {
+  """Only items past their target date."""
+  late: Boolean
+  """Partner ref."""
+  place: String
+  """Code, name, phone, donation no."""
+  search: String
+  """Donation type."""
+  typeId: Int
+  """Year the item was recorded."""
+  year: Int
+}
+
+"""A card of the tracking board."""
+type FlxDonationTrackCard {
+  """Amount of the item, formatted; empty without one."""
+  amount: String!
+  """On behalf of."""
+  beneficiary: String!
+  """Code."""
+  code: String!
+  """Board column (pre, paid, approved, sent, delivered, closed)."""
+  column: String!
+  """The type needs the donor&#039;s proxy consent and the gift has none."""
+  consentMissing: Boolean!
+  """Item id."""
+  databaseId: Int!
+  """Donation id."""
+  donationId: Int!
+  """Donor name."""
+  donor: String!
+  """Files kept on the item."""
+  files: Int!
+  """Files sent to the owner."""
+  filesSent: Int!
+  """Past the target date and not completed."""
+  late: Boolean!
+  """Option."""
+  option: String!
+  """Payment status before approval; null after."""
+  pay: FlxDonationTrackPay
+  """Partner name."""
+  place: String!
+  """When it entered its column (Unix time)."""
+  since: Int!
+  """Status key."""
+  status: String!
+  """Target date."""
+  target: FlxDonationTrackTarget!
+  """The item page."""
+  url: String!
+}
+
+"""A column of the tracking board."""
+type FlxDonationTrackColumn {
+  """Items in the column."""
+  count: Int!
+  """Cards, the longest waiting first (closed: newest first)."""
+  items: [FlxDonationTrackCard!]!
+  """Column key."""
+  key: String!
+  """Label."""
+  label: String!
+  """Items not shown."""
+  more: Int!
+  """Short summary (late, waiting long…); empty without one."""
+  note: String!
+  """danger, warn, ok or empty."""
+  noteTone: String!
 }
 
 """Input for the flxDonationTrackEdit mutation."""
@@ -2845,6 +2963,44 @@ type FlxDonationTrackList {
   totalLabel: String!
   """Tracked donation types; empty with one."""
   types: [FlxDonationChoice!]!
+}
+
+"""Input for the flxDonationTrackMove mutation."""
+input FlxDonationTrackMoveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  The donor&#039;s proxy consent was taken by staff (phone, face to face): record it.
+  """
+  consent: Boolean
+  """Items."""
+  ids: [Int!]!
+  """Note for the history."""
+  note: String
+  """Partner ref when it goes to a partner."""
+  place: String
+  """Target day (Y-m-d) when it goes to a partner."""
+  targetDate: String
+  """Column: pre, paid, approved, sent, delivered or closed."""
+  to: String!
+}
+
+"""The payload for the flxDonationTrackMove mutation."""
+type FlxDonationTrackMovePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Result for the notice; null when refused (see errors)."""
+  message: String
+  """Some items were skipped (the message says why)."""
+  warning: Boolean
 }
 
 """Input for the flxDonationTrackNote mutation."""
@@ -4089,6 +4245,13 @@ extend type RootMutation {
     """Input for the flxDonationTrackFileSend mutation"""
     input: FlxDonationTrackFileSendInput!
   ): FlxDonationTrackFileSendPayload
+  """
+  Moves items to a board column, running every step between (or the way back).
+  """
+  flxDonationTrackMove(
+    """Input for the flxDonationTrackMove mutation"""
+    input: FlxDonationTrackMoveInput!
+  ): FlxDonationTrackMovePayload
   """Adds a note to an item&#039;s history."""
   flxDonationTrackNote(
     """Input for the flxDonationTrackNote mutation"""
@@ -4236,6 +4399,13 @@ extend type RootQuery {
     """Page (from 1)."""
     page: Int
   ): FlxDonationTrackList!
+  """The tracking board: one column per stage."""
+  flxDonationTrackBoard(
+    """Columns to show in full."""
+    expand: [String!]
+    """Filter."""
+    filter: FlxDonationTrackBoardFilter
+  ): FlxDonationTrackBoard!
   """One tracked item; null when it does not exist."""
   flxDonationTrackItem(
     """Item id."""

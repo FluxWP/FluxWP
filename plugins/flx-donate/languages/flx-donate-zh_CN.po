@@ -6016,3 +6016,208 @@ msgstr "Hello"
 
 msgid "Any trouble? Write to us on WhatsApp"
 msgstr "任何麻??"
+
+msgid "%1$d files · %2$d sent"
+msgstr "%1$d 个文件 · 已发送 %2$d 个"
+
+msgid "%1$dd %2$s"
+msgstr "%1$d天 %2$s"
+
+msgid "%d files"
+msgstr "%d 个文件"
+
+msgid "%d selected"
+msgstr "已选 %d 项"
+
+msgid "+ %d more"
+msgstr "还有 %d 项"
+
+msgid "+ %d more in the list"
+msgstr "列表中还有 %d 项"
+
+msgid "Add one under Donations › Partners first."
+msgstr "请先在“捐赠 › 合作方”中添加。"
+
+msgid "All years"
+msgstr "所有年份"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "捐赠者未给出委托同意的记录不能发送给合作方。在看板上，工作人员可记录通过电话或面对面获得的同意。"
+
+msgid "Board"
+msgstr "看板"
+
+msgid "Board column: approved"
+msgstr "看板列：已批准"
+
+msgid "Board column: closed"
+msgstr "看板列：已关闭"
+
+msgid "Board column: file sent to owner"
+msgstr "看板列：文件已发送给本人"
+
+msgid "Board column: not paid yet"
+msgstr "看板列：尚未付款"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "看板列：已付款，待批准"
+
+msgid "Board column: with the partner"
+msgstr "看板列：在合作方处"
+
+msgid "Close after (days)"
+msgstr "几天后关闭"
+
+msgid "Donor: %s"
+msgstr "捐赠者：%s"
+
+msgid "Drop here"
+msgstr "拖放到此处"
+
+msgid "Enter a valid date."
+msgstr "请输入有效日期。"
+
+msgid "File sent"
+msgstr "文件已发送"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "文件（视频、照片）可在记录页面添加，或通过 WhatsApp 附代码发送。"
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "从预登记到关闭的每条记录。拖动卡片或点击其按钮。"
+
+msgid "Here now"
+msgstr "当前在此"
+
+msgid "Last word (optional)"
+msgstr "最后信息（可选）"
+
+msgid "Mark paid"
+msgstr "标记为已付款"
+
+msgid "Move…"
+msgstr "移动…"
+
+msgid "No proxy consent"
+msgstr "无委托同意"
+
+msgid "Not possible from here"
+msgstr "无法从此处移动"
+
+msgid "Note (optional)"
+msgstr "备注（可选）"
+
+msgid "Nothing here"
+msgstr "此处为空"
+
+msgid "Now: %s"
+msgstr "当前：%s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "在看板上，文件已发送给本人的记录会在这些天后自动移到最后一列；在此之前仍可收到额外文件或备注。0 = 仅通过“关闭”按钮。"
+
+msgid "Only late ones"
+msgstr "仅显示逾期"
+
+msgid "Open again"
+msgstr "重新打开"
+
+msgid "Opened again"
+msgstr "已重新打开"
+
+msgid "Partner will change"
+msgstr "将更换合作方"
+
+msgid "Past target %s"
+msgstr "已过目标日 %s"
+
+msgid "Pre-registered"
+msgstr "预登记"
+
+msgid "Proxy consent recorded"
+msgstr "已记录委托同意"
+
+msgid "Proxy consent required before sending"
+msgstr "发送前必须有委托同意"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "将以您的名字记入每条记录的历史。"
+
+msgid "Target %s"
+msgstr "目标 %s"
+
+msgid "Time in this step"
+msgstr "在此步骤的时长"
+
+msgid "Without it, these items stay where they are."
+msgstr "否则这些记录将保持原位。"
+
+msgid "Wrong record"
+msgstr "记录错误"
+
+msgid "already closed"
+msgstr "已关闭"
+
+msgid "canceled"
+msgstr "已取消"
+
+msgid "cannot go back to this step"
+msgstr "无法退回此步骤"
+
+msgid "last used"
+msgstr "上次使用"
+
+msgid "not closed"
+msgstr "未关闭"
+
+msgid "proxy consent missing"
+msgstr "缺少委托同意"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "约定费用和结算行将撤回，历史中会保留。"
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "捐赠将标记为已付款（已完成）。部分或多付款项在捐赠页面记录。"
+
+msgid "With the partner"
+msgstr "在合作方处"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "%d 项无委托同意"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "%d 项逾期"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "%d 项等待超过 3 天"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "今日新增 %d 项"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "文件发送 %d 天后自动"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "%d 条记录无委托同意：记录同意前不能发送给合作方。"
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d 条记录"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "如未手动关闭，将在文件发送给本人 %d 天后自动关闭。"
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "移动 %d 条记录"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "捐赠者已就 %d 条记录给出委托同意（电话、面对面）"

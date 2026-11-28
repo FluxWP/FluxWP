@@ -193,6 +193,60 @@ $flxb_track_types = array(
 		),
 	),
 );
+/* 2.49.0: the board (Tracking › Board). */
+$flxb_track_types['FlxDonationTrackCard']   = array(
+	__( 'A card of the tracking board.', 'flx-donate' ),
+	array(
+		'databaseId'     => array( 'Int!', __( 'Item id.', 'flx-donate' ) ),
+		'code'           => array( 'String!', __( 'Code.', 'flx-donate' ) ),
+		'column'         => array( 'String!', __( 'Board column (pre, paid, approved, sent, delivered, closed).', 'flx-donate' ) ),
+		'status'         => array( 'String!', __( 'Status key.', 'flx-donate' ) ),
+		'option'         => array( 'String!', __( 'Option.', 'flx-donate' ) ),
+		'beneficiary'    => array( 'String!', __( 'On behalf of.', 'flx-donate' ) ),
+		'donor'          => array( 'String!', __( 'Donor name.', 'flx-donate' ) ),
+		'donationId'     => array( 'Int!', __( 'Donation id.', 'flx-donate' ) ),
+		'amount'         => array( 'String!', __( 'Amount of the item, formatted; empty without one.', 'flx-donate' ) ),
+		'pay'            => array( 'FlxDonationTrackPay', __( 'Payment status before approval; null after.', 'flx-donate' ) ),
+		'place'          => array( 'String!', __( 'Partner name.', 'flx-donate' ) ),
+		'target'         => array( 'FlxDonationTrackTarget!', __( 'Target date.', 'flx-donate' ) ),
+		'late'           => array( 'Boolean!', __( 'Past the target date and not completed.', 'flx-donate' ) ),
+		'since'          => array( 'Int!', __( 'When it entered its column (Unix time).', 'flx-donate' ) ),
+		'files'          => array( 'Int!', __( 'Files kept on the item.', 'flx-donate' ) ),
+		'filesSent'      => array( 'Int!', __( 'Files sent to the owner.', 'flx-donate' ) ),
+		'consentMissing' => array( 'Boolean!', __( 'The type needs the donor\'s proxy consent and the gift has none.', 'flx-donate' ) ),
+		'url'            => array( 'String!', __( 'The item page.', 'flx-donate' ) ),
+	),
+);
+$flxb_track_types['FlxDonationTrackColumn'] = array(
+	__( 'A column of the tracking board.', 'flx-donate' ),
+	array(
+		'key'      => array( 'String!', __( 'Column key.', 'flx-donate' ) ),
+		'label'    => array( 'String!', __( 'Label.', 'flx-donate' ) ),
+		'count'    => array( 'Int!', __( 'Items in the column.', 'flx-donate' ) ),
+		'note'     => array( 'String!', __( 'Short summary (late, waiting long…); empty without one.', 'flx-donate' ) ),
+		'noteTone' => array( 'String!', __( 'danger, warn, ok or empty.', 'flx-donate' ) ),
+		'more'     => array( 'Int!', __( 'Items not shown.', 'flx-donate' ) ),
+		'items'    => array( '[FlxDonationTrackCard!]!', __( 'Cards, the longest waiting first (closed: newest first).', 'flx-donate' ) ),
+	),
+);
+$flxb_track_types['FlxDonationTrackBoard']  = array(
+	__( 'The tracking board.', 'flx-donate' ),
+	array(
+		'title'        => array( 'String!', __( 'Page title.', 'flx-donate' ) ),
+		'partnerLabel' => array( 'String!', __( 'What a partner is called.', 'flx-donate' ) ),
+		'filesLabel'   => array( 'String!', __( 'What the files are called.', 'flx-donate' ) ),
+		'canEdit'      => array( 'Boolean!', __( 'The viewer can move items.', 'flx-donate' ) ),
+		'canPay'       => array( 'Boolean!', __( 'The viewer can mark a gift paid.', 'flx-donate' ) ),
+		'consentLock'  => array( 'Boolean!', __( 'Items without proxy consent cannot be sent to a partner.', 'flx-donate' ) ),
+		'closeDays'    => array( 'Int!', __( 'Days after which a delivered item closes by itself; 0 = only by hand.', 'flx-donate' ) ),
+		'now'          => array( 'Int!', __( 'Server time (Unix), for the live timers.', 'flx-donate' ) ),
+		'types'        => array( '[FlxDonationChoice!]!', __( 'Tracked donation types; empty with one.', 'flx-donate' ) ),
+		'places'       => array( '[FlxDonationChoice!]!', __( 'Partners.', 'flx-donate' ) ),
+		'years'        => array( '[FlxDonationChoice!]!', __( 'Years to filter by.', 'flx-donate' ) ),
+		'steps'        => array( '[FlxDonationChoice!]!', __( 'Words of the steps (pay, approve, assign, revoke, done, delivered, close, reopen, reset).', 'flx-donate' ) ),
+		'columns'      => array( '[FlxDonationTrackColumn!]!', __( 'Columns in flow order.', 'flx-donate' ) ),
+	),
+);
 foreach ( $flxb_track_types as $flxb_name => $flxb_def ) {
 	flx_gql_type(
 		$flxb_name,
@@ -246,6 +300,48 @@ flx_gql_query(
 	)
 );
 
+flx_gql_input(
+	'FlxDonationTrackBoardFilter',
+	array(
+		'description' => __( 'Filter of the tracking board.', 'flx-donate' ),
+		'fields'      => flxb_gql_admin_fields(
+			array(
+				'search' => array( 'String', __( 'Code, name, phone, donation no.', 'flx-donate' ) ),
+				'typeId' => array( 'Int', __( 'Donation type.', 'flx-donate' ) ),
+				'place'  => array( 'String', __( 'Partner ref.', 'flx-donate' ) ),
+				'year'   => array( 'Int', __( 'Year the item was recorded.', 'flx-donate' ) ),
+				'late'   => array( 'Boolean', __( 'Only items past their target date.', 'flx-donate' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_query(
+	'flxDonationTrackBoard',
+	array(
+		'type'        => 'FlxDonationTrackBoard!',
+		'description' => __( 'The tracking board: one column per stage.', 'flx-donate' ),
+		'cap'         => static fn(): bool => FLXB_Admin_Track_Service::can_view(),
+		'args'        => array(
+			'filter' => array(
+				'type'        => 'FlxDonationTrackBoardFilter',
+				'description' => __( 'Filter.', 'flx-donate' ),
+			),
+			'expand' => array(
+				'type'        => '[String!]',
+				'description' => __( 'Columns to show in full.', 'flx-donate' ),
+			),
+		),
+		'resolve'     => static function ( $root, $args ): array {
+			unset( $root );
+			$a  = flxb_gql_args( is_array( $args ) ? $args : array() );
+			$f  = is_array( $a['filter'] ?? null ) ? flxb_gql_args( $a['filter'] ) : array();
+			$ex = array_values( array_map( 'flxb_gql_str', is_array( $a['expand'] ?? null ) ? $a['expand'] : array() ) );
+			return FLXB_Admin_Track_Service::board( $f, $ex );
+		},
+	)
+);
+
 flx_gql_query(
 	'flxDonationTrackItem',
 	array(
@@ -281,6 +377,32 @@ flx_gql_mutation(
 			flxb_gql_str( $in['step'] ?? '' ),
 			flxb_gql_str( $in['place'] ?? '' ),
 			flxb_gql_str( $in['note'] ?? '' )
+		),
+		array( 'warning' => array( 'Boolean', __( 'Some items were skipped (the message says why).', 'flx-donate' ) ) )
+	)
+);
+
+flx_gql_mutation(
+	'flxDonationTrackMove',
+	flxb_gql_track_mutation(
+		__( 'Moves items to a board column, running every step between (or the way back).', 'flx-donate' ),
+		array(
+			'ids'        => array( '[Int!]!', __( 'Items.', 'flx-donate' ) ),
+			'to'         => array( 'String!', __( 'Column: pre, paid, approved, sent, delivered or closed.', 'flx-donate' ) ),
+			'place'      => array( 'String', __( 'Partner ref when it goes to a partner.', 'flx-donate' ) ),
+			'targetDate' => array( 'String', __( 'Target day (Y-m-d) when it goes to a partner.', 'flx-donate' ) ),
+			'note'       => array( 'String', __( 'Note for the history.', 'flx-donate' ) ),
+			'consent'    => array( 'Boolean', __( 'The donor\'s proxy consent was taken by staff (phone, face to face): record it.', 'flx-donate' ) ),
+		),
+		static fn( array $in ) => FLXB_Admin_Track_Service::move(
+			array_values( array_map( 'flxb_gql_int', is_array( $in['ids'] ?? null ) ? $in['ids'] : array() ) ),
+			flxb_gql_str( $in['to'] ?? '' ),
+			array(
+				'place'      => flxb_gql_str( $in['place'] ?? '' ),
+				'targetDate' => flxb_gql_str( $in['targetDate'] ?? '' ),
+				'note'       => flxb_gql_str( $in['note'] ?? '' ),
+				'consent'    => ! empty( $in['consent'] ),
+			)
 		),
 		array( 'warning' => array( 'Boolean', __( 'Some items were skipped (the message says why).', 'flx-donate' ) ) )
 	)

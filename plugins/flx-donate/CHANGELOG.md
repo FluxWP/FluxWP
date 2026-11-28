@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 2.49.0
+- **Takip › Pano (Kanban).** Bağış satırları altı sütunda: Ön kayıt (ödemesiz) → Ödeme geldi → Onaylandı → Gönderildi → Teslim edildi → Kapandı. Sütun adları ayarlanabilir (`flxb_track_labels`; kurban sitesinde preset doldurur). Takip ekranı varsayılan panoyla açılır, "Pano | Liste" sekmesiyle eski liste.
+- Kartı sürükleyip bırakmak geçiş formunu açar (Vazgeç/Esc geri alır); Shift aralık, Ctrl/⌘ tek tek çoklu seçim. Telefonda sütun sekmeleri, basılı tut = seçim, alttaki "Taşı…" ile hedef sütun.
+- Geçiş adımları sunucuda planlanır: ileri (ödeme işle, onayla, uygulama yerine ver, teslim, kapat) ve geri (yeniden aç, geri al) tek seferde; biri geçersizse hiçbiri uygulanmaz. Ödeme `mark_paid()` ile işlenir.
+- Vekâlet kilidi (Ayarlar, varsayılan açık): vekâleti olmayan kurban uygulama yerine verilmez; formdaki "Telefonda alındı" kutusu vekâleti personel adına kaydeder (`proxy_consent.source = staff`).
+- "Teslim edildi" sütunu en uzun bekleyen önce, kartta canlı sayaç. Teslimden N gün sonra (Ayarlar › "Kapanış süresi", varsayılan 7) kayıt otomatik kapanır (`closed_at`, saatlik görev). Log silinmez; kapanış/yeniden açma/vekâlet olayları kayda yazılır.
+- GraphQL: `flxDonationTrackBoard`, `flxDonationTrackMove`; ayarlarda `closeDays`, `consentLock`. Veritabanı 2.5.0 (`closed_at` sütunu).
+
 ## 2.48.1
 - Yönetim ekranları için dil katalogları güncellendi.
 

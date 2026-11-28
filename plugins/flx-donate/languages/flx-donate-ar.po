@@ -6205,3 +6205,258 @@ msgstr "مرحباً"
 
 msgid "Any trouble? Write to us on WhatsApp"
 msgstr "هل من مشكلة؟"
+
+msgid "%1$d files · %2$d sent"
+msgstr "%1$d ملفات · أُرسل %2$d"
+
+msgid "%1$dd %2$s"
+msgstr "%1$dي %2$s"
+
+msgid "%d files"
+msgstr "%d ملفات"
+
+msgid "%d selected"
+msgstr "%d محدد"
+
+msgid "+ %d more"
+msgstr "+ %d أخرى"
+
+msgid "+ %d more in the list"
+msgstr "+ %d أخرى في القائمة"
+
+msgid "Add one under Donations › Partners first."
+msgstr "أضف واحدًا أولًا من التبرعات › الشركاء."
+
+msgid "All years"
+msgstr "كل السنوات"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "لا يمكن إرسال سجل لم يمنح متبرعه موافقة التوكيل إلى شريك. يمكن للموظفين على اللوحة تسجيل موافقة أُخذت هاتفيًا أو وجهًا لوجه."
+
+msgid "Board"
+msgstr "اللوحة"
+
+msgid "Board column: approved"
+msgstr "عمود اللوحة: تمت الموافقة"
+
+msgid "Board column: closed"
+msgstr "عمود اللوحة: مغلق"
+
+msgid "Board column: file sent to owner"
+msgstr "عمود اللوحة: أُرسل الملف لصاحبه"
+
+msgid "Board column: not paid yet"
+msgstr "عمود اللوحة: لم يُدفع بعد"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "عمود اللوحة: مدفوع، بانتظار الموافقة"
+
+msgid "Board column: with the partner"
+msgstr "عمود اللوحة: لدى الشريك"
+
+msgid "Close after (days)"
+msgstr "الإغلاق بعد (أيام)"
+
+msgid "Donor: %s"
+msgstr "المتبرع: %s"
+
+msgid "Drop here"
+msgstr "أفلت هنا"
+
+msgid "Enter a valid date."
+msgstr "أدخل تاريخًا صالحًا."
+
+msgid "File sent"
+msgstr "أُرسل الملف"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "تُضاف الملفات (فيديو، صور) من صفحة السجل أو تصل عبر واتساب مع الرمز."
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "كل سجل من التسجيل المسبق حتى الإغلاق. اسحب البطاقة أو اضغط زرها."
+
+msgid "Here now"
+msgstr "هنا الآن"
+
+msgid "Last word (optional)"
+msgstr "آخر معلومة (اختياري)"
+
+msgid "Mark paid"
+msgstr "تعليم كمدفوع"
+
+msgid "Move…"
+msgstr "نقل…"
+
+msgid "No proxy consent"
+msgstr "لا توجد موافقة توكيل"
+
+msgid "Not possible from here"
+msgstr "غير ممكن من هنا"
+
+msgid "Note (optional)"
+msgstr "ملاحظة (اختياري)"
+
+msgid "Nothing here"
+msgstr "لا شيء هنا"
+
+msgid "Now: %s"
+msgstr "الآن: %s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "على اللوحة، ينتقل السجل الذي أُرسل ملفه لصاحبه إلى العمود الأخير تلقائيًا بعد هذا العدد من الأيام؛ وحتى ذلك الحين يمكن أن تصل ملفات أو ملاحظات إضافية. 0 = بزر الإغلاق فقط."
+
+msgid "Only late ones"
+msgstr "المتأخرة فقط"
+
+msgid "Open again"
+msgstr "إعادة الفتح"
+
+msgid "Opened again"
+msgstr "أُعيد فتحه"
+
+msgid "Partner will change"
+msgstr "سيتغير الشريك"
+
+msgid "Past target %s"
+msgstr "تجاوز الموعد %s"
+
+msgid "Pre-registered"
+msgstr "مسجل مسبقًا"
+
+msgid "Proxy consent recorded"
+msgstr "سُجلت موافقة التوكيل"
+
+msgid "Proxy consent required before sending"
+msgstr "موافقة التوكيل مطلوبة قبل الإرسال"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "يُسجَّل باسمك في سجل كل عنصر."
+
+msgid "Target %s"
+msgstr "الموعد %s"
+
+msgid "Time in this step"
+msgstr "المدة في هذه المرحلة"
+
+msgid "Without it, these items stay where they are."
+msgstr "بدونها تبقى هذه السجلات في مكانها."
+
+msgid "Wrong record"
+msgstr "سجل خاطئ"
+
+msgid "already closed"
+msgstr "مغلق بالفعل"
+
+msgid "canceled"
+msgstr "ملغى"
+
+msgid "cannot go back to this step"
+msgstr "لا يمكن الرجوع إلى هذه المرحلة"
+
+msgid "last used"
+msgstr "آخر استخدام"
+
+msgid "not closed"
+msgstr "غير مغلق"
+
+msgid "proxy consent missing"
+msgstr "موافقة التوكيل مفقودة"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "تُسحب التكلفة المتفق عليها وسطر التسوية، ويحتفظ بها السجل."
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "يُعلَّم التبرع كمدفوع (مكتمل). يُسجَّل الدفع الجزئي أو الزائد في صفحة التبرع."
+
+msgid "With the partner"
+msgstr "لدى الشريك"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "%d بلا موافقة توكيل"
+msgstr[1] "%d بلا موافقة توكيل"
+msgstr[2] "%d بلا موافقة توكيل"
+msgstr[3] "%d بلا موافقة توكيل"
+msgstr[4] "%d بلا موافقة توكيل"
+msgstr[5] "%d بلا موافقة توكيل"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "%d متأخرة"
+msgstr[1] "%d متأخرة"
+msgstr[2] "%d متأخرة"
+msgstr[3] "%d متأخرة"
+msgstr[4] "%d متأخرة"
+msgstr[5] "%d متأخرة"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "%d تنتظر منذ 3+ أيام"
+msgstr[1] "%d تنتظر منذ 3+ أيام"
+msgstr[2] "%d تنتظر منذ 3+ أيام"
+msgstr[3] "%d تنتظر منذ 3+ أيام"
+msgstr[4] "%d تنتظر منذ 3+ أيام"
+msgstr[5] "%d تنتظر منذ 3+ أيام"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "%d جديدة اليوم"
+msgstr[1] "%d جديدة اليوم"
+msgstr[2] "%d جديدة اليوم"
+msgstr[3] "%d جديدة اليوم"
+msgstr[4] "%d جديدة اليوم"
+msgstr[5] "%d جديدة اليوم"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "تلقائيًا بعد %d أيام من الملف"
+msgstr[1] "تلقائيًا بعد %d أيام من الملف"
+msgstr[2] "تلقائيًا بعد %d أيام من الملف"
+msgstr[3] "تلقائيًا بعد %d أيام من الملف"
+msgstr[4] "تلقائيًا بعد %d أيام من الملف"
+msgstr[5] "تلقائيًا بعد %d أيام من الملف"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "%d سجلات بلا موافقة توكيل: لا يمكن إرسالها إلى شريك حتى تُسجَّل الموافقة."
+msgstr[1] "%d سجلات بلا موافقة توكيل: لا يمكن إرسالها إلى شريك حتى تُسجَّل الموافقة."
+msgstr[2] "%d سجلات بلا موافقة توكيل: لا يمكن إرسالها إلى شريك حتى تُسجَّل الموافقة."
+msgstr[3] "%d سجلات بلا موافقة توكيل: لا يمكن إرسالها إلى شريك حتى تُسجَّل الموافقة."
+msgstr[4] "%d سجلات بلا موافقة توكيل: لا يمكن إرسالها إلى شريك حتى تُسجَّل الموافقة."
+msgstr[5] "%d سجلات بلا موافقة توكيل: لا يمكن إرسالها إلى شريك حتى تُسجَّل الموافقة."
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d سجلات"
+msgstr[1] "%d سجلات"
+msgstr[2] "%d سجلات"
+msgstr[3] "%d سجلات"
+msgstr[4] "%d سجلات"
+msgstr[5] "%d سجلات"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه."
+msgstr[1] "إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه."
+msgstr[2] "إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه."
+msgstr[3] "إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه."
+msgstr[4] "إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه."
+msgstr[5] "إذا لم يُغلق يدويًا، يُغلق تلقائيًا بعد %d أيام من إرسال الملف لصاحبه."
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "نقل %d سجلات"
+msgstr[1] "نقل %d سجلات"
+msgstr[2] "نقل %d سجلات"
+msgstr[3] "نقل %d سجلات"
+msgstr[4] "نقل %d سجلات"
+msgstr[5] "نقل %d سجلات"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
+msgstr[1] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
+msgstr[2] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
+msgstr[3] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
+msgstr[4] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"
+msgstr[5] "أعطى المتبرع موافقة التوكيل لـ %d سجلات (هاتفيًا، وجهًا لوجه)"

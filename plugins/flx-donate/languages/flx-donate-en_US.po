@@ -5714,3 +5714,218 @@ msgstr "No payment has been taken for this order yet."
 
 msgid "Please write the card holder's full name as it is on the card (at least 6 letters)."
 msgstr "Please write the card holder's full name as it is on the card (at least 6 letters)."
+
+msgid "%1$d files · %2$d sent"
+msgstr "%1$d files · %2$d sent"
+
+msgid "%1$dd %2$s"
+msgstr "%1$dd %2$s"
+
+msgid "%d files"
+msgstr "%d files"
+
+msgid "%d selected"
+msgstr "%d selected"
+
+msgid "+ %d more"
+msgstr "+ %d more"
+
+msgid "+ %d more in the list"
+msgstr "+ %d more in the list"
+
+msgid "Add one under Donations › Partners first."
+msgstr "Add one under Donations › Partners first."
+
+msgid "All years"
+msgstr "All years"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+
+msgid "Board"
+msgstr "Board"
+
+msgid "Board column: approved"
+msgstr "Board column: approved"
+
+msgid "Board column: closed"
+msgstr "Board column: closed"
+
+msgid "Board column: file sent to owner"
+msgstr "Board column: file sent to owner"
+
+msgid "Board column: not paid yet"
+msgstr "Board column: not paid yet"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "Board column: paid, waiting for approval"
+
+msgid "Board column: with the partner"
+msgstr "Board column: with the partner"
+
+msgid "Close after (days)"
+msgstr "Close after (days)"
+
+msgid "Donor: %s"
+msgstr "Donor: %s"
+
+msgid "Drop here"
+msgstr "Drop here"
+
+msgid "Enter a valid date."
+msgstr "Enter a valid date."
+
+msgid "File sent"
+msgstr "File sent"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "From pre-registration to closing, every item. Drag a card or press its button."
+
+msgid "Here now"
+msgstr "Here now"
+
+msgid "Last word (optional)"
+msgstr "Last word (optional)"
+
+msgid "Mark paid"
+msgstr "Mark paid"
+
+msgid "Move…"
+msgstr "Move…"
+
+msgid "No proxy consent"
+msgstr "No proxy consent"
+
+msgid "Not possible from here"
+msgstr "Not possible from here"
+
+msgid "Note (optional)"
+msgstr "Note (optional)"
+
+msgid "Nothing here"
+msgstr "Nothing here"
+
+msgid "Now: %s"
+msgstr "Now: %s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+
+msgid "Only late ones"
+msgstr "Only late ones"
+
+msgid "Open again"
+msgstr "Open again"
+
+msgid "Opened again"
+msgstr "Opened again"
+
+msgid "Partner will change"
+msgstr "Partner will change"
+
+msgid "Past target %s"
+msgstr "Past target %s"
+
+msgid "Pre-registered"
+msgstr "Pre-registered"
+
+msgid "Proxy consent recorded"
+msgstr "Proxy consent recorded"
+
+msgid "Proxy consent required before sending"
+msgstr "Proxy consent required before sending"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "Recorded with your name in the history of every item."
+
+msgid "Target %s"
+msgstr "Target %s"
+
+msgid "Time in this step"
+msgstr "Time in this step"
+
+msgid "Without it, these items stay where they are."
+msgstr "Without it, these items stay where they are."
+
+msgid "Wrong record"
+msgstr "Wrong record"
+
+msgid "already closed"
+msgstr "already closed"
+
+msgid "canceled"
+msgstr "canceled"
+
+msgid "cannot go back to this step"
+msgstr "cannot go back to this step"
+
+msgid "last used"
+msgstr "last used"
+
+msgid "not closed"
+msgstr "not closed"
+
+msgid "proxy consent missing"
+msgstr "proxy consent missing"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "The agreed cost and the settlement line are taken back; the history keeps it."
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+
+msgid "With the partner"
+msgstr "With the partner"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "%d without proxy consent"
+msgstr[1] "%d without proxy consent"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "%d late"
+msgstr[1] "%d late"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "%d waiting 3+ days"
+msgstr[1] "%d waiting 3+ days"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "%d new today"
+msgstr[1] "%d new today"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "by itself %d day after the file"
+msgstr[1] "by itself %d days after the file"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgstr[1] "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d item"
+msgstr[1] "%d items"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgstr[1] "If not closed by hand, it closes by itself %d days after the file went to the owner."
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "Move %d item"
+msgstr[1] "Move %d items"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "The donor gave the proxy consent (phone, face to face) for %d item"
+msgstr[1] "The donor gave the proxy consent (phone, face to face) for %d items"

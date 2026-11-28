@@ -1,0 +1,44 @@
+query FlxDonateTrackBoard($filter: FlxDonationTrackBoardFilter, $expand: [String!]) {
+  flxDonationTrackBoard(filter: $filter, expand: $expand) {
+    title
+    partnerLabel
+    filesLabel
+    canEdit
+    canPay
+    consentLock
+    closeDays
+    now
+    types { value label }
+    places { value label }
+    years { value label }
+    steps { value label }
+    columns {
+      key
+      label
+      count
+      note
+      noteTone
+      more
+      items {
+        databaseId
+        code
+        column
+        status
+        option
+        beneficiary
+        donor
+        donationId
+        amount
+        pay { label tone }
+        place
+        target { date state label }
+        late
+        since
+        files
+        filesSent
+        consentMissing
+        url
+      }
+    }
+  }
+}

@@ -6013,3 +6013,208 @@ msgstr "こんにちは"
 
 msgid "Any trouble? Write to us on WhatsApp"
 msgstr "問題がありますか? WhatsApp"
+
+msgid "%1$d files · %2$d sent"
+msgstr "%1$d 件のファイル · %2$d 件送信済み"
+
+msgid "%1$dd %2$s"
+msgstr "%1$d日 %2$s"
+
+msgid "%d files"
+msgstr "%d 件のファイル"
+
+msgid "%d selected"
+msgstr "%d 件選択"
+
+msgid "+ %d more"
+msgstr "さらに %d 件"
+
+msgid "+ %d more in the list"
+msgstr "一覧にさらに %d 件"
+
+msgid "Add one under Donations › Partners first."
+msgstr "先に「寄付 › パートナー」で追加してください。"
+
+msgid "All years"
+msgstr "すべての年"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "寄付者の委任同意がない記録はパートナーに送れません。ボードでは、電話や対面で得た同意をスタッフが記録できます。"
+
+msgid "Board"
+msgstr "ボード"
+
+msgid "Board column: approved"
+msgstr "ボードの列：承認済み"
+
+msgid "Board column: closed"
+msgstr "ボードの列：終了"
+
+msgid "Board column: file sent to owner"
+msgstr "ボードの列：ファイルを本人に送信済み"
+
+msgid "Board column: not paid yet"
+msgstr "ボードの列：未払い"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "ボードの列：支払済み・承認待ち"
+
+msgid "Board column: with the partner"
+msgstr "ボードの列：パートナー対応中"
+
+msgid "Close after (days)"
+msgstr "終了までの日数"
+
+msgid "Donor: %s"
+msgstr "寄付者：%s"
+
+msgid "Drop here"
+msgstr "ここにドロップ"
+
+msgid "Enter a valid date."
+msgstr "有効な日付を入力してください。"
+
+msgid "File sent"
+msgstr "ファイル送信済み"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "ファイル（動画・写真）は記録のページで追加するか、コード付きで WhatsApp から届きます。"
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "事前登録から終了まで、すべての記録。カードをドラッグするか、ボタンを押してください。"
+
+msgid "Here now"
+msgstr "現在ここ"
+
+msgid "Last word (optional)"
+msgstr "最後の情報（任意）"
+
+msgid "Mark paid"
+msgstr "支払済みにする"
+
+msgid "Move…"
+msgstr "移動…"
+
+msgid "No proxy consent"
+msgstr "委任同意なし"
+
+msgid "Not possible from here"
+msgstr "ここからは不可"
+
+msgid "Note (optional)"
+msgstr "メモ（任意）"
+
+msgid "Nothing here"
+msgstr "ここには何もありません"
+
+msgid "Now: %s"
+msgstr "現在：%s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "ボードでは、ファイルが本人に送られた記録はこの日数後に自動で最後の列へ移ります。それまでは追加のファイルやメモを受け付けます。0 = 「閉じる」ボタンのみ。"
+
+msgid "Only late ones"
+msgstr "遅延のみ"
+
+msgid "Open again"
+msgstr "再度開く"
+
+msgid "Opened again"
+msgstr "再度開かれました"
+
+msgid "Partner will change"
+msgstr "パートナーを変更"
+
+msgid "Past target %s"
+msgstr "目標日超過 %s"
+
+msgid "Pre-registered"
+msgstr "事前登録"
+
+msgid "Proxy consent recorded"
+msgstr "委任同意を記録"
+
+msgid "Proxy consent required before sending"
+msgstr "送信前に委任同意が必須"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "各記録の履歴にあなたの名前で記録されます。"
+
+msgid "Target %s"
+msgstr "目標 %s"
+
+msgid "Time in this step"
+msgstr "このステップでの経過時間"
+
+msgid "Without it, these items stay where they are."
+msgstr "これがないと、これらの記録は移動しません。"
+
+msgid "Wrong record"
+msgstr "誤った記録"
+
+msgid "already closed"
+msgstr "すでに終了"
+
+msgid "canceled"
+msgstr "キャンセル済み"
+
+msgid "cannot go back to this step"
+msgstr "このステップには戻せません"
+
+msgid "last used"
+msgstr "前回使用"
+
+msgid "not closed"
+msgstr "終了していません"
+
+msgid "proxy consent missing"
+msgstr "委任同意がありません"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "合意済みの費用と精算行は取り消され、履歴に残ります。"
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "寄付は支払済み（完了）になります。一部入金や過入金は寄付のページに記録します。"
+
+msgid "With the partner"
+msgstr "パートナー対応中"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "委任同意なし %d 件"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "遅延 %d 件"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "3日以上待機 %d 件"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "本日新規 %d 件"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "ファイルの %d 日後に自動"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "委任同意のない記録が %d 件あります。同意を記録するまでパートナーに送れません。"
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d 件"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "手動で閉じない場合、ファイル送信の %d 日後に自動で終了します。"
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "%d 件を移動"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "寄付者が %d 件の委任に同意しました（電話・対面）"

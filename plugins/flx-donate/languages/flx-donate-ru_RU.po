@@ -6094,3 +6094,228 @@ msgstr "Здравствуйте."
 
 msgid "Any trouble? Write to us on WhatsApp"
 msgstr "Напиши нам WhatsApp"
+
+msgid "%1$d files · %2$d sent"
+msgstr "Файлов: %1$d · отправлено: %2$d"
+
+msgid "%1$dd %2$s"
+msgstr "%1$dд %2$s"
+
+msgid "%d files"
+msgstr "Файлов: %d"
+
+msgid "%d selected"
+msgstr "Выбрано: %d"
+
+msgid "+ %d more"
+msgstr "Ещё %d"
+
+msgid "+ %d more in the list"
+msgstr "Ещё %d в списке"
+
+msgid "Add one under Donations › Partners first."
+msgstr "Сначала добавьте в разделе Пожертвования › Партнёры."
+
+msgid "All years"
+msgstr "Все годы"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "Запись без согласия жертвователя на доверенность нельзя передать партнёру. На доске сотрудник может отметить согласие, полученное по телефону или лично."
+
+msgid "Board"
+msgstr "Доска"
+
+msgid "Board column: approved"
+msgstr "Колонка доски: одобрено"
+
+msgid "Board column: closed"
+msgstr "Колонка доски: закрыто"
+
+msgid "Board column: file sent to owner"
+msgstr "Колонка доски: файл отправлен владельцу"
+
+msgid "Board column: not paid yet"
+msgstr "Колонка доски: ещё не оплачено"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "Колонка доски: оплачено, ждёт одобрения"
+
+msgid "Board column: with the partner"
+msgstr "Колонка доски: у партнёра"
+
+msgid "Close after (days)"
+msgstr "Закрыть через (дней)"
+
+msgid "Donor: %s"
+msgstr "Жертвователь: %s"
+
+msgid "Drop here"
+msgstr "Перетащите сюда"
+
+msgid "Enter a valid date."
+msgstr "Введите корректную дату."
+
+msgid "File sent"
+msgstr "Файл отправлен"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "Файлы (видео, фото) добавляются на странице записи или приходят в WhatsApp с кодом."
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "Каждая запись — от предварительной регистрации до закрытия. Перетащите карточку или нажмите её кнопку."
+
+msgid "Here now"
+msgstr "Сейчас здесь"
+
+msgid "Last word (optional)"
+msgstr "Последнее сообщение (необязательно)"
+
+msgid "Mark paid"
+msgstr "Отметить оплату"
+
+msgid "Move…"
+msgstr "Переместить…"
+
+msgid "No proxy consent"
+msgstr "Нет согласия на доверенность"
+
+msgid "Not possible from here"
+msgstr "Отсюда нельзя"
+
+msgid "Note (optional)"
+msgstr "Заметка (необязательно)"
+
+msgid "Nothing here"
+msgstr "Здесь пусто"
+
+msgid "Now: %s"
+msgstr "Сейчас: %s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "На доске запись, файл которой отправлен владельцу, сама переходит в последнюю колонку через это число дней; до этого могут прийти дополнительные файлы или заметки. 0 = только кнопкой «Закрыть»."
+
+msgid "Only late ones"
+msgstr "Только просроченные"
+
+msgid "Open again"
+msgstr "Открыть снова"
+
+msgid "Opened again"
+msgstr "Открыто снова"
+
+msgid "Partner will change"
+msgstr "Партнёр сменится"
+
+msgid "Past target %s"
+msgstr "Срок прошёл %s"
+
+msgid "Pre-registered"
+msgstr "Предварительно"
+
+msgid "Proxy consent recorded"
+msgstr "Согласие на доверенность записано"
+
+msgid "Proxy consent required before sending"
+msgstr "Перед отправкой нужно согласие на доверенность"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "Записывается с вашим именем в историю каждой записи."
+
+msgid "Target %s"
+msgstr "Срок %s"
+
+msgid "Time in this step"
+msgstr "Время на этом этапе"
+
+msgid "Without it, these items stay where they are."
+msgstr "Без этого записи останутся на месте."
+
+msgid "Wrong record"
+msgstr "Ошибочная запись"
+
+msgid "already closed"
+msgstr "уже закрыто"
+
+msgid "canceled"
+msgstr "отменено"
+
+msgid "cannot go back to this step"
+msgstr "нельзя вернуть на этот этап"
+
+msgid "last used"
+msgstr "последний"
+
+msgid "not closed"
+msgstr "не закрыто"
+
+msgid "proxy consent missing"
+msgstr "нет согласия на доверенность"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "Согласованная стоимость и строка расчёта отменяются; история сохраняется."
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "Пожертвование отмечается как оплаченное (Завершено). Частичная или излишняя оплата фиксируется на странице пожертвования."
+
+msgid "With the partner"
+msgstr "У партнёра"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "без согласия: %d"
+msgstr[1] "без согласия: %d"
+msgstr[2] "без согласия: %d"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "просрочено: %d"
+msgstr[1] "просрочено: %d"
+msgstr[2] "просрочено: %d"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "ждут 3+ дня: %d"
+msgstr[1] "ждут 3+ дня: %d"
+msgstr[2] "ждут 3+ дня: %d"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "новых сегодня: %d"
+msgstr[1] "новых сегодня: %d"
+msgstr[2] "новых сегодня: %d"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "сама через %d дн. после файла"
+msgstr[1] "сама через %d дн. после файла"
+msgstr[2] "сама через %d дн. после файла"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "Записей без согласия на доверенность: %d. Их нельзя передать партнёру, пока согласие не записано."
+msgstr[1] "Записей без согласия на доверенность: %d. Их нельзя передать партнёру, пока согласие не записано."
+msgstr[2] "Записей без согласия на доверенность: %d. Их нельзя передать партнёру, пока согласие не записано."
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "записей: %d"
+msgstr[1] "записей: %d"
+msgstr[2] "записей: %d"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "Если не закрыть вручную, закроется само через %d дн. после отправки файла владельцу."
+msgstr[1] "Если не закрыть вручную, закроется само через %d дн. после отправки файла владельцу."
+msgstr[2] "Если не закрыть вручную, закроется само через %d дн. после отправки файла владельцу."
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "Переместить записей: %d"
+msgstr[1] "Переместить записей: %d"
+msgstr[2] "Переместить записей: %d"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)"
+msgstr[1] "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)"
+msgstr[2] "Жертвователь дал согласие на доверенность для записей: %d (по телефону, лично)"

@@ -6055,3 +6055,218 @@ msgstr "Hola."
 
 msgid "Any trouble? Write to us on WhatsApp"
 msgstr "¿Algún problema? Escríbanos en WhatsApp"
+
+msgid "%1$d files · %2$d sent"
+msgstr "%1$d archivos · %2$d enviados"
+
+msgid "%1$dd %2$s"
+msgstr "%1$dd %2$s"
+
+msgid "%d files"
+msgstr "%d archivos"
+
+msgid "%d selected"
+msgstr "%d seleccionados"
+
+msgid "+ %d more"
+msgstr "+ %d más"
+
+msgid "+ %d more in the list"
+msgstr "+ %d más en la lista"
+
+msgid "Add one under Donations › Partners first."
+msgstr "Añada uno primero en Donaciones › Socios."
+
+msgid "All years"
+msgstr "Todos los años"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "Un registro cuyo donante no dio el consentimiento de poder no puede enviarse a un socio. En el tablero, el personal puede registrar un consentimiento recibido por teléfono o en persona."
+
+msgid "Board"
+msgstr "Tablero"
+
+msgid "Board column: approved"
+msgstr "Columna del tablero: aprobado"
+
+msgid "Board column: closed"
+msgstr "Columna del tablero: cerrado"
+
+msgid "Board column: file sent to owner"
+msgstr "Columna del tablero: archivo enviado al titular"
+
+msgid "Board column: not paid yet"
+msgstr "Columna del tablero: aún sin pagar"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "Columna del tablero: pagado, pendiente de aprobación"
+
+msgid "Board column: with the partner"
+msgstr "Columna del tablero: con el socio"
+
+msgid "Close after (days)"
+msgstr "Cerrar después de (días)"
+
+msgid "Donor: %s"
+msgstr "Donante: %s"
+
+msgid "Drop here"
+msgstr "Suelte aquí"
+
+msgid "Enter a valid date."
+msgstr "Introduzca una fecha válida."
+
+msgid "File sent"
+msgstr "Archivo enviado"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "Los archivos (vídeos, fotos) se añaden en la página del registro o llegan por WhatsApp con el código."
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "Cada registro, desde el prerregistro hasta el cierre. Arrastre una tarjeta o pulse su botón."
+
+msgid "Here now"
+msgstr "Aquí ahora"
+
+msgid "Last word (optional)"
+msgstr "Última información (opcional)"
+
+msgid "Mark paid"
+msgstr "Marcar como pagado"
+
+msgid "Move…"
+msgstr "Mover…"
+
+msgid "No proxy consent"
+msgstr "Sin consentimiento de poder"
+
+msgid "Not possible from here"
+msgstr "No es posible desde aquí"
+
+msgid "Note (optional)"
+msgstr "Nota (opcional)"
+
+msgid "Nothing here"
+msgstr "Nada aquí"
+
+msgid "Now: %s"
+msgstr "Ahora: %s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "En el tablero, un registro cuyo archivo se envió al titular pasa solo a la última columna tras estos días; hasta entonces pueden llegar archivos o notas. 0 = solo con el botón Cerrar."
+
+msgid "Only late ones"
+msgstr "Solo los atrasados"
+
+msgid "Open again"
+msgstr "Reabrir"
+
+msgid "Opened again"
+msgstr "Reabierto"
+
+msgid "Partner will change"
+msgstr "Cambiará el socio"
+
+msgid "Past target %s"
+msgstr "Objetivo vencido %s"
+
+msgid "Pre-registered"
+msgstr "Prerregistrado"
+
+msgid "Proxy consent recorded"
+msgstr "Consentimiento de poder registrado"
+
+msgid "Proxy consent required before sending"
+msgstr "Consentimiento de poder obligatorio antes de enviar"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "Se anota con su nombre en el historial de cada registro."
+
+msgid "Target %s"
+msgstr "Objetivo %s"
+
+msgid "Time in this step"
+msgstr "Tiempo en este paso"
+
+msgid "Without it, these items stay where they are."
+msgstr "Sin él, estos registros se quedan donde están."
+
+msgid "Wrong record"
+msgstr "Registro erróneo"
+
+msgid "already closed"
+msgstr "ya cerrado"
+
+msgid "canceled"
+msgstr "cancelado"
+
+msgid "cannot go back to this step"
+msgstr "no puede volver a este paso"
+
+msgid "last used"
+msgstr "último usado"
+
+msgid "not closed"
+msgstr "no cerrado"
+
+msgid "proxy consent missing"
+msgstr "falta el consentimiento de poder"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "Se retiran el coste acordado y la línea de liquidación; el historial lo conserva."
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "La donación se marca como pagada (Completada). Un pago parcial o de más se registra en la página de la donación."
+
+msgid "With the partner"
+msgstr "Con el socio"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "%d sin consentimiento de poder"
+msgstr[1] "%d sin consentimiento de poder"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "%d atrasados"
+msgstr[1] "%d atrasados"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "%d esperando 3+ días"
+msgstr[1] "%d esperando 3+ días"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "%d nuevos hoy"
+msgstr[1] "%d nuevos hoy"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "solo %d días después del archivo"
+msgstr[1] "solo %d días después del archivo"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "%d registros sin consentimiento de poder: no pueden ir a un socio hasta registrarlo."
+msgstr[1] "%d registros sin consentimiento de poder: no pueden ir a un socio hasta registrarlo."
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d registro"
+msgstr[1] "%d registros"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "Si no se cierra a mano, se cierra solo %d días después de enviar el archivo al titular."
+msgstr[1] "Si no se cierra a mano, se cierra solo %d días después de enviar el archivo al titular."
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "Mover %d registro"
+msgstr[1] "Mover %d registros"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "El donante dio el consentimiento de poder para %d registros (teléfono, en persona)"
+msgstr[1] "El donante dio el consentimiento de poder para %d registros (teléfono, en persona)"

@@ -891,7 +891,57 @@ final class FLXB_Admin {
 	}
 
 	/**
-	 * First query of Tracking (packages/modules/src/donate/Track.tsx): ?item= the item, else the list.
+	 * 2.49.0: Tracking opens on the board, unless the address asks for the list (?view=list) or carries a list
+	 * filter (status, paid, due, paged: old links keep opening the list). Same rule as Track.tsx trackView().
+	 *
+	 * @param array<mixed> $query Query arguments of the page.
+	 */
+	public static function track_board( array $query ): bool {
+		$g = static fn( string $k ): string => isset( $query[ $k ] ) && is_scalar( $query[ $k ] ) ? (string) $query[ $k ] : '';
+		if ( 'list' === $g( 'view' ) ) {
+			return false;
+		}
+		if ( 'board' === $g( 'view' ) ) {
+			return true;
+		}
+		foreach ( array( 'status', 'paid', 'due', 'paged' ) as $k ) {
+			if ( '' !== $g( $k ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The board filter of an address (s, type, place, year, late) as Track.tsx boardFilter() builds it.
+	 *
+	 * @param array<mixed> $query Query arguments of the page.
+	 * @return array<string,mixed>
+	 */
+	public static function track_board_filter( array $query ): array {
+		$g = static fn( string $k ): string => isset( $query[ $k ] ) && is_scalar( $query[ $k ] ) ? trim( (string) $query[ $k ] ) : '';
+		$f = array();
+		if ( '' !== $g( 's' ) ) {
+			$f['search'] = $g( 's' );
+		}
+		if ( absint( $g( 'type' ) ) > 0 ) {
+			$f['typeId'] = absint( $g( 'type' ) );
+		}
+		if ( '' !== $g( 'place' ) ) {
+			$f['place'] = $g( 'place' );
+		}
+		$y = absint( $g( 'year' ) );
+		if ( $y > 1999 && $y < 2200 ) {
+			$f['year'] = $y;
+		}
+		if ( '' !== $g( 'late' ) && '0' !== $g( 'late' ) ) {
+			$f['late'] = true;
+		}
+		return $f;
+	}
+
+	/**
+	 * First query of Tracking (packages/modules/src/donate/Track.tsx): ?item= the item, else the board or the list.
 	 *
 	 * @param mixed $query Query arguments of the page.
 	 */
@@ -901,6 +951,10 @@ final class FLXB_Admin {
 		if ( $item ) {
 			FLXB_Admin_Track_Service::want_islands(); // the extra tabs are printed with the page
 			return array( array( 'FlxDonateTrackItem', array( 'id' => $item ) ) );
+		}
+		if ( self::track_board( $query ) ) {
+			$bf = self::track_board_filter( $query );
+			return array( array( 'FlxDonateTrackBoard', $bf ? array( 'filter' => $bf ) : array() ) );
 		}
 		$f    = self::track_filter( $query );
 		$page = isset( $query['paged'] ) && is_scalar( $query['paged'] ) ? max( 1, absint( $query['paged'] ) ) : 1;
