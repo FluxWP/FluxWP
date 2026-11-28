@@ -906,7 +906,6 @@ final class FLXB_Admin_Track_Service {
 			'years'        => self::choices( $years ),
 			'steps'        => self::choices(
 				array(
-					'pay'       => __( 'Mark paid', 'flx-donate' ),
 					'approve'   => __( 'Approve', 'flx-donate' ),
 					'assign'    => $l['do_assign'] ?? '',
 					'revoke'    => $l['do_revoke'] ?? '',
@@ -934,7 +933,8 @@ final class FLXB_Admin_Track_Service {
 			return array();
 		}
 		if ( $b > $a ) {
-			return array_slice( array( 'pay', 'approve', 'assign', 'done', 'close' ), $a, $b - $a );
+			// Not paid yet: the item leaves this column only when the payment comes in (the payment system).
+			return 'pre' === $from ? null : array_slice( array( 'pay', 'approve', 'assign', 'done', 'close' ), $a, $b - $a );
 		}
 		/* Back: closed → delivered (reopen), sent → approved (revoke), approved → waiting (reset). */
 		$back = array(
@@ -1006,12 +1006,8 @@ final class FLXB_Admin_Track_Service {
 			list( $it, $steps ) = $plan;
 			$why                = '';
 			foreach ( $steps as $step ) {
-				if ( 'pay' === $step ) {
-					$why = self::mark_paid( self::i( $it['donation_id'] ?? 0 ) );
-				} else {
-					$r   = self::map( FLXB_Track::apply( array( $id ), $step, $args + array( 'note' => $note ) ) );
-					$why = '' !== self::s( $r['error'] ?? '' ) ? self::s( $r['error'] ) : self::s( self::arr( $r['skipped'] ?? array() )[ $id ] ?? '' );
-				}
+				$r   = self::map( FLXB_Track::apply( array( $id ), $step, $args + array( 'note' => $note ) ) );
+				$why = '' !== self::s( $r['error'] ?? '' ) ? self::s( $r['error'] ) : self::s( self::arr( $r['skipped'] ?? array() )[ $id ] ?? '' );
 				if ( '' !== $why ) {
 					break;
 				}
@@ -1031,32 +1027,5 @@ final class FLXB_Admin_Track_Service {
 				'skipped' => $skip,
 			)
 		);
-	}
-
-	/** Mark an item's gift paid (the manager's "Completed (paid)"); '' when it went through, else why not. */
-	/** @var array<int,string> Payment results of this request, so a gift with many items is paid once. */
-	private static array $paid = array();
-
-	private static function mark_paid( int $donation_id ): string {
-		if ( ! isset( self::$paid[ $donation_id ] ) ) {
-			self::$paid[ $donation_id ] = self::pay_now( $donation_id );
-		}
-		return self::$paid[ $donation_id ];
-	}
-
-	private static function pay_now( int $donation_id ): string {
-		$d = FLXB_Donations::get( $donation_id );
-		if ( ! is_array( $d ) ) {
-			return __( 'Donation not found', 'flx-donate' );
-		}
-		if ( in_array( self::s( $d['status'] ?? '' ), FLXB_Donations::PAID, true ) ) {
-			return '';
-		}
-		$r = FLXB_Admin_Detail_Service::set_status( $donation_id, 'completed' );
-		if ( is_wp_error( $r ) ) {
-			return $r->get_error_message();
-		}
-		$d = FLXB_Donations::get( $donation_id );
-		return is_array( $d ) && in_array( self::s( $d['status'] ?? '' ), FLXB_Donations::PAID, true ) ? '' : __( 'payment not received', 'flx-donate' );
 	}
 }

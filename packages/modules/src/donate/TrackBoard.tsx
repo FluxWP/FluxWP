@@ -61,7 +61,8 @@ export function path(from: Col, to: Col): string[] | null {
   const a = COLUMNS.indexOf(from);
   const b = COLUMNS.indexOf(to);
   if (a === b) return [];
-  if (b > a) return ['pay', 'approve', 'assign', 'done', 'close'].slice(a, b);
+  // Not paid yet: the item leaves this column only when the payment comes in (the payment system, not the board).
+  if (b > a) return from === 'pre' ? null : ['pay', 'approve', 'assign', 'done', 'close'].slice(a, b);
   const back: Record<string, string[]> = {
     'closed>delivered': ['reopen'],
     'sent>approved': ['revoke'],
@@ -333,7 +334,6 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
   const next = (c: Card): { label: string; run: () => void } | null => {
     if (!can) return null;
     const col = c.column as Col;
-    if (col === 'pre') return d.canPay ? { label: label('pay'), run: () => setMove({ ids: carry(c.databaseId), to: 'paid' }) } : null;
     if (col === 'paid') return { label: label('approve'), run: () => setMove({ ids: carry(c.databaseId), to: 'approved' }) };
     if (col === 'approved') return { label: label('assign'), run: () => setMove({ ids: carry(c.databaseId), to: 'sent' }) };
     if (col === 'sent') return { label: label('done'), run: () => setMove({ ids: carry(c.databaseId), to: 'delivered' }) };
@@ -631,7 +631,7 @@ function Picker({ d, ids, colOf, cards, onClose, onPick }: { d: B; ids: number[]
           const col = c.key as Col;
           const ways = froms.map((f) => path(f, col));
           const same = froms.length === 1 && froms[0] === col;
-          const off = same || ways.every((w) => w === null || w.length === 0) || (col === 'paid' && !d.canPay && froms.includes('pre'));
+          const off = same || ways.every((w) => w === null || w.length === 0);
           const steps = Array.from(new Set(ways.flatMap((w) => w ?? [])));
           return (
             <label key={c.key} className={'flxdn-bpick__row' + (off ? ' is-off' : '') + (to === col ? ' is-on' : '')}>
@@ -740,7 +740,6 @@ function MoveForm({
           {items.length > 4 ? '…' : ''}
           {steps.length > 1 ? ' · ' + steps.map(label).join(' → ') : ''}
         </p>
-        {steps.includes('pay') ? <p className="flxdn-notice">{t('The gift is marked paid (Completed). A partial or extra payment is kept on the donation page.')}</p> : null}
         {missing && assign && d.consentLock ? (
           <p className="flxdn-notice flxdn-notice--warn">
             {tn('%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.', '%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.', missing, missing)}
