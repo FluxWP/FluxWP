@@ -20,8 +20,8 @@ pub fn run() {
             let _ = w.set_focus();
         }
     }));
-    // The app's own tauri:// scheme: downloaded panel bundle (OTA) or the embedded one. ota.rs
-    let builder = builder.register_asynchronous_uri_scheme_protocol("tauri", ota::protocol);
+    // fluxapp:// serves the panel: downloaded bundle (OTA) or the embedded one. ota.rs
+    let builder = builder.register_asynchronous_uri_scheme_protocol(ota::SCHEME, ota::protocol);
     let builder = builder
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_http::init())
@@ -43,6 +43,18 @@ pub fn run() {
             ota::ota_check,
             ota::ota_ready,
         ])
+        .setup(|app| {
+            // The main window is created here (tauri.conf.json: create false) so that it opens on fluxapp://.
+            // In `tauri dev` it keeps the configured dev server URL.
+            if let Some(mut cfg) = app.config().app.windows.iter().find(|w| w.label == "main").cloned() {
+                if !tauri::is_dev() {
+                    cfg.url = tauri::WebviewUrl::External(ota::main_url().parse().expect("main url"));
+                }
+                cfg.create = true;
+                tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?.build()?;
+            }
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("tauri çalıştırılamadı");
 }

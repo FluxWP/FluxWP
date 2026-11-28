@@ -57,7 +57,7 @@ writeFileSync(join(pub, 'logo-dark.svg'), readSvg(brand.logoDark || brand.logo))
 write(join(root, 'apps/desktop/src-tauri/tauri.brand.conf.json'), JSON.stringify({
   productName: brand.name,
   identifier: brand.bundleId,
-  app: { windows: [{ label: 'main', title: brand.name, width: 1280, height: 820, minWidth: 900, minHeight: 600, titleBarStyle: 'Overlay', hiddenTitle: true }] },
+  app: { windows: [{ label: 'main', create: false, title: brand.name, width: 1280, height: 820, minWidth: 900, minHeight: 600, titleBarStyle: 'Overlay', hiddenTitle: true }] },
   // Otomatik güncelleme: imzalı paket (.app.tar.gz + .sig) yalnız TAURI_SIGNING_PRIVATE_KEY varken üretilir.
   bundle: { createUpdaterArtifacts: !!process.env.TAURI_SIGNING_PRIVATE_KEY },
   plugins: {

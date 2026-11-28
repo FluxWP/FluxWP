@@ -11,11 +11,11 @@ GitHub Actions "Desktop OTA update" (push to main, or by hand)
 app (src-tauri/src/ota.rs)
   ← GET <server>/v1/expo/<brand>/manifest   expo-platform (macos|windows|linux), expo-runtime-version, expo-channel-name
   verifies the signature with brands/<brand>/ota-certificate.pem, every file's sha256, stores it in app data
-  next launch: serves it on tauri://localhost instead of the bundle built into the app
+  next launch: serves it on fluxapp://localhost instead of the bundle built into the app
 ```
 
 - **Silent.** The app checks 4 s after start, every hour and when accounts change. A new bundle downloads in the background and is used from the next launch. The open window never changes under the user.
-- **Same origin.** The downloaded bundle is served on the app's own `tauri://localhost` scheme (ota.rs registers the `tauri` scheme in place of Tauri's built-in one and falls back to the embedded files). Sign-ins, settings and the IndexedDB cache stay. HTML gets the CSP from `tauri.conf.json`; `script-src 'self'` is not relaxed, and the publish step refuses an `index.html` with an inline script.
+- **Own scheme.** The main window opens on `fluxapp://localhost` (Windows: `http://fluxapp.localhost`); ota.rs serves the downloaded bundle there and falls back to the embedded files. The origin is the same for built-in and downloaded bundles, so sign-ins and the cache survive updates (0.4.0 changed it once from `tauri://localhost`, so 0.3.x site lists were not carried over). HTML gets the CSP from `tauri.conf.json`; `script-src 'self'` is not relaxed, and the publish step refuses an `index.html` with an inline script.
 - **Only signed code runs.** The shell holds every account's tokens in the Keychain, so it never loads screen code from a site. A bundle runs only if the brand's OTA certificate verifies its manifest and every file matches its sha256.
 - **Runtime.** `desktop-<24 hex>` = fingerprint of the shell: `src-tauri` Rust sources, `Cargo.toml`/`Cargo.lock` (without the app's own version line), capabilities, permissions and the CSP. A bundle reaches only shells built from the same code. Bumping the app version alone does not change it. The Mac App Store build adds `-mas` (its bundle is built with `VITE_APP_STORE=true`, without the self-updater). `fingerprint.rs` (build.rs) and `tools/fluxapp/desktop-runtime.mjs` must stay in step; FluxWP CI (`desktop-runtime` job) compares them, and the desktop release prints the runtime in its summary.
 - **New shell, clean start.** An app update with a different runtime drops downloaded bundles and runs its own until a bundle for the new runtime is published.
@@ -48,7 +48,7 @@ Nothing new beyond the mobile OTA setup: the same `FLUX_OTA_PRIVATE_KEY` and `FL
 Masaüstü uygulaması iki parça: **kabuk** (Rust, `src-tauri`) seyrek değişir ve uygulama sürümü olarak, kullanıcı onaylayınca iner. **Panel paketi** (`apps/desktop/dist`: panel, tüm modül ekranları, çeviriler) mobil OTA gibi kendi güncelleme sunucumuzdan gelir.
 
 - **Sessiz:** açılıştan 4 sn sonra, saatte bir ve hesaplar değişince sorar; yeni paket arka planda iner, sonraki açılışta devreye girer. Açık pencere değişmez.
-- **Aynı origin:** paket uygulamanın kendi `tauri://localhost` adresinden sunulur; girişler, ayarlar ve önbellek kaybolmaz. CSP `tauri.conf.json`'daki gibi, `script-src 'self'` gevşemez.
+- **Kendi adresi:** ana pencere `fluxapp://localhost` (Windows'ta `http://fluxapp.localhost`) üzerinden açılır; gömülü ve indirilen paket aynı origin'de, güncellemede girişler ve önbellek kaybolmaz. 0.4.0'da origin bir kez değişti, 0.3.x site listesi taşınmadı. CSP `tauri.conf.json`'daki gibi, `script-src 'self'` gevşemez.
 - **Yalnız imzalı kod:** manifest OTA sertifikasıyla, her dosya sha256 ile doğrulanır. Ekran kodu asla siteden yüklenmez.
 - **Runtime:** kabuğun parmak izi (`desktop-<24 hex>`, App Store yapısında `-mas`). Paket yalnız aynı Rust koduyla derlenmiş kabuklara gider; yalnız sürüm numarası değişince runtime değişmez. Yeni kabuk eski paketleri atar.
 - **Açılış denetimi:** sayfa çizilince `ota_ready` der; iki açılışta demeyen paket "bozuk" sayılır, gömülü paket açılır.

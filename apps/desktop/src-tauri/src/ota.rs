@@ -2,9 +2,9 @@
 //! update server. Same protocol and signing as the mobile app (FluxWP/updater `/v1/expo/<brand>/manifest`,
 //! `expo-platform: macos|windows|linux`), verified with the brand's OTA certificate (RSA PKCS#1 v1.5 SHA-256).
 //!
-//! - The app's own `tauri://` scheme is served from here: the active downloaded bundle, else the embedded
-//!   one. The origin stays `tauri://localhost`, so sign-ins, settings and the IndexedDB cache are kept, and
-//!   the CSP is the one in tauri.conf.json (script-src 'self' is not relaxed).
+//! - The main window loads from the app's own `fluxapp://localhost` scheme (Windows: `http://fluxapp.localhost`),
+//!   served from here: the active downloaded bundle, else the embedded one. The CSP is the one in
+//!   tauri.conf.json (script-src 'self' is not relaxed). Tauri's own `tauri://` scheme is left untouched.
 //! - Silent: a new bundle downloads in the background and is used from the next launch.
 //! - A bundle that fails to start twice (no `ota_ready` from the page) is marked bad; the embedded one runs.
 //! - Runtime = fingerprint of the Rust shell (fingerprint.rs); a new shell drops downloaded bundles.
@@ -69,6 +69,17 @@ struct Ota {
 }
 
 static OTA: OnceLock<Ota> = OnceLock::new();
+
+pub const SCHEME: &str = "fluxapp";
+
+/// Address of the panel on the app's scheme (wry maps custom schemes to http://<scheme>.localhost on Windows).
+pub fn main_url() -> &'static str {
+    if cfg!(windows) {
+        "http://fluxapp.localhost/"
+    } else {
+        "fluxapp://localhost/"
+    }
+}
 
 pub fn enabled() -> bool {
     !cfg!(debug_assertions) && !OTA_KEY.is_empty() && !OTA_URL.is_empty() && !OTA_BRAND.is_empty() && platform().is_some()
@@ -165,10 +176,10 @@ fn launch(dir: &Path, s: &mut State) -> Option<Active> {
 }
 
 /* ---------------------------------------------------------------------- */
-/* tauri:// scheme                                                         */
+/* fluxapp:// scheme                                                       */
 /* ---------------------------------------------------------------------- */
 
-/// Handler for the app's `tauri` scheme (registered in lib.rs in place of Tauri's own).
+/// Scheme the main window loads the panel from (lib.rs registers it and opens the window on it).
 pub fn protocol<R: Runtime>(ctx: UriSchemeContext<'_, R>, req: http::Request<Vec<u8>>, responder: UriSchemeResponder) {
     let app = ctx.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move || {
@@ -183,7 +194,7 @@ fn origin(req: &http::Request<Vec<u8>>) -> String {
     let u = req.uri();
     match (u.scheme_str(), u.host()) {
         (Some(s), Some(h)) => format!("{s}://{h}"),
-        _ => "tauri://localhost".into(),
+        _ => main_url().trim_end_matches('/').into(),
     }
 }
 
