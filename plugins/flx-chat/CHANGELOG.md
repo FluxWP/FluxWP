@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.57.1
+- Test sohbetindeki iz kutusu gri ve kesik çerçeveli görünür (asistan mesajının yeşilini almaz); Benchmark mesaj düzenleyicisindeki "kim yazıyor" seçicisi satır içinde küçük kalır.
+- Asistan ekranı dar ekranda (≤960 px) yana taşmaz: tek sütunlu yerleşimde içerik genişliği ekranı aşmaz.
+
 ## 1.57.0
 - Test sohbetinde kişi sekmeleri: her sekme bir kişi (bağışçı ya da "Kim gibi yazıyorsunuz?" listesindeki personel), "+ Kişi" ile yenisi açılır. Kayıtlar (test bağışları, dekont izleri, test saati; `flxc_bot_sandbox_shared_keys`) sekmeler arasında ortak sandbox'ta durur; bir sekmede ödendi/iptal yapılan bağışı diğerleri de görür.
 - Test sırasında başka birine giden mesajlar (personelin açtığı bağışın bağışçıya giden ödeme mesajları, sertifika yeniden gönderimi) gönderilmez, alıcının numarasıyla eşleşen sekmeye "Otomasyon · X sekmesinden" etiketiyle düşer; o kişinin sekmesi yoksa açılır, okunmamış sayısı görünür. Eklentiler sandbox dalında `flxc_send` yerine `flxc_bot_sandbox_out( $state, $numara, $ad, $metin, $tür )` çağırır.
