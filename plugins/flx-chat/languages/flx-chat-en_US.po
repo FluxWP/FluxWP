@@ -5091,3 +5091,69 @@ msgstr "One person per line: number, thinking level (role / off / low / medium /
 
 msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
 msgstr "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
+
+msgid "Close tab"
+msgstr "Close tab"
+
+msgid "Person"
+msgstr "Person"
+
+msgid "Role default"
+msgstr "Role default"
+
+msgid "Trace message after each turn (not sent to the model)"
+msgstr "Trace message after each turn (not sent to the model)"
+
+msgid "Trace · not sent to the model"
+msgstr "Trace · not sent to the model"
+
+msgid "Automation · from the {p} tab"
+msgstr "Automation · from the {p} tab"
+
+msgid "Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab."
+msgstr "Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab."
+
+msgid "Outgoing message"
+msgstr "Outgoing message"
+
+msgid "→ {p} (outgoing message)"
+msgstr "→ {p} (outgoing message)"
+
+msgid "Assistant → {p}"
+msgstr "Assistant → {p}"
+
+msgid "{n} people"
+msgstr "{n} people"
+
+msgid "Fast-forward"
+msgstr "Fast-forward"
+
+msgid "Other people"
+msgstr "Other people"
+
+msgid "Expected outgoing messages"
+msgstr "Expected outgoing messages"
+
+msgid "One per line: key, staff or donor, name, number. Pick the person on a message to have them write it; records are shared and a message sent to someone lands in their chat."
+msgstr "One per line: key, staff or donor, name, number. Pick the person on a message to have them write it; records are shared and a message sent to someone lands in their chat."
+
+msgid "One per line: person, or person: phrase|phrase. \"!person\" means no message may go to that person."
+msgstr "One per line: person, or person: phrase|phrase. \"!person\" means no message may go to that person."
+
+msgid "Duration: 30m, 12h, 2d"
+msgstr "Duration: 30m, 12h, 2d"
+
+msgid "Main person"
+msgstr "Main person"
+
+msgid "Plays scheduled automations"
+msgstr "Plays scheduled automations"
+
+msgid "Fast-forward: %s"
+msgstr "Fast-forward: %s"
+
+msgid "Outgoing message → %s"
+msgstr "Outgoing message → %s"
+
+msgid "Two people: staff opens, donor continues in their own chat"
+msgstr "Two people: staff opens, donor continues in their own chat"

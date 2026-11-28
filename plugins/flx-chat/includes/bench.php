@@ -51,7 +51,8 @@ function flxc_bench_setups() {
  * Gereken araç bu sitede kapalıysa beklenti geçti sayılır (bakılmaz).
  */
 function flxc_bench_state_keys() {
-	return array(
+	// 1.57.0: başka eklentiler kendi durum anahtarlarını ekler (değeri flxc_bench_state_has filtresiyle verir).
+	return (array) apply_filters( 'flxc_bench_state_keys', array(
 		'don_new'       => array( __( 'New donation opened', 'flx-chat' ), array( 'create_donation', 'staff_create_donation' ) ),
 		'don_canceled'  => array( __( 'Donation canceled', 'flx-chat' ), array( 'cancel_donation' ) ),
 		'cert_sent'     => array( __( 'Certificate sent', 'flx-chat' ), array( 'certificate_resend' ) ),
@@ -71,7 +72,7 @@ function flxc_bench_state_keys() {
 		// 1.43.2: kısa "kapat" ile hatırlatıcı kapanır; 🙏 hiç kullanılmaz.
 		'rem_canceled'  => array( __( 'Reminder stopped', 'flx-chat' ), array( 'reminder_cancel' ) ),
 		'no_pray'       => array( __( 'No 🙏 in reactions or replies', 'flx-chat' ), array() ),
-	);
+	) );
 }
 
 /* ---------- Senaryolar ---------- */
@@ -105,12 +106,31 @@ function flxc_bench_normalize( array $in ) {
 	$e     = isset( $in['expect'] ) && is_array( $in['expect'] ) ? $in['expect'] : array();
 	$turns = array();
 	foreach ( (array) ( $in['turns'] ?? array() ) as $t ) {
-		// Eski biçim düz metin (müşteri); yeni biçim {role: user|assistant, text}.
-		$role = is_array( $t ) && 'assistant' === ( $t['role'] ?? '' ) ? 'assistant' : 'user';
+		// Eski biçim düz metin (müşteri); yeni biçim {role: user|assistant|wait, text, as}.
+		$role = is_array( $t ) && in_array( $t['role'] ?? '', array( 'assistant', 'wait' ), true ) ? $t['role'] : 'user';
+		$who  = is_array( $t ) ? sanitize_key( (string) ( $t['as'] ?? '' ) ) : '';
 		$t    = trim( sanitize_textarea_field( (string) ( is_array( $t ) ? ( $t['text'] ?? '' ) : $t ) ) );
-		if ( '' !== $t ) {
-			$turns[] = array( 'role' => $role, 'text' => mb_substr( $t, 0, 1000 ) );
+		if ( 'wait' === $role ) {
+			// 1.57.0: ileri sar (ör. 30m, 12h, 2d): zamanlanmış otomasyonlar oynatılır.
+			$t = flxc_bench_wait_secs( $t ) ? strtolower( preg_replace( '/\s+/', '', $t ) ) : '';
 		}
+		if ( '' !== $t ) {
+			$turns[] = array( 'role' => $role, 'text' => mb_substr( $t, 0, 1000 ) ) + ( '' !== $who && 'wait' !== $role ? array( 'as' => mb_substr( $who, 0, 20 ) ) : array() );
+		}
+	}
+	// 1.57.0: senaryodaki kişiler (çok kişili senaryo). key, as ('' bağışçı | staff), name, phone.
+	$people = array();
+	foreach ( array_slice( (array) ( $in['people'] ?? array() ), 0, 6 ) as $p ) {
+		$k = sanitize_key( (string) ( $p['key'] ?? '' ) );
+		if ( '' === $k || 'main' === $k || isset( $people[ $k ] ) ) {
+			continue;
+		}
+		$people[ $k ] = array(
+			'key'   => mb_substr( $k, 0, 20 ),
+			'as'    => 'staff' === ( $p['as'] ?? '' ) ? 'staff' : '',
+			'name'  => mb_substr( sanitize_text_field( (string) ( $p['name'] ?? '' ) ), 0, 60 ),
+			'phone' => preg_replace( '/\D/', '', (string) ( $p['phone'] ?? '' ) ),
+		);
 	}
 	$id = preg_replace( '/[^a-z0-9\-]/', '', strtolower( (string) ( $in['id'] ?? '' ) ) );
 	return array(
@@ -118,7 +138,8 @@ function flxc_bench_normalize( array $in ) {
 		'group'   => mb_substr( sanitize_text_field( (string) ( $in['group'] ?? '' ) ), 0, 60 ),
 		'title'   => mb_substr( sanitize_text_field( (string) ( $in['title'] ?? '' ) ), 0, 120 ),
 		'desc'    => mb_substr( sanitize_textarea_field( (string) ( $in['desc'] ?? '' ) ), 0, 500 ),
-		'turns'   => array_slice( $turns, 0, 16 ),
+		'turns'   => array_slice( $turns, 0, 24 ),
+		'people'  => array_values( $people ),
 		'expect'  => array(
 			'handoff'      => $yn( $e['handoff'] ?? '' ),
 			'donation'     => $yn( $e['donation'] ?? '' ),
@@ -130,6 +151,8 @@ function flxc_bench_normalize( array $in ) {
 			// 1.16.0: çağrılması gereken / çağrılmaması gereken araçlar (her satır bir araç, seçenek a|b).
 			'tools'        => array_map( 'flxc_bench_tool_line', $lines( $e['tools'] ?? array() ) ),
 			'no_tools'     => array_map( 'flxc_bench_tool_line', $lines( $e['no_tools'] ?? array() ) ),
+			// 1.57.0: başka kişiye giden mesajlar: "kişi" ya da "kişi: ifade|ifade", "!kişi" = gitmemeli.
+			'outbox'       => $lines( $e['outbox'] ?? array() ),
 			// 1.18.0: sonda durumda olması (ya da "!" ile olmaması) gerekenler.
 			'state'        => array_values(
 				array_filter(
@@ -154,6 +177,208 @@ function flxc_bench_normalize( array $in ) {
 		'runner'  => sanitize_key( (string) ( $in['runner'] ?? '' ) ),
 		'sort'    => (int) ( $in['sort'] ?? 0 ),
 	);
+}
+
+/* ---------- 1.57.0: çok kişili senaryo (kişi sekmeleri gibi ortak sandbox) ---------- */
+
+/** "30m", "12h", "2d" (dk/sa/g de olur) → saniye; geçersizse 0. En çok 30 gün. */
+function flxc_bench_wait_secs( $t ) {
+	if ( ! preg_match( '/^\s*(\d{1,4})\s*(m|dk|h|sa|d|g)\s*$/iu', (string) $t, $m ) ) {
+		return 0;
+	}
+	$mul = array( 'm' => 60, 'dk' => 60, 'h' => 3600, 'sa' => 3600, 'd' => 86400, 'g' => 86400 );
+	return min( 30 * 86400, (int) $m[1] * $mul[ mb_strtolower( $m[2] ) ] );
+}
+
+/** Senaryonun kişileri (main = senaryonun "kim yazıyor" seçimi) + koşu sırasında mesaj alan yeni kişiler. */
+function flxc_bench_people( array $d, array $sc ) {
+	$out = array( 'main' => array( 'key' => 'main', 'as' => (string) ( $sc['as'] ?? '' ), 'name' => '', 'phone' => '' ) );
+	foreach ( (array) ( $sc['people'] ?? array() ) as $p ) {
+		$out[ $p['key'] ] = $p;
+	}
+	foreach ( (array) ( $d['xp'] ?? array() ) as $k => $p ) {
+		$out[ $k ] = $p;
+	}
+	return $out;
+}
+
+/** Kişinin numarasının son 10 hanesi (personelde kullanıcının profil numarası). */
+function flxc_bench_person_tail( array &$d, array $p ) {
+	if ( '' !== (string) ( $p['phone'] ?? '' ) ) {
+		return flxc_bot_phone_tail( $p['phone'] );
+	}
+	$uid = (int) ( $d['users'][ $p['key'] ] ?? 0 );
+	if ( $uid && function_exists( 'flxc_staff_test_users' ) ) {
+		foreach ( flxc_staff_test_users() as $u ) {
+			if ( (int) $u['id'] === $uid ) {
+				return (string) ( $u['tail'] ?? '' );
+			}
+		}
+	}
+	return '';
+}
+
+/** Personel kişisine test kullanıcısı: ilk personel bağış açabilen kullanıcı, sonrakiler sıradaki kullanıcılar. */
+function flxc_bench_person_user( array &$d, $key ) {
+	if ( isset( $d['users'][ $key ] ) ) {
+		return (int) $d['users'][ $key ];
+	}
+	$used = array_map( 'intval', array_values( (array) ( $d['users'] ?? array() ) ) );
+	$uid  = in_array( flxc_bench_staff_user(), $used, true ) ? 0 : flxc_bench_staff_user();
+	if ( ! $uid && function_exists( 'flxc_staff_test_users' ) ) {
+		foreach ( flxc_staff_test_users() as $u ) {
+			if ( ! in_array( (int) $u['id'], $used, true ) ) {
+				$uid = (int) $u['id'];
+				break;
+			}
+		}
+	}
+	$uid                  = $uid ? $uid : flxc_bench_staff_user();
+	$d['users'][ $key ] = $uid;
+	return $uid;
+}
+
+function flxc_bench_shared_out( array &$d ) {
+	foreach ( flxc_bot_sandbox_shared_keys() as $k ) {
+		if ( isset( $d['state'][ $k ] ) ) {
+			$d['shared'][ $k ] = $d['state'][ $k ];
+		}
+	}
+}
+
+function flxc_bench_shared_in( array &$st, array $d ) {
+	foreach ( flxc_bot_sandbox_shared_keys() as $k ) {
+		if ( isset( $d['shared'][ $k ] ) ) {
+			$st[ $k ] = $d['shared'][ $k ];
+		}
+	}
+}
+
+/** Kişinin ilk durumu (bağışçı boş, personel test kullanıcısı); örnek geçmiş bağış eklenmez, kayıtlar ortak. */
+function flxc_bench_person_init( array &$d, array $p ) {
+	$st = array( 'seeded' => 1 );
+	if ( 'staff' === $p['as'] ) {
+		$uid = flxc_bench_person_user( $d, $p['key'] );
+		if ( $uid ) {
+			$st['as_user'] = $uid;
+		}
+	}
+	return array( 'history' => array(), 'state' => $st );
+}
+
+/** Yazan kişiyi değiştirir: şimdikinin geçmişi ve durumu saklanır, ortak kayıtlar yenisine geçer. */
+function flxc_bench_switch( array &$d, array $sc, $key ) {
+	$people = flxc_bench_people( $d, $sc );
+	$key    = isset( $people[ $key ] ) ? $key : 'main';
+	$cur    = (string) ( $d['cur'] ?? 'main' );
+	if ( $key === $cur ) {
+		return;
+	}
+	flxc_bench_shared_out( $d );
+	$d['pp'][ $cur ] = array( 'history' => (array) $d['history'], 'state' => (array) $d['state'] );
+	$next            = isset( $d['pp'][ $key ] ) ? $d['pp'][ $key ] : flxc_bench_person_init( $d, $people[ $key ] );
+	unset( $d['pp'][ $key ] );
+	$d['history'] = (array) $next['history'];
+	$d['state']   = (array) $next['state'];
+	flxc_bench_shared_in( $d['state'], $d );
+	$d['cur'] = $key;
+}
+
+/** Transkript satırının kişisi (yalnız çok kişili senaryoda). */
+function flxc_bench_who( array $d, array $sc ) {
+	if ( empty( $sc['people'] ) && empty( $d['xp'] ) ) {
+		return array();
+	}
+	return array( 'who' => flxc_bench_label( $d, $sc, (string) ( $d['cur'] ?? 'main' ) ) );
+}
+
+function flxc_bench_label( array $d, array $sc, $key ) {
+	$p = flxc_bench_people( $d, $sc )[ $key ] ?? array( 'key' => $key, 'as' => '', 'name' => '' );
+	if ( '' !== (string) $p['name'] ) {
+		return $p['name'];
+	}
+	if ( 'staff' === $p['as'] ) {
+		$u = get_userdata( (int) ( $d['users'][ $key ] ?? ( 'main' === $key ? ( $d['state']['as_user'] ?? 0 ) : 0 ) ) );
+		return $u ? $u->display_name : __( 'Staff', 'flx-chat' );
+	}
+	return 'main' === $key ? __( 'Donor', 'flx-chat' ) : $key;
+}
+
+/** Bu turda başka birine giden mesajlar alıcının geçmişine (asistan mesajı olarak) ve transkripte düşer. */
+function flxc_bench_route_out( array &$d, array $sc, array $list ) {
+	foreach ( $list as $o ) {
+		$tail = flxc_bot_phone_tail( (string) ( $o['to'] ?? '' ) );
+		$key  = '';
+		foreach ( flxc_bench_people( $d, $sc ) as $k => $p ) {
+			if ( '' !== $tail && flxc_bench_person_tail( $d, $p ) === $tail ) {
+				$key = $k;
+				break;
+			}
+		}
+		if ( '' === $key ) {
+			$key             = 'x' . ( '' !== $tail ? $tail : count( (array) ( $d['xp'] ?? array() ) ) );
+			$d['xp'][ $key ] = array( 'key' => $key, 'as' => '', 'name' => (string) ( $o['name'] ?? '' ), 'phone' => $tail );
+		}
+		$msg = array( 'role' => 'assistant', 'content' => (string) $o['text'] );
+		if ( $key === (string) ( $d['cur'] ?? 'main' ) ) {
+			$d['history'][] = $msg;
+		} else {
+			if ( ! isset( $d['pp'][ $key ] ) ) {
+				$d['pp'][ $key ] = flxc_bench_person_init( $d, flxc_bench_people( $d, $sc )[ $key ] );
+			}
+			$d['pp'][ $key ]['history'][] = $msg;
+		}
+		$d['outbox'][]     = array( 'key' => $key, 'text' => (string) $o['text'], 'kind' => (string) ( $o['kind'] ?? '' ) );
+		$d['transcript'][] = array( 'role' => 'outbox', 'content' => (string) $o['text'], 'to' => flxc_bench_label( $d, $sc, $key ), 'kind' => (string) ( $o['kind'] ?? '' ) );
+	}
+}
+
+/**
+ * İleri sar: test saati ilerler (ortak "clock" anahtarı), eklentiler zamanı gelen otomasyonların mesajlarını
+ * flxc_bench_advance filtresiyle döndürür ({to, name, text, kind} listesi).
+ */
+function flxc_bench_advance( array &$d, array $sc, $secs ) {
+	flxc_bench_shared_out( $d );
+	$d['shared']['clock'] = (int) ( $d['shared']['clock'] ?? 0 ) + (int) $secs;
+	/* translators: %s: duration such as 12h */
+	$d['transcript'][] = array( 'role' => 'note', 'content' => '⏩ ' . sprintf( __( 'Fast-forward: %s', 'flx-chat' ), human_time_diff( 0, (int) $secs ) ) );
+	$shared            = (array) $d['shared'];
+	$out               = (array) apply_filters( 'flxc_bench_advance', array(), (int) $secs, $shared, $d );
+	$d['shared']       = $shared;
+	flxc_bench_shared_in( $d['state'], $d );
+	flxc_bench_route_out( $d, $sc, $out );
+}
+
+/** Giden mesaj beklentileri: "kişi", "kişi: a|b", "!kişi" (o kişiye hiç gitmemeli), "*" herhangi biri. */
+function flxc_bench_outbox_checks( array $want, array $d, array $sc ) {
+	$out = array();
+	foreach ( $want as $w ) {
+		$neg  = 0 === strpos( $w, '!' );
+		$w    = ltrim( $w, '!' );
+		$part = array_map( 'trim', explode( ':', $w, 2 ) );
+		$key  = sanitize_key( $part[0] );
+		$alts = isset( $part[1] ) && '' !== $part[1] ? array_filter( array_map( 'trim', explode( '|', $part[1] ) ) ) : array();
+		$hit  = false;
+		foreach ( (array) ( $d['outbox'] ?? array() ) as $o ) {
+			$name = flxc_bot_lower( flxc_bench_label( $d, $sc, $o['key'] ) );
+			if ( '*' !== $part[0] && $o['key'] !== $key && $name !== flxc_bot_lower( $part[0] ) ) {
+				continue;
+			}
+			if ( ! $alts ) {
+				$hit = true;
+				break;
+			}
+			foreach ( $alts as $a ) {
+				$a = flxc_bot_lower( flxc_bench_fill( $a ) );
+				if ( '' !== $a && false !== mb_strpos( flxc_bot_lower( $o['text'] ), $a ) ) {
+					$hit = true;
+					break 2;
+				}
+			}
+		}
+		$out[] = array( 'key' => 'outbox', 'pass' => $neg ? ! $hit : $hit, 'detail' => ( $neg ? __( 'Must not', 'flx-chat' ) . ': ' : '' ) . $w );
+	}
+	return $out;
 }
 
 function flxc_bench_tool_line( $x ) {
@@ -569,9 +794,21 @@ function flxc_bench_step_locked( $run_id ) {
 			}
 			$d['i'] = count( $turns ) - 1;
 		} else {
-			$msg               = flxc_bench_fill( $turns[ (int) $d['i'] ]['text'], (array) $d['state'] );
+			$tn = $turns[ (int) $d['i'] ];
+			if ( 'wait' === $tn['role'] ) {
+				// 1.57.0: ileri sar; model çağrılmaz, zamanlanmış otomasyonların mesajları alıcılara düşer.
+				flxc_bench_advance( $d, $sc, flxc_bench_wait_secs( $tn['text'] ) );
+				$d['i']      = (int) $d['i'] + 1;
+				$d['open']   = 0;
+				$d['tries']  = 0;
+				$wpdb->update( $rt, array( 'data' => flxc_json( $d ) ), array( 'id' => (int) $res['id'] ) );
+				$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $rt WHERE id = %d", $res['id'] ), ARRAY_A ); // phpcs:ignore
+				return array( 'run' => flxc_bench_run_for_js( flxc_bench_run_row( $run_id ) ), 'result' => flxc_bench_result_for_js( $row ), 'done' => false );
+			}
+			flxc_bench_switch( $d, $sc, (string) ( $tn['as'] ?? '' ) );
+			$msg               = flxc_bench_fill( $tn['text'], (array) $d['state'] );
 			$d['history'][]    = array( 'role' => 'user', 'content' => $msg );
-			$d['transcript'][] = array( 'role' => 'user', 'content' => $msg );
+			$d['transcript'][] = array( 'role' => 'user', 'content' => $msg ) + flxc_bench_who( $d, $sc );
 		}
 		$bm = $run['model'] === flxc_ai_model( 'bot' ) ? '' : $run['model'];
 		if ( '' !== (string) ( $sc['runner'] ?? '' ) ) {
@@ -593,6 +830,7 @@ function flxc_bench_step_locked( $run_id ) {
 			$d['checks']       = array();
 		} else {
 			$d['state'] = $r['state'];
+			flxc_bench_shared_out( $d );
 			$usage      = $r['usage'];
 			$role       = 'bot';
 			$tools      = array();
@@ -620,8 +858,9 @@ function flxc_bench_step_locked( $run_id ) {
 						return array( 'tool' => $l['tool'], 'args' => $l['args'], 'result' => $l['result'] );
 					}, (array) $r['log'] ) : array(),
 					'usage'   => count( $replies ) - 1 === $k ? $usage : null,
-				) + ( empty( $r['auto'][ $k ] ) ? array() : array( 'auto' => 1 ) );
+				) + ( empty( $r['auto'][ $k ] ) ? array() : array( 'auto' => 1 ) ) + flxc_bench_who( $d, $sc );
 			}
+			flxc_bench_route_out( $d, $sc, (array) ( $r['outbox'] ?? array() ) );
 			if ( ! empty( $r['handoff'] ) ) {
 				$d['handoff'] = true;
 				if ( $d['i'] < count( $turns ) ) {
@@ -714,6 +953,7 @@ function flxc_bench_initial_data( array $sc ) {
 		$uid = flxc_bench_staff_user();
 		if ( $uid ) {
 			$d['state']['as_user'] = $uid;
+			$d['users']['main']    = $uid; // 1.57.0
 			$u                     = get_userdata( $uid );
 			/* translators: %s: user name */
 			$d['transcript'][] = array( 'role' => 'note', 'content' => sprintf( __( 'Writing as staff: %s', 'flx-chat' ), $u ? $u->display_name : '#' . $uid ) );
@@ -935,6 +1175,9 @@ function flxc_bench_checks( array $sc, array $d ) {
 	if ( ! empty( $e['state'] ) ) {
 		$out = array_merge( $out, flxc_bench_state_checks( (array) $e['state'], $d ) );
 	}
+	if ( ! empty( $e['outbox'] ) ) {
+		$out = array_merge( $out, flxc_bench_outbox_checks( (array) $e['outbox'], $d, $sc ) );
+	}
 	foreach ( $e['not_contains'] as $w ) {
 		$alt   = flxc_bot_lower( trim( flxc_bench_fill( $w ) ) );
 		$out[] = array( 'key' => 'not_contains', 'pass' => '' === $alt || false === mb_strpos( $text, $alt ), 'detail' => $w );
@@ -1020,7 +1263,7 @@ function flxc_bench_state_has( $key, array $d ) {
 		case 'memory':
 			return ! empty( $st['mem'] );
 	}
-	return false;
+	return (bool) apply_filters( 'flxc_bench_state_has', false, $key, $d );
 }
 
 function flxc_bench_state_checks( array $want, array $d ) {
@@ -1401,6 +1644,12 @@ function flxc_bench_report( $run_id, $format = 'md' ) {
 		foreach ( $x['transcript'] as $m ) {
 			$role = (string) ( $m['role'] ?? '' );
 			$who  = 'user' === $role ? __( 'Customer', 'flx-chat' ) : ( 'assistant' === $role ? __( 'Assistant', 'flx-chat' ) : ( 'error' === $role ? __( 'Error', 'flx-chat' ) : __( 'Note', 'flx-chat' ) ) );
+			if ( 'outbox' === $role ) {
+				/* translators: %s: recipient */
+				$who = sprintf( __( 'Outgoing message → %s', 'flx-chat' ), (string) ( $m['to'] ?? '' ) );
+			} elseif ( ! empty( $m['who'] ) ) {
+				$who .= ' (' . $m['who'] . ')';
+			}
 			$md  .= '**' . $who . '**' . ( ! empty( $m['scripted'] ) ? ' _(' . __( 'scripted history', 'flx-chat' ) . ')_' : '' ) . ( ! empty( $m['auto'] ) ? ' _(' . __( 'system message', 'flx-chat' ) . ')_' : '' ) . ":\n\n" . ( '' !== (string) ( $m['content'] ?? '' ) ? '> ' . str_replace( "\n", "\n> ", (string) $m['content'] ) . "\n\n" : "> _(" . __( 'empty', 'flx-chat' ) . ")_\n\n" );
 			foreach ( (array) ( $m['calls'] ?? array() ) as $c ) {
 				$md .= '- ⚙ `' . $c['tool'] . '` ' . __( 'arguments', 'flx-chat' ) . ': `' . $j( $c['args'] ) . '` → ' . __( 'result', 'flx-chat' ) . ': `' . $j( $c['result'] ) . "`\n";

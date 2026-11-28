@@ -5136,3 +5136,69 @@ msgstr "Uma pessoa por linha: número, nível de raciocínio (role / off / low /
 
 msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
 msgstr "Uma reação 👍 / ✅ à pergunta do assistente conta como sim, 👎 / ❌ como não"
+
+msgid "Close tab"
+msgstr "Fechar aba"
+
+msgid "Person"
+msgstr "Pessoa"
+
+msgid "Role default"
+msgstr "Padrão da função"
+
+msgid "Trace message after each turn (not sent to the model)"
+msgstr "Mensagem de rastro após cada turno (não vai ao modelo)"
+
+msgid "Trace · not sent to the model"
+msgstr "Rastro · não vai ao modelo"
+
+msgid "Automation · from the {p} tab"
+msgstr "Automação · da aba {p}"
+
+msgid "Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab."
+msgstr "Cada aba é uma pessoa. Os registros são compartilhados entre abas; uma mensagem enviada a alguém cai na aba dessa pessoa."
+
+msgid "Outgoing message"
+msgstr "Mensagem enviada"
+
+msgid "→ {p} (outgoing message)"
+msgstr "→ {p} (mensagem enviada)"
+
+msgid "Assistant → {p}"
+msgstr "Assistente → {p}"
+
+msgid "{n} people"
+msgstr "{n} pessoas"
+
+msgid "Fast-forward"
+msgstr "Avançar"
+
+msgid "Other people"
+msgstr "Outras pessoas"
+
+msgid "Expected outgoing messages"
+msgstr "Mensagens enviadas esperadas"
+
+msgid "One per line: key, staff or donor, name, number. Pick the person on a message to have them write it; records are shared and a message sent to someone lands in their chat."
+msgstr "Uma por linha: chave, staff ou donor, nome, número. Escolha a pessoa em uma mensagem para que ela a escreva; os registros são compartilhados e uma mensagem enviada a alguém cai no chat dela."
+
+msgid "One per line: person, or person: phrase|phrase. \"!person\" means no message may go to that person."
+msgstr "Uma por linha: pessoa, ou pessoa: frase|frase. \"!pessoa\" significa que nenhuma mensagem pode ir para essa pessoa."
+
+msgid "Duration: 30m, 12h, 2d"
+msgstr "Duração: 30m, 12h, 2d"
+
+msgid "Main person"
+msgstr "Pessoa principal"
+
+msgid "Plays scheduled automations"
+msgstr "Executa as automações agendadas"
+
+msgid "Fast-forward: %s"
+msgstr "Avançado: %s"
+
+msgid "Outgoing message → %s"
+msgstr "Mensagem enviada → %s"
+
+msgid "Two people: staff opens, donor continues in their own chat"
+msgstr "Duas pessoas: a equipe abre e o doador continua no próprio chat"

@@ -351,7 +351,14 @@ function flxc_staff_test_users() {
 	}
 	$out = array();
 	foreach ( get_users( array( 'capability__in' => array( 'flxc_staff_tools' ), 'number' => 100, 'orderby' => 'display_name' ) ) as $u ) {
-		$out[] = array( 'id' => (int) $u->ID, 'name' => $u->display_name . ( function_exists( 'flxr_user_role' ) && flxr_user_role( $u ) && isset( flxr_roles()[ flxr_user_role( $u ) ] ) ? ' · ' . flxr_roles()[ flxr_user_role( $u ) ]['label'] : '' ) );
+		$phone = function_exists( 'flxr_user_phone' ) ? (string) flxr_user_phone( $u->ID ) : '';
+		// 1.57.0: short = sekme adı, tail = numaranın son 10 hanesi (test mesajlarını doğru sekmeye koymak için).
+		$out[] = array(
+			'id'    => (int) $u->ID,
+			'name'  => $u->display_name . ( function_exists( 'flxr_user_role' ) && flxr_user_role( $u ) && isset( flxr_roles()[ flxr_user_role( $u ) ] ) ? ' · ' . flxr_roles()[ flxr_user_role( $u ) ]['label'] : '' ),
+			'short' => (string) $u->display_name,
+			'tail'  => function_exists( 'flxc_bot_phone_tail' ) ? flxc_bot_phone_tail( $phone ) : '',
+		);
 	}
 	return $out;
 }
@@ -594,8 +601,12 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		$tid          = flxc_bot_sandbox_donation( $tmp, $method );
 		$state['tdons'] = $tmp['tdons'];
 		$gone = $remember( $tid );
-		$save( $state );
 		$msgs = array_merge( array( flxc_staff_donor_text( $donor, $id['name'], $what ) ), flxc_bot_payment_messages( $o, $donor, flxc_bot_sandbox_pay( $tid, $method ) ) );
+		// 1.57.0: bağışçıya giden mesajlar test ekranında bağışçının sekmesine düşer.
+		if ( $send && function_exists( 'flxc_bot_sandbox_out' ) ) {
+			flxc_bot_sandbox_out( $state, $phone, $donor, $msgs, 'staff_create_donation' );
+		}
+		$save( $state );
 		// 1.20.0: test olduğu modele söylenmez; gerçek hattaki gibi cevap verir (personel test panelinde görür).
 		return array( 'ok' => true, 'donation' => $tid, 'replaced' => $gone ? $replaces : 0, 'sent_to_donor' => true, 'donor_messages' => $msgs, 'note' => 'Bağış açıldı; bağışçıya talebin alındığı mesajı ve ödeme linki gönderildi.' . ( $gone ? ' Eski #' . $replaces . ' iptal edildi.' : '' ) . ' Personele kısa sonuç yaz.' );
 	}
@@ -802,6 +813,11 @@ function flxc_staff_send_certificate( array $id, array $a, array &$state, array 
 		);
 	}
 	unset( $state['staff_cert_ask'] );
+	if ( $sandbox && function_exists( 'flxc_bot_sandbox_out' ) ) {
+		foreach ( $targets as $t ) {
+			flxc_bot_sandbox_out( $state, $t[1], $t[2], ( 'donor' === $t[0] ? __( 'Your certificate 🌱', 'flx-chat' ) . "\n" : '' ) . '[' . implode( ', ', wp_list_pluck( $certs, 'number' ) ) . ']', 'staff_send_certificate' );
+		}
+	}
 	$save( $state );
 	$counts[ $did ] = $used + 1;
 	update_option( 'flxc_staff_cert_sends', array_slice( $counts, -2000, null, true ), false );

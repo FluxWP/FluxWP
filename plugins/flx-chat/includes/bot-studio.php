@@ -229,6 +229,7 @@ function flxc_bot_sandbox_chat() {
 function flxc_bot_sandbox_turn( array $history, array $state, $template, $model = '', $deadline = 0, $cache = '', array $files = array() ) {
 	$chat     = flxc_bot_sandbox_chat();
 	$state    = wp_parse_args( $state, flxc_bot_state( $chat ) );
+	unset( $state['outbox'] ); // 1.57.0: her turda yalnız bu turun giden mesajları döner
 	// 1.19.0: eklenen dosyalar gerçek hattaki gibi: dekont ön kontrolü, sonra modele yer tutucu metin.
 	$fx = $files ? flxc_bot_sandbox_files( $files, $history, $state, $model, $cache ) : null;
 	if ( $fx && null !== $fx['reply'] ) {
@@ -355,7 +356,18 @@ function flxc_bot_sandbox_turn( array $history, array $state, $template, $model 
 		unset( $ctx['sandbox']['state']['closed_n'] );
 	}
 	$r_new = array_slice( (array) ( $ctx['sandbox']['state']['reacts'] ?? array() ), count( (array) ( $state['reacts'] ?? array() ) ) );
+	// 1.57.0: başka sekmelere düşecek mesajlar ve (sekmede açıksa) tur izi.
+	$outbox = array_values( (array) ( $ctx['sandbox']['state']['outbox'] ?? array() ) );
+	unset( $ctx['sandbox']['state']['outbox'] );
+	$extra = array(
+		'think_level' => (string) ( $ctx['think_level'] ?? '' ),
+		'loop'        => ! empty( $ctx['loop_stop'] ),
+	);
+	$trace = ! empty( $state['trace'] ) && ! empty( $ctx['trace'] ) && function_exists( 'flxc_bot_trace_text' ) ? flxc_bot_trace_text( (array) $ctx['trace'], 0, $extra ) : '';
 	return array(
+		'outbox'  => $outbox,
+		'trace'   => $trace,
+		'think'   => $extra['think_level'],
 		'replies' => $out,
 		'auto'    => $auto,
 		'images'  => (object) $imgs,
@@ -665,6 +677,8 @@ function flxc_rest_bot_studio() {
 		'claude'    => '' !== flxc_ai_provider_key( 'anthropic' ),
 		'month'     => flxc_ai_month_usage(),
 		'staff'     => function_exists( 'flxc_staff_test_users' ) ? flxc_staff_test_users() : array(),
+		'shared'    => flxc_bot_sandbox_shared_keys(),
+		'think'     => flxc_bot_think_levels(),
 	);
 }
 

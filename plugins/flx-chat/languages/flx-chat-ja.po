@@ -5136,3 +5136,69 @@ msgstr "1行に1人: 番号、思考レベル（role / off / low / medium / high
 
 msgid "A 👍 / ✅ reaction on the assistant's question counts as yes, 👎 / ❌ as no"
 msgstr "アシスタントの質問への 👍 / ✅ リアクションは「はい」、👎 / ❌ は「いいえ」とみなします"
+
+msgid "Close tab"
+msgstr "タブを閉じる"
+
+msgid "Person"
+msgstr "人物"
+
+msgid "Role default"
+msgstr "ロールの既定"
+
+msgid "Trace message after each turn (not sent to the model)"
+msgstr "各ターン後にトレースメッセージ（モデルには送られません）"
+
+msgid "Trace · not sent to the model"
+msgstr "トレース · モデルには送られません"
+
+msgid "Automation · from the {p} tab"
+msgstr "自動化 · {p} タブから"
+
+msgid "Each tab is one person. Records are shared between tabs; a message sent to someone lands in their tab."
+msgstr "各タブは1人の人物です。記録はタブ間で共有され、誰かに送られたメッセージはその人のタブに届きます。"
+
+msgid "Outgoing message"
+msgstr "送信メッセージ"
+
+msgid "→ {p} (outgoing message)"
+msgstr "→ {p}（送信メッセージ）"
+
+msgid "Assistant → {p}"
+msgstr "アシスタント → {p}"
+
+msgid "{n} people"
+msgstr "{n} 人"
+
+msgid "Fast-forward"
+msgstr "早送り"
+
+msgid "Other people"
+msgstr "その他の人物"
+
+msgid "Expected outgoing messages"
+msgstr "期待する送信メッセージ"
+
+msgid "One per line: key, staff or donor, name, number. Pick the person on a message to have them write it; records are shared and a message sent to someone lands in their chat."
+msgstr "1行に1人：キー、staff または donor、名前、番号。メッセージで人物を選ぶとその人が書きます。記録は共有され、誰かに送られたメッセージはその人のチャットに届きます。"
+
+msgid "One per line: person, or person: phrase|phrase. \"!person\" means no message may go to that person."
+msgstr "1行に1つ：人物、または 人物: 語句|語句。「!人物」はその人にメッセージを送ってはならないという意味です。"
+
+msgid "Duration: 30m, 12h, 2d"
+msgstr "期間：30m、12h、2d"
+
+msgid "Main person"
+msgstr "メインの人物"
+
+msgid "Plays scheduled automations"
+msgstr "予定された自動化を再生します"
+
+msgid "Fast-forward: %s"
+msgstr "早送り：%s"
+
+msgid "Outgoing message → %s"
+msgstr "送信メッセージ → %s"
+
+msgid "Two people: staff opens, donor continues in their own chat"
+msgstr "2人：スタッフが開設し、寄付者は自分のチャットで続ける"
