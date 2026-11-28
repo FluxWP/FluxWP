@@ -139,7 +139,7 @@ function flxs_page_template_editor( $id ) {
 			'thumb'  => '',
 			'config' => flxs_normalize_template_config(
 				array(
-					'title'  => 'Sertifika',
+					'title'  => __( 'Sertifika', 'flx-certificates' ),
 					'fields' => array(
 						array( 'id' => 'ad', 'key' => 'ad_soyad', 'label' => 'Ad Soyad', 'type' => 'text', 'required' => true, 'x' => 120.9, 'y' => 250, 'w' => 600, 'size' => 40, 'font' => 'playfair-bold', 'align' => 'center' ),
 					),

@@ -21,20 +21,29 @@ const FLXR_CAP_REF      = 'flx_referans';
 function flxr_builtin_roles() {
 	return array(
 		FLXR_ROLE_ADMIN   => array(
-			'name'  => 'Yönetici',
+			'name'  => 'Director',
 			'label' => __( 'Director', 'flx-roles' ),
 			'desc'  => __( 'Has every permission on this page: all donations, certificate and task management, reports. Unlike the WordPress administrator, can\'t install plugins or change site settings.', 'flx-roles' ),
 		),
 		FLXR_ROLE_MANAGER => array(
-			'name'  => 'İdareci',
+			'name'  => 'Manager',
 			'label' => __( 'Manager', 'flx-roles' ),
 			'desc'  => __( 'Everything Staff can do, plus the donation and certificate dashboards (overall totals) and reports, and sets report schedules.', 'flx-roles' ),
 		),
 		FLXR_ROLE_STAFF   => array(
-			'name'  => 'Personel',
+			'name'  => 'Staff',
 			'label' => __( 'Staff', 'flx-roles' ),
 			'desc'  => __( 'Regular user in Tasks, creates certificates, opens donations on behalf of others, sees the donations, donors and certificates they referred.', 'flx-roles' ),
 		),
+	);
+}
+
+/** Names older versions stored in the database (Turkish). */
+function flxr_legacy_role_names() {
+	return array(
+		FLXR_ROLE_ADMIN   => 'Yönetici',
+		FLXR_ROLE_MANAGER => 'İdareci',
+		FLXR_ROLE_STAFF   => 'Personel',
 	);
 }
 
@@ -253,6 +262,17 @@ function flxr_install() {
 			$a->add_cap( $cap );
 		}
 	}
+	// 1.7.6: stored role names are English (shown in the user's language); old Turkish names are renamed once.
+	if ( $prev && $prev < 4 ) {
+		foreach ( flxr_legacy_role_names() as $key => $old ) {
+			$wp_roles = wp_roles();
+			if ( isset( $wp_roles->roles[ $key ] ) && $wp_roles->roles[ $key ]['name'] === $old ) {
+				$wp_roles->roles[ $key ]['name']      = flxr_builtin_roles()[ $key ]['name'];
+				$wp_roles->role_names[ $key ]         = flxr_builtin_roles()[ $key ]['name'];
+				update_option( $wp_roles->role_key, $wp_roles->roles );
+			}
+		}
+	}
 	$admin = get_role( 'administrator' );
 	if ( $admin && ! $admin->has_cap( FLXR_CAP_REF ) ) {
 		$admin->add_cap( FLXR_CAP_REF );
@@ -368,7 +388,7 @@ function flxr_reset_role( $role_key ) {
 	}
 }
 
-/** Rol adları (veritabanında Türkçe) kullanıcı diline çevrilir. */
+/** Role names are shown in the user's language. */
 add_filter(
 	'gettext_with_context',
 	function ( $translation, $text, $context, $domain ) {
@@ -376,6 +396,11 @@ add_filter(
 			foreach ( flxr_roles() as $r ) {
 				if ( $r['name'] === $text ) {
 					return $r['label'];
+				}
+			}
+			foreach ( flxr_legacy_role_names() as $key => $old ) {
+				if ( $old === $text && isset( flxr_roles()[ $key ] ) ) {
+					return flxr_roles()[ $key ]['label'];
 				}
 			}
 		}

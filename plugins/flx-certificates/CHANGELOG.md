@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.4.3
+- Yeni şablonun varsayılan başlığı ("Sertifika") site diliyle gelir.
+
 ## 2.4.2
 - Yönetim ekranları için dil katalogları güncellendi. Pano tarihleri, grafikler, menüler ve ayar etiketleri de profil dilini izler.
 
