@@ -3323,5 +3323,7 @@ return array(
   'Fast-forward: %s' => 'Avance rapide : %s',
   'Outgoing message → %s' => 'Message sortant → %s',
   'Two people: staff opens, donor continues in their own chat' => 'Deux personnes : le personnel ouvre, le donateur continue dans sa propre discussion',
+  'The donor gave the proxy for donation #%d in the chat.' => 'Le donateur a donné la procuration pour le don #%d dans la discussion.',
+  '%1$s recorded the proxy of donation #%2$d.' => '%1$s a enregistré la procuration du don #%2$d.',
  ),
 );

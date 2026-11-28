@@ -1117,30 +1117,15 @@ final class FLXB_Track {
 	 * @return int Gifts updated.
 	 */
 	public static function record_consent( array $ids, $how = '' ) {
-		$text = function_exists( 'flxb_proxy_text' ) ? flxb_proxy_text( 0, '' ) : null;
 		$seen = array();
 		foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
 			$it = self::get( $id );
-			if ( ! $it || ! self::consent_missing( $it ) ) {
+			if ( ! $it || isset( $seen[ (int) $it['donation_id'] ] ) || ! self::consent_missing( $it ) ) {
 				continue;
 			}
-			$did = (int) $it['donation_id'];
-			if ( ! isset( $seen[ $did ] ) ) {
-				FLXB_Donations::update_meta(
-					$did,
-					array(
-						'proxy_consent' => array(
-							'version'     => $text ? (int) $text['version'] : 0,
-							'accepted_at' => flxb_now(),
-							'source'      => 'staff',
-							'staff'       => get_current_user_id(),
-							'how'         => mb_substr( sanitize_text_field( (string) $how ), 0, 200 ),
-						),
-					)
-				);
-				$seen[ $did ] = true;
+			if ( true === flxb_proxy_consent_add( (int) $it['donation_id'], array( 'source' => 'staff', 'how' => (string) $how ) ) ) {
+				$seen[ (int) $it['donation_id'] ] = true;
 			}
-			self::log( $id, 'consent', (string) $how );
 		}
 		return count( $seen );
 	}

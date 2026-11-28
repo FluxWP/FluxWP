@@ -2082,6 +2082,22 @@
     "The proxy is given and the item is marked as forwarded to %s.": "La procuration est donnée et l'élément est marqué comme transmis à %s.",
     "Enter a valid price and currency.": "Saisissez un prix et une devise valides.",
     "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d éléments sans procuration : ils restent en place. La procuration est prise à l'enregistrement.\u0000%d éléments sans procuration : ils restent en place. La procuration est prise à l'enregistrement.",
-    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique).\u0000%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique)."
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique).\u0000%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique).",
+    "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban.": "Il n'y a pas encore de texte de procuration. Enregistrez-en un dans Réglages › Kurban.",
+    "The proxy was already recorded.": "La procuration était déjà enregistrée.",
+    "given later (%s)": "donnée plus tard (%s)",
+    "given later": "donnée plus tard",
+    "Not given yet": "Pas encore donnée",
+    "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor.": "Pas encore ? Enregistrez sans : l'élément est créé et la procuration ajoutée plus tard sur le tableau ou la page du don, ou l'assistant WhatsApp la demande au donateur.",
+    "By phone": "Par téléphone",
+    "Face to face": "En personne",
+    "On WhatsApp": "Sur WhatsApp",
+    "How": "Comment",
+    "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it.": "Le donateur a donné la procuration après l'enregistrement ? Indiquez comment.",
+    "I took the proxy": "J'ai pris la procuration",
+    "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "La procuration n'est pas encore donnée. Sans elle, les éléments ne peuvent pas aller à un partenaire.",
+    "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "Procuration enregistrée sur %d don.\u0000Procuration enregistrée sur %d dons.",
+    "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d élément sans procuration : il reste en place jusqu’à son enregistrement.\u0000%d éléments sans procuration : ils restent en place jusqu'à son enregistrement.",
+    "Proxy of %d item\u0000Proxy of %d items": "Procuration de %d élément\u0000Procuration de %d éléments"
   }
 }

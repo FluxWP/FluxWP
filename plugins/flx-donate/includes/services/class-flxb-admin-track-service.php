@@ -666,6 +666,48 @@ final class FLXB_Admin_Track_Service {
 		return array( 'message' => __( 'Saved.', 'flx-donate' ) );
 	}
 
+	/**
+	 * 2.49.0: staff took the donor's proxy (vekâlet) after the record was opened: by phone, face to face,
+	 * on WhatsApp. Items or a donation; every gift is updated once and its items' history shows it.
+	 *
+	 * @param list<int> $ids         Items.
+	 * @param int       $donation_id Or a donation.
+	 * @return array{message: string}|WP_Error
+	 */
+	public static function consent( array $ids, int $donation_id, string $how ) {
+		$how  = sanitize_text_field( $how );
+		$dids = array();
+		foreach ( array_filter( array_map( 'absint', $ids ) ) as $id ) {
+			$it = FLXB_Track::get( $id );
+			if ( is_array( $it ) ) {
+				$dids[] = self::i( $it['donation_id'] ?? 0 );
+			}
+		}
+		if ( $donation_id > 0 ) {
+			$dids[] = $donation_id;
+		}
+		$dids = array_values( array_unique( array_filter( $dids ) ) );
+		if ( ! $dids ) {
+			return self::invalid( __( 'Select at least one item.', 'flx-donate' ) );
+		}
+		$n = 0;
+		foreach ( $dids as $did ) {
+			if ( ! flxb_proxy_missing( $did ) ) {
+				continue;
+			}
+			$r = flxb_proxy_consent_add( $did, array( 'source' => 'staff', 'how' => $how ) );
+			if ( is_wp_error( $r ) ) {
+				return self::invalid( $r->get_error_message() );
+			}
+			++$n;
+		}
+		if ( ! $n ) {
+			return array( 'message' => __( 'The proxy was already recorded.', 'flx-donate' ) );
+		}
+		/* translators: %d: donations */
+		return array( 'message' => sprintf( _n( 'The proxy is recorded on %d donation.', 'The proxy is recorded on %d donations.', $n, 'flx-donate' ), $n ) );
+	}
+
 	/** @return array{message: string}|WP_Error */
 	public static function file_send( int $id, int $att ) {
 		$r = FLXB_Track::send_file( $id, $att );

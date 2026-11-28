@@ -10,7 +10,14 @@
 // Live: a Flux Realtime signal (donate.track.*) refetches at once, else it polls every 15 s (60 s hidden); cards
 // that arrive in a column (moved by someone else, a payment that came in) are announced above the columns and
 // glow for two minutes. A column can be folded into a narrow strip (count stays) and searched on its own.
-import { useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from 'react';
+// Big boards: the board fills the window below the filters and every column scrolls on its own (the page does
+// not move); a column renders only the cards in view (@tanstack/react-virtual), cards are memoised and each
+// timer ticks by itself, so hundreds of cards stay smooth. Drag and drop is @dnd-kit/core (mouse, pen, touch;
+// the column under the pointer scrolls while dragging). No sideways scrolling: columns share the width, and
+// below about 940 px of board width the columns turn into tabs.
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateTrack, FlxDonateTrackBoard, FlxDonationTrackApply, FlxDonationTrackMove } from '@fluxwp/graphql/operations';
@@ -20,6 +27,7 @@ import { feedPoll } from '@fluxwp/runtime/src/feed';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
+import { ProxyLater } from './ProxyLater';
 
 const PAGE = 'admin.php?page=flxb-track';
 export const COLUMNS = ['pre', 'paid', 'approved', 'sent', 'delivered', 'closed'] as const;
@@ -87,36 +95,94 @@ export function clock(sec: number, days: (d: number, hms: string) => string): st
   return p(m) + ':' + p(x);
 }
 
-/** Seconds since the Unix epoch, on the server's clock, ticking every second while the page is visible. */
-function useNow(server: number): number {
-  const skew = useRef(0);
-  const seen = useRef(0);
-  if (server && server !== seen.current) {
-    seen.current = server;
-    skew.current = server - Date.now() / 1000;
-  }
-  const [now, setNow] = useState(() => Date.now() / 1000 + skew.current);
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      if (document.visibilityState === 'visible') setNow(Date.now() / 1000 + skew.current);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
+/** One shared one-second tick for every timer on the board (only while the page is visible). */
+const tick = (() => {
+  let now = Date.now() / 1000;
+  let id = 0;
+  const subs = new Set<() => void>();
+  return {
+    sub(f: () => void) {
+      subs.add(f);
+      if (!id)
+        id = window.setInterval(() => {
+          if (document.visibilityState !== 'visible') return;
+          now = Date.now() / 1000;
+          subs.forEach((x) => x());
+        }, 1000);
+      return () => {
+        subs.delete(f);
+        if (!subs.size && id) {
+          window.clearInterval(id);
+          id = 0;
+        }
+      };
+    },
+    get: () => now,
+  };
+})();
+
+/** Time in this step of one card, on the server's clock (`skew` = server − browser seconds). */
+function Timer({ since, skew, late }: { since: number; skew: number; late: boolean }) {
+  const { t } = useDonate();
+  const now = useSyncExternalStore(tick.sub, tick.get) + skew;
+  const age = now - since;
+  return (
+    <span className={'flxdn-timer' + (late ? ' is-late' : age > 86400 ? ' is-slow' : '')} title={t('Time in this step')}>
+      ⏱ {clock(age, (n, hms) => t('%1$dd %2$s', n, hms))}
+    </span>
+  );
 }
 
-/** Narrow screens use tabs and press-and-hold instead of columns and drag and drop. */
-function useNarrow(): boolean {
-  const q = '(max-width: 782px)';
-  const [n, setN] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
+/** Tabs instead of columns: a phone, or a board too narrow for six columns side by side (no sideways scroll). */
+const NARROW_PX = 940;
+function useNarrow(el: HTMLElement | null): boolean {
+  const [n, setN] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 782px)').matches);
   useEffect(() => {
-    if (typeof matchMedia === 'undefined') return;
-    const m = matchMedia(q);
-    const on = () => setN(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setN(el.clientWidth < NARROW_PX));
+    ro.observe(el);
+    setN(el.clientWidth < NARROW_PX);
+    return () => ro.disconnect();
+  }, [el]);
   return n;
+}
+
+/** Height that fills the window below `el` (the board does not make the page scroll); null before measuring. */
+function useFill(el: HTMLElement | null, deps: unknown[]): number | null {
+  const [h, setH] = useState<number | null>(null);
+  const below = useRef(4);
+  useLayoutEffect(() => {
+    if (!el) return;
+    const calc = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      // Once the board has its height: whatever still makes the page scroll (screen padding, a footer) is
+      // room the page needs below the board, so the board gives it up.
+      if (el.style.height) {
+        const over = document.documentElement.scrollHeight - window.innerHeight;
+        if (over > 0) below.current += over;
+      }
+      setH(Math.max(380, Math.floor(window.innerHeight - top - below.current)));
+    };
+    calc();
+    window.addEventListener('resize', calc);
+    const ro = typeof ResizeObserver !== 'undefined' && el.parentElement ? new ResizeObserver(calc) : null;
+    if (ro && el.parentElement) ro.observe(el.parentElement);
+    return () => {
+      window.removeEventListener('resize', calc);
+      ro?.disconnect();
+    };
+  }, [el, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
+  return h;
+}
+
+/** Mouse and pen; touch goes to the TouchSensor (press and hold), so a swipe still scrolls the column. */
+class MousePenSensor extends PointerSensor {
+  static activators = [
+    {
+      eventName: 'onPointerDown' as const,
+      handler: ({ nativeEvent }: { nativeEvent: PointerEvent }) => nativeEvent.pointerType !== 'touch' && nativeEvent.isPrimary && nativeEvent.button === 0,
+    },
+  ];
 }
 
 type Move = { ids: number[]; to: Col };
@@ -128,7 +194,7 @@ const FOLDED = 'flxdn-track-folded';
 export function Board({ query, notice, tabs, onTab }: { query: string; notice: ReactNode; tabs: TabItem<string>[]; onTab: (id: string) => void }) {
   const host = useHost();
   const wp = host.mode === 'wp';
-  const { t, told } = useDonate();
+  const { t, tn, told } = useDonate();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<FlxDonationTrackBoardFilter>(() => boardFilter(new URLSearchParams(query)));
@@ -160,12 +226,32 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
   const [sel, setSel] = useState<number[]>([]);
   const [move, setMove] = useState<Move | null>(null);
   const [picker, setPicker] = useState(false);
+  const [proxyFor, setProxyFor] = useState<number[] | null>(null);
   const [drag, setDrag] = useState<Col | null>(null);
   const [tab, setTab] = useState<Col>('paid');
   const [picking, setPicking] = useState(false);
   const anchor = useRef<number | null>(null);
-  const narrow = useNarrow();
-  const now = useNow(d?.now ?? 0);
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
+  const [wideEl, setWideEl] = useState<HTMLDivElement | null>(null);
+  const narrow = useNarrow(rootEl);
+  const fill = useFill(wideEl, [narrow]);
+  // Server clock minus browser clock, for the timers (they tick by themselves, the board does not re-render).
+  const skew = useMemo(() => (d?.now ? d.now - Date.now() / 1000 : 0), [d?.now]);
+  const scrollers = useRef(new Map<Col, (id: number) => void>());
+  const lists = useRef(new Map<Col, Card[]>());
+  const live = useRef<CardApi | null>(null);
+  const api = useMemo<CardApi>(
+    () => ({
+      pick: (e, x, col) => live.current?.pick(e, x, col),
+      toggle: (id) => live.current?.toggle(id),
+      next: (x) => live.current?.next(x),
+      proxy: (id) => live.current?.proxy(id),
+      hold: (id) => live.current?.hold(id),
+    }),
+    [],
+  );
+  const [dragIds, setDragIds] = useState<number[]>([]);
+  const sensors = useSensors(useSensor(MousePenSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 8 } }));
 
   useEffect(() => {
     if (!wp || typeof history === 'undefined') return;
@@ -313,21 +399,22 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
   /** Ids a drag or a button carries: the selection when the card is in it, else the card alone. */
   const carry = (id: number) => (sel.includes(id) ? sel : [id]);
 
-  const onDragStart = (e: DragEvent, c: Card) => {
-    const ids = carry(c.databaseId);
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', ids.join(','));
-    if (!sel.includes(c.databaseId)) setSel([]);
+  const dragStart = (e: DragStartEvent) => {
+    const id = Number(e.active.id);
+    setDrag(colOf(id) || null);
+    setDragIds(carry(id));
+    if (!sel.includes(id)) setSel([]);
   };
-  const onDrop = (e: DragEvent, to: Col) => {
-    e.preventDefault();
+  const dragEnd = (e: DragEndEvent) => {
     setDrag(null);
-    const ids = e.dataTransfer
-      .getData('text/plain')
-      .split(',')
-      .map(Number)
-      .filter((x) => cards.has(x) && colOf(x) !== to);
-    if (ids.length) setMove({ ids, to });
+    // A drag ends with a click on the card under the pointer: swallow it so the card is not picked.
+    const stop = (ev: Event) => (ev.stopPropagation(), ev.preventDefault());
+    window.addEventListener('click', stop, true);
+    window.setTimeout(() => window.removeEventListener('click', stop, true), 60);
+    const to = e.over ? (String(e.over.id) as Col) : null;
+    const ids = to ? dragIds.filter((x) => cards.has(x) && colOf(x) !== to) : [];
+    setDragIds([]);
+    if (to && ids.length) setMove({ ids, to });
   };
 
   /** One-button next step of a card. */
@@ -344,10 +431,18 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
 
   const shown = narrow ? d.columns.filter((c) => c.key === tab) : d.columns;
   const isNew = (id: number) => fresh.some((f) => f.id === id);
+  // The cards get one stable object of actions (memo keeps a card still while the others change).
+  live.current = {
+    pick: (e, x, col) => pick(e, x, lists.current.get(col) ?? []),
+    toggle,
+    next: (x) => next(x)?.run(),
+    proxy: (id) => setProxyFor([id]),
+    hold: (id) => (setPicking(true), toggle(id)),
+  };
   const show = (f: Fresh) => {
     if (narrow) setTab(f.col);
     if (folded.includes(f.col)) fold(f.col);
-    window.setTimeout(() => document.getElementById('flxdn-bcard-' + f.id)?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }), 50);
+    window.setTimeout(() => scrollers.current.get(f.col)?.(f.id), 60);
   };
   const match = (x: Card, v: string) => {
     const n = v.trim().toLocaleLowerCase();
@@ -356,7 +451,7 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
   const selCols = Array.from(new Set(sel.map(colOf))).filter(Boolean) as Col[];
 
   return screen(
-    <div className={'flxdn-board' + (q.isFetching ? ' is-busy' : '') + (picking ? ' is-picking' : '')}>
+    <div ref={setRootEl} className={'flxdn-board' + (q.isPlaceholderData ? ' is-busy' : '') + (picking ? ' is-picking' : '') + (narrow ? ' is-narrow' : '')}>
       <form
         className="flxdn-bfilters"
         onSubmit={(e) => {
@@ -417,164 +512,127 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
         </div>
       ) : null}
 
-      <div className={narrow ? 'flxdn-bnarrow' : 'flxdn-bwide'}>
-      {narrow ? (
-        <div className="flxdn-btabs" role="tablist" aria-orientation="vertical">
-          {d.columns.map((c) => {
-            const n = fresh.filter((f) => f.col === c.key).length;
-            return (
-              <button key={c.key} type="button" role="tab" aria-selected={tab === c.key} className={'flxdn-btab flxdn-btab--' + c.key + (tab === c.key ? ' is-on' : '')} onClick={() => setTab(c.key as Col)}>
-                <i aria-hidden="true" />
-                <span>{c.label}</span>
-                <b>{c.count}</b>
-                {n ? <em title={t('Just arrived')}>+{n}</em> : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-
-      <div className="flxdn-bcols">
-        {shown.map((c) => {
-          const col = c.key as Col;
-          const from = drag;
-          const ok = from ? path(from, col) !== null && from !== col : false;
-          const drop = {
-            onDragOver: (e: DragEvent) => {
-              if (ok) e.preventDefault();
-            },
-            onDrop: (e: DragEvent) => onDrop(e, col),
-          };
-          const cls = 'flxdn-bcol flxdn-bcol--' + c.key + (from && from !== col ? (ok ? ' is-target' : ' is-blocked') : '');
-          if (!narrow && folded.includes(col)) {
-            const n = fresh.filter((f) => f.col === col).length;
-            return (
-              <section key={c.key} className={cls + ' is-folded'} {...drop} aria-label={c.label}>
-                <button type="button" className="flxdn-bcol__strip" onClick={() => fold(col)} title={t('Show the column')} aria-expanded="false">
-                  <span className="flxdn-count">{c.count}</span>
-                  {n ? <em>+{n}</em> : null}
+      <div ref={setWideEl} className={narrow ? 'flxdn-bnarrow' : 'flxdn-bwide'} style={fill ? { height: fill } : undefined}>
+        {narrow ? (
+          <div className="flxdn-btabs" role="tablist" aria-orientation="vertical">
+            {d.columns.map((c) => {
+              const n = fresh.filter((f) => f.col === c.key).length;
+              return (
+                <button key={c.key} type="button" role="tab" aria-selected={tab === c.key} className={'flxdn-btab flxdn-btab--' + c.key + (tab === c.key ? ' is-on' : '')} onClick={() => setTab(c.key as Col)}>
                   <i aria-hidden="true" />
-                  <span className="flxdn-bcol__vlabel">{c.label}</span>
+                  <span>{c.label}</span>
+                  <b>{c.count}</b>
+                  {n ? <em title={t('Just arrived')}>+{n}</em> : null}
                 </button>
-              </section>
-            );
-          }
-          const qv = colQ[col] ?? '';
-          const searching = colOpen === col || qv !== '';
-          const list = qv.trim() ? c.items.filter((x) => match(x, qv)) : c.items;
-          return (
-            <section key={c.key} className={cls} {...drop} aria-label={c.label}>
-              <header className="flxdn-bcol__head">
-                <h3>
-                  <i aria-hidden="true" /> {c.label} <span className="flxdn-count">{c.count}</span>
-                </h3>
-                <div className="flxdn-bcol__tools">
-                  <button type="button" className={'flxdn-bcol__tool' + (searching ? ' is-on' : '')} onClick={() => (searching ? (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' }))) : setColOpen(col))} title={t('Search in this column')} aria-label={t('Search in this column')}>
-                    <Ico name="search" />
-                  </button>
-                  {!narrow ? (
-                    <button type="button" className="flxdn-bcol__tool" onClick={() => fold(col)} title={t('Fold the column')} aria-label={t('Fold the column')} aria-expanded="true">
-                      ‹
+              );
+            })}
+          </div>
+        ) : null}
+
+        <DndContext sensors={sensors} onDragStart={dragStart} onDragEnd={dragEnd} onDragCancel={() => (setDrag(null), setDragIds([]))} autoScroll={{ threshold: { x: 0, y: 0.18 } }}>
+          <div className="flxdn-bcols">
+            {shown.map((c) => {
+              const col = c.key as Col;
+              const from = drag;
+              const ok = from ? path(from, col) !== null && from !== col : false;
+              const cls = 'flxdn-bcol flxdn-bcol--' + c.key + (from && from !== col ? (ok ? ' is-target' : ' is-blocked') : '');
+              if (!narrow && folded.includes(col)) {
+                const n = fresh.filter((f) => f.col === col).length;
+                return (
+                  <Zone key={c.key} col={col} ok={ok} className={cls + ' is-folded'} label={c.label}>
+                    <button type="button" className="flxdn-bcol__strip" onClick={() => fold(col)} title={t('Show the column')} aria-expanded="false">
+                      <span className="flxdn-count">{c.count}</span>
+                      {n ? <em>+{n}</em> : null}
+                      <i aria-hidden="true" />
+                      <span className="flxdn-bcol__vlabel">{c.label}</span>
                     </button>
-                  ) : null}
-                </div>
-                {searching ? (
-                  <input
-                    className="flxdn-bcol__search"
-                    type="search"
-                    autoFocus={colOpen === col}
-                    value={qv}
-                    onChange={(e) => setColQ((o) => ({ ...o, [col]: e.target.value }))}
-                    onKeyDown={(e) => e.key === 'Escape' && (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' })))}
-                    placeholder={t('Search in %s…', c.label)}
-                    aria-label={t('Search in this column')}
-                  />
-                ) : null}
-                {c.note ? <p className={'flxdn-bcol__note' + (c.noteTone ? ' is-' + c.noteTone : '')}>{c.note}</p> : null}
-              </header>
-              <div className="flxdn-bcol__list">
-                {list.map((x) => {
-                  const n = next(x);
-                  const on = sel.includes(x.databaseId);
-                  const age = now - x.since;
-                  const slow = col !== 'closed' && age > 86400;
-                  return (
-                    <article
-                      key={x.databaseId}
-                      id={'flxdn-bcard-' + x.databaseId}
-                      className={'flxdn-bcard' + (on ? ' is-sel' : '') + (x.late ? ' is-late' : '') + (isNew(x.databaseId) ? ' is-new' : '')}
-                      draggable={can && !narrow}
-                      onDragStart={(e) => {
-                        setDrag(col);
-                        onDragStart(e, x);
-                      }}
-                      onDragEnd={() => setDrag(null)}
-                      onClick={(e) => pick(e, x, list)}
-                      {...hold(can && narrow, () => {
-                        setPicking(true);
-                        toggle(x.databaseId);
-                      })}
-                    >
-                      <div className="flxdn-bcard__top">
-                        {can ? <Check checked={on} onChange={() => toggle(x.databaseId)} aria-label={x.code} /> : null}
-                        <Go className="flxdn-bcard__code" href={PAGE + '&item=' + x.databaseId}>
-                          {x.code}
-                        </Go>
-                        <span className="flxdn-bcard__opt">{x.option}</span>
-                      </div>
-                      <h4 className="flxdn-bcard__name">{x.beneficiary || x.donor || '—'}</h4>
-                      <p className="flxdn-bcard__sub">
-                        {[x.place ? '→ ' + x.place : x.donor && x.beneficiary && x.beneficiary !== x.donor ? t('Donor: %s', x.donor) : '', col === 'pre' || col === 'paid' ? x.amount : x.cost].filter(Boolean).join(' · ')}
-                      </p>
-                      <div className="flxdn-bcard__pills">
-                        {x.consentMissing ? <span className="flxdn-pill flxdn-pill--failed">⚠ {t('No proxy consent')}</span> : null}
-                        {x.pay && col === 'pre' ? <span className={'flxdn-pill flxdn-pill--' + x.pay.tone}>{x.pay.label}</span> : null}
-                        {col !== 'closed' ? (
-                          <span className={'flxdn-timer' + (x.late ? ' is-late' : slow ? ' is-slow' : '')} title={t('Time in this step')}>
-                            ⏱ {clock(age, (n, hms) => t('%1$dd %2$s', n, hms))}
-                          </span>
-                        ) : null}
-                        {x.target.date ? (
-                          <span className={'flxdn-pill ' + (x.target.state === 'late' ? 'flxdn-pill--failed' : x.target.state === 'window' ? 'flxdn-pill--pending' : 'flxdn-pill--muted')}>
-                            {x.target.state === 'late' ? t('Past target %s', x.target.date) : t('Target %s', x.target.date)}
-                          </span>
-                        ) : null}
-                        {x.files ? (
-                          <span className="flxdn-pill flxdn-pill--ok">
-                            {x.filesSent ? t('%1$d files · %2$d sent', x.files, x.filesSent) : t('%d files', x.files)}
-                          </span>
-                        ) : col === 'delivered' || col === 'closed' ? (
-                          <span className="flxdn-pill flxdn-pill--muted">{t('No file')}</span>
-                        ) : null}
-                      </div>
-                      {n ? (
-                        <div className="flxdn-bcard__foot">
-                          <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" disabled={mv.isPending || ap.isPending} onClick={n.run}>
-                            {n.label}
-                            {on && sel.length > 1 ? ' (' + sel.length + ')' : ''}
-                          </button>
-                        </div>
+                  </Zone>
+                );
+              }
+              const qv = colQ[col] ?? '';
+              const searching = colOpen === col || qv !== '';
+              const list = qv.trim() ? c.items.filter((x) => match(x, qv)) : c.items;
+              lists.current.set(col, list);
+              return (
+                <Zone key={c.key} col={col} ok={ok} className={cls} label={c.label}>
+                  <header className="flxdn-bcol__head">
+                    <h3>
+                      <i aria-hidden="true" /> {c.label} <span className="flxdn-count">{c.count}</span>
+                    </h3>
+                    <div className="flxdn-bcol__tools">
+                      <button type="button" className={'flxdn-bcol__tool' + (searching ? ' is-on' : '')} onClick={() => (searching ? (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' }))) : setColOpen(col))} title={t('Search in this column')} aria-label={t('Search in this column')}>
+                        <Ico name="search" />
+                      </button>
+                      {!narrow ? (
+                        <button type="button" className="flxdn-bcol__tool" onClick={() => fold(col)} title={t('Fold the column')} aria-label={t('Fold the column')} aria-expanded="true">
+                          ‹
+                        </button>
                       ) : null}
-                    </article>
-                  );
-                })}
-                {!list.length ? <p className="flxdn-bcol__empty">{from && ok ? t('Drop here') : qv.trim() ? (q.isFetching ? t('Searching…') : t('No match')) : t('Nothing here')}</p> : null}
-                {c.more ? (
-                  col === 'closed' ? (
-                    <Go className="flxdn-bcol__more" href={PAGE + '&view=list&status=delivered'}>
-                      {t('+ %d more in the list', c.more)}
-                    </Go>
-                  ) : (
-                    <button type="button" className="flxdn-bcol__more" onClick={() => setExpand((x) => [...x, c.key])}>
-                      {t('+ %d more', c.more)}
-                    </button>
-                  )
-                ) : null}
+                    </div>
+                    {searching ? (
+                      <input
+                        className="flxdn-bcol__search"
+                        type="search"
+                        autoFocus={colOpen === col}
+                        value={qv}
+                        onChange={(e) => setColQ((o) => ({ ...o, [col]: e.target.value }))}
+                        onKeyDown={(e) => e.key === 'Escape' && (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' })))}
+                        placeholder={t('Search in %s…', c.label)}
+                        aria-label={t('Search in this column')}
+                      />
+                    ) : null}
+                    {c.note ? <p className={'flxdn-bcol__note' + (c.noteTone ? ' is-' + c.noteTone : '')}>{c.note}</p> : null}
+                  </header>
+                  <ColumnList
+                    col={col}
+                    list={list}
+                    scrollers={scrollers.current}
+                    spare={sel.length > 0}
+                    card={(x) => (
+                      <BoardCard
+                        x={x}
+                        col={col}
+                        on={sel.includes(x.databaseId)}
+                        fresh={isNew(x.databaseId)}
+                        can={can}
+                        narrow={narrow}
+                        next={next(x)?.label ?? ''}
+                        busy={mv.isPending || ap.isPending}
+                        count={sel.includes(x.databaseId) ? sel.length : 0}
+                        skew={skew}
+                        api={api}
+                      />
+                    )}
+                  >
+                    {!list.length ? <p className="flxdn-bcol__empty">{from && ok ? t('Drop here') : qv.trim() ? (q.isFetching ? t('Searching…') : t('No match')) : t('Nothing here')}</p> : null}
+                    {c.more ? (
+                      col === 'closed' ? (
+                        <Go className="flxdn-bcol__more" href={PAGE + '&view=list&status=delivered'}>
+                          {t('+ %d more in the list', c.more)}
+                        </Go>
+                      ) : (
+                        <button type="button" className="flxdn-bcol__more" onClick={() => setExpand((x) => [...x, c.key])}>
+                          {t('+ %d more', c.more)}
+                        </button>
+                      )
+                    ) : null}
+                  </ColumnList>
+                </Zone>
+              );
+            })}
+          </div>
+          <DragOverlay dropAnimation={null}>
+            {dragIds.length && cards.get(dragIds[0]!) ? (
+              <div className="flxdn-bcard is-drag">
+                <div className="flxdn-bcard__top">
+                  <span className="flxdn-bcard__code">{cards.get(dragIds[0]!)!.code}</span>
+                  {dragIds.length > 1 ? <span className="flxdn-count">{dragIds.length}</span> : null}
+                </div>
+                <h4 className="flxdn-bcard__name">{cards.get(dragIds[0]!)!.beneficiary || cards.get(dragIds[0]!)!.donor || '—'}</h4>
               </div>
-            </section>
-          );
-        })}
-      </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
       </div>
 
       {sel.length ? (
@@ -588,6 +646,11 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
               {next(cards.get(sel[0]!)!)?.label}
             </button>
           ) : null}
+          {sel.some((id) => cards.get(id)?.consentMissing) ? (
+            <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setProxyFor(sel.filter((id) => cards.get(id)?.consentMissing))}>
+              {t('I took the proxy')}
+            </button>
+          ) : null}
           <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" onClick={() => setPicker(true)}>
             {t('Move…')}
           </button>
@@ -595,10 +658,131 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
       ) : null}
 
       {picker ? <Picker d={d} ids={sel} colOf={colOf} cards={cards} onClose={() => setPicker(false)} onPick={(to) => (setPicker(false), setMove({ ids: sel.filter((id) => colOf(id) !== to), to }))} /> : null}
-      {move ? <MoveForm d={d} move={move} cards={cards} busy={mv.isPending} onClose={() => !mv.isPending && setMove(null)} onSend={(input) => mv.mutate({ input })} /> : null}
+      {proxyFor ? (
+        <Modal title={tn('Proxy of %d item', 'Proxy of %d items', proxyFor.length, proxyFor.length)} onClose={() => setProxyFor(null)}>
+          <ProxyLater ids={proxyFor} onCancel={() => setProxyFor(null)} onSaved={() => (setProxyFor(null), refresh())} />
+        </Modal>
+      ) : null}
+      {move ? <MoveForm d={d} move={move} cards={cards} busy={mv.isPending} onClose={() => !mv.isPending && setMove(null)} onRefresh={refresh} onSend={(input) => mv.mutate({ input })} /> : null}
     </div>
   );
 }
+
+type CardApi = {
+  pick: (e: MouseEvent, x: Card, col: Col) => void;
+  toggle: (id: number) => void;
+  next: (x: Card) => void;
+  proxy: (id: number) => void;
+  hold: (id: number) => void;
+};
+
+/** A column as a drop target (dnd-kit); a column the dragged cards cannot go to takes no drop. */
+function Zone({ col, ok, className, label, children }: { col: Col; ok: boolean; className: string; label: string; children: ReactNode }) {
+  const { setNodeRef } = useDroppable({ id: col, disabled: !ok });
+  return (
+    <section ref={setNodeRef} className={className} aria-label={label}>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * The cards of a column, scrolling on their own: only the ones in view (and a few around) are in the page.
+ * Heights are measured as the cards render, so cards with more pills take their real room.
+ */
+function ColumnList({ col, list, card, scrollers, spare, children }: { col: Col; list: Card[]; card: (x: Card) => ReactNode; scrollers: Map<Col, (id: number) => void>; spare: boolean; children?: ReactNode }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const v = useVirtualizer({
+    count: list.length,
+    getScrollElement: () => box.current,
+    estimateSize: () => 132,
+    overscan: 6,
+    gap: 8,
+    getItemKey: (i) => list[i]!.databaseId,
+  });
+  const ref = useRef(list);
+  ref.current = list;
+  useEffect(() => {
+    scrollers.set(col, (id) => {
+      const i = ref.current.findIndex((x) => x.databaseId === id);
+      if (i >= 0) v.scrollToIndex(i, { align: 'center' });
+    });
+    return () => void scrollers.delete(col);
+  }, [col, scrollers, v]);
+  return (
+    <div className="flxdn-bcol__list" ref={box}>
+      <div className="flxdn-bvlist" style={{ height: v.getTotalSize() }}>
+        {v.getVirtualItems().map((r) => (
+          <div key={r.key} data-index={r.index} ref={v.measureElement} className="flxdn-bvrow" style={{ transform: 'translateY(' + r.start + 'px)' }}>
+            {card(list[r.index]!)}
+          </div>
+        ))}
+      </div>
+      {children}
+      {spare ? <div className="flxdn-bcol__spare" aria-hidden="true" /> : null}
+    </div>
+  );
+}
+
+/** One card; memoised (the query keeps unchanged cards identical), its timer ticks on its own. */
+const BoardCard = memo(function BoardCard({ x, col, on, fresh, can, narrow, next, busy, count, skew, api }: { x: Card; col: Col; on: boolean; fresh: boolean; can: boolean; narrow: boolean; next: string; busy: boolean; count: number; skew: number; api: CardApi }) {
+  const { t } = useDonate();
+  const drag = can && !narrow;
+  const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: x.databaseId, disabled: !drag });
+  return (
+    <article
+      ref={setNodeRef}
+      id={'flxdn-bcard-' + x.databaseId}
+      className={'flxdn-bcard' + (on ? ' is-sel' : '') + (x.late ? ' is-late' : '') + (fresh ? ' is-new' : '') + (drag ? ' is-grab' : '') + (isDragging ? ' is-dragging' : '')}
+      onClick={(e) => api.pick(e, x, col)}
+      {...(drag ? { ...listeners, ...attributes, role: undefined, tabIndex: undefined } : {})}
+      {...hold(can && narrow, () => api.hold(x.databaseId))}
+    >
+      <div className="flxdn-bcard__top">
+        {can ? <Check checked={on} onChange={() => api.toggle(x.databaseId)} aria-label={x.code} /> : null}
+        <Go className="flxdn-bcard__code" href={PAGE + '&item=' + x.databaseId}>
+          {x.code}
+        </Go>
+        <span className="flxdn-bcard__opt">{x.option}</span>
+      </div>
+      <h4 className="flxdn-bcard__name">{x.beneficiary || x.donor || '—'}</h4>
+      <p className="flxdn-bcard__sub">
+        {[x.place ? '→ ' + x.place : x.donor && x.beneficiary && x.beneficiary !== x.donor ? t('Donor: %s', x.donor) : '', col === 'pre' || col === 'paid' ? x.amount : x.cost].filter(Boolean).join(' · ')}
+      </p>
+      <div className="flxdn-bcard__pills">
+        {x.consentMissing ? (
+          can ? (
+            <button type="button" className="flxdn-pill flxdn-pill--failed flxdn-pill--btn" title={t('I took the proxy')} onClick={() => api.proxy(x.databaseId)}>
+              ⚠ {t('No proxy consent')}
+            </button>
+          ) : (
+            <span className="flxdn-pill flxdn-pill--failed">⚠ {t('No proxy consent')}</span>
+          )
+        ) : null}
+        {x.pay && col === 'pre' ? <span className={'flxdn-pill flxdn-pill--' + x.pay.tone}>{x.pay.label}</span> : null}
+        {col !== 'closed' ? <Timer since={x.since} skew={skew} late={!!x.late} /> : null}
+        {x.target.date ? (
+          <span className={'flxdn-pill ' + (x.target.state === 'late' ? 'flxdn-pill--failed' : x.target.state === 'window' ? 'flxdn-pill--pending' : 'flxdn-pill--muted')}>
+            {x.target.state === 'late' ? t('Past target %s', x.target.date) : t('Target %s', x.target.date)}
+          </span>
+        ) : null}
+        {x.files ? (
+          <span className="flxdn-pill flxdn-pill--ok">{x.filesSent ? t('%1$d files · %2$d sent', x.files, x.filesSent) : t('%d files', x.files)}</span>
+        ) : col === 'delivered' || col === 'closed' ? (
+          <span className="flxdn-pill flxdn-pill--muted">{t('No file')}</span>
+        ) : null}
+      </div>
+      {next ? (
+        <div className="flxdn-bcard__foot">
+          <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" disabled={busy} onClick={() => api.next(x)}>
+            {next}
+            {count > 1 ? ' (' + count + ')' : ''}
+          </button>
+        </div>
+      ) : null}
+    </article>
+  );
+});
 
 /** Press and hold (touch) for 450 ms: starts selecting on phones. */
 function hold(on: boolean, fire: () => void) {
@@ -677,6 +861,7 @@ function MoveForm({
   cards,
   busy,
   onClose,
+  onRefresh,
   onSend,
 }: {
   d: B;
@@ -684,6 +869,7 @@ function MoveForm({
   cards: Map<number, Card>;
   busy: boolean;
   onClose: () => void;
+  onRefresh: () => void;
   onSend: (input: { ids: number[]; to: string; place?: string; targetDate?: string; note?: string; cost?: number; costCurrency?: string }) => void;
 }) {
   const { t, tn } = useDonate();
@@ -701,6 +887,7 @@ function MoveForm({
   const [note, setNote] = useState('');
   const [reason, setReason] = useState('');
   const missing = items.filter((x) => x.consentMissing).length;
+  const [taking, setTaking] = useState(false);
   const assign = steps.includes('assign');
   const reasons = [t('Partner will change'), t('Wrong record'), t('Other')];
   // The agreed price of a partner for the items' type (one type selected); a different one can be typed.
@@ -741,9 +928,18 @@ function MoveForm({
           {steps.length > 1 ? ' · ' + steps.map(label).join(' → ') : ''}
         </p>
         {missing && assign && d.consentLock ? (
-          <p className="flxdn-notice flxdn-notice--warn">
-            {tn('%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.', '%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.', missing, missing)}
-          </p>
+          taking ? (
+            <ProxyLater ids={items.filter((x) => x.consentMissing).map((x) => x.databaseId)} onCancel={() => setTaking(false)} onSaved={() => (setTaking(false), onRefresh())} />
+          ) : (
+            <p className="flxdn-notice flxdn-notice--warn flxdn-plater__ask">
+              <span>{tn('%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.', '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.', missing, missing)}</span>
+              {d.canEdit ? (
+                <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setTaking(true)}>
+                  {t('I took the proxy')}
+                </button>
+              ) : null}
+            </p>
+          )
         ) : null}
         {assign ? (
           <>

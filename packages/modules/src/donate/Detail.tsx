@@ -25,6 +25,7 @@ import type { FlxDonateDetailQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Modal, sanitizeHtml, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
+import { ProxyLater } from './ProxyLater';
 
 type D = NonNullable<FlxDonateDetailQuery['flxDonationDetail']>;
 type Fact = D['hero'][number];
@@ -724,6 +725,7 @@ function PaymentCard({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: 
   const done = useDone();
   const p = d.payment;
   const [refund, setRefund] = useState(false);
+  const [proxy, setProxy] = useState(false);
   const certs = useFlxMutation(FlxDonationCertificates, { onSuccess: (r) => done.ok(r.flxDonationCertificates), onError: done.fail, onSettled: () => setAsk(null) });
   const money = islands.some((i) => i.id === 'money');
   const menu = p.menu;
@@ -779,6 +781,20 @@ function PaymentCard({ d, islands, setAsk }: { d: D; islands: Island[]; setAsk: 
           </div>
         ))}
       </dl>
+      {p.proxyMissing && p.canProxy ? (
+        <div className="flxdn-paycard__row">
+          {proxy ? (
+            <ProxyLater donationId={d.databaseId} onCancel={() => setProxy(false)} onSaved={() => (setProxy(false), done.ok({}))} />
+          ) : (
+            <p className="flxdn-notice flxdn-notice--warn flxdn-plater__ask">
+              <span>{t('The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.')}</span>
+              <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setProxy(true)}>
+                {t('I took the proxy')}
+              </button>
+            </p>
+          )}
+        </div>
+      ) : null}
       {p.certificates.length ? (
         <div className="flxdn-paycard__row">
           <h3 className="flxdn-paycard__h">{p.certificates.length > 1 ? t('Certificates') : t('Certificate')}</h3>

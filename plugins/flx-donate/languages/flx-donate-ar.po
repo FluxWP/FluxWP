@@ -6532,3 +6532,69 @@ msgstr[2] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (�
 msgstr[3] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
 msgstr[4] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
 msgstr[5] "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
+
+msgid "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban."
+msgstr "لا يوجد نص توكيل بعد. احفظه من الإعدادات › Kurban."
+
+msgid "The proxy was already recorded."
+msgstr "التوكيل مسجّل بالفعل."
+
+msgid "given later (%s)"
+msgstr "أُعطي لاحقًا (%s)"
+
+msgid "given later"
+msgstr "أُعطي لاحقًا"
+
+msgid "Not given yet"
+msgstr "لم يُعطَ بعد"
+
+msgid "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor."
+msgstr "ليس بعد؟ احفظ دونه: يُفتح السجل ويُضاف التوكيل لاحقًا من اللوحة أو صفحة التبرع، أو يسأل مساعد واتساب المتبرع."
+
+msgid "By phone"
+msgstr "عبر الهاتف"
+
+msgid "Face to face"
+msgstr "وجهًا لوجه"
+
+msgid "On WhatsApp"
+msgstr "عبر واتساب"
+
+msgid "How"
+msgstr "كيف"
+
+msgid "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it."
+msgstr "هل أعطى المتبرع التوكيل بعد فتح السجل؟ اذكر كيف أخذته."
+
+msgid "I took the proxy"
+msgstr "أخذت التوكيل"
+
+msgid "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it."
+msgstr "لم يُعطَ التوكيل بعد. لا يمكن إرسال السجلات إلى شريك بدونه."
+
+msgid "The proxy is recorded on %d donation."
+msgid_plural "The proxy is recorded on %d donations."
+msgstr[0] "سُجّل التوكيل على %d تبرعات."
+msgstr[1] "سُجّل التوكيل على %d تبرعات."
+msgstr[2] "سُجّل التوكيل على %d تبرعات."
+msgstr[3] "سُجّل التوكيل على %d تبرعات."
+msgstr[4] "سُجّل التوكيل على %d تبرعات."
+msgstr[5] "سُجّل التوكيل على %d تبرعات."
+
+msgid "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded."
+msgid_plural "%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded."
+msgstr[0] "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل."
+msgstr[1] "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل."
+msgstr[2] "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل."
+msgstr[3] "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل."
+msgstr[4] "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل."
+msgstr[5] "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل."
+
+msgid "Proxy of %d item"
+msgid_plural "Proxy of %d items"
+msgstr[0] "توكيل %d سجلات"
+msgstr[1] "توكيل %d سجلات"
+msgstr[2] "توكيل %d سجلات"
+msgstr[3] "توكيل %d سجلات"
+msgstr[4] "توكيل %d سجلات"
+msgstr[5] "توكيل %d سجلات"

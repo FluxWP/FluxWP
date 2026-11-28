@@ -6385,3 +6385,60 @@ msgid_plural "%d items have no video or file: they are completed without one (th
 msgstr[0] "%d записей без видео или файла: завершаются без него (отмечается в истории)."
 msgstr[1] "%d записей без видео или файла: завершаются без него (отмечается в истории)."
 msgstr[2] "%d записей без видео или файла: завершаются без него (отмечается в истории)."
+
+msgid "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban."
+msgstr "Текста доверенности пока нет. Сохраните его в Настройки › Kurban."
+
+msgid "The proxy was already recorded."
+msgstr "Доверенность уже записана."
+
+msgid "given later (%s)"
+msgstr "дана позже (%s)"
+
+msgid "given later"
+msgstr "дана позже"
+
+msgid "Not given yet"
+msgstr "Ещё не дана"
+
+msgid "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor."
+msgstr "Ещё нет? Сохраните без отметки: запись откроется, доверенность добавят позже на доске или странице пожертвования, либо ассистент WhatsApp спросит жертвователя."
+
+msgid "By phone"
+msgstr "По телефону"
+
+msgid "Face to face"
+msgstr "Лично"
+
+msgid "On WhatsApp"
+msgstr "В WhatsApp"
+
+msgid "How"
+msgstr "Как"
+
+msgid "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it."
+msgstr "Жертвователь дал доверенность после открытия записи? Укажите, как вы её получили."
+
+msgid "I took the proxy"
+msgstr "Доверенность получена"
+
+msgid "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it."
+msgstr "Доверенность ещё не дана. Без неё записи нельзя передать партнёру."
+
+msgid "The proxy is recorded on %d donation."
+msgid_plural "The proxy is recorded on %d donations."
+msgstr[0] "Доверенность записана для %d пожертвований."
+msgstr[1] "Доверенность записана для %d пожертвований."
+msgstr[2] "Доверенность записана для %d пожертвований."
+
+msgid "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded."
+msgid_plural "%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded."
+msgstr[0] "%d записей без доверенности: остаются на месте, пока она не записана."
+msgstr[1] "%d записей без доверенности: остаются на месте, пока она не записана."
+msgstr[2] "%d записей без доверенности: остаются на месте, пока она не записана."
+
+msgid "Proxy of %d item"
+msgid_plural "Proxy of %d items"
+msgstr[0] "Доверенность для %d записей"
+msgstr[1] "Доверенность для %d записей"
+msgstr[2] "Доверенность для %d записей"

@@ -6283,3 +6283,54 @@ msgstr[0] "%d 条记录尚无委托：保持原位。委托在登记时获取。
 msgid "%d item has no video or file: it is completed without one (the history says so)."
 msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
 msgstr[0] "%d 条记录没有视频或文件：将在无文件情况下完成（记入历史）。"
+
+msgid "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban."
+msgstr "尚无委托文本。请在 设置 › Kurban 中保存。"
+
+msgid "The proxy was already recorded."
+msgstr "委托已记录。"
+
+msgid "given later (%s)"
+msgstr "后补 (%s)"
+
+msgid "given later"
+msgstr "后补"
+
+msgid "Not given yet"
+msgstr "尚未授予"
+
+msgid "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor."
+msgstr "还没有？不勾选即可保存：记录会创建，委托之后可在看板或捐赠页面补充，或由 WhatsApp 助手询问捐赠者。"
+
+msgid "By phone"
+msgstr "电话"
+
+msgid "Face to face"
+msgstr "当面"
+
+msgid "On WhatsApp"
+msgstr "通过 WhatsApp"
+
+msgid "How"
+msgstr "方式"
+
+msgid "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it."
+msgstr "捐赠者在登记后才授予委托？请选择获取方式。"
+
+msgid "I took the proxy"
+msgstr "已获取委托"
+
+msgid "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it."
+msgstr "尚未授予委托。没有委托，记录无法发送给合作方。"
+
+msgid "The proxy is recorded on %d donation."
+msgid_plural "The proxy is recorded on %d donations."
+msgstr[0] "已为 %d 笔捐赠记录委托。"
+
+msgid "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded."
+msgid_plural "%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded."
+msgstr[0] "%d 条记录尚无委托：记录委托前保持原位。"
+
+msgid "Proxy of %d item"
+msgid_plural "Proxy of %d items"
+msgstr[0] "%d 条记录的委托"

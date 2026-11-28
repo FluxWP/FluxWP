@@ -18,7 +18,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXB_DIR . 'graphql/p
 		$GLOBALS['flxb_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 71, count( $GLOBALS['flxb_ops'] ), 'Flux Donate ships 71 persisted operations' );
+flxt_same( 72, count( $GLOBALS['flxb_ops'] ), 'Flux Donate ships 72 persisted operations' );
 
 /**
  * @param array<string,mixed> $vars Variables.
@@ -922,8 +922,19 @@ $r = flxb_t_op( 'FlxDonationAdd', array( 'input' => $ain ), $staff_a );
 flxt_ok( null !== flxt_code( $r ), 'add: staff is refused' );
 $r = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'amount' => 0 ) + $ain ), $admin );
 flxt_ok( ! empty( $r['data']['flxDonationAdd']['errors'] ) && null === $r['data']['flxDonationAdd']['databaseId'], 'add: no amount is refused' );
-$r = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'typeId' => (int) $open, 'optionKey' => 'one', 'quantity' => 2 ) + $ain ), $admin );
-flxt_ok( ! empty( $r['data']['flxDonationAdd']['errors'] ), 'add: a proxy type without the consent is refused' );
+// 2.49.0: a proxy type opens without the proxy; staff records it later.
+$r   = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'typeId' => (int) $open, 'optionKey' => 'one', 'quantity' => 2 ) + $ain ), $admin );
+$nop = (int) ( $r['data']['flxDonationAdd']['databaseId'] ?? 0 );
+flxt_ok( $nop > 0 && empty( $r['data']['flxDonationAdd']['errors'] ) && flxb_proxy_missing( $nop ), 'add: a proxy type opens without the consent, the proxy is missing', $r );
+$r = flxb_t_op( 'FlxDonateDetail', array( 'id' => $nop ), $admin );
+flxt_ok( true === ( $r['data']['flxDonationDetail']['payment']['proxyMissing'] ?? null ) && true === ( $r['data']['flxDonationDetail']['payment']['canProxy'] ?? null ), 'detail: the missing proxy is shown with the action', $r['data']['flxDonationDetail']['payment'] ?? $r );
+$r = flxb_t_op( 'FlxDonationTrackConsent', array( 'donationId' => $nop, 'how' => 'by phone' ), $staff_a );
+flxt_ok( null !== flxt_code( $r ) && flxb_proxy_missing( $nop ), 'proxy later: staff without tracking rights is refused' );
+$r  = flxb_t_op( 'FlxDonationTrackConsent', array( 'donationId' => $nop, 'how' => 'by phone' ), $admin );
+$pc = FLXB_Donations::meta( (array) FLXB_Donations::get( $nop ) )['proxy_consent'] ?? array();
+flxt_ok( ! flxb_proxy_missing( $nop ) && 'staff' === ( $pc['source'] ?? '' ) && ! empty( $pc['later'] ) && 'by phone' === ( $pc['how'] ?? '' ) && $admin === (int) ( $pc['staff'] ?? 0 ), 'proxy later: recorded by staff with how', $pc );
+$api = flxb_proxy_consent_add( $nop, array( 'source' => 'flx-chat' ) );
+flxt_ok( true === $api && 'staff' === ( FLXB_Donations::meta( (array) FLXB_Donations::get( $nop ) )['proxy_consent']['source'] ?? '' ), 'proxy later: a second consent keeps the first' );
 $r = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'typeId' => (int) $open, 'optionKey' => 'one', 'quantity' => 2, 'proxyConsent' => true, 'unitPrice' => 80 ) + $ain ), $admin );
 flxt_ok( ! empty( $r['data']['flxDonationAdd']['errors'] ), 'add: a different unit price without a reason is refused' );
 $r   = flxb_t_op( 'FlxDonationAdd', array( 'input' => $ain ), $admin );

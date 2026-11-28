@@ -6280,3 +6280,54 @@ msgstr[0] "%d 件はまだ委任がありません。そのまま残ります。
 msgid "%d item has no video or file: it is completed without one (the history says so)."
 msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
 msgstr[0] "%d 件は動画・ファイルなし：なしで完了します（履歴に残ります）。"
+
+msgid "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban."
+msgstr "委任文がまだありません。設定 › Kurban で保存してください。"
+
+msgid "The proxy was already recorded."
+msgstr "委任はすでに記録されています。"
+
+msgid "given later (%s)"
+msgstr "後から付与 (%s)"
+
+msgid "given later"
+msgstr "後から付与"
+
+msgid "Not given yet"
+msgstr "未付与"
+
+msgid "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor."
+msgstr "まだですか？チェックせずに保存すると記録が作成され、委任は後でボードや寄付ページから追加するか、WhatsApp アシスタントが寄付者に確認します。"
+
+msgid "By phone"
+msgstr "電話で"
+
+msgid "Face to face"
+msgstr "対面で"
+
+msgid "On WhatsApp"
+msgstr "WhatsApp で"
+
+msgid "How"
+msgstr "方法"
+
+msgid "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it."
+msgstr "寄付者は記録作成後に委任しましたか？受け取った方法を選んでください。"
+
+msgid "I took the proxy"
+msgstr "委任を受け取った"
+
+msgid "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it."
+msgstr "委任がまだありません。委任なしでは実施先へ送れません。"
+
+msgid "The proxy is recorded on %d donation."
+msgid_plural "The proxy is recorded on %d donations."
+msgstr[0] "%d 件の寄付に委任を記録しました。"
+
+msgid "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded."
+msgid_plural "%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded."
+msgstr[0] "%d 件は委任がありません。委任が記録されるまでそのまま残ります。"
+
+msgid "Proxy of %d item"
+msgid_plural "Proxy of %d items"
+msgstr[0] "%d 件の委任"

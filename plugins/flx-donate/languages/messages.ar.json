@@ -2080,6 +2080,22 @@
     "The proxy is given and the item is marked as forwarded to %s.": "يُمنح التوكيل ويُعلَّم السجل كمُحال إلى %s.",
     "Enter a valid price and currency.": "أدخل سعرًا وعملة صالحين.",
     "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.\u0000%d سجلات بلا توكيل بعد: تبقى مكانها. يؤخذ التوكيل عند التسجيل.",
-    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل)."
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).\u0000%d سجلات بلا فيديو أو ملف: تُكمل بدونه (يُسجَّل في السجل).",
+    "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban.": "لا يوجد نص توكيل بعد. احفظه من الإعدادات › Kurban.",
+    "The proxy was already recorded.": "التوكيل مسجّل بالفعل.",
+    "given later (%s)": "أُعطي لاحقًا (%s)",
+    "given later": "أُعطي لاحقًا",
+    "Not given yet": "لم يُعطَ بعد",
+    "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor.": "ليس بعد؟ احفظ دونه: يُفتح السجل ويُضاف التوكيل لاحقًا من اللوحة أو صفحة التبرع، أو يسأل مساعد واتساب المتبرع.",
+    "By phone": "عبر الهاتف",
+    "Face to face": "وجهًا لوجه",
+    "On WhatsApp": "عبر واتساب",
+    "How": "كيف",
+    "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it.": "هل أعطى المتبرع التوكيل بعد فتح السجل؟ اذكر كيف أخذته.",
+    "I took the proxy": "أخذت التوكيل",
+    "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "لم يُعطَ التوكيل بعد. لا يمكن إرسال السجلات إلى شريك بدونه.",
+    "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.\u0000سُجّل التوكيل على %d تبرعات.",
+    "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.\u0000%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.",
+    "Proxy of %d item\u0000Proxy of %d items": "توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات\u0000توكيل %d سجلات"
   }
 }

@@ -639,7 +639,16 @@ final class FLXB_Admin_Detail_Service {
 		$pc = self::arr( $meta['proxy_consent'] ?? null );
 		if ( ! empty( $pc['version'] ) ) {
 			/* translators: 1: version, 2: date */
-			$facts[] = self::fact( __( 'Proxy consent', 'flx-donate' ), sprintf( __( 'version %1$s · %2$s', 'flx-donate' ), number_format_i18n( self::i( $pc['version'] ) ), self::date( self::s( $pc['accepted_at'] ?? '' ) ) ) );
+			$txt = sprintf( __( 'version %1$s · %2$s', 'flx-donate' ), number_format_i18n( self::i( $pc['version'] ) ), self::date( self::s( $pc['accepted_at'] ?? '' ) ) );
+			if ( ! empty( $pc['later'] ) ) {
+				$by  = self::i( $pc['staff'] ?? 0 ) ? self::user_name( self::i( $pc['staff'] ) ) : ( 'flx-chat' === self::s( $pc['source'] ?? '' ) ? __( 'WhatsApp', 'flx-donate' ) : '' );
+				$who = implode( ', ', array_filter( array( $by, self::s( $pc['how'] ?? '' ) ) ) );
+				/* translators: %s: who took it and how */
+				$txt .= ' · ' . ( '' !== $who ? sprintf( __( 'given later (%s)', 'flx-donate' ), $who ) : __( 'given later', 'flx-donate' ) );
+			}
+			$facts[] = self::fact( __( 'Proxy consent', 'flx-donate' ), $txt );
+		} elseif ( flxb_proxy_missing( $d ) ) {
+			$facts[] = self::fact( __( 'Proxy consent', 'flx-donate' ), __( 'Not given yet', 'flx-donate' ), 'strong' );
 		}
 		if ( ! empty( $meta['created_by'] ) ) {
 			$facts[] = self::fact( __( 'Entered by', 'flx-donate' ), self::user_name( self::i( $meta['created_by'] ) ) );
@@ -686,6 +695,8 @@ final class FLXB_Admin_Detail_Service {
 			'tone'             => self::tone( self::s( $st[0] ?? '' ) ),
 			'facts'            => $facts,
 			'certificates'     => $certs,
+			'proxyMissing'     => flxb_proxy_missing( $d ),
+			'canProxy'         => (bool) FLXB_Track::can(),
 			'canCertificates'  => (bool) ( $certs && self::i( $d['wc_order_id'] ?? 0 ) && current_user_can( 'edit_shop_orders' ) && class_exists( 'FLXB_WC_Certificates' ) && in_array( $d['status'], FLXB_Donations::PAID, true ) ),
 			'note'             => self::s( $meta['note'] ?? '' ),
 			'menu'             => $menu,

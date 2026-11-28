@@ -6334,3 +6334,57 @@ msgid "%d item has no video or file: it is completed without one (the history sa
 msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
 msgstr[0] "%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique)."
 msgstr[1] "%d éléments sans vidéo ni fichier : ils sont terminés sans (noté dans l'historique)."
+
+msgid "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban."
+msgstr "Il n'y a pas encore de texte de procuration. Enregistrez-en un dans Réglages › Kurban."
+
+msgid "The proxy was already recorded."
+msgstr "La procuration était déjà enregistrée."
+
+msgid "given later (%s)"
+msgstr "donnée plus tard (%s)"
+
+msgid "given later"
+msgstr "donnée plus tard"
+
+msgid "Not given yet"
+msgstr "Pas encore donnée"
+
+msgid "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor."
+msgstr "Pas encore ? Enregistrez sans : l'élément est créé et la procuration ajoutée plus tard sur le tableau ou la page du don, ou l'assistant WhatsApp la demande au donateur."
+
+msgid "By phone"
+msgstr "Par téléphone"
+
+msgid "Face to face"
+msgstr "En personne"
+
+msgid "On WhatsApp"
+msgstr "Sur WhatsApp"
+
+msgid "How"
+msgstr "Comment"
+
+msgid "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it."
+msgstr "Le donateur a donné la procuration après l'enregistrement ? Indiquez comment."
+
+msgid "I took the proxy"
+msgstr "J'ai pris la procuration"
+
+msgid "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it."
+msgstr "La procuration n'est pas encore donnée. Sans elle, les éléments ne peuvent pas aller à un partenaire."
+
+msgid "The proxy is recorded on %d donation."
+msgid_plural "The proxy is recorded on %d donations."
+msgstr[0] "Procuration enregistrée sur %d don."
+msgstr[1] "Procuration enregistrée sur %d dons."
+
+msgid "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded."
+msgid_plural "%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded."
+msgstr[0] "%d élément sans procuration : il reste en place jusqu’à son enregistrement."
+msgstr[1] "%d éléments sans procuration : ils restent en place jusqu'à son enregistrement."
+
+msgid "Proxy of %d item"
+msgid_plural "Proxy of %d items"
+msgstr[0] "Procuration de %d élément"
+msgstr[1] "Procuration de %d éléments"

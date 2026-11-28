@@ -429,6 +429,23 @@ flx_gql_mutation(
 );
 
 flx_gql_mutation(
+	'flxDonationTrackConsent',
+	flxb_gql_track_mutation(
+		__( 'Records the donor\'s proxy (vekâlet) taken after the record was opened (phone, face to face, WhatsApp).', 'flx-donate' ),
+		array(
+			'ids'        => array( '[Int!]', __( 'Items.', 'flx-donate' ) ),
+			'donationId' => array( 'Int', __( 'Or a donation.', 'flx-donate' ) ),
+			'how'        => array( 'String', __( 'How it was taken, for the history.', 'flx-donate' ) ),
+		),
+		static fn( array $in ) => FLXB_Admin_Track_Service::consent(
+			array_values( array_map( 'flxb_gql_int', is_array( $in['ids'] ?? null ) ? $in['ids'] : array() ) ),
+			max( 0, flxb_gql_int( $in['donationId'] ?? 0 ) ),
+			flxb_gql_str( $in['how'] ?? '' )
+		)
+	)
+);
+
+flx_gql_mutation(
 	'flxDonationTrackEdit',
 	flxb_gql_track_mutation(
 		__( 'Saves who an item is on behalf of, the owner phone and the target date.', 'flx-donate' ),

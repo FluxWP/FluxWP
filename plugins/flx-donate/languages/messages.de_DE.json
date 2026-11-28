@@ -2082,6 +2082,22 @@
     "The proxy is given and the item is marked as forwarded to %s.": "Die Vollmacht wird erteilt und der Eintrag als an %s weitergeleitet markiert.",
     "Enter a valid price and currency.": "Geben Sie einen gültigen Preis und eine Währung ein.",
     "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded.\u0000%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded.": "%d Einträge ohne Vollmacht: Sie bleiben, wo sie sind. Die Vollmacht wird bei der Erfassung eingeholt.\u0000%d Einträge ohne Vollmacht: Sie bleiben, wo sie sind. Die Vollmacht wird bei der Erfassung eingeholt.",
-    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d Einträge ohne Video oder Datei: Sie werden ohne abgeschlossen (im Verlauf vermerkt).\u0000%d Einträge ohne Video oder Datei: Sie werden ohne abgeschlossen (im Verlauf vermerkt)."
+    "%d item has no video or file: it is completed without one (the history says so).\u0000%d items have no video or file: they are completed without one (the history says so).": "%d Einträge ohne Video oder Datei: Sie werden ohne abgeschlossen (im Verlauf vermerkt).\u0000%d Einträge ohne Video oder Datei: Sie werden ohne abgeschlossen (im Verlauf vermerkt).",
+    "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban.": "Es gibt noch keinen Vollmachtstext. Speichern Sie einen unter Einstellungen › Kurban.",
+    "The proxy was already recorded.": "Die Vollmacht ist bereits erfasst.",
+    "given later (%s)": "später erteilt (%s)",
+    "given later": "später erteilt",
+    "Not given yet": "Noch nicht erteilt",
+    "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor.": "Noch nicht? Ohne speichern: Der Eintrag wird angelegt, die Vollmacht später auf der Tafel oder der Spendenseite ergänzt, oder der WhatsApp-Assistent fragt den Spender.",
+    "By phone": "Telefonisch",
+    "Face to face": "Persönlich",
+    "On WhatsApp": "Über WhatsApp",
+    "How": "Wie",
+    "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it.": "Hat der Spender die Vollmacht nach der Erfassung erteilt? Geben Sie an, wie.",
+    "I took the proxy": "Vollmacht erhalten",
+    "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it.": "Die Vollmacht ist noch nicht erteilt. Ohne sie gehen keine Einträge an einen Partner.",
+    "The proxy is recorded on %d donation.\u0000The proxy is recorded on %d donations.": "Vollmacht bei %d Spende erfasst.\u0000Vollmacht bei %d Spenden erfasst.",
+    "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.\u0000%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.": "%d Eintrag ohne Vollmacht: Er bleibt, bis die Vollmacht erfasst ist.\u0000%d Einträge ohne Vollmacht: Sie bleiben, bis die Vollmacht erfasst ist.",
+    "Proxy of %d item\u0000Proxy of %d items": "Vollmacht für %d Eintrag\u0000Vollmacht für %d Einträge"
   }
 }

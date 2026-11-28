@@ -169,6 +169,7 @@ function flxc_bot_info_rule( $tools = null ) {
 		'create_donation'    => 'Kişi onaylayınca bağış kaydı ve ödeme linki',
 		'payment_link'       => 'Ödeme linkini yeniden göndermek / yöntemi değiştirmek',
 		'cancel_donation'    => 'Ödenmemiş bağışı iptal etmek (onay sorusunu sistem gönderir)',
+		'give_proxy'         => 'Kurban vekâletini kayıttan sonra almak (metni sistem gönderir)',
 		'my_records'         => 'Kişinin kendi bağış, fidan ve sertifika kayıtları',
 		'certificate_resend' => 'Sertifikayı yeniden göndermek',
 		'receipt_check'      => 'Dekont daha önce yüklenmiş mi (dekont no ile)',

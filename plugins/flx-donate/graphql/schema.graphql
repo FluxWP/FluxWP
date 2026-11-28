@@ -1793,6 +1793,8 @@ type FlxDonationPartnerSettlement {
 type FlxDonationPaymentCard {
   """May make and send the certificates again."""
   canCertificates: Boolean!
+  """May record a proxy taken later."""
+  canProxy: Boolean!
   """Certificates."""
   certificates: [FlxDonationCertificate!]!
   """Facts."""
@@ -1803,6 +1805,10 @@ type FlxDonationPaymentCard {
   menu: FlxDonationMenu
   """Note."""
   note: String!
+  """
+  The type needs the donor&#039;s proxy (vekâlet) and it is not recorded yet.
+  """
+  proxyMissing: Boolean!
   """Recurring."""
   recurring: Boolean!
   """Status."""
@@ -2725,6 +2731,34 @@ type FlxDonationTrackColumn {
   note: String!
   """danger, warn, ok or empty."""
   noteTone: String!
+}
+
+"""Input for the flxDonationTrackConsent mutation."""
+input FlxDonationTrackConsentInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Or a donation."""
+  donationId: Int
+  """How it was taken, for the history."""
+  how: String
+  """Items."""
+  ids: [Int!]
+}
+
+"""The payload for the flxDonationTrackConsent mutation."""
+type FlxDonationTrackConsentPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Result for the notice; null when refused (see errors)."""
+  message: String
 }
 
 """Input for the flxDonationTrackEdit mutation."""
@@ -4258,6 +4292,13 @@ extend type RootMutation {
     """Input for the flxDonationTrackApply mutation"""
     input: FlxDonationTrackApplyInput!
   ): FlxDonationTrackApplyPayload
+  """
+  Records the donor&#039;s proxy (vekâlet) taken after the record was opened (phone, face to face, WhatsApp).
+  """
+  flxDonationTrackConsent(
+    """Input for the flxDonationTrackConsent mutation"""
+    input: FlxDonationTrackConsentInput!
+  ): FlxDonationTrackConsentPayload
   """
   Saves who an item is on behalf of, the owner phone and the target date.
   """

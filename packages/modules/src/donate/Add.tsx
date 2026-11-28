@@ -313,7 +313,7 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
                   <textarea id="flxdn-a-ben" rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
                   <p className="flxdn-help">{t('One name per line, one per unit. Units without a name are given on behalf of the donor.')}</p>
                   {f.proxyVersion != null ? (
-                    <Check checked={proxyOk} onChange={setProxyOk}>
+                    <Check checked={proxyOk} onChange={setProxyOk} note={t('Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor.')}>
                       {t('The donor accepted the proxy (vekâlet) text, version %s', f.proxyVersion.toLocaleString())}
                     </Check>
                   ) : null}
