@@ -1,5 +1,8 @@
 # Flux Lang
 
+## 0.5.5
+- Siparişin teşekkür, ödeme ve sipariş görüntüleme adresleri siparişin verildiği dilde kurulur. Banka / POS dönüşü ve e-posta bağlantıları dil öneki taşımayan istekte çalıştığı için Türkçe seçip ödeyen ziyaretçi varsayılan dildeki (İngilizce) sayfaya düşüyordu.
+
 ## 0.5.4
 - Yönetim ekranları için dil katalogları güncellendi.
 

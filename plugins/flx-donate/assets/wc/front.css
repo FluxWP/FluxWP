@@ -1,5 +1,5 @@
 /* Flux Donate · WooCommerce front end (ported from Flux WooCommerce Bağış). Colours come from the theme's --flx-* variables (with defaults); body.flx-dark = dark mode. GPL v2 or later. */
-.flxwb, .flxwb-havale, .flxwb-certs, .flxwb-pending, .flxwb-remind, .flxwb-note, .flxwb-cur {
+.flxwb, .flxwb-havale, .flxwb-certs, .flxwb-pending, .flxwb-remind, .flxwb-note, .flxwb-cur, .flxwb-result {
 	--w-primary: var(--flx-primary, #1F2937);
 	--w-primary-dark: var(--flx-primary-dark, #111827);
 	--w-leaf: var(--flx-leaf, #F59E0B);
@@ -20,7 +20,7 @@
 	--w-err-bg: #FDECEA;
 	box-sizing: border-box;
 }
-.flxwb *, .flxwb-havale *, .flxwb-certs *, .flxwb-pending * { box-sizing: border-box; }
+.flxwb *, .flxwb-havale *, .flxwb-certs *, .flxwb-pending *, .flxwb-result * { box-sizing: border-box; }
 .flxwb-ic { width: 1.25em; height: 1.25em; flex: none; display: block; }
 .flxwb [hidden], .flxwb-havale [hidden], .flxwb-certs [hidden] { display: none !important; }
 
@@ -328,7 +328,7 @@
 
 /* Koyu mod (FluxWP teması: cihaz koyu + body.flx-dark) */
 @media (prefers-color-scheme: dark) {
-	body.flx-dark .flxwb, body.flx-dark .flxwb-havale, body.flx-dark .flxwb-certs, body.flx-dark .flxwb-pending, body.flx-dark .flxwb-remind, body.flx-dark .flxwb-note {
+	body.flx-dark .flxwb-result, body.flx-dark .flxwb, body.flx-dark .flxwb-havale, body.flx-dark .flxwb-certs, body.flx-dark .flxwb-pending, body.flx-dark .flxwb-remind, body.flx-dark .flxwb-note {
 		--w-primary-dark: #93C5FD;
 		--w-warn: #F2C26B;
 		--w-warn-bg: #2E2614;
@@ -515,3 +515,35 @@ body.flx-dark .flxwb-dcard__icon--wa { background: rgba(26, 158, 81, .18); color
 .flxwb .flxwb-consent { display: flex; flex-direction: column; gap: 10px; }
 .flxwb .flxwb-consent[hidden] { display: none; }
 .flxwb .flxwb-consent .flxwb-proxy__ok { font-size: .95rem; font-weight: 600; }
+
+/* ---------- 2.49.0: page after payment (status card) ---------- */
+.flxwb-result {
+	margin: 0 0 24px; padding: clamp(18px, 3vw, 28px);
+	background: var(--w-surface); border: 1px solid var(--w-line); border-radius: calc(var(--w-radius) + 4px);
+	box-shadow: var(--w-shadow); color: var(--w-text);
+}
+.flxwb-result__head { display: flex; gap: 16px; align-items: flex-start; }
+.flxwb-result__icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--w-mint); color: var(--w-primary); }
+.flxwb-result__icon .flxwb-ic { width: 26px; height: 26px; }
+.flxwb-result--ok .flxwb-result__icon { background: var(--w-primary); color: #fff; }
+.flxwb-result--err .flxwb-result__icon { background: var(--w-err-bg); color: var(--w-err); }
+.flxwb-result .flxwb-result__title { margin: 0 0 4px; font-size: 1.35rem; line-height: 1.25; color: var(--w-ink); }
+.flxwb-result .flxwb-result__lead { margin: 0; font-size: 1rem; line-height: 1.55; }
+.flxwb-result__lines { list-style: none; margin: 20px 0 0; padding: 0; border: 1px solid var(--w-line); border-radius: var(--w-r2); overflow: hidden; }
+.flxwb-result__lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0; padding: 12px 16px; border-top: 1px solid var(--w-line); color: var(--w-ink); }
+.flxwb-result__lines li:first-child { border-top: 0; }
+.flxwb-result__what { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.flxwb-result__what small { color: var(--w-text); font-size: .85rem; }
+.flxwb-result__lines strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.flxwb-result__lines .flxwb-result__total { background: var(--w-mint-soft); font-size: 1.1rem; font-weight: 800; }
+.flxwb-result__lines .flxwb-result__total strong { color: var(--w-primary); }
+.flxwb-result__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin: 18px 0 0; }
+.flxwb-result__facts div { min-width: 0; }
+.flxwb-result__facts dt { margin: 0 0 2px; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--w-text); }
+.flxwb-result__facts dd { margin: 0; font-weight: 700; color: var(--w-ink); overflow-wrap: anywhere; }
+.flxwb-result__acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+@media (max-width: 560px) {
+	.flxwb-result__head { gap: 12px; }
+	.flxwb-result__icon { width: 44px; height: 44px; }
+	.flxwb-result__acts .flxwb-btn { flex: 1 1 100%; justify-content: center; }
+}
