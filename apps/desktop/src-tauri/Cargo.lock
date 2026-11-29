@@ -1122,9 +1122,13 @@ dependencies = [
 name = "fluxapp"
 version = "0.3.8"
 dependencies = [
+ "base64 0.22.1",
  "keyring",
+ "percent-encoding",
+ "ring",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-deep-link",
@@ -1134,6 +1138,7 @@ dependencies = [
  "tauri-plugin-process",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+ "uuid",
 ]
 
 [[package]]

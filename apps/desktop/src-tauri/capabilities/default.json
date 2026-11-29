@@ -8,6 +8,7 @@
   "permissions": [
     "allow-secure-store",
     "allow-shell-commands",
+    "allow-ota",
     "core:default",
     "core:webview:allow-create-webview-window",
     "core:window:allow-start-dragging",

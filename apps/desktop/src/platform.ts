@@ -14,6 +14,7 @@ import { getVersion } from '@tauri-apps/api/app';
 import { brand, createI18n, newerVersion, type AppUpdate, type EmbedHooks, type EmbedRect, type EmbeddedView, type KeyValueStore, type OAuthRedirect, type Platform } from '@fluxwp/core';
 import { APP_VERSION, openConnectLink, usePrefs } from '@fluxwp/panel';
 import { embedUserAgent } from '@fluxwp/runtime';
+import { otaStatus } from './ota';
 
 const secure: KeyValueStore = {
   get: (key) => invoke<string | null>('secure_get', { key }),
@@ -186,9 +187,10 @@ async function checkUpdate(): Promise<AppUpdate | null> {
   const d = (await r.json()) as { version: string | null; notes?: string; released?: string; assets?: Record<string, { url: string } | undefined>; page?: string };
   const cur = await getVersion();
   if (!d.version || !newerVersion(d.version, cur)) return null;
-  // İmzalı paket yoksa kurulum dosyası açılır: Windows'ta setup.exe (yoksa msi), macOS'ta dmg.
-  const win = /Windows/i.test(navigator.userAgent);
-  const url = (win ? d.assets?.exe?.url ?? d.assets?.msi?.url : d.assets?.dmg?.url) ?? d.page ?? '';
+  // İmzalı paket yoksa kurulum dosyası açılır: Windows'ta setup.exe (yoksa msi), macOS'ta dmg, Linux'ta AppImage (yoksa deb).
+  const os = osName();
+  const url =
+    (os === 'windows' ? d.assets?.exe?.url ?? d.assets?.msi?.url : os === 'linux' ? d.assets?.appimage?.url ?? d.assets?.deb?.url : d.assets?.dmg?.url) ?? d.page ?? '';
   return {
     version: d.version,
     notes: d.notes,
@@ -224,6 +226,10 @@ export const desktopPlatform: Platform = {
   openWeb: (url, title) => openPanel(url, title ?? brand.name),
   // Store builds receive application updates through the Mac App Store.
   ...(import.meta.env.VITE_APP_STORE === 'true' ? {} : { checkUpdate }),
+  async panelBundle() {
+    const s = await otaStatus();
+    return s.enabled ? { update: s.update, pending: s.pending, device: s.device, channel: s.channel } : null;
+  },
   async openWebView(url, title) {
     return openPanel(url, title);
   },

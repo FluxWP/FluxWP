@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.10
+- `Platform.panelBundle()` (optional, desktop): the running panel bundle (`update`, null = built in), a downloaded one waiting for the next launch (`pending`), the device code for the update server's beta list and the OTA channel. Type `PanelBundle`.
+- i18n: `settings.panelBundle`, `settings.panelBuiltIn`, `settings.deviceCode`, `settings.copied` in all ten languages.
+
 ## 0.4.9
 - Flux Chat tipleri: `FlxcChat.staffUser`, `FlxcBootstrap.staff` / `chips`, `FlxcChatPatch.staffUser`.
 
