@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class FLXB_Install {
 
 	/** Bump when the schema changes; maybe_upgrade() re-runs dbDelta and the step migrations. */
-	const DB_VERSION = '2.4.0';
+	const DB_VERSION = '2.5.0';
 	const DB_OPTION  = 'flxb_db_version';
 	const CRON_HOOK  = 'flxb_sync_payments';
 
@@ -232,6 +232,7 @@ final class FLXB_Install {
   sent_at datetime NULL DEFAULT NULL,
   done_at datetime NULL DEFAULT NULL,
   notified_at datetime NULL DEFAULT NULL,
+  closed_at datetime NULL DEFAULT NULL,
   meta longtext NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -246,7 +247,8 @@ final class FLXB_Install {
   KEY source_id (source_id),
   KEY target_date (target_date),
   KEY import_key (import_key),
-  KEY sent_at (sent_at)
+  KEY sent_at (sent_at),
+  KEY closed_at (closed_at)
 ) {$c};";
 		/* 2.10.0: history of a kurban share (approval, proxy given / taken back, videos, delivery). */
 		$sql[] = 'CREATE TABLE ' . flxb_table( 'item_log' ) . " (

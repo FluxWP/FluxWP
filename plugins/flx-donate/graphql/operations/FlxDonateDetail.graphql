@@ -36,7 +36,7 @@ query FlxDonateDetail($id: Int!) {
       names { itemId label value }
     }
     payment {
-      title kindLabel recurring statusLabel tone note canCertificates
+      title kindLabel recurring statusLabel tone note canCertificates proxyMissing canProxy
       facts { ...FlxDonationFactFields }
       certificates { label url revoked }
       menu {

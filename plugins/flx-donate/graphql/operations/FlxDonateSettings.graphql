@@ -23,6 +23,8 @@ query FlxDonateSettings {
     brandDark
     categories { key label used }
     earlyDays
+    closeDays
+    consentLock
     labels { key label value placeholder max }
     kurban
     proxyText

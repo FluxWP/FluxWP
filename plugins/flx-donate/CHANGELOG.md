@@ -1,5 +1,21 @@
 # Değişiklikler
 
+## 2.49.0
+- **Takip › Pano (Kanban).** Bağış satırları altı sütunda: Ön kayıt (ödemesiz) → Ödeme geldi → Onaylandı → Gönderildi → Teslim edildi → Kapandı. Sütun adları ayarlanabilir (`flxb_track_labels`; kurban sitesinde preset doldurur). Takip ekranı varsayılan panoyla açılır, "Pano | Liste" sekmesiyle eski liste.
+- Kartı sürükleyip bırakmak geçiş formunu açar (Vazgeç/Esc geri alır); Shift aralık, Ctrl/⌘ tek tek çoklu seçim. Telefonda sütun sekmeleri, basılı tut = seçim, alttaki "Taşı…" ile hedef sütun.
+- Geçiş adımları sunucuda planlanır: ileri (onayla, uygulama yerine ver, teslim, kapat) ve geri (yeniden aç, geri al) tek seferde; biri geçersizse hiçbiri uygulanmaz. Panoda "Ödendi işaretle" yok: Ön kayıt sütunundan çıkış yalnız ödeme gelince (ödeme sistemi).
+- Vekâlet kilidi (Ayarlar, varsayılan açık): vekâleti olmayan kayıt iş ortağına verilmez.
+- **Vekâlet sonradan.** Kurban kaydı vekâletsiz açılabilir (Bağış ekle'de kutu işaretsiz = sonra). Vekâlet sonra panodan ("Vekâlet onayı yok" etiketi, seçim çubuğu ya da gönderme formundaki "Vekâleti aldım": telefonda / yüz yüze / WhatsApp'tan + not) veya bağış sayfasından eklenir; Flux Chat asistanı bağışçıya sorup kabulünü kaydeder, personel WhatsApp'tan "vekâleti aldım" der. Vekâlet metin sürümü ve dilini tutar, `later` işaretlidir, kayıtların geçmişine yazılır. API: `flxb_proxy_missing()`, `flxb_proxy_consent_add()`, kanca `flxb_proxy_consent_added`; GraphQL `flxDonationTrackConsent` (kayıtlar ya da `donationId`), bağış kartında `proxyMissing`, `canProxy`.
+- **Büyük panoda akıcılık.** Pano pencereyi doldurur, sayfa kaymaz; her sütun kendi içinde kayar. Sütun yalnız görünen kartları çizer (@tanstack/react-virtual), kartlar memo'lu ve her sayaç kendi tıklar (pano saniyede bir yeniden çizilmez). Sürükle-bırak @dnd-kit/core (fare, kalem, dokunmatik; sürüklerken sütun kendiliğinden kayar). Yana kaydırma yok: sütunlar genişliği paylaşır, pano 940 px'ten darsa sütunlar sekmeye döner.
+- **Anlaşılan fiyat ve farklı fiyatla gönderme.** İş ortağı seçerken her birinin yanında kayıt türüne göre anlaşılan fiyat (İş ortakları › Anlaşmalar). Gönderirken başka fiyat ve para birimi (TL, USD, EUR; `flxb_track_currencies`) yazılabilir; anlaşma değişmez, geçmişe gönderilen ve anlaşılan fiyat ikisi de yazılır. Kartta iş ortağının fiyatı görünür.
+- "Vekâlet ver" adımı kaydı iş ortağına iletildi olarak işaretler; formda bu yazılır.
+- **Canlı pano.** Flux Realtime varsa (`donate.track.*` sinyali; kayıt taşındığında, bağış kaydedildiğinde/ödendiğinde) pano hemen yenilenir; yoksa 15 sn'de bir (gizli sekmede 60 sn). Başkasının taşıdığı ya da yeni gelen kartlar sütunların üstünde "Yeni gelenler" olarak duyurulur, kart iki dakika vurgulanır.
+- Sütun araçları (üzerine gelince): yalnız o sütunda arama (yüklü kartlarda anında, sütunda daha fazlası varsa sunucuda; `searchColumn` + `columnSearch`) ve daraltma: sütun dar dikey şeride döner, adet görünür, tıklayınca açılır; tercih tarayıcıda kalır.
+- Videosuz tamamlama ve kapatma: video/dosya olmadan "tamamlandı" ve "kapandı" yapılabilir; geçmişe `no_files` yazılır, kartta "Dosyasız" görünür.
+- Telefonda sütunlar solda dar, dikey sekmeler (ad, adet, yeni gelen sayısı).
+- "Teslim edildi" sütunu en uzun bekleyen önce, kartta canlı sayaç. Teslimden N gün sonra (Ayarlar › "Kapanış süresi", varsayılan 7) kayıt otomatik kapanır (`closed_at`, saatlik görev). Log silinmez; kapanış/yeniden açma/vekâlet olayları kayda yazılır.
+- GraphQL: `flxDonationTrackBoard` (`prices`, `currencies`, kartta `typeId`, `cost`), `flxDonationTrackMove` (`cost`, `costCurrency`); ayarlarda `closeDays`, `consentLock`. Veritabanı 2.5.0 (`closed_at` sütunu).
+
 ## 2.48.1
 - Yönetim ekranları için dil katalogları güncellendi.
 

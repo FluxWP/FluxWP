@@ -276,6 +276,8 @@ final class FLXB_Admin_Settings_Service {
 			'brandDark'       => self::s( $b['primary_dark'] ?? '' ),
 			'categories'      => $cats,
 			'earlyDays'       => (int) self::s( flxb_track_early_days() ),
+			'closeDays'       => (int) FLXB_Track::close_days(),
+			'consentLock'     => (bool) FLXB_Track::consent_lock(),
 			'labels'          => $lf,
 			'kurban'          => $kurban,
 			'proxyText'       => is_array( $cur ) ? self::s( $cur['text'] ?? '' ) : '',
@@ -371,6 +373,12 @@ final class FLXB_Admin_Settings_Service {
 			}
 		}
 		update_option( 'flxb_track_early_days', max( 0, min( 30, absint( self::s( $in['earlyDays'] ?? 0 ) ) ) ), false );
+		if ( isset( $in['closeDays'] ) ) {
+			update_option( 'flxb_track_close_days', max( 0, min( 365, absint( self::s( $in['closeDays'] ) ) ) ), false );
+		}
+		if ( isset( $in['consentLock'] ) ) {
+			update_option( 'flxb_track_consent_lock', empty( $in['consentLock'] ) ? '0' : '1', false );
+		}
 		$labels = array();
 		foreach ( self::arr( $in['labels'] ?? array() ) as $l ) {
 			$l = self::arr( $l );

@@ -3621,5 +3621,7 @@ return array(
   'Fast-forward: %s' => 'İleri sarıldı: %s',
   'Outgoing message → %s' => 'Giden mesaj → %s',
   'Two people: staff opens, donor continues in their own chat' => 'İki kişi: personel açar, bağışçı kendi sohbetinde devam eder',
+  'The donor gave the proxy for donation #%d in the chat.' => 'Bağışçı #%d bağışının vekâletini sohbette verdi.',
+  '%1$s recorded the proxy of donation #%2$d.' => '%1$s, #%2$d bağışının vekâletini kaydetti.',
  ),
 );

@@ -37,8 +37,31 @@ final class FLXB_Track {
 		'delivered' => 4,
 	);
 
+	/**
+	 * 2.49.0: columns of the board, in flow order. An item is in exactly one column (canceled ones in none):
+	 * pre = waiting + not paid, paid = waiting + paid, approved, sent, delivered = done or delivered and not
+	 * closed, closed = closed_at set (by hand or N days after the file went to the owner).
+	 */
+	const COLUMNS = array(
+		'pre'       => 0,
+		'paid'      => 1,
+		'approved'  => 2,
+		'sent'      => 3,
+		'delivered' => 4,
+		'closed'    => 5,
+	);
+
 	public static function init() {
 		add_filter( 'flx_role_caps_supported', array( __CLASS__, 'supported' ) );
+		add_action( FLXB_Install::CRON_HOOK, array( __CLASS__, 'auto_close_cron' ) );
+		add_action( 'flxb_donation_recorded', array( __CLASS__, 'ping' ) );
+		add_action( 'flxb_donation_updated', array( __CLASS__, 'ping' ) );
+		add_filter(
+			'flx_realtime_topics',
+			static function ( $topics ) {
+				return array_merge( (array) $topics, self::RT_TOPICS );
+			}
+		);
 	}
 
 	public static function supported( $caps ) {
@@ -77,6 +100,13 @@ final class FLXB_Track {
 			'do_revoke'    => __( 'Take back from the partner', 'flx-donate' ),
 			'do_done'      => __( 'Mark completed', 'flx-donate' ),
 			'caption'      => __( 'Your gift on behalf of %1$s is completed. Thank you. Code: %2$s', 'flx-donate' ),
+			/* 2.49.0: columns of the board (Tracking › Board). */
+			'col_pre'       => __( 'Pre-registered', 'flx-donate' ),
+			'col_paid'      => __( 'Payment received', 'flx-donate' ),
+			'col_approved'  => __( 'Approved', 'flx-donate' ),
+			'col_sent'      => __( 'With the partner', 'flx-donate' ),
+			'col_delivered' => __( 'File sent', 'flx-donate' ),
+			'col_closed'    => __( 'Closed', 'flx-donate' ),
 		);
 	}
 
@@ -94,6 +124,12 @@ final class FLXB_Track {
 			'do_revoke'    => __( 'Button: take back', 'flx-donate' ),
 			'do_done'      => __( 'Button: mark completed', 'flx-donate' ),
 			'caption'      => __( 'WhatsApp text with the file (%1$s name, %2$s code)', 'flx-donate' ),
+			'col_pre'       => __( 'Board column: not paid yet', 'flx-donate' ),
+			'col_paid'      => __( 'Board column: paid, waiting for approval', 'flx-donate' ),
+			'col_approved'  => __( 'Board column: approved', 'flx-donate' ),
+			'col_sent'      => __( 'Board column: with the partner', 'flx-donate' ),
+			'col_delivered' => __( 'Board column: file sent to owner', 'flx-donate' ),
+			'col_closed'    => __( 'Board column: closed', 'flx-donate' ),
 		);
 	}
 
@@ -228,6 +264,9 @@ final class FLXB_Track {
 			'edited'    => __( 'Details changed', 'flx-donate' ),
 			'note'      => __( 'Note', 'flx-donate' ),
 			'imported'  => __( 'Imported', 'flx-donate' ),
+			'closed'    => __( 'Closed', 'flx-donate' ),
+			'reopened'  => __( 'Opened again', 'flx-donate' ),
+			'consent'   => __( 'Proxy consent recorded', 'flx-donate' ),
 			/* before 2.11 */
 			'video'      => __( 'File added', 'flx-donate' ),
 			'video_del'  => __( 'File removed', 'flx-donate' ),
@@ -373,6 +412,33 @@ final class FLXB_Track {
 				$w[] = $wpdb->prepare( "{$df} <= %s", $f['to'] . ' 23:59:59' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			}
 		}
+		/* 2.49.0: a column of the board (see column_of()). */
+		if ( ! empty( $f['col'] ) && isset( self::COLUMNS[ $f['col'] ] ) ) {
+			$in = "'" . implode( "','", FLXB_Donations::PAID ) . "'";
+			switch ( $f['col'] ) {
+				case 'pre':
+					$w[] = "i.status = 'pending' AND (d.status IS NULL OR d.status NOT IN ($in))";
+					break;
+				case 'paid':
+					$w[] = "i.status = 'pending' AND d.status IN ($in)";
+					break;
+				case 'delivered':
+					$w[] = "i.status IN ('done','delivered') AND i.closed_at IS NULL";
+					break;
+				case 'closed':
+					$w[] = "i.status IN ('done','delivered') AND i.closed_at IS NOT NULL";
+					break;
+				default:
+					$w[] = $wpdb->prepare( 'i.status = %s', $f['col'] );
+			}
+		}
+		if ( ! empty( $f['year'] ) && (int) $f['year'] > 1999 ) {
+			$y   = (int) $f['year'];
+			$w[] = $wpdb->prepare( 'i.created_at >= %s AND i.created_at < %s', $y . '-01-01 00:00:00', ( $y + 1 ) . '-01-01 00:00:00' );
+		}
+		if ( ! empty( $f['late'] ) ) {
+			$w[] = $wpdb->prepare( "i.target_date IS NOT NULL AND i.target_date < %s AND i.status IN ('pending','approved','sent')", wp_date( 'Y-m-d' ) );
+		}
 		if ( isset( $f['paid'] ) && '' !== (string) $f['paid'] ) {
 			$in  = "'" . implode( "','", FLXB_Donations::PAID ) . "'";
 			$w[] = $f['paid'] ? "d.status IN ($in)" : "d.status NOT IN ($in)";
@@ -406,8 +472,12 @@ final class FLXB_Track {
 		$w    = self::where( $f );
 		$from = self::from();
 		$ord  = 'target' === ( $f['order'] ?? '' ) ? 'i.target_date IS NULL, i.target_date ASC, i.id ASC' : 'i.id DESC';
+		if ( 'stage' === ( $f['order'] ?? '' ) || 'stage_new' === ( $f['order'] ?? '' ) ) {
+			$col = self::stage_column( (string) ( $f['col'] ?? '' ) );
+			$ord = $col . ( 'stage' === $f['order'] ? ' ASC' : ' DESC' ) . ', i.id ASC';
+		}
 		$tot  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$from} WHERE {$w}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT i.*, d.status AS pay_status, d.amount AS don_amount, d.currency AS don_currency, d.wc_order_id, d.provider, d.ref_user_id, dn.name AS donor_name, dn.phone AS donor_phone FROM {$from} WHERE {$w} ORDER BY {$ord} LIMIT %d OFFSET %d", $per, ( $page - 1 ) * $per ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT i.*, d.status AS pay_status, d.amount AS don_amount, d.currency AS don_currency, d.wc_order_id, d.provider, d.ref_user_id, d.source AS don_source, d.meta AS don_meta, dn.name AS donor_name, dn.phone AS donor_phone FROM {$from} WHERE {$w} ORDER BY {$ord} LIMIT %d OFFSET %d", $per, ( $page - 1 ) * $per ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return array( 'items' => (array) $rows, 'total' => $tot );
 	}
 
@@ -448,6 +518,38 @@ final class FLXB_Track {
 		);
 		do_action( 'flxb_kurban_item_changed', (int) $item_id, $event, $data ); // before 2.11
 		do_action( 'flxb_track_item_changed', (int) $item_id, $event, $data );
+		self::ping();
+	}
+
+	/** Who may hear the board signal: topic => capability (Flux Realtime filters by the viewer's caps). */
+	const RT_TOPICS = array(
+		'donate.track.admin' => 'manage_options',
+		'donate.track.view'  => FLXB_CAP_VIEW,
+		'donate.track.staff' => self::CAP,
+	);
+
+	/** @var bool A board signal is due at the end of this request. */
+	private static $ping = false;
+
+	/**
+	 * Flux Realtime (Docker sites with Redis): an item moved or its gift was paid. Open boards refetch at once
+	 * instead of waiting for their poll. The signal carries nothing (no ids, names or amounts); the board asks
+	 * GraphQL, which applies the viewer's rights. Sent once per request, at its end. Without Flux Realtime this
+	 * does nothing and the board polls as before.
+	 */
+	public static function ping() {
+		if ( self::$ping || ! function_exists( 'flx_realtime_publish' ) ) {
+			return;
+		}
+		self::$ping = true;
+		add_action(
+			'shutdown',
+			static function () {
+				foreach ( array_keys( self::RT_TOPICS ) as $topic ) {
+					flx_realtime_publish( $topic, array(), array( 'inv' => array() ) );
+				}
+			}
+		);
 	}
 
 	public static function history( $item_id ) {
@@ -468,7 +570,7 @@ final class FLXB_Track {
 	 * Run one step on several items.
 	 *
 	 * @param int[]  $ids    Item ids.
-	 * @param string $action approve | assign | revoke | done | delivered | cancel | reset.
+	 * @param string $action approve | assign | revoke | done | delivered | close | reopen | cancel | reset.
 	 * @param array  $o      place (ref, for assign), note, force_paid (import of old records).
 	 * @return array { done: int[], skipped: array id => reason }
 	 */
@@ -513,6 +615,10 @@ final class FLXB_Track {
 						$no = __( 'payment not received', 'flx-donate' );
 						break;
 					}
+					if ( empty( $o['force_paid'] ) && self::consent_lock() && self::consent_missing( $it ) ) {
+						$no = __( 'proxy consent missing', 'flx-donate' );
+						break;
+					}
 					$block = (string) apply_filters( 'flxb_kurban_assign_block', '', $it, $ref ); // before 2.11
 					$block = '' !== $block ? $block : (string) apply_filters( 'flxb_track_assign_block', '', $it, $ref );
 					if ( '' !== $block ) {
@@ -527,7 +633,12 @@ final class FLXB_Track {
 						self::log( $id, 'revoked', $note, array( 'place' => $it['place_ref'], 'place_name' => $it['place_name'], 'reassign' => $ref ) );
 					}
 					$pid  = 0 === strpos( $ref, 'pt:' ) ? (int) substr( $ref, 3 ) : 0;
-					$cost = $pid ? FLXB_Partners::cost( $pid, (int) $it['type_id'], (string) $it['option_key'], substr( $now, 0, 10 ) ) : null;
+					$cost   = $pid ? FLXB_Partners::cost( $pid, (int) $it['type_id'], (string) $it['option_key'], substr( $now, 0, 10 ) ) : null;
+					$agreed = $cost;
+					$own    = self::cost_override( $o );
+					if ( $own ) {
+						$cost = $own;
+					}
 					self::upd(
 						$id,
 						array(
@@ -540,7 +651,16 @@ final class FLXB_Track {
 							'sent_at'       => $now,
 						)
 					);
-					self::log( $id, 'assigned', $note, array( 'place' => $ref, 'place_name' => $name, 'from' => 'sent' === $st ? $it['place_ref'] : '' ) );
+					$meta = array( 'place' => $ref, 'place_name' => $name, 'from' => 'sent' === $st ? $it['place_ref'] : '' );
+					if ( $cost ) {
+						$meta['cost']          = $cost['price'];
+						$meta['cost_currency'] = $cost['currency'];
+					}
+					if ( $own ) {
+						$meta['agreed']          = $agreed ? $agreed['price'] : null;
+						$meta['agreed_currency'] = $agreed ? $agreed['currency'] : '';
+					}
+					self::log( $id, 'assigned', $note, $meta );
 					break;
 				case 'revoke':
 					if ( 'sent' !== $st ) {
@@ -556,7 +676,7 @@ final class FLXB_Track {
 						break;
 					}
 					self::upd( $id, array( 'status' => 'done', 'done_at' => $now ) );
-					self::log( $id, 'done', $note );
+					self::log( $id, 'done', $note, self::files( $it ) ? array() : array( 'no_files' => 1 ) ); // completed without a video/file is allowed
 					break;
 				case 'delivered':
 					if ( $at < 2 ) {
@@ -565,6 +685,22 @@ final class FLXB_Track {
 					}
 					self::upd( $id, array( 'status' => 'delivered', 'notified_at' => $now, 'done_at' => $it['done_at'] ? $it['done_at'] : $now ) );
 					self::log( $id, 'delivered', $note );
+					break;
+				case 'close':
+					if ( $at < 3 || ! empty( $it['closed_at'] ) ) {
+						$no = ! empty( $it['closed_at'] ) ? __( 'already closed', 'flx-donate' ) : __( 'not completed yet', 'flx-donate' );
+						break;
+					}
+					self::upd( $id, array( 'closed_at' => $now ) );
+					self::log( $id, 'closed', $note, array_filter( array( 'auto' => empty( $o['auto'] ) ? 0 : 1, 'no_files' => self::files( $it ) ? 0 : 1 ) ) );
+					break;
+				case 'reopen':
+					if ( empty( $it['closed_at'] ) ) {
+						$no = __( 'not closed', 'flx-donate' );
+						break;
+					}
+					self::upd( $id, array( 'closed_at' => null ) );
+					self::log( $id, 'reopened', $note );
 					break;
 				case 'cancel':
 					if ( ! in_array( $st, array( 'pending', 'approved' ), true ) ) {
@@ -888,6 +1024,178 @@ final class FLXB_Track {
 
 	public static function send_video( $id, $attachment_id, $phone = '' ) {
 		return self::send_file( $id, $attachment_id, $phone );
+	}
+
+	/* ---------- Board (2.49.0) ---------- */
+
+	/**
+	 * Column of an item on the board; '' for a canceled one.
+	 *
+	 * @param array $it   Item row.
+	 * @param bool  $paid Its gift is paid (query rows carry pay_status).
+	 */
+	public static function column_of( array $it, $paid = null ) {
+		$st = (string) ( $it['status'] ?? '' );
+		if ( 'pending' === $st ) {
+			if ( null === $paid ) {
+				$paid = isset( $it['pay_status'] ) ? in_array( (string) $it['pay_status'], FLXB_Donations::PAID, true ) : self::paid( $it );
+			}
+			return $paid ? 'paid' : 'pre';
+		}
+		if ( 'approved' === $st || 'sent' === $st ) {
+			return $st;
+		}
+		if ( 'done' === $st || 'delivered' === $st ) {
+			return empty( $it['closed_at'] ) ? 'delivered' : 'closed';
+		}
+		return '';
+	}
+
+	/** SQL column holding when an item entered a board column (items alias i). */
+	public static function stage_column( $col ) {
+		$map = array(
+			'approved'  => 'COALESCE(i.approved_at, i.created_at)',
+			'sent'      => 'COALESCE(i.sent_at, i.created_at)',
+			'delivered' => 'COALESCE(i.notified_at, i.done_at, i.created_at)',
+			'closed'    => 'COALESCE(i.closed_at, i.created_at)',
+		);
+		return $map[ (string) $col ] ?? 'i.created_at';
+	}
+
+	/** When an item entered its board column (site time, Y-m-d H:i:s). */
+	public static function stage_at( array $it ) {
+		$col  = self::column_of( $it );
+		$keys = array(
+			'approved'  => array( 'approved_at' ),
+			'sent'      => array( 'sent_at' ),
+			'delivered' => array( 'notified_at', 'done_at' ),
+			'closed'    => array( 'closed_at' ),
+		);
+		foreach ( $keys[ $col ] ?? array() as $k ) {
+			if ( ! empty( $it[ $k ] ) ) {
+				return (string) $it[ $k ];
+			}
+		}
+		return (string) ( $it['created_at'] ?? '' );
+	}
+
+	/**
+	 * The item's gift needs the donor's proxy consent and has none (staff records before 2.49 could miss it).
+	 * Imported old records are never flagged.
+	 *
+	 * @param array $it Item row; query rows carry don_meta and don_source, others are looked up.
+	 */
+	public static function consent_missing( array $it ) {
+		static $types = array();
+		$tid = (int) ( $it['type_id'] ?? 0 );
+		if ( ! isset( $types[ $tid ] ) ) {
+			$t             = $tid ? FLXB_Types::get( $tid ) : null;
+			$types[ $tid ] = $t && FLXB_Types::requires_proxy( $t );
+		}
+		if ( ! $types[ $tid ] || 'import' === (string) ( $it['don_source'] ?? '' ) || ! empty( $it['import_key'] ) ) {
+			return false;
+		}
+		if ( array_key_exists( 'don_meta', $it ) ) {
+			$m = json_decode( (string) $it['don_meta'], true );
+		} else {
+			$d = FLXB_Donations::get( (int) ( $it['donation_id'] ?? 0 ) );
+			$m = $d ? FLXB_Donations::meta( $d ) : array();
+		}
+		return empty( ( is_array( $m ) ? $m : array() )['proxy_consent'] );
+	}
+
+	/** Items are locked out of "send to a partner" while consent is missing (setting, on by default). */
+	public static function consent_lock() {
+		return (bool) apply_filters( 'flxb_track_consent_lock', '0' !== (string) get_option( 'flxb_track_consent_lock', '1' ) );
+	}
+
+	/**
+	 * Record that staff took the donor's proxy consent (phone, face to face) on the items' gifts.
+	 *
+	 * @param int[]  $ids Item ids.
+	 * @param string $how How it was taken (free text for the history).
+	 * @return int Gifts updated.
+	 */
+	public static function record_consent( array $ids, $how = '' ) {
+		$seen = array();
+		foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
+			$it = self::get( $id );
+			if ( ! $it || isset( $seen[ (int) $it['donation_id'] ] ) || ! self::consent_missing( $it ) ) {
+				continue;
+			}
+			if ( true === flxb_proxy_consent_add( (int) $it['donation_id'], array( 'source' => 'staff', 'how' => (string) $how ) ) ) {
+				$seen[ (int) $it['donation_id'] ] = true;
+			}
+		}
+		return count( $seen );
+	}
+
+	/** Days after the file went to the owner before an item closes by itself; 0 = only by hand. */
+	/**
+	 * Currencies a partner can be paid in (agreements and the price typed when sending).
+	 *
+	 * @return list<string>
+	 */
+	public static function currencies() {
+		$list = (array) apply_filters( 'flxb_track_currencies', array( 'TRY', 'USD', 'EUR' ) );
+		$out  = array();
+		foreach ( $list as $c ) {
+			$c = strtoupper( (string) $c );
+			if ( preg_match( '/^[A-Z]{3}$/', $c ) && ! in_array( $c, $out, true ) ) {
+				$out[] = $c;
+			}
+		}
+		return $out ? $out : array( 'TRY' );
+	}
+
+	/**
+	 * A price typed when sending (instead of the agreed one): { price, currency } or null.
+	 *
+	 * @param array $o Options of apply(): cost, cost_currency.
+	 */
+	public static function cost_override( array $o ) {
+		if ( ! isset( $o['cost'] ) || '' === (string) $o['cost'] || ! is_numeric( str_replace( ',', '.', (string) $o['cost'] ) ) ) {
+			return null;
+		}
+		$p   = round( (float) str_replace( ',', '.', (string) $o['cost'] ), 4 );
+		$cur = strtoupper( (string) ( $o['cost_currency'] ?? '' ) );
+		if ( $p < 0 || ! in_array( $cur, self::currencies(), true ) ) {
+			return null;
+		}
+		return array( 'price' => $p, 'currency' => $cur, 'id' => 0 );
+	}
+
+	public static function close_days(): int {
+		return max( 0, min( 365, (int) apply_filters( 'flxb_track_close_days', (int) get_option( 'flxb_track_close_days', 7 ) ) ) );
+	}
+
+	/**
+	 * Close items delivered to their owner N days ago (at most 200 per run, once an hour at most). Runs from the
+	 * hourly cron and when the board opens; every item gets a "closed" line in its history.
+	 *
+	 * @param bool $force Skip the hourly throttle.
+	 * @return int Items closed.
+	 */
+	/** Cron entry: action callbacks return nothing. */
+	public static function auto_close_cron(): void {
+		self::auto_close();
+	}
+
+	public static function auto_close( $force = false ) {
+		global $wpdb;
+		$days = self::close_days();
+		if ( ! $days || ( ! $force && get_transient( 'flxb_track_autoclose' ) ) ) {
+			return 0;
+		}
+		set_transient( 'flxb_track_autoclose', 1, HOUR_IN_SECONDS );
+		$t    = flxb_table( 'items' );
+		$edge = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ); // stored times are UTC (flxb_now)
+		$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t} WHERE status = 'delivered' AND closed_at IS NULL AND notified_at IS NOT NULL AND notified_at <= %s ORDER BY id ASC LIMIT 200", $edge ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( ! $ids ) {
+			return 0;
+		}
+		$r = self::apply( array_map( 'intval', (array) $ids ), 'close', array( 'auto' => 1 ) );
+		return count( (array) ( $r['done'] ?? array() ) );
 	}
 }
 

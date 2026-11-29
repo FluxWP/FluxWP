@@ -1,0 +1,3 @@
+mutation FlxDonationTrackConsent($ids: [Int!], $donationId: Int, $how: String) {
+  flxDonationTrackConsent(input: { ids: $ids, donationId: $donationId, how: $how }) { message errors { message field } }
+}

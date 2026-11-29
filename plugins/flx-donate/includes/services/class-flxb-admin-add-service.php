@@ -328,15 +328,15 @@ final class FLXB_Admin_Add_Service {
 		$is_proxy = $type && FLXB_Types::requires_proxy( $type );
 		$names    = array_values( array_map( static fn( $x ): string => self::s( $x ), self::arr( flxb_split_names( self::s( $p['beneficiaries'] ?? '' ) ) ) ) );
 		if ( $is_proxy ) {
+			/* 2.49.0: the record may open without the proxy; staff or the WhatsApp assistant adds it later (board, detail). */
 			$text = flxb_proxy_text();
-			if ( ! is_array( $text ) || empty( $p['proxy_consent'] ) ) {
-				return self::invalid( __( 'This donation type needs the donor\'s proxy (vekâlet) consent.', 'flx-donate' ) );
+			if ( is_array( $text ) && ! empty( $p['proxy_consent'] ) ) {
+				$meta['proxy_consent'] = array(
+					'version'     => self::i( $text['version'] ?? 0 ),
+					'accepted_at' => flxb_now(),
+					'source'      => 'manual',
+				);
 			}
-			$meta['proxy_consent'] = array(
-				'version'     => self::i( $text['version'] ?? 0 ),
-				'accepted_at' => flxb_now(),
-				'source'      => 'manual',
-			);
 		}
 		/* 2.29.0: other people: the first takes the remaining units, every other one unit with their own certificate. */
 		$people = ! $is_proxy && ! empty( $p['for_other'] ) ? array_slice( self::people( $p['people'] ?? null ), 0, $qty ) : array();

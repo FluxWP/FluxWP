@@ -3323,5 +3323,7 @@ return array(
   'Fast-forward: %s' => '快进：%s',
   'Outgoing message → %s' => '外发消息 → %s',
   'Two people: staff opens, donor continues in their own chat' => '两人：员工创建，捐赠者在自己的聊天中继续',
+  'The donor gave the proxy for donation #%d in the chat.' => '捐赠者已在聊天中为捐赠 #%d 授权委托。',
+  '%1$s recorded the proxy of donation #%2$d.' => '%1$s 已记录捐赠 #%2$d 的委托。',
  ),
 );

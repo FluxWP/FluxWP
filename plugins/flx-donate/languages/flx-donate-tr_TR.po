@@ -6175,3 +6175,336 @@ msgstr "Kart, aylık"
 
 msgid "Card payments are processed with 3D Secure by a licensed bank or payment institution. Card details are not stored on this site. For bank transfers, the donation is confirmed when the money reaches the association account."
 msgstr "Kartla ödemeler lisanslı bir banka ya da ödeme kuruluşu üzerinden 3D Secure ile alınır. Kart bilgileri bu sitede saklanmaz. Havale/EFT ile yapılan bağışlar, para dernek hesabına ulaştığında onaylanır."
+
+msgid "%1$d files · %2$d sent"
+msgstr "%1$d dosya · %2$d iletildi"
+
+msgid "%1$dd %2$s"
+msgstr "%1$dg %2$s"
+
+msgid "%d files"
+msgstr "%d dosya"
+
+msgid "%d selected"
+msgstr "%d seçili"
+
+msgid "+ %d more"
+msgstr "+ %d kart daha"
+
+msgid "+ %d more in the list"
+msgstr "+ %d tanesi Liste'de"
+
+msgid "Add one under Donations › Partners first."
+msgstr "Önce Bağışlar › İş ortakları'ndan ekleyin."
+
+msgid "All years"
+msgstr "Tüm yıllar"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "Bağışçısı vekâlet onayı vermemiş kayıt iş ortağına iletilemez. Panoda personel telefonda ya da yüz yüze alınan onayı kaydedebilir."
+
+msgid "Board"
+msgstr "Pano"
+
+msgid "Board column: approved"
+msgstr "Pano sütunu: onaylandı"
+
+msgid "Board column: closed"
+msgstr "Pano sütunu: tamamlandı"
+
+msgid "Board column: file sent to owner"
+msgstr "Pano sütunu: dosya sahibine gönderildi"
+
+msgid "Board column: not paid yet"
+msgstr "Pano sütunu: henüz ödenmedi"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "Pano sütunu: ödendi, onay bekliyor"
+
+msgid "Board column: with the partner"
+msgstr "Pano sütunu: iş ortağında"
+
+msgid "Close after (days)"
+msgstr "Kapanış (gün sonra)"
+
+msgid "Donor: %s"
+msgstr "Bağışçı: %s"
+
+msgid "Drop here"
+msgstr "Buraya bırakın"
+
+msgid "Enter a valid date."
+msgstr "Geçerli bir tarih girin."
+
+msgid "File sent"
+msgstr "Dosya gönderildi"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "Dosyalar (video, fotoğraf) kaydın sayfasından eklenir ya da kodla WhatsApp'tan gelir."
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "Ön kayıttan kapanışa kadar her kayıt. Kartı sürükleyin ya da düğmesine basın."
+
+msgid "Here now"
+msgstr "Şu an burada"
+
+msgid "Last word (optional)"
+msgstr "Son bilgi (isteğe bağlı)"
+
+msgid "Mark paid"
+msgstr "Ödendi işaretle"
+
+msgid "Move…"
+msgstr "Taşı…"
+
+msgid "No proxy consent"
+msgstr "Vekâlet onayı yok"
+
+msgid "Not possible from here"
+msgstr "Buradan olmaz"
+
+msgid "Note (optional)"
+msgstr "Not (isteğe bağlı)"
+
+msgid "Nothing here"
+msgstr "Burada kayıt yok"
+
+msgid "Now: %s"
+msgstr "Şu an: %s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "Panoda dosyası sahibine giden kayıt bu kadar gün sonra kendiliğinden son sütuna geçer; o zamana kadar gelen ek dosya ve notlar karta düşer. 0 = yalnız Kapat düğmesiyle."
+
+msgid "Only late ones"
+msgstr "Yalnız gecikenler"
+
+msgid "Open again"
+msgstr "Yeniden aç"
+
+msgid "Opened again"
+msgstr "Yeniden açıldı"
+
+msgid "Partner will change"
+msgstr "İş ortağı değişecek"
+
+msgid "Past target %s"
+msgstr "Hedef geçti %s"
+
+msgid "Pre-registered"
+msgstr "Ön kayıt"
+
+msgid "Proxy consent recorded"
+msgstr "Vekâlet onayı kaydedildi"
+
+msgid "Proxy consent required before sending"
+msgstr "Göndermeden önce vekâlet onayı şart"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "Her kaydın geçmişine adınızla yazılır."
+
+msgid "Target %s"
+msgstr "Hedef %s"
+
+msgid "Time in this step"
+msgstr "Bu aşamada geçen süre"
+
+msgid "Without it, these items stay where they are."
+msgstr "Bu olmadan bu kayıtlar yerinde kalır."
+
+msgid "Wrong record"
+msgstr "Yanlış kayıt"
+
+msgid "already closed"
+msgstr "zaten kapalı"
+
+msgid "canceled"
+msgstr "iptal edildi"
+
+msgid "cannot go back to this step"
+msgstr "bu aşamaya geri alınamaz"
+
+msgid "last used"
+msgstr "son kullanılan"
+
+msgid "not closed"
+msgstr "kapalı değil"
+
+msgid "proxy consent missing"
+msgstr "vekâlet onayı yok"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "Anlaşma maliyeti ve mutabakat satırı geri alınır, geçmişe yazılır."
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "Bağış ödendi (Tamamlandı) olarak işaretlenir. Kısmi ya da fazla ödeme bağışın sayfasında tutulur."
+
+msgid "With the partner"
+msgstr "İş ortağında"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "%d vekâlet onayı yok"
+msgstr[1] "%d vekâlet onayı yok"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "%d gecikti"
+msgstr[1] "%d gecikti"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "%d tanesi 3+ gündür bekliyor"
+msgstr[1] "%d tanesi 3+ gündür bekliyor"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "bugün %d yeni"
+msgstr[1] "bugün %d yeni"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "dosyadan %d gün sonra kendiliğinden"
+msgstr[1] "dosyadan %d gün sonra kendiliğinden"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "%d kayıtta vekâlet onayı yok: onay kaydedilene kadar iş ortağına iletilemez."
+msgstr[1] "%d kayıtta vekâlet onayı yok: onay kaydedilene kadar iş ortağına iletilemez."
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d kayıt"
+msgstr[1] "%d kayıt"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "Elle kapatılmazsa dosya sahibine gittikten %d gün sonra kendiliğinden kapanır."
+msgstr[1] "Elle kapatılmazsa dosya sahibine gittikten %d gün sonra kendiliğinden kapanır."
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "%d kaydı taşı"
+msgstr[1] "%d kaydı taşı"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "Bağışçı %d kayıt için vekâlet onayı verdi (telefonda, yüz yüze)"
+msgstr[1] "Bağışçı %d kayıt için vekâlet onayı verdi (telefonda, yüz yüze)"
+
+msgid "Just arrived"
+msgstr "Yeni gelenler"
+
+msgid "Search in this column"
+msgstr "Bu sütunda ara"
+
+msgid "Fold the column"
+msgstr "Sütunu daralt"
+
+msgid "Show the column"
+msgstr "Sütunu aç"
+
+msgid "Search in %s…"
+msgstr "%s içinde ara…"
+
+msgid "Searching…"
+msgstr "Aranıyor…"
+
+msgid "No match"
+msgstr "Eşleşen yok"
+
+msgid "No file"
+msgstr "Dosyasız"
+
+msgid "Agreed price"
+msgstr "Anlaşılan fiyat"
+
+msgid "by type"
+msgstr "türe göre"
+
+msgid "Price paid to %s"
+msgstr "%s için ödenecek fiyat"
+
+msgid "Agreed price of each type"
+msgstr "Her türün anlaşılan fiyatı"
+
+msgid "No agreement"
+msgstr "Anlaşma yok"
+
+msgid "Agreed: %s"
+msgstr "Anlaşılan: %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "Bu fiyatla iletilir; anlaşma değişmez, geçmişte ikisi de kalır."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "Anlaşılan fiyat kullanılır. Bu kaydı farklı fiyatla iletmek için başka bir fiyat yazın."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "Vekâlet verilir ve kayıt %s yerine iletildi olarak işaretlenir."
+
+msgid "Enter a valid price and currency."
+msgstr "Geçerli bir fiyat ve para birimi girin."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d kaydın vekâleti henüz yok: yerinde kalır. Vekâlet kayıt açılırken alınır."
+msgstr[1] "%d kaydın vekâleti henüz yok: yerinde kalır. Vekâlet kayıt açılırken alınır."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d kayıtta video ya da dosya yok: videosuz tamamlanır (geçmişe yazılır)."
+msgstr[1] "%d kayıtta video ya da dosya yok: videosuz tamamlanır (geçmişe yazılır)."
+
+msgid "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban."
+msgstr "Henüz vekâlet metni yok. Ayarlar › Kurban'dan kaydedin."
+
+msgid "The proxy was already recorded."
+msgstr "Vekâlet zaten kayıtlı."
+
+msgid "given later (%s)"
+msgstr "sonradan verildi (%s)"
+
+msgid "given later"
+msgstr "sonradan verildi"
+
+msgid "Not given yet"
+msgstr "Henüz verilmedi"
+
+msgid "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor."
+msgstr "Henüz alınmadı mı? İşaretlemeden kaydedin: kayıt açılır, vekâlet sonra panodan ya da bağış sayfasından eklenir veya WhatsApp asistanı bağışçıya sorar."
+
+msgid "By phone"
+msgstr "Telefonda"
+
+msgid "Face to face"
+msgstr "Yüz yüze"
+
+msgid "On WhatsApp"
+msgstr "WhatsApp'tan"
+
+msgid "How"
+msgstr "Nasıl"
+
+msgid "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it."
+msgstr "Bağışçı vekâleti kayıttan sonra mı verdi? Nasıl aldığınızı seçin."
+
+msgid "I took the proxy"
+msgstr "Vekâleti aldım"
+
+msgid "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it."
+msgstr "Vekâlet henüz verilmedi. Vekâlet olmadan kayıtlar uygulama yerine gönderilemez."
+
+msgid "The proxy is recorded on %d donation."
+msgid_plural "The proxy is recorded on %d donations."
+msgstr[0] "%d bağışa vekâlet kaydedildi."
+msgstr[1] "%d bağışa vekâlet kaydedildi."
+
+msgid "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded."
+msgid_plural "%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded."
+msgstr[0] "%d kaydın vekâleti henüz yok: vekâlet kaydedilene kadar yerinde kalır."
+msgstr[1] "%d kaydın vekâleti henüz yok: vekâlet kaydedilene kadar yerinde kalır."
+
+msgid "Proxy of %d item"
+msgid_plural "Proxy of %d items"
+msgstr[0] "%d kaydın vekâleti"
+msgstr[1] "%d kaydın vekâleti"

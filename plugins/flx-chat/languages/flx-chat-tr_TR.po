@@ -6009,3 +6009,9 @@ msgstr "Giden mesaj → %s"
 
 msgid "Two people: staff opens, donor continues in their own chat"
 msgstr "İki kişi: personel açar, bağışçı kendi sohbetinde devam eder"
+
+msgid "The donor gave the proxy for donation #%d in the chat."
+msgstr "Bağışçı #%d bağışının vekâletini sohbette verdi."
+
+msgid "%1$s recorded the proxy of donation #%2$d."
+msgstr "%1$s, #%2$d bağışının vekâletini kaydetti."

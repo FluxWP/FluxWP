@@ -227,6 +227,74 @@ function flxb_proxy_text( $version = 0, $lang = null ) {
 }
 
 /**
+ * 2.49.0: does this donation still need the donor's proxy (vekâlet)? The type asks for one and the gift has
+ * none. A record may be opened first and the proxy added later (staff took it, the WhatsApp assistant asked).
+ *
+ * @param int|array<string,mixed> $donation Donation id or row.
+ */
+function flxb_proxy_missing( $donation ): bool {
+	$d = is_array( $donation ) ? $donation : FLXB_Donations::get( (int) $donation );
+	if ( ! is_array( $d ) || 'import' === (string) ( $d['source'] ?? '' ) ) {
+		return false;
+	}
+	$t = (int) ( $d['type_id'] ?? 0 ) ? FLXB_Types::get( (int) $d['type_id'] ) : null;
+	if ( ! $t || ! FLXB_Types::requires_proxy( $t ) ) {
+		return false;
+	}
+	return empty( FLXB_Donations::meta( $d )['proxy_consent'] );
+}
+
+/**
+ * 2.49.0: record the donor's proxy (vekâlet) on a donation opened without it. The consent keeps the text
+ * version and language like one given at checkout; the history of every tracked item of the gift shows it.
+ *
+ * @param int                 $donation_id Donation.
+ * @param array<string,mixed> $o           source (staff|flx-chat|manual), how (free text: by phone, face to face),
+ *                                         staff (user id, default the current user for "staff"), lang.
+ * @return true|WP_Error
+ */
+function flxb_proxy_consent_add( $donation_id, array $o = array() ) {
+	$d = FLXB_Donations::get( (int) $donation_id );
+	if ( ! $d ) {
+		return new WP_Error( 'flxb_proxy', __( 'Donation not found.', 'flx-donate' ) );
+	}
+	if ( ! flxb_proxy_missing( $d ) ) {
+		return true;
+	}
+	$lang = isset( $o['lang'] ) ? (string) $o['lang'] : (string) ( FLXB_Donations::meta( $d )['lang'] ?? '' );
+	$text = flxb_proxy_text( 0, $lang );
+	if ( ! $text ) {
+		return new WP_Error( 'flxb_proxy', __( 'There is no proxy (vekâlet) text yet. Save one under Settings › Kurban.', 'flx-donate' ) );
+	}
+	$src = sanitize_key( (string) ( $o['source'] ?? 'staff' ) );
+	$how = mb_substr( sanitize_text_field( (string) ( $o['how'] ?? '' ) ), 0, 200 );
+	$c   = array(
+		'version'     => (int) $text['version'],
+		'accepted_at' => flxb_now(),
+		'source'      => '' !== $src ? $src : 'staff',
+		'lang'        => (string) ( $text['lang'] ?? '' ),
+		'later'       => true,
+	);
+	$uid = (int) ( $o['staff'] ?? ( 'staff' === $c['source'] ? get_current_user_id() : 0 ) );
+	if ( $uid ) {
+		$c['staff'] = $uid;
+	}
+	if ( '' !== $how ) {
+		$c['how'] = $how;
+	}
+	FLXB_Donations::update_meta( (int) $donation_id, array( 'proxy_consent' => $c ) );
+	FLXB_Donations::add_audit( (int) $donation_id, 'proxy_consent', array( 'source' => $c['source'], 'how' => $how ) );
+	if ( class_exists( 'FLXB_Track' ) ) {
+		$items = FLXB_Track::query( array( 'donation_id' => (int) $donation_id, 'per_page' => 500 ) );
+		foreach ( $items['items'] as $it ) {
+			FLXB_Track::log( (int) $it['id'], 'consent', $how, array( 'source' => $c['source'] ) );
+		}
+	}
+	do_action( 'flxb_proxy_consent_added', (int) $donation_id, $c );
+	return true;
+}
+
+/**
  * 2.34.0: save a proxy text (site language) with its other languages. A new version is made only when the
  * site-language text changes; otherwise the languages of the current version are updated.
  *

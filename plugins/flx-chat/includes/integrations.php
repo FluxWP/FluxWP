@@ -641,11 +641,14 @@ function flxc_create_donation( array $p, $chat = null ) {
 	}
 	$names = function_exists( 'flxb_split_names' ) ? flxb_split_names( (string) ( $p['beneficiaries'] ?? '' ) ) : array();
 	if ( $type && FLXB_Types::requires_proxy( $type ) ) {
-		$text = function_exists( 'flxb_proxy_text' ) ? flxb_proxy_text() : null;
-		if ( ! $text || empty( $p['proxy_consent'] ) ) {
-			return new WP_Error( 'flxc_proxy', __( 'This donation type requires the donor\'s proxy consent.', 'flx-chat' ), array( 'status' => 400 ) );
+		// 1.58.0: the record may open without the proxy; it is added later (board, donation page, give_proxy, staff).
+		$text = function_exists( 'flxb_proxy_text' ) ? flxb_proxy_text( 0, (string) ( $p['lang'] ?? '' ) ) : null;
+		if ( $text && ! empty( $p['proxy_consent'] ) ) {
+			$meta['proxy_consent'] = array( 'version' => (int) $text['version'], 'accepted_at' => flxb_now(), 'source' => sanitize_key( (string) ( $p['proxy_source'] ?? 'flx-chat' ) ) );
+			if ( ! empty( $p['proxy_staff'] ) ) {
+				$meta['proxy_consent']['staff'] = (int) $p['proxy_staff'];
+			}
 		}
-		$meta['proxy_consent'] = array( 'version' => (int) $text['version'], 'accepted_at' => flxb_now(), 'source' => 'flx-chat' );
 	}
 	$ref = sanitize_text_field( (string) ( $p['reference'] ?? '' ) );
 	if ( '' !== $ref ) {

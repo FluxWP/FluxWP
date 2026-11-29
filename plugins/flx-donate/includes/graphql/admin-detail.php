@@ -198,6 +198,8 @@ flxb_gql_detail_type(
 		'facts'           => array( '[FlxDonationFact!]!', __( 'Facts.', 'flx-donate' ) ),
 		'certificates'    => array( '[FlxDonationCertificate!]!', __( 'Certificates.', 'flx-donate' ) ),
 		'canCertificates' => array( 'Boolean!', __( 'May make and send the certificates again.', 'flx-donate' ) ),
+		'proxyMissing'    => array( 'Boolean!', __( 'The type needs the donor\'s proxy (vekâlet) and it is not recorded yet.', 'flx-donate' ) ),
+		'canProxy'        => array( 'Boolean!', __( 'May record a proxy taken later.', 'flx-donate' ) ),
 		'note'            => array( 'String!', __( 'Note.', 'flx-donate' ) ),
 		'menu'            => array( 'FlxDonationMenu', __( 'More actions; null without a WooCommerce order.', 'flx-donate' ) ),
 	)

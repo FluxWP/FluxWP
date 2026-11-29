@@ -18,7 +18,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXB_DIR . 'graphql/p
 		$GLOBALS['flxb_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 69, count( $GLOBALS['flxb_ops'] ), 'Flux Donate ships 69 persisted operations' );
+flxt_same( 72, count( $GLOBALS['flxb_ops'] ), 'Flux Donate ships 72 persisted operations' );
 
 /**
  * @param array<string,mixed> $vars Variables.
@@ -922,8 +922,19 @@ $r = flxb_t_op( 'FlxDonationAdd', array( 'input' => $ain ), $staff_a );
 flxt_ok( null !== flxt_code( $r ), 'add: staff is refused' );
 $r = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'amount' => 0 ) + $ain ), $admin );
 flxt_ok( ! empty( $r['data']['flxDonationAdd']['errors'] ) && null === $r['data']['flxDonationAdd']['databaseId'], 'add: no amount is refused' );
-$r = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'typeId' => (int) $open, 'optionKey' => 'one', 'quantity' => 2 ) + $ain ), $admin );
-flxt_ok( ! empty( $r['data']['flxDonationAdd']['errors'] ), 'add: a proxy type without the consent is refused' );
+// 2.49.0: a proxy type opens without the proxy; staff records it later.
+$r   = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'typeId' => (int) $open, 'optionKey' => 'one', 'quantity' => 2 ) + $ain ), $admin );
+$nop = (int) ( $r['data']['flxDonationAdd']['databaseId'] ?? 0 );
+flxt_ok( $nop > 0 && empty( $r['data']['flxDonationAdd']['errors'] ) && flxb_proxy_missing( $nop ), 'add: a proxy type opens without the consent, the proxy is missing', $r );
+$r = flxb_t_op( 'FlxDonateDetail', array( 'id' => $nop ), $admin );
+flxt_ok( true === ( $r['data']['flxDonationDetail']['payment']['proxyMissing'] ?? null ) && true === ( $r['data']['flxDonationDetail']['payment']['canProxy'] ?? null ), 'detail: the missing proxy is shown with the action', $r['data']['flxDonationDetail']['payment'] ?? $r );
+$r = flxb_t_op( 'FlxDonationTrackConsent', array( 'donationId' => $nop, 'how' => 'by phone' ), $staff_a );
+flxt_ok( null !== flxt_code( $r ) && flxb_proxy_missing( $nop ), 'proxy later: staff without tracking rights is refused' );
+$r  = flxb_t_op( 'FlxDonationTrackConsent', array( 'donationId' => $nop, 'how' => 'by phone' ), $admin );
+$pc = FLXB_Donations::meta( (array) FLXB_Donations::get( $nop ) )['proxy_consent'] ?? array();
+flxt_ok( ! flxb_proxy_missing( $nop ) && 'staff' === ( $pc['source'] ?? '' ) && ! empty( $pc['later'] ) && 'by phone' === ( $pc['how'] ?? '' ) && $admin === (int) ( $pc['staff'] ?? 0 ), 'proxy later: recorded by staff with how', $pc );
+$api = flxb_proxy_consent_add( $nop, array( 'source' => 'flx-chat' ) );
+flxt_ok( true === $api && 'staff' === ( FLXB_Donations::meta( (array) FLXB_Donations::get( $nop ) )['proxy_consent']['source'] ?? '' ), 'proxy later: a second consent keeps the first' );
 $r = flxb_t_op( 'FlxDonationAdd', array( 'input' => array( 'typeId' => (int) $open, 'optionKey' => 'one', 'quantity' => 2, 'proxyConsent' => true, 'unitPrice' => 80 ) + $ain ), $admin );
 flxt_ok( ! empty( $r['data']['flxDonationAdd']['errors'] ), 'add: a different unit price without a reason is refused' );
 $r   = flxb_t_op( 'FlxDonationAdd', array( 'input' => $ain ), $admin );
@@ -1029,7 +1040,9 @@ if ( function_exists( 'wp_set_current_user' ) ) {
 	flxt_same( array( array( 'FlxDonatePartnerSettlement', array( 'kind' => 'SOURCE', 'period' => '2026-01-01..2026-02-01', 'partnerId' => 3 ) ) ), FLXB_Admin::preload_partners( array( 'tab' => 'settle', 'kind' => 'source', 'from' => '2026-01-01', 'to' => '2026-02-01', 'partner' => '3' ) ), 'preload: the settlement of a range' );
 	flxt_same( array( array( 'FlxDonatePartnerSettlement', array( 'kind' => 'SERVICE', 'period' => '', 'partnerId' => 0 ) ) ), FLXB_Admin::preload_partners( array( 'tab' => 'settle' ) ), 'preload: the settlement of this month' );
 	// 2.44.0: Tracking, Import, Reports and Settings.
-	flxt_same( array( array( 'FlxDonateTrack', array( 'page' => 1 ) ) ), FLXB_Admin::preload_track( array() ), 'preload: tracking' );
+	flxt_same( array( array( 'FlxDonateTrackBoard', array() ) ), FLXB_Admin::preload_track( array() ), 'preload: tracking opens on the board' );
+	flxt_same( array( array( 'FlxDonateTrackBoard', array( 'filter' => array( 'search' => 'x', 'typeId' => 3, 'place' => 'pt:2', 'year' => 2026, 'late' => true ) ) ) ), FLXB_Admin::preload_track( array( 's' => ' x ', 'type' => '3', 'place' => 'pt:2', 'year' => '2026', 'late' => '1' ) ), 'preload: the board with the address filter' );
+	flxt_same( array( array( 'FlxDonateTrack', array( 'page' => 1 ) ) ), FLXB_Admin::preload_track( array( 'view' => 'list' ) ), 'preload: tracking list by view=list' );
 	flxt_same( array( array( 'FlxDonateTrack', array( 'page' => 2, 'filter' => array( 'place' => 'North', 'typeId' => 3, 'paid' => '1', 'due' => true, 'search' => 'x' ) ) ) ), FLXB_Admin::preload_track( array( 'place' => ' North ', 'type' => '3', 'paid' => '1', 'due' => '1', 's' => 'x', 'paged' => '2', 'status' => 'nope' ) ), 'preload: tracking with the address filter' );
 	flxt_same( array( array( 'FlxDonateTrackItem', array( 'id' => 8 ) ) ), FLXB_Admin::preload_track( array( 'item' => '8' ) ), 'preload: a tracked item' );
 	flxt_same( array( array( 'FlxDonateImport', array( 'id' => '' ) ) ), FLXB_Admin::preload_import( array() ), 'preload: import upload' );
@@ -1079,5 +1092,67 @@ $r = flxb_t_op( 'FlxDonateImport', array( 'id' => '' ), $admin );
 flxt_same( 'upload', $r['data']['flxDonationImport']['state'] ?? '', 'import: the upload page' );
 $r = flxb_t_op( 'FlxDonateTrack', array( 'page' => 1 ), $admin );
 flxt_ok( isset( $r['data']['flxDonationTrack']['items'], $r['data']['flxDonationTrack']['tabs'] ), 'tracking: the list' );
+
+// 2.49.0: the board, moving items between its columns, proxy consent lock, closing.
+add_filter( 'flxb_track_places', static fn( $p ) => (array) $p + array( 'qa:place' => 'QA place' ) );
+$card_of = static function ( array $r, int $item ): ?array {
+	foreach ( $r['data']['flxDonationTrackBoard']['columns'] ?? array() as $col ) {
+		foreach ( $col['items'] as $c ) {
+			if ( (int) $c['databaseId'] === $item ) {
+				return $c;
+			}
+		}
+	}
+	return null;
+};
+$titem = (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( 'SELECT id FROM ' . flxb_table( 'items' ) . " WHERE donation_id = %d AND code <> '' LIMIT 1", $did ) );
+flxt_ok( $titem > 0, 'board: the proxy type gave a tracked item' );
+$r = flxb_t_op( 'FlxDonateTrackBoard', array(), $staff_a );
+flxt_ok( null !== flxt_code( $r ), 'board: staff without tracking rights is refused' );
+$r = flxb_t_op( 'FlxDonateTrackBoard', array(), $admin );
+flxt_same( array( 'pre', 'paid', 'approved', 'sent', 'delivered', 'closed' ), array_column( $r['data']['flxDonationTrackBoard']['columns'] ?? array(), 'key' ), 'board: six columns in flow order' );
+$c = $card_of( $r, $titem );
+flxt_ok( $c && 'paid' === $c['column'] && true === $c['consentMissing'] && $c['since'] > 0, 'board: a paid item without consent is in "paid" and flagged', $c );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'sent' ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxDonationTrackMove']['errors'] ), 'move: sending needs a partner' );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'sent', 'place' => 'qa:place' ) ), $admin );
+flxt_ok( true === ( $r['data']['flxDonationTrackMove']['warning'] ?? null ) && 'approved' === FLXB_Track::get( $titem )['status'], 'move: approved, but not sent without proxy consent', $r );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'sent', 'place' => 'qa:place', 'targetDate' => '2026-12-02', 'consent' => true, 'note' => 'phone' ) ), $admin );
+$it = FLXB_Track::get( $titem );
+$pc = FLXB_Donations::meta( FLXB_Donations::get( $did ) )['proxy_consent'] ?? array();
+flxt_ok( 'sent' === $it['status'] && 'qa:place' === $it['place_ref'] && '2026-12-02' === $it['target_date'] && 'staff' === ( $pc['source'] ?? '' ) && $admin === (int) ( $pc['staff'] ?? 0 ), 'move: consent recorded by staff, sent with target date', array( $it, $pc ) );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'approved' ) ), $admin );
+flxt_same( 'approved', FLXB_Track::get( $titem )['status'], 'move: back from the partner' );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'sent', 'place' => 'qa:place', 'cost' => 40, 'costCurrency' => 'XXX' ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxDonationTrackMove']['errors'] ) && 'approved' === FLXB_Track::get( $titem )['status'], 'move: a price in an unknown currency is refused' );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'sent', 'place' => 'qa:place', 'cost' => 40, 'costCurrency' => 'USD' ) ), $admin );
+$it = FLXB_Track::get( $titem );
+flxt_ok( 'sent' === $it['status'] && 40.0 === (float) $it['cost'] && 'USD' === $it['cost_currency'], 'move: sent with a price typed instead of the agreed one', $it );
+$h = FLXB_Track::history( $titem );
+$hd = json_decode( (string) ( $h[0]['data'] ?? '' ), true );
+flxt_ok( 'assigned' === ( $h[0]['event'] ?? '' ) && 40.0 === (float) ( $hd['cost'] ?? 0 ) && array_key_exists( 'agreed', (array) $hd ), 'move: the history keeps the typed and the agreed price', $hd );
+$code = (string) $it['code'];
+$r = flxb_t_op( 'FlxDonateTrackBoard', array( 'filter' => array( 'searchColumn' => 'sent', 'columnSearch' => $code ) ), $admin );
+$cols = array_column( $r['data']['flxDonationTrackBoard']['columns'] ?? array(), null, 'key' );
+flxt_ok( 1 === ( $cols['sent']['count'] ?? 0 ) && '' !== ( $cols['sent']['items'][0]['cost'] ?? '' ) && in_array( 'USD', $r['data']['flxDonationTrackBoard']['currencies'] ?? array(), true ), 'board: search in one column, the card shows its price', $cols['sent'] ?? null );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'closed' ) ), $admin );
+$it = FLXB_Track::get( $titem );
+$done = array_values( array_filter( FLXB_Track::history( $titem ), static fn( $e ) => 'done' === $e['event'] ) );
+flxt_ok( $done && ! empty( json_decode( (string) $done[0]['data'], true )['no_files'] ), 'move: completed without a video, the history says so' );
+flxt_ok( 'done' === $it['status'] && ! empty( $it['closed_at'] ), 'move: to closed marks completed and closes' );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'delivered' ) ), $admin );
+flxt_ok( empty( FLXB_Track::get( $titem )['closed_at'] ), 'move: back from closed opens it again' );
+$r = flxb_t_op( 'FlxDonationTrackMove', array( 'input' => array( 'ids' => array( $titem ), 'to' => 'sent' ) ), $admin );
+flxt_ok( true === ( $r['data']['flxDonationTrackMove']['warning'] ?? null ) && 'done' === FLXB_Track::get( $titem )['status'], 'move: a completed item cannot go back to the partner' );
+FLXB_Track::apply( array( $titem ), 'delivered', array( 'at' => gmdate( 'Y-m-d H:i:s', time() - 9 * DAY_IN_SECONDS ) ) );
+update_option( 'flxb_track_close_days', 7 );
+flxt_same( 1, FLXB_Track::auto_close( true ), 'board: delivered 9 days ago closes by itself after 7 days' );
+flxt_ok( in_array( 'closed', array_column( FLXB_Track::history( $titem ), 'event' ), true ), 'board: closing is in the history' );
+$r = flxb_t_op( 'FlxDonationSettingsTrack', array( 'input' => array( 'earlyDays' => 2, 'closeDays' => 400, 'consentLock' => false, 'labels' => array(), 'proxyText' => '' ) ), $admin );
+flxt_ok( 365 === (int) get_option( 'flxb_track_close_days' ) && '0' === get_option( 'flxb_track_consent_lock' ), 'settings tracking: close days capped, consent lock off' );
+delete_option( 'flxb_track_close_days' );
+delete_option( 'flxb_track_consent_lock' );
+update_option( 'flxb_track_early_days', $old_early );
+update_option( 'flxb_track_labels', $old_labels );
 
 flxt_done();

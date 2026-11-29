@@ -552,7 +552,7 @@ function flxc_ai_types_text() {
 			$l .= "\n  - " . __( 'Custom amount', 'flx-chat' ) . ( $t['min'] > 0 ? ' (en az ' . flxc_money( $t['min'], $t['currency'] ) . ')' : '' );
 		}
 		if ( $t['proxy'] ) {
-			$l .= "\n  - Vekâlet onayı gerekir: özette vekâlet metni çıkar, kişi açıkça onaylayınca create_donation(proxy_consent=true).";
+			$l .= "\n  - Vekâlet: özette vekâlet metni çıkar; kişi açıkça onaylarsa create_donation(proxy_consent=true). Şimdi vermezse kayıt yine açılır (proxy_consent=false), vekâlet sonra give_proxy ile alınır.";
 		}
 		$lines[] = $l;
 	}

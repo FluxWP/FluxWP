@@ -6055,3 +6055,336 @@ msgstr "Olá."
 
 msgid "Any trouble? Write to us on WhatsApp"
 msgstr "Algum problema? Escreva-nos em WhatsApp"
+
+msgid "%1$d files · %2$d sent"
+msgstr "%1$d arquivos · %2$d enviados"
+
+msgid "%1$dd %2$s"
+msgstr "%1$dd %2$s"
+
+msgid "%d files"
+msgstr "%d arquivos"
+
+msgid "%d selected"
+msgstr "%d selecionados"
+
+msgid "+ %d more"
+msgstr "+ %d mais"
+
+msgid "+ %d more in the list"
+msgstr "+ %d mais na lista"
+
+msgid "Add one under Donations › Partners first."
+msgstr "Adicione um primeiro em Doações › Parceiros."
+
+msgid "All years"
+msgstr "Todos os anos"
+
+msgid "An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face."
+msgstr "Um registro cujo doador não deu o consentimento de procuração não pode ser enviado a um parceiro. No quadro, a equipe pode registrar um consentimento recebido por telefone ou pessoalmente."
+
+msgid "Board"
+msgstr "Quadro"
+
+msgid "Board column: approved"
+msgstr "Coluna do quadro: aprovado"
+
+msgid "Board column: closed"
+msgstr "Coluna do quadro: encerrado"
+
+msgid "Board column: file sent to owner"
+msgstr "Coluna do quadro: arquivo enviado ao titular"
+
+msgid "Board column: not paid yet"
+msgstr "Coluna do quadro: ainda não pago"
+
+msgid "Board column: paid, waiting for approval"
+msgstr "Coluna do quadro: pago, aguardando aprovação"
+
+msgid "Board column: with the partner"
+msgstr "Coluna do quadro: com o parceiro"
+
+msgid "Close after (days)"
+msgstr "Encerrar após (dias)"
+
+msgid "Donor: %s"
+msgstr "Doador: %s"
+
+msgid "Drop here"
+msgstr "Solte aqui"
+
+msgid "Enter a valid date."
+msgstr "Informe uma data válida."
+
+msgid "File sent"
+msgstr "Arquivo enviado"
+
+msgid "Files (videos, photos) are added on the item page or come over WhatsApp with the code."
+msgstr "Os arquivos (vídeos, fotos) são adicionados na página do registro ou chegam pelo WhatsApp com o código."
+
+msgid "From pre-registration to closing, every item. Drag a card or press its button."
+msgstr "Cada registro, do pré-cadastro ao encerramento. Arraste um cartão ou toque no botão dele."
+
+msgid "Here now"
+msgstr "Aqui agora"
+
+msgid "Last word (optional)"
+msgstr "Última informação (opcional)"
+
+msgid "Mark paid"
+msgstr "Marcar como pago"
+
+msgid "Move…"
+msgstr "Mover…"
+
+msgid "No proxy consent"
+msgstr "Sem consentimento de procuração"
+
+msgid "Not possible from here"
+msgstr "Não é possível daqui"
+
+msgid "Note (optional)"
+msgstr "Nota (opcional)"
+
+msgid "Nothing here"
+msgstr "Nada aqui"
+
+msgid "Now: %s"
+msgstr "Agora: %s"
+
+msgid "On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button."
+msgstr "No quadro, um registro cujo arquivo foi enviado ao titular vai sozinho para a última coluna após estes dias; até lá, arquivos ou notas ainda podem chegar. 0 = só com o botão Fechar."
+
+msgid "Only late ones"
+msgstr "Somente atrasados"
+
+msgid "Open again"
+msgstr "Reabrir"
+
+msgid "Opened again"
+msgstr "Reaberto"
+
+msgid "Partner will change"
+msgstr "O parceiro vai mudar"
+
+msgid "Past target %s"
+msgstr "Prazo vencido %s"
+
+msgid "Pre-registered"
+msgstr "Pré-cadastrado"
+
+msgid "Proxy consent recorded"
+msgstr "Consentimento de procuração registrado"
+
+msgid "Proxy consent required before sending"
+msgstr "Consentimento de procuração obrigatório antes de enviar"
+
+msgid "Recorded with your name in the history of every item."
+msgstr "Fica registrado com seu nome no histórico de cada registro."
+
+msgid "Target %s"
+msgstr "Prazo %s"
+
+msgid "Time in this step"
+msgstr "Tempo nesta etapa"
+
+msgid "Without it, these items stay where they are."
+msgstr "Sem ele, estes registros ficam onde estão."
+
+msgid "Wrong record"
+msgstr "Registro errado"
+
+msgid "already closed"
+msgstr "já encerrado"
+
+msgid "canceled"
+msgstr "cancelado"
+
+msgid "cannot go back to this step"
+msgstr "não pode voltar a esta etapa"
+
+msgid "last used"
+msgstr "último usado"
+
+msgid "not closed"
+msgstr "não encerrado"
+
+msgid "proxy consent missing"
+msgstr "falta o consentimento de procuração"
+
+msgid "The agreed cost and the settlement line are taken back; the history keeps it."
+msgstr "O custo acordado e a linha de acerto são retirados; o histórico os mantém."
+
+msgid "The gift is marked paid (Completed). A partial or extra payment is kept on the donation page."
+msgstr "A doação é marcada como paga (Concluída). Um pagamento parcial ou a mais fica na página da doação."
+
+msgid "With the partner"
+msgstr "Com o parceiro"
+
+msgid "%d without proxy consent"
+msgid_plural "%d without proxy consent"
+msgstr[0] "%d sem consentimento de procuração"
+msgstr[1] "%d sem consentimento de procuração"
+
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "%d atrasados"
+msgstr[1] "%d atrasados"
+
+msgid "%d waiting 3+ days"
+msgid_plural "%d waiting 3+ days"
+msgstr[0] "%d aguardando há 3+ dias"
+msgstr[1] "%d aguardando há 3+ dias"
+
+msgid "%d new today"
+msgid_plural "%d new today"
+msgstr[0] "%d novos hoje"
+msgstr[1] "%d novos hoje"
+
+msgid "by itself %d day after the file"
+msgid_plural "by itself %d days after the file"
+msgstr[0] "sozinho %d dias após o arquivo"
+msgstr[1] "sozinho %d dias após o arquivo"
+
+msgid "%d item has no proxy consent: it cannot go to a partner until the consent is recorded."
+msgid_plural "%d items have no proxy consent: they cannot go to a partner until the consent is recorded."
+msgstr[0] "%d registros sem consentimento de procuração: não podem ir a um parceiro até ele ser registrado."
+msgstr[1] "%d registros sem consentimento de procuração: não podem ir a um parceiro até ele ser registrado."
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d registro"
+msgstr[1] "%d registros"
+
+msgid "If not closed by hand, it closes by itself %d day after the file went to the owner."
+msgid_plural "If not closed by hand, it closes by itself %d days after the file went to the owner."
+msgstr[0] "Se não for fechado manualmente, fecha sozinho %d dias após o arquivo ir ao titular."
+msgstr[1] "Se não for fechado manualmente, fecha sozinho %d dias após o arquivo ir ao titular."
+
+msgid "Move %d item"
+msgid_plural "Move %d items"
+msgstr[0] "Mover %d registro"
+msgstr[1] "Mover %d registros"
+
+msgid "The donor gave the proxy consent (phone, face to face) for %d item"
+msgid_plural "The donor gave the proxy consent (phone, face to face) for %d items"
+msgstr[0] "O doador deu o consentimento de procuração para %d registros (telefone, pessoalmente)"
+msgstr[1] "O doador deu o consentimento de procuração para %d registros (telefone, pessoalmente)"
+
+msgid "Just arrived"
+msgstr "Acabaram de chegar"
+
+msgid "Search in this column"
+msgstr "Pesquisar nesta coluna"
+
+msgid "Fold the column"
+msgstr "Recolher a coluna"
+
+msgid "Show the column"
+msgstr "Mostrar a coluna"
+
+msgid "Search in %s…"
+msgstr "Pesquisar em %s…"
+
+msgid "Searching…"
+msgstr "Pesquisando…"
+
+msgid "No match"
+msgstr "Nenhum resultado"
+
+msgid "No file"
+msgstr "Sem arquivo"
+
+msgid "Agreed price"
+msgstr "Preço combinado"
+
+msgid "by type"
+msgstr "conforme o tipo"
+
+msgid "Price paid to %s"
+msgstr "Preço pago a %s"
+
+msgid "Agreed price of each type"
+msgstr "Preço combinado de cada tipo"
+
+msgid "No agreement"
+msgstr "Sem acordo"
+
+msgid "Agreed: %s"
+msgstr "Combinado: %s"
+
+msgid "Sent with this price; the agreement does not change and the history keeps both."
+msgstr "Enviado com este preço; o acordo não muda e o histórico guarda os dois."
+
+msgid "The agreed price is used. Type another one to send this item with it."
+msgstr "O preço combinado é usado. Digite outro para enviar com ele."
+
+msgid "The proxy is given and the item is marked as forwarded to %s."
+msgstr "A procuração é dada e o registro é marcado como encaminhado a %s."
+
+msgid "Enter a valid price and currency."
+msgstr "Informe um preço e uma moeda válidos."
+
+msgid "%d item has no proxy consent yet: it stays where it is. The consent is taken when the item is recorded."
+msgid_plural "%d items have no proxy consent yet: they stay where they are. The consent is taken when the item is recorded."
+msgstr[0] "%d registros ainda sem procuração: ficam onde estão. A procuração é obtida no cadastro."
+msgstr[1] "%d registros ainda sem procuração: ficam onde estão. A procuração é obtida no cadastro."
+
+msgid "%d item has no video or file: it is completed without one (the history says so)."
+msgid_plural "%d items have no video or file: they are completed without one (the history says so)."
+msgstr[0] "%d registros sem vídeo ou arquivo: são concluídos sem ele (fica no histórico)."
+msgstr[1] "%d registros sem vídeo ou arquivo: são concluídos sem ele (fica no histórico)."
+
+msgid "There is no proxy (vekâlet) text yet. Save one under Settings › Kurban."
+msgstr "Ainda não há texto de procuração. Salve um em Configurações › Kurban."
+
+msgid "The proxy was already recorded."
+msgstr "A procuração já estava registrada."
+
+msgid "given later (%s)"
+msgstr "dada depois (%s)"
+
+msgid "given later"
+msgstr "dada depois"
+
+msgid "Not given yet"
+msgstr "Ainda não dada"
+
+msgid "Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor."
+msgstr "Ainda não? Salve sem marcar: o registro é aberto e a procuração é adicionada depois no quadro ou na página da doação, ou o assistente do WhatsApp pede ao doador."
+
+msgid "By phone"
+msgstr "Por telefone"
+
+msgid "Face to face"
+msgstr "Pessoalmente"
+
+msgid "On WhatsApp"
+msgstr "Pelo WhatsApp"
+
+msgid "How"
+msgstr "Como"
+
+msgid "The donor gave the proxy (vekâlet) after the record was opened? Say how you took it."
+msgstr "O doador deu a procuração depois do cadastro? Diga como você a obteve."
+
+msgid "I took the proxy"
+msgstr "Peguei a procuração"
+
+msgid "The proxy (vekâlet) is not given yet. Items cannot go to a partner without it."
+msgstr "A procuração ainda não foi dada. Sem ela os registros não vão a um parceiro."
+
+msgid "The proxy is recorded on %d donation."
+msgid_plural "The proxy is recorded on %d donations."
+msgstr[0] "Procuração registrada em %d doação."
+msgstr[1] "Procuração registrada em %d doações."
+
+msgid "%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded."
+msgid_plural "%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded."
+msgstr[0] "%d registro sem procuração: fica onde está até ela ser registrada."
+msgstr[1] "%d registros sem procuração: ficam onde estão até ela ser registrada."
+
+msgid "Proxy of %d item"
+msgid_plural "Proxy of %d items"
+msgstr[0] "Procuração de %d registro"
+msgstr[1] "Procuração de %d registros"
