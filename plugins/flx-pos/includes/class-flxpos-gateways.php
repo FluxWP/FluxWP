@@ -165,6 +165,8 @@ final class FLXPOS_Gateways {
 	 * @return array|WP_Error WooCommerce process_payment yanıtı.
 	 */
 	public static function start_order( WC_Order $order, array $account, $card = null, $token = '' ) {
+		// Önceki denemenin taksit farkı tutara karışmasın: peşine dönen fazla ödemesin, fark farkın üstüne binmesin.
+		self::drop_installment_fee( $order );
 		$amount = round( (float) $order->get_total(), 2 );
 		if ( $amount <= 0 ) {
 			return new WP_Error( 'flxpos_amount', __( 'Tutar sıfırdan büyük olmalı.', 'flx-pos' ) );
@@ -211,13 +213,30 @@ final class FLXPOS_Gateways {
 		return array( 'result' => 'success' ) + FLXPOS_Flow::start_result( $txn, $account, $more );
 	}
 
-	/** Taksit vade farkını siparişe ücret satırı olarak ekle (önceki denemeninkini değiştirir). */
-	private static function installment_fee( WC_Order $order, $fee, $inst ) {
+	/**
+	 * Önceki ödeme denemesinden kalan taksit farkı satırını siparişten çıkarır.
+	 *
+	 * @param WC_Order $order Sipariş (testte aynı yöntemleri taşıyan nesne).
+	 * @return bool Satır çıkarıldıysa true (toplam yeniden hesaplanıp kaydedildi).
+	 */
+	public static function drop_installment_fee( $order ) {
+		$had = false;
 		foreach ( $order->get_fees() as $id => $item ) {
 			if ( $item->get_meta( '_flxpos_fee' ) ) {
 				$order->remove_item( $id );
+				$had = true;
 			}
 		}
+		if ( $had ) {
+			$order->calculate_totals( false );
+			$order->save();
+		}
+		return $had;
+	}
+
+	/** Taksit vade farkını siparişe ücret satırı olarak ekle (önceki denemeninki start_order'da çıkarıldı). */
+	private static function installment_fee( WC_Order $order, $fee, $inst ) {
+		self::drop_installment_fee( $order );
 		$item = new WC_Order_Item_Fee();
 		/* translators: %d: taksit sayısı */
 		$item->set_name( sprintf( __( 'Taksit farkı (%d taksit)', 'flx-pos' ), $inst ) );

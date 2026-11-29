@@ -197,11 +197,14 @@ class FLXPOS_Driver_Akbank extends FLXPOS_Driver {
 			}
 			return $this->api_result( $r, array( 'amount' => (float) $txn['amount'] ) );
 		}
-		return $this->ok(
-			array(
-				'bank_ref'  => (string) ( $d['rrn'] ?? $d['orderId'] ),
-				'auth_code' => (string) ( $d['authCode'] ?? '' ),
-				'amount'    => isset( $d['amount'] ) ? flxpos_parse_amount( $d['amount'] ) : null,
+		// 3D Pay / ortak ödeme sayfası: çekim bankada bitti, dönüş son söz. Sorguyla doğrulanır (confirm()).
+		return $this->confirm(
+			$txn,
+			$this->ok(
+				array(
+					'bank_ref'  => (string) ( $d['rrn'] ?? $d['orderId'] ),
+					'auth_code' => (string) ( $d['authCode'] ?? '' ),
+				)
 			)
 		);
 	}

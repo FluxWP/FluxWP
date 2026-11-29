@@ -116,16 +116,18 @@ class FLXPOS_Driver_Payfor extends FLXPOS_Driver {
 			return $res;
 		}
 		if ( '00' === ( $d['ProcReturnCode'] ?? '' ) ) {
-			$res = $this->ok(
-				array(
-					'bank_ref'  => (string) ( $d['TransId'] ?? '' ),
-					'auth_code' => (string) ( $d['AuthCode'] ?? '' ),
-					'amount'    => isset( $d['PurchAmount'] ) ? flxpos_parse_amount( $d['PurchAmount'] ) : null,
-					'card'      => (string) ( $d['MaskedPan'] ?? '' ),
-					'data'      => array( 'HostRefNum' => $d['HostRefNum'] ?? '' ),
+			// 3D Pay / ortak ödeme sayfası: çekim bankada bitti, dönüş son söz. Sorguyla doğrulanır (confirm()).
+			return $this->confirm(
+				$txn,
+				$this->ok(
+					array(
+						'bank_ref'  => (string) ( $d['TransId'] ?? '' ),
+						'auth_code' => (string) ( $d['AuthCode'] ?? '' ),
+						'card'      => (string) ( $d['MaskedPan'] ?? '' ),
+						'data'      => array( 'HostRefNum' => $d['HostRefNum'] ?? '' ),
+					)
 				)
 			);
-			return $this->opt( 'no_hash_check' ) ? $this->verify_by_status( $txn, $res ) : $res;
 		}
 		return $this->fail( $this->reason( $d['ErrMsg'] ?? '', $d['ProcReturnCode'] ?? '' ) );
 	}

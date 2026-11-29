@@ -6,19 +6,31 @@
 //   node tools/fluxapp/ota-publish.mjs publish  --dist apps/mobile/dist --brand flux --channel production \
 //        --runtime-ios <fp> --runtime-android <fp> --expo-config expoConfig.json [--message ..] [--commit sha]
 //   node tools/fluxapp/ota-publish.mjs rollback --brand flux --channel production --runtime-ios <fp> [--runtime-android <fp>]
+//   node tools/fluxapp/ota-publish.mjs desktop  --dist apps/desktop/dist --brand flux --channel production \
+//        --runtime <desktop-…> [--platforms macos,windows,linux] [--message ..] [--commit sha] [--force]
+//   node tools/fluxapp/ota-publish.mjs rollback --brand flux --channel production --runtime-macos <rt> --runtime-windows <rt>
+//
+// desktop: the FluxWP desktop app's panel bundle (vite dist of apps/desktop). Launch asset index.html, each
+// asset's key is its path in dist. The Rust shell (src-tauri/src/ota.rs) checks the same signature. The
+// publish is skipped when the served update already has the same files (metadata.bundle), unless --force.
 //
 // Env: FLUX_OTA_URL (default https://updater.fluxwp.com), FLUX_OTA_PUBLISH_KEY (panel › Mobile OTA),
 //      FLUX_OTA_PRIVATE_KEY (PEM, from `expo-updates codesigning:generate`).
 // docs/mobile/OTA.md
 import { createHash, createPrivateKey, createPublicKey, randomUUID, sign, X509Certificate } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
 
 const MIME = {
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
   ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2', json: 'application/json', lottie: 'application/json',
   mp3: 'audio/mpeg', wav: 'audio/wav', mp4: 'video/mp4', txt: 'text/plain',
 };
+const DESKTOP_MIME = {
+  ...MIME, html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', map: 'application/json',
+  ico: 'image/x-icon', avif: 'image/avif', wasm: 'application/wasm', xml: 'application/xml', webmanifest: 'application/manifest+json',
+};
+const DESKTOP_PLATFORMS = ['macos', 'windows', 'linux'];
 const SAFE_EXT = /^[a-z0-9]{1,8}$/;
 
 const die = (msg) => {
@@ -183,6 +195,119 @@ async function publish(o) {
   }
 }
 
+/** Every file under dist with its key (posix path). Dotfiles are skipped. */
+function listDist(dist) {
+  const out = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith('.')) continue;
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.isFile()) out.push(relative(dist, p).split(sep).join('/'));
+    }
+  };
+  walk(dist);
+  return out.sort();
+}
+
+/** Reads the manifest the server currently serves for this runtime (as the app would ask). */
+async function servedBundle(server, brand, channel, platform, runtime) {
+  try {
+    const res = await fetch(`${server}/v1/expo/${brand}/manifest`, {
+      headers: { 'expo-protocol-version': '1', 'expo-platform': platform, 'expo-runtime-version': runtime, 'expo-channel-name': channel, 'user-agent': 'fluxwp-ota-publish' },
+    });
+    if (!res.ok) return '';
+    const raw = await res.text();
+    const m = raw.match(/name="manifest"\r\n[\s\S]*?\r\n\r\n([\s\S]*?)\r\n--/);
+    return m ? String(JSON.parse(m[1])?.metadata?.bundle || '') : '';
+  } catch {
+    return '';
+  }
+}
+
+async function publishDesktop(o) {
+  const brand = o.brand || 'flux';
+  const channel = o.channel || 'production';
+  const server = (process.env.FLUX_OTA_URL || 'https://updater.fluxwp.com').replace(/\/+$/, '');
+  const key = process.env.FLUX_OTA_PUBLISH_KEY || die('FLUX_OTA_PUBLISH_KEY secret is missing (update server › OTA updates)');
+  const runtime = o.runtime || die('--runtime missing (node tools/fluxapp/desktop-runtime.mjs)');
+  if (!/^desktop-[a-f0-9]{24}(-mas)?$/.test(runtime)) die(`unexpected desktop runtime: ${runtime}`);
+  const pk = loadKey();
+  checkPair(pk, brand);
+  const dist = resolve(o.dist || 'apps/desktop/dist');
+  const keys = listDist(dist);
+  if (!keys.includes('index.html')) die(`${dist}/index.html missing (bun run --filter @fluxwp/desktop build)`);
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  // The shell serves index.html with the CSP from tauri.conf.json (script-src 'self'): inline scripts would not run.
+  if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) die('index.html has an inline <script>; the desktop CSP (script-src \'self\') blocks it');
+  const base = `${server}/v1/expo/${brand}`;
+  const files = new Map();
+  const bundle = createHash('sha256');
+  const entry = (rel) => {
+    const bytes = readFileSync(join(dist, rel));
+    const hex = createHash('sha256').update(bytes).digest('hex');
+    files.set(hex, bytes);
+    bundle.update(`${rel}\0${hex}\n`);
+    const raw = (rel.split('/').pop().split('.').pop() || '').toLowerCase();
+    const ext = rel.includes('.') && SAFE_EXT.test(raw) ? raw : 'bin';
+    return {
+      hash: b64url(createHash('sha256').update(bytes).digest()),
+      key: rel,
+      contentType: DESKTOP_MIME[raw] || 'application/octet-stream',
+      url: `${base}/assets/${hex}.${ext}`,
+    };
+  };
+  const launchAsset = entry('index.html');
+  const assets = keys.filter((k) => k !== 'index.html').map(entry);
+  const digest = bundle.digest('hex');
+  const platforms = (o.platforms || DESKTOP_PLATFORMS.join(',')).split(',').filter(Boolean);
+  for (const p of platforms) if (!DESKTOP_PLATFORMS.includes(p)) die(`unknown desktop platform: ${p}`);
+  if (o.force !== 'true') {
+    const served = await Promise.all(platforms.map((p) => servedBundle(server, brand, channel, p, runtime)));
+    if (served.every((b) => b === digest)) {
+      console.log(`desktop ${brand}/${channel} ${runtime}: the served update already has these files, nothing to publish`);
+      return;
+    }
+  }
+  const createdAt = new Date().toISOString();
+  const updates = platforms.map((platform) => {
+    const manifest = JSON.stringify({
+      id: randomUUID(),
+      createdAt,
+      runtimeVersion: runtime,
+      launchAsset,
+      assets,
+      metadata: { bundle: digest },
+      extra: { desktop: { commit: o.commit || '', message: o.message || '' } },
+    });
+    return { platform, runtime, manifest, signature: signature(manifest, pk) };
+  });
+  const { missing } = await api(base, key, '/assets/missing', JSON.stringify({ hashes: [...files.keys()] }));
+  let sent = 0;
+  for (const h of missing) {
+    await api(base, key, `/assets/${h}`, files.get(h), 'application/octet-stream');
+    sent += files.get(h).length;
+  }
+  console.log(`assets: ${files.size} total, ${missing.length} uploaded (${(sent / 1048576).toFixed(1)} MB)`);
+  const noUpdate = JSON.stringify({ type: 'noUpdateAvailable' });
+  const res = await api(
+    base,
+    key,
+    '/publish',
+    JSON.stringify({ channel, message: o.message || '', commit: o.commit || '', no_update: { body: noUpdate, signature: signature(noUpdate, pk) }, updates }),
+  );
+  const lines = [`### Desktop OTA ${brand} / ${channel}`, '', '| Platform | Runtime | Update | Size | Apps on this runtime |', '|---|---|---|---|---|'];
+  for (const u of res.updates) {
+    lines.push(`| ${u.platform} | \`${u.runtime}\` | \`${u.id}\` | ${(u.bytes / 1048576).toFixed(1)} MB | ${u.seen ? 'yes' : '**none yet**'} |`);
+    if (!u.seen) console.log(`::warning::No ${u.platform} app has asked for runtime ${u.runtime} yet. The bundle reaches only shells built from the same Rust code (release the desktop app first if src-tauri changed).`);
+  }
+  console.log(lines.join('\n'));
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const { appendFileSync } = await import('node:fs');
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+  }
+}
+
 async function rollback(o) {
   const brand = o.brand || 'flux';
   const channel = o.channel || 'production';
@@ -192,7 +317,7 @@ async function rollback(o) {
   checkPair(pk, brand);
   const base = `${server}/v1/expo/${brand}`;
   let n = 0;
-  for (const platform of ['ios', 'android']) {
+  for (const platform of ['ios', 'android', ...DESKTOP_PLATFORMS]) {
     const runtime = o[`runtime-${platform}`];
     if (!runtime) continue;
     const directive = JSON.stringify({ type: 'rollBackToEmbedded', parameters: { commitTime: new Date().toISOString() } });
@@ -200,11 +325,12 @@ async function rollback(o) {
     console.log(`${platform} ${runtime}: devices roll back to the embedded bundle on next launch`);
     n++;
   }
-  if (!n) die('pass --runtime-ios and/or --runtime-android');
+  if (!n) die('pass --runtime-<platform> (ios, android, macos, windows)');
 }
 
 const o = args(process.argv.slice(2));
 const cmd = o._[0];
 if (cmd === 'publish') await publish(o);
+else if (cmd === 'desktop') await publishDesktop(o);
 else if (cmd === 'rollback') await rollback(o);
-else die('usage: ota-publish.mjs publish|rollback …');
+else die('usage: ota-publish.mjs publish|desktop|rollback …');

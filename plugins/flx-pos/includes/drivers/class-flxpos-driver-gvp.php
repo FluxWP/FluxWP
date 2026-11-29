@@ -138,8 +138,9 @@ class FLXPOS_Driver_Gvp extends FLXPOS_Driver {
 					'Transaction' => array(
 						'Type'                  => 'sales',
 						'InstallmentCnt'        => $txn['installment'] > 1 ? (string) $txn['installment'] : '',
-						'Amount'                => (string) ( $d['txnamount'] ?? flxpos_minor( $txn['amount'] ) ),
-						'CurrencyCode'          => (string) ( $d['txncurrencycode'] ?? flxpos_currency_num( $txn['currency'] ) ),
+						// Tutar ve para birimi işlem kaydından: dönüşteki txnamount imzalı alanlar arasında değil.
+						'Amount'                => (string) flxpos_minor( $txn['amount'] ),
+						'CurrencyCode'          => (string) flxpos_currency_num( $txn['currency'] ),
 						'CardholderPresentCode' => '13',
 						'MotoInd'               => 'N',
 						'Secure3D'              => array(
@@ -152,22 +153,31 @@ class FLXPOS_Driver_Gvp extends FLXPOS_Driver {
 				),
 				$txn['ref'],
 				'',
-				(string) ( $d['txnamount'] ?? flxpos_minor( $txn['amount'] ) ),
-				(string) ( $d['txncurrencycode'] ?? flxpos_currency_num( $txn['currency'] ) )
+				(string) flxpos_minor( $txn['amount'] ),
+				(string) flxpos_currency_num( $txn['currency'] )
 			);
 			if ( is_wp_error( $r ) ) {
 				return $this->pending( $r->get_error_message() );
 			}
-			return $this->api_result( $r, array( 'card' => $card ) );
+			return $this->api_result(
+				$r,
+				array(
+					'card'   => $card,
+					'amount' => (float) $txn['amount'],
+				)
+			);
 		}
 		if ( '00' === ( $d['procreturncode'] ?? '' ) && 'Approved' === ( $d['response'] ?? '' ) ) {
-			return $this->ok(
-				array(
-					'bank_ref'    => (string) ( $d['hostrefnum'] ?? ( $d['retrefnum'] ?? '' ) ),
-					'auth_code'   => (string) ( $d['authcode'] ?? '' ),
-					'amount'      => isset( $d['txnamount'] ) ? flxpos_parse_amount( $d['txnamount'], true ) : null,
-					'installment' => isset( $d['txninstallmentcount'] ) ? max( 1, (int) $d['txninstallmentcount'] ) : null,
-					'card'        => $card,
+			// 3D Pay / ortak ödeme sayfası: çekim bankada bitti, dönüş son söz. Sorguyla doğrulanır (confirm()).
+			return $this->confirm(
+				$txn,
+				$this->ok(
+					array(
+						'bank_ref'    => (string) ( $d['hostrefnum'] ?? ( $d['retrefnum'] ?? '' ) ),
+						'auth_code'   => (string) ( $d['authcode'] ?? '' ),
+						'installment' => isset( $d['txninstallmentcount'] ) ? max( 1, (int) $d['txninstallmentcount'] ) : null,
+						'card'        => $card,
+					)
 				)
 			);
 		}

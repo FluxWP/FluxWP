@@ -132,13 +132,16 @@ class FLXPOS_Driver_Tosla extends FLXPOS_Driver {
 		if ( '00' !== (string) ( $d['BankResponseCode'] ?? '' ) ) {
 			return $this->fail( $this->msg( $d ) );
 		}
-		return $this->ok(
-			array(
-				'bank_ref'    => (string) ( $d['TransactionId'] ?? '' ),
-				'auth_code'   => (string) ( $d['AuthCode'] ?? '' ),
-				'amount'      => isset( $d['Amount'] ) ? flxpos_parse_amount( $d['Amount'], true ) : null,
-				'installment' => isset( $d['InstallmentCount'] ) ? max( 1, (int) $d['InstallmentCount'] ) : null,
-				'card'        => (string) ( $d['MaskedNumber'] ?? '' ),
+		// Çekim bankada bitti, dönüş son söz. Sorguyla doğrulanır (confirm()).
+		return $this->confirm(
+			$txn,
+			$this->ok(
+				array(
+					'bank_ref'    => (string) ( $d['TransactionId'] ?? '' ),
+					'auth_code'   => (string) ( $d['AuthCode'] ?? '' ),
+					'installment' => isset( $d['InstallmentCount'] ) ? max( 1, (int) $d['InstallmentCount'] ) : null,
+					'card'        => (string) ( $d['MaskedNumber'] ?? '' ),
+				)
 			)
 		);
 	}
