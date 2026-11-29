@@ -5202,3 +5202,9 @@ msgstr "Mensaje saliente → %s"
 
 msgid "Two people: staff opens, donor continues in their own chat"
 msgstr "Dos personas: el personal abre y el donante continúa en su propio chat"
+
+msgid "The donor gave the proxy for donation #%d in the chat."
+msgstr "El donante dio el poder para la donación #%d en el chat."
+
+msgid "%1$s recorded the proxy of donation #%2$d."
+msgstr "%1$s registró el poder de la donación #%2$d."

@@ -74,6 +74,8 @@ $flxb_settings_types = array(
 			'brandDark'      => array( 'String!', __( 'Dark colour in use.', 'flx-donate' ) ),
 			'categories'     => array( '[FlxDonationSettingsCategory!]!', __( 'Categories.', 'flx-donate' ) ),
 			'earlyDays'      => array( 'Int!', __( 'Early days.', 'flx-donate' ) ),
+			'closeDays'      => array( 'Int!', __( 'Days after the file went to the owner before an item closes by itself; 0 = only by hand.', 'flx-donate' ) ),
+			'consentLock'    => array( 'Boolean!', __( 'Items without the donor\'s proxy consent cannot be sent to a partner.', 'flx-donate' ) ),
 			'labels'         => array( '[FlxDonationSettingsLabel!]!', __( 'Tracking words.', 'flx-donate' ) ),
 			'kurban'         => array( 'Boolean!', __( 'Gifts on behalf of a person are on.', 'flx-donate' ) ),
 			'proxyText'      => array( 'String!', __( 'Proxy text.', 'flx-donate' ) ),
@@ -201,6 +203,8 @@ flx_gql_mutation(
 		__( 'Saves the tracking words, early days and the proxy text.', 'flx-donate' ),
 		array(
 			'earlyDays' => array( 'Int!', __( 'Early days (0–30).', 'flx-donate' ) ),
+			'closeDays'   => array( 'Int', __( 'Close by itself after this many days (0–365, 0 = only by hand); null keeps it.', 'flx-donate' ) ),
+			'consentLock' => array( 'Boolean', __( 'Lock sending without proxy consent; null keeps it.', 'flx-donate' ) ),
 			'labels'    => array( '[FlxDonationLabelInput!]!', __( 'Words.', 'flx-donate' ) ),
 			'proxyText' => array( 'String!', __( 'Proxy text (with gifts on behalf of a person).', 'flx-donate' ) ),
 		),

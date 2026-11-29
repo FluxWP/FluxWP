@@ -20,6 +20,7 @@ import { useHost } from '../host';
 import { IslandNode } from './Detail';
 import { Go, Ico, Pager, useDonate } from './shared';
 import { Failed } from './Subscriptions';
+import { Board } from './TrackBoard';
 import { useStartNotice } from './Partners';
 
 const PAGE = 'admin.php?page=flxb-track';
@@ -45,8 +46,18 @@ export function trackFilter(q: URLSearchParams): FlxDonationTrackFilter {
   return f;
 }
 
+/**
+ * 2.49.0: Tracking opens on the board unless the address asks for the list (view=list) or carries a list
+ * filter (status, paid, due, paged): old links keep opening the list. Same rule as FLXB_Admin::track_board().
+ */
+export function trackView(q: URLSearchParams): 'board' | 'list' {
+  const v = q.get('view');
+  if (v === 'list' || v === 'board') return v;
+  return ['status', 'paid', 'due', 'paged'].some((k) => (q.get(k) ?? '') !== '') ? 'list' : 'board';
+}
+
 function trackQuery(f: FlxDonationTrackFilter, page: number): string {
-  const q = new URLSearchParams({ page: 'flxb-track' });
+  const q = new URLSearchParams({ page: 'flxb-track', view: 'list' });
   if (f.status) q.set('status', f.status);
   if (f.place) q.set('place', f.place);
   if (f.typeId) q.set('type', String(f.typeId));
@@ -74,6 +85,17 @@ function useDone() {
 }
 
 export function Track({ query, notice }: { query: string; notice: ReactNode }) {
+  const { t } = useDonate();
+  const [view, setView] = useState(() => trackView(new URLSearchParams(query)));
+  const tabs = [
+    { id: 'board', label: t('Board') },
+    { id: 'list', label: t('List') },
+  ];
+  const onTab = (id: string) => setView(id === 'list' ? 'list' : 'board');
+  return view === 'board' ? <Board query={query} notice={notice} tabs={tabs} onTab={onTab} /> : <TrackList query={query} notice={notice} tabs={tabs} onTab={onTab} />;
+}
+
+function TrackList({ query, notice, tabs, onTab }: { query: string; notice: ReactNode; tabs: { id: string; label: string }[]; onTab: (id: string) => void }) {
   const host = useHost();
   const { t, told } = useDonate();
   const { scope } = useGraphQL();
@@ -144,6 +166,9 @@ export function Track({ query, notice }: { query: string; notice: ReactNode }) {
         ) : null
       }
       notice={notice}
+      tabs={tabs}
+      tab="list"
+      onTab={onTab}
     >
       {body}
     </Screen>

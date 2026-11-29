@@ -3323,5 +3323,7 @@ return array(
   'Fast-forward: %s' => 'Перемотка: %s',
   'Outgoing message → %s' => 'Исходящее сообщение → %s',
   'Two people: staff opens, donor continues in their own chat' => 'Двое: сотрудник открывает, жертвователь продолжает в своём чате',
+  'The donor gave the proxy for donation #%d in the chat.' => 'Жертвователь дал доверенность по пожертвованию #%d в чате.',
+  '%1$s recorded the proxy of donation #%2$d.' => '%1$s записал(а) доверенность по пожертвованию #%2$d.',
  ),
 );

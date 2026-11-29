@@ -3323,5 +3323,7 @@ return array(
   'Fast-forward: %s' => 'Vorgespult: %s',
   'Outgoing message → %s' => 'Ausgehende Nachricht → %s',
   'Two people: staff opens, donor continues in their own chat' => 'Zwei Personen: Mitarbeiter eröffnet, Spender macht im eigenen Chat weiter',
+  'The donor gave the proxy for donation #%d in the chat.' => 'Der Spender hat im Chat die Vollmacht für Spende #%d erteilt.',
+  '%1$s recorded the proxy of donation #%2$d.' => '%1$s hat die Vollmacht für Spende #%2$d erfasst.',
  ),
 );

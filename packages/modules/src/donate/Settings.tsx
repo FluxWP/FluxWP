@@ -362,12 +362,14 @@ function Tracking({ s }: { s: S }) {
   const { t } = useDonate();
   const { done, fail } = useSave();
   const [early, setEarly] = useState(String(s.earlyDays));
+  const [close, setClose] = useState(String(s.closeDays));
+  const [lock, setLock] = useState(s.consentLock);
   const [labels, setLabels] = useState<Record<string, string>>(() => Object.fromEntries(s.labels.map((l) => [l.key, l.value])));
   const [proxy, setProxy] = useState(s.proxyText);
   const save = useFlxMutation(FlxDonationSettingsTrack, { onSuccess: (r) => void done(r.flxDonationSettingsTrack), onError: fail });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate({ input: { earlyDays: Math.max(0, Math.min(30, Number(early) || 0)), labels: s.labels.map((l) => ({ key: l.key, value: labels[l.key] ?? '' })), proxyText: proxy } });
+    save.mutate({ input: { earlyDays: Math.max(0, Math.min(30, Number(early) || 0)), closeDays: Math.max(0, Math.min(365, Number(close) || 0)), consentLock: lock, labels: s.labels.map((l) => ({ key: l.key, value: labels[l.key] ?? '' })), proxyText: proxy } });
   };
   return (
     <div className="flxdn-grid flxdn-grid--2-1">
@@ -384,6 +386,16 @@ function Tracking({ s }: { s: S }) {
             <input id="flxdn-early" type="number" min={0} max={30} step={1} className="flxdn-num" value={early} onChange={(e) => setEarly(e.target.value)} />
             <p className="flxdn-help">{t('How many days before the target date an item may already be done. After the target day it is still allowed, but shown as late.')}</p>
           </div>
+          <div className="flxdn-field">
+            <label htmlFor="flxdn-close">{t('Close after (days)')}</label>
+            <input id="flxdn-close" type="number" min={0} max={365} step={1} className="flxdn-num" value={close} onChange={(e) => setClose(e.target.value)} />
+            <p className="flxdn-help">{t('On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button.')}</p>
+          </div>
+          {s.kurban ? (
+            <Check switch checked={lock} onChange={setLock} note={t('An item whose donor has not given the proxy consent cannot be sent to a partner. On the board, staff can record a consent taken by phone or face to face.')}>
+              {t('Proxy consent required before sending')}
+            </Check>
+          ) : null}
           <div className="flxdn-fields-2">
             {s.labels.map((l) => (
               <div className="flxdn-field" key={l.key}>

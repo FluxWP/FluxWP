@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.58.0
+- Kurban vekâleti kayıttan sonra da verilebilir (Flux Donate 2.49.0 `flxb_proxy_missing` / `flxb_proxy_consent_add`). Bağışçı vekâleti şimdi vermezse ("sonra", "önce soracağım") asistan kaydı yine açar (`create_donation` proxy_consent=false); kayıt vekâlet verilene kadar uygulama yerine gönderilmez.
+- Yeni araç `give_proxy`: confirmed=false vekâlet metnini ve "kabul ediyorum" sorusunu gönderir, kişi kabul edince confirmed=true kaydeder (kaynak flx-chat, sohbete sistem notu düşer). Vekâleti eksik bağış "Bilinenler"de görünür; asistan uygun anda bir kez sorar, ısrar etmez. Panelden ya da personelce eklenen vekâlet listeden kendiliğinden düşer.
+- Personel: `staff_create_donation` kurban türünde "vekâleti aldınız mı?" sorusuyla `proxy_taken` alır. Aldıysa vekâlet personel adına kaydedilir; almadıysa kayıt açılır ve bağışçıya ödeme mesajlarından sonra vekâlet sorusu gider, bağışçının "kabul ediyorum" cevabı doğrudan kaydedilir. Yeni araç `staff_proxy_taken` (önce onay, sonra kayıt): personel sonradan "X'in vekâletini aldım" der.
+- Paneldeki bağış açma (`flxc_create_donation`) vekâletsiz kurban kaydını reddetmez.
+
 ## 1.57.1
 - Test sohbetindeki iz kutusu gri ve kesik çerçeveli görünür (asistan mesajının yeşilini almaz); Benchmark mesaj düzenleyicisindeki "kim yazıyor" seçicisi satır içinde küçük kalır.
 - Asistan ekranı dar ekranda (≤960 px) yana taşmaz: tek sütunlu yerleşimde içerik genişliği ekranı aşmaz.

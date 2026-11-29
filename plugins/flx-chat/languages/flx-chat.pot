@@ -5982,3 +5982,9 @@ msgstr ""
 
 msgid "Two people: staff opens, donor continues in their own chat"
 msgstr ""
+
+msgid "The donor gave the proxy for donation #%d in the chat."
+msgstr ""
+
+msgid "%1$s recorded the proxy of donation #%2$d."
+msgstr ""

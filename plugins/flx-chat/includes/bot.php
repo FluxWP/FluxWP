@@ -1060,6 +1060,10 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	if ( $state['donation'] ) {
 		$known[] = 'Bağış durumu (şu an, kayıttan): ' . flxc_bot_donation_status_text( (int) $state['donation'], $state );
 	}
+	$pw = flxc_bot_proxy_waiting( $state );
+	if ( $pw ) {
+		$known[] = 'Kurban vekâleti EKSİK: #' . implode( ', #', $pw ) . ' (kayıt vekâletsiz açıldı). Kişinin sorusunu cevapladıktan sonra uygun anda, bir kez, vekâleti vermek isteyip istemediğini sor: give_proxy(confirmed=false) metni gönderir; kabul ederse give_proxy(confirmed=true). Israr etme.';
+	}
 
 	if ( function_exists( 'flxc_optout_chat' ) && flxc_optout_chat( $chat ) ) {
 		$known[] = 'Tanıtım mesajları: KAPALI (kişi IPTAL yazdı). Kişinin kendi sorularına normal cevap ver; kendiliğinden kampanya, bağış çağrısı ya da duyuru önerme. Kişi yeniden almak isterse BAŞLA yazabileceğini söyle.';
@@ -1313,7 +1317,7 @@ function flxc_bot_tools() {
 			'Kişi özeti açıkça onayladıktan sonra bekleyen bağış kaydını (sipariş) açar; kişinin kendi ödeme linki ve bilgileri sistem tarafından ayrı mesajlarla gönderilir.',
 			array(
 				'confirmed'     => array( 'type' => 'boolean', 'description' => 'Kişi onayladı mı' ),
-				'proxy_consent' => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde: kişi özetteki vekâlet metnini okuyup açıkça onayladı mı (ör. "onaylıyorum", "vekâlet veriyorum", "I agree")' ),
+				'proxy_consent' => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde: kişi özetteki vekâlet metnini okuyup açıkça onayladı mı (ör. "onaylıyorum", "vekâlet veriyorum", "I agree"). Kişi vekâleti şimdi vermiyorsa ("sonra", "önce eşime soracağım") false: kayıt yine açılır, vekâlet sonra give_proxy ile eklenir.' ),
 				'method'        => array( 'type' => 'string', 'enum' => array( 'card', 'havale', 'choose' ), 'description' => 'Kişi kartla mı havale/EFT ile mi ödeyecek; söylemediyse choose (ikisini de seçebileceği sayfa)' ),
 			),
 			array( 'confirmed' )
@@ -1323,6 +1327,15 @@ function flxc_bot_tools() {
 			'Açılan bağışın ödeme linkini yeniden gönderir ya da ödeme yöntemini değiştirir (kişi "kartla ödeyeyim", "havale yapacağım", "linki tekrar atar mısın" derse).',
 			array( 'method' => array( 'type' => 'string', 'enum' => array( 'card', 'havale', 'choose' ) ) ),
 			array( 'method' )
+		),
+		$f(
+			'give_proxy',
+			'Kurban vekâleti sonradan: kaydı vekâletsiz açılmış bağışa vekâleti ekler. Önce confirmed=false ile çağır: sistem vekâlet metnini ve "kabul ediyorum" sorusunu kişiye gönderir. Kişi açıkça kabul edince ("kabul ediyorum", "vekâlet veriyorum", "I agree") confirmed=true.',
+			array(
+				'donation'  => array( 'type' => 'string', 'description' => 'Bağış/sipariş no; boşsa vekâleti eksik tek bağış' ),
+				'confirmed' => array( 'type' => 'boolean' ),
+			),
+			array( 'confirmed' )
 		),
 		$f(
 			'cancel_donation',
@@ -1553,14 +1566,16 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			if ( $state['donation'] && flxc_bot_same_order( $state ) ) {
 				return array( 'ok' => true, 'note' => 'Bu bağış kaydı zaten oluşturuldu (#' . $state['donation'] . '). Ödeme bilgileri gönderildi.' );
 			}
-			// 1.50.0: vekâlet isteyen tür (kurban): kişi özetteki vekâlet metnini açıkça onaylamadan kayıt açılmaz.
-			if ( ! empty( $state['order']['proxy'] ) && empty( $a['proxy_consent'] ) ) {
-				return array( 'ok' => false, 'error' => 'Bu tür vekâlet ister. Özetteki vekâlet metnini kişiye aynen göster ve açıkça onaylayıp onaylamadığını sor; onaylarsa create_donation(confirmed=true, proxy_consent=true). Onaylamazsa kayıt açma.' );
-			}
+			// 1.58.0 (Ahmet): vekâlet kayıttan sonra da verilebilir. Kişi şimdi vermezse kayıt vekâletsiz açılır,
+			// asistan sonra sorar (give_proxy); personel de panelden ya da kendi sohbetinden "vekâleti aldım" der.
+			$no_proxy = ! empty( $state['order']['proxy'] ) && empty( $a['proxy_consent'] );
 			if ( $sandbox ) {
 				// Test bağışları yalnız test durumunda tutulur (flxc_bot_sandbox_donation); gerçek kayıt açılmaz.
 				$method  = flxc_pay_default_method( (string) ( $a['method'] ?? '' ) );
 				$tid     = flxc_bot_sandbox_donation( $state, $method );
+				if ( $no_proxy ) {
+					$state['tdons'][ array_key_last( $state['tdons'] ) ]['proxy_missing'] = true;
+				}
 				$display = '' !== $state['full'] ? $state['full'] : __( 'Test', 'flx-chat' );
 				$pay     = flxc_bot_sandbox_pay( $tid, $method );
 				$state['pay_method'] = $method;
@@ -1568,7 +1583,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				foreach ( flxc_bot_payment_messages( $state['order'], $display, $pay ) as $t ) {
 					$ctx['after'][] = $t;
 				}
-				return array( 'ok' => true, 'donation' => $tid, 'method' => $method, 'note' => 'Kayıt açıldı. Ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla gidecek; sen bunları yazma.' );
+				return array( 'ok' => true, 'donation' => $tid, 'method' => $method, 'proxy' => $no_proxy ? 'missing' : '', 'note' => ( $no_proxy ? 'Kayıt VEKÂLETSİZ açıldı: kurban vekâleti verilene kadar uygulama yerine gönderilmez. Kişiye vekâleti istediği zaman bu sohbetten verebileceğini kısaca söyle; verirse give_proxy. ' : '' ) . 'Kayıt açıldı. Ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla gidecek; sen bunları yazma.' );
 			}
 			if ( ! flxc_flxb_on() ) {
 				return array( 'ok' => false, 'error' => 'Bağış sistemi kapalı. handoff çağır.' );
@@ -1607,6 +1622,9 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				return array( 'ok' => false, 'error' => $res->get_error_message() . ' — handoff çağır.' );
 			}
 			$state['donation'] = (int) $res['donation']['id'];
+			if ( $no_proxy ) {
+				flxc_bot_proxy_wait( $state, $state['donation'] );
+			}
 			flxc_mem_save_benef( $chat, (array) $o['benef'], $display );
 			$state['done_sig'] = md5( wp_json_encode( $o ) );
 			flxc_bot_stat_donation( $state['donation'] );
@@ -1617,7 +1635,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				$ctx['after'][] = $t;
 			}
 			$ctx['preview'] = false;
-			return array( 'ok' => true, 'donation' => $state['donation'], 'method' => $state['pay_method'], 'note' => 'Kayıt açıldı. Kişinin kendi ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla YALNIZ BU SOHBETE gidecek (başka bir numaraya gitmez; "X\'in numarasına gönderilecek" deme); sen bunları yazma. Kişi sonra yöntemi değiştirmek isterse payment_link çağır.' );
+			return array( 'ok' => true, 'donation' => $state['donation'], 'method' => $state['pay_method'], 'proxy' => $no_proxy ? 'missing' : '', 'note' => ( $no_proxy ? 'Kayıt VEKÂLETSİZ açıldı: kurban vekâleti verilene kadar uygulama yerine gönderilmez. Kişiye vekâleti istediği zaman bu sohbetten verebileceğini kısaca söyle; verirse give_proxy. ' : '' ) . 'Kayıt açıldı. Kişinin kendi ödeme linki ve bilgiler senin mesajından sonra ayrı mesajlarla YALNIZ BU SOHBETE gidecek (başka bir numaraya gitmez; "X\'in numarasına gönderilecek" deme); sen bunları yazma. Kişi sonra yöntemi değiştirmek isterse payment_link çağır.' );
 
 		case 'payment_link':
 			if ( ! $state['donation'] ) {
@@ -1761,6 +1779,9 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				return array( 'ok' => true, 'emails' => $emails, 'phones' => $phones ) + flxc_bot_sandbox_records( $state );
 			}
 			return flxc_bot_my_records( $chat, $emails, $phones, $state );
+
+		case 'give_proxy':
+			return flxc_bot_give_proxy( $chat, $a, $state, $ctx, $sandbox, $save );
 
 		case 'cancel_donation':
 			return flxc_bot_cancel_donation( $chat, $a, $state, $ctx, $sandbox, $save );
@@ -2610,3 +2631,106 @@ add_action(
 		);
 	}
 );
+
+/* ---------- 1.58.0: kurban vekâleti sonradan ---------- */
+
+/** Vekâletsiz açılan bağışı bu sohbetin bekleyenlerine ekler. */
+function flxc_bot_proxy_wait( array &$state, $donation_id ) {
+	$w   = array_map( 'intval', (array) ( $state['proxy_wait'] ?? array() ) );
+	$w[] = (int) $donation_id;
+	$state['proxy_wait'] = array_slice( array_values( array_unique( array_filter( $w ) ) ), -10 );
+}
+
+/** Bu sohbette vekâleti hâlâ eksik olan bağışlar (panelden ya da personelce eklenenler düşer). */
+function flxc_bot_proxy_waiting( array $state ) {
+	$out = array();
+	foreach ( (array) ( $state['proxy_wait'] ?? array() ) as $id ) {
+		$id = (int) $id;
+		if ( $id > 0 && function_exists( 'flxb_proxy_missing' ) && flxb_proxy_missing( $id ) ) {
+			$out[] = $id;
+		}
+	}
+	foreach ( (array) ( $state['tdons'] ?? array() ) as $td ) {
+		if ( ! empty( $td['proxy_missing'] ) ) {
+			$out[] = (int) $td['id'];
+		}
+	}
+	return array_values( array_unique( $out ) );
+}
+
+/**
+ * give_proxy: vekâletsiz açılmış bağışa kişinin vekâleti. confirmed=false metni ve soruyu gönderir,
+ * confirmed=true kaydeder (Flux Donate flxb_proxy_consent_add, kaynak flx-chat).
+ */
+function flxc_bot_give_proxy( $chat, array $a, array &$state, array &$ctx, $sandbox, $save ) {
+	$want = (int) preg_replace( '/\D/', '', (string) ( $a['donation'] ?? '' ) );
+	$wait = flxc_bot_proxy_waiting( $state );
+	if ( ! $sandbox && flxc_flxb_on() && function_exists( 'flxb_proxy_missing' ) ) {
+		$emails = function_exists( 'flxc_ev_emails' ) ? flxc_ev_emails( $state ) : array();
+		$phones = function_exists( 'flxc_verify_phones' ) ? flxc_verify_phones( $state ) : array();
+		foreach ( flxc_bot_own_records( $chat, $emails, $phones, $state )['donations'] as $d ) {
+			if ( 'canceled' !== (string) ( $d['status'] ?? '' ) && flxb_proxy_missing( (int) $d['id'] ) ) {
+				$wait[] = (int) $d['id'];
+			}
+		}
+		$wait = array_values( array_unique( $wait ) );
+	}
+	if ( ! $wait ) {
+		return array( 'ok' => false, 'error' => 'Bu kişinin vekâleti eksik bir bağışı yok; vekâlet zaten alınmış.' );
+	}
+	$pick = 0;
+	if ( $want ) {
+		foreach ( $wait as $id ) {
+			$order = ! $sandbox && function_exists( 'flxc_pay_order' ) && $id > 0 ? flxc_pay_order( $id ) : null;
+			if ( $want === $id || ( $order && (string) $want === (string) preg_replace( '/\D/', '', (string) $order->get_order_number() ) ) ) {
+				$pick = $id;
+			}
+		}
+		if ( ! $pick ) {
+			return array( 'ok' => false, 'error' => 'Bu numarada vekâleti eksik bağış yok. Eksik olanlar: #' . implode( ', #', $wait ) );
+		}
+	} elseif ( 1 === count( $wait ) ) {
+		$pick = $wait[0];
+	} elseif ( in_array( (int) ( $state['donation'] ?? 0 ), $wait, true ) ) {
+		$pick = (int) $state['donation'];
+	} else {
+		return array( 'ok' => false, 'error' => 'Vekâleti eksik birden fazla bağış var (#' . implode( ', #', $wait ) . '); kişiye hangisi olduğunu sor ya da her biri için ayrı çağır.' );
+	}
+	if ( empty( $a['confirmed'] ) ) {
+		$pt   = function_exists( 'flxb_proxy_text' ) ? flxb_proxy_text( 0, flxc_bot_cur_lang() ) : null;
+		$text = $pt ? trim( wp_strip_all_tags( (string) ( $pt['text'] ?? '' ) ) ) : '';
+		if ( '' === $text ) {
+			return array( 'ok' => false, 'error' => 'Sitede vekâlet metni yok; handoff çağır.' );
+		}
+		$state['proxy_asked'] = $pick;
+		$save( $state );
+		$ctx['after'][] = '*' . __( 'Proxy', 'flx-chat' ) . ':* ' . $text . "\n\n" . __( 'Please reply "I agree" to give your proxy.', 'flx-chat' );
+		return array( 'ok' => true, 'donation' => $pick, 'note' => 'Vekâlet metni ve soru senin mesajından sonra ayrı mesajla gidecek; metni sen yazma. Kişi açıkça kabul ederse give_proxy(confirmed=true).' );
+	}
+	if ( (int) ( $state['proxy_asked'] ?? 0 ) !== $pick ) {
+		return array( 'ok' => false, 'error' => 'Önce give_proxy(confirmed=false) ile vekâlet metnini kişiye gönder, kabul ederse confirmed=true.' );
+	}
+	if ( $sandbox ) {
+		foreach ( (array) ( $state['tdons'] ?? array() ) as $i => $td ) {
+			if ( (int) $td['id'] === $pick ) {
+				$state['tdons'][ $i ]['proxy_missing'] = false;
+			}
+		}
+	} else {
+		if ( ! function_exists( 'flxb_proxy_consent_add' ) ) {
+			return array( 'ok' => false, 'error' => 'Bağış sistemi bu işlemi desteklemiyor; handoff çağır.' );
+		}
+		$r = flxb_proxy_consent_add( $pick, array( 'source' => 'flx-chat', 'how' => 'WhatsApp', 'lang' => flxc_bot_cur_lang() ) );
+		if ( is_wp_error( $r ) ) {
+			return array( 'ok' => false, 'error' => $r->get_error_message() . ' — handoff çağır.' );
+		}
+		if ( ! empty( $chat['id'] ) ) {
+			/* translators: %d: donation id */
+			flxc_system_message( $chat, sprintf( __( 'The donor gave the proxy for donation #%d in the chat.', 'flx-chat' ), $pick ) );
+		}
+	}
+	$state['proxy_wait']  = array_values( array_diff( array_map( 'intval', (array) ( $state['proxy_wait'] ?? array() ) ), array( $pick ) ) );
+	$state['proxy_asked'] = 0;
+	$save( $state );
+	return array( 'ok' => true, 'donation' => $pick, 'note' => 'Vekâlet kaydedildi. Kişiye kısaca teşekkür et; kurban vekâletle uygulama yerine gönderilecek.' );
+}

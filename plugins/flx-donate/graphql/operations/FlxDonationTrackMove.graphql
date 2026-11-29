@@ -1,0 +1,3 @@
+mutation FlxDonationTrackMove($input: FlxDonationTrackMoveInput!) {
+  flxDonationTrackMove(input: $input) { message warning errors { message field } }
+}

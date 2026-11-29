@@ -3323,5 +3323,7 @@ return array(
   'Fast-forward: %s' => '早送り：%s',
   'Outgoing message → %s' => '送信メッセージ → %s',
   'Two people: staff opens, donor continues in their own chat' => '2人：スタッフが開設し、寄付者は自分のチャットで続ける',
+  'The donor gave the proxy for donation #%d in the chat.' => '寄付者がチャットで寄付 #%d の委任を承諾しました。',
+  '%1$s recorded the proxy of donation #%2$d.' => '%1$s が寄付 #%2$d の委任を記録しました。',
  ),
 );

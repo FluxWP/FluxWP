@@ -5202,3 +5202,9 @@ msgstr "外发消息 → %s"
 
 msgid "Two people: staff opens, donor continues in their own chat"
 msgstr "两人：员工创建，捐赠者在自己的聊天中继续"
+
+msgid "The donor gave the proxy for donation #%d in the chat."
+msgstr "捐赠者已在聊天中为捐赠 #%d 授权委托。"
+
+msgid "%1$s recorded the proxy of donation #%2$d."
+msgstr "%1$s 已记录捐赠 #%2$d 的委托。"
