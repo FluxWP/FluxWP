@@ -1,5 +1,12 @@
 # Flux POS Entegrator
 
+## 0.4.3
+- Güvenlik: çekimin bankada bittiği modellerde (3D Pay, ortak ödeme sayfası) "ödendi" diyen banka dönüşü artık bankadan durum sorgusuyla doğrulanır: Akbank, Garanti, Denizbank (InterPos), Tosla ve PayFor altyapıları. Bu bankaların dönüş imzasında imzalanan alanların listesi dönüşle birlikte gelir ya da değerler ayraçsız birleştirilir; elinde gerçek bir dönüş olan biri aynı imzayla onaylanmış gibi görünen bir dönüş yazabiliyordu. Sorgu ödemeyi doğrulamazsa sipariş ödenmiş sayılmaz, "kontrol gerektiriyor" notuyla beklemeye alınır.
+- Güvenlik: Garanti 3D modelinde provizyon tutarı ve para birimi işlem kaydından gönderilir; dönüşteki imzasız `txnamount` alanı kullanılmaz.
+- 3D modeli (doğrulama + sunucudan provizyon), Stripe ve sonucu zaten sunucudan okuyan sağlayıcılar değişmedi.
+- Test: `tests/return-confirm-test.php`.
+- Taksit farkı yeniden denemede doğru hesaplanır: ödeme başarısız olup yeniden denendiğinde (sipariş ödeme sayfası) önceki denemenin taksit farkı tutara karışıyordu; fark farkın üstüne biniyor, peşine dönen müşteri de eski farkı ödüyordu. Artık her denemede önceki fark satırı çıkarılıp tutar peşin fiyattan hesaplanır.
+
 ## 0.4.2
 - Yönetim ekranları için dil katalogları güncellendi.
 

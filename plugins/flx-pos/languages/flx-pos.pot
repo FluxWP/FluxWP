@@ -1355,6 +1355,9 @@ msgstr ""
 msgid "Bu sağlayıcıda durum sorgusu yok."
 msgstr ""
 
+msgid "Banka dönüşü ödemeyi onaylı gösteriyor ama banka sorgusu doğrulamadı (%s). Bankadan kontrol edin."
+msgstr ""
+
 msgid "Hata kodu %s"
 msgstr ""
 

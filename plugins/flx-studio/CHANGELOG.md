@@ -1,5 +1,8 @@
 # Flux Studio — Değişiklikler
 
+## 0.8.4
+- Güvenlik: GraphQL `node(id:)` sorgusu Studio öğesini yalnız Studio yetkisi olan kullanıcıya verir. Paylaşılan klasördeki öğeler, sorgu modu "strict" dışına alınmış sitelerde yetkisiz okunabiliyordu.
+
 ## 0.8.3
 - Yönetim ekranı için ortak tarih seçicinin dil ve sağdan sola yazım desteği güncellendi.
 
