@@ -7,3 +7,8 @@ commands.allow = ["secure_get", "secure_set", "secure_remove"]
 identifier = "allow-shell-commands"
 description = "OAuth loopback, embedded webview and reload. Not the credential store."
 commands.allow = ["webview_reload", "embed_open", "embed_message"]
+
+[[permission]]
+identifier = "allow-ota"
+description = "Panel bundle OTA: status, background check, start confirmation."
+commands.allow = ["ota_status", "ota_check", "ota_ready"]

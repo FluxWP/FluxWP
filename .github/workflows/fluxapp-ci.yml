@@ -22,3 +22,20 @@ jobs:
       - run: bun run --filter @fluxwp/panel build
       - name: White-label build (flux)
         run: FLUX_BRAND=flux bun tools/fluxapp/brand.mjs && bun run --filter @fluxwp/panel build
+
+  # Desktop OTA: the runtime the Rust shell bakes in (build.rs) and the one the OTA workflow publishes for
+  # (desktop-runtime.mjs) must be the same, or no app ever gets a panel bundle.
+  desktop-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust and Node fingerprints match
+        run: |
+          set -euo pipefail
+          a=$(cargo run -q --manifest-path tools/fluxapp/desktop-runtime-check/Cargo.toml)
+          b=$(node tools/fluxapp/desktop-runtime.mjs)
+          echo "rust=$a node=$b"
+          [ "$a" = "$b" ] || { echo "::error::desktop runtime differs: build.rs $a, desktop-runtime.mjs $b"; exit 1; }

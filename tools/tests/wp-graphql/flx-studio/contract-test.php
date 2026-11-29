@@ -300,6 +300,14 @@ $r = flxst_t_mut( 'FlxStudioItemUpdate', array( 'id' => $first, 'favorite' => tr
 flxt_same( 'NOT_FOUND', flxt_code( $r ), 'item: only the owner changes it → NOT_FOUND' );
 $r = flxst_t_op( 'FlxStudioItem', array( 'id' => $first ), $sub );
 flxt_same( 'FORBIDDEN', flxt_code( $r ), 'item: no Studio access → FORBIDDEN' );
+$gid = (string) ( flxt_gql( 'query ($id: Int!) { flxStudioItem(id: $id) { id } }', array( 'id' => $first ), $can )['data']['flxStudioItem']['id'] ?? '' );
+$q   = 'query ($id: ID!) { node(id: $id) { ... on FlxStudioItem { databaseId } } }';
+$r   = flxt_gql( $q, array( 'id' => $gid ), $can );
+flxt_same( $first, $r['data']['node']['databaseId'] ?? null, 'node(id:) loads a shared item for a Studio user' );
+$r = flxt_gql( $q, array( 'id' => $gid ), $sub );
+flxt_same( array( true, null ), array( '' !== $gid, $r['data']['node'] ?? null ), 'node(id:) is empty without Studio access' );
+$r = flxt_gql( $q, array( 'id' => $gid ), 0 );
+flxt_same( null, $r['data']['node'] ?? null, 'node(id:) is empty for a visitor' );
 $r = flxst_t_op( 'FlxStudioItems', array( 'allOwners' => true ), $ayse );
 flxt_same( 2, count( $r['data']['flxStudioItems']['nodes'] ?? array() ), 'items: allOwners is ignored without manage' );
 

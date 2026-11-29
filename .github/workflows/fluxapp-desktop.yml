@@ -1,5 +1,5 @@
-name: Flux Desktop (macOS + Windows)
-# macOS (universal dmg: Apple Silicon + Intel) ve Windows (x64 setup.exe + msi) derler, tek release'e koyar.
+name: Flux Desktop (macOS + Windows + Linux)
+# macOS (universal dmg: Apple Silicon + Intel), Windows (x64 setup.exe + msi) ve Linux (x64 AppImage + deb) derler, tek release'e koyar.
 # fluxapp-v* tag'i release açar; elle de çalıştırılabilir (marka ve release tag'i seçerek).
 # Public macOS releases require code signing, notarization and updater signatures.
 # Secret list: docs/fluxapp/APP-RELEASE.md
@@ -18,7 +18,7 @@ on:
         description: Derlenecek platformlar
         type: choice
         default: all
-        options: [all, macos, windows]
+        options: [all, macos, windows, linux]
       require_signing:
         description: Require macOS signing and notarization (unsigned builds are artifact-only)
         type: boolean
@@ -33,7 +33,7 @@ permissions:
   contents: write
 jobs:
   macos:
-    if: inputs.platforms != 'windows'
+    if: inputs.platforms != 'windows' && inputs.platforms != 'linux'
     runs-on: macos-latest
     strategy:
       fail-fast: false
@@ -71,6 +71,9 @@ jobs:
       - run: bun tools/fluxapp/brand.mjs && bun run --filter @fluxwp/desktop icons
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      # Panel bundle OTA reaches only shells with this runtime (Desktop OTA update workflow).
+      - name: OTA runtime
+        run: echo "Desktop OTA runtime: \`$(node tools/fluxapp/desktop-runtime.mjs)\`" >> "$GITHUB_STEP_SUMMARY"
       # İmza: APPLE_CERTIFICATE ("Developer ID Application" .p12, base64) + APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY (isteğe bağlı).
       # Notarize: App Store Connect API anahtarı (APPLE_API_ISSUER, APPLE_API_KEY, APPLE_API_KEY_P8 = .p8 içeriği)
       # ya da Apple ID (APPLE_ID, APPLE_PASSWORD = uygulamaya özel şifre, APPLE_TEAM_ID).
@@ -172,7 +175,7 @@ jobs:
         run: rm -rf -- "$RUNNER_TEMP/keys"
 
   windows:
-    if: inputs.platforms != 'macos'
+    if: inputs.platforms != 'macos' && inputs.platforms != 'linux'
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -274,8 +277,69 @@ jobs:
           name: ${{ env.FLUX_BRAND }}-windows
           path: out/*
 
+
+  linux:
+    # workflow_call varsayılanı macos; Linux yalnız all/linux seçilince (ya da tag push'ta) derlenir.
+    if: inputs.platforms == 'all' || inputs.platforms == 'linux' || startsWith(github.ref, 'refs/tags/fluxapp-v')
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: ${{ fromJSON(inputs.brand && format('["{0}"]', inputs.brand) || '["flux"]') }}
+    env:
+      FLUX_BRAND: ${{ matrix.brand }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: System libraries (WebKitGTK)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libsoup-3.0-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf file
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.4 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri, key: linux }
+      - run: bun install --frozen-lockfile
+      - run: bun tools/fluxapp/brand.mjs && bun run --filter @fluxwp/desktop icons
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      - name: Build (x64)
+        working-directory: apps/desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          for v in TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD; do
+            [ -z "${!v}" ] && unset "$v"
+          done
+          bun run tauri build --bundles appimage,deb --config src-tauri/tauri.brand.conf.json
+      # AppImage kendi kendini günceller (Tauri updater, .sig ile); deb paket yöneticisiyle kurulur, güncellemede indirme sayfası açılır.
+      - name: Dosyaları topla
+        run: |
+          v=$(node -p "require('./apps/desktop/package.json').version")
+          b=apps/desktop/src-tauri/target/release/bundle
+          n="fluxapp-$FLUX_BRAND-$v-linux-x64"
+          mkdir -p out
+          img=$(ls "$b"/appimage/*.AppImage | head -1)
+          cp "$img" "out/$n.AppImage"
+          if [ -f "$img.sig" ]; then
+            node tools/release/check-updater-sig.mjs "$img.sig"
+            cp "$img.sig" "out/$n.AppImage.sig"
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY yok, Linux otomatik güncelleme imzası üretilmedi"
+          fi
+          deb=$(ls "$b"/deb/*.deb 2>/dev/null | head -1 || true)
+          [ -n "$deb" ] && cp "$deb" "out/$n.deb"
+          ls -la out
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ env.FLUX_BRAND }}-linux
+          path: out/*
+
   release:
-    needs: [macos, windows]
+    needs: [macos, windows, linux]
     # Bir platform atlandıysa (platforms seçimi) diğeriyle yine yayımlanır; biri hata verdiyse yayımlanmaz.
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (startsWith(github.ref, 'refs/tags/fluxapp-v') || inputs.release != '') }}
     runs-on: ubuntu-latest

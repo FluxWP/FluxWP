@@ -42,23 +42,23 @@
         "en": [
           {
             "path": "plugins/flx-admin/docs/previews/dashboard-en.webp",
-            "sha": "e6016607c16f6647021e11ebe021b6455c3c8f77",
-            "size": 84042
+            "sha": "36fcf9a1969d7bc176c1c0afd48d0768afbb1003",
+            "size": 88472
           },
           {
             "path": "plugins/flx-admin/docs/previews/command-palette-en.webp",
-            "sha": "0d85b79525bec9ba641278afa5c77ccc54141c36",
-            "size": 55176
+            "sha": "c4ea5e077dcb3ed3f2e10565579b4f6d81a0dc8e",
+            "size": 52630
           },
           {
             "path": "plugins/flx-admin/docs/previews/menu-editor-en.webp",
-            "sha": "d55a38fa1f9149abb54640ddd96d20e51b53f910",
-            "size": 82638
+            "sha": "4906fe11970bcf9271e9c8ac066bdaeef51bc6e8",
+            "size": 80156
           },
           {
             "path": "plugins/flx-admin/docs/previews/settings-en.webp",
-            "sha": "49cb5494751d8c3254d3f4f27c8a283010ef5563",
-            "size": 58580
+            "sha": "12730c039fc89f97d9e93cedbe5939e9b9e4a99f",
+            "size": 60620
           }
         ],
         "tr": [
@@ -98,7 +98,18 @@
         "ar": "يبيّن أي إعلان وحملة ونص إعلاني جلب كل تبرع: تحويلات Meta وTikTok وGA4 تُرسل من الخادم، والإنفاق الإعلاني وROAS، وروابط إعلانية جاهزة.",
         "ru": "Показывает, какое объявление, кампания и текст принесли каждое пожертвование: конверсии Meta, TikTok и GA4 с сервера, расходы на рекламу и ROAS, готовые рекламные ссылки."
       },
-      "website": {},
+      "website": {
+        "en": "https://fluxwp.com/plugins/",
+        "tr": "https://fluxwp.com/tr/plugins/",
+        "de": "https://fluxwp.com/de/plugins/",
+        "es": "https://fluxwp.com/es/plugins/",
+        "fr": "https://fluxwp.com/fr/plugins/",
+        "pt-br": "https://fluxwp.com/pt-br/plugins/",
+        "ja": "https://fluxwp.com/ja/plugins/",
+        "zh": "https://fluxwp.com/zh/plugins/",
+        "ar": "https://fluxwp.com/ar/plugins/",
+        "ru": "https://fluxwp.com/ru/plugins/"
+      },
       "icons": {
         "svg": {
           "path": "plugins/flx-ads/assets/icon.svg",
@@ -115,23 +126,23 @@
         "en": [
           {
             "path": "plugins/flx-ads/docs/previews/report-en.webp",
-            "sha": "8cccc319afb3e614979fe4777190464c5eb4aef0",
-            "size": 79752
+            "sha": "9388f8b3bdbe9f9c050440c321519eca446ed29c",
+            "size": 46466
           },
           {
             "path": "plugins/flx-ads/docs/previews/spend-en.webp",
-            "sha": "d64fac175c18fbf883442b9bd80b2d1b49d48d52",
-            "size": 57706
+            "sha": "4e5e8849031222b85bfe64c41ff2ee5c5f57ed35",
+            "size": 53162
           },
           {
             "path": "plugins/flx-ads/docs/previews/links-en.webp",
-            "sha": "7400beafc2fc7989e5d03c14d48db2219d64a455",
-            "size": 53490
+            "sha": "90c6815a722968876fc8796e924363b02472b44a",
+            "size": 51480
           },
           {
             "path": "plugins/flx-ads/docs/previews/settings-en.webp",
-            "sha": "fd69581911143aa859f97b93e68ea68740da2340",
-            "size": 55856
+            "sha": "4c5a86f3b89e599f63d30634f17ac0097988fac5",
+            "size": 60296
           }
         ],
         "tr": [
@@ -199,23 +210,23 @@
         "en": [
           {
             "path": "plugins/flx-ai/docs/previews/overview-en.webp",
-            "sha": "d63a8af36aa06ec798a7cc14b895db7b13ffdf8f",
-            "size": 64074
+            "sha": "fd506b3b02fc9155c18aa691b3336c8f8789f960",
+            "size": 74700
           },
           {
             "path": "plugins/flx-ai/docs/previews/chat-en.webp",
-            "sha": "5a3b21a2626869ea82cef2fd8498d216a17df925",
-            "size": 70758
+            "sha": "a5f781e45835cea5a7af0cf659156ef5527f6cf1",
+            "size": 77762
           },
           {
             "path": "plugins/flx-ai/docs/previews/systems-en.webp",
-            "sha": "3f700babace88ee6691dd98a7c7898e0544211fc",
-            "size": 84082
+            "sha": "48901d0ebd8e4b6a284070a26537076ca80ab2e4",
+            "size": 75624
           },
           {
             "path": "plugins/flx-ai/docs/previews/tools-en.webp",
-            "sha": "da3d692ac8a1f64916d6da17fc0f126e163cc1a6",
-            "size": 91362
+            "sha": "35b927eec4f5bc33c2d450c060fa108488357d4f",
+            "size": 91354
           }
         ],
         "tr": [
@@ -283,23 +294,23 @@
         "en": [
           {
             "path": "plugins/flx-analytics/docs/previews/overview-en.webp",
-            "sha": "e33057ad49a7b251f157daa019267b4be4b151ba",
-            "size": 77870
+            "sha": "dd0a1d0822ae8db1bc60e18f06a226d1e930f931",
+            "size": 65320
           },
           {
             "path": "plugins/flx-analytics/docs/previews/journeys-en.webp",
-            "sha": "ff0146b860a2da5edc08770966b628f9c228cf61",
-            "size": 113154
+            "sha": "65a5ba86b6ed2ca8263a93c27f56d9a5e2612ec7",
+            "size": 64890
           },
           {
             "path": "plugins/flx-analytics/docs/previews/settings-en.webp",
-            "sha": "50573c3e098540bedc44cc0a321bc709e9848654",
-            "size": 81304
+            "sha": "b7cc9d6cff99141f051933bf3876f54c2b020107",
+            "size": 80802
           },
           {
             "path": "plugins/flx-analytics/docs/previews/map-en.webp",
-            "sha": "59af4fd964f271f46a99fb452f86542b4f4d6459",
-            "size": 82598
+            "sha": "0d84a67bb363923ddedf81ca8bb003b5bb69d183",
+            "size": 57474
           }
         ],
         "tr": [
@@ -367,23 +378,23 @@
         "en": [
           {
             "path": "plugins/flx-app/docs/previews/general-en.webp",
-            "sha": "e6b7e4a1f152a46915ea41fe3d01b1b40c9c6b7e",
-            "size": 62190
+            "sha": "fac94c9a76a9794240fbbd8c66d3142c3d91847d",
+            "size": 76888
           },
           {
             "path": "plugins/flx-app/docs/previews/modules-en.webp",
-            "sha": "2c0911b2a1456b02cf280f072bb82c4a29258cd5",
-            "size": 98494
+            "sha": "3b8821b0cc0016613ee56062782825612a964dbb",
+            "size": 103240
           },
           {
             "path": "plugins/flx-app/docs/previews/menu-en.webp",
-            "sha": "2022ee4db13a1d9e723ca47fb95a3756a9a7f470",
-            "size": 41922
+            "sha": "d1c0a9184fdba3f14de97cbf890e5bcaf7b35fe4",
+            "size": 40714
           },
           {
             "path": "plugins/flx-app/docs/previews/apps-en.webp",
-            "sha": "6b49923548c24e8b997e369dd172138d520267e1",
-            "size": 56064
+            "sha": "b7c6d68ac29a663b44b95ea18fce8634bb6c2a66",
+            "size": 55648
           }
         ],
         "tr": [
@@ -451,23 +462,23 @@
         "en": [
           {
             "path": "plugins/flx-backup/docs/previews/dashboard-en.webp",
-            "sha": "d726e6ebfbd52ed408ca99cf22fed168fcbd0de7",
-            "size": 65166
+            "sha": "17b4da4ccbb75799b2223c1db1374cae7c6bff39",
+            "size": 68180
           },
           {
             "path": "plugins/flx-backup/docs/previews/backups-en.webp",
-            "sha": "dee1b7c6183076d48f6f79b3753118098e306ee1",
-            "size": 58450
+            "sha": "ce1e3e7edcef2a936a5d739b98aa3e4d307f8e25",
+            "size": 56652
           },
           {
             "path": "plugins/flx-backup/docs/previews/settings-en.webp",
-            "sha": "560dc46db5bf245dee1495eba547cef674151d4c",
-            "size": 72396
+            "sha": "a2e99d94f265cb7f6ac3053138b9966eef793c1e",
+            "size": 69354
           },
           {
             "path": "plugins/flx-backup/docs/previews/restore-en.webp",
-            "sha": "668d94964418e1d3acec0fac574cc337ac7a769c",
-            "size": 59328
+            "sha": "0e134769ee6c38a9636cd35f8f103e3b6ced17c6",
+            "size": 4830
           }
         ],
         "tr": [
@@ -507,7 +518,18 @@
         "ar": "مجموعة كتل لمحرر ووردبريس: تخطيطات، عنوان متقدم، أزرار، صناديق معلومات، معرض، علامات تبويب، أكورديون، نماذج ومنشئ ترويسة.",
         "ru": "Набор блоков для редактора WordPress: макеты, расширенный заголовок, кнопки, инфоблоки, галерея, вкладки, аккордеон, формы и конструктор шапки."
       },
-      "website": {},
+      "website": {
+        "en": "https://fluxwp.com/plugins/",
+        "tr": "https://fluxwp.com/tr/plugins/",
+        "de": "https://fluxwp.com/de/plugins/",
+        "es": "https://fluxwp.com/es/plugins/",
+        "fr": "https://fluxwp.com/fr/plugins/",
+        "pt-br": "https://fluxwp.com/pt-br/plugins/",
+        "ja": "https://fluxwp.com/ja/plugins/",
+        "zh": "https://fluxwp.com/zh/plugins/",
+        "ar": "https://fluxwp.com/ar/plugins/",
+        "ru": "https://fluxwp.com/ru/plugins/"
+      },
       "icons": {
         "svg": {
           "path": "plugins/flx-blocks/assets/icon.svg",
@@ -524,23 +546,23 @@
         "en": [
           {
             "path": "plugins/flx-blocks/docs/previews/editor-en.webp",
-            "sha": "6a6ad89f362de4f1680c251ca88064d811be1a5a",
-            "size": 46606
+            "sha": "e94c30f18f69e5c051f9cd80ac553d552bf5c76f",
+            "size": 50976
           },
           {
             "path": "plugins/flx-blocks/docs/previews/blocks-en.webp",
-            "sha": "21ca77db6e6840b0ecfed7e1599c310bfc46c1b4",
-            "size": 60622
+            "sha": "e94c30f18f69e5c051f9cd80ac553d552bf5c76f",
+            "size": 50976
           },
           {
             "path": "plugins/flx-blocks/docs/previews/style-library-en.webp",
-            "sha": "f066a9e7f2e28ff2dae5087acb43fdc99ae48fef",
-            "size": 48732
+            "sha": "510e5d3d2dedf71ed0a1561c596393cc3b9f5a50",
+            "size": 55254
           },
           {
             "path": "plugins/flx-blocks/docs/previews/settings-en.webp",
-            "sha": "d02fcc66bb503dfdfe241ef50ba06b18b17f26df",
-            "size": 84026
+            "sha": "9d1c75585902f4cf46ba62a523f43ca166a9ef01",
+            "size": 93308
           }
         ],
         "tr": [
@@ -608,23 +630,23 @@
         "en": [
           {
             "path": "plugins/flx-certificates/docs/previews/dashboard-en.webp",
-            "sha": "67056a06b0b68bad3382569aa6b94cd615f9eff7",
-            "size": 67926
+            "sha": "640585bdd40dc5551c099b61e2e53dd8c8492c54",
+            "size": 71796
           },
           {
             "path": "plugins/flx-certificates/docs/previews/certificates-en.webp",
-            "sha": "853b3acf6bb1405b1de6bd624f921eebf0257bb3",
-            "size": 89644
+            "sha": "663543bbf737c71c130fc4c6360700fa575b3f4e",
+            "size": 86340
           },
           {
             "path": "plugins/flx-certificates/docs/previews/new-en.webp",
-            "sha": "cf1bc2b8cbede0d972ca395a017e92545aa7fb24",
-            "size": 77512
+            "sha": "2d1830f07212ebabb5a7af7463b718afa792ab69",
+            "size": 82964
           },
           {
             "path": "plugins/flx-certificates/docs/previews/templates-en.webp",
-            "sha": "7826194d74aa27e8ab3436ce30b35283e0135ea0",
-            "size": 53868
+            "sha": "760a21dbc7cf5f59a3162940a50bdc7d1477e1eb",
+            "size": 53852
           }
         ],
         "tr": [
@@ -692,23 +714,23 @@
         "en": [
           {
             "path": "plugins/flx-chat/docs/previews/chats-en.webp",
-            "sha": "307fad838958d2199bc2ae2bab18dd7581357e39",
-            "size": 83558
+            "sha": "39103b2fc15e26721e346e0b5919c8616129d309",
+            "size": 80956
           },
           {
             "path": "plugins/flx-chat/docs/previews/chat2-en.webp",
-            "sha": "07564a735452b62107de032b00cf9733ae2a9abb",
-            "size": 76124
+            "sha": "4ff040a34d13a1f0612ad8535c7052f9c8b32f9d",
+            "size": 72362
           },
           {
             "path": "plugins/flx-chat/docs/previews/assistant-en.webp",
-            "sha": "994621311017f112197063c4a94c307bb846f717",
-            "size": 67056
+            "sha": "876d726998c2236e2d85266150b3c09bca234ae9",
+            "size": 57526
           },
           {
             "path": "plugins/flx-chat/docs/previews/reports-en.webp",
-            "sha": "f469a87e259bf77a2483373276fcaeaf1d9a5cb4",
-            "size": 65984
+            "sha": "5a01b80dad879a4190cdf4e6e8cc1f4c79fef0a7",
+            "size": 64262
           }
         ],
         "tr": [
@@ -776,8 +798,8 @@
         "en": [
           {
             "path": "plugins/flx-chatbot/docs/previews/wizard-en.webp",
-            "sha": "e892e11fb2423999dbbbedca1f491803d8717c51",
-            "size": 83772
+            "sha": "d5be22fea7b903a712b30b0cdd67fbc25ffc11d3",
+            "size": 82818
           },
           {
             "path": "plugins/flx-chatbot/docs/previews/inbox-en.webp",
@@ -840,23 +862,23 @@
         "en": [
           {
             "path": "plugins/flx-commerce/docs/previews/overview-en.webp",
-            "sha": "d9b39e141357245f7bf9363988385ea6877d8d39",
-            "size": 67674
+            "sha": "4915d30c607df7183bbb3ca278231cfe53720431",
+            "size": 83256
           },
           {
             "path": "plugins/flx-commerce/docs/previews/customers-en.webp",
-            "sha": "9d22a2d7f9f4734f3804c4ef114aeaf017581bd1",
-            "size": 80530
+            "sha": "ab82a04baf2de6d4a1be174946c48227ce881c92",
+            "size": 90020
           },
           {
             "path": "plugins/flx-commerce/docs/previews/report-en.webp",
-            "sha": "8100d3a508590635cae3b695151b6b0cf94a5baf",
-            "size": 94366
+            "sha": "17ef380bf38d5b7d1795a54d2b0f9baae8006f90",
+            "size": 58974
           },
           {
             "path": "plugins/flx-commerce/docs/previews/settings-en.webp",
-            "sha": "4fe4f05960c1b2d3e85deb0a637b1ccbcd04c301",
-            "size": 65690
+            "sha": "63140cb98bc516b3a2b83bbde6ce173792971c96",
+            "size": 66308
           }
         ],
         "tr": [
@@ -924,23 +946,23 @@
         "en": [
           {
             "path": "plugins/flx-crm/docs/previews/overview-en.webp",
-            "sha": "f73e806965e2be118c34bb8fba95bfdb7aff6887",
-            "size": 109660
+            "sha": "0bb722a8a37362ea04f42d652dd27b31e614e177",
+            "size": 110298
           },
           {
             "path": "plugins/flx-crm/docs/previews/contacts-en.webp",
-            "sha": "4afc552cf3f7fc818a0d12b9ca4cb052ab9f705e",
-            "size": 88746
+            "sha": "93d798e97322107a04a0d34d232c8134723f24ee",
+            "size": 92230
           },
           {
             "path": "plugins/flx-crm/docs/previews/contact-en.webp",
-            "sha": "2b886cc511dae504811a8a4d928cc3b56bea956f",
-            "size": 150262
+            "sha": "3562d501bb191666eb93cbb4c256721ea42473a7",
+            "size": 73856
           },
           {
             "path": "plugins/flx-crm/docs/previews/segments-en.webp",
-            "sha": "2d01d3d071be5da0f96dd0cce4f84dbc177b2581",
-            "size": 62236
+            "sha": "6ee06b84e21927bf6888d843415a7219b9f70f01",
+            "size": 57740
           }
         ],
         "tr": [
@@ -1008,23 +1030,23 @@
         "en": [
           {
             "path": "plugins/flx-donate/docs/previews/dashboard-en.webp",
-            "sha": "232ce8482a83781955e23af478c93fa8ebe14a17",
-            "size": 80090
+            "sha": "76baea0dbe740b787a4f0de3c17bcea6a802d8cc",
+            "size": 77682
           },
           {
             "path": "plugins/flx-donate/docs/previews/donations-en.webp",
-            "sha": "86e540e6b26a85354185c286d1f83156bed7e4d3",
-            "size": 90008
+            "sha": "b202cb832c9ded4270f8e4bb25a7950e03961d0c",
+            "size": 85452
           },
           {
             "path": "plugins/flx-donate/docs/previews/donation-en.webp",
-            "sha": "4f40d89f01c87a8f0bccc4bf9d9f4cece1e1bf7d",
-            "size": 52980
+            "sha": "92a391811679bb3060601d42622e0bef4f70f986",
+            "size": 28766
           },
           {
             "path": "plugins/flx-donate/docs/previews/donor-en.webp",
-            "sha": "2bed0bf281dde107254413dcdb636b1219fb9c97",
-            "size": 76472
+            "sha": "6e3be58f9bff8d57d7f7a16dd25ae13e7ebd44ff",
+            "size": 27514
           }
         ],
         "tr": [
@@ -1047,6 +1069,72 @@
             "path": "plugins/flx-donate/docs/previews/donor-tr.webp",
             "sha": "b402a8f9f2de27c7246daf8d4d77a1595c9f472c",
             "size": 75704
+          }
+        ]
+      }
+    },
+    "flx-files": {
+      "desc": {
+        "en": "A modern file manager for your site: browse, edit, upload and share files, with trash, version history and AI help.",
+        "tr": "Siteniz için modern dosya yöneticisi: dosyaları gezin, düzenleyin, yükleyin ve paylaşın; çöp kutusu, sürüm geçmişi ve AI yardımıyla."
+      },
+      "website": {
+        "en": "https://fluxwp.com/plugins/",
+        "tr": "https://fluxwp.com/tr/plugins/",
+        "de": "https://fluxwp.com/de/plugins/",
+        "es": "https://fluxwp.com/es/plugins/",
+        "fr": "https://fluxwp.com/fr/plugins/",
+        "pt-br": "https://fluxwp.com/pt-br/plugins/",
+        "ja": "https://fluxwp.com/ja/plugins/",
+        "zh": "https://fluxwp.com/zh/plugins/",
+        "ar": "https://fluxwp.com/ar/plugins/",
+        "ru": "https://fluxwp.com/ru/plugins/"
+      },
+      "icons": {
+        "svg": {
+          "path": "plugins/flx-files/assets/icon.svg",
+          "sha": "a615c8cab7401c7531714c7a4b9e05e2c6e3639b",
+          "size": 992
+        },
+        "pastel": {
+          "path": "plugins/flx-files/assets/icon-pastel.svg",
+          "sha": "e8f24964b41fa800c9f66b2f83866bcacac9a599",
+          "size": 678
+        }
+      },
+      "gallery": {
+        "en": [
+          {
+            "path": "plugins/flx-files/docs/previews/browser-en.webp",
+            "sha": "ca556b011a10e9f4760d56d6853a260318c3971a",
+            "size": 57956
+          },
+          {
+            "path": "plugins/flx-files/docs/previews/editor-en.webp",
+            "sha": "b54ff96d3c33c1c4a445b09a96b31e5133906c30",
+            "size": 70886
+          },
+          {
+            "path": "plugins/flx-files/docs/previews/grid-en.webp",
+            "sha": "3dbccdd1fbb77da9da0ce6a33adcfe9c009cb2f7",
+            "size": 57184
+          }
+        ],
+        "tr": [
+          {
+            "path": "plugins/flx-files/docs/previews/browser-tr.webp",
+            "sha": "ca556b011a10e9f4760d56d6853a260318c3971a",
+            "size": 57956
+          },
+          {
+            "path": "plugins/flx-files/docs/previews/editor-tr.webp",
+            "sha": "b54ff96d3c33c1c4a445b09a96b31e5133906c30",
+            "size": 70886
+          },
+          {
+            "path": "plugins/flx-files/docs/previews/grid-tr.webp",
+            "sha": "3dbccdd1fbb77da9da0ce6a33adcfe9c009cb2f7",
+            "size": 57184
           }
         ]
       }
@@ -1092,13 +1180,13 @@
         "en": [
           {
             "path": "plugins/flx-forms/docs/previews/dashboard-en.webp",
-            "sha": "866144a4b4ba8ce0cb8bbafd9d6edccf8ce006f9",
-            "size": 84876
+            "sha": "e29663f1a35e6ed04144e2aaac0a585c68aff9d9",
+            "size": 83732
           },
           {
             "path": "plugins/flx-forms/docs/previews/forms-en.webp",
-            "sha": "7469bdcb9f099118f90770baf65f9d9526cb6b52",
-            "size": 47386
+            "sha": "b0945ac3d976c605821693201cc53e155267693c",
+            "size": 59014
           },
           {
             "path": "plugins/flx-forms/docs/previews/responses-en.webp",
@@ -1173,8 +1261,76 @@
         }
       },
       "gallery": {
-        "en": [],
-        "tr": []
+        "en": [
+          {
+            "path": "plugins/flx-graphql/docs/previews/settings-en.webp",
+            "sha": "15eb694cc8021396e00cd6455f585c669f52fbae",
+            "size": 76438
+          }
+        ],
+        "tr": [
+          {
+            "path": "plugins/flx-graphql/docs/previews/settings-tr.webp",
+            "sha": "5a047c6bb3eaaa3b11541e39065d60c98ef61c69",
+            "size": 76036
+          }
+        ]
+      }
+    },
+    "flx-headless": {
+      "desc": {
+        "en": "Serves this WordPress to one or more headless front ends (Next.js, Nuxt, Astro or any framework) over GraphQL. WordPress stays the CMS and the admin; the front ends render the site.",
+        "tr": "Bu WordPress'i GraphQL ile bir ya da birden fazla headless ön yüze (Next.js, Nuxt, Astro ya da herhangi bir framework) sunar. WordPress içerik yönetimi ve panel olarak kalır; siteyi ön yüzler çizer."
+      },
+      "website": {
+        "en": "https://fluxwp.com/plugins/",
+        "tr": "https://fluxwp.com/tr/plugins/",
+        "de": "https://fluxwp.com/de/plugins/",
+        "es": "https://fluxwp.com/es/plugins/",
+        "fr": "https://fluxwp.com/fr/plugins/",
+        "pt-br": "https://fluxwp.com/pt-br/plugins/",
+        "ja": "https://fluxwp.com/ja/plugins/",
+        "zh": "https://fluxwp.com/zh/plugins/",
+        "ar": "https://fluxwp.com/ar/plugins/",
+        "ru": "https://fluxwp.com/ru/plugins/"
+      },
+      "icons": {
+        "svg": {
+          "path": "plugins/flx-headless/assets/icon.svg",
+          "sha": "51ddb672955a5ee64ce2dafce43168d30c32d2d9",
+          "size": 1085
+        },
+        "pastel": {
+          "path": "plugins/flx-headless/assets/icon-pastel.svg",
+          "sha": "7bcd14dd3e2e3c2d8688e5a4ca58c91d6ed024db",
+          "size": 771
+        }
+      },
+      "gallery": {
+        "en": [
+          {
+            "path": "plugins/flx-headless/docs/previews/overview-en.webp",
+            "sha": "81fc6f2818bc5d591ddacbeec0a470c3fff49a5c",
+            "size": 85456
+          },
+          {
+            "path": "plugins/flx-headless/docs/previews/add-en.webp",
+            "sha": "c0650188fe4d5fbdd08a842b2dfe4122d976df2b",
+            "size": 64786
+          }
+        ],
+        "tr": [
+          {
+            "path": "plugins/flx-headless/docs/previews/overview-tr.webp",
+            "sha": "81fc6f2818bc5d591ddacbeec0a470c3fff49a5c",
+            "size": 85456
+          },
+          {
+            "path": "plugins/flx-headless/docs/previews/add-tr.webp",
+            "sha": "c0650188fe4d5fbdd08a842b2dfe4122d976df2b",
+            "size": 64786
+          }
+        ]
       }
     },
     "flx-lang": {
@@ -1218,23 +1374,23 @@
         "en": [
           {
             "path": "plugins/flx-lang/docs/previews/settings-en.webp",
-            "sha": "5460087b64af88b77bc83dfc193a29e067d144cf",
-            "size": 92224
+            "sha": "f153746993859c2988071df0323069e9c91ec880",
+            "size": 84692
           },
           {
             "path": "plugins/flx-lang/docs/previews/posts-en.webp",
-            "sha": "c4a67e6b00524c480f64ef835d985e7731e3eaff",
-            "size": 81268
+            "sha": "58f1dd3446ca6e000d5a939898b477fb7b6aeae7",
+            "size": 65550
           },
           {
             "path": "plugins/flx-lang/docs/previews/editor-en.webp",
-            "sha": "1ee5fff52168b095702343e47f69cb2714e837b6",
-            "size": 32522
+            "sha": "53ceec9237d8b6f90c05799c6aaf31fa2be11ee6",
+            "size": 37380
           },
           {
             "path": "plugins/flx-lang/docs/previews/front-en-en.webp",
-            "sha": "30ff2157769a23885ea9d05ecd62c9e13d8a0783",
-            "size": 42012
+            "sha": "fab01d838f95f6fd93a1a879e9bc6300597eae1f",
+            "size": 40774
           }
         ],
         "tr": [
@@ -1302,23 +1458,23 @@
         "en": [
           {
             "path": "plugins/flx-mail/docs/previews/emails-en.webp",
-            "sha": "50fb68c3875bd607a74cc7a5e3afa3f52836cfa0",
-            "size": 67010
+            "sha": "02af8a5cd89e33dbe1c15f10016603055dc54de8",
+            "size": 52680
           },
           {
             "path": "plugins/flx-mail/docs/previews/mailbox-en.webp",
-            "sha": "2bb8e97bbc9a2ac86ca8b31be40796830361dbb3",
-            "size": 72182
+            "sha": "c2ce0d548e58dc56bdc05021b39defc834e5f6a7",
+            "size": 66554
           },
           {
             "path": "plugins/flx-mail/docs/previews/send-en.webp",
-            "sha": "befdd1db03f9e073d2b2882088403c7dc602c82e",
-            "size": 78918
+            "sha": "c3c76c0282849d3b5b9c21b546d0f784e6633e1b",
+            "size": 74142
           },
           {
             "path": "plugins/flx-mail/docs/previews/connections-en.webp",
-            "sha": "33f20264d667af34cd70e50ebcb00869897df018",
-            "size": 50524
+            "sha": "2384f4c41c819cfc001f68817f0a59a96e33e637",
+            "size": 39558
           }
         ],
         "tr": [
@@ -1341,6 +1497,126 @@
             "path": "plugins/flx-mail/docs/previews/connections-tr.webp",
             "sha": "2c77a8f422523ee197d65affadc68e94d3639d1e",
             "size": 50630
+          }
+        ]
+      }
+    },
+    "flx-migrate": {
+      "desc": {
+        "en": "Switches a site set up with old package names to FluxWP names: settings, tables, meta, content, theme and upload folders.",
+        "tr": "Eski paket adlarıyla kurulmuş bir siteyi FluxWP adlarına geçirir: ayarlar, tablolar, meta, içerik, tema ve yükleme klasörleri.",
+        "de": "Stellt eine mit alten Paketnamen eingerichtete Website auf FluxWP-Namen um: Einstellungen, Tabellen, Meta, Inhalte, Theme und Upload-Ordner.",
+        "es": "Pasa un sitio configurado con nombres de paquete antiguos a los nombres de FluxWP: ajustes, tablas, metadatos, contenido, tema y carpetas de subida.",
+        "fr": "Fait passer un site installé avec d'anciens noms de paquets aux noms FluxWP : réglages, tables, métadonnées, contenu, thème et dossiers de téléversement.",
+        "pt-br": "Migra um site configurado com nomes de pacote antigos para os nomes do FluxWP: configurações, tabelas, metadados, conteúdo, tema e pastas de upload.",
+        "ja": "旧パッケージ名で構築されたサイトを FluxWP の名前に切り替えます:設定、テーブル、メタ、コンテンツ、テーマ、アップロードフォルダー。",
+        "zh": "将使用旧软件包名称的站点切换为 FluxWP 名称:设置、数据表、元数据、内容、主题和上传文件夹。",
+        "ar": "ينقل موقعًا أُعدّ بأسماء حزم قديمة إلى أسماء FluxWP: الإعدادات والجداول والبيانات الوصفية والمحتوى والقالب ومجلدات الرفع.",
+        "ru": "Переводит сайт, настроенный со старыми названиями пакетов, на названия FluxWP: настройки, таблицы, метаданные, контент, тему и папки загрузок."
+      },
+      "website": {
+        "en": "https://fluxwp.com/plugins/",
+        "tr": "https://fluxwp.com/tr/plugins/",
+        "de": "https://fluxwp.com/de/plugins/",
+        "es": "https://fluxwp.com/es/plugins/",
+        "fr": "https://fluxwp.com/fr/plugins/",
+        "pt-br": "https://fluxwp.com/pt-br/plugins/",
+        "ja": "https://fluxwp.com/ja/plugins/",
+        "zh": "https://fluxwp.com/zh/plugins/",
+        "ar": "https://fluxwp.com/ar/plugins/",
+        "ru": "https://fluxwp.com/ru/plugins/"
+      },
+      "icons": {
+        "svg": {
+          "path": "plugins/flx-migrate/docs/logo.svg",
+          "sha": "ba753b0d1edcd909116f5b9fdb1f30f4c89c9611",
+          "size": 906
+        },
+        "pastel": {
+          "path": "plugins/flx-migrate/docs/logo.svg",
+          "sha": "ba753b0d1edcd909116f5b9fdb1f30f4c89c9611",
+          "size": 906
+        }
+      },
+      "gallery": {
+        "en": [
+          {
+            "path": "plugins/flx-migrate/docs/previews/overview-en.webp",
+            "sha": "5851cbe60d07189a1519b4186b8f0af0c070087c",
+            "size": 44162
+          }
+        ],
+        "tr": [
+          {
+            "path": "plugins/flx-migrate/docs/previews/overview-tr.webp",
+            "sha": "7a10309310aa3de3efccc85b447a8973fe90cbe0",
+            "size": 45654
+          }
+        ]
+      }
+    },
+    "flx-pos": {
+      "desc": {
+        "en": "One virtual POS plugin for WooCommerce: Turkish banks and payment institutions in one place, with our own card form (classic and block checkout), 3D Secure, test mode, installments, refunds from the site and transaction logs.",
+        "tr": "WooCommerce için ortak sanal POS: Türkiye'deki bankalar ve ödeme kuruluşları tek eklentide. Kendi kart formu (klasik ve blok ödeme), 3D Secure, test modu, taksit, siteden iade ve işlem kayıtları."
+      },
+      "website": {
+        "en": "https://fluxwp.com/plugins/",
+        "tr": "https://fluxwp.com/tr/plugins/",
+        "de": "https://fluxwp.com/de/plugins/",
+        "es": "https://fluxwp.com/es/plugins/",
+        "fr": "https://fluxwp.com/fr/plugins/",
+        "pt-br": "https://fluxwp.com/pt-br/plugins/",
+        "ja": "https://fluxwp.com/ja/plugins/",
+        "zh": "https://fluxwp.com/zh/plugins/",
+        "ar": "https://fluxwp.com/ar/plugins/",
+        "ru": "https://fluxwp.com/ru/plugins/"
+      },
+      "icons": {
+        "svg": {
+          "path": "plugins/flx-pos/assets/icon.svg",
+          "sha": "0d06fa66dd65464249bb89f16e6dbedeb68c2b8b",
+          "size": 887
+        },
+        "pastel": {
+          "path": "plugins/flx-pos/assets/icon-pastel.svg",
+          "sha": "c16dcf00553121c3065afda17b4873785aeeb733",
+          "size": 573
+        }
+      },
+      "gallery": {
+        "en": [
+          {
+            "path": "plugins/flx-pos/docs/previews/methods-en.webp",
+            "sha": "363c30571eb289a016efaf61d4b2896b8c921e1c",
+            "size": 85942
+          },
+          {
+            "path": "plugins/flx-pos/docs/previews/add-en.webp",
+            "sha": "4bd78ce7abe382548d0d9c6ca40df3c73f40d5d1",
+            "size": 78340
+          },
+          {
+            "path": "plugins/flx-pos/docs/previews/settings-en.webp",
+            "sha": "e3b4559dd2387b2d7dc90690a3cdd6841526e5f3",
+            "size": 51942
+          }
+        ],
+        "tr": [
+          {
+            "path": "plugins/flx-pos/docs/previews/methods-tr.webp",
+            "sha": "363c30571eb289a016efaf61d4b2896b8c921e1c",
+            "size": 85942
+          },
+          {
+            "path": "plugins/flx-pos/docs/previews/add-tr.webp",
+            "sha": "4bd78ce7abe382548d0d9c6ca40df3c73f40d5d1",
+            "size": 78340
+          },
+          {
+            "path": "plugins/flx-pos/docs/previews/settings-tr.webp",
+            "sha": "e3b4559dd2387b2d7dc90690a3cdd6841526e5f3",
+            "size": 51942
           }
         ]
       }
@@ -1386,8 +1662,8 @@
         "en": [
           {
             "path": "plugins/flx-recaptcha/docs/previews/wizard-en.webp",
-            "sha": "2ce53a6af128d38dc61b9c84592e7a13708430d9",
-            "size": 98628
+            "sha": "224155e251a9b299b563b59c615ae80cc363ff06",
+            "size": 98014
           }
         ],
         "tr": [
@@ -1440,18 +1716,18 @@
         "en": [
           {
             "path": "plugins/flx-roles/docs/previews/roles-en.webp",
-            "sha": "5861ef51c9d50ae23bab245cfe84d7f92d8faa59",
-            "size": 77726
+            "sha": "09d1979c3d6e016d5da9f1bbf2dacf536cb3f3e8",
+            "size": 74924
           },
           {
             "path": "plugins/flx-roles/docs/previews/capabilities-en.webp",
-            "sha": "ae16dbf7bb1e178dca036d1fa77478fb9d67becb",
-            "size": 67056
+            "sha": "f9c742b2fbc2ce51ec8babd0a8458fb68a169299",
+            "size": 66630
           },
           {
             "path": "plugins/flx-roles/docs/previews/people-en.webp",
-            "sha": "fcdd623d442b9724e6f16297c4ad6b5f3a5ca170",
-            "size": 68654
+            "sha": "55e07178ddd0defdea99b2a1c848ef55f2139208",
+            "size": 68158
           }
         ],
         "tr": [
@@ -1514,23 +1790,23 @@
         "en": [
           {
             "path": "plugins/flx-seo/docs/previews/general-en.webp",
-            "sha": "5aaaee53ed9d7f712e8e50f10749393fe0ac4eff",
-            "size": 86702
+            "sha": "05cd1d271c13ec4fdfcd5d2415aee8032cd428ea",
+            "size": 76720
           },
           {
             "path": "plugins/flx-seo/docs/previews/editor-en.webp",
-            "sha": "68746b84d648166731586f99125bc952f7c8ca33",
-            "size": 33052
+            "sha": "702dd973d31806484c94902d0c2230d457c628cf",
+            "size": 38220
           },
           {
             "path": "plugins/flx-seo/docs/previews/org-en.webp",
-            "sha": "f60014982ed0e163568c767562d57b280dfa8364",
-            "size": 66974
+            "sha": "d0c44805e6548a28dc4b6c04d7f775b6305ed674",
+            "size": 68394
           },
           {
             "path": "plugins/flx-seo/docs/previews/audit-en.webp",
-            "sha": "973c3b7bd8c46ce7d00ec6df24ace15aa366474e",
-            "size": 109534
+            "sha": "d703cce933af4057ab87d2503da6c0efb8fa3b5a",
+            "size": 106196
           }
         ],
         "tr": [
@@ -1598,8 +1874,8 @@
         "en": [
           {
             "path": "plugins/flx-setup/docs/previews/packages-en.webp",
-            "sha": "af50b83a64ada2471e08a180e5026a8ab415a8e1",
-            "size": 89134
+            "sha": "138b81a72a4cb20ee3401b09d3db1d70d8bbd3b6",
+            "size": 92638
           },
           {
             "path": "plugins/flx-setup/docs/previews/details-en.webp",
@@ -1608,13 +1884,13 @@
           },
           {
             "path": "plugins/flx-setup/docs/previews/settings-en.webp",
-            "sha": "0b7a137987549f4a7ec9d444e9b42dc7191da338",
-            "size": 86126
+            "sha": "b609858da9f91b96bfea43da816e498bfb05a248",
+            "size": 83670
           },
           {
             "path": "plugins/flx-setup/docs/previews/wp-updates-en.webp",
-            "sha": "d47975bf836ca0564b4f473505634d688a2bc339",
-            "size": 49970
+            "sha": "3ce878d3fddfb3bba65c756df274cf158e2f1493",
+            "size": 49414
           }
         ],
         "tr": [
@@ -1682,23 +1958,23 @@
         "en": [
           {
             "path": "plugins/flx-social/docs/previews/dashboard-en.webp",
-            "sha": "1781756935fab05849c5036c2ffcd47345cf8492",
-            "size": 78880
+            "sha": "95271351ee5199eeb963ca403f53ae04498b2488",
+            "size": 66256
           },
           {
             "path": "plugins/flx-social/docs/previews/posts-en.webp",
-            "sha": "1beb5071226c3a0b94248b45f1b02d2fa4802d7f",
-            "size": 73094
+            "sha": "ace7bbba908a470633975f604893b66208339d91",
+            "size": 64194
           },
           {
             "path": "plugins/flx-social/docs/previews/compose-en.webp",
-            "sha": "91ab49af31e79ba6e43db83df88a21f8d5c37442",
-            "size": 42058
+            "sha": "e357150b6281fc038edea47365cf649d887e70f1",
+            "size": 61284
           },
           {
             "path": "plugins/flx-social/docs/previews/approvals-en.webp",
-            "sha": "6df189366f24a07691cb56c54285efa3042c2c34",
-            "size": 32146
+            "sha": "fefd34b413d1f29ca0173283640c3e45edd1cf83",
+            "size": 25444
           }
         ],
         "tr": [
@@ -1766,23 +2042,23 @@
         "en": [
           {
             "path": "plugins/flx-speed/docs/previews/overview-en.webp",
-            "sha": "bb320afd8bc54d4fd0335babaf5925e10185c3e6",
-            "size": 74404
+            "sha": "93c3be793c328ca9fc4104ceef1d6bc0ad10f63e",
+            "size": 78182
           },
           {
             "path": "plugins/flx-speed/docs/previews/records-en.webp",
-            "sha": "b74f651f8f9a4a1671487c5f094cb01d3c7d6531",
-            "size": 61868
+            "sha": "8dc2cd1082abbebf0bc6524700bf19ba79d62327",
+            "size": 100206
           },
           {
             "path": "plugins/flx-speed/docs/previews/server-en.webp",
-            "sha": "c6e076ae0d4fb73e7cfc3c711007f50d9e2e700b",
-            "size": 75400
+            "sha": "7e0049c47c0c95a6ffc35e9b5286658a566bf49d",
+            "size": 74354
           },
           {
             "path": "plugins/flx-speed/docs/previews/system-check-en.webp",
-            "sha": "f1a38431970073485beb340464050e5c8563708a",
-            "size": 98698
+            "sha": "e1e6ec6d77c79a89769116b8274349f0e7241b9c",
+            "size": 95248
           }
         ],
         "tr": [
@@ -1850,18 +2126,18 @@
         "en": [
           {
             "path": "plugins/flx-studio/docs/previews/gallery-en.webp",
-            "sha": "bef45c37e6c49ad0bfac4f6dea49c51bfc1e9b0e",
-            "size": 171028
+            "sha": "19e72ad85537a5eecf587ad4f5b09338b81ddc57",
+            "size": 210520
           },
           {
             "path": "plugins/flx-studio/docs/previews/viewer-en.webp",
-            "sha": "17d175e70823f78da0192f4a0a0d8c20c6ec394b",
-            "size": 48308
+            "sha": "a26b41b750e61cf5c65ed3176210a707493fc153",
+            "size": 55440
           },
           {
             "path": "plugins/flx-studio/docs/previews/models-en.webp",
-            "sha": "ef274baec2c23526c56e095f6228f0b7fc158fa3",
-            "size": 168790
+            "sha": "e646ac2161bc6a1db82ac71abfedb0446ebe3d7d",
+            "size": 200606
           },
           {
             "path": "plugins/flx-studio/docs/previews/brainstorm-en.webp",
@@ -1934,23 +2210,23 @@
         "en": [
           {
             "path": "plugins/flx-tasks/docs/previews/list-en.webp",
-            "sha": "7e7224cd5a745add23ea3b614aa7f17c5c1d4cf5",
-            "size": 64362
+            "sha": "c7748c01e1918ae41d242429986d807a22a2f415",
+            "size": 59108
           },
           {
             "path": "plugins/flx-tasks/docs/previews/board-en.webp",
-            "sha": "0c59f302b2431a47eba92300087be9d043b996f6",
-            "size": 56320
+            "sha": "b3c897c4d949c86c46fa9ad4a470ce872edb532d",
+            "size": 53558
           },
           {
             "path": "plugins/flx-tasks/docs/previews/task-en.webp",
-            "sha": "8daa9a84381237f5b2ff1a3faa21ae8a3adfc4f4",
-            "size": 51930
+            "sha": "973ea1173ca132008284ef621cf86e1c400cd948",
+            "size": 51094
           },
           {
             "path": "plugins/flx-tasks/docs/previews/calendar-en.webp",
-            "sha": "85aece1507884a3a4e2d8c56d9b453be1d8f8486",
-            "size": 45072
+            "sha": "6ef7f62f086ea37baceeed4b71f6b40150d55bb3",
+            "size": 43744
           }
         ],
         "tr": [
@@ -2018,8 +2294,8 @@
         "en": [
           {
             "path": "plugins/flx-wiki/docs/previews/home-en.webp",
-            "sha": "14d1f430ceda29901489b15d2fbf1774f1f4874b",
-            "size": 39478
+            "sha": "55f71cc553d4867325bed716ee59079dc83d4f52",
+            "size": 40492
           },
           {
             "path": "plugins/flx-wiki/docs/previews/page-en.webp",
@@ -2028,13 +2304,13 @@
           },
           {
             "path": "plugins/flx-wiki/docs/previews/search-en.webp",
-            "sha": "da77dad6cec02a9da87b23a75cdb53cbcdbf15ea",
-            "size": 41034
+            "sha": "5c28edc4dd33bd63ff694a12b0059086791740b8",
+            "size": 38588
           },
           {
             "path": "plugins/flx-wiki/docs/previews/wizard-en.webp",
-            "sha": "7c8dc16576de67aca391163d858c921a4e2355db",
-            "size": 87982
+            "sha": "6fb98c9fe701496117adf692820b1b36f6387ca9",
+            "size": 86266
           }
         ],
         "tr": [
@@ -2102,13 +2378,13 @@
         "en": [
           {
             "path": "themes/fluxwp/docs/previews/home-en.webp",
-            "sha": "251b776ab0941fc255faafaabe7672fa27c4994b",
-            "size": 44974
+            "sha": "4a7c6c6bba53e709679140d30ab8a32a385ecf3d",
+            "size": 46654
           },
           {
             "path": "themes/fluxwp/docs/previews/customizer-en.webp",
-            "sha": "0ec7436a07fb94eacf1f7641b7ff9cf8fa602be9",
-            "size": 48766
+            "sha": "0b0a1eaa5c738cde7957fad945ae743a0fc6999f",
+            "size": 51162
           }
         ],
         "tr": [
@@ -2124,104 +2400,6 @@
           }
         ]
       }
-    },
-    "flx-files": {
-      "desc": {
-        "en": "A modern file manager for your site: browse, edit, upload and share files, with trash, version history and AI help.",
-        "tr": "Siteniz için modern dosya yöneticisi: dosyaları gezin, düzenleyin, yükleyin ve paylaşın; çöp kutusu, sürüm geçmişi ve AI yardımıyla."
-      },
-      "website": {},
-      "icons": {
-        "svg": {
-          "path": "plugins/flx-files/assets/icon.svg",
-          "sha": "a615c8cab7401c7531714c7a4b9e05e2c6e3639b",
-          "size": 992
-        },
-        "pastel": {
-          "path": "plugins/flx-files/assets/icon-pastel.svg",
-          "sha": "e8f24964b41fa800c9f66b2f83866bcacac9a599",
-          "size": 678
-        }
-      },
-      "gallery": {
-        "en": [
-          {
-            "path": "plugins/flx-files/docs/previews/browser-en.webp",
-            "sha": "506d8d03a6a46ae366d62b3e7817022dcb0fccf8",
-            "size": 28818
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/menu-en.webp",
-            "sha": "a08981c49cfdd4b8e83d1547ce25250d6deafa7d",
-            "size": 37598
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/editor-en.webp",
-            "sha": "553d61cc4252e7a57238827196fdf6b7b8731ba2",
-            "size": 39234
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/activity-en.webp",
-            "sha": "2f75d64250205eae7d5531847cb3a562e2279f7f",
-            "size": 49708
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/settings-en.webp",
-            "sha": "92b6c9ef3ea2eacc5153de54a4238da9b3280d60",
-            "size": 42736
-          }
-        ],
-        "tr": [
-          {
-            "path": "plugins/flx-files/docs/previews/browser-tr.webp",
-            "sha": "d5f4e52764989e6c45e16500f61db8f9ad88d8e1",
-            "size": 28866
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/menu-tr.webp",
-            "sha": "4f53208ac4af1bbff45546738c04a08bb22f6790",
-            "size": 38074
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/editor-tr.webp",
-            "sha": "f6801bf0e44a644885721f4ea64006423cd91521",
-            "size": 39380
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/activity-tr.webp",
-            "sha": "8ed89292fd69bc052f98041d0de673e3a6d0e89c",
-            "size": 50686
-          },
-          {
-            "path": "plugins/flx-files/docs/previews/settings-tr.webp",
-            "sha": "42eb33a28afe591a87a1903b5420211d228dbedc",
-            "size": 44952
-          }
-        ]
-      }
-    },
-    "flx-migrate": {
-      "desc": {
-        "en": "Switches a site set up with old package names to FluxWP names: settings, tables, meta, content, theme and upload folders.",
-        "tr": "Eski paket adlarıyla kurulmuş bir siteyi FluxWP adlarına geçirir: ayarlar, tablolar, meta, içerik, tema ve yükleme klasörleri.",
-        "de": "Stellt eine mit alten Paketnamen eingerichtete Website auf FluxWP-Namen um: Einstellungen, Tabellen, Meta, Inhalte, Theme und Upload-Ordner.",
-        "es": "Pasa un sitio configurado con nombres de paquete antiguos a los nombres de FluxWP: ajustes, tablas, metadatos, contenido, tema y carpetas de subida.",
-        "fr": "Fait passer un site installé avec d'anciens noms de paquets aux noms FluxWP : réglages, tables, métadonnées, contenu, thème et dossiers de téléversement.",
-        "pt-br": "Migra um site configurado com nomes de pacote antigos para os nomes do FluxWP: configurações, tabelas, metadados, conteúdo, tema e pastas de upload.",
-        "ja": "旧パッケージ名で構築されたサイトを FluxWP の名前に切り替えます:設定、テーブル、メタ、コンテンツ、テーマ、アップロードフォルダー。",
-        "zh": "将使用旧软件包名称的站点切换为 FluxWP 名称:设置、数据表、元数据、内容、主题和上传文件夹。",
-        "ar": "ينقل موقعًا أُعدّ بأسماء حزم قديمة إلى أسماء FluxWP: الإعدادات والجداول والبيانات الوصفية والمحتوى والقالب ومجلدات الرفع.",
-        "ru": "Переводит сайт, настроенный со старыми названиями пакетов, на названия FluxWP: настройки, таблицы, метаданные, контент, тему и папки загрузок."
-      },
-      "website": {},
-      "icons": {
-        "svg": {
-          "path": "plugins/flx-migrate/docs/logo.svg",
-          "sha": "ba753b0d1edcd909116f5b9fdb1f30f4c89c9611",
-          "size": 906
-        }
-      },
-      "gallery": {}
     }
   }
 }

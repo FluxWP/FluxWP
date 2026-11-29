@@ -1,0 +1,42 @@
+{
+ "slug": "flx-graphql",
+ "css": ".flx-cookie{display:none!important}#wp-admin-bar-woocommerce-site-visibility-badge{display:none!important}",
+ "shots": [
+  {
+   "name": "settings",
+   "url": "options-general.php?page=flx-graphql",
+   "vh": 1250,
+   "wait": 1500
+  }
+ ],
+ "mobile": [
+  {
+   "name": "mobile",
+   "url": "options-general.php?page=flx-graphql"
+  }
+ ],
+ "dark": [
+  {
+   "name": "dark",
+   "url": "options-general.php?page=flx-graphql",
+   "vh": 1250
+  }
+ ],
+ "gif": [
+  {
+   "goto": "options-general.php?page=flx-graphql",
+   "wait": 2500
+  },
+  {
+   "move": [
+    900,
+    400
+   ],
+   "wait": 900
+  },
+  {
+   "scroll": 500,
+   "wait": 1500
+  }
+ ]
+}

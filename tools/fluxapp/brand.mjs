@@ -2,6 +2,7 @@
 // Seçili markayı (FLUX_BRAND, varsayılan "flux") uygulamanın her yerine yayar.
 // Tek kaynak: brands/<slug>/brand.json + logo/ikon dosyaları.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { X509Certificate } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +57,7 @@ writeFileSync(join(pub, 'logo-dark.svg'), readSvg(brand.logoDark || brand.logo))
 write(join(root, 'apps/desktop/src-tauri/tauri.brand.conf.json'), JSON.stringify({
   productName: brand.name,
   identifier: brand.bundleId,
-  app: { windows: [{ label: 'main', title: brand.name, width: 1280, height: 820, minWidth: 900, minHeight: 600, titleBarStyle: 'Overlay', hiddenTitle: true }] },
+  app: { windows: [{ label: 'main', create: false, title: brand.name, width: 1280, height: 820, minWidth: 900, minHeight: 600, titleBarStyle: 'Overlay', hiddenTitle: true }] },
   // Otomatik güncelleme: imzalı paket (.app.tar.gz + .sig) yalnız TAURI_SIGNING_PRIVATE_KEY varken üretilir.
   bundle: { createUpdaterArtifacts: !!process.env.TAURI_SIGNING_PRIVATE_KEY },
   plugins: {
@@ -66,6 +67,24 @@ write(join(root, 'apps/desktop/src-tauri/tauri.brand.conf.json'), JSON.stringify
     },
   },
 }, null, 2) + '\n');
+
+// 3b) desktop: panel bundle OTA (src-tauri/src/ota.rs). build.rs reads this file; without the brand's
+// ota-certificate.pem or an update server the shell always runs its embedded bundle.
+{
+  const certFile = join(dir, 'ota-certificate.pem');
+  const url = String((brand.ota && brand.ota.url) || brand.updateUrl || '').replace(/\/+$/, '');
+  let key = '';
+  if (existsSync(certFile) && url) {
+    // RSA public key (PKCS#1 DER, base64) of the same certificate the mobile app checks OTA updates with.
+    key = new X509Certificate(readFileSync(certFile)).publicKey.export({ type: 'pkcs1', format: 'der' }).toString('base64');
+  }
+  const channel = process.env.FLUX_OTA_CHANNEL || (brand.ota && brand.ota.channel) || 'production';
+  if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(channel)) {
+    console.error('[brand] FLUX_OTA_CHANNEL geçersiz');
+    process.exit(1);
+  }
+  write(join(root, 'apps/desktop/src-tauri/ota.brand.json'), JSON.stringify({ url: key ? url : '', brand: slug, channel, key }, null, 2) + '\n');
+}
 
 // 4) uygulama ikonu: macOS ızgarası (1024 tuvalde 824 px yuvarlak kare, 100 px kenar). Varsayılan beyaz zemin
 // ortasında marka ikonu. brand.appIcon = { background: "#FFFFFF" | null, scale: 0.6 } ile değişir;

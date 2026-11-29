@@ -664,5 +664,6 @@
  "Önceki çekimin sonucu bekleniyor.": "The result of the previous charge is not in yet.",
  "Sonuç gelmedi.": "No result came back.",
  "Sipariş #%s": "Order #%s",
- "Kart çekilemedi.": "The card was not charged."
+ "Kart çekilemedi.": "The card was not charged.",
+ "Banka dönüşü ödemeyi onaylı gösteriyor ama banka sorgusu doğrulamadı (%s). Bankadan kontrol edin.": "The bank's return shows the payment as approved, but the bank's status query did not confirm it (%s). Check it at the bank."
 }

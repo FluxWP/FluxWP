@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.3
+- Yeni şablonun varsayılan başlığı ("Sertifika") site diliyle gelir.
+- "Sertifika Personeli" rolünün veritabanındaki adı İngilizce (Certificate Staff); her dilde kullanıcının diliyle görünür, eski ad bir kez yeniden adlandırılır.
+
 ## 2.4.2
 - Yönetim ekranları için dil katalogları güncellendi. Pano tarihleri, grafikler, menüler ve ayar etiketleri de profil dilini izler.
 

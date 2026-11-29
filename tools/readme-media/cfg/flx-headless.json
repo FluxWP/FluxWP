@@ -1,0 +1,49 @@
+{
+ "slug": "flx-headless",
+ "css": ".flx-cookie{display:none!important}#wp-admin-bar-woocommerce-site-visibility-badge{display:none!important}",
+ "shots": [
+  {
+   "name": "overview",
+   "url": "admin.php?page=flx-headless",
+   "vh": 1300,
+   "wait": 1500
+  },
+  {
+   "name": "add",
+   "url": "admin.php?page=flx-headless",
+   "click": "text=Add front end",
+   "wait": 1500,
+   "vh": 1100
+  }
+ ],
+ "mobile": [
+  {
+   "name": "mobile",
+   "url": "admin.php?page=flx-headless"
+  }
+ ],
+ "dark": [
+  {
+   "name": "dark",
+   "url": "admin.php?page=flx-headless",
+   "vh": 1300
+  }
+ ],
+ "gif": [
+  {
+   "goto": "admin.php?page=flx-headless",
+   "wait": 2500
+  },
+  {
+   "move": [
+    900,
+    400
+   ],
+   "wait": 900
+  },
+  {
+   "click": "text=Add front end",
+   "wait": 1800
+  }
+ ]
+}

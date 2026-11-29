@@ -91,7 +91,8 @@ final class FLXST_Item_Loader extends FLXGQL_Loader {
 	 */
 	#[\Override]
 	protected function can_see( $record ): bool {
-		return $record instanceof FLXST_Item;
+		// node(id:) reaches the loader without the field's cap: items in a shared folder are for Studio users only.
+		return $record instanceof FLXST_Item && flxst_can_use();
 	}
 }
 

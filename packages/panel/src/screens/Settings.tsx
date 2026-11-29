@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, LogOut, Monitor, Moon, Sun, RefreshCw } from 'lucide-react';
-import { brand, locales, platform, type Account } from '@fluxwp/core';
+import { brand, locales, platform, type Account, type PanelBundle } from '@fluxwp/core';
+import { useEffect, useState } from 'react';
 import { useUpdate } from '../state/update';
 import { logoutAccount } from '../lib/logout';
 import { Avatar } from '@fluxwp/ui';
@@ -94,12 +95,52 @@ export function Settings() {
         </button>
         <div className="setting"><span>{t('settings.app')}</span><span className="muted">{brand.name} {APP_VERSION}</span></div>
         {platform().checkUpdate && <UpdateRow />}
+        {platform().panelBundle && <PanelBundleRows />}
         {brand.slug === 'flux' && <div className="setting"><span>{t('legal.title')}</span><LegalLinks /></div>}
         {brand.supportUrl && (
           <div className="setting"><span>{t('settings.support')}</span><a href={brand.supportUrl} target="_blank" rel="noreferrer">{t('settings.contact')}</a></div>
         )}
       </section>
     </div>
+  );
+}
+
+/** Desktop: which panel bundle runs (built in or an OTA update) and the device code for the beta list. */
+function PanelBundleRows() {
+  const { t } = useTranslation();
+  const [b, setB] = useState<PanelBundle | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    let on = true;
+    void platform().panelBundle?.().then((v) => on && setB(v)).catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, []);
+  if (!b) return null;
+  const copy = () =>
+    void navigator.clipboard?.writeText(b.device).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  return (
+    <>
+      <div className="setting">
+        <span>{t('settings.panelBundle')}</span>
+        <span className="muted" title={b.update ?? undefined}>
+          {b.update ? b.update.slice(0, 8) : t('settings.panelBuiltIn')}
+          {b.channel !== 'production' ? ` · ${b.channel}` : ''}
+        </span>
+      </div>
+      {b.device && (
+        <div className="setting">
+          <span>{t('settings.deviceCode')}</span>
+          <button type="button" className="btn-ghost small" onClick={copy} title={b.device}>
+            <code>{copied ? t('settings.copied') : b.device.slice(0, 8)}</code>
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 

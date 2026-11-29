@@ -37,12 +37,24 @@ export interface Platform {
   embedWebView?(url: string, rect: EmbedRect, hooks?: EmbedHooks): Promise<EmbeddedView>;
   /** Uygulama güncellemesi (masaüstü). Yeni sürüm yoksa null. */
   checkUpdate?(): Promise<AppUpdate | null>;
+  /** Panel paketi OTA durumu (masaüstü): çalışan paket (null = gömülü) ve beta listesi için cihaz kodu. */
+  panelBundle?(): Promise<PanelBundle | null>;
   /** Uygulama ön planda mı (polling yalnız görünürken). Yoksa hep görünür sayılır. */
   visibility?: Visibility;
   /** Yerel bildirim (masaüstü /sync olayları; mobilde push dışı uyarılar). */
   notify?(n: { title: string; body?: string; data?: Record<string, unknown> }): Promise<void>;
   /** Her isteğe eklenecek platform başlıkları (ör. X-FluxWP-Platform). */
   headers?(): Record<string, string>;
+}
+
+export interface PanelBundle {
+  /** Running OTA update id; null when the bundle built into the app runs. */
+  update: string | null;
+  /** Downloaded update waiting for the next launch. */
+  pending: string | null;
+  /** Random code for the update server's beta list. */
+  device: string;
+  channel: string;
 }
 
 export interface Visibility {

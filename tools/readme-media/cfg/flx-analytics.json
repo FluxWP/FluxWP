@@ -19,31 +19,31 @@
     {
       "name": "map",
       "url": "admin.php?page=flx-analytics",
-      "eval": "document.querySelector(\"#flxan-p-map\").scrollIntoView({block:\"center\"})",
+      "eval": "[...document.querySelectorAll(\"h2\")].find(h=>h.textContent.trim().startsWith(\"Visitors by country\")).scrollIntoView({block:\"start\"});window.scrollBy(0,-120)",
       "vh": 1050
     },
     {
       "name": "funnel",
       "url": "admin.php?page=flx-analytics",
-      "eval": "document.querySelector(\"#flxan-p-funnel\").scrollIntoView({block:\"center\"})",
+      "eval": "[...document.querySelectorAll(\"h2\")].find(h=>h.textContent.trim().startsWith(\"Funnel\")).scrollIntoView({block:\"start\"});window.scrollBy(0,-120)",
       "vh": 1050
     },
     {
       "name": "referrals",
       "url": "admin.php?page=flx-analytics",
-      "eval": "document.querySelector(\"#flxan-p-codes\").scrollIntoView({block:\"center\"})",
+      "eval": "[...document.querySelectorAll(\"h2\")].find(h=>h.textContent.trim().startsWith(\"Referral links\")).scrollIntoView({block:\"start\"});window.scrollBy(0,-120)",
       "vh": 1050
     },
     {
       "name": "pages",
       "url": "admin.php?page=flx-analytics",
-      "eval": "document.querySelector(\"#flxan-p-pages\").scrollIntoView({block:\"center\"})",
+      "eval": "[...document.querySelectorAll(\"h2\")].find(h=>h.textContent.trim().startsWith(\"Most viewed pages\")).scrollIntoView({block:\"start\"});window.scrollBy(0,-120)",
       "vh": 1050
     },
     {
       "name": "events",
       "url": "admin.php?page=flx-analytics",
-      "eval": "document.querySelector(\"#flxan-p-events\").scrollIntoView({block:\"center\"})",
+      "eval": "[...document.querySelectorAll(\"h2\")].find(h=>h.textContent.trim().startsWith(\"Clicks and conversions\")).scrollIntoView({block:\"start\"});window.scrollBy(0,-120)",
       "vh": 1050
     },
     {

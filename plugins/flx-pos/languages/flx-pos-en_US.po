@@ -1357,6 +1357,9 @@ msgstr "This provider has no voids from the site."
 msgid "Bu sağlayıcıda durum sorgusu yok."
 msgstr "This provider has no status query."
 
+msgid "Banka dönüşü ödemeyi onaylı gösteriyor ama banka sorgusu doğrulamadı (%s). Bankadan kontrol edin."
+msgstr "The bank's return shows the payment as approved, but the bank's status query did not confirm it (%s). Check it at the bank."
+
 msgid "Hata kodu %s"
 msgstr "Error code %s"
 
