@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.62.2
+- Personel akışında (`staff_create_donation`, `staff_payment_link`) ödeme mesajları (`flxc_bot_payment_messages`: IBAN / havale ve ödeme linki) varsayılan olarak (`send_to_donor=false`) bağışçıdakiyle birebir aynı biçimde ayrı mesajlar olarak doğrudan personelin sohbetine gönderilir. `send_to_donor` parametresi korunur; personel açıkça bağışçıya gönderilmesini isterse `send_to_donor=true` ile doğrudan bağışçının WhatsApp numarasına iletilir. Test sohbetindeki `send_to_donor=false` yanıtı da düzeltildi.
+
 ## 1.62.1
 - `set_order` ve `staff_create_donation` akışlarında `donor_name` ve `dua_custom` bilgileri sipariş/bağış verisine aktarılır; böylece dua şablonlarındaki `{name}` / `{donor}` yer tutucuları bağışçı kendi adına bağış açarken de dolar ve şablon metni çoklu kayıtlar için her satıra kendi adıyla dinamik işlenir.
 

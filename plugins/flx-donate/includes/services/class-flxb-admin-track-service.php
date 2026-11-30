@@ -20,6 +20,13 @@ final class FLXB_Admin_Track_Service {
 	/** @var list<array{id: string, html: string}>|null Islands of the page being printed; null = none wanted. */
 	private static $islands = null;
 
+	/** Admin helpers (FLXB_Admin::donor_name, FLXB_Page_Track::url) are loaded only on is_admin() by default; load them on GraphQL calls too. */
+	private static function boot(): void {
+		if ( ! class_exists( 'FLXB_Page_Track' ) ) {
+			require_once dirname( __DIR__ ) . '/admin/class-flxb-admin.php';
+		}
+	}
+
 	/**
 	 * @param mixed $v Value.
 	 * @return array<mixed>
@@ -226,6 +233,7 @@ final class FLXB_Admin_Track_Service {
 	 * @return array<string,mixed>
 	 */
 	public static function list( array $in, int $page ): array {
+		self::boot();
 		$f      = self::filter( $in );
 		$tid    = $f['type_id'];
 		$l      = self::labels( $tid );
@@ -386,6 +394,7 @@ final class FLXB_Admin_Track_Service {
 	 * @return array<string,mixed>|null
 	 */
 	public static function item( int $id ): ?array {
+		self::boot();
 		$row = FLXB_Track::get( $id );
 		if ( ! is_array( $row ) || '' === self::s( $row['code'] ?? '' ) ) {
 			return null;
@@ -858,6 +867,7 @@ final class FLXB_Admin_Track_Service {
 	 * @return array<string,mixed>
 	 */
 	public static function board( array $in, array $expand = array() ): array {
+		self::boot();
 		FLXB_Track::auto_close();
 		$f    = self::board_filter( $in );
 		$only = sanitize_key( self::s( $in['searchColumn'] ?? '' ) );
