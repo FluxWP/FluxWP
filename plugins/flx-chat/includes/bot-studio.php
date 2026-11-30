@@ -385,6 +385,7 @@ function flxc_bot_sandbox_turn( array $history, array $state, $template, $model 
 		'replies' => $out,
 		'auto'    => $auto,
 		'images'  => (object) $imgs,
+		'files'   => array_values( (array) ( $ctx['files'] ?? array() ) ),
 		'reaction' => $r_new ? (string) end( $r_new ) : '',
 		'state'   => $ctx['sandbox']['state'],
 		'log'     => $ctx['log'],
@@ -641,6 +642,7 @@ add_action(
 			array( '/bot/docs/(?P<id>[a-z0-9]+)', 'DELETE', 'flxc_rest_bot_doc_delete' ),
 			array( '/bot/editor', 'POST', 'flxc_rest_bot_editor' ),
 			array( '/bot/test', 'POST', 'flxc_rest_bot_test' ),
+			array( '/bot/seed', 'POST', 'flxc_rest_bot_seed' ),
 		);
 		foreach ( $routes as $r ) {
 			register_rest_route(
@@ -694,7 +696,20 @@ function flxc_rest_bot_studio() {
 		'staff'     => function_exists( 'flxc_staff_test_users' ) ? flxc_staff_test_users() : array(),
 		'shared'    => flxc_bot_sandbox_shared_keys(),
 		'think'     => flxc_bot_think_levels(),
+		'seeds'     => array_values( (array) apply_filters( 'flxc_studio_seeds', array() ) ),
+		'actions'   => (object) apply_filters( 'flxc_studio_actions', array() ),
 	);
+}
+
+/** 1.64.0: Test ekranı için eklentilerin sunduğu örnek veriyi (seed) üretir. */
+function flxc_rest_bot_seed( WP_REST_Request $req ) {
+	$id    = sanitize_key( (string) $req->get_param( 'id' ) );
+	$state = is_array( $req->get_param( 'state' ) ) ? (array) $req->get_param( 'state' ) : array();
+	$res   = apply_filters( 'flxc_studio_seed_run', null, $id, $state );
+	if ( ! is_array( $res ) ) {
+		return new WP_Error( 'flxc_seed', __( 'Seed not found.', 'flx-chat' ), array( 'status' => 404 ) );
+	}
+	return $res;
 }
 
 function flxc_rest_bot_chats( WP_REST_Request $req ) {

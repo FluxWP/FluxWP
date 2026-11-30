@@ -3330,5 +3330,7 @@ return array(
   'None · custom person' => 'Aucune · personne libre',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'Si vous choisissez une personne, son rôle, son nom et son téléphone sont utilisés. Sinon, choisissez un rôle et saisissez un nom et un téléphone quelconques.',
   'Send sample contact card' => 'Envoyer une fiche contact exemple',
+  'Test data' => 'Données de test',
+  'Sample test data loaded.' => 'Données de test chargées.',
  ),
 );

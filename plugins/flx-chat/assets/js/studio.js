@@ -670,12 +670,13 @@
 	}
 	function sharedOut(st) { (D.shared || []).forEach(function (k) { if (st && st[k] !== undefined) TS.shared[k] = st[k]; }); }
 	function tail10(p) { p = String(p || '').replace(/\D/g, ''); return p.length > 10 ? p.slice(-10) : p; }
-	/* Alıcının sekmesi; yoksa bağışçı sekmesi açılır. */
-	function tabFor(to, name) {
+	/* Alıcının sekmesi; yoksa verilen rolle (varsayılan bağışçı) sekme açılır. */
+	function tabFor(to, name, role) {
 		var k = tail10(to), tb = k ? TS.tabs.filter(function (x) { return x.tail === k; })[0] : null;
 		if (!tb) {
 			var ph = to ? (String(to).charAt(0) === '+' ? String(to) : '+' + to) : '';
-			tb = freshTest({ role: 'donor', label: name || ph || roleLabel('donor'), person_name: name || '', phone: ph, tail: k });
+			var rk = role || 'donor';
+			tb = freshTest({ role: rk, label: name || ph || roleLabel(rk), person_name: name || '', phone: ph, tail: k });
 			TS.tabs.push(tb);
 		} else if (!tb.person_name && name) {
 			tb.person_name = name;
@@ -686,7 +687,7 @@
 	}
 	function routeOut(list, from) {
 		(list || []).forEach(function (o) {
-			var tb = tabFor(o.to, o.name);
+			var tb = tabFor(o.to, o.name, o.role || '');
 			tb.history.push({ role: 'assistant', content: o.text, auto: true, from: from.label, kind: o.kind || '' });
 			if (tb !== tst) tb.unread++;
 		});
@@ -797,6 +798,7 @@
 			if (document.activeElement !== nameIn) nameIn.value = tst.person_name || '';
 			if (document.activeElement !== phoneIn) phoneIn.value = tst.phone || '';
 			thk.value = tst.think; trc.checked = !!tst.trace;
+			paintActions();
 			input.placeholder = tst.as_user ? t('Personel gibi yazın…') : (tst.role && tst.role !== 'donor' ? t('{r} gibi yazın…', { r: roleLabel(tst.role) }) : t('Bağışçı gibi yazın…'));
 			clear(log);
 			if (!tst.history.length) log.appendChild(h('div', { class: 'flxbs-hint', text: t('Burada yazdıklarınız WhatsApp\'a gitmez, kayıt açılmaz. Asistan gerçek modelle ve seçilen talimatla cevap verir.') }));
@@ -811,6 +813,11 @@
 				var cap = m.show != null ? m.show : m.content;
 				if (m.img && m.img.indexOf('data:image/png;base64,') === 0) bub.appendChild(h('img', { class: 'flxbs-widget', src: m.img, alt: t('Görsel') }));
 				else if (cap) bub.appendChild(document.createTextNode(cap));
+				if (m.downloads && m.downloads.length) {
+					bub.appendChild(h('div', { class: 'flxbs-dl-list' }, m.downloads.map(function (df) {
+						return h('a', { class: 'flxbs-dl', href: df.data || '#', download: df.name || 'rapor.csv' }, '📥 ' + (df.name || t('İndir')));
+					})));
+				}
 				var tl = null;
 				if (m.calls && m.calls.length) {
 					tl = h('div', { class: 'flxbs-tools' }, m.calls.map(function (c) { return h('button', { type: 'button', class: 'flxbs-tool-chip' + (c.bad ? ' is-bad' : ''), title: t('Ayrıntı'), onclick: function () { callModal(c); } }, '⚙ ' + toolName(c.tool) + (c.bad ? ' ✕' : '')); }));
@@ -867,6 +874,7 @@
 				if (!r.replies.length) me.history.push({ role: 'assistant', content: r.reaction ? t('(metin yok, mesaja tepki: {e})', { e: r.reaction }) : (r.state && r.state.closed ? t('(metin yok: sohbet tamamlandı, sessiz kalındı)') : t('(cevap yok)')), tools: tools, calls: calls });
 				else if (r.reaction) me.history.push({ role: 'assistant', content: t('(mesaja tepki: {e})', { e: r.reaction }), tools: '', calls: null, auto: true });
 				r.replies.forEach(function (x, i) { me.history.push({ role: 'assistant', content: x, tools: i === 0 ? tools : '', calls: i === 0 ? calls : null, auto: !!(r.auto && r.auto[i]), img: (r.images && r.images[i]) || '' }); });
+				if (r.files && r.files.length && me.history.length > n0) me.history[me.history.length - 1].downloads = r.files;
 				// Turun kullanımı son cevabın altında.
 				if (u && me.history.length > n0) me.history[me.history.length - 1].usage = u;
 				if (r.trace) me.history.push({ role: 'trace', content: r.trace });
@@ -957,6 +965,42 @@
 			});
 		}
 		input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+		// 1.64.0: rol bazlı hazır aksiyon düğmeleri (eklentiler flxc_studio_actions ile ekler).
+		var actionsBar = h('div', { class: 'flxbs-qacts', hidden: true });
+		function paintActions() {
+			clear(actionsBar);
+			var rk = tst.role || (tst.as_user ? 'staff' : 'donor');
+			var list = [].concat((D.actions && D.actions[rk]) || [], (D.actions && D.actions['*']) || []);
+			actionsBar.hidden = !list.length;
+			list.forEach(function (a) {
+				actionsBar.appendChild(h('button', { type: 'button', class: 'flxbs-qact', onclick: function () { input.value = a.text || a.label; send(); } }, (a.icon ? a.icon + ' ' : '') + (a.label || a.text)));
+			});
+		}
+		// 1.64.0: eklentilerin sunduğu örnek test verisi (seed) düğmeleri.
+		var seedBox = null;
+		if (D.seeds && D.seeds.length) {
+			seedBox = h('div', { class: 'flxbs-seeds' }, D.seeds.map(function (sd) {
+				var sb = h('button', { type: 'button', class: 'flxbs-btn flxbs-seed-btn', title: sd.desc || '', onclick: function () {
+					sb.disabled = true;
+					api('bot/seed', { method: 'POST', body: { id: sd.id, state: sharedIn(syncSim(tst)) } }).then(function (r) {
+						if (r && r.shared) {
+							Object.keys(r.shared).forEach(function (k) { TS.shared[k] = r.shared[k]; });
+							sharedIn(tst.state);
+						}
+						if (r && r.tabs && r.tabs.length) {
+							r.tabs.forEach(function (tb) {
+								var k = tail10(tb.phone || '');
+								var ex = k ? TS.tabs.filter(function (x) { return x.tail === k; })[0] : TS.tabs.filter(function (x) { return x.role === tb.role && x.label === tb.label; })[0];
+								if (!ex) TS.tabs.push(freshTest({ role: tb.role || 'donor', label: tb.label || tb.name || roleLabel(tb.role || 'donor'), person_name: tb.name || tb.label || '', phone: tb.phone || '', tail: k }));
+							});
+						}
+						paint();
+						toast((r && r.message) || t('Örnek test verisi yüklendi.'));
+					}).catch(function (er) { toast(er.message, 1); }).then(function () { sb.disabled = false; });
+				} }, (sd.icon ? sd.icon + ' ' : '🌱 ') + (sd.label || sd.id));
+				return sb;
+			}));
+		}
 		var btn = h('button', { type: 'button', class: 'flxbs-btn is-primary', onclick: function () { send(); } }, t('Gönder'));
 		/* Canlı kullanım paneli + model seçimi (yalnız bu test için; ana ayar değişmez). */
 		var panel = usagePanel(function () { return tst.usage; });
@@ -966,10 +1010,11 @@
 		body.appendChild(h('div', { class: 'flxbs-cols' },
 			h('section', { class: 'flxbs-card flxbs-chatbox' },
 				usageHead(t('Test sohbeti'), function () { testReset(); paint(); }, panel, msel),
-				tabsBar, log, pendBox, h('div', { class: 'flxbs-composer' }, clip, cWrap, fileIn, input, btn)),
+				tabsBar, log, pendBox, actionsBar, h('div', { class: 'flxbs-composer' }, clip, cWrap, fileIn, input, btn)),
 			h('section', { class: 'flxbs-card' },
 				h('h2', { text: t('Kim gibi yazıyorsunuz?') }), personBox,
 				h('p', { class: 'flxbs-muted flxbs-small', text: t('Her sekme bir kişi. Kayıtlar sekmeler arasında ortak; birine giden mesaj onun sekmesine düşer.') }),
+				seedBox ? h('h2', { class: 'flxbs-mt', text: t('Test verisi') }) : null, seedBox,
 				h('h2', { class: 'flxbs-mt', text: t('Düşünme') }), thk, trcRow,
 				h('h2', { class: 'flxbs-mt', text: t('Talimat') }), src,
 				h('button', { type: 'button', class: 'flxbs-link', onclick: function () { showFull(textFor() || null, syncSim(tst)); } }, t('Tam metni gör')),

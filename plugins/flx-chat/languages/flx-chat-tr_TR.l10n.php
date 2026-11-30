@@ -3634,5 +3634,7 @@ return array(
   'None · custom person' => 'Seçilmedi · rastgele kişi',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'Kişi seçerseniz rolü, ismi ve telefonu ondan gelir. Seçmezseniz istediğiniz rolü seçip herhangi bir isim ve telefon girin.',
   'Send sample contact card' => 'Örnek kişi kartı gönder',
+  'Test data' => 'Test verisi',
+  'Sample test data loaded.' => 'Örnek test verisi yüklendi.',
  ),
 );

@@ -565,19 +565,23 @@ function flxc_bot_person_rules_text() {
  * @param string|array $texts mesaj(lar)
  * @param string       $kind  kaynak (araç adı ya da otomasyon anahtarı)
  */
-function flxc_bot_sandbox_out( array &$state, $to, $name, $texts, $kind = '' ) {
+function flxc_bot_sandbox_out( array &$state, $to, $name, $texts, $kind = '', $role = '' ) {
 	$box = (array) ( $state['outbox'] ?? array() );
 	foreach ( (array) $texts as $t ) {
 		$t = trim( (string) $t );
 		if ( '' === $t ) {
 			continue;
 		}
-		$box[] = array(
+		$item = array(
 			'to'   => flxc_bot_phone_tail( (string) $to ),
 			'name' => mb_substr( sanitize_text_field( (string) $name ), 0, 80 ),
 			'text' => mb_substr( $t, 0, 4000 ),
 			'kind' => sanitize_key( (string) $kind ),
 		);
+		if ( '' !== (string) $role ) {
+			$item['role'] = sanitize_key( (string) $role );
+		}
+		$box[] = $item;
 	}
 	$state['outbox'] = array_slice( $box, -50 );
 }

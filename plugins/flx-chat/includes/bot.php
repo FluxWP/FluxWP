@@ -712,6 +712,42 @@ function flxc_bot_turn( $chat ) {
 		);
 		$sent++;
 	}
+	foreach ( (array) ( $ctx['files'] ?? array() ) as $f ) {
+		if ( ! is_array( $f ) || empty( $f['name'] ) ) {
+			continue;
+		}
+		$tmp  = '';
+		$path = ! empty( $f['path'] ) && is_readable( (string) $f['path'] ) ? (string) $f['path'] : '';
+		if ( '' === $path && ! empty( $f['data'] ) && preg_match( '/^data:[^;]+;base64,(.+)$/s', (string) $f['data'], $dm ) ) {
+			$bin = base64_decode( $dm[1], true );
+			if ( false !== $bin ) {
+				$tmp = wp_tempnam( sanitize_file_name( (string) $f['name'] ) );
+				if ( $tmp && false !== file_put_contents( $tmp, $bin ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+					$path = $tmp;
+				}
+			}
+		}
+		if ( '' === $path ) {
+			continue;
+		}
+		flxc_send(
+			$fresh,
+			array(
+				'type'    => 'document',
+				'body'    => (string) ( $f['caption'] ?? '' ),
+				'file'    => $path,
+				'mime'    => (string) ( $f['mime'] ?? 'application/octet-stream' ),
+				'name'    => (string) $f['name'],
+				'source'  => 'bot',
+				'user_id' => 0,
+				'delay'   => $sent ? 900 : 0,
+			)
+		);
+		if ( '' !== $tmp && file_exists( $tmp ) ) {
+			wp_delete_file( $tmp );
+		}
+		$sent++;
+	}
 	flxc_evo_typing( null, 'stop' );
 	if ( ! $sent && empty( $ctx['stop'] ) && empty( $ctx['quiet_ok'] ) ) {
 		// Model boş döndü: kişi "yazıyor…" görüp sessiz kalmasın. (1.42.0: tepki bırakıldıysa ya da sohbet
@@ -739,11 +775,14 @@ function flxc_bot_turn( $chat ) {
  * @return string|WP_Error son cevap metni
  */
 function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) {
-	$tools = flxc_bot_tools();
+	$st_now = ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat );
+	$tools  = flxc_bot_tools();
 	if ( function_exists( 'flxc_staff_on' ) && flxc_staff_on() ) {
 		// Personel numarası: yetkisine göre ek araçlar (staff.php).
-		$tools = array_merge( $tools, flxc_staff_tools_for( $chat, ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat ) ) );
+		$tools = array_merge( $tools, flxc_staff_tools_for( $chat, $st_now ) );
 	}
+	$role  = function_exists( 'flxc_bot_role' ) ? flxc_bot_role( $chat, $st_now ) : 'donor';
+	$tools = array_values( (array) apply_filters( 'flxc_bot_role_tools', $tools, $role, $chat, $st_now, 'flxc_bot_tool_def' ) );
 	if ( ! empty( $ctx['only_tools'] ) ) {
 		// Hatırlatıcı turu: yalnız bilgi araçları (kayıt açan araçlar kişi cevap verince).
 		$only  = (array) $ctx['only_tools'];
@@ -866,7 +905,10 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 		}
 		if ( ! empty( $ctx['tools_changed'] ) && empty( $ctx['only_tools'] ) ) {
 			unset( $ctx['tools_changed'] );
-			$tools         = array_merge( flxc_bot_tools(), flxc_staff_tools_for( $chat, ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat ) ) );
+			$st_ref        = ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat );
+			$tools         = array_merge( flxc_bot_tools(), flxc_staff_tools_for( $chat, $st_ref ) );
+			$role_ref      = function_exists( 'flxc_bot_role' ) ? flxc_bot_role( $chat, $st_ref ) : 'donor';
+			$tools         = array_values( (array) apply_filters( 'flxc_bot_role_tools', $tools, $role_ref, $chat, $st_ref, 'flxc_bot_tool_def' ) );
 			$opts['tools'] = $tools;
 		}
 		if ( ! empty( $ctx['stop'] ) ) {
@@ -1155,6 +1197,11 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 			$p .= "\n\n" . $sp;
 		}
 	}
+	$role = function_exists( 'flxc_bot_role' ) ? flxc_bot_role( $chat, $state ) : 'donor';
+	$rp   = trim( (string) apply_filters( 'flxc_bot_role_prompt', '', $role, $chat, $state ) );
+	if ( '' !== $rp ) {
+		$p .= "\n\n" . $rp;
+	}
 	if ( function_exists( 'flxc_rem_on' ) && flxc_rem_on() ) {
 		$p .= "\n\n" . flxc_rem_prompt( $chat, $state );
 	}
@@ -1276,6 +1323,22 @@ function flxc_bot_tool_def_fn() {
 			),
 		);
 	};
+}
+
+/** Araç tanımı kurucu (eklentilerin flxc_bot_role_tools ile araç eklemesi için). */
+function flxc_bot_tool_def( $name, $desc, array $props = array(), array $req = array() ) {
+	return array(
+		'type'     => 'function',
+		'function' => array(
+			'name'        => $name,
+			'description' => $desc,
+			'parameters'  => array(
+				'type'       => 'object',
+				'properties' => $props ? $props : new stdClass(),
+				'required'   => $req,
+			),
+		),
+	);
 }
 
 function flxc_bot_tools() {
@@ -1478,6 +1541,25 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 	 */
 	$pre = apply_filters( 'flxc_bot_tool_call', null, $name, $a, $chat, $state, $sandbox );
 	if ( is_array( $pre ) ) {
+		if ( isset( $pre['_state'] ) && is_array( $pre['_state'] ) ) {
+			$state = $pre['_state'];
+			$save( $state );
+			unset( $pre['_state'] );
+		}
+		if ( ! empty( $pre['_after'] ) ) {
+			foreach ( (array) $pre['_after'] as $am ) {
+				$ctx['after'][] = (string) $am;
+			}
+			unset( $pre['_after'] );
+		}
+		if ( ! empty( $pre['_files'] ) ) {
+			foreach ( (array) $pre['_files'] as $af ) {
+				if ( is_array( $af ) ) {
+					$ctx['files'][] = $af;
+				}
+			}
+			unset( $pre['_files'] );
+		}
 		return $pre;
 	}
 	switch ( $name ) {
