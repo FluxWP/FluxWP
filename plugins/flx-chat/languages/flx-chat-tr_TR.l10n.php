@@ -3636,5 +3636,6 @@ return array(
   'Send sample contact card' => 'Örnek kişi kartı gönder',
   'Test data' => 'Test verisi',
   'Sample test data loaded.' => 'Örnek test verisi yüklendi.',
+  'Write as {r}…' => '{r} gibi yazın…',
  ),
 );

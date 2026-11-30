@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.64.1
+- Test sohbeti mesaj kutusundaki `Write as {r}…` yer tutucusu Türkçeleştirildi (`{r} gibi yazın…`).
+
 ## 1.64.0
 - **Rol bazlı araçlar, talimatlar ve Studio eklenti altyapısı**: Eklentiler artık `flxc_bot_role_tools` ve `flxc_bot_role_prompt` ile yalnız ilgili role özel araç/talimat ekleyebilir; `flxc_bot_tool_call` yanıtında `_state`, `_after` ve `_files` ile durum güncelleyebilir, sistem mesajı veya indirilebilir dosya (Excel/CSV/PDF) gönderebilir.
 - **Studio test verisi (seed) ve rol bazlı hızlı aksiyonlar**: `flxc_studio_seeds` / `flxc_studio_seed_run` (`/bot/seed`) ile test sohbetine tek tıkla örnek veri ve rol sekmeleri yüklenebilir; `flxc_studio_actions` ile aktif role özel hazır aksiyon düğmeleri sohbet kutusunun üstünde görünür; `flxc_bot_sandbox_out` artık hedef rol (`$role`) destekler.
