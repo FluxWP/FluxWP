@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.60.0
+- Yerleşik asistan talimatı (`bot-prompt.md`) sade ve kuruma özel olmayan standart dile alındı: ilk karşılamada dernek adı uzun uzun tekrarlanmaz, sabit `🌱` ikonu ve "Örneğin Fidan bağışı yapmak istiyorum" kalıbı dayatılmaz; "sen kimsin?" sorusuna "dernek faaliyetlerinde görevli biriyim" diye cevap verilir.
+- Ön ayarlar (`flx-preset-*`) kendi varsayılan asistan dilini `flxc_bot_default_prompt` filtresiyle belirleyebilir (yöneticinin Asistan Stüdyosu'nda kaydettiği özel talimat sürümünün üstüne yazmaz).
+- Varsayılan sistem/yedek mesajlarından sabit `🌱` simgesi temizlendi (`flxc_bot_clean_default_emoji`); fidan odaklı ön ayarlar `flxc_bot_sapling_emoji` filtresiyle açık tutabilir.
+- Fiyat listesi (`send_price_list` / `flxc_bot_price_text`) sadeleştirildi: aynı fiyatta birden fazla seçenek (ör. kurban niyetleri: Nafile, Adak, Akika, Şifa) artık her seçenek için 1/3/5/10 diye tekrarlanmaz, tek özet satırda gösterilir (`• *Küçükbaş Kurban* – *6.000 ₺* / hisse (Nafile, Adak, Akika, Şifa)`).
+
 ## 1.59.0
 - Gizli numaralı (`@lid`) sohbetlerde sağdaki Kişi bilgisi panelinden doğrudan telefon numarası eklenebilir ya da mevcut bir sohbetle birleştirilebilir (yönetici yetkisiyle; `flxChatUpdate` `phone` / `mergeInto`, `flxc_link_chat_phone`, `flxc_merge_chats`).
 - Girilen numara aynı bağlantıda başka bir sohbette zaten kayıtlıysa iki sohbet otomatik birleşir; mesajlar, notlar, etiketler, kişi hafızası, dekont/hatırlatıcı kayıtları ve `@lid` takma adı kalan sohbete taşınır, yinelenen sohbet kaldırılır. Sonraki `@lid` mesajları doğrudan o sohbete düşer.

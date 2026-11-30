@@ -467,7 +467,7 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 /** Bağışçıya giden ilk mesaj. */
 function flxc_staff_donor_text( $donor, $staff, $what ) {
 	$t = trim( (string) flxc_setting( 'staff_donor_text' ) );
-	$t = '' !== $t ? $t : __( 'Hello {ad} 🌱 Your {bagis} donation request via {personel} has been received. You can pay with the details below.', 'flx-chat' );
+	$t = '' !== $t ? $t : flxc_bot_clean_default_emoji( __( 'Hello {ad} 🌱 Your {bagis} donation request via {personel} has been received. You can pay with the details below.', 'flx-chat' ) );
 	$first = trim( strtok( (string) $donor, ' ' ) );
 	return strtr( $t, array( '{ad}' => '' !== $first ? $first : $donor, '{adsoyad}' => $donor, '{personel}' => $staff, '{bagis}' => $what ) );
 }
@@ -846,7 +846,7 @@ function flxc_staff_send_certificate( array $id, array $a, array &$state, array 
 	unset( $state['staff_cert_ask'] );
 	if ( $sandbox && function_exists( 'flxc_bot_sandbox_out' ) ) {
 		foreach ( $targets as $t ) {
-			flxc_bot_sandbox_out( $state, $t[1], $t[2], ( 'donor' === $t[0] ? __( 'Your certificate 🌱', 'flx-chat' ) . "\n" : '' ) . '[' . implode( ', ', wp_list_pluck( $certs, 'number' ) ) . ']', 'staff_send_certificate' );
+			flxc_bot_sandbox_out( $state, $t[1], $t[2], ( 'donor' === $t[0] ? flxc_bot_clean_default_emoji( __( 'Your certificate 🌱', 'flx-chat' ) ) . "\n" : '' ) . '[' . implode( ', ', wp_list_pluck( $certs, 'number' ) ) . ']', 'staff_send_certificate' );
 		}
 	}
 	$save( $state );
@@ -862,7 +862,7 @@ function flxc_staff_send_certificate( array $id, array $a, array &$state, array 
 		if ( ! $c || flxc_chat_blocked( $c ) ) {
 			continue;
 		}
-		$intro = 'donor' === $t[0] ? __( 'Your certificate 🌱', 'flx-chat' ) : '';
+		$intro = 'donor' === $t[0] ? flxc_bot_clean_default_emoji( __( 'Your certificate 🌱', 'flx-chat' ) ) : '';
 		if ( flxc_cert_deliver( $c, $t[1], $intro, $certs ) ) {
 			$sent[] = $who[ $i ];
 		}

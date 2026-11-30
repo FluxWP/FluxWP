@@ -500,16 +500,16 @@ function flxc_rcheck_labels() {
 /** Kişiye giden cevap. */
 function flxc_rcheck_reply( array $r ) {
 	$cur    = $r['currency'] ?? 'TRY';
-	$thanks = __( 'We received your receipt, thank you 🌱 We\'ll get back to you about your payment as soon as possible.', 'flx-chat' );
+	$thanks = flxc_bot_clean_default_emoji( __( 'We received your receipt, thank you 🌱 We\'ll get back to you about your payment as soon as possible.', 'flx-chat' ) );
 	switch ( $r['verdict'] ) {
 		case 'match':
 			if ( ! empty( $r['approved'] ) ) {
-				return __( 'We received your receipt, thank you 🌱 Your donation is confirmed.', 'flx-chat' );
+				return flxc_bot_clean_default_emoji( __( 'We received your receipt, thank you 🌱 Your donation is confirmed.', 'flx-chat' ) );
 			}
 			return $thanks;
 		case 'duplicate':
 			if ( ! empty( $r['dup']['same'] ) ) {
-				return __( 'We had already received this receipt, thank you 🌱 We\'ll get back to you about your payment as soon as possible.', 'flx-chat' );
+				return flxc_bot_clean_default_emoji( __( 'We had already received this receipt, thank you 🌱 We\'ll get back to you about your payment as soon as possible.', 'flx-chat' ) );
 			}
 			return __( 'This receipt seems to have been uploaded to our system before. The same receipt cannot be used for a second donation. If you made a different payment, please send that receipt; our team will also check.', 'flx-chat' );
 		case 'mismatch':

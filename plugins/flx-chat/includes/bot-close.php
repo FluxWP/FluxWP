@@ -58,6 +58,24 @@ function flxc_bot_strip_banned( $text ) {
 	return preg_replace( '/[ \t]+(\R|$)/u', '$1', $text );
 }
 
+/**
+ * 1.60.0: varsayılan sistem/yedek mesajlarından sabit 🌱 simgesini ayıklar (çeviri anahtarları bozulmadan).
+ * Fidan odaklı ön ayarlar (ör. Yeşil Türkiye) `flxc_bot_sapling_emoji` filtresiyle true döndürebilir.
+ */
+function flxc_bot_clean_default_emoji( $text ) {
+	$text = (string) $text;
+	if ( apply_filters( 'flxc_bot_sapling_emoji', false ) || false === strpos( $text, '🌱' ) ) {
+		return $text;
+	}
+	$text = (string) preg_replace( '/([^\.\!\?,:\s])\s*🌱\s+(?=%\d)/u', '$1: ', $text );
+	$text = (string) preg_replace( '/([^\.\!\?,:\s])\s*🌱\s+(?=\{)/u', '$1, ', $text );
+	$text = (string) preg_replace( '/([^\.\!\?,:\s])\s*🌱\s+(?=\p{Lu})/u', '$1. ', $text );
+	$text = (string) preg_replace( '/([^\.\!\?,:\s])\s*🌱\s*$/u', '$1.', $text );
+	$text = (string) preg_replace( '/\s*🌱\s*/u', ' ', $text );
+	$text = (string) preg_replace( '/[ \t]{2,}/u', ' ', $text );
+	return trim( (string) preg_replace( '/[ \t]+(\R|$)/u', '$1', $text ) );
+}
+
 /** Tamamlandı işareti bu kadar süre geçerli; sonrasında gelen teşekkür normal karşılanır. */
 function flxc_bot_closed_ttl() {
 	return (int) apply_filters( 'flxc_bot_closed_ttl', 12 * HOUR_IN_SECONDS );
