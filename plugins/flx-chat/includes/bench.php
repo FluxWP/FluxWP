@@ -544,7 +544,7 @@ function flxc_bench_fill( $text, array $state = array() ) {
 		$tur = mb_strtolower( $types[0]['title'], 'UTF-8' );
 		if ( count( (array) $types[0]['options'] ) > 1 && ! empty( $types[0]['options'][0]['label'] ) ) {
 			$lbl = mb_strtolower( (string) $types[0]['options'][0]['label'], 'UTF-8' );
-			if ( '' !== $lbl && false === mb_strpos( $tur, $lbl ) ) {
+			if ( false === mb_strpos( $tur, $lbl ) ) {
 				$tur = $lbl . ' ' . $tur;
 			}
 		}
