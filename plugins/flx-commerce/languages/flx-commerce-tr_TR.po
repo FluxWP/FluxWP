@@ -355,7 +355,7 @@ msgid "Customer since %s"
 msgstr "%s tarihinden beri müşteri"
 
 msgid "WhatsApp"
-msgstr "WhatsApp kez"
+msgstr "WhatsApp"
 
 msgid "%s open orders"
 msgstr "%s açık sipariş"

@@ -658,6 +658,15 @@ function flxc_create_donation( array $p, $chat = null ) {
 	if ( '' !== $note ) {
 		$meta['note'] = $note;
 	}
+	$dua_key  = sanitize_key( (string) ( $p['dua_key'] ?? '' ) );
+	$dua_text = trim( sanitize_textarea_field( (string) ( $p['dua_text'] ?? '' ) ) );
+	if ( '' !== $dua_key || '' !== $dua_text ) {
+		$meta['dua'] = array(
+			'key'  => $dua_key,
+			'text' => mb_substr( $dua_text, 0, 3000 ),
+		);
+	}
+	$meta  = (array) apply_filters( 'flxc_create_donation_meta', $meta, $p, $type );
 	$phone = (string) ( $p['phone'] ?? ( $chat ? $chat['phone'] : '' ) );
 	$phone = '' !== $phone ? '+' . ltrim( flxc_normalize_phone( $phone ), '+' ) : '';
 	$name  = sanitize_text_field( (string) ( $p['name'] ?? ( $chat ? flxc_chat_title( $chat ) : '' ) ) );

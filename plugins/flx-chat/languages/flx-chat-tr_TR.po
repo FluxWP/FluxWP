@@ -83,7 +83,7 @@ msgid "Us"
 msgstr "Biz"
 
 msgid "WhatsApp"
-msgstr "WhatsApp kez"
+msgstr "WhatsApp"
 
 msgid "Assistant"
 msgstr "Asistan"
@@ -6027,3 +6027,9 @@ msgstr "Ödeyecek kişi"
 
 msgid "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\"."
 msgstr "Bu şekilde uygunsa vekâletinizi verebilirsiniz. \"Vekâleti verdim\" demeniz yeterli."
+
+msgid "Prayer"
+msgstr "Dua metni"
+
+msgid "Prayer (%s)"
+msgstr "Dua metni (%s)"

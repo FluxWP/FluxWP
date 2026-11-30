@@ -549,6 +549,8 @@
     "Number removed from contacts": "Number removed from contacts",
     "View certificate": "View certificate",
     "View in queue": "View in queue",
-    "You do not have permission to download logs.": "You do not have permission to download logs."
+    "You do not have permission to download logs.": "You do not have permission to download logs.",
+    "PDF / Certificate template": "PDF / Certificate template",
+    "Template name is required.": "Template name is required."
   }
 }

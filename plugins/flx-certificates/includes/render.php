@@ -99,6 +99,36 @@ function flxs_render_certificate_files( $cert, $types = null ) {
 	return $out;
 }
 
+/**
+ * 2.5.0: renders a Flux Certificates template directly to PDF bytes with the given variables,
+ * without creating a certificate record (used by add-ons such as Flux Qurban prayer PDFs).
+ *
+ * @param int|array $template_or_id Template id or template row.
+ * @param array     $vars           Field values (key => value).
+ * @param array     $meta           Optional number / link metadata.
+ * @return string|WP_Error Raw PDF bytes or error.
+ */
+function flxs_render_template_pdf( $template_or_id, array $vars, array $meta = array() ) {
+	$template = is_array( $template_or_id ) ? $template_or_id : flxs_get_template( (int) $template_or_id );
+	if ( ! $template || empty( $template['config'] ) ) {
+		return new WP_Error( 'flxs_template', __( 'Template not found.', 'flx-certificates' ) );
+	}
+	$config = flxs_normalize_template_config( $template['config'] );
+	$base   = array(
+		'sertifika' => (string) ( $config['title'] ?? $template['name'] ?? '' ),
+		'site'      => (string) ( flxs_setting( 'org_name' ) ? flxs_setting( 'org_name' ) : get_bloginfo( 'name' ) ),
+		'tarih'     => wp_date( (string) ( $config['date_format'] ?? 'd.m.Y' ) ),
+	);
+	$merged = array_merge( $base, $vars );
+	$m      = array_merge( array( 'number' => '', 'link' => '' ), $meta );
+	try {
+		$r = new FLXS_Renderer( $config, $merged, $m );
+		return (string) $r->pdf();
+	} catch ( \Throwable $e ) {
+		return new WP_Error( 'flxs_render', $e->getMessage() );
+	}
+}
+
 function flxs_render_certificate_files_now( $cert, $types ) {
 	$template = flxs_get_template( $cert['template_id'] );
 	if ( ! $template ) {

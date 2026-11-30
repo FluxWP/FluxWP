@@ -341,7 +341,7 @@
   "View details": "Ayrıntılar",
   "View on site": "Sitede gör",
   "Waiting": "Bekliyor",
-  "WhatsApp": "WhatsApp kez",
+  "WhatsApp": "WhatsApp",
   "WhatsApp and SMS do not go out in the quiet hours of the Flux Mail connection (21:00–09:00 by default); a message planned then waits for the next allowed hour.": "WhatsApp ve SMS, Flux Mail bağlantısının sessiz saatlerinde (varsayılan 21:00–09:00) gitmez; o saate planlanan mesaj izin verilen ilk saati bekler.",
   "WhatsApp: sent as an attachment with the text. E-mail: a photo shows above the text, other files get a button. SMS: the link is added.": "WhatsApp: metinle birlikte ek olarak gider. E-posta: fotoğraf metnin üstünde görünür, diğer dosyalar için düğme eklenir. SMS: bağlantı eklenir.",
   "When": "Ne zaman",

@@ -207,7 +207,7 @@
   "Total spent": "Toplam harcama",
   "Turn renewal back on": "Yenilemeyi yeniden aç",
   "Turning the method on, the IBAN and the reference format are in WooCommerce › Settings › Payments › Bank transfer.": "Yöntemi açmak, IBAN ve açıklama biçimi WooCommerce › Ayarlar › Ödemeler › Havale/EFT'de.",
-  "WhatsApp": "WhatsApp kez",
+  "WhatsApp": "WhatsApp",
   "WhatsApp messages go through Flux Mail's WhatsApp connection.": "WhatsApp mesajları Flux Mail'in WhatsApp bağlantısıyla gider.",
   "WhatsApp needs Flux Mail and a WhatsApp connection; only e-mail is sent for now.": "WhatsApp için Flux Mail ve bir WhatsApp bağlantısı gerekir; şu an yalnız e-posta gider.",
   "WhatsApp the admin for every new paid order": "Ödenmiş her yeni siparişte yöneticiye WhatsApp",

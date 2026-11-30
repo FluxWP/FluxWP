@@ -755,7 +755,7 @@ msgid "SMS"
 msgstr "SMS"
 
 msgid "WhatsApp"
-msgstr "WhatsApp kez"
+msgstr "WhatsApp"
 
 msgid "Queued"
 msgstr "Bekliyor"
@@ -1692,3 +1692,9 @@ msgstr "Kuyrukta gör"
 
 msgid "You do not have permission to download logs."
 msgstr "Kayıtları indirme izniniz yok."
+
+msgid "PDF / Certificate template"
+msgstr "PDF / Sertifika şablonu"
+
+msgid "Template name is required."
+msgstr "Şablon adı gerekli."

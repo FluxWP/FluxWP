@@ -265,7 +265,7 @@ return array(
   'Donate saplings' => 'Fidan bağışla',
   'System' => 'Sistem',
   'SMS' => 'SMS',
-  'WhatsApp' => 'WhatsApp kez',
+  'WhatsApp' => 'WhatsApp',
   'Queued' => 'Bekliyor',
   'Sending' => 'Gönderiliyor',
   'Sent' => 'Gönderildi',
@@ -888,5 +888,7 @@ return array(
   'View certificate' => 'Sertifikayı aç',
   'View in queue' => 'Kuyrukta gör',
   'You do not have permission to download logs.' => 'Kayıtları indirme izniniz yok.',
+  'PDF / Certificate template' => 'PDF / Sertifika şablonu',
+  'Template name is required.' => 'Şablon adı gerekli.',
  ),
 );

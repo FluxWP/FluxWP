@@ -307,7 +307,7 @@ return array(
   'off' => 'kapalı',
   'E-mail' => 'E-posta',
   'SMS' => 'SMS',
-  'WhatsApp' => 'WhatsApp kez',
+  'WhatsApp' => 'WhatsApp',
   'Ad audiences' => 'Reklam kitleleri',
   'Choose other contacts to merge.' => 'Birleştirilecek başka kişi seçin.',
   'Up to 20 contacts can be merged at once.' => 'Bir seferde en çok 20 kişi birleştirilir.',

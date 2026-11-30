@@ -898,7 +898,7 @@ msgid "The file could not be saved."
 msgstr "Dosya kaydedilemedi."
 
 msgid "WhatsApp"
-msgstr "WhatsApp kez"
+msgstr "WhatsApp"
 
 msgid "We have your receipt. We will let you know once the payment is confirmed."
 msgstr "Dekontunuzu aldık. Ödeme onaylanınca size haber vereceğiz."

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.62.0
+- Bağış özeti ve sipariş kurma (`set_order`, `staff_create_donation`, `flxc_bot_build_order`, `flxc_bot_order_summary`): dua metni olan türlerde (ör. kurban) dua şablonu ve özel/revize dua metni (`dua_key`, `dua_text`) desteklenir, onay özetinde `*Dua metni (…):*` bloğu gösterilir ve bağış kaydına (`meta.dua`) aktarılır. `flxc_bot_info_option`, `flxc_bot_build_order`, `flxc_bot_order_summary` ve `flxc_create_donation_meta` filtreleri eklendi.
+- Personel akışında `staff_create_donation` onaysız çağrıldığında önizleme özeti (`summary`) döndürülür; böylece personel kurban açarken dua metnini görüp onaylayabilir veya revize ettirebilir.
+- Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.
+
 ## 1.61.0
 - Test sohbeti sağ panelinde **Kim gibi yazıyorsunuz?** bölümü artık her zaman görünür: her sekme için **Rol / Kişi** (Bağışçı, yetkili personel ve yöneticiler, eklentilerin eklediği roller), **İsim** ve **Telefon** girilip düzenlenebilir.
 - Test sohbetinde girilen rol, isim ve telefon doğrudan test sohbetine aktarılır (`flxc_bot_sandbox_chat`, `flxc_bot_role`, `flxc_staff_identity`): asistan cevaplarken, kayıt sorgularken (`my_records`), düşünme seviyesini belirlerken ve başka birine giden mesajları (outbox) doğru sekmeye yönlendirirken bu bilgileri kullanır.

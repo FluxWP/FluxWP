@@ -1743,6 +1743,8 @@
     "On behalf of:": "On behalf of:",
     "On behalf of: ": "On behalf of: ",
     "Payer": "Payer",
-    "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\".": "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\"."
+    "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\".": "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\".",
+    "Prayer": "Prayer",
+    "Prayer (%s)": "Prayer (%s)"
   }
 }

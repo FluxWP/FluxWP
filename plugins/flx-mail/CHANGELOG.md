@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.26.3
+- Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.
+
 ## 1.26.2
 - Yönetim ekranları için dil katalogları güncellendi.
 
