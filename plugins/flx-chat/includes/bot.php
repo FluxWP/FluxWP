@@ -2533,9 +2533,6 @@ function flxc_bot_price_text( $type_id = 0 ) {
 		}
 		$blocks[] = '*' . $t['title'] . "*\n" . implode( "\n", $rows );
 	}
-	if ( ! $blocks ) {
-		return '';
-	}
 	$foot        = trim( (string) flxc_setting( 'bot_price_footer' ) );
 	$foot        = '' !== $foot ? $foot : __( 'Just write which one and how many you would like.', 'flx-chat' );
 	$all_bullets = true;
