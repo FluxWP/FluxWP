@@ -563,5 +563,6 @@
  "Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.": "Agrega tipos y categorías ya preparados que puedes editar. Los tipos cuyo precio de muestra es 0 comienzan cerrados hasta que usted establece sus precios.",
  "Sample set": "Conjunto de muestra",
  "Load": "Cargar",
- "Open in new page": "Abrir en una nueva página"
+ "Open in new page": "Abrir en una nueva página",
+ "Payment not received yet.": "El pago aún no se ha recibido."
 }

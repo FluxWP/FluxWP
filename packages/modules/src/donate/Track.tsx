@@ -696,7 +696,7 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
           </div>
           <Dl rows={it.payment} />
           {it.unpaid ? (
-            <p className="flxdn-notice flxdn-notice--warn">{t('Payment not received: it cannot be sent to a partner until the payment is approved.')}</p>
+            <p className="flxdn-notice flxdn-notice--warn">{t('Payment not received yet.')}</p>
           ) : null}
         </section>
       </div>
