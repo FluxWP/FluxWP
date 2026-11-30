@@ -3329,5 +3329,6 @@ return array(
   'Registered person' => '登録済みの人',
   'None · custom person' => 'なし · 任意の人',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => '人を選ぶと、その人の役割・名前・電話番号が使われます。選ばない場合は任意の役割を選び、任意の名前と電話番号を入力してください。',
+  'Send sample contact card' => 'サンプル連絡先カードを送信',
  ),
 );

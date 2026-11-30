@@ -72,7 +72,7 @@ function flxc_parse_wa_message( $message ) {
 	$m = is_array( $message ) ? $message : array();
 	// Sarmalayıcıları aç.
 	for ( $i = 0; $i < 4; $i++ ) {
-		foreach ( array( 'ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension', 'documentWithCaptionMessage' ) as $w ) {
+		foreach ( array( 'deviceSentMessage', 'ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension', 'documentWithCaptionMessage', 'associatedChildMessage' ) as $w ) {
 			if ( isset( $m[ $w ]['message'] ) && is_array( $m[ $w ]['message'] ) ) {
 				$m = $m[ $w ]['message'] + array_diff_key( $m, array( $w => 1 ) );
 			}
@@ -188,26 +188,46 @@ function flxc_parse_wa_message( $message ) {
 	} elseif ( isset( $m['contactMessage'] ) ) {
 		$x           = $m['contactMessage'];
 		$out['type'] = 'contact';
-		$out['body'] = (string) ( $x['displayName'] ?? '' );
-		$ph          = flxc_vcard_phone( (string) ( $x['vcard'] ?? '' ) );
+		$vc          = (string) ( $x['vcard'] ?? '' );
+		$nm          = trim( (string) ( $x['displayName'] ?? '' ) );
+		if ( '' === $nm && preg_match( '/^FN[^:\r\n]*:([^\r\n]+)$/mi', $vc, $fn ) ) {
+			$nm = trim( $fn[1] );
+		}
+		$out['body'] = $nm;
+		$ph          = flxc_vcard_phone( $vc );
 		if ( '' !== $ph ) {
 			$out['meta']['vcard_phone'] = $ph;
-			$out['meta']['vcards']      = array( array( 'name' => $out['body'], 'phone' => $ph ) );
+		}
+		if ( '' !== $nm || '' !== $ph ) {
+			$out['meta']['vcards'] = array( array( 'name' => $nm, 'phone' => $ph ) );
 		}
 	} elseif ( isset( $m['contactsArrayMessage'] ) ) {
 		$out['type'] = 'contact';
 		$names       = array();
 		$cards       = array();
 		foreach ( (array) ( $m['contactsArrayMessage']['contacts'] ?? array() ) as $c ) {
-			$n       = (string) ( $c['displayName'] ?? '' );
-			$names[] = $n;
-			$cards[] = array( 'name' => $n, 'phone' => flxc_vcard_phone( (string) ( $c['vcard'] ?? '' ) ) );
+			$vc = (string) ( $c['vcard'] ?? '' );
+			$n  = trim( (string) ( $c['displayName'] ?? '' ) );
+			if ( '' === $n && preg_match( '/^FN[^:\r\n]*:([^\r\n]+)$/mi', $vc, $fn ) ) {
+				$n = trim( $fn[1] );
+			}
+			$ph = flxc_vcard_phone( $vc );
+			if ( '' !== $n ) {
+				$names[] = $n;
+			}
+			if ( '' !== $n || '' !== $ph ) {
+				$cards[] = array( 'name' => $n, 'phone' => $ph );
+			}
 		}
-		$out['body'] = implode( ', ', array_filter( $names ) );
-		$cards       = array_values( array_filter( $cards, function ( $c ) { return '' !== $c['phone']; } ) );
+		$out['body'] = implode( ', ', $names );
 		if ( $cards ) {
-			$out['meta']['vcard_phone'] = $cards[0]['phone'];
-			$out['meta']['vcards']      = $cards;
+			foreach ( $cards as $c ) {
+				if ( '' !== $c['phone'] ) {
+					$out['meta']['vcard_phone'] = $c['phone'];
+					break;
+				}
+			}
+			$out['meta']['vcards'] = $cards;
 		}
 	} elseif ( isset( $m['buttonsResponseMessage'] ) ) {
 		$out['body'] = (string) ( $m['buttonsResponseMessage']['selectedDisplayText'] ?? '' );
@@ -269,11 +289,15 @@ function flxc_map_status( $s ) {
 /** @lid adreslerinde telefon numarası ayrı alanda gelir. */
 function flxc_resolve_jid( array $key, array $d = array() ) {
 	$jid = (string) ( $key['remoteJid'] ?? '' );
+	if ( '' === $jid && ! empty( $d['message']['deviceSentMessage']['destinationJid'] ) ) {
+		$jid = (string) $d['message']['deviceSentMessage']['destinationJid'];
+	}
 	if ( '@lid' === substr( $jid, -4 ) ) {
 		$lid = flxc_lid_digits( $jid );
-		// Evolution sürümüne göre gerçek numara key içinde ya da mesajın kökünde gelir.
-		foreach ( array( $key, $d ) as $src ) {
-			foreach ( array( 'remoteJidAlt', 'senderPn', 'participantAlt', 'participantPn' ) as $k ) {
+		// Evolution sürümüne göre gerçek numara key içinde, mesajın kökünde ya da deviceSentMessage.destinationJid alanında gelir.
+		$dest = isset( $d['message']['deviceSentMessage']['destinationJid'] ) ? array( 'destinationJid' => (string) $d['message']['deviceSentMessage']['destinationJid'] ) : array();
+		foreach ( array( $key, $d, $dest ) as $src ) {
+			foreach ( array( 'remoteJidAlt', 'senderPn', 'participantAlt', 'participantPn', 'destinationJid' ) as $k ) {
 				$v = isset( $src[ $k ] ) && is_string( $src[ $k ] ) ? $src[ $k ] : '';
 				if ( false !== strpos( $v, '@lid' ) || false !== strpos( $v, '@g.us' ) ) {
 					continue;
@@ -364,6 +388,10 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 	}
 	if ( $raw_jid && $raw_jid !== $chat['jid'] ) {
 		flxc_remember_alias( $chat, $raw_jid );
+	}
+	$alt_jid = (string) ( $key['remoteJidAlt'] ?? ( $d['remoteJidAlt'] ?? '' ) );
+	if ( $alt_jid && $alt_jid !== $chat['jid'] && $alt_jid !== $raw_jid ) {
+		flxc_remember_alias( $chat, $alt_jid );
 	}
 	$ts = flxc_wa_timestamp( $d['messageTimestamp'] ?? 0 );
 	if ( function_exists( 'flxc_chat_cleared_before' ) && flxc_chat_cleared_before( $chat, $ts ) ) {
@@ -758,7 +786,7 @@ function flxc_import_history( $conn_id, $max_chats = 30, $per_chat = 30 ) {
 		// @lid sohbeti: telefon jid'ini mesaj anahtarından bul, aynı kişiye iki sohbet açılmasın.
 		$main = $jid;
 		foreach ( $records as $rec ) {
-			$r = flxc_resolve_jid( (array) ( $rec['key'] ?? array() ) );
+			$r = flxc_resolve_jid( (array) ( $rec['key'] ?? array() ), is_array( $rec ) ? $rec : array() );
 			if ( $r && '@lid' !== substr( $r, -4 ) ) {
 				$main = $r;
 				break;
@@ -781,7 +809,13 @@ function flxc_import_history( $conn_id, $max_chats = 30, $per_chat = 30 ) {
 			}
 		}
 		$meta         = flxc_decode( ( flxc_get_chat( $chat['id'] ) ?: $chat )['meta'] );
-		$meta['hist'] = array( 'page' => 1, 'done' => count( $records ) < $per_chat, 'per' => $per_chat );
+		$prev_hist    = (array) ( $meta['hist'] ?? array() );
+		$this_done    = count( $records ) < $per_chat;
+		$meta['hist'] = array(
+			'page' => 1,
+			'done' => isset( $prev_hist['done'] ) ? ( ! empty( $prev_hist['done'] ) && $this_done ) : $this_done,
+			'per'  => $per_chat,
+		);
 		flxc_update_chat( $chat['id'], array( 'meta' => flxc_json( $meta ) ) );
 		++$n_chats;
 	}

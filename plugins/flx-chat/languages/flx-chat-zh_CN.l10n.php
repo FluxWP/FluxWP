@@ -3329,5 +3329,6 @@ return array(
   'Registered person' => '已登记的人',
   'None · custom person' => '无 · 自定义人员',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => '选择某人时将使用其角色、姓名和电话。否则可选择任意角色并输入任意姓名和电话。',
+  'Send sample contact card' => '发送示例联系人名片',
  ),
 );

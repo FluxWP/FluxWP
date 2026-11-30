@@ -99,6 +99,7 @@ export interface FlxcMessage {
   media?: FlxcMedia;
   loc?: { lat: number; lng: number; name: string };
   vcardPhone?: string;
+  vcards?: { name: string; phone: string }[];
   quoted?: { id: number; dir: FlxcDir; type: FlxcMsgType; body: string; user: string };
   /** yalnız istemci: iyimser gönderim */
   local?: boolean;

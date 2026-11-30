@@ -3336,5 +3336,6 @@ return array(
   'Registered person' => 'Registered person',
   'None · custom person' => 'None · custom person',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.',
+  'Send sample contact card' => 'Send sample contact card',
  ),
 );

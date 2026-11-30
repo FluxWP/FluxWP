@@ -807,6 +807,7 @@
 				}
 				var bub = h('div', { class: 'flxbs-bub' });
 				if (m.files && m.files.length) bub.appendChild(h('div', { class: 'flxbs-att-list' }, m.files.map(attView)));
+				if (m.contact) bub.appendChild(h('div', { class: 'flxbs-vcard' }, h('span', { class: 'flxbs-vcard-ic', text: '👤' }), h('span', null, h('b', { text: m.contact.name }), h('small', { text: m.contact.phone }))));
 				var cap = m.show != null ? m.show : m.content;
 				if (m.img && m.img.indexOf('data:image/png;base64,') === 0) bub.appendChild(h('img', { class: 'flxbs-widget', src: m.img, alt: t('Görsel') }));
 				else if (cap) bub.appendChild(document.createTextNode(cap));
@@ -829,13 +830,15 @@
 				paint();
 			}));
 		}
-		function send() {
+		function send(presetContact) {
+			var c = presetContact && presetContact.name ? presetContact : null;
 			var v = input.value.trim();
-			if (!v && !pend.length) return;
+			if (!c && !v && !pend.length) return;
 			if (pend.some(function (f) { return f.busy; })) { toast(t('Dosyalar hazırlanıyor, bir saniye…')); return; }
 			var files = pend.slice(); pend = []; paintPend();
 			var me = tst; // cevap gelene kadar sekme değişebilir
-			var um = { role: 'user', content: v, show: v, files: files.map(function (f) { return { name: f.name, mime: f.mime, thumb: f.thumb }; }) };
+			var content = c ? ('[' + t('Kişi kartı') + '] ' + c.name + (c.phone ? ' · Tel: ' + c.phone : '') + (v ? '\n' + v : '')) : v;
+			var um = { role: 'user', content: content, show: v, contact: c, files: files.map(function (f) { return { name: f.name, mime: f.mime, thumb: f.thumb }; }) };
 			me.history.push(um);
 			input.value = '';
 			paint();
@@ -881,6 +884,22 @@
 		var fileIn = h('input', { type: 'file', multiple: true, hidden: true, accept: 'image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv' });
 		fileIn.addEventListener('change', function () { addFiles(fileIn.files); fileIn.value = ''; });
 		var clip = h('button', { type: 'button', class: 'flxbs-btn flxbs-attbtn', title: t('Dosya ekle (fotoğraf, PDF, belge)'), 'aria-label': t('Dosya ekle'), onclick: function () { fileIn.click(); } }, '📎');
+		// 1.63.1: örnek kişi kartları (dosya eklemenin sağında; sistemi kişi kartıyla test etmek için).
+		var sampleContacts = [
+			{ name: 'Ahmet Yılmaz', phone: '+90 532 418 29 10' },
+			{ name: 'Fatma Kaya', phone: '+90 541 726 35 84' },
+			{ name: 'Mehmet Demir', phone: '+90 555 903 14 62' },
+		];
+		var cMenu = h('div', { class: 'flxbs-cmenu', hidden: true },
+			h('div', { class: 'flxbs-cmenu-hd', text: t('Örnek kişi kartı gönder') }),
+			sampleContacts.map(function (sc) {
+				return h('button', { type: 'button', class: 'flxbs-cmenu-it', onclick: function () { cMenu.hidden = true; send(sc); } },
+					h('b', { text: sc.name }), h('small', { text: sc.phone }));
+			}));
+		var cBtn = h('button', { type: 'button', class: 'flxbs-btn flxbs-attbtn', title: t('Örnek kişi kartı gönder'), 'aria-label': t('Örnek kişi kartı gönder'), onclick: function (e) { e.stopPropagation(); cMenu.hidden = !cMenu.hidden; } }, '👤');
+		var cWrap = h('div', { class: 'flxbs-cmenu-wrap' }, cBtn, cMenu);
+		document.addEventListener('click', function (e) { if (!cMenu.hidden && !cWrap.contains(e.target)) cMenu.hidden = true; });
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cMenu.hidden) cMenu.hidden = true; });
 		function addFiles(list) {
 			Array.prototype.slice.call(list || []).forEach(function (file) {
 				if (pend.length >= 5) { toast(t('En fazla 5 dosya eklenebilir.'), 1); return; }
@@ -938,7 +957,7 @@
 			});
 		}
 		input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-		var btn = h('button', { type: 'button', class: 'flxbs-btn is-primary', onclick: send }, t('Gönder'));
+		var btn = h('button', { type: 'button', class: 'flxbs-btn is-primary', onclick: function () { send(); } }, t('Gönder'));
 		/* Canlı kullanım paneli + model seçimi (yalnız bu test için; ana ayar değişmez). */
 		var panel = usagePanel(function () { return tst.usage; });
 		function paintDash() { panel.paint(); }
@@ -947,7 +966,7 @@
 		body.appendChild(h('div', { class: 'flxbs-cols' },
 			h('section', { class: 'flxbs-card flxbs-chatbox' },
 				usageHead(t('Test sohbeti'), function () { testReset(); paint(); }, panel, msel),
-				tabsBar, log, pendBox, h('div', { class: 'flxbs-composer' }, clip, fileIn, input, btn)),
+				tabsBar, log, pendBox, h('div', { class: 'flxbs-composer' }, clip, cWrap, fileIn, input, btn)),
 			h('section', { class: 'flxbs-card' },
 				h('h2', { text: t('Kim gibi yazıyorsunuz?') }), personBox,
 				h('p', { class: 'flxbs-muted flxbs-small', text: t('Her sekme bir kişi. Kayıtlar sekmeler arasında ortak; birine giden mesaj onun sekmesine düşer.') }),

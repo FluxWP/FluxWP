@@ -87,9 +87,10 @@ function flxc_notify_is_echo( $wa_id, $body ) {
 	if ( ! is_array( $l ) || ! $l ) {
 		return false;
 	}
-	$h = md5( trim( (string) $body ) );
+	$trim = trim( (string) $body );
+	$h    = '' !== $trim ? md5( $trim ) : '';
 	foreach ( $l as $x ) {
-		if ( ( '' !== (string) $wa_id && (string) $x[0] === (string) $wa_id ) || $x[1] === $h ) {
+		if ( ( '' !== (string) $wa_id && (string) $x[0] === (string) $wa_id ) || ( '' !== $h && $x[1] === $h ) ) {
 			return true;
 		}
 	}

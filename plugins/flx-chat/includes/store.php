@@ -1234,8 +1234,24 @@ function flxc_message_for_js( $r, $q = null ) {
 			'name' => (string) ( $meta['loc_name'] ?? '' ),
 		);
 	}
-	if ( 'contact' === $r['type'] && ! empty( $meta['vcard_phone'] ) ) {
-		$out['vcardPhone'] = (string) $meta['vcard_phone'];
+	if ( 'contact' === $r['type'] ) {
+		if ( ! empty( $meta['vcard_phone'] ) ) {
+			$out['vcardPhone'] = (string) $meta['vcard_phone'];
+		}
+		if ( ! empty( $meta['vcards'] ) && is_array( $meta['vcards'] ) ) {
+			$cards = array();
+			foreach ( $meta['vcards'] as $c ) {
+				if ( is_array( $c ) ) {
+					$cards[] = array(
+						'name'  => (string) ( $c['name'] ?? '' ),
+						'phone' => (string) ( $c['phone'] ?? '' ),
+					);
+				}
+			}
+			if ( $cards ) {
+				$out['vcards'] = $cards;
+			}
+		}
 	}
 	if ( $q ) {
 		$out['quoted'] = array(

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.63.1
+- **Çağrı merkezi giden mesajları ve geçmiş senkronu**: Telefondan / WhatsApp Web'den gönderilen `deviceSentMessage` (ve `associatedChildMessage`) sarmalayıcıları artık açılıyor; `deviceSentMessage.destinationJid` de JID çözümlemesine eklendi. Ayrıca `remoteJidAlt` takma ad olarak kaydediliyor ve geçmiş içe aktarmada aynı kişi için `@lid` / `@s.whatsapp.net` birleşiminde `hist.done` erken kapanmıyor.
+- **Web arayüzünde kişi kartları (vCard)**: `FlxChatMessage` GraphQL şemasına ve istemcisine `vcardPhone` ile `vcards` alanları eklendi; tekli ve çoklu kişi kartları (`contactMessage` / `contactsArrayMessage`) isim, telefon ve "Mesaj gönder" düğmesiyle görünür.
+- **Test sohbetinde örnek kişi kartları**: Dosya ekleme düğmesinin sağına 3 hazır örnek kişi kartı (isim + numara) seçici eklendi; tek tıkla kişi kartı gönderilip asistan test edilebilir.
+
 ## 1.63.0
 - Test sohbetinde "Rol / Kişi" seçimi ikiye ayrıldı: **Rol** listesinde bütün roller var; rol seçip istediğiniz isim ve telefonla rastgele kişi oluşturabilirsiniz. **Kayıtlı kişi** listesinden bir personel seçilirse rolü, ismi ve telefonu o kişiden gelir (bu alanlar kilitlenir; seçim kaldırılınca yeniden düzenlenebilir). Personel rolü artık kayıtlı kişi olmadan da seçilebilir. Eksik "İsim" çevirisi eklendi.
 

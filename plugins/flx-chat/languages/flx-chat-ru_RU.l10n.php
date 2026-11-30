@@ -3329,5 +3329,6 @@ return array(
   'Registered person' => 'Зарегистрированный человек',
   'None · custom person' => 'Нет · произвольный человек',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'Если выбрать человека, используются его роль, имя и телефон. Иначе выберите любую роль и введите любое имя и телефон.',
+  'Send sample contact card' => 'Отправить пример карточки контакта',
  ),
 );
