@@ -565,5 +565,6 @@
  "Load sample types": "Загрузка типов образцов",
  "Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.": "Добавляет готовые типы и категории, которые можно редактировать. Типы, примерная цена которых равна 0, начинают закрываться, пока вы не установите их цены.",
  "Sample set": "Примерный набор",
- "Load": "Загрузить"
+ "Load": "Загрузить",
+ "Open in new page": "Открыть на новой странице"
 }

@@ -2,11 +2,12 @@
 // bulk steps, and one item's page (?item=N): flow strip, details, donation and payment, status buttons,
 // files and history. PHP preloads the page of the address (FLXB_Admin::preload_track()). A file upload stays
 // a form post (the file goes with it); the extra detail tabs are printed by PHP as an island.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
   FlxDonateTrack,
+  FlxDonateTrackBoard,
   FlxDonateTrackItem,
   FlxDonationTrackApply,
   FlxDonationTrackEdit,
@@ -87,15 +88,25 @@ function useDone() {
 export function Track({ query, notice }: { query: string; notice: ReactNode }) {
   const { t } = useDonate();
   const [view, setView] = useState(() => trackView(new URLSearchParams(query)));
+  const [openId, setOpenId] = useState(0);
   const tabs = [
     { id: 'board', label: t('Board') },
     { id: 'list', label: t('List') },
   ];
   const onTab = (id: string) => setView(id === 'list' ? 'list' : 'board');
-  return view === 'board' ? <Board query={query} notice={notice} tabs={tabs} onTab={onTab} /> : <TrackList query={query} notice={notice} tabs={tabs} onTab={onTab} />;
+  return (
+    <>
+      {view === 'board' ? (
+        <Board query={query} notice={notice} tabs={tabs} onTab={onTab} openId={openId} onOpenItem={setOpenId} />
+      ) : (
+        <TrackList query={query} notice={notice} tabs={tabs} onTab={onTab} onOpenItem={setOpenId} />
+      )}
+      {openId > 0 ? <TrackItemDrawer id={openId} onClose={() => setOpenId(0)} /> : null}
+    </>
+  );
 }
 
-function TrackList({ query, notice, tabs, onTab }: { query: string; notice: ReactNode; tabs: { id: string; label: string }[]; onTab: (id: string) => void }) {
+function TrackList({ query, notice, tabs, onTab, onOpenItem }: { query: string; notice: ReactNode; tabs: { id: string; label: string }[]; onTab: (id: string) => void; onOpenItem: (id: number) => void }) {
   const host = useHost();
   const { t, told } = useDonate();
   const { scope } = useGraphQL();
@@ -145,7 +156,7 @@ function TrackList({ query, notice, tabs, onTab }: { query: string; notice: Reac
   const body = !d ? (
     q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />
   ) : (
-    <List d={d} filter={filter} search={search} setSearch={setSearch} patch={patch} sel={sel} setSel={setSel} bulk={bulk} setBulk={setBulk} apply={() => apply.mutate({ input: { ids: sel, ...bulk } })} busy={apply.isPending} onPage={(p) => setPage(p)} fetching={q.isFetching} />
+    <List d={d} filter={filter} search={search} setSearch={setSearch} patch={patch} sel={sel} setSel={setSel} bulk={bulk} setBulk={setBulk} apply={() => apply.mutate({ input: { ids: sel, ...bulk } })} busy={apply.isPending} onPage={(p) => setPage(p)} fetching={q.isFetching} onOpenItem={onOpenItem} />
   );
   return (
     <Screen
@@ -189,6 +200,7 @@ function List(p: {
   busy: boolean;
   onPage: (p: number) => void;
   fetching: boolean;
+  onOpenItem: (id: number) => void;
 }) {
   const { t } = useDonate();
   const { d, filter, sel, setSel, bulk, setBulk } = p;
@@ -365,9 +377,17 @@ function List(p: {
                         </td>
                       ) : null}
                       <td className="flxdn-col-main">
-                        <Go className="flxdn-mono" href={PAGE + '&item=' + it.databaseId}>
+                        <a
+                          className="flxdn-mono"
+                          href={PAGE + '&item=' + it.databaseId}
+                          onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            p.onOpenItem(it.databaseId);
+                          }}
+                        >
                           {it.code}
-                        </Go>
+                        </a>
                         <span className="flxdn-sub2">{it.option}</span>
                       </td>
                       <td data-label={t('On behalf of')}>
@@ -466,6 +486,89 @@ export function TrackItem({ id, query, notice }: { id: number; query: string; no
   );
 }
 
+export function TrackItemDrawer({ id, onClose }: { id: number; onClose: () => void }) {
+  const host = useHost();
+  const { t, open } = useDonate();
+  const q = useFlxQuery(FlxDonateTrackItem, { id });
+  const it = q.data?.flxDonationTrackItem;
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.overlay')) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const href = PAGE + '&item=' + id;
+  return (
+    <div
+      className={'flxdn flxdn-drawer-back' + (shown ? ' is-open' : '')}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <aside className="flxdn-drawer" role="dialog" aria-modal="true" aria-label={it?.title || t('Tracked items')}>
+        <header className="flxdn-drawer__head">
+          <div className="flxdn-drawer__titles">
+            <h2 className="flxdn-drawer__title">
+              <span>{it?.title || t('Tracked items')}</span>
+              {it ? <Pill tone={it.tone}>{it.status}</Pill> : null}
+            </h2>
+            {it?.subtitle ? <p className="flxdn-drawer__sub">{it.subtitle}</p> : null}
+          </div>
+          <div className="flxdn-drawer__actions">
+            <a
+              className="flxdn-drawer__btn"
+              href={href}
+              target={host.mode === 'wp' ? '_blank' : undefined}
+              rel={host.mode === 'wp' ? 'noopener noreferrer' : undefined}
+              title={t('Open in new page')}
+              aria-label={t('Open in new page')}
+              onClick={
+                host.mode === 'wp'
+                  ? undefined
+                  : (e: MouseEvent<HTMLAnchorElement>) => {
+                      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      onClose();
+                      open(href);
+                    }
+              }
+            >
+              <Ico name="external" size={16} />
+            </a>
+            <button type="button" className="flxdn-drawer__btn" onClick={onClose} title={t('Close')} aria-label={t('Close')}>
+              ×
+            </button>
+          </div>
+        </header>
+        <div className="flxdn-drawer__body">
+          {!q.data ? (
+            q.isError ? (
+              <Failed retry={() => void q.refetch()} />
+            ) : (
+              <Loading />
+            )
+          ) : !it ? (
+            <p className="flxdn-muted">{t('Item not found.')}</p>
+          ) : (
+            <ItemPage key={it.databaseId} it={it} islands={[]} busy={q.isFetching} />
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 function Dl({ rows }: { rows: { label: string; html: string }[] }) {
   return (
     <dl className="flxdn-dl">
@@ -495,6 +598,7 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   const reload = () => {
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxDonateTrackItem) });
     void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxDonateTrack) });
+    void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxDonateTrackBoard) });
   };
   const fail = (e: Error) => told({ kind: 'error', text: e.message || t('The action could not be completed.') });
   const after = (res: Parameters<ReturnType<typeof useDone>>[0]) => {
