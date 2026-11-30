@@ -665,6 +665,9 @@ function flxc_create_donation( array $p, $chat = null ) {
 			'key'  => $dua_key,
 			'text' => mb_substr( $dua_text, 0, 3000 ),
 		);
+		if ( array_key_exists( 'dua_custom', $p ) ) {
+			$meta['dua']['custom'] = ! empty( $p['dua_custom'] );
+		}
 	}
 	$meta  = (array) apply_filters( 'flxc_create_donation_meta', $meta, $p, $type );
 	$phone = (string) ( $p['phone'] ?? ( $chat ? $chat['phone'] : '' ) );

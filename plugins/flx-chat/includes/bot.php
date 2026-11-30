@@ -1556,7 +1556,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			if ( $gate ) {
 				return $gate;
 			}
-			$o = flxc_bot_build_order( $a );
+			$o = flxc_bot_build_order( $a + array( 'donor_name' => (string) ( $state['full'] ?? '' ) ) );
 			if ( is_wp_error( $o ) ) {
 				return array( 'ok' => false, 'error' => $o->get_error_message() );
 			}
@@ -1626,6 +1626,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 					'proxy_consent'        => ! empty( $state['order']['proxy'] ) && ! empty( $a['proxy_consent'] ),
 					'dua_key'              => (string) ( $o['dua_key'] ?? '' ),
 					'dua_text'             => (string) ( $o['dua_text'] ?? '' ),
+					'dua_custom'           => ! empty( $o['dua_custom'] ),
 					// 1.52.0: bağışın dili (Flux Donate meta.lang): sertifika / bilgilendirme mesajları da bu dilde.
 					'lang'                 => ! empty( $state['lang'] ) ? flxc_bot_state_lang( $state ) : '',
 				),
