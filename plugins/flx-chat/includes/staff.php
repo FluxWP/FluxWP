@@ -598,7 +598,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		if ( ! empty( $a['type_id'] ) ) {
 			$preview = flxc_bot_build_order(
 				array(
-					'type_id'       => (int) ( $a['type_id'] ?? 0 ),
+					'type_id'       => (int) $a['type_id'],
 					'option'        => (string) ( $a['option'] ?? '' ),
 					'quantity'      => (int) ( $a['quantity'] ?? 1 ),
 					'amount'        => $a['amount'] ?? 0,
