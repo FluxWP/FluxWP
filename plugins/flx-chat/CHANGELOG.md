@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.63.0
+- Test sohbetinde "Rol / Kişi" seçimi ikiye ayrıldı: **Rol** listesinde bütün roller var; rol seçip istediğiniz isim ve telefonla rastgele kişi oluşturabilirsiniz. **Kayıtlı kişi** listesinden bir personel seçilirse rolü, ismi ve telefonu o kişiden gelir (bu alanlar kilitlenir; seçim kaldırılınca yeniden düzenlenebilir). Personel rolü artık kayıtlı kişi olmadan da seçilebilir. Eksik "İsim" çevirisi eklendi.
+
 ## 1.62.2
 - Personel akışında (`staff_create_donation`, `staff_payment_link`) ödeme mesajları (`flxc_bot_payment_messages`: IBAN / havale ve ödeme linki) varsayılan olarak (`send_to_donor=false`) bağışçıdakiyle birebir aynı biçimde ayrı mesajlar olarak doğrudan personelin sohbetine gönderilir. `send_to_donor` parametresi korunur; personel açıkça bağışçıya gönderilmesini isterse `send_to_donor=true` ile doğrudan bağışçının WhatsApp numarasına iletilir. Test sohbetindeki `send_to_donor=false` yanıtı da düzeltildi.
 

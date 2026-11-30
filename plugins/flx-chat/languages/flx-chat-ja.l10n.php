@@ -3325,5 +3325,9 @@ return array(
   'Two people: staff opens, donor continues in their own chat' => '2人：スタッフが開設し、寄付者は自分のチャットで続ける',
   'The donor gave the proxy for donation #%d in the chat.' => '寄付者がチャットで寄付 #%d の委任を承諾しました。',
   '%1$s recorded the proxy of donation #%2$d.' => '%1$s が寄付 #%2$d の委任を記録しました。',
+  'Name' => '名前',
+  'Registered person' => '登録済みの人',
+  'None · custom person' => 'なし · 任意の人',
+  'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => '人を選ぶと、その人の役割・名前・電話番号が使われます。選ばない場合は任意の役割を選び、任意の名前と電話番号を入力してください。',
  ),
 );

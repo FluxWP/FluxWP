@@ -3629,5 +3629,9 @@ return array(
   'If everything looks right, you can give your proxy now. Simply reply "I give my proxy".' => 'Bu şekilde uygunsa vekâletinizi verebilirsiniz. "Vekâleti verdim" demeniz yeterli.',
   'Prayer' => 'Dua metni',
   'Prayer (%s)' => 'Dua metni (%s)',
+  'Name' => 'İsim',
+  'Registered person' => 'Kayıtlı kişi',
+  'None · custom person' => 'Seçilmedi · rastgele kişi',
+  'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'Kişi seçerseniz rolü, ismi ve telefonu ondan gelir. Seçmezseniz istediğiniz rolü seçip herhangi bir isim ve telefon girin.',
  ),
 );

@@ -643,9 +643,6 @@
 	function staffById(id) {
 		return ((D && D.staff) || []).filter(function (x) { return String(x.id) === String(id); })[0] || null;
 	}
-	function tabWhoValue(x) {
-		return x.as_user ? 'u:' + x.as_user : 'r:' + (x.role || 'donor');
-	}
 	function syncSim(tb) {
 		tb.state = tb.state || {};
 		tb.state.sim_role = tb.role || (tb.as_user ? 'staff' : 'donor');
@@ -710,41 +707,37 @@
 		var stateBox = h('pre', { class: 'flxbs-pre' });
 		var bgWrap = h('div');
 		var input = h('textarea', { class: 'flxbs-in', rows: '1', placeholder: t('Bağışçı gibi yazın…') });
-		// 1.61.0: rol / kişi seçimi her zaman görünür; isim ve telefon da sekme başına düzenlenebilir.
-		var who = h('select', { class: 'flxbs-in' });
-		who.appendChild(h('option', { value: 'r:donor', text: roleLabel('donor') }));
+		// 1.63.0: rol ve kayıtlı kişi ayrı. Rol listesinde bütün roller var (isim ve telefon serbest, rastgele
+		// kişi); kayıtlı kişi seçilirse rolü, ismi ve telefonu o kişiden gelir.
 		var staffList = D.staff || [];
-		if (staffList.length) {
-			var grp = h('optgroup', { label: roleLabel('staff') });
-			staffList.forEach(function (u) { grp.appendChild(h('option', { value: 'u:' + u.id, text: u.name })); });
-			who.appendChild(grp);
-		}
-		Object.keys(D.roles || {}).forEach(function (rk) {
-			if (rk === 'donor') return;
-			if (rk === 'staff' && staffList.length) return;
-			who.appendChild(h('option', { value: 'r:' + rk, text: D.roles[rk] }));
-		});
+		var roleKeys = Object.keys(D.roles || {});
+		['staff', 'donor'].forEach(function (k) { if (roleKeys.indexOf(k) < 0) roleKeys.unshift(k); });
+		roleKeys.sort(function (a, b) { return (a === 'donor' ? -1 : 0) - (b === 'donor' ? -1 : 0); });
+		var who = h('select', { class: 'flxbs-in' });
+		roleKeys.forEach(function (rk) { who.appendChild(h('option', { value: rk, text: roleLabel(rk) })); });
+		var pick = h('select', { class: 'flxbs-in' });
+		pick.appendChild(h('option', { value: '', text: t('Seçilmedi · rastgele kişi') }));
+		staffList.forEach(function (u) { pick.appendChild(h('option', { value: String(u.id), text: u.name })); });
+		function swapTab(nt) { TS.tabs[TS.cur] = nt; tst = nt; paint(); }
 		who.addEventListener('change', function () {
-			// Sekmenin rolü/kişisi değişince o sekmenin sohbeti baştan başlar; ortak kayıtlar kalır.
-			var v = who.value, nt;
-			if (v.indexOf('u:') === 0) {
-				var u = staffById(v.slice(2));
-				nt = freshTest({ role: 'staff', as_user: u ? u.id : 0, label: u ? (u.short || u.name) : roleLabel('staff'), person_name: u ? (u.short || u.name) : '', phone: u ? (u.phone || '') : '', tail: u ? (u.tail || tail10(u.phone || '')) : '', think: tst.think, trace: tst.trace });
+			// Sekmenin rolü değişince o sekmenin sohbeti baştan başlar; yazılan isim/telefon ve ortak kayıtlar kalır.
+			var keepName = tst.as_user ? '' : (tst.person_name || '');
+			var keepPhone = tst.as_user ? '' : (tst.phone || '');
+			swapTab(freshTest({ role: who.value || 'donor', as_user: 0, label: keepName || roleLabel(who.value || 'donor'), person_name: keepName, phone: keepPhone, think: tst.think, trace: tst.trace }));
+		});
+		pick.addEventListener('change', function () {
+			var u = pick.value ? staffById(pick.value) : null;
+			if (u) {
+				swapTab(freshTest({ role: 'staff', as_user: u.id, label: u.short || u.name, person_name: u.short || u.name, phone: u.phone || '', tail: u.tail || tail10(u.phone || ''), think: tst.think, trace: tst.trace }));
 			} else {
-				var rk = v.indexOf('r:') === 0 ? v.slice(2) : 'donor';
-				var prevU = tst.as_user ? staffById(tst.as_user) : null;
-				var keepName = prevU && tst.person_name === (prevU.short || prevU.name) ? '' : (tst.person_name || '');
-				var keepPhone = prevU && tst.phone === (prevU.phone || '') ? '' : (tst.phone || '');
-				nt = freshTest({ role: rk, as_user: 0, label: keepName || roleLabel(rk), person_name: keepName, phone: keepPhone, think: tst.think, trace: tst.trace });
+				var rk = tst.role || 'donor';
+				swapTab(freshTest({ role: rk, as_user: 0, label: roleLabel(rk), think: tst.think, trace: tst.trace }));
 			}
-			TS.tabs[TS.cur] = nt; tst = nt;
-			paint();
 		});
 		var nameIn = h('input', { type: 'text', class: 'flxbs-in', placeholder: t('Ör. Ahmet Yılmaz') });
 		nameIn.addEventListener('input', function () {
 			tst.person_name = nameIn.value.trim();
-			var su = tst.as_user ? staffById(tst.as_user) : null;
-			tst.label = tst.person_name || (su ? (su.short || su.name) : roleLabel(tst.role));
+			tst.label = tst.person_name || roleLabel(tst.role);
 			syncSim(tst);
 			paintTabs();
 		});
@@ -755,9 +748,11 @@
 			syncSim(tst);
 		});
 		var personBox = h('div', { class: 'flxbs-person' },
-			h('label', null, h('span', { text: t('Rol / Kişi') }), who),
+			staffList.length ? h('label', null, h('span', { text: t('Kayıtlı kişi') }), pick) : null,
+			h('label', null, h('span', { text: t('Rol') }), who),
 			h('label', null, h('span', { text: t('İsim') }), nameIn),
-			h('label', null, h('span', { text: t('Telefon') }), phoneIn));
+			h('label', null, h('span', { text: t('Telefon') }), phoneIn),
+			staffList.length ? h('p', { class: 'flxbs-muted flxbs-small', text: t('Kişi seçerseniz rolü, ismi ve telefonu ondan gelir. Seçmezseniz istediğiniz rolü seçip herhangi bir isim ve telefon girin.') }) : null);
 		/* 1.57.0: sekme başına düşünme seviyesi ve iz (yalnız bu testte; ayarlar değişmez). */
 		var thk = h('select', { class: 'flxbs-in' });
 		thk.appendChild(h('option', { value: 'role', text: t('Rol varsayılanı') }));
@@ -794,7 +789,11 @@
 		}
 		function paint() {
 			paintTabs();
-			who.value = tabWhoValue(tst);
+			var picked = tst.as_user ? staffById(tst.as_user) : null;
+			pick.value = picked ? String(picked.id) : '';
+			who.value = tst.role || (tst.as_user ? 'staff' : 'donor');
+			// Kayıtlı kişide rol, isim ve telefon o kişiden gelir; değiştirmek için kişi seçimi kaldırılır.
+			who.disabled = nameIn.disabled = phoneIn.disabled = !!picked;
 			if (document.activeElement !== nameIn) nameIn.value = tst.person_name || '';
 			if (document.activeElement !== phoneIn) phoneIn.value = tst.phone || '';
 			thk.value = tst.think; trc.checked = !!tst.trace;

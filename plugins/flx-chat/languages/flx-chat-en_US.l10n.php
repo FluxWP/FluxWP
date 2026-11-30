@@ -3332,5 +3332,9 @@ return array(
   'Two people: staff opens, donor continues in their own chat' => 'Two people: staff opens, donor continues in their own chat',
   'The donor gave the proxy for donation #%d in the chat.' => 'The donor gave the proxy for donation #%d in the chat.',
   '%1$s recorded the proxy of donation #%2$d.' => '%1$s recorded the proxy of donation #%2$d.',
+  'Name' => 'Name',
+  'Registered person' => 'Registered person',
+  'None · custom person' => 'None · custom person',
+  'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.',
  ),
 );
