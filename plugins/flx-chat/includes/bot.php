@@ -1062,7 +1062,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	if ( $vok ) {
 		$known[] = 'Kodla doğrulanmış numara/e-posta (my_records bunların kayıtlarını da getirir, yeniden doğrulama isteme): ' . implode( ', ', $vok );
 	}
-	$known[] = 'Seçili bağış: ' . ( $state['order'] ? str_replace( "\n", ' · ', flxc_bot_order_summary( $state['order'] ) ) : '-' );
+	$known[] = 'Seçili bağış: ' . ( $state['order'] ? flxc_bot_order_brief( $state['order'] ) : '-' );
 	$known[] = 'Oluşturulan bağış kaydı: ' . ( $state['donation'] ? '#' . $state['donation'] . ( flxc_bot_same_order( $state ) ? ' (ödeme bilgileri gönderildi)' : '' ) : '-' );
 	if ( $state['donation'] ) {
 		$known[] = 'Bağış durumu (şu an, kayıttan): ' . flxc_bot_donation_status_text( (int) $state['donation'], $state );
@@ -1563,7 +1563,13 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			$state['order'] = $o;
 			$save( $state );
 			$sum_state = $state + ( ! empty( $chat['phone'] ) ? array( 'payer_phone' => (string) $chat['phone'] ) : array() );
-			return array( 'ok' => true, 'summary' => flxc_bot_tr_text( flxc_bot_order_summary( $o, $sum_state ), $state ), 'note' => 'Özeti kişiye satırlarıyla aynen göster: satır çıkarma (Kimin adına ve Ödeyecek kişi satırları da kalır; kayıt ve havale açıklaması bu adla açılır, kişi düzeltirse save_details(full_name) ile düzelt), ekleme, dağılımı değiştirme. Özette vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme. Dağılım kişinin dediğine uymuyorsa özeti göstermeden set_order\'ı düzeltip yeniden çağır.' );
+			flxc_bot_queue_summary( $ctx, flxc_bot_order_summary( $o, $sum_state ) );
+			return array(
+				'ok'      => true,
+				'sent'    => 'summary_after',
+				'summary' => flxc_bot_order_brief( $o, $sum_state ),
+				'note'    => 'Tam özet, dua metni ve vekâlet metni sistem tarafından bu mesajın hemen ardından gönderilecek; bunları tekrar yazma. Yalnız tek kısa cümleyle özeti sunduğunu (ve isterse dua/bilgi değiştirebileceğini) belirt.',
+			);
 
 		case 'create_donation':
 			if ( empty( $a['confirmed'] ) ) {
@@ -2413,6 +2419,61 @@ function flxc_bot_benef_lines( array $o ) {
 		$contacts[] = $b;
 	}
 	return array( $names, $contacts );
+}
+
+/** Modele giden tek satırlık kısa özet (dua ve vekâlet metnini tekrarlamaz; token tasarrufu). */
+function flxc_bot_order_brief( array $o, array $state = array() ) {
+	$what = (string) ( $o['title'] ?? '' );
+	if ( ! empty( $o['label'] ) && false === mb_stripos( $what, (string) $o['label'] ) ) {
+		$what .= ' · ' . (string) $o['label'];
+	}
+	$parts = array(
+		$what,
+		number_format_i18n( (int) ( $o['qty'] ?? 1 ) ) . ' ' . ( '' !== (string) ( $o['unit'] ?? '' ) ? (string) $o['unit'] : __( 'unit', 'flx-chat' ) ),
+		flxc_money( $o['amount'] ?? 0, $o['currency'] ?? '' ),
+	);
+	if ( ! empty( $o['benef'] ) ) {
+		$names = array();
+		foreach ( (array) $o['benef'] as $b ) {
+			if ( ! empty( $b['name'] ) ) {
+				$names[] = (string) $b['name'];
+			}
+		}
+		if ( $names ) {
+			$parts[] = 'Adına: ' . implode( ', ', $names );
+		}
+	}
+	$payer = trim( (string) ( $state['full'] ?? '' ) );
+	$pph   = ! empty( $state['payer_phone'] ) ? flxc_format_phone( flxc_normalize_phone( (string) $state['payer_phone'] ) ) : '';
+	if ( '' !== $payer || '' !== $pph ) {
+		$parts[] = 'Ödeyecek: ' . trim( $payer . ( '' !== $pph ? ' (' . $pph . ')' : '' ) );
+	}
+	if ( ! empty( $o['dua_name'] ) ) {
+		$parts[] = 'Dua: ' . (string) $o['dua_name'];
+	} elseif ( ! empty( $o['dua_text'] ) ) {
+		$parts[] = 'Dua: özel';
+	}
+	if ( ! empty( $o['proxy'] ) ) {
+		$parts[] = 'Vekâlet gerekli';
+	}
+	return implode( ' · ', array_filter( $parts ) );
+}
+
+/** Tam özeti (dua + vekâlet dahil) sistem mesajı olarak kuyruğa alır; aynı turda tekrar çağrılırsa günceller. */
+function flxc_bot_queue_summary( array &$ctx, $summary ) {
+	$summary = trim( (string) $summary );
+	if ( '' === $summary ) {
+		return;
+	}
+	if ( ! isset( $ctx['after'] ) || ! is_array( $ctx['after'] ) ) {
+		$ctx['after'] = array();
+	}
+	if ( isset( $ctx['summary_idx'] ) && isset( $ctx['after'][ $ctx['summary_idx'] ] ) ) {
+		$ctx['after'][ $ctx['summary_idx'] ] = $summary;
+	} else {
+		$ctx['summary_idx'] = count( $ctx['after'] );
+		$ctx['after'][]     = $summary;
+	}
 }
 
 function flxc_bot_order_summary( array $o, array $state = array() ) {

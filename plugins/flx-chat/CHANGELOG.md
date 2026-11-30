@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.63.4
+- **Token optimizasyonu — özet, dua ve vekâlet metni sistemden gönderilir (`includes/bot.php`, `includes/staff.php`)**: `set_order` ve `staff_create_donation(confirmed=false)` tam onay özetini (Kimin adına, Ödeyecek kişi isim/telefon, Dua metni ve Vekâlet metni) artık doğrudan `$ctx['after']` ile sistem mesajı olarak gönderir; modele yalnız tek satırlık `flxc_bot_order_brief()` döner. Sistem talimatındaki `Seçili bağış` satırı da artık her turda dua/vekâlet metnini tekrarlamadan tek satırlık özeti kullanır.
+
 ## 1.63.3
 - **Daha kısa `donation_options` yanıtı (`includes/bot-info.php`)**: Ortak fiyat ve birim tür seviyesine taşındı, boş `link`/`options` ve tekrar eden uzun açıklama notları (`delivery_note`, `unit_note`, `on_behalf`, kök `note`) kaldırıldı. Ortak üst veri (ör. dua anahtarları) her türde tekrar etmek yerine kök düzeyinde `flxc_bot_info_options_result` filtresiyle tek kez eklenebilir.
 
