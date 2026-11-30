@@ -64,24 +64,53 @@ function flxc_bot_info_options( $type_id = 0 ) {
 		if ( $type_id && $type_id !== (int) $t['id'] ) {
 			continue;
 		}
-		$opts = array();
+		$prices = array();
+		$units  = array();
 		foreach ( $t['options'] as $o ) {
-			$opts[] = array(
+			$prices[] = flxc_money( $o['price'], $t['currency'] );
+			$units[]  = (string) ( $o['unit'] ?? '' );
+		}
+		$same_price = $prices && 1 === count( array_unique( $prices ) ) ? $prices[0] : '';
+		$same_unit  = $units && 1 === count( array_unique( $units ) ) ? $units[0] : '';
+		$opts       = array();
+		foreach ( $t['options'] as $i => $o ) {
+			$item = array(
 				'option' => $o['key'],
 				'label'  => $o['label'],
-				'price'  => flxc_money( $o['price'], $t['currency'] ),
-				'per'    => $o['unit'],
-				'link'   => flxc_donate_url( null, $o['key'], 1 ),
 			);
+			if ( '' === $same_price ) {
+				$item['price'] = $prices[ $i ];
+			}
+			if ( '' === $same_unit && '' !== $units[ $i ] ) {
+				$item['per'] = $units[ $i ];
+			}
+			$link = flxc_donate_url( null, $o['key'], 1 );
+			if ( '' !== $link ) {
+				$item['link'] = $link;
+			}
+			$opts[] = $item;
 		}
 		$row = array(
 			'type_id' => $t['id'],
 			'title'   => $t['title'],
-			'about'   => $t['desc'],
-			'options' => $opts,
 		);
-		if ( $t['qty'] ) {
-			$row['quantity'] = $t['maxQty'] > 0 ? '1-' . $t['maxQty'] : 'serbest';
+		$desc = trim( (string) ( $t['desc'] ?? '' ) );
+		if ( '' !== $desc ) {
+			$row['about'] = mb_strlen( $desc ) > 140 ? mb_substr( $desc, 0, 137 ) . '…' : $desc;
+		}
+		if ( '' !== $same_price ) {
+			$row['price'] = $same_price;
+		}
+		if ( '' !== $same_unit ) {
+			$row['unit'] = $same_unit;
+		}
+		if ( $opts ) {
+			$row['options'] = $opts;
+		}
+		if ( ! $t['qty'] ) {
+			$row['quantity'] = false;
+		} elseif ( $t['maxQty'] > 0 ) {
+			$row['max_qty'] = (int) $t['maxQty'];
 		}
 		if ( $t['free'] ) {
 			$row['free_amount'] = true;
@@ -90,26 +119,19 @@ function flxc_bot_info_options( $type_id = 0 ) {
 			}
 		}
 		if ( $t['proxy'] ) {
-			$row['on_behalf'] = 'Başkası adına (vekâleten) yapılır; kimin adına olduğunu sor.';
+			$row['proxy'] = true;
 		}
 		if ( ! empty( $t['cert'] ) ) {
-			$row['delivers']      = 'certificate';
-			$row['delivery_note'] = 'Ödeme onaylanınca adına sertifika düzenlenir ve gönderilir.';
+			$row['delivers'] = 'certificate';
 		} elseif ( ! empty( $t['media'] ) ) {
-			$row['delivers']      = 'video';
-			$row['delivery_note'] = 'Sertifika yok; bağış gerçekleştirilince video/medya WhatsApp\'tan gönderilir.';
+			$row['delivers'] = 'video';
 		} elseif ( ! empty( $t['tracks'] ) ) {
-			$row['delivers']      = 'status';
-			$row['delivery_note'] = 'Video ve sertifika yok; bağış gerçekleştirilince yalnız tamamlandı bildirimi gönderilir.';
+			$row['delivers'] = 'status';
 		} else {
-			$row['delivers']      = 'none';
-			$row['delivery_note'] = 'Sertifika ya da video gönderilmez; yalnız ödeme/bağış onayı verilir.';
+			$row['delivers'] = 'none';
 		}
 		if ( ! empty( $t['grouping'] ) && 'none' !== $t['grouping'] ) {
 			$row['grouping'] = $t['grouping'];
-			if ( 'kucukbas' === $t['grouping'] ) {
-				$row['unit_note'] = 'Küçükbaş tam hayvandır; "hisse" deme, "adet" veya "kurban" de.';
-			}
 		}
 		$out[] = (array) apply_filters( 'flxc_bot_info_option', $row, $t );
 	}
@@ -117,10 +139,7 @@ function flxc_bot_info_options( $type_id = 0 ) {
 		return array( 'ok' => false, 'error' => $type_id ? 'Bu tür/proje yok ya da kapalı. type_id vermeden tekrar çağır.' : 'Şu an sunulacak bağış seçeneği yok. handoff çağır.' );
 	}
 	$res = array( 'ok' => true, 'types' => $out );
-	if ( count( $out ) > 1 && ! $type_id ) {
-		$res['note'] = 'Birden fazla tür/proje var: kişi belirtmediyse hangisine katılmak istediğini sor.';
-	}
-	return $res;
+	return (array) apply_filters( 'flxc_bot_info_options_result', $res, $out );
 }
 
 function flxc_bot_info_payment() {

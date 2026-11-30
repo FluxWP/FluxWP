@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.63.3
+- **Daha kısa `donation_options` yanıtı (`includes/bot-info.php`)**: Ortak fiyat ve birim tür seviyesine taşındı, boş `link`/`options` ve tekrar eden uzun açıklama notları (`delivery_note`, `unit_note`, `on_behalf`, kök `note`) kaldırıldı. Ortak üst veri (ör. dua anahtarları) her türde tekrar etmek yerine kök düzeyinde `flxc_bot_info_options_result` filtresiyle tek kez eklenebilir.
+
 ## 1.63.2
 - **Onay özetinde doğrudan akış ve ödeyecek kişi telefonu**: Adet belirtilmediyse asistan artık "kaç kurban / kaç adet?" diye sormadan 1 adet varsayar; kişi (veya kişi kartı) ve tür belliyse ek soru sormadan doğrudan onay özetini sunar. Onay özetinde (`flxc_bot_order_summary`) dua metninden önce `Kimin adına` ve `Ödeyecek kişi` (isim + telefon) birlikte gösterilir.
 
