@@ -1562,7 +1562,8 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			}
 			$state['order'] = $o;
 			$save( $state );
-			return array( 'ok' => true, 'summary' => flxc_bot_tr_text( flxc_bot_order_summary( $o, $state ), $state ), 'note' => 'Özeti kişiye satırlarıyla aynen göster: satır çıkarma (Ödeyecek kişi satırı da kalır; kayıt ve havale açıklaması bu adla açılır, kişi düzeltirse save_details(full_name) ile düzelt), ekleme, dağılımı değiştirme. Özette vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme. Dağılım kişinin dediğine uymuyorsa özeti göstermeden set_order\'ı düzeltip yeniden çağır.' );
+			$sum_state = $state + ( ! empty( $chat['phone'] ) ? array( 'payer_phone' => (string) $chat['phone'] ) : array() );
+			return array( 'ok' => true, 'summary' => flxc_bot_tr_text( flxc_bot_order_summary( $o, $sum_state ), $state ), 'note' => 'Özeti kişiye satırlarıyla aynen göster: satır çıkarma (Kimin adına ve Ödeyecek kişi satırları da kalır; kayıt ve havale açıklaması bu adla açılır, kişi düzeltirse save_details(full_name) ile düzelt), ekleme, dağılımı değiştirme. Özette vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme. Dağılım kişinin dediğine uymuyorsa özeti göstermeden set_order\'ı düzeltip yeniden çağır.' );
 
 		case 'create_donation':
 			if ( empty( $a['confirmed'] ) ) {
@@ -2455,9 +2456,16 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 		if ( $has_cert && flxc_benef_cert_on() && array_filter( array_column( $o['benef'], 'phone' ) ) ) {
 			$lines[] = __( 'Once the payment is approved, the certificate is also sent to this number on WhatsApp.', 'flx-chat' );
 		}
+	} elseif ( ! $has_cert && ! empty( $state['full'] ) ) {
+		$lines[] = __( 'On behalf of: ', 'flx-chat' ) . (string) $state['full'];
 	}
-	if ( ! empty( $state['full'] ) ) {
-		$lines[] = __( 'Payer', 'flx-chat' ) . ': ' . $state['full'];
+	$payer_phone = ! empty( $state['payer_phone'] ) ? flxc_format_phone( flxc_normalize_phone( (string) $state['payer_phone'] ) ) : '';
+	if ( ! empty( $state['full'] ) || '' !== $payer_phone ) {
+		$payer_txt = trim( (string) ( $state['full'] ?? '' ) );
+		if ( '' !== $payer_phone ) {
+			$payer_txt = '' !== $payer_txt ? $payer_txt . ' (' . $payer_phone . ')' : $payer_phone;
+		}
+		$lines[] = __( 'Payer', 'flx-chat' ) . ': ' . $payer_txt;
 	}
 	if ( ! empty( $state['email'] ) && 'hayır' !== ( $state['email_notify'] ?? '' ) ) {
 		$lines[] = __( 'Email', 'flx-chat' ) . ': ' . $state['email'] . ( 'evet' === ( $state['email_notify'] ?? '' ) ? ' ' . __( '(updates are sent to this address too)', 'flx-chat' ) : '' );
