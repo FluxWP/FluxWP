@@ -835,6 +835,7 @@ final class FLXB_Admin_Track_Service {
 		$tg   = self::target( $it );
 		$col  = self::s( FLXB_Track::column_of( $it ) );
 		$pay  = self::s( $it['pay_status'] ?? '' );
+		$paid = in_array( $pay, FLXB_Donations::PAID, true );
 		return array(
 			'databaseId'     => self::i( $it['id'] ?? 0 ),
 			'code'           => self::s( $it['code'] ?? '' ),
@@ -845,7 +846,7 @@ final class FLXB_Admin_Track_Service {
 			'donor'          => self::s( $it['donor_name'] ?? '' ),
 			'donationId'     => self::i( $it['donation_id'] ?? 0 ),
 			'amount'         => self::money( $it ),
-			'pay'            => in_array( $col, array( 'pre', 'paid' ), true ) ? self::pay( $pay ) : null,
+			'pay'            => ( ! $paid || in_array( $col, array( 'pre', 'paid' ), true ) ) ? self::pay( $pay ) : null,
 			'place'          => self::s( $it['place_name'] ?? '' ),
 			'typeId'         => self::i( $it['type_id'] ?? 0 ),
 			'cost'           => '' !== self::s( $it['cost_currency'] ?? '' ) ? self::price_text( (float) self::s( $it['cost'] ?? '0' ), self::s( $it['cost_currency'] ?? '' ) ) : '',
@@ -985,8 +986,12 @@ final class FLXB_Admin_Track_Service {
 			return array();
 		}
 		if ( $b > $a ) {
-			// Not paid yet: the item leaves this column only when the payment comes in (the payment system).
-			return 'pre' === $from ? null : array_slice( array( 'pay', 'approve', 'assign', 'done', 'close' ), $a, $b - $a );
+			if ( 'pre' === $from ) {
+				// Payment comes from the payment system (cannot drop into "paid"),
+				// but staff can move an unpaid item directly forward (approved, sent, delivered, closed).
+				return 'paid' === $to ? null : array_slice( array( 'approve', 'assign', 'done', 'close' ), 0, $b - 1 );
+			}
+			return array_slice( array( 'pay', 'approve', 'assign', 'done', 'close' ), $a, $b - $a );
 		}
 		/* Back: closed → delivered (reopen), sent → approved (revoke), approved → waiting (reset). */
 		$back = array(

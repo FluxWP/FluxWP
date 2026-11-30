@@ -566,5 +566,6 @@
  "Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.": "إضافة أنواع وفئات جاهزة يمكنك تحريرها. تبدأ الأنواع التي يكون سعر العينة فيها 0 في الإغلاق حتى تقوم بتعيين أسعارها.",
  "Sample set": "مجموعة العينات",
  "Load": "تحميل",
- "Open in new page": "فتح في صفحة جديدة"
+ "Open in new page": "فتح في صفحة جديدة",
+ "Payment not received yet.": "لم يتم استلام الدفعة بعد."
 }

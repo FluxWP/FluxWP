@@ -69,8 +69,12 @@ export function path(from: Col, to: Col): string[] | null {
   const a = COLUMNS.indexOf(from);
   const b = COLUMNS.indexOf(to);
   if (a === b) return [];
-  // Not paid yet: the item leaves this column only when the payment comes in (the payment system, not the board).
-  if (b > a) return from === 'pre' ? null : ['pay', 'approve', 'assign', 'done', 'close'].slice(a, b);
+  if (b > a) {
+    // Payment comes from the payment system (cannot drop into "paid"),
+    // but staff can move an unpaid item directly forward to approved / sent / delivered / closed.
+    if (from === 'pre') return to === 'paid' ? null : ['approve', 'assign', 'done', 'close'].slice(0, b - 1);
+    return ['pay', 'approve', 'assign', 'done', 'close'].slice(a, b);
+  }
   const back: Record<string, string[]> = {
     'closed>delivered': ['reopen'],
     'sent>approved': ['revoke'],
@@ -147,21 +151,44 @@ function useNarrow(el: HTMLElement | null): boolean {
   return n;
 }
 
+const px = (v: string): number => parseFloat(v) || 0;
+
+/**
+ * Room the page keeps under `el`: in-flow content laid out below it (a footer) plus the bottom padding,
+ * borders and margins of its ancestors. It never depends on `el`'s own height, so setting the height
+ * cannot feed back into the next measurement (a min-height wrapper used to make the board shrink step
+ * by step on every resize observation).
+ */
+function spaceBelow(el: HTMLElement): number {
+  let s = 0;
+  let n: HTMLElement = el;
+  while (n.parentElement && n !== document.body) {
+    const bottom = n.getBoundingClientRect().bottom;
+    s += px(getComputedStyle(n).marginBottom);
+    for (let sib = n.nextElementSibling; sib; sib = sib.nextElementSibling) {
+      const c = getComputedStyle(sib);
+      if (c.display === 'none' || c.position === 'absolute' || c.position === 'fixed') continue;
+      const r = sib.getBoundingClientRect();
+      if (r.height <= 0 || r.top < bottom - 1) continue; // beside it (a sidebar), not below
+      s += r.height + px(c.marginTop) + px(c.marginBottom);
+    }
+    const p = n.parentElement;
+    const pc = getComputedStyle(p);
+    s += px(pc.paddingBottom) + px(pc.borderBottomWidth);
+    n = p;
+  }
+  return s;
+}
+
 /** Height that fills the window below `el` (the board does not make the page scroll); null before measuring. */
 function useFill(el: HTMLElement | null, deps: unknown[]): number | null {
   const [h, setH] = useState<number | null>(null);
-  const below = useRef(4);
   useLayoutEffect(() => {
     if (!el) return;
     const calc = () => {
       const top = el.getBoundingClientRect().top + window.scrollY;
-      // Once the board has its height: whatever still makes the page scroll (screen padding, a footer) is
-      // room the page needs below the board, so the board gives it up.
-      if (el.style.height) {
-        const over = document.documentElement.scrollHeight - window.innerHeight;
-        if (over > 0) below.current += over;
-      }
-      setH(Math.max(380, Math.floor(window.innerHeight - top - below.current)));
+      const next = Math.max(380, Math.floor(window.innerHeight - top - spaceBelow(el) - 4));
+      setH((prev) => (prev !== null && Math.abs(prev - next) < 2 ? prev : next));
     };
     calc();
     window.addEventListener('resize', calc);
@@ -425,7 +452,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
   const next = (c: Card): { label: string; run: () => void } | null => {
     if (!can) return null;
     const col = c.column as Col;
-    if (col === 'paid') return { label: label('approve'), run: () => setMove({ ids: carry(c.databaseId), to: 'approved' }) };
+    if (col === 'pre' || col === 'paid') return { label: label('approve'), run: () => setMove({ ids: carry(c.databaseId), to: 'approved' }) };
     if (col === 'approved') return { label: label('assign'), run: () => setMove({ ids: carry(c.databaseId), to: 'sent' }) };
     if (col === 'sent') return { label: label('done'), run: () => setMove({ ids: carry(c.databaseId), to: 'delivered' }) };
     if (col === 'delivered' && c.status === 'done') return { label: label('delivered'), run: () => ap.mutate({ input: { ids: carry(c.databaseId), step: 'delivered', place: '', note: '' } }) };
@@ -774,7 +801,7 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
             <span className="flxdn-pill flxdn-pill--failed">⚠ {t('No proxy consent')}</span>
           )
         ) : null}
-        {x.pay && col === 'pre' ? <span className={'flxdn-pill flxdn-pill--' + x.pay.tone}>{x.pay.label}</span> : null}
+        {x.pay && (col === 'pre' || (col !== 'paid' && x.pay.tone !== 'ok')) ? <span className={'flxdn-pill flxdn-pill--' + x.pay.tone}>{x.pay.label}</span> : null}
         {col !== 'closed' ? <Timer since={x.since} skew={skew} late={!!x.late} /> : null}
         {x.target.date ? (
           <span className={'flxdn-pill ' + (x.target.state === 'late' ? 'flxdn-pill--failed' : x.target.state === 'window' ? 'flxdn-pill--pending' : 'flxdn-pill--muted')}>

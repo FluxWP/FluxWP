@@ -611,10 +611,6 @@ final class FLXB_Track {
 						$no = 'pending' === $st ? __( 'approve it first', 'flx-donate' ) : __( 'already completed or canceled', 'flx-donate' );
 						break;
 					}
-					if ( empty( $o['force_paid'] ) && ! self::paid( $it ) ) {
-						$no = __( 'payment not received', 'flx-donate' );
-						break;
-					}
 					if ( empty( $o['force_paid'] ) && self::consent_lock() && self::consent_missing( $it ) ) {
 						$no = __( 'proxy consent missing', 'flx-donate' );
 						break;

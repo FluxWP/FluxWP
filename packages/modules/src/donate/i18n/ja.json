@@ -561,5 +561,6 @@
  "Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.": "編集可能な既製のタイプとカテゴリを追加します。サンプル価格が 0 のタイプは、価格が設定されるまでクローズ状態になります。",
  "Sample set": "サンプル セット",
  "Load": "ロード",
- "Open in new page": "新しいページで開く"
+ "Open in new page": "新しいページで開く",
+ "Payment not received yet.": "支払いはまだ受け取っていません。"
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.11
+- Gömülü Flux Donate modülü güncellendi (ödemesiz takip kayıtlarının taşınması, pano sütunlarının tam yükseklikte sabit kalması).
+
 ## 1.11.10
 - Gömülü Flux Donate modülü güncellendi (takip detay yan paneli).
 

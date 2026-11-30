@@ -564,5 +564,6 @@
  "Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.": "添加您可以编辑的现成类型和类别。样本价格为 0 的类型开始关闭,直到您设置其价格。",
  "Sample set": "样本集",
  "Load": "负载",
- "Open in new page": "在新页面打开"
+ "Open in new page": "在新页面打开",
+ "Payment not received yet.": "尚未收到付款。"
 }
