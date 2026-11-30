@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.63.2
+- **Onay özetinde doğrudan akış ve ödeyecek kişi telefonu**: Adet belirtilmediyse asistan artık "kaç kurban / kaç adet?" diye sormadan 1 adet varsayar; kişi (veya kişi kartı) ve tür belliyse ek soru sormadan doğrudan onay özetini sunar. Onay özetinde (`flxc_bot_order_summary`) dua metninden önce `Kimin adına` ve `Ödeyecek kişi` (isim + telefon) birlikte gösterilir.
+
 ## 1.63.1
 - **Çağrı merkezi giden mesajları ve geçmiş senkronu**: Telefondan / WhatsApp Web'den gönderilen `deviceSentMessage` (ve `associatedChildMessage`) sarmalayıcıları artık açılıyor; `deviceSentMessage.destinationJid` de JID çözümlemesine eklendi. Ayrıca `remoteJidAlt` takma ad olarak kaydediliyor ve geçmiş içe aktarmada aynı kişi için `@lid` / `@s.whatsapp.net` birleşiminde `hist.done` erken kapanmıyor.
 - **Web arayüzünde kişi kartları (vCard)**: `FlxChatMessage` GraphQL şemasına ve istemcisine `vcardPhone` ile `vcards` alanları eklendi; tekli ve çoklu kişi kartları (`contactMessage` / `contactsArrayMessage`) isim, telefon ve "Mesaj gönder" düğmesiyle görünür.
