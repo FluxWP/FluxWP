@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.64.2
+- **Genel ve güncel benchmark senaryoları (`includes/bench-default.php`, `includes/bench.php`)**:
+  - Yeşil Türkiye'ye özel eski ölçütler (selamlamada kurum adı/yönlendirme zorunluluğu, sabit "fidan/dikim/sertifika" ifadeleri, liste dışı tür olarak "kurban" örneği) kaldırıldı; tüm senaryolar güncel bot kuralları ve çok seçenekli bağış türleriyle (ör. kurban) uyumlu hâle getirildi.
+  - Fiyat/bağış sorularında yalnız `send_price_list` değil `donation_options` çağrısı da geçerli sayılıyor.
+  - `{tur}` yer tutucusu çok seçenekli türlerde ilk seçenek etiketini de içerir (ör. `nafile küçükbaş kurban`), böylece bağış akışı senaryoları niyet sorusunda takılmaz.
+  - Personel senaryoları (`p4`, `p7`) varsayılan `send_to_donor=false` davranışıyla uyumlu hâle getirildi.
+
 ## 1.64.1
 - Test sohbeti mesaj kutusundaki `Write as {r}…` yer tutucusu Türkçeleştirildi (`{r} gibi yazın…`).
 
