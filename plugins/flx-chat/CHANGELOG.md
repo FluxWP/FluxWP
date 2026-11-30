@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.64.0
+- **Rol bazlı araçlar, talimatlar ve Studio eklenti altyapısı**: Eklentiler artık `flxc_bot_role_tools` ve `flxc_bot_role_prompt` ile yalnız ilgili role özel araç/talimat ekleyebilir; `flxc_bot_tool_call` yanıtında `_state`, `_after` ve `_files` ile durum güncelleyebilir, sistem mesajı veya indirilebilir dosya (Excel/CSV/PDF) gönderebilir.
+- **Studio test verisi (seed) ve rol bazlı hızlı aksiyonlar**: `flxc_studio_seeds` / `flxc_studio_seed_run` (`/bot/seed`) ile test sohbetine tek tıkla örnek veri ve rol sekmeleri yüklenebilir; `flxc_studio_actions` ile aktif role özel hazır aksiyon düğmeleri sohbet kutusunun üstünde görünür; `flxc_bot_sandbox_out` artık hedef rol (`$role`) destekler.
+
 ## 1.63.4
 - **Token optimizasyonu — özet, dua ve vekâlet metni sistemden gönderilir (`includes/bot.php`, `includes/staff.php`)**: `set_order` ve `staff_create_donation(confirmed=false)` tam onay özetini (Kimin adına, Ödeyecek kişi isim/telefon, Dua metni ve Vekâlet metni) artık doğrudan `$ctx['after']` ile sistem mesajı olarak gönderir; modele yalnız tek satırlık `flxc_bot_order_brief()` döner. Sistem talimatındaki `Seçili bağış` satırı da artık her turda dua/vekâlet metnini tekrarlamadan tek satırlık özeti kullanır.
 

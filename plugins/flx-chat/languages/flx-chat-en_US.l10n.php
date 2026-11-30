@@ -3337,5 +3337,7 @@ return array(
   'None · custom person' => 'None · custom person',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.',
   'Send sample contact card' => 'Send sample contact card',
+  'Test data' => 'Test data',
+  'Sample test data loaded.' => 'Sample test data loaded.',
  ),
 );

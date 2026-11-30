@@ -322,6 +322,15 @@ html.flxa-dark .flxbb-pct.is-mid { color: #f0c24b; }
 .flxbs-vcard > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .flxbs-vcard b { font-size: 13px; }
 .flxbs-vcard small { font-size: 11.5px; opacity: .8; }
+.flxbs-qacts { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 8px; }
+.flxbs-qacts[hidden] { display: none; }
+.flxbs-qact { border: 1px solid var(--ln); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; transition: border-color .12s, background .12s; }
+.flxbs-qact:hover { border-color: var(--a, #00a884); background: var(--bg2, rgba(127,127,127,.1)); }
+.flxbs-seeds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.flxbs-seed-btn { font-size: 12.5px; padding: 6px 10px; }
+.flxbs-dl-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.flxbs-dl { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--ln); background: var(--card, #fff); color: inherit; text-decoration: none; font-size: 12.5px; font-weight: 600; }
+.flxbs-dl:hover { border-color: var(--a, #00a884); }
 .flxbs-tool-chip { border: 1px solid var(--ln); background: var(--bg); color: var(--mu); border-radius: 999px; padding: 1px 8px; margin: 2px 4px 0 0; font: inherit; font-size: 11.5px; cursor: pointer; }
 .flxbs-tool-chip:hover { color: var(--ink); border-color: var(--a, #00a884); }
 .flxbs-tool-chip.is-bad { color: #d93025; }

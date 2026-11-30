@@ -3330,5 +3330,7 @@ return array(
   'None · custom person' => 'لا أحد · شخص مخصص',
   'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'إذا اخترت شخصًا فسيُستخدم دوره واسمه وهاتفه. وإلا فاختر أي دور وأدخل أي اسم وهاتف.',
   'Send sample contact card' => 'إرسال بطاقة جهة اتصال تجريبية',
+  'Test data' => 'بيانات الاختبار',
+  'Sample test data loaded.' => 'تم تحميل بيانات الاختبار.',
  ),
 );
