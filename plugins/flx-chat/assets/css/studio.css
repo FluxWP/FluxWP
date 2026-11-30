@@ -309,6 +309,19 @@ html.flxa-dark .flxbb-pct.is-mid { color: #f0c24b; }
 .flxbs-att-doc b { flex: 0 0 auto; font-size: 11px; padding: 2px 5px; border-radius: 4px; background: #d93025; color: #fff; }
 .flxbs-att-doc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flxbs-att-x { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; }
+.flxbs-cmenu-wrap { position: relative; flex: 0 0 auto; }
+.flxbs-cmenu { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 30; min-width: 220px; padding: 6px; border-radius: 10px; background: var(--card, #fff); border: 1px solid var(--ln); box-shadow: 0 10px 28px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 2px; }
+.flxbs-cmenu[hidden] { display: none; }
+.flxbs-cmenu-hd { font-size: 11px; font-weight: 600; color: var(--mu); padding: 4px 8px 6px; }
+.flxbs-cmenu-it { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.flxbs-cmenu-it:hover { background: var(--bg2, rgba(127,127,127,.12)); }
+.flxbs-cmenu-it b { font-size: 13px; font-weight: 600; }
+.flxbs-cmenu-it small { font-size: 11.5px; color: var(--mu); }
+.flxbs-vcard { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.06); margin-bottom: 4px; }
+.flxbs-vcard-ic { width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.12); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex: 0 0 auto; }
+.flxbs-vcard > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.flxbs-vcard b { font-size: 13px; }
+.flxbs-vcard small { font-size: 11.5px; opacity: .8; }
 .flxbs-tool-chip { border: 1px solid var(--ln); background: var(--bg); color: var(--mu); border-radius: 999px; padding: 1px 8px; margin: 2px 4px 0 0; font: inherit; font-size: 11.5px; cursor: pointer; }
 .flxbs-tool-chip:hover { color: var(--ink); border-color: var(--a, #00a884); }
 .flxbs-tool-chip.is-bad { color: #d93025; }

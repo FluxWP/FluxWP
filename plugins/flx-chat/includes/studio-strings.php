@@ -437,6 +437,8 @@ function flxc_studio_strings() {
 		'Ana kişi' => __( 'Main person', 'flx-chat' ),
 		'Zamanlanmış otomasyonları oynatır' => __( 'Plays scheduled automations', 'flx-chat' ),
 		'Kayıtlı kişi' => __( 'Registered person', 'flx-chat' ),
+		'Kişi kartı' => __( 'Contact card', 'flx-chat' ),
+		'Örnek kişi kartı gönder' => __( 'Send sample contact card', 'flx-chat' ),
 		'Seçilmedi · rastgele kişi' => __( 'None · custom person', 'flx-chat' ),
 		'Kişi seçerseniz rolü, ismi ve telefonu ondan gelir. Seçmezseniz istediğiniz rolü seçip herhangi bir isim ve telefon girin.' => __( 'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.', 'flx-chat' ),
 		'İsim' => __( 'Name', 'flx-chat' ),

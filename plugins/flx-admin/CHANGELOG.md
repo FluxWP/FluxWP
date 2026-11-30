@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.12
+- Gömülü Flux Chat modülü güncellendi (web sohbetinde kişi kartı / vCard görünümü).
+
 ## 1.11.11
 - Gömülü Flux Donate modülü güncellendi (ödemesiz takip kayıtlarının taşınması, pano sütunlarının tam yükseklikte sabit kalması).
 

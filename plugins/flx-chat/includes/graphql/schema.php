@@ -307,6 +307,18 @@ function flxc_gql_message( array $js ): array {
 			'kind'  => FLXC_Val::str(( $js['origin']['kind'] ?? '' )),
 		) : null,
 		'media'        => $media,
+		'vcardPhone'   => FLXC_Val::str( ( $js['vcardPhone'] ?? '' ) ),
+		'vcards'       => isset( $js['vcards'] ) && is_array( $js['vcards'] ) ? array_values(
+			array_map(
+				function ( $c ) {
+					return array(
+						'name'  => FLXC_Val::str( ( is_array( $c ) ? ( $c['name'] ?? '' ) : '' ) ),
+						'phone' => FLXC_Val::str( ( is_array( $c ) ? ( $c['phone'] ?? '' ) : '' ) ),
+					);
+				},
+				$js['vcards']
+			)
+		) : array(),
 		'quoted'       => isset( $js['quoted'] ) && is_array( $js['quoted'] ) ? array(
 			'databaseId' => FLXC_Val::int(( $js['quoted']['id'] ?? 0 )),
 			'dir'        => FLXC_Val::str(( $js['quoted']['dir'] ?? 'in' )),
@@ -507,6 +519,17 @@ flx_gql_type(
 );
 
 flx_gql_type(
+	'FlxChatContactCard',
+	array(
+		'description' => __( 'Shared contact card.', 'flx-chat' ),
+		'fields'      => array(
+			'name'  => array( 'type' => 'String!', 'description' => __( 'Contact display name.', 'flx-chat' ) ),
+			'phone' => array( 'type' => 'String!', 'description' => __( 'Normalized phone digits. Empty when none.', 'flx-chat' ) ),
+		),
+	)
+);
+
+flx_gql_type(
 	'FlxChatMessage',
 	array(
 		'description' => __( 'One line. The parent query already checked the chat.', 'flx-chat' ),
@@ -538,6 +561,8 @@ flx_gql_type(
 			'rcheck'              => array( 'type' => 'FlxChatRcheck', 'description' => __( 'AI receipt check. Null when none.', 'flx-chat' ) ),
 			'origin'              => array( 'type' => 'FlxChatOrigin', 'description' => __( 'Campaign origin. Null when the line was typed here.', 'flx-chat' ) ),
 			'media'               => array( 'type' => 'FlxChatMedia', 'description' => __( 'File. Null for text. Resolved for this viewer.', 'flx-chat' ) ),
+			'vcardPhone'          => array( 'type' => 'String!', 'description' => __( 'First contact card phone. Empty when none.', 'flx-chat' ) ),
+			'vcards'              => array( 'type' => '[FlxChatContactCard!]!', 'description' => __( 'Shared contact cards. Empty when none.', 'flx-chat' ) ),
 			'quoted'              => array( 'type' => 'FlxChatQuoted', 'description' => __( 'Quoted line. Null when none.', 'flx-chat' ) ),
 		),
 	)

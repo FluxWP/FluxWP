@@ -197,6 +197,14 @@ type FlxChatConnection {
   totalCount: Int
 }
 
+"""Shared contact card."""
+type FlxChatContactCard {
+  """Contact display name."""
+  name: String!
+  """Normalized phone digits. Empty when none."""
+  phone: String!
+}
+
 """Input for the flxChatCreate mutation."""
 input FlxChatCreateInput {
   """Refuse when the number is not on WhatsApp."""
@@ -545,6 +553,10 @@ type FlxChatMessage {
   ts: String!
   """Provider type. A voice note is audio with media.ptt."""
   type: String!
+  """First contact card phone. Empty when none."""
+  vcardPhone: String!
+  """Shared contact cards. Empty when none."""
+  vcards: [FlxChatContactCard!]!
   """Provider id. Empty when none."""
   wa: String!
 }

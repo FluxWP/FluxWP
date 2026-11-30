@@ -78,6 +78,8 @@ type GMsg = {
   media: { ptt: boolean; ready: boolean; secs: number; file: { url: string | null; name: string; mime: string; size: number } } | null;
   quoted: { databaseId: number; dir: string; type: string; body: string; author: string } | null;
   reactions: { side: string; emoji: string }[];
+  vcardPhone?: string;
+  vcards?: { name: string; phone: string }[];
 };
 
 const connOf = (c: GConn): FlxcConnection => ({ id: c.id, label: c.label, color: c.color, state: c.state, at: 0 });
@@ -102,6 +104,8 @@ function msgOf(m: GMsg): FlxcMessage {
     id: m.databaseId, chat: m.chatId, wa: '', dir: low(m.dir) as FlxcDir, type: m.type as FlxcMsgType, body: m.body,
     status: (m.status ? low(m.status) : '') as FlxcStatus, error: m.error, user: m.author, userId: m.authorId, source: m.source,
     ts: num(m.ts), rev: num(m.rev), react, edited: m.edited, sender: m.sender, deleted: m.deleted || undefined,
+    vcardPhone: m.vcardPhone || undefined,
+    vcards: m.vcards && m.vcards.length ? m.vcards : undefined,
     media: m.media ? { url: m.media.file.url ?? '', mime: m.media.file.mime, name: m.media.file.name, size: m.media.file.size, ready: m.media.ready, ptt: m.media.ptt, secs: m.media.secs, w: 0, h: 0, thumb: '' } : undefined,
     quoted: m.quoted ? { id: m.quoted.databaseId, dir: low(m.quoted.dir) as FlxcDir, type: m.quoted.type as FlxcMsgType, body: m.quoted.body, user: m.quoted.author } : undefined,
   };

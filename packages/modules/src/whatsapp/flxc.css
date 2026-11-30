@@ -392,6 +392,8 @@
 #flxc-app .flxc-loc-map { width: 64px; height: 64px; border-radius: 6px; background: linear-gradient(135deg, #cde8d1, #a9d7f5); color: var(--flxc-danger); display: flex; align-items: center; justify-content: center; flex: none; }
 #flxc-app .flxc-loc span:last-child, #flxc-app .flxc-vcard > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; }
 #flxc-app .flxc-loc small, #flxc-app .flxc-vcard small { color: var(--flxc-muted); font-size: 12px; }
+#flxc-app .flxc-vcards { display: flex; flex-direction: column; gap: 6px; }
+#flxc-app .flxc-vcards .flxc-vcard + .flxc-vcard { border-top: 1px solid var(--flxc-line); padding-top: 8px; }
 #flxc-app .flxc-vcard { display: flex; align-items: center; gap: 10px; min-width: 220px; padding: 4px 0 6px; flex-wrap: wrap; }
 #flxc-app .flxc-vcard .flxc-link { width: 100%; text-align: center; border-top: 1px solid var(--flxc-line); padding-top: 8px; margin-top: 4px; }
 

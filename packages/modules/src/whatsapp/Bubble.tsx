@@ -251,22 +251,30 @@ function Content({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
       );
       break;
     }
-    case 'contact':
+    case 'contact': {
+      const cards = m.vcards && m.vcards.length
+        ? m.vcards
+        : [{ name: m.body || '', phone: m.vcardPhone || '' }];
       body = (
-        <div className="flxc-vcard">
-          <span className="flxc-av flxc-av-sm" style={{ background: '#8696a0' }}><I n="person" /></span>
-          <span>
-            <strong>{m.body || L('Kişi kartı')}</strong>
-            {m.vcardPhone && <small>+{m.vcardPhone}</small>}
-          </span>
-          {m.vcardPhone && a.openChatWith && (
-            <button type="button" className="flxc-link" onClick={() => a.openChatWith!(m.vcardPhone!, m.body)}>
-              {L('Mesaj gönder')}
-            </button>
-          )}
+        <div className="flxc-vcards">
+          {cards.map((c, idx) => (
+            <div className="flxc-vcard" key={idx}>
+              <span className="flxc-av flxc-av-sm" style={{ background: '#8696a0' }}><I n="person" /></span>
+              <span>
+                <strong>{c.name || L('Kişi kartı')}</strong>
+                {c.phone && <small>+{c.phone.replace(/^\+/, '')}</small>}
+              </span>
+              {c.phone && a.openChatWith && (
+                <button type="button" className="flxc-link" onClick={() => a.openChatWith!(c.phone, c.name || m.body)}>
+                  {L('Mesaj gönder')}
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       );
       break;
+    }
     case 'unknown':
     case 'poll':
       body = <span className="flxc-deleted"><I n="warn" />{L('Bu mesaj türü burada gösterilemiyor. Telefondan bakın.')}</span>;
