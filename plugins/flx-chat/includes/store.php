@@ -41,7 +41,7 @@ function flxc_remember_alias( $chat, $jid ) {
 		return;
 	}
 	$list[]       = $jid;
-	$meta['jids'] = array_values( array_slice( $list, -5 ) );
+	$meta['jids'] = array_values( array_slice( $list, -10 ) );
 	flxc_update_chat( (int) $chat['id'], array( 'meta' => flxc_json( $meta ) ) );
 }
 
@@ -51,22 +51,397 @@ function flxc_find_chat_by_phone( $conn, $phone ) {
 }
 
 /**
- * @lid sohbetine gerçek telefon numarasını yazar. Numarayla ayrı sohbet zaten varsa dokunmaz.
+ * Sohbetin numarası WhatsApp tarafından gizlenmiş mi (@lid ve gerçek numarası yok).
+ */
+function flxc_is_hidden_lid_chat( $chat ) {
+	if ( ! is_array( $chat ) ) {
+		return false;
+	}
+	$jid = (string) ( $chat['jid'] ?? '' );
+	if ( '@lid' !== substr( $jid, -4 ) ) {
+		return false;
+	}
+	$cp = (string) ( $chat['phone'] ?? '' );
+	return '' === $cp || flxc_lid_digits( $jid ) === $cp;
+}
+
+/**
+ * Kişi hafızasını bir sohbet kimliğinden diğerine taşır (numara öğrenilince ya da sohbet birleşince).
+ */
+function flxc_mem_migrate( array $from_chat, array $to_chat ) {
+	global $wpdb;
+	$t       = flxc_table( 'memory' );
+	$from_id = (int) ( $from_chat['id'] ?? 0 );
+	$to_id   = (int) ( $to_chat['id'] ?? 0 );
+	if ( ! $from_id || ! $to_id ) {
+		return;
+	}
+	$from_who = function_exists( 'flxc_mem_who' )
+		? flxc_mem_who( $from_chat )
+		: ( '' !== (string) ( $from_chat['phone'] ?? '' ) ? 'p:' . $from_chat['phone'] : 'c:' . $from_id );
+	$to_who   = function_exists( 'flxc_mem_who' )
+		? flxc_mem_who( $to_chat )
+		: ( '' !== (string) ( $to_chat['phone'] ?? '' ) ? 'p:' . $to_chat['phone'] : 'c:' . $to_id );
+
+	if ( $from_who === $to_who ) {
+		if ( $from_id !== $to_id ) {
+			$wpdb->update( $t, array( 'chat_id' => $to_id ), array( 'chat_id' => $from_id ) );
+		}
+		return;
+	}
+
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE chat_id = %d OR who = %s", $from_id, $from_who ), ARRAY_A );
+	foreach ( $rows as $row ) {
+		$rid = (int) $row['id'];
+		if ( 'fact' === (string) $row['kind'] ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$dup = $wpdb->get_row( $wpdb->prepare( "SELECT id, updated_at FROM $t WHERE who = %s AND kind = 'fact' AND k = %s AND id <> %d LIMIT 1", $to_who, (string) $row['k'], $rid ), ARRAY_A );
+			if ( $dup ) {
+				if ( (int) $row['updated_at'] > (int) $dup['updated_at'] ) {
+					$wpdb->delete( $t, array( 'id' => (int) $dup['id'] ) );
+					$wpdb->update( $t, array( 'who' => $to_who, 'chat_id' => $to_id ), array( 'id' => $rid ) );
+				} else {
+					$wpdb->delete( $t, array( 'id' => $rid ) );
+				}
+				continue;
+			}
+		}
+		$wpdb->update( $t, array( 'who' => $to_who, 'chat_id' => $to_id ), array( 'id' => $rid ) );
+	}
+}
+
+/**
+ * İki bireysel sohbeti tek sohbette birleştirir (ör. @lid gizli numara sohbeti + telefon sohbeti).
+ * Mesajlar, ek kayıtlar, kişi hafızası ve @lid takma adları kalan sohbete taşınır; yinelenen sohbet silinir.
+ *
+ * @param int $source_id Kaynak sohbet.
+ * @param int $target_id Hedef sohbet.
+ * @param int $user_id   İşlemi yapan kullanıcı (0: sistem).
+ * @return array<string,mixed>|WP_Error birleşen sohbet satırı
+ */
+function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
+	global $wpdb;
+	$source_id = (int) $source_id;
+	$target_id = (int) $target_id;
+	if ( $source_id < 1 || $target_id < 1 || $source_id === $target_id ) {
+		return new WP_Error( 'flxc_merge_same', __( 'Please select a different chat to merge.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+	$src = flxc_get_chat( $source_id );
+	$dst = flxc_get_chat( $target_id );
+	if ( ! is_array( $src ) || ! is_array( $dst ) ) {
+		return new WP_Error( 'flxc_not_found', __( 'Chat not found.', 'flx-chat' ), array( 'status' => 404 ) );
+	}
+	if ( (string) $src['conn'] !== (string) $dst['conn'] ) {
+		return new WP_Error( 'flxc_merge_conn', __( 'Only chats on the same connection can be merged.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+	if ( flxc_is_virtual_conn( (string) $src['conn'] ) || flxc_is_group_jid( (string) $src['jid'] ) || flxc_is_group_jid( (string) $dst['jid'] ) ) {
+		return new WP_Error( 'flxc_merge_unsupported', __( 'Group or site chats cannot be merged.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+
+	$src_hidden = flxc_is_hidden_lid_chat( $src );
+	$dst_hidden = flxc_is_hidden_lid_chat( $dst );
+	$src_phone  = $src_hidden ? '' : (string) $src['phone'];
+	$dst_phone  = $dst_hidden ? '' : (string) $dst['phone'];
+	if ( '' !== $src_phone && '' !== $dst_phone && $src_phone !== $dst_phone ) {
+		return new WP_Error( 'flxc_merge_phones', __( 'Chats with two different phone numbers cannot be merged.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+
+	// Gerçek numaralı (veya @s.whatsapp.net) sohbet her zaman kalsın; @lid olan onun içine taşınsın.
+	$src_is_lid = '@lid' === substr( (string) $src['jid'], -4 );
+	$dst_is_lid = '@lid' === substr( (string) $dst['jid'], -4 );
+	if ( ( $dst_hidden && ! $src_hidden ) || ( $dst_is_lid && ! $src_is_lid ) ) {
+		$tmp = $src;
+		$src = $dst;
+		$dst = $tmp;
+	}
+
+	$src_id    = (int) $src['id'];
+	$dst_id    = (int) $dst['id'];
+	$dst_phone = flxc_is_hidden_lid_chat( $dst ) ? '' : (string) $dst['phone'];
+	if ( '' === $dst_phone && ! flxc_is_hidden_lid_chat( $src ) && '' !== (string) $src['phone'] ) {
+		$dst_phone = (string) $src['phone'];
+	}
+
+	$t_chats = flxc_table( 'chats' );
+	$t_msgs  = flxc_table( 'messages' );
+	$t_rec   = flxc_table( 'receipts' );
+	$t_dek   = flxc_table( 'dekonts' );
+	$t_blk   = flxc_table( 'blocklist' );
+	$rev     = flxc_rev();
+
+	// Aynı wa_id iki sohbette de varsa yinelenen mesajı silmeden önce referanslarını hedefteki mesaja çevir.
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$dups = (array) $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT s.id AS src_mid, d.id AS dst_mid FROM $t_msgs s INNER JOIN $t_msgs d ON d.chat_id = %d AND d.wa_id = s.wa_id WHERE s.chat_id = %d AND s.wa_id <> ''",
+			$dst_id,
+			$src_id
+		),
+		ARRAY_A
+	);
+	foreach ( $dups as $dup ) {
+		$smid = (int) $dup['src_mid'];
+		$dmid = (int) $dup['dst_mid'];
+		if ( $smid && $dmid && $smid !== $dmid ) {
+			$wpdb->update( $t_rec, array( 'message_id' => $dmid ), array( 'message_id' => $smid ) );
+			$wpdb->update( $t_dek, array( 'message_id' => $dmid ), array( 'message_id' => $smid ) );
+			$wpdb->update( $t_msgs, array( 'quoted_id' => $dmid ), array( 'quoted_id' => $smid ) );
+			$wpdb->delete( $t_msgs, array( 'id' => $smid ) );
+		}
+	}
+
+	// Kalan mesajları ve bağlı tüm tabloları hedef sohbete taşı.
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$wpdb->query( $wpdb->prepare( "UPDATE $t_msgs SET chat_id = %d, rev = %d WHERE chat_id = %d", $dst_id, $rev, $src_id ) );
+	foreach ( array( 'receipts', 'jobs', 'reminders', 'blocklist', 'dekonts', 'contact_log' ) as $tbl ) {
+		$wpdb->update( flxc_table( $tbl ), array( 'chat_id' => $dst_id ), array( 'chat_id' => $src_id ) );
+	}
+	if ( '' !== $dst_phone ) {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( "UPDATE $t_blk SET phone = %s WHERE chat_id = %d AND phone = ''", $dst_phone, $dst_id ) );
+		if ( function_exists( 'flxc_block_index' ) ) {
+			flxc_block_index( true );
+		}
+	}
+
+	// Meta (özellikle @lid takma adları, personel bağlantısı, asistan durumu) birleştir.
+	$src_meta = flxc_decode( $src['meta'] ?? '' );
+	$dst_meta = flxc_decode( $dst['meta'] ?? '' );
+	$jids     = array_merge(
+		(array) ( $dst_meta['jids'] ?? array() ),
+		array( (string) $src['jid'] ),
+		(array) ( $src_meta['jids'] ?? array() )
+	);
+	$jids = array_values(
+		array_unique(
+			array_filter(
+				array_map( 'strval', $jids ),
+				static function ( $j ) use ( $dst ) {
+					return '' !== $j && $j !== (string) $dst['jid'] && false !== strpos( $j, '@' );
+				}
+			)
+		)
+	);
+	if ( $jids ) {
+		$dst_meta['jids'] = array_values( array_slice( $jids, -10 ) );
+	}
+	if ( empty( $dst_meta['staff_user'] ) && ! empty( $src_meta['staff_user'] ) ) {
+		$dst_meta['staff_user'] = (int) $src_meta['staff_user'];
+	}
+	if ( empty( $dst_meta['blocked'] ) && ! empty( $src_meta['blocked'] ) ) {
+		$dst_meta['blocked'] = $src_meta['blocked'];
+	}
+	if ( isset( $src_meta['bot'] ) && is_array( $src_meta['bot'] ) ) {
+		$dbot = isset( $dst_meta['bot'] ) && is_array( $dst_meta['bot'] ) ? $dst_meta['bot'] : array();
+		if ( ! empty( $src_meta['bot']['ai'] ) ) {
+			$dbot['ai'] = 1;
+		}
+		foreach ( array( 'name', 'full', 'email', 'cur' ) as $bk ) {
+			if ( empty( $dbot[ $bk ] ) && ! empty( $src_meta['bot'][ $bk ] ) ) {
+				$dbot[ $bk ] = $src_meta['bot'][ $bk ];
+			}
+		}
+		if ( $dbot ) {
+			$dst_meta['bot'] = $dbot;
+		}
+	}
+
+	// Etiketler, notlar ve alanlar.
+	$labels = array_values(
+		array_unique(
+			array_filter(
+				array_merge(
+					'' === (string) $dst['labels'] ? array() : explode( ',', (string) $dst['labels'] ),
+					'' === (string) $src['labels'] ? array() : explode( ',', (string) $src['labels'] )
+				)
+			)
+		)
+	);
+	$dst_notes = trim( (string) $dst['notes'] );
+	$src_notes = trim( (string) $src['notes'] );
+	if ( '' === $dst_notes ) {
+		$notes = $src_notes;
+	} elseif ( '' === $src_notes || $src_notes === $dst_notes ) {
+		$notes = $dst_notes;
+	} else {
+		$notes = $dst_notes . "\n\n" . $src_notes;
+	}
+
+	// Birleşmiş mesajlardan son mesaj zamanlarını yeniden hesapla.
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$last_msg = $wpdb->get_row( $wpdb->prepare( "SELECT id, ts FROM $t_msgs WHERE chat_id = %d AND type <> 'reaction' ORDER BY ts DESC, id DESC LIMIT 1", $dst_id ), ARRAY_A );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$last_in  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(ts) FROM $t_msgs WHERE chat_id = %d AND direction = 'in'", $dst_id ) );
+
+	$created = (string) $dst['created_at'];
+	if ( '' !== (string) $src['created_at'] && ( '' === $created || (string) $src['created_at'] < $created ) ) {
+		$created = (string) $src['created_at'];
+	}
+
+	$upd = array(
+		'phone'        => $dst_phone,
+		'name'         => '' !== trim( (string) $dst['name'] ) ? (string) $dst['name'] : (string) $src['name'],
+		'push_name'    => '' !== trim( (string) $dst['push_name'] ) ? (string) $dst['push_name'] : (string) $src['push_name'],
+		'avatar'       => '' !== (string) $dst['avatar'] ? (string) $dst['avatar'] : (string) $src['avatar'],
+		'avatar_at'    => '' !== (string) $dst['avatar'] ? (int) $dst['avatar_at'] : (int) $src['avatar_at'],
+		'labels'       => implode( ',', $labels ),
+		'notes'        => $notes,
+		'assigned_to'  => (int) $dst['assigned_to'] ? (int) $dst['assigned_to'] : (int) $src['assigned_to'],
+		'pinned'       => ( (int) $dst['pinned'] || (int) $src['pinned'] ) ? 1 : 0,
+		'unread'       => (int) $dst['unread'] + (int) $src['unread'],
+		'status'       => ( 'open' === (string) $dst['status'] || 'open' === (string) $src['status'] ) ? 'open' : 'closed',
+		'last_msg_id'  => $last_msg ? (int) $last_msg['id'] : 0,
+		'last_ts'      => $last_msg ? (int) $last_msg['ts'] : max( (int) $dst['last_ts'], (int) $src['last_ts'] ),
+		'last_in_ts'   => max( $last_in, (int) $dst['last_in_ts'], (int) $src['last_in_ts'] ),
+		'last_auto_ts' => max( (int) $dst['last_auto_ts'], (int) $src['last_auto_ts'] ),
+		'mem_ts'       => max( (int) $dst['mem_ts'], (int) $src['mem_ts'] ),
+		'created_at'   => $created,
+		'meta'         => flxc_json( $dst_meta ),
+		'rev'          => flxc_rev(),
+	);
+
+	// Kişi hafızasını yeni hedef kimliğe taşı (phone güncellenmiş haliyle).
+	flxc_mem_migrate( $src, array_merge( $dst, array( 'phone' => $dst_phone ) ) );
+
+	$wpdb->update( $t_chats, $upd, array( 'id' => $dst_id ) );
+	$wpdb->delete( $t_chats, array( 'id' => $src_id ) );
+	flxc_realtime_ping();
+
+	$fresh = flxc_get_chat( $dst_id );
+	$by    = $user_id > 0
+		? array( 'source' => 'staff', 'user_id' => (int) $user_id )
+		: array( 'source' => 'system', 'user_id' => 0 );
+
+	if ( function_exists( 'flxc_clog_add' ) ) {
+		flxc_clog_add( $dst_id, 'merged', (string) $src['jid'], (string) $dst['jid'], array_merge( $by, array( 'note' => flxc_chat_title( $src ) ) ) );
+	}
+	if ( $fresh && function_exists( 'flxc_system_message' ) ) {
+		if ( $user_id > 0 ) {
+			/* translators: 1: manager name, 2: merged chat label */
+			$txt = sprintf( __( '%1$s merged hidden-number chat (%2$s) into this chat', 'flx-chat' ), flxc_user_name( (int) $user_id ), flxc_chat_title( $src ) );
+		} else {
+			/* translators: %s: merged chat label */
+			$txt = sprintf( __( 'Merged duplicate hidden-number chat (%s) into this chat', 'flx-chat' ), flxc_chat_title( $src ) );
+		}
+		flxc_system_message( $fresh, $txt, array( 'merged_from' => $src_id, 'merged_jid' => (string) $src['jid'] ) );
+	}
+	do_action( 'flxc_chats_merged', $dst_id, $src_id, $src );
+	$out = flxc_get_chat( $dst_id );
+	return is_array( $out ) ? $out : $dst;
+}
+
+/**
+ * Gizli numaralı (@lid) bir sohbete gerçek telefon numarası bağlar.
+ * Aynı bağlantıda bu numarayla sohbet zaten varsa iki sohbeti birleştirir; yoksa sohbetin JID/telefonunu günceller
+ * ve eski @lid kimliğini meta.jids içinde saklar (sonraki @lid mesajları bu sohbete düşer).
+ *
+ * @param array<string,mixed> $chat      Sohbet satırı.
+ * @param string              $raw_phone Girilen telefon numarası.
+ * @param int                 $user_id   İşlemi yapan kullanıcı (0: sistem).
+ * @return array<string,mixed>|WP_Error güncel (veya birleşmiş) sohbet satırı
+ */
+function flxc_link_chat_phone( array $chat, $raw_phone, $user_id = 0 ) {
+	global $wpdb;
+	$chat_id = (int) ( $chat['id'] ?? 0 );
+	$conn    = (string) ( $chat['conn'] ?? '' );
+	$old_jid = (string) ( $chat['jid'] ?? '' );
+	if ( ! $chat_id || flxc_is_virtual_conn( $conn ) || flxc_is_group_jid( $old_jid ) ) {
+		return new WP_Error( 'flxc_phone_unsupported', __( 'A phone number cannot be linked to this chat.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+	$is_lid = '@lid' === substr( $old_jid, -4 );
+	if ( ! $is_lid && '' !== (string) ( $chat['phone'] ?? '' ) ) {
+		return new WP_Error( 'flxc_has_phone', __( 'This chat already has a phone number.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+	$phone = flxc_normalize_phone( (string) $raw_phone );
+	if ( '' === $phone ) {
+		return new WP_Error( 'flxc_phone', __( 'Invalid phone number.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+
+	$new_jid  = $phone . '@s.whatsapp.net';
+	$existing = flxc_find_chat( $conn, $new_jid );
+	if ( ! $existing ) {
+		$existing = flxc_find_chat_by_phone( $conn, $phone );
+	}
+	if ( is_array( $existing ) && (int) $existing['id'] !== $chat_id ) {
+		$merged = flxc_merge_chats( $chat_id, (int) $existing['id'], $user_id );
+		if ( is_wp_error( $merged ) || ! is_array( $merged ) ) {
+			return $merged;
+		}
+		// Hedef sohbet de eski @lid JID'iyle kaldıysa gerçek JID'e geçir, @lid'i takma ad olarak sakla.
+		if ( '@lid' === substr( (string) $merged['jid'], -4 ) && ! flxc_find_chat( $conn, $new_jid ) ) {
+			$mmeta = flxc_decode( $merged['meta'] ?? '' );
+			$mjids = (array) ( $mmeta['jids'] ?? array() );
+			if ( ! in_array( (string) $merged['jid'], $mjids, true ) ) {
+				$mjids[] = (string) $merged['jid'];
+			}
+			$mmeta['jids'] = array_values( array_slice( array_values( array_unique( array_filter( $mjids ) ) ), -10 ) );
+			flxc_update_chat( (int) $merged['id'], array( 'jid' => $new_jid, 'phone' => $phone, 'meta' => flxc_json( $mmeta ) ) );
+			$reloaded = flxc_get_chat( (int) $merged['id'] );
+			if ( is_array( $reloaded ) ) {
+				$merged = $reloaded;
+			}
+		}
+		return $merged;
+	}
+
+	$meta = flxc_decode( $chat['meta'] ?? '' );
+	$jids = (array) ( $meta['jids'] ?? array() );
+	if ( '' !== $old_jid && $old_jid !== $new_jid && false !== strpos( $old_jid, '@' ) && ! in_array( $old_jid, $jids, true ) ) {
+		$jids[] = $old_jid;
+	}
+	$meta['jids'] = array_values( array_slice( array_values( array_unique( array_filter( $jids ) ) ), -10 ) );
+
+	$upd = array(
+		'jid'   => $new_jid,
+		'phone' => $phone,
+		'meta'  => flxc_json( $meta ),
+	);
+	if ( '' === trim( (string) ( $chat['name'] ?? '' ) ) ) {
+		$known = flxc_lookup_contact_name( $phone );
+		if ( '' !== $known ) {
+			$upd['name'] = mb_substr( $known, 0, 190 );
+		}
+	}
+
+	$by = $user_id > 0
+		? array( 'source' => 'staff', 'user_id' => (int) $user_id )
+		: array( 'source' => 'system', 'user_id' => 0 );
+	flxc_update_chat( $chat_id, $upd, $by );
+
+	$fresh = flxc_get_chat( $chat_id );
+	if ( is_array( $fresh ) ) {
+		flxc_mem_migrate( $chat, $fresh );
+		$t_blk = flxc_table( 'blocklist' );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( "UPDATE $t_blk SET phone = %s WHERE chat_id = %d AND phone = ''", $phone, $chat_id ) );
+		if ( function_exists( 'flxc_block_index' ) ) {
+			flxc_block_index( true );
+		}
+		if ( $user_id > 0 && function_exists( 'flxc_system_message' ) ) {
+			/* translators: 1: manager name, 2: formatted phone number */
+			$txt = sprintf( __( '%1$s linked phone number %2$s to this chat', 'flx-chat' ), flxc_user_name( (int) $user_id ), flxc_format_phone( $phone ) );
+			flxc_system_message( $fresh, $txt, array( 'linked_phone' => $phone ) );
+		}
+	}
+	return is_array( $fresh ) ? $fresh : $chat;
+}
+
+/**
+ * @lid sohbetine gerçek telefon numarasını yazar; aynı numarayla ayrı sohbet varsa birleştirir.
+ *
  * @return array|null sohbet
  */
 function flxc_lid_chat_learn_phone( $conn, $lid_jid, $phone ) {
-	if ( '' === $phone || flxc_find_chat( $conn, $phone . '@s.whatsapp.net' ) || flxc_find_chat_by_phone( $conn, $phone ) ) {
+	if ( '' === $phone ) {
 		return null;
 	}
 	$chat = flxc_find_chat( $conn, $lid_jid );
 	if ( ! $chat ) {
 		return null;
 	}
-	if ( $phone !== (string) $chat['phone'] ) {
-		flxc_update_chat( (int) $chat['id'], array( 'phone' => $phone ) );
-		$chat['phone'] = $phone;
-	}
-	return $chat;
+	$res = flxc_link_chat_phone( $chat, $phone, 0 );
+	return is_array( $res ) ? $res : null;
 }
 
 /** Sohbeti bulur ya da oluşturur. @return array chat satırı */

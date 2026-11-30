@@ -311,9 +311,17 @@ export class WaEngine {
     });
   }
 
-  async update(id: number, patch: FlxcChatPatch) {
+  async update(id: number, patch: FlxcChatPatch): Promise<FlxcChat> {
     const old = this.s.chats[id];
-    if (old) {
+    const hasOpt =
+      patch.pinned !== undefined ||
+      patch.status !== undefined ||
+      patch.assigned !== undefined ||
+      patch.labels !== undefined ||
+      patch.unread !== undefined ||
+      patch.notes !== undefined ||
+      patch.name !== undefined;
+    if (old && hasOpt) {
       const opt = { ...old };
       if (patch.pinned !== undefined) opt.pinned = patch.pinned ? 1 : 0;
       if (patch.status) opt.status = patch.status;
@@ -330,14 +338,40 @@ export class WaEngine {
           id: String(id), name: patch.name ?? null, notes: patch.notes ?? null, labels: patch.labels ?? null,
           status: patch.status === 'closed' ? 'CLOSED' : patch.status === 'open' ? 'OPEN' : null,
           assigned: patch.assigned ?? null, pinned: patch.pinned ?? null, unread: patch.unread ?? null, staffUser: patch.staffUser ?? null,
+          phone: patch.phone ?? null, mergeInto: patch.mergeInto ?? null,
         },
       });
       const err = r.flxChatUpdate?.errors[0];
       if (!r.flxChatUpdate?.chat || err) throw new Error(err?.message || 'Could not update the chat.');
-      this.upsert(chatOf(r.flxChatUpdate.chat));
+      const updated = chatOf(r.flxChatUpdate.chat);
+      if (updated.id !== id) {
+        this.set((s) => {
+          const chats = { ...s.chats };
+          delete chats[id];
+          chats[updated.id] = updated;
+          const msgs = { ...s.msgs };
+          delete msgs[id];
+          delete msgs[updated.id];
+          const fresh = { ...s.fresh };
+          delete fresh[id];
+          let order = s.order.filter((x) => x !== id);
+          const inView = order.includes(updated.id);
+          const match = chatMatches(updated, s.filter, s.boot?.me.id ?? 0, s.label, s.q, s.channel);
+          if (match && !inView && !s.q) order = [...order, updated.id];
+          order = [...order].sort((a, b) => sortChats(chats[a]!, chats[b]!));
+          return { chats, msgs, fresh, order, active: s.active === id ? updated.id : s.active };
+        });
+        if (this.s.active === updated.id) {
+          void this.loadOlder(updated.id);
+          this.markRead();
+        }
+      } else {
+        this.upsert(updated);
+      }
       this.schedule(400);
+      return updated;
     } catch (e) {
-      if (old) this.upsert(old);
+      if (old && hasOpt) this.upsert(old);
       throw e;
     }
   }

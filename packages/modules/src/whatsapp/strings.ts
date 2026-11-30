@@ -190,4 +190,12 @@ export const EN: Record<string, string> = {
   "Sohbet personele bağlandı": "Chat linked to staff member",
   "WhatsApp bu kişinin numarasını gizliyor, asistan personeli numaradan tanıyamaz. Bu kişi ekibinizdense buradan bağlayın; asistan personel araçlarını açar.": "WhatsApp hides this person's number, so the assistant cannot recognise staff by number. If this person is on your team, link them here and the assistant opens the staff tools.",
   "— Personel değil —": "— Not staff —",
+  "Birleştir": "Merge",
+  "Kaydet": "Save",
+  "Mevcut kişiyle birleştir": "Merge with existing contact",
+  "Numara ekle veya birleştir": "Add number or merge",
+  "Numara kaydedildi": "Number saved",
+  "Numara zaten başka bir sohbette kayıtlıysa iki sohbet otomatik birleşir; sonraki gizli numaralı mesajlar da o sohbete düşer.": "If the number already has a chat, the two chats merge automatically; future hidden-number messages will land in that chat too.",
+  "Sohbetler birleştirildi": "Chats merged",
+  "— Mevcut sohbet seçin —": "— Select existing chat —",
 };

@@ -1,5 +1,5 @@
 // Kişi bilgisi paneli (klasik .flxc-info): ad, telefon, etiketler, atanan, kişi notları, eklenti bölümleri, sabitle/kapat.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { FlxcSection } from '@fluxwp/core';
 import type { WaEngine } from './engine';
@@ -10,11 +10,16 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
   const { L, lang } = useL();
   const ui = useUi();
   const c = useStore(engine.store, (s) => (id ? s.chats[id] : undefined));
+  const chats = useStore(engine.store, (s) => s.chats);
   const boot = useStore(engine.store, (s) => s.boot);
   const [sections, setSections] = useState<FlxcSection[]>([]);
   const [name, setName] = useState(c?.name ?? '');
   const [notes, setNotes] = useState(c?.notes ?? '');
+  const [phoneIn, setPhoneIn] = useState('');
+  const [mergeId, setMergeId] = useState(0);
+  const [linkBusy, setLinkBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const phoneKey = c?.phone ?? '';
 
   useEffect(() => {
     if (!id) return;
@@ -33,11 +38,28 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
     return () => {
       live = false;
     };
-  }, [engine, id]);
+  }, [engine, id, phoneKey]);
   useEffect(() => {
     setName(c?.name ?? '');
     setNotes(c?.notes ?? '');
+    setPhoneIn('');
+    setMergeId(0);
+    setLinkBusy(false);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const isHiddenLid = !!(c && !c.group && (c.channel || 'whatsapp') === 'whatsapp' && !c.phone && /@lid$/.test(c.jid || ''));
+  const mergeCandidates = useMemo(() => {
+    if (!c || !isHiddenLid || !boot?.me.manage) return [];
+    const norm = (s: string) => s.trim().toLocaleLowerCase('tr');
+    const keys = [c.name, c.pushName, c.title].map(norm).filter(Boolean);
+    const sameName = (other: typeof c) => {
+      const okeys = [other.name, other.pushName, other.title].map(norm).filter(Boolean);
+      return keys.some((k) => okeys.includes(k));
+    };
+    return Object.values(chats)
+      .filter((other) => !other.group && other.id !== c.id && other.conn === c.conn && !!other.phone)
+      .sort((a, b) => Number(sameName(b)) - Number(sameName(a)) || b.lastTs - a.lastTs || b.id - a.id);
+  }, [boot?.me.manage, c, chats, isHiddenLid]);
 
   if (!c) return null;
   const patch = (p: Parameters<WaEngine['update']>[1], ok?: string) =>
@@ -45,6 +67,37 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
       () => ok && ui.toast(ok),
       (e: Error) => ui.toast(e.message, 'err'),
     );
+  const savePhone = () => {
+    const v = phoneIn.trim();
+    if (!v || linkBusy) return;
+    setLinkBusy(true);
+    void engine
+      .update(c.id, { phone: v })
+      .then(
+        (updated) => {
+          setPhoneIn('');
+          setMergeId(0);
+          ui.toast(updated.id !== c.id ? L('Sohbetler birleştirildi') : L('Numara kaydedildi'));
+        },
+        (e: Error) => ui.toast(e.message, 'err'),
+      )
+      .finally(() => setLinkBusy(false));
+  };
+  const doMerge = () => {
+    if (!mergeId || linkBusy) return;
+    setLinkBusy(true);
+    void engine
+      .update(c.id, { mergeInto: mergeId })
+      .then(
+        () => {
+          setPhoneIn('');
+          setMergeId(0);
+          ui.toast(L('Sohbetler birleştirildi'));
+        },
+        (e: Error) => ui.toast(e.message, 'err'),
+      )
+      .finally(() => setLinkBusy(false));
+  };
   const labels = boot?.labels ?? [];
   const agents = boot?.agents ?? [];
   const f = fmt(lang);
@@ -99,6 +152,53 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             )}
           </div>
         </div>
+        {boot?.me.manage && isHiddenLid && (
+          <div className="flxc-info-sec">
+            <h4>
+              <I n="link" />
+              {L('Numara ekle veya birleştir')}
+            </h4>
+            <div className="flxc-info-row">
+              <input
+                type="tel"
+                className="flxc-field"
+                value={phoneIn}
+                placeholder={L('+90 5xx xxx xx xx')}
+                aria-label={L('Telefon numarası')}
+                disabled={linkBusy}
+                onChange={(e) => setPhoneIn(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && savePhone()}
+              />
+              <button type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !phoneIn.trim()} onClick={savePhone}>
+                {L('Kaydet')}
+              </button>
+            </div>
+            {mergeCandidates.length > 0 && (
+              <div className="flxc-info-row">
+                <select
+                  className="flxc-field"
+                  aria-label={L('Mevcut kişiyle birleştir')}
+                  value={mergeId}
+                  disabled={linkBusy}
+                  onChange={(e) => setMergeId(+e.target.value)}
+                >
+                  <option value="0">{L('— Mevcut sohbet seçin —')}</option>
+                  {mergeCandidates.map((other) => (
+                    <option key={other.id} value={other.id}>
+                      {other.title + ' · ' + (other.phoneFmt || '+' + other.phone)}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !mergeId} onClick={doMerge}>
+                  {L('Birleştir')}
+                </button>
+              </div>
+            )}
+            <small className="flxc-help">
+              {L('Numara zaten başka bir sohbette kayıtlıysa iki sohbet otomatik birleşir; sonraki gizli numaralı mesajlar da o sohbete düşer.')}
+            </small>
+          </div>
+        )}
         <div className="flxc-info-sec">
           <h4>
             <I n="label" />

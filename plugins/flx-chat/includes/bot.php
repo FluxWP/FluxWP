@@ -89,7 +89,14 @@ function flxc_bot_in_scope( $chat ) {
 		return false; // Kara liste: asistan bu kişiyle hiç konuşmaz.
 	}
 	if ( flxc_setting( 'bot_test_only' ) ) {
-		return '' !== (string) $chat['phone'] && in_array( (string) $chat['phone'], flxc_bot_test_numbers(), true );
+		$num = (string) ( $chat['phone'] ?? '' );
+		if ( '' === $num && function_exists( 'flxc_staff_linked_identity' ) ) {
+			$linked = flxc_staff_linked_identity( $chat );
+			if ( is_array( $linked ) && ! empty( $linked['phone'] ) ) {
+				$num = flxc_normalize_phone( (string) $linked['phone'] );
+			}
+		}
+		return '' !== $num && in_array( $num, flxc_bot_test_numbers(), true );
 	}
 	switch ( (string) flxc_setting( 'bot_scope' ) ) {
 		case 'all':
