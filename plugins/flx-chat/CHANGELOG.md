@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.62.1
+- `set_order` ve `staff_create_donation` akışlarında `donor_name` ve `dua_custom` bilgileri sipariş/bağış verisine aktarılır; böylece dua şablonlarındaki `{name}` / `{donor}` yer tutucuları bağışçı kendi adına bağış açarken de dolar ve şablon metni çoklu kayıtlar için her satıra kendi adıyla dinamik işlenir.
+
 ## 1.62.0
 - Bağış özeti ve sipariş kurma (`set_order`, `staff_create_donation`, `flxc_bot_build_order`, `flxc_bot_order_summary`): dua metni olan türlerde (ör. kurban) dua şablonu ve özel/revize dua metni (`dua_key`, `dua_text`) desteklenir, onay özetinde `*Dua metni (…):*` bloğu gösterilir ve bağış kaydına (`meta.dua`) aktarılır. `flxc_bot_info_option`, `flxc_bot_build_order`, `flxc_bot_order_summary` ve `flxc_create_donation_meta` filtreleri eklendi.
 - Personel akışında `staff_create_donation` onaysız çağrıldığında önizleme özeti (`summary`) döndürülür; böylece personel kurban açarken dua metnini görüp onaylayabilir veya revize ettirebilir.
