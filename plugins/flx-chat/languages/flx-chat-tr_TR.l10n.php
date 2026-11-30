@@ -3623,5 +3623,9 @@ return array(
   'Two people: staff opens, donor continues in their own chat' => 'İki kişi: personel açar, bağışçı kendi sohbetinde devam eder',
   'The donor gave the proxy for donation #%d in the chat.' => 'Bağışçı #%d bağışının vekâletini sohbette verdi.',
   '%1$s recorded the proxy of donation #%2$d.' => '%1$s, #%2$d bağışının vekâletini kaydetti.',
+  'On behalf of:' => 'Kimin adına:',
+  'On behalf of: ' => 'Kimin adına: ',
+  'Payer' => 'Ödeyecek kişi',
+  'If everything looks right, you can give your proxy now. Simply reply "I give my proxy".' => 'Bu şekilde uygunsa vekâletinizi verebilirsiniz. "Vekâleti verdim" demeniz yeterli.',
  ),
 );

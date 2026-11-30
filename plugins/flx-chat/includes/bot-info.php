@@ -92,6 +92,25 @@ function flxc_bot_info_options( $type_id = 0 ) {
 		if ( $t['proxy'] ) {
 			$row['on_behalf'] = 'Başkası adına (vekâleten) yapılır; kimin adına olduğunu sor.';
 		}
+		if ( ! empty( $t['cert'] ) ) {
+			$row['delivers']      = 'certificate';
+			$row['delivery_note'] = 'Ödeme onaylanınca adına sertifika düzenlenir ve gönderilir.';
+		} elseif ( ! empty( $t['media'] ) ) {
+			$row['delivers']      = 'video';
+			$row['delivery_note'] = 'Sertifika yok; bağış gerçekleştirilince video/medya WhatsApp\'tan gönderilir.';
+		} elseif ( ! empty( $t['tracks'] ) ) {
+			$row['delivers']      = 'status';
+			$row['delivery_note'] = 'Video ve sertifika yok; bağış gerçekleştirilince yalnız tamamlandı bildirimi gönderilir.';
+		} else {
+			$row['delivers']      = 'none';
+			$row['delivery_note'] = 'Sertifika ya da video gönderilmez; yalnız ödeme/bağış onayı verilir.';
+		}
+		if ( ! empty( $t['grouping'] ) && 'none' !== $t['grouping'] ) {
+			$row['grouping'] = $t['grouping'];
+			if ( 'kucukbas' === $t['grouping'] ) {
+				$row['unit_note'] = 'Küçükbaş tam hayvandır; "hisse" deme, "adet" veya "kurban" de.';
+			}
+		}
 		$out[] = $row;
 	}
 	if ( ! $out ) {
