@@ -92,7 +92,7 @@ function flxc_verify_max_fails() {
 
 function flxc_verify_fail_text() {
 	$t = trim( (string) flxc_setting( 'verify_fail_text' ) );
-	return '' !== $t ? $t : __( 'Something went wrong; our team will contact you as soon as possible 🌱 Meanwhile, feel free to ask anything else.', 'flx-chat' );
+	return '' !== $t ? $t : flxc_bot_clean_default_emoji( __( 'Something went wrong; our team will contact you as soon as possible 🌱 Meanwhile, feel free to ask anything else.', 'flx-chat' ) );
 }
 
 /** Doğrulama bu sohbette kilitli mi (sınır aşıldı; 24 sa). */

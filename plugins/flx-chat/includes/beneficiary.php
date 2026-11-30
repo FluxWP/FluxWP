@@ -41,7 +41,7 @@ function flxc_benef_cert_on() {
 }
 
 function flxc_benef_cert_default_text() {
-	return __( 'Hello {ad} 🌱 {bagisci} made a donation in your name: {bagis}. Your certificate is below.', 'flx-chat' );
+	return flxc_bot_clean_default_emoji( __( 'Hello {ad} 🌱 {bagisci} made a donation in your name: {bagis}. Your certificate is below.', 'flx-chat' ) );
 }
 
 add_action(

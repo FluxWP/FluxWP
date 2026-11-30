@@ -15,11 +15,11 @@ defined( 'ABSPATH' ) || exit;
 /* ---------- Talimat sürümleri ---------- */
 
 function flxc_bot_default_prompt() {
-	static $t = null;
-	if ( null === $t ) {
-		$t = trim( (string) file_get_contents( FLXC_DIR . 'includes/bot-prompt.md' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	static $raw = null;
+	if ( null === $raw ) {
+		$raw = trim( (string) file_get_contents( FLXC_DIR . 'includes/bot-prompt.md' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
-	return $t;
+	return trim( (string) apply_filters( 'flxc_bot_default_prompt', $raw ) );
 }
 
 /** {active: id, versions: [{id, text, note, by, at}]} — en yeni sürüm sonda. */

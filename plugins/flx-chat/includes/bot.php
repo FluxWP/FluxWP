@@ -1090,7 +1090,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	);
 	$tools = wp_list_pluck( wp_list_pluck( flxc_bot_tools(), 'function' ), 'name' );
 	if ( in_array( 'my_records', $tools, true ) ) {
-		$rules[] = '- Kişi kendi bağışlarını, fidanlarını ya da sertifikasını sorarsa my_records çağır ve yalnız dönen bilgileri söyle. Başka birinin (eşi, yakını, firması, verdiği başka bir numara ya da e-posta) kayıtlarını asla söyleme ve tahmin etme; yalnız yazdığı numaraya ve kodla doğrulanmış e-postalarına bağlı kayıtlar gösterilebilir.';
+		$rules[] = '- Kişi kendi bağışlarını ya da sertifikasını sorarsa my_records çağır ve yalnız dönen bilgileri söyle. Başka birinin (eşi, yakını, firması, verdiği başka bir numara ya da e-posta) kayıtlarını asla söyleme ve tahmin etme; yalnız yazdığı numaraya ve kodla doğrulanmış e-postalarına bağlı kayıtlar gösterilebilir.';
 	}
 	if ( in_array( 'verify_send', $tools, true ) ) {
 		$rules[] = flxc_verify_rule( $chat );
@@ -1113,15 +1113,15 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	// 1.50.0: rules for tools other plugins add (`flxc_bot_tools`), each a "- ..." line.
 	$rules = array_values( (array) apply_filters( 'flxc_bot_rules', $rules, $tools, $chat ) );
 	$rules[] = '- "Sa", "Slm", "Selam", "Sa knk", "Selamün aleyküm" selamdır: selamı al (ör. "Aleyküm selam"), "Rica ederim" deme. Selama yalnız selam ve kısa bir "nasıl yardımcı olabilirim" ile karşılık ver; sorulmadıkça bağış ya da dekont durumunu anlatma.';
-	$rules[] = '- Bilmediğin bir süre, tarih ya da süreç sorulursa (sertifika kaç günde gelir, ne zaman dikilir) uydurma: ekibimizin kontrol edip bilgi vereceğini söyle. Sohbette görmediğin bir dekont ya da ödeme için "aldık" deme.';
-	$rules[] = '- Kişi dekont olmayan bir fotoğraf ya da dosya gönderirse (mesajdaki notta "Dekont değil" ve ne olduğu yazar) ne olduğuna göre kısa, sıcak ve hafif esprili bir cümleyle karşılık ver, sonra konuyu nazikçe fidana ve bağışa bağla. Ödemesi beklenen bir bağışı varsa dekontu ya da ödeme ekranının görüntüsünü gönderebileceğini hatırlat. Dekont geldikten sonra da kişinin sorularına cevap vermeye devam et; onay bekleniyor diye yetkiliye aktarma.';
+	$rules[] = '- Bilmediğin bir süre, tarih ya da süreç sorulursa (sertifika kaç günde gelir, ne zaman yapılır) uydurma: ekibimizin kontrol edip bilgi vereceğini söyle. Sohbette görmediğin bir dekont ya da ödeme için "aldık" deme.';
+	$rules[] = '- Kişi dekont olmayan bir fotoğraf ya da dosya gönderirse (mesajdaki notta "Dekont değil" ve ne olduğu yazar) ne olduğuna göre kısa, sıcak ve nazik bir cümleyle karşılık ver, sonra konuyu bağış seçeneklerine bağla. Ödemesi beklenen bir bağışı varsa dekontu ya da ödeme ekranının görüntüsünü gönderebileceğini hatırlat. Dekont geldikten sonra da kişinin sorularına cevap vermeye devam et; onay bekleniyor diye yetkiliye aktarma.';
 	$p .= "\n\n## Güvenlik\n" . implode( "\n", $rules );
 	$pay   = array(
 		'- set_order\'ın döndürdüğü özeti satır satır, satır sonlarını koruyarak yaz; tek paragrafa birleştirme.',
 		'- Yalnız bir bağış türü ve seçenek varsa türü sorma: kişi adet söylediyse (yazım hatalı olsa da, ör. "bağş yapcam 2 tane") doğrudan set_order çağır.',
 		'- set_order kayıt açmaz, yalnız özeti hazırlar. Kişi özeti onayladıysa (evet, onaylıyorum, uygun) bilgileri yeniden sormadan aynı turda gerekirse set_order, ardından create_donation confirmed=true çağır. Onay gelmeden create_donation çağırma.',
 		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır. Bağış onun adınaysa set_order beneficiaries içine name ve phone ikisini de yaz; numarayı ayrıca sorma. Özet sistemden gelir ve numarayı gösterir.',
-		'- Birden fazla adet (fidan) seçilirse her adet farklı bir kişi adına olabilir; kişi farklı isimler verirse set_order beneficiaries içinde her ismi ayrı yaz (en fazla adet kadar). Kişi isterse kalanları kendi adına bırakabilir.',
+		'- Birden fazla adet seçilirse her adet farklı bir kişi adına olabilir; kişi farklı isimler verirse set_order beneficiaries içinde her ismi ayrı yaz (en fazla adet kadar). Kişi isterse kalanları kendi adına bırakabilir.',
 	);
 	if ( function_exists( 'flxc_pay_card_gateway' ) && '' !== flxc_pay_card_gateway() ) {
 		$pay[] = '- Kartla ödeme açık. Kişi kartla ya da havaleyle ödemek istediğini söylediyse create_donation method=card/havale; söylemediyse choose (link iki yolu da açar). Sonradan değiştirmek ya da linki yeniden istemek için payment_link.';
@@ -1921,7 +1921,7 @@ function flxc_bot_own_records( $chat, array $emails = array(), array $phones = a
 function flxc_bot_cancel_ask( $what, $money ) {
 	$t = trim( (string) flxc_setting( 'bot_cancel_text' ) );
 	if ( '' === $t ) {
-		$t = __( 'If you\'d like to share why you want to cancel, we\'re here and happy to listen 🌱', 'flx-chat' ) . "\n\n"
+		$t = flxc_bot_clean_default_emoji( __( 'If you\'d like to share why you want to cancel, we\'re here and happy to listen 🌱', 'flx-chat' ) ) . "\n\n"
 			/* translators: 1: donation, 2: amount */
 			. __( 'Shall I cancel *{bagis}* ({tutar})? Please confirm.', 'flx-chat' );
 	}
@@ -2114,7 +2114,7 @@ function flxc_bot_cert_resend( $chat, array $a, array &$state, array &$ctx, $san
 		}
 	} else {
 		/* translators: 1: certificate title, 2: certificate number, 3: url */
-		$ctx['after'][] = sprintf( __( 'Your certificate 🌱 %1$s (%2$s)', 'flx-chat' ), $cert['title'], $cert['number'] ) . "\n" . $cert['url'];
+		$ctx['after'][] = sprintf( flxc_bot_clean_default_emoji( __( 'Your certificate 🌱 %1$s (%2$s)', 'flx-chat' ) ), $cert['title'], $cert['number'] ) . "\n" . $cert['url'];
 		$ctx['preview'] = true;
 	}
 	$sent[]             = $now;
@@ -2268,12 +2268,12 @@ function flxc_bot_daily_limit() {
 
 function flxc_bot_limit_text() {
 	$t = trim( (string) flxc_setting( 'bot_limit_text' ) );
-	return '' !== $t ? $t : __( 'We\'ve received your message and will get back to you as soon as possible 🌱', 'flx-chat' );
+	return '' !== $t ? $t : flxc_bot_clean_default_emoji( __( 'We\'ve received your message and will get back to you as soon as possible 🌱', 'flx-chat' ) );
 }
 
 function flxc_bot_handoff_text() {
 	$t = trim( (string) flxc_setting( 'bot_handoff_text' ) );
-	return '' !== $t ? $t : __( 'I\'m passing you to a colleague from our team, they will get back to you here shortly 🌱', 'flx-chat' );
+	return '' !== $t ? $t : flxc_bot_clean_default_emoji( __( 'I\'m passing you to a colleague from our team, they will get back to you here shortly 🌱', 'flx-chat' ) );
 }
 
 function flxc_bot_handoff( $chat, array $state, $reason ) {
@@ -2453,47 +2453,96 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 
 /* ---------- Sunucunun ürettiği mesajlar ---------- */
 
-/** WhatsApp için fiyat listesi: "• 3 fidan: 450 TL" gibi. */
+/** WhatsApp için fiyat listesi: tek tür+tek seçenekte 1/3/5/10 tablosu; çoklu tür/seçenekte sade özet satırlar. */
 function flxc_bot_price_text( $type_id = 0 ) {
 	$presets = array_values( array_filter( array_map( 'absint', preg_split( '/[\s,;]+/', (string) flxc_setting( 'bot_presets' ) ) ) ) );
 	$presets = $presets ? $presets : array( 1, 3, 5, 10 );
-	$blocks  = array();
+	$types   = array();
 	foreach ( flxc_ai_types() as $t ) {
 		if ( $type_id && $t['id'] !== $type_id ) {
 			continue;
 		}
-		$b = '*' . $t['title'] . '*';
-		if ( '' !== $t['desc'] ) {
-			$b .= "\n" . $t['desc'];
-		}
-		$rows = array();
-		foreach ( $t['options'] as $o ) {
-			$label = count( $t['options'] ) > 1 ? $o['label'] . ': ' : '';
-			if ( $t['qty'] ) {
-				foreach ( $presets as $q ) {
-					if ( $t['maxQty'] && $q > $t['maxQty'] ) {
-						continue;
-					}
-					$unit   = '' !== $o['unit'] ? ' ' . ( $q > 1 ? $o['units'] : $o['unit'] ) : ' × ' . $o['label'];
-					$rows[] = '• ' . $label . number_format_i18n( $q ) . $unit . ' – *' . flxc_money( $o['price'] * $q, $t['currency'] ) . '*';
-					$label  = count( $t['options'] ) > 1 ? str_repeat( ' ', 0 ) : '';
-				}
-			} else {
-				$rows[] = '• ' . $o['label'] . ' – *' . flxc_money( $o['price'], $t['currency'] ) . '*';
+		$types[] = $t;
+	}
+	if ( ! $types ) {
+		return '';
+	}
+	$single_type = 1 === count( $types );
+	$blocks      = array();
+	foreach ( $types as $t ) {
+		$opts       = (array) $t['options'];
+		$opt_count  = count( $opts );
+		$prices     = array_unique( array_map( static function ( $o ) { return (string) $o['price']; }, $opts ) );
+		$same_price = $opt_count > 1 && 1 === count( $prices );
+
+		// Tek tür + tek seçenek + adetli (ör. yalnız Fidan Bağışı): klasik adet tablosu (1, 3, 5, 10).
+		if ( $single_type && 1 === $opt_count && $t['qty'] && ! $t['free'] ) {
+			$o = $opts[0];
+			$b = '*' . $t['title'] . '*';
+			if ( '' !== $t['desc'] ) {
+				$b .= "\n" . $t['desc'];
 			}
+			$rows = array();
+			foreach ( $presets as $q ) {
+				if ( $t['maxQty'] && $q > $t['maxQty'] ) {
+					continue;
+				}
+				$unit   = '' !== $o['unit'] ? ' ' . ( $q > 1 ? $o['units'] : $o['unit'] ) : ' × ' . $o['label'];
+				$rows[] = '• ' . number_format_i18n( $q ) . $unit . ' – *' . flxc_money( $o['price'] * $q, $t['currency'] ) . '*';
+			}
+			$blocks[] = $b . "\n\n" . implode( "\n", $rows );
+			continue;
+		}
+
+		// Birden fazla seçenek ama aynı birim fiyat (ör. Kurban: Nafile, Adak, Akika, Şifa): tek sade satır.
+		if ( $same_price && ! $t['free'] ) {
+			$o     = $opts[0];
+			$names = array_filter( array_map( static function ( $x ) { return trim( (string) $x['label'] ); }, $opts ) );
+			$unit  = '' !== $o['unit'] ? ' / ' . $o['unit'] : '';
+			$line  = '• *' . $t['title'] . '* – *' . flxc_money( $o['price'], $t['currency'] ) . '*' . $unit;
+			if ( $names ) {
+				$line .= ' (' . implode( ', ', $names ) . ')';
+			}
+			$blocks[] = $line;
+			continue;
+		}
+
+		// Tek seçenek veya serbest tutar: tek satır.
+		if ( 1 === $opt_count && ! $t['free'] ) {
+			$o        = $opts[0];
+			$unit     = '' !== $o['unit'] ? ' / ' . $o['unit'] : '';
+			$blocks[] = '• *' . $t['title'] . '* – *' . flxc_money( $o['price'], $t['currency'] ) . '*' . $unit;
+			continue;
+		}
+		if ( 0 === $opt_count && $t['free'] ) {
+			/* translators: %s: lowest amount */
+			$free_txt = __( 'Any amount you like', 'flx-chat' ) . ( $t['min'] > 0 ? ' (' . sprintf( __( 'at least %s', 'flx-chat' ), flxc_money( $t['min'], $t['currency'] ) ) . ')' : '' );
+			$blocks[] = '• *' . $t['title'] . '* – ' . $free_txt;
+			continue;
+		}
+
+		// Farklı fiyatlı çoklu seçenekler: başlık altında her seçenek tek satır.
+		$rows = array();
+		foreach ( $opts as $o ) {
+			$unit   = '' !== $o['unit'] ? ' / ' . $o['unit'] : '';
+			$rows[] = '• ' . $o['label'] . ' – *' . flxc_money( $o['price'], $t['currency'] ) . '*' . $unit;
 		}
 		if ( $t['free'] ) {
 			/* translators: %s: lowest amount */
 			$rows[] = '• ' . __( 'Any amount you like', 'flx-chat' ) . ( $t['min'] > 0 ? ' (' . sprintf( __( 'at least %s', 'flx-chat' ), flxc_money( $t['min'], $t['currency'] ) ) . ')' : '' );
 		}
-		$blocks[] = $b . "\n\n" . implode( "\n", $rows );
+		$blocks[] = '*' . $t['title'] . "*\n" . implode( "\n", $rows );
 	}
-	if ( ! $blocks ) {
-		return '';
+	$foot        = trim( (string) flxc_setting( 'bot_price_footer' ) );
+	$foot        = '' !== $foot ? $foot : __( 'Just write which one and how many you would like.', 'flx-chat' );
+	$all_bullets = true;
+	foreach ( $blocks as $b ) {
+		if ( 0 !== strpos( $b, '• ' ) ) {
+			$all_bullets = false;
+			break;
+		}
 	}
-	$foot = trim( (string) flxc_setting( 'bot_price_footer' ) );
-	$foot = '' !== $foot ? $foot : __( 'Just write which one and how many you would like.', 'flx-chat' );
-	return implode( "\n\n", $blocks ) . "\n\n" . $foot;
+	return implode( $all_bullets ? "\n" : "\n\n", $blocks ) . "\n\n" . $foot;
 }
 
 /** Bağışın siparişi varsa kişiye gidecek ödeme linki (null: WooCommerce yok, eski havale mesajı). */
