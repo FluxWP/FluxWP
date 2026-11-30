@@ -224,7 +224,7 @@ function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
 		)
 	);
 	if ( $jids ) {
-		$dst_meta['jids'] = array_values( array_slice( $jids, -10 ) );
+		$dst_meta['jids'] = array_slice( $jids, -10 );
 	}
 	if ( empty( $dst_meta['staff_user'] ) && ! empty( $src_meta['staff_user'] ) ) {
 		$dst_meta['staff_user'] = (int) $src_meta['staff_user'];
@@ -365,7 +365,7 @@ function flxc_link_chat_phone( array $chat, $raw_phone, $user_id = 0 ) {
 	}
 	if ( is_array( $existing ) && (int) $existing['id'] !== $chat_id ) {
 		$merged = flxc_merge_chats( $chat_id, (int) $existing['id'], $user_id );
-		if ( is_wp_error( $merged ) || ! is_array( $merged ) ) {
+		if ( is_wp_error( $merged ) ) {
 			return $merged;
 		}
 		// Hedef sohbet de eski @lid JID'iyle kaldıysa gerçek JID'e geçir, @lid'i takma ad olarak sakla.
@@ -375,7 +375,7 @@ function flxc_link_chat_phone( array $chat, $raw_phone, $user_id = 0 ) {
 			if ( ! in_array( (string) $merged['jid'], $mjids, true ) ) {
 				$mjids[] = (string) $merged['jid'];
 			}
-			$mmeta['jids'] = array_values( array_slice( array_values( array_unique( array_filter( $mjids ) ) ), -10 ) );
+			$mmeta['jids'] = array_slice( array_values( array_unique( array_filter( $mjids ) ) ), -10 );
 			flxc_update_chat( (int) $merged['id'], array( 'jid' => $new_jid, 'phone' => $phone, 'meta' => flxc_json( $mmeta ) ) );
 			$reloaded = flxc_get_chat( (int) $merged['id'] );
 			if ( is_array( $reloaded ) ) {
@@ -390,7 +390,7 @@ function flxc_link_chat_phone( array $chat, $raw_phone, $user_id = 0 ) {
 	if ( '' !== $old_jid && $old_jid !== $new_jid && false !== strpos( $old_jid, '@' ) && ! in_array( $old_jid, $jids, true ) ) {
 		$jids[] = $old_jid;
 	}
-	$meta['jids'] = array_values( array_slice( array_values( array_unique( array_filter( $jids ) ) ), -10 ) );
+	$meta['jids'] = array_slice( array_values( array_unique( array_filter( $jids ) ) ), -10 );
 
 	$upd = array(
 		'jid'   => $new_jid,
