@@ -64,6 +64,10 @@ function flxc_staff_identity( $chat, array $state ) {
 	if ( ! flxc_staff_on() ) {
 		return null;
 	}
+	// 1.61.0: test sohbetinde rol özellikle bağışçı seçildiyse girilen numara personelin olsa da bağışçı gibi davranır.
+	if ( empty( $chat['id'] ) && empty( $state['as_user'] ) && 'donor' === (string) ( $state['sim_role'] ?? '' ) ) {
+		return null;
+	}
 	if ( ! empty( $state['as_user'] ) ) {
 		$u = get_userdata( (int) $state['as_user'] );
 		if ( ! $u ) {
@@ -72,7 +76,19 @@ function flxc_staff_identity( $chat, array $state ) {
 		$phone = function_exists( 'flxr_user_phone' ) ? (string) flxr_user_phone( $u->ID ) : '';
 		$id    = '' !== $phone ? flxr_phone_identity( $phone ) : null;
 		if ( ! $id || (int) $id['user_id'] !== (int) $u->ID ) {
-			$id = array( 'user_id' => (int) $u->ID, 'name' => (string) $u->display_name, 'role' => '', 'role_label' => '', 'caps' => array(), 'is_admin' => user_can( $u, 'manage_options' ) );
+			$role = function_exists( 'flxr_user_role' ) ? (string) flxr_user_role( $u ) : '';
+			$all  = function_exists( 'flxr_roles' ) ? flxr_roles() : array();
+			$id   = array( 'user_id' => (int) $u->ID, 'name' => (string) $u->display_name, 'role' => $role, 'role_label' => $role && isset( $all[ $role ] ) ? (string) $all[ $role ]['label'] : '', 'caps' => array(), 'is_admin' => user_can( $u, 'manage_options' ) );
+		}
+		if ( empty( $chat['id'] ) ) {
+			$sim_phone = '' !== trim( (string) ( $state['sim_phone'] ?? '' ) ) ? flxc_normalize_phone( (string) $state['sim_phone'] ) : '';
+			$sim_name  = trim( sanitize_text_field( (string) ( $state['sim_name'] ?? '' ) ) );
+			if ( '' !== $sim_phone ) {
+				$phone = $sim_phone;
+			}
+			if ( '' !== $sim_name ) {
+				$id['name'] = $sim_name;
+			}
 		}
 		$id['phone'] = $phone;
 		$id['test']  = true;
@@ -359,19 +375,22 @@ function flxc_staff_link_users() {
 	return $out;
 }
 
-/** Test sohbetinde "kim gibi yaz" listesi: personel araçları yetkili kullanıcılar. */
+/** Test sohbetinde "kim gibi yaz" listesi: personel araçları yetkili kullanıcılar ve yöneticiler. */
 function flxc_staff_test_users() {
 	if ( ! flxc_staff_on() ) {
 		return array();
 	}
 	$out = array();
-	foreach ( get_users( array( 'capability__in' => array( 'flxc_staff_tools' ), 'number' => 100, 'orderby' => 'display_name' ) ) as $u ) {
+	foreach ( get_users( array( 'capability__in' => array( 'flxc_staff_tools', 'manage_options' ), 'number' => 100, 'orderby' => 'display_name' ) ) as $u ) {
 		$phone = function_exists( 'flxr_user_phone' ) ? (string) flxr_user_phone( $u->ID ) : '';
+		$role  = function_exists( 'flxr_user_role' ) ? (string) flxr_user_role( $u ) : '';
+		$roles = $role && function_exists( 'flxr_roles' ) ? flxr_roles() : array();
 		// 1.57.0: short = sekme adı, tail = numaranın son 10 hanesi (test mesajlarını doğru sekmeye koymak için).
 		$out[] = array(
 			'id'    => (int) $u->ID,
-			'name'  => $u->display_name . ( function_exists( 'flxr_user_role' ) && flxr_user_role( $u ) && isset( flxr_roles()[ flxr_user_role( $u ) ] ) ? ' · ' . flxr_roles()[ flxr_user_role( $u ) ]['label'] : '' ),
+			'name'  => $u->display_name . ( isset( $roles[ $role ] ) ? ' · ' . $roles[ $role ]['label'] : '' ),
 			'short' => (string) $u->display_name,
+			'phone' => '' !== $phone ? flxc_format_phone( $phone ) : '',
 			'tail'  => function_exists( 'flxc_bot_phone_tail' ) ? flxc_bot_phone_tail( $phone ) : '',
 		);
 	}

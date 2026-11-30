@@ -436,5 +436,12 @@ function flxc_studio_strings() {
 		'Süre: 30m, 12h, 2d' => __( 'Duration: 30m, 12h, 2d', 'flx-chat' ),
 		'Ana kişi' => __( 'Main person', 'flx-chat' ),
 		'Zamanlanmış otomasyonları oynatır' => __( 'Plays scheduled automations', 'flx-chat' ),
+		'Rol / Kişi' => __( 'Role / Person', 'flx-chat' ),
+		'İsim' => __( 'Name', 'flx-chat' ),
+		'Telefon' => __( 'Phone', 'flx-chat' ),
+		'Ör. Ahmet Yılmaz' => __( 'E.g. Ahmet Yılmaz', 'flx-chat' ),
+		'Ör. +90 532 123 45 67' => __( 'E.g. +90 532 123 45 67', 'flx-chat' ),
+		'Personel' => __( 'Staff', 'flx-chat' ),
+		'{r} gibi yazın…' => __( 'Write as {r}…', 'flx-chat' ),
 	);
 }
