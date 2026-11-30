@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.59.0
+- Gizli numaralı (`@lid`) sohbetlerde sağdaki Kişi bilgisi panelinden doğrudan telefon numarası eklenebilir ya da mevcut bir sohbetle birleştirilebilir (yönetici yetkisiyle; `flxChatUpdate` `phone` / `mergeInto`, `flxc_link_chat_phone`, `flxc_merge_chats`).
+- Girilen numara aynı bağlantıda başka bir sohbette zaten kayıtlıysa iki sohbet otomatik birleşir; mesajlar, notlar, etiketler, kişi hafızası, dekont/hatırlatıcı kayıtları ve `@lid` takma adı kalan sohbete taşınır, yinelenen sohbet kaldırılır. Sonraki `@lid` mesajları doğrudan o sohbete düşer.
+- WhatsApp bir `@lid` mesajında gerçek numarayı (`remoteJidAlt`) sonradan gönderdiğinde aynı numaranın sohbeti zaten varsa iki sohbet kendiliğinden birleşir (`flxc_lid_chat_learn_phone`).
+- Asistan test modu (`bot_test_only`): gizli numaralı bir sohbet personele bağlandıysa (`Personel` seçimi), bağlı kullanıcının profilindeki telefon numarası test numaralarıyla eşleştiğinde asistan o sohbette de çalışır.
+
 ## 1.58.0
 - Kurban vekâleti kayıttan sonra da verilebilir (Flux Donate 2.49.0 `flxb_proxy_missing` / `flxb_proxy_consent_add`). Bağışçı vekâleti şimdi vermezse ("sonra", "önce soracağım") asistan kaydı yine açar (`create_donation` proxy_consent=false); kayıt vekâlet verilene kadar uygulama yerine gönderilmez.
 - Yeni araç `give_proxy`: confirmed=false vekâlet metnini ve "kabul ediyorum" sorusunu gönderir, kişi kabul edince confirmed=true kaydeder (kaynak flx-chat, sohbete sistem notu düşer). Vekâleti eksik bağış "Bilinenler"de görünür; asistan uygun anda bir kez sorar, ısrar etmez. Panelden ya da personelce eklenen vekâlet listeden kendiliğinden düşer.

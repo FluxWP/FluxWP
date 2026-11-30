@@ -167,6 +167,8 @@ export interface FlxcChatPatch {
   pinned?: boolean;
   unread?: number;
   staffUser?: number;
+  phone?: string;
+  mergeInto?: number;
 }
 
 export interface FlxcSendArgs {

@@ -963,10 +963,14 @@ input FlxChatUpdateInput {
   id: ID!
   """Label ids."""
   labels: [String!]
+  """Target chat to merge into. Managers only."""
+  mergeInto: Int
   """Name."""
   name: String
   """Notes."""
   notes: String
+  """Phone number for hidden chat. Managers only."""
+  phone: String
   """Pinned."""
   pinned: Boolean
   """Staff user. Managers only."""
@@ -1131,7 +1135,7 @@ extend type RootMutation {
     input: FlxChatTypingInput!
   ): FlxChatTypingPayload
   """
-  Rename, assign, pin, close or note a visible chat. staffUser is manager-only.
+  Rename, assign, pin, close, note, link phone or merge a visible chat. staffUser, phone and mergeInto are manager-only.
   """
   flxChatUpdate(
     """Input for the flxChatUpdate mutation"""

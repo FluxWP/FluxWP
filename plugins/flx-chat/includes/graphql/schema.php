@@ -1239,7 +1239,7 @@ flx_gql_mutation(
 flx_gql_mutation(
 	'flxChatUpdate',
 	array(
-		'description' => __( 'Rename, assign, pin, close or note a visible chat. staffUser is manager-only.', 'flx-chat' ),
+		'description' => __( 'Rename, assign, pin, close, note, link phone or merge a visible chat. staffUser, phone and mergeInto are manager-only.', 'flx-chat' ),
 		'cap'         => $flxc_gql_use,
 		'input'       => array(
 			'id'        => array( 'type' => 'ID!', 'description' => __( 'Chat.', 'flx-chat' ) ),
@@ -1251,6 +1251,8 @@ flx_gql_mutation(
 			'pinned'    => array( 'type' => 'Boolean', 'description' => __( 'Pinned.', 'flx-chat' ) ),
 			'unread'    => array( 'type' => 'Int', 'description' => __( 'Unread count.', 'flx-chat' ) ),
 			'staffUser' => array( 'type' => 'Int', 'description' => __( 'Staff user. Managers only.', 'flx-chat' ) ),
+			'phone'     => array( 'type' => 'String', 'description' => __( 'Phone number for hidden chat. Managers only.', 'flx-chat' ) ),
+			'mergeInto' => array( 'type' => 'Int', 'description' => __( 'Target chat to merge into. Managers only.', 'flx-chat' ) ),
 		),
 		'output'      => array(
 			'chat' => array( 'type' => 'FlxChat', 'description' => __( 'The chat.', 'flx-chat' ) ),
@@ -1260,6 +1262,9 @@ flx_gql_mutation(
 			$params['id'] = flxc_gql_chat_id( $input['id'] );
 			if ( isset( $input['staffUser'] ) ) {
 				$params['staff_user'] = $input['staffUser'];
+			}
+			if ( isset( $input['mergeInto'] ) ) {
+				$params['merge_into'] = $input['mergeInto'];
 			}
 			return flxc_gql_chat_payload( FLXC_Chat_Service::update( flxc_gql_req( flx_gql_arr( $params ) ) ) );
 		},

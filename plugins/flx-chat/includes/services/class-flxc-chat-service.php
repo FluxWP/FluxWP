@@ -321,6 +321,38 @@ final class FLXC_Chat_Service {
 		if ( null !== $req->get_param( 'unread' ) ) {
 			$upd['unread'] = max( 0, FLXC_Val::raw_int( $req->get_param( 'unread' ) ) );
 		}
+		$chat_id     = FLXC_Val::int( $chat['id'] ?? 0 );
+		$merge_param = $req->get_param( 'merge_into' );
+		if ( null === $merge_param ) {
+			$merge_param = $req->get_param( 'mergeInto' );
+		}
+		if ( null !== $merge_param ) {
+			if ( ! flxc_can_manage() ) {
+				return new WP_Error( 'flxc_forbidden', __( 'You do not have permission for this action.', 'flx-chat' ), array( 'status' => 403 ) );
+			}
+			$target_id = FLXC_Val::raw_int( $merge_param );
+			if ( $target_id < 1 || null === self::visible( $target_id ) ) {
+				return new WP_Error( 'flxc_not_found', __( 'Chat not found.', 'flx-chat' ), array( 'status' => 404 ) );
+			}
+			$merged = flxc_merge_chats( $chat_id, $target_id, get_current_user_id() );
+			if ( is_wp_error( $merged ) ) {
+				return $merged;
+			}
+			$chat    = $merged;
+			$chat_id = FLXC_Val::int( $chat['id'] ?? 0 );
+		}
+		if ( null !== $req->get_param( 'phone' ) ) {
+			if ( ! flxc_can_manage() ) {
+				return new WP_Error( 'flxc_forbidden', __( 'You do not have permission for this action.', 'flx-chat' ), array( 'status' => 403 ) );
+			}
+			$raw_phone = trim( FLXC_Val::raw_str( $req->get_param( 'phone' ) ) );
+			$linked    = flxc_link_chat_phone( $chat, $raw_phone, get_current_user_id() );
+			if ( is_wp_error( $linked ) ) {
+				return $linked;
+			}
+			$chat    = $linked;
+			$chat_id = FLXC_Val::int( $chat['id'] ?? 0 );
+		}
 		if ( null !== $req->get_param( 'staff_user' ) && function_exists( 'flxc_staff_link_chat' ) ) {
 			if ( ! flxc_can_manage() ) {
 				return new WP_Error( 'flxc_forbidden', __( 'You do not have permission for this action.', 'flx-chat' ), array( 'status' => 403 ) );
@@ -331,21 +363,21 @@ final class FLXC_Chat_Service {
 			}
 		}
 		if ( $upd ) {
-			flxc_update_chat( $chat['id'], $upd );
-			if ( isset( $upd['assigned_to'] ) && FLXC_Val::int($upd['assigned_to']) !== FLXC_Val::int($chat['assigned_to']) ) {
+			flxc_update_chat( $chat_id, $upd );
+			if ( isset( $upd['assigned_to'] ) && FLXC_Val::int( $upd['assigned_to'] ) !== FLXC_Val::int( $chat['assigned_to'] ?? 0 ) ) {
 				$who = $upd['assigned_to'] ? flxc_user_name( $upd['assigned_to'] ) : '';
 				/* translators: 1: agent who changed, 2: assignee */
 				$txt = $who ? sprintf( __( '%1$s assigned the chat to %2$s', 'flx-chat' ), flxc_user_name( get_current_user_id() ), $who ) : sprintf( __( '%s removed the chat assignment', 'flx-chat' ), flxc_user_name( get_current_user_id() ) );
 				flxc_system_message( $chat, $txt );
 			}
-			if ( isset( $upd['status'] ) && $upd['status'] !== $chat['status'] ) {
+			if ( isset( $upd['status'] ) && $upd['status'] !== ( $chat['status'] ?? '' ) ) {
 				/* translators: %s: agent name */
 				$txt = 'closed' === $upd['status'] ? sprintf( __( '%s closed the chat', 'flx-chat' ), flxc_user_name( get_current_user_id() ) ) : sprintf( __( '%s reopened the chat', 'flx-chat' ), flxc_user_name( get_current_user_id() ) );
 				flxc_system_message( $chat, $txt );
 			}
 		}
 		self::changed();
-		return array( 'chat' => flxc_chats_for_js( array( flxc_get_chat( $chat['id'] ) ) )[0] );
+		return array( 'chat' => flxc_chats_for_js( array( flxc_get_chat( $chat_id ) ) )[0] );
 	}
 
 	/**

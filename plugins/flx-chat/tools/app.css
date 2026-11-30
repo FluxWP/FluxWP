@@ -471,6 +471,10 @@ html.flxc-lock #wpfooter, html.flxc-lock .notice, html.flxc-lock #screen-meta-li
 #flxc-app .flxc-info-sec h4 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; color: var(--flxc-muted); margin-bottom: 10px; }
 #flxc-app .flxc-info-sec h4 .flxc-i { width: 18px; height: 18px; }
 #flxc-app .flxc-info-labels { display: flex; flex-wrap: wrap; gap: 8px; }
+#flxc-app .flxc-info-row { display: flex; align-items: stretch; gap: 8px; }
+#flxc-app .flxc-info-row .flxc-field { flex: 1; min-width: 0; }
+#flxc-app .flxc-info-row .flxc-btn { flex: none; border-radius: 8px; padding: 0 14px; white-space: nowrap; }
+#flxc-app .flxc-info-row + .flxc-info-row { margin-top: 8px; }
 #flxc-app .flxc-info-item { display: flex; align-items: center; gap: 4px; padding: 8px 0; border-top: 1px solid var(--flxc-line); }
 #flxc-app .flxc-info-item:first-of-type { border-top: 0; }
 #flxc-app .flxc-info-item > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }

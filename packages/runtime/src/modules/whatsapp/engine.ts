@@ -196,9 +196,17 @@ export class WaEngine {
     });
   }
 
-  async update(id: number, patch: FlxcChatPatch) {
+  async update(id: number, patch: FlxcChatPatch): Promise<FlxcChat> {
     const old = this.s.chats[id];
-    if (old) {
+    const hasOpt =
+      patch.pinned !== undefined ||
+      patch.status !== undefined ||
+      patch.assigned !== undefined ||
+      patch.labels !== undefined ||
+      patch.unread !== undefined ||
+      patch.notes !== undefined ||
+      patch.name !== undefined;
+    if (old && hasOpt) {
       const opt = { ...old } as FlxcChat;
       if (patch.pinned !== undefined) opt.pinned = patch.pinned ? 1 : 0;
       if (patch.status) opt.status = patch.status;
@@ -211,10 +219,35 @@ export class WaEngine {
     }
     try {
       const r = await this.api.update(id, patch);
-      this.upsert(r.chat);
+      const updated = r.chat;
+      if (updated.id !== id) {
+        this.set((s) => {
+          const chats = { ...s.chats };
+          delete chats[id];
+          chats[updated.id] = updated;
+          const msgs = { ...s.msgs };
+          delete msgs[id];
+          delete msgs[updated.id];
+          const fresh = { ...s.fresh };
+          delete fresh[id];
+          let order = s.order.filter((x) => x !== id);
+          const inView = order.includes(updated.id);
+          const match = chatMatches(updated, s.filter, s.boot?.me.id ?? 0, s.label, s.q, s.channel);
+          if (match && !inView && !s.q) order = [...order, updated.id];
+          order = [...order].sort((a, b) => sortChats(chats[a]!, chats[b]!));
+          return { chats, msgs, fresh, order, active: s.active === id ? updated.id : s.active };
+        });
+        if (this.s.active === updated.id) {
+          void this.loadOlder(updated.id);
+          this.markRead();
+        }
+      } else {
+        this.upsert(updated);
+      }
       this.schedule(400); // sistem satırı (atama/kapatma) gelsin
+      return updated;
     } catch (e) {
-      if (old) this.upsert(old);
+      if (old && hasOpt) this.upsert(old);
       throw e;
     }
   }
