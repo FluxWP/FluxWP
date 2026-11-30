@@ -2490,7 +2490,7 @@ msgid "From or subject"
 msgstr "Kimden ya da konu"
 
 msgid "WhatsApp"
-msgstr "WhatsApp kez"
+msgstr "WhatsApp"
 
 msgid "The reply cannot be empty."
 msgstr "Yanıt boş olamaz."

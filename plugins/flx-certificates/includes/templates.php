@@ -174,7 +174,7 @@ function flxs_sanitize_field( $f ) {
 		'font'        => $font,
 		'color'       => $color ? $color : '#111827',
 		'align'       => $align,
-		'lines'       => max( 1, min( 20, (int) ( $f['lines'] ?? 1 ) ) ),
+		'lines'       => max( 1, min( 40, (int) ( $f['lines'] ?? 1 ) ) ),
 		'lineHeight'  => max( 0.8, min( 3, (float) ( $f['lineHeight'] ?? 1.25 ) ) ),
 		'fit'         => ! isset( $f['fit'] ) || ! empty( $f['fit'] ),
 		'upper'       => ! empty( $f['upper'] ),

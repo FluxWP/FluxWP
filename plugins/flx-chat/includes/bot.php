@@ -1318,6 +1318,8 @@ function flxc_bot_tools() {
 				'quantity'      => array( 'type' => 'integer' ),
 				'amount'        => array( 'type' => 'number', 'description' => 'Yalnız serbest tutar için' ),
 				'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Başkası adına ise kişiler: her isim bir öğe, o isme düşen adet count ile (tamamı tek kişi/firma adınaysa count=adet). Sertifikalı türde her isme ayrı sertifika, kurban gibi takipli türde her adede ayrı kayıt çıkar; ödeme tektir (ayrı bağış açma). İsim verilmeyen adetler ödeyecek kişi adına yazılır.' ),
+				'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban gibi dua metni olan türde: dua şablon anahtarı (ör. nafile, adak, akika, sifa, sukur, sukur-ev, sukur-arac, sukur-evlat, custom). Dua türünü değiştirirken bunu ver, dua_text boş bırak ki yeni şablonun metni yüklensin.' ),
+				'dua_text'      => array( 'type' => 'string', 'description' => 'Kurban gibi dua metni olan türde: kişinin kendi yazdığı ya da revize ettirdiği tam dua metni. Boşsa seçilen dua şablonunun metni kullanılır.' ),
 			),
 			array( 'type_id' )
 		),
@@ -1622,6 +1624,8 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 					'user_id'              => 0,
 					'source_detail'        => 'flx-chat-bot',
 					'proxy_consent'        => ! empty( $state['order']['proxy'] ) && ! empty( $a['proxy_consent'] ),
+					'dua_key'              => (string) ( $o['dua_key'] ?? '' ),
+					'dua_text'             => (string) ( $o['dua_text'] ?? '' ),
 					// 1.52.0: bağışın dili (Flux Donate meta.lang): sertifika / bilgilendirme mesajları da bu dilde.
 					'lang'                 => ! empty( $state['lang'] ) ? flxc_bot_state_lang( $state ) : '',
 				),
@@ -2368,7 +2372,7 @@ function flxc_bot_build_order( array $a ) {
 	if ( 'kucukbas' === ( $type['grouping'] ?? '' ) && in_array( mb_strtolower( trim( $unit ) ), array( 'hisse', 'share', 'shares' ), true ) ) {
 		$unit = __( 'unit', 'flx-chat' );
 	}
-	return array(
+	$order = array(
 		'type'     => $type['id'],
 		'title'    => $type['title'],
 		'option'   => $opt ? $opt['key'] : '',
@@ -2382,7 +2386,11 @@ function flxc_bot_build_order( array $a ) {
 		'cert'     => ! empty( $type['cert'] ),
 		'delivers' => (string) ( $type['delivers'] ?? '' ),
 		'grouping' => (string) ( $type['grouping'] ?? '' ),
+		'dua_key'  => sanitize_key( (string) ( $a['dua_key'] ?? '' ) ),
+		'dua_name' => '',
+		'dua_text' => mb_substr( trim( sanitize_textarea_field( (string) ( $a['dua_text'] ?? '' ) ) ), 0, 3000 ),
 	);
+	return (array) apply_filters( 'flxc_bot_build_order', $order, $a, $type );
 }
 
 /**
@@ -2453,12 +2461,21 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 	if ( ! empty( $state['email'] ) && 'hayır' !== ( $state['email_notify'] ?? '' ) ) {
 		$lines[] = __( 'Email', 'flx-chat' ) . ': ' . $state['email'] . ( 'evet' === ( $state['email_notify'] ?? '' ) ? ' ' . __( '(updates are sent to this address too)', 'flx-chat' ) : '' );
 	}
+	if ( ! empty( $o['dua_text'] ) ) {
+		$dua_label = ! empty( $o['dua_name'] )
+			/* translators: %s: prayer name */
+			? sprintf( __( 'Prayer (%s)', 'flx-chat' ), (string) $o['dua_name'] )
+			: __( 'Prayer', 'flx-chat' );
+		$lines[] = '';
+		$lines[] = '*' . $dua_label . ':*';
+		$lines[] = (string) $o['dua_text'];
+	}
 	if ( ! empty( $o['proxy'] ) ) {
 		$lines[] = '';
 		$lines[] = '*' . __( 'Proxy', 'flx-chat' ) . ':* ' . $o['proxy'];
 		$lines[] = __( 'If everything looks right, you can give your proxy now. Simply reply "I give my proxy".', 'flx-chat' );
 	}
-	return implode( "\n", $lines );
+	return (string) apply_filters( 'flxc_bot_order_summary', implode( "\n", $lines ), $o, $state );
 }
 
 /* ---------- Sunucunun ürettiği mesajlar ---------- */

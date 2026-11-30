@@ -30,7 +30,7 @@ return array(
   'None of the open donation types has a price (Flux Donate › Donation types › option price).' => 'Açık bağış türlerinin hiçbirinde fiyat yok (Flux Donate › Bağış türleri › seçenek fiyatı).',
   'Custom amount' => 'Serbest tutar',
   'Us' => 'Biz',
-  'WhatsApp' => 'WhatsApp kez',
+  'WhatsApp' => 'WhatsApp',
   'Assistant' => 'Asistan',
   'This link has expired.' => 'Bağlantının süresi dolmuş.',
   'You do not have permission for this action.' => 'Bu işlem için yetkiniz yok.',
@@ -3627,5 +3627,7 @@ return array(
   'On behalf of: ' => 'Kimin adına: ',
   'Payer' => 'Ödeyecek kişi',
   'If everything looks right, you can give your proxy now. Simply reply "I give my proxy".' => 'Bu şekilde uygunsa vekâletinizi verebilirsiniz. "Vekâleti verdim" demeniz yeterli.',
+  'Prayer' => 'Dua metni',
+  'Prayer (%s)' => 'Dua metni (%s)',
  ),
 );

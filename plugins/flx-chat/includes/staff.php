@@ -217,6 +217,8 @@ function flxc_staff_tool_list( $f ) {
 					'method'        => array( 'type' => 'string', 'enum' => array( 'choose', 'card', 'havale' ) ),
 					'send_to_donor' => array( 'type' => 'boolean', 'description' => 'Varsayılan true. false: link yalnız personele döner, personel kendisi iletir.' ),
 					'proxy_taken'   => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde (kurban): personel bağışçıdan vekâleti aldı mı (telefonda, yüz yüze). Almadıysa false: kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider.' ),
+					'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban dua şablon anahtarı (nafile, adak, akika, sifa, sukur, custom…); boşsa seçenekten bulunur.' ),
+					'dua_text'      => array( 'type' => 'string', 'description' => 'Kişiye özel ya da revize edilmiş tam dua metni; boşsa şablon metni kullanılır.' ),
 					'confirmed'     => array( 'type' => 'boolean' ),
 				),
 				array( 'donor_name', 'type_id', 'confirmed' )
@@ -590,14 +592,31 @@ function flxc_staff_cancel_replaced( array $id, $old, $new, $chat, array &$state
 }
 
 function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+	$donor = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) ( $a['donor_name'] ?? '' ) ) ) );
 	if ( empty( $a['confirmed'] ) ) {
-		return array( 'ok' => false, 'error' => 'Önce özeti personele gösterip onay al, sonra confirmed=true.' );
+		$res = array( 'ok' => false, 'error' => 'Önce özeti personele gösterip onay al, sonra confirmed=true.' );
+		if ( ! empty( $a['type_id'] ) ) {
+			$preview = flxc_bot_build_order(
+				array(
+					'type_id'       => (int) ( $a['type_id'] ?? 0 ),
+					'option'        => (string) ( $a['option'] ?? '' ),
+					'quantity'      => (int) ( $a['quantity'] ?? 1 ),
+					'amount'        => $a['amount'] ?? 0,
+					'beneficiaries' => ! empty( $a['beneficiaries'] ) ? (array) $a['beneficiaries'] : ( '' !== $donor ? array( array( 'name' => $donor, 'count' => max( 1, (int) ( $a['quantity'] ?? 1 ) ) ) ) : array() ),
+					'dua_key'       => (string) ( $a['dua_key'] ?? '' ),
+					'dua_text'      => (string) ( $a['dua_text'] ?? '' ),
+				)
+			);
+			if ( ! is_wp_error( $preview ) ) {
+				$res['summary'] = flxc_bot_tr_text( flxc_bot_order_summary( $preview, array( 'full' => $donor ) ), $state );
+			}
+		}
+		return $res;
 	}
 	$replaces = (int) ( $a['replaces'] ?? 0 );
 	if ( $replaces && 'pending' !== flxc_staff_donation_status( $id, $replaces, $state, $sandbox ) ) {
 		return array( 'ok' => false, 'error' => sprintf( '#%d düzeltilemez: senin açtığın ödenmemiş bir kayıt değil (ödenmiş, iptal ya da başkasının). replaces olmadan çağır ya da personele sor.', $replaces ) );
 	}
-	$donor = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) ( $a['donor_name'] ?? '' ) ) ) );
 	if ( mb_strlen( $donor ) < 3 ) {
 		return array( 'ok' => false, 'error' => 'Bağışçının adı soyadı gerekli; personele sor.' );
 	}
@@ -613,6 +632,8 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 			'quantity'      => (int) ( $a['quantity'] ?? 1 ),
 			'amount'        => $a['amount'] ?? 0,
 			'beneficiaries' => ! empty( $a['beneficiaries'] ) ? (array) $a['beneficiaries'] : array( array( 'name' => $donor, 'count' => max( 1, (int) ( $a['quantity'] ?? 1 ) ) ) ),
+			'dua_key'       => (string) ( $a['dua_key'] ?? '' ),
+			'dua_text'      => (string) ( $a['dua_text'] ?? '' ),
 		)
 	);
 	if ( is_wp_error( $o ) ) {
@@ -677,6 +698,8 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 			'proxy_consent'        => ! empty( $o['proxy'] ) && ! $no_proxy,
 			'proxy_source'         => 'staff',
 			'proxy_staff'          => (int) $id['user_id'],
+			'dua_key'              => (string) ( $o['dua_key'] ?? '' ),
+			'dua_text'             => (string) ( $o['dua_text'] ?? '' ),
 		),
 		null
 	);

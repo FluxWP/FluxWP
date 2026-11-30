@@ -1430,7 +1430,7 @@ return array(
   'Only PDF, JPG, PNG, WEBP or HEIC files can be uploaded.' => 'Yalnızca PDF, JPG, PNG, WEBP ya da HEIC dosyaları yüklenebilir.',
   'The file could not be saved.' => 'Dosya kaydedilemedi.',
   '\\nThe donor uploaded a receipt:%1$s(%2$s). Check the payment and confirm it.\\n' => 'Bağışçı dekont yükledi: %1$s (%2$s). Ödemeyi kontrol edip onaylayın.',
-  'WhatsApp' => 'WhatsApp kez',
+  'WhatsApp' => 'WhatsApp',
   '\\nthe site\\n' => 'site',
   '[[\'Warning: this receipt was uploaded before (%1$dtime, via%2$s). Check it before confirming the payment.\', \'en\']]' . chr(0) . '[[\'Warning: this receipt was uploaded before (%1$dtimes, via%2$s). Check it before confirming the payment.\', \'en\']]' => 'Warning: this receipt was uploaded before (%1$d time, via %2$s). Check it before confirming the payment.' . chr(0) . 'Warning: this receipt was uploaded before (%1$d times, via %2$s). Check it before confirming the payment.',
   '\\nEarlier donation: #%d.\\n' => 'Önceki bağış: #%d.',

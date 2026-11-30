@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.13.3
+- Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.
+
 ## 0.13.2
 - Yönetim ekranları için dil katalogları güncellendi. Etkinlik menüsü sağdan sola panel düzenine uyum sağlar.
 

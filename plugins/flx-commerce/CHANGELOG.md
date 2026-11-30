@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.8.2
+- Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.
+
 ## 0.8.1
 - Yönetim ekranları için dil katalogları güncellendi.
 

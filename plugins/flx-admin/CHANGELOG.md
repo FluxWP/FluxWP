@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.9
+- Gömülü React ekranlarındaki Türkçe `"WhatsApp kez"` çeviri hatası `"WhatsApp"` olarak düzeltildi.
+
 ## 1.11.8
 - Yönetim ekranları için dil katalogları güncellendi.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0
+- Flux Setup ön ayarları için `flxs_template` içerik türü eklendi (`includes/preset.php`): ön ayarlar PDF/sertifika şablonlarını (ör. Kurban Dua Belgesi) `key` ile tekil olarak kurabilir, elle düzenlenmiş şablonların üstüne yazmaz.
+- Doğrudan şablon PDF'i üretmek için `flxs_render_template_pdf()` yardımcısı eklendi ve çok satırlı metin alanları için satır sınırı 40'a çıkarıldı.
+- Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.
+
 ## 2.4.3
 - Yeni şablonun varsayılan başlığı ("Sertifika") site diliyle gelir.
 - "Sertifika Personeli" rolünün veritabanındaki adı İngilizce (Certificate Staff); her dilde kullanıcının diliyle görünür, eski ad bir kez yeniden adlandırılır.

@@ -111,7 +111,7 @@ function flxc_bot_info_options( $type_id = 0 ) {
 				$row['unit_note'] = 'Küçükbaş tam hayvandır; "hisse" deme, "adet" veya "kurban" de.';
 			}
 		}
-		$out[] = $row;
+		$out[] = (array) apply_filters( 'flxc_bot_info_option', $row, $t );
 	}
 	if ( ! $out ) {
 		return array( 'ok' => false, 'error' => $type_id ? 'Bu tür/proje yok ya da kapalı. type_id vermeden tekrar çağır.' : 'Şu an sunulacak bağış seçeneği yok. handoff çağır.' );

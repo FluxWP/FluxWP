@@ -119,7 +119,7 @@ msgid "SMS"
 msgstr "SMS"
 
 msgid "WhatsApp"
-msgstr "WhatsApp kez"
+msgstr "WhatsApp"
 
 msgid "Ad audiences"
 msgstr "Reklam kitleleri"

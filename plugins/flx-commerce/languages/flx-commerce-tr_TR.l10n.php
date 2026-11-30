@@ -120,7 +120,7 @@ return array(
   'Payments' => 'Ödemeler',
   'Notes' => 'Notlar',
   'Customer since %s' => '%s tarihinden beri müşteri',
-  'WhatsApp' => 'WhatsApp kez',
+  'WhatsApp' => 'WhatsApp',
   '%s open orders' => '%s açık sipariş',
   'Average order' => 'Ortalama sepet',
   'Order frequency' => 'Sipariş sıklığı',
