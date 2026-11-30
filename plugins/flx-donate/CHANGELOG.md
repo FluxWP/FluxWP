@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.50.0
+- **Takip detay yan paneli.** Takip panosunda bir karta (veya listedeki kod bağlantısına) tıklandığında sayfa değişmeden sağdan yarım ekran modal/çekmece olarak detay paneli açılır; dışına tıklandığında veya `Esc` ile kapanır. Sağ üst köşedeki "Yeni sayfada aç" düğmesiyle (veya Ctrl/⌘ tıklamasıyla) tam detay sayfası yeni sekmede açılabilir. Panelde yapılan düzenleme, durum geçişi, not ve dosya işlemleri panoyu anında yeniler.
+
 ## 2.49.2
 - Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.
 

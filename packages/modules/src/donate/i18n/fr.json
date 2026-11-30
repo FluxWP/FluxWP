@@ -555,5 +555,6 @@
  "Load sample types": "Charger les types d'échantillons",
  "Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.": "Ajoute des types et des catégories prêts à l'emploi que vous pouvez modifier. Les types dont le prix d'échantillon est 0 commencent fermés jusqu'à ce que vous définissiez leurs prix.",
  "Sample set": "Ensemble d'échantillons",
- "Load": "Charger"
+ "Load": "Charger",
+ "Open in new page": "Ouvrir dans une nouvelle page"
 }

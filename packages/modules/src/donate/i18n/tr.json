@@ -595,5 +595,6 @@
  "Load sample types": "Örnek türleri yükle",
  "Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.": "Düzenleyebileceğiniz hazır türler ve kategoriler ekler. Örnek fiyatı 0 olan türler, fiyatlarını belirleyene kadar kapalı başlar.",
  "Sample set": "Örnek set",
- "Load": "Yükle"
+ "Load": "Yükle",
+ "Open in new page": "Yeni sayfada aç"
 }

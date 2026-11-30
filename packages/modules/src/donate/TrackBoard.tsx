@@ -191,7 +191,7 @@ type Fresh = { id: number; code: string; name: string; col: Col; at: number };
 const FRESH_MS = 120_000;
 const FOLDED = 'flxdn-track-folded';
 
-export function Board({ query, notice, tabs, onTab }: { query: string; notice: ReactNode; tabs: TabItem<string>[]; onTab: (id: string) => void }) {
+export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { query: string; notice: ReactNode; tabs: TabItem<string>[]; onTab: (id: string) => void; openId?: number; onOpenItem?: (id: number) => void }) {
   const host = useHost();
   const wp = host.mode === 'wp';
   const { t, tn, told } = useDonate();
@@ -243,6 +243,7 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
   const api = useMemo<CardApi>(
     () => ({
       pick: (e, x, col) => live.current?.pick(e, x, col),
+      open: (id) => live.current?.open(id),
       toggle: (id) => live.current?.toggle(id),
       next: (x) => live.current?.next(x),
       proxy: (id) => live.current?.proxy(id),
@@ -367,16 +368,15 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
   const colOf = (id: number) => (cards.get(id)?.column ?? '') as Col | '';
   const can = d.canEdit;
 
-  /** Click on a card: Shift = range in its column, Ctrl/⌘ = add or remove one; in picking mode a tap toggles. */
+  /** Click on a card: Shift = range in its column, Ctrl/⌘ = add or remove one; in picking mode a tap toggles; plain click opens the detail drawer. */
   const pick = (e: MouseEvent, c: Card, list: Card[]) => {
-    if (!can) return;
     const target = e.target as HTMLElement;
     if (target.closest('a, button, input, label, select, textarea')) return;
-    if (picking) {
+    if (can && picking) {
       toggle(c.databaseId);
       return;
     }
-    if (e.shiftKey && anchor.current !== null) {
+    if (can && e.shiftKey && anchor.current !== null) {
       const ids = list.map((x) => x.databaseId);
       const a = ids.indexOf(anchor.current);
       const b = ids.indexOf(c.databaseId);
@@ -387,9 +387,13 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
         return;
       }
     }
-    if (e.metaKey || e.ctrlKey) {
+    if (can && (e.metaKey || e.ctrlKey)) {
       toggle(c.databaseId);
       e.preventDefault();
+      return;
+    }
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      onOpenItem?.(c.databaseId);
     }
   };
   const toggle = (id: number) => {
@@ -438,6 +442,7 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
     next: (x) => next(x)?.run(),
     proxy: (id) => setProxyFor([id]),
     hold: (id) => (setPicking(true), toggle(id)),
+    open: (id) => onOpenItem?.(id),
   };
   const show = (f: Fresh) => {
     if (narrow) setTab(f.col);
@@ -593,6 +598,7 @@ export function Board({ query, notice, tabs, onTab }: { query: string; notice: R
                         x={x}
                         col={col}
                         on={sel.includes(x.databaseId)}
+                        open={openId === x.databaseId}
                         fresh={isNew(x.databaseId)}
                         can={can}
                         narrow={narrow}
@@ -674,6 +680,7 @@ type CardApi = {
   next: (x: Card) => void;
   proxy: (id: number) => void;
   hold: (id: number) => void;
+  open: (id: number) => void;
 };
 
 /** A column as a drop target (dnd-kit); a column the dragged cards cannot go to takes no drop. */
@@ -725,7 +732,7 @@ function ColumnList({ col, list, card, scrollers, spare, children }: { col: Col;
 }
 
 /** One card; memoised (the query keeps unchanged cards identical), its timer ticks on its own. */
-const BoardCard = memo(function BoardCard({ x, col, on, fresh, can, narrow, next, busy, count, skew, api }: { x: Card; col: Col; on: boolean; fresh: boolean; can: boolean; narrow: boolean; next: string; busy: boolean; count: number; skew: number; api: CardApi }) {
+const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow, next, busy, count, skew, api }: { x: Card; col: Col; on: boolean; open: boolean; fresh: boolean; can: boolean; narrow: boolean; next: string; busy: boolean; count: number; skew: number; api: CardApi }) {
   const { t } = useDonate();
   const drag = can && !narrow;
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: x.databaseId, disabled: !drag });
@@ -733,16 +740,24 @@ const BoardCard = memo(function BoardCard({ x, col, on, fresh, can, narrow, next
     <article
       ref={setNodeRef}
       id={'flxdn-bcard-' + x.databaseId}
-      className={'flxdn-bcard' + (on ? ' is-sel' : '') + (x.late ? ' is-late' : '') + (fresh ? ' is-new' : '') + (drag ? ' is-grab' : '') + (isDragging ? ' is-dragging' : '')}
+      className={'flxdn-bcard' + (on ? ' is-sel' : '') + (open ? ' is-open' : '') + (x.late ? ' is-late' : '') + (fresh ? ' is-new' : '') + (drag ? ' is-grab' : '') + (isDragging ? ' is-dragging' : '')}
       onClick={(e) => api.pick(e, x, col)}
       {...(drag ? { ...listeners, ...attributes, role: undefined, tabIndex: undefined } : {})}
       {...hold(can && narrow, () => api.hold(x.databaseId))}
     >
       <div className="flxdn-bcard__top">
         {can ? <Check checked={on} onChange={() => api.toggle(x.databaseId)} aria-label={x.code} /> : null}
-        <Go className="flxdn-bcard__code" href={PAGE + '&item=' + x.databaseId}>
+        <a
+          className="flxdn-bcard__code"
+          href={PAGE + '&item=' + x.databaseId}
+          onClick={(e) => {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            api.open(x.databaseId);
+          }}
+        >
           {x.code}
-        </Go>
+        </a>
         <span className="flxdn-bcard__opt">{x.option}</span>
       </div>
       <h4 className="flxdn-bcard__name">{x.beneficiary || x.donor || '—'}</h4>
