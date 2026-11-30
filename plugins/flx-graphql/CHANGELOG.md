@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.7
+
+- Gömülü WPGraphQL 2.28.0 → 2.29.0 (haftalık otomatik güncelleme).
+
 ## 0.8.6
 - Yönetim ekranları için dil katalogları güncellendi. Ortak takvimde arayüz dili yönetim profilini izler.
 

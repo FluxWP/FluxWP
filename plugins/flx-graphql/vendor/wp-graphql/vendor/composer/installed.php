@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'wp-graphql/wp-graphql',
-        'pretty_version' => 'dev-61043af2fd411927acf59e3405b65156849f14f3',
-        'version' => 'dev-61043af2fd411927acf59e3405b65156849f14f3',
-        'reference' => '61043af2fd411927acf59e3405b65156849f14f3',
+        'pretty_version' => 'dev-b78644e4d6059306d51b61b8551179273086e4e8',
+        'version' => 'dev-b78644e4d6059306d51b61b8551179273086e4e8',
+        'reference' => 'b78644e4d6059306d51b61b8551179273086e4e8',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -38,9 +38,9 @@
             'dev_requirement' => false,
         ),
         'wp-graphql/wp-graphql' => array(
-            'pretty_version' => 'dev-61043af2fd411927acf59e3405b65156849f14f3',
-            'version' => 'dev-61043af2fd411927acf59e3405b65156849f14f3',
-            'reference' => '61043af2fd411927acf59e3405b65156849f14f3',
+            'pretty_version' => 'dev-b78644e4d6059306d51b61b8551179273086e4e8',
+            'version' => 'dev-b78644e4d6059306d51b61b8551179273086e4e8',
+            'reference' => 'b78644e4d6059306d51b61b8551179273086e4e8',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
