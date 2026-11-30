@@ -3325,5 +3325,9 @@ return array(
   'Two people: staff opens, donor continues in their own chat' => 'Двое: сотрудник открывает, жертвователь продолжает в своём чате',
   'The donor gave the proxy for donation #%d in the chat.' => 'Жертвователь дал доверенность по пожертвованию #%d в чате.',
   '%1$s recorded the proxy of donation #%2$d.' => '%1$s записал(а) доверенность по пожертвованию #%2$d.',
+  'Name' => 'Имя',
+  'Registered person' => 'Зарегистрированный человек',
+  'None · custom person' => 'Нет · произвольный человек',
+  'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'Если выбрать человека, используются его роль, имя и телефон. Иначе выберите любую роль и введите любое имя и телефон.',
  ),
 );

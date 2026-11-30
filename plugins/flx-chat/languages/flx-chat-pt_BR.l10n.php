@@ -3325,5 +3325,9 @@ return array(
   'Two people: staff opens, donor continues in their own chat' => 'Duas pessoas: a equipe abre e o doador continua no próprio chat',
   'The donor gave the proxy for donation #%d in the chat.' => 'O doador deu a procuração da doação #%d no chat.',
   '%1$s recorded the proxy of donation #%2$d.' => '%1$s registrou a procuração da doação #%2$d.',
+  'Name' => 'Nome',
+  'Registered person' => 'Pessoa cadastrada',
+  'None · custom person' => 'Nenhuma · pessoa livre',
+  'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'Se você escolher uma pessoa, a função, o nome e o telefone dela serão usados. Caso contrário, escolha qualquer função e informe qualquer nome e telefone.',
  ),
 );

@@ -3325,5 +3325,9 @@ return array(
   'Two people: staff opens, donor continues in their own chat' => '两人：员工创建，捐赠者在自己的聊天中继续',
   'The donor gave the proxy for donation #%d in the chat.' => '捐赠者已在聊天中为捐赠 #%d 授权委托。',
   '%1$s recorded the proxy of donation #%2$d.' => '%1$s 已记录捐赠 #%2$d 的委托。',
+  'Name' => '姓名',
+  'Registered person' => '已登记的人',
+  'None · custom person' => '无 · 自定义人员',
+  'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => '选择某人时将使用其角色、姓名和电话。否则可选择任意角色并输入任意姓名和电话。',
  ),
 );

@@ -3325,5 +3325,9 @@ return array(
   'Two people: staff opens, donor continues in their own chat' => 'شخصان: الموظف يفتح والمتبرع يتابع في محادثته',
   'The donor gave the proxy for donation #%d in the chat.' => 'أعطى المتبرع التوكيل للتبرع #%d في المحادثة.',
   '%1$s recorded the proxy of donation #%2$d.' => 'سجّل %1$s التوكيل للتبرع #%2$d.',
+  'Name' => 'الاسم',
+  'Registered person' => 'شخص مسجّل',
+  'None · custom person' => 'لا أحد · شخص مخصص',
+  'If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone.' => 'إذا اخترت شخصًا فسيُستخدم دوره واسمه وهاتفه. وإلا فاختر أي دور وأدخل أي اسم وهاتف.',
  ),
 );
