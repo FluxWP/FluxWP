@@ -501,7 +501,13 @@ function flxc_ai_types_base() {
 		if ( ! $opts && empty( $t['allow_free'] ) ) {
 			continue;
 		}
-		$out[] = array(
+		$meta     = is_array( $t['meta'] ?? null ) ? $t['meta'] : array();
+		$has_cert = ! empty( $meta['certificate'] ) && flxc_flxs_on();
+		$tracks   = ! empty( $t['requires_proxy'] ) || ! empty( $meta['track_items'] );
+		$has_file = $tracks && ( ! array_key_exists( 'file_completes', $meta ) || ! empty( $meta['file_completes'] ) );
+		$grouping = (string) ( $meta['grouping'] ?? '' );
+		$delivers = $has_cert ? 'certificate' : ( $has_file ? 'video' : ( $tracks ? 'status' : 'none' ) );
+		$out[]    = array(
 			'id'       => (int) $t['id'],
 			'slug'     => (string) ( $t['slug'] ?? '' ),
 			'title'    => (string) $t['title'],
@@ -509,10 +515,15 @@ function flxc_ai_types_base() {
 			'currency' => '' !== (string) ( $t['currency'] ?? '' ) ? strtoupper( (string) $t['currency'] ) : ( function_exists( 'flxb_default_currency' ) ? flxb_default_currency() : 'TRY' ),
 			'free'     => ! empty( $t['allow_free'] ),
 			'min'      => (float) ( $t['min_amount'] ?? 0 ),
-			'min_by'   => array_change_key_case( (array) ( $t['meta']['min_by_currency'] ?? array() ), CASE_UPPER ),
+			'min_by'   => array_change_key_case( (array) ( $meta['min_by_currency'] ?? array() ), CASE_UPPER ),
 			'qty'      => ! empty( $t['allow_quantity'] ),
 			'maxQty'   => (int) ( $t['max_quantity'] ?? 0 ),
 			'proxy'    => ! empty( $t['requires_proxy'] ),
+			'cert'     => $has_cert,
+			'tracks'   => $tracks,
+			'media'    => $has_file,
+			'grouping' => $grouping,
+			'delivers' => $delivers,
 			'options'  => $opts,
 		);
 	}
@@ -551,8 +562,17 @@ function flxc_ai_types_text() {
 		if ( $t['free'] ) {
 			$l .= "\n  - " . __( 'Custom amount', 'flx-chat' ) . ( $t['min'] > 0 ? ' (en az ' . flxc_money( $t['min'], $t['currency'] ) . ')' : '' );
 		}
+		if ( ! empty( $t['cert'] ) ) {
+			$l .= "\n  - Teslimat: ödeme onaylanınca sertifika düzenlenir.";
+		} elseif ( ! empty( $t['media'] ) ) {
+			$l .= "\n  - Teslimat: sertifika yok; bağış gerçekleştirilince video/medya gönderilir.";
+		} elseif ( ! empty( $t['tracks'] ) ) {
+			$l .= "\n  - Teslimat: sertifika ve video yok; bağış gerçekleştirilince yalnız tamamlandı bildirimi gönderilir.";
+		} else {
+			$l .= "\n  - Teslimat: sertifika ya da video yok; yalnız ödeme onayı.";
+		}
 		if ( $t['proxy'] ) {
-			$l .= "\n  - Vekâlet: özette vekâlet metni çıkar; kişi açıkça onaylarsa create_donation(proxy_consent=true). Şimdi vermezse kayıt yine açılır (proxy_consent=false), vekâlet sonra give_proxy ile alınır.";
+			$l .= "\n  - Vekâlet: özette vekâlet metni çıkar; kişi açıkça onaylarsa (vekâleti verdim, onaylıyorum, evet, tamam vb.) create_donation(proxy_consent=true). Şimdi vermezse kayıt yine açılır (proxy_consent=false), vekâlet sonra give_proxy ile alınır.";
 		}
 		$lines[] = $l;
 	}

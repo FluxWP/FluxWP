@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.61.0
+- Test sohbeti sağ panelinde **Kim gibi yazıyorsunuz?** bölümü artık her zaman görünür: her sekme için **Rol / Kişi** (Bağışçı, yetkili personel ve yöneticiler, eklentilerin eklediği roller), **İsim** ve **Telefon** girilip düzenlenebilir.
+- Test sohbetinde girilen rol, isim ve telefon doğrudan test sohbetine aktarılır (`flxc_bot_sandbox_chat`, `flxc_bot_role`, `flxc_staff_identity`): asistan cevaplarken, kayıt sorgularken (`my_records`), düşünme seviyesini belirlerken ve başka birine giden mesajları (outbox) doğru sekmeye yönlendirirken bu bilgileri kullanır.
+- Test sohbeti personel listesi (`flxc_staff_test_users`) artık site yöneticilerini (`manage_options`) ve kayıtlı telefon numaralarını da içerir; "Tam metni gör" önizlemesi aktif sekmenin rol, isim ve telefon durumunu yansıtır.
+- Selamlama ve yanıt kuralı güçlendirildi: kişi açıkça sormadıkça dernek/kurum adı mesajlarda (selamlama, özet etrafı vb.) geçirilmez ("Aleyküm selam, size nasıl yardımcı olabilirim?" gibi sade karşılama; yalnız sistemin verdiği hukuki vekâlet metni aynen korunur).
+- Bağış özeti (`flxc_bot_order_summary`, `flxc_bot_build_order`): sertifika vermeyen türlerde (ör. kurban) "Sertifika:" yerine "Kimin adına:" yazılır, "Bağışçı:" satırı "Ödeyecek kişi:" olarak güncellendi, küçükbaş kurbanda birim `hisse` gelse bile `adet` gösterilir.
+- Vekâlet onay cümlesi "Bu şekilde uygunsa vekâletinizi verebilirsiniz. \"Vekâleti verdim\" demeniz yeterli." olarak güncellendi; asistan "vekâleti verdim", "onaylıyorum", "evet", "tamam" gibi tüm açık onayları kabul eder.
+- Bağış türü bazlı teslimat bilgisi (`delivers`: `certificate` / `video` / `status` / `none`) `donation_options` ve `flxc_ai_types_base` çıktısına eklendi: asistan sertifikalı, videolu ve videosuz (yalnız tamamlandı bildirimi) kategorileri birbirine karıştırmaz; personel akışında da kimin adına, ödeyecek kişi ve referans bilgisi netleştirildi.
+
 ## 1.60.0
 - Yerleşik asistan talimatı (`bot-prompt.md`) sade ve kuruma özel olmayan standart dile alındı: ilk karşılamada dernek adı uzun uzun tekrarlanmaz, sabit `🌱` ikonu ve "Örneğin Fidan bağışı yapmak istiyorum" kalıbı dayatılmaz; "sen kimsin?" sorusuna "dernek faaliyetlerinde görevli biriyim" diye cevap verilir.
 - Ön ayarlar (`flx-preset-*`) kendi varsayılan asistan dilini `flxc_bot_default_prompt` filtresiyle belirleyebilir (yöneticinin Asistan Stüdyosu'nda kaydettiği özel talimat sürümünün üstüne yazmaz).

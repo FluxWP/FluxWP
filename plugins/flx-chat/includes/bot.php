@@ -1051,7 +1051,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	$wa    = trim( (string) $chat['push_name'] );
 	$known = array();
 	$known[] = 'Hitap: ' . ( '' !== $state['name'] ? $state['name'] : ( $state['no_name'] ? '(vermek istemedi; adsız, "siz" diye hitap et)' : '(henüz bilinmiyor)' ) );
-	$known[] = 'Ad soyad (kayıt/sertifika için): ' . ( '' !== $state['full'] ? $state['full'] : '(bilinmiyor)' );
+	$known[] = 'Ad soyad (kayıt / ödeyecek kişi): ' . ( '' !== $state['full'] ? $state['full'] : '(bilinmiyor)' );
 	$known[] = 'WhatsApp profil adı (güvenilmez, hitapta kullanma): ' . ( '' !== $wa ? $wa : '-' );
 	$known[] = flxc_bot_lang_known( $state ); // 1.52.0
 	$known[] = 'E-posta: ' . ( '' !== $state['email'] ? $state['email'] : '-' ) . ( ! empty( $state['email_pending'] ) ? ' · kişiye doğrulatılan (henüz kaydedilmedi): ' . $state['email_pending'] : '' );
@@ -1112,14 +1112,16 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	}
 	// 1.50.0: rules for tools other plugins add (`flxc_bot_tools`), each a "- ..." line.
 	$rules = array_values( (array) apply_filters( 'flxc_bot_rules', $rules, $tools, $chat ) );
-	$rules[] = '- "Sa", "Slm", "Selam", "Sa knk", "Selamün aleyküm" selamdır: selamı al (ör. "Aleyküm selam"), "Rica ederim" deme. Selama yalnız selam ve kısa bir "nasıl yardımcı olabilirim" ile karşılık ver; sorulmadıkça bağış ya da dekont durumunu anlatma.';
+	$rules[] = '- "Sa", "Slm", "Selam", "Sa knk", "Selamün aleyküm" selamdır: selamı al (ör. "Aleyküm selam, size nasıl yardımcı olabilirim?"), "Rica ederim" deme. Selama yalnız selam ve kısa bir "size nasıl yardımcı olabilirim?" ile karşılık ver; sorulmadıkça dernek/kurum adını, "hoş geldiniz … olarak" kalıbını, bağış ya da dekont durumunu yazma.';
+	$rules[] = '- Dernek/kurum adını kişi açıkça sormadıkça mesajlarında hiç geçirme (selamlamada, özetin etrafında ya da normal cevaplarda dernek adını yazma; yalnız sistemin verdiği vekâlet metnini değiştirmeden aynen koru).';
+	$rules[] = '- Her bağış türünün teslimatını (sertifika, video/medya ya da yalnız tamamlandı bildirimi) donation_options\'taki delivers ve delivery_note alanlarına göre söyle: sertifika olmayan türde (ör. kurban) "sertifika" deme; videosuz kategoride video sözü verme.';
 	$rules[] = '- Bilmediğin bir süre, tarih ya da süreç sorulursa (sertifika kaç günde gelir, ne zaman yapılır) uydurma: ekibimizin kontrol edip bilgi vereceğini söyle. Sohbette görmediğin bir dekont ya da ödeme için "aldık" deme.';
 	$rules[] = '- Kişi dekont olmayan bir fotoğraf ya da dosya gönderirse (mesajdaki notta "Dekont değil" ve ne olduğu yazar) ne olduğuna göre kısa, sıcak ve nazik bir cümleyle karşılık ver, sonra konuyu bağış seçeneklerine bağla. Ödemesi beklenen bir bağışı varsa dekontu ya da ödeme ekranının görüntüsünü gönderebileceğini hatırlat. Dekont geldikten sonra da kişinin sorularına cevap vermeye devam et; onay bekleniyor diye yetkiliye aktarma.';
 	$p .= "\n\n## Güvenlik\n" . implode( "\n", $rules );
 	$pay   = array(
 		'- set_order\'ın döndürdüğü özeti satır satır, satır sonlarını koruyarak yaz; tek paragrafa birleştirme.',
 		'- Yalnız bir bağış türü ve seçenek varsa türü sorma: kişi adet söylediyse (yazım hatalı olsa da, ör. "bağş yapcam 2 tane") doğrudan set_order çağır.',
-		'- set_order kayıt açmaz, yalnız özeti hazırlar. Kişi özeti onayladıysa (evet, onaylıyorum, uygun) bilgileri yeniden sormadan aynı turda gerekirse set_order, ardından create_donation confirmed=true çağır. Onay gelmeden create_donation çağırma.',
+		'- set_order kayıt açmaz, yalnız özeti hazırlar. Kişi özeti ve (varsa) vekâleti açıkça onayladıysa ("vekâleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "uygun" vb. her açık onay geçerlidir) bilgileri yeniden sormadan aynı turda gerekirse set_order, ardından create_donation confirmed=true (vekâletli türde proxy_consent=true) çağır. Onay gelmeden create_donation çağırma. Özetin altında vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme.',
 		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır. Bağış onun adınaysa set_order beneficiaries içine name ve phone ikisini de yaz; numarayı ayrıca sorma. Özet sistemden gelir ve numarayı gösterir.',
 		'- Birden fazla adet seçilirse her adet farklı bir kişi adına olabilir; kişi farklı isimler verirse set_order beneficiaries içinde her ismi ayrı yaz (en fazla adet kadar). Kişi isterse kalanları kendi adına bırakabilir.',
 	);
@@ -1315,7 +1317,7 @@ function flxc_bot_tools() {
 				'option'        => array( 'type' => 'string', 'description' => 'Seçenek anahtarı' ),
 				'quantity'      => array( 'type' => 'integer' ),
 				'amount'        => array( 'type' => 'number', 'description' => 'Yalnız serbest tutar için' ),
-				'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Başkası adına ise kişiler: her isim bir öğe, o isme düşen adet count ile (tamamı tek kişi/firma adınaysa count=adet). Her isme ayrı sertifika çıkar ama kayıt ve ödeme tektir (ayrı bağış açma). İsim verilmeyen adetler bağışçı adına tek sertifika olur.' ),
+				'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Başkası adına ise kişiler: her isim bir öğe, o isme düşen adet count ile (tamamı tek kişi/firma adınaysa count=adet). Sertifikalı türde her isme ayrı sertifika, kurban gibi takipli türde her adede ayrı kayıt çıkar; ödeme tektir (ayrı bağış açma). İsim verilmeyen adetler ödeyecek kişi adına yazılır.' ),
 			),
 			array( 'type_id' )
 		),
@@ -1324,7 +1326,7 @@ function flxc_bot_tools() {
 			'Kişi özeti açıkça onayladıktan sonra bekleyen bağış kaydını (sipariş) açar; kişinin kendi ödeme linki ve bilgileri sistem tarafından ayrı mesajlarla gönderilir.',
 			array(
 				'confirmed'     => array( 'type' => 'boolean', 'description' => 'Kişi onayladı mı' ),
-				'proxy_consent' => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde: kişi özetteki vekâlet metnini okuyup açıkça onayladı mı (ör. "onaylıyorum", "vekâlet veriyorum", "I agree"). Kişi vekâleti şimdi vermiyorsa ("sonra", "önce eşime soracağım") false: kayıt yine açılır, vekâlet sonra give_proxy ile eklenir.' ),
+				'proxy_consent' => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde: kişi özetteki vekâlet metnini okuyup açıkça onayladı mı ("vekâleti verdim", "vekaleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "uygun", "I agree", "I give my proxy" vb. tüm açık onaylar kabul edilir). Kişi vekâleti şimdi vermiyorsa ("sonra", "önce eşime soracağım") false: kayıt yine açılır, vekâlet sonra give_proxy ile eklenir.' ),
 				'method'        => array( 'type' => 'string', 'enum' => array( 'card', 'havale', 'choose' ), 'description' => 'Kişi kartla mı havale/EFT ile mi ödeyecek; söylemediyse choose (ikisini de seçebileceği sayfa)' ),
 			),
 			array( 'confirmed' )
@@ -1337,7 +1339,7 @@ function flxc_bot_tools() {
 		),
 		$f(
 			'give_proxy',
-			'Kurban vekâleti sonradan: kaydı vekâletsiz açılmış bağışa vekâleti ekler. Önce confirmed=false ile çağır: sistem vekâlet metnini ve "kabul ediyorum" sorusunu kişiye gönderir. Kişi açıkça kabul edince ("kabul ediyorum", "vekâlet veriyorum", "I agree") confirmed=true.',
+			'Kurban vekâleti sonradan: kaydı vekâletsiz açılmış bağışa vekâleti ekler. Önce confirmed=false ile çağır: sistem vekâlet metnini ve vekâlet onay sorusunu kişiye gönderir. Kişi açıkça onaylayınca ("vekâleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "I give my proxy", "I agree") confirmed=true.',
 			array(
 				'donation'  => array( 'type' => 'string', 'description' => 'Bağış/sipariş no; boşsa vekâleti eksik tek bağış' ),
 				'confirmed' => array( 'type' => 'boolean' ),
@@ -1558,7 +1560,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			}
 			$state['order'] = $o;
 			$save( $state );
-			return array( 'ok' => true, 'summary' => flxc_bot_tr_text( flxc_bot_order_summary( $o, $state ), $state ), 'note' => 'Özeti kişiye satırlarıyla aynen göster: satır çıkarma (Bağışçı satırı da kalır; kayıt ve havale açıklaması bu adla açılır, kişi düzeltirse save_details(full_name) ile düzelt), ekleme, dağılımı değiştirme. Dağılım kişinin dediğine uymuyorsa özeti göstermeden set_order\'ı düzeltip yeniden çağır.' );
+			return array( 'ok' => true, 'summary' => flxc_bot_tr_text( flxc_bot_order_summary( $o, $state ), $state ), 'note' => 'Özeti kişiye satırlarıyla aynen göster: satır çıkarma (Ödeyecek kişi satırı da kalır; kayıt ve havale açıklaması bu adla açılır, kişi düzeltirse save_details(full_name) ile düzelt), ekleme, dağılımı değiştirme. Özette vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme. Dağılım kişinin dediğine uymuyorsa özeti göstermeden set_order\'ı düzeltip yeniden çağır.' );
 
 		case 'create_donation':
 			if ( empty( $a['confirmed'] ) ) {
@@ -2362,17 +2364,24 @@ function flxc_bot_build_order( array $a ) {
 	if ( $total > $qty ) {
 		return new WP_Error( 'benef', sprintf( 'İsimlere verilen adetlerin toplamı (%1$d) bağış adedinden (%2$d) fazla. Her ismin count değerini düzelt ya da quantity\'yi artır; emin değilsen kişiye sor.', $total, $qty ) );
 	}
+	$unit = $opt ? ( $qty > 1 ? $opt['units'] : $opt['unit'] ) : '';
+	if ( 'kucukbas' === ( $type['grouping'] ?? '' ) && in_array( mb_strtolower( trim( $unit ) ), array( 'hisse', 'share', 'shares' ), true ) ) {
+		$unit = __( 'unit', 'flx-chat' );
+	}
 	return array(
 		'type'     => $type['id'],
 		'title'    => $type['title'],
 		'option'   => $opt ? $opt['key'] : '',
 		'label'    => $opt ? $opt['label'] : __( 'Custom amount', 'flx-chat' ),
-		'unit'     => $opt ? ( $qty > 1 ? $opt['units'] : $opt['unit'] ) : '',
+		'unit'     => $unit,
 		'qty'      => $qty,
 		'amount'   => $amount,
 		'currency' => $type['currency'],
 		'benef'    => $benef,
 		'proxy'    => $proxy,
+		'cert'     => ! empty( $type['cert'] ),
+		'delivers' => (string) ( $type['delivers'] ?? '' ),
+		'grouping' => (string) ( $type['grouping'] ?? '' ),
 	);
 }
 
@@ -2401,9 +2410,10 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 	if ( $o['label'] && false === mb_stripos( $o['title'], $o['label'] ) ) {
 		$what .= ' · ' . $o['label'];
 	}
-	$lines   = array();
-	$lines[] = '*' . $what . '*: ' . number_format_i18n( $o['qty'] ) . ' ' . ( '' !== $o['unit'] ? $o['unit'] : __( 'unit', 'flx-chat' ) );
-	$lines[] = __( 'Total', 'flx-chat' ) . ': *' . flxc_money( $o['amount'], $o['currency'] ) . '*';
+	$has_cert = array_key_exists( 'cert', $o ) ? ! empty( $o['cert'] ) : empty( $o['proxy'] );
+	$lines    = array();
+	$lines[]  = '*' . $what . '*: ' . number_format_i18n( $o['qty'] ) . ' ' . ( '' !== $o['unit'] ? $o['unit'] : __( 'unit', 'flx-chat' ) );
+	$lines[]  = __( 'Total', 'flx-chat' ) . ': *' . flxc_money( $o['amount'], $o['currency'] ) . '*';
 	if ( $o['benef'] ) {
 		$names = array();
 		foreach ( $o['benef'] as $b ) {
@@ -2411,8 +2421,8 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 			$names[] = $b['name'] . ( $extra ? ' (' . implode( ', ', $extra ) . ')' : '' ) . ( ! empty( $b['email'] ) ? ' ' . $b['email'] : '' );
 		}
 		if ( (int) $o['qty'] > 1 ) {
-			// 1.27.0 (Ahmet): onaydan önce her sertifika kimin adına, ayrı satırda. Flux Donate 2.4.1: her isme bir
-			// sertifika (aynı isim tekrar ederse fidan sayısı artar), isimsiz kalan adetler bağışçı adına tek sertifika.
+			// 1.27.0 (Ahmet): onaydan önce her isim ayrı satırda. Sertifikalı türde her isme ayrı sertifika;
+			// kurban gibi sertifikasız türde "Kimin adına:" başlığıyla listelenir.
 			$unit  = '' !== (string) $o['unit'] ? $o['unit'] : __( 'unit', 'flx-chat' );
 			$certs = array();
 			$used  = 0;
@@ -2425,20 +2435,20 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 			if ( $rest > 0 ) {
 				$certs[] = array( ! empty( $state['full'] ) ? $state['full'] : __( 'donor\'s name', 'flx-chat' ), $rest );
 			}
-			$lines[] = __( 'Certificates (one per name):', 'flx-chat' );
+			$lines[] = $has_cert ? __( 'Certificates (one per name):', 'flx-chat' ) : __( 'On behalf of:', 'flx-chat' );
 			$i       = 0;
 			foreach ( $certs as $c ) {
 				$lines[] = ( ++$i ) . '. ' . $c[0] . ' · ' . number_format_i18n( $c[1] ) . ' ' . $unit;
 			}
 		} else {
-			$lines[] = __( 'Certificate: ', 'flx-chat' ) . $names[0];
+			$lines[] = ( $has_cert ? __( 'Certificate: ', 'flx-chat' ) : __( 'On behalf of: ', 'flx-chat' ) ) . $names[0];
 		}
-		if ( flxc_benef_cert_on() && array_filter( array_column( $o['benef'], 'phone' ) ) ) {
+		if ( $has_cert && flxc_benef_cert_on() && array_filter( array_column( $o['benef'], 'phone' ) ) ) {
 			$lines[] = __( 'Once the payment is approved, the certificate is also sent to this number on WhatsApp.', 'flx-chat' );
 		}
 	}
 	if ( ! empty( $state['full'] ) ) {
-		$lines[] = __( 'Donor', 'flx-chat' ) . ': ' . $state['full'];
+		$lines[] = __( 'Payer', 'flx-chat' ) . ': ' . $state['full'];
 	}
 	if ( ! empty( $state['email'] ) && 'hayır' !== ( $state['email_notify'] ?? '' ) ) {
 		$lines[] = __( 'Email', 'flx-chat' ) . ': ' . $state['email'] . ( 'evet' === ( $state['email_notify'] ?? '' ) ? ' ' . __( '(updates are sent to this address too)', 'flx-chat' ) : '' );
@@ -2446,7 +2456,7 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 	if ( ! empty( $o['proxy'] ) ) {
 		$lines[] = '';
 		$lines[] = '*' . __( 'Proxy', 'flx-chat' ) . ':* ' . $o['proxy'];
-		$lines[] = __( 'Please reply "I agree" to give your proxy.', 'flx-chat' );
+		$lines[] = __( 'If everything looks right, you can give your proxy now. Simply reply "I give my proxy".', 'flx-chat' );
 	}
 	return implode( "\n", $lines );
 }
@@ -2760,7 +2770,7 @@ function flxc_bot_give_proxy( $chat, array $a, array &$state, array &$ctx, $sand
 		}
 		$state['proxy_asked'] = $pick;
 		$save( $state );
-		$ctx['after'][] = '*' . __( 'Proxy', 'flx-chat' ) . ':* ' . $text . "\n\n" . __( 'Please reply "I agree" to give your proxy.', 'flx-chat' );
+		$ctx['after'][] = '*' . __( 'Proxy', 'flx-chat' ) . ':* ' . $text . "\n\n" . __( 'If everything looks right, you can give your proxy now. Simply reply "I give my proxy".', 'flx-chat' );
 		return array( 'ok' => true, 'donation' => $pick, 'note' => 'Vekâlet metni ve soru senin mesajından sonra ayrı mesajla gidecek; metni sen yazma. Kişi açıkça kabul ederse give_proxy(confirmed=true).' );
 	}
 	if ( (int) ( $state['proxy_asked'] ?? 0 ) !== $pick ) {

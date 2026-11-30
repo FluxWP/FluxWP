@@ -43,12 +43,15 @@ function flxc_bot_roles() {
 
 /** Sohbetteki kişinin rolü: personel tanınıyorsa staff, değilse donor; eklentiler değiştirebilir. */
 function flxc_bot_role( $chat, array $state = array() ) {
-	$role = 'donor';
-	if ( function_exists( 'flxc_staff_identity' ) && flxc_staff_identity( $chat, $state ) ) {
+	$roles = flxc_bot_roles();
+	$role  = 'donor';
+	if ( empty( $chat['id'] ) && ! empty( $state['sim_role'] ) && isset( $roles[ (string) $state['sim_role'] ] ) ) {
+		$role = (string) $state['sim_role'];
+	} elseif ( function_exists( 'flxc_staff_identity' ) && flxc_staff_identity( $chat, $state ) ) {
 		$role = 'staff';
 	}
 	$role = (string) apply_filters( 'flxc_bot_role', $role, $chat, $state );
-	return isset( flxc_bot_roles()[ $role ] ) ? $role : 'donor';
+	return isset( $roles[ $role ] ) ? $role : 'donor';
 }
 
 /**

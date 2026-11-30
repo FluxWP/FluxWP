@@ -1739,6 +1739,10 @@
     "Outgoing message → %s": "Outgoing message → %s",
     "Two people: staff opens, donor continues in their own chat": "Two people: staff opens, donor continues in their own chat",
     "The donor gave the proxy for donation #%d in the chat.": "The donor gave the proxy for donation #%d in the chat.",
-    "%1$s recorded the proxy of donation #%2$d.": "%1$s recorded the proxy of donation #%2$d."
+    "%1$s recorded the proxy of donation #%2$d.": "%1$s recorded the proxy of donation #%2$d.",
+    "On behalf of:": "On behalf of:",
+    "On behalf of: ": "On behalf of: ",
+    "Payer": "Payer",
+    "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\".": "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\"."
   }
 }

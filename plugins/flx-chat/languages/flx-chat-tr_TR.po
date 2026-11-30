@@ -6015,3 +6015,15 @@ msgstr "Bağışçı #%d bağışının vekâletini sohbette verdi."
 
 msgid "%1$s recorded the proxy of donation #%2$d."
 msgstr "%1$s, #%2$d bağışının vekâletini kaydetti."
+
+msgid "On behalf of:"
+msgstr "Kimin adına:"
+
+msgid "On behalf of: "
+msgstr "Kimin adına: "
+
+msgid "Payer"
+msgstr "Ödeyecek kişi"
+
+msgid "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\"."
+msgstr "Bu şekilde uygunsa vekâletinizi verebilirsiniz. \"Vekâleti verdim\" demeniz yeterli."

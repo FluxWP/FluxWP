@@ -197,21 +197,35 @@ function flxc_bot_templates_preview() {
 }
 
 /** Örnek bir sohbet için modele giden tam sistem metni. */
-function flxc_bot_sample_prompt( $template = null, $state = array() ) {
-	$chat = flxc_bot_sandbox_chat();
+function flxc_bot_sample_prompt( $template = null, array $state = array() ) {
+	$chat = flxc_bot_sandbox_chat( $state );
 	return flxc_bot_system_prompt( $chat, wp_parse_args( $state, flxc_bot_state( $chat ) ), $template );
 }
 
 /* ---------- Test sohbeti ---------- */
 
-function flxc_bot_sandbox_chat() {
+function flxc_bot_sandbox_chat( array $state = array() ) {
+	$name  = trim( sanitize_text_field( (string) ( $state['sim_name'] ?? '' ) ) );
+	$phone = '' !== trim( (string) ( $state['sim_phone'] ?? '' ) ) ? flxc_normalize_phone( (string) $state['sim_phone'] ) : '';
+	if ( ! empty( $state['as_user'] ) ) {
+		$uid = (int) $state['as_user'];
+		if ( '' === $phone && function_exists( 'flxr_user_phone' ) ) {
+			$phone = flxc_normalize_phone( (string) flxr_user_phone( $uid ) );
+		}
+		if ( '' === $name ) {
+			$u = get_userdata( $uid );
+			if ( $u ) {
+				$name = (string) $u->display_name;
+			}
+		}
+	}
 	return array(
 		'id'          => 0,
 		'conn'        => '',
-		'jid'         => '',
-		'phone'       => '',
-		'name'        => '',
-		'push_name'   => __( 'Test', 'flx-chat' ),
+		'jid'         => '' !== $phone ? $phone . '@s.whatsapp.net' : '',
+		'phone'       => $phone,
+		'name'        => $name,
+		'push_name'   => '' !== $name ? $name : __( 'Test', 'flx-chat' ),
 		'meta'        => '',
 		'assigned_to' => 0,
 		'unread'      => 0,
@@ -227,7 +241,7 @@ function flxc_bot_sandbox_chat() {
  * @param string $template talimat metni
  */
 function flxc_bot_sandbox_turn( array $history, array $state, $template, $model = '', $deadline = 0, $cache = '', array $files = array() ) {
-	$chat     = flxc_bot_sandbox_chat();
+	$chat     = flxc_bot_sandbox_chat( $state );
 	$state    = wp_parse_args( $state, flxc_bot_state( $chat ) );
 	unset( $state['outbox'] ); // 1.57.0: her turda yalnız bu turun giden mesajları döner
 	// 1.19.0: eklenen dosyalar gerçek hattaki gibi: dekont ön kontrolü, sonra modele yer tutucu metin.
@@ -676,6 +690,7 @@ function flxc_rest_bot_studio() {
 		'cache'     => flxc_ai_cache_mode(),
 		'claude'    => '' !== flxc_ai_provider_key( 'anthropic' ),
 		'month'     => flxc_ai_month_usage(),
+		'roles'     => flxc_bot_roles(),
 		'staff'     => function_exists( 'flxc_staff_test_users' ) ? flxc_staff_test_users() : array(),
 		'shared'    => flxc_bot_sandbox_shared_keys(),
 		'think'     => flxc_bot_think_levels(),
@@ -707,8 +722,9 @@ function flxc_rest_bot_prompt_activate( WP_REST_Request $req ) {
 }
 
 function flxc_rest_bot_prompt_preview( WP_REST_Request $req ) {
-	$text = $req->get_param( 'text' );
-	return array( 'full' => flxc_bot_sample_prompt( null === $text ? null : (string) $text ) );
+	$text  = $req->get_param( 'text' );
+	$state = $req->get_param( 'state' );
+	return array( 'full' => flxc_bot_sample_prompt( null === $text ? null : (string) $text, is_array( $state ) ? $state : array() ) );
 }
 
 function flxc_rest_bot_doc_save( WP_REST_Request $req ) {
