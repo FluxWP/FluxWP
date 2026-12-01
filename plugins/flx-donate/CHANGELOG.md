@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.53.0
+- **İş ortakları sağ panelde**: "Yeni iş ortağı" ve listedeki satır tıklaması artık ayrı sayfa açmaz; sağdan açılan panelde iş ortağı (bilgiler, anlaşma fiyatları, ödemeler, Mutabakat'a geçiş) açılır, "Yeni sayfada aç" bağlantısı kalır. Ekleme formu rol, bağış türleri, iletişim ve not diye gruplandı; telefon ortak WhatsApp alanı (ülke seçici + doğrulama), tarayıcı otomatik doldurması kapatıldı.
+
 ## 2.52.1
 - Ödeme kaydı formunda Ödeme yöntemi ve Durum seçicilerinin üstünde fazladan boşluk vardı (ortak onay kutusu/radyo stili gizli radyoyu yerleşime sokuyordu). Seçenekler artık kutunun içinde dikey ortalı, tek düz satır.
 
