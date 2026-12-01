@@ -1,8 +1,16 @@
 # Changelog
 
-## 1.65.0
+## 1.67.0
 - Kart ödeme linkinin altına da havale bilgileri (alıcı, IBAN, açıklama) ayrı mesajlarla gider; bağışçı isterse doğrudan havale yapar (Ayarlar › Ödeme bilgileri, varsayılan açık).
 - Personelin açtığı bağışta personele giden ödeme mesajlarında kurum IBAN'ı yerine personelin kendi IBAN'ı (Flux Roles 1.8.0 › Kişiler) gider; açıklama siparişin kodu olarak aynı kalır. Bağışçıya doğrudan gönderildiğinde varsayılan kurum IBAN'ı; ayarla personelin IBAN'ı da seçilebilir. Personelin IBAN'ı yoksa kurum IBAN'ı gider.
+
+## 1.66.0
+- **Bağışçı mesajları personele (ayar)**: Çağrı Merkezi ayarları > Personel'e "Bağışçıya giden mesajlar" seçimi eklendi (`donor_msgs_to`, varsayılan **Personele gönder**) ve personeli olmayan kayıtlar için yedek numara (`donor_msgs_phone`). Ödeme linki, bağış kaydı bildirimi, kurban videosu ve dosyalar bağışçıya değil, bağışı getiren personele bağışçının adı/kodu üstte olacak şekilde gider. `flxc_donor_redirect()` / `flxc_donor_msgs_to_staff()` ortak yardımcı; Flux Donate takip gönderimleri de bunu kullanır.
+- Asistan bu ayarı bilmez: `staff_create_donation` / `staff_payment_link` araçlarındaki `send_to_donor` parametresi ve talimattaki açıklaması kaldırıldı; gönderim kararı yalnız ayardan verilir.
+
+## 1.65.0
+- **PDF ön izleme**: Sohbetteki PDF ekine tıklayınca dosya inmez, aynı ekranda ön izleme açılır (tarayıcının PDF görüntüleyicisi). Sağ üstte İndir ve Yeni sekmede aç düğmeleri var; `Esc` ya da Kapat ile hızlıca kapanır. Görsel ve video ön izlemesine de Yeni sekmede aç eklendi. PDF dışındaki belgeler eskisi gibi iner.
+- **PDF ön izleme kartı**: PDF mesajı WhatsApp'taki gibi ilk sayfanın küçük resmiyle kart olarak görünür. Telefondan gelen PDF'te WhatsApp'ın küçük resmi kullanılır (`documentMessage.jpegThumbnail`); yoksa sunucu ilk sayfayı WordPress resim düzenleyicisiyle (Imagick + Ghostscript) bir kez üretip saklar (`GET /media/{id}?thumb=1`, `flxc_pdf_thumb()`). Sunucuda Imagick yoksa kart simgeli haliyle kalır.
 
 ## 1.64.3
 - **Güvenlik: yalnız sunulan araçlar çalışır (`includes/bot.php`)**: Model bu turda kendisine sunulmayan (rolü ya da yetkisi dışındaki, kapalı) bir aracın adını çağırırsa araç çalışmaz, "Bu araç şu an kullanılamaz." döner. Eklenti araçları (`flxc_bot_tool_call`) da artık yalnız `flxc_bot_tools` / `flxc_bot_role_tools` listesindeyse çalışır.

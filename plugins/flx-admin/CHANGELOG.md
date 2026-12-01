@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.2
+- Gömülü Flux Chat modülü güncellendi (PDF ön izleme penceresi ve ön izleme kartı).
+
 ## 1.12.1
 - Profil ekranında kimliği olmayan hesap bölümleri (e-posta onayı, Google ile giriş) "Diğer" yerine Güvenlik sekmesinde görünür. Sekmeler `title` ile başlık metnine göre de bölüm bağlayabilir.
 

@@ -2766,7 +2766,7 @@ function flxc_bot_pay( $donation_id, $asked = '' ) {
 
 /**
  * Kayıttan sonra: kişinin kendi ödeme linki; havalede alıcı adı, IBAN, açıklama ayrı ayrı (kolay kopyalansın).
- * 1.65.0: kart linkinin altına da havale bilgileri (ayar pay_bank_with_card); $bank verilirse (personelin kendi
+ * 1.67.0: kart linkinin altına da havale bilgileri (ayar pay_bank_with_card); $bank verilirse (personelin kendi
  * hesabı, Flux Roles) alıcı ve IBAN onunla değişir, açıklama aynı kalır.
  *
  * @param array|null $pay  flxc_pay_link() sonucu (method, url, ref, holder, iban)

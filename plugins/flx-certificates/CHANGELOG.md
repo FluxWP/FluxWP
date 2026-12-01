@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.0
+- **Çok sayfalı şablon**: Alanların `page` değeri kadar sayfa basılır; ek sayfalar arka plan PDF'inin ilgili sayfasını ya da düz rengi kullanır.
+- **Kutuya sığdırma**: Yüksekliği (`h`) verilmiş çok satırlı alan, metin kutuya sığana kadar küçültülür; `valign: middle` metni kutuda dikey ortalar.
+- **Arimo** yazı tipi (normal + kalın) eklendi.
+
 ## 2.5.0
 - Flux Setup ön ayarları için `flxs_template` içerik türü eklendi (`includes/preset.php`): ön ayarlar PDF/sertifika şablonlarını (ör. Kurban Dua Belgesi) `key` ile tekil olarak kurabilir, elle düzenlenmiş şablonların üstüne yazmaz.
 - Doğrudan şablon PDF'i üretmek için `flxs_render_template_pdf()` yardımcısı eklendi ve çok satırlı metin alanları için satır sınırı 40'a çıkarıldı.

@@ -17,12 +17,35 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Flux Roles kurulu ve ayarda açık mı? */
+/** 1.66.0: bağışçıya gidecek otomatik mesajlar (ödeme, bildirim, video) personele mi gidiyor (Ayarlar › Personel)? */
+function flxc_donor_msgs_to_staff() {
+	return 'donor' !== (string) flxc_setting( 'donor_msgs_to' );
+}
+
+/**
+ * 1.66.0: bağışçıya gidecek bir mesajın asıl alıcısı. Ayar "personele" ise bağışın referans personeli, yoksa ayardaki numara.
+ * Başka eklentiler (Flux Donate takip videosu, bildirimler) bunu kullanır.
+ *
+ * @param array $d Bağış satırı (ref_user_id).
+ * @return array{phone: string, staff: bool} staff=false: bağışçıya gider; staff=true ve phone='': gönderilmez (tutulur).
+ */
+function flxc_donor_redirect( array $d = array() ) {
+	if ( ! flxc_donor_msgs_to_staff() ) {
+		return array( 'phone' => '', 'staff' => false );
+	}
+	$phone = function_exists( 'flxc_ref_phone' ) ? flxc_ref_phone( $d ) : '';
+	if ( '' === $phone ) {
+		$phone = flxc_normalize_phone( (string) flxc_setting( 'donor_msgs_phone' ) );
+	}
+	return array( 'phone' => $phone, 'staff' => true );
+}
+
 function flxc_staff_on() {
 	return function_exists( 'flxr_phone_identity' ) && function_exists( 'flxr_phone_can' ) && (int) flxc_setting( 'staff_on' );
 }
 
 /**
- * 1.65.0: personelin kendi banka hesabı (Flux Roles 1.8.0, Kullanıcılar › Roller ve erişim › Kişiler);
+ * 1.67.0: personelin kendi banka hesabı (Flux Roles 1.8.0, Kullanıcılar › Roller ve erişim › Kişiler);
  * ayar kapalıysa ya da IBAN yoksa null (kurum hesabı gider).
  *
  * @return array{holder: string, iban: string}|null
@@ -216,10 +239,10 @@ function flxc_staff_tool_list( $f ) {
 			'caps' => array( 'flxb_create_ref' ),
 			'def'  => $f(
 				'staff_create_donation',
-				'PERSONEL: başkası (bağışçı) adına bağış kaydı açar, referans bu personel olur. Varsayılan olarak ödeme mesajları (IBAN / link) bağışçıdakiyle birebir aynı biçimde personele gider; personel açıkça bağışçıya gönderilmesini isterse send_to_donor=true ile doğrudan bağışçının WhatsApp numarasına gider. Önce donation_options ile tür/seçenek bul, personele özeti göster; personel onaylayınca confirmed=true ile çağır. Farklı kişiler adına ayrı kayıt (ör. 3 kurban/fidan, 3 isim) TEK bağış ve TEK ödemedir: quantity=adet, beneficiaries=her kişi için bir isim (o isme düşen adet count ile; tamamı tek isme ise count=adet); bunun için ayrı kayıt açma.',
+				'PERSONEL: başkası (bağışçı) adına bağış kaydı açar, referans bu personel olur. Ödeme mesajları (IBAN / link) sistem tarafından gönderilir; sen yazma. Önce donation_options ile tür/seçenek bul, personele özeti göster; personel onaylayınca confirmed=true ile çağır. Farklı kişiler adına ayrı kayıt (ör. 3 kurban/fidan, 3 isim) TEK bağış ve TEK ödemedir: quantity=adet, beneficiaries=her kişi için bir isim (o isme düşen adet count ile; tamamı tek isme ise count=adet); bunun için ayrı kayıt açma.',
 				array(
 					'donor_name'    => array( 'type' => 'string', 'description' => 'Bağışçının adı soyadı' ),
-					'donor_phone'   => array( 'type' => 'string', 'description' => 'Bağışçının WhatsApp numarası (kayıt için; send_to_donor=true ise ödeme mesajları bu numaraya gider)' ),
+					'donor_phone'   => array( 'type' => 'string', 'description' => 'Bağışçının WhatsApp numarası' ),
 					'donor_email'   => array( 'type' => 'string' ),
 					'type_id'       => array( 'type' => 'integer' ),
 					'option'        => array( 'type' => 'string', 'description' => 'Seçenek anahtarı (donation_options)' ),
@@ -229,7 +252,6 @@ function flxc_staff_tool_list( $f ) {
 					'replaces'      => array( 'type' => 'integer', 'description' => 'Personel az önce açılan bir bağışı düzeltiyorsa ("pardon 100 fidan olacak") o ödenmemiş bağışın no\'su: yeni kayıt açılınca eskisi iptal edilir.' ),
 					'separate'      => array( 'type' => 'boolean', 'description' => 'Yalnız aynı bağışçıya bilerek ikinci, ayrı ödemeli bir bağış açılıyorsa true (personel ayrı ayrı ödeme istedi ya da düzeltme değil yeni bir bağış).' ),
 					'method'        => array( 'type' => 'string', 'enum' => array( 'choose', 'card', 'havale' ) ),
-					'send_to_donor' => array( 'type' => 'boolean', 'description' => 'Varsayılan false: ödeme mesajları (link, IBAN) birebir aynı biçimde personele ayrı mesajlar olarak gider. true: mesajlar doğrudan bağışçının WhatsApp numarasına gider.' ),
 					'proxy_taken'   => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde (kurban): personel bağışçıdan vekâleti aldı mı (telefonda, yüz yüze). Almadıysa false: kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider.' ),
 					'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban dua şablon anahtarı (nafile, adak, akika, sifa, sukur, custom…); boşsa seçenekten bulunur.' ),
 					'dua_text'      => array( 'type' => 'string', 'description' => 'Kişiye özel ya da revize edilmiş tam dua metni; boşsa şablon metni kullanılır.' ),
@@ -255,11 +277,10 @@ function flxc_staff_tool_list( $f ) {
 			'caps' => array( 'flxb_create_ref' ),
 			'def'  => $f(
 				'staff_payment_link',
-				'PERSONEL: referansı bu personel olan bir bağışın ödeme mesajlarını (link / IBAN) yeniden üretir; varsayılan olarak birebir personele gönderir, send_to_donor=true ise doğrudan bağışçıya gönderir.',
+				'PERSONEL: referansı bu personel olan bir bağışın ödeme mesajlarını (link / IBAN) yeniden üretir ve gönderir.',
 				array(
 					'donation'      => array( 'type' => 'integer' ),
 					'method'        => array( 'type' => 'string', 'enum' => array( 'choose', 'card', 'havale' ) ),
-					'send_to_donor' => array( 'type' => 'boolean', 'description' => 'Varsayılan false (birebir personele gider). true: doğrudan bağışçıya gider.' ),
 				),
 				array( 'donation' )
 			),
@@ -330,7 +351,7 @@ function flxc_staff_prompt( $chat, array $state ) {
 		( ! empty( $id['linked'] ) ? 'Bu sohbetteki kişi ekibimizden ' : 'Bu numara ekibimizden ' ) . $id['name'] . ( '' !== $id['role_label'] ? ' (' . $id['role_label'] . ')' : '' ) . '. Bu kişi bağışçı değil, personel: ona müşteri gibi bağış teklif etme, kısa ve iş odaklı yaz, adıyla hitap et (' . flxc_staff_first_name( $id['name'] ) . '; kişi kendisi başka bir hitap istemedikçe sertifika, bağış kaydı ya da hafızadaki başka bir isimle hitap etme, onlar başkası adına olabilir). Kendi adına bağış yapmak isterse normal bağış akışını kullan.',
 	);
 	if ( in_array( 'staff_create_donation', $names, true ) ) {
-		$lines[] = '- "Ahmet Yılmaz adına 1 fidan" ya da "Mehmet adına kurban" gibi isteklerde staff_create_donation kullan: bağışçının adı soyadı ve telefon numarası alınır. Adet belirtilmemişse 1 adet varsay; "kaç kurban / kaç adet?" diye sorma (personel birden fazla isterse kendisi söyler veya özette düzeltir). Personel bir kişi (veya kişi kartı) ile bağış türünü verdiyse ek soru sormadan o kişiyi hem bağışçı/ödeyecek kişi hem de kimin adına (beneficiaries) kabul ederek hemen donation_options ile türü bulup staff_create_donation(confirmed=false) çağır; tam onay özetini (Kimin adına, Ödeyecek kişi isim/telefon, varsa Dua ve Vekâlet) sistem otomatik gönderir, sen tekrar yazmadan tek kısa cümleyle onay iste. Farklı kişi adına ya da farklı adet istenirse personel özette düzeltir. Varsayılan olarak send_to_donor=false kullan (ödeme mesajları bağışçıdakiyle birebir aynı biçimde ayrı mesajlar olarak personele gider, personel iletir veya öder); personel açıkça "bağışçıya gitsin / bağışçıya gönder" derse send_to_donor=true ver. Farklı isimler varsa yine TEK kayıt (quantity=adet, her isim beneficiaries\'te ayrı öğe, adedi count ile), tek ödeme. Ayrı ayrı ödeme açıkça istenmedikçe aynı bağışçıya birden çok kayıt açma. Personel az önce açılan bağışı düzeltirse ("pardon 100 olacak") yeni kaydı replaces=eski no ile aç, eskisi iptal olur. Sertifika olmayan türde "sertifika" deme. Onay gelince confirmed=true. Ödeme mesajlarını sistem ayrı gönderir; sen IBAN ya da link tekrarlamadan kısa sonuç yaz.';
+		$lines[] = '- "Ahmet Yılmaz adına 1 fidan" ya da "Mehmet adına kurban" gibi isteklerde staff_create_donation kullan: bağışçının adı soyadı ve telefon numarası alınır. Adet belirtilmemişse 1 adet varsay; "kaç kurban / kaç adet?" diye sorma (personel birden fazla isterse kendisi söyler veya özette düzeltir). Personel bir kişi (veya kişi kartı) ile bağış türünü verdiyse ek soru sormadan o kişiyi hem bağışçı/ödeyecek kişi hem de kimin adına (beneficiaries) kabul ederek hemen donation_options ile türü bulup staff_create_donation(confirmed=false) çağır; tam onay özetini (Kimin adına, Ödeyecek kişi isim/telefon, varsa Dua ve Vekâlet) sistem otomatik gönderir, sen tekrar yazmadan tek kısa cümleyle onay iste. Farklı kişi adına ya da farklı adet istenirse personel özette düzeltir. Ödeme mesajlarını sistem gönderir; sonuçtaki note alanına göre kısa bilgi ver. Farklı isimler varsa yine TEK kayıt (quantity=adet, her isim beneficiaries\'te ayrı öğe, adedi count ile), tek ödeme. Ayrı ayrı ödeme açıkça istenmedikçe aynı bağışçıya birden çok kayıt açma. Personel az önce açılan bağışı düzeltirse ("pardon 100 olacak") yeni kaydı replaces=eski no ile aç, eskisi iptal olur. Sertifika olmayan türde "sertifika" deme. Onay gelince confirmed=true. Ödeme mesajlarını sistem ayrı gönderir; sen IBAN ya da link tekrarlamadan kısa sonuç yaz.';
 		$lines[] = '- Kurban gibi vekâlet isteyen türde ek tur açmadan vekâlet sorusunu ("Bağışçıdan vekâleti aldınız mı?") doğrudan aynı onay özetinin altında sor: aldıysa proxy_taken=true; almadıysa ya da bilmiyorsa false (kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider, bağışçı kabul edince kaydedilir). Personel sonradan "X\'in vekâletini aldım" derse staff_proxy_taken.';
 		$lines[] = '- Bağışçıya linki yeniden göndermek için staff_payment_link.';
 		$lines[] = '- Sertifikalı türlerde ödenen bağışın sertifikaları bağışçıya ve sana (personele) sistemden kendiliğinden gider. Personel sertifikayı kendisine ya da bağışçıya yeniden göndermeni isterse staff_send_certificate: önce confirmed olmadan çağır, dönen numaraları yazıp onay iste, onaylarsa confirmed=true. "Böyle bir işlemim yok" deme.';
@@ -642,11 +663,9 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	if ( mb_strlen( $donor ) < 3 ) {
 		return array( 'ok' => false, 'error' => 'Bağışçının adı soyadı gerekli; personele sor.' );
 	}
-	$send  = ! empty( $a['send_to_donor'] );
 	$phone = ! empty( $a['donor_phone'] ) ? flxc_normalize_phone( (string) $a['donor_phone'] ) : '';
-	if ( $send && strlen( $phone ) < 10 ) {
-		return array( 'ok' => false, 'error' => 'Ödeme mesajlarını doğrudan bağışçıya göndermek için bağışçının WhatsApp numarası gerekli; personele sor (ya da mesajlar personele gelsin: send_to_donor=false).' );
-	}
+	// 1.66.0 (Ahmet): bağışçıya mı personele mi gideceği ayardan (Ayarlar › Personel); model bilmez. Numara yoksa personele gider.
+	$send  = ! flxc_donor_msgs_to_staff() && strlen( $phone ) >= 10;
 	$o = flxc_bot_build_order(
 		array(
 			'type_id'       => (int) ( $a['type_id'] ?? 0 ),
@@ -752,7 +771,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	flxc_bot_stat_add( array( 'staff_donations' => 1 ) );
 	$pay      = flxc_bot_pay( $did, $method );
 	$own      = flxc_staff_bank( $id );
-	// 1.65.0: personele giden mesajlarda personelin kendi IBAN'ı; bağışçıya doğrudan giderken ayara göre.
+	// 1.67.0: personele giden mesajlarda personelin kendi IBAN'ı; bağışçıya doğrudan giderken ayara göre.
 	$pay_msgs = flxc_bot_payment_messages( $o, $donor, $pay, false, $own );
 	$don_msgs = (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( $o, $donor, $pay );
 	$msgs     = array_merge( array( flxc_staff_donor_text( $donor, $id['name'], $what ) ), $don_msgs, $no_proxy ? array( flxc_staff_proxy_ask( $o ) ) : array() );
@@ -992,7 +1011,7 @@ function flxc_staff_payment_link( array $id, array $a, $chat, array &$ctx, $sand
 	$dname    = $donor ? (string) $donor['name'] : '';
 	$pay_msgs = flxc_bot_payment_messages( array(), $dname, $pay, true, flxc_staff_bank( $id ) );
 	$sent     = false;
-	if ( ! empty( $a['send_to_donor'] ) ) {
+	if ( ! flxc_donor_msgs_to_staff() ) {
 		$phone    = $donor ? flxc_normalize_phone( (string) $donor['phone'] ) : '';
 		$dc       = '' !== $phone ? flxc_staff_donor_chat( $chat, $phone, $dname ) : null;
 		$don_msgs = (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( array(), $dname, $pay, true );

@@ -3641,5 +3641,11 @@ return array(
   'Also send the bank transfer details (recipient, IBAN, description) under a card payment link' => 'Kart ödeme linkinin altına da havale bilgilerini (alıcı, IBAN, açıklama) gönder',
   'In donations a staff member opens, send the staff member their own IBAN (Users › Roles and access › People)' => 'Personelin açtığı bağışlarda personele kendi IBAN\'ını gönder (Kullanıcılar › Roller ve erişim › Kişiler)',
   'Use the staff member\'s IBAN also when the payment details go straight to the donor (off: the organization\'s IBAN)' => 'Ödeme bilgileri doğrudan bağışçıya gittiğinde de personelin IBAN\'ını kullan (kapalı: kurumun IBAN\'ı)',
+  'Messages meant for the donor (payment, notices, video)' => 'Bağışçıya giden mesajlar (ödeme, bildirim, video)',
+  'Send to the staff member' => 'Personele gönder',
+  'Send to the donor' => 'Bağışçıya gönder',
+  'Staff: payment messages, record notices and videos go to the staff member who referred the donation, with the donor\'s name on top. The assistant is not told about this setting.' => 'Personel: ödeme mesajları, kayıt bildirimleri ve videolar, bağışçının adı en üstte olacak şekilde bağışı getiren personele gider. Asistan bu ayarı bilmez.',
+  'Number for records without a staff member' => 'Personeli olmayan kayıtlar için numara',
+  'Used when the donation has no referring staff member. Empty: such messages are held and written to the record history.' => 'Bağışı getiren personel yoksa kullanılır. Boşsa bu mesajlar gönderilmez, kayıt geçmişine yazılır.',
  ),
 );

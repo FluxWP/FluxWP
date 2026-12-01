@@ -447,18 +447,22 @@ class FLXS_Renderer {
 		return $out;
 	}
 
-	/** Çizilecek öğeler: metin satırları (x, taban çizgisi) ve QR — pt, sayfanın sol üstünden. */
-	public function items() {
-		if ( null !== $this->items ) {
-			return $this->items;
+	/**
+	 * Çizilecek öğeler: metin satırları (x, taban çizgisi) ve QR — pt, sayfanın sol üstünden.
+	 * 2.6.0: $page ile ek sayfaların alanları (alanın `page` değeri, 0 = ilk sayfa).
+	 */
+	public function items( $page = 0 ) {
+		$page = max( 0, (int) $page );
+		if ( isset( $this->items[ $page ] ) ) {
+			return $this->items[ $page ];
 		}
 		$items = array();
 		foreach ( (array) $this->config['fields'] as $f ) {
 			if ( isset( $f['draw'] ) && false === $f['draw'] ) {
 				continue;
 			}
-			if ( (int) ( $f['page'] ?? 0 ) > 0 ) {
-				continue; // görsel yalnız ilk sayfa; PDF'te ek sayfalar arka planla gelir
+			if ( (int) ( $f['page'] ?? 0 ) !== $page ) {
+				continue;
 			}
 			if ( 'qr' === $f['type'] ) {
 				if ( '' !== (string) $this->meta['link'] ) {
@@ -485,7 +489,17 @@ class FLXS_Renderer {
 			$maxl   = max( 1, (int) ( $f['lines'] ?? 1 ) );
 			$fw     = (float) $f['w'];
 			$fit    = ! isset( $f['fit'] ) || false !== $f['fit'];
-			if ( 1 === $maxl ) {
+			$box    = (float) ( $f['h'] ?? 0 );
+			$lhf    = (float) ( $f['lineHeight'] ?? 0 ) ? (float) $f['lineHeight'] : 1.25;
+			if ( $box > 0 && $maxl > 1 ) {
+				// 2.6.0: kutu yüksekliğine sığdır (genişlik + yükseklik), satır sayısı sınırı yok.
+				$lines = $this->wrap( $font, $text, $size, $fw, $letter );
+				$guard = 0;
+				while ( $fit && count( $lines ) * $size * $lhf > $box && $size > 5 && $guard++ < 60 ) {
+					$size *= 0.96;
+					$lines = $this->wrap( $font, $text, $size, $fw, $letter );
+				}
+			} elseif ( 1 === $maxl ) {
 				$text = preg_replace( '/\s*\n\s*/u', ' ', $text );
 				$w    = $this->width( $font, $text, $size, $letter );
 				if ( $fit && $w > $fw ) {
@@ -502,7 +516,12 @@ class FLXS_Renderer {
 				$lines = array_slice( $lines, 0, $maxl );
 			}
 			$asc = $font['asc'] * $size;
-			$lh  = $size * ( (float) ( $f['lineHeight'] ?? 0 ) ? (float) $f['lineHeight'] : 1.25 );
+			$lh  = $size * $lhf;
+			$top = (float) $f['y'];
+			if ( $box > 0 && 'middle' === ( $f['valign'] ?? '' ) ) {
+				// 2.6.0: kutuda dikey ortala (satırların toplam yüksekliği).
+				$top += max( 0, ( $box - ( count( $lines ) - 1 ) * $lh - $size ) / 2 );
+			}
 			foreach ( $lines as $i => $ln ) {
 				$lw = $this->width( $font, $ln, $size, $letter );
 				$x  = (float) $f['x'];
@@ -511,10 +530,54 @@ class FLXS_Renderer {
 				} elseif ( 'right' === ( $f['align'] ?? '' ) ) {
 					$x += $fw - $lw;
 				}
-				$items[] = array( 'text', $ln, $x, (float) $f['y'] + $asc + $i * $lh, $size, $font, flxs_hex_rgb( $f['color'] ?? '' ), $letter );
+				$items[] = array( 'text', $ln, $x, $top + $asc + $i * $lh, $size, $font, flxs_hex_rgb( $f['color'] ?? '' ), $letter );
 			}
 		}
-		return $this->items = $items;
+		if ( ! is_array( $this->items ) ) {
+			$this->items = array();
+		}
+		return $this->items[ $page ] = $items;
+	}
+
+	/** 2.6.0: alanı olan son sayfanın sırası (0 = yalnız ilk sayfa). */
+	private function last_field_page() {
+		$n = 0;
+		foreach ( (array) $this->config['fields'] as $f ) {
+			if ( ! isset( $f['draw'] ) || false !== $f['draw'] ) {
+				$n = max( $n, (int) ( $f['page'] ?? 0 ) );
+			}
+		}
+		return $n;
+	}
+
+	/** Öğeleri PDF'in o anki sayfasına çizer. */
+	private function draw_items( $pdf, array $items, array $off ) {
+		foreach ( $items as $it ) {
+			if ( 'qr' === $it[0] ) {
+				$f = $it[1];
+				$m = $this->qr_matrix( $it[2] );
+				if ( ! $m ) {
+					continue;
+				}
+				$n = $m['num_cols'];
+				$s = (float) $f['w'] / $n;
+				$c = flxs_hex_rgb( $f['color'] ?? '' );
+				for ( $r = 0; $r < $m['num_rows']; $r++ ) {
+					for ( $col = 0; $col < $n; $col++ ) {
+						if ( $m['bcode'][ $r ][ $col ] ) {
+							$pdf->Rect( $off[0] + $f['x'] + $col * $s, $off[1] + $f['y'] + $r * $s, $s, $s, 'F', array(), $c );
+						}
+					}
+				}
+				continue;
+			}
+			list( , $text, $x, $base, $size, $font, $rgb, $letter ) = $it;
+			$pdf->SetFont( $font['name'], '', $size, $font['php'] );
+			$pdf->setFontSpacing( $letter );
+			$pdf->SetTextColor( $rgb[0], $rgb[1], $rgb[2] );
+			$pdf->Text( $off[0] + $x, $off[1] + $base, $text, false, false, true, 0, 0, '', false, '', 0, false, 'L', 'B' );
+		}
+		$pdf->setFontSpacing( 0 );
 	}
 
 	private function qr_matrix( $link ) {
@@ -572,35 +635,18 @@ class FLXS_Renderer {
 			$c = flxs_hex_rgb( $bg['color'] ?? '#ffffff' );
 			$pdf->Rect( 0, 0, $this->w, $this->h, 'F', array(), $c );
 		}
-		foreach ( $this->items() as $it ) {
-			if ( 'qr' === $it[0] ) {
-				$f = $it[1];
-				$m = $this->qr_matrix( $it[2] );
-				if ( ! $m ) {
-					continue;
-				}
-				$n = $m['num_cols'];
-				$s = (float) $f['w'] / $n;
-				$c = flxs_hex_rgb( $f['color'] ?? '' );
-				for ( $r = 0; $r < $m['num_rows']; $r++ ) {
-					for ( $col = 0; $col < $n; $col++ ) {
-						if ( $m['bcode'][ $r ][ $col ] ) {
-							$pdf->Rect( $off[0] + $f['x'] + $col * $s, $off[1] + $f['y'] + $r * $s, $s, $s, 'F', array(), $c );
-						}
-					}
-				}
-				continue;
-			}
-			list( , $text, $x, $base, $size, $font, $rgb, $letter ) = $it;
-			$pdf->SetFont( $font['name'], '', $size, $font['php'] );
-			$pdf->setFontSpacing( $letter );
-			$pdf->SetTextColor( $rgb[0], $rgb[1], $rgb[2] );
-			$pdf->Text( $off[0] + $x, $off[1] + $base, $text, false, false, true, 0, 0, '', false, '', 0, false, 'L', 'B' );
-		}
-		$pdf->setFontSpacing( 0 );
-		for ( $p = 2; $p <= $extra + 1; $p++ ) {
+		$this->draw_items( $pdf, $this->items( 0 ), $off );
+		// 2.6.0: ek sayfalar arka plan PDF'inden gelir; alanı olan sayfa arka plandan fazlaysa düz renkli sayfa eklenir.
+		$last = max( $extra + 1, $this->last_field_page() + 1 );
+		for ( $p = 2; $p <= $last; $p++ ) {
 			$pdf->AddPage();
-			$pdf->useTemplate( $pdf->importPage( $p ), 0, 0, $this->w, $this->h );
+			if ( $p <= $extra + 1 ) {
+				$pdf->useTemplate( $pdf->importPage( $p ), 0, 0, $this->w, $this->h );
+			} else {
+				$c = flxs_hex_rgb( $bg['color'] ?? '#ffffff' );
+				$pdf->Rect( 0, 0, $this->w, $this->h, 'F', array(), $c );
+			}
+			$this->draw_items( $pdf, $this->items( $p - 1 ), array( 0, 0 ) );
 		}
 		$out       = $pdf->Output( 'sertifika.pdf', 'S' );
 		$this->pdf = null; // Output belgeyi kapatır

@@ -79,6 +79,8 @@ function flxc_default_settings() {
 		'bot_cancel_text'  => '',
 		'bot_limit_text'   => '',
 		'staff_on'         => 1,
+		'donor_msgs_to'    => 'staff', // 1.66.0: bağışçıya gidecek otomatik mesajlar (ödeme, bildirim, video) staff = personele | donor = bağışçıya
+		'donor_msgs_phone' => '',      // personeli olmayan kayıtta bu mesajların gideceği numara (boş: gönderilmez)
 		'ref_notify'       => 1,
 		'benef_cert_notify' => 1,
 		'ref_cert_notify'  => 1,      // 1.29.0: sertifika referans personele de gider
@@ -96,9 +98,9 @@ function flxc_default_settings() {
 		'bank_holder'      => '',
 		'bank_iban'        => '',
 		'bank_desc'        => '',
-		'pay_bank_with_card' => 1,    // 1.65.0: kart linkinin altında da havale bilgileri (alıcı, IBAN, açıklama) gider
-		'staff_own_iban'   => 1,      // 1.65.0: personelin açtığı bağışta personele kendi IBAN'ı (Flux Roles) gider
-		'staff_iban_donor' => 0,      // 1.65.0: bağışçıya doğrudan gidince de personelin IBAN'ı (kapalı: kurum IBAN'ı)
+		'pay_bank_with_card' => 1,    // 1.67.0: kart linkinin altında da havale bilgileri (alıcı, IBAN, açıklama) gider
+		'staff_own_iban'   => 1,      // 1.67.0: personelin açtığı bağışta personele kendi IBAN'ı (Flux Roles) gider
+		'staff_iban_donor' => 0,      // 1.67.0: bağışçıya doğrudan gidince de personelin IBAN'ı (kapalı: kurum IBAN'ı)
 		'donate_url'       => '',
 		'chips_bar'        => 1,
 		'agents_donations' => 1,
