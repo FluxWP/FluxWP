@@ -3778,5 +3778,7 @@ return array(
   'no number' => 'numara yok',
   'code read from the QR in the video' => 'kod videodaki QR\'dan okundu',
   'code in the message' => 'kod mesajda',
+  'Later-dated (%d)' => 'İleri tarihli (%d)',
+  'Hide later-dated (%d)' => 'İleri tarihlileri gizle (%d)',
  ),
 );

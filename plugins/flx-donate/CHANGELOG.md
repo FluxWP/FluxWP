@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.56.0
+- **Panoda ileri tarihli kartlar kapalı gelir**: Hedef tarihi henüz uzak olan (erken pencereye girmemiş) kartlar sütunda "İleri tarihli (N)" satırı altında toplanır; tıklayınca açılır. Sütun içi arama kapalı kartları da bulur. Bugünkü ve geçmiş hedefli kartlar her zaman görünür.
+
 ## 2.55.0
 - Uzun seçim listeleri artık ekran boyu açılmıyor: iş ortağı anlaşma formundaki "Bağış türü ve seçeneği", takip ekranı ve panosundaki tür ve uygulama yeri filtreleri, bağış listesi filtreleri ve tür formundaki seçimler ortak aranabilir açılır listeyi kullanır. Seçenekler türün başlığı altında toplanır ("Küçükbaş Kurban" → Tüm seçenekler, Adak, Şifa …), arama kutusu Türkçe karakter fark etmeden arar ("kucukbas sifa"), liste ekranda yer varsa aşağı, yoksa yukarı açılır (telefonda alttan açılan pencere); klavye ve dokunmatikle kullanılır, koyu temaya uyar.
 - Liste filtre çubuklarında arama kutusunun sol üstünde de "Ara" başlığı var ("Göster", "Sırala" gibi); arama, seçim ve tarih alanları aynı yükseklikte.

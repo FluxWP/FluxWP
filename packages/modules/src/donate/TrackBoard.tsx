@@ -228,6 +228,8 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
   const [search, setSearch] = useState(filter.search ?? '');
   const [expand, setExpand] = useState<string[]>([]);
   const vars = { filter: Object.keys(filter).length ? filter : undefined, expand: expand.length ? expand : undefined };
+  /** Columns whose later-dated cards (target date beyond the early window) are shown; collapsed by default. */
+  const [later, setLater] = useState<Col[]>([]);
   const [colQ, setColQ] = useState<Partial<Record<Col, string>>>({});
   const [colOpen, setColOpen] = useState<Col | null>(null);
   const [serverCol, setServerCol] = useState<{ col: Col; q: string } | null>(null);
@@ -569,7 +571,10 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
               }
               const qv = colQ[col] ?? '';
               const searching = colOpen === col || qv !== '';
-              const list = qv.trim() ? c.items.filter((x) => match(x, qv)) : c.items;
+              const all = qv.trim() ? c.items.filter((x) => match(x, qv)) : c.items;
+              const fut = col === 'closed' ? [] : all.filter((x) => x.target.state === 'early');
+              const futOpen = later.includes(col) || qv.trim() !== '';
+              const list = fut.length && !futOpen ? all.filter((x) => x.target.state !== 'early') : all;
               lists.current.set(col, list);
               return (
                 <Zone key={c.key} col={col} ok={ok} className={cls} label={c.label}>
@@ -624,6 +629,11 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
                     )}
                   >
                     {!list.length ? <p className="flxdn-bcol__empty">{from && ok ? t('Drop here') : qv.trim() ? (q.isFetching ? t('Searching…') : t('No match')) : t('Nothing here')}</p> : null}
+                    {fut.length ? (
+                      <button type="button" className="flxdn-bcol__more" aria-expanded={futOpen} onClick={() => setLater((o) => (o.includes(col) ? o.filter((k) => k !== col) : [...o, col]))}>
+                        {futOpen ? t('Hide later-dated (%d)', fut.length) : t('Later-dated (%d)', fut.length)}
+                      </button>
+                    ) : null}
                     {c.more ? (
                       col === 'closed' ? (
                         <Go className="flxdn-bcol__more" href={PAGE + '&view=list&status=delivered'}>

@@ -3653,5 +3653,7 @@ return array(
   'Payer, method and installments in one message' => 'Ödeyen, yöntem ve taksit tek mesajda',
   'Does not ask method or installments when not given' => 'Söylenmeyen yöntem ve taksiti sormaz',
   'Asks the count when "installments" has no number' => '"Taksitli" deyip sayı vermezse sayıyı sorar',
+  'Requested date' => 'İstenen tarih',
+  'not specified' => 'belirtilmedi',
  ),
 );

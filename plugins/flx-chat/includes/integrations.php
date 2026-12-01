@@ -715,6 +715,13 @@ function flxc_create_donation( array $p, $chat = null ) {
 	if ( ! $id ) {
 		return new WP_Error( 'flxc_save', __( 'The donation could not be saved.', 'flx-chat' ), array( 'status' => 500 ) );
 	}
+	// 1.69.0: istenen tarih (ileri tarihli olabilir) kaydın takip kartlarına hedef tarih olarak yazılır.
+	$target = ! empty( $p['target_date'] ) ? flxc_bot_target_date( (string) $p['target_date'] ) : '';
+	if ( '' !== $target && class_exists( 'FLXB_Items' ) && class_exists( 'FLXB_Track' ) ) {
+		foreach ( FLXB_Items::for_donation( $id ) as $it ) {
+			FLXB_Track::set_target( (int) $it['id'], $target );
+		}
+	}
 	$d   = FLXB_Donations::get( $id );
 	$out = array( 'donation' => flxc_donation_for_js( $d ) );
 

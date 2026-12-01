@@ -2555,6 +2555,15 @@ function flxc_bot_pay_plan( $method, $installments, $amount ) {
 	return array( 'method' => $method, 'installments' => $n, 'parts' => $parts );
 }
 
+/** İstenen tarih: bugün ya da ileri bir YYYY-MM-DD; geçersiz ya da geçmişse ''. */
+function flxc_bot_target_date( $date ) {
+	$date = trim( (string) $date );
+	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || false === strtotime( $date ) ) {
+		return '';
+	}
+	return $date >= wp_date( 'Y-m-d' ) ? $date : '';
+}
+
 /** "Nakit · 3 taksit (2.000 ₺ + 2.000 ₺ + 2.000 ₺)". */
 function flxc_bot_pay_plan_text( array $plan, $currency = '' ) {
 	$names = array(
@@ -2605,6 +2614,9 @@ function flxc_bot_order_brief( array $o, array $state = array() ) {
 	$pph   = ! empty( $state['payer_phone'] ) ? flxc_format_phone( flxc_normalize_phone( (string) $state['payer_phone'] ) ) : '';
 	if ( '' !== $payer || '' !== $pph ) {
 		$parts[] = 'Ödeyecek: ' . trim( $payer . ( '' !== $pph ? ' (' . $pph . ')' : '' ) );
+	}
+	if ( ! empty( $state['target_date'] ) ) {
+		$parts[] = 'Tarih: ' . (string) $state['target_date'];
 	}
 	if ( ! empty( $state['pay_plan'] ) && is_array( $state['pay_plan'] ) ) {
 		$parts[] = 'Ödeme: ' . flxc_bot_pay_plan_text( $state['pay_plan'], (string) ( $o['currency'] ?? '' ) );
@@ -2691,6 +2703,11 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 	}
 	if ( ! empty( $state['pay_plan'] ) && is_array( $state['pay_plan'] ) ) {
 		$lines[] = __( 'Payment', 'flx-chat' ) . ': ' . flxc_bot_pay_plan_text( $state['pay_plan'], (string) ( $o['currency'] ?? '' ) );
+	}
+	// 1.69.0: istenen tarih son onayda hep görünür (ileri tarihli olabilir); yoksa "belirtilmedi".
+	if ( array_key_exists( 'target_date', $state ) ) {
+		$td      = (string) $state['target_date'];
+		$lines[] = __( 'Requested date', 'flx-chat' ) . ': ' . ( '' !== $td ? flx_date( strtotime( $td ), 'j F Y' ) : __( 'not specified', 'flx-chat' ) );
 	}
 	if ( ! empty( $state['email'] ) && 'hayır' !== ( $state['email_notify'] ?? '' ) ) {
 		$lines[] = __( 'Email', 'flx-chat' ) . ': ' . $state['email'] . ( 'evet' === ( $state['email_notify'] ?? '' ) ? ' ' . __( '(updates are sent to this address too)', 'flx-chat' ) : '' );
