@@ -20,6 +20,8 @@ function flxs_builtin_fonts() {
 		'garamond-italic'     => array( 'EB Garamond İtalik', 'EBGaramond-Italic.ttf', false ),
 		'greatvibes'          => array( 'Great Vibes (el yazısı)', 'GreatVibes-Regular.ttf', false ),
 		'dancing'             => array( 'Dancing Script (el yazısı)', 'DancingScript-Bold.ttf' ),
+		'arimo'               => array( 'Arimo', 'Arimo-Regular.ttf' ),
+		'arimo-bold'          => array( 'Arimo Kalın', 'Arimo-Bold.ttf' ),
 	);
 }
 
@@ -180,6 +182,8 @@ function flxs_sanitize_field( $f ) {
 		'upper'       => ! empty( $f['upper'] ),
 		'letter'      => max( -5, min( 20, (float) ( $f['letter'] ?? 0 ) ) ),
 		'page'        => max( 0, (int) ( $f['page'] ?? 0 ) ),
+		'h'           => max( 0, round( (float) ( $f['h'] ?? 0 ), 2 ) ), // 2.6.0: kutu yüksekliği (0 = satır sayısına göre)
+		'valign'      => 'middle' === ( $f['valign'] ?? '' ) ? 'middle' : 'top',
 	);
 }
 

@@ -79,6 +79,8 @@ function flxc_default_settings() {
 		'bot_cancel_text'  => '',
 		'bot_limit_text'   => '',
 		'staff_on'         => 1,
+		'donor_msgs_to'    => 'staff', // 1.66.0: bağışçıya gidecek otomatik mesajlar (ödeme, bildirim, video) staff = personele | donor = bağışçıya
+		'donor_msgs_phone' => '',      // personeli olmayan kayıtta bu mesajların gideceği numara (boş: gönderilmez)
 		'ref_notify'       => 1,
 		'benef_cert_notify' => 1,
 		'ref_cert_notify'  => 1,      // 1.29.0: sertifika referans personele de gider

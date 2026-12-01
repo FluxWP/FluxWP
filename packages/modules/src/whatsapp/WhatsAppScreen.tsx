@@ -50,7 +50,7 @@ interface Toast {
 }
 interface Lb {
   src: string;
-  kind: 'image' | 'video';
+  kind: 'image' | 'video' | 'pdf';
   m?: FlxcMessage | null;
   who?: string;
 }
@@ -199,7 +199,7 @@ function Lightbox({ lb, chatTitle, onClose }: { lb: Lb; chatTitle: string; onClo
   const dl = lb.src.startsWith('blob:') ? lb.src : lb.src + (lb.src.includes('?') ? '&' : '?') + 'download=1';
   return (
     <div
-      className="flxc-lb"
+      className={'flxc-lb' + (lb.kind === 'pdf' ? ' is-pdf' : '')}
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
@@ -212,12 +212,21 @@ function Lightbox({ lb, chatTitle, onClose }: { lb: Lb; chatTitle: string; onClo
           <strong>{who}</strong>
           {m?.ts ? <small>{f.long(m.ts) + ' ' + f.time(m.ts)}</small> : null}
         </span>
-        <a className="flxc-ib" href={dl} download={m?.media?.name || ''} title={L('İndir')}>
+        <a className="flxc-ib" href={dl} download={m?.media?.name || ''} title={L('İndir')} aria-label={L('İndir')}>
           <I n="download" />
+        </a>
+        <a className="flxc-ib" href={lb.src} target="_blank" rel="noopener" title={L('Yeni sekmede aç')} aria-label={L('Yeni sekmede aç')}>
+          <I n="open" />
         </a>
         <Ib n="close" title={L('Kapat')} onClick={onClose} />
       </div>
-      {lb.kind === 'video' ? <video src={lb.src} controls autoPlay playsInline preload="auto" /> : <img src={lb.src} alt={m?.body || ''} />}
+      {lb.kind === 'pdf' ? (
+        <iframe className="flxc-lb-pdf" src={lb.src} title={m?.media?.name || L('Belge')} />
+      ) : lb.kind === 'video' ? (
+        <video src={lb.src} controls autoPlay playsInline preload="auto" />
+      ) : (
+        <img src={lb.src} alt={m?.body || ''} />
+      )}
       {m?.body && <div className="flxc-lb-cap" dangerouslySetInnerHTML={{ __html: waFormat(m.body) }} />}
     </div>
   );

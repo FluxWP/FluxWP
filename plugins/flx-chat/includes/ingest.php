@@ -172,6 +172,10 @@ function flxc_parse_wa_message( $message ) {
 		$out['body'] = (string) ( $x['caption'] ?? '' );
 		$out['mime'] = (string) ( $x['mimetype'] ?? 'application/octet-stream' );
 		$out['name'] = (string) ( $x['fileName'] ?? ( $x['title'] ?? '' ) );
+		// PDF'lerde WhatsApp'ın ilk sayfa küçük resmi (ön izleme kartı).
+		if ( ! empty( $x['jpegThumbnail'] ) && is_string( $x['jpegThumbnail'] ) && strlen( $x['jpegThumbnail'] ) < 60000 && preg_match( '#^[A-Za-z0-9+/=]+$#', $x['jpegThumbnail'] ) ) {
+			$out['meta'] = array( 'thumb' => 'data:image/jpeg;base64,' . $x['jpegThumbnail'] );
+		}
 		$ctx         = $x['contextInfo'] ?? null;
 	} elseif ( isset( $m['stickerMessage'] ) ) {
 		$out['type'] = 'sticker';
