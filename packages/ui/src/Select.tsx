@@ -114,7 +114,7 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
-  const [pos, setPos] = useState<{ left: number; top: number; width: number; maxH: number; up: boolean } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; width: number; maxH: number; up: boolean; sheet?: boolean; bottom?: number } | null>(null);
   const sel = useRef<HTMLSelectElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -164,6 +164,12 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
     const vv = window.visualViewport;
     const vw = window.innerWidth;
     const vh = vv ? vv.height + vv.offsetTop : window.innerHeight;
+    // Telefonda alttan açılan pencere (bottom sheet); klavye açılınca görünen alanın üstüne oturur.
+    if (vw <= 600) {
+      const vis = vv ? vv.height : window.innerHeight;
+      setPos({ left: 0, top: 0, width: vw, up: false, sheet: true, maxH: Math.round(vis * 0.85), bottom: Math.max(0, window.innerHeight - vh) });
+      return;
+    }
     const gap = 6, edge = 8;
     const want = Math.min(p.scrollHeight, 380);
     const below = vh - r.bottom - gap - edge;
@@ -183,6 +189,7 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
     if (!open) return;
     const down = (e: MouseEvent | TouchEvent) => {
       const t = e.target as Node;
+      if (t instanceof Element && t.classList.contains('flx-sel-shade')) return; // gölge kendi click'inde kapatır (alttakine tık geçmesin)
       if (!pop.current?.contains(t) && !sel.current?.contains(t)) close(false);
     };
     const re = (e: Event) => {
@@ -273,20 +280,33 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
   };
 
   const theme = open && typeof document !== 'undefined' ? themeOf(sel.current) : undefined;
+  // Pencere başlığı: aria-label ya da select'in <label>'ı ("Bağış türü ve seçeneği").
+  const sheetTitle = pos?.sheet ? aria['aria-label'] || (sel.current?.labels?.[0]?.textContent ?? '').trim().slice(0, 80) : '';
   const host = open && typeof document !== 'undefined' ? (sel.current?.closest('.flux-root') as HTMLElement | null) ?? document.body : null;
   const activeId = active >= 0 && opts[active] ? `${uid}-o${active}` : undefined;
   const popup =
     open && host
       ? createPortal(
+          <>
+          {pos?.sheet ? <div className="flx-sel-shade" data-theme={theme} onClick={() => close(true)} /> : null}
           <div
             ref={pop}
-            className={'flx-sel-pop' + (pos?.up ? ' is-up' : '') + (hasSearch ? ' has-search' : '')}
+            className={'flx-sel-pop' + (pos?.up ? ' is-up' : '') + (pos?.sheet ? ' is-sheet' : '') + (hasSearch ? ' has-search' : '')}
+            role={pos?.sheet ? 'dialog' : undefined}
+            aria-modal={pos?.sheet ? true : undefined}
+            aria-label={pos?.sheet ? aria['aria-label'] : undefined}
             data-theme={theme}
             tabIndex={-1}
             onKeyDown={popKey}
             onMouseDown={(e) => e.target !== input.current && e.preventDefault()}
-            style={pos ? { left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxH } : { visibility: 'hidden', left: 0, top: 0 }}
+            style={pos?.sheet ? { bottom: pos.bottom, maxHeight: pos.maxH } : pos ? { left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxH } : { visibility: 'hidden', left: 0, top: 0 }}
           >
+            {pos?.sheet ? (
+              <div className="flx-sel-sheethead">
+                <span className="flx-sel-grab" aria-hidden="true" />
+                {sheetTitle ? <b>{sheetTitle}</b> : null}
+              </div>
+            ) : null}
             {hasSearch ? (
               <div className="flx-sel-search">
                 <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
@@ -340,7 +360,8 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
                 <div className="flx-sel-none">{tNone}</div>
               )}
             </div>
-          </div>,
+          </div>
+          </>,
           host,
         )
       : null;

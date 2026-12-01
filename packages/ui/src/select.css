@@ -40,5 +40,20 @@ select.flx-sel:disabled{cursor:default}
 .flx-sel-pop .flx-sel-opt__hint{flex:none;font-size:12.5px;color:var(--flx-sel-muted)}
 .flx-sel-pop .flx-sel-opt__tick{flex:none;display:block;color:var(--flx-sel-p)}
 .flx-sel-pop .flx-sel-none{padding:14px 12px;text-align:center;color:var(--flx-sel-muted)}
+/* Telefon: alttan açılan pencere */
+.flx-sel-shade{position:fixed;inset:0;z-index:100259;background:rgba(15,23,42,.42);animation:flx-sel-fade .16s ease-out;-webkit-tap-highlight-color:transparent}
+@keyframes flx-sel-fade{from{opacity:0}}
+.flx-sel-pop.is-sheet{left:0;right:0;width:auto;border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);font-size:16px;animation:flx-sel-sheet .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes flx-sel-sheet{from{transform:translateY(100%)}}
+.flx-sel-pop .flx-sel-sheethead{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;padding:8px 16px 6px}
+.flx-sel-pop .flx-sel-grab{width:40px;height:4px;border-radius:2px;background:var(--flx-sel-line)}
+.flx-sel-pop .flx-sel-sheethead b{align-self:flex-start;font-size:15px;font-weight:700}
+.flx-sel-pop.is-sheet .flx-sel-search{padding:8px 16px}
+.flx-sel-pop.is-sheet .flx-sel-search input{font-size:16px;height:36px}
+.flx-sel-pop.is-sheet .flx-sel-list{padding:4px 8px 10px}
+.flx-sel-pop.is-sheet .flx-sel-opt{min-height:46px;padding:10px 12px}
+.flx-sel-pop.is-sheet .flx-sel-opt.in-group{padding-inline-start:20px}
+.flx-sel-pop.is-sheet .flx-sel-group{margin:0 -8px;padding:10px 20px 5px}
+.flx-sel-shade[data-theme="dark"]{background:rgba(0,0,0,.6)}
 @media (pointer:coarse){.flx-sel-pop .flx-sel-opt{min-height:42px}}
-@media (prefers-reduced-motion:reduce){.flx-sel-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.flx-sel-pop,.flx-sel-shade{animation:none}}
