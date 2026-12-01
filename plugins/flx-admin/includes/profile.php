@@ -1,0 +1,152 @@
+<?php
+/**
+ * Kullanıcı profili / kullanıcı düzenleme ekranı (profile.php, user-edit.php): özet kartı + sekmeler + kartlar.
+ *
+ * WordPress çekirdek formu aynen kalır (alanlar, nonce, kaydetme); assets/js/profile.js bölümleri (h2) kartlara
+ * sarar ve sekmelere dağıtır. JS yoksa klasik form olduğu gibi çalışır.
+ *
+ * Genişletme (diğer eklentiler / preset'ler):
+ *  - filter `flxa_profile_tabs`    ( array $tabs, WP_User $user )  sekme ekle: id, label, icon, match (CSS seçiciler), order
+ *  - filter `flxa_profile_summary` ( array $chips, WP_User $user ) özet kartına rozet ekle: label, value, icon (isteğe bağlı)
+ *  - Bölüm (h2 başlığı) bir sekmeye `data-flxa-tab="<id>"` ile ya da sekmenin `match` seçicisiyle bağlanır.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action( 'admin_enqueue_scripts', 'flxa_profile_enqueue', 20 );
+
+/** Bu istek profil / kullanıcı düzenleme ekranı mı, hangi kullanıcı. */
+function flxa_profile_user() {
+	global $pagenow;
+	if ( ! in_array( $pagenow, array( 'profile.php', 'user-edit.php' ), true ) ) {
+		return null;
+	}
+	$id = 'profile.php' === $pagenow ? get_current_user_id() : absint( $_GET['user_id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( ! $id || ! current_user_can( 'edit_user', $id ) ) {
+		return null;
+	}
+	$user = get_userdata( $id );
+	return $user ? $user : null;
+}
+
+function flxa_profile_tabs_default() {
+	return array(
+		array(
+			'id'    => 'general',
+			'label' => __( 'General', 'flx-admin' ),
+			'icon'  => 'users',
+			'order' => 10,
+			'match' => array( '#user_login', '#first_name', '#last_name', '#nickname', '#display_name', '#email', '#url', '#description', '.user-profile-picture' ),
+		),
+		array(
+			'id'    => 'preferences',
+			'label' => __( 'Preferences', 'flx-admin' ),
+			'icon'  => 'swatch',
+			'order' => 20,
+			'match' => array( '#admin_color', '#locale', '#rich_editing', '#syntax_highlighting', '#admin_bar_front', '.user-comment-shortcuts-wrap', '.user-language-wrap', '.show-admin-bar' ),
+		),
+		array(
+			'id'    => 'security',
+			'label' => __( 'Security', 'flx-admin' ),
+			'icon'  => 'shield',
+			'order' => 30,
+			'match' => array( '.user-pass1-wrap', '#generate-reset-link', '.user-sessions-wrap', '#application-passwords-section' ),
+		),
+		array(
+			'id'    => 'staff',
+			'label' => __( 'Staff', 'flx-admin' ),
+			'icon'  => 'users',
+			'order' => 40,
+			'match' => array(), // Boş: yalnız eklentiler bölüm bağlarsa görünür (data-flxa-tab="staff").
+		),
+		array(
+			'id'    => 'other',
+			'label' => __( 'Other', 'flx-admin' ),
+			'icon'  => 'more',
+			'order' => 90,
+			'match' => array(), // Hiçbir sekmeye uymayan bölümler.
+		),
+	);
+}
+
+function flxa_profile_enqueue() {
+	if ( ! flxa_shell_on() ) {
+		return;
+	}
+	$user = flxa_profile_user();
+	if ( ! $user ) {
+		return;
+	}
+	wp_enqueue_style( 'flxa-profile', FLXA_URL . 'assets/css/profile.css', array( 'flxa-admin' ), FLXA_VERSION );
+	wp_enqueue_script( 'flxa-profile', FLXA_URL . 'assets/js/profile.js', array( 'flxa-admin' ), FLXA_VERSION, true );
+
+	$tabs = (array) apply_filters( 'flxa_profile_tabs', flxa_profile_tabs_default(), $user );
+	usort(
+		$tabs,
+		static function ( $a, $b ) {
+			return (int) ( $a['order'] ?? 50 ) <=> (int) ( $b['order'] ?? 50 );
+		}
+	);
+	$out = array();
+	foreach ( $tabs as $t ) {
+		if ( empty( $t['id'] ) || empty( $t['label'] ) ) {
+			continue;
+		}
+		$out[] = array(
+			'id'    => sanitize_key( $t['id'] ),
+			'label' => wp_strip_all_tags( $t['label'] ),
+			'icon'  => flxa_icon( (string) ( $t['icon'] ?? 'dot' ), 16 ),
+			'match' => array_values( array_filter( array_map( 'strval', (array) ( $t['match'] ?? array() ) ) ) ),
+		);
+	}
+
+	$roles = array();
+	foreach ( (array) $user->roles as $r ) {
+		$roles[] = translate_user_role( wp_roles()->role_names[ $r ] ?? $r );
+	}
+	$chips = array();
+	$chips[] = array(
+		'label' => __( 'Email', 'flx-admin' ),
+		'value' => $user->user_email,
+		'icon'  => 'mail',
+	);
+	if ( $user->user_registered ) {
+		$chips[] = array(
+			'label' => __( 'Member since', 'flx-admin' ),
+			'value' => mysql2date( get_option( 'date_format' ), $user->user_registered ),
+			'icon'  => 'calendar',
+		);
+	}
+	$chips = (array) apply_filters( 'flxa_profile_summary', $chips, $user );
+	$list  = array();
+	foreach ( $chips as $c ) {
+		if ( empty( $c['value'] ) ) {
+			continue;
+		}
+		$list[] = array(
+			'label' => wp_strip_all_tags( (string) ( $c['label'] ?? '' ) ),
+			'value' => wp_strip_all_tags( (string) $c['value'] ),
+			'icon'  => flxa_icon( (string) ( $c['icon'] ?? 'dot' ), 14 ),
+		);
+	}
+
+	wp_localize_script(
+		'flxa-profile',
+		'FLXA_PROFILE',
+		array(
+			'tabs'   => $out,
+			'chips'  => $list,
+			'user'   => array(
+				'name'   => $user->display_name,
+				'login'  => $user->user_login,
+				'avatar' => get_avatar_url( $user->ID, array( 'size' => 160 ) ),
+				'roles'  => $roles,
+				'self'   => get_current_user_id() === $user->ID,
+			),
+			'i18n'   => array(
+				'tabs'     => __( 'Profile sections', 'flx-admin' ),
+				'you'      => __( 'You', 'flx-admin' ),
+			),
+		)
+	);
+}

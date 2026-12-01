@@ -562,6 +562,27 @@ msgstr "Televizyonları ve panoları uzaktan yönet"
 msgid "Theme settings and presets"
 msgstr "Tema ayarları ve ön ayarlar"
 
+msgid "Preferences"
+msgstr "Tercihler"
+
+msgid "Security"
+msgstr "Güvenlik"
+
+msgid "Staff"
+msgstr "Personel"
+
+msgid "Email"
+msgstr "E-posta"
+
+msgid "Member since"
+msgstr "Üyelik tarihi"
+
+msgid "Profile sections"
+msgstr "Profil bölümleri"
+
+msgid "You"
+msgstr "Sen"
+
 msgid "Admin dashboard"
 msgstr "Yönetim paneli"
 
