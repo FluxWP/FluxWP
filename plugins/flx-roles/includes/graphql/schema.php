@@ -162,10 +162,84 @@ flx_gql_type(
 					return '' === $l ? null : $l;
 				},
 			),
+			'firstName'    => array(
+				'type'        => 'String!',
+				'description' => __( 'First name.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): string => flxr_gql_src( $m, FLXR_Member::class )->first_name,
+			),
+			'lastName'     => array(
+				'type'        => 'String!',
+				'description' => __( 'Last name.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): string => flxr_gql_src( $m, FLXR_Member::class )->last_name,
+			),
+			'role'         => array(
+				'type'        => 'String',
+				'description' => __( 'FluxWP role key; empty without one.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$r = flxr_gql_src( $m, FLXR_Member::class )->role;
+					return '' === $r ? null : $r;
+				},
+			),
+			'roleLabel'    => array(
+				'type'        => 'String',
+				'description' => __( 'FluxWP role name; empty without one.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$r = flxr_gql_src( $m, FLXR_Member::class )->role_label;
+					return '' === $r ? null : $r;
+				},
+			),
+			'admin'        => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'WordPress administrator; the role is not set here.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): bool => flxr_gql_src( $m, FLXR_Member::class )->admin,
+			),
+			'org'          => array(
+				'type'        => 'FlxRoleOrg',
+				'description' => __( 'Organization the person belongs to; empty without one.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?FLXR_Org {
+					$p = flxr_gql_src( $m, FLXR_Member::class );
+					return $p->org_id ? new FLXR_Org( $p->org_id, $p->org_name ) : null;
+				},
+			),
+			'iban'         => array(
+				'type'        => 'String',
+				'description' => __( 'Own IBAN in groups of four; empty without one. Sent with the payment link of the donations the person opens.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$i = flxr_gql_src( $m, FLXR_Member::class )->iban;
+					return '' === $i ? null : flxr_iban_display( $i );
+				},
+			),
+			'ibanHolder'   => array(
+				'type'        => 'String',
+				'description' => __( 'Account holder of the own IBAN.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$h = flxr_gql_src( $m, FLXR_Member::class )->iban_holder;
+					return '' === $h ? null : $h;
+				},
+			),
 		),
 	)
 );
 flx_gql_connection( 'FlxRoleMember', __( 'A page of the people in a role.', 'flx-roles' ) );
+
+flx_gql_type(
+	'FlxRoleOrg',
+	array(
+		'description' => __( 'An organization a person can belong to (e.g. a Flux Donate source partner).', 'flx-roles' ),
+		'fields'      => array(
+			'id'   => array(
+				'type'        => 'Int!',
+				'description' => __( 'Organization ID.', 'flx-roles' ),
+				'resolve'     => static fn( $o ): int => flxr_gql_src( $o, FLXR_Org::class )->id,
+			),
+			'name' => array(
+				'type'        => 'String!',
+				'description' => __( 'Organization name.', 'flx-roles' ),
+				'resolve'     => static fn( $o ): string => flxr_gql_src( $o, FLXR_Org::class )->name,
+			),
+		),
+	)
+);
 
 flx_gql_type(
 	'FlxRole',
@@ -321,6 +395,52 @@ flx_gql_query(
 		'resolve'     => static function (): FLXR_Config {
 			flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
 			return FLXR_Roles_Service::config();
+		},
+	)
+);
+
+flx_gql_query(
+	'flxRolePeople',
+	array(
+		'type'        => 'FlxRoleMemberConnection!',
+		'description' => __( 'Everyone with a FluxWP role, by name, with their organization and own bank account.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
+		'args'        => flx_gql_connection_args(
+			array(
+				'search' => array(
+					'type'        => 'String',
+					'description' => __( 'Name, e-mail, username or part of the WhatsApp number.', 'flx-roles' ),
+				),
+				'org'    => array(
+					'type'        => 'Int',
+					'description' => __( 'Only this organization; -1 = people without one.', 'flx-roles' ),
+				),
+				'role'   => array(
+					'type'        => 'String',
+					'description' => __( 'Only this role.', 'flx-roles' ),
+				),
+			)
+		),
+		'resolve'     => static function ( $root, array $args ): array {
+			/** @var array<string,mixed> $args */
+			flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
+			$search = flx_gql_str( $args['search'] ?? '' );
+			$org    = flx_gql_int( $args['org'] ?? 0 );
+			$role   = flx_gql_str( $args['role'] ?? '' );
+			return flx_gql_paginate( $args, static fn( int $offset, int $limit ): array => FLXR_Roles_Service::people( $search, $org, $role, $offset, $limit ) );
+		},
+	)
+);
+
+flx_gql_query(
+	'flxRoleOrgs',
+	array(
+		'type'        => '[FlxRoleOrg!]',
+		'description' => __( 'Organizations a person can belong to; empty when no package gives organizations.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
+		'resolve'     => static function (): ?array {
+			flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
+			return flxr_orgs_on() ? FLXR_Roles_Service::orgs() : null;
 		},
 	)
 );
@@ -586,6 +706,92 @@ flx_gql_mutation(
 			$id = flx_gql_int( $input['userId'] ?? 0 );
 			$r  = FLXR_Roles_Service::remove_member( flx_gql_str( $input['role'] ?? '' ), $id );
 			return $r instanceof WP_Error ? $r : array( 'removedUserId' => $id );
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxRolePersonSave',
+	array(
+		'description' => __( 'Adds or changes a person: name, e-mail, WhatsApp number, role, organization and own bank account. A new person becomes a site user without an e-mail being sent.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users', 'create_users' ),
+		'input'       => array(
+			'id'         => array(
+				'type'        => 'Int',
+				'description' => __( 'User ID; empty for a new person.', 'flx-roles' ),
+			),
+			'firstName'  => array(
+				'type'        => 'String!',
+				'description' => __( 'First name.', 'flx-roles' ),
+			),
+			'lastName'   => array(
+				'type'        => 'String',
+				'description' => __( 'Last name.', 'flx-roles' ),
+			),
+			'email'      => array(
+				'type'        => 'String',
+				'description' => __( 'E-mail address (optional when a WhatsApp number is given).', 'flx-roles' ),
+			),
+			'phone'      => array(
+				'type'        => 'String',
+				'description' => __( 'WhatsApp number; empty removes it.', 'flx-roles' ),
+			),
+			'role'       => array(
+				'type'        => 'String',
+				'description' => __( 'FluxWP role key (ignored for administrators).', 'flx-roles' ),
+			),
+			'org'        => array(
+				'type'        => 'Int',
+				'description' => __( 'Organization ID; 0 removes it.', 'flx-roles' ),
+			),
+			'iban'       => array(
+				'type'        => 'String',
+				'description' => __( 'Own IBAN; empty removes it.', 'flx-roles' ),
+			),
+			'ibanHolder' => array(
+				'type'        => 'String',
+				'description' => __( 'Account holder; empty = the person\'s name.', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'person' => array(
+				'type'        => 'FlxRoleMember',
+				'description' => __( 'The person after saving.', 'flx-roles' ),
+			),
+			'roles'  => array(
+				'type'        => '[FlxRole!]!',
+				'description' => __( 'Every role after the change (counts).', 'flx-roles' ),
+				'resolve'     => static fn(): array => flxr_gql_roles(),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			/** @var array<string,mixed> $input */
+			$r = FLXR_Roles_Service::save_person( $input );
+			return $r instanceof WP_Error ? $r : array( 'person' => $r );
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxRoleOrgCreate',
+	array(
+		'description' => __( 'Adds an organization people can belong to (kept by the package that gives organizations).', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
+		'input'       => array(
+			'name' => array(
+				'type'        => 'String!',
+				'description' => __( 'Organization name.', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'org' => array(
+				'type'        => 'FlxRoleOrg',
+				'description' => __( 'The organization (the existing one when the name is already there).', 'flx-roles' ),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			$r = FLXR_Roles_Service::create_org( flx_gql_str( $input['name'] ?? '' ) );
+			return $r instanceof WP_Error ? $r : array( 'org' => $r );
 		},
 	)
 );

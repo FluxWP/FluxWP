@@ -1,0 +1,13 @@
+mutation FlxRoleOrgCreate($input: FlxRoleOrgCreateInput!) {
+  flxRoleOrgCreate(input: $input) {
+    org {
+      id
+      name
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.52.0
+- Kaynak ortaklar (kurumlar) personelin bağlı olduğu kurum listesi olarak Flux Roles'e verilir (`flxr_orgs`); Roller ve erişim › Kişiler formundan eklenen yeni kurum kaynak ortak olarak açılır (`flxr_org_create`).
+
 ## 2.51.0
 - **Bağışçı mesajları personele**: `FLXB_Track::owner_chat()` Flux Chat'in "Bağışçıya giden mesajlar" ayarına uyar (Flux Chat 1.66.0). Personel seçiliyse kurban videosu, dosya ve mesajlar bağışı getiren personele (yoksa yedek numaraya) "📤 Bağışçı için: Ad (+tel) · #kod" başlığıyla gider; kayıt "teslim edildi" sayılmaz. Personel de yedek numara da yoksa gönderilmez, geçmişe "Sahibine gönderilemedi" yazılır.
 - **Detaylı geçmiş**: Gönderim kayıtlarında bağışçı yerine hangi personele gittiği; WhatsApp'tan gelen dosyalarda gönderen (uygulama yeri adı, numarası) ve kodun nereden bulunduğu (mesaj / videodaki QR) görünür. `add_file()` / `add_file_path()` yeni `$from` parametresi alır. "Dua PDF'i uygulama yerine gönderildi" olay etiketi eklendi.

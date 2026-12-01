@@ -40,3 +40,29 @@ fragment FlxRolesConfigFields on FlxRolesConfig {
     label
   }
 }
+
+fragment FlxRolePersonRow on FlxRoleMember {
+  ...FlxRoleMemberRow
+  firstName
+  lastName
+  role
+  roleLabel
+  admin
+  org {
+    id
+    name
+  }
+  iban
+  ibanHolder
+}
+
+fragment FlxRolePersonPage on FlxRoleMemberConnection {
+  nodes {
+    ...FlxRolePersonRow
+  }
+  pageInfo {
+    hasNextPage
+    endCursor
+  }
+  totalCount
+}

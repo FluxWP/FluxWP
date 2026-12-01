@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.67.0
+- Kart ödeme linkinin altına da havale bilgileri (alıcı, IBAN, açıklama) ayrı mesajlarla gider; bağışçı isterse doğrudan havale yapar (Ayarlar › Ödeme bilgileri, varsayılan açık).
+- Personelin açtığı bağışta personele giden ödeme mesajlarında kurum IBAN'ı yerine personelin kendi IBAN'ı (Flux Roles 1.8.0 › Kişiler) gider; açıklama siparişin kodu olarak aynı kalır. Bağışçıya doğrudan gönderildiğinde varsayılan kurum IBAN'ı; ayarla personelin IBAN'ı da seçilebilir. Personelin IBAN'ı yoksa kurum IBAN'ı gider.
+
 ## 1.66.0
 - **Bağışçı mesajları personele (ayar)**: Çağrı Merkezi ayarları > Personel'e "Bağışçıya giden mesajlar" seçimi eklendi (`donor_msgs_to`, varsayılan **Personele gönder**) ve personeli olmayan kayıtlar için yedek numara (`donor_msgs_phone`). Ödeme linki, bağış kaydı bildirimi, kurban videosu ve dosyalar bağışçıya değil, bağışı getiren personele bağışçının adı/kodu üstte olacak şekilde gider. `flxc_donor_redirect()` / `flxc_donor_msgs_to_staff()` ortak yardımcı; Flux Donate takip gönderimleri de bunu kullanır.
 - Asistan bu ayarı bilmez: `staff_create_donation` / `staff_payment_link` araçlarındaki `send_to_donor` parametresi ve talimattaki açıklaması kaldırıldı; gönderim kararı yalnız ayardan verilir.

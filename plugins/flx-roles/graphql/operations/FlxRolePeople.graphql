@@ -1,0 +1,10 @@
+# People tab: everyone with a FluxWP role (search, organization, role), with organization and own IBAN.
+query FlxRolePeople($search: String, $org: Int, $role: String, $first: Int = 50, $after: String) {
+  flxRolePeople(search: $search, org: $org, role: $role, first: $first, after: $after) {
+    ...FlxRolePersonPage
+  }
+  flxRoleOrgs {
+    id
+    name
+  }
+}

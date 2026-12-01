@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 1.8.0
+- **Kişiler sekmesi** (Kullanıcılar › Roller ve erişim): FluxWP rolü olan herkes kurumlarına göre gruplu; ad, e-posta ya da numarayla arama, kurum ve rol süzgeci. "Yeni kişi" ya da bir satır tek formu açar: ad soyad, WhatsApp numarası, e-posta, rol, kurum (formdan yeni kurum da eklenir) ve kişinin kendi IBAN'ı + alıcı adı. Yeni kişi e-posta gönderilmeden site kullanıcısı olur (ileride şifre sıfırlayıp giriş yapabilir). Rol tablosu "Roller ve yetkiler" sekmesine taşındı.
+- Formdaki WhatsApp numarası ortak telefon alanı (ülke kodu seçimi + doğrulama); listede numara okunur biçimde (+90 555 111 22 33). "+ Yeni kişi" sekme satırının sağında; mobilde süzgeçler yan yana.
+- Kişinin kurumu (`flx_org`) ve kendi banka hesabı (`flx_iban`, `flx_iban_holder`); IBAN mod-97 ile doğrulanır. Kurum listesi `flxr_orgs` filtresinden (Flux Donate kaynak ortakları), yeni kurum `flxr_org_create` ile. Diğer paketler `flxr_user_bank()` / `flxr_user_org()` ile okur.
+- Profil sayfasında "Kurum ve banka hesabı" bölümü (Flux Admin profilinde Personel sekmesi; özet kartında yalnız kurum rozeti). Yalnız kullanıcı yetkisi olan yönetici değiştirir.
+- GraphQL: `flxRolePeople`, `flxRoleOrgs`, `flxRolePersonSave`, `flxRoleOrgCreate`; `FlxRoleMember`'a ad, soyad, rol, kurum, IBAN alanları.
+
 ## 1.7.6
 - Hazır rollerin (Director, Manager, Staff) veritabanındaki adı İngilizce; her dilde kullanıcının diliyle görünür, eski Türkçe adlar bir kez yeniden adlandırılır.
 

@@ -81,7 +81,7 @@ function flxc_pay_link( $order, $method ) {
 			$order->save();
 		}
 		$url = $order->get_checkout_payment_url();
-		if ( 'choose' === $method ) {
+		if ( 'choose' === $method || (int) flxc_setting( 'pay_bank_with_card' ) ) {
 			$ref = FLXB_WC_Havale::reference( $order );
 		}
 	}

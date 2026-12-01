@@ -152,7 +152,269 @@ final class FLXR_Roles_Service {
 	public static function member( WP_User $u ): FLXR_Member {
 		$phone = self::str( flxr_user_phone( $u->ID ) );
 		$link  = user_can( $u, FLXR_CAP_REF ) ? self::str( flxr_ref_link( $u->ID ) ) : '';
-		return new FLXR_Member( (int) $u->ID, $u->display_name, $u->user_email, $phone, self::str( get_edit_user_link( $u->ID ) ), $link );
+		$role  = self::str( flxr_user_role( $u ) );
+		$bank  = flxr_user_bank( $u->ID );
+		$org   = flxr_user_org( $u->ID );
+		return new FLXR_Member(
+			(int) $u->ID,
+			$u->display_name,
+			$u->user_email,
+			$phone,
+			self::str( get_edit_user_link( $u->ID ) ),
+			$link,
+			self::str( $u->first_name ),
+			self::str( $u->last_name ),
+			$role,
+			'' !== $role ? self::role_label( $role ) : '',
+			$org,
+			$org ? self::str( flxr_orgs()[ $org ] ?? '' ) : '',
+			$bank['iban'],
+			$bank['holder'],
+			user_can( $u, 'manage_options' ),
+		);
+	}
+
+	/* ------------------------------------------------------------------ people (1.8.0) */
+
+	/**
+	 * Everyone with a FluxWP role, by name; filtered by a search text, organization (-1 = none) or role.
+	 *
+	 * @return array{items: list<FLXR_Member>, total: int}
+	 */
+	public static function people( string $search, int $org, string $role, int $offset, int $limit ): array {
+		$keys = self::role_keys();
+		$args = array(
+			'role__in'    => '' !== $role && in_array( $role, $keys, true ) ? array( $role ) : $keys,
+			'orderby'     => 'display_name',
+			'order'       => 'ASC',
+			'number'      => max( 1, $limit ),
+			'offset'      => max( 0, $offset ),
+			'count_total' => true,
+		);
+		if ( ! $keys ) {
+			return array(
+				'items' => array(),
+				'total' => 0,
+			);
+		}
+		$search = trim( $search );
+		if ( '' !== $search ) {
+			$digits = preg_replace( '/\D+/', '', $search );
+			$plain  = (string) preg_replace( '/\s+/', '', $search );
+			$digits = (string) $digits;
+			if ( strlen( $digits ) >= 4 && strlen( $digits ) >= strlen( $plain ) - 1 ) {
+				$args['meta_query'] = array(
+					array(
+						'key'     => FLXR_PHONE_KEY,
+						'value'   => $digits,
+						'compare' => 'LIKE',
+					),
+				);
+			} else {
+				$args['search']         = '*' . $search . '*';
+				$args['search_columns'] = array( 'display_name', 'user_email', 'user_login' );
+			}
+		}
+		if ( $org > 0 ) {
+			$args['meta_query'][] = array(
+				'key'   => 'flx_org',
+				'value' => (string) $org,
+			);
+		} elseif ( -1 === $org ) {
+			$args['meta_query'][] = array(
+				'key'     => 'flx_org',
+				'compare' => 'NOT EXISTS',
+			);
+		}
+		$q     = new WP_User_Query( $args );
+		$items = array();
+		foreach ( $limit > 0 ? (array) $q->get_results() : array() as $u ) {
+			if ( $u instanceof WP_User ) {
+				$items[] = self::member( $u );
+			}
+		}
+		return array(
+			'items' => $items,
+			'total' => $q->get_total(),
+		);
+	}
+
+	/**
+	 * Organizations a person can belong to.
+	 *
+	 * @return list<FLXR_Org>
+	 */
+	public static function orgs(): array {
+		$out = array();
+		foreach ( flxr_orgs() as $id => $name ) {
+			$out[] = new FLXR_Org( (int) $id, $name );
+		}
+		return $out;
+	}
+
+	/**
+	 * Adds an organization through its provider (flxr_org_create).
+	 *
+	 * @return FLXR_Org|WP_Error
+	 */
+	public static function create_org( string $name ) {
+		$name = sanitize_text_field( $name );
+		if ( '' === $name ) {
+			return self::invalid( __( 'Enter a name.', 'flx-roles' ), 'name' );
+		}
+		if ( ! has_filter( 'flxr_org_create' ) ) {
+			return self::invalid( __( 'Organizations are added in the package that keeps them.', 'flx-roles' ), 'name' );
+		}
+		foreach ( flxr_orgs() as $id => $have ) {
+			if ( 0 === strcasecmp( $have, $name ) ) {
+				return new FLXR_Org( (int) $id, $have );
+			}
+		}
+		$id = apply_filters( 'flxr_org_create', 0, $name );
+		if ( $id instanceof WP_Error ) {
+			return self::invalid( $id->get_error_message(), 'name' );
+		}
+		if ( ! is_numeric( $id ) || (int) $id <= 0 ) {
+			return self::invalid( __( 'The action could not be completed.', 'flx-roles' ), 'name' );
+		}
+		self::changed();
+		return new FLXR_Org( (int) $id, $name );
+	}
+
+	/**
+	 * Adds or changes a person: name, e-mail, WhatsApp number, FluxWP role, organization and own bank
+	 * account. A new person becomes a WordPress user (no e-mail is sent; they can reset the password
+	 * later to sign in). Administrators keep their role. Nothing is written when any part is wrong.
+	 *
+	 * @param array<string,mixed> $in id, firstName, lastName, email, phone, role, org, iban, ibanHolder.
+	 * @return FLXR_Member|WP_Error
+	 */
+	public static function save_person( array $in ) {
+		$id    = max( 0, self::int( $in['id'] ?? 0 ) );
+		$first = sanitize_text_field( self::str( $in['firstName'] ?? '' ) );
+		$last  = sanitize_text_field( self::str( $in['lastName'] ?? '' ) );
+		$email = sanitize_email( self::str( $in['email'] ?? '' ) );
+		$phone = self::str( $in['phone'] ?? '' );
+		$role  = self::str( $in['role'] ?? '' );
+		$org   = max( 0, self::int( $in['org'] ?? 0 ) );
+		$iban  = flxr_iban_clean( self::str( $in['iban'] ?? '' ) );
+		$hold  = sanitize_text_field( self::str( $in['ibanHolder'] ?? '' ) );
+		$u     = $id ? get_userdata( $id ) : null;
+		if ( $id && ! $u instanceof WP_User ) {
+			return self::not_found();
+		}
+		$admin = $u instanceof WP_User && user_can( $u, 'manage_options' );
+
+		if ( '' === trim( $first . $last ) ) {
+			return self::invalid( __( 'Enter a name.', 'flx-roles' ), 'firstName' );
+		}
+		if ( '' !== self::str( $in['email'] ?? '' ) && ! is_email( $email ) ) {
+			return self::invalid( __( 'The e-mail address is not valid.', 'flx-roles' ), 'email' );
+		}
+		if ( '' !== $email ) {
+			$other = get_user_by( 'email', $email );
+			if ( $other instanceof WP_User && (int) $other->ID !== $id ) {
+				return self::invalid( __( 'Another user has this e-mail address.', 'flx-roles' ), 'email' );
+			}
+		}
+		if ( ! $admin && ! in_array( $role, self::role_keys(), true ) ) {
+			return self::invalid( __( 'Choose a role.', 'flx-roles' ), 'role' );
+		}
+		if ( $org && ! isset( flxr_orgs()[ $org ] ) ) {
+			return self::invalid( __( 'Unknown organization.', 'flx-roles' ), 'org' );
+		}
+		if ( '' !== $iban && ! flxr_iban_valid( $iban ) ) {
+			return self::invalid( __( 'The IBAN is not valid; check the digits.', 'flx-roles' ), 'iban' );
+		}
+		if ( '' !== trim( $phone ) ) {
+			$key   = flxr_normalize_phone( $phone );
+			$owner = '' !== $key ? flxr_user_by_phone( $key ) : null;
+			if ( '' === $key ) {
+				return self::invalid( __( 'The phone number is not valid.', 'flx-roles' ), 'phone' );
+			}
+			if ( $owner instanceof WP_User && (int) $owner->ID !== $id ) {
+				/* translators: %s: user name */
+				return self::invalid( sprintf( __( 'This number already belongs to %s.', 'flx-roles' ), $owner->display_name ), 'phone' );
+			}
+		} elseif ( ! $id && '' === $email ) {
+			return self::invalid( __( 'Enter a WhatsApp number or an e-mail address.', 'flx-roles' ), 'phone' );
+		}
+
+		$name = trim( $first . ' ' . $last );
+		if ( ! $id ) {
+			$id = wp_insert_user(
+				array(
+					'user_login'   => self::new_login( $email, $phone, $name ),
+					'user_pass'    => wp_generate_password( 24 ),
+					'user_email'   => $email,
+					'first_name'   => $first,
+					'last_name'    => $last,
+					'display_name' => $name,
+					'role'         => $role,
+				)
+			);
+			if ( $id instanceof WP_Error ) {
+				return self::invalid( $id->get_error_message(), 'email' );
+			}
+			$u = get_userdata( $id );
+			if ( ! $u instanceof WP_User ) {
+				return self::not_found();
+			}
+		} else {
+			$r = wp_update_user(
+				array(
+					'ID'           => $id,
+					'user_email'   => '' !== $email ? $email : $u->user_email,
+					'first_name'   => $first,
+					'last_name'    => $last,
+					'display_name' => $name,
+				)
+			);
+			if ( $r instanceof WP_Error ) {
+				return self::invalid( $r->get_error_message(), 'email' );
+			}
+			if ( ! $admin && flxr_user_role( $u ) !== $role ) {
+				$added = self::add_member( $role, $u->user_login );
+				if ( $added instanceof WP_Error ) {
+					return $added;
+				}
+			}
+		}
+		$r = flxr_set_user_phone( $id, $phone );
+		if ( $r instanceof WP_Error ) {
+			return self::invalid( $r->get_error_message(), 'phone' );
+		}
+		flxr_set_user_org( $id, $org );
+		flxr_set_user_bank( $id, $iban, $hold );
+		clean_user_cache( $id );
+		self::changed();
+		$fresh = get_userdata( $id );
+		return $fresh instanceof WP_User ? self::member( $fresh ) : self::not_found();
+	}
+
+	/** Free username from the e-mail, the number or the name. */
+	private static function new_login( string $email, string $phone, string $name ): string {
+		$base = '' !== $email ? strstr( $email, '@', true ) : '';
+		$base = '' !== (string) $base ? (string) $base : ( '' !== trim( $phone ) ? 'p' . self::str( flxr_normalize_phone( $phone ) ) : sanitize_title( $name ) );
+		$base = sanitize_user( (string) $base, true );
+		$base = '' !== $base ? substr( $base, 0, 50 ) : 'person';
+		$try  = $base;
+		for ( $i = 2; username_exists( $try ); $i++ ) {
+			$try = $base . $i;
+		}
+		return $try;
+	}
+
+	private static function role_label( string $key ): string {
+		$r = self::raw_roles()[ $key ] ?? null;
+		return is_array( $r ) && isset( $r['label'] ) ? self::str( $r['label'] ) : $key;
+	}
+
+	/**
+	 * @param mixed $v Value.
+	 */
+	private static function int( $v ): int {
+		return is_numeric( $v ) ? (int) $v : 0;
 	}
 
 	/**

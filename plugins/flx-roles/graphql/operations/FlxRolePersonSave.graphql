@@ -1,0 +1,16 @@
+mutation FlxRolePersonSave($input: FlxRolePersonSaveInput!) {
+  flxRolePersonSave(input: $input) {
+    person {
+      ...FlxRolePersonRow
+    }
+    roles {
+      key
+      memberCount
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

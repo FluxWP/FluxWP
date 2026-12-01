@@ -98,6 +98,9 @@ function flxc_default_settings() {
 		'bank_holder'      => '',
 		'bank_iban'        => '',
 		'bank_desc'        => '',
+		'pay_bank_with_card' => 1,    // 1.67.0: kart linkinin altında da havale bilgileri (alıcı, IBAN, açıklama) gider
+		'staff_own_iban'   => 1,      // 1.67.0: personelin açtığı bağışta personele kendi IBAN'ı (Flux Roles) gider
+		'staff_iban_donor' => 0,      // 1.67.0: bağışçıya doğrudan gidince de personelin IBAN'ı (kapalı: kurum IBAN'ı)
 		'donate_url'       => '',
 		'chips_bar'        => 1,
 		'agents_donations' => 1,

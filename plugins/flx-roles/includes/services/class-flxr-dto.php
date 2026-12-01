@@ -86,6 +86,15 @@ final class FLXR_Member {
 	 * @param string $phone         WhatsApp number, digits with country code ('' = none).
 	 * @param string $edit_url      Profile edit address.
 	 * @param string $referral_link Personal referral link ('' = cannot be a referrer).
+	 * @param string $first_name    First name.
+	 * @param string $last_name     Last name.
+	 * @param string $role          FluxWP role key ('' = none).
+	 * @param string $role_label    Role name.
+	 * @param int    $org_id        Organization ID (0 = none).
+	 * @param string $org_name      Organization name.
+	 * @param string $iban          Own IBAN, no spaces ('' = none).
+	 * @param string $iban_holder   Account holder.
+	 * @param bool   $admin         WordPress administrator (role cannot be set here).
 	 */
 	public function __construct(
 		public readonly int $user_id,
@@ -94,6 +103,26 @@ final class FLXR_Member {
 		public readonly string $phone,
 		public readonly string $edit_url,
 		public readonly string $referral_link,
+		public readonly string $first_name = '',
+		public readonly string $last_name = '',
+		public readonly string $role = '',
+		public readonly string $role_label = '',
+		public readonly int $org_id = 0,
+		public readonly string $org_name = '',
+		public readonly string $iban = '',
+		public readonly string $iban_holder = '',
+		public readonly bool $admin = false,
+	) {}
+}
+
+/**
+ * An organization a person can belong to (flxr_orgs).
+ */
+final class FLXR_Org {
+
+	public function __construct(
+		public readonly int $id,
+		public readonly string $name,
 	) {}
 }
 

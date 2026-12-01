@@ -36,9 +36,19 @@ add_action(
 				},
 				'container_id' => 'flxr-app',
 				'wrap_class'   => 'flxr-wrap',
-				'preload'      => array( array( 'FlxRolesScreen' ) ),
+				'preload'      => array( array( 'FlxRolesScreen' ), array( 'FlxRolePeople', array( 'first' => 100, 'org' => null, 'role' => null, 'search' => null ) ) ),
 			)
 		);
+	}
+);
+
+/* The People form uses the shared phone field (country code + validation). */
+add_action(
+	'admin_enqueue_scripts',
+	static function ( $hook ) {
+		if ( 'users_page_flx-roles' === $hook && function_exists( 'flx_phone_enqueue' ) ) {
+			flx_phone_enqueue();
+		}
 	}
 );
 
