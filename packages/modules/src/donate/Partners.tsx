@@ -18,7 +18,7 @@ import {
   FlxDonationPartnerSave,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonatePartnerQuery, FlxDonatePartnersQuery } from '@fluxwp/graphql/types';
-import { Check, DatePicker, Loading, Modal, Screen, type ScreenBack } from '@fluxwp/ui';
+import { Check, DatePicker, Loading, Modal, Screen, Select, type ScreenBack, type SelectOption } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { Go, Ico, useBackButton, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -477,6 +477,7 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
     </select>
   );
   const busyDel = priceDelete.isPending || payDelete.isPending;
+  const typeChoices = groupTypeOptions(p.types, p.typeOptions, t('All options'));
 
   return (
     <Screen className="flxdn" width="wide" icon={host.appIcon} title={p.databaseId ? p.name : t('New partner')} backButton={back} notice={notice}>
@@ -733,13 +734,7 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
               <div className="flxdn-fields-2">
                 <div className="flxdn-field">
                   <label htmlFor="flxdn-agr-type">{t('Donation type and option')}</label>
-                  <select id="flxdn-agr-type" value={agr.typeOption} onChange={(e) => setAgr({ ...agr, typeOption: e.target.value })}>
-                    {p.typeOptions.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
+                  <Select id="flxdn-agr-type" value={agr.typeOption} onChange={(x) => setAgr({ ...agr, typeOption: x })} options={typeChoices} />
                 </div>
                 <div className="flxdn-field">
                   <label htmlFor="flxdn-agr-from">{t('Valid from')}</label>
@@ -790,4 +785,16 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
       ) : null}
     </Screen>
   );
+}
+
+/** "type|option" choices under their donation type ("Küçükbaş Kurban" → Tüm seçenekler, Adak, Şifa …) for the shared Select. */
+export function groupTypeOptions(types: { value: string; label: string }[], opts: { value: string; label: string }[], allLabel: string): SelectOption[] {
+  const titles = new Map(types.map((x) => [x.value, x.label]));
+  return opts.map((o) => {
+    const [tid = '0', key = ''] = o.value.split('|');
+    const group = tid !== '0' ? titles.get(tid) : undefined;
+    if (!group) return o;
+    const label = key === '' ? allLabel : o.label.startsWith(group + ' — ') ? o.label.slice(group.length + 3) : o.label;
+    return { value: o.value, label, group };
+  });
 }

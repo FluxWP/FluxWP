@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.53.0
+- Uzun seçim listeleri artık ekran boyu açılmıyor: iş ortağı anlaşma formundaki "Bağış türü ve seçeneği", takip ekranı ve panosundaki tür ve uygulama yeri filtreleri, bağış listesi filtreleri ve tür formundaki seçimler ortak aranabilir açılır listeyi kullanır. Seçenekler türün başlığı altında toplanır ("Küçükbaş Kurban" → Tüm seçenekler, Adak, Şifa …), arama kutusu Türkçe karakter fark etmeden arar ("kucukbas sifa"), liste ekranda yer varsa aşağı, yoksa yukarı açılır; klavye ve dokunmatikle kullanılır, koyu temaya uyar.
+- Liste filtre çubuklarında arama kutusunun sol üstünde de "Ara" başlığı var ("Göster", "Sırala" gibi); arama, seçim ve tarih alanları aynı yükseklikte.
+
 ## 2.52.1
 - Ödeme kaydı formunda Ödeme yöntemi ve Durum seçicilerinin üstünde fazladan boşluk vardı (ortak onay kutusu/radyo stili gizli radyoyu yerleşime sokuyordu). Seçenekler artık kutunun içinde dikey ortalı, tek düz satır.
 

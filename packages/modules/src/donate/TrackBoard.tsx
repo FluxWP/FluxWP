@@ -22,7 +22,7 @@ import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateTrack, FlxDonateTrackBoard, FlxDonationTrackApply, FlxDonationTrackMove } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackBoardQuery, FlxDonationTrackBoardFilter } from '@fluxwp/graphql/types';
-import { Check, DatePicker, Loading, Modal, Screen, type TabItem } from '@fluxwp/ui';
+import { Check, DatePicker, Loading, Modal, Screen, Select, type TabItem } from '@fluxwp/ui';
 import { feedPoll } from '@fluxwp/runtime/src/feed';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
@@ -496,23 +496,9 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Code, name, phone, donation no…')} aria-label={t('Search')} />
         </label>
         {d.types.length ? (
-          <select value={String(filter.typeId ?? '')} onChange={(e) => patch('typeId', Number(e.target.value) || undefined)} aria-label={t('Donation type')}>
-            <option value="">{t('All types')}</option>
-            {d.types.map((x) => (
-              <option key={x.value} value={x.value}>
-                {x.label}
-              </option>
-            ))}
-          </select>
+          <Select value={String(filter.typeId ?? '')} onChange={(x) => patch('typeId', Number(x) || undefined)} options={[{ value: '', label: t('All types') }, ...d.types]} aria-label={t('Donation type')} />
         ) : null}
-        <select value={filter.place ?? ''} onChange={(e) => patch('place', e.target.value)} aria-label={d.partnerLabel}>
-          <option value="">— {d.partnerLabel} —</option>
-          {d.places.map((x) => (
-            <option key={x.value} value={x.value}>
-              {x.label}
-            </option>
-          ))}
-        </select>
+        <Select value={filter.place ?? ''} onChange={(x) => patch('place', x)} options={[{ value: '', label: `— ${d.partnerLabel} —` }, ...d.places]} aria-label={d.partnerLabel} />
         <select value={String(filter.year ?? '')} onChange={(e) => patch('year', Number(e.target.value) || undefined)} aria-label={t('Year')}>
           <option value="">{t('All years')}</option>
           {d.years.map((x) => (

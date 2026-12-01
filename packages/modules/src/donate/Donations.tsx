@@ -7,7 +7,7 @@ import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateDashboard, FlxDonateDonations, FlxDonationsBulk } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonationsQuery, FlxDonationBulkAction } from '@fluxwp/graphql/types';
-import { DatePicker, ListBar, ListPages, Loading, Modal, Screen, listPerPage } from '@fluxwp/ui';
+import { DatePicker, ListBar, ListPages, Loading, Modal, Screen, Select as UiSelect, listPerPage } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { cursorAt, filterFromQuery, filterToQuery, filterVar, Go, Ico, useDonate } from './shared';
 
@@ -292,14 +292,7 @@ function Select({ label, all, value, onChange, opts }: { label: string; all: str
   return (
     <label>
       <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{all}</option>
-        {opts.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <UiSelect value={value} onChange={onChange} options={[{ value: '', label: all }, ...opts]} />
     </label>
   );
 }

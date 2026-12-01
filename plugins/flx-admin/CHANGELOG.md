@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.13.1
+- Ortak liste filtre çubuğu: arama, seçim ve tarih alanları aynı yükseklikte (`--flux-control-h`, varsayılan 40 px; paket stilleri boyu değiştiremez). React ekranlarında arama kutusunun sol üstünde küçük "Ara" başlığı.
+
 ## 1.13.0
 - Profil özet kartındaki avatar tıklanır: tıklayınca fotoğraf yüklenir (JPG, PNG, GIF, WebP, en çok 5 MB), üzerine gelince onaylı "Kaldır" ve (fotoğraf yoksa) renk/yazı düzenleme düğmeleri çıkar. WordPress'in Gravatar satırı gizlendi.
 - Fotoğrafı olmayan herkese otomatik avatar: kullanıcıya göre değişen gradient arka plan, görünen addan baş harfler (Ahmet Yılmaz → AY). Renk (ön ayar ya da özel) ve yazı kullanıcı bazında değiştirilebilir; "Otomatik" ile geri dönülür. Mevcut tüm kullanıcılar için kendiliğinden geçerli (Gravatar'a istek gitmez); `get_avatar`, yönetim menüsü ve REST `avatar_urls` aynı avatarı kullanır. Ön ayar renkleri için `flxa_avatar_presets` filtresi.

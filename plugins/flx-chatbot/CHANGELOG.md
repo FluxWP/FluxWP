@@ -1,5 +1,8 @@
 # Flux AI Chatbot
 
+## 0.7.3
+- Ayar ekranındaki seçim alanları ortak aranabilir açılır listeyi kullanır (uzun listede arama, ekrana göre aşağı/yukarı açılır).
+
 ## 0.7.2
 - Yönetim ekranları için dil katalogları güncellendi.
 
