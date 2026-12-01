@@ -85,6 +85,9 @@ function flxc_default_settings() {
 		'benef_cert_notify' => 1,
 		'ref_cert_notify'  => 1,      // 1.29.0: sertifika referans personele de gider
 		'ref_cert_text'    => '',
+		'staff_query_on'   => 1,      // 1.71.0: personel sorgu + rapor şablonu araçları (satırlar modele gitmez)
+		'staff_query_preview' => 5,   // modelin gördüğü önizleme satırı
+		'staff_query_max'  => 5000,   // bir sorgunun okuduğu en çok satır
 		'staff_cert_max'   => 3,      // personelin bir bağışın sertifikasını yeniden gönderme sınırı
 		'bot_reactions'    => 1,      // 1.42.0: asistan kapanış / teşekkür / dua mesajlarına emoji tepkisi bırakır
 		'bot_voice'        => 1,      // 1.26.0: sesli mesaj metne çevrilip cevaplanır
