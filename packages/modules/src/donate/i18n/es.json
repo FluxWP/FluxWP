@@ -565,5 +565,7 @@
   "Tracking and proxy": "Seguimiento y poder",
   "Donation rules": "Reglas de donación",
   "Title is required.": "El título es obligatorio.",
-  "e.g. Sheep or goat": "p. ej. Oveja o cabra"
+  "e.g. Sheep or goat": "p. ej. Oveja o cabra",
+  "Raised": "Recaudado",
+  "No donation types in this view": "No hay tipos de donación en esta vista"
 }

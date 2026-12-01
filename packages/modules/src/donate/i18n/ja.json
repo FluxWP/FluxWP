@@ -563,5 +563,7 @@
   "Tracking and proxy": "追跡と代理",
   "Donation rules": "寄付ルール",
   "Title is required.": "タイトルは必須です。",
-  "e.g. Sheep or goat": "例: 羊またはヤギ"
+  "e.g. Sheep or goat": "例: 羊またはヤギ",
+  "Raised": "集まった額",
+  "No donation types in this view": "この表示に寄付の種類はありません"
 }

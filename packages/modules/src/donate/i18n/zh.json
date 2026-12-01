@@ -566,5 +566,7 @@
   "Tracking and proxy": "跟踪与委托",
   "Donation rules": "捐赠规则",
   "Title is required.": "标题必填。",
-  "e.g. Sheep or goat": "例如:绵羊或山羊"
+  "e.g. Sheep or goat": "例如:绵羊或山羊",
+  "Raised": "已筹集",
+  "No donation types in this view": "此视图中没有捐赠类型"
 }

@@ -163,6 +163,8 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
   const [v, setV] = useState<Draft>(() => draftOf(f));
   const [ask, setAsk] = useState(false);
   const [tab, setTab] = useState('general');
+  // Option rows whose details (key, unit, units per choice, badge) are open; a new option opens with them.
+  const [more, setMore] = useState<number[]>(() => (f.options.length ? [] : [0]));
   const root = useRef<HTMLFormElement>(null);
   const has = (k: string) => islands.some((i) => i.id === k);
   const set = <K extends keyof Draft>(k: K, val: Draft[K]) => setV((d) => ({ ...d, [k]: val }));
@@ -350,53 +352,96 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
               >
                 <div className="flxdn-form">
                   <div className="flxdn-repeater">
-                    <div className="flxdn-optrows">
-                      {v.options.map((o, i) => (
-                        <div className="flxdn-opt" key={i}>
-                          <div className="flxdn-opt__row">
-                            <label className="flxdn-field flxdn-opt__grow">
-                              <span className="flxdn-label">{t('Option name')}</span>
-                              <input type="text" value={o.label} placeholder={t('e.g. Sapling, Adak, Iftar')} onChange={(e) => opt(i, { label: e.target.value })} />
-                            </label>
-                            <label className="flxdn-field flxdn-opt__key">
-                              <span className="flxdn-label">{t('Key')}</span>
-                              <input type="text" maxLength={48} pattern="[a-z0-9_\-]*" value={o.key} placeholder={t('from the name')} onChange={(e) => opt(i, { key: e.target.value })} />
-                            </label>
-                            <label className="flxdn-field flxdn-opt__price">
-                              <span className="flxdn-label">{sym}</span>
-                              <input type="number" min={0} step="0.01" value={o.price} aria-label={t('Price') + ' (' + sym + ')'} onChange={(e) => opt(i, { price: e.target.value })} />
-                            </label>
-                            {f.extraCurrencies.map((c) => (
-                              <label className="flxdn-field flxdn-opt__price" key={c}>
-                                <span className="flxdn-label">{c}</span>
-                                <input type="number" min={0} step="0.01" value={o.prices[c] ?? ''} aria-label={t('Price') + ' (' + c + ')'} placeholder={t('not offered')} onChange={(e) => opt(i, { prices: { ...o.prices, [c]: e.target.value } })} />
-                              </label>
-                            ))}
+                    <div className="flxdn-otable" role="table" aria-label={t('Prices and options')} style={{ ['--flxdn-ocur' as string]: String(1 + f.extraCurrencies.length) }}>
+                      <div className="flxdn-otable__head" role="row">
+                        <span role="columnheader">{t('Option name')}</span>
+                        <span role="columnheader" className="num">{sym}</span>
+                        {f.extraCurrencies.map((c) => (
+                          <span role="columnheader" className="num" key={c}>
+                            {c}
+                          </span>
+                        ))}
+                        <span role="columnheader">{t('Active')}</span>
+                        <span role="columnheader">
+                          <span className="screen-reader-text">{t('Actions')}</span>
+                        </span>
+                      </div>
+                      {v.options.map((o, i) => {
+                        const open = more.includes(i);
+                        return (
+                          <div className={'flxdn-orow' + (o.active ? '' : ' is-off') + (open ? ' is-open' : '')} role="rowgroup" key={i}>
+                            <div className="flxdn-orow__main" role="row">
+                              <input type="text" value={o.label} aria-label={t('Option name')} placeholder={t('e.g. Sapling, Adak, Iftar')} onChange={(e) => opt(i, { label: e.target.value })} />
+                              <span className="flxdn-orow__price" data-cur={sym}>
+                                <input type="number" min={0} step="0.01" value={o.price} aria-label={t('Price') + ' (' + sym + ')'} placeholder="0" onChange={(e) => opt(i, { price: e.target.value })} />
+                              </span>
+                              {f.extraCurrencies.map((c) => (
+                                <span className="flxdn-orow__price" data-cur={c} key={c}>
+                                  <input type="number" min={0} step="0.01" value={o.prices[c] ?? ''} aria-label={t('Price') + ' (' + c + ')'} placeholder="—" title={t('not offered')} onChange={(e) => opt(i, { prices: { ...o.prices, [c]: e.target.value } })} />
+                                </span>
+                              ))}
+                              <Check switch checked={o.active} aria-label={t('Active')} onChange={(on: boolean) => opt(i, { active: on })} />
+                              <span className="flxdn-orow__btns">
+                                <button
+                                  type="button"
+                                  className={'flxdn-iconbtn flxdn-orow__more' + (open ? ' is-on' : '')}
+                                  aria-expanded={open}
+                                  title={t('Details')}
+                                  aria-label={t('Details')}
+                                  onClick={() => setMore((m) => (open ? m.filter((x) => x !== i) : [...m, i]))}
+                                >
+                                  <Ico name={open ? 'up' : 'down'} size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="flxdn-iconbtn flxdn-orow__del"
+                                  aria-label={t('Remove option')}
+                                  title={t('Remove option')}
+                                  onClick={() => {
+                                    setV((d) => ({ ...d, options: d.options.filter((_, j) => j !== i) }));
+                                    setMore((m) => m.filter((x) => x !== i).map((x) => (x > i ? x - 1 : x)));
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            </div>
+                            {open ? (
+                              <div className="flxdn-orow__sub">
+                                <label className="flxdn-field">
+                                  <span className="flxdn-label">{t('Key')}</span>
+                                  <input type="text" maxLength={48} pattern="[a-z0-9_\-]*" value={o.key} placeholder={t('from the name')} onChange={(e) => opt(i, { key: e.target.value })} />
+                                </label>
+                                <label className="flxdn-field">
+                                  <span className="flxdn-label">{t('Unit')}</span>
+                                  <Select value={o.unit} onChange={(x) => opt(i, { unit: x })} opts={[{ value: '', label: t('— not set') }, ...units]} />
+                                </label>
+                                <label className="flxdn-field">
+                                  <span className="flxdn-label">{t('Units per choice')}</span>
+                                  <input type="number" min={1} step={1} value={o.unitsPer} title={t('e.g. a whole animal = 7 shares')} onChange={(e) => opt(i, { unitsPer: e.target.value })} />
+                                </label>
+                                <label className="flxdn-field">
+                                  <span className="flxdn-label">{t('Badge')}</span>
+                                  <Select value={o.badge} onChange={(x) => opt(i, { badge: x })} opts={f.badges} />
+                                </label>
+                              </div>
+                            ) : (
+                              <p className="flxdn-orow__meta">
+                                {[o.key || t('from the name'), units.find((u) => u.value === o.unit)?.label ?? '', Number(o.unitsPer) > 1 ? '× ' + o.unitsPer : '', f.badges.find((b) => b.value === o.badge && b.value)?.label ?? ''].filter(Boolean).join(' · ')}
+                              </p>
+                            )}
                           </div>
-                          <div className="flxdn-opt__row flxdn-opt__row--sub">
-                            <label className="flxdn-field flxdn-opt__sel">
-                              <span className="flxdn-label">{t('Unit')}</span>
-                              <Select value={o.unit} onChange={(x) => opt(i, { unit: x })} opts={[{ value: '', label: t('— not set') }, ...units]} />
-                            </label>
-                            <label className="flxdn-field flxdn-opt__num">
-                              <span className="flxdn-label">{t('Units per choice')}</span>
-                              <input type="number" min={1} step={1} value={o.unitsPer} title={t('e.g. a whole animal = 7 shares')} onChange={(e) => opt(i, { unitsPer: e.target.value })} />
-                            </label>
-                            <label className="flxdn-field flxdn-opt__sel">
-                              <span className="flxdn-label">{t('Badge')}</span>
-                              <Select value={o.badge} onChange={(x) => opt(i, { badge: x })} opts={f.badges} />
-                            </label>
-                            <Check switch checked={o.active} onChange={(on: boolean) => opt(i, { active: on })}>
-                              {t('Active')}
-                            </Check>
-                            <button type="button" className="flxdn-iconbtn flxdn-iconbtn--danger flxdn-opt__del" aria-label={t('Remove option')} onClick={() => setV((d) => ({ ...d, options: d.options.filter((_, j) => j !== i) }))}>
-                              ×
-                            </button>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
-                    <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setV((d) => ({ ...d, options: [...d.options, blankOpt()] }))}>
+                    <button
+                      type="button"
+                      className="flxdn-btn flxdn-btn--sm"
+                      onClick={() => {
+                        setMore((m) => [...m, v.options.length]);
+                        setV((d) => ({ ...d, options: [...d.options, blankOpt()] }));
+                      }}
+                    >
                       <Ico name="plus" size={14} />
                       {t('Add option')}
                     </button>
@@ -541,6 +586,17 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                     {t('Cancel')}
                   </Go>
                 </div>
+                {f.databaseId ? (
+                  <div className="flxdn-pubfoot">
+                    {f.hasGifts ? (
+                      <p className="flxdn-help">{t('This type has gifts, so it can be archived but not deleted.')}</p>
+                    ) : (
+                      <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk(true)}>
+                        {t('Delete this donation type')}
+                      </button>
+                    )}
+                  </div>
+                ) : null}
               </div>
             </Card>
             {f.shortcode ? (
@@ -555,15 +611,6 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
           </div>
         </div>
       </form>
-      {f.databaseId ? (
-        f.hasGifts ? (
-          <p className="flxdn-muted">{t('This type has gifts, so it can be archived but not deleted.')}</p>
-        ) : (
-          <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk(true)}>
-            {t('Delete this donation type')}
-          </button>
-        )
-      ) : null}
       {ask ? (
         <Modal title={t('Delete this donation type')} onClose={() => !del.isPending && setAsk(false)}>
           <p>{t('Delete this donation type?')}</p>

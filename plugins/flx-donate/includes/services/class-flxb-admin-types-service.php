@@ -105,6 +105,33 @@ final class FLXB_Admin_Types_Service {
 			if ( count( $options ) > 4 ) {
 				$prices[] = '…';
 			}
+			// Chips: options with the same price (and state) next to each other share one chip ("Nafile, Adak: 6.000 ₺").
+			$chips = array();
+			foreach ( $options as $o ) {
+				$o     = self::arr( $o );
+				$price = self::f( $o['price'] ?? 0 );
+				$off   = empty( $o['active'] );
+				$amt   = $off ? trim( __( '(inactive)', 'flx-donate' ), '() ' ) : ( $price > 0 ? self::s( flxb_money( $price, $currency ) ) : trim( __( '(price not set)', 'flx-donate' ), '() ' ) );
+				$last  = count( $chips ) - 1;
+				if ( $last >= 0 && $chips[ $last ]['amount'] === $amt ) {
+					$chips[ $last ]['labels'] .= ', ' . self::s( $o['label'] ?? '' );
+					continue;
+				}
+				$chips[] = array(
+					'labels' => self::s( $o['label'] ?? '' ),
+					'amount' => $amt,
+					'muted'  => $off || $price <= 0,
+				);
+			}
+			if ( ! empty( $t['allow_free'] ) ) {
+				$min     = self::f( $t['min_amount'] ?? 0 );
+				$chips[] = array(
+					/* translators: %s: minimum */
+					'labels' => $min > 0 ? sprintf( __( 'free amount (min. %s)', 'flx-donate' ), self::s( flxb_money( $min, $currency ) ) ) : __( 'Free amount', 'flx-donate' ),
+					'amount' => '',
+					'muted'  => false,
+				);
+			}
 			if ( ! empty( $t['allow_free'] ) ) {
 				$min      = self::f( $t['min_amount'] ?? 0 );
 				/* translators: %s: minimum */
@@ -136,6 +163,9 @@ final class FLXB_Admin_Types_Service {
 				'category'     => self::s( $cats[ self::s( $t['category'] ?? '' ) ] ?? __( 'No category', 'flx-donate' ) ),
 				'shortcode'    => '[flx_bagis_kampanya id=' . $id . ']',
 				'prices'       => implode( ' · ', $prices ),
+				'priceChips'   => $chips,
+				'imageUrl'     => self::s( wp_get_attachment_image_url( self::i( $t['image_id'] ?? 0 ), 'thumbnail' ) ?: '' ),
+				'openEnded'    => '' === $start && '' === $end,
 				'flags'        => implode( ', ', $flags ),
 				'hasGoal'      => $goal > 0,
 				'percent'      => $pct,

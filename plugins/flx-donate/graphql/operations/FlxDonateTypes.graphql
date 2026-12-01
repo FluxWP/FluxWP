@@ -11,6 +11,9 @@ query FlxDonateTypes($archived: Boolean) {
       category
       shortcode
       prices
+      priceChips { labels amount muted }
+      imageUrl
+      openEnded
       flags
       hasGoal
       percent

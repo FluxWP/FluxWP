@@ -26,6 +26,20 @@ flx_gql_enum(
 );
 
 flx_gql_type(
+	'FlxDonationTypePriceChip',
+	array(
+		'description' => __( 'Options of a donation type that share one price, as the list shows them.', 'flx-donate' ),
+		'fields'      => flxb_gql_admin_fields(
+			array(
+				'labels' => array( 'String!', __( 'Option names, comma separated.', 'flx-donate' ) ),
+				'amount' => array( 'String!', __( 'Price, formatted ("price not set", "inactive" or a minimum for a free amount).', 'flx-donate' ) ),
+				'muted'  => array( 'Boolean!', __( 'Not payable yet: inactive or without a price.', 'flx-donate' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
 	'FlxDonationTypeRow',
 	array(
 		'description' => __( 'One donation type of the wp-admin list, with labels ready to show.', 'flx-donate' ),
@@ -38,6 +52,9 @@ flx_gql_type(
 				'category'   => array( 'String!', __( 'Category name.', 'flx-donate' ) ),
 				'shortcode'  => array( 'String!', __( 'Shortcode of the type page.', 'flx-donate' ) ),
 				'prices'     => array( 'String!', __( 'Options and prices, formatted.', 'flx-donate' ) ),
+				'priceChips' => array( '[FlxDonationTypePriceChip!]!', __( 'Options grouped by price, for the list chips.', 'flx-donate' ) ),
+				'imageUrl'   => array( 'String!', __( 'Thumbnail of the type image; empty without one.', 'flx-donate' ) ),
+				'openEnded'  => array( 'Boolean!', __( 'The type has no start or end date.', 'flx-donate' ) ),
 				'flags'      => array( 'String!', __( 'Quantity and recurring, when allowed.', 'flx-donate' ) ),
 				'hasGoal'    => array( 'Boolean!', __( 'The type has a goal.', 'flx-donate' ) ),
 				'percent'    => array( 'Float!', __( 'Share of the goal raised.', 'flx-donate' ) ),

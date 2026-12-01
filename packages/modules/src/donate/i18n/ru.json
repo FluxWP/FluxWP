@@ -568,5 +568,7 @@
   "Tracking and proxy": "Отслеживание и доверенность",
   "Donation rules": "Правила пожертвований",
   "Title is required.": "Укажите название.",
-  "e.g. Sheep or goat": "напр. Овца или коза"
+  "e.g. Sheep or goat": "напр. Овца или коза",
+  "Raised": "Собрано",
+  "No donation types in this view": "В этом представлении нет видов пожертвований"
 }

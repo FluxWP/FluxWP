@@ -3535,6 +3535,16 @@ input FlxDonationTypeOptionInput {
   unitsPer: Int!
 }
 
+"""Options of a donation type that share one price, as the list shows them."""
+type FlxDonationTypePriceChip {
+  """Price, formatted (&quot;price not set&quot;, &quot;inactive&quot; or a minimum for a free amount)."""
+  amount: String!
+  """Option names, comma separated."""
+  labels: String!
+  """Not payable yet: inactive or without a price."""
+  muted: Boolean!
+}
+
 """
 How far a type with a goal has come. Null on the type when there is no goal.
 """
@@ -3569,10 +3579,16 @@ type FlxDonationTypeRow {
   forms: String!
   """The type has a goal."""
   hasGoal: Boolean!
+  """Thumbnail of the type image; empty without one."""
+  imageUrl: String!
   """The type&#039;s donations in the donation list."""
   listUrl: String!
+  """The type has no start or end date."""
+  openEnded: Boolean!
   """Share of the goal raised."""
   percent: Float!
+  """Options grouped by price, for the list chips."""
+  priceChips: [FlxDonationTypePriceChip!]!
   """Options and prices, formatted."""
   prices: String!
   """Raised (of goal), formatted."""

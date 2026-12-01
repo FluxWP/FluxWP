@@ -558,5 +558,7 @@
   "Tracking and proxy": "Suivi et procuration",
   "Donation rules": "Règles de don",
   "Title is required.": "Le titre est obligatoire.",
-  "e.g. Sheep or goat": "p. ex. Mouton ou chèvre"
+  "e.g. Sheep or goat": "p. ex. Mouton ou chèvre",
+  "Raised": "Collecté",
+  "No donation types in this view": "Aucun type de don dans cette vue"
 }
