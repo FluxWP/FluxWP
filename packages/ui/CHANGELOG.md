@@ -1,5 +1,8 @@
 # @fluxwp/ui
 
+## 0.10.0
+- `Screen`: yeni `tabsEnd`; `Tabs`: yeni `end`. Sekme satırının sağ ucuna düğme (ör. "+ Yeni kişi") konur (`flx-tabs__end`).
+
 ## 0.9.0
 - `Screen`: yeni `backButton` ({ label, href?, onClick? }). Alt/düzenleme ekranlarında geri düğmesi başlıktaki modül simgesinin yerine geçer (`flx-page__backbtn`); içerikte ayrı geri bağlantısı yazılmaz. `back` (içerik üstü bağlantı) eski ekranlar için durur.
 
