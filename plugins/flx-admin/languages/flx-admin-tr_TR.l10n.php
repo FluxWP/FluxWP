@@ -189,6 +189,7 @@ return array(
   'Control TVs and boards remotely' => 'Televizyonları ve panoları uzaktan yönet',
   'Theme settings and presets' => 'Tema ayarları ve ön ayarlar',
   'Preferences' => 'Tercihler',
+  'Addresses' => 'Adresler',
   'Security' => 'Güvenlik',
   'Staff' => 'Personel',
   'Email' => 'E-posta',

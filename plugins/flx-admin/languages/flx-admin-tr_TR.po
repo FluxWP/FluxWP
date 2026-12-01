@@ -565,6 +565,9 @@ msgstr "Tema ayarları ve ön ayarlar"
 msgid "Preferences"
 msgstr "Tercihler"
 
+msgid "Addresses"
+msgstr "Adresler"
+
 msgid "Security"
 msgstr "Güvenlik"
 

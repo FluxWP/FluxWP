@@ -565,6 +565,9 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
+msgid "Addresses"
+msgstr ""
+
 msgid "Security"
 msgstr ""
 

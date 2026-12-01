@@ -36,7 +36,7 @@ function flxa_profile_tabs_default() {
 			'label' => __( 'General', 'flx-admin' ),
 			'icon'  => 'users',
 			'order' => 10,
-			'match' => array( '#user_login', '#first_name', '#last_name', '#nickname', '#display_name', '#email', '#url', '#description', '#flxr-phone', '.user-profile-picture' ),
+			'match' => array( '#user_login', '#first_name', '#last_name', '#nickname', '#display_name', '#email', '#url', '#description', '#flxr-phone', 'input[readonly].large-text.code', '.user-profile-picture' ),
 		),
 		array(
 			'id'    => 'preferences',
@@ -44,6 +44,13 @@ function flxa_profile_tabs_default() {
 			'icon'  => 'swatch',
 			'order' => 20,
 			'match' => array( '#admin_color', '#locale', '#rich_editing', '#syntax_highlighting', '#admin_bar_front', '.user-comment-shortcuts-wrap', '.user-language-wrap', '.show-admin-bar' ),
+		),
+		array(
+			'id'    => 'addresses',
+			'label' => __( 'Addresses', 'flx-admin' ),
+			'icon'  => 'bag',
+			'order' => 25,
+			'match' => array( '#billing_first_name', '#shipping_first_name', '#billing_address_1', '#shipping_address_1' ), // WooCommerce müşteri adresleri.
 		),
 		array(
 			'id'    => 'security',
