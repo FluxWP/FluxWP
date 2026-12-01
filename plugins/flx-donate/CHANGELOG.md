@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.59.1
+- **Dosya ön izleme penceresi**: "Open in new page" düğmesi Türkçe ("Yeni sayfada aç"). Dua PDF'inin süresi dolmuş bağlantı hatası Flux Qurban 0.8.1 ile giderildi.
+
 ## 2.59.0
 - **Bağış türleri listesi sadeleşti**: Üstte sayaçlı sekmeler (Tümü, Açık, Kapalı, Arşiv). Her satırda küçük görsel (yoksa baş harf), ad ve kategori; fiyatlar çip olarak, aynı fiyatlı seçenekler tek çipte ("Nafile, Adak, Akika, Şifa 6.000 ₺"), fiyatı açıklanmamış seçenek kesikli çerçeveli. Açık/kapalı satırdaki anahtarla değişir; arşive alma ikon düğmesi, arşivde "Geri al". Kısa kod listeden kalktı (düzenleme ekranında duruyor); tarih ve form sütunları yalnız bir türde varsa görünür. "Toplanan" tutarı türün bağış listesine gider. Sıralama okları yalnız "Tümü" görünümünde. Örnek tür yükleme kartı katlanır.
 - **Düzenleme ekranı: seçenekler tablo oldu**: Her seçenek tek satır (ad, TL/USD/EUR fiyatları, aktif, ayrıntı, sil); anahtar, birim, seçim başına birim ve rozet "ayrıntı" ile açılır, kapalıyken satırın altında kısa özet. Türü silme bağlantısı Yayın kartının altına taşındı.
