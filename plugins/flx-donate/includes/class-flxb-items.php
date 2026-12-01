@@ -57,7 +57,6 @@ final class FLXB_Items {
 		$split     = $type && FLXB_Types::tracks_items( $type ); // 2.11: tracked types split too
 		$named     = $type && FLXB_Types::requires_proxy( $type );
 		$intention = $type ? (string) FLXB_Types::meta( $type, 'intention', '' ) : '';
-		$meat      = $type && FLXB_Types::meta( $type, 'meat_to_needy', 'adak' === $intention );
 		$donor     = (int) $donation['donor_id'] ? FLXB_Donors::get( (int) $donation['donor_id'] ) : null;
 		$fallback  = $donor ? (string) $donor['name'] : '';
 		$now       = flxb_now();
@@ -88,7 +87,6 @@ final class FLXB_Items {
 						'beneficiary_name' => mb_substr( sanitize_text_field( $name ), 0, 191 ),
 						'beneficiary_phone' => mb_substr( $phone, 0, 32 ),
 						'intention'        => $named ? $intention : '',
-						'meat_to_needy'    => $named && $meat ? 1 : 0,
 						'status'           => 'pending',
 						'meta'             => (int) ( $l['units_per'] ?? 1 ) > 1 ? wp_json_encode( array( 'units_per' => (int) $l['units_per'] ) ) : null,
 						'created_at'       => $now,

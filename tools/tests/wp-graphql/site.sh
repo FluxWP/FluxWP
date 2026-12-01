@@ -75,6 +75,11 @@ for hook in "$root"/tools/tests/wp-graphql/*/deps.sh; do
   # shellcheck source=/dev/null
   [ -f "$hook" ] && . "$hook"
 done
+# Activation can arm a one-time "go to the wizard" redirect (Flux Setup, WooCommerce). wp-cli loads the admin
+# environment for plugin commands, so the redirect would end the NEXT plugin command silently (flx-social
+# stayed inactive and lost its schema; flx-admin failed with "No plugins activated"). Clear the transients
+# with a non-plugin command (no admin environment) after every activation.
+clear_redirects() { for t in flxk_onboarding_redirect _wc_activation_redirect; do $WP transient delete "$t" --path="$site" >/dev/null 2>&1 || true; done; }
 wc_zip="${WOOCOMMERCE_ZIP:-}"
 if [[ "$wc_zip" == https://* ]]; then
   # WP_HTTP_BLOCK_EXTERNAL is on, so wp-cli cannot download it: fetch the zip here.
@@ -84,6 +89,7 @@ if [[ "$wc_zip" == https://* ]]; then
 fi
 if [ -n "$wc_zip" ] && [ -s "$wc_zip" ]; then
   $WP plugin install "$wc_zip" --activate --path="$site" >/dev/null || echo "WooCommerce could not be activated" >&2
+  clear_redirects
 fi
 
 # Kit fixtures (test queries, upload context). FIXTURES=0 leaves them out (schema snapshot).
@@ -115,9 +121,11 @@ if [ -z "$packages" ]; then
   done
 fi
 $WP plugin activate flx-graphql --path="$site"
+clear_redirects
 for slug in $packages; do
   [ "$slug" = flx-graphql ] && continue
   $WP plugin activate "$slug" --path="$site" || { echo "::error::$slug could not be activated" >&2; exit 1; }
+  clear_redirects
 done
 if [ -d "$root/themes/${THEME:-fluxwp}" ]; then
   $WP theme activate "${THEME:-fluxwp}" --path="$site" || { echo "::error::theme ${THEME:-fluxwp} could not be activated" >&2; exit 1; }

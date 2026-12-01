@@ -190,7 +190,7 @@ Form ve kampanya kutusu yalnızca cihaz koyu moddayken koyulaşır. Varsayılan 
 **Bağışlar › Ayarlar › Genel › Kurban modülü** açıldığında:
 
 - **Ayarlar › Kurban** sekmesinde vekâlet metni girilir. Her değişiklik yeni sürüm olarak saklanır; her bağış kabul ettiği sürümü tutar.
-- Tür düzenleme ekranında "Vekâlet gerekli", niyet, hayvan grubu ve "etin tamamı ihtiyaç sahiplerine" ayarları görünür.
+- Tür düzenleme ekranında "Vekâlet gerekli", niyet ve hayvan grubu ayarları görünür.
 - Form eşleştirmesinde "Adına (isim alanı)" ve "Vekâlet onay alanı" seçilir. Vekâlet gerektiren türde onay kutusu işaretlenmeden ödeme yapılamaz. Form ödemeyi WooCommerce'e devrettiğinde adlar ve onay siparişe taşınır (2.0.1).
 - **Bağış seçenekleri** bloğu da vekâlet isteyen türü alır (2.0.1): "Adlar, her hisse için bir" alanı ve vekâlet metni (sürümüyle) ile onay kutusu çıkar. Onay olmadan ya da hisseden fazla adla sepete eklenmez; adı yazılmayan hisseler ödeme sayfasındaki ad adına verilir.
 - Her hisse, adına kesilecek kişinin adıyla ayrı bir kalem olur; isimler bağış ayrıntısında düzeltilebilir (değişiklikler kayda geçer).

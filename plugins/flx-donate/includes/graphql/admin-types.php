@@ -247,7 +247,6 @@ flx_gql_type(
 				'requiresProxy'   => array( 'Boolean!', __( 'Proxy (vekâlet) required.', 'flx-donate' ) ),
 				'intention'       => array( 'String!', __( 'Intention key; empty = none.', 'flx-donate' ) ),
 				'grouping'        => array( 'String!', __( 'Animal: buyukbas, kucukbas or none.', 'flx-donate' ) ),
-				'meatToNeedy'     => array( 'Boolean!', __( 'All of the meat goes to people in need.', 'flx-donate' ) ),
 				'status'          => array( 'FlxDonationTypeStatus!', __( 'Status.', 'flx-donate' ) ),
 				'startDate'       => array( 'String!', __( 'Start date (Y-m-d); empty = none.', 'flx-donate' ) ),
 				'endDate'         => array( 'String!', __( 'End date (Y-m-d); empty = none.', 'flx-donate' ) ),
@@ -266,6 +265,12 @@ flx_gql_type(
 				'listUrl'         => array( 'String!', __( 'The donation types list.', 'flx-donate' ) ),
 				'islands'         => array( '[FlxDonationIsland!]!', __( 'Cards printed on the page: form mapping, translations, other plugins (empty outside wp-admin).', 'flx-donate' ) ),
 			)
+		) + array(
+			'meatToNeedy' => array(
+				'type'              => 'Boolean!',
+				'description'       => 'Removed; always false.',
+				'resolve'           => static fn(): bool => false,
+			),
 		),
 	)
 );
@@ -373,7 +378,7 @@ function flxb_gql_type_save_fields( array $in ): array {
 		'lock_preselect'  => ! empty( $in['lockPreselect'] ),
 		'min_by_currency' => $amounts( $in['minByCurrency'] ?? null ),
 	);
-	foreach ( array( 'trackItems' => 'track_items', 'fileCompletes' => 'file_completes', 'requiresProxy' => 'requires_proxy', 'meatToNeedy' => 'meat_to_needy' ) as $k => $mk ) {
+	foreach ( array( 'trackItems' => 'track_items', 'fileCompletes' => 'file_completes', 'requiresProxy' => 'requires_proxy' ) as $k => $mk ) {
 		if ( isset( $in[ $k ] ) ) {
 			$meta[ $mk ] = ! empty( $in[ $k ] );
 		}
@@ -443,13 +448,17 @@ flx_gql_mutation(
 				'requiresProxy'  => array( 'Boolean', __( 'Proxy (vekâlet) required (gifts on behalf of a person).', 'flx-donate' ) ),
 				'intention'      => array( 'String', __( 'Intention key (gifts on behalf of a person).', 'flx-donate' ) ),
 				'grouping'       => array( 'String', __( 'Animal: buyukbas, kucukbas or none (gifts on behalf of a person).', 'flx-donate' ) ),
-				'meatToNeedy'    => array( 'Boolean', __( 'All of the meat goes to people in need (gifts on behalf of a person).', 'flx-donate' ) ),
 				'status'         => array( 'FlxDonationTypeStatus!', __( 'Status.', 'flx-donate' ) ),
 				'startDate'      => array( 'String!', __( 'Start date (Y-m-d); empty = none.', 'flx-donate' ) ),
 				'endDate'        => array( 'String!', __( 'End date (Y-m-d); empty = none.', 'flx-donate' ) ),
 				'goal'           => array( 'Float!', __( 'Goal amount; 0 = none.', 'flx-donate' ) ),
 				'extra'          => array( 'String', __( 'Fields of the cards printed on the page, as a form body (meta[…], form_map[…]).', 'flx-donate' ) ),
 			)
+		) + array(
+			'meatToNeedy' => array(
+				'type'              => 'Boolean',
+				'description'       => 'Removed; ignored.',
+			),
 		),
 		'output'      => flxb_gql_admin_fields(
 			array(

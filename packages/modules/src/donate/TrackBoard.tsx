@@ -28,6 +28,7 @@ import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
 import { ProxyLater } from './ProxyLater';
+import { FileViewer, type MediaFile } from './FileSend';
 
 const PAGE = 'admin.php?page=flxb-track';
 export const COLUMNS = ['pre', 'paid', 'approved', 'sent', 'delivered', 'closed'] as const;
@@ -256,6 +257,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
   const [move, setMove] = useState<Move | null>(null);
   const [picker, setPicker] = useState(false);
   const [proxyFor, setProxyFor] = useState<number[] | null>(null);
+  const [viewer, setViewer] = useState<{ id: number; f: MediaFile } | null>(null);
   const [drag, setDrag] = useState<Col | null>(null);
   const [tab, setTab] = useState<Col>('paid');
   const [picking, setPicking] = useState(false);
@@ -277,6 +279,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
       next: (x) => live.current?.next(x),
       proxy: (id) => live.current?.proxy(id),
       hold: (id) => live.current?.hold(id),
+      media: (id, f) => live.current?.media(id, f),
     }),
     [],
   );
@@ -472,6 +475,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
     proxy: (id) => setProxyFor([id]),
     hold: (id) => (setPicking(true), toggle(id)),
     open: (id) => onOpenItem?.(id),
+    media: (id, f) => setViewer({ id, f }),
   };
   const show = (f: Fresh) => {
     if (narrow) setTab(f.col);
@@ -692,6 +696,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
           <ProxyLater ids={proxyFor} onCancel={() => setProxyFor(null)} onSaved={() => (setProxyFor(null), refresh())} />
         </Modal>
       ) : null}
+      {viewer ? <FileViewer itemId={viewer.id} file={viewer.f} canSend={d.canSend} myPhone={d.myPhone} onClose={() => setViewer(null)} /> : null}
       {move ? <MoveForm d={d} move={move} cards={cards} busy={mv.isPending} onClose={() => !mv.isPending && setMove(null)} onRefresh={refresh} onSend={(input) => mv.mutate({ input })} /> : null}
     </div>
   );
@@ -704,6 +709,7 @@ type CardApi = {
   proxy: (id: number) => void;
   hold: (id: number) => void;
   open: (id: number) => void;
+  media: (id: number, f: MediaFile) => void;
 };
 
 /** A column as a drop target (dnd-kit); a column the dragged cards cannot go to takes no drop. */
@@ -810,12 +816,31 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
           <span className="flxdn-pill flxdn-pill--muted">{t('No file')}</span>
         ) : null}
       </div>
-      {next ? (
+      {next || x.media.length ? (
         <div className="flxdn-bcard__foot">
-          <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" disabled={busy} onClick={() => api.next(x)}>
-            {next}
-            {count > 1 ? ' (' + count + ')' : ''}
-          </button>
+          {x.media.length ? (
+            <div className="flxdn-bcard__media">
+              {x.media.map((f) => (
+                <button
+                  key={f.key || f.att}
+                  type="button"
+                  className={'flxdn-bcard__ico is-' + f.kind}
+                  title={(f.kind === 'video' ? t('Video') : t('PDF')) + ': ' + f.name}
+                  aria-label={(f.kind === 'video' ? t('Preview the video') : t('Preview the PDF')) + ': ' + f.name}
+                  onClick={() => api.media(x.databaseId, f)}
+                >
+                  <Ico name={f.kind === 'video' ? 'play' : 'file'} size={15} />
+                  <span>{f.kind === 'video' ? t('Video') : t('PDF')}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {next ? (
+            <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" disabled={busy} onClick={() => api.next(x)}>
+              {next}
+              {count > 1 ? ' (' + count + ')' : ''}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </article>
