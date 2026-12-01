@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.13.2
+## 1.13.3
 - Gömülü Flux Donate ve UI bileşenleri güncellendi (takip kartında PDF/video hızlı butonları, ortak dosya ön izleme penceresi, gönderim seçenekleri).
+
+## 1.13.2
+- Ortak liste filtre çubuğu: arama, seçim ve tarih alanları aynı yükseklikte (`--flux-control-h`, varsayılan 40 px; paket stilleri boyu değiştiremez). React ekranlarında arama kutusunun sol üstünde küçük "Ara" başlığı.
 
 ## 1.13.1
 - Otomatik avatar sol alttaki kullanıcı kutusunda, kullanıcı listesinde ve yorumlarda kırık görsel olarak çıkıyordu (WordPress `data:` adreslerini siliyor); artık gerçek bir adresten gelir (`admin-ajax.php?action=flxa_avatar_svg`, tarayıcıda uzun süre önbellekte).

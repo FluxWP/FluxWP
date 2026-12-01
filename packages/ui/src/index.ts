@@ -5,6 +5,7 @@ export { FilePreview, type FilePreviewProps } from './FilePreview';
 export { PhoneField, readPhone } from './PhoneField';
 export { ListBar, ListPages, listPerPage, LIST_PER_PAGE, type ListBarProps, type ListPagesProps } from './List';
 export { Check } from './Check';
+export { Select, selectRows, foldText, type SelectOption, type SelectProps } from './Select';
 export { DatePicker, DateCalendar, formatDate, parseDate, type DateQuick } from './DatePicker';
 export { Empty, Loading } from './Empty';
 export { Icon } from './Icon';

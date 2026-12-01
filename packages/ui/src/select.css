@@ -1,0 +1,59 @@
+/* @fluxwp/ui Select: aranabilir, gruplu açılır liste. Tetikleyici bulunduğu ekranın select stilini alır; liste ortak görünüm.
+   Paket CSS'i ("x button", "x input", "x div") içeri sızmasın diye sınıflar çift yazılır. */
+select.flx-sel{cursor:pointer}
+select.flx-sel:disabled{cursor:default}
+
+.flx-sel-pop{
+  --flx-sel-bg:var(--flux-surface,var(--flxa-surface,#fff));--flx-sel-ink:var(--flux-text,var(--flxa-text,#0F172A));
+  --flx-sel-muted:var(--flux-text-muted,var(--flxa-muted,#64748B));--flx-sel-line:var(--flux-border,var(--flxa-border,#E2E6EC));
+  --flx-sel-hov:var(--flux-surface2,var(--flxa-surface-2,#F1F3F5));--flx-sel-p:var(--flux-primary,var(--flxa-accent,#1F2937));
+  --flx-sel-shadow:0 18px 48px -12px rgba(15,23,42,.24),0 2px 6px rgba(15,23,42,.06);
+  position:fixed;z-index:100260;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;min-width:0;
+  font-family:var(--flux-font-family,var(--flxa-font,inherit));font-size:14px;line-height:1.35;text-align:start;color:var(--flx-sel-ink);
+  background:var(--flx-sel-bg);border:1px solid var(--flx-sel-line);border-radius:12px;box-shadow:var(--flx-sel-shadow);outline:none;
+  animation:flx-sel-in .12s ease-out
+}
+.flx-sel-pop.is-up{animation-name:flx-sel-up}
+.flx-sel-pop[data-theme="dark"]{--flx-sel-bg:#161B24;--flx-sel-ink:#F3F4F6;--flx-sel-muted:#9CA3AF;--flx-sel-line:#2C3646;--flx-sel-hov:#1F2733;--flx-sel-p:#E5E7EB;--flx-sel-shadow:0 18px 48px -12px rgba(0,0,0,.65);color-scheme:dark}
+:root[data-theme="dark"] .flx-sel-pop:not([data-theme]),.flux-root[data-theme="dark"] .flx-sel-pop:not([data-theme]){color-scheme:dark}
+.flx-sel-pop *,.flx-sel-pop *::before,.flx-sel-pop *::after{box-sizing:border-box}
+@keyframes flx-sel-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes flx-sel-up{from{opacity:0;transform:translateY(4px)}}
+
+.flx-sel-pop .flx-sel-search{display:flex;align-items:center;gap:8px;flex:none;padding:8px 10px;border-bottom:1px solid var(--flx-sel-line);color:var(--flx-sel-muted)}
+.flx-sel-pop .flx-sel-search svg{flex:none;display:block}
+.flx-sel-pop.flx-sel-pop .flx-sel-search input{
+  appearance:none;flex:1;min-width:0;width:auto;height:30px;min-height:0;margin:0;padding:0 2px;font:inherit;font-size:14px;color:var(--flx-sel-ink);
+  background:none;border:0;border-radius:0;box-shadow:none;outline:none
+}
+.flx-sel-pop.flx-sel-pop .flx-sel-search input::-webkit-search-cancel-button{cursor:pointer}
+.flx-sel-pop .flx-sel-search input::placeholder{color:var(--flx-sel-muted);opacity:1}
+.flx-sel-pop .flx-sel-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px}
+.flx-sel-pop .flx-sel-group{position:sticky;top:-4px;z-index:1;margin:0 -4px;padding:9px 14px 5px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--flx-sel-muted);background:var(--flx-sel-bg)}
+.flx-sel-pop .flx-sel-group:not(:first-child){margin-top:4px;border-top:1px solid var(--flx-sel-line)}
+.flx-sel-pop .flx-sel-opt{display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 10px;border-radius:8px;cursor:pointer;user-select:none}
+.flx-sel-pop .flx-sel-opt.in-group{padding-inline-start:18px}
+.flx-sel-pop .flx-sel-opt.is-active{background:var(--flx-sel-hov)}
+.flx-sel-pop .flx-sel-opt.is-on{font-weight:600}
+.flx-sel-pop .flx-sel-opt.is-disabled{opacity:.45;cursor:default}
+.flx-sel-pop .flx-sel-opt__label{flex:1;min-width:0;overflow-wrap:anywhere}
+.flx-sel-pop .flx-sel-opt__hint{flex:none;font-size:12.5px;color:var(--flx-sel-muted)}
+.flx-sel-pop .flx-sel-opt__tick{flex:none;display:block;color:var(--flx-sel-p)}
+.flx-sel-pop .flx-sel-none{padding:14px 12px;text-align:center;color:var(--flx-sel-muted)}
+/* Telefon: alttan açılan pencere */
+.flx-sel-shade{position:fixed;inset:0;z-index:100259;background:rgba(15,23,42,.42);animation:flx-sel-fade .16s ease-out;-webkit-tap-highlight-color:transparent}
+@keyframes flx-sel-fade{from{opacity:0}}
+.flx-sel-pop.is-sheet{left:0;right:0;width:auto;border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);font-size:16px;animation:flx-sel-sheet .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes flx-sel-sheet{from{transform:translateY(100%)}}
+.flx-sel-pop .flx-sel-sheethead{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;padding:8px 16px 6px}
+.flx-sel-pop .flx-sel-grab{width:40px;height:4px;border-radius:2px;background:var(--flx-sel-line)}
+.flx-sel-pop .flx-sel-sheethead b{align-self:flex-start;font-size:15px;font-weight:700}
+.flx-sel-pop.is-sheet .flx-sel-search{padding:8px 16px}
+.flx-sel-pop.is-sheet .flx-sel-search input{font-size:16px;height:36px}
+.flx-sel-pop.is-sheet .flx-sel-list{padding:4px 8px 10px}
+.flx-sel-pop.is-sheet .flx-sel-opt{min-height:46px;padding:10px 12px}
+.flx-sel-pop.is-sheet .flx-sel-opt.in-group{padding-inline-start:20px}
+.flx-sel-pop.is-sheet .flx-sel-group{margin:0 -8px;padding:10px 20px 5px}
+.flx-sel-shade[data-theme="dark"]{background:rgba(0,0,0,.6)}
+@media (pointer:coarse){.flx-sel-pop .flx-sel-opt{min-height:42px}}
+@media (prefers-reduced-motion:reduce){.flx-sel-pop,.flx-sel-shade{animation:none}}

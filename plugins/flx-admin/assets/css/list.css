@@ -8,7 +8,8 @@
 	--yl-accent: var(--flxa-accent, #2271b1);
 	--yl-on-accent: var(--flxa-on-accent, #fff);
 	--yl-r: 10px;
-	--yl-h: 40px;
+	/* Ortak kontrol yüksekliği: arama, select, tarih aynı boy (--flux-control-h ile ekran geneli değişir). */
+	--yl-h: var(--flux-control-h, 40px);
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
@@ -31,10 +32,30 @@
 	min-height: var(--yl-h);
 	box-sizing: border-box;
 }
+/* Paket CSS'i ("x select { min-height: 36px; padding: … }") boyu değiştirmesin: hepsi --yl-h. */
+.flxa-list.flxa-list :is(select, input[type=search], input[type=text], input[type=date], input[type=number], .flx-dt) {
+	height: var(--yl-h);
+	min-height: var(--yl-h);
+	padding-block: 0;
+	line-height: normal;
+}
 .flxa-list__top {
 	display: flex;
 	gap: 8px;
-	align-items: stretch;
+	align-items: flex-end;
+}
+/* Arama başlıklı (React ListBar): <label class="flxa-list__search flxa-list__field"><span>Ara</span><input></label> */
+.flxa-list__field {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	font-size: 12px;
+	color: var(--yl-muted);
+}
+.flxa-list__field > input[type=search] {
+	width: 100%;
+	font-size: 13px;
+	color: var(--yl-text);
 }
 .flxa-list__search {
 	flex: 1 1 auto;
@@ -126,7 +147,7 @@ input[type=search].flxa-list__search {
 	.flxa-list {
 		flex-direction: row;
 		flex-wrap: wrap;
-		align-items: stretch;
+		align-items: flex-end;
 	}
 	.flxa-list__top {
 		display: contents;

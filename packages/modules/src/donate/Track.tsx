@@ -15,7 +15,7 @@ import {
   FlxDonationTrackNote,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackItemQuery, FlxDonateTrackQuery, FlxDonationTrackFilter } from '@fluxwp/graphql/types';
-import { Check, DatePicker, ListBar, Loading, Modal, Screen } from '@fluxwp/ui';
+import { Check, DatePicker, ListBar, Loading, Modal, Screen, Select } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { IslandNode } from './Detail';
 import { Go, Ico, Pager, useDonate } from './shared';
@@ -228,39 +228,18 @@ function List(p: {
             <>
             <label>
               <span className="screen-reader-text">{t('Donation type')}</span>
-              <select value={String(filter.typeId ?? '')} onChange={(e) => p.patch('typeId', Number(e.target.value) || undefined)}>
-                <option value="">{t('All types')}</option>
-                {d.types.map((x) => (
-                  <option key={x.value} value={x.value}>
-                    {x.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={String(filter.typeId ?? '')} onChange={(x) => p.patch('typeId', Number(x) || undefined)} options={[{ value: '', label: t('All types') }, ...d.types]} aria-label={t('Donation type')} />
             </label>
             <label>
               <span className="screen-reader-text">{d.partnerLabel}</span>
-              <select value={filter.place ?? ''} onChange={(e) => p.patch('place', e.target.value)}>
-                <option value="">— {d.partnerLabel} —</option>
-                {d.places.map((x) => (
-                  <option key={x.value} value={x.value}>
-                    {x.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={filter.place ?? ''} onChange={(x) => p.patch('place', x)} options={[{ value: '', label: `— ${d.partnerLabel} —` }, ...d.places]} aria-label={d.partnerLabel} />
             </label>
             </>
           ) : (
             <>
             <label>
               <span className="screen-reader-text">{d.partnerLabel}</span>
-              <select value={filter.place ?? ''} onChange={(e) => p.patch('place', e.target.value)}>
-                <option value="">— {d.partnerLabel} —</option>
-                {d.places.map((x) => (
-                  <option key={x.value} value={x.value}>
-                    {x.label}
-                  </option>
-                ))}
-              </select>
+              <Select value={filter.place ?? ''} onChange={(x) => p.patch('place', x)} options={[{ value: '', label: `— ${d.partnerLabel} —` }, ...d.places]} aria-label={d.partnerLabel} />
             </label>
             <label>
               <span className="screen-reader-text">{t('Payment')}</span>
