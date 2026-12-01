@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.13.3
+## 1.13.5
 - Gömülü Flux Donate ve UI bileşenleri güncellendi (takip kartında PDF/video hızlı butonları, ortak dosya ön izleme penceresi, gönderim seçenekleri).
+
+## 1.13.4
+- Sol menü 783–960 px arasında elle açıkken, geniş ekrandaki ızgara düzenini kullanır: üstteki kısayollar (Başlangıç, Çağrı Merkezi, İşler, Bağışlar) iki sütunlu küçük kutucuk kalır, tek büyük blok olmaz. Bu aralıkta menü varsayılan olarak simge çubuğuna daralır.
 
 ## 1.13.2
 - Ortak liste filtre çubuğu: arama, seçim ve tarih alanları aynı yükseklikte (`--flux-control-h`, varsayılan 40 px; paket stilleri boyu değiştiremez). React ekranlarında arama kutusunun sol üstünde küçük "Ara" başlığı.
