@@ -27,7 +27,6 @@ query FlxDonateTypeForm($id: Int!) {
     requiresProxy
     intention
     grouping
-    meatToNeedy
     status
     startDate
     endDate

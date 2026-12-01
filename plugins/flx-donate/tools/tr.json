@@ -8,5 +8,21 @@
  "%s piece\u0000%s pieces": "%s adet\u0000%s adet",
  "Country": "Ülke",
  "Open this page in wp-admin to upload a file.": "Dosya yüklemek için bu sayfayı wp-admin'de açın.",
- "Open this page in wp-admin.": "Bu sayfayı wp-admin'de açın."
+ "Open this page in wp-admin.": "Bu sayfayı wp-admin'de açın.",
+ "Video": "Video",
+ "PDF": "PDF",
+ "Preview the video": "Videoyu önizle",
+ "Preview the PDF": "PDF'i önizle",
+ "Download": "İndir",
+ "Send this PDF to the partner again?": "Bu PDF uygulama yerine tekrar gönderilsin mi?",
+ "Send this file to its owner again?": "Bu dosya sahibine tekrar gönderilsin mi?",
+ "Send to the partner again": "Uygulama yerine tekrar gönder",
+ "Send to the owner again": "Bağışçıya tekrar gönder",
+ "Send this file to yourself (%s)?": "Bu dosya kendinize (%s) gönderilsin mi?",
+ "Send to me": "Kendime gönder",
+ "Add your WhatsApp number to your profile first.": "Önce profilinize WhatsApp numaranızı ekleyin.",
+ "Send to a number…": "Bir numaraya gönder…",
+ "Send this file to %s?": "Bu dosya %s numarasına gönderilsin mi?",
+ "Send": "Gönder",
+ "Enter a valid phone number.": "Geçerli bir telefon numarası girin."
 }

@@ -875,7 +875,7 @@ $tin = array(
 	'startDate'      => '2026-01-01',
 	'endDate'        => '2026-12-31',
 	'goal'           => 900,
-	'extra'          => 'meta%5Bmeat_to_needy%5D=1',
+	'extra'          => 'meta%5Btrack_items%5D=1',
 );
 $r = flxb_t_op( 'FlxDonationTypeSave', array( 'input' => $tin ), $staff_a );
 flxt_ok( null !== flxt_code( $r ), 'type save: staff is refused' );
@@ -883,13 +883,13 @@ $r   = flxb_t_op( 'FlxDonationTypeSave', array( 'input' => $tin ), $admin );
 $nid = (int) ( $r['data']['flxDonationTypeSave']['databaseId'] ?? 0 );
 flxt_ok( $nid > 0 && empty( $r['data']['flxDonationTypeSave']['errors'] ), 'type save: a new type' );
 $nt = FLXB_Types::get( $nid );
-flxt_same( array( 'GQL editor type', 'closed', 'big-one', 75.5, 2, 3, '900', '2026-01-01', 'Sub', true, true ), array( $nt['title'] ?? '', $nt['status'] ?? '', $nt['options'][0]['key'] ?? '', (float) ( $nt['options'][0]['price'] ?? 0 ), (int) ( $nt['options'][0]['units_per'] ?? 0 ), (int) ( $nt['max_quantity'] ?? 0 ), (string) (float) ( $nt['goal_amount'] ?? 0 ), $nt['start_date'] ?? '', $nt['meta']['subtitle'] ?? '', $nt['meta']['lock_preselect'] ?? null, $nt['meta']['meat_to_needy'] ?? null ), 'type save: the fields and the cards\' meta are saved' );
+flxt_same( array( 'GQL editor type', 'closed', 'big-one', 75.5, 2, 3, '900', '2026-01-01', 'Sub', true, true ), array( $nt['title'] ?? '', $nt['status'] ?? '', $nt['options'][0]['key'] ?? '', (float) ( $nt['options'][0]['price'] ?? 0 ), (int) ( $nt['options'][0]['units_per'] ?? 0 ), (int) ( $nt['max_quantity'] ?? 0 ), (string) (float) ( $nt['goal_amount'] ?? 0 ), $nt['start_date'] ?? '', $nt['meta']['subtitle'] ?? '', $nt['meta']['lock_preselect'] ?? null, $nt['meta']['track_items'] ?? null ), 'type save: the fields and the cards\' meta are saved' );
 $r = flxb_t_op( 'FlxDonationTypeSave', array( 'input' => array( 'id' => $nid, 'endDate' => '2025-01-01', 'extra' => '' ) + $tin ), $admin );
 flxt_ok( ! empty( $r['data']['flxDonationTypeSave']['errors'] ), 'type save: an end before the start is refused' );
 $r = flxb_t_op( 'FlxDonationTypeSave', array( 'input' => array( 'id' => $nid, 'title' => 'GQL editor type 2', 'extra' => '' ) + $tin ), $admin );
 flxt_same( $nid, (int) ( $r['data']['flxDonationTypeSave']['databaseId'] ?? 0 ), 'type save: saves the same type' );
 $nt = FLXB_Types::get( $nid );
-flxt_same( array( 'GQL editor type 2', true ), array( $nt['title'] ?? '', $nt['meta']['meat_to_needy'] ?? null ), 'type save: without extra the cards\' meta is kept' );
+flxt_same( array( 'GQL editor type 2', true ), array( $nt['title'] ?? '', $nt['meta']['track_items'] ?? null ), 'type save: without extra the cards\' meta is kept' );
 $r = flxb_t_op( 'FlxDonationTypeDelete', array( 'id' => $nid ), $staff_a );
 flxt_ok( null !== flxt_code( $r ), 'type delete: staff is refused' );
 $r = flxb_t_op( 'FlxDonationTypeDelete', array( 'id' => (int) $open ), $admin );

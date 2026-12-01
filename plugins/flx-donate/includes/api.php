@@ -142,7 +142,7 @@ function flxb_type_public( array $t, $with_progress = true ) {
 	return (array) apply_filters( 'flxb_type_public', $out, $t );
 }
 
-/** Type meta value (kurban module keys: requires_proxy, intention, meat_to_needy, grouping). */
+/** Type meta value (kurban module keys: requires_proxy, intention, grouping). */
 function flxb_type_meta( $t, $key, $default = null ) {
 	if ( ! is_array( $t ) ) {
 		$t = FLXB_Types::get( (int) $t );
