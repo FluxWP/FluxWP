@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.59.2
+- **Dosya ön izleme penceresi**: "Open in new page" düğmesi Türkçe ("Yeni sayfada aç"). Dua PDF'inin süresi dolmuş bağlantı hatası Flux Qurban 0.8.1 ile giderildi.
+
 ## 2.59.1
 - **PHP uyarısı giderildi**: `FLXB_Partners::type_ids()` `type_ids` anahtarı olmayan iş ortağı satırında "Undefined array key" uyarısı veriyordu; eksik anahtar boş (tüm türler) sayılır.
 
