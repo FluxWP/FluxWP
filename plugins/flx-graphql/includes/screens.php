@@ -93,7 +93,7 @@ function flx_admin_screen( string $page, array $args ): void {
 		'body_class'     => $str( 'body_class' ),
 		'container_id'   => $str( 'container_id' ),
 		'wrap_class'     => $str( 'wrap_class' ),
-		'preload_budget' => isset( $args['preload_budget'] ) && is_numeric( $args['preload_budget'] ) ? max( 0.0, (float) $args['preload_budget'] ) : 0.0,
+		'preload_budget' => is_numeric( $args['preload_budget'] ?? null ) ? max( 0.0, (float) $args['preload_budget'] ) : 0.0,
 	);
 }
 
@@ -748,7 +748,7 @@ function flx_admin_screen_print_preload( array $s, array $query ): void {
 	$docs    = flx_gql_persisted()['queries'];
 	$entries = array();
 	$t0      = null;
-	$budget  = (float) ( $s['preload_budget'] ?? 0 ) > 0 ? (float) $s['preload_budget'] : FLX_ADMIN_SCREEN_PRELOAD_BUDGET;
+	$budget  = $s['preload_budget'] > 0 ? $s['preload_budget'] : FLX_ADMIN_SCREEN_PRELOAD_BUDGET;
 	foreach ( flx_admin_screen_preload_items( $s, $query ) as $p ) {
 		// A slow query is left to the browser: the page itself must not wait long.
 		if ( null !== $t0 && microtime( true ) - $t0 > $budget ) {
