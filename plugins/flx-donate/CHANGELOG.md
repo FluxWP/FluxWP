@@ -1,11 +1,14 @@
 # Değişiklikler
 
-## 2.53.0
+## 2.56.0
 - **Takip panosu: kartta PDF ve video hızlı butonları.** Kartın altında, işlem düğmesinin yanında ikon butonlar: dua PDF'i (`flxb_track_docs` süzgeciyle paket verir) ve kaydın videoları. Tıklayınca ortak ön izleme penceresi açılır (PDF çerçevede, video oynatıcıda); pencerede İndir, Yeni sayfada aç ve gönderim düğmeleri var. Ön izleme penceresi `@fluxwp/ui` `FilePreview` bileşenidir (Flux Chat'in PDF çerçevesiyle aynı görünüm).
 - **Sütun adı: "Dosya gönderildi" → "Video geldi"** (`col_delivered`, yalnız varsayılan; türün/ön ayarın kendi etiketi geçerli kalır).
 - **Gönderim seçenekleri** (kart ön izlemesi ve kayıt yan paneli): tekrar gönder (videoda bağışçıya, PDF'te iş ortağına), kendime gönder (Flux Roles'teki kendi WhatsApp numaram), belirli numaraya gönder (ortak telefon alanı). Hepsi Flux Chat üzerinden gider ve "Bağışçıya giden mesajlar → personele" ayarına uyar (bağışçıya tekrar gönder personele gider). Numaraya/kendime gönderim kaydı "teslim edildi" yapmaz. GraphQL: `flxDonationTrackFileSend` `doc`, `to`, `phone` alır; kart `media`, kayıt `docs`/`myPhone`, pano `canSend`/`myPhone`.
 - **Ad kilidi**: `FLXB_Track::name_locked()` (süzgeç `flxb_track_name_locked`, varsayılan kapalı). Kilitliyken ad değişikliği reddedilir ve geçmişe "Ad değişikliği engellendi" yazılır. Paket kilidi açar (Flux Qurban: kayıt iş ortağındayken kilitli; "Onaylandı"ya geri çekilince açılır).
 - Geçmişe `doc_sent` ("Belge gönderildi") ve `edit_blocked` olayları. Kayıt sayfasında Flux Chat kuruluysa gönderim butonları artık sahibin numarası olmasa da görünür (kendime / numaraya gönder için).
+
+## 2.53.0
+- **İş ortakları sağ panelde**: "Yeni iş ortağı" ve listedeki satır tıklaması artık ayrı sayfa açmaz; sağdan açılan panelde iş ortağı (bilgiler, anlaşma fiyatları, ödemeler, Mutabakat'a geçiş) açılır, "Yeni sayfada aç" bağlantısı kalır. Ekleme formu rol, bağış türleri, iletişim ve not diye gruplandı; telefon ortak WhatsApp alanı (ülke seçici + doğrulama), tarayıcı otomatik doldurması kapatıldı.
 
 ## 2.52.1
 - Ödeme kaydı formunda Ödeme yöntemi ve Durum seçicilerinin üstünde fazladan boşluk vardı (ortak onay kutusu/radyo stili gizli radyoyu yerleşime sokuyordu). Seçenekler artık kutunun içinde dikey ortalı, tek düz satır.

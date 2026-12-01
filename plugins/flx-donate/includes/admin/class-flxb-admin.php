@@ -171,8 +171,8 @@ final class FLXB_Admin {
 		if ( ! in_array( $hook, self::$hooks, true ) ) {
 			return;
 		}
-		if ( in_array( self::q( 'page' ), array( 'flxb-add', 'flxb-track' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
-			flx_phone_enqueue(); // 2.42.0: the phone fields of the Add donation screen; 2.53.0: and the "send to a number" field of Tracking.
+		if ( in_array( self::q( 'page' ), array( 'flxb-add', 'flxb-partners', 'flxb-track' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
+			flx_phone_enqueue(); // 2.42.0: the phone fields of the Add donation screen; 2.56.0: and the "send to a number" field of Tracking.
 		}
 		if ( 'flxb-settings' === self::q( 'page' ) ) {
 			wp_enqueue_media(); // 2.44.0: the logo of Settings › Organisation.
@@ -497,6 +497,7 @@ final class FLXB_Admin {
 					'enabled'      => array( __CLASS__, $enabled[ $page ] ?? 'screen_enabled' ),
 					'options'      => array( __CLASS__, 'screen_options' ),
 					'start'        => $s[0],
+					'needs'        => function_exists( 'flx_phone_enqueue' ) && in_array( $page, array( 'flxb-add', 'flxb-partners' ), true ) ? array( 'flxPhone' ) : array(), // 2.53.0: the phone widget of Add donation and of the partner drawer, also reached in-app.
 					'container_id' => 'flxdn-app',
 					'preload'      => array( __CLASS__, $s[1] ),
 					'wrap_class'   => 'flxdn-react',
