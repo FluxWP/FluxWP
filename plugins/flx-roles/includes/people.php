@@ -75,16 +75,11 @@ function flxr_iban_display( string $iban ): string {
 /**
  * The person's own bank account.
  *
- * @return array{holder: string, iban: string} iban '' when none is saved; holder defaults to the person's name.
+ * @return array{holder: string, iban: string} iban '' when none is saved; holder as typed ('' = the payer uses the organization's account holder).
  */
 function flxr_user_bank( $user_id ): array {
 	$iban   = flxr_iban_clean( get_user_meta( (int) $user_id, 'flx_iban', true ) );
 	$holder = trim( (string) get_user_meta( (int) $user_id, 'flx_iban_holder', true ) );
-	if ( '' !== $iban && '' === $holder ) {
-		$u      = get_userdata( (int) $user_id );
-		$holder = $u ? trim( $u->first_name . ' ' . $u->last_name ) : '';
-		$holder = '' !== $holder ? $holder : ( $u ? (string) $u->display_name : '' );
-	}
 	return array(
 		'holder' => '' !== $iban ? $holder : '',
 		'iban'   => $iban,

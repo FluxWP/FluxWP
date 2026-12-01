@@ -270,7 +270,7 @@ function PersonForm({
             </label>
             <label className="flxr-pf">
               <span>{t('Account holder')}</span>
-              <input type="text" placeholder={[f.firstName, f.lastName].join(' ').trim()} value={f.ibanHolder} onChange={(e) => set('ibanHolder', e.currentTarget.value)} />
+              <input type="text" placeholder={t('e.g. the association\'s name')} value={f.ibanHolder} onChange={(e) => set('ibanHolder', e.currentTarget.value)} />
             </label>
           </div>
         </fieldset>
@@ -321,7 +321,7 @@ function readPhone(el: HTMLDivElement | null): { value: string; bad: boolean } {
   if (!el) return { value: '', bad: false };
   const w = (el as HTMLDivElement & { flxPhone?: { sync?: () => string; valid?: boolean | null } }).flxPhone;
   const num = el.querySelector<HTMLInputElement>('.flx-ph__num')?.value.trim() ?? '';
-  if (!w || !num) return { value: num, bad: false };
+  if (!w || !num || !el.hasAttribute('data-flx-phone-on')) return { value: num, bad: false };
   const v = w.sync?.() || el.querySelector<HTMLInputElement>('.flx-ph__val')?.value.trim() || num;
   return { value: v, bad: w.valid === false };
 }

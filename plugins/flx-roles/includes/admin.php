@@ -34,6 +34,7 @@ add_action(
 						),
 					);
 				},
+				'needs'        => function_exists( 'flx_phone_enqueue' ) ? array( 'flxPhone' ) : array(), // 1.8.1: the People form's phone widget; reached in-app without it, the page loads normally.
 				'container_id' => 'flxr-app',
 				'wrap_class'   => 'flxr-wrap',
 				'preload'      => array( array( 'FlxRolesScreen' ), array( 'FlxRolePeople', array( 'first' => 100, 'org' => null, 'role' => null, 'search' => null ) ) ),
@@ -45,8 +46,8 @@ add_action(
 /* The People form uses the shared phone field (country code + validation). */
 add_action(
 	'admin_enqueue_scripts',
-	static function ( $hook ) {
-		if ( 'users_page_flx-roles' === $hook && function_exists( 'flx_phone_enqueue' ) ) {
+	static function () {
+		if ( 'flx-roles' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) && function_exists( 'flx_phone_enqueue' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			flx_phone_enqueue();
 		}
 	}

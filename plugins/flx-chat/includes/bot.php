@@ -2834,6 +2834,9 @@ function flxc_bot_bank_lines( $pay, $bank, $ref ) {
 	if ( is_array( $bank ) && '' !== (string) ( $bank['iban'] ?? '' ) ) {
 		$hold = (string) ( $bank['holder'] ?? '' );
 		$iban = (string) $bank['iban'];
+		if ( '' === trim( $hold ) ) { // 1.67.1: no holder on the staff account → the organization's (association's) name.
+			$hold = $pay && '' !== (string) ( $pay['holder'] ?? '' ) ? $pay['holder'] : $acc['holder'];
+		}
 	} else {
 		$hold = $pay && '' !== (string) ( $pay['holder'] ?? '' ) ? $pay['holder'] : $acc['holder'];
 		$iban = $pay && '' !== (string) ( $pay['iban'] ?? '' ) ? $pay['iban'] : $acc['iban'];
