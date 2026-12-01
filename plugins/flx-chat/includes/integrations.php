@@ -650,6 +650,14 @@ function flxc_create_donation( array $p, $chat = null ) {
 			}
 		}
 	}
+	// 1.68.0: ödeme planı (yöntem + peşin / taksit); Flux Donate ödeme planı kayıtları bunu okur.
+	if ( ! empty( $p['pay_plan'] ) && is_array( $p['pay_plan'] ) ) {
+		$meta['pay_plan'] = array(
+			'method'       => sanitize_key( (string) ( $p['pay_plan']['method'] ?? '' ) ),
+			'installments' => max( 1, min( 3, (int) ( $p['pay_plan']['installments'] ?? 1 ) ) ),
+			'parts'        => array_map( 'floatval', (array) ( $p['pay_plan']['parts'] ?? array() ) ),
+		);
+	}
 	$ref = sanitize_text_field( (string) ( $p['reference'] ?? '' ) );
 	if ( '' !== $ref ) {
 		$meta['reference'] = $ref;

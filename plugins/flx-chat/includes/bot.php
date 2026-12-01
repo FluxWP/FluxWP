@@ -2533,6 +2533,52 @@ function flxc_bot_benef_lines( array $o ) {
 	return array( $names, $contacts );
 }
 
+/**
+ * 1.68.0 (Ahmet): ödeme planı: yöntem (nakit / kart / havale / kişi seçsin) ve peşin ya da en çok 3 taksit.
+ * Söylenmeyen yöntem "choose", söylenmeyen taksit "peşin" olur. Özet bu satırı sistemden üretir.
+ *
+ * @return array{method:string,installments:int,parts:float[]}|WP_Error
+ */
+function flxc_bot_pay_plan( $method, $installments, $amount ) {
+	$method = in_array( $method, array( 'cash', 'card', 'havale', 'choose' ), true ) ? $method : 'choose';
+	$n      = max( 1, (int) $installments );
+	if ( $n > 3 ) {
+		return new WP_Error( 'flxc_inst', 'En çok 3 taksit yapılabilir. Personele söyle; daha fazlası gerekiyorsa kaydı peşin ya da 3 taksitle açıp ekibe bildirsin.' );
+	}
+	$amount = round( (float) $amount, 2 );
+	$parts  = array();
+	$each   = $n > 1 ? floor( $amount / $n * 100 ) / 100 : $amount;
+	for ( $i = 1; $i < $n; $i++ ) {
+		$parts[] = $each;
+	}
+	$parts[] = round( $amount - array_sum( $parts ), 2 );
+	return array( 'method' => $method, 'installments' => $n, 'parts' => $parts );
+}
+
+/** "Nakit · 3 taksit (2.000 ₺ + 2.000 ₺ + 2.000 ₺)". */
+function flxc_bot_pay_plan_text( array $plan, $currency = '' ) {
+	$names = array(
+		'cash'   => __( 'Cash', 'flx-chat' ),
+		'card'   => __( 'Card', 'flx-chat' ),
+		'havale' => __( 'Bank transfer', 'flx-chat' ),
+		'choose' => __( 'Card or bank transfer (the payer chooses)', 'flx-chat' ),
+	);
+	$txt = $names[ $plan['method'] ] ?? $names['choose'];
+	if ( (int) $plan['installments'] > 1 ) {
+		$amts = array_map(
+			static function ( $a ) use ( $currency ) {
+				return flxc_money( $a, $currency );
+			},
+			(array) $plan['parts']
+		);
+		/* translators: 1: installment count, 2: amounts */
+		$txt .= ' · ' . sprintf( __( '%1$d installments (%2$s)', 'flx-chat' ), (int) $plan['installments'], implode( ' + ', $amts ) );
+	} else {
+		$txt .= ' · ' . __( 'In full', 'flx-chat' );
+	}
+	return $txt;
+}
+
 /** Modele giden tek satırlık kısa özet (dua ve vekâlet metnini tekrarlamaz; token tasarrufu). */
 function flxc_bot_order_brief( array $o, array $state = array() ) {
 	$what = (string) ( $o['title'] ?? '' );
@@ -2559,6 +2605,9 @@ function flxc_bot_order_brief( array $o, array $state = array() ) {
 	$pph   = ! empty( $state['payer_phone'] ) ? flxc_format_phone( flxc_normalize_phone( (string) $state['payer_phone'] ) ) : '';
 	if ( '' !== $payer || '' !== $pph ) {
 		$parts[] = 'Ödeyecek: ' . trim( $payer . ( '' !== $pph ? ' (' . $pph . ')' : '' ) );
+	}
+	if ( ! empty( $state['pay_plan'] ) && is_array( $state['pay_plan'] ) ) {
+		$parts[] = 'Ödeme: ' . flxc_bot_pay_plan_text( $state['pay_plan'], (string) ( $o['currency'] ?? '' ) );
 	}
 	if ( ! empty( $o['dua_name'] ) ) {
 		$parts[] = 'Dua: ' . (string) $o['dua_name'];
@@ -2639,6 +2688,9 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 			$payer_txt = '' !== $payer_txt ? $payer_txt . ' (' . $payer_phone . ')' : $payer_phone;
 		}
 		$lines[] = __( 'Payer', 'flx-chat' ) . ': ' . $payer_txt;
+	}
+	if ( ! empty( $state['pay_plan'] ) && is_array( $state['pay_plan'] ) ) {
+		$lines[] = __( 'Payment', 'flx-chat' ) . ': ' . flxc_bot_pay_plan_text( $state['pay_plan'], (string) ( $o['currency'] ?? '' ) );
 	}
 	if ( ! empty( $state['email'] ) && 'hayır' !== ( $state['email_notify'] ?? '' ) ) {
 		$lines[] = __( 'Email', 'flx-chat' ) . ': ' . $state['email'] . ( 'evet' === ( $state['email_notify'] ?? '' ) ? ' ' . __( '(updates are sent to this address too)', 'flx-chat' ) : '' );

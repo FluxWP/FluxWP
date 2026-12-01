@@ -3647,5 +3647,11 @@ return array(
   'Staff: payment messages, record notices and videos go to the staff member who referred the donation, with the donor\'s name on top. The assistant is not told about this setting.' => 'Personel: ödeme mesajları, kayıt bildirimleri ve videolar, bağışçının adı en üstte olacak şekilde bağışı getiren personele gider. Asistan bu ayarı bilmez.',
   'Number for records without a staff member' => 'Personeli olmayan kayıtlar için numara',
   'Used when the donation has no referring staff member. Empty: such messages are held and written to the record history.' => 'Bağışı getiren personel yoksa kullanılır. Boşsa bu mesajlar gönderilmez, kayıt geçmişine yazılır.',
+  'Card or bank transfer (the payer chooses)' => 'Kart ya da havale (ödeyen seçer)',
+  '%1$d installments (%2$s)' => '%1$d taksit (%2$s)',
+  'In full' => 'Peşin',
+  'Payer, method and installments in one message' => 'Ödeyen, yöntem ve taksit tek mesajda',
+  'Does not ask method or installments when not given' => 'Söylenmeyen yöntem ve taksiti sormaz',
+  'Asks the count when "installments" has no number' => '"Taksitli" deyip sayı vermezse sayıyı sorar',
  ),
 );

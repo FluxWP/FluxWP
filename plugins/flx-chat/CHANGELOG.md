@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.68.0
+- **Personel kaydında ödeme yöntemi + peşin/taksit**: `staff_create_donation` artık ödeme yöntemini (nakit / kart / havale) ve taksit sayısını (peşin ya da en çok 3) alır. Personel ödeyecek kişi, yöntem ve taksiti tek mesajda yazabilir; söylenmeyen yöntem "ödeyen seçer", söylenmeyen taksit "peşin" olarak özete yazılır (sorulmaz). Yalnız "taksitli" deyip sayı vermezse asistan kaç taksit olduğunu sorar; 3'ten fazlası reddedilir.
+- Onay özetindeki "Ödeme" satırı sistemden üretilir (model yazmaz): "Nakit · 3 taksit (2.000 ₺ + 2.000 ₺ + 2.000 ₺)". Taksit tutarları eşit bölünür, kalan son taksittedir.
+- Nakitte ödeme linki / IBAN gönderilmez, bağışçıya mesaj gitmez; kayıt `cash` yöntemiyle açılır. Plan bağış meta'sına `pay_plan` olarak yazılır (Flux Donate ödeme planı kayıtları bunu okur).
+- Benchmark: personel grubuna 3 senaryo (p8–p10).
+
 ## 1.67.1
 - Personelin kendi IBAN'ında alıcı adı boşsa havale mesajında kurumun (derneğin) hesap sahibi adı yazılır.
 
