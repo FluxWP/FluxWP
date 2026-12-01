@@ -532,7 +532,6 @@
   "Animal": "الحيوان",
   "Cattle (7 shares)": "الماشية (7 أسهم)",
   "Sheep or goat": "الأغنام أو الماعز",
-  "All of the meat goes to people in need": "كل اللحوم تذهب إلى المحتاجين",
   "Publishing": "النشر",
   "A closed type keeps its history but its forms no longer take payments.": "يحتفظ النوع المغلق بمحفوظاته ولكن نماذجه لم تعد تقبل الدفعات.",
   "Closed": "مغلق",
@@ -571,5 +570,12 @@
   "Drag & drop a file here or click to choose": "اسحب الملف وأفلته هنا أو انقر للاختيار",
   "Video, photo, audio or PDF": "فيديو أو صورة أو صوت أو PDF",
   "Uploading...": "جارٍ الرفع…",
-  "File added.": "تمت إضافة الملف."
+  "File added.": "تمت إضافة الملف.",
+  "General": "عام",
+  "Translations": "الترجمات",
+  "Online page": "الصفحة عبر الإنترنت",
+  "Tracking and proxy": "التتبع والتوكيل",
+  "Donation rules": "قواعد التبرع",
+  "Title is required.": "العنوان مطلوب.",
+  "e.g. Sheep or goat": "مثال: ضأن أو ماعز"
 }

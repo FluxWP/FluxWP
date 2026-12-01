@@ -396,16 +396,13 @@ final class FLXB_Types {
 
 	/**
 	 * Type meta from the editor or the API. Built-in keys (kurban module): requires_proxy (bool),
-	 * intention (vacip|adak|akika|sifa|nafile|''), meat_to_needy (bool), grouping (buyukbas|kucukbas|none).
+	 * intention (vacip|adak|akika|sifa|nafile|''), grouping (buyukbas|kucukbas|none).
 	 * Add-ons sanitise their own keys with the `flxb_type_meta_clean` filter.
 	 */
 	public static function clean_meta( array $m ) {
 		$out = array();
 		if ( array_key_exists( 'requires_proxy', $m ) ) {
 			$out['requires_proxy'] = ! empty( $m['requires_proxy'] );
-		}
-		if ( array_key_exists( 'meat_to_needy', $m ) ) {
-			$out['meat_to_needy'] = ! empty( $m['meat_to_needy'] );
 		}
 		if ( array_key_exists( 'intention', $m ) ) {
 			$i                = sanitize_key( (string) $m['intention'] );

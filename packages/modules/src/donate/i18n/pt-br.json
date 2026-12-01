@@ -525,7 +525,6 @@
   "Intention": "Intenção",
   "Cattle (7 shares)": "Gado (7 ações)",
   "Sheep or goat": "Ovelha ou cabra",
-  "All of the meat goes to people in need": "Toda a carne vai para pessoas necessitadas",
   "Publishing": "Publicação",
   "A closed type keeps its history but its forms no longer take payments.": "Um tipo fechado mantém seu histórico, mas seus formulários não aceitam mais pagamentos.",
   "Closed": "Fechado",
@@ -564,5 +563,12 @@
   "Drag & drop a file here or click to choose": "Drag & drop a file here or click to choose",
   "Video, photo, audio or PDF": "Video, photo, audio or PDF",
   "Uploading...": "Uploading…",
-  "File added.": "File added."
+  "File added.": "File added.",
+  "General": "Geral",
+  "Translations": "Traduções",
+  "Online page": "Página online",
+  "Tracking and proxy": "Acompanhamento e procuração",
+  "Donation rules": "Regras de doação",
+  "Title is required.": "O título é obrigatório.",
+  "e.g. Sheep or goat": "ex.: Ovelha ou cabra"
 }

@@ -530,7 +530,6 @@
   "Animal": "动物",
   "Cattle (7 shares)": "牛(7股)",
   "Sheep or goat": "绵羊或山羊",
-  "All of the meat goes to people in need": "所有的肉都送给有需要的人",
   "Publishing": "出版",
   "A closed type keeps its history but its forms no longer take payments.": "封闭类型保留其历史记录,但其表单不再接受付款。",
   "Closed": "已关闭",
@@ -569,5 +568,12 @@
   "Drag & drop a file here or click to choose": "将文件拖放到此处或点击选择",
   "Video, photo, audio or PDF": "视频、照片、音频或 PDF",
   "Uploading...": "正在上传…",
-  "File added.": "已添加文件。"
+  "File added.": "已添加文件。",
+  "General": "常规",
+  "Translations": "翻译",
+  "Online page": "在线页面",
+  "Tracking and proxy": "跟踪与委托",
+  "Donation rules": "捐赠规则",
+  "Title is required.": "标题必填。",
+  "e.g. Sheep or goat": "例如:绵羊或山羊"
 }

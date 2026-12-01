@@ -408,7 +408,6 @@ final class FLXB_Admin_Types_Service {
 			'requiresProxy'   => ! empty( $m['requires_proxy'] ),
 			'intention'       => self::s( $m['intention'] ?? '' ),
 			'grouping'        => self::s( $m['grouping'] ?? 'none' ),
-			'meatToNeedy'     => ! empty( $m['meat_to_needy'] ),
 			'status'          => in_array( $status, array( 'active', 'closed', 'archived' ), true ) ? $status : 'active',
 			'startDate'       => self::s( $t['start_date'] ?? '' ),
 			'endDate'         => self::s( $t['end_date'] ?? '' ),
@@ -533,7 +532,7 @@ final class FLXB_Admin_Types_Service {
 		}
 		$meta = self::arr( $x['meta'] ?? null );
 		$own  = self::arr( $in['meta'] ?? null );
-		foreach ( array( 'subtitle', 'icon', 'lock_preselect', 'min_by_currency', 'track_items', 'file_completes', 'labels', 'requires_proxy', 'intention', 'grouping', 'meat_to_needy' ) as $k ) {
+		foreach ( array( 'subtitle', 'icon', 'lock_preselect', 'min_by_currency', 'track_items', 'file_completes', 'labels', 'requires_proxy', 'intention', 'grouping' ) as $k ) {
 			if ( array_key_exists( $k, $own ) ) {
 				$meta[ $k ] = $own[ $k ];
 			}

@@ -523,7 +523,6 @@
   "Proxy (vekâlet) required": "Proxy (vekâlet) requis",
   "Cattle (7 shares)": "Bovins (7 parts)",
   "Sheep or goat": "Mouton ou chèvre",
-  "All of the meat goes to people in need": "Toute la viande va aux personnes dans le besoin",
   "Publishing": "Publication",
   "A closed type keeps its history but its forms no longer take payments.": "Un type fermé conserve son historique mais ses formulaires n'acceptent plus de paiements.",
   "Closed": "Fermé",
@@ -561,5 +560,12 @@
   "Drag & drop a file here or click to choose": "Glissez-déposez un fichier ici ou cliquez pour choisir",
   "Video, photo, audio or PDF": "Vidéo, photo, audio ou PDF",
   "Uploading...": "Téléversement…",
-  "File added.": "Fichier ajouté."
+  "File added.": "Fichier ajouté.",
+  "General": "Général",
+  "Translations": "Traductions",
+  "Online page": "Page en ligne",
+  "Tracking and proxy": "Suivi et procuration",
+  "Donation rules": "Règles de don",
+  "Title is required.": "Le titre est obligatoire.",
+  "e.g. Sheep or goat": "p. ex. Mouton ou chèvre"
 }

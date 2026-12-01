@@ -532,7 +532,6 @@
   "Animal": "Животное",
   "Cattle (7 shares)": "Крупный рогатый скот (7 долей)",
   "Sheep or goat": "Овца или коза",
-  "All of the meat goes to people in need": "Все мясо достаётся нуждающимся",
   "Publishing": "Публикация",
   "A closed type keeps its history but its forms no longer take payments.": "Закрытый тип сохраняет свою историю, но его формы больше не принимают оплату.",
   "Closed": "Закрыто",
@@ -571,5 +570,12 @@
   "Drag & drop a file here or click to choose": "Перетащите файл сюда или нажмите для выбора",
   "Video, photo, audio or PDF": "Видео, фото, аудио или PDF",
   "Uploading...": "Загрузка…",
-  "File added.": "Файл добавлен."
+  "File added.": "Файл добавлен.",
+  "General": "Общие",
+  "Translations": "Переводы",
+  "Online page": "Онлайн-страница",
+  "Tracking and proxy": "Отслеживание и доверенность",
+  "Donation rules": "Правила пожертвований",
+  "Title is required.": "Укажите название.",
+  "e.g. Sheep or goat": "напр. Овца или коза"
 }

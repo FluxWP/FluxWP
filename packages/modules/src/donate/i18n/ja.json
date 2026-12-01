@@ -527,7 +527,6 @@
   "Animal": "動物",
   "Cattle (7 shares)": "牛 (7 株)",
   "Sheep or goat": "羊とかヤギとか",
-  "All of the meat goes to people in need": "すべての肉は困っている人々に寄付されます",
   "Publishing": "出版",
   "A closed type keeps its history but its forms no longer take payments.": "クローズドタイプは履歴を保持しますが、そのフォームは支払いを受け付けなくなります。",
   "Closed": "閉店",
@@ -566,5 +565,12 @@
   "Drag & drop a file here or click to choose": "ここにファイルをドラッグ＆ドロップ、またはクリックして選択",
   "Video, photo, audio or PDF": "動画・写真・音声またはPDF",
   "Uploading...": "アップロード中…",
-  "File added.": "ファイルを追加しました。"
+  "File added.": "ファイルを追加しました。",
+  "General": "全般",
+  "Translations": "翻訳",
+  "Online page": "オンラインページ",
+  "Tracking and proxy": "追跡と代理",
+  "Donation rules": "寄付ルール",
+  "Title is required.": "タイトルは必須です。",
+  "e.g. Sheep or goat": "例: 羊またはヤギ"
 }

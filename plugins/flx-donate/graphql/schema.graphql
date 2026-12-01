@@ -3351,8 +3351,6 @@ type FlxDonationTypeForm {
   lockPreselect: Boolean!
   """Maximum quantity; 0 = no limit."""
   maxQuantity: Int!
-  """All of the meat goes to people in need."""
-  meatToNeedy: Boolean!
   """Minimum free amount."""
   minAmount: Float!
   """Minimum free amount in the other currencies."""
@@ -3641,8 +3639,6 @@ input FlxDonationTypeSaveInput {
   lockPreselect: Boolean!
   """Maximum quantity; 0 = no limit."""
   maxQuantity: Int!
-  """All of the meat goes to people in need (gifts on behalf of a person)."""
-  meatToNeedy: Boolean
   """Minimum free amount."""
   minAmount: Float!
   """Minimum free amount in the other currencies."""
