@@ -2635,7 +2635,7 @@ type FlxDonationTrackBoard {
   currencies: [String!]!
   """What the files are called."""
   filesLabel: String!
-  """The viewer's own WhatsApp number; empty without one."""
+  """The viewer&#039;s own WhatsApp number; empty without one."""
   myPhone: String!
   """Server time (Unix), for the live timers."""
   now: Int!
@@ -2701,7 +2701,9 @@ type FlxDonationTrackCard {
   filesSent: Int!
   """Past the target date and not completed."""
   late: Boolean!
-  """Quick-button documents and videos of the card (PDF first, then videos)."""
+  """
+  Quick-button documents and videos of the card (PDF first, then videos).
+  """
   media: [FlxDonationTrackFile!]!
   """Option."""
   option: String!
@@ -2967,7 +2969,7 @@ type FlxDonationTrackItem {
   late: Boolean!
   """Title of the list."""
   listTitle: String!
-  """The viewer's own WhatsApp number; empty without one."""
+  """The viewer&#039;s own WhatsApp number; empty without one."""
   myPhone: String!
   """Where files go, formatted."""
   ownerPhone: String!
