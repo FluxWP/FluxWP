@@ -1190,6 +1190,16 @@ body.flxa #adminmenu li.flxa-logo div.wp-menu-image { background-color: transpar
 body.flxa #adminmenu li.flxa-letter div.wp-menu-image::before { width: 26px; height: 26px; line-height: 26px !important; border-radius: 8px; }
 
 /* Geniş menü (ve telefondaki çekmece): ızgara; kutucuklar yarım, geri kalanı tam satır. Alt kısım hep en altta. */
+@media screen and (min-width: 783px) and (max-width: 960px) {
+	body.flxa:not(.folded):not(.auto-fold) #adminmenu {
+		display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; row-gap: 0;
+		grid-template-rows: repeat(997, max-content) 1fr max-content; align-content: stretch;
+	}
+	body.flxa:not(.folded):not(.auto-fold) #adminmenu > li { grid-column: 1 / -1; min-width: 0; }
+	body.flxa:not(.folded):not(.auto-fold) #adminmenu > li.flxa-side-foot { grid-row: 999; }
+	body.flxa:not(.folded):not(.auto-fold) #adminmenu > li.flxa-pin:not(.flxa-pin-wide) { grid-column: auto / span 1; }
+	html body.flxa:not(.folded):not(.auto-fold) #adminmenu > li.flxa-pin:not(.flxa-pin-wide) > .wp-submenu { display: none !important; }
+}
 @media screen and (min-width: 961px), screen and (max-width: 782px) {
 	body.flxa:not(.folded) #adminmenu, body.flxa.flxa-drawer #adminmenu {
 		display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; row-gap: 0;
