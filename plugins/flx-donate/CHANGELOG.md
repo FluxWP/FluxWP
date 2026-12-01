@@ -1,8 +1,15 @@
 # Değişiklikler
 
-## 2.56.0
+## 2.57.0
 - **Bağış türü düzenleme ekranı yenilendi**: Sekmeli düzen (Genel, Fiyatlar ve seçenekler, Takip ve kişi adına, Çeviriler, Online sayfa); Yayın kartı sağda sabit. Seçenek satırları kompakt: ad, anahtar ve TL/USD/EUR fiyatları yan yana, birim/adet/rozet/aktif ikinci satırda. Bağlı formlar Genel sekmesinde, bağış kuralları (serbest tutar, adet, düzenli bağış) ayrı kartta; en düşük tutar yalnız serbest tutar açıkken, en fazla adet yalnız adet açıkken görünür.
 - **Kaldırıldı**: "Etin tamamı ihtiyaç sahiplerine verilir" seçeneği (tür alanı, GraphQL `meatToNeedy`, kayıt satırına yazılması). Eski değerler yok sayılır, veri taşınmaz.
+
+## 2.56.0
+- **Takip panosu: kartta PDF ve video hızlı butonları.** Kartın altında, işlem düğmesinin yanında ikon butonlar: dua PDF'i (`flxb_track_docs` süzgeciyle paket verir) ve kaydın videoları. Tıklayınca ortak ön izleme penceresi açılır (PDF çerçevede, video oynatıcıda); pencerede İndir, Yeni sayfada aç ve gönderim düğmeleri var. Ön izleme penceresi `@fluxwp/ui` `FilePreview` bileşenidir (Flux Chat'in PDF çerçevesiyle aynı görünüm).
+- **Sütun adı: "Dosya gönderildi" → "Video geldi"** (`col_delivered`, yalnız varsayılan; türün/ön ayarın kendi etiketi geçerli kalır).
+- **Gönderim seçenekleri** (kart ön izlemesi ve kayıt yan paneli): tekrar gönder (videoda bağışçıya, PDF'te iş ortağına), kendime gönder (Flux Roles'teki kendi WhatsApp numaram), belirli numaraya gönder (ortak telefon alanı). Hepsi Flux Chat üzerinden gider ve "Bağışçıya giden mesajlar → personele" ayarına uyar (bağışçıya tekrar gönder personele gider). Numaraya/kendime gönderim kaydı "teslim edildi" yapmaz. GraphQL: `flxDonationTrackFileSend` `doc`, `to`, `phone` alır; kart `media`, kayıt `docs`/`myPhone`, pano `canSend`/`myPhone`.
+- **Ad kilidi**: `FLXB_Track::name_locked()` (süzgeç `flxb_track_name_locked`, varsayılan kapalı). Kilitliyken ad değişikliği reddedilir ve geçmişe "Ad değişikliği engellendi" yazılır. Paket kilidi açar (Flux Qurban: kayıt iş ortağındayken kilitli; "Onaylandı"ya geri çekilince açılır).
+- Geçmişe `doc_sent` ("Belge gönderildi") ve `edit_blocked` olayları. Kayıt sayfasında Flux Chat kuruluysa gönderim butonları artık sahibin numarası olmasa da görünür (kendime / numaraya gönder için).
 
 ## 2.55.0
 - Uzun seçim listeleri artık ekran boyu açılmıyor: iş ortağı anlaşma formundaki "Bağış türü ve seçeneği", takip ekranı ve panosundaki tür ve uygulama yeri filtreleri, bağış listesi filtreleri ve tür formundaki seçimler ortak aranabilir açılır listeyi kullanır. Seçenekler türün başlığı altında toplanır ("Küçükbaş Kurban" → Tüm seçenekler, Adak, Şifa …), arama kutusu Türkçe karakter fark etmeden arar ("kucukbas sifa"), liste ekranda yer varsa aşağı, yoksa yukarı açılır (telefonda alttan açılan pencere); klavye ve dokunmatikle kullanılır, koyu temaya uyar.

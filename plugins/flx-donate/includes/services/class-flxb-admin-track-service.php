@@ -539,15 +539,19 @@ final class FLXB_Admin_Track_Service {
 				$sent[] = sprintf( __( 'Sent to %1$s · %2$s', 'flx-donate' ), self::phone( self::s( $sv['to'] ?? '' ) ), self::s( flxb_date( self::s( $sv['at'] ?? '' ) ) ) );
 			}
 			$mime    = self::s( $v['mime'] ?? '' );
+			$url     = self::s( wp_get_attachment_url( $att ) );
 			$files[] = array(
-				'att'  => $att,
-				'url'  => self::s( wp_get_attachment_url( $att ) ),
-				'kind' => 0 === strpos( $mime, 'video/' ) ? 'video' : ( 0 === strpos( $mime, 'image/' ) ? 'image' : ( 0 === strpos( $mime, 'audio/' ) ? 'audio' : 'file' ) ),
-				'name' => basename( self::s( get_attached_file( $att ) ) ),
-				'meta' => self::s( flxb_date( self::s( $v['at'] ?? '' ) ) ) . ( $by ? ' · ' . $by->display_name : '' ),
-				'sent' => $sent,
+				'att'         => $att,
+				'key'         => '',
+				'url'         => $url,
+				'downloadUrl' => $url,
+				'kind'        => 0 === strpos( $mime, 'video/' ) ? 'video' : ( 0 === strpos( $mime, 'image/' ) ? 'image' : ( 0 === strpos( $mime, 'audio/' ) ? 'audio' : ( 'application/pdf' === $mime ? 'pdf' : 'file' ) ) ),
+				'name'        => basename( self::s( get_attached_file( $att ) ) ),
+				'meta'        => self::s( flxb_date( self::s( $v['at'] ?? '' ) ) ) . ( $by ? ' · ' . $by->display_name : '' ),
+				'sent'        => $sent,
 			);
 		}
+		$docs = self::docs( $id, $it );
 
 		/* History */
 		$ev      = self::arr( FLXB_Track::events( $tid ) );
@@ -638,8 +642,10 @@ final class FLXB_Admin_Track_Service {
 			'places'       => self::places( $tid ),
 			'actions'      => $can ? $acts : array(),
 			'files'        => $files,
+			'docs'         => $docs,
+			'myPhone'      => self::phone( self::s( FLXB_Track::my_phone() ) ),
 			'filesHint'    => FLXB_Track::file_completes( $it ) ? __( 'Files stay on the item. The first file marks an item that is with a partner as completed.', 'flx-donate' ) : __( 'Files stay on the item.', 'flx-donate' ),
-			'canSend'      => $can && FLXB_Track::can_send() && '' !== $phone,
+			'canSend'      => $can && FLXB_Track::can_send(), // 2.53.0: also to me / to a number, so the owner's phone is no longer a condition
 			'sendHint'     => ! $can ? '' : ( ! FLXB_Track::can_send() ? __( 'Install Flux Chat to send files over WhatsApp.', 'flx-donate' ) : ( '' === $phone ? __( 'There is no phone number for the owner. Add one above to send the file.', 'flx-donate' ) : '' ) ),
 			'ownerPhone'   => self::phone( $phone ),
 			'uploadUrl'    => $can ? admin_url( 'admin-post.php' ) : '',
@@ -671,7 +677,13 @@ final class FLXB_Admin_Track_Service {
 		if ( ! FLXB_Track::get( $id ) ) {
 			return self::invalid( __( 'Item not found.', 'flx-donate' ) );
 		}
-		FLXB_Track::edit( $id, sanitize_text_field( $name ), sanitize_text_field( $phone ) );
+		$it   = (array) FLXB_Track::get( $id );
+		$name = sanitize_text_field( $name );
+		if ( $name !== self::s( $it['beneficiary_name'] ?? '' ) && FLXB_Track::name_locked( $it ) ) {
+			FLXB_Track::log( $id, 'edit_blocked', '', array( 'from' => self::s( $it['beneficiary_name'] ?? '' ), 'to' => $name, 'status' => self::s( $it['status'] ?? '' ) ) );
+			return self::invalid( __( 'The name is locked because the item is with the partner. Take it back to Approved, change the name, then send it again.', 'flx-donate' ) );
+		}
+		FLXB_Track::edit( $id, $name, sanitize_text_field( $phone ) );
 		FLXB_Track::set_target( $id, sanitize_text_field( $target ) );
 		return array( 'message' => __( 'Saved.', 'flx-donate' ) );
 	}
@@ -731,13 +743,59 @@ final class FLXB_Admin_Track_Service {
 		return array( 'message' => sprintf( _n( 'The proxy is recorded on %d donation.', 'The proxy is recorded on %d donations.', $n, 'flx-donate' ), $n ) );
 	}
 
+	/**
+	 * Documents made on request (the prayer PDF...), as file rows: att 0, a key, the sends from the item's history.
+	 *
+	 * @param array<string,mixed> $it Item row.
+	 * @return list<array<string,mixed>>
+	 */
+	private static function docs( int $id, array $it, bool $with_sent = true ): array {
+		$sent = array();
+		foreach ( $with_sent ? self::arr( FLXB_Track::history( $id ) ) : array() as $hr ) {
+			$h    = self::map( $hr );
+			$data = self::map( json_decode( self::s( $h['data'] ?? '' ), true ) ?: array() );
+			if ( in_array( self::s( $h['event'] ?? '' ), array( 'doc_sent', 'partner_pdf_sent' ), true ) ) {
+				$k = 'partner_pdf_sent' === self::s( $h['event'] ?? '' ) ? 'dua' : self::s( $data['key'] ?? '' );
+				/* translators: 1: phone, 2: date */
+				$sent[ $k ][] = sprintf( __( 'Sent to %1$s · %2$s', 'flx-donate' ), self::phone( self::s( $data['to'] ?? '' ) ), self::s( flxb_date( self::s( $h['created_at'] ?? '' ) ) ) );
+			}
+		}
+		$out = array();
+		foreach ( FLXB_Track::docs( $it ) as $d ) {
+			$out[] = array(
+				'att'         => 0,
+				'key'         => $d['key'],
+				'url'         => $d['url'],
+				'downloadUrl' => $d['url'] . ( false === strpos( $d['url'], '?' ) ? '?' : '&' ) . 'download=1',
+				'kind'        => $d['kind'],
+				'name'        => $d['name'],
+				'meta'        => '',
+				'sent'        => array_slice( (array) ( $sent[ $d['key'] ] ?? array() ), -3 ),
+			);
+		}
+		return $out;
+	}
+
 	/** @return array{message: string}|WP_Error */
-	public static function file_send( int $id, int $att ) {
-		$r = FLXB_Track::send_file( $id, $att );
+	public static function file_send( int $id, int $att, string $doc = '', string $to = '', string $phone = '' ) {
+		$it = FLXB_Track::get( $id );
+		if ( ! $it ) {
+			return self::invalid( __( 'Item not found.', 'flx-donate' ) );
+		}
+		$to  = in_array( $to, array( 'me', 'number' ), true ) ? $to : 'owner';
+		$num = FLXB_Track::send_target( $to, $phone );
+		if ( is_wp_error( $num ) ) {
+			return self::invalid( $num->get_error_message() );
+		}
+		$r = '' !== $doc ? FLXB_Track::send_doc( $id, $doc, (string) $num ) : FLXB_Track::send_file( $id, $att, (string) $num );
 		if ( is_wp_error( $r ) ) {
 			return self::invalid( $r->get_error_message() );
 		}
-		return array( 'message' => __( 'The file was sent to the owner over WhatsApp.', 'flx-donate' ) );
+		if ( 'owner' === $to ) {
+			return array( 'message' => __( 'The file was sent to the owner over WhatsApp.', 'flx-donate' ) );
+		}
+		/* translators: %s: phone number */
+		return array( 'message' => sprintf( __( 'The file was sent to %s over WhatsApp.', 'flx-donate' ), self::phone( (string) $num ) ) );
 	}
 
 	/** @return array{message: string}|WP_Error */
@@ -848,6 +906,30 @@ final class FLXB_Admin_Track_Service {
 		}
 		$tg   = self::target( $it );
 		$col  = self::s( FLXB_Track::column_of( $it ) );
+		/* 2.53.0: quick buttons of the card: the prayer PDF (and any document made on request), then the videos. */
+		$media = array();
+		foreach ( self::docs( self::i( $it['id'] ?? 0 ), $it, false ) as $d ) {
+			$d['sent'] = array();
+			$media[]   = $d;
+		}
+		foreach ( $fil as $fv ) {
+			$v    = self::map( $fv );
+			$att  = self::i( $v['att'] ?? 0 );
+			$mime = self::s( $v['mime'] ?? '' );
+			if ( 0 === strpos( $mime, 'video/' ) && count( $media ) < 4 ) {
+				$url     = self::s( wp_get_attachment_url( $att ) );
+				$media[] = array(
+					'att'         => $att,
+					'key'         => '',
+					'url'         => $url,
+					'downloadUrl' => $url,
+					'kind'        => 'video',
+					'name'        => basename( self::s( get_attached_file( $att ) ) ),
+					'meta'        => '',
+					'sent'        => array(),
+				);
+			}
+		}
 		$pay  = self::s( $it['pay_status'] ?? '' );
 		$paid = in_array( $pay, FLXB_Donations::PAID, true );
 		return array(
@@ -869,6 +951,7 @@ final class FLXB_Admin_Track_Service {
 			'since'          => self::ts( self::s( FLXB_Track::stage_at( $it ) ) ),
 			'files'          => count( $fil ),
 			'filesSent'      => $sent,
+			'media'          => $media,
 			'consentMissing' => (bool) FLXB_Track::consent_missing( $it ),
 			'url'            => self::s( FLXB_Admin_Url::page( 'flxb-track', array( 'item' => self::i( $it['id'] ?? 0 ) ) ) ),
 		);
@@ -964,6 +1047,8 @@ final class FLXB_Admin_Track_Service {
 			'canEdit'      => self::can(),
 			'canPay'       => (bool) flxb_can_manage(),
 			'consentLock'  => (bool) FLXB_Track::consent_lock(),
+			'canSend'      => self::can() && FLXB_Track::can_send(),
+			'myPhone'      => self::phone( self::s( FLXB_Track::my_phone() ) ),
 			'closeDays'    => $days,
 			'now'          => $now,
 			'types'        => count( $types ) > 1 ? self::choices( $types ) : array(),

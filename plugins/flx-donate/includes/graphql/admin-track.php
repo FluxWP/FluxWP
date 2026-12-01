@@ -132,9 +132,11 @@ $flxb_track_types = array(
 	'FlxDonationTrackFile'   => array(
 		__( 'A file kept on an item.', 'flx-donate' ),
 		array(
-			'att'  => array( 'Int!', __( 'Attachment id.', 'flx-donate' ) ),
-			'url'  => array( 'String!', __( 'Address.', 'flx-donate' ) ),
-			'kind' => array( 'String!', __( 'video, image, audio or file.', 'flx-donate' ) ),
+			'att'  => array( 'Int!', __( 'Attachment id; 0 for a document made on request (see key).', 'flx-donate' ) ),
+			'key'  => array( 'String!', __( 'Key of a document made on request (e.g. the prayer PDF); empty for a media library file.', 'flx-donate' ) ),
+			'url'  => array( 'String!', __( 'Address (inline, for the preview).', 'flx-donate' ) ),
+			'downloadUrl' => array( 'String!', __( 'Address that downloads the file.', 'flx-donate' ) ),
+			'kind' => array( 'String!', __( 'video, image, audio, pdf or file.', 'flx-donate' ) ),
 			'name' => array( 'String!', __( 'File name.', 'flx-donate' ) ),
 			'meta' => array( 'String!', __( 'When and by whom.', 'flx-donate' ) ),
 			'sent' => array( '[String!]!', __( 'Where and when it was sent.', 'flx-donate' ) ),
@@ -182,6 +184,8 @@ $flxb_track_types = array(
 			'places'         => array( '[FlxDonationChoice!]!', __( 'Partners it can go to.', 'flx-donate' ) ),
 			'actions'        => array( '[FlxDonationTrackStep!]!', __( 'Status buttons.', 'flx-donate' ) ),
 			'files'          => array( '[FlxDonationTrackFile!]!', __( 'Files.', 'flx-donate' ) ),
+			'docs'           => array( '[FlxDonationTrackFile!]!', __( 'Documents made on request (e.g. the prayer PDF); not kept in the media library.', 'flx-donate' ) ),
+			'myPhone'        => array( 'String!', __( 'The viewer\'s own WhatsApp number; empty without one.', 'flx-donate' ) ),
 			'filesHint'      => array( 'String!', __( 'Hint of the files card.', 'flx-donate' ) ),
 			'canSend'        => array( 'Boolean!', __( 'Files can be sent to the owner over WhatsApp.', 'flx-donate' ) ),
 			'sendHint'       => array( 'String!', __( 'Why files cannot be sent; empty when they can.', 'flx-donate' ) ),
@@ -215,6 +219,7 @@ $flxb_track_types['FlxDonationTrackCard']   = array(
 		'since'          => array( 'Int!', __( 'When it entered its column (Unix time).', 'flx-donate' ) ),
 		'files'          => array( 'Int!', __( 'Files kept on the item.', 'flx-donate' ) ),
 		'filesSent'      => array( 'Int!', __( 'Files sent to the owner.', 'flx-donate' ) ),
+		'media'          => array( '[FlxDonationTrackFile!]!', __( 'Quick-button documents and videos of the card (PDF first, then videos).', 'flx-donate' ) ),
 		'consentMissing' => array( 'Boolean!', __( 'The type needs the donor\'s proxy consent and the gift has none.', 'flx-donate' ) ),
 		'url'            => array( 'String!', __( 'The item page.', 'flx-donate' ) ),
 	),
@@ -249,6 +254,8 @@ $flxb_track_types['FlxDonationTrackBoard']  = array(
 		'filesLabel'   => array( 'String!', __( 'What the files are called.', 'flx-donate' ) ),
 		'canEdit'      => array( 'Boolean!', __( 'The viewer can move items.', 'flx-donate' ) ),
 		'canPay'       => array( 'Boolean!', __( 'The viewer can mark a gift paid.', 'flx-donate' ) ),
+		'canSend'      => array( 'Boolean!', __( 'The viewer can send files over WhatsApp (Flux Chat is installed).', 'flx-donate' ) ),
+		'myPhone'      => array( 'String!', __( 'The viewer\'s own WhatsApp number; empty without one.', 'flx-donate' ) ),
 		'consentLock'  => array( 'Boolean!', __( 'Items without proxy consent cannot be sent to a partner.', 'flx-donate' ) ),
 		'closeDays'    => array( 'Int!', __( 'Days after which a delivered item closes by itself; 0 = only by hand.', 'flx-donate' ) ),
 		'now'          => array( 'Int!', __( 'Server time (Unix), for the live timers.', 'flx-donate' ) ),
@@ -474,12 +481,15 @@ flx_gql_mutation(
 flx_gql_mutation(
 	'flxDonationTrackFileSend',
 	flxb_gql_track_mutation(
-		__( 'Sends a file of an item to its owner over WhatsApp.', 'flx-donate' ),
+		__( 'Sends a file or a document of an item over WhatsApp: to the owner (default), to yourself or to a number.', 'flx-donate' ),
 		array(
-			'id'  => array( 'Int!', __( 'Item id.', 'flx-donate' ) ),
-			'att' => array( 'Int!', __( 'Attachment id.', 'flx-donate' ) ),
+			'id'    => array( 'Int!', __( 'Item id.', 'flx-donate' ) ),
+			'att'   => array( 'Int', __( 'Attachment id.', 'flx-donate' ) ),
+			'doc'   => array( 'String', __( 'Key of a document made on request (instead of att).', 'flx-donate' ) ),
+			'to'    => array( 'String', __( 'owner (default), me or number.', 'flx-donate' ) ),
+			'phone' => array( 'String', __( 'The number when to is number.', 'flx-donate' ) ),
 		),
-		static fn( array $in ) => FLXB_Admin_Track_Service::file_send( flxb_gql_int( $in['id'] ?? 0 ), flxb_gql_int( $in['att'] ?? 0 ) )
+		static fn( array $in ) => FLXB_Admin_Track_Service::file_send( flxb_gql_int( $in['id'] ?? 0 ), flxb_gql_int( $in['att'] ?? 0 ), flxb_gql_str( $in['doc'] ?? '' ), flxb_gql_str( $in['to'] ?? '' ), flxb_gql_str( $in['phone'] ?? '' ) )
 	)
 );
 

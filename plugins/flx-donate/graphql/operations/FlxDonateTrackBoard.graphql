@@ -6,6 +6,8 @@ query FlxDonateTrackBoard($filter: FlxDonationTrackBoardFilter, $expand: [String
     canEdit
     canPay
     consentLock
+    canSend
+    myPhone
     closeDays
     now
     types { value label }
@@ -40,6 +42,7 @@ query FlxDonateTrackBoard($filter: FlxDonationTrackBoardFilter, $expand: [String
         since
         files
         filesSent
+        media { att key url downloadUrl kind name }
         consentMissing
         url
       }
