@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.52.1
+- Ödeme kaydı formunda Ödeme yöntemi ve Durum seçicilerinin üstünde fazladan boşluk vardı (ortak onay kutusu/radyo stili gizli radyoyu yerleşime sokuyordu). Seçenekler artık kutunun içinde dikey ortalı, tek düz satır.
+
 ## 2.52.0
 - Kaynak ortaklar (kurumlar) personelin bağlı olduğu kurum listesi olarak Flux Roles'e verilir (`flxr_orgs`); Roller ve erişim › Kişiler formundan eklenen yeni kurum kaynak ortak olarak açılır (`flxr_org_create`).
 
