@@ -3770,5 +3770,13 @@ return array(
   'The proxy is recorded on %d donation.' . chr(0) . 'The proxy is recorded on %d donations.' => '%d bağışa vekâlet kaydedildi.' . chr(0) . '%d bağışa vekâlet kaydedildi.',
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d kaydın vekâleti henüz yok: vekâlet kaydedilene kadar yerinde kalır.' . chr(0) . '%d kaydın vekâleti henüz yok: vekâlet kaydedilene kadar yerinde kalır.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => '%d kaydın vekâleti' . chr(0) . '%d kaydın vekâleti',
+  'Not sent to owner' => 'Sahibine gönderilemedi',
+  'Prayer PDF sent to the partner' => 'Dua PDF\'i uygulama yerine gönderildi',
+  'Messages for the donor go to staff (Flux Chat settings), but this record has no staff member and no fallback number; the message was not sent.' => 'Bağışçı mesajları personele gidiyor (Flux Chat ayarı), ama bu kaydın personeli ve yedek numarası yok; mesaj gönderilmedi.',
+  'For the donor: %1$s · #%2$s' => 'Bağışçı için: %1$s · #%2$s',
+  'to staff %1$s instead of the donor (%2$s)' => 'bağışçı (%2$s) yerine personel %1$s',
+  'no number' => 'numara yok',
+  'code read from the QR in the video' => 'kod videodaki QR\'dan okundu',
+  'code in the message' => 'kod mesajda',
  ),
 );

@@ -5,6 +5,9 @@
 - Fotoğrafı olmayan herkese otomatik avatar: kullanıcıya göre değişen gradient arka plan, görünen addan baş harfler (Ahmet Yılmaz → AY). Renk (ön ayar ya da özel) ve yazı kullanıcı bazında değiştirilebilir; "Otomatik" ile geri dönülür. Mevcut tüm kullanıcılar için kendiliğinden geçerli (Gravatar'a istek gitmez); `get_avatar`, yönetim menüsü ve REST `avatar_urls` aynı avatarı kullanır. Ön ayar renkleri için `flxa_avatar_presets` filtresi.
 - Profil sayfası yenilenince eski klasik form bir an görünüp yeni düzene geçiyordu; form düzenlenene kadar gizli kalıyor (JS çalışmazsa 2 sn sonra açılır).
 
+## 1.12.2
+- Gömülü Flux Chat modülü güncellendi (PDF ön izleme penceresi ve ön izleme kartı).
+
 ## 1.12.1
 - Profil ekranında kimliği olmayan hesap bölümleri (e-posta onayı, Google ile giriş) "Diğer" yerine Güvenlik sekmesinde görünür. Sekmeler `title` ile başlık metnine göre de bölüm bağlayabilir.
 

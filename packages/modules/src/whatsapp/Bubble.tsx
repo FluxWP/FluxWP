@@ -14,7 +14,7 @@ export interface BubbleActions {
   menu: (m: FlxcMessage, anchor: HTMLElement, at?: { x: number; y: number }) => void;
   retry: (m: FlxcMessage) => void;
   toggleDeleted: (m: FlxcMessage) => void;
-  lightbox: (src: string, kind: 'image' | 'video', m: FlxcMessage) => void;
+  lightbox: (src: string, kind: 'image' | 'video' | 'pdf', m: FlxcMessage) => void;
   openChatWith?: (phone: string, name: string) => void;
   linkPreview: (url: string) => Promise<FlxcLinkPreview | null>;
   chatTitle: string;
@@ -110,40 +110,76 @@ function VideoMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
   );
 }
 
-function DocMedia({ m }: { m: FlxcMessage }) {
+export const isPdf = (md: { mime?: string; name?: string }) => /pdf/i.test(md.mime || '') || /\.pdf$/i.test(md.name || '');
+const withParam = (u: string, k: string) => (u.startsWith('blob:') ? '' : u + (u.includes('?') ? '&' : '?') + k);
+
+/** PDF ön izleme görseli: WhatsApp küçük resmi, yoksa sunucunun ürettiği ilk sayfa (görünür olunca yüklenir). */
+function PdfThumb({ md }: { md: NonNullable<FlxcMessage['media']> }) {
+  const th = thumbUrl(md.thumb);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [seen, setSeen] = useState(false);
+  const [bad, setBad] = useState(false);
+  useEffect(() => {
+    if (th || seen || !md.ready) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return setSeen(true);
+    const ob = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setSeen(true), { rootMargin: '300px 0px' });
+    ob.observe(el);
+    return () => ob.disconnect();
+  }, [th, seen, md.ready]);
+  const { src } = useMediaSrc(th || !md.ready ? undefined : withParam(md.url, 'thumb=1') || undefined, seen);
+  const img = th || (seen ? src : '');
+  if (bad || (!img && (th || !md.ready))) return null;
+  return (
+    <span className={'flxc-doc-pv' + (img ? '' : ' is-wait')} ref={ref}>
+      {img && <img src={img} alt="" loading="lazy" onError={() => setBad(true)} />}
+    </span>
+  );
+}
+
+function DocMedia({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
   const { L, lang } = useL();
   const md = m.media!;
+  const pdf = isPdf(md);
   const [want, setWant] = useState(false);
   const { src } = useMediaSrc(md.url, want);
   useEffect(() => {
     if (want && src) {
+      setWant(false);
+      if (pdf) {
+        a.lightbox(src, 'pdf', m);
+        return;
+      }
       const el = document.createElement('a');
       el.href = src + (src.startsWith('blob:') ? '' : (src.includes('?') ? '&' : '?') + 'download=1');
       el.download = md.name || '';
       document.body.appendChild(el);
       el.click();
       setTimeout(() => el.remove(), 1000);
-      setWant(false);
     }
-  }, [want, src, md.name]);
+  }, [want, src, md.name]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <a
-      className="flxc-doc"
+      className={'flxc-doc' + (pdf ? ' is-pdf' : '')}
       href="#"
+      title={pdf ? L('Ön izle') : L('İndir')}
       onClick={(e) => {
         e.preventDefault();
         setWant(true);
       }}
     >
-      <span className="flxc-doc-i">
-        <I n="doc" />
-        <em>{((md.name || '').split('.').pop() || 'file').slice(0, 4).toUpperCase()}</em>
+      {pdf && <PdfThumb md={md} />}
+      <span className="flxc-doc-row">
+        <span className="flxc-doc-i">
+          <I n="doc" />
+          <em>{((md.name || '').split('.').pop() || 'file').slice(0, 4).toUpperCase()}</em>
+        </span>
+        <span className="flxc-doc-t">
+          <strong>{md.name || L('Belge')}</strong>
+          <small>{[pdf ? 'PDF' : (md.mime || '').split('/').pop(), fmtSize(md.size, lang)].filter(Boolean).join(' · ')}</small>
+        </span>
+        {!pdf && <I n="download" cls="flxc-doc-dl" />}
       </span>
-      <span className="flxc-doc-t">
-        <strong>{md.name || L('Belge')}</strong>
-        <small>{[fmtSize(md.size, lang), (md.mime || '').split('/').pop()].filter(Boolean).join(' · ')}</small>
-      </span>
-      <I n="download" cls="flxc-doc-dl" />
     </a>
   );
 }
@@ -236,7 +272,7 @@ function Content({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
       body = md ? <AudioPlayer url={md.url} secs={md.secs} ptt={md.ptt} /> : null;
       break;
     case 'document':
-      body = md ? <DocMedia m={m} /> : null;
+      body = md ? <DocMedia m={m} a={a} /> : null;
       break;
     case 'location': {
       const lq = m.loc ? m.loc.lat + ',' + m.loc.lng : '';

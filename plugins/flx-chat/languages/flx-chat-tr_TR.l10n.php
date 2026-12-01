@@ -3637,5 +3637,11 @@ return array(
   'Test data' => 'Test verisi',
   'Sample test data loaded.' => 'Örnek test verisi yüklendi.',
   'Write as {r}…' => '{r} gibi yazın…',
+  'Messages meant for the donor (payment, notices, video)' => 'Bağışçıya giden mesajlar (ödeme, bildirim, video)',
+  'Send to the staff member' => 'Personele gönder',
+  'Send to the donor' => 'Bağışçıya gönder',
+  'Staff: payment messages, record notices and videos go to the staff member who referred the donation, with the donor\'s name on top. The assistant is not told about this setting.' => 'Personel: ödeme mesajları, kayıt bildirimleri ve videolar, bağışçının adı en üstte olacak şekilde bağışı getiren personele gider. Asistan bu ayarı bilmez.',
+  'Number for records without a staff member' => 'Personeli olmayan kayıtlar için numara',
+  'Used when the donation has no referring staff member. Empty: such messages are held and written to the record history.' => 'Bağışı getiren personel yoksa kullanılır. Boşsa bu mesajlar gönderilmez, kayıt geçmişine yazılır.',
  ),
 );

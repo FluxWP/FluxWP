@@ -564,8 +564,22 @@ final class FLXB_Admin_Track_Service {
 				/* translators: 1: new partner, 2: previous partner */
 				$more = sprintf( __( '%1$s (moved from %2$s)', 'flx-donate' ), self::s( $data['place_name'] ?? '' ), '' !== $from ? $from : self::s( $data['from'] ) );
 			}
-			if ( in_array( $event, array( 'file_sent', 'video_sent' ), true ) && '' !== self::s( $data['to'] ?? '' ) ) {
+			if ( in_array( $event, array( 'file_sent', 'video_sent', 'msg_sent' ), true ) && '' !== self::s( $data['to'] ?? '' ) ) {
 				$more = self::phone( self::s( $data['to'] ) );
+				if ( '' !== self::s( $data['for'] ?? '' ) ) {
+					/* translators: 1: staff phone, 2: donor phone */
+					$more = sprintf( __( 'to staff %1$s instead of the donor (%2$s)', 'flx-donate' ), $more, '-' === self::s( $data['for'] ) ? __( 'no number', 'flx-donate' ) : self::phone( self::s( $data['for'] ) ) );
+				}
+			}
+			if ( in_array( $event, array( 'file', 'video' ), true ) && ( '' !== self::s( $data['from_name'] ?? '' ) || '' !== self::s( $data['from_phone'] ?? '' ) ) ) {
+				$bits = array_filter(
+					array(
+						self::s( $data['from_via'] ?? '' ),
+						trim( self::s( $data['from_name'] ?? '' ) . ( '' !== self::s( $data['from_phone'] ?? '' ) ? ' (' . self::phone( self::s( $data['from_phone'] ) ) . ')' : '' ) ),
+						'qr' === self::s( $data['from_how'] ?? '' ) ? __( 'code read from the QR in the video', 'flx-donate' ) : ( 'caption' === self::s( $data['from_how'] ?? '' ) ? __( 'code in the message', 'flx-donate' ) : '' ),
+					)
+				);
+				$more = implode( ' · ', $bits );
 			}
 			if ( 'edited' === $event && is_array( $data['to'] ?? null ) ) {
 				$bits = array();
@@ -581,7 +595,7 @@ final class FLXB_Admin_Track_Service {
 				'label' => self::s( $ev[ $event ] ?? $event ),
 				'more'  => $more,
 				'note'  => self::s( $h['note'] ?? '' ),
-				'user'  => $u ? $u->display_name : __( 'System', 'flx-donate' ),
+				'user'  => $u ? $u->display_name : ( '' !== self::s( $data['from_name'] ?? '' ) ? self::s( $data['from_name'] ) : __( 'System', 'flx-donate' ) ),
 			);
 		}
 

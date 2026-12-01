@@ -182,6 +182,8 @@ export const EN: Record<string, string> = {
   "İletişim ayarlarına git": "Go to communication settings",
   "İlk kayıt: {d}": "First contact: {d}",
   "İndir": "Download",
+  "Ön izle": "Preview",
+  "Yeni sekmede aç": "Open in new tab",
   "İsteğe bağlı": "Optional",
   "— Atanmadı —": "— Unassigned —",
   "Asistan personeli Flux Roles profilindeki numaradan tanır. Numara eşleşmiyorsa buradan bağlayabilirsiniz; numarası bilinen sohbette numara önceliklidir.": "The assistant recognises staff by the number in their Flux Roles profile. If the number does not match, you can link them here; in a chat with a known number the number comes first.",

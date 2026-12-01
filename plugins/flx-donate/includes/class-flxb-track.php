@@ -261,6 +261,8 @@ final class FLXB_Track {
 			'file_del'  => __( 'File removed', 'flx-donate' ),
 			'file_sent' => __( 'File sent to owner', 'flx-donate' ),
 			'msg_sent'  => __( 'Message sent to owner', 'flx-donate' ),
+			'send_failed' => __( 'Not sent to owner', 'flx-donate' ),
+			'partner_pdf_sent' => __( 'Prayer PDF sent to the partner', 'flx-donate' ),
 			'edited'    => __( 'Details changed', 'flx-donate' ),
 			'note'      => __( 'Note', 'flx-donate' ),
 			'imported'  => __( 'Imported', 'flx-donate' ),
@@ -813,18 +815,26 @@ final class FLXB_Track {
 		return ! $t || false !== FLXB_Types::meta( $t, 'file_completes', true );
 	}
 
-	/** Keep a media library attachment on the item. */
-	public static function add_file( $id, $attachment_id, $note = '' ) {
+	/**
+	 * Keep a media library attachment on the item.
+	 *
+	 * @param array $from 2.51.0: who sent it, for the history (via, name, phone, how: caption|qr).
+	 */
+	public static function add_file( $id, $attachment_id, $note = '', array $from = array() ) {
 		$it = self::get( $id );
 		if ( ! $it || ! get_post( (int) $attachment_id ) ) {
 			return new WP_Error( 'flxb_file', __( 'The file could not be saved.', 'flx-donate' ) );
 		}
 		$m          = self::meta( $it );
 		$m['files'] = array_values( (array) ( $m['files'] ?? array() ) );
-		$m['files'][] = array( 'att' => (int) $attachment_id, 'at' => flxb_now(), 'by' => get_current_user_id(), 'sent' => array() );
+		$row          = array( 'att' => (int) $attachment_id, 'at' => flxb_now(), 'by' => get_current_user_id(), 'sent' => array() );
+		if ( self::from_data( $from ) ) {
+			$row['from'] = self::from_data( $from );
+		}
+		$m['files'][] = $row;
 		self::save_meta( $id, $m );
 		update_post_meta( (int) $attachment_id, '_flxb_item', (int) $id );
-		self::log( $id, 'file', $note, array( 'att' => (int) $attachment_id ) );
+		self::log( $id, 'file', $note, array( 'att' => (int) $attachment_id ) + self::from_data( $from ) );
 		if ( 'sent' === $it['status'] && self::file_completes( $it ) ) {
 			self::apply( array( $id ), 'done' );
 		}
@@ -832,7 +842,7 @@ final class FLXB_Track {
 	}
 
 	/** Add a file from disk (e.g. one that came over WhatsApp with the item's code). */
-	public static function add_file_path( $id, $path, $filename = '', $note = '' ) {
+	public static function add_file_path( $id, $path, $filename = '', $note = '', array $from = array() ) {
 		if ( ! is_readable( $path ) ) {
 			return new WP_Error( 'flxb_file', __( 'The file could not be saved.', 'flx-donate' ) );
 		}
@@ -845,7 +855,18 @@ final class FLXB_Track {
 		if ( is_wp_error( $att ) ) {
 			return $att;
 		}
-		return self::add_file( $id, $att, $note );
+		return self::add_file( $id, $att, $note, $from );
+	}
+
+	/** 2.51.0: sender details kept with a file / history line (strings only, short). */
+	private static function from_data( array $from ) {
+		$out = array();
+		foreach ( array( 'via', 'name', 'phone', 'how', 'chat' ) as $k ) {
+			if ( isset( $from[ $k ] ) && '' !== (string) $from[ $k ] ) {
+				$out[ 'from_' . $k ] = mb_substr( sanitize_text_field( (string) $from[ $k ] ), 0, 120 );
+			}
+		}
+		return $out;
 	}
 
 	public static function remove_file( $id, $attachment_id ) {
@@ -903,7 +924,22 @@ final class FLXB_Track {
 		if ( ! self::can_send() ) {
 			return new WP_Error( 'flxb_wa', __( 'Flux Chat is needed to send over WhatsApp.', 'flx-donate' ) );
 		}
-		$phone = function_exists( 'flxc_normalize_phone' ) ? flxc_normalize_phone( '' !== (string) $phone ? $phone : self::owner_phone( $it ) ) : preg_replace( '/\D/', '', (string) $phone );
+		$typed = '' !== (string) $phone; // a number typed in the panel is used as it is
+		$phone = function_exists( 'flxc_normalize_phone' ) ? flxc_normalize_phone( $typed ? $phone : self::owner_phone( $it ) ) : preg_replace( '/\D/', '', (string) $phone );
+		$owner = (string) $phone;
+		$name  = (string) $it['beneficiary_name'];
+		/* 2.51.0: Flux Chat "bağışçıya gidecek mesajlar → personele" ayarı: mesaj bağışın personeline (yoksa ayardaki numaraya) gider. */
+		if ( ! $typed && function_exists( 'flxc_donor_redirect' ) ) {
+			$red = flxc_donor_redirect( (array) FLXB_Donations::get( (int) $it['donation_id'] ) );
+			if ( ! empty( $red['staff'] ) ) {
+				if ( '' === (string) $red['phone'] ) {
+					return new WP_Error( 'flxb_held', __( 'Messages for the donor go to staff (Flux Chat settings), but this record has no staff member and no fallback number; the message was not sent.', 'flx-donate' ) );
+				}
+				$phone = (string) $red['phone'];
+				$name  = '';
+				$owner = '' !== $owner ? $owner : '-';
+			}
+		}
 		if ( ! $phone ) {
 			return new WP_Error( 'flxb_phone', __( 'There is no phone number for the owner.', 'flx-donate' ) );
 		}
@@ -911,11 +947,22 @@ final class FLXB_Track {
 		if ( ! $conn || empty( $conn['id'] ) ) {
 			return new WP_Error( 'flxb_wa', __( 'There is no WhatsApp connection.', 'flx-donate' ) );
 		}
-		$chat = flxc_ensure_chat( $conn['id'], $phone . '@s.whatsapp.net', array( 'name' => (string) $it['beneficiary_name'] ) );
+		$chat = flxc_ensure_chat( $conn['id'], $phone . '@s.whatsapp.net', '' !== $name ? array( 'name' => $name ) : array() );
 		if ( ! $chat ) {
 			return new WP_Error( 'flxb_wa', __( 'The WhatsApp chat could not be opened.', 'flx-donate' ) );
 		}
-		return array( $chat, $phone );
+		$for = $phone !== $owner && '' !== $owner ? $owner : '';
+		return array( $chat, $phone, $for );
+	}
+
+	/** 2.51.0: first line of a message that went to staff instead of the owner ("for Ali Veli, +90…, #1234567"). */
+	private static function redirect_head( array $it, $for ) {
+		if ( '' === (string) $for ) {
+			return '';
+		}
+		$tel = ctype_digit( ltrim( (string) $for, '+' ) ) ? ' (+' . ltrim( (string) $for, '+' ) . ')' : '';
+		/* translators: 1: owner name and phone, 2: item code */
+		return '📤 ' . sprintf( __( 'For the donor: %1$s · #%2$s', 'flx-donate' ), (string) $it['beneficiary_name'] . $tel, (string) $it['code'] ) . "\n\n";
 	}
 
 	/**
@@ -938,14 +985,15 @@ final class FLXB_Track {
 		}
 		$c = self::owner_chat( $it, (string) ( $o['phone'] ?? '' ) );
 		if ( is_wp_error( $c ) ) {
+			self::log( $id, 'send_failed', $c->get_error_message(), array( 'event' => sanitize_key( (string) ( $o['event'] ?? '' ) ) ) );
 			return $c;
 		}
-		list( $chat, $phone ) = $c;
+		list( $chat, $phone, $for ) = $c;
 		$r = flxc_send(
 			$chat,
 			array(
 				'type'    => 'text',
-				'body'    => $body,
+				'body'    => self::redirect_head( $it, $for ) . $body,
 				'source'  => sanitize_key( (string) ( $o['source'] ?? 'flxb-track' ) ),
 				'user_id' => get_current_user_id(),
 			)
@@ -953,7 +1001,7 @@ final class FLXB_Track {
 		if ( is_wp_error( $r ) ) {
 			return $r;
 		}
-		self::log( $id, 'msg_sent', '', array( 'to' => $phone, 'event' => sanitize_key( (string) ( $o['event'] ?? '' ) ), 'lang' => $lang ) );
+		self::log( $id, 'msg_sent', '', array_filter( array( 'to' => $phone, 'for' => $for, 'event' => sanitize_key( (string) ( $o['event'] ?? '' ) ), 'lang' => $lang ) ) );
 		return true;
 	}
 
@@ -969,16 +1017,17 @@ final class FLXB_Track {
 		}
 		$c = self::owner_chat( $it, (string) $phone );
 		if ( is_wp_error( $c ) ) {
+			self::log( $id, 'send_failed', $c->get_error_message(), array( 'att' => (int) $attachment_id ) );
 			return $c;
 		}
-		list( $chat, $phone ) = $c;
+		list( $chat, $phone, $for ) = $c;
 		$mime = (string) get_post_mime_type( (int) $attachment_id );
 		$kind = 0 === strpos( $mime, 'video/' ) ? 'video' : ( 0 === strpos( $mime, 'image/' ) ? 'image' : ( 0 === strpos( $mime, 'audio/' ) ? 'audio' : 'document' ) );
 		$r    = flxc_send(
 			$chat,
 			array(
 				'type'    => $kind,
-				'body'    => self::file_caption( $it ),
+				'body'    => self::redirect_head( $it, $for ) . self::file_caption( $it ),
 				'file'    => $path,
 				'mime'    => $mime,
 				'name'    => basename( $path ),
@@ -998,8 +1047,8 @@ final class FLXB_Track {
 			}
 		}
 		self::save_meta( $id, $m );
-		self::log( $id, 'file_sent', '', array( 'att' => (int) $attachment_id, 'to' => $phone ) );
-		if ( in_array( $it['status'], array( 'sent', 'done' ), true ) ) {
+		self::log( $id, 'file_sent', '', array_filter( array( 'att' => (int) $attachment_id, 'to' => $phone, 'for' => $for ) ) );
+		if ( '' === $for && in_array( $it['status'], array( 'sent', 'done' ), true ) ) {
 			self::apply( array( $id ), 'delivered' );
 		}
 		return true;
