@@ -15,7 +15,7 @@ import { Failed } from './Subscriptions';
 
 type F = NonNullable<FlxDonateTypeFormQuery['flxDonationTypeForm']>;
 type Choice = { value: string; label: string };
-type Opt = { key: string; label: string; price: string; unit: string; unitsPer: string; badge: string; active: boolean; prices: Record<string, string> };
+type Opt = { key: string; label: string; price: string; unit: string; unitsPer: string; badge: string; active: boolean; prices: Record<string, string>; ext: Record<string, string> };
 type Draft = {
   title: string;
   slug: string;
@@ -45,11 +45,13 @@ type Draft = {
   startDate: string;
   endDate: string;
   goal: string;
+  ext: Record<string, string>;
 };
 
 const num = (n: number) => (n ? String(n) : '');
 const NONE = '';
-const blankOpt = (): Opt => ({ key: NONE, label: NONE, price: NONE, unit: '', unitsPer: '1', badge: '', active: true, prices: {} });
+const blankOpt = (): Opt => ({ key: NONE, label: NONE, price: NONE, unit: '', unitsPer: '1', badge: '', active: true, prices: {}, ext: {} });
+const pairs = (m: Record<string, string>) => Object.entries(m).map(([key, value]) => ({ key, value }));
 const amounts = (m: Record<string, string>) =>
   Object.entries(m)
     .filter(([, v]) => v.trim() !== '')
@@ -65,6 +67,7 @@ function draftOf(f: F): Draft {
     badge: o.badge,
     active: o.active,
     prices: Object.fromEntries(o.prices.map((p) => [p.currency, num(p.amount)])),
+    ext: Object.fromEntries(o.ext.map((e) => [e.key, e.value])),
   }));
   return {
     title: f.title,
@@ -95,6 +98,7 @@ function draftOf(f: F): Draft {
     startDate: f.startDate,
     endDate: f.endDate,
     goal: num(f.goal),
+    ext: Object.fromEntries(f.ext.map((e) => [e.key, e.value])),
   };
 }
 
@@ -169,6 +173,10 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
   const has = (k: string) => islands.some((i) => i.id === k);
   const set = <K extends keyof Draft>(k: K, val: Draft[K]) => setV((d) => ({ ...d, [k]: val }));
   const sym = f.currencies.find((c) => c.value === v.currency)?.label.match(/\(([^)]+)\)/)?.[1] ?? v.currency;
+  const symbols: Record<string, string> = Object.fromEntries(f.currencySymbols.map((x) => [x.key, x.value]));
+  const symOf = (code: string) => symbols[code] ?? (code === v.currency ? sym : code);
+  // Turkish lira reads "TL" in the column heads like the others' codes (USD, EUR), with its symbol next to it.
+  const curName = (code: string) => (code === 'TRY' ? 'TL' : code);
   const page = (args: string) => f.listUrl + (f.listUrl.includes('?') ? '&' : '?') + args;
 
   const save = useFlxMutation(FlxDonationTypeSave, {
@@ -241,6 +249,7 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
           badge: o.badge,
           active: o.active,
           prices: amounts(o.prices),
+          ext: pairs(o.ext),
         })),
         allowFree: v.allowFree,
         minAmount: n(v.minAmount),
@@ -256,6 +265,7 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
         startDate: v.startDate,
         endDate: v.endDate,
         goal: n(v.goal),
+        ext: pairs(v.ext),
         extra: islandFields(root.current),
       },
     });
@@ -351,14 +361,25 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                 }
               >
                 <div className="flxdn-form">
+                  {f.optionFields.length ? (
+                    <div className="flxdn-typedefaults">
+                      {f.optionFields.map((of) => (
+                        <Field key={of.key} id={'flxdn-t-ext-' + of.key} label={of.label} help={t('Every option uses this unless you choose another one in its details.')}>
+                          <Select id={'flxdn-t-ext-' + of.key} value={v.ext[of.key] ?? ''} onChange={(x) => set('ext', { ...v.ext, [of.key]: x })} opts={of.choices} />
+                        </Field>
+                      ))}
+                    </div>
+                  ) : null}
                   <div className="flxdn-repeater">
                     <div className="flxdn-otable" role="table" aria-label={t('Prices and options')} style={{ ['--flxdn-ocur' as string]: String(1 + f.extraCurrencies.length) }}>
                       <div className="flxdn-otable__head" role="row">
                         <span role="columnheader">{t('Option name')}</span>
-                        <span role="columnheader" className="num">{sym}</span>
+                        <span role="columnheader" className="num">
+                          {curName(v.currency)} <small>{symOf(v.currency)}</small>
+                        </span>
                         {f.extraCurrencies.map((c) => (
                           <span role="columnheader" className="num" key={c}>
-                            {c}
+                            {curName(c)} <small>{symOf(c)}</small>
                           </span>
                         ))}
                         <span role="columnheader">{t('Active')}</span>
@@ -372,11 +393,11 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                           <div className={'flxdn-orow' + (o.active ? '' : ' is-off') + (open ? ' is-open' : '')} role="rowgroup" key={i}>
                             <div className="flxdn-orow__main" role="row">
                               <input type="text" value={o.label} aria-label={t('Option name')} placeholder={t('e.g. Sapling, Adak, Iftar')} onChange={(e) => opt(i, { label: e.target.value })} />
-                              <span className="flxdn-orow__price" data-cur={sym}>
+                              <span className="flxdn-orow__price" data-cur={curName(v.currency)}>
                                 <input type="number" min={0} step="0.01" value={o.price} aria-label={t('Price') + ' (' + sym + ')'} placeholder="0" onChange={(e) => opt(i, { price: e.target.value })} />
                               </span>
                               {f.extraCurrencies.map((c) => (
-                                <span className="flxdn-orow__price" data-cur={c} key={c}>
+                                <span className="flxdn-orow__price" data-cur={curName(c)} key={c}>
                                   <input type="number" min={0} step="0.01" value={o.prices[c] ?? ''} aria-label={t('Price') + ' (' + c + ')'} placeholder="—" title={t('not offered')} onChange={(e) => opt(i, { prices: { ...o.prices, [c]: e.target.value } })} />
                                 </span>
                               ))}
@@ -424,10 +445,20 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                                   <span className="flxdn-label">{t('Badge')}</span>
                                   <Select value={o.badge} onChange={(x) => opt(i, { badge: x })} opts={f.badges} />
                                 </label>
+                                {f.optionFields.map((of) => (
+                                  <label className="flxdn-field" key={of.key}>
+                                    <span className="flxdn-label">{of.label}</span>
+                                    <Select
+                                      value={o.ext[of.key] ?? ''}
+                                      onChange={(x) => opt(i, { ext: { ...o.ext, [of.key]: x } })}
+                                      opts={[{ value: '', label: t('As the type: %s', choiceLabel(of, v.ext[of.key] ?? '')) }, ...of.choices.filter((c) => c.value !== '')]}
+                                    />
+                                  </label>
+                                ))}
                               </div>
                             ) : (
                               <p className="flxdn-orow__meta">
-                                {[o.key || t('from the name'), units.find((u) => u.value === o.unit)?.label ?? '', Number(o.unitsPer) > 1 ? '× ' + o.unitsPer : '', f.badges.find((b) => b.value === o.badge && b.value)?.label ?? ''].filter(Boolean).join(' · ')}
+                                {[o.key || t('from the name'), units.find((u) => u.value === o.unit)?.label ?? '', Number(o.unitsPer) > 1 ? '× ' + o.unitsPer : '', f.badges.find((b) => b.value === o.badge && b.value)?.label ?? '', ...f.optionFields.map((of) => (o.ext[of.key] ? of.label + ': ' + choiceLabel(of, o.ext[of.key] ?? '') : ''))].filter(Boolean).join(' · ')}
                               </p>
                             )}
                           </div>
@@ -626,6 +657,11 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
       ) : null}
     </Screen>
   );
+}
+
+/** The label of a choice of an option field; the empty value is the field's default (its first choice). */
+function choiceLabel(of: F['optionFields'][number], value: string): string {
+  return of.choices.find((c) => c.value === value)?.label ?? of.choices[0]?.label ?? value;
 }
 
 function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {

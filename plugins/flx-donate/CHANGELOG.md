@@ -3,7 +3,10 @@
 ## 2.59.0
 - **Bağış türleri listesi sadeleşti**: Üstte sayaçlı sekmeler (Tümü, Açık, Kapalı, Arşiv). Her satırda küçük görsel (yoksa baş harf), ad ve kategori; fiyatlar çip olarak, aynı fiyatlı seçenekler tek çipte ("Nafile, Adak, Akika, Şifa 6.000 ₺"), fiyatı açıklanmamış seçenek kesikli çerçeveli. Açık/kapalı satırdaki anahtarla değişir; arşive alma ikon düğmesi, arşivde "Geri al". Kısa kod listeden kalktı (düzenleme ekranında duruyor); tarih ve form sütunları yalnız bir türde varsa görünür. "Toplanan" tutarı türün bağış listesine gider. Sıralama okları yalnız "Tümü" görünümünde. Örnek tür yükleme kartı katlanır.
 - **Düzenleme ekranı: seçenekler tablo oldu**: Her seçenek tek satır (ad, TL/USD/EUR fiyatları, aktif, ayrıntı, sil); anahtar, birim, seçim başına birim ve rozet "ayrıntı" ile açılır, kapalıyken satırın altında kısa özet. Türü silme bağlantısı Yayın kartının altına taşındı.
-- GraphQL: `FlxDonationTypeRow` yeni alanlar `priceChips { labels amount muted }`, `imageUrl`, `openEnded` (eklemeler, kırıcı değişiklik yok).
+- **Seçenek alanları (paketlerden)**: Paketler `flxb_option_fields` süzgeciyle türe ve seçeneğe seçim alanı ekler (ör. Flux Qurban: dua ve dua PDF şablonu). Türde seçilen değer, altındaki tüm seçeneklerin varsayılanıdır ("Türdeki gibi: …"); seçenek ayrıntısında başkası seçilebilir. Değerler tür meta'sında ve seçenekte `ext` olarak durur, `FLXB_Types::option_ext()` okur.
+- **Para birimi başlıkları**: Fiyat sütunları "TL ₺", "USD $", "EUR €" gibi kod + sembolle görünür.
+- **Başka para birimi**: Ayarlar › Para birimlerinde dört yaygın birimin yanında "Başka para birimi ekle" listesi: WooCommerce'in bildiği tüm para birimleri eklenebilir (sembol WooCommerce'ten).
+- GraphQL: `FlxDonationTypeRow` yeni alanlar `priceChips { labels amount muted }`, `imageUrl`, `openEnded`; `FlxDonationTypeForm` `optionFields`, `ext`, `currencySymbols`; seçenek ve kayıt girdisinde isteğe bağlı `ext` (eklemeler, kırıcı değişiklik yok).
 
 ## 2.58.0
 - **Panoda ileri tarihli kartlar kapalı gelir**: Hedef tarihi henüz uzak olan (erken pencereye girmemiş) kartlar sütunda "İleri tarihli (N)" satırı altında toplanır; tıklayınca açılır. Sütun içi arama kapalı kartları da bulur. Bugünkü ve geçmiş hedefli kartlar her zaman görünür.

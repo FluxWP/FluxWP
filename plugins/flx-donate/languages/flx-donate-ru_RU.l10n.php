@@ -3679,5 +3679,6 @@ return array(
   'The proxy is recorded on %d donation.' . chr(0) . 'The proxy is recorded on %d donations.' => 'Доверенность записана для %d пожертвований.' . chr(0) . 'Доверенность записана для %d пожертвований.' . chr(0) . 'Доверенность записана для %d пожертвований.',
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d записей без доверенности: остаются на месте, пока она не записана.' . chr(0) . '%d записей без доверенности: остаются на месте, пока она не записана.' . chr(0) . '%d записей без доверенности: остаются на месте, пока она не записана.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => 'Доверенность для %d записей' . chr(0) . 'Доверенность для %d записей' . chr(0) . 'Доверенность для %d записей',
+  'Add another currency' => 'Добавить другую валюту',
  ),
 );

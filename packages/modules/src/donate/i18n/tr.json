@@ -586,5 +586,7 @@
   "Preview the video": "Videoyu önizle",
   "Preview the PDF": "PDF'i önizle",
   "Raised": "Toplanan",
-  "No donation types in this view": "Bu görünümde bağış türü yok"
+  "No donation types in this view": "Bu görünümde bağış türü yok",
+  "Every option uses this unless you choose another one in its details.": "Her seçenek, ayrıntılarında başka biri seçilmedikçe bunu kullanır.",
+  "As the type: %s": "Türdeki gibi: %s"
 }

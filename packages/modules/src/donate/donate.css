@@ -1353,7 +1353,7 @@ html.flxa-dark .flxdn .flxdn-state--ok, .flux-root[data-theme="dark"] .flxdn .fl
 .flxdn-orow__del { font-size: 18px !important; }
 .flxdn-orow__del:hover { color: var(--flxdn-down) !important; border-color: #F2C9C9 !important; background: #FDF2F2 !important; }
 .flxdn-orow__meta { margin: 0; padding: 0 12px 8px; color: var(--flxdn-muted); font-size: 12px; }
-.flxdn-orow__sub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 12px 12px; padding: 10px 12px; border-radius: 10px; background: var(--flxdn-soft); }
+.flxdn-orow__sub { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 6px 12px 12px; padding: 10px 12px; border-radius: 10px; background: var(--flxdn-soft); }
 .flxdn-orow__sub .flxdn-field { margin: 0; }
 .flxdn-orow.is-off .flxdn-orow__main input { color: var(--flxdn-muted); }
 .flxdn-orow.is-off .flxdn-orow__main input[type="text"] { text-decoration: line-through; }
@@ -1369,3 +1369,6 @@ html.flxa-dark .flxdn .flxdn-state--ok, .flux-root[data-theme="dark"] .flxdn .fl
 	.flxdn-orow__btns { grid-column: -2 / -1; }
 	.flxdn-orow__sub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.flxdn-otable__head small { margin-left: 2px; color: var(--flxdn-muted); font-weight: 600; }
+.flxdn-typedefaults { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; padding: 12px; border: 1px dashed var(--flxdn-grid); border-radius: 12px; }
+.flxdn-typedefaults .flxdn-field { margin: 0; }

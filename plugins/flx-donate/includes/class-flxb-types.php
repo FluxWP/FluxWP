@@ -53,7 +53,62 @@ final class FLXB_Types {
 			'units_per' => max( 1, (int) ( $o['units_per'] ?? 1 ) ),
 			'badge'     => sanitize_key( (string) ( $o['badge'] ?? '' ) ), // 2.0: card badge on the donation page ('' = none)
 			'prices'    => self::clean_prices( $o['prices'] ?? array() ), // 2.15: { EUR: 120, USD: 130 } prices in other currencies
+			'ext'       => self::clean_ext( $o['ext'] ?? array() ), // 2.59: other plugins' option settings (flxb_option_fields), e.g. { dua: "sifa" }
 		);
+	}
+
+	/**
+	 * 2.59: values of the option fields other plugins add (flxb_option_fields): { field key: choice key }.
+	 * Empty values (= the field's default) are dropped.
+	 */
+	public static function clean_ext( $raw ) {
+		$out = array();
+		foreach ( is_array( $raw ) ? $raw : array() as $k => $v ) {
+			$k = substr( sanitize_key( (string) $k ), 0, 32 );
+			$v = is_scalar( $v ) ? substr( sanitize_key( (string) $v ), 0, 64 ) : '';
+			if ( '' !== $k && '' !== $v ) {
+				$out[ $k ] = $v;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * 2.59: the value of an option field (flxb_option_fields) for one option: the option's own choice, else the
+	 * type's choice, else '' (the plugin's own default).
+	 */
+	public static function option_ext( array $t, $option_key, $field ) {
+		$o = self::option( $t, (string) $option_key );
+		$v = is_array( $o ) && ! empty( $o['ext'][ $field ] ) ? (string) $o['ext'][ $field ] : '';
+		if ( '' === $v ) {
+			$m = is_array( $t['meta'] ?? null ) ? $t['meta'] : array();
+			$v = ! empty( $m['ext'][ $field ] ) && is_scalar( $m['ext'][ $field ] ) ? (string) $m['ext'][ $field ] : '';
+		}
+		return $v;
+	}
+
+	/**
+	 * 2.59: option fields added by other plugins for this type, shown in the editor's option details:
+	 * [ [ key, label, default (label of the empty choice), choices: [ value => label ] ] ].
+	 */
+	public static function option_fields( array $t ) {
+		$out = array();
+		foreach ( (array) apply_filters( 'flxb_option_fields', array(), $t ) as $f ) {
+			if ( ! is_array( $f ) ) {
+				continue;
+			}
+			$key = substr( sanitize_key( (string) ( $f['key'] ?? '' ) ), 0, 32 );
+			if ( '' === $key || empty( $f['choices'] ) || ! is_array( $f['choices'] ) ) {
+				continue;
+			}
+			$out[] = array(
+				'key'     => $key,
+				'label'   => (string) ( $f['label'] ?? $key ),
+				'default' => (string) ( $f['default'] ?? __( 'Default', 'flx-donate' ) ),
+				'choices' => array_map( 'strval', $f['choices'] ),
+			);
+		}
+		return $out;
 	}
 
 	/**
@@ -267,6 +322,9 @@ final class FLXB_Types {
 				'badge'     => substr( sanitize_key( (string) ( $o['badge'] ?? '' ) ), 0, 32 ),
 				'prices'    => self::clean_prices( $o['prices'] ?? array() ),
 			);
+			if ( array_key_exists( 'ext', $o ) ) {
+				$out[ count( $out ) - 1 ]['ext'] = self::clean_ext( $o['ext'] ); // not sent = kept from the saved option (save())
+			}
 		}
 		return $out;
 	}
@@ -343,6 +401,21 @@ final class FLXB_Types {
 		}
 		self::$notices = array();
 		$old      = $id ? self::get( $id ) : null;
+		/* 2.59: an option sent without `ext` (older editor, API callers) keeps the saved values of the same key. */
+		$old_ext = array();
+		foreach ( $old ? (array) $old['options'] : array() as $oo ) {
+			if ( is_array( $oo ) && ! empty( $oo['ext'] ) && is_array( $oo['ext'] ) ) {
+				$old_ext[ (string) ( $oo['key'] ?? '' ) ] = $oo['ext'];
+			}
+		}
+		foreach ( $options as $i => $o ) {
+			if ( ! array_key_exists( 'ext', $o ) && isset( $old_ext[ $o['key'] ] ) ) {
+				$options[ $i ]['ext'] = $old_ext[ $o['key'] ];
+			}
+			if ( array_key_exists( 'ext', $options[ $i ] ) && ! $options[ $i ]['ext'] ) {
+				unset( $options[ $i ]['ext'] );
+			}
+		}
 		$forms    = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $d['form_ids'] ?? array() ) ) ) ) );
 		/* Currency: kept when the request does not send one (older editor, API callers). */
 		$cur      = strtoupper( sanitize_text_field( (string) ( $d['currency'] ?? ( $old ? $old['currency'] : flxb_default_currency() ) ) ) );
@@ -421,6 +494,9 @@ final class FLXB_Types {
 		}
 		if ( array_key_exists( 'lock_preselect', $m ) ) {
 			$out['lock_preselect'] = ! empty( $m['lock_preselect'] );
+		}
+		if ( array_key_exists( 'ext', $m ) ) {
+			$out['ext'] = self::clean_ext( $m['ext'] ); // 2.59: type-wide values of the option fields (each option's default)
 		}
 		if ( array_key_exists( 'i18n', $m ) ) {
 			$out['i18n'] = self::clean_i18n( (array) $m['i18n'] );

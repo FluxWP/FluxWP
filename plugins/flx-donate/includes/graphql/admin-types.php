@@ -197,6 +197,34 @@ flx_gql_type(
 				'badge'    => array( 'String!', __( 'Badge key.', 'flx-donate' ) ),
 				'active'   => array( 'Boolean!', __( 'Shown and payable.', 'flx-donate' ) ),
 				'prices'   => array( '[FlxDonationTypeAmount!]!', __( 'Prices in the other currencies.', 'flx-donate' ) ),
+				'ext'      => array( '[FlxDonationTypeOptionValue!]!', __( 'Values of the option fields other plugins add (optionFields); a missing field = its default.', 'flx-donate' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxDonationTypeOptionValue',
+	array(
+		'description' => __( 'The value of one option field added by another plugin.', 'flx-donate' ),
+		'fields'      => flxb_gql_admin_fields(
+			array(
+				'key'   => array( 'String!', __( 'Field key.', 'flx-donate' ) ),
+				'value' => array( 'String!', __( 'Chosen value.', 'flx-donate' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxDonationTypeOptionField',
+	array(
+		'description' => __( 'An option field added by another plugin (flxb_option_fields), e.g. the prayer template of Flux Qurban.', 'flx-donate' ),
+		'fields'      => flxb_gql_admin_fields(
+			array(
+				'key'     => array( 'String!', __( 'Field key.', 'flx-donate' ) ),
+				'label'   => array( 'String!', __( 'Label.', 'flx-donate' ) ),
+				'choices' => array( '[FlxDonationChoice!]!', __( 'Choices; the first (empty value) is the default.', 'flx-donate' ) ),
 			)
 		),
 	)
@@ -277,6 +305,9 @@ flx_gql_type(
 				'icons'           => array( '[FlxDonationChoice!]!', __( 'Card icons.', 'flx-donate' ) ),
 				'units'           => array( '[FlxDonationChoice!]!', __( 'Units.', 'flx-donate' ) ),
 				'badges'          => array( '[FlxDonationChoice!]!', __( 'Option badges.', 'flx-donate' ) ),
+				'currencySymbols' => array( '[FlxDonationTypeOptionValue!]!', __( 'Symbol of the type currency and the other currencies (key = code).', 'flx-donate' ) ),
+				'optionFields'    => array( '[FlxDonationTypeOptionField!]!', __( 'Option fields added by other plugins.', 'flx-donate' ) ),
+				'ext'             => array( '[FlxDonationTypeOptionValue!]!', __( 'Type-wide values of the option fields: the default of every option.', 'flx-donate' ) ),
 				'intentions'      => array( '[FlxDonationChoice!]!', __( 'Intentions.', 'flx-donate' ) ),
 				'forms'           => array( '[FlxDonationTypeFormLink!]!', __( 'Payment forms that can be linked.', 'flx-donate' ) ),
 				'listUrl'         => array( 'String!', __( 'The donation types list.', 'flx-donate' ) ),
@@ -319,6 +350,7 @@ flx_gql_input(
 				'badge'    => array( 'String!', __( 'Badge key.', 'flx-donate' ) ),
 				'active'   => array( 'Boolean!', __( 'Shown and payable.', 'flx-donate' ) ),
 				'prices'   => array( '[FlxDonationTypeAmountInput!]!', __( 'Prices in the other currencies.', 'flx-donate' ) ),
+				'ext'      => array( '[FlxDonationTypeLabelInput!]', __( 'Values of the option fields other plugins add; left out = the saved values are kept.', 'flx-donate' ) ),
 			)
 		),
 	)
@@ -377,8 +409,8 @@ function flxb_gql_type_save_fields( array $in ): array {
 	};
 	$options = array();
 	foreach ( is_array( $in['options'] ?? null ) ? $in['options'] : array() as $o ) {
-		$o         = flxb_gql_args( is_array( $o ) ? $o : array() );
-		$options[] = array(
+		$o   = flxb_gql_args( is_array( $o ) ? $o : array() );
+		$row = array(
 			'key'       => flxb_gql_str( $o['key'] ?? '' ),
 			'label'     => flxb_gql_str( $o['label'] ?? '' ),
 			'price'     => is_numeric( $o['price'] ?? null ) ? (float) $o['price'] : 0.0,
@@ -388,6 +420,15 @@ function flxb_gql_type_save_fields( array $in ): array {
 			'active'    => ! empty( $o['active'] ),
 			'prices'    => $amounts( $o['prices'] ?? null ),
 		);
+		if ( isset( $o['ext'] ) && is_array( $o['ext'] ) ) {
+			$ext = array();
+			foreach ( $o['ext'] as $e ) {
+				$e = flxb_gql_args( is_array( $e ) ? $e : array() );
+				$ext[ flxb_gql_str( $e['key'] ?? '' ) ] = flxb_gql_str( $e['value'] ?? '' );
+			}
+			$row['ext'] = $ext;
+		}
+		$options[] = $row;
 	}
 	$meta = array(
 		'subtitle'        => flxb_gql_str( $in['subtitle'] ?? '' ),
@@ -404,6 +445,14 @@ function flxb_gql_type_save_fields( array $in ): array {
 		if ( isset( $in[ $k ] ) ) {
 			$meta[ $k ] = flxb_gql_str( $in[ $k ] );
 		}
+	}
+	if ( isset( $in['ext'] ) && is_array( $in['ext'] ) ) {
+		$ext = array();
+		foreach ( $in['ext'] as $e ) {
+			$e = flxb_gql_args( is_array( $e ) ? $e : array() );
+			$ext[ flxb_gql_str( $e['key'] ?? '' ) ] = flxb_gql_str( $e['value'] ?? '' );
+		}
+		$meta['ext'] = $ext;
 	}
 	if ( isset( $in['trackLabels'] ) && is_array( $in['trackLabels'] ) ) {
 		$meta['labels'] = array();
@@ -454,6 +503,7 @@ flx_gql_mutation(
 				'allowFree'      => array( 'Boolean!', __( 'Free amount allowed.', 'flx-donate' ) ),
 				'minAmount'      => array( 'Float!', __( 'Minimum free amount.', 'flx-donate' ) ),
 				'minByCurrency'  => array( '[FlxDonationTypeAmountInput!]!', __( 'Minimum free amount in the other currencies.', 'flx-donate' ) ),
+				'ext'            => array( '[FlxDonationTypeLabelInput!]', __( 'Type-wide values of the option fields; left out = kept.', 'flx-donate' ) ),
 				'allowQuantity'  => array( 'Boolean!', __( 'Quantity allowed.', 'flx-donate' ) ),
 				'maxQuantity'    => array( 'Int!', __( 'Maximum quantity; 0 = no limit.', 'flx-donate' ) ),
 				'allowRecurring' => array( 'Boolean!', __( 'Recurring giving allowed.', 'flx-donate' ) ),

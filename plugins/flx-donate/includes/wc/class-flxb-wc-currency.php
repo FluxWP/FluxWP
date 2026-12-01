@@ -40,12 +40,40 @@ final class FLXB_WC_Currency {
 
 	/** Codes donors can choose from the settings form (labels with symbols). */
 	public static function known() {
-		return array(
+		$out = array(
 			'TRY' => __( 'Turkish lira (₺)', 'flx-donate' ),
 			'EUR' => __( 'Euro (€)', 'flx-donate' ),
 			'USD' => __( 'US dollar ($)', 'flx-donate' ),
 			'GBP' => __( 'Pound sterling (£)', 'flx-donate' ),
 		);
+		/* 2.59: every WooCommerce currency can be added; the four above come first. */
+		if ( function_exists( 'get_woocommerce_currencies' ) ) {
+			foreach ( (array) get_woocommerce_currencies() as $code => $name ) {
+				$code = strtoupper( (string) $code );
+				if ( ! isset( $out[ $code ] ) && preg_match( '/^[A-Z]{3}$/', $code ) ) {
+					$out[ $code ] = (string) $name . ' (' . self::symbol( $code ) . ')';
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** 2.59: the symbol of a currency (WooCommerce's when it is loaded, else the code). */
+	public static function symbol( $code ) {
+		$code = strtoupper( (string) $code );
+		if ( function_exists( 'get_woocommerce_currency_symbol' ) ) {
+			$sym = html_entity_decode( (string) get_woocommerce_currency_symbol( $code ), ENT_QUOTES, 'UTF-8' );
+			if ( '' !== $sym ) {
+				return $sym;
+			}
+		}
+		$map = array(
+			'TRY' => '₺',
+			'EUR' => '€',
+			'USD' => '$',
+			'GBP' => '£',
+		);
+		return $map[ $code ] ?? $code;
 	}
 
 	/** Store currency (WooCommerce › Settings › General), never changed by the donor's choice. */

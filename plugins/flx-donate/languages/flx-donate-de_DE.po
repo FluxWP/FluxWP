@@ -6388,3 +6388,6 @@ msgid "Proxy of %d item"
 msgid_plural "Proxy of %d items"
 msgstr[0] "Vollmacht für %d Eintrag"
 msgstr[1] "Vollmacht für %d Einträge"
+
+msgid "Add another currency"
+msgstr "Weitere Währung hinzufügen"

@@ -169,14 +169,30 @@ class FLXB_WC_Admin {
 		echo '</select></div>';
 		$base = FLXB_WC_Currency::base();
 		echo '<fieldset class="flxb-field"><legend class="flxb-label">' . esc_html__( 'Currencies donors can choose', 'flx-donate' ) . '</legend><div class="flxb-checks">';
-		foreach ( FLXB_WC_Currency::known() as $code => $label ) {
+		$known  = FLXB_WC_Currency::known();
+		$common = array( 'TRY', 'EUR', 'USD', 'GBP' );
+		$more   = array();
+		foreach ( $known as $code => $label ) {
 			if ( $code === $base ) {
 				echo '<label class="flxb-check"><input type="checkbox" checked disabled> ' . esc_html( $label ) . ' <span class="flxb-muted">' . esc_html__( '(store currency)', 'flx-donate' ) . '</span></label>';
 				continue;
 			}
-			echo self::box( 'currencies[]', in_array( $code, (array) $s['currencies'], true ), $label, $code ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$on = in_array( $code, (array) $s['currencies'], true );
+			if ( ! $on && ! in_array( $code, $common, true ) ) {
+				$more[ $code ] = $label; // 2.59: the other WooCommerce currencies are added from the list below
+				continue;
+			}
+			echo self::box( 'currencies[]', $on, $label, $code ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-		echo '</div><p class="flxb-help">' . esc_html__( 'With more than one, donors pick the currency (shortcode [flx_bagis_para_birimi] or the theme). There are no exchange rates: set each option\'s price per currency on the donation type; options without a price in a currency are not offered in it. Check that your payment methods take these currencies.', 'flx-donate' ) . '</p></fieldset>';
+		echo '</div>';
+		if ( $more ) {
+			echo '<label class="flxb-label" for="flxbwc-cur-add">' . esc_html__( 'Add another currency', 'flx-donate' ) . '</label><select id="flxbwc-cur-add" name="currencies[]"><option value="">' . esc_html__( '— Choose —', 'flx-donate' ) . '</option>';
+			foreach ( $more as $code => $label ) {
+				echo '<option value="' . esc_attr( $code ) . '">' . esc_html( $code . ' · ' . $label ) . '</option>';
+			}
+			echo '</select>';
+		}
+		echo '<p class="flxb-help">' . esc_html__( 'With more than one, donors pick the currency (shortcode [flx_bagis_para_birimi] or the theme). There are no exchange rates: set each option\'s price per currency on the donation type; options without a price in a currency are not offered in it. Check that your payment methods take these currencies.', 'flx-donate' ) . '</p></fieldset>';
 		echo '<div class="flxb-field">' . self::check( 'simple_address', (bool) $s['simple_address'], __( 'Do not ask for an address at the checkout when the cart holds only donations', 'flx-donate' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<div class="flxb-field"><label for="flxbwc-support">' . esc_html__( 'Support WhatsApp number', 'flx-donate' ) . '</label><input type="tel" id="flxbwc-support" name="support_wa" value="' . esc_attr( $s['support_wa'] ) . '" placeholder="+90 530 000 00 00"><p class="flxb-help">' . esc_html__( 'Shown at the checkout and with the bank transfer details as "Any trouble? Write to us on WhatsApp". Leave empty to hide.', 'flx-donate' ) . '</p></div>';
 		echo '<div class="flxb-field"><label for="page_id">' . esc_html__( 'Donation page', 'flx-donate' ) . '</label>';

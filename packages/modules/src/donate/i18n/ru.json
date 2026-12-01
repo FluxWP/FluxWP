@@ -570,5 +570,7 @@
   "Title is required.": "Укажите название.",
   "e.g. Sheep or goat": "напр. Овца или коза",
   "Raised": "Собрано",
-  "No donation types in this view": "В этом представлении нет видов пожертвований"
+  "No donation types in this view": "В этом представлении нет видов пожертвований",
+  "Every option uses this unless you choose another one in its details.": "Каждый вариант использует это, если в его деталях не выбрано другое.",
+  "As the type: %s": "Как у вида: %s"
 }

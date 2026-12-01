@@ -3677,5 +3677,6 @@ return array(
   'The proxy is recorded on %d donation.' . chr(0) . 'The proxy is recorded on %d donations.' => 'سُجّل التوكيل على %d تبرعات.' . chr(0) . 'سُجّل التوكيل على %d تبرعات.' . chr(0) . 'سُجّل التوكيل على %d تبرعات.' . chr(0) . 'سُجّل التوكيل على %d تبرعات.' . chr(0) . 'سُجّل التوكيل على %d تبرعات.' . chr(0) . 'سُجّل التوكيل على %d تبرعات.',
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.' . chr(0) . '%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.' . chr(0) . '%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.' . chr(0) . '%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.' . chr(0) . '%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.' . chr(0) . '%d سجلات بلا توكيل: تبقى مكانها حتى يُسجَّل التوكيل.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => 'توكيل %d سجلات' . chr(0) . 'توكيل %d سجلات' . chr(0) . 'توكيل %d سجلات' . chr(0) . 'توكيل %d سجلات' . chr(0) . 'توكيل %d سجلات' . chr(0) . 'توكيل %d سجلات',
+  'Add another currency' => 'إضافة عملة أخرى',
  ),
 );

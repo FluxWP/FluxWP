@@ -563,5 +563,7 @@
   "Title is required.": "O título é obrigatório.",
   "e.g. Sheep or goat": "ex.: Ovelha ou cabra",
   "Raised": "Arrecadado",
-  "No donation types in this view": "Nenhum tipo de doação nesta visualização"
+  "No donation types in this view": "Nenhum tipo de doação nesta visualização",
+  "Every option uses this unless you choose another one in its details.": "Cada opção usa isto, a menos que você escolha outro nos detalhes dela.",
+  "As the type: %s": "Como o tipo: %s"
 }

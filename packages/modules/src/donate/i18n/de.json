@@ -561,5 +561,7 @@
   "Title is required.": "Titel ist erforderlich.",
   "e.g. Sheep or goat": "z. B. Schaf oder Ziege",
   "Raised": "Gesammelt",
-  "No donation types in this view": "Keine Spendenarten in dieser Ansicht"
+  "No donation types in this view": "Keine Spendenarten in dieser Ansicht",
+  "Every option uses this unless you choose another one in its details.": "Jede Option verwendet dies, sofern in ihren Details nichts anderes gewählt ist.",
+  "As the type: %s": "Wie beim Typ: %s"
 }

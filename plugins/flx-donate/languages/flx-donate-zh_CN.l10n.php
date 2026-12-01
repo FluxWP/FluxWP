@@ -3679,5 +3679,6 @@ return array(
   'The proxy is recorded on %d donation.' . chr(0) . 'The proxy is recorded on %d donations.' => '已为 %d 笔捐赠记录委托。',
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d 条记录尚无委托：记录委托前保持原位。',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => '%d 条记录的委托',
+  'Add another currency' => '添加其他货币',
  ),
 );
