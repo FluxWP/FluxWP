@@ -1016,7 +1016,8 @@ html.flxa-dark .flxdn .flxdn-pill--failed { background: #3B1E1E; color: #FCA5A5;
 .flxdn-bfilters select, .flxdn-bfilters input[type="search"] { min-height: 38px; border: 1px solid var(--flxdn-line); border-radius: 10px; background: var(--flxdn-surface); color: var(--flxdn-ink); padding: 6px 10px; font: inherit; }
 .flxdn-bfilters__search { position: relative; flex: 1 1 260px; max-width: 420px; display: flex; align-items: center; }
 .flxdn-bfilters__search .flxdn-ico { position: absolute; left: 10px; color: var(--flxdn-muted); pointer-events: none; }
-.flxdn-bfilters .flxdn-bfilters__search input { width: 100%; padding-left: 32px; }
+/* flx-admin sets padding-left on #wpbody-content inputs (ID selector), so the icon gap needs !important. */
+.flxdn-bfilters .flxdn-bfilters__search input[type="search"] { width: 100%; padding-left: 34px !important; padding-inline-start: 34px !important; }
 .flxdn-bfilters .chk { margin-left: auto; }
 .flxdn-bcols { display: flex; gap: 12px; overflow: hidden; align-items: stretch; height: 100%; min-height: 0; }
 .flxdn-bcol { display: flex; flex-direction: column; min-height: 0; background: var(--flxdn-soft); border: 1px solid var(--flxdn-grid); border-radius: var(--flxdn-radius); padding: 10px; transition: background .12s, border-color .12s; }
