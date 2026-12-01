@@ -35,6 +35,8 @@ export interface ListBarProps {
   moreActive?: number;
   /** Herhangi bir filtre doluysa "Temizle" bağlantısı. */
   onClear?: () => void;
+  /** Arama kutusunun sol üstündeki küçük başlık. Varsayılan: kutunun aria-label'ı ("Ara"); false başlıksız. */
+  searchLabel?: string | false;
   /** Enter ile arama. */
   onSubmit?: () => void;
   className?: string;
@@ -42,8 +44,9 @@ export interface ListBarProps {
   children?: ReactNode;
 }
 
-export function ListBar({ id, search, primary, more, moreActive = 0, onClear, onSubmit, className, children }: ListBarProps) {
+export function ListBar({ id, search, primary, more, moreActive = 0, onClear, onSubmit, className, children, searchLabel }: ListBarProps) {
   const s = str();
+  const label = searchLabel === false ? '' : searchLabel || (isValidElement(search) ? String((search as ReactElement<{ 'aria-label'?: string }>).props['aria-label'] ?? '') : '');
   const [open, setOpen] = useState(() => store(id) === '1');
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -64,7 +67,13 @@ export function ListBar({ id, search, primary, more, moreActive = 0, onClear, on
   return (
     <form className={'flxa-list' + (className ? ' ' + className : '')} onSubmit={submit} role="search">
       <div className="flxa-list__top">
-        {isValidElement(search) ? (
+        {isValidElement(search) && label ? (
+          // Filtrelerdeki "Göster / Sırala" gibi aramanın da sol üstünde küçük başlığı olur; kutu satırı doldurur.
+          <label className="flxa-list__search flxa-list__field">
+            <span>{label}</span>
+            {search}
+          </label>
+        ) : isValidElement(search) ? (
           // Classic list.js puts the class on the search box itself, so it grows to fill the row.
           cloneElement(search as ReactElement<{ className?: string }>, {
             className: 'flxa-list__search' + ((search as ReactElement<{ className?: string }>).props.className ? ' ' + (search as ReactElement<{ className?: string }>).props.className : ''),

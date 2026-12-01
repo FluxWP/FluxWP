@@ -1,5 +1,9 @@
 # @fluxwp/ui
 
+## 0.11.0
+- `Select`: ortak aranabilir açılır liste (tarayıcının `<select>`'i yerine). `options` `{ value, label, group?, hint?, disabled? }`; `group` aynı başlık altında toplar. Arama kutusu 8'den çok seçenekte kendiliğinden (`search`), büyük/küçük harf ve aksan fark etmez, grup adı eşleşirse grubun tamamı görünür. Liste portal ile açılır, ekranda yer varsa aşağı yoksa yukarı, en çok 380 px ve kaydırılır; telefonda (600 px ve altı) alttan açılan pencere, başlığı select'in etiketi; klavye (oklar, Enter, Esc, Home/End, harf), dokunmatik, koyu tema. Tetikleyici sarmalayıcısız gerçek `<select>` olduğu için ekranın select stilini, `name`/`required` ve fieldset disabled'ı aynen alır. Stil `select.css` (styles.css içinde).
+- `ListBar`: arama kutusunun sol üstünde küçük başlık (varsayılan kutunun `aria-label`'ı; `searchLabel` ile değişir, `false` kapatır). Arama, select ve tarih alanları aynı yükseklikte (`--flux-control-h`).
+
 ## 0.10.0
 - `Screen`: yeni `tabsEnd`; `Tabs`: yeni `end`. Sekme satırının sağ ucuna düğme (ör. "+ Yeni kişi") konur (`flx-tabs__end`).
 

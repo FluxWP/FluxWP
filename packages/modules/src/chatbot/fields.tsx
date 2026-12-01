@@ -1,5 +1,6 @@
 // Form controls of the Chatbot settings screen.
 import type { ReactNode } from 'react';
+import { Select as UiSelect } from '@fluxwp/ui';
 
 export type Tr = (source: string, ...args: (string | number)[]) => string;
 
@@ -42,13 +43,7 @@ export function Select<V extends string>({ label, help, value, options, onChange
   return (
     <label className="flxcb-field">
       <span>{label}</span>
-      <select value={value ?? options[0]?.[0] ?? ''} onChange={(e) => onChange(e.target.value as V)}>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
+      <UiSelect value={value ?? options[0]?.[0] ?? ''} onChange={(v) => onChange(v as V)} options={options.map(([v, l]) => ({ value: v, label: l }))} />
       {help && <small>{help}</small>}
     </label>
   );
