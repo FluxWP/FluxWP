@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.7.4
+- Paketler ekranı her girişte "Kontrol ediliyor…" ile boş açılıyordu: sayfa tabloyu sunucuda hazır basmayı yavaş sunucularda bırakıyordu (süre payı ilk sorgudaki şema kurulumuyla doluyordu). Tablo artık her zaman sayfayla birlikte gelir; gelmezse yer tutucu satırlar görünür. Güncelleme kontrolü tablo açıldıktan sonra başlar, tablo isteğini bekletmez.
+
 ## 1.7.3
 - "Sign in with FluxWP" ile bağlanırken fluxwp.com onay sayfası artık sitenin dilinde açılır (bağlantıya `lang` eklenir; yoksa fluxwp.com tarayıcı diline bakar).
 

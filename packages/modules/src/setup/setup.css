@@ -21,6 +21,9 @@
 .flxk-row.is-update{box-shadow:inset 3px 0 0 var(--flux-warning)}
 .flxk-row.is-sel{background:color-mix(in srgb,var(--flxk-ac) 9%,transparent)}
 .flxk-empty{padding:18px 14px!important}
+.flxk-skel td{padding:14px}
+.flxk-skel span{display:block;height:14px;border-radius:4px;background:var(--flxk-bd);opacity:.5;animation:flxk-pulse 1.2s ease-in-out infinite}
+@keyframes flxk-pulse{50%{opacity:.2}}
 .flxk-pkg{display:flex;align-items:center;gap:12px}
 .flxk-pkg img,.flxk-pkg__ph{width:40px;height:40px;border-radius:9px;flex:none;object-fit:cover}
 .flxk-pkg__ph{display:inline-flex;align-items:center;justify-content:center;background:hsl(var(--flxk-h,220) 55% 92%);color:hsl(var(--flxk-h,220) 45% 34%);font-size:17px;font-weight:600;text-transform:uppercase}
