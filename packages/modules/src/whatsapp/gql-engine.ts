@@ -6,7 +6,7 @@ import {
   type ApiClient, type FlxcBootstrap, type FlxcChat, type FlxcChatPatch, type FlxcConnection,
   type FlxcDeleteScope, type FlxcDir, type FlxcFilter, type FlxcMessage, type FlxcMsgType, type FlxcSection, type FlxcSendArgs, type FlxcStatus, type FlxcSync,
 } from '@fluxwp/core';
-import { createGraphQLClient, FlxGraphQLError, type GraphQLClient } from '@fluxwp/graphql';
+import { createGraphQLClient, flxStoreGet, flxStoreKey, FlxGraphQLError, type GraphQLClient, type ResultOf } from '@fluxwp/graphql';
 import {
   FlxChatBotSet, FlxChatCheckNumber, FlxChatCreate, FlxChatInbox, FlxChatLinkPreview, FlxChatList, FlxChatMarkRead,
   FlxChatMessageDelete, FlxChatMessageReact, FlxChatMessageRetry, FlxChatMessages, FlxChatMessageSend, FlxChatOpen,
@@ -137,6 +137,8 @@ export class WaEngine {
   private unvis: (() => void) | null = null;
   private unrt: (() => void)[] = [];
   private again = false;
+  /** Date.now() of the preloaded copy the screen opened with; 0 = none. */
+  private seeded = 0;
 
   constructor(private o: EngineOptions) {
     this.ports = o.ports ?? browserPorts();
@@ -183,6 +185,7 @@ export class WaEngine {
         return { text: r.flxChatSuggest?.text ?? '' };
       },
     };
+    this.seed();
   }
 
   get s() {
@@ -211,27 +214,80 @@ export class WaEngine {
       this.schedule(150);
       this.markRead();
     });
-    try {
-      const r = await this.gql.request(FlxChatInbox, {});
-      const b = r.flxChatInbox;
-      const boot: FlxcBootstrap = {
-        me: { id: b.me.databaseId, name: b.me.name, manage: b.me.manage },
-        agents: b.agents.map((a) => ({ id: a.databaseId, name: a.name })),
-        labels: b.labels.map((l) => ({ id: l.id, name: l.name, color: l.color })),
-        connections: b.connections.map(connOf),
-        replies: b.replies.map((q) => ({ id: q.databaseId, shortcut: q.shortcut, title: q.title, body: q.body, category: q.category, uses: q.uses })),
-        unread: b.unread, ai: b.ai ? { id: 'ai', label: b.ai, auto: false } : null, bot: b.bot, records: {}, rev: num(b.rev),
-        staff: b.staff.map((a) => ({ id: a.databaseId, name: a.name })), chips: b.chips,
-      };
-      this.since = b.rev;
-      this.set({ boot, rev: boot.rev, conns: boot.connections, unread: b.unread });
-      this.o.onUnreadChange?.(b.unread);
-      await this.loadChats();
-    } catch (e) {
-      this.set({ bootError: (e as Error).message, listLoading: false });
-      return;
+    // First paint: the page preloaded the inbox and the first page of the list (flx-chat admin.php, Flux
+    // GraphQL screen shell), so the screen opened full. Only refresh when that copy is old.
+    if (this.seeded) {
+      if (Date.now() - this.seeded > 15_000) void this.refresh().catch(() => undefined);
+    } else {
+      try {
+        await this.refresh();
+      } catch (e) {
+        this.set({ bootError: (e as Error).message, listLoading: false });
+        return;
+      }
     }
     this.schedule(this.interval());
+  }
+
+  /** Inbox and the first page of the list, in parallel. */
+  private async refresh() {
+    const req = ++this.listReq;
+    const [r, l] = await Promise.all([this.gql.request(FlxChatInbox, {}), this.gql.request(FlxChatList, this.listVars(false))]);
+    this.applyInbox(r);
+    if (req === this.listReq) this.applyList(l, false);
+  }
+
+  /** Reads what the page preloaded (page-wide store); true when both the inbox and the list were there. */
+  private seed(): boolean {
+    const inbox = flxStoreGet(flxStoreKey(FlxChatInbox.id, {}));
+    const list = flxStoreGet(flxStoreKey(FlxChatList.id, this.listVars(false)));
+    if (!inbox || !list) return false;
+    try {
+      this.applyInbox(inbox.data as ResultOf<typeof FlxChatInbox>);
+      this.applyList(list.data as ResultOf<typeof FlxChatList>, false);
+    } catch {
+      return false;
+    }
+    this.seeded = Math.min(inbox.at, list.at) || 1;
+    return true;
+  }
+
+  private applyInbox(r: ResultOf<typeof FlxChatInbox>) {
+    const b = r.flxChatInbox;
+    const boot: FlxcBootstrap = {
+      me: { id: b.me.databaseId, name: b.me.name, manage: b.me.manage },
+      agents: b.agents.map((a) => ({ id: a.databaseId, name: a.name })),
+      labels: b.labels.map((l) => ({ id: l.id, name: l.name, color: l.color })),
+      connections: b.connections.map(connOf),
+      replies: b.replies.map((q) => ({ id: q.databaseId, shortcut: q.shortcut, title: q.title, body: q.body, category: q.category, uses: q.uses })),
+      unread: b.unread, ai: b.ai ? { id: 'ai', label: b.ai, auto: false } : null, bot: b.bot, records: {}, rev: num(b.rev),
+      staff: b.staff.map((a) => ({ id: a.databaseId, name: a.name })), chips: b.chips,
+    };
+    // Never move the sync point back (a background refresh may answer after a sync).
+    if (num(b.rev) > num(this.since)) this.since = b.rev;
+    this.set({ boot, rev: Math.max(boot.rev, this.s.rev), conns: boot.connections, unread: b.unread });
+    this.o.onUnreadChange?.(b.unread);
+  }
+
+  /** Variables of the list query. Empty ones are left out, so the key matches the server's preload. */
+  private listVars(more: boolean) {
+    const { filter, q, label, channel } = this.s;
+    return {
+      filter: FILTERS[filter], first: PAGE,
+      ...(q ? { search: q } : {}), ...(label ? { label } : {}), ...(channel ? { channel } : {}),
+      ...(more && this.listCursor ? { after: this.listCursor } : {}),
+    };
+  }
+
+  private applyList(r: ResultOf<typeof FlxChatList>, more: boolean) {
+    const nodes = r.flxChats.nodes ?? [];
+    this.listCursor = r.flxChats.pageInfo.endCursor ?? null;
+    this.set((s) => {
+      const chats = { ...s.chats };
+      for (const c of nodes) chats[c.databaseId] = chatOf(c);
+      const ids = nodes.map((c) => c.databaseId);
+      return { chats, order: more ? [...s.order, ...ids.filter((id) => !s.order.includes(id))] : ids, listMore: r.flxChats.pageInfo.hasNextPage, listLoading: false };
+    });
   }
 
   stop() {
@@ -245,22 +301,12 @@ export class WaEngine {
 
   async loadChats(more = false) {
     const req = ++this.listReq;
-    const { filter, q, label, channel } = this.s;
+    const vars = this.listVars(more);
     this.set({ listLoading: true });
     try {
-      const r = await this.gql.request(FlxChatList, {
-        filter: FILTERS[filter], search: q || null, label: label || null, channel: channel || null,
-        first: PAGE, after: more ? this.listCursor : null,
-      });
+      const r = await this.gql.request(FlxChatList, vars);
       if (req !== this.listReq) return;
-      const nodes = r.flxChats.nodes ?? [];
-      this.listCursor = r.flxChats.pageInfo.endCursor ?? null;
-      this.set((s) => {
-        const chats = { ...s.chats };
-        for (const c of nodes) chats[c.databaseId] = chatOf(c);
-        const ids = nodes.map((c) => c.databaseId);
-        return { chats, order: more ? [...s.order, ...ids.filter((id) => !s.order.includes(id))] : ids, listMore: r.flxChats.pageInfo.hasNextPage, listLoading: false };
-      });
+      this.applyList(r, more);
     } catch {
       if (req === this.listReq) this.set({ listLoading: false });
     }
