@@ -51,7 +51,11 @@ final class FLXB_Page_Track {
 			FLXB_Admin::deny();
 		}
 		check_admin_referer( 'flxb_track_file_upload_' . $id );
+		$wants_json = false !== strpos( (string) ( $_SERVER['HTTP_ACCEPT'] ?? '' ), 'application/json' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		if ( empty( $_FILES['file']['tmp_name'] ) ) {
+			if ( $wants_json ) {
+				wp_send_json_error( array( 'message' => __( 'Choose a file.', 'flx-donate' ) ), 400 );
+			}
 			self::back_item( $id, array( 'error', __( 'Choose a file.', 'flx-donate' ) ) );
 		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -59,6 +63,12 @@ final class FLXB_Page_Track {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$att = media_handle_upload( 'file', 0 ); // WordPress checks the file type against the allowed list
 		$r   = is_wp_error( $att ) ? $att : FLXB_Track::add_file( $id, $att );
+		if ( $wants_json ) {
+			if ( is_wp_error( $r ) ) {
+				wp_send_json_error( array( 'message' => $r->get_error_message() ), 400 );
+			}
+			wp_send_json_success( array( 'message' => __( 'File added.', 'flx-donate' ), 'att' => (int) $att ) );
+		}
 		self::back_item( $id, is_wp_error( $r ) ? array( 'error', $r->get_error_message() ) : array( 'saved', __( 'File added.', 'flx-donate' ) ) );
 	}
 }

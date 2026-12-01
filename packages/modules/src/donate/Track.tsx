@@ -593,6 +593,10 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   const [assign, setAssign] = useState({ place: '', note: '' });
   const [note, setNote] = useState('');
   const [ask, setAsk] = useState<{ text: string; run: () => void; danger: boolean } | null>(null);
+  const [previewFile, setPreviewFile] = useState<It['files'][number] | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileIn = useRef<HTMLInputElement>(null);
   useEffect(() => setV({ name: it.beneficiary, phone: it.phone, targetDate: it.targetDate }), [it.beneficiary, it.phone, it.targetDate]);
 
   const reload = () => {
@@ -622,8 +626,40 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   });
   const send = useFlxMutation(FlxDonationTrackFileSend, { onSuccess: (r) => void after(r.flxDonationTrackFileSend), onError: fail });
   const remove = useFlxMutation(FlxDonationTrackFileRemove, { onSuccess: (r) => void after(r.flxDonationTrackFileRemove), onError: fail });
-  const pending = apply.isPending || edit.isPending || addNote.isPending || send.isPending || remove.isPending;
+  const pending = apply.isPending || edit.isPending || addNote.isPending || send.isPending || remove.isPending || uploading;
   const step = (s: string, extra: { place?: string; note?: string } = {}) => apply.mutate({ input: { ids: [it.databaseId], step: s, place: extra.place ?? '', note: extra.note ?? '' } });
+
+  const uploadFiles = async (list: FileList | File[]) => {
+    const files = Array.from(list);
+    if (!files.length || !it.uploadUrl || uploading) return;
+    setUploading(true);
+    try {
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('action', 'flxb_track_file_upload');
+        fd.append('id', String(it.databaseId));
+        fd.append('_wpnonce', it.uploadNonce);
+        fd.append('file', file);
+        const res = await fetch(it.uploadUrl, {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+        const json = (await res.json().catch(() => null)) as { success?: boolean; data?: { message?: string } } | null;
+        if (!res.ok || (json && json.success === false)) {
+          throw new Error(json?.data?.message || t('The action could not be completed.'));
+        }
+      }
+      told({ kind: 'ok', text: t('File added.') });
+      reload();
+    } catch (e) {
+      fail(e instanceof Error ? e : new Error(String(e)));
+    } finally {
+      setUploading(false);
+      if (fileIn.current) fileIn.current.value = '';
+    }
+  };
 
   return (
     <div className={busy ? 'is-busy' : undefined}>
@@ -646,67 +682,51 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
         </div>
       ) : null}
 
-      <div className="flxdn-grid flxdn-grid--1-1">
-        <section className="flxdn-card">
-          <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{it.itemLabel}</h2>
-            <Pill tone={it.tone}>{it.status}</Pill>
-          </div>
-          <Dl rows={it.details} />
-          {can ? (
-            <form
-              className="flxdn-form flxdn-kform"
-              onSubmit={(e) => {
-                e.preventDefault();
-                edit.mutate({ input: { id: it.databaseId, ...v } });
-              }}
-            >
-              <div className="flxdn-fields-2">
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-kn">{t('On behalf of')}</label>
-                  <input id="flxdn-kn" type="text" maxLength={190} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
-                </div>
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-kp">{t('Owner phone')}</label>
-                  <input id="flxdn-kp" type="tel" maxLength={32} value={v.phone} placeholder={t('Empty = donor phone')} onChange={(e) => setV({ ...v, phone: e.target.value })} />
-                </div>
+      {/* Card 1: compact main record + inline status & partner controls */}
+      <section className="flxdn-card">
+        <div className="flxdn-card__head">
+          <h2 className="flxdn-card__title">{it.itemLabel}</h2>
+          <Pill tone={it.tone}>{it.status}</Pill>
+        </div>
+        <Dl rows={it.details} />
+        {can ? (
+          <form
+            className="flxdn-form flxdn-kform"
+            onSubmit={(e) => {
+              e.preventDefault();
+              edit.mutate({ input: { id: it.databaseId, ...v } });
+            }}
+          >
+            <div className="flxdn-fields-2">
+              <div className="flxdn-field">
+                <label htmlFor="flxdn-kn">{t('On behalf of')}</label>
+                <input id="flxdn-kn" type="text" maxLength={190} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
               </div>
               <div className="flxdn-field">
-                <label htmlFor="flxdn-kt">{t('Target date')}</label>
-                <DatePicker id="flxdn-kt" value={v.targetDate} onChange={(x: string) => setV({ ...v, targetDate: x })} />
+                <label htmlFor="flxdn-kp">{t('Owner phone')}</label>
+                <input id="flxdn-kp" type="tel" maxLength={32} value={v.phone} placeholder={t('Empty = donor phone')} onChange={(e) => setV({ ...v, phone: e.target.value })} />
               </div>
-              <div className="flxdn-formactions">
-                <button type="submit" className="flxdn-btn flxdn-btn--sm" disabled={pending}>
-                  {t('Save')}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <dl className="flxdn-dl">
-              <dt>{t('On behalf of')}</dt>
-              <dd>{it.beneficiary}</dd>
-            </dl>
-          )}
-        </section>
-
-        <section className="flxdn-card">
-          <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{t('Donation and payment')}</h2>
-            {it.donationStatus ? <Pill tone={it.donationTone}>{it.donationStatus}</Pill> : null}
-          </div>
-          <Dl rows={it.payment} />
-          {it.unpaid ? (
-            <p className="flxdn-notice flxdn-notice--warn">{t('Payment not received yet.')}</p>
-          ) : null}
-        </section>
-      </div>
-
-      <div className="flxdn-grid flxdn-grid--1-1">
-        {can ? (
-          <section className="flxdn-card">
-            <div className="flxdn-card__head">
-              <h2 className="flxdn-card__title">{t('Status')}</h2>
             </div>
+            <div className="flxdn-field">
+              <label htmlFor="flxdn-kt">{t('Target date')}</label>
+              <DatePicker id="flxdn-kt" value={v.targetDate} onChange={(x: string) => setV({ ...v, targetDate: x })} />
+            </div>
+            <div className="flxdn-formactions">
+              <button type="submit" className="flxdn-btn flxdn-btn--sm" disabled={pending}>
+                {t('Save')}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <dl className="flxdn-dl">
+            <dt>{t('On behalf of')}</dt>
+            <dd>{it.beneficiary}</dd>
+          </dl>
+        )}
+
+        {can ? (
+          <div className="flxdn-ksub">
+            <h3 className="flxdn-ksub__title">{t('Status')}</h3>
             {it.canAssign ? (
               <form
                 className="flxdn-form flxdn-kform"
@@ -715,126 +735,185 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
                   step('assign', assign);
                 }}
               >
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-kpl">{it.assignLabel}</label>
-                  <select id="flxdn-kpl" value={assign.place} onChange={(e) => setAssign({ ...assign, place: e.target.value })}>
-                    <option value="">— {it.partnerLabel} —</option>
-                    {it.places.map((x) => (
-                      <option key={x.value} value={x.value}>
-                        {x.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-kan">{t('Note')}</label>
-                  <input id="flxdn-kan" type="text" maxLength={300} value={assign.note} onChange={(e) => setAssign({ ...assign, note: e.target.value })} />
+                <div className="flxdn-fields-2">
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-kpl">{it.assignLabel}</label>
+                    <select id="flxdn-kpl" value={assign.place} onChange={(e) => setAssign({ ...assign, place: e.target.value })}>
+                      <option value="">— {it.partnerLabel} —</option>
+                      {it.places.map((x) => (
+                        <option key={x.value} value={x.value}>
+                          {x.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-kan">{t('Note')}</label>
+                    <input id="flxdn-kan" type="text" maxLength={300} value={assign.note} onChange={(e) => setAssign({ ...assign, note: e.target.value })} />
+                  </div>
                 </div>
                 <div className="flxdn-formactions">
-                  <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={pending}>
+                  <button type="submit" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" disabled={pending}>
                     {it.assignLabel}
                   </button>
                 </div>
               </form>
             ) : null}
-            <div className="flxdn-kbtns">
-              {it.actions.map((a) => (
-                <button
-                  key={a.step}
-                  type="button"
-                  className={'flxdn-btn' + (a.tone === 'primary' ? ' flxdn-btn--primary' : a.tone === 'danger' ? ' flxdn-btn--danger' : '')}
-                  disabled={pending}
-                  onClick={() => (a.confirm ? setAsk({ text: a.confirm, run: () => step(a.step), danger: a.tone === 'danger' }) : step(a.step))}
-                >
-                  {a.label}
-                </button>
-              ))}
-            </div>
+            {it.actions.length ? (
+              <div className="flxdn-kbtns">
+                {it.actions.map((a) => (
+                  <button
+                    key={a.step}
+                    type="button"
+                    className={'flxdn-btn flxdn-btn--sm' + (a.tone === 'primary' ? ' flxdn-btn--primary' : a.tone === 'danger' ? ' flxdn-btn--danger' : '')}
+                    disabled={pending}
+                    onClick={() => (a.confirm ? setAsk({ text: a.confirm, run: () => step(a.step), danger: a.tone === 'danger' }) : step(a.step))}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <form
-              className="flxdn-form"
+              className="flxdn-knote-inline"
               onSubmit={(e) => {
                 e.preventDefault();
                 addNote.mutate({ input: { id: it.databaseId, note } });
               }}
             >
-              <div className="flxdn-field">
-                <label htmlFor="flxdn-knote">{t('Add a note to the history')}</label>
-                <input id="flxdn-knote" type="text" maxLength={300} required value={note} onChange={(e) => setNote(e.target.value)} />
-              </div>
-              <div className="flxdn-formactions">
-                <button type="submit" className="flxdn-btn flxdn-btn--sm" disabled={pending}>
-                  {t('Add note')}
-                </button>
-              </div>
+              <input id="flxdn-knote" type="text" maxLength={300} required value={note} placeholder={t('Add a note to the history')} aria-label={t('Add a note to the history')} onChange={(e) => setNote(e.target.value)} />
+              <button type="submit" className="flxdn-btn flxdn-btn--sm" disabled={pending}>
+                {t('Add note')}
+              </button>
             </form>
-          </section>
-        ) : null}
-
-        <section className="flxdn-card">
-          <div className="flxdn-card__head">
-            <div>
-              <h2 className="flxdn-card__title">{it.filesLabel}</h2>
-              <p className="flxdn-card__hint">{it.filesHint}</p>
-            </div>
           </div>
-          {!it.files.length ? <p className="flxdn-muted">{t('No file yet.')}</p> : null}
-          {it.files.map((f) => (
-            <div key={f.att} className="flxdn-kvideo">
-              <Preview f={f} />
-              <div className="flxdn-kvideo__meta">
-                <span>{f.meta}</span>
-                {f.sent.map((s) => (
-                  <Pill key={s} tone="ok">
-                    {s}
-                  </Pill>
-                ))}
-                {can ? (
-                  <div className="flxdn-kbtns">
-                    {it.canSend ? (
+        ) : null}
+      </section>
+
+      {/* Card 2: Videos & files with clickable preview and drag-and-drop upload */}
+      <section className="flxdn-card flxdn-card--gap">
+        <div className="flxdn-card__head">
+          <div>
+            <h2 className="flxdn-card__title">{it.filesLabel}</h2>
+            <p className="flxdn-card__hint">{it.filesHint}</p>
+          </div>
+          {it.files.length ? <Pill tone="muted">{String(it.files.length)}</Pill> : null}
+        </div>
+        {it.files.length ? (
+          <div className="flxdn-kmedia-grid">
+            {it.files.map((f) => (
+              <div key={f.att} className="flxdn-kmedia-card">
+                <button
+                  type="button"
+                  className="flxdn-kmedia-thumb"
+                  onClick={() => setPreviewFile(f)}
+                  aria-label={t('Preview') + ': ' + f.name}
+                >
+                  <Thumb f={f} />
+                  <span className="flxdn-kmedia-badge">{f.kind === 'video' ? '▶' : f.kind === 'image' ? '🔍' : '📄'}</span>
+                </button>
+                <div className="flxdn-kmedia-body">
+                  <button type="button" className="flxdn-kmedia-name" onClick={() => setPreviewFile(f)}>
+                    {f.name || it.filesLabel}
+                  </button>
+                  <span className="flxdn-kmedia-meta">{f.meta}</span>
+                  {f.sent.length ? (
+                    <div className="flxdn-kmedia-pills">
+                      {f.sent.map((s) => (
+                        <Pill key={s} tone="ok">
+                          {s}
+                        </Pill>
+                      ))}
+                    </div>
+                  ) : null}
+                  {can ? (
+                    <div className="flxdn-kbtns">
+                      {it.canSend ? (
+                        <button
+                          type="button"
+                          className="flxdn-btn flxdn-btn--primary flxdn-btn--sm"
+                          disabled={pending}
+                          onClick={() => setAsk({ text: t('Send this file to %s over WhatsApp?', it.ownerPhone), run: () => send.mutate({ input: { id: it.databaseId, att: f.att } }), danger: false })}
+                        >
+                          {t('Send to owner')}
+                        </button>
+                      ) : null}
                       <button
                         type="button"
-                        className="flxdn-btn flxdn-btn--primary flxdn-btn--sm"
+                        className="flxdn-linkbtn flxdn-linkbtn--danger"
                         disabled={pending}
-                        onClick={() => setAsk({ text: t('Send this file to %s over WhatsApp?', it.ownerPhone), run: () => send.mutate({ input: { id: it.databaseId, att: f.att } }), danger: false })}
+                        onClick={() => setAsk({ text: t('Remove this file from the item? It stays in the media library.'), run: () => remove.mutate({ input: { id: it.databaseId, att: f.att } }), danger: true })}
                       >
-                        {t('Send to owner')}
+                        {t('Remove')}
                       </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      className="flxdn-linkbtn flxdn-linkbtn--danger"
-                      disabled={pending}
-                      onClick={() => setAsk({ text: t('Remove this file from the item? It stays in the media library.'), run: () => remove.mutate({ input: { id: it.databaseId, att: f.att } }), danger: true })}
-                    >
-                      {t('Remove')}
-                    </button>
-                  </div>
-                ) : null}
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          ))}
-          {can && it.sendHint ? <p className="flxdn-muted">{it.sendHint}</p> : null}
-          {can && it.uploadUrl && host.mode === 'wp' ? (
-            <form className="flxdn-form" method="post" action={it.uploadUrl} encType="multipart/form-data">
-              <input type="hidden" name="action" value="flxb_track_file_upload" />
-              <input type="hidden" name="id" value={it.databaseId} />
-              <input type="hidden" name="_wpnonce" value={it.uploadNonce} />
-              <div className="flxdn-field">
-                <label htmlFor="flxdn-kfile">{t('Upload a file')}</label>
-                <input id="flxdn-kfile" type="file" name="file" accept="video/*,image/*,audio/*,application/pdf" required />
-              </div>
-              <div className="flxdn-formactions">
-                <button type="submit" className="flxdn-btn">
-                  {t('Upload')}
-                </button>
-              </div>
-            </form>
-          ) : null}
-        </section>
-        {!can ? <div /> : null}
-      </div>
+            ))}
+          </div>
+        ) : (
+          <p className="flxdn-muted">{t('No file yet.')}</p>
+        )}
+        {can && it.sendHint ? <p className="flxdn-muted">{it.sendHint}</p> : null}
+        {can && it.uploadUrl && host.mode === 'wp' ? (
+          <div
+            className={'flxdn-dropzone' + (dragOver ? ' is-over' : '') + (uploading ? ' is-busy' : '')}
+            role="button"
+            tabIndex={0}
+            onClick={() => !uploading && fileIn.current?.click()}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && !uploading) {
+                e.preventDefault();
+                fileIn.current?.click();
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!dragOver) setDragOver(true);
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              if (e.dataTransfer.files?.length) void uploadFiles(e.dataTransfer.files);
+            }}
+          >
+            <input
+              ref={fileIn}
+              id="flxdn-kfile"
+              type="file"
+              multiple
+              hidden
+              accept="video/*,image/*,audio/*,application/pdf"
+              onChange={(e) => {
+                if (e.target.files?.length) void uploadFiles(e.target.files);
+              }}
+            />
+            <span className="flxdn-dropzone__ico" aria-hidden="true">
+              {uploading ? '⏳' : '⬆'}
+            </span>
+            <strong className="flxdn-dropzone__title">
+              {uploading ? t('Uploading...') : t('Drag & drop a file here or click to choose')}
+            </strong>
+            <span className="flxdn-dropzone__hint">{t('Video, photo, audio or PDF')}</span>
+          </div>
+        ) : null}
+      </section>
 
       {islands.includes('xtabs') ? <IslandNode id="xtabs" /> : null}
+
+      {/* Card 3: Donation & payment moved further down */}
+      <section className="flxdn-card flxdn-card--gap">
+        <div className="flxdn-card__head">
+          <h2 className="flxdn-card__title">{t('Donation and payment')}</h2>
+          {it.donationStatus ? <Pill tone={it.donationTone}>{it.donationStatus}</Pill> : null}
+        </div>
+        <Dl rows={it.payment} />
+        {it.unpaid ? <p className="flxdn-notice flxdn-notice--warn">{t('Payment not received yet.')}</p> : null}
+      </section>
 
       <section className="flxdn-card flxdn-card--gap">
         <div className="flxdn-card__head">
@@ -855,6 +934,22 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
         </ol>
       </section>
 
+      {previewFile ? (
+        <Modal title={previewFile.name || t('Preview')} onClose={() => setPreviewFile(null)}>
+          <div className="flxdn-kpreview">
+            <Preview f={previewFile} />
+          </div>
+          <div className="flxdn-actions">
+            <a className="flxdn-btn" href={previewFile.url} target="_blank" rel="noopener noreferrer">
+              {t('Open in new page')}
+            </a>
+            <button type="button" className="flxdn-btn flxdn-btn--primary" onClick={() => setPreviewFile(null)}>
+              {t('Close')}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+
       {ask ? (
         <Modal title={t('Are you sure?')} onClose={() => !pending && setAsk(null)}>
           <p>{ask.text}</p>
@@ -872,15 +967,21 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   );
 }
 
+function Thumb({ f }: { f: It['files'][number] }) {
+  if (f.kind === 'video') return <video preload="metadata" muted playsInline src={f.url} />;
+  if (f.kind === 'image') return <img src={f.url} alt="" loading="lazy" />;
+  return (
+    <span className="flxdn-kmedia-icon">
+      <Ico name="file" size={24} />
+    </span>
+  );
+}
+
 function Preview({ f }: { f: It['files'][number] }) {
-  if (f.kind === 'video') return <video controls preload="metadata" src={f.url} />;
-  if (f.kind === 'image')
-    return (
-      <a href={f.url} target="_blank" rel="noopener noreferrer">
-        <img src={f.url} alt="" loading="lazy" />
-      </a>
-    );
-  if (f.kind === 'audio') return <audio controls preload="metadata" src={f.url} />;
+  if (f.kind === 'video') return <video className="flxdn-kpreview-media" controls autoPlay playsInline src={f.url} />;
+  if (f.kind === 'image') return <img className="flxdn-kpreview-media" src={f.url} alt={f.name} />;
+  if (f.kind === 'audio') return <audio controls autoPlay src={f.url} style={{ width: '100%' }} />;
+  if (f.url && /\.pdf(\?|$)/i.test(f.url)) return <iframe className="flxdn-kpreview-frame" src={f.url} title={f.name} />;
   return (
     <a className="flxdn-kfile" href={f.url} target="_blank" rel="noopener noreferrer">
       <Ico name="file" /> {f.name}
