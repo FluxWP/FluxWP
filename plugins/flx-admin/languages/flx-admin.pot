@@ -562,6 +562,33 @@ msgstr ""
 msgid "Theme settings and presets"
 msgstr ""
 
+msgid "Preferences"
+msgstr ""
+
+msgid "Addresses"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Staff"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Member since"
+msgstr ""
+
+msgid "Profile sections"
+msgstr ""
+
+msgid "You"
+msgstr ""
+
 msgid "Admin dashboard"
 msgstr ""
 
