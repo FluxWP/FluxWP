@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useOverlay } from './overlay';
 import STR from './date-languages.json';
 
@@ -545,6 +546,7 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
   const [sheet, setSheet] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const wrap = useRef<HTMLSpanElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
   const s = strings(locale);
   const close = useCallback((refocus: boolean) => {
     setOpen(false);
@@ -554,7 +556,7 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
   useEffect(() => (open ? useOverlay.getState().pushOverlay() : undefined), [open]);
   const place = useCallback(() => {
     const b = btn.current;
-    const p = wrap.current?.querySelector<HTMLElement>('.flx-dp');
+    const p = pop.current?.querySelector<HTMLElement>('.flx-dp');
     if (!b || !p) return;
     const isSheet = window.innerWidth <= 600;
     setSheet(isSheet);
@@ -572,7 +574,8 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
   useEffect(() => {
     if (!open) return;
     const down = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) close(false);
+      const t = e.target as Node;
+      if (!wrap.current?.contains(t) && !pop.current?.contains(t)) close(false);
     };
     const re = () => place();
     document.addEventListener('mousedown', down, true);
@@ -587,6 +590,24 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
   const text = value ? formatDate(value, locale) : placeholder ?? s.pick;
   // Flux Admin (body.flxa) içinde klasik ekrandaki tarih düğmesiyle aynı görünüm: .flxa-date (beyaz zemin, ok).
   const flxa = typeof document !== 'undefined' && document.body.classList.contains('flxa');
+  const popup = open ? (
+    <div ref={pop}>
+      {sheet && <div className="flx-dp-shade" data-theme={themeOf(btn.current)} onMouseDown={() => close(false)} />}
+      <DateCalendar
+        {...rest}
+        locale={locale}
+        value={value}
+        sheet={sheet}
+        label={rest['aria-label']}
+        style={sheet ? undefined : pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
+        onPick={(v) => {
+          close(true);
+          if (v !== value) onChange(v);
+        }}
+        onCancel={() => close(true)}
+      />
+    </div>
+  ) : null;
   return (
     <span ref={wrap} className="flx-dt-wrap">
       <button
@@ -617,24 +638,7 @@ export function DatePicker({ value, onChange, placeholder, disabled, id, name, c
         )}
         <span className="flx-dt__val flxa-date-val">{text}</span>
       </button>
-      {open && (
-        <>
-          {sheet && <div className="flx-dp-shade" data-theme={themeOf(btn.current)} onMouseDown={() => close(false)} />}
-          <DateCalendar
-            {...rest}
-            locale={locale}
-            value={value}
-            sheet={sheet}
-            label={rest['aria-label']}
-            style={sheet ? undefined : pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
-            onPick={(v) => {
-              close(true);
-              if (v !== value) onChange(v);
-            }}
-            onCancel={() => close(true)}
-          />
-        </>
-      )}
+      {popup && typeof document !== 'undefined' ? createPortal(popup, document.body) : popup}
     </span>
   );
 }

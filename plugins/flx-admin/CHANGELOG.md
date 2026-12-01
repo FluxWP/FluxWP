@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.13
+- Gömülü Flux Donate ve UI bileşenleri güncellendi (kompakt takip kartı, sürükle-bırak video yükleme + ön izleme, yan panelde tarih seçici düzeltmesi).
+
 ## 1.11.12
 - Gömülü Flux Chat modülü güncellendi (web sohbetinde kişi kartı / vCard görünümü).
 
