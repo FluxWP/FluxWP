@@ -140,14 +140,16 @@ function Packages() {
     onError: fail,
   });
 
-  // The page checks for updates once by itself when the last check is not recent.
+  // The page checks for updates once by itself when the last check is not recent. It waits for the table: the check
+  // asks the update server and keeps a PHP worker busy for a while, and the table request must not queue behind it.
+  const tableReady = !rowsQ.isLoading;
   useEffect(() => {
-    if (!autoChecked.current && overview.data?.flxSetupOverview.autoCheck) {
+    if (!autoChecked.current && tableReady && overview.data?.flxSetupOverview.autoCheck) {
       autoChecked.current = true;
       autoRun.current = true;
       check.mutate({});
     }
-  }, [overview.data, check]);
+  }, [overview.data, check, tableReady]);
 
   const rows = useMemo(() => rowsQ.data ?? [], [rowsQ.data]);
   const byKey = useMemo(() => new Map(rows.map((r) => [r.key, r])), [rows]);
@@ -499,11 +501,17 @@ function Packages() {
                 onAuto={(on) => r.autoUpdate.type && r.autoUpdate.id && auto.mutate({ input: { type: r.autoUpdate.type, id: r.autoUpdate.id, on } })}
               />
             ))}
-            {!rows.length && !fluxMissing && (
+            {!rows.length && !fluxMissing && rowsQ.isLoading && [0, 1, 2, 3, 4, 5].map((i) => (
+              <tr key={i} className="flxk-skel" aria-hidden="true">
+                <td />
+                <td colSpan={5}><span /></td>
+              </tr>
+            ))}
+            {!rows.length && !fluxMissing && !rowsQ.isLoading && (
               <tr>
                 <td />
                 <td colSpan={5} className="flxk-muted flxk-empty">
-                  {rowsQ.isFetching && !rowsQ.data ? t('Checking…') : fluxMissing ? null : t('Nothing matches this filter.')}
+                  {t('Nothing matches this filter.')}
                 </td>
               </tr>
             )}

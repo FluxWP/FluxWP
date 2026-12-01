@@ -19,7 +19,8 @@
  *
  * More arguments: 'wrap_class' (class of the .wrap around an inline screen, for the package's own CSS),
  * 'start' (fixed start page), 'layout' ('inline' | 'full': covers wp-admin, always opens as a
- * page load), 'container_id' (id of the screen element when other code styles it), 'theme'
+ * page load), 'preload_budget' (seconds the screen's later preload queries may take after the first one, default 0.8),
+ * 'container_id' (id of the screen element when other code styles it), 'theme'
  * ('admin' follows Flux Admin, 'auto', 'light', 'dark'), 'theme_storage' (localStorage key of the screen's
  * own theme switch), 'scripts' (classic scripts the screen needs, loaded before it mounts), 'needs' (window
  * globals the screen needs; a page without them loads normally), 'enqueue' (callable run on the screen's own
@@ -74,24 +75,25 @@ function flx_admin_screen( string $page, array $args ): void {
 	}
 	$screens          = &flx_admin_screens();
 	$screens[ $page ] = array(
-		'module'        => $str( 'module' ),
-		'assets_dir'    => trailingslashit( $str( 'assets_dir' ) ),
-		'assets_url'    => trailingslashit( $str( 'assets_url' ) ),
-		'version'       => $str( 'version' ),
-		'enabled'       => $args['enabled'] ?? true,
-		'options'       => $args['options'] ?? null,
-		'start'         => $str( 'start' ),
-		'start_param'   => $str( 'start_param' ),
-		'layout'        => 'full' === $str( 'layout' ) ? 'full' : 'inline',
-		'theme'         => $str( 'theme', 'admin' ),
-		'theme_storage' => $str( 'theme_storage' ),
-		'preload'       => $args['preload'] ?? array(),
-		'needs'         => $args['needs'] ?? array(),
-		'scripts'       => $args['scripts'] ?? array(),
-		'enqueue'       => $args['enqueue'] ?? null,
-		'body_class'    => $str( 'body_class' ),
-		'container_id'  => $str( 'container_id' ),
-		'wrap_class'    => $str( 'wrap_class' ),
+		'module'         => $str( 'module' ),
+		'assets_dir'     => trailingslashit( $str( 'assets_dir' ) ),
+		'assets_url'     => trailingslashit( $str( 'assets_url' ) ),
+		'version'        => $str( 'version' ),
+		'enabled'        => $args['enabled'] ?? true,
+		'options'        => $args['options'] ?? null,
+		'start'          => $str( 'start' ),
+		'start_param'    => $str( 'start_param' ),
+		'layout'         => 'full' === $str( 'layout' ) ? 'full' : 'inline',
+		'theme'          => $str( 'theme', 'admin' ),
+		'theme_storage'  => $str( 'theme_storage' ),
+		'preload'        => $args['preload'] ?? array(),
+		'needs'          => $args['needs'] ?? array(),
+		'scripts'        => $args['scripts'] ?? array(),
+		'enqueue'        => $args['enqueue'] ?? null,
+		'body_class'     => $str( 'body_class' ),
+		'container_id'   => $str( 'container_id' ),
+		'wrap_class'     => $str( 'wrap_class' ),
+		'preload_budget' => isset( $args['preload_budget'] ) && is_numeric( $args['preload_budget'] ) ? max( 0.0, (float) $args['preload_budget'] ) : 0.0,
 	);
 }
 
@@ -726,7 +728,11 @@ function flx_admin_screen_render(): bool {
 	return true;
 }
 
-/** Seconds the page spends at most on preloading a screen's queries. */
+/**
+ * Seconds the page spends at most on a screen's preload queries after the first one (a screen can ask for more with
+ * 'preload_budget'). The first query always runs and its time is not counted: it also builds the GraphQL schema, which
+ * every screen pays once, and a later query skipped for that would be sent by the browser as a second request.
+ */
 const FLX_ADMIN_SCREEN_PRELOAD_BUDGET = 0.8;
 
 /**
@@ -741,10 +747,11 @@ function flx_admin_screen_print_preload( array $s, array $query ): void {
 	}
 	$docs    = flx_gql_persisted()['queries'];
 	$entries = array();
-	$t0      = microtime( true );
+	$t0      = null;
+	$budget  = (float) ( $s['preload_budget'] ?? 0 ) > 0 ? (float) $s['preload_budget'] : FLX_ADMIN_SCREEN_PRELOAD_BUDGET;
 	foreach ( flx_admin_screen_preload_items( $s, $query ) as $p ) {
 		// A slow query is left to the browser: the page itself must not wait long.
-		if ( microtime( true ) - $t0 > FLX_ADMIN_SCREEN_PRELOAD_BUDGET ) {
+		if ( null !== $t0 && microtime( true ) - $t0 > $budget ) {
 			break;
 		}
 		try {
@@ -762,6 +769,7 @@ function flx_admin_screen_print_preload( array $s, array $query ): void {
 		if ( is_array( $res ) && empty( $res['errors'] ) && isset( $res['data'] ) && is_array( $res['data'] ) ) {
 			$entries[ $p['key'] ] = $res['data'];
 		}
+		$t0 ??= microtime( true );
 	}
 	if ( ! $entries ) {
 		return;

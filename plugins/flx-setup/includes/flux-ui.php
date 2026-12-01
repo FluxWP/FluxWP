@@ -62,14 +62,16 @@ add_action(
 			flx_admin_screen(
 				$page,
 				array(
-					'module'       => $module,
-					'assets_dir'   => FLXK_DIR . 'assets/flux/',
-					'assets_url'   => FLXK_URL . 'assets/flux/',
-					'version'      => FLXK_VERSION,
-					'options'      => 'flxk_flux_options',
-					'container_id' => 'flxk-app',
-					'preload'      => 'flxk-packages' === $module ? 'flxk_packages_preload' : array( array( 'FlxSetupSettingsScreen' ) ),
-					'wrap_class'   => 'flxk-wrap',
+					'module'         => $module,
+					'assets_dir'     => FLXK_DIR . 'assets/flux/',
+					'assets_url'     => FLXK_URL . 'assets/flux/',
+					'version'        => FLXK_VERSION,
+					'options'        => 'flxk_flux_options',
+					'container_id'   => 'flxk-app',
+					'preload'        => 'flxk-packages' === $module ? 'flxk_packages_preload' : array( array( 'FlxSetupSettingsScreen' ) ),
+					'wrap_class'     => 'flxk-wrap',
+					// The table is built once for the overview and reused: preloading it beats a second request on a slow host.
+					'preload_budget' => 4.0,
 				)
 			);
 		}

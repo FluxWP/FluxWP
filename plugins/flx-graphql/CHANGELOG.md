@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.7
+- Ekran kabuğu: ilk ön yükleme sorgusu süre payına sayılmaz (GraphQL şeması ilk sorguda kurulur, her ekran bir kez öder); yavaş sunucuda ikinci sorgu bu yüzden atlanıp tarayıcıya bırakılıyordu. Yeni ekran argümanı `preload_budget` (ilk sorgudan sonraki süre payı, saniye; varsayılan 0.8).
+
 ## 0.8.6
 - Yönetim ekranları için dil katalogları güncellendi. Ortak takvimde arayüz dili yönetim profilini izler.
 
