@@ -96,6 +96,10 @@ fresh_site() {
   $WP core install --path="$SITE" --url="$URL" --title="Flux Test" --admin_user=admin --admin_password=admin --admin_email=test@example.com --skip-email >/dev/null
   for dep in $DEP_ORDER; do
     [ -f "$CACHE/$dep.zip" ] && $WP plugin install "$CACHE/$dep.zip" --activate --path="$SITE" >/dev/null 2>&1 || warn "$dep kurulamadı"
+    # "install --activate" etkinleştirme başarısız olsa da 0 dönebiliyor: bağımlılık gerçekten etkin mi?
+    if [ -f "$CACHE/$dep.zip" ] && ! $WP plugin is-active "$dep" --path="$SITE" >/dev/null 2>&1; then
+      warn "$dep etkinleştirilemedi: $($WP plugin activate "$dep" --path="$SITE" 2>&1 | grep -vE '^(Deprecated|PHP Deprecated)' | head -c 600 | tr '\n' ' ')"
+    fi
   done
   # WooCommerce'in uzak öneri/eklenti mağazası istekleri (dış istek kapalıyken gürültü yapar).
   $WP option update woocommerce_allow_marketplace_suggestions no --path="$SITE" >/dev/null 2>&1 || true
@@ -154,7 +158,13 @@ assert_active() { # paket etkin mi (etkinleştirmede fatal olursa WordPress etki
   if [ "$TYPE" = theme ]; then
     [ "$($WP option get stylesheet --path="$SITE" 2>/dev/null)" = "$SLUG" ] || err "$1: tema etkinleştirilemedi"
   else
-    $WP plugin is-active "$SLUG" --path="$SITE" >/dev/null 2>&1 || err "$1: eklenti etkinleştirilemedi"
+    if ! $WP plugin is-active "$SLUG" --path="$SITE" >/dev/null 2>&1; then
+      # Sebep görünsün: etkinleştirmeyi yeniden dene (bağımlılık / fatal mesajı) ve eklenti durumlarını yaz.
+      local why
+      why="$($WP plugin activate "$SLUG" --path="$SITE" 2>&1 | grep -vE '^(Deprecated|PHP Deprecated)' | head -c 600 | tr '\n' ' ')"
+      err "$1: eklenti etkinleştirilemedi: ${why:-sebep yazılmadı}"
+      $WP plugin list --fields=name,status,version --path="$SITE" 2>&1 | sed 's/^/    /' | head -40
+    fi
   fi
 }
 
