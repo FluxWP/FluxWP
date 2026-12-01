@@ -107,3 +107,5 @@ body.flxa-pf-pending #your-profile { visibility: hidden; animation: flxa-pf-reve
 .flxa-pf-pop-row { display: flex; gap: 8px; }
 .flxa-pf-avatar.is-fallback { display: none; }
 @media (max-width: 782px) { .flxa-pf-av { width: 56px; height: 56px; } .flxa-pf-pop { top: 66px; } }
+
+.flxa-pf-card .form-table tr[hidden] { display: none; }
