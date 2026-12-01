@@ -1,6 +1,8 @@
 // Ortak arayüz bileşenleri: FluxWP paneli, modül ekranları ve WP admin gömmesi aynı bileşenleri kullanır.
 export { Avatar } from './Avatar';
 export { Modal } from './Modal';
+export { FilePreview, type FilePreviewProps } from './FilePreview';
+export { PhoneField, readPhone } from './PhoneField';
 export { ListBar, ListPages, listPerPage, LIST_PER_PAGE, type ListBarProps, type ListPagesProps } from './List';
 export { Check } from './Check';
 export { DatePicker, DateCalendar, formatDate, parseDate, type DateQuick } from './DatePicker';

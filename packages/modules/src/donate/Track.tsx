@@ -12,7 +12,6 @@ import {
   FlxDonationTrackApply,
   FlxDonationTrackEdit,
   FlxDonationTrackFileRemove,
-  FlxDonationTrackFileSend,
   FlxDonationTrackNote,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackItemQuery, FlxDonateTrackQuery, FlxDonationTrackFilter } from '@fluxwp/graphql/types';
@@ -22,6 +21,7 @@ import { IslandNode } from './Detail';
 import { Go, Ico, Pager, useDonate } from './shared';
 import { Failed } from './Subscriptions';
 import { Board } from './TrackBoard';
+import { FileViewer, SendButtons, useSendFile, type MediaFile } from './FileSend';
 import { useStartNotice } from './Partners';
 
 const PAGE = 'admin.php?page=flxb-track';
@@ -593,7 +593,7 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   const [assign, setAssign] = useState({ place: '', note: '' });
   const [note, setNote] = useState('');
   const [ask, setAsk] = useState<{ text: string; run: () => void; danger: boolean } | null>(null);
-  const [previewFile, setPreviewFile] = useState<It['files'][number] | null>(null);
+  const [previewFile, setPreviewFile] = useState<MediaFile | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileIn = useRef<HTMLInputElement>(null);
@@ -624,9 +624,9 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
     },
     onError: fail,
   });
-  const send = useFlxMutation(FlxDonationTrackFileSend, { onSuccess: (r) => void after(r.flxDonationTrackFileSend), onError: fail });
+  const sender = useSendFile();
   const remove = useFlxMutation(FlxDonationTrackFileRemove, { onSuccess: (r) => void after(r.flxDonationTrackFileRemove), onError: fail });
-  const pending = apply.isPending || edit.isPending || addNote.isPending || send.isPending || remove.isPending || uploading;
+  const pending = apply.isPending || edit.isPending || addNote.isPending || sender.pending || remove.isPending || uploading;
   const step = (s: string, extra: { place?: string; note?: string } = {}) => apply.mutate({ input: { ids: [it.databaseId], step: s, place: extra.place ?? '', note: extra.note ?? '' } });
 
   const uploadFiles = async (list: FileList | File[]) => {
@@ -797,12 +797,12 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
             <h2 className="flxdn-card__title">{it.filesLabel}</h2>
             <p className="flxdn-card__hint">{it.filesHint}</p>
           </div>
-          {it.files.length ? <Pill tone="muted">{String(it.files.length)}</Pill> : null}
+          {it.files.length + it.docs.length ? <Pill tone="muted">{String(it.files.length + it.docs.length)}</Pill> : null}
         </div>
-        {it.files.length ? (
+        {it.files.length + it.docs.length ? (
           <div className="flxdn-kmedia-grid">
-            {it.files.map((f) => (
-              <div key={f.att} className="flxdn-kmedia-card">
+            {[...it.docs, ...it.files].map((f) => (
+              <div key={f.key || f.att} className="flxdn-kmedia-card">
                 <button
                   type="button"
                   className="flxdn-kmedia-thumb"
@@ -826,18 +826,12 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
                       ))}
                     </div>
                   ) : null}
-                  {can ? (
-                    <div className="flxdn-kbtns">
-                      {it.canSend ? (
-                        <button
-                          type="button"
-                          className="flxdn-btn flxdn-btn--primary flxdn-btn--sm"
-                          disabled={pending}
-                          onClick={() => setAsk({ text: t('Send this file to %s over WhatsApp?', it.ownerPhone), run: () => send.mutate({ input: { id: it.databaseId, att: f.att } }), danger: false })}
-                        >
-                          {t('Send to owner')}
-                        </button>
-                      ) : null}
+                  <div className="flxdn-kbtns">
+                    <a className="flxdn-btn flxdn-btn--sm" href={f.downloadUrl} download={f.name}>
+                      <Ico name="download" size={14} /> {t('Download')}
+                    </a>
+                    {can ? <SendButtons itemId={it.databaseId} file={f} myPhone={it.myPhone} canSend={it.canSend} send={sender.send} pending={pending} small /> : null}
+                    {can && f.att > 0 ? (
                       <button
                         type="button"
                         className="flxdn-linkbtn flxdn-linkbtn--danger"
@@ -846,8 +840,8 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
                       >
                         {t('Remove')}
                       </button>
-                    </div>
-                  ) : null}
+                    ) : null}
+                  </div>
                 </div>
               </div>
             ))}
@@ -934,21 +928,7 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
         </ol>
       </section>
 
-      {previewFile ? (
-        <Modal title={previewFile.name || t('Preview')} onClose={() => setPreviewFile(null)}>
-          <div className="flxdn-kpreview">
-            <Preview f={previewFile} />
-          </div>
-          <div className="flxdn-actions">
-            <a className="flxdn-btn" href={previewFile.url} target="_blank" rel="noopener noreferrer">
-              {t('Open in new page')}
-            </a>
-            <button type="button" className="flxdn-btn flxdn-btn--primary" onClick={() => setPreviewFile(null)}>
-              {t('Close')}
-            </button>
-          </div>
-        </Modal>
-      ) : null}
+      {previewFile ? <FileViewer itemId={it.databaseId} file={previewFile} canSend={can && it.canSend} myPhone={it.myPhone} onClose={() => setPreviewFile(null)} /> : null}
 
       {ask ? (
         <Modal title={t('Are you sure?')} onClose={() => !pending && setAsk(null)}>
@@ -967,7 +947,7 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
   );
 }
 
-function Thumb({ f }: { f: It['files'][number] }) {
+function Thumb({ f }: { f: MediaFile }) {
   if (f.kind === 'video') return <video preload="metadata" muted playsInline src={f.url} />;
   if (f.kind === 'image') return <img src={f.url} alt="" loading="lazy" />;
   return (
@@ -977,14 +957,3 @@ function Thumb({ f }: { f: It['files'][number] }) {
   );
 }
 
-function Preview({ f }: { f: It['files'][number] }) {
-  if (f.kind === 'video') return <video className="flxdn-kpreview-media" controls autoPlay playsInline src={f.url} />;
-  if (f.kind === 'image') return <img className="flxdn-kpreview-media" src={f.url} alt={f.name} />;
-  if (f.kind === 'audio') return <audio controls autoPlay src={f.url} style={{ width: '100%' }} />;
-  if (f.url && /\.pdf(\?|$)/i.test(f.url)) return <iframe className="flxdn-kpreview-frame" src={f.url} title={f.name} />;
-  return (
-    <a className="flxdn-kfile" href={f.url} target="_blank" rel="noopener noreferrer">
-      <Ico name="file" /> {f.name}
-    </a>
-  );
-}

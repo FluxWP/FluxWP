@@ -171,8 +171,8 @@ final class FLXB_Admin {
 		if ( ! in_array( $hook, self::$hooks, true ) ) {
 			return;
 		}
-		if ( 'flxb-add' === self::q( 'page' ) && function_exists( 'flx_phone_enqueue' ) ) {
-			flx_phone_enqueue(); // 2.42.0: the phone fields of the Add donation screen.
+		if ( in_array( self::q( 'page' ), array( 'flxb-add', 'flxb-track' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
+			flx_phone_enqueue(); // 2.42.0: the phone fields of the Add donation screen; 2.53.0: and the "send to a number" field of Tracking.
 		}
 		if ( 'flxb-settings' === self::q( 'page' ) ) {
 			wp_enqueue_media(); // 2.44.0: the logo of Settings › Organisation.
