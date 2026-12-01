@@ -1,7 +1,7 @@
 // Roles and access › People: everyone with a FluxWP role, grouped by organization, with their WhatsApp number
 // and own IBAN. "New person" / a row opens one form (name, WhatsApp, e-mail, role, organization, IBAN); a new
 // person becomes a site user. Organizations come from another package (Flux Donate source partners).
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type Ref } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRoleOrgCreate, FlxRolePeople, FlxRolePersonSave, FlxRolesScreen } from '@fluxwp/graphql/operations';
@@ -90,7 +90,7 @@ export function PeopleTab({ t, roles, onNotice, open, onOpen }: { t: Translate; 
                     <Avatar name={p.name} size={36} />
                     <span className="flxr-pmain">
                       <strong>{p.name}</strong>
-                      <span>{[p.phone?.display, p.email].filter(Boolean).join(' · ') || t('No WhatsApp number')}</span>
+                      <span>{[showPhone(p.phone?.display), p.email].filter(Boolean).join(' · ') || t('No WhatsApp number')}</span>
                     </span>
                     <span className="flxr-pmeta">
                       {(p.role || p.admin) && <span className="flxr-badge">{p.admin ? t('Administrator') : (roles.find((r) => r.key === p.role)?.label ?? p.roleLabel)}</span>}
@@ -146,6 +146,7 @@ function PersonForm({
     ibanHolder: person?.ibanHolder ?? '',
   }));
   const [newOrg, setNewOrg] = useState('');
+  const phoneRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<{ text: string; field?: string | null } | null>(null);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((o) => ({ ...o, [k]: v }));
   const refresh = () => {
@@ -168,6 +169,8 @@ function PersonForm({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    const ph = readPhone(phoneRef.current);
+    if (ph.bad) return setError({ text: t('The phone number is not valid.'), field: 'phone' });
     let org = f.org;
     if (org === NEW_ORG) {
       if (!newOrg.trim()) return setError({ text: t('Enter the organization name.'), field: 'org' });
@@ -187,7 +190,7 @@ function PersonForm({
         firstName: f.firstName.trim(),
         lastName: f.lastName.trim(),
         email: f.email.trim(),
-        phone: f.phone.trim(),
+        phone: ph.value,
         role: f.role,
         org: org > 0 ? org : 0,
         iban: f.iban.trim(),
@@ -216,11 +219,11 @@ function PersonForm({
             <input type="text" value={f.lastName} onChange={(e) => set('lastName', e.currentTarget.value)} />
           </label>
         </div>
-        <div className="flxr-prow2">
-          <label className={'flxr-pf' + bad('phone')}>
+        <div className="flxr-prow2 is-phone">
+          <div className={'flxr-pf' + bad('phone')}>
             <span>{t('WhatsApp number')}</span>
-            <input type="tel" inputMode="tel" placeholder="+90 5xx xxx xx xx" value={f.phone} onChange={(e) => set('phone', e.currentTarget.value)} />
-          </label>
+            <PhoneField ref={phoneRef} value={f.phone} label={t('WhatsApp number')} t={t} />
+          </div>
           <label className={'flxr-pf' + bad('email')}>
             <span>{t('E-mail')}</span>
             <input type="email" value={f.email} onChange={(e) => set('email', e.currentTarget.value)} />
@@ -287,4 +290,44 @@ function PersonForm({
       </form>
     </Modal>
   );
+}
+
+/**
+ * The shared flx-brand phone widget (flx_phone_field, the same as in Donate › Add donation): country picker with
+ * flags and dial code, live validation, E.164 in the hidden input. phone.js (enqueued by PHP) turns it on; without
+ * it the visible input is a plain phone field.
+ */
+function PhoneField({ ref, value, label, t }: { ref: Ref<HTMLDivElement>; value: string; label: string; t: Translate }) {
+  return (
+    <div ref={ref} className="flx-ph" data-flx-phone="">
+      <button type="button" className="flx-ph__cc" aria-haspopup="listbox" aria-expanded="false" aria-label={t('Country')}>
+        <span className="flx-ph__flag" aria-hidden="true" />
+        <span className="flx-ph__dial" />
+        <svg className="flx-ph__chev" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M3 4.5l3 3 3-3" />
+        </svg>
+      </button>
+      <span className="flx-ph__box">
+        <input type="tel" className="flx-ph__num" defaultValue={value} inputMode="tel" autoComplete="tel-national" aria-label={label} maxLength={32} />
+        <span className="flx-ph__state" aria-hidden="true" />
+      </span>
+      <input type="hidden" className="flx-ph__val" defaultValue={value} />
+    </div>
+  );
+}
+
+/** The number in the widget (E.164 when phone.js is on, else what was typed) and whether it was marked invalid. */
+function readPhone(el: HTMLDivElement | null): { value: string; bad: boolean } {
+  if (!el) return { value: '', bad: false };
+  const w = (el as HTMLDivElement & { flxPhone?: { sync?: () => string; valid?: boolean | null } }).flxPhone;
+  const num = el.querySelector<HTMLInputElement>('.flx-ph__num')?.value.trim() ?? '';
+  if (!w || !num) return { value: num, bad: false };
+  const v = w.sync?.() || el.querySelector<HTMLInputElement>('.flx-ph__val')?.value.trim() || num;
+  return { value: v, bad: w.valid === false };
+}
+
+/** +90 555 111 22 33 for Turkish numbers; other countries as saved. */
+function showPhone(v?: string | null): string {
+  const m = (v ?? '').replace(/\s+/g, '').match(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/);
+  return m ? `+90 ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : (v ?? '');
 }

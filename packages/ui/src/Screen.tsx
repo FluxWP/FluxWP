@@ -21,10 +21,12 @@ export interface TabsProps<T extends string = string> {
   /** md: underline (page sections), sm: pills, seg: segmented filter (classic package filter). */
   size?: 'md' | 'sm' | 'seg';
   className?: string;
+  /** Right end of the tab row (e.g. the screen's main "+ New" button). */
+  end?: ReactNode;
 }
 
 /** Ortak sekme çubuğu: eski Flux Admin sekmeleriyle aynı görünüm (alt çizgi, taşarsa yatay kaydırma). */
-export function Tabs<T extends string = string>({ items, current, onChange, label, size = 'md', className }: TabsProps<T>) {
+export function Tabs<T extends string = string>({ items, current, onChange, label, size = 'md', className, end }: TabsProps<T>) {
   return (
     <nav className={'flx-tabs' + (size === 'md' ? '' : ' flx-tabs--' + size) + (className ? ' ' + className : '')} aria-label={label}>
       {items
@@ -35,6 +37,7 @@ export function Tabs<T extends string = string>({ items, current, onChange, labe
             {x.badge ? <span className="flx-tab__badge">{x.badge}</span> : null}
           </button>
         ))}
+      {end ? <div className="flx-tabs__end">{end}</div> : null}
     </nav>
   );
 }
@@ -81,6 +84,8 @@ export interface ScreenProps<T extends string = string> {
   /** Başlık ile sekmeler arasındaki bildirim alanı. */
   notice?: ReactNode;
   tabs?: TabItem<T>[];
+  /** Right end of the tab row (e.g. "+ New"), instead of `actions` when the screen has tabs. */
+  tabsEnd?: ReactNode;
   tab?: T | null;
   onTab?: (id: T) => void;
   /** Sekmelerin altında, içerikten önce (filtre çubuğu vb.). */
@@ -121,7 +126,7 @@ export function Screen<T extends string = string>(p: ScreenProps<T>) {
         {p.actions ? <div className="flx-page__actions">{p.actions}</div> : null}
       </header>
       {p.notice}
-      {p.tabs && p.onTab ? <Tabs items={p.tabs} current={p.tab} onChange={p.onTab} label={typeof title === 'string' ? title : undefined} /> : null}
+      {p.tabs && p.onTab ? <Tabs items={p.tabs} current={p.tab} onChange={p.onTab} label={typeof title === 'string' ? title : undefined} end={p.tabsEnd} /> : null}
       {p.toolbar}
       <div className="flx-page__body">{p.children}</div>
     </div>

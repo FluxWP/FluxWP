@@ -42,6 +42,16 @@ add_action(
 	}
 );
 
+/* The People form uses the shared phone field (country code + validation). */
+add_action(
+	'admin_enqueue_scripts',
+	static function ( $hook ) {
+		if ( 'users_page_flx-roles' === $hook && function_exists( 'flx_phone_enqueue' ) ) {
+			flx_phone_enqueue();
+		}
+	}
+);
+
 function flxr_render_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'You are not allowed to do this.', 'flx-roles' ), 403 );

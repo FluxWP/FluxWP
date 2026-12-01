@@ -127,6 +127,7 @@
   "Another user has this e-mail address.": "Bu e-posta adresi başka bir kullanıcıda.",
   "Choose a role.": "Rol seçin.",
   "The phone number is not valid.": "Telefon numarası geçerli değil.",
+  "Country": "Ülke",
   "This number already belongs to %s.": "Bu numara zaten %s kişisine kayıtlı.",
   "Enter a WhatsApp number or an e-mail address.": "WhatsApp numarası ya da e-posta adresi yazın.",
   "First name.": "Ad.",

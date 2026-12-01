@@ -200,11 +200,15 @@ final class FLXR_Roles_Service {
 		$search = trim( $search );
 		if ( '' !== $search ) {
 			$digits = preg_replace( '/\D+/', '', $search );
-			if ( is_string( $digits ) && strlen( $digits ) >= 4 && strlen( $digits ) >= strlen( preg_replace( '/\s+/', '', $search ) ) - 1 ) {
-				$args['meta_query'][] = array(
-					'key'     => FLXR_PHONE_KEY,
-					'value'   => $digits,
-					'compare' => 'LIKE',
+			$plain  = (string) preg_replace( '/\s+/', '', $search );
+			$digits = (string) $digits;
+			if ( strlen( $digits ) >= 4 && strlen( $digits ) >= strlen( $plain ) - 1 ) {
+				$args['meta_query'] = array(
+					array(
+						'key'     => FLXR_PHONE_KEY,
+						'value'   => $digits,
+						'compare' => 'LIKE',
+					),
 				);
 			} else {
 				$args['search']         = '*' . $search . '*';
@@ -286,14 +290,14 @@ final class FLXR_Roles_Service {
 	 * @return FLXR_Member|WP_Error
 	 */
 	public static function save_person( array $in ) {
-		$id    = max( 0, (int) ( $in['id'] ?? 0 ) );
+		$id    = max( 0, self::int( $in['id'] ?? 0 ) );
 		$first = sanitize_text_field( self::str( $in['firstName'] ?? '' ) );
 		$last  = sanitize_text_field( self::str( $in['lastName'] ?? '' ) );
 		$email = sanitize_email( self::str( $in['email'] ?? '' ) );
 		$phone = self::str( $in['phone'] ?? '' );
 		$role  = self::str( $in['role'] ?? '' );
-		$org   = max( 0, (int) ( $in['org'] ?? 0 ) );
-		$iban  = flxr_iban_clean( $in['iban'] ?? '' );
+		$org   = max( 0, self::int( $in['org'] ?? 0 ) );
+		$iban  = flxr_iban_clean( self::str( $in['iban'] ?? '' ) );
 		$hold  = sanitize_text_field( self::str( $in['ibanHolder'] ?? '' ) );
 		$u     = $id ? get_userdata( $id ) : null;
 		if ( $id && ! $u instanceof WP_User ) {
@@ -391,7 +395,7 @@ final class FLXR_Roles_Service {
 	/** Free username from the e-mail, the number or the name. */
 	private static function new_login( string $email, string $phone, string $name ): string {
 		$base = '' !== $email ? strstr( $email, '@', true ) : '';
-		$base = '' !== (string) $base ? (string) $base : ( '' !== trim( $phone ) ? 'p' . flxr_normalize_phone( $phone ) : sanitize_title( $name ) );
+		$base = '' !== (string) $base ? (string) $base : ( '' !== trim( $phone ) ? 'p' . self::str( flxr_normalize_phone( $phone ) ) : sanitize_title( $name ) );
 		$base = sanitize_user( (string) $base, true );
 		$base = '' !== $base ? substr( $base, 0, 50 ) : 'person';
 		$try  = $base;
@@ -402,14 +406,15 @@ final class FLXR_Roles_Service {
 	}
 
 	private static function role_label( string $key ): string {
-		static $labels = null;
-		if ( null === $labels ) {
-			$labels = array();
-			foreach ( self::raw_roles() as $k => $r ) {
-				$labels[ (string) $k ] = is_array( $r ) ? self::str( $r['label'] ?? $k ) : (string) $k;
-			}
-		}
-		return $labels[ $key ] ?? $key;
+		$r = self::raw_roles()[ $key ] ?? null;
+		return is_array( $r ) && isset( $r['label'] ) ? self::str( $r['label'] ) : $key;
+	}
+
+	/**
+	 * @param mixed $v Value.
+	 */
+	private static function int( $v ): int {
+		return is_numeric( $v ) ? (int) $v : 0;
 	}
 
 	/**

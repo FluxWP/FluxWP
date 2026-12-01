@@ -765,6 +765,7 @@ flx_gql_mutation(
 			),
 		),
 		'resolve'     => static function ( array $input ) {
+			/** @var array<string,mixed> $input */
 			$r = FLXR_Roles_Service::save_person( $input );
 			return $r instanceof WP_Error ? $r : array( 'person' => $r );
 		},

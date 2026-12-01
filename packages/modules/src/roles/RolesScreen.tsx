@@ -173,7 +173,7 @@ function Roles() {
       ]}
       tab={tab}
       onTab={goTab}
-      actions={
+      tabsEnd={
         tab === 'people' ? (
           <button type="button" className="flxr-btn is-primary" onClick={() => setPerson('new')}>
             + {t('New person')}
