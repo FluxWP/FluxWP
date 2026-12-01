@@ -351,5 +351,18 @@
  "Member since": "Üyelik tarihi",
  "Email": "E-posta",
  "Phone": "Telefon",
- "Addresses": "Adresler"
+ "Addresses": "Adresler",
+ "Change photo": "Fotoğrafı değiştir",
+ "Remove photo": "Fotoğrafı kaldır",
+ "Remove profile photo?": "Profil fotoğrafı kaldırılsın mı?",
+ "The automatic avatar with initials will be shown instead.": "Yerine baş harfli otomatik avatar gösterilir.",
+ "Avatar colour and text": "Avatar rengi ve yazısı",
+ "Text (up to 3 characters)": "Yazı (en çok 3 karakter)",
+ "Colour": "Renk",
+ "Custom colour": "Özel renk",
+ "Automatic": "Otomatik",
+ "The photo could not be uploaded.": "Fotoğraf yüklenemedi.",
+ "The photo is larger than 5 MB.": "Fotoğraf 5 MB'tan büyük.",
+ "Use a JPG, PNG, GIF or WebP image.": "JPG, PNG, GIF veya WebP kullanın.",
+ "You are not allowed to do this.": "Bu işlem için yetkiniz yok."
 }

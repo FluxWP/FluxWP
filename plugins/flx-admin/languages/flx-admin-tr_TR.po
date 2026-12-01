@@ -13,6 +13,18 @@ msgstr "Kapat"
 msgid "Admin theme"
 msgstr "Yönetim teması"
 
+msgid "You are not allowed to do this."
+msgstr "Bu işlem için yetkiniz yok."
+
+msgid "The photo could not be uploaded."
+msgstr "Fotoğraf yüklenemedi."
+
+msgid "The photo is larger than 5 MB."
+msgstr "Fotoğraf 5 MB'tan büyük."
+
+msgid "Use a JPG, PNG, GIF or WebP image."
+msgstr "JPG, PNG, GIF veya WebP kullanın."
+
 msgid "Content"
 msgstr "İçerik"
 
@@ -588,6 +600,39 @@ msgstr "Profil bölümleri"
 
 msgid "You"
 msgstr "Sen"
+
+msgid "Change photo"
+msgstr "Fotoğrafı değiştir"
+
+msgid "Remove photo"
+msgstr "Fotoğrafı kaldır"
+
+msgid "Remove profile photo?"
+msgstr "Profil fotoğrafı kaldırılsın mı?"
+
+msgid "The automatic avatar with initials will be shown instead."
+msgstr "Yerine baş harfli otomatik avatar gösterilir."
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Avatar colour and text"
+msgstr "Avatar rengi ve yazısı"
+
+msgid "Text (up to 3 characters)"
+msgstr "Yazı (en çok 3 karakter)"
+
+msgid "Colour"
+msgstr "Renk"
+
+msgid "Custom colour"
+msgstr "Özel renk"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Automatic"
+msgstr "Otomatik"
 
 msgid "Admin dashboard"
 msgstr "Yönetim paneli"

@@ -8,7 +8,7 @@ body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
 	margin: 16px 0 14px; padding: 18px 20px;
 	background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow);
 }
-.flxa-pf-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; background: var(--flxa-surface-2); border: 2px solid var(--flxa-border); flex: none; }
+
 .flxa-pf-id { flex: 1 1 220px; min-width: 0; }
 .flxa-pf-name { margin: 0 0 6px !important; padding: 0 !important; font-size: 20px !important; font-weight: 800; letter-spacing: -.01em; color: var(--flxa-text); overflow-wrap: anywhere; }
 .flxa-pf-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--flxa-muted); font-size: 13px; }
@@ -78,3 +78,32 @@ body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
 	.flxa-pf-card .form-table td .regular-text, .flxa-pf-card .form-table td input[type="text"], .flxa-pf-card .form-table td input[type="email"], .flxa-pf-card .form-table td input[type="url"], .flxa-pf-card .form-table td input[type="password"], .flxa-pf-card .form-table td select { max-width: none; }
 	body.flxa.flxa-has-bottom .flxa-pf-form > .submit { bottom: calc(66px + env(safe-area-inset-bottom)); }
 }
+
+/* Form düzenlenene kadar gizli (eski düzen görünmesin); JS çalışmazsa 2 sn sonra yine açılır. */
+body.flxa-pf-pending #your-profile { visibility: hidden; animation: flxa-pf-reveal 0s 2s forwards; }
+@keyframes flxa-pf-reveal { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) { body.flxa-pf-pending #your-profile { animation-duration: 0s; } }
+
+/* Avatar: tıkla = yükle; üzerine gelince kaldır / düzenle */
+.flxa-pf-av { position: relative; width: 80px; height: 80px; flex: none; }
+.flxa-pf-av .flxa-pf-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 0; background: var(--flxa-surface-2); }
+.flxa-pf-av.is-busy { opacity: .55; pointer-events: none; }
+.flxa-pf-av-pick { position: absolute; inset: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(12, 13, 22, .45); color: #fff; cursor: pointer; opacity: 0; transition: opacity .15s; padding: 0; }
+.flxa-pf-av:hover .flxa-pf-av-pick, .flxa-pf-av-pick:focus-visible { opacity: 1; }
+.flxa-pf-av-del, .flxa-pf-av-style { position: absolute; z-index: 2; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid var(--flxa-surface); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity .15s; font: inherit; }
+.flxa-pf-av-del { top: -4px; right: -4px; background: var(--flxa-error); color: #fff; font-size: 16px; line-height: 1; }
+.flxa-pf-av-style { right: -4px; bottom: -2px; background: var(--flxa-surface-3); color: var(--flxa-text); }
+.flxa-pf-av:hover .flxa-pf-av-del, .flxa-pf-av:hover .flxa-pf-av-style, .flxa-pf-av-del:focus-visible, .flxa-pf-av-style:focus-visible { opacity: 1; }
+.flxa-pf-av [hidden] { display: none !important; }
+@media (hover: none) { .flxa-pf-av-del, .flxa-pf-av-style { opacity: 1; } .flxa-pf-av-pick { background: transparent; color: transparent; opacity: 1; } }
+.flxa-pf-pop { position: absolute; z-index: 30; top: 92px; left: 0; width: 260px; padding: 14px; display: grid; gap: 10px; background: var(--flxa-surface); border: 1px solid var(--flxa-border-strong); border-radius: 12px; box-shadow: var(--flxa-shadow-lg); }
+.flxa-pf-pop-l { display: block; font-size: 12px; font-weight: 700; color: var(--flxa-muted); }
+.flxa-pf-pop-colors { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.flxa-pf-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.flxa-pf-sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--flxa-surface); box-shadow: 0 0 0 1px var(--flxa-border-strong); cursor: pointer; padding: 0; }
+.flxa-pf-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--flxa-accent-strong); }
+.flxa-pf-pop input[type="color"] { width: 30px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+.flxa-pf-pop-text { width: 100%; margin-top: 4px; text-transform: uppercase; }
+.flxa-pf-pop-row { display: flex; gap: 8px; }
+.flxa-pf-avatar.is-fallback { display: none; }
+@media (max-width: 782px) { .flxa-pf-av { width: 56px; height: 56px; } .flxa-pf-pop { top: 66px; } }
