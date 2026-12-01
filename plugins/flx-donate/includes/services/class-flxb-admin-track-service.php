@@ -643,7 +643,7 @@ final class FLXB_Admin_Track_Service {
 			'actions'      => $can ? $acts : array(),
 			'files'        => $files,
 			'docs'         => $docs,
-			'myPhone'      => self::phone( FLXB_Track::my_phone() ),
+			'myPhone'      => self::phone( self::s( FLXB_Track::my_phone() ) ),
 			'filesHint'    => FLXB_Track::file_completes( $it ) ? __( 'Files stay on the item. The first file marks an item that is with a partner as completed.', 'flx-donate' ) : __( 'Files stay on the item.', 'flx-donate' ),
 			'canSend'      => $can && FLXB_Track::can_send(), // 2.53.0: also to me / to a number, so the owner's phone is no longer a condition
 			'sendHint'     => ! $can ? '' : ( ! FLXB_Track::can_send() ? __( 'Install Flux Chat to send files over WhatsApp.', 'flx-donate' ) : ( '' === $phone ? __( 'There is no phone number for the owner. Add one above to send the file.', 'flx-donate' ) : '' ) ),
@@ -1048,7 +1048,7 @@ final class FLXB_Admin_Track_Service {
 			'canPay'       => (bool) flxb_can_manage(),
 			'consentLock'  => (bool) FLXB_Track::consent_lock(),
 			'canSend'      => self::can() && FLXB_Track::can_send(),
-			'myPhone'      => self::phone( FLXB_Track::my_phone() ),
+			'myPhone'      => self::phone( self::s( FLXB_Track::my_phone() ) ),
 			'closeDays'    => $days,
 			'now'          => $now,
 			'types'        => count( $types ) > 1 ? self::choices( $types ) : array(),
