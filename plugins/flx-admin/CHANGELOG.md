@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.15
+- Gömülü Flux Chat modülü güncellendi (PDF ön izleme penceresi ve ön izleme kartı).
+
 ## 1.11.14
 - Gömülü Flux Chat modülü güncellendi (gizli numaralı sohbeti birleştirmeden önce onay penceresi).
 

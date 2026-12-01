@@ -375,8 +375,53 @@ function flxc_rest_media( WP_REST_Request $req ) {
 		return $path;
 	}
 	$m = flxc_get_message( $m['id'] );
+	if ( $req->get_param( 'thumb' ) ) {
+		$thumb = flxc_pdf_thumb( $path, $m['media_mime'], $m['media_name'] );
+		if ( '' === $thumb ) {
+			return new WP_Error( 'flxc_media', 'No preview', array( 'status' => 404 ) );
+		}
+		flxc_stream_file( $thumb, 'image/jpeg', 'preview.jpg' );
+		exit;
+	}
 	flxc_stream_file( $path, $m['media_mime'], $m['media_name'], (bool) $req->get_param( 'download' ) );
 	exit;
+}
+
+/**
+ * PDF'in ilk sayfasından küçük ön izleme (JPEG). WordPress resim düzenleyicisi (Imagick + Ghostscript) yoksa boş döner.
+ * Sonuç medya klasöründe saklanır; üretilemezse tekrar denememek için boş işaret dosyası bırakılır.
+ *
+ * @return string Ön izleme dosyasının yolu ya da ''.
+ */
+function flxc_pdf_thumb( $path, $mime, $name ) {
+	if ( ! preg_match( '#pdf#i', (string) $mime ) && ! preg_match( '#\.pdf$#i', (string) $name ) ) {
+		return '';
+	}
+	$dir = flxc_media_dir() . '/thumbs';
+	if ( ! is_dir( $dir ) ) {
+		wp_mkdir_p( $dir );
+	}
+	$key  = sha1( $path . '|' . (string) @filemtime( $path ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	$file = $dir . '/' . $key . '.jpg';
+	if ( is_readable( $file ) ) {
+		return filesize( $file ) > 0 ? $file : '';
+	}
+	if ( ! function_exists( 'wp_get_image_editor' ) ) {
+		require_once ABSPATH . 'wp-includes/media.php';
+	}
+	$ed = wp_get_image_editor( $path, array( 'mime_type' => 'application/pdf' ) );
+	$ok = false;
+	if ( ! is_wp_error( $ed ) ) {
+		$ed->resize( 560, 560, false );
+		$ed->set_quality( 72 );
+		$ok = ! is_wp_error( $ed->save( $file, 'image/jpeg' ) ) && is_readable( $file );
+	}
+	if ( ! $ok ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions
+		@file_put_contents( $file, '' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		return '';
+	}
+	return $file;
 }
 
 /** Mesajın medya dosyası; yerelde yoksa Evolution'dan indirilip kaydedilir. @return string|WP_Error */
