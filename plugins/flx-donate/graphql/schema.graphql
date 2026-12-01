@@ -3537,7 +3537,9 @@ input FlxDonationTypeOptionInput {
 
 """Options of a donation type that share one price, as the list shows them."""
 type FlxDonationTypePriceChip {
-  """Price, formatted (&quot;price not set&quot;, &quot;inactive&quot; or a minimum for a free amount)."""
+  """
+  Price, formatted (&quot;price not set&quot;, &quot;inactive&quot; or a minimum for a free amount).
+  """
   amount: String!
   """Option names, comma separated."""
   labels: String!
