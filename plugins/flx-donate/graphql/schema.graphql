@@ -3377,6 +3377,8 @@ type FlxDonationTypeForm {
   lockPreselect: Boolean!
   """Maximum quantity; 0 = no limit."""
   maxQuantity: Int!
+  """Removed; always false."""
+  meatToNeedy: Boolean! @deprecated(reason: "Removed in Flux Donate 2.57.0; always false.")
   """Minimum free amount."""
   minAmount: Float!
   """Minimum free amount in the other currencies."""
@@ -3665,6 +3667,8 @@ input FlxDonationTypeSaveInput {
   lockPreselect: Boolean!
   """Maximum quantity; 0 = no limit."""
   maxQuantity: Int!
+  """Removed; ignored."""
+  meatToNeedy: Boolean @deprecated(reason: "Removed in Flux Donate 2.57.0; ignored.")
   """Minimum free amount."""
   minAmount: Float!
   """Minimum free amount in the other currencies."""

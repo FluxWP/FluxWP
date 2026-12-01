@@ -265,6 +265,13 @@ flx_gql_type(
 				'listUrl'         => array( 'String!', __( 'The donation types list.', 'flx-donate' ) ),
 				'islands'         => array( '[FlxDonationIsland!]!', __( 'Cards printed on the page: form mapping, translations, other plugins (empty outside wp-admin).', 'flx-donate' ) ),
 			)
+		) + array(
+			'meatToNeedy' => array(
+				'type'              => 'Boolean!',
+				'description'       => 'Removed; always false.',
+				'deprecationReason' => 'Removed in Flux Donate 2.57.0; always false.',
+				'resolve'           => static fn(): bool => false,
+			),
 		),
 	)
 );
@@ -448,6 +455,12 @@ flx_gql_mutation(
 				'goal'           => array( 'Float!', __( 'Goal amount; 0 = none.', 'flx-donate' ) ),
 				'extra'          => array( 'String', __( 'Fields of the cards printed on the page, as a form body (meta[…], form_map[…]).', 'flx-donate' ) ),
 			)
+		) + array(
+			'meatToNeedy' => array(
+				'type'              => 'Boolean',
+				'description'       => 'Removed; ignored.',
+				'deprecationReason' => 'Removed in Flux Donate 2.57.0; ignored.',
+			),
 		),
 		'output'      => flxb_gql_admin_fields(
 			array(
