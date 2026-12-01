@@ -1,7 +1,11 @@
 # Changelog
 
-## 1.13.1
+## 1.13.2
 - Ortak liste filtre çubuğu: arama, seçim ve tarih alanları aynı yükseklikte (`--flux-control-h`, varsayılan 40 px; paket stilleri boyu değiştiremez). React ekranlarında arama kutusunun sol üstünde küçük "Ara" başlığı.
+
+## 1.13.1
+- Otomatik avatar sol alttaki kullanıcı kutusunda, kullanıcı listesinde ve yorumlarda kırık görsel olarak çıkıyordu (WordPress `data:` adreslerini siliyor); artık gerçek bir adresten gelir (`admin-ajax.php?action=flxa_avatar_svg`, tarayıcıda uzun süre önbellekte).
+- Profil ekranında "Profil görseli / Gravatar" satırı gizlenmiyordu; gizlendi.
 
 ## 1.13.0
 - Profil özet kartındaki avatar tıklanır: tıklayınca fotoğraf yüklenir (JPG, PNG, GIF, WebP, en çok 5 MB), üzerine gelince onaylı "Kaldır" ve (fotoğraf yoksa) renk/yazı düzenleme düğmeleri çıkar. WordPress'in Gravatar satırı gizlendi.
