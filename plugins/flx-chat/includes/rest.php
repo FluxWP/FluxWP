@@ -414,7 +414,8 @@ function flxc_pdf_thumb( $path, $mime, $name ) {
 	if ( ! is_wp_error( $ed ) ) {
 		$ed->resize( 560, 560, false );
 		$ed->set_quality( 72 );
-		$ok = ! is_wp_error( $ed->save( $file, 'image/jpeg' ) ) && is_readable( $file );
+		$res = $ed->save( $file, 'image/jpeg' );
+		$ok  = ! is_wp_error( $res ) && ! empty( $res['path'] ) && $file === $res['path'];
 	}
 	if ( ! $ok ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions
