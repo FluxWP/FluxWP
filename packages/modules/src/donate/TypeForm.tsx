@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateTypeForm, FlxDonateTypes, FlxDonationTypeDelete, FlxDonationTypeSave } from '@fluxwp/graphql/operations';
 import type { FlxDonateTypeFormQuery, FlxDonationTypeStatus } from '@fluxwp/graphql/types';
-import { Check, DatePicker, Loading, Modal, Screen, type ScreenBack } from '@fluxwp/ui';
+import { Check, DatePicker, Loading, Modal, Screen, Select as UiSelect, type ScreenBack } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { IslandNode } from './Detail';
 import { Go, Ico, useBackButton, useDonate } from './shared';
@@ -608,13 +608,7 @@ function Field({ id, label, help, children }: { id: string; label: string; help?
 function Select({ id, value, onChange, opts }: { id?: string; value: string; onChange: (v: string) => void; opts: Choice[] }) {
   const list = opts.some((o) => o.value === value) ? opts : [...opts, { value, label: value }];
   return (
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-      {list.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <UiSelect id={id} value={value} onChange={onChange} options={list} />
   );
 }
 
