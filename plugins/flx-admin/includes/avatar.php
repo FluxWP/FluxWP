@@ -14,6 +14,8 @@ defined( 'ABSPATH' ) || exit;
 
 add_filter( 'pre_get_avatar_data', 'flxa_avatar_data', 10, 2 );
 add_action( 'wp_ajax_flxa_avatar', 'flxa_avatar_ajax' );
+add_action( 'wp_ajax_flxa_avatar_svg', 'flxa_avatar_svg_ajax' );
+add_action( 'wp_ajax_nopriv_flxa_avatar_svg', 'flxa_avatar_svg_ajax' );
 
 function flxa_avatar_presets() {
 	return (array) apply_filters(
@@ -62,19 +64,53 @@ function flxa_avatar_initials( $user ) {
 	return mb_strtoupper( '' !== $out ? $out : '?', 'UTF-8' );
 }
 
-function flxa_avatar_svg_uri( $bg, $text ) {
+/** Renk ön ayarı kimliği ya da #rrggbb → [renk1, renk2]; geçersizse null. */
+function flxa_avatar_colors( $bg ) {
 	$presets = flxa_avatar_presets();
 	if ( isset( $presets[ $bg ] ) ) {
-		$c1 = $presets[ $bg ][0];
-		$c2 = $presets[ $bg ][1];
-	} else {
-		$c1 = $bg;
-		$c2 = $bg;
+		return array( $presets[ $bg ][0], $presets[ $bg ][1] );
 	}
-	$len  = mb_strlen( $text, 'UTF-8' );
+	if ( preg_match( '/^#?([0-9a-f]{6})$/i', (string) $bg, $m ) ) {
+		return array( '#' . $m[1], '#' . $m[1] );
+	}
+	return null;
+}
+
+function flxa_avatar_svg( $bg, $text ) {
+	$c   = flxa_avatar_colors( $bg ) ?? array( '#4F7DF3', '#2748B8' );
+	$len = mb_strlen( $text, 'UTF-8' );
 	$size = $len <= 1 ? 60 : ( 2 === $len ? 50 : 38 );
-	$svg  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' . esc_attr( $c1 ) . '"/><stop offset="1" stop-color="' . esc_attr( $c2 ) . '"/></linearGradient></defs><rect width="128" height="128" fill="url(#g)"/><text x="64" y="66" text-anchor="middle" dominant-baseline="central" fill="#fff" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700" font-size="' . (int) $size . '">' . esc_html( $text ) . '</text></svg>';
-	return 'data:image/svg+xml,' . rawurlencode( $svg );
+	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' . esc_attr( $c[0] ) . '"/><stop offset="1" stop-color="' . esc_attr( $c[1] ) . '"/></linearGradient></defs><rect width="128" height="128" fill="url(#g)"/><text x="64" y="66" text-anchor="middle" dominant-baseline="central" fill="#fff" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700" font-size="' . (int) $size . '">' . esc_html( $text ) . '</text></svg>';
+}
+
+/**
+ * Otomatik avatarın adresi. data: adresi esc_url() tarafından silinip kırık görsele döndüğü için (get_avatar, kullanıcı tablosu,
+ * yönetim menüsü) gerçek bir adres kullanılır; içerik yalnız adres parametrelerinden üretilir, bu yüzden tarayıcıda yıllarca önbelleğe alınır.
+ */
+function flxa_avatar_svg_uri( $bg, $text ) {
+	$c = flxa_avatar_colors( $bg ) ?? array( '', '' );
+	return add_query_arg(
+		array(
+			'action' => 'flxa_avatar_svg',
+			'bg'     => ltrim( (string) $bg, '#' ),
+			't'      => $text,
+			'v'      => substr( md5( $c[0] . $c[1] ), 0, 6 ),
+		),
+		admin_url( 'admin-ajax.php' )
+	);
+}
+
+/** Giriş yapmamış ziyaretçiler de görür (yorum avatarları); yalnız parametreden SVG üretir. */
+function flxa_avatar_svg_ajax() {
+	$bg   = sanitize_text_field( wp_unslash( $_GET['bg'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$text = mb_substr( trim( sanitize_text_field( wp_unslash( $_GET['t'] ?? '' ) ) ), 0, 3, 'UTF-8' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$text = '' !== $text ? mb_strtoupper( $text, 'UTF-8' ) : '?';
+	header( 'Content-Type: image/svg+xml; charset=utf-8' );
+	header( 'Cache-Control: public, max-age=31536000, immutable' );
+	header( 'X-Content-Type-Options: nosniff' );
+	header( "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox" );
+	echo flxa_avatar_svg( $bg, $text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- flxa_avatar_svg() kaçışlar
+	exit;
 }
 
 /** Kimlik / e-posta / kullanıcı / yorum → WP_User ya da null. */
