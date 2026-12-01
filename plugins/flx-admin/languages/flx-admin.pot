@@ -13,6 +13,18 @@ msgstr ""
 msgid "Admin theme"
 msgstr ""
 
+msgid "You are not allowed to do this."
+msgstr ""
+
+msgid "The photo could not be uploaded."
+msgstr ""
+
+msgid "The photo is larger than 5 MB."
+msgstr ""
+
+msgid "Use a JPG, PNG, GIF or WebP image."
+msgstr ""
+
 msgid "Content"
 msgstr ""
 
@@ -587,6 +599,39 @@ msgid "Profile sections"
 msgstr ""
 
 msgid "You"
+msgstr ""
+
+msgid "Change photo"
+msgstr ""
+
+msgid "Remove photo"
+msgstr ""
+
+msgid "Remove profile photo?"
+msgstr ""
+
+msgid "The automatic avatar with initials will be shown instead."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Avatar colour and text"
+msgstr ""
+
+msgid "Text (up to 3 characters)"
+msgstr ""
+
+msgid "Colour"
+msgstr ""
+
+msgid "Custom colour"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Automatic"
 msgstr ""
 
 msgid "Admin dashboard"

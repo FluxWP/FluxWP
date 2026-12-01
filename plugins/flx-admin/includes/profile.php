@@ -14,6 +14,15 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_enqueue_scripts', 'flxa_profile_enqueue', 20 );
+add_filter( 'admin_body_class', 'flxa_profile_body_class' );
+
+/** Form JS ile düzenlenene kadar gizli kalır (eski düzen bir an görünüp değişmesin); 2 sn sonra CSS yine açar. */
+function flxa_profile_body_class( $classes ) {
+	if ( flxa_shell_on() && flxa_profile_user() ) {
+		$classes .= ' flxa-pf-pending';
+	}
+	return $classes;
+}
 
 /** Bu istek profil / kullanıcı düzenleme ekranı mı, hangi kullanıcı. */
 function flxa_profile_user() {
@@ -157,18 +166,30 @@ function flxa_profile_enqueue() {
 		'flxa-profile',
 		'FLXA_PROFILE',
 		array(
+			'avatar' => flxa_avatar_state( $user ),
 			'tabs'   => $out,
 			'chips'  => $list,
 			'user'   => array(
 				'name'   => $user->display_name,
 				'login'  => $user->user_login,
-				'avatar' => get_avatar_url( $user->ID, array( 'size' => 160 ) ),
 				'roles'  => $roles,
 				'self'   => get_current_user_id() === $user->ID,
 			),
 			'i18n'   => array(
 				'tabs'     => __( 'Profile sections', 'flx-admin' ),
 				'you'      => __( 'You', 'flx-admin' ),
+				'changePhoto' => __( 'Change photo', 'flx-admin' ),
+				'removePhoto' => __( 'Remove photo', 'flx-admin' ),
+				'removeTitle' => __( 'Remove profile photo?', 'flx-admin' ),
+				'removeText'  => __( 'The automatic avatar with initials will be shown instead.', 'flx-admin' ),
+				'remove'      => __( 'Remove', 'flx-admin' ),
+				'styleAvatar' => __( 'Avatar colour and text', 'flx-admin' ),
+				'avatarText'  => __( 'Text (up to 3 characters)', 'flx-admin' ),
+				'avatarColor' => __( 'Colour', 'flx-admin' ),
+				'customColor' => __( 'Custom colour', 'flx-admin' ),
+				'save'        => __( 'Save', 'flx-admin' ),
+				'reset'       => __( 'Automatic', 'flx-admin' ),
+				'failed'      => __( 'The photo could not be uploaded.', 'flx-admin' ),
 			),
 		)
 	);
