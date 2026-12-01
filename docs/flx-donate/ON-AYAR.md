@@ -11,7 +11,7 @@ Flux Donate 2.11.0, Flux Setup ön ayarlarının `content` listesinde dört tür
   "options": [ { "key": "f1", "label": "1 fidan", "price": 150, "unit": "", "active": 1, "prices": { "EUR": 5, "USD": 5 } } ],
   "meta": { "track_items": true, "file_completes": false,
             "labels": { "partner": "Dikim alanı", "st_done": "Dikildi" },
-            "requires_proxy": false, "intention": "", "meat_to_needy": false, "grouping": "none" } }
+            "requires_proxy": false, "intention": "", "grouping": "none" } }
 ```
 2.15.1: meta `i18n` `{ "en": { "title": "Sapling donation", "description": "", "options": { "f1": "1 sapling" } } }` (Flux Lang dilleri). Seçenekte `units_per` (1'den büyükse) ve `badge` de taşınır.
 2.15: seçenekte `prices` (türün kendi para birimi dışındaki fiyatlar, kur çevrimi yok) ve meta'da `min_by_currency` `{ "EUR": 10 }`, `presets_by_currency` `{ "EUR": [10, 25] }` isteğe bağlı.
