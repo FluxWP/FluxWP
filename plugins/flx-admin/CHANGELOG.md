@@ -1,7 +1,11 @@
 # Changelog
 
-## 1.13.1
+## 1.13.2
 - Gömülü Flux Donate ve UI bileşenleri güncellendi (takip kartında PDF/video hızlı butonları, ortak dosya ön izleme penceresi, gönderim seçenekleri).
+
+## 1.13.1
+- Otomatik avatar sol alttaki kullanıcı kutusunda, kullanıcı listesinde ve yorumlarda kırık görsel olarak çıkıyordu (WordPress `data:` adreslerini siliyor); artık gerçek bir adresten gelir (`admin-ajax.php?action=flxa_avatar_svg`, tarayıcıda uzun süre önbellekte).
+- Profil ekranında "Profil görseli / Gravatar" satırı gizlenmiyordu; gizlendi.
 
 ## 1.13.0
 - Profil özet kartındaki avatar tıklanır: tıklayınca fotoğraf yüklenir (JPG, PNG, GIF, WebP, en çok 5 MB), üzerine gelince onaylı "Kaldır" ve (fotoğraf yoksa) renk/yazı düzenleme düğmeleri çıkar. WordPress'in Gravatar satırı gizlendi.
