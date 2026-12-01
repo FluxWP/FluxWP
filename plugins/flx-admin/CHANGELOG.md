@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.12.0
-- Profil ve kullanıcı düzenleme ekranı yenilendi: üstte avatar, ad, rol ve e-posta / üyelik tarihi özet kartı; altında Genel, Tercihler, Güvenlik sekmeleri ve her bölüm ayrı kart. Geniş ekranda kartlar yan yana, mobilde tek sütun; Güncelle düğmesi altta sabit. WordPress'in kendi formu ve kaydetme akışı değişmedi (JS kapalıysa klasik form açılır).
+- Profil ve kullanıcı düzenleme ekranı yenilendi: üstte avatar, ad, rol ve e-posta / telefon / üyelik tarihi özet kartı; altında Genel, Tercihler, Güvenlik sekmeleri ve her bölüm ayrı kart. Geniş ekranda kartlar yan yana, mobilde tek sütun; Güncelle düğmesi altta sabit. WordPress'in kendi formu ve kaydetme akışı değişmedi (JS kapalıysa klasik form açılır).
 - Diğer eklentiler için genişletme: `flxa_profile_tabs` (sekme ekle), `flxa_profile_summary` (özet kartına rozet ekle); bir bölüm başlığına `data-flxa-tab="staff"` yazılırsa "Personel" sekmesinde görünür.
 
 ## 1.11.14

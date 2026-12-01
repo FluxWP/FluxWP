@@ -36,7 +36,7 @@ function flxa_profile_tabs_default() {
 			'label' => __( 'General', 'flx-admin' ),
 			'icon'  => 'users',
 			'order' => 10,
-			'match' => array( '#user_login', '#first_name', '#last_name', '#nickname', '#display_name', '#email', '#url', '#description', '.user-profile-picture' ),
+			'match' => array( '#user_login', '#first_name', '#last_name', '#nickname', '#display_name', '#email', '#url', '#description', '#flxr-phone', '.user-profile-picture' ),
 		),
 		array(
 			'id'    => 'preferences',
@@ -110,6 +110,19 @@ function flxa_profile_enqueue() {
 		'value' => $user->user_email,
 		'icon'  => 'mail',
 	);
+	$phone = (string) get_user_meta( $user->ID, 'flx_phone', true ); // Flux Roles WhatsApp numarası.
+	if ( '' === $phone ) {
+		$phone = (string) get_user_meta( $user->ID, 'billing_phone', true );
+	} elseif ( preg_match( '/^\d{8,15}$/', $phone ) ) {
+		$phone = '+' . $phone;
+	}
+	if ( '' !== $phone ) {
+		$chips[] = array(
+			'label' => __( 'Phone', 'flx-admin' ),
+			'value' => $phone,
+			'icon'  => 'chat',
+		);
+	}
 	if ( $user->user_registered ) {
 		$chips[] = array(
 			'label' => __( 'Member since', 'flx-admin' ),

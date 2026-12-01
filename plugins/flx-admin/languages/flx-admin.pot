@@ -574,6 +574,9 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+msgid "Phone"
+msgstr ""
+
 msgid "Member since"
 msgstr ""
 

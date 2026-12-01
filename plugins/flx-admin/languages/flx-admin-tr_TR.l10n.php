@@ -192,6 +192,7 @@ return array(
   'Security' => 'Güvenlik',
   'Staff' => 'Personel',
   'Email' => 'E-posta',
+  'Phone' => 'Telefon',
   'Member since' => 'Üyelik tarihi',
   'Profile sections' => 'Profil bölümleri',
   'You' => 'Sen',
