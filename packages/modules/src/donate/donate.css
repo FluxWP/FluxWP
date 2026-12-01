@@ -829,7 +829,8 @@ th[aria-sort=ascending] .flxdn-sort-ic::after, th[aria-sort=descending] .flxdn-s
 .flxdn-chipcheck:has(input:checked) { background: var(--flxdn-mint); border-color: var(--flxa-border-strong, #CBCFDA); }
 .flxdn-seg--radio { display: flex; width: 100%; background: var(--flxdn-soft); }
 .flxdn-seg--radio label { flex: 1 1 0; position: relative; margin: 0; }
-.flxdn-seg--radio input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.flxdn-seg--radio input[type="radio"] { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.flxdn-seg--radio input[type="radio"]::before { content: none; display: none; }
 .flxdn-seg--radio span { display: block; border-radius: 9px; padding: 8px 10px; text-align: center; font: 700 13px/1.2 var(--flxdn-font); color: var(--flxdn-text); }
 .flxdn-seg--radio input:checked + span { background: var(--flxdn-surface); color: var(--flxdn-ink); box-shadow: 0 1px 3px rgba(20, 50, 74, .14); }
 .flxdn-seg--radio input:focus-visible + span { outline: 2px solid var(--flxdn-primary); outline-offset: 1px; }
