@@ -2623,6 +2623,8 @@ type FlxDonationTrackBoard {
   canEdit: Boolean!
   """The viewer can mark a gift paid."""
   canPay: Boolean!
+  """The viewer can send files over WhatsApp (Flux Chat is installed)."""
+  canSend: Boolean!
   """Days after which a delivered item closes by itself; 0 = only by hand."""
   closeDays: Int!
   """Columns in flow order."""
@@ -2633,6 +2635,8 @@ type FlxDonationTrackBoard {
   currencies: [String!]!
   """What the files are called."""
   filesLabel: String!
+  """The viewer&#039;s own WhatsApp number; empty without one."""
+  myPhone: String!
   """Server time (Unix), for the live timers."""
   now: Int!
   """What a partner is called."""
@@ -2697,6 +2701,10 @@ type FlxDonationTrackCard {
   filesSent: Int!
   """Past the target date and not completed."""
   late: Boolean!
+  """
+  Quick-button documents and videos of the card (PDF first, then videos).
+  """
+  media: [FlxDonationTrackFile!]!
   """Option."""
   option: String!
   """Payment status before approval; null after."""
@@ -2809,9 +2817,15 @@ type FlxDonationTrackEvent {
 
 """A file kept on an item."""
 type FlxDonationTrackFile {
-  """Attachment id."""
+  """Attachment id; 0 for a document made on request (see key)."""
   att: Int!
-  """video, image, audio or file."""
+  """Address that downloads the file."""
+  downloadUrl: String!
+  """
+  Key of a document made on request (e.g. the prayer PDF); empty for a media library file.
+  """
+  key: String!
+  """video, image, audio, pdf or file."""
   kind: String!
   """When and by whom."""
   meta: String!
@@ -2819,7 +2833,7 @@ type FlxDonationTrackFile {
   name: String!
   """Where and when it was sent."""
   sent: [String!]!
-  """Address."""
+  """Address (inline, for the preview)."""
   url: String!
 }
 
@@ -2852,13 +2866,19 @@ type FlxDonationTrackFileRemovePayload {
 """Input for the flxDonationTrackFileSend mutation."""
 input FlxDonationTrackFileSendInput {
   """Attachment id."""
-  att: Int!
+  att: Int
   """
   This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
   clientMutationId: String
+  """Key of a document made on request (instead of att)."""
+  doc: String
   """Item id."""
   id: Int!
+  """The number when to is number."""
+  phone: String
+  """owner (default), me or number."""
+  to: String
 }
 
 """The payload for the flxDonationTrackFileSend mutation."""
@@ -2923,6 +2943,10 @@ type FlxDonationTrackItem {
   databaseId: Int!
   """Details."""
   details: [FlxDonationTrackRowHtml!]!
+  """
+  Documents made on request (e.g. the prayer PDF); not kept in the media library.
+  """
+  docs: [FlxDonationTrackFile!]!
   """Status of the donation; empty without one."""
   donationStatus: String!
   """Colour of the donation status."""
@@ -2945,6 +2969,8 @@ type FlxDonationTrackItem {
   late: Boolean!
   """Title of the list."""
   listTitle: String!
+  """The viewer&#039;s own WhatsApp number; empty without one."""
+  myPhone: String!
   """Where files go, formatted."""
   ownerPhone: String!
   """What a partner is called."""
@@ -4311,7 +4337,9 @@ extend type RootMutation {
     """Input for the flxDonationTrackFileRemove mutation"""
     input: FlxDonationTrackFileRemoveInput!
   ): FlxDonationTrackFileRemovePayload
-  """Sends a file of an item to its owner over WhatsApp."""
+  """
+  Sends a file or a document of an item over WhatsApp: to the owner (default), to yourself or to a number.
+  """
   flxDonationTrackFileSend(
     """Input for the flxDonationTrackFileSend mutation"""
     input: FlxDonationTrackFileSendInput!

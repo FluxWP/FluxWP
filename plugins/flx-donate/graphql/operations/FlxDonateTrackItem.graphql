@@ -27,7 +27,9 @@ query FlxDonateTrackItem($id: Int!) {
     unpaid
     places { value label }
     actions { step label tone confirm }
-    files { att url kind name meta sent }
+    files { att key url downloadUrl kind name meta sent }
+    docs { att key url downloadUrl kind name meta sent }
+    myPhone
     filesHint
     canSend
     sendHint

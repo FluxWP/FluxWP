@@ -105,7 +105,7 @@ final class FLXB_Track {
 			'col_paid'      => __( 'Payment received', 'flx-donate' ),
 			'col_approved'  => __( 'Approved', 'flx-donate' ),
 			'col_sent'      => __( 'With the partner', 'flx-donate' ),
-			'col_delivered' => __( 'File sent', 'flx-donate' ),
+			'col_delivered' => __( 'Video received', 'flx-donate' ),
 			'col_closed'    => __( 'Closed', 'flx-donate' ),
 		);
 	}
@@ -128,7 +128,7 @@ final class FLXB_Track {
 			'col_paid'      => __( 'Board column: paid, waiting for approval', 'flx-donate' ),
 			'col_approved'  => __( 'Board column: approved', 'flx-donate' ),
 			'col_sent'      => __( 'Board column: with the partner', 'flx-donate' ),
-			'col_delivered' => __( 'Board column: file sent to owner', 'flx-donate' ),
+			'col_delivered' => __( 'Board column: file received from the partner', 'flx-donate' ),
 			'col_closed'    => __( 'Board column: closed', 'flx-donate' ),
 		);
 	}
@@ -264,6 +264,8 @@ final class FLXB_Track {
 			'send_failed' => __( 'Not sent to owner', 'flx-donate' ),
 			'partner_pdf_sent' => __( 'Prayer PDF sent to the partner', 'flx-donate' ),
 			'edited'    => __( 'Details changed', 'flx-donate' ),
+			'edit_blocked' => __( 'Name change blocked (locked)', 'flx-donate' ),
+			'doc_sent'  => __( 'Document sent', 'flx-donate' ),
 			'note'      => __( 'Note', 'flx-donate' ),
 			'imported'  => __( 'Imported', 'flx-donate' ),
 			'closed'    => __( 'Closed', 'flx-donate' ),
@@ -728,6 +730,17 @@ final class FLXB_Track {
 		return array( 'done' => $done, 'skipped' => $skip );
 	}
 
+	/**
+	 * 2.53.0: is the name on this item locked? Default: no. A package turns it on with the
+	 * `flxb_track_name_locked` filter (Flux Qurban: from the moment the item is with the partner until it is taken
+	 * back to Approved). A name change after the document went out would leave the partner with the old name.
+	 *
+	 * @param array $it Item row.
+	 */
+	public static function name_locked( array $it ) {
+		return (bool) apply_filters( 'flxb_track_name_locked', false, $it );
+	}
+
 	/** Correct the owner's name and phone on an item. */
 	public static function edit( $id, $name, $phone, $log = true ) {
 		$it = self::get( $id );
@@ -738,6 +751,11 @@ final class FLXB_Track {
 		$phone = preg_replace( '/[^\d+]/', '', (string) $phone );
 		$ch    = array();
 		if ( $name !== (string) $it['beneficiary_name'] ) {
+			/* 2.53.0: once the item went to the partner its name is locked (the partner already has the document). */
+			if ( self::name_locked( $it ) ) {
+				self::log( $id, 'edit_blocked', '', array( 'from' => (string) $it['beneficiary_name'], 'to' => $name, 'status' => (string) $it['status'] ) );
+				return false;
+			}
 			$ch['beneficiary_name'] = $name;
 		}
 		if ( $phone !== (string) $it['beneficiary_phone'] ) {
@@ -1007,6 +1025,7 @@ final class FLXB_Track {
 
 	/** Send a kept file to the owner over WhatsApp (Flux Chat). */
 	public static function send_file( $id, $attachment_id, $phone = '' ) {
+		$typed_to = (string) $phone; // a number picked in the panel: not the owner, so it does not mark the item delivered
 		$it = self::get( $id );
 		if ( ! $it ) {
 			return new WP_Error( 'flxb_item', __( 'Item not found.', 'flx-donate' ) );
@@ -1048,10 +1067,74 @@ final class FLXB_Track {
 		}
 		self::save_meta( $id, $m );
 		self::log( $id, 'file_sent', '', array_filter( array( 'att' => (int) $attachment_id, 'to' => $phone, 'for' => $for ) ) );
-		if ( '' === $for && in_array( $it['status'], array( 'sent', 'done' ), true ) ) {
+		if ( '' === $for && '' === (string) $typed_to && in_array( $it['status'], array( 'sent', 'done' ), true ) ) {
 			self::apply( array( $id ), 'delivered' );
 		}
 		return true;
+	}
+
+	/**
+	 * 2.53.0: documents of an item that are made on request and not kept in the media library (e.g. the prayer
+	 * PDF of Flux Qurban). A package adds them with the `flxb_track_docs` filter; each: key, kind (pdf), name, url
+	 * (inline, for the preview; `&download=1` downloads it).
+	 *
+	 * @param array $it Item row.
+	 * @return list<array{key: string, kind: string, name: string, url: string}>
+	 */
+	public static function docs( array $it ) {
+		$out = array();
+		foreach ( (array) apply_filters( 'flxb_track_docs', array(), $it ) as $d ) {
+			if ( is_array( $d ) && ! empty( $d['key'] ) && ! empty( $d['url'] ) ) {
+				$out[] = array(
+					'key'  => sanitize_key( (string) $d['key'] ),
+					'kind' => (string) ( $d['kind'] ?? 'pdf' ),
+					'name' => (string) ( $d['name'] ?? '' ),
+					'url'  => (string) $d['url'],
+				);
+			}
+		}
+		return $out;
+	}
+
+	/** The signed-in user's own WhatsApp number (Flux Roles); '' without one. */
+	public static function my_phone() {
+		return function_exists( 'flxr_user_phone' ) ? (string) flxr_user_phone( get_current_user_id() ) : '';
+	}
+
+	/**
+	 * Send a document made on request (see docs()) over WhatsApp. The package that owns it answers the
+	 * `flxb_track_doc_send` filter with true or a WP_Error (null = nobody handled it). $phone = '' goes to the
+	 * owner (or to staff, following the Flux Chat setting); a number goes there as typed.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function send_doc( $id, $key, $phone = '' ) {
+		$it = self::get( $id );
+		if ( ! $it ) {
+			return new WP_Error( 'flxb_item', __( 'Item not found.', 'flx-donate' ) );
+		}
+		$r = apply_filters( 'flxb_track_doc_send', null, $it, sanitize_key( (string) $key ), (string) $phone );
+		if ( null === $r ) {
+			return new WP_Error( 'flxb_doc', __( 'The document was not found.', 'flx-donate' ) );
+		}
+		return $r;
+	}
+
+	/**
+	 * Resolve where a send goes: 'owner' (default rules), 'me' (the signed-in user's own number) or 'number'.
+	 *
+	 * @return string|WP_Error The number to pass on ('' = the owner).
+	 */
+	public static function send_target( $to, $phone = '' ) {
+		if ( 'me' === $to ) {
+			$mine = self::my_phone();
+			return '' !== $mine ? $mine : new WP_Error( 'flxb_phone', __( 'Your own WhatsApp number is not set (Users › your profile).', 'flx-donate' ) );
+		}
+		if ( 'number' === $to ) {
+			$n = preg_replace( '/[^\d+]/', '', (string) $phone );
+			return strlen( preg_replace( '/\D/', '', (string) $n ) ) >= 7 ? $n : new WP_Error( 'flxb_phone', __( 'Enter a valid phone number.', 'flx-donate' ) );
+		}
+		return '';
 	}
 
 	/* Names used before 2.11. */
