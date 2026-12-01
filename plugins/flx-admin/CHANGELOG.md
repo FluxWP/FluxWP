@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.5
+- Sol menüde açık sayfanın alt menüsü (ör. FluxWP Panel) tüm satırları gri zeminli, hepsi aktifmiş gibi görünüyordu; artık zemin saydam, yalnız aktif sayfa vurgulu.
+- 783–960 px arasında elle açılan menüde alt menüyü kapatan ok çalışmıyordu; çalışıyor.
+
 ## 1.13.4
 - Sol menü 783–960 px arasında elle açıkken, geniş ekrandaki ızgara düzenini kullanır: üstteki kısayollar (Başlangıç, Çağrı Merkezi, İşler, Bağışlar) iki sütunlu küçük kutucuk kalır, tek büyük blok olmaz. Bu aralıkta menü varsayılan olarak simge çubuğuna daralır.
 
