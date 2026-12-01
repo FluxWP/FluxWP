@@ -10,7 +10,9 @@ query FlxDonateTypeForm($id: Int!) {
     icon
     imageId
     imageUrl
-    options { key label price unit unitsPer badge active prices { currency amount } }
+    options { key label price unit unitsPer badge active prices { currency amount } ext { key value } }
+    optionFields { key label choices { value label } }
+    ext { key value }
     allowFree
     minAmount
     minByCurrency { currency amount }
@@ -37,6 +39,7 @@ query FlxDonateTypeForm($id: Int!) {
     categoriesUrl
     currencies { value label }
     extraCurrencies
+    currencySymbols { key value }
     icons { value label }
     units { value label }
     badges { value label }

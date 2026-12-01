@@ -89,6 +89,11 @@ const PATHS: Record<string, string> = {
   users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   play: 'M6 4v16l14-8z',
   external: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3',
+  archive: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4',
+  undo: 'M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8',
+  up: 'm18 15-6-6-6 6',
+  down: 'm6 9 6 6 6-6',
+  edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
 };
 
 export function Ico({ name, size = 16 }: { name: keyof typeof PATHS | string; size?: number }) {

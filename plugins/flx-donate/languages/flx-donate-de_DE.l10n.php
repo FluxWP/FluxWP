@@ -3679,5 +3679,6 @@ return array(
   'The proxy is recorded on %d donation.' . chr(0) . 'The proxy is recorded on %d donations.' => 'Vollmacht bei %d Spende erfasst.' . chr(0) . 'Vollmacht bei %d Spenden erfasst.',
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d Eintrag ohne Vollmacht: Er bleibt, bis die Vollmacht erfasst ist.' . chr(0) . '%d Einträge ohne Vollmacht: Sie bleiben, bis die Vollmacht erfasst ist.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => 'Vollmacht für %d Eintrag' . chr(0) . 'Vollmacht für %d Einträge',
+  'Add another currency' => 'Weitere Währung hinzufügen',
  ),
 );

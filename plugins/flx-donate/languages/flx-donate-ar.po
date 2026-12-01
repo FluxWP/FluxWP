@@ -6598,3 +6598,6 @@ msgstr[2] "توكيل %d سجلات"
 msgstr[3] "توكيل %d سجلات"
 msgstr[4] "توكيل %d سجلات"
 msgstr[5] "توكيل %d سجلات"
+
+msgid "Add another currency"
+msgstr "إضافة عملة أخرى"

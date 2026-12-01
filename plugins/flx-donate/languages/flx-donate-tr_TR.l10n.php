@@ -3789,5 +3789,6 @@ return array(
   'code in the message' => 'kod mesajda',
   'Later-dated (%d)' => 'İleri tarihli (%d)',
   'Hide later-dated (%d)' => 'İleri tarihlileri gizle (%d)',
+  'Add another currency' => 'Başka bir para birimi ekle',
  ),
 );

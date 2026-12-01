@@ -6334,3 +6334,6 @@ msgstr[0] "%d 条记录尚无委托：记录委托前保持原位。"
 msgid "Proxy of %d item"
 msgid_plural "Proxy of %d items"
 msgstr[0] "%d 条记录的委托"
+
+msgid "Add another currency"
+msgstr "添加其他货币"

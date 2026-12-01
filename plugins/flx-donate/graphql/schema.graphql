@@ -3333,12 +3333,16 @@ type FlxDonationTypeForm {
   currencies: [FlxDonationChoice!]!
   """Currency code."""
   currency: String!
+  """Symbol of the type currency and the other currencies (key = code)."""
+  currencySymbols: [FlxDonationTypeOptionValue!]!
   """Type id; 0 = a new type."""
   databaseId: Int!
   """Short description."""
   description: String!
   """End date (Y-m-d); empty = none."""
   endDate: String!
+  """Type-wide values of the option fields: the default of every option."""
+  ext: [FlxDonationTypeOptionValue!]!
   """Other currencies donors can choose (prices per option)."""
   extraCurrencies: [String!]!
   """The first file marks it completed."""
@@ -3383,6 +3387,8 @@ type FlxDonationTypeForm {
   minAmount: Float!
   """Minimum free amount in the other currencies."""
   minByCurrency: [FlxDonationTypeAmount!]!
+  """Option fields added by other plugins."""
+  optionFields: [FlxDonationTypeOptionField!]!
   """Options."""
   options: [FlxDonationTypeFormOption!]!
   """Proxy (vekâlet) required."""
@@ -3425,6 +3431,10 @@ type FlxDonationTypeFormOption {
   active: Boolean!
   """Badge key."""
   badge: String!
+  """
+  Values of the option fields other plugins add (optionFields); a missing field = its default.
+  """
+  ext: [FlxDonationTypeOptionValue!]!
   """Key."""
   key: String!
   """Name."""
@@ -3515,12 +3525,28 @@ type FlxDonationTypeOption {
   unitsPer: Int!
 }
 
+"""
+An option field added by another plugin (flxb_option_fields), e.g. the prayer template of Flux Qurban.
+"""
+type FlxDonationTypeOptionField {
+  """Choices; the first (empty value) is the default."""
+  choices: [FlxDonationChoice!]!
+  """Field key."""
+  key: String!
+  """Label."""
+  label: String!
+}
+
 """One option of a donation type."""
 input FlxDonationTypeOptionInput {
   """Shown and payable."""
   active: Boolean!
   """Badge key."""
   badge: String!
+  """
+  Values of the option fields other plugins add; left out = the saved values are kept.
+  """
+  ext: [FlxDonationTypeLabelInput!]
   """Key; empty = from the name."""
   key: String!
   """Name; an option without a name is dropped."""
@@ -3533,6 +3559,28 @@ input FlxDonationTypeOptionInput {
   unit: String!
   """Units per choice."""
   unitsPer: Int!
+}
+
+"""The value of one option field added by another plugin."""
+type FlxDonationTypeOptionValue {
+  """Field key."""
+  key: String!
+  """Chosen value."""
+  value: String!
+}
+
+"""
+Options of a donation type that share one price, as the list shows them.
+"""
+type FlxDonationTypePriceChip {
+  """
+  Price, formatted (&quot;price not set&quot;, &quot;inactive&quot; or a minimum for a free amount).
+  """
+  amount: String!
+  """Option names, comma separated."""
+  labels: String!
+  """Not payable yet: inactive or without a price."""
+  muted: Boolean!
 }
 
 """
@@ -3569,10 +3617,16 @@ type FlxDonationTypeRow {
   forms: String!
   """The type has a goal."""
   hasGoal: Boolean!
+  """Thumbnail of the type image; empty without one."""
+  imageUrl: String!
   """The type&#039;s donations in the donation list."""
   listUrl: String!
+  """The type has no start or end date."""
+  openEnded: Boolean!
   """Share of the goal raised."""
   percent: Float!
+  """Options grouped by price, for the list chips."""
+  priceChips: [FlxDonationTypePriceChip!]!
   """Options and prices, formatted."""
   prices: String!
   """Raised (of goal), formatted."""
@@ -3643,6 +3697,8 @@ input FlxDonationTypeSaveInput {
   description: String!
   """End date (Y-m-d); empty = none."""
   endDate: String!
+  """Type-wide values of the option fields; left out = kept."""
+  ext: [FlxDonationTypeLabelInput!]
   """
   Fields of the cards printed on the page, as a form body (meta[…], form_map[…]).
   """

@@ -3678,5 +3678,6 @@ return array(
   'The proxy is recorded on %d donation.' . chr(0) . 'The proxy is recorded on %d donations.' => '%d 件の寄付に委任を記録しました。',
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d 件は委任がありません。委任が記録されるまでそのまま残ります。',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => '%d 件の委任',
+  'Add another currency' => '別の通貨を追加',
  ),
 );

@@ -3679,5 +3679,6 @@ return array(
   'The proxy is recorded on %d donation.' . chr(0) . 'The proxy is recorded on %d donations.' => 'Poder registrado en %d donación.' . chr(0) . 'Poder registrado en %d donaciones.',
   '%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.' . chr(0) . '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.' => '%d registro sin poder: se queda donde está hasta registrarlo.' . chr(0) . '%d registros sin poder: se quedan donde están hasta registrarlo.',
   'Proxy of %d item' . chr(0) . 'Proxy of %d items' => 'Poder de %d registro' . chr(0) . 'Poder de %d registros',
+  'Add another currency' => 'Añadir otra moneda',
  ),
 );

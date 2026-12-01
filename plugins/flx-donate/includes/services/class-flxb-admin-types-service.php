@@ -105,6 +105,38 @@ final class FLXB_Admin_Types_Service {
 			if ( count( $options ) > 4 ) {
 				$prices[] = '…';
 			}
+			// Chips: options with the same price (and state) next to each other share one chip ("Nafile, Adak: 6.000 ₺").
+			/** @var list<array{labels: string, amount: string, muted: bool}> $chips */
+			$chips = array();
+			foreach ( $options as $o ) {
+				$o     = self::arr( $o );
+				$price = self::f( $o['price'] ?? 0 );
+				$off   = empty( $o['active'] );
+				$amt   = $off ? trim( __( '(inactive)', 'flx-donate' ), '() ' ) : ( $price > 0 ? self::s( flxb_money( $price, $currency ) ) : trim( __( '(price not set)', 'flx-donate' ), '() ' ) );
+				$last = array_pop( $chips );
+				if ( null !== $last && $last['amount'] === $amt ) {
+					$last['labels'] = $last['labels'] . ', ' . self::s( $o['label'] ?? '' );
+					$chips[]        = $last;
+					continue;
+				}
+				if ( null !== $last ) {
+					$chips[] = $last;
+				}
+				$chips[] = array(
+					'labels' => self::s( $o['label'] ?? '' ),
+					'amount' => $amt,
+					'muted'  => $off || $price <= 0,
+				);
+			}
+			if ( ! empty( $t['allow_free'] ) ) {
+				$min     = self::f( $t['min_amount'] ?? 0 );
+				$chips[] = array(
+					/* translators: %s: minimum */
+					'labels' => $min > 0 ? sprintf( __( 'free amount (min. %s)', 'flx-donate' ), self::s( flxb_money( $min, $currency ) ) ) : __( 'Free amount', 'flx-donate' ),
+					'amount' => '',
+					'muted'  => false,
+				);
+			}
 			if ( ! empty( $t['allow_free'] ) ) {
 				$min      = self::f( $t['min_amount'] ?? 0 );
 				/* translators: %s: minimum */
@@ -136,6 +168,9 @@ final class FLXB_Admin_Types_Service {
 				'category'     => self::s( $cats[ self::s( $t['category'] ?? '' ) ] ?? __( 'No category', 'flx-donate' ) ),
 				'shortcode'    => '[flx_bagis_kampanya id=' . $id . ']',
 				'prices'       => implode( ' · ', $prices ),
+				'priceChips'   => $chips,
+				'imageUrl'     => self::s( wp_get_attachment_image_url( self::i( $t['image_id'] ?? 0 ), 'thumbnail' ) ?: '' ),
+				'openEnded'    => '' === $start && '' === $end,
 				'flags'        => implode( ', ', $flags ),
 				'hasGoal'      => $goal > 0,
 				'percent'      => $pct,
@@ -229,6 +264,33 @@ final class FLXB_Admin_Types_Service {
 	private static ?array $islands = null;
 
 	/**
+	 * @param mixed $m key => value.
+	 * @return list<array{key: string, value: string}>
+	 */
+	private static function pairs( $m ): array {
+		$out = array();
+		foreach ( self::arr( $m ) as $k => $v ) {
+			$out[] = array(
+				'key'   => self::s( $k ),
+				'value' => self::s( $v ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * @param list<string> $codes Currency codes.
+	 * @return array<string,string> code => symbol.
+	 */
+	private static function symbols( array $codes ): array {
+		$out = array();
+		foreach ( $codes as $c ) {
+			$out[ $c ] = class_exists( 'FLXB_WC_Currency' ) ? self::s( FLXB_WC_Currency::symbol( $c ) ) : $c;
+		}
+		return $out;
+	}
+
+	/**
 	 * @param array<int|string,mixed> $map key => label (or [ singular, plural ]).
 	 * @return list<array{value: string, label: string}>
 	 */
@@ -266,6 +328,12 @@ final class FLXB_Admin_Types_Service {
 			'USD' => __( 'US dollar ($)', 'flx-donate' ),
 			'GBP' => __( 'Pound sterling (£)', 'flx-donate' ),
 		);
+		if ( class_exists( 'FLXB_WC_Currency' ) ) {
+			$c = array(); // 2.59: every WooCommerce currency
+			foreach ( self::arr( FLXB_WC_Currency::known() ) as $k => $l ) {
+				$c[ (string) $k ] = self::s( $l );
+			}
+		}
 		if ( '' !== $cur && ! isset( $c[ $cur ] ) ) {
 			$c[ $cur ] = $cur;
 		}
@@ -325,6 +393,16 @@ final class FLXB_Admin_Types_Service {
 				'badge'    => self::s( $o['badge'] ?? '' ),
 				'active'   => ! array_key_exists( 'active', $o ) || ! empty( $o['active'] ),
 				'prices'   => self::amounts( $o['prices'] ?? null ),
+				'ext'      => self::pairs( $o['ext'] ?? null ),
+			);
+		}
+		$ofields = array();
+		foreach ( self::arr( FLXB_Types::option_fields( $t ) ) as $of ) {
+			$of        = self::arr( $of );
+			$ofields[] = array(
+				'key'     => self::s( $of['key'] ?? '' ),
+				'label'   => self::s( $of['label'] ?? '' ),
+				'choices' => self::choices( array( '' => self::s( $of['default'] ?? '' ) ) + self::arr( $of['choices'] ?? null ) ),
 			);
 		}
 		$units = self::arr( flxb_units() );
@@ -418,6 +496,7 @@ final class FLXB_Admin_Types_Service {
 			'categoriesUrl'   => self::s( FLXB_Admin_Url::page( 'flxb-settings', array( 'tab' => 'categories' ) ) ),
 			'currencies'      => self::choices( self::currencies( $cur ) ),
 			'extraCurrencies' => $extra,
+			'currencySymbols' => self::pairs( self::symbols( array_values( array_map( 'strval', array_merge( array( $cur ), $extra ) ) ) ) ),
 			'icons'           => self::choices(
 				array(
 					''       => __( 'Automatic', 'flx-donate' ),
@@ -431,6 +510,8 @@ final class FLXB_Admin_Types_Service {
 			),
 			'units'           => self::choices( $units ),
 			'badges'          => self::choices( $bads ),
+			'optionFields'    => $ofields,
+			'ext'             => self::pairs( $m['ext'] ?? null ),
 			'intentions'      => self::choices( self::arr( FLXB_Types::intentions() ) ),
 			'forms'           => $forms,
 			'listUrl'         => self::s( FLXB_Admin_Url::page( 'flxb-types' ) ),
@@ -532,7 +613,7 @@ final class FLXB_Admin_Types_Service {
 		}
 		$meta = self::arr( $x['meta'] ?? null );
 		$own  = self::arr( $in['meta'] ?? null );
-		foreach ( array( 'subtitle', 'icon', 'lock_preselect', 'min_by_currency', 'track_items', 'file_completes', 'labels', 'requires_proxy', 'intention', 'grouping' ) as $k ) {
+		foreach ( array( 'subtitle', 'icon', 'lock_preselect', 'min_by_currency', 'track_items', 'file_completes', 'labels', 'requires_proxy', 'intention', 'grouping', 'ext' ) as $k ) {
 			if ( array_key_exists( $k, $own ) ) {
 				$meta[ $k ] = $own[ $k ];
 			}

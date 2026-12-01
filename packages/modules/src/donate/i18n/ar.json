@@ -569,5 +569,9 @@
   "Donation rules": "قواعد التبرع",
   "Title is required.": "العنوان مطلوب.",
   "e.g. Sheep or goat": "مثال: ضأن أو ماعز",
-  "PDF": "قوات الدفاع الشعبي"
+  "PDF": "PDF",
+  "Raised": "المبلغ المجموع",
+  "No donation types in this view": "لا توجد أنواع تبرع في هذا العرض",
+  "Every option uses this unless you choose another one in its details.": "يستخدم كل خيار هذا ما لم تختر غيره في تفاصيله.",
+  "As the type: %s": "كما في النوع: %s"
 }

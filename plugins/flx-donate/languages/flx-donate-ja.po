@@ -6331,3 +6331,6 @@ msgstr[0] "%d 件は委任がありません。委任が記録されるまでそ
 msgid "Proxy of %d item"
 msgid_plural "Proxy of %d items"
 msgstr[0] "%d 件の委任"
+
+msgid "Add another currency"
+msgstr "別の通貨を追加"
