@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.12.1
+## 1.12.2
 - Gömülü Flux Chat modülü güncellendi (PDF ön izleme penceresi ve ön izleme kartı).
+
+## 1.12.1
+- Profil ekranında kimliği olmayan hesap bölümleri (e-posta onayı, Google ile giriş) "Diğer" yerine Güvenlik sekmesinde görünür. Sekmeler `title` ile başlık metnine göre de bölüm bağlayabilir.
 
 ## 1.12.0
 - Profil ve kullanıcı düzenleme ekranı yenilendi: üstte avatar, ad, rol ve e-posta / telefon / üyelik tarihi özet kartı; altında Genel, Adresler (WooCommerce fatura/gönderim), Tercihler, Güvenlik sekmeleri ve her bölüm ayrı kart. Geniş ekranda kartlar yan yana, mobilde tek sütun; Güncelle düğmesi altta sabit. WordPress'in kendi formu ve kaydetme akışı değişmedi (JS kapalıysa klasik form açılır).
