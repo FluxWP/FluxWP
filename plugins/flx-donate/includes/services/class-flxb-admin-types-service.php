@@ -106,16 +106,21 @@ final class FLXB_Admin_Types_Service {
 				$prices[] = '…';
 			}
 			// Chips: options with the same price (and state) next to each other share one chip ("Nafile, Adak: 6.000 ₺").
+			/** @var list<array{labels: string, amount: string, muted: bool}> $chips */
 			$chips = array();
 			foreach ( $options as $o ) {
 				$o     = self::arr( $o );
 				$price = self::f( $o['price'] ?? 0 );
 				$off   = empty( $o['active'] );
 				$amt   = $off ? trim( __( '(inactive)', 'flx-donate' ), '() ' ) : ( $price > 0 ? self::s( flxb_money( $price, $currency ) ) : trim( __( '(price not set)', 'flx-donate' ), '() ' ) );
-				$last  = count( $chips ) - 1;
-				if ( $last >= 0 && $chips[ $last ]['amount'] === $amt ) {
-					$chips[ $last ]['labels'] .= ', ' . self::s( $o['label'] ?? '' );
+				$last = array_pop( $chips );
+				if ( null !== $last && $last['amount'] === $amt ) {
+					$last['labels'] = $last['labels'] . ', ' . self::s( $o['label'] ?? '' );
+					$chips[]        = $last;
 					continue;
+				}
+				if ( null !== $last ) {
+					$chips[] = $last;
 				}
 				$chips[] = array(
 					'labels' => self::s( $o['label'] ?? '' ),
