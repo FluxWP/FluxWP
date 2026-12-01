@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.6
+- Sol menüde açık sayfanın alt menüsü (ör. FluxWP Panel) tüm satırları gri zeminli, hepsi aktifmiş gibi görünüyordu; artık zemin saydam, yalnız aktif sayfa vurgulu.
+- 783–960 px arasında elle açılan menüde alt menüyü kapatan ok çalışmıyordu; çalışıyor.
+
 ## 1.13.5
 - Gömülü Flux Donate ve UI bileşenleri güncellendi (takip kartında PDF/video hızlı butonları, ortak dosya ön izleme penceresi, gönderim seçenekleri).
 
