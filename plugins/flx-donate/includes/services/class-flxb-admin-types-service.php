@@ -264,10 +264,6 @@ final class FLXB_Admin_Types_Service {
 	private static ?array $islands = null;
 
 	/**
-	 * @param array<int|string,mixed> $map key => label (or [ singular, plural ]).
-	 * @return list<array{value: string, label: string}>
-	 */
-	/**
 	 * @param mixed $m key => value.
 	 * @return list<array{key: string, value: string}>
 	 */
@@ -294,6 +290,10 @@ final class FLXB_Admin_Types_Service {
 		return $out;
 	}
 
+	/**
+	 * @param array<int|string,mixed> $map key => label (or [ singular, plural ]).
+	 * @return list<array{value: string, label: string}>
+	 */
 	private static function choices( array $map ): array {
 		$out = array();
 		foreach ( $map as $k => $l ) {
@@ -329,7 +329,10 @@ final class FLXB_Admin_Types_Service {
 			'GBP' => __( 'Pound sterling (£)', 'flx-donate' ),
 		);
 		if ( class_exists( 'FLXB_WC_Currency' ) ) {
-			$c = array_map( array( __CLASS__, 's' ), self::arr( FLXB_WC_Currency::known() ) ); // 2.59: every WooCommerce currency
+			$c = array(); // 2.59: every WooCommerce currency
+			foreach ( self::arr( FLXB_WC_Currency::known() ) as $k => $l ) {
+				$c[ (string) $k ] = self::s( $l );
+			}
 		}
 		if ( '' !== $cur && ! isset( $c[ $cur ] ) ) {
 			$c[ $cur ] = $cur;
@@ -493,7 +496,7 @@ final class FLXB_Admin_Types_Service {
 			'categoriesUrl'   => self::s( FLXB_Admin_Url::page( 'flxb-settings', array( 'tab' => 'categories' ) ) ),
 			'currencies'      => self::choices( self::currencies( $cur ) ),
 			'extraCurrencies' => $extra,
-			'currencySymbols' => self::pairs( self::symbols( array_merge( array( $cur ), $extra ) ) ),
+			'currencySymbols' => self::pairs( self::symbols( array_values( array_map( 'strval', array_merge( array( $cur ), $extra ) ) ) ) ),
 			'icons'           => self::choices(
 				array(
 					''       => __( 'Automatic', 'flx-donate' ),
