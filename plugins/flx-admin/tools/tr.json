@@ -340,5 +340,16 @@
  "Events|edit.php?post_type=etkinlik\nLive site|https://": "Etkinlikler|edit.php?post_type=etkinlik\nCanlı site|https://",
  "Learn more": "Daha fazla",
  "Dismiss": "Kapat",
- "or": "veya"
+ "or": "veya",
+ "General": "Genel",
+ "Preferences": "Tercihler",
+ "Security": "Güvenlik",
+ "Staff": "Personel",
+ "Other": "Diğer",
+ "Profile sections": "Profil bölümleri",
+ "You": "Sen",
+ "Member since": "Üyelik tarihi",
+ "Email": "E-posta",
+ "Phone": "Telefon",
+ "Addresses": "Adresler"
 }

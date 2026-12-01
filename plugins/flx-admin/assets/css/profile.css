@@ -1,0 +1,80 @@
+/* Flux Admin · profil ekranı (özet kartı, sekmeler, kartlar). Yalnız profile.php / user-edit.php. Renkler --flxa-* değişkenlerinden. */
+
+body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
+
+/* Özet kartı */
+.flxa-pf-hero {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px;
+	margin: 16px 0 14px; padding: 18px 20px;
+	background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow);
+}
+.flxa-pf-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; background: var(--flxa-surface-2); border: 2px solid var(--flxa-border); flex: none; }
+.flxa-pf-id { flex: 1 1 220px; min-width: 0; }
+.flxa-pf-name { margin: 0 0 6px !important; padding: 0 !important; font-size: 20px !important; font-weight: 800; letter-spacing: -.01em; color: var(--flxa-text); overflow-wrap: anywhere; }
+.flxa-pf-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--flxa-muted); font-size: 13px; }
+.flxa-pf-role, .flxa-pf-you { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--flxa-accent-soft); color: var(--flxa-accent-strong); }
+.flxa-pf-you { background: var(--flxa-surface-2); color: var(--flxa-muted); }
+.flxa-pf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; flex: 1 1 100%; }
+.flxa-pf-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 11px; border-radius: 10px; background: var(--flxa-surface-2); border: 1px solid var(--flxa-border); font-size: 13px; color: var(--flxa-text); max-width: 100%; }
+.flxa-pf-chip .flxa-ico { color: var(--flxa-muted); flex: none; }
+.flxa-pf-chip-l { color: var(--flxa-muted); }
+.flxa-pf-chip b { font-weight: 700; overflow-wrap: anywhere; }
+
+/* Sekmeler */
+.flxa-pf-tabs {
+	display: flex; gap: 4px; margin: 0 0 14px; padding: 4px; overflow-x: auto; scrollbar-width: none;
+	background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: 12px; box-shadow: var(--flxa-shadow);
+	position: sticky; top: var(--wp-admin--admin-bar--height, 32px); z-index: 20;
+}
+.flxa-pf-tabs::-webkit-scrollbar { display: none; }
+.flxa-pf-tab {
+	display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 38px; padding: 0 14px;
+	border: 0; border-radius: 9px; background: transparent; color: var(--flxa-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.flxa-pf-tab:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+.flxa-pf-tab.is-on { background: var(--flxa-accent-soft); color: var(--flxa-accent-strong); font-weight: 800; }
+.flxa-pf-tab:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; }
+
+/* Paneller + kartlar */
+.flxa-pf-panel[hidden] { display: none; }
+.flxa-pf-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
+.flxa-pf-card.is-wide { grid-column: 1 / -1; }
+.flxa-pf-card { background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow); padding: 4px 20px 8px; min-width: 0; container-type: inline-size; }
+.flxa-pf-card > .flxa-pf-card-title, .flxa-pf-card > h2, .flxa-pf-card > h3 { margin: 0 -20px; padding: 16px 20px 12px; font-size: 15px; font-weight: 800; letter-spacing: -.005em; color: var(--flxa-text); border-bottom: 1px solid var(--flxa-border); }
+.flxa-pf-card .form-table { margin: 0; border: 0; box-shadow: none; background: transparent; }
+.flxa-pf-card .form-table tr { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 4px 20px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--flxa-border); }
+.flxa-pf-card .form-table tr:last-child { border-bottom: 0; }
+.flxa-pf-card .form-table th, .flxa-pf-card .form-table td { display: block; width: auto; padding: 0; margin: 0; }
+.flxa-pf-card .form-table th { padding-top: 7px; font-weight: 700; }
+.flxa-pf-card .form-table th label { font-weight: 700; }
+.flxa-pf-card .form-table td .regular-text, .flxa-pf-card .form-table td input[type="text"], .flxa-pf-card .form-table td input[type="email"], .flxa-pf-card .form-table td input[type="url"], .flxa-pf-card .form-table td input[type="password"], .flxa-pf-card .form-table td select { max-width: 460px; width: 100%; box-sizing: border-box; }
+.flxa-pf-card .form-table td textarea { width: 100%; max-width: 640px; box-sizing: border-box; }
+.flxa-pf-card .form-table td .description { margin: 6px 0 0; }
+/* Dar kartta etiket alanın üstünde */
+@container (max-width: 560px) {
+	.flxa-pf-card .form-table tr { grid-template-columns: minmax(0, 1fr); padding: 12px 0; }
+	.flxa-pf-card .form-table th { padding-top: 0; }
+}
+.flxa-pf-avatar.is-fallback { display: inline-flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: var(--flxa-accent-strong); background: var(--flxa-accent-soft); }
+/* Renk düzeni: 4 sütunlu ızgara yerine sığan kartlar */
+.flxa-pf-card #color-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.flxa-pf-card #color-picker .color-option { width: auto; margin: 0; box-sizing: border-box; border-radius: 10px; }
+
+/* Kaydet çubuğu */
+.flxa-pf-form > .submit {
+	position: sticky; bottom: 0; z-index: 15; display: flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 12px 16px;
+	background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: 12px; box-shadow: var(--flxa-shadow-lg);
+}
+
+@media (max-width: 782px) {
+	.flxa-pf-hero { padding: 14px; gap: 12px 14px; }
+	.flxa-pf-avatar { width: 56px; height: 56px; }
+	.flxa-pf-name { font-size: 18px !important; }
+	.flxa-pf-tabs { top: 46px; }
+	.flxa-pf-card { padding: 2px 14px 6px; }
+	.flxa-pf-card > .flxa-pf-card-title, .flxa-pf-card > h2, .flxa-pf-card > h3 { margin: 0 -14px; padding: 14px; }
+	.flxa-pf-card .form-table tr { grid-template-columns: minmax(0, 1fr); padding: 12px 0; }
+	.flxa-pf-card .form-table th { padding-top: 0; }
+	.flxa-pf-card .form-table td .regular-text, .flxa-pf-card .form-table td input[type="text"], .flxa-pf-card .form-table td input[type="email"], .flxa-pf-card .form-table td input[type="url"], .flxa-pf-card .form-table td input[type="password"], .flxa-pf-card .form-table td select { max-width: none; }
+	body.flxa.flxa-has-bottom .flxa-pf-form > .submit { bottom: calc(66px + env(safe-area-inset-bottom)); }
+}
