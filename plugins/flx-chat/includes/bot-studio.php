@@ -385,7 +385,17 @@ function flxc_bot_sandbox_turn( array $history, array $state, $template, $model 
 		'replies' => $out,
 		'auto'    => $auto,
 		'images'  => (object) $imgs,
-		'files'   => array_values( (array) ( $ctx['files'] ?? array() ) ),
+		// 1.64.3: istemciye yalnız ad, tür ve data: içerik gider (sunucu dosya yolu gitmez).
+		'files'   => array_values(
+			array_filter(
+				array_map(
+					static function ( $f ) {
+						return is_array( $f ) && ! empty( $f['data'] ) ? array_intersect_key( $f, array_flip( array( 'name', 'mime', 'data', 'caption' ) ) ) : null;
+					},
+					(array) ( $ctx['files'] ?? array() )
+				)
+			)
+		),
 		'reaction' => $r_new ? (string) end( $r_new ) : '',
 		'state'   => $ctx['sandbox']['state'],
 		'log'     => $ctx['log'],

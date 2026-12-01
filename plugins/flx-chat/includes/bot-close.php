@@ -60,7 +60,7 @@ function flxc_bot_strip_banned( $text ) {
 
 /**
  * 1.60.0: varsayılan sistem/yedek mesajlarından sabit 🌱 simgesini ayıklar (çeviri anahtarları bozulmadan).
- * Fidan odaklı ön ayarlar (ör. Yeşil Türkiye) `flxc_bot_sapling_emoji` filtresiyle true döndürebilir.
+ * Fidan odaklı ön ayarlar `flxc_bot_sapling_emoji` filtresiyle true döndürebilir.
  */
 function flxc_bot_clean_default_emoji( $text ) {
 	$text = (string) $text;

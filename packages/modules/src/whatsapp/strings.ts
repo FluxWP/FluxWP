@@ -198,4 +198,7 @@ export const EN: Record<string, string> = {
   "Numara zaten başka bir sohbette kayıtlıysa iki sohbet otomatik birleşir; sonraki gizli numaralı mesajlar da o sohbete düşer.": "If the number already has a chat, the two chats merge automatically; future hidden-number messages will land in that chat too.",
   "Sohbetler birleştirildi": "Chats merged",
   "— Mevcut sohbet seçin —": "— Select existing chat —",
+  "Sohbetleri birleştir": "Merge chats",
+  "Bu sohbetin mesajları, notları ve kişi hafızası \"{n}\" sohbetine taşınır, bu sohbet silinir. Geri alınamaz.": "This chat's messages, notes and contact memory move to \"{n}\" and this chat is deleted. This cannot be undone.",
+  "Vazgeç": "Cancel",
 };

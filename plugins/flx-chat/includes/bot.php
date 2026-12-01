@@ -717,10 +717,10 @@ function flxc_bot_turn( $chat ) {
 			continue;
 		}
 		$tmp  = '';
-		$path = ! empty( $f['path'] ) && is_readable( (string) $f['path'] ) ? (string) $f['path'] : '';
-		if ( '' === $path && ! empty( $f['data'] ) && preg_match( '/^data:[^;]+;base64,(.+)$/s', (string) $f['data'], $dm ) ) {
+		$path = ! empty( $f['path'] ) ? flxc_bot_file_path_ok( (string) $f['path'] ) : '';
+		if ( '' === $path && ! empty( $f['data'] ) && preg_match( '/^data:[^;,]+(?:;[^;,]+)*;base64,(.+)$/s', (string) $f['data'], $dm ) ) {
 			$bin = base64_decode( $dm[1], true );
-			if ( false !== $bin ) {
+			if ( false !== $bin && strlen( $bin ) <= 16 * MB_IN_BYTES ) {
 				$tmp = wp_tempnam( sanitize_file_name( (string) $f['name'] ) );
 				if ( $tmp && false !== file_put_contents( $tmp, $bin ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 					$path = $tmp;
@@ -877,7 +877,8 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 			$args = json_decode( (string) ( $c['function']['arguments'] ?? '{}' ), true );
 			$args = is_array( $args ) ? $args : array();
 			$t1   = microtime( true );
-			if ( ! empty( $ctx['only_tools'] ) && ! in_array( $name, (array) $ctx['only_tools'], true ) ) {
+			if ( ( ! empty( $ctx['only_tools'] ) && ! in_array( $name, (array) $ctx['only_tools'], true ) ) || ! flxc_bot_tool_offered( $tools, $name ) ) {
+				// 1.64.3: yalnız bu turda modele sunulan araçlar çalışır (rol/yetki dışı araç adı uydurulsa da).
 				$res = array( 'ok' => false, 'error' => 'Bu araç şu an kullanılamaz.' );
 			} elseif ( flxc_bot_loop_hit( $ctx, $name, $args ) ) {
 				// 1.56.0: aynı araç aynı girdiyle üçüncü kez: döngü durdurulur, model elindeki sonuçla cevap verir.
@@ -1323,6 +1324,35 @@ function flxc_bot_tool_def_fn() {
 			),
 		);
 	};
+}
+
+/** 1.64.3: araç bu turda modele sunulan listede mi? */
+function flxc_bot_tool_offered( array $tools, $name ) {
+	foreach ( $tools as $t ) {
+		if ( is_array( $t ) && (string) ( $t['function']['name'] ?? '' ) === (string) $name ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * 1.64.3: araç sonucunun eklediği dosya (`_files`) için gönderilebilir yerel yol. Yalnız geçici klasör ya da
+ * yüklemeler klasöründeki okunabilir dosyalar kabul edilir (sitenin başka bir dosyası WhatsApp'a gitmesin).
+ */
+function flxc_bot_file_path_ok( $path ) {
+	$real = '' !== (string) $path ? realpath( (string) $path ) : false;
+	if ( ! $real || ! is_file( $real ) || ! is_readable( $real ) ) {
+		return '';
+	}
+	$up    = function_exists( 'wp_upload_dir' ) ? (array) wp_upload_dir( null, false ) : array();
+	$roots = array_filter( array( realpath( get_temp_dir() ), ! empty( $up['basedir'] ) ? realpath( (string) $up['basedir'] ) : false ) );
+	foreach ( $roots as $root ) {
+		if ( 0 === strpos( $real, rtrim( $root, '/\\' ) . DIRECTORY_SEPARATOR ) ) {
+			return $real;
+		}
+	}
+	return '';
 }
 
 /** Araç tanımı kurucu (eklentilerin flxc_bot_role_tools ile araç eklemesi için). */
