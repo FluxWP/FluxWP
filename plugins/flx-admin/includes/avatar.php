@@ -201,7 +201,7 @@ function flxa_avatar_ajax() {
 			),
 			$up['file']
 		);
-		if ( is_wp_error( $att ) || ! $att ) {
+		if ( ! $att ) {
 			wp_send_json_error( array( 'message' => __( 'The photo could not be uploaded.', 'flx-admin' ) ), 500 );
 		}
 		wp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $up['file'] ) );
