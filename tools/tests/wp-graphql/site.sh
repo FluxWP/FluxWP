@@ -115,6 +115,11 @@ if [ -z "$packages" ]; then
   done
 fi
 $WP plugin activate flx-graphql --path="$site"
+# Flux Setup redirects to its setup wizard on the next admin request after activation. wp-cli loads the
+# admin environment, so that redirect would end the NEXT command silently (exit 0, nothing done): the
+# package activated right after flx-setup (flx-social) stayed inactive and its schema went missing.
+# A finished onboarding state stops the redirect.
+$WP option add flxk_onboarding skipped --path="$site"
 for slug in $packages; do
   [ "$slug" = flx-graphql ] && continue
   $WP plugin activate "$slug" --path="$site" || { echo "::error::$slug could not be activated" >&2; exit 1; }
