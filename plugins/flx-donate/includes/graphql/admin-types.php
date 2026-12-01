@@ -269,7 +269,6 @@ flx_gql_type(
 			'meatToNeedy' => array(
 				'type'              => 'Boolean!',
 				'description'       => 'Removed; always false.',
-				'deprecationReason' => 'Removed in Flux Donate 2.57.0; always false.',
 				'resolve'           => static fn(): bool => false,
 			),
 		),
@@ -459,7 +458,6 @@ flx_gql_mutation(
 			'meatToNeedy' => array(
 				'type'              => 'Boolean',
 				'description'       => 'Removed; ignored.',
-				'deprecationReason' => 'Removed in Flux Donate 2.57.0; ignored.',
 			),
 		),
 		'output'      => flxb_gql_admin_fields(

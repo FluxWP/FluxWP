@@ -2,7 +2,7 @@
 
 ## 2.57.0
 - **Bağış türü düzenleme ekranı yenilendi**: Sekmeli düzen (Genel, Fiyatlar ve seçenekler, Takip ve kişi adına, Çeviriler, Online sayfa); Yayın kartı sağda sabit. Seçenek satırları kompakt: ad, anahtar ve TL/USD/EUR fiyatları yan yana, birim/adet/rozet/aktif ikinci satırda. Bağlı formlar Genel sekmesinde, bağış kuralları (serbest tutar, adet, düzenli bağış) ayrı kartta; en düşük tutar yalnız serbest tutar açıkken, en fazla adet yalnız adet açıkken görünür.
-- **Kaldırıldı**: "Etin tamamı ihtiyaç sahiplerine verilir" seçeneği (tür alanı ve kayıt satırına yazılması; GraphQL `meatToNeedy` deprecated, hep `false` döner ve girdisi yok sayılır). Eski değerler yok sayılır, veri taşınmaz.
+- **Kaldırıldı**: "Etin tamamı ihtiyaç sahiplerine verilir" seçeneği (tür alanı ve kayıt satırına yazılması; GraphQL `meatToNeedy` uyumluluk için kaldı, hep `false` döner ve girdisi yok sayılır). Eski değerler yok sayılır, veri taşınmaz.
 
 ## 2.56.0
 - **Takip panosu: kartta PDF ve video hızlı butonları.** Kartın altında, işlem düğmesinin yanında ikon butonlar: dua PDF'i (`flxb_track_docs` süzgeciyle paket verir) ve kaydın videoları. Tıklayınca ortak ön izleme penceresi açılır (PDF çerçevede, video oynatıcıda); pencerede İndir, Yeni sayfada aç ve gönderim düğmeleri var. Ön izleme penceresi `@fluxwp/ui` `FilePreview` bileşenidir (Flux Chat'in PDF çerçevesiyle aynı görünüm).
