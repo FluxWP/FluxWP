@@ -2,7 +2,7 @@
 // each partner or came in through it, its cost or gift price, what was paid and what is open; the month cards
 // and one partner's records), and the partner editor (?id=N, ?tab=edit) with its agreements and payments.
 // PHP preloads the page of the address (FLXB_Admin::preload_partners()); the CSV stays a download.
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
@@ -20,7 +20,8 @@ import {
 import type { FlxDonatePartnerQuery, FlxDonatePartnersQuery } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Modal, Screen, type ScreenBack } from '@fluxwp/ui';
 import { useHost } from '../host';
-import { Go, Ico, useBackButton, useDonate } from './shared';
+import { Phone, phoneOf } from './Add';
+import { Ico, useBackButton, useDonate } from './shared';
 import { Failed } from './Subscriptions';
 
 type Tab = 'list' | 'settle';
@@ -59,6 +60,8 @@ export function Partners({ page, query, notice }: { page: 'partners' | 'settle';
   useStartNotice(query);
   const [tab, setTab] = useState<Tab>(page === 'settle' ? 'settle' : 'list');
   const [settle, setSettle] = useState<Settle>(() => settleOf(page === 'settle' ? query : ''));
+  // The partner drawer: null closed, 0 a new partner, N that partner (the list stays behind it).
+  const [open, setOpen] = useState<number | null>(null);
   const list = useFlxQuery(FlxDonatePartners, {}, { enabled: tab === 'list' });
   const label = list.data?.flxDonationPartners.partnerLabel ?? '';
 
@@ -92,12 +95,12 @@ export function Partners({ page, query, notice }: { page: 'partners' | 'settle';
       subtitle={label ? t('Who brings gifts in and who carries the work out (%s), their agreed prices and payments.', label) : undefined}
       actions={
         canManage ? (
-          <Go className="flxdn-btn flxdn-btn--primary" href={PAGE + '&tab=edit'}>
+          <button type="button" className="flxdn-btn flxdn-btn--primary" onClick={() => setOpen(0)}>
             <Ico name="plus" size={15} /> {t('New partner')}
-          </Go>
+          </button>
         ) : null
       }
-      notice={notice}
+      notice={open === null ? notice : null}
       tabs={[
         { id: 'list', label: t('Partners') },
         { id: 'settle', label: t('Settlement') },
@@ -105,12 +108,25 @@ export function Partners({ page, query, notice }: { page: 'partners' | 'settle';
       tab={tab}
       onTab={setTab}
     >
-      {tab === 'settle' ? <Settlement value={settle} onChange={setSettle} /> : list.data ? <List data={list.data.flxDonationPartners} /> : list.isError ? <Failed retry={() => void list.refetch()} /> : <Loading />}
+      {tab === 'settle' ? <Settlement value={settle} onChange={setSettle} /> : list.data ? <List data={list.data.flxDonationPartners} onOpen={setOpen} /> : list.isError ? <Failed retry={() => void list.refetch()} /> : <Loading />}
+      {open !== null ? (
+        <PartnerDrawer
+          id={open}
+          notice={notice}
+          onOpen={setOpen}
+          onClose={() => setOpen(null)}
+          onSettle={(pid) => {
+            setSettle({ kind: 'service', period: NONE, partner: pid });
+            setTab('settle');
+            setOpen(null);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }
 
-function List({ data }: { data: FlxDonatePartnersQuery['flxDonationPartners'] }) {
+function List({ data, onOpen }: { data: FlxDonatePartnersQuery['flxDonationPartners']; onOpen: (id: number) => void }) {
   const { t } = useDonate();
   if (!data.items.length) {
     return (
@@ -139,9 +155,22 @@ function List({ data }: { data: FlxDonatePartnersQuery['flxDonationPartners'] })
           </thead>
           <tbody>
             {data.items.map((p) => (
-              <tr key={p.databaseId}>
+              <tr
+                key={p.databaseId}
+                className="flxdn-row-click"
+                tabIndex={0}
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest('a,button')) return;
+                  onOpen(p.databaseId);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(p.databaseId);
+                }}
+              >
                 <td className="flxdn-col-main">
-                  <Go href={PAGE + '&id=' + p.databaseId}>{p.name}</Go>
+                  <button type="button" className="flxdn-linkbtn" onClick={() => onOpen(p.databaseId)}>
+                    {p.name}
+                  </button>
                   {p.group ? <span className="flxdn-sub2">{p.group}</span> : null}
                 </td>
                 <td data-label={t('Role')}>
@@ -380,12 +409,13 @@ export function Partner({ id, query, notice }: { id: number; query: string; noti
   return <Editor key={p.databaseId} p={p} back={back} notice={notice} />;
 }
 
-function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notice: ReactNode }) {
+function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack | undefined; notice: ReactNode; drawer?: { onSaved: (id: number) => void }; onSettle?: (id: number) => void }) {
   const host = useHost();
   const { t, told } = useDonate();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const can = p.canManage;
+  const formRef = useRef<HTMLFormElement>(null);
   const [v, setV] = useState({
     name: p.name,
     pkey: p.pkey,
@@ -426,6 +456,12 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
     onSuccess: (r) => {
       const res = r.flxDonationPartnerSave;
       if (!p.databaseId && res?.databaseId && !res.errors?.length) {
+        if (drawer) {
+          told({ kind: 'ok', text: res.message || t('Saved.') });
+          reload();
+          drawer.onSaved(res.databaseId);
+          return;
+        }
         if (host.mode === 'wp' && typeof location !== 'undefined') location.assign(PAGE + '&id=' + res.databaseId + '&flxb_msg=saved');
         else host.openUrl(PAGE + '&id=' + res.databaseId);
         return;
@@ -464,7 +500,7 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate({ input: { id: p.databaseId, ...v } });
+    save.mutate({ input: { id: p.databaseId, ...v, phone: phoneOf(formRef.current, 'partner') } });
   };
   const toggleType = (tid: number, on: boolean) => set('typeIds', on ? [...v.typeIds, tid] : v.typeIds.filter((x) => x !== tid));
   const curSelect = (id: string, value: string, onChange: (c: string) => void) => (
@@ -478,37 +514,63 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
   );
   const busyDel = priceDelete.isPending || payDelete.isPending;
 
-  return (
-    <Screen className="flxdn" width="wide" icon={host.appIcon} title={p.databaseId ? p.name : t('New partner')} backButton={back} notice={notice}>
+  const summary = p.databaseId ? (
+    <div className="flxdn-psum">
+      <div className="flxdn-psum__chips">
+        {p.isService ? <span className="flxdn-pill flxdn-pill--ok">{t('Carries the work out (%s)', p.partnerLabel)}</span> : null}
+        {p.isSource ? <span className="flxdn-pill flxdn-pill--ok">{t('Brings gifts in (office, organization)')}</span> : null}
+        {p.active ? <span className="flxdn-pill flxdn-pill--ok">{t('Active')}</span> : <span className="flxdn-pill flxdn-pill--muted">{t('Passive')}</span>}
+        <span className="flxdn-pill flxdn-pill--muted">
+          {t('Agreements')}: {p.agreements.length}
+        </span>
+        <span className="flxdn-pill flxdn-pill--muted">
+          {t('Payments')}: {p.payments.length}
+        </span>
+      </div>
+      {onSettle ? (
+        <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => onSettle(p.databaseId)}>
+          {t('Settlement')}
+        </button>
+      ) : null}
+    </div>
+  ) : null;
+
+  const body = (
+    <>
+      {summary}
       <div className="flxdn-grid flxdn-grid--1-1">
         <section className="flxdn-card">
           <div className="flxdn-card__head">
             <h2 className="flxdn-card__title">{t('Partner')}</h2>
           </div>
-          <form className="flxdn-form" onSubmit={submit}>
-            <fieldset disabled={!can} className="flxdn-fieldset">
-              <div className="flxdn-fields-2">
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-pn">{t('Name')}</label>
-                  <input id="flxdn-pn" type="text" maxLength={190} required value={v.name} onChange={(e) => set('name', e.target.value)} />
-                </div>
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-pg">{t('Group')}</label>
-                  <input id="flxdn-pg" type="text" maxLength={190} value={v.group} onChange={(e) => set('group', e.target.value)} />
-                  <p className="flxdn-help">{t('Optional, for reports (e.g. country or region).')}</p>
+          <form className="flxdn-form flxdn-pform" ref={formRef} onSubmit={submit} autoComplete="off">
+            <fieldset disabled={!can} className="flxdn-fieldset flxdn-pform__sections">
+              <div className="flxdn-psect">
+                <div className="flxdn-fields-2">
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-pn">{t('Name')}</label>
+                    <input id="flxdn-pn" type="text" maxLength={190} required autoFocus={!p.databaseId} value={v.name} onChange={(e) => set('name', e.target.value)} />
+                  </div>
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-pg">{t('Group')}</label>
+                    <input id="flxdn-pg" type="text" maxLength={190} value={v.group} onChange={(e) => set('group', e.target.value)} />
+                    <p className="flxdn-help">{t('Optional, for reports (e.g. country or region).')}</p>
+                  </div>
                 </div>
               </div>
-              <div className="flxdn-field">
-                <span className="flxdn-label">{t('Role')}</span>
-                <Check switch checked={v.isService} onChange={(x) => set('isService', x)}>
-                  {t('Carries the work out (%s)', p.partnerLabel)}
-                </Check>
-                <Check switch checked={v.isSource} onChange={(x) => set('isSource', x)}>
-                  {t('Brings gifts in (office, organization)')}
-                </Check>
+              <div className="flxdn-psect">
+                <h3 className="flxdn-psect__title">{t('Role')}</h3>
+                <div className="flxdn-rolebox">
+                  <Check switch checked={v.isService} onChange={(x) => set('isService', x)}>
+                    {t('Carries the work out (%s)', p.partnerLabel)}
+                  </Check>
+                  <Check switch checked={v.isSource} onChange={(x) => set('isSource', x)}>
+                    {t('Brings gifts in (office, organization)')}
+                  </Check>
+                </div>
               </div>
-              <div className="flxdn-field">
-                <span className="flxdn-label">{t('Donation types')}</span>
+              <div className="flxdn-psect">
+                <h3 className="flxdn-psect__title">{t('Donation types')}</h3>
                 <div className="flxdn-checks">
                   {p.types.map((ty) => (
                     <Check key={ty.value} checked={v.typeIds.includes(Number(ty.value))} onChange={(x) => toggleType(Number(ty.value), x)}>
@@ -518,40 +580,43 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
                 </div>
                 <p className="flxdn-help">{t('None ticked = all types.')}</p>
               </div>
-              <div className="flxdn-fields-2">
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-pc">{t('Contact person')}</label>
-                  <input id="flxdn-pc" type="text" maxLength={190} value={v.contactName} onChange={(e) => set('contactName', e.target.value)} />
-                </div>
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-pp">{t('Phone (WhatsApp)')}</label>
-                  <input id="flxdn-pp" type="tel" maxLength={32} value={v.phone} onChange={(e) => set('phone', e.target.value)} />
+              <div className="flxdn-psect">
+                <h3 className="flxdn-psect__title">{t('Contact')}</h3>
+                <div className="flxdn-fields-2">
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-pc">{t('Contact person')}</label>
+                    <input id="flxdn-pc" type="text" maxLength={190} autoComplete="off" value={v.contactName} onChange={(e) => set('contactName', e.target.value)} />
+                  </div>
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-pp">{t('Phone (WhatsApp)')}</label>
+                    <Phone id="flxdn-pp" k="partner" value={v.phone} label={t('Phone (WhatsApp)')} />
+                  </div>
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-pe">{t('E-mail')}</label>
+                    <input id="flxdn-pe" type="email" maxLength={190} autoComplete="off" value={v.email} onChange={(e) => set('email', e.target.value)} />
+                  </div>
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-pcur">{t('Currency')}</label>
+                    {curSelect('flxdn-pcur', v.currency, (c) => set('currency', c))}
+                  </div>
                 </div>
               </div>
-              <div className="flxdn-fields-amount">
+              <div className="flxdn-psect">
+                <h3 className="flxdn-psect__title">{t('Note')}</h3>
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-pe">{t('E-mail')}</label>
-                  <input id="flxdn-pe" type="email" maxLength={190} value={v.email} onChange={(e) => set('email', e.target.value)} />
+                  <textarea id="flxdn-pnote" rows={2} aria-label={t('Note')} value={v.note} onChange={(e) => set('note', e.target.value)} />
                 </div>
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-pcur">{t('Currency')}</label>
-                  {curSelect('flxdn-pcur', v.currency, (c) => set('currency', c))}
-                </div>
-              </div>
-              <div className="flxdn-field">
-                <label htmlFor="flxdn-pnote">{t('Note')}</label>
-                <textarea id="flxdn-pnote" rows={2} value={v.note} onChange={(e) => set('note', e.target.value)} />
-              </div>
-              <div className="flxdn-fields-2">
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-pk">{t('Key')}</label>
-                  <input id="flxdn-pk" type="text" maxLength={64} value={v.pkey} onChange={(e) => set('pkey', e.target.value)} />
-                  <p className="flxdn-help">{t('Optional. Presets and imports find the partner by it.')}</p>
-                </div>
-                <div className="flxdn-field flxdn-field--switch">
-                  <Check switch checked={v.active} onChange={(x) => set('active', x)}>
-                    {t('Active')}
-                  </Check>
+                <div className="flxdn-fields-2 flxdn-fields-2--end">
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-pk">{t('Key')}</label>
+                    <input id="flxdn-pk" type="text" maxLength={64} value={v.pkey} onChange={(e) => set('pkey', e.target.value)} />
+                    <p className="flxdn-help">{t('Optional. Presets and imports find the partner by it.')}</p>
+                  </div>
+                  <div className="flxdn-field flxdn-field--switch">
+                    <Check switch checked={v.active} onChange={(x) => set('active', x)}>
+                      {t('Active')}
+                    </Check>
+                  </div>
                 </div>
               </div>
             </fieldset>
@@ -788,6 +853,89 @@ function Editor({ p, back, notice }: { p: P; back: ScreenBack | undefined; notic
           </div>
         </Modal>
       ) : null}
+    </>
+  );
+
+  return drawer ? (
+    <>
+      {notice}
+      {body}
+    </>
+  ) : (
+    <Screen className="flxdn" width="wide" icon={host.appIcon} title={p.databaseId ? p.name : t('New partner')} backButton={back} notice={notice}>
+      {body}
     </Screen>
+  );
+}
+
+/** The partner drawer: details, agreements and payments of one partner (or the new partner form) beside the list. */
+function PartnerDrawer({ id, notice, onOpen, onClose, onSettle }: { id: number; notice: ReactNode; onOpen: (id: number) => void; onClose: () => void; onSettle: (id: number) => void }) {
+  const host = useHost();
+  const { t, open } = useDonate();
+  const q = useFlxQuery(FlxDonatePartner, { id });
+  const p = q.data?.flxDonationPartner;
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('.overlay')) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const title = id ? p?.name || t('Partners') : t('New partner');
+  const href = PAGE + '&id=' + id;
+  return (
+    <div
+      className={'flxdn flxdn-drawer-back' + (shown ? ' is-open' : '')}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <aside className="flxdn-drawer" role="dialog" aria-modal="true" aria-label={title}>
+        <header className="flxdn-drawer__head">
+          <div className="flxdn-drawer__titles">
+            <h2 className="flxdn-drawer__title">
+              <span>{title}</span>
+            </h2>
+            {p?.group ? <p className="flxdn-drawer__sub">{p.group}</p> : null}
+          </div>
+          <div className="flxdn-drawer__actions">
+            {id ? (
+              <a
+                className="flxdn-drawer__btn"
+                href={href}
+                target={host.mode === 'wp' ? '_blank' : undefined}
+                rel={host.mode === 'wp' ? 'noopener noreferrer' : undefined}
+                title={t('Open in new page')}
+                aria-label={t('Open in new page')}
+                onClick={
+                  host.mode === 'wp'
+                    ? undefined
+                    : (e: MouseEvent<HTMLAnchorElement>) => {
+                        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        onClose();
+                        open(href);
+                      }
+                }
+              >
+                <Ico name="external" size={16} />
+              </a>
+            ) : null}
+            <button type="button" className="flxdn-drawer__btn" onClick={onClose} title={t('Close')} aria-label={t('Close')}>
+              ×
+            </button>
+          </div>
+        </header>
+        <div className="flxdn-drawer__body">
+          {!q.data ? q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading /> : !p ? <p className="flxdn-muted">{t('Partner not found.')}</p> : <Editor key={p.databaseId} p={p} notice={notice} drawer={{ onSaved: onOpen }} onSettle={onSettle} />}
+        </div>
+      </aside>
+    </div>
   );
 }

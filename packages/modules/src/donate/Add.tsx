@@ -61,7 +61,7 @@ function useMoney(lang: string) {
  * The flx-brand phone widget (flx_phone_field): phone.js turns it into a country picker and keeps the E.164
  * number in the hidden input. Without the script the visible input is a plain phone field.
  */
-function Phone({ id, k, value, label, placeholder, onType }: { id?: string; k: string; value?: string; label: string; placeholder?: string; onType?: (v: string) => void }) {
+export function Phone({ id, k, value, label, placeholder, onType }: { id?: string; k: string; value?: string; label: string; placeholder?: string; onType?: (v: string) => void }) {
   const { t } = useDonate();
   return (
     <div className="flx-ph" data-flx-phone="" data-flxdn-phone={k} data-placeholder={placeholder ? '' : undefined} onInput={(e) => onType?.((e.target as HTMLInputElement).value)}>
@@ -82,7 +82,7 @@ function Phone({ id, k, value, label, placeholder, onType }: { id?: string; k: s
 }
 
 /** The number of a phone field: the widget's E.164 value, or what was typed without the widget. */
-function phoneOf(root: HTMLElement | null, k: string): string {
+export function phoneOf(root: HTMLElement | null, k: string): string {
   const el = root?.querySelector<HTMLElement>(`[data-flxdn-phone="${k}"]`);
   if (!el) return '';
   const num = el.querySelector<HTMLInputElement>('.flx-ph__num')?.value.trim() ?? '';

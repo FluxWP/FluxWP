@@ -1,8 +1,11 @@
 # Değişiklikler
 
-## 2.53.0
+## 2.54.0
 - **Bağış türü düzenleme ekranı yenilendi**: Sekmeli düzen (Genel, Fiyatlar ve seçenekler, Takip ve kişi adına, Çeviriler, Online sayfa); Yayın kartı sağda sabit. Seçenek satırları kompakt: ad, anahtar ve TL/USD/EUR fiyatları yan yana, birim/adet/rozet/aktif ikinci satırda. Bağlı formlar Genel sekmesinde, bağış kuralları (serbest tutar, adet, düzenli bağış) ayrı kartta; en düşük tutar yalnız serbest tutar açıkken, en fazla adet yalnız adet açıkken görünür.
 - **Kaldırıldı**: "Etin tamamı ihtiyaç sahiplerine verilir" seçeneği (tür alanı, GraphQL `meatToNeedy`, kayıt satırına yazılması). Eski değerler yok sayılır, veri taşınmaz.
+
+## 2.53.0
+- **İş ortakları sağ panelde**: "Yeni iş ortağı" ve listedeki satır tıklaması artık ayrı sayfa açmaz; sağdan açılan panelde iş ortağı (bilgiler, anlaşma fiyatları, ödemeler, Mutabakat'a geçiş) açılır, "Yeni sayfada aç" bağlantısı kalır. Ekleme formu rol, bağış türleri, iletişim ve not diye gruplandı; telefon ortak WhatsApp alanı (ülke seçici + doğrulama), tarayıcı otomatik doldurması kapatıldı.
 
 ## 2.52.1
 - Ödeme kaydı formunda Ödeme yöntemi ve Durum seçicilerinin üstünde fazladan boşluk vardı (ortak onay kutusu/radyo stili gizli radyoyu yerleşime sokuyordu). Seçenekler artık kutunun içinde dikey ortalı, tek düz satır.
