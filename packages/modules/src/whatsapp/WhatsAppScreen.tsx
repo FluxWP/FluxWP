@@ -442,6 +442,16 @@ function Side({
           if (more && !loading && el.scrollTop + el.clientHeight > el.scrollHeight - 200) void engine.loadChats(true);
         }}
       >
+        {!order.length && loading &&
+          Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="flxc-row flxc-row-skel" aria-hidden="true">
+              <span className="flxc-av" />
+              <span className="flxc-skel-txt">
+                <span className="flxc-skel-line" />
+                <span className="flxc-skel-line" />
+              </span>
+            </div>
+          ))}
         {!order.length && !loading && (
           <div className="flxc-list-empty">
             <p>{engine.s.q ? L('Sonuç bulunamadı.') : filter === 'unread' ? L('Okunmamış mesaj yok. 🎉') : L('Henüz sohbet yok.')}</p>

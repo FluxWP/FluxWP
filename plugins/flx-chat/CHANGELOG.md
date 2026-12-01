@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.70.0
+- **Sohbetler ekranı ilk açılışta dolu gelir**: Ekran her yenilemede önce boş liste, avatarsız başlık ve bağlantı durumu olmadan açılıp bir an sonra doluyordu. Neden: sohbet ekranı Flux GraphQL ekran kabuğunun ön yüklemesini kullanmıyordu; motor sayfa açıldıktan sonra gelen kutusunu, o bitince sohbet listesini sırayla istiyordu. Artık gelen kutusu (bağlantı durumu, hazır cevaplar, etiketler) ve ilk 50 sohbet sayfaya PHP'den basılır, ekran ilk çizimde bunlarla açılır; canlı güncelleme kaldığı yerden devam eder (ek istek yok).
+- Ön yükleme yoksa (yavaş sunucu, uygulama) gelen kutusu ve liste paralel istenir; beklerken boş liste yerine iskelet satırlar görünür.
+
 ## 1.69.0
 - **İstenen tarih**: Personel kaydında istenen tarih (bugün ya da ileri tarih) `target_date` ile verilebilir; onay özetinde "İstenen tarih" satırı her zaman sistemden görünür (verilmediyse "belirtilmedi"), asistan tarihi personel söylemedikçe sormaz. Tarih kaydın takip kartlarına hedef tarih olarak yazılır (Flux Donate).
 

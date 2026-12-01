@@ -85,6 +85,13 @@ add_action(
 				'container_id' => 'flxc-flux',
 				'body_class'   => 'flxc-page',
 				'enqueue'      => 'flxc_screen_enqueue',
+				// 1.70.0: the inbox (connection state, replies, labels) and the first page of the list are
+				// printed into the page, so the screen opens full instead of empty for a moment. The
+				// variables match the screen's own list query (gql-engine.ts listVars, filter "all").
+				'preload'      => array(
+					array( 'FlxChatInbox' ),
+					array( 'FlxChatList', array( 'filter' => 'ALL', 'first' => 50 ) ),
+				),
 			)
 		);
 	},
