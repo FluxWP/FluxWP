@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.51.0
+- Kaynak ortaklar (kurumlar) personelin bağlı olduğu kurum listesi olarak Flux Roles'e verilir (`flxr_orgs`); Roller ve erişim › Kişiler formundan eklenen yeni kurum kaynak ortak olarak açılır (`flxr_org_create`).
+
 ## 2.50.4
 - Takip panosu arama kutusunda büyüteç simgesi yazının üstüne biniyordu (Flux Admin'in `#wpbody-content` input dolgusu ezdiği için). Metin artık simgenin sağından başlıyor.
 

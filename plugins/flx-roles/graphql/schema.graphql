@@ -114,18 +114,36 @@ type FlxRoleHomeChoice {
 
 """A person in a role."""
 type FlxRoleMember {
+  """WordPress administrator; the role is not set here."""
+  admin: Boolean!
   """User ID."""
   databaseId: Int!
   """Profile edit page."""
   editUrl: String!
   """E-mail address."""
   email: String!
+  """First name."""
+  firstName: String!
+  """
+  Own IBAN in groups of four; empty without one. Sent with the payment link of the donations the person opens.
+  """
+  iban: String
+  """Account holder of the own IBAN."""
+  ibanHolder: String
+  """Last name."""
+  lastName: String!
   """Display name."""
   name: String!
+  """Organization the person belongs to; empty without one."""
+  org: FlxRoleOrg
   """WhatsApp number; empty when none is saved on the profile."""
   phone: FlxPhone
   """Personal referral link; empty when the person cannot be a referrer."""
   referralLink: String
+  """FluxWP role key; empty without one."""
+  role: String
+  """FluxWP role name; empty without one."""
+  roleLabel: String
 }
 
 """Input for the flxRoleMemberAdd mutation."""
@@ -200,6 +218,82 @@ type FlxRoleMemberRemovePayload {
   errors: [FlxUserError!]!
   """User the role was taken from."""
   removedUserId: Int
+  """Every role after the change (counts)."""
+  roles: [FlxRole!]!
+}
+
+"""
+An organization a person can belong to (e.g. a Flux Donate source partner).
+"""
+type FlxRoleOrg {
+  """Organization ID."""
+  id: Int!
+  """Organization name."""
+  name: String!
+}
+
+"""Input for the flxRoleOrgCreate mutation."""
+input FlxRoleOrgCreateInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Organization name."""
+  name: String!
+}
+
+"""The payload for the flxRoleOrgCreate mutation."""
+type FlxRoleOrgCreatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The organization (the existing one when the name is already there)."""
+  org: FlxRoleOrg
+}
+
+"""Input for the flxRolePersonSave mutation."""
+input FlxRolePersonSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """E-mail address (optional when a WhatsApp number is given)."""
+  email: String
+  """First name."""
+  firstName: String!
+  """Own IBAN; empty removes it."""
+  iban: String
+  """Account holder; empty = the person's name."""
+  ibanHolder: String
+  """User ID; empty for a new person."""
+  id: Int
+  """Last name."""
+  lastName: String
+  """Organization ID; 0 removes it."""
+  org: Int
+  """WhatsApp number; empty removes it."""
+  phone: String
+  """FluxWP role key (ignored for administrators)."""
+  role: String
+}
+
+"""The payload for the flxRolePersonSave mutation."""
+type FlxRolePersonSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The person after saving."""
+  person: FlxRoleMember
   """Every role after the change (counts)."""
   roles: [FlxRole!]!
 }
@@ -318,6 +412,20 @@ extend type RootMutation {
     """Input for the flxRoleMemberRemove mutation"""
     input: FlxRoleMemberRemoveInput!
   ): FlxRoleMemberRemovePayload
+  """
+  Adds an organization people can belong to (kept by the package that gives organizations).
+  """
+  flxRoleOrgCreate(
+    """Input for the flxRoleOrgCreate mutation"""
+    input: FlxRoleOrgCreateInput!
+  ): FlxRoleOrgCreatePayload
+  """
+  Adds or changes a person: name, e-mail, WhatsApp number, role, organization and own bank account. A new person becomes a site user without an e-mail being sent.
+  """
+  flxRolePersonSave(
+    """Input for the flxRolePersonSave mutation"""
+    input: FlxRolePersonSaveInput!
+  ): FlxRolePersonSavePayload
   """Puts a role&#039;s table permissions back to the defaults."""
   flxRoleReset(
     """Input for the flxRoleReset mutation"""
@@ -340,6 +448,25 @@ extend type RootQuery {
   ): FlxRole
   """The Roles and access table: permissions by package."""
   flxRoleCapabilityGroups: [FlxRoleCapabilityGroup!]!
+  """
+  Organizations a person can belong to; empty when no package gives organizations.
+  """
+  flxRoleOrgs: [FlxRoleOrg!]
+  """
+  Everyone with a FluxWP role, by name, with their organization and own bank account.
+  """
+  flxRolePeople(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """Only this organization; -1 = people without one."""
+    org: Int
+    """Only this role."""
+    role: String
+    """Name, e-mail, username or part of the WhatsApp number."""
+    search: String
+  ): FlxRoleMemberConnection!
   """Roles Flux Roles manages, broadest first."""
   flxRoles: [FlxRole!]!
   """Settings and links of the Roles and access page."""

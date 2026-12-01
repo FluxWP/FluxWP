@@ -2766,16 +2766,24 @@ function flxc_bot_pay( $donation_id, $asked = '' ) {
 
 /**
  * Kayıttan sonra: kişinin kendi ödeme linki; havalede alıcı adı, IBAN, açıklama ayrı ayrı (kolay kopyalansın).
+ * 1.65.0: kart linkinin altına da havale bilgileri (ayar pay_bank_with_card); $bank verilirse (personelin kendi
+ * hesabı, Flux Roles) alıcı ve IBAN onunla değişir, açıklama aynı kalır.
  *
- * @param array|null $pay flxc_pay_link() sonucu (method, url, ref, holder, iban)
+ * @param array|null $pay  flxc_pay_link() sonucu (method, url, ref, holder, iban)
+ * @param array|null $bank holder, iban: kurum hesabı yerine gidecek hesap
  */
-function flxc_bot_payment_messages( array $o, $name, $pay = null, $relink = false ) {
+function flxc_bot_payment_messages( array $o, $name, $pay = null, $relink = false, $bank = null ) {
 	$out   = array();
 	$after = trim( (string) flxc_setting( 'bot_after_payment' ) );
 	$after = '' !== $after ? $after : __( 'After paying, you can send the receipt here. Thank you so much for your support 🤲', 'flx-chat' );
+	$bank  = is_array( $bank ) && '' !== (string) ( $bank['iban'] ?? '' ) ? $bank : null;
 	if ( $pay && 'card' === $pay['method'] ) {
 		/* translators: %s: url */
 		$out[] = sprintf( __( 'Your card payment page is ready 💳 %s', 'flx-chat' ), $pay['url'] ) . "\n\n" . __( 'Enter your card details on the page to complete the payment; it is protected by 3D Secure.', 'flx-chat' );
+		if ( (int) flxc_setting( 'pay_bank_with_card' ) && '' !== (string) $pay['ref'] ) {
+			$out[] = __( 'If you prefer a bank transfer, the details are below; press and hold each one to copy 👇', 'flx-chat' );
+			$out   = array_merge( $out, flxc_bot_bank_lines( $pay, $bank, (string) $pay['ref'] ) );
+		}
 		if ( ! $relink ) {
 			$out[] = __( 'Your donation is confirmed automatically once the payment goes through. Thank you so much for your support 🤲', 'flx-chat' );
 		}
@@ -2797,9 +2805,40 @@ function flxc_bot_payment_messages( array $o, $name, $pay = null, $relink = fals
 		$head .= "\n\n" . __( 'Bank details are below; long-press each one to copy 👇', 'flx-chat' );
 	}
 	$out[] = $head;
-	$acc   = flxc_bot_bank_account();
-	$hold  = $pay && '' !== (string) ( $pay['holder'] ?? '' ) ? $pay['holder'] : $acc['holder'];
-	$iban  = $pay && '' !== (string) ( $pay['iban'] ?? '' ) ? $pay['iban'] : $acc['iban'];
+	$ref   = '';
+	if ( $pay && '' !== (string) $pay['ref'] ) {
+		// Siparişin kendi açıklama kodu: ödeme bu siparişe eşlensin.
+		$ref = (string) $pay['ref'];
+	} elseif ( $o ) {
+		$tpl = trim( (string) flxc_setting( 'bank_desc' ) );
+		$tpl = '' !== $tpl ? $tpl : '{type} {name}';
+		$ref = trim( strtr( $tpl, array( '{type}' => $o['title'], '{name}' => $name, '{amount}' => flxc_money( $o['amount'], $o['currency'] ), '{quantity}' => (string) $o['qty'] ) ) );
+	}
+	$out = array_merge( $out, flxc_bot_bank_lines( $pay, $bank, $ref ) );
+	if ( ! $relink ) {
+		$out[] = $after;
+	}
+	return $out;
+}
+
+/**
+ * Havale satırları, her biri ayrı mesaj (kolay kopyalansın): alıcı, IBAN (4'lü gruplu), açıklama.
+ * Hesap sırası: $bank (personelin kendi hesabı) → siparişin havale bilgisi → kurum hesabı.
+ *
+ * @param array|null $pay  flxc_pay_link() sonucu.
+ * @param array|null $bank holder, iban.
+ * @return string[]
+ */
+function flxc_bot_bank_lines( $pay, $bank, $ref ) {
+	$acc = flxc_bot_bank_account();
+	if ( is_array( $bank ) && '' !== (string) ( $bank['iban'] ?? '' ) ) {
+		$hold = (string) ( $bank['holder'] ?? '' );
+		$iban = (string) $bank['iban'];
+	} else {
+		$hold = $pay && '' !== (string) ( $pay['holder'] ?? '' ) ? $pay['holder'] : $acc['holder'];
+		$iban = $pay && '' !== (string) ( $pay['iban'] ?? '' ) ? $pay['iban'] : $acc['iban'];
+	}
+	$out = array();
 	if ( '' !== $hold ) {
 		$out[] = $hold;
 	}
@@ -2807,16 +2846,8 @@ function flxc_bot_payment_messages( array $o, $name, $pay = null, $relink = fals
 		// 4'lü gruplu (TRxx xxxx …; Ahmet): okunur, banka uygulamaları boşlukları kendisi atar.
 		$out[] = trim( chunk_split( strtoupper( preg_replace( '/\s+/', '', $iban ) ), 4, ' ' ) );
 	}
-	if ( $pay && '' !== (string) $pay['ref'] ) {
-		// Siparişin kendi açıklama kodu: ödeme bu siparişe eşlensin.
-		$out[] = $pay['ref'];
-	} elseif ( $o ) {
-		$tpl   = trim( (string) flxc_setting( 'bank_desc' ) );
-		$tpl   = '' !== $tpl ? $tpl : '{type} {name}';
-		$out[] = trim( strtr( $tpl, array( '{type}' => $o['title'], '{name}' => $name, '{amount}' => flxc_money( $o['amount'], $o['currency'] ), '{quantity}' => (string) $o['qty'] ) ) );
-	}
-	if ( ! $relink ) {
-		$out[] = $after;
+	if ( '' !== (string) $ref ) {
+		$out[] = (string) $ref;
 	}
 	return $out;
 }

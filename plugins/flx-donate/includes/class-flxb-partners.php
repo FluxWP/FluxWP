@@ -425,3 +425,44 @@ function flxb_fold( $s ) {
 	$s = strtr( $s, array( 'ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'i̇' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u', 'â' => 'a', 'î' => 'i', 'û' => 'u' ) );
 	return trim( preg_replace( '/[^a-z0-9]+/', ' ', remove_accents( $s ) ) );
 }
+
+/*
+ * 2.51.0: source partners are the organizations staff belong to (Flux Roles 1.8.0, Users › Roles and access ›
+ * People). A new one from there is a source partner (not a service place).
+ */
+add_filter(
+	'flxr_orgs',
+	static function ( $orgs ) {
+		$orgs = is_array( $orgs ) ? $orgs : array();
+		foreach ( FLXB_Partners::all() as $id => $p ) {
+			if ( ! empty( $p['is_source'] ) ) {
+				$orgs[ (int) $id ] = (string) $p['name'];
+			}
+		}
+		return $orgs;
+	}
+);
+add_filter(
+	'flxr_org_create',
+	static function ( $id, $name ) {
+		if ( $id ) {
+			return $id;
+		}
+		$have = FLXB_Partners::find( (string) $name );
+		if ( $have ) {
+			if ( empty( $have['is_source'] ) ) {
+				FLXB_Partners::save( array_merge( $have, array( 'is_source' => 1, 'type_ids' => array_filter( explode( ',', (string) $have['type_ids'] ) ) ) ), (int) $have['id'] );
+			}
+			return (int) $have['id'];
+		}
+		return FLXB_Partners::save(
+			array(
+				'name'       => (string) $name,
+				'is_source'  => 1,
+				'is_service' => 0,
+			)
+		);
+	},
+	10,
+	2
+);

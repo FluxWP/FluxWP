@@ -3637,5 +3637,9 @@ return array(
   'Test data' => 'Test verisi',
   'Sample test data loaded.' => 'Örnek test verisi yüklendi.',
   'Write as {r}…' => '{r} gibi yazın…',
+  'If you prefer a bank transfer, the details are below; press and hold each one to copy 👇' => 'Havaleyle göndermek isterseniz bilgiler aşağıda; kopyalamak için her birine basılı tutun 👇',
+  'Also send the bank transfer details (recipient, IBAN, description) under a card payment link' => 'Kart ödeme linkinin altına da havale bilgilerini (alıcı, IBAN, açıklama) gönder',
+  'In donations a staff member opens, send the staff member their own IBAN (Users › Roles and access › People)' => 'Personelin açtığı bağışlarda personele kendi IBAN\'ını gönder (Kullanıcılar › Roller ve erişim › Kişiler)',
+  'Use the staff member\'s IBAN also when the payment details go straight to the donor (off: the organization\'s IBAN)' => 'Ödeme bilgileri doğrudan bağışçıya gittiğinde de personelin IBAN\'ını kullan (kapalı: kurumun IBAN\'ı)',
  ),
 );

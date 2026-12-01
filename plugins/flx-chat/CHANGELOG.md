@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.65.0
+- Kart ödeme linkinin altına da havale bilgileri (alıcı, IBAN, açıklama) ayrı mesajlarla gider; bağışçı isterse doğrudan havale yapar (Ayarlar › Ödeme bilgileri, varsayılan açık).
+- Personelin açtığı bağışta personele giden ödeme mesajlarında kurum IBAN'ı yerine personelin kendi IBAN'ı (Flux Roles 1.8.0 › Kişiler) gider; açıklama siparişin kodu olarak aynı kalır. Bağışçıya doğrudan gönderildiğinde varsayılan kurum IBAN'ı; ayarla personelin IBAN'ı da seçilebilir. Personelin IBAN'ı yoksa kurum IBAN'ı gider.
+
 ## 1.64.3
 - **Güvenlik: yalnız sunulan araçlar çalışır (`includes/bot.php`)**: Model bu turda kendisine sunulmayan (rolü ya da yetkisi dışındaki, kapalı) bir aracın adını çağırırsa araç çalışmaz, "Bu araç şu an kullanılamaz." döner. Eklenti araçları (`flxc_bot_tool_call`) da artık yalnız `flxc_bot_tools` / `flxc_bot_role_tools` listesindeyse çalışır.
 - **Güvenlik: gizli numara (@lid) birleştirmesi (`includes/ingest.php`)**: `deviceSentMessage.destinationJid` mesaj içeriğinden geldiği için yalnız bizim gönderdiğimiz (`fromMe`) mesajda numara kaynağı sayılır. Gelen bir mesaja bu alan elle yazılarak başkasının numarası sahiplenilemez, sohbeti ve kayıtlarıyla birleştirilemez.

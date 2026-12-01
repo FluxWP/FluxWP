@@ -136,6 +136,27 @@ msgstr "Genel raporları görür (tüm personel, toplamlar)"
 msgid "Sets staff and manager report schedules and motivation messages"
 msgstr "Personel ve idareci rapor zamanlamalarını ve motivasyon metinlerini ayarlar"
 
+msgid "The IBAN is not valid; check the digits."
+msgstr "IBAN geçerli değil; rakamları kontrol edin."
+
+msgid "Unknown organization."
+msgstr "Bilinmeyen kurum."
+
+msgid "Organization and bank account"
+msgstr "Kurum ve banka hesabı"
+
+msgid "Organization"
+msgstr "Kurum"
+
+msgid "None"
+msgstr "Yok"
+
+msgid "Account holder"
+msgstr "Alıcı adı"
+
+msgid "Sent with the payment link of the donations this person opens, so the transfer goes to the account they use."
+msgstr "Bu kişinin açtığı bağışların ödeme linkiyle birlikte gönderilir; havale kişinin kullandığı hesaba gider."
+
 msgid "Invalid phone number. Write it with the country code or as 05xx."
 msgstr "Telefon numarası geçersiz. Ülke koduyla ya da 05xx ile yazın."
 
@@ -192,6 +213,33 @@ msgstr "Açık ama henüz uygulanmayan yetkiler var; şu eklentilerin güncellem
 
 msgid "All enabled permissions are enforced."
 msgstr "Açık yetkilerin hepsi uygulanıyor."
+
+msgid "Enter a name."
+msgstr "Ad yazın."
+
+msgid "Organizations are added in the package that keeps them."
+msgstr "Kurumlar, onları tutan pakette eklenir."
+
+msgid "The action could not be completed."
+msgstr "İşlem yapılamadı."
+
+msgid "The e-mail address is not valid."
+msgstr "E-posta adresi geçerli değil."
+
+msgid "Another user has this e-mail address."
+msgstr "Bu e-posta adresi başka bir kullanıcıda."
+
+msgid "Choose a role."
+msgstr "Rol seçin."
+
+msgid "The phone number is not valid."
+msgstr "Telefon numarası geçerli değil."
+
+msgid "This number already belongs to %s."
+msgstr "Bu numara zaten %s kişisine kayıtlı."
+
+msgid "Enter a WhatsApp number or an e-mail address."
+msgstr "WhatsApp numarası ya da e-posta adresi yazın."
 
 msgid "Unknown role."
 msgstr "Bilinmeyen rol."
@@ -274,8 +322,41 @@ msgstr "Profil düzenleme sayfası."
 msgid "Personal referral link; empty when the person cannot be a referrer."
 msgstr "Kişisel referans linki; kişi referans olamıyorsa boş."
 
+msgid "First name."
+msgstr "Ad."
+
+msgid "Last name."
+msgstr "Soyad."
+
+msgid "FluxWP role key; empty without one."
+msgstr "FluxWP rol anahtarı; rol yoksa boş."
+
+msgid "FluxWP role name; empty without one."
+msgstr "FluxWP rol adı; rol yoksa boş."
+
+msgid "WordPress administrator; the role is not set here."
+msgstr "WordPress yöneticisi; rolü burada değiştirilmez."
+
+msgid "Organization the person belongs to; empty without one."
+msgstr "Kişinin bağlı olduğu kurum; yoksa boş."
+
+msgid "Own IBAN in groups of four; empty without one. Sent with the payment link of the donations the person opens."
+msgstr "Kişinin kendi IBAN'ı (4'lü gruplu); yoksa boş. Kişinin açtığı bağışların ödeme linkiyle gönderilir."
+
+msgid "Account holder of the own IBAN."
+msgstr "Kendi IBAN'ının alıcı adı."
+
 msgid "A page of the people in a role."
 msgstr "Roldeki kişilerin bir sayfası."
+
+msgid "An organization a person can belong to (e.g. a Flux Donate source partner)."
+msgstr "Bir kişinin bağlı olabileceği kurum (ör. Flux Donate kaynak ortağı)."
+
+msgid "Organization ID."
+msgstr "Kurum kimliği."
+
+msgid "Organization name."
+msgstr "Kurum adı."
 
 msgid "A FluxWP role: Director, Manager, Staff or a role added from the panel."
 msgstr "FluxWP rolü: Yönetici, İdareci, Personel ya da panelden eklenen rol."
@@ -339,6 +420,21 @@ msgstr "Rol anahtarı."
 
 msgid "The Roles and access table: permissions by package."
 msgstr "Roller ve erişim tablosu: pakete göre yetkiler."
+
+msgid "Everyone with a FluxWP role, by name, with their organization and own bank account."
+msgstr "FluxWP rolü olan herkes, ada göre; kurumu ve kendi banka hesabıyla."
+
+msgid "Name, e-mail, username or part of the WhatsApp number."
+msgstr "Ad, e-posta, kullanıcı adı ya da WhatsApp numarasının bir kısmı."
+
+msgid "Only this organization; -1 = people without one."
+msgstr "Yalnız bu kurum; -1 = kurumu olmayanlar."
+
+msgid "Only this role."
+msgstr "Yalnız bu rol."
+
+msgid "Organizations a person can belong to; empty when no package gives organizations."
+msgstr "Kişinin bağlanabileceği kurumlar; kurum veren paket yoksa boş."
 
 msgid "The viewer's FluxWP role key; empty without one."
 msgstr "İsteği yapanın FluxWP rol anahtarı; rolü yoksa boş."
@@ -405,3 +501,36 @@ msgstr "Kullanıcıdan rolü alır; rolü kalmazsa varsayılan rolü alır."
 
 msgid "User the role was taken from."
 msgstr "Rolü alınan kullanıcı."
+
+msgid "Adds or changes a person: name, e-mail, WhatsApp number, role, organization and own bank account. A new person becomes a site user without an e-mail being sent."
+msgstr "Kişi ekler ya da değiştirir: ad, e-posta, WhatsApp numarası, rol, kurum ve kendi banka hesabı. Yeni kişi e-posta gönderilmeden site kullanıcısı olur."
+
+msgid "User ID; empty for a new person."
+msgstr "Kullanıcı kimliği; yeni kişide boş."
+
+msgid "E-mail address (optional when a WhatsApp number is given)."
+msgstr "E-posta adresi (WhatsApp numarası varsa isteğe bağlı)."
+
+msgid "WhatsApp number; empty removes it."
+msgstr "WhatsApp numarası; boş bırakılırsa silinir."
+
+msgid "FluxWP role key (ignored for administrators)."
+msgstr "FluxWP rol anahtarı (yöneticilerde dikkate alınmaz)."
+
+msgid "Organization ID; 0 removes it."
+msgstr "Kurum kimliği; 0 kaldırır."
+
+msgid "Own IBAN; empty removes it."
+msgstr "Kendi IBAN'ı; boş bırakılırsa silinir."
+
+msgid "Account holder; empty = the person's name."
+msgstr "Alıcı adı; boş = kişinin adı."
+
+msgid "The person after saving."
+msgstr "Kaydedildikten sonra kişi."
+
+msgid "Adds an organization people can belong to (kept by the package that gives organizations)."
+msgstr "Kişilerin bağlanabileceği bir kurum ekler (kurumları veren pakette tutulur)."
+
+msgid "The organization (the existing one when the name is already there)."
+msgstr "Kurum (aynı ad varsa mevcut kurum)."

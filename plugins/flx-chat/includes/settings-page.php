@@ -541,6 +541,9 @@ function flxc_settings_tab_ai( $s ) {
 			<label class="flxcs-field"><span><?php esc_html_e( 'Transfer description', 'flx-chat' ); ?></span><input type="text" name="bank_desc" value="<?php echo esc_attr( $s['bank_desc'] ); ?>" placeholder="{type} {name}"><small><?php esc_html_e( 'Variables: {type}, {name}, {amount}, {quantity}', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Donation page URL', 'flx-chat' ); ?></span><input type="url" name="donate_url" value="<?php echo esc_attr( $s['donate_url'] ); ?>" placeholder="<?php echo esc_attr( flxc_donate_url() ? flxc_donate_url() : home_url( '/bagis/' ) ); ?>"><small><?php esc_html_e( 'The selected type and quantity are added to the link (?flxb_opt=…&flxb_qty=…).', 'flx-chat' ); ?></small></label>
 		</div>
+		<label class="flxcs-check"><input type="checkbox" name="pay_bank_with_card" value="1" <?php checked( $s['pay_bank_with_card'] ); ?>> <?php esc_html_e( 'Also send the bank transfer details (recipient, IBAN, description) under a card payment link', 'flx-chat' ); ?></label>
+		<label class="flxcs-check"><input type="checkbox" name="staff_own_iban" value="1" <?php checked( $s['staff_own_iban'] ); ?>> <?php esc_html_e( 'In donations a staff member opens, send the staff member their own IBAN (Users › Roles and access › People)', 'flx-chat' ); ?></label>
+		<label class="flxcs-check"><input type="checkbox" name="staff_iban_donor" value="1" <?php checked( $s['staff_iban_donor'] ); ?>> <?php esc_html_e( 'Use the staff member\'s IBAN also when the payment details go straight to the donor (off: the organization\'s IBAN)', 'flx-chat' ); ?></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Message after the payment details', 'flx-chat' ); ?></span><input type="text" name="bot_after_payment" value="<?php echo esc_attr( $s['bot_after_payment'] ); ?>" placeholder="<?php esc_attr_e( 'After paying, you can send the receipt here. Thank you so much for your support 🤲', 'flx-chat' ); ?>"></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Donation cancellation question', 'flx-chat' ); ?></span><textarea name="bot_cancel_text" rows="3" placeholder="<?php echo esc_attr( flxc_bot_cancel_ask( '{bagis}', '{tutar}' ) ); ?>"><?php echo esc_textarea( $s['bot_cancel_text'] ); ?></textarea><small><?php esc_html_e( 'The assistant cancels only unpaid donations, with the person\'s confirmation. Empty = default text. Variables: {bagis}, {tutar}.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Message sent when the daily limit is reached', 'flx-chat' ); ?></span><input type="text" name="bot_limit_text" value="<?php echo esc_attr( $s['bot_limit_text'] ); ?>" placeholder="<?php echo esc_attr( __( 'We\'ve received your message and will get back to you as soon as possible 🌱', 'flx-chat' ) ); ?>"><small><?php esc_html_e( 'Sent once when a chat reaches the day\'s reply limit; the chat is handed to the team. Reset it from the chat\'s ⋮ menu › Assistant usage.', 'flx-chat' ); ?></small></label>
@@ -842,6 +845,9 @@ function flxc_save_settings() {
 		$upd['bot_fallback_wait'] = min( 45, max( 0, (int) ( $in['bot_fallback_wait'] ?? 30 ) ) );
 		$upd['notify_to_group'] = empty( $in['notify_to_group'] ) ? 0 : 1;
 		$upd['staff_on']        = empty( $in['staff_on'] ) ? 0 : 1;
+		$upd['pay_bank_with_card'] = empty( $in['pay_bank_with_card'] ) ? 0 : 1;
+		$upd['staff_own_iban']     = empty( $in['staff_own_iban'] ) ? 0 : 1;
+		$upd['staff_iban_donor']   = empty( $in['staff_iban_donor'] ) ? 0 : 1;
 		$upd['ref_notify']      = empty( $in['ref_notify'] ) ? 0 : 1;
 		$upd['benef_cert_notify'] = empty( $in['benef_cert_notify'] ) ? 0 : 1;
 		$upd['ref_cert_notify']   = empty( $in['ref_cert_notify'] ) ? 0 : 1;

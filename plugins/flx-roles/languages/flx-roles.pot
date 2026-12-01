@@ -136,6 +136,27 @@ msgstr ""
 msgid "Sets staff and manager report schedules and motivation messages"
 msgstr ""
 
+msgid "The IBAN is not valid; check the digits."
+msgstr ""
+
+msgid "Unknown organization."
+msgstr ""
+
+msgid "Organization and bank account"
+msgstr ""
+
+msgid "Organization"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Account holder"
+msgstr ""
+
+msgid "Sent with the payment link of the donations this person opens, so the transfer goes to the account they use."
+msgstr ""
+
 msgid "Invalid phone number. Write it with the country code or as 05xx."
 msgstr ""
 
@@ -191,6 +212,33 @@ msgid "Some enabled permissions aren't enforced yet; waiting for updates of: %s.
 msgstr ""
 
 msgid "All enabled permissions are enforced."
+msgstr ""
+
+msgid "Enter a name."
+msgstr ""
+
+msgid "Organizations are added in the package that keeps them."
+msgstr ""
+
+msgid "The action could not be completed."
+msgstr ""
+
+msgid "The e-mail address is not valid."
+msgstr ""
+
+msgid "Another user has this e-mail address."
+msgstr ""
+
+msgid "Choose a role."
+msgstr ""
+
+msgid "The phone number is not valid."
+msgstr ""
+
+msgid "This number already belongs to %s."
+msgstr ""
+
+msgid "Enter a WhatsApp number or an e-mail address."
 msgstr ""
 
 msgid "Unknown role."
@@ -274,7 +322,40 @@ msgstr ""
 msgid "Personal referral link; empty when the person cannot be a referrer."
 msgstr ""
 
+msgid "First name."
+msgstr ""
+
+msgid "Last name."
+msgstr ""
+
+msgid "FluxWP role key; empty without one."
+msgstr ""
+
+msgid "FluxWP role name; empty without one."
+msgstr ""
+
+msgid "WordPress administrator; the role is not set here."
+msgstr ""
+
+msgid "Organization the person belongs to; empty without one."
+msgstr ""
+
+msgid "Own IBAN in groups of four; empty without one. Sent with the payment link of the donations the person opens."
+msgstr ""
+
+msgid "Account holder of the own IBAN."
+msgstr ""
+
 msgid "A page of the people in a role."
+msgstr ""
+
+msgid "An organization a person can belong to (e.g. a Flux Donate source partner)."
+msgstr ""
+
+msgid "Organization ID."
+msgstr ""
+
+msgid "Organization name."
 msgstr ""
 
 msgid "A FluxWP role: Director, Manager, Staff or a role added from the panel."
@@ -338,6 +419,21 @@ msgid "Role key."
 msgstr ""
 
 msgid "The Roles and access table: permissions by package."
+msgstr ""
+
+msgid "Everyone with a FluxWP role, by name, with their organization and own bank account."
+msgstr ""
+
+msgid "Name, e-mail, username or part of the WhatsApp number."
+msgstr ""
+
+msgid "Only this organization; -1 = people without one."
+msgstr ""
+
+msgid "Only this role."
+msgstr ""
+
+msgid "Organizations a person can belong to; empty when no package gives organizations."
 msgstr ""
 
 msgid "The viewer's FluxWP role key; empty without one."
@@ -404,4 +500,37 @@ msgid "Takes the role from a user; with no role left they get the default role."
 msgstr ""
 
 msgid "User the role was taken from."
+msgstr ""
+
+msgid "Adds or changes a person: name, e-mail, WhatsApp number, role, organization and own bank account. A new person becomes a site user without an e-mail being sent."
+msgstr ""
+
+msgid "User ID; empty for a new person."
+msgstr ""
+
+msgid "E-mail address (optional when a WhatsApp number is given)."
+msgstr ""
+
+msgid "WhatsApp number; empty removes it."
+msgstr ""
+
+msgid "FluxWP role key (ignored for administrators)."
+msgstr ""
+
+msgid "Organization ID; 0 removes it."
+msgstr ""
+
+msgid "Own IBAN; empty removes it."
+msgstr ""
+
+msgid "Account holder; empty = the person's name."
+msgstr ""
+
+msgid "The person after saving."
+msgstr ""
+
+msgid "Adds an organization people can belong to (kept by the package that gives organizations)."
+msgstr ""
+
+msgid "The organization (the existing one when the name is already there)."
 msgstr ""

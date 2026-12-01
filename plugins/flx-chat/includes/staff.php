@@ -21,6 +21,20 @@ function flxc_staff_on() {
 	return function_exists( 'flxr_phone_identity' ) && function_exists( 'flxr_phone_can' ) && (int) flxc_setting( 'staff_on' );
 }
 
+/**
+ * 1.65.0: personelin kendi banka hesabı (Flux Roles 1.8.0, Kullanıcılar › Roller ve erişim › Kişiler);
+ * ayar kapalıysa ya da IBAN yoksa null (kurum hesabı gider).
+ *
+ * @return array{holder: string, iban: string}|null
+ */
+function flxc_staff_bank( array $id ) {
+	if ( ! (int) flxc_setting( 'staff_own_iban' ) || ! function_exists( 'flxr_user_bank' ) || empty( $id['user_id'] ) ) {
+		return null;
+	}
+	$b = flxr_user_bank( (int) $id['user_id'] );
+	return '' !== $b['iban'] ? $b : null;
+}
+
 /** Uyguladığımız yetkiler (Kullanıcılar › Roller ve erişim'de "güncelleme bekleniyor" rozeti kalkar). */
 add_filter(
 	'flx_role_caps_supported',
@@ -673,8 +687,10 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		}
 		$state['tdons'] = $tmp['tdons'];
 		$gone           = $remember( $tid );
-		$pay_msgs       = flxc_bot_payment_messages( $o, $donor, flxc_bot_sandbox_pay( $tid, $method ) );
-		$msgs           = array_merge( array( flxc_staff_donor_text( $donor, $id['name'], $what ) ), $pay_msgs, $no_proxy ? array( flxc_staff_proxy_ask( $o ) ) : array() );
+		$tpay           = flxc_bot_sandbox_pay( $tid, $method );
+		$pay_msgs       = flxc_bot_payment_messages( $o, $donor, $tpay, false, flxc_staff_bank( $id ) );
+		$don_msgs       = (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( $o, $donor, $tpay );
+		$msgs           = array_merge( array( flxc_staff_donor_text( $donor, $id['name'], $what ) ), $don_msgs, $no_proxy ? array( flxc_staff_proxy_ask( $o ) ) : array() );
 		if ( $send ) {
 			// 1.57.0: bağışçıya giden mesajlar test ekranında bağışçının sekmesine düşer.
 			if ( function_exists( 'flxc_bot_sandbox_out' ) ) {
@@ -735,8 +751,11 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	$save( $state );
 	flxc_bot_stat_add( array( 'staff_donations' => 1 ) );
 	$pay      = flxc_bot_pay( $did, $method );
-	$pay_msgs = flxc_bot_payment_messages( $o, $donor, $pay );
-	$msgs     = array_merge( array( flxc_staff_donor_text( $donor, $id['name'], $what ) ), $pay_msgs, $no_proxy ? array( flxc_staff_proxy_ask( $o ) ) : array() );
+	$own      = flxc_staff_bank( $id );
+	// 1.65.0: personele giden mesajlarda personelin kendi IBAN'ı; bağışçıya doğrudan giderken ayara göre.
+	$pay_msgs = flxc_bot_payment_messages( $o, $donor, $pay, false, $own );
+	$don_msgs = (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( $o, $donor, $pay );
+	$msgs     = array_merge( array( flxc_staff_donor_text( $donor, $id['name'], $what ) ), $don_msgs, $no_proxy ? array( flxc_staff_proxy_ask( $o ) ) : array() );
 	/* translators: 1: staff, 2: what, 3: donation id */
 	$sys  = sprintf( __( 'Donation opened via staff member %1$s: %2$s (#%3$d)', 'flx-chat' ), $id['name'], $what, $did );
 	$sent = false;
@@ -971,13 +990,14 @@ function flxc_staff_payment_link( array $id, array $a, $chat, array &$ctx, $sand
 	}
 	$donor    = class_exists( 'FLXB_Donors' ) && ! empty( $d['donor_id'] ) ? FLXB_Donors::get( (int) $d['donor_id'] ) : null;
 	$dname    = $donor ? (string) $donor['name'] : '';
-	$pay_msgs = flxc_bot_payment_messages( array(), $dname, $pay, true );
+	$pay_msgs = flxc_bot_payment_messages( array(), $dname, $pay, true, flxc_staff_bank( $id ) );
 	$sent     = false;
 	if ( ! empty( $a['send_to_donor'] ) ) {
-		$phone = $donor ? flxc_normalize_phone( (string) $donor['phone'] ) : '';
-		$dc    = '' !== $phone ? flxc_staff_donor_chat( $chat, $phone, $dname ) : null;
+		$phone    = $donor ? flxc_normalize_phone( (string) $donor['phone'] ) : '';
+		$dc       = '' !== $phone ? flxc_staff_donor_chat( $chat, $phone, $dname ) : null;
+		$don_msgs = (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( array(), $dname, $pay, true );
 		if ( $dc && ! ( flxc_chat_blocked( $dc ) ) ) {
-			foreach ( $pay_msgs as $i => $t ) {
+			foreach ( $don_msgs as $i => $t ) {
 				flxc_send( $dc, array( 'type' => 'text', 'body' => $t, 'source' => 'bot', 'user_id' => 0, 'preview' => false, 'delay' => $i ? 900 : 0 ) );
 			}
 			$sent = true;

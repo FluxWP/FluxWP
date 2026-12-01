@@ -36,7 +36,7 @@ add_action(
 				},
 				'container_id' => 'flxr-app',
 				'wrap_class'   => 'flxr-wrap',
-				'preload'      => array( array( 'FlxRolesScreen' ) ),
+				'preload'      => array( array( 'FlxRolesScreen' ), array( 'FlxRolePeople', array( 'first' => 100, 'org' => null, 'role' => null, 'search' => null ) ) ),
 			)
 		);
 	}

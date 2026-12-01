@@ -21,12 +21,18 @@ import type { FlxRoleMemberRowFragment, FlxRolesScreenQuery } from '@fluxwp/grap
 import { Loading, Modal, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
+import { PeopleTab } from './People';
 import './roles.css';
 
 type Screen = FlxRolesScreenQuery;
 type Role = Screen['flxRoles'][number];
 type Notice = { kind: 'success' | 'error'; text: string };
 type Confirm = { text: string; action: string; run: () => void };
+type Tab = 'people' | 'roles';
+type PersonOpen = Parameters<typeof PeopleTab>[0]['open'];
+
+/** ?tab=roles opens the table; people first otherwise. */
+const startTab = (): Tab => (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tab') === 'roles' ? 'roles' : 'people');
 
 interface Draft {
   caps: Record<string, Set<string>>;
@@ -61,6 +67,8 @@ function Roles() {
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [tab, setTab] = useState<Tab>(startTab);
+  const [person, setPerson] = useState<PersonOpen>(null);
 
   useEffect(() => {
     if (q.data && !dirty) setDraft(draftOf(q.data));
@@ -129,8 +137,57 @@ function Roles() {
     });
   };
 
+  const noticeBox = notice && (
+    <div className={'flxr-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
+      <span>{notice.text}</span>
+      <button type="button" className="flxr-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
+        ×
+      </button>
+    </div>
+  );
+  const goTab = (next: Tab) => {
+    setTab(next);
+    setNotice(null);
+    if (host.mode === 'wp' && typeof history !== 'undefined') {
+      const u = new URL(location.href);
+      if (next === 'roles') u.searchParams.set('tab', 'roles');
+      else u.searchParams.delete('tab');
+      history.replaceState(history.state, '', u.pathname + u.search);
+    }
+  };
+
   return (
-    <Screen className="flxr-app" width="md" icon={host.appIcon} title={t('Roles and access')} subtitle={t("Turn on and off what each role can access. A disabled action disappears from the menu and can't be done even by URL. The WordPress Administrator sees everything.")}>
+    <Screen<Tab>
+      className="flxr-app"
+      width={tab === 'people' ? 'wide' : 'md'}
+      icon={host.appIcon}
+      title={t('Roles and access')}
+      subtitle={
+        tab === 'people'
+          ? t('Staff and their organizations: WhatsApp number, role and own IBAN. Everyone here is a site user.')
+          : t("Turn on and off what each role can access. A disabled action disappears from the menu and can't be done even by URL. The WordPress Administrator sees everything.")
+      }
+      tabs={[
+        { id: 'people', label: t('People') },
+        { id: 'roles', label: t('Roles and permissions') },
+      ]}
+      tab={tab}
+      onTab={goTab}
+      actions={
+        tab === 'people' ? (
+          <button type="button" className="flxr-btn is-primary" onClick={() => setPerson('new')}>
+            + {t('New person')}
+          </button>
+        ) : null
+      }
+    >
+      {tab === 'people' ? (
+        <>
+          {noticeBox}
+          <PeopleTab t={t} roles={roles.map((r) => ({ key: r.key, label: r.label }))} onNotice={setNotice} open={person} onOpen={setPerson} />
+        </>
+      ) : (
+      <>
       {notice && (
         <div className={'flxr-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
           <span>{notice.text}</span>
@@ -319,6 +376,8 @@ function Roles() {
             </button>
           </div>
         </Modal>
+      )}
+      </>
       )}
     </Screen>
   );
