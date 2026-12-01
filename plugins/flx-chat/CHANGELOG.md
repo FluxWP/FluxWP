@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.67.1
+- Personelin kendi IBAN'ında alıcı adı boşsa havale mesajında kurumun (derneğin) hesap sahibi adı yazılır.
+
 ## 1.67.0
 - Kart ödeme linkinin altına da havale bilgileri (alıcı, IBAN, açıklama) ayrı mesajlarla gider; bağışçı isterse doğrudan havale yapar (Ayarlar › Ödeme bilgileri, varsayılan açık).
 - Personelin açtığı bağışta personele giden ödeme mesajlarında kurum IBAN'ı yerine personelin kendi IBAN'ı (Flux Roles 1.8.0 › Kişiler) gider; açıklama siparişin kodu olarak aynı kalır. Bağışçıya doğrudan gönderildiğinde varsayılan kurum IBAN'ı; ayarla personelin IBAN'ı da seçilebilir. Personelin IBAN'ı yoksa kurum IBAN'ı gider.

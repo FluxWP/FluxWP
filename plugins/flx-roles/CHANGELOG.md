@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.8.1
+- Kişiler formundaki telefon alanı, ekran uygulama içinden (sayfa yenilenmeden) açıldığında da ülke kodlu ortak alan olarak yüklenir; betik yoksa düz telefon kutusu görünür.
+- Banka hesabında alıcı adı kişinin adıyla otomatik doldurulmaz; boş kalırsa mesajda kurumun (derneğin) hesap sahibi adı kullanılır.
+
 ## 1.8.0
 - **Kişiler sekmesi** (Kullanıcılar › Roller ve erişim): FluxWP rolü olan herkes kurumlarına göre gruplu; ad, e-posta ya da numarayla arama, kurum ve rol süzgeci. "Yeni kişi" ya da bir satır tek formu açar: ad soyad, WhatsApp numarası, e-posta, rol, kurum (formdan yeni kurum da eklenir) ve kişinin kendi IBAN'ı + alıcı adı. Yeni kişi e-posta gönderilmeden site kullanıcısı olur (ileride şifre sıfırlayıp giriş yapabilir). Rol tablosu "Roller ve yetkiler" sekmesine taşındı.
 - Formdaki WhatsApp numarası ortak telefon alanı (ülke kodu seçimi + doğrulama); listede numara okunur biçimde (+90 555 111 22 33). "+ Yeni kişi" sekme satırının sağında; mobilde süzgeçler yan yana.
