@@ -49,7 +49,11 @@ flxt_same( 'FORBIDDEN', flxt_code( flxth_op( 'FlxThemePayLogosSave', array( 'inp
 flxt_same( 'FORBIDDEN', flxt_code( flxth_op( 'FlxThemeMigrationSources', array(), $boss ) ), 'migration list: manage_options without switch_themes → FORBIDDEN' );
 flxt_same( 'FORBIDDEN', flxt_code( flxth_op( 'FlxThemeMigrate', array( 'input' => array( 'source' => 'x' ) ), $boss ) ), 'migrate: manage_options without switch_themes → FORBIDDEN' );
 
-// Settings screen data.
+// Settings screen data. A fresh WooCommerce starts as coming-soon (store only): the defaults below are the
+// theme's own, so start from the live state.
+update_option( 'woocommerce_coming_soon', 'no' );
+update_option( 'woocommerce_store_pages_only', 'no' );
+
 $r = flxth_op( 'FlxThemeSettings', array(), $admin );
 flxt_same( null, $r['errors'] ?? null, 'settings: no errors for the administrator' );
 $s = $r['data']['flxThemeSettings'] ?? array();
