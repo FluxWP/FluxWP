@@ -650,6 +650,14 @@ function flxc_create_donation( array $p, $chat = null ) {
 			}
 		}
 	}
+	// 1.68.0: ödeme planı (yöntem + peşin / taksit); Flux Donate ödeme planı kayıtları bunu okur.
+	if ( ! empty( $p['pay_plan'] ) && is_array( $p['pay_plan'] ) ) {
+		$meta['pay_plan'] = array(
+			'method'       => sanitize_key( (string) ( $p['pay_plan']['method'] ?? '' ) ),
+			'installments' => max( 1, min( 3, (int) ( $p['pay_plan']['installments'] ?? 1 ) ) ),
+			'parts'        => array_map( 'floatval', (array) ( $p['pay_plan']['parts'] ?? array() ) ),
+		);
+	}
 	$ref = sanitize_text_field( (string) ( $p['reference'] ?? '' ) );
 	if ( '' !== $ref ) {
 		$meta['reference'] = $ref;
@@ -706,6 +714,13 @@ function flxc_create_donation( array $p, $chat = null ) {
 	);
 	if ( ! $id ) {
 		return new WP_Error( 'flxc_save', __( 'The donation could not be saved.', 'flx-chat' ), array( 'status' => 500 ) );
+	}
+	// 1.69.0: istenen tarih (ileri tarihli olabilir) kaydın takip kartlarına hedef tarih olarak yazılır.
+	$target = ! empty( $p['target_date'] ) ? flxc_bot_target_date( (string) $p['target_date'] ) : '';
+	if ( '' !== $target && class_exists( 'FLXB_Items' ) && class_exists( 'FLXB_Track' ) ) {
+		foreach ( FLXB_Items::for_donation( $id ) as $it ) {
+			FLXB_Track::set_target( (int) $it['id'], $target );
+		}
 	}
 	$d   = FLXB_Donations::get( $id );
 	$out = array( 'donation' => flxc_donation_for_js( $d ) );

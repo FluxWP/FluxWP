@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.58.0
+- **Panoda ileri tarihli kartlar kapalı gelir**: Hedef tarihi henüz uzak olan (erken pencereye girmemiş) kartlar sütunda "İleri tarihli (N)" satırı altında toplanır; tıklayınca açılır. Sütun içi arama kapalı kartları da bulur. Bugünkü ve geçmiş hedefli kartlar her zaman görünür.
+
 ## 2.57.0
 - **Bağış türü düzenleme ekranı yenilendi**: Sekmeli düzen (Genel, Fiyatlar ve seçenekler, Takip ve kişi adına, Çeviriler, Online sayfa); Yayın kartı sağda sabit. Seçenek satırları kompakt: ad, anahtar ve TL/USD/EUR fiyatları yan yana, birim/adet/rozet/aktif ikinci satırda. Bağlı formlar Genel sekmesinde, bağış kuralları (serbest tutar, adet, düzenli bağış) ayrı kartta; en düşük tutar yalnız serbest tutar açıkken, en fazla adet yalnız adet açıkken görünür.
 - **Kaldırıldı**: "Etin tamamı ihtiyaç sahiplerine verilir" seçeneği (tür alanı ve kayıt satırına yazılması; GraphQL `meatToNeedy` uyumluluk için kaldı, hep `false` döner ve girdisi yok sayılır). Eski değerler yok sayılır, veri taşınmaz.
