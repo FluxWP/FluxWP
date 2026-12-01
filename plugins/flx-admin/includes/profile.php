@@ -6,7 +6,7 @@
  * sarar ve sekmelere dağıtır. JS yoksa klasik form olduğu gibi çalışır.
  *
  * Genişletme (diğer eklentiler / preset'ler):
- *  - filter `flxa_profile_tabs`    ( array $tabs, WP_User $user )  sekme ekle: id, label, icon, match (CSS seçiciler), order
+ *  - filter `flxa_profile_tabs`    ( array $tabs, WP_User $user )  sekme ekle: id, label, icon, match (CSS seçiciler), title (başlık metni regex parçaları, isteğe bağlı), order
  *  - filter `flxa_profile_summary` ( array $chips, WP_User $user ) özet kartına rozet ekle: label, value, icon (isteğe bağlı)
  *  - Bölüm (h2 başlığı) bir sekmeye `data-flxa-tab="<id>"` ile ya da sekmenin `match` seçicisiyle bağlanır.
  */
@@ -58,6 +58,8 @@ function flxa_profile_tabs_default() {
 			'icon'  => 'shield',
 			'order' => 30,
 			'match' => array( '.user-pass1-wrap', '#generate-reset-link', '.user-sessions-wrap', '#application-passwords-section' ),
+			// Kimliği olmayan hesap bölümleri (WooCommerce e-posta onayı, Site Kit / Flux Mail Google girişi): başlık metniyle.
+			'title' => array( 'google', 'verif', 'confirm', 'onay', 'doğrula', 'sign-?in', 'giriş' ),
 		),
 		array(
 			'id'    => 'staff',
@@ -104,6 +106,7 @@ function flxa_profile_enqueue() {
 			'label' => wp_strip_all_tags( $t['label'] ),
 			'icon'  => flxa_icon( (string) ( $t['icon'] ?? 'dot' ), 16 ),
 			'match' => array_values( array_filter( array_map( 'strval', (array) ( $t['match'] ?? array() ) ) ) ),
+			'title' => array_values( array_filter( array_map( 'strval', (array) ( $t['title'] ?? array() ) ) ) ),
 		);
 	}
 

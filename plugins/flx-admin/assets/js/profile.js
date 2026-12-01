@@ -51,6 +51,13 @@
 				if (hit) return tabs[i];
 			}
 		}
+		var title = (g.head.textContent || '').toLowerCase();
+		for (var k = 0; k < tabs.length; k++) {
+			var tt = tabs[k].title || [];
+			for (var l = 0; l < tt.length; l++) {
+				try { if (new RegExp(tt[l], 'i').test(title)) return tabs[k]; } catch (e) { /* geçersiz regex */ }
+			}
+		}
 		return other;
 	}
 
