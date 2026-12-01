@@ -1,8 +1,16 @@
 # Changelog
 
+## 1.64.3
+- **Güvenlik: yalnız sunulan araçlar çalışır (`includes/bot.php`)**: Model bu turda kendisine sunulmayan (rolü ya da yetkisi dışındaki, kapalı) bir aracın adını çağırırsa araç çalışmaz, "Bu araç şu an kullanılamaz." döner. Eklenti araçları (`flxc_bot_tool_call`) da artık yalnız `flxc_bot_tools` / `flxc_bot_role_tools` listesindeyse çalışır.
+- **Güvenlik: gizli numara (@lid) birleştirmesi (`includes/ingest.php`)**: `deviceSentMessage.destinationJid` mesaj içeriğinden geldiği için yalnız bizim gönderdiğimiz (`fromMe`) mesajda numara kaynağı sayılır. Gelen bir mesaja bu alan elle yazılarak başkasının numarası sahiplenilemez, sohbeti ve kayıtlarıyla birleştirilemez.
+- **Güvenlik: araç dosyaları (`_files`)**: Yerel dosya yolu yalnız geçici klasör ya da yüklemeler klasöründeyse gönderilir; `data:` içerik en fazla 16 MB. Test sohbetinin yanıtında sunucu dosya yolu dönmez.
+- **Düzeltme**: `data:text/csv;charset=utf-8;base64,…` gibi parametreli `data:` adresleri ayrıştırılamadığı için araçların ürettiği Excel/CSV dosyaları canlı hatta gönderilmiyordu.
+- **Sohbet birleştirme onayı**: Kişi panelinde gizli numaralı sohbeti mevcut bir sohbete birleştirmek geri alınamaz (kaynak sohbet silinir); "Birleştir" artık önce onay penceresi açar.
+- Benchmark örneğindeki firma adı genel bir örnekle değiştirildi.
+
 ## 1.64.2
 - **Genel ve güncel benchmark senaryoları (`includes/bench-default.php`, `includes/bench.php`)**:
-  - Yeşil Türkiye'ye özel eski ölçütler (selamlamada kurum adı/yönlendirme zorunluluğu, sabit "fidan/dikim/sertifika" ifadeleri, liste dışı tür olarak "kurban" örneği) kaldırıldı; tüm senaryolar güncel bot kuralları ve çok seçenekli bağış türleriyle (ör. kurban) uyumlu hâle getirildi.
+  - Tek bir kuruma özel eski ölçütler (selamlamada kurum adı/yönlendirme zorunluluğu, sabit "fidan/dikim/sertifika" ifadeleri, liste dışı tür olarak "kurban" örneği) kaldırıldı; tüm senaryolar güncel bot kuralları ve çok seçenekli bağış türleriyle (ör. kurban) uyumlu hâle getirildi.
   - Fiyat/bağış sorularında yalnız `send_price_list` değil `donation_options` çağrısı da geçerli sayılıyor.
   - `{tur}` yer tutucusu çok seçenekli türlerde ilk seçenek etiketini de içerir (ör. `nafile küçükbaş kurban`), böylece bağış akışı senaryoları niyet sorusunda takılmaz.
   - Personel senaryoları (`p4`, `p7`) varsayılan `send_to_donor=false` davranışıyla uyumlu hâle getirildi.

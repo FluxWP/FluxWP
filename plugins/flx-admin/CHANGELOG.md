@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.14
+- Gömülü Flux Chat modülü güncellendi (gizli numaralı sohbeti birleştirmeden önce onay penceresi).
+
 ## 1.11.13
 - Gömülü Flux Donate ve UI bileşenleri güncellendi (kompakt takip kartı, sürükle-bırak video yükleme + ön izleme, yan panelde tarih seçici düzeltmesi).
 

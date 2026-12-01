@@ -289,13 +289,18 @@ function flxc_map_status( $s ) {
 /** @lid adreslerinde telefon numarası ayrı alanda gelir. */
 function flxc_resolve_jid( array $key, array $d = array() ) {
 	$jid = (string) ( $key['remoteJid'] ?? '' );
-	if ( '' === $jid && ! empty( $d['message']['deviceSentMessage']['destinationJid'] ) ) {
-		$jid = (string) $d['message']['deviceSentMessage']['destinationJid'];
+	// 1.64.3: deviceSentMessage.destinationJid mesaj içeriğinden gelir; yalnız bizim gönderdiğimiz (fromMe)
+	// mesajda güvenilir. Gelen mesajda yazılırsa başkasının numarasını sahiplenip sohbeti birleştirebilirdi.
+	$dest_jid = ! empty( $key['fromMe'] ) && ! empty( $d['message']['deviceSentMessage']['destinationJid'] ) && is_string( $d['message']['deviceSentMessage']['destinationJid'] )
+		? (string) $d['message']['deviceSentMessage']['destinationJid']
+		: '';
+	if ( '' === $jid && '' !== $dest_jid ) {
+		$jid = $dest_jid;
 	}
 	if ( '@lid' === substr( $jid, -4 ) ) {
 		$lid = flxc_lid_digits( $jid );
 		// Evolution sürümüne göre gerçek numara key içinde, mesajın kökünde ya da deviceSentMessage.destinationJid alanında gelir.
-		$dest = isset( $d['message']['deviceSentMessage']['destinationJid'] ) ? array( 'destinationJid' => (string) $d['message']['deviceSentMessage']['destinationJid'] ) : array();
+		$dest = '' !== $dest_jid ? array( 'destinationJid' => $dest_jid ) : array();
 		foreach ( array( $key, $d, $dest ) as $src ) {
 			foreach ( array( 'remoteJidAlt', 'senderPn', 'participantAlt', 'participantPn', 'destinationJid' ) as $k ) {
 				$v = isset( $src[ $k ] ) && is_string( $src[ $k ] ) ? $src[ $k ] : '';

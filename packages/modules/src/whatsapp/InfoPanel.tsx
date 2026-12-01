@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import type { FlxcSection } from '@fluxwp/core';
 import type { WaEngine } from './engine';
 import { I } from './icons';
-import { Av, Ib, fmt, useL, useUi } from './ui';
+import { Av, Ib, Modal, fmt, useL, useUi } from './ui';
 
 export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engine: WaEngine; id: number | null; onClose: () => void; onInsert: (s: string) => void; onLightbox: (src: string) => void }) {
   const { L, lang } = useL();
@@ -17,6 +17,7 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
   const [notes, setNotes] = useState(c?.notes ?? '');
   const [phoneIn, setPhoneIn] = useState('');
   const [mergeId, setMergeId] = useState(0);
+  const [askMerge, setAskMerge] = useState(false);
   const [linkBusy, setLinkBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const phoneKey = c?.phone ?? '';
@@ -85,6 +86,7 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
   };
   const doMerge = () => {
     if (!mergeId || linkBusy) return;
+    setAskMerge(false);
     setLinkBusy(true);
     void engine
       .update(c.id, { mergeInto: mergeId })
@@ -189,7 +191,7 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
                     </option>
                   ))}
                 </select>
-                <button type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !mergeId} onClick={doMerge}>
+                <button type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !mergeId} onClick={() => setAskMerge(true)}>
                   {L('Birleştir')}
                 </button>
               </div>
@@ -197,6 +199,23 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             <small className="flxc-help">
               {L('Numara zaten başka bir sohbette kayıtlıysa iki sohbet otomatik birleşir; sonraki gizli numaralı mesajlar da o sohbete düşer.')}
             </small>
+            {askMerge && mergeId > 0 && (
+              <Modal title={L('Sohbetleri birleştir')} cls="flxc-exp flxc-del-dlg" onClose={() => setAskMerge(false)}>
+                <p className="flxc-warn">
+                  {L('Bu sohbetin mesajları, notları ve kişi hafızası "{n}" sohbetine taşınır, bu sohbet silinir. Geri alınamaz.', {
+                    n: chats[mergeId]?.title || '#' + mergeId,
+                  })}
+                </p>
+                <div className="flxc-del-acts">
+                  <button type="button" className="flxc-btn flxc-btn-block flxc-btn-danger" disabled={linkBusy} onClick={doMerge}>
+                    {L('Birleştir')}
+                  </button>
+                  <button type="button" className="flxc-btn flxc-btn-block flxc-btn-ghost" disabled={linkBusy} onClick={() => setAskMerge(false)}>
+                    {L('Vazgeç')}
+                  </button>
+                </div>
+              </Modal>
+            )}
           </div>
         )}
         <div className="flxc-info-sec">
