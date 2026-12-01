@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.50.4
+- Takip panosu arama kutusunda büyüteç simgesi yazının üstüne biniyordu (Flux Admin'in `#wpbody-content` input dolgusu ezdiği için). Metin artık simgenin sağından başlıyor.
+
 ## 2.50.2
 - **Ödemesiz takip kayıtlarının taşınması ve iş ortağına iletilmesi**: Ödeme alınmamış kayıtların iş ortağına iletilmesini engelleyen kilit kaldırıldı (`FLXB_Track::apply`). Ön kayıt (`pre`) sütunundaki kartlar doğrudan Onaylandı / Gönderildi / Teslim edildi / Kapandı aşamalarına taşınabilir ("Ödeme alındı" sütunu yine yalnız gerçek ödeme gelince dolar); taşınan ödenmemiş kartlarda ödeme bekliyor etiketi görünmeye devam eder.
 - **Pano sütunları tam yükseklikte**: Pano yüksekliği her ölçümde sayfa taşmasını biriktirdiği için sütunlar girişte adım adım kısalıyor/uzuyordu. Alttaki boşluk artık panonun kendi yüksekliğinden bağımsız ölçülüyor; sütunlar ilk anda pencereyi doldurup sabit kalıyor.
