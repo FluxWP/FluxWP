@@ -65,7 +65,7 @@ final class FLXB_Partners {
 
 	/** Type ids a partner serves (empty = all). */
 	public static function type_ids( array $p ) {
-		return array_values( array_filter( array_map( 'intval', explode( ',', (string) $p['type_ids'] ) ) ) );
+		return array_values( array_filter( array_map( 'intval', explode( ',', (string) ( $p['type_ids'] ?? '' ) ) ) ) );
 	}
 
 	public static function serves( array $p, $type_id ) {
@@ -451,7 +451,7 @@ add_filter(
 		$have = FLXB_Partners::find( (string) $name );
 		if ( $have ) {
 			if ( empty( $have['is_source'] ) ) {
-				FLXB_Partners::save( array_merge( $have, array( 'is_source' => 1, 'type_ids' => array_filter( explode( ',', (string) $have['type_ids'] ) ) ) ), (int) $have['id'] );
+				FLXB_Partners::save( array_merge( $have, array( 'is_source' => 1, 'type_ids' => array_filter( explode( ',', (string) ( $have['type_ids'] ?? '' ) ) ) ) ), (int) $have['id'] );
 			}
 			return (int) $have['id'];
 		}
