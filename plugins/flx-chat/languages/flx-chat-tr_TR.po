@@ -2839,8 +2839,8 @@ msgstr "Gizli anahtarı yenile"
 msgid "Last webhook: %s"
 msgstr "Son webhook: %s"
 
-msgid "No webhook received yet."
-msgstr "Henüz webhook gelmedi."
+msgid "No webhook received yet. No message or event may have happened yet; press \"Test connection\" to see whether the provider delivers."
+msgstr "Henüz webhook gelmedi. Henüz mesaj ya da olay olmamış olabilir; sağlayıcının gönderip göndermediğini görmek için \"Bağlantıyı test et\"e bas."
 
 msgid "Test connection"
 msgstr "Bağlantıyı test et"
@@ -6203,3 +6203,21 @@ msgstr "%1$s: %2$s (%3$s)"
 
 msgid "Reconnect"
 msgstr "Yeniden bağla"
+
+msgid "Provider: %1$s (Flux bridge %2$s)"
+msgstr "Sağlayıcı: %1$s (Flux köprüsü %2$s)"
+
+msgid "Provider: %s"
+msgstr "Sağlayıcı: %s"
+
+msgid "Bridge delivered the last webhook %s."
+msgstr "Köprü son webhook'u %s teslim etti."
+
+msgid "Bridge could not deliver the webhook: %s"
+msgstr "Köprü webhook'u gönderemedi: %s"
+
+msgid "Bridge has not sent any webhook yet (no message or event happened)."
+msgstr "Köprü henüz webhook göndermedi (mesaj ya da olay olmadı)."
+
+msgid "%d waiting in queue."
+msgstr "%d tanesi kuyrukta."

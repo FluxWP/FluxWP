@@ -538,7 +538,13 @@ function flxc_rest_conn_test( WP_REST_Request $req ) {
 	$hook = flxc_evo_find_webhook( $c['id'] );
 	$url  = (string) ( $hook['json']['url'] ?? ( $hook['json']['webhook']['url'] ?? '' ) );
 	$count = $st['ok'] ? flxc_evo_message_count( $c['id'] ) : null;
+	$info = $st['ok'] ? flxc_evo_provider_info( $c['id'] ) : array( 'provider' => '', 'label' => '', 'bridge' => '', 'compat' => '' );
+	$hl   = $st['ok'] && $info['bridge'] ? flxc_evo_bridge_hook( $c['id'] ) : null;
 	return array(
+		'provider'    => $info['provider'],
+		'label'       => $info['label'],
+		'bridge'      => $info['bridge'],
+		'hook_last'   => $hl ? array( 'ago' => $hl['at'] ? flx_time_ago( $hl['at'] ) : '', 'error' => $hl['error'], 'pending' => $hl['pending'] ) : null,
 		'stored'      => is_wp_error( $count ) || null === $count ? -1 : (int) $count,
 		'ok'          => $st['ok'],
 		'state'       => $st['state'],

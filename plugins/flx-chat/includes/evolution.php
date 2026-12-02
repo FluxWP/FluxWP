@@ -283,6 +283,47 @@ function flxc_evo_version( $conn, $refresh = null ) {
 	return $v;
 }
 
+/**
+ * Gerçek sağlayıcı: Flux köprüleri (OpenWA/GOWA) Evolution'ı taklit eder, kök yanıtta `flxbridge` + `backend` verir.
+ *
+ * @return array{provider:string,label:string,bridge:string,compat:string}
+ */
+function flxc_evo_provider_info( $conn ) {
+	$r    = flxc_evo( $conn, 'GET', '', null, 8 );
+	$j    = is_array( $r['json'] ) ? $r['json'] : array();
+	$back = strtolower( (string) ( $j['backend'] ?? '' ) );
+	$out  = array( 'provider' => 'evolution', 'label' => 'Evolution API', 'bridge' => '', 'compat' => (string) ( $j['version'] ?? '' ) );
+	if ( ! empty( $j['flxbridge'] ) ) {
+		$out['provider'] = 'gowa' === $back ? 'gowa' : 'openwa';
+		$out['label']    = 'gowa' === $back ? 'GOWA' : 'OpenWA';
+		$out['bridge']   = (string) $j['flxbridge'];
+	} elseif ( 0 === strpos( (string) ( $j['clientName'] ?? '' ), 'flx-' ) ) {
+		$out['provider'] = 'flxwpapi';
+		$out['label']    = 'Flux WPAPI';
+	}
+	return $out;
+}
+
+/** Köprünün bu instance için son webhook teslimi (yalnız Flux köprüleri; genel anahtar gerekir). */
+function flxc_evo_bridge_hook( $conn ) {
+	$cfg = flxc_connection_config( $conn );
+	$r   = flxc_evo( $conn, 'GET', '/flxb/status', null, 8 );
+	if ( is_wp_error( $cfg ) || ! $r['ok'] || ! is_array( $r['json'] ) ) {
+		return null;
+	}
+	foreach ( (array) ( $r['json']['instances'] ?? array() ) as $row ) {
+		if ( is_array( $row ) && (string) ( $row['name'] ?? '' ) === (string) $cfg['instance'] ) {
+			$l = $row['webhookLast'] ?? null;
+			return array(
+				'at'      => is_array( $l ) ? (int) floor( (int) ( $l['at'] ?? 0 ) / 1000 ) : 0,
+				'error'   => is_array( $l ) ? (string) ( $l['error'] ?? '' ) : '',
+				'pending' => (int) ( $row['webhookPending'] ?? 0 ),
+			);
+		}
+	}
+	return null;
+}
+
 function flxc_evo_connection_state( $conn ) {
 	$r     = flxc_evo( $conn, 'GET', '/instance/connectionState/{instance}', null, 10 );
 	$state = $r['json']['instance']['state'] ?? ( $r['json']['state'] ?? '' );

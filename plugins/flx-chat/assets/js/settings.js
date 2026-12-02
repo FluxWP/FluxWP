@@ -92,7 +92,22 @@
 					var b = document.createElement('div');
 					b.textContent = r.webhook_ok ? T.whOk : T.whMissing;
 					lines.appendChild(a); lines.appendChild(b);
-					if (r.version) {
+					if (r.bridge) {
+						var pv = document.createElement('div');
+						pv.textContent = fmt(T.provBridge, r.label, r.bridge);
+						lines.appendChild(pv);
+					} else if (r.label && r.provider !== 'evolution') {
+						var pw = document.createElement('div');
+						pw.textContent = fmt(T.provIs, r.label);
+						lines.appendChild(pw);
+					}
+					if (r.hook_last) {
+						var hk = document.createElement('div');
+						hk.textContent = r.hook_last.error ? fmt(T.hookFail, r.hook_last.error) : (r.hook_last.ago ? fmt(T.hookSent, r.hook_last.ago) : T.hookNone);
+						if (r.hook_last.pending) hk.textContent += ' ' + fmt(T.hookPending, r.hook_last.pending);
+						lines.appendChild(hk);
+					}
+					if (r.version && !r.bridge && (!r.label || r.provider === 'evolution')) {
 						var v = document.createElement('div');
 						v.textContent = fmt(T.evoVer, r.version) + (flxcsVerOld(r.version) ? ' ' + T.evoOld : '');
 						lines.appendChild(v);

@@ -25,6 +25,17 @@ add_action(
 					'whOk'        => __( 'Webhook points to this site ✓', 'flx-chat' ),
 					/* translators: %s: Evolution API version */
 					'evoVer'      => __( 'Evolution API version: %s', 'flx-chat' ),
+					/* translators: 1: provider name (OpenWA, GOWA), 2: bridge version */
+					'provBridge'  => __( 'Provider: %1$s (Flux bridge %2$s)', 'flx-chat' ),
+					/* translators: %s: provider name */
+					'provIs'      => __( 'Provider: %s', 'flx-chat' ),
+					/* translators: %s: time ago */
+					'hookSent'    => __( 'Bridge delivered the last webhook %s.', 'flx-chat' ),
+					/* translators: %s: error */
+					'hookFail'    => __( 'Bridge could not deliver the webhook: %s', 'flx-chat' ),
+					'hookNone'    => __( 'Bridge has not sent any webhook yet (no message or event happened).', 'flx-chat' ),
+					/* translators: %d: queued webhooks */
+					'hookPending' => __( '%d waiting in queue.', 'flx-chat' ),
 					'evoOld'      => __( '(old: replies to hidden-number (@lid) contacts may fail, update to 2.3 or later)', 'flx-chat' ),
 					'whMissing'   => __( 'The webhook is not pointed at this site. Press "Set up webhook".', 'flx-chat' ),
 					'whSet'       => __( 'Webhook set up ✓ Incoming messages will now arrive here.', 'flx-chat' ),
@@ -223,6 +234,10 @@ function flxc_settings_conn_row( $i, $c, $flxs ) {
 		<div class="flxcs-conn-head">
 			<span class="flxcs-state flxcs-state-<?php echo esc_attr( $st['state'] ? $st['state'] : 'unknown' ); ?>"></span>
 			<input type="text" class="flxcs-conn-label" name="<?php echo esc_attr( $n ); ?>[label]" value="<?php echo esc_attr( $c['label'] ); ?>" placeholder="<?php esc_attr_e( 'Line name (e.g. Main line)', 'flx-chat' ); ?>">
+			<?php $tl = $saved ? flxc_connection_type_label( $c ) : ''; ?>
+			<?php if ( $tl ) : ?>
+				<span class="flxcs-chip"><?php echo esc_html( $tl ); ?></span>
+			<?php endif; ?>
 			<button type="button" class="flxcs-link flxcs-del"><?php esc_html_e( 'Delete', 'flx-chat' ); ?></button>
 		</div>
 		<div class="flxcs-grid">
@@ -256,7 +271,7 @@ function flxc_settings_conn_row( $i, $c, $flxs ) {
 					/* translators: %s: time ago */
 					printf( esc_html__( 'Last webhook: %s', 'flx-chat' ), esc_html( flx_time_ago( $last ) ) );
 				} else {
-					esc_html_e( 'No webhook received yet.', 'flx-chat' );
+					esc_html_e( 'No webhook received yet. No message or event may have happened yet; press "Test connection" to see whether the provider delivers.', 'flx-chat' );
 				}
 				?>
 			</p>
