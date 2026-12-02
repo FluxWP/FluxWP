@@ -146,6 +146,13 @@ function flxc_connection_type( $c ) {
 	return 'evolution';
 }
 
+/** Bağlantı türünün marka adı (kanal kartı rozeti). */
+function flxc_connection_type_label( $c ) {
+	$map = array( 'evolution' => 'Evolution API', 'flxwpapi' => 'Flux WPAPI', 'flx-wpapi' => 'Flux WPAPI', 'openwa' => 'OpenWA', 'gowa' => 'GOWA', 'wacloud' => 'WhatsApp Cloud API' );
+	$t   = flxc_connection_type( $c );
+	return $map[ $t ] ?? '';
+}
+
 /* ---------------- Uyarı ---------------- */
 
 /**

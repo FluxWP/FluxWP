@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.80.1
+- **Bağlantıyı test et gerçek sağlayıcıyı gösterir** (Ahmet): OpenWA ya da GOWA seçiliyken "Evolution API sürümü 2.3.0" yazmaz; "Sağlayıcı: OpenWA (Flux köprüsü 0.5.0)" yazar. Flux köprüleri için köprünün son webhook teslimi de görünür ("... teslim etti" ya da "gönderemedi: HTTP 403"), böylece "Henüz webhook gelmedi" gerçekten olay olmadığından mı yoksa teslim edilemediğinden mi bellidir.
+- Kanal kartında bağlantı adının yanında tür rozeti (OpenWA, GOWA, Evolution API…), Flux Mail Bağlantılar listesindeki gibi.
+- "Henüz webhook gelmedi" mesajı neyi yapman gerektiğini söyler.
+
 ## 1.80.0
 - **Her WhatsApp hesabının verisi kendi bağlantısına bağlı** (Ahmet): sohbet, mesaj, medya dosyası, iş, hatırlatıcı, kişi günlüğü ve dekont kaydı bağlantı kimliğiyle ayrı tutulur. Flux Mail'de bir bağlantı **Sil** ya da **Sunucudan da sil** ile silinirken **"Bu hesabın Flux Chat verisini de sil"** kutusu işaretlenirse o hesabın Flux Chat verisi de gider; işaretlenmezse hesap veriyle kalır (sohbetler, mesajlar, başka mesajın kullanmadığı medya dosyaları, avatarlar, hat durumu, kişi hafızası; başka hesapta da sohbeti olan kişinin hafızası kalır, bağış kaydına bağlı dekontlar kalır). Diğer hesaplar etkilenmez. CRM'e dokunulmaz.
 - Flux Mail'deki silme onayı kaç sohbet, mesaj ve medya dosyasının gideceğini gösterir (`flxi_connection_delete_notice` filtresi).
