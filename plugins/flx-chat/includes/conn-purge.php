@@ -185,13 +185,32 @@ function flxc_remove_connection_entry( $conn_id ) {
  */
 add_action(
 	'flxi_connection_deleted',
-	function ( $mail_id ) {
+	function ( $mail_id, $opts = array() ) {
+		// Data goes only when the admin ticked "Also delete Flux Chat data"; otherwise the account's chats stay readable.
+		if ( empty( $opts['purge_chat'] ) ) {
+			return;
+		}
 		foreach ( flxc_conn_ids_for_mail( $mail_id ) as $conn_id ) {
 			flxc_purge_connection_data( $conn_id );
 			flxc_remove_connection_entry( $conn_id );
 		}
 	},
-	20
+	20,
+	2
+);
+
+/** Tick box on Flux Mail's delete buttons (only when the account has Chat data). */
+add_filter(
+	'flxi_connection_delete_options',
+	function ( $opts, $mail_id ) {
+		$n = flxc_mail_conn_data_counts( $mail_id );
+		if ( $n['chats'] || $n['messages'] ) {
+			$opts['purge_chat'] = __( 'Also delete this account\'s Flux Chat data', 'flx-chat' );
+		}
+		return $opts;
+	},
+	10,
+	2
 );
 
 /** Flux Mail's delete confirmation shows how much Chat data goes. */
@@ -203,7 +222,7 @@ add_filter(
 			return $text;
 		}
 		/* translators: 1: chat count, 2: message count, 3: media file count */
-		$msg = sprintf( __( 'Flux Chat data of this account will be deleted too: %1$s chats, %2$s messages, %3$s media files. Other accounts are not affected.', 'flx-chat' ), number_format_i18n( $n['chats'] ), number_format_i18n( $n['messages'] ), number_format_i18n( $n['media'] ) );
+		$msg = sprintf( __( 'Flux Chat has %1$s chats, %2$s messages and %3$s media files for this account. They are deleted only if you tick "Also delete this account\'s Flux Chat data"; otherwise they stay. Other accounts are not affected.', 'flx-chat' ), number_format_i18n( $n['chats'] ), number_format_i18n( $n['messages'] ), number_format_i18n( $n['media'] ) );
 		return trim( (string) $text . "\n\n" . $msg );
 	},
 	10,

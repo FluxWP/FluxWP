@@ -163,12 +163,12 @@ function flxi_set_default_connection( $id ) {
 
 /**
  * Deletes a connection. `flxi_connection_deleted` lets other plugins remove what belongs to it (Flux Chat deletes the account's
- * chats, messages and media). The admin confirmation text goes through the `flxi_connection_delete_notice` filter (text, id).
+ * chats, messages and media). $opts['purge_chat'] (bool) is set when the admin ticked "also delete Flux Chat data". The admin confirmation text goes through the `flxi_connection_delete_notice` filter (text, id).
  */
-function flxi_delete_connection( $id ) {
+function flxi_delete_connection( $id, array $opts = array() ) {
 	global $wpdb;
 	$wpdb->delete( flxi_table( 'connections' ), array( 'id' => (int) $id ) );
-	do_action( 'flxi_connection_deleted', $id );
+	do_action( 'flxi_connection_deleted', $id, $opts );
 }
 
 /**

@@ -310,19 +310,22 @@ function flxi_connection_row( array $c, array $types, array $tests ) {
 	if ( ! $c['is_default'] ) {
 		echo flxi_post_button( 'flxi_default_connection', array( 'id' => $c['id'] ), __( 'Make default', 'flx-mail' ) ); // phpcs:ignore
 	}
-	echo '<hr>' . flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'] ), $evo ? __( 'Delete (number stays on the server)', 'flx-mail' ) : __( 'Delete', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Delete this connection?', 'flx-mail' ), (int) $c['id'] ) ); // phpcs:ignore
+	echo '<hr>' . flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'] ), $evo ? __( 'Delete (number stays on the server)', 'flx-mail' ) : __( 'Delete', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Delete this connection?', 'flx-mail' ), (int) $c['id'] ), 'button-link', (array) apply_filters( 'flxi_connection_delete_options', array(), (int) $c['id'] ) ); // phpcs:ignore
 	if ( $evo ) {
-		echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'], 'remote' => 1 ), __( 'Also delete from the server', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Also delete the number from the server? The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ), (int) $c['id'] ), 'button-link flxi-danger' ); // phpcs:ignore
+		echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'], 'remote' => 1 ), __( 'Also delete from the server', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Also delete the number from the server? The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ), (int) $c['id'] ), 'button-link flxi-danger', (array) apply_filters( 'flxi_connection_delete_options', array(), (int) $c['id'] ) ); // phpcs:ignore
 	}
 	echo '</div></details><span class="flxi-status" aria-live="polite"></span></div></li>';
 }
 
 /** Tek düğmelik POST formu. */
-function flxi_post_button( $action, array $fields, $label, $confirm = '', $class = 'button-link' ) {
+function flxi_post_button( $action, array $fields, $label, $confirm = '', $class = 'button-link', array $checks = array() ) {
 	$o  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="flxi-inline-form">';
 	$o .= wp_nonce_field( $action, '_wpnonce', true, false ) . '<input type="hidden" name="action" value="' . esc_attr( $action ) . '">';
 	foreach ( $fields as $k => $v ) {
 		$o .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
+	}
+	foreach ( $checks as $name => $text ) {
+		$o .= '<label class="flxi-inline-check"><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"> ' . esc_html( $text ) . '</label>';
 	}
 	$o .= '<button type="submit" class="' . esc_attr( $class ) . '"' . ( $confirm ? ' data-flx-confirm="' . esc_attr( $confirm ) . '"' : '' ) . '>' . esc_html( $label ) . '</button></form>';
 	return $o;
@@ -403,7 +406,7 @@ add_action(
 				flxi_redirect( flxi_admin_url( 'flxi-baglantilar' ), '', $r->get_error_message() );
 			}
 		}
-		flxi_delete_connection( $id );
+		flxi_delete_connection( $id, array( 'purge_chat' => ! empty( $_POST['purge_chat'] ) ) );
 		flxi_redirect( flxi_admin_url( 'flxi-baglantilar' ), __( 'Connection deleted.', 'flx-mail' ) );
 	}
 );

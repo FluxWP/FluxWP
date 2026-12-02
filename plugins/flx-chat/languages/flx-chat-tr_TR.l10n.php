@@ -3715,6 +3715,7 @@ return array(
   'From' => 'Kimden',
   'The latest %1$d of %2$d messages. Read from Flux Chat; nothing is copied to CRM.' => 'Son %1$d mesaj (toplam %2$d). Flux Chat\'ten okunur, CRM\'e hiçbir şey kopyalanmaz.',
   'Read from Flux Chat; nothing is copied to CRM.' => 'Flux Chat\'ten okunur, CRM\'e hiçbir şey kopyalanmaz.',
-  'Flux Chat data of this account will be deleted too: %1$s chats, %2$s messages, %3$s media files. Other accounts are not affected.' => 'Bu hesabın Flux Chat verisi de silinecek: %1$s sohbet, %2$s mesaj, %3$s medya dosyası. Diğer hesaplar etkilenmez.',
+  'Flux Chat has %1$s chats, %2$s messages and %3$s media files for this account. They are deleted only if you tick "Also delete this account\'s Flux Chat data"; otherwise they stay. Other accounts are not affected.' => 'Bu hesap için Flux Chat\'te %1$s sohbet, %2$s mesaj ve %3$s medya dosyası var. Yalnız "Bu hesabın Flux Chat verisini de sil" işaretlenirse silinir; işaretlenmezse kalır. Diğer hesaplar etkilenmez.',
+  'Also delete this account\'s Flux Chat data' => 'Bu hesabın Flux Chat verisini de sil',
  ),
 );
