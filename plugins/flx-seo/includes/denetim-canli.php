@@ -148,7 +148,7 @@ function flxseo_live_req( $url, $method = 'GET', $body = null, $type = '' ) {
 		return null;
 	}
 	$raw = wp_remote_retrieve_headers( $r );
-	$all = is_object( $raw ) && method_exists( $raw, 'getAll' ) ? $raw->getAll() : (array) $raw;
+	$all = $raw instanceof \WpOrg\Requests\Utility\CaseInsensitiveDictionary ? $raw->getAll() : (array) $raw;
 	$h   = array();
 	foreach ( $all as $k => $v ) {
 		$h[ strtolower( (string) $k ) ] = is_array( $v ) ? implode( ', ', array_map( 'strval', $v ) ) : (string) $v;
