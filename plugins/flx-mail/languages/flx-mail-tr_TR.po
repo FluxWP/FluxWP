@@ -743,7 +743,7 @@ msgid "Rows related to email, WhatsApp and SMS. Checks for all plugins are on th
 msgstr "E-posta, WhatsApp ve SMS ile ilgili satırlar. Tüm eklentilerin kontrolleri Görünüm › Sistem Kontrolü ekranında."
 
 msgid "WhatsApp · Evolution API"
-msgstr "WhatsApp  Evolution Evrim API"
+msgstr "WhatsApp · Evolution API"
 
 msgid "The Evolution API on your own server. The address is e.g. https://wa.yourdomain.com; instance is the connection name in the Evolution panel; API key is the global AUTHENTICATION_API_KEY or the instance token."
 msgstr "Kendi sunucunuzdaki Evolution API'si. Adres örn.   https://wa.yourdomain.com;  örneği, Gelişim panelindeki bağlantı adıdır; API anahtarı global AUTHENTICATION_API_KEY veya örnek belirtecidir."
@@ -788,7 +788,7 @@ msgid "Test message · %s 🌱"
 msgstr "Test mesajı · %s 🌱"
 
 msgid "SMS · Netgsm"
-msgstr "SMS  Net Netgsm"
+msgstr "SMS · Netgsm"
 
 msgid "Netgsm REST v2. The username is usually the subscriber number starting with 850/312…. The message header must be approved in the Netgsm panel."
 msgstr "Netgsm REST v2. Kullanıcı adı genelde 850/312… ile başlayan abone numarasıdır. Mesaj başlığı Netgsm panelinde onaylı olmalı."
@@ -1424,10 +1424,10 @@ msgid "Also send the PDF as a document"
 msgstr "PDF'i ayrıca belge olarak gönder"
 
 msgid "WhatsApp · Flux Mail"
-msgstr "WhatsApp  Flu Flux Mail"
+msgstr "WhatsApp · Flux Mail"
 
 msgid "SMS · Flux Mail"
-msgstr "SMS  Flu Flux Mail"
+msgstr "SMS · Flux Mail"
 
 msgid "Connection settings (Evolution / Netgsm) are kept in Communication › Connections; here you only choose which one to use."
 msgstr "Bağlantı ayarları (Evolution / Netgsm) İletişim › Bağlantılar'da tutulur; burada yalnız hangisinin kullanılacağı seçilir."
@@ -2226,7 +2226,7 @@ msgid "This Flux WPAPI version doesn't support changing server settings from Wor
 msgstr "Bu Flux WPAPI sürümü sunucu ayarlarını WordPress'ten değiştirmeyi desteklemiyor. Köprüyü güncelleyin."
 
 msgid "WhatsApp · Flux WPAPI"
-msgstr "WhatsApp  Flu Flux WPAPI"
+msgstr "WhatsApp · Flux WPAPI"
 
 msgid "The Flux WPAPI bridge installed as a Node.js app on Hostinger. The address is e.g. https://wa.example.com; the API key is the bridge panel's general API key; the instance is the name you give this number (created on \"Connect\" if it does not exist)."
 msgstr "Flux WPAPI köprüsü Hostinger'da Node.js uygulaması olarak kuruldu. Adres örn.   https://wa.example.com;  API anahtarı köprü panelinin genel API anahtarıdır; örnek, bu numarayı verdiğiniz addır (eğer mevcut değilse \"Bağlan\" üzerinde oluşturulur)."
@@ -2310,7 +2310,7 @@ msgid "No templates. Add them in WhatsApp Manager › Message templates."
 msgstr "Şablon yok. WhatsApp Manager › Mesaj şablonları'ndan ekleyin."
 
 msgid "WhatsApp · Cloud API (Meta)"
-msgstr "WhatsApp  Cloud Bulut API (Meta)"
+msgstr "WhatsApp · Cloud API (Meta)"
 
 msgid "Meta's official WhatsApp Cloud API; no extra server. From Meta Business › WhatsApp Manager copy the Phone Number ID and WhatsApp Business account (WABA) ID, and from Business settings › System users copy a permanent access token. After saving, paste the webhook URL from \"Setup\" into the Meta app."
 msgstr "Meta'nın resmi WhatsApp Cloud API'si; ek sunucu gerekmez. Meta Business › WhatsApp Manager'dan Phone Number ID ve WhatsApp Business hesap (WABA) ID'yi, Business ayarları › Sistem kullanıcıları'ndan kalıcı erişim anahtarını alın. Kaydettikten sonra \"Kurulum\"daki webhook adresini Meta uygulamasına yapıştırın."
@@ -3295,3 +3295,57 @@ msgstr "Önce bir WhatsApp hesabı bağlayın (\"Bağlan\"a basın)."
 
 msgid "Enter the webhook URL or turn the webhook off."
 msgstr "Webhook adresini girin ya da webhook'u kapatın."
+
+msgid "Your own Evolution API server."
+msgstr "Kendi sunucunuzdaki Evolution API."
+
+msgid "Flux bridge that runs as a Node.js app on Hostinger."
+msgstr "Hostinger'da Node.js uygulaması olarak çalışan Flux köprüsü."
+
+msgid "Lightweight Flux bridge in front of an OpenWA server."
+msgstr "OpenWA sunucusunun önündeki hafif Flux köprüsü."
+
+msgid "Lightweight Flux bridge in front of a GOWA server."
+msgstr "GOWA sunucusunun önündeki hafif Flux köprüsü."
+
+msgid "Meta's official WhatsApp Cloud API; no extra server."
+msgstr "Meta'nın resmi WhatsApp Cloud API'si; ek sunucu gerekmez."
+
+msgid "Send SMS through Netgsm."
+msgstr "Netgsm ile SMS gönderimi."
+
+msgid "Connected: %d"
+msgstr "Bağlı: %d"
+
+msgid "Not connected: %d"
+msgstr "Bağlı değil: %d"
+
+msgid "%1$s · %2$d connection(s)"
+msgstr "%1$s · %2$d bağlantı"
+
+msgid "+ Add a new server"
+msgstr "+ Yeni sunucu ekle"
+
+msgid "Phone number (optional)"
+msgstr "Telefon numarası (isteğe bağlı)"
+
+msgid "Leave empty to scan the QR. If you enter it, a pairing code is shown next to the QR."
+msgstr "QR ile bağlamak için boş bırakın. Girerseniz QR'ın yanında eşleştirme kodu da gelir."
+
+msgid "Setup complete"
+msgstr "Kurulum tamamlandı"
+
+msgid "The number is connected. You can send a test message now or finish."
+msgstr "Numara bağlandı. İsterseniz şimdi test edebilir ya da bitirebilirsiniz."
+
+msgid "Finish"
+msgstr "Bitir"
+
+msgid "Scan QR"
+msgstr "QR tara"
+
+msgid "Server and account"
+msgstr "Sunucu ve hesap"
+
+msgid "Connection saved. Scan the QR to finish."
+msgstr "Bağlantı kaydedildi. Bitirmek için QR'ı tarayın."

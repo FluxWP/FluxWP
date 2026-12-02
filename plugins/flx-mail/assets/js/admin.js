@@ -1216,7 +1216,7 @@
 	if ( wd ) {
 		var wid = 0, wtimer = 0, wtick = 0, wnum = '';
 		var wImg = $( '[data-wa-qr]', wd ), wCode = $( '[data-wa-code]', wd ), wMsg = $( '[data-wa-msg]', wd );
-		var wSteps = $( '[data-wa-steps]', wd ), wPair = $( '[data-wa-pair]', wd );
+		var wSteps = $( '[data-wa-steps]', wd ), wPair = $( '[data-wa-pair]', wd ), wDone = $( '[data-wa-done]', wd );
 		var stop = function () {
 			clearTimeout( wtimer );
 			wid = 0;
@@ -1227,11 +1227,17 @@
 				wCode.hidden = true;
 				wSteps.hidden = true;
 				wPair.hidden = true;
+				if ( wDone ) {
+					wDone.hidden = false;
+				}
 				wMsg.className = 'flxi-wa__state is-ok';
 				wMsg.textContent = W.done + ( r.me ? ' ' + r.me : '' ) + ( r.name ? ' (' + r.name + ')' : '' );
 				waBadge( wid, r );
 				clearTimeout( wtimer );
 				return;
+			}
+			if ( wDone ) {
+				wDone.hidden = true;
 			}
 			// QR her zaman varsayılan; eşleştirme kodu yalnız "Kodla bağlan" ile numara girilince gelir.
 			wPair.hidden = false;
@@ -1373,10 +1379,13 @@
 			}
 			link( nm.value.trim(), ( num.value || '' ).replace( /\D/g, '' ) );
 		} );
-		var open = function ( id, name, pick ) {
+		var open = function ( id, name, pick, num ) {
 			wid = +id;
 			wtick = 0;
-			wnum = '';
+			wnum = num || '';
+			if ( wDone ) {
+				wDone.hidden = true;
+			}
 			$( '#flxi-wa-title', wd ).textContent = name || 'WhatsApp';
 			wImg.hidden = true;
 			wImg.removeAttribute( 'src' );
@@ -1388,6 +1397,17 @@
 			wMsg.textContent = W.wait;
 			if ( wd.showModal ) {
 				wd.showModal();
+				// Sayfa yüklenirken açılırsa ekran kabuğu adayı taşıyıp modal durumunu düşürebilir: yeniden modal yap.
+				var tries = 0, keep = setInterval( function () {
+					if ( ++tries > 20 || ! wd.open ) {
+						clearInterval( keep );
+						return;
+					}
+					if ( ! wd.matches( ':modal' ) ) {
+						wd.removeAttribute( 'open' );
+						wd.showModal();
+					}
+				}, 300 );
 			} else {
 				wd.setAttribute( 'open', '' );
 			}
@@ -1415,15 +1435,31 @@
 		$( '[data-close]', wd ).addEventListener( 'click', function () {
 			wd.close();
 		} );
+		var dClose = $( '[data-wa-done-close]', wd ), dTest = $( '[data-wa-done-test]', wd );
+		if ( dClose ) {
+			dClose.addEventListener( 'click', function () {
+				wd.close();
+			} );
+		}
+		if ( dTest ) {
+			dTest.addEventListener( 'click', function () {
+				var id = wid, tb = $( '[data-conn-test="' + id + '"]' );
+				wd.close();
+				if ( tb ) {
+					tb.click();
+				}
+			} );
+		}
 		wd.addEventListener( 'close', stop );
-		var qs = new URLSearchParams( location.search ), auto = qs.get( 'wa_connect' );
+		var qs = new URLSearchParams( location.search ), auto = qs.get( 'wa_connect' ), autoNum = ( qs.get( 'wa_number' ) || '' ).replace( /\D/g, '' );
 		var ab = auto && $( '[data-wa-connect="' + auto + '"]' );
 		if ( auto && window.history.replaceState ) {
 			qs.delete( 'wa_connect' );
+			qs.delete( 'wa_number' );
 			window.history.replaceState( null, '', location.pathname + '?' + qs.toString() );
 		}
 		if ( ab ) {
-			open( auto, ab.getAttribute( 'data-wa-name' ), ab.hasAttribute( 'data-wa-pick' ) );
+			open( auto, ab.getAttribute( 'data-wa-name' ), ab.hasAttribute( 'data-wa-pick' ), autoNum );
 		}
 	}
 
@@ -1445,7 +1481,8 @@
 			}
 		} );
 		form.addEventListener( 'submit', function ( e ) {
-			if ( ! url || ! key || passed ) {
+			var cp = $( '[data-wa-copy]', form );
+			if ( ! url || ! key || passed || ( cp && cp.value ) || $( '[name="copy_from"]', form ) && $( '[name="copy_from"]', form ).value ) {
 				return;
 			}
 			e.preventDefault();
