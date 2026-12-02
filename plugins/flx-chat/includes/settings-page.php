@@ -214,7 +214,7 @@ function flxc_flxi_connections_url() {
 function flxc_settings_conn_row( $i, $c, $flxs ) {
 	$n     = 'connections[' . $i . ']';
 	$saved = '' !== $c['id'];
-	$st    = $saved ? flxc_connection_state( $c['id'] ) : array( 'state' => '' );
+	$st    = array( 'state' => $saved ? flxc_connection_effective_state( $c['id'] ) : '' );
 	$last  = $saved ? (int) get_option( 'flxc_last_webhook_' . $c['id'] ) : 0;
 	?>
 	<div class="flxcs-conn" data-conn="<?php echo esc_attr( $c['id'] ); ?>">
