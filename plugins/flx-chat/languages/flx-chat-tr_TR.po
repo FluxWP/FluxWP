@@ -6159,3 +6159,12 @@ msgstr "Dua metinlerinin tamamı tablodadır."
 
 msgid "Custom prayer"
 msgstr "Kendi duası"
+
+msgid "Also send a copy of the messages meant for the donor (payment, notices, video) to the reference contacts of the record"
+msgstr "Bağışçıya giden mesajların (ödeme, bildirim, video) kopyasını kaydın referans kişilerine de gönder"
+
+msgid "Off by default. Reference contacts are the people added as \"reference\" to a record (name and number). The copy starts with the donor's name and the record number. The proxy question is never sent to them."
+msgstr "Varsayılan kapalı. Referans kişiler kayda \"referans\" olarak eklenen kişilerdir (ad ve numara). Kopyanın başında bağışçının adı ve kayıt no yazar. Vekâlet sorusu onlara hiç gitmez."
+
+msgid "Reference info: %1$s · #%2$d"
+msgstr "Referans bilgisi: %1$s · #%2$d"

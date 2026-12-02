@@ -3790,5 +3790,6 @@ return array(
   'Later-dated (%d)' => 'İleri tarihli (%d)',
   'Hide later-dated (%d)' => 'İleri tarihlileri gizle (%d)',
   'Add another currency' => 'Başka bir para birimi ekle',
+  'Copy sent to reference contacts' => 'Referans kişilere kopya gitti',
  ),
 );

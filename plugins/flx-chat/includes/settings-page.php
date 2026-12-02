@@ -619,6 +619,7 @@ function flxc_settings_tab_ai( $s ) {
 			</select><small><?php esc_html_e( 'Staff: payment messages, record notices and videos go to the staff member who referred the donation, with the donor\'s name on top. The assistant is not told about this setting.', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Number for records without a staff member', 'flx-chat' ); ?></span><input type="tel" name="donor_msgs_phone" value="<?php echo esc_attr( $s['donor_msgs_phone'] ); ?>" placeholder="+90 5xx xxx xx xx"><small><?php esc_html_e( 'Used when the donation has no referring staff member. Empty: such messages are held and written to the record history.', 'flx-chat' ); ?></small></label>
 		</div>
+		<label class="flxcs-check"><input type="checkbox" name="ref_msgs" value="1" <?php checked( $s['ref_msgs'] ); ?>> <?php esc_html_e( 'Also send a copy of the messages meant for the donor (payment, notices, video) to the reference contacts of the record', 'flx-chat' ); ?><small><?php esc_html_e( 'Off by default. Reference contacts are the people added as "reference" to a record (name and number). The copy starts with the donor\'s name and the record number. The proxy question is never sent to them.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-check"><input type="checkbox" name="ref_notify" value="1" <?php checked( $s['ref_notify'] ); ?>> <?php esc_html_e( 'Notify staff on WhatsApp when a donation they referred is paid or cancelled', 'flx-chat' ); ?></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'First message to the donor for a donation opened by staff', 'flx-chat' ); ?></span><input type="text" name="staff_donor_text" value="<?php echo esc_attr( $s['staff_donor_text'] ); ?>" placeholder="<?php echo esc_attr( __( 'Hello {ad} 🌱 Your {bagis} donation request via {personel} has been received. You can pay with the details below.', 'flx-chat' ) ); ?>"><small><?php esc_html_e( 'The payment link and bank details follow. Variables: {ad}, {adsoyad}, {personel}, {bagis}.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-check"><input type="checkbox" name="ref_cert_notify" value="1" <?php checked( $s['ref_cert_notify'] ); ?>> <?php esc_html_e( 'When a donation referred by a staff member is paid and its certificates are made, send them to the staff member on WhatsApp too (just like the donor)', 'flx-chat' ); ?></label>
@@ -866,6 +867,7 @@ function flxc_save_settings() {
 		$upd['donor_msgs_phone'] = flxc_normalize_phone( sanitize_text_field( (string) ( $in['donor_msgs_phone'] ?? '' ) ) );
 		$upd['benef_cert_notify'] = empty( $in['benef_cert_notify'] ) ? 0 : 1;
 		$upd['ref_cert_notify']   = empty( $in['ref_cert_notify'] ) ? 0 : 1;
+		$upd['ref_msgs']          = empty( $in['ref_msgs'] ) ? 0 : 1;
 		$upd['staff_cert_max']    = min( 20, max( 0, (int) ( $in['staff_cert_max'] ?? 3 ) ) );
 		$upd['staff_query_on']      = empty( $in['staff_query_on'] ) ? 0 : 1;
 		$upd['staff_query_preview'] = min( 10, max( 0, (int) ( $in['staff_query_preview'] ?? 5 ) ) );

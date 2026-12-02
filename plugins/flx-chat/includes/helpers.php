@@ -84,6 +84,7 @@ function flxc_default_settings() {
 		'ref_notify'       => 1,
 		'benef_cert_notify' => 1,
 		'ref_cert_notify'  => 1,      // 1.29.0: sertifika referans personele de gider
+		'ref_msgs'         => 0,      // 1.74.0: bağışçıya giden mesajların (ödeme, bildirim, video) kopyası kayıttaki referans kişilere de (vars. kapalı)
 		'ref_cert_text'    => '',
 		'staff_query_on'   => 1,      // 1.71.0: personel sorgu + rapor şablonu araçları (satırlar modele gitmez)
 		'staff_query_preview' => 5,   // modelin gördüğü önizleme satırı

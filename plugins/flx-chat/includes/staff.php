@@ -40,6 +40,68 @@ function flxc_donor_redirect( array $d = array() ) {
 	return array( 'phone' => $phone, 'staff' => true );
 }
 
+/** 1.74.0 (Ahmet): bağışçıya giden mesajların kopyası referans kişilere de gider mi (Ayarlar › Personel; vars. kapalı). */
+function flxc_ref_msgs_on() {
+	return (bool) (int) flxc_setting( 'ref_msgs' );
+}
+
+/**
+ * 1.74.0: kayıttaki referans kişiler (bağış meta `ref_contacts`) — ayar kapalıysa boş. Bağışçının numarası atlanır.
+ *
+ * @param array $d Bağış satırı.
+ * @return list<array{name: string, phone: string}>
+ */
+function flxc_ref_msg_targets( array $d ) {
+	if ( ! flxc_ref_msgs_on() || ! class_exists( 'FLXB_Donations' ) ) {
+		return array();
+	}
+	$dn    = ! empty( $d['donor_id'] ) && class_exists( 'FLXB_Donors' ) ? (array) FLXB_Donors::get( (int) $d['donor_id'] ) : array();
+	$donor = flxc_normalize_phone( (string) ( $dn['phone'] ?? '' ) );
+	$out   = array();
+	foreach ( (array) ( FLXB_Donations::meta( $d )['ref_contacts'] ?? array() ) as $r ) {
+		$p = flxc_normalize_phone( (string) ( $r['phone'] ?? '' ) );
+		if ( strlen( $p ) >= 10 && $p !== $donor && ! isset( $out[ $p ] ) ) {
+			$out[ $p ] = array( 'name' => (string) ( $r['name'] ?? '' ), 'phone' => $p );
+		}
+	}
+	return (array) apply_filters( 'flxc_ref_msg_targets', array_values( $out ), $d );
+}
+
+/**
+ * 1.74.0: bağışçıya giden bir mesajın (metin ya da dosya, flxc_send biçiminde) kopyasını referans kişilere gönderir.
+ * Başta "📤 Referans bilgisi: bağışçı · #no" satırı olur. Ayar kapalıysa hiçbir şey yapmaz. Gönderilen kişi sayısı döner.
+ *
+ * @param array $d   Bağış satırı.
+ * @param array $msg flxc_send mesajı (type, body, file, mime, name).
+ */
+function flxc_send_to_refs( array $d, array $msg ) {
+	$to = flxc_ref_msg_targets( $d );
+	if ( ! $to || ! function_exists( 'flxc_default_connection' ) ) {
+		return 0;
+	}
+	$conn = flxc_default_connection();
+	if ( ! $conn || empty( $conn['id'] ) ) {
+		return 0;
+	}
+	$dn   = ! empty( $d['donor_id'] ) && class_exists( 'FLXB_Donors' ) ? (array) FLXB_Donors::get( (int) $d['donor_id'] ) : array();
+	/* translators: 1: donor name, 2: donation number */
+	$head = '📤 ' . sprintf( __( 'Reference info: %1$s · #%2$d', 'flx-chat' ), (string) ( $dn['name'] ?? '' ), (int) ( $d['id'] ?? 0 ) ) . "\n\n";
+	$n    = 0;
+	foreach ( $to as $t ) {
+		$c = flxc_ensure_chat( $conn['id'], $t['phone'] . '@s.whatsapp.net', '' !== $t['name'] ? array( 'name' => $t['name'] ) : array() );
+		if ( ! $c || flxc_chat_blocked( $c ) ) {
+			continue;
+		}
+		$m         = $msg;
+		$m['body'] = $head . (string) ( $msg['body'] ?? '' );
+		$m        += array( 'source' => 'flx-chat-ref', 'user_id' => 0, 'preview' => false );
+		if ( ! is_wp_error( flxc_send( $c, $m ) ) ) {
+			++$n;
+		}
+	}
+	return $n;
+}
+
 function flxc_staff_on() {
 	return function_exists( 'flxr_phone_identity' ) && function_exists( 'flxr_phone_can' ) && (int) flxc_setting( 'staff_on' );
 }
@@ -913,9 +975,18 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	if ( ! empty( $chat['id'] ) ) {
 		flxc_system_message( $chat, $sys );
 	}
+	// 1.74.0: ayar açıksa ödeme mesajlarının kopyası referans kişilere (vekâlet sorusu gitmez).
+	$ref_sent = 0;
+	if ( $don_msgs && flxc_ref_msgs_on() && class_exists( 'FLXB_Donations' ) ) {
+		$drow = (array) FLXB_Donations::get( $did );
+		foreach ( $don_msgs as $t ) {
+			$ref_sent = max( $ref_sent, flxc_send_to_refs( $drow, array( 'type' => 'text', 'body' => $t ) ) );
+		}
+	}
 	$out = array(
 		'ok'            => true,
 		'donation'      => $did,
+		'sent_to_refs'  => $ref_sent,
 		'what'          => $what,
 		'amount'        => flxc_money( $o['amount'], $o['currency'] ),
 		'sent_to_donor' => $sent,

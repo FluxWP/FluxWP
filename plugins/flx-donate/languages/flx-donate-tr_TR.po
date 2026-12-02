@@ -6511,3 +6511,6 @@ msgstr[1] "%d kaydın vekâleti"
 
 msgid "Add another currency"
 msgstr "Başka bir para birimi ekle"
+
+msgid "Copy sent to reference contacts"
+msgstr "Referans kişilere kopya gitti"

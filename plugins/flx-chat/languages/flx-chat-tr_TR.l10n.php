@@ -3696,5 +3696,8 @@ return array(
   '%s rows, see the table' => '%s satır, tabloda',
   'Full prayer texts are in the table.' => 'Dua metinlerinin tamamı tablodadır.',
   'Custom prayer' => 'Kendi duası',
+  'Also send a copy of the messages meant for the donor (payment, notices, video) to the reference contacts of the record' => 'Bağışçıya giden mesajların (ödeme, bildirim, video) kopyasını kaydın referans kişilerine de gönder',
+  'Off by default. Reference contacts are the people added as "reference" to a record (name and number). The copy starts with the donor\'s name and the record number. The proxy question is never sent to them.' => 'Varsayılan kapalı. Referans kişiler kayda "referans" olarak eklenen kişilerdir (ad ve numara). Kopyanın başında bağışçının adı ve kayıt no yazar. Vekâlet sorusu onlara hiç gitmez.',
+  'Reference info: %1$s · #%2$d' => 'Referans bilgisi: %1$s · #%2$d',
  ),
 );
