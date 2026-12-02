@@ -3679,5 +3679,11 @@ return array(
   'The assistant left a note for the team: %s' => 'Asistan ekibe not bıraktı: %s',
   'Team' => 'Ekip',
   'When will it be done: no hand-off, note to the team' => 'Ne zaman yapılır: devir yok, ekibe not',
+  'Type' => 'Tür',
+  'Prayer text' => 'Dua metni',
+  'Total %s' => 'Toplam %s',
+  'Prayer (%1$s) · %2$s' => 'Dua (%1$s) · %2$s',
+  'rows %s' => 'sıra %s',
+  'Row prayer: change the prayer of one row' => 'Satır duası: tek satırın duasını değiştir',
  ),
 );

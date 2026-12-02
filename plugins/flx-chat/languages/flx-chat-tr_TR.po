@@ -6108,3 +6108,21 @@ msgstr "Ekip"
 
 msgid "When will it be done: no hand-off, note to the team"
 msgstr "Ne zaman yapılır: devir yok, ekibe not"
+
+msgid "Type"
+msgstr "Tür"
+
+msgid "Prayer text"
+msgstr "Dua metni"
+
+msgid "Total %s"
+msgstr "Toplam %s"
+
+msgid "Prayer (%1$s) · %2$s"
+msgstr "Dua (%1$s) · %2$s"
+
+msgid "rows %s"
+msgstr "sıra %s"
+
+msgid "Row prayer: change the prayer of one row"
+msgstr "Satır duası: tek satırın duasını değiştir"

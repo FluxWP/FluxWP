@@ -639,6 +639,23 @@ function flxc_create_donation( array $p, $chat = null ) {
 		}
 		$meta['ref_contacts'] = $refs;
 	}
+	// 1.74.0: satır başına dua (sıra, isim, anahtar, metin); kurban eklentisi her kayda kendi duasını yazar.
+	if ( ! empty( $p['dua_rows'] ) && is_array( $p['dua_rows'] ) ) {
+		$rows = array();
+		foreach ( array_slice( $p['dua_rows'], 0, 500 ) as $r ) {
+			if ( ! is_array( $r ) ) {
+				continue;
+			}
+			$rows[] = array(
+				'n'      => (int) ( $r['n'] ?? 0 ),
+				'name'   => sanitize_text_field( (string) ( $r['name'] ?? '' ) ),
+				'key'    => sanitize_key( (string) ( $r['key'] ?? '' ) ),
+				'text'   => mb_substr( trim( sanitize_textarea_field( (string) ( $r['text'] ?? '' ) ) ), 0, 3000 ),
+				'custom' => ! empty( $r['custom'] ),
+			);
+		}
+		$meta['dua_rows'] = $rows;
+	}
 	if ( $chat ) {
 		$meta['flxc_chat'] = (int) $chat['id'];
 	}

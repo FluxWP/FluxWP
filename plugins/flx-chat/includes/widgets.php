@@ -59,11 +59,11 @@ function flxc_widgets_split( $reply ) {
  *
  * @return array|WP_Error { mime, data }
  */
-function flxc_widget_png( $code ) {
+function flxc_widget_png( $code, array $args = array() ) {
 	if ( ! function_exists( 'flxai_render_widget' ) ) {
 		return new WP_Error( 'flxc_widget', __( 'Flux AI has no image support.', 'flx-chat' ) );
 	}
-	$r = flxai_render_widget( $code, array( 'source' => 'flx-chat' ) );
+	$r = flxai_render_widget( $code, $args + array( 'source' => 'flx-chat' ) );
 	// SVG bile çevrilemediyse sunucuda çevirici yok (HTML widget'ın çevrilememesi yalnız o görseli düşürür).
 	if ( is_wp_error( $r ) && 'flxai_render_unavailable' === $r->get_error_code() && ( ! function_exists( 'flxai_widget_is_svg' ) || flxai_widget_is_svg( $code ) ) ) {
 		set_transient( 'flxc_widgets_unavail', 1, HOUR_IN_SECONDS );
@@ -78,8 +78,10 @@ function flxc_widget_png( $code ) {
 }
 
 /** Görseli sohbete resim olarak gönderir; olmazsa sohbete sistem satırı düşer, metin zaten gitmiştir. */
-function flxc_widget_send( $chat, $code, $delay = 0 ) {
-	$png = flxc_widget_png( $code );
+function flxc_widget_send( $chat, $code, $delay = 0, array $args = array() ) {
+	$name = (string) ( $args['name'] ?? 'gorsel.png' );
+	unset( $args['name'] );
+	$png = flxc_widget_png( $code, $args );
 	if ( is_wp_error( $png ) ) {
 		flxc_system_message( $chat, __( 'The assistant\'s image could not be sent: ', 'flx-chat' ) . $png->get_error_message() );
 		return false;
@@ -95,7 +97,7 @@ function flxc_widget_send( $chat, $code, $delay = 0 ) {
 			'body'    => '',
 			'file'    => $tmp,
 			'mime'    => 'image/png',
-			'name'    => 'gorsel.png',
+			'name'    => $name,
 			'source'  => 'bot',
 			'user_id' => 0,
 			'delay'   => (int) $delay,

@@ -68,6 +68,7 @@ require_once FLXC_DIR . 'includes/staff.php';
 require_once FLXC_DIR . 'includes/staff-query.php';
 require_once FLXC_DIR . 'includes/beneficiary.php';
 require_once FLXC_DIR . 'includes/widgets.php';
+require_once FLXC_DIR . 'includes/order-table.php'; // 1.74.0: summary table image for 3+ units.
 require_once FLXC_DIR . 'includes/voice.php';
 require_once FLXC_DIR . 'includes/reports.php';
 require_once FLXC_DIR . 'includes/bot-editor.php';
