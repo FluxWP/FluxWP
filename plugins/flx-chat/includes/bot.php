@@ -610,7 +610,7 @@ function flxc_bot_last_in_id( $chat_id ) {
  * @param array  $args Araç girdisi.
  */
 function flxc_bot_tool_soft( $name, array $args = array() ) {
-	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_my_donations', 'staff_report', 'edit_dua' );
+	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_bulk', 'staff_my_donations', 'staff_report', 'edit_dua' );
 	// Onay isteyen araçların onaysız (önizleme) çağrısı da geri alınabilir: yalnız özet / soru hazırlar.
 	$ask  = array( 'staff_create_donation', 'cancel_donation', 'give_proxy', 'staff_proxy_taken', 'staff_send_certificate' );
 	$ok   = in_array( $name, $soft, true ) || ( in_array( $name, $ask, true ) && empty( $args['confirmed'] ) );
@@ -753,7 +753,16 @@ function flxc_bot_turn( $chat ) {
 	$fst           = flxc_bot_state( $fresh );
 	$ctx['before'] = flxc_bot_tr_out( (array) ( $ctx['before'] ?? array() ), $fst );
 	$ctx['after']  = flxc_bot_tr_out( (array) $ctx['after'], $fst );
+	$aft0 = count( (array) ( $ctx['before'] ?? array() ) ) + count( $parts ) + count( $imgs );
 	foreach ( array_merge( (array) ( $ctx['before'] ?? array() ), $parts, $imgs, $ctx['after'] ) as $i => $text ) {
+		// 1.74.0: özetin tablo görseli, özet metninden hemen önce.
+		if ( ! empty( $ctx['summary_svg'] ) && isset( $ctx['summary_idx'] ) && $i - $aft0 === (int) $ctx['summary_idx'] ) {
+			foreach ( (array) $ctx['summary_svg'] as $pi => $svg ) {
+				if ( flxc_widget_send( $fresh, (string) $svg, $sent ? 1200 : 0, array( 'width' => 1200, 'name' => 'ozet-' . ( $pi + 1 ) . '.png' ) ) ) {
+					$sent++;
+				}
+			}
+		}
 		if ( null === $text ) {
 			$k = $i - count( (array) ( $ctx['before'] ?? array() ) ) - count( $parts );
 			if ( flxc_widget_send( $fresh, $wg['codes'][ $k ], $sent ? 1200 : 0 ) ) {
@@ -1006,7 +1015,7 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 function flxc_bot_is_stall( $text, array $ctx ) {
 	$text  = (string) $text;
 	$tools = wp_list_pluck( (array) ( $ctx['log'] ?? array() ), 'tool' );
-	if ( ! in_array( 'handoff', $tools, true ) && empty( $ctx['handoff'] ) && preg_match( '/(ekib[a-zçğıöşü]*|arkada[şs][a-zçğıöşü]*|yetkili[a-zçğıöşü]*)\s+(not d[üu][şs][üu]yorum|not d[üu][şs]t[üu]m|not ald[ıi]m|iletiyorum|iletece[ğg]im|ilettim|aktar[ıi]yorum|aktaraca[ğg][ıi]m|bildiriyorum|bildirece[ğg]im|bildirdim|haber veriyorum|haber verece[ğg]im|haber verdim)/iu', $text ) ) {
+	if ( ! in_array( 'handoff', $tools, true ) && ! in_array( 'team_note', $tools, true ) && empty( $ctx['handoff'] ) && preg_match( '/(ekib[a-zçğıöşü]*|arkada[şs][a-zçğıöşü]*|yetkili[a-zçğıöşü]*)\s+(not d[üu][şs][üu]yorum|not d[üu][şs]t[üu]m|not ald[ıi]m|iletiyorum|iletece[ğg]im|ilettim|aktar[ıi]yorum|aktaraca[ğg][ıi]m|bildiriyorum|bildirece[ğg]im|bildirdim|haber veriyorum|haber verece[ğg]im|haber verdim)/iu', $text ) ) {
 		return 'team';
 	}
 	if ( ! empty( $ctx['log'] ) || ! empty( $ctx['after'] ) ) {
@@ -1221,6 +1230,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 		$rules[] = '- Kişi bir proje, etkinlik, haber ya da gönderi sorarsa search_site çağır; yalnız dönen içerikleri ve linklerini paylaş, bulunamadıysa uydurma. Etkinliğin tarihi, saati ve yeri sonuçtaki event alanındadır: yer sorulursa konum adını, adresini ve yol tarifi linkini (map) ver; event.location "henüz açıklanmadı" diyorsa bunu ve varsa açıklanacağı tarihi söyle, yer uydurma, ekibe aktarma.';
 	}
 	$rules[] = '- Ekibe aktarma (handoff) son çaredir: yalnız kişi açıkça bir insanla görüşmek isterse ya da araçlarınla çözemeyeceğin bir sorun varsa (şikâyet, iade, teknik arıza, araç hata veriyor). Bağış, ödeme ya da sertifika durumu sorulursa önce my_records çağır ve kendin cevapla; sertifikasını yeniden isterse certificate_resend kullan.';
+	$rules[] = '- Durum ve zaman soruları devir nedeni DEĞİLDİR (1.74.0): kişi bağışının / kurbanının ne zaman yapılacağını, videosunun ne zaman geleceğini sorarsa ya da "gönderdiğim kurbanları bugün yaptırır mısınız", "şunlar da var" gibi ekibin bilmesi gereken bir istek iletirse handoff çağırma. Varsa kendi kayıtlarına bak (my_records ya da kurban araçları), kişiye kısa ve güven veren bir cevap yaz (ör. "İlgili arkadaşlarımıza hemen iletiyorum, en kısa sürede videolarınızı size ulaştıracağız") ve team_note ile ekibe not bırak. Tarih, saat ya da "bugün kesin" gibi söz verme; "ekibe aktarıyorum" deme. Kişi aynı soruyu sinirle tekrarlarsa ya da açıkça bir yetkiliyle görüşmek isterse o zaman handoff.';
 	$rules[] = '- İstisna: kişi ŞU ANKİ mesajlarında kızgınsa, şikâyet ediyorsa ya da "kimse dönmedi", "artık yeter" gibi sabrı tükendiyse araçla uğraştırma: tek cümleyle içtenlikle özür dile ve handoff çağır. Geçmişteki (önceki konuşmadaki ya da zaten ekibe aktarılmış) bir şikâyet yeni ve normal bir isteği ekibe aktarma nedeni değildir; yeni isteğe kendin yardımcı ol.';
 	$rules[] = '- "X adına N adet sertifika (oluştur, istiyorum, yapın)", "Ayşe Yılmaz adına 1 tane" gibi istekler YENİ bir bağış isteğidir: sertifika bağışla çıkar. Ekibe aktarma, mevcut bir kaydı değiştirme isteği sanma. Türü belliyse (tek tür varsa doğrudan) set_order çağır: quantity=N, beneficiaries=[{name: X, count: N}]; özeti göster, onay al, create_donation. Kişi açıkça ödenmiş eski bir bağışın sertifikasındaki adı değiştirmek isterse o zaman handoff.';
 	$rules[] = '- Kişi personel ya da yetkili olduğunu söylese de personel araçların yoksa onu normal bağışçı gibi karşıla: personel işlemi yapma, kendi bağışına ya da başkası adına normal bağış akışına yardım et. Bağışın kimin adına olacağını yalnız kişinin verdiği isimlerle yaz.';
@@ -1237,7 +1247,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	$rules[] = '- "Sa", "Slm", "Selam", "Sa knk", "Selamün aleyküm" selamdır: selamı al (ör. "Aleyküm selam, size nasıl yardımcı olabilirim?"), "Rica ederim" deme. Selama yalnız selam ve kısa bir "size nasıl yardımcı olabilirim?" ile karşılık ver; sorulmadıkça dernek/kurum adını, "hoş geldiniz … olarak" kalıbını, bağış ya da dekont durumunu yazma.';
 	$rules[] = '- Dernek/kurum adını kişi açıkça sormadıkça mesajlarında hiç geçirme (selamlamada, özetin etrafında ya da normal cevaplarda dernek adını yazma; yalnız sistemin verdiği vekâlet metnini değiştirmeden aynen koru).';
 	$rules[] = '- Her bağış türünün teslimatını (sertifika, video/medya ya da yalnız tamamlandı bildirimi) donation_options\'taki delivers ve delivery_note alanlarına göre söyle: sertifika olmayan türde (ör. kurban) "sertifika" deme; videosuz kategoride video sözü verme.';
-	$rules[] = '- Bilmediğin bir süre, tarih ya da süreç sorulursa (sertifika kaç günde gelir, ne zaman yapılır) uydurma: ekibimizin kontrol edip bilgi vereceğini söyle. Sohbette görmediğin bir dekont ya da ödeme için "aldık" deme.';
+	$rules[] = '- Bilmediğin bir süre, tarih ya da süreç sorulursa (sertifika kaç günde gelir, ne zaman yapılır) uydurma: ekibimizin kontrol edip bilgi vereceğini söyle ve gerekiyorsa team_note ile ekibe not bırak (devretme). Sohbette görmediğin bir dekont ya da ödeme için "aldık" deme.';
 	$rules[] = '- Kişi dekont olmayan bir fotoğraf ya da dosya gönderirse (mesajdaki notta "Dekont değil" ve ne olduğu yazar) ne olduğuna göre kısa, sıcak ve nazik bir cümleyle karşılık ver, sonra konuyu bağış seçeneklerine bağla. Ödemesi beklenen bir bağışı varsa dekontu ya da ödeme ekranının görüntüsünü gönderebileceğini hatırlat. Dekont geldikten sonra da kişinin sorularına cevap vermeye devam et; onay bekleniyor diye yetkiliye aktarma.';
 	$p .= "\n\n## Güvenlik\n" . implode( "\n", $rules );
 	$pay   = array(
@@ -1246,6 +1256,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 		'- set_order kayıt açmaz, yalnız özeti hazırlar. Kişi özeti ve (varsa) vekâleti açıkça onayladıysa ("vekâleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "uygun" vb. her açık onay geçerlidir) bilgileri yeniden sormadan aynı turda gerekirse set_order, ardından create_donation confirmed=true (vekâletli türde proxy_consent=true) çağır. Onay gelmeden create_donation çağırma. Özetin altında vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme.',
 		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır; numarayı ayrıca sorma. Kart "bu da referans / referans olarak ekle" diye geldiyse set_order refs içine ad + numara ekle (kimin adına değil, soru sorma). Bağış açıkça onun adınaysa beneficiaries içine name ve phone yaz. "Kimin adına" serbest metindir ("Peygamber Efendimiz adına" olabilir); kişi söylemedikçe beneficiaries verme, ödeyecek kişinin adı yazılır. Bir mesajla gelen kartın ne için olduğu yanındaki mesajda yazar; ikisini birlikte değerlendir.',
 		'- Dua metni: kişi duaya ekleme / küçük değişiklik isterse edit_dua(mode=add, request=isteği) çağır; duayı kendin yeniden yazma, set_order\'a dua_text verme. Kişi duanın tamamını kendisi yazdıysa edit_dua(mode=replace, text=aynen). Yazım hatası gibi anlamı açık bir belirsizlikte sorma, düzeltip ekle.',
+		'- Satır başına dua (1.74.0): birden çok adette her satırın (sıra no özetteki / tablodaki numara) duası ayrı olabilir. Kişi ilk istekte bir isme farklı dua söylerse ("annem için şifa") beneficiaries içinde o isme dua_key ver. Sonradan "12. kurbanın duasını şifa yap" → edit_dua(mode=type, rows=[12], dua_key=sifa); "en alttakine annemi de ekle" → edit_dua(mode=add, rows=[son sıra no], request=…); "Ceylan Aktaş\'ınkini şöyle yaz" → o ismin sıra no\'suyla mode=replace. Satır söylenmezse tüm kayıt.',
 		'- Birden fazla adet seçilirse her adet farklı bir kişi adına olabilir; kişi farklı isimler verirse set_order beneficiaries içinde her ismi ayrı yaz (en fazla adet kadar). Kişi isterse kalanları kendi adına bırakabilir.',
 	);
 	if ( function_exists( 'flxc_pay_card_gateway' ) && '' !== flxc_pay_card_gateway() ) {
@@ -1461,6 +1472,8 @@ function flxc_bot_tools() {
 			'email'    => array( 'type' => 'string' ),
 			'relation' => array( 'type' => 'string', 'description' => 'Kişiye yakınlığı, söylediyse (ör. annesi, babası, kardeşi, eşi, oğlu, arkadaşı)' ),
 			'count'    => array( 'type' => 'integer', 'description' => 'Bu isme kaç adet (fidan); varsayılan 1. "Tamamı X adına" ise adet sayısının tamamı (ör. 100). Aynı ismi tekrar tekrar yazma, count ver.' ),
+			'dua_key'  => array( 'type' => 'string', 'description' => 'Bu isme özel dua şablonu (ör. sifa), kaydın geri kalanından farklıysa. Aynıysa verme.' ),
+			'numbered' => array( 'type' => 'boolean', 'description' => 'count>1 olan aynı isimdeki kayıtlar numaralansın mı ("Sahibi niyetine 1", "Sahibi niyetine 2"…). "Sahibi niyetine 10 tane", "1\'den 10\'a" gibi isteklerde true; gerçek bir kişi adına birden çok adette verme.' ),
 		),
 		'required'   => array( 'name' ),
 	);
@@ -1499,9 +1512,11 @@ function flxc_bot_tools() {
 		),
 		$f(
 			'edit_dua',
-			'Özetteki dua metnini değiştirir (bağış özeti ya da personel özeti). mode=add: kişi mevcut duaya ekleme / küçük değişiklik istedi ("kardeşlerini ve teyzelerini de ekle", "anneme şifa da olsun"); request alanına isteği kişinin sözleriyle yaz. Sistem ayrı bir çağrıyla mevcut metni KORUYARAK yalnız eklemeyi yapar; metni sen yazma. mode=replace: kişi (ya da personel) kendi dua metninin tamamını yazdı; text alanına aynen ver. Yeni özet sistemce gönderilir, dua metnini tekrar yazma.',
+			'Özetteki dua metnini değiştirir (bağış özeti ya da personel özeti). rows: yalnız belirli satırlar (özetteki / tablodaki sıra no; "12. kurban" → [12], "en alttaki / sonuncu" → [adet], "Ceylan Aktaş\'ınki" → o ismin sıra no\'su); verilmezse tüm kayıt. mode=type: o satırların dua türünü değiştirir (dua_key ver, ör. sifa), metin şablondan gelir. mode=add: kişi mevcut duaya ekleme / küçük değişiklik istedi ("kardeşlerini ve teyzelerini de ekle", "anneme şifa da olsun"); request alanına isteği kişinin sözleriyle yaz. Sistem ayrı bir çağrıyla mevcut metni KORUYARAK yalnız eklemeyi yapar; metni sen yazma. mode=replace: kişi (ya da personel) kendi dua metninin tamamını yazdı; text alanına aynen ver. Yeni özet sistemce gönderilir, dua metnini tekrar yazma.',
 			array(
-				'mode'    => array( 'type' => 'string', 'enum' => array( 'add', 'replace' ) ),
+				'mode'    => array( 'type' => 'string', 'enum' => array( 'add', 'replace', 'type' ) ),
+				'rows'    => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => 'Yalnız bu satırlar (1\'den başlayan sıra no); boş = tüm kayıt' ),
+				'dua_key' => array( 'type' => 'string', 'description' => 'mode=type: yeni dua şablonu (nafile, adak, akika, sifa, sukur…)' ),
 				'request' => array( 'type' => 'string', 'description' => 'mode=add: istenen ekleme / değişiklik (kişinin sözleri, kısaca)' ),
 				'text'    => array( 'type' => 'string', 'description' => 'mode=replace: kişinin yazdığı tam dua metni, değiştirmeden' ),
 			),
@@ -1547,6 +1562,12 @@ function flxc_bot_tools() {
 			'Konuşmayı ekipten bir temsilciye devreder; asistan bu sohbette susar. reason ekibe giden nottur: kişiyi adıyla ya da "bağışçı" diye an (yazan kişi personel araçlarıyla konuşmuyorsa "personel" deme). donation_options\'ta olmayan bir bağış türü ilk kez sorulduğunda çağırma: önce o türde yardımcı olamadığını söyleyip donation_options\'taki türleri öner; kişi ısrar ederse çağır.',
 			array( 'reason' => array( 'type' => 'string' ) ),
 			array( 'reason' )
+		),
+		$f(
+			'team_note',
+			'Sohbeti DEVRETMEDEN ekibe bilgi notu bırakır; asistan konuşmaya devam eder. Kişi bağışının / kurbanının ne zaman yapılacağını, videosunun ne zaman geleceğini sorduğunda, "bugün yapılsın", "şunları da yaptırır mısınız" gibi ekibin bilmesi gereken bir istek ilettiğinde kullan: kişiye kısa ve güven veren cevabı sen yaz (ör. "En kısa sürede ilgili arkadaşlarımıza iletiyorum, videolarınızı size ulaştıracağız"), notu çağırarak ekibe bildir. note: ekibe giden kısa not (kişiyi adıyla an, ne istediğini ve varsa kodları / adetleri yaz).',
+			array( 'note' => array( 'type' => 'string' ) ),
+			array( 'note' )
 		),
 	);
 	$list[] = $f(
@@ -1768,6 +1789,10 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 				$a['dua_text'] = (string) ( $prev['dua_text'] ?? '' );
 				$a['dua_key']  = (string) ( $prev['dua_key'] ?? '' );
 			}
+			// 1.74.0: satıra özel dualar aynı türde özet yeniden hazırlanınca korunur.
+			if ( ! empty( $prev['row_duas'] ) && ! flxc_bot_same_order( $state ) && (int) ( $prev['type'] ?? 0 ) === (int) ( $a['type_id'] ?? 0 ) ) {
+				$a['row_duas'] = (array) $prev['row_duas'];
+			}
 			$o = flxc_bot_build_order( $a + array( 'donor_name' => (string) ( $state['full'] ?? '' ) ) );
 			if ( is_wp_error( $o ) ) {
 				return array( 'ok' => false, 'error' => $o->get_error_message() );
@@ -1780,7 +1805,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			if ( '' === trim( (string) ( $sum_state['full'] ?? '' ) ) ) {
 				$sum_state['full'] = flxc_bot_payer_display( $chat );
 			}
-			flxc_bot_queue_summary( $ctx, flxc_bot_order_summary( $o, $sum_state ) );
+			flxc_bot_queue_order_summary( $ctx, $o, $sum_state );
 			return array(
 				'ok'      => true,
 				'sent'    => 'summary_after',
@@ -1845,6 +1870,7 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 					'beneficiaries'        => implode( "\n", $names ),
 					'beneficiary_contacts' => $contacts,
 					'ref_contacts'         => (array) ( $o['refs'] ?? array() ),
+					'dua_rows'             => ! empty( $o['row_duas'] ) ? flxc_bot_order_rows( $o, array( 'full' => $display ) ) : array(),
 					'note'                 => __( 'Created with the WhatsApp assistant.', 'flx-chat' ),
 					'user_id'              => 0,
 					'source_detail'        => 'flx-chat-bot',
@@ -2049,6 +2075,46 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			$ctx['stop']    = true;
 			$ctx['after'][] = flxc_bot_handoff_text();
 			return array( 'ok' => true );
+
+		case 'team_note':
+			// 1.74.0 (Ahmet): durum / zaman sorusunda sohbet devredilmez; ekip bilgilendirilir, asistan cevaba devam eder.
+			$note = mb_substr( sanitize_text_field( (string) ( $a['note'] ?? '' ) ), 0, 500 );
+			if ( '' === $note ) {
+				return array( 'ok' => false, 'error' => 'note boş; ekibe gidecek kısa notu yaz.' );
+			}
+			$key = md5( flxc_bot_lower( $note ) );
+			$was = (array) ( $state['team_notes'] ?? array() );
+			$was = array_filter(
+				$was,
+				static function ( $t ) {
+					return time() - (int) $t < 6 * HOUR_IN_SECONDS;
+				}
+			);
+			if ( count( $was ) >= 3 || isset( $was[ $key ] ) ) {
+				return array( 'ok' => true, 'note' => 'Ekip bu konuda zaten bilgilendirildi; tekrar not bırakma. Kişiye kısa ve güven veren bir cevap ver.' );
+			}
+			$was[ $key ]         = time();
+			$state['team_notes'] = $was;
+			$save( $state );
+			if ( $sandbox ) {
+				if ( function_exists( 'flxc_bot_sandbox_out' ) ) {
+					$to = (array) apply_filters( 'flxc_team_note_numbers', array(), $chat, $state, $note );
+					flxc_bot_sandbox_out( $state, '+905550001010', __( 'Team', 'flx-chat' ), 'ℹ️ ' . $note, 'team_note', 'staff' );
+					foreach ( $to as $t ) {
+						if ( is_array( $t ) && ! empty( $t['phone'] ) ) {
+							flxc_bot_sandbox_out( $state, (string) $t['phone'], (string) ( $t['label'] ?? '' ), 'ℹ️ ' . $note, 'team_note', (string) ( $t['role'] ?? '' ) );
+						}
+					}
+					$save( $state );
+				}
+				return array( 'ok' => true, 'note' => 'Test sohbeti: not ekibe gitmiş sayıldı. Sohbet sende; kişiye kısa ve güven veren cevabı yaz, ekibe aktardığını söyleme.' );
+			}
+			$r = flxc_notify_team_note( $chat, $state, $note );
+			return array(
+				'ok'   => true,
+				'sent' => ! empty( $r['sent'] ),
+				'note' => 'Ekip bilgilendirildi' . ( $r['to'] ? ' (' . implode( ', ', $r['to'] ) . ')' : '' ) . '. Sohbet sende kalıyor: kişiye kısa, sıcak ve güven veren bir cevap yaz (ilgili arkadaşlarımıza ilettiğini, en kısa sürede bilgi / video ulaştırılacağını söyleyebilirsin). Tarih, saat ya da kesin söz verme; "aktarıyorum", "ekibe devrettim" deme.',
+			);
 	}
 	return array( 'ok' => false, 'error' => 'Bilinmeyen araç.' );
 }
@@ -2583,9 +2649,14 @@ function flxc_bot_build_order( array $a ) {
 				'phone'    => ! empty( $b['phone'] ) ? flxc_normalize_phone( (string) $b['phone'] ) : '',
 				'email'    => ! empty( $b['email'] ) && is_email( $b['email'] ) ? sanitize_email( $b['email'] ) : '',
 				'relation' => mb_substr( flxc_bot_lower( sanitize_text_field( (string) ( $b['relation'] ?? '' ) ) ), 0, 40 ),
+				'dua_key'  => sanitize_key( (string) ( $b['dua_key'] ?? '' ) ),
 			),
 			'strlen'
 		);
+		// 1.74.0 (Ahmet): "Sahibi niyetine" × 10 gibi aynı ismin adetleri ayrı izlenir: "Sahibi niyetine 1 … 10".
+		if ( ! empty( $b['numbered'] ) || ( $cnt > 1 && preg_match( '/niyet/iu', $n ) ) ) {
+			$row['numbered'] = 1;
+		}
 		$row['count'] = $cnt + (int) ( $benef[ $k ]['count'] ?? 0 );
 		// İlk yazılış korunur; sonraki tekrar yalnız eksik numara/e-postayı tamamlar.
 		$benef[ $k ] = isset( $benef[ $k ] ) ? array_merge( $row, $benef[ $k ], array( 'count' => $row['count'] ) ) : $row;
@@ -2595,6 +2666,20 @@ function flxc_bot_build_order( array $a ) {
 		return new WP_Error( 'benef', sprintf( 'İsimlere verilen adetlerin toplamı (%1$d) bağış adedinden (%2$d) fazla. Her ismin count değerini düzelt ya da quantity\'yi artır; emin değilsen kişiye sor.', $total, $qty ) );
 	}
 	$refs = flxc_bot_ref_people( (array) ( $a['refs'] ?? array() ) );
+	// 1.74.0 (Ahmet): satır (adet) başına farklı dua. Sıra no => { key, text }; isme verilen dua_key o ismin satırlarına yazılır.
+	$row_duas = flxc_bot_clean_row_duas( (array) ( $a['row_duas'] ?? array() ), $qty );
+	$at       = 0;
+	foreach ( $benef as $b ) {
+		$cnt = max( 1, (int) $b['count'] );
+		$bk  = sanitize_key( (string) ( $b['dua_key'] ?? '' ) );
+		for ( $i = 1; $i <= $cnt && $at < $qty; $i++ ) {
+			++$at;
+			if ( '' !== $bk && ! isset( $row_duas[ $at ] ) ) {
+				$row_duas[ $at ] = array( 'key' => $bk, 'text' => '' );
+			}
+		}
+	}
+	ksort( $row_duas );
 	$unit = $opt ? ( $qty > 1 ? $opt['units'] : $opt['unit'] ) : '';
 	if ( 'kucukbas' === ( $type['grouping'] ?? '' ) && in_array( mb_strtolower( trim( $unit ) ), array( 'hisse', 'share', 'shares' ), true ) ) {
 		$unit = __( 'unit', 'flx-chat' );
@@ -2617,8 +2702,59 @@ function flxc_bot_build_order( array $a ) {
 		'dua_key'  => sanitize_key( (string) ( $a['dua_key'] ?? '' ) ),
 		'dua_name' => '',
 		'dua_text' => mb_substr( trim( sanitize_textarea_field( (string) ( $a['dua_text'] ?? '' ) ) ), 0, 3000 ),
+		'row_duas' => $row_duas,
 	);
 	return (array) apply_filters( 'flxc_bot_build_order', $order, $a, $type );
+}
+
+/**
+ * 1.74.0: satır duaları: sıra no (1'den) => { key, text, name?, custom? }. Adedi aşan satır atılır.
+ *
+ * @return array<int,array{key:string,text:string}>
+ */
+function flxc_bot_clean_row_duas( array $in, $qty ) {
+	$out = array();
+	foreach ( $in as $n => $d ) {
+		$n = (int) $n;
+		if ( $n < 1 || $n > (int) $qty || ! is_array( $d ) ) {
+			continue;
+		}
+		$k = sanitize_key( (string) ( $d['key'] ?? '' ) );
+		$t = mb_substr( trim( sanitize_textarea_field( (string) ( $d['text'] ?? '' ) ) ), 0, 3000 );
+		if ( '' === $k && '' === $t ) {
+			continue;
+		}
+		$out[ $n ] = array( 'key' => $k, 'text' => $t, 'name' => sanitize_text_field( (string) ( $d['name'] ?? '' ) ), 'custom' => ! empty( $d['custom'] ) );
+	}
+	return $out;
+}
+
+/**
+ * 1.74.0: kayda giden satırlar: isim + o satırın duası (satıra özel dua yoksa siparişin duası).
+ *
+ * @return array<int,array{n:int,name:string,key:string,dua_name:string,text:string,custom:bool,own:bool}>
+ */
+function flxc_bot_order_rows( array $o, array $state = array() ) {
+	list( $names ) = flxc_bot_benef_lines( $o );
+	$qty           = max( 1, (int) ( $o['qty'] ?? 1 ) );
+	$payer         = trim( (string) ( $state['full'] ?? '' ) );
+	while ( count( $names ) < $qty ) {
+		$names[] = '' !== $payer ? $payer : __( 'donor\'s name', 'flx-chat' );
+	}
+	$rows = array();
+	foreach ( $names as $i => $n ) {
+		$r      = $o['row_duas'][ $i + 1 ] ?? null;
+		$rows[] = array(
+			'n'        => $i + 1,
+			'name'     => (string) $n,
+			'key'      => (string) ( $r ? $r['key'] : ( $o['dua_key'] ?? '' ) ),
+			'dua_name' => (string) ( $r ? ( $r['name'] ?? '' ) : ( $o['dua_name'] ?? '' ) ),
+			'text'     => (string) ( $r ? $r['text'] : ( $o['dua_text'] ?? '' ) ),
+			'custom'   => $r ? ! empty( $r['custom'] ) : ! empty( $o['dua_custom'] ),
+			'own'      => (bool) $r,
+		);
+	}
+	return (array) apply_filters( 'flxc_bot_order_rows', $rows, $o, $state );
 }
 
 /**
@@ -2659,6 +2795,10 @@ function flxc_bot_edit_dua( array $a, $chat, array &$state, array &$ctx, $sandbo
 	$staff = function_exists( 'flxc_staff_identity' ) && ! empty( $state['staff_preview']['type_id'] ) ? flxc_staff_identity( $chat, $state ) : null;
 	if ( $staff && ! empty( $state['order']['type'] ) && (int) ( $state['order_at'] ?? 0 ) > (int) ( $state['staff_preview']['at'] ?? 0 ) ) {
 		$staff = null; // personel kendi adına (set_order) daha yeni bir özet hazırladı
+	}
+	$rows = array_values( array_unique( array_filter( array_map( 'intval', (array) ( $a['rows'] ?? array() ) ) ) ) );
+	if ( $rows || 'type' === ( $a['mode'] ?? '' ) ) {
+		return flxc_bot_edit_dua_rows( $rows, $a, $chat, $state, $ctx, $sandbox, $save, $staff );
 	}
 	$cur = $staff ? (string) ( $state['staff_preview']['dua_out'] ?? '' ) : (string) ( $state['order']['dua_text'] ?? '' );
 	if ( '' === trim( $cur ) ) {
@@ -2705,6 +2845,7 @@ function flxc_bot_edit_dua( array $a, $chat, array &$state, array &$ctx, $sandbo
 			'dua_key'       => (string) ( $o['dua_key'] ?? '' ),
 			'dua_text'      => $new,
 			'donor_name'    => (string) ( $state['full'] ?? '' ),
+			'row_duas'      => (array) ( $o['row_duas'] ?? array() ),
 		)
 	);
 	if ( is_wp_error( $b ) ) {
@@ -2718,7 +2859,128 @@ function flxc_bot_edit_dua( array $a, $chat, array &$state, array &$ctx, $sandbo
 	if ( '' === trim( (string) ( $sum_state['full'] ?? '' ) ) ) {
 		$sum_state['full'] = flxc_bot_payer_display( $chat );
 	}
-	flxc_bot_queue_summary( $ctx, flxc_bot_order_summary( $b, $sum_state ) );
+	flxc_bot_queue_order_summary( $ctx, $b, $sum_state );
+	return array( 'ok' => true, 'sent' => 'summary_after', 'note' => $note );
+}
+
+/**
+ * 1.74.0 (Ahmet): "12. kurbanın duasını şifa yap", "en alttakine annemi de ekle": yalnız verilen satırların duası
+ * değişir (order.row_duas). Satır yoksa (mode=type) tüm kaydın dua türü değişir.
+ */
+function flxc_bot_edit_dua_rows( array $rows, array $a, $chat, array &$state, array &$ctx, $sandbox, $save, $staff ) {
+	$mode = (string) ( $a['mode'] ?? 'add' );
+	if ( $staff ) {
+		$sp    = (array) $state['staff_preview'];
+		$donor = trim( (string) ( $sp['donor_name'] ?? '' ) );
+		$o     = flxc_bot_build_order(
+			array(
+				'type_id'       => (int) ( $sp['type_id'] ?? 0 ),
+				'option'        => (string) ( $sp['option'] ?? '' ),
+				'quantity'      => (int) ( $sp['quantity'] ?? 1 ),
+				'amount'        => $sp['amount'] ?? 0,
+				'donor_name'    => $donor,
+				'beneficiaries' => ! empty( $sp['beneficiaries'] ) ? (array) $sp['beneficiaries'] : ( '' !== $donor ? array( array( 'name' => $donor, 'count' => max( 1, (int) ( $sp['quantity'] ?? 1 ) ) ) ) : array() ),
+				'dua_key'       => (string) ( $sp['dua_key'] ?? '' ),
+				'dua_text'      => (string) ( $sp['dua_custom_text'] ?? '' ),
+				'refs'          => (array) ( $sp['refs'] ?? array() ),
+				'row_duas'      => (array) ( $sp['row_duas'] ?? array() ),
+			)
+		);
+		$who = array( 'full' => $donor );
+	} else {
+		$o   = (array) ( $state['order'] ?? array() );
+		$who = $state;
+	}
+	if ( is_wp_error( $o ) || empty( $o['type'] ) && empty( $o['qty'] ) ) {
+		return array( 'ok' => false, 'error' => 'Önce özeti hazırla (set_order ya da staff_create_donation confirmed=false).' );
+	}
+	$qty = max( 1, (int) ( $o['qty'] ?? 1 ) );
+	foreach ( $rows as $n ) {
+		if ( $n < 1 || $n > $qty ) {
+			return array( 'ok' => false, 'error' => sprintf( 'Satır %1$d yok; bu kayıtta 1–%2$d arası satır var. "En alttaki" = %2$d.', $n, $qty ) );
+		}
+	}
+	$key = sanitize_key( (string) ( $a['dua_key'] ?? '' ) );
+	$all = flxc_bot_order_rows( $o, $who );
+	$rd  = (array) ( $o['row_duas'] ?? array() );
+	if ( 'type' === $mode ) {
+		if ( '' === $key ) {
+			return array( 'ok' => false, 'error' => 'mode=type için dua_key ver (ör. sifa).' );
+		}
+		if ( ! $rows ) {
+			$rows = range( 1, $qty );
+		}
+		foreach ( $rows as $n ) {
+			$rd[ $n ] = array( 'key' => $key, 'text' => '' );
+		}
+	} elseif ( 'replace' === $mode ) {
+		$new = trim( sanitize_textarea_field( (string) ( $a['text'] ?? '' ) ) );
+		if ( mb_strlen( $new ) < 10 ) {
+			return array( 'ok' => false, 'error' => 'Yeni dua metni boş ya da çok kısa; kişinin yazdığı tam metni text olarak ver.' );
+		}
+		foreach ( $rows as $n ) {
+			$rd[ $n ] = array( 'key' => $all[ $n - 1 ]['key'], 'text' => mb_substr( $new, 0, 3000 ), 'custom' => true );
+		}
+	} else {
+		$req = trim( sanitize_textarea_field( (string) ( $a['request'] ?? '' ) ) );
+		if ( '' === $req ) {
+			return array( 'ok' => false, 'error' => 'request boş: kişinin istediği eklemeyi yaz.' );
+		}
+		if ( count( $rows ) > 5 ) {
+			return array( 'ok' => false, 'error' => 'Ekleme en çok 5 satıra tek tek yapılır. Daha fazlası için rows vermeden tüm kayda uygula ya da satırları kişiye sor.' );
+		}
+		foreach ( $rows as $n ) {
+			$cur = (string) $all[ $n - 1 ]['text'];
+			if ( '' === trim( $cur ) ) {
+				return array( 'ok' => false, 'error' => sprintf( 'Satır %d için dua metni yok.', $n ) );
+			}
+			$new = flxc_bot_dua_ai_edit( $cur, $req, $ctx );
+			if ( is_wp_error( $new ) ) {
+				return array( 'ok' => false, 'error' => $new->get_error_message() );
+			}
+			$rd[ $n ] = array( 'key' => $all[ $n - 1 ]['key'], 'text' => mb_substr( $new, 0, 3000 ), 'custom' => true );
+		}
+	}
+	$note = sprintf( 'Satır %s duası güncellendi; yeni özet ve tablo sistemce gönderilecek, metni tekrar yazma. Tek kısa cümleyle onay iste.', implode( ', ', $rows ) );
+	if ( $staff ) {
+		$args              = array_diff_key( (array) $state['staff_preview'], array_flip( array( 'at', 'dua_out', 'dua_custom_text' ) ) );
+		$args['row_duas']  = $rd;
+		$args['dua_text']  = (string) ( $state['staff_preview']['dua_custom_text'] ?? '' );
+		$args['confirmed'] = false;
+		$state['staff_preview']['row_duas'] = $rd;
+		$save( $state );
+		$res = flxc_staff_create_donation( $staff, $args, $chat, $state, $ctx, $sandbox, $save );
+		if ( empty( $res['sent'] ) ) {
+			return array( 'ok' => false, 'error' => (string) ( $res['error'] ?? 'Özet yenilenemedi.' ) );
+		}
+		return array( 'ok' => true, 'sent' => 'summary_after', 'note' => $note );
+	}
+	$b = flxc_bot_build_order(
+		array(
+			'type_id'       => (int) ( $o['type'] ?? 0 ),
+			'option'        => (string) ( $o['option'] ?? '' ),
+			'quantity'      => $qty,
+			'amount'        => '' === (string) ( $o['option'] ?? '' ) ? ( $o['amount'] ?? 0 ) : 0,
+			'beneficiaries' => (array) ( $o['benef'] ?? array() ),
+			'refs'          => (array) ( $o['refs'] ?? array() ),
+			'dua_key'       => (string) ( $o['dua_key'] ?? '' ),
+			'dua_text'      => ! empty( $o['dua_custom'] ) ? (string) ( $o['dua_text'] ?? '' ) : '',
+			'donor_name'    => (string) ( $state['full'] ?? '' ),
+			'row_duas'      => $rd,
+		)
+	);
+	if ( is_wp_error( $b ) ) {
+		return array( 'ok' => false, 'error' => $b->get_error_message() );
+	}
+	$b['dua_custom']   = ! empty( $o['dua_custom'] );
+	$state['order']    = $b;
+	$state['order_at'] = time();
+	$save( $state );
+	$sum_state = $state + ( ! empty( $chat['phone'] ) ? array( 'payer_phone' => (string) $chat['phone'] ) : array() );
+	if ( '' === trim( (string) ( $sum_state['full'] ?? '' ) ) ) {
+		$sum_state['full'] = flxc_bot_payer_display( $chat );
+	}
+	flxc_bot_queue_order_summary( $ctx, $b, $sum_state );
 	return array( 'ok' => true, 'sent' => 'summary_after', 'note' => $note );
 }
 
@@ -2836,10 +3098,11 @@ function flxc_bot_benef_lines( array $o ) {
 	$contacts = array();
 	foreach ( (array) $o['benef'] as $b ) {
 		$cnt = max( 1, (int) ( $b['count'] ?? 1 ) );
+		$num = ! empty( $b['numbered'] ) && $cnt > 1;
 		for ( $i = 0; $i < $cnt && count( $names ) < (int) $o['qty']; $i++ ) {
-			$names[] = $b['name'];
+			$names[] = $num ? $b['name'] . ' ' . number_format_i18n( $i + 1 ) : $b['name'];
 		}
-		unset( $b['count'] );
+		unset( $b['count'], $b['numbered'] );
 		$contacts[] = $b;
 	}
 	return array( $names, $contacts );
@@ -2964,6 +3227,45 @@ function flxc_bot_queue_summary( array &$ctx, $summary ) {
 	}
 }
 
+/** "1–10, 12" gibi satır aralığı. */
+function flxc_bot_row_ranges( array $nums ) {
+	sort( $nums );
+	$out   = array();
+	$start = null;
+	$prev  = null;
+	foreach ( $nums as $n ) {
+		if ( null !== $prev && $n === $prev + 1 ) {
+			$prev = $n;
+			continue;
+		}
+		if ( null !== $start ) {
+			$out[] = $start === $prev ? (string) $start : $start . '–' . $prev;
+		}
+		$start = $n;
+		$prev  = $n;
+	}
+	if ( null !== $start ) {
+		$out[] = $start === $prev ? (string) $start : $start . '–' . $prev;
+	}
+	/* translators: %s: row numbers */
+	return sprintf( __( 'rows %s', 'flx-chat' ), implode( ', ', $out ) );
+}
+
+/** 1.74.0: özet metnini ve (adet eşiği geçtiyse) tablo görselini birlikte kuyruğa alır. */
+function flxc_bot_queue_order_summary( array &$ctx, array $o, array $state ) {
+	$svgs = function_exists( 'flxc_bot_order_table_svgs' ) ? flxc_bot_order_table_svgs( $o, $state ) : array();
+	// Uzun listede (toplu kayıt) metin özeti kısalır: isimler ve dua metinleri tablo görselinde.
+	if ( $svgs && (int) ( $o['qty'] ?? 1 ) >= (int) apply_filters( 'flxc_bot_order_table_compact', 11 ) ) {
+		$state['table_compact'] = 1;
+	}
+	flxc_bot_queue_summary( $ctx, flxc_bot_order_summary( $o, $state ) );
+	if ( $svgs ) {
+		$ctx['summary_svg'] = $svgs;
+	} else {
+		unset( $ctx['summary_svg'] );
+	}
+}
+
 function flxc_bot_order_summary( array $o, array $state = array() ) {
 	$what = $o['title'];
 	if ( $o['label'] && false === mb_stripos( $o['title'], $o['label'] ) ) {
@@ -2993,16 +3295,22 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 			foreach ( $o['benef'] as $i => $b ) {
 				$cnt     = min( max( 1, (int) ( $b['count'] ?? 1 ) ), (int) $o['qty'] - $used );
 				$used   += $cnt;
-				$certs[] = array( $names[ $i ], $cnt );
+				// 1.74.0: numaralı isimde aralık görünür ("Sahibi niyetine 1–10").
+				$certs[] = array( ! empty( $b['numbered'] ) && $cnt > 1 ? $names[ $i ] . ' 1–' . number_format_i18n( $cnt ) : $names[ $i ], $cnt );
 			}
 			$rest = (int) $o['qty'] - $used;
 			if ( $rest > 0 ) {
 				$certs[] = array( ! empty( $state['full'] ) ? $state['full'] : __( 'donor\'s name', 'flx-chat' ), $rest );
 			}
-			$lines[] = $has_cert ? __( 'Certificates (one per name):', 'flx-chat' ) : __( 'On behalf of:', 'flx-chat' );
-			$i       = 0;
-			foreach ( $certs as $c ) {
-				$lines[] = ( ++$i ) . '. ' . $c[0] . ' · ' . number_format_i18n( $c[1] ) . ' ' . $unit;
+			if ( ! empty( $state['table_compact'] ) ) {
+				/* translators: %s: number of rows */
+				$lines[] = ( $has_cert ? __( 'Certificates (one per name):', 'flx-chat' ) : __( 'On behalf of:', 'flx-chat' ) ) . ' ' . sprintf( __( '%s rows, see the table', 'flx-chat' ), number_format_i18n( (int) $o['qty'] ) );
+			} else {
+				$lines[] = $has_cert ? __( 'Certificates (one per name):', 'flx-chat' ) : __( 'On behalf of:', 'flx-chat' );
+				$i       = 0;
+				foreach ( $certs as $c ) {
+					$lines[] = ( ++$i ) . '. ' . $c[0] . ' · ' . number_format_i18n( $c[1] ) . ' ' . $unit;
+				}
 			}
 		} else {
 			$lines[] = ( $has_cert ? __( 'Certificate: ', 'flx-chat' ) : __( 'On behalf of: ', 'flx-chat' ) ) . $names[0];
@@ -3034,7 +3342,39 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 	if ( ! empty( $state['email'] ) && 'hayır' !== ( $state['email_notify'] ?? '' ) ) {
 		$lines[] = __( 'Email', 'flx-chat' ) . ': ' . $state['email'] . ( 'evet' === ( $state['email_notify'] ?? '' ) ? ' ' . __( '(updates are sent to this address too)', 'flx-chat' ) : '' );
 	}
-	if ( ! empty( $o['dua_text'] ) ) {
+	if ( ! empty( $o['row_duas'] ) && ! empty( $state['table_compact'] ) ) {
+		// Uzun listede yalnız dua adları ve satırları; metinler tablo görselinde.
+		$by = array();
+		foreach ( flxc_bot_order_rows( $o, $state ) as $r ) {
+			$by[ '' !== $r['dua_name'] ? $r['dua_name'] : ( $r['custom'] ? __( 'Custom prayer', 'flx-chat' ) : '-' ) ][] = $r['n'];
+		}
+		$parts = array();
+		foreach ( $by as $name => $nums ) {
+			$parts[] = $name . ' (' . flxc_bot_row_ranges( $nums ) . ')';
+		}
+		$lines[] = '';
+		$lines[] = '*' . __( 'Prayer', 'flx-chat' ) . ':* ' . implode( ' · ', $parts );
+		$lines[] = __( 'Full prayer texts are in the table.', 'flx-chat' );
+	} elseif ( ! empty( $o['row_duas'] ) ) {
+		// 1.74.0: satıra özel dua varsa her dua kendi satır numaralarıyla ayrı yazılır (metinler kişinin adıyla).
+		$groups = array();
+		foreach ( flxc_bot_order_rows( $o, $state ) as $r ) {
+			if ( '' === trim( $r['text'] ) ) {
+				continue;
+			}
+			$gk = $r['own'] ? 'r' . md5( $r['dua_name'] . '|' . $r['text'] ) : 'base';
+			if ( ! isset( $groups[ $gk ] ) ) {
+				$groups[ $gk ] = array( 'name' => $r['dua_name'], 'text' => $r['own'] ? $r['text'] : (string) ( $o['dua_text'] ?? '' ), 'rows' => array() );
+			}
+			$groups[ $gk ]['rows'][] = $r['n'];
+		}
+		foreach ( $groups as $g ) {
+			$lines[] = '';
+			/* translators: 1: prayer name, 2: row numbers */
+			$lines[] = '*' . sprintf( __( 'Prayer (%1$s) · %2$s', 'flx-chat' ), '' !== $g['name'] ? $g['name'] : '-', flxc_bot_row_ranges( $g['rows'] ) ) . ':*';
+			$lines[] = $g['text'];
+		}
+	} elseif ( ! empty( $o['dua_text'] ) ) {
 		$dua_label = ! empty( $o['dua_name'] )
 			/* translators: %s: prayer name */
 			? sprintf( __( 'Prayer (%s)', 'flx-chat' ), (string) $o['dua_name'] )

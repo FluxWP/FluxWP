@@ -261,6 +261,7 @@ final class FLXB_Track {
 			'file_del'  => __( 'File removed', 'flx-donate' ),
 			'file_sent' => __( 'File sent to owner', 'flx-donate' ),
 			'msg_sent'  => __( 'Message sent to owner', 'flx-donate' ),
+			'ref_copy'  => __( 'Copy sent to reference contacts', 'flx-donate' ), // 2.60.0
 			'send_failed' => __( 'Not sent to owner', 'flx-donate' ),
 			'partner_pdf_sent' => __( 'Prayer PDF sent to the partner', 'flx-donate' ),
 			'edited'    => __( 'Details changed', 'flx-donate' ),
@@ -973,6 +974,23 @@ final class FLXB_Track {
 		return array( $chat, $phone, $for );
 	}
 
+	/**
+	 * 2.60.0: Flux Chat 1.75.0 "referans kişilere de gönder" ayarı açıksa sahibine giden mesajın / dosyanın kopyası
+	 * kaydın referans kişilerine de gider (ayar kapalıysa ya da eski Flux Chat'te hiçbir şey yapmaz).
+	 */
+	private static function copy_to_refs( array $it, array $msg ) {
+		if ( ! function_exists( 'flxc_send_to_refs' ) ) {
+			return;
+		}
+		$d = FLXB_Donations::get( (int) $it['donation_id'] );
+		if ( $d ) {
+			$n = flxc_send_to_refs( (array) $d, $msg );
+			if ( $n ) {
+				self::log( (int) $it['id'], 'ref_copy', '', array( 'n' => (int) $n ) );
+			}
+		}
+	}
+
 	/** 2.51.0: first line of a message that went to staff instead of the owner ("for Ali Veli, +90…, #1234567"). */
 	private static function redirect_head( array $it, $for ) {
 		if ( '' === (string) $for ) {
@@ -1020,6 +1038,9 @@ final class FLXB_Track {
 			return $r;
 		}
 		self::log( $id, 'msg_sent', '', array_filter( array( 'to' => $phone, 'for' => $for, 'event' => sanitize_key( (string) ( $o['event'] ?? '' ) ), 'lang' => $lang ) ) );
+		if ( '' === (string) ( $o['phone'] ?? '' ) ) {
+			self::copy_to_refs( $it, array( 'type' => 'text', 'body' => $body ) );
+		}
 		return true;
 	}
 
@@ -1067,6 +1088,18 @@ final class FLXB_Track {
 		}
 		self::save_meta( $id, $m );
 		self::log( $id, 'file_sent', '', array_filter( array( 'att' => (int) $attachment_id, 'to' => $phone, 'for' => $for ) ) );
+		if ( '' === $typed_to ) {
+			self::copy_to_refs(
+				$it,
+				array(
+					'type' => $kind,
+					'body' => self::file_caption( $it ),
+					'file' => $path,
+					'mime' => $mime,
+					'name' => basename( $path ),
+				)
+			);
+		}
 		if ( '' === $for && '' === (string) $typed_to && in_array( $it['status'], array( 'sent', 'done' ), true ) ) {
 			self::apply( array( $id ), 'delivered' );
 		}

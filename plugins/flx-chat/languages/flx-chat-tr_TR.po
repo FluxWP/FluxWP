@@ -6093,3 +6093,92 @@ msgstr "\"Kimin adına\" serbest metin"
 
 msgid "Referrer"
 msgstr "Referans"
+msgid "Notification sent to the team group."
+msgstr "Bildirim ekip grubuna gönderildi."
+
+msgid "Note from the assistant"
+msgstr "Asistandan not"
+
+msgid "The assistant keeps the chat. Reply here if needed"
+msgstr "Sohbet asistanda devam ediyor. Gerekirse buradan yazın"
+
+msgid "The assistant left a note for the team: %s"
+msgstr "Asistan ekibe not bıraktı: %s"
+
+msgid "Team"
+msgstr "Ekip"
+
+msgid "When will it be done: no hand-off, note to the team"
+msgstr "Ne zaman yapılır: devir yok, ekibe not"
+
+msgid "Type"
+msgstr "Tür"
+
+msgid "Prayer text"
+msgstr "Dua metni"
+
+msgid "Total %s"
+msgstr "Toplam %s"
+
+msgid "Prayer (%1$s) · %2$s"
+msgstr "Dua (%1$s) · %2$s"
+
+msgid "rows %s"
+msgstr "sıra %s"
+
+msgid "Row prayer: change the prayer of one row"
+msgstr "Satır duası: tek satırın duasını değiştir"
+
+msgid "Count"
+msgstr "Adet"
+
+msgid "Own prayer text (optional)"
+msgstr "Kendi dua metni (isteğe bağlı)"
+
+msgid "For the owner"
+msgstr "Sahibi niyetine"
+
+msgid "For my late father"
+msgstr "Merhum babam adına"
+
+msgid "Write the full prayer here if it is not one of the ready prayers."
+msgstr "Hazır dualardan biri değilse duanın tamamını buraya yazın."
+
+msgid "Bulk entry"
+msgstr "Toplu kayıt"
+
+msgid "bulk-entry"
+msgstr "toplu-kayit"
+
+msgid "Prayers: %s. Leave the prayer empty for the default; one row per name, \"Count\" for several of the same name."
+msgstr "Dualar: %s. Dua boş kalırsa varsayılan dua; her isim bir satır, aynı isimden birden çoksa \"Adet\"."
+
+msgid "%s rows, see the table"
+msgstr "%s satır, tabloda"
+
+msgid "Full prayer texts are in the table."
+msgstr "Dua metinlerinin tamamı tablodadır."
+
+msgid "Custom prayer"
+msgstr "Kendi duası"
+
+msgid "Also send a copy of the messages meant for the donor (payment, notices, video) to the reference contacts of the record"
+msgstr "Bağışçıya giden mesajların (ödeme, bildirim, video) kopyasını kaydın referans kişilerine de gönder"
+
+msgid "Off by default. Reference contacts are the people added as \"reference\" to a record (name and number). The copy starts with the donor's name and the record number. The proxy question is never sent to them."
+msgstr "Varsayılan kapalı. Referans kişiler kayda \"referans\" olarak eklenen kişilerdir (ad ve numara). Kopyanın başında bağışçının adı ve kayıt no yazar. Vekâlet sorusu onlara hiç gitmez."
+
+msgid "Reference info: %1$s · #%2$d"
+msgstr "Referans bilgisi: %1$s · #%2$d"
+
+msgid "Added to the contacts of staff member %s as payer"
+msgstr "Personel %s kişilerine ödeyecek kişi (cari) olarak eklendi"
+
+msgid "Added to the contacts of staff member %s as reference"
+msgstr "Personel %s kişilerine referans olarak eklendi"
+
+msgid "Name changed: %1$s → %2$s (staff member %3$s, WhatsApp)"
+msgstr "Ad değişti: %1$s → %2$s (personel %3$s, WhatsApp)"
+
+msgid "Contact %1$s renamed: %2$s → %3$s"
+msgstr "%1$s kişisinin adı değişti: %2$s → %3$s"

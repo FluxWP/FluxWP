@@ -40,6 +40,68 @@ function flxc_donor_redirect( array $d = array() ) {
 	return array( 'phone' => $phone, 'staff' => true );
 }
 
+/** 1.75.0 (Ahmet): bağışçıya giden mesajların kopyası referans kişilere de gider mi (Ayarlar › Personel; vars. kapalı). */
+function flxc_ref_msgs_on() {
+	return (bool) (int) flxc_setting( 'ref_msgs' );
+}
+
+/**
+ * 1.75.0: kayıttaki referans kişiler (bağış meta `ref_contacts`) — ayar kapalıysa boş. Bağışçının numarası atlanır.
+ *
+ * @param array $d Bağış satırı.
+ * @return list<array{name: string, phone: string}>
+ */
+function flxc_ref_msg_targets( array $d ) {
+	if ( ! flxc_ref_msgs_on() || ! class_exists( 'FLXB_Donations' ) ) {
+		return array();
+	}
+	$dn    = ! empty( $d['donor_id'] ) && class_exists( 'FLXB_Donors' ) ? (array) FLXB_Donors::get( (int) $d['donor_id'] ) : array();
+	$donor = flxc_normalize_phone( (string) ( $dn['phone'] ?? '' ) );
+	$out   = array();
+	foreach ( (array) ( FLXB_Donations::meta( $d )['ref_contacts'] ?? array() ) as $r ) {
+		$p = flxc_normalize_phone( (string) ( $r['phone'] ?? '' ) );
+		if ( strlen( $p ) >= 10 && $p !== $donor && ! isset( $out[ $p ] ) ) {
+			$out[ $p ] = array( 'name' => (string) ( $r['name'] ?? '' ), 'phone' => $p );
+		}
+	}
+	return (array) apply_filters( 'flxc_ref_msg_targets', array_values( $out ), $d );
+}
+
+/**
+ * 1.75.0: bağışçıya giden bir mesajın (metin ya da dosya, flxc_send biçiminde) kopyasını referans kişilere gönderir.
+ * Başta "📤 Referans bilgisi: bağışçı · #no" satırı olur. Ayar kapalıysa hiçbir şey yapmaz. Gönderilen kişi sayısı döner.
+ *
+ * @param array $d   Bağış satırı.
+ * @param array $msg flxc_send mesajı (type, body, file, mime, name).
+ */
+function flxc_send_to_refs( array $d, array $msg ) {
+	$to = flxc_ref_msg_targets( $d );
+	if ( ! $to || ! function_exists( 'flxc_default_connection' ) ) {
+		return 0;
+	}
+	$conn = flxc_default_connection();
+	if ( ! $conn || empty( $conn['id'] ) ) {
+		return 0;
+	}
+	$dn   = ! empty( $d['donor_id'] ) && class_exists( 'FLXB_Donors' ) ? (array) FLXB_Donors::get( (int) $d['donor_id'] ) : array();
+	/* translators: 1: donor name, 2: donation number */
+	$head = '📤 ' . sprintf( __( 'Reference info: %1$s · #%2$d', 'flx-chat' ), (string) ( $dn['name'] ?? '' ), (int) ( $d['id'] ?? 0 ) ) . "\n\n";
+	$n    = 0;
+	foreach ( $to as $t ) {
+		$c = flxc_ensure_chat( $conn['id'], $t['phone'] . '@s.whatsapp.net', '' !== $t['name'] ? array( 'name' => $t['name'] ) : array() );
+		if ( ! $c || flxc_chat_blocked( $c ) ) {
+			continue;
+		}
+		$m         = $msg;
+		$m['body'] = $head . (string) ( $msg['body'] ?? '' );
+		$m        += array( 'source' => 'flx-chat-ref', 'user_id' => 0, 'preview' => false );
+		if ( ! is_wp_error( flxc_send( $c, $m ) ) ) {
+			++$n;
+		}
+	}
+	return $n;
+}
+
 function flxc_staff_on() {
 	return function_exists( 'flxr_phone_identity' ) && function_exists( 'flxr_phone_can' ) && (int) flxc_setting( 'staff_on' );
 }
@@ -231,6 +293,8 @@ function flxc_staff_tool_list( $f ) {
 		'properties' => array(
 			'name'  => array( 'type' => 'string' ),
 			'count' => array( 'type' => 'integer', 'description' => 'Bu isme kaç adet; varsayılan 1. "Tamamı X adına" ise adet sayısının tamamı. Aynı ismi tekrarlama, count ver.' ),
+			'dua_key' => array( 'type' => 'string', 'description' => 'Bu isme özel dua şablonu (ör. sifa), kaydın geri kalanından farklıysa.' ),
+			'numbered' => array( 'type' => 'boolean', 'description' => 'count>1 olan aynı isimdeki kayıtlar numaralansın mı ("Sahibi niyetine 1", "Sahibi niyetine 2"…). "Sahibi niyetine 10 tane", "1\'den 10\'a" gibi isteklerde true; gerçek bir kişi adına birden çok adette verme.' ),
 		),
 		'required'   => array( 'name' ),
 	);
@@ -256,6 +320,7 @@ function flxc_staff_tool_list( $f ) {
 					'installments'  => array( 'type' => 'integer', 'description' => 'Peşin = 1 (varsayılan), taksitli = 2 ya da 3 (en çok 3). Personel "taksitli" deyip sayıyı vermediyse kaç taksit olacağını sor.' ),
 					'proxy_taken'   => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde (kurban): personel bağışçıdan vekâleti aldı mı (telefonda, yüz yüze). Almadıysa false: kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider.' ),
 					'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban dua şablon anahtarı (nafile, adak, akika, sifa, sukur, custom…); boşsa seçenekten bulunur.' ),
+					'bulk'          => array( 'type' => 'boolean', 'description' => 'Toplu Excel listesi (staff_bulk ile okundu) kullanılsın: adet, isimler ve satır duaları dosyadan gelir; beneficiaries / quantity verme.' ),
 					'dua_text'      => array( 'type' => 'string', 'description' => 'Kişiye özel ya da revize edilmiş tam dua metni; boşsa şablon metni kullanılır.' ),
 					'refs'          => flxc_bot_refs_schema(),
 					'confirmed'     => array( 'type' => 'boolean' ),
@@ -331,6 +396,44 @@ function flxc_staff_tool_list( $f ) {
 			);
 		}
 	}
+	// 1.75.0: personelin kişi havuzu (cari + referans): ara, adı güncelle (staff-pool.php).
+	if ( function_exists( 'flxc_pool_tool' ) && function_exists( 'flxc_pool_on' ) && flxc_pool_on() ) {
+		$list[] = array(
+			'caps' => array( 'flxb_create_ref' ),
+			'def'  => $f(
+				'staff_person',
+				'PERSONELİN KİŞİLERİ: ödeyecek kişi (cari) ve referans kişiler aynı listededir; bir kişi bir kayıtta cari, başka kayıtta referans olabilir. Bir numarada tek kişi vardır. action=find: ad ya da numarayla ara ("geçen seferki Ali Bey", "referans olarak Hasan\'ı ekle" → numarasını bul). action=rename: personel bir kişinin adını düzeltmek isterse (numara + yeni ad); değişiklik kayda geçer, açık özet yeni adla yenilenir.',
+				array(
+					'action' => array( 'type' => 'string', 'enum' => array( 'find', 'rename' ) ),
+					'query'  => array( 'type' => 'string', 'description' => 'find: ad ya da numara' ),
+					'phone'  => array( 'type' => 'string', 'description' => 'rename: kişinin numarası' ),
+					'name'   => array( 'type' => 'string', 'description' => 'rename: yeni ad soyad' ),
+				),
+				array( 'action' )
+			),
+		);
+	}
+	// 1.75.0: toplu kayıt Excel'i (örnek dosya, okuma ve denetim; staff-bulk.php).
+	if ( function_exists( 'flxc_bulk_tool' ) && function_exists( 'flxc_sq_xlsx' ) ) {
+		$list[] = array(
+			'caps' => array( 'flxb_create_ref' ),
+			'def'  => $f(
+				'staff_bulk',
+				'PERSONEL TOPLU KAYIT (Excel): action=sample örnek Excel\'i gönderir (personel "toplu gireceğim", "Excel at" deyince). Personel doldurup attığında action=read: dosyayı SUNUCU okur ve denetler (boş isim, bilinmeyen dua, kısa metin, tekrar eden isim); satırlar sana gelmez. Önizleme (tür + ödeyecek kişi) varsa özet ve tablo görseli hemen sistemden gider; yoksa type_id / donor_name / donor_phone ver ya da sonra staff_create_donation(bulk=true). İkinci dosya listeye eklenecekse mode=append, baştan ise replace.',
+				array(
+					'action'      => array( 'type' => 'string', 'enum' => array( 'sample', 'read', 'clear' ) ),
+					'mode'        => array( 'type' => 'string', 'enum' => array( 'replace', 'append' ), 'description' => 'read: append = önceki toplu listeye ekle; replace (vars.) = baştan' ),
+					'message'     => array( 'type' => 'integer', 'description' => 'Belirli mesaj no; boşsa son gelen Excel/CSV' ),
+					'type_id'     => array( 'type' => 'integer' ),
+					'option'      => array( 'type' => 'string' ),
+					'donor_name'  => array( 'type' => 'string' ),
+					'donor_phone' => array( 'type' => 'string' ),
+					'dua_key'     => array( 'type' => 'string', 'description' => 'Dua sütunu boş satırların duası' ),
+				),
+				array( 'action' )
+			),
+		);
+	}
 	return (array) apply_filters( 'flxc_staff_tool_list', $list, $f );
 }
 
@@ -366,7 +469,9 @@ function flxc_staff_prompt( $chat, array $state ) {
 		$lines[] = '- "Ahmet Yılmaz adına 1 fidan" ya da "Mehmet adına kurban" gibi isteklerde staff_create_donation kullan: bağışçının adı soyadı ve telefon numarası alınır. Adet belirtilmemişse 1 adet varsay; "kaç kurban / kaç adet?" diye sorma (personel birden fazla isterse kendisi söyler veya özette düzeltir). Personel bir kişi (veya kişi kartı) ile bağış türünü verdiyse ek soru sormadan o kişiyi hem bağışçı/ödeyecek kişi hem de kimin adına (beneficiaries) kabul ederek hemen donation_options ile türü bulup staff_create_donation(confirmed=false) çağır; tam onay özetini (Kimin adına, Ödeyecek kişi isim/telefon, varsa Dua ve Vekâlet) sistem otomatik gönderir, sen tekrar yazmadan tek kısa cümleyle onay iste. Farklı kişi adına ya da farklı adet istenirse personel özette düzeltir. Ödeme: personel ödeyecek kişi + yöntem (nakit / kart / havale) + peşin ya da taksit sayısını (en çok 3) tek mesajda yazabilir; yazdıklarını method ve installments olarak ver, yazmadıklarını SORMA (yöntem: ödeyen seçer, taksit: peşin varsayılır, özette görünür). Yalnız "taksitli" deyip sayıyı vermediyse kaç taksit olduğunu sor. Nakitte ödeme linki / IBAN gitmez. İstenen tarih: personel bir tarih söylerse (ileri tarihli olabilir) target_date olarak ver; söylemediyse sorma, özette "belirtilmedi" görünür. Ödeme mesajlarını sistem gönderir; sonuçtaki note alanına göre kısa bilgi ver. Farklı isimler varsa yine TEK kayıt (quantity=adet, her isim beneficiaries\'te ayrı öğe, adedi count ile), tek ödeme. Ayrı ayrı ödeme açıkça istenmedikçe aynı bağışçıya birden çok kayıt açma. Personel az önce açılan bağışı düzeltirse ("pardon 100 olacak") yeni kaydı replaces=eski no ile aç, eskisi iptal olur. Sertifika olmayan türde "sertifika" deme. Onay gelince confirmed=true. Ödeme mesajlarını sistem ayrı gönderir; sen IBAN ya da link tekrarlamadan kısa sonuç yaz.';
 		// 1.72.0 (Ahmet): cari = ödeyecek kişi (bağışçı), referans = kayıtla ilgili diğer kişiler; kimin adına serbest metin.
 		$lines[] = '- Kişiler: "ödeyecek kişi" (cari) bağışçıdır: donor_name + donor_phone. Kişi kartı ile "ödeyecek kişi bu / cari bu / bağışçı bu" gelirse kartın adı ve numarası donor_name/donor_phone olur, kimin adına DEĞİL. Kişi kartı ya da ad + numara ile "bu da referans / referans olarak ekle / referansı bu" gelirse o kişiyi refs\'e ekle (ad + numara) ve özeti yeniden göster; "bunun adına mı kurban, iletişim kişisi mi?" diye SORMA. "Kimin adına" serbest metindir (ör. "Peygamber Efendimiz adına", "merhum babası adına"); personel ayrıca söylemedikçe beneficiaries verme, sistem ödeyecek kişinin adını yazar; numara ekleme. Personel kişi belirtmeden yalnız tür/adet yazarsa ("1 kurban nafile") bu bir cari içindir (kendisi için olduğunu açıkça söylemedikçe set_order kullanma): staff_create_donation(confirmed=false) ile özeti hazırla ve aynı kısa cümlede ödeyecek kişinin ad soyadını ve numarasını (ya da kişi kartını) iste.';
-		$lines[] = '- Dua: personel duaya ekleme isterse edit_dua(mode=add); duanın tamamını kendisi yazıp gönderirse edit_dua(mode=replace, text=aynen) ya da staff_create_donation(dua_text=aynen). Duayı kendin baştan yazma.';
+		$lines[] = '- Dua: personel duaya ekleme isterse edit_dua(mode=add); duanın tamamını kendisi yazıp gönderirse edit_dua(mode=replace, text=aynen) ya da staff_create_donation(dua_text=aynen). Duayı kendin baştan yazma. Belirli satır ("12. kurbanın duasını şifa yap", "en alttakini değiştir") için edit_dua rows=[sıra no] (mode=type + dua_key ya da add / replace); bir isme farklı dua ilk istekte söylenirse beneficiaries içinde o isme dua_key.';
+		$lines[] = '- Kişiler (cari ve referans aynı liste): personel adla bir kişiyi cari ya da referans yaparsa ("Hasan Bey de referans", "geçen seferki Ali ödeyecek") numara yoksa staff_person(action=find) ile bul; tek eşleşme varsa kullan, birden çoksa sor. Kayıtlı numarada sistem kayıtlı adı kullanır; sonuçta people notu gelirse kısaca söyle. Personel "adı şöyle olacak / adını düzelt" derse staff_person(action=rename). Özette referans kişiler her zaman görünür; personel söyleyerek referans ekler (refs) ya da çıkarır.';
+		$lines[] = '- Toplu kayıt: personel çok sayıda isim / dua gireceğini söylerse staff_bulk(action=sample) ile örnek Excel gönder. Excel gelince staff_bulk(action=read) (ikinci dosya listeye eklenecekse mode=append). Hata dönerse satır numaralarıyla kısaca yaz, düzeltilmiş dosyayı iste; uyarıları (tekrar eden isim) söyle ama kaydı durdurma. Satırları kendin yazma, beneficiaries verme; onayda staff_create_donation(confirmed=true, bulk=true).';
 		$lines[] = '- Kurban gibi vekâlet isteyen türde ek tur açmadan vekâlet sorusunu ("Bağışçıdan vekâleti aldınız mı?") doğrudan aynı onay özetinin altında sor: aldıysa proxy_taken=true; almadıysa ya da bilmiyorsa false (kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider, bağışçı kabul edince kaydedilir). Personel sonradan "X\'in vekâletini aldım" derse staff_proxy_taken.';
 		$lines[] = '- Bağışçıya linki yeniden göndermek için staff_payment_link.';
 		$lines[] = '- Sertifikalı türlerde ödenen bağışın sertifikaları bağışçıya ve sana (personele) sistemden kendiliğinden gider. Personel sertifikayı kendisine ya da bağışçıya yeniden göndermeni isterse staff_send_certificate: önce confirmed olmadan çağır, dönen numaraları yazıp onay iste, onaylarsa confirmed=true. "Böyle bir işlemim yok" deme.';
@@ -543,6 +648,10 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 			return flxc_staff_my_donations( $id, $a, $state, $sandbox );
 		case 'staff_report':
 			return flxc_staff_report( (string) ( $a['period'] ?? 'today' ) );
+		case 'staff_person':
+			return flxc_pool_tool( $id, $a, $chat, $state, $ctx, $sandbox, $save );
+		case 'staff_bulk':
+			return flxc_bulk_tool( $id, $a, $chat, $state, $ctx, $sandbox, $save );
 		case 'staff_query':
 		case 'staff_file_read':
 		case 'staff_report_send':
@@ -659,9 +768,18 @@ function flxc_staff_cancel_replaced( array $id, $old, $new, $chat, array &$state
 }
 
 function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+	// 1.75.0: personelin kişi havuzu (cari + referans tek tablo, numara başına tek kişi; kayıtlı ad kullanılır).
+	$pool_notes = array();
+	if ( function_exists( 'flxc_pool_resolve' ) ) {
+		list( $a, $pool_notes ) = flxc_pool_resolve( $a, $id );
+	}
 	$donor = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) ( $a['donor_name'] ?? '' ) ) ) );
 	// 1.73.0: edit_dua ile düzenlenen / personelin kendi duası aynı tür ve niyette sonraki çağrılarda korunur.
 	$sp = (array) ( $state['staff_preview'] ?? array() );
+	// 1.75.0: toplu Excel kaydı: adet, isimler ve satır duaları dosyadan (staff_bulk).
+	if ( function_exists( 'flxc_bulk_apply' ) ) {
+		$a = flxc_bulk_apply( $a, $state );
+	}
 	if ( '' === trim( (string) ( $a['dua_text'] ?? '' ) ) && ! empty( $sp['dua_custom_text'] ) && (int) ( $sp['type_id'] ?? 0 ) === (int) ( $a['type_id'] ?? 0 ) && ( empty( $a['dua_key'] ) || (string) $a['dua_key'] === (string) ( $sp['dua_key'] ?? '' ) ) ) {
 		$a['dua_text'] = (string) $sp['dua_custom_text'];
 	}
@@ -679,6 +797,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 					'dua_key'       => (string) ( $a['dua_key'] ?? '' ),
 					'dua_text'      => (string) ( $a['dua_text'] ?? '' ),
 					'refs'          => (array) ( $a['refs'] ?? array() ),
+					'row_duas'      => (array) ( $a['row_duas'] ?? array() ),
 				)
 			);
 			if ( ! is_wp_error( $preview ) ) {
@@ -693,7 +812,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 					'pay_plan'    => $plan,
 					'target_date' => flxc_bot_target_date( (string) ( $a['target_date'] ?? '' ) ),
 				);
-				flxc_bot_queue_summary( $ctx, flxc_bot_order_summary( $preview, $sum_state ) );
+				flxc_bot_queue_order_summary( $ctx, $preview, $sum_state );
 				// 1.73.0: edit_dua bu önizlemeyi yeni duayla yeniden üretir.
 				$keep                   = '' !== trim( (string) ( $a['dua_text'] ?? '' ) ) ? (string) $a['dua_text'] : '';
 				$state['staff_preview'] = array_diff_key( $a, array( 'confirmed' => 1 ) ) + array(
@@ -707,6 +826,9 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 				$res['sent']    = 'summary_after';
 				$res['summary'] = flxc_bot_order_brief( $preview, $sum_state );
 				$res['error']   = 'Tam özet, dua ve vekâlet sistemce bu mesajın hemen ardından gönderilecek; tekrar yazma. Personele kısaca onay (ve kurban ise vekâlet alıp almadığını) sor; onaylayınca confirmed=true.';
+				if ( $pool_notes ) {
+					$res['people'] = $pool_notes;
+				}
 			}
 		}
 		return $res;
@@ -732,6 +854,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 			'dua_key'       => (string) ( $a['dua_key'] ?? '' ),
 			'dua_text'      => (string) ( $a['dua_text'] ?? '' ),
 			'refs'          => (array) ( $a['refs'] ?? array() ),
+			'row_duas'      => (array) ( $a['row_duas'] ?? array() ),
 		)
 	);
 	if ( is_wp_error( $o ) ) {
@@ -771,7 +894,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		$tmp['tdons'][ array_key_last( $tmp['tdons'] ) ]['pay_plan'] = $plan;
 		$state['tdons'] = $tmp['tdons'];
 		$gone           = $remember( $tid );
-		unset( $state['staff_preview'] ); // 1.73.0: kayıt açıldı; düzenlenen dua sonraki kayda taşınmaz
+		unset( $state['staff_preview'], $state['bulk'] ); // 1.73.0: kayıt açıldı; düzenlenen dua / toplu liste sonraki kayda taşınmaz
 		$tpay           = $cash ? null : flxc_bot_sandbox_pay( $tid, $method );
 		$pay_msgs       = $cash ? array() : flxc_bot_payment_messages( $o, $donor, $tpay, false, flxc_staff_bank( $id ) );
 		$don_msgs       = $cash ? array() : ( (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( $o, $donor, $tpay ) );
@@ -829,6 +952,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 			'dua_key'              => (string) ( $o['dua_key'] ?? '' ),
 			'dua_text'             => (string) ( $o['dua_text'] ?? '' ),
 			'dua_custom'           => ! empty( $o['dua_custom'] ),
+			'dua_rows'             => ! empty( $o['row_duas'] ) ? flxc_bot_order_rows( $o, array( 'full' => $donor ) ) : array(),
 		),
 		null
 	);
@@ -837,7 +961,10 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	}
 	$did      = (int) $res['donation']['id'];
 	$gone     = $remember( $did );
-	unset( $state['staff_preview'] );
+	if ( function_exists( 'flxc_pool_after_create' ) ) {
+		flxc_pool_after_create( $id, $a, $did );
+	}
+	unset( $state['staff_preview'], $state['bulk'] );
 	$save( $state );
 	flxc_bot_stat_add( array( 'staff_donations' => 1 ) );
 	$pay      = $cash ? null : flxc_bot_pay( $did, $method );
@@ -885,9 +1012,18 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	if ( ! empty( $chat['id'] ) ) {
 		flxc_system_message( $chat, $sys );
 	}
+	// 1.75.0: ayar açıksa ödeme mesajlarının kopyası referans kişilere (vekâlet sorusu gitmez).
+	$ref_sent = 0;
+	if ( $don_msgs && flxc_ref_msgs_on() && class_exists( 'FLXB_Donations' ) ) {
+		$drow = (array) FLXB_Donations::get( $did );
+		foreach ( $don_msgs as $t ) {
+			$ref_sent = max( $ref_sent, flxc_send_to_refs( $drow, array( 'type' => 'text', 'body' => $t ) ) );
+		}
+	}
 	$out = array(
 		'ok'            => true,
 		'donation'      => $did,
+		'sent_to_refs'  => $ref_sent,
 		'what'          => $what,
 		'amount'        => flxc_money( $o['amount'], $o['currency'] ),
 		'sent_to_donor' => $sent,
