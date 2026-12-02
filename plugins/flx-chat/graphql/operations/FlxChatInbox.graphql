@@ -13,5 +13,6 @@ query FlxChatInbox {
     bot
     rev
     classicUrl
+    pulse
   }
 }

@@ -27,5 +27,13 @@ if ( is_dir( $flxc_dir ) ) {
 	}
 	@rmdir( $flxc_dir ); // phpcs:ignore
 }
+// 1.75.1: pulse file folder (helpers.php flxc_pulse_target).
+$flxc_pulse = trailingslashit( $flxc_up['basedir'] ) . 'flx-chat-pulse';
+if ( is_dir( $flxc_pulse ) ) {
+	foreach ( (array) glob( $flxc_pulse . '/*' ) as $flxc_f ) {
+		@unlink( (string) $flxc_f ); // phpcs:ignore
+	}
+	@rmdir( $flxc_pulse ); // phpcs:ignore
+}
 delete_post_meta_by_key( '_flxc_bot_hide' );
 remove_role( 'flxc_agent' );
