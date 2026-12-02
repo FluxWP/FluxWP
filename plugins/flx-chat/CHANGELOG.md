@@ -1,5 +1,7 @@
 # Changelog
 
+## 1.75.2
+- **Dar ekranda sohbet başlığı düğmeleri ⋮ menüsüne taşınır** (Ahmet): Orta genişlikte "Asistan açık" rozeti, Ata ve Kapat düğmeleri üstteki yönetim barıyla üst üste biniyordu. Başlık 720 px'den daralınca (ResizeObserver ile ölçülür, ekran breakpoint'i değil; üç sütunlu görünümde de çalışır) bu üçü ⋮ menüsünün içine girer.
 ## 1.75.1
 - **Gelen mesaj sohbet ekranına anında düşer** (Ahmet): Redis / Flux Realtime olmayan sitelerde (Hostinger) ekran yeni mesajı yalnız 10 sn'lik GraphQL yoklamasında görüyordu; bir istek hata verince yoklama 2 dakikaya kadar yavaşlıyor, takılan bir istek ise canlı güncellemeyi sayfa yenilenene kadar durduruyordu. Artık her sohbet / mesaj değişikliği `uploads/flx-chat-pulse/` altındaki küçük bir dosyaya (yalnız revizyon numarası, adı site gizli anahtarından) yazılır; açık ekran bu dosyayı 2,5 sn'de bir okur (PHP / WordPress çalışmaz, sunucuya yük yok) ve değişince hemen senkron yapar. Dosya çalışırken GraphQL yoklaması 30 sn güvenlik ağıdır. Klasör yazılamazsa ekran eskisi gibi yoklar. `flxChatInbox.pulse`, filtre `flxc_pulse_enabled`.
 - **Kaçan mesaj yok**: `flxChatUpdates` bir sonraki yoklamada 3 sn geriye bakar (`FLXC_SYNC_OVERLAP_MS`). Revizyonu sorgudan hemen önce alınıp sorgudan hemen sonra yazılan satır önceden kalıcı olarak atlanıyordu (sohbet yenilenene kadar görünmüyordu). İki kez gelen satır istemcide düşer, bildirim tek sefer çıkar.
