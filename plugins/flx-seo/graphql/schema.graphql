@@ -25,6 +25,8 @@ type FlxSeoAudit {
   counts: FlxSeoCounts!
   """Recommendations, most important first."""
   findings: [FlxSeoFinding!]!
+  """Last live security check of this site; null before the first."""
+  live: FlxSeoLiveHost
   """Address of /llms.txt."""
   llmsUrl: String!
   """Last on-site audit; null before the first audit."""
@@ -37,6 +39,10 @@ type FlxSeoAudit {
 
 """Kind of audit to run."""
 enum FlxSeoAuditMode {
+  """
+  Live security check of this site, seen from outside (TLS, headers, exposed files, user-name leaks, email DNS).
+  """
+  LIVE
   """On-site audit of the page; needs no key."""
   LOCAL
   """One PageSpeed Insights measurement (strategy required)."""
@@ -75,6 +81,8 @@ type FlxSeoAuditRunPayload {
 
 """Where a recommendation came from."""
 enum FlxSeoAuditSource {
+  """"""
+  LIVE
   """"""
   LOCAL
   """"""
@@ -361,6 +369,48 @@ enum FlxSeoIssueLevel {
   WARNING
 }
 
+"""Live security check of this site."""
+type FlxSeoLiveHost {
+  """How long the check took (ms)."""
+  durationMs: Int!
+  """Why the domain could not be checked; empty when it was."""
+  error: String!
+  """Domain."""
+  host: String!
+  """Lines."""
+  rows: [FlxSeoLiveRow!]!
+  """When it ran."""
+  time: FlxDateTime!
+}
+
+"""One line of the live security check."""
+type FlxSeoLiveRow {
+  """What was seen."""
+  detail: String!
+  """Group key (tls, headers, files, wp, dns)."""
+  group: String!
+  """Group name."""
+  groupLabel: String!
+  """Check id (cert, xmlrpc, path:/.env …)."""
+  id: String!
+  """What is checked."""
+  label: String!
+  """Result."""
+  status: FlxSeoLiveStatus!
+}
+
+"""Result of one live security check line."""
+enum FlxSeoLiveStatus {
+  """"""
+  BAD
+  """"""
+  INFO
+  """"""
+  OK
+  """"""
+  WARN
+}
+
 """The last on-site audit run."""
 type FlxSeoLocalRun {
   """How long the page took to answer (ms)."""
@@ -558,6 +608,8 @@ type FlxSettingsFlxseo {
   """"""
   auditHour: String
   """"""
+  auditLive: Boolean
+  """"""
   auditMail: Boolean
   """"""
   auditMailTo: String
@@ -592,6 +644,12 @@ type FlxSettingsFlxseo {
   """"""
   hdrFrame: Boolean
   """"""
+  hdrPerm: Boolean
+  """"""
+  hideUsers: Boolean
+  """"""
+  hideVersions: Boolean
+  """"""
   homeDesc: String
   """"""
   homeTitle: String
@@ -613,6 +671,8 @@ type FlxSettingsFlxseo {
   logo: String
   """"""
   markdown: Boolean
+  """"""
+  noXmlrpc: Boolean
   """"""
   noindexAuthor: Boolean
   """"""
@@ -680,6 +740,8 @@ input FlxSettingsFlxseoInput {
   """"""
   auditHour: String
   """"""
+  auditLive: Boolean
+  """"""
   auditMail: Boolean
   """"""
   auditMailTo: String
@@ -714,6 +776,12 @@ input FlxSettingsFlxseoInput {
   """"""
   hdrFrame: Boolean
   """"""
+  hdrPerm: Boolean
+  """"""
+  hideUsers: Boolean
+  """"""
+  hideVersions: Boolean
+  """"""
   homeDesc: String
   """"""
   homeTitle: String
@@ -735,6 +803,8 @@ input FlxSettingsFlxseoInput {
   logo: String
   """"""
   markdown: Boolean
+  """"""
+  noXmlrpc: Boolean
   """"""
   noindexAuthor: Boolean
   """"""

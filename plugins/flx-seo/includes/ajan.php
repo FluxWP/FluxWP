@@ -260,10 +260,17 @@ function flxseo_fix_map() {
 		'flxseo_indexnow' => array( 'indexnow' ),
 		'flxseo_content_signal' => array( 'content_signal' ),
 		'flxseo_markdown' => array( 'markdown' ),
+		'flxseo_users'    => array( 'hide_users' ),
+		'flxseo_xmlrpc'   => array( 'no_xmlrpc' ),
+		'flxseo_versions' => array( 'hide_versions' ),
+		'flxseo_permissions' => array( 'hdr_perm' ),
 	);
 }
 
 function flxseo_fix_is_on( $fix_id ) {
+	if ( 'flxseo_versions' === $fix_id && is_file( ABSPATH . 'readme.html' ) ) {
+		return false; // Ayar açık olsa da dosya WordPress güncellemesiyle geri gelmiş olabilir.
+	}
 	$keys = flxseo_fix_map()[ $fix_id ] ?? array();
 	if ( ! $keys ) {
 		// Başka paketin düzeltmesi (ör. Flux Speed): kendi "current" denetimi.
@@ -297,6 +304,9 @@ function flxseo_fix_apply( $fix_id ) {
 	}
 	update_option( 'flxseo', $o );
 	flxseo_llms_flush();
+	if ( 'flxseo_versions' === $fix_id ) {
+		flxseo_remove_readme();
+	}
 	return $keys;
 }
 
@@ -310,6 +320,10 @@ add_filter(
 			'flxseo_hsts'    => array( __( 'HSTS includeSubDomains', 'flx-seo' ), __( 'If every subdomain is HTTPS, HSTS also covers subdomains.', 'flx-seo' ) ),
 			'flxseo_content_signal' => array( __( 'Turn on Content-Signal in robots.txt', 'flx-seo' ), __( 'Adds a Content-Signal line (search, ai-input, ai-train) to robots.txt so crawlers know how the content may be used. The values are set in SEO › Settings.', 'flx-seo' ) ),
 			'flxseo_markdown' => array( __( 'Serve Markdown to agents', 'flx-seo' ), __( 'Pages answer Accept: text/markdown with a Markdown version of the main content; far fewer tokens than HTML.', 'flx-seo' ) ),
+			'flxseo_users'    => array( __( 'Hide user names', 'flx-seo' ), __( 'Visitors who are not logged in get no REST user list, ?author=N answers 404 and the user sitemap is dropped. The editor and the admin keep working.', 'flx-seo' ) ),
+			'flxseo_xmlrpc'   => array( __( 'Turn off XML-RPC', 'flx-seo' ), __( 'xmlrpc.php answers 403 and pingbacks stop. Do not turn on if you use Jetpack or an old WordPress mobile app.', 'flx-seo' ) ),
+			'flxseo_versions' => array( __( 'Hide version traces', 'flx-seo' ), __( 'Removes the X-Powered-By header and the generator tag, and deletes readme.html (again after each WordPress update).', 'flx-seo' ) ),
+			'flxseo_permissions' => array( __( 'Turn on Permissions-Policy', 'flx-seo' ), __( 'Permissions-Policy: camera=(), microphone=(), geolocation=(). Do not turn on if a page of yours uses the camera, microphone or location.', 'flx-seo' ) ),
 			'flxseo_indexnow' => array( __( 'Turn on IndexNow', 'flx-seo' ), __( 'New and updated pages are sent instantly to Bing, Yandex, Seznam and Naver; the whole site is submitted once automatically.', 'flx-seo' ) ),
 		);
 		foreach ( $labels as $id => $l ) {

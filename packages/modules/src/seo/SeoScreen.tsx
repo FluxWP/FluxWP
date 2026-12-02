@@ -27,7 +27,7 @@ type HistoryEntry = NonNullable<AuditData['flxSeoAuditHistory']>['entries'][numb
 
 const TABS: Tab[] = ['genel', 'kurum', 'kontrol', 'denetim', 'ayarlar'];
 const PRIORITIES: FlxSeoPriority[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
-const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo', 'agentic'];
+const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo', 'agentic', 'security'];
 
 const isTab = (v: string | undefined): v is Tab => TABS.includes(v as Tab);
 
@@ -597,6 +597,18 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                 <Check checked={on('hstsSub')} onChange={(v) => set('hstsSub', v)} label={t('HSTS covers subdomains (includeSubDomains)')} />
                 <br />
                 <Check checked={on('hstsPreload')} onChange={(v) => set('hstsPreload', v)} label={t('HSTS preload (takes months to undo; every subdomain must be HTTPS)')} />
+                <br />
+                <Check checked={on('hdrPerm')} onChange={(v) => set('hdrPerm', v)} label={t('Permissions-Policy: camera, microphone and location off')} />
+              </fieldset>
+              <fieldset>
+                <legend>
+                  <strong>{t('Hardening')}</strong>
+                </legend>
+                <Check checked={on('hideUsers')} onChange={(v) => set('hideUsers', v)} label={t('Hide user names from visitors (REST user list, ?author=N, user sitemap)')} />
+                <br />
+                <Check checked={on('hideVersions')} onChange={(v) => set('hideVersions', v)} label={t('Hide version traces (X-Powered-By, generator tag, readme.html)')} />
+                <br />
+                <Check checked={on('noXmlrpc')} onChange={(v) => set('noXmlrpc', v)} label={t('Turn off XML-RPC (keep on if you use Jetpack or an old mobile app)')} />
               </fieldset>
               <fieldset>
                 <legend>
@@ -636,6 +648,8 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                   {t('Runs in the background and saves the result to Report history. The time uses the site time zone; if the site gets no visit at that time, it starts on the next request.')}
                 </span>
                 <Check checked={on('auditPsi')} onChange={(v) => set('auditPsi', v)} label={t('Also run PageSpeed Insights (mobile + desktop; needs the API key)')} />
+                <br />
+                <Check checked={on('auditLive')} onChange={(v) => set('auditLive', v)} label={t('Also run the live security check (the site checks itself from outside)')} />
                 <br />
                 <Check checked={on('auditMail')} onChange={(v) => set('auditMail', v)} label={t('Send an email when a new critical or high priority recommendation appears')} />
                 <label htmlFor="au-mail" className="au-sub">
@@ -827,10 +841,10 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
     qc.setQueryData<AuditData>(key, (old) => (old ? { ...old, flxSeoAudit: audit ?? old.flxSeoAudit, flxSeoAuditHistory: hist ?? old.flxSeoAuditHistory } : old));
   };
 
-  const step = async (mode: 'LOCAL' | 'PAGESPEED', strategy: FlxSeoStrategy | null, text: string): Promise<string | null> => {
+  const step = async (mode: 'LOCAL' | 'PAGESPEED' | 'LIVE', strategy: FlxSeoStrategy | null, text: string): Promise<string | null> => {
     setStatus(text);
     try {
-      const r = await run.mutateAsync({ input: { mode, strategy, url: url.trim() || null } });
+      const r = await run.mutateAsync({ input: { mode, strategy, url: mode === 'LIVE' ? null : url.trim() || null } });
       const p = r.flxSeoAuditRun;
       if (!p) return t('The action could not be completed.');
       if (p.audit) apply(p.audit, p.history);
@@ -857,6 +871,11 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
     const err = await step('LOCAL', null, t('On-site audit running…'));
     if (err) errs.push(err);
     finish(errs);
+  };
+  const runLive = async () => {
+    setRunning(true);
+    const err = await step('LIVE', null, t('Live security check running (5–15 s)…'));
+    finish(err ? [err] : []);
   };
   const finish = (errs: string[]) => {
     setRunning(false);
@@ -888,8 +907,9 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
     'best-practices': t('Best practices'),
     seo: t('SEO'),
     agentic: t('Agentic browsing'),
+    security: t('Security'),
   };
-  const sourceLabel = { LOCAL: t('On-site'), PSI_MOBILE: t('PageSpeed mobile'), PSI_DESKTOP: t('PageSpeed desktop') };
+  const sourceLabel = { LOCAL: t('On-site'), PSI_MOBILE: t('PageSpeed mobile'), PSI_DESKTOP: t('PageSpeed desktop'), LIVE: t('Live check') };
   const list = a.findings.filter((f) => (!prio || f.priority === prio) && (!cat || f.category === cat || f.also.includes(cat)));
   const count = (p: FlxSeoPriority) => a.counts[p.toLowerCase() as 'critical'];
 
@@ -937,6 +957,9 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
           </button>
           <button type="button" className="button" disabled={running} onClick={() => void runPsi()}>
             {t('Measure with PageSpeed')}
+          </button>
+          <button type="button" className="button" disabled={running} onClick={() => void runLive()}>
+            {t('Live security check')}
           </button>
         </div>
         <p className="au-status" id="au-status" role="status" aria-live="polite">
@@ -996,6 +1019,8 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
           </p>
         </div>
       </section>
+
+      <LiveCheck live={a.live ?? null} t={t} />
 
       <section className="au-card au-findings">
         <div className="au-bar">
@@ -1074,6 +1099,72 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
 
       <History history={history} t={t} />
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------------------------------------
+ * Live security check: what the site shows to the outside, grouped
+ * ------------------------------------------------------------------------------------------------------- */
+
+type LiveHost = NonNullable<AuditData['flxSeoAudit']['live']>;
+const LIVE_MARK: Record<string, string> = { OK: '✓', WARN: '⚠', BAD: '✕', INFO: 'i' };
+
+function LiveCheck({ live, t }: { live: LiveHost | null; t: Translate }) {
+  const statusLabel: Record<string, string> = { OK: t('OK'), WARN: t('Needs a look'), BAD: t('Problem'), INFO: t('Info') };
+  const groups: { key: string; label: string; rows: LiveHost['rows'] }[] = [];
+  for (const r of live?.rows ?? []) {
+    let g = groups.find((x) => x.key === r.group);
+    if (!g) groups.push((g = { key: r.group, label: r.groupLabel, rows: [] }));
+    g.rows.push(r);
+  }
+  const n = (s: string) => (live?.rows ?? []).filter((r) => r.status === s).length;
+  return (
+    <section className="au-card au-live">
+      <h2>
+        {t('Live security check')}
+        {live ? (
+          <span className="au-meta">
+            {' '}
+            {live.host} · {live.time.relative}
+          </span>
+        ) : null}
+      </h2>
+      <p className="au-meta">
+        {t('What the site shows to the outside: certificate and TLS, security headers, exposed files, user-name leaks, XML-RPC and email DNS records (SPF, DMARC, DKIM). It only reads; nothing is changed or logged into.')}
+      </p>
+      {!live ? (
+        <p className="au-empty">{t('Not run yet. Press "Live security check"; it also runs with the automatic audit.')}</p>
+      ) : (
+        <>
+          {live.error ? <div className="flxseo-notice is-error">{live.error}</div> : null}
+          <p className="au-live__sum">
+            <span className="au-pill au-tone-good">✓ {n('OK')}</span> <span className="au-pill au-tone-mid">⚠ {n('WARN')}</span> <span className="au-pill au-tone-bad">✕ {n('BAD')}</span>
+          </p>
+          {groups.map((g) => {
+            const bad = g.rows.some((r) => r.status === 'BAD' || r.status === 'WARN');
+            return (
+              <details key={g.key} className="au-live__group" open={bad}>
+                <summary>
+                  {g.label} <span className="au-meta">{g.rows.filter((r) => r.status === 'OK').length + '/' + g.rows.length}</span>
+                </summary>
+                <ul className="au-live__list">
+                  {g.rows.map((r) => (
+                    <li key={r.id} className={'au-live__row is-' + r.status.toLowerCase()}>
+                      <span className="au-live__mark" title={statusLabel[r.status]}>
+                        <span aria-hidden="true">{LIVE_MARK[r.status]}</span>
+                        <span className="screen-reader-text">{statusLabel[r.status]}</span>
+                      </span>
+                      <strong className="au-live__label">{r.label}</strong>
+                      <span className="au-live__detail">{r.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+        </>
+      )}
+    </section>
   );
 }
 

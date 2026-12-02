@@ -106,6 +106,7 @@ flx_gql_enum(
 			'LOCAL'        => array( 'value' => 'local' ),
 			'PSI_MOBILE'   => array( 'value' => 'psi-mobile' ),
 			'PSI_DESKTOP'  => array( 'value' => 'psi-desktop' ),
+			'LIVE'         => array( 'value' => 'live' ),
 		),
 	)
 );
@@ -131,6 +132,10 @@ flx_gql_enum(
 			'PAGESPEED' => array(
 				'value'       => 'pagespeed',
 				'description' => __( 'One PageSpeed Insights measurement (strategy required).', 'flx-seo' ),
+			),
+			'LIVE'      => array(
+				'value'       => 'live',
+				'description' => __( 'Live security check of this site, seen from outside (TLS, headers, exposed files, user-name leaks, email DNS).', 'flx-seo' ),
 			),
 		),
 	)
@@ -302,6 +307,54 @@ flx_gql_type(
 	)
 );
 
+flx_gql_enum(
+	'FlxSeoLiveStatus',
+	array(
+		'description' => __( 'Result of one live security check line.', 'flx-seo' ),
+		'values'      => array(
+			'OK'   => array( 'value' => 'ok' ),
+			'WARN' => array( 'value' => 'warn' ),
+			'BAD'  => array( 'value' => 'bad' ),
+			'INFO' => array( 'value' => 'info' ),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxSeoLiveRow',
+	array(
+		'description' => __( 'One line of the live security check.', 'flx-seo' ),
+		'fields'      => flxseo_gql_fields(
+			array(
+				'id'         => array( 'String!', __( 'Check id (cert, xmlrpc, path:/.env …).', 'flx-seo' ) ),
+				'group'      => array( 'String!', __( 'Group key (tls, headers, files, wp, dns).', 'flx-seo' ) ),
+				'groupLabel' => array( 'String!', __( 'Group name.', 'flx-seo' ) ),
+				'label'      => array( 'String!', __( 'What is checked.', 'flx-seo' ) ),
+				'status'     => array( 'FlxSeoLiveStatus!', __( 'Result.', 'flx-seo' ) ),
+				'detail'     => array( 'String!', __( 'What was seen.', 'flx-seo' ) ),
+			),
+			array( 'groupLabel' => 'group_label' )
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxSeoLiveHost',
+	array(
+		'description' => __( 'Live security check of this site.', 'flx-seo' ),
+		'fields'      => flxseo_gql_fields(
+			array(
+				'host'       => array( 'String!', __( 'Domain.', 'flx-seo' ) ),
+				'time'       => array( 'FlxDateTime!', __( 'When it ran.', 'flx-seo' ) ),
+				'durationMs' => array( 'Int!', __( 'How long the check took (ms).', 'flx-seo' ) ),
+				'error'      => array( 'String!', __( 'Why the domain could not be checked; empty when it was.', 'flx-seo' ) ),
+				'rows'       => array( '[FlxSeoLiveRow!]!', __( 'Lines.', 'flx-seo' ) ),
+			),
+			array( 'durationMs' => 'ms' )
+		),
+	)
+);
+
 flx_gql_type(
 	'FlxSeoAudit',
 	array(
@@ -317,6 +370,7 @@ flx_gql_type(
 					'auditUrl'   => array( 'String!', __( 'Address the audit form starts with.', 'flx-seo' ) ),
 					'mcpServerOn' => array( 'Boolean!', __( 'The MCP server is on.', 'flx-seo' ) ),
 					'llmsUrl'    => array( 'String!', __( 'Address of /llms.txt.', 'flx-seo' ) ),
+					'live'       => array( 'FlxSeoLiveHost', __( 'Last live security check of this site; null before the first.', 'flx-seo' ) ),
 				),
 				array(
 					'pageSpeed'   => 'page_speed',
@@ -766,7 +820,12 @@ flx_gql_mutation(
 		),
 		'resolve'     => static function ( array $input ) {
 			$url = flx_gql_str( $input['url'] ?? '' );
-			$r   = 'pagespeed' === flx_gql_str( $input['mode'] ?? '' )
+			$mode = flx_gql_str( $input['mode'] ?? '' );
+			if ( 'live' === $mode ) {
+				$r = FLXSEO_Audit_Service::run_live();
+				return $r instanceof WP_Error ? $r : array();
+			}
+			$r   = 'pagespeed' === $mode
 				? FLXSEO_Audit_Service::run_pagespeed( flx_gql_str( $input['strategy'] ?? 'mobile', 'mobile' ), $url )
 				: FLXSEO_Audit_Service::run_local( $url );
 			return $r instanceof WP_Error ? $r : array();

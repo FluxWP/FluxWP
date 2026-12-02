@@ -205,6 +205,7 @@ final class FLXSEO_Audit {
 	 * @param string                     $audit_url   Address the audit form starts with.
 	 * @param bool                       $mcp_on      MCP server is on.
 	 * @param string                     $llms_url    /llms.txt address.
+	 * @param FLXSEO_Live_Host|null      $live        Last live security check; null before the first.
 	 */
 	public function __construct(
 		public readonly FLXSEO_Counts $counts,
@@ -215,6 +216,43 @@ final class FLXSEO_Audit {
 		public readonly string $audit_url,
 		public readonly bool $mcp_on,
 		public readonly string $llms_url,
+		public readonly ?FLXSEO_Live_Host $live = null,
+	) {}
+}
+
+/**
+ * One line of the live security check.
+ */
+final class FLXSEO_Live_Row {
+
+	public function __construct(
+		public readonly string $id,
+		public readonly string $group,
+		public readonly string $group_label,
+		public readonly string $label,
+		public readonly string $status,
+		public readonly string $detail,
+	) {}
+}
+
+/**
+ * Live security check of this site.
+ */
+final class FLXSEO_Live_Host {
+
+	/**
+	 * @param string                $host  Domain.
+	 * @param int                   $time  When it ran.
+	 * @param int                   $ms    Duration.
+	 * @param string                $error Why the check could not run ('' = ran).
+	 * @param list<FLXSEO_Live_Row> $rows  Lines.
+	 */
+	public function __construct(
+		public readonly string $host,
+		public readonly int $time,
+		public readonly int $ms,
+		public readonly string $error,
+		public readonly array $rows,
 	) {}
 }
 

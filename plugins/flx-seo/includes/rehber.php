@@ -100,7 +100,7 @@ add_filter(
 			'aliases'     => array( 'site_audit' ), // Flux SEO 1.5.x ve öncesindeki ad.
 			'source'      => 'flx-seo',
 			'title'       => __( 'Site audit', 'flx-seo' ),
-			'description' => 'PageSpeed-style site audit sorted by priority (critical, high, medium, low) across performance, accessibility, best-practices, seo and agentic. refresh=true re-runs the on-site audit (~2-5 s); every run is saved to history (see flxseo_site_audit_history). pagespeed=mobile|desktop also runs Google PageSpeed Insights (15-40 s, uses the API key from settings). Each finding: id, category, priority, title, fix (how to fix), owner (theme/content/server/flx-seo/setting), items (offending elements), fix_id (one-step fix: pass it to flxseo_system_fix after telling the user). Fix in priority order, then re-run.',
+			'description' => 'PageSpeed-style site audit sorted by priority (critical, high, medium, low) across performance, accessibility, best-practices, seo and agentic. refresh=true re-runs the on-site audit (~2-5 s); every run is saved to history (see flxseo_site_audit_history). pagespeed=mobile|desktop also runs Google PageSpeed Insights (15-40 s, uses the API key from settings). live=true runs the live security check from outside (TLS, headers, exposed files, user-name leaks, xmlrpc, SPF/DMARC/DKIM) (~5-15 s); its issues come back in live. Each finding: id, category, priority, title, fix (how to fix), owner (theme/content/server/flx-seo/setting), items (offending elements), fix_id (one-step fix: pass it to flxseo_system_fix after telling the user). Fix in priority order, then re-run.',
 			'readonly'    => true,
 			'cap'         => 'manage_options',
 			'schema'      => array(
@@ -108,6 +108,7 @@ add_filter(
 				'properties' => array(
 					'refresh'      => array( 'type' => 'boolean', 'default' => false ),
 					'pagespeed'    => array( 'type' => 'string', 'enum' => array( 'none', 'mobile', 'desktop' ), 'default' => 'none' ),
+					'live'         => array( 'type' => 'boolean', 'default' => false, 'description' => 'Run the live security check of this site from outside.' ),
 					'url'          => array( 'type' => 'string', 'description' => 'Page of this site to audit (default: home page).' ),
 					'category'     => array( 'type' => 'string', 'enum' => array_keys( flxseo_audit_categories() ) ),
 					'min_priority' => array( 'type' => 'string', 'enum' => array_keys( flxseo_audit_priorities() ), 'default' => 'low' ),
@@ -121,6 +122,14 @@ add_filter(
 					$p = flxseo_psi_run( $a['pagespeed'], $url );
 					if ( is_wp_error( $p ) ) {
 						$err[] = $p->get_error_message();
+					} else {
+						$ran = true;
+					}
+				}
+				if ( ! empty( $a['live'] ) ) {
+					$lv = flxseo_live_run();
+					if ( is_wp_error( $lv ) ) {
+						$err[] = $lv->get_error_message();
 					} else {
 						$ran = true;
 					}
@@ -167,6 +176,7 @@ add_filter(
 					'pagespeed'   => $scores ? $scores : null,
 					'agentic'     => count( array_filter( $agentic, fn( $c ) => $c[1] ) ) . '/' . count( $agentic ),
 					'findings'    => $list,
+					'live'        => flxseo_live_summary(),
 					'errors'      => $err,
 					'admin_url'   => flxseo_admin_url( 'denetim' ),
 				);
