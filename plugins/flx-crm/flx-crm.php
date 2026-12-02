@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux CRM
  * Description:       Kişiler ve pazarlama: bağışçı, müşteri, gönüllü ve aday tek kişi kartında; zaman tüneli, etiketler, KVKK izinleri, RFM skoru ve kayıp riski, dinamik segmentler. Veriyi Flux Donate, Flux Commerce, Flux Chat, Flux Forms ve WordPress kullanıcılarından toplar; gönderim Flux Mail, AI Flux AI üzerinden.
- * Version:           0.13.3
+ * Version:           0.14.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -25,7 +25,7 @@ if ( defined( 'FLXCRM_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXCRM_VERSION', '0.13.3' );
+define( 'FLXCRM_VERSION', '0.14.0' );
 define( 'FLXCRM_DB_VERSION', 3 );
 define( 'FLXCRM_FILE', __FILE__ );
 define( 'FLXCRM_DIR', plugin_dir_path( __FILE__ ) );
@@ -49,6 +49,7 @@ require_once FLXCRM_DIR . 'includes/services/class-flxcrm-settings-service.php';
 require_once FLXCRM_DIR . 'includes/services/class-flxcrm-journey-service.php';
 require_once FLXCRM_DIR . 'includes/services/class-flxcrm-gathering-service.php';
 require_once FLXCRM_DIR . 'includes/services/class-flxcrm-section-service.php';
+require_once FLXCRM_DIR . 'includes/services/class-flxcrm-cleanup-service.php';
 require_once FLXCRM_DIR . 'includes/adapters/donate.php';
 require_once FLXCRM_DIR . 'includes/adapters/commerce.php';
 require_once FLXCRM_DIR . 'includes/adapters/chat.php';

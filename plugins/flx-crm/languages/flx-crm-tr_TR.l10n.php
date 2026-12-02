@@ -580,6 +580,7 @@ return array(
   'Donors and donations' => 'Bağışçılar ve bağışlar',
   'Customers and orders (donation orders excluded)' => 'Müşteriler ve siparişler (bağış siparişleri hariç)',
   'WhatsApp chats and every message' => 'WhatsApp sohbetleri ve her mesaj',
+  'WhatsApp contacts from connections that import them' => 'Kişi aktarımı açık bağlantılardaki WhatsApp kişileri',
   'Form submissions (with an e-mail or phone field)' => 'Form gönderimleri (e-posta ya da telefon alanı olan)',
   'Site members' => 'Site üyeleri',
   'WordPress users with the customer or subscriber role' => 'Müşteri ve abone rolündeki WordPress kullanıcıları',

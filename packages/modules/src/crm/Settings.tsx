@@ -2,15 +2,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import { FlxCrmScoreRun, FlxCrmSettings, FlxCrmSettingsSave, FlxCrmSyncStep } from '@fluxwp/graphql/operations';
+import { FlxCrmChatCleanup, FlxCrmChatCleanupRun, FlxCrmScoreRun, FlxCrmSettings, FlxCrmSettingsSave, FlxCrmSyncStep } from '@fluxwp/graphql/operations';
 import type { FlxCrmSettingsQuery } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
+import { Loading, Modal } from '@fluxwp/ui';
 import { Card, Head, errText, useCrm } from './ui';
 import { runSync } from './sync';
 
 type S = FlxCrmSettingsQuery['flxCrmSettings'];
 interface Draft {
-  chatEvents: boolean;
   aiTools: boolean;
   aiWrite: boolean;
   aiDestructive: boolean;
@@ -23,7 +22,6 @@ interface Draft {
   newColor: string;
 }
 const draftOf = (s: S): Draft => ({
-  chatEvents: s.chatEvents,
   aiTools: s.aiTools,
   aiWrite: s.aiWrite,
   aiDestructive: s.aiDestructive,
@@ -47,6 +45,9 @@ export function Settings() {
   const score = useFlxMutation(FlxCrmScoreRun);
   const [d, setD] = useState<Draft | null>(null);
   const [progress, setProgress] = useState('');
+  const [clean, setClean] = useState<{ contacts: boolean; events: boolean } | null>(null);
+  const cleanQ = useFlxQuery(FlxCrmChatCleanup, {});
+  const cleanRun = useFlxMutation(FlxCrmChatCleanupRun);
   useEffect(() => {
     if (q.data) setD(draftOf(q.data.flxCrmSettings));
   }, [q.data]);
@@ -67,7 +68,6 @@ export function Settings() {
     try {
       const r = (await save.mutateAsync({
         input: {
-          chatEvents: d.chatEvents,
           aiTools: d.aiTools,
           aiWrite: d.aiWrite,
           aiDestructive: d.aiDestructive,
@@ -116,6 +116,31 @@ export function Settings() {
     }
   };
   const set = (p: Partial<Draft>) => setD({ ...d, ...p });
+  const pre = cleanQ.data?.flxCrmChatCleanup;
+  const cleanNow = async () => {
+    if (!clean) return;
+    const want = clean;
+    setClean(null);
+    let people = 0;
+    let rows = 0;
+    try {
+      for (let i = 0; i < 500; i++) {
+        const r = (await cleanRun.mutateAsync({ input: { contacts: want.contacts, messageEvents: want.events } })).flxCrmChatCleanupRun;
+        if (!r?.result) throw new Error(errText(r?.errors));
+        people += r.result.contactsDeleted;
+        rows += r.result.eventsDeleted;
+        setProgress(t('Cleaning up: %1$s contacts, %2$s messages removed', num(people), num(rows)));
+        if (r.result.left <= 0 || (r.result.contactsDeleted === 0 && r.result.eventsDeleted === 0)) break;
+      }
+      crm.tell('ok', t('Clean-up done: %1$s contacts and %2$s timeline messages removed.', num(people), num(rows)));
+    } catch (e) {
+      crm.fail(e);
+    } finally {
+      setProgress('');
+      void cleanQ.refetch();
+      reload();
+    }
+  };
 
   return (
     <>
@@ -178,9 +203,7 @@ export function Settings() {
               ))}
             </tbody>
           </table>
-          <label className="flxcrm-check">
-            <input type="checkbox" checked={d.chatEvents} onChange={(e) => set({ chatEvents: e.currentTarget.checked })} /> {t('Write WhatsApp messages to the timeline (one line per message)')}
-          </label>
+          <p className="flxcrm-muted">{t('WhatsApp chats become contacts only for connections with "Import contacts to CRM" switched on (Flux Mail › Connections, off by default). Chat messages are never copied here: a contact card reads them from Flux Chat by phone number.')}</p>
           <p className="flxcrm-muted">{t('The role is given once a payment completes (donor, customer). The "Lead" role drops off by itself when the contact gets another role.')}</p>
         </Card>
 
@@ -299,6 +322,54 @@ export function Settings() {
           </button>
         </p>
       </form>
+
+      <Card title={t('WhatsApp clean-up')} icon="trash">
+        <p className="flxcrm-muted">{t('Removes what the old WhatsApp sync left here: contacts whose only trace is a WhatsApp chat (no donation, certificate, order, form, site account, tag, note or consent) and chat messages copied to timelines. Messages in Flux Chat are not touched.')}</p>
+        {!pre ? (
+          <Loading />
+        ) : pre.contacts === 0 && pre.messageEvents === 0 ? (
+          <p>{t('Nothing to clean up.')}</p>
+        ) : (
+          <>
+            <ul className="flxcrm-seclist">
+              <li>
+                <span>{t('Contacts that exist only because of a WhatsApp chat')}</span>
+                <b>{num(pre.contacts)}</b>
+                {pre.names.length > 0 && <small className="flxcrm-muted">{pre.names.join(', ')}{pre.contacts > pre.names.length ? '…' : ''}</small>}
+              </li>
+              <li>
+                <span>{t('Chat messages copied to timelines')}</span>
+                <b>{num(pre.messageEvents)}</b>
+              </li>
+            </ul>
+            <p>
+              <button type="button" className="button button-danger" disabled={busy} onClick={() => setClean({ contacts: pre.contacts > 0, events: pre.messageEvents > 0 })}>
+                {t('Review and delete…')}
+              </button>
+            </p>
+          </>
+        )}
+      </Card>
+
+      {clean && pre && (
+        <Modal title={t('Delete WhatsApp leftovers')} onClose={() => setClean(null)}>
+          <label className="flxcrm-check">
+            <input type="checkbox" checked={clean.contacts} disabled={pre.contacts === 0} onChange={(e) => setClean({ ...clean, contacts: e.currentTarget.checked })} /> {t('Delete %s contacts', num(pre.contacts))}
+          </label>
+          <label className="flxcrm-check">
+            <input type="checkbox" checked={clean.events} disabled={pre.messageEvents === 0} onChange={(e) => setClean({ ...clean, events: e.currentTarget.checked })} /> {t('Delete %s copied messages from timelines', num(pre.messageEvents))}
+          </label>
+          <p>{t('This cannot be undone. Chats and messages in Flux Chat stay. Contacts with donations, certificates, orders or forms are never deleted.')}</p>
+          <div className="flxcrm-modal-actions">
+            <button type="button" className="button" onClick={() => setClean(null)}>
+              {t('Cancel')}
+            </button>
+            <button type="button" className="button button-danger" disabled={!clean.contacts && !clean.events} onClick={() => void cleanNow()}>
+              {t('Delete')}
+            </button>
+          </div>
+        </Modal>
+      )}
 
       <Card title={t('Recent changes made with AI')} icon="clock">
         {q.data.flxCrmAiLog.length === 0 ? (

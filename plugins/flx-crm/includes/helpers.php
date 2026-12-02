@@ -51,8 +51,6 @@ function flxcrm_defaults() {
 			'risk_threshold'  => 70,
 			'active_days'     => 90,
 			'base_currency'   => '',
-			// WhatsApp mesajları zaman tünelinde (her mesaj bir satır).
-			'chat_events'     => 1,
 			// Yapay zekâ ve MCP: araçlar açık, düzenleme açık, onaylı işlemler (silme, birleştirme, toplu, gönderim) açık.
 			'ai_tools'        => 1,
 			'ai_write'        => 1,

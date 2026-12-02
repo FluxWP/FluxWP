@@ -2015,6 +2015,10 @@
     "Payer": "Ödeyecek kişi",
     "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\".": "Bu şekilde uygunsa vekâletinizi verebilirsiniz. \"Vekâleti verdim\" demeniz yeterli.",
     "Prayer": "Dua metni",
-    "Prayer (%s)": "Dua metni (%s)"
+    "Prayer (%s)": "Dua metni (%s)",
+    "WhatsApp messages": "WhatsApp mesajları",
+    "From": "Kimden",
+    "The latest %1$d of %2$d messages. Read from Flux Chat; nothing is copied to CRM.": "Son %1$d mesaj (toplam %2$d). Flux Chat'ten okunur, CRM'e hiçbir şey kopyalanmaz.",
+    "Read from Flux Chat; nothing is copied to CRM.": "Flux Chat'ten okunur, CRM'e hiçbir şey kopyalanmaz."
   }
 }

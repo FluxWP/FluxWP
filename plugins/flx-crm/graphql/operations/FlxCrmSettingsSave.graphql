@@ -1,7 +1,6 @@
 mutation FlxCrmSettingsSave($input: FlxCrmSettingsSaveInput!) {
   flxCrmSettingsSave(input: $input) {
     settings {
-      chatEvents
       aiTools
       aiWrite
       aiDestructive

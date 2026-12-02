@@ -26,9 +26,6 @@ final class FLXCRM_Sync {
 		foreach ( array( 'FLXCRM_Adapter_Donate', 'FLXCRM_Adapter_Commerce', 'FLXCRM_Adapter_Chat', 'FLXCRM_Adapter_Forms', 'FLXCRM_Adapter_Users', 'FLXCRM_Adapter_Mail' ) as $cls ) {
 			if ( $cls::enabled() && method_exists( $cls, 'backfill' ) ) {
 				$out[ $cls::KEY ] = array( $cls::label(), $cls );
-				if ( 'FLXCRM_Adapter_Chat' === $cls && flxcrm_setting( 'chat_events' ) ) {
-					$out['chat_msgs'] = array( __( 'WhatsApp messages', 'flx-crm' ), $cls, 'backfill_messages' );
-				}
 			}
 		}
 		return (array) apply_filters( 'flxcrm_sync_sources', $out );

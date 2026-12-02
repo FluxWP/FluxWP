@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.79.0
+- **WhatsApp kişileri CRM'e kendiliğinden akmaz** (Ahmet): `flxc_conn_crm_import( $conn )` bağlantının Flux Mail'deki "Kişileri CRM'e aktar" anahtarını okur (varsayılan kapalı). Test ya da kişisel telefon bağlanınca rehber ve sohbet kişileri CRM'e girmez; bağış, sertifika, form ve asistan kaydından gelen kişiler eskisi gibi oluşur.
+- **CRM kişi kartında "WhatsApp mesajları" bölümü**: mesajlar CRM'e kopyalanmaz; kart açılınca kişinin son 40 mesajı numaraya göre Flux Chat'ten okunur ve kartın içinde gösterilir (WhatsApp'a yönlendirmez). Temsilci kısıtı aynen uygulanır.
+
 ## 1.78.0
 - **Hat sağlığı webhook'tan** (Ahmet): Evolution / Flux WPAPI / OpenWA / GOWA hattının kopması, telefondan çıkış yapılması, hesabın sunucudan silinmesi ve QR beklemesi webhook olaylarıyla (`CONNECTION_UPDATE` sebebiyle, `QRCODE_UPDATED`, `LOGOUT_INSTANCE`, `REMOVE_INSTANCE`) anında tespit edilir; Flux Mail'deki hat durumu da güncellenir.
 - **Kendiliğinden toparlama**: çıkış dışındaki kopmada hat 45 sn sonra hâlâ kapalıysa bir kez yeniden başlatılır (10 dk'da en çok bir).

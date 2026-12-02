@@ -3711,5 +3711,9 @@ return array(
   'WhatsApp line problem' => 'WhatsApp hattında sorun',
   '%1$s: %2$s (%3$s)' => '%1$s: %2$s (%3$s)',
   'Reconnect' => 'Yeniden bağla',
+  'WhatsApp messages' => 'WhatsApp mesajları',
+  'From' => 'Kimden',
+  'The latest %1$d of %2$d messages. Read from Flux Chat; nothing is copied to CRM.' => 'Son %1$d mesaj (toplam %2$d). Flux Chat\'ten okunur, CRM\'e hiçbir şey kopyalanmaz.',
+  'Read from Flux Chat; nothing is copied to CRM.' => 'Flux Chat\'ten okunur, CRM\'e hiçbir şey kopyalanmaz.',
  ),
 );
