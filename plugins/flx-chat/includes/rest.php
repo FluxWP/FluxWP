@@ -69,6 +69,7 @@ function flxc_register_rest() {
 		array( '/replies/(?P<id>\d+)', 'DELETE', 'flxc_rest_delete_reply', $use ),
 		array( '/replies/(?P<id>\d+)/use', 'POST', 'flxc_rest_use_reply', $use ),
 		array( '/admin/connections/(?P<conn>[a-z0-9]+)/test', 'POST', 'flxc_rest_conn_test', $mng ),
+		array( '/admin/connections/(?P<conn>[a-z0-9]+)/status', 'POST', 'flxc_rest_conn_status', $mng ),
 		array( '/admin/connections/(?P<conn>[a-z0-9]+)/webhook', 'POST', 'flxc_rest_conn_webhook', $mng ),
 		array( '/admin/connections/(?P<conn>[a-z0-9]+)/qr', 'POST', 'flxc_rest_conn_qr', $mng ),
 		array( '/admin/connections/(?P<conn>[a-z0-9]+)/import', 'POST', 'flxc_rest_conn_import', $mng ),
@@ -546,6 +547,19 @@ function flxc_rest_conn_test( WP_REST_Request $req ) {
 		'webhook_url' => $url ? preg_replace( '/([?&]t=)[^&]+/', '$1•••', $url ) : '',
 		'version'     => $st['ok'] ? flxc_evo_version( $c['id'], true ) : '',
 	);
+}
+
+/** Hafif durum yoklaması: ayarlar açılınca nokta kendiliğinden güncellensin (test düğmesine basmadan). */
+function flxc_rest_conn_status( WP_REST_Request $req ) {
+	$c = flxc_rest_conn_or_error( $req['conn'] );
+	if ( is_wp_error( $c ) ) {
+		return $c;
+	}
+	$st = flxc_evo_connection_state( $c['id'] );
+	if ( $st['state'] ) {
+		flxc_set_connection_state( $c['id'], $st['state'] );
+	}
+	return array( 'ok' => $st['ok'], 'state' => flxc_connection_effective_state( $c['id'] ) );
 }
 
 function flxc_rest_conn_webhook( WP_REST_Request $req ) {

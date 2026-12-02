@@ -117,6 +117,17 @@
 		});
 	}
 
+	/* Açılışta her kayıtlı hattın durumunu arka planda yokla (test düğmesine basmaya gerek yok). */
+	if (conns) {
+		conns.querySelectorAll('.flxcs-conn[data-conn]').forEach(function (row) {
+			var st = row.querySelector('.flxcs-state');
+			if (!st || !row.dataset.conn) return;
+			api('admin/connections/' + row.dataset.conn + '/status').then(function (r) {
+				if (r && r.state) st.className = 'flxcs-state flxcs-state-' + r.state;
+			}).catch(function () {});
+		});
+	}
+
 	/* Etiketler */
 	var labels = document.getElementById('flxcs-labels');
 	var ltpl = document.getElementById('flxcs-label-tpl');

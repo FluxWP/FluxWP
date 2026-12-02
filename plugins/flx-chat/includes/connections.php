@@ -321,6 +321,23 @@ function flxc_connection_state( $id ) {
 	return is_array( $all ) && isset( $all[ $id ] ) ? $all[ $id ] : array( 'state' => '', 'at' => 0 );
 }
 
+/**
+ * Gösterilecek durum: kayıtlı durum + son webhook. Son 10 dk'da webhook geldiyse (ve ondan sonra
+ * "kapandı" bildirimi yoksa) hat bağlı sayılır; "bağlanıyor"/boş durumda turuncu kalmaz.
+ */
+function flxc_connection_effective_state( $id ) {
+	$st    = flxc_connection_state( $id );
+	$state = (string) $st['state'];
+	$last  = (int) get_option( 'flxc_last_webhook_' . $id );
+	if ( 'open' !== $state && $last && ( time() - $last ) < 600 ) {
+		$closed = in_array( $state, array( 'close', 'closed' ), true ) && (int) $st['at'] > $last;
+		if ( ! $closed ) {
+			return 'open';
+		}
+	}
+	return $state;
+}
+
 function flxc_set_connection_state( $id, $state ) {
 	$all = get_option( 'flxc_conn_state', array() );
 	$all = is_array( $all ) ? $all : array();
@@ -341,7 +358,7 @@ function flxc_connections_for_js() {
 			'id'    => $c['id'],
 			'label' => $c['label'],
 			'color' => $c['color'],
-			'state' => $st['state'],
+			'state' => flxc_connection_effective_state( $c['id'] ),
 			'at'    => (int) $st['at'],
 		);
 	}

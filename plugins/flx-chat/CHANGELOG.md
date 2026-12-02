@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.71.1
+- **WhatsApp hat durumu otomatik algılanır**: Ayarlar › Bağlantılar'da hattın yanındaki nokta, "Bağlantıyı test et"e basılana kadar turuncu (bağlanıyor) kalıyordu. Artık sayfa açılınca her hat için Evolution durumu arka planda yoklanır ve nokta güncellenir; ilk çizimde PHP'den bilinen son durum hazır basılır. Son 10 dakikada webhook geldiyse (ve sonrasında "kapandı" bildirimi yoksa) hat bağlı sayılır. Sohbet ekranındaki hat durumu da aynı kuralı kullanır.
+
 ## 1.71.0
 - **Personel veri sorguları, token dostu (Aşama 1)**: Personel asistana "kaç kurbanım ödenmedi", "Afrika'daki hisseler", "Ali'nin carisi", "bu numaralar bağış yapmış mı" gibi sorular sorabilir. Yeni `staff_query` aracı kayıtları **sunucuda** süzer, sayar ve gruplar (bağış / hisse (kimin adına, pano aşaması, uygulama yeri) / cari); modele yalnız sayı, toplam, grup özeti ve en çok 5 önizleme satırı (telefon maskeli) döner. Sonuç kümesi sohbet durumunda `R1, R2…` tutamacıyla kalır (satırlar değil süzgeç; her kullanımda taze).
 - **Excel / CSV ile eşleştirme**: `staff_file_read` personelin attığı .xlsx / .csv dosyasının yalnız başlıklarını, satır sayısını ve 2 örnek satırı okur (`F1`); telefon sütunu tahmin edilir. `staff_query match_file=F1` listedeki numara / adları bağışçı ya da kimin adına ile eşleştirir; `not_in` "listeden kim bağış yapmamış" cevabını verir. Mesajda yazılan numara / ad listesi `match` ile verilir. Test sohbetine eklenen Excel de okunur.
