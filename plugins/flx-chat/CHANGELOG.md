@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.77.0
+- Flux Mail 1.28.0'daki **WhatsApp · GOWA** bağlantısı Çağrı Merkezi'nde Evolution gibi kullanılır; ayarlardaki bağlantı listesinde "GOWA" olarak görünür.
+
 ## 1.76.0
 - Flux Mail 1.27.0'daki **WhatsApp · OpenWA** bağlantısı Çağrı Merkezi'nde Evolution gibi kullanılır (gelen mesaj, gönderim, gruplar, son sohbetleri içe alma); ayarlardaki bağlantı listesinde "OpenWA" olarak görünür.
 

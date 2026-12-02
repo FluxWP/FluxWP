@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.0
+- **Yeni WhatsApp sağlayıcısı: GOWA** (Ahmet): Bağlantılar'da **WhatsApp · GOWA** türü. MIT lisanslı, tarayıcısız, hafif [GOWA](https://github.com/aldinokemal/go-whatsapp-web-multidevice) sunucusu (whatsmeow) docker-wordpress `images/gowa` yığınıyla kurulur; OpenWA ile aynı Flux WhatsApp köprüsü Evolution v2 konuştuğu için Evolution / Flux WPAPI / OpenWA ile aynı özellikler çalışır. Ek olarak tüm gruplar üyeleriyle tek çağrıda gelir, kişilerin yazıyor / çevrimiçi bilgisi gelir. Tek GOWA birden çok numarayı taşır.
+- Alanlar Flux WPAPI ile aynı (adres, API anahtarı, instance).
+
 ## 1.27.0
 - **Yeni WhatsApp sağlayıcısı: OpenWA** (Ahmet): Bağlantılar'da **WhatsApp · OpenWA** türü. MIT lisanslı, lisans anahtarı istemeyen [OpenWA](https://github.com/rmyndharis/OpenWA) sunucusunun önüne docker-wordpress `images/openwa` köprüsü (flx-openwa) konur; köprü Evolution v2 uçlarını konuştuğu için Evolution / Flux WPAPI ile aynı özellikler çalışır: metin, medya, ses, tepki, düzenleme, silme, okundu, yazıyor, numara kontrolü, QR ve eşleştirme kodu, webhook, son sohbetleri içe alma, gruplar. Evolution donarsa yedek sağlayıcı.
 - Alanlar Flux WPAPI ile aynı (adres, API anahtarı, instance); "yazıyor" ve toplu gönderim aralığı ayarları da geçerli.

@@ -44,7 +44,7 @@ function flxi_wa_guard_fields() {
 add_filter(
 	'flxi_connection_types',
 	function ( $types ) {
-		foreach ( array( 'evolution', 'flxwpapi', 'openwa' ) as $k ) {
+		foreach ( array( 'evolution', 'flxwpapi', 'openwa', 'gowa' ) as $k ) {
 			if ( empty( $types[ $k ]['fields'] ) ) {
 				continue;
 			}
