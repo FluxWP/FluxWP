@@ -3669,5 +3669,9 @@ return array(
   'Phone numbers are masked. Full lists are filled in by the server and sent as a report.' => 'Telefon numaraları maskelenir. Tam listeyi sunucu doldurur ve rapor olarak gönderir.',
   'Most rows in one query' => 'Bir sorguda en çok satır',
   'Staff see only donations they referred; managers with the report permission see all.' => 'Personel yalnız referansı olduğu bağışları görür; rapor yetkisi olan yönetici hepsini görür.',
+  'name not given yet' => 'ad soyad bekleniyor',
+  'Reference' => 'Referans',
+  'Payer and reference from contact cards' => 'Kişi kartından ödeyecek kişi ve referans',
+  '"On behalf of" is free text' => '"Kimin adına" serbest metin',
  ),
 );
