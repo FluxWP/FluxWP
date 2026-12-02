@@ -493,7 +493,7 @@ final class FLXAI_Settings_Service {
 		$res = FLXAI_Cast::arr( $res );
 		$png = FLXAI_Cast::str( $res['data'] ?? '' );
 		if ( 'utilities' === $kind && ! empty( $res['ms'] ) ) {
-			return new FLXAI_Test_Result( '', (int) $res['ms'], 'Flux Utilities', 'data:image/png;base64,' . base64_encode( $png ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+			return new FLXAI_Test_Result( '', FLXAI_Cast::int( $res['ms'] ), 'Flux Utilities', 'data:image/png;base64,' . base64_encode( $png ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 		}
 		return new FLXAI_Test_Result( '', (int) ( ( microtime( true ) - $t ) * 1000 ), FLXAI_Cast::str( $res['via'] ?? '' ), 'data:image/png;base64,' . base64_encode( $png ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
