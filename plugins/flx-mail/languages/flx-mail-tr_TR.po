@@ -3184,6 +3184,7 @@ msgstr "Sunucu deneniyor…"
 
 msgid "Server and key work. Accounts on the server: %d."
 msgstr "Sunucu ve anahtar çalışıyor. Sunucudaki hesap sayısı: %d."
+<<<<<<< HEAD
 
 msgid "Provider settings"
 msgstr "Sağlayıcı ayarları"
@@ -3295,3 +3296,5 @@ msgstr "Önce bir WhatsApp hesabı bağlayın (\"Bağlan\"a basın)."
 
 msgid "Enter the webhook URL or turn the webhook off."
 msgstr "Webhook adresini girin ya da webhook'u kapatın."
+=======
+>>>>>>> 41981dd020ac3c1cd27eb9be2b523588f6a39065
