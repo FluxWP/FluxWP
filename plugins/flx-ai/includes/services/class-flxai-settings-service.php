@@ -443,6 +443,7 @@ final class FLXAI_Settings_Service {
 	 * Draws a sample image with the visual renderer. The address, user and password may be the ones in the
 	 * form and not saved yet; an empty password falls back to the saved one. The password is never returned.
 	 *
+	 * @param array<string,int> $size width, height, scale (Flux Utilities).
 	 * @return FLXAI_Test_Result|WP_Error
 	 */
 	public static function test_render( string $url, string $user, string $pass, string $kind = 'gotenberg', array $size = array() ) {
@@ -453,17 +454,17 @@ final class FLXAI_Settings_Service {
 		$t    = microtime( true );
 		if ( 'utilities' === $kind ) {
 			// Panelde yazılan ölçülerle: genişlik değişince satırların nasıl kaydığı örnekte görünür.
-			$d   = flxai_render_defaults();
-			$w   = max( 240, min( 2400, (int) ( $size['width'] ?? $d['width'] ) ) );
-			$h   = max( 0, min( 8000, (int) ( $size['height'] ?? $d['height'] ) ) );
+			$d   = FLXAI_Cast::arr( flxai_render_defaults() );
+			$w   = max( 240, min( 2400, FLXAI_Cast::int( $size['width'] ?? $d['width'] ?? 720, 720 ) ) );
+			$h   = max( 0, min( 8000, FLXAI_Cast::int( $size['height'] ?? $d['height'] ?? 0 ) ) );
 			$res = '' === $url
 				? new WP_Error( 'flxai_render_unavailable', __( 'Enter the Flux Utilities address first.', 'flx-ai' ) )
 				: flxai_render_png(
-					flxai_utilities_sample(),
+					FLXAI_Cast::str( flxai_utilities_sample() ),
 					array(
 						'width'  => $w,
 						'height' => $h,
-						'scale'  => max( 1, min( 3, (int) ( $size['scale'] ?? $d['scale'] ) ) ),
+						'scale'  => max( 1, min( 3, FLXAI_Cast::int( $size['scale'] ?? $d['scale'] ?? 2, 2 ) ) ),
 						'conf'   => array(
 							'url' => $url,
 							'key' => $pass,

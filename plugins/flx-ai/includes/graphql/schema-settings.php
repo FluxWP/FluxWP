@@ -515,8 +515,8 @@ flx_gql_mutation(
 			$kind = 'utilities' === flx_gql_str( $input['kind'] ?? '' ) ? 'utilities' : 'gotenberg';
 			$size = array();
 			foreach ( array( 'width', 'height', 'scale' ) as $k ) {
-				if ( isset( $input[ $k ] ) && null !== $input[ $k ] ) {
-					$size[ $k ] = (int) $input[ $k ];
+				if ( isset( $input[ $k ] ) ) {
+					$size[ $k ] = FLXAI_Cast::int( $input[ $k ] );
 				}
 			}
 			$r = FLXAI_Settings_Service::test_render( flx_gql_str( $input['url'] ?? '' ), flx_gql_str( $input['user'] ?? '' ), '' !== $pass ? $pass : FLXAI_Cast::str( flxai_setting( 'utilities' === $kind ? 'key_utilities' : 'key_render', '' ) ), $kind, $size );
