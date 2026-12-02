@@ -13,7 +13,7 @@ final class FLXCRM_Settings_Service {
 	/**
 	 * Current settings with the source list and the AI state.
 	 *
-	 * @return array{chat_events: bool, ai_tools: bool, ai_write: bool, ai_destructive: bool, risk_threshold: int, active_days: int, base_currency: string, currency: string, sources: list<array{key: string, label: string, description: string, installed: bool, enabled: bool, has_role: bool, role: string}>, roles: list<array{key: string, label: string, color: string, builtin: bool}>, synced_at: int|null, scored_at: int|null}
+	 * @return array{ai_tools: bool, ai_write: bool, ai_destructive: bool, risk_threshold: int, active_days: int, base_currency: string, currency: string, sources: list<array{key: string, label: string, description: string, installed: bool, enabled: bool, has_role: bool, role: string}>, roles: list<array{key: string, label: string, color: string, builtin: bool}>, synced_at: int|null, scored_at: int|null}
 	 */
 	public static function get(): array {
 		$s       = FLXCRM_Val::arr( flxcrm_settings() );
@@ -38,7 +38,6 @@ final class FLXCRM_Settings_Service {
 		$synced = FLXCRM_Val::int( get_option( 'flxcrm_synced_at' ) );
 		$scored = FLXCRM_Val::int( get_option( 'flxcrm_scored_at' ) );
 		return array(
-			'chat_events'    => FLXCRM_Val::bool( $s['chat_events'] ?? 0 ),
 			'ai_tools'       => FLXCRM_Val::bool( $s['ai_tools'] ?? 0 ),
 			'ai_write'       => FLXCRM_Val::bool( $s['ai_write'] ?? 0 ),
 			'ai_destructive' => FLXCRM_Val::bool( $s['ai_destructive'] ?? 0 ),
@@ -56,13 +55,13 @@ final class FLXCRM_Settings_Service {
 	/**
 	 * Saves settings. Values you leave out stay as they are.
 	 *
-	 * @param array{chat_events?: bool|null, ai_tools?: bool|null, ai_write?: bool|null, ai_destructive?: bool|null, risk_threshold?: int|null, active_days?: int|null, base_currency?: string|null, sources?: list<array{key: string, enabled?: bool|null, role?: string|null}>|null, roles?: list<array{key: string, label?: string|null, color?: string|null, delete?: bool|null}>|null, new_role?: array{label: string, color?: string|null}|null} $in Changes.
+	 * @param array{ai_tools?: bool|null, ai_write?: bool|null, ai_destructive?: bool|null, risk_threshold?: int|null, active_days?: int|null, base_currency?: string|null, sources?: list<array{key: string, enabled?: bool|null, role?: string|null}>|null, roles?: list<array{key: string, label?: string|null, color?: string|null, delete?: bool|null}>|null, new_role?: array{label: string, color?: string|null}|null} $in Changes.
 	 * @return true|WP_Error
 	 */
 	public static function save( array $in ) {
 		$known = FLXCRM_Val::arr( flxcrm_roles() );
 		$v     = array();
-		foreach ( array( 'chat_events', 'ai_tools', 'ai_write', 'ai_destructive' ) as $k ) {
+		foreach ( array( 'ai_tools', 'ai_write', 'ai_destructive' ) as $k ) {
 			if ( isset( $in[ $k ] ) ) {
 				$v[ $k ] = $in[ $k ] ? 1 : 0;
 			}

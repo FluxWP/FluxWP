@@ -1767,7 +1767,7 @@ flx_gql_type(
 	array(
 		'description' => __( 'Flux CRM settings.', 'flx-crm' ),
 		'fields'      => array(
-			'chatEvents'    => array( 'type' => 'Boolean!', 'description' => __( 'Chat messages appear on the timeline.', 'flx-crm' ) ),
+			'chatEvents'    => array( 'type' => 'Boolean!', 'description' => __( 'No longer used. Always false.', 'flx-crm' ), 'resolve' => static fn(): bool => false ),
 			'aiTools'       => array( 'type' => 'Boolean!', 'description' => __( 'Flux AI and MCP may read CRM data.', 'flx-crm' ) ),
 			'aiWrite'       => array( 'type' => 'Boolean!', 'description' => __( 'Flux AI and MCP may change CRM data.', 'flx-crm' ) ),
 			'aiDestructive' => array( 'type' => 'Boolean!', 'description' => __( 'Flux AI and MCP may delete (with confirmation).', 'flx-crm' ) ),
@@ -1849,6 +1849,57 @@ flx_gql_query(
 	)
 );
 
+flx_gql_type(
+	'FlxCrmChatCleanup',
+	array(
+		'description' => __( 'What the WhatsApp clean-up would remove from CRM.', 'flx-crm' ),
+		'fields'      => array(
+			'contacts'      => array( 'type' => 'Int!', 'description' => __( 'Contacts that exist only because of a WhatsApp chat.', 'flx-crm' ) ),
+			'messageEvents' => array( 'type' => 'Int!', 'description' => __( 'Copied WhatsApp messages on contact timelines.', 'flx-crm' ) ),
+			'names'         => array( 'type' => '[String!]!', 'description' => __( 'A few of those contacts, for the preview.', 'flx-crm' ) ),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxCrmChatCleanupResult',
+	array(
+		'description' => __( 'One batch of the WhatsApp clean-up.', 'flx-crm' ),
+		'fields'      => array(
+			'contactsDeleted' => array( 'type' => 'Int!', 'description' => __( 'Contacts deleted in this batch.', 'flx-crm' ) ),
+			'eventsDeleted'   => array( 'type' => 'Int!', 'description' => __( 'Timeline messages deleted in this batch.', 'flx-crm' ) ),
+			'left'            => array( 'type' => 'Int!', 'description' => __( 'Above zero: ask again to continue.', 'flx-crm' ) ),
+		),
+	)
+);
+
+flx_gql_query(
+	'flxCrmChatCleanup',
+	array(
+		'type'        => 'FlxCrmChatCleanup!',
+		'description' => __( 'Preview of the WhatsApp clean-up: contacts that exist only because of a WhatsApp chat and copied chat messages. Deletes nothing.', 'flx-crm' ),
+		'cap'         => flxcrm_gql_manage(),
+		'resolve'     => static fn(): array => flx_gql_arr( FLXCRM_Cleanup_Service::preview() ),
+	)
+);
+
+flx_gql_mutation(
+	'flxCrmChatCleanupRun',
+	array(
+		'description' => __( 'Deletes one batch of the WhatsApp clean-up. Chat messages in Flux Chat stay. Ask again while left is above zero.', 'flx-crm' ),
+		'cap'         => flxcrm_gql_manage(),
+		'input'       => array(
+			'contacts'      => array( 'type' => 'Boolean', 'description' => __( 'Delete the contacts that exist only because of a WhatsApp chat.', 'flx-crm' ) ),
+			'messageEvents' => array( 'type' => 'Boolean', 'description' => __( 'Delete the copied chat messages from timelines.', 'flx-crm' ) ),
+		),
+		'output'      => array( 'result' => array( 'type' => 'FlxCrmChatCleanupResult', 'description' => __( 'What this batch removed.', 'flx-crm' ) ) ),
+		'resolve'     => static function ( array $input ): array {
+			$input = flx_gql_arr( $input );
+			return array( 'result' => flx_gql_arr( FLXCRM_Cleanup_Service::run( ! empty( $input['contacts'] ), ! empty( $input['messageEvents'] ) ) ) );
+		},
+	)
+);
+
 flx_gql_query(
 	'flxCrmAi',
 	array(
@@ -1912,7 +1963,7 @@ flx_gql_mutation(
 		'description' => __( 'Saves the settings. Values you leave out stay as they are.', 'flx-crm' ),
 		'cap'         => flxcrm_gql_manage(),
 		'input'       => array(
-			'chatEvents'    => array( 'type' => 'Boolean', 'description' => __( 'Chat messages appear on the timeline.', 'flx-crm' ) ),
+			'chatEvents'    => array( 'type' => 'Boolean', 'description' => __( 'No longer used; ignored.', 'flx-crm' ) ),
 			'aiTools'       => array( 'type' => 'Boolean', 'description' => __( 'Flux AI and MCP may read CRM data.', 'flx-crm' ) ),
 			'aiWrite'       => array( 'type' => 'Boolean', 'description' => __( 'Flux AI and MCP may change CRM data.', 'flx-crm' ) ),
 			'aiDestructive' => array( 'type' => 'Boolean', 'description' => __( 'Flux AI and MCP may delete (with confirmation).', 'flx-crm' ) ),
@@ -1927,7 +1978,7 @@ flx_gql_mutation(
 		'resolve'     => static function ( array $input ) {
 			$input = flx_gql_arr( $input );
 			$in    = array();
-			foreach ( array( 'chatEvents' => 'chat_events', 'aiTools' => 'ai_tools', 'aiWrite' => 'ai_write', 'aiDestructive' => 'ai_destructive' ) as $from => $to ) {
+			foreach ( array( 'aiTools' => 'ai_tools', 'aiWrite' => 'ai_write', 'aiDestructive' => 'ai_destructive' ) as $from => $to ) {
 				if ( flxcrm_gql_has( $input, $from ) ) {
 					$in[ $to ] = (bool) $input[ $from ];
 				}

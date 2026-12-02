@@ -1,0 +1,12 @@
+mutation FlxCrmChatCleanupRun($input: FlxCrmChatCleanupRunInput!) {
+  flxCrmChatCleanupRun(input: $input) {
+    result {
+      contactsDeleted
+      eventsDeleted
+      left
+    }
+    errors {
+      ...FlxCrmUserError
+    }
+  }
+}

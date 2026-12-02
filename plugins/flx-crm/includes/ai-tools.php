@@ -953,7 +953,7 @@ function flxcrm_core_tools() {
 
 	$t['flxcrm_update_settings'] = array(
 		'title'       => __( 'Change CRM settings', 'flx-crm' ),
-		'description' => 'Changes CRM settings. Only the given keys change. Sources on/off: src_donate, src_commerce, src_chat, src_forms, src_users, src_mail (0|1). Role given to new contacts per source: role_donate, role_commerce, role_forms, role_chat, role_users (role key or ""). risk_threshold (10–100), active_days (7–730), base_currency (3 letters or ""), chat_events (0|1). roles: { key: { label, color, delete } } to rename/recolor roles, add custom roles or delete custom ones (builtin roles cannot be deleted). AI/MCP permissions cannot be changed with this tool.',
+		'description' => 'Changes CRM settings. Only the given keys change. Sources on/off: src_donate, src_commerce, src_chat, src_forms, src_users, src_mail (0|1). Role given to new contacts per source: role_donate, role_commerce, role_forms, role_chat, role_users (role key or ""). risk_threshold (10–100), active_days (7–730), base_currency (3 letters or ""). roles: { key: { label, color, delete } } to rename/recolor roles, add custom roles or delete custom ones (builtin roles cannot be deleted). AI/MCP permissions cannot be changed with this tool.',
 		'kind'        => 'write',
 		'cap'         => 'manage_options',
 		'schema'      => array(
@@ -973,7 +973,6 @@ function flxcrm_core_tools() {
 				'risk_threshold' => array( 'type' => 'integer' ),
 				'active_days'    => array( 'type' => 'integer' ),
 				'base_currency'  => array( 'type' => 'string' ),
-				'chat_events'    => array( 'type' => 'integer' ),
 				'roles'          => array( 'type' => 'object', 'additionalProperties' => array( 'type' => 'object' ) ),
 			),
 		),
@@ -1398,7 +1397,7 @@ function flxcrm_tool_message( array $a ) {
 function flxcrm_apply_settings( array $in ) {
 	$v     = array();
 	$known = flxcrm_roles();
-	$flags = array( 'chat_events' );
+	$flags = array();
 	foreach ( array_keys( flxcrm_registered_sources() ) as $sk ) {
 		$flags[] = 'src_' . $sk;
 	}
