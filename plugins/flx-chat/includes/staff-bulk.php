@@ -91,7 +91,7 @@ function flxc_bulk_sample( array &$ctx ) {
 /**
  * Dosyayı satırlara çevirir ve denetler.
  *
- * @return array|WP_Error { rows: [ {name,key,text,src} ], errors: string[], warnings: string[] }
+ * @return array{rows:array<int,array{name:string,key:string,text:string,src:int}>,errors:string[],warnings:string[]}
  */
 function flxc_bulk_parse( array $p ) {
 	$head = array_map( 'flxc_sq_name_key', (array) $p['header'] );
