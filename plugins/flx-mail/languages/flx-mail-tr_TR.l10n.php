@@ -1908,7 +1908,6 @@ return array(
   'Link with a code instead (phone number)' => 'Kodla bağlan (telefon numarası)',
   'Testing the server…' => 'Sunucu deneniyor…',
   'Server and key work. Accounts on the server: %d.' => 'Sunucu ve anahtar çalışıyor. Sunucudaki hesap sayısı: %d.',
-<<<<<<< HEAD
   'Provider settings' => 'Sağlayıcı ayarları',
   'Instance settings' => 'Instance ayarları',
   'This server does not expose instance settings; they cannot be changed from here.' => 'Bu sunucu instance ayarlarını açmıyor; buradan değiştirilemez.',
@@ -1946,7 +1945,5 @@ return array(
   'Past chats imported.' => 'Geçmiş sohbetler aktarıldı.',
   'Link a WhatsApp account first (press "Connect").' => 'Önce bir WhatsApp hesabı bağlayın ("Bağlan"a basın).',
   'Enter the webhook URL or turn the webhook off.' => 'Webhook adresini girin ya da webhook\'u kapatın.',
-=======
->>>>>>> 41981dd020ac3c1cd27eb9be2b523588f6a39065
  ),
 );

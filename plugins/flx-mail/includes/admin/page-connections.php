@@ -228,12 +228,9 @@ function flxi_connection_row( array $c, array $types, array $tests ) {
 	if ( $evo ) {
 		echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '"' . ( $no_inst ? ' data-wa-pick="1"' : '' ) . '>' . esc_html__( 'Status / reconnect (QR)', 'flx-mail' ) . '</button>';
 		echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '" data-wa-pick="1">' . esc_html__( 'Change account (server list / new)', 'flx-mail' ) . '</button>';
-<<<<<<< HEAD
 		if ( ! $no_inst ) {
 			echo '<button type="button" class="button-link" data-wa-provider="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '">' . esc_html__( 'Provider settings', 'flx-mail' ) . '</button>';
 		}
-=======
->>>>>>> 41981dd020ac3c1cd27eb9be2b523588f6a39065
 		echo '<button type="button" class="button-link" data-wa-restart="' . (int) $c['id'] . '">' . esc_html__( 'Restart', 'flx-mail' ) . '</button>';
 		echo '<button type="button" class="button-link" data-wa-logout="' . (int) $c['id'] . '">' . esc_html__( 'Log the number out', 'flx-mail' ) . '</button>';
 		if ( 'flxwpapi' === $c['type'] ) {
