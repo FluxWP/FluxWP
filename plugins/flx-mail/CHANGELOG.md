@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.32.0
+- **Ortak sağlayıcı ayarları paneli** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA): bağlantının ⋯ menüsünde **Sağlayıcı ayarları**. Instance ayarları (çağrıyı reddet + mesaj, grupları yok say, hep çevrimiçi, mesajları okundu yap, durumları gör, tüm geçmişi eşitle), webhook (etkin, URL, olaya göre adres, medya base64, olay listesi + Hepsini işaretle / kaldır) ve **Geçmiş sohbetleri aktar** (Flux Chat kuruluysa). Sağlayıcının desteklemediği alan pasif ve "Bu sağlayıcıda desteklenmiyor" yazar.
+- OpenWA / GOWA için köprü 0.4.0 (docker-wordpress) gerekir; yoksa panel "bu sunucu instance ayarlarını açmıyor" der, webhook yine yönetilir.
+- REST: `GET/POST /flxi/v1/wa/{id}/provider`, `POST /flxi/v1/wa/{id}/import`.
+
 ## 1.31.0
 - **WhatsApp bağlantısında "Kişileri CRM'e aktar" anahtarı** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA, Cloud API): varsayılan KAPALI. Kapalıyken bu numaraya yazan ve rehberdeki kişiler Flux CRM'e kişi olarak girmez; CRM kişileri bağıştan, sertifikadan, formdan ve asistan kaydından oluşur. Test ya da kişisel telefon bağlanınca rehberi CRM'e akmaz. Okuyan: `flxi_wa_crm_import( $connection_id )` (Flux Chat 1.79.0, Flux CRM 0.14.0).
 

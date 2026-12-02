@@ -228,6 +228,9 @@ function flxi_connection_row( array $c, array $types, array $tests ) {
 	if ( $evo ) {
 		echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '"' . ( $no_inst ? ' data-wa-pick="1"' : '' ) . '>' . esc_html__( 'Status / reconnect (QR)', 'flx-mail' ) . '</button>';
 		echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '" data-wa-pick="1">' . esc_html__( 'Change account (server list / new)', 'flx-mail' ) . '</button>';
+		if ( ! $no_inst ) {
+			echo '<button type="button" class="button-link" data-wa-provider="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '">' . esc_html__( 'Provider settings', 'flx-mail' ) . '</button>';
+		}
 		echo '<button type="button" class="button-link" data-wa-restart="' . (int) $c['id'] . '">' . esc_html__( 'Restart', 'flx-mail' ) . '</button>';
 		echo '<button type="button" class="button-link" data-wa-logout="' . (int) $c['id'] . '">' . esc_html__( 'Log the number out', 'flx-mail' ) . '</button>';
 		if ( 'flxwpapi' === $c['type'] ) {
@@ -379,6 +382,7 @@ function flxi_wa_dialogs() {
 	flxi_wacloud_limits_note();
 	echo '</div></dialog>';
 	echo '<dialog class="flxi-dialog flxi-wa-dialog flxi-test-dialog" id="flxi-test-dialog" aria-labelledby="flxi-test-title"><div class="flxi-dialog__head"><h2 id="flxi-test-title"></h2>' . $close . '</div><div class="flxi-wa flxi-test" data-test-body></div></dialog>'; // phpcs:ignore
+	echo '<dialog class="flxi-dialog flxi-wa-dialog flxi-prov-dialog" id="flxi-prov" aria-labelledby="flxi-prov-title"><div class="flxi-dialog__head"><h2 id="flxi-prov-title"></h2>' . $close . '</div><div class="flxi-wa" data-prov-body></div></dialog>'; // phpcs:ignore
 	echo '<dialog class="flxi-dialog flxi-wa-dialog" id="flxi-wa-server" aria-labelledby="flxi-wa-server-title"><div class="flxi-dialog__head"><h2 id="flxi-wa-server-title">' . esc_html__( 'Flux WPAPI server', 'flx-mail' ) . '</h2>' . $close . '</div><div class="flxi-wa" data-ws-body></div></dialog>'; // phpcs:ignore
 }
 
