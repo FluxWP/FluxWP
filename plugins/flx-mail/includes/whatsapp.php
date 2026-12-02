@@ -475,7 +475,7 @@ function flxi_wa_server_test( WP_REST_Request $r ) {
 		return array( 'ok' => false, 'error' => $ok->get_error_message() );
 	}
 	$list = flxi_evolution_request( $conf, '/instance/fetchInstances', null, 'GET' );
-	return array( 'ok' => true, 'accounts' => ( $list['ok'] && is_array( $list['json'] ) ) ? count( $list['json'] ) : 0 );
+	return array( 'ok' => true, 'accounts' => $list['ok'] ? count( (array) $list['json'] ) : 0 );
 }
 
 
