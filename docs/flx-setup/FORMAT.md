@@ -74,7 +74,7 @@ Her kayıt `key` ile idempotenttir: ikinci uygulamada kopya oluşmaz, mevcut kay
 | `keep` | "Yalnız boşları doldur" modunda dolu değer, dokunulmaz |
 | `manual` | ön ayarın yazdığı değer sonradan panelden değiştirilmiş: **atlanır**, istenirse satır satır zorla |
 
-Motor her hedefe son yazdığı değerin hash'ini tutar; sitedeki değer farklıysa elle değiştirilmiştir. İki ön ayar aynı hedefi yazarsa önizlemede çakışma görünür, son uygulanan kazanır.
+Motor her hedefe son yazdığı değerin hash'ini tutar; sitedeki değer farklıysa elle değiştirilmiştir. İki ön ayar aynı hedefi yazarsa önizlemede çakışma görünür, son uygulanan kazanır ve hedefin sahibi olur; diğer ön ayarda o değer "elle değiştirilmiş" sayılmaz (başka ön ayarın yazdığı değer panelden değiştirilmiş değildir).
 
 **İlk kurulum**: boş sitede ön ayar eklentisi etkinleşince kendiliğinden uygulanır. İçerikli sitede panelde önizlenir; "Yalnız boşları doldur" mevcut değerlere dokunmaz.
 
