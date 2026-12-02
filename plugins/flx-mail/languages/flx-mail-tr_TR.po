@@ -3043,3 +3043,93 @@ msgstr "docker-wordpress OpenWA yığınındaki (Coolify) flx-openwa köprüsü.
 #: includes/providers/evolution.php:64
 msgid "The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify; the instance is the name you give this number (created on \"Connect\" if it does not exist)."
 msgstr "docker-wordpress GOWA yığınındaki (Coolify) Flux WhatsApp köprüsü. Adres köprünün alan adıdır, örn. https://wa.example.com; API anahtarı Coolify'daki SERVICE_PASSWORD_64_FLXGOWA değeridir; instance bu numaraya verdiğiniz addır (\"Bağlan\" deyince yoksa oluşturulur)."
+
+msgid "The Evolution API on your own server. The address is e.g. https://wa.yourdomain.com; the API key is the global AUTHENTICATION_API_KEY. The address and key are tested on save; then \"Connect\" creates the number on the server or links an existing one."
+msgstr "Kendi sunucunuzdaki Evolution API. Adres örn. https://wa.alanadiniz.com; API anahtarı genel AUTHENTICATION_API_KEY. Adres ve anahtar kaydederken denenir; sonra \"Bağlan\" numarayı sunucuda oluşturur ya da var olan bir hesaba bağlar."
+
+msgid "Optional. Leave it empty: on \"Connect\" you pick an account on the server or a new one is created."
+msgstr "İsteğe bağlı. Boş bırakın: \"Bağlan\"da sunucudaki bir hesabı seçersiniz ya da yeni hesap oluşturulur."
+
+msgid "The Flux WPAPI bridge installed as a Node.js app on Hostinger. The address is e.g. https://wa.example.com; the API key is the bridge panel's general API key. Then \"Connect\" creates the number on the server or links an existing one."
+msgstr "Hostinger'da Node.js uygulaması olarak kurulan Flux WPAPI köprüsü. Adres örn. https://wa.example.com; API anahtarı köprü panelindeki genel API anahtarı. Sonra \"Bağlan\" numarayı sunucuda oluşturur ya da var olan bir hesaba bağlar."
+
+msgid "WhatsApp · OpenWA"
+msgstr "WhatsApp · OpenWA"
+
+msgid "The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify. Then \"Connect\" creates the number on the server or links an existing one."
+msgstr "docker-wordpress OpenWA yığınındaki (Coolify) flx-openwa köprüsü. Adres köprünün alan adıdır, örn. https://wa.example.com; API anahtarı Coolify'daki SERVICE_PASSWORD_64_FLXOPENWA. Sonra \"Bağlan\" numarayı sunucuda oluşturur ya da var olan bir hesaba bağlar."
+
+msgid "WhatsApp · GOWA"
+msgstr "WhatsApp · GOWA"
+
+msgid "The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify. Then \"Connect\" creates the number on the server or links an existing one."
+msgstr "docker-wordpress GOWA yığınındaki (Coolify) Flux WhatsApp köprüsü. Adres köprünün alan adıdır, örn. https://wa.example.com; API anahtarı Coolify'daki SERVICE_PASSWORD_64_FLXGOWA. Sonra \"Bağlan\" numarayı sunucuda oluşturur ya da var olan bir hesaba bağlar."
+
+msgid "No WhatsApp account is linked to this connection yet. Press \"Connect\" under Connections."
+msgstr "Bu bağlantıya henüz WhatsApp hesabı bağlanmadı. Bağlantılar'da \"Bağlan\"a basın."
+
+msgid "API key was not accepted. Without an instance name, enter the server's global API key."
+msgstr "API anahtarı kabul edilmedi. Instance adı girmeden kullanmak için sunucunun genel API anahtarını girin."
+
+msgid "The server and key work, but no account is linked yet. Press \"Connect\"."
+msgstr "Sunucu ve anahtar çalışıyor ama henüz hesap bağlanmadı. \"Bağlan\"a basın."
+
+msgid "Account name: letters, digits, dot, dash and underscore only (max 64)."
+msgstr "Hesap adı: yalnız harf, rakam, nokta, tire ve alt çizgi (en çok 64)."
+
+msgid "Another connection on this site already uses this account."
+msgstr "Bu hesabı sitedeki başka bir bağlantı kullanıyor."
+
+msgid "When adding a second number to the same server, the address and API key aren't entered again; press \"Connect\" and create or pick the account."
+msgstr "Aynı sunucuya ikinci numara eklerken adres ve API anahtarı yeniden girilmez; \"Bağlan\"a basıp hesabı oluşturun ya da seçin."
+
+msgid "no account yet"
+msgstr "henüz hesap yok"
+
+msgid "Change account (server list / new)"
+msgstr "Hesabı değiştir (sunucudaki liste / yeni)"
+
+msgid "Server test failed, not saved: %s"
+msgstr "Sunucu testi başarısız, kaydedilmedi: %s"
+
+msgid "Server test passed, connection saved. Now pick or create the WhatsApp account and scan the QR."
+msgstr "Sunucu testi geçti, bağlantı kaydedildi. Şimdi WhatsApp hesabını seçin ya da oluşturun ve QR'ı okutun."
+
+msgid "No account yet"
+msgstr "Henüz hesap yok"
+
+msgid "Which WhatsApp account on the server should this connection use?"
+msgstr "Bu bağlantı sunucudaki hangi WhatsApp hesabını kullansın?"
+
+msgid "New account"
+msgstr "Yeni hesap"
+
+msgid "Account name (optional)"
+msgstr "Hesap adı (isteğe bağlı)"
+
+msgid "created automatically"
+msgstr "otomatik oluşturulur"
+
+msgid "Phone number (optional, links with a code instead of QR)"
+msgstr "Telefon numarası (isteğe bağlı; QR yerine kodla eşleşir)"
+
+msgid "Create and connect"
+msgstr "Oluştur ve bağlan"
+
+msgid "used by another connection"
+msgstr "başka bağlantı kullanıyor"
+
+msgid "current"
+msgstr "şu anki"
+
+msgid "No accounts on the server yet. Create a new one below."
+msgstr "Sunucuda henüz hesap yok. Aşağıdan yeni hesap oluşturun."
+
+msgid "Add every account on the server here and keep them in sync"
+msgstr "Sunucudaki tüm hesapları buraya ekle ve eşit tut"
+
+msgid "New numbers opened on the server appear here by themselves. Turn it off if this server is shared with other sites."
+msgstr "Sunucuda açılan yeni numaralar buraya kendiliğinden gelir. Sunucu başka sitelerle paylaşılıyorsa kapatın."
+
+msgid "Server test passed. Accounts added from the server: %d."
+msgstr "Sunucu testi geçti. Sunucudan eklenen hesap: %d."

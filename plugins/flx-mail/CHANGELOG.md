@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.29.0
+- **WhatsApp'ta instance adı artık zorunlu değil** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA): bağlantı yalnız adres + genel API anahtarıyla eklenir. Kaydederken sunucu ve anahtar denenir; çalışmıyorsa kaydedilmez ve hata yazılır.
+- **Sunucudaki hesaplar kendiliğinden gelir**: kayıttan sonra sunucudaki tüm hesaplar (instance) bağlantı olarak eklenir, hesabı olmayan bağlantıya ilk boştaki hesap bağlanır. Bağlantılar açılınca (10 dk'da bir) ve saatte bir yeniden eşitlenir: sunucuda yeni açılan numara listeye gelir, sunucudan silinen "Sunucuda yok" görünür. Elle silinen bağlantı geri eklenmez. Sunucu başka sitelerle paylaşılıyorsa bağlantıdaki "Sunucudaki tüm hesapları ekle" kapatılır.
+- **Bağlan penceresinde hesap seçimi**: hesabı olmayan bağlantıda "Bağlan" önce sunucudaki hesapları listeler (kullan) ve **Yeni hesap** oluşturur (ad isteğe bağlı, boşsa siteden otomatik; numara girilirse QR yerine eşleştirme kodu). Menüde "Hesabı değiştir" var. Panele girmeden numara açılır, bağlanır.
+- Hesabı olmayan bağlantıdan gönderim "önce Bağlan" hatasıyla durur; Test aynı şeyi söyler.
+
 ## 1.28.0
 - **Yeni WhatsApp sağlayıcısı: GOWA** (Ahmet): Bağlantılar'da **WhatsApp · GOWA** türü. MIT lisanslı, tarayıcısız, hafif [GOWA](https://github.com/aldinokemal/go-whatsapp-web-multidevice) sunucusu (whatsmeow) docker-wordpress `images/gowa` yığınıyla kurulur; OpenWA ile aynı Flux WhatsApp köprüsü Evolution v2 konuştuğu için Evolution / Flux WPAPI / OpenWA ile aynı özellikler çalışır. Ek olarak tüm gruplar üyeleriyle tek çağrıda gelir, kişilerin yazıyor / çevrimiçi bilgisi gelir. Tek GOWA birden çok numarayı taşır.
 - Alanlar Flux WPAPI ile aynı (adres, API anahtarı, instance).

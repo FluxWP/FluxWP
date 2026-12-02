@@ -5988,3 +5988,24 @@ msgstr ""
 
 msgid "%1$s recorded the proxy of donation #%2$d."
 msgstr ""
+
+msgid "the number was logged out on the phone. Scan the QR again."
+msgstr ""
+
+msgid "the account was deleted on the server. Create it again and scan the QR."
+msgstr ""
+
+msgid "waiting for a QR scan; messages are not sent or received."
+msgstr ""
+
+msgid "the connection dropped and an automatic restart did not fix it. Check the server and reconnect."
+msgstr ""
+
+msgid "WhatsApp line problem"
+msgstr ""
+
+msgid "%1$s: %2$s (%3$s)"
+msgstr ""
+
+msgid "Reconnect"
+msgstr ""

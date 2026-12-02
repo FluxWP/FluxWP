@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.78.0
+- **Hat sağlığı webhook'tan** (Ahmet): Evolution / Flux WPAPI / OpenWA / GOWA hattının kopması, telefondan çıkış yapılması, hesabın sunucudan silinmesi ve QR beklemesi webhook olaylarıyla (`CONNECTION_UPDATE` sebebiyle, `QRCODE_UPDATED`, `LOGOUT_INSTANCE`, `REMOVE_INSTANCE`) anında tespit edilir; Flux Mail'deki hat durumu da güncellenir.
+- **Kendiliğinden toparlama**: çıkış dışındaki kopmada hat 45 sn sonra hâlâ kapalıysa bir kez yeniden başlatılır (10 dk'da en çok bir).
+- **Uyarı**: düzelmeyen sorun (çıkış, silinme, QR bekliyor, yeniden başlatmayla düzelmeyen kopma) 2 dk sonra wp-admin'in başında "WhatsApp hattında sorun" uyarısı olur; "Yeniden bağla" bağlantısı Flux Mail'de QR penceresini açar.
+- Yeni olaylar için daha önce kurulmuş webhook'lar güncellemeden sonra bir kez kendiliğinden yeniden kurulur.
+
 ## 1.77.0
 - Flux Mail 1.28.0'daki **WhatsApp · GOWA** bağlantısı Çağrı Merkezi'nde Evolution gibi kullanılır; ayarlardaki bağlantı listesinde "GOWA" olarak görünür.
 
