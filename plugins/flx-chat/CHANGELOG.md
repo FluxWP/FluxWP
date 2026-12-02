@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.73.0
+- **Dua düzenleme ayrı çağrıyla, metin korunur** (Ahmet): Kişi "duada kardeşlerini ve teyzelerini de belirt" deyince sohbet modeli duayı baştan yazıyordu. Yeni `edit_dua` aracı: `mode=add` isteği ayrı bir AI çağrısına kendi sistem talimatıyla (mevcut metni kelimesi kelimesine koru, yalnız eklemeyi uygun yere yedir, uydurma yok) mevcut dua + istek olarak gönderir. Sonuç denetlenir: eski metnin kelimelerinin en az %85'i yerinde olmalı ve metin kısalmamalı; değilse bir kez daha denenir, olmazsa kişiden net ekleme ya da tam metin istenir. `mode=replace`: kişinin / personelin yazdığı tam dua metni aynen kullanılır. Yeni özet sistemden gider. Talimat `flxc_bot_dua_edit_prompt` filtresiyle değiştirilebilir.
+- Düzenlenen ya da kendi yazılan dua, aynı tür ve niyette özet yeniden hazırlanınca (ör. referans eklenince) kaybolmaz; kayıt açılınca sonraki kayda taşınmaz. Personel özeti için son önizleme sohbet durumunda tutulur (`staff_preview`), `edit_dua` onu yeni duayla yeniden üretir.
+- PHPStan (legacy): referans kişi listesinde `array_filter` geri çağrısı ve dönüş tipi düzeltildi; davranış aynı.
+
 ## 1.72.0
 - **Referans kişi**: Personel (ya da bağışçı) kişi kartını veya ad + numarayı "bu da referans" diye gönderince asistan o kişiyi kayda **referans kişi** olarak ekler; "bunun adına mı kurban, iletişim kişisi mi?" diye sormaz. `set_order` ve `staff_create_donation` yeni `refs` (ad + numara) alır; onay özetinde "Referans: Ad Soyad (+90 …)" satırı görünür. Kayıt açılınca kişiler bağış meta'sına `ref_contacts` olarak yazılır, numaralı kişi Flux CRM'e eklenir (`flx_person_ensure`) ve bağış notunda da listelenir.
 - **Ödeyecek kişi (cari)**: Özette her zaman önce ad soyad, sonra numara. Kişi kartı "ödeyecek kişi bu" diye gelirse personel asistanı kartı bağışçı (cari) yapar, kimin adına değil. Ad bilinmiyorsa sohbetteki ad kullanılır, o da yoksa "ad soyad bekleniyor" yazar. Personel kişi vermeden yalnız tür yazarsa ("1 kurban nafile") asistan cari için özet hazırlayıp ödeyecek kişiyi ister (kendi bağışı akışına geçmez).
