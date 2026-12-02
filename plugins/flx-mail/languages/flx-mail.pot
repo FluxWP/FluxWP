@@ -2765,3 +2765,93 @@ msgstr ""
 #: includes/providers/evolution.php:64
 msgid "The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify; the instance is the name you give this number (created on \"Connect\" if it does not exist)."
 msgstr ""
+
+msgid "The Evolution API on your own server. The address is e.g. https://wa.yourdomain.com; the API key is the global AUTHENTICATION_API_KEY. The address and key are tested on save; then \"Connect\" creates the number on the server or links an existing one."
+msgstr ""
+
+msgid "Optional. Leave it empty: on \"Connect\" you pick an account on the server or a new one is created."
+msgstr ""
+
+msgid "The Flux WPAPI bridge installed as a Node.js app on Hostinger. The address is e.g. https://wa.example.com; the API key is the bridge panel's general API key. Then \"Connect\" creates the number on the server or links an existing one."
+msgstr ""
+
+msgid "WhatsApp · OpenWA"
+msgstr ""
+
+msgid "The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify. Then \"Connect\" creates the number on the server or links an existing one."
+msgstr ""
+
+msgid "WhatsApp · GOWA"
+msgstr ""
+
+msgid "The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify. Then \"Connect\" creates the number on the server or links an existing one."
+msgstr ""
+
+msgid "No WhatsApp account is linked to this connection yet. Press \"Connect\" under Connections."
+msgstr ""
+
+msgid "API key was not accepted. Without an instance name, enter the server's global API key."
+msgstr ""
+
+msgid "The server and key work, but no account is linked yet. Press \"Connect\"."
+msgstr ""
+
+msgid "Account name: letters, digits, dot, dash and underscore only (max 64)."
+msgstr ""
+
+msgid "Another connection on this site already uses this account."
+msgstr ""
+
+msgid "When adding a second number to the same server, the address and API key aren't entered again; press \"Connect\" and create or pick the account."
+msgstr ""
+
+msgid "no account yet"
+msgstr ""
+
+msgid "Change account (server list / new)"
+msgstr ""
+
+msgid "Server test failed, not saved: %s"
+msgstr ""
+
+msgid "Server test passed, connection saved. Now pick or create the WhatsApp account and scan the QR."
+msgstr ""
+
+msgid "No account yet"
+msgstr ""
+
+msgid "Which WhatsApp account on the server should this connection use?"
+msgstr ""
+
+msgid "New account"
+msgstr ""
+
+msgid "Account name (optional)"
+msgstr ""
+
+msgid "created automatically"
+msgstr ""
+
+msgid "Phone number (optional, links with a code instead of QR)"
+msgstr ""
+
+msgid "Create and connect"
+msgstr ""
+
+msgid "used by another connection"
+msgstr ""
+
+msgid "current"
+msgstr ""
+
+msgid "No accounts on the server yet. Create a new one below."
+msgstr ""
+
+msgid "Add every account on the server here and keep them in sync"
+msgstr ""
+
+msgid "New numbers opened on the server appear here by themselves. Turn it off if this server is shared with other sites."
+msgstr ""
+
+msgid "Server test passed. Accounts added from the server: %d."
+msgstr ""

@@ -13,11 +13,12 @@ add_filter(
 		$types['evolution'] = array(
 			'label'   => __( 'WhatsApp · Evolution API', 'flx-mail' ),
 			'channel' => 'whatsapp',
-			'help'    => __( 'The Evolution API on your own server. The address is e.g. https://wa.yourdomain.com; instance is the connection name in the Evolution panel; API key is the global AUTHENTICATION_API_KEY or the instance token.', 'flx-mail' ),
+			'help'    => __( 'The Evolution API on your own server. The address is e.g. https://wa.yourdomain.com; the API key is the global AUTHENTICATION_API_KEY. The address and key are tested on save; then "Connect" creates the number on the server or links an existing one.', 'flx-mail' ),
 			'fields'  => array(
 				array( 'key' => 'base_url', 'label' => __( 'API address', 'flx-mail' ), 'type' => 'url', 'required' => true, 'placeholder' => 'https://wa.ornek.com' ),
 				array( 'key' => 'api_key', 'label' => __( 'API key (apikey)', 'flx-mail' ), 'type' => 'password', 'required' => true ),
-				array( 'key' => 'instance', 'label' => __( 'Instance name', 'flx-mail' ), 'type' => 'text', 'required' => true ),
+				array( 'key' => 'instance', 'label' => __( 'Instance name', 'flx-mail' ), 'type' => 'text', 'help' => __( 'Optional. Leave it empty: on "Connect" you pick an account on the server or a new one is created.', 'flx-mail' ) ),
+				array( 'key' => 'sync_all', 'label' => __( 'Add every account on the server here and keep them in sync', 'flx-mail' ), 'type' => 'checkbox', 'default' => 1, 'help' => __( 'New numbers opened on the server appear here by themselves. Turn it off if this server is shared with other sites.', 'flx-mail' ) ),
 				array( 'key' => 'version', 'label' => __( 'API version', 'flx-mail' ), 'type' => 'select', 'default' => 'v2', 'options' => array( 'v2' => 'v2', 'v1' => 'v1' ) ),
 				array( 'key' => 'link_preview', 'label' => __( 'Show link preview', 'flx-mail' ), 'type' => 'checkbox', 'default' => 1 ),
 				array( 'key' => 'delay', 'label' => __( 'Delay between messages in bulk send (sec)', 'flx-mail' ), 'type' => 'number', 'default' => 4, 'help' => __( 'To avoid the number being blocked, messages are sent at intervals in bulk sends.', 'flx-mail' ) ),
@@ -31,7 +32,7 @@ add_filter(
 		$types['flxwpapi'] = array(
 			'label'   => __( 'WhatsApp · Flux WPAPI', 'flx-mail' ),
 			'channel' => 'whatsapp',
-			'help'    => __( 'The Flux WPAPI bridge installed as a Node.js app on Hostinger. The address is e.g. https://wa.example.com; the API key is the bridge panel\'s general API key; the instance is the name you give this number (created on "Connect" if it does not exist).', 'flx-mail' ),
+			'help'    => __( 'The Flux WPAPI bridge installed as a Node.js app on Hostinger. The address is e.g. https://wa.example.com; the API key is the bridge panel\'s general API key. Then "Connect" creates the number on the server or links an existing one.', 'flx-mail' ),
 			'fields'  => array_values(
 				array_filter(
 					$types['evolution']['fields'],
@@ -48,7 +49,7 @@ add_filter(
 		$types['openwa'] = array(
 			'label'   => __( 'WhatsApp · OpenWA', 'flx-mail' ),
 			'channel' => 'whatsapp',
-			'help'    => __( 'The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify; the instance is the name you give this number (created on "Connect" if it does not exist).', 'flx-mail' ),
+			'help'    => __( 'The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify. Then "Connect" creates the number on the server or links an existing one.', 'flx-mail' ),
 			'fields'  => $types['flxwpapi']['fields'],
 			'send'    => 'flxi_evolution_send',
 			'test'    => 'flxi_evolution_test',
@@ -58,7 +59,7 @@ add_filter(
 		$types['gowa'] = array(
 			'label'   => __( 'WhatsApp · GOWA', 'flx-mail' ),
 			'channel' => 'whatsapp',
-			'help'    => __( 'The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify; the instance is the name you give this number (created on "Connect" if it does not exist).', 'flx-mail' ),
+			'help'    => __( 'The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify. Then "Connect" creates the number on the server or links an existing one.', 'flx-mail' ),
 			'fields'  => $types['flxwpapi']['fields'],
 			'send'    => 'flxi_evolution_send',
 			'test'    => 'flxi_evolution_test',
@@ -85,6 +86,9 @@ function flxi_evolution_send( $config, $msg, $conn = array() ) {
 	if ( ! $phone ) {
 		/* translators: %s: telefon */
 		return array( 'ok' => false, 'error' => sprintf( __( 'Invalid phone: %s', 'flx-mail' ), $msg['recipient'] ), 'retry' => false );
+	}
+	if ( '' === (string) ( $config['instance'] ?? '' ) ) {
+		return array( 'ok' => false, 'error' => __( 'No WhatsApp account is linked to this connection yet. Press "Connect" under Connections.', 'flx-mail' ), 'retry' => false );
 	}
 	$instance = rawurlencode( (string) $config['instance'] );
 	$v1       = 'v1' === ( $config['version'] ?? 'v2' );
@@ -166,7 +170,35 @@ function flxi_evolution_send( $config, $msg, $conn = array() ) {
 	return array( 'ok' => true, 'external_id' => $external, 'response' => $resp );
 }
 
+/**
+ * Sunucu adresi ve API anahtarını dener (kayıtta). Genel anahtar instance listesini okur; instance token'ı
+ * yalnız kendi instance'ının durumunu okur, o da kabul edilir.
+ *
+ * @return true|WP_Error
+ */
+function flxi_evolution_check_server( $config ) {
+	$r = flxi_evolution_request( $config, '/instance/fetchInstances', null, 'GET' );
+	if ( $r['ok'] ) {
+		return true;
+	}
+	$inst = (string) ( $config['instance'] ?? '' );
+	if ( in_array( $r['code'], array( 401, 403 ), true ) && '' !== $inst ) {
+		$r2 = flxi_evolution_request( $config, '/instance/connectionState/' . rawurlencode( $inst ), null, 'GET' );
+		if ( $r2['ok'] || 404 === $r2['code'] ) {
+			return true;
+		}
+	}
+	if ( in_array( $r['code'], array( 401, 403 ), true ) && '' === $inst ) {
+		return new WP_Error( 'flxi_wa', __( 'API key was not accepted. Without an instance name, enter the server\'s global API key.', 'flx-mail' ) );
+	}
+	return new WP_Error( 'flxi_wa', function_exists( 'flxi_wa_error' ) ? flxi_wa_error( $r ) : 'HTTP ' . $r['code'] );
+}
+
 function flxi_evolution_test( $config, $to, $conn ) {
+	if ( '' === (string) ( $config['instance'] ?? '' ) ) {
+		$ok = flxi_evolution_check_server( $config );
+		return is_wp_error( $ok ) ? array( 'ok' => false, 'error' => $ok->get_error_message() ) : array( 'ok' => false, 'error' => __( 'The server and key work, but no account is linked yet. Press "Connect".', 'flx-mail' ) );
+	}
 	$r     = flxi_evolution_request( $config, '/instance/connectionState/' . rawurlencode( (string) $config['instance'] ), null, 'GET' );
 	$j     = is_array( $r['json'] ) ? $r['json'] : array();
 	$state = $j['instance']['state'] ?? ( $j['state'] ?? '' );

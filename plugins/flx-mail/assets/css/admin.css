@@ -359,6 +359,12 @@ html.flxa-dark .flxi-msgpv.is-sms .flxi-msgpv__bubble { background: #26262a; col
 .flxi-wa__pair { margin-top: 8px; }
 .flxi-wa__pair summary { cursor: pointer; color: var(--flxi-primary, #1f7a4a); font-weight: 600; }
 .flxi-wa__pairrow { display: flex; gap: 8px; margin: 10px 0 6px; }
+.flxi-wa__pick { text-align: left; }
+.flxi-wa__list { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 6px; }
+.flxi-wa__list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--flxi-border, #dcdcde); border-radius: 8px; }
+.flxi-wa__list li.flxi-muted { border-style: dashed; }
+.flxi-wa__new { border: 1px solid var(--flxi-border, #dcdcde); border-radius: 8px; padding: 10px 12px; margin: 0; }
+.flxi-wa__new legend { font-weight: 600; padding: 0 4px; }
 .flxi-wa__pairrow input { flex: 1 1 auto; min-width: 0; }
 .flxi-wa__info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 0 0 12px !important; margin: 0; }
 .flxi-wa__info dt { color: #5e707a; }
