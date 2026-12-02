@@ -174,6 +174,9 @@ add_action(
 						'audio' => FLXI_URL . 'assets/test/ornek.ogg',
 					),
 					'wa'        => array(
+						'testing'       => __( 'Testing the server…', 'flx-mail' ),
+						/* translators: %d: sunucudaki hesap sayısı */
+						'testOk'        => __( 'Server and key work. Accounts on the server: %d.', 'flx-mail' ),
 						'open'          => __( 'Connected', 'flx-mail' ),
 						'connecting'    => __( 'Waiting for QR', 'flx-mail' ),
 						'close'         => __( 'Not connected', 'flx-mail' ),
