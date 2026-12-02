@@ -13,70 +13,13 @@ function flxi_page_connections() {
 	$types = flxi_connection_types();
 	$tests = (array) get_option( 'flxi_conn_tests', array() );
 
+	if ( 'new' === $edit && empty( $_GET['type'] ) ) { // phpcs:ignore
+		flxi_connection_type_picker( $types );
+		flxi_page_foot();
+		return;
+	}
 	if ( '' !== $edit ) {
-		$conn = 'new' === $edit ? null : flxi_get_connection( (int) $edit );
-		$type = $conn ? $conn['type'] : sanitize_key( wp_unslash( $_GET['type'] ?? 'evolution' ) ); // phpcs:ignore
-		if ( ! isset( $types[ $type ] ) ) {
-			$type = 'evolution';
-		}
-		$def = $types[ $type ];
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="flxi-card flxi-narrow" autocomplete="off">';
-		wp_nonce_field( 'flxi_save_connection' );
-		echo '<input type="hidden" name="action" value="flxi_save_connection"><input type="hidden" name="id" value="' . (int) ( $conn['id'] ?? 0 ) . '"><input type="hidden" name="type" value="' . esc_attr( $type ) . '">';
-		echo '<h2 class="flxi-card__title">' . esc_html( $def['label'] ) . '</h2><p class="flxi-muted">' . esc_html( $def['help'] ) . '</p>';
-		if ( 'wacloud' === $type ) {
-			flxi_wacloud_limits_note();
-		}
-		echo '<label class="flxi-field"><span>' . esc_html__( 'First name', 'flx-mail' ) . '</span><input type="text" name="name" value="' . esc_attr( $conn['name'] ?? $def['label'] ) . '"></label>';
-		$evo     = flxi_is_evo_type( $type );
-		$servers = array();
-		if ( $evo && ! $conn ) {
-			// Aynı sunucuya yeni numara: adres + API key mevcut bağlantıdan alınır (key tarayıcıya gelmez).
-			foreach ( flxi_list_connections( 'whatsapp' ) as $o ) {
-				$k = untrailingslashit( (string) $o['config']['base_url'] );
-				if ( $o['type'] === $type && $k && ! isset( $servers[ $k ] ) ) {
-					$servers[ $k ] = $o;
-				}
-			}
-		}
-		if ( $servers ) {
-			echo '<label class="flxi-field"><span>' . esc_html__( 'Server', 'flx-mail' ) . '</span><select name="copy_from" data-wa-copy><option value="">' . esc_html__( 'I\'ll enter new server details', 'flx-mail' ) . '</option>';
-			foreach ( $servers as $k => $o ) {
-				/* translators: 1: bağlantı adı, 2: adres */
-				printf( '<option value="%d" selected>%s</option>', (int) $o['id'], esc_html( sprintf( __( 'Same server: %1$s (%2$s)', 'flx-mail' ), $o['name'], wp_parse_url( $k, PHP_URL_HOST ) ) ) );
-			}
-			echo '</select><small>' . esc_html__( 'When adding a second number to the same server, the address and API key aren\'t entered again; press "Connect" and create or pick the account.', 'flx-mail' ) . '</small></label>';
-		}
-		foreach ( $def['fields'] as $f ) {
-			$val = $conn['config'][ $f['key'] ] ?? ( $f['default'] ?? '' );
-			$nm  = 'cfg[' . $f['key'] . ']';
-			if ( 'heading' === $f['type'] ) {
-				echo '<h3 class="flxi-form-sub">' . esc_html( $f['label'] ) . '</h3>' . ( ! empty( $f['help'] ) ? '<p class="flxi-muted">' . esc_html( $f['help'] ) . '</p>' : '' );
-				continue;
-			}
-			if ( 'checkbox' === $f['type'] ) {
-				echo '<div class="flxi-field">' . flxi_switch( $nm, $val, $f['label'] ) . '</div>'; // phpcs:ignore
-				continue;
-			}
-			echo '<label class="flxi-field"' . ( $evo && in_array( $f['key'], array( 'base_url', 'api_key' ), true ) ? ' data-wa-server' : '' ) . '><span>' . esc_html( $f['label'] ) . ( ! empty( $f['required'] ) ? ' <em aria-hidden="true">*</em>' : '' ) . '</span>';
-			if ( 'select' === $f['type'] ) {
-				echo '<select name="' . esc_attr( $nm ) . '">';
-				foreach ( $f['options'] as $ov => $ol ) {
-					printf( '<option value="%s"%s>%s</option>', esc_attr( $ov ), selected( (string) $val, (string) $ov, false ), esc_html( $ol ) );
-				}
-				echo '</select>';
-			} elseif ( 'password' === $f['type'] ) {
-				echo '<input type="password" name="' . esc_attr( $nm ) . '" value="" autocomplete="new-password" placeholder="' . esc_attr( $val ? flxi_mask( $val ) . ' · ' . __( 'type to change', 'flx-mail' ) : '' ) . '"' . ( ! empty( $f['required'] ) && ! $val ? ' required' : '' ) . '>';
-			} else {
-				echo '<input type="' . ( 'number' === $f['type'] ? 'number' : ( 'url' === $f['type'] ? 'url' : 'text' ) ) . '" name="' . esc_attr( $nm ) . '" value="' . esc_attr( $val ) . '" placeholder="' . esc_attr( $f['placeholder'] ?? '' ) . '"' . ( ! empty( $f['required'] ) ? ' required' : '' ) . '>';
-			}
-			if ( ! empty( $f['help'] ) ) {
-				echo '<small>' . esc_html( $f['help'] ) . '</small>';
-			}
-			echo '</label>';
-		}
-		echo '<div class="flxi-field">' . flxi_switch( 'active', $conn ? $conn['active'] : 1, __( 'Active', 'flx-mail' ) ) . '</div>'; // phpcs:ignore
-		echo '<div class="flxi-actions"><button class="button button-primary button-large">' . esc_html__( 'Save', 'flx-mail' ) . '</button> <a class="button button-large" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar' ) ) . '">' . esc_html__( 'Cancel', 'flx-mail' ) . '</a></div></form>';
+		flxi_connection_form( $edit, $types );
 		flxi_page_foot();
 		return;
 	}
@@ -84,79 +27,45 @@ function flxi_page_connections() {
 	if ( function_exists( 'flxi_wa_sync_all' ) ) {
 		flxi_wa_sync_all( true ); // sunucuda yeni açılan hesaplar listeye gelsin (10 dk'da bir)
 	}
+	$all = flxi_list_connections();
+	echo '<div class="flxi-conn-top"><p class="flxi-muted">' . esc_html__( 'Each row is one line. Press "Connect" to link a WhatsApp number or see its status.', 'flx-mail' ) . '</p><a class="button button-primary" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', array( 'edit' => 'new' ) ) ) . '">+ ' . esc_html__( 'Add connection', 'flx-mail' ) . '</a></div>';
+	if ( ! $all ) {
+		echo '<section class="flxi-card flxi-empty"><h2 class="flxi-card__title">' . esc_html__( 'No connections yet', 'flx-mail' ) . '</h2><p class="flxi-muted">' . esc_html__( 'Add a WhatsApp server or an SMS account to start sending.', 'flx-mail' ) . '</p><a class="button button-primary button-large" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', array( 'edit' => 'new' ) ) ) . '">+ ' . esc_html__( 'Add connection', 'flx-mail' ) . '</a></section>';
+	}
 	foreach ( array( 'whatsapp', 'sms' ) as $ch ) {
 		$list = flxi_list_connections( $ch );
-		echo '<section class="flxi-card"><div class="flxi-card__head"><h2 class="flxi-card__title">' . esc_html( flxi_channels()[ $ch ] ) . '</h2><div class="flxi-card__tools">';
-		foreach ( $types as $tp => $td ) {
-			if ( $ch === $td['channel'] ) {
-				echo '<a class="button" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', array( 'edit' => 'new', 'type' => $tp ) ) ) . '">+ ' . esc_html( trim( preg_replace( '/^(WhatsApp|SMS)\s*·\s*/u', '', $td['label'] ) ) ) . '</a> ';
-			}
-		}
-		echo '</div></div>';
-		if ( 'whatsapp' === $ch && $list ) {
-			echo '<p class="flxi-muted flxi-card__note">' . esc_html__( 'Each row is one number. Press "Connect" to link a number, see its status or reconnect it; no separate panel needed.', 'flx-mail' ) . '</p>';
-		}
 		if ( ! $list ) {
-			echo '<p class="flxi-muted">' . esc_html__( 'No connections yet.', 'flx-mail' ) . '</p>';
+			continue;
 		}
-		echo '<ul class="flxi-list">';
+		// WhatsApp: sunucuya göre gruplanır (aynı sunucudaki numaralar bir arada).
+		$groups = array();
 		foreach ( $list as $c ) {
-			$t = $tests[ $c['id'] ] ?? null;
-			echo '<li class="flxi-row flxi-row--conn' . ( $c['active'] ? '' : ' is-off' ) . '"><div class="flxi-row__main"><strong class="flxi-row__title">' . esc_html( $c['name'] ) . '</strong> ';
-			if ( $c['is_default'] ) {
-				echo flxi_badge( __( 'Default', 'flx-mail' ), 'green' ); // phpcs:ignore
-			}
-			if ( ! $c['active'] ) {
-				echo flxi_badge( __( 'Disabled', 'flx-mail' ), 'off' ); // phpcs:ignore
-			}
-			$evo   = flxi_is_evo_type( $c['type'] );
-			$cloud = 'wacloud' === $c['type'];
-			$st = array( 'state' => '' );
-			if ( $evo || $cloud ) {
-				$st = flxi_wa_cached_state( $c['id'] );
-				echo '<span class="flxi-wa-state" data-wa-state="' . (int) $c['id'] . '" data-state="' . esc_attr( $st['state'] ) . '">' . esc_html( flxi_wa_state_label( $st ) ) . '</span>';
-			}
-			$detail = $cloud ? 'Phone ID ' . ( $c['config']['phone_id'] ?? '' ) : ( $evo ? wp_parse_url( (string) ( $c['config']['base_url'] ?? '' ), PHP_URL_HOST ) . ' · ' . ( '' !== (string) ( $c['config']['instance'] ?? '' ) ? $c['config']['instance'] : __( 'no account yet', 'flx-mail' ) ) : ( $c['config']['header'] ?? '' ) . ' · ' . ( $c['config']['username'] ?? '' ) );
-			if ( $cloud && '' === (string) ( $c['config']['app_secret'] ?? '' ) ) {
-				echo ' ' . flxi_badge( __( 'App Secret missing · webhook off', 'flx-mail' ), 'amber' ); // phpcs:ignore
-			}
-			echo '<div class="flxi-row__desc">' . esc_html( $types[ $c['type'] ]['label'] ?? $c['type'] ) . ' · ' . esc_html( $detail );
-			if ( $t ) {
-				echo ' · <span class="' . ( $t['ok'] ? 'flxi-ok' : 'flxi-err' ) . '">' . esc_html( $t['ok'] ? __( 'Test successful', 'flx-mail' ) : $t['error'] ) . '</span>';
-			}
-			if ( $c['origin'] ) {
-				echo ' · <span class="flxi-muted">' . esc_html__( 'Migrated from Flux Certificates', 'flx-mail' ) . '</span>';
-			}
-			echo '</div></div><div class="flxi-row__actions flxi-conn-test">';
-			if ( $cloud ) {
-				echo '<button type="button" class="button button-primary" data-wac-setup="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '">' . esc_html__( 'Setup', 'flx-mail' ) . '</button> ';
-			}
-			if ( $evo ) {
-				// Bağlıyken gizli; durum değişince JS açar.
-				echo '<button type="button" class="button button-primary flxi-wa-connect-main" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '"' . ( '' === (string) ( $c['config']['instance'] ?? '' ) ? ' data-wa-pick="1"' : '' ) . ( 'open' === $st['state'] ? ' hidden' : '' ) . '>' . esc_html__( 'Connect', 'flx-mail' ) . '</button> ';
-			}
-			echo '<button type="button" class="button' . ( ( $evo && 'open' === $st['state'] ) || ! $evo ? ' button-primary' : '' ) . ' flxi-test-open" data-conn-test="' . (int) $c['id'] . '" data-type="' . esc_attr( $c['type'] ) . '" data-label="' . esc_attr( $types[ $c['type'] ]['label'] ?? $c['type'] ) . '" data-name="' . esc_attr( $c['name'] ) . '" data-scenarios="' . esc_attr( implode( ',', flxi_test_scenarios( $c['type'] ) ) ) . '">' . esc_html__( 'Test', 'flx-mail' ) . '</button>';
-			echo ' <a class="button" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', array( 'edit' => $c['id'] ) ) ) . '">' . esc_html__( 'Edit', 'flx-mail' ) . '</a>';
-			echo '<details class="flxi-more"><summary class="button" aria-label="' . esc_attr__( 'More actions', 'flx-mail' ) . '">⋯</summary><div class="flxi-more__menu">';
-			if ( $evo ) {
-				echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '"' . ( '' === (string) ( $c['config']['instance'] ?? '' ) ? ' data-wa-pick="1"' : '' ) . '>' . esc_html__( 'Status / reconnect (QR)', 'flx-mail' ) . '</button>';
-				echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '" data-wa-pick="1">' . esc_html__( 'Change account (server list / new)', 'flx-mail' ) . '</button>';
-				echo '<button type="button" class="button-link" data-wa-restart="' . (int) $c['id'] . '">' . esc_html__( 'Restart', 'flx-mail' ) . '</button>';
-				echo '<button type="button" class="button-link" data-wa-logout="' . (int) $c['id'] . '">' . esc_html__( 'Log the number out', 'flx-mail' ) . '</button>';
-				if ( 'flxwpapi' === $c['type'] ) {
-					echo '<button type="button" class="button-link" data-wa-server="' . (int) $c['id'] . '">' . esc_html__( 'Server settings', 'flx-mail' ) . '</button>';
-				}
-			}
-			if ( ! $c['is_default'] ) {
-				echo flxi_post_button( 'flxi_default_connection', array( 'id' => $c['id'] ), __( 'Make default', 'flx-mail' ) ); // phpcs:ignore
-			}
-			echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'] ), $evo ? __( 'Delete (number stays on the server)', 'flx-mail' ) : __( 'Delete', 'flx-mail' ), __( 'Delete this connection?', 'flx-mail' ) ); // phpcs:ignore
-			if ( $evo ) {
-				echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'], 'remote' => 1 ), __( 'Also delete from the server', 'flx-mail' ), __( 'Also delete the number from the server? The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ), 'button-link flxi-danger' ); // phpcs:ignore
-			}
-			echo '</div></details><span class="flxi-status" aria-live="polite"></span></div></li>';
+			$host = flxi_is_evo_type( $c['type'] ) ? (string) wp_parse_url( (string) ( $c['config']['base_url'] ?? '' ), PHP_URL_HOST ) : '';
+			$key  = 'whatsapp' === $ch ? ( $host ? $c['type'] . '|' . $host : $c['type'] ) : 'sms';
+			$groups[ $key ][] = $c;
 		}
-		echo '</ul></section>';
+		echo '<section class="flxi-card flxi-conns"><div class="flxi-card__head"><h2 class="flxi-card__title">' . esc_html( flxi_channels()[ $ch ] ) . ' <span class="flxi-count">' . count( $list ) . '</span></h2></div>';
+		foreach ( $groups as $rows ) {
+			$first = $rows[0];
+			$evo   = flxi_is_evo_type( $first['type'] );
+			if ( 'whatsapp' === $ch ) {
+				$host = $evo ? (string) wp_parse_url( (string) ( $first['config']['base_url'] ?? '' ), PHP_URL_HOST ) : '';
+				echo '<div class="flxi-server"><div class="flxi-server__head"><div><strong>' . esc_html( $host ? $host : ( $types[ $first['type'] ]['label'] ?? $first['type'] ) ) . '</strong> <span class="flxi-muted">' . esc_html( trim( preg_replace( '/^(WhatsApp|SMS)\s*·\s*/u', '', $types[ $first['type'] ]['label'] ?? $first['type'] ) ) ) . '</span></div>';
+				if ( $evo ) {
+					echo '<a class="button-link" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', array( 'edit' => 'new', 'type' => $first['type'], 'copy' => $first['id'] ) ) ) . '">+ ' . esc_html__( 'Add account on this server', 'flx-mail' ) . '</a>';
+				}
+				echo '</div>';
+			}
+			echo '<ul class="flxi-list flxi-clist">';
+			foreach ( $rows as $c ) {
+				flxi_connection_row( $c, $types, $tests );
+			}
+			echo '</ul>';
+			if ( 'whatsapp' === $ch ) {
+				echo '</div>';
+			}
+		}
+		echo '</section>';
 	}
 
 	flxi_wa_dialogs();
@@ -165,6 +74,174 @@ function flxi_page_connections() {
 		echo '<p class="flxi-muted">' . esc_html__( 'Flux Certificates sends WhatsApp and SMS through the active connections here; certificate emails use the corporate template.', 'flx-mail' ) . '</p>';
 	}
 	flxi_page_foot();
+}
+
+/** Adım 1: bağlantı türü seçimi. */
+function flxi_connection_type_picker( array $types ) {
+	echo '<div class="flxi-wiz"><ol class="flxi-steps"><li class="is-on"><span>1</span> ' . esc_html__( 'Type', 'flx-mail' ) . '</li><li><span>2</span> ' . esc_html__( 'Server and key', 'flx-mail' ) . '</li><li><span>3</span> ' . esc_html__( 'Account', 'flx-mail' ) . '</li></ol>';
+	foreach ( array( 'whatsapp', 'sms' ) as $ch ) {
+		echo '<h2 class="flxi-card__title flxi-pick-h">' . esc_html( flxi_channels()[ $ch ] ) . '</h2><div class="flxi-pick">';
+		foreach ( $types as $tp => $td ) {
+			if ( $ch !== $td['channel'] ) {
+				continue;
+			}
+			$short = trim( preg_replace( '/^(WhatsApp|SMS)\s*·\s*/u', '', $td['label'] ) );
+			$help  = preg_split( '/(?<=[.!?])\s/u', (string) $td['help'] );
+			echo '<a class="flxi-pick__card" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', array( 'edit' => 'new', 'type' => $tp ) ) ) . '"><span class="flxi-pick__ic" aria-hidden="true">' . esc_html( 'whatsapp' === $ch ? 'WA' : 'SMS' ) . '</span><strong>' . esc_html( $short ) . '</strong><small>' . esc_html( $help[0] ?? '' ) . '</small></a>';
+		}
+		echo '</div>';
+	}
+	echo '<p><a class="button" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar' ) ) . '">' . esc_html__( 'Cancel', 'flx-mail' ) . '</a></p></div>';
+}
+
+/** Adım 2: yalnız gerekli alanlar; gelişmiş ayarlar katlanır. Sunucu türlerinde önce test, sonra hesap adımı. */
+function flxi_connection_form( $edit, array $types ) {
+	$conn = 'new' === $edit ? null : flxi_get_connection( (int) $edit );
+	$type = $conn ? $conn['type'] : sanitize_key( wp_unslash( $_GET['type'] ?? 'evolution' ) ); // phpcs:ignore
+	if ( ! isset( $types[ $type ] ) ) {
+		$type = 'evolution';
+	}
+	$def  = $types[ $type ];
+	$evo  = flxi_is_evo_type( $type );
+	$copy = ( $evo && ! $conn && ! empty( $_GET['copy'] ) ) ? flxi_get_connection( (int) $_GET['copy'] ) : null; // phpcs:ignore
+	if ( $copy && $copy['type'] !== $type ) {
+		$copy = null;
+	}
+	$short = trim( preg_replace( '/^(WhatsApp|SMS)\s*·\s*/u', '', $def['label'] ) );
+	if ( ! $conn ) {
+		echo '<div class="flxi-wiz"><ol class="flxi-steps"><li class="is-done"><span>✓</span> ' . esc_html__( 'Type', 'flx-mail' ) . '</li><li class="is-on"><span>2</span> ' . esc_html( $evo ? __( 'Server and key', 'flx-mail' ) : __( 'Details', 'flx-mail' ) ) . '</li>' . ( $evo ? '<li><span>3</span> ' . esc_html__( 'Account', 'flx-mail' ) . '</li>' : '' ) . '</ol></div>';
+	}
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="flxi-card flxi-narrow flxi-connform" autocomplete="off"' . ( $evo ? ' data-wa-formtest="' . (int) ( $conn['id'] ?? 0 ) . '"' : '' ) . '>';
+	wp_nonce_field( 'flxi_save_connection' );
+	echo '<input type="hidden" name="action" value="flxi_save_connection"><input type="hidden" name="id" value="' . (int) ( $conn['id'] ?? 0 ) . '"><input type="hidden" name="type" value="' . esc_attr( $type ) . '">';
+	if ( $copy ) {
+		echo '<input type="hidden" name="copy_from" value="' . (int) $copy['id'] . '">';
+	}
+	echo '<h2 class="flxi-card__title">' . esc_html( $short ) . '</h2><p class="flxi-muted">' . esc_html( $def['help'] ) . '</p>';
+	if ( 'wacloud' === $type ) {
+		flxi_wacloud_limits_note();
+	}
+	echo '<label class="flxi-field"><span>' . esc_html__( 'Connection name', 'flx-mail' ) . '</span><input type="text" name="name" value="' . esc_attr( $conn['name'] ?? ( $copy ? '' : $short ) ) . '" placeholder="' . esc_attr( $short ) . '"></label>';
+	if ( $copy ) {
+		/* translators: %s: sunucu adresi */
+		echo '<p class="flxi-callout">' . esc_html( sprintf( __( 'Same server: %s. The address and API key are not asked again; the next step picks or creates the account.', 'flx-mail' ), wp_parse_url( (string) $copy['config']['base_url'], PHP_URL_HOST ) ) ) . '</p>';
+	}
+	$adv    = '';
+	$render = function ( array $f ) use ( $conn, $evo ) {
+		$val = $conn['config'][ $f['key'] ] ?? ( $f['default'] ?? '' );
+		$nm  = 'cfg[' . $f['key'] . ']';
+		if ( 'heading' === $f['type'] ) {
+			return '<h3 class="flxi-form-sub">' . esc_html( $f['label'] ) . '</h3>' . ( ! empty( $f['help'] ) ? '<p class="flxi-muted">' . esc_html( $f['help'] ) . '</p>' : '' );
+		}
+		if ( 'checkbox' === $f['type'] ) {
+			return '<div class="flxi-field">' . flxi_switch( $nm, $val, $f['label'] ) . ( ! empty( $f['help'] ) ? '<small>' . esc_html( $f['help'] ) . '</small>' : '' ) . '</div>'; // phpcs:ignore
+		}
+		$o = '<label class="flxi-field"' . ( $evo && in_array( $f['key'], array( 'base_url', 'api_key' ), true ) ? ' data-wa-server' : '' ) . '><span>' . esc_html( $f['label'] ) . ( ! empty( $f['required'] ) ? ' <em aria-hidden="true">*</em>' : '' ) . '</span>';
+		if ( 'select' === $f['type'] ) {
+			$o .= '<select name="' . esc_attr( $nm ) . '">';
+			foreach ( $f['options'] as $ov => $ol ) {
+				$o .= sprintf( '<option value="%s"%s>%s</option>', esc_attr( $ov ), selected( (string) $val, (string) $ov, false ), esc_html( $ol ) );
+			}
+			$o .= '</select>';
+		} elseif ( 'password' === $f['type'] ) {
+			$o .= '<input type="password" name="' . esc_attr( $nm ) . '" value="" autocomplete="new-password" placeholder="' . esc_attr( $val ? flxi_mask( $val ) . ' · ' . __( 'type to change', 'flx-mail' ) : '' ) . '"' . ( ! empty( $f['required'] ) && ! $val ? ' required' : '' ) . '>';
+		} else {
+			$o .= '<input type="' . ( 'number' === $f['type'] ? 'number' : ( 'url' === $f['type'] ? 'url' : 'text' ) ) . '" name="' . esc_attr( $nm ) . '" value="' . esc_attr( $val ) . '" placeholder="' . esc_attr( $f['placeholder'] ?? '' ) . '"' . ( ! empty( $f['required'] ) ? ' required' : '' ) . '>';
+		}
+		if ( ! empty( $f['help'] ) ) {
+			$o .= '<small>' . esc_html( $f['help'] ) . '</small>';
+		}
+		return $o . '</label>';
+	};
+	foreach ( $def['fields'] as $f ) {
+		if ( $copy && in_array( $f['key'], array( 'base_url', 'api_key' ), true ) ) {
+			continue;
+		}
+		if ( ! empty( $f['required'] ) ) {
+			echo $render( $f ); // phpcs:ignore
+		} else {
+			$adv .= $render( $f );
+		}
+	}
+	if ( $evo ) {
+		echo '<div class="flxi-testbox" data-wa-testbox hidden aria-live="polite"></div>';
+	}
+	if ( $conn ) {
+		$adv .= '<div class="flxi-field">' . flxi_switch( 'active', $conn['active'], __( 'Active', 'flx-mail' ) ) . '</div>';
+	} else {
+		echo '<input type="hidden" name="active" value="1">';
+	}
+	if ( $adv ) {
+		echo '<details class="flxi-adv"' . ( $conn ? '' : '' ) . '><summary>' . esc_html__( 'Advanced settings', 'flx-mail' ) . '</summary><div class="flxi-adv__body">' . $adv . '</div></details>'; // phpcs:ignore
+	}
+	$go = ! $evo || $copy ? ( $conn ? __( 'Save', 'flx-mail' ) : ( $evo ? __( 'Continue', 'flx-mail' ) : __( 'Save', 'flx-mail' ) ) ) : ( $conn ? __( 'Test and save', 'flx-mail' ) : __( 'Test and continue', 'flx-mail' ) );
+	echo '<div class="flxi-actions"><button class="button button-primary button-large" data-wa-go>' . esc_html( $go ) . '</button> <a class="button button-large" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', $conn ? array() : array( 'edit' => 'new' ) ) ) . '">' . esc_html( $conn ? __( 'Cancel', 'flx-mail' ) : __( 'Back', 'flx-mail' ) ) . '</a></div></form>';
+}
+
+/** Liste satırı: ad, durum rozeti, tek ana düğme ve ⋯ menüsü. */
+function flxi_connection_row( array $c, array $types, array $tests ) {
+	$t     = $tests[ $c['id'] ] ?? null;
+	$evo   = flxi_is_evo_type( $c['type'] );
+	$cloud = 'wacloud' === $c['type'];
+	$st    = array( 'state' => '' );
+	$no_inst = $evo && '' === (string) ( $c['config']['instance'] ?? '' );
+	echo '<li class="flxi-row flxi-row--conn' . ( $c['active'] ? '' : ' is-off' ) . '"><div class="flxi-row__main"><strong class="flxi-row__title">' . esc_html( $c['name'] ) . '</strong> ';
+	if ( $c['is_default'] ) {
+		echo flxi_badge( __( 'Default', 'flx-mail' ), 'green' ); // phpcs:ignore
+	}
+	if ( ! $c['active'] ) {
+		echo flxi_badge( __( 'Disabled', 'flx-mail' ), 'off' ); // phpcs:ignore
+	}
+	if ( $evo || $cloud ) {
+		$st = flxi_wa_cached_state( $c['id'] );
+		echo '<span class="flxi-wa-state" data-wa-state="' . (int) $c['id'] . '" data-state="' . esc_attr( $st['state'] ) . '">' . esc_html( flxi_wa_state_label( $st ) ) . '</span>';
+	}
+	if ( $cloud && '' === (string) ( $c['config']['app_secret'] ?? '' ) ) {
+		echo ' ' . flxi_badge( __( 'App Secret missing · webhook off', 'flx-mail' ), 'amber' ); // phpcs:ignore
+	}
+	if ( $cloud ) {
+		$detail = 'Phone ID ' . ( $c['config']['phone_id'] ?? '' );
+	} elseif ( $evo ) {
+		$detail = $no_inst ? __( 'no account yet', 'flx-mail' ) : (string) $c['config']['instance'];
+	} else {
+		$detail = trim( ( $c['config']['header'] ?? '' ) . ' · ' . ( $c['config']['username'] ?? '' ), ' ·' );
+	}
+	echo '<div class="flxi-row__desc">' . esc_html( $detail );
+	if ( $t ) {
+		echo ' · <span class="' . ( $t['ok'] ? 'flxi-ok' : 'flxi-err' ) . '">' . esc_html( $t['ok'] ? __( 'Test successful', 'flx-mail' ) : $t['error'] ) . '</span>';
+	}
+	if ( $c['origin'] ) {
+		echo ' · <span class="flxi-muted">' . esc_html__( 'Migrated from Flux Certificates', 'flx-mail' ) . '</span>';
+	}
+	echo '</div></div><div class="flxi-row__actions flxi-conn-test">';
+	$tattr = 'data-conn-test="' . (int) $c['id'] . '" data-type="' . esc_attr( $c['type'] ) . '" data-label="' . esc_attr( $types[ $c['type'] ]['label'] ?? $c['type'] ) . '" data-name="' . esc_attr( $c['name'] ) . '" data-scenarios="' . esc_attr( implode( ',', flxi_test_scenarios( $c['type'] ) ) ) . '"';
+	if ( $cloud ) {
+		echo '<button type="button" class="button button-primary" data-wac-setup="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '">' . esc_html__( 'Setup', 'flx-mail' ) . '</button> ';
+	}
+	if ( $evo ) {
+		// Bağlıyken gizli; durum değişince JS açar.
+		echo '<button type="button" class="button button-primary flxi-wa-connect-main" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '"' . ( $no_inst ? ' data-wa-pick="1"' : '' ) . ( 'open' === $st['state'] ? ' hidden' : '' ) . '>' . esc_html__( 'Connect', 'flx-mail' ) . '</button> ';
+	}
+	echo '<button type="button" class="button' . ( ( $evo && 'open' === $st['state'] ) || ! $evo ? ' button-primary' : '' ) . ' flxi-test-open" ' . $tattr . '>' . esc_html__( 'Test', 'flx-mail' ) . '</button>'; // phpcs:ignore
+	echo '<details class="flxi-more"><summary class="button" aria-label="' . esc_attr__( 'More actions', 'flx-mail' ) . '">⋯</summary><div class="flxi-more__menu">';
+	echo '<a href="' . esc_url( flxi_admin_url( 'flxi-baglantilar', array( 'edit' => $c['id'] ) ) ) . '">' . esc_html__( 'Edit', 'flx-mail' ) . '</a>';
+	if ( $evo ) {
+		echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '"' . ( $no_inst ? ' data-wa-pick="1"' : '' ) . '>' . esc_html__( 'Status / reconnect (QR)', 'flx-mail' ) . '</button>';
+		echo '<button type="button" class="button-link" data-wa-connect="' . (int) $c['id'] . '" data-wa-name="' . esc_attr( $c['name'] ) . '" data-wa-pick="1">' . esc_html__( 'Change account (server list / new)', 'flx-mail' ) . '</button>';
+		echo '<button type="button" class="button-link" data-wa-restart="' . (int) $c['id'] . '">' . esc_html__( 'Restart', 'flx-mail' ) . '</button>';
+		echo '<button type="button" class="button-link" data-wa-logout="' . (int) $c['id'] . '">' . esc_html__( 'Log the number out', 'flx-mail' ) . '</button>';
+		if ( 'flxwpapi' === $c['type'] ) {
+			echo '<button type="button" class="button-link" data-wa-server="' . (int) $c['id'] . '">' . esc_html__( 'Server settings', 'flx-mail' ) . '</button>';
+		}
+	}
+	if ( ! $c['is_default'] ) {
+		echo flxi_post_button( 'flxi_default_connection', array( 'id' => $c['id'] ), __( 'Make default', 'flx-mail' ) ); // phpcs:ignore
+	}
+	echo '<hr>' . flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'] ), $evo ? __( 'Delete (number stays on the server)', 'flx-mail' ) : __( 'Delete', 'flx-mail' ), __( 'Delete this connection?', 'flx-mail' ) ); // phpcs:ignore
+	if ( $evo ) {
+		echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'], 'remote' => 1 ), __( 'Also delete from the server', 'flx-mail' ), __( 'Also delete the number from the server? The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ), 'button-link flxi-danger' ); // phpcs:ignore
+	}
+	echo '</div></details><span class="flxi-status" aria-live="polite"></span></div></li>';
 }
 
 /** Tek düğmelik POST formu. */
@@ -293,11 +370,10 @@ function flxi_wa_dialogs() {
 	echo '<p class="flxi-wa__state" data-wa-msg aria-live="polite"></p>';
 	echo '<div class="flxi-wa__pick" data-wa-picker hidden><p class="flxi-muted">' . esc_html__( 'Which WhatsApp account on the server should this connection use?', 'flx-mail' ) . '</p><ul class="flxi-wa__list" data-wa-list></ul>';
 	echo '<fieldset class="flxi-wa__new"><legend>' . esc_html__( 'New account', 'flx-mail' ) . '</legend><label class="flxi-field"><span>' . esc_html__( 'Account name (optional)', 'flx-mail' ) . '</span><input type="text" data-wa-newname pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}" placeholder="' . esc_attr__( 'created automatically', 'flx-mail' ) . '"></label>';
-	echo '<label class="flxi-field"><span>' . esc_html__( 'Phone number (optional, links with a code instead of QR)', 'flx-mail' ) . '</span><input type="tel" data-wa-newnumber placeholder="905301234567"></label>';
 	echo '<button type="button" class="button button-primary" data-wa-create>' . esc_html__( 'Create and connect', 'flx-mail' ) . '</button></fieldset></div>';
 	echo '<div class="flxi-wa__qr" data-wa-qrbox><img data-wa-qr alt="' . esc_attr__( 'WhatsApp QR code', 'flx-mail' ) . '" width="264" height="264" hidden><div class="flxi-wa__code" data-wa-code hidden></div></div>';
 	echo '<ol class="flxi-wa__steps" data-wa-steps><li>' . esc_html__( 'Open WhatsApp on the phone.', 'flx-mail' ) . '</li><li>' . esc_html__( 'Settings › Linked devices › Link a device.', 'flx-mail' ) . '</li><li>' . esc_html__( 'Scan this QR. The code refreshes by itself.', 'flx-mail' ) . '</li></ol>';
-	echo '<details class="flxi-wa__pair" data-wa-pair><summary>' . esc_html__( 'Can\'t scan the QR: get a code with the phone number', 'flx-mail' ) . '</summary><div class="flxi-wa__pairrow"><input type="tel" data-wa-number placeholder="905301234567" aria-label="' . esc_attr__( 'Phone number', 'flx-mail' ) . '"><button type="button" class="button" data-wa-paircode>' . esc_html__( 'Get code', 'flx-mail' ) . '</button></div><small>' . esc_html__( 'Type this code in WhatsApp › Linked devices › Link a device › "Link with phone number instead".', 'flx-mail' ) . '</small></details>';
+	echo '<details class="flxi-wa__pair" data-wa-pair><summary>' . esc_html__( 'Link with a code instead (phone number)', 'flx-mail' ) . '</summary><div class="flxi-wa__pairrow"><input type="tel" data-wa-number placeholder="905301234567" aria-label="' . esc_attr__( 'Phone number', 'flx-mail' ) . '"><button type="button" class="button" data-wa-paircode>' . esc_html__( 'Get code', 'flx-mail' ) . '</button></div><small>' . esc_html__( 'Type this code in WhatsApp › Linked devices › Link a device › "Link with phone number instead".', 'flx-mail' ) . '</small></details>';
 	echo '</div></dialog>';
 	echo '<dialog class="flxi-dialog flxi-wa-dialog flxi-wac-dialog" id="flxi-wac-setup" aria-labelledby="flxi-wac-title"><div class="flxi-dialog__head"><h2 id="flxi-wac-title"></h2>' . $close . '</div><div class="flxi-wa" data-wac-body></div><div class="flxi-wa flxi-wac-limits">'; // phpcs:ignore
 	flxi_wacloud_limits_note();

@@ -478,3 +478,41 @@ html.flxa-dark .flxi-wa-state[data-state="error"], html.flxa-dark .flxi-wa-state
 .flxi-wrap .flxi-eng--read { color: #1d6fb8; }
 .flxi-wrap .flxi-eng--replied { color: var(--flxi-pd, #146c43); }
 .flxi-wrap .flxi-eng--optout { color: var(--flxi-red, #b42318); }
+
+/* Bağlantılar: sade liste + adım adım ekleme (1.30.0) */
+.flxi-conn-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 14px; flex-wrap: wrap; }
+.flxi-conn-top p { margin: 0; }
+.flxi-count { display: inline-block; min-width: 20px; padding: 0 7px; border-radius: 999px; background: #f4f4f5; color: #52525b; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; vertical-align: middle; }
+.flxi-empty { text-align: center; padding: 36px 22px; }
+.flxi-empty .flxi-muted { margin: 0 0 16px; }
+.flxi-conns .flxi-server { border: 1px solid var(--flxi-line); border-radius: 12px; margin: 0 0 12px; overflow: hidden; }
+.flxi-server__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; background: #f4f4f5; border-bottom: 1px solid var(--flxi-line); flex-wrap: wrap; }
+.flxi-clist { margin: 0 !important; }
+.flxi-conns > .flxi-clist { border: 1px solid var(--flxi-line); border-radius: 12px; overflow: hidden; }
+.flxi-clist .flxi-row:first-child { border-top: 0; }
+.flxi-clist .flxi-row { padding: 12px 16px; }
+.flxi-more__menu hr { margin: 4px 0; border: 0; border-top: 1px solid var(--flxi-line); }
+.flxi-wiz { max-width: 760px; }
+.flxi-steps { display: flex; gap: 8px; list-style: none; margin: 0 0 16px; padding: 0; flex-wrap: wrap; }
+.flxi-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #f4f4f5; color: #71717a; font-weight: 600; font-size: 13px; }
+.flxi-steps li span { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: #e4e4e7; color: #52525b; font-size: 12px; }
+.flxi-steps li.is-on { background: #18181b; color: #fff; }
+.flxi-steps li.is-on span { background: #fff; color: #18181b; }
+.flxi-steps li.is-done span { background: #1e7a45; color: #fff; }
+.flxi-pick-h { margin: 18px 0 8px; }
+.flxi-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.flxi-pick__card { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--flxi-line); border-radius: 12px; background: #fff; color: var(--flxi-ink); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.flxi-pick__card:hover, .flxi-pick__card:focus { border-color: #18181b; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); color: var(--flxi-ink); }
+.flxi-pick__card small { color: #71717a; line-height: 1.4; }
+.flxi-pick__ic { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 10px; background: #f4f4f5; color: #3f3f46; font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+.flxi-connform .flxi-callout { background: #f4f4f5; border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; }
+.flxi-adv { margin: 4px 0 14px; border: 1px solid var(--flxi-line); border-radius: 10px; }
+.flxi-adv > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+.flxi-adv__body { padding: 4px 14px 0; border-top: 1px solid var(--flxi-line); padding-top: 14px; }
+.flxi-testbox { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: #f4f4f5; font-weight: 500; }
+.flxi-testbox.is-ok { background: #e3f4e8; color: #1e7a45; }
+.flxi-testbox.is-err { background: #fde8e8; color: #b42318; }
+@media (max-width: 782px) {
+	.flxi-conn-top .button { width: 100%; text-align: center; }
+	.flxi-clist .flxi-row--conn .flxi-row__actions { justify-content: flex-start; }
+}

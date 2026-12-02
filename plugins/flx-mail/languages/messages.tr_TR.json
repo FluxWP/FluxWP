@@ -1014,6 +1014,23 @@
     "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "Art arda birkaç mesaj gitmediği için toplu gönderim 30 dakika durduruldu. Numaranın bağlı olduğunu kontrol edin; kuyruk kendiliğinden devam eder.",
     "CRM contacts": "CRM kişileri",
     "Off by default. When on, people who write to this number become Flux CRM contacts. Leave it off for test or personal phones: contacts still appear in CRM from donations, certificates, forms and the assistant. Messages are never copied to CRM.": "Varsayılan kapalı. Açıkken bu numaraya yazan kişiler Flux CRM kişisi olur. Test ve kişisel telefonlarda kapalı bırakın: kişiler yine bağış, sertifika, form ve asistan kaydından CRM'de görünür. Mesajlar hiçbir durumda CRM'e kopyalanmaz.",
-    "Import contacts to CRM": "Kişileri CRM'e aktar"
-  }
+    "Import contacts to CRM": "Kişileri CRM'e aktar",
+  },
+    "Each row is one line. Press \"Connect\" to link a WhatsApp number or see its status.": "Her satır bir hattır. WhatsApp numarasını bağlamak ya da durumunu görmek için \"Bağlan\"a basın.",
+    "Add connection": "Bağlantı ekle",
+    "No connections yet": "Henüz bağlantı yok",
+    "Add a WhatsApp server or an SMS account to start sending.": "Göndermeye başlamak için bir WhatsApp sunucusu ya da SMS hesabı ekleyin.",
+    "Add account on this server": "Bu sunucuya hesap ekle",
+    "Server and key": "Sunucu ve anahtar",
+    "Account": "Hesap",
+    "Connection name": "Bağlantı adı",
+    "Same server: %s. The address and API key are not asked again; the next step picks or creates the account.": "Aynı sunucu: %s. Adres ve API anahtarı yeniden sorulmaz; sonraki adımda hesap seçilir ya da oluşturulur.",
+    "Advanced settings": "Gelişmiş ayarlar",
+    "Continue": "Devam",
+    "Test and save": "Test et ve kaydet",
+    "Test and continue": "Test et ve devam et",
+    "Enter the server address and API key.": "Sunucu adresini ve API anahtarını girin.",
+    "Link with a code instead (phone number)": "Kodla bağlan (telefon numarası)",
+    "Testing the server…": "Sunucu deneniyor…",
+    "Server and key work. Accounts on the server: %d.": "Sunucu ve anahtar çalışıyor. Sunucudaki hesap sayısı: %d."
 }
