@@ -3,6 +3,7 @@ return array(
  'language' => 'tr_TR',
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
+  'The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify; the instance is the name you give this number (created on "Connect" if it does not exist).' => 'docker-wordpress OpenWA yığınındaki (Coolify) flx-openwa köprüsü. Adres köprünün alan adıdır, örn. https://wa.example.com; API anahtarı Coolify\'daki SERVICE_PASSWORD_64_FLXOPENWA değeridir; instance bu numaraya verdiğiniz addır ("Bağlan" deyince yoksa oluşturulur).',
   'WhatsApp Cloud API cannot send to groups. Choose an Evolution API or Flux WPAPI connection for group messages.' => 'WhatsApp Cloud API gruplara mesaj gönderemez. Grup mesajları için Evolution API ya da Flux WPAPI bağlantısı seçin.',
   'All people, who allowed this channel (%s)' => 'Tüm kişiler, bu kanala izin verenler (%s)',
   'Sample email' => 'Örnek e-posta',

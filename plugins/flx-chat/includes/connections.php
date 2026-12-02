@@ -60,7 +60,7 @@ function flxc_evo_compatible_type( $type ) {
 	if ( function_exists( 'flxi_is_evo_type' ) && flxi_is_evo_type( (string) $type ) ) {
 		return true;
 	}
-	return in_array( (string) $type, (array) apply_filters( 'flxc_evo_compatible_types', array( 'evolution', 'flxwpapi', 'flx-wpapi' ) ), true );
+	return in_array( (string) $type, (array) apply_filters( 'flxc_evo_compatible_types', array( 'evolution', 'flxwpapi', 'flx-wpapi', 'openwa' ) ), true );
 }
 
 /**

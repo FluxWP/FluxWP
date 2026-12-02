@@ -2757,3 +2757,7 @@ msgstr ""
 #: includes/helpers.php
 msgid "WhatsApp Cloud API cannot send to groups. Choose an Evolution API or Flux WPAPI connection for group messages."
 msgstr ""
+
+#: includes/providers/evolution.php:53
+msgid "The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify; the instance is the name you give this number (created on \"Connect\" if it does not exist)."
+msgstr ""

@@ -3035,3 +3035,7 @@ msgstr "Toplu WhatsApp durdu: %s"
 
 msgid "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself."
 msgstr "Art arda birkaç mesaj gitmediği için toplu gönderim 30 dakika durduruldu. Numaranın bağlı olduğunu kontrol edin; kuyruk kendiliğinden devam eder."
+
+#: includes/providers/evolution.php:53
+msgid "The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify; the instance is the name you give this number (created on \"Connect\" if it does not exist)."
+msgstr "docker-wordpress OpenWA yığınındaki (Coolify) flx-openwa köprüsü. Adres köprünün alan adıdır, örn. https://wa.example.com; API anahtarı Coolify'daki SERVICE_PASSWORD_64_FLXOPENWA değeridir; instance bu numaraya verdiğiniz addır (\"Bağlan\" deyince yoksa oluşturulur)."

@@ -174,7 +174,7 @@ function flxc_connection_source_choices( $c, $flxs ) {
 		$type  = (string) ( $x['type'] ?? '' );
 		$extra = array_filter(
 			array(
-				'evolution' === $type ? 'Evolution API' : ( in_array( $type, array( 'flxwpapi', 'flx-wpapi' ), true ) ? 'Flux WPAPI' : ( flxc_wacloud_type( $type ) ? 'Cloud API' : '' ) ),
+				'evolution' === $type ? 'Evolution API' : ( in_array( $type, array( 'flxwpapi', 'flx-wpapi' ), true ) ? 'Flux WPAPI' : ( 'openwa' === $type ? 'OpenWA' : ( flxc_wacloud_type( $type ) ? 'Cloud API' : '' ) ) ),
 				(string) ( $x['me'] ?? '' ),
 				$states[ (string) ( $x['state'] ?? '' ) ] ?? '',
 			)
