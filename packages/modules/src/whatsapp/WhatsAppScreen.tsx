@@ -779,6 +779,17 @@ function Conversation({
     [engine, jump, msgMenu, err, lightbox, onNew, c?.title, meId],
   );
 
+  const headRef = useRef<HTMLElement>(null);
+  const [compactHead, setCompactHead] = useState(false);
+  useLayoutEffect(() => {
+    const el = headRef.current;
+    if (!el || !c) return;
+    const measure = () => setCompactHead(el.clientWidth < 720);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [!!c]);
   if (!c) return null;
   const agentName = (aid: number) => boot?.agents.find((a) => a.id === aid)?.name;
   let sub: React.ReactNode;
@@ -843,9 +854,30 @@ function Conversation({
     rows.push(<Bubble key={m.id} m={m} a={actions} first={!sameGroup(p, m)} open={delOpen.has(m.id)} flash={flash === m.id} />);
   });
 
+  // Dar alanda (üstteki yönetim barıyla çakışmasın) asistan/ata/kapat düğmeleri ⋮ menüsüne taşınır.
+  const moreMenu = (anchor: HTMLElement) => {
+    const base = chatMenuItems(engine, c, L, meId, () => setInfo(true), ui.toast);
+    if (!compactHead) return ui.menu(anchor, base);
+    const extra: Parameters<typeof ui.menu>[1] = [];
+    if (boot?.bot && c.bot && !c.group)
+      extra.push({
+        icon: 'bot',
+        label: botLbl,
+        on: c.bot === 'on',
+        fn: () =>
+          void engine.setBot(c.id, c.bot !== 'on').then(
+            () => ui.toast(c.bot !== 'on' ? L('Asistan açıldı') : L('Asistan kapatıldı')),
+            err,
+          ),
+      });
+    extra.push({ icon: 'assign', label: L('Ata'), fn: () => assignMenu(anchor) });
+    if (extra.length) extra.push({ sep: true });
+    ui.menu(anchor, [...extra, ...base]);
+  };
+
   return (
     <>
-      <header className="flxc-chat-head">
+      <header className="flxc-chat-head" ref={headRef}>
         <Ib n="back" title={L('Geri')} cls="flxc-back" onClick={() => engine.open(null)} />
         <button type="button" className="flxc-head-who" onClick={() => setInfo(!info)}>
           <Av c={c} />
@@ -855,7 +887,7 @@ function Conversation({
           </span>
         </button>
         <div className="flxc-head-actions">
-          {boot?.bot && c.bot && !c.group && (
+          {!compactHead && boot?.bot && c.bot && !c.group && (
             <button
               type="button"
               className={'flxc-botpill is-' + c.bot}
@@ -871,13 +903,13 @@ function Conversation({
               <span>{botLbl}</span>
             </button>
           )}
-          <Ib n="assign" title={L('Ata')} cls={'flxc-hb-sec' + (c.assigned ? ' is-on' : '')} onClick={(e) => assignMenu(e.currentTarget)} />
-          {c.status === 'closed' ? (
+          {!compactHead && <Ib n="assign" title={L('Ata')} cls={'flxc-hb-sec' + (c.assigned ? ' is-on' : '')} onClick={(e) => assignMenu(e.currentTarget)} />}
+          {compactHead ? null : c.status === 'closed' ? (
             <Ib n="reopen" title={L('Sohbeti yeniden aç')} cls="flxc-hb-sec" onClick={() => patch({ status: 'open' })} />
           ) : (
             <Ib n="done" title={L('Sohbeti kapat')} cls="flxc-hb-sec" onClick={() => patch({ status: 'closed' }, L('Sohbet kapatıldı'))} />
           )}
-          <Ib n="more" title={L('Menü')} onClick={(e) => ui.menu(e.currentTarget, chatMenuItems(engine, c, L, meId, () => setInfo(true), ui.toast))} />
+          <Ib n="more" title={L('Menü')} onClick={(e) => moreMenu(e.currentTarget)} />
         </div>
       </header>
       <div className="flxc-msgs-wrap">
