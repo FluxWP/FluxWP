@@ -138,13 +138,14 @@ final class FLXSEO_Audit_Service {
 			if ( '' === $id ) {
 				continue;
 			}
-			$c      = flxseo_live_check_of( $id );
+			$c      = FLXSEO_Util::arr( flxseo_live_check_of( $id ) );
+			$group  = FLXSEO_Util::str( $c[0] ?? 'wp', 'wp' );
 			$status = FLXSEO_Util::str( $r[1] ?? 'info' );
 			$rows[] = new FLXSEO_Live_Row(
 				$id,
-				$c[0],
-				FLXSEO_Util::str( $groups[ $c[0] ] ?? $c[0] ),
-				FLXSEO_Util::str( $c[1] ),
+				$group,
+				FLXSEO_Util::str( $groups[ $group ] ?? $group ),
+				FLXSEO_Util::str( $c[1] ?? $id ),
 				in_array( $status, array( 'ok', 'warn', 'bad', 'info' ), true ) ? $status : 'info',
 				FLXSEO_Util::str( $r[2] ?? '' ),
 			);
