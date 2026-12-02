@@ -6090,3 +6090,21 @@ msgstr "Kişi kartından ödeyecek kişi ve referans"
 
 msgid "\"On behalf of\" is free text"
 msgstr "\"Kimin adına\" serbest metin"
+
+msgid "Notification sent to the team group."
+msgstr "Bildirim ekip grubuna gönderildi."
+
+msgid "Note from the assistant"
+msgstr "Asistandan not"
+
+msgid "The assistant keeps the chat. Reply here if needed"
+msgstr "Sohbet asistanda devam ediyor. Gerekirse buradan yazın"
+
+msgid "The assistant left a note for the team: %s"
+msgstr "Asistan ekibe not bıraktı: %s"
+
+msgid "Team"
+msgstr "Ekip"
+
+msgid "When will it be done: no hand-off, note to the team"
+msgstr "Ne zaman yapılır: devir yok, ekibe not"

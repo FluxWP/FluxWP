@@ -219,6 +219,7 @@ function flxc_bot_info_rule( $tools = null ) {
 		'react'              => 'Kişinin mesajına emoji tepkisi bırakmak',
 		'remember'           => 'Kişi hakkında kalıcı bilgi saklamak (forget ile silmek)',
 		'save_details'       => 'Hitap, ad soyad, e-posta kaydetmek',
+		'team_note'          => 'Devretmeden ekibe not bırakmak (durum / zaman sorusu, ekibin bilmesi gereken istek)',
 		'handoff'            => 'Ekipten bir temsilciye devretmek (son çare)',
 		'opt_out'            => 'Kişi hiç mesaj istemiyorsa kara liste',
 	);

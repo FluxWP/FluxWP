@@ -3673,5 +3673,11 @@ return array(
   'Reference' => 'Referans',
   'Payer and reference from contact cards' => 'Kişi kartından ödeyecek kişi ve referans',
   '"On behalf of" is free text' => '"Kimin adına" serbest metin',
+  'Notification sent to the team group.' => 'Bildirim ekip grubuna gönderildi.',
+  'Note from the assistant' => 'Asistandan not',
+  'The assistant keeps the chat. Reply here if needed' => 'Sohbet asistanda devam ediyor. Gerekirse buradan yazın',
+  'The assistant left a note for the team: %s' => 'Asistan ekibe not bıraktı: %s',
+  'Team' => 'Ekip',
+  'When will it be done: no hand-off, note to the team' => 'Ne zaman yapılır: devir yok, ekibe not',
  ),
 );

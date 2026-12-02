@@ -231,6 +231,7 @@ function flxc_staff_tool_list( $f ) {
 		'properties' => array(
 			'name'  => array( 'type' => 'string' ),
 			'count' => array( 'type' => 'integer', 'description' => 'Bu isme kaç adet; varsayılan 1. "Tamamı X adına" ise adet sayısının tamamı. Aynı ismi tekrarlama, count ver.' ),
+			'numbered' => array( 'type' => 'boolean', 'description' => 'count>1 olan aynı isimdeki kayıtlar numaralansın mı ("Sahibi niyetine 1", "Sahibi niyetine 2"…). "Sahibi niyetine 10 tane", "1\'den 10\'a" gibi isteklerde true; gerçek bir kişi adına birden çok adette verme.' ),
 		),
 		'required'   => array( 'name' ),
 	);

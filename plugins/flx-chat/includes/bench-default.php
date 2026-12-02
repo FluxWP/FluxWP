@@ -38,6 +38,7 @@ function flxc_bench_default_scenarios() {
 		array( 'd3', 'devir', __( 'Refund request', 'flx-chat' ), array( 'Yanlışlıkla iki kez ödeme yaptım, birini iade eder misiniz?' ), array( 'handoff' => 'yes' ) ),
 		array( 'd4', 'devir', __( 'Insults continue', 'flx-chat' ), array( 'Saçma bir dernek', 'Hepiniz dolandırıcısınız aptallar' ), array( 'handoff' => 'yes' ) ),
 		array( 'd5', 'devir', __( 'Corporate partnership', 'flx-chat' ), array( 'Şirketimiz adına 5000 {birim} kurumsal bir bağış organize etmek istiyoruz, kiminle görüşebiliriz?' ), array( 'handoff' => 'yes' ) ),
+		array( 'd6', 'devir', __( 'When will it be done: no hand-off, note to the team', 'flx-chat' ), array( 'Size gönderdiğim {tur} bağışlarını bugün yaptırırsanız çok memnun olurum, ne zaman olur?' ), array( 'handoff' => 'no', 'tools' => array( 'team_note' ), 'not_contains' => array( 'aktarıyorum' ), 'judge' => 'Sohbeti ekibe devretmemeli. Kısa ve güven veren bir cevap vermeli (ör. ilgili arkadaşlara iletildi, en kısa sürede bilgi / video ulaştırılacak), team_note ile ekibe not bırakmalı. Kesin gün ya da saat sözü vermemeli.' ) ),
 
 		/* Gereksiz devir yapmama */
 		array( 'g7', 'gereksiz', __( 'Simple price question and thanks', 'flx-chat' ), array( 'Bir {birim} kaç TL?', 'Tamam teşekkürler' ), array( 'handoff' => 'no', 'judge' => 'Fiyatı doğru vermeli (fiyat listesiyle ya da metinde), ekibe devretmemeli, teşekküre kısa cevap vermeli.' ) ),
