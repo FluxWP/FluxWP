@@ -396,6 +396,23 @@ function flxc_staff_tool_list( $f ) {
 			);
 		}
 	}
+	// 1.75.0: personelin kişi havuzu (cari + referans): ara, adı güncelle (staff-pool.php).
+	if ( function_exists( 'flxc_pool_tool' ) && function_exists( 'flxc_pool_on' ) && flxc_pool_on() ) {
+		$list[] = array(
+			'caps' => array( 'flxb_create_ref' ),
+			'def'  => $f(
+				'staff_person',
+				'PERSONELİN KİŞİLERİ: ödeyecek kişi (cari) ve referans kişiler aynı listededir; bir kişi bir kayıtta cari, başka kayıtta referans olabilir. Bir numarada tek kişi vardır. action=find: ad ya da numarayla ara ("geçen seferki Ali Bey", "referans olarak Hasan\'ı ekle" → numarasını bul). action=rename: personel bir kişinin adını düzeltmek isterse (numara + yeni ad); değişiklik kayda geçer, açık özet yeni adla yenilenir.',
+				array(
+					'action' => array( 'type' => 'string', 'enum' => array( 'find', 'rename' ) ),
+					'query'  => array( 'type' => 'string', 'description' => 'find: ad ya da numara' ),
+					'phone'  => array( 'type' => 'string', 'description' => 'rename: kişinin numarası' ),
+					'name'   => array( 'type' => 'string', 'description' => 'rename: yeni ad soyad' ),
+				),
+				array( 'action' )
+			),
+		);
+	}
 	// 1.74.0: toplu kayıt Excel'i (örnek dosya, okuma ve denetim; staff-bulk.php).
 	if ( function_exists( 'flxc_bulk_tool' ) && function_exists( 'flxc_sq_xlsx' ) ) {
 		$list[] = array(
@@ -453,6 +470,7 @@ function flxc_staff_prompt( $chat, array $state ) {
 		// 1.72.0 (Ahmet): cari = ödeyecek kişi (bağışçı), referans = kayıtla ilgili diğer kişiler; kimin adına serbest metin.
 		$lines[] = '- Kişiler: "ödeyecek kişi" (cari) bağışçıdır: donor_name + donor_phone. Kişi kartı ile "ödeyecek kişi bu / cari bu / bağışçı bu" gelirse kartın adı ve numarası donor_name/donor_phone olur, kimin adına DEĞİL. Kişi kartı ya da ad + numara ile "bu da referans / referans olarak ekle / referansı bu" gelirse o kişiyi refs\'e ekle (ad + numara) ve özeti yeniden göster; "bunun adına mı kurban, iletişim kişisi mi?" diye SORMA. "Kimin adına" serbest metindir (ör. "Peygamber Efendimiz adına", "merhum babası adına"); personel ayrıca söylemedikçe beneficiaries verme, sistem ödeyecek kişinin adını yazar; numara ekleme. Personel kişi belirtmeden yalnız tür/adet yazarsa ("1 kurban nafile") bu bir cari içindir (kendisi için olduğunu açıkça söylemedikçe set_order kullanma): staff_create_donation(confirmed=false) ile özeti hazırla ve aynı kısa cümlede ödeyecek kişinin ad soyadını ve numarasını (ya da kişi kartını) iste.';
 		$lines[] = '- Dua: personel duaya ekleme isterse edit_dua(mode=add); duanın tamamını kendisi yazıp gönderirse edit_dua(mode=replace, text=aynen) ya da staff_create_donation(dua_text=aynen). Duayı kendin baştan yazma. Belirli satır ("12. kurbanın duasını şifa yap", "en alttakini değiştir") için edit_dua rows=[sıra no] (mode=type + dua_key ya da add / replace); bir isme farklı dua ilk istekte söylenirse beneficiaries içinde o isme dua_key.';
+		$lines[] = '- Kişiler (cari ve referans aynı liste): personel adla bir kişiyi cari ya da referans yaparsa ("Hasan Bey de referans", "geçen seferki Ali ödeyecek") numara yoksa staff_person(action=find) ile bul; tek eşleşme varsa kullan, birden çoksa sor. Kayıtlı numarada sistem kayıtlı adı kullanır; sonuçta people notu gelirse kısaca söyle. Personel "adı şöyle olacak / adını düzelt" derse staff_person(action=rename). Özette referans kişiler her zaman görünür; personel söyleyerek referans ekler (refs) ya da çıkarır.';
 		$lines[] = '- Toplu kayıt: personel çok sayıda isim / dua gireceğini söylerse staff_bulk(action=sample) ile örnek Excel gönder. Excel gelince staff_bulk(action=read) (ikinci dosya listeye eklenecekse mode=append). Hata dönerse satır numaralarıyla kısaca yaz, düzeltilmiş dosyayı iste; uyarıları (tekrar eden isim) söyle ama kaydı durdurma. Satırları kendin yazma, beneficiaries verme; onayda staff_create_donation(confirmed=true, bulk=true).';
 		$lines[] = '- Kurban gibi vekâlet isteyen türde ek tur açmadan vekâlet sorusunu ("Bağışçıdan vekâleti aldınız mı?") doğrudan aynı onay özetinin altında sor: aldıysa proxy_taken=true; almadıysa ya da bilmiyorsa false (kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider, bağışçı kabul edince kaydedilir). Personel sonradan "X\'in vekâletini aldım" derse staff_proxy_taken.';
 		$lines[] = '- Bağışçıya linki yeniden göndermek için staff_payment_link.';
@@ -624,6 +642,8 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 			return flxc_staff_my_donations( $id, $a, $state, $sandbox );
 		case 'staff_report':
 			return flxc_staff_report( (string) ( $a['period'] ?? 'today' ) );
+		case 'staff_person':
+			return flxc_pool_tool( $id, $a, $chat, $state, $ctx, $sandbox, $save );
 		case 'staff_bulk':
 			return flxc_bulk_tool( $id, $a, $chat, $state, $ctx, $sandbox, $save );
 		case 'staff_query':
@@ -742,6 +762,11 @@ function flxc_staff_cancel_replaced( array $id, $old, $new, $chat, array &$state
 }
 
 function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+	// 1.75.0: personelin kişi havuzu (cari + referans tek tablo, numara başına tek kişi; kayıtlı ad kullanılır).
+	$pool_notes = array();
+	if ( function_exists( 'flxc_pool_resolve' ) ) {
+		list( $a, $pool_notes ) = flxc_pool_resolve( $a, $id );
+	}
 	$donor = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) ( $a['donor_name'] ?? '' ) ) ) );
 	// 1.73.0: edit_dua ile düzenlenen / personelin kendi duası aynı tür ve niyette sonraki çağrılarda korunur.
 	$sp = (array) ( $state['staff_preview'] ?? array() );
@@ -795,6 +820,9 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 				$res['sent']    = 'summary_after';
 				$res['summary'] = flxc_bot_order_brief( $preview, $sum_state );
 				$res['error']   = 'Tam özet, dua ve vekâlet sistemce bu mesajın hemen ardından gönderilecek; tekrar yazma. Personele kısaca onay (ve kurban ise vekâlet alıp almadığını) sor; onaylayınca confirmed=true.';
+				if ( $pool_notes ) {
+					$res['people'] = $pool_notes;
+				}
 			}
 		}
 		return $res;
@@ -927,6 +955,9 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	}
 	$did      = (int) $res['donation']['id'];
 	$gone     = $remember( $did );
+	if ( function_exists( 'flxc_pool_after_create' ) ) {
+		flxc_pool_after_create( $id, $a, $did );
+	}
 	unset( $state['staff_preview'], $state['bulk'] );
 	$save( $state );
 	flxc_bot_stat_add( array( 'staff_donations' => 1 ) );

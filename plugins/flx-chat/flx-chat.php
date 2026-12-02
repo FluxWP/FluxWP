@@ -67,6 +67,7 @@ require_once FLXC_DIR . 'includes/bot-lang.php'; // 1.52.0: kişinin dili, çevi
 require_once FLXC_DIR . 'includes/staff.php';
 require_once FLXC_DIR . 'includes/staff-query.php';
 require_once FLXC_DIR . 'includes/staff-bulk.php';
+require_once FLXC_DIR . 'includes/staff-pool.php';
 require_once FLXC_DIR . 'includes/beneficiary.php';
 require_once FLXC_DIR . 'includes/widgets.php';
 require_once FLXC_DIR . 'includes/order-table.php'; // 1.74.0: summary table image for 3+ units.
