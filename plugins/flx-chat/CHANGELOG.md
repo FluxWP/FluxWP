@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.72.1
+- PHPStan (legacy): referans kişi listesinde `array_filter` geri çağrısı ve dönüş tipi düzeltildi; davranış aynı.
+
 ## 1.72.0
 - **Referans kişi**: Personel (ya da bağışçı) kişi kartını veya ad + numarayı "bu da referans" diye gönderince asistan o kişiyi kayda **referans kişi** olarak ekler; "bunun adına mı kurban, iletişim kişisi mi?" diye sormaz. `set_order` ve `staff_create_donation` yeni `refs` (ad + numara) alır; onay özetinde "Referans: Ad Soyad (+90 …)" satırı görünür. Kayıt açılınca kişiler bağış meta'sına `ref_contacts` olarak yazılır, numaralı kişi Flux CRM'e eklenir (`flx_person_ensure`) ve bağış notunda da listelenir.
 - **Ödeyecek kişi (cari)**: Özette her zaman önce ad soyad, sonra numara. Kişi kartı "ödeyecek kişi bu" diye gelirse personel asistanı kartı bağışçı (cari) yapar, kimin adına değil. Ad bilinmiyorsa sohbetteki ad kullanılır, o da yoksa "ad soyad bekleniyor" yazar. Personel kişi vermeden yalnız tür yazarsa ("1 kurban nafile") asistan cari için özet hazırlayıp ödeyecek kişiyi ister (kendi bağışı akışına geçmez).

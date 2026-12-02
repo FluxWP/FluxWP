@@ -2604,7 +2604,7 @@ function flxc_bot_build_order( array $a ) {
  * 1.72.0 (Ahmet): referans kişiler. Kurbanla / bağışla ilgili ödeyen (cari) ve "kimin adına" dışındaki kişiler
  * (ör. "bu da referans" diye gönderilen kişi kartı): ad + numara. Kayda meta ref_contacts olarak yazılır, kişi Flux CRM'e eklenir.
  *
- * @return array<int,array{name:string,phone?:string}>
+ * @return array<int,array{name?:string,phone?:string}>
  */
 function flxc_bot_ref_people( array $list ) {
 	$out = array();
@@ -2619,7 +2619,12 @@ function flxc_bot_ref_people( array $list ) {
 			continue;
 		}
 		$k         = '' !== $p ? substr( $p, -10 ) : flxc_bot_lower( $n );
-		$out[ $k ] = ( $out[ $k ] ?? array() ) + array_filter( array( 'name' => mb_substr( $n, 0, 120 ), 'phone' => $p ), 'strlen' ); // ilk yazılış korunur
+		$out[ $k ] = ( $out[ $k ] ?? array() ) + array_filter(
+			array( 'name' => mb_substr( $n, 0, 120 ), 'phone' => $p ),
+			static function ( $v ) {
+				return '' !== $v;
+			}
+		); // ilk yazılış korunur
 	}
 	return array_slice( array_values( $out ), 0, 10 );
 }
