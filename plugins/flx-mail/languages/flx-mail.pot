@@ -2761,3 +2761,7 @@ msgstr ""
 #: includes/providers/evolution.php:53
 msgid "The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify; the instance is the name you give this number (created on \"Connect\" if it does not exist)."
 msgstr ""
+
+#: includes/providers/evolution.php:64
+msgid "The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify; the instance is the name you give this number (created on \"Connect\" if it does not exist)."
+msgstr ""

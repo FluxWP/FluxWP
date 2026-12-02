@@ -54,6 +54,16 @@ add_filter(
 			'test'    => 'flxi_evolution_test',
 			'evo'     => true,
 		);
+		// GOWA (MIT, go-whatsapp-web-multidevice, whatsmeow) önündeki aynı köprü (docker-wordpress images/gowa).
+		$types['gowa'] = array(
+			'label'   => __( 'WhatsApp · GOWA', 'flx-mail' ),
+			'channel' => 'whatsapp',
+			'help'    => __( 'The Flux WhatsApp bridge of the GOWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXGOWA in Coolify; the instance is the name you give this number (created on "Connect" if it does not exist).', 'flx-mail' ),
+			'fields'  => $types['flxwpapi']['fields'],
+			'send'    => 'flxi_evolution_send',
+			'test'    => 'flxi_evolution_test',
+			'evo'     => true,
+		);
 		return $types;
 	}
 );
