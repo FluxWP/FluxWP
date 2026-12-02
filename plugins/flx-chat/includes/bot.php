@@ -2670,7 +2670,7 @@ function flxc_bot_build_order( array $a ) {
 	$row_duas = flxc_bot_clean_row_duas( (array) ( $a['row_duas'] ?? array() ), $qty );
 	$at       = 0;
 	foreach ( $benef as $b ) {
-		$cnt = max( 1, (int) ( $b['count'] ?? 1 ) );
+		$cnt = max( 1, (int) $b['count'] );
 		$bk  = sanitize_key( (string) ( $b['dua_key'] ?? '' ) );
 		for ( $i = 1; $i <= $cnt && $at < $qty; $i++ ) {
 			++$at;
