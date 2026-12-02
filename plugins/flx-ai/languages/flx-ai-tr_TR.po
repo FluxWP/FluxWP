@@ -3011,3 +3011,58 @@ msgstr "Anthropic, Flux AI ayarlarındaki anahtarı kabul etmedi."
 
 msgid "The Anthropic key in Flux AI works."
 msgstr "Flux AI'daki Anthropic anahtarı çalışıyor."
+
+msgid "No Flux Utilities address is set: Flux AI & MCP › Settings › Visuals."
+msgstr "Flux Utilities adresi girilmedi: Flux AI & MCP › Ayarlar › Görseller."
+
+msgid "Flux Utilities rejected the key."
+msgstr "Flux Utilities anahtarı kabul etmedi."
+
+msgid "This Flux Utilities service has no renderer yet; update it to 1.2.0 or later."
+msgstr "Bu Flux Utilities servisinde görsel çevirici yok; 1.2.0 ya da üstüne güncelleyin."
+
+#, php-format
+msgid "Could not convert the visual (HTTP %1$d).%2$s"
+msgstr "Görsel çevrilemedi (HTTP %1$d).%2$s"
+
+msgid "The renderer did not return a PDF."
+msgstr "Çevirici PDF döndürmedi."
+
+msgid "This paragraph wraps at the width you set: a narrower width gives more lines and a taller image."
+msgstr "Bu paragraf girdiğiniz genişlikte satır kaydırır: genişlik daraldıkça satır artar, görsel uzar."
+
+msgid "Enter the Flux Utilities address first."
+msgstr "Önce Flux Utilities adresini girin."
+
+msgid "Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none."
+msgstr "Flux Utilities adresi (tarayıcısız HTML → PNG ve PDF); Gotenberg'den önce denenir. Boş = yok."
+
+msgid "Default width of visuals in CSS px (240–2400); text wraps at this width."
+msgstr "Görsellerin varsayılan genişliği, CSS px (240–2400); metin bu genişlikte kayar."
+
+msgid "Default height of visuals in px; 0 makes the image as tall as its content."
+msgstr "Görsellerin varsayılan yüksekliği, px; 0 = içerik kadar."
+
+msgid "Pixel density of visuals (1–3); 2 gives sharp images on phones."
+msgstr "Görsellerin piksel yoğunluğu (1–3); 2 telefonda keskin görüntü verir."
+
+msgid "Visual renderer: utilities, gotenberg, imagick or empty for none."
+msgstr "Görsel çevirici: utilities, gotenberg, imagick ya da boş (yok)."
+
+msgid "Which renderer to test: utilities or gotenberg (default)."
+msgstr "Denenecek çevirici: utilities ya da gotenberg (varsayılan)."
+
+msgid "Gotenberg or Flux Utilities address; empty tries the local renderer."
+msgstr "Gotenberg ya da Flux Utilities adresi; boşsa sunucudaki çevirici denenir."
+
+msgid "Flux Utilities: width of the sample in CSS px."
+msgstr "Flux Utilities: örneğin genişliği (CSS px)."
+
+msgid "Flux Utilities: height of the sample; 0 = as tall as the content."
+msgstr "Flux Utilities: örneğin yüksekliği; 0 = içerik kadar."
+
+msgid "Flux Utilities: pixel density of the sample."
+msgstr "Flux Utilities: örneğin piksel yoğunluğu."
+
+msgid "Gotenberg password or Flux Utilities key; empty uses the saved one."
+msgstr "Gotenberg şifresi ya da Flux Utilities anahtarı; boşsa kayıtlı olan kullanılır."

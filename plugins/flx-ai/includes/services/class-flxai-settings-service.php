@@ -34,6 +34,7 @@ final class FLXAI_Settings_Service {
 			'key_openai'     => array( 'media', 'OpenAI', 'platform.openai.com › API keys' ),
 			'key_gemini'     => array( 'media', 'Google Gemini', 'aistudio.google.com › API keys' ),
 			'key_render'     => array( 'render', 'Gotenberg', '' ),
+			'key_utilities'  => array( 'render', 'Flux Utilities', '' ),
 		);
 		foreach ( FLXAI_Cast::arr( flxai_web_providers() ) as $p ) {
 			$p   = FLXAI_Cast::arr( $p );
@@ -117,6 +118,10 @@ final class FLXAI_Settings_Service {
 			FLXAI_Cast::float( $s['web_search_cost'] ?? 0 ),
 			FLXAI_Cast::str( $s['render_url'] ?? '' ),
 			FLXAI_Cast::str( $s['render_user'] ?? '' ),
+			FLXAI_Cast::str( $s['utilities_url'] ?? '' ),
+			FLXAI_Cast::int( $s['render_width'] ?? 720, 720 ),
+			FLXAI_Cast::int( $s['render_height'] ?? 0 ),
+			FLXAI_Cast::int( $s['render_scale'] ?? 2, 2 ),
 			FLXAI_Cast::int( $s['log_days'] ?? 0 ),
 			FLXAI_Cast::bool( $s['log_bodies'] ?? true ),
 			FLXAI_Cast::int( $s['log_body_days'] ?? 0 ),
@@ -267,8 +272,19 @@ final class FLXAI_Settings_Service {
 		if ( array_key_exists( 'chat_instructions', $in ) ) {
 			$new['chat_instructions'] = sanitize_textarea_field( FLXAI_Cast::str( $in['chat_instructions'] ) );
 		}
-		if ( array_key_exists( 'render_url', $in ) ) {
-			$new['render_url'] = esc_url_raw( trim( FLXAI_Cast::str( $in['render_url'] ) ), array( 'http', 'https' ) );
+		foreach ( array( 'render_url', 'utilities_url' ) as $k ) {
+			if ( array_key_exists( $k, $in ) ) {
+				$new[ $k ] = esc_url_raw( trim( FLXAI_Cast::str( $in[ $k ] ) ), array( 'http', 'https' ) );
+			}
+		}
+		if ( array_key_exists( 'render_width', $in ) ) {
+			$new['render_width'] = max( 240, min( 2400, FLXAI_Cast::int( $in['render_width'], 720 ) ) );
+		}
+		if ( array_key_exists( 'render_height', $in ) ) {
+			$new['render_height'] = max( 0, min( 8000, FLXAI_Cast::int( $in['render_height'] ) ) );
+		}
+		if ( array_key_exists( 'render_scale', $in ) ) {
+			$new['render_scale'] = max( 1, min( 3, FLXAI_Cast::int( $in['render_scale'], 2 ) ) );
 		}
 		$catalog = FLXAI_Cast::arr( flxai_media_catalog() );
 		foreach ( array(
@@ -429,13 +445,32 @@ final class FLXAI_Settings_Service {
 	 *
 	 * @return FLXAI_Test_Result|WP_Error
 	 */
-	public static function test_render( string $url, string $user, string $pass ) {
+	public static function test_render( string $url, string $user, string $pass, string $kind = 'gotenberg', array $size = array() ) {
 		$url  = esc_url_raw( trim( $url ), array( 'http', 'https' ) );
 		$user = sanitize_text_field( $user );
 		$code = '<div style="padding:16px;border-radius:12px;background:var(--accent);color:#fff;font:600 16px/1.4 sans-serif">🌳 Flux AI · ' . esc_html__( 'Image renderer works', 'flx-ai' ) . '</div>';
 		$svg  = '<svg viewBox="0 0 320 60" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="60" rx="12" fill="#2f7d4f"/><text x="20" y="37" font-family="sans-serif" font-size="16" fill="#fff">Flux AI · ' . esc_html__( 'Image renderer works', 'flx-ai' ) . '</text></svg>';
 		$t    = microtime( true );
-		if ( '' !== $url ) {
+		if ( 'utilities' === $kind ) {
+			// Panelde yazılan ölçülerle: genişlik değişince satırların nasıl kaydığı örnekte görünür.
+			$d   = flxai_render_defaults();
+			$w   = max( 240, min( 2400, (int) ( $size['width'] ?? $d['width'] ) ) );
+			$h   = max( 0, min( 8000, (int) ( $size['height'] ?? $d['height'] ) ) );
+			$res = '' === $url
+				? new WP_Error( 'flxai_render_unavailable', __( 'Enter the Flux Utilities address first.', 'flx-ai' ) )
+				: flxai_render_png(
+					flxai_utilities_sample(),
+					array(
+						'width'  => $w,
+						'height' => $h,
+						'scale'  => max( 1, min( 3, (int) ( $size['scale'] ?? $d['scale'] ) ) ),
+						'conf'   => array(
+							'url' => $url,
+							'key' => $pass,
+						),
+					)
+				);
+		} elseif ( '' !== $url ) {
 			$res = flxai_render_gotenberg(
 				flxai_widget_document( $code, false, 360 ),
 				360,
@@ -456,6 +491,9 @@ final class FLXAI_Settings_Service {
 		}
 		$res = FLXAI_Cast::arr( $res );
 		$png = FLXAI_Cast::str( $res['data'] ?? '' );
+		if ( 'utilities' === $kind && ! empty( $res['ms'] ) ) {
+			return new FLXAI_Test_Result( '', (int) $res['ms'], 'Flux Utilities', 'data:image/png;base64,' . base64_encode( $png ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+		}
 		return new FLXAI_Test_Result( '', (int) ( ( microtime( true ) - $t ) * 1000 ), FLXAI_Cast::str( $res['via'] ?? '' ), 'data:image/png;base64,' . base64_encode( $png ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 

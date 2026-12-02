@@ -1221,12 +1221,20 @@ input FlxAiRenderTestInput {
   This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
   clientMutationId: String
-  """Gotenberg password; empty uses the saved one."""
+  """Flux Utilities: height of the sample; 0 = as tall as the content."""
+  height: Int
+  """Which renderer to test: utilities or gotenberg (default)."""
+  kind: String
+  """Gotenberg password or Flux Utilities key; empty uses the saved one."""
   pass: String
-  """Gotenberg address; empty tries the local renderer."""
+  """Flux Utilities: pixel density of the sample."""
+  scale: Int
+  """Gotenberg or Flux Utilities address; empty tries the local renderer."""
   url: String
   """Gotenberg user name."""
   user: String
+  """Flux Utilities: width of the sample in CSS px."""
+  width: Int
 }
 
 """The payload for the flxAiRenderTest mutation."""
@@ -1421,10 +1429,16 @@ type FlxAiSettings {
   Default model, used when a plugin names none. Empty picks one from the saved keys.
   """
   model: String!
+  """Default height of visuals in px; 0 makes the image as tall as its content."""
+  renderHeight: Int!
+  """Pixel density of visuals (1–3); 2 gives sharp images on phones."""
+  renderScale: Int!
   """Gotenberg address that turns visuals into images; empty for none."""
   renderUrl: String!
   """Gotenberg user name (basic authentication)."""
   renderUser: String!
+  """Default width of visuals in CSS px (240–2400); text wraps at this width."""
+  renderWidth: Int!
   """Allow the virtual shell tool on the workspace files."""
   shellOn: Boolean!
   """The model each plugin uses; empty means the default model."""
@@ -1433,6 +1447,8 @@ type FlxAiSettings {
   thinking: Boolean!
   """Model that names chats; empty uses the chat model."""
   titleModel: String!
+  """Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none."""
+  utilitiesUrl: String!
   """Allow the tool that reads public web pages."""
   webFetchOn: Boolean!
   """Allow the web search tool."""
@@ -1461,7 +1477,7 @@ type FlxAiSettingsOptions {
   mediaProviders: [FlxAiOption!]!
   """A model provider key is saved."""
   providersReady: Boolean!
-  """Visual renderer: gotenberg, imagick or empty for none."""
+  """Visual renderer: utilities, gotenberg, imagick or empty for none."""
   renderer: String!
   """WordPress roles."""
   roles: [FlxAiOption!]!
@@ -1539,10 +1555,16 @@ input FlxAiSettingsUpdateInput {
   Default model, used when a plugin names none. Empty picks one from the saved keys.
   """
   model: String
+  """Default height of visuals in px; 0 makes the image as tall as its content."""
+  renderHeight: Int
+  """Pixel density of visuals (1–3); 2 gives sharp images on phones."""
+  renderScale: Int
   """Gotenberg address that turns visuals into images; empty for none."""
   renderUrl: String
   """Gotenberg user name (basic authentication)."""
   renderUser: String
+  """Default width of visuals in CSS px (240–2400); text wraps at this width."""
+  renderWidth: Int
   """API keys to write or remove; keys you leave out stay as they are."""
   secrets: [FlxAiSecretInput!]
   """Allow the virtual shell tool on the workspace files."""
@@ -1553,6 +1575,8 @@ input FlxAiSettingsUpdateInput {
   thinking: Boolean
   """Model that names chats; empty uses the chat model."""
   titleModel: String
+  """Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none."""
+  utilitiesUrl: String
   """Allow the tool that reads public web pages."""
   webFetchOn: Boolean
   """Allow the web search tool."""

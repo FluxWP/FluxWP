@@ -81,8 +81,9 @@ export function Settings() {
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [clear, setClear] = useState<Record<string, boolean>>({});
   const [renderPass, setRenderPass] = useState('');
+  const [utilitiesKey, setUtilitiesKey] = useState('');
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [test, setTest] = useState<{ kind: 'ok' | 'err'; text: string; image?: string } | null>(null);
+  const [test, setTest] = useState<{ kind: 'ok' | 'err'; text: string; image?: string; render?: boolean } | null>(null);
 
   useEffect(() => {
     if (q.data && !form) setForm(toForm(q.data.flxAiSettings));
@@ -110,9 +111,9 @@ export function Settings() {
   const renderTest = useFlxMutation(FlxAiRenderTest, {
     onSuccess: (r) => {
       const p = r.flxAiRenderTest;
-      setTest(p?.errors.length ? { kind: 'err', text: p.errors.map((e) => e.message).join(' ') } : { kind: 'ok', text: t('Rendered via %s in %s ms.', p?.result?.via ?? '', num(p?.result?.ms ?? 0)), image: p?.result?.image });
+      setTest(p?.errors.length ? { kind: 'err', text: p.errors.map((e) => e.message).join(' '), render: true } : { kind: 'ok', text: t('Rendered via %s in %s ms.', p?.result?.via ?? '', num(p?.result?.ms ?? 0)), image: p?.result?.image, render: true });
     },
-    onError: (e) => setTest({ kind: 'err', text: errText(e, t('The action could not be completed.')) }),
+    onError: (e) => setTest({ kind: 'err', text: errText(e, t('The action could not be completed.')), render: true }),
   });
 
   if (q.isLoading || !form) return q.isError ? <div className="flxai-notice is-error">{q.error?.message || t('The action could not be completed.')}</div> : <Loading />;
@@ -148,6 +149,7 @@ export function Settings() {
     const secrets = data.flxAiSecrets
       .map((s) => ({ name: s.name, value: keys[s.name] ?? '', clear: !!clear[s.name] }))
       .concat(renderPass ? [{ name: 'key_render', value: renderPass, clear: false }] : [])
+      .concat(utilitiesKey ? [{ name: 'key_utilities', value: utilitiesKey, clear: false }] : [])
       .filter((s, i, a) => (s.value || s.clear) && a.findIndex((x: { name: string }) => x.name === s.name) === i);
     const { sourceModels, ...rest } = form;
     save.mutate({
@@ -227,7 +229,7 @@ export function Settings() {
             <ModelInput value={form.sourceModels[m.source] ?? ''} onChange={(v) => set('sourceModels', { ...form.sourceModels, [m.source]: v })} placeholder={t('Default')} />
           </Field>
         ))}
-        {test && !renderTest.isPending && (
+        {test && !test.render && (
           <div className={'flxai-notice is-' + (test.kind === 'ok' ? 'success' : 'error')} role="status">
             {test.text}
             {test.image && <img className="flxai-test-img" src={test.image} alt="" />}
@@ -427,7 +429,29 @@ export function Settings() {
       </Card>
 
       <Card title={t('Visuals')}>
-        <p className="flxai-hint">{t('Visuals (tables, cards, diagrams, charts) become images in PDFs and e-mails through Gotenberg; with no address the server tries a local renderer.')}</p>
+        <p className="flxai-hint">{t('Visuals (tables, cards, diagrams, charts) become images for WhatsApp, PDFs and e-mails. Flux Utilities is tried first (no browser needed, works on shared hosting), then Gotenberg; with neither the server tries a local renderer.')}</p>
+        <Field label={t('Flux Utilities address')} hint={t('The same service as the QR scan; it turns HTML into PNG and PDF.')}>
+          <input className="flxai-input" type="url" value={form.utilitiesUrl} placeholder="https://" onChange={(e) => set('utilitiesUrl', e.target.value)} />
+        </Field>
+        <Field label={t('Flux Utilities key')}>
+          <input className="flxai-input" type="password" autoComplete="new-password" value={utilitiesKey} placeholder={secret('key_utilities')?.configured ? secret('key_utilities')?.hint : ''} onChange={(e) => setUtilitiesKey(e.target.value)} />
+          <button type="button" className="flxai-btn is-small" disabled={renderTest.isPending} onClick={() => renderTest.mutate({ input: { kind: 'utilities', url: form.utilitiesUrl, pass: utilitiesKey, width: form.renderWidth, height: form.renderHeight, scale: form.renderScale } })}>
+            {t('Test')}
+          </button>
+        </Field>
+        <Field label={t('Image width')} hint={t('CSS px. Text wraps at this width: narrower means more lines and a taller image.')}>
+          <input className="flxai-input is-small" type="number" min={240} max={2400} step={10} value={form.renderWidth} onChange={(e) => set('renderWidth', Number(e.target.value))} />
+        </Field>
+        <Field label={t('Image height')} hint={t('0 = as tall as the content; otherwise the image is cut at this height.')}>
+          <input className="flxai-input is-small" type="number" min={0} max={8000} step={10} value={form.renderHeight} onChange={(e) => set('renderHeight', Number(e.target.value))} />
+        </Field>
+        <Field label={t('Sharpness')} hint={t('Pixel density: the file is width × this many pixels wide.')}>
+          <select className="flxai-input is-small" value={form.renderScale} onChange={(e) => set('renderScale', Number(e.target.value))}>
+            <option value={1}>1x</option>
+            <option value={2}>{t('2x (phones)')}</option>
+            <option value={3}>3x</option>
+          </select>
+        </Field>
         <Field label={t('Gotenberg address')}>
           <input className="flxai-input" type="url" value={form.renderUrl} placeholder="https://" onChange={(e) => set('renderUrl', e.target.value)} />
         </Field>
@@ -440,6 +464,12 @@ export function Settings() {
             {t('Test')}
           </button>
         </Field>
+        {test?.render && !renderTest.isPending && (
+          <div className={'flxai-notice is-' + (test.kind === 'ok' ? 'success' : 'error')} role="status">
+            {test.text}
+            {test.image && <img className="flxai-test-img" src={test.image} alt="" />}
+          </div>
+        )}
       </Card>
 
       <Card title={t('Logs')}>

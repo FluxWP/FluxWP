@@ -161,6 +161,10 @@ function flxai_gql_settings_spec(): array {
 		'webSearchCost'      => array( 'Float', __( 'Cost per 1,000 searches in USD; above 0 each search is logged and counted in the limit.', 'flx-ai' ) ),
 		'renderUrl'          => array( 'String', __( 'Gotenberg address that turns visuals into images; empty for none.', 'flx-ai' ) ),
 		'renderUser'         => array( 'String', __( 'Gotenberg user name (basic authentication).', 'flx-ai' ) ),
+		'utilitiesUrl'       => array( 'String', __( 'Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none.', 'flx-ai' ) ),
+		'renderWidth'        => array( 'Int', __( 'Default width of visuals in CSS px (240–2400); text wraps at this width.', 'flx-ai' ) ),
+		'renderHeight'       => array( 'Int', __( 'Default height of visuals in px; 0 makes the image as tall as its content.', 'flx-ai' ) ),
+		'renderScale'        => array( 'Int', __( 'Pixel density of visuals (1–3); 2 gives sharp images on phones.', 'flx-ai' ) ),
 		'logDays'            => array( 'Int', __( 'Days usage logs are kept; 0 keeps them forever.', 'flx-ai' ) ),
 		'logBodies'          => array( 'Boolean', __( 'Also store shortened, masked request and reply content.', 'flx-ai' ) ),
 		'logBodyDays'        => array( 'Int', __( 'Days stored content is kept; 0 keeps it forever.', 'flx-ai' ) ),
@@ -214,7 +218,7 @@ flx_gql_type(
 				'mediaModels'    => array( '[FlxAiMediaModel!]!', __( 'Image and video catalog.', 'flx-ai' ), 'media_models' ),
 				'mediaProviders' => array( '[FlxAiOption!]!', __( 'Image and video providers.', 'flx-ai' ), 'media_providers' ),
 				'defaultModel'   => array( 'String!', __( 'The model used when none is chosen.', 'flx-ai' ), 'default_model' ),
-				'renderer'       => array( 'String!', __( 'Visual renderer: gotenberg, imagick or empty for none.', 'flx-ai' ) ),
+				'renderer'       => array( 'String!', __( 'Visual renderer: utilities, gotenberg, imagick or empty for none.', 'flx-ai' ) ),
 				'webMonthCount'  => array( 'Int!', __( 'Web searches this month.', 'flx-ai' ), 'web_month_count' ),
 				'providersReady' => array( 'Boolean!', __( 'A model provider key is saved.', 'flx-ai' ), 'providers_ready' ),
 				'cloud'          => array( 'FlxAiCloud', __( 'Flux Cloud AI credits of the connected FluxWP account; null when not connected.', 'flx-ai' ) ),
@@ -471,17 +475,33 @@ flx_gql_mutation(
 		'description' => __( 'Draws a sample with the visual renderer. The values may be the ones in the form and not saved yet; an empty password uses the saved one.', 'flx-ai' ),
 		'cap'         => 'manage_options',
 		'input'       => array(
-			'url'  => array(
+			'kind'   => array(
 				'type'        => 'String',
-				'description' => __( 'Gotenberg address; empty tries the local renderer.', 'flx-ai' ),
+				'description' => __( 'Which renderer to test: utilities or gotenberg (default).', 'flx-ai' ),
 			),
-			'user' => array(
+			'url'    => array(
+				'type'        => 'String',
+				'description' => __( 'Gotenberg or Flux Utilities address; empty tries the local renderer.', 'flx-ai' ),
+			),
+			'width'  => array(
+				'type'        => 'Int',
+				'description' => __( 'Flux Utilities: width of the sample in CSS px.', 'flx-ai' ),
+			),
+			'height' => array(
+				'type'        => 'Int',
+				'description' => __( 'Flux Utilities: height of the sample; 0 = as tall as the content.', 'flx-ai' ),
+			),
+			'scale'  => array(
+				'type'        => 'Int',
+				'description' => __( 'Flux Utilities: pixel density of the sample.', 'flx-ai' ),
+			),
+			'user'   => array(
 				'type'        => 'String',
 				'description' => __( 'Gotenberg user name.', 'flx-ai' ),
 			),
-			'pass' => array(
+			'pass'   => array(
 				'type'        => 'String',
-				'description' => __( 'Gotenberg password; empty uses the saved one.', 'flx-ai' ),
+				'description' => __( 'Gotenberg password or Flux Utilities key; empty uses the saved one.', 'flx-ai' ),
 			),
 		),
 		'output'      => array(
@@ -492,7 +512,14 @@ flx_gql_mutation(
 		),
 		'resolve'     => static function ( array $input ) {
 			$pass = flx_gql_str( $input['pass'] ?? '' );
-			$r    = FLXAI_Settings_Service::test_render( flx_gql_str( $input['url'] ?? '' ), flx_gql_str( $input['user'] ?? '' ), '' !== $pass ? $pass : FLXAI_Cast::str( flxai_setting( 'key_render', '' ) ) );
+			$kind = 'utilities' === flx_gql_str( $input['kind'] ?? '' ) ? 'utilities' : 'gotenberg';
+			$size = array();
+			foreach ( array( 'width', 'height', 'scale' ) as $k ) {
+				if ( isset( $input[ $k ] ) && null !== $input[ $k ] ) {
+					$size[ $k ] = (int) $input[ $k ];
+				}
+			}
+			$r = FLXAI_Settings_Service::test_render( flx_gql_str( $input['url'] ?? '' ), flx_gql_str( $input['user'] ?? '' ), '' !== $pass ? $pass : FLXAI_Cast::str( flxai_setting( 'utilities' === $kind ? 'key_utilities' : 'key_render', '' ) ), $kind, $size );
 			return $r instanceof WP_Error ? $r : array( 'result' => $r );
 		},
 	)

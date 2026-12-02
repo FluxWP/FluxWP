@@ -83,6 +83,10 @@ final class FLXAI_Settings {
 		public readonly float $web_search_cost,
 		public readonly string $render_url,
 		public readonly string $render_user,
+		public readonly string $utilities_url,
+		public readonly int $render_width,
+		public readonly int $render_height,
+		public readonly int $render_scale,
 		public readonly int $log_days,
 		public readonly bool $log_bodies,
 		public readonly int $log_body_days,
@@ -126,7 +130,7 @@ final class FLXAI_Settings_Options {
 	 * @param list<FLXAI_Media_Model> $media_models   Image and video catalog.
 	 * @param list<FLXAI_Option>      $media_providers Image and video providers (label only).
 	 * @param string                  $default_model  The model used when none is chosen.
-	 * @param string                  $renderer       gotenberg | imagick | '' (none).
+	 * @param string                  $renderer       utilities | gotenberg | imagick | '' (none).
 	 * @param int                     $web_month_count Web searches this month.
 	 * @param bool                    $providers_ready At least one text-model key is saved (or Flux Cloud credits).
 	 * @param FLXAI_Cloud|null        $cloud          Flux Cloud AI credits; null when the site is not connected.

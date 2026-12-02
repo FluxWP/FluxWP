@@ -1,5 +1,12 @@
 # Flux AI — Değişiklikler
 
+## 0.38.0
+- Flux Utilities ile tarayıcısız görsel ve PDF: Ayarlar › Görseller'e Flux Utilities adresi ve anahtarı (QR okuma servisiyle aynı servis, FluxWP/docker-wordpress `images/qr-scan` 1.2.0+). Girilince sohbet görselleri, Flux Chat'in kurban tablosu (WhatsApp) ve tasarım görselleri Gotenberg yerine bu servisle PNG'ye çevrilir; Hostinger gibi paylaşımlı sunucularda da çalışır. Sıra: Flux Utilities → Gotenberg → Imagick. Sayfa ekran görüntüsü aracı Gotenberg'de kalır.
+- Panelden görsel genişliği (CSS px, metin bu genişlikte satır kaydırır), yüksekliği (0 = içerik kadar) ve netliği (1x/2x/3x). Çağıran eklenti ölçü verirse onunki geçer. "Test et" bu ölçülerle örnek (başlık, kayan paragraf, tablo, QR) çizer; sonuç Görseller kartında görünür.
+- Yeni PHP işlevleri: `flxai_render_png( $html, $args )` (HTML ya da `svg => true` ile SVG; width, height, scale, format png/jpeg/webp, files), `flxai_render_pdf( $html, $args )` (size a4/a5/letter…, landscape, margin, header/footer sayfa numarasıyla, tek sayfa için viewport), `flxai_utilities_ready()`. Diğer eklentiler (dekont, dua çıktısı) bunları kullanabilir.
+- Tasarımlarda `data-qr` serviste çizilir; `data-fit` (yazıyı kutuya sığdırma) betik gerektirdiği için Flux Utilities'te uygulanmaz.
+- GraphQL: `FlxAiSettings.utilitiesUrl`, `renderWidth`, `renderHeight`, `renderScale`; `flxAiRenderTest` girişine `kind`, `width`, `height`, `scale`.
+
 ## 0.37.4
 - Yönetim ekranları için dil katalogları güncellendi.
 
