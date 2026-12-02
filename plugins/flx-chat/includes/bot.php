@@ -83,8 +83,13 @@ function flxc_bot_ctl_keys() {
 	return array( 'off', 'until', 'ctl_at', 'pause_by' );
 }
 
-/** Kontrol alanını değiştiren yer çağırır: bu yazım, öncesinde okunmuş tüm kopyalardan yeni sayılır. */
-function flxc_bot_ctl( array $state ) {
+/**
+ * Kontrol alanını değiştiren yer çağırır: bu yazım, öncesinde okunmuş tüm kopyalardan yeni sayılır.
+ *
+ * @param array<mixed> $state
+ * @return array<mixed>
+ */
+function flxc_bot_ctl( array $state ): array {
 	$state['ctl_at'] = microtime( true );
 	return $state;
 }
