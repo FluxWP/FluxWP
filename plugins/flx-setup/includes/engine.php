@@ -394,7 +394,10 @@ function flxk_decide( $preset_id, $target, $exists, $cur, $new, array $st, array
 	if ( $same ) {
 		$op['status'] = 'same';
 	} elseif ( isset( $st['owned'][ $target ] ) ) {
-		$op['status'] = ( flxk_hash( $exists ? $cur : FLXK_ABSENT ) !== $st['owned'][ $target ] && ! $force ) ? 'manual' : 'change';
+		$cur_hash = flxk_hash( $exists ? $cur : FLXK_ABSENT );
+		// Başka bir ön ayarın yazdığı değer panelden elle değiştirilmiş sayılmaz.
+		$by_other     = $other && $cur_hash === flxk_owner_of( $target, $preset_id )[1];
+		$op['status'] = ( $cur_hash !== $st['owned'][ $target ] && ! $by_other && ! $force ) ? 'manual' : 'change';
 	} elseif ( ! $exists || flxk_is_empty( $cur ) ) {
 		$op['status'] = 'add';
 	} elseif ( 'fill' === ( $opts['mode'] ?? 'apply' ) && ! $force ) {
@@ -784,6 +787,17 @@ function flxk_execute_ops( array $ops, array $p, array &$ctx, array &$run, array
 			$run['written'][ $t ] = $h;
 		}
 		$st['owned'][ $t ] = $h;
+		flxk_release_owners( $t, $run['preset'] ?? '' ); // Son yazan sahip olur; diğer ön ayarda sahte "elle değiştirilmiş" çıkmaz.
+	}
+}
+
+/** Hedefi başka ön ayarların sahipliğinden çıkarır (son yazan tek sahiptir). */
+function flxk_release_owners( $target, $except ) {
+	foreach ( flxk_state() as $id => $other ) {
+		if ( $id !== $except && isset( $other['owned'][ $target ] ) ) {
+			unset( $other['owned'][ $target ] );
+			flxk_save_state( $id, $other );
+		}
 	}
 }
 
