@@ -923,6 +923,7 @@ flx_gql_type(
 			'bot'         => array( 'type' => 'Boolean!', 'description' => __( 'The assistant is enabled.', 'flx-chat' ) ),
 			'rev'         => array( 'type' => 'String!', 'description' => __( 'Current revision.', 'flx-chat' ), 'resolve' => static fn( $b ): string => flxc_gql_ms( flx_gql_arr( $b )['rev'] ?? 0 ) ),
 			'classicUrl'  => array( 'type' => 'String!', 'description' => __( 'Classic chat page.', 'flx-chat' ), 'resolve' => static fn(): string => admin_url( 'admin.php?page=flx-chat' ) ),
+			'pulse'       => array( 'type' => 'String!', 'description' => __( 'Static file whose content changes with every chat change. Read it every few seconds and sync when it changed. Empty: poll only.', 'flx-chat' ), 'resolve' => static fn(): string => flxc_pulse_url() ),
 		),
 	)
 );
@@ -1120,7 +1121,10 @@ flx_gql_query(
 			}
 			return array(
 				'rev'               => flxc_gql_ms( flxc_rev() ),
-				'continueRev'       => $cut && is_array( $last ) ? flxc_gql_ms( $last['rev'] ) : flxc_gql_ms( flxc_rev() ),
+				// 1.75.1: the next poll looks back a few seconds. A row whose revision was taken just before this
+				// query but written just after it was skipped for good (the chat stayed silent until a reload).
+				// Rows seen twice are dropped by the client (same rev / message id).
+				'continueRev'       => $cut && is_array( $last ) ? flxc_gql_ms( $last['rev'] ) : flxc_gql_ms( max( $since, flxc_rev() - FLXC_SYNC_OVERLAP_MS ) ),
 				'continueId'        => $cut && is_array( $last ) ? FLXC_Val::int($last['id']) : 0,
 				'truncated'         => $cut,
 				'messagesTruncated' => $mcut,
