@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.74.0
+- **Personel sorguları, Aşama 2**: Referans kişiler (kayda eklenen, cari değil; `ref_contacts`, 1.72.0) sorgulanır: `staff_query referral=` ad ya da numara, `group_by=referral`, rapor sütunu "Referans"; `match` ve Excel eşleştirmesi cari, kimin adına ve referans kişiye birlikte bakar. Önizlemede referansın yalnız adı görünür.
+- **Kayıtlı raporlar**: `staff_report_send save_as="haftalık kurban"` sorguyu + şablonu personelin kayıtlı raporu yapar (kullanıcı meta'sı `flxc_sq_saved`, en çok 20). Sonra "haftalık raporumu at" denince `saved=` ile sorgu bugüne göre yeniden çalışır; `forget=` siler. Talimata yalnız kayıtlı raporların adları girer. Test sohbetinde kayıtlar sandbox durumunda kalır.
+- **PDF rapor**: `format=pdf`; tablo Flux PDF & Certificates'in TCPDF'i ve Arimo fontuyla (Türkçe harfler) üretilir, 5'ten çok sütunda yatay sayfa, en çok 2000 satır. Eklenti yoksa asistan Excel ya da metin önerir.
+- **Kurum kapsamı**: yeni yetki `flxc_staff_org_data` (Flux Roles 1.8.2'de etiketli): personel Flux Roles'taki kurumundaki herkesin kayıtlarını sorgular ve raporlar; `staff` süzgeci bu listenin içinde çalışır. Yetki yoksa yalnız kendi kayıtları.
+
 ## 1.73.0
 - **Dua düzenleme ayrı çağrıyla, metin korunur** (Ahmet): Kişi "duada kardeşlerini ve teyzelerini de belirt" deyince sohbet modeli duayı baştan yazıyordu. Yeni `edit_dua` aracı: `mode=add` isteği ayrı bir AI çağrısına kendi sistem talimatıyla (mevcut metni kelimesi kelimesine koru, yalnız eklemeyi uygun yere yedir, uydurma yok) mevcut dua + istek olarak gönderir. Sonuç denetlenir: eski metnin kelimelerinin en az %85'i yerinde olmalı ve metin kısalmamalı; değilse bir kez daha denenir, olmazsa kişiden net ekleme ya da tam metin istenir. `mode=replace`: kişinin / personelin yazdığı tam dua metni aynen kullanılır. Yeni özet sistemden gider. Talimat `flxc_bot_dua_edit_prompt` filtresiyle değiştirilebilir.
 - Düzenlenen ya da kendi yazılan dua, aynı tür ve niyette özet yeniden hazırlanınca (ör. referans eklenince) kaybolmaz; kayıt açılınca sonraki kayda taşınmaz. Personel özeti için son önizleme sohbet durumunda tutulur (`staff_preview`), `edit_dua` onu yeni duayla yeniden üretir.

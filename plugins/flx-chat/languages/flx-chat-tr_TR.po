@@ -6090,3 +6090,6 @@ msgstr "Kişi kartından ödeyecek kişi ve referans"
 
 msgid "\"On behalf of\" is free text"
 msgstr "\"Kimin adına\" serbest metin"
+
+msgid "Referrer"
+msgstr "Referans"

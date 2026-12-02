@@ -534,3 +534,6 @@ msgstr "Kişilerin bağlanabileceği bir kurum ekler (kurumları veren pakette t
 
 msgid "The organization (the existing one when the name is already there)."
 msgstr "Kurum (aynı ad varsa mevcut kurum)."
+
+msgid "In the WhatsApp assistant, queries and reports the records of everyone in their organization (not only their own)"
+msgstr "WhatsApp asistanında kurumundaki herkesin kayıtlarını sorgular ve raporlar (yalnız kendisininkini değil)"

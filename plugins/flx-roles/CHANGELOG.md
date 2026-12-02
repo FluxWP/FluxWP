@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.8.2
+- Çağrı Merkezi yetkilerine "Asistanda kurumunun tüm kayıtlarını sorgular ve raporlar" (`flxc_staff_org_data`, Flux Chat 1.74.0) eklendi; verilmezse personel yalnız kendi kayıtlarını görür.
+
 ## 1.8.1
 - Kişiler formundaki telefon alanı, ekran uygulama içinden (sayfa yenilenmeden) açıldığında da ülke kodlu ortak alan olarak yüklenir; betik yoksa düz telefon kutusu görünür.
 - Banka hesabında alıcı adı kişinin adıyla otomatik doldurulmaz; boş kalırsa mesajda kurumun (derneğin) hesap sahibi adı kullanılır.
