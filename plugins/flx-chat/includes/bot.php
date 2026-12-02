@@ -610,7 +610,7 @@ function flxc_bot_last_in_id( $chat_id ) {
  * @param array  $args Araç girdisi.
  */
 function flxc_bot_tool_soft( $name, array $args = array() ) {
-	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_my_donations', 'staff_report' );
+	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_my_donations', 'staff_report', 'edit_dua' );
 	// Onay isteyen araçların onaysız (önizleme) çağrısı da geri alınabilir: yalnız özet / soru hazırlar.
 	$ask  = array( 'staff_create_donation', 'cancel_donation', 'give_proxy', 'staff_proxy_taken', 'staff_send_certificate' );
 	$ok   = in_array( $name, $soft, true ) || ( in_array( $name, $ask, true ) && empty( $args['confirmed'] ) );
@@ -1245,6 +1245,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 		'- Yalnız bir bağış türü ve seçenek varsa türü sorma: kişi adet söylediyse (yazım hatalı olsa da, ör. "bağş yapcam 2 tane") doğrudan set_order çağır.',
 		'- set_order kayıt açmaz, yalnız özeti hazırlar. Kişi özeti ve (varsa) vekâleti açıkça onayladıysa ("vekâleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "uygun" vb. her açık onay geçerlidir) bilgileri yeniden sormadan aynı turda gerekirse set_order, ardından create_donation confirmed=true (vekâletli türde proxy_consent=true) çağır. Onay gelmeden create_donation çağırma. Özetin altında vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme.',
 		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır; numarayı ayrıca sorma. Kart "bu da referans / referans olarak ekle" diye geldiyse set_order refs içine ad + numara ekle (kimin adına değil, soru sorma). Bağış açıkça onun adınaysa beneficiaries içine name ve phone yaz. "Kimin adına" serbest metindir ("Peygamber Efendimiz adına" olabilir); kişi söylemedikçe beneficiaries verme, ödeyecek kişinin adı yazılır. Bir mesajla gelen kartın ne için olduğu yanındaki mesajda yazar; ikisini birlikte değerlendir.',
+		'- Dua metni: kişi duaya ekleme / küçük değişiklik isterse edit_dua(mode=add, request=isteği) çağır; duayı kendin yeniden yazma, set_order\'a dua_text verme. Kişi duanın tamamını kendisi yazdıysa edit_dua(mode=replace, text=aynen). Yazım hatası gibi anlamı açık bir belirsizlikte sorma, düzeltip ekle.',
 		'- Birden fazla adet seçilirse her adet farklı bir kişi adına olabilir; kişi farklı isimler verirse set_order beneficiaries içinde her ismi ayrı yaz (en fazla adet kadar). Kişi isterse kalanları kendi adına bırakabilir.',
 	);
 	if ( function_exists( 'flxc_pay_card_gateway' ) && '' !== flxc_pay_card_gateway() ) {
@@ -1497,6 +1498,16 @@ function flxc_bot_tools() {
 			array( 'type_id' )
 		),
 		$f(
+			'edit_dua',
+			'Özetteki dua metnini değiştirir (bağış özeti ya da personel özeti). mode=add: kişi mevcut duaya ekleme / küçük değişiklik istedi ("kardeşlerini ve teyzelerini de ekle", "anneme şifa da olsun"); request alanına isteği kişinin sözleriyle yaz. Sistem ayrı bir çağrıyla mevcut metni KORUYARAK yalnız eklemeyi yapar; metni sen yazma. mode=replace: kişi (ya da personel) kendi dua metninin tamamını yazdı; text alanına aynen ver. Yeni özet sistemce gönderilir, dua metnini tekrar yazma.',
+			array(
+				'mode'    => array( 'type' => 'string', 'enum' => array( 'add', 'replace' ) ),
+				'request' => array( 'type' => 'string', 'description' => 'mode=add: istenen ekleme / değişiklik (kişinin sözleri, kısaca)' ),
+				'text'    => array( 'type' => 'string', 'description' => 'mode=replace: kişinin yazdığı tam dua metni, değiştirmeden' ),
+			),
+			array( 'mode' )
+		),
+		$f(
 			'create_donation',
 			'Kişi özeti açıkça onayladıktan sonra bekleyen bağış kaydını (sipariş) açar; kişinin kendi ödeme linki ve bilgileri sistem tarafından ayrı mesajlarla gönderilir.',
 			array(
@@ -1743,16 +1754,26 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 			}
 			return array( 'ok' => true, 'note' => 'Liste senin mesajından hemen sonra gönderilecek. Listeyi tekrar yazma.' );
 
+		case 'edit_dua':
+			return flxc_bot_edit_dua( $a, $chat, $state, $ctx, $sandbox, $save );
+
 		case 'set_order':
 			$gate = flxc_bot_cur_gate( $state );
 			if ( $gate ) {
 				return $gate;
 			}
+			// 1.73.0: düzenlenmiş / kişinin kendi duası, aynı tür ve niyette set_order yeniden çağrılınca (ör. referans eklenince) kaybolmaz.
+			$prev = (array) ( $state['order'] ?? array() );
+			if ( '' === trim( (string) ( $a['dua_text'] ?? '' ) ) && ! empty( $prev['dua_custom'] ) && ! flxc_bot_same_order( $state ) && (int) ( $prev['type'] ?? 0 ) === (int) ( $a['type_id'] ?? 0 ) && ( empty( $a['dua_key'] ) || sanitize_key( (string) $a['dua_key'] ) === (string) ( $prev['dua_key'] ?? '' ) ) ) {
+				$a['dua_text'] = (string) ( $prev['dua_text'] ?? '' );
+				$a['dua_key']  = (string) ( $prev['dua_key'] ?? '' );
+			}
 			$o = flxc_bot_build_order( $a + array( 'donor_name' => (string) ( $state['full'] ?? '' ) ) );
 			if ( is_wp_error( $o ) ) {
 				return array( 'ok' => false, 'error' => $o->get_error_message() );
 			}
-			$state['order'] = $o;
+			$state['order']    = $o;
+			$state['order_at'] = time();
 			$save( $state );
 			$sum_state = $state + ( ! empty( $chat['phone'] ) ? array( 'payer_phone' => (string) $chat['phone'] ) : array() );
 			// 1.72.0: ödeyecek kişide ad hep görünsün; ad soyad kaydı yoksa sohbetteki ad (kayıtta da o kullanılır).
@@ -2628,6 +2649,148 @@ function flxc_bot_ref_people( array $list ) {
 	}
 	return array_slice( array_values( $out ), 0, 10 );
 }
+
+/**
+ * 1.73.0 (Ahmet): dua düzenleme ayrı bir AI çağrısıyla. Sohbet modeli "ekle" isteğinde duayı baştan yazıyordu;
+ * burada yalnız dua metni ve istek gider, sistem talimatı mevcut metni korumayı ister ve sonuç denetlenir
+ * (eski metnin kelimelerinin çoğu kalmalı). mode=replace: kişinin / personelin kendi metni aynen kullanılır.
+ */
+function flxc_bot_edit_dua( array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
+	$staff = function_exists( 'flxc_staff_identity' ) && ! empty( $state['staff_preview']['type_id'] ) ? flxc_staff_identity( $chat, $state ) : null;
+	if ( $staff && ! empty( $state['order']['type'] ) && (int) ( $state['order_at'] ?? 0 ) > (int) ( $state['staff_preview']['at'] ?? 0 ) ) {
+		$staff = null; // personel kendi adına (set_order) daha yeni bir özet hazırladı
+	}
+	$cur = $staff ? (string) ( $state['staff_preview']['dua_out'] ?? '' ) : (string) ( $state['order']['dua_text'] ?? '' );
+	if ( '' === trim( $cur ) ) {
+		return array( 'ok' => false, 'error' => 'Bu özette dua metni yok. Önce ' . ( $staff ? 'staff_create_donation(confirmed=false)' : 'set_order' ) . ' ile kurban özetini hazırla.' );
+	}
+	if ( 'replace' === ( $a['mode'] ?? '' ) ) {
+		$new = trim( sanitize_textarea_field( (string) ( $a['text'] ?? '' ) ) );
+		if ( mb_strlen( $new ) < 10 ) {
+			return array( 'ok' => false, 'error' => 'Yeni dua metni boş ya da çok kısa; kişinin yazdığı tam metni text olarak ver.' );
+		}
+	} else {
+		$req = trim( sanitize_textarea_field( (string) ( $a['request'] ?? '' ) ) );
+		if ( '' === $req ) {
+			return array( 'ok' => false, 'error' => 'request boş: kişinin istediği eklemeyi yaz.' );
+		}
+		$new = flxc_bot_dua_ai_edit( $cur, $req, $ctx );
+		if ( is_wp_error( $new ) ) {
+			return array( 'ok' => false, 'error' => $new->get_error_message() );
+		}
+	}
+	$new  = mb_substr( $new, 0, 3000 );
+	$note = 'Dua metni güncellendi; yeni özet sistemce gönderilecek, metni tekrar yazma. Tek kısa cümleyle onay iste.';
+	if ( $staff ) {
+		$args              = array_diff_key( (array) $state['staff_preview'], array_flip( array( 'at', 'dua_out', 'dua_custom_text' ) ) );
+		$args['dua_text']  = $new;
+		$args['confirmed'] = false;
+		$state['staff_preview']['dua_custom_text'] = $new;
+		$save( $state );
+		$res = flxc_staff_create_donation( $staff, $args, $chat, $state, $ctx, $sandbox, $save );
+		if ( empty( $res['sent'] ) ) {
+			return array( 'ok' => false, 'error' => (string) ( $res['error'] ?? 'Özet yenilenemedi.' ) );
+		}
+		return array( 'ok' => true, 'sent' => 'summary_after', 'note' => $note . ' Onayda staff_create_donation çağırırken dua_text verme: sistem bu metni kullanır.' );
+	}
+	$o = (array) $state['order'];
+	$b = flxc_bot_build_order(
+		array(
+			'type_id'       => (int) ( $o['type'] ?? 0 ),
+			'option'        => (string) ( $o['option'] ?? '' ),
+			'quantity'      => (int) ( $o['qty'] ?? 1 ),
+			'amount'        => '' === (string) ( $o['option'] ?? '' ) ? ( $o['amount'] ?? 0 ) : 0,
+			'beneficiaries' => (array) ( $o['benef'] ?? array() ),
+			'refs'          => (array) ( $o['refs'] ?? array() ),
+			'dua_key'       => (string) ( $o['dua_key'] ?? '' ),
+			'dua_text'      => $new,
+			'donor_name'    => (string) ( $state['full'] ?? '' ),
+		)
+	);
+	if ( is_wp_error( $b ) ) {
+		return array( 'ok' => false, 'error' => $b->get_error_message() );
+	}
+	$b['dua_custom']   = true;
+	$state['order']    = $b;
+	$state['order_at'] = time();
+	$save( $state );
+	$sum_state = $state + ( ! empty( $chat['phone'] ) ? array( 'payer_phone' => (string) $chat['phone'] ) : array() );
+	if ( '' === trim( (string) ( $sum_state['full'] ?? '' ) ) ) {
+		$sum_state['full'] = flxc_bot_payer_display( $chat );
+	}
+	flxc_bot_queue_summary( $ctx, flxc_bot_order_summary( $b, $sum_state ) );
+	return array( 'ok' => true, 'sent' => 'summary_after', 'note' => $note );
+}
+
+/** Mevcut dua metnine yalnız istenen eklemeyi yaptıran ayrı AI çağrısı (kendi sistem talimatıyla). */
+function flxc_bot_dua_ai_edit( $text, $request, array &$ctx ) {
+	$sys  = (string) apply_filters(
+		'flxc_bot_dua_edit_prompt',
+		implode(
+			"\n",
+			array(
+				'Sen bir dua metni editörüsün. Sana MEVCUT DUA METNİ ve kişinin istediği EKLEME verilir.',
+				'- Mevcut metni kelimesi kelimesine koru: hiçbir cümleyi silme, kısaltma, yeniden yazma ya da sırasını değiştirme; satır sonlarını koru.',
+				'- İsteği metnin en uygun yerine doğal, saygılı ve metnin diliyle uyumlu biçimde yedir. Örnek: "Erol Çağlayan adına" + "kardeşleri ve teyzeleri de" → "Erol Çağlayan, kardeşleri ve teyzeleri adına"; gerekirse ilgili dua cümlesinde onları da an.',
+				'- Yalnız istenen kişiyi / dileği ekle; yeni dilek, bilgi ya da isim uydurma. Anlamı açık yazım hatasını (ör. "tezyez" → teyze) doğru yaz.',
+				'- Kurban için "kesmek, kesim" kelimelerini kullanma.',
+				'- Çıktı yalnız düzenlenmiş tam dua metni olsun: açıklama, başlık, tırnak ya da kod bloğu yok.',
+			)
+		)
+	);
+	$user = "MEVCUT DUA METNİ:\n" . $text . "\n\nİSTENEN EKLEME / DEĞİŞİKLİK:\n" . $request;
+	for ( $try = 0; $try < 2; $try++ ) {
+		$left = ! empty( $ctx['deadline'] ) ? (int) $ctx['deadline'] - time() : 40;
+		if ( $left < 8 ) {
+			break;
+		}
+		$r = flxc_ai_chat(
+			array(
+				array( 'role' => 'system', 'content' => $sys ),
+				array( 'role' => 'user', 'content' => $user . ( $try ? "\n\nÖNEMLİ: Önceki denemede mevcut metin değişti. Mevcut cümleleri harfi harfine koru, yalnız ekleme yap." : '' ) ),
+			),
+			array(
+				'purpose'    => 'bot',
+				'max_tokens' => 2000,
+				'timeout'    => min( 40, $left ),
+			)
+		);
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		if ( isset( $r['_usage'] ) ) {
+			$ctx['usage'][] = $r['_usage'];
+		}
+		$out = trim( flxc_ai_clean_text( (string) ( $r['content'] ?? '' ) ) );
+		$out = trim( (string) preg_replace( '/^```[a-z]*\s*|\s*```$/iu', '', $out ), " \t\n\r\"" );
+		if ( flxc_bot_dua_kept( $text, $out ) ) {
+			return $out;
+		}
+	}
+	return new WP_Error( 'flxc_dua_edit', 'Ekleme mevcut dua korunarak yapılamadı. Kişiden eklemeyi biraz daha açık yazmasını ya da duanın tam metnini göndermesini iste (sonra mode=replace).' );
+}
+
+/** Düzenlenmiş metin eskisini koruyor mu: eski kelimelerin en az %85'i yerinde ve metin kısalmamış. */
+function flxc_bot_dua_kept( $old, $new ) {
+	$old = (string) $old;
+	$new = (string) $new;
+	if ( '' === trim( $new ) || mb_strlen( $new ) < mb_strlen( $old ) * 0.95 || mb_strlen( $new ) > mb_strlen( $old ) * 2 + 800 ) {
+		return false;
+	}
+	$words = static function ( $t ) {
+		preg_match_all( '/[\p{L}\p{N}]+/u', mb_strtolower( $t ), $m );
+		return array_count_values( $m[0] );
+	};
+	$a    = $words( $old );
+	$b    = $words( $new );
+	$all  = array_sum( $a );
+	$kept = 0;
+	foreach ( $a as $w => $n ) {
+		$kept += min( $n, (int) ( $b[ $w ] ?? 0 ) );
+	}
+	return $all > 0 && $kept / $all >= 0.85;
+}
+
 
 /** set_order / staff_create_donation "refs" parametresi. */
 function flxc_bot_refs_schema() {
