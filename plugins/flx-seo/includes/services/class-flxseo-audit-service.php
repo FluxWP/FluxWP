@@ -130,7 +130,7 @@ final class FLXSEO_Audit_Service {
 		if ( empty( $e['time'] ) || FLXSEO_Util::str( $e['host'] ?? '' ) !== flxseo_live_own_host() ) {
 			return null;
 		}
-		$groups = flxseo_live_groups();
+		$groups = FLXSEO_Util::arr( flxseo_live_groups() );
 		$rows   = array();
 		foreach ( FLXSEO_Util::arr( $e['rows'] ?? null ) as $r ) {
 			$r  = FLXSEO_Util::arr( $r );
