@@ -3704,5 +3704,12 @@ return array(
   'Added to the contacts of staff member %s as reference' => 'Personel %s kişilerine referans olarak eklendi',
   'Name changed: %1$s → %2$s (staff member %3$s, WhatsApp)' => 'Ad değişti: %1$s → %2$s (personel %3$s, WhatsApp)',
   'Contact %1$s renamed: %2$s → %3$s' => '%1$s kişisinin adı değişti: %2$s → %3$s',
+  'the number was logged out on the phone. Scan the QR again.' => 'numaranın telefondaki oturumu kapatıldı. QR\'ı yeniden okutun.',
+  'the account was deleted on the server. Create it again and scan the QR.' => 'hesap sunucudan silindi. Yeniden oluşturup QR\'ı okutun.',
+  'waiting for a QR scan; messages are not sent or received.' => 'QR okutulmasını bekliyor; mesaj gitmiyor ve gelmiyor.',
+  'the connection dropped and an automatic restart did not fix it. Check the server and reconnect.' => 'bağlantı koptu ve otomatik yeniden başlatma düzeltmedi. Sunucuyu kontrol edip yeniden bağlayın.',
+  'WhatsApp line problem' => 'WhatsApp hattında sorun',
+  '%1$s: %2$s (%3$s)' => '%1$s: %2$s (%3$s)',
+  'Reconnect' => 'Yeniden bağla',
  ),
 );

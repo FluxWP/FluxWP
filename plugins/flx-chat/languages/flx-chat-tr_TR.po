@@ -6182,3 +6182,24 @@ msgstr "Ad değişti: %1$s → %2$s (personel %3$s, WhatsApp)"
 
 msgid "Contact %1$s renamed: %2$s → %3$s"
 msgstr "%1$s kişisinin adı değişti: %2$s → %3$s"
+
+msgid "the number was logged out on the phone. Scan the QR again."
+msgstr "numaranın telefondaki oturumu kapatıldı. QR'ı yeniden okutun."
+
+msgid "the account was deleted on the server. Create it again and scan the QR."
+msgstr "hesap sunucudan silindi. Yeniden oluşturup QR'ı okutun."
+
+msgid "waiting for a QR scan; messages are not sent or received."
+msgstr "QR okutulmasını bekliyor; mesaj gitmiyor ve gelmiyor."
+
+msgid "the connection dropped and an automatic restart did not fix it. Check the server and reconnect."
+msgstr "bağlantı koptu ve otomatik yeniden başlatma düzeltmedi. Sunucuyu kontrol edip yeniden bağlayın."
+
+msgid "WhatsApp line problem"
+msgstr "WhatsApp hattında sorun"
+
+msgid "%1$s: %2$s (%3$s)"
+msgstr "%1$s: %2$s (%3$s)"
+
+msgid "Reconnect"
+msgstr "Yeniden bağla"

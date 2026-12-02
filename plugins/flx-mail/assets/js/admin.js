@@ -1186,7 +1186,7 @@
 
 	var W = T.wa || {};
 	function waLabel( s ) {
-		var t = { open: W.open, connecting: W.connecting, close: W.close, missing: W.missing, error: W.unreach }[ s.state ] || W.unknown;
+		var t = { open: W.open, connecting: W.connecting, close: W.close, missing: W.missing, error: W.unreach, 'new': W[ 'new' ] }[ s.state ] || W.unknown;
 		return s.state === 'open' && s.me ? t + ' · ' + s.me : t;
 	}
 	function waBadge( id, s ) {
@@ -1288,7 +1288,91 @@
 				} );
 			}, 5000 );
 		};
-		var open = function ( id, name ) {
+		var wPick = $( '[data-wa-picker]', wd ), wList = $( '[data-wa-list]', wd );
+		var start = function () {
+			wPick.hidden = true;
+			wMsg.className = 'flxi-wa__state';
+			wMsg.textContent = W.wait;
+			connect().then( function ( r ) {
+				if ( r && r.state !== 'open' ) {
+					poll();
+				}
+			} ).catch( fail );
+		};
+		// Bağlantının hesabı (instance) yoksa ya da değiştirilecekse: sunucudaki hesaplar + yeni hesap.
+		var link = function ( name, number ) {
+			var id = wid;
+			wMsg.className = 'flxi-wa__state';
+			wMsg.textContent = W.wait;
+			return api( 'wa/' + id + '/instance', { name: name || '', number: number || '' } ).then( function () {
+				if ( id !== wid ) {
+					return;
+				}
+				wnum = number || '';
+				// Ana "Bağlan" düğmesi artık doğrudan bağlanır; menüdeki "Hesabı değiştir" seçiciyi açmaya devam eder.
+				$$( '.flxi-wa-connect-main[data-wa-connect="' + id + '"]' ).forEach( function ( x ) {
+					x.removeAttribute( 'data-wa-pick' );
+				} );
+				start();
+			} ).catch( fail );
+		};
+		var picker = function () {
+			var id = wid;
+			wPick.hidden = false;
+			wSteps.hidden = true;
+			wPair.hidden = true;
+			wList.textContent = '';
+			wMsg.className = 'flxi-wa__state';
+			wMsg.textContent = W.wait;
+			api( 'wa/' + id + '/instances', null, 'GET' ).then( function ( rows ) {
+				if ( id !== wid ) {
+					return;
+				}
+				wMsg.textContent = '';
+				if ( ! rows.length ) {
+					var e = document.createElement( 'li' );
+					e.className = 'flxi-muted';
+					e.textContent = W.noAccounts;
+					wList.appendChild( e );
+				}
+				rows.forEach( function ( row ) {
+					var li = document.createElement( 'li' );
+					var txt = document.createElement( 'span' );
+					txt.textContent = row.name + ( row.me ? ' · ' + row.me : '' ) + ( row.state ? ' · ' + waLabel( { state: row.state === 'connected' ? 'open' : row.state } ) : '' );
+					li.appendChild( txt );
+					if ( row.used && row.used !== id ) {
+						var u = document.createElement( 'small' );
+						u.className = 'flxi-muted';
+						u.textContent = ' (' + W.inUse + ')';
+						li.appendChild( u );
+					} else if ( row.used === id ) {
+						var cur = document.createElement( 'small' );
+						cur.className = 'flxi-muted';
+						cur.textContent = ' (' + W.current + ')';
+						li.appendChild( cur );
+					} else {
+						var b = document.createElement( 'button' );
+						b.type = 'button';
+						b.className = 'button';
+						b.textContent = W.use;
+						b.addEventListener( 'click', function () {
+							link( row.name, '' );
+						} );
+						li.appendChild( b );
+					}
+					wList.appendChild( li );
+				} );
+			} ).catch( fail );
+		};
+		$( '[data-wa-create]', wd ).addEventListener( 'click', function () {
+			var nm = $( '[data-wa-newname]', wd ), num = $( '[data-wa-newnumber]', wd );
+			if ( nm.value && ! nm.checkValidity() ) {
+				nm.reportValidity();
+				return;
+			}
+			link( nm.value.trim(), ( num.value || '' ).replace( /\D/g, '' ) );
+		} );
+		var open = function ( id, name, pick ) {
 			wid = +id;
 			wtick = 0;
 			wnum = '';
@@ -1297,6 +1381,9 @@
 			wImg.removeAttribute( 'src' );
 			wCode.hidden = true;
 			wPair.open = false;
+			wPick.hidden = true;
+			$( '[data-wa-newname]', wd ).value = '';
+			$( '[data-wa-newnumber]', wd ).value = '';
 			wMsg.className = 'flxi-wa__state';
 			wMsg.textContent = W.wait;
 			if ( wd.showModal ) {
@@ -1304,15 +1391,15 @@
 			} else {
 				wd.setAttribute( 'open', '' );
 			}
-			connect().then( function ( r ) {
-				if ( r && r.state !== 'open' ) {
-					poll();
-				}
-			} ).catch( fail );
+			if ( pick ) {
+				picker();
+				return;
+			}
+			start();
 		};
 		$$( '[data-wa-connect]' ).forEach( function ( b ) {
 			b.addEventListener( 'click', function () {
-				open( b.getAttribute( 'data-wa-connect' ), b.getAttribute( 'data-wa-name' ) );
+				open( b.getAttribute( 'data-wa-connect' ), b.getAttribute( 'data-wa-name' ), b.hasAttribute( 'data-wa-pick' ) );
 			} );
 		} );
 		$( '[data-wa-paircode]', wd ).addEventListener( 'click', function () {
@@ -1336,7 +1423,7 @@
 			window.history.replaceState( null, '', location.pathname + '?' + qs.toString() );
 		}
 		if ( ab ) {
-			open( auto, ab.getAttribute( 'data-wa-name' ) );
+			open( auto, ab.getAttribute( 'data-wa-name' ), ab.hasAttribute( 'data-wa-pick' ) );
 		}
 	}
 

@@ -303,7 +303,7 @@ function flxc_evo_connect( $conn ) {
 
 /** Webhook'u Evolution'a kaydeder. */
 function flxc_evo_set_webhook( $conn ) {
-	$events = array( 'MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'MESSAGES_DELETE', 'SEND_MESSAGE', 'CONNECTION_UPDATE', 'PRESENCE_UPDATE', 'CONTACTS_UPSERT', 'CONTACTS_UPDATE' );
+	$events = array( 'MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'MESSAGES_DELETE', 'SEND_MESSAGE', 'CONNECTION_UPDATE', 'PRESENCE_UPDATE', 'CONTACTS_UPSERT', 'CONTACTS_UPDATE', 'QRCODE_UPDATED', 'LOGOUT_INSTANCE', 'REMOVE_INSTANCE' );
 	return flxc_evo(
 		$conn,
 		'POST',

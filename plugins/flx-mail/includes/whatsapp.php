@@ -95,6 +95,9 @@ function flxi_wa_state( $id, $fresh = false ) {
 	if ( is_wp_error( $c ) ) {
 		return array_merge( $cached, array( 'state' => 'error', 'error' => $c->get_error_message() ) );
 	}
+	if ( '' === (string) ( $c['config']['instance'] ?? '' ) ) {
+		return flxi_wa_store_state( $id, array( 'state' => 'new', 'me' => '', 'name' => '', 'error' => '' ) );
+	}
 	$r = flxi_evolution_request( $c['config'], '/instance/connectionState/' . flxi_wa_inst( $c ), null, 'GET' );
 	if ( 404 === $r['code'] ) {
 		return flxi_wa_store_state( $id, array( 'state' => 'missing', 'me' => '', 'name' => '', 'error' => '' ) );
@@ -140,6 +143,14 @@ function flxi_wa_connect( $id, $number = '' ) {
 		return $c;
 	}
 	$number = $number ? flxi_normalize_phone( $number ) : '';
+	if ( '' === (string) ( $c['config']['instance'] ?? '' ) ) {
+		// Hesap seçilmeden bağlanıyor: sunucuda yeni hesap açılır (ad otomatik).
+		$set = flxi_wa_set_instance( $id, '', $number );
+		if ( is_wp_error( $set ) ) {
+			return $set;
+		}
+		$c = flxi_wa_conn( $id );
+	}
 	$q      = $number ? '?number=' . rawurlencode( $number ) : '';
 	$r      = flxi_evolution_request( $c['config'], '/instance/connect/' . flxi_wa_inst( $c ) . $q, null, 'GET' );
 	if ( 404 === $r['code'] ) {
@@ -195,6 +206,70 @@ function flxi_wa_logout( $id ) {
 	return flxi_wa_store_state( $id, array( 'state' => 'close', 'me' => '', 'name' => '', 'error' => '' ) );
 }
 
+/** Aynı sunucudaki (adres) başka WordPress bağlantılarının kullandığı instance adları: ad => bağlantı id. */
+function flxi_wa_used_instances( $c ) {
+	$used = array();
+	foreach ( flxi_list_connections( 'whatsapp' ) as $o ) {
+		if ( (int) $o['id'] !== (int) $c['id'] && flxi_is_evo_type( $o['type'] ) && '' !== (string) ( $o['config']['instance'] ?? '' ) && untrailingslashit( (string) $o['config']['base_url'] ) === untrailingslashit( (string) $c['config']['base_url'] ) ) {
+			$used[ (string) $o['config']['instance'] ] = (int) $o['id'];
+		}
+	}
+	return $used;
+}
+
+/**
+ * Bağlantıya sunucudaki hesabı (instance) bağlar. Ad boşsa siteden ve numaradan otomatik ad üretilir
+ * (sunucuda ve diğer bağlantılarda olmayan); hesap sunucuda yoksa ilk "Bağlan"da oluşturulur.
+ *
+ * @return array|WP_Error [ 'instance' => ad ]
+ */
+function flxi_wa_set_instance( $id, $name = '', $number = '' ) {
+	$c = flxi_wa_conn( $id );
+	if ( is_wp_error( $c ) ) {
+		return $c;
+	}
+	$name = trim( (string) $name );
+	if ( '' !== $name && ! preg_match( '/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/', $name ) ) {
+		return new WP_Error( 'flxi_wa', __( 'Account name: letters, digits, dot, dash and underscore only (max 64).', 'flx-mail' ), array( 'status' => 400 ) );
+	}
+	$used = flxi_wa_used_instances( $c );
+	if ( '' !== $name && isset( $used[ $name ] ) ) {
+		return new WP_Error( 'flxi_wa', __( 'Another connection on this site already uses this account.', 'flx-mail' ), array( 'status' => 400 ) );
+	}
+	if ( '' === $name ) {
+		$taken = $used;
+		$r     = flxi_evolution_request( $c['config'], '/instance/fetchInstances', null, 'GET' );
+		foreach ( (array) ( is_array( $r['json'] ) ? $r['json'] : array() ) as $row ) {
+			$row = isset( $row['instance'] ) && is_array( $row['instance'] ) ? $row['instance'] : $row;
+			if ( is_array( $row ) ) {
+				$taken[ (string) ( $row['name'] ?? ( $row['instanceName'] ?? '' ) ) ] = 1;
+			}
+		}
+		$host  = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$base  = sanitize_key( preg_replace( '/^www\./', '', strtok( $host, '.' ) ) );
+		$digit = preg_replace( '/\D/', '', (string) $number );
+		$base  = substr( $base ? $base : 'flux', 0, 40 ) . '-' . ( $digit ? substr( $digit, -4 ) : 'wa' );
+		$name  = $base;
+		for ( $i = 2; isset( $taken[ $name ] ) && $i < 100; $i++ ) {
+			$name = $base . '-' . $i;
+		}
+	}
+	$cfg             = $c['config'];
+	$cfg['instance'] = $name;
+	foreach ( flxi_connection_types()[ $c['type'] ]['fields'] as $f ) {
+		if ( 'password' === $f['type'] ) {
+			$cfg[ $f['key'] ] = ''; // boş = eskisi kalır (yeniden şifrelenmez)
+		}
+	}
+	$saved = flxi_save_connection( (int) $c['id'], $c['type'], $c['name'], $cfg, ! empty( $c['active'] ), null );
+	if ( is_wp_error( $saved ) ) {
+		return $saved;
+	}
+	delete_transient( 'flxi_wa_groups_' . (int) $c['id'] );
+	flxi_wa_store_state( $id, array( 'state' => '', 'me' => '', 'name' => '', 'error' => '', 'at' => 0 ) );
+	return array( 'instance' => $name );
+}
+
 /** Sunucudaki instance'lar (aynı sunucuya hesap eklerken listelemek için). */
 function flxi_wa_server_instances( $id ) {
 	$c = flxi_wa_conn( $id );
@@ -205,11 +280,9 @@ function flxi_wa_server_instances( $id ) {
 	if ( ! $r['ok'] ) {
 		return new WP_Error( 'flxi_wa', flxi_wa_error( $r ), array( 'status' => 400 ) );
 	}
-	$used = array();
-	foreach ( flxi_list_connections( 'whatsapp' ) as $o ) {
-		if ( flxi_is_evo_type( $o['type'] ) && untrailingslashit( (string) $o['config']['base_url'] ) === untrailingslashit( (string) $c['config']['base_url'] ) ) {
-			$used[ (string) $o['config']['instance'] ] = (int) $o['id'];
-		}
+	$used = flxi_wa_used_instances( $c );
+	if ( '' !== (string) ( $c['config']['instance'] ?? '' ) ) {
+		$used[ (string) $c['config']['instance'] ] = (int) $c['id'];
 	}
 	$out = array();
 	foreach ( (array) ( is_array( $r['json'] ) ? $r['json'] : array() ) as $row ) {
@@ -403,6 +476,9 @@ add_action(
 		}, 'permission_callback' => $perm ) );
 		register_rest_route( $ns, $id . '/instances', array( 'methods' => 'GET', 'callback' => function ( WP_REST_Request $r ) {
 			return flxi_wa_server_instances( (int) $r['id'] );
+		}, 'permission_callback' => $perm ) );
+		register_rest_route( $ns, $id . '/instance', array( 'methods' => 'POST', 'callback' => function ( WP_REST_Request $r ) {
+			return flxi_wa_set_instance( (int) $r['id'], sanitize_text_field( (string) $r['name'] ), sanitize_text_field( (string) $r['number'] ) );
 		}, 'permission_callback' => $perm ) );
 		register_rest_route( $ns, $id . '/groups', array( 'methods' => 'GET', 'callback' => function ( WP_REST_Request $r ) {
 			return flxi_whatsapp_groups( (int) $r['id'], ! empty( $r['fresh'] ) );
