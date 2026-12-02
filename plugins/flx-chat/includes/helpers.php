@@ -200,9 +200,67 @@ function flxc_rev() {
  * which applies each agent's chat visibility. Without Flux Realtime this does nothing and clients poll as before.
  */
 function flxc_realtime_ping() {
+	flxc_pulse_bump();
 	if ( function_exists( 'flx_realtime_publish' ) ) {
 		flx_realtime_publish( 'chat.inbox', array(), array( 'inv' => array() ) );
 	}
+}
+
+/**
+ * 1.75.1: "pulse" file. Sites without Flux Realtime (Hostinger, no Redis) learned about a new message only on the
+ * next GraphQL poll (10 s, slower after an error). Every change now writes the current revision into a small static
+ * file under uploads; open screens read it every few seconds (web server only, no PHP, no WordPress) and run the
+ * real GraphQL sync only when it changed. The file holds a number and nothing else; its name is a site secret.
+ *
+ * @return array{path:string,url:string}|null
+ */
+function flxc_pulse_target() {
+	static $t = false;
+	if ( false !== $t ) {
+		return $t;
+	}
+	$t = null;
+	if ( ! (bool) apply_filters( 'flxc_pulse_enabled', true ) ) {
+		return $t;
+	}
+	$up = wp_upload_dir( null, false );
+	if ( ! empty( $up['error'] ) || empty( $up['basedir'] ) || empty( $up['baseurl'] ) ) {
+		return $t;
+	}
+	$name = 'p-' . substr( hash_hmac( 'sha256', 'flxc-pulse', wp_salt( 'auth' ) ), 0, 24 ) . '.txt';
+	$t    = array(
+		'path' => trailingslashit( $up['basedir'] ) . 'flx-chat-pulse/' . $name,
+		'url'  => trailingslashit( $up['baseurl'] ) . 'flx-chat-pulse/' . $name,
+	);
+	return $t;
+}
+
+/** Writes the current revision into the pulse file (creates the folder on first use). */
+function flxc_pulse_bump(): void {
+	$t = flxc_pulse_target();
+	if ( ! $t ) {
+		return;
+	}
+	$dir = dirname( $t['path'] );
+	if ( ! is_dir( $dir ) ) {
+		if ( ! wp_mkdir_p( $dir ) ) {
+			return;
+		}
+		@file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	}
+	@file_put_contents( $t['path'], (string) flxc_rev(), LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+}
+
+/** Public URL of the pulse file for open screens; empty when it cannot be written (the screen then only polls). */
+function flxc_pulse_url(): string {
+	$t = flxc_pulse_target();
+	if ( ! $t ) {
+		return '';
+	}
+	if ( ! is_file( $t['path'] ) ) {
+		flxc_pulse_bump();
+	}
+	return is_file( $t['path'] ) ? set_url_scheme( $t['url'] ) : '';
 }
 add_filter(
 	'flx_realtime_topics',

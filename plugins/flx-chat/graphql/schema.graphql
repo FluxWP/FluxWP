@@ -373,6 +373,10 @@ type FlxChatInbox {
   labels: [FlxChatLabel!]!
   """Viewer."""
   me: FlxChatMe!
+  """
+  Static file whose content changes with every chat change. Read it every few seconds and sync when it changed. Empty: poll only.
+  """
+  pulse: String!
   """Quick replies."""
   replies: [FlxChatReply!]!
   """Current revision."""

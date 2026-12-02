@@ -1,5 +1,6 @@
 // WhatsApp screen state. Same shape as the runtime engine, read and written through Flux Chat GraphQL.
-// Polls at 10 seconds or slower and does not poll while the tab is hidden.
+// Polls at 10 seconds or slower and does not poll while the tab is hidden. Sites without Flux Realtime also get a
+// "pulse" file (flx-chat helpers.php): a static file read every few seconds, and a sync runs at once when it changes.
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   chatMatches, mergeMessages, sortChats,
@@ -56,6 +57,12 @@ export interface EngineOptions {
 }
 
 const PAGE = 50;
+/** Pulse file read interval while the tab is visible. Static file, no PHP on the server. */
+const PULSE_MS = 2500;
+/** Poll while the pulse file works: only a safety net. */
+const PULSE_SAFETY_MS = 30_000;
+/** A sync that has not answered by then is dropped, so one stuck request cannot stop the live updates. */
+const SYNC_TIMEOUT_MS = 25_000;
 const FILTERS: Record<FlxcFilter, 'ALL' | 'UNREAD' | 'MINE' | 'UNASSIGNED' | 'AI' | 'CLOSED' | 'ANY'> = {
   all: 'ALL', unread: 'UNREAD', mine: 'MINE', unassigned: 'UNASSIGNED', ai: 'AI', closed: 'CLOSED', any: 'ANY',
 };
@@ -139,6 +146,13 @@ export class WaEngine {
   private again = false;
   /** Date.now() of the preloaded copy the screen opened with; 0 = none. */
   private seeded = 0;
+  private pulseUrl = '';
+  private pulseTimer: ReturnType<typeof setTimeout> | null = null;
+  private pulseLast: string | null = null;
+  private pulseOk = false;
+  private pulseFails = 0;
+  /** Incoming ids already notified (the server looks back a few seconds, so a line can come twice). */
+  private notified = new Set<number>();
 
   constructor(private o: EngineOptions) {
     this.ports = o.ports ?? browserPorts();
@@ -211,7 +225,9 @@ export class WaEngine {
         this.timer = null;
         return;
       }
+      this.fails = 0; // back from the background: poll at the normal pace again
       this.schedule(150);
+      this.pulse(PULSE_MS);
       this.markRead();
     });
     // First paint: the page preloaded the inbox and the first page of the list (flx-chat admin.php, Flux
@@ -227,6 +243,42 @@ export class WaEngine {
       }
     }
     this.schedule(this.interval());
+    this.pulse(0);
+  }
+
+  /** Next pulse file read in `ms`. Off while a realtime connection is live (that one signals at once). */
+  private pulse(ms: number) {
+    if (this.pulseTimer) clearTimeout(this.pulseTimer);
+    this.pulseTimer = null;
+    if (this.stopped || !this.pulseUrl || typeof fetch !== 'function') return;
+    this.pulseTimer = setTimeout(() => void this.pulseRead(), ms);
+  }
+
+  private async pulseRead() {
+    this.pulseTimer = null;
+    if (this.stopped || !this.ports.visible()) return; // the visibility listener restarts it
+    if (this.o.realtime?.live()) return this.pulse(PULSE_SAFETY_MS);
+    const url = this.pulseUrl;
+    try {
+      const r = await fetch(`${url}${url.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store', credentials: 'omit' });
+      if (!r.ok) throw new Error(String(r.status));
+      const v = (await r.text()).trim();
+      this.pulseFails = 0;
+      const wasOk = this.pulseOk;
+      this.pulseOk = true;
+      if (this.pulseLast !== null && v !== this.pulseLast) {
+        if (this.syncing) this.again = true;
+        else this.schedule(0);
+      } else if (!wasOk) {
+        this.schedule(this.interval()); // the poll can slow down to a safety net now
+      }
+      this.pulseLast = v;
+    } catch {
+      this.pulseOk = false;
+      // Missing file, blocked folder or another origin (app): poll only, try the file again much later.
+      if (++this.pulseFails >= 3) return this.pulse(5 * 60_000);
+    }
+    this.pulse(PULSE_MS);
   }
 
   /** Inbox and the first page of the list, in parallel. */
@@ -265,6 +317,12 @@ export class WaEngine {
     };
     // Never move the sync point back (a background refresh may answer after a sync).
     if (num(b.rev) > num(this.since)) this.since = b.rev;
+    const pulse = b.pulse ?? '';
+    if (pulse !== this.pulseUrl) {
+      this.pulseUrl = pulse;
+      this.pulseLast = null;
+      if (this.timer || this.seeded) this.pulse(0);
+    }
     this.set({ boot, rev: Math.max(boot.rev, this.s.rev), conns: boot.connections, unread: b.unread });
     this.o.onUnreadChange?.(b.unread);
   }
@@ -293,6 +351,8 @@ export class WaEngine {
   stop() {
     this.stopped = true;
     if (this.timer) clearTimeout(this.timer);
+    if (this.pulseTimer) clearTimeout(this.pulseTimer);
+    this.pulseTimer = null;
     this.unvis?.();
     this.unvis = null;
     this.unrt.forEach((f) => f());
@@ -539,7 +599,9 @@ export class WaEngine {
 
   private interval() {
     const base = Math.max(10, this.o.poll ?? 10) * 1000;
-    return feedPoll(this.o.realtime, Math.min(120_000, base * 2 ** Math.min(4, this.fails)));
+    // Errors slow the poll down to 60 s at most (was 120 s: one busy minute on the host left the screen silent for minutes).
+    const ms = Math.min(60_000, base * 2 ** Math.min(3, this.fails));
+    return feedPoll(this.o.realtime, this.pulseOk && !this.fails ? Math.max(ms, PULSE_SAFETY_MS) : ms);
   }
 
   async sync() {
@@ -549,9 +611,15 @@ export class WaEngine {
     let after = 0;
     if (active && msgs[active]?.loaded) for (const m of msgs[active]!.list) if (m.id > after) after = m.id;
     try {
-      const r = await this.gql.request(FlxChatUpdates, {
-        since: this.since, after: after || null, chatId: active ? String(active) : null, afterChat: this.afterChat || null,
-      });
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const kill = ctl ? setTimeout(() => ctl.abort(), SYNC_TIMEOUT_MS) : null;
+      const r = await this.gql
+        .request(
+          FlxChatUpdates,
+          { since: this.since, after: after || null, chatId: active ? String(active) : null, afterChat: this.afterChat || null },
+          ctl ? { signal: ctl.signal } : {},
+        )
+        .finally(() => kill && clearTimeout(kill));
       const u = r.flxChatUpdates;
       this.fails = 0;
       this.since = u.continueRev;
@@ -566,7 +634,10 @@ export class WaEngine {
         this.upsert(row);
       }
       if (active && u.messages.length) this.patchMsgs(active, (m) => ({ list: mergeMessages(m.list, u.messages.map(msgOf)) }));
-      if (u.incoming.length) this.o.onIncoming?.(u.incoming.map((i) => ({ id: i.databaseId, chat: i.chatId, title: i.title, body: i.body, avatar: '' })));
+      const incoming = u.incoming.filter((i) => !this.notified.has(i.databaseId));
+      for (const i of incoming) this.notified.add(i.databaseId);
+      if (this.notified.size > 500) this.notified = new Set([...this.notified].slice(-200));
+      if (incoming.length) this.o.onIncoming?.(incoming.map((i) => ({ id: i.databaseId, chat: i.chatId, title: i.title, body: i.body, avatar: '' })));
       this.markRead();
       this.schedule(u.truncated || u.messagesTruncated ? 200 : this.interval());
     } catch (e) {
