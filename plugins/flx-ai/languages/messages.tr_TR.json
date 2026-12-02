@@ -1002,6 +1002,17 @@
     "The OpenRouter key in Flux AI works. Spent so far: $%s, no spending limit on the key (set one on OpenRouter).": "Flux AI'daki OpenRouter anahtarı çalışıyor. Şimdiye kadar harcanan: $%s; anahtarda harcama sınırı yok (OpenRouter'da koyun).",
     "The OpenRouter key in Flux AI works. Spent so far: $%1$s of the $%2$s limit.": "Flux AI'daki OpenRouter anahtarı çalışıyor. $%2$s sınırın $%1$s kadarı harcandı.",
     "Anthropic did not accept the key in Flux AI settings.": "Anthropic, Flux AI ayarlarındaki anahtarı kabul etmedi.",
-    "The Anthropic key in Flux AI works.": "Flux AI'daki Anthropic anahtarı çalışıyor."
+    "The Anthropic key in Flux AI works.": "Flux AI'daki Anthropic anahtarı çalışıyor.",
+    "Visuals (tables, cards, diagrams, charts) become images for WhatsApp, PDFs and e-mails. Flux Utilities is tried first (no browser needed, works on shared hosting), then Gotenberg; with neither the server tries a local renderer.": "Görseller (tablo, kart, diyagram, grafik) WhatsApp, PDF ve e-posta için resme çevrilir. Önce Flux Utilities denenir (tarayıcı gerekmez, paylaşımlı sunucuda çalışır), sonra Gotenberg; ikisi de yoksa sunucudaki çevirici denenir.",
+    "Flux Utilities address": "Flux Utilities adresi",
+    "The same service as the QR scan; it turns HTML into PNG and PDF.": "QR okuma ile aynı servis; HTML'i PNG ve PDF'e çevirir.",
+    "Flux Utilities key": "Flux Utilities anahtarı",
+    "Image width": "Görsel genişliği",
+    "CSS px. Text wraps at this width: narrower means more lines and a taller image.": "CSS px. Metin bu genişlikte kayar: daraldıkça satır artar, görsel uzar.",
+    "Image height": "Görsel yüksekliği",
+    "0 = as tall as the content; otherwise the image is cut at this height.": "0 = içerik kadar; değilse görsel bu yükseklikte kesilir.",
+    "Sharpness": "Netlik",
+    "Pixel density: the file is width × this many pixels wide.": "Piksel yoğunluğu: dosya genişlik × bu kadar piksel olur.",
+    "2x (phones)": "2x (telefon)"
   }
 }

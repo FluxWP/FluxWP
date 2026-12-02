@@ -117,8 +117,11 @@ function flxai_widget_is_svg( $code ) {
 	return (bool) preg_match( '/^<svg[\s>].*<\/svg>$/is', $c ) && ! preg_match( '/<foreignObject|<script/i', $c );
 }
 
-/** Sunucuda hangi çevirici kullanılabilir: gotenberg | imagick | '' */
+/** Sunucuda hangi çevirici kullanılabilir: utilities | gotenberg | imagick | '' */
 function flxai_widget_renderer() {
+	if ( flxai_utilities_ready() ) {
+		return 'utilities';
+	}
 	if ( '' !== trim( (string) flxai_setting( 'render_url', '' ) ) ) {
 		return 'gotenberg';
 	}
@@ -138,17 +141,17 @@ function flxai_widget_renderer() {
 /**
  * Widget'ı PNG'ye çevirir (WhatsApp vb. için).
  *
- * Sıra: flxai_render_widget filtresi (kendi çeviriciniz) → Gotenberg (Ayarlar › Görseller, HTML+SVG) → Imagick (yalnız SVG).
- * Hostinger paylaşımlı sunucuda tarayıcı yok; HTML widget'lar için Gotenberg (Docker) gerekir.
+ * Sıra: flxai_render_widget filtresi (kendi çeviriciniz) → Flux Utilities (tarayıcısız, Hostinger'da da çalışır)
+ * → Gotenberg (Ayarlar › Görseller, HTML+SVG) → Imagick (yalnız SVG).
  *
  * @param string $code Widget kodu (```widget içi) ya da SVG.
- * @param array  $args { dark bool, width int (varsayılan 720) }
+ * @param array  $args { dark bool, width int (varsayılan: panelde Görsel genişliği, 720), height int (0 = içerik kadar), scale int }
  * @return array|WP_Error array( 'mime' => 'image/png', 'data' => ikili, 'via' => gotenberg|imagick|filter )
  */
 function flxai_render_widget( $code, array $args = array() ) {
 	$code  = (string) $code;
 	$dark  = ! empty( $args['dark'] );
-	$width = max( 240, min( 1200, (int) ( $args['width'] ?? 720 ) ) );
+	$width = max( 240, min( 2400, (int) ( $args['width'] ?? flxai_render_defaults()['width'] ) ) );
 	if ( '' === trim( $code ) ) {
 		return new WP_Error( 'flxai_render_empty', __( 'Visual code is empty.', 'flx-ai' ) );
 	}
@@ -158,7 +161,13 @@ function flxai_render_widget( $code, array $args = array() ) {
 	}
 	$via = flxai_widget_renderer();
 	$t0  = microtime( true );
-	if ( 'gotenberg' === $via ) {
+	if ( 'utilities' === $via ) {
+		$size = array_intersect_key( $args, array_flip( array( 'height', 'scale' ) ) );
+		// SVG kendi ölçüsüyle (genişlik verilmediyse); HTML panelin genişliğinde, satırlar ona göre kayar.
+		$res = flxai_widget_is_svg( $code )
+			? flxai_render_png( flxai_widget_resolve_vars( $code, $dark ), array( 'svg' => true, 'background' => flxai_widget_palette( $dark )['bg'] ) + ( isset( $args['width'] ) ? array( 'width' => $width ) : array() ) + $size )
+			: flxai_render_png( flxai_widget_document( flxai_widget_resolve_vars( $code, $dark ), $dark, $width ), array( 'width' => $width ) + $size );
+	} elseif ( 'gotenberg' === $via ) {
 		$res = flxai_render_gotenberg( flxai_widget_document( $code, $dark, $width ), $width );
 	} elseif ( 'imagick' === $via && flxai_widget_is_svg( $code ) ) {
 		$res = flxai_render_imagick( flxai_widget_resolve_vars( $code, $dark ), $width, $dark );

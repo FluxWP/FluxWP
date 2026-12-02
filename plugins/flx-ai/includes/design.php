@@ -346,6 +346,20 @@ function flxai_design_render_html( $html, array $args ) {
 	if ( null !== $pre ) {
 		return $pre;
 	}
+	if ( flxai_utilities_ready() ) {
+		// Tasarım tam ölçüde (ölçek 1): istenen piksel = CSS px. Betik çalışmaz; data-qr serviste çizilir.
+		return flxai_render_png(
+			$doc,
+			array(
+				'width'   => $w,
+				'height'  => $h,
+				'scale'   => 1,
+				'format'  => $format,
+				'quality' => $req['quality'],
+				'files'   => $files,
+			)
+		);
+	}
 	$base = trim( (string) flxai_setting( 'render_url', '' ) );
 	if ( '' === $base ) {
 		return new WP_Error( 'flxai_render_off', __( 'No visual renderer (Gotenberg) is set: Flux AI & MCP › Settings › Visual renderer.', 'flx-ai' ) );
@@ -412,7 +426,7 @@ function flxai_design_render_html( $html, array $args ) {
 
 /** Tasarım çevirici hazır mı? */
 function flxai_design_ready() {
-	return '' !== trim( (string) flxai_setting( 'render_url', '' ) ) || has_filter( 'flxai_render_html' );
+	return flxai_utilities_ready() || '' !== trim( (string) flxai_setting( 'render_url', '' ) ) || has_filter( 'flxai_render_html' );
 }
 
 /* ---------- Araçlar ---------- */

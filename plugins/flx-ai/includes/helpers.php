@@ -37,6 +37,11 @@ function flxai_defaults() {
 		'render_url'          => '',        // Gotenberg adresi (WhatsApp vb. için HTML → PNG)
 		'render_user'         => '',
 		'key_render'          => '',
+		'utilities_url'       => '',        // Flux Utilities adresi (tarayıcısız HTML → PNG/PDF; Gotenberg'den önce)
+		'key_utilities'       => '',
+		'render_width'        => 720,       // görsel genişliği (CSS px); metin buna göre kayar
+		'render_height'       => 0,         // 0 = içerik kadar
+		'render_scale'        => 2,         // piksel yoğunluğu (1–3)
 		'key_fal'             => '',        // görsel/video sağlayıcıları (media.php)
 		'key_evolink'         => '',
 		'key_openai'          => '',

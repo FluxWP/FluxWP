@@ -1002,6 +1002,17 @@
     "The OpenRouter key in Flux AI works. Spent so far: $%s, no spending limit on the key (set one on OpenRouter).": "The OpenRouter key in Flux AI works. Spent so far: $%s, no spending limit on the key (set one on OpenRouter).",
     "The OpenRouter key in Flux AI works. Spent so far: $%1$s of the $%2$s limit.": "The OpenRouter key in Flux AI works. Spent so far: $%1$s of the $%2$s limit.",
     "Anthropic did not accept the key in Flux AI settings.": "Anthropic did not accept the key in Flux AI settings.",
-    "The Anthropic key in Flux AI works.": "The Anthropic key in Flux AI works."
+    "The Anthropic key in Flux AI works.": "The Anthropic key in Flux AI works.",
+    "Visuals (tables, cards, diagrams, charts) become images for WhatsApp, PDFs and e-mails. Flux Utilities is tried first (no browser needed, works on shared hosting), then Gotenberg; with neither the server tries a local renderer.": "Visuals (tables, cards, diagrams, charts) become images for WhatsApp, PDFs and e-mails. Flux Utilities is tried first (no browser needed, works on shared hosting), then Gotenberg; with neither the server tries a local renderer.",
+    "Flux Utilities address": "Flux Utilities address",
+    "The same service as the QR scan; it turns HTML into PNG and PDF.": "The same service as the QR scan; it turns HTML into PNG and PDF.",
+    "Flux Utilities key": "Flux Utilities key",
+    "Image width": "Image width",
+    "CSS px. Text wraps at this width: narrower means more lines and a taller image.": "CSS px. Text wraps at this width: narrower means more lines and a taller image.",
+    "Image height": "Image height",
+    "0 = as tall as the content; otherwise the image is cut at this height.": "0 = as tall as the content; otherwise the image is cut at this height.",
+    "Sharpness": "Sharpness",
+    "Pixel density: the file is width × this many pixels wide.": "Pixel density: the file is width × this many pixels wide.",
+    "2x (phones)": "2x (phones)"
   }
 }

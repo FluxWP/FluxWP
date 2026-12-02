@@ -178,6 +178,10 @@ fragment FlxAiSettingsFields on FlxAiSettings {
   webSearchCost
   renderUrl
   renderUser
+  utilitiesUrl
+  renderWidth
+  renderHeight
+  renderScale
   logDays
   logBodies
   logBodyDays

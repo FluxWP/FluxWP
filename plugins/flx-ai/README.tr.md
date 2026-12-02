@@ -40,7 +40,7 @@ Her eklenti kendi AI bağlantısını getirince anahtarlar beş ayar sayfasına 
 - **Bağlı sistemler:** her eklentinin durumu, modeli, 30 günlük isteği, token'ı, maliyeti, hatası ve son kullanımı; sistem başına aç/kapa; Ayarlar'da eklenti başına model.
 - **MCP sunucusu:** claude.ai, Claude Desktop, Claude Code, ChatGPT, Cursor ve VS Code için `site.com/mcp` (ya da `/wp-json/flx-mcp/v1/mcp`). Yerleşik OAuth 2.1 girişi: istemci yalnız adresle bağlanır, kullanıcı WordPress'e girip onaylar. Ayrıca araçlarla sınırlanabilen kullanıcıya özel anahtarlar, son kullanım ve son işlemler. Her FluxWP eklentisi (SEO, CRM, Mail, Speed, Analytics, Social…) araçlarını `flx_mcp_tools` ile buraya kaydeder.
 - **Araçlar:** `flx_mcp_tools` ya da `flxai_tools` ile kaydedilen her araç; kaynak, okur/yazar, onay, yetki, 30 günlük çağrı ve ortalama süre; araç başına aç/kapa.
-- Cevapta görsel: ```widget / ```mermaid blokları Gotenberg ya da Imagick ile PNG'ye çevrilir.
+- Cevapta görsel: ```widget / ```mermaid blokları Flux Utilities (tarayıcısız, paylaşımlı sunucuda çalışır), Gotenberg ya da Imagick ile PNG'ye çevrilir. Genişlik, yükseklik ve netlik panelden; `flxai_render_png()` ve `flxai_render_pdf()` diğer eklentilere açık.
 - Flux Studio için fal.ai, EvoLink, OpenAI, Gemini ve OpenRouter ile görsel ve video üretimi (`flxai_media_submit`).
 
 ### Maliyet ve sınırlar
@@ -70,7 +70,7 @@ Her eklenti kendi AI bağlantısını getirince anahtarlar beş ayar sayfasına 
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.5+, PHP 7.4+. OpenRouter ya da Anthropic API anahtarı. İsteğe bağlı: cevapta görsel için Gotenberg ya da Imagick, Flux Studio için fal.ai / EvoLink / OpenAI / Gemini anahtarları.
+Gereksinimler: WordPress 6.5+, PHP 7.4+. OpenRouter ya da Anthropic API anahtarı. İsteğe bağlı: cevapta görsel için Flux Utilities, Gotenberg ya da Imagick, Flux Studio için fal.ai / EvoLink / OpenAI / Gemini anahtarları.
 
 **Zip ile**
 
