@@ -315,7 +315,7 @@ final class FLXC_Desk_Service {
 			$b['off']     = 0;
 			$b['until']   = 0;
 			$b['last_in'] = flxc_bot_last_in_id( $chat['id'] );
-			if ( $b['day'] === wp_date( 'Y-m-d' ) && FLXC_Val::int($b['n']) >= flxc_bot_daily_limit() ) {
+			if ( $b['day'] === wp_date( 'Y-m-d' ) && FLXC_Val::int($b['n']) >= flxc_bot_daily_limit( $chat, $b ) ) {
 				$b['n']   = 0;
 				$b['lim'] = '';
 			}
@@ -330,7 +330,7 @@ final class FLXC_Desk_Service {
 		} else {
 			$b['off'] = 1;
 		}
-		flxc_bot_save_state( $chat['id'], $b );
+		flxc_bot_save_state( $chat['id'], flxc_bot_ctl( $b ) );
 		if ( $wake ) {
 			flxc_bot_queue( FLXC_Val::int($chat['id']) );
 		}

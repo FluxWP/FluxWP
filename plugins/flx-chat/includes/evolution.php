@@ -345,6 +345,10 @@ function flxc_evo_connect( $conn ) {
 /** Webhook'u Evolution'a kaydeder. */
 function flxc_evo_set_webhook( $conn ) {
 	$events = array( 'MESSAGES_UPSERT', 'MESSAGES_UPDATE', 'MESSAGES_DELETE', 'SEND_MESSAGE', 'CONNECTION_UPDATE', 'PRESENCE_UPDATE', 'CONTACTS_UPSERT', 'CONTACTS_UPDATE', 'QRCODE_UPDATED', 'LOGOUT_INSTANCE', 'REMOVE_INSTANCE' );
+	// 1.81.0: "yazıyor…" olayları her biri tam bir PHP isteği; yoğun sitede ayardan kapatılır (Ayarlar › Genel).
+	if ( ! (int) flxc_setting( 'presence_on' ) ) {
+		$events = array_values( array_diff( $events, array( 'PRESENCE_UPDATE' ) ) );
+	}
 	return flxc_evo(
 		$conn,
 		'POST',

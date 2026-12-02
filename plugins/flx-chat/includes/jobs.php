@@ -15,7 +15,26 @@ function flxc_jobs_on() {
 }
 
 function flxc_jobs_max() {
-	return min( 30, max( 1, (int) flxc_setting( 'workers_max' ) ) );
+	$max = min( 30, max( 1, (int) flxc_setting( 'workers_max' ) ) );
+	$cap = flxc_jobs_server_cap();
+	return $cap ? max( 1, min( $max, $cap ) ) : $max;
+}
+
+/**
+ * 1.81.0: sunucunun PHP işçi sınırından güvenli tavan. Docker (php-fpm) PHP_FPM_MAX_CHILDREN verir; asistan
+ * turları işçilerin hepsini alırsa yeni webhook'lar ve panel bekler. Webhook / panel için en az 3 (ya da üçte bir)
+ * işçi boş bırakılır. Bilinmiyorsa 0 (yalnız ayar). Filtre: flxc_jobs_server_workers.
+ */
+function flxc_jobs_server_cap() {
+	$n = (int) getenv( 'PHP_FPM_MAX_CHILDREN' );
+	if ( ! $n && defined( 'FLXC_PHP_WORKERS' ) ) {
+		$n = (int) FLXC_PHP_WORKERS;
+	}
+	$n = (int) apply_filters( 'flxc_jobs_server_workers', $n );
+	if ( $n <= 0 ) {
+		return 0;
+	}
+	return max( 1, $n - max( 3, (int) ceil( $n / 3 ) ) );
 }
 
 /** Arka plan (özet, hatırlatıcı) işlerinin kullanabileceği en fazla işçi: kalanlar hep cevaplara ayrılır. */
@@ -119,19 +138,26 @@ function flxc_jobs_recover() {
 	$t   = flxc_table( 'jobs' );
 	$now = time();
 	// Bekçi: yarıda ölen (sunucu kesti) ya da sırada çok bekleyen cevap; kişiye o işten sonra hiç mesaj gitmediyse yedek mesaj.
-	$dead = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, chat_id, started_at, created_at, status FROM $t WHERE kind = 'reply' AND ((status = 'running' AND locked_until < %d) OR (status = 'queued' AND created_at < %d))", $now, $now - 3 * MINUTE_IN_SECONDS ), ARRAY_A ); // phpcs:ignore
+	$dead = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, chat_id, started_at, created_at, status, note FROM $t WHERE kind = 'reply' AND ((status = 'running' AND locked_until < %d) OR (status = 'queued' AND created_at < %d))", $now, $now - 3 * MINUTE_IN_SECONDS ), ARRAY_A ); // phpcs:ignore
 	foreach ( $dead as $j ) {
 		$wpdb->update( $t, array( 'status' => 'error', 'locked_until' => 0, 'finished_at' => $now, 'note' => 'queued' === $j['status'] ? __( 'Waited too long in the queue.', 'flx-chat' ) : __( 'The job was interrupted.', 'flx-chat' ) ), array( 'id' => (int) $j['id'] ) );
 		$since = 1000 * (int) ( $j['started_at'] ? $j['started_at'] : $j['created_at'] );
+		// 1.81.0: sırada çok bekleyen kişi yalnız özürle kalmaz; özürden sonra bir kez daha (öne) sıraya girer.
+		$requeue = 'queued' === $j['status'] && 'requeue' !== (string) $j['note'] && $since >= ( $now - 15 * MINUTE_IN_SECONDS ) * 1000;
 		// Saatler önce ölmüş bir iş için şimdi özür yazılmaz; kişi yeniden yazınca asistan baştan cevaplar.
 		if ( $since < ( $now - 15 * MINUTE_IN_SECONDS ) * 1000 ) {
 			continue;
 		}
 		$out   = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND direction = 'out' AND ts >= %d", (int) $j['chat_id'], $since ) ); // phpcs:ignore
 		if ( ! $out && function_exists( 'flxc_bot_fallback' ) ) {
-			delete_transient( 'flxc_bot_lock_' . (int) $j['chat_id'] );
+			if ( 'queued' !== $j['status'] ) {
+				flxc_lock_release( 'bot_' . (int) $j['chat_id'] );
+			}
 			flxc_bot_busy( (int) $j['chat_id'], false );
 			flxc_bot_fallback( flxc_get_chat( (int) $j['chat_id'] ), 'queued' === $j['status'] ? __( 'waited too long in the queue', 'flx-chat' ) : __( 'the answer was cut off', 'flx-chat' ) );
+		}
+		if ( $requeue ) {
+			flxc_jobs_reply_enqueue( (int) $j['chat_id'], 'requeue' );
 		}
 	}
 	$wpdb->query( $wpdb->prepare( "UPDATE $t SET status = 'queued', locked_until = 0 WHERE status = 'running' AND kind = 'summary' AND locked_until < %d AND attempts < 3", $now ) ); // phpcs:ignore
@@ -144,24 +170,78 @@ function flxc_jobs_recover() {
  * @return bool sıraya alındı mı (true ise şimdi çalıştırma)
  */
 function flxc_jobs_reply_queue( $chat_id ) {
+	// 1.81.0: sayım + yer ayırma kısa bir kilitle (aynı anda gelen webhook'lar sınırı aşmasın). Yer ayırma, turun
+	// açtığı "running" iş kaydı gelene kadar sayıma giren 20 sn'lik "slot" kaydıdır.
+	$got = false;
+	for ( $i = 0; $i < 10 && ! ( $got = flxc_lock_acquire( 'jobs_q', 5 ) ); $i++ ) {
+		usleep( 100000 );
+	}
+	try {
+		$c    = flxc_jobs_counts();
+		$full = $c['reply'] + flxc_jobs_slots_taken() >= flxc_jobs_max();
+		// Personel öncelikli: sıra varken bile personel için 1 yedek işçi ayrılır.
+		if ( $full && function_exists( 'flxc_staff_identity' ) ) {
+			$chat = flxc_get_chat( (int) $chat_id );
+			if ( $chat && flxc_staff_identity( $chat, flxc_bot_state( $chat ) ) && $c['reply'] + flxc_jobs_slots_taken() < flxc_jobs_max() + 1 ) {
+				$full = false;
+			}
+		}
+		if ( ! $full ) {
+			flxc_jobs_slot_take();
+			return false;
+		}
+		flxc_jobs_reply_enqueue( (int) $chat_id, 'queue' );
+		return true;
+	} finally {
+		if ( $got ) {
+			flxc_lock_release( 'jobs_q' );
+		}
+	}
+}
+
+/** Kısa ömürlü yer ayırmaları (webhook kararı ile turun iş kaydı arasındaki boşluk). */
+function flxc_jobs_slots_taken() {
+	$s   = (array) get_transient( 'flxc_jobs_slots' );
+	$now = microtime( true );
+	return count( array_filter( $s, static function ( $t ) use ( $now ) { return (float) $t > $now; } ) );
+}
+
+function flxc_jobs_slot_take() {
+	$s   = (array) get_transient( 'flxc_jobs_slots' );
+	$now = microtime( true );
+	$s   = array_values( array_filter( $s, static function ( $t ) use ( $now ) { return (float) $t > $now; } ) );
+	$s[] = $now + 3;
+	set_transient( 'flxc_jobs_slots', $s, 30 );
+}
+
+/**
+ * 1.81.0: sohbet için cevap işini sıraya koyar (sohbet başına tek). Personel sohbeti öne alınır (pump sıralaması).
+ *
+ * @return int iş id (zaten sıradaysa 0)
+ */
+function flxc_jobs_reply_enqueue( $chat_id, $note = 'queue' ) {
 	global $wpdb;
-	if ( flxc_jobs_counts()['reply'] < flxc_jobs_max() ) {
-		return false;
-	}
 	$t = flxc_table( 'jobs' );
-	if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE kind = 'reply' AND chat_id = %d AND status = 'queued' LIMIT 1", $chat_id ) ) ) { // phpcs:ignore
-		$wpdb->insert(
-			$t,
-			array(
-				'kind'       => 'reply',
-				'chat_id'    => (int) $chat_id,
-				'status'     => 'queued',
-				'created_at' => time(),
-				'note'       => 'queue',
-			)
-		);
+	if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE kind = 'reply' AND chat_id = %d AND status = 'queued' LIMIT 1", $chat_id ) ) ) { // phpcs:ignore
+		return 0;
 	}
-	return true;
+	$staff = false;
+	if ( function_exists( 'flxc_staff_identity' ) ) {
+		$chat  = flxc_get_chat( (int) $chat_id );
+		$staff = $chat && flxc_staff_identity( $chat, flxc_bot_state( $chat ) );
+	}
+	$wpdb->insert(
+		$t,
+		array(
+			'kind'       => 'reply',
+			'chat_id'    => (int) $chat_id,
+			'status'     => 'queued',
+			'created_at' => time(),
+			'note'       => $note,
+			'ref'        => $staff ? 1 : 0,
+		)
+	);
+	return (int) $wpdb->insert_id;
 }
 
 function flxc_jobs_has_queued_reply() {
@@ -233,13 +313,9 @@ function flxc_jobs_pump( $scan = true ) {
 	if ( ! flxc_jobs_on() || ! flxc_ai_ready() ) {
 		return 0;
 	}
-	$lock = get_option( 'flxc_jobs_lock' );
-	if ( $lock && time() - (int) $lock > 30 ) {
-		delete_option( 'flxc_jobs_lock' );
-	}
-	// Aynı anda biten işler sırayla dener; kimse boşta kalmasın.
+	// Aynı anda biten işler sırayla dener; kimse boşta kalmasın. 1.81.0: atomik kilit (flxc_lock_acquire).
 	$got = false;
-	for ( $i = 0; $i < 15 && ! ( $got = add_option( 'flxc_jobs_lock', time(), '', 'no' ) ); $i++ ) {
+	for ( $i = 0; $i < 15 && ! ( $got = flxc_lock_acquire( 'jobs', 30 ) ); $i++ ) {
 		usleep( 200000 );
 	}
 	if ( ! $got ) {
@@ -248,6 +324,9 @@ function flxc_jobs_pump( $scan = true ) {
 	$kick = array();
 	try {
 		flxc_jobs_recover();
+		if ( function_exists( 'flxc_bot_resume_due' ) ) {
+			flxc_bot_resume_due();
+		}
 		if ( $scan ) {
 			flxc_jobs_scan();
 		}
@@ -268,7 +347,7 @@ function flxc_jobs_pump( $scan = true ) {
 		$bg_slots = ( $c['reply'] > 0 || flxc_jobs_has_queued_reply() ) ? 0 : max( 0, flxc_jobs_bg_max() - ( $c['running'] - $c['reply'] ) - $c['bench'] );
 		$win      = flxc_jobs_in_window() ? '' : " AND (kind <> 'summary' OR note = 'manual')";
 		$bg       = $bg_slots > 0 ? " OR (kind <> 'reply'$win)" : '';
-		$ids      = $wpdb->get_col( $wpdb->prepare( "SELECT id, kind FROM $t WHERE status = 'queued' AND (kind = 'reply'$bg) ORDER BY (kind = 'reply') DESC, (kind = 'reminder') DESC, (note = 'manual') DESC, id ASC LIMIT %d", $slots ) ); // phpcs:ignore
+		$ids      = $wpdb->get_col( $wpdb->prepare( "SELECT id, kind FROM $t WHERE status = 'queued' AND (kind = 'reply'$bg) ORDER BY (kind = 'reply') DESC, (kind = 'reply' AND ref = 1) DESC, (note = 'requeue') DESC, (kind = 'reminder') DESC, (note = 'manual') DESC, id ASC LIMIT %d", $slots ) ); // phpcs:ignore
 		$nbg      = 0;
 		foreach ( (array) $ids as $k => $jid ) {
 			if ( 'reply' !== $wpdb->get_var( $wpdb->prepare( "SELECT kind FROM $t WHERE id = %d", $jid ) ) && ++$nbg > $bg_slots ) { // phpcs:ignore
@@ -282,7 +361,7 @@ function flxc_jobs_pump( $scan = true ) {
 			}
 		}
 	} finally {
-		delete_option( 'flxc_jobs_lock' );
+		flxc_lock_release( 'jobs' );
 	}
 	// İstekler kilit bırakıldıktan sonra atılır: biten işçi hemen sıradakini alabilsin.
 	foreach ( $kick as $id ) {

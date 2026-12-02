@@ -36,6 +36,9 @@ function flxc_rest_webhook( WP_REST_Request $req ) {
 	if ( empty( $payload['event'] ) && ! empty( $req['ev'] ) ) {
 		$payload['event'] = str_replace( '-', '.', (string) $req['ev'] );
 	}
+	if ( ! empty( $payload['sender'] ) && is_string( $payload['sender'] ) && function_exists( 'flxc_line_me_learn' ) ) {
+		flxc_line_me_learn( $conn['id'], $payload['sender'] ); // 1.81.0: grupta etiket tanıma için hattın numarası.
+	}
 	try {
 		flxc_handle_event( $conn['id'], $payload );
 	} catch ( Throwable $e ) {

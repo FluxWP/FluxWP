@@ -616,7 +616,7 @@ function flxc_chat_scope_sql() {
 	$where = array();
 	$prm   = array();
 	if ( ! flxc_setting( 'show_groups' ) ) {
-		$where[] = "jid NOT LIKE '%@g.us'";
+		$where[] = flxc_group_hide_sql();
 	}
 	if ( flxc_setting( 'restrict_agents' ) && ! flxc_can_manage() ) {
 		$where[] = '(assigned_to = 0 OR assigned_to = %d)';
@@ -724,7 +724,7 @@ function flxc_unread_total() {
 	$t   = flxc_table( 'chats' );
 	$sql = "SELECT COALESCE(SUM(unread),0) FROM $t WHERE status <> 'closed'";
 	if ( ! flxc_setting( 'show_groups' ) ) {
-		$sql .= " AND jid NOT LIKE '%@g.us'";
+		$sql .= ' AND ' . flxc_group_hide_sql();
 	}
 	if ( flxc_setting( 'restrict_agents' ) && ! flxc_can_manage() ) {
 		$sql .= $wpdb->prepare( ' AND (assigned_to = 0 OR assigned_to = %d)', get_current_user_id() );
@@ -1053,7 +1053,7 @@ function flxc_new_incoming_since( $since ) {
 	$out  = array();
 	foreach ( $rows as $r ) {
 		$chat = flxc_get_chat( $r['chat_id'] );
-		if ( ! $chat || ! flxc_user_can_see_chat( $chat ) || ( flxc_is_group_jid( $chat['jid'] ) && ! flxc_setting( 'show_groups' ) ) ) {
+		if ( ! $chat || ! flxc_user_can_see_chat( $chat ) || ! flxc_group_allowed( $chat['jid'] ) ) {
 			continue;
 		}
 		$out[] = array(

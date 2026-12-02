@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.81.0
+Personel asistanı denetimi sonrası düzeltmeler (Ahmet; rapor `/mnt/project-files/flux-chat/personel-asistani-denetim-2026-12-02.md`).
+- **Personele günlük 150 cevap**: personel sohbetinde ayrı sınır (`bot_staff_daily_limit`, vars. 150; bağışçıda eski sınır). Ayarlar › Asistan.
+- **Onay sunucuda denetlenir**: `confirmed=true` artık yalnız model sözü değil. Özet gösterilince imzası (tür, adet, tutar, adlar, dua, ödeyen, plan, tarih) saklanır; onay ancak aynı iş için, başka bir turda, özetten sonra gelen personel mesajıyla ve grupta aynı kişiden geçer. Değişen iş yeniden özetlenir. Yeni iptal/ödeme/düzeltme/devir araçları da aynı kapıdan geçer.
+- **Atomik sohbet kilidi**: `INSERT IGNORE` ile alınan kilit (`flxc_lock_acquire/refresh/release`); aynı anda gelen webhook'lar aynı sohbete iki tur başlatamaz, cevap çift gitmez. Kilit bırakılırken araya giren mesaj kontrol edilir, kimse cevapsız kalmaz. Asistan durumunun kontrol alanları (kapalı, susma) eski kopyayla ezilmez.
+- **Temsilci yazınca asistan susar, sonra devam eder**: temsilci mesajından sonra `bot_pause_minutes` (vars. 30 dk) susar, her temsilci mesajı süreyi yeniler; süre bitince cevapsız kalan mesaj varsa asistan kendiliğinden cevaplar. Devir susması ayrı (saat).
+- **Kapasite**: eş zamanlı cevap sayısı sunucunun PHP işçi sayısına göre sınırlanır (`PHP_FPM_MAX_CHILDREN` / `FLXC_PHP_WORKERS`, panel ve webhook için pay bırakılır); personel cevabı sırada öne geçer; 3 dk sırada bekleyen kişiye kısa "aldık" mesajı gider ve iş bir kez yeniden sıraya girer. Paylaşımlı hostingde "yazıyor…" olayları kapatılabilir (`presence_on`).
+- **Yeni personel araçları** (`includes/staff-actions.php`): `staff_cancel` (bekleyen kaydı iptal; vekâlet alınmış kayıt yalnız yönetici), `staff_payment` (nakit/havale bildirimi; nakit güvenilir ayarıyla tam ödenince kayıt tamamlanır, havale dekontu ekip onayına), `staff_installments` (taksit takibi + günlük hatırlatma), `staff_edit_record` (ad/dua düzeltme), `staff_transfer` (kaydı başka personele devret), `staff_resend` (vekâlet sorusu, ödeme linki, dua PDF'i yeniden gönder). Taksitlerde vade tarihleri (`dues`).
+- **Fotoğraf/PDF'ten toplu liste**: Excel yoksa son fotoğraf ya da PDF görsel modelle okunur; okunamayan ad "?" ile işaretlenir ve kayıt açılmaz.
+- **Zamanlanmış kişisel rapor**: `staff_report_send` `schedule` (günlük/haftalık/aylık, saat) ile kayıtlı raporu personele düzenli gönderir.
+- **Asistan gruplarda**: Ayarlar › Asistan › "Asistan gruplarda"dan grup seçilir; her grup için yetki (yalnız sorgu ve rapor / tam personel yetkisi) ve ne zaman cevap vereceği (sorulunca: hattın etiketi, "asistan" diye başlayan mesaj, asistanın mesajına yanıt / her personel mesajı). Yalnız personel numaralarına cevap verilir, kişinin kendi rol yetkileri geçerlidir; grup sohbeti asistana gitmez, temsilci yazması grubu susturmaz. "Grupları göster" kapalı olsa da asistanın grupları panelde görünür. Ekip (yansıtma) grubu asistan grubu olamaz.
+
 ## 1.80.1
 - **Bağlantıyı test et gerçek sağlayıcıyı gösterir** (Ahmet): OpenWA ya da GOWA seçiliyken "Evolution API sürümü 2.3.0" yazmaz; "Sağlayıcı: OpenWA (Flux köprüsü 0.5.0)" yazar. Flux köprüleri için köprünün son webhook teslimi de görünür ("... teslim etti" ya da "gönderemedi: HTTP 403"), böylece "Henüz webhook gelmedi" gerçekten olay olmadığından mı yoksa teslim edilemediğinden mi bellidir.
 - Kanal kartında bağlantı adının yanında tür rozeti (OpenWA, GOWA, Evolution API…), Flux Mail Bağlantılar listesindeki gibi.

@@ -533,8 +533,10 @@ function flxc_settings_tab_ai( $s ) {
 		<label class="flxcs-check"><input type="checkbox" name="bot_test_only" value="1" <?php checked( $s['bot_test_only'] ); ?>> <?php esc_html_e( 'Test mode: reply only to the numbers below', 'flx-chat' ); ?></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Test numbers', 'flx-chat' ); ?></span><textarea name="bot_test_numbers" rows="2" placeholder="905321234567, 905551112233"><?php echo esc_textarea( $s['bot_test_numbers'] ); ?></textarea><small><?php esc_html_e( 'Separate with commas or new lines. Not used when test mode is off.', 'flx-chat' ); ?></small></label>
 		<div class="flxcs-grid flxcs-grid-3">
-			<label class="flxcs-field"><span><?php esc_html_e( 'Quiet after an agent writes (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="720" name="bot_pause_hours" value="<?php echo (int) $s['bot_pause_hours']; ?>"></label>
+			<label class="flxcs-field"><span><?php esc_html_e( 'Quiet after an agent writes (minutes)', 'flx-chat' ); ?></span><input type="number" min="1" max="43200" name="bot_pause_minutes" value="<?php echo (int) $s['bot_pause_minutes']; ?>"><small><?php esc_html_e( 'Every agent message restarts the time. When it ends the assistant answers again, including a message left unanswered.', 'flx-chat' ); ?></small></label>
+			<label class="flxcs-field"><span><?php esc_html_e( 'Quiet after a handoff (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="720" name="bot_pause_hours" value="<?php echo (int) $s['bot_pause_hours']; ?>"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Daily reply limit per chat', 'flx-chat' ); ?></span><input type="number" min="5" max="500" name="bot_daily_limit" value="<?php echo (int) $s['bot_daily_limit']; ?>"></label>
+			<label class="flxcs-field"><span><?php esc_html_e( 'Daily reply limit for staff', 'flx-chat' ); ?></span><input type="number" min="5" max="2000" name="bot_staff_daily_limit" value="<?php echo (int) $s['bot_staff_daily_limit']; ?>"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Quantities in the price list', 'flx-chat' ); ?></span><input type="text" name="bot_presets" value="<?php echo esc_attr( $s['bot_presets'] ); ?>" placeholder="1, 3, 5, 10"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Conversation history (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="168" name="bot_context_hours" value="<?php echo (int) $s['bot_context_hours']; ?>"><small><?php esc_html_e( 'Before replying, the assistant reads all messages from this period.', 'flx-chat' ); ?></small></label>
 		</div>
@@ -559,6 +561,9 @@ function flxc_settings_tab_ai( $s ) {
 		<label class="flxcs-check"><input type="checkbox" name="pay_bank_with_card" value="1" <?php checked( $s['pay_bank_with_card'] ); ?>> <?php esc_html_e( 'Also send the bank transfer details (recipient, IBAN, description) under a card payment link', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_own_iban" value="1" <?php checked( $s['staff_own_iban'] ); ?>> <?php esc_html_e( 'In donations a staff member opens, send the staff member their own IBAN (Users › Roles and access › People)', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_iban_donor" value="1" <?php checked( $s['staff_iban_donor'] ); ?>> <?php esc_html_e( 'Use the staff member\'s IBAN also when the payment details go straight to the donor (off: the organization\'s IBAN)', 'flx-chat' ); ?></label>
+		<label class="flxcs-check"><input type="checkbox" name="staff_cash_trust" value="1" <?php checked( (int) $s['staff_cash_trust'] ); ?>> <?php esc_html_e( 'When a staff member reports a cash payment over WhatsApp, mark it paid at once (off: the team confirms it)', 'flx-chat' ); ?></label>
+		<label class="flxcs-check"><input type="checkbox" name="staff_inst_remind" value="1" <?php checked( (int) $s['staff_inst_remind'] ); ?>> <?php esc_html_e( 'Every morning, send each staff member their installments that are due or late', 'flx-chat' ); ?></label>
+		<label class="flxcs-field"><span><?php esc_html_e( 'Installment reminder time', 'flx-chat' ); ?></span><input type="time" name="staff_inst_time" value="<?php echo esc_attr( (string) $s['staff_inst_time'] ); ?>"></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Message after the payment details', 'flx-chat' ); ?></span><input type="text" name="bot_after_payment" value="<?php echo esc_attr( $s['bot_after_payment'] ); ?>" placeholder="<?php esc_attr_e( 'After paying, you can send the receipt here. Thank you so much for your support 🤲', 'flx-chat' ); ?>"></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Donation cancellation question', 'flx-chat' ); ?></span><textarea name="bot_cancel_text" rows="3" placeholder="<?php echo esc_attr( flxc_bot_cancel_ask( '{bagis}', '{tutar}' ) ); ?>"><?php echo esc_textarea( $s['bot_cancel_text'] ); ?></textarea><small><?php esc_html_e( 'The assistant cancels only unpaid donations, with the person\'s confirmation. Empty = default text. Variables: {bagis}, {tutar}.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Message sent when the daily limit is reached', 'flx-chat' ); ?></span><input type="text" name="bot_limit_text" value="<?php echo esc_attr( $s['bot_limit_text'] ); ?>" placeholder="<?php echo esc_attr( __( 'We\'ve received your message and will get back to you as soon as possible 🌱', 'flx-chat' ) ); ?>"><small><?php esc_html_e( 'Sent once when a chat reaches the day\'s reply limit; the chat is handed to the team. Reset it from the chat\'s ⋮ menu › Assistant usage.', 'flx-chat' ); ?></small></label>
@@ -596,6 +601,7 @@ function flxc_settings_tab_ai( $s ) {
 			<label class="flxcs-field"><span><?php esc_html_e( 'Summarize a chat after it has been quiet for (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="168" name="mem_after_hours" value="<?php echo (int) $s['mem_after_hours']; ?>"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Maximum jobs at the same time', 'flx-chat' ); ?></span><input type="number" min="1" max="30" name="workers_max" value="<?php echo (int) $s['workers_max']; ?>"><small><?php esc_html_e( 'How many people can be answered at the same time. Assistant replies always come first; summaries do not start while someone is being answered or waiting. Each job uses one PHP worker: on shared hosting, stay under half of the total worker limit of your sites (e.g. 20-30 of 60 workers).', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Workers reserved for replies', 'flx-chat' ); ?></span><input type="number" min="0" max="30" name="workers_reserved" value="<?php echo (int) $s['workers_reserved']; ?>"><small><?php esc_html_e( 'This many workers never take summaries or reminders.', 'flx-chat' ); ?></small></label>
+			<label class="flxcs-check"><input type="checkbox" name="presence_on" value="1" <?php checked( (int) $s['presence_on'] ); ?>> <?php esc_html_e( 'Show "typing…" in the panel', 'flx-chat' ); ?><small><?php esc_html_e( 'Every typing event is a separate request to the site. Turn it off on busy shared hosting, then save the connection again so WhatsApp stops sending it.', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Summary hours', 'flx-chat' ); ?></span><span class="flxcs-inline"><input type="time" name="mem_window_from" value="<?php echo esc_attr( $s['mem_window_from'] ); ?>"> – <input type="time" name="mem_window_to" value="<?php echo esc_attr( $s['mem_window_to'] ); ?>"></span><small><?php esc_html_e( 'Summaries run only between these hours (except a manual "Summarize now"). If both are the same, any time.', 'flx-chat' ); ?></small></label>
 		</div>
 
@@ -698,6 +704,40 @@ function flxc_settings_tab_ai( $s ) {
 		<?php $flxc_merr = get_option( 'flxc_mirror_error' ); ?>
 		<?php if ( is_array( $flxc_merr ) ) : ?>
 			<p class="flxcs-warn"><?php echo esc_html( __( 'Last post to the group failed: ', 'flx-chat' ) . $flxc_merr['error'] ); ?></p>
+		<?php endif; ?>
+		<h3 class="flxcs-h3"><?php esc_html_e( 'Assistant in groups', 'flx-chat' ); ?></h3>
+		<p class="flxcs-small"><?php esc_html_e( 'The assistant answers staff in the groups you choose. It replies only to numbers recognised as staff, and each person\'s own role permissions still apply. Group chatter is not read; only messages that mention the line, start with "assistant" or reply to the assistant are answered.', 'flx-chat' ); ?></p>
+		<?php
+		$flxc_bg   = flxc_bot_groups();
+		$flxc_list = $flxc_groups;
+		foreach ( $flxc_bg as $flxc_jid => $flxc_g ) {
+			if ( ! isset( $flxc_list[ $flxc_jid ] ) ) {
+				$flxc_list[ $flxc_jid ] = $flxc_jid;
+			}
+		}
+		unset( $flxc_list[ (string) $s['mirror_group'] ] );
+		?>
+		<?php if ( ! $flxc_list ) : ?>
+			<p class="flxcs-small"><?php esc_html_e( 'The line is not in any group yet. Add the line\'s number to a WhatsApp group, then refresh the list.', 'flx-chat' ); ?></p>
+		<?php else : ?>
+			<div class="flxcs-field">
+				<?php foreach ( $flxc_list as $flxc_jid => $flxc_gname ) : ?>
+					<?php $flxc_g = $flxc_bg[ $flxc_jid ] ?? array( 'level' => '', 'trigger' => 'mention' ); ?>
+					<div class="flxcs-grid flxcs-grid-3" style="align-items:center">
+						<span><?php echo esc_html( $flxc_gname ); ?></span>
+						<select name="bot_groups[<?php echo esc_attr( $flxc_jid ); ?>][level]" aria-label="<?php esc_attr_e( 'Permission', 'flx-chat' ); ?>">
+							<option value="" <?php selected( $flxc_g['level'], '' ); ?>><?php esc_html_e( 'Off', 'flx-chat' ); ?></option>
+							<option value="read" <?php selected( $flxc_g['level'], 'read' ); ?>><?php esc_html_e( 'Queries and reports only', 'flx-chat' ); ?></option>
+							<option value="full" <?php selected( $flxc_g['level'], 'full' ); ?>><?php esc_html_e( 'Full staff permissions', 'flx-chat' ); ?></option>
+						</select>
+						<select name="bot_groups[<?php echo esc_attr( $flxc_jid ); ?>][trigger]" aria-label="<?php esc_attr_e( 'When to reply', 'flx-chat' ); ?>">
+							<option value="mention" <?php selected( $flxc_g['trigger'], 'mention' ); ?>><?php esc_html_e( 'When asked (mention, "assistant", reply)', 'flx-chat' ); ?></option>
+							<option value="all" <?php selected( $flxc_g['trigger'], 'all' ); ?>><?php esc_html_e( 'Every staff message', 'flx-chat' ); ?></option>
+						</select>
+					</div>
+				<?php endforeach; ?>
+				<small><?php esc_html_e( 'The team group above is not listed here. "Queries and reports only" never opens, cancels or changes records in the group.', 'flx-chat' ); ?></small>
+			</div>
 		<?php endif; ?>
 		<?php
 		$preview = flxc_bot_price_text();
@@ -837,7 +877,9 @@ function flxc_save_settings() {
 		$upd['bot_notify_numbers'] = implode( ', ', array_filter( array_map( 'flxc_normalize_phone', preg_split( '/[\s,;]+/', (string) ( $in['bot_notify_numbers'] ?? '' ) ) ) ) );
 		$upd['bot_context_hours'] = min( 168, max( 1, (int) ( $in['bot_context_hours'] ?? 24 ) ) );
 		$upd['bot_pause_hours'] = min( 720, max( 1, (int) ( $in['bot_pause_hours'] ?? 12 ) ) );
+		$upd['bot_pause_minutes'] = min( 43200, max( 1, (int) ( $in['bot_pause_minutes'] ?? 30 ) ) );
 		$upd['bot_daily_limit'] = min( 500, max( 5, (int) ( $in['bot_daily_limit'] ?? 40 ) ) );
+		$upd['bot_staff_daily_limit'] = min( 2000, max( 5, (int) ( $in['bot_staff_daily_limit'] ?? 150 ) ) );
 		$upd['bot_types']       = array_values( array_filter( array_map( 'absint', (array) ( $in['bot_types'] ?? array() ) ) ) );
 		$upd['bot_presets']     = implode( ', ', array_slice( array_filter( array_map( 'absint', preg_split( '/[\s,;]+/', (string) ( $in['bot_presets'] ?? '' ) ) ) ), 0, 8 ) );
 		$upd['bank_iban']       = strtoupper( preg_replace( '/[^A-Za-z0-9 ]/', '', (string) ( $in['bank_iban'] ?? '' ) ) );
@@ -846,6 +888,7 @@ function flxc_save_settings() {
 		$upd['mem_after_hours'] = min( 168, max( 1, (int) ( $in['mem_after_hours'] ?? 24 ) ) );
 		$upd['workers_max']     = min( 30, max( 1, (int) ( $in['workers_max'] ?? 20 ) ) );
 		$upd['workers_reserved'] = min( 30, max( 0, (int) ( $in['workers_reserved'] ?? 5 ) ) );
+		$upd['presence_on']     = empty( $in['presence_on'] ) ? 0 : 1;
 		foreach ( array( 'mem_window_from' => '03:00', 'mem_window_to' => '05:00' ) as $f => $def ) {
 			$upd[ $f ] = preg_match( '/^\d{2}:\d{2}$/', (string) ( $in[ $f ] ?? '' ) ) ? (string) $in[ $f ] : $def;
 		}
@@ -877,6 +920,9 @@ function flxc_save_settings() {
 		$upd['pay_bank_with_card'] = empty( $in['pay_bank_with_card'] ) ? 0 : 1;
 		$upd['staff_own_iban']     = empty( $in['staff_own_iban'] ) ? 0 : 1;
 		$upd['staff_iban_donor']   = empty( $in['staff_iban_donor'] ) ? 0 : 1;
+		$upd['staff_cash_trust']   = empty( $in['staff_cash_trust'] ) ? 0 : 1;
+		$upd['staff_inst_remind']  = empty( $in['staff_inst_remind'] ) ? 0 : 1;
+		$upd['staff_inst_time']    = preg_match( '/^\d{1,2}:\d{2}$/', (string) ( $in['staff_inst_time'] ?? '' ) ) ? (string) $in['staff_inst_time'] : '09:00';
 		$upd['ref_notify']      = empty( $in['ref_notify'] ) ? 0 : 1;
 		$upd['donor_msgs_to']   = 'donor' === ( $in['donor_msgs_to'] ?? '' ) ? 'donor' : 'staff';
 		$upd['donor_msgs_phone'] = flxc_normalize_phone( sanitize_text_field( (string) ( $in['donor_msgs_phone'] ?? '' ) ) );
@@ -892,6 +938,7 @@ function flxc_save_settings() {
 		$upd['bot_reactions']   = empty( $in['bot_reactions'] ) ? 0 : 1;
 		$upd['bot_voice_max']   = min( 300, max( 10, (int) ( $in['bot_voice_max'] ?? 60 ) ) );
 		$upd['mirror_group']    = preg_match( '/^[0-9-]+@g\.us$/', (string) ( $in['mirror_group'] ?? '' ) ) ? (string) $in['mirror_group'] : '';
+		$upd['bot_groups']      = flxc_bot_groups_parse( $in['bot_groups'] ?? array(), $upd['mirror_group'] );
 		foreach ( array( 'bot_price_footer', 'bank_holder', 'bank_desc', 'bot_after_payment', 'bot_handoff_text', 'bot_limit_text', 'staff_donor_text', 'benef_cert_text', 'ref_cert_text', 'bot_optout_text', 'bot_site_exclude', 'bot_fallback_text' ) as $f ) {
 			$upd[ $f ] = sanitize_text_field( $in[ $f ] ?? '' );
 		}

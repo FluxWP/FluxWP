@@ -849,6 +849,16 @@ function flxc_sq_tool_defs( $f ) {
 				'saved'    => array( 'type' => 'string', 'description' => 'Kayıtlı rapor adı: onun sorgusu + şablonu kullanılır' ),
 				'save_as'  => array( 'type' => 'string', 'description' => 'Bu sorgu + şablonu personelin kayıtlı raporu olarak bu adla sakla (aynı ad güncellenir)' ),
 				'forget'   => array( 'type' => 'string', 'description' => 'Bu adlı kayıtlı raporu sil (başka bir şey gönderilmez)' ),
+				'schedule' => array(
+					'type'        => 'object',
+					'description' => 'Kayıtlı raporu (save_as ya da saved ile) düzenli gönder: "her sabah 9\'da", "her pazartesi", "ayın 1\'inde". freq=off zamanlamayı kaldırır.',
+					'properties'  => array(
+						'freq'    => array( 'type' => 'string', 'enum' => array( 'daily', 'weekly', 'monthly', 'off' ) ),
+						'time'    => array( 'type' => 'string', 'description' => 'HH:MM (vars. 09:00)' ),
+						'weekday' => array( 'type' => 'integer', 'description' => 'weekly: 1 Pazartesi … 7 Pazar' ),
+						'day'     => array( 'type' => 'integer', 'description' => 'monthly: ayın günü (1-28)' ),
+					),
+				),
 				'title'    => array( 'type' => 'string' ),
 				'columns'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Excel/CSV sütunları ve metin satırının varsayılanı' ),
 				'line'     => array( 'type' => 'string', 'description' => 'Metin: satır kalıbı, ör. "{no}. {donor} – {what} – {amount} ({status})"' ),
@@ -1340,9 +1350,27 @@ function flxc_sq_report_tool( array $id, array $a, $chat, array &$state, array &
 			$kept = $sname;
 		}
 	}
+	// 1.81.0 (Ahmet): kayıtlı raporun zamanlaması (personelin kendi sohbetine; flxc_sq_sched_run).
+	$sched = '';
+	if ( isset( $a['schedule'] ) && is_array( $a['schedule'] ) ) {
+		$sk = '' !== $kept ? flxc_sq_name_key( $kept ) : ( ! empty( $a['saved'] ) ? flxc_sq_name_key( (string) $a['saved'] ) : '' );
+		if ( '' !== $sk && isset( $saved[ $sk ] ) ) {
+			$sc = flxc_sq_sched_clean( (array) $a['schedule'] );
+			if ( $sc ) {
+				$sc['chat']              = $sandbox ? 0 : (int) ( $chat['id'] ?? 0 );
+				$saved[ $sk ]['sched'] = $sc;
+				$sched                 = flxc_sq_sched_text( $sc );
+			} else {
+				unset( $saved[ $sk ]['sched'] );
+				$sched = 'off';
+			}
+			flxc_sq_saved_put( $id, $state, $sandbox, $saved );
+		}
+	}
 	$save( $state );
 	return array(
 		'ok'       => true,
+		'schedule' => $sched,
 		'template' => $tname,
 		'rows'     => $tot['count'],
 		'format'   => $fmt,
@@ -1409,5 +1437,121 @@ function flxc_sq_pdf( $title, $intro, array $head, array $rows, $foot ) {
 		return (string) $pdf->Output( '', 'S' );
 	} catch ( \Throwable $ex ) {
 		return '';
+	}
+}
+
+/* ---------- 1.81.0: zamanlanmış kişisel rapor ---------- */
+
+/** @return array|null { freq, time, weekday, day } ya da null (kapalı) */
+function flxc_sq_sched_clean( array $s ) {
+	$freq = in_array( (string) ( $s['freq'] ?? '' ), array( 'daily', 'weekly', 'monthly' ), true ) ? (string) $s['freq'] : '';
+	if ( '' === $freq ) {
+		return null;
+	}
+	$time = preg_match( '/^(\d{1,2}):(\d{2})$/', (string) ( $s['time'] ?? '' ), $m ) && (int) $m[1] < 24 && (int) $m[2] < 60 ? sprintf( '%02d:%02d', (int) $m[1], (int) $m[2] ) : '09:00';
+	return array(
+		'freq'    => $freq,
+		'time'    => $time,
+		'weekday' => max( 1, min( 7, (int) ( $s['weekday'] ?? 1 ) ) ),
+		'day'     => max( 1, min( 28, (int) ( $s['day'] ?? 1 ) ) ),
+		'last'    => '',
+	);
+}
+
+function flxc_sq_sched_text( array $s ) {
+	$days = array( 1 => 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar' );
+	if ( 'weekly' === $s['freq'] ) {
+		return 'her ' . $days[ (int) $s['weekday'] ] . ' ' . $s['time'];
+	}
+	if ( 'monthly' === $s['freq'] ) {
+		return 'her ayın ' . (int) $s['day'] . '\'i ' . $s['time'];
+	}
+	return 'her gün ' . $s['time'];
+}
+
+/** Bugün bu zamanlamanın günü ve saati geldi mi (bugün henüz gönderilmediyse). */
+function flxc_sq_sched_due( array $s ) {
+	$today = wp_date( 'Y-m-d' );
+	if ( ( $s['last'] ?? '' ) === $today ) {
+		return false;
+	}
+	list( $h, $i ) = array_map( 'intval', explode( ':', (string) $s['time'] ) );
+	if ( (int) wp_date( 'G' ) * 60 + (int) wp_date( 'i' ) < $h * 60 + $i ) {
+		return false;
+	}
+	if ( 'weekly' === $s['freq'] && (int) wp_date( 'N' ) !== (int) $s['weekday'] ) {
+		return false;
+	}
+	if ( 'monthly' === $s['freq'] && (int) wp_date( 'j' ) !== (int) $s['day'] ) {
+		return false;
+	}
+	return true;
+}
+
+/** Panel / webhook dürtmesinde (en çok 5 dk'da bir): vakti gelen kayıtlı raporlar personelin sohbetine gider. */
+function flxc_sq_sched_run() {
+	if ( ! function_exists( 'flxc_sq_on' ) || ! flxc_sq_on() || get_transient( 'flxc_sq_sched' ) ) {
+		return;
+	}
+	set_transient( 'flxc_sq_sched', 1, 5 * MINUTE_IN_SECONDS );
+	if ( ! flxc_lock_acquire( 'sq_sched', 240 ) ) {
+		return;
+	}
+	try {
+		foreach ( get_users( array( 'meta_key' => 'flxc_sq_saved', 'fields' => 'ID', 'number' => 300 ) ) as $uid ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+			$all = get_user_meta( (int) $uid, 'flxc_sq_saved', true );
+			if ( ! is_array( $all ) ) {
+				continue;
+			}
+			foreach ( $all as $k => $r ) {
+				$sc = isset( $r['sched'] ) && is_array( $r['sched'] ) ? $r['sched'] : null;
+				if ( ! $sc || empty( $sc['chat'] ) || ! flxc_sq_sched_due( $sc ) ) {
+					continue;
+				}
+				$all[ $k ]['sched']['last'] = wp_date( 'Y-m-d' );
+				update_user_meta( (int) $uid, 'flxc_sq_saved', $all );
+				$chat  = flxc_get_chat( (int) $sc['chat'] );
+				$state = $chat ? flxc_bot_state( $chat ) : array();
+				$id    = $chat ? flxc_staff_identity( $chat, $state ) : null;
+				if ( ! $id || (int) $id['user_id'] !== (int) $uid || flxc_chat_blocked( $chat ) ) {
+					continue; // personel artık yetkili değil ya da sohbet başka kişinin
+				}
+				$ctx  = array( 'after' => array(), 'files' => array() );
+				$save = static function ( $st ) use ( $chat ) {
+					flxc_bot_save_state( (int) $chat['id'], $st );
+				};
+				$res = flxc_sq_report_tool( $id, array( 'saved' => (string) $r['name'] ), $chat, $state, $ctx, $save, false );
+				if ( empty( $res['ok'] ) ) {
+					continue;
+				}
+				flxc_send( $chat, array( 'type' => 'text', 'body' => '🗓️ ' . (string) $r['name'], 'source' => 'bot', 'user_id' => 0, 'preview' => false ) );
+				flxc_sq_flush_ctx( $chat, $ctx );
+			}
+		}
+	} finally {
+		flxc_lock_release( 'sq_sched' );
+	}
+}
+add_action( 'flxc_jobs_poked', 'flxc_sq_sched_run' );
+add_action( 'flxc_jobs_tick', 'flxc_sq_sched_run' );
+
+/** Asistan turu dışında üretilen rapor mesajlarını ve dosyalarını gönderir. */
+function flxc_sq_flush_ctx( $chat, array $ctx ) {
+	foreach ( (array) ( $ctx['after'] ?? array() ) as $i => $t ) {
+		$t = trim( (string) $t );
+		if ( '' !== $t ) {
+			flxc_send( $chat, array( 'type' => 'text', 'body' => $t, 'source' => 'bot', 'user_id' => 0, 'preview' => false, 'delay' => $i ? 900 : 0 ) );
+		}
+	}
+	foreach ( (array) ( $ctx['files'] ?? array() ) as $f ) {
+		if ( ! is_array( $f ) || empty( $f['name'] ) || empty( $f['data'] ) || ! preg_match( '/^data:[^;,]+(?:;[^;,]+)*;base64,(.+)$/s', (string) $f['data'], $dm ) ) {
+			continue;
+		}
+		$bin = base64_decode( $dm[1], true );
+		$tmp = false !== $bin ? wp_tempnam( sanitize_file_name( (string) $f['name'] ) ) : '';
+		if ( ! $tmp || false === file_put_contents( $tmp, $bin ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			continue;
+		}
+		flxc_send( $chat, array( 'type' => 'document', 'body' => (string) ( $f['caption'] ?? '' ), 'file' => $tmp, 'mime' => (string) ( $f['mime'] ?? 'application/octet-stream' ), 'name' => (string) $f['name'], 'source' => 'bot', 'user_id' => 0, 'delay' => 900 ) );
 	}
 }

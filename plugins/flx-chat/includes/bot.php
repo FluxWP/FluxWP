@@ -61,15 +61,44 @@ function flxc_bot_save_state( $chat_id, array $state ) {
 	if ( ! $fresh ) {
 		return;
 	}
-	$meta        = flxc_decode( $fresh['meta'] );
+	$meta = flxc_decode( $fresh['meta'] );
+	$cur  = isset( $meta['bot'] ) && is_array( $meta['bot'] ) ? $meta['bot'] : array();
+	// 1.81.0: asistan turu durumu bellekte tutar ve sonunda yazar. Tur sürerken temsilci yazdıysa (sustur) ya da
+	// panelden asistan açılıp kapatıldıysa, turun eski kopyası bu kontrol alanlarını geri yazmasın (lost update).
+	if ( (float) ( $cur['ctl_at'] ?? 0 ) > (float) ( $state['ctl_at'] ?? 0 ) ) {
+		foreach ( flxc_bot_ctl_keys() as $k ) {
+			if ( array_key_exists( $k, $cur ) ) {
+				$state[ $k ] = $cur[ $k ];
+			} else {
+				unset( $state[ $k ] );
+			}
+		}
+	}
 	$meta['bot'] = $state;
 	flxc_update_chat( $chat_id, array( 'meta' => flxc_json( $meta ) ) );
 }
 
+/** 1.81.0: insan / panel kararıyla değişen alanlar; tur kaydı bunları ezmez (flxc_bot_save_state). */
+function flxc_bot_ctl_keys() {
+	return array( 'off', 'until', 'ctl_at', 'pause_by' );
+}
+
+/** Kontrol alanını değiştiren yer çağırır: bu yazım, öncesinde okunmuş tüm kopyalardan yeni sayılır. */
+function flxc_bot_ctl( array $state ) {
+	$state['ctl_at'] = microtime( true );
+	return $state;
+}
+
+/** 1.81.0: temsilci yazınca asistanın susacağı süre (dk). Her temsilci mesajı süreyi yeniden başlatır. */
+function flxc_bot_pause_minutes() {
+	return max( 1, min( 43200, (int) flxc_setting( 'bot_pause_minutes' ) ) );
+}
+
 /** Sohbet için asistan durumu: on | paused | off | '' (asistan kapalı ya da kapsam dışı). */
 function flxc_bot_chat_status( $chat ) {
-	if ( ! flxc_bot_enabled() || flxc_is_group_jid( $chat['jid'] ) || flxc_is_virtual_conn( $chat['conn'] ) ) {
-		return ''; // 1.37.0: site sohbetinde kanalın kendi asistanı var.
+	$group = flxc_is_group_jid( $chat['jid'] );
+	if ( ! flxc_bot_enabled() || flxc_is_virtual_conn( $chat['conn'] ) || ( $group && ! flxc_bot_group( $chat['jid'] ) ) ) {
+		return ''; // 1.37.0: site sohbetinde kanalın kendi asistanı var. 1.81.0: grupta yalnız ayarlı gruplar.
 	}
 	$b = flxc_bot_state( $chat );
 	if ( $b['off'] ) {
@@ -78,7 +107,7 @@ function flxc_bot_chat_status( $chat ) {
 	if ( $b['until'] > time() ) {
 		return 'paused';
 	}
-	return flxc_bot_in_scope( $chat ) ? 'on' : '';
+	return $group || flxc_bot_in_scope( $chat ) ? 'on' : '';
 }
 
 function flxc_bot_in_scope( $chat ) {
@@ -171,6 +200,13 @@ function flxc_bot_on_message( $message_id, $chat ) {
 	if ( 'on' !== flxc_bot_chat_status( $chat ) ) {
 		return;
 	}
+	// 1.81.0: grupta yalnız asistana sorulan personel mesajı (g_ask) cevap turu başlatır.
+	if ( flxc_is_group_jid( $chat['jid'] ) ) {
+		$m = flxc_get_message( (int) $message_id );
+		if ( ! $m || empty( flxc_decode( $m['meta'] )['g_ask'] ) ) {
+			return;
+		}
+	}
 	flxc_bot_queue( (int) $chat['id'] );
 }
 
@@ -226,12 +262,70 @@ function flxc_bot_pause( $chat_id ) {
 		return;
 	}
 	$chat = flxc_get_chat( $chat_id );
-	if ( ! $chat ) {
-		return;
+	if ( ! $chat || flxc_is_group_jid( $chat['jid'] ) ) {
+		return; // 1.81.0: grupta ekipten birinin yazması asistanı susturmaz (personel grubu, müşteri sohbeti değil).
 	}
 	$b          = flxc_bot_state( $chat );
-	$b['until'] = time() + max( 1, (int) flxc_setting( 'bot_pause_hours' ) ) * HOUR_IN_SECONDS;
-	flxc_bot_save_state( $chat_id, $b );
+	$until      = time() + flxc_bot_pause_minutes() * MINUTE_IN_SECONDS;
+	// Devir / limit gibi daha uzun bir susma varsa kısaltılmaz.
+	if ( (int) $b['until'] > $until && 'agent' !== ( $b['pause_by'] ?? '' ) ) {
+		return;
+	}
+	$b['until']    = $until;
+	$b['pause_by'] = 'agent';
+	// Temsilcinin gördüğü (cevapladığı) mesajlar susma bitince asistan tarafından yeniden cevaplanmaz.
+	$b['last_in'] = max( (int) $b['last_in'], flxc_bot_last_in_id( $chat_id ) );
+	flxc_bot_save_state( $chat_id, flxc_bot_ctl( $b ) );
+	flxc_bot_resume_watch( $chat_id, $until );
+}
+
+/**
+ * 1.81.0 (Ahmet): temsilci sustuktan sonra asistan yeniden yazar. Susma bitince kişinin cevapsız kalan mesajı
+ * varsa (temsilci cevaplamadıysa) asistan kendiliğinden cevaplar; izlenen sohbetler küçük bir listede tutulur.
+ */
+function flxc_bot_resume_watch( $chat_id, $until ) {
+	$w = (array) get_option( 'flxc_bot_resume', array() );
+	$w[ (int) $chat_id ] = (int) $until;
+	if ( count( $w ) > 500 ) {
+		asort( $w );
+		$w = array_slice( $w, -500, null, true );
+	}
+	update_option( 'flxc_bot_resume', $w, false );
+}
+
+/** Süresi dolan susmalar: cevapsız gelen mesaj varsa cevap işi kuyruğa girer (jobs pump çağırır). */
+function flxc_bot_resume_due() {
+	$w = (array) get_option( 'flxc_bot_resume', array() );
+	if ( ! $w ) {
+		return 0;
+	}
+	$now = time();
+	$n   = 0;
+	$chg = false;
+	foreach ( $w as $id => $until ) {
+		if ( (int) $until > $now ) {
+			continue;
+		}
+		unset( $w[ $id ] );
+		$chg = true;
+		if ( (int) $until < $now - DAY_IN_SECONDS ) {
+			continue;
+		}
+		$chat = flxc_get_chat( (int) $id );
+		if ( ! $chat || 'on' !== flxc_bot_chat_status( $chat ) ) {
+			continue;
+		}
+		global $wpdb;
+		$last = $wpdb->get_row( $wpdb->prepare( 'SELECT id, direction FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND direction IN ('in','out') ORDER BY id DESC LIMIT 1", (int) $id ), ARRAY_A ); // phpcs:ignore
+		$st   = flxc_bot_state( $chat );
+		if ( $last && 'in' === $last['direction'] && (int) $last['id'] > (int) $st['last_in'] && function_exists( 'flxc_jobs_reply_enqueue' ) ) {
+			$n += flxc_jobs_reply_enqueue( (int) $id, 'resume' ) ? 1 : 0;
+		}
+	}
+	if ( $chg ) {
+		update_option( 'flxc_bot_resume', $w, false );
+	}
+	return $n;
 }
 
 /**
@@ -270,8 +364,9 @@ function flxc_bot_queue( $chat_id ) {
 
 /** Bir sohbet için asistanı çalıştırır (kilitli; yeni mesaj geldiyse bir tur daha). */
 function flxc_bot_run( $chat_id ) {
-	$lock = 'flxc_bot_lock_' . $chat_id;
-	if ( get_transient( $lock ) ) {
+	// 1.81.0: atomik kilit; aynı anda gelen webhook'lar (albüm, toplu iletme) aynı sohbete iki tur başlatamaz.
+	$lock = 'bot_' . (int) $chat_id;
+	if ( ! flxc_lock_acquire( $lock, flxc_bot_budget() + 20 ) ) {
 		// Diğer tur bitince yeni mesajı da görür (last_in kontrolü). O tur öldüyse bekçi (jobs) yedek mesajı gönderir.
 		if ( function_exists( 'flxc_jobs_maybe_pump' ) ) {
 			flxc_jobs_maybe_pump();
@@ -282,7 +377,6 @@ function flxc_bot_run( $chat_id ) {
 	// (artık süre sınırı ve yedek mesaj var, aynı yerde takılmaz).
 	global $wpdb;
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . flxc_table( 'jobs' ) . " SET status = 'error', locked_until = 0, finished_at = %d, note = %s WHERE kind = 'reply' AND chat_id = %d AND status = 'running' AND locked_until < %d", time(), __( 'The job was interrupted.', 'flx-chat' ), $chat_id, time() ) ); // phpcs:ignore
-	set_transient( $lock, 1, flxc_bot_budget() + 20 );
 	flxc_bot_guard();
 	try {
 		// 1.54.2: bu çalıştırmada işlenen en büyük gelen mesaj id'si. Sohbet kaydındaki durum turun içinde bir yerden eski
@@ -294,7 +388,7 @@ function flxc_bot_run( $chat_id ) {
 		for ( $round = 0; $round < $rounds; $round++ ) {
 			$GLOBALS['flxc_bot_no_interrupt'] = $round >= $rounds - 1;
 			if ( $round ) {
-				set_transient( $lock, 1, flxc_bot_budget() + 20 );
+				flxc_lock_refresh( $lock, flxc_bot_budget() + 20 );
 				if ( function_exists( 'set_time_limit' ) ) {
 					@set_time_limit( flxc_bot_budget() + 40 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 				}
@@ -319,7 +413,7 @@ function flxc_bot_run( $chat_id ) {
 				$state['day'] = $day;
 				$state['n']   = 0;
 			}
-			if ( $state['n'] >= flxc_bot_daily_limit() ) {
+			if ( $state['n'] >= flxc_bot_daily_limit( $chat, $state ) ) {
 				// 1.12.0 (Ahmet): kişi sessiz kalmasın; "mesajınızı aldık" günde bir kez gider, sonra ekibe devredilir.
 				$state['last_in'] = $last_in;
 				if ( ( $state['lim'] ?? '' ) !== $day ) {
@@ -340,17 +434,18 @@ function flxc_bot_run( $chat_id ) {
 			$prev_in          = (int) $state['last_in'];
 			$state['last_in'] = $last_in;
 			flxc_bot_save_state( $chat_id, $state );
+			$is_group = flxc_is_group_jid( $chat['jid'] ); // 1.81.0: grupta bağışçı kısa yolları yok.
 			// 1.44.0: yalnız IPTAL / BAŞLA yazıldıysa asistan cevap yazmaz; onayı Flux Mail gönderir.
-			if ( function_exists( 'flxc_optout_only_commands' ) && flxc_optout_only_commands( $chat_id, $prev_in ) ) {
+			if ( ! $is_group && function_exists( 'flxc_optout_only_commands' ) && flxc_optout_only_commands( $chat_id, $prev_in ) ) {
 				continue;
 			}
 			// "Beni temsilciye bağla" diyene model beklemeden hemen cevap verilir, asistan bu sohbette kapanır.
-			if ( flxc_bot_wants_human( $chat_id, $prev_in ) ) {
+			if ( ! $is_group && flxc_bot_wants_human( $chat_id, $prev_in ) ) {
 				flxc_bot_human_now( $chat );
 				break;
 			}
 			// 1.42.0: tamamlanmış sohbette yalnız teşekkür / veda geldiyse model çağrılmaz, mesaja tepki bırakılır.
-			if ( flxc_bot_close_fast( $chat, $prev_in ) ) {
+			if ( ! $is_group && flxc_bot_close_fast( $chat, $prev_in ) ) {
 				continue;
 			}
 			flxc_bot_busy( $chat_id, true );
@@ -376,7 +471,19 @@ function flxc_bot_run( $chat_id ) {
 		}
 	} finally {
 		flxc_bot_busy( $chat_id, false );
-		delete_transient( $lock );
+		flxc_lock_release( $lock );
+	}
+	// 1.81.0: tur "yeni mesaj yok" deyip kilidi bırakırken araya giren mesajın webhook'u kilidi dolu bulup dönmüş
+	// olabilir; kilit bırakıldıktan sonra bir kez daha bakılır, kimse cevapsız kalmaz.
+	static $again = 0;
+	if ( $again < 2 ) {
+		$fresh = flxc_get_chat( $chat_id );
+		if ( $fresh && 'on' === flxc_bot_chat_status( $fresh ) && flxc_bot_last_in_id( $chat_id ) > (int) flxc_bot_state( $fresh )['last_in'] ) {
+			++$again;
+			flxc_bot_run( $chat_id );
+			--$again;
+			return;
+		}
 	}
 	// Cevap bitti: sırada bekleyen kişi varsa hemen, yoksa bekleyen özetler başlar.
 	if ( function_exists( 'flxc_jobs_has_queued_reply' ) && flxc_jobs_has_queued_reply() ) {
@@ -488,7 +595,7 @@ function flxc_bot_guard() {
 			if ( function_exists( 'set_time_limit' ) ) {
 				@set_time_limit( 20 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 			}
-			delete_transient( 'flxc_bot_lock_' . $id );
+			flxc_lock_release( 'bot_' . $id );
 			flxc_bot_busy( $id, false );
 			flxc_bot_fallback( flxc_get_chat( $id ), $e['message'] );
 		}
@@ -589,7 +696,7 @@ function flxc_bot_human_now( $chat ) {
 	$state        = flxc_bot_state( $fresh );
 	$state['off'] = 1;
 	$state['ai']  = 1;
-	flxc_bot_save_state( $chat['id'], $state );
+	flxc_bot_save_state( $chat['id'], flxc_bot_ctl( $state ) );
 	flxc_update_chat( $chat['id'], array( 'unread' => max( 1, (int) $fresh['unread'] ), 'status' => 'open' ) );
 	flxc_system_message( $fresh, __( 'The contact asked for an agent; the assistant was turned off in this chat.', 'flx-chat' ) );
 	do_action( 'flxc_bot_handoff', $fresh, 'human' );
@@ -597,6 +704,10 @@ function flxc_bot_human_now( $chat ) {
 
 function flxc_bot_last_in_id( $chat_id ) {
 	global $wpdb;
+	if ( function_exists( 'flxc_bot_is_group_chat' ) && flxc_bot_is_group_chat( $chat_id ) ) {
+		// 1.81.0: grupta yalnız asistana sorulan mesajlar "yeni girdi" sayılır; grup sohbeti turu tetiklemez/kesmez.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND direction = 'in' AND meta LIKE %s", $chat_id, '%"g_ask":1%' ) ); // phpcs:ignore
+	}
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM ' . flxc_table( 'messages' ) . " WHERE chat_id = %d AND direction = 'in'", $chat_id ) );
 }
 
@@ -610,7 +721,7 @@ function flxc_bot_last_in_id( $chat_id ) {
  * @param array  $args Araç girdisi.
  */
 function flxc_bot_tool_soft( $name, array $args = array() ) {
-	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_bulk', 'staff_my_donations', 'staff_report', 'edit_dua' );
+	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_bulk', 'staff_my_donations', 'staff_report', 'edit_dua', 'staff_installments' );
 	// Onay isteyen araçların onaysız (önizleme) çağrısı da geri alınabilir: yalnız özet / soru hazırlar.
 	$ask  = array( 'staff_create_donation', 'cancel_donation', 'give_proxy', 'staff_proxy_taken', 'staff_send_certificate' );
 	$ok   = in_array( $name, $soft, true ) || ( in_array( $name, $ask, true ) && empty( $args['confirmed'] ) );
@@ -1310,6 +1421,7 @@ function flxc_bot_messages( $chat ) {
 	$note = '';
 	$last = 0;
 	$gap  = max( 1, (int) apply_filters( 'flxc_bot_session_gap_hours', 6 ) ) * HOUR_IN_SECONDS * 1000;
+	$group = flxc_is_group_jid( (string) ( $chat['jid'] ?? '' ) );
 	foreach ( flxc_recent_messages( $chat['id'], max( 1, (int) flxc_setting( 'bot_context_hours' ) ), 12, 120 ) as $m ) {
 		// 1.36.1: a manager linked / unlinked the chat to a staff user: the model sees it at that point of the history.
 		if ( 'system' === $m['direction'] ) {
@@ -1334,6 +1446,11 @@ function flxc_bot_messages( $chat ) {
 			continue;
 		}
 		$role = 'in' === $m['direction'] ? 'user' : 'assistant';
+		// 1.81.0: grupta yalnız asistana sorulan mesajlar okunur; her mesajın başında yazanın adı.
+		$gm = $group ? flxc_decode( $m['meta'] ) : array();
+		if ( $group && 'user' === $role && empty( $gm['g_ask'] ) ) {
+			continue;
+		}
 		// 1.55.4: uzun aradan sonra gelen mesaj yeni bir konuşmadır; öncesi yalnız bağlam.
 		if ( 'user' === $role && $last && (int) $m['ts'] - $last >= $gap && '' === $note ) {
 			$note = flxc_bot_old_talk_note( 'gap' );
@@ -1358,6 +1475,9 @@ function flxc_bot_messages( $chat ) {
 		}
 		if ( 'out' === $m['direction'] && 'bot' !== $m['source'] && (int) $m['user_id'] ) {
 			$text = '(' . __( 'agent', 'flx-chat' ) . ') ' . $text;
+		}
+		if ( $group && 'user' === $role ) {
+			$text = '[' . ( '' !== (string) ( $gm['sender'] ?? '' ) ? (string) $gm['sender'] : (string) ( $gm['sender_phone'] ?? '' ) ) . '] ' . $text;
 		}
 		if ( '' !== $note && 'user' === $role ) {
 			$text = $note . "\n" . $text;
@@ -2559,8 +2679,14 @@ function flxc_bot_same_order( array $state ) {
 	return isset( $state['done_sig'] ) && md5( wp_json_encode( $state['order'] ) ) === $state['done_sig'];
 }
 
-/** Sohbet başına günlük asistan cevap sınırı (Ayarlar ya da sohbet ⋮ › Asistan kullanımı). */
-function flxc_bot_daily_limit() {
+/**
+ * Sohbet başına günlük asistan cevap sınırı (Ayarlar ya da sohbet ⋮ › Asistan kullanımı).
+ * 1.81.0 (Ahmet): personel sohbetinde ayrı, yüksek sınır (vars. 150); kurban yoğunluğunda personel 40'ta ekibe devredilmesin.
+ */
+function flxc_bot_daily_limit( $chat = null, $state = null ) {
+	if ( $chat && function_exists( 'flxc_staff_identity' ) && flxc_staff_identity( $chat, is_array( $state ) ? $state : flxc_bot_state( $chat ) ) ) {
+		return max( 5, (int) flxc_setting( 'bot_staff_daily_limit' ) );
+	}
 	return max( 5, (int) flxc_setting( 'bot_daily_limit' ) );
 }
 
@@ -2575,8 +2701,12 @@ function flxc_bot_handoff_text() {
 }
 
 function flxc_bot_handoff( $chat, array $state, $reason ) {
-	$state['until'] = time() + max( 1, (int) flxc_setting( 'bot_pause_hours' ) ) * HOUR_IN_SECONDS;
-	flxc_bot_save_state( $chat['id'], $state );
+	// 1.81.0: kontrol alanı yazılmadan önce güncel durum okunur; devir süresi (saat) temsilci susmasından ayrıdır.
+	$cur               = flxc_bot_state( flxc_get_chat( $chat['id'] ) );
+	$state['off']      = $cur['off'];
+	$state['until']    = max( (int) $cur['until'], time() + max( 1, (int) flxc_setting( 'bot_pause_hours' ) ) * HOUR_IN_SECONDS );
+	$state['pause_by'] = 'handoff';
+	flxc_bot_save_state( $chat['id'], flxc_bot_ctl( $state ) );
 	$fresh = flxc_get_chat( $chat['id'] );
 	flxc_update_chat( $chat['id'], array( 'unread' => max( 1, (int) $fresh['unread'] ), 'status' => 'open' ) );
 	/* translators: %s: reason */
@@ -3114,7 +3244,7 @@ function flxc_bot_benef_lines( array $o ) {
  *
  * @return array{method:string,installments:int,parts:float[]}|WP_Error
  */
-function flxc_bot_pay_plan( $method, $installments, $amount ) {
+function flxc_bot_pay_plan( $method, $installments, $amount, array $dues = array(), $start = '' ) {
 	$method = in_array( $method, array( 'cash', 'card', 'havale', 'choose' ), true ) ? $method : 'choose';
 	$n      = max( 1, (int) $installments );
 	if ( $n > 3 ) {
@@ -3127,7 +3257,29 @@ function flxc_bot_pay_plan( $method, $installments, $amount ) {
 		$parts[] = $each;
 	}
 	$parts[] = round( $amount - array_sum( $parts ), 2 );
-	return array( 'method' => $method, 'installments' => $n, 'parts' => $parts );
+	$plan    = array( 'method' => $method, 'installments' => $n, 'parts' => $parts );
+	// 1.81.0 (Ahmet): taksit vadeleri. Personel tarih verdiyse o; yoksa ilk taksit istenen tarih (ya da bugün), sonrakiler 30'ar gün sonra.
+	if ( $n > 1 ) {
+		$plan['dues'] = flxc_bot_pay_dues( $n, $dues, $start );
+	}
+	return $plan;
+}
+
+/** @return string[] YYYY-MM-DD, taksit sayısı kadar */
+function flxc_bot_pay_dues( $n, array $dues = array(), $start = '' ) {
+	$out  = array();
+	$prev = '';
+	$base = flxc_bot_target_date( (string) $start );
+	$base = '' !== $base ? $base : wp_date( 'Y-m-d' );
+	for ( $i = 0; $i < $n; $i++ ) {
+		$d = isset( $dues[ $i ] ) ? flxc_bot_target_date( (string) $dues[ $i ] ) : '';
+		if ( '' === $d || ( '' !== $prev && $d < $prev ) ) {
+			$d = '' === $prev ? $base : wp_date( 'Y-m-d', strtotime( $prev . ' 12:00:00 +30 days' ) );
+		}
+		$out[] = $d;
+		$prev  = $d;
+	}
+	return $out;
 }
 
 /** İstenen tarih: bugün ya da ileri bir YYYY-MM-DD; geçersiz ya da geçmişse ''. */
@@ -3155,6 +3307,11 @@ function flxc_bot_pay_plan_text( array $plan, $currency = '' ) {
 			},
 			(array) $plan['parts']
 		);
+		if ( ! empty( $plan['dues'] ) ) {
+			foreach ( $amts as $i => $am ) {
+				$amts[ $i ] = $am . ( isset( $plan['dues'][ $i ] ) ? ' (' . wp_date( 'j M', strtotime( $plan['dues'][ $i ] . ' 12:00:00' ) ) . ')' : '' );
+			}
+		}
 		/* translators: 1: installment count, 2: amounts */
 		$txt .= ' · ' . sprintf( __( '%1$d installments (%2$s)', 'flx-chat' ), (int) $plan['installments'], implode( ' + ', $amts ) );
 	} else {

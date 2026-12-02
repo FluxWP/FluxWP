@@ -134,7 +134,11 @@ add_filter(
  */
 function flxc_staff_phone( $chat, array $state ) {
 	$jid = (string) ( $chat['jid'] ?? '' );
-	if ( '' === $jid || flxc_is_group_jid( $jid ) ) {
+	if ( '' !== $jid && flxc_is_group_jid( $jid ) ) {
+		// 1.81.0: asistanın grubunda kimlik, asistana en son soran personelin numarasıdır.
+		return ! empty( $chat['id'] ) && function_exists( 'flxc_bot_group' ) && flxc_bot_group( $jid ) ? flxc_bot_group_author( (int) $chat['id'] ) : '';
+	}
+	if ( '' === $jid ) {
 		return '';
 	}
 	$p = flxc_jid_phone( $jid );
@@ -318,6 +322,7 @@ function flxc_staff_tool_list( $f ) {
 					'method'        => array( 'type' => 'string', 'enum' => array( 'choose', 'card', 'havale', 'cash' ), 'description' => 'Ödeme yöntemi: cash (nakit, elden), card (kart linki), havale (IBAN), choose (söylenmediyse; ödeyen kişi seçer). Personel yazdıysa ver, söylemediyse sorma.' ),
 					'target_date'   => array( 'type' => 'string', 'description' => 'İstenen tarih (YYYY-MM-DD, bugün ya da ileri tarih). Yalnız personel bir tarih söylediyse ver; söylemediyse boş bırak, sorma. Özette sistem her zaman gösterir.' ),
 					'installments'  => array( 'type' => 'integer', 'description' => 'Peşin = 1 (varsayılan), taksitli = 2 ya da 3 (en çok 3). Personel "taksitli" deyip sayıyı vermediyse kaç taksit olacağını sor.' ),
+					'due_dates'     => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Taksitli ise vade tarihleri (YYYY-MM-DD, taksit sırasıyla). Yalnız personel söylediyse ver; söylemediyse sorma (ilki bugün / istenen tarih, sonrakiler 30 gün arayla).' ),
 					'proxy_taken'   => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde (kurban): personel bağışçıdan vekâleti aldı mı (telefonda, yüz yüze). Almadıysa false: kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider.' ),
 					'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban dua şablon anahtarı (nafile, adak, akika, sifa, sukur, custom…); boşsa seçenekten bulunur.' ),
 					'bulk'          => array( 'type' => 'boolean', 'description' => 'Toplu Excel listesi (staff_bulk ile okundu) kullanılsın: adet, isimler ve satır duaları dosyadan gelir; beneficiaries / quantity verme.' ),
@@ -419,7 +424,7 @@ function flxc_staff_tool_list( $f ) {
 			'caps' => array( 'flxb_create_ref' ),
 			'def'  => $f(
 				'staff_bulk',
-				'PERSONEL TOPLU KAYIT (Excel): action=sample örnek Excel\'i gönderir (personel "toplu gireceğim", "Excel at" deyince). Personel doldurup attığında action=read: dosyayı SUNUCU okur ve denetler (boş isim, bilinmeyen dua, kısa metin, tekrar eden isim); satırlar sana gelmez. Önizleme (tür + ödeyecek kişi) varsa özet ve tablo görseli hemen sistemden gider; yoksa type_id / donor_name / donor_phone ver ya da sonra staff_create_donation(bulk=true). İkinci dosya listeye eklenecekse mode=append, baştan ise replace.',
+				'PERSONEL TOPLU KAYIT (Excel): action=sample örnek Excel\'i gönderir (personel "toplu gireceğim", "Excel at" deyince). Personel doldurup attığında ya da listenin FOTOĞRAFINI / PDF\'ini attığında (el yazısı da olur) action=read: dosyayı SUNUCU okur ve denetler (boş isim, bilinmeyen dua, kısa metin, tekrar eden isim); satırlar sana gelmez. Önizleme (tür + ödeyecek kişi) varsa özet ve tablo görseli hemen sistemden gider; yoksa type_id / donor_name / donor_phone ver ya da sonra staff_create_donation(bulk=true). İkinci dosya listeye eklenecekse mode=append, baştan ise replace.',
 				array(
 					'action'      => array( 'type' => 'string', 'enum' => array( 'sample', 'read', 'clear' ) ),
 					'mode'        => array( 'type' => 'string', 'enum' => array( 'replace', 'append' ), 'description' => 'read: append = önceki toplu listeye ekle; replace (vars.) = baştan' ),
@@ -500,6 +505,10 @@ function flxc_staff_prompt( $chat, array $state ) {
 	$lines[] = '- Bu sohbette daha önce "personel olarak tanınmıyor", "başkası adına bağış açamıyorum" gibi cevaplar verdiysen onlar artık geçersiz: kişi şimdi personel olarak tanındı' . ( ! empty( $id['linked'] ) ? ' (yönetici sohbeti panelden personele bağladı)' : '' ) . '. Yetkisini sorgulamak ya da rol/yetki kontrolü için ekibe devretme; doğrulama kodu isteme. Kişinin yarım kalan isteği varsa (ör. başkası adına bağış) kaldığın yerden personel araçlarıyla devam et: özeti göster, onay al.';
 	if ( ! empty( $id['test'] ) ) {
 		$lines[] = '- (Test sohbeti: kayıt açılmaz, bağışçıya mesaj gitmez.)';
+	}
+	// 1.81.0: iptal / geri al, ödeme bildirimi, taksit, kayıt düzeltme, devir, yeniden gönder.
+	if ( in_array( 'staff_cancel', $names, true ) ) {
+		$lines[] = '- Açılmış kayıtlarda: iptal / "son kaydı geri al" → staff_cancel; "nakit verdi", "havale yaptı dekont bu", taksit ödendi → staff_payment; "bugün kimin taksiti var" → staff_installments; açılmış kayıtta isim/dua düzeltme → staff_edit_record (tür/adet/tutar için staff_create_donation replaces); başka personele devir → staff_transfer; vekâlet sorusu / ödeme mesajı / dua PDF\'ini tekrar gönder → staff_resend. Bunların hepsi önce confirmed=false (kısa özet), personel onaylayınca confirmed=true; aynı mesajda hem özet hem onay olmaz, sistem bunu denetler. Ödenmiş kaydı iptal etme ve "ödendi" sözü verme: sonuç alanına göre yaz.';
 	}
 	return "## Personel\n" . implode( "\n", $lines );
 }
@@ -657,6 +666,13 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 		case 'staff_report_send':
 			return flxc_sq_tool( $name, $id, $a, $chat, $state, $ctx, $save, $sandbox );
 	}
+	// 1.81.0: iptal, ödeme, taksit, düzeltme, devir, yeniden gönder (staff-actions.php).
+	if ( function_exists( 'flxc_staff_action_tool' ) ) {
+		$r = flxc_staff_action_tool( $name, $id, $a, $chat, $state, $ctx, $sandbox, $save );
+		if ( null !== $r ) {
+			return $r;
+		}
+	}
 	$r = apply_filters( 'flxc_staff_tool', null, $name, $a, $id, $chat, $sandbox );
 	return null === $r ? array( 'ok' => false, 'error' => 'Bilinmeyen araç.' ) : $r;
 }
@@ -767,6 +783,118 @@ function flxc_staff_cancel_replaced( array $id, $old, $new, $chat, array &$state
 	return true;
 }
 
+/** 1.81.0: grupta işi isteyen personelin numarası (birebir sohbette ''). */
+function flxc_staff_actor( array $state, $chat = null ) {
+	if ( is_array( $chat ) && ! empty( $chat['id'] ) && flxc_is_group_jid( (string) ( $chat['jid'] ?? '' ) ) && function_exists( 'flxc_bot_group_author' ) ) {
+		return flxc_bot_group_author( (int) $chat['id'] );
+	}
+	return (string) ( $state['g_author'] ?? '' );
+}
+
+/**
+ * 1.81.0: iki adımlı (önce özet, sonra onay) personel işlemleri için ortak onay kapısı. Özet gösterilince put,
+ * confirmed=true gelince check: aynı iş (imza), başka tur, özetten sonra yeni personel mesajı, grupta aynı kişi.
+ */
+function flxc_staff_gate_put( array &$state, array &$ctx, $chat, $sandbox, $key, $sig ) {
+	$g         = (array) ( $state['staff_gates'] ?? array() );
+	$g[ $key ] = array(
+		'sig' => (string) $sig,
+		'at'  => time(),
+		'tok' => flxc_staff_turn_tok( $ctx ),
+		'in'  => ! $sandbox && ! empty( $chat['id'] ) ? flxc_bot_last_in_id( (int) $chat['id'] ) : 0,
+		'by'  => flxc_staff_actor( $state, $chat ),
+	);
+	$state['staff_gates'] = array_slice( $g, -10, null, true );
+}
+
+/** @return string hata ('' = geçti) */
+function flxc_staff_gate_check( array $state, array &$ctx, $chat, $sandbox, $key, $sig ) {
+	$g = (array) ( $state['staff_gates'][ $key ] ?? array() );
+	if ( empty( $g['sig'] ) || (int) ( $g['at'] ?? 0 ) < time() - 2 * HOUR_IN_SECONDS || (string) $g['sig'] !== (string) $sig ) {
+		return 'Önce confirmed=false ile özeti personele göster; onaylarsa confirmed=true.';
+	}
+	if ( (string) ( $g['tok'] ?? '' ) === flxc_staff_turn_tok( $ctx ) ) {
+		return 'Özet bu turda gösterildi; personelin onayını bekle (aynı turda confirmed=true olmaz).';
+	}
+	if ( ! $sandbox && ! empty( $chat['id'] ) && flxc_bot_last_in_id( (int) $chat['id'] ) <= (int) ( $g['in'] ?? 0 ) ) {
+		return 'Özetten sonra personelden yeni bir mesaj (onay) gelmedi; onayını bekle.';
+	}
+	if ( (string) ( $g['by'] ?? '' ) !== flxc_staff_actor( $state, $chat ) ) {
+		return 'Bu işi grupta başka bir personel istedi; onayı yalnız o verebilir.';
+	}
+	return '';
+}
+
+/** 1.81.0: bu asistan turunun kimliği (aynı turda özet + onay olmaz). */
+function flxc_staff_turn_tok( array &$ctx ) {
+	if ( empty( $ctx['turn_tok'] ) ) {
+		$ctx['turn_tok'] = uniqid( 't', true );
+	}
+	return (string) $ctx['turn_tok'];
+}
+
+/** Kaydı belirleyen her şeyin imzası: tür, seçenek, adet, tutar, isimler, dualar, referanslar, ödeyen, ödeme planı. */
+function flxc_staff_order_sig( array $o, $donor, $phone, $plan, $target ) {
+	$benef = array();
+	foreach ( (array) ( $o['benef'] ?? array() ) as $b ) {
+		$benef[] = array( mb_strtolower( (string) ( $b['name'] ?? '' ) ), (int) ( $b['count'] ?? 1 ), (string) ( $b['dua_key'] ?? '' ), ! empty( $b['numbered'] ) );
+	}
+	$refs = array();
+	foreach ( (array) ( $o['refs'] ?? array() ) as $r ) {
+		$refs[] = array( mb_strtolower( (string) ( $r['name'] ?? '' ) ), flxc_normalize_phone( (string) ( $r['phone'] ?? '' ) ) );
+	}
+	return md5(
+		wp_json_encode(
+			array(
+				(int) ( $o['type'] ?? 0 ),
+				(string) ( $o['option'] ?? '' ),
+				(int) ( $o['qty'] ?? 0 ),
+				round( (float) ( $o['amount'] ?? 0 ), 2 ),
+				$benef,
+				$refs,
+				(string) ( $o['dua_key'] ?? '' ),
+				trim( (string) ( $o['dua_text'] ?? '' ) ),
+				(array) ( $o['row_duas'] ?? array() ),
+				mb_strtolower( trim( (string) $donor ) ),
+				flxc_normalize_phone( (string) $phone ),
+				is_array( $plan ) ? array( (string) $plan['method'], (int) $plan['installments'], (array) ( $plan['dues'] ?? array() ) ) : array(),
+				flxc_bot_target_date( (string) $target ),
+			)
+		)
+	);
+}
+
+/**
+ * 1.81.0 (Ahmet: "confirm sunucuda denetlensin"): confirmed=true yalnız (1) bu personele 2 saat içinde gösterilmiş bir
+ * özet varsa, (2) onay özetten SONRAKİ bir personel mesajıyla (başka turda) geldiyse ve (3) açılacak kayıt gösterilen
+ * özetle birebir aynıysa geçer. Model ne derse desin bu üçü sunucuda denetlenir.
+ *
+ * @return string hata ('' = geçti)
+ */
+function flxc_staff_confirm_gate( array $o, $donor, array $a, $chat, array $state, array &$ctx, $sandbox ) {
+	if ( ! apply_filters( 'flxc_staff_confirm_gate', true, $a, $chat ) ) {
+		return '';
+	}
+	$g = (array) ( $state['staff_gate'] ?? array() );
+	if ( empty( $g['sig'] ) || (int) ( $g['at'] ?? 0 ) < time() - 2 * HOUR_IN_SECONDS ) {
+		return 'Onaylanmış bir özet yok (ya da çok eski). Özet şimdi gönderildi; personel onaylayınca confirmed=true ile çağır.';
+	}
+	if ( (string) ( $g['tok'] ?? '' ) === flxc_staff_turn_tok( $ctx ) ) {
+		return 'Özet bu turda gösterildi; personelin onayını bekle (aynı turda confirmed=true olmaz).';
+	}
+	if ( ! $sandbox && ! empty( $chat['id'] ) && flxc_bot_last_in_id( (int) $chat['id'] ) <= (int) ( $g['in'] ?? 0 ) ) {
+		return 'Özetten sonra personelden yeni bir mesaj (onay) gelmedi; onayını bekle.';
+	}
+	$plan = flxc_bot_pay_plan( (string) ( $a['method'] ?? '' ), (int) ( $a['installments'] ?? 1 ), $o['amount'], (array) ( $a['due_dates'] ?? array() ), (string) ( $a['target_date'] ?? '' ) );
+	if ( (string) ( $g['by'] ?? '' ) !== flxc_staff_actor( $state, $chat ) ) {
+		return 'Bu özeti grupta başka bir personel istedi; onayı yalnız o verebilir. Bu kişi için özeti yeniden hazırla.';
+	}
+	if ( flxc_staff_order_sig( $o, $donor, (string) ( $a['donor_phone'] ?? '' ), is_wp_error( $plan ) ? null : $plan, (string) ( $a['target_date'] ?? '' ) ) !== (string) $g['sig'] ) {
+		return 'Onaylanmak istenen kayıt personele gösterilen özetle aynı değil (adet, tutar, isim, numara, dua ya da ödeme farklı). Güncel özet şimdi gönderildi; personelden bu özet için yeniden onay al.';
+	}
+	return '';
+}
+
 function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	// 1.75.0: personelin kişi havuzu (cari + referans tek tablo, numara başına tek kişi; kayıtlı ad kullanılır).
 	$pool_notes = array();
@@ -782,6 +910,14 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	}
 	if ( '' === trim( (string) ( $a['dua_text'] ?? '' ) ) && ! empty( $sp['dua_custom_text'] ) && (int) ( $sp['type_id'] ?? 0 ) === (int) ( $a['type_id'] ?? 0 ) && ( empty( $a['dua_key'] ) || (string) $a['dua_key'] === (string) ( $sp['dua_key'] ?? '' ) ) ) {
 		$a['dua_text'] = (string) $sp['dua_custom_text'];
+	}
+	// 1.81.0: onayda model eksik alan verdiyse son gösterilen özetteki değer kullanılır (özet ne ise o açılır).
+	if ( ! empty( $a['confirmed'] ) && ! empty( $sp['type_id'] ) && ( empty( $a['type_id'] ) || (int) $a['type_id'] === (int) $sp['type_id'] ) ) {
+		$a = $a + array_diff_key( $sp, array_flip( array( 'at', 'dua_out', 'dua_custom_text' ) ) );
+		if ( '' === trim( (string) ( $a['dua_text'] ?? '' ) ) && ! empty( $sp['dua_custom_text'] ) ) {
+			$a['dua_text'] = (string) $sp['dua_custom_text'];
+		}
+		$donor = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) ( $a['donor_name'] ?? '' ) ) ) );
 	}
 	if ( empty( $a['confirmed'] ) ) {
 		$res = array( 'ok' => false, 'error' => 'Önce özeti personele gösterip onay al, sonra confirmed=true.' );
@@ -801,7 +937,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 				)
 			);
 			if ( ! is_wp_error( $preview ) ) {
-				$plan = flxc_bot_pay_plan( (string) ( $a['method'] ?? '' ), (int) ( $a['installments'] ?? 1 ), $preview['amount'] );
+				$plan = flxc_bot_pay_plan( (string) ( $a['method'] ?? '' ), (int) ( $a['installments'] ?? 1 ), $preview['amount'], (array) ( $a['due_dates'] ?? array() ), (string) ( $a['target_date'] ?? '' ) );
 				if ( is_wp_error( $plan ) ) {
 					$res['error'] = $plan->get_error_message();
 					return $res;
@@ -822,6 +958,14 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 				);
 				$state['staff_preview']['dua_key'] = (string) ( $preview['dua_key'] ?? ( $a['dua_key'] ?? '' ) );
 				unset( $state['staff_preview']['dua_text'] );
+				// 1.81.0: onay kapısı. Gösterilen özetin imzası; confirmed=true ancak bu özet, sonraki bir personel mesajıyla.
+				$state['staff_gate'] = array(
+					'sig' => flxc_staff_order_sig( $preview, $donor, (string) ( $a['donor_phone'] ?? '' ), $plan, (string) ( $a['target_date'] ?? '' ) ),
+					'at'  => time(),
+					'tok' => flxc_staff_turn_tok( $ctx ),
+					'in'  => ! $sandbox && ! empty( $chat['id'] ) ? flxc_bot_last_in_id( (int) $chat['id'] ) : 0,
+					'by'  => flxc_staff_actor( $state, $chat ),
+				);
 				$save( $state );
 				$res['sent']    = 'summary_after';
 				$res['summary'] = flxc_bot_order_brief( $preview, $sum_state );
@@ -860,6 +1004,16 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	if ( is_wp_error( $o ) ) {
 		return array( 'ok' => false, 'error' => $o->get_error_message() );
 	}
+	$gate = flxc_staff_confirm_gate( $o, $donor, $a, $chat, $state, $ctx, $sandbox );
+	if ( '' !== $gate ) {
+		// Özet yeniden gösterilir (imza yenilenir); kayıt açılmaz.
+		$args              = $a;
+		$args['confirmed'] = false;
+		$res               = flxc_staff_create_donation( $id, $args, $chat, $state, $ctx, $sandbox, $save );
+		$res['ok']         = false;
+		$res['error']      = $gate;
+		return $res;
+	}
 	$what   = $o['title'] . ' · ' . number_format_i18n( $o['qty'] ) . ( '' !== $o['unit'] ? ' ' . $o['unit'] : '' );
 	$key    = '' !== $phone ? $phone : mb_strtolower( $donor );
 	$dup    = flxc_staff_dup_error( $id, $key, $a, $state, $ctx, $sandbox );
@@ -874,7 +1028,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	// 1.58.0 (Ahmet): kurban vekâleti kayıttan sonra da alınabilir. Personel aldıysa kayda yazılır; almadıysa kayıt açılır,
 	// bağışçıya vekâlet metni ve "kabul ediyorum" sorusu gider, bağışçının asistanı kabulü kaydeder (give_proxy).
 	$no_proxy = ! empty( $o['proxy'] ) && empty( $a['proxy_taken'] );
-	$plan = flxc_bot_pay_plan( (string) ( $a['method'] ?? '' ), (int) ( $a['installments'] ?? 1 ), $o['amount'] );
+	$plan = flxc_bot_pay_plan( (string) ( $a['method'] ?? '' ), (int) ( $a['installments'] ?? 1 ), $o['amount'], (array) ( $a['due_dates'] ?? array() ), (string) ( $a['target_date'] ?? '' ) );
 	if ( is_wp_error( $plan ) ) {
 		return array( 'ok' => false, 'error' => $plan->get_error_message() );
 	}
@@ -894,7 +1048,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		$tmp['tdons'][ array_key_last( $tmp['tdons'] ) ]['pay_plan'] = $plan;
 		$state['tdons'] = $tmp['tdons'];
 		$gone           = $remember( $tid );
-		unset( $state['staff_preview'], $state['bulk'] ); // 1.73.0: kayıt açıldı; düzenlenen dua / toplu liste sonraki kayda taşınmaz
+		unset( $state['staff_preview'], $state['bulk'], $state['staff_gate'] ); // 1.73.0: kayıt açıldı; düzenlenen dua / toplu liste sonraki kayda taşınmaz
 		$tpay           = $cash ? null : flxc_bot_sandbox_pay( $tid, $method );
 		$pay_msgs       = $cash ? array() : flxc_bot_payment_messages( $o, $donor, $tpay, false, flxc_staff_bank( $id ) );
 		$don_msgs       = $cash ? array() : ( (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( $o, $donor, $tpay ) );
@@ -964,7 +1118,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	if ( function_exists( 'flxc_pool_after_create' ) ) {
 		flxc_pool_after_create( $id, $a, $did );
 	}
-	unset( $state['staff_preview'], $state['bulk'] );
+	unset( $state['staff_preview'], $state['bulk'], $state['staff_gate'] );
 	$save( $state );
 	flxc_bot_stat_add( array( 'staff_donations' => 1 ) );
 	$pay      = $cash ? null : flxc_bot_pay( $did, $method );

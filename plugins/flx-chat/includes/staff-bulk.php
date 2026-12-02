@@ -127,7 +127,7 @@ function flxc_bulk_parse( array $p ) {
 	$warn = array();
 	$seen = array();
 	foreach ( (array) $p['rows'] as $ri => $r ) {
-		$line = (int) $ri + 2; // Excel satır no (1 = başlık).
+		$line = (int) $ri + ( empty( $p['from_image'] ) ? 2 : 1 ); // Excel satır no (1 = başlık); fotoğrafta liste sırası.
 		$name = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) ( $r[ $col['name'] ] ?? '' ) ) ) );
 		$cnt  = $col['count'] >= 0 ? trim( (string) ( $r[ $col['count'] ] ?? '' ) ) : '';
 		$dua  = $col['dua'] >= 0 ? trim( (string) ( $r[ $col['dua'] ] ?? '' ) ) : '';
@@ -137,6 +137,10 @@ function flxc_bulk_parse( array $p ) {
 		}
 		if ( '' === $name ) {
 			$err[] = sprintf( 'Satır %d: kimin adına boş.', $line );
+			continue;
+		}
+		if ( false !== strpos( $name, '?' ) ) {
+			$err[] = sprintf( 'Satır %1$d: isim tam okunamadı ("%2$s").', $line, $name );
 			continue;
 		}
 		$n = '' === $cnt ? 1 : (int) $cnt;
@@ -204,6 +208,91 @@ function flxc_bulk_order_args( array $rows ) {
 	);
 }
 
+/** 1.81.0: son 3 günde gelen fotoğraf ya da PDF (verilen mesaj no öncelikli). */
+function flxc_bulk_find_image( $chat, $msg_id = 0 ) {
+	if ( empty( $chat['id'] ) ) {
+		return null;
+	}
+	$ok = static function ( $m ) {
+		return 'in' === $m['direction'] && ( 'image' === $m['type'] || ( 'document' === $m['type'] && preg_match( '/\.pdf$/i', (string) $m['media_name'] ) ) );
+	};
+	if ( $msg_id ) {
+		$m = flxc_get_message( (int) $msg_id );
+		return $m && (int) $m['chat_id'] === (int) $chat['id'] && $ok( $m ) ? $m : null;
+	}
+	$cut = ( time() - 3 * DAY_IN_SECONDS ) * 1000;
+	foreach ( array_reverse( flxc_recent_messages( (int) $chat['id'], 72, 30, 200 ) ) as $m ) {
+		if ( (int) $m['ts'] < $cut ) {
+			break;
+		}
+		if ( $ok( $m ) ) {
+			return $m;
+		}
+	}
+	return null;
+}
+
+/**
+ * 1.81.0 (Ahmet): fotoğraftaki listeyi (kimin adına, adet, dua) okur; Excel ile aynı denetimden geçer.
+ * Okunamayan satır uydurulmaz: model emin değilse "?" yazar, denetim onu hata olarak gösterir.
+ *
+ * @return array{header:string[],rows:array}|WP_Error
+ */
+function flxc_bulk_image_load( array $m ) {
+	if ( ! function_exists( 'flxc_rcheck_model' ) ) {
+		return new WP_Error( 'flxc_bulk', 'Görsel okuma kapalı.' );
+	}
+	$path = flxc_message_media_path( $m );
+	if ( is_wp_error( $path ) || ! is_readable( $path ) || filesize( $path ) > 8 * MB_IN_BYTES ) {
+		return new WP_Error( 'flxc_bulk', 'Fotoğraf okunamadı.' );
+	}
+	$m    = flxc_get_message( (int) $m['id'] );
+	$mime = strtolower( explode( ';', (string) $m['media_mime'] )[0] );
+	$data = 'data:' . ( '' !== $mime ? $mime : 'image/jpeg' ) . ';base64,' . base64_encode( (string) file_get_contents( $path ) ); // phpcs:ignore
+	$part = 'application/pdf' === $mime
+		? array( 'type' => 'file', 'file' => array( 'filename' => 'liste.pdf', 'file_data' => $data ) )
+		: array( 'type' => 'image_url', 'image_url' => array( 'url' => $data ) );
+	$duas = implode( ', ', array_keys( flxc_bulk_duas() ) );
+	$sys  = "Sana bir kurban / bağış isim listesinin fotoğrafı veriliyor (el yazısı, ekran görüntüsü ya da tablo). Her satırı oku.\n"
+		. 'Yalnız şu JSON: {"rows":[{"name":"kimin adına (aynen)","count":1,"dua":"dua adı ya da boş","text":"satırda ayrıca yazılmış dua metni ya da boş"}], "is_list": true|false}. '
+		. 'Okuyamadığın harfi tahmin etme, yerine ? koy. Başlık, toplam, tarih gibi isim olmayan satırları alma. Bilinen dua adları: ' . $duas . '.';
+	$msgs = array(
+		array( 'role' => 'system', 'content' => $sys ),
+		array( 'role' => 'user', 'content' => array( array( 'type' => 'text', 'text' => '' !== trim( (string) $m['body'] ) ? 'Açıklama: ' . mb_substr( (string) $m['body'], 0, 300 ) : 'Liste:' ), $part ) ),
+	);
+	$opts = array( 'temperature' => 0, 'max_tokens' => 4000, 'timeout' => 45 );
+	if ( 'file' === $part['type'] ) {
+		$opts['plugins'] = array( array( 'id' => 'file-parser', 'pdf' => array( 'engine' => 'pdf-text' ) ) );
+	}
+	$model = flxc_rcheck_model();
+	$j     = null;
+	foreach ( array_unique( array( $model, flxc_rcheck_fallback_model( $model ) ) ) as $try ) {
+		$r = flxc_ai_chat( $msgs, $opts + array( 'model' => $try, 'cache' => '' ) );
+		if ( is_wp_error( $r ) ) {
+			if ( in_array( (int) ( $r->get_error_data()['http'] ?? 0 ), array( 401, 402, 403 ), true ) ) {
+				break;
+			}
+			continue;
+		}
+		$j = preg_match( '/\{.*\}/s', (string) ( $r['content'] ?? '' ), $mm ) ? json_decode( $mm[0], true ) : null;
+		if ( is_array( $j ) ) {
+			break;
+		}
+	}
+	if ( ! is_array( $j ) || empty( $j['rows'] ) || ( isset( $j['is_list'] ) && ! $j['is_list'] ) ) {
+		return new WP_Error( 'flxc_bulk', 'Fotoğrafta okunabilir bir isim listesi bulunamadı. Daha net bir fotoğraf ya da Excel iste.' );
+	}
+	$head = array_values( flxc_bulk_heads() );
+	$rows = array();
+	foreach ( array_slice( (array) $j['rows'], 0, flxc_bulk_max() + 1 ) as $r ) {
+		if ( ! is_array( $r ) ) {
+			continue;
+		}
+		$rows[] = array( (string) ( $r['name'] ?? '' ), (string) max( 1, (int) ( $r['count'] ?? 1 ) ), (string) ( $r['dua'] ?? '' ), (string) ( $r['text'] ?? '' ) );
+	}
+	return array( 'header' => $head, 'rows' => $rows, 'from_image' => true );
+}
+
 /** staff_bulk aracı. */
 function flxc_bulk_tool( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	if ( ! function_exists( 'flxc_sq_xlsx' ) ) {
@@ -229,10 +318,18 @@ function flxc_bulk_tool( array $id, array $a, $chat, array &$state, array &$ctx,
 			$h = array( 'name' => (string) $m['media_name'], 'msg' => (int) $m['id'] );
 		}
 	}
-	if ( ! $h ) {
-		return array( 'ok' => false, 'error' => 'Son 3 günde gelen Excel (.xlsx) ya da CSV yok. Örnek dosya için staff_bulk(action=sample).' );
+	// 1.81.0: Excel yoksa fotoğraf / PDF liste (el yazısı, ekran görüntüsü): görsel okuyan model satırlara çevirir.
+	$img = null;
+	if ( ! $h && ! $sandbox ) {
+		$img = flxc_bulk_find_image( $chat, (int) ( $a['message'] ?? 0 ) );
 	}
-	$p = flxc_sq_file_load( $h, $chat );
+	if ( ! $h && ! $img ) {
+		return array( 'ok' => false, 'error' => 'Son 3 günde gelen Excel (.xlsx), CSV ya da liste fotoğrafı yok. Örnek dosya için staff_bulk(action=sample).' );
+	}
+	if ( $img ) {
+		$h = array( 'name' => '' !== (string) $img['media_name'] ? (string) $img['media_name'] : 'foto', 'msg' => (int) $img['id'] );
+	}
+	$p = $img ? flxc_bulk_image_load( $img ) : flxc_sq_file_load( $h, $chat );
 	if ( is_wp_error( $p ) ) {
 		return array( 'ok' => false, 'error' => $p->get_error_message() );
 	}
