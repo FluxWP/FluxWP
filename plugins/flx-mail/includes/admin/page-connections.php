@@ -154,7 +154,7 @@ function flxi_connection_form( $edit, array $types ) {
 		return $o . '</label>';
 	};
 	foreach ( $def['fields'] as $f ) {
-		if ( $copy && $evo && in_array( $f['key'], array( 'base_url', 'api_key' ), true ) ) {
+		if ( $copy && in_array( $f['key'], array( 'base_url', 'api_key' ), true ) ) {
 			continue;
 		}
 		if ( ! empty( $f['required'] ) ) {
