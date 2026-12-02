@@ -236,8 +236,9 @@ export function sortChats(a: FlxcChat, b: FlxcChat): number {
 }
 
 /** Sohbet görünümdeki filtreye uyuyor mu (sync ile gelen değişiklikleri listeye yerleştirmek için). Aramada sunucu karar verir. */
-export function chatMatches(c: FlxcChat, f: FlxcFilter, me: number, label = '', q = '', channel = ''): boolean {
+export function chatMatches(c: FlxcChat, f: FlxcFilter, me: number, label = '', q = '', channel = '', conn = ''): boolean {
   if (q) return true;
+  if (conn && c.conn !== conn) return false;
   if (label && !c.labels.includes(label)) return false;
   if (channel && (c.channel || 'whatsapp') !== channel) return false;
   switch (f) {

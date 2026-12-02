@@ -26,6 +26,15 @@ describe('flx-chat 1.38 message deletion', () => {
   });
 });
 
+describe('flx-chat 1.80 accounts', () => {
+  const chat = { status: 'open', labels: [], unread: 0, assigned: 0, ai: 0, conn: 'cabc' } as unknown as FlxcChat;
+  it('filters by connection (WhatsApp account)', () => {
+    expect(chatMatches(chat, 'all', 1, '', '', '', 'cabc')).toBe(true);
+    expect(chatMatches(chat, 'all', 1, '', '', '', 'cxyz')).toBe(false);
+    expect(chatMatches(chat, 'all', 1, '', '', '', '')).toBe(true);
+  });
+});
+
 describe('flx-chat 1.37 channels', () => {
   const chat = { status: 'open', labels: [], unread: 0, assigned: 0, ai: 0 } as unknown as FlxcChat;
   it('filters by channel and treats a missing channel as WhatsApp', () => {

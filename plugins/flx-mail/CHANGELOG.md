@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.33.0
+- **Bağlantı silinince Flux Chat verisi de gider** (Ahmet): **Sil** ve **Sunucudan da sil** onay penceresi, Flux Chat kuruluysa o hesabın kaç sohbet, mesaj ve medya dosyasının silineceğini yazar (`flxi_connection_delete_notice` filtresi). Silme `flxi_connection_deleted` eylemiyle Flux Chat'e bildirilir; yalnız o hesabın verisi gider, diğer hesaplar etkilenmez.
+
 ## 1.32.1
 - **Yeni ekleme akışı** (Ahmet): Tür → Sunucu ve hesap → QR. Kayıtlı sunucu varsa listeden seçilir (sunucu/anahtar adımı atlanır), "+ Yeni sunucu ekle" ile yenisi; instance adı ve isteğe bağlı numara aynı adımda, ek ayarlar kapalı bölümde. Tür kartlarında "Bağlı · N hat" rozeti. Numara girilirse QR'ın yanında eşleştirme kodu da çıkar. QR bağlanınca "Kurulum tamamlandı" bloğu (Test / Bitir).
 - QR penceresi otomatik açılınca yanlış konumda kalma düzeltildi.

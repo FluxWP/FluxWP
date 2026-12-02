@@ -24,6 +24,8 @@ export const EN: Record<string, string> = {
   "Bana ata": "Assign to me",
   "Bana atanan": "Assigned to me",
   "Bağlantı yok": "No connection",
+  "Tüm hesaplar": "All accounts",
+  "Hesap": "Account",
   "Başka emoji": "Other emoji",
   "Belge": "Document",
   "Bildirim izni verilmedi": "Notification permission denied",

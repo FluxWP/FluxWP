@@ -310,9 +310,9 @@ function flxi_connection_row( array $c, array $types, array $tests ) {
 	if ( ! $c['is_default'] ) {
 		echo flxi_post_button( 'flxi_default_connection', array( 'id' => $c['id'] ), __( 'Make default', 'flx-mail' ) ); // phpcs:ignore
 	}
-	echo '<hr>' . flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'] ), $evo ? __( 'Delete (number stays on the server)', 'flx-mail' ) : __( 'Delete', 'flx-mail' ), __( 'Delete this connection?', 'flx-mail' ) ); // phpcs:ignore
+	echo '<hr>' . flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'] ), $evo ? __( 'Delete (number stays on the server)', 'flx-mail' ) : __( 'Delete', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Delete this connection?', 'flx-mail' ), (int) $c['id'] ) ); // phpcs:ignore
 	if ( $evo ) {
-		echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'], 'remote' => 1 ), __( 'Also delete from the server', 'flx-mail' ), __( 'Also delete the number from the server? The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ), 'button-link flxi-danger' ); // phpcs:ignore
+		echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'], 'remote' => 1 ), __( 'Also delete from the server', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Also delete the number from the server? The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ), (int) $c['id'] ), 'button-link flxi-danger' ); // phpcs:ignore
 	}
 	echo '</div></details><span class="flxi-status" aria-live="polite"></span></div></li>';
 }

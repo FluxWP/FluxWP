@@ -1214,6 +1214,8 @@ extend type RootQuery {
     after: String
     """Channel id."""
     channel: String
+    """Connection id (WhatsApp account)."""
+    connection: String
     """Filter. Open chats when omitted."""
     filter: FlxChatFilter
     """Records per page (at most 50)."""

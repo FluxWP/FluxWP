@@ -298,6 +298,7 @@ function Side({
   const chats = useWa(engine, (s) => s.chats);
   const filter = useWa(engine, (s) => s.filter);
   const label = useWa(engine, (s) => s.label);
+  const connSel = useWa(engine, (s) => s.conn);
   const loading = useWa(engine, (s) => s.listLoading);
   const more = useWa(engine, (s) => s.listMore);
   const boot = useWa(engine, (s) => s.boot);
@@ -433,6 +434,19 @@ function Side({
           </button>
         ))}
       </div>
+      {conns.length > 1 && (
+        <div className="flxc-filters flxc-filters-conn" role="tablist" aria-label={L('Hesap')}>
+          <button type="button" role="tab" aria-selected={!connSel} className={'flxc-chip' + (!connSel ? ' is-on' : '')} onClick={() => engine.setView({ conn: '' })}>
+            {L('Tüm hesaplar')}
+          </button>
+          {conns.map((cn) => (
+            <button key={cn.id} type="button" role="tab" aria-selected={connSel === cn.id} className={'flxc-chip flxc-chip-label' + (connSel === cn.id ? ' is-on' : '')} style={{ ['--lc' as string]: cn.color || '#25d366' }} onClick={() => engine.setView({ conn: connSel === cn.id ? '' : cn.id })}>
+              <i className="flxc-dot" />
+              {cn.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         ref={listRef}
         className="flxc-list"

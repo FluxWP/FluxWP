@@ -35,6 +35,8 @@ export interface WaState {
   filter: FlxcFilter;
   label: string;
   channel: string;
+  /** Connection (WhatsApp account) filter; '' = all accounts. */
+  conn: string;
   q: string;
   active: number | null;
   msgs: Record<number, ChatMsgs>;
@@ -159,7 +161,7 @@ export class WaEngine {
     this.gql = createGraphQLClient({ api: o.client });
     this.store = createStore<WaState>(() => ({
       boot: null, bootError: '', rev: 0, chats: {}, order: [], listLoading: true, listMore: false,
-      filter: 'all', label: '', channel: '', q: '', active: null, msgs: {}, fresh: {}, conns: [], unread: 0, offline: '',
+      filter: 'all', label: '', channel: '', conn: '', q: '', active: null, msgs: {}, fresh: {}, conns: [], unread: 0, offline: '',
     }));
     this.api = {
       checkNumber: async (phone, conn) => {
@@ -329,10 +331,10 @@ export class WaEngine {
 
   /** Variables of the list query. Empty ones are left out, so the key matches the server's preload. */
   private listVars(more: boolean) {
-    const { filter, q, label, channel } = this.s;
+    const { filter, q, label, channel, conn } = this.s;
     return {
       filter: FILTERS[filter], first: PAGE,
-      ...(q ? { search: q } : {}), ...(label ? { label } : {}), ...(channel ? { channel } : {}),
+      ...(q ? { search: q } : {}), ...(label ? { label } : {}), ...(channel ? { channel } : {}), ...(conn ? { connection: conn } : {}),
       ...(more && this.listCursor ? { after: this.listCursor } : {}),
     };
   }
@@ -372,7 +374,7 @@ export class WaEngine {
     }
   }
 
-  setView(p: Partial<Pick<WaState, 'filter' | 'label' | 'channel' | 'q'>>) {
+  setView(p: Partial<Pick<WaState, 'filter' | 'label' | 'channel' | 'conn' | 'q'>>) {
     this.listCursor = null;
     this.set(p);
     void this.loadChats().catch(() => undefined);
@@ -413,7 +415,7 @@ export class WaEngine {
       const chats = { ...s.chats, [c.id]: c };
       let order = s.order;
       const inView = order.includes(c.id);
-      const match = chatMatches(c, s.filter, s.boot?.me.id ?? 0, s.label, s.q, s.channel);
+      const match = chatMatches(c, s.filter, s.boot?.me.id ?? 0, s.label, s.q, s.channel, s.conn);
       if (match && !inView && !s.q) order = [...order, c.id];
       if (!match && inView && c.id !== s.active && !s.q) order = order.filter((x) => x !== c.id);
       if (order !== s.order || inView) order = [...order].sort((a, b) => sortChats(chats[a]!, chats[b]!));
@@ -466,7 +468,7 @@ export class WaEngine {
           delete fresh[id];
           let order = s.order.filter((x) => x !== id);
           const inView = order.includes(updated.id);
-          const match = chatMatches(updated, s.filter, s.boot?.me.id ?? 0, s.label, s.q, s.channel);
+          const match = chatMatches(updated, s.filter, s.boot?.me.id ?? 0, s.label, s.q, s.channel, s.conn);
           if (match && !inView && !s.q) order = [...order, updated.id];
           order = [...order].sort((a, b) => sortChats(chats[a]!, chats[b]!));
           return { chats, msgs, fresh, order, active: s.active === id ? updated.id : s.active };

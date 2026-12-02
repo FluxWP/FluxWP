@@ -3715,5 +3715,6 @@ return array(
   'From' => 'Kimden',
   'The latest %1$d of %2$d messages. Read from Flux Chat; nothing is copied to CRM.' => 'Son %1$d mesaj (toplam %2$d). Flux Chat\'ten okunur, CRM\'e hiçbir şey kopyalanmaz.',
   'Read from Flux Chat; nothing is copied to CRM.' => 'Flux Chat\'ten okunur, CRM\'e hiçbir şey kopyalanmaz.',
+  'Flux Chat data of this account will be deleted too: %1$s chats, %2$s messages, %3$s media files. Other accounts are not affected.' => 'Bu hesabın Flux Chat verisi de silinecek: %1$s sohbet, %2$s mesaj, %3$s medya dosyası. Diğer hesaplar etkilenmez.',
  ),
 );
