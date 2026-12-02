@@ -1,5 +1,5 @@
-query FlxChatList($filter: FlxChatFilter, $search: String, $label: String, $channel: String, $first: Int = 50, $after: String) {
-  flxChats(filter: $filter, search: $search, label: $label, channel: $channel, first: $first, after: $after) {
+query FlxChatList($filter: FlxChatFilter, $search: String, $label: String, $channel: String, $connection: String, $first: Int = 50, $after: String) {
+  flxChats(filter: $filter, search: $search, label: $label, channel: $channel, connection: $connection, first: $first, after: $after) {
     nodes { ...FlxChatFields }
     pageInfo { hasNextPage endCursor }
     totalCount

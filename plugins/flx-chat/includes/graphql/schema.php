@@ -996,6 +996,7 @@ flx_gql_query(
 				'search'  => array( 'type' => 'String', 'description' => __( 'Name, number, note or message text.', 'flx-chat' ) ),
 				'label'   => array( 'type' => 'String', 'description' => __( 'Label id.', 'flx-chat' ) ),
 				'channel' => array( 'type' => 'String', 'description' => __( 'Channel id.', 'flx-chat' ) ),
+				'connection' => array( 'type' => 'String', 'description' => __( 'Connection id (WhatsApp account).', 'flx-chat' ) ),
 			)
 		),
 		'resolve'     => static function ( $root, array $args ): array {
@@ -1005,6 +1006,7 @@ flx_gql_query(
 				'q'       => sanitize_text_field( FLXC_Val::str(( $args['search'] ?? '' )) ),
 				'label'   => sanitize_key( FLXC_Val::str(( $args['label'] ?? '' )) ),
 				'channel' => sanitize_key( FLXC_Val::str(( $args['channel'] ?? '' )) ),
+				'conn'    => sanitize_key( FLXC_Val::str(( $args['connection'] ?? '' )) ),
 			);
 			flx_gql_cache_tag( FLXC_Chat_Service::CACHE );
 			return flx_gql_paginate(

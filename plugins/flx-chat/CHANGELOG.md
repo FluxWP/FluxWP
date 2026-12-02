@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.80.0
+- **Her WhatsApp hesabının verisi kendi bağlantısına bağlı** (Ahmet): sohbet, mesaj, medya dosyası, iş, hatırlatıcı, kişi günlüğü ve dekont kaydı bağlantı kimliğiyle ayrı tutulur. Flux Mail'de bir bağlantı **Sil** ya da **Sunucudan da sil** ile silinirken **"Bu hesabın Flux Chat verisini de sil"** kutusu işaretlenirse o hesabın Flux Chat verisi de gider; işaretlenmezse hesap veriyle kalır (sohbetler, mesajlar, başka mesajın kullanmadığı medya dosyaları, avatarlar, hat durumu, kişi hafızası; başka hesapta da sohbeti olan kişinin hafızası kalır, bağış kaydına bağlı dekontlar kalır). Diğer hesaplar etkilenmez. CRM'e dokunulmaz.
+- Flux Mail'deki silme onayı kaç sohbet, mesaj ve medya dosyasının gideceğini gösterir (`flxi_connection_delete_notice` filtresi).
+- Gelen kutusunda birden çok hesap varsa **hesap süzgeci** (Tüm hesaplar / hesap adı) çıkar; `flxChats(connection:)` GraphQL argümanı ve REST `conn`.
+- API: `flxc_conn_data_counts( $conn )`, `flxc_purge_connection_data( $conn )`, `flxc_conn_ids_for_mail( $mail_id )`, eylem `flxc_connection_purged`.
+
 ## 1.79.0
 - **WhatsApp kişileri CRM'e kendiliğinden akmaz** (Ahmet): `flxc_conn_crm_import( $conn )` bağlantının Flux Mail'deki "Kişileri CRM'e aktar" anahtarını okur (varsayılan kapalı). Test ya da kişisel telefon bağlanınca rehber ve sohbet kişileri CRM'e girmez; bağış, sertifika, form ve asistan kaydından gelen kişiler eskisi gibi oluşur.
 - **CRM kişi kartında "WhatsApp mesajları" bölümü**: mesajlar CRM'e kopyalanmaz; kart açılınca kişinin son 40 mesajı numaraya göre Flux Chat'ten okunur ve kartın içinde gösterilir (WhatsApp'a yönlendirmez). Temsilci kısıtı aynen uygulanır.

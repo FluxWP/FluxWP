@@ -77,6 +77,7 @@ final class FLXC_Chat_Service {
 				'q'       => sanitize_text_field( FLXC_Val::raw_str( $req->get_param( 'q' ) ) ),
 				'label'   => sanitize_key( FLXC_Val::raw_str( $req->get_param( 'label' ) ) ),
 				'channel' => sanitize_key( FLXC_Val::raw_str( $req->get_param( 'channel' ) ) ),
+				'conn'    => sanitize_key( FLXC_Val::raw_str( $req->get_param( 'conn' ) ) ),
 				'offset'  => max( 0, FLXC_Val::raw_int( $req->get_param( 'offset' ) ) ),
 				'limit'   => min( 100, max( 10, FLXC_Val::raw_int( ( $req->get_param( 'limit' ) ? $req->get_param( 'limit' ) : 50 ) ) ) ),
 			)
