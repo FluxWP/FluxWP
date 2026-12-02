@@ -4,7 +4,7 @@
 - **WhatsApp kişileri CRM'e kendiliğinden akmaz** (Ahmet): Chat kaynağı kişiyi yalnız Flux Mail'de "Kişileri CRM'e aktar" açık bağlantıdan açar (varsayılan kapalı). Rehber ve sohbet kişileri artık bağış, sertifika, form ve asistan kaydından gelen kişilerle karışmaz; test telefonu bağlanınca CRM kirlenmez.
 - **Mesajlar CRM'e kopyalanmaz**: zaman tüneline "WhatsApp mesajı" satırı yazılmaz, "Mesajları zaman tüneline yaz" ayarı ve içe aktarma adımı kalktı. Kişi kartında Flux Chat'in "WhatsApp mesajları" bölümü numaraya göre mesajları Chat'ten okuyup kartın içinde gösterir.
 - **Ayarlar › WhatsApp temizliği**: eski senkronun bıraktığı kişiler (tek izi WhatsApp sohbeti olanlar; bağış, sertifika, sipariş, form, hesap, etiket, not ve izin olmayanlar) ve zaman tüneline kopyalanmış mesajlar önizlenir, onayla toplu silinir. Otomatik silme yoktur; Flux Chat'teki mesajlara dokunulmaz.
-- GraphQL: `flxCrmChatCleanup` (önizleme), `flxCrmChatCleanupRun`; `chatEvents` alanı kaldırıldı.
+- GraphQL: `flxCrmChatCleanup` (önizleme), `flxCrmChatCleanupRun`; `chatEvents` alanı işlevsiz (hep false, girdisi yok sayılır).
 
 ## 0.13.3
 - Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.

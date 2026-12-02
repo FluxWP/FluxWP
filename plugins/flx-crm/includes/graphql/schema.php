@@ -1767,6 +1767,7 @@ flx_gql_type(
 	array(
 		'description' => __( 'Flux CRM settings.', 'flx-crm' ),
 		'fields'      => array(
+			'chatEvents'    => array( 'type' => 'Boolean!', 'description' => __( 'No longer used. Always false.', 'flx-crm' ), 'resolve' => static fn(): bool => false ),
 			'aiTools'       => array( 'type' => 'Boolean!', 'description' => __( 'Flux AI and MCP may read CRM data.', 'flx-crm' ) ),
 			'aiWrite'       => array( 'type' => 'Boolean!', 'description' => __( 'Flux AI and MCP may change CRM data.', 'flx-crm' ) ),
 			'aiDestructive' => array( 'type' => 'Boolean!', 'description' => __( 'Flux AI and MCP may delete (with confirmation).', 'flx-crm' ) ),
@@ -1962,6 +1963,7 @@ flx_gql_mutation(
 		'description' => __( 'Saves the settings. Values you leave out stay as they are.', 'flx-crm' ),
 		'cap'         => flxcrm_gql_manage(),
 		'input'       => array(
+			'chatEvents'    => array( 'type' => 'Boolean', 'description' => __( 'No longer used; ignored.', 'flx-crm' ) ),
 			'aiTools'       => array( 'type' => 'Boolean', 'description' => __( 'Flux AI and MCP may read CRM data.', 'flx-crm' ) ),
 			'aiWrite'       => array( 'type' => 'Boolean', 'description' => __( 'Flux AI and MCP may change CRM data.', 'flx-crm' ) ),
 			'aiDestructive' => array( 'type' => 'Boolean', 'description' => __( 'Flux AI and MCP may delete (with confirmation).', 'flx-crm' ) ),

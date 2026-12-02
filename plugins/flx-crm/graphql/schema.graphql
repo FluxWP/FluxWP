@@ -943,6 +943,8 @@ type FlxCrmSettings {
   aiWrite: Boolean!
   """Reporting currency set here; empty = the store currency."""
   baseCurrency: String
+  """No longer used. Always false."""
+  chatEvents: Boolean!
   """Reporting currency in use."""
   currency: String!
   """Churn risk at which a contact counts as at risk (10–100)."""
@@ -969,6 +971,8 @@ input FlxCrmSettingsSaveInput {
   aiWrite: Boolean
   """Reporting currency (3 letters); empty = the store currency."""
   baseCurrency: String
+  """No longer used; ignored."""
+  chatEvents: Boolean
   """
   This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
