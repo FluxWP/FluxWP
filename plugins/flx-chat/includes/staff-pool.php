@@ -180,7 +180,12 @@ function flxc_pool_resolve( array $a, array $id ) {
 				$rn = (string) $p['name'];
 			}
 		}
-		$refs[] = array_filter( array( 'name' => $rn, 'phone' => $rp ), 'strlen' );
+		$refs[] = array_filter(
+			array( 'name' => $rn, 'phone' => $rp ),
+			static function ( $v ) {
+				return '' !== $v;
+			}
+		);
 	}
 	if ( isset( $a['refs'] ) ) {
 		$a['refs'] = $refs;
