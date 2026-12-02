@@ -321,6 +321,15 @@ function flxc_staff_tool_list( $f ) {
 			),
 		),
 	);
+	// 1.71.0: token-friendly queries and report templates (staff-query.php); rows are scoped by the server.
+	if ( function_exists( 'flxc_sq_on' ) && flxc_sq_on() ) {
+		foreach ( flxc_sq_tool_defs( $f ) as $def ) {
+			$list[] = array(
+				'caps' => array( 'flxb_view_own', 'flxb_donors_own', 'flx_reports_view' ),
+				'def'  => $def,
+			);
+		}
+	}
 	return (array) apply_filters( 'flxc_staff_tool_list', $list, $f );
 }
 
@@ -364,6 +373,13 @@ function flxc_staff_prompt( $chat, array $state ) {
 	}
 	if ( in_array( 'staff_report', $names, true ) ) {
 		$lines[] = '- Genel rapor, toplamlar, personel performansı sorulursa staff_report.';
+	}
+	if ( in_array( 'staff_query', $names, true ) ) {
+		$lines[] = '- VERİ SORULARI (süzme, sayma, arama, liste): staff_query kullan; sunucu süzer, sana yalnız sayı/toplam/grup ve birkaç örnek döner. Personel numara ya da ad listesi yazdıysa match ile ver; Excel/CSV attıysa önce staff_file_read, sonra match_file. Cevapta yalnız dönen sayıları ve gerekirse birkaç örneği söyle. Liste / döküm / Excel istenirse ya da sonuç 10 satırdan uzunsa satırları KENDİN YAZMA: staff_report_send ile gönder (metin varsayılan; "Excel" derse xlsx). "Raporu şöyle yap" (sütun ekle/çıkar, sırala, grupla, biçim) derse aynı şablonu template ile güncelle; yalnız değişen alanları ver. Aynı soruyu yeni süzgeçle soruyorsa yeni staff_query, eski R tutamacını tekrar kullanma.';
+		$hl = function_exists( 'flxc_sq_prompt_lines' ) ? flxc_sq_prompt_lines( $state ) : array();
+		if ( $hl ) {
+			$lines[] = '- Bu sohbetteki tutamaçlar (satırlar sunucuda): ' . implode( '; ', $hl );
+		}
 	}
 	// 1.36.1: earlier replies in this chat may say "not recognised as staff"; they no longer hold.
 	$lines[] = '- Bu sohbette daha önce "personel olarak tanınmıyor", "başkası adına bağış açamıyorum" gibi cevaplar verdiysen onlar artık geçersiz: kişi şimdi personel olarak tanındı' . ( ! empty( $id['linked'] ) ? ' (yönetici sohbeti panelden personele bağladı)' : '' ) . '. Yetkisini sorgulamak ya da rol/yetki kontrolü için ekibe devretme; doğrulama kodu isteme. Kişinin yarım kalan isteği varsa (ör. başkası adına bağış) kaldığın yerden personel araçlarıyla devam et: özeti göster, onay al.';
@@ -517,6 +533,10 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 			return flxc_staff_my_donations( $id, $a, $state, $sandbox );
 		case 'staff_report':
 			return flxc_staff_report( (string) ( $a['period'] ?? 'today' ) );
+		case 'staff_query':
+		case 'staff_file_read':
+		case 'staff_report_send':
+			return flxc_sq_tool( $name, $id, $a, $chat, $state, $ctx, $save );
 	}
 	$r = apply_filters( 'flxc_staff_tool', null, $name, $a, $id, $chat, $sandbox );
 	return null === $r ? array( 'ok' => false, 'error' => 'Bilinmeyen araç.' ) : $r;

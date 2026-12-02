@@ -626,6 +626,11 @@ function flxc_settings_tab_ai( $s ) {
 			<label class="flxcs-field"><span><?php esc_html_e( 'Message sent to the staff member before the certificate', 'flx-chat' ); ?></span><input type="text" name="ref_cert_text" value="<?php echo esc_attr( $s['ref_cert_text'] ); ?>" placeholder="<?php echo esc_attr( flxc_ref_cert_default_text() ); ?>"><small><?php esc_html_e( 'Variables: {ad}, {bagisci}, {bagis}, {no}, {brand}.', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'How many times staff can resend a donation\'s certificate', 'flx-chat' ); ?></span><input type="number" min="0" max="20" name="staff_cert_max" value="<?php echo (int) $s['staff_cert_max']; ?>"><small><?php esc_html_e( 'The assistant lists the recipients and asks for confirmation before sending. 0: off.', 'flx-chat' ); ?></small></label>
 		</div>
+		<label class="flxcs-check"><input type="checkbox" name="staff_query_on" value="1" <?php checked( $s['staff_query_on'] ); ?>> <?php esc_html_e( 'Staff can query records and get reports (text, Excel, CSV) from the assistant; the rows never go to the AI, only counts and a few preview lines', 'flx-chat' ); ?></label>
+		<div class="flxcs-grid flxcs-grid-3">
+			<label class="flxcs-field"><span><?php esc_html_e( 'Preview rows the AI sees', 'flx-chat' ); ?></span><input type="number" min="0" max="10" name="staff_query_preview" value="<?php echo (int) $s['staff_query_preview']; ?>"><small><?php esc_html_e( 'Phone numbers are masked. Full lists are filled in by the server and sent as a report.', 'flx-chat' ); ?></small></label>
+			<label class="flxcs-field"><span><?php esc_html_e( 'Most rows in one query', 'flx-chat' ); ?></span><input type="number" min="100" max="20000" step="100" name="staff_query_max" value="<?php echo (int) $s['staff_query_max']; ?>"><small><?php esc_html_e( 'Staff see only donations they referred; managers with the report permission see all.', 'flx-chat' ); ?></small></label>
+		</div>
 		<h3 class="flxcs-h3"><?php esc_html_e( 'Code verification for record lookups', 'flx-chat' ); ?></h3>
 		<label class="flxcs-check"><input type="checkbox" name="email_verify" value="1" <?php checked( $s['email_verify'] ); ?>> <?php esc_html_e( 'When a person asks for their records and their number is hidden (or they donated with another number/e-mail), send a code to the number or e-mail they give; once verified, its records are shown too', 'flx-chat' ); ?></label>
 		<div class="flxcs-grid flxcs-grid-3">
@@ -862,6 +867,9 @@ function flxc_save_settings() {
 		$upd['benef_cert_notify'] = empty( $in['benef_cert_notify'] ) ? 0 : 1;
 		$upd['ref_cert_notify']   = empty( $in['ref_cert_notify'] ) ? 0 : 1;
 		$upd['staff_cert_max']    = min( 20, max( 0, (int) ( $in['staff_cert_max'] ?? 3 ) ) );
+		$upd['staff_query_on']      = empty( $in['staff_query_on'] ) ? 0 : 1;
+		$upd['staff_query_preview'] = min( 10, max( 0, (int) ( $in['staff_query_preview'] ?? 5 ) ) );
+		$upd['staff_query_max']     = min( 20000, max( 100, (int) ( $in['staff_query_max'] ?? 5000 ) ) );
 		$upd['bot_widgets']     = empty( $in['bot_widgets'] ) ? 0 : 1;
 		$upd['bot_voice']       = empty( $in['bot_voice'] ) ? 0 : 1;
 		$upd['bot_reactions']   = empty( $in['bot_reactions'] ) ? 0 : 1;

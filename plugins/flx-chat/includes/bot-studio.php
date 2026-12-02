@@ -427,6 +427,10 @@ function flxc_bot_sandbox_files( array $files, array &$history, array &$state, $
 			continue;
 		}
 		$img    = 0 === strpos( $mime, 'image/' );
+		// 1.71.0: a spreadsheet in the test chat is kept for staff_file_read (the real line reads the message).
+		if ( ! $img && preg_match( '/\.(xlsx|csv|tsv|txt)$/i', $name ) && function_exists( 'flxc_sq_sandbox_doc_put' ) ) {
+			flxc_sq_sandbox_doc_put( $state, $name, $data );
+		}
 		$tags[] = '[' . ( $img ? __( 'Photo', 'flx-chat' ) : __( 'Document', 'flx-chat' ) . ': ' . $name ) . ']';
 		$check[] = array( 'i' => count( $tags ) - 1, 'name' => $name, 'mime' => $mime, 'data' => $data );
 	}

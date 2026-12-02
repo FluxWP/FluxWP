@@ -6033,3 +6033,48 @@ msgstr "Dua metni"
 
 msgid "Prayer (%s)"
 msgstr "Dua metni (%s)"
+
+msgid "Record no."
+msgstr "Kayıt no"
+
+msgid "Currency"
+msgstr "Para birimi"
+
+msgid "Requested date"
+msgstr "İstenen tarih"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Stage"
+msgstr "Aşama"
+
+msgid "Place"
+msgstr "Uygulama yeri"
+
+msgid "Waiting for payment"
+msgstr "Ödeme bekleyen"
+
+msgid "Last donation"
+msgstr "Son bağış"
+
+msgid "Canceled"
+msgstr "İptal"
+
+msgid "Total %1$d records · paid %2$s"
+msgstr "Toplam %1$d kayıt · ödenen %2$s"
+
+msgid "Staff can query records and get reports (text, Excel, CSV) from the assistant; the rows never go to the AI, only counts and a few preview lines"
+msgstr "Personel asistana kayıt sorgulatıp rapor (metin, Excel, CSV) alabilir; satırlar AI'a gitmez, yalnız sayılar ve birkaç önizleme satırı"
+
+msgid "Preview rows the AI sees"
+msgstr "AI'ın gördüğü önizleme satırı"
+
+msgid "Phone numbers are masked. Full lists are filled in by the server and sent as a report."
+msgstr "Telefon numaraları maskelenir. Tam listeyi sunucu doldurur ve rapor olarak gönderir."
+
+msgid "Most rows in one query"
+msgstr "Bir sorguda en çok satır"
+
+msgid "Staff see only donations they referred; managers with the report permission see all."
+msgstr "Personel yalnız referansı olduğu bağışları görür; rapor yetkisi olan yönetici hepsini görür."
