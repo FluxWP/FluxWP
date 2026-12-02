@@ -1,6 +1,6 @@
 <?php
 /**
- * 1.74.0 (Ahmet): personel toplu kaydı Excel ile verir. Asistan örnek Excel'i gönderir (`staff_bulk` action=sample),
+ * 1.75.0 (Ahmet): personel toplu kaydı Excel ile verir. Asistan örnek Excel'i gönderir (`staff_bulk` action=sample),
  * personel doldurup sohbete atar, asistan dosyayı SUNUCUDA okur ve denetler (boş isim, bilinmeyen dua, kısa dua metni,
  * aynı isim birden çok satırda), satırları kayıt önizlemesine (staff_create_donation) yazar; özet ve tablo görseli
  * sistemden gider. Yeni dosya `mode=append` ile eklenir, `replace` ile baştan kurar. Satırlar modelden geçmez.

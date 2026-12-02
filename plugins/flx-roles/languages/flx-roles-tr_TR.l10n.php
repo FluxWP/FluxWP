@@ -181,5 +181,6 @@ return array(
   'The person after saving.' => 'Kaydedildikten sonra kişi.',
   'Adds an organization people can belong to (kept by the package that gives organizations).' => 'Kişilerin bağlanabileceği bir kurum ekler (kurumları veren pakette tutulur).',
   'The organization (the existing one when the name is already there).' => 'Kurum (aynı ad varsa mevcut kurum).',
+  'In the WhatsApp assistant, queries and reports the records of everyone in their organization (not only their own)' => 'WhatsApp asistanında kurumundaki herkesin kayıtlarını sorgular ve raporlar (yalnız kendisininkini değil)',
  ),
 );

@@ -975,7 +975,7 @@ final class FLXB_Track {
 	}
 
 	/**
-	 * 2.60.0: Flux Chat 1.74.0 "referans kişilere de gönder" ayarı açıksa sahibine giden mesajın / dosyanın kopyası
+	 * 2.60.0: Flux Chat 1.75.0 "referans kişilere de gönder" ayarı açıksa sahibine giden mesajın / dosyanın kopyası
 	 * kaydın referans kişilerine de gider (ayar kapalıysa ya da eski Flux Chat'te hiçbir şey yapmaz).
 	 */
 	private static function copy_to_refs( array $it, array $msg ) {

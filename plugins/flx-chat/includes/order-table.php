@@ -1,6 +1,6 @@
 <?php
 /**
- * 1.74.0 (Ahmet): 2'den fazla adetli bağışta onay özetinin yanında tablo görseli. Satırlar sunucudan gelir
+ * 1.75.0 (Ahmet): 2'den fazla adetli bağışta onay özetinin yanında tablo görseli. Satırlar sunucudan gelir
  * (model çizmez): sıra, kimin adına, tür, dua, dua metni (kişinin adıyla), tutar. SVG, Flux AI'ın görsel
  * çeviricisiyle (Imagick / Gotenberg, `flxai_render_widget`) PNG'ye çevrilip özet metninden hemen önce gider.
  * Çevirici yoksa görsel atlanır, özet metni her zaman gider.

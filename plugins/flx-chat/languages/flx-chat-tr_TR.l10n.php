@@ -3673,6 +3673,7 @@ return array(
   'Reference' => 'Referans',
   'Payer and reference from contact cards' => 'Kişi kartından ödeyecek kişi ve referans',
   '"On behalf of" is free text' => '"Kimin adına" serbest metin',
+  'Referrer' => 'Referans',
   'Notification sent to the team group.' => 'Bildirim ekip grubuna gönderildi.',
   'Note from the assistant' => 'Asistandan not',
   'The assistant keeps the chat. Reply here if needed' => 'Sohbet asistanda devam ediyor. Gerekirse buradan yazın',
@@ -3699,5 +3700,9 @@ return array(
   'Also send a copy of the messages meant for the donor (payment, notices, video) to the reference contacts of the record' => 'Bağışçıya giden mesajların (ödeme, bildirim, video) kopyasını kaydın referans kişilerine de gönder',
   'Off by default. Reference contacts are the people added as "reference" to a record (name and number). The copy starts with the donor\'s name and the record number. The proxy question is never sent to them.' => 'Varsayılan kapalı. Referans kişiler kayda "referans" olarak eklenen kişilerdir (ad ve numara). Kopyanın başında bağışçının adı ve kayıt no yazar. Vekâlet sorusu onlara hiç gitmez.',
   'Reference info: %1$s · #%2$d' => 'Referans bilgisi: %1$s · #%2$d',
+  'Added to the contacts of staff member %s as payer' => 'Personel %s kişilerine ödeyecek kişi (cari) olarak eklendi',
+  'Added to the contacts of staff member %s as reference' => 'Personel %s kişilerine referans olarak eklendi',
+  'Name changed: %1$s → %2$s (staff member %3$s, WhatsApp)' => 'Ad değişti: %1$s → %2$s (personel %3$s, WhatsApp)',
+  'Contact %1$s renamed: %2$s → %3$s' => '%1$s kişisinin adı değişti: %2$s → %3$s',
  ),
 );

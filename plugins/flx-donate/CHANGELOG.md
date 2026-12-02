@@ -1,7 +1,7 @@
 # Değişiklikler
 
 ## 2.60.0
-- **Referans kişilere kopya** (Ahmet): Flux Chat 1.74.0'da "bağışçıya giden mesajların kopyası referans kişilere de gitsin" ayarı açıksa (varsayılan kapalı), takip kaydından sahibine giden mesaj ve dosyanın (video, fotoğraf) kopyası kaydın referans kişilerine de gider; başında bağışçı adı ve kayıt no yazar. Panelde elle seçilen numaraya gönderimde kopya gitmez. Geçmişte "Referans kişilere kopya gitti" satırı.
+- **Referans kişilere kopya** (Ahmet): Flux Chat 1.75.0'da "bağışçıya giden mesajların kopyası referans kişilere de gitsin" ayarı açıksa (varsayılan kapalı), takip kaydından sahibine giden mesaj ve dosyanın (video, fotoğraf) kopyası kaydın referans kişilerine de gider; başında bağışçı adı ve kayıt no yazar. Panelde elle seçilen numaraya gönderimde kopya gitmez. Geçmişte "Referans kişilere kopya gitti" satırı.
 
 ## 2.59.2
 - **Dosya ön izleme penceresi**: "Open in new page" düğmesi Türkçe ("Yeni sayfada aç"). Dua PDF'inin süresi dolmuş bağlantı hatası Flux Qurban 0.8.1 ile giderildi.

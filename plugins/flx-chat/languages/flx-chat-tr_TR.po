@@ -6091,6 +6091,8 @@ msgstr "Kişi kartından ödeyecek kişi ve referans"
 msgid "\"On behalf of\" is free text"
 msgstr "\"Kimin adına\" serbest metin"
 
+msgid "Referrer"
+msgstr "Referans"
 msgid "Notification sent to the team group."
 msgstr "Bildirim ekip grubuna gönderildi."
 
@@ -6168,3 +6170,15 @@ msgstr "Varsayılan kapalı. Referans kişiler kayda \"referans\" olarak eklenen
 
 msgid "Reference info: %1$s · #%2$d"
 msgstr "Referans bilgisi: %1$s · #%2$d"
+
+msgid "Added to the contacts of staff member %s as payer"
+msgstr "Personel %s kişilerine ödeyecek kişi (cari) olarak eklendi"
+
+msgid "Added to the contacts of staff member %s as reference"
+msgstr "Personel %s kişilerine referans olarak eklendi"
+
+msgid "Name changed: %1$s → %2$s (staff member %3$s, WhatsApp)"
+msgstr "Ad değişti: %1$s → %2$s (personel %3$s, WhatsApp)"
+
+msgid "Contact %1$s renamed: %2$s → %3$s"
+msgstr "%1$s kişisinin adı değişti: %2$s → %3$s"
