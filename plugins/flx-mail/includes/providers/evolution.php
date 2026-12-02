@@ -44,6 +44,16 @@ add_filter(
 			'test'    => 'flxi_evolution_test',
 			'evo'     => true,
 		);
+		// OpenWA (MIT, rmyndharis/OpenWA) önündeki flx-openwa köprüsü: aynı Evolution v2 uçları (docker-wordpress images/openwa).
+		$types['openwa'] = array(
+			'label'   => __( 'WhatsApp · OpenWA', 'flx-mail' ),
+			'channel' => 'whatsapp',
+			'help'    => __( 'The flx-openwa bridge of the OpenWA stack (docker-wordpress, Coolify). The address is the bridge domain, e.g. https://wa.example.com; the API key is SERVICE_PASSWORD_64_FLXOPENWA in Coolify; the instance is the name you give this number (created on "Connect" if it does not exist).', 'flx-mail' ),
+			'fields'  => $types['flxwpapi']['fields'],
+			'send'    => 'flxi_evolution_send',
+			'test'    => 'flxi_evolution_test',
+			'evo'     => true,
+		);
 		return $types;
 	}
 );

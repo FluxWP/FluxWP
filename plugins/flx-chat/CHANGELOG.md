@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.76.0
+- Flux Mail 1.27.0'daki **WhatsApp · OpenWA** bağlantısı Çağrı Merkezi'nde Evolution gibi kullanılır (gelen mesaj, gönderim, gruplar, son sohbetleri içe alma); ayarlardaki bağlantı listesinde "OpenWA" olarak görünür.
+
 ## 1.75.2
 - **Dar ekranda sohbet başlığı düğmeleri ⋮ menüsüne taşınır** (Ahmet): Orta genişlikte "Asistan açık" rozeti, Ata ve Kapat düğmeleri üstteki yönetim barıyla üst üste biniyordu. Başlık 720 px'den daralınca (ResizeObserver ile ölçülür, ekran breakpoint'i değil; üç sütunlu görünümde de çalışır) bu üçü ⋮ menüsünün içine girer.
 ## 1.75.1
