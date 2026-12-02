@@ -127,14 +127,20 @@ function flxc_svg_fit( $text, $size, $max, $bold = false ) {
  * @param array $o     Sipariş (flxc_bot_build_order).
  * @param array $state Asistan durumu (full, payer_phone).
  */
-function flxc_bot_order_table_svg( array $o, array $state = array() ) {
+function flxc_bot_order_table_svg( array $o, array $state = array(), $page = 0 ) {
 	if ( ! flxc_bot_order_table_on( $o ) ) {
 		return '';
 	}
-	$rows = flxc_bot_order_table_rows( $o, $state );
-	if ( ! $rows ) {
+	$all = flxc_bot_order_table_rows( $o, $state );
+	if ( ! $all ) {
 		return '';
 	}
+	// Toplu kayıtta (Excel) uzun tablo sayfalara bölünür; her sayfa ayrı görsel.
+	$per   = flxc_bot_order_table_per_page();
+	$pages = (int) ceil( count( $all ) / $per );
+	$page  = max( 0, min( (int) $page, $pages - 1 ) );
+	$off   = $page * $per;
+	$rows  = array_slice( $all, $off, $per );
 	$e   = static function ( $s ) {
 		return htmlspecialchars( (string) $s, ENT_QUOTES | ENT_XML1, 'UTF-8' );
 	};
@@ -183,7 +189,7 @@ function flxc_bot_order_table_svg( array $o, array $state = array() ) {
 			$body .= '<rect x="' . $pad . '" y="' . $y . '" width="' . ( $w - 2 * $pad ) . '" height="' . $rh . '" fill="#f6f7f9"/>';
 		}
 		$body .= '<line x1="' . $pad . '" x2="' . ( $w - $pad ) . '" y1="' . ( $y + $rh ) . '" y2="' . ( $y + $rh ) . '" stroke="#e5e7eb"/>';
-		$body .= '<text x="' . $x['n'] . '" y="' . $cy . '" font-size="21" fill="' . $mut . '">' . $i . '</text>';
+		$body .= '<text x="' . $x['n'] . '" y="' . $cy . '" font-size="21" fill="' . $mut . '">' . ( $off + $i ) . '</text>';
 		$body .= '<text x="' . $x['name'] . '" y="' . $cy . '" font-size="21" font-weight="700" fill="' . $ink . '">' . $e( flxc_svg_fit( $r['name'], 21, $name_w, true ) ) . '</text>';
 		$body .= '<text x="' . $x['kind'] . '" y="' . $cy . '" font-size="19" fill="' . $ink . '">' . $e( flxc_svg_fit( $r['kind'], 19, $x['dua'] - $x['kind'] - 12 ) ) . '</text>';
 		if ( '' !== $r['dua'] ) {
@@ -200,6 +206,9 @@ function flxc_bot_order_table_svg( array $o, array $state = array() ) {
 	}
 	$h     = $head + $th + $y + 140;
 	$title = (string) apply_filters( 'flxc_bot_order_table_title', __( 'Donation summary', 'flx-chat' ), $o );
+	if ( $pages > 1 ) {
+		$title .= ' (' . ( $page + 1 ) . '/' . $pages . ')';
+	}
 	$payer = trim( (string) ( $state['full'] ?? '' ) );
 	$ph    = ! empty( $state['payer_phone'] ) ? flxc_format_phone( flxc_normalize_phone( (string) $state['payer_phone'] ) ) : '';
 	$svg   = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $w . '" height="' . $h . '" viewBox="0 0 ' . $w . ' ' . $h . '" font-family="Arimo, Liberation Sans, Arial, Helvetica, sans-serif">';
@@ -238,7 +247,15 @@ function flxc_bot_order_table_svg( array $o, array $state = array() ) {
 	$svg .= '<g transform="translate(0,' . ( $head + $th ) . ')">' . $body . '</g>';
 	$fy   = $head + $th + $y + 18;
 	$unit = '' !== (string) ( $o['unit'] ?? '' ) ? (string) $o['unit'] : __( 'unit', 'flx-chat' );
-	$tot  = number_format_i18n( count( $rows ) ) . ' ' . $unit;
+	$tot  = number_format_i18n( count( $all ) ) . ' ' . $unit;
+	if ( $pages > 1 ) {
+		$duas = array();
+		foreach ( $all as $r ) {
+			if ( '' !== $r['dua'] ) {
+				$duas[ $r['dua'] ] = ( $duas[ $r['dua'] ] ?? 0 ) + 1;
+			}
+		}
+	}
 	$mix  = array();
 	if ( count( $duas ) > 1 ) {
 		foreach ( $duas as $k => $v ) {
@@ -251,4 +268,29 @@ function flxc_bot_order_table_svg( array $o, array $state = array() ) {
 	$svg .= '<text x="' . ( $w - $pad - 22 ) . '" y="' . ( $fy + 43 ) . '" font-size="30" font-weight="700" fill="' . $e( $col['main'] ) . '" text-anchor="end">' . $e( flxc_money( (float) ( $o['amount'] ?? $sum ), $cur ) ) . '</text>';
 	$svg .= '</svg>';
 	return (string) apply_filters( 'flxc_bot_order_table_svg', $svg, $o, $state, $rows );
+}
+
+/** Bir görseldeki en çok satır (vars. 25; filtre `flxc_bot_order_table_per_page`). */
+function flxc_bot_order_table_per_page() {
+	return max( 5, (int) apply_filters( 'flxc_bot_order_table_per_page', 25 ) );
+}
+
+/**
+ * Tablonun tüm sayfaları (en çok 10 görsel); gösterilmeyecekse boş dizi.
+ *
+ * @return string[]
+ */
+function flxc_bot_order_table_svgs( array $o, array $state = array() ) {
+	if ( ! flxc_bot_order_table_on( $o ) ) {
+		return array();
+	}
+	$pages = min( 10, (int) ceil( max( 1, (int) ( $o['qty'] ?? 1 ) ) / flxc_bot_order_table_per_page() ) );
+	$out   = array();
+	for ( $p = 0; $p < $pages; $p++ ) {
+		$svg = flxc_bot_order_table_svg( $o, $state, $p );
+		if ( '' !== $svg ) {
+			$out[] = $svg;
+		}
+	}
+	return $out;
 }

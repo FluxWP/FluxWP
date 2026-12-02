@@ -258,6 +258,7 @@ function flxc_staff_tool_list( $f ) {
 					'installments'  => array( 'type' => 'integer', 'description' => 'Peşin = 1 (varsayılan), taksitli = 2 ya da 3 (en çok 3). Personel "taksitli" deyip sayıyı vermediyse kaç taksit olacağını sor.' ),
 					'proxy_taken'   => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde (kurban): personel bağışçıdan vekâleti aldı mı (telefonda, yüz yüze). Almadıysa false: kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider.' ),
 					'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban dua şablon anahtarı (nafile, adak, akika, sifa, sukur, custom…); boşsa seçenekten bulunur.' ),
+					'bulk'          => array( 'type' => 'boolean', 'description' => 'Toplu Excel listesi (staff_bulk ile okundu) kullanılsın: adet, isimler ve satır duaları dosyadan gelir; beneficiaries / quantity verme.' ),
 					'dua_text'      => array( 'type' => 'string', 'description' => 'Kişiye özel ya da revize edilmiş tam dua metni; boşsa şablon metni kullanılır.' ),
 					'refs'          => flxc_bot_refs_schema(),
 					'confirmed'     => array( 'type' => 'boolean' ),
@@ -333,6 +334,27 @@ function flxc_staff_tool_list( $f ) {
 			);
 		}
 	}
+	// 1.74.0: toplu kayıt Excel'i (örnek dosya, okuma ve denetim; staff-bulk.php).
+	if ( function_exists( 'flxc_bulk_tool' ) && function_exists( 'flxc_sq_xlsx' ) ) {
+		$list[] = array(
+			'caps' => array( 'flxb_create_ref' ),
+			'def'  => $f(
+				'staff_bulk',
+				'PERSONEL TOPLU KAYIT (Excel): action=sample örnek Excel\'i gönderir (personel "toplu gireceğim", "Excel at" deyince). Personel doldurup attığında action=read: dosyayı SUNUCU okur ve denetler (boş isim, bilinmeyen dua, kısa metin, tekrar eden isim); satırlar sana gelmez. Önizleme (tür + ödeyecek kişi) varsa özet ve tablo görseli hemen sistemden gider; yoksa type_id / donor_name / donor_phone ver ya da sonra staff_create_donation(bulk=true). İkinci dosya listeye eklenecekse mode=append, baştan ise replace.',
+				array(
+					'action'      => array( 'type' => 'string', 'enum' => array( 'sample', 'read', 'clear' ) ),
+					'mode'        => array( 'type' => 'string', 'enum' => array( 'replace', 'append' ), 'description' => 'read: append = önceki toplu listeye ekle; replace (vars.) = baştan' ),
+					'message'     => array( 'type' => 'integer', 'description' => 'Belirli mesaj no; boşsa son gelen Excel/CSV' ),
+					'type_id'     => array( 'type' => 'integer' ),
+					'option'      => array( 'type' => 'string' ),
+					'donor_name'  => array( 'type' => 'string' ),
+					'donor_phone' => array( 'type' => 'string' ),
+					'dua_key'     => array( 'type' => 'string', 'description' => 'Dua sütunu boş satırların duası' ),
+				),
+				array( 'action' )
+			),
+		);
+	}
 	return (array) apply_filters( 'flxc_staff_tool_list', $list, $f );
 }
 
@@ -369,6 +391,7 @@ function flxc_staff_prompt( $chat, array $state ) {
 		// 1.72.0 (Ahmet): cari = ödeyecek kişi (bağışçı), referans = kayıtla ilgili diğer kişiler; kimin adına serbest metin.
 		$lines[] = '- Kişiler: "ödeyecek kişi" (cari) bağışçıdır: donor_name + donor_phone. Kişi kartı ile "ödeyecek kişi bu / cari bu / bağışçı bu" gelirse kartın adı ve numarası donor_name/donor_phone olur, kimin adına DEĞİL. Kişi kartı ya da ad + numara ile "bu da referans / referans olarak ekle / referansı bu" gelirse o kişiyi refs\'e ekle (ad + numara) ve özeti yeniden göster; "bunun adına mı kurban, iletişim kişisi mi?" diye SORMA. "Kimin adına" serbest metindir (ör. "Peygamber Efendimiz adına", "merhum babası adına"); personel ayrıca söylemedikçe beneficiaries verme, sistem ödeyecek kişinin adını yazar; numara ekleme. Personel kişi belirtmeden yalnız tür/adet yazarsa ("1 kurban nafile") bu bir cari içindir (kendisi için olduğunu açıkça söylemedikçe set_order kullanma): staff_create_donation(confirmed=false) ile özeti hazırla ve aynı kısa cümlede ödeyecek kişinin ad soyadını ve numarasını (ya da kişi kartını) iste.';
 		$lines[] = '- Dua: personel duaya ekleme isterse edit_dua(mode=add); duanın tamamını kendisi yazıp gönderirse edit_dua(mode=replace, text=aynen) ya da staff_create_donation(dua_text=aynen). Duayı kendin baştan yazma. Belirli satır ("12. kurbanın duasını şifa yap", "en alttakini değiştir") için edit_dua rows=[sıra no] (mode=type + dua_key ya da add / replace); bir isme farklı dua ilk istekte söylenirse beneficiaries içinde o isme dua_key.';
+		$lines[] = '- Toplu kayıt: personel çok sayıda isim / dua gireceğini söylerse staff_bulk(action=sample) ile örnek Excel gönder. Excel gelince staff_bulk(action=read) (ikinci dosya listeye eklenecekse mode=append). Hata dönerse satır numaralarıyla kısaca yaz, düzeltilmiş dosyayı iste; uyarıları (tekrar eden isim) söyle ama kaydı durdurma. Satırları kendin yazma, beneficiaries verme; onayda staff_create_donation(confirmed=true, bulk=true).';
 		$lines[] = '- Kurban gibi vekâlet isteyen türde ek tur açmadan vekâlet sorusunu ("Bağışçıdan vekâleti aldınız mı?") doğrudan aynı onay özetinin altında sor: aldıysa proxy_taken=true; almadıysa ya da bilmiyorsa false (kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider, bağışçı kabul edince kaydedilir). Personel sonradan "X\'in vekâletini aldım" derse staff_proxy_taken.';
 		$lines[] = '- Bağışçıya linki yeniden göndermek için staff_payment_link.';
 		$lines[] = '- Sertifikalı türlerde ödenen bağışın sertifikaları bağışçıya ve sana (personele) sistemden kendiliğinden gider. Personel sertifikayı kendisine ya da bağışçıya yeniden göndermeni isterse staff_send_certificate: önce confirmed olmadan çağır, dönen numaraları yazıp onay iste, onaylarsa confirmed=true. "Böyle bir işlemim yok" deme.';
@@ -539,6 +562,8 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 			return flxc_staff_my_donations( $id, $a, $state, $sandbox );
 		case 'staff_report':
 			return flxc_staff_report( (string) ( $a['period'] ?? 'today' ) );
+		case 'staff_bulk':
+			return flxc_bulk_tool( $id, $a, $chat, $state, $ctx, $sandbox, $save );
 		case 'staff_query':
 		case 'staff_file_read':
 		case 'staff_report_send':
@@ -658,6 +683,10 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	$donor = trim( preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) ( $a['donor_name'] ?? '' ) ) ) );
 	// 1.73.0: edit_dua ile düzenlenen / personelin kendi duası aynı tür ve niyette sonraki çağrılarda korunur.
 	$sp = (array) ( $state['staff_preview'] ?? array() );
+	// 1.74.0: toplu Excel kaydı: adet, isimler ve satır duaları dosyadan (staff_bulk).
+	if ( function_exists( 'flxc_bulk_apply' ) ) {
+		$a = flxc_bulk_apply( $a, $state );
+	}
 	if ( '' === trim( (string) ( $a['dua_text'] ?? '' ) ) && ! empty( $sp['dua_custom_text'] ) && (int) ( $sp['type_id'] ?? 0 ) === (int) ( $a['type_id'] ?? 0 ) && ( empty( $a['dua_key'] ) || (string) $a['dua_key'] === (string) ( $sp['dua_key'] ?? '' ) ) ) {
 		$a['dua_text'] = (string) $sp['dua_custom_text'];
 	}
@@ -769,7 +798,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		$tmp['tdons'][ array_key_last( $tmp['tdons'] ) ]['pay_plan'] = $plan;
 		$state['tdons'] = $tmp['tdons'];
 		$gone           = $remember( $tid );
-		unset( $state['staff_preview'] ); // 1.73.0: kayıt açıldı; düzenlenen dua sonraki kayda taşınmaz
+		unset( $state['staff_preview'], $state['bulk'] ); // 1.73.0: kayıt açıldı; düzenlenen dua / toplu liste sonraki kayda taşınmaz
 		$tpay           = $cash ? null : flxc_bot_sandbox_pay( $tid, $method );
 		$pay_msgs       = $cash ? array() : flxc_bot_payment_messages( $o, $donor, $tpay, false, flxc_staff_bank( $id ) );
 		$don_msgs       = $cash ? array() : ( (int) flxc_setting( 'staff_iban_donor' ) ? $pay_msgs : flxc_bot_payment_messages( $o, $donor, $tpay ) );
@@ -836,7 +865,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	}
 	$did      = (int) $res['donation']['id'];
 	$gone     = $remember( $did );
-	unset( $state['staff_preview'] );
+	unset( $state['staff_preview'], $state['bulk'] );
 	$save( $state );
 	flxc_bot_stat_add( array( 'staff_donations' => 1 ) );
 	$pay      = $cash ? null : flxc_bot_pay( $did, $method );

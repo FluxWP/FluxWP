@@ -610,7 +610,7 @@ function flxc_bot_last_in_id( $chat_id ) {
  * @param array  $args Araç girdisi.
  */
 function flxc_bot_tool_soft( $name, array $args = array() ) {
-	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_my_donations', 'staff_report', 'edit_dua' );
+	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_bulk', 'staff_my_donations', 'staff_report', 'edit_dua' );
 	// Onay isteyen araçların onaysız (önizleme) çağrısı da geri alınabilir: yalnız özet / soru hazırlar.
 	$ask  = array( 'staff_create_donation', 'cancel_donation', 'give_proxy', 'staff_proxy_taken', 'staff_send_certificate' );
 	$ok   = in_array( $name, $soft, true ) || ( in_array( $name, $ask, true ) && empty( $args['confirmed'] ) );
@@ -757,8 +757,10 @@ function flxc_bot_turn( $chat ) {
 	foreach ( array_merge( (array) ( $ctx['before'] ?? array() ), $parts, $imgs, $ctx['after'] ) as $i => $text ) {
 		// 1.74.0: özetin tablo görseli, özet metninden hemen önce.
 		if ( ! empty( $ctx['summary_svg'] ) && isset( $ctx['summary_idx'] ) && $i - $aft0 === (int) $ctx['summary_idx'] ) {
-			if ( flxc_widget_send( $fresh, (string) $ctx['summary_svg'], $sent ? 1200 : 0, array( 'width' => 1200, 'name' => 'ozet.png' ) ) ) {
-				$sent++;
+			foreach ( (array) $ctx['summary_svg'] as $pi => $svg ) {
+				if ( flxc_widget_send( $fresh, (string) $svg, $sent ? 1200 : 0, array( 'width' => 1200, 'name' => 'ozet-' . ( $pi + 1 ) . '.png' ) ) ) {
+					$sent++;
+				}
 			}
 		}
 		if ( null === $text ) {
@@ -3251,10 +3253,14 @@ function flxc_bot_row_ranges( array $nums ) {
 
 /** 1.74.0: özet metnini ve (adet eşiği geçtiyse) tablo görselini birlikte kuyruğa alır. */
 function flxc_bot_queue_order_summary( array &$ctx, array $o, array $state ) {
+	$svgs = function_exists( 'flxc_bot_order_table_svgs' ) ? flxc_bot_order_table_svgs( $o, $state ) : array();
+	// Uzun listede (toplu kayıt) metin özeti kısalır: isimler ve dua metinleri tablo görselinde.
+	if ( $svgs && (int) ( $o['qty'] ?? 1 ) >= (int) apply_filters( 'flxc_bot_order_table_compact', 11 ) ) {
+		$state['table_compact'] = 1;
+	}
 	flxc_bot_queue_summary( $ctx, flxc_bot_order_summary( $o, $state ) );
-	$svg = function_exists( 'flxc_bot_order_table_svg' ) ? flxc_bot_order_table_svg( $o, $state ) : '';
-	if ( '' !== $svg ) {
-		$ctx['summary_svg'] = $svg;
+	if ( $svgs ) {
+		$ctx['summary_svg'] = $svgs;
 	} else {
 		unset( $ctx['summary_svg'] );
 	}
@@ -3296,10 +3302,15 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 			if ( $rest > 0 ) {
 				$certs[] = array( ! empty( $state['full'] ) ? $state['full'] : __( 'donor\'s name', 'flx-chat' ), $rest );
 			}
-			$lines[] = $has_cert ? __( 'Certificates (one per name):', 'flx-chat' ) : __( 'On behalf of:', 'flx-chat' );
-			$i       = 0;
-			foreach ( $certs as $c ) {
-				$lines[] = ( ++$i ) . '. ' . $c[0] . ' · ' . number_format_i18n( $c[1] ) . ' ' . $unit;
+			if ( ! empty( $state['table_compact'] ) ) {
+				/* translators: %s: number of rows */
+				$lines[] = ( $has_cert ? __( 'Certificates (one per name):', 'flx-chat' ) : __( 'On behalf of:', 'flx-chat' ) ) . ' ' . sprintf( __( '%s rows, see the table', 'flx-chat' ), number_format_i18n( (int) $o['qty'] ) );
+			} else {
+				$lines[] = $has_cert ? __( 'Certificates (one per name):', 'flx-chat' ) : __( 'On behalf of:', 'flx-chat' );
+				$i       = 0;
+				foreach ( $certs as $c ) {
+					$lines[] = ( ++$i ) . '. ' . $c[0] . ' · ' . number_format_i18n( $c[1] ) . ' ' . $unit;
+				}
 			}
 		} else {
 			$lines[] = ( $has_cert ? __( 'Certificate: ', 'flx-chat' ) : __( 'On behalf of: ', 'flx-chat' ) ) . $names[0];
@@ -3331,14 +3342,27 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 	if ( ! empty( $state['email'] ) && 'hayır' !== ( $state['email_notify'] ?? '' ) ) {
 		$lines[] = __( 'Email', 'flx-chat' ) . ': ' . $state['email'] . ( 'evet' === ( $state['email_notify'] ?? '' ) ? ' ' . __( '(updates are sent to this address too)', 'flx-chat' ) : '' );
 	}
-	if ( ! empty( $o['row_duas'] ) ) {
+	if ( ! empty( $o['row_duas'] ) && ! empty( $state['table_compact'] ) ) {
+		// Uzun listede yalnız dua adları ve satırları; metinler tablo görselinde.
+		$by = array();
+		foreach ( flxc_bot_order_rows( $o, $state ) as $r ) {
+			$by[ '' !== $r['dua_name'] ? $r['dua_name'] : ( $r['custom'] ? __( 'Custom prayer', 'flx-chat' ) : '-' ) ][] = $r['n'];
+		}
+		$parts = array();
+		foreach ( $by as $name => $nums ) {
+			$parts[] = $name . ' (' . flxc_bot_row_ranges( $nums ) . ')';
+		}
+		$lines[] = '';
+		$lines[] = '*' . __( 'Prayer', 'flx-chat' ) . ':* ' . implode( ' · ', $parts );
+		$lines[] = __( 'Full prayer texts are in the table.', 'flx-chat' );
+	} elseif ( ! empty( $o['row_duas'] ) ) {
 		// 1.74.0: satıra özel dua varsa her dua kendi satır numaralarıyla ayrı yazılır (metinler kişinin adıyla).
 		$groups = array();
 		foreach ( flxc_bot_order_rows( $o, $state ) as $r ) {
 			if ( '' === trim( $r['text'] ) ) {
 				continue;
 			}
-			$gk = $r['own'] ? 'r' . $r['n'] : 'base';
+			$gk = $r['own'] ? 'r' . md5( $r['dua_name'] . '|' . $r['text'] ) : 'base';
 			if ( ! isset( $groups[ $gk ] ) ) {
 				$groups[ $gk ] = array( 'name' => $r['dua_name'], 'text' => $r['own'] ? $r['text'] : (string) ( $o['dua_text'] ?? '' ), 'rows' => array() );
 			}

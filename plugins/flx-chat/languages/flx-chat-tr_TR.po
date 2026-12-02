@@ -6126,3 +6126,36 @@ msgstr "sıra %s"
 
 msgid "Row prayer: change the prayer of one row"
 msgstr "Satır duası: tek satırın duasını değiştir"
+
+msgid "Count"
+msgstr "Adet"
+
+msgid "Own prayer text (optional)"
+msgstr "Kendi dua metni (isteğe bağlı)"
+
+msgid "For the owner"
+msgstr "Sahibi niyetine"
+
+msgid "For my late father"
+msgstr "Merhum babam adına"
+
+msgid "Write the full prayer here if it is not one of the ready prayers."
+msgstr "Hazır dualardan biri değilse duanın tamamını buraya yazın."
+
+msgid "Bulk entry"
+msgstr "Toplu kayıt"
+
+msgid "bulk-entry"
+msgstr "toplu-kayit"
+
+msgid "Prayers: %s. Leave the prayer empty for the default; one row per name, \"Count\" for several of the same name."
+msgstr "Dualar: %s. Dua boş kalırsa varsayılan dua; her isim bir satır, aynı isimden birden çoksa \"Adet\"."
+
+msgid "%s rows, see the table"
+msgstr "%s satır, tabloda"
+
+msgid "Full prayer texts are in the table."
+msgstr "Dua metinlerinin tamamı tablodadır."
+
+msgid "Custom prayer"
+msgstr "Kendi duası"
