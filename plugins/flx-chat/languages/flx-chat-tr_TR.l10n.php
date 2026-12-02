@@ -3657,7 +3657,6 @@ return array(
   'not specified' => 'belirtilmedi',
   'Record no.' => 'Kayıt no',
   'Currency' => 'Para birimi',
-  'Requested date' => 'İstenen tarih',
   'Code' => 'Kod',
   'Stage' => 'Aşama',
   'Place' => 'Uygulama yeri',
