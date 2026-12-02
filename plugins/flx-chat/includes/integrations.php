@@ -590,7 +590,7 @@ function flxc_rest_create_donation( WP_REST_Request $req ) {
  * Bağış kaydı oluşturur (panel ve asistan ortak).
  *
  * @param array      $p    type_id, option_key, quantity, amount, status, method, name, phone, email, beneficiaries,
- *                         beneficiary_contacts, note, reference, receipt, certificate, message, user_id, source_detail
+ *                         beneficiary_contacts, ref_contacts (1.72.0), note, reference, receipt, certificate, message, user_id, source_detail
  * @param array|null $chat
  * @return array|WP_Error
  */
@@ -619,6 +619,25 @@ function flxc_create_donation( array $p, $chat = null ) {
 	$meta     = array( 'created_by' => $uid, 'method' => $method, 'source_detail' => sanitize_key( (string) ( $p['source_detail'] ?? 'flx-chat' ) ) );
 	if ( ! empty( $p['beneficiary_contacts'] ) && is_array( $p['beneficiary_contacts'] ) ) {
 		$meta['beneficiary_contacts'] = array_values( $p['beneficiary_contacts'] );
+	}
+	// 1.72.0: referans kişiler (ödeyen ve "kimin adına" dışında kalan, kayıtla ilgili kişiler). Kişi Flux CRM'e de eklenir.
+	$refs = function_exists( 'flxc_bot_ref_people' ) ? flxc_bot_ref_people( (array) ( $p['ref_contacts'] ?? array() ) ) : array();
+	if ( $refs ) {
+		foreach ( $refs as $i => $r ) {
+			$pid = ! empty( $r['phone'] ) && function_exists( 'flx_person_ensure' )
+				? flx_person_ensure(
+					array(
+						'name'   => (string) ( $r['name'] ?? '' ),
+						'phone'  => '+' . ltrim( (string) $r['phone'], '+' ),
+						'source' => 'flx-chat',
+					)
+				)
+				: 0;
+			if ( $pid ) {
+				$refs[ $i ]['person_id'] = (int) $pid;
+			}
+		}
+		$meta['ref_contacts'] = $refs;
 	}
 	if ( $chat ) {
 		$meta['flxc_chat'] = (int) $chat['id'];
@@ -663,6 +682,10 @@ function flxc_create_donation( array $p, $chat = null ) {
 		$meta['reference'] = $ref;
 	}
 	$note = sanitize_textarea_field( (string) ( $p['note'] ?? '' ) );
+	if ( $refs ) {
+		// Bağış sayfasındaki notta da görünsün (Flux Donate'ta ayrı kutu gelene kadar).
+		$note = trim( $note . "\n" . __( 'Reference', 'flx-chat' ) . ': ' . implode( ', ', array_map( 'flxc_bot_ref_text', $refs ) ) );
+	}
 	if ( '' !== $note ) {
 		$meta['note'] = $note;
 	}

@@ -6078,3 +6078,15 @@ msgstr "Bir sorguda en çok satır"
 
 msgid "Staff see only donations they referred; managers with the report permission see all."
 msgstr "Personel yalnız referansı olduğu bağışları görür; rapor yetkisi olan yönetici hepsini görür."
+
+msgid "name not given yet"
+msgstr "ad soyad bekleniyor"
+
+msgid "Reference"
+msgstr "Referans"
+
+msgid "Payer and reference from contact cards"
+msgstr "Kişi kartından ödeyecek kişi ve referans"
+
+msgid "\"On behalf of\" is free text"
+msgstr "\"Kimin adına\" serbest metin"

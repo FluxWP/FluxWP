@@ -241,14 +241,14 @@ function flxc_staff_tool_list( $f ) {
 				'staff_create_donation',
 				'PERSONEL: başkası (bağışçı) adına bağış kaydı açar, referans bu personel olur. Ödeme mesajları (IBAN / link) sistem tarafından gönderilir; sen yazma. Önce donation_options ile tür/seçenek bul, personele özeti göster; personel onaylayınca confirmed=true ile çağır. Farklı kişiler adına ayrı kayıt (ör. 3 kurban/fidan, 3 isim) TEK bağış ve TEK ödemedir: quantity=adet, beneficiaries=her kişi için bir isim (o isme düşen adet count ile; tamamı tek isme ise count=adet); bunun için ayrı kayıt açma.',
 				array(
-					'donor_name'    => array( 'type' => 'string', 'description' => 'Bağışçının adı soyadı' ),
-					'donor_phone'   => array( 'type' => 'string', 'description' => 'Bağışçının WhatsApp numarası' ),
+					'donor_name'    => array( 'type' => 'string', 'description' => 'Ödeyecek kişinin (cari, bağışçı) adı soyadı; kişi kartı "ödeyecek kişi bu" diye geldiyse kartın adı' ),
+					'donor_phone'   => array( 'type' => 'string', 'description' => 'Ödeyecek kişinin (cari) WhatsApp numarası; kişi kartından geldiyse kartın numarası' ),
 					'donor_email'   => array( 'type' => 'string' ),
 					'type_id'       => array( 'type' => 'integer' ),
 					'option'        => array( 'type' => 'string', 'description' => 'Seçenek anahtarı (donation_options)' ),
 					'quantity'      => array( 'type' => 'integer' ),
 					'amount'        => array( 'type' => 'number', 'description' => 'Yalnız serbest tutarlı türde' ),
-					'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Kimin adına / sertifikada yazacak isimler, her isim bir öğe ve o isme düşen adet count ile; boşsa bağışçının adı' ),
+					'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Kimin adına / sertifikada yazacak isimler, her isim bir öğe ve o isme düşen adet count ile; boşsa bağışçının (ödeyecek kişi, cari) adı. Serbest metindir ("Peygamber Efendimiz", "Annem ve babam" olabilir); personel ayrıca söylemedikçe verme, numara ekleme.' ),
 					'replaces'      => array( 'type' => 'integer', 'description' => 'Personel az önce açılan bir bağışı düzeltiyorsa ("pardon 100 fidan olacak") o ödenmemiş bağışın no\'su: yeni kayıt açılınca eskisi iptal edilir.' ),
 					'separate'      => array( 'type' => 'boolean', 'description' => 'Yalnız aynı bağışçıya bilerek ikinci, ayrı ödemeli bir bağış açılıyorsa true (personel ayrı ayrı ödeme istedi ya da düzeltme değil yeni bir bağış).' ),
 					'method'        => array( 'type' => 'string', 'enum' => array( 'choose', 'card', 'havale', 'cash' ), 'description' => 'Ödeme yöntemi: cash (nakit, elden), card (kart linki), havale (IBAN), choose (söylenmediyse; ödeyen kişi seçer). Personel yazdıysa ver, söylemediyse sorma.' ),
@@ -257,6 +257,7 @@ function flxc_staff_tool_list( $f ) {
 					'proxy_taken'   => array( 'type' => 'boolean', 'description' => 'Vekâlet isteyen türde (kurban): personel bağışçıdan vekâleti aldı mı (telefonda, yüz yüze). Almadıysa false: kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider.' ),
 					'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban dua şablon anahtarı (nafile, adak, akika, sifa, sukur, custom…); boşsa seçenekten bulunur.' ),
 					'dua_text'      => array( 'type' => 'string', 'description' => 'Kişiye özel ya da revize edilmiş tam dua metni; boşsa şablon metni kullanılır.' ),
+					'refs'          => flxc_bot_refs_schema(),
 					'confirmed'     => array( 'type' => 'boolean' ),
 				),
 				array( 'donor_name', 'type_id', 'confirmed' )
@@ -363,6 +364,8 @@ function flxc_staff_prompt( $chat, array $state ) {
 	);
 	if ( in_array( 'staff_create_donation', $names, true ) ) {
 		$lines[] = '- "Ahmet Yılmaz adına 1 fidan" ya da "Mehmet adına kurban" gibi isteklerde staff_create_donation kullan: bağışçının adı soyadı ve telefon numarası alınır. Adet belirtilmemişse 1 adet varsay; "kaç kurban / kaç adet?" diye sorma (personel birden fazla isterse kendisi söyler veya özette düzeltir). Personel bir kişi (veya kişi kartı) ile bağış türünü verdiyse ek soru sormadan o kişiyi hem bağışçı/ödeyecek kişi hem de kimin adına (beneficiaries) kabul ederek hemen donation_options ile türü bulup staff_create_donation(confirmed=false) çağır; tam onay özetini (Kimin adına, Ödeyecek kişi isim/telefon, varsa Dua ve Vekâlet) sistem otomatik gönderir, sen tekrar yazmadan tek kısa cümleyle onay iste. Farklı kişi adına ya da farklı adet istenirse personel özette düzeltir. Ödeme: personel ödeyecek kişi + yöntem (nakit / kart / havale) + peşin ya da taksit sayısını (en çok 3) tek mesajda yazabilir; yazdıklarını method ve installments olarak ver, yazmadıklarını SORMA (yöntem: ödeyen seçer, taksit: peşin varsayılır, özette görünür). Yalnız "taksitli" deyip sayıyı vermediyse kaç taksit olduğunu sor. Nakitte ödeme linki / IBAN gitmez. İstenen tarih: personel bir tarih söylerse (ileri tarihli olabilir) target_date olarak ver; söylemediyse sorma, özette "belirtilmedi" görünür. Ödeme mesajlarını sistem gönderir; sonuçtaki note alanına göre kısa bilgi ver. Farklı isimler varsa yine TEK kayıt (quantity=adet, her isim beneficiaries\'te ayrı öğe, adedi count ile), tek ödeme. Ayrı ayrı ödeme açıkça istenmedikçe aynı bağışçıya birden çok kayıt açma. Personel az önce açılan bağışı düzeltirse ("pardon 100 olacak") yeni kaydı replaces=eski no ile aç, eskisi iptal olur. Sertifika olmayan türde "sertifika" deme. Onay gelince confirmed=true. Ödeme mesajlarını sistem ayrı gönderir; sen IBAN ya da link tekrarlamadan kısa sonuç yaz.';
+		// 1.72.0 (Ahmet): cari = ödeyecek kişi (bağışçı), referans = kayıtla ilgili diğer kişiler; kimin adına serbest metin.
+		$lines[] = '- Kişiler: "ödeyecek kişi" (cari) bağışçıdır: donor_name + donor_phone. Kişi kartı ile "ödeyecek kişi bu / cari bu / bağışçı bu" gelirse kartın adı ve numarası donor_name/donor_phone olur, kimin adına DEĞİL. Kişi kartı ya da ad + numara ile "bu da referans / referans olarak ekle / referansı bu" gelirse o kişiyi refs\'e ekle (ad + numara) ve özeti yeniden göster; "bunun adına mı kurban, iletişim kişisi mi?" diye SORMA. "Kimin adına" serbest metindir (ör. "Peygamber Efendimiz adına", "merhum babası adına"); personel ayrıca söylemedikçe beneficiaries verme, sistem ödeyecek kişinin adını yazar; numara ekleme. Personel kişi belirtmeden yalnız tür/adet yazarsa ("1 kurban nafile") bu bir cari içindir (kendisi için olduğunu açıkça söylemedikçe set_order kullanma): staff_create_donation(confirmed=false) ile özeti hazırla ve aynı kısa cümlede ödeyecek kişinin ad soyadını ve numarasını (ya da kişi kartını) iste.';
 		$lines[] = '- Kurban gibi vekâlet isteyen türde ek tur açmadan vekâlet sorusunu ("Bağışçıdan vekâleti aldınız mı?") doğrudan aynı onay özetinin altında sor: aldıysa proxy_taken=true; almadıysa ya da bilmiyorsa false (kayıt yine açılır, bağışçıya vekâlet sorusu WhatsApp\'tan gider, bağışçı kabul edince kaydedilir). Personel sonradan "X\'in vekâletini aldım" derse staff_proxy_taken.';
 		$lines[] = '- Bağışçıya linki yeniden göndermek için staff_payment_link.';
 		$lines[] = '- Sertifikalı türlerde ödenen bağışın sertifikaları bağışçıya ve sana (personele) sistemden kendiliğinden gider. Personel sertifikayı kendisine ya da bağışçıya yeniden göndermeni isterse staff_send_certificate: önce confirmed olmadan çağır, dönen numaraları yazıp onay iste, onaylarsa confirmed=true. "Böyle bir işlemim yok" deme.';
@@ -663,6 +666,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 					'beneficiaries' => ! empty( $a['beneficiaries'] ) ? (array) $a['beneficiaries'] : ( '' !== $donor ? array( array( 'name' => $donor, 'count' => max( 1, (int) ( $a['quantity'] ?? 1 ) ) ) ) : array() ),
 					'dua_key'       => (string) ( $a['dua_key'] ?? '' ),
 					'dua_text'      => (string) ( $a['dua_text'] ?? '' ),
+					'refs'          => (array) ( $a['refs'] ?? array() ),
 				)
 			);
 			if ( ! is_wp_error( $preview ) ) {
@@ -705,6 +709,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 			'beneficiaries' => ! empty( $a['beneficiaries'] ) ? (array) $a['beneficiaries'] : array( array( 'name' => $donor, 'count' => max( 1, (int) ( $a['quantity'] ?? 1 ) ) ) ),
 			'dua_key'       => (string) ( $a['dua_key'] ?? '' ),
 			'dua_text'      => (string) ( $a['dua_text'] ?? '' ),
+			'refs'          => (array) ( $a['refs'] ?? array() ),
 		)
 	);
 	if ( is_wp_error( $o ) ) {
@@ -789,6 +794,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 			'email'                => $email,
 			'beneficiaries'        => implode( "\n", $names ),
 			'beneficiary_contacts' => $contacts,
+			'ref_contacts'         => (array) ( $o['refs'] ?? array() ),
 			/* translators: %s: staff name */
 			'note'                 => sprintf( __( 'Created by staff member %s via the WhatsApp assistant.', 'flx-chat' ), $id['name'] ),
 			'user_id'              => (int) $id['user_id'],
