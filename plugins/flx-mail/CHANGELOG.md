@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.32.1
+- **Yeni ekleme akışı** (Ahmet): Tür → Sunucu ve hesap → QR. Kayıtlı sunucu varsa listeden seçilir (sunucu/anahtar adımı atlanır), "+ Yeni sunucu ekle" ile yenisi; instance adı ve isteğe bağlı numara aynı adımda, ek ayarlar kapalı bölümde. Tür kartlarında "Bağlı · N hat" rozeti. Numara girilirse QR'ın yanında eşleştirme kodu da çıkar. QR bağlanınca "Kurulum tamamlandı" bloğu (Test / Bitir).
+- QR penceresi otomatik açılınca yanlış konumda kalma düzeltildi.
+- **Tür seçimi adımı düzeltildi** (Ahmet): kartlar yine çerçeveli ve eşit boyda ızgarada (tema stilleri ezmesin diye sertleştirildi), WhatsApp ve SMS için gerçek ikonlar, açıklamalarda iç detay (docker-wordpress, Coolify) yok.
+- Bağlantı türü adları marka adı olarak sabit (Evolution API, Flux WPAPI, OpenWA, GOWA, WhatsApp Cloud API, Netgsm); Türkçe katalogdaki bozuk adlar ("Evolution Evrim API", "Flu Flux WPAPI", "Net Netgsm", "Cloud Bulut API") düzeltildi.
+
 ## 1.32.0
 - **Ortak sağlayıcı ayarları paneli** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA): bağlantının ⋯ menüsünde **Sağlayıcı ayarları**. Instance ayarları (çağrıyı reddet + mesaj, grupları yok say, hep çevrimiçi, mesajları okundu yap, durumları gör, tüm geçmişi eşitle), webhook (etkin, URL, olaya göre adres, medya base64, olay listesi + Hepsini işaretle / kaldır) ve **Geçmiş sohbetleri aktar** (Flux Chat kuruluysa). Sağlayıcının desteklemediği alan pasif ve "Bu sağlayıcıda desteklenmiyor" yazar.
 - OpenWA / GOWA için köprü 0.4.0 (docker-wordpress) gerekir; yoksa panel "bu sunucu instance ayarlarını açmıyor" der, webhook yine yönetilir.
