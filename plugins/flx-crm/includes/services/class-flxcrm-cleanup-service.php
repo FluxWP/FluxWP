@@ -81,7 +81,7 @@ final class FLXCRM_Cleanup_Service {
 		$ids   = self::candidate_ids();
 		$names = array();
 		foreach ( array_slice( $ids, 0, 8 ) as $id ) {
-			$row = FLXCRM_Contacts::get( $id );
+			$row = FLXCRM_Val::arr( FLXCRM_Contacts::get( $id ) );
 			if ( $row ) {
 				$name    = trim( FLXCRM_Val::str( $row['name'] ?? '' ) );
 				$phone   = FLXCRM_Val::str( $row['phone'] ?? '' );
