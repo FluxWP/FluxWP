@@ -384,6 +384,12 @@ function flxc_staff_prompt( $chat, array $state ) {
 		if ( $hl ) {
 			$lines[] = '- Bu sohbetteki tutamaçlar (satırlar sunucuda): ' . implode( '; ', $hl );
 		}
+		// 1.74.0: saved report recipes of this staff member (names only).
+		$sv = function_exists( 'flxc_sq_saved_names' ) ? flxc_sq_saved_names( $id, $state, ! empty( $id['test'] ) ) : array();
+		if ( $sv ) {
+			$lines[] = '- Personelin kayıtlı raporları (staff_report_send saved=ad): ' . implode( ', ', $sv );
+		}
+		$lines[] = '- Referans kişi (kayda eklenen, cari değil) sorularında referral süzgecini kullan; PDF istenirse format=pdf.';
 	}
 	// 1.36.1: earlier replies in this chat may say "not recognised as staff"; they no longer hold.
 	$lines[] = '- Bu sohbette daha önce "personel olarak tanınmıyor", "başkası adına bağış açamıyorum" gibi cevaplar verdiysen onlar artık geçersiz: kişi şimdi personel olarak tanındı' . ( ! empty( $id['linked'] ) ? ' (yönetici sohbeti panelden personele bağladı)' : '' ) . '. Yetkisini sorgulamak ya da rol/yetki kontrolü için ekibe devretme; doğrulama kodu isteme. Kişinin yarım kalan isteği varsa (ör. başkası adına bağış) kaldığın yerden personel araçlarıyla devam et: özeti göster, onay al.';
@@ -540,7 +546,7 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 		case 'staff_query':
 		case 'staff_file_read':
 		case 'staff_report_send':
-			return flxc_sq_tool( $name, $id, $a, $chat, $state, $ctx, $save );
+			return flxc_sq_tool( $name, $id, $a, $chat, $state, $ctx, $save, $sandbox );
 	}
 	$r = apply_filters( 'flxc_staff_tool', null, $name, $a, $id, $chat, $sandbox );
 	return null === $r ? array( 'ok' => false, 'error' => 'Bilinmeyen araç.' ) : $r;

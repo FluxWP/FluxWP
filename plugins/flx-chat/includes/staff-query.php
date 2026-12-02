@@ -10,6 +10,11 @@
  *  - F1, F2… spreadsheets the staff member sent (Excel / CSV; header + row count only),
  *  - T1, T2… report templates (text / Excel / CSV); "change the report" updates the same template.
  *
+ * 1.74.0: referral people (`ref_contacts`, 1.72.0) as a filter / column / match key; saved report recipes
+ * per staff member (query + template, re-run later with "send my weekly report"); PDF output (Flux
+ * Certificates' TCPDF); organization scope (`flxc_staff_org_data`: the data of everyone in the same Flux Roles
+ * organization).
+ *
  * Access is decided here, never by the model: a staff member sees only donations they referred; users
  * with `flx_reports_view` / `flx_bagis_view` (and admins) see all. `flxc_staff_query_scope_users` lets
  * a package widen "own" to a list of users (e.g. the same organization).
@@ -36,6 +41,31 @@ function flxc_sq_preview_n() {
 	return min( 10, max( 0, (int) flxc_setting( 'staff_query_preview' ) ) );
 }
 
+add_filter(
+	'flx_role_caps_supported',
+	static function ( $caps ) {
+		return array_merge( (array) $caps, array( 'flxc_staff_org_data' ) );
+	}
+);
+
+/** 1.74.0: users of the same Flux Roles organization (for `flxc_staff_org_data`). */
+add_filter(
+	'flxc_staff_query_scope_users',
+	static function ( $users, $id ) {
+		if ( ! function_exists( 'flxr_user_org' ) || ! flxc_staff_can( $id, 'flxc_staff_org_data' ) ) {
+			return $users;
+		}
+		$org = flxr_user_org( (int) $id['user_id'] );
+		if ( ! $org ) {
+			return $users;
+		}
+		$same = get_users( array( 'meta_key' => 'flx_org', 'meta_value' => (string) $org, 'fields' => 'ID', 'number' => 500 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		return array_values( array_unique( array_merge( (array) $users, array_map( 'intval', (array) $same ) ) ) );
+	},
+	10,
+	2
+);
+
 /**
  * Referrer user ids this staff member may see; null = everyone.
  *
@@ -45,6 +75,7 @@ function flxc_sq_scope_users( array $id ) {
 	if ( flxc_staff_can( $id, 'flx_reports_view' ) || flxc_staff_can( $id, 'flx_bagis_view' ) ) {
 		return null;
 	}
+	// staff filter ("Ayşe'nin kayıtları") is honoured inside this list only.
 	$users = apply_filters( 'flxc_staff_query_scope_users', array( (int) $id['user_id'] ), $id );
 	$users = array_values( array_filter( array_map( 'intval', (array) $users ) ) );
 	return $users ? $users : array( (int) $id['user_id'] );
@@ -65,6 +96,7 @@ function flxc_sq_fields( $source = 'donations' ) {
 		'currency'    => __( 'Currency', 'flx-chat' ),
 		'status'      => __( 'Payment', 'flx-chat' ),
 		'staff'       => __( 'Staff', 'flx-chat' ),
+		'referral'    => __( 'Referrer', 'flx-chat' ),
 		'target_date' => __( 'Requested date', 'flx-chat' ),
 	);
 	if ( 'shares' === $source ) {
@@ -89,7 +121,7 @@ function flxc_sq_fields( $source = 'donations' ) {
 
 /** Fields a result can be grouped by. */
 function flxc_sq_group_keys( $source ) {
-	$k = array( 'status', 'what', 'staff', 'month', 'day', 'donor' );
+	$k = array( 'status', 'what', 'staff', 'month', 'day', 'donor', 'referral' );
 	if ( 'shares' === $source ) {
 		$k = array_merge( $k, array( 'stage', 'place', 'beneficiary' ) );
 	}
@@ -119,7 +151,7 @@ function flxc_sq_spec( array $a ) {
 	if ( 'shares' === $src && in_array( $sg, array( 'pre', 'paid', 'approved', 'sent', 'delivered', 'closed', 'canceled', 'open' ), true ) ) {
 		$spec['stage'] = $sg;
 	}
-	foreach ( array( 'type', 'search', 'place', 'beneficiary', 'staff' ) as $k ) {
+	foreach ( array( 'type', 'search', 'place', 'beneficiary', 'staff', 'referral' ) as $k ) {
 		if ( isset( $a[ $k ] ) && '' !== trim( (string) $a[ $k ] ) ) {
 			$spec[ $k ] = mb_substr( sanitize_text_field( (string) $a[ $k ] ), 0, 80 );
 		}
@@ -151,7 +183,7 @@ function flxc_sq_spec( array $a ) {
 /** Short human text of a spec (shown to the model with the handle, ~1 line). */
 function flxc_sq_spec_text( array $s ) {
 	$p = array( $s['source'] );
-	foreach ( array( 'period', 'status', 'stage', 'type', 'type_id', 'search', 'place', 'beneficiary', 'staff', 'from', 'to', 'match_file', 'group_by' ) as $k ) {
+	foreach ( array( 'period', 'status', 'stage', 'type', 'type_id', 'search', 'place', 'beneficiary', 'staff', 'referral', 'from', 'to', 'match_file', 'group_by' ) as $k ) {
 		if ( isset( $s[ $k ] ) ) {
 			$p[] = $k . '=' . $s[ $k ];
 		}
@@ -195,16 +227,17 @@ function flxc_sq_rows( array $spec, array $id, $chat, array $state ) {
 	$where = array( '1=1' );
 	$prm   = array();
 	$users = flxc_sq_scope_users( $id );
+	if ( ! empty( $spec['staff'] ) ) {
+		$uids  = get_users( array( 'search' => '*' . $spec['staff'] . '*', 'search_columns' => array( 'display_name', 'user_login' ), 'fields' => 'ID', 'number' => 20 ) );
+		$uids  = array_map( 'intval', (array) $uids );
+		$users = null === $users ? $uids : array_values( array_intersect( $users, $uids ) );
+		if ( ! $users ) {
+			return array( 'rows' => array(), 'truncated' => false, 'unmatched' => array() );
+		}
+	}
 	if ( null !== $users ) {
 		$where[] = 'x.ref_user_id IN (' . implode( ',', array_fill( 0, count( $users ), '%d' ) ) . ')';
 		$prm     = array_merge( $prm, $users );
-	} elseif ( ! empty( $spec['staff'] ) ) {
-		$uids = get_users( array( 'search' => '*' . $spec['staff'] . '*', 'search_columns' => array( 'display_name', 'user_login' ), 'fields' => 'ID', 'number' => 20 ) );
-		$uids = array_map( 'intval', (array) $uids );
-		if ( ! $uids ) {
-			return array( 'rows' => array(), 'truncated' => false, 'unmatched' => array() );
-		}
-		$where[] = 'x.ref_user_id IN (' . implode( ',', $uids ) . ')';
 	}
 	list( $from, $to ) = flxc_staff_period( (string) ( $spec['period'] ?? 'all' ) );
 	$from = $spec['from'] ?? $from;
@@ -278,12 +311,15 @@ function flxc_sq_rows( array $spec, array $id, $chat, array $state ) {
 			$where[] = "i.status <> 'canceled' AND i.closed_at IS NULL";
 		}
 	}
+	if ( ! empty( $spec['referral'] ) ) {
+		$where[] = "x.meta LIKE '%ref_contacts%'"; // exact match in PHP below (names are JSON-escaped)
+	}
 	$max = flxc_sq_max_rows();
 	$w   = implode( ' AND ', $where );
 	if ( 'shares' === $src ) {
 		$i   = flxb_table( 'items' );
 		$sql = "SELECT i.id AS item_id, i.code, i.beneficiary_name, i.status AS item_status, i.closed_at, i.place_name, i.target_date, i.quantity AS iqty, i.amount AS iamount, i.currency AS icur, i.type_id AS itype, i.option_label AS ioption,
-			x.id, x.created_at, x.status, x.ref_user_id, x.type_id, x.option_label, x.quantity, d.id AS donor_id, d.name AS donor_name, d.phone AS donor_phone
+			x.id, x.created_at, x.status, x.ref_user_id, x.type_id, x.option_label, x.quantity, x.meta, d.id AS donor_id, d.name AS donor_name, d.phone AS donor_phone
 			FROM {$i} i JOIN {$x} x ON x.id = i.donation_id LEFT JOIN {$d} d ON d.id = x.donor_id WHERE {$w} ORDER BY x.created_at DESC, i.id ASC LIMIT " . ( $max + 1 );
 	} else {
 		$sql = "SELECT x.id, x.created_at, x.status, x.amount, x.currency, x.quantity, x.type_id, x.option_label, x.ref_user_id, x.meta, d.id AS donor_id, d.name AS donor_name, d.phone AS donor_phone
@@ -301,6 +337,23 @@ function flxc_sq_rows( array $spec, array $id, $chat, array $state ) {
 		},
 		$raw
 	);
+	if ( ! empty( $spec['referral'] ) ) {
+		$want = flxc_sq_tail( $spec['referral'] );
+		$want = '' !== $want ? 'p:' . $want : flxc_sq_name_key( $spec['referral'] );
+		$rows = array_values(
+			array_filter(
+				$rows,
+				static function ( $r ) use ( $want ) {
+					foreach ( $r['ref_keys'] as $k ) {
+						if ( 0 === strpos( $want, 'p:' ) ? $k === $want : ( 0 === strpos( $k, 'n:' ) && false !== strpos( $k, $want ) ) ) {
+							return true;
+						}
+					}
+					return false;
+				}
+			)
+		);
+	}
 	$unmatched = array();
 	$vals      = $spec['match'] ?? array();
 	if ( ! empty( $spec['match_file'] ) ) {
@@ -343,6 +396,26 @@ function flxc_sq_row( array $r, $src ) {
 		'staff'       => $users[ $uid ],
 		'target_date' => '',
 	);
+	$meta            = flxc_decode( (string) ( $r['meta'] ?? '' ) );
+	$row['referral'] = '';
+	$row['ref_keys'] = array();
+	foreach ( (array) ( $meta['ref_contacts'] ?? array() ) as $rc ) {
+		if ( ! is_array( $rc ) ) {
+			continue;
+		}
+		$rn  = (string) ( $rc['name'] ?? '' );
+		$rp  = (string) ( $rc['phone'] ?? '' );
+		$row['referral'] .= ( '' !== $row['referral'] ? ', ' : '' ) . trim( $rn . ( '' !== $rp ? ' (' . flxc_format_phone( $rp ) . ')' : '' ) );
+		if ( '' !== flxc_sq_tail( $rp ) ) {
+			$row['ref_keys'][] = 'p:' . flxc_sq_tail( $rp );
+		}
+		if ( '' !== $rn ) {
+			$row['ref_keys'][] = 'n:' . flxc_sq_name_key( $rn );
+		}
+	}
+	if ( ! empty( $meta['target_date'] ) ) {
+		$row['target_date'] = (string) $meta['target_date'];
+	}
 	if ( 'shares' === $src ) {
 		$row['no']          = (int) $r['id'];
 		$row['item']        = (int) $r['item_id'];
@@ -353,18 +426,13 @@ function flxc_sq_row( array $r, $src ) {
 		$row['amount']      = (float) $r['iamount'];
 		$row['currency']    = (string) $r['icur'];
 		$row['place']       = (string) $r['place_name'];
-		$row['target_date'] = (string) $r['target_date'];
+		$row['target_date'] = '' !== (string) $r['target_date'] ? (string) $r['target_date'] : $row['target_date'];
 		$row['stage_key']   = class_exists( 'FLXB_Track' )
 			? FLXB_Track::column_of( array( 'status' => $r['item_status'], 'closed_at' => $r['closed_at'] ), $paid )
 			: (string) $r['item_status'];
 		$row['stage']       = '' === $row['stage_key']
 			? __( 'Canceled', 'flx-chat' )
 			: ( class_exists( 'FLXB_Track' ) ? FLXB_Track::label( 'col_' . $row['stage_key'], (int) $r['itype'] ) : $row['stage_key'] );
-	} else {
-		$meta = flxc_decode( (string) ( $r['meta'] ?? '' ) );
-		if ( ! empty( $meta['target_date'] ) ) {
-			$row['target_date'] = (string) $meta['target_date'];
-		}
 	}
 	return $row;
 }
@@ -400,6 +468,7 @@ function flxc_sq_match( array $rows, array $vals, $not_in ) {
 		if ( isset( $r['beneficiary'] ) ) {
 			$keys[] = 'n:' . flxc_sq_name_key( $r['beneficiary'] );
 		}
+		$keys = array_merge( $keys, (array) ( $r['ref_keys'] ?? array() ) );
 		$m = false;
 		foreach ( $keys as $k ) {
 			if ( isset( $want[ $k ] ) ) {
@@ -486,6 +555,10 @@ function flxc_sq_group_of( array $r, $by ) {
 			return substr( flxc_sq_local( $r['date'] ), 0, 7 );
 		case 'day':
 			return substr( flxc_sq_local( $r['date'] ), 0, 10 );
+		case 'referral':
+			// Name only: group keys go to the model, phones do not.
+			$first = trim( (string) preg_replace( '/\s*\([^)]*\)/', '', (string) strtok( (string) ( $r['referral'] ?? '' ), ',' ) ) );
+			return '' !== $first ? $first : '—';
 	}
 	$v = (string) ( $r[ $by ] ?? '' );
 	return '' !== $v ? $v : '—';
@@ -744,12 +817,13 @@ function flxc_sq_tool_defs( $f ) {
 		'search'       => array( 'type' => 'string', 'description' => 'Bağışçı adı / telefon / kimin adına / kod / bağış no' ),
 		'beneficiary'  => array( 'type' => 'string', 'description' => 'Yalnız shares: kimin adına' ),
 		'place'        => array( 'type' => 'string', 'description' => 'Yalnız shares: uygulama yeri' ),
-		'staff'        => array( 'type' => 'string', 'description' => 'Personel adı (yalnız tüm veriyi gören yönetici)' ),
-		'match'        => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Mesajda verilen numaralar ya da adlar; bunlarla eşleşen kayıtlar (bağışçı ya da kimin adına).' ),
+		'staff'        => array( 'type' => 'string', 'description' => 'Personel adı (yönetici ya da kurum verisini gören personel)' ),
+		'referral'     => array( 'type' => 'string', 'description' => 'Referans kişi adı ya da numarası (kayda eklenen referans kişiler; cari değil)' ),
+		'match'        => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Mesajda verilen numaralar ya da adlar; bunlarla eşleşen kayıtlar (cari, kimin adına ya da referans kişi).' ),
 		'match_file'   => array( 'type' => 'string', 'description' => 'staff_file_read tutamacı (F1); dosyadaki numara/ad sütunuyla eşleştirir.' ),
 		'match_column' => array( 'type' => 'string', 'description' => 'Dosya sütun başlığı ya da harfi; boşsa telefon sütunu tahmin edilir.' ),
 		'not_in'       => array( 'type' => 'boolean', 'description' => 'true: listedekilerden kaydı OLMAYANLAR ("bu listede kim bağış yapmamış").' ),
-		'group_by'     => array( 'type' => 'string', 'enum' => array( 'status', 'what', 'staff', 'month', 'day', 'donor', 'stage', 'place', 'beneficiary' ) ),
+		'group_by'     => array( 'type' => 'string', 'enum' => array( 'status', 'what', 'staff', 'month', 'day', 'donor', 'referral', 'stage', 'place', 'beneficiary' ) ),
 	);
 	return array(
 		$f(
@@ -767,25 +841,28 @@ function flxc_sq_tool_defs( $f ) {
 		),
 		$f(
 			'staff_report_send',
-			'PERSONEL RAPORU: bir sonuç kümesini (R1) şablona göre SUNUCU doldurur ve personele doğrudan gönderir (metin mesajı, Excel ya da CSV). Veri sana dönmez; yalnız "gönderildi, N satır" döner, satırları tekrar yazma. Şablon T1, T2… adıyla saklanır; personel "telefonu çıkar", "tutara göre sırala", "Excel olsun" derse aynı template ile yalnız değişen alanları ver, rapor yeniden üretilir. Alanlar (sütun / {yer tutucu}): no, date, donor, phone, what, qty, amount, currency, status, staff, target_date; shares için beneficiary, code, stage, place; donors için donor, phone, count, paid_sum, pending_sum, last_date. Başlık/altlıkta {count} {units} {paid} {pending} {today} {title}.',
+			'PERSONEL RAPORU: bir sonuç kümesini (R1) şablona göre SUNUCU doldurur ve personele doğrudan gönderir (metin mesajı, Excel, CSV ya da PDF). Personel "bunu kaydet / her hafta bu raporu isteyeceğim" derse save_as=kısa ad: sorgu + şablon personelin kayıtlı raporu olur; sonra "haftalık raporum" deyince yalnız saved=ad ile çağır (sorgu bugüne göre yeniden çalışır, staff_query gerekmez). Silmek için forget=ad. Veri sana dönmez; yalnız "gönderildi, N satır" döner, satırları tekrar yazma. Şablon T1, T2… adıyla saklanır; personel "telefonu çıkar", "tutara göre sırala", "Excel olsun" derse aynı template ile yalnız değişen alanları ver, rapor yeniden üretilir. Alanlar (sütun / {yer tutucu}): no, date, donor, phone, what, qty, amount, currency, status, staff, referral, target_date; shares için beneficiary, code, stage, place; donors için donor, phone, count, paid_sum, pending_sum, last_date. Başlık/altlıkta {count} {units} {paid} {pending} {today} {title}.',
 			array(
 				'set'      => array( 'type' => 'string', 'description' => 'Sonuç kümesi (R1); boşsa şablonun son kümesi ya da en son sorgu' ),
 				'template' => array( 'type' => 'string', 'description' => 'Güncellenecek şablon (T1); boşsa yeni şablon' ),
-				'format'   => array( 'type' => 'string', 'enum' => array( 'text', 'xlsx', 'csv' ) ),
+				'format'   => array( 'type' => 'string', 'enum' => array( 'text', 'xlsx', 'csv', 'pdf' ) ),
+				'saved'    => array( 'type' => 'string', 'description' => 'Kayıtlı rapor adı: onun sorgusu + şablonu kullanılır' ),
+				'save_as'  => array( 'type' => 'string', 'description' => 'Bu sorgu + şablonu personelin kayıtlı raporu olarak bu adla sakla (aynı ad güncellenir)' ),
+				'forget'   => array( 'type' => 'string', 'description' => 'Bu adlı kayıtlı raporu sil (başka bir şey gönderilmez)' ),
 				'title'    => array( 'type' => 'string' ),
 				'columns'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Excel/CSV sütunları ve metin satırının varsayılanı' ),
 				'line'     => array( 'type' => 'string', 'description' => 'Metin: satır kalıbı, ör. "{no}. {donor} – {what} – {amount} ({status})"' ),
 				'header'   => array( 'type' => 'string', 'description' => 'Metin başı (yer tutucular olabilir)' ),
 				'footer'   => array( 'type' => 'string', 'description' => 'Metin sonu, ör. "Toplam {count} kayıt, ödenen {paid}"' ),
 				'sort'     => array( 'type' => 'string', 'description' => 'Sıralama alanı; "-amount" azalan' ),
-				'group_by' => array( 'type' => 'string', 'enum' => array( '', 'status', 'what', 'staff', 'month', 'day', 'donor', 'stage', 'place', 'beneficiary' ), 'description' => 'Metinde gruplu başlıklar + ara toplam' ),
+				'group_by' => array( 'type' => 'string', 'enum' => array( '', 'status', 'what', 'staff', 'month', 'day', 'donor', 'referral', 'stage', 'place', 'beneficiary' ), 'description' => 'Metinde gruplu başlıklar + ara toplam' ),
 				'limit'    => array( 'type' => 'integer', 'description' => 'En çok satır (0 = hepsi, ayar sınırı içinde)' ),
 			)
 		),
 	);
 }
 
-function flxc_sq_tool( $name, array $id, array $a, $chat, array &$state, array &$ctx, $save ) {
+function flxc_sq_tool( $name, array $id, array $a, $chat, array &$state, array &$ctx, $save, $sandbox = false ) {
 	if ( ! flxc_sq_on() ) {
 		return array( 'ok' => false, 'error' => 'Sorgu araçları kapalı.' );
 	}
@@ -795,7 +872,7 @@ function flxc_sq_tool( $name, array $id, array $a, $chat, array &$state, array &
 		case 'staff_file_read':
 			return flxc_sq_file_tool( $a, $chat, $state, $save );
 		case 'staff_report_send':
-			return flxc_sq_report_tool( $id, $a, $chat, $state, $ctx, $save );
+			return flxc_sq_report_tool( $id, $a, $chat, $state, $ctx, $save, $sandbox );
 	}
 	return array( 'ok' => false, 'error' => 'Bilinmeyen araç.' );
 }
@@ -850,6 +927,7 @@ function flxc_sq_query_tool( array $id, array $a, $chat, array &$state, $save ) 
 function flxc_sq_preview_row( array $r ) {
 	$o = array();
 	foreach ( array( 'no', 'donor', 'beneficiary', 'what', 'stage', 'place', 'count' ) as $k ) {
+		// referral is shown by name only (its phones stay on the server).
 		if ( isset( $r[ $k ] ) && '' !== (string) $r[ $k ] && 0 !== $r[ $k ] ) {
 			$o[ $k ] = $r[ $k ];
 		}
@@ -862,6 +940,9 @@ function flxc_sq_preview_row( array $r ) {
 	}
 	if ( '' !== (string) ( $r['phone'] ?? '' ) ) {
 		$o['phone'] = flxc_sq_mask( $r['phone'] );
+	}
+	if ( '' !== (string) ( $r['referral'] ?? '' ) ) {
+		$o['referral'] = trim( preg_replace( '/\s*\([^)]*\)/', '', (string) $r['referral'] ) );
 	}
 	return $o;
 }
@@ -913,7 +994,7 @@ function flxc_sq_file_tool( array $a, $chat, array &$state, $save ) {
 /** Template params from args, merged over an existing template. */
 function flxc_sq_template( array $a, array $old = array() ) {
 	$t = $old + array( 'format' => 'text', 'title' => '', 'columns' => array(), 'line' => '', 'header' => '', 'footer' => '', 'sort' => '', 'group_by' => '', 'limit' => 0 );
-	if ( isset( $a['format'] ) && in_array( $a['format'], array( 'text', 'xlsx', 'csv' ), true ) ) {
+	if ( isset( $a['format'] ) && in_array( $a['format'], array( 'text', 'xlsx', 'csv', 'pdf' ), true ) ) {
 		$t['format'] = $a['format'];
 	}
 	foreach ( array( 'title', 'header', 'footer', 'line' ) as $k ) {
@@ -1088,18 +1169,69 @@ function flxc_sq_xlsx( array $head, array $rows, $sheet = 'Rapor' ) {
 	return $bin;
 }
 
-function flxc_sq_report_tool( array $id, array $a, $chat, array &$state, array &$ctx, $save ) {
+/* ---------- Saved report recipes (per staff member) ---------- */
+
+/**
+ * Saved recipes of a staff member: key => [ name, spec, t, at ]. Test chat: kept in the sandbox state.
+ *
+ * @return array
+ */
+function flxc_sq_saved( array $id, array $state, $sandbox ) {
+	$all = $sandbox ? ( $state['sq_saved'] ?? array() ) : get_user_meta( (int) $id['user_id'], 'flxc_sq_saved', true );
+	return is_array( $all ) ? $all : array();
+}
+
+function flxc_sq_saved_put( array $id, array &$state, $sandbox, array $all ) {
+	$all = array_slice( $all, -20, null, true );
+	if ( $sandbox ) {
+		$state['sq_saved'] = $all;
+	} else {
+		update_user_meta( (int) $id['user_id'], 'flxc_sq_saved', $all );
+	}
+}
+
+/** Saved recipe names for the prompt (names only). */
+function flxc_sq_saved_names( array $id, array $state, $sandbox ) {
+	return array_values( wp_list_pluck( flxc_sq_saved( $id, $state, $sandbox ), 'name' ) );
+}
+
+function flxc_sq_report_tool( array $id, array $a, $chat, array &$state, array &$ctx, $save, $sandbox = false ) {
+	$saved = flxc_sq_saved( $id, $state, $sandbox );
+	if ( ! empty( $a['forget'] ) ) {
+		$k = flxc_sq_name_key( (string) $a['forget'] );
+		if ( ! isset( $saved[ $k ] ) ) {
+			return array( 'ok' => false, 'error' => 'Bu adla kayıtlı rapor yok. Kayıtlılar: ' . implode( ', ', wp_list_pluck( $saved, 'name' ) ) );
+		}
+		unset( $saved[ $k ] );
+		flxc_sq_saved_put( $id, $state, $sandbox, $saved );
+		$save( $state );
+		return array( 'ok' => true, 'note' => 'Kayıtlı rapor silindi.' );
+	}
+	$recipe = null;
+	if ( ! empty( $a['saved'] ) ) {
+		$recipe = $saved[ flxc_sq_name_key( (string) $a['saved'] ) ] ?? null;
+		if ( ! $recipe ) {
+			return array( 'ok' => false, 'error' => 'Bu adla kayıtlı rapor yok. Kayıtlılar: ' . implode( ', ', wp_list_pluck( $saved, 'name' ) ) );
+		}
+	}
 	$tname = ! empty( $a['template'] ) && preg_match( '/^T\d{1,3}$/', (string) $a['template'] ) ? (string) $a['template'] : '';
 	$old   = '' !== $tname ? flxc_sq_get( $state, 'T', $tname ) : null;
 	if ( '' !== $tname && ! $old ) {
 		return array( 'ok' => false, 'error' => $tname . ' yok; template vermeden yeni şablonla gönder.' );
 	}
-	$set = ! empty( $a['set'] ) ? (string) $a['set'] : (string) ( $old['set'] ?? flxc_sq_last( $state, 'R' ) );
-	$rs  = '' !== $set ? flxc_sq_get( $state, 'R', $set ) : null;
-	if ( ! $rs ) {
-		return array( 'ok' => false, 'error' => 'Sonuç kümesi yok; önce staff_query.' );
+	if ( $recipe && empty( $a['set'] ) ) {
+		// A saved recipe re-runs its own query today and becomes the current set again.
+		$spec = (array) $recipe['spec'];
+		$set  = flxc_sq_put( $state, 'R', array( 'spec' => $spec, 'label' => flxc_sq_spec_text( $spec ) . ' (' . $recipe['name'] . ')' ) );
+		$old  = $old ? $old : array( 't' => (array) $recipe['t'] );
+	} else {
+		$set = ! empty( $a['set'] ) ? (string) $a['set'] : (string) ( $old['set'] ?? flxc_sq_last( $state, 'R' ) );
+		$rs  = '' !== $set ? flxc_sq_get( $state, 'R', $set ) : null;
+		if ( ! $rs ) {
+			return array( 'ok' => false, 'error' => 'Sonuç kümesi yok; önce staff_query.' );
+		}
+		$spec = (array) $rs['spec'];
 	}
-	$spec = (array) $rs['spec'];
 	$res  = flxc_sq_rows( $spec, $id, $chat, $state );
 	if ( is_wp_error( $res ) ) {
 		return array( 'ok' => false, 'error' => $res->get_error_message() );
@@ -1119,6 +1251,9 @@ function flxc_sq_report_tool( array $id, array $a, $chat, array &$state, array &
 		'today'   => wp_date( 'j F Y' ),
 		'title'   => $t['title'],
 	);
+	if ( 'pdf' === $t['format'] && count( $rows ) > 2000 ) {
+		return array( 'ok' => false, 'error' => count( $rows ) . ' satır PDF için çok uzun (en çok 2000). format=xlsx ile gönder ya da limit ver.' );
+	}
 	if ( 'text' === $t['format'] && count( $rows ) > 300 ) {
 		return array( 'ok' => false, 'error' => count( $rows ) . ' satır mesajla gönderilemeyecek kadar uzun (en çok 300). format=xlsx ile gönder ya da limit ver; personele kısaca söyle.' );
 	}
@@ -1149,7 +1284,25 @@ function flxc_sq_report_tool( array $id, array $a, $chat, array &$state, array &
 			},
 			$rows
 		);
-		if ( 'xlsx' === $t['format'] ) {
+		if ( 'pdf' === $t['format'] ) {
+			$disp = array_map(
+				static function ( $r ) use ( $cols ) {
+					return array_map(
+						static function ( $c ) use ( $r ) {
+							return flxc_sq_cell( $r, $c );
+						},
+						$cols
+					);
+				},
+				$rows
+			);
+			$foot = '' !== $t['footer'] ? flxc_sq_fill( $t['footer'], array(), $vars ) : sprintf( /* translators: 1: count, 2: paid */ __( 'Total %1$d records · paid %2$s', 'flx-chat' ), $vars['count'], $vars['paid'] );
+			$bin  = flxc_sq_pdf( '' !== $t['title'] ? $t['title'] : __( 'Report', 'flx-chat' ), '' !== $t['header'] ? flxc_sq_fill( $t['header'], array(), $vars ) : '', $head, $disp, $foot );
+			if ( '' === $bin ) {
+				return array( 'ok' => false, 'error' => 'PDF üretilemedi (Flux PDF & Certificates kurulu değil). Excel ya da metin olarak gönder.' );
+			}
+			$mime = 'application/pdf';
+		} elseif ( 'xlsx' === $t['format'] ) {
 			$bin  = flxc_sq_xlsx( $head, $data, '' !== $t['title'] ? $t['title'] : __( 'Report', 'flx-chat' ) );
 			$mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 		} else {
@@ -1176,12 +1329,85 @@ function flxc_sq_report_tool( array $id, array $a, $chat, array &$state, array &
 	$fmt   = $t['format'];
 	$label = $fmt . ', ' . $set . ', ' . ( $cols ? implode( '/', 'text' === $fmt && '' !== $t['line'] ? array( $t['line'] ) : $cols ) : '' ) . ( '' !== $t['sort'] ? ', sort ' . $t['sort'] : '' ) . ( '' !== $t['group_by'] ? ', group ' . $t['group_by'] : '' );
 	$tname = flxc_sq_put( $state, 'T', array( 't' => $t, 'set' => $set, 'label' => '' !== $t['title'] ? $t['title'] . ' (' . $label . ')' : $label ), $tname );
+	$kept  = '';
+	if ( ! empty( $a['save_as'] ) ) {
+		$sname = mb_substr( sanitize_text_field( (string) $a['save_as'] ), 0, 60 );
+		$k     = flxc_sq_name_key( $sname );
+		if ( '' !== $k ) {
+			unset( $spec['match'], $spec['match_file'], $spec['match_col'] ); // a list from one chat is not part of a recipe
+			$saved[ $k ] = array( 'name' => $sname, 'spec' => $spec, 't' => $t, 'at' => time() );
+			flxc_sq_saved_put( $id, $state, $sandbox, $saved );
+			$kept = $sname;
+		}
+	}
 	$save( $state );
 	return array(
 		'ok'       => true,
 		'template' => $tname,
 		'rows'     => $tot['count'],
 		'format'   => $fmt,
+		'saved_as' => $kept,
 		'note'     => 'Rapor sistemden ayrı mesaj' . ( 'text' === $fmt ? 'lar' : ' (dosya)' ) . ' olarak gidiyor; satırları tekrar yazma, tek kısa cümle yaz. Düzeltme istenirse template=' . $tname . '.',
 	);
+}
+
+/**
+ * Table → PDF bytes with Flux PDF & Certificates' TCPDF and its Arimo font (Turkish letters). '' when missing.
+ *
+ * @param string[]   $head
+ * @param string[][] $rows
+ */
+function flxc_sq_pdf( $title, $intro, array $head, array $rows, $foot ) {
+	if ( ! function_exists( 'flxs_load_tcpdf' ) || ! function_exists( 'flxs_font_file' ) || ! function_exists( 'flxs_upload_dir' ) ) {
+		return '';
+	}
+	try {
+		flxs_load_tcpdf();
+		$dir = flxs_upload_dir()['dir'] . '/fonts/';
+		if ( ! is_dir( $dir ) ) {
+			wp_mkdir_p( $dir );
+		}
+		$font = TCPDF_FONTS::addTTFfont( flxs_font_file( 'arimo' ), 'TrueTypeUnicode', '', 32, $dir );
+		$bold = TCPDF_FONTS::addTTFfont( flxs_font_file( 'arimo-bold' ), 'TrueTypeUnicode', '', 32, $dir );
+		if ( ! $font ) {
+			return '';
+		}
+		$pdf = new TCPDF( count( $head ) > 5 ? 'L' : 'P', 'mm', 'A4', true, 'UTF-8', false );
+		$pdf->setPrintHeader( false );
+		$pdf->setPrintFooter( false );
+		$pdf->SetMargins( 12, 12, 12 );
+		$pdf->SetAutoPageBreak( true, 12 );
+		$pdf->SetTitle( $title );
+		$pdf->SetCreator( 'Flux Chat' );
+		$pdf->AddFont( $font, '', $dir . $font . '.php' );
+		// Bold text (headings, <th>, <b>) uses the same family with the B style.
+		$pdf->AddFont( $font, 'B', $dir . ( $bold ? $bold : $font ) . '.php' );
+		$pdf->AddFont( $font, 'I', $dir . $font . '.php' );
+		$pdf->AddFont( $font, 'BI', $dir . ( $bold ? $bold : $font ) . '.php' );
+		$pdf->AddPage();
+		$e    = static function ( $v ) {
+			return esc_html( (string) $v );
+		};
+		$html = '<h2>' . $e( $title ) . '</h2>';
+		$html .= '' !== trim( (string) $intro ) ? '<p>' . nl2br( $e( $intro ) ) . '</p>' : '';
+		$html .= '<p style="color:#666;font-size:8pt;">' . $e( wp_date( 'j F Y H:i' ) ) . '</p>';
+		$html .= '<table cellpadding="3" border="0.2" style="font-size:8pt;"><thead><tr style="background-color:#eeeeee;">';
+		foreach ( $head as $h ) {
+			$html .= '<th><b>' . $e( $h ) . '</b></th>';
+		}
+		$html .= '</tr></thead><tbody>';
+		foreach ( $rows as $i => $r ) {
+			$html .= '<tr' . ( $i % 2 ? ' style="background-color:#f7f7f7;"' : '' ) . '>';
+			foreach ( $r as $v ) {
+				$html .= '<td>' . $e( $v ) . '</td>';
+			}
+			$html .= '</tr>';
+		}
+		$html .= '</tbody></table><p><b>' . $e( $foot ) . '</b></p>';
+		$pdf->SetFont( $font, '', 9 );
+		$pdf->writeHTML( $html, true, false, true, false, '' );
+		return (string) $pdf->Output( '', 'S' );
+	} catch ( \Throwable $ex ) {
+		return '';
+	}
 }

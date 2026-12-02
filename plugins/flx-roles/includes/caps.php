@@ -164,6 +164,7 @@ function flxr_catalog() {
 			'caps'   => array(
 				'flxc_use'         => array( 'label' => __( 'Uses WhatsApp chats', 'flx-roles' ) ),
 				'flxc_staff_tools' => array( 'label' => __( 'Uses staff tools in the WhatsApp assistant according to their role (if their number is on their profile)', 'flx-roles' ), 'new' => true ),
+				'flxc_staff_org_data' => array( 'label' => __( 'In the WhatsApp assistant, queries and reports the records of everyone in their organization (not only their own)', 'flx-roles' ), 'new' => true ),
 				'flxc_manage'      => array( 'label' => __( 'Manages the Call Center (AI assistant, settings)', 'flx-roles' ), 'warn' => true ),
 			),
 		),

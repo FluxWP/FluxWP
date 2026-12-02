@@ -3673,5 +3673,6 @@ return array(
   'Reference' => 'Referans',
   'Payer and reference from contact cards' => 'Kişi kartından ödeyecek kişi ve referans',
   '"On behalf of" is free text' => '"Kimin adına" serbest metin',
+  'Referrer' => 'Referans',
  ),
 );
