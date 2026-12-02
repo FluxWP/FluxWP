@@ -1429,7 +1429,9 @@ type FlxAiSettings {
   Default model, used when a plugin names none. Empty picks one from the saved keys.
   """
   model: String!
-  """Default height of visuals in px; 0 makes the image as tall as its content."""
+  """
+  Default height of visuals in px; 0 makes the image as tall as its content.
+  """
   renderHeight: Int!
   """Pixel density of visuals (1–3); 2 gives sharp images on phones."""
   renderScale: Int!
@@ -1437,7 +1439,9 @@ type FlxAiSettings {
   renderUrl: String!
   """Gotenberg user name (basic authentication)."""
   renderUser: String!
-  """Default width of visuals in CSS px (240–2400); text wraps at this width."""
+  """
+  Default width of visuals in CSS px (240–2400); text wraps at this width.
+  """
   renderWidth: Int!
   """Allow the virtual shell tool on the workspace files."""
   shellOn: Boolean!
@@ -1447,7 +1451,9 @@ type FlxAiSettings {
   thinking: Boolean!
   """Model that names chats; empty uses the chat model."""
   titleModel: String!
-  """Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none."""
+  """
+  Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none.
+  """
   utilitiesUrl: String!
   """Allow the tool that reads public web pages."""
   webFetchOn: Boolean!
@@ -1555,7 +1561,9 @@ input FlxAiSettingsUpdateInput {
   Default model, used when a plugin names none. Empty picks one from the saved keys.
   """
   model: String
-  """Default height of visuals in px; 0 makes the image as tall as its content."""
+  """
+  Default height of visuals in px; 0 makes the image as tall as its content.
+  """
   renderHeight: Int
   """Pixel density of visuals (1–3); 2 gives sharp images on phones."""
   renderScale: Int
@@ -1563,7 +1571,9 @@ input FlxAiSettingsUpdateInput {
   renderUrl: String
   """Gotenberg user name (basic authentication)."""
   renderUser: String
-  """Default width of visuals in CSS px (240–2400); text wraps at this width."""
+  """
+  Default width of visuals in CSS px (240–2400); text wraps at this width.
+  """
   renderWidth: Int
   """API keys to write or remove; keys you leave out stay as they are."""
   secrets: [FlxAiSecretInput!]
@@ -1575,7 +1585,9 @@ input FlxAiSettingsUpdateInput {
   thinking: Boolean
   """Model that names chats; empty uses the chat model."""
   titleModel: String
-  """Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none."""
+  """
+  Flux Utilities address (HTML to PNG and PDF without a browser); used before Gotenberg. Empty for none.
+  """
   utilitiesUrl: String
   """Allow the tool that reads public web pages."""
   webFetchOn: Boolean
