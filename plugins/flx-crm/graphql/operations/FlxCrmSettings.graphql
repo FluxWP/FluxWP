@@ -1,6 +1,5 @@
 query FlxCrmSettings {
   flxCrmSettings {
-    chatEvents
     aiTools
     aiWrite
     aiDestructive

@@ -1891,5 +1891,8 @@ return array(
   'Add every account on the server here and keep them in sync' => 'Sunucudaki tüm hesapları buraya ekle ve eşit tut',
   'New numbers opened on the server appear here by themselves. Turn it off if this server is shared with other sites.' => 'Sunucuda açılan yeni numaralar buraya kendiliğinden gelir. Sunucu başka sitelerle paylaşılıyorsa kapatın.',
   'Server test passed. Accounts added from the server: %d.' => 'Sunucu testi geçti. Sunucudan eklenen hesap: %d.',
+  'CRM contacts' => 'CRM kişileri',
+  'Off by default. When on, people who write to this number become Flux CRM contacts. Leave it off for test or personal phones: contacts still appear in CRM from donations, certificates, forms and the assistant. Messages are never copied to CRM.' => 'Varsayılan kapalı. Açıkken bu numaraya yazan kişiler Flux CRM kişisi olur. Test ve kişisel telefonlarda kapalı bırakın: kişiler yine bağış, sertifika, form ve asistan kaydından CRM\'de görünür. Mesajlar hiçbir durumda CRM\'e kopyalanmaz.',
+  'Import contacts to CRM' => 'Kişileri CRM\'e aktar',
  ),
 );

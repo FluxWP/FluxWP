@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.31.0
+- **WhatsApp bağlantısında "Kişileri CRM'e aktar" anahtarı** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA, Cloud API): varsayılan KAPALI. Kapalıyken bu numaraya yazan ve rehberdeki kişiler Flux CRM'e kişi olarak girmez; CRM kişileri bağıştan, sertifikadan, formdan ve asistan kaydından oluşur. Test ya da kişisel telefon bağlanınca rehberi CRM'e akmaz. Okuyan: `flxi_wa_crm_import( $connection_id )` (Flux Chat 1.79.0, Flux CRM 0.14.0).
+
 ## 1.29.0
 - **WhatsApp'ta instance adı artık zorunlu değil** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA): bağlantı yalnız adres + genel API anahtarıyla eklenir. Kaydederken sunucu ve anahtar denenir; çalışmıyorsa kaydedilmez ve hata yazılır.
 - **Sunucudaki hesaplar kendiliğinden gelir**: kayıttan sonra sunucudaki tüm hesaplar (instance) bağlantı olarak eklenir, hesabı olmayan bağlantıya ilk boştaki hesap bağlanır. Bağlantılar açılınca (10 dk'da bir) ve saatte bir yeniden eşitlenir: sunucuda yeni açılan numara listeye gelir, sunucudan silinen "Sunucuda yok" görünür. Elle silinen bağlantı geri eklenmez. Sunucu başka sitelerle paylaşılıyorsa bağlantıdaki "Sunucudaki tüm hesapları ekle" kapatılır.

@@ -190,5 +190,18 @@
  "Person": "Kişi",
  "Event": "Etkinlik",
  "Site": "Site",
- "WhatsApp and SMS do not go out in the quiet hours of the Flux Mail connection (21:00–09:00 by default); a message planned then waits for the next allowed hour.": "WhatsApp ve SMS, Flux Mail bağlantısının sessiz saatlerinde (varsayılan 21:00–09:00) gitmez; o saate planlanan mesaj izin verilen ilk saati bekler."
+ "WhatsApp and SMS do not go out in the quiet hours of the Flux Mail connection (21:00–09:00 by default); a message planned then waits for the next allowed hour.": "WhatsApp ve SMS, Flux Mail bağlantısının sessiz saatlerinde (varsayılan 21:00–09:00) gitmez; o saate planlanan mesaj izin verilen ilk saati bekler.",
+ "WhatsApp chats become contacts only for connections with \"Import contacts to CRM\" switched on (Flux Mail › Connections, off by default). Chat messages are never copied here: a contact card reads them from Flux Chat by phone number.": "WhatsApp sohbetleri yalnız \"Kişileri CRM'e aktar\" açık bağlantılarda kişi olur (Flux Mail › Bağlantılar, varsayılan kapalı). Sohbet mesajları buraya kopyalanmaz: kişi kartı mesajları telefon numarasına göre Flux Chat'ten okur.",
+ "WhatsApp clean-up": "WhatsApp temizliği",
+ "Removes what the old WhatsApp sync left here: contacts whose only trace is a WhatsApp chat (no donation, certificate, order, form, site account, tag, note or consent) and chat messages copied to timelines. Messages in Flux Chat are not touched.": "Eski WhatsApp senkronunun burada bıraktıklarını siler: tek izi WhatsApp sohbeti olan kişiler (bağış, sertifika, sipariş, form, site hesabı, etiket, not ya da izin yok) ve zaman tüneline kopyalanmış sohbet mesajları. Flux Chat'teki mesajlara dokunulmaz.",
+ "Nothing to clean up.": "Temizlenecek bir şey yok.",
+ "Contacts that exist only because of a WhatsApp chat": "Yalnız WhatsApp sohbeti yüzünden var olan kişiler",
+ "Chat messages copied to timelines": "Zaman tüneline kopyalanmış sohbet mesajları",
+ "Review and delete…": "İncele ve sil…",
+ "Delete WhatsApp leftovers": "WhatsApp kalıntılarını sil",
+ "Delete %s contacts": "%s kişiyi sil",
+ "Delete %s copied messages from timelines": "Zaman tünelindeki %s kopya mesajı sil",
+ "This cannot be undone. Chats and messages in Flux Chat stay. Contacts with donations, certificates, orders or forms are never deleted.": "Bu geri alınamaz. Flux Chat'teki sohbet ve mesajlar kalır. Bağışı, sertifikası, siparişi ya da formu olan kişiler asla silinmez.",
+ "Cleaning up: %1$s contacts, %2$s messages removed": "Temizleniyor: %1$s kişi, %2$s mesaj silindi",
+ "Clean-up done: %1$s contacts and %2$s timeline messages removed.": "Temizlik bitti: %1$s kişi ve %2$s zaman tüneli mesajı silindi."
 }

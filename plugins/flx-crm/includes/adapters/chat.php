@@ -1,7 +1,9 @@
 <?php
 /**
- * Flux Chat (WhatsApp) → kişi + mesaj olayları. Sohbetin kendisi Flux Chat'te kalır.
- * Her gelen/giden mesaj zaman tünelinde ayrı satır (metnin başı, medya türü). Gruplar atlanır.
+ * Flux Chat (WhatsApp) → kişi. Kişi yalnız "Kişileri CRM'e aktar" açık bağlantıdan açılır (Flux Mail › Bağlantılar,
+ * varsayılan kapalı); bağış, sertifika, form ya da asistan kaydından gelen kişiler zaten kendi kaynağından oluşur.
+ * Mesajlar CRM'e kopyalanmaz: kişi kartındaki "WhatsApp messages" bölümü numaraya göre Flux Chat'ten okur
+ * (includes/chat-messages.php). Gruplar atlanır.
  *
  * @package FLX_CRM
  */
@@ -25,25 +27,30 @@ final class FLXCRM_Adapter_Chat {
 			return;
 		}
 		add_action( 'flxc_chat_created', array( __CLASS__, 'on_chat' ), 20, 1 );
-		add_action( 'flxc_message_received', array( __CLASS__, 'on_in' ), 20, 2 );
-		add_action( 'flxc_message_sent', array( __CLASS__, 'on_out' ), 20, 2 );
 	}
 
 	private static function is_group( $chat ) {
 		return '@g.us' === substr( (string) ( $chat['jid'] ?? '' ), -5 );
 	}
 
-	/** Sohbet satırından kişi. */
+	/** Bu sohbetin bağlantısı kişileri CRM'e aktarıyor mu? (Varsayılan: hayır.) */
+	public static function import_on( $chat ) {
+		$conn = (string) ( ( (array) $chat )['conn'] ?? '' );
+		$on   = '' !== $conn && function_exists( 'flxc_conn_crm_import' ) && flxc_conn_crm_import( $conn );
+		return (bool) apply_filters( 'flxcrm_chat_import', $on, $conn, (array) $chat );
+	}
+
+	/** Sohbet satırından kişi. Yalnız aktarım açıksa oluşturulur; kapalıyken var olan kişi bulunur. */
 	public static function contact_for( $chat, $create = true ) {
 		$chat = (array) $chat;
 		if ( self::is_group( $chat ) || empty( $chat['id'] ) ) {
 			return 0;
 		}
-		$phone = flxcrm_phone( $chat['phone'] ?? '' );
-		$link  = array( self::KEY, 'chat:' . (int) $chat['id'] );
+		$phone  = flxcrm_phone( $chat['phone'] ?? '' );
+		$link   = array( self::KEY, 'chat:' . (int) $chat['id'] );
+		$create = $create && self::import_on( $chat );
 		if ( ! $create ) {
-			$id = FLXCRM_Contacts::find( array( 'link' => $link, 'phone' => $phone ) );
-			return $id;
+			return FLXCRM_Contacts::find( array( 'link' => $link, 'phone' => $phone ) );
 		}
 		$name = '' !== trim( (string) ( $chat['name'] ?? '' ) ) ? $chat['name'] : ( $chat['push_name'] ?? '' );
 		$role = (string) flxcrm_setting( 'role_chat' );
@@ -61,6 +68,9 @@ final class FLXCRM_Adapter_Chat {
 
 	public static function on_chat( $row ) {
 		try {
+			if ( ! self::import_on( $row ) ) {
+				return;
+			}
 			$cid = self::contact_for( $row );
 			if ( $cid ) {
 				FLXCRM_Events::add(
@@ -80,89 +90,28 @@ final class FLXCRM_Adapter_Chat {
 		}
 	}
 
-	public static function on_in( $msg_id, $chat ) {
-		self::message( $msg_id, $chat );
-	}
-
-	public static function on_out( $msg_id, $chat ) {
-		self::message( $msg_id, $chat );
-	}
-
-	/** Mesaj satırının zamanı (ts ms ya da s; yoksa created_at). */
-	private static function msg_at( array $m ) {
-		$ts = (int) ( $m['ts'] ?? 0 );
-		if ( $ts > 0 ) {
-			return gmdate( 'Y-m-d H:i:s', $ts > 9999999999 ? (int) ( $ts / 1000 ) : $ts );
-		}
-		return ! empty( $m['created_at'] ) ? get_gmt_from_date( $m['created_at'] ) : flxcrm_now();
-	}
-
-	/** Tek mesajı olay olarak yazar (uniq chat:msg:ID). */
-	private static function message( $msg_id, $chat, $cid = 0 ) {
-		if ( ! flxcrm_setting( 'chat_events' ) || ! function_exists( 'flxc_get_message' ) ) {
-			return;
-		}
-		try {
-			$chat = (array) $chat;
-			$m    = is_array( $msg_id ) ? $msg_id : flxc_get_message( (int) $msg_id );
-			if ( ! $m || self::is_group( $chat ) ) {
-				return;
-			}
-			$cid = $cid ? $cid : self::contact_for( $chat, 'in' === $m['direction'] );
-			if ( ! $cid ) {
-				return;
-			}
-			$out  = 'in' !== $m['direction'];
-			$text = trim( wp_strip_all_tags( (string) $m['body'] ) );
-			if ( '' === $text ) {
-				$text = '' !== (string) $m['media_name'] ? (string) $m['media_name'] : '[' . sanitize_key( (string) $m['type'] ) . ']';
-			}
-			FLXCRM_Events::add(
-				$cid,
-				$out ? 'message_out' : 'message_in',
-				array(
-					'source'  => self::KEY,
-					'uniq'    => 'chat:msg:' . (int) $m['id'],
-					'title'   => $out ? __( 'WhatsApp reply', 'flx-crm' ) : __( 'WhatsApp message', 'flx-crm' ),
-					'url'     => 'admin.php?page=flx-chat&chat=' . (int) $chat['id'],
-					'user_id' => $out ? (int) $m['user_id'] : 0,
-					'at'      => self::msg_at( $m ),
-					'data'    => array( 'body' => mb_substr( $text, 0, 600 ), 'kind' => (string) $m['type'], 'by' => (string) $m['source'] ),
-				)
-			);
-		} catch ( \Throwable $e ) {
-			error_log( 'flx-crm chat: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-		}
-	}
-
-	/** Geçmiş mesajlar (sohbetlerden sonra; 500'lük parçalar). */
-	public static function backfill_messages( $page, $per ) {
-		global $wpdb;
-		$per   = $per * 5;
-		$m     = flxc_table( 'messages' );
-		$c     = flxc_table( 'chats' );
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m" ); // phpcs:ignore WordPress.DB
-		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT m.*, c.jid AS c_jid, c.phone AS c_phone, c.name AS c_name FROM $m m INNER JOIN $c c ON c.id = m.chat_id WHERE c.jid NOT LIKE %s ORDER BY m.id LIMIT %d OFFSET %d", '%@g.us', $per, ( $page - 1 ) * $per ), ARRAY_A ); // phpcs:ignore WordPress.DB
-		$cache = array();
-		foreach ( $rows as $r ) {
-			$chat_id = (int) $r['chat_id'];
-			if ( ! isset( $cache[ $chat_id ] ) ) {
-				$chat              = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $c WHERE id = %d", $chat_id ), ARRAY_A ); // phpcs:ignore WordPress.DB
-				$cache[ $chat_id ] = $chat ? array( $chat, self::contact_for( $chat, false ) ) : array( null, 0 );
-			}
-			if ( $cache[ $chat_id ][1] ) {
-				self::message( $r, $cache[ $chat_id ][0], $cache[ $chat_id ][1] );
+	/** Aktarımı açık bağlantıların kimlikleri (geçmiş içe alma için). */
+	private static function import_conns() {
+		$out = array();
+		foreach ( function_exists( 'flxc_connections' ) ? array_keys( flxc_connections() ) : array() as $id ) {
+			if ( self::import_on( array( 'conn' => (string) $id ) ) ) {
+				$out[] = (string) $id;
 			}
 		}
-		return array( 'done' => count( $rows ) < $per, 'scanned' => min( $total, $page * $per ), 'total' => $total );
+		return $out;
 	}
 
-	/** Geçmiş sohbetler: kişi kartı ve "sohbet açıldı". Mesajlar backfill_messages ile. */
+	/** Geçmiş sohbetler: yalnız aktarımı açık bağlantılar; kişi kartı ve "sohbet açıldı". */
 	public static function backfill( $page, $per ) {
 		global $wpdb;
+		$conns = self::import_conns();
+		if ( ! $conns ) {
+			return array( 'done' => true, 'scanned' => 0, 'total' => 0 );
+		}
 		$t     = flxc_table( 'chats' );
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t WHERE jid NOT LIKE '%@g.us'" ); // phpcs:ignore WordPress.DB
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE jid NOT LIKE %s ORDER BY id LIMIT %d OFFSET %d", '%@g.us', $per, ( $page - 1 ) * $per ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		$in    = implode( ',', array_fill( 0, count( $conns ), '%s' ) );
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE jid NOT LIKE %s AND conn IN ($in)", array_merge( array( '%@g.us' ), $conns ) ) ); // phpcs:ignore WordPress.DB
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE jid NOT LIKE %s AND conn IN ($in) ORDER BY id LIMIT %d OFFSET %d", array_merge( array( '%@g.us' ), $conns, array( $per, ( $page - 1 ) * $per ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 		foreach ( (array) $rows as $r ) {
 			self::on_chat( $r );
 		}

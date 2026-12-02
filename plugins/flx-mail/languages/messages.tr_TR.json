@@ -1011,6 +1011,9 @@
     "Hourly limit reached": "Saatlik sınıra ulaşıldı",
     "Daily limit reached": "Günlük sınıra ulaşıldı",
     "Bulk WhatsApp paused: %s": "Toplu WhatsApp durdu: %s",
-    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "Art arda birkaç mesaj gitmediği için toplu gönderim 30 dakika durduruldu. Numaranın bağlı olduğunu kontrol edin; kuyruk kendiliğinden devam eder."
+    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "Art arda birkaç mesaj gitmediği için toplu gönderim 30 dakika durduruldu. Numaranın bağlı olduğunu kontrol edin; kuyruk kendiliğinden devam eder.",
+    "CRM contacts": "CRM kişileri",
+    "Off by default. When on, people who write to this number become Flux CRM contacts. Leave it off for test or personal phones: contacts still appear in CRM from donations, certificates, forms and the assistant. Messages are never copied to CRM.": "Varsayılan kapalı. Açıkken bu numaraya yazan kişiler Flux CRM kişisi olur. Test ve kişisel telefonlarda kapalı bırakın: kişiler yine bağış, sertifika, form ve asistan kaydından CRM'de görünür. Mesajlar hiçbir durumda CRM'e kopyalanmaz.",
+    "Import contacts to CRM": "Kişileri CRM'e aktar"
   }
 }

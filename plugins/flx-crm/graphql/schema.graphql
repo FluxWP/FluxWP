@@ -665,6 +665,52 @@ type FlxCrmAiTool {
   title: String!
 }
 
+"""What the WhatsApp clean-up would remove from CRM."""
+type FlxCrmChatCleanup {
+  """Contacts that exist only because of a WhatsApp chat."""
+  contacts: Int!
+  """Copied WhatsApp messages on contact timelines."""
+  messageEvents: Int!
+  """A few of those contacts, for the preview."""
+  names: [String!]!
+}
+
+"""One batch of the WhatsApp clean-up."""
+type FlxCrmChatCleanupResult {
+  """Contacts deleted in this batch."""
+  contactsDeleted: Int!
+  """Timeline messages deleted in this batch."""
+  eventsDeleted: Int!
+  """Above zero: ask again to continue."""
+  left: Int!
+}
+
+"""Input for the flxCrmChatCleanupRun mutation."""
+input FlxCrmChatCleanupRunInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Delete the contacts that exist only because of a WhatsApp chat."""
+  contacts: Boolean
+  """Delete the copied chat messages from timelines."""
+  messageEvents: Boolean
+}
+
+"""The payload for the flxCrmChatCleanupRun mutation."""
+type FlxCrmChatCleanupRunPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What this batch removed."""
+  result: FlxCrmChatCleanupResult
+}
+
 """A key with its name in the user&#039;s language."""
 type FlxCrmChoice {
   """Key."""
@@ -897,8 +943,6 @@ type FlxCrmSettings {
   aiWrite: Boolean!
   """Reporting currency set here; empty = the store currency."""
   baseCurrency: String
-  """Chat messages appear on the timeline."""
-  chatEvents: Boolean!
   """Reporting currency in use."""
   currency: String!
   """Churn risk at which a contact counts as at risk (10–100)."""
@@ -925,8 +969,6 @@ input FlxCrmSettingsSaveInput {
   aiWrite: Boolean
   """Reporting currency (3 letters); empty = the store currency."""
   baseCurrency: String
-  """Chat messages appear on the timeline."""
-  chatEvents: Boolean
   """
   This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
@@ -2310,6 +2352,13 @@ extend type RootMutation {
     input: FlxContactUpdateInput!
   ): FlxContactUpdatePayload
   """
+  Deletes one batch of the WhatsApp clean-up. Chat messages in Flux Chat stay. Ask again while left is above zero.
+  """
+  flxCrmChatCleanupRun(
+    """Input for the flxCrmChatCleanupRun mutation"""
+    input: FlxCrmChatCleanupRunInput!
+  ): FlxCrmChatCleanupRunPayload
+  """
   Recalculates the value scores and churn risk. Call again until done is true.
   """
   flxCrmScoreRun(
@@ -2422,6 +2471,10 @@ extend type RootQuery {
     """Entries (1–50, default 15)."""
     limit: Int
   ): [FlxCrmAiLogEntry!]!
+  """
+  Preview of the WhatsApp clean-up: contacts that exist only because of a WhatsApp chat and copied chat messages. Deletes nothing.
+  """
+  flxCrmChatCleanup: FlxCrmChatCleanup!
   """
   Vocabulary the CRM screens share: roles, value segments, timeline types, sources.
   """

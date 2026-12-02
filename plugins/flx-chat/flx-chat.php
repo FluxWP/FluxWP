@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Chat
  * Description:       WhatsApp (Evolution API) çağrı merkezi: gelen ve giden mesajları canlı görün, yeni sohbet başlatın, hazır cevaplar, etiketler, atama, dahili notlar, otomatik yanıtlar; sohbetten bağış (Flux Donate) ve sertifika (Flux Certificates) kaydı, dekont eşleştirme. OpenRouter ile yapay zekâ cevap önerisi ve otomatik bağış asistanı.
- * Version:           1.78.0
+ * Version:           1.79.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXC_VERSION', '1.78.0' );
+define( 'FLXC_VERSION', '1.79.0' );
 define( 'FLXC_SYNC_OVERLAP_MS', 3000 ); // flxChatUpdates looks back this far (late-written rows).
 define( 'FLXC_DB_VERSION', '11' );
 define( 'FLXC_FILE', __FILE__ );
@@ -43,6 +43,7 @@ require_once FLXC_DIR . 'includes/automation.php';
 require_once FLXC_DIR . 'includes/rest.php';
 require_once FLXC_DIR . 'includes/webhook.php';
 require_once FLXC_DIR . 'includes/line-health.php'; // 1.78.0: kopma/QR/çıkış olayları, kendiliğinden yeniden başlatma, uyarı
+require_once FLXC_DIR . 'includes/crm-section.php'; // 1.79.0: CRM kişi kartında WhatsApp mesajları, bağlantı başına CRM aktarımı
 require_once FLXC_DIR . 'includes/integrations.php';
 require_once FLXC_DIR . 'includes/link-preview.php';
 require_once FLXC_DIR . 'includes/ai.php';
