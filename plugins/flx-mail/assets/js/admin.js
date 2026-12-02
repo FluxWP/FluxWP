@@ -1233,18 +1233,19 @@
 				clearTimeout( wtimer );
 				return;
 			}
-			wSteps.hidden = !! r.pairing;
+			// QR her zaman varsayılan; eşleştirme kodu yalnız "Kodla bağlan" ile numara girilince gelir.
 			wPair.hidden = false;
 			wMsg.className = 'flxi-wa__state';
-			wMsg.textContent = r.pairing ? W.pairHint : W.scan;
-			if ( r.qr && ! r.pairing ) {
+			wImg.hidden = ! r.qr;
+			if ( r.qr ) {
 				wImg.src = r.qr;
-				wImg.hidden = false;
 			}
+			wSteps.hidden = ! r.qr;
+			wMsg.textContent = r.qr ? W.scan : ( r.pairing ? W.pairHint : W.wait );
+			wCode.hidden = ! r.pairing;
 			if ( r.pairing ) {
 				wCode.textContent = r.pairing.replace( /^(.{4})(.{4})$/, '$1-$2' );
-				wCode.hidden = false;
-				wImg.hidden = true;
+				wPair.open = true;
 			}
 		};
 		var fail = function ( e ) {
@@ -1365,7 +1366,7 @@
 			} ).catch( fail );
 		};
 		$( '[data-wa-create]', wd ).addEventListener( 'click', function () {
-			var nm = $( '[data-wa-newname]', wd ), num = $( '[data-wa-newnumber]', wd );
+			var nm = $( '[data-wa-newname]', wd ), num = $( '[data-wa-newnumber]', wd ) || { value: '' };
 			if ( nm.value && ! nm.checkValidity() ) {
 				nm.reportValidity();
 				return;
@@ -1383,7 +1384,6 @@
 			wPair.open = false;
 			wPick.hidden = true;
 			$( '[data-wa-newname]', wd ).value = '';
-			$( '[data-wa-newnumber]', wd ).value = '';
 			wMsg.className = 'flxi-wa__state';
 			wMsg.textContent = W.wait;
 			if ( wd.showModal ) {
@@ -1426,6 +1426,51 @@
 			open( auto, ab.getAttribute( 'data-wa-name' ), ab.hasAttribute( 'data-wa-pick' ) );
 		}
 	}
+
+	// Ekleme formu: önce sunucu adresi + API anahtarı denenir; geçince kaydedilip hesap adımına gidilir.
+	$$( 'form[data-wa-formtest]' ).forEach( function ( form ) {
+		var box = $( '[data-wa-testbox]', form ), btn = $( '[data-wa-go]', form ), passed = false;
+		var url = $( '[name="cfg[base_url]"]', form ), key = $( '[name="cfg[api_key]"]', form );
+		var say = function ( text, ok ) {
+			box.hidden = ! text;
+			box.textContent = text || '';
+			box.className = 'flxi-testbox' + ( ok === true ? ' is-ok' : ( ok === false ? ' is-err' : '' ) );
+		};
+		[ url, key ].forEach( function ( el ) {
+			if ( el ) {
+				el.addEventListener( 'input', function () {
+					passed = false;
+					say( '' );
+				} );
+			}
+		} );
+		form.addEventListener( 'submit', function ( e ) {
+			if ( ! url || ! key || passed ) {
+				return;
+			}
+			e.preventDefault();
+			if ( ! form.reportValidity() ) {
+				return;
+			}
+			btn.disabled = true;
+			say( W.testing );
+			api( 'wa-server-test', { base_url: url.value, api_key: key.value, id: +form.getAttribute( 'data-wa-formtest' ) || 0 } ).then( function ( r ) {
+				if ( ! r.ok ) {
+					say( r.error || W.unreach, false );
+					btn.disabled = false;
+					return;
+				}
+				passed = true;
+				say( fmt( W.testOk, r.accounts || 0 ).replace( '%d', r.accounts || 0 ), true );
+				setTimeout( function () {
+					form.submit();
+				}, 700 );
+			} ).catch( function ( er ) {
+				say( er.message, false );
+				btn.disabled = false;
+			} );
+		} );
+	} );
 
 	var waAct = function ( attr, path, confirmText ) {
 		$$( '[' + attr + ']' ).forEach( function ( b ) {

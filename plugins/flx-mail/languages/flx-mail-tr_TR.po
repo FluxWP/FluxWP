@@ -3133,3 +3133,54 @@ msgstr "Sunucuda açılan yeni numaralar buraya kendiliğinden gelir. Sunucu ba�
 
 msgid "Server test passed. Accounts added from the server: %d."
 msgstr "Sunucu testi geçti. Sunucudan eklenen hesap: %d."
+
+msgid "Each row is one line. Press \"Connect\" to link a WhatsApp number or see its status."
+msgstr "Her satır bir hattır. WhatsApp numarasını bağlamak ya da durumunu görmek için \"Bağlan\"a basın."
+
+msgid "Add connection"
+msgstr "Bağlantı ekle"
+
+msgid "No connections yet"
+msgstr "Henüz bağlantı yok"
+
+msgid "Add a WhatsApp server or an SMS account to start sending."
+msgstr "Göndermeye başlamak için bir WhatsApp sunucusu ya da SMS hesabı ekleyin."
+
+msgid "Add account on this server"
+msgstr "Bu sunucuya hesap ekle"
+
+msgid "Server and key"
+msgstr "Sunucu ve anahtar"
+
+msgid "Account"
+msgstr "Hesap"
+
+msgid "Connection name"
+msgstr "Bağlantı adı"
+
+msgid "Same server: %s. The address and API key are not asked again; the next step picks or creates the account."
+msgstr "Aynı sunucu: %s. Adres ve API anahtarı yeniden sorulmaz; sonraki adımda hesap seçilir ya da oluşturulur."
+
+msgid "Advanced settings"
+msgstr "Gelişmiş ayarlar"
+
+msgid "Continue"
+msgstr "Devam"
+
+msgid "Test and save"
+msgstr "Test et ve kaydet"
+
+msgid "Test and continue"
+msgstr "Test et ve devam et"
+
+msgid "Enter the server address and API key."
+msgstr "Sunucu adresini ve API anahtarını girin."
+
+msgid "Link with a code instead (phone number)"
+msgstr "Kodla bağlan (telefon numarası)"
+
+msgid "Testing the server…"
+msgstr "Sunucu deneniyor…"
+
+msgid "Server and key work. Accounts on the server: %d."
+msgstr "Sunucu ve anahtar çalışıyor. Sunucudaki hesap sayısı: %d."

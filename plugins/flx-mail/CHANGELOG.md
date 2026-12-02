@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.30.0
+- **Bağlantılar ekranı yenilendi** (Ahmet): tek "+ Bağlantı ekle" düğmesi; sihirbaz önce türü sorar, sonra yalnız gerekli alanları gösterir (gelişmiş ayarlar katlanır). Sunucu türlerinde (Evolution, Flux WPAPI, OpenWA, GOWA) önce sunucu adı + adres + API anahtarı girilir, "Test ve devam" sunucuyu kaydetmeden dener, geçince kaydedip hesap adımına (QR / sunucudaki hesap) götürür.
+- Liste sadeleşti: WhatsApp numaraları sunucuya göre gruplanır ("Bu sunucuya hesap ekle" aynı adres + anahtarı yeniden sormaz), satırda durum rozeti + tek ana düğme (Bağlan / Test), diğer her şey ⋯ menüsünde (Düzenle dahil).
+- **QR varsayılan**: bağlanırken her zaman QR gösterilir; eşleştirme kodu yalnız "Kodla bağlan" bölümünde numara girilince gelir ve QR'ı gizlemez. "Yeni hesap" formundan numara alanı kaldırıldı.
+- REST: `POST /flxi/v1/wa-server-test` (kaydetmeden sunucu + anahtar denemesi).
+
 ## 1.29.0
 - **WhatsApp'ta instance adı artık zorunlu değil** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA): bağlantı yalnız adres + genel API anahtarıyla eklenir. Kaydederken sunucu ve anahtar denenir; çalışmıyorsa kaydedilmez ve hata yazılır.
 - **Sunucudaki hesaplar kendiliğinden gelir**: kayıttan sonra sunucudaki tüm hesaplar (instance) bağlantı olarak eklenir, hesabı olmayan bağlantıya ilk boştaki hesap bağlanır. Bağlantılar açılınca (10 dk'da bir) ve saatte bir yeniden eşitlenir: sunucuda yeni açılan numara listeye gelir, sunucudan silinen "Sunucuda yok" görünür. Elle silinen bağlantı geri eklenmez. Sunucu başka sitelerle paylaşılıyorsa bağlantıdaki "Sunucudaki tüm hesapları ekle" kapatılır.

@@ -454,6 +454,31 @@ function flxi_wa_delete_remote( $id ) {
 
 /* ---------------- REST ---------------- */
 
+/**
+ * Sunucu adresi + API anahtarını kaydetmeden dener. Anahtar boşsa ve id verildiyse kayıtlı anahtar kullanılır.
+ *
+ * @param WP_REST_Request $r İstek: type, base_url, api_key, id.
+ * @return array{ok:bool,error?:string,accounts?:int}
+ */
+function flxi_wa_server_test( WP_REST_Request $r ) {
+	$prev = (int) $r['id'] ? flxi_get_connection( (int) $r['id'] ) : null;
+	$conf = array(
+		'base_url' => esc_url_raw( trim( (string) $r['base_url'] ) ),
+		'api_key'  => '' !== trim( (string) $r['api_key'] ) ? trim( (string) $r['api_key'] ) : (string) ( $prev['config']['api_key'] ?? '' ),
+		'instance' => '',
+	);
+	if ( ! $conf['base_url'] || ! $conf['api_key'] ) {
+		return array( 'ok' => false, 'error' => __( 'Enter the server address and API key.', 'flx-mail' ) );
+	}
+	$ok = flxi_evolution_check_server( $conf );
+	if ( is_wp_error( $ok ) ) {
+		return array( 'ok' => false, 'error' => $ok->get_error_message() );
+	}
+	$list = flxi_evolution_request( $conf, '/instance/fetchInstances', null, 'GET' );
+	return array( 'ok' => true, 'accounts' => ( $list['ok'] && is_array( $list['json'] ) ) ? count( $list['json'] ) : 0 );
+}
+
+
 add_action(
 	'rest_api_init',
 	function () {
@@ -461,6 +486,8 @@ add_action(
 			return flxi_can_manage();
 		};
 		$ns   = 'flxi/v1';
+		// Sunucu adresi + API anahtarı denemesi (kaydetmeden): ekleme sihirbazının "Test et" adımı.
+		register_rest_route( $ns, '/wa-server-test', array( 'methods' => 'POST', 'callback' => 'flxi_wa_server_test', 'permission_callback' => $perm ) );
 		$id   = '/wa/(?P<id>\d+)';
 		register_rest_route( $ns, $id . '/state', array( 'methods' => 'GET', 'callback' => function ( WP_REST_Request $r ) {
 			return flxi_wa_state( (int) $r['id'], ! empty( $r['fresh'] ) );
