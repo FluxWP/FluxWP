@@ -640,7 +640,7 @@ function flxc_staff_edit_record( array $id, array $a, $chat, array &$state, arra
 		if ( '' !== $name && class_exists( 'FLXB_Track' ) && FLXB_Track::edit( (int) $it['id'], $name, (string) $it['beneficiary_phone'] ) ) {
 			++$done;
 		}
-		if ( ( '' !== $key || '' !== $text ) && flxqb_set_item_dua( (int) $it['id'], '' !== $key ? $key : 'custom', $text ) ) {
+		if ( ( '' !== $key || '' !== $text ) && is_callable( 'flxqb_set_item_dua' ) && call_user_func( 'flxqb_set_item_dua', (int) $it['id'], '' !== $key ? $key : 'custom', $text ) ) {
 			++$done;
 		}
 	}
