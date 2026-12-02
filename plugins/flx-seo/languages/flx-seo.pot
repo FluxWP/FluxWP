@@ -82,6 +82,30 @@ msgstr ""
 msgid "Pages answer Accept: text/markdown with a Markdown version of the main content; far fewer tokens than HTML."
 msgstr ""
 
+msgid "Hide user names"
+msgstr ""
+
+msgid "Visitors who are not logged in get no REST user list, ?author=N answers 404 and the user sitemap is dropped. The editor and the admin keep working."
+msgstr ""
+
+msgid "Turn off XML-RPC"
+msgstr ""
+
+msgid "xmlrpc.php answers 403 and pingbacks stop. Do not turn on if you use Jetpack or an old WordPress mobile app."
+msgstr ""
+
+msgid "Hide version traces"
+msgstr ""
+
+msgid "Removes the X-Powered-By header and the generator tag, and deletes readme.html (again after each WordPress update)."
+msgstr ""
+
+msgid "Turn on Permissions-Policy"
+msgstr ""
+
+msgid "Permissions-Policy: camera=(), microphone=(), geolocation=(). Do not turn on if a page of yours uses the camera, microphone or location."
+msgstr ""
+
 msgid "Turn on IndexNow"
 msgstr ""
 
@@ -157,13 +181,171 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+msgid "%1$d day left (%2$s), %3$s"
+msgid_plural "%1$d days left (%2$s), %3$s"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Connection (TLS)"
+msgstr ""
+
+msgid "HTTP headers"
+msgstr ""
+
+msgid "Exposed files"
+msgstr ""
+
+msgid "WordPress surface"
+msgstr ""
+
+msgid "DNS and email"
+msgstr ""
+
+msgid "Home page"
+msgstr ""
+
+msgid "Certificate"
+msgstr ""
+
+msgid "Old TLS 1.0"
+msgstr ""
+
+msgid "Old TLS 1.1"
+msgstr ""
+
+msgid "http → https"
+msgstr ""
+
+msgid "Clickjacking protection"
+msgstr ""
+
+msgid "Cookies"
+msgstr ""
+
+msgid "User list (REST)"
+msgstr ""
+
+msgid "Author scan (?author=1)"
+msgstr ""
+
+msgid "Install screen"
+msgstr ""
+
+msgid "GraphQL schema query"
+msgstr ""
+
+msgid "GraphQL user list"
+msgstr ""
+
+msgid "The live check needs a public domain; this site runs on a local address."
+msgstr ""
+
+msgid "No answer."
+msgstr ""
+
+msgid "No answer over HTTPS."
+msgstr ""
+
+msgid "The certificate could not be read."
+msgstr ""
+
+msgid "Expired on %1$s (%2$s)."
+msgstr ""
+
+msgid "Not trusted or issued for another name (%s)."
+msgstr ""
+
+msgid "Accepted; turn it off on the server."
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Port 80 does not answer."
+msgstr ""
+
+msgid "Missing"
+msgstr ""
+
+msgid "No X-Frame-Options or frame-ancestors"
+msgstr ""
+
+msgid "Missing (not required)"
+msgstr ""
+
+msgid "Version is visible: %s"
+msgstr ""
+
+msgid "Cookie without the Secure flag: %s"
+msgstr ""
+
+msgid "OPEN TO EVERYONE"
+msgstr ""
+
+msgid "Directory listing is on"
+msgstr ""
+
+msgid "User names are readable (e.g. %s)"
+msgstr ""
+
+msgid "Redirects to the user name: %s"
+msgstr ""
+
+msgid "Does not redirect"
+msgstr ""
+
+msgid "Open (password guessing and pingback path)"
+msgstr ""
+
+msgid "Open at the default address"
+msgstr ""
+
+msgid "INSTALL SCREEN IS OPEN: anyone can take over the site"
+msgstr ""
+
+msgid "Reveals the WordPress version"
+msgstr ""
+
+msgid "Schema query is open without login"
+msgstr ""
+
+msgid "Closed or not present"
+msgstr ""
+
+msgid "Returns user names without login"
+msgstr ""
+
+msgid "Does not return"
+msgstr ""
+
+msgid "%s: missing; anyone can send email in this name"
+msgstr ""
+
+msgid "loose"
+msgstr ""
+
+msgid "monitoring only (p=none)"
+msgstr ""
+
+msgid "selector %s"
+msgstr ""
+
+msgid "not found under the common selectors (the selector name may differ)"
+msgstr ""
+
+msgid "Missing (optional)"
+msgstr ""
+
+msgid "No MX: the domain receives no email. If it sends none either, publish \"v=spf1 -all\" and DMARC p=reject; if the site sends email in this name, SPF and DKIM are required."
+msgstr ""
+
+msgid "No MX (the domain receives no email)"
+msgstr ""
+
 msgid "Daily"
 msgstr ""
 
 msgid "Weekly"
-msgstr ""
-
-msgid "Off"
 msgstr ""
 
 msgid "Monday"
@@ -266,6 +448,9 @@ msgid "SEO"
 msgstr ""
 
 msgid "Agentic browsing"
+msgstr ""
+
+msgid "Security"
 msgstr ""
 
 msgid "Theme / preset"
@@ -703,6 +888,141 @@ msgstr ""
 msgid "The page must start with <!DOCTYPE html> and have <meta charset=\"UTF-8\"> in the first lines."
 msgstr ""
 
+msgid "Site does not answer over HTTPS"
+msgstr ""
+
+msgid "The domain did not answer on port 443 from outside. Check the DNS record, the server and the certificate."
+msgstr ""
+
+msgid "TLS certificate expires soon or is not valid"
+msgstr ""
+
+msgid "Renew the certificate in the hosting panel (Let's Encrypt renews itself every 60–90 days; if it did not, the DNS record or the renewal job is broken). A certificate for another name or an untrusted issuer makes browsers show a warning page."
+msgstr ""
+
+msgid "Old TLS 1.0 / 1.1 is accepted"
+msgstr ""
+
+msgid "Allow only TLS 1.2 and 1.3 in the server or CDN settings (Hostinger and Cloudflare: \"Minimum TLS version 1.2\")."
+msgstr ""
+
+msgid "http:// does not redirect to https://"
+msgstr ""
+
+msgid "Turn on \"Force HTTPS\" in the hosting panel or add a 301 redirect from http to https on the server."
+msgstr ""
+
+msgid "No Referrer-Policy header"
+msgstr ""
+
+msgid "Referrer-Policy: strict-origin-when-cross-origin keeps full page addresses from leaking to other sites. Flux SEO sends it on WordPress sites; on other servers add it to the web server or CDN."
+msgstr ""
+
+msgid "No Permissions-Policy header"
+msgstr ""
+
+msgid "Permissions-Policy turns off camera, microphone and location for the page and for embedded third-party content. Flux SEO can send it; turn it off if a page of yours uses the camera, microphone or location."
+msgstr ""
+
+msgid "Server or PHP version is visible in the headers"
+msgstr ""
+
+msgid "X-Powered-By: PHP/8.x and version-bearing Server headers help attackers pick an exploit. Flux SEO removes X-Powered-By; turn off expose_php in php.ini or the hosting panel for the rest."
+msgstr ""
+
+msgid "Cookie without the Secure flag"
+msgstr ""
+
+msgid "Cookies set over HTTPS should carry Secure (and HttpOnly where scripts do not need them). Find the plugin or server rule that sets the cookie."
+msgstr ""
+
+msgid "A sensitive file is open to everyone"
+msgstr ""
+
+msgid "Delete the file from the web root right away (or block it on the server) and change every password, key and token it contains: database password, salts, API keys."
+msgstr ""
+
+msgid "Turn off \"Options Indexes\" on the server (.htaccess: Options -Indexes) or put an empty index.php in the folder."
+msgstr ""
+
+msgid "User names can be read from the REST API"
+msgstr ""
+
+msgid "/wp-json/wp/v2/users lists user names to anyone; they are half of a login. Flux SEO can hide the list from visitors who are not logged in (the editor keeps working)."
+msgstr ""
+
+msgid "User names leak through ?author=N"
+msgstr ""
+
+msgid "/?author=1 redirects to /author/<user name>/. Flux SEO can answer 404 to these requests for visitors who are not logged in and drop the user sitemap."
+msgstr ""
+
+msgid "xmlrpc.php is open"
+msgstr ""
+
+msgid "XML-RPC lets attackers try many passwords in one request and is a pingback path. FluxWP does not need it; Flux SEO can turn it off. Keep it on only if you use Jetpack or an old mobile app."
+msgstr ""
+
+msgid "Login page is at the default address"
+msgstr ""
+
+msgid "Bots try passwords on /wp-login.php all day. Set your own login address in Flux Speed › Login; /wp-login.php then answers 404."
+msgstr ""
+
+msgid "WordPress install screen is open"
+msgstr ""
+
+msgid "Anyone who opens /wp-admin/install.php can install the site with their own admin account. Finish the install right away or block the address; it usually means the database is empty or not connected."
+msgstr ""
+
+msgid "readme.html reveals the WordPress version"
+msgstr ""
+
+msgid "Flux SEO can delete readme.html and delete it again after each WordPress update."
+msgstr ""
+
+msgid "GraphQL schema is open without login"
+msgstr ""
+
+msgid "Introspection shows every type and field to anyone. Turn off public introspection in Flux GraphQL settings unless a public client needs it."
+msgstr ""
+
+msgid "GraphQL returns user names without login"
+msgstr ""
+
+msgid "The users query should not list accounts to visitors who are not logged in. Check the Flux GraphQL / WPGraphQL public access settings."
+msgstr ""
+
+msgid "SPF record missing or loose"
+msgstr ""
+
+msgid "Without SPF anyone can send email in your domain's name. Add the TXT record your mail provider gives (e.g. \"v=spf1 include:… ~all\") at the domain root; never use +all or ?all."
+msgstr ""
+
+msgid "DMARC is missing or only monitors"
+msgstr ""
+
+msgid "Add a TXT record at _dmarc.<domain>: start with \"v=DMARC1; p=none; rua=mailto:…\", and once the reports are clean move to p=quarantine, then p=reject. p=none does not stop forged email."
+msgstr ""
+
+msgid "No DKIM record found"
+msgstr ""
+
+msgid "Turn on DKIM signing in your mail provider and add the TXT/CNAME record it gives under <selector>._domainkey.<domain>. If you use an unusual selector name, ignore this."
+msgstr ""
+
+msgid "No CAA record"
+msgstr ""
+
+msgid "Optional: a CAA record (e.g. 0 issue \"letsencrypt.org\") says which authorities may issue certificates for the domain."
+msgstr ""
+
+msgid "Domain neither receives nor protects email"
+msgstr ""
+
+msgid "A domain that sends no email should publish \"v=spf1 -all\" and DMARC p=reject so nobody can send email in its name. If the site sends email (forms, receipts), SPF and DKIM are required."
+msgstr ""
+
 msgid "No llms.txt"
 msgstr ""
 
@@ -904,9 +1224,6 @@ msgstr ""
 msgid "PHP %1$s is patched against %2$s."
 msgstr ""
 
-msgid "Security"
-msgstr ""
-
 msgid "PHP security patch"
 msgstr ""
 
@@ -986,6 +1303,9 @@ msgid "On-site audit of the page; needs no key."
 msgstr ""
 
 msgid "One PageSpeed Insights measurement (strategy required)."
+msgstr ""
+
+msgid "Live security check of this site, seen from outside (TLS, headers, exposed files, user-name leaks, email DNS)."
 msgstr ""
 
 msgid "What started a saved audit report."
@@ -1138,6 +1458,42 @@ msgstr ""
 msgid "HTTP status the page answered with."
 msgstr ""
 
+msgid "Result of one live security check line."
+msgstr ""
+
+msgid "One line of the live security check."
+msgstr ""
+
+msgid "Check id (cert, xmlrpc, path:/.env …)."
+msgstr ""
+
+msgid "Group key (tls, headers, files, wp, dns)."
+msgstr ""
+
+msgid "Group name."
+msgstr ""
+
+msgid "Result."
+msgstr ""
+
+msgid "What was seen."
+msgstr ""
+
+msgid "Live security check of this site."
+msgstr ""
+
+msgid "Domain."
+msgstr ""
+
+msgid "How long the check took (ms)."
+msgstr ""
+
+msgid "Why the domain could not be checked; empty when it was."
+msgstr ""
+
+msgid "Lines."
+msgstr ""
+
 msgid "The current site audit report: scores, agent readiness and recommendations by priority."
 msgstr ""
 
@@ -1160,6 +1516,9 @@ msgid "The MCP server is on."
 msgstr ""
 
 msgid "Address of /llms.txt."
+msgstr ""
+
+msgid "Last live security check of this site; null before the first."
 msgstr ""
 
 msgid "Agent readiness checks the site passes."

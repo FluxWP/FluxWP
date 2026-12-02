@@ -40,6 +40,7 @@ function flxseo_audit_categories() {
 		'best-practices' => __( 'Best practices', 'flx-seo' ),
 		'seo'            => __( 'SEO', 'flx-seo' ),
 		'agentic'        => __( 'Agentic browsing', 'flx-seo' ),
+		'security'       => __( 'Security', 'flx-seo' ),
 	);
 }
 
@@ -144,6 +145,31 @@ function flxseo_audit_catalog() {
 		'trusted-types-xss'            => array( 'best-practices', __( 'Trusted Types not set', 'flx-seo' ), __( 'Advanced protection against DOM-based XSS. Most WordPress plugins are not compatible yet; try it with Report-Only only on custom-theme sites with few plugins.', 'flx-seo' ), 'server' ),
 		'x-content-type-options'       => array( 'best-practices', __( 'No X-Content-Type-Options header', 'flx-seo' ), __( 'X-Content-Type-Options: nosniff. Flux SEO sends it by default; the server or a cache plugin may be removing it.', 'flx-seo' ), 'server' ),
 		'doctype'                      => array( 'best-practices', __( 'HTML doctype or charset missing', 'flx-seo' ), __( 'The page must start with <!DOCTYPE html> and have <meta charset="UTF-8"> in the first lines.', 'flx-seo' ), 'theme' ),
+
+		/* Canlı güvenlik kontrolü (includes/denetim-canli.php): dışarıdan görünen ayarlar, bu site ve eklenen alan adları */
+		'live-unreachable'             => array( 'security', __( 'Site does not answer over HTTPS', 'flx-seo' ), __( 'The domain did not answer on port 443 from outside. Check the DNS record, the server and the certificate.', 'flx-seo' ), 'server' ),
+		'live-cert'                    => array( 'security', __( 'TLS certificate expires soon or is not valid', 'flx-seo' ), __( 'Renew the certificate in the hosting panel (Let\'s Encrypt renews itself every 60–90 days; if it did not, the DNS record or the renewal job is broken). A certificate for another name or an untrusted issuer makes browsers show a warning page.', 'flx-seo' ), 'server' ),
+		'live-old-tls'                 => array( 'security', __( 'Old TLS 1.0 / 1.1 is accepted', 'flx-seo' ), __( 'Allow only TLS 1.2 and 1.3 in the server or CDN settings (Hostinger and Cloudflare: "Minimum TLS version 1.2").', 'flx-seo' ), 'server' ),
+		'live-http-redirect'           => array( 'security', __( 'http:// does not redirect to https://', 'flx-seo' ), __( 'Turn on "Force HTTPS" in the hosting panel or add a 301 redirect from http to https on the server.', 'flx-seo' ), 'server' ),
+		'referrer-policy'              => array( 'security', __( 'No Referrer-Policy header', 'flx-seo' ), __( 'Referrer-Policy: strict-origin-when-cross-origin keeps full page addresses from leaking to other sites. Flux SEO sends it on WordPress sites; on other servers add it to the web server or CDN.', 'flx-seo' ), 'server' ),
+		'permissions-policy'           => array( 'security', __( 'No Permissions-Policy header', 'flx-seo' ), __( 'Permissions-Policy turns off camera, microphone and location for the page and for embedded third-party content. Flux SEO can send it; turn it off if a page of yours uses the camera, microphone or location.', 'flx-seo' ), 'flx-seo', array(), 'flxseo_permissions' ),
+		'live-version-header'          => array( 'security', __( 'Server or PHP version is visible in the headers', 'flx-seo' ), __( 'X-Powered-By: PHP/8.x and version-bearing Server headers help attackers pick an exploit. Flux SEO removes X-Powered-By; turn off expose_php in php.ini or the hosting panel for the rest.', 'flx-seo' ), 'flx-seo', array(), 'flxseo_versions' ),
+		'live-cookie-secure'           => array( 'security', __( 'Cookie without the Secure flag', 'flx-seo' ), __( 'Cookies set over HTTPS should carry Secure (and HttpOnly where scripts do not need them). Find the plugin or server rule that sets the cookie.', 'flx-seo' ), 'server' ),
+		'live-exposed-file'            => array( 'security', __( 'A sensitive file is open to everyone', 'flx-seo' ), __( 'Delete the file from the web root right away (or block it on the server) and change every password, key and token it contains: database password, salts, API keys.', 'flx-seo' ), 'server' ),
+		'live-dir-listing'             => array( 'security', __( 'Directory listing is on', 'flx-seo' ), __( 'Turn off "Options Indexes" on the server (.htaccess: Options -Indexes) or put an empty index.php in the folder.', 'flx-seo' ), 'server' ),
+		'live-rest-users'              => array( 'security', __( 'User names can be read from the REST API', 'flx-seo' ), __( '/wp-json/wp/v2/users lists user names to anyone; they are half of a login. Flux SEO can hide the list from visitors who are not logged in (the editor keeps working).', 'flx-seo' ), 'flx-seo', array(), 'flxseo_users' ),
+		'live-author-scan'             => array( 'security', __( 'User names leak through ?author=N', 'flx-seo' ), __( '/?author=1 redirects to /author/<user name>/. Flux SEO can answer 404 to these requests for visitors who are not logged in and drop the user sitemap.', 'flx-seo' ), 'flx-seo', array(), 'flxseo_users' ),
+		'live-xmlrpc'                  => array( 'security', __( 'xmlrpc.php is open', 'flx-seo' ), __( 'XML-RPC lets attackers try many passwords in one request and is a pingback path. FluxWP does not need it; Flux SEO can turn it off. Keep it on only if you use Jetpack or an old mobile app.', 'flx-seo' ), 'flx-seo', array(), 'flxseo_xmlrpc' ),
+		'live-wp-login'                => array( 'security', __( 'Login page is at the default address', 'flx-seo' ), __( 'Bots try passwords on /wp-login.php all day. Set your own login address in Flux Speed › Login; /wp-login.php then answers 404.', 'flx-seo' ), 'flx-speed' ),
+		'live-install-open'            => array( 'security', __( 'WordPress install screen is open', 'flx-seo' ), __( 'Anyone who opens /wp-admin/install.php can install the site with their own admin account. Finish the install right away or block the address; it usually means the database is empty or not connected.', 'flx-seo' ), 'server' ),
+		'live-readme'                  => array( 'security', __( 'readme.html reveals the WordPress version', 'flx-seo' ), __( 'Flux SEO can delete readme.html and delete it again after each WordPress update.', 'flx-seo' ), 'flx-seo', array(), 'flxseo_versions' ),
+		'live-graphql-introspection'   => array( 'security', __( 'GraphQL schema is open without login', 'flx-seo' ), __( 'Introspection shows every type and field to anyone. Turn off public introspection in Flux GraphQL settings unless a public client needs it.', 'flx-seo' ), 'setting' ),
+		'live-graphql-users'           => array( 'security', __( 'GraphQL returns user names without login', 'flx-seo' ), __( 'The users query should not list accounts to visitors who are not logged in. Check the Flux GraphQL / WPGraphQL public access settings.', 'flx-seo' ), 'setting' ),
+		'live-spf'                     => array( 'security', __( 'SPF record missing or loose', 'flx-seo' ), __( 'Without SPF anyone can send email in your domain\'s name. Add the TXT record your mail provider gives (e.g. "v=spf1 include:… ~all") at the domain root; never use +all or ?all.', 'flx-seo' ), 'server' ),
+		'live-dmarc'                   => array( 'security', __( 'DMARC is missing or only monitors', 'flx-seo' ), __( 'Add a TXT record at _dmarc.<domain>: start with "v=DMARC1; p=none; rua=mailto:…", and once the reports are clean move to p=quarantine, then p=reject. p=none does not stop forged email.', 'flx-seo' ), 'server' ),
+		'live-dkim'                    => array( 'security', __( 'No DKIM record found', 'flx-seo' ), __( 'Turn on DKIM signing in your mail provider and add the TXT/CNAME record it gives under <selector>._domainkey.<domain>. If you use an unusual selector name, ignore this.', 'flx-seo' ), 'server' ),
+		'live-caa'                     => array( 'security', __( 'No CAA record', 'flx-seo' ), __( 'Optional: a CAA record (e.g. 0 issue "letsencrypt.org") says which authorities may issue certificates for the domain.', 'flx-seo' ), 'server' ),
+		'live-mx'                      => array( 'security', __( 'Domain neither receives nor protects email', 'flx-seo' ), __( 'A domain that sends no email should publish "v=spf1 -all" and DMARC p=reject so nobody can send email in its name. If the site sends email (forms, receipts), SPF and DKIM are required.', 'flx-seo' ), 'server' ),
 
 		/* Ajan uyumu */
 		'llms-txt'                     => array( 'agentic', __( 'No llms.txt', 'flx-seo' ), __( 'AI agents summarize a site through /llms.txt. Flux SEO builds it from the site name, description, menu pages and recent content; one click to turn it on.', 'flx-seo' ), 'flx-seo', array(), 'flxseo_llms' ),
@@ -1288,6 +1314,7 @@ function flxseo_audit_report() {
 	foreach ( array( 'mobile', 'desktop' ) as $s ) {
 		$lists[] = (array) ( $store['psi'][ $s ]['findings'] ?? array() );
 	}
+	$lists[] = flxseo_live_findings_now();
 	$order = flxseo_audit_priorities();
 	foreach ( $lists as $list ) {
 		foreach ( $list as $fd ) {

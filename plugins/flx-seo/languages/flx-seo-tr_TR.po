@@ -82,6 +82,30 @@ msgstr "Ajanlara Markdown sun"
 msgid "Pages answer Accept: text/markdown with a Markdown version of the main content; far fewer tokens than HTML."
 msgstr "Sayfalar Accept: text/markdown isteğine ana içeriğin Markdown hâliyle yanıt verir; HTML'den çok daha az token."
 
+msgid "Hide user names"
+msgstr "Kullanıcı adlarını gizle"
+
+msgid "Visitors who are not logged in get no REST user list, ?author=N answers 404 and the user sitemap is dropped. The editor and the admin keep working."
+msgstr "Giriş yapmamış ziyaretçi REST kullanıcı listesini alamaz, ?author=N 404 döner ve kullanıcı site haritası kaldırılır. Editör ve yönetim paneli çalışmaya devam eder."
+
+msgid "Turn off XML-RPC"
+msgstr "XML-RPC'yi kapat"
+
+msgid "xmlrpc.php answers 403 and pingbacks stop. Do not turn on if you use Jetpack or an old WordPress mobile app."
+msgstr "xmlrpc.php 403 döner, pingback durur. Jetpack ya da eski WordPress mobil uygulaması kullanıyorsanız açmayın."
+
+msgid "Hide version traces"
+msgstr "Sürüm izlerini gizle"
+
+msgid "Removes the X-Powered-By header and the generator tag, and deletes readme.html (again after each WordPress update)."
+msgstr "X-Powered-By başlığını ve generator etiketini kaldırır, readme.html'i siler (her WordPress güncellemesinden sonra yeniden)."
+
+msgid "Turn on Permissions-Policy"
+msgstr "Permissions-Policy'yi aç"
+
+msgid "Permissions-Policy: camera=(), microphone=(), geolocation=(). Do not turn on if a page of yours uses the camera, microphone or location."
+msgstr "Permissions-Policy: camera=(), microphone=(), geolocation=(). Sayfalarınızdan biri kamera, mikrofon ya da konum kullanıyorsa açmayın."
+
 msgid "Turn on IndexNow"
 msgstr "IndexNow'u aç"
 
@@ -157,14 +181,172 @@ msgstr "Site denetimi"
 msgid "Settings"
 msgstr "Ayarlar"
 
+msgid "%1$d day left (%2$s), %3$s"
+msgid_plural "%1$d days left (%2$s), %3$s"
+msgstr[0] "%1$d gün kaldı (%2$s), %3$s"
+msgstr[1] "%1$d gün kaldı (%2$s), %3$s"
+
+msgid "Connection (TLS)"
+msgstr "Bağlantı (TLS)"
+
+msgid "HTTP headers"
+msgstr "HTTP başlıkları"
+
+msgid "Exposed files"
+msgstr "Açıkta kalan dosyalar"
+
+msgid "WordPress surface"
+msgstr "WordPress yüzeyi"
+
+msgid "DNS and email"
+msgstr "DNS ve e-posta"
+
+msgid "Home page"
+msgstr "Ana sayfa"
+
+msgid "Certificate"
+msgstr "Sertifika"
+
+msgid "Old TLS 1.0"
+msgstr "Eski TLS 1.0"
+
+msgid "Old TLS 1.1"
+msgstr "Eski TLS 1.1"
+
+msgid "http → https"
+msgstr "http → https"
+
+msgid "Clickjacking protection"
+msgstr "Çerçeveye alma koruması"
+
+msgid "Cookies"
+msgstr "Çerezler"
+
+msgid "User list (REST)"
+msgstr "Kullanıcı listesi (REST)"
+
+msgid "Author scan (?author=1)"
+msgstr "Yazar taraması (?author=1)"
+
+msgid "Install screen"
+msgstr "Kurulum ekranı"
+
+msgid "GraphQL schema query"
+msgstr "GraphQL şema sorgusu"
+
+msgid "GraphQL user list"
+msgstr "GraphQL kullanıcı listesi"
+
+msgid "The live check needs a public domain; this site runs on a local address."
+msgstr "Canlı kontrol herkese açık bir alan adı ister; bu site yerel bir adreste çalışıyor."
+
+msgid "No answer."
+msgstr "Yanıt yok."
+
+msgid "No answer over HTTPS."
+msgstr "HTTPS üzerinden yanıt yok."
+
+msgid "The certificate could not be read."
+msgstr "Sertifika okunamadı."
+
+msgid "Expired on %1$s (%2$s)."
+msgstr "%1$s tarihinde süresi doldu (%2$s)."
+
+msgid "Not trusted or issued for another name (%s)."
+msgstr "Güvenilmiyor ya da başka ad için verilmiş (%s)."
+
+msgid "Accepted; turn it off on the server."
+msgstr "Kabul ediliyor; sunucuda kapatın."
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Port 80 does not answer."
+msgstr "80. port yanıt vermiyor."
+
+msgid "Missing"
+msgstr "Yok"
+
+msgid "No X-Frame-Options or frame-ancestors"
+msgstr "X-Frame-Options ya da frame-ancestors yok"
+
+msgid "Missing (not required)"
+msgstr "Yok (zorunlu değil)"
+
+msgid "Version is visible: %s"
+msgstr "Sürüm görünüyor: %s"
+
+msgid "Cookie without the Secure flag: %s"
+msgstr "Secure işareti olmayan çerez: %s"
+
+msgid "OPEN TO EVERYONE"
+msgstr "HERKESE AÇIK"
+
+msgid "Directory listing is on"
+msgstr "Dizin listesi açık"
+
+msgid "User names are readable (e.g. %s)"
+msgstr "Kullanıcı adları okunuyor (örn. %s)"
+
+msgid "Redirects to the user name: %s"
+msgstr "Kullanıcı adına yönleniyor: %s"
+
+msgid "Does not redirect"
+msgstr "Yönlenmiyor"
+
+msgid "Open (password guessing and pingback path)"
+msgstr "Açık (parola deneme ve pingback yolu)"
+
+msgid "Open at the default address"
+msgstr "Varsayılan adreste açık"
+
+msgid "INSTALL SCREEN IS OPEN: anyone can take over the site"
+msgstr "KURULUM EKRANI AÇIK: siteyi herkes ele geçirebilir"
+
+msgid "Reveals the WordPress version"
+msgstr "WordPress sürümünü gösteriyor"
+
+msgid "Schema query is open without login"
+msgstr "Şema sorgusu girişsiz açık"
+
+msgid "Closed or not present"
+msgstr "Kapalı ya da yok"
+
+msgid "Returns user names without login"
+msgstr "Girişsiz kullanıcı adı dönüyor"
+
+msgid "Does not return"
+msgstr "Dönmüyor"
+
+msgid "%s: missing; anyone can send email in this name"
+msgstr "%s: yok; bu adla herkes e-posta gönderebilir"
+
+msgid "loose"
+msgstr "gevşek"
+
+msgid "monitoring only (p=none)"
+msgstr "yalnız izleme (p=none)"
+
+msgid "selector %s"
+msgstr "seçici %s"
+
+msgid "not found under the common selectors (the selector name may differ)"
+msgstr "bilinen seçicilerde bulunamadı (seçici adı farklı olabilir)"
+
+msgid "Missing (optional)"
+msgstr "Yok (isteğe bağlı)"
+
+msgid "No MX: the domain receives no email. If it sends none either, publish \"v=spf1 -all\" and DMARC p=reject; if the site sends email in this name, SPF and DKIM are required."
+msgstr "MX yok: alan adı e-posta almıyor. Göndermiyorsa da \"v=spf1 -all\" ve DMARC p=reject yazın; site bu adla e-posta gönderiyorsa SPF ve DKIM şart."
+
+msgid "No MX (the domain receives no email)"
+msgstr "MX yok (alan adı e-posta almıyor)"
+
 msgid "Daily"
 msgstr "Her gün"
 
 msgid "Weekly"
 msgstr "Her hafta"
-
-msgid "Off"
-msgstr "Kapalı"
 
 msgid "Monday"
 msgstr "Pazartesi"
@@ -267,6 +449,9 @@ msgstr "SEO"
 
 msgid "Agentic browsing"
 msgstr "Ajan uyumu"
+
+msgid "Security"
+msgstr "Güvenlik"
 
 msgid "Theme / preset"
 msgstr "Tema / ön ayar"
@@ -703,6 +888,141 @@ msgstr "HTML doctype ya da charset eksik"
 msgid "The page must start with <!DOCTYPE html> and have <meta charset=\"UTF-8\"> in the first lines."
 msgstr "Sayfa <!DOCTYPE html> ile başlamalı ve <meta charset=\"UTF-8\"> ilk satırlarda olmalı."
 
+msgid "Site does not answer over HTTPS"
+msgstr "Site HTTPS üzerinden yanıt vermiyor"
+
+msgid "The domain did not answer on port 443 from outside. Check the DNS record, the server and the certificate."
+msgstr "Alan adı dışarıdan 443. portta yanıt vermedi. DNS kaydını, sunucuyu ve sertifikayı kontrol edin."
+
+msgid "TLS certificate expires soon or is not valid"
+msgstr "TLS sertifikasının süresi bitmek üzere ya da geçersiz"
+
+msgid "Renew the certificate in the hosting panel (Let's Encrypt renews itself every 60–90 days; if it did not, the DNS record or the renewal job is broken). A certificate for another name or an untrusted issuer makes browsers show a warning page."
+msgstr "Sertifikayı hosting panelinden yenileyin (Let's Encrypt 60–90 günde bir kendini yeniler; yenilemediyse DNS kaydı ya da yenileme görevi bozuktur). Başka ada verilmiş ya da güvenilmeyen sertifikada tarayıcı uyarı sayfası gösterir."
+
+msgid "Old TLS 1.0 / 1.1 is accepted"
+msgstr "Eski TLS 1.0 / 1.1 kabul ediliyor"
+
+msgid "Allow only TLS 1.2 and 1.3 in the server or CDN settings (Hostinger and Cloudflare: \"Minimum TLS version 1.2\")."
+msgstr "Sunucu ya da CDN ayarında yalnız TLS 1.2 ve 1.3'e izin verin (Hostinger ve Cloudflare: \"Minimum TLS sürümü 1.2\")."
+
+msgid "http:// does not redirect to https://"
+msgstr "http:// adresi https://'ye yönlenmiyor"
+
+msgid "Turn on \"Force HTTPS\" in the hosting panel or add a 301 redirect from http to https on the server."
+msgstr "Hosting panelinde \"HTTPS'yi zorla\"yı açın ya da sunucuda http'den https'ye 301 yönlendirmesi ekleyin."
+
+msgid "No Referrer-Policy header"
+msgstr "Referrer-Policy başlığı yok"
+
+msgid "Referrer-Policy: strict-origin-when-cross-origin keeps full page addresses from leaking to other sites. Flux SEO sends it on WordPress sites; on other servers add it to the web server or CDN."
+msgstr "Referrer-Policy: strict-origin-when-cross-origin tam sayfa adreslerinin başka sitelere sızmasını önler. Flux SEO bunu WordPress sitelerinde gönderir; başka sunucularda web sunucusuna ya da CDN'e ekleyin."
+
+msgid "No Permissions-Policy header"
+msgstr "Permissions-Policy başlığı yok"
+
+msgid "Permissions-Policy turns off camera, microphone and location for the page and for embedded third-party content. Flux SEO can send it; turn it off if a page of yours uses the camera, microphone or location."
+msgstr "Permissions-Policy sayfa ve gömülü üçüncü taraf içerik için kamera, mikrofon ve konumu kapatır. Flux SEO gönderebilir; sayfalarınızdan biri kamera, mikrofon ya da konum kullanıyorsa kapatın."
+
+msgid "Server or PHP version is visible in the headers"
+msgstr "Başlıklarda sunucu ya da PHP sürümü görünüyor"
+
+msgid "X-Powered-By: PHP/8.x and version-bearing Server headers help attackers pick an exploit. Flux SEO removes X-Powered-By; turn off expose_php in php.ini or the hosting panel for the rest."
+msgstr "X-Powered-By: PHP/8.x ve sürüm içeren Server başlıkları saldırgana açık seçtirir. Flux SEO X-Powered-By'ı kaldırır; gerisi için php.ini ya da hosting panelinde expose_php'yi kapatın."
+
+msgid "Cookie without the Secure flag"
+msgstr "Secure işareti olmayan çerez"
+
+msgid "Cookies set over HTTPS should carry Secure (and HttpOnly where scripts do not need them). Find the plugin or server rule that sets the cookie."
+msgstr "HTTPS'te kurulan çerezlerde Secure (betiklerin okumadığı yerde HttpOnly da) olmalı. Çerezi kuran eklentiyi ya da sunucu kuralını bulun."
+
+msgid "A sensitive file is open to everyone"
+msgstr "Hassas bir dosya herkese açık"
+
+msgid "Delete the file from the web root right away (or block it on the server) and change every password, key and token it contains: database password, salts, API keys."
+msgstr "Dosyayı hemen web kökünden silin (ya da sunucuda engelleyin) ve içindeki tüm parola, anahtar ve token'ları değiştirin: veritabanı parolası, salt'lar, API anahtarları."
+
+msgid "Turn off \"Options Indexes\" on the server (.htaccess: Options -Indexes) or put an empty index.php in the folder."
+msgstr "Sunucuda \"Options Indexes\"i kapatın (.htaccess: Options -Indexes) ya da klasöre boş bir index.php koyun."
+
+msgid "User names can be read from the REST API"
+msgstr "Kullanıcı adları REST API'den okunuyor"
+
+msgid "/wp-json/wp/v2/users lists user names to anyone; they are half of a login. Flux SEO can hide the list from visitors who are not logged in (the editor keeps working)."
+msgstr "/wp-json/wp/v2/users kullanıcı adlarını herkese listeler; bunlar girişin yarısıdır. Flux SEO listeyi giriş yapmamış ziyaretçiden gizleyebilir (editör çalışmaya devam eder)."
+
+msgid "User names leak through ?author=N"
+msgstr "Kullanıcı adları ?author=N ile sızıyor"
+
+msgid "/?author=1 redirects to /author/<user name>/. Flux SEO can answer 404 to these requests for visitors who are not logged in and drop the user sitemap."
+msgstr "/?author=1 adresi /author/<kullanıcı adı>/ adresine yönleniyor. Flux SEO giriş yapmamış ziyaretçide bu isteklere 404 döndürebilir ve kullanıcı site haritasını kaldırabilir."
+
+msgid "xmlrpc.php is open"
+msgstr "xmlrpc.php açık"
+
+msgid "XML-RPC lets attackers try many passwords in one request and is a pingback path. FluxWP does not need it; Flux SEO can turn it off. Keep it on only if you use Jetpack or an old mobile app."
+msgstr "XML-RPC saldırgana tek istekte çok parola denetir ve pingback yoludur. FluxWP'nin buna ihtiyacı yok; Flux SEO kapatabilir. Yalnız Jetpack ya da eski mobil uygulama kullanıyorsanız açık bırakın."
+
+msgid "Login page is at the default address"
+msgstr "Giriş sayfası varsayılan adreste"
+
+msgid "Bots try passwords on /wp-login.php all day. Set your own login address in Flux Speed › Login; /wp-login.php then answers 404."
+msgstr "Botlar gün boyu /wp-login.php'de parola dener. Flux Speed › Giriş'te kendi giriş adresinizi belirleyin; /wp-login.php artık 404 döner."
+
+msgid "WordPress install screen is open"
+msgstr "WordPress kurulum ekranı açık"
+
+msgid "Anyone who opens /wp-admin/install.php can install the site with their own admin account. Finish the install right away or block the address; it usually means the database is empty or not connected."
+msgstr "/wp-admin/install.php'yi açan herkes siteyi kendi yönetici hesabıyla kurabilir. Kurulumu hemen bitirin ya da adresi engelleyin; genelde veritabanı boş ya da bağlı değildir."
+
+msgid "readme.html reveals the WordPress version"
+msgstr "readme.html WordPress sürümünü gösteriyor"
+
+msgid "Flux SEO can delete readme.html and delete it again after each WordPress update."
+msgstr "Flux SEO readme.html'i silebilir ve her WordPress güncellemesinden sonra yeniden siler."
+
+msgid "GraphQL schema is open without login"
+msgstr "GraphQL şeması girişsiz açık"
+
+msgid "Introspection shows every type and field to anyone. Turn off public introspection in Flux GraphQL settings unless a public client needs it."
+msgstr "Introspection tüm tip ve alanları herkese gösterir. Herkese açık bir istemci gerekmiyorsa Flux GraphQL ayarlarında kapatın."
+
+msgid "GraphQL returns user names without login"
+msgstr "GraphQL girişsiz kullanıcı adı döndürüyor"
+
+msgid "The users query should not list accounts to visitors who are not logged in. Check the Flux GraphQL / WPGraphQL public access settings."
+msgstr "users sorgusu giriş yapmamış ziyaretçiye hesap listelememeli. Flux GraphQL / WPGraphQL herkese açık erişim ayarlarına bakın."
+
+msgid "SPF record missing or loose"
+msgstr "SPF kaydı yok ya da gevşek"
+
+msgid "Without SPF anyone can send email in your domain's name. Add the TXT record your mail provider gives (e.g. \"v=spf1 include:… ~all\") at the domain root; never use +all or ?all."
+msgstr "SPF olmadan alan adınız adına herkes e-posta gönderebilir. E-posta sağlayıcınızın verdiği TXT kaydını (örn. \"v=spf1 include:… ~all\") alan adı köküne ekleyin; +all ya da ?all kullanmayın."
+
+msgid "DMARC is missing or only monitors"
+msgstr "DMARC yok ya da yalnız izliyor"
+
+msgid "Add a TXT record at _dmarc.<domain>: start with \"v=DMARC1; p=none; rua=mailto:…\", and once the reports are clean move to p=quarantine, then p=reject. p=none does not stop forged email."
+msgstr "_dmarc.<alan adı> için TXT kaydı ekleyin: \"v=DMARC1; p=none; rua=mailto:…\" ile başlayın, raporlar temizse p=quarantine, sonra p=reject'e geçin. p=none sahte e-postayı durdurmaz."
+
+msgid "No DKIM record found"
+msgstr "DKIM kaydı bulunamadı"
+
+msgid "Turn on DKIM signing in your mail provider and add the TXT/CNAME record it gives under <selector>._domainkey.<domain>. If you use an unusual selector name, ignore this."
+msgstr "E-posta sağlayıcınızda DKIM imzalamayı açın ve verdiği TXT/CNAME kaydını <seçici>._domainkey.<alan adı> altına ekleyin. Alışılmadık bir seçici adı kullanıyorsanız bunu yok sayın."
+
+msgid "No CAA record"
+msgstr "CAA kaydı yok"
+
+msgid "Optional: a CAA record (e.g. 0 issue \"letsencrypt.org\") says which authorities may issue certificates for the domain."
+msgstr "İsteğe bağlı: CAA kaydı (örn. 0 issue \"letsencrypt.org\") alan adına hangi kuruluşların sertifika verebileceğini söyler."
+
+msgid "Domain neither receives nor protects email"
+msgstr "Alan adı e-posta almıyor ve korunmuyor"
+
+msgid "A domain that sends no email should publish \"v=spf1 -all\" and DMARC p=reject so nobody can send email in its name. If the site sends email (forms, receipts), SPF and DKIM are required."
+msgstr "E-posta göndermeyen alan adı \"v=spf1 -all\" ve DMARC p=reject yazmalı ki kimse onun adına e-posta gönderemesin. Site e-posta gönderiyorsa (formlar, makbuzlar) SPF ve DKIM şart."
+
 msgid "No llms.txt"
 msgstr "llms.txt yok"
 
@@ -904,9 +1224,6 @@ msgstr "PHP %1$s artık güvenlik yaması almıyor; %2$s gibi açıklar kapatıl
 msgid "PHP %1$s is patched against %2$s."
 msgstr "PHP %1$s, %2$s için yamalı."
 
-msgid "Security"
-msgstr "Güvenlik"
-
 msgid "PHP security patch"
 msgstr "PHP güvenlik yaması"
 
@@ -987,6 +1304,9 @@ msgstr "Sayfanın site içi denetimi; anahtar gerekmez."
 
 msgid "One PageSpeed Insights measurement (strategy required)."
 msgstr "Tek bir PageSpeed Insights ölçümü (cihaz gerekli)."
+
+msgid "Live security check of this site, seen from outside (TLS, headers, exposed files, user-name leaks, email DNS)."
+msgstr "Sitenin dışarıdan görünen canlı güvenlik kontrolü (TLS, başlıklar, açıkta dosyalar, kullanıcı adı sızıntısı, e-posta DNS)."
 
 msgid "What started a saved audit report."
 msgstr "Kayıtlı denetim raporunu başlatan şey."
@@ -1138,6 +1458,42 @@ msgstr "Sayfanın yanıt süresi (ms)."
 msgid "HTTP status the page answered with."
 msgstr "Sayfanın döndürdüğü HTTP durumu."
 
+msgid "Result of one live security check line."
+msgstr "Canlı güvenlik kontrolünün bir satırının sonucu."
+
+msgid "One line of the live security check."
+msgstr "Canlı güvenlik kontrolünün bir satırı."
+
+msgid "Check id (cert, xmlrpc, path:/.env …)."
+msgstr "Kontrol kimliği (cert, xmlrpc, path:/.env …)."
+
+msgid "Group key (tls, headers, files, wp, dns)."
+msgstr "Grup anahtarı (tls, headers, files, wp, dns)."
+
+msgid "Group name."
+msgstr "Grup adı."
+
+msgid "Result."
+msgstr "Sonuç."
+
+msgid "What was seen."
+msgstr "Görülen."
+
+msgid "Live security check of this site."
+msgstr "Sitenin canlı güvenlik kontrolü."
+
+msgid "Domain."
+msgstr "Alan adı."
+
+msgid "How long the check took (ms)."
+msgstr "Kontrolün süresi (ms)."
+
+msgid "Why the domain could not be checked; empty when it was."
+msgstr "Alan adı neden kontrol edilemedi; edildiyse boş."
+
+msgid "Lines."
+msgstr "Satırlar."
+
 msgid "The current site audit report: scores, agent readiness and recommendations by priority."
 msgstr "Güncel site denetim raporu: puanlar, ajan hazırlığı ve önceliğe göre öneriler."
 
@@ -1161,6 +1517,9 @@ msgstr "MCP sunucusu açık."
 
 msgid "Address of /llms.txt."
 msgstr "/llms.txt adresi."
+
+msgid "Last live security check of this site; null before the first."
+msgstr "Sitenin son canlı güvenlik kontrolü; ilkinden önce null."
 
 msgid "Agent readiness checks the site passes."
 msgstr "Sitenin geçtiği ajan hazırlık kontrolleri."

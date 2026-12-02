@@ -117,7 +117,60 @@ final class FLXSEO_Audit_Service {
 			null !== $local && '' !== $local->url ? $local->url : home_url( '/' ),
 			flxseo_mcp_server_on(),
 			home_url( '/llms.txt' ),
+			self::live(),
 		);
+	}
+
+	/**
+	 * Last live security check of this site, lines in the display language; null before the first run
+	 * (or after the domain changed).
+	 */
+	public static function live(): ?FLXSEO_Live_Host {
+		$e = FLXSEO_Util::arr( flxseo_live_store() );
+		if ( empty( $e['time'] ) || FLXSEO_Util::str( $e['host'] ?? '' ) !== flxseo_live_own_host() ) {
+			return null;
+		}
+		$groups = flxseo_live_groups();
+		$rows   = array();
+		foreach ( FLXSEO_Util::arr( $e['rows'] ?? null ) as $r ) {
+			$r  = FLXSEO_Util::arr( $r );
+			$id = FLXSEO_Util::str( $r[0] ?? '' );
+			if ( '' === $id ) {
+				continue;
+			}
+			$c      = flxseo_live_check_of( $id );
+			$status = FLXSEO_Util::str( $r[1] ?? 'info' );
+			$rows[] = new FLXSEO_Live_Row(
+				$id,
+				$c[0],
+				FLXSEO_Util::str( $groups[ $c[0] ] ?? $c[0] ),
+				FLXSEO_Util::str( $c[1] ),
+				in_array( $status, array( 'ok', 'warn', 'bad', 'info' ), true ) ? $status : 'info',
+				FLXSEO_Util::str( $r[2] ?? '' ),
+			);
+		}
+		return new FLXSEO_Live_Host(
+			FLXSEO_Util::str( $e['host'] ),
+			FLXSEO_Util::int( $e['time'] ),
+			FLXSEO_Util::int( $e['ms'] ?? 0 ),
+			FLXSEO_Util::str( $e['error'] ?? '' ),
+			$rows,
+		);
+	}
+
+	/**
+	 * Live security check of this site from outside (5–15 s).
+	 *
+	 * @return FLXSEO_Audit|WP_Error
+	 */
+	public static function run_live() {
+		$r = flxseo_live_run();
+		if ( $r instanceof WP_Error ) {
+			return $r;
+		}
+		do_action( 'flxseo_audit_done', 'manual' );
+		flxseo_gql_purge( self::CACHE_TAG );
+		return self::audit();
 	}
 
 	/**

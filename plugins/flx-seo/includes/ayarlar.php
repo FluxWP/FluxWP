@@ -63,6 +63,13 @@ function flxseo_defaults() {
 		'hdr_csp'        => 0,
 		'hsts_sub'       => 0,
 		'hsts_preload'   => 0,
+		'hdr_perm'       => 0,
+		// Sıkılaştırma: girişsiz ziyaretçiye kullanıcı adı yok, sürüm izi yok, XML-RPC kapalı (Jetpack kullanan açık bırakır).
+		'hide_users'     => 1,
+		'hide_versions'  => 1,
+		'no_xmlrpc'      => 0,
+		// Otomatik denetime canlı güvenlik kontrolü de girsin (includes/denetim-canli.php).
+		'audit_live'     => 1,
 		// Zamanlanmış denetim (metin: onay kutusu değil).
 		'audit_freq'     => 'daily',
 		'audit_day'      => '1',

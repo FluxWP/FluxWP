@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.17.0
+- **Canlı güvenlik kontrolü** (Site denetimi): site kendi alan adına dışarıdan bakar. Sertifika güveni ve bitişine kalan gün, eski TLS 1.0/1.1, http → https, güvenlik başlıkları (HSTS, nosniff, Referrer-Policy, Permissions-Policy, çerçeve koruması, CSP, sürüm gösteren Server/X-Powered-By, Secure'suz çerez), açıkta kalmaması gereken dosyalar (.git, .env, wp-config yedekleri, debug.log, docker-compose, .htaccess, SQL yedeği) ve dizin listesi, REST kullanıcı listesi, ?author=1, xmlrpc.php, wp-login.php, kurulum ekranı, readme.html, GraphQL şema/kullanıcı sorgusu, SPF/DMARC/DKIM/CAA/MX. Gruplu tablo + uyarılar yeni **Güvenlik** bölümünde öneri olarak; otomatik denetime de girer (Ayarlar › "Canlı güvenlik kontrolünü de çalıştır"). Yalnız okur; DNS `dns_get_record`, TLS `stream_socket_client` (Hostinger'da dig/openssl yok), istekler `flx_safe_remote_request`, yönlendirme izlenmez.
+- **Sıkılaştırma** (tek tık düzeltme + Ayarlar): kullanıcı adlarını girişsiz ziyaretçiden gizle (REST listesi, ?author=N 404, kullanıcı site haritası, oEmbed yazar adı; varsayılan açık), sürüm izlerini gizle (X-Powered-By, generator, readme.html; varsayılan açık, WordPress güncellemesinden sonra readme yine silinir), XML-RPC'yi kapat (varsayılan kapalı; Jetpack kullanan açık bırakır), Permissions-Policy (kamera/mikrofon/konum kapalı, varsayılan kapalı).
+- MCP `flxseo_site_audit`: `live=true` canlı kontrolü çalıştırır, özet `live` alanında. GraphQL: `FlxSeoAudit.live`, `flxSeoAuditRun(mode: LIVE)`.
+
 ## 1.16.1
 - Yönetim ekranları için dil katalogları güncellendi.
 

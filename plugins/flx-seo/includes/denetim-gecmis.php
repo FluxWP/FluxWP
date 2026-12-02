@@ -12,7 +12,7 @@
  * İstek sonu adımı çalıştırmaz; işi açar ve belirteçli loopback gönderir. Saatlik cron olayı adımı kendi yürütür
  * (loopback'in engelli olduğu sunucuda denetim yine ilerlesin). Ajax herkese açık değildir: yönetici nonce'u ya da
  * denetim başlarken üretilen belirteç.
- * Her adım tek iş yapar (PageSpeed mobil, PageSpeed masaüstü, site içi denetim). Web isteğinde PageSpeed en çok 40 sn
+ * Her adım tek iş yapar (PageSpeed mobil, PageSpeed masaüstü, site içi denetim, canlı güvenlik kontrolü). Web isteğinde PageSpeed en çok 40 sn
  * bekler; zaman aşımı o adımı atlar, kilit iki adımın aynı anda çalışmasını engeller.
  *
  * @package flx-seo
@@ -149,6 +149,9 @@ function flxseo_audit_steps() {
 		$steps = array( 'mobile', 'desktop' );
 	}
 	$steps[] = 'local';
+	if ( flxseo_opt( 'audit_live' ) && flxseo_live_available() ) {
+		$steps[] = 'live';
+	}
 	return $steps;
 }
 
@@ -231,7 +234,11 @@ function flxseo_audit_tick( $force = false ) {
 		@set_time_limit( flxseo_psi_http_timeout() + 10 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 	}
 	$step = array_shift( $job['steps'] );
-	$res  = 'local' === $step ? flxseo_audit_run_local() : flxseo_psi_run( $step );
+	if ( 'live' === $step ) {
+		$res = flxseo_live_run();
+	} else {
+		$res = 'local' === $step ? flxseo_audit_run_local() : flxseo_psi_run( $step );
+	}
 	if ( is_wp_error( $res ) ) {
 		// Zaman aşımı dahil: adım kayda geçer, kilit açılır, sonraki adım devam eder.
 		$job['errors'][] = $step . ': ' . $res->get_error_message();

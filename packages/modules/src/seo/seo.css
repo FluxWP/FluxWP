@@ -139,3 +139,18 @@
 .flxseo-au .au-grid2,.flxseo-au .au-scores{grid-template-columns:1fr}
 .flxseo-au .au-bar h2{width:100%}}
 @media (prefers-reduced-motion:no-preference){.flxseo-au .au-ring__fg{transition:stroke-dasharray .6s ease}}
+/* Live security check */
+.flxseo-au .au-live h2{margin-top:0}
+.flxseo-au .au-live__sum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.flxseo-au .au-live__group{border-top:1px solid var(--au-soft);padding:6px 0}
+.flxseo-au .au-live__group>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.flxseo-au .au-live__list{margin:4px 0 8px;padding:0;list-style:none}
+.flxseo-au .au-live__row{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.6fr);gap:4px 10px;align-items:baseline;padding:7px 8px;margin:0;border-radius:6px}
+.flxseo-au .au-live__row:nth-child(odd){background:var(--au-soft)}
+.flxseo-au .au-live__label,.flxseo-au .au-live__detail{overflow-wrap:anywhere;min-width:0}
+.flxseo-au .au-live__mark{text-align:center;font-weight:700}
+.flxseo-au .au-live__row.is-ok .au-live__mark{color:var(--au-good)}
+.flxseo-au .au-live__row.is-warn .au-live__mark{color:var(--au-mid)}
+.flxseo-au .au-live__row.is-bad .au-live__mark,.flxseo-au .au-live__row.is-bad .au-live__detail{color:var(--au-bad)}
+.flxseo-au .au-live__row.is-info .au-live__mark{color:var(--au-muted)}
+@media (max-width:600px){.flxseo-au .au-live__row{grid-template-columns:24px minmax(0,1fr)}.flxseo-au .au-live__detail{grid-column:2}}

@@ -54,6 +54,11 @@ fragment FlxSeoSettingsFields on FlxSettingsFlxseo {
   auditPsi
   auditMail
   auditMailTo
+  auditLive
+  hdrPerm
+  hideUsers
+  hideVersions
+  noXmlrpc
 }
 
 fragment FlxSeoSetupFields on FlxSeoSetup {
@@ -139,6 +144,24 @@ fragment FlxSeoAuditFields on FlxSeoAudit {
   auditUrl
   mcpServerOn
   llmsUrl
+  live {
+    host
+    time {
+      iso
+      label
+      relative
+    }
+    durationMs
+    error
+    rows {
+      id
+      group
+      groupLabel
+      label
+      status
+      detail
+    }
+  }
   findings {
     id
     title
