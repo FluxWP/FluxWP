@@ -160,7 +160,12 @@ function flxi_wa_sync_all( $throttle = true ) {
 	return $res;
 }
 
-add_action( 'flxi_wa_sync', 'flxi_wa_sync_all' );
+add_action(
+	'flxi_wa_sync',
+	function () {
+		flxi_wa_sync_all();
+	}
+);
 add_action(
 	'admin_init',
 	function () {
