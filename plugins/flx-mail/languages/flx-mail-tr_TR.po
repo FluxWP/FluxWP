@@ -3184,3 +3184,114 @@ msgstr "Sunucu deneniyor…"
 
 msgid "Server and key work. Accounts on the server: %d."
 msgstr "Sunucu ve anahtar çalışıyor. Sunucudaki hesap sayısı: %d."
+
+msgid "Provider settings"
+msgstr "Sağlayıcı ayarları"
+
+msgid "Instance settings"
+msgstr "Instance ayarları"
+
+msgid "This server does not expose instance settings; they cannot be changed from here."
+msgstr "Bu sunucu instance ayarlarını açmıyor; buradan değiştirilemez."
+
+msgid "Not supported by this provider"
+msgstr "Bu sağlayıcıda desteklenmiyor"
+
+msgid "Reject calls"
+msgstr "Çağrıları reddet"
+
+msgid "Automatically reject incoming calls."
+msgstr "Gelen çağrıları otomatik reddeder."
+
+msgid "Message sent when a call is rejected"
+msgstr "Çağrı reddedilince gönderilen mesaj"
+
+msgid "Ignore groups"
+msgstr "Grupları yok say"
+
+msgid "Group messages are not sent to the site."
+msgstr "Grup mesajları siteye gönderilmez."
+
+msgid "Always online"
+msgstr "Hep çevrimiçi"
+
+msgid "Keep the number shown as online."
+msgstr "Numara çevrimiçi görünür kalır."
+
+msgid "Mark messages as read"
+msgstr "Mesajları okundu yap"
+
+msgid "Incoming messages are marked read automatically."
+msgstr "Gelen mesajlar otomatik okundu olur."
+
+msgid "View statuses"
+msgstr "Durumları gör"
+
+msgid "Mark contacts' statuses as seen."
+msgstr "Kişilerin durumlarını görüldü işaretler."
+
+msgid "Sync full history"
+msgstr "Tüm geçmişi eşitle"
+
+msgid "Ask WhatsApp for the whole chat history when the number links (applies on the next link)."
+msgstr "Numara bağlanırken WhatsApp'tan tüm sohbet geçmişi istenir (sonraki bağlanmada geçerli)."
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "This server does not expose webhook settings."
+msgstr "Bu sunucu webhook ayarlarını açmıyor."
+
+msgid "Enabled"
+msgstr "Etkin"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Webhook by events"
+msgstr "Olaya göre webhook"
+
+msgid "Add the event name to the end of the URL."
+msgstr "Olay adı adresin sonuna eklenir."
+
+msgid "Media as base64"
+msgstr "Medya base64"
+
+msgid "Send media data inside the webhook."
+msgstr "Medya verisi webhook içinde gelir."
+
+msgid "Events"
+msgstr "Olaylar"
+
+msgid "Mark all"
+msgstr "Hepsini işaretle"
+
+msgid "Unmark all"
+msgstr "Hepsini kaldır"
+
+msgid "Flux Chat sets this address itself; changing it or the events can stop incoming messages."
+msgstr "Bu adresi Flux Chat kendisi ayarlar; adresi ya da olayları değiştirmek gelen mesajları durdurabilir."
+
+msgid "Actions"
+msgstr "İşlemler"
+
+msgid "Import past chats"
+msgstr "Geçmiş sohbetleri aktar"
+
+msgid "Fetches the latest chats and messages from the server into Flux Chat."
+msgstr "Sunucudaki son sohbet ve mesajları Flux Chat'e alır."
+
+msgid "Importing past chats needs Flux Chat."
+msgstr "Geçmiş sohbetleri aktarmak için Flux Chat gerekir."
+
+msgid "Importing… this can take a minute."
+msgstr "Aktarılıyor… bir dakika sürebilir."
+
+msgid "Past chats imported."
+msgstr "Geçmiş sohbetler aktarıldı."
+
+msgid "Link a WhatsApp account first (press \"Connect\")."
+msgstr "Önce bir WhatsApp hesabı bağlayın (\"Bağlan\"a basın)."
+
+msgid "Enter the webhook URL or turn the webhook off."
+msgstr "Webhook adresini girin ya da webhook'u kapatın."

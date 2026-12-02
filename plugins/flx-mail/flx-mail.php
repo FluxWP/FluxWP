@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Flux Mail
  * Description: Sitenin tüm e-postaları tek yerde: gönderen adı/adresi (bilgi@ / no-reply@), SMTP, logolu ve mobil uyumlu kurumsal şablonlar, WordPress + WooCommerce + FluxWP eklentilerinin e-postalarını görme, düzenleme, açma/kapama, gönderim kayıtları, tekil ve toplu gönderim. WhatsApp (Evolution API) ve SMS (Netgsm) bağlantıları da burada; diğer eklentiler ortak API ile kullanır.
- * Version: 1.30.0
+ * Version: 1.31.0
  * Requires at least: 6.2
  * Requires PHP: 8.1
  * Requires Plugins: flx-graphql
@@ -20,7 +20,7 @@ require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 require_once __DIR__ . '/includes/flx-background.php'; // Portable worker support (tools/background).
 
-define( 'FLXI_VERSION', '1.30.0' );
+define( 'FLXI_VERSION', '1.31.0' );
 define( 'FLXI_DB_VERSION', '5' );
 define( 'FLXI_FILE', __FILE__ );
 define( 'FLXI_DIR', plugin_dir_path( __FILE__ ) );
@@ -46,6 +46,7 @@ require_once FLXI_DIR . 'includes/providers/netgsm.php';
 require_once FLXI_DIR . 'includes/providers/wacloud.php';
 require_once FLXI_DIR . 'includes/whatsapp.php';
 require_once FLXI_DIR . 'includes/wa-sync.php'; // 1.29.0: sunucudaki hesaplar bağlantı olarak eklenir, saatte bir eşitlenir
+require_once FLXI_DIR . 'includes/wa-provider.php'; // 1.31.0: ortak sağlayıcı ayarları paneli (instance ayarları, webhook, geçmiş aktarma)
 require_once FLXI_DIR . 'includes/test-send.php';
 require_once FLXI_DIR . 'includes/limits.php';
 require_once FLXI_DIR . 'includes/images.php';

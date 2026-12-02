@@ -1497,6 +1497,119 @@
 	waAct( 'data-wa-restart', 'restart' );
 	waAct( 'data-wa-logout', 'logout', W.confirmLogout );
 
+	/* Ortak sağlayıcı ayarları: instance ayarları + webhook + geçmiş aktarma */
+	var pd = document.getElementById( 'flxi-prov' );
+	if ( pd ) {
+		var P = T.prov || {}, pbody = $( '[data-prov-body]', pd ), pid = 0;
+		var pesc = function ( v ) {
+			var d = document.createElement( 'div' );
+			d.textContent = v == null ? '' : String( v );
+			return d.innerHTML;
+		};
+		var sw = function ( name, label, help, on, off ) {
+			return '<label class="flxi-prov__row' + ( off ? ' is-off' : '' ) + '"><span class="flxi-prov__txt"><strong>' + pesc( label ) + '</strong>' + ( help ? '<small>' + pesc( help ) + '</small>' : '' ) + ( off ? '<small class="flxi-muted">' + pesc( P.notApplied ) + '</small>' : '' ) +
+				'</span><span class="flxi-switch"><input type="checkbox" name="' + pesc( name ) + '"' + ( on ? ' checked' : '' ) + ( off ? ' disabled' : '' ) + '><span class="flxi-switch__track" aria-hidden="true"></span></span></label>';
+		};
+		var prender = function ( j ) {
+			var S = j.settings, H = j.webhook, h = '<form data-prov-form>';
+			h += '<h3 class="flxi-prov__h">' + pesc( P.instance ) + '</h3>';
+			if ( ! S ) {
+				h += '<p class="flxi-muted">' + pesc( P.noSettings ) + '</p>';
+			} else {
+				[ 'rejectCall', 'groupsIgnore', 'alwaysOnline', 'readMessages', 'readStatus', 'syncFullHistory' ].forEach( function ( k ) {
+					h += sw( 's_' + k, P[ k ], P[ k + 'H' ], S[ k ], j.applied && j.applied.indexOf( k ) < 0 );
+				} );
+				h += '<label class="flxi-field"><span>' + pesc( P.msgCall ) + '</span><input type="text" name="s_msgCall" value="' + pesc( S.msgCall ) + '"' + ( j.applied && j.applied.indexOf( 'rejectCall' ) < 0 ? ' disabled' : '' ) + '></label>';
+			}
+			h += '<h3 class="flxi-prov__h">' + pesc( P.webhook ) + '</h3>';
+			if ( ! H ) {
+				h += '<p class="flxi-muted">' + pesc( P.noWebhook ) + '</p>';
+			} else {
+				h += '<p class="flxi-callout">' + pesc( P.hookWarn ) + '</p>';
+				h += sw( 'w_enabled', P.enabled, '', H.enabled ) + '<label class="flxi-field"><span>' + pesc( P.url ) + '</span><input type="url" name="w_url" value="' + pesc( H.url ) + '"></label>';
+				h += sw( 'w_byEvents', P.byEvents, P.byEventsH, H.webhookByEvents ) + sw( 'w_base64', P.base64, P.base64H, H.webhookBase64 );
+				h += '<div class="flxi-prov__ev"><div class="flxi-prov__evh"><strong>' + pesc( P.events ) + '</strong><span><button type="button" class="button" data-prov-all="1">' + pesc( P.markAll ) + '</button> <button type="button" class="button" data-prov-all="0">' + pesc( P.unmarkAll ) + '</button></span></div>';
+				j.events.forEach( function ( e ) {
+					h += '<label class="flxi-prov__row flxi-prov__row--ev"><span class="flxi-prov__txt"><code>' + pesc( e ) + '</code></span><span class="flxi-switch"><input type="checkbox" data-ev="' + pesc( e ) + '"' + ( H.events.indexOf( e ) >= 0 ? ' checked' : '' ) + '><span class="flxi-switch__track" aria-hidden="true"></span></span></label>';
+				} );
+				h += '</div>';
+			}
+			h += '<div class="flxi-actions"><button type="submit" class="button button-primary"' + ( S || H ? '' : ' disabled' ) + '>' + pesc( P.save ) + '</button> <span class="flxi-status" data-prov-st aria-live="polite"></span></div></form>';
+			h += '<h3 class="flxi-prov__h">' + pesc( P.actions ) + '</h3><div class="flxi-prov__row"><span class="flxi-prov__txt"><strong>' + pesc( P.import ) + '</strong><small>' + pesc( j.canImport ? P.importH : P.importNeed ) + '</small></span><button type="button" class="button" data-prov-import' + ( j.canImport ? '' : ' disabled' ) + '>' + pesc( P.import ) + '</button></div><span class="flxi-status" data-prov-ist aria-live="polite"></span>';
+			pbody.innerHTML = h;
+			var f = $( '[data-prov-form]', pbody ), st = $( '[data-prov-st]', pbody );
+			$$( '[data-prov-all]', pbody ).forEach( function ( b ) {
+				b.addEventListener( 'click', function () {
+					$$( '[data-ev]', pbody ).forEach( function ( c ) {
+						c.checked = b.getAttribute( 'data-prov-all' ) === '1';
+					} );
+				} );
+			} );
+			f.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				var el = f.elements, d = {};
+				if ( S ) {
+					d.settings = {};
+					[ 'rejectCall', 'groupsIgnore', 'alwaysOnline', 'readMessages', 'readStatus', 'syncFullHistory' ].forEach( function ( k ) {
+						if ( ! el[ 's_' + k ].disabled ) {
+							d.settings[ k ] = el[ 's_' + k ].checked;
+						}
+					} );
+					if ( ! el.s_msgCall.disabled ) {
+						d.settings.msgCall = el.s_msgCall.value;
+					}
+				}
+				if ( H ) {
+					d.webhook = { enabled: el.w_enabled.checked, url: el.w_url.value, webhookByEvents: el.w_byEvents.checked, webhookBase64: el.w_base64.checked, events: $$( '[data-ev]:checked', pbody ).map( function ( c ) {
+						return c.getAttribute( 'data-ev' );
+					} ) };
+				}
+				status( st, W.wait );
+				api( 'wa/' + pid + '/provider', d ).then( function ( j2 ) {
+					prender( j2 );
+					status( $( '[data-prov-st]', pbody ), P.saved, 'ok' );
+				} ).catch( function ( er ) {
+					status( st, T.error + ': ' + er.message, 'err' );
+				} );
+			} );
+			var ib = $( '[data-prov-import]', pbody );
+			ib.addEventListener( 'click', function () {
+				var ist = $( '[data-prov-ist]', pbody );
+				ib.disabled = true;
+				status( ist, P.importing );
+				api( 'wa/' + pid + '/import', { chats: 50 } ).then( function () {
+					status( ist, P.imported, 'ok' );
+				} ).catch( function ( er ) {
+					status( ist, T.error + ': ' + er.message, 'err' );
+				} ).then( function () {
+					ib.disabled = false;
+				} );
+			} );
+		};
+		$$( '[data-wa-provider]' ).forEach( function ( b ) {
+			b.addEventListener( 'click', function () {
+				var more = b.closest( 'details' );
+				if ( more ) {
+					more.open = false;
+				}
+				pid = +b.getAttribute( 'data-wa-provider' );
+				$( '#flxi-prov-title', pd ).textContent = P.title + ' · ' + ( b.getAttribute( 'data-wa-name' ) || '' );
+				pbody.innerHTML = '<p class="flxi-muted">' + pesc( W.wait ) + '</p>';
+				if ( pd.showModal ) {
+					pd.showModal();
+				} else {
+					pd.setAttribute( 'open', '' );
+				}
+				api( 'wa/' + pid + '/provider', null, 'GET' ).then( prender ).catch( function ( er ) {
+					pbody.innerHTML = '<p class="flxi-err">' + pesc( er.message ) + '</p>';
+				} );
+			} );
+		} );
+		$( '[data-close]', pd ).addEventListener( 'click', function () {
+			pd.close();
+		} );
+	}
+
 	/* Flux WPAPI sunucu ayarları */
 	var sd = document.getElementById( 'flxi-wa-server' );
 	if ( sd ) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.31.0
+- **Ortak sağlayıcı ayarları paneli** (Ahmet; Evolution, Flux WPAPI, OpenWA, GOWA): bağlantının ⋯ menüsünde **Sağlayıcı ayarları**. Instance ayarları (çağrıyı reddet + mesaj, grupları yok say, hep çevrimiçi, mesajları okundu yap, durumları gör, tüm geçmişi eşitle), webhook (etkin, URL, olaya göre adres, medya base64, olay listesi + Hepsini işaretle / kaldır) ve **Geçmiş sohbetleri aktar** (Flux Chat kuruluysa). Sağlayıcının desteklemediği alan pasif ve "Bu sağlayıcıda desteklenmiyor" yazar.
+- OpenWA / GOWA için köprü 0.4.0 (docker-wordpress) gerekir; yoksa panel "bu sunucu instance ayarlarını açmıyor" der, webhook yine yönetilir.
+- REST: `GET/POST /flxi/v1/wa/{id}/provider`, `POST /flxi/v1/wa/{id}/import`.
+
 ## 1.30.0
 - **Bağlantılar ekranı yenilendi** (Ahmet): tek "+ Bağlantı ekle" düğmesi; sihirbaz önce türü sorar, sonra yalnız gerekli alanları gösterir (gelişmiş ayarlar katlanır). Sunucu türlerinde (Evolution, Flux WPAPI, OpenWA, GOWA) önce sunucu adı + adres + API anahtarı girilir, "Test ve devam" sunucuyu kaydetmeden dener, geçince kaydedip hesap adımına (QR / sunucudaki hesap) götürür.
 - Liste sadeleşti: WhatsApp numaraları sunucuya göre gruplanır ("Bu sunucuya hesap ekle" aynı adres + anahtarı yeniden sormaz), satırda durum rozeti + tek ana düğme (Bağlan / Test), diğer her şey ⋯ menüsünde (Düzenle dahil).
