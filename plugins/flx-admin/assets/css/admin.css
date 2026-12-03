@@ -1730,3 +1730,9 @@ html body.flxa #wpbody-content .wrap .tablenav .actions > :is(select, input, but
 html body.flxa #wpbody-content .wrap .tablenav .actions > label.screen-reader-text { position: absolute; }
 html body.flxa #wpbody-content .wrap .search-box { display: inline-flex; align-items: center; gap: 10px; }
 html body.flxa #wpbody-content .wrap .search-box > :is(input, .button) { margin: 0 !important; }
+/* Düğme satırı ile tablo arasında boşluk (üst satır tabloya yapışıktı); alt satır da tablodan ayrık. */
+html body.flxa #wpbody-content .wrap .tablenav { height: auto; min-height: var(--flux-control-h, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+html body.flxa #wpbody-content .wrap .tablenav.top { margin: 8px 0 14px; }
+html body.flxa #wpbody-content .wrap .tablenav.bottom { margin: 14px 0 8px; }
+html body.flxa #wpbody-content .wrap .tablenav > .tablenav-pages { margin: 0 0 0 auto !important; float: none; height: auto; display: flex; align-items: center; }
+html body.flxa #wpbody-content .wrap .tablenav > br.clear { display: none; }

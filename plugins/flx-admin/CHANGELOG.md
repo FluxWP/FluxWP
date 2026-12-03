@@ -4,6 +4,7 @@
 ## 1.18.2
 - Ortak sayfa genişliği bütün yönetim ekranlarında: Flux GraphQL kabuğu dışındaki ekranlar (Çağrı Merkezi ayarları ve raporları, asistan, Flux GraphQL ayarı, Posta, Dosyalar, Stil kütüphanesi, Hazır kurulumlar, WordPress ekranları) da aynı en fazla genişlikte (Görünüm › Ekran genişliği, varsayılan 1440 px) ve ortada. Önceden kimi dar ve sola yaslı, kimi boydan boyaydı. Pencere daraldıkça yan boşluklar azalır, sonra içerik tam genişlik olur. Tam ekran uygulamalar (Sohbet, İşler, Studio, Sosyal, blok editörü) kendi düzenini korur.
 - Liste ve form satırlarındaki düğmeler (Uygula, Filtrele, Ara, Kaydet) yanındaki alanlarla aynı yükseklikte (40 px) ve aralarında 10 px boşluk var; WordPress liste ekranlarında 34 px düğmeler 6 px ile yapışık duruyordu.
+- Liste ekranlarında düğme satırı ile tablo arasında 14 px boşluk (tabloya yapışıktı); "N öğe" sayfalama yazısı düğmelerle aynı hizada.
 
 ## 1.18.1
 - Ekranlardaki tüm tek satırlı alanlar (metin, sayı, e-posta, şifre, tarih, saat, select) ve liste çubuğundaki düğmeler aynı yükseklikte (40 px, `--flux-control-h`). Önceden paketlere göre 36, 40, 42 ve 44 px karışıktı; arama, select ve "Filtreler" yan yana farklı boyda duruyordu.
