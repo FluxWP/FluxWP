@@ -904,18 +904,28 @@ body.flxa #adminmenu li.flxa-side-foot { position: sticky; bottom: 0; z-index: 3
 #flxa-tip { position: fixed; z-index: 100090; left: 0; top: 0; padding: 5px 10px; border-radius: 8px; background: var(--flxa-text); color: var(--flxa-bg); font: 600 12px/1.4 var(--flxa-font); white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-4px); transition: opacity .12s, transform .12s; box-shadow: var(--flxa-shadow-lg); }
 #flxa-tip.is-on { opacity: 1; transform: none; }
 #flxa-tip::before { content: ""; position: absolute; left: -4px; top: 50%; margin-top: -4px; border: 4px solid transparent; border-left: 0; border-right-color: var(--flxa-text); }
-/* Menü daralma / genişleme animasyonu (Daralt düğmesi ve WhatsApp / Görevler geçişi) */
+/* Menü daralma / genişleme animasyonu: tek hareket. Daralt düğmesi, otomatik daralan tam ekran sayfalara geçiş
+   (WhatsApp / Görevler / Çağrı Merkezi) ve sayfa yükleme aynı yolu kullanır: panel genişliği, içerik kenar boşluğu
+   ve menü içeriği birlikte, aynı süre ve eğriyle. Menü içeriği (yazılar, simgeler) anlık dizilim değiştirdiği için
+   hareket boyunca kısa bir solma ile açılır; böylece "önce içerik sola kayar, sonra arka plan gelir" görünmez. */
 @media screen and (min-width: 783px) {
+	html { --flxa-side-dur: .26s; --flxa-side-ease: cubic-bezier(.2, .8, .2, 1); }
 	html.flxa-side-from body.flxa #adminmenuwrap { width: var(--flxa-from-w) !important; }
 	html.flxa-side-from body.flxa #wpcontent, html.flxa-side-from body.flxa #wpfooter { margin-left: var(--flxa-from-w) !important; }
 	html.flxa-side-from body.flxa-appmode #flxc-app, html.flxa-side-from body.flxa-appmode #flxg-app { left: var(--flxa-from-w) !important; }
-	html.flxa-side-anim body.flxa #adminmenuwrap { transition: width .22s cubic-bezier(.2, .8, .2, 1); }
-	html.flxa-side-anim body.flxa #wpcontent, html.flxa-side-anim body.flxa #wpfooter { transition: margin-left .22s cubic-bezier(.2, .8, .2, 1); }
-	html.flxa-side-anim body.flxa-appmode #flxc-app, html.flxa-side-anim body.flxa-appmode #flxg-app { transition: left .22s cubic-bezier(.2, .8, .2, 1); }
+	html.flxa-side-anim body.flxa #adminmenuwrap { transition: width var(--flxa-side-dur) var(--flxa-side-ease); }
+	html.flxa-side-anim body.flxa #wpcontent, html.flxa-side-anim body.flxa #wpfooter { transition: margin-left var(--flxa-side-dur) var(--flxa-side-ease); }
+	html.flxa-side-anim body.flxa-appmode #flxc-app, html.flxa-side-anim body.flxa-appmode #flxg-app { transition: left var(--flxa-side-dur) var(--flxa-side-ease); }
 	html.flxa-side-from body.flxa #adminmenuwrap, html.flxa-side-anim body.flxa #adminmenuwrap { overflow-x: hidden; }
 	html.flxa-side-from body.flxa #adminmenu, html.flxa-side-anim body.flxa #adminmenu { white-space: nowrap; }
+	html.flxa-side-from body.flxa #adminmenu { opacity: .12; }
+	html.flxa-side-anim body.flxa #adminmenu { animation: flxa-side-fade var(--flxa-side-dur) var(--flxa-side-ease); }
 }
-@media (prefers-reduced-motion: reduce) { html.flxa-side-anim body.flxa * { transition: none !important; } }
+@keyframes flxa-side-fade { from { opacity: .12; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+	html.flxa-side-anim body.flxa *, html.flxa-side-from body.flxa * { transition: none !important; animation: none !important; }
+	html.flxa-side-from body.flxa #adminmenu { opacity: 1; }
+}
 /* Üst bar: sığmayanlar "…" altında */
 body.flxa #wpadminbar #wp-admin-bar-flxa-more > .ab-item { display: flex !important; align-items: center; justify-content: center; min-width: 36px; padding: 0 8px !important; cursor: pointer; }
 body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-sub-wrapper { overflow: visible; min-width: 220px; }
