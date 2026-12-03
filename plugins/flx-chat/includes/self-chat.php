@@ -3,7 +3,7 @@
  * Kendi numarasına yazma testi (1.81.0).
  *
  * WhatsApp'ta kendine mesaj (self chat) fromMe=true ve remoteJid = hattın kendi numarası olarak gelir; normalde bu,
- * "telefondan yazılan giden mesaj" sayılır ve asistan çalışmaz. Flux Mail'deki WhatsApp bağlantısında "Kendi numarasına
+ * "telefondan yazılan giden mesaj" sayılır ve asistan çalışmaz. Flux Chat Ayarlar > Bağlantılar'da hattın "Kendi numarasına
  * yazılanlara cevap ver (test)" kutusu açıksa (varsayılan KAPALI) bu mesajlar gelen mesaj gibi işlenir: asistan, kayıt ve
  * diğer tüm akışlar tek telefonla denenebilir.
  *
@@ -25,11 +25,8 @@ const FLXC_SELF_CHAT_RATE = 10;
  * @param string $conn_id Bağlantı kimliği.
  */
 function flxc_conn_self_chat( $conn_id ) {
-	$on   = false;
 	$conn = flxc_get_connection( (string) $conn_id );
-	if ( $conn && 'flxi' === $conn['source'] && flxc_flxi_on() && function_exists( 'flxi_wa_self_chat' ) ) {
-		$on = (bool) flxi_wa_self_chat( (int) $conn['provider_id'] );
-	}
+	$on   = $conn && ! empty( $conn['self_chat'] ) && ! flxc_is_virtual_conn( $conn );
 	return (bool) apply_filters( 'flxc_conn_self_chat', $on, (string) $conn_id );
 }
 

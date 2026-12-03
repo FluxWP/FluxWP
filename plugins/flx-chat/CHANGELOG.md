@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.87.2
+- **"Kendi numaramıza yazılanlara cevap ver (test)" kutusu Ayarlar › Bağlantılar'da hattın altında** (Ahmet; Flux Mail'deki kutu 1.34.4'te kalktı). Varsayılan kapalı, hat başına; bağlantı kaydındaki `self_chat` alanı. `flxc_conn_self_chat` artık Flux Mail'e bağlı değil.
+
 ## 1.87.1
 - Assistant studio: the "No AI key or model has been entered" notice no longer shows when a site is signed in to Flux Cloud (Flux AI 0.38.1 keeps the last good Flux Cloud answer when Flux Cloud does not reply). Flux Cloud cases get their own notice: credits run out (with a "Buy credits" link), AI turned off for the site in the account, Flux Cloud not reachable.
 
