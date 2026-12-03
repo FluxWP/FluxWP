@@ -42,7 +42,7 @@ function flxr_builtin_roles() {
 		FLXR_ROLE_ACCOUNT => array(
 			'name'  => 'Accounting',
 			'label' => __( 'Accounting', 'flx-roles' ),
-			'desc'  => __( 'Follows the money: sees all donations and donors, the donation dashboard and overall reports, and gets periodic reports. Doesn\'t open donations or refer anyone.', 'flx-roles' ),
+			'desc'  => __( 'Everything Staff can do, plus follows the money: sees all donations and donors, the donation dashboard and overall reports.', 'flx-roles' ),
 		),
 		FLXR_ROLE_STAFF   => array(
 			'name'  => 'Staff',
@@ -52,7 +52,7 @@ function flxr_builtin_roles() {
 		FLXR_ROLE_PARTNER => array(
 			'name'  => 'Business Partner',
 			'label' => __( 'Business Partner', 'flx-roles' ),
-			'desc'  => __( 'Someone from a partner organization or service location (Donations › Partners). Signs in and sees only what is shared with them; set their organization on the Users screen.', 'flx-roles' ),
+			'desc'  => __( 'The authorized person of a partner organization or a service location (Donations › Partners). Everything Staff can do: opens donations with themselves as referrer and sees their own records; set their organization on the Users screen.', 'flx-roles' ),
 		),
 	);
 }
@@ -232,7 +232,10 @@ function flxr_default_caps( $role ) {
 		return array_merge( $staff, array( 'flxb_track', 'flxb_dashboard', 'flxc_staff_org_data', 'flx_reports_view' ) );
 	}
 	if ( FLXR_ROLE_ACCOUNT === $role ) {
-		return array( 'read', 'flxb_dashboard', 'flx_bagis_view', 'flxc_staff_tools', 'flxc_staff_org_data', 'flx_reports_receive', 'flx_reports_view' );
+		return array_merge( $staff, array( 'flxb_dashboard', 'flx_bagis_view', 'flxc_staff_org_data', 'flx_reports_view' ) );
+	}
+	if ( FLXR_ROLE_PARTNER === $role ) {
+		return $staff;
 	}
 	if ( FLXR_ROLE_STAFF === $role ) {
 		return $staff;
@@ -305,6 +308,15 @@ function flxr_install() {
 		$a = get_role( FLXR_ROLE_ADMIN );
 		if ( $a ) {
 			$a->add_cap( 'flxb_track' );
+		}
+	}
+	// 1.9.2: Accounting and Business Partner can do everything Staff can (Ahmet); added once, later panel changes are kept.
+	if ( $prev && $prev < 6 ) {
+		foreach ( array( FLXR_ROLE_ACCOUNT, FLXR_ROLE_PARTNER ) as $rk ) {
+			$role = get_role( $rk );
+			foreach ( $role ? flxr_default_caps( $rk ) : array() as $cap ) {
+				$role->add_cap( $cap );
+			}
 		}
 	}
 	$admin = get_role( 'administrator' );

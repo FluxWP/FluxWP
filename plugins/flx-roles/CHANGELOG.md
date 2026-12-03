@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.9.2
+- **Muhasebe** ve **İş Ortağı** personelin yapabildiği her şeyi yapar (Ahmet): bağış açar (kendi referansıyla), kendi bağışçılarını ve kayıtlarını görür, görevler, sertifika, WhatsApp personel araçları. Muhasebe ayrıca tüm bağışları, bağış özetini ve genel raporları görür. İş Ortağı = ortak kurumun ya da uygulama yerinin rol bazında yetkilisi. Kurulu sitelerde güncellemede bir kez eklenir; panelde sonradan kapatılan yetkiye dokunulmaz.
+
 ## 1.9.1
 - Roller tablosunda kilitli "Yönetim paneline girer" anahtarlarının üstünde WordPress'in onay işareti görünüyordu (bozuk görünüm); artık düz anahtar (Ahmet).
 
