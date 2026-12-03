@@ -24,6 +24,7 @@ function flxc_new_connection( $args = array() ) {
 			'instance'    => '',
 			'secret'      => wp_generate_password( 32, false, false ),
 			'color'       => '',
+			'self_chat'   => 0, // 1.87.2: kendi numarasına yazılanlara cevap ver (test), varsayılan kapalı
 		)
 	);
 }

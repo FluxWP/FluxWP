@@ -3787,5 +3787,7 @@ return array(
   'Longer voice messages are not listened to. From staff, a fixed warning is sent and the assistant is not called; from others the assistant says "the voice message was too long for us to listen to".' => 'Daha uzun sesler dinlenmez. Personelden gelirse sabit bir uyarı gider ve asistan çağrılmaz; diğerlerinde asistan "sesli mesaj dinleyemeyeceğimiz kadar uzundu" der.',
   'Your voice message (%2$s) is longer than %1$d seconds, so I did not listen to it. Please send a shorter voice message or write it.' => 'Sesli mesajınız (%2$s) %1$d saniyeden uzun olduğu için dinlemedim. Lütfen daha kısa bir ses gönderin ya da yazın.',
   'Staff voice message (%1$s) was too long: it was not transcribed and the assistant was not called; a warning was sent.' => 'Personelin sesli mesajı (%1$s) çok uzundu: metne çevrilmedi, asistan çağrılmadı; uyarı gönderildi.',
+  'Reply to messages written to my own number (test)' => 'Kendi numaramıza yazılanlara cevap ver (test)',
+  'Off by default. When on, messages you write to your own number (WhatsApp "Message yourself") are handled like incoming messages, so you can try the assistant, registration and other flows with one phone. The assistant never answers its own replies. Turn it off on a live number.' => 'Varsayılan kapalı. Açıkken kendi numaranıza yazdığınız mesajlar (WhatsApp\'ta "Kendinize mesaj") gelen mesaj gibi işlenir; asistanı, kaydı ve diğer akışları tek telefonla deneyebilirsiniz. Asistan kendi cevabına cevap vermez. Canlı numarada kapalı bırakın.',
  ),
 );

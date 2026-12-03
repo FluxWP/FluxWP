@@ -158,6 +158,8 @@ function flxi_connection_form( $edit, array $types ) {
 		$copy = null;
 	}
 	$short = flxi_connection_brand( $type, $def )['name'];
+	// 1.34.4: ekranın başında geri bağlantısı (altta kalan Vazgeç'e inmeden dönülür).
+	echo '<p class="flxi-back"><a class="button" href="' . esc_url( flxi_admin_url( 'flxi-baglantilar' ) ) . '">← ' . esc_html__( 'Connections', 'flx-mail' ) . '</a></p>';
 	if ( ! $conn ) {
 		echo '<div class="flxi-wiz"><ol class="flxi-steps"><li class="is-done"><span>✓</span> ' . esc_html__( 'Type', 'flx-mail' ) . '</li><li class="is-on"><span>2</span> ' . esc_html( $evo ? __( 'Server and account', 'flx-mail' ) : __( 'Details', 'flx-mail' ) ) . '</li>' . ( $evo ? '<li><span>3</span> ' . esc_html__( 'Scan QR', 'flx-mail' ) . '</li>' : '' ) . '</ol></div>';
 	}
@@ -230,7 +232,7 @@ function flxi_connection_form( $edit, array $types ) {
 			if ( 'instance' === $f['key'] ) {
 				echo '<label class="flxi-field"><span>' . esc_html__( 'Phone number (optional)', 'flx-mail' ) . '</span><input type="tel" name="wa_number" placeholder="905301234567" autocomplete="off"><small>' . esc_html__( 'Leave empty to scan the QR. If you enter it, a pairing code is shown next to the QR.', 'flx-mail' ) . '</small></label>'; // phpcs:ignore
 			}
-		} elseif ( $conn && in_array( $f['key'], array( 'crm_heading', 'crm_import', 'self_chat_heading', 'self_chat' ), true ) ) {
+		} elseif ( $conn && in_array( $f['key'], array( 'crm_heading', 'crm_import' ), true ) ) {
 			// 1.34.3: CRM aktarımı ve kendine yazma testi gelişmiş ayarlarda saklanmaz; bağlantıyı düzenlerken açıkta görünür.
 			$vis .= $render( $f );
 		} else {

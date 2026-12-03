@@ -3,7 +3,7 @@
  * Kendi numarasına yazma testi (1.81.0).
  *
  * WhatsApp'ta kendine mesaj (self chat) fromMe=true ve remoteJid = hattın kendi numarası olarak gelir; normalde bu,
- * "telefondan yazılan giden mesaj" sayılır ve asistan çalışmaz. Flux Mail'deki WhatsApp bağlantısında "Kendi numarasına
+ * "telefondan yazılan giden mesaj" sayılır ve asistan çalışmaz. Flux Chat Ayarlar > Bağlantılar'da hattın "Kendi numarasına
  * yazılanlara cevap ver (test)" kutusu açıksa (varsayılan KAPALI) bu mesajlar gelen mesaj gibi işlenir: asistan, kayıt ve
  * diğer tüm akışlar tek telefonla denenebilir.
  *
@@ -25,11 +25,8 @@ const FLXC_SELF_CHAT_RATE = 10;
  * @param string $conn_id Bağlantı kimliği.
  */
 function flxc_conn_self_chat( $conn_id ) {
-	$on   = false;
 	$conn = flxc_get_connection( (string) $conn_id );
-	if ( $conn && 'flxi' === $conn['source'] && flxc_flxi_on() && function_exists( 'flxi_wa_self_chat' ) ) {
-		$on = (bool) flxi_wa_self_chat( (int) $conn['provider_id'] );
-	}
+	$on   = $conn && ! empty( $conn['self_chat'] ) && ! flxc_is_virtual_conn( $conn );
 	return (bool) apply_filters( 'flxc_conn_self_chat', $on, (string) $conn_id );
 }
 
@@ -74,38 +71,57 @@ function flxc_self_chat_is_own_jid( $conn_id, $jid, $opts = array() ) {
 	return '' !== $phone && flxc_self_chat_same_phone( $phone, flxc_conn_own_phone( $conn_id, (string) ( $opts['sender'] ?? '' ) ) );
 }
 
+/** Son 10 dakikada bu sohbete giden aynı metin var mı (asistan, panel, otomatik yanıt)? */
+function flxc_self_chat_recent_out( $chat, $body ) {
+	global $wpdb;
+	$body = trim( (string) $body );
+	if ( '' === $body ) {
+		return false;
+	}
+	$mt  = flxc_table( 'messages' );
+	$min = ( time() - 10 * MINUTE_IN_SECONDS ) * 1000;
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $mt WHERE chat_id = %d AND direction = 'out' AND ts > %d AND TRIM(body) = %s LIMIT 1", (int) $chat['id'], $min, $body ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+}
+
 /**
  * fromMe mesaj, kendine yazılan ve gelen sayılacak bir mesaj mı?
+ *
+ * Dönüş: true (gelen say), 'skip' (yankı / kesici: hiç kaydetme; telefondan yazılmış da sayılmaz, yoksa asistan susar),
+ * false (kendine yazma değil, olağan akış).
  *
  * @param string $conn_id Bağlantı.
  * @param array  $chat   Sohbet satırı.
  * @param string $jid    Çözülmüş jid.
  * @param array  $p      flxc_parse_wa_message sonucu.
  * @param array  $opts   ingest seçenekleri (sender, history).
+ * @return bool|string
  */
 function flxc_self_chat_inbound( $conn_id, $chat, $jid, array $p, $opts = array() ) {
 	if ( ! empty( $opts['history'] ) || ! flxc_self_chat_is_own_jid( $conn_id, $jid, $opts ) ) {
 		return false;
 	}
-	global $wpdb;
-	$mt   = flxc_table( 'messages' );
-	$body = trim( (string) $p['body'] );
-	if ( '' !== $body ) {
-		// Yankı: son 10 dakikada bu sohbete giden aynı metin (asistan, panel, otomatik yanıt).
-		$min  = ( time() - 10 * MINUTE_IN_SECONDS ) * 1000;
-		$echo = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $mt WHERE chat_id = %d AND direction = 'out' AND ts > %d AND TRIM(body) = %s LIMIT 1", (int) $chat['id'], $min, $body ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( $echo ) {
-			return false;
-		}
+	if ( flxc_self_chat_recent_out( $chat, $p['body'] ) ) {
+		return 'skip'; // Yankı: asistanın / panelin kendi gönderdiği mesaj.
 	}
 	// Kesici: dakikada en çok FLXC_SELF_CHAT_RATE mesaj.
 	$key = 'flxc_selfchat_' . (int) $chat['id'];
 	$n   = (int) get_transient( $key );
 	if ( $n >= (int) apply_filters( 'flxc_self_chat_rate', FLXC_SELF_CHAT_RATE ) ) {
-		return false;
+		return 'skip';
 	}
 	set_transient( $key, $n + 1, MINUTE_IN_SECONDS );
 	return true;
+}
+
+/**
+ * Kendine yazma testinde bazı köprüler giden mesajı bir de "gelen" (fromMe=false) kopya olarak yollar. Asistanın kendi
+ * mesajının kopyası gelen sayılırsa asistan kendine cevap verip döngüye girer: yakın zamanda giden aynı metin atlanır.
+ */
+function flxc_self_chat_inbound_copy( $conn_id, $chat, $jid, array $p, $opts = array() ) {
+	if ( ! empty( $opts['history'] ) || ! flxc_self_chat_is_own_jid( $conn_id, $jid, $opts ) ) {
+		return false;
+	}
+	return flxc_self_chat_recent_out( $chat, $p['body'] );
 }
 
 /**
