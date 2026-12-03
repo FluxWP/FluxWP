@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.34.1
+- WhatsApp bağlantı listesinde hesap satırındaki "⋯" menüsü sunucu kartının içinde kırpılıyordu (kart `overflow: hidden`); artık kartın dışına taşar.
+
 ## 1.34.0
 - **WhatsApp bağlantısında "Kendi numaramıza yazılanlara cevap ver (test)" kutusu** (Ahmet): Evolution, Flux WPAPI, OpenWA ve GOWA bağlantılarında "Test" bölümünde, varsayılan KAPALI. Açıkken Flux Chat kendine yazılan mesajı gelen mesaj gibi işler (`flxi_wa_self_chat( $id )`); canlı numarada kapalı bırakın.
 
