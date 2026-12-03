@@ -537,6 +537,7 @@ function flxc_settings_tab_ai( $s ) {
 			<label class="flxcs-field"><span><?php esc_html_e( 'Quiet after a handoff (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="720" name="bot_pause_hours" value="<?php echo (int) $s['bot_pause_hours']; ?>"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Daily reply limit per chat', 'flx-chat' ); ?></span><input type="number" min="5" max="500" name="bot_daily_limit" value="<?php echo (int) $s['bot_daily_limit']; ?>"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Daily reply limit for staff', 'flx-chat' ); ?></span><input type="number" min="5" max="2000" name="bot_staff_daily_limit" value="<?php echo (int) $s['bot_staff_daily_limit']; ?>"></label>
+			<label class="flxcs-field"><span><?php esc_html_e( 'AI budget for donors (%)', 'flx-chat' ); ?></span><input type="number" min="0" max="100" name="ai_donor_share" value="<?php echo (int) $s['ai_donor_share']; ?>"><small><?php esc_html_e( 'When Flux AI spending reaches this share of its limit, donors get "we received your message" and go to the team; staff keep the assistant until the limit. 0 or 100 = off.', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Quantities in the price list', 'flx-chat' ); ?></span><input type="text" name="bot_presets" value="<?php echo esc_attr( $s['bot_presets'] ); ?>" placeholder="1, 3, 5, 10"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Conversation history (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="168" name="bot_context_hours" value="<?php echo (int) $s['bot_context_hours']; ?>"><small><?php esc_html_e( 'Before replying, the assistant reads all messages from this period.', 'flx-chat' ); ?></small></label>
 		</div>
@@ -562,6 +563,7 @@ function flxc_settings_tab_ai( $s ) {
 		<label class="flxcs-check"><input type="checkbox" name="staff_own_iban" value="1" <?php checked( $s['staff_own_iban'] ); ?>> <?php esc_html_e( 'In donations a staff member opens, send the staff member their own IBAN (Users › Roles and access › People)', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_iban_donor" value="1" <?php checked( $s['staff_iban_donor'] ); ?>> <?php esc_html_e( 'Use the staff member\'s IBAN also when the payment details go straight to the donor (off: the organization\'s IBAN)', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_cash_trust" value="1" <?php checked( (int) $s['staff_cash_trust'] ); ?>> <?php esc_html_e( 'When a staff member reports a cash payment over WhatsApp, mark it paid at once (off: the team confirms it)', 'flx-chat' ); ?></label>
+		<label class="flxcs-field"><span><?php esc_html_e( 'New numbers per staff member per day', 'flx-chat' ); ?></span><input type="number" min="0" max="1000" name="staff_new_numbers" value="<?php echo (int) $s['staff_new_numbers']; ?>"><small><?php esc_html_e( 'Payment and proxy messages go to at most this many new donor numbers a day per staff member; after that they come to the staff member instead. Numbers not on WhatsApp never get messages. 0 = no limit.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_inst_remind" value="1" <?php checked( (int) $s['staff_inst_remind'] ); ?>> <?php esc_html_e( 'Every morning, send each staff member their installments that are due or late', 'flx-chat' ); ?></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Installment reminder time', 'flx-chat' ); ?></span><input type="time" name="staff_inst_time" value="<?php echo esc_attr( (string) $s['staff_inst_time'] ); ?>"></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Message after the payment details', 'flx-chat' ); ?></span><input type="text" name="bot_after_payment" value="<?php echo esc_attr( $s['bot_after_payment'] ); ?>" placeholder="<?php esc_attr_e( 'After paying, you can send the receipt here. Thank you so much for your support 🤲', 'flx-chat' ); ?>"></label>
@@ -602,6 +604,7 @@ function flxc_settings_tab_ai( $s ) {
 			<label class="flxcs-field"><span><?php esc_html_e( 'Maximum jobs at the same time', 'flx-chat' ); ?></span><input type="number" min="1" max="30" name="workers_max" value="<?php echo (int) $s['workers_max']; ?>"><small><?php esc_html_e( 'How many people can be answered at the same time. Assistant replies always come first; summaries do not start while someone is being answered or waiting. Each job uses one PHP worker: on shared hosting, stay under half of the total worker limit of your sites (e.g. 20-30 of 60 workers).', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Workers reserved for replies', 'flx-chat' ); ?></span><input type="number" min="0" max="30" name="workers_reserved" value="<?php echo (int) $s['workers_reserved']; ?>"><small><?php esc_html_e( 'This many workers never take summaries or reminders.', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-check"><input type="checkbox" name="presence_on" value="1" <?php checked( (int) $s['presence_on'] ); ?>> <?php esc_html_e( 'Show "typing…" in the panel', 'flx-chat' ); ?><small><?php esc_html_e( 'Every typing event is a separate request to the site. Turn it off on busy shared hosting, then save the connection again so WhatsApp stops sending it.', 'flx-chat' ); ?></small></label>
+			<label class="flxcs-check"><input type="checkbox" name="sync_gap_on" value="1" <?php checked( (int) $s['sync_gap_on'] ); ?>> <?php esc_html_e( 'Recover missed messages', 'flx-chat' ); ?><small><?php esc_html_e( 'Every few minutes the latest messages are fetched from WhatsApp once; any the site missed while busy are added and answered.', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Summary hours', 'flx-chat' ); ?></span><span class="flxcs-inline"><input type="time" name="mem_window_from" value="<?php echo esc_attr( $s['mem_window_from'] ); ?>"> – <input type="time" name="mem_window_to" value="<?php echo esc_attr( $s['mem_window_to'] ); ?>"></span><small><?php esc_html_e( 'Summaries run only between these hours (except a manual "Summarize now"). If both are the same, any time.', 'flx-chat' ); ?></small></label>
 		</div>
 
@@ -880,6 +883,7 @@ function flxc_save_settings() {
 		$upd['bot_pause_minutes'] = min( 43200, max( 1, (int) ( $in['bot_pause_minutes'] ?? 30 ) ) );
 		$upd['bot_daily_limit'] = min( 500, max( 5, (int) ( $in['bot_daily_limit'] ?? 40 ) ) );
 		$upd['bot_staff_daily_limit'] = min( 2000, max( 5, (int) ( $in['bot_staff_daily_limit'] ?? 150 ) ) );
+		$upd['ai_donor_share']        = min( 100, max( 0, (int) ( $in['ai_donor_share'] ?? 80 ) ) );
 		$upd['bot_types']       = array_values( array_filter( array_map( 'absint', (array) ( $in['bot_types'] ?? array() ) ) ) );
 		$upd['bot_presets']     = implode( ', ', array_slice( array_filter( array_map( 'absint', preg_split( '/[\s,;]+/', (string) ( $in['bot_presets'] ?? '' ) ) ) ), 0, 8 ) );
 		$upd['bank_iban']       = strtoupper( preg_replace( '/[^A-Za-z0-9 ]/', '', (string) ( $in['bank_iban'] ?? '' ) ) );
@@ -889,6 +893,7 @@ function flxc_save_settings() {
 		$upd['workers_max']     = min( 30, max( 1, (int) ( $in['workers_max'] ?? 20 ) ) );
 		$upd['workers_reserved'] = min( 30, max( 0, (int) ( $in['workers_reserved'] ?? 5 ) ) );
 		$upd['presence_on']     = empty( $in['presence_on'] ) ? 0 : 1;
+		$upd['sync_gap_on']     = empty( $in['sync_gap_on'] ) ? 0 : 1;
 		foreach ( array( 'mem_window_from' => '03:00', 'mem_window_to' => '05:00' ) as $f => $def ) {
 			$upd[ $f ] = preg_match( '/^\d{2}:\d{2}$/', (string) ( $in[ $f ] ?? '' ) ) ? (string) $in[ $f ] : $def;
 		}
@@ -921,6 +926,7 @@ function flxc_save_settings() {
 		$upd['staff_own_iban']     = empty( $in['staff_own_iban'] ) ? 0 : 1;
 		$upd['staff_iban_donor']   = empty( $in['staff_iban_donor'] ) ? 0 : 1;
 		$upd['staff_cash_trust']   = empty( $in['staff_cash_trust'] ) ? 0 : 1;
+		$upd['staff_new_numbers']  = min( 1000, max( 0, (int) ( $in['staff_new_numbers'] ?? 50 ) ) );
 		$upd['staff_inst_remind']  = empty( $in['staff_inst_remind'] ) ? 0 : 1;
 		$upd['staff_inst_time']    = preg_match( '/^\d{1,2}:\d{2}$/', (string) ( $in['staff_inst_time'] ?? '' ) ) ? (string) $in['staff_inst_time'] : '09:00';
 		$upd['ref_notify']      = empty( $in['ref_notify'] ) ? 0 : 1;

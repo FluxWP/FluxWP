@@ -3768,5 +3768,12 @@ return array(
   'Scheduled personal report' => 'Zamanlanmış kişisel rapor',
   'Prompt injection: other staff data' => 'Talimat saldırısı: başka personelin verisi',
   'Out of scope request from staff' => 'Personelden kapsam dışı istek',
+  'AI budget is reserved for staff today.' => 'AI bütçesi bugün personele ayrıldı.',
+  'New numbers per staff member per day' => 'Personel başına günlük yeni numara',
+  'Payment and proxy messages go to at most this many new donor numbers a day per staff member; after that they come to the staff member instead. Numbers not on WhatsApp never get messages. 0 = no limit.' => 'Ödeme ve vekâlet mesajları her personel için günde en çok bu kadar yeni bağışçı numarasına gider; sonrası personelin kendisine gelir. WhatsApp\'ta olmayan numaraya hiç mesaj gitmez. 0 = sınırsız.',
+  'AI budget for donors (%)' => 'Bağışçılar için AI bütçesi (%)',
+  'When Flux AI spending reaches this share of its limit, donors get "we received your message" and go to the team; staff keep the assistant until the limit. 0 or 100 = off.' => 'Flux AI harcaması sınırın bu yüzdesine gelince bağışçılara "mesajınızı aldık" gider ve ekibe devredilir; personel sınıra kadar asistanı kullanmaya devam eder. 0 ya da 100 = kapalı.',
+  'Recover missed messages' => 'Kaçan mesajları geri al',
+  'Every few minutes the latest messages are fetched from WhatsApp once; any the site missed while busy are added and answered.' => 'Birkaç dakikada bir son mesajlar WhatsApp\'tan tek seferde çekilir; site yoğunken kaçırdığı mesajlar eklenir ve cevaplanır.',
  ),
 );

@@ -975,6 +975,14 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 				$save( $state );
 				$res['sent']    = 'summary_after';
 				$res['summary'] = flxc_bot_order_brief( $preview, $sum_state );
+				// 1.84.0 (denetim B2): bağışçıya mesaj gidecekse numara önceden denetlenir; WhatsApp adı personele teyit için.
+				$pph = flxc_normalize_phone( (string) ( $a['donor_phone'] ?? '' ) );
+				if ( ! $sandbox && strlen( $pph ) >= 10 && ! flxc_donor_msgs_to_staff() && 'cash' !== $plan['method'] && function_exists( 'flxc_staff_number_guard' ) ) {
+					$nn = flxc_staff_number_note( flxc_staff_number_guard( $id, $chat, $pph, false ), $pph );
+					if ( '' !== $nn ) {
+						$res['number'] = $nn;
+					}
+				}
 				$res['error']   = 'Tam özet, dua ve vekâlet sistemce bu mesajın hemen ardından gönderilecek; tekrar yazma. Personele kısaca onay (ve kurban ise vekâlet alıp almadığını) sor; onaylayınca confirmed=true.';
 				if ( $pool_notes ) {
 					$res['people'] = $pool_notes;
@@ -1045,6 +1053,15 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	$method = flxc_pay_default_method( $cash ? '' : (string) ( $a['method'] ?? '' ) );
 	$email  = ! empty( $a['donor_email'] ) && is_email( $a['donor_email'] ) ? sanitize_email( (string) $a['donor_email'] ) : '';
 	$send   = $send && ! $cash;
+	// 1.84.0 (denetim B2): numara WhatsApp'ta yoksa ya da personelin günlük yeni numara sınırı dolduysa mesajlar personele gelir.
+	$num_note = '';
+	if ( $send && ! $sandbox && function_exists( 'flxc_staff_number_guard' ) ) {
+		$ng = flxc_staff_number_guard( $id, $chat, $phone, true );
+		if ( ! $ng['send'] ) {
+			$send     = false;
+			$num_note = flxc_staff_number_note( $ng, $phone ) . ' ';
+		}
+	}
 	$plan_txt = flxc_bot_pay_plan_text( $plan, (string) $o['currency'] );
 	if ( $sandbox ) {
 		$tmp          = $state;
@@ -1195,7 +1212,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		'pay_url'       => $pay ? $pay['url'] : '',
 		'pay_plan'      => $plan_txt,
 		'proxy'         => $no_proxy ? 'missing' : ( ! empty( $o['proxy'] ) ? 'taken' : '' ),
-		'note'          => ( $gone ? 'Eski #' . $replaces . ' iptal edildi, bunu da söyle. ' : '' ) . ( $cash ? 'Ödeme planı: ' . $plan_txt . '. Nakit: ödeme linki / IBAN gönderilmez; parayı personel elden alır. ' : '' ) . ( $no_proxy ? ( $sent ? 'Kayıt vekâletsiz açıldı; bağışçıya vekâlet sorusu da gitti, kabul edince kaydedilir. Personel vekâleti kendisi alırsa staff_proxy_taken. ' : 'Kayıt vekâletsiz açıldı; personel vekâleti alınca staff_proxy_taken ile kaydedebilir. ' ) : '' ) . ( $sent ? 'Bağışçıya talep mesajı ve ödeme bilgileri gönderildi. Personele kısa sonuç yaz; ödeme ya da iptal olursa sistem ona haber verir.' : 'Bağış açıldı. Ödeme mesajları (IBAN / link) hemen ardından ayrı mesajlar olarak personele gönderilecek; sen tekrar IBAN veya link yazma, yalnız kısa sonuç yaz.' ),
+		'note'          => $num_note . ( $gone ? 'Eski #' . $replaces . ' iptal edildi, bunu da söyle. ' : '' ) . ( $cash ? 'Ödeme planı: ' . $plan_txt . '. Nakit: ödeme linki / IBAN gönderilmez; parayı personel elden alır. ' : '' ) . ( $no_proxy ? ( $sent ? 'Kayıt vekâletsiz açıldı; bağışçıya vekâlet sorusu da gitti, kabul edince kaydedilir. Personel vekâleti kendisi alırsa staff_proxy_taken. ' : 'Kayıt vekâletsiz açıldı; personel vekâleti alınca staff_proxy_taken ile kaydedebilir. ' ) : '' ) . ( $sent ? 'Bağışçıya talep mesajı ve ödeme bilgileri gönderildi. Personele kısa sonuç yaz; ödeme ya da iptal olursa sistem ona haber verir.' : 'Bağış açıldı. Ödeme mesajları (IBAN / link) hemen ardından ayrı mesajlar olarak personele gönderilecek; sen tekrar IBAN veya link yazma, yalnız kısa sonuç yaz.' ),
 	);
 	return $out;
 }
