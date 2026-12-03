@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 2.62.0
+- **Niyet çipleri görünümü** (Ahmet): Seçenek görünümüne yeni "Niyet çipleri". Seçenekler (Nafile, Adak, Akika…) tek satırda fiyatlı çip, altında büyük "Kaç adet?" sayacı ve "Adet başına 6.000 ₺" satırı. Vekâletli türlerde her hissenin adı ve isteğe bağlı telefonu hep birlikte açık durur ("Hisse sahipleri"), "Diğerlerine uygula" tuşu korunur.
+- **Sitedeki bağış formunda başlangıç fiyatı ve ek bağış**: Başlangıç fiyatlı türde (ör. Kurban 6.000 TL'den) "Daha fazla vermek istiyorum" ile adet başına tutar yazılabilir (boş = başlangıç fiyatı; altı yazılırsa uyarı, sunucu da kabul etmez). Türün ek bağışları (ör. "Zekât (isteğe bağlı)") hazır tutar tuşları (150 / 300 / 500 ₺; EUR/USD/GBP 25 / 50 / 75) ve boş "Diğer tutar" alanıyla seçilir. Toplam anında güncellenir; sepette ve siparişte "Birim fiyat" ve "Ek bağışlar" satırları görünür. Ödeme alınınca bağış kaydı `price_up` ve `extras` ile açılır (Ek bağış ve başlangıç fiyatı üstü raporu, CSV, bağış detayı); takip kayıtları (adetler, süreç panosu) ek bağışı içermez. Siteden gelen bağış asistan, personel ve panelden açılanla aynı izlenir.
+- **Tür listesi**: İki panelli formda (B) türün fiyatı ("6.000 ₺'den") artık başlık ve alt başlığın altında; uzun fiyat yazısı alt başlığın üstüne binmiyordu. Simge kutusu sade (açık zemin, seçilince dolu).
+- Tür simgeleri: **Kuzu** ve **Kalp** yeniden çizildi; **Kitap**, **Hilal** ve **Açık eller** eklendi (eğitim, zekât, sadaka türleri için).
+- Düzeltme: Başlık altındaki alanlar gizli bir öğeden sonra da başlığın altına iner (hisse kartları sağa sıkışıp kayboluyordu).
+
 ## 2.61.0
 - **Başlangıç fiyatı** (Ahmet): Bağış türü düzenleme ekranında yeni "Fiyat ve ek bağışlar" kartı. "Seçenek fiyatları başlangıç fiyatıdır" açıksa kayıt adet başına daha yüksek birim fiyatla açılabilir (ör. 6.000 → 7.000, 16.000 → 20.000); altı kabul edilmez. Fark bağışta `price_up { base, price }` olarak durur; takip kayıtları yeni birim fiyatı taşır. Bağış ekle ekranında bu türlerde yüksek fiyat için gerekçe istenmez.
 - **Ek bağışlar** (ör. zekât): Türe her satıra bir tane ek bağış adı yazılır ("Zekât | Zakat"). Kayda "6.000 + 1.000 zekât" gibi ek tutar eklenebilir: ödemeye eklenir, takip kayıtlarına (adetlere) bölünmez, bağışta `extras [ { key, label, amount } ]` olarak ayrı durur.

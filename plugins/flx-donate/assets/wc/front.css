@@ -76,7 +76,7 @@
 .flxwb .flxwb-fs { border: 0 !important; margin: 0 !important; padding: 0 !important; min-width: 0; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
 .flxwb .flxwb-legend { float: left; width: 100%; padding: 0; margin: 0 0 12px; font-weight: 800; font-size: 1.05rem; color: var(--w-ink); }
 
-.flxwb-legend + * { clear: both; }
+.flxwb-legend + *, .flxwb-legend ~ * { clear: both; }
 .flxwb-pkgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .flxwb-pkg {
 	position: relative;
@@ -546,4 +546,46 @@ body.flx-dark .flxwb-dcard__icon--wa { background: rgba(26, 158, 81, .18); color
 	.flxwb-result__head { gap: 12px; }
 	.flxwb-result__icon { width: 44px; height: 44px; }
 	.flxwb-result__acts .flxwb-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+/* 2.62.0: amount per unit (starting-price types), extra gifts (zakat…) with quick amounts, intention chips view. */
+.flxwb-flex__f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.flxwb-flex__f[hidden] { display: none; }
+.flxwb-flex__f > label { font-weight: 700; color: var(--w-ink); font-size: .92rem; }
+.flxwb-flex__f > small { font-size: .8rem; line-height: 1.45; color: var(--w-text); }
+.flxwb-flex__in { display: flex; align-items: center; min-height: 48px; border: 1.5px solid var(--w-line); border-radius: var(--w-r2, 12px); background: var(--w-surface, #fff); }
+.flxwb-flex__in:focus-within { border-color: var(--w-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-primary) 18%, transparent); }
+.flxwb-flex__in input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 10px 12px !important; font: inherit; font-weight: 700; color: var(--w-ink); outline: 0; }
+.flxwb-flex__in span { padding: 0 12px 0 0; font-weight: 700; color: var(--w-text); }
+.flxwb-flex__f.is-bad .flxwb-flex__in { border-color: var(--w-err); }
+.flxwb-flex__f.is-bad [data-flxwb-unit-help] { color: var(--w-err); }
+.flxwb-extra__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(150px, 1.4fr); gap: 10px; }
+.flxwb .flxwb-extra__row .flxwb-amt { min-height: 48px; height: 48px; padding: 0 8px; }
+.flxwb .flxwb-fs.flxwb-extra { margin-top: 18px !important; }
+.flxwb .flxwb-qtybox + * { margin-top: 0; }
+.flxwb-extra .flxwb-field__help { display: block; margin-top: 6px; }
+@media (max-width: 560px) { .flxwb-extra__row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .flxwb-extra__own { grid-column: 1 / -1; } }
+.flxwb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.flxwb-chip { position: relative; display: inline-flex; align-items: baseline; gap: 6px; padding: 10px 16px; border: 1.5px solid var(--w-line); border-radius: 999px; background: var(--w-surface, #fff); cursor: pointer; font-weight: 700; color: var(--w-ink); transition: border-color .15s, background .15s, color .15s; }
+.flxwb-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.flxwb-chip__p { font-size: .82rem; font-weight: 600; color: var(--w-text); }
+.flxwb-chip:hover { border-color: var(--w-primary); }
+.flxwb-chip:has(input:checked) { background: var(--w-primary); border-color: var(--w-primary); color: #fff; }
+.flxwb-chip:has(input:checked) .flxwb-chip__p { color: rgba(255, 255, 255, .78); }
+.flxwb-chip:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-primary) 25%, transparent); }
+.flxwb-qtybox { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; padding: 14px 16px; background: var(--w-mint-soft); border-radius: var(--w-radius, 14px); }
+.flxwb-qtybox[hidden] { display: none; }
+.flxwb-qtybox__h { display: block; font-weight: 800; color: var(--w-ink); font-size: 1rem; }
+.flxwb-qtybox small { font-size: .85rem; color: var(--w-text); }
+.flxwb-more { padding: 0; border: 0; background: none; color: var(--w-primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.flxwb-more[hidden] { display: none; }
+.flxwb-qtybox .flxwb-stepper { flex: none; background: var(--w-surface, #fff); }
+.flxwb-qtybox .flxwb-stepper input { width: 56px; font-size: 1.15rem; font-weight: 800; }
+.flxwb-chipsfs + .flxwb-flex__unit { margin-top: 12px; }
+.flxwb-proxy.is-chips .flxwb-shares { margin-top: 0; }
+@media (max-width: 520px) {
+	.flxwb-qtybox { gap: 10px; padding: 12px; }
+	.flxwb-qtybox small { display: block; font-size: .8rem; line-height: 1.45; }
+	.flxwb-qtybox small .flxwb-more { display: inline-block; margin-top: 2px; }
+	.flxwb-qtybox .flxwb-stepper input { width: 40px; }
 }

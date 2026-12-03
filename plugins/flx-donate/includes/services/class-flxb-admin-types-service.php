@@ -506,6 +506,9 @@ final class FLXB_Admin_Types_Service {
 					'sheep'  => __( 'Sheep', 'flx-donate' ),
 					'cow'    => __( 'Cattle', 'flx-donate' ),
 					'camel'  => __( 'Camel', 'flx-donate' ),
+					'book'   => __( 'Book', 'flx-donate' ),
+					'moon'   => __( 'Crescent', 'flx-donate' ),
+					'hands'  => __( 'Open hands', 'flx-donate' ),
 				)
 			),
 			'units'           => self::choices( $units ),

@@ -6578,3 +6578,51 @@ msgstr "Ek tutarlı bağışlar"
 
 msgid "Extra gifts of the type as JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0)."
 msgstr "Türün ek bağışları, JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0)."
+
+msgid "Book"
+msgstr "Kitap"
+
+msgid "Crescent"
+msgstr "Hilal"
+
+msgid "Open hands"
+msgstr "Açık eller"
+
+msgid "If you wish"
+msgstr "Dilerseniz"
+
+msgid "Amount per unit"
+msgstr "Adet başına tutar"
+
+msgid "The price shown is a starting price. You may give more per unit; leave it empty to give the starting price."
+msgstr "Gösterilen fiyat başlangıç fiyatıdır. Adet başına daha fazlasını verebilirsiniz; boş bırakırsanız başlangıç fiyatı alınır."
+
+msgid "Add %s"
+msgstr "%s ekle"
+
+msgid "Added to your payment and recorded apart from the donation itself."
+msgstr "Ödemenize eklenir, bağıştan ayrı kaydedilir."
+
+msgid "%s (optional)"
+msgstr "%s (isteğe bağlı)"
+
+msgid "%s amount"
+msgstr "%s tutarı"
+
+msgid "%s per unit"
+msgstr "Adet başına %s"
+
+msgid "How many?"
+msgstr "Kaç adet?"
+
+msgid "I want to give more"
+msgstr "Daha fazla vermek istiyorum"
+
+msgid "Intention chips"
+msgstr "Niyet çipleri"
+
+msgid "Options as chips in one row, one large quantity counter under them; on proxy types the name (and optional phone) of every share shows at once."
+msgstr "Seçenekler tek satırda çip olarak, altında büyük bir adet sayacı; vekâletli türlerde her hissenin adı (ve isteğe bağlı telefonu) hep birlikte görünür."
+
+msgid "Share owners"
+msgstr "Hisse sahipleri"

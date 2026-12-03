@@ -209,6 +209,13 @@ class FLXB_WC_Ledger {
 		/* 2.0.1: names per share (proxy types) are kept one by one, so each item gets its own name. */
 		$names  = isset( $l['beneficiaries'] ) && is_array( $l['beneficiaries'] ) ? array_values( array_filter( array_map( 'strval', $l['beneficiaries'] ), 'strlen' ) ) : array();
 		$proxy  = self::consent_of( $l );
+		/* 2.62.0: a higher unit price (starting-price type) and extra gifts from the site form; the lines (tracked records) leave the extras out. */
+		$x_rows = array_values( array_filter( (array) ( $l['extras'] ?? array() ), 'is_array' ) );
+		$x_sum  = min( $amount, FLXB_WC_Cart::extras_total( $l ) );
+		$base   = $opt ? (float) FLXB_Types::option_price( $t, $opt, $order->get_currency() ) : 0.0;
+		$unit   = $opt && ! empty( $l['unit_price'] ) && (float) $l['unit_price'] > $base ? (float) $l['unit_price'] : $base;
+		$flex   = FLXB_Price_Flex::meta_for( $base, $unit, $x_rows );
+		$net    = round( $amount - $x_sum, 2 );
 		$d      = array(
 			'uniq'         => $uniq,
 			'provider'     => 'woocommerce',
@@ -226,7 +233,7 @@ class FLXB_WC_Ledger {
 			'option_key'      => $opt ? (string) $opt['key'] : '',
 			'option_label'    => $label,
 			'quantity'        => $units,
-			'unit_price'      => $units > 0 ? round( $amount / $units, 4 ) : $amount,
+			'unit_price'      => $units > 0 ? round( $net / $units, 4 ) : $net,
 			'subscription_id' => $sub_id,
 			'form_id'         => (int) ( $form['id'] ?? 0 ),
 			'track'           => (string) ( $form['track'] ?? '' ),
@@ -236,7 +243,7 @@ class FLXB_WC_Ledger {
 			'wc_order_id'     => (int) $order->get_id(),
 			'ref_user_id'     => FLXB_Refs::of_order( $order ),
 			'created_at'      => $order->get_date_created() ? gmdate( 'Y-m-d H:i:s', $order->get_date_created()->getTimestamp() ) : flxb_now(),
-			'meta'            => array_filter(
+			'meta'            => $flex + array_filter(
 				array(
 					'method'       => $order->get_payment_method(),
 					'method_title' => $order->get_payment_method_title(),
@@ -256,8 +263,8 @@ class FLXB_WC_Ledger {
 					'key'        => $opt ? (string) $opt['key'] : '',
 					'label'      => $label,
 					'units'      => $units,
-					'unit_price' => $opt ? FLXB_Types::option_price( $t, $opt, $order->get_currency() ) : $amount,
-					'amount'     => $amount,
+					'unit_price' => $opt ? $unit : $net,
+					'amount'     => $net,
 					'unit'       => $opt ? (string) $opt['unit'] : '',
 					'units_per'  => $opt ? (int) $opt['units_per'] : 1,
 				),
@@ -281,12 +288,20 @@ class FLXB_WC_Ledger {
 			if ( $proxy && empty( $m['proxy_consent'] ) ) {
 				$add['proxy_consent'] = $proxy;
 			}
+			foreach ( $flex as $fk => $fv ) {
+				if ( empty( $m[ $fk ] ) ) {
+					$add[ $fk ] = $fv;
+				}
+			}
 			if ( empty( $m['wc_order'] ) ) {
 				$add['wc_order'] = (int) $order->get_id();
 				$add['wc_item']  = $item_id;
 			}
 			if ( $add ) {
 				FLXB_Donations::update_meta( $id, $add );
+				if ( isset( $add['extras'] ) || isset( $add['price_up'] ) ) {
+					FLXB_Price_Flex::stamp( $id );
+				}
 			}
 			if ( '' !== $d['certificate_code'] && $d['certificate_code'] !== (string) $row['certificate_code'] ) {
 				FLXB_Donations::set_certificate( $id, $d['certificate_code'] );

@@ -209,6 +209,41 @@ final class FLXB_WC_Cart {
 			return new WP_Error( 'flxb_option', __( 'Please choose an option.', 'flx-donate' ) );
 		}
 
+		/* 2.62.0: a higher unit price on a starting-price type and the type's extra gifts (FLXB_Price_Flex). */
+		if ( '' !== $line['option'] && '' !== trim( (string) ( $in['unit_price'] ?? '' ) ) ) {
+			$given = FLXB_WC::parse_amount( $in['unit_price'] );
+			if ( $given > 0 ) {
+				$up = FLXB_Price_Flex::unit_price( $t, FLXB_Types::option( $t, $line['option'] ), $cur, $given );
+				if ( is_wp_error( $up ) ) {
+					return $up;
+				}
+				if ( $up['unit'] - $up['base'] >= 0.005 ) {
+					if ( $up['unit'] > 1000000 ) {
+						return new WP_Error( 'flxb_amount', __( 'For this amount please get in touch with us.', 'flx-donate' ) );
+					}
+					$line['unit_price'] = round( (float) $up['unit'], 2 );
+				}
+			}
+		}
+		if ( ! empty( $in['extras'] ) && is_array( $in['extras'] ) ) {
+			$raw = array();
+			foreach ( $in['extras'] as $x ) {
+				if ( is_array( $x ) ) {
+					$raw[] = array( 'key' => (string) ( $x['key'] ?? '' ), 'amount' => FLXB_WC::parse_amount( $x['amount'] ?? '' ) );
+				}
+			}
+			$ex = FLXB_Price_Flex::clean_extras( $t, $raw, class_exists( 'FLXB_Lang' ) ? FLXB_Lang::current() : '' );
+			if ( is_wp_error( $ex ) ) {
+				return $ex;
+			}
+			if ( $ex['rows'] ) {
+				if ( $ex['total'] > 1000000 ) {
+					return new WP_Error( 'flxb_amount', __( 'For this amount please get in touch with us.', 'flx-donate' ) );
+				}
+				$line['extras'] = $ex['rows'];
+			}
+		}
+
 		if ( self::type_has_certificate( $t ) ) {
 			if ( 'print' === ( $in['cert'] ?? '' ) && ! self::print_here() ) {
 				return new WP_Error( 'flxb_print', __( 'Printed certificates are not available yet. Please choose the online certificate.', 'flx-donate' ) );
@@ -393,13 +428,30 @@ final class FLXB_WC_Cart {
 				/* Priced on the server before it reached the cart (Flux Forms hand-off), never by the browser. */
 				return round( (float) $line['amount'], 2 );
 			}
-			return self::takes_free( $t ) ? max( 0, (float) ( $line['amount'] ?? 0 ) ) : 0.0;
+			return self::takes_free( $t ) ? max( 0, (float) ( $line['amount'] ?? 0 ) ) + self::extras_total( $line ) : 0.0;
 		}
 		$o = FLXB_Types::option( $t, (string) $line['option'] );
 		if ( ! $o || empty( $o['active'] ) ) {
 			return 0.0;
 		}
-		return round( FLXB_Types::option_price( $t, $o, $cur ) * max( 1, (int) ( $line['units'] ?? 1 ) ), 2 );
+		/* 2.62.0: an own unit price and extra gifts were written in the line's currency only. */
+		if ( ( ! empty( $line['unit_price'] ) || ! empty( $line['extras'] ) ) && self::line_currency( $line, $t ) !== $cur ) {
+			return 0.0;
+		}
+		$unit = (float) FLXB_Types::option_price( $t, $o, $cur );
+		if ( ! empty( $line['unit_price'] ) && (float) $line['unit_price'] > $unit && FLXB_Price_Flex::on( $t ) ) {
+			$unit = (float) $line['unit_price'];
+		}
+		return round( $unit * max( 1, (int) ( $line['units'] ?? 1 ) ) + self::extras_total( $line ), 2 );
+	}
+
+	/** 2.62.0: sum of a line's extra gifts (zakat…). */
+	public static function extras_total( array $line ) {
+		$sum = 0.0;
+		foreach ( (array) ( $line['extras'] ?? array() ) as $x ) {
+			$sum += is_array( $x ) ? max( 0, (float) ( $x['amount'] ?? 0 ) ) : 0;
+		}
+		return round( $sum, 2 );
 	}
 
 	/** Add a choice to the cart. @return string|WP_Error cart item key */
@@ -582,6 +634,9 @@ final class FLXB_WC_Cart {
 		if ( ! empty( $line['monthly'] ) ) {
 			$out[ __( 'Repeats', 'flx-donate' ) ] = __( 'Every month', 'flx-donate' );
 		}
+		foreach ( self::flex_lines( $line ) as $k => $v ) {
+			$out[ $k ] = $v;
+		}
 		if ( ! empty( $line['beneficiaries'] ) && is_array( $line['beneficiaries'] ) ) {
 			$out[ __( 'Names (one per share)', 'flx-donate' ) ] = self::names_text( $line['beneficiaries'] );
 		} elseif ( ! empty( $line['for_other'] ) && '' !== (string) ( $line['ben_name'] ?? '' ) ) {
@@ -608,6 +663,20 @@ final class FLXB_WC_Cart {
 			if ( ! empty( $line['address'] ) ) {
 				$out[ __( 'Postal address', 'flx-donate' ) ] = $line['address'];
 			}
+		}
+		return $out;
+	}
+
+	/** 2.62.0: "Unit price" and "Extra gifts" lines of a cart / order line ('' parts left out). */
+	public static function flex_lines( array $line ) {
+		$out = array();
+		$cur = self::line_currency( $line );
+		if ( ! empty( $line['unit_price'] ) ) {
+			$out[ __( 'Unit price', 'flx-donate' ) ] = FLXB_WC::money_text( (float) $line['unit_price'], $cur );
+		}
+		$ex = FLXB_Price_Flex::extras_text( array( 'extras' => (array) ( $line['extras'] ?? array() ) ), $cur );
+		if ( '' !== $ex ) {
+			$out[ __( 'Extra gifts', 'flx-donate' ) ] = html_entity_decode( wp_strip_all_tags( $ex ), ENT_QUOTES, 'UTF-8' );
 		}
 		return $out;
 	}
@@ -716,6 +785,13 @@ final class FLXB_WC_Cart {
 		if ( ! empty( $l['monthly'] ) ) {
 			$item->add_meta_data( 'flxb_monthly', 1, true );
 		}
+		$flex = self::flex_lines( $l );
+		if ( isset( $flex[ __( 'Unit price', 'flx-donate' ) ] ) ) {
+			$item->add_meta_data( 'flxb_unit_price', $flex[ __( 'Unit price', 'flx-donate' ) ], true );
+		}
+		if ( isset( $flex[ __( 'Extra gifts', 'flx-donate' ) ] ) ) {
+			$item->add_meta_data( 'flxb_extras', $flex[ __( 'Extra gifts', 'flx-donate' ) ], true );
+		}
 		if ( ! empty( $l['beneficiaries'] ) && is_array( $l['beneficiaries'] ) ) {
 			$item->add_meta_data( 'flxb_names', self::names_text( $l['beneficiaries'] ), true );
 		} elseif ( ! empty( $l['for_other'] ) && '' !== (string) ( $l['ben_name'] ?? '' ) ) {
@@ -755,6 +831,8 @@ final class FLXB_WC_Cart {
 			'flxb_cert_design' => __( 'Design', 'flx-donate' ),
 			'flxb_cert_address'   => __( 'Postal address', 'flx-donate' ),
 			'flxb_cert_no'   => __( 'Certificate no', 'flx-donate' ),
+			'flxb_unit_price' => __( 'Unit price', 'flx-donate' ),
+			'flxb_extras'     => __( 'Extra gifts', 'flx-donate' ),
 		);
 		return $map[ $meta->key ] ?? $key;
 	}
