@@ -425,7 +425,7 @@
 		function fmt(tpl, v) { return String(tpl || '').replace('%s', v).replace('%d', v); }
 		function text(n) {
 			var c = n.cloneNode(true);
-			$$('.notice-dismiss, .flxa-ntc-mute, .flxa-ntc-x, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
+			$$('.notice-dismiss, .flxa-ntc-mute, .flxa-ntc-x, .flxa-ntc-from, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
 			return (c.textContent || '').replace(/\s+/g, ' ').trim();
 		}
 		function hash(s) {
@@ -473,6 +473,9 @@
 				try { localStorage.setItem(GONE, JSON.stringify([h].concat(g).slice(0, 300))); } catch (er) { /* private mode */ }
 				var own = n.querySelector('.notice-dismiss');
 				if (own) own.click();
+				// Saklanan (başka sayfadan / flx_notify) bildirim kayıttan da silinir.
+				var id = n.getAttribute('data-flxa-id');
+				if (id && known[id]) post('flxa_ntc_dismiss', { id: id }).catch(function () { /* yine de kapandı */ });
 				n.classList.add('is-gone');
 				setTimeout(function () { drop(n); }, 250);
 				paint();
@@ -561,6 +564,70 @@
 			pop.hidden = true;
 			btn.setAttribute('aria-expanded', 'false');
 			if (back && last && last.focus) last.focus();
+		}
+
+		// Kalıcı bildirimler: başka sayfada görülen uyarılar ve flx_notify bildirimleri (includes/notices.php).
+		var ST = N.store || null;
+		var known = {};
+		function typeOf(n) {
+			if (isErr(n)) return 'error';
+			if (n.matches('.notice-warning, .update-nag')) return 'warning';
+			if (n.matches('.notice-success, div.updated')) return 'success';
+			return 'info';
+		}
+		function nid(n) { return hash((n.getAttribute('data-flxa-src') || '') + '|' + text(n)); }
+		function stored(it) {
+			var n = el('div', { 'class': 'notice notice-' + it.type + ' inline flxa-ntc is-stored' });
+			n.innerHTML = it.html; // Sunucuda wp_kses_post'tan geçmiş içerik.
+			n.setAttribute('data-flxa-id', it.id);
+			if (it.src) {
+				n.setAttribute('data-flxa-src', it.src);
+				n.setAttribute('data-flxa-src-name', it.name || it.src);
+			}
+			var from = el('p', { 'class': 'flxa-ntc-from' });
+			var lbl = it.app ? (it.name || '') : (it.page ? fmt(NT.seenOn, it.page) : NT.otherPage);
+			if (lbl) from.appendChild(el('span', { text: lbl }));
+			var u = null;
+			try { u = it.url ? new URL(String(it.url), location.href) : null; } catch (e) { u = null; }
+			if (u && u.origin === location.origin) from.appendChild(el('a', { href: u.href, text: NT.goPage }));
+			if (from.childNodes.length) n.appendChild(from);
+			return n;
+		}
+		if (ST && ST.items) {
+			var here = ST.here || {};
+			var live = {};
+			var send = [];
+			$$('.flxa-ntc', list).forEach(function (n) {
+				var t = typeOf(n);
+				if (t === 'success' || !text(n)) return;
+				var id = nid(n);
+				n.setAttribute('data-flxa-id', id);
+				if (live[id]) return;
+				live[id] = 1;
+				var c = n.cloneNode(true);
+				$$('.notice-dismiss, .flxa-ntc-mute, .flxa-ntc-x, script, style', c).forEach(function (x) { x.remove(); });
+				send.push({ id: id, src: n.getAttribute('data-flxa-src') || '', name: n.getAttribute('data-flxa-src-name') || '', type: t, html: c.innerHTML });
+			});
+			var mine = {};
+			var stale = false;
+			var day = Date.now() / 1000 - 86400;
+			ST.items.forEach(function (it) {
+				known[it.id] = 1;
+				if (it.app) { list.appendChild(stored(it)); return; }
+				var onHere = (it.on || []).indexOf(here.k) >= 0;
+				if (onHere) {
+					mine[it.id] = 1;
+					if (live[it.id] && it.last < day) stale = true;
+				}
+				// Bu sayfada artık basılmayan uyarı gösterilmez (eşitleme kayıttan da düşürür).
+				if (!live[it.id] && !onHere) list.appendChild(stored(it));
+			});
+			var diff = stale || Object.keys(live).some(function (k) { return !mine[k]; }) || Object.keys(mine).some(function (k) { return !live[k]; });
+			if (here.k && diff) {
+				post('flxa_ntc_sync', { k: here.k, u: here.u || '', t: here.t || '', items: JSON.stringify(send) }).then(function (r) {
+					if (r.ok) send.forEach(function (x) { known[x.id] = 1; });
+				}).catch(function () { /* sonraki sayfada yeniden denenir */ });
+			}
 		}
 
 		$$('.flxa-ntc', list).forEach(decorate);

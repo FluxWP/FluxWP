@@ -283,6 +283,15 @@ msgstr "Bu bildirimi kapat"
 msgid "Hide them again"
 msgstr "Yine gizle"
 
+msgid "Seen on: %s"
+msgstr "Görüldüğü sayfa: %s"
+
+msgid "Go to page"
+msgstr "Sayfaya git"
+
+msgid "From another page"
+msgstr "Başka bir sayfadan"
+
 msgid "Notifications from %s are hidden."
 msgstr "%s bildirimleri gizlendi."
 

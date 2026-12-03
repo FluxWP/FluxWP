@@ -1580,6 +1580,9 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-list > .flxa-ntc.is-muted { opacity: .6; border-left-color: var(--flxa-border-strong) !important; }
 .flxa-ntc-mute { display: block; margin: 6px 0 2px; padding: 0; border: 0; background: none; color: var(--flxa-muted); font: 500 12px/1.4 var(--flxa-font); text-align: left; cursor: pointer; }
 .flxa-ntc-mute:hover, .flxa-ntc-mute:focus-visible { color: var(--flxa-text); text-decoration: underline; outline: none; }
+.flxa-ntc-list > .flxa-ntc > p.flxa-ntc-from { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 0; padding: 0; color: var(--flxa-muted); font: 500 12px/1.4 var(--flxa-font); }
+.flxa-ntc-from a { color: var(--flxa-accent); text-decoration: none; }
+.flxa-ntc-from a:hover, .flxa-ntc-from a:focus-visible { text-decoration: underline; }
 .flxa-ntc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 16px; border-top: 1px solid var(--flxa-border); color: var(--flxa-muted); font: 500 13px/1.3 var(--flxa-font); flex: none; }
 .flxa-ntc-foot[hidden] { display: none; }
 .flxa-ntc-page .flxa-ntc-foot { border-top: 0; padding: 12px 0 0; }
