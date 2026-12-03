@@ -99,6 +99,7 @@ function flxc_conn_usable( $id, $reset = false ) {
  * default connected account. When nothing is connected the chat's own account is tried only if it still exists;
  * an archived or deleted account is never tried.
  *
+ * @param array<string,mixed> $chat Chat row.
  * @return string|WP_Error connection id
  */
 function flxc_chat_reply_conn( array $chat ) {
@@ -184,7 +185,8 @@ function flxc_chat_follow_conn( array $chat, $conn ) {
 /**
  * Agent picks the reply account ('' = automatic: the account the person last wrote to).
  *
- * @return array|WP_Error chat
+ * @param array<string,mixed> $chat Chat row.
+ * @return array<string,mixed>|WP_Error chat
  */
 function flxc_chat_pin_conn( array $chat, $conn ) {
 	$conn = sanitize_key( (string) $conn );
@@ -195,7 +197,8 @@ function flxc_chat_pin_conn( array $chat, $conn ) {
 	if ( '' === $conn ) {
 		unset( $meta['send_conn'] );
 		flxc_update_chat( (int) $chat['id'], array( 'meta' => flxc_json( $meta ) ) );
-		return flxc_get_chat( (int) $chat['id'] );
+		$fresh = flxc_get_chat( (int) $chat['id'] );
+		return is_array( $fresh ) ? $fresh : $chat;
 	}
 	$c = flxc_get_connection( $conn );
 	if ( ! $c || ! empty( $c['archived'] ) || flxc_is_virtual_conn( $c ) ) {
@@ -207,10 +210,15 @@ function flxc_chat_pin_conn( array $chat, $conn ) {
 	if ( is_array( $fresh ) ) {
 		flxc_chat_set_conn( $fresh, $conn );
 	}
-	return flxc_get_chat( (int) $chat['id'] );
+	$out = flxc_get_chat( (int) $chat['id'] );
+	return is_array( $out ) ? $out : $chat;
 }
 
-/** Pinned reply account of a chat ('' = automatic). */
+/**
+ * Pinned reply account of a chat ('' = automatic).
+ *
+ * @param array<string,mixed> $chat Chat row.
+ */
 function flxc_chat_pinned_conn( array $chat ) {
 	$meta = flxc_decode( $chat['meta'] ?? '' );
 	return (string) ( $meta['send_conn'] ?? '' );
