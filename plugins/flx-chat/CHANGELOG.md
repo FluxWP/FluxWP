@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.88.1
+- Assistant studio: when the site's Flux Cloud connection ended, the notice says so with a "Sign in again" link (Flux AI 0.38.3 `lost` state) instead of "No AI key or model has been entered".
+
 ## 1.88.0
 
 - Same number, one chat: when a person writes to more than one WhatsApp account (Evolution, GOWA, OpenWA…), their messages appear in one chat. Every message keeps the account it came through. Existing duplicates merge in the background (Settings › General › "One chat per phone number", on by default). Groups and site chats are not merged.

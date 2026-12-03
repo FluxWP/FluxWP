@@ -3,7 +3,13 @@
  * FluxWP account: "Sign in with FluxWP" connects this site to a fluxwp.com account (Flux Cloud).
  *
  * OAuth 2.1 authorization code + PKCE. The site gets its update key once (saved as the main FluxWP Panel key),
- * a 15-minute Ed25519 JWT access token and a 60-day refresh token that rotates on every use.
+ * a 15-minute Ed25519 JWT access token and a refresh token that rotates on every use (365 days from its last use).
+ *
+ * Staying connected (1.7.9): one renewal at a time under an atomic lock, with the state read again from the
+ * database after the lock (another request may have renewed meanwhile: sending the old token again ended the
+ * session as "revoked"); a WP-Cron keepalive renews at least weekly; when fluxwp.com still ends the session,
+ * the site renews it by itself with its update key + ownership proof (grant_type=site_key). Only when that fails
+ * too the admins get a notification (flx_notify) with a "Sign in again" link.
  * Contract: wp-extras plugins/flx-cloud/docs/API.md.
  *
  * @package FLX_Setup
@@ -20,6 +26,11 @@ final class FLXK_Cloud {
 	const CARD_OPTION = 'flxk_cloud_card_days';
 	const CARD_META   = 'flxk_cloud_card_hidden';
 	const CARD_DAYS   = array( 0, 1, 3, 7, 14, 30 );
+	const CRON        = 'flxk_cloud_keepalive';
+	const NOTICE_ID   = 'flx-setup-cloud-lost';
+	const LOCK        = 'flxk_cloud_lk';
+	const RENEW_EVERY = 3 * DAY_IN_SECONDS;  // Keepalive renews when the last renewal is older.
+	const RETRY_AFTER = 15 * MINUTE_IN_SECONDS; // Between two automatic reconnect tries.
 
 	public static function init(): void {
 		add_action( 'admin_post_flxk_cloud_connect', array( __CLASS__, 'connect' ) );
@@ -30,6 +41,42 @@ final class FLXK_Cloud {
 		add_filter( 'flx_system_checks', array( __CLASS__, 'system_checks' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'rest' ) );
 		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'proof_first' ), 0, 3 );
+		add_action( self::CRON, array( __CLASS__, 'keepalive' ) );
+		add_action( 'init', array( __CLASS__, 'schedule' ) );
+	}
+
+	/** Twice a day: renews the session before it can age and retries a lost one. */
+	public static function schedule(): void {
+		if ( ! wp_next_scheduled( self::CRON ) ) {
+			wp_schedule_event( time() + wp_rand( 300, 3600 ), 'twicedaily', self::CRON );
+		}
+		// A session that ended before this version: try to come back on the next cron run, not in 12 hours.
+		if ( self::lost() && 0 === (int) self::state()['retry'] ) {
+			wp_schedule_single_event( time(), self::CRON );
+		}
+	}
+
+	public static function unschedule(): void {
+		wp_clear_scheduled_hook( self::CRON );
+	}
+
+	/** Cron: keep the session fresh; a lost session tries to come back by itself. */
+	public static function keepalive(): void {
+		$s = self::state();
+		if ( '' !== $s['refresh'] ) {
+			if ( time() - (int) $s['rotated'] > self::RENEW_EVERY ) {
+				self::access_token( true );
+			}
+			self::summary();
+			return;
+		}
+		if ( self::lost() && self::lock() ) {
+			try {
+				self::reconnect( self::fresh_state() );
+			} finally {
+				self::unlock();
+			}
+		}
 	}
 
 	/**
@@ -119,8 +166,36 @@ final class FLXK_Cloud {
 				'connected' => 0,
 				'key_hash'  => '',
 				'error'     => '',
+				'rotated'   => 0, // Last successful renewal.
+				'lost'      => 0, // fluxwp.com ended the session (not a disconnect from here) and it could not be renewed.
+				'retry'     => 0, // Last automatic reconnect try.
+				'tries'     => 0, // Failed automatic reconnect tries since the session ended.
 			)
 		);
+	}
+
+	/** The state straight from the database: another request may have renewed the tokens since this one started. */
+	private static function fresh_state(): array {
+		if ( is_multisite() ) {
+			wp_cache_delete( get_current_network_id() . ':' . self::OPTION, 'site-options' );
+		} else {
+			wp_cache_delete( 'alloptions', 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+			wp_cache_delete( self::OPTION, 'options' );
+		}
+		return self::state();
+	}
+
+	/** The connection was ended by fluxwp.com and did not come back by itself: "Sign in with FluxWP" again. */
+	public static function lost(): bool {
+		$s = self::state();
+		// Before 1.7.7 an ended session only left its error behind (the key hash stays until "Disconnect").
+		return '' === $s['refresh'] && ( (int) $s['lost'] > 0 || ( '' !== $s['key_hash'] && '' !== $s['error'] ) );
+	}
+
+	/** Where to sign in again (FluxWP Panel › Settings, account card). */
+	public static function reconnect_url(): string {
+		return self::settings_url();
 	}
 
 	private static function save_state( array $s ): void {
@@ -236,6 +311,7 @@ final class FLXK_Cloud {
 		$s['key_hash']  = hash( 'sha256', $key );
 		$s['connected'] = time();
 		self::store_tokens( $s, $r );
+		do_action( 'flx_notify_clear', self::NOTICE_ID );
 		FLXU_Updater::instance()->check_now();
 		wp_safe_redirect( self::settings_url( array( 'flxk_cloud' => 'ok' ) ) );
 		exit;
@@ -249,7 +325,10 @@ final class FLXK_Cloud {
 			$s['summary'] = $r['site'];
 			$s['checked'] = time();
 		}
-		$s['error'] = '';
+		$s['error']   = '';
+		$s['rotated'] = time();
+		$s['lost']    = 0;
+		$s['tries']   = 0;
 		self::save_state( $s );
 	}
 
@@ -276,9 +355,9 @@ final class FLXK_Cloud {
 	}
 
 	/** @return array|WP_Error */
-	private static function post( string $path, array $body, string $bearer = '' ) {
+	private static function post( string $path, array $body, string $bearer = '', int $timeout = 15 ) {
 		$args = array(
-			'timeout' => 15,
+			'timeout' => $timeout,
 			'body'    => $body,
 			'headers' => array( 'Accept' => 'application/json' ),
 		);
@@ -288,49 +367,191 @@ final class FLXK_Cloud {
 		return self::decode( wp_remote_post( self::url() . '/wp-json/flx-cloud/v1' . $path, $args ) );
 	}
 
+	/* ------------------------------------------------------------------ */
+	/* Lock (atomic: INSERT IGNORE; add_option is ON DUPLICATE KEY UPDATE) */
+	/* ------------------------------------------------------------------ */
+
+	private static function lock_try( int $ttl = 45 ): bool {
+		global $wpdb;
+		$now = time();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value < %d", self::LOCK, $now ) );
+		$ok = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::LOCK, (string) ( $now + $ttl ) ) );
+		// phpcs:enable
+		return 1 === (int) $ok;
+	}
+
+	/** Waits up to $wait seconds for the lock (another request is renewing right now). */
+	private static function lock( int $wait = 20 ): bool {
+		$until = microtime( true ) + $wait;
+		do {
+			if ( self::lock_try() ) {
+				return true;
+			}
+			usleep( 250000 );
+		} while ( microtime( true ) < $until );
+		return false;
+	}
+
+	private static function unlock(): void {
+		global $wpdb;
+		$wpdb->delete( $wpdb->options, array( 'option_name' => self::LOCK ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
 	/**
-	 * A valid access token: the cached one, or a new pair from the refresh token. One rotation at a time:
-	 * a refresh token used twice ends the session on the server.
+	 * A valid access token: the cached one, or a new pair from the refresh token. One renewal at a time; the
+	 * state is read again after the lock, so a request that waited uses the pair the other one got instead of
+	 * sending the old refresh token again. A lost session is renewed with the update key (reconnect()).
 	 *
 	 * @return string|WP_Error
 	 */
 	public static function access_token( bool $force = false ) {
 		$s = self::state();
 		if ( '' === $s['refresh'] ) {
-			return new WP_Error( 'flxk_cloud_off', __( 'This site is not connected to a FluxWP account.', 'flx-setup' ) );
+			// Lost: the keepalive cron tries to come back (reconnect()); a request does not wait for it.
+			return self::lost()
+				? new WP_Error( 'flxk_cloud_lost', self::lost_message( $s ) )
+				: new WP_Error( 'flxk_cloud_off', __( 'This site is not connected to a FluxWP account.', 'flx-setup' ) );
 		}
 		if ( ! $force && $s['access'] && (int) $s['access_exp'] > time() ) {
 			return self::open( $s['access'] );
 		}
-		if ( ! add_option( 'flxk_cloud_lock', time(), '', 'no' ) ) {
-			if ( time() - (int) get_option( 'flxk_cloud_lock' ) < 30 ) {
-				return new WP_Error( 'flxk_cloud_busy', __( 'Another request is renewing the session. Try again in a moment.', 'flx-setup' ) );
-			}
-			update_option( 'flxk_cloud_lock', time(), false );
+		$seen = $s['refresh'];
+		if ( ! self::lock() ) {
+			return new WP_Error( 'flxk_cloud_busy', __( 'Another request is renewing the session. Try again in a moment.', 'flx-setup' ) );
 		}
+		try {
+			$s = self::fresh_state();
+			if ( '' === $s['refresh'] ) {
+				// Another request found the session ended meanwhile (and already tried to renew it).
+				return new WP_Error( 'flxk_cloud_lost', self::lost_message( $s ) );
+			}
+			// Renewed by another request while this one waited.
+			if ( $s['access'] && (int) $s['access_exp'] > time() && ( ! $force || $s['refresh'] !== $seen ) ) {
+				return self::open( $s['access'] );
+			}
+			$r = self::post(
+				'/token',
+				array(
+					'grant_type'    => 'refresh_token',
+					'refresh_token' => self::open( $s['refresh'] ),
+					'wp'            => get_bloginfo( 'version' ),
+					'v'             => FLXK_VERSION,
+				)
+			);
+			if ( is_wp_error( $r ) ) {
+				if ( 'invalid_grant' !== $r->get_error_code() ) {
+					// Network error, timeout or 5xx: keep the tokens. If fluxwp.com did rotate and the answer got lost,
+					// the same token is accepted again within its grace window.
+					$s['error'] = $r->get_error_message();
+					self::save_state( $s );
+					return $r;
+				}
+				// Session ended on fluxwp.com (revoked or expired): renew it with the update key before giving up.
+				$s['refresh'] = '';
+				$s['access']  = '';
+				$s['lost']    = time();
+				$s['retry']   = 0;
+				$s['tries']   = 0;
+				$s['error']   = $r->get_error_message();
+				self::save_state( $s );
+				return self::reconnect( $s );
+			}
+			self::store_tokens( self::fresh_state(), $r );
+			return (string) $r['access_token'];
+		} finally {
+			self::unlock();
+		}
+	}
+
+	/**
+	 * Renews a lost session without a person: the update key fluxwp.com gave this site + a PKCE pair whose state
+	 * the ownership proof endpoint answers (fluxwp.com asks this site's saved address). Runs at once when the session
+	 * ends, then from cron: after 15, 30, 45 and 60 minutes, then with the twice-daily keepalive. A site that was
+	 * disconnected on the account cannot come back this way. Called under the lock.
+	 *
+	 * @return string|WP_Error Access token.
+	 */
+	private static function reconnect( array $s ) {
+		$key = FLXU_Updater::key();
+		if ( '' === $s['key_hash'] || '' === $key || ! hash_equals( $s['key_hash'], hash( 'sha256', $key ) ) ) {
+			// The key fluxwp.com gave was replaced here: only "Sign in with FluxWP" can bring the session back.
+			$s['retry'] = time();
+			self::save_state( $s );
+			self::notify_lost( $s );
+			return new WP_Error( 'flxk_cloud_lost', self::lost_message( $s ) );
+		}
+		if ( time() - (int) $s['retry'] < self::RETRY_AFTER ) {
+			return new WP_Error( 'flxk_cloud_lost', self::lost_message( $s ) );
+		}
+		$s['retry'] = time();
+		$s['tries'] = (int) $s['tries'] + 1;
+		self::save_state( $s );
+		$verifier = self::b64u( random_bytes( 48 ) );
+		$state    = self::b64u( random_bytes( 24 ) );
+		$chal     = self::b64u( hash( 'sha256', $verifier, true ) );
+		set_transient(
+			'flxk_cloud_' . $state,
+			array(
+				'c' => $chal,
+				'u' => 0, // Not a browser sign-in: back() refuses it.
+			),
+			2 * MINUTE_IN_SECONDS
+		);
 		$r = self::post(
 			'/token',
 			array(
-				'grant_type'    => 'refresh_token',
-				'refresh_token' => self::open( $s['refresh'] ),
+				'grant_type'    => 'site_key',
+				'site'          => home_url(),
+				'update_key'    => $key,
+				'state'         => $state,
+				'challenge'     => $chal,
+				'code_verifier' => $verifier,
 				'wp'            => get_bloginfo( 'version' ),
 				'v'             => FLXK_VERSION,
+			),
+			'',
+			25 // fluxwp.com calls this site back for the proof.
+		);
+		delete_transient( 'flxk_cloud_' . $state );
+		if ( is_wp_error( $r ) || empty( $r['refresh_token'] ) || empty( $r['access_token'] ) ) {
+			$s = self::fresh_state();
+			if ( is_wp_error( $r ) ) {
+				$s['error'] = $r->get_error_message();
+			}
+			self::save_state( $s );
+			self::notify_lost( $s );
+			if ( (int) $s['tries'] <= 4 ) {
+				wp_schedule_single_event( time() + self::RETRY_AFTER, self::CRON );
+			}
+			return new WP_Error( 'flxk_cloud_lost', self::lost_message( $s ) );
+		}
+		self::store_tokens( self::fresh_state(), $r );
+		do_action( 'flx_notify_clear', self::NOTICE_ID );
+		return (string) $r['access_token'];
+	}
+
+	private static function lost_message( array $s ): string {
+		/* translators: %s: reason from fluxwp.com */
+		return '' !== $s['error'] ? sprintf( __( 'The connection to your FluxWP account ended (%s). Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then.', 'flx-setup' ), $s['error'] )
+			: __( 'The connection to your FluxWP account ended. Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then.', 'flx-setup' );
+	}
+
+	/** Bell notification for the admins (Flux Admin's flx_notify; nothing happens without it). */
+	private static function notify_lost( array $s ): void {
+		do_action(
+			'flx_notify',
+			array(
+				'id'          => self::NOTICE_ID,
+				'title'       => __( 'FluxWP account disconnected', 'flx-setup' ),
+				'message'     => self::lost_message( $s ),
+				'type'        => 'error',
+				'url'         => self::reconnect_url(),
+				'source'      => 'flx-setup',
+				'source_name' => 'FluxWP Panel',
+				'cap'         => 'manage_options',
 			)
 		);
-		if ( is_wp_error( $r ) ) {
-			if ( 'invalid_grant' === $r->get_error_code() ) {
-				// Session ended on fluxwp.com (disconnected, revoked or expired). The update key stays until replaced.
-				$s['refresh'] = '';
-				$s['access']  = '';
-				$s['error']   = $r->get_error_message();
-				self::save_state( $s );
-			}
-			delete_option( 'flxk_cloud_lock' );
-			return $r;
-		}
-		self::store_tokens( self::state(), $r );
-		delete_option( 'flxk_cloud_lock' );
-		return (string) $r['access_token'];
 	}
 
 	/** Plan summary from fluxwp.com (cached SUMMARY_TTL). */
@@ -410,6 +631,7 @@ final class FLXK_Cloud {
 			update_site_option( FLXU_Updater::SETTINGS_OPTION, $set );
 		}
 		delete_site_option( self::OPTION );
+		do_action( 'flx_notify_clear', self::NOTICE_ID );
 		FLXU_Updater::instance()->check_now();
 		wp_safe_redirect( self::settings_url( array( 'flxk_cloud' => 'off' ) ) );
 		exit;
@@ -512,7 +734,9 @@ final class FLXK_Cloud {
 				<?php else : ?>
 					<strong class="flxu-card__title"><?php esc_html_e( 'Connect your FluxWP account', 'flx-setup' ); ?></strong>
 					<span><?php esc_html_e( 'Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card.', 'flx-setup' ); ?></span>
-					<?php if ( $s['error'] ) : ?>
+					<?php if ( self::lost() ) : ?>
+						<small><?php echo esc_html( self::lost_message( $s ) ); ?></small>
+					<?php elseif ( $s['error'] ) : ?>
 						<small><?php echo esc_html( $s['error'] ); ?></small>
 					<?php endif; ?>
 				<?php endif; ?>
@@ -555,7 +779,7 @@ final class FLXK_Cloud {
 			'title'     => __( 'Connect your FluxWP account', 'flx-setup' ),
 			'text'      => __( 'Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card.', 'flx-setup' ),
 			'note'      => '',
-			'error'     => (string) $s['error'],
+			'error'     => ! $on && self::lost() ? self::lost_message( $s ) : (string) $s['error'],
 			'manageUrl' => '',
 			'postUrl'   => admin_url( 'admin-post.php' ),
 			'flash'     => '',
@@ -674,18 +898,19 @@ final class FLXK_Cloud {
 		$checks = is_array( $checks ) ? $checks : array();
 		$s      = self::state();
 		$plan   = (array) ( $s['summary']['plan'] ?? array() );
+		$lost   = self::lost();
 		$checks[] = array(
 			'id'           => 'flxk.cloud',
 			'source'       => 'FluxWP Panel',
 			'group'        => 'Config',
 			'label'        => __( 'FluxWP account', 'flx-setup' ),
-			'status'       => $s['refresh'] ? ( $s['error'] ? 'warning' : 'ok' ) : 'info',
+			'status'       => $s['refresh'] ? ( $s['error'] ? 'warning' : 'ok' ) : ( $lost ? 'error' : 'info' ),
 			'message'      => $s['refresh']
 				/* translators: %s: plan name */
 				? ( $s['error'] ? $s['error'] : sprintf( __( 'Connected, plan %s.', 'flx-setup' ), self::text( $plan['name'] ?? '' ) ) )
-				: ( $s['error'] ? $s['error'] : __( 'Not connected. Sign in with FluxWP to get the packages of your plan.', 'flx-setup' ) ),
+				: ( $lost ? self::lost_message( $s ) : ( $s['error'] ? $s['error'] : __( 'Not connected. Sign in with FluxWP to get the packages of your plan.', 'flx-setup' ) ) ),
 			'action_url'   => self::settings_url(),
-			'action_label' => __( 'Settings', 'flx-setup' ),
+			'action_label' => $lost ? __( 'Sign in again', 'flx-setup' ) : __( 'Settings', 'flx-setup' ),
 		);
 		return $checks;
 	}

@@ -289,6 +289,15 @@ msgstr ""
 msgid "Another request is renewing the session. Try again in a moment."
 msgstr ""
 
+msgid "The connection to your FluxWP account ended (%s). Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr ""
+
+msgid "The connection to your FluxWP account ended. Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr ""
+
+msgid "FluxWP account disconnected"
+msgstr ""
+
 msgid "Connecting failed. Try again."
 msgstr ""
 
@@ -353,6 +362,9 @@ msgid "Connected, plan %s."
 msgstr ""
 
 msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
+msgstr ""
+
+msgid "Sign in again"
 msgstr ""
 
 msgid "Settings"
