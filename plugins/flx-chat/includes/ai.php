@@ -525,6 +525,9 @@ function flxc_ai_types_base() {
 			'grouping' => $grouping,
 			'delivers' => $delivers,
 			'options'  => $opts,
+			// 1.82.0 (Flux Donate 2.61.0): seçenek fiyatı başlangıç fiyatı mı; türe eklenebilen ek bağışlar (zekât gibi).
+			'priceFrom' => ! empty( $meta['price_from'] ),
+			'extras'    => class_exists( 'FLXB_Price_Flex' ) ? FLXB_Price_Flex::extras( $t, function_exists( 'flxc_bot_cur_lang' ) ? flxc_bot_cur_lang() : '' ) : array(),
 		);
 	}
 	$cache = $out;
@@ -561,6 +564,12 @@ function flxc_ai_types_text() {
 		}
 		if ( $t['free'] ) {
 			$l .= "\n  - " . __( 'Custom amount', 'flx-chat' ) . ( $t['min'] > 0 ? ' (en az ' . flxc_money( $t['min'], $t['currency'] ) . ')' : '' );
+		}
+		if ( ! empty( $t['priceFrom'] ) ) {
+			$l .= "\n  - Fiyatlar BAŞLANGIÇ fiyatıdır: kişi (ya da personel) adet başına daha yüksek bir tutar vermek isterse unit_price ile yaz (ör. 6.000 yerine 7.000). Başlangıç fiyatının altı kabul edilmez. Kişiye kendiliğinden daha fazlasını önerme.";
+		}
+		if ( ! empty( $t['extras'] ) ) {
+			$l .= "\n  - Ek bağış eklenebilir (" . implode( ', ', array_map( static fn( $k, $v ) => $v . ' = "' . $k . '"', array_keys( $t['extras'] ), $t['extras'] ) ) . '): "6.000 + 1.000 zekât" gibi isteklerde birim fiyatı değiştirme, extras=[{key, amount}] ver; tutar ödemeye eklenir ve ayrı izlenir.';
 		}
 		if ( ! empty( $t['cert'] ) ) {
 			$l .= "\n  - Teslimat: ödeme onaylanınca sertifika düzenlenir.";

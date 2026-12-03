@@ -636,6 +636,9 @@ final class FLXB_Admin_Detail_Service {
 			/* translators: 1: type price, 2: reason */
 			$facts[] = self::fact( __( 'Different price', 'flx-donate' ), sprintf( __( 'type price %1$s · %2$s', 'flx-donate' ), self::money( self::f( $po['type_price'] ?? 0 ), $cur ), self::s( $po['reason'] ?? '' ) ) );
 		}
+		foreach ( FLXB_Price_Flex::facts( $meta, $cur ) as $fx ) {
+			$facts[] = self::fact( self::s( $fx['label'] ), self::s( $fx['value'] ) ); // 2.61.0: above the starting price, extra gifts
+		}
 		$pc = self::arr( $meta['proxy_consent'] ?? null );
 		if ( ! empty( $pc['version'] ) ) {
 			/* translators: 1: version, 2: date */

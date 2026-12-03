@@ -141,6 +141,10 @@ final class FLXB_Reports {
 			'donors'   => array( __( 'Donors', 'flx-donate' ), 'COUNT(DISTINCT d.donor_id)', false ),
 			'amount'   => array( __( 'Amount', 'flx-donate' ), 'SUM(d.amount)', true ),
 			'average'  => array( __( 'Average', 'flx-donate' ), 'AVG(d.amount)', true ),
+			/* 2.61.0: extra gifts (e.g. zakat) on top and the part above the starting price (FLXB_Price_Flex). */
+			'extra'    => array( __( 'Extra gifts', 'flx-donate' ), 'SUM(d.extra_amount)', true ),
+			'price_up' => array( __( 'Above starting price', 'flx-donate' ), 'SUM(d.price_up)', true ),
+			'with_extra' => array( __( 'Donations with an extra', 'flx-donate' ), 'SUM(CASE WHEN d.extra_amount > 0 OR d.price_up > 0 THEN 1 ELSE 0 END)', false ),
 		);
 	}
 

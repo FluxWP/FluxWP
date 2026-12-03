@@ -36,7 +36,8 @@ function flxc_bot_order_table_rows( array $o, array $state = array() ) {
 	if ( ! empty( $o['label'] ) && false === mb_stripos( $kind, (string) $o['label'] ) ) {
 		$kind = (string) $o['label'];
 	}
-	$unit = round( (float) ( $o['amount'] ?? 0 ) / $qty, 2 );
+	// 1.82.0: ek bağış (zekât gibi) satırlara bölünmez; birim fiyat kaydın kendi birim fiyatı.
+	$unit = ! empty( $o['unit_price'] ) ? (float) $o['unit_price'] : round( ( (float) ( $o['amount'] ?? 0 ) - (float) ( $o['extras_total'] ?? 0 ) ) / $qty, 2 );
 	$rows = array();
 	foreach ( flxc_bot_order_rows( $o, $state ) as $r ) {
 		$rows[] = array(

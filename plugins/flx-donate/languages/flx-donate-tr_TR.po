@@ -6514,3 +6514,67 @@ msgstr "Başka bir para birimi ekle"
 
 msgid "Copy sent to reference contacts"
 msgstr "Referans kişilere kopya gitti"
+
+msgid "The unit price of this option is fixed: %s."
+msgstr "Bu seçeneğin birim fiyatı sabittir: %s."
+
+msgid "The unit price cannot be below the starting price of %s."
+msgstr "Birim fiyat %s başlangıç fiyatının altında olamaz."
+
+msgid "This extra gift is not offered with this donation type. Offered: %s."
+msgstr "Bu ek bağış bu türde yok. Olanlar: %s."
+
+msgid "This donation type takes no extra gifts."
+msgstr "Bu bağış türüne ek bağış eklenmez."
+
+msgid "%1$s (starting price %2$s)"
+msgstr "%1$s (başlangıç fiyatı %2$s)"
+
+msgid "Extra gift"
+msgstr "Ek bağış"
+
+msgid "Extra gifts"
+msgstr "Ek bağışlar"
+
+msgid "Price and extra gifts"
+msgstr "Fiyat ve ek bağışlar"
+
+msgid ""
+"Used when staff or the WhatsApp assistant record a gift and on Add donation."
+msgstr ""
+"Personel ya da WhatsApp asistanı kayıt açarken ve Bağış ekle ekranında "
+"kullanılır."
+
+msgid "Option prices are starting prices (a higher unit price may be given)"
+msgstr ""
+"Seçenek fiyatları başlangıç fiyatıdır (daha yüksek birim fiyat verilebilir)"
+
+msgid ""
+"E.g. a starting price of 6,000 may be recorded as 7,000 per unit if the "
+"donor wishes; a lower price is refused. The difference is shown on the "
+"donation and in the reports."
+msgstr ""
+"Ör. başlangıç fiyatı 6.000 olan seçenek bağışçı isterse adet başına 7.000 "
+"olarak kaydedilebilir; daha düşük fiyat kabul edilmez. Fark bağış sayfasında"
+" ve raporlarda görünür."
+
+msgid "Zakat | Zakat"
+msgstr "Zekât | Zakat"
+
+msgid ""
+"One per line; after \"|\" the English name. The donor may add any amount of "
+"these on top (e.g. 6,000 + 1,000 zakat); the amount is added to the payment "
+"and tracked separately."
+msgstr ""
+"Her satıra bir tane; \"|\" sonrası İngilizce adı. Bağışçı bunlardan istediği"
+" tutarı üstüne ekleyebilir (ör. 6.000 + 1.000 zekât); tutar ödemeye eklenir "
+"ve ayrı izlenir."
+
+msgid "Above starting price"
+msgstr "Başlangıç fiyatı üstü"
+
+msgid "Donations with an extra"
+msgstr "Ek tutarlı bağışlar"
+
+msgid "Extra gifts of the type as JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0)."
+msgstr "Türün ek bağışları, JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0)."

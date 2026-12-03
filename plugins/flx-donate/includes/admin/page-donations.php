@@ -361,7 +361,7 @@ final class FLXB_Page_Donations {
 		$res = FLXB_Donations::query( array_merge( $f, array( 'per_page' => 0 ) ) );
 		$delim = 0 === strpos( strtolower( (string) get_user_locale() ), 'tr' ) ? ';' : ',';
 		$name  = 'bagislar-' . ( $f['from'] ? $f['from'] : 'tumu' ) . ( $f['to'] ? '_' . $f['to'] : '' ) . '.csv';
-		$head  = array( __( 'Donation ID', 'flx-donate' ), __( 'Date', 'flx-donate' ), __( 'Donor', 'flx-donate' ), __( 'E-mail', 'flx-donate' ), __( 'Phone', 'flx-donate' ), __( 'Amount', 'flx-donate' ), __( 'Currency', 'flx-donate' ), __( 'Type', 'flx-donate' ), __( 'Status', 'flx-donate' ), __( 'Donation type', 'flx-donate' ), __( 'Option', 'flx-donate' ), __( 'Quantity', 'flx-donate' ), __( 'Unit price', 'flx-donate' ), __( 'Form', 'flx-donate' ), __( 'Confirmation code', 'flx-donate' ), __( 'Payment provider', 'flx-donate' ), __( 'Provider reference', 'flx-donate' ), __( 'Certificate', 'flx-donate' ), __( 'Items', 'flx-donate' ), __( 'On behalf of', 'flx-donate' ), __( 'Proxy consent version', 'flx-donate' ), __( 'Recorded from', 'flx-donate' ), __( 'Referral', 'flx-donate' ) );
+		$head  = array( __( 'Donation ID', 'flx-donate' ), __( 'Date', 'flx-donate' ), __( 'Donor', 'flx-donate' ), __( 'E-mail', 'flx-donate' ), __( 'Phone', 'flx-donate' ), __( 'Amount', 'flx-donate' ), __( 'Currency', 'flx-donate' ), __( 'Type', 'flx-donate' ), __( 'Status', 'flx-donate' ), __( 'Donation type', 'flx-donate' ), __( 'Option', 'flx-donate' ), __( 'Quantity', 'flx-donate' ), __( 'Unit price', 'flx-donate' ), __( 'Form', 'flx-donate' ), __( 'Confirmation code', 'flx-donate' ), __( 'Payment provider', 'flx-donate' ), __( 'Provider reference', 'flx-donate' ), __( 'Certificate', 'flx-donate' ), __( 'Items', 'flx-donate' ), __( 'On behalf of', 'flx-donate' ), __( 'Proxy consent version', 'flx-donate' ), __( 'Recorded from', 'flx-donate' ), __( 'Referral', 'flx-donate' ), __( 'Above starting price', 'flx-donate' ), __( 'Extra gifts', 'flx-donate' ) );
 		$camps = array();
 		foreach ( FLXB_Types::all( 'all' ) as $c ) {
 			$camps[ (int) $c['id'] ] = $c['title'];
@@ -400,6 +400,8 @@ final class FLXB_Page_Donations {
 						! empty( $meta['proxy_consent']['version'] ) ? (int) $meta['proxy_consent']['version'] : '',
 						self::source_label( $r['source'] ),
 						(int) ( $r['ref_user_id'] ?? 0 ) ? FLXB_Refs::name( (int) $r['ref_user_id'] ) : '',
+						(float) ( $r['price_up'] ?? 0 ) > 0 ? number_format( (float) $r['price_up'], 2, ',' === $delim ? '.' : ',', '' ) : '',
+						FLXB_Price_Flex::extras_text( $meta, (string) $r['currency'] ),
 					);
 				}
 			} )(),

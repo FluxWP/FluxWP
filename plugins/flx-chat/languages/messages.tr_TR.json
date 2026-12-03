@@ -2027,6 +2027,11 @@
     "The latest %1$d of %2$d messages. Read from Flux Chat; nothing is copied to CRM.": "Son %1$d mesaj (toplam %2$d). Flux Chat'ten okunur, CRM'e hiçbir şey kopyalanmaz.",
     "Read from Flux Chat; nothing is copied to CRM.": "Flux Chat'ten okunur, CRM'e hiçbir şey kopyalanmaz.",
     "Flux Chat has %1$s chats, %2$s messages and %3$s media files for this account. They are deleted only if you tick \"Also delete this account's Flux Chat data\"; otherwise they stay. Other accounts are not affected.": "Bu hesap için Flux Chat'te %1$s sohbet, %2$s mesaj ve %3$s medya dosyası var. Yalnız \"Bu hesabın Flux Chat verisini de sil\" işaretlenirse silinir; işaretlenmezse kalır. Diğer hesaplar etkilenmez.",
-    "Also delete this account's Flux Chat data": "Bu hesabın Flux Chat verisini de sil"
+    "Also delete this account's Flux Chat data": "Bu hesabın Flux Chat verisini de sil",
+    "Prices of %s are starting prices; you may give more per unit if you wish.": "%s fiyatları başlangıç fiyatıdır; dilerseniz adet başına daha fazlasını verebilirsiniz.",
+    "You can also add %s on top with any amount.": "Dilerseniz üstüne istediğiniz tutarda %s da ekleyebilirsiniz.",
+    "Unit price": "Birim fiyat",
+    "%1$s (starting price %2$s)": "%1$s (başlangıç fiyatı %2$s)",
+    "Extra gift": "Ek bağış"
   }
 }
