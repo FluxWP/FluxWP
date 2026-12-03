@@ -6,7 +6,7 @@
  * yeri ve grup sohbetlerine dokunulmaz. Mesajlar panelde kalır, yalnız WhatsApp uygulamasında süre dolunca silinir.
  * Personel kapatırsa (ya da süreyi değiştirirse) WhatsApp'ın ayar bildirimi gelince süre yeniden açılır.
  * Ayar: Ayarlar › Personel › Kaybolan mesajlar (0 kapalı, 86400 = 24 saat, 604800 = 7 gün).
- * Sağlayıcı: /chat/updateDisappearing/{instance} (Flux WhatsApp API 0.2.0+); Evolution'da birebir sohbet için uç
+ * Sağlayıcı: /chat/updateDisappearing/{instance} (Flux WhatsApp API 0.2.0+, GOWA köprüsü wa-bridge 0.6.0+); Evolution ve OpenWA'da birebir sohbet için uç
  * yok, desteklemeyen bağlantı bir gün denenmez.
  *
  * @package flx-chat
@@ -68,8 +68,8 @@ function flxc_eph_apply( $chat, $exp ) {
 	}
 	$r = flxc_evo( $conn, 'POST', '/chat/updateDisappearing/{instance}', array( 'number' => (string) $chat['jid'], 'expiration' => (int) $exp ), 10 );
 	if ( empty( $r['ok'] ) ) {
-		// 404 / 405: bu sağlayıcıda uç yok (Evolution). Bir gün yeniden denenmez.
-		if ( in_array( (int) ( $r['code'] ?? 0 ), array( 404, 405 ), true ) ) {
+		// 404 / 405 / 501: bu sağlayıcıda uç yok (Evolution, OpenWA). Bir gün yeniden denenmez.
+		if ( in_array( (int) ( $r['code'] ?? 0 ), array( 404, 405, 501 ), true ) ) {
 			set_transient( 'flxc_eph_no_' . md5( $conn ), 1, DAY_IN_SECONDS );
 		}
 		return false;

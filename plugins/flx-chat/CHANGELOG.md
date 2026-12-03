@@ -6,7 +6,7 @@
   - Turned on only in one-to-one chats with staff numbers. Donor, partner and group chats are not touched.
   - Messages stay in the panel and disappear only from the WhatsApp app.
   - If a staff member turns it off or changes it, it is set back when WhatsApp reports the change.
-  - Needs Flux WhatsApp API 0.2.0 (`/chat/updateDisappearing`). Evolution API has no such setting for one-to-one chats; on a connection that lacks it, nothing is tried for a day.
+  - Works with Flux WhatsApp API 0.2.0 and GOWA through wa-bridge 0.6.0 (`/chat/updateDisappearing`). Evolution API and OpenWA have no such setting for one-to-one chats; on a connection that lacks it, nothing is tried for a day.
 - Staff can change the requested date of an opened record, paid ones included, with `staff_edit_record` `target_date` (summary first, then confirmation). Work items that are already done are not changed.
 - Bench: p27 (change the requested date of a record).
 
