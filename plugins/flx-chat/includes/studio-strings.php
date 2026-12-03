@@ -11,6 +11,7 @@ function flxc_studio_strings() {
 		'Yükleniyor…' => __( 'Loading…', 'flx-chat' ),
 		'Yapay zekâ anahtarı ya da modeli girilmemiş.' => __( 'No AI key or model has been entered.', 'flx-chat' ),
 		'Ayarlar' => __( 'Settings', 'flx-chat' ),
+		'Kredi al' => __( 'Buy credits', 'flx-chat' ),
 		'Asistan kapalı; gelen mesajlara cevap vermiyor.' => __( 'The assistant is off and does not reply to incoming messages.', 'flx-chat' ),
 		'Test modu açık: asistan yalnız test numaralarına cevap veriyor.' => __( 'Test mode is on: the assistant only replies to test numbers.', 'flx-chat' ),
 		'Asistanın çalışma özeti' => __( 'Assistant activity summary', 'flx-chat' ),

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.87.1
+- Assistant studio: the "No AI key or model has been entered" notice no longer shows when a site is signed in to Flux Cloud (Flux AI 0.38.1 keeps the last good Flux Cloud answer when Flux Cloud does not reply). Flux Cloud cases get their own notice: credits run out (with a "Buy credits" link), AI turned off for the site in the account, Flux Cloud not reachable.
+
 ## 1.87.0
 
 - Staff voice messages over the limit (Settings › Assistant › Longest voice message, default 60 seconds) are not listened to and the assistant is not called: a fixed warning is sent ("longer than N seconds, send a shorter one or write it") and a note is left in the chat. It applies when the staff member's latest message is the long voice message; others keep the old behaviour (the assistant says it could not listen).
