@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.89.3
+- WhatsApp assistant requests carry the chat as a `session` (Flux AI 0.38.4 turns it into a hashed OpenRouter `session_id`), so one conversation stays on one provider and the prompt cache is hit. With Flux AI 0.38.4 and Flux Cloud 0.4.7 the fixed prompt and tools are read from the cache on OpenRouter / Flux Cloud too.
+
+## 1.89.2
+- Assistant: a contact card sent on its own whose name matches the selected donation's "on behalf of" name ("Ömer Bey" ↔ Ömer Ali Bellikli) is that person's card. The assistant no longer asks "payer or reference?"; it calls set_order again with the card's name and number, and the new summary and confirmation go out. It asks only when it is unclear (no matching name, or a second card).
+- Staff chats: the donor "Donation and payment" rules (set_order flow, about 3k characters) are no longer sent when the donor registration tools are hidden; one line points to staff_create_donation instead (benchmark 4, p11).
+- Benchmark: the judge sees up to 900 characters of each tool result (was 360; an event address was cut) and knows that site links in the reply are the opened [[linkN]] placeholders. The sample paid donation uses a type that issues certificates; on a site where no type issues certificates (Qurban sites) certificate_resend expectations are not checked. cq criterion: addressing by name is not required in every message.
+- Live context breakdown: every live assistant turn now measures what its input was made of (character counts only, no extra AI call). One "Context" line is stored in the turn's trace (Background jobs › trace, compressed, no new table) and added to the trace message.
+- Conversation summaries: each new summary appears in the panel as a note in the chat (🧠 Conversation summary). The assistant does not see this note, and it is not sent to WhatsApp.
+- Rolling memory: only the last 2 summaries go into the assistant's context; older ones are folded by the same summary call into one "eski konuşmalar" fact (at most 2 sentences). Summaries are now kept up to 40 per person (`flxc_mem_summary_keep`) instead of 3.
+- Working style per person: the background summary also keeps a short "working style" for each person (at most 500 characters, `flxc_mem_profile_max`). For staff it covers priorities, frequent jobs, preferred report and answer format, and what they always give together; for donors, communication preference, usual type and payment habit. It goes at the top of the assistant's context on every reply. Required confirmations (record, cancel, payment, proxy) are never skipped because of it. A change shows in the panel as a 🧭 note. It can be deleted with forget ("çalışma tarzı").
+- New assistant tool `search_history`: when a person refers to something said or sent before ("I told you", "I sent it last time") and it isn't in context, the assistant searches this person's old summaries, facts and messages by keyword (rough Turkish stemming) and gets at most 6 short snippets. It only searches this person's records.
+- Assistant: a bare contact card before anyone is named ("1 kurban" → card → "nafile") is the "on behalf of" person, and also the payer when the chat has no full name yet. The assistant calls set_order with the card's name and number and the summary and confirmation go out, without "whose name?" (benchmark b10).
+- Double reply fixed: a message that arrived while the assistant waited after a contact card was read in the same turn but answered again in a second turn ("Sorry, I didn't quite understand…"). The turn now marks every message it saw as answered.
+- Writing rule: no self-correction in the reply ("… ah, I mean …"), one question, the same question is not repeated in a second message.
+- Tokens: reminder tools and the long "Reminders" section go to the model only when needed: the person has an active reminder, or the last messages mention a later time or a reminder ("next month", "remind me", payday, holiday; the assistant's own offer counts too). Otherwise one short line remains (about 2k tokens less per request). `flxc_rem_lazy` false turns this off. reminder_set / reminder_cancel descriptions no longer repeat the section's rules.
+
 ## 1.89.1
 - Benchmark cost estimate: uses only the last 3 results of each scenario (old runs with a longer prompt no longer inflate it) and the real/uncached cost ratio of earlier runs with the same model, so prompt caching and the provider's real price are counted.
 

@@ -201,7 +201,16 @@ function flxai_relay_tools( array $body ) {
 }
 
 function flxai_relay_anthropic_body( array $body, $model ) {
-	unset( $body['usage'], $body['plugins'], $body['reasoning'], $body['seed'], $body['provider'], $body['transforms'] );
+	unset( $body['usage'], $body['plugins'], $body['reasoning'], $body['seed'], $body['provider'], $body['transforms'], $body['cache_control'], $body['session_id'] );
+	foreach ( (array) ( $body['messages'] ?? array() ) as $i => $m ) {
+		if ( is_array( $m['content'] ?? null ) ) {
+			foreach ( $m['content'] as $j => $part ) {
+				if ( is_array( $part ) ) {
+					unset( $body['messages'][ $i ]['content'][ $j ]['cache_control'] );
+				}
+			}
+		}
+	}
 	$body['model'] = $model;
 	if ( ! empty( $body['stream'] ) ) {
 		$body['stream_options'] = array( 'include_usage' => true );
@@ -210,6 +219,86 @@ function flxai_relay_anthropic_body( array $body, $model ) {
 		unset( $body['temperature'], $body['top_p'] );
 	}
 	return $body;
+}
+
+/** 0.38.4: the request asks for prompt caching (top-level or content-part cache_control). */
+function flxai_relay_wants_cache( array $body ) {
+	if ( ! empty( $body['cache_control'] ) ) {
+		return true;
+	}
+	return false !== strpos( (string) wp_json_encode( $body['messages'] ?? array() ), '"cache_control"' );
+}
+
+/**
+ * 0.38.4: OpenRouter-format request → native Anthropic Messages API (prompt caching), answer back in the shape
+ * flxai_relay_finish() reads (code, json with choices/usage, usage, cost).
+ */
+function flxai_relay_anthropic_native( array $body, array $route ) {
+	$cc       = (array) ( $body['cache_control'] ?? array() );
+	$messages = array();
+	foreach ( (array) ( $body['messages'] ?? array() ) as $m ) {
+		if ( is_array( $m['content'] ?? null ) ) {
+			foreach ( $m['content'] as $j => $part ) {
+				if ( is_array( $part ) && isset( $part['cache_control'] ) ) {
+					if ( '1h' === ( $part['cache_control']['ttl'] ?? '' ) ) {
+						$cc['ttl'] = '1h';
+					}
+					$m['content'][ $j ]['cache'] = true;
+					unset( $m['content'][ $j ]['cache_control'] );
+				}
+			}
+		}
+		$messages[] = $m;
+	}
+	$opts = array(
+		'max_tokens' => (int) ( $body['max_tokens'] ?? 1024 ),
+		'cache'      => '1h' === ( $cc['ttl'] ?? '' ) ? '1h' : '5m',
+		'thinking'   => false,
+	);
+	if ( isset( $body['temperature'] ) && ! flxai_anthropic_no_sampling( $route['model'] ) ) {
+		$opts['temperature'] = (float) $body['temperature'];
+	}
+	if ( ! empty( $body['tools'] ) ) {
+		$opts['tools'] = (array) $body['tools'];
+	}
+	$r = flxai_anthropic_request( $messages, $opts, $route['model'] );
+	if ( is_wp_error( $r ) ) {
+		$st  = (array) $r->get_error_data();
+		$err = array( 'error' => array( 'message' => $r->get_error_message(), 'code' => $r->get_error_code() ) );
+		return array( 'code' => (int) ( $st['status'] ?? 502 ), 'json' => $err, 'raw' => (string) wp_json_encode( $err ), 'usage' => array(), 'model' => (string) $route['model'], 'id' => '', 'cost' => null, 'streamed' => false );
+	}
+	$u     = (array) ( $r['_usage'] ?? array() );
+	$usage = array(
+		'prompt_tokens'         => (int) ( $u['in'] ?? 0 ),
+		'completion_tokens'     => (int) ( $u['out'] ?? 0 ),
+		'total_tokens'          => (int) ( $u['in'] ?? 0 ) + (int) ( $u['out'] ?? 0 ),
+		'prompt_tokens_details' => array(
+			'cached_tokens'      => (int) ( $u['cr'] ?? 0 ),
+			'cache_write_tokens' => (int) ( $u['cw'] ?? 0 ),
+		),
+		'cost'                  => (float) ( $u['cost'] ?? 0 ),
+	);
+	$msg = array(
+		'role'    => 'assistant',
+		'content' => (string) ( $r['content'] ?? '' ),
+	);
+	if ( ! empty( $r['tool_calls'] ) ) {
+		$msg['tool_calls'] = $r['tool_calls'];
+	}
+	$json = array(
+		'id'      => 'flx-' . wp_generate_password( 12, false ),
+		'object'  => 'chat.completion',
+		'model'   => (string) $route['model'],
+		'choices' => array(
+			array(
+				'index'         => 0,
+				'message'       => $msg,
+				'finish_reason' => (string) ( $r['_finish'] ?? 'stop' ),
+			),
+		),
+		'usage'   => $usage,
+	);
+	return array( 'code' => 200, 'json' => $json, 'raw' => (string) wp_json_encode( $json ), 'usage' => $usage, 'model' => (string) $route['model'], 'id' => $json['id'], 'cost' => (float) $usage['cost'], 'streamed' => false );
 }
 
 /** USD cost of a Claude answer from its usage (Flux AI price table). */
@@ -245,6 +334,12 @@ function flx_ai_relay( array $body, array $opts = array() ) {
 		'Authorization' => 'Bearer ' . $route['key'],
 		'Content-Type'  => 'application/json',
 	);
+	$want_stream = ! empty( $body['stream'] ) && isset( $opts['on_sse'] ) && is_callable( $opts['on_sse'] ) && function_exists( 'curl_init' );
+	if ( 'anthropic' === $route['provider'] && ! $want_stream && flxai_relay_wants_cache( $body ) ) {
+		// 0.38.4: Anthropic'in OpenAI uyumlu ucu prompt önbelleğini desteklemez; önbellek istenen (akışsız) istek
+		// yerel Messages API ile gider (flxai_anthropic_request), cevap OpenAI biçimine çevrilir.
+		return flxai_relay_finish( flxai_relay_anthropic_native( $body, $route ), $route );
+	}
 	if ( 'anthropic' === $route['provider'] ) {
 		$body                         = flxai_relay_anthropic_body( $body, $route['model'] );
 		$headers['x-api-key']         = $route['key'];
@@ -256,7 +351,7 @@ function flx_ai_relay( array $body, array $opts = array() ) {
 	}
 	$body   = flxai_relay_tools( $body );
 	$url    = $route['base'] . '/chat/completions';
-	$stream = ! empty( $body['stream'] ) && isset( $opts['on_sse'] ) && is_callable( $opts['on_sse'] ) && function_exists( 'curl_init' );
+	$stream = $want_stream;
 	if ( $stream ) {
 		return flxai_relay_finish( flxai_relay_stream( $url, $headers, $body, $opts ), $route );
 	}

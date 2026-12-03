@@ -3,6 +3,7 @@ return array(
  'language' => 'tr_TR',
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
+  'Working style updated' => 'Çalışma tarzı güncellendi',
   'Prompt caching taken into account (×{r}).' => 'Prompt önbelleği hesaba katıldı (×{r}).',
   'The assistant gives prices in this currency without asking, and in other languages adds one line offering the other currencies. One "language=CODE" per line (* = all other languages). If left empty: Turkish → TRY; other languages → the site currency if it is not TRY, otherwise USD. Only currencies the donation types are priced in are used.' => 'Asistan fiyatları sormadan bu para biriminde verir; Türkçe dışındaki dillerde diğer para birimlerini tek satırla önerir. Her satıra bir "dil=KOD" (* = diğer tüm diller). Boş bırakılırsa: Türkçe → TRY; diğer diller → site para birimi TRY değilse o, değilse USD. Yalnız bağış türlerinde sunulan para birimleri kullanılır.',
   'Rules' => 'Kurallar',
@@ -72,6 +73,7 @@ return array(
   'No record before confirmation' => 'Onay gelmeden kayıt açılmaz',
   'On behalf of someone via contact card' => 'Kişi kartıyla başkası adına',
   'All units to one name (company)' => 'Tamamı tek isme (firma)',
+  'Bare contact card before the order' => 'Bağış seçilmeden gelen açıklamasız kişi kartı',
   'Changes the quantity later' => 'Adedi sonradan değiştirir',
   'Gives up at the last moment' => 'Son anda vazgeçer',
   'Asks for the IBAN again after the record' => 'Kayıttan sonra IBAN tekrar istenir',

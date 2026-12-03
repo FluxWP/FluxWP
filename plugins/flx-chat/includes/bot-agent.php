@@ -342,6 +342,10 @@ function flxc_bot_trace_text( array $trace, $job_id = 0, array $extra = array() 
 		$lines[] = __( 'No tools called.', 'flx-chat' );
 	}
 	$lines[] = '↑ ' . number_format_i18n( $in ) . ' · ↓ ' . number_format_i18n( $out ) . ' token';
+	// 1.89.2: girişin dağılımı (talimat, araç tanımları, geçmiş, araç sonuçları…).
+	if ( ! empty( $extra['ctx'] ) && function_exists( 'flxc_bot_ctx_line' ) ) {
+		$lines[] = '📊 ' . __( 'Context', 'flx-chat' ) . ': ' . flxc_bot_ctx_line( $extra['ctx'] );
+	}
 	if ( ! empty( $extra['loop'] ) ) {
 		$lines[] = '⚠ ' . __( 'A repeated tool call was stopped.', 'flx-chat' );
 	}

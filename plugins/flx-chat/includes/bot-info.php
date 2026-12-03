@@ -225,6 +225,7 @@ function flxc_bot_info_rule( $tools = null ) {
 		'close_chat'         => 'Vedalaşan kişide sohbeti tamamlandı işaretlemek (tekrar veda yazmamak)',
 		'react'              => 'Kişinin mesajına emoji tepkisi bırakmak',
 		'remember'           => 'Kişi hakkında kalıcı bilgi saklamak (forget ile silmek)',
+		'search_history'     => 'Kişinin eski konuşmalarında / özetlerinde aramak ("size demiştim")',
 		'save_details'       => 'Hitap, ad soyad, e-posta kaydetmek',
 		'team_note'          => 'Devretmeden ekibe not bırakmak (durum / zaman sorusu, ekibin bilmesi gereken istek)',
 		'handoff'            => 'Ekipten bir temsilciye devretmek (son çare)',
