@@ -382,5 +382,8 @@
  "Close this notification": "Bu bildirimi kapat",
  "Seen on: %s": "Görüldüğü sayfa: %s",
  "Go to page": "Sayfaya git",
- "From another page": "Başka bir sayfadan"
+ "From another page": "Başka bir sayfadan",
+ "New notification": "Yeni bildirim",
+ "%d new notifications": "%d yeni bildirim",
+ "+%d more": "+%d bildirim daha"
 }

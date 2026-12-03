@@ -289,6 +289,15 @@ msgstr "Görüldüğü sayfa: %s"
 msgid "Go to page"
 msgstr "Sayfaya git"
 
+msgid "New notification"
+msgstr "Yeni bildirim"
+
+msgid "%d new notifications"
+msgstr "%d yeni bildirim"
+
+msgid "+%d more"
+msgstr "+%d bildirim daha"
+
 msgid "From another page"
 msgstr "Başka bir sayfadan"
 

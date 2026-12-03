@@ -215,6 +215,11 @@ function flxa_boot() {
 				/* translators: %s: admin page title */
 				'seenOn'    => __( 'Seen on: %s', 'flx-admin' ),
 				'goPage'    => __( 'Go to page', 'flx-admin' ),
+				'new1'      => __( 'New notification', 'flx-admin' ),
+				/* translators: %d: number of new notifications */
+				'newN'      => __( '%d new notifications', 'flx-admin' ),
+				/* translators: %d: number of further notifications */
+				'moreN'     => __( '+%d more', 'flx-admin' ),
 				'otherPage' => __( 'From another page', 'flx-admin' ),
 				/* translators: %s: plugin name */
 				'muted'     => __( 'Notifications from %s are hidden.', 'flx-admin' ),

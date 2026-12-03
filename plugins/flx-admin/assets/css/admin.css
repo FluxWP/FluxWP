@@ -1551,6 +1551,25 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 
 .flxa-ntc-pop { position: fixed; top: calc(var(--wp-admin--admin-bar--height, 32px) + 8px); right: 12px; z-index: 100100; width: min(420px, calc(100vw - 24px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: var(--flxa-surface); color: var(--flxa-text); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow-lg); font-family: var(--flxa-font); overflow: hidden; }
 .flxa-ntc-pop[hidden] { display: none; }
+/* Yeni bildirim: zilin altında 7 sn görünüp giden kartlar */
+.flxa-ntc-peek { position: fixed; top: calc(var(--wp-admin--admin-bar--height, 32px) + 8px); right: 12px; z-index: 100099; width: min(360px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 6px; padding: 8px; padding-top: 34px; background: var(--flxa-surface); color: var(--flxa-text); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow-lg); font-family: var(--flxa-font); overflow: hidden; animation: flxa-peek-in .2s ease-out; transition: opacity .2s, transform .2s; }
+.flxa-ntc-peek.is-out { opacity: 0; transform: translateY(-6px); }
+@keyframes flxa-peek-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.flxa-ntc-peek-x { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--flxa-muted); cursor: pointer; }
+.flxa-ntc-peek-x:hover, .flxa-ntc-peek-x:focus-visible { background: var(--flxa-accent-soft); color: var(--flxa-text); outline: none; }
+.flxa-ntc-peek-x .flxa-ico { width: 14px; height: 14px; }
+.flxa-ntc-peek-t { position: absolute; top: 9px; left: 14px; font-weight: 600; font-size: 13px; }
+.flxa-ntc-peek-card { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-left: 3px solid var(--flxa-info); border-radius: 8px; background: var(--flxa-surface2, transparent); color: inherit; font: 13px/1.4 var(--flxa-font); text-align: left; cursor: pointer; }
+.flxa-ntc-peek-card:hover, .flxa-ntc-peek-card:focus-visible { background: var(--flxa-accent-soft); outline: none; }
+.flxa-ntc-peek-card.is-error { border-left-color: var(--flxa-error); }
+.flxa-ntc-peek-card.is-warning { border-left-color: var(--flxa-warn); }
+.flxa-ntc-peek-src { color: var(--flxa-muted); font-size: 11px; font-weight: 600; }
+.flxa-ntc-peek-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.flxa-ntc-peek-more { align-self: flex-start; padding: 2px 4px; border: 0; background: none; color: var(--flxa-accent); font: 600 12px/1.4 var(--flxa-font); cursor: pointer; }
+.flxa-ntc-peek-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--flxa-accent); transform-origin: left; animation: flxa-peek-bar linear forwards; }
+.flxa-ntc-peek.is-paused .flxa-ntc-peek-bar { animation-play-state: paused; }
+@keyframes flxa-peek-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .flxa-ntc-peek { animation: none; } }
 .flxa-ntc-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--flxa-border); flex: none; }
 .flxa-ntc-head > strong { flex: 1; font-size: 15px; font-weight: 700; }
 .flxa-ntc-acts { display: flex; align-items: center; gap: 4px; }

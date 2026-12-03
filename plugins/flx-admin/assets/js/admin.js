@@ -546,6 +546,60 @@
 			try { localStorage.setItem(KEY, JSON.stringify(h.concat(keep).slice(0, 200))); } catch (e) { /* private mode */ }
 			paint();
 		}
+		// Yeni bildirim zilin altında kısa süre görünür (7 sn, üzerine gelince durur), sonra kendiliğinden gider.
+		// Her bildirim bir kez gösterilir (flxa-ntc-peeked); rozet okunana kadar sayıyı tutar.
+		var PEEK = 'flxa-ntc-peeked';
+		// Okunur metin: blok öğeler arasında boşluk (ör. "WhatsApp hat sorunu Ana hat: …").
+		function readable(n) {
+			var c = n.cloneNode(true);
+			$$('.notice-dismiss, .flxa-ntc-mute, .flxa-ntc-x, .flxa-ntc-from, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
+			$$('p, li, div, br, h1, h2, h3, h4, ul, ol', c).forEach(function (x) { x.appendChild(d.createTextNode(' ')); });
+			return (c.textContent || '').replace(/\s+/g, ' ').trim();
+		}
+		function peek() {
+			if (pageBox) return;
+			var done;
+			try { done = JSON.parse(localStorage.getItem(PEEK) || '[]') || []; } catch (e) { done = []; }
+			var s = seen();
+			var fresh = items().filter(function (n) {
+				var h = hash(text(n));
+				return s.indexOf(h) < 0 && done.indexOf(h) < 0 && !n.matches('.notice-success, div.updated');
+			});
+			if (!fresh.length) return;
+			var hs = fresh.map(function (n) { return hash(text(n)); });
+			try { localStorage.setItem(PEEK, JSON.stringify(hs.concat(done).slice(0, 300))); } catch (e) { /* private mode */ }
+			var box = el('div', { 'class': 'flxa-ntc-peek', role: 'status', 'aria-live': 'polite' });
+			var timer = null;
+			var left = 7000;
+			var start = 0;
+			function bye() {
+				clearTimeout(timer);
+				box.classList.add('is-out');
+				setTimeout(function () { drop(box); }, 250);
+			}
+			function run() { start = Date.now(); box.classList.remove('is-paused'); timer = setTimeout(bye, left); }
+			function pause() { clearTimeout(timer); left = Math.max(1500, left - (Date.now() - start)); box.classList.add('is-paused'); }
+			fresh.slice(0, 3).forEach(function (n) {
+				var t = typeOf(n);
+				var c = el('button', { type: 'button', 'class': 'flxa-ntc-peek-card is-' + t });
+				var nm = n.getAttribute('data-flxa-src-name');
+				if (nm) c.appendChild(el('span', { 'class': 'flxa-ntc-peek-src', text: nm }));
+				c.appendChild(el('span', { 'class': 'flxa-ntc-peek-text', text: readable(n).slice(0, 220) }));
+				c.addEventListener('click', function () { bye(); open(); n.scrollIntoView({ block: 'nearest' }); });
+				box.appendChild(c);
+			});
+			if (fresh.length > 3) box.appendChild(el('button', { type: 'button', 'class': 'flxa-ntc-peek-more', text: fmt(NT.moreN, fresh.length - 3), onclick: function () { bye(); open(); } }));
+			var x = el('button', { type: 'button', 'class': 'flxa-ntc-peek-x', 'aria-label': T.close || '', html: B.icons.x || '×', onclick: bye });
+			box.insertBefore(x, box.firstChild);
+			box.insertBefore(el('strong', { 'class': 'flxa-ntc-peek-t', text: fresh.length > 1 ? fmt(NT.newN, fresh.length) : NT.new1 }), box.firstChild);
+			box.appendChild(el('span', { 'class': 'flxa-ntc-peek-bar', style: 'animation-duration:' + left + 'ms' }));
+			box.addEventListener('mouseenter', pause);
+			box.addEventListener('mouseleave', run);
+			box.addEventListener('focusin', pause);
+			d.body.appendChild(box);
+			btn.addEventListener('click', bye, { once: true });
+			run();
+		}
 		function settingsAvail() {
 			return typeof window.flxappNotifySettings === 'function' || !!N.settings;
 		}
@@ -675,6 +729,7 @@
 			}).observe(list, { childList: true });
 		}
 		paint();
+		peek();
 		// Başarı uyarısı ("Ayarlar kaydedildi") kaydedenin gözü önünde kalsın: kısa toast.
 		var ok = items().filter(function (n) { return n.matches('.notice-success, div.updated') && seen().indexOf(hash(text(n))) < 0; })[0];
 		if (ok && !pageBox) toast(text(ok).slice(0, 140));
