@@ -425,7 +425,7 @@
 		function fmt(tpl, v) { return String(tpl || '').replace('%s', v).replace('%d', v); }
 		function text(n) {
 			var c = n.cloneNode(true);
-			$$('.notice-dismiss, .flxa-ntc-mute, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
+			$$('.notice-dismiss, .flxa-ntc-mute, .flxa-ntc-x, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
 			return (c.textContent || '').replace(/\s+/g, ' ').trim();
 		}
 		function hash(s) {
@@ -433,10 +433,14 @@
 			for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
 			return (h >>> 0).toString(36);
 		}
+		var GONE = 'flxa-ntc-gone';
+		function gone() {
+			try { return JSON.parse(localStorage.getItem(GONE) || '[]') || []; } catch (e) { return []; }
+		}
 		function isMuted(n) { var s = n.getAttribute('data-flxa-src'); return !!s && Object.prototype.hasOwnProperty.call(muted, s); }
 		function all() {
 			return $$('.flxa-ntc', list).filter(function (n) {
-				return n.parentNode === list && n.style.display !== 'none' && text(n).length > 0;
+				return n.parentNode === list && n.style.display !== 'none' && !n.classList.contains('is-gone') && text(n).length > 0;
 			});
 		}
 		function items() { return all().filter(function (n) { return !isMuted(n); }); }
@@ -454,6 +458,31 @@
 			var f = el('div', { 'class': 'flxa-ntc-foot', hidden: 'hidden' }, [cnt, tg]);
 			foots.push({ el: f, cnt: cnt, tg: tg });
 			return f;
+		}
+		// Her bildirimde üzerine gelince çıkan X: o bildirimi kapatır (aynı metin bir daha gelmez). Eklentinin
+		// kendi "kapat" düğmesi varsa o da tetiklenir, eklenti kapatıldığını kendi tarafında da kaydetsin.
+		function drop(n) { if (n.parentNode) n.parentNode.removeChild(n); }
+		function closeBtn(n) {
+			if (n.querySelector(':scope > .flxa-ntc-x')) return;
+			var x = el('button', { type: 'button', 'class': 'flxa-ntc-x', 'aria-label': NT.dismiss || T.close || '', title: NT.dismiss || T.close || '', html: B.icons.x || '×' });
+			x.addEventListener('click', function (e) {
+				e.preventDefault();
+				e.stopPropagation();
+				var h = hash(text(n));
+				var g = gone().filter(function (v) { return v !== h; });
+				try { localStorage.setItem(GONE, JSON.stringify([h].concat(g).slice(0, 300))); } catch (er) { /* private mode */ }
+				var own = n.querySelector('.notice-dismiss');
+				if (own) own.click();
+				n.classList.add('is-gone');
+				setTimeout(function () { drop(n); }, 250);
+				paint();
+			});
+			n.insertBefore(x, n.firstChild);
+		}
+		function decorate(n) {
+			if (gone().indexOf(hash(text(n))) >= 0) { drop(n); return; }
+			closeBtn(n);
+			if (n.hasAttribute('data-flxa-src')) muteBtn(n);
 		}
 		function muteBtn(n) {
 			if (n.querySelector(':scope > .flxa-ntc-mute')) return;
@@ -534,7 +563,7 @@
 			if (back && last && last.focus) last.focus();
 		}
 
-		$$('.flxa-ntc[data-flxa-src]', list).forEach(muteBtn);
+		$$('.flxa-ntc', list).forEach(decorate);
 		// Bildirimler sayfasında liste sayfanın içinde durur; zil oraya kaydırır.
 		if (pageBox) {
 			pageBox.appendChild(list);
@@ -572,7 +601,7 @@
 			new MutationObserver(function (ms) {
 				ms.forEach(function (m) {
 					Array.prototype.forEach.call(m.addedNodes || [], function (n) {
-						if (n.nodeType === 1 && n.parentNode === list && n.classList.contains('flxa-ntc') && n.hasAttribute('data-flxa-src')) muteBtn(n);
+						if (n.nodeType === 1 && n.parentNode === list && n.classList.contains('flxa-ntc')) decorate(n);
 					});
 				});
 				paint();

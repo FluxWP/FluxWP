@@ -277,6 +277,9 @@ msgstr ""
 msgid "Show hidden"
 msgstr ""
 
+msgid "Close this notification"
+msgstr ""
+
 msgid "Hide them again"
 msgstr ""
 

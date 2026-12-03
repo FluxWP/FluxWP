@@ -209,6 +209,7 @@ function flxa_boot() {
 				/* translators: %d: number of hidden notifications */
 				'hiddenN'   => __( '%d hidden', 'flx-admin' ),
 				'showHidden'=> __( 'Show hidden', 'flx-admin' ),
+				'dismiss'   => __( 'Close this notification', 'flx-admin' ),
 				'hideHidden'=> __( 'Hide them again', 'flx-admin' ),
 				/* translators: %s: plugin name */
 				'muted'     => __( 'Notifications from %s are hidden.', 'flx-admin' ),

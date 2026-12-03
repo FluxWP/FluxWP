@@ -1584,6 +1584,15 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-foot[hidden] { display: none; }
 .flxa-ntc-page .flxa-ntc-foot { border-top: 0; padding: 12px 0 0; }
 
+/* Üzerine gelince çıkan X (dokunmatikte hep görünür); eklentinin kendi X'i gizli, bizimki onu da tetikler */
+.flxa-ntc-list > .flxa-ntc > .notice-dismiss { display: none !important; }
+.flxa-ntc-x { position: absolute; top: 6px; right: 6px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--flxa-muted); cursor: pointer; opacity: 0; transition: opacity .12s, background .12s; }
+.flxa-ntc-x .flxa-ico { width: 15px; height: 15px; }
+.flxa-ntc-list > .flxa-ntc:hover > .flxa-ntc-x, .flxa-ntc-list > .flxa-ntc:focus-within > .flxa-ntc-x { opacity: 1; }
+.flxa-ntc-x:hover, .flxa-ntc-x:focus-visible { background: var(--flxa-accent-soft); color: var(--flxa-text); outline: none; }
+@media (hover: none) { .flxa-ntc-x { opacity: 1; } }
+.flxa-ntc-list > .flxa-ntc.is-gone { opacity: 0; transform: translateX(12px); transition: opacity .2s, transform .2s; }
+
 /* Bildirimler sayfası */
 .flxa-ntc-page { max-width: 760px; margin-top: 16px; }
 .flxa-ntc-page .flxa-ntc-list { padding: 0; overflow: visible; }

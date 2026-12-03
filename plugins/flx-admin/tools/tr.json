@@ -378,5 +378,6 @@
  "%d hidden": "%d gizli",
  "Show hidden": "Gizlenenleri göster",
  "Hide them again": "Yine gizle",
- "Notifications from %s are hidden.": "%s bildirimleri gizlendi."
+ "Notifications from %s are hidden.": "%s bildirimleri gizlendi.",
+ "Close this notification": "Bu bildirimi kapat"
 }

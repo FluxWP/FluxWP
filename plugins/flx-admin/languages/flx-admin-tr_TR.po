@@ -277,6 +277,9 @@ msgstr "%d gizli"
 msgid "Show hidden"
 msgstr "Gizlenenleri göster"
 
+msgid "Close this notification"
+msgstr "Bu bildirimi kapat"
+
 msgid "Hide them again"
 msgstr "Yine gizle"
 

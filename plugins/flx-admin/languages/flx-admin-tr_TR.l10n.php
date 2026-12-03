@@ -95,6 +95,7 @@ return array(
   'Show notifications from %s again' => '%s bildirimlerini yeniden göster',
   '%d hidden' => '%d gizli',
   'Show hidden' => 'Gizlenenleri göster',
+  'Close this notification' => 'Bu bildirimi kapat',
   'Hide them again' => 'Yine gizle',
   'Notifications from %s are hidden.' => '%s bildirimleri gizlendi.',
   'Switch app' => 'Uygulama değiştir',
