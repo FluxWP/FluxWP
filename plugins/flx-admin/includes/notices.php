@@ -467,11 +467,10 @@ function flxa_notify_all() {
 /**
  * Bildirim ekler ya da günceller.
  *
- * @param array $a id, title, message, type (error|warning|info|success), url, source, source_name, cap, users.
+ * @param array<string,mixed> $a id, title, message, type (error|warning|info|success), url, source, source_name, cap, users.
  * @return string Bildirim id'si ('' geçersizse).
  */
-function flxa_notify( $a ) {
-	$a  = is_array( $a ) ? $a : array();
+function flxa_notify( array $a ) {
 	$id = sanitize_key( (string) ( $a['id'] ?? '' ) );
 	$ms = trim( wp_kses_post( (string) ( $a['message'] ?? '' ) ) );
 	$ti = sanitize_text_field( (string) ( $a['title'] ?? '' ) );
@@ -504,7 +503,12 @@ function flxa_notify( $a ) {
 	update_option( 'flxa_ntc_app', array_slice( $all, -100, null, true ), false );
 	return $id;
 }
-add_action( 'flx_notify', 'flxa_notify' );
+add_action(
+	'flx_notify',
+	static function ( $a ) {
+		flxa_notify( is_array( $a ) ? $a : array() );
+	}
+);
 
 /** Bildirimi kaldırır (sorun çözüldü). */
 function flxa_notify_clear( $id ) {
