@@ -1252,6 +1252,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	$p .= "\n\n## Güvenlik\n" . implode( "\n", $rules );
 	$pay   = array(
 		'- set_order\'ın döndürdüğü özeti satır satır, satır sonlarını koruyarak yaz; tek paragrafa birleştirme.',
+		'- Başlangıç fiyatlı türde (donation_options price_is_starting) kişi adet başına daha fazla vermek isterse ("7.000 olsun", "20 bin vereyim") set_order unit_price ile; "6.000 + 1.000 zekât" gibi ek bağışı extras ile ver (birim fiyatı değiştirme). Tutarı kendin hesaplama, özetteki toplamı kullan.',
 		'- Yalnız bir bağış türü ve seçenek varsa türü sorma: kişi adet söylediyse (yazım hatalı olsa da, ör. "bağş yapcam 2 tane") doğrudan set_order çağır.',
 		'- set_order kayıt açmaz, yalnız özeti hazırlar. Kişi özeti ve (varsa) vekâleti açıkça onayladıysa ("vekâleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "uygun" vb. her açık onay geçerlidir) bilgileri yeniden sormadan aynı turda gerekirse set_order, ardından create_donation confirmed=true (vekâletli türde proxy_consent=true) çağır. Onay gelmeden create_donation çağırma. Özetin altında vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme.',
 		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır; numarayı ayrıca sorma. Kart "bu da referans / referans olarak ekle" diye geldiyse set_order refs içine ad + numara ekle (kimin adına değil, soru sorma). Bağış açıkça onun adınaysa beneficiaries içine name ve phone yaz. "Kimin adına" serbest metindir ("Peygamber Efendimiz adına" olabilir); kişi söylemedikçe beneficiaries verme, ödeyecek kişinin adı yazılır. Bir mesajla gelen kartın ne için olduğu yanındaki mesajda yazar; ikisini birlikte değerlendir.',
@@ -1503,6 +1504,8 @@ function flxc_bot_tools() {
 				'option'        => array( 'type' => 'string', 'description' => 'Seçenek anahtarı' ),
 				'quantity'      => array( 'type' => 'integer' ),
 				'amount'        => array( 'type' => 'number', 'description' => 'Yalnız serbest tutar için' ),
+				'unit_price'    => array( 'type' => 'number', 'description' => 'Yalnız başlangıç fiyatlı türde ve kişi/personel adet başına daha yüksek tutar söylediyse (ör. 7000); boşsa seçeneğin fiyatı. Başlangıç fiyatının altı kabul edilmez.' ),
+				'extras'        => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => array( 'key' => array( 'type' => 'string', 'description' => 'Ek bağış anahtarı (donation_options, ör. zekat)' ), 'amount' => array( 'type' => 'number' ) ), 'required' => array( 'key', 'amount' ) ), 'description' => 'Türün ek bağışları (ör. "6.000 + 1.000 zekât" → [{key: zekat, amount: 1000}]); yalnız kişi/personel istediyse. Tutara eklenir, ayrı izlenir.' ),
 				'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Başkası adına ise kişiler: her isim bir öğe, o isme düşen adet count ile (tamamı tek kişi/firma adınaysa count=adet). Sertifikalı türde her isme ayrı sertifika, kurban gibi takipli türde her adede ayrı kayıt çıkar; ödeme tektir (ayrı bağış açma). İsim verilmeyen adetler ödeyecek kişi adına yazılır.' ),
 				'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban gibi dua metni olan türde: dua şablon anahtarı (ör. nafile, adak, akika, sifa, sukur, sukur-ev, sukur-arac, sukur-evlat, custom). Dua türünü değiştirirken bunu ver, dua_text boş bırak ki yeni şablonun metni yüklensin.' ),
 				'dua_text'      => array( 'type' => 'string', 'description' => 'Kurban gibi dua metni olan türde: kişinin kendi yazdığı ya da revize ettirdiği tam dua metni. Boşsa seçilen dua şablonunun metni kullanılır.' ),
@@ -1861,6 +1864,8 @@ function flxc_bot_tool( $name, array $a, $chat, array &$ctx ) {
 					'option_key'           => $o['option'],
 					'quantity'             => $o['qty'],
 					'amount'               => $o['amount'],
+					'unit_price'           => (float) ( $o['unit_price'] ?? 0 ), // 1.82.0: başlangıç fiyatı üstü
+					'extras'               => (array) ( $o['extras'] ?? array() ),
 					'currency'             => $o['currency'], // 1.55.0: kişinin para birimi
 					'status'               => 'pending',
 					'method'               => 'bank_transfer',
@@ -2617,11 +2622,28 @@ function flxc_bot_build_order( array $a ) {
 			$opt = $o;
 		}
 	}
+	$unit_price = 0.0;
+	$base_price = 0.0;
 	if ( $opt ) {
 		if ( ! $type['qty'] ) {
 			$qty = 1;
 		}
-		$amount = round( $opt['price'] * $qty, 2 );
+		$unit_price = (float) $opt['price'];
+		$base_price = $unit_price;
+		// 1.82.0 (Flux Donate 2.61.0): başlangıç fiyatlı türde adet başına daha yüksek tutar.
+		if ( ! empty( $a['unit_price'] ) && (float) $a['unit_price'] > 0 ) {
+			$dt  = class_exists( 'FLXB_Price_Flex' ) ? FLXB_Types::get( $tid ) : null;
+			$dop = $dt ? FLXB_Types::option( $dt, (string) $opt['key'] ) : null;
+			if ( ! $dop ) {
+				return new WP_Error( 'price', 'Bu seçeneğin fiyatı sabit; unit_price verme.' );
+			}
+			$up = FLXB_Price_Flex::unit_price( $dt, $dop, (string) $type['currency'], (float) $a['unit_price'] );
+			if ( is_wp_error( $up ) ) {
+				return new WP_Error( 'price', $up->get_error_message() . ' Kişiye bunu söyle; başlangıç fiyatı ya da üstü bir tutar iste.' );
+			}
+			$unit_price = (float) $up['unit'];
+		}
+		$amount = round( $unit_price * $qty, 2 );
 	} elseif ( $type['free'] && ! empty( $a['amount'] ) ) {
 		$amount = round( (float) $a['amount'], 2 );
 		$qty    = 1;
@@ -2662,6 +2684,16 @@ function flxc_bot_build_order( array $a ) {
 		$benef[ $k ] = isset( $benef[ $k ] ) ? array_merge( $row, $benef[ $k ], array( 'count' => $row['count'] ) ) : $row;
 	}
 	$benef = array_values( $benef );
+	// 1.82.0: türün ek bağışları (ör. "6.000 + 1.000 zekât"): tutara eklenir, kayıtta ayrı izlenir.
+	$extras = array( 'rows' => array(), 'total' => 0.0 );
+	if ( ! empty( $a['extras'] ) && is_array( $a['extras'] ) ) {
+		$dt     = class_exists( 'FLXB_Price_Flex' ) ? FLXB_Types::get( $tid ) : null;
+		$extras = $dt ? FLXB_Price_Flex::clean_extras( $dt, $a['extras'], function_exists( 'flxc_bot_cur_lang' ) ? flxc_bot_cur_lang() : '' ) : new WP_Error( 'extra', 'Bu türe ek bağış eklenmez.' );
+		if ( is_wp_error( $extras ) ) {
+			return new WP_Error( 'extra', $extras->get_error_message() );
+		}
+		$amount = round( $amount + $extras['total'], 2 );
+	}
 	if ( $total > $qty ) {
 		return new WP_Error( 'benef', sprintf( 'İsimlere verilen adetlerin toplamı (%1$d) bağış adedinden (%2$d) fazla. Her ismin count değerini düzelt ya da quantity\'yi artır; emin değilsen kişiye sor.', $total, $qty ) );
 	}
@@ -2693,6 +2725,11 @@ function flxc_bot_build_order( array $a ) {
 		'qty'      => $qty,
 		'amount'   => $amount,
 		'currency' => $type['currency'],
+		// 1.82.0: birim fiyat (başlangıç fiyatı üstü olabilir) ve ek bağışlar; amount ikisini de içerir.
+		'unit_price'   => $unit_price,
+		'base_price'   => $base_price,
+		'extras'       => $extras['rows'],
+		'extras_total' => (float) $extras['total'],
 		'benef'    => $benef,
 		'refs'     => $refs,
 		'proxy'    => $proxy,
@@ -2838,6 +2875,8 @@ function flxc_bot_edit_dua( array $a, $chat, array &$state, array &$ctx, $sandbo
 		array(
 			'type_id'       => (int) ( $o['type'] ?? 0 ),
 			'option'        => (string) ( $o['option'] ?? '' ),
+			'unit_price'    => (float) ( $o['unit_price'] ?? 0 ) > (float) ( $o['base_price'] ?? 0 ) ? (float) $o['unit_price'] : 0, // 1.82.0
+			'extras'        => (array) ( $o['extras'] ?? array() ),
 			'quantity'      => (int) ( $o['qty'] ?? 1 ),
 			'amount'        => '' === (string) ( $o['option'] ?? '' ) ? ( $o['amount'] ?? 0 ) : 0,
 			'beneficiaries' => (array) ( $o['benef'] ?? array() ),
@@ -2876,6 +2915,8 @@ function flxc_bot_edit_dua_rows( array $rows, array $a, $chat, array &$state, ar
 			array(
 				'type_id'       => (int) ( $sp['type_id'] ?? 0 ),
 				'option'        => (string) ( $sp['option'] ?? '' ),
+				'unit_price'    => $sp['unit_price'] ?? 0, // 1.82.0
+				'extras'        => (array) ( $sp['extras'] ?? array() ),
 				'quantity'      => (int) ( $sp['quantity'] ?? 1 ),
 				'amount'        => $sp['amount'] ?? 0,
 				'donor_name'    => $donor,
@@ -2959,6 +3000,8 @@ function flxc_bot_edit_dua_rows( array $rows, array $a, $chat, array &$state, ar
 		array(
 			'type_id'       => (int) ( $o['type'] ?? 0 ),
 			'option'        => (string) ( $o['option'] ?? '' ),
+			'unit_price'    => (float) ( $o['unit_price'] ?? 0 ) > (float) ( $o['base_price'] ?? 0 ) ? (float) $o['unit_price'] : 0, // 1.82.0
+			'extras'        => (array) ( $o['extras'] ?? array() ),
 			'quantity'      => $qty,
 			'amount'        => '' === (string) ( $o['option'] ?? '' ) ? ( $o['amount'] ?? 0 ) : 0,
 			'beneficiaries' => (array) ( $o['benef'] ?? array() ),
@@ -3174,6 +3217,12 @@ function flxc_bot_order_brief( array $o, array $state = array() ) {
 		number_format_i18n( (int) ( $o['qty'] ?? 1 ) ) . ' ' . ( '' !== (string) ( $o['unit'] ?? '' ) ? (string) $o['unit'] : __( 'unit', 'flx-chat' ) ),
 		flxc_money( $o['amount'] ?? 0, $o['currency'] ?? '' ),
 	);
+	if ( (float) ( $o['unit_price'] ?? 0 ) - (float) ( $o['base_price'] ?? 0 ) >= 0.005 ) {
+		$parts[] = 'Birim: ' . flxc_money( (float) $o['unit_price'], $o['currency'] ?? '' ) . ' (başlangıç ' . flxc_money( (float) $o['base_price'], $o['currency'] ?? '' ) . ')';
+	}
+	foreach ( (array) ( $o['extras'] ?? array() ) as $x ) {
+		$parts[] = 'Ek: ' . (string) ( $x['label'] ?? '' ) . ' ' . flxc_money( (float) ( $x['amount'] ?? 0 ), $o['currency'] ?? '' );
+	}
 	if ( ! empty( $o['benef'] ) ) {
 		$names = array();
 		foreach ( (array) $o['benef'] as $b ) {
@@ -3274,6 +3323,14 @@ function flxc_bot_order_summary( array $o, array $state = array() ) {
 	$has_cert = array_key_exists( 'cert', $o ) ? ! empty( $o['cert'] ) : empty( $o['proxy'] );
 	$lines    = array();
 	$lines[]  = '*' . $what . '*: ' . number_format_i18n( $o['qty'] ) . ' ' . ( '' !== $o['unit'] ? $o['unit'] : __( 'unit', 'flx-chat' ) );
+	// 1.82.0: başlangıç fiyatı üstü birim fiyat ve ek bağışlar (zekât gibi) toplamdan önce ayrı satırda.
+	if ( (float) ( $o['unit_price'] ?? 0 ) - (float) ( $o['base_price'] ?? 0 ) >= 0.005 ) {
+		/* translators: 1: unit price, 2: starting price */
+		$lines[] = __( 'Unit price', 'flx-chat' ) . ': ' . sprintf( __( '%1$s (starting price %2$s)', 'flx-chat' ), flxc_money( (float) $o['unit_price'], $o['currency'] ), flxc_money( (float) $o['base_price'], $o['currency'] ) );
+	}
+	foreach ( (array) ( $o['extras'] ?? array() ) as $x ) {
+		$lines[] = __( 'Extra gift', 'flx-chat' ) . ': ' . (string) ( $x['label'] ?? '' ) . ' ' . flxc_money( (float) ( $x['amount'] ?? 0 ), $o['currency'] );
+	}
 	$lines[]  = __( 'Total', 'flx-chat' ) . ': *' . flxc_money( $o['amount'], $o['currency'] ) . '*';
 	if ( $o['benef'] ) {
 		$names = array();
@@ -3472,6 +3529,29 @@ function flxc_bot_price_text( $type_id = 0 ) {
 			$rows[] = '• ' . __( 'Any amount you like', 'flx-chat' ) . ( $t['min'] > 0 ? ' (' . sprintf( __( 'at least %s', 'flx-chat' ), flxc_money( $t['min'], $t['currency'] ) ) . ')' : '' );
 		}
 		$blocks[] = '*' . $t['title'] . "*\n" . implode( "\n", $rows );
+	}
+	// 1.82.0: başlangıç fiyatlı türler ve ek bağışlar (Flux Donate 2.61.0) listenin altında kısa notla.
+	$from  = array();
+	$extra = array();
+	foreach ( $types as $t ) {
+		if ( ! empty( $t['priceFrom'] ) ) {
+			$from[] = $t['title'];
+		}
+		foreach ( (array) ( $t['extras'] ?? array() ) as $label ) {
+			$extra[ $label ] = $label;
+		}
+	}
+	$notes = array();
+	if ( $from ) {
+		/* translators: %s: donation type names */
+		$notes[] = sprintf( __( 'Prices of %s are starting prices; you may give more per unit if you wish.', 'flx-chat' ), implode( ', ', $from ) );
+	}
+	if ( $extra ) {
+		/* translators: %s: extra gifts, e.g. Zakat */
+		$notes[] = sprintf( __( 'You can also add %s on top with any amount.', 'flx-chat' ), implode( ', ', $extra ) );
+	}
+	if ( $notes ) {
+		$blocks[] = '_' . implode( ' ', $notes ) . '_';
 	}
 	$foot        = trim( (string) flxc_setting( 'bot_price_footer' ) );
 	$foot        = '' !== $foot ? $foot : __( 'Just write which one and how many you would like.', 'flx-chat' );

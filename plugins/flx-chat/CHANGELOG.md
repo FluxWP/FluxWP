@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.82.0
+- **Başlangıç fiyatı üstü ve ek zekât** (Ahmet; Flux Donate 2.61.0): Başlangıç fiyatlı türde bağışçı ya da personel adet başına daha yüksek tutar söylerse ("kurban 7.000 olsun", "20.000'den yaz") asistan `set_order` / `staff_create_donation` `unit_price` ile kaydeder; başlangıç fiyatının altını kabul etmez. "6.000 + 1.000 zekât" gibi istekte birim fiyat değişmez, `extras=[{key, amount}]` ile ek bağış olarak eklenir; toplam ödemeye girer, kayıtta ayrı izlenir.
+- Özet ve kısa özet "Birim fiyat: 7.000 ₺ (başlangıç fiyatı 6.000 ₺)" ve "Ek bağış: Zekât 1.000 ₺" satırlarını gösterir; 3+ kurban tablosunda birim tutar ek bağışsız. Fiyat listesinin altına "fiyatlar başlangıç fiyatıdır / üstüne zekât ekleyebilirsiniz" notu; `donation_options` `price_is_starting` ve `extras` döndürür. Dua düzenleme ve özet yenilemede fiyat ve ek bağış korunur.
+
 ## 1.81.0
 - **Kendi numarana yazıp asistanı test et** (Ahmet): Flux Mail'deki WhatsApp bağlantısında **"Kendi numaramıza yazılanlara cevap ver (test)"** kutusu (varsayılan KAPALI). Açıkken WhatsApp'ta "Kendinize mesaj"a yazdığın (fromMe, remoteJid = hattın kendi numarası) mesaj gelen mesaj gibi işlenir: asistan, kayıt ve diğer akışlar tek telefonla denenir. Asistanın kendi mesajına attığın 👍/👎 tepkisi de onay/vazgeç sayılır.
 - **Döngü koruması**: asistanın/panelin gönderdiği mesajın yankısı gelen sayılmaz: bekleyen giden mesajla ve kayıtlı wa_id ile eşleşme, son 10 dakikada aynı sohbete giden aynı metin elenir; son çare sohbet başına dakikada en çok 10 mesaj (`flxc_self_chat_rate`). Geçmiş içe aktarımı etkilenmez.

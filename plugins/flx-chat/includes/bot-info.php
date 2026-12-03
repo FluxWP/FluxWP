@@ -121,6 +121,13 @@ function flxc_bot_info_options( $type_id = 0 ) {
 		if ( $t['proxy'] ) {
 			$row['proxy'] = true;
 		}
+		// 1.82.0: fiyat başlangıç fiyatı (kişi isterse unit_price ile daha fazlası); ek bağışlar (extras).
+		if ( ! empty( $t['priceFrom'] ) ) {
+			$row['price_is_starting'] = true;
+		}
+		if ( ! empty( $t['extras'] ) ) {
+			$row['extras'] = $t['extras'];
+		}
 		if ( ! empty( $t['cert'] ) ) {
 			$row['delivers'] = 'certificate';
 		} elseif ( ! empty( $t['media'] ) ) {

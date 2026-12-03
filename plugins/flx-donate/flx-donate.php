@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Donate
  * Description:       Donations on WooCommerce: donation types and sapling packages sold as hidden products, cart and checkout (any WooCommerce payment method, e.g. Flux POS; bank transfer with receipt upload), monthly donations, online and printed certificates, donors, campaigns and a donation dashboard. Includes Flux WooCommerce Bağış.
- * Version:           2.60.0
+ * Version:           2.61.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce, flx-crm, flx-graphql
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXB_VERSION', '2.60.0' );
+define( 'FLXB_VERSION', '2.61.0' );
 define( 'FLXB_FILE', __FILE__ );
 define( 'FLXB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXB_URL', plugin_dir_url( __FILE__ ) );
@@ -40,6 +40,8 @@ require_once FLXB_DIR . 'includes/class-flxb-donors.php';
 require_once FLXB_DIR . 'includes/class-flxb-people.php';
 FLXB_People::init();
 require_once FLXB_DIR . 'includes/class-flxb-types.php';
+require_once FLXB_DIR . 'includes/class-flxb-price-flex.php'; // 2.61.0: starting prices and extra gifts.
+FLXB_Price_Flex::init();
 require_once FLXB_DIR . 'includes/class-flxb-subscriptions.php';
 require_once FLXB_DIR . 'includes/class-flxb-donations.php';
 require_once FLXB_DIR . 'includes/class-flxb-lang.php'; // 2.34.0: language of a gift, messages in it.

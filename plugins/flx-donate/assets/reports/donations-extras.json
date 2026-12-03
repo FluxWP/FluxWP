@@ -1,0 +1,13 @@
+{
+  "schema": "flxb-report/1",
+  "id": "donations-extras",
+  "title": { "tr": "Ek bağışlar ve başlangıç fiyatı üstü", "en": "Extra gifts and above starting price" },
+  "description": { "tr": "Başlangıç fiyatının üstünde verilen tutar ve ek bağışlar (ör. zekât), türe göre.", "en": "Amounts given above the starting price and extra gifts (e.g. zakat), by type." },
+  "source": "donations",
+  "filter": { "paid": true },
+  "group": ["type"],
+  "metrics": ["with_extra", "price_up", "extra", "amount"],
+  "period": "this_year",
+  "chart": "bar",
+  "order": 50
+}

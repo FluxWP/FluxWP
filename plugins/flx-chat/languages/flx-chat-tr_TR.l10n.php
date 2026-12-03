@@ -3,6 +3,11 @@ return array(
  'language' => 'tr_TR',
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
+  'Prices of %s are starting prices; you may give more per unit if you wish.' => '%s fiyatları başlangıç fiyatıdır; dilerseniz adet başına daha fazlasını verebilirsiniz.',
+  'You can also add %s on top with any amount.' => 'Dilerseniz üstüne istediğiniz tutarda %s da ekleyebilirsiniz.',
+  'Unit price' => 'Birim fiyat',
+  '%1$s (starting price %2$s)' => '%1$s (başlangıç fiyatı %2$s)',
+  'Extra gift' => 'Ek bağış',
   'Call Center' => 'Çağrı Merkezi',
   'Chats' => 'Sohbetler',
   'AI assistant' => 'AI asistan',
