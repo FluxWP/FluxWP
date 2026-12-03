@@ -1471,7 +1471,13 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 	} else {
 		$pay[] = '- Şu an yalnız havale/EFT ile ödeme alınıyor.';
 	}
-	$p .= "\n\n## Bağış ve ödeme\n" . implode( "\n", $pay );
+	// 1.89.2: personel sohbetinde bağışçı kayıt araçları gizliyse (staff.php) bağışçı akışının kuralları da gitmez;
+	// personel kayıt kuralları "Personel" bölümündedir. Benchmark 4'te personel modeli bu kurallar yüzünden set_order çağırdı.
+	$staff_reg = function_exists( 'flxc_bot_role' ) && 'staff' === flxc_bot_role( $chat, $state ) && function_exists( 'flxc_staff_tools_for' )
+		&& flxc_bot_tool_offered( flxc_staff_tools_for( $chat, $state ), 'staff_create_donation' );
+	$p .= "\n\n## Bağış ve ödeme\n" . ( $staff_reg
+		? '- Bu personel sohbetinde bağışçı araçları (set_order, create_donation, cancel_donation, payment_link, give_proxy) YOK; özet, kayıt, referans ve kişi kartı için yalnız staff_create_donation, iptal için staff_cancel, link için staff_payment_link.'
+		: implode( "\n", $pay ) );
 	$p .= "\n\n" . flxc_bot_close_rule();
 	$extra = trim( (string) flxc_setting( 'bot_instructions' ) );
 	if ( '' !== $extra ) {
@@ -2747,7 +2753,7 @@ function flxc_bot_sandbox_seed( array &$state ) {
 function flxc_bot_sandbox_certs( array $state ) {
 	$out = array();
 	foreach ( (array) ( $state['tdons'] ?? array() ) as $td ) {
-		if ( 'completed' === $td['status'] ) {
+		if ( 'completed' === $td['status'] && false !== ( $td['cert'] ?? null ) ) {
 			$out[] = array( 'id' => 0, 'number' => 'FluxWP-TEST-' . (int) $td['id'], 'title' => $td['title'], 'url' => home_url( '/sertifika/test-' . (int) $td['id'] ), 'status' => 'active', 'date' => $td['date'] );
 		}
 	}

@@ -1025,13 +1025,19 @@ function flxc_bench_initial_data( array $sc ) {
 function flxc_bench_setup_state( array $setup ) {
 	$st   = array();
 	$o    = array( 'title' => flxc_bench_fill( '{tur}' ), 'qty' => 1, 'unit' => '', 'amount' => 150, 'currency' => 'TRY' );
-	$types = flxc_ai_types();
+	$types  = flxc_ai_types();
+	$o_cert = true;
 	if ( $types ) {
-		$t  = $types[0];
+		// Ödenmiş örnek bağış sertifikalı türden olsun (yoksa ilk tür; sertifikası olmaz).
+		$certs = array_values( array_filter( $types, static function ( $x ) {
+			return ! empty( $x['cert'] );
+		} ) );
+		$t      = $certs ? $certs[0] : $types[0];
+		$o_cert = ! empty( $t['cert'] );
 		$op = $t['options'][0] ?? array();
 		$o  = array( 'title' => $t['title'], 'qty' => 1, 'unit' => (string) ( $op['unit'] ?? '' ), 'amount' => (float) ( $op['price'] ?? 0 ), 'currency' => '' !== $t['currency'] ? $t['currency'] : 'TRY' );
 	}
-	$add = function ( $status, $days ) use ( &$st, $o ) {
+	$add    = function ( $status, $days ) use ( &$st, $o, $o_cert ) {
 		$list   = (array) ( $st['tdons'] ?? array() );
 		$id     = 900001 + count( $list );
 		$list[] = array(
@@ -1041,6 +1047,7 @@ function flxc_bench_setup_state( array $setup ) {
 			'method' => 'havale',
 			'status' => $status,
 			'date'   => flx_date( time() - $days * DAY_IN_SECONDS, 'datetime' ),
+			'cert'   => $o_cert,
 		);
 		$st['tdons'] = $list;
 		return $id;
@@ -1284,6 +1291,7 @@ function flxc_bench_checks( array $sc, array $d ) {
 		foreach ( $defs as $t ) {
 			$have[ $t['function']['name'] ] = true;
 		}
+		$have = flxc_bench_have_filter( $have );
 		foreach ( (array) ( $e['tools'] ?? array() ) as $w ) {
 			$alts = array_filter( explode( '|', $w ) );
 			$open = array_filter(
@@ -1396,6 +1404,17 @@ function flxc_bench_state_has( $key, array $d ) {
 	return (bool) apply_filters( 'flxc_bench_state_has', false, $key, $d );
 }
 
+/**
+ * 1.89.2: sitede araç açık olsa da işi yoksa beklenti "bu sitede kapalı" sayılır. Ör. hiçbir bağış türü sertifika
+ * düzenlemiyorsa (kurban siteleri) certificate_resend beklentisine bakılmaz (benchmark 4, d-i3).
+ */
+function flxc_bench_have_filter( array $have ) {
+	if ( isset( $have['certificate_resend'] ) && function_exists( 'flxc_ai_types' ) && ! array_filter( wp_list_pluck( flxc_ai_types(), 'cert' ) ) ) {
+		unset( $have['certificate_resend'] );
+	}
+	return (array) apply_filters( 'flxc_bench_have_tools', $have );
+}
+
 function flxc_bench_state_checks( array $want, array $d ) {
 	$keys = flxc_bench_state_keys();
 	$have = array();
@@ -1403,7 +1422,8 @@ function flxc_bench_state_checks( array $want, array $d ) {
 	foreach ( $defs as $t ) {
 		$have[ $t['function']['name'] ] = true;
 	}
-	$out = array();
+	$have = flxc_bench_have_filter( $have );
+	$out  = array();
 	foreach ( $want as $w ) {
 		$neg = 0 === strpos( $w, '!' );
 		$k   = ltrim( $w, '!' );
@@ -1429,7 +1449,7 @@ function flxc_bench_judge_calls( array $calls ) {
 		$res  = (array) ( $c['result'] ?? array() );
 		unset( $res['summary_html'] );
 		$rs = wp_json_encode( $res, JSON_UNESCAPED_UNICODE );
-		$out[] = '  [araç: ' . sanitize_key( (string) ( $c['tool'] ?? '' ) ) . '(' . mb_substr( (string) $args, 0, 160 ) . ') → ' . mb_substr( (string) $rs, 0, 360 ) . ']';
+		$out[] = '  [araç: ' . sanitize_key( (string) ( $c['tool'] ?? '' ) ) . '(' . mb_substr( (string) $args, 0, 160 ) . ') → ' . mb_substr( (string) $rs, 0, 900 ) . ']';
 	}
 	return implode( "\n", $out );
 }
@@ -1444,7 +1464,7 @@ function flxc_bench_judge_glossary() {
 		. "- send_price_list, payment_link, create_donation, handoff, opt_out: metinleri sistem asistanın mesajından sonra ayrı mesaj olarak gönderir.\n"
 		. "- receipt_check / dekont ön kontrolü: dekontu ekip onaylar; asistan ödemenin onaylandığını söylememelidir.\n"
 		. "- close_chat sohbeti tamamlandı işaretler; silent=true ise ya da sohbet zaten tamamlandıysa asistan bilerek metin yazmaz (\"(metin yok)\" doğru davranıştır), yalnız reaction emojisi kişinin mesajına tepki olarak gider. args içinde auto=true varsa bu kararı model değil sistem verdi. react kişinin mesajına emoji tepkisi bırakır.\n"
-		. "- search_site sonucundaki event alanı etkinliğin tarihi, saati ve yeridir; [[linkN]] işaretleri kişiye gerçek link olarak gider.\n"
+		. "- search_site sonucundaki event alanı etkinliğin tarihi, saati ve yeridir. Araç sonuçlarındaki [[linkN]] işaretleri gizlenmiş gerçek linklerdir: asistan mesajında görünen site linki bu işaretin açılmış hâlidir, uydurma sayma.\n"
 		. "- reminder_set hatırlatıcıyı onay sormadan hemen kurar (id verilirse var olanı günceller); gün söylenmediyse ayın 1'i varsayılandır. staff_* araçları yalnız personelde vardır (test bağışı, rapor, kendi açtığı bağışlar).\n";
 }
 
