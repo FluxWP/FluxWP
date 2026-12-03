@@ -1212,6 +1212,38 @@
 		}, Promise.resolve() );
 	}
 
+	/* 1.34.3: "Sil…" ayrı pencere açar; seçenekler (sunucuda kalsın / sunucudan da sil, Flux Chat verisi) orada seçilir. */
+	var dd = document.getElementById( 'flxi-del-dialog' );
+	if ( dd ) {
+		$( '[data-close]', dd ).addEventListener( 'click', function () {
+			dd.close ? dd.close() : dd.removeAttribute( 'open' );
+		} );
+		dd.addEventListener( 'click', function ( e ) {
+			if ( e.target.closest && e.target.closest( '[data-close]' ) ) {
+				dd.close ? dd.close() : dd.removeAttribute( 'open' );
+			}
+		} );
+		document.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest ? e.target.closest( '[data-flxi-delete]' ) : null;
+			if ( ! b ) {
+				return;
+			}
+			var row = b.closest( 'li' );
+			var tpl = row ? row.querySelector( '[data-flxi-del-tpl]' ) : null;
+			if ( ! tpl ) {
+				return;
+			}
+			var more = b.closest( 'details' );
+			if ( more ) {
+				more.removeAttribute( 'open' );
+			}
+			var body = $( '[data-del-body]', dd );
+			body.innerHTML = '';
+			body.appendChild( tpl.content.cloneNode( true ) );
+			dd.showModal ? dd.showModal() : dd.setAttribute( 'open', '' );
+		} );
+	}
+
 	var wd = document.getElementById( 'flxi-wa-dialog' );
 	if ( wd ) {
 		var wid = 0, wtimer = 0, wtick = 0, wnum = '';
