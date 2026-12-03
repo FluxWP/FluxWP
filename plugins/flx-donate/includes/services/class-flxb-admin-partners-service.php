@@ -407,13 +407,17 @@ final class FLXB_Admin_Partners_Service {
 		$names = wp_roles()->get_names();
 		$out   = array();
 		foreach ( get_users( array( 'role__in' => array_merge( $keys, array( 'administrator' ) ), 'number' => 500, 'orderby' => 'display_name' ) ) as $u ) {
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
 			$r = array();
 			foreach ( (array) $u->roles as $k ) {
+				$k = self::s( $k );
 				$r[] = isset( $names[ $k ] ) ? self::s( translate_user_role( self::s( $names[ $k ] ) ) ) : self::s( $k );
 			}
 			$out[] = array(
 				'value' => (string) $u->ID,
-				'label' => self::s( $u->display_name ) . ( $r ? ' · ' . implode( ', ', $r ) : '' ),
+				'label' => $u->display_name . ( $r ? ' · ' . implode( ', ', $r ) : '' ),
 			);
 		}
 		return $out;

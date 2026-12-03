@@ -201,11 +201,15 @@ final class FLXB_Partners {
 		}
 		$names = wp_roles()->get_names();
 		foreach ( get_users( array( 'meta_key' => 'flx_org', 'meta_value' => (int) $partner_id, 'number' => 500, 'orderby' => 'display_name' ) ) as $u ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
 			$roles = array();
 			foreach ( (array) $u->roles as $r ) {
-				$roles[] = isset( $names[ $r ] ) ? translate_user_role( $names[ $r ] ) : $r;
+				$r       = is_string( $r ) ? $r : '';
+				$roles[] = isset( $names[ $r ] ) && is_string( $names[ $r ] ) ? translate_user_role( $names[ $r ] ) : $r;
 			}
-			$out[ (int) $u->ID ] = array( 'name' => (string) $u->display_name, 'roles' => $roles );
+			$out[ (int) $u->ID ] = array( 'name' => $u->display_name, 'roles' => $roles );
 		}
 		return $out;
 	}
