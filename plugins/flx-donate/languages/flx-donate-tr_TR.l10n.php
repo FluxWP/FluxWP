@@ -3823,5 +3823,6 @@ return array(
   'Intention chips' => 'Niyet çipleri',
   'Options as chips in one row, one large quantity counter under them; on proxy types the name (and optional phone) of every share shows at once.' => 'Seçenekler tek satırda çip olarak, altında büyük bir adet sayacı; vekâletli türlerde her hissenin adı (ve isteğe bağlı telefonu) hep birlikte görünür.',
   'Share owners' => 'Hisse sahipleri',
+  'Subtotal' => 'Ara toplam',
  ),
 );
