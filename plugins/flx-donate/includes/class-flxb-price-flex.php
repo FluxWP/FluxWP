@@ -246,7 +246,7 @@ class FLXB_Price_Flex {
 			$list = array();
 			foreach ( preg_split( '/\r\n|\r|\n/', (string) $m['extras_text'] ) as $line ) {
 				$bits  = array_map( 'trim', explode( '|', $line ) );
-				$label = sanitize_text_field( $bits[0] ?? '' );
+				$label = sanitize_text_field( $bits[0] );
 				if ( '' === $label ) {
 					continue;
 				}
