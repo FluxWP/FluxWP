@@ -26,6 +26,7 @@ function flxc_new_connection( $args = array() ) {
 			'color'       => '',
 			'archived'    => 0,  // 1.88.0: time the account was folded in (merged / taken into the general inbox); 0 = live
 			'merged_into' => '', // 1.88.0: account its chats were moved to ('' = general inbox)
+			'self_chat'   => 0, // 1.87.2: kendi numarasına yazılanlara cevap ver (test), varsayılan kapalı
 		)
 	);
 }

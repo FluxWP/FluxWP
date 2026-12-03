@@ -550,3 +550,5 @@ html.flxa-dark .flxi-wa-state[data-state="error"], html.flxa-dark .flxi-wa-state
 .flxi-wiz .flxi-pick__badge.is-on { background: #e3f4e8; color: #1e7a45; }
 .flxi-wa__done { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: #e3f4e8; }
 .flxi-wa__done p { margin: 0 0 10px; }
+
+.flxi-back { margin: 0 0 12px; }

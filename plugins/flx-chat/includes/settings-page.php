@@ -264,6 +264,8 @@ function flxc_settings_conn_row( $i, $c, $flxs ) {
 				<input type="password" name="<?php echo esc_attr( $n ); ?>[api_key]" value="" autocomplete="new-password" placeholder="<?php echo $c['api_key'] ? esc_attr__( '•••••••• (saved; type to change)', 'flx-chat' ) : ''; ?>">
 			</label>
 		</div>
+		<label class="flxcs-check flxcs-selfchat"><input type="checkbox" name="<?php echo esc_attr( $n ); ?>[self_chat]" value="1" <?php checked( ! empty( $c['self_chat'] ) ); ?>> <?php esc_html_e( 'Reply to messages written to my own number (test)', 'flx-chat' ); ?></label>
+		<p class="flxcs-small"><?php esc_html_e( 'Off by default. When on, messages you write to your own number (WhatsApp "Message yourself") are handled like incoming messages, so you can try the assistant, registration and other flows with one phone. The assistant never answers its own replies. Turn it off on a live number.', 'flx-chat' ); ?></p>
 		<?php if ( $saved ) : ?>
 			<div class="flxcs-wh">
 				<span><?php esc_html_e( 'Webhook URL', 'flx-chat' ); ?></span>
@@ -888,6 +890,7 @@ function flxc_save_settings() {
 			$c['label']    = '' !== $c['label'] ? $c['label'] : 'WhatsApp';
 			$c['base_url'] = esc_url_raw( trim( (string) ( $row['base_url'] ?? '' ) ) );
 			$c['instance'] = sanitize_text_field( $row['instance'] ?? '' );
+			$c['self_chat'] = empty( $row['self_chat'] ) ? 0 : 1;
 			$key           = trim( (string) ( $row['api_key'] ?? '' ) );
 			if ( '' !== $key ) {
 				$c['api_key'] = sanitize_text_field( $key );
