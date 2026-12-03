@@ -200,7 +200,7 @@ function flxc_bot_is_group_chat( $chat_id ) {
 
 /** Grupta açık araçlar. Yazanın kendi yetkisi (staff caps) ayrıca geçerlidir. */
 function flxc_bot_group_tool_names( $level ) {
-	$read = array( 'current_time', 'search_site', 'donation_options', 'send_price_list', 'react', 'read_doc', 'team_note', 'staff_query', 'staff_report', 'staff_report_send', 'staff_my_donations', 'staff_installments', 'staff_file_read', 'staff_person', 'find_chats', 'read_chat' );
+	$read = array( 'current_time', 'search_site', 'donation_options', 'send_price_list', 'react', 'read_doc', 'team_note', 'staff_query', 'staff_report', 'staff_report_send', 'staff_my_donations', 'staff_installments', 'staff_file_read', 'staff_person', 'find_chats', 'read_chat', 'staff_tools_open' );
 	$full = array( 'edit_dua' );
 	return (array) apply_filters( 'flxc_bot_group_tools', 'full' === $level ? array_merge( $read, $full ) : $read, $level );
 }

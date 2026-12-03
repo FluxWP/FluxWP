@@ -436,6 +436,16 @@ function flxc_bot_run( $chat_id ) {
 				flxc_bot_handoff( $chat, $state, __( 'Daily assistant reply limit reached.', 'flx-chat' ) );
 				break;
 			}
+			// 1.84.0 (denetim B6): AI bütçesi bittiyse model çağrılmaz; "mesajınızı ilettik" gider, ekibe devredilir.
+			if ( function_exists( 'flxc_ai_budget_exhausted' ) && flxc_ai_budget_exhausted() ) {
+				$state['last_in'] = $last_in;
+				if ( ( $state['lim'] ?? '' ) !== $day ) {
+					$state['lim'] = $day;
+					flxc_send( $chat, array( 'type' => 'text', 'body' => flxc_bot_tr_text( flxc_bot_limit_text(), $state ), 'source' => 'bot', 'user_id' => 0 ) );
+				}
+				flxc_bot_handoff( $chat, $state, __( 'AI spending limit reached.', 'flx-chat' ) );
+				break;
+			}
 			$prev_in          = (int) $state['last_in'];
 			$state['last_in'] = $last_in;
 			flxc_bot_save_state( $chat_id, $state );
@@ -726,7 +736,7 @@ function flxc_bot_last_in_id( $chat_id ) {
  * @param array  $args Araç girdisi.
  */
 function flxc_bot_tool_soft( $name, array $args = array() ) {
-	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_bulk', 'staff_my_donations', 'staff_report', 'edit_dua', 'staff_installments' );
+	$soft = array( 'donation_options', 'set_order', 'send_price_list', 'set_currency', 'my_records', 'payment_info', 'search_site', 'current_time', 'read_doc', 'read_chat', 'find_chats', 'memory', 'remember', 'save_details', 'reminder_list', 'staff_query', 'staff_file_read', 'staff_bulk', 'staff_my_donations', 'staff_report', 'edit_dua', 'staff_installments', 'staff_tools_open' );
 	// Onay isteyen araçların onaysız (önizleme) çağrısı da geri alınabilir: yalnız özet / soru hazırlar.
 	$ask  = array( 'staff_create_donation', 'cancel_donation', 'give_proxy', 'staff_proxy_taken', 'staff_send_certificate' );
 	$ok   = in_array( $name, $soft, true ) || ( in_array( $name, $ask, true ) && empty( $args['confirmed'] ) );
@@ -969,6 +979,10 @@ function flxc_bot_turn( $chat ) {
  */
 function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) {
 	$st_now = ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat );
+	// 1.84.0: personelin mesajı bir araç grubunun işine giriyorsa grup bu turdan önce açılır.
+	if ( function_exists( 'flxc_staff_tg_auto' ) && empty( $ctx['only_tools'] ) ) {
+		flxc_staff_tg_auto( $messages, $chat, $st_now, $ctx );
+	}
 	$tools  = flxc_bot_tools();
 	if ( function_exists( 'flxc_staff_on' ) && flxc_staff_on() ) {
 		// Personel numarası: yetkisine göre ek araçlar (staff.php).
@@ -1081,6 +1095,18 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 			if ( ( ! empty( $ctx['only_tools'] ) && ! in_array( $name, (array) $ctx['only_tools'], true ) ) || ! flxc_bot_tool_offered( $tools, $name ) ) {
 				// 1.64.3: yalnız bu turda modele sunulan araçlar çalışır (rol/yetki dışı araç adı uydurulsa da).
 				$res = array( 'ok' => false, 'error' => 'Bu araç şu an kullanılamaz.' );
+				// 1.84.0: kapalı gruptaki personel aracı çağrıldıysa grup açılır; araç yetkiye göre bir sonraki adımda gelir.
+				if ( empty( $ctx['only_tools'] ) && function_exists( 'flxc_staff_tg_of' ) && '' !== ( $tg_g = flxc_staff_tg_of( $name ) ) && flxc_bot_tool_offered( $tools, 'staff_tools_open' ) ) {
+					$tg_st = ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat );
+					flxc_staff_tg_open( array( $tg_g ), $tg_st );
+					if ( ! empty( $ctx['sandbox'] ) ) {
+						$ctx['sandbox']['state'] = $tg_st;
+					} else {
+						flxc_bot_save_state( (int) $chat['id'], $tg_st );
+					}
+					$ctx['tools_changed'] = 1;
+					$res                  = array( 'ok' => false, 'error' => 'Araç grubu şimdi açıldı; aynı aracı tekrar çağır.' );
+				}
 			} elseif ( flxc_bot_loop_hit( $ctx, $name, $args ) ) {
 				// 1.56.0: aynı araç aynı girdiyle üçüncü kez: döngü durdurulur, model elindeki sonuçla cevap verir.
 				$ctx['loop_stop'] = 1;

@@ -44,6 +44,8 @@ function flxc_default_settings() {
 		'bot_pause_minutes' => 30,    // 1.81.0: temsilci yazınca susma (dk); süre dolunca asistan yeniden yazar
 		'bot_daily_limit'  => 40,
 		'bot_staff_daily_limit' => 150, // 1.81.0: personel sohbetinde günlük cevap sınırı
+		'staff_new_numbers' => 50,    // 1.84.0: personel başına günlük yeni numaraya mesaj sınırı (0 = sınırsız)
+		'sync_gap_on'      => 1,       // 1.84.0: kaçan webhook'ların mesajlarını kısa eşitlemeyle geri al
 		'staff_cash_trust' => 1,      // 1.81.0: personelin "nakit aldım" bildirimi hemen ödendi sayılır
 		'staff_inst_remind' => 1,     // 1.81.0: her sabah personele taksiti gelen kayıtlar
 		'staff_inst_time'  => '09:00',
