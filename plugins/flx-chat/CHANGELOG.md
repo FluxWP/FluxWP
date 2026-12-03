@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.85.0
+
+- Staff safety checks run on the server, whatever the model says:
+  - Duplicate records: a second unpaid record of the same type for the same donor, opened by the same staff member within 30 minutes, is refused from the database (also across group and direct chats). A short lock stops two records being opened at the same moment.
+  - "Separate record" and "replaces #N" are now part of the confirmed summary. The summary shows them, and the model cannot add them at confirmation time.
+  - Recording a proxy ("I took the proxy") now goes through the same confirmation gate as cancel and payment.
+  - Contact names from another staff member's contacts are no longer shown or used. Only the staff member's own contacts are shown; managers see all. Another staff member's contact cannot be renamed.
+
 ## 1.84.0
 Personel asistanı denetiminin kalan 3 maddesi (Ahmet).
 - **Kaçan webhook mesajları geri alınır** (`includes/sync-gap.php`): sunucu yoğunken webhook düşerse mesaj panele de asistana da gelmiyordu. İş kuyruğu dürtüldükçe (en çok 3 dk'da bir) her bağlantının son 40 mesajı tek istekle çekilir, panelde olmayan eklenir; son 15 dk'daki gelen mesaj canlı gibi işlenir ve asistan cevaplar, eskisi yalnız geçmişe yazılır. Ayarlar › "Kaçan mesajları geri al" (`sync_gap_on`, vars. açık).

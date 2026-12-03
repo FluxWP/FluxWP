@@ -3774,5 +3774,8 @@ return array(
   'Recover missed messages' => 'Kaçan mesajları geri al',
   'Every few minutes the latest messages are fetched from WhatsApp once; any the site missed while busy are added and answered.' => 'Birkaç dakikada bir son mesajlar WhatsApp\'tan tek seferde çekilir; site yoğunken kaçırdığı mesajlar eklenir ve cevaplanır.',
   'Closed tool group is opened when needed' => 'Kapalı araç grubu gerekince açılır',
+  'Duplicate record needs its own confirmation' => 'Mükerrer kayıt ayrıca onay ister',
+  'Donation #%d will be cancelled and this one opened instead.' => 'Bağış #%d iptal edilip yerine bu kayıt açılacak.',
+  'This is opened as a separate, additional donation for the same donor.' => 'Aynı bağışçıya ayrı, ikinci bir kayıt olarak açılacak.',
  ),
 );

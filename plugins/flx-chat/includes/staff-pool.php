@@ -29,6 +29,14 @@ function flxc_pool_person( $phone ) {
 	return $pid ? flx_person_get( $pid ) : null;
 }
 
+/**
+ * 1.85.0 (Ahmet: "başkasının cari bilgisini görmesin, modelden bağımsız"): numaradaki kayıtlı kişi bu personele
+ * gösterilebilir mi. Yalnız kendi havuzundaki kişi (yönetici hepsini görür); başkasının kişisinin adı modele gitmez.
+ */
+function flxc_pool_visible( array $id, $phone ) {
+	return flxc_staff_can( $id, 'flx_reports_view' ) || flxc_pool_has( (int) ( $id['user_id'] ?? 0 ), $phone );
+}
+
 /** Kişi bu personelin havuzunda mı. */
 function flxc_pool_has( $uid, $phone ) {
 	return flxc_pool_on() && (int) flx_person_by_link( 'flxc_pool', flxc_pool_key( $uid, $phone ) ) > 0;
@@ -142,7 +150,7 @@ function flxc_pool_resolve( array $a, array $id ) {
 	}
 	$dp = ! empty( $a['donor_phone'] ) ? flxc_normalize_phone( (string) $a['donor_phone'] ) : '';
 	if ( '' !== $dp ) {
-		$p = flxc_pool_person( $dp );
+		$p = flxc_pool_visible( $id, $dp ) ? flxc_pool_person( $dp ) : null;
 		if ( $p && '' !== trim( (string) $p['name'] ) ) {
 			$given = trim( (string) ( $a['donor_name'] ?? '' ) );
 			if ( '' !== $given && ! flxc_pool_same_name( $given, $p['name'] ) ) {
@@ -172,7 +180,7 @@ function flxc_pool_resolve( array $a, array $id ) {
 			continue;
 		}
 		if ( '' !== $rp ) {
-			$p = flxc_pool_person( $rp );
+			$p = flxc_pool_visible( $id, $rp ) ? flxc_pool_person( $rp ) : null;
 			if ( $p && '' !== trim( (string) $p['name'] ) ) {
 				if ( '' !== $rn && ! flxc_pool_same_name( $rn, $p['name'] ) ) {
 					$notes[] = sprintf( '+%1$s kayıtlı kişi: "%2$s" (yazılan "%3$s" değil). Kayıtlı ad kullanıldı; değiştirmek için staff_person(action=rename).', ltrim( $rp, '+' ), $p['name'], $rn );
@@ -230,7 +238,8 @@ function flxc_pool_tool( array $id, array $a, $chat, array &$state, array &$ctx,
 	if ( strlen( $phone ) < 10 || mb_strlen( $name ) < 3 ) {
 		return array( 'ok' => false, 'error' => 'Numara ve yeni ad soyad gerekli.' );
 	}
-	$p    = flxc_pool_person( $phone );
+	// 1.85.0: başkasının kişisi (kayıtlı adı) değiştirilmez ve görünmez; yalnız açık özetteki ad güncellenir.
+	$p    = flxc_pool_visible( $id, $phone ) ? flxc_pool_person( $phone ) : null;
 	$in_p = flxc_staff_preview_has( $state, $phone );
 	if ( ! $in_p && ( ! $p || ! flxc_pool_has( $id['user_id'], $phone ) ) ) {
 		return array( 'ok' => false, 'error' => 'Bu numara personelin kişileri arasında yok; önce bir kayıtta cari ya da referans olarak kullanılmalı.' );
