@@ -401,7 +401,7 @@ Thank you,
 	public static function icon( $name ) {
 		$p = array(
 			'sprout' => '<path d="M12 21v-9"/><path d="M12 12C7 12 5 9 5 5c5 0 7 3 7 7z"/><path d="M12 10c4 0 7-2 7-6-4 0-7 2-7 6z"/>',
-			'heart'  => '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+			'heart'  => '<path d="M12 19.5s-7-4.3-7-9.4A3.9 3.9 0 0 1 12 7.8a3.9 3.9 0 0 1 7 2.3c0 5.1-7 9.4-7 9.4z"/>',
 			'globe'  => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
 			'print'  => '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
 			'cart'   => '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>',
@@ -424,9 +424,13 @@ Thank you,
 			'mail'   => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
 			'repeat' => '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/>',
 			/* 2.16.0: animals for sacrifice types (type meta "icon"). */
-			'sheep'  => '<g transform="translate(-2.4 -3) scale(1.2)"><path d="M8.6 8.4a2.4 2.4 0 0 1 3.9-1.2 2.4 2.4 0 0 1 3.8.4 2.3 2.3 0 0 1 2.6 2.6 2.2 2.2 0 0 1-.3 3.8 2.3 2.3 0 0 1-3 2 2.4 2.4 0 0 1-3.8.3 2.4 2.4 0 0 1-3.6-.9 2.2 2.2 0 0 1-1-2.7"/><path d="M7.2 9.2c-1.6 0-2.7 1.1-2.7 2.5 0 1.2.9 2.1 2.1 2.1h.6c1 0 1.7-.8 1.7-1.8V11c0-1-.7-1.8-1.7-1.8z"/><path d="M10.5 16.6v2.6M13.5 16.8v2.4M16 16.4v2.8"/></g>',
+			'sheep'  => '<path d="M8 9.4a2.7 2.7 0 0 1 4.5-2.1 2.7 2.7 0 0 1 4.6.1 2.7 2.7 0 0 1 3.2 3.4 2.6 2.6 0 0 1-1.3 4.7 2.7 2.7 0 0 1-3.8 1 2.7 2.7 0 0 1-4.2-.3A2.7 2.7 0 0 1 8 14.6"/><path d="M8 9.4H5.7a2.4 2.4 0 0 0-2.3 3l.2.7a2 2 0 0 0 2 1.5H8z"/><path d="M5.3 9.5 4.2 7.8M11 17.3v2.6M16.5 17.3v2.6"/>',
 			'cow'    => '<g transform="translate(-1.04 -2.13) scale(1.04)"><path d="M4 9h11c1.7 0 3 1.3 3 3v3.5H6.5C5.1 15.5 4 14.4 4 13z"/><path d="M15.5 9V7.5h4l1.5 2.5v2.5h-3"/><path d="M16 7.5l-1-2M20 7.5l1-2"/><path d="M6.5 15.5V19M9 15.5V19M14 15.5V19M16.5 15.5V19"/><path d="M4 10l-1.5 3"/></g>',
 			'camel'  => '<g transform="translate(-1.04 -2.13) scale(1.04)"><path d="M3.5 15c0-2.5 1.6-4.2 3.5-4.2.8-2.1 3.2-2.1 4 0 .8-2.1 3.2-2.1 4 0 1.2 0 2 .8 2 2v2.2z"/><path d="M17 13l1.5-6h2.5l.5 1.5h-1.5"/><path d="M5.5 15v4.5M8.5 15v4.5M13.5 15v4.5M16 15v4.5"/></g>',
+			/* 2.62.0: education, zakat and sadaqah types (sheep and heart redrawn too). */
+			'book'   => '<path d="M12 7.2C10.4 5.9 8 5.5 4.5 5.5v12c3.5 0 5.9.4 7.5 1.7 1.6-1.3 4-1.7 7.5-1.7v-12c-3.5 0-5.9.4-7.5 1.7z"/><path d="M12 7.2v12"/>',
+			'moon'   => '<path d="M18.5 14.8A7 7 0 1 1 10.2 5a5.6 5.6 0 0 0 8.3 9.8z"/><path d="M17 4.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/>',
+			'hands'  => '<path d="M3.5 13.5 7 12l3.4 1.1a1.5 1.5 0 0 1-.6 2.9H7.5"/><path d="M7.5 16H12l5.3-2.7a1.4 1.4 0 0 1 1.5 2.3L13.5 19.5H8l-4.5-1"/><path d="M14 9.6s-2.7-1.6-2.7-3.4A1.4 1.4 0 0 1 14 5.4a1.4 1.4 0 0 1 2.7.8c0 1.8-2.7 3.4-2.7 3.4z"/>',
 		);
 		$p = (array) apply_filters( 'flxb_icons', $p );
 		return isset( $p[ $name ] ) ? '<svg class="flxwb-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $p[ $name ] . '</svg>' : '';

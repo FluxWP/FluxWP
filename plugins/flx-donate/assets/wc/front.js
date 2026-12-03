@@ -54,10 +54,15 @@
 		function checked(scope, name) { var el = scope.querySelector('input[name="' + name + '"]:checked') || scope.querySelector('input[type="hidden"][name="' + name + '"]'); return el ? el.value : ''; }
 		function forOther() { return checked(form, 'for_other') === '1'; }
 		/* Units of the picked option (1 for options without a − / + quantity). */
+		/* 2.62.0: the quantity field of an option: in its own card, else the one counter of the chips view. */
+		function countOf(P, radio) {
+			var lab = radio && radio.closest('label');
+			return (lab && lab.querySelector('[data-flxwb-count]')) || (P && P.querySelector('[data-flxwb-qtybox] [data-flxwb-count]'));
+		}
 		function unitsOf(P, T, opt) {
 			if (!opt || opt === '__free' || !T.opts || !T.opts[opt] || !T.opts[opt].qty) return 1;
 			var rr = P.querySelector('input[name="o[' + tid() + ']"][value="' + opt + '"]');
-			var cc = rr && rr.closest('label') ? rr.closest('label').querySelector('[data-flxwb-count]') : null;
+			var cc = countOf(P, rr);
 			return Math.max(1, Math.min(+T.max || 1000, parseInt(cc && cc.value, 10) || 1));
 		}
 		/* 2.16.0: share cards (proxy types): one per unit, "Apply to all" on the first when there are more. */
@@ -163,6 +168,14 @@
 			sel.addEventListener('change', pick);
 		});
 
+		/* 2.62.0: a higher "Amount per unit" on a starting-price type; below the starting price it is marked and ignored. */
+		function unitPrice(P, o) {
+			var up = P.querySelector('[data-flxwb-unit-price]');
+			if (!up) return o.price;
+			var v = parseAmount(up.value), low = v > 0 && v < o.price - 0.004;
+			up.closest('.flxwb-flex__f').classList.toggle('is-bad', low);
+			return v > o.price ? v : o.price;
+		}
 		function update() {
 			var T = data.types[tid()] || {}, P = panel(), sum = 0, label = '', pcs = 1;
 			if (!P) return;
@@ -186,10 +199,12 @@
 				var o = T.opts[opt], units = 1;
 				if (o.qty) {
 					var radio = P.querySelector('input[name="o[' + tid() + ']"][value="' + opt + '"]');
-					var cnt = radio && radio.closest('label') ? radio.closest('label').querySelector('[data-flxwb-count]') : null;
+					var cnt = countOf(P, radio);
 					units = Math.max(1, Math.min(+T.max || 1000, parseInt(cnt && cnt.value, 10) || 1));
 				}
-				sum = o.price * units;
+				sum = unitPrice(P, o) * units;
+				var ul = P.querySelector('[data-flxwb-unit-line]');
+				if (ul) ul.textContent = String(L.perUnit || '%s per unit').replace('%s', money(unitPrice(P, o)));
 				var n = units * (o.n || 1);
 				pcs = n;
 				if (o.unit === 'fidan') label = n.toLocaleString(document.documentElement.lang || undefined) + ' 🌱';
@@ -200,13 +215,24 @@
 				var card = el.closest('label'), c = card && card.querySelector('[data-flxwb-count]');
 				if (!oo || !c) return;
 				var u = Math.max(1, Math.min(+T.max || 1000, parseInt(c.value, 10) || 1));
-				el.textContent = money(oo.price * u);
+				el.textContent = money(unitPrice(P, oo) * u);
 				var cl = card.querySelector('[data-flxwb-count-label]');
 				if (cl) { var nn = u * (parseInt(cl.getAttribute('data-flxwb-count-label'), 10) || 1); cl.textContent = String(nn === 1 ? (L.sapling1 || '%s') : (L.saplingN || '%s')).replace('%s', nn.toLocaleString(document.documentElement.lang || undefined)); }
 				card.querySelectorAll('[data-flxwb-step]').forEach(function (b) {
 					var off = +b.getAttribute('data-flxwb-step') < 0 ? u <= 1 : u >= (+T.max || 1000);
 					if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
 				});
+			});
+			var qb = P.querySelector('[data-flxwb-qtybox]');
+			if (qb) qb.hidden = !(T.opts && T.opts[opt] && T.opts[opt].qty);
+			/* 2.62.0: extra gifts of the type (zakat…) are added to the payment; their quick buttons show the amount. */
+			form.querySelectorAll('[data-flxwb-extra-box]').forEach(function (b) { b.hidden = b.getAttribute('data-flxwb-extra-box') !== String(tid()); });
+			form.querySelectorAll('[data-flxwb-extra-box="' + tid() + '"] [data-flxwb-extra]').forEach(function (x) {
+				var v = parseAmount(x.value);
+				sum += v;
+				var box = x.closest('[data-flxwb-extra-box]');
+				var own = box && box.querySelector('[data-flxwb-extra-own]'), typed = !!(own && String(own.value || '').trim());
+				if (box) box.querySelectorAll('[data-flxwb-extra-amount]').forEach(function (b) { b.setAttribute('aria-pressed', String(!typed && v > 0 && Math.abs(v - parseFloat(b.getAttribute('data-flxwb-extra-amount'))) < 0.001)); });
 			});
 			var monthly = form.querySelector('input[name="m[' + tid() + ']"]');
 			/* 2.23.0: "One-time / Monthly" tabs drive the monthly boxes; a type without monthly giving stays one-time. */
@@ -459,7 +485,7 @@
 		form.querySelectorAll('[data-flxwb-step]').forEach(function (b) {
 			b.addEventListener('click', function (e) {
 				e.preventDefault();
-				var card = b.closest('label');
+				var card = b.closest('label') || b.closest('[data-flxwb-qtybox]');
 				var radio = card && card.querySelector('input[type="radio"]');
 				var count = card && card.querySelector('[data-flxwb-count]');
 				if (radio) radio.checked = true;
@@ -481,6 +507,31 @@
 				if (radio && !radio.checked) { radio.checked = true; update(); }
 			});
 		});
+		/* 2.62.0: extra gift quick amounts (a second click clears) and "I want to give more". */
+		form.addEventListener('click', function (e) {
+			var xb = e.target.closest && e.target.closest('[data-flxwb-extra-amount]');
+			if (xb) {
+				e.preventDefault();
+				var xbox = xb.closest('[data-flxwb-extra-box]'), xi = xbox.querySelector('[data-flxwb-extra]'), xo = xbox.querySelector('[data-flxwb-extra-own]');
+				var on = xb.getAttribute('aria-pressed') === 'true';
+				xi.value = on ? '' : String(parseFloat(xb.getAttribute('data-flxwb-extra-amount'))).replace('.', M.dec);
+				if (xo) xo.value = '';
+				update();
+				return;
+			}
+			var mo = e.target.closest && e.target.closest('[data-flxwb-flex-open]');
+			if (mo) {
+				e.preventDefault();
+				var P = mo.closest('[data-flxwb-panel]'), f = P && P.querySelector('[data-flxwb-flex-unit]');
+				if (f) { f.hidden = false; mo.hidden = true; var inp = f.querySelector('input'); if (inp) inp.focus(); }
+			}
+		});
+		form.addEventListener('input', function (e) {
+			var xo = e.target && e.target.matches && e.target.matches('[data-flxwb-extra-own]') ? e.target : null;
+			if (!xo) return;
+			var xi = xo.closest('[data-flxwb-extra-box]').querySelector('[data-flxwb-extra]');
+			if (xi) xi.value = xo.value;
+		}, true);
 		form.querySelectorAll('[data-flxwb-amount]').forEach(function (c) {
 			c.addEventListener('click', function () {
 				var P = c.closest('[data-flxwb-panel]');
@@ -590,7 +641,7 @@
 			form.querySelectorAll('[data-flxwb-panel]').forEach(function (p) {
 				if (p.hidden) p.querySelectorAll('input,select,textarea').forEach(function (x) { if (!x.disabled) { x.disabled = true; x.setAttribute('data-flxwb-off', ''); } });
 			});
-			form.querySelectorAll('[data-flxwb-proxy], [data-flxwb-shares], [data-flxwb-consent-box]').forEach(function (f) {
+			form.querySelectorAll('[data-flxwb-proxy], [data-flxwb-shares], [data-flxwb-consent-box], [data-flxwb-extra-box]').forEach(function (f) {
 				if (f.hidden) f.querySelectorAll('input,select,textarea').forEach(function (x) { if (!x.disabled) { x.disabled = true; x.setAttribute('data-flxwb-off', ''); } });
 			});
 			[form.querySelector('[data-flxwb-who]')].forEach(function (f) {

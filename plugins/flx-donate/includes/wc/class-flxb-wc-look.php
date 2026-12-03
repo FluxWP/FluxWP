@@ -150,7 +150,7 @@ final class FLXB_WC_Look {
 			'type_label'   => '',        // heading over the type choice (steps / cards); empty = "Donation type"
 			'option_label' => '',        // heading over the options; empty = built-in
 			'share_phone'  => 1,         // proxy types: a phone field on every share card
-			'opt_view'     => 'list',    // list | select (one row: drop-down + quantity) | smart (list until a pick, then one row)
+			'opt_view'     => 'list',    // list | select (one row: drop-down + quantity) | smart (list until a pick, then one row) | chips (2.62.0)
 			'fee_on'       => 0,         // "I will cover the transaction fee" box on the form
 			'fee_checked'  => 0,         // the box is ticked by default
 			'fee_rates'    => array(),   // [ gateway id => [ 'pct' => 2.9, 'fixed' => 0.25 ] ]
@@ -216,6 +216,7 @@ final class FLXB_WC_Look {
 			'list'   => array( __( 'List', 'flx-donate' ), __( 'All options one under the other.', 'flx-donate' ) ),
 			'select' => array( __( 'Drop-down', 'flx-donate' ), __( 'One row: the option in a drop-down menu and the quantity beside it.', 'flx-donate' ) ),
 			'smart'  => array( __( 'List, then one row', 'flx-donate' ), __( 'The list first; after a pick it folds into one row (drop-down + quantity) and the rest of the form opens.', 'flx-donate' ) ),
+			'chips'  => array( __( 'Intention chips', 'flx-donate' ), __( 'Options as chips in one row, one large quantity counter under them; on proxy types the name (and optional phone) of every share shows at once.', 'flx-donate' ) ),
 			'amounts' => array( __( 'Amount buttons', 'flx-donate' ), __( 'Quantity options as large amount buttons (1, 3, 5, 10 …) with the currency menu beside the heading and an "Other amount" field under them.', 'flx-donate' ) ),
 		);
 	}
