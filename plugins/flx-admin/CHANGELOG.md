@@ -1,5 +1,9 @@
 # Changelog
 
+
+## 1.15.0
+- **Bildirimleri eklenti bazlı gizleme** (Ahmet): zil penceresinde her uyarının altında "X bildirimlerini gizle". O eklentinin tüm uyarıları artık rozette ve listede görünmez (kullanıcı başına, tüm cihazlarda: user meta `flxa_ntc_muted`). Altta "N gizli · Gizlenenleri göster" ile soluk olarak görünür, "yeniden göster" ile geri açılır. Kaynak, uyarıyı basan geri çağrının dosyasından bulunur (eklenti klasörü, tema, mu-plugin ya da WordPress).
+- Dişlinin yedek adresi artık yalnız bu sitenin adresiyse açılır (CodeQL "DOM text reinterpreted as HTML" uyarısı).
 ## 1.14.0
 - **Bildirim merkezi** (Ahmet): sayfanın üstüne basılan yönetim uyarıları (WhatsApp hat sorunu, yedek, güncelleme, eklenti uyarıları…) artık sayfada değil, sağ üstteki zilde. Sayfa "önce uyarılar, sonra ekran" diye parça parça çizilmez.
 - Zile basınca kaydırılabilir pencere açılır; uyarılar etkileşimli (bağlantı, düğme, kapat çalışır). Rozet görülmemiş uyarı sayısını gösterir, hata varsa kırmızı. **Sayfada aç** bildirimler sayfasına (`admin.php?page=flxa-notices`), dişli bildirim ayarlarına (Flux App: bu tarayıcı + bildirim türleri) gider. Flux App'in ayrı "Bildirimler" düğmesi bu zile katıldı.

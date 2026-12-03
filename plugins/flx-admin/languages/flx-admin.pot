@@ -265,6 +265,24 @@ msgstr ""
 msgid "None"
 msgstr ""
 
+msgid "Hide notifications from %s"
+msgstr ""
+
+msgid "Show notifications from %s again"
+msgstr ""
+
+msgid "%d hidden"
+msgstr ""
+
+msgid "Show hidden"
+msgstr ""
+
+msgid "Hide them again"
+msgstr ""
+
+msgid "Notifications from %s are hidden."
+msgstr ""
+
 msgid "Switch app"
 msgstr ""
 
@@ -503,6 +521,9 @@ msgid "Your access to this page is turned off. Contact the site administrator if
 msgstr ""
 
 msgid "Access blocked"
+msgstr ""
+
+msgid "Must-use plugins"
 msgstr ""
 
 msgid "Notifications"

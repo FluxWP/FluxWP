@@ -370,5 +370,13 @@
  "Open on page": "Sayfada aç",
  "Notification settings": "Bildirim ayarları",
  "No notifications right now.": "Şu an bildirim yok.",
- "Warnings and messages of the site and its plugins. They also open from the bell at the top right.": "Sitenin ve eklentilerin uyarıları ile mesajları. Sağ üstteki zilden de açılır."
+ "Warnings and messages of the site and its plugins. They also open from the bell at the top right.": "Sitenin ve eklentilerin uyarıları ile mesajları. Sağ üstteki zilden de açılır.",
+ "Must-use plugins": "Zorunlu eklentiler",
+ "Theme": "Tema",
+ "Hide notifications from %s": "%s bildirimlerini gizle",
+ "Show notifications from %s again": "%s bildirimlerini yeniden göster",
+ "%d hidden": "%d gizli",
+ "Show hidden": "Gizlenenleri göster",
+ "Hide them again": "Yine gizle",
+ "Notifications from %s are hidden.": "%s bildirimleri gizlendi."
 }
