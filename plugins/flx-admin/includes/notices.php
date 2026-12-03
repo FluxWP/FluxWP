@@ -271,3 +271,282 @@ function flxa_notices_page() {
 	</div>
 	<?php
 }
+
+/* ---------- Kalıcı bildirimler: sayfadan bağımsız birikme ---------- */
+
+/*
+ * WordPress'in sayfadan bağımsız bir bildirim sistemi yoktur: admin_notices her istekte, o sayfayı açan kod ne
+ * basarsa odur. Zil bu yüzden gördüğü uyarıları kullanıcı başına saklar (user meta flxa_ntc_store):
+ * - Bir sayfada görülen uyarı başka sayfaya geçince zilde kalır (sayfa adı + "sayfaya git" bağlantısıyla).
+ * - Uyarı, görüldüğü sayfa tekrar açıldığında artık basılmıyorsa (eklenti sorunu çözüldü) zilden düşer;
+ *   14 gün hiç görülmezse de düşer. X ile kapatılan uyarı silinir.
+ * - Başarı uyarıları ("Kaydedildi") tek seferliktir, saklanmaz.
+ * İstek başına ek AJAX yoktur: tarayıcı yalnız bu sayfanın uyarı kümesi kayıttakinden farklıysa eşitler.
+ *
+ * Eklentiler uyarı basmak yerine doğrudan zile bildirim ekleyebilir (sayfadan bağımsız, tüm yöneticilere):
+ *   do_action( 'flx_notify', array( 'id' => 'flx-mail-wa-down', 'title' => '…', 'message' => '…',
+ *       'type' => 'error|warning|info|success', 'url' => admin_url( '…' ), 'source' => 'flx-mail',
+ *       'source_name' => 'Flux Mail', 'cap' => 'manage_options', 'users' => array() ) );
+ *   do_action( 'flx_notify_clear', 'flx-mail-wa-down' );   // sorun çözülünce
+ * Aynı id ile yeniden çağrı bildirimi günceller; içerik değişirse kapatmış kullanıcıya yeniden görünür.
+ */
+
+const FLXA_NTC_KEEP = 14 * DAY_IN_SECONDS;
+
+/** Saklanan sayfa uyarıları (id => kayıt). */
+function flxa_notices_store( $user_id = 0 ) {
+	$s = get_user_meta( $user_id ? $user_id : get_current_user_id(), 'flxa_ntc_store', true );
+	return is_array( $s ) ? $s : array();
+}
+
+function flxa_notices_store_save( array $s ) {
+	$now = time();
+	$s   = array_filter(
+		$s,
+		static function ( $r ) use ( $now ) {
+			return is_array( $r ) && ! empty( $r['p'] ) && $now - (int) ( $r['l'] ?? 0 ) < FLXA_NTC_KEEP;
+		}
+	);
+	uasort(
+		$s,
+		static function ( $a, $b ) {
+			return (int) $b['l'] <=> (int) $a['l'];
+		}
+	);
+	update_user_meta( get_current_user_id(), 'flxa_ntc_store', array_slice( $s, 0, 50, true ) );
+}
+
+/** Bu isteğin sayfası: anahtar (ekran id), wp-admin'e göre adres, başlık. */
+function flxa_notices_here() {
+	$scr = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- reduced to a wp-admin relative path below.
+	$uri = remove_query_arg( array( '_wpnonce', 'message', 'updated', 'settings-updated', 'activate', 'deactivate', 'error' ), $uri );
+	$title = function_exists( 'get_admin_page_title' ) ? wp_strip_all_tags( (string) get_admin_page_title() ) : '';
+	return array(
+		'k' => $scr ? sanitize_key( $scr->id ) : '',
+		'u' => flxa_notices_rel( $uri ),
+		't' => html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ),
+	);
+}
+
+/** Bir adresi wp-admin'e göre göreli yapar (ör. "admin.php?page=x"); wp-admin dışıysa boş. */
+function flxa_notices_rel( $u ) {
+	$u    = (string) $u;
+	$path = (string) wp_parse_url( admin_url( '/' ), PHP_URL_PATH );
+	$p    = strpos( $u, $path );
+	if ( false === $p ) {
+		return '';
+	}
+	$rel = ltrim( substr( $u, $p + strlen( $path ) ), '/' );
+	return preg_match( '~^[a-z0-9_.-]*\.php(\?[^#<>"\'\s]*)?$~i', $rel ) ? $rel : '';
+}
+
+/** Tarayıcıya gidecek kayıtlar: sayfa uyarıları + flx_notify bildirimleri (kapatılmamış, gizlenmemiş). */
+function flxa_notices_boot() {
+	$here  = flxa_notices_here();
+	$items = array();
+	foreach ( flxa_notices_store() as $id => $r ) {
+		$pg = (array) ( $r['p'] ?? array() );
+		$at = $pg[ $here['k'] ] ?? reset( $pg );
+		$items[] = array(
+			'id'   => (string) $id,
+			'src'  => (string) ( $r['s'] ?? '' ),
+			'name' => (string) ( $r['n'] ?? '' ),
+			'type' => (string) ( $r['t'] ?? 'info' ),
+			'html' => (string) ( $r['h'] ?? '' ),
+			'on'   => array_keys( $pg ),
+			'url'  => is_array( $at ) && '' !== ( $at['u'] ?? '' ) ? admin_url( $at['u'] ) : '',
+			'page' => is_array( $at ) ? (string) ( $at['t'] ?? '' ) : '',
+			'last' => (int) ( $r['l'] ?? 0 ),
+		);
+	}
+	foreach ( flxa_notify_for_user() as $id => $r ) {
+		$items[] = array(
+			'id'   => 'app-' . $id,
+			'app'  => $id,
+			'src'  => (string) $r['source'],
+			'name' => (string) $r['source_name'],
+			'type' => (string) $r['type'],
+			'html' => flxa_notify_html( $r ),
+			'on'   => array(),
+			'url'  => (string) $r['url'],
+			'page' => '',
+			'last' => (int) $r['t'],
+		);
+	}
+	return array(
+		'here'  => $here,
+		'items' => $items,
+	);
+}
+
+/** Bu sayfanın uyarılarını kayda eşitler (admin-ajax flxa_ntc_sync: k, u, t, items JSON). */
+add_action(
+	'wp_ajax_flxa_ntc_sync',
+	static function () {
+		check_ajax_referer( 'flxa', 'nonce' );
+		$k = sanitize_key( wp_unslash( $_POST['k'] ?? '' ) );
+		if ( '' === $k ) {
+			wp_send_json_error( null, 400 );
+		}
+		$u    = flxa_notices_rel( admin_url( sanitize_text_field( wp_unslash( $_POST['u'] ?? '' ) ) ) );
+		$t    = mb_substr( sanitize_text_field( wp_unslash( $_POST['t'] ?? '' ) ), 0, 80 );
+		$raw  = json_decode( (string) wp_unslash( $_POST['items'] ?? '[]' ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized below.
+		$live = array();
+		foreach ( array_slice( is_array( $raw ) ? $raw : array(), 0, 30 ) as $it ) {
+			$id = is_array( $it ) ? preg_replace( '/[^a-z0-9]/', '', strtolower( (string) ( $it['id'] ?? '' ) ) ) : '';
+			if ( '' === $id || strlen( $id ) > 16 ) {
+				continue;
+			}
+			$type = (string) ( $it['type'] ?? 'info' );
+			$live[ $id ] = array(
+				's' => sanitize_key( (string) ( $it['src'] ?? '' ) ),
+				'n' => mb_substr( sanitize_text_field( (string) ( $it['name'] ?? '' ) ), 0, 80 ),
+				't' => in_array( $type, array( 'error', 'warning', 'info' ), true ) ? $type : 'info',
+				'h' => mb_substr( wp_kses_post( (string) ( $it['html'] ?? '' ) ), 0, 4000 ),
+			);
+		}
+		$s   = flxa_notices_store();
+		$now = time();
+		// Bu sayfada kayıtlı olup artık basılmayan uyarı bu sayfadan düşer.
+		foreach ( $s as $id => $r ) {
+			if ( isset( $r['p'][ $k ] ) && ! isset( $live[ $id ] ) ) {
+				unset( $s[ $id ]['p'][ $k ] );
+			}
+		}
+		foreach ( $live as $id => $r ) {
+			$old      = $s[ $id ] ?? array();
+			$s[ $id ] = $r + array(
+				'f' => (int) ( $old['f'] ?? $now ),
+				'l' => $now,
+				'p' => (array) ( $old['p'] ?? array() ),
+			);
+			$s[ $id ]['l']       = $now;
+			$s[ $id ]['p'][ $k ] = array(
+				'u' => $u,
+				't' => $t,
+			);
+		}
+		flxa_notices_store_save( $s );
+		wp_send_json_success();
+	}
+);
+
+/** Zilden kapat (admin-ajax flxa_ntc_dismiss: id; "app-<id>" flx_notify bildirimidir). */
+add_action(
+	'wp_ajax_flxa_ntc_dismiss',
+	static function () {
+		check_ajax_referer( 'flxa', 'nonce' );
+		$id = sanitize_key( wp_unslash( $_POST['id'] ?? '' ) );
+		if ( 0 === strpos( $id, 'app-' ) ) {
+			$app = substr( $id, 4 );
+			$all = flxa_notify_all();
+			if ( isset( $all[ $app ] ) ) {
+				$off         = get_user_meta( get_current_user_id(), 'flxa_ntc_off', true );
+				$off         = is_array( $off ) ? $off : array();
+				$off[ $app ] = (int) $all[ $app ]['t'];
+				update_user_meta( get_current_user_id(), 'flxa_ntc_off', array_slice( $off, -200, null, true ) );
+			}
+		} else {
+			$s = flxa_notices_store();
+			unset( $s[ $id ] );
+			flxa_notices_store_save( $s );
+		}
+		wp_send_json_success();
+	}
+);
+
+/* ---------- flx_notify: eklentilerin doğrudan zile bildirim eklemesi ---------- */
+
+/** Tüm flx_notify bildirimleri (id => kayıt). */
+function flxa_notify_all() {
+	$a = get_option( 'flxa_ntc_app', array() );
+	return is_array( $a ) ? $a : array();
+}
+
+/**
+ * Bildirim ekler ya da günceller.
+ *
+ * @param array<string,mixed> $a id, title, message, type (error|warning|info|success), url, source, source_name, cap, users.
+ * @return string Bildirim id'si ('' geçersizse).
+ */
+function flxa_notify( array $a ) {
+	$id = sanitize_key( (string) ( $a['id'] ?? '' ) );
+	$ms = trim( wp_kses_post( (string) ( $a['message'] ?? '' ) ) );
+	$ti = sanitize_text_field( (string) ( $a['title'] ?? '' ) );
+	if ( '' === $ms && '' === $ti ) {
+		return '';
+	}
+	if ( '' === $id ) {
+		$id = substr( md5( $ti . '|' . $ms ), 0, 12 );
+	}
+	$type = (string) ( $a['type'] ?? 'info' );
+	$r    = array(
+		'title'       => mb_substr( $ti, 0, 120 ),
+		'message'     => mb_substr( $ms, 0, 2000 ),
+		'type'        => in_array( $type, array( 'error', 'warning', 'info', 'success' ), true ) ? $type : 'info',
+		'url'         => esc_url_raw( (string) ( $a['url'] ?? '' ) ),
+		'source'      => sanitize_key( (string) ( $a['source'] ?? '' ) ),
+		'source_name' => mb_substr( sanitize_text_field( (string) ( $a['source_name'] ?? '' ) ), 0, 80 ),
+		'cap'         => sanitize_key( (string) ( $a['cap'] ?? 'manage_options' ) ),
+		'users'       => array_values( array_filter( array_map( 'absint', (array) ( $a['users'] ?? array() ) ) ) ),
+	);
+	$all = flxa_notify_all();
+	$old = $all[ $id ] ?? null;
+	$same = is_array( $old ) && array_diff_key( $old, array( 't' => 1 ) ) == $r; // phpcs:ignore Universal.Operators.StrictComparisons -- array equality.
+	if ( $same ) {
+		return $id; // Değişmedi: yazma yok, kapatanlara yeniden çıkmaz.
+	}
+	$r['t'] = time();
+	unset( $all[ $id ] );
+	$all[ $id ] = $r;
+	update_option( 'flxa_ntc_app', array_slice( $all, -100, null, true ), false );
+	return $id;
+}
+add_action(
+	'flx_notify',
+	static function ( $a ) {
+		flxa_notify( is_array( $a ) ? $a : array() );
+	}
+);
+
+/** Bildirimi kaldırır (sorun çözüldü). */
+function flxa_notify_clear( $id ) {
+	$id  = sanitize_key( (string) $id );
+	$all = flxa_notify_all();
+	if ( isset( $all[ $id ] ) ) {
+		unset( $all[ $id ] );
+		update_option( 'flxa_ntc_app', $all, false );
+	}
+}
+add_action( 'flx_notify_clear', 'flxa_notify_clear' );
+
+/** Bu kullanıcının görmesi gereken flx_notify bildirimleri. */
+function flxa_notify_for_user() {
+	$uid = get_current_user_id();
+	$off = get_user_meta( $uid, 'flxa_ntc_off', true );
+	$off = is_array( $off ) ? $off : array();
+	$out = array();
+	foreach ( flxa_notify_all() as $id => $r ) {
+		if ( ! is_array( $r ) || ( isset( $off[ $id ] ) && (int) $off[ $id ] >= (int) $r['t'] ) ) {
+			continue;
+		}
+		if ( ! empty( $r['users'] ) ? ! in_array( $uid, (array) $r['users'], true ) : ! current_user_can( '' !== $r['cap'] ? $r['cap'] : 'manage_options' ) ) {
+			continue;
+		}
+		$out[ $id ] = $r;
+	}
+	return array_reverse( $out, true );
+}
+
+/** flx_notify kaydının kart içeriği (WordPress uyarısı biçiminde). */
+function flxa_notify_html( array $r ) {
+	$h = '';
+	if ( '' !== $r['title'] ) {
+		$h .= '<p><strong>' . esc_html( $r['title'] ) . '</strong></p>';
+	}
+	if ( '' !== $r['message'] ) {
+		$h .= wpautop( $r['message'] );
+	}
+	return $h;
+}

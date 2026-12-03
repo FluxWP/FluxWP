@@ -438,10 +438,18 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 			return (int) $pending['id'];
 		}
 		// 1.81.0: kendi numarasına yazılan mesaj (test): açıksa gelen mesaj gibi işlenir; asistanın kendi yankısı elenir.
-		if ( function_exists( 'flxc_self_chat_inbound' ) && flxc_self_chat_inbound( $conn_id, $chat, $jid, $p, $opts ) ) {
-			$from_me = false;
-			$p['meta']['self_chat'] = 1;
+		if ( function_exists( 'flxc_self_chat_inbound' ) ) {
+			$self = flxc_self_chat_inbound( $conn_id, $chat, $jid, $p, $opts );
+			if ( 'skip' === $self ) {
+				return 0; // 1.87.2: yankı ya da kesici: telefondan yazılmış sayılmaz, asistan susmaz.
+			}
+			if ( $self ) {
+				$from_me                = false;
+				$p['meta']['self_chat'] = 1;
+			}
 		}
+	} elseif ( function_exists( 'flxc_self_chat_inbound_copy' ) && flxc_self_chat_inbound_copy( $conn_id, $chat, $jid, $p, $opts ) ) {
+		return 0; // 1.87.2: kendine yazma testinde asistanın kendi mesajının gelen kopyası (döngü koruması).
 	}
 
 	$status = '';

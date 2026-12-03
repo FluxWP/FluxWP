@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.4
+- **Kendi numarasına yazma testi Flux Chat'e taşındı** (Ahmet): Flux Mail bağlantısındaki kutu kalktı; ayar Flux Chat Ayarlar › Bağlantılar'da hattın üzerinde.
+- Bağlantı ekleme/düzenleme ekranının başında **← Bağlantılar** düğmesi (altta Vazgeç'e inmeden dönülür).
+
 ## 1.34.3
 - **"Kişileri CRM'e aktar" ve "Kendi numaramıza yazılanlara cevap ver (test)" kutuları bulunur oldu** (Ahmet): bağlantıyı düzenlerken "Gelişmiş ayarlar" içinde kapalı kalıyordu; artık düzenleme formunda, Gelişmiş ayarlar'ın üstünde açıkta görünür.
 - **Silme ayrı pencerede** (Ahmet): ⋯ menüsünde **Sil…** tek satırdır; basınca pencere açılır, orada "Yalnız bağlantıyı sil / Sunucudan da sil" seçilir, Flux Chat verisini silme kutusu ve etkisi (kaç sohbet, mesaj) görünür.
