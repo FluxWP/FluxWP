@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.10.7
+- Kısa sayfalarda (404, boş arama sonucu, az içerikli sayfalar) ana alan en az ekran eksi header yüksekliği kadar; footer ekranın altında kalır. Tüm şablonlarda ortak kural, sayfa bazlı yama yok.
+
 ## 0.10.6
 - Yönetim ekranları için dil katalogları güncellendi.
 
