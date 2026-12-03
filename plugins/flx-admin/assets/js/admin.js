@@ -1399,7 +1399,7 @@
 	function sideAnim() {
 		html.classList.add('flxa-side-anim');
 		clearTimeout(sideAnim.t);
-		sideAnim.t = setTimeout(function () { html.classList.remove('flxa-side-anim'); }, 320);
+		sideAnim.t = setTimeout(function () { html.classList.remove('flxa-side-anim'); }, 360);
 	}
 	function sideReveal() {
 		if (!html.classList.contains('flxa-side-from')) return;
