@@ -12,8 +12,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** OpenRouter'a gitmeden önce Flux AI alanları silinir. */
-function flxai_strip_private( array $messages ) {
+/**
+ * OpenRouter'a gitmeden önce Flux AI alanları silinir. 0.38.4: $cc verilirse (Claude / Gemini, önbellek açık)
+ * "cache" işaretli içerik parçası OpenRouter'ın cache_control kırılma noktasına çevrilir; yoksa silinir.
+ */
+function flxai_strip_private( array $messages, $cc = null ) {
 	$out = array();
 	foreach ( $messages as $m ) {
 		if ( ! is_array( $m ) ) {
@@ -36,6 +39,9 @@ function flxai_strip_private( array $messages ) {
 		if ( is_array( $m['content'] ?? null ) ) {
 			foreach ( $m['content'] as $j => $p ) {
 				if ( is_array( $p ) ) {
+					if ( $cc && ! empty( $p['cache'] ) && 'text' === ( $p['type'] ?? '' ) ) {
+						$m['content'][ $j ]['cache_control'] = $cc;
+					}
 					unset( $m['content'][ $j ]['cache'] );
 				}
 			}
@@ -192,6 +198,18 @@ function flxai_http_stream( $url, array $headers, $body, $timeout, callable $on_
  * OpenRouter-format request. $provider: whose model it is (anthropic models come here only through Flux Cloud);
  * with no own key and a connected FluxWP account the request goes to Flux Cloud (includes/cloud.php).
  */
+/** 0.38.4: OpenRouter model kimliğine göre açık önbellek ailesi: anthropic | google | '' (gerekmez / desteklenmez). */
+function flxai_openrouter_cache_family( $model ) {
+	$m = strtolower( ltrim( (string) $model, '~' ) );
+	if ( 0 === strpos( $m, 'anthropic/' ) ) {
+		return 'anthropic';
+	}
+	if ( 0 === strpos( $m, 'google/gemini' ) ) {
+		return 'google';
+	}
+	return '';
+}
+
 function flxai_openrouter_request( array $messages, array $opts, $model, $provider = 'openrouter' ) {
 	$conn = flxai_openrouter_conn( $provider, ! empty( $opts['_cloud_retry'] ) );
 	if ( is_wp_error( $conn ) ) {
@@ -204,12 +222,32 @@ function flxai_openrouter_request( array $messages, array $opts, $model, $provid
 	if ( $conn['cloud'] ) {
 		$model = flxai_cloud_model_id( $provider, $model );
 	}
+	// 0.38.4: prompt önbelleği OpenRouter / Flux Cloud'da da (eskiden yalnız doğrudan Anthropic anahtarında). Claude:
+	// sabit sistem parçasında kırılma noktası (araçlar + sabit talimat) + üstte otomatik önbellek (geçmişin sonuna
+	// kadar, araç turlarında da okunur). Gemini: yalnız parça kırılma noktası (süre sabit 5 dk). Diğerleri kendiliğinden.
+	$cache = (string) ( $opts['cache'] ?? '' );
+	if ( ! in_array( $cache, array( 'off', '5m', '1h' ), true ) ) {
+		$cache = (string) flxai_setting( 'cache', '5m' );
+	}
+	$fam = flxai_openrouter_cache_family( $model );
+	$cc  = null;
+	if ( 'off' !== $cache && '' !== $fam ) {
+		$cc = array( 'type' => 'ephemeral' ) + ( '1h' === $cache && 'anthropic' === $fam ? array( 'ttl' => '1h' ) : array() );
+	}
 	$body = array(
 		'model'      => $model,
-		'messages'   => flxai_strip_private( $messages ),
+		'messages'   => flxai_strip_private( $messages, $cc ),
 		'max_tokens' => (int) ( $opts['max_tokens'] ?? 1024 ),
 		'usage'      => array( 'include' => true ),
 	);
+	if ( $cc && 'anthropic' === $fam ) {
+		$body['cache_control'] = $cc;
+	}
+	$sess = (string) ( $opts['session'] ?? ( ! empty( $opts['chat_id'] ) ? 'chat-' . (int) $opts['chat_id'] : '' ) );
+	if ( $cc && '' !== $sess ) {
+		// Aynı sohbetin istekleri aynı sağlayıcıya gitsin (önbellek orada); kimlik özetlenir, site adresi gitmez.
+		$body['session_id'] = 'flx-' . substr( md5( wp_salt( 'auth' ) . '|' . (string) ( $opts['source'] ?? '' ) . '|' . $sess ), 0, 24 );
+	}
 	if ( isset( $opts['temperature'] ) && '' !== $opts['temperature'] ) {
 		$body['temperature'] = (float) $opts['temperature'];
 	}
