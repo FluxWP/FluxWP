@@ -797,6 +797,10 @@ function flxc_bot_turn( $chat ) {
 		'deadline' => time() + flxc_bot_budget(),
 		'seen'     => $seen, // 1.72.0: bu turun gördüğü son gelen mesaj (sonra gelen girdi turu keser)
 	);
+	if ( flxc_bot_staff_voice_guard( $chat ) ) { // 1.87.0: personelin uzun sesi dinlenmez, AI çağrılmaz
+		flxc_evo_typing( null, 'stop' );
+		return;
+	}
 	flxc_bot_voice_turn( $chat ); // 1.26.0: sesli mesajlar metne çevrilir (uzunsa dinlenmedi diye işaretlenir)
 	$rc    = flxc_bot_receipt_turn( $chat );
 	if ( $rc ) {
