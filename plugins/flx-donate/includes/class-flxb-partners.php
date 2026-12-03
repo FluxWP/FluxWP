@@ -206,8 +206,7 @@ final class FLXB_Partners {
 			}
 			$roles = array();
 			foreach ( (array) $u->roles as $r ) {
-				$r       = is_string( $r ) ? $r : '';
-				$roles[] = isset( $names[ $r ] ) && is_string( $names[ $r ] ) ? translate_user_role( $names[ $r ] ) : $r;
+				$roles[] = isset( $names[ $r ] ) ? translate_user_role( $names[ $r ] ) : $r;
 			}
 			$out[ (int) $u->ID ] = array( 'name' => $u->display_name, 'roles' => $roles );
 		}
