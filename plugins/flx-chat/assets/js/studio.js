@@ -386,6 +386,41 @@
 	function usageLine(u) {
 		return '↑ ' + nf.format(u.in) + ' ' + t('giriş') + ' · ↓ ' + nf.format(u.out) + ' ' + t('çıkış') + ' · ' + money(u.cost, u.est) + (u.calls > 1 ? ' · ' + t('{n} istek', { n: u.calls }) : '') + (u.model ? ' · ' + u.model : '') + cacheLine(u);
 	}
+	/* 1.89.0: kullanım satırı + "Bağlam" düğmesi: modele giden girişin nereden geldiği (% ve token). */
+	var CTXL = { prompt: 'Talimat', rules: 'Kurallar', info: 'Araç haritası', known: 'Bilinenler', staff: 'Personel', memory: 'Hafıza', reminders: 'Hatırlatıcılar', docs: 'Belgeler', tools: 'Araç tanımları', history: 'Sohbet geçmişi', last: 'Son mesaj', results: 'Araç çağrıları ve sonuçları' };
+	function usageBox(u) {
+		var line = h('div', { class: 'flxbs-usage', text: usageLine(u) });
+		var c = u && u.ctx;
+		if (!c || !c.parts || !c.parts.length) return line;
+		var det = null;
+		var btn = h('button', { type: 'button', class: 'flxbs-ctx-btn', 'aria-expanded': 'false', title: t('Bu cevapta modele giden girişin dağılımı') }, t('Bağlam'));
+		var wrap = h('div', { class: 'flxbs-usage-wrap' }, h('div', { class: 'flxbs-usage-row' }, line, btn));
+		btn.addEventListener('click', function () {
+			if (det) { det.remove(); det = null; btn.setAttribute('aria-expanded', 'false'); return; }
+			det = ctxDetail(c);
+			wrap.appendChild(det);
+			btn.setAttribute('aria-expanded', 'true');
+		});
+		return wrap;
+	}
+	function ctxDetail(c) {
+		var bar = h('div', { class: 'flxbs-ctx-bar' });
+		var rows = h('ul', { class: 'flxbs-ctx-list' });
+		c.parts.forEach(function (p, i) {
+			var col = 'flxbs-ctx-c' + (i % 8);
+			bar.appendChild(h('span', { class: col, style: 'width:' + Math.max(0.5, p.pct) + '%', title: t(CTXL[p.k] || p.k) + ' ' + p.pct + '%' }));
+			rows.appendChild(h('li', null, h('i', { class: col }), h('span', { text: t(CTXL[p.k] || p.k) }), h('b', { text: nf.format(p.pct) + '% · ' + nf.format(p.tok) })));
+		});
+		var sub = function (title, arr, key) {
+			if (!arr || !arr.length) return null;
+			return h('div', { class: 'flxbs-ctx-sub' }, h('b', { text: title }), ' ' + arr.map(function (x) { return x[key] + ' ' + nf.format(x.tok); }).join(' · '));
+		};
+		return h('div', { class: 'flxbs-ctx' },
+			h('div', { class: 'flxbs-ctx-head', text: t('Giriş {n} token · {c} model çağrısı', { n: nf.format(c.total), c: c.calls }) }),
+			bar, rows,
+			sub(t('En büyük talimat bölümleri:'), c.heads, 'label'),
+			sub(t('En büyük araç tanımları:'), c.tools, 'name'));
+	}
 	/* 1.19.0: Claude prompt önbelleği: okunan/yazılan token ve önbelleksiz olsaydı farkı. */
 	function cacheLine(u) {
 		if (!u || !(u.cr || u.cw)) return '';
@@ -830,7 +865,7 @@
 					tl = h('div', { class: 'flxbs-tools' }, m.calls.map(function (c) { return h('button', { type: 'button', class: 'flxbs-tool-chip' + (c.bad ? ' is-bad' : ''), title: t('Ayrıntı'), onclick: function () { callModal(c); } }, '⚙ ' + toolName(c.tool) + (c.bad ? ' ✕' : '')); }));
 				} else if (m.tools) tl = h('div', { class: 'flxbs-tools', text: m.tools });
 				log.appendChild(h('div', { class: 'flxbs-msg is-' + (m.role === 'user' ? 'in' : 'out') }, m.auto ? h('div', { class: 'flxbb-scr', text: m.from ? t('Otomasyon · {p} sekmesinden', { p: m.from }) : t('Sistem mesajı') }) : null, bub, tl,
-					m.usage ? h('div', { class: 'flxbs-usage', text: usageLine(m.usage) }) : null));
+					m.usage ? usageBox(m.usage) : null));
 			});
 			paintCalls();
 			paintDash();
@@ -1178,7 +1213,7 @@
 		if (!window.FLXC_BENCH_RENDER) return;
 		window.FLXC_BENCH_RENDER({
 			h: h, t: t, api: api, clear: clear, toast: toast, when: when, modal: modal, stat: stat, banner: banner, render: render,
-			versionLabel: versionLabel, modelSelect: modelSelect, cacheSelect: cacheSelect, cacheLabel: cacheLabel, stateText: stateText, bgBox: bgBox, models: models, money: money, nf: nf, usageLine: usageLine, D: function () { return D; }
+			versionLabel: versionLabel, modelSelect: modelSelect, cacheSelect: cacheSelect, cacheLabel: cacheLabel, stateText: stateText, bgBox: bgBox, models: models, money: money, nf: nf, usageLine: usageLine, usageBox: usageBox, D: function () { return D; }
 		}, body);
 	}
 

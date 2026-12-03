@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.89.0
+- Context breakdown: under every assistant message in the test chat and benchmark, a "Context" button shows what the model input was made of (instructions, rules, known facts, staff, memory, tool definitions, chat history, tool results) as % and tokens, plus the largest instruction sections and tool definitions. It is also in the benchmark report (.md) and the downloaded JSON (`context`). Not measured on live chats.
+- Currency: the assistant no longer asks for the currency. It gives prices in the language's default currency and, in other languages, adds one line offering the other currencies. Settings › AI › "Default currency by language" (`tr=TRY`, `en=USD`, `*=…`); empty = Turkish → TRY, other languages → site currency if not TRY, else USD. Filter `flxc_bot_lang_currency`.
+- Assistant: when a person wants to donate and there are several types it sends the price list right away instead of offering it. A laughing emoji or gibberish is not a goodbye (no close_chat); "I'll think about it" leaves the door open.
+- Staff assistant: donor tools (set_order, create_donation, cancel_donation, payment_link, give_proxy) are hidden when staff_create_donation is offered (`flxc_staff_hidden_donor_tools`); a donor tool call gets "use X instead". The first contact card is the payer, later ones are references, never asked. A repeated unconfirmed call keeps the confirmation gate, so the next turn's confirm works. Bulk cancel in one turn is refused.
+- Order: a single beneficiary with no count gets all units.
+- Benchmark: judge answers are no longer cut (larger limit, salvage of a cut JSON); rate limits are retried instead of pausing the run; duplicate built-in ids fixed (closing-group r1–r3/e1 → rk1–rk3/ek1); unedited built-in scenarios follow the current defaults on update; the test donor's name and phone reach the sandbox; donor outbox checks are skipped when donor messages go to staff. Scenario criteria updated (k5, g3, dk, ek1, i7, cb, cu, p7) and one added (k6, another currency).
+
 ## 1.88.1
 - Assistant studio: when the site's Flux Cloud connection ended, the notice says so with a "Sign in again" link (Flux AI 0.38.3 `lost` state) instead of "No AI key or model has been entered".
 

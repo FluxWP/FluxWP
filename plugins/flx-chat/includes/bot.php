@@ -1044,6 +1044,13 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 			}
 			$opts['timeout'] = min( 40, $left );
 		}
+		// 1.89.0: test sohbeti / benchmark: bu çağrının girişi nereden geliyor (bağlam dökümü).
+		if ( ! empty( $ctx['sandbox'] ) && function_exists( 'flxc_bot_ctx_measure' ) ) {
+			if ( ! isset( $ctx['ctx_base'] ) ) {
+				$ctx['ctx_base'] = count( $messages );
+			}
+			$ctx['ctx_marks'][ count( $ctx['usage'] ) ] = flxc_bot_ctx_measure( $messages, $tools, (int) $ctx['ctx_base'] );
+		}
 		$t0 = microtime( true );
 		$r  = flxc_ai_chat( $messages, $opts );
 		if ( is_wp_error( $r ) ) {
@@ -1099,6 +1106,10 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 			if ( ( ! empty( $ctx['only_tools'] ) && ! in_array( $name, (array) $ctx['only_tools'], true ) ) || ! flxc_bot_tool_offered( $tools, $name ) ) {
 				// 1.64.3: yalnız bu turda modele sunulan araçlar çalışır (rol/yetki dışı araç adı uydurulsa da).
 				$res = array( 'ok' => false, 'error' => 'Bu araç şu an kullanılamaz.' );
+				$alt = function_exists( 'flxc_staff_tool_alt' ) ? flxc_staff_tool_alt( $name ) : '';
+				if ( '' !== $alt && 'staff' === $role ) {
+					$res['error'] = 'Personel sohbetinde bu araç yok; yerine ' . $alt . ' kullan.'; // 1.89.0
+				}
 				// 1.84.0: kapalı gruptaki personel aracı çağrıldıysa grup açılır; araç yetkiye göre bir sonraki adımda gelir.
 				if ( empty( $ctx['only_tools'] ) && function_exists( 'flxc_staff_tg_of' ) && '' !== ( $tg_g = flxc_staff_tg_of( $name ) ) && flxc_bot_tool_offered( $tools, 'staff_tools_open' ) ) {
 					$tg_st = ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat );
@@ -1661,7 +1672,7 @@ function flxc_bot_tools() {
 				'amount'        => array( 'type' => 'number', 'description' => 'Yalnız serbest tutar için' ),
 				'unit_price'    => array( 'type' => 'number', 'description' => 'Yalnız başlangıç fiyatlı türde ve kişi/personel adet başına daha yüksek tutar söylediyse (ör. 7000); boşsa seçeneğin fiyatı. Başlangıç fiyatının altı kabul edilmez.' ),
 				'extras'        => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => array( 'key' => array( 'type' => 'string', 'description' => 'Ek bağış anahtarı (donation_options, ör. zekat)' ), 'amount' => array( 'type' => 'number' ) ), 'required' => array( 'key', 'amount' ) ), 'description' => 'Türün ek bağışları (ör. "6.000 + 1.000 zekât" → [{key: zekat, amount: 1000}]); yalnız kişi/personel istediyse. Tutara eklenir, ayrı izlenir.' ),
-				'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Başkası adına ise kişiler: her isim bir öğe, o isme düşen adet count ile (tamamı tek kişi/firma adınaysa count=adet). Sertifikalı türde her isme ayrı sertifika, kurban gibi takipli türde her adede ayrı kayıt çıkar; ödeme tektir (ayrı bağış açma). İsim verilmeyen adetler ödeyecek kişi adına yazılır.' ),
+				'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Başkası adına ise kişiler: her isim bir öğe, o isme düşen adet count ile (tamamı tek kişi/firma adınaysa count=adet; tek isim verip count yazmazsan adetlerin tamamı o isme yazılır, yalnız bir kısmı o isimse count ver). Sertifikalı türde her isme ayrı sertifika, kurban gibi takipli türde her adede ayrı kayıt çıkar; ödeme tektir (ayrı bağış açma). İsim verilmeyen adetler ödeyecek kişi adına yazılır.' ),
 				'dua_key'       => array( 'type' => 'string', 'description' => 'Kurban gibi dua metni olan türde: dua şablon anahtarı (ör. nafile, adak, akika, sifa, sukur, sukur-ev, sukur-arac, sukur-evlat, custom). Dua türünü değiştirirken bunu ver, dua_text boş bırak ki yeni şablonun metni yüklensin.' ),
 				'dua_text'      => array( 'type' => 'string', 'description' => 'Kurban gibi dua metni olan türde: kişinin kendi yazdığı ya da revize ettirdiği tam dua metni. Boşsa seçilen dua şablonunun metni kullanılır.' ),
 				'refs'          => flxc_bot_refs_schema(),
@@ -2822,12 +2833,22 @@ function flxc_bot_build_order( array $a ) {
 	// listeyi yarıda kesiyordu (82 firma + 18 bağışçı gibi uydurma dağılım). Aynı isim tekrar ederse adetler toplanır.
 	$benef = array();
 	$total = 0;
-	foreach ( (array) ( $a['beneficiaries'] ?? array() ) as $b ) {
-		$n = is_array( $b ) ? trim( sanitize_text_field( (string) ( $b['name'] ?? '' ) ) ) : '';
+	$blist = array_values(
+		array_filter(
+			(array) ( $a['beneficiaries'] ?? array() ),
+			static function ( $b ) {
+				return is_array( $b ) && '' !== trim( (string) ( $b['name'] ?? '' ) );
+			}
+		)
+	);
+	foreach ( $blist as $b ) {
+		$n = trim( sanitize_text_field( (string) ( $b['name'] ?? '' ) ) );
 		if ( '' === $n ) {
 			continue;
 		}
-		$cnt    = max( 1, (int) ( $b['count'] ?? 1 ) );
+		// 1.89.0: tek isim verilip count yazılmadıysa ("2 adet, Ayşe Demir adına") adetlerin tamamı o isme yazılır;
+		// önceden 2. adet ödeyecek kişinin adına düşüyordu (benchmark cb).
+		$cnt    = 1 === count( $blist ) && empty( $b['count'] ) ? $qty : max( 1, (int) ( $b['count'] ?? 1 ) );
 		$total += $cnt;
 		$k      = flxc_bot_lower( $n );
 		$row    = array_filter(

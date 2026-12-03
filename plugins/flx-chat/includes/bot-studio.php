@@ -225,7 +225,8 @@ function flxc_bot_sandbox_chat( array $state = array() ) {
 		'jid'         => '' !== $phone ? $phone . '@s.whatsapp.net' : '',
 		'phone'       => $phone,
 		'name'        => $name,
-		'push_name'   => '' !== $name ? $name : __( 'Test', 'flx-chat' ),
+		// 1.89.0: ad verilmeyen test kişisinin WhatsApp adı yok (önceden "Test" Türkçede "Test et" çevrilip özette ödeyecek kişi oluyordu).
+		'push_name'   => $name,
 		'meta'        => '',
 		'assigned_to' => 0,
 		'unread'      => 0,
@@ -402,7 +403,15 @@ function flxc_bot_sandbox_turn( array $history, array $state, $template, $model 
 		'handoff' => ! empty( $ctx['handoff'] ),
 		'bg'      => flxc_bot_sandbox_bg( $ctx['sandbox']['state'] ),
 		'ms'      => (int) ( ( microtime( true ) - $t0 ) * 1000 ),
-		'usage'   => flxc_ai_usage_sum( $ctx['usage'], '' !== $model ? $model : flxc_ai_model( 'bot' ) ),
+		'usage'   => array_filter(
+			flxc_ai_usage_sum( $ctx['usage'], '' !== $model ? $model : flxc_ai_model( 'bot' ) ) + array(
+				// 1.89.0: bağlam dökümü (sistem bölümleri, araç tanımları, geçmiş, araç sonuçları).
+				'ctx' => function_exists( 'flxc_bot_ctx_breakdown' ) ? flxc_bot_ctx_breakdown( (array) ( $ctx['ctx_marks'] ?? array() ), (array) $ctx['usage'] ) : null,
+			),
+			static function ( $v ) {
+				return null !== $v;
+			}
+		),
 	) + ( $fx ? array( 'userText' => $fx['text'] ) : array() );
 }
 

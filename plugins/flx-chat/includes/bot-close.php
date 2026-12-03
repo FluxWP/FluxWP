@@ -238,6 +238,8 @@ function flxc_bot_close_rule() {
 		'- Bilinenler\'de "Sohbet durumu: tamamlandı" yazıyorsa ya da vedayı bir önceki mesajında zaten yazdıysan ve kişi yine yalnız teşekkür / veda / dua / emoji yazdıysa ("ben de teşekkür ederim", "iyi günler", "her zaman 💐") metin YAZMA: close_chat(silent=true) çağır. Vedalaşma karşılıklı uzamaz.',
 		'- Tamamlanmış sohbette kişi yeni bir soru sorar, bir istekte bulunur ya da yeni bir konu açarsa ("önümüzdeki ay babam için de yapacağım") hiçbir şey olmamış gibi normal cevap ver; close_chat çağırma.',
 		'- Hitabı (ad + Bey/Hanım) her mesajda tekrarlama; konuşmanın başında ve arada bir yeter.',
+		// 1.89.0 (benchmark g3, cg)
+		'- Kişi "düşüneyim / sonra yazarım" diyerek ayrılıyorsa veda cümlesinde dilediği zaman yazabileceğini söyle (ör. "Tabii, dilediğiniz zaman yazabilirsiniz. İyi günler."). Sohbetin başında gelen anlamsız mesaj ya da yalnız gülme emojisi veda değildir: close_chat çağırma, tek kısa ve kibar cümleyle nasıl yardımcı olabileceğini sor.',
 	);
 	if ( flxc_bot_react_on() ) {
 		$r[] = '- Tepki: kapanışta close_chat\'e reaction ver; "tamam / anlaştık / görüşürüz" gibi kısa onaya 👍, duaya ve teşekküre ("Allah razı olsun", "inşallah", "çok teşekkürler") 🤲. Başka tepki yok. Kapanış dışında react aracıyla da tepki bırakabilirsin; tepki cevabın yerine geçmez ve her mesaja bırakılmaz.';
