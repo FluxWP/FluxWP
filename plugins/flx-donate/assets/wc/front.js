@@ -226,7 +226,8 @@
 			var qb = P.querySelector('[data-flxwb-qtybox]');
 			if (qb) qb.hidden = !(T.opts && T.opts[opt] && T.opts[opt].qty);
 			/* 2.62.0: extra gifts of the type (zakat…) are added to the payment; their quick buttons show the amount. */
-			P.querySelectorAll('[data-flxwb-extra]').forEach(function (x) {
+			form.querySelectorAll('[data-flxwb-extra-box]').forEach(function (b) { b.hidden = b.getAttribute('data-flxwb-extra-box') !== String(tid()); });
+			form.querySelectorAll('[data-flxwb-extra-box="' + tid() + '"] [data-flxwb-extra]').forEach(function (x) {
 				var v = parseAmount(x.value);
 				sum += v;
 				var box = x.closest('[data-flxwb-extra-box]');
@@ -640,7 +641,7 @@
 			form.querySelectorAll('[data-flxwb-panel]').forEach(function (p) {
 				if (p.hidden) p.querySelectorAll('input,select,textarea').forEach(function (x) { if (!x.disabled) { x.disabled = true; x.setAttribute('data-flxwb-off', ''); } });
 			});
-			form.querySelectorAll('[data-flxwb-proxy], [data-flxwb-shares], [data-flxwb-consent-box]').forEach(function (f) {
+			form.querySelectorAll('[data-flxwb-proxy], [data-flxwb-shares], [data-flxwb-consent-box], [data-flxwb-extra-box]').forEach(function (f) {
 				if (f.hidden) f.querySelectorAll('input,select,textarea').forEach(function (x) { if (!x.disabled) { x.disabled = true; x.setAttribute('data-flxwb-off', ''); } });
 			});
 			[form.querySelector('[data-flxwb-who]')].forEach(function (f) {

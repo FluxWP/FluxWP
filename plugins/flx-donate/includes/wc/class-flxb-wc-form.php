@@ -585,6 +585,7 @@ final class FLXB_WC_Form {
 				self::proxy_fields( $t, $old, $id === $cur, (bool) $look['share_phone'] );
 				$consent .= self::proxy_consent( $t, $old, $id === $cur );
 			}
+			self::extra_fields( $t, $old, $id === $cur ); // 2.62.0: extra gifts (zakat…) at the end, just above the proxy text.
 		}
 		$sec['who'] = ob_get_clean();
 
@@ -980,27 +981,33 @@ final class FLXB_WC_Form {
 	 * opens with "I want to give more".
 	 */
 	private static function flex_fields( array $t, array $old, $chips = false ) {
+		$id = (int) $t['id'];
+		if ( ! FLXB_Price_Flex::on( $t ) ) {
+			return;
+		}
+		$sym = html_entity_decode( get_woocommerce_currency_symbol( FLXB_WC_Cart::currency() ), ENT_QUOTES, 'UTF-8' );
+		$v   = (string) ( $old['up'][ $id ] ?? '' );
+		$fid = 'flxwb-up-' . $id;
+		echo '<div class="flxwb-flex__f flxwb-flex__unit" data-flxwb-flex-unit' . ( $chips && '' === $v ? ' hidden' : '' ) . '><label for="' . esc_attr( $fid ) . '">' . esc_html__( 'Amount per unit', 'flx-donate' ) . '</label>';
+		echo '<span class="flxwb-flex__in"><input type="text" inputmode="decimal" autocomplete="off" id="' . esc_attr( $fid ) . '" name="up[' . esc_attr( (string) $id ) . ']" value="' . esc_attr( $v ) . '" data-flxwb-unit-price><span>' . esc_html( $sym ) . '</span></span>';
+		echo '<small data-flxwb-unit-help>' . esc_html__( 'The price shown is a starting price. You may give more per unit; leave it empty to give the starting price.', 'flx-donate' ) . '</small></div>';
+	}
+
+	/** 2.62.0: the type's extra gifts (zakat…): quick amounts + an own amount; shown under the people, above the proxy text. */
+	private static function extra_fields( array $t, array $old, $current = true ) {
 		$id     = (int) $t['id'];
-		$on     = FLXB_Price_Flex::on( $t );
 		$extras = FLXB_Price_Flex::extras( $t, class_exists( 'FLXB_Lang' ) ? FLXB_Lang::current() : '' );
-		if ( ! $on && ! $extras ) {
+		if ( ! $extras ) {
 			return;
 		}
 		$money = FLXB_WC_Cart::currency();
 		$sym   = html_entity_decode( get_woocommerce_currency_symbol( $money ), ENT_QUOTES, 'UTF-8' );
-		if ( $on ) {
-			$v   = (string) ( $old['up'][ $id ] ?? '' );
-			$fid = 'flxwb-up-' . $id;
-			echo '<div class="flxwb-flex__f flxwb-flex__unit" data-flxwb-flex-unit' . ( $chips && '' === $v ? ' hidden' : '' ) . '><label for="' . esc_attr( $fid ) . '">' . esc_html__( 'Amount per unit', 'flx-donate' ) . '</label>';
-			echo '<span class="flxwb-flex__in"><input type="text" inputmode="decimal" autocomplete="off" id="' . esc_attr( $fid ) . '" name="up[' . esc_attr( (string) $id ) . ']" value="' . esc_attr( $v ) . '" data-flxwb-unit-price><span>' . esc_html( $sym ) . '</span></span>';
-			echo '<small data-flxwb-unit-help>' . esc_html__( 'The price shown is a starting price. You may give more per unit; leave it empty to give the starting price.', 'flx-donate' ) . '</small></div>';
-		}
 		$quick = array_slice( array_map( 'floatval', FLXB_WC_Look::amount_presets( $money ) ), 0, 4 );
 		foreach ( $extras as $k => $label ) {
 			$v   = (string) ( $old['x'][ $id ][ $k ] ?? '' );
 			$fid = 'flxwb-x-' . $id . '-' . $k;
 			/* translators: %s: extra gift name (Zakat…) */
-			echo '<fieldset class="flxwb-fs flxwb-extra" data-flxwb-extra-box><legend class="flxwb-legend">' . esc_html( sprintf( __( '%s (optional)', 'flx-donate' ), $label ) ) . '</legend><div class="flxwb-extra__row">';
+			echo '<fieldset class="flxwb-fs flxwb-extra" data-flxwb-extra-box="' . esc_attr( (string) $id ) . '"' . ( $current ? '' : ' hidden' ) . '><legend class="flxwb-legend">' . esc_html( sprintf( __( '%s (optional)', 'flx-donate' ), $label ) ) . '</legend><div class="flxwb-extra__row">';
 			foreach ( $quick as $a ) {
 				echo '<button type="button" class="flxwb-amt flxwb-extra__amt" data-flxwb-extra-amount="' . esc_attr( (string) $a ) . '" aria-pressed="false"><strong>' . wp_kses_post( self::price_short( $a ) ) . '</strong></button>';
 			}
