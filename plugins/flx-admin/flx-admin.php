@@ -2,11 +2,7 @@
 /**
  * Plugin Name:       Flux Admin
  * Description:       Yönetim panelini baştan tasarlar: rol bazlı düzenlenebilir sol menü, mobil alt bar ve yan panel, WhatsApp / Görevler geçişi, düzenlenebilir Başlangıç modülleri, otomatik açık/koyu tema, komut paleti (Ctrl+K), canlı sayaçlar ve PWA (ana ekrana ekle).
-<<<<<<< HEAD
  * Version:           1.15.0
-=======
- * Version:           1.14.0
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -21,11 +17,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-<<<<<<< HEAD
 define( 'FLXA_VERSION', '1.15.0' );
-=======
-define( 'FLXA_VERSION', '1.14.0' );
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 define( 'FLXA_FILE', __FILE__ );
 define( 'FLXA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXA_URL', plugin_dir_url( __FILE__ ) );

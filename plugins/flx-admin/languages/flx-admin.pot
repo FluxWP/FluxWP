@@ -523,12 +523,9 @@ msgstr ""
 msgid "Access blocked"
 msgstr ""
 
-<<<<<<< HEAD
 msgid "Must-use plugins"
 msgstr ""
 
-=======
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 msgid "Notifications"
 msgstr ""
 

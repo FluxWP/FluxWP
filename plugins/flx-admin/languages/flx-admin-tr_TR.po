@@ -523,12 +523,9 @@ msgstr "Bu sayfaya erişiminiz kapatıldı. Gerekirse site yöneticisine başvur
 msgid "Access blocked"
 msgstr "Erişim kapalı"
 
-<<<<<<< HEAD
 msgid "Must-use plugins"
 msgstr "Zorunlu eklentiler"
 
-=======
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 msgid "Notifications"
 msgstr "Bildirimler"
 

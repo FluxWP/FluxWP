@@ -410,34 +410,22 @@
 		var list = $('#flxa-ntc-list');
 		var btn = $('#wp-admin-bar-flxa-notices > .ab-item');
 		if (!pop || !list || !btn) return;
-<<<<<<< HEAD
 		var N = B.ntc || {};
 		var NT = N.i18n || {};
 		var muted = N.muted || {};
-=======
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		var badge = btn.querySelector('.flxa-ntc-badge');
 		var set = $('[data-flxa-ntc-settings]', pop);
 		var pageBox = $('#flxa-ntc-page');
 		var KEY = 'flxa-ntc-seen';
-<<<<<<< HEAD
 		var showMuted = false;
-=======
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		btn.setAttribute('aria-haspopup', 'dialog');
 		btn.setAttribute('aria-expanded', 'false');
 		btn.setAttribute('aria-controls', 'flxa-ntc');
 
-<<<<<<< HEAD
 		function fmt(tpl, v) { return String(tpl || '').replace('%s', v).replace('%d', v); }
 		function text(n) {
 			var c = n.cloneNode(true);
 			$$('.notice-dismiss, .flxa-ntc-mute, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
-=======
-		function text(n) {
-			var c = n.cloneNode(true);
-			$$('.notice-dismiss, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 			return (c.textContent || '').replace(/\s+/g, ' ').trim();
 		}
 		function hash(s) {
@@ -445,25 +433,17 @@
 			for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
 			return (h >>> 0).toString(36);
 		}
-<<<<<<< HEAD
 		function isMuted(n) { var s = n.getAttribute('data-flxa-src'); return !!s && Object.prototype.hasOwnProperty.call(muted, s); }
 		function all() {
-=======
-		function items() {
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 			return $$('.flxa-ntc', list).filter(function (n) {
 				return n.parentNode === list && n.style.display !== 'none' && text(n).length > 0;
 			});
 		}
-<<<<<<< HEAD
 		function items() { return all().filter(function (n) { return !isMuted(n); }); }
-=======
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		function isErr(n) { return n.matches('.notice-error, div.error'); }
 		function seen() {
 			try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; }
 		}
-<<<<<<< HEAD
 
 		// Eklenti bazlı gizleme: her uyarının altında "X bildirimlerini gizle"; gizlenenler altta "Gizlenenleri göster" ile.
 		var foots = [];
@@ -521,24 +501,12 @@
 				f.cnt.textContent = fmt(NT.hiddenN, hid);
 				f.tg.textContent = showMuted ? NT.hideHidden : NT.showHidden;
 			});
-=======
-		function paint() {
-			var all = items();
-			var s = seen();
-			var fresh = all.filter(function (n) { return s.indexOf(hash(text(n))) < 0; });
-			pop.classList.toggle('is-empty', !all.length);
-			if (pageBox) pageBox.classList.toggle('is-empty', !all.length);
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 			if (badge) {
 				badge.textContent = fresh.length > 9 ? '9+' : String(fresh.length);
 				badge.hidden = !fresh.length;
 				badge.classList.toggle('is-err', fresh.some(isErr));
 			}
-<<<<<<< HEAD
 			btn.classList.toggle('has-err', vis.some(isErr));
-=======
-			btn.classList.toggle('has-err', all.some(isErr));
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		}
 		function markSeen() {
 			var h = items().map(function (n) { return hash(text(n)); });
@@ -547,11 +515,7 @@
 			paint();
 		}
 		function settingsAvail() {
-<<<<<<< HEAD
 			return typeof window.flxappNotifySettings === 'function' || !!N.settings;
-=======
-			return typeof window.flxappNotifySettings === 'function' || !!(set && set.getAttribute('data-url'));
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		}
 		var last = null;
 		function open() {
@@ -570,20 +534,14 @@
 			if (back && last && last.focus) last.focus();
 		}
 
-<<<<<<< HEAD
 		$$('.flxa-ntc[data-flxa-src]', list).forEach(muteBtn);
-=======
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		// Bildirimler sayfasında liste sayfanın içinde durur; zil oraya kaydırır.
 		if (pageBox) {
 			pageBox.appendChild(list);
 			pageBox.appendChild(el('p', { 'class': 'flxa-ntc-empty', text: pageBox.getAttribute('data-empty') || '' }));
-<<<<<<< HEAD
 			pageBox.appendChild(makeFoot());
 		} else {
 			pop.appendChild(makeFoot());
-=======
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		}
 
 		btn.addEventListener('click', function (e) {
@@ -602,21 +560,15 @@
 		if (set) {
 			set.addEventListener('click', function () {
 				close(false);
-<<<<<<< HEAD
 				if (typeof window.flxappNotifySettings === 'function') { window.flxappNotifySettings(); return; }
 				// Adres PHP'den (flxa_notice_settings_url, esc_url_raw); yalnız bu sitenin adresi açılır.
 				var u;
 				try { u = new URL(String(N.settings), location.href); } catch (e) { return; }
 				if (u.origin === location.origin) location.assign(u.href);
-=======
-				if (typeof window.flxappNotifySettings === 'function') window.flxappNotifySettings();
-				else if (set.getAttribute('data-url')) location.href = set.getAttribute('data-url');
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 			});
 		}
 		// Kapatılan / sonradan eklenen uyarılar rozeti günceller.
 		if (window.MutationObserver) {
-<<<<<<< HEAD
 			new MutationObserver(function (ms) {
 				ms.forEach(function (m) {
 					Array.prototype.forEach.call(m.addedNodes || [], function (n) {
@@ -625,9 +577,6 @@
 				});
 				paint();
 			}).observe(list, { childList: true });
-=======
-			new MutationObserver(function () { paint(); }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
->>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 		}
 		paint();
 		// Başarı uyarısı ("Ayarlar kaydedildi") kaydedenin gözü önünde kalsın: kısa toast.
