@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.10.8
+- Uygulamada klasik `<details>` ⋯ menüleri (ör. İletişim › Bağlantılar) ve menü rolü olmayan menüler de telefonun alttan açılan menüsüyle açılır.
+- Uygulama sürümü 1.0.4 öncesi iOS'ta sayfanın altı sekme çubuğu kadar boşluk bırakır; AI düğmesi ve alttan pencereler sekme çubuğunun arkasında kalmaz (`--flxapp-bottom`).
+
 ## 0.10.7
 - Tarayıcı bildirimi ayar penceresi Flux Admin'in bildirim zilindeki dişliden de açılır (`window.flxappNotifySettings`); Flux Admin açıkken üst çubuktaki ayrı "Bildirimler" düğmesi gizlenir.
 

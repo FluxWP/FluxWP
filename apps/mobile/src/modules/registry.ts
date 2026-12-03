@@ -1,7 +1,8 @@
 // Custom native screens (`native:<id>` and module ids from plan §13 N rows).
+// 1.0.4: the WhatsApp inbox (`flxc-inbox`) is not here any more: the WhatsApp tab opens the site's Call Center
+// screen (admin.php?page=flx-chat) in the webview, like the site (Ahmet's choice). modules/inbox is kept unused.
 import { lazy, type ComponentType } from 'react';
 
-const inbox = lazy(() => import('./inbox/InboxScreen'));
 const tasks = lazy(() => import('./tasks/TasksScreen'));
 const review = lazy(() => import('./review/ReviewScreen'));
 const post = lazy(() => import('./post/PostScreen'));
@@ -13,7 +14,6 @@ const tv = lazy(() => import('./tv/TvScreen'));
 
 export const NATIVE: Record<string, ComponentType<{ params: Record<string, string> }>> = {
   dashboard: lazy(() => import('./dashboard')),
-  'flxc-inbox': inbox,
   'flxg-tasks': tasks,
   'flxb-review': review,
   'core-post': post,

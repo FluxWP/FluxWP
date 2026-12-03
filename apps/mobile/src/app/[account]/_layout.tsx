@@ -79,22 +79,26 @@ function AccountDrawer() {
   const { theme } = useUnistyles();
   const { width } = useWindowDimensions();
   const panel = Math.min(Math.round(width * 0.8), 360);
+  // 1.0.4: the panel's colour fills the whole area behind the card, so around the card's rounded corners (top,
+  // bottom) the white panel continues to the curve instead of ending in a straight edge with a grey gap.
   return (
-    <Drawer
-      drawerContent={(p) => <DrawerContent close={() => p.navigation.closeDrawer()} />}
-      screenOptions={{
-        headerShown: false,
-        drawerType: 'back',
-        swipeEdgeWidth: Math.round(width * 0.15),
-        drawerStyle: { backgroundColor: theme.colors.sidebar, width: panel },
-        overlayColor: 'transparent',
-        sceneStyle: { backgroundColor: 'transparent' },
-      }}
-    >
-      <Drawer.Screen name="(tabs)" />
-      <Drawer.Screen name="accounts" options={{ headerShown: true, header: () => <SimpleHeader titleKey="mobile.switcher.title" />, swipeEnabled: false, sceneStyle: { backgroundColor: theme.colors.bg } }} />
-      <Drawer.Screen name="settings" options={{ headerShown: true, header: () => <SimpleHeader titleKey="mobile.settings.title" />, swipeEnabled: false, sceneStyle: { backgroundColor: theme.colors.bg } }} />
-    </Drawer>
+    <View style={{ flex: 1, backgroundColor: theme.colors.sidebar }}>
+      <Drawer
+        drawerContent={(p) => <DrawerContent close={() => p.navigation.closeDrawer()} />}
+        screenOptions={{
+          headerShown: false,
+          drawerType: 'back',
+          swipeEdgeWidth: Math.round(width * 0.15),
+          drawerStyle: { backgroundColor: theme.colors.sidebar, width: panel },
+          overlayColor: 'transparent',
+          sceneStyle: { backgroundColor: 'transparent' },
+        }}
+      >
+        <Drawer.Screen name="(tabs)" />
+        <Drawer.Screen name="accounts" options={{ headerShown: true, header: () => <SimpleHeader titleKey="mobile.switcher.title" />, swipeEnabled: false, sceneStyle: { backgroundColor: theme.colors.bg } }} />
+        <Drawer.Screen name="settings" options={{ headerShown: true, header: () => <SimpleHeader titleKey="mobile.settings.title" />, swipeEnabled: false, sceneStyle: { backgroundColor: theme.colors.bg } }} />
+      </Drawer>
+    </View>
   );
 }
 

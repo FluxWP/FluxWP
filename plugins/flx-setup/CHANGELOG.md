@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.7.7
+- Paketler ekranında telefonda araç çubuğu düzenli alt alta: "Tümünü güncelle", "Kurulanları etkinleştir", "Seçilenleri kur / güncelle" tam genişlik, toplu işlem seçimi ve Uygula tek satırda.
+
 ## 1.7.6
 - **Paketler / güncellemeler ekranı her girişte dolu açılır** (Ahmet): ekranın sorguları (özet, tablo, sekme sayıları) güncelleme sunucusuna gitmez, sitedeki son bilinen bilgiyi okur. Güncelleme kontrolü son kontrol eskiyse ekran açıldıktan sonra arka planda çalışır, yeni sürüm varsa tablo sessizce yenilenir. Başka ekrandan sayfa yenilemeden gelince de iskelet yerine eldeki satırlar görünür, kalanı arkada gelir.
 

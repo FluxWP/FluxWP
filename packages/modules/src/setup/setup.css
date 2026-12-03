@@ -181,3 +181,16 @@ html.flxa-dark .flxk-tab__up,body.flx-dark .flxk-tab__up{background:color-mix(in
 .flxk-btn:disabled{opacity:1;color:var(--flxk-mut)}
 .flxk-empty-msg{padding:10px 14px}
 .flxk-keep>.dashicons{color:var(--flxa-info,#2271b1)}
+/* 1.7.7: telefonda araç çubuğu düzenli alt alta: başlık, "Tümünü güncelle", etkinleştir seçeneği, seçilenleri kur, toplu işlem. */
+@media(max-width:600px){
+  .flxk-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .flxk-toolbar h2{order:-2}
+  .flxk-toolbar .flxk-spacer{display:none}
+  .flxk-toolbar>.flxk-btn{width:100%;min-height:42px;justify-content:center;text-align:center}
+  .flxk-toolbar>.flxk-btn.is-primary{order:-1}
+  .flxk-toolbar .flxk-act{min-height:32px}
+  .flxk-bulk{display:flex;flex-wrap:nowrap;gap:8px;padding:0;border:0}
+  .flxk-bulk select{flex:1 1 auto;min-height:42px}
+  .flxk-bulk .flxk-btn{flex:none;min-height:42px}
+  .flxk-filter__find{flex-wrap:nowrap;gap:10px}
+}

@@ -1974,3 +1974,100 @@
 	})();
 
 })();
+
+/* 1.17.0: telefonda <details> ⋯ menüleri alttan pencere (admin.css): dışına dokununca ya da bir öğe seçilince kapanır,
+   açıkken sayfa kaymaz. Masaüstünde davranış değişmez. */
+( function () {
+	var mq = window.matchMedia ? window.matchMedia( '(max-width: 782px)' ) : null;
+	var SHEET = ':scope > :is([class*="menu"],[class*="pop"],[class*="drop"]):not(summary):not(.flxa-nosheet)';
+	function panel( det ) {
+		try {
+			return det.querySelector( SHEET );
+		} catch ( e ) {
+			return null;
+		}
+	}
+	function sync() {
+		var open = mq && mq.matches && !! [].some.call( document.querySelectorAll( '#wpbody details[open]' ), panel );
+		document.body.classList.toggle( 'flxa-sheet-open', open );
+	}
+	document.addEventListener( 'toggle', sync, true );
+	document.addEventListener(
+		'click',
+		function ( e ) {
+			if ( ! mq || ! mq.matches ) {
+				return;
+			}
+			[].forEach.call( document.querySelectorAll( '#wpbody details[open]' ), function ( det ) {
+				var p = panel( det );
+				if ( ! p ) {
+					return;
+				}
+				var sum = det.querySelector( ':scope > summary' );
+				if ( sum && sum.contains( e.target ) ) {
+					return;
+				}
+				// Öğe seçildi (bağlantı/düğme) ya da pencerenin dışına dokunuldu: kapat. Pencere içindeki boşluk kapatmaz.
+				if ( ! p.contains( e.target ) || e.target.closest( 'a[href],button,[role=menuitem],input[type=submit]' ) ) {
+					setTimeout( function () {
+						det.removeAttribute( 'open' );
+						sync();
+					}, 0 );
+				}
+			} );
+		},
+		true
+	);
+} )();
+
+/* 1.17.0: dar ekranda yatay kayan sekme satırlarında (ortak Tabs .flx-tabs ve klasik .nav-tab-wrapper) seçili sekme
+   görünür kalsın; sayfa dikey kaymaz, yalnız sekme satırı kayar. Sekme değişince de (React) yeniden ortalanır. */
+( function () {
+	var SEL = '.flx-tabs, .nav-tab-wrapper';
+	var ACT = '.is-active, .nav-tab-active, [aria-current="page"], [aria-selected="true"]';
+	function center( nav ) {
+		if ( ! nav || nav.scrollWidth <= nav.clientWidth + 1 ) {
+			return;
+		}
+		var el = nav.querySelector( ACT );
+		// Yalnız seçili sekme değişince: kullanıcı satırı elle kaydırırken geri çekilmez.
+		if ( ! el || nav.flxaTab === el ) {
+			return;
+		}
+		nav.flxaTab = el;
+		var left = el.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+		if ( left < nav.scrollLeft || left + el.offsetWidth > nav.scrollLeft + nav.clientWidth ) {
+			nav.scrollLeft = Math.max( 0, left - ( nav.clientWidth - el.offsetWidth ) / 2 );
+		}
+	}
+	function all() {
+		[].forEach.call( document.querySelectorAll( SEL ), center );
+	}
+	var t = 0;
+	function soon() {
+		clearTimeout( t );
+		t = setTimeout( all, 60 );
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', soon );
+	} else {
+		soon();
+	}
+	window.addEventListener( 'load', soon );
+	if ( window.MutationObserver ) {
+		var root = document.getElementById( 'wpbody' ) || document.body;
+		new MutationObserver( function ( list ) {
+			for ( var i = 0; i < list.length; i++ ) {
+				var n = list[ i ].target;
+				if ( n && n.closest && n.closest( SEL ) ) {
+					soon();
+					return;
+				}
+				if ( list[ i ].addedNodes.length ) {
+					soon();
+					return;
+				}
+			}
+		} ).observe( root, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'class', 'aria-current', 'aria-selected' ] } );
+	}
+} )();
