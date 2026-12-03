@@ -379,5 +379,8 @@
  "Show hidden": "Gizlenenleri göster",
  "Hide them again": "Yine gizle",
  "Notifications from %s are hidden.": "%s bildirimleri gizlendi.",
- "Close this notification": "Bu bildirimi kapat"
+ "Close this notification": "Bu bildirimi kapat",
+ "Seen on: %s": "Görüldüğü sayfa: %s",
+ "Go to page": "Sayfaya git",
+ "From another page": "Başka bir sayfadan"
 }

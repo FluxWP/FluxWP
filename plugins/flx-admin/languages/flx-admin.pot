@@ -283,6 +283,15 @@ msgstr ""
 msgid "Hide them again"
 msgstr ""
 
+msgid "Seen on: %s"
+msgstr ""
+
+msgid "Go to page"
+msgstr ""
+
+msgid "From another page"
+msgstr ""
+
 msgid "Notifications from %s are hidden."
 msgstr ""
 

@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.16.0
+- **Bildirimler sayfalar arasında birikir** (Ahmet): WordPress'in sayfadan bağımsız bildirim sistemi yok (admin_notices her sayfada yeniden basılır). Zil artık gördüğü uyarıları kullanıcı başına saklar (user meta `flxa_ntc_store`): Pano'daki 3 uyarı başka sayfaya geçince de zilde durur, altında "Görüldüğü sayfa: X · Sayfaya git". Uyarı, görüldüğü sayfa tekrar açıldığında artık basılmıyorsa (sorun çözüldü) zilden düşer; 14 gün görülmezse de düşer; X ile kapatılan silinir. Başarı uyarıları tek seferlik, saklanmaz. Fazladan istek yok: tarayıcı yalnız sayfanın uyarıları kayıttakinden farklıysa eşitler.
+- **Eklentiler için bildirim API'si**: `do_action( 'flx_notify', array( 'id', 'title', 'message', 'type', 'url', 'source', 'source_name', 'cap', 'users' ) )` zile sayfadan bağımsız bildirim ekler/günceller, `do_action( 'flx_notify_clear', $id )` kaldırır. Kapatma kullanıcı başına; içerik değişirse yeniden görünür. Paketler uyarı basmak yerine bunu kullanabilir (Flux Admin yoksa sessizce hiçbir şey olmaz).
+
 ## 1.15.0
 - **Bildirimleri eklenti bazlı gizleme** (Ahmet): zil penceresinde her uyarının altında "X bildirimlerini gizle". O eklentinin tüm uyarıları artık rozette ve listede görünmez (kullanıcı başına, tüm cihazlarda: user meta `flxa_ntc_muted`). Altta "N gizli · Gizlenenleri göster" ile soluk olarak görünür, "yeniden göster" ile geri açılır. Kaynak, uyarıyı basan geri çağrının dosyasından bulunur (eklenti klasörü, tema, mu-plugin ya da WordPress).
 - **Her bildirimde X** (Ahmet): üzerine gelince sağ üstte çıkar (dokunmatikte hep görünür). O bildirimi kapatır; aynı metin bu tarayıcıda bir daha gösterilmez. Eklentinin kendi "kapat" düğmesi varsa o da tetiklenir (eklenti de kaydeder).

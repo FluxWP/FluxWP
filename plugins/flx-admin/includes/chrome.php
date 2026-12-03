@@ -200,6 +200,7 @@ function flxa_boot() {
 		'weekStart' => (int) get_option( 'start_of_week', 1 ),
 		'ntc'       => array(
 			'muted'    => (object) ( function_exists( 'flxa_notices_muted' ) ? flxa_notices_muted() : array() ),
+			'store'    => function_exists( 'flxa_notices_boot' ) && function_exists( 'flxa_notices_on' ) && flxa_notices_on() ? flxa_notices_boot() : null,
 			'settings' => esc_url_raw( (string) apply_filters( 'flxa_notice_settings_url', '' ) ),
 			'i18n'     => array(
 				/* translators: %s: plugin name */
@@ -211,6 +212,10 @@ function flxa_boot() {
 				'showHidden'=> __( 'Show hidden', 'flx-admin' ),
 				'dismiss'   => __( 'Close this notification', 'flx-admin' ),
 				'hideHidden'=> __( 'Hide them again', 'flx-admin' ),
+				/* translators: %s: admin page title */
+				'seenOn'    => __( 'Seen on: %s', 'flx-admin' ),
+				'goPage'    => __( 'Go to page', 'flx-admin' ),
+				'otherPage' => __( 'From another page', 'flx-admin' ),
 				/* translators: %s: plugin name */
 				'muted'     => __( 'Notifications from %s are hidden.', 'flx-admin' ),
 			),
