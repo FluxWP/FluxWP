@@ -57,10 +57,55 @@ function flxai_cloud_status( $fresh = false ) {
 				}
 			}
 		}
-		$c = is_array( $c ) ? $c : array( 'on' => false );
-		set_transient( 'flxai_cloud_ai', $c, 5 * MINUTE_IN_SECONDS );
+		if ( is_array( $c ) && isset( $c['on'] ) ) {
+			update_option( 'flxai_cloud_ai_last', $c, false );
+			set_transient( 'flxai_cloud_ai', $c, 5 * MINUTE_IN_SECONDS );
+		} else {
+			// Flux Cloud could not be reached: keep the last good answer instead of calling the site "not ready".
+			$last = get_option( 'flxai_cloud_ai_last' );
+			$c    = is_array( $last ) && isset( $last['on'] ) ? $last : array( 'on' => false, 'unreachable' => true );
+			set_transient( 'flxai_cloud_ai', $c, MINUTE_IN_SECONDS );
+		}
 	}
 	return $c;
+}
+
+/**
+ * Where the Flux Cloud AI credits stand, for notices: state is none (not connected or turned off here),
+ * ready, empty (connected, no credits left), off (Flux Cloud has AI turned off for this site or account) or
+ * unreachable (Flux Cloud did not answer and nothing is remembered).
+ *
+ * @return array{state:string,message:string,buy_url:string}
+ */
+function flxai_cloud_state() {
+	$out = array(
+		'state'   => 'none',
+		'message' => '',
+		'buy_url' => '',
+	);
+	if ( ! flxai_cloud_connected() || 'off' === flxai_cloud_mode() ) {
+		return $out;
+	}
+	$c = flxai_cloud_status();
+	if ( ! is_array( $c ) ) {
+		return $out;
+	}
+	$out['buy_url'] = (string) ( $c['buy_url'] ?? '' );
+	if ( empty( $c['on'] ) || empty( $c['base'] ) ) {
+		$out['state']   = ! empty( $c['unreachable'] ) ? 'unreachable' : 'off';
+		$out['message'] = 'unreachable' === $out['state']
+			? __( 'Flux Cloud could not be reached; its AI credits cannot be used for now.', 'flx-ai' )
+			: __( 'AI is turned off for this site in your Flux Cloud account.', 'flx-ai' );
+		return $out;
+	}
+	$unlimited = ! empty( $c['unlimited'] ) || ( isset( $c['left'] ) && (int) $c['left'] < 0 );
+	if ( ! $unlimited && isset( $c['left'] ) && (int) $c['left'] <= 0 ) {
+		$out['state']   = 'empty';
+		$out['message'] = __( 'Your Flux Cloud AI credits have run out. They renew with your plan, or you can buy more.', 'flx-ai' );
+		return $out;
+	}
+	$out['state'] = 'ready';
+	return $out;
 }
 
 /** Flux Cloud can serve requests now (connected, turned on there, not off here). */

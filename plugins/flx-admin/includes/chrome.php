@@ -198,6 +198,23 @@ function flxa_boot() {
 			'noPrio'      => __( 'None', 'flx-admin' ),
 		),
 		'weekStart' => (int) get_option( 'start_of_week', 1 ),
+		'ntc'       => array(
+			'muted'    => (object) ( function_exists( 'flxa_notices_muted' ) ? flxa_notices_muted() : array() ),
+			'settings' => esc_url_raw( (string) apply_filters( 'flxa_notice_settings_url', '' ) ),
+			'i18n'     => array(
+				/* translators: %s: plugin name */
+				'mute'      => __( 'Hide notifications from %s', 'flx-admin' ),
+				/* translators: %s: plugin name */
+				'unmute'    => __( 'Show notifications from %s again', 'flx-admin' ),
+				/* translators: %d: number of hidden notifications */
+				'hiddenN'   => __( '%d hidden', 'flx-admin' ),
+				'showHidden'=> __( 'Show hidden', 'flx-admin' ),
+				'dismiss'   => __( 'Close this notification', 'flx-admin' ),
+				'hideHidden'=> __( 'Hide them again', 'flx-admin' ),
+				/* translators: %s: plugin name */
+				'muted'     => __( 'Notifications from %s are hidden.', 'flx-admin' ),
+			),
+		),
 	);
 }
 
