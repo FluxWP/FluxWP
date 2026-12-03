@@ -1,6 +1,6 @@
 // Sohbet alt alanı (klasik .flxc-foot): "/" hazır cevap ve emoji açılırı, hazır cevap baloncukları, alıntı çubuğu,
 // ek çubuğu, yazma kutusu (dahili not etiketi, otomatik büyür, Enter gönderir), ses kaydı, sohbet başına taslak.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { FlxcMessage, FlxcReply } from '@fluxwp/core';
 import type { WaEngine } from './engine';
 import { I } from './icons';
@@ -23,6 +23,8 @@ export interface ComposerProps {
   onSent: () => void;
   /** Dışarıdan (kişi paneli) metne eklenecek; n her eklemede artar. */
   inject?: { text: string; n: number } | null;
+  /** 1.88.0: cevabın gideceği hesap satırı (birden çok WhatsApp hesabı varsa). */
+  fromBar?: ReactNode;
 }
 
 interface Att {
@@ -32,7 +34,7 @@ interface Att {
 }
 const attKind = (f: File): Att['kind'] => (f.type.startsWith('image/') && f.type !== 'image/svg+xml' ? 'image' : f.type.startsWith('video/') ? 'video' : 'document');
 
-export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies, ai, chips, repliesUrl, onSent, inject }: ComposerProps) {
+export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies, ai, chips, repliesUrl, onSent, inject, fromBar }: ComposerProps) {
   const { L, lang } = useL();
   const ui = useUi();
   const draftKey = 'draft_' + chatId;
@@ -298,6 +300,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
           ))}
         </div>
       )}
+      {!note && fromBar}
       <div className={'flxc-comp' + (note ? ' is-note' : '')}>
         <Ib
           n="emoji"

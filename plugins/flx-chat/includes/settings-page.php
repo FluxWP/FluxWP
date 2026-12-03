@@ -51,6 +51,11 @@ add_action(
 					'copied'      => __( 'Copied', 'flx-chat' ),
 					'error'       => __( 'Error:', 'flx-chat' ),
 					'confirmDel'  => __( 'Delete this connection? Chat history is kept.', 'flx-chat' ),
+					/* translators: %s: target account name */
+					'confirmMerge' => __( 'Move this account\'s chats into %s? The same person\'s chats become one chat; history is kept and this account is no longer shown separately. Replies go from %s.', 'flx-chat' ),
+					'confirmGen'   => __( 'Add this account to the general inbox? History is kept, chats with the same number become one chat and this account is no longer shown separately. Replies go from a connected account.', 'flx-chat' ),
+					'pickTarget'   => __( 'Pick the account to merge into.', 'flx-chat' ),
+					'merging'      => __( 'Merging…', 'flx-chat' ),
 					'aiTesting'   => __( 'Asking the AI…', 'flx-chat' ),
 					/* translators: 1: reply, 2: ms */
 					'aiOk'        => __( 'Working ✓ (%2$s ms): %1$s', 'flx-chat' ),
@@ -155,6 +160,7 @@ function flxc_settings_tab_baglantilar( $s ) {
 			$tpl = array( 'source' => 'own' );
 		}
 		?>
+		<?php flxc_settings_archived_list(); ?>
 		<template id="flxcs-conn-tpl"><?php flxc_settings_conn_row( '__i__', flxc_new_connection( array( 'id' => '', 'secret' => '' ) + $tpl ), $flxs ); ?></template>
 		<button type="button" class="flxcs-btn" id="flxcs-add-conn">+ <?php esc_html_e( 'Add line', 'flx-chat' ); ?></button>
 	</section>
@@ -284,10 +290,85 @@ function flxc_settings_conn_row( $i, $c, $flxs ) {
 				<button type="button" class="flxcs-btn flxcs-btn-primary" data-act="webhook"><?php esc_html_e( 'Set up webhook', 'flx-chat' ); ?></button>
 				<button type="button" class="flxcs-btn" data-act="import"><?php esc_html_e( 'Import recent chats', 'flx-chat' ); ?></button>
 			</div>
+			<?php flxc_settings_conn_merge( $c ); ?>
 			<div class="flxcs-out" aria-live="polite"></div>
 		<?php else : ?>
 			<p class="flxcs-small"><?php esc_html_e( 'The webhook URL and test buttons appear after saving.', 'flx-chat' ); ?></p>
 		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
+ * 1.88.0: fold an account into the others ("Merge into" another account or "Add to general inbox"). Shown on every saved
+ * line; the history stays and the account is no longer a separate account in the call center.
+ */
+function flxc_settings_conn_merge( $c ) {
+	if ( flxc_is_virtual_conn( $c ) ) {
+		return;
+	}
+	$others = array();
+	foreach ( flxc_connections() as $o ) {
+		if ( $o['id'] !== $c['id'] && ! flxc_is_virtual_conn( $o ) ) {
+			$others[] = $o;
+		}
+	}
+	$n = function_exists( 'flxc_conn_data_counts' ) ? flxc_conn_data_counts( $c['id'] ) : array( 'chats' => 0 );
+	?>
+	<details class="flxcs-merge">
+		<summary><?php esc_html_e( 'Merge this account', 'flx-chat' ); ?></summary>
+		<p class="flxcs-small">
+			<?php
+			/* translators: %s: chat count */
+			printf( esc_html__( 'Use this when the line is gone (provider removed, number changed). This account has %s chats. History is kept; chats with the same number become one chat and this account is no longer shown separately.', 'flx-chat' ), esc_html( number_format_i18n( (int) $n['chats'] ) ) );
+			?>
+		</p>
+		<div class="flxcs-actions">
+			<?php if ( $others ) : ?>
+				<select class="flxcs-merge-into" aria-label="<?php esc_attr_e( 'Account to merge into', 'flx-chat' ); ?>">
+					<?php foreach ( $others as $o ) : ?>
+						<option value="<?php echo esc_attr( $o['id'] ); ?>"><?php echo esc_html( $o['label'] . ( flxc_conn_usable( $o['id'] ) ? '' : ' (' . __( 'not connected', 'flx-chat' ) . ')' ) ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<button type="button" class="flxcs-btn" data-merge="into"><?php esc_html_e( 'Merge into', 'flx-chat' ); ?></button>
+			<?php endif; ?>
+			<button type="button" class="flxcs-btn" data-merge="general"><?php esc_html_e( 'Add to general inbox', 'flx-chat' ); ?></button>
+		</div>
+	</details>
+	<?php
+}
+
+/** Archived (merged) accounts: history stays; "Show separately again" undoes it. */
+function flxc_settings_archived_list() {
+	$list = flxc_archived_connections();
+	if ( ! $list ) {
+		return;
+	}
+	$all = flxc_connections( true );
+	?>
+	<div class="flxcs-archived">
+		<h3><?php esc_html_e( 'Merged accounts', 'flx-chat' ); ?></h3>
+		<p class="flxcs-small"><?php esc_html_e( 'Their history is kept in the chats; they are not shown, synced or sent from.', 'flx-chat' ); ?></p>
+		<ul>
+			<?php foreach ( $list as $c ) : ?>
+				<li data-conn="<?php echo esc_attr( $c['id'] ); ?>">
+					<strong><?php echo esc_html( $c['label'] ); ?></strong>
+					<span class="flxcs-small">
+						<?php
+						$into = (string) $c['merged_into'];
+						echo esc_html(
+							'' !== $into && isset( $all[ $into ] )
+								/* translators: 1: account name, 2: date */
+								? sprintf( __( 'merged into %1$s · %2$s', 'flx-chat' ), $all[ $into ]['label'], flx_date( (int) $c['archived'] ) )
+								/* translators: %s: date */
+								: sprintf( __( 'in the general inbox · %s', 'flx-chat' ), flx_date( (int) $c['archived'] ) )
+						);
+						?>
+					</span>
+					<button type="button" class="flxcs-link" data-unmerge="1"><?php esc_html_e( 'Show separately again', 'flx-chat' ); ?></button>
+				</li>
+			<?php endforeach; ?>
+		</ul>
 	</div>
 	<?php
 }
@@ -312,6 +393,7 @@ function flxc_settings_tab_genel( $s ) {
 		<label class="flxcs-check"><input type="checkbox" name="agent_signature" value="1" <?php checked( $s['agent_signature'] ); ?>> <?php esc_html_e( 'Prefix messages with the agent\'s name (*Name:*)', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="restrict_agents" value="1" <?php checked( $s['restrict_agents'] ); ?>> <?php esc_html_e( 'Agents see only chats assigned to them and unassigned chats (admins see all)', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="show_groups" value="1" <?php checked( $s['show_groups'] ); ?>> <?php esc_html_e( 'Also show WhatsApp group messages', 'flx-chat' ); ?></label>
+		<label class="flxcs-check"><input type="checkbox" name="unify_phone" value="1" <?php checked( $s['unify_phone'] ); ?>> <?php esc_html_e( 'One chat per phone number: messages a person sends to different WhatsApp accounts appear in one chat; replies go from the account they last wrote to (changeable in the chat)', 'flx-chat' ); ?></label>
 		<label class="flxcs-field flxcs-narrow"><span><?php esc_html_e( 'Delete for everyone time limit (hours)', 'flx-chat' ); ?></span>
 			<input type="number" min="0" max="60" name="delete_everyone_hours" value="<?php echo (int) $s['delete_everyone_hours']; ?>">
 			<small><?php esc_html_e( 'WhatsApp lets you delete a sent message for everyone only for about 2 days and 12 hours (60 hours). After this limit, or for received messages, the message is only hidden in the panel: it stays on the contact\'s phone. 0 turns off delete for everyone. Deleted messages are never removed from the server; the team can still open them.', 'flx-chat' ); ?></small>
@@ -815,6 +897,13 @@ function flxc_save_settings() {
 			}
 			$list[] = $c;
 		}
+		// 1.88.0: merged (archived) accounts are not in the form; keep them (their history and labels).
+		$raw = (array) ( $cur['connections'] ?? array() );
+		foreach ( $raw as $rc ) {
+			if ( is_array( $rc ) && ! empty( $rc['archived'] ) ) {
+				$list[] = $rc;
+			}
+		}
 		$upd['connections'] = $list;
 	} elseif ( 'genel' === $tab ) {
 		$upd['brand_name']      = sanitize_text_field( $in['brand_name'] ?? '' );
@@ -823,6 +912,10 @@ function flxc_save_settings() {
 		$upd['agent_signature'] = empty( $in['agent_signature'] ) ? 0 : 1;
 		$upd['restrict_agents'] = empty( $in['restrict_agents'] ) ? 0 : 1;
 		$upd['show_groups']     = empty( $in['show_groups'] ) ? 0 : 1;
+		$upd['unify_phone']     = empty( $in['unify_phone'] ) ? 0 : 1;
+		if ( $upd['unify_phone'] && ! flxc_setting( 'unify_phone' ) ) {
+			delete_option( 'flxc_unify_rev' ); // turned on: merge existing duplicates again
+		}
 		$upd['delete_data']     = empty( $in['delete_data'] ) ? 0 : 1;
 		$upd['poll_interval']   = min( 60, max( 3, (int) ( $in['poll_interval'] ?? 10 ) ) );
 		$upd['delete_everyone_hours'] = min( 60, max( 0, (int) ( $in['delete_everyone_hours'] ?? 60 ) ) );
