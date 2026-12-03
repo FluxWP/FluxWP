@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.34.0
+- **WhatsApp bağlantısında "Kendi numaramıza yazılanlara cevap ver (test)" kutusu** (Ahmet): Evolution, Flux WPAPI, OpenWA ve GOWA bağlantılarında "Test" bölümünde, varsayılan KAPALI. Açıkken Flux Chat kendine yazılan mesajı gelen mesaj gibi işler (`flxi_wa_self_chat( $id )`); canlı numarada kapalı bırakın.
+
 ## 1.33.0
 - **Bağlantı silerken Flux Chat verisini de silme seçeneği** (Ahmet): **Sil** ve **Sunucudan da sil** düğmesinin yanında "Bu hesabın Flux Chat verisini de sil" kutusu (varsayılan boş) çıkar; işaretlenmezse veri kalır. Onay penceresi, Flux Chat kuruluysa o hesabın kaç sohbet, mesaj ve medya dosyasının silineceğini yazar (`flxi_connection_delete_notice` filtresi). Silme `flxi_connection_deleted( $id, $opts )` eylemiyle bildirilir (`purge_chat`); kutu `flxi_connection_delete_options` filtresiyle gelir; yalnız o hesabın verisi gider, diğer hesaplar etkilenmez.
 

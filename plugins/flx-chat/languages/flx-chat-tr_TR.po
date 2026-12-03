@@ -6221,3 +6221,21 @@ msgstr "Köprü henüz webhook göndermedi (mesaj ya da olay olmadı)."
 
 msgid "%d waiting in queue."
 msgstr "%d tanesi kuyrukta."
+
+msgid ""
+"Prices of %s are starting prices; you may give more per unit if you wish."
+msgstr ""
+"%s fiyatları başlangıç fiyatıdır; dilerseniz adet başına daha fazlasını "
+"verebilirsiniz."
+
+msgid "You can also add %s on top with any amount."
+msgstr "Dilerseniz üstüne istediğiniz tutarda %s da ekleyebilirsiniz."
+
+msgid "Unit price"
+msgstr "Birim fiyat"
+
+msgid "%1$s (starting price %2$s)"
+msgstr "%1$s (başlangıç fiyatı %2$s)"
+
+msgid "Extra gift"
+msgstr "Ek bağış"

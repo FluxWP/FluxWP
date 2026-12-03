@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.81.0
+## 1.83.0
 Personel asistanı denetimi sonrası düzeltmeler (Ahmet; rapor `/mnt/project-files/flux-chat/personel-asistani-denetim-2026-12-02.md`).
 - **Personele günlük 150 cevap**: personel sohbetinde ayrı sınır (`bot_staff_daily_limit`, vars. 150; bağışçıda eski sınır). Ayarlar › Asistan.
 - **Onay sunucuda denetlenir**: `confirmed=true` artık yalnız model sözü değil. Özet gösterilince imzası (tür, adet, tutar, adlar, dua, ödeyen, plan, tarih) saklanır; onay ancak aynı iş için, başka bir turda, özetten sonra gelen personel mesajıyla ve grupta aynı kişiden geçer. Değişen iş yeniden özetlenir. Yeni iptal/ödeme/düzeltme/devir araçları da aynı kapıdan geçer.
@@ -11,6 +11,15 @@ Personel asistanı denetimi sonrası düzeltmeler (Ahmet; rapor `/mnt/project-fi
 - **Fotoğraf/PDF'ten toplu liste**: Excel yoksa son fotoğraf ya da PDF görsel modelle okunur; okunamayan ad "?" ile işaretlenir ve kayıt açılmaz.
 - **Zamanlanmış kişisel rapor**: `staff_report_send` `schedule` (günlük/haftalık/aylık, saat) ile kayıtlı raporu personele düzenli gönderir.
 - **Asistan gruplarda**: Ayarlar › Asistan › "Asistan gruplarda"dan grup seçilir; her grup için yetki (yalnız sorgu ve rapor / tam personel yetkisi) ve ne zaman cevap vereceği (sorulunca: hattın etiketi, "asistan" diye başlayan mesaj, asistanın mesajına yanıt / her personel mesajı). Yalnız personel numaralarına cevap verilir, kişinin kendi rol yetkileri geçerlidir; grup sohbeti asistana gitmez, temsilci yazması grubu susturmaz. "Grupları göster" kapalı olsa da asistanın grupları panelde görünür. Ekip (yansıtma) grubu asistan grubu olamaz.
+
+## 1.82.0
+- **Başlangıç fiyatı üstü ve ek zekât** (Ahmet; Flux Donate 2.61.0): Başlangıç fiyatlı türde bağışçı ya da personel adet başına daha yüksek tutar söylerse ("kurban 7.000 olsun", "20.000'den yaz") asistan `set_order` / `staff_create_donation` `unit_price` ile kaydeder; başlangıç fiyatının altını kabul etmez. "6.000 + 1.000 zekât" gibi istekte birim fiyat değişmez, `extras=[{key, amount}]` ile ek bağış olarak eklenir; toplam ödemeye girer, kayıtta ayrı izlenir.
+- Özet ve kısa özet "Birim fiyat: 7.000 ₺ (başlangıç fiyatı 6.000 ₺)" ve "Ek bağış: Zekât 1.000 ₺" satırlarını gösterir; 3+ kurban tablosunda birim tutar ek bağışsız. Fiyat listesinin altına "fiyatlar başlangıç fiyatıdır / üstüne zekât ekleyebilirsiniz" notu; `donation_options` `price_is_starting` ve `extras` döndürür. Dua düzenleme ve özet yenilemede fiyat ve ek bağış korunur.
+
+## 1.81.0
+- **Kendi numarana yazıp asistanı test et** (Ahmet): Flux Mail'deki WhatsApp bağlantısında **"Kendi numaramıza yazılanlara cevap ver (test)"** kutusu (varsayılan KAPALI). Açıkken WhatsApp'ta "Kendinize mesaj"a yazdığın (fromMe, remoteJid = hattın kendi numarası) mesaj gelen mesaj gibi işlenir: asistan, kayıt ve diğer akışlar tek telefonla denenir. Asistanın kendi mesajına attığın 👍/👎 tepkisi de onay/vazgeç sayılır.
+- **Döngü koruması**: asistanın/panelin gönderdiği mesajın yankısı gelen sayılmaz: bekleyen giden mesajla ve kayıtlı wa_id ile eşleşme, son 10 dakikada aynı sohbete giden aynı metin elenir; son çare sohbet başına dakikada en çok 10 mesaj (`flxc_self_chat_rate`). Geçmiş içe aktarımı etkilenmez.
+- Hattın numarası webhook'taki `sender` alanından, yoksa Flux Mail hat durumundan alınır. API: `flxc_conn_self_chat( $conn )`, `flxc_conn_own_phone( $conn )`, filtreler `flxc_conn_self_chat`, `flxc_conn_own_phone`.
 
 ## 1.80.1
 - **Bağlantıyı test et gerçek sağlayıcıyı gösterir** (Ahmet): OpenWA ya da GOWA seçiliyken "Evolution API sürümü 2.3.0" yazmaz; "Sağlayıcı: OpenWA (Flux köprüsü 0.5.0)" yazar. Flux köprüleri için köprünün son webhook teslimi de görünür ("... teslim etti" ya da "gönderemedi: HTTP 403"), böylece "Henüz webhook gelmedi" gerçekten olay olmadığından mı yoksa teslim edilemediğinden mi bellidir.

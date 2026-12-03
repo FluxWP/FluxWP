@@ -54,6 +54,8 @@ final class FLXB_Donations {
 	 *                 certificate_code, source, wc_order_id (WooCommerce order), created_at (UTC), meta (array),
 	 *                 lines (line items, see FLXB_Items::create()), beneficiaries (names, proxy types),
 	 *                 beneficiary_phones (2.16.0: phone per name, same order), lang (2.34.0: language code, see FLXB_Lang).
+	 *                 2.61.0: meta.extras [ { key, label, amount } ] and meta.price_up { base, price } (FLXB_Price_Flex);
+	 *                 the amount includes the extras, the lines do not.
 	 * @return int Donation id (0 on failure).
 	 */
 	public static function record( array $d ) {
@@ -121,7 +123,8 @@ final class FLXB_Donations {
 			return (int) $existing['id'];
 		}
 
-		$ok = $wpdb->insert(
+		$flex = FLXB_Price_Flex::columns( $d['meta'] ?? array(), (int) ( $d['quantity'] ?? 1 ) );
+		$ok   = $wpdb->insert(
 			$t,
 			array(
 				'uniq'             => $uniq,
@@ -141,6 +144,9 @@ final class FLXB_Donations {
 				'option_label'     => mb_substr( sanitize_text_field( (string) ( $d['option_label'] ?? '' ) ), 0, 191 ),
 				'quantity'         => max( 1, (int) ( $d['quantity'] ?? 1 ) ),
 				'unit_price'       => round( (float) ( $d['unit_price'] ?? ( $d['amount'] ?? 0 ) ), 4 ),
+				/* 2.61.0: extra gifts and the part above the starting price (FLXB_Price_Flex), for reports. */
+				'extra_amount'     => $flex['extra_amount'],
+				'price_up'         => $flex['price_up'],
 				'certificate_code' => sanitize_text_field( (string) ( $d['certificate_code'] ?? '' ) ),
 				'source'           => sanitize_key( (string) ( $d['source'] ?? '' ) ),
 				'wc_order_id'      => (int) ( $d['wc_order_id'] ?? 0 ),

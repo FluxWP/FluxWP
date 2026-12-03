@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class FLXB_Install {
 
 	/** Bump when the schema changes; maybe_upgrade() re-runs dbDelta and the step migrations. */
-	const DB_VERSION = '2.5.0';
+	const DB_VERSION = '2.6.0'; // 2.61.0: donations.extra_amount, donations.price_up
 	const DB_OPTION  = 'flxb_db_version';
 	const CRON_HOOK  = 'flxb_sync_payments';
 
@@ -124,6 +124,8 @@ final class FLXB_Install {
   option_label varchar(191) NOT NULL DEFAULT '',
   quantity int(11) unsigned NOT NULL DEFAULT 1,
   unit_price decimal(20,4) NOT NULL DEFAULT 0,
+  extra_amount decimal(20,4) NOT NULL DEFAULT 0,
+  price_up decimal(20,4) NOT NULL DEFAULT 0,
   certificate_code varchar(40) NOT NULL DEFAULT '',
   source varchar(16) NOT NULL DEFAULT '',
   wc_order_id bigint(20) unsigned NOT NULL DEFAULT 0,

@@ -102,6 +102,32 @@ final class FLXB_Items {
 		return $n;
 	}
 
+	/**
+	 * 2.61.0: a donation recorded through an order at another unit price (starting price, admin price): the
+	 * records take that unit price (the order line carries the type's price).
+	 */
+	public static function reprice( $donation_id, $unit ) {
+		global $wpdb;
+		$unit = round( (float) $unit, 4 );
+		if ( $unit <= 0 ) {
+			return;
+		}
+		foreach ( self::for_donation( $donation_id ) as $it ) {
+			if ( '' === (string) $it['option_key'] || abs( (float) $it['unit_price'] - $unit ) < 0.005 ) {
+				continue;
+			}
+			$wpdb->update(
+				flxb_table( 'items' ),
+				array(
+					'unit_price' => $unit,
+					'amount'     => round( $unit * max( 1, (int) $it['quantity'] ), 4 ),
+					'updated_at' => flxb_now(),
+				),
+				array( 'id' => (int) $it['id'] )
+			);
+		}
+	}
+
 	/** Correct the names of a donation's items (admin); every change is logged on the donation. */
 	public static function update_names( $donation_id, array $names ) {
 		global $wpdb;

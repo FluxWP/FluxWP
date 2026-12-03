@@ -316,6 +316,8 @@ function flxc_staff_tool_list( $f ) {
 					'option'        => array( 'type' => 'string', 'description' => 'Seçenek anahtarı (donation_options)' ),
 					'quantity'      => array( 'type' => 'integer' ),
 					'amount'        => array( 'type' => 'number', 'description' => 'Yalnız serbest tutarlı türde' ),
+					'unit_price'    => array( 'type' => 'number', 'description' => 'Yalnız başlangıç fiyatlı türde ve kişi/personel adet başına daha yüksek tutar söylediyse (ör. 7000); boşsa seçeneğin fiyatı. Başlangıç fiyatının altı kabul edilmez.' ),
+					'extras'        => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => array( 'key' => array( 'type' => 'string', 'description' => 'Ek bağış anahtarı (donation_options, ör. zekat)' ), 'amount' => array( 'type' => 'number' ) ), 'required' => array( 'key', 'amount' ) ), 'description' => 'Türün ek bağışları (ör. "6.000 + 1.000 zekât" → [{key: zekat, amount: 1000}]); yalnız kişi/personel istediyse. Tutara eklenir, ayrı izlenir.' ),
 					'beneficiaries' => array( 'type' => 'array', 'items' => $person, 'description' => 'Kimin adına / sertifikada yazacak isimler, her isim bir öğe ve o isme düşen adet count ile; boşsa bağışçının (ödeyecek kişi, cari) adı. Serbest metindir ("Peygamber Efendimiz", "Annem ve babam" olabilir); personel ayrıca söylemedikçe verme, numara ekleme.' ),
 					'replaces'      => array( 'type' => 'integer', 'description' => 'Personel az önce açılan bir bağışı düzeltiyorsa ("pardon 100 fidan olacak") o ödenmemiş bağışın no\'su: yeni kayıt açılınca eskisi iptal edilir.' ),
 					'separate'      => array( 'type' => 'boolean', 'description' => 'Yalnız aynı bağışçıya bilerek ikinci, ayrı ödemeli bir bağış açılıyorsa true (personel ayrı ayrı ödeme istedi ya da düzeltme değil yeni bir bağış).' ),
@@ -471,6 +473,8 @@ function flxc_staff_prompt( $chat, array $state ) {
 		( ! empty( $id['linked'] ) ? 'Bu sohbetteki kişi ekibimizden ' : 'Bu numara ekibimizden ' ) . $id['name'] . ( '' !== $id['role_label'] ? ' (' . $id['role_label'] . ')' : '' ) . '. Bu kişi bağışçı değil, personel: ona müşteri gibi bağış teklif etme, kısa ve iş odaklı yaz, adıyla hitap et (' . flxc_staff_first_name( $id['name'] ) . '; kişi kendisi başka bir hitap istemedikçe sertifika, bağış kaydı ya da hafızadaki başka bir isimle hitap etme, onlar başkası adına olabilir). Kendi adına bağış yapmak isterse normal bağış akışını kullan.',
 	);
 	if ( in_array( 'staff_create_donation', $names, true ) ) {
+		// 1.82.0: başlangıç fiyatı üstü birim fiyat ve ek bağış (zekât gibi).
+		$lines[] = '- Fiyat: başlangıç fiyatlı türde personel adet başına daha yüksek tutar söylerse ("20.000\'den yaz", "kurban 7.000 olsun") staff_create_donation unit_price ile ver; "6.000 + 1.000 zekât" gibi ek bağışı extras=[{key, amount}] ile ver, birim fiyatı değiştirme. Başlangıç fiyatının altı kabul edilmez.';
 		$lines[] = '- "Ahmet Yılmaz adına 1 fidan" ya da "Mehmet adına kurban" gibi isteklerde staff_create_donation kullan: bağışçının adı soyadı ve telefon numarası alınır. Adet belirtilmemişse 1 adet varsay; "kaç kurban / kaç adet?" diye sorma (personel birden fazla isterse kendisi söyler veya özette düzeltir). Personel bir kişi (veya kişi kartı) ile bağış türünü verdiyse ek soru sormadan o kişiyi hem bağışçı/ödeyecek kişi hem de kimin adına (beneficiaries) kabul ederek hemen donation_options ile türü bulup staff_create_donation(confirmed=false) çağır; tam onay özetini (Kimin adına, Ödeyecek kişi isim/telefon, varsa Dua ve Vekâlet) sistem otomatik gönderir, sen tekrar yazmadan tek kısa cümleyle onay iste. Farklı kişi adına ya da farklı adet istenirse personel özette düzeltir. Ödeme: personel ödeyecek kişi + yöntem (nakit / kart / havale) + peşin ya da taksit sayısını (en çok 3) tek mesajda yazabilir; yazdıklarını method ve installments olarak ver, yazmadıklarını SORMA (yöntem: ödeyen seçer, taksit: peşin varsayılır, özette görünür). Yalnız "taksitli" deyip sayıyı vermediyse kaç taksit olduğunu sor. Nakitte ödeme linki / IBAN gitmez. İstenen tarih: personel bir tarih söylerse (ileri tarihli olabilir) target_date olarak ver; söylemediyse sorma, özette "belirtilmedi" görünür. Ödeme mesajlarını sistem gönderir; sonuçtaki note alanına göre kısa bilgi ver. Farklı isimler varsa yine TEK kayıt (quantity=adet, her isim beneficiaries\'te ayrı öğe, adedi count ile), tek ödeme. Ayrı ayrı ödeme açıkça istenmedikçe aynı bağışçıya birden çok kayıt açma. Personel az önce açılan bağışı düzeltirse ("pardon 100 olacak") yeni kaydı replaces=eski no ile aç, eskisi iptal olur. Sertifika olmayan türde "sertifika" deme. Onay gelince confirmed=true. Ödeme mesajlarını sistem ayrı gönderir; sen IBAN ya da link tekrarlamadan kısa sonuç yaz.';
 		// 1.72.0 (Ahmet): cari = ödeyecek kişi (bağışçı), referans = kayıtla ilgili diğer kişiler; kimin adına serbest metin.
 		$lines[] = '- Kişiler: "ödeyecek kişi" (cari) bağışçıdır: donor_name + donor_phone. Kişi kartı ile "ödeyecek kişi bu / cari bu / bağışçı bu" gelirse kartın adı ve numarası donor_name/donor_phone olur, kimin adına DEĞİL. Kişi kartı ya da ad + numara ile "bu da referans / referans olarak ekle / referansı bu" gelirse o kişiyi refs\'e ekle (ad + numara) ve özeti yeniden göster; "bunun adına mı kurban, iletişim kişisi mi?" diye SORMA. "Kimin adına" serbest metindir (ör. "Peygamber Efendimiz adına", "merhum babası adına"); personel ayrıca söylemedikçe beneficiaries verme, sistem ödeyecek kişinin adını yazar; numara ekleme. Personel kişi belirtmeden yalnız tür/adet yazarsa ("1 kurban nafile") bu bir cari içindir (kendisi için olduğunu açıkça söylemedikçe set_order kullanma): staff_create_donation(confirmed=false) ile özeti hazırla ve aynı kısa cümlede ödeyecek kişinin ad soyadını ve numarasını (ya da kişi kartını) iste.';
@@ -926,6 +930,8 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 				array(
 					'type_id'       => (int) $a['type_id'],
 					'option'        => (string) ( $a['option'] ?? '' ),
+					'unit_price'    => $a['unit_price'] ?? 0, // 1.82.0
+					'extras'        => (array) ( $a['extras'] ?? array() ),
 					'quantity'      => (int) ( $a['quantity'] ?? 1 ),
 					'amount'        => $a['amount'] ?? 0,
 					'donor_name'    => $donor,
@@ -991,6 +997,8 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 		array(
 			'type_id'       => (int) ( $a['type_id'] ?? 0 ),
 			'option'        => (string) ( $a['option'] ?? '' ),
+			'unit_price'    => $a['unit_price'] ?? 0, // 1.82.0
+			'extras'        => (array) ( $a['extras'] ?? array() ),
 			'quantity'      => (int) ( $a['quantity'] ?? 1 ),
 			'amount'        => $a['amount'] ?? 0,
 			'donor_name'    => $donor,
@@ -1085,6 +1093,8 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 			'option_key'           => $o['option'],
 			'quantity'             => $o['qty'],
 			'amount'               => $o['amount'],
+			'unit_price'           => (float) ( $o['unit_price'] ?? 0 ), // 1.82.0: başlangıç fiyatı üstü
+			'extras'               => (array) ( $o['extras'] ?? array() ),
 			'status'               => 'pending',
 			'method'               => $cash ? 'cash' : 'bank_transfer',
 			'pay_plan'             => $plan,

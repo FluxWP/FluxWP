@@ -15,9 +15,11 @@ function flxc_handle_event( $conn_id, array $payload ) {
 		case 'messages.upsert':
 		case 'send.message':
 			$list = isset( $data['messages'] ) && is_array( $data['messages'] ) ? $data['messages'] : ( isset( $data[0] ) ? $data : array( $data ) );
+			// 1.81.0: Evolution webhook kökündeki `sender` (hattın kendi numarası) kendine yazılan mesajı tanımak için taşınır.
+			$self_opts = array( 'sender' => is_string( $payload['sender'] ?? null ) ? (string) $payload['sender'] : '' );
 			foreach ( $list as $d ) {
 				if ( is_array( $d ) ) {
-					flxc_ingest_message( $conn_id, $d );
+					flxc_ingest_message( $conn_id, $d, $self_opts );
 				}
 			}
 			break;
@@ -354,6 +356,14 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 		return 0;
 	}
 	if ( 'reaction' === $p['kind'] ) {
+		// 1.81.0: kendi numarasına yazma testi açıksa, asistan mesajına kendi attığın tepki gelen tepki sayılır.
+		if ( $from_me && function_exists( 'flxc_self_chat_reaction' ) && flxc_self_chat_reaction( $conn_id, $jid, $p['target'], $opts ) ) {
+			flxc_apply_reaction( $conn_id, $p['target'], 'in', $p['body'] );
+			if ( '' !== $p['body'] && function_exists( 'flxc_bot_reaction_in' ) ) {
+				flxc_bot_reaction_in( $conn_id, $p['target'], $p['body'] );
+			}
+			return 0;
+		}
 		flxc_apply_reaction( $conn_id, $p['target'], $from_me ? 'out' : 'in', $p['body'] );
 		// 1.56.0: asistanın onay bekleyen son mesajına 👍 / ✅ (onay) ya da 👎 / ❌ (vazgeç) tepkisi turu başlatır.
 		if ( ! $from_me && '' !== $p['body'] && function_exists( 'flxc_bot_reaction_in' ) ) {
@@ -413,6 +423,11 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 		if ( $pending ) {
 			flxc_update_message( $pending['id'], array( 'wa_id' => $wa_id, 'status' => 'sent' ) );
 			return (int) $pending['id'];
+		}
+		// 1.81.0: kendi numarasına yazılan mesaj (test): açıksa gelen mesaj gibi işlenir; asistanın kendi yankısı elenir.
+		if ( function_exists( 'flxc_self_chat_inbound' ) && flxc_self_chat_inbound( $conn_id, $chat, $jid, $p, $opts ) ) {
+			$from_me = false;
+			$p['meta']['self_chat'] = 1;
 		}
 	}
 

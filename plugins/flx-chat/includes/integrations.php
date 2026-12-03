@@ -589,7 +589,7 @@ function flxc_rest_create_donation( WP_REST_Request $req ) {
 /**
  * Bağış kaydı oluşturur (panel ve asistan ortak).
  *
- * @param array      $p    type_id, option_key, quantity, amount, status, method, name, phone, email, beneficiaries,
+ * @param array      $p    type_id, option_key, quantity, amount, unit_price (1.82.0), extras (1.82.0: [ { key, amount } ]), status, method, name, phone, email, beneficiaries,
  *                         beneficiary_contacts, ref_contacts (1.72.0), note, reference, receipt, certificate, message, user_id, source_detail
  * @param array|null $chat
  * @return array|WP_Error
@@ -664,6 +664,15 @@ function flxc_create_donation( array $p, $chat = null ) {
 		if ( $unit <= 0 ) {
 			return new WP_Error( 'flxc_price', __( 'This option has no price. Enter a price under Donations › Donation types, or choose a custom amount.', 'flx-chat' ), array( 'status' => 400 ) );
 		}
+		// 1.82.0 (Flux Donate 2.61.0): başlangıç fiyatlı türde daha yüksek birim fiyat; fark kayıtta izlenir.
+		if ( ! empty( $p['unit_price'] ) && class_exists( 'FLXB_Price_Flex' ) ) {
+			$up = FLXB_Price_Flex::unit_price( $type, $opt, $currency, (float) $p['unit_price'] );
+			if ( is_wp_error( $up ) ) {
+				return new WP_Error( 'flxc_price', $up->get_error_message(), array( 'status' => 400 ) );
+			}
+			$meta = array_merge( $meta, FLXB_Price_Flex::meta_for( $up['base'], $up['unit'], array() ) );
+			$unit = (float) $up['unit'];
+		}
 		$amount = round( $unit * $qty, 2 );
 		$lines  = array( array( 'key' => $opt['key'], 'label' => $opt['label'], 'units' => $qty, 'unit_price' => $unit, 'amount' => $amount, 'unit' => $opt['unit'] ?? '', 'units_per' => (int) ( $opt['units_per'] ?? 1 ) ) );
 	} else {
@@ -674,6 +683,17 @@ function flxc_create_donation( array $p, $chat = null ) {
 	}
 	if ( $amount <= 0 ) {
 		return new WP_Error( 'flxc_amount', __( 'Enter an amount.', 'flx-chat' ), array( 'status' => 400 ) );
+	}
+	// 1.82.0: türün ek bağışları (zekât gibi): ödemeye eklenir, takip kayıtlarına (adetlere) bölünmez.
+	if ( $type && ! empty( $p['extras'] ) && is_array( $p['extras'] ) && class_exists( 'FLXB_Price_Flex' ) ) {
+		$ex = FLXB_Price_Flex::clean_extras( $type, $p['extras'], (string) ( $p['lang'] ?? '' ) );
+		if ( is_wp_error( $ex ) ) {
+			return new WP_Error( 'flxc_extra', $ex->get_error_message(), array( 'status' => 400 ) );
+		}
+		if ( $ex['rows'] ) {
+			$meta['extras'] = $ex['rows'];
+			$amount         = round( $amount + $ex['total'], 2 );
+		}
 	}
 	$names = function_exists( 'flxb_split_names' ) ? flxb_split_names( (string) ( $p['beneficiaries'] ?? '' ) ) : array();
 	if ( $type && FLXB_Types::requires_proxy( $type ) ) {

@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2.61.0
+- **Başlangıç fiyatı** (Ahmet): Bağış türü düzenleme ekranında yeni "Fiyat ve ek bağışlar" kartı. "Seçenek fiyatları başlangıç fiyatıdır" açıksa kayıt adet başına daha yüksek birim fiyatla açılabilir (ör. 6.000 → 7.000, 16.000 → 20.000); altı kabul edilmez. Fark bağışta `price_up { base, price }` olarak durur; takip kayıtları yeni birim fiyatı taşır. Bağış ekle ekranında bu türlerde yüksek fiyat için gerekçe istenmez.
+- **Ek bağışlar** (ör. zekât): Türe her satıra bir tane ek bağış adı yazılır ("Zekât | Zakat"). Kayda "6.000 + 1.000 zekât" gibi ek tutar eklenebilir: ödemeye eklenir, takip kayıtlarına (adetlere) bölünmez, bağışta `extras [ { key, label, amount } ]` olarak ayrı durur.
+- **Takip**: Bağış detayında "Birim fiyat … (başlangıç fiyatı …)" ve "Ek bağış: Zekât 1.000 ₺" satırları; CSV dışa aktarımında "Başlangıç fiyatı üstü" ve "Ek bağışlar" sütunları; raporlara `extra`, `price_up`, `with_extra` ölçüleri ve hazır rapor "Ek bağışlar ve başlangıç fiyatı üstü" (türe göre). Veritabanı 2.6.0: `donations.extra_amount`, `donations.price_up`.
+- API: `FLXB_Price_Flex` (`on()`, `extras()`, `unit_price()`, `clean_extras()`, `meta_for()`, `facts()`), `FLXB_Items::reprice()`. GraphQL `flxDonationAdd` girdisine isteğe bağlı `extras` (JSON). Flux Chat 1.82.0 asistan ve personel kaydında kullanır.
+
 ## 2.60.0
 - **Referans kişilere kopya** (Ahmet): Flux Chat 1.75.0'da "bağışçıya giden mesajların kopyası referans kişilere de gitsin" ayarı açıksa (varsayılan kapalı), takip kaydından sahibine giden mesaj ve dosyanın (video, fotoğraf) kopyası kaydın referans kişilerine de gider; başında bağışçı adı ve kayıt no yazar. Panelde elle seçilen numaraya gönderimde kopya gitmez. Geçmişte "Referans kişilere kopya gitti" satırı.
 

@@ -246,7 +246,8 @@ final class FLXB_Admin_Add_Service {
 	 * Records a gift received outside the payment provider. With a donation type and WooCommerce it is a
 	 * WooCommerce order (as on the site and in the Excel import).
 	 *
-	 * @param array<string,mixed> $p type_id, option_key, quantity, unit_price (null = the option's), price_reason,
+	 * @param array<string,mixed> $p type_id, option_key, quantity, unit_price (null = the option's; above it on a
+	 *                               starting-price type needs no reason), price_reason, extras (2.61.0: [ { key, amount } ]),
 	 *                               amount, currency, beneficiaries, proxy_consent, donor{name,phone,email,
 	 *                               consent_kvkk,consent_email,consent_sms}, for_other, people[], method, account,
 	 *                               paid, date (Y-m-dTH:i), reference, ref_user_id, note.
@@ -279,6 +280,12 @@ final class FLXB_Admin_Add_Service {
 			$currency = self::s( $type['currency'] ?? '' ); // option prices are in the type's currency
 			$given    = isset( $p['unit_price'] ) && '' !== trim( self::s( $p['unit_price'] ) ) ? $num( $p['unit_price'] ) : null;
 			$unit     = self::f( $opt['price'] ?? 0 );
+			if ( null !== $given && $given - $unit >= 0.005 && FLXB_Price_Flex::on( $type ) ) {
+				/* 2.61.0: a starting-price type takes a higher unit price without a reason. */
+				$meta  = array_merge( $meta, FLXB_Price_Flex::meta_for( $unit, $given, array() ) );
+				$unit  = $given;
+				$given = null;
+			}
 			if ( null !== $given && abs( $given - $unit ) >= 0.005 ) {
 				$reason = sanitize_text_field( self::s( $p['price_reason'] ?? '' ) );
 				if ( '' === $reason ) {
@@ -324,6 +331,17 @@ final class FLXB_Admin_Add_Service {
 		}
 		if ( $amount <= 0 ) {
 			return self::invalid( __( 'Please enter an amount.', 'flx-donate' ) );
+		}
+		/* 2.61.0: extra gifts of the type (e.g. zakat) on top; the lines (tracked records) stay as they are. */
+		if ( $type && ! empty( $p['extras'] ) ) {
+			$ex = FLXB_Price_Flex::clean_extras( $type, is_array( $p['extras'] ) ? $p['extras'] : json_decode( self::s( $p['extras'] ), true ) );
+			if ( is_wp_error( $ex ) ) {
+				return self::invalid( $ex->get_error_message() );
+			}
+			if ( $ex['rows'] ) {
+				$meta['extras'] = $ex['rows'];
+				$amount         = round( $amount + $ex['total'], 2 );
+			}
 		}
 		$is_proxy = $type && FLXB_Types::requires_proxy( $type );
 		$names    = array_values( array_map( static fn( $x ): string => self::s( $x ), self::arr( flxb_split_names( self::s( $p['beneficiaries'] ?? '' ) ) ) ) );
@@ -413,6 +431,11 @@ final class FLXB_Admin_Add_Service {
 		}
 		if ( is_wp_error( $id ) ) {
 			return self::invalid( $id->get_error_message() );
+		}
+		if ( $id && ( ! empty( $meta['extras'] ) || ! empty( $meta['price_up'] ) || ! empty( $meta['price_override'] ) ) ) {
+			/* 2.61.0: the order path writes the meta afterwards; report columns and the records' unit price follow it. */
+			FLXB_Price_Flex::stamp( (int) $id );
+			FLXB_Items::reprice( (int) $id, $unit );
 		}
 		if ( ! $id ) {
 			return self::invalid( __( 'Something went wrong. Please check the form and try again.', 'flx-donate' ) );

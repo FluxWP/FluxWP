@@ -81,6 +81,10 @@ input FlxDonationAddInput {
   date: String
   """Donor."""
   donor: FlxDonationAddDonorInput!
+  """
+  Extra gifts of the type as JSON: [{"key":"zekat","amount":1000}] (2.61.0).
+  """
+  extras: String
   """On behalf of other people."""
   forOther: Boolean
   """Payment method: bank_transfer, cash or other."""
