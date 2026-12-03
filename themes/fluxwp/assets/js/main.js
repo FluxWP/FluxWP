@@ -573,3 +573,13 @@ document.addEventListener('click', function (e) {
 		boot();
 	}
 })();
+
+/* Kısa sayfalarda footer ekranın altında kalsın: ana alan min-height'ı header yüksekliğini --flx-header-h'dan alır. */
+(function () {
+	var h = document.querySelector('.flx-header-part');
+	if (!h) return;
+	var set = function () { document.documentElement.style.setProperty('--flx-header-h', h.offsetHeight + 'px'); };
+	set();
+	if (window.ResizeObserver) new ResizeObserver(set).observe(h);
+	else window.addEventListener('resize', set);
+})();
