@@ -544,6 +544,9 @@ final class FLXR_Roles_Service {
 				wp_new_user_notification( $id, null, 'user' ); // WordPress e-mail with a link to set the password.
 			}
 		} else {
+			if ( ! $u instanceof WP_User ) {
+				return self::not_found();
+			}
 			$r = wp_update_user(
 				array(
 					'ID'           => $id,
