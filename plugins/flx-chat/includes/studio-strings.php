@@ -286,6 +286,7 @@ function flxc_studio_strings() {
 		'Ücret tahmini için model fiyatları yükleniyor…' => __( 'Loading model prices for the cost estimate…', 'flx-chat' ),
 		'Seçilen modelin fiyatı bilinmiyor; tahmin yapılamadı.' => __( 'The selected model\'s price is unknown; no estimate.', 'flx-chat' ),
 		'Tahmini ücret: ~{c}' => __( 'Estimated cost: ~{c}', 'flx-chat' ),
+		'Prompt önbelleği hesaba katıldı (×{r}).' => __( 'Prompt caching taken into account (×{r}).', 'flx-chat' ),
 		'asistan {a} + değerlendirici {j}' => __( 'assistant {a} + judge {j}', 'flx-chat' ),
 		'Geçmiş {n} senaryo sonucunun ortalama token kullanımına göre; senaryo başına gerçek değer değişebilir.' => __( 'Based on average token usage of {n} past scenario results; actual cost per scenario may vary.', 'flx-chat' ),
 		'Henüz çalıştırma yok; varsayılan tahmin: müşteri mesajı başına ~{i} giriş / {o} çıkış token.' => __( 'No runs yet; default estimate: ~{i} input / {o} output tokens per donor message.', 'flx-chat' ),
