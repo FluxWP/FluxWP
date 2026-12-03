@@ -562,6 +562,11 @@ function flxc_settings_tab_ai( $s ) {
 		<label class="flxcs-check"><input type="checkbox" name="staff_own_iban" value="1" <?php checked( $s['staff_own_iban'] ); ?>> <?php esc_html_e( 'In donations a staff member opens, send the staff member their own IBAN (Users › Roles and access › People)', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_iban_donor" value="1" <?php checked( $s['staff_iban_donor'] ); ?>> <?php esc_html_e( 'Use the staff member\'s IBAN also when the payment details go straight to the donor (off: the organization\'s IBAN)', 'flx-chat' ); ?></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_cash_trust" value="1" <?php checked( (int) $s['staff_cash_trust'] ); ?>> <?php esc_html_e( 'When a staff member reports a cash payment over WhatsApp, mark it paid at once (off: the team confirms it)', 'flx-chat' ); ?></label>
+		<label class="flxcs-field"><span><?php esc_html_e( 'Disappearing messages in staff chats', 'flx-chat' ); ?></span><select name="staff_disappearing">
+			<?php foreach ( array( 0 => __( 'Off', 'flx-chat' ), 86400 => __( '24 hours', 'flx-chat' ), 604800 => __( '7 days', 'flx-chat' ) ) as $ev => $el ) : ?>
+				<option value="<?php echo (int) $ev; ?>" <?php selected( (int) $s['staff_disappearing'], $ev ); ?>><?php echo esc_html( $el ); ?></option>
+			<?php endforeach; ?>
+		</select><small><?php esc_html_e( 'Only in one-to-one chats with staff numbers; donor, partner and group chats are not touched. Messages stay in the panel and disappear only from the WhatsApp app. If a staff member turns it off, it is turned back on. Works with Flux WhatsApp API 0.2.0+ and GOWA (wa-bridge 0.6.0+); Evolution API and OpenWA have no such setting for one-to-one chats.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'New numbers per staff member per day', 'flx-chat' ); ?></span><input type="number" min="0" max="1000" name="staff_new_numbers" value="<?php echo (int) $s['staff_new_numbers']; ?>"><small><?php esc_html_e( 'Payment and proxy messages go to at most this many new donor numbers a day per staff member; after that they come to the staff member instead. Numbers not on WhatsApp never get messages. 0 = no limit.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-check"><input type="checkbox" name="staff_inst_remind" value="1" <?php checked( (int) $s['staff_inst_remind'] ); ?>> <?php esc_html_e( 'Every morning, send each staff member their installments that are due or late', 'flx-chat' ); ?></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Installment reminder time', 'flx-chat' ); ?></span><input type="time" name="staff_inst_time" value="<?php echo esc_attr( (string) $s['staff_inst_time'] ); ?>"></label>
@@ -924,6 +929,7 @@ function flxc_save_settings() {
 		$upd['staff_own_iban']     = empty( $in['staff_own_iban'] ) ? 0 : 1;
 		$upd['staff_iban_donor']   = empty( $in['staff_iban_donor'] ) ? 0 : 1;
 		$upd['staff_cash_trust']   = empty( $in['staff_cash_trust'] ) ? 0 : 1;
+		$upd['staff_disappearing'] = in_array( (int) ( $in['staff_disappearing'] ?? 0 ), array( 0, 86400, 604800 ), true ) ? (int) $in['staff_disappearing'] : 0;
 		$upd['staff_new_numbers']  = min( 1000, max( 0, (int) ( $in['staff_new_numbers'] ?? 50 ) ) );
 		$upd['staff_inst_remind']  = empty( $in['staff_inst_remind'] ) ? 0 : 1;
 		$upd['staff_inst_time']    = preg_match( '/^\d{1,2}:\d{2}$/', (string) ( $in['staff_inst_time'] ?? '' ) ) ? (string) $in['staff_inst_time'] : '09:00';

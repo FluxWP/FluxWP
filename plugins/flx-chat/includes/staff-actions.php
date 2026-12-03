@@ -76,13 +76,14 @@ add_filter(
 			'caps' => $own,
 			'def'  => $f(
 				'staff_edit_record',
-				'PERSONEL: AÇILMIŞ kayıtta isim ya da dua düzeltir ("12 nolu kaydın 2. ismini Fatma Kaya yap", "15\'in duasını şifa yap"). Satır no özet/tablodaki sıra (1\'den). Uygulama yerine gönderilmiş satır kilitlidir. Tür, adet, tutar değişikliği burada değil: ödenmemişse staff_create_donation(replaces=no). Önce confirmed=false, onayda true.',
+				'PERSONEL: AÇILMIŞ kayıtta isim, dua ya da istenen tarihi düzeltir ("12 nolu kaydın 2. ismini Fatma Kaya yap", "15\'in duasını şifa yap", "12\'nin tarihini 20 Haziran yap"; ödenmiş kayıtta da). Satır no özet/tablodaki sıra (1\'den). Uygulama yerine gönderilmiş satır kilitlidir. Tür, adet, tutar değişikliği burada değil: ödenmemişse staff_create_donation(replaces=no). Önce confirmed=false, onayda true.',
 				array(
 					'donation'  => $num,
 					'rows'      => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => 'Değişecek satırlar; boşsa tüm satırlar' ),
 					'name'      => array( 'type' => 'string', 'description' => 'Yeni "kimin adına" (yalnız verilen satırlara)' ),
 					'dua_key'   => array( 'type' => 'string', 'description' => 'Yeni dua şablonu (nafile, adak, akika, sifa…)' ),
 					'dua_text'  => array( 'type' => 'string', 'description' => 'Personelin yazdığı tam dua metni (aynen)' ),
+					'target_date' => array( 'type' => 'string', 'description' => 'Yeni istenen tarih (YYYY-MM-DD, bugün ya da ileri); rows boşsa tüm satırlar' ),
 					'confirmed' => $conf,
 				)
 			),
@@ -571,11 +572,17 @@ function flxc_staff_edit_record( array $id, array $a, $chat, array &$state, arra
 	$name = trim( sanitize_text_field( (string) ( $a['name'] ?? '' ) ) );
 	$key  = sanitize_key( (string) ( $a['dua_key'] ?? '' ) );
 	$text = trim( sanitize_textarea_field( (string) ( $a['dua_text'] ?? '' ) ) );
-	if ( '' === $name && '' === $key && '' === $text ) {
-		return array( 'ok' => false, 'error' => 'Neyi değiştireyim? name, dua_key ya da dua_text ver.' );
+	// 1.86.0 (Ahmet): istenen tarih (kesim / uygulama günü) sonradan da değişir; ödenmiş kayıtta yeniden açmadan.
+	$date_in = trim( (string) ( $a['target_date'] ?? '' ) );
+	$date    = '' !== $date_in ? flxc_bot_target_date( $date_in ) : '';
+	if ( '' !== $date_in && '' === $date ) {
+		return array( 'ok' => false, 'error' => 'Tarih geçersiz ya da geçmişte (' . $date_in . '); YYYY-MM-DD, bugün ya da ileri bir gün olmalı.' );
+	}
+	if ( '' === $name && '' === $key && '' === $text && '' === $date ) {
+		return array( 'ok' => false, 'error' => 'Neyi değiştireyim? name, dua_key, dua_text ya da target_date ver.' );
 	}
 	$rows = array_values( array_unique( array_filter( array_map( 'intval', (array) ( $a['rows'] ?? array() ) ) ) ) );
-	$sig  = $did . '|' . implode( ',', $rows ) . '|' . md5( $name . '|' . $key . '|' . $text );
+	$sig  = $did . '|' . implode( ',', $rows ) . '|' . md5( $name . '|' . $key . '|' . $text . '|' . $date );
 	if ( $sandbox ) {
 		if ( ! flxc_staff_tdon( $state, $did ) ) {
 			return array( 'ok' => false, 'error' => 'Bu numarada bir kayıt yok.' );
@@ -610,7 +617,7 @@ function flxc_staff_edit_record( array $id, array $a, $chat, array &$state, arra
 	}
 	$locked = array();
 	foreach ( $pick as $n => $it ) {
-		if ( class_exists( 'FLXB_Track' ) && FLXB_Track::name_locked( $it ) ) {
+		if ( ( '' !== $name || '' !== $key || '' !== $text ) && class_exists( 'FLXB_Track' ) && FLXB_Track::name_locked( $it ) ) {
 			$locked[] = $n;
 		}
 	}
@@ -625,7 +632,7 @@ function flxc_staff_edit_record( array $id, array $a, $chat, array &$state, arra
 		$save( $state );
 		$old = array();
 		foreach ( $pick as $n => $it ) {
-			$old[] = $n . '. ' . (string) $it['beneficiary_name'];
+			$old[] = $n . '. ' . (string) $it['beneficiary_name'] . ( '' !== $date ? ' · tarih: ' . ( '' !== (string) ( $it['target_date'] ?? '' ) ? (string) $it['target_date'] : 'belirtilmedi' ) . ' → ' . $date : '' );
 		}
 		return array( 'ok' => true, 'donation' => $did, 'rows' => $old, 'note' => 'Personele değişikliği (satır: eski → yeni) kısaca yazıp onaylat; onaylarsa confirmed=true.' );
 	}
@@ -645,6 +652,12 @@ function flxc_staff_edit_record( array $id, array $a, $chat, array &$state, arra
 		if ( ( '' !== $key || '' !== $text ) && is_callable( $dua_set ) && call_user_func( $dua_set, (int) $it['id'], '' !== $key ? $key : 'custom', $text ) ) {
 			++$done;
 		}
+		if ( '' !== $date && class_exists( 'FLXB_Track' ) && ! in_array( (string) ( $it['status'] ?? '' ), array( 'done', 'delivered' ), true ) && FLXB_Track::set_target( (int) $it['id'], $date ) ) {
+			++$done;
+		}
+	}
+	if ( '' !== $date && $done && ( ! $rows || count( $pick ) === count( $items ) ) ) {
+		FLXB_Donations::update_meta( $did, array( 'target_date' => $date ) );
 	}
 	if ( ! empty( $chat['id'] ) && $done ) {
 		/* translators: 1: staff, 2: donation id */

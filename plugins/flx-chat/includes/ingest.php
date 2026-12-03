@@ -108,6 +108,12 @@ function flxc_parse_wa_message( $message ) {
 			$out['body']   = $e['body'];
 			return $out;
 		}
+		// 1.86.0: "kaybolan mesajlar" ayarı değişti (süre sn, 0 = kapalı); personel sohbetinde geri alınır.
+		if ( 3 === $type || 'EPHEMERAL_SETTING' === $type ) {
+			$out['kind']        = 'ephemeral';
+			$out['meta']['exp'] = (int) ( $p['ephemeralExpiration'] ?? 0 );
+			return $out;
+		}
 		$out['kind'] = 'ignore';
 		return $out;
 	}
@@ -353,6 +359,13 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 	}
 
 	if ( 'ignore' === $p['kind'] ) {
+		return 0;
+	}
+	if ( 'ephemeral' === $p['kind'] ) {
+		if ( ! $history ) {
+			/** 1.86.0: sohbetin kaybolan mesaj süresi değişti. @param int $exp saniye (0 = kapalı) */
+			do_action( 'flxc_wa_ephemeral', $conn_id, $jid, (int) $p['meta']['exp'], $from_me );
+		}
 		return 0;
 	}
 	if ( 'reaction' === $p['kind'] ) {
