@@ -1670,9 +1670,6 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 @media screen and (max-width: 782px) {
 	/* Ortak aranabilir seçicinin (Select) alttan penceresi uygulamanın alt çubuğunun üstünde. */
 	html body .flx-sel-pop.is-sheet { padding-bottom: var(--flxa-sheet-bottom) !important; }
-	/* Ortak liste çubuğunda (ListBar) başlıklı arama kutusu: modüllerin "input[type=search]{flex:1 1 100%}" kuralı
-	   sütun düzeninde kutuyu çok uzun yapıyordu (Bağışlar, Bağışçılar, Düzenli bağışlar). */
-	html body .flxa-list__field > input[type=search] { flex: none !important; height: auto; }
 	/* Sekme satırları yatay kayar; kaydırma çubuğu yer kaplamasın. */
 	html body .flx-tabs { scrollbar-width: none; }
 	html body .flx-tabs::-webkit-scrollbar { display: none; }
@@ -1688,4 +1685,13 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 	html body .overlay > .modal[role=dialog]:not(.flxa-nosheet)::before {
 		content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--flxa-border, rgba(0, 0, 0, .18));
 	}
+}
+
+/* 1.18.0: ortak liste çubuğunda (ListBar) başlıklı arama kutusu her genişlikte tek satır boyunda. Etiket sütun düzeninde
+   olduğu için modüllerin "input[type=search]{flex:1 1 260px}" gibi kuralları kutuyu dikine uzatıyordu (masaüstünde
+   Bağışlar 260 px yüksek arama, filtreler sağa taşıyordu). Eski bundle'larda paket CSS'i bu kuralı taşımıyor; burada ortak. */
+html body .flxa-list__field > input[type=search] { flex: none !important; height: var(--yl-h, 40px) !important; }
+@media screen and (min-width: 783px) {
+	/* Arama en çok 440 px; filtreler aynı satırda yanında (eski bundle'larda arama satırı boydan boya kaplıyordu). */
+	html body .flxa-list .flxa-list__search { flex: 1 1 280px !important; max-width: 440px !important; }
 }
