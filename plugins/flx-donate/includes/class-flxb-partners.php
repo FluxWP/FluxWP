@@ -200,7 +200,7 @@ final class FLXB_Partners {
 			return $out;
 		}
 		$names = wp_roles()->get_names();
-		foreach ( get_users( array( 'meta_key' => 'flx_org', 'meta_value' => (int) $partner_id, 'number' => 500, 'orderby' => 'display_name' ) ) as $u ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( get_users( array( 'meta_key' => 'flx_org', 'meta_value' => (string) (int) $partner_id, 'number' => 500, 'orderby' => 'display_name' ) ) as $u ) { // phpcs:ignore WordPress.DB.SlowDBQuery
 			if ( ! $u instanceof WP_User ) {
 				continue;
 			}
@@ -502,14 +502,13 @@ final class FLXB_Partners {
 	/** Item counts and sums of the last N months (oldest first), for the month cards. */
 	public static function month_stats( $kind, $months = 12, $partner_id = 0 ) {
 		global $wpdb;
-		$service = 'service' === $kind;
-		if ( ! $service ) {
+		if ( 'service' !== $kind ) {
 			return self::source_month_stats( (int) $months, (int) $partner_id );
 		}
-		$col     = $service ? 'i.partner_id' : 'i.source_id';
-		$df      = $service ? 'i.sent_at' : 'i.created_at';
-		$pr      = $service ? 'i.cost' : 'i.amount';
-		$cc      = $service ? 'i.cost_currency' : 'i.currency';
+		$col     = 'i.partner_id';
+		$df      = 'i.sent_at';
+		$pr      = 'i.cost';
+		$cc      = 'i.cost_currency';
 		$first   = wp_date( 'Y-m-01', strtotime( '-' . ( $months - 1 ) . ' months', strtotime( wp_date( 'Y-m-15' ) ) ) );
 		$w       = "i.status <> 'canceled' AND {$col} > 0 AND {$df} >= %s";
 		$a       = array( $first . ' 00:00:00' );
