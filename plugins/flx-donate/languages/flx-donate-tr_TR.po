@@ -6629,3 +6629,31 @@ msgstr "Hisse sahipleri"
 
 msgid "Subtotal"
 msgstr "Ara toplam"
+
+msgid "No charge (main organization)"
+msgstr "Ücret yok (ana kurum)"
+
+msgid "The service place's price"
+msgstr "Uygulama yerinin fiyatı"
+
+#, php-format
+msgid "The service place's price + %s"
+msgstr "Uygulama yerinin fiyatı + %s"
+
+msgid "agreed price"
+msgstr "anlaşma fiyatı"
+
+msgid "main organization, no charge"
+msgstr "ana kurum, ücret yok"
+
+msgid "the service place's price (+ difference)"
+msgstr "uygulama yerinin fiyatı (+ fark)"
+
+#, php-format
+msgid "%d without a charge"
+msgid_plural "%d without a charge"
+msgstr[0] "%d ücretsiz"
+msgstr[1] "%d ücretsiz"
+
+msgid "The difference cannot be negative."
+msgstr "Fark eksi olamaz."

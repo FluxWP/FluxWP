@@ -8,6 +8,13 @@
  * is sent to it is copied onto the item. Payments to and from partners are kept, and the
  * settlement shows per period what was sent, what it costs, and what was paid.
  *
+ * 2.64.0: a source partner (organization) has its own agreements (side "source") with a rule: "none"
+ * (the main organization, nothing is owed), "cost" (what the service place costs us plus an agreed difference,
+ * e.g. 25 $ + 5 $) or "fixed" (a price per record, by type and option, e.g. we pay the place 25 $ and the
+ * organization owes 30 $), dated like the service agreements.
+ * Agreements are dated, so a later change leaves past months as they were. Without one the gift price
+ * counts, as before. An organization can name its lead and its accountant (meta lead_user, accounting_user).
+ *
  * @package FLX_Bagis
  */
 
@@ -154,6 +161,16 @@ final class FLXB_Partners {
 			'note'         => sanitize_textarea_field( (string) ( $d['note'] ?? '' ) ),
 			'updated_at'   => flxb_now(),
 		);
+		if ( array_key_exists( 'lead_user', $d ) || array_key_exists( 'accounting_user', $d ) ) {
+			$old  = $id ? self::get( (int) $id ) : null;
+			$meta = self::meta( is_array( $old ) ? $old : array() );
+			foreach ( array( 'lead_user', 'accounting_user' ) as $k ) {
+				if ( array_key_exists( $k, $d ) ) {
+					$meta[ $k ] = absint( $d[ $k ] );
+				}
+			}
+			$row['meta'] = wp_json_encode( $meta );
+		}
 		$t = flxb_table( 'partners' );
 		if ( $id ) {
 			$wpdb->update( $t, $row, array( 'id' => (int) $id ) );
@@ -166,12 +183,49 @@ final class FLXB_Partners {
 		return (int) $id;
 	}
 
+	/** The partner's meta (lead_user, accounting_user …). */
+	public static function meta( array $p ) {
+		$m = json_decode( (string) ( $p['meta'] ?? '' ), true );
+		return is_array( $m ) ? $m : array();
+	}
+
+	/**
+	 * Site users of an organization (Flux Roles user meta flx_org).
+	 *
+	 * @return array<int, array{name: string, roles: string[]}>
+	 */
+	public static function people( $partner_id ) {
+		$out = array();
+		if ( ! (int) $partner_id ) {
+			return $out;
+		}
+		$names = wp_roles()->get_names();
+		foreach ( get_users( array( 'meta_key' => 'flx_org', 'meta_value' => (int) $partner_id, 'number' => 500, 'orderby' => 'display_name' ) ) as $u ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+			$roles = array();
+			foreach ( (array) $u->roles as $r ) {
+				$roles[] = isset( $names[ $r ] ) ? translate_user_role( $names[ $r ] ) : $r;
+			}
+			$out[ (int) $u->ID ] = array( 'name' => (string) $u->display_name, 'roles' => $roles );
+		}
+		return $out;
+	}
+
 	/* ---------- Agreements (prices) ---------- */
 
-	public static function prices( $partner_id = 0 ) {
+	/**
+	 * Agreements of a partner; $side 'service' or 'source' narrows them (empty = both).
+	 */
+	public static function prices( $partner_id = 0, $side = '' ) {
 		global $wpdb;
 		$t = flxb_table( 'partner_prices' );
-		$w = $partner_id ? $wpdb->prepare( 'WHERE partner_id = %d', (int) $partner_id ) : '';
+		$w = array();
+		if ( $partner_id ) {
+			$w[] = $wpdb->prepare( 'partner_id = %d', (int) $partner_id );
+		}
+		if ( 'service' === $side || 'source' === $side ) {
+			$w[] = $wpdb->prepare( 'side = %s', $side );
+		}
+		$w = $w ? 'WHERE ' . implode( ' AND ', $w ) : '';
 		return (array) $wpdb->get_results( "SELECT * FROM {$t} {$w} ORDER BY partner_id, type_id, option_key, valid_from DESC, id DESC", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -183,6 +237,8 @@ final class FLXB_Partners {
 			'partner_id' => absint( $d['partner_id'] ?? 0 ),
 			'type_id'    => absint( $d['type_id'] ?? 0 ),
 			'option_key' => sanitize_key( (string) ( $d['option_key'] ?? '' ) ),
+			'side'       => 'source' === ( $d['side'] ?? '' ) ? 'source' : 'service',
+			'rule'       => in_array( $d['rule'] ?? '', array( 'none', 'cost' ), true ) ? (string) $d['rule'] : 'fixed',
 			'price'      => round( (float) str_replace( ',', '.', (string) ( $d['price'] ?? 0 ) ), 4 ),
 			'currency'   => preg_match( '/^[A-Z]{3}$/', $cur ) ? $cur : flxb_default_currency(),
 			'valid_from' => $vf ? $vf : wp_date( 'Y-m-d' ),
@@ -191,6 +247,12 @@ final class FLXB_Partners {
 		);
 		if ( ! $row['partner_id'] ) {
 			return new WP_Error( 'flxb_price', __( 'Partner not found.', 'flx-donate' ) );
+		}
+		if ( 'service' === $row['side'] ) {
+			$row['rule'] = 'fixed';
+		}
+		if ( 'none' === $row['rule'] ) {
+			$row['price'] = 0;
 		}
 		$t = flxb_table( 'partner_prices' );
 		if ( $id ) {
@@ -215,10 +277,16 @@ final class FLXB_Partners {
 	 * @return array|null { price, currency, id }
 	 */
 	public static function cost( $partner_id, $type_id, $option_key = '', $date = '' ) {
+		$best = self::agreement( 'service', $partner_id, $type_id, $option_key, $date );
+		return $best ? array( 'price' => (float) $best['price'], 'currency' => (string) $best['currency'], 'id' => (int) $best['id'] ) : null;
+	}
+
+	/** The agreement row valid on a day (see cost()), of one side. */
+	public static function agreement( $side, $partner_id, $type_id, $option_key = '', $date = '' ) {
 		$date = $date ? $date : wp_date( 'Y-m-d' );
 		$best = null;
 		$rank = -1;
-		foreach ( self::prices( $partner_id ) as $a ) {
+		foreach ( self::prices( $partner_id, $side ) as $a ) {
 			if ( ! (int) $a['active'] || $a['valid_from'] > $date ) {
 				continue;
 			}
@@ -234,13 +302,57 @@ final class FLXB_Partners {
 				$rank = $r;
 			}
 		}
-		return $best ? array( 'price' => (float) $best['price'], 'currency' => (string) $best['currency'], 'id' => (int) $best['id'] ) : null;
+		return $best;
+	}
+
+	/**
+	 * What an organization owes for one record (settlement row with type_id, option_key, amount, currency,
+	 * cost, cost_currency, source_id, created_at). The organization's agreement on the record's day decides:
+	 * none → array( 'free' => true ); cost → the service cost (null while the record has none yet);
+	 * fixed → the agreed price. No agreement → the gift price, as before 2.64.0.
+	 *
+	 * @return array{price: float, currency: string, free?: bool}|null
+	 */
+	public static function source_charge( array $r ) {
+		$a = self::agreement( 'source', (int) $r['source_id'], (int) $r['type_id'], (string) ( $r['option_key'] ?? '' ), substr( (string) $r['created_at'], 0, 10 ) );
+		if ( ! $a ) {
+			return '' !== (string) $r['currency'] ? array( 'price' => (float) $r['amount'], 'currency' => (string) $r['currency'] ) : null;
+		}
+		if ( 'none' === $a['rule'] ) {
+			return array( 'price' => 0.0, 'currency' => '', 'free' => true );
+		}
+		if ( 'cost' === $a['rule'] ) {
+			// The service place's price plus the agreed difference (price column; 0 = the same price).
+			if ( (float) $r['cost'] <= 0 || '' === (string) $r['cost_currency'] ) {
+				return null;
+			}
+			$diff = (float) $a['price'];
+			if ( $diff > 0 && (string) $a['currency'] !== (string) $r['cost_currency'] ) {
+				return null; // The difference is in another currency than the place's price: no conversion, shown as without a price.
+			}
+			return array( 'price' => (float) $r['cost'] + $diff, 'currency' => (string) $r['cost_currency'] );
+		}
+		return array( 'price' => (float) $a['price'], 'currency' => (string) $a['currency'] );
+	}
+
+	/** The organization's current rule: 'none', 'cost', 'fixed' or '' (no agreement, gift price). */
+	public static function source_rule( $partner_id ) {
+		$a = self::agreement( 'source', $partner_id, 0 );
+		if ( ! $a ) {
+			foreach ( self::prices( $partner_id, 'source' ) as $x ) {
+				if ( (int) $x['active'] && $x['valid_from'] <= wp_date( 'Y-m-d' ) ) {
+					return (string) $x['rule'];
+				}
+			}
+			return '';
+		}
+		return (string) $a['rule'];
 	}
 
 	/** 'none' (no agreement for the type), 'on' (at least one active), 'off' (only switched-off ones). */
 	public static function price_state( $partner_id, $type_id = 0 ) {
 		$any = false;
-		foreach ( self::prices( $partner_id ) as $a ) {
+		foreach ( self::prices( $partner_id, 'service' ) as $a ) {
 			if ( $type_id && (int) $a['type_id'] && (int) $a['type_id'] !== (int) $type_id ) {
 				continue;
 			}
@@ -330,7 +442,7 @@ final class FLXB_Partners {
 		if ( $partner_id ) {
 			$w[] = $wpdb->prepare( "{$col} = %d", (int) $partner_id ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
-		$sel  = $service ? 'i.cost AS price, i.cost_currency AS cur' : 'i.amount AS price, i.currency AS cur';
+		$sel  = ( $service ? 'i.cost AS price, i.cost_currency AS cur' : 'i.amount AS price, i.currency AS cur' ) . ', i.amount, i.currency, i.cost, i.cost_currency, i.option_key';
 		$rows = (array) $wpdb->get_results( "SELECT i.id, i.code, i.type_id, i.option_label, i.beneficiary_name, i.status, i.place_name, i.partner_id, i.source_id, i.created_at, i.sent_at, i.done_at, i.target_date, {$col} AS pid, {$df} AS day, {$sel} FROM " . FLXB_Track::from() . ' WHERE ' . implode( ' AND ', $w ) . " ORDER BY {$df} ASC, i.id ASC", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$out  = array();
 		foreach ( $rows as $r ) {
@@ -339,6 +451,20 @@ final class FLXB_Partners {
 				$out[ $pid ] = array( 'name' => self::name( $pid ), 'n' => 0, 'sum' => array(), 'uncosted' => 0, 'paid' => array(), 'received' => array(), 'rows' => array() );
 			}
 			++$out[ $pid ]['n'];
+			if ( ! $service ) {
+				$ch = self::source_charge( $r );
+				if ( $ch && ! empty( $ch['free'] ) ) {
+					$out[ $pid ]['free'] = ( $out[ $pid ]['free'] ?? 0 ) + 1;
+					$r['price']          = 0;
+					$r['cur']            = '';
+					if ( $with_rows ) {
+						$out[ $pid ]['rows'][] = $r;
+					}
+					continue;
+				}
+				$r['price'] = $ch ? $ch['price'] : 0;
+				$r['cur']   = $ch ? $ch['currency'] : '';
+			}
 			if ( '' !== (string) $r['cur'] && ( ! $service || (float) $r['price'] > 0 ) ) {
 				$out[ $pid ]['sum'][ $r['cur'] ] = ( $out[ $pid ]['sum'][ $r['cur'] ] ?? 0 ) + (float) $r['price'];
 			} else {
@@ -373,6 +499,9 @@ final class FLXB_Partners {
 	public static function month_stats( $kind, $months = 12, $partner_id = 0 ) {
 		global $wpdb;
 		$service = 'service' === $kind;
+		if ( ! $service ) {
+			return self::source_month_stats( (int) $months, (int) $partner_id );
+		}
 		$col     = $service ? 'i.partner_id' : 'i.source_id';
 		$df      = $service ? 'i.sent_at' : 'i.created_at';
 		$pr      = $service ? 'i.cost' : 'i.amount';
@@ -396,6 +525,35 @@ final class FLXB_Partners {
 			$out[ $r['m'] ]['n'] += (int) $r['n'];
 			if ( '' !== (string) $r['c'] ) {
 				$out[ $r['m'] ]['sum'][ $r['c'] ] = ( $out[ $r['m'] ]['sum'][ $r['c'] ] ?? 0 ) + (float) $r['s'];
+			}
+		}
+		return $out;
+	}
+
+	/** month_stats() for organizations: each record priced by the organization's agreement (source_charge()). */
+	private static function source_month_stats( $months, $partner_id ) {
+		global $wpdb;
+		$first = wp_date( 'Y-m-01', strtotime( '-' . ( $months - 1 ) . ' months', strtotime( wp_date( 'Y-m-15' ) ) ) );
+		$w     = "i.status <> 'canceled' AND i.source_id > 0 AND i.created_at >= %s";
+		$a     = array( $first . ' 00:00:00' );
+		if ( $partner_id ) {
+			$w  .= ' AND i.source_id = %d';
+			$a[] = $partner_id;
+		}
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT i.source_id, i.type_id, i.option_key, i.amount, i.currency, i.cost, i.cost_currency, i.created_at FROM ' . flxb_table( 'items' ) . " i WHERE {$w}", $a ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		$out  = array();
+		for ( $i = $months - 1; $i >= 0; $i-- ) {
+			$out[ wp_date( 'Y-m', strtotime( "-$i months", strtotime( wp_date( 'Y-m-15' ) ) ) ) ] = array( 'n' => 0, 'sum' => array() );
+		}
+		foreach ( $rows as $r ) {
+			$m = substr( (string) $r['created_at'], 0, 7 );
+			if ( ! isset( $out[ $m ] ) ) {
+				continue;
+			}
+			++$out[ $m ]['n'];
+			$ch = self::source_charge( $r );
+			if ( $ch && empty( $ch['free'] ) && '' !== $ch['currency'] ) {
+				$out[ $m ]['sum'][ $ch['currency'] ] = ( $out[ $m ]['sum'][ $ch['currency'] ] ?? 0 ) + $ch['price'];
 			}
 		}
 		return $out;

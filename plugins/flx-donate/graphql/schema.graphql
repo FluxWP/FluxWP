@@ -1385,6 +1385,8 @@ type FlxDonationOrderNotes {
 
 """The partner editor with its agreements and payments."""
 type FlxDonationPartner {
+  """User id of the organization&#039;s accountant; 0 = none."""
+  accounting: Int!
   """Active."""
   active: Boolean!
   """Agreements."""
@@ -1407,6 +1409,8 @@ type FlxDonationPartner {
   isService: Boolean!
   """Brings gifts in."""
   isSource: Boolean!
+  """User id of the organization&#039;s lead; 0 = none."""
+  lead: Int!
   """Name."""
   name: String!
   """Note."""
@@ -1415,10 +1419,16 @@ type FlxDonationPartner {
   partnerLabel: String!
   """Payments."""
   payments: [FlxDonationPartnerPayment!]!
+  """
+  Site users of the organization (their organization on the Users screen).
+  """
+  people: [FlxDonationChoice!]!
   """Phone (WhatsApp)."""
   phone: String!
   """Key."""
   pkey: String!
+  """Users who can be chosen as lead or accountant."""
+  staff: [FlxDonationChoice!]!
   """Today (Y-m-d)."""
   today: String!
   """Donation types; empty = all."""
@@ -1427,6 +1437,8 @@ type FlxDonationPartner {
   typeOptions: [FlxDonationChoice!]!
   """Donation types."""
   types: [FlxDonationChoice!]!
+  """The Users screen; empty without the right."""
+  usersUrl: String!
 }
 
 """An agreed price of a partner."""
@@ -1441,6 +1453,14 @@ type FlxDonationPartnerAgreement {
   option: String!
   """Price, formatted."""
   price: String!
+  """
+  Organization rule: NONE (main organization), COST (the service place&#039;s price) or FIXED (the price).
+  """
+  rule: String!
+  """
+  SERVICE (what the place costs us) or SOURCE (what the organization owes us).
+  """
+  side: String!
   """Donation type."""
   type: String!
   """Valid from, formatted."""
@@ -1555,6 +1575,10 @@ input FlxDonationPartnerPriceAddInput {
   partnerId: Int!
   """Price."""
   price: String!
+  """Organization rule: NONE, COST or FIXED (default)."""
+  rule: String
+  """SERVICE (default) or SOURCE (an organization agreement)."""
+  side: String
   """
   Type and option ("type|option"; 0 = all types, empty option = all options).
   """
@@ -1673,6 +1697,8 @@ type FlxDonationPartnerRow {
 
 """Input for the flxDonationPartnerSave mutation."""
 input FlxDonationPartnerSaveInput {
+  """User id of the organization's accountant; 0 = none, null = unchanged."""
+  accounting: Int
   """Active."""
   active: Boolean!
   """
@@ -1693,6 +1719,8 @@ input FlxDonationPartnerSaveInput {
   isService: Boolean!
   """Brings gifts in."""
   isSource: Boolean!
+  """User id of the organization's lead; 0 = none, null = unchanged."""
+  lead: Int
   """Name."""
   name: String!
   """Note."""
@@ -1759,6 +1787,10 @@ type FlxDonationPartnerSettleRow {
   moved: String!
   """Name."""
   name: String!
+  """
+  How an organization is charged (its agreement rule); empty for service places.
+  """
+  note: String!
   """Open balance, formatted."""
   open: String!
   """Partner id."""

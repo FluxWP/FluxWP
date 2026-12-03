@@ -1,6 +1,11 @@
 query FlxDonatePartner($id: Int!) {
   flxDonationPartner(id: $id) {
     databaseId
+    lead
+    accounting
+    people { value label }
+    staff { value label }
+    usersUrl
     name
     pkey
     group
@@ -20,6 +25,6 @@ query FlxDonatePartner($id: Int!) {
     typeOptions { value label }
     today
     payments { databaseId date direction amount note }
-    agreements { databaseId type option price validFrom active note }
+    agreements { databaseId side rule type option price validFrom active note }
   }
 }
