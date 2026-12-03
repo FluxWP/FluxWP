@@ -143,6 +143,8 @@
 				if (!E) return;
 				var price = function (id) { return (S.models || []).filter(function (m) { return m.id === id; })[0]; };
 				var pb = price(cfg.model || M.bot), pj = price(cfg.judge || M.judge);
+				// 1.89.1: geçmişte bu modelle gerçek ücret / önbelleksiz ücret oranı (prompt önbelleği, sağlayıcı fiyatı).
+				var rb = (E.ratio || {})[cfg.model || M.bot] || 1;
 				var usd = function (x) { return '$' + (x < 0.01 ? x.toFixed(4) : x.toFixed(3)); };
 				var per = {}, tot = 0, bot = 0, jud = 0;
 				S.data.scenarios.forEach(function (s) {
@@ -150,7 +152,7 @@
 					var u = script ? 1 : s.turns.filter(function (m) { return m.role === 'user'; }).length;
 					var bi = hst ? hst.bi : u * E.turn.in, bo = hst ? hst.bo : u * E.turn.out;
 					var ji = s.expect.judge ? (hst && hst.ji ? hst.ji : E.judge.in) : 0, jo = s.expect.judge ? (hst && hst.jo ? hst.jo : E.judge.out) : 0;
-					var cb = pb ? (bi * pb.in + bo * pb.out) / 1e6 : 0, cj = pj ? (ji * pj.in + jo * pj.out) / 1e6 : 0;
+					var cb = pb ? rb * (bi * pb.in + bo * pb.out) / 1e6 : 0, cj = pj ? (ji * pj.in + jo * pj.out) / 1e6 : 0;
 					per[s.group] = (per[s.group] || 0) + cb + cj;
 					if (cfg.groups[s.group]) { tot += cb + cj; bot += cb; jud += cj; }
 				});
@@ -161,7 +163,7 @@
 				estEl.appendChild(h('strong', { text: t('Tahmini ücret: ~{c}', { c: usd(tot) }) }));
 				estEl.appendChild(document.createTextNode(' (' + t('asistan {a} + değerlendirici {j}', { a: usd(bot), j: usd(jud) }) + '). '));
 				estEl.appendChild(document.createTextNode(E.history
-					? t('Geçmiş {n} senaryo sonucunun ortalama token kullanımına göre; senaryo başına gerçek değer değişebilir.', { n: E.samples })
+					? t('Geçmiş {n} senaryo sonucunun ortalama token kullanımına göre; senaryo başına gerçek değer değişebilir.', { n: E.samples }) + (rb < 0.98 ? ' ' + t('Prompt önbelleği hesaba katıldı (×{r}).', { r: rb }) : '')
 					: t('Henüz çalıştırma yok; varsayılan tahmin: müşteri mesajı başına ~{i} giriş / {o} çıkış token.', { i: E.turn.in, o: E.turn.out })));
 				if (tot > (parseFloat(cfg.limit) || 0.5)) estEl.appendChild(h('span', { class: 'flxbb-est-warn', text: ' ' + t('Tahmin ücret limitini aşıyor; limit dolunca çalıştırma durur.') }));
 			}
