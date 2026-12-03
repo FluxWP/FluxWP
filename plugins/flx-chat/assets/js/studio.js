@@ -117,9 +117,10 @@
 	}
 	function banner() {
 		var cl = D.cloud || {};
-		if (cl.message && (cl.state === 'empty' || (!D.ready && (cl.state === 'off' || cl.state === 'unreachable')))) {
+		if (cl.message && (cl.state === 'empty' || (!D.ready && (cl.state === 'off' || cl.state === 'unreachable' || cl.state === 'lost')))) {
 			var cb = h('div', { class: 'flxbs-note is-warn' }, cl.message);
 			if (cl.state === 'empty' && cl.buy_url) cb.appendChild(h('span', {}, ' ', h('a', { href: cl.buy_url, target: '_blank', rel: 'noopener', text: t('Kredi al') })));
+			if (cl.state === 'lost' && cl.reconnect_url) cb.appendChild(h('span', {}, ' ', h('a', { href: cl.reconnect_url, text: t('Yeniden bağlan') })));
 			return cb;
 		}
 		if (!D.ready) return h('div', { class: 'flxbs-note is-warn' }, t('Yapay zekâ anahtarı ya da modeli girilmemiş.'), ' ', h('a', { href: B.settingsUrl + '&tab=ai', text: t('Ayarlar') }));

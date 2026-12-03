@@ -1167,6 +1167,7 @@ return array(
   'Unsupported message' => 'Desteklenmeyen mesaj',
   '{a} lines added, {d} lines removed' => '{a} satır eklendi, {d} satır çıkarıldı',
   'Buy credits' => 'Kredi al',
+  'Sign in again' => 'Yeniden bağlan',
   'No AI key or model has been entered.' => 'Yapay zekâ anahtarı ya da modeli girilmemiş.',
   'The assistant is off and does not reply to incoming messages.' => 'Asistan kapalı; gelen mesajlara cevap vermiyor.',
   'Test mode is on: the assistant only replies to test numbers.' => 'Test modu açık: asistan yalnız test numaralarına cevap veriyor.',

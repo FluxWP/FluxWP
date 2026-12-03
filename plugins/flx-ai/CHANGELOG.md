@@ -1,5 +1,8 @@
 # Flux AI — Değişiklikler
 
+## 0.38.2
+- `flxai_cloud_state()` yeni durum `lost`: FluxWP hesabı bağlantısı koptu ve kendiliğinden dönmedi (Flux Setup 1.7.7+); ileti + `reconnect_url` ("FluxWP ile giriş" sayfası). AI isteği bu durumda "oturum yenilenemedi" yerine net "yeniden giriş yapın" hatası verir. Yeni `flxai_cloud_lost()`.
+
 ## 0.38.1
 - Flux Cloud ile giriş yapılmış sitede "AI anahtarı yok" uyarısı çıkmasın: Flux Cloud geçici yanıt vermezse son iyi durum kullanılır (eskiden "hazır değil" diye 5 dakika önbelleğe alınıyordu), yanıt yoksa yalnız 1 dakika.
 - Yeni `flxai_cloud_state()` (none | ready | empty | off | unreachable + ileti): kredi bitti, Cloud'da AI kapalı ya da Cloud'a ulaşılamıyor durumları için ayrı uyarı metni.

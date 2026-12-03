@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.88.1
+- Assistant studio: when the site's Flux Cloud connection ended, the notice says so with a "Sign in again" link (Flux AI 0.38.2 `lost` state) instead of "No AI key or model has been entered".
+
 ## 1.87.1
 - Assistant studio: the "No AI key or model has been entered" notice no longer shows when a site is signed in to Flux Cloud (Flux AI 0.38.1 keeps the last good Flux Cloud answer when Flux Cloud does not reply). Flux Cloud cases get their own notice: credits run out (with a "Buy credits" link), AI turned off for the site in the account, Flux Cloud not reachable.
 

@@ -17,6 +17,11 @@ function flxai_cloud_connected() {
 	return class_exists( 'FLXK_Cloud' ) && FLXK_Cloud::connected();
 }
 
+/** The FluxWP account connection ended on fluxwp.com and did not come back by itself (Flux Setup 1.7.7+). */
+function flxai_cloud_lost() {
+	return class_exists( 'FLXK_Cloud' ) && method_exists( 'FLXK_Cloud', 'lost' ) && FLXK_Cloud::lost();
+}
+
 function flxai_cloud_mode() {
 	$m = (string) flxai_setting( 'cloud_ai', 'auto' );
 	return in_array( $m, array( 'auto', 'always', 'off' ), true ) ? $m : 'auto';
@@ -72,18 +77,29 @@ function flxai_cloud_status( $fresh = false ) {
 
 /**
  * Where the Flux Cloud AI credits stand, for notices: state is none (not connected or turned off here),
- * ready, empty (connected, no credits left), off (Flux Cloud has AI turned off for this site or account) or
- * unreachable (Flux Cloud did not answer and nothing is remembered).
+ * ready, empty (connected, no credits left), off (Flux Cloud has AI turned off for this site or account),
+ * unreachable (Flux Cloud did not answer and nothing is remembered) or lost (the FluxWP account connection ended
+ * and did not come back by itself: `reconnect_url` leads to "Sign in with FluxWP").
  *
- * @return array{state:string,message:string,buy_url:string}
+ * @return array{state:string,message:string,buy_url:string,reconnect_url:string}
  */
 function flxai_cloud_state() {
 	$out = array(
-		'state'   => 'none',
-		'message' => '',
-		'buy_url' => '',
+		'state'         => 'none',
+		'message'       => '',
+		'buy_url'       => '',
+		'reconnect_url' => '',
 	);
-	if ( ! flxai_cloud_connected() || 'off' === flxai_cloud_mode() ) {
+	if ( 'off' === flxai_cloud_mode() ) {
+		return $out;
+	}
+	if ( flxai_cloud_lost() ) {
+		$out['state']         = 'lost';
+		$out['message']       = __( 'The Flux Cloud connection of this site ended, so AI credits cannot be used. Sign in with FluxWP again.', 'flx-ai' );
+		$out['reconnect_url'] = FLXK_Cloud::reconnect_url();
+		return $out;
+	}
+	if ( ! flxai_cloud_connected() ) {
 		return $out;
 	}
 	$c = flxai_cloud_status();
@@ -190,8 +206,9 @@ function flxai_openrouter_conn( $provider = 'openrouter', $force = false ) {
 	}
 	$tok = FLXK_Cloud::access_token( $force );
 	if ( is_wp_error( $tok ) ) {
+		$lost = 'flxk_cloud_lost' === $tok->get_error_code();
 		/* translators: %s: error */
-		return new WP_Error( 'flxai_cloud', sprintf( __( 'Flux Cloud session could not be renewed: %s', 'flx-ai' ), $tok->get_error_message() ) );
+		return new WP_Error( 'flxai_cloud', $lost ? $tok->get_error_message() : sprintf( __( 'Flux Cloud session could not be renewed: %s', 'flx-ai' ), $tok->get_error_message() ), $lost ? array( 'reconnect_url' => FLXK_Cloud::reconnect_url() ) : null );
 	}
 	return array(
 		'base'  => untrailingslashit( (string) flxai_cloud_status()['base'] ),
