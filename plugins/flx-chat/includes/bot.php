@@ -1109,6 +1109,9 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 		'max_tokens' => 1500, // düşünen modeller sınırın bir kısmını düşünmeye harcıyor; 800'de cevap yarıda kesiliyordu
 		'timeout'    => 40,
 	);
+	if ( ! empty( $chat['id'] ) ) {
+		$opts['session'] = 'wa-' . (int) $chat['id']; // 1.89.2: OpenRouter aynı sohbeti aynı sağlayıcıya yollar (önbellek)
+	}
 	if ( ! empty( $ctx['model'] ) ) {
 		$opts['model'] = (string) $ctx['model'];
 	}

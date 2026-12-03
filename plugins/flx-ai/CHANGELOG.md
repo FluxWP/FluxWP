@@ -1,5 +1,11 @@
 # Flux AI — Değişiklikler
 
+## 0.38.4
+- Prompt önbelleği artık OpenRouter ve Flux Cloud'da da çalışıyor (önceden yalnız doğrudan Anthropic anahtarında). Claude modellerinde önbellek işaretli sabit sistem parçası `cache_control` kırılma noktası olur (araçlar + sabit talimat), istek ayrıca üstte otomatik önbellek taşır; araç turlarında geçmiş de önbellekten okunur. 1 saat modunda `ttl: 1h`. Gemini'de yalnız parça kırılma noktası (5 dk). Diğer modeller kendiliğinden önbellekler. Ayarlar › Önbellek (kapalı / 5 dk / 1 sa) hepsine uygulanır.
+- `session` seçeneği (ya da `chat_id`) özetlenmiş OpenRouter `session_id`'si olur; bir sohbet aynı sağlayıcıda kalır ve önbelleğe isabet eder.
+- Flux Cloud bunları 0.4.7'den itibaren iletir.
+- Aracı (relay, Flux Cloud'un kullandığı): Claude isteği bu sitenin Anthropic anahtarına gidiyorsa ve önbellek isteniyorsa artık Anthropic'in yerel Messages API'siyle gider (`flxai_relay_anthropic_native`); Anthropic'in OpenAI uyumlu ucu önbelleği desteklemiyordu, Cloud'dan gelen Claude isteklerinde önbellek bu yüzden hep 0'dı. Akışlı (stream) istekler eskisi gibi uyumlu uçtan, önbelleksiz gider; o yolda önbellek alanları silinir.
+
 ## 0.38.3
 - `flxai_cloud_state()` yeni durum `lost`: FluxWP hesabı bağlantısı koptu ve kendiliğinden dönmedi (Flux Setup 1.7.9+); ileti + `reconnect_url` ("FluxWP ile giriş" sayfası). AI isteği bu durumda "oturum yenilenemedi" yerine net "yeniden giriş yapın" hatası verir. Yeni `flxai_cloud_lost()`.
 

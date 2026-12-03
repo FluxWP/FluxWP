@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.89.3
+- WhatsApp assistant requests carry the chat as a `session` (Flux AI 0.38.4 turns it into a hashed OpenRouter `session_id`), so one conversation stays on one provider and the prompt cache is hit. With Flux AI 0.38.4 and Flux Cloud 0.4.7 the fixed prompt and tools are read from the cache on OpenRouter / Flux Cloud too.
+
 ## 1.89.2
 - Assistant: a contact card sent on its own whose name matches the selected donation's "on behalf of" name ("Ömer Bey" ↔ Ömer Ali Bellikli) is that person's card. The assistant no longer asks "payer or reference?"; it calls set_order again with the card's name and number, and the new summary and confirmation go out. It asks only when it is unclear (no matching name, or a second card).
 - Staff chats: the donor "Donation and payment" rules (set_order flow, about 3k characters) are no longer sent when the donor registration tools are hidden; one line points to staff_create_donation instead (benchmark 4, p11).
