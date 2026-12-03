@@ -2,6 +2,9 @@
 
 ## 1.89.2
 - Assistant: a contact card sent on its own whose name matches the selected donation's "on behalf of" name ("Ömer Bey" ↔ Ömer Ali Bellikli) is that person's card. The assistant no longer asks "payer or reference?"; it calls set_order again with the card's name and number, and the new summary and confirmation go out. It asks only when it is unclear (no matching name, or a second card).
+- Live context breakdown: every live assistant turn now measures what its input was made of (character counts only, no extra AI call). One "Context" line is stored in the turn's trace (Background jobs › trace, compressed, no new table) and added to the trace message.
+- Conversation summaries: each new summary appears in the panel as a note in the chat (🧠 Conversation summary). The assistant does not see this note, and it is not sent to WhatsApp.
+- Rolling memory: up to 3 summaries are kept per person. Before the oldest is dropped, the same summary call folds it into one "eski konuşmalar" fact (at most 2 sentences), so long histories stay small without losing what matters.
 
 ## 1.89.1
 - Benchmark cost estimate: uses only the last 3 results of each scenario (old runs with a longer prompt no longer inflate it) and the real/uncached cost ratio of earlier runs with the same model, so prompt caching and the provider's real price are counted.

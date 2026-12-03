@@ -883,6 +883,7 @@ function flxc_bot_turn( $chat ) {
 				'cont'        => ! empty( $ctx['cont'] ) ? 1 : 0,
 				'interrupted' => ! empty( $ctx['interrupted'] ) ? 1 : 0,
 				'error'       => is_wp_error( $reply ) ? $reply->get_error_message() : '',
+				'ctx'         => function_exists( 'flxc_bot_ctx_breakdown' ) ? flxc_bot_ctx_breakdown( (array) ( $ctx['ctx_marks'] ?? array() ), (array) ( $ctx['usage'] ?? array() ) ) : null,
 			)
 		);
 		flxc_bot_stat_add( is_wp_error( $reply ) ? array( 'errors' => 1 ) : array(), (array) ( $ctx['usage'] ?? array() ), (int) $chat['id'] );
@@ -1091,8 +1092,9 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 			}
 			$opts['timeout'] = min( 40, $left );
 		}
-		// 1.89.0: test sohbeti / benchmark: bu çağrının girişi nereden geliyor (bağlam dökümü).
-		if ( ! empty( $ctx['sandbox'] ) && function_exists( 'flxc_bot_ctx_measure' ) ) {
+		// 1.89.0: bu çağrının girişi nereden geliyor (bağlam dökümü). 1.89.2: canlıda da ölçülür (yalnız karakter
+		// sayımı, ek AI çağrısı yok); sonuç turun izine (jobs.trace, sıkıştırılmış) yazılır.
+		if ( function_exists( 'flxc_bot_ctx_measure' ) ) {
 			if ( ! isset( $ctx['ctx_base'] ) ) {
 				$ctx['ctx_base'] = count( $messages );
 			}

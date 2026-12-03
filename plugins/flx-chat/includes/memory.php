@@ -333,17 +333,24 @@ function flxc_mem_summarize( $chat_id, $deadline = 0 ) {
 		return array( 'status' => 'skipped', 'note' => __( 'No new messages to summarize.', 'flx-chat' ), 'usage' => array() );
 	}
 	$known = array();
+	$sums  = array();
 	foreach ( flxc_mem_items( $chat ) as $r ) {
 		if ( 'fact' === $r['kind'] ) {
 			$known[] = '- ' . $r['k'] . ': ' . $r['v'];
+		} else {
+			$sums[] = '- ' . flxc_mem_when( $r['created_at'] ) . ': ' . str_replace( "\n", ' ', (string) $r['v'] );
 		}
 	}
+	// 1.89.2 (Ahmet): kişi başına son 3 özet tutulur. Yeni özetle en eskisi silinecekse önce eski konuşmalar tek
+	// bilgide ("eski konuşmalar") birleşir; aynı çağrıda, ek AI isteği yok. Böylece uzun geçmiş kaybolmaz, büyümez.
+	$roll = count( $sums ) >= 3;
 	$sys = "Bir yardım kuruluşunun WhatsApp konuşmasını kısa ve tarafsız özetliyorsun. Yalnız JSON döndür:\n"
 		. '{"summary":"2-4 cümle: kişi ne istedi, ne yapıldı, açık kalan konu","facts":[{"key":"kısa anahtar","value":"değer"}],"forget":["anahtar"]}' . "\n"
 		. "facts: kişi hakkında ileride işe yarayacak kalıcı bilgiler (nasıl hitap edilmek istediği, ad soyadı, yakınlarının adı ve yakınlığı (ör. \"eşinin adı\"), bağışta adına sertifika istediği kişiler ve numaraları (anahtar yakınlık, ör. \"annesi\": \"Fatma Yılmaz · Tel: +90 …\"), telefon numaraları, e-posta, tercih ettiği bağış türü, özel günler, alışkanlıkları). Anahtarlar Türkçe, küçük harf ve kısa olsun. Mevcut bir bilgi değiştiyse aynı anahtarla yeni değeri yaz; aynısını tekrar yazma. Ödeme, kart ve geçici ayrıntıları yazma. Sistemin gönderdiği sertifika ve bildirim mesajlarındaki isimler kişinin adı ya da hitabı değildir (başkası adına olabilir).\n"
 		. "forget: kişinin silinmesini istediği bilgilerin anahtarları; tümünü istediyse [\"*\"].\n"
+		. ( $roll ? 'history: "eski konuşmalar" bilgisini, en eski önceki özeti de katarak güncelle; en fazla 2 kısa cümle, yalnız ileride işe yarayacak olanlar (yaptığı bağışlar, açık kalan konular). JSON\'a "history" alanı olarak ekle.' . "\n" : '' )
 		. 'Konuşmada yer almayan bir şey uydurma. Özet konuşmanın dilinde olsun.';
-	$usr = "Mevcut bilgiler:\n" . ( $known ? implode( "\n", $known ) : '-' ) . "\n\nKonuşma:\n" . $tr['text'];
+	$usr = "Mevcut bilgiler:\n" . ( $known ? implode( "\n", $known ) : '-' ) . ( $roll ? "\n\nÖnceki özetler (en yeni önce):\n" . implode( "\n", $sums ) : '' ) . "\n\nKonuşma:\n" . $tr['text'];
 	$opt = array(
 		'purpose'     => 'bot',
 		'max_tokens'  => 900,
@@ -376,9 +383,17 @@ function flxc_mem_summarize( $chat_id, $deadline = 0 ) {
 			}
 		}
 	}
+	$hist = $roll ? trim( (string) ( $j['history'] ?? '' ) ) : '';
+	if ( '' !== $hist ) {
+		flxc_mem_set( $chat, 'eski konuşmalar', $hist, 'summary' );
+	}
 	$sum = trim( (string) ( $j['summary'] ?? '' ) );
 	if ( '' !== $sum ) {
 		flxc_mem_set( $chat, 'özet', $sum, 'summary', 'summary', (int) floor( $tr['last'] / 1000 ) );
+		// 1.89.2: özet panelde sohbete not olarak düşer (asistan görmez, WhatsApp'a gitmez).
+		if ( function_exists( 'flxc_system_message' ) ) {
+			flxc_system_message( $chat, '🧠 ' . __( 'Conversation summary', 'flx-chat' ) . ': ' . $sum, array( 'mem_summary' => 1 ) );
+		}
 	}
 	$set( $tr['last'] );
 	flxc_bot_stat_add( array( 'summaries' => 1 ), $usage, (int) $chat_id );
