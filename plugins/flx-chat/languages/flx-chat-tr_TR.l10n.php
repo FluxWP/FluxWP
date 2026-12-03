@@ -3784,5 +3784,8 @@ return array(
   'Staff changes the requested date of a record' => 'Personel kaydın istenen tarihini değiştirir',
   'Donation #%d will be cancelled and this one opened instead.' => 'Bağış #%d iptal edilip yerine bu kayıt açılacak.',
   'This is opened as a separate, additional donation for the same donor.' => 'Aynı bağışçıya ayrı, ikinci bir kayıt olarak açılacak.',
+  'Longer voice messages are not listened to. From staff, a fixed warning is sent and the assistant is not called; from others the assistant says "the voice message was too long for us to listen to".' => 'Daha uzun sesler dinlenmez. Personelden gelirse sabit bir uyarı gider ve asistan çağrılmaz; diğerlerinde asistan "sesli mesaj dinleyemeyeceğimiz kadar uzundu" der.',
+  'Your voice message (%2$s) is longer than %1$d seconds, so I did not listen to it. Please send a shorter voice message or write it.' => 'Sesli mesajınız (%2$s) %1$d saniyeden uzun olduğu için dinlemedim. Lütfen daha kısa bir ses gönderin ya da yazın.',
+  'Staff voice message (%1$s) was too long: it was not transcribed and the assistant was not called; a warning was sent.' => 'Personelin sesli mesajı (%1$s) çok uzundu: metne çevrilmedi, asistan çağrılmadı; uyarı gönderildi.',
  ),
 );
