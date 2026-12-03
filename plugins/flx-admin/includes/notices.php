@@ -38,6 +38,7 @@ function flxa_notices_url() {
 	return admin_url( 'admin.php?page=flxa-notices' );
 }
 
+<<<<<<< HEAD
 /* ---------- Kaynak: her uyarının hangi eklentiden geldiği (eklenti bazlı gizleme için) ---------- */
 
 /** Uyarı kancaları. */
@@ -155,6 +156,8 @@ add_action(
 	}
 );
 
+=======
+>>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 /* Yakalama: core önce network_/user_/admin_notices, sonra all_admin_notices çalıştırır. */
 foreach ( array( 'network_admin_notices', 'user_admin_notices', 'admin_notices' ) as $flxa_hook ) {
 	add_action( $flxa_hook, 'flxa_notices_open', PHP_INT_MIN );
@@ -178,7 +181,11 @@ function flxa_notices_close() {
 	$GLOBALS['flxa_ntc_done'] = true;
 	$html                     = (string) ob_get_clean();
 	echo '<template id="flxa-ntc-src">' . $html . '</template>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- other plugins' own escaped notice output, moved as is.
+<<<<<<< HEAD
 	// Hemen dağıtılır (ilk boyamadan önce): uyarılar zil listesine, diğer çıktı yerine. <!--flxa-src:slug|ad--> işaretleri kaynağı verir.
+=======
+	// Hemen dağıtılır (ilk boyamadan önce): uyarılar zil listesine, diğer çıktı yerine.
+>>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 	$js = <<<'JS'
 (function(d){
 var t=d.getElementById("flxa-ntc-src"),l=d.getElementById("flxa-ntc-list");
@@ -188,10 +195,16 @@ function live(s){var n=d.createElement("script");for(var i=0;i<s.attributes.leng
 function fix(n){if(n.nodeType!==1)return n;if(n.tagName==="SCRIPT")return live(n);var ss=n.querySelectorAll("script");for(var i=0;i<ss.length;i++)ss[i].parentNode.replaceChild(live(ss[i]),ss[i]);return n;}
 function hid(n){return n.hidden||/(^|\s)hidden(\s|$)/.test(n.className||"")||/display\s*:\s*none/i.test(n.getAttribute("style")||"");}
 function isN(n){if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||hid(n)||!(n.textContent||"").trim())return false;if(n.matches(S))return true;return !!n.querySelector(S)&&!n.querySelector(F);}
+<<<<<<< HEAD
 var p=t.parentNode,c=0,src="",nm="";
 Array.prototype.slice.call(t.content.childNodes).forEach(function(k){
  if(k.nodeType===8){var m=/^flxa-src:([a-z0-9_-]*)(?:\|(.*))?$/.exec(k.data);if(m){src=m[1];nm=m[2]||"";}return;}
  if(l&&isN(k)){k.classList.add("inline","flxa-ntc");if(src){k.setAttribute("data-flxa-src",src);k.setAttribute("data-flxa-src-name",nm);}l.appendChild(fix(k));c++;}
+=======
+var p=t.parentNode,c=0;
+Array.prototype.slice.call(t.content.childNodes).forEach(function(k){
+ if(l&&isN(k)){k.classList.add("inline","flxa-ntc");l.appendChild(fix(k));c++;}
+>>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
  else if(k.nodeType===1||(k.nodeType===3&&k.textContent.trim())){p.insertBefore(fix(k),t);}
 });
 p.removeChild(t);d.documentElement.setAttribute("data-flxa-ntc",String(c));
@@ -238,7 +251,11 @@ add_action(
 			<?php if ( ! $page ) : ?>
 			<a class="flxa-ntc-act" href="<?php echo esc_url( flxa_notices_url() ); ?>" title="<?php esc_attr_e( 'Open on a page', 'flx-admin' ); ?>"><?php echo flxa_icon( 'external', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php esc_html_e( 'Open on page', 'flx-admin' ); ?></span></a>
 			<?php endif; ?>
+<<<<<<< HEAD
 			<button type="button" class="flxa-ntc-act flxa-ntc-set" data-flxa-ntc-settings title="<?php esc_attr_e( 'Notification settings', 'flx-admin' ); ?>" aria-label="<?php esc_attr_e( 'Notification settings', 'flx-admin' ); ?>" hidden><?php echo flxa_icon( 'gear', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+=======
+			<button type="button" class="flxa-ntc-act flxa-ntc-set" data-flxa-ntc-settings data-url="<?php echo esc_url( (string) apply_filters( 'flxa_notice_settings_url', '' ) ); ?>" title="<?php esc_attr_e( 'Notification settings', 'flx-admin' ); ?>" aria-label="<?php esc_attr_e( 'Notification settings', 'flx-admin' ); ?>" hidden><?php echo flxa_icon( 'gear', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+>>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 			<button type="button" class="flxa-ntc-act" data-flxa-ntc-close aria-label="<?php esc_attr_e( 'Close', 'flx-admin' ); ?>"><?php echo flxa_icon( 'x', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		</span>
 	</div>

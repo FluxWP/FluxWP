@@ -1575,6 +1575,7 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-list > .flxa-ntc .notice-dismiss { top: 4px; right: 2px; }
 .flxa-ntc-list > .flxa-ntc img { max-width: 100%; height: auto; }
 
+<<<<<<< HEAD
 /* Eklenti bazlı gizleme */
 .flxa-ntc-list > .flxa-ntc[hidden] { display: none !important; }
 .flxa-ntc-list > .flxa-ntc.is-muted { opacity: .6; border-left-color: var(--flxa-border-strong) !important; }
@@ -1584,6 +1585,8 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-foot[hidden] { display: none; }
 .flxa-ntc-page .flxa-ntc-foot { border-top: 0; padding: 12px 0 0; }
 
+=======
+>>>>>>> 5953abe6e5de38a142260e93c9c5d92f4adf10ee
 /* Bildirimler sayfası */
 .flxa-ntc-page { max-width: 760px; margin-top: 16px; }
 .flxa-ntc-page .flxa-ntc-list { padding: 0; overflow: visible; }
