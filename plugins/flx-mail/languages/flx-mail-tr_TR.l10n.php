@@ -1968,5 +1968,11 @@ return array(
   'Connection saved. Scan the QR to finish.' => 'Bağlantı kaydedildi. Bitirmek için QR\'ı tarayın.',
   'Off by default. When on, messages you write to your own number (WhatsApp "Message yourself") are handled like incoming messages, so you can try the assistant, registration and other flows with one phone. The assistant never answers its own replies. Turn it off on a live number.' => 'Varsayılan kapalı. Açıkken kendi numaranıza yazdığınız mesajlar (WhatsApp\'ta "Kendinize mesaj") gelen mesaj gibi işlenir; asistanı, kaydı ve diğer akışları tek telefonla deneyebilirsiniz. Asistan kendi cevabına cevap vermez. Canlı numarada kapalı bırakın.',
   'Reply to messages written to my own number (test)' => 'Kendi numaramıza yazılanlara cevap ver (test)',
+  'Delete…' => 'Sil…',
+  'Delete the connection "%s"?' => '"%s" bağlantısı silinsin mi?',
+  'Delete the connection only' => 'Yalnız bağlantıyı sil',
+  'The number stays on the server; you can add it again later without a QR scan.' => 'Numara sunucuda kalır; sonra QR taramadan yeniden eklenebilir.',
+  'Delete connection' => 'Bağlantıyı sil',
+  'The session, message history and contacts are deleted on the server; adding it again needs a QR scan.' => 'Oturum, mesaj geçmişi ve kişiler sunucuda da silinir; yeniden eklemek için QR taramak gerekir.',
  ),
 );
