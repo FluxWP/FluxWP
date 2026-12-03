@@ -6626,3 +6626,6 @@ msgstr "Seçenekler tek satırda çip olarak, altında büyük bir adet sayacı;
 
 msgid "Share owners"
 msgstr "Hisse sahipleri"
+
+msgid "Subtotal"
+msgstr "Ara toplam"

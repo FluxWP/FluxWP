@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.63.0
+- **Niyet çipleri yeni görünüm** (Ahmet, taslak B): Seçenekler tek bir sekme şeridinde (her sekme açık gri çerçeveli ve köşeleri yuvarlak, seçili sekme beyaz ve koyu çerçeveli, fiyat altında). Altında adet kutusu ile "Ara toplam" kutusu yan yana (adet × adet başına tutar, anında); mobilde alt alta. Ara toplam zemini `--flxwb-subtot-bg` ile siteden değiştirilebilir.
+
 ## 2.62.0
 - **Niyet çipleri görünümü** (Ahmet): Seçenek görünümüne yeni "Niyet çipleri". Seçenekler (Nafile, Adak, Akika…) tek satırda fiyatlı çip, altında büyük "Kaç adet?" sayacı ve "Adet başına 6.000 ₺" satırı. Vekâletli türlerde her hissenin adı ve isteğe bağlı telefonu hep birlikte açık durur ("Hisse sahipleri"), "Diğerlerine uygula" tuşu korunur.
 - **Sitedeki bağış formunda başlangıç fiyatı ve ek bağış**: Başlangıç fiyatlı türde (ör. Kurban 6.000 TL'den) "Daha fazla vermek istiyorum" ile adet başına tutar yazılabilir (boş = başlangıç fiyatı; altı yazılırsa uyarı, sunucu da kabul etmez). Türün ek bağışları (ör. "Zekât (isteğe bağlı)") hazır tutar tuşları (150 / 300 / 500 ₺; EUR/USD/GBP 25 / 50 / 75) ve boş "Diğer tutar" alanıyla seçilir. Ek bağış bölümü formun sonunda, vekâlet onayının hemen üstünde durur. Toplam anında güncellenir; sepette ve siparişte "Birim fiyat" ve "Ek bağışlar" satırları görünür. Ödeme alınınca bağış kaydı `price_up` ve `extras` ile açılır (Ek bağış ve başlangıç fiyatı üstü raporu, CSV, bağış detayı); takip kayıtları (adetler, süreç panosu) ek bağışı içermez. Siteden gelen bağış asistan, personel ve panelden açılanla aynı izlenir.

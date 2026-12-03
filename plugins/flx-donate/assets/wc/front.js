@@ -205,6 +205,8 @@
 				sum = unitPrice(P, o) * units;
 				var ul = P.querySelector('[data-flxwb-unit-line]');
 				if (ul) ul.textContent = String(L.perUnit || '%s per unit').replace('%s', money(unitPrice(P, o)));
+				var stt = P.querySelector('[data-flxwb-subtotal]');
+				if (stt) stt.textContent = money(sum);
 				var n = units * (o.n || 1);
 				pcs = n;
 				if (o.unit === 'fidan') label = n.toLocaleString(document.documentElement.lang || undefined) + ' 🌱';

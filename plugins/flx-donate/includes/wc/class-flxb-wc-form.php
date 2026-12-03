@@ -948,7 +948,7 @@ final class FLXB_WC_Form {
 		$id    = (int) $t['id'];
 		$label = '' !== FLXB_WC_Look::label( 'option_label' ) ? FLXB_WC_Look::label( 'option_label' ) : __( 'Choose an option', 'flx-donate' );
 		$qty   = false;
-		echo '<fieldset class="flxwb-fs flxwb-opts-fs flxwb-chipsfs is-picked" data-flxwb-optview="chips"><legend class="flxwb-legend">' . esc_html( $label ) . '</legend><div class="flxwb-chips" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
+		echo '<fieldset class="flxwb-fs flxwb-opts-fs flxwb-chipsfs is-picked" data-flxwb-optview="chips"><legend class="flxwb-legend">' . esc_html( $label ) . '</legend><div class="flxwb-chips flxwb-chips--seg" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
 		foreach ( $cards as $o ) {
 			$qty = $qty || ! empty( $d['opts'][ $o['key'] ]['qty'] );
 			echo '<label class="flxwb-chip"><input type="radio" name="o[' . esc_attr( (string) $id ) . ']" value="' . esc_attr( $o['key'] ) . '"' . checked( $sel, $o['key'], false ) . '><span class="flxwb-chip__l">' . esc_html( $o['label'] ) . '</span><small class="flxwb-chip__p">' . wp_kses_post( self::price_short( (float) FLXB_Types::option_price( $t, $o, $money ) ) ) . '</small></label>';
@@ -959,7 +959,8 @@ final class FLXB_WC_Form {
 		echo '</div>';
 		if ( $qty ) {
 			$cid = 'flxwb-q-' . $id;
-			echo '<div class="flxwb-qtybox" data-flxwb-qtybox><div class="flxwb-qtybox__text"><label class="flxwb-qtybox__h" for="' . esc_attr( $cid ) . '">' . esc_html__( 'How many?', 'flx-donate' ) . '</label>';
+			/* 2.63.0 (Ahmet, B): the counter box and the option subtotal side by side under the segmented options. */
+			echo '<div class="flxwb-qtyrow" data-flxwb-qtybox><div class="flxwb-qtybox"><div class="flxwb-qtybox__text"><label class="flxwb-qtybox__h" for="' . esc_attr( $cid ) . '">' . esc_html__( 'How many?', 'flx-donate' ) . '</label>';
 			echo '<small><span data-flxwb-unit-line></span>';
 			if ( FLXB_Price_Flex::on( $t ) ) {
 				echo ' <button type="button" class="flxwb-more" data-flxwb-flex-open>' . esc_html__( 'I want to give more', 'flx-donate' ) . '</button>';
@@ -970,6 +971,7 @@ final class FLXB_WC_Form {
 			echo '<input type="number" id="' . esc_attr( $cid ) . '" name="u[' . esc_attr( (string) $id ) . ']" min="1" max="' . esc_attr( (string) $d['max'] ) . '" step="1" inputmode="numeric" value="' . esc_attr( (string) $units ) . '" data-flxwb-count>';
 			echo '<button type="button" class="flxwb-stepper__btn" data-flxwb-step="1" aria-controls="' . esc_attr( $cid ) . '" aria-label="' . esc_attr__( 'More', 'flx-donate' ) . '"' . ( $units >= $d['max'] ? ' aria-disabled="true"' : '' ) . '>' . FLXB_WC::icon( 'plus' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			echo '</span></div>';
+			echo '<div class="flxwb-subtot" aria-live="polite"><small>' . esc_html__( 'Subtotal', 'flx-donate' ) . '</small><b data-flxwb-subtotal></b></div></div>';
 		}
 		echo '</fieldset>';
 	}

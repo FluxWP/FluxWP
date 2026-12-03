@@ -589,3 +589,27 @@ body.flx-dark .flxwb-dcard__icon--wa { background: rgba(26, 158, 81, .18); color
 	.flxwb-qtybox small .flxwb-more { display: inline-block; margin-top: 2px; }
 	.flxwb-qtybox .flxwb-stepper input { width: 40px; }
 }
+
+/* 2.63.0 (Ahmet, B): options as one segmented track; the counter and the option subtotal side by side. */
+.flxwb .flxwb-chips--seg { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: var(--w-mint-soft); border-radius: calc(var(--w-radius, 14px) + 2px); }
+.flxwb .flxwb-chips--seg .flxwb-chip { flex: 1 1 0; min-width: 96px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; border: 1.5px solid var(--w-line); border-radius: var(--w-radius, 12px); background: color-mix(in srgb, var(--w-surface, #fff) 55%, transparent); color: var(--w-ink); text-align: center; }
+.flxwb .flxwb-chips--seg .flxwb-chip:hover { background: var(--w-surface, #fff); border-color: color-mix(in srgb, var(--w-primary) 45%, var(--w-line)); }
+.flxwb .flxwb-chips--seg .flxwb-chip:has(input:checked) { background: var(--w-surface, #fff); color: var(--w-ink); border-color: var(--w-primary); box-shadow: 0 1px 4px rgba(20, 24, 50, .16); }
+.flxwb .flxwb-chips--seg .flxwb-chip:has(input:checked) .flxwb-chip__p { color: var(--w-primary); }
+.flxwb .flxwb-chips--seg .flxwb-chip__p { font-size: .8rem; }
+.flxwb-qtyrow { display: flex; gap: 12px; margin-top: 12px; }
+.flxwb-qtyrow[hidden] { display: none; }
+.flxwb-qtyrow .flxwb-qtybox { flex: 1 1 auto; margin: 0; background: var(--w-surface, #fff); border: 1.5px solid var(--w-line); }
+.flxwb-subtot { flex: 0 0 200px; display: flex; flex-direction: column; justify-content: center; padding: 12px 16px; border-radius: var(--w-radius, 14px); background: var(--flxwb-subtot-bg, color-mix(in srgb, var(--w-accent, var(--w-primary)) 10%, var(--w-surface, #fff))); }
+.flxwb-subtot small { font-size: .8rem; font-weight: 700; color: var(--w-text); }
+.flxwb-subtot b { font-size: 1.35rem; font-weight: 800; color: var(--w-ink); line-height: 1.2; }
+@media (max-width: 520px) {
+	.flxwb .flxwb-chips--seg .flxwb-chip { min-width: calc(33.33% - 4px); }
+	.flxwb-qtyrow { flex-direction: column; gap: 8px; }
+	.flxwb-subtot { flex: none; flex-direction: row; align-items: baseline; justify-content: space-between; }
+	.flxwb-qtyrow .flxwb-qtybox { gap: 8px; }
+	.flxwb-qtyrow .flxwb-qtybox__text { min-width: 0; flex: 1 1 auto; }
+	.flxwb-qtyrow .flxwb-more { text-align: left; }
+	.flxwb-qtyrow .flxwb-stepper .flxwb-stepper__btn { width: 36px; height: 40px; }
+	.flxwb-qtyrow .flxwb-stepper input { width: 34px; }
+}
