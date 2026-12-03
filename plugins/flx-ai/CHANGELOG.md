@@ -1,5 +1,8 @@
 # Flux AI — Değişiklikler
 
+## 0.38.3
+- `flxai_cloud_state()` yeni durum `lost`: FluxWP hesabı bağlantısı koptu ve kendiliğinden dönmedi (Flux Setup 1.7.9+); ileti + `reconnect_url` ("FluxWP ile giriş" sayfası). AI isteği bu durumda "oturum yenilenemedi" yerine net "yeniden giriş yapın" hatası verir. Yeni `flxai_cloud_lost()`.
+
 ## 0.38.2
 - Flux App içinde AI düğmesi uygulamanın alt çubuğunun üstünde durur.
 

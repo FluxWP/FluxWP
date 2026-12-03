@@ -1778,5 +1778,6 @@ return array(
   'Flux Utilities: height of the sample; 0 = as tall as the content.' => 'Flux Utilities: örneğin yüksekliği; 0 = içerik kadar.',
   'Flux Utilities: pixel density of the sample.' => 'Flux Utilities: örneğin piksel yoğunluğu.',
   'Gotenberg password or Flux Utilities key; empty uses the saved one.' => 'Gotenberg şifresi ya da Flux Utilities anahtarı; boşsa kayıtlı olan kullanılır.',
+  'The Flux Cloud connection of this site ended, so AI credits cannot be used. Sign in with FluxWP again.' => 'Bu sitenin Flux Cloud bağlantısı koptu, AI kredileri kullanılamıyor. FluxWP ile yeniden giriş yapın.',
  ),
 );

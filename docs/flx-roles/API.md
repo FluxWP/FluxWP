@@ -9,7 +9,7 @@ Flux Roles iki rol ekler ve bu rollerin erişimini tek sayfadan yönetir (Kullan
 |---|---|---|
 | `flx_personel` | Personel | `read`, `flx_referans`, `flxg_use`, `flxs_use`, `flxs_own_ref`, `flxb_view_own`, `flxb_donors_own`, `flxb_create_ref`, `flxb_ref_notify`, `flxc_staff_tools`, `flx_reports_receive` |
 | `flx_idareci` | İdareci | Personel + `flxs_dashboard`, `flxb_dashboard`, `flx_reports_view`, `flx_reports_manage` |
-| `flx_yonetici` | Yönetici (1.1.0) | Katalogdaki **her** yetki (`*_manage` dahil); WordPress `administrator` değildir (eklenti/site ayarı yok) |
+| `flx_yonetici` | Müdür (1.1.0; eskiden "Yönetici") | Katalogdaki **her** yetki (`*_manage` dahil); WordPress `administrator` değildir (eklenti/site ayarı yok) |
 | `flx_<ad>` | Panelden eklenen roller (1.1.0) | Yalnız `read`; yetkiler panelden açılır |
 
 Roller kurulumda bir kez eklenir; sonra yetkiler panelden değişir (gerçek `add_cap`/`remove_cap`).

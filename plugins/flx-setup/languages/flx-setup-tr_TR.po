@@ -5439,3 +5439,15 @@ msgid "%skayıt\\x00%skayıt"
 msgid_plural "%skayıt\\x00%skayıt"
 msgstr[0] "%s kayıt"
 msgstr[1] "%s kayıt"
+
+msgid "The connection to your FluxWP account ended (%s). Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "FluxWP hesabınızla bağlantı koptu (%s). FluxWP ile yeniden giriş yapın; o zamana kadar Flux Cloud AI kredileri ve ücretli güncellemeler bekler."
+
+msgid "The connection to your FluxWP account ended. Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "FluxWP hesabınızla bağlantı koptu. FluxWP ile yeniden giriş yapın; o zamana kadar Flux Cloud AI kredileri ve ücretli güncellemeler bekler."
+
+msgid "FluxWP account disconnected"
+msgstr "FluxWP hesabı bağlantısı koptu"
+
+msgid "Sign in again"
+msgstr "Yeniden giriş yap"

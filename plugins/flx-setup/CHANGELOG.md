@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 1.7.9
+- **FluxWP hesabı bağlantısı kendiliğinden kopmaz** (Ahmet): "The session was revoked. Connect the site again." hatasının kök nedeni, aynı anda yenileme yapan iki istekti. Kilit atomik değildi (`add_option`) ve bekleyen istek eski yenileme anahtarını önbellekten okuyup tekrar gönderiyordu; fluxwp.com bunu çalıntı sayıp oturumu kapatıyordu. Artık kilit `INSERT IGNORE` ile atomik, bekleyen istek kilidi alınca durumu veritabanından yeniden okur ve diğerinin aldığı anahtarı kullanır. Ağ hatası/zaman aşımında anahtar silinmez.
+- Arka planda yenileme: WP-Cron `flxk_cloud_keepalive` günde iki kez çalışır, son yenileme 3 günden eskiyse oturumu yeniler (Flux Cloud 0.4.6 ile anahtar son kullanımdan itibaren 365 gün geçerli).
+- Kopunca otomatik yeniden bağlanma: fluxwp.com oturumu yine de kapatırsa site, kendi güncelleme anahtarı ve sahiplik kanıtıyla (`grant_type=site_key`) oturumu kendisi yeniler; olmazsa 15 dakika arayla 4 kez daha, sonra cron'la dener. Hesaptan bilerek ayrılan site geri bağlanmaz.
+- Gerçekten koparsa zile (Flux Admin `flx_notify`) "FluxWP hesabı bağlantısı koptu" bildirimi ve "Yeniden giriş yap" linki düşer; Sistem kontrolünde hata olarak görünür. Bağlanınca bildirim kalkar.
+
 ## 1.7.8
 - Paketler ekranında telefonda araç çubuğu düzenli alt alta: "Tümünü güncelle", "Kurulanları etkinleştir", "Seçilenleri kur / güncelle" tam genişlik, toplu işlem seçimi ve Uygula tek satırda.
 
