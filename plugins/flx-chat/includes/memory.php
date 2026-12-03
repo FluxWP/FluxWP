@@ -34,6 +34,11 @@ function flxc_mem_tokens( $text ) {
 }
 
 /** @return array[] kalıcı bilgiler (en yeni önce), ardından özetler (en yeni önce). */
+/** 1.89.2: kişiye özel çalışma tarzı (profil) en çok bu kadar karakter. */
+function flxc_mem_profile_max() {
+	return max( 200, min( 1000, (int) apply_filters( 'flxc_mem_profile_max', 500 ) ) );
+}
+
 function flxc_mem_items( $chat ) {
 	global $wpdb;
 	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'memory' ) . " WHERE who = %s ORDER BY kind = 'summary', updated_at DESC, id DESC", flxc_mem_who( $chat ) ), ARRAY_A ); // phpcs:ignore
@@ -48,14 +53,17 @@ function flxc_mem_set( $chat, $k, $v, $source = 'bot', $kind = 'fact', $at = 0 )
 	global $wpdb;
 	$t   = flxc_table( 'memory' );
 	$who = flxc_mem_who( $chat );
-	$k   = 'summary' === $kind ? 'özet' : flxc_mem_key( $k );
+	$k   = 'summary' === $kind ? 'özet' : ( 'profile' === $kind ? 'çalışma tarzı' : flxc_mem_key( $k ) );
 	$v   = flxc_mem_value( $v );
+	if ( 'profile' === $kind ) {
+		$v = mb_substr( $v, 0, flxc_mem_profile_max() );
+	}
 	$now = time();
 	if ( '' === $k || '' === $v ) {
 		return false;
 	}
-	if ( 'fact' === $kind ) {
-		$cur = $wpdb->get_row( $wpdb->prepare( "SELECT id, v FROM $t WHERE who = %s AND kind = 'fact' AND k = %s LIMIT 1", $who, $k ), ARRAY_A ); // phpcs:ignore
+	if ( 'fact' === $kind || 'profile' === $kind ) {
+		$cur = $wpdb->get_row( $wpdb->prepare( "SELECT id, v FROM $t WHERE who = %s AND kind = %s AND k = %s LIMIT 1", $who, $kind, $k ), ARRAY_A ); // phpcs:ignore
 		$id  = $cur ? (int) $cur['id'] : 0;
 		flxc_mem_log( $chat, $k, $cur ? (string) $cur['v'] : '', $v, $source );
 		if ( $id ) {
@@ -79,7 +87,7 @@ function flxc_mem_set( $chat, $k, $v, $source = 'bot', $kind = 'fact', $at = 0 )
 	$id = (int) $wpdb->insert_id;
 	// Sınır: kişi başına 60 bilgi. 1.89.2: özetler 40'a kadar saklanır (bağlama yalnız son 2'si girer; eskileri
 	// search_history ile aranır). Filtre flxc_mem_summary_keep.
-	$keep = 'summary' === $kind ? max( 3, (int) apply_filters( 'flxc_mem_summary_keep', 40 ) ) : 60;
+	$keep = 'summary' === $kind ? max( 3, (int) apply_filters( 'flxc_mem_summary_keep', 40 ) ) : ( 'profile' === $kind ? 1 : 60 );
 	$old  = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM $t WHERE who = %s AND kind = %s ORDER BY updated_at DESC, id DESC LIMIT 1000 OFFSET %d", $who, $kind, $keep ) ); // phpcs:ignore
 	if ( $old ) {
 		$wpdb->query( "DELETE FROM $t WHERE id IN (" . implode( ',', array_map( 'intval', $old ) ) . ')' ); // phpcs:ignore
@@ -100,8 +108,8 @@ function flxc_mem_forget( $chat, $k = '' ) {
 		return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE who = %s", $who ) ); // phpcs:ignore
 	}
 	$k    = flxc_mem_key( $k );
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT k, v FROM $t WHERE who = %s AND kind = 'fact' AND k = %s", $who, $k ), ARRAY_A ); // phpcs:ignore
-	$n    = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE who = %s AND kind = 'fact' AND k = %s", $who, $k ) ); // phpcs:ignore
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT k, v FROM $t WHERE who = %s AND kind IN ('fact','profile') AND k = %s", $who, $k ), ARRAY_A ); // phpcs:ignore
+	$n    = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE who = %s AND kind IN ('fact','profile') AND k = %s", $who, $k ) ); // phpcs:ignore
 	if ( ! $n && mb_strlen( $k ) >= 3 ) {
 		$like = '%' . $wpdb->esc_like( $k ) . '%';
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT k, v FROM $t WHERE who = %s AND kind = 'fact' AND k LIKE %s", $who, $like ), ARRAY_A ); // phpcs:ignore
@@ -146,8 +154,11 @@ function flxc_mem_when( $ts ) {
 function flxc_mem_prompt( array $items ) {
 	$facts = array();
 	$sums  = array();
+	$prof  = '';
 	foreach ( $items as $r ) {
-		if ( 'summary' === ( $r['kind'] ?? 'fact' ) ) {
+		if ( 'profile' === ( $r['kind'] ?? 'fact' ) ) {
+			$prof = str_replace( "\n", ' ', (string) $r['v'] );
+		} elseif ( 'summary' === ( $r['kind'] ?? 'fact' ) ) {
 			if ( count( $sums ) < 2 ) {
 				$sums[] = '- ' . flxc_mem_when( $r['created_at'] ) . ': ' . str_replace( "\n", ' ', (string) $r['v'] );
 			}
@@ -155,7 +166,12 @@ function flxc_mem_prompt( array $items ) {
 			$facts[] = '- ' . $r['k'] . ': ' . str_replace( "\n", ' ', (string) $r['v'] ) . ' (' . flxc_mem_when( $r['updated_at'] ) . ')';
 		}
 	}
-	$p  = "## Kişi hafızası\n";
+	$p = '';
+	if ( '' !== $prof ) {
+		// 1.89.2 (Ahmet): kişiyle konuşmalardan öğrenilen çalışma tarzı; her cevapta en başta.
+		$p .= "## Bu kişiyle çalışma tarzı (önceki konuşmalardan öğrenildi)\n" . $prof . "\nBuna uy; ama kayıt, iptal, ödeme ve vekâlet gibi zorunlu onay ve teyitleri bu tercih yüzünden atlama.\n\n";
+	}
+	$p .= "## Kişi hafızası\n";
 	$p .= "Kişinin önceki konuşmalardan bilinen kalıcı bilgileri. Hitap tercihi varsa öyle hitap et; bunları yeniden sorma ama kişi değiştirirse güncelle.\n";
 	$p .= "Kişi ileride işe yarayacak kalıcı bir bilgi verirse (nasıl hitap edilmek istediği, yakınlarının adı ve yakınlığı, telefon numaraları, tercih ettiği bağış türü, özel günler) remember ile kaydet; bilgi değişirse aynı anahtarla yeniden kaydet. Geçici ayrıntıları, ödeme ve kart bilgilerini kaydetme. Önceki bağışlarda adına sertifika verdiği yakınlar da burada (ör. \"annesi: Fatma Yılmaz · Tel: …\"): kişi \"annem adına bir tane daha\" derse adı ve numarayı buradan al, sormadan set_order beneficiaries'e yaz (relation ile), özette göster ve yine onay iste; ad ya da numara değişirse yeni haliyle kullan. Kişi bir bilgisinin ya da tüm bilgilerinin silinmesini isterse forget çağır ve silindiğini kısaca söyle. Hafızadan söz ederken \"kayıtlarımızda\" de, iç işleyişten bahsetme.\n";
 	$p .= $facts ? implode( "\n", $facts ) : '- (henüz yok)';
@@ -341,8 +357,12 @@ function flxc_mem_summarize( $chat_id, $deadline = 0 ) {
 	}
 	$known = array();
 	$sums  = array();
+	$prof  = '';
+	$staff = function_exists( 'flxc_staff_identity' ) && function_exists( 'flxc_bot_state' ) && flxc_staff_identity( $chat, flxc_bot_state( $chat ) );
 	foreach ( flxc_mem_items( $chat ) as $r ) {
-		if ( 'fact' === $r['kind'] ) {
+		if ( 'profile' === $r['kind'] ) {
+			$prof = (string) $r['v'];
+		} elseif ( 'fact' === $r['kind'] ) {
 			$known[] = '- ' . $r['k'] . ': ' . $r['v'];
 		} elseif ( count( $sums ) < 3 ) {
 			$sums[] = '- ' . flxc_mem_when( $r['created_at'] ) . ': ' . str_replace( "\n", ' ', (string) $r['v'] );
@@ -352,12 +372,17 @@ function flxc_mem_summarize( $chat_id, $deadline = 0 ) {
 	// 2 cümle) birleşir; aynı çağrıda, ek AI isteği yok. Ayrıntı için asistan search_history ile eski özetlerde arar.
 	$roll = count( $sums ) >= 3;
 	$sys = "Bir yardım kuruluşunun WhatsApp konuşmasını kısa ve tarafsız özetliyorsun. Yalnız JSON döndür:\n"
-		. '{"summary":"2-4 cümle: kişi ne istedi, ne yapıldı, açık kalan konu","facts":[{"key":"kısa anahtar","value":"değer"}],"forget":["anahtar"]}' . "\n"
+		. '{"summary":"2-4 cümle: kişi ne istedi, ne yapıldı, açık kalan konu","facts":[{"key":"kısa anahtar","value":"değer"}],"forget":["anahtar"],"profile":"çalışma tarzı ya da boş"}' . "\n"
 		. "facts: kişi hakkında ileride işe yarayacak kalıcı bilgiler (nasıl hitap edilmek istediği, ad soyadı, yakınlarının adı ve yakınlığı (ör. \"eşinin adı\"), bağışta adına sertifika istediği kişiler ve numaraları (anahtar yakınlık, ör. \"annesi\": \"Fatma Yılmaz · Tel: +90 …\"), telefon numaraları, e-posta, tercih ettiği bağış türü, özel günler, alışkanlıkları). Anahtarlar Türkçe, küçük harf ve kısa olsun. Mevcut bir bilgi değiştiyse aynı anahtarla yeni değeri yaz; aynısını tekrar yazma. Ödeme, kart ve geçici ayrıntıları yazma. Sistemin gönderdiği sertifika ve bildirim mesajlarındaki isimler kişinin adı ya da hitabı değildir (başkası adına olabilir).\n"
 		. "forget: kişinin silinmesini istediği bilgilerin anahtarları; tümünü istediyse [\"*\"].\n"
 		. ( $roll ? 'history: "eski konuşmalar" bilgisini, en eski önceki özeti de katarak güncelle; en fazla 2 kısa cümle, yalnız ileride işe yarayacak olanlar (yaptığı bağışlar, açık kalan konular). JSON\'a "history" alanı olarak ekle.' . "\n" : '' )
+		. 'profile: bu kişiyle nasıl çalışılacağının kısa tarifi, mevcut tarifi bu konuşmaya göre güncelle (en çok ' . flxc_mem_profile_max() . ' karakter, madde değil düz metin). '
+		. ( $staff
+			? 'Bu kişi personel: işlerini nasıl önceliklendirdiği, sık yaptığı işler (kayıt, sorgu, rapor), rapor ve cevap biçimi tercihi, hangi bilgileri hep birlikte verdiği, hangi soruları gereksiz bulduğu, kayıtta nelere dikkat ettiği. '
+			: 'Bu kişi bağışçı: iletişim tercihi (kısa / ayrıntılı, dil, saat), sık bağışladığı tür ve kimler adına, ödeme alışkanlığı, hassas olduğu konular. ' )
+		. 'Yalnız konuşmalarda görülen kalıcı alışkanlıkları yaz; değişiklik yoksa profile alanını boş bırak.' . "\n"
 		. 'Konuşmada yer almayan bir şey uydurma. Özet konuşmanın dilinde olsun.';
-	$usr = "Mevcut bilgiler:\n" . ( $known ? implode( "\n", $known ) : '-' ) . ( $roll ? "\n\nÖnceki özetler (en yeni önce):\n" . implode( "\n", $sums ) : '' ) . "\n\nKonuşma:\n" . $tr['text'];
+	$usr = "Mevcut çalışma tarzı:\n" . ( '' !== $prof ? $prof : '-' ) . "\n\nMevcut bilgiler:\n" . ( $known ? implode( "\n", $known ) : '-' ) . ( $roll ? "\n\nÖnceki özetler (en yeni önce):\n" . implode( "\n", $sums ) : '' ) . "\n\nKonuşma:\n" . $tr['text'];
 	$opt = array(
 		'purpose'     => 'bot',
 		'max_tokens'  => 900,
@@ -388,6 +413,13 @@ function flxc_mem_summarize( $chat_id, $deadline = 0 ) {
 			if ( flxc_mem_set( $chat, $f['key'], $f['value'], 'summary' ) ) {
 				$nf++;
 			}
+		}
+	}
+	$np = trim( (string) ( $j['profile'] ?? '' ) );
+	if ( '' !== $np && $np !== $prof ) {
+		flxc_mem_set( $chat, '', $np, 'summary', 'profile' );
+		if ( function_exists( 'flxc_system_message' ) ) {
+			flxc_system_message( $chat, '🧭 ' . __( 'Working style updated', 'flx-chat' ) . ': ' . mb_substr( $np, 0, flxc_mem_profile_max() ), array( 'mem_profile' => 1 ) );
 		}
 	}
 	$hist = $roll ? trim( (string) ( $j['history'] ?? '' ) ) : '';
