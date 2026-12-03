@@ -112,6 +112,9 @@ msgstr ""
 msgid "Uses staff tools in the WhatsApp assistant according to their role (if their number is on their profile)"
 msgstr ""
 
+msgid "In the WhatsApp assistant, queries and reports the records of everyone in their organization (not only their own)"
+msgstr ""
+
 msgid "Manages the Call Center (AI assistant, settings)"
 msgstr ""
 

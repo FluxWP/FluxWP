@@ -7,12 +7,12 @@
 # Flux Roles
 
 **Personele ve gönüllülere tam ihtiyaç duydukları erişimi tek sayfadan verin.**<br>
-Flux Roles Personel, İdareci ve Yönetici rollerini (ve panelden ekleyeceğiniz her rolü) ekler; her rolün görevlere, sertifikalara, bağışlara, çağrı merkezine, stüdyoya ve raporlara erişimini tek düğmeyle açıp kapatırsınız. Kişisel referans bağlantılarını ve WhatsApp asistanının personeli tanıdığı telefon numaralarını da burada yönetirsiniz.
+Flux Roles Personel, İdareci ve Müdür rollerini (ve panelden ekleyeceğiniz her rolü) ekler; her rolün görevlere, sertifikalara, bağışlara, çağrı merkezine, stüdyoya ve raporlara erişimini tek düğmeyle açıp kapatırsınız. Kişisel referans bağlantılarını ve WhatsApp asistanının personeli tanıdığı telefon numaralarını da burada yönetirsiniz.
 
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
-![Roller](https://img.shields.io/badge/roller-Personel%20%C2%B7%20İdareci%20%C2%B7%20Yönetici-2fbf8f)
+![Roller](https://img.shields.io/badge/roller-Personel%20%C2%B7%20İdareci%20%C2%B7%20Müdür-2fbf8f)
 ![Arayüz](https://img.shields.io/badge/arayüz-Türkçe%20%7C%20English-e30a17)
 
 [Özellikler](#özellikler) · [Ekran görüntüleri](#ekran-görüntüleri) · [Kurulum](#kurulum) · [Geliştiriciler için](#geliştiriciler-için) · [Yol haritası](#yol-haritası)
@@ -28,7 +28,7 @@ Flux Roles Personel, İdareci ve Yönetici rollerini (ve panelden ekleyeceğiniz
 WordPress rolleri blog için düşünülmüş: Editör, Yazar, Katılımcı. Bir derneğin ihtiyacı ise "bu gönüllü sertifika oluşturabilsin ve getirdiği bağışları görsün, başka bir şey değil". Flux Roles bunu düğmelere çevirir:
 
 - 🎚️ **Tek tablo, gerçek yetki.** Her satır gerçek bir WordPress yetkisidir. Kapatınca menüden kalkar *ve* adresle de girilemez.
-- 👥 **Kuruma uygun roller:** Personel, İdareci ve Yönetici; artı sizin ekleyeceğiniz roller (Gönüllü, Muhasebe…).
+- 👥 **Kuruma uygun roller:** Personel, İdareci ve Müdür; artı sizin ekleyeceğiniz roller (Gönüllü, Muhasebe…).
 - 🔗 **Kişisel referans bağlantıları:** bağlantıyla gelen bağış o kişiye yazılır.
 - 📱 **WhatsApp'la uyumlu:** personelin telefon numarası sayesinde çağrı merkezi asistanı onu tanır ve rolünün izin verdiği işleri yapar. Eşleşme ülke kodlu tam numarayadır; son haneler yetmez.
 - 🧩 **Diğer paketlerle büyür:** yeni FluxWP paketleri yetkilerini buraya kendiliğinden kaydeder.
@@ -36,7 +36,7 @@ WordPress rolleri blog için düşünülmüş: Editör, Yazar, Katılımcı. Bir
 ## Özellikler
 
 ### Roller
-- **Personel** (günlük iş), **İdareci** (Personel + bağış ve sertifika dashboard'ları, raporlar) ve **Yönetici** (sayfadaki her yetki; ama WordPress yöneticisi değil, eklenti kuramaz, site ayarını değiştiremez).
+- **Personel** (günlük iş), **İdareci** (Personel + bağış ve sertifika dashboard'ları, raporlar) ve **Müdür** (sayfadaki her yetki; ama WordPress yöneticisi değil, eklenti kuramaz, site ayarını değiştiremez).
 - Panelden yeni rol ekleyin; yalnız panele girişle başlar, gereken yetkileri açarsınız. Burada eklenen roller silinebilir.
 - Her rol için "Varsayılana döndür".
 
@@ -90,7 +90,7 @@ Ayrıntılı kurulum notları: [KURULUM.md](../../docs/flx-roles/KURULUM.md) · 
 | | |
 |---|---|
 | ✅ | Tek erişim sayfasıyla Personel ve İdareci rolleri |
-| ✅ | Yönetici rolü, özel roller, WhatsApp numaraları |
+| ✅ | Müdür rolü, özel roller, WhatsApp numaraları |
 | ✅ | Stüdyo yetkileri |
 | ⬜ | Aynı sayfadan proje bazlı görev yetkileri |
 | ⬜ | Yetki değişikliklerinin kaydı |

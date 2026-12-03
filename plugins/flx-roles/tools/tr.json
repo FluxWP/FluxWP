@@ -1,4 +1,6 @@
 {
+  "In the WhatsApp assistant, queries and reports the records of everyone in their organization (not only their own)": "WhatsApp asistanında kurumunun tüm kayıtlarını sorgular ve raporlar (yalnız kendininkileri değil)",
+  "Director": "Müdür",
   "Unknown role.": "Bilinmeyen rol.",
   "Unknown permission: %s.": "Bilinmeyen yetki: %s.",
   "This screen is not available.": "Bu ekran kullanılamıyor.",
@@ -25,7 +27,7 @@
   "Profile edit page.": "Profil düzenleme sayfası.",
   "Personal referral link; empty when the person cannot be a referrer.": "Kişisel referans linki; kişi referans olamıyorsa boş.",
   "A page of the people in a role.": "Roldeki kişilerin bir sayfası.",
-  "A FluxWP role: Director, Manager, Staff or a role added from the panel.": "FluxWP rolü: Yönetici, İdareci, Personel ya da panelden eklenen rol.",
+  "A FluxWP role: Director, Manager, Staff or a role added from the panel.": "FluxWP rolü: Müdür, İdareci, Personel ya da panelden eklenen rol.",
   "Role key, e.g. flx_personel.": "Rol anahtarı, ör. flx_personel.",
   "Role name in the user's language.": "Rol adı, kullanıcının dilinde.",
   "What the role is for.": "Rolün ne için olduğu.",

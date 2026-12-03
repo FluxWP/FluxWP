@@ -1,12 +1,12 @@
 # Flux Roles — Kurulum ve kullanım
 
-**Sürüm 1.2.0.** Personel, İdareci ve Yönetici rolleri (panelden yeni rol de eklenir), rollerin erişimini açıp kapatan sayfa, kişisel referans linki ve WhatsApp numarası.
+**Sürüm 1.2.0.** Personel, İdareci ve Müdür rolleri (panelden yeni rol de eklenir), rollerin erişimini açıp kapatan sayfa, kişisel referans linki ve WhatsApp numarası.
 
 ## 1.2.0'da yeni
-- **Stüdyo** grubu: "Stüdyo'yu kullanır" (`flxst_use`) ve "Stüdyo'yu yönetir" (`flxst_manage`). Yönetici rolü ikisini de bir kez alır; Personel ve İdareci için tablodan açın. Flux Studio kurulu değilse satırlar "güncellemesi bekleniyor" rozetiyle görünür.
+- **Stüdyo** grubu: "Stüdyo'yu kullanır" (`flxst_use`) ve "Stüdyo'yu yönetir" (`flxst_manage`). Müdür rolü ikisini de bir kez alır; Personel ve İdareci için tablodan açın. Flux Studio kurulu değilse satırlar "güncellemesi bekleniyor" rozetiyle görünür.
 
 ## 1.1.0'da yeni
-- **Yönetici** rolü: sayfadaki her yetki. WordPress yöneticisi değildir (eklenti kuramaz, site ayarını değiştiremez).
+- **Müdür** rolü: sayfadaki her yetki. WordPress yöneticisi değildir (eklenti kuramaz, site ayarını değiştiremez).
 - **Yeni rol:** Roller ve erişim › Yeni rol kartından ad yazıp ekleyin; tablodan yetkilerini açın. Panelden eklenen rol silinebilir.
 - **WhatsApp numarası:** kullanıcı profilinde (yalnız yönetici yazar). WhatsApp asistanı bu numaradan yazanı tanır ve rolünün izin verdiği işleri yapar (başkası adına bağış, kendi bağışçıları, raporlar). Asistan tarafı Flux Chat güncellemesiyle gelir; o zamana kadar bu satırlarda "güncellemesi bekleniyor" rozeti görünür.
 - Yeni yetkiler: başkası adına bağış, kendi bağışçıları, referans bildirimi, asistanda personel araçları, raporlar.
