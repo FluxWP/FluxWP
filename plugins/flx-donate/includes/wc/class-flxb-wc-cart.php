@@ -164,6 +164,7 @@ final class FLXB_WC_Cart {
 			return new WP_Error( 'flxb_closed', '' !== $msg ? $msg : __( 'Donations for this cause are closed at the moment.', 'flx-donate' ) );
 		}
 		$cur  = self::currency();
+		/** @var array<string, mixed> $line */
 		$line = array( 'type_id' => (int) $t['id'], 'option' => '', 'units' => 1, 'currency' => $cur );
 
 		$key = sanitize_key( (string) ( $in['option'] ?? '' ) );
