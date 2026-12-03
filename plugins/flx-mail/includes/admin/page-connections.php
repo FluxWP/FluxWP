@@ -194,6 +194,7 @@ function flxi_connection_form( $edit, array $types ) {
 		echo '<p class="flxi-callout">' . esc_html( sprintf( __( 'Same server: %s. The address and API key are not asked again; the next step picks or creates the account.', 'flx-mail' ), wp_parse_url( (string) $copy['config']['base_url'], PHP_URL_HOST ) ) ) . '</p>';
 	}
 	$adv    = '';
+	$vis    = '';
 	$render = function ( array $f ) use ( $conn, $evo ) {
 		$val = $conn['config'][ $f['key'] ] ?? ( $f['default'] ?? '' );
 		$nm  = 'cfg[' . $f['key'] . ']';
@@ -229,10 +230,14 @@ function flxi_connection_form( $edit, array $types ) {
 			if ( 'instance' === $f['key'] ) {
 				echo '<label class="flxi-field"><span>' . esc_html__( 'Phone number (optional)', 'flx-mail' ) . '</span><input type="tel" name="wa_number" placeholder="905301234567" autocomplete="off"><small>' . esc_html__( 'Leave empty to scan the QR. If you enter it, a pairing code is shown next to the QR.', 'flx-mail' ) . '</small></label>'; // phpcs:ignore
 			}
+		} elseif ( $conn && in_array( $f['key'], array( 'crm_heading', 'crm_import', 'self_chat_heading', 'self_chat' ), true ) ) {
+			// 1.34.3: CRM aktarımı ve kendine yazma testi gelişmiş ayarlarda saklanmaz; bağlantıyı düzenlerken açıkta görünür.
+			$vis .= $render( $f );
 		} else {
 			$adv .= $render( $f );
 		}
 	}
+	echo $vis; // phpcs:ignore
 	if ( $evo ) {
 		echo '<div class="flxi-testbox" data-wa-testbox hidden aria-live="polite"></div>';
 	}

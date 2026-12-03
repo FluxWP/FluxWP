@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.34.3
+- **"Kişileri CRM'e aktar" ve "Kendi numaramıza yazılanlara cevap ver (test)" kutuları bulunur oldu** (Ahmet): bağlantıyı düzenlerken "Gelişmiş ayarlar" içinde kapalı kalıyordu; artık düzenleme formunda, Gelişmiş ayarlar'ın üstünde açıkta görünür.
+
 ## 1.34.2
 - İletişim sayfaları artık "uygulama ekranı" sayılmıyor (Ahmet): açılınca sol menü kapanmıyor, diğer ekranlardan sayfa yenilenmeden, anında açılıyor. Sol menünün daralması yalnız Çağrı Merkezi'nde (ve kendi uygulama ekranı olan Görevler/Stüdyo/Sosyal'de) kalır.
 
