@@ -149,9 +149,7 @@ function flxc_mem_prompt( array $items ) {
 	foreach ( $items as $r ) {
 		if ( 'summary' === ( $r['kind'] ?? 'fact' ) ) {
 			if ( count( $sums ) < 2 ) {
-				if ( count( $sums ) < 3 ) {
 				$sums[] = '- ' . flxc_mem_when( $r['created_at'] ) . ': ' . str_replace( "\n", ' ', (string) $r['v'] );
-			}
 			}
 		} elseif ( count( $facts ) < 40 ) {
 			$facts[] = '- ' . $r['k'] . ': ' . str_replace( "\n", ' ', (string) $r['v'] ) . ' (' . flxc_mem_when( $r['updated_at'] ) . ')';
@@ -346,7 +344,7 @@ function flxc_mem_summarize( $chat_id, $deadline = 0 ) {
 	foreach ( flxc_mem_items( $chat ) as $r ) {
 		if ( 'fact' === $r['kind'] ) {
 			$known[] = '- ' . $r['k'] . ': ' . $r['v'];
-		} else {
+		} elseif ( count( $sums ) < 3 ) {
 			$sums[] = '- ' . flxc_mem_when( $r['created_at'] ) . ': ' . str_replace( "\n", ' ', (string) $r['v'] );
 		}
 	}
