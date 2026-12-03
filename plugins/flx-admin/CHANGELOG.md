@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 1.18.1
+- Ekranlardaki tüm tek satırlı alanlar (metin, sayı, e-posta, şifre, tarih, saat, select) ve liste çubuğundaki düğmeler aynı yükseklikte (40 px, `--flux-control-h`). Önceden paketlere göre 36, 40, 42 ve 44 px karışıktı; arama, select ve "Filtreler" yan yana farklı boyda duruyordu.
+
 ## 1.18.0
 - Görünüm › Ekran genişliği: tüm FluxWP ekranlarının ana paneli için ortak en fazla genişlik (Dar 1200 px, Normal 1440 px, Geniş 1680 px, Tam genişlik). Panel ortada durur; pencere küçüldükçe önce yan boşluklar, sonra panel daralır. Flux GraphQL 0.8.8 gerekir.
 - Liste çubuğu (Bağışlar, Bağışçılar, Düzenli bağışlar…): masaüstünde arama kutusu dikine uzamıyor (260 px yüksekti), en çok 440 px genişlikte; filtreler aynı satırda yanında, sağa taşmıyor.

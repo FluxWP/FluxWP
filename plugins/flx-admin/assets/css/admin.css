@@ -1695,3 +1695,14 @@ html body .flxa-list__field > input[type=search] { flex: none !important; height
 	/* Arama en çok 440 px; filtreler aynı satırda yanında (eski bundle'larda arama satırı boydan boya kaplıyordu). */
 	html body .flxa-list .flxa-list__search { flex: 1 1 280px !important; max-width: 440px !important; }
 }
+
+/* 1.18.1: ekranlardaki tek satırlı alanlar (metin, sayı, e-posta, şifre, tarih, saat, select, tarih seçici) ve liste
+   çubuğundaki düğmeler aynı yükseklikte: --flux-control-h (40 px). Paketlerin kendi CSS'i 36/42/44 px veriyordu;
+   aynı satırda yan yana duran arama, select ve "Filtreler" düğmesi farklı boyda görünüyordu. Tam ekran uygulamalar
+   (Sohbet, İşler, Studio…) kendi sıkı araç çubuklarını korur; .flx-page ve klasik .wrap ekranları kapsanır. */
+html body.flxa #wpbody-content :is(.flx-page, .wrap) :is(input:is([type=text], [type=search], [type=email], [type=url], [type=password], [type=number], [type=tel], [type=date], [type=datetime-local], [type=time], [type=month], [type=week]), input:not([type]), select:not([multiple]):not([size]), .flx-dt) {
+	box-sizing: border-box; height: var(--flux-control-h, 40px) !important; min-height: var(--flux-control-h, 40px) !important; padding-block: 0 !important; line-height: normal;
+}
+html body.flxa #wpbody-content .flxa-list :is(button, .button, a.button) {
+	box-sizing: border-box; height: var(--flux-control-h, 40px) !important; min-height: var(--flux-control-h, 40px) !important;
+}
