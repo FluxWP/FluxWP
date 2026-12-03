@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.87.0
+
+- Staff voice messages over the limit (Settings › Assistant › Longest voice message, default 60 seconds) are not listened to and the assistant is not called: a fixed warning is sent ("longer than N seconds, send a shorter one or write it") and a note is left in the chat. It applies when the staff member's latest message is the long voice message; others keep the old behaviour (the assistant says it could not listen).
+- Voice messages on GOWA and OpenWA now carry their length (wa-bridge 0.7.0), so the limit also works there. Evolution and Flux WhatsApp API already reported it.
+- Voice sending through GOWA works (wa-bridge 0.7.0 sends the real audio type instead of `application/octet-stream`).
+
 ## 1.86.0
 
 - Disappearing messages in staff chats (Settings › Staff, default 24 hours; also 7 days or off):

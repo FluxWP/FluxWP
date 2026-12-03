@@ -225,6 +225,54 @@ function flxc_bot_voice_turn( $chat ) {
 	}
 }
 
+/**
+ * 1.87.0 (Ahmet): personelin sesi ayardaki süreden (vars. 60 sn) uzunsa dinlenmez, AI'a hiç gitmez; sabit uyarı gider.
+ * Yalnız sohbetteki son gelen mesaj uzun bir sesse (ardından yazı/başka mesaj geldiyse normal akış sürer).
+ * Süre bilinmiyorsa (0) sınır uygulanamaz.
+ *
+ * @return bool Uyarı gittiyse true: tur burada biter.
+ */
+function flxc_bot_staff_voice_guard( $chat ) {
+	if ( ! flxc_voice_on() || ! function_exists( 'flxc_staff_identity' ) ) {
+		return false;
+	}
+	$state = flxc_bot_state( $chat );
+	if ( ! flxc_staff_identity( $chat, $state ) ) {
+		return false;
+	}
+	$max = flxc_voice_max();
+	foreach ( flxc_recent_messages( $chat['id'], 1, 12, 30 ) as $m ) {
+		if ( 'in' !== $m['direction'] ) {
+			continue;
+		}
+		// Gelen mesajların en yenisi: ses değilse ya da uzun değilse dokunma.
+		if ( 'audio' !== $m['type'] || (int) $m['ts'] < ( time() - 30 * MINUTE_IN_SECONDS ) * 1000 ) {
+			return false;
+		}
+		$meta = flxc_decode( $m['meta'] );
+		$sec  = (int) ( $meta['seconds'] ?? 0 );
+		if ( isset( $meta['stt'] ) || $sec <= $max ) {
+			return false;
+		}
+		$meta['stt'] = array( 'skip' => 'long', 'warned' => 1 );
+		flxc_update_message( $m['id'], array( 'meta' => $meta ) );
+		flxc_send(
+			$chat,
+			array(
+				'type'    => 'text',
+				/* translators: 1: longest duration in seconds, 2: the voice message duration */
+				'body'    => sprintf( __( 'Your voice message (%2$s) is longer than %1$d seconds, so I did not listen to it. Please send a shorter voice message or write it.', 'flx-chat' ), $max, flxc_voice_dur( $sec ) ),
+				'source'  => 'bot',
+				'user_id' => 0,
+			)
+		);
+		/* translators: 1: duration */
+		flxc_system_message( flxc_get_chat( $chat['id'] ), sprintf( __( 'Staff voice message (%1$s) was too long: it was not transcribed and the assistant was not called; a warning was sent.', 'flx-chat' ), flxc_voice_dur( $sec ) ) );
+		return true;
+	}
+	return false;
+}
+
 /** Sesli mesajın modele giden hali. */
 function flxc_voice_model_text( array $m, array $meta ) {
 	$dur = flxc_voice_dur( (int) ( $meta['seconds'] ?? 0 ) );
