@@ -37,9 +37,9 @@ function flxc_staff_tool_groups() {
 				'words' => 'taksit|vade',
 			),
 			'edit'   => array(
-				'label' => 'kayıt düzeltme, devir, yeniden gönderme, sertifika, vekâlet',
+				'label' => 'kayıt düzeltme (isim, dua, tarih), devir, yeniden gönderme, sertifika, vekâlet',
 				'tools' => array( 'staff_edit_record', 'staff_transfer', 'staff_resend', 'staff_send_certificate', 'staff_proxy_taken' ),
-				'words' => 'd[üu]zelt|de[ğg]i[şs]tir|yanl[ıi][şs]|devret|aktar|tekrar g[öo]nder|yeniden g[öo]nder|sertifika|vek[âa]let',
+				'words' => 'd[üu]zelt|de[ğg]i[şs]tir|tarih|ertele|yanl[ıi][şs]|devret|aktar|tekrar g[öo]nder|yeniden g[öo]nder|sertifika|vek[âa]let',
 			),
 			'bulk'   => array(
 				'label' => 'toplu kayıt (Excel / fotoğraf / PDF liste)',
