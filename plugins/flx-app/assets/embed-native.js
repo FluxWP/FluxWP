@@ -12,7 +12,9 @@
  *   hidden and asked natively; the chosen button is clicked on the page. Windows with fields, lists or images
  *   stay on the page.
  * - A menu of a React screen (role="menu" with menu items, e.g. a file's ⋯ menu) opens as the app's action sheet.
- * - flx-app 0.9.6: a ⋯ menu built on <details> (classic pages: Flux Mail connections, …) and a role="menu" without
+ * - flx-app 0.10.9 (mobile 1.0.5+, window.FLXAppCaps.select): the shared searchable dropdown (@fluxwp/ui Select,
+ *   .flx-sel-pop) opens as the app's own option sheet with search; the chosen option is clicked on the page.
+ * - flx-app 0.10.8: a ⋯ menu built on <details> (classic pages: Flux Mail connections, …) and a role="menu" without
  *   menuitem roles open as the action sheet too; their links and buttons are the items.
  */
 ( function ( w, d ) {
@@ -280,9 +282,77 @@
 		} );
 		return true;
 	}
+	/* Shared dropdown (Select): its popup holds every option (no remote loading); ask the app, click the pick. */
+	function handleSelect( pop ) {
+		if ( pop.flxappAsked ) {
+			return;
+		}
+		pop.flxappAsked = true;
+		var prev = pop.style.visibility;
+		pop.style.visibility = 'hidden';
+		setTimeout( function () {
+			var opts = [].slice.call( pop.querySelectorAll( '[role=option]' ) );
+			if ( ! d.contains( pop ) || ! opts.length || opts.length > 400 ) {
+				pop.style.visibility = prev;
+				return;
+			}
+			var group = '';
+			var list = [];
+			[].forEach.call( pop.querySelectorAll( '.flx-sel-group,[role=option]' ), function ( n ) {
+				if ( 'option' !== n.getAttribute( 'role' ) ) {
+					group = str( n.textContent, 80 );
+					return;
+				}
+				var l = n.querySelector( '.flx-sel-opt__label' );
+				var h = n.querySelector( '.flx-sel-opt__hint' );
+				list.push( {
+					label: str( ( l || n ).textContent, 120 ),
+					hint: h ? str( h.textContent, 120 ) : '',
+					group: n.classList.contains( 'in-group' ) ? group : '',
+					selected: 'true' === n.getAttribute( 'aria-selected' ),
+					disabled: 'true' === n.getAttribute( 'aria-disabled' )
+				} );
+			} );
+			// Title: the field's label without the field (a wrapping <label> also holds the select's options).
+			var trig = d.querySelector( 'select.flx-sel[aria-expanded=true]' );
+			var lab = trig && trig.labels && trig.labels[ 0 ] ? trig.labels[ 0 ].cloneNode( true ) : null;
+			if ( lab ) {
+				[].forEach.call( lab.querySelectorAll( 'select,input,button,textarea' ), function ( n ) {
+					n.remove();
+				} );
+			}
+			var head = ( lab && lab.textContent.trim() ? lab : null ) || pop.querySelector( '.flx-sel-sheethead b' );
+			var lb = pop.querySelector( '[role=listbox]' );
+			var by = lb && lb.getAttribute( 'aria-labelledby' );
+			var byEl = by && d.getElementById( by );
+			if ( byEl ) {
+				// The label usually wraps the field too: leave out the trigger (its text is the current value).
+				byEl = byEl.cloneNode( true );
+				[].forEach.call( byEl.querySelectorAll( 'button,select,input,[role=combobox],[aria-haspopup],[class*=flx-sel]' ), function ( n ) {
+					n.remove();
+				} );
+			}
+			var title = ( head && head.textContent ) || ( lb && lb.getAttribute( 'aria-label' ) ) || ( byEl && byEl.textContent ) || '';
+			ask( { kind: 'select', title: str( title, 120 ), message: '', buttons: list } ).then( function ( r ) {
+				var o = opts[ 'number' === typeof r.index ? r.index : -1 ];
+				if ( o && d.contains( o ) ) {
+					o.click();
+				} else if ( d.contains( pop ) ) {
+					// Dismissed: close the dropdown like a tap outside it.
+					( lb || pop ).dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape', bubbles: true } ) );
+					if ( d.contains( pop ) ) {
+						d.body.dispatchEvent( new MouseEvent( 'mousedown', { bubbles: true } ) );
+					}
+				}
+			} );
+		}, 30 );
+	}
 	function scan( root ) {
 		if ( ! root.querySelectorAll ) {
 			return;
+		}
+		if ( w.FLXAppCaps && w.FLXAppCaps.select ) {
+			( root.matches && root.matches( '.flx-sel-pop' ) ? [ root ] : [] ).concat( [].slice.call( root.querySelectorAll( '.flx-sel-pop' ) ) ).forEach( handleSelect );
 		}
 		var menus = root.matches && root.matches( '[role=menu]' ) ? [ root ] : [];
 		menus.concat( [].slice.call( root.querySelectorAll( '[role=menu]' ) ) ).forEach( function ( menu ) {

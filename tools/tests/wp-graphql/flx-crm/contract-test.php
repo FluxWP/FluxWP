@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXCRM_DIR . 'graphql
 		$GLOBALS['flxcrm_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 40, count( $GLOBALS['flxcrm_ops'] ), 'Flux CRM ships 40 persisted operations' );
+flxt_same( 42, count( $GLOBALS['flxcrm_ops'] ), 'Flux CRM ships 42 persisted operations' );
 
 function flxcrm_t( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxcrm_ops'][ $name ], $vars, $user );
@@ -264,7 +264,8 @@ flxt_same( array( 70, 90 ), array( $s['flxCrmSettings']['riskThreshold'] ?? null
 flxt_same( array_keys( flxcrm_registered_sources() ), array_column( $s['flxCrmSettings']['sources'] ?? array(), 'key' ), 'settings: sources match the registry' );
 $ss = flxcrm_t( 'FlxCrmSettingsSave', array( 'input' => array( 'riskThreshold' => 60, 'activeDays' => 30, 'baseCurrency' => 'try', 'chatEvents' => true, 'newRole' => array( 'label' => 'Sponsor', 'color' => '#112233' ), 'roles' => array( array( 'key' => 'donor', 'label' => 'Bağışçı', 'color' => '#16a34a' ) ) ) ), $admin )['data']['flxCrmSettingsSave'] ?? array();
 flxt_same( array(), $ss['errors'] ?? null, 'settings: saved' );
-flxt_same( array( 60, 30, 'TRY', 1 ), array( (int) flxcrm_setting( 'risk_threshold' ), (int) flxcrm_setting( 'active_days' ), flxcrm_setting( 'base_currency' ), (int) flxcrm_setting( 'chat_events' ) ), 'settings: classic settings follow' );
+// chatEvents is accepted but ignored since 0.14.0 (CRM no longer copies chat messages): the setting stays off.
+flxt_same( array( 60, 30, 'TRY', 0 ), array( (int) flxcrm_setting( 'risk_threshold' ), (int) flxcrm_setting( 'active_days' ), flxcrm_setting( 'base_currency' ), (int) flxcrm_setting( 'chat_events' ) ), 'settings: classic settings follow' );
 $labels = array_column( $ss['settings']['roles'] ?? array(), 'label', 'key' );
 flxt_same( array( 'Bağışçı', 'Sponsor' ), array( $labels['donor'] ?? null, $labels['sponsor'] ?? null ), 'settings: role renamed and a new role added' );
 flxt_same( 60, flxcrm_t( 'FlxCrmOverview', array(), $admin )['data']['flxCrmOverview']['riskThreshold'] ?? null, 'cache: overview sees the new threshold' );

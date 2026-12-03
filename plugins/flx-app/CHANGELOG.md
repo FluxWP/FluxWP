@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.10.9
+- Telefon uygulamasında (1.0.5+) ortak aranabilir seçiciler telefonun kendi alttan listesiyle açılır (köprü `select` türü); eski uygulama sürümlerinde sitenin alttan penceresi kalır.
+- Uygulamada ekranın başlığı, paket ikonu ve alt başlığı sayfada gizlenir, başlık uygulamanın üst çubuğunda görünür (köprü ekranın H1'ini iletir, ekran içinde sayfa değişince güncellenir). Geri ve eylem düğmeleri yerinde kalır.
+
 ## 0.10.8
 - Uygulamada klasik `<details>` ⋯ menüleri (ör. İletişim › Bağlantılar) ve menü rolü olmayan menüler de telefonun alttan açılan menüsüyle açılır.
 - Uygulama sürümü 1.0.4 öncesi iOS'ta sayfanın altı sekme çubuğu kadar boşluk bırakır; AI düğmesi ve alttan pencereler sekme çubuğunun arkasında kalmaz (`--flxapp-bottom`).

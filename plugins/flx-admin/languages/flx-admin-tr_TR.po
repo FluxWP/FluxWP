@@ -978,6 +978,9 @@ msgstr "Yönetim yazı tipi."
 msgid "Menu row height."
 msgstr "Menü satır yüksekliği."
 
+msgid "Largest width of the main panel of every FluxWP screen; the panel stays centered."
+msgstr "Tüm FluxWP ekranlarının ana panelinin en fazla genişliği; panel ortada durur."
+
 msgid "Style of the FluxWP package logos."
 msgstr "FluxWP paket logolarının stili."
 
@@ -1028,6 +1031,9 @@ msgstr "Özel seçim için yazı tipi adı; aksi halde boş."
 
 msgid "Base font size in pixels: 13, 14 or 15."
 msgstr "Taban yazı boyutu (piksel): 13, 14 veya 15."
+
+msgid "Largest width of the main panel of every FluxWP screen."
+msgstr "Tüm FluxWP ekranlarının ana panelinin en fazla genişliği."
 
 msgid "Colors of the light theme (the default color when none is chosen)."
 msgstr "Açık tema renkleri (seçilmediyse varsayılan renk)."

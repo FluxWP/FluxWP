@@ -140,12 +140,14 @@ export type BridgeMessage =
 /**
  * A site window the app opens natively (flx-app `embed-native.js`, mobile 1.0.2+): flxDialog confirm/alert/prompt,
  * a plain confirmation window of a React screen (`choice`: its ≤3 buttons) or a React menu (`menu`: ≤20 items,
- * an action sheet). Answer with `dialogAnswer` (`index` = chosen button/item, -1 = dismissed).
+ * an action sheet). Mobile 1.0.5+: the shared searchable dropdown (`select`: ≤400 options with `selected`/`hint`/
+ * `group`/`disabled`, opened as the app's own sheet with search). Answer with `dialogAnswer` (`index` = chosen
+ * button/item/option, -1 = dismissed).
  */
 export interface BridgeDialog {
   type: 'dialog';
   id: string;
-  kind: 'confirm' | 'alert' | 'prompt' | 'choice' | 'menu';
+  kind: 'confirm' | 'alert' | 'prompt' | 'choice' | 'menu' | 'select';
   title: string;
   message: string;
   ok?: string;
@@ -153,7 +155,7 @@ export interface BridgeDialog {
   danger?: boolean;
   value?: string;
   placeholder?: string;
-  buttons?: { label: string; danger?: boolean; cancel?: boolean }[];
+  buttons?: { label: string; danger?: boolean; cancel?: boolean; selected?: boolean; hint?: string; group?: string; disabled?: boolean }[];
 }
 
 /** The page's answer to a `dialog` (posted into the webview). */
@@ -165,7 +167,7 @@ export function dialogAnswer(id: string, a: { ok: boolean; value?: string; index
 export function parseBridgeMessage(raw: unknown): BridgeMessage | null {
   let m: unknown = raw;
   if (typeof raw === 'string') {
-    if (raw.length > 10_000) return null;
+    if (raw.length > 60_000) return null;
     try {
       m = JSON.parse(raw);
     } catch {
@@ -185,14 +187,19 @@ export function parseBridgeMessage(raw: unknown): BridgeMessage | null {
     case 'dialog': {
       const id = s(o.id, 40);
       const kind = o.kind;
-      if (!id || (kind !== 'confirm' && kind !== 'alert' && kind !== 'prompt' && kind !== 'choice' && kind !== 'menu')) return null;
+      if (!id || (kind !== 'confirm' && kind !== 'alert' && kind !== 'prompt' && kind !== 'choice' && kind !== 'menu' && kind !== 'select')) return null;
+      const sel = kind === 'select';
       const buttons = Array.isArray(o.buttons)
         ? o.buttons
-            .slice(0, kind === 'menu' ? 20 : 3)
+            .slice(0, sel ? 400 : kind === 'menu' ? 20 : 3)
             .filter((b): b is Record<string, unknown> => !!b && typeof b === 'object' && typeof (b as Record<string, unknown>).label === 'string')
-            .map((b) => ({ label: s(b.label, 40)!, danger: b.danger === true, cancel: b.cancel === true }))
+            .map((b) =>
+              sel
+                ? { label: s(b.label, 120)!, ...(b.selected === true ? { selected: true } : {}), ...(b.disabled === true ? { disabled: true } : {}), ...(s(b.hint, 120) ? { hint: s(b.hint, 120)! } : {}), ...(s(b.group, 80) ? { group: s(b.group, 80)! } : {}) }
+                : { label: s(b.label, 40)!, danger: b.danger === true, cancel: b.cancel === true },
+            )
         : undefined;
-      if ((kind === 'choice' || kind === 'menu') && !buttons?.length) return null;
+      if ((kind === 'choice' || kind === 'menu' || sel) && !buttons?.length) return null;
       const opt = (k: string, max: number) => (s(o[k], max) ? { [k]: s(o[k], max)! } : {});
       return { type: 'dialog', id, kind, title: s(o.title, 120) ?? '', message: s(o.message, 600) ?? '', ...opt('ok', 40), ...opt('cancel', 40), ...opt('value', 500), ...opt('placeholder', 120), ...(o.danger === true ? { danger: true } : {}), ...(buttons ? { buttons } : {}) };
     }

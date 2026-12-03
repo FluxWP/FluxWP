@@ -62,6 +62,7 @@ flx_gql_enum( 'FlxAdminMode', array( 'description' => __( 'Light or dark admin t
 flx_gql_enum( 'FlxAdminRadius', array( 'description' => __( 'Corner roundness.', 'flx-admin' ) ) + flxa_gql_values( array( 'NONE' => 'none', 'SMALL' => 'small', 'MEDIUM' => 'medium', 'LARGE' => 'large' ) ) );
 flx_gql_enum( 'FlxAdminFont', array( 'description' => __( 'Admin font.', 'flx-admin' ) ) + flxa_gql_values( array( 'FIGTREE' => 'figtree', 'SYSTEM' => 'system', 'CUSTOM' => 'custom' ) ) );
 flx_gql_enum( 'FlxAdminDensity', array( 'description' => __( 'Menu row height.', 'flx-admin' ) ) + flxa_gql_values( array( 'COMFORTABLE' => 'comfortable', 'COMPACT' => 'compact' ) ) );
+flx_gql_enum( 'FlxAdminPageWidth', array( 'description' => __( 'Largest width of the main panel of every FluxWP screen; the panel stays centered.', 'flx-admin' ) ) + flxa_gql_values( array( 'NARROW' => 'narrow', 'NORMAL' => 'normal', 'WIDE' => 'wide', 'FULL' => 'full' ) ) );
 flx_gql_enum( 'FlxAdminLogoStyle', array( 'description' => __( 'Style of the FluxWP package logos.', 'flx-admin' ) ) + flxa_gql_values( array( 'GRADIENT' => 'gradient', 'PASTEL' => 'pastel' ) ) );
 flx_gql_enum(
 	'FlxAdminDashStat',
@@ -121,6 +122,7 @@ flx_gql_type(
 			'fontCustom' => flxa_gql_f( 'String!', __( 'Font name for the custom choice; empty otherwise.', 'flx-admin' ), 'font_custom' ),
 			'fontSize'   => flxa_gql_f( 'Int!', __( 'Base font size in pixels: 13, 14 or 15.', 'flx-admin' ), 'font_size' ),
 			'density'    => flxa_gql_f( 'FlxAdminDensity!', __( 'Menu row height.', 'flx-admin' ), 'density' ),
+			'pageWidth'  => flxa_gql_f( 'FlxAdminPageWidth!', __( 'Largest width of the main panel of every FluxWP screen.', 'flx-admin' ), 'page_width' ),
 			'light'      => flxa_gql_f( 'FlxAdminColors!', __( 'Colors of the light theme (the default color when none is chosen).', 'flx-admin' ), 'light' ),
 			'dark'       => flxa_gql_f( 'FlxAdminColors!', __( 'Colors of the dark theme (the default color when none is chosen).', 'flx-admin' ), 'dark' ),
 		),
@@ -270,6 +272,7 @@ flx_gql_input(
 			'fontCustom' => array( 'type' => 'String', 'description' => __( 'Font name for the custom choice (a font installed on the computer or loaded on the site).', 'flx-admin' ) ),
 			'fontSize'   => array( 'type' => 'Int', 'description' => __( 'Base font size in pixels: 13, 14 or 15.', 'flx-admin' ) ),
 			'density'    => array( 'type' => 'FlxAdminDensity', 'description' => __( 'Menu row height.', 'flx-admin' ) ),
+			'pageWidth'  => array( 'type' => 'FlxAdminPageWidth', 'description' => __( 'Largest width of the main panel of every FluxWP screen.', 'flx-admin' ) ),
 			'light'      => array( 'type' => 'FlxAdminColorsInput', 'description' => __( 'Light theme colors.', 'flx-admin' ) ),
 			'dark'       => array( 'type' => 'FlxAdminColorsInput', 'description' => __( 'Dark theme colors.', 'flx-admin' ) ),
 		),
@@ -322,6 +325,7 @@ function flxa_gql_settings_patch( array $in ): array {
 			'fontCustom' => 'font_custom',
 			'fontSize'   => 'font_size',
 			'density'    => 'density',
+			'pageWidth'  => 'page_width',
 			'light'      => 'light',
 			'dark'       => 'dark',
 		) as $gql => $key ) {

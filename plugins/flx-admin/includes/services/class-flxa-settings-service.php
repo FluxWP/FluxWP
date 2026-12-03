@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * @phpstan-type FlxaColors array{bg: string, side: string, surface: string, text: string}
- * @phpstan-type FlxaTheme array{radius: string, font: string, font_custom: string, font_size: int, density: string, light: FlxaColors, dark: FlxaColors}
+ * @phpstan-type FlxaTheme array{radius: string, font: string, font_custom: string, font_size: int, density: string, page_width: string, light: FlxaColors, dark: FlxaColors}
  * @phpstan-type FlxaSettings array{
  *   enabled: bool, brand: string, subtitle: string, logo_id: int, logo_url: string, logo_fallback_url: string,
  *   accent: string, mode: string, dark_exclude: string, line_icons: bool, logo_style: string,
@@ -94,6 +94,7 @@ final class FLXA_Settings_Service {
 			'font_custom' => FLXA_Util::str( $t['font_custom'] ),
 			'font_size'   => FLXA_Util::int( $t['font_size'], 13 ),
 			'density'     => FLXA_Util::str( $t['density'] ),
+			'page_width'  => FLXA_Util::str( $t['page_width'] ),
 			'light'       => $def['light'],
 			'dark'        => $def['dark'],
 		);
@@ -273,7 +274,7 @@ final class FLXA_Settings_Service {
 	private static function merge_theme( array $patch, bool $strict, WP_Error $err ): array {
 		$cur = flxa_theme();
 		$in  = $cur;
-		foreach ( array( 'radius', 'font', 'font_custom', 'font_size', 'density' ) as $k ) {
+		foreach ( array( 'radius', 'font', 'font_custom', 'font_size', 'density', 'page_width' ) as $k ) {
 			if ( array_key_exists( $k, $patch ) && null !== $patch[ $k ] ) {
 				$in[ $k ] = $patch[ $k ];
 			}

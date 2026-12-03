@@ -193,6 +193,8 @@ describe('webview decisions', () => {
     expect(parseBridgeMessage({ type: 'dialog', id: 'd2', kind: 'choice', title: 'T', message: '', buttons: [{ label: 'Vazgeç', cancel: true }, { label: 'Sil', danger: true }, 5] })).toMatchObject({ buttons: [{ label: 'Vazgeç', cancel: true, danger: false }, { label: 'Sil', danger: true, cancel: false }] });
     expect(parseBridgeMessage({ type: 'dialog', id: 'd3', kind: 'choice', title: 'T', message: '' })).toBeNull();
     expect(parseBridgeMessage({ type: 'dialog', id: 'd4', kind: 'eval', title: 'T' })).toBeNull();
+    expect(parseBridgeMessage({ type: 'dialog', id: 'd5', kind: 'select', title: 'Ülke', message: '', buttons: [{ label: 'Türkiye', selected: true, group: 'Avrupa', x: 1 }, { label: 'Letonya', hint: 'LV', disabled: true }] })).toMatchObject({ kind: 'select', buttons: [{ label: 'Türkiye', selected: true, group: 'Avrupa' }, { label: 'Letonya', hint: 'LV', disabled: true }] });
+    expect(parseBridgeMessage({ type: 'dialog', id: 'd6', kind: 'select', title: 'T', message: '', buttons: Array.from({ length: 500 }, (_, i) => ({ label: 'o' + i })) })?.buttons?.length).toBe(400);
     expect(JSON.parse(dialogAnswer('d1', { ok: true, value: 'x' }))).toEqual({ type: 'flxapp:dialog', id: 'd1', ok: true, value: 'x' });
     expect(parseBridgeMessage({ type: 'toast', text: 'Hata', tone: 'bad' })).toEqual({ type: 'toast', text: 'Hata', tone: 'error' });
     expect(parseBridgeMessage({ type: 'counts', counts: { a: 1, b: 'x' } })).toEqual({ type: 'counts', counts: { a: 1 } });

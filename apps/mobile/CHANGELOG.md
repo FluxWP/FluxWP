@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.0.5
+- Sitenin ekranlarındaki aranabilir seçiciler (durum, kişi, ülke, kategori…) uygulamanın kendi alttan listesiyle açılır: arama kutusu, gruplar, seçili işareti; seçilen değer sitede uygulanır. Sitede Flux App 0.10.9 gerekir.
+- Sitenin ekranında başlık uygulamanın üst çubuğunda: ekranın kendi başlığı (kayıt adı, alt sayfa) uygulamanın başlığına geçer, sayfada ikinci kez görünmez.
+
 ## 1.0.4
 - CRM, Bağışlar, Mağaza, İletişim, Formlar, Sertifikalar ve Çağrı Merkezi ekranları da sitedeki mobil ekranın aynısıyla açılır (tüm sekmeler, aynı düzen ve veri). WhatsApp sekmesi sitenin Çağrı Merkezi ekranıdır. Yazılar, Sayfalar, Ortam, Siparişler, İşler, AI sohbeti ve bağış inceleme uygulamanın kendi ekranlarında kalır.
 - Sitenin ekranları sekme çubuğunun üstünde biter: kaydet çubukları, AI düğmesi ve alttan açılan menüler sekme çubuğunun arkasında kalmaz.
