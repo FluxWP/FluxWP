@@ -5,7 +5,8 @@ defined( 'ABSPATH' ) || exit;
  * 1.89.0 (Ahmet): bağlam dökümü. Asistanın her cevabında modele giden girişin nereden geldiği: sistem talimatının
  * bölümleri, araç tanımları, konuşma geçmişi, bu turdaki araç çağrıları/sonuçları. Her model çağrısında parçaların
  * karakter boyu ölçülür, çağrının gerçek giriş token'ına orantılanır, tur boyunca toplanır. Test sohbetinde ve
- * benchmark'ta mesajın altında "Bağlam" olarak görünür, rapora ve indirilen JSON'a girer. Gerçek hatta ölçülmez.
+ * benchmark'ta mesajın altında "Bağlam" olarak görünür, rapora ve indirilen JSON'a girer. 1.89.2: canlı turlarda da
+ * ölçülür; turun izine (Arka plan işleri › iz) ve iz mesajına bir satır olarak yazılır.
  */
 
 /** Sistem başlığından kova: prompt | rules | known | staff | memory | reminders | docs | info. */
