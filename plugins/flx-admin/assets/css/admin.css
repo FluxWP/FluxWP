@@ -1539,3 +1539,49 @@ body.flxa .flxa-date-val { flex: 1; min-width: 0; overflow: hidden; text-overflo
 body.flxa #adminmenu li.flxa-side-head a.flxa-brand { min-width: 0; max-width: 100%; overflow: hidden; }
 body.flxa #adminmenu li.flxa-side-head .flxa-brand-text { min-width: 0; overflow: hidden; }
 body.flxa #adminmenu li.flxa-side-head .flxa-brand-text strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow: hidden; overflow-wrap: anywhere; line-height: 1.2; }
+
+/* ───────── Bildirim merkezi (includes/notices.php): zil + kaydırılabilir pencere ───────── */
+body.flxa #wpadminbar #wp-admin-bar-flxa-notices > .ab-item { position: relative; }
+body.flxa #wpadminbar #wp-admin-bar-flxa-notices.has-err .flxa-ico,
+body.flxa #wpadminbar #wp-admin-bar-flxa-notices > .ab-item.has-err .flxa-ico { color: var(--flxa-error); }
+body.flxa #wpadminbar .flxa-ntc-badge { position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; pointer-events: none; }
+body.flxa #wpadminbar .flxa-ntc-badge.is-err { background: var(--flxa-error); color: #fff; }
+body.flxa #wpadminbar .flxa-ntc-badge[hidden] { display: none; }
+body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none !important; } /* Flux App ayarları zil penceresinin dişlisinde */
+
+.flxa-ntc-pop { position: fixed; top: calc(var(--wp-admin--admin-bar--height, 32px) + 8px); right: 12px; z-index: 100100; width: min(420px, calc(100vw - 24px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: var(--flxa-surface); color: var(--flxa-text); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow-lg); font-family: var(--flxa-font); overflow: hidden; }
+.flxa-ntc-pop[hidden] { display: none; }
+.flxa-ntc-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--flxa-border); flex: none; }
+.flxa-ntc-head > strong { flex: 1; font-size: 15px; font-weight: 700; }
+.flxa-ntc-acts { display: flex; align-items: center; gap: 4px; }
+.flxa-ntc-act { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 32px; justify-content: center; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--flxa-muted); font: 600 13px/1 var(--flxa-font); text-decoration: none; cursor: pointer; }
+.flxa-ntc-act:hover, .flxa-ntc-act:focus-visible { background: var(--flxa-accent-soft); color: var(--flxa-text); outline: none; }
+.flxa-ntc-act[hidden] { display: none; }
+.flxa-ntc-list { overflow-y: auto; overscroll-behavior: contain; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.flxa-ntc-pop .flxa-ntc-list { flex: 1 1 auto; min-height: 0; }
+.flxa-ntc-empty { display: none; margin: 0; padding: 28px 16px; text-align: center; color: var(--flxa-muted); font-size: 14px; }
+.flxa-ntc-pop.is-empty .flxa-ntc-list { display: none; }
+.flxa-ntc-pop.is-empty .flxa-ntc-empty, .flxa-ntc-page.is-empty .flxa-ntc-empty { display: block; }
+
+/* Uyarıların kendisi: eklentinin HTML'i olduğu gibi, kart görünümünde */
+.flxa-ntc-list > .flxa-ntc { position: relative; display: block !important; margin: 0 !important; padding: 10px 36px 10px 14px !important; border: 1px solid var(--flxa-border) !important; border-left: 4px solid var(--flxa-info) !important; border-radius: 10px !important; background: var(--flxa-surface) !important; color: var(--flxa-text) !important; box-shadow: none !important; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; max-width: none !important; width: auto !important; box-sizing: border-box; }
+.flxa-ntc-list > .flxa-ntc.notice-success, .flxa-ntc-list > .flxa-ntc.updated { border-left-color: #1a7f37 !important; }
+.flxa-ntc-list > .flxa-ntc.notice-warning, .flxa-ntc-list > .flxa-ntc.update-nag { border-left-color: var(--flxa-warn) !important; }
+.flxa-ntc-list > .flxa-ntc.notice-error, .flxa-ntc-list > .flxa-ntc.error { border-left-color: var(--flxa-error) !important; }
+.flxa-ntc-list > .flxa-ntc p { margin: 4px 0 !important; padding: 0 !important; font-size: 13px !important; }
+.flxa-ntc-list > .flxa-ntc h2, .flxa-ntc-list > .flxa-ntc h3 { margin: 4px 0 !important; font-size: 14px !important; }
+.flxa-ntc-list > .flxa-ntc .button { margin: 2px 4px 2px 0; }
+.flxa-ntc-list > .flxa-ntc a { color: var(--flxa-accent-strong); }
+.flxa-ntc-list > .flxa-ntc .notice-dismiss { top: 4px; right: 2px; }
+.flxa-ntc-list > .flxa-ntc img { max-width: 100%; height: auto; }
+
+/* Bildirimler sayfası */
+.flxa-ntc-page { max-width: 760px; margin-top: 16px; }
+.flxa-ntc-page .flxa-ntc-list { padding: 0; overflow: visible; }
+.flxa-ntc-page .flxa-ntc-list > .flxa-ntc { padding: 14px 40px 14px 16px !important; font-size: 14px; }
+
+@media screen and (max-width: 782px) {
+	body.flxa #wpadminbar li#wp-admin-bar-flxa-notices { display: block; }
+	.flxa-ntc-pop { top: calc(46px + 6px); left: 8px; right: 8px; width: auto; max-height: calc(100vh - 46px - 96px - env(safe-area-inset-bottom)); }
+	.flxa-ntc-act > span { display: none; }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.0
+- **Bildirim merkezi** (Ahmet): sayfanın üstüne basılan yönetim uyarıları (WhatsApp hat sorunu, yedek, güncelleme, eklenti uyarıları…) artık sayfada değil, sağ üstteki zilde. Sayfa "önce uyarılar, sonra ekran" diye parça parça çizilmez.
+- Zile basınca kaydırılabilir pencere açılır; uyarılar etkileşimli (bağlantı, düğme, kapat çalışır). Rozet görülmemiş uyarı sayısını gösterir, hata varsa kırmızı. **Sayfada aç** bildirimler sayfasına (`admin.php?page=flxa-notices`), dişli bildirim ayarlarına (Flux App: bu tarayıcı + bildirim türleri) gider. Flux App'in ayrı "Bildirimler" düğmesi bu zile katıldı.
+- Uyarı olmayan çıktı (admin_notices'a basılan düğmeler, gizli kutular, betikler) sayfadaki yerinde kalır. Başarı uyarısı ("Ayarlar kaydedildi") ayrıca kısa toast olarak görünür.
+- Filtreler: `flxa_notice_center` (kapatmak için false), `flxa_notice_settings_url`.
+
 ## 1.13.6
 - Sol menüde açık sayfanın alt menüsü (ör. FluxWP Panel) tüm satırları gri zeminli, hepsi aktifmiş gibi görünüyordu; artık zemin saydam, yalnız aktif sayfa vurgulu.
 - 783–960 px arasında elle açılan menüde alt menüyü kapatan ok çalışmıyordu; çalışıyor.

@@ -189,5 +189,7 @@
     e.preventDefault();
     open();
   });
+  // Flux Admin's notification center opens the same window from its gear button.
+  window.flxappNotifySettings = open;
   refresh();
 });

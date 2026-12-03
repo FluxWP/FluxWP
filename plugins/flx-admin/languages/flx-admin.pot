@@ -505,6 +505,24 @@ msgstr ""
 msgid "Access blocked"
 msgstr ""
 
+msgid "Notifications"
+msgstr ""
+
+msgid "Open on a page"
+msgstr ""
+
+msgid "Open on page"
+msgstr ""
+
+msgid "Notification settings"
+msgstr ""
+
+msgid "No notifications right now."
+msgstr ""
+
+msgid "Warnings and messages of the site and its plugins. They also open from the bell at the top right."
+msgstr ""
+
 msgid "Admin panel look, menu and permissions"
 msgstr ""
 

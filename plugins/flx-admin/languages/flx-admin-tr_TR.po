@@ -505,6 +505,24 @@ msgstr "Bu sayfaya erişiminiz kapatıldı. Gerekirse site yöneticisine başvur
 msgid "Access blocked"
 msgstr "Erişim kapalı"
 
+msgid "Notifications"
+msgstr "Bildirimler"
+
+msgid "Open on a page"
+msgstr "Sayfada aç"
+
+msgid "Open on page"
+msgstr "Sayfada aç"
+
+msgid "Notification settings"
+msgstr "Bildirim ayarları"
+
+msgid "No notifications right now."
+msgstr "Şu an bildirim yok."
+
+msgid "Warnings and messages of the site and its plugins. They also open from the bell at the top right."
+msgstr "Sitenin ve eklentilerin uyarıları ile mesajları. Sağ üstteki zilden de açılır."
+
 msgid "Admin panel look, menu and permissions"
 msgstr "Yönetim panelinin görünümü, menüsü ve yetkileri"
 

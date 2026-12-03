@@ -52,13 +52,18 @@ type RowsFilter = { tab: FlxSetupPackageTab; query: string; onlyUpdates: boolean
 const pageVars = (f: RowsFilter, after: string | null) => ({ tab: f.tab, search: f.query || null, onlyUpdates: f.onlyUpdates || null, first: PAGE, after });
 
 /** Every page of the table from the page-wide store (what wp-admin printed into the page), or nothing when a page is missing. */
+/**
+ * The table pages already in the page-wide store (printed by wp-admin, or prefetched by the navigator). Only the
+ * first pages may be there (the navigator preloads one): they still show at once, marked stale (at 0) so the
+ * whole table is fetched in the background instead of a skeleton.
+ */
 function storedRows(f: RowsFilter): { rows: Row[]; at: number } | undefined {
   const rows: Row[] = [];
   let at = Infinity;
   let after: string | null = null;
   for (let i = 0; i < 40; i++) {
     const e = flxStoreGet(flxStoreKey(FlxSetupPackages.id, pageVars(f, after)));
-    if (!e || !e.at) return undefined;
+    if (!e || !e.at) return rows.length ? { rows, at: 0 } : undefined;
     const r = (e.data as FlxSetupPackagesQuery).flxSetupPackages;
     rows.push(...r.nodes);
     at = Math.min(at, e.at);

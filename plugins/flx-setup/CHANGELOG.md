@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.7.6
+- **Paketler / güncellemeler ekranı her girişte dolu açılır** (Ahmet): ekranın sorguları (özet, tablo, sekme sayıları) güncelleme sunucusuna gitmez, sitedeki son bilinen bilgiyi okur. Güncelleme kontrolü son kontrol eskiyse ekran açıldıktan sonra arka planda çalışır, yeni sürüm varsa tablo sessizce yenilenir. Başka ekrandan sayfa yenilemeden gelince de iskelet yerine eldeki satırlar görünür, kalanı arkada gelir.
+
 ## 1.7.5
 - **Ön ayar çakışma uyarısı tekrarlamaz**: İki ön ayar aynı hedefi (bağış türü, sayfa…) yazınca uygulayan, diğerinin sahipliğini devralır. Diğer ön ayarda o değer artık "Elle değiştirilmiş, atlanacak" sayılmaz; başka bir ön ayarın yazdığı değer elle değiştirilmiş değildir, "Değişecek" görünür.
 

@@ -229,13 +229,4 @@ add_filter(
 	}
 );
 
-add_filter(
-	'flxa_app_screens',
-	static function ( $map ) {
-		$map = is_array( $map ) ? $map : array();
-		foreach ( array_keys( array_diff_key( flxi_screen_pages(), flxi_island_pages() ) ) as $slug ) {
-			$map[ $slug ] = 'mail';
-		}
-		return $map;
-	}
-);
+/* No Flux Admin app mode: İletişim pages keep the full left menu and open in place like other screens. */

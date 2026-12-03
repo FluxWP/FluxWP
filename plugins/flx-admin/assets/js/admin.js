@@ -404,6 +404,114 @@
 		}
 	});
 
+	/* ───────── Bildirim merkezi: sayfa uyarıları sağ üstteki zilde (includes/notices.php) ───────── */
+	(function () {
+		var pop = $('#flxa-ntc');
+		var list = $('#flxa-ntc-list');
+		var btn = $('#wp-admin-bar-flxa-notices > .ab-item');
+		if (!pop || !list || !btn) return;
+		var badge = btn.querySelector('.flxa-ntc-badge');
+		var set = $('[data-flxa-ntc-settings]', pop);
+		var pageBox = $('#flxa-ntc-page');
+		var KEY = 'flxa-ntc-seen';
+		btn.setAttribute('aria-haspopup', 'dialog');
+		btn.setAttribute('aria-expanded', 'false');
+		btn.setAttribute('aria-controls', 'flxa-ntc');
+
+		function text(n) {
+			var c = n.cloneNode(true);
+			$$('.notice-dismiss, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
+			return (c.textContent || '').replace(/\s+/g, ' ').trim();
+		}
+		function hash(s) {
+			var h = 5381;
+			for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+			return (h >>> 0).toString(36);
+		}
+		function items() {
+			return $$('.flxa-ntc', list).filter(function (n) {
+				return n.parentNode === list && n.style.display !== 'none' && text(n).length > 0;
+			});
+		}
+		function isErr(n) { return n.matches('.notice-error, div.error'); }
+		function seen() {
+			try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; }
+		}
+		function paint() {
+			var all = items();
+			var s = seen();
+			var fresh = all.filter(function (n) { return s.indexOf(hash(text(n))) < 0; });
+			pop.classList.toggle('is-empty', !all.length);
+			if (pageBox) pageBox.classList.toggle('is-empty', !all.length);
+			if (badge) {
+				badge.textContent = fresh.length > 9 ? '9+' : String(fresh.length);
+				badge.hidden = !fresh.length;
+				badge.classList.toggle('is-err', fresh.some(isErr));
+			}
+			btn.classList.toggle('has-err', all.some(isErr));
+		}
+		function markSeen() {
+			var h = items().map(function (n) { return hash(text(n)); });
+			var keep = seen().filter(function (x) { return h.indexOf(x) < 0; });
+			try { localStorage.setItem(KEY, JSON.stringify(h.concat(keep).slice(0, 200))); } catch (e) { /* private mode */ }
+			paint();
+		}
+		function settingsAvail() {
+			return typeof window.flxappNotifySettings === 'function' || !!(set && set.getAttribute('data-url'));
+		}
+		var last = null;
+		function open() {
+			last = d.activeElement;
+			if (set) set.hidden = !settingsAvail();
+			pop.hidden = false;
+			btn.setAttribute('aria-expanded', 'true');
+			markSeen();
+			var f = $('.flxa-ntc-act', pop);
+			if (f) f.focus({ preventScroll: true });
+		}
+		function close(back) {
+			if (pop.hidden) return;
+			pop.hidden = true;
+			btn.setAttribute('aria-expanded', 'false');
+			if (back && last && last.focus) last.focus();
+		}
+
+		// Bildirimler sayfasında liste sayfanın içinde durur; zil oraya kaydırır.
+		if (pageBox) {
+			pageBox.appendChild(list);
+			pageBox.appendChild(el('p', { 'class': 'flxa-ntc-empty', text: pageBox.getAttribute('data-empty') || '' }));
+		}
+
+		btn.addEventListener('click', function (e) {
+			e.preventDefault();
+			if (pageBox) { markSeen(); pageBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+			if (pop.hidden) open(); else close(true);
+		});
+		d.addEventListener('click', function (e) {
+			if (pop.hidden || pop.contains(e.target) || btn.contains(e.target)) return;
+			// Bir uyarının "kapat" düğmesi öğeyi DOM'dan silince hedef artık pop içinde değildir.
+			if (!e.target.isConnected) return;
+			close(false);
+		});
+		d.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(true); });
+		$('[data-flxa-ntc-close]', pop).addEventListener('click', function () { close(true); });
+		if (set) {
+			set.addEventListener('click', function () {
+				close(false);
+				if (typeof window.flxappNotifySettings === 'function') window.flxappNotifySettings();
+				else if (set.getAttribute('data-url')) location.href = set.getAttribute('data-url');
+			});
+		}
+		// Kapatılan / sonradan eklenen uyarılar rozeti günceller.
+		if (window.MutationObserver) {
+			new MutationObserver(function () { paint(); }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+		}
+		paint();
+		// Başarı uyarısı ("Ayarlar kaydedildi") kaydedenin gözü önünde kalsın: kısa toast.
+		var ok = items().filter(function (n) { return n.matches('.notice-success, div.updated') && seen().indexOf(hash(text(n))) < 0; })[0];
+		if (ok && !pageBox) toast(text(ok).slice(0, 140));
+	})();
+
 	/* ───────── Bağlantı durumu ───────── */
 	window.addEventListener('offline', function () { toast(T.offline); });
 	window.addEventListener('online', function () { toast(T.online); });
