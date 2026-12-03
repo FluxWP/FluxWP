@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.18.3
-- Sol menü daralma/genişleme animasyonu tek hareket: panel genişliği, içerik kenar boşluğu ve menü içeriği aynı süre ve eğriyle birlikte yumuşak geçer. Çağrı Merkezi gibi tam ekran sayfalara girerken menü otomatik daralınca önce simgelerin sola kayıp yazıların kaybolması, sonra arka planın gelmesi ("tak tuk") artık yok; otomatik ve elle daraltma aynı animasyonu kullanır. Sayfa yenilenirken ya da önceki sayfayla aynı genişlikteyken animasyonsuz doğrudan son hâliyle açılır. Hareket azaltma ayarında animasyon kapalı.
+## 1.18.4
+- Kullanıcı düzenleme ekranında özet kartının altında ayrı duran "Kullanıcı ekle" düğmesi kalktı (Ahmet). Kullanıcı ekleme tek yerde: Kullanıcılar ekranındaki ortak pencere (Flux Roles 1.9.0).
 
 ## 1.18.3
-- Kullanıcı düzenleme ekranında özet kartının altında ayrı duran "Kullanıcı ekle" düğmesi kalktı (Ahmet). Kullanıcı ekleme tek yerde: Kullanıcılar ekranındaki ortak pencere (Flux Roles 1.9.0).
+- Sol menü daralma/genişleme animasyonu tek hareket: panel genişliği, içerik kenar boşluğu ve menü içeriği aynı süre ve eğriyle birlikte yumuşak geçer. Çağrı Merkezi gibi tam ekran sayfalara girerken menü otomatik daralınca önce simgelerin sola kayıp yazıların kaybolması, sonra arka planın gelmesi ("tak tuk") artık yok; otomatik ve elle daraltma aynı animasyonu kullanır. Sayfa yenilenirken ya da önceki sayfayla aynı genişlikteyken animasyonsuz doğrudan son hâliyle açılır. Hareket azaltma ayarında animasyon kapalı.
 
 ## 1.18.2
 - Ortak sayfa genişliği bütün yönetim ekranlarında: Flux GraphQL kabuğu dışındaki ekranlar (Çağrı Merkezi ayarları ve raporları, asistan, Flux GraphQL ayarı, Posta, Dosyalar, Stil kütüphanesi, Hazır kurulumlar, WordPress ekranları) da aynı en fazla genişlikte (Görünüm › Ekran genişliği, varsayılan 1440 px) ve ortada. Önceden kimi dar ve sola yaslı, kimi boydan boyaydı. Pencere daraldıkça yan boşluklar azalır, sonra içerik tam genişlik olur. Tam ekran uygulamalar (Sohbet, İşler, Studio, Sosyal, blok editörü) kendi düzenini korur.
