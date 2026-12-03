@@ -413,7 +413,7 @@ final class FLXK_Cloud {
 				? new WP_Error( 'flxk_cloud_lost', self::lost_message( $s ) )
 				: new WP_Error( 'flxk_cloud_off', __( 'This site is not connected to a FluxWP account.', 'flx-setup' ) );
 		}
-		if ( ! $force && '' !== $s['refresh'] && $s['access'] && (int) $s['access_exp'] > time() ) {
+		if ( ! $force && $s['access'] && (int) $s['access_exp'] > time() ) {
 			return self::open( $s['access'] );
 		}
 		$seen = $s['refresh'];

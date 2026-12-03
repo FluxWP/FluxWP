@@ -19,7 +19,7 @@ function flxai_cloud_connected() {
 
 /** The FluxWP account connection ended on fluxwp.com and did not come back by itself (Flux Setup 1.7.7+). */
 function flxai_cloud_lost() {
-	return class_exists( 'FLXK_Cloud' ) && method_exists( 'FLXK_Cloud', 'lost' ) && FLXK_Cloud::lost();
+	return class_exists( 'FLXK_Cloud' ) && method_exists( 'FLXK_Cloud', 'lost' ) && FLXK_Cloud::lost(); // @phpstan-ignore function.alreadyNarrowedType (older Flux Setup has no lost())
 }
 
 function flxai_cloud_mode() {
