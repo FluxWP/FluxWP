@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 1.16.1
+- **Yeni bildirim zilin altında kısa süre görünür** (Ahmet): sayfaya girince okunmamış yeni bildirimler (en çok 3, fazlası "+N bildirim daha") zilin altında 7 saniye kalır; üzerine gelince süre durur, alttaki çubuk kalan süreyi gösterir. Karta basınca zil penceresi açılır. Her bildirim yalnız bir kez gösterilir; rozet okunana kadar sayıyı tutar. Başarı mesajları bu kartlara girmez (toast olarak kalır).
+
 ## 1.16.0
 - **Bildirimler sayfalar arasında birikir** (Ahmet): WordPress'in sayfadan bağımsız bildirim sistemi yok (admin_notices her sayfada yeniden basılır). Zil artık gördüğü uyarıları kullanıcı başına saklar (user meta `flxa_ntc_store`): Pano'daki 3 uyarı başka sayfaya geçince de zilde durur, altında "Görüldüğü sayfa: X · Sayfaya git". Uyarı, görüldüğü sayfa tekrar açıldığında artık basılmıyorsa (sorun çözüldü) zilden düşer; 14 gün görülmezse de düşer; X ile kapatılan silinir. Başarı uyarıları tek seferlik, saklanmaz. Fazladan istek yok: tarayıcı yalnız sayfanın uyarıları kayıttakinden farklıysa eşitler.
 - **Eklentiler için bildirim API'si**: `do_action( 'flx_notify', array( 'id', 'title', 'message', 'type', 'url', 'source', 'source_name', 'cap', 'users' ) )` zile sayfadan bağımsız bildirim ekler/günceller, `do_action( 'flx_notify_clear', $id )` kaldırır. Kapatma kullanıcı başına; içerik değişirse yeniden görünür. Paketler uyarı basmak yerine bunu kullanabilir (Flux Admin yoksa sessizce hiçbir şey olmaz).
