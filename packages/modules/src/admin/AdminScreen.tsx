@@ -14,6 +14,7 @@ import type {
   FlxAdminFont,
   FlxAdminLogoStyle,
   FlxAdminMode,
+  FlxAdminPageWidth,
   FlxAdminRadius,
   FlxAdminSettingsScreenQuery,
   FlxAdminSettingsUpdateInput,
@@ -240,6 +241,7 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
           fontCustom: clean(s.theme.fontCustom),
           fontSize: s.theme.fontSize,
           density: s.theme.density,
+          pageWidth: s.theme.pageWidth,
           light: s.theme.light,
           dark: s.theme.dark,
         },
@@ -455,6 +457,19 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
             ).map(([k, l]) => (
               <Radio key={k} name="flxad-density" checked={c.density === k} onChange={() => setTheme({ density: k })} text={l} />
             ))}
+          </Row>
+          <Row label={t('Screen width')}>
+            {(
+              [
+                ['NARROW', t('Narrow (1200 px)')],
+                ['NORMAL', t('Normal (1440 px)')],
+                ['WIDE', t('Wide (1680 px)')],
+                ['FULL', t('Full width')],
+              ] as [FlxAdminPageWidth, string][]
+            ).map(([k, l]) => (
+              <Radio key={k} name="flxad-pagewidth" checked={c.pageWidth === k} onChange={() => setTheme({ pageWidth: k })} text={l} />
+            ))}
+            <p className="flxad-desc">{t('Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.')}</p>
           </Row>
           <Row label={t('Icons')}>
             <Check checked={s.lineIcons} onChange={(v) => set('lineIcons', v)} text={t('Line icons in WordPress menus (FluxWP logos stay in color)')} />

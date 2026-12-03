@@ -441,6 +441,20 @@ type FlxAdminModeSetPayload {
   mode: FlxAdminMode
 }
 
+"""
+Largest width of the main panel of every FluxWP screen; the panel stays centered.
+"""
+enum FlxAdminPageWidth {
+  """"""
+  FULL
+  """"""
+  NARROW
+  """"""
+  NORMAL
+  """"""
+  WIDE
+}
+
 """Corner roundness."""
 enum FlxAdminRadius {
   """"""
@@ -659,6 +673,8 @@ type FlxAdminTheme {
   fontSize: Int!
   """Colors of the light theme (the default color when none is chosen)."""
   light: FlxAdminColors!
+  """Largest width of the main panel of every FluxWP screen."""
+  pageWidth: FlxAdminPageWidth!
   """Corner roundness."""
   radius: FlxAdminRadius!
 }
@@ -679,6 +695,8 @@ input FlxAdminThemeInput {
   fontSize: Int
   """Light theme colors."""
   light: FlxAdminColorsInput
+  """Largest width of the main panel of every FluxWP screen."""
+  pageWidth: FlxAdminPageWidth
   """Corner roundness."""
   radius: FlxAdminRadius
 }

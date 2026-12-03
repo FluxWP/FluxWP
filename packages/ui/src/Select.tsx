@@ -281,7 +281,7 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
 
   const theme = open && typeof document !== 'undefined' ? themeOf(sel.current) : undefined;
   // Pencere başlığı: aria-label ya da select'in <label>'ı ("Bağış türü ve seçeneği").
-  const sheetTitle = pos?.sheet ? aria['aria-label'] || (sel.current?.labels?.[0]?.textContent ?? '').trim().slice(0, 80) : '';
+  const sheetTitle = pos?.sheet ? aria['aria-label'] || labelText(sel.current?.labels?.[0]) : '';
   const host = open && typeof document !== 'undefined' ? (sel.current?.closest('.flux-root') as HTMLElement | null) ?? document.body : null;
   const activeId = active >= 0 && opts[active] ? `${uid}-o${active}` : undefined;
   const popup =
@@ -409,4 +409,12 @@ export function Select({ value, onChange, options, search = 'auto', placeholder,
       {popup}
     </>
   );
+}
+
+/** Text of the field's label without the field itself (a wrapping label also holds the select and its options). */
+function labelText(label: HTMLLabelElement | undefined): string {
+  if (!label) return '';
+  const c = label.cloneNode(true) as HTMLElement;
+  c.querySelectorAll('select,input,button,textarea').forEach((n) => n.remove());
+  return (c.textContent ?? '').trim().slice(0, 80);
 }

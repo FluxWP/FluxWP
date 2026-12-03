@@ -100,7 +100,9 @@
     "relogin": "Dashboard session ended, reopening…",
     "demo": "Demo: sample dashboard page (a real site opens signed in)",
     "sessionLost": "The dashboard session could not be opened. Try again, or sign out of the account and back in.",
-    "ok": "OK"
+    "ok": "OK",
+    "search": "Search",
+    "noOptions": "No matching options."
   },
   "shell": {
     "openDrawer": "Open menu",

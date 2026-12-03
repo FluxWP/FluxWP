@@ -15,6 +15,7 @@ function flxa_theme_defaults() {
 		'font_custom' => '',
 		'font_size'   => 13,        // 13 | 14 | 15
 		'density'     => 'comfortable', // comfortable | compact
+		'page_width'  => 'normal',  // narrow | normal | wide | full: ekranların ortak en fazla genişliği
 		'light'       => array( 'bg' => '', 'side' => '', 'surface' => '', 'text' => '' ),
 		'dark'        => array( 'bg' => '', 'side' => '', 'surface' => '', 'text' => '' ),
 	);
@@ -58,6 +59,7 @@ function flxa_theme_sanitize( array $in ) {
 		'font_custom' => trim( preg_replace( '/[^A-Za-z0-9 ,"\'\-]/', '', (string) ( $in['font_custom'] ?? '' ) ) ),
 		'font_size'   => in_array( (int) ( $in['font_size'] ?? 0 ), array( 13, 14, 15 ), true ) ? (int) $in['font_size'] : $d['font_size'],
 		'density'     => in_array( $in['density'] ?? '', array( 'comfortable', 'compact' ), true ) ? $in['density'] : $d['density'],
+		'page_width'  => in_array( $in['page_width'] ?? '', array_keys( flxa_page_widths() ), true ) ? $in['page_width'] : $d['page_width'],
 	);
 	foreach ( array( 'light', 'dark' ) as $m ) {
 		$o[ $m ] = array();
@@ -69,6 +71,21 @@ function flxa_theme_sanitize( array $in ) {
 	}
 	$o['font_custom'] = mb_substr( $o['font_custom'], 0, 120 );
 	return $o;
+}
+
+/**
+ * Ekran genişliği seçenekleri: tüm FluxWP ekranlarının ana panelinin en fazla genişliği (--flx-page-max). Panel ortada
+ * durur; pencere daraldıkça önce iki yandaki boşluk azalır, sonra panel daralır (Flux GraphQL ekran kabuğu).
+ *
+ * @return array<string, string>
+ */
+function flxa_page_widths() {
+	return array(
+		'narrow' => '1200px',
+		'normal' => '1440px',
+		'wide'   => '1680px',
+		'full'   => '100%',
+	);
 }
 
 /** <head>'deki değişkenler. */
@@ -94,6 +111,7 @@ function flxa_tokens_css() {
 		'--flxa-fs'      => (int) $t['font_size'] . 'px',
 		'--flxa-item-h'  => 'compact' === $t['density'] ? '32px' : '38px',
 		'--flxa-item-py' => 'compact' === $t['density'] ? '5px' : '8px',
+		'--flx-page-max' => flxa_page_widths()[ $t['page_width'] ] ?? '1440px',
 	);
 	if ( '' !== $font ) {
 		$vars['--flxa-font'] = $font;

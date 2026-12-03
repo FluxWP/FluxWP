@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.8
+- Ortak ekran genişliği: her ekranın ana paneli aynı en fazla genişlikte ve ortada (`--flx-page-max`, varsayılan 1440 px; Flux Admin › Görünüm › Ekran genişliği). Önceden paneller geniş ekranda sola yaslı ve tam genişlikti, bazı ekranlar dar kalıyordu.
+
 ## 0.8.7
 - Ekran kabuğu: ilk ön yükleme sorgusu süre payına sayılmaz (GraphQL şeması ilk sorguda kurulur, her ekran bir kez öder); yavaş sunucuda ikinci sorgu bu yüzden atlanıp tarayıcıya bırakılıyordu. Yeni ekran argümanı `preload_budget` (ilk sorgudan sonraki süre payı, saniye; varsayılan 0.8).
 

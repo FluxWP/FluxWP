@@ -1,6 +1,7 @@
 // Site windows inside the webview (flx-app embed-native.js) opened as the phone's own dialogs:
 // confirm/alert → system alert, prompt → system prompt (iOS) or the app's sheet (Android), a React
-// screen's confirmation window → system alert with its buttons, a React menu → the app's action sheet.
+// screen's confirmation window → system alert with its buttons, a React menu → the app's action sheet,
+// 1.0.5: the shared searchable dropdown → the app's own option sheet (search, groups, tick).
 // Resolves with the page's answer.
 import { Alert, Platform, type AlertButton } from 'react-native';
 import type { BridgeDialog } from '@fluxwp/runtime';
@@ -60,6 +61,13 @@ export function nativeDialog(d: BridgeDialog): Promise<DialogAnswer> {
         void overlays
           .menu(d.title, list.map((b, i) => ({ id: String(i), label: b.label, danger: b.danger })))
           .then((id) => end(id === null ? { ok: false, index: -1 } : { ok: true, index: Number(id) }));
+        return;
+      }
+      case 'select': {
+        const list = d.buttons ?? [];
+        void overlays
+          .pick(d.title, list.map((b) => ({ label: b.label, hint: b.hint, group: b.group, selected: b.selected, disabled: b.disabled })))
+          .then((i) => end(i === null ? { ok: false, index: -1 } : { ok: true, index: i }));
         return;
       }
       case 'choice': {

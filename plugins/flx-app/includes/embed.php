@@ -122,6 +122,11 @@ function flxapp_embed_css() {
 		. "html body.flxapp-embed-mobile #wpcontent{padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}"
 		. "html body.flxapp-embed-mobile #wpbody-content{padding-bottom:calc(24px + var(--flxapp-bottom) + env(safe-area-inset-bottom))!important}"
 		. "html body.flxapp-embed-mobile .wrap{margin:8px 0 0!important}"
+		// Mobil: başlığı uygulamanın kendi üst çubuğu gösterir (köprü ekranın H1'ini iletir); sayfada paket ikonu, başlık
+		// ve alt başlık tekrar edilmez. Geri tuşu ve eylem düğmeleri kalır; ikisi de yoksa başlık satırı hiç yer kaplamaz.
+		. "html body.flxapp-embed-mobile .flx-page__head>.flx-page__icon,html body.flxapp-embed-mobile .flx-page__head>.flx-page__title{display:none!important}"
+		. "html body.flxapp-embed-mobile .flx-page__head:not(:has(>.flx-page__backbtn,>.flx-page__actions)){display:none!important}"
+		. "html body.flxapp-embed-mobile .flx-page__head:has(>.flx-page__backbtn){justify-content:space-between}"
 		. "$b .notice,$b div.updated,$b div.error{margin:6px 0!important;padding:4px 10px!important}$b .notice p{margin:4px 0!important}"
 		. "$b .notice:nth-of-type(n+3){display:none!important}"
 		// Blok editörü: üst çubuk yok, tam ekran.
@@ -202,7 +207,10 @@ function flxapp_embed_native_script() {
 		return;
 	}
 	$js = (string) file_get_contents( FLXAPP_DIR . 'assets/embed-native.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	echo '<script id="flxapp-native">' . $js . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	// Uygulamanın bildiği pencere türleri: mobil 1.0.5+ aranabilir seçiciyi (Select) kendi listesiyle açar.
+	$a    = flxapp_embed_agent();
+	$caps = array( 'select' => $a && version_compare( $a['version'], '1.0.5', '>=' ) );
+	echo '<script id="flxapp-native">window.FLXAppCaps=' . wp_json_encode( $caps ) . ';' . $js . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 add_action( 'admin_head', 'flxapp_embed_native_script', 1 );
 add_action( 'wp_head', 'flxapp_embed_native_script', 1 );
@@ -214,8 +222,10 @@ function flxapp_embed_bridge() {
 		return;
 	}
 	$js = '(function(w,d){function s(m){m.v=1;var j=JSON.stringify(m);try{if(w.ReactNativeWebView){w.ReactNativeWebView.postMessage(j);}else if(w.__TAURI_INTERNALS__&&w.__TAURI_INTERNALS__.invoke){w.__TAURI_INTERNALS__.invoke("plugin:event|emit",{event:"flxapp://bridge",payload:m});}else if(w.parent&&w.parent!==w){w.parent.postMessage(m,"*");}}catch(e){}}'
-		. 'var t="";function title(){var n=(d.title||"").split(/ [‹|\u2039\u2014-] /)[0].trim();if(n&&n!==t){t=n;s({type:"title",title:n});}}'
-		. 's({type:"route",path:w.location.pathname+w.location.search,url:w.location.href});title();var el=d.querySelector("title");if(el&&w.MutationObserver){new MutationObserver(title).observe(el,{childList:true});}'
+		// Başlık: ekranın kendi başlığı (ortak ekran kabuğunun H1'i: kayıt adı, alt sayfa) yoksa sekme başlığı. Ekran
+		// içinde sayfa değişince (React) H1 de değişir: gövde değişiklikleri seyrek (250 ms) yoklanır.
+		. 'var t="",q=0;function title(){q=0;var h=d.querySelector(".flx-page__title h1"),n=((h&&h.textContent)||"").replace(/\s+/g," ").trim()||(d.title||"").split(/ [‹|\u2039\u2014-] /)[0].trim();if(n&&n!==t){t=n.slice(0,120);s({type:"title",title:t});}}'
+		. 's({type:"route",path:w.location.pathname+w.location.search,url:w.location.href});title();if(w.MutationObserver){var el=d.querySelector("title");if(el){new MutationObserver(title).observe(el,{childList:true});}if(d.body){new MutationObserver(function(){if(!q){q=setTimeout(title,250);}}).observe(d.body,{childList:true,subtree:true,characterData:true});}}'
 		. 'var ok=d.querySelector(".notice-success p, #message.updated p");if(ok){s({type:"toast",text:ok.textContent.trim().slice(0,200),tone:"success"});}'
 		. 'w.FLXAppBridge={send:function(type,data){if(["title","route","toast","close","counts"].indexOf(type)>-1){var m=data||{};m.type=type;s(m);}}};'
 		. '})(window,document);';

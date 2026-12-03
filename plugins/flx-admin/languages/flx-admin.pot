@@ -978,6 +978,9 @@ msgstr ""
 msgid "Menu row height."
 msgstr ""
 
+msgid "Largest width of the main panel of every FluxWP screen; the panel stays centered."
+msgstr ""
+
 msgid "Style of the FluxWP package logos."
 msgstr ""
 
@@ -1027,6 +1030,9 @@ msgid "Font name for the custom choice; empty otherwise."
 msgstr ""
 
 msgid "Base font size in pixels: 13, 14 or 15."
+msgstr ""
+
+msgid "Largest width of the main panel of every FluxWP screen."
 msgstr ""
 
 msgid "Colors of the light theme (the default color when none is chosen)."
