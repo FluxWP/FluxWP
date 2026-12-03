@@ -537,7 +537,6 @@ function flxc_settings_tab_ai( $s ) {
 			<label class="flxcs-field"><span><?php esc_html_e( 'Quiet after a handoff (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="720" name="bot_pause_hours" value="<?php echo (int) $s['bot_pause_hours']; ?>"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Daily reply limit per chat', 'flx-chat' ); ?></span><input type="number" min="5" max="500" name="bot_daily_limit" value="<?php echo (int) $s['bot_daily_limit']; ?>"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Daily reply limit for staff', 'flx-chat' ); ?></span><input type="number" min="5" max="2000" name="bot_staff_daily_limit" value="<?php echo (int) $s['bot_staff_daily_limit']; ?>"></label>
-			<label class="flxcs-field"><span><?php esc_html_e( 'AI budget for donors (%)', 'flx-chat' ); ?></span><input type="number" min="0" max="100" name="ai_donor_share" value="<?php echo (int) $s['ai_donor_share']; ?>"><small><?php esc_html_e( 'When Flux AI spending reaches this share of its limit, donors get "we received your message" and go to the team; staff keep the assistant until the limit. 0 or 100 = off.', 'flx-chat' ); ?></small></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Quantities in the price list', 'flx-chat' ); ?></span><input type="text" name="bot_presets" value="<?php echo esc_attr( $s['bot_presets'] ); ?>" placeholder="1, 3, 5, 10"></label>
 			<label class="flxcs-field"><span><?php esc_html_e( 'Conversation history (hours)', 'flx-chat' ); ?></span><input type="number" min="1" max="168" name="bot_context_hours" value="<?php echo (int) $s['bot_context_hours']; ?>"><small><?php esc_html_e( 'Before replying, the assistant reads all messages from this period.', 'flx-chat' ); ?></small></label>
 		</div>
@@ -883,7 +882,6 @@ function flxc_save_settings() {
 		$upd['bot_pause_minutes'] = min( 43200, max( 1, (int) ( $in['bot_pause_minutes'] ?? 30 ) ) );
 		$upd['bot_daily_limit'] = min( 500, max( 5, (int) ( $in['bot_daily_limit'] ?? 40 ) ) );
 		$upd['bot_staff_daily_limit'] = min( 2000, max( 5, (int) ( $in['bot_staff_daily_limit'] ?? 150 ) ) );
-		$upd['ai_donor_share']        = min( 100, max( 0, (int) ( $in['ai_donor_share'] ?? 80 ) ) );
 		$upd['bot_types']       = array_values( array_filter( array_map( 'absint', (array) ( $in['bot_types'] ?? array() ) ) ) );
 		$upd['bot_presets']     = implode( ', ', array_slice( array_filter( array_map( 'absint', preg_split( '/[\s,;]+/', (string) ( $in['bot_presets'] ?? '' ) ) ) ), 0, 8 ) );
 		$upd['bank_iban']       = strtoupper( preg_replace( '/[^A-Za-z0-9 ]/', '', (string) ( $in['bank_iban'] ?? '' ) ) );

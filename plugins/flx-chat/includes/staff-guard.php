@@ -5,8 +5,7 @@
  * B2: personelin yazdığı bağışçı numarası. Mesaj göndermeden önce numara WhatsApp'ta var mı bakılır (7 gün
  *     önbellek); yoksa mesajlar bağışçıya değil personele gider ve özet uyarır. Personel başına günde en çok
  *     N (vars. 50) yeni numaraya mesaj gider; aşılınca kayıt açılır ama mesajlar personele gelir (hat ban riski).
- * B6: AI günlük bütçesi. Bağışçı sohbetleri bütçenin %80'ine gelince durur (yedek mesaj + ekibe), personel
- *     sohbetleri bütçenin sonuna kadar devam eder.
+ * B6: AI bütçesi bitince model çağrılmaz; kişiye "mesajınızı ilettik" gider, sohbet ekibe devredilir.
  *
  * @package flx-chat
  */
@@ -110,26 +109,17 @@ function flxc_staff_number_note( array $g, $phone ) {
 	return '' !== $g['name'] ? sprintf( 'WhatsApp adı: %s. Ödeyecek kişinin adıyla uyuşmuyorsa personele numarayı teyit ettir.', $g['name'] ) : '';
 }
 
-/* ---------- B6: AI bütçesinde personel önceliği ---------- */
-
-/**
- * Bağışçı sohbetleri için bütçe eşiği (yüzde). Flux AI günlük harcama bilgisini veriyorsa ve bağışçı sohbeti bu
- * eşiği geçtiyse asistan bağışçıya cevap vermez (yedek mesaj + ekibe devir); personel sohbeti sona kadar sürer.
- */
-function flxc_ai_donor_share() {
-	return max( 0, min( 100, (int) flxc_setting( 'ai_donor_share' ) ) );
-}
+/* ---------- B6: AI bütçesi bitince ekibe devir ---------- */
 
 /**
  * AI harcaması / sınırı (Flux AI'ın gün/hafta/ay sınırlarından en dolu olanı; filtre flxc_ai_budget_status).
- * Sınır yoksa null: kısıt uygulanmaz.
+ * Sınır yoksa null.
  *
  * @return array{spent:float,limit:float}|null
  */
 function flxc_ai_budget_status() {
 	$b = null;
 	if ( function_exists( 'flxai_budget_status' ) ) {
-		// Sınırı olan dönemlerden (gün / hafta / ay) en dolu olanı.
 		foreach ( (array) flxai_budget_status() as $row ) {
 			$lim = (float) ( $row['limit'] ?? 0 );
 			if ( $lim > 0 && ( ! $b || (float) $row['spent'] / $lim > $b['spent'] / $b['limit'] ) ) {
@@ -144,15 +134,11 @@ function flxc_ai_budget_status() {
 	return array( 'spent' => (float) ( $b['spent'] ?? 0 ), 'limit' => (float) $b['limit'] );
 }
 
-/** Bağışçı sohbeti bütçe yüzünden beklemeli mi. */
-function flxc_ai_donor_blocked( $chat, array $state = array() ) {
-	$share = flxc_ai_donor_share();
-	if ( ! $share || $share >= 100 ) {
-		return false;
-	}
+/**
+ * Ahmet 2026-12-03: bütçenin tamamı kullanılır (bağışçı / personel ayrımı yok). Sınır dolduysa model hiç
+ * çağrılmaz; kişiye "mesajınızı ilettik" gider ve sohbet ekibe devredilir (yedek özür mesajı yerine).
+ */
+function flxc_ai_budget_exhausted() {
 	$b = flxc_ai_budget_status();
-	if ( ! $b || $b['spent'] < $b['limit'] * $share / 100 ) {
-		return false;
-	}
-	return ! ( function_exists( 'flxc_staff_identity' ) && flxc_staff_identity( $chat, $state ) );
+	return $b && $b['spent'] >= $b['limit'];
 }

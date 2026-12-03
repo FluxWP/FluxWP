@@ -436,14 +436,14 @@ function flxc_bot_run( $chat_id ) {
 				flxc_bot_handoff( $chat, $state, __( 'Daily assistant reply limit reached.', 'flx-chat' ) );
 				break;
 			}
-			// 1.84.0 (denetim B6): AI bütçesi bağışçı payını (vars. %80) geçtiyse bağışçıya model çalışmaz; personel devam eder.
-			if ( function_exists( 'flxc_ai_donor_blocked' ) && flxc_ai_donor_blocked( $chat, $state ) ) {
+			// 1.84.0 (denetim B6): AI bütçesi bittiyse model çağrılmaz; "mesajınızı ilettik" gider, ekibe devredilir.
+			if ( function_exists( 'flxc_ai_budget_exhausted' ) && flxc_ai_budget_exhausted() ) {
 				$state['last_in'] = $last_in;
 				if ( ( $state['lim'] ?? '' ) !== $day ) {
 					$state['lim'] = $day;
 					flxc_send( $chat, array( 'type' => 'text', 'body' => flxc_bot_tr_text( flxc_bot_limit_text(), $state ), 'source' => 'bot', 'user_id' => 0 ) );
 				}
-				flxc_bot_handoff( $chat, $state, __( 'AI budget is reserved for staff today.', 'flx-chat' ) );
+				flxc_bot_handoff( $chat, $state, __( 'AI spending limit reached.', 'flx-chat' ) );
 				break;
 			}
 			$prev_in          = (int) $state['last_in'];

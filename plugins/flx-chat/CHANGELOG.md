@@ -4,7 +4,7 @@
 Personel asistanı denetiminin kalan 3 maddesi (Ahmet).
 - **Kaçan webhook mesajları geri alınır** (`includes/sync-gap.php`): sunucu yoğunken webhook düşerse mesaj panele de asistana da gelmiyordu. İş kuyruğu dürtüldükçe (en çok 3 dk'da bir) her bağlantının son 40 mesajı tek istekle çekilir, panelde olmayan eklenir; son 15 dk'daki gelen mesaj canlı gibi işlenir ve asistan cevaplar, eskisi yalnız geçmişe yazılır. Ayarlar › "Kaçan mesajları geri al" (`sync_gap_on`, vars. açık).
 - **Bağışçı numarası denetimi** (`includes/staff-guard.php`): personelin yazdığı numara WhatsApp'ta yoksa ödeme/vekâlet mesajı gönderilmez, personele gelir ve özet uyarır; WhatsApp adı gelirse özette teyit için gösterilir (7 gün önbellek, sohbeti olan numara için dış istek yok). Personel başına günde en çok `staff_new_numbers` (vars. 50) yeni numaraya mesaj gider; aşılınca kayıt açılır ama mesajlar personele gelir (hat ban riskine karşı).
-- **AI bütçesinde personel önceliği**: Flux AI harcaması sınırın `ai_donor_share` (vars. %80) kadarına gelince bağışçıya "mesajınızı aldık" gider ve ekibe devredilir; personel sohbetleri sınıra kadar asistanla devam eder. Gün/hafta/ay sınırlarından en dolu olan esas alınır (filtre `flxc_ai_budget_status`).
+- **AI bütçesi bitince ekibe devir** (Ahmet: bütçenin tamamı kullanılır): Flux AI'ın gün/hafta/ay sınırlarından biri dolunca model hiç çağrılmaz; kişiye "mesajınızı aldık, en kısa sürede dönüş yapacağız" mesajı (günde bir kez) gider ve sohbet ekibe devredilir. Eskiden istek hata verip yedek özür mesajı gidiyordu. Filtre `flxc_ai_budget_status`.
 
 ## 1.83.0
 Personel asistanı denetimi sonrası düzeltmeler (Ahmet; rapor `/mnt/project-files/flux-chat/personel-asistani-denetim-2026-12-02.md`).
