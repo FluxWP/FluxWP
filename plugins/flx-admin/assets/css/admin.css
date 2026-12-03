@@ -1706,3 +1706,14 @@ html body.flxa #wpbody-content :is(.flx-page, .wrap) :is(input:is([type=text], [
 html body.flxa #wpbody-content .flxa-list :is(button, .button, a.button) {
 	box-sizing: border-box; height: var(--flux-control-h, 40px) !important; min-height: var(--flux-control-h, 40px) !important;
 }
+
+/* 1.18.2: ortak sayfa genişliği her yönetim ekranında. Flux GraphQL ekran kabuğu (.flx-page) zaten --flx-page-max ile
+   ortadaydı; klasik/kendi ekranları (.wrap: Çağrı Merkezi ayarları/raporları, Flux GraphQL ayarı, Dosyalar, Stil
+   kütüphanesi, Hazır kurulumlar, WordPress ekranları) ya dar ve sola yaslı ya da boydan boyaydı. Hepsi aynı en fazla
+   genişlikte ve ortada; pencere daraldıkça önce iki yandaki boşluk azalır, sonra içerik tam genişlik olur, telefonda
+   ekranın kendi responsive düzeni devreye girer. Tam ekran uygulamalar (Sohbet, İşler, Studio, Sosyal, blok editörü)
+   kendi düzenini korur. */
+html:not(.flx-screen-full):not(.flxg-lock):not(.flxsm-lock):not(.flxst-lock) body.flxa:not(.block-editor-page) #wpbody-content > .wrap:not(:has(#flxc-app, #flxg-app, #flxst-app, .flx-screen-full)) {
+	box-sizing: border-box; width: auto; max-width: var(--flx-page-max, 1440px) !important; margin-left: auto !important; margin-right: auto !important;
+}
+html:not(.flx-screen-full) body.flxa #wpbody-content > .wrap > :is(.flx-page, .flux-root, [id$="-app"]):not(.flx-page--full) { max-width: 100% !important; margin-inline: 0 !important; }
