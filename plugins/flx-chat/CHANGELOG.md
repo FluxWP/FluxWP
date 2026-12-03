@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.89.1
+- Benchmark cost estimate: uses only the last 3 results of each scenario (old runs with a longer prompt no longer inflate it) and the real/uncached cost ratio of earlier runs with the same model, so prompt caching and the provider's real price are counted.
+
 ## 1.89.0
 - Context breakdown: under every assistant message in the test chat and benchmark, a "Context" button shows what the model input was made of (instructions, rules, known facts, staff, memory, tool definitions, chat history, tool results) as % and tokens, plus the largest instruction sections and tool definitions. It is also in the benchmark report (.md) and the downloaded JSON (`context`). Not measured on live chats.
 - Currency: the assistant no longer asks for the currency. It gives prices in the language's default currency and, in other languages, adds one line offering the other currencies. Settings › AI › "Default currency by language" (`tr=TRY`, `en=USD`, `*=…`); empty = Turkish → TRY, other languages → site currency if not TRY, else USD. Filter `flxc_bot_lang_currency`.

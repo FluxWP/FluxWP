@@ -1086,30 +1086,43 @@ function flxc_bench_setup_state( array $setup ) {
  */
 function flxc_bench_estimate_data() {
 	global $wpdb;
-	$rows = $wpdb->get_results( 'SELECT scenario_id, tokens_in, tokens_out, data FROM ' . flxc_table( 'bench_results' ) . " WHERE status IN ('pass','fail') ORDER BY id DESC LIMIT 400", ARRAY_A ); // phpcs:ignore
+	// 1.89.1: senaryo başına yalnız son 3 sonuç (eski, daha uzun prompt'lu çalıştırmalar tahmini şişirmesin);
+	// model başına gerçek ücret / önbelleksiz ücret oranı (prompt önbelleği ve sağlayıcının gerçek fiyatı).
+	$rows = $wpdb->get_results( 'SELECT r.scenario_id, r.tokens_in, r.tokens_out, r.cost, r.data, u.model, u.judge_model FROM ' . flxc_table( 'bench_results' ) . ' r LEFT JOIN ' . flxc_table( 'bench_runs' ) . " u ON u.id = r.run_id WHERE r.status IN ('pass','fail') ORDER BY r.id DESC LIMIT 1500", ARRAY_A ); // phpcs:ignore
 	$by   = array();
 	$tt   = array( 'i' => 0, 'o' => 0, 'n' => 0 );
 	$jt   = array( 'i' => 0, 'o' => 0, 'n' => 0 );
+	$rat  = array();
+	$used = 0;
 	foreach ( (array) $rows as $r ) {
+		$k = (string) $r['scenario_id'];
+		if ( isset( $by[ $k ] ) && $by[ $k ]['n'] >= 3 ) {
+			continue;
+		}
 		$d  = flxc_decode( $r['data'] );
 		$bi = 0;
 		$bo = 0;
+		$bc = 0.0;
+		$bf = 0.0;
 		$u  = 0;
 		foreach ( (array) ( $d['transcript'] ?? array() ) as $m ) {
 			if ( 'user' === ( $m['role'] ?? '' ) ) {
 				$u++;
 			}
 			if ( 'assistant' === ( $m['role'] ?? '' ) && ! empty( $m['usage'] ) ) {
-				$bi += (int) ( $m['usage']['in'] ?? 0 );
-				$bo += (int) ( $m['usage']['out'] ?? 0 );
+				$mu  = $m['usage'];
+				$bi += (int) ( $mu['in'] ?? 0 );
+				$bo += (int) ( $mu['out'] ?? 0 );
+				$bc += (float) ( $mu['cost'] ?? 0 );
+				$bf += (float) ( isset( $mu['full'] ) && $mu['full'] > 0 ? $mu['full'] : ( $mu['cost'] ?? 0 ) );
 			}
 		}
 		if ( ! $bi ) {
 			continue;
 		}
+		$used++;
 		$ji = max( 0, (int) $r['tokens_in'] - $bi );
 		$jo = max( 0, (int) $r['tokens_out'] - $bo );
-		$k  = (string) $r['scenario_id'];
 		if ( ! isset( $by[ $k ] ) ) {
 			$by[ $k ] = array( 'bi' => 0, 'bo' => 0, 'ji' => 0, 'jo' => 0, 'n' => 0 );
 		}
@@ -1126,6 +1139,12 @@ function flxc_bench_estimate_data() {
 			$jt['o'] += $jo;
 			$jt['n']++;
 		}
+		$bm = (string) ( $r['model'] ?? '' );
+		if ( '' !== $bm && $bf > 0 ) {
+			$rat[ $bm ]       = $rat[ $bm ] ?? array( 'c' => 0.0, 'f' => 0.0 );
+			$rat[ $bm ]['c'] += $bc;
+			$rat[ $bm ]['f'] += $bf;
+		}
 	}
 	foreach ( $by as $k => $x ) {
 		$by[ $k ] = array(
@@ -1136,12 +1155,17 @@ function flxc_bench_estimate_data() {
 			'n'  => $x['n'],
 		);
 	}
+	$ratio = array();
+	foreach ( $rat as $m => $x ) {
+		$ratio[ $m ] = round( max( 0.05, min( 1.5, $x['c'] / $x['f'] ) ), 3 );
+	}
 	// Geçmiş yoksa varsayılan: talimat + araç tanımları müşteri mesajı başına ~7000 giriş (araç turlarıyla), ~250 çıkış.
 	return array(
 		'by'      => (object) $by,
 		'turn'    => $tt['n'] ? array( 'in' => (int) round( $tt['i'] / $tt['n'] ), 'out' => (int) round( $tt['o'] / $tt['n'] ) ) : array( 'in' => 7000, 'out' => 250 ),
 		'judge'   => $jt['n'] ? array( 'in' => (int) round( $jt['i'] / $jt['n'] ), 'out' => (int) round( $jt['o'] / $jt['n'] ) ) : array( 'in' => 2500, 'out' => 200 ),
-		'samples' => count( (array) $rows ),
+		'ratio'   => (object) $ratio,
+		'samples' => $used,
 		'history' => $tt['n'] > 0,
 	);
 }
