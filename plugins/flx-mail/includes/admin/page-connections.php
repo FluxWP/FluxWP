@@ -194,6 +194,7 @@ function flxi_connection_form( $edit, array $types ) {
 		echo '<p class="flxi-callout">' . esc_html( sprintf( __( 'Same server: %s. The address and API key are not asked again; the next step picks or creates the account.', 'flx-mail' ), wp_parse_url( (string) $copy['config']['base_url'], PHP_URL_HOST ) ) ) . '</p>';
 	}
 	$adv    = '';
+	$vis    = '';
 	$render = function ( array $f ) use ( $conn, $evo ) {
 		$val = $conn['config'][ $f['key'] ] ?? ( $f['default'] ?? '' );
 		$nm  = 'cfg[' . $f['key'] . ']';
@@ -229,10 +230,14 @@ function flxi_connection_form( $edit, array $types ) {
 			if ( 'instance' === $f['key'] ) {
 				echo '<label class="flxi-field"><span>' . esc_html__( 'Phone number (optional)', 'flx-mail' ) . '</span><input type="tel" name="wa_number" placeholder="905301234567" autocomplete="off"><small>' . esc_html__( 'Leave empty to scan the QR. If you enter it, a pairing code is shown next to the QR.', 'flx-mail' ) . '</small></label>'; // phpcs:ignore
 			}
+		} elseif ( $conn && in_array( $f['key'], array( 'crm_heading', 'crm_import', 'self_chat_heading', 'self_chat' ), true ) ) {
+			// 1.34.3: CRM aktarımı ve kendine yazma testi gelişmiş ayarlarda saklanmaz; bağlantıyı düzenlerken açıkta görünür.
+			$vis .= $render( $f );
 		} else {
 			$adv .= $render( $f );
 		}
 	}
+	echo $vis; // phpcs:ignore
 	if ( $evo ) {
 		echo '<div class="flxi-testbox" data-wa-testbox hidden aria-live="polite"></div>';
 	}
@@ -310,11 +315,32 @@ function flxi_connection_row( array $c, array $types, array $tests ) {
 	if ( ! $c['is_default'] ) {
 		echo flxi_post_button( 'flxi_default_connection', array( 'id' => $c['id'] ), __( 'Make default', 'flx-mail' ) ); // phpcs:ignore
 	}
-	echo '<hr>' . flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'] ), $evo ? __( 'Delete (number stays on the server)', 'flx-mail' ) : __( 'Delete', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Delete this connection?', 'flx-mail' ), (int) $c['id'] ), 'button-link', (array) apply_filters( 'flxi_connection_delete_options', array(), (int) $c['id'] ) ); // phpcs:ignore
-	if ( $evo ) {
-		echo flxi_post_button( 'flxi_delete_connection', array( 'id' => $c['id'], 'remote' => 1 ), __( 'Also delete from the server', 'flx-mail' ), apply_filters( 'flxi_connection_delete_notice', __( 'Also delete the number from the server? The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ), (int) $c['id'] ), 'button-link flxi-danger', (array) apply_filters( 'flxi_connection_delete_options', array(), (int) $c['id'] ) ); // phpcs:ignore
-	}
+	// 1.34.3: silme seçenekleri menüde dağınık durmaz; "Sil…" ayrı pencere açar (flxi-del-dialog), seçenekler orada.
+	echo '<hr><button type="button" class="button-link flxi-danger" data-flxi-delete data-name="' . esc_attr( $c['name'] ) . '">' . esc_html__( 'Delete…', 'flx-mail' ) . '</button>';
+	echo flxi_delete_template( $c, $evo ); // phpcs:ignore
 	echo '</div></details><span class="flxi-status" aria-live="polite"></span></div></li>';
+}
+
+/** "Sil…" penceresinin içeriği: seçenekler ve onay düğmesi (admin.js bunu pencereye koyar). */
+function flxi_delete_template( array $c, $evo ) {
+	$id     = (int) $c['id'];
+	$notice = (string) apply_filters( 'flxi_connection_delete_notice', '', $id );
+	$checks = (array) apply_filters( 'flxi_connection_delete_options', array(), $id );
+	$o      = '<template data-flxi-del-tpl><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="flxi-del">';
+	$o     .= wp_nonce_field( 'flxi_delete_connection', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="flxi_delete_connection"><input type="hidden" name="id" value="' . $id . '">';
+	$o     .= '<p>' . esc_html( sprintf( /* translators: %s: connection name */ __( 'Delete the connection "%s"?', 'flx-mail' ), (string) $c['name'] ) ) . '</p>';
+	if ( '' !== $notice ) {
+		$o .= '<p class="flxi-muted">' . esc_html( $notice ) . '</p>';
+	}
+	if ( $evo ) {
+		$o .= '<fieldset class="flxi-del__opts"><label class="flxi-del__opt"><input type="radio" name="remote" value="0" checked><span><strong>' . esc_html__( 'Delete the connection only', 'flx-mail' ) . '</strong><small>' . esc_html__( 'The number stays on the server; you can add it again later without a QR scan.', 'flx-mail' ) . '</small></span></label>';
+		$o .= '<label class="flxi-del__opt"><input type="radio" name="remote" value="1"><span><strong>' . esc_html__( 'Also delete from the server', 'flx-mail' ) . '</strong><small>' . esc_html__( 'The session, message history and contacts are deleted on the server; adding it again needs a QR scan.', 'flx-mail' ) . '</small></span></label></fieldset>';
+	}
+	foreach ( $checks as $name => $text ) {
+		$o .= '<label class="flxi-del__opt"><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"><span><strong>' . esc_html( $text ) . '</strong></span></label>';
+	}
+	$o .= '<div class="flxi-actions"><button type="button" class="button button-large" data-close>' . esc_html__( 'Cancel', 'flx-mail' ) . '</button> <button type="submit" class="button button-large flxi-del__go">' . esc_html__( 'Delete', 'flx-mail' ) . '</button></div></form></template>';
+	return $o;
 }
 
 /** Tek düğmelik POST formu. */
@@ -458,6 +484,7 @@ function flxi_wa_dialogs() {
 	echo '</div></dialog>';
 	echo '<dialog class="flxi-dialog flxi-wa-dialog flxi-test-dialog" id="flxi-test-dialog" aria-labelledby="flxi-test-title"><div class="flxi-dialog__head"><h2 id="flxi-test-title"></h2>' . $close . '</div><div class="flxi-wa flxi-test" data-test-body></div></dialog>'; // phpcs:ignore
 	echo '<dialog class="flxi-dialog flxi-wa-dialog flxi-prov-dialog" id="flxi-prov" aria-labelledby="flxi-prov-title"><div class="flxi-dialog__head"><h2 id="flxi-prov-title"></h2>' . $close . '</div><div class="flxi-wa" data-prov-body></div></dialog>'; // phpcs:ignore
+	echo '<dialog class="flxi-dialog flxi-wa-dialog flxi-del-dialog" id="flxi-del-dialog" aria-labelledby="flxi-del-title"><div class="flxi-dialog__head"><h2 id="flxi-del-title">' . esc_html__( 'Delete connection', 'flx-mail' ) . '</h2>' . $close . '</div><div class="flxi-wa" data-del-body></div></dialog>'; // phpcs:ignore
 	echo '<dialog class="flxi-dialog flxi-wa-dialog" id="flxi-wa-server" aria-labelledby="flxi-wa-server-title"><div class="flxi-dialog__head"><h2 id="flxi-wa-server-title">' . esc_html__( 'Flux WPAPI server', 'flx-mail' ) . '</h2>' . $close . '</div><div class="flxi-wa" data-ws-body></div></dialog>'; // phpcs:ignore
 }
 
