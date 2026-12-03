@@ -239,5 +239,6 @@ function flxc_bot_info_rule( $tools = null ) {
 	return "## Sistem\n"
 		. "Güncel veriler (fiyat, tür/proje, IBAN, tarih) bu metinde YOK; gerektiği an ilgili aracı çağırıp oradan alırsın. Fiyat, IBAN, tür/proje ya da tarih uydurma, eski mesajlardan tekrar kullanma; her gerektiğinde aracı yeniden çağır. Araç çağırmadan önce kişiye \"bakıyorum\" gibi ara mesaj yazma.\n"
 		. "Hangi bilgi hangi araçta:\n" . implode( "\n", $lines ) . "\n"
-		. '- Birden fazla tür/proje varsa ve kişi belirtmediyse hangisine katılmak istediğini sor.';
+		// 1.89.0: "bağış yapmak istiyorum" (tür yok) → önce liste, sonra tek soru; "hangi tür?" deyip listeyi teklif etmek bir tur kaybettiriyordu.
+		. '- Kişi bağış yapmak istediğini söyleyip tür belirtmediyse ve birden fazla tür/proje varsa send_price_list ile listeyi gönder (bu sohbette gönderilmediyse) ve tek kısa soruyla hangisini istediğini sor; listeyi "gönderebilirim" diye teklif etme, doğrudan gönder.';
 }

@@ -353,7 +353,7 @@
 					m.auto ? h('div', { class: 'flxbb-scr', text: t('Sistem mesajı') }) : null,
 					m.content ? h('div', { class: 'flxbs-bub', text: m.content }) : null,
 					m.tools ? h('div', { class: 'flxbs-tools', text: '⚙ ' + m.tools }) : null,
-					m.usage ? h('div', { class: 'flxbs-usage', text: K.usageLine(m.usage) }) : null));
+					m.usage ? K.usageBox(m.usage) : null));
 			});
 			var cl = h('ul', { class: 'flxbb-checks' });
 			x.checks.forEach(function (c) {

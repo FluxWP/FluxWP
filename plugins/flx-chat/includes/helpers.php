@@ -110,6 +110,7 @@ function flxc_default_settings() {
 		'staff_donor_text' => '',
 		'bot_fallback_wait' => 30,    // 1.9.0: kişinin mesajından bu kadar sn geçmeden bekleme mesajı gitmez
 		'bot_instructions' => '',
+		'bot_lang_currency' => '', // 1.89.0: dile göre varsayılan para birimi (tr=TRY, en=USD, *=USD); boşsa kendiliğinden
 		'bank_holder'      => '',
 		'bank_iban'        => '',
 		'bank_desc'        => '',

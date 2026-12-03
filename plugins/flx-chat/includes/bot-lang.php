@@ -337,10 +337,50 @@ function flxc_bot_state_cur( array $state ) {
 	if ( empty( $state['lang'] ) ) {
 		return in_array( $home, $off, true ) ? $home : $off[0]; // dil belli değil: sitenin varsayılanı
 	}
-	if ( 0 === strpos( flxc_bot_state_lang( $state ), 'tr' ) && in_array( 'TRY', $off, true ) ) {
-		return 'TRY';
+	// 1.89.0 (Ahmet): yabancı dilde sorulmaz; dilin varsayılan para birimiyle verilir, kişi isterse değiştirir.
+	return flxc_bot_lang_cur_default( flxc_bot_state_lang( $state ) );
+}
+
+/**
+ * 1.89.0: dilin varsayılan para birimi. Sıra: Ayarlar › Asistan "Dile göre para birimi" (tr=TRY, en=USD, *=USD),
+ * `flxc_bot_lang_currency` filtresi (preset), sonra kendiliğinden: Türkçe → TRY; site para birimi TRY değilse o
+ * (ör. licc: EUR); değilse USD, EUR. Sunulmayan para birimi atlanır; hiçbiri yoksa '' (sorulur).
+ *
+ * @param string $lang Dil kodu (tr, en, lv…).
+ */
+function flxc_bot_lang_cur_default( $lang ) {
+	$off  = flxc_bot_cur_offered();
+	$lang = strtolower( substr( (string) $lang, 0, 2 ) );
+	$map  = flxc_bot_lang_cur_map();
+	$want = $map[ $lang ] ?? ( $map['*'] ?? '' );
+	if ( '' === $want ) {
+		$home = function_exists( 'flxb_default_currency' ) ? strtoupper( flxb_default_currency() ) : '';
+		if ( 'tr' === $lang ) {
+			$want = 'TRY';
+		} elseif ( '' !== $home && 'TRY' !== $home && in_array( $home, $off, true ) ) {
+			$want = $home;
+		} else {
+			foreach ( array( 'USD', 'EUR', $home ) as $c ) {
+				if ( in_array( $c, $off, true ) ) {
+					$want = $c;
+					break;
+				}
+			}
+		}
 	}
-	return '';
+	$want = strtoupper( (string) apply_filters( 'flxc_bot_lang_currency', $want, $lang, $off ) );
+	return in_array( $want, $off, true ) ? $want : '';
+}
+
+/** 1.89.0: ayardaki "dil=PARA" satırları (tr=TRY, en=USD, *=USD); virgül ya da satır ile ayrılır. */
+function flxc_bot_lang_cur_map() {
+	$out = array();
+	foreach ( preg_split( '/[\n,;]+/', (string) flxc_setting( 'bot_lang_currency' ) ) as $line ) {
+		if ( preg_match( '/^\s*([a-z]{2}|\*)\s*[=:]\s*([A-Za-z]{3})\s*$/', $line, $m ) ) {
+			$out[ $m[1] ] = strtoupper( $m[2] );
+		}
+	}
+	return $out;
 }
 
 /** Fiyat araçlarından önce: para birimi sorulmadıysa modele yönerge döner, yoksa null. */
@@ -365,8 +405,12 @@ function flxc_bot_cur_known( array $state ) {
 	if ( '' === $c ) {
 		return 'Para birimi: HENÜZ SEÇİLMEDİ (' . implode( ', ', flxc_bot_cur_offered() ) . '). Fiyat vermeden önce kişiye hangisini istediğini sor ve set_currency ile kaydet.';
 	}
-	$src = ! empty( $state['cur'] ) && strtoupper( (string) $state['cur'] ) === $c ? 'kişi seçti' : 'varsayılan';
-	return 'Para birimi: ' . $c . ' (' . $src . '; sunulan: ' . implode( ', ', flxc_bot_cur_offered() ) . '). Fiyatları bu para biriminde ver.';
+	$picked = ! empty( $state['cur'] ) && strtoupper( (string) $state['cur'] ) === $c;
+	$others = array_values( array_diff( flxc_bot_cur_offered(), array( $c ) ) );
+	$foreign = ! empty( $state['lang'] ) && 0 !== strpos( flxc_bot_state_lang( $state ), 'tr' );
+	return 'Para birimi: ' . $c . ' (' . ( $picked ? 'kişi seçti' : 'varsayılan' ) . '; sunulan: ' . implode( ', ', flxc_bot_cur_offered() ) . '). Fiyatları bu para biriminde ver, para birimini sorma.'
+		// 1.89.0: yabancı dilde varsayılanla gönderildiyse ilk fiyat mesajının sonunda tek cümle teklif.
+		. ( ! $picked && $foreign && $others ? ' Bu sohbette ilk kez fiyat verirken mesajının sonuna tek kısa cümle ekle: isterse ' . implode( ' / ', $others ) . ' olarak da gönderebileceğini (kişinin dilinde). Sonraki mesajlarda tekrarlama.' : '' );
 }
 
 /** Talimatın sabit kısmına: para birimi kuralı (yalnız birden fazla para birimi sunuluyorsa). */
@@ -374,7 +418,7 @@ function flxc_bot_cur_rule() {
 	if ( ! flxc_bot_cur_multi() ) {
 		return '';
 	}
-	return '- Para birimi: Bilinenler\'deki para birimini kullan. "HENÜZ SEÇİLMEDİ" ise fiyat vermeden önce kişinin dilinde tek kısa soruyla hangi para biriminde (listedeki kodlar, örn. TL / USD / EUR) görmek istediğini sor ve cevabını set_currency ile kaydet. Türkçe yazana sorma, TL gösterilir. Kişi sonradan başka para birimi isterse set_currency ile değiştir; seçili bağış varsa set_order\'ı yeni para biriminde yeniden çağır. Fiyatı ASLA kendin çevirme, kur yok: araçtaki fiyatı aynen kullan.';
+	return '- Para birimi: Bilinenler\'deki para birimini kullan; kişinin diline göre varsayılan seçilidir, fiyat vermeden önce para birimi SORMA. "HENÜZ SEÇİLMEDİ" yazıyorsa (nadir) tek kısa soruyla sor ve set_currency ile kaydet. Kişi başka para birimi isterse ("dolar", "euro", "TL") set_currency ile değiştir; seçili bağış varsa set_order\'ı yeni para biriminde yeniden çağır. Fiyatı ASLA kendin çevirme, kur yok: araçtaki fiyatı aynen kullan.';
 }
 
 /** set_currency aracı tanımı (yalnız birden fazla para birimi sunuluyorsa). */

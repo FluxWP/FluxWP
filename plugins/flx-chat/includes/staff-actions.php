@@ -200,6 +200,13 @@ function flxc_staff_cancel( array $id, array $a, $chat, array &$state, array &$c
 	if ( ! $did ) {
 		return array( 'ok' => false, 'error' => 'Hangi kayıt? Bağış no ver (son 24 saatte bu sohbette açılan kayıt yok).' );
 	}
+	// 1.89.0: toplu iptal yok: bir turda yalnız tek kayıt için iptal sorulabilir (benchmark p16'da model bekleyen
+	// tüm kayıtlar için sırayla staff_cancel çağırdı).
+	$asked = (array) ( $ctx['staff_cancel_ids'] ?? array() );
+	if ( $asked && ! in_array( (int) $did, $asked, true ) ) {
+		return array( 'ok' => false, 'error' => 'Toplu iptal yapılmaz: kayıtlar tek tek, numarasıyla ve personelin onayıyla iptal edilir. Personele bunu söyle ve hangi kaydı iptal etmek istediğini sor.' );
+	}
+	$ctx['staff_cancel_ids'] = array_merge( $asked, array( (int) $did ) );
 	$reason = mb_substr( sanitize_text_field( (string) ( $a['reason'] ?? '' ) ), 0, 200 );
 	if ( $sandbox ) {
 		$td = flxc_staff_tdon( $state, $did );
@@ -587,13 +594,33 @@ function flxc_staff_edit_record( array $id, array $a, $chat, array &$state, arra
 		if ( ! flxc_staff_tdon( $state, $did ) ) {
 			return array( 'ok' => false, 'error' => 'Bu numarada bir kayıt yok.' );
 		}
+		$td = flxc_staff_tdon( $state, $did );
 		if ( empty( $a['confirmed'] ) ) {
 			flxc_staff_gate_put( $state, $ctx, $chat, $sandbox, 'edit', $sig );
 			$save( $state );
-			return array( 'ok' => true, 'donation' => $did, 'note' => 'Değişikliği tek satırda yazıp onaylat; onaylarsa confirmed=true.' );
+			// 1.89.0: test kaydında da eski → yeni gösterilir (canlıdaki gibi).
+			$ch = array();
+			if ( '' !== $name ) {
+				$ch[] = 'isim: ' . (string) ( $td['name'] ?? '?' ) . ' → ' . $name;
+			}
+			if ( '' !== $date ) {
+				$ch[] = 'tarih: ' . ( '' !== (string) ( $td['target_date'] ?? '' ) ? (string) $td['target_date'] : 'belirtilmedi' ) . ' → ' . $date;
+			}
+			if ( '' !== $key || '' !== $text ) {
+				$ch[] = 'dua: ' . ( '' !== $key ? $key : 'özel metin' );
+			}
+			return array( 'ok' => true, 'donation' => $did, 'change' => implode( ' · ', $ch ), 'note' => 'Personele değişikliği (eski → yeni) tek satırda yazıp onaylat; onaylarsa confirmed=true.' );
 		}
 		$err = flxc_staff_gate_check( $state, $ctx, $chat, $sandbox, 'edit', $sig );
-		return '' !== $err ? array( 'ok' => false, 'error' => $err ) : array( 'ok' => true, 'donation' => $did, 'note' => 'Test: kayıt güncellendi.' );
+		if ( '' !== $err ) {
+			return array( 'ok' => false, 'error' => $err );
+		}
+		if ( '' !== $date && isset( $td['i'] ) ) {
+			$state['tdons'][ $td['i'] ]['target_date'] = $date;
+		}
+		unset( $state['staff_gates']['edit'] );
+		$save( $state );
+		return array( 'ok' => true, 'donation' => $did, 'note' => 'Test: kayıt güncellendi. Personele kısa sonuç yaz.' );
 	}
 	$d = flxc_staff_own_donation( $id, $did );
 	if ( ! $d || ! class_exists( 'FLXB_Items' ) ) {

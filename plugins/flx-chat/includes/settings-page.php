@@ -682,6 +682,7 @@ function flxc_settings_tab_ai( $s ) {
 
 		<label class="flxcs-field"><span><?php esc_html_e( 'Numbers notified on handoff', 'flx-chat' ); ?></span><textarea name="bot_notify_numbers" rows="2" placeholder="905321234567, 905551112233"><?php echo esc_textarea( $s['bot_notify_numbers'] ); ?></textarea><small><?php esc_html_e( 'When the assistant hands a chat over to the team, a WhatsApp message is sent to these numbers from the same line: the contact\'s name, phone, reason, last messages and panel link. Separate with commas or new lines. The assistant does not talk to these numbers.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Agent request phrases', 'flx-chat' ); ?></span><textarea name="bot_handoff_words" rows="2" placeholder="<?php echo esc_attr( implode( ', ', flxc_bot_handoff_words_default() ) ); ?>"><?php echo esc_textarea( $s['bot_handoff_words'] ); ?></textarea><small><?php esc_html_e( 'When the contact writes one of these, the assistant immediately sends the hand-off message above and turns off in that chat. If left empty, the example list is used.', 'flx-chat' ); ?></small></label>
+		<label class="flxcs-field"><span><?php esc_html_e( 'Default currency by language', 'flx-chat' ); ?></span><textarea name="bot_lang_currency" rows="2" placeholder="tr=TRY, en=USD, *=USD"><?php echo esc_textarea( (string) $s['bot_lang_currency'] ); ?></textarea><small><?php esc_html_e( 'The assistant gives prices in this currency without asking, and in other languages adds one line offering the other currencies. One "language=CODE" per line (* = all other languages). If left empty: Turkish → TRY; other languages → the site currency if it is not TRY, otherwise USD. Only currencies the donation types are priced in are used.', 'flx-chat' ); ?></small></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Extra instructions for the assistant', 'flx-chat' ); ?></span><textarea name="bot_instructions" rows="4" placeholder="<?php esc_attr_e( 'E.g. Saplings are planted in Kocaeli. Certificates are sent once the donation is confirmed.', 'flx-chat' ); ?>"><?php echo esc_textarea( $s['bot_instructions'] ); ?></textarea></label>
 		<label class="flxcs-field"><span><?php esc_html_e( 'Last message when a contact opts out', 'flx-chat' ); ?></span><input type="text" name="bot_optout_text" value="<?php echo esc_attr( $s['bot_optout_text'] ); ?>" placeholder="<?php echo esc_attr( __( 'Understood, you will not receive any more messages from us. Have a nice day.', 'flx-chat' ) ); ?>"><small><?php esc_html_e( 'If someone writes something like "don\'t message me", the assistant sends this message and blocklists them. A blocklisted person gets no WhatsApp, email or SMS; manage the list under Chats › ☰ › Blocklist.', 'flx-chat' ); ?></small></label>
 
@@ -1051,6 +1052,10 @@ function flxc_save_settings() {
 		foreach ( array( 'ai_instructions', 'bot_instructions', 'bot_handoff_words' ) as $f ) {
 			$upd[ $f ] = sanitize_textarea_field( $in[ $f ] ?? '' );
 		}
+		// 1.89.0: yalnız "dil=PARA" satırları kalır.
+		$upd['bot_lang_currency'] = implode( "\n", array_filter( array_map( 'trim', preg_split( '/[\n,;]+/', sanitize_textarea_field( $in['bot_lang_currency'] ?? '' ) ) ), static function ( $l ) {
+			return (bool) preg_match( '/^([a-z]{2}|\*)\s*[=:]\s*[A-Za-z]{3}$/', $l );
+		} ) );
 	}
 	unset( $cur );
 	flxc_update_settings( $upd );

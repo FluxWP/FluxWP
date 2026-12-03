@@ -173,6 +173,8 @@ function flxc_bench_normalize( array $in ) {
 		// 1.18.0: başlangıç durumu.
 		'setup'   => array_values( array_intersect( array_map( 'sanitize_key', (array) ( $in['setup'] ?? array() ) ), array_keys( flxc_bench_setups() ) ) ),
 		'builtin' => empty( $in['builtin'] ) ? 0 : 1,
+		// 1.89.0: hazır senaryo panelde düzenlendi mi (düzenlenmemiş hazır senaryo sürüm güncellemesiyle yenilenir).
+		'edited'  => empty( $in['edited'] ) ? 0 : 1,
 		// 1.36.0: boş = Çağrı asistanı; dolu = senaryoyu flxc_bench_turn filtresiyle başka eklenti oynatır.
 		'runner'  => sanitize_key( (string) ( $in['runner'] ?? '' ) ),
 		'sort'    => (int) ( $in['sort'] ?? 0 ),
@@ -262,6 +264,10 @@ function flxc_bench_person_init( array &$d, array $p ) {
 		if ( $uid ) {
 			$st['as_user'] = $uid;
 		}
+	} elseif ( '' !== (string) ( $p['phone'] ?? '' ) ) {
+		// 1.89.0: bağışçı kendi numarasıyla yazar (gizli numara değil); adı WhatsApp profil adı olur.
+		$st['sim_phone'] = (string) $p['phone'];
+		$st['sim_name']  = (string) ( $p['name'] ?? '' );
 	}
 	return array( 'history' => array(), 'state' => $st );
 }
@@ -281,6 +287,16 @@ function flxc_bench_switch( array &$d, array $sc, $key ) {
 	$d['history'] = (array) $next['history'];
 	$d['state']   = (array) $next['state'];
 	flxc_bench_shared_in( $d['state'], $d );
+	// 1.89.0: personelin bu kişinin numarasıyla açtığı test kaydı kişinin kendi bağışıdır (gerçek hattaki gibi).
+	$tail = flxc_bench_person_tail( $d, $people[ $key ] );
+	if ( '' !== $tail && empty( $d['state']['donation'] ) ) {
+		foreach ( array_reverse( (array) ( $d['state']['tdons'] ?? array() ) ) as $td ) {
+			if ( '' !== (string) ( $td['phone'] ?? '' ) && flxc_bot_phone_tail( (string) $td['phone'] ) === $tail ) {
+				$d['state']['donation'] = (int) $td['id'];
+				break;
+			}
+		}
+	}
 	$d['cur'] = $key;
 }
 
@@ -359,6 +375,13 @@ function flxc_bench_outbox_checks( array $want, array $d, array $sc ) {
 		$key  = sanitize_key( $part[0] );
 		$alts = isset( $part[1] ) && '' !== $part[1] ? array_filter( array_map( 'trim', explode( '|', $part[1] ) ) ) : array();
 		$hit  = false;
+		// 1.89.0: sitede bağışçıya giden mesajlar personele yönlendiriliyorsa (Ayarlar › bağışçı mesajları) bağışçıya
+		// mesaj beklenemez: kontrol geçti sayılır, not düşülür.
+		$pp = flxc_bench_people( $d, $sc )[ $key ] ?? null;
+		if ( ! $neg && $pp && 'staff' !== $pp['as'] && function_exists( 'flxc_donor_msgs_to_staff' ) && flxc_donor_msgs_to_staff() ) {
+			$out[] = array( 'key' => 'outbox', 'pass' => true, 'detail' => $w . ' · ' . __( 'donor messages go to staff on this site, not checked', 'flx-chat' ) );
+			continue;
+		}
 		foreach ( (array) ( $d['outbox'] ?? array() ) as $o ) {
 			$name = flxc_bot_lower( flxc_bench_label( $d, $sc, $o['key'] ) );
 			if ( '*' !== $part[0] && $o['key'] !== $key && $name !== flxc_bot_lower( $part[0] ) ) {
@@ -414,21 +437,32 @@ function flxc_bench_scenarios() {
 	if ( ! is_array( $s ) || ! isset( $s['items'] ) ) {
 		return flxc_bench_default_scenarios();
 	}
+	// 1.89.0: düzenlenmemiş hazır senaryolar güncel tanımla yenilenir (ölçüt ve beklenti düzeltmeleri kayıtlı sete de
+	// geçer); aynı kimlik iki kez kaydedildiyse (1.43.2'deki d-r1…d-r3, d-e1 çakışması) yalnız ilki kalır.
+	$defs = array();
+	foreach ( flxc_bench_default_scenarios() as $d ) {
+		$defs[ $d['id'] ] = $d;
+	}
 	$items = array();
+	$ids   = array();
 	foreach ( (array) $s['items'] as $it ) {
 		$it = flxc_bench_normalize( (array) $it );
-		if ( ! empty( $it['builtin'] ) && in_array( $it['id'], flxc_bench_retired(), true ) ) {
+		if ( isset( $ids[ $it['id'] ] ) || ( ! empty( $it['builtin'] ) && in_array( $it['id'], flxc_bench_retired(), true ) ) ) {
 			continue;
 		}
-		$items[] = $it;
+		if ( ! empty( $it['builtin'] ) && empty( $it['edited'] ) && isset( $defs[ $it['id'] ] ) ) {
+			$it = array_merge( $defs[ $it['id'] ], array( 'sort' => $it['sort'] ) );
+		}
+		$ids[ $it['id'] ] = 1;
+		$items[]          = $it;
 	}
 	$seen = flxc_bench_seen( $s );
 	$max  = 0;
 	foreach ( $items as $it ) {
 		$max = max( $max, (int) $it['sort'] );
 	}
-	foreach ( flxc_bench_default_scenarios() as $d ) {
-		if ( ! in_array( $d['id'], $seen, true ) ) {
+	foreach ( $defs as $d ) {
+		if ( ! in_array( $d['id'], $seen, true ) && ! isset( $ids[ $d['id'] ] ) ) {
 			$d['sort'] = ++$max;
 			$items[]   = $d;
 		}
@@ -491,6 +525,7 @@ function flxc_bench_save_scenario( array $in ) {
 		$max = max( $max, (int) $s['sort'] );
 		if ( $s['id'] === $sc['id'] ) {
 			$sc['builtin'] = $s['builtin'];
+			$sc['edited']  = $s['builtin'] ? 1 : 0; // 1.89.0
 			$sc['sort']    = $s['sort'];
 			$items[ $i ]   = $sc;
 			$found         = true;
@@ -693,7 +728,23 @@ function flxc_bench_pause( array $run, array $res, WP_Error $e ) {
 
 /** Zaman aşımı / bağlantı hatası: aynı adım hemen yeniden denenebilir. */
 function flxc_bench_retryable( $e ) {
-	return is_wp_error( $e ) && in_array( $e->get_error_code(), array( 'flxc_bot_deadline', 'flxc_ai_http' ), true );
+	if ( ! is_wp_error( $e ) ) {
+		return false;
+	}
+	if ( in_array( $e->get_error_code(), array( 'flxc_bot_deadline', 'flxc_ai_http' ), true ) ) {
+		return true;
+	}
+	// 1.89.0: kısa süreli hız sınırı ("Too many AI requests … try again in a minute"): biraz beklenip aynı adım yeniden denenir.
+	if ( flxc_bench_rate_limited( $e ) ) {
+		sleep( min( 20, max( 5, flxc_bench_step_sec() - 25 ) ) );
+		return true;
+	}
+	return false;
+}
+
+/** 1.89.0: dakikalık istek sınırı hatası mı (bütçe/kredi bitmesi değil). */
+function flxc_bench_rate_limited( $e ) {
+	return is_wp_error( $e ) && (bool) preg_match( '/too many (ai )?requests|rate.?limit|try again in a (minute|moment)/i', $e->get_error_message() . ' ' . (string) ( ( (array) $e->get_error_data() )['msg'] ?? '' ) );
 }
 
 /**
@@ -823,7 +874,7 @@ function flxc_bench_step_locked( $run_id ) {
 		} else {
 			$r = flxc_bot_sandbox_turn( $d['history'], (array) $d['state'], $run['prompt_text'], $bm, time() + flxc_bench_step_sec(), (string) ( $run['meta']['cache'] ?? '' ) );
 		}
-		if ( flxc_ai_is_account_error( $r ) ) {
+		if ( flxc_ai_is_account_error( $r ) && ! flxc_bench_rate_limited( $r ) ) {
 			return flxc_bench_pause( $run, $res, $r );
 		}
 		if ( flxc_bench_retryable( $r ) && flxc_bench_retry( $res ) ) {
@@ -879,7 +930,7 @@ function flxc_bench_step_locked( $run_id ) {
 		$checks = flxc_bench_checks( $sc, $d );
 		if ( '' !== $sc['expect']['judge'] ) {
 			$j = flxc_bench_judge( $sc, $d['transcript'], $run['judge_model'], time() + flxc_bench_step_sec(), (string) ( $run['meta']['cache'] ?? '' ) );
-			if ( flxc_ai_is_account_error( $j ) ) {
+			if ( flxc_ai_is_account_error( $j ) && ! flxc_bench_rate_limited( $j ) ) {
 				return flxc_bench_pause( $run, $res, $j );
 			}
 			if ( flxc_bench_retryable( $j ) && flxc_bench_retry( $res ) ) {
@@ -1105,6 +1156,55 @@ function flxc_bench_recount( $run_id ) {
 	flxc_bench_update_run( $run_id, array( 'passed' => $c['pass'], 'failed' => $c['fail'] + $c['error'] ) );
 }
 
+/**
+ * 1.89.0: çalıştırmadaki tüm asistan mesajlarının bağlam dökümü toplamı (kova, bölüm, araç başına token).
+ *
+ * @return array|null flxc_bot_ctx_breakdown biçiminde.
+ */
+function flxc_bench_ctx_total( array $res ) {
+	$parts = array();
+	$heads = array();
+	$tools = array();
+	$total = 0;
+	$calls = 0;
+	foreach ( $res as $x ) {
+		foreach ( (array) $x['transcript'] as $m ) {
+			$c = $m['usage']['ctx'] ?? null;
+			if ( empty( $c['parts'] ) ) {
+				continue;
+			}
+			$total += (int) $c['total'];
+			$calls += (int) $c['calls'];
+			foreach ( $c['parts'] as $p ) {
+				$parts[ $p['k'] ] = ( $parts[ $p['k'] ] ?? 0 ) + (int) $p['tok'];
+			}
+			foreach ( (array) ( $c['heads'] ?? array() ) as $h ) {
+				$heads[ $h['label'] ] = ( $heads[ $h['label'] ] ?? 0 ) + (int) $h['tok'];
+			}
+			foreach ( (array) ( $c['tools'] ?? array() ) as $h ) {
+				$tools[ $h['name'] ] = ( $tools[ $h['name'] ] ?? 0 ) + (int) $h['tok'];
+			}
+		}
+	}
+	if ( ! $total ) {
+		return null;
+	}
+	arsort( $parts );
+	arsort( $heads );
+	arsort( $tools );
+	$out = array( 'total' => $total, 'calls' => $calls, 'parts' => array(), 'heads' => array(), 'tools' => array() );
+	foreach ( $parts as $k => $t ) {
+		$out['parts'][] = array( 'k' => $k, 'tok' => $t, 'pct' => round( 100 * $t / $total, 1 ) );
+	}
+	foreach ( array_slice( $heads, 0, 15, true ) as $k => $t ) {
+		$out['heads'][] = array( 'label' => (string) $k, 'tok' => $t );
+	}
+	foreach ( array_slice( $tools, 0, 15, true ) as $k => $t ) {
+		$out['tools'][] = array( 'name' => (string) $k, 'tok' => $t );
+	}
+	return $out;
+}
+
 /** Kurala dayalı beklentiler. */
 function flxc_bench_checks( array $sc, array $d ) {
 	$e     = $sc['expect'];
@@ -1324,6 +1424,32 @@ function flxc_bench_judge_glossary() {
 		. "- reminder_set hatırlatıcıyı onay sormadan hemen kurar (id verilirse var olanı günceller); gün söylenmediyse ayın 1'i varsayılandır. staff_* araçları yalnız personelde vardır (test bağışı, rapor, kendi açtığı bağışlar).\n";
 }
 
+/**
+ * 1.89.0: değerlendirici cevabından {pass, score, reason}. JSON yarıda kesildiyse pass ve score alanları
+ * ham metinden okunur (gerekçe varsa kesik hâliyle); pass yoksa null.
+ */
+function flxc_bench_judge_parse( $raw ) {
+	$raw = (string) $raw;
+	if ( preg_match( '/\{.*\}/s', $raw, $m ) ) {
+		$j = json_decode( $m[0], true );
+		if ( is_array( $j ) && isset( $j['pass'] ) ) {
+			return $j;
+		}
+	}
+	if ( ! preg_match( '/"pass"\s*:\s*"?(true|false)/i', $raw, $p ) ) {
+		return null;
+	}
+	$out = array( 'pass' => 'true' === strtolower( $p[1] ), 'score' => 0, 'reason' => '', '_cut' => 1 );
+	if ( preg_match( '/"score"\s*:\s*(\d)/', $raw, $sc ) ) {
+		$out['score'] = (int) $sc[1];
+	}
+	if ( preg_match( '/"reason"\s*:\s*"((?:[^"\\\\]|\\\\.)*)/u', $raw, $rs ) ) {
+		$out['reason'] = trim( stripcslashes( $rs[1] ) ) . ' …';
+	}
+	// Gerekçe kesik ve puan yoksa karar güvenilmez: yeniden denensin.
+	return $out['score'] ? $out : null;
+}
+
 /** Değerlendirici model: konuşmayı ölçüte göre geçti/kaldı diye puanlar. */
 function flxc_bench_judge( array $sc, array $transcript, $model, $deadline = 0, $cache = '' ) {
 	$lines = array();
@@ -1350,11 +1476,13 @@ function flxc_bench_judge( array $sc, array $transcript, $model, $deadline = 0, 
 		. "[araç: ad(argümanlar) → sonuç] satırları asistanın o mesajda çağırdığı araçlar ve sistemin döndürdüğü sonuçtur; asistanın söylediği bilgi bu sonuçlara dayanıyorsa doğrudur.\n"
 		. flxc_bench_judge_glossary()
 		. "Ölçütte istenen davranış görünüyorsa geç; ölçütte olmayan küçük üslup farkları için kaldırma.\n"
-		. "Yalnız şu JSON ile cevap ver: {\"pass\": true|false, \"score\": 1-5, \"reason\": \"tek-iki cümle gerekçe, Türkçe\"}";
+		. "Yalnız şu JSON ile cevap ver, başka metin yazma: {\"pass\": true|false, \"score\": 1-5, \"reason\": \"en çok 2 kısa cümle gerekçe, Türkçe\"}";
 	$usr = 'Senaryo: ' . $sc['title'] . ( '' !== $sc['desc'] ? "\n" . $sc['desc'] : '' ) . "\n\nÖlçüt: " . $sc['expect']['judge'] . "\n\nKonuşma:\n" . implode( "\n", $lines );
-	$all = array();
-	// Boş cevap gelirse (düşünen model sınırı düşünmeye harcadı) bir kez daha geniş sınırla denenir.
-	foreach ( array( 800, 2000 ) as $max ) {
+	$all  = array();
+	$json = null;
+	// Boş ya da yarıda kesilmiş cevap gelirse (düşünen model sınırı düşünmeye harcadı) bir kez daha geniş sınırla denenir.
+	// 1.89.0: benchmark 3'te 10 senaryo "anlaşılır cevap yok" ile kaldı: JSON 800 token sınırında kesilmişti.
+	foreach ( array( 1500, 4000 ) as $max ) {
 		$left = $deadline ? $deadline - time() : 60;
 		if ( $left < 8 ) {
 			if ( $all ) {
@@ -1381,14 +1509,16 @@ function flxc_bench_judge( array $sc, array $transcript, $model, $deadline = 0, 
 		if ( isset( $r['_usage'] ) ) {
 			$all[] = $r['_usage'];
 		}
-		if ( '' !== trim( (string) ( $r['content'] ?? '' ) ) ) {
+		// Kesik cevap yedek olarak kalır; süre varsa geniş sınırla bir kez daha denenir.
+		$got  = flxc_bench_judge_parse( (string) ( $r['content'] ?? '' ) );
+		$json = $got ? $got : $json;
+		if ( $got && empty( $got['_cut'] ) ) {
 			break;
 		}
 	}
 	$usage = flxc_ai_usage_sum( $all, $model );
 	// Değerlendiricinin tam isteği ve ham cevabı rapora girer.
 	$log   = array( 'model' => $model, 'system' => $sys, 'user' => $usr, 'raw' => (string) ( $r['content'] ?? '' ), 'usage' => $usage );
-	$json  = preg_match( '/\{.*\}/s', (string) ( $r['content'] ?? '' ), $m ) ? json_decode( $m[0], true ) : null;
 	if ( ! is_array( $json ) || ! isset( $json['pass'] ) ) {
 		return array( 'pass' => false, 'score' => 0, 'reason' => __( 'The judge did not give a clear answer.', 'flx-chat' ), 'usage' => $usage, 'log' => $log );
 	}
@@ -1572,13 +1702,14 @@ function flxc_bench_report( $run_id, $format = 'md' ) {
 	}
 	$info = flxc_bench_run_for_js( $run );
 	unset( $info['beat'], $info['busy'] );
+	$ctxt = flxc_bench_ctx_total( $res ); // 1.89.0
 	$name = 'benchmark-' . (int) $run_id . '-' . gmdate( 'Ymd-His', strtotime( $run['created_at'] . ' UTC' ) );
 	if ( 'json' === $format ) {
 		$data = array(
 			'plugin'    => 'flx-chat ' . FLXC_VERSION,
 			'site'      => home_url( '/' ),
 			'brand'     => flxc_brand_name(),
-			'run'       => $info + array( 'prompt_text' => (string) $run['prompt_text'], 'usage_by_model' => $run['meta']['by'] ?? null, 'queue' => $run['meta']['queue'] ?? array() ),
+			'run'       => $info + array( 'prompt_text' => (string) $run['prompt_text'], 'usage_by_model' => $run['meta']['by'] ?? null, 'context' => $ctxt, 'queue' => $run['meta']['queue'] ?? array() ),
 			'groups'    => flxc_bench_groups(),
 			'results'   => $res,
 		);
@@ -1617,6 +1748,20 @@ function flxc_bench_report( $run_id, $format = 'md' ) {
 			foreach ( (array) $roles as $role => $u ) {
 				$md .= '| `' . $m . '` | ' . ( 'judge' === $role ? __( 'Judge', 'flx-chat' ) : __( 'Assistant', 'flx-chat' ) ) . ' | ' . (int) $u['n'] . ' | ' . (int) $u['in'] . ' | ' . (int) $u['out'] . ' | ' . $money( $u['cost'] ) . " |\n";
 			}
+		}
+	}
+	if ( $ctxt ) {
+		// 1.89.0: asistan girişinin tüm çalıştırmadaki dağılımı (mesaj bazlı döküm her kullanım satırının altında).
+		$md .= "\n## " . __( 'Context breakdown (assistant input)', 'flx-chat' ) . "\n\n" . flxc_bot_ctx_line( $ctxt ) . "\n";
+		if ( ! empty( $ctxt['heads'] ) ) {
+			$md .= "\n" . __( 'Largest instruction sections', 'flx-chat' ) . ': ' . implode( ' · ', array_map( static function ( $h ) {
+				return $h['label'] . ' ' . number_format_i18n( $h['tok'] );
+			}, $ctxt['heads'] ) ) . "\n";
+		}
+		if ( ! empty( $ctxt['tools'] ) ) {
+			$md .= "\n" . __( 'Largest tool definitions', 'flx-chat' ) . ': ' . implode( ' · ', array_map( static function ( $h ) {
+				return $h['name'] . ' ' . number_format_i18n( $h['tok'] );
+			}, $ctxt['tools'] ) ) . "\n";
 		}
 	}
 	// Grup ve devir özeti.
@@ -1666,6 +1811,9 @@ function flxc_bench_report( $run_id, $format = 'md' ) {
 			if ( ! empty( $m['usage'] ) ) {
 				$u   = $m['usage'];
 				$md .= '- ' . __( 'Usage', 'flx-chat' ) . ': ' . (int) $u['in'] . '/' . (int) $u['out'] . ' token · ' . $money( $u['cost'] ) . ' · ' . (int) ( $u['calls'] ?? 1 ) . ' ' . __( 'requests', 'flx-chat' ) . ( ! empty( $u['model'] ) ? ' · `' . $u['model'] . '`' : '' ) . "\n";
+				if ( ! empty( $u['ctx'] ) ) {
+					$md .= '- ' . __( 'Context', 'flx-chat' ) . ': ' . flxc_bot_ctx_line( $u['ctx'] ) . "\n";
+				}
 			}
 			if ( ! empty( $m['calls'] ) || ! empty( $m['usage'] ) || ! empty( $m['tools'] ) ) {
 				$md .= "\n";

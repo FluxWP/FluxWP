@@ -878,7 +878,12 @@ function flxc_sq_tool( $name, array $id, array $a, $chat, array &$state, array &
 	}
 	switch ( $name ) {
 		case 'staff_query':
-			return flxc_sq_query_tool( $id, $a, $chat, $state, $save );
+			$r = flxc_sq_query_tool( $id, $a, $chat, $state, $save );
+			if ( $sandbox && ! empty( $r['ok'] ) ) {
+				// 1.89.0: test sohbetinde sorgu gerçek kayıtları salt okunur gösterir; işlemler yalnız test kayıtlarında.
+				$r['note'] = trim( (string) ( $r['note'] ?? '' ) . ' Test sohbeti: bu satırlar gerçek kayıtlardır, yalnız okunur; iptal / ödeme / düzeltme gibi işlemler bunlarda yapılmaz.' );
+			}
+			return $r;
 		case 'staff_file_read':
 			return flxc_sq_file_tool( $a, $chat, $state, $save );
 		case 'staff_report_send':

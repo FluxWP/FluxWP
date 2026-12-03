@@ -103,6 +103,23 @@ html.flxa-dark .flxbs-pill.is-paused { color: #f0c24b; }
 .flxbs-bub.is-wait { color: var(--mu); font-style: italic; }
 .flxbs-tools { font-size: 11.5px; color: var(--mu); margin-top: 2px; }
 .flxbs-usage { font-size: 11px; color: var(--mu); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.flxbs-usage-wrap { display: flex; flex-direction: column; align-items: inherit; max-width: 100%; }
+.flxbs-usage-row { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.flxbs-ctx-btn { font: inherit; font-size: 11px; padding: 0 6px; border: 1px solid var(--ln); border-radius: 6px; background: transparent; color: var(--mu); cursor: pointer; line-height: 18px; }
+.flxbs-ctx-btn:hover, .flxbs-ctx-btn[aria-expanded="true"] { color: var(--ink); border-color: var(--mu); }
+.flxbs-ctx { margin-top: 4px; padding: 8px 10px; border: 1px solid var(--ln); border-radius: 8px; background: var(--bg2); font-size: 11.5px; color: var(--ink); width: 320px; max-width: 100%; box-sizing: border-box; }
+.flxbs-ctx-head { color: var(--mu); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.flxbs-ctx-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--ln); margin-bottom: 6px; }
+.flxbs-ctx-bar span { display: block; height: 100%; }
+.flxbs-ctx-list { list-style: none; margin: 0; padding: 0; }
+.flxbs-ctx-list li { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.flxbs-ctx-list li span { flex: 1; }
+.flxbs-ctx-list li b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.flxbs-ctx-list i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.flxbs-ctx-sub { margin-top: 6px; color: var(--mu); word-break: break-word; }
+.flxbs-ctx-sub b { color: var(--ink); font-weight: 500; }
+.flxbs-ctx-c0 { background: #3b82f6; } .flxbs-ctx-c1 { background: #f59e0b; } .flxbs-ctx-c2 { background: #10b981; } .flxbs-ctx-c3 { background: #8b5cf6; }
+.flxbs-ctx-c4 { background: #ef4444; } .flxbs-ctx-c5 { background: #06b6d4; } .flxbs-ctx-c6 { background: #84cc16; } .flxbs-ctx-c7 { background: #a1a1aa; }
 .flxbs-small { font-size: 12px; margin: 0; }
 .flxbs-month { display: block; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 .flxbs-dash-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }

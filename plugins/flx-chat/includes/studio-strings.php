@@ -451,5 +451,18 @@ function flxc_studio_strings() {
 		'Ör. +90 532 123 45 67' => __( 'E.g. +90 532 123 45 67', 'flx-chat' ),
 		'Personel' => __( 'Staff', 'flx-chat' ),
 		'{r} gibi yazın…' => __( 'Write as {r}…', 'flx-chat' ),
+		'Kurallar' => __( 'Rules', 'flx-chat' ),
+		'Araç haritası' => __( 'Tool map', 'flx-chat' ),
+		'Bilinenler' => __( 'Known facts', 'flx-chat' ),
+		'Hatırlatıcılar' => __( 'Reminders', 'flx-chat' ),
+		'Araç tanımları' => __( 'Tool definitions', 'flx-chat' ),
+		'Sohbet geçmişi' => __( 'Chat history', 'flx-chat' ),
+		'Son mesaj' => __( 'Last message', 'flx-chat' ),
+		'Araç çağrıları ve sonuçları' => __( 'Tool calls and results', 'flx-chat' ),
+		'Bağlam' => __( 'Context', 'flx-chat' ),
+		'Bu cevapta modele giden girişin dağılımı' => __( 'What the model input for this reply is made of', 'flx-chat' ),
+		'Giriş {n} token · {c} model çağrısı' => __( 'Input {n} tokens · {c} model calls', 'flx-chat' ),
+		'En büyük talimat bölümleri:' => __( 'Largest instruction sections:', 'flx-chat' ),
+		'En büyük araç tanımları:' => __( 'Largest tool definitions:', 'flx-chat' ),
 	);
 }
