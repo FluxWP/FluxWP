@@ -410,17 +410,22 @@
 		var list = $('#flxa-ntc-list');
 		var btn = $('#wp-admin-bar-flxa-notices > .ab-item');
 		if (!pop || !list || !btn) return;
+		var N = B.ntc || {};
+		var NT = N.i18n || {};
+		var muted = N.muted || {};
 		var badge = btn.querySelector('.flxa-ntc-badge');
 		var set = $('[data-flxa-ntc-settings]', pop);
 		var pageBox = $('#flxa-ntc-page');
 		var KEY = 'flxa-ntc-seen';
+		var showMuted = false;
 		btn.setAttribute('aria-haspopup', 'dialog');
 		btn.setAttribute('aria-expanded', 'false');
 		btn.setAttribute('aria-controls', 'flxa-ntc');
 
+		function fmt(tpl, v) { return String(tpl || '').replace('%s', v).replace('%d', v); }
 		function text(n) {
 			var c = n.cloneNode(true);
-			$$('.notice-dismiss, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
+			$$('.notice-dismiss, .flxa-ntc-mute, .flxa-ntc-x, .screen-reader-text, script, style', c).forEach(function (x) { x.remove(); });
 			return (c.textContent || '').replace(/\s+/g, ' ').trim();
 		}
 		function hash(s) {
@@ -428,27 +433,109 @@
 			for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
 			return (h >>> 0).toString(36);
 		}
-		function items() {
+		var GONE = 'flxa-ntc-gone';
+		function gone() {
+			try { return JSON.parse(localStorage.getItem(GONE) || '[]') || []; } catch (e) { return []; }
+		}
+		function isMuted(n) { var s = n.getAttribute('data-flxa-src'); return !!s && Object.prototype.hasOwnProperty.call(muted, s); }
+		function all() {
 			return $$('.flxa-ntc', list).filter(function (n) {
-				return n.parentNode === list && n.style.display !== 'none' && text(n).length > 0;
+				return n.parentNode === list && n.style.display !== 'none' && !n.classList.contains('is-gone') && text(n).length > 0;
 			});
 		}
+		function items() { return all().filter(function (n) { return !isMuted(n); }); }
 		function isErr(n) { return n.matches('.notice-error, div.error'); }
 		function seen() {
 			try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; }
 		}
+
+		// Eklenti bazlı gizleme: her uyarının altında "X bildirimlerini gizle"; gizlenenler altta "Gizlenenleri göster" ile.
+		var foots = [];
+		function makeFoot() {
+			var cnt = el('span', { 'class': 'flxa-ntc-hidden-n' });
+			var tg = el('button', { type: 'button', 'class': 'flxa-ntc-act flxa-ntc-toggle' });
+			tg.addEventListener('click', function () { showMuted = !showMuted; paint(); });
+			var f = el('div', { 'class': 'flxa-ntc-foot', hidden: 'hidden' }, [cnt, tg]);
+			foots.push({ el: f, cnt: cnt, tg: tg });
+			return f;
+		}
+		// Her bildirimde üzerine gelince çıkan X: o bildirimi kapatır (aynı metin bir daha gelmez). Eklentinin
+		// kendi "kapat" düğmesi varsa o da tetiklenir, eklenti kapatıldığını kendi tarafında da kaydetsin.
+		function drop(n) { if (n.parentNode) n.parentNode.removeChild(n); }
+		function closeBtn(n) {
+			if (n.querySelector(':scope > .flxa-ntc-x')) return;
+			var x = el('button', { type: 'button', 'class': 'flxa-ntc-x', 'aria-label': NT.dismiss || T.close || '', title: NT.dismiss || T.close || '', html: B.icons.x || '×' });
+			x.addEventListener('click', function (e) {
+				e.preventDefault();
+				e.stopPropagation();
+				var h = hash(text(n));
+				var g = gone().filter(function (v) { return v !== h; });
+				try { localStorage.setItem(GONE, JSON.stringify([h].concat(g).slice(0, 300))); } catch (er) { /* private mode */ }
+				var own = n.querySelector('.notice-dismiss');
+				if (own) own.click();
+				n.classList.add('is-gone');
+				setTimeout(function () { drop(n); }, 250);
+				paint();
+			});
+			n.insertBefore(x, n.firstChild);
+		}
+		function decorate(n) {
+			if (gone().indexOf(hash(text(n))) >= 0) { drop(n); return; }
+			closeBtn(n);
+			if (n.hasAttribute('data-flxa-src')) muteBtn(n);
+		}
+		function muteBtn(n) {
+			if (n.querySelector(':scope > .flxa-ntc-mute')) return;
+			var b = el('button', { type: 'button', 'class': 'flxa-ntc-mute' });
+			b.addEventListener('click', function (e) {
+				e.preventDefault();
+				e.stopPropagation();
+				setMuted(n.getAttribute('data-flxa-src'), n.getAttribute('data-flxa-src-name') || '', !isMuted(n));
+			});
+			n.appendChild(b);
+		}
+		function setMuted(src, name, on) {
+			var was = Object.prototype.hasOwnProperty.call(muted, src);
+			if (on) muted[src] = name; else delete muted[src];
+			paint();
+			post('flxa_ntc_mute', { src: src, name: name, on: on ? '1' : '' }).then(function (r) {
+				if (!r.ok) throw new Error(r.status);
+				if (on) toast(fmt(NT.muted, name));
+			}).catch(function () {
+				if (was) muted[src] = name; else delete muted[src];
+				paint();
+				toast(T.error);
+			});
+		}
+
 		function paint() {
-			var all = items();
+			var every = all();
+			var vis = every.filter(function (n) { return !isMuted(n); });
+			var hid = every.length - vis.length;
+			if (!hid) showMuted = false;
+			every.forEach(function (n) {
+				var m = isMuted(n);
+				n.classList.toggle('is-muted', m);
+				n.hidden = m && !showMuted;
+				var mb = n.querySelector(':scope > .flxa-ntc-mute');
+				if (mb) mb.textContent = fmt(m ? NT.unmute : NT.mute, n.getAttribute('data-flxa-src-name') || '');
+			});
 			var s = seen();
-			var fresh = all.filter(function (n) { return s.indexOf(hash(text(n))) < 0; });
-			pop.classList.toggle('is-empty', !all.length);
-			if (pageBox) pageBox.classList.toggle('is-empty', !all.length);
+			var fresh = vis.filter(function (n) { return s.indexOf(hash(text(n))) < 0; });
+			var empty = !vis.length && !(showMuted && hid);
+			pop.classList.toggle('is-empty', empty);
+			if (pageBox) pageBox.classList.toggle('is-empty', empty);
+			foots.forEach(function (f) {
+				f.el.hidden = !hid;
+				f.cnt.textContent = fmt(NT.hiddenN, hid);
+				f.tg.textContent = showMuted ? NT.hideHidden : NT.showHidden;
+			});
 			if (badge) {
 				badge.textContent = fresh.length > 9 ? '9+' : String(fresh.length);
 				badge.hidden = !fresh.length;
 				badge.classList.toggle('is-err', fresh.some(isErr));
 			}
-			btn.classList.toggle('has-err', all.some(isErr));
+			btn.classList.toggle('has-err', vis.some(isErr));
 		}
 		function markSeen() {
 			var h = items().map(function (n) { return hash(text(n)); });
@@ -457,7 +544,7 @@
 			paint();
 		}
 		function settingsAvail() {
-			return typeof window.flxappNotifySettings === 'function' || !!(set && set.getAttribute('data-url'));
+			return typeof window.flxappNotifySettings === 'function' || !!N.settings;
 		}
 		var last = null;
 		function open() {
@@ -476,10 +563,14 @@
 			if (back && last && last.focus) last.focus();
 		}
 
+		$$('.flxa-ntc', list).forEach(decorate);
 		// Bildirimler sayfasında liste sayfanın içinde durur; zil oraya kaydırır.
 		if (pageBox) {
 			pageBox.appendChild(list);
 			pageBox.appendChild(el('p', { 'class': 'flxa-ntc-empty', text: pageBox.getAttribute('data-empty') || '' }));
+			pageBox.appendChild(makeFoot());
+		} else {
+			pop.appendChild(makeFoot());
 		}
 
 		btn.addEventListener('click', function (e) {
@@ -498,13 +589,23 @@
 		if (set) {
 			set.addEventListener('click', function () {
 				close(false);
-				if (typeof window.flxappNotifySettings === 'function') window.flxappNotifySettings();
-				else if (set.getAttribute('data-url')) location.href = set.getAttribute('data-url');
+				if (typeof window.flxappNotifySettings === 'function') { window.flxappNotifySettings(); return; }
+				// Adres PHP'den (flxa_notice_settings_url, esc_url_raw); yalnız bu sitenin adresi açılır.
+				var u;
+				try { u = new URL(String(N.settings), location.href); } catch (e) { return; }
+				if (u.origin === location.origin) location.assign(u.href);
 			});
 		}
 		// Kapatılan / sonradan eklenen uyarılar rozeti günceller.
 		if (window.MutationObserver) {
-			new MutationObserver(function () { paint(); }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+			new MutationObserver(function (ms) {
+				ms.forEach(function (m) {
+					Array.prototype.forEach.call(m.addedNodes || [], function (n) {
+						if (n.nodeType === 1 && n.parentNode === list && n.classList.contains('flxa-ntc')) decorate(n);
+					});
+				});
+				paint();
+			}).observe(list, { childList: true });
 		}
 		paint();
 		// Başarı uyarısı ("Ayarlar kaydedildi") kaydedenin gözü önünde kalsın: kısa toast.

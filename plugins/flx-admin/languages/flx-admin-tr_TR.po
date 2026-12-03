@@ -265,6 +265,27 @@ msgstr "Aç"
 msgid "None"
 msgstr "Yok"
 
+msgid "Hide notifications from %s"
+msgstr "%s bildirimlerini gizle"
+
+msgid "Show notifications from %s again"
+msgstr "%s bildirimlerini yeniden göster"
+
+msgid "%d hidden"
+msgstr "%d gizli"
+
+msgid "Show hidden"
+msgstr "Gizlenenleri göster"
+
+msgid "Close this notification"
+msgstr "Bu bildirimi kapat"
+
+msgid "Hide them again"
+msgstr "Yine gizle"
+
+msgid "Notifications from %s are hidden."
+msgstr "%s bildirimleri gizlendi."
+
 msgid "Switch app"
 msgstr "Uygulama değiştir"
 
@@ -504,6 +525,9 @@ msgstr "Bu sayfaya erişiminiz kapatıldı. Gerekirse site yöneticisine başvur
 
 msgid "Access blocked"
 msgstr "Erişim kapalı"
+
+msgid "Must-use plugins"
+msgstr "Zorunlu eklentiler"
 
 msgid "Notifications"
 msgstr "Bildirimler"
