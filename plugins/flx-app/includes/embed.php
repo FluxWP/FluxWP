@@ -92,10 +92,24 @@ add_filter(
 	}
 );
 
+/**
+ * Sayfanın altını kapatan uygulama çubuğunun yüksekliği (px). Mobil 1.0.4+ sayfayı sekme çubuğunun üstünde bitirir (0);
+ * daha eski iOS sürümlerinde sayfa sekme çubuğunun altına uzanır: alttaki sabit parçalar (AI düğmesi, alttan açılan
+ * menüler, kaydet çubukları) `--flxapp-bottom` kadar yukarı alınır.
+ */
+function flxapp_embed_bottom() {
+	$a = flxapp_embed_agent();
+	if ( ! $a || 'mobile' !== $a['platform'] || 'ios' !== $a['os'] ) {
+		return 0;
+	}
+	return version_compare( $a['version'], '1.0.4', '<' ) ? 49 : 0;
+}
+
 function flxapp_embed_css() {
 	// Seçiciler Flux Admin uygulama modu kurallarından (html body.flxa-appmode …) güçlü olsun diye sınıf iki kez yazılır.
 	$b = 'html body.flxapp-embed.flxapp-embed';
 	return 'html.wp-toolbar{padding-top:0!important}'
+		. ':root{--flxapp-bottom:' . (int) flxapp_embed_bottom() . 'px}'
 		. $b . '{--flxa-app-w:0px;--flxa-side-w:0px;--flxa-rail-w:0px;--wp-admin--admin-bar--height:0px}'
 		. implode( ',', array_map( fn( $x ) => "$b $x", array( '#wpadminbar', '#adminmenumain', '#adminmenuback', '#adminmenuwrap', '#wpfooter', '#flxa-bottom', '.flxa-resizer', '.flxa-sw', '#screen-meta-links', '#flxa-progress' ) ) ) . '{display:none!important}'
 		. "$b #wpcontent{margin-left:0!important}$b #wpbody-content{padding-bottom:24px!important}"
@@ -106,7 +120,7 @@ function flxapp_embed_css() {
 		. "$b #wpbody-content{min-width:0;max-width:100%;overflow-x:clip}"
 		// Mobil: çentik/ana çubuk boşlukları, tam genişlik, bildirim yığınları dar.
 		. "html body.flxapp-embed-mobile #wpcontent{padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}"
-		. "html body.flxapp-embed-mobile #wpbody-content{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}"
+		. "html body.flxapp-embed-mobile #wpbody-content{padding-bottom:calc(24px + var(--flxapp-bottom) + env(safe-area-inset-bottom))!important}"
 		. "html body.flxapp-embed-mobile .wrap{margin:8px 0 0!important}"
 		. "$b .notice,$b div.updated,$b div.error{margin:6px 0!important;padding:4px 10px!important}$b .notice p{margin:4px 0!important}"
 		. "$b .notice:nth-of-type(n+3){display:none!important}"

@@ -15,6 +15,7 @@ function flxc_default_settings() {
 		'send_read'        => 1,
 		'delete_everyone_hours' => 60, // 1.38.0: WhatsApp "herkesten sil" sınırı ~2 gün 12 saat
 		'show_groups'      => 0,
+		'unify_phone'      => 1, // 1.88.0: same number on several accounts = one chat
 		'agent_signature'  => 0,
 		'restrict_agents'  => 0,
 		'labels'           => array(),

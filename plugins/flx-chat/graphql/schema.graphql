@@ -65,6 +65,14 @@ type FlxChat implements Node {
   pinned: Boolean!
   """Name from WhatsApp."""
   pushName: String!
+  """
+  Account the next reply goes from: the pinned one, else the one the person last wrote to, else a connected one. Empty when none is connected.
+  """
+  replyConnectionId: String!
+  """
+  An agent picked the reply account (otherwise it follows the account the person last wrote to).
+  """
+  replyConnectionPinned: Boolean!
   """Revision milliseconds."""
   rev: String!
   """Contact panel. Empty on a list row; filled on flxChat."""
@@ -989,6 +997,10 @@ input FlxChatUpdateInput {
   phone: String
   """Pinned."""
   pinned: Boolean
+  """
+  Account replies go from. Empty string: automatic (the account the person last wrote to).
+  """
+  replyConnection: String
   """Staff user. Managers only."""
   staffUser: Int
   """Open or closed."""

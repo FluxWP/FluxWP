@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /** Chat connection ids (flxc) that use the Flux Mail connection $mail_id. */
 function flxc_conn_ids_for_mail( $mail_id ) {
 	$ids = array();
-	foreach ( flxc_connections() as $c ) {
+	foreach ( flxc_connections( true ) as $c ) {
 		if ( 'flxi' === $c['source'] && (int) $c['provider_id'] === (int) $mail_id && (int) $mail_id > 0 ) {
 			$ids[] = $c['id'];
 		}
@@ -73,6 +73,10 @@ function flxc_purge_connection_data( $conn_id ) {
 	$ct  = flxc_table( 'chats' );
 	$mt  = flxc_table( 'messages' );
 	$ids = flxc_conn_chat_ids( $conn_id );
+	// 1.88.0: a chat that also holds the same person's messages from another account stays with that account; only this
+	// account's messages leave it.
+	$kept = flxc_purge_keep_shared_chats( $conn_id, $ids );
+	$ids  = array_values( array_diff( $ids, $kept ) );
 
 	// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 	// Media files first (read paths before the rows go). A file shared with another account's message stays.
@@ -93,6 +97,10 @@ function flxc_purge_connection_data( $conn_id ) {
 	}
 	$out['chats'] = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM $ct WHERE conn = %s", $conn_id ) );
 	// phpcs:enable
+
+	foreach ( $kept as $kid ) {
+		flxc_chat_recount_last( $kid );
+	}
 
 	foreach ( $paths as $p ) {
 		if ( flxc_media_release( $p ) ) {
@@ -117,6 +125,57 @@ function flxc_purge_connection_data( $conn_id ) {
 	flxc_realtime_ping();
 	do_action( 'flxc_connection_purged', $conn_id, $out );
 	return $out;
+}
+
+/**
+ * Chats of the account that also have messages from another account move to that account (latest used).
+ *
+ * @return int[] chat ids kept
+ */
+function flxc_purge_keep_shared_chats( $conn_id, array $ids ) {
+	global $wpdb;
+	$kept = array();
+	if ( ! $ids ) {
+		return $kept;
+	}
+	$mt = flxc_table( 'messages' );
+	foreach ( array_chunk( $ids, 500 ) as $chunk ) {
+		$in = implode( ',', array_map( 'intval', $chunk ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT chat_id, conn, MAX(ts) AS last FROM $mt WHERE chat_id IN ($in) AND conn <> %s AND conn <> '' GROUP BY chat_id, conn ORDER BY last DESC", $conn_id ), ARRAY_A );
+		$pick = array();
+		foreach ( $rows as $r ) {
+			$cid = (int) $r['chat_id'];
+			if ( ! isset( $pick[ $cid ] ) && ! flxc_is_virtual_conn( (string) $r['conn'] ) ) {
+				$pick[ $cid ] = (string) $r['conn'];
+			}
+		}
+		foreach ( $pick as $cid => $to ) {
+			$chat = flxc_get_chat( $cid );
+			if ( is_array( $chat ) && function_exists( 'flxc_chat_set_conn' ) && flxc_chat_set_conn( $chat, $to ) ) {
+				$kept[] = $cid;
+			}
+		}
+	}
+	return $kept;
+}
+
+/** Recomputes a chat's last message after messages left it. */
+function flxc_chat_recount_last( $chat_id ) {
+	global $wpdb;
+	$mt = flxc_table( 'messages' );
+	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$last    = $wpdb->get_row( $wpdb->prepare( "SELECT id, ts FROM $mt WHERE chat_id = %d AND type <> 'reaction' ORDER BY ts DESC, id DESC LIMIT 1", (int) $chat_id ), ARRAY_A );
+	$last_in = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(ts) FROM $mt WHERE chat_id = %d AND direction = 'in'", (int) $chat_id ) );
+	// phpcs:enable
+	flxc_update_chat(
+		(int) $chat_id,
+		array(
+			'last_msg_id' => $last ? (int) $last['id'] : 0,
+			'last_ts'     => $last ? (int) $last['ts'] : 0,
+			'last_in_ts'  => $last_in,
+		)
+	);
 }
 
 /**
@@ -222,7 +281,7 @@ add_filter(
 			return $text;
 		}
 		/* translators: 1: chat count, 2: message count, 3: media file count */
-		$msg = sprintf( __( 'Flux Chat has %1$s chats, %2$s messages and %3$s media files for this account. They are deleted only if you tick "Also delete this account\'s Flux Chat data"; otherwise they stay. Other accounts are not affected.', 'flx-chat' ), number_format_i18n( $n['chats'] ), number_format_i18n( $n['messages'] ), number_format_i18n( $n['media'] ) );
+		$msg = sprintf( __( 'Flux Chat has %1$s chats, %2$s messages and %3$s media files for this account. They are deleted only if you tick "Also delete this account\'s Flux Chat data"; otherwise they stay and join the general inbox (same number, one chat; replies go from a connected account). Other accounts are not affected.', 'flx-chat' ), number_format_i18n( $n['chats'] ), number_format_i18n( $n['messages'] ), number_format_i18n( $n['media'] ) );
 		return trim( (string) $text . "\n\n" . $msg );
 	},
 	10,

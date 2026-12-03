@@ -15,11 +15,11 @@ import { overlays } from '@/ui/overlays';
 
 /**
  * FluxWP plugin screens open the site's own mobile screen in the webview: the same React screen, tabs and
- * data as the site at phone width. Core screens (posts, pages, media, orders) and native components stay
- * native. Packages owned elsewhere keep their manifest screens until their owners move them.
+ * data as the site at phone width. 1.0.4: CRM, Donate, Commerce, Mail, Forms, Certificates and Chat too (their
+ * manifest list screens had no tabs and looked unlike the site). Core screens (posts, pages, media, orders) and
+ * native components (Tasks, AI chat, donation review…) stay native. The WhatsApp inbox is the site's Call Center screen.
  */
-const KEEP_NATIVE = new Set(['flx-crm', 'flx-donate', 'flx-commerce', 'flx-mail', 'flx-forms', 'flx-certificates', 'flx-chat']);
-export const preferWeb = (m: Manifest): boolean => !!m.plugin?.startsWith('flx-') && !KEEP_NATIVE.has(m.plugin);
+export const preferWeb = (m: Manifest): boolean => !!m.plugin?.startsWith('flx-');
 
 /** Screen types this renderer draws; others open their web fallback. */
 export const SCREENS: ReadonlySet<ScreenType> = new Set(['list', 'detail', 'form', 'dashboard', 'native', 'web']);

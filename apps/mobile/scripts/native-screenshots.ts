@@ -12,7 +12,6 @@ mkdirSync(out, { recursive: true });
 const executablePath = process.env.CHROME_PATH ?? ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome'].find(existsSync);
 
 const screens: [id: string, testId: string, text: string][] = [
-  ['flxc-inbox', 'screen-inbox', 'Ayşe Kaya'],
   ['flxg-tasks', 'screen-tasks', 'Fidan'],
   ['flxb-review', 'screen-review', 'Ayşe Kaya'],
   ['core-post', 'screen-post', 'Başlık'],

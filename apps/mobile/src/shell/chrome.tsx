@@ -8,6 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 /** Height of TopBar below the status bar: 4 top padding + 52 row + 6 bottom padding. */
 export const TOPBAR_HEIGHT = 62;
 
+/** iOS tab bar row above the home indicator (UITabBar, also the iOS 26 floating bar's footprint). */
+export const TABBAR_HEIGHT = 49;
+
 const ChromeContext = createContext(false);
 
 /** Wraps a tab stack: screens inside it sit under the overlaid top bar and tab bar on iOS. */
@@ -28,8 +31,8 @@ export function useScrollChrome(): Pick<ScrollViewProps, 'contentInset' | 'conte
   return { contentInset: { top, bottom }, contentOffset: { x: 0, y: -top }, scrollIndicatorInsets: { top, bottom }, automaticallyAdjustContentInsets: false };
 }
 
-/** Screen root for fixed layouts (composer, toolbars, lists below a header): padded clear of both bars. */
-export function ChromeFrame({ children, style, testID, top = true, bottom = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; top?: boolean; bottom?: boolean }) {
+/** Screen root for fixed layouts (composer, toolbars, lists below a header): padded clear of both bars. `bottom` may be an exact padding. */
+export function ChromeFrame({ children, style, testID, top = true, bottom = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; top?: boolean; bottom?: boolean | number }) {
   const c = useChrome();
-  return <View testID={testID} style={[style, { paddingTop: top ? c.top : 0, paddingBottom: bottom ? c.bottom : 0 }]}>{children}</View>;
+  return <View testID={testID} style={[style, { paddingTop: top ? c.top : 0, paddingBottom: typeof bottom === 'number' ? bottom : bottom ? c.bottom : 0 }]}>{children}</View>;
 }

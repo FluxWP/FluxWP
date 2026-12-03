@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.0.4
+- CRM, Bağışlar, Mağaza, İletişim, Formlar, Sertifikalar ve Çağrı Merkezi ekranları da sitedeki mobil ekranın aynısıyla açılır (tüm sekmeler, aynı düzen ve veri). WhatsApp sekmesi sitenin Çağrı Merkezi ekranıdır. Yazılar, Sayfalar, Ortam, Siparişler, İşler, AI sohbeti ve bağış inceleme uygulamanın kendi ekranlarında kalır.
+- Sitenin ekranları sekme çubuğunun üstünde biter: kaydet çubukları, AI düğmesi ve alttan açılan menüler sekme çubuğunun arkasında kalmaz.
+- Sol panel açıkken panelin beyaz zemini kartın yuvarlak köşelerine kadar devam eder; üstte ve altta gri köşe/düz kesim görünmez.
+
 ## 1.0.3
 - Canlı güncellemeler (Flux Realtime, Docker siteler): Mesajlar ve İşler ekranı sitenin anlık sinyaliyle hemen yenilenir; bağlıyken arka plandaki sorgulama 2 dakikalık güvenlik ağına iner (pil ve veri tasarrufu). Realtime olmayan sitede eskisi gibi sorgulama. Uygulama açıkken ekrana bakılıyorsa site aynı olay için telefona bildirim göndermez.
 - Uygulama ön plana dönünce bayatlamış veriler (site ayarları, eklenti güncellemesinden sonra değişen ekran tanımları, listeler) kendiliğinden yenilenir; önceden uygulama kapatılıp açılana kadar eski ekran tanımı kalabiliyordu.

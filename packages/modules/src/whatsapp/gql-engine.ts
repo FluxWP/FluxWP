@@ -75,7 +75,7 @@ const low = (s: string): string => s.toLowerCase();
 type GConn = { id: string; label: string; color: string; state: string };
 type GLast = { dir: string; type: string; body: string; status: string | null; user: string };
 type GChat = {
-  databaseId: number; connectionId: string; jid: string; phoneDigits: string; phoneFmt: string; channel: string;
+  databaseId: number; connectionId: string; replyConnectionId?: string; replyConnectionPinned?: boolean; jid: string; phoneDigits: string; phoneFmt: string; channel: string;
   title: string; name: string; pushName: string; avatarUrl: string; labels: string[]; notes: string; status: string;
   assignedTo: number; unread: number; pinned: boolean; lastMs: string; lastInMs: string; group: boolean; typing: number;
   rev: string; createdMs: string; unknownName: boolean; blocked: boolean; optOut: boolean; bot: string | null;
@@ -96,7 +96,7 @@ const connOf = (c: GConn): FlxcConnection => ({ id: c.id, label: c.label, color:
 function chatOf(c: GChat): FlxcChat {
   const last = c.lastMessage;
   return {
-    id: c.databaseId, conn: c.connectionId, jid: c.jid, phone: c.phoneDigits, phoneFmt: c.phoneFmt, channel: c.channel,
+    id: c.databaseId, conn: c.connectionId, replyConn: c.replyConnectionId, replyPinned: c.replyConnectionPinned, jid: c.jid, phone: c.phoneDigits, phoneFmt: c.phoneFmt, channel: c.channel,
     title: c.title, name: c.name, pushName: c.pushName, avatar: c.avatarUrl, avatarAt: 0, labels: [...c.labels], notes: c.notes,
     status: low(c.status) === 'closed' ? 'closed' : 'open', assigned: c.assignedTo, unread: c.unread, pinned: c.pinned ? 1 : 0,
     lastTs: num(c.lastMs), lastInTs: num(c.lastInMs), group: c.group, typing: c.typing, rev: num(c.rev), created: num(c.createdMs),
@@ -432,7 +432,8 @@ export class WaEngine {
       patch.labels !== undefined ||
       patch.unread !== undefined ||
       patch.notes !== undefined ||
-      patch.name !== undefined;
+      patch.name !== undefined ||
+      patch.replyConn !== undefined;
     if (old && hasOpt) {
       const opt = { ...old };
       if (patch.pinned !== undefined) opt.pinned = patch.pinned ? 1 : 0;
@@ -442,6 +443,10 @@ export class WaEngine {
       if (patch.unread !== undefined) opt.unread = patch.unread;
       if (patch.notes !== undefined) opt.notes = patch.notes;
       if (patch.name !== undefined) opt.name = patch.name;
+      if (patch.replyConn !== undefined) {
+        opt.replyPinned = patch.replyConn !== '';
+        if (patch.replyConn) opt.replyConn = patch.replyConn;
+      }
       this.upsert(opt);
     }
     try {
@@ -450,7 +455,7 @@ export class WaEngine {
           id: String(id), name: patch.name ?? null, notes: patch.notes ?? null, labels: patch.labels ?? null,
           status: patch.status === 'closed' ? 'CLOSED' : patch.status === 'open' ? 'OPEN' : null,
           assigned: patch.assigned ?? null, pinned: patch.pinned ?? null, unread: patch.unread ?? null, staffUser: patch.staffUser ?? null,
-          phone: patch.phone ?? null, mergeInto: patch.mergeInto ?? null,
+          phone: patch.phone ?? null, mergeInto: patch.mergeInto ?? null, replyConnection: patch.replyConn ?? null,
         },
       });
       const err = r.flxChatUpdate?.errors[0];

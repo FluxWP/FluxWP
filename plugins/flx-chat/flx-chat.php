@@ -46,6 +46,7 @@ require_once FLXC_DIR . 'includes/webhook.php';
 require_once FLXC_DIR . 'includes/line-health.php'; // 1.78.0: kopma/QR/çıkış olayları, kendiliğinden yeniden başlatma, uyarı
 require_once FLXC_DIR . 'includes/crm-section.php'; // 1.79.0: CRM kişi kartında WhatsApp mesajları, bağlantı başına CRM aktarımı
 require_once FLXC_DIR . 'includes/conn-purge.php'; // 1.80.0: per-account data purge when a Flux Mail connection is deleted
+require_once FLXC_DIR . 'includes/conn-merge.php'; // 1.88.0: same number = one chat, reply account, merge/archive an account
 require_once FLXC_DIR . 'includes/integrations.php';
 require_once FLXC_DIR . 'includes/link-preview.php';
 require_once FLXC_DIR . 'includes/ai.php';

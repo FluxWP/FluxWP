@@ -5,7 +5,7 @@
  * OAuth 2.1 authorization code + PKCE. The site gets its update key once (saved as the main FluxWP Panel key),
  * a 15-minute Ed25519 JWT access token and a refresh token that rotates on every use (365 days from its last use).
  *
- * Staying connected (1.7.7): one renewal at a time under an atomic lock, with the state read again from the
+ * Staying connected (1.7.9): one renewal at a time under an atomic lock, with the state read again from the
  * database after the lock (another request may have renewed meanwhile: sending the old token again ended the
  * session as "revoked"); a WP-Cron keepalive renews at least weekly; when fluxwp.com still ends the session,
  * the site renews it by itself with its update key + ownership proof (grant_type=site_key). Only when that fails

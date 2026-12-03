@@ -8,15 +8,27 @@ function flxc_get_chat( $id ) {
 	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE id = %d', $id ), ARRAY_A );
 }
 
+/**
+ * Chat of this account + id. 1.88.0: an individual chat is shared by every account (same number, one chat), so when this
+ * account has none the same person's chat on another account is returned (flxc_unify_on).
+ */
 function flxc_find_chat( $conn, $jid ) {
 	global $wpdb;
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND jid = %s', $conn, $jid ), ARRAY_A );
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND jid = %s', $conn, $jid ), ARRAY_A );
+	if ( ! $row && function_exists( 'flxc_unify_applies' ) && flxc_unify_applies( $conn, $jid ) ) {
+		$row = flxc_find_unified_chat( 'jid', $jid, $conn );
+	}
+	return $row;
 }
 
 /** @lid gibi ikinci kimlikle bilinen sohbet (meta.jids). */
 function flxc_find_chat_by_alias( $conn, $jid ) {
 	global $wpdb;
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND meta LIKE %s ORDER BY id LIMIT 1', $conn, '%' . $wpdb->esc_like( '"' . $jid . '"' ) . '%' ), ARRAY_A );
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND meta LIKE %s ORDER BY id LIMIT 1', $conn, '%' . $wpdb->esc_like( '"' . $jid . '"' ) . '%' ), ARRAY_A );
+	if ( ! $row && function_exists( 'flxc_unify_applies' ) && flxc_unify_applies( $conn, $jid ) ) {
+		$row = flxc_find_unified_chat( 'alias', $jid, $conn );
+	}
+	return $row;
 }
 
 /** Sohbetin Evolution'daki tüm kimlikleri (telefon jid'i + @lid). */
@@ -47,7 +59,11 @@ function flxc_remember_alias( $chat, $jid ) {
 
 function flxc_find_chat_by_phone( $conn, $phone ) {
 	global $wpdb;
-	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND phone = %s ORDER BY id LIMIT 1', $conn, $phone ), ARRAY_A );
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'chats' ) . ' WHERE conn = %s AND phone = %s ORDER BY id LIMIT 1', $conn, $phone ), ARRAY_A );
+	if ( ! $row && '' !== (string) $phone && function_exists( 'flxc_unify_applies' ) && flxc_unify_applies( $conn, $phone . '@s.whatsapp.net' ) ) {
+		$row = flxc_find_unified_chat( 'phone', $phone, $conn );
+	}
+	return $row;
 }
 
 /**
@@ -132,7 +148,9 @@ function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
 	if ( ! is_array( $src ) || ! is_array( $dst ) ) {
 		return new WP_Error( 'flxc_not_found', __( 'Chat not found.', 'flx-chat' ), array( 'status' => 404 ) );
 	}
-	if ( (string) $src['conn'] !== (string) $dst['conn'] ) {
+	// 1.88.0: with "same number, one chat" two accounts' chats of one person merge too (messages keep their account).
+	$cross = (string) $src['conn'] !== (string) $dst['conn'];
+	if ( $cross && ( ! function_exists( 'flxc_unify_on' ) || ! flxc_unify_on() || flxc_is_virtual_conn( (string) $dst['conn'] ) ) ) {
 		return new WP_Error( 'flxc_merge_conn', __( 'Only chats on the same connection can be merged.', 'flx-chat' ), array( 'status' => 400 ) );
 	}
 	if ( flxc_is_virtual_conn( (string) $src['conn'] ) || flxc_is_group_jid( (string) $src['jid'] ) || flxc_is_group_jid( (string) $dst['jid'] ) ) {
@@ -306,6 +324,9 @@ function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
 
 	$wpdb->update( $t_chats, $upd, array( 'id' => $dst_id ) );
 	$wpdb->delete( $t_chats, array( 'id' => $src_id ) );
+	if ( $cross && function_exists( 'flxc_chat_settle_conn' ) ) {
+		flxc_chat_settle_conn( $dst_id ); // replies go from a connected account
+	}
 	flxc_realtime_ping();
 
 	$fresh = flxc_get_chat( $dst_id );
@@ -317,7 +338,11 @@ function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
 		flxc_clog_add( $dst_id, 'merged', (string) $src['jid'], (string) $dst['jid'], array_merge( $by, array( 'note' => flxc_chat_title( $src ) ) ) );
 	}
 	if ( $fresh && function_exists( 'flxc_system_message' ) ) {
-		if ( $user_id > 0 ) {
+		if ( $cross ) {
+			$from = flxc_get_connection( (string) $src['conn'] );
+			/* translators: %s: WhatsApp account name */
+			$txt = sprintf( __( 'Messages of this number on the %s account were added to this chat', 'flx-chat' ), $from ? $from['label'] : (string) $src['conn'] );
+		} elseif ( $user_id > 0 ) {
 			/* translators: 1: manager name, 2: merged chat label */
 			$txt = sprintf( __( '%1$s merged hidden-number chat (%2$s) into this chat', 'flx-chat' ), flxc_user_name( (int) $user_id ), flxc_chat_title( $src ) );
 		} else {
@@ -459,6 +484,9 @@ function flxc_ensure_chat( $conn, $jid, $data = array() ) {
 		}
 	}
 	if ( $chat ) {
+		if ( (string) $chat['conn'] !== (string) $conn && function_exists( 'flxc_chat_follow_conn' ) ) {
+			$chat = flxc_chat_follow_conn( $chat, $conn ); // 1.88.0: replies follow the account the person used last
+		}
 		$upd = array();
 		if ( ! empty( $data['push_name'] ) && $data['push_name'] !== $chat['push_name'] ) {
 			$upd['push_name'] = mb_substr( $data['push_name'], 0, 190 );
@@ -798,6 +826,7 @@ function flxc_chat_for_js( $r, $last = null ) {
 		'botBusy'   => 'on' === $bot && get_transient( 'flxc_bot_busy_' . $r['id'] ) ? 1 : 0,
 		'ai'        => ! empty( $meta['bot']['ai'] ) ? 1 : 0,
 		'optout'    => function_exists( 'flxc_chat_blocked' ) && flxc_chat_blocked( $r ) ? 1 : 0,
+		'replyPinned' => '' !== (string) ( $meta['send_conn'] ?? '' ),
 	);
 }
 

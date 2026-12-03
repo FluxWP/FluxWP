@@ -641,6 +641,15 @@ flx_gql_type(
 		'node'        => FLXC_Chat_Loader::class,
 		'fields'      => array(
 			'connectionId' => array( 'type' => 'String!', 'description' => __( 'Connection id.', 'flx-chat' ), 'resolve' => static fn( $c ): string => FLXC_Val::str(flxc_gql_chat( $c )->js()['conn']) ),
+			'replyConnectionId' => array(
+				'type'        => 'String!',
+				'description' => __( 'Account the next reply goes from: the pinned one, else the one the person last wrote to, else a connected one. Empty when none is connected.', 'flx-chat' ),
+				'resolve'     => static function ( $c ): string {
+					$r = flxc_chat_reply_conn( flxc_gql_chat( $c )->row );
+					return is_string( $r ) ? $r : '';
+				},
+			),
+			'replyConnectionPinned' => array( 'type' => 'Boolean!', 'description' => __( 'An agent picked the reply account (otherwise it follows the account the person last wrote to).', 'flx-chat' ), 'resolve' => static fn( $c ): bool => '' !== flxc_chat_pinned_conn( flxc_gql_chat( $c )->row ) ),
 			'jid'          => array( 'type' => 'String!', 'description' => __( 'Provider id.', 'flx-chat' ), 'resolve' => static fn( $c ): string => FLXC_Val::str(flxc_gql_chat( $c )->js()['jid']) ),
 			'phoneDigits'  => array( 'type' => 'String!', 'description' => __( 'Digits. Empty for a hidden or group number.', 'flx-chat' ), 'resolve' => static fn( $c ): string => FLXC_Val::str(flxc_gql_chat( $c )->js()['phone']) ),
 			'phoneFmt'     => array( 'type' => 'String!', 'description' => __( 'Number as shown.', 'flx-chat' ), 'resolve' => static fn( $c ): string => FLXC_Val::str(flxc_gql_chat( $c )->js()['phoneFmt']) ),
@@ -1284,6 +1293,7 @@ flx_gql_mutation(
 			'staffUser' => array( 'type' => 'Int', 'description' => __( 'Staff user. Managers only.', 'flx-chat' ) ),
 			'phone'     => array( 'type' => 'String', 'description' => __( 'Phone number for hidden chat. Managers only.', 'flx-chat' ) ),
 			'mergeInto' => array( 'type' => 'Int', 'description' => __( 'Target chat to merge into. Managers only.', 'flx-chat' ) ),
+			'replyConnection' => array( 'type' => 'String', 'description' => __( 'Account replies go from. Empty string: automatic (the account the person last wrote to).', 'flx-chat' ) ),
 		),
 		'output'      => array(
 			'chat' => array( 'type' => 'FlxChat', 'description' => __( 'The chat.', 'flx-chat' ) ),
@@ -1296,6 +1306,9 @@ flx_gql_mutation(
 			}
 			if ( isset( $input['mergeInto'] ) ) {
 				$params['merge_into'] = $input['mergeInto'];
+			}
+			if ( isset( $input['replyConnection'] ) ) {
+				$params['reply_conn'] = $input['replyConnection'];
 			}
 			return flxc_gql_chat_payload( FLXC_Chat_Service::update( flxc_gql_req( flx_gql_arr( $params ) ) ) );
 		},

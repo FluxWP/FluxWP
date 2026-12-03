@@ -1625,3 +1625,55 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 	.flxa-ntc-pop { top: calc(46px + 6px); left: 8px; right: 8px; width: auto; max-height: calc(100vh - 46px - 96px - env(safe-area-inset-bottom)); }
 	.flxa-ntc-act > span { display: none; }
 }
+
+/* ───────────────────────── 1.17.0: telefonda alttan pencere ─────────────────────────
+   Ekranlardaki açılır menüler (⋯, role="menu", <details> menüleri) ve bildirim penceresi telefonda ekranın altından
+   tam genişlik açılır (Select'in alttan penceresi gibi); dar ekranda kenardan taşıp kesilmez. Flux App içinde sayfanın
+   altındaki uygulama çubuğu (--flxapp-bottom) ve iPhone ana çubuğu kadar yukarıda durur. Menü düz kalsın istenirse
+   menüye .flxa-nosheet sınıfı verilir. */
+@media screen and (max-width: 782px) {
+	:root { --flxa-sheet-bottom: calc(var(--flxapp-bottom, 0px) + env(safe-area-inset-bottom, 0px)); }
+	html body .flxa-ntc-pop,
+	html body #wpbody [role=menu]:not(.flxa-nosheet):not([aria-orientation=horizontal]):not([role=menu] [role=menu]),
+	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet):not([role=menu]) {
+		position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important;
+		width: auto !important; min-width: 0 !important; max-width: none !important; max-height: min(78vh, 640px) !important;
+		margin: 0 !important; transform: none !important; inset-inline: 0 !important;
+		box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+		padding: 18px 10px calc(12px + var(--flxa-sheet-bottom)) !important;
+		z-index: 100120 !important; border: 0 !important; border-radius: 18px 18px 0 0 !important;
+		background: var(--flxa-surface, var(--flux-surface, #fff)) !important; color: var(--flxa-text, var(--flux-text, inherit));
+		box-shadow: 0 0 0 100vmax rgba(15, 23, 42, .38), 0 -8px 30px rgba(0, 0, 0, .18) !important;
+		animation: flxa-sheet-up .22s cubic-bezier(.2, .8, .2, 1);
+	}
+	html body #wpbody [role=menu]:not(.flxa-nosheet):not([aria-orientation=horizontal]):not([role=menu] [role=menu])::before,
+	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet):not([role=menu])::before {
+		content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--flxa-border, rgba(0, 0, 0, .18));
+	}
+	/* Bildirim penceresinin başlığı tutamağın altında. */
+	html body .flxa-ntc-pop { padding: 0 0 var(--flxa-sheet-bottom) !important; max-height: min(82vh, 720px) !important; }
+	/* Menü öğeleri parmakla dokunulacak boyda, tam satır. */
+	html body #wpbody [role=menu]:not(.flxa-nosheet):not([aria-orientation=horizontal]) :is([role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]),
+	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet) > :is(a, button, form > button, [role=button]),
+	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet) > form :is(button, input[type=submit]) {
+		display: flex !important; align-items: center; gap: 10px; width: 100% !important; min-height: 46px !important; height: auto !important;
+		box-sizing: border-box; padding: 10px 14px !important; margin: 0 !important; border: 0 !important; border-radius: 12px !important;
+		background: transparent; box-shadow: none !important; font-size: 15px !important; line-height: 1.35 !important; text-align: start; justify-content: flex-start;
+		white-space: normal !important; text-decoration: none !important;
+	}
+	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet) > form { display: block; margin: 0 !important; }
+	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet) > hr { margin: 6px 8px !important; }
+	body.flxa-sheet-open { overflow: hidden; }
+}
+@keyframes flxa-sheet-up { from { transform: translateY(24px); opacity: .5; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html body .flxa-ntc-pop, html body #wpbody [role=menu], html body #wpbody details[open] > * { animation: none !important; } }
+@media screen and (max-width: 782px) {
+	/* Ortak aranabilir seçicinin (Select) alttan penceresi uygulamanın alt çubuğunun üstünde. */
+	html body .flx-sel-pop.is-sheet { padding-bottom: var(--flxa-sheet-bottom) !important; }
+	/* Ortak liste çubuğunda (ListBar) başlıklı arama kutusu: modüllerin "input[type=search]{flex:1 1 100%}" kuralı
+	   sütun düzeninde kutuyu çok uzun yapıyordu (Bağışlar, Bağışçılar, Düzenli bağışlar). */
+	html body .flxa-list__field > input[type=search] { flex: none !important; height: auto; }
+	/* Sekme satırları yatay kayar; kaydırma çubuğu yer kaplamasın. */
+	html body .flx-tabs { scrollbar-width: none; }
+	html body .flx-tabs::-webkit-scrollbar { display: none; }
+}

@@ -97,6 +97,22 @@ function flxc_send( $chat, array $args ) {
 		return new WP_Error( 'flxc_blocked', __( 'This contact is blocklisted; no messages are sent. Remove them from the blocklist to write again.', 'flx-chat' ), array( 'status' => 403 ) );
 	}
 
+	// 1.88.0: reply account. A disconnected, archived or deleted account is not tried; the pinned / last / default
+	// connected account sends instead (same number, one chat).
+	$send_conn = function_exists( 'flxc_chat_reply_conn' ) ? flxc_chat_reply_conn( $chat ) : (string) $chat['conn'];
+	if ( is_wp_error( $send_conn ) ) {
+		if ( $args['retry_id'] ) {
+			flxc_update_message( (int) $args['retry_id'], array( 'status' => 'failed', 'error' => mb_substr( $send_conn->get_error_message(), 0, 500 ) ) );
+		}
+		return $send_conn;
+	}
+	if ( $send_conn !== (string) $chat['conn'] ) {
+		if ( function_exists( 'flxc_chat_set_conn' ) ) {
+			flxc_chat_set_conn( $chat, $send_conn );
+		}
+		$chat['conn'] = $send_conn;
+	}
+
 	$quoted_row = $args['quoted_id'] ? flxc_get_message( $args['quoted_id'] ) : null;
 	if ( $quoted_row && ( (int) $quoted_row['chat_id'] !== (int) $chat['id'] || '' === $quoted_row['wa_id'] ) ) {
 		$quoted_row = null;
@@ -123,7 +139,7 @@ function flxc_send( $chat, array $args ) {
 
 	if ( $args['retry_id'] ) {
 		$id = (int) $args['retry_id'];
-		flxc_update_message( $id, array( 'status' => 'pending', 'error' => '' ) );
+		flxc_update_message( $id, array( 'status' => 'pending', 'error' => '', 'conn' => $chat['conn'] ) );
 	} else {
 		$id = flxc_insert_message(
 			array(
@@ -192,6 +208,10 @@ function flxc_send( $chat, array $args ) {
 				: __( 'This contact writes from a hidden WhatsApp number (@lid) and Evolution API could not send to this address. Update the Evolution API server to 2.3 or later; if the contact\'s real number arrives, the plugin sends there.', 'flx-chat' );
 		}
 		flxc_update_message( $id, array( 'status' => 'failed', 'error' => mb_substr( $err, 0, 500 ) ) );
+		if ( 404 === (int) ( $r['code'] ?? 0 ) && ! flxc_is_virtual_conn( $chat['conn'] ) ) {
+			// 1.88.0: the instance is gone; the next reply goes from another connected account instead of trying again.
+			flxc_set_connection_state( $chat['conn'], 'close' );
+		}
 	}
 	return flxc_get_message( $id );
 }
