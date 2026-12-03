@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.10.7
+- Tarayıcı bildirimi ayar penceresi Flux Admin'in bildirim zilindeki dişliden de açılır (`window.flxappNotifySettings`); Flux Admin açıkken üst çubuktaki ayrı "Bildirimler" düğmesi gizlenir.
+
 ## 0.10.6
 - Yönetim ekranları için dil katalogları güncellendi.
 

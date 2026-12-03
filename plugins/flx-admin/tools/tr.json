@@ -364,5 +364,11 @@
  "The photo could not be uploaded.": "Fotoğraf yüklenemedi.",
  "The photo is larger than 5 MB.": "Fotoğraf 5 MB'tan büyük.",
  "Use a JPG, PNG, GIF or WebP image.": "JPG, PNG, GIF veya WebP kullanın.",
- "You are not allowed to do this.": "Bu işlem için yetkiniz yok."
+ "You are not allowed to do this.": "Bu işlem için yetkiniz yok.",
+ "Notifications": "Bildirimler",
+ "Open on a page": "Sayfada aç",
+ "Open on page": "Sayfada aç",
+ "Notification settings": "Bildirim ayarları",
+ "No notifications right now.": "Şu an bildirim yok.",
+ "Warnings and messages of the site and its plugins. They also open from the bell at the top right.": "Sitenin ve eklentilerin uyarıları ile mesajları. Sağ üstteki zilden de açılır."
 }

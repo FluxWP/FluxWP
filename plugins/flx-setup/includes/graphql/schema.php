@@ -521,7 +521,7 @@ flx_gql_type(
 				'args'        => array(
 					'search' => array( 'type' => 'String', 'description' => __( 'Count only the rows that match this text.', 'flx-setup' ) ),
 				),
-				'resolve'     => static fn( $o, array $args ): array => FLXK_Packages_Service::tab_counts( flx_gql_str( $args['search'] ?? '' ) ),
+				'resolve'     => static fn( $o, array $args ): array => FLXU_Updater::offline( static fn(): array => FLXK_Packages_Service::tab_counts( flx_gql_str( $args['search'] ?? '' ) ) ),
 			),
 			'updateCount'      => array( 'type' => 'Int!', 'description' => __( 'Updates the "Update all" button installs (FluxWP and others, not WordPress core).', 'flx-setup' ) ),
 			'autoCheck'        => array( 'type' => 'Boolean!', 'description' => __( 'The screen should check for updates by itself now (the last check is not recent).', 'flx-setup' ) ),
@@ -838,18 +838,22 @@ flx_gql_query(
 		'description' => __( 'Connection state, tab counts and strips of the Packages screen.', 'flx-setup' ),
 		'type'        => 'FlxSetupOverview!',
 		'cap'         => 'update_plugins',
+		// Reads what the site already knows (no update server request): the screen opens filled at once and its
+		// own check (flxSetupCheck, when autoCheck says the last one is old) refreshes it in the background.
 		'resolve'     => static function (): array {
 			flxk_gql_engine();
 			$retention_url = admin_url( 'admin.php?page=flx-backup' );
-			return array(
-				'connection'          => FLXK_Packages_Service::connection(),
-				'updateCount'         => FLXK_Packages_Service::update_count(),
-				'autoCheck'           => FLXK_Packages_Service::should_auto_check(),
-				'failingSources'      => FLXK_Packages_Service::failing_sources(),
-				'backup'              => FLXK_Packages_Service::backup_state(),
-				'backupUrl'           => $retention_url,
-				'wordpressUpdatesUrl' => admin_url( 'update-core.php' ),
-				'canManageSources'    => current_user_can( 'manage_options' ),
+			return FLXU_Updater::offline(
+				static fn(): array => array(
+					'connection'          => FLXK_Packages_Service::connection(),
+					'updateCount'         => FLXK_Packages_Service::update_count(),
+					'autoCheck'           => FLXK_Packages_Service::should_auto_check(),
+					'failingSources'      => FLXK_Packages_Service::failing_sources(),
+					'backup'              => FLXK_Packages_Service::backup_state(),
+					'backupUrl'           => $retention_url,
+					'wordpressUpdatesUrl' => admin_url( 'update-core.php' ),
+					'canManageSources'    => current_user_can( 'manage_options' ),
+				)
 			);
 		},
 	)
@@ -870,10 +874,13 @@ flx_gql_query(
 		),
 		'resolve'     => static function ( $root, array $args ): array {
 			flxk_gql_engine();
-			$rows = FLXK_Packages_Service::rows(
-				flx_gql_str( $args['tab'] ?? 'all', 'all' ),
-				flx_gql_str( $args['search'] ?? '' ),
-				! empty( $args['onlyUpdates'] )
+			// Cached data only, like flxSetupOverview: the update check is its own mutation.
+			$rows = FLXU_Updater::offline(
+				static fn(): array => FLXK_Packages_Service::rows(
+					flx_gql_str( $args['tab'] ?? 'all', 'all' ),
+					flx_gql_str( $args['search'] ?? '' ),
+					! empty( $args['onlyUpdates'] )
+				)
 			);
 			return flx_gql_paginate(
 				FLXK_Val::arr( $args ),
