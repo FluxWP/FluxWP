@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.8.3
+- Türkçede Director rolünün adı "Yönetici" yerine "Müdür": Roller tablosunda hem bu rol hem WordPress yöneticisi (Administrator) "Yönetici" görünüyordu. Rol anahtarı (`flx_yonetici`), yetkileri ve atanmış kullanıcılar değişmedi. Eksik Türkçe metin tamamlandı.
+
 ## 1.8.2
 - Çağrı Merkezi yetkilerine "Asistanda kurumunun tüm kayıtlarını sorgular ve raporlar" (`flxc_staff_org_data`, Flux Chat 1.74.0) eklendi; verilmezse personel yalnız kendi kayıtlarını görür.
 

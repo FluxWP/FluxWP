@@ -26,7 +26,7 @@ msgid "You are not allowed to do this."
 msgstr "Bu işlem için yetkiniz yok."
 
 msgid "Director"
-msgstr "Yönetici"
+msgstr "Müdür"
 
 msgid "Has every permission on this page: all donations, certificate and task management, reports. Unlike the WordPress administrator, can't install plugins or change site settings."
 msgstr "Bu sayfadaki her yetkiye sahip: tüm bağışlar, sertifika ve görev yönetimi, raporlar. WordPress yöneticisi gibi eklenti kurup site ayarlarını değiştiremez."
@@ -111,6 +111,9 @@ msgstr "WhatsApp sohbetlerini kullanır"
 
 msgid "Uses staff tools in the WhatsApp assistant according to their role (if their number is on their profile)"
 msgstr "WhatsApp asistanında rolüne göre personel araçlarını kullanır (numarası profilde kayıtlıysa)"
+
+msgid "In the WhatsApp assistant, queries and reports the records of everyone in their organization (not only their own)"
+msgstr "WhatsApp asistanında kurumunun tüm kayıtlarını sorgular ve raporlar (yalnız kendininkileri değil)"
 
 msgid "Manages the Call Center (AI assistant, settings)"
 msgstr "Çağrı Merkezini yönetir (AI asistan, ayarlar)"
@@ -359,7 +362,7 @@ msgid "Organization name."
 msgstr "Kurum adı."
 
 msgid "A FluxWP role: Director, Manager, Staff or a role added from the panel."
-msgstr "FluxWP rolü: Yönetici, İdareci, Personel ya da panelden eklenen rol."
+msgstr "FluxWP rolü: Müdür, İdareci, Personel ya da panelden eklenen rol."
 
 msgid "Role key, e.g. flx_personel."
 msgstr "Rol anahtarı, ör. flx_personel."
@@ -534,6 +537,3 @@ msgstr "Kişilerin bağlanabileceği bir kurum ekler (kurumları veren pakette t
 
 msgid "The organization (the existing one when the name is already there)."
 msgstr "Kurum (aynı ad varsa mevcut kurum)."
-
-msgid "In the WhatsApp assistant, queries and reports the records of everyone in their organization (not only their own)"
-msgstr "WhatsApp asistanında kurumundaki herkesin kayıtlarını sorgular ve raporlar (yalnız kendisininkini değil)"
