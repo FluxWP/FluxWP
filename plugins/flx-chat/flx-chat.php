@@ -74,6 +74,7 @@ require_once FLXC_DIR . 'includes/staff-query.php';
 require_once FLXC_DIR . 'includes/staff-bulk.php';
 require_once FLXC_DIR . 'includes/staff-pool.php';
 require_once FLXC_DIR . 'includes/staff-actions.php'; // 1.81.0: iptal, ödeme/nakit, taksit, düzeltme, devir, yeniden gönder
+require_once FLXC_DIR . 'includes/staff-tool-groups.php'; // 1.84.0: personel araç grupları (gerekince açılır, token azalır)
 require_once FLXC_DIR . 'includes/staff-guard.php'; // 1.84.0: numara denetimi, günlük yeni numara sınırı, AI bütçesinde personel önceliği
 require_once FLXC_DIR . 'includes/sync-gap.php'; // 1.84.0: kaçan webhook mesajları için kısa eşitleme
 require_once FLXC_DIR . 'includes/bot-groups.php'; // 1.81.0: asistan seçilen WhatsApp gruplarında (personel, yetki düzeyi)
