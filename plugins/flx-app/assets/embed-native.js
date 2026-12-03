@@ -12,6 +12,8 @@
  *   hidden and asked natively; the chosen button is clicked on the page. Windows with fields, lists or images
  *   stay on the page.
  * - A menu of a React screen (role="menu" with menu items, e.g. a file's ⋯ menu) opens as the app's action sheet.
+ * - flx-app 0.9.6: a ⋯ menu built on <details> (classic pages: Flux Mail connections, …) and a role="menu" without
+ *   menuitem roles open as the action sheet too; their links and buttons are the items.
  */
 ( function ( w, d ) {
 	'use strict';
@@ -175,11 +177,71 @@
 		return true;
 	}
 	/* role="menu": the app's action sheet; the chosen item is clicked, a sub menu is asked again. */
+	function usable( b ) {
+		return b.offsetParent !== null && ! b.disabled && 'true' !== b.getAttribute( 'aria-disabled' ) && ! b.closest( '[hidden],template' ) && str( b.textContent, 60 );
+	}
 	function items( menu ) {
-		return [].slice.call( menu.querySelectorAll( '[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio]' ) ).filter( function ( b ) {
-			return b.offsetParent !== null && ! b.disabled && 'true' !== b.getAttribute( 'aria-disabled' ) && str( b.textContent, 60 );
+		var list = [].slice.call( menu.querySelectorAll( '[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio]' ) ).filter( usable );
+		if ( list.length ) {
+			return list;
+		}
+		// No menu roles: the links and buttons of the menu (not those of a window or template kept inside it).
+		return [].slice.call( menu.querySelectorAll( 'a[href],button,[role=button]' ) ).filter( function ( b ) {
+			return usable( b ) && ! b.closest( '[role=dialog],dialog' ) && 'reset' !== b.type;
 		} );
 	}
+	/* A <details> ⋯ menu: the panel next to the summary, when it holds only actions (no fields to fill in). */
+	function detailsMenu( det ) {
+		var panel = null;
+		[].forEach.call( det.children, function ( c ) {
+			if ( ! panel && 'SUMMARY' !== c.tagName ) {
+				panel = c;
+			}
+		} );
+		if ( ! panel || det.hasAttribute( 'data-flxapp-web' ) || panel.querySelector( 'input:not([type=hidden]),select,textarea,[contenteditable]' ) ) {
+			return null;
+		}
+		var looks = /menu|more|drop|pop|actions/i.test( ( det.className || '' ) + ' ' + ( panel.className || '' ) ) || 'menu' === panel.getAttribute( 'role' );
+		return looks ? panel : null;
+	}
+	d.addEventListener(
+		'toggle',
+		function ( e ) {
+			var det = e.target;
+			if ( ! det || 'DETAILS' !== det.tagName || ! det.open || det.flxappAsking ) {
+				return;
+			}
+			var panel = detailsMenu( det );
+			if ( ! panel ) {
+				return;
+			}
+			var list = items( panel );
+			if ( ! list.length || list.length > 20 ) {
+				return;
+			}
+			det.flxappAsking = true;
+			var prev = panel.style.visibility;
+			panel.style.visibility = 'hidden';
+			var sum = det.querySelector( 'summary' );
+			ask( {
+				kind: 'menu',
+				title: str( ( sum && ( sum.getAttribute( 'aria-label' ) || '' ) ) || '', 120 ),
+				message: '',
+				buttons: list.map( function ( b ) {
+					return { label: str( b.textContent, 40 ), danger: /danger|delete|destructive/i.test( b.className ) || DANGER.test( str( b.textContent ) ) };
+				} )
+			} ).then( function ( r ) {
+				var b = list[ 'number' === typeof r.index ? r.index : -1 ];
+				if ( b && d.contains( b ) ) {
+					b.click();
+				}
+				det.open = false;
+				panel.style.visibility = prev;
+				det.flxappAsking = false;
+			} );
+		},
+		true
+	);
 	function closeMenu( menu ) {
 		var t = menu.querySelector( 'button,[role=menuitem]' ) || menu;
 		t.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Escape', bubbles: true } ) );

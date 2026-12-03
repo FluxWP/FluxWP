@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 1.17.0
+- Telefonda açılır menüler (⋯ menüleri, ekranların menüleri) ve bildirim penceresi ekranın altından tam genişlik açılır; dar ekranda kenardan taşıp kesilmez. Dışına dokununca ya da bir seçenek seçilince kapanır.
+- Flux App içinde alttan pencereler ve aranabilir seçici uygulamanın alt çubuğunun üstünde durur.
+- Kayan sekme satırlarında seçili sekme ortalanır (ör. Ayarlar sekmesi yarım görünmüyor); sekme satırında kaydırma çubuğu gizli.
+- Bağışlar, Bağışçılar ve Düzenli bağışlar listesinde telefonda çok uzun görünen arama kutusu düzeldi (ortak liste çubuğu).
+
 ## 1.16.1
 - **Yeni bildirim zilin altında kısa süre görünür** (Ahmet): sayfaya girince okunmamış yeni bildirimler (en çok 3, fazlası "+N bildirim daha") zilin altında 7 saniye kalır; üzerine gelince süre durur, alttaki çubuk kalan süreyi gösterir. Karta basınca zil penceresi açılır. Her bildirim yalnız bir kez gösterilir; rozet okunana kadar sayıyı tutar. Başarı mesajları bu kartlara girmez (toast olarak kalır).
 

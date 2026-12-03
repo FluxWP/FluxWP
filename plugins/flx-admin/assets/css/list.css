@@ -53,6 +53,8 @@
 	color: var(--yl-muted);
 }
 .flxa-list__field > input[type=search] {
+	/* 1.17.0: column flex inside the label: a module rule like "input[type=search]{flex:1 1 100%}" made the box very tall on phones */
+	flex: none !important;
 	width: 100%;
 	font-size: 13px;
 	color: var(--yl-text);

@@ -1,22 +1,27 @@
 // Webview fallback (plan §9): one-time SSO address from flx-app, "FLXApp/" user agent (flx-app hides
 // the admin bar, side menu and footer), navigation capture and the bridge whitelist from the runtime.
+// 1.0.4: the page ends above the tab bar (not under it): the site's fixed and sticky bottom parts (save
+// bars, the AI button, bottom sheets) then sit right above the tab bar instead of behind it.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Platform, View } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
 import { useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
-import { DEMO_SITE, WebSessionManager, classifyNavigation, dialogAnswer, embedUserAgent, parseBridgeMessage, useAccount, useApi, useBootstrap, useConfig, useMe, useRenderer, useResolveEnv } from '@fluxwp/runtime';
+import { DEMO_SITE, WebSessionManager, classifyNavigation, dialogAnswer, embedUserAgent, parseBridgeMessage, useAccount, useApi, useBootstrap, useConfig, useMe, useRenderer, useResolveEnv, useShellModel } from '@fluxwp/runtime';
 import { GlassButton } from '@/ui/Glass';
 import { brand } from '@/brand';
 import { APP_VERSION } from '@/platform';
 import { EmptyState, Skeleton, Text } from '@/ui/primitives';
 import { demoAdminHtml } from './demo-admin';
 import { nativeDialog } from './nativeDialog';
-import { ChromeFrame, useChrome } from '@/shell/chrome';
+import { ChromeFrame, TABBAR_HEIGHT, useChrome } from '@/shell/chrome';
 
 export function WebScreen({ path, title, note }: { path: string; title?: string; note?: string }) {
   const chrome = useChrome();
+  const tabs = useShellModel().tabs.length > 0;
+  /** Bottom edge of the page: above the overlaid tab bar (iOS), or the home indicator when there are no tabs. */
+  const bottom = chrome.bottom ? chrome.bottom + (tabs ? TABBAR_HEIGHT : 0) : 0;
   const { t } = useTranslation();
   const { theme, rt } = useUnistyles();
   const account = useAccount();
@@ -86,11 +91,10 @@ export function WebScreen({ path, title, note }: { path: string; title?: string;
   if (failed) return <EmptyState icon="alert" title={t('mobile.web.error')} body={reason || undefined} action={{ label: t('mobile.web.reload'), onPress: () => (retried.current = false, void load()) }} />;
   if (!src) return <Skeleton variant="page" rows={4} />;
   return (
-    <ChromeFrame style={styles.screen} bottom={false}>
+    <ChromeFrame style={styles.screen} bottom={bottom}>
       {note || demo ? <Text variant="caption" style={styles.note}>{demo ? t('mobile.web.demo') : note}</Text> : null}
       <WebView
         ref={ref}
-        contentInset={chrome.bottom ? { top: 0, bottom: chrome.bottom } : undefined}
         automaticallyAdjustContentInsets={false}
         source={'html' in src ? { html: src.html, baseUrl: account.siteUrl } : { uri: src.url }}
         userAgent={ua}
