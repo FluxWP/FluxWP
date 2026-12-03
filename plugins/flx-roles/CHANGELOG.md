@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.9.1
+- Roller tablosunda kilitli "Yönetim paneline girer" anahtarlarının üstünde WordPress'in onay işareti görünüyordu (bozuk görünüm); artık düz anahtar (Ahmet).
+
 ## 1.9.0
 - **Tek kullanıcı ekranı** (Ahmet): WordPress'in Kullanıcılar listesinin yerine Flux'un kendi tablosu (Kullanıcılar › Tüm kullanıcılar). Sitedeki **tüm** WordPress kullanıcıları görünür; WordPress'ten, WooCommerce'ten ya da başka yerden eklenen kullanıcı da hemen listede. Rol süzgeci (sayılarıyla), arama (ad, e-posta, kullanıcı adı, numara), kurum süzgeci, sıralanabilir sütunlar, sayfalama.
 - **Sütun seçimi**: Kullanıcı adı, E-posta, WhatsApp numarası, Rol, Kurum, IBAN, Kayıt tarihi, Referans linki (kopyala). Seçim tarayıcıda hatırlanır. Telefonda satırlar kart olur.
