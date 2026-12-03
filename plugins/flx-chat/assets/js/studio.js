@@ -116,6 +116,12 @@
 		}
 	}
 	function banner() {
+		var cl = D.cloud || {};
+		if (cl.message && (cl.state === 'empty' || (!D.ready && (cl.state === 'off' || cl.state === 'unreachable')))) {
+			var cb = h('div', { class: 'flxbs-note is-warn' }, cl.message);
+			if (cl.state === 'empty' && cl.buy_url) cb.appendChild(h('span', {}, ' ', h('a', { href: cl.buy_url, target: '_blank', rel: 'noopener', text: t('Kredi al') })));
+			return cb;
+		}
 		if (!D.ready) return h('div', { class: 'flxbs-note is-warn' }, t('Yapay zekâ anahtarı ya da modeli girilmemiş.'), ' ', h('a', { href: B.settingsUrl + '&tab=ai', text: t('Ayarlar') }));
 		if (!D.enabled) return h('div', { class: 'flxbs-note is-warn' }, t('Asistan kapalı; gelen mesajlara cevap vermiyor.') + (D.problem ? ' ' + D.problem : ''), ' ', h('a', { href: B.settingsUrl + '&tab=ai', text: t('Ayarlar') }));
 		if (D.testOnly) return h('div', { class: 'flxbs-note' }, t('Test modu açık: asistan yalnız test numaralarına cevap veriyor.'), ' ', h('a', { href: B.settingsUrl + '&tab=ai', text: t('Ayarlar') }));

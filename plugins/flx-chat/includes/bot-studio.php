@@ -698,6 +698,7 @@ function flxc_rest_bot_studio() {
 		'templates' => flxc_bot_templates_preview(),
 		'chats'     => flxc_bot_chats_list(),
 		'ready'     => flxc_ai_ready(),
+		'cloud'     => function_exists( 'flxai_cloud_state' ) ? flxai_cloud_state() : array( 'state' => 'none', 'message' => '', 'buy_url' => '' ),
 		'enabled'   => flxc_bot_enabled(),
 		'problem'   => flxc_ai_types_problem(),
 		'testOnly'  => (bool) flxc_setting( 'bot_test_only' ),
