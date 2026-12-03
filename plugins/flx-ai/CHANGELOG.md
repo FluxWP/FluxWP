@@ -1,9 +1,9 @@
 # Flux AI — Değişiklikler
 
 ## 0.38.4
-- Prompt caching now works for OpenRouter and Flux Cloud too (before, only a direct Anthropic key cached). Claude models: the fixed system part marked for caching becomes a `cache_control` breakpoint (tools + fixed instructions) and the request carries top-level automatic caching, so the history is read from the cache in tool loops too. 1h mode sends `ttl: 1h`. Gemini models get the content breakpoint only (5 minutes). Other models cache on their own. Settings › Cache (off / 5m / 1h) applies to all.
-- A `session` option (or `chat_id`) becomes a hashed OpenRouter `session_id`, so one conversation stays on one provider and hits its cache.
-- Flux Cloud forwards these from Flux Cloud 0.4.7 on.
+- Prompt önbelleği artık OpenRouter ve Flux Cloud'da da çalışıyor (önceden yalnız doğrudan Anthropic anahtarında). Claude modellerinde önbellek işaretli sabit sistem parçası `cache_control` kırılma noktası olur (araçlar + sabit talimat), istek ayrıca üstte otomatik önbellek taşır; araç turlarında geçmiş de önbellekten okunur. 1 saat modunda `ttl: 1h`. Gemini'de yalnız parça kırılma noktası (5 dk). Diğer modeller kendiliğinden önbellekler. Ayarlar › Önbellek (kapalı / 5 dk / 1 sa) hepsine uygulanır.
+- `session` seçeneği (ya da `chat_id`) özetlenmiş OpenRouter `session_id`'si olur; bir sohbet aynı sağlayıcıda kalır ve önbelleğe isabet eder.
+- Flux Cloud bunları 0.4.7'den itibaren iletir.
 
 ## 0.38.3
 - `flxai_cloud_state()` yeni durum `lost`: FluxWP hesabı bağlantısı koptu ve kendiliğinden dönmedi (Flux Setup 1.7.9+); ileti + `reconnect_url` ("FluxWP ile giriş" sayfası). AI isteği bu durumda "oturum yenilenemedi" yerine net "yeniden giriş yapın" hatası verir. Yeni `flxai_cloud_lost()`.
