@@ -1076,6 +1076,20 @@ function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) 
 	}
 	$role  = function_exists( 'flxc_bot_role' ) ? flxc_bot_role( $chat, $st_now ) : 'donor';
 	$tools = array_values( (array) apply_filters( 'flxc_bot_role_tools', $tools, $role, $chat, $st_now, 'flxc_bot_tool_def' ) );
+	// 1.89.2: hatırlatıcı araçları ve bölümü yalnız gerektiğinde (reminders.php flxc_rem_needed).
+	if ( function_exists( 'flxc_rem_needed' ) && flxc_rem_on() && empty( $ctx['only_tools'] ) && ! flxc_rem_needed( $messages, $chat, $st_now ) ) {
+		$tools = array_values(
+			array_filter(
+				$tools,
+				static function ( $t ) {
+					return 0 !== strpos( (string) ( $t['function']['name'] ?? '' ), 'reminder_' );
+				}
+			)
+		);
+		if ( 'system' === ( $messages[0]['role'] ?? '' ) && is_string( $messages[0]['content'] ?? null ) ) {
+			$messages[0]['content'] = preg_replace( '/## Hatırlatıcılar\n.*?(?=\n\n## |$)/su', flxc_rem_prompt_short(), $messages[0]['content'], 1 );
+		}
+	}
 	if ( ! empty( $ctx['only_tools'] ) ) {
 		// Hatırlatıcı turu: yalnız bilgi araçları (kayıt açan araçlar kişi cevap verince).
 		$only  = (array) $ctx['only_tools'];

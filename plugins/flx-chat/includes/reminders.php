@@ -369,7 +369,7 @@ function flxc_rem_tools( $f ) {
 	return array(
 		$f(
 			'reminder_set',
-			'Hatırlatıcıyı HEMEN kurar ya da var olanı günceller; onay sorma, özet gösterip bekleme. Kişi ileri bir tarihte bir şey yapacağını söyleyip hatırlatılmasını isterse ya da hatırlatma teklifini kabul ederse ("hatırlatırsınız", "olur", "haber verin") gün/saat sormadan çağır. Söylenmeyenler varsayılan: saat boş (varsayılan saat), "her ay" ve gün yoksa ayın 1\'i, tek seferlik ve tarih yoksa gelecek ayın 1\'i. "Önümüzdeki ay", "aralıkta", "haftaya" gibi tek bir zaman tek seferliktir (freq=once); yalnız kişi "her ay / her hafta / düzenli" derse tekrarlı kur. Kişi sonradan günü, saati ya da sıklığı değiştirirse aynı hatırlatıcıyı id ile yeniden çağır (yeni kayıt açma). Kişi "her ay benden bir fidan iste" gibi bir bağış hatırlatıcısı isterse type_id/option/quantity de ver.',
+			'Hatırlatıcıyı HEMEN kurar ya da (id ile) günceller; onay, gün ya da saat sorma (Hatırlatıcılar bölümündeki kurala göre). Söylenmeyenler varsayılan: saat boş, gün ayın 1\'i, tarihsiz tek seferlikte gelecek ayın 1\'i. Tek bir zaman freq=once; tekrarlı yalnız kişi "her ay / her hafta / düzenli" derse. Değişiklikte aynı id ile yeniden çağır. Bağış hatırlatıcısıysa type_id/option/quantity de ver.',
 			array(
 				'id'        => array( 'type' => 'integer', 'description' => 'Var olan hatırlatıcıyı güncellemek için (Hatırlatıcılar listesindeki # no)' ),
 				'title'     => array( 'type' => 'string', 'description' => 'Kısa ad (kişiye "siz" diye hitap etmeden, ör. "Baba adına fidan bağışı")' ),
@@ -388,7 +388,7 @@ function flxc_rem_tools( $f ) {
 		$f( 'reminder_list', 'Kişinin etkin hatırlatıcılarını listeler.' ),
 		$f(
 			'reminder_cancel',
-			'Hatırlatıcıyı HEMEN durdurur; onay sorma. Kişi hatırlatıcıyı istemediğini herhangi bir kısa ya da gündelik sözle söylerse çağır: "kapat", "kapat istemiyorum", "istemiyorum", "iptal", "sil", "durdur", "vazgeçtim", "gerek yok", "hatırlatmayın", "yazmayın". Az önce kurduğun hatırlatıcıdan sonra gelen bu sözler o hatırlatıcı içindir. id verilmezse kişinin tek / en son kurulan hatırlatıcısı durdurulur.',
+			'Hatırlatıcıyı HEMEN durdurur; onay sorma. Kişi istemediğini herhangi bir kısa sözle söylerse ("kapat", "istemiyorum", "iptal", "vazgeçtim", "gerek yok") çağır. id verilmezse tek / en son kurulan durdurulur.',
 			array( 'id' => array( 'type' => 'integer', 'description' => 'Hatırlatıcılar listesindeki # no; boşsa en son kurulan' ) )
 		),
 	);
@@ -499,6 +499,36 @@ function flxc_rem_prompt( $chat, array $state ) {
 		$out[] = '- #' . (int) $r['id'] . ' ' . $r['title'] . ' · ' . flxc_rem_when( $r );
 	}
 	return implode( "\n", $out );
+}
+
+/**
+ * 1.89.2 (Ahmet, token): hatırlatıcı araçları ve uzun "## Hatırlatıcılar" bölümü yalnız gerektiğinde modele gider
+ * (her istekte ~2k token). Gerekir: kişinin etkin hatırlatıcısı var ya da son mesajlarda ileri bir zaman / hatırlatma
+ * sözü geçiyor (asistanın teklifi dahil, "olur" cevabı da yakalanır). Kapatmak için `flxc_rem_lazy` false.
+ *
+ * @param array $messages Model mesajları (ilki sistem).
+ */
+function flxc_rem_needed( array $messages, $chat, array $state ) {
+	if ( ! apply_filters( 'flxc_rem_lazy', true, $chat ) ) {
+		return true;
+	}
+	$list = empty( $chat['id'] ) ? (array) ( $state['rems'] ?? array() ) : flxc_rem_for_chat( (int) $chat['id'] );
+	if ( $list ) {
+		return true;
+	}
+	$text = '';
+	foreach ( array_slice( $messages, -4 ) as $m ) {
+		if ( 'system' !== ( $m['role'] ?? '' ) && is_string( $m['content'] ?? null ) ) {
+			$text .= ' ' . mb_substr( $m['content'], -1500 );
+		}
+	}
+	$re = '/hat[ıi]rlat|haber ver|önümüzdeki|onumuzdeki|haftaya|gelecek (?:ay|hafta)|seneye|maaş|maas|bayram|ay ?ba[şs][ıi]|her (?:ay|hafta|yıl|gün)|ayın \d|sonra (?:yapar|bağış|ararım|yazarım)|daha sonra|remind|next (?:month|week|year)|later|every (?:month|week|year)|atgādin|напомн/iu';
+	return (bool) preg_match( $re, $text );
+}
+
+/** Hatırlatıcı gerekmeyen turda uzun bölümün yerine giden kısa satır. */
+function flxc_rem_prompt_short() {
+	return "## Hatırlatıcılar\n- Kişi ileri bir tarihte bağış yapacağını ya da bir şey isteyeceğini söylerse baskı yapmadan tek cümleyle hatırlatmayı teklif et (hatırlatıcı araçları o zaman açılır).";
 }
 
 /* ---------- Zamanı gelince ---------- */

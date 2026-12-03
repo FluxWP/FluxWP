@@ -12,6 +12,7 @@
 - Assistant: a bare contact card before anyone is named ("1 kurban" → card → "nafile") is the "on behalf of" person, and also the payer when the chat has no full name yet. The assistant calls set_order with the card's name and number and the summary and confirmation go out, without "whose name?" (benchmark b10).
 - Double reply fixed: a message that arrived while the assistant waited after a contact card was read in the same turn but answered again in a second turn ("Sorry, I didn't quite understand…"). The turn now marks every message it saw as answered.
 - Writing rule: no self-correction in the reply ("… ah, I mean …"), one question, the same question is not repeated in a second message.
+- Tokens: reminder tools and the long "Reminders" section go to the model only when needed: the person has an active reminder, or the last messages mention a later time or a reminder ("next month", "remind me", payday, holiday; the assistant's own offer counts too). Otherwise one short line remains (about 2k tokens less per request). `flxc_rem_lazy` false turns this off. reminder_set / reminder_cancel descriptions no longer repeat the section's rules.
 
 ## 1.89.1
 - Benchmark cost estimate: uses only the last 3 results of each scenario (old runs with a longer prompt no longer inflate it) and the real/uncached cost ratio of earlier runs with the same model, so prompt caching and the provider's real price are counted.
