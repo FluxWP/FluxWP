@@ -1717,3 +1717,16 @@ html:not(.flx-screen-full):not(.flxg-lock):not(.flxsm-lock):not(.flxst-lock) bod
 	box-sizing: border-box; width: auto; max-width: var(--flx-page-max, 1440px) !important; margin-left: auto !important; margin-right: auto !important;
 }
 html:not(.flx-screen-full) body.flxa #wpbody-content > .wrap > :is(.flx-page, .flux-root, [id$="-app"]):not(.flx-page--full) { max-width: 100% !important; margin-inline: 0 !important; }
+
+/* 1.18.2: liste ve form satırlarındaki düğmeler (Uygula, Filtrele, Ara, Kaydet) yanındaki alanlarla aynı yükseklikte
+   (--flux-control-h) ve aralarında nefes alacak boşluk; WordPress'in kendi liste ekranlarında 34 px düğme 40 px
+   alanın yanında 6 px ile yapışık duruyordu. */
+html body.flxa #wpbody-content .wrap :is(.tablenav, .search-box, .form-table, p.submit, .flxa-list) :is(.button:not(.button-small):not(.button-link):not(.button-hero), button.button, input[type=submit], input[type=button]) {
+	box-sizing: border-box; height: var(--flux-control-h, 40px) !important; min-height: var(--flux-control-h, 40px) !important;
+	padding-block: 0 !important; line-height: calc(var(--flux-control-h, 40px) - 2px) !important; vertical-align: middle;
+}
+html body.flxa #wpbody-content .wrap .tablenav .actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-right: 14px; }
+html body.flxa #wpbody-content .wrap .tablenav .actions > :is(select, input, button, .button, label + select) { margin: 0 !important; float: none; }
+html body.flxa #wpbody-content .wrap .tablenav .actions > label.screen-reader-text { position: absolute; }
+html body.flxa #wpbody-content .wrap .search-box { display: inline-flex; align-items: center; gap: 10px; }
+html body.flxa #wpbody-content .wrap .search-box > :is(input, .button) { margin: 0 !important; }
