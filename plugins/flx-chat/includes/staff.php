@@ -678,7 +678,7 @@ function flxc_staff_tool( $name, array $a, $chat, array &$state, array &$ctx, $s
 		case 'staff_payment_link':
 			return flxc_staff_payment_link( $id, $a, $chat, $ctx, $sandbox );
 		case 'staff_proxy_taken':
-			return flxc_staff_proxy_taken( $id, $a, $chat, $state, $sandbox, $save );
+			return flxc_staff_proxy_taken( $id, $a, $chat, $state, $ctx, $sandbox, $save );
 		case 'staff_send_certificate':
 			return flxc_staff_send_certificate( $id, $a, $state, $ctx, $sandbox, $save );
 		case 'staff_my_donations':
@@ -775,6 +775,48 @@ function flxc_staff_dup_error( array $id, $key, array $a, array $state, array $c
 	return '';
 }
 
+/**
+ * 1.85.0 (Ahmet: "mükerrer kayıt olmasın, modelden bağımsız"): sohbet durumundan bağımsız, veritabanından. Bu personelin
+ * son 30 dakikada aynı bağışçıya (numara) açtığı ödenmemiş aynı tür kayıt varsa yenisi açılmaz. Geçen yol yalnız
+ * personelin onayladığı özette görünen "ayrı kayıt" ya da "#N yerine" (ikisi de imzalı).
+ *
+ * @return string hata ya da ''
+ */
+function flxc_staff_dup_db( array $id, array $o, $phone, array $a ) {
+	if ( ! empty( $a['separate'] ) || ! empty( $a['replaces'] ) || strlen( (string) $phone ) < 10 || ! function_exists( 'flxb_table' ) || ! function_exists( 'flxb_now' ) ) {
+		return '';
+	}
+	global $wpdb;
+	$since = gmdate( 'Y-m-d H:i:s', strtotime( flxb_now() . ' UTC' ) - (int) apply_filters( 'flxc_staff_dup_window', 30 * MINUTE_IN_SECONDS ) );
+	$did   = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			'SELECT x.id FROM ' . flxb_table( 'donations' ) . ' x JOIN ' . flxb_table( 'donors' ) . " d ON d.id = x.donor_id WHERE x.ref_user_id = %d AND x.type_id = %d AND x.status = 'pending' AND x.created_at >= %s AND d.phone LIKE %s ORDER BY x.id DESC LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL
+			(int) $id['user_id'],
+			(int) ( $o['type'] ?? 0 ),
+			$since,
+			'%' . $wpdb->esc_like( substr( (string) $phone, -10 ) )
+		)
+	);
+	if ( ! $did ) {
+		return '';
+	}
+	return sprintf( 'Bu bağışçıya az önce aynı türde ödenmemiş #%1$d açıldı; mükerrer kayıt açılmaz. Personel onu düzeltiyorsa replaces=%1$d ile, gerçekten ikinci ayrı bir bağışsa separate=true ile YENİ özet hazırla (confirmed=false) ve personelden onay al.', $did );
+}
+
+/** 1.85.0: özetin altına "ayrı kayıt" / "#N iptal edilip yerine açılır" satırı (personel neyi onayladığını görür). */
+function flxc_staff_summary_flags( array &$ctx, array $a ) {
+	$add = array();
+	if ( ! empty( $a['replaces'] ) ) {
+		/* translators: %d: donation id */
+		$add[] = '⚠️ ' . sprintf( __( 'Donation #%d will be cancelled and this one opened instead.', 'flx-chat' ), (int) $a['replaces'] );
+	} elseif ( ! empty( $a['separate'] ) ) {
+		$add[] = '⚠️ ' . __( 'This is opened as a separate, additional donation for the same donor.', 'flx-chat' );
+	}
+	if ( $add && isset( $ctx['summary_idx'] ) && isset( $ctx['after'][ $ctx['summary_idx'] ] ) && is_string( $ctx['after'][ $ctx['summary_idx'] ] ) ) {
+		$ctx['after'][ $ctx['summary_idx'] ] .= "\n\n" . implode( "\n", $add );
+	}
+}
+
 /** replaces: yeni kayıt açıldıktan sonra eski ödenmemiş kaydı iptal eder. */
 function flxc_staff_cancel_replaced( array $id, $old, $new, $chat, array &$state, $sandbox ) {
 	if ( $sandbox ) {
@@ -862,7 +904,7 @@ function flxc_staff_turn_tok( array &$ctx ) {
 }
 
 /** Kaydı belirleyen her şeyin imzası: tür, seçenek, adet, tutar, isimler, dualar, referanslar, ödeyen, ödeme planı. */
-function flxc_staff_order_sig( array $o, $donor, $phone, $plan, $target ) {
+function flxc_staff_order_sig( array $o, $donor, $phone, $plan, $target, array $a = array() ) {
 	$benef = array();
 	foreach ( (array) ( $o['benef'] ?? array() ) as $b ) {
 		$benef[] = array( mb_strtolower( (string) ( $b['name'] ?? '' ) ), (int) ( $b['count'] ?? 1 ), (string) ( $b['dua_key'] ?? '' ), ! empty( $b['numbered'] ) );
@@ -887,6 +929,9 @@ function flxc_staff_order_sig( array $o, $donor, $phone, $plan, $target ) {
 				flxc_normalize_phone( (string) $phone ),
 				is_array( $plan ) ? array( (string) $plan['method'], (int) $plan['installments'], (array) ( $plan['dues'] ?? array() ) ) : array(),
 				flxc_bot_target_date( (string) $target ),
+				// 1.85.0: "ayrı kayıt" ve "#N yerine" de özette gösterilir ve imzaya girer; model onayda ekleyemez.
+				! empty( $a['separate'] ),
+				(int) ( $a['replaces'] ?? 0 ),
 			)
 		)
 	);
@@ -917,8 +962,8 @@ function flxc_staff_confirm_gate( array $o, $donor, array $a, $chat, array $stat
 	if ( (string) ( $g['by'] ?? '' ) !== flxc_staff_actor( $state, $chat ) ) {
 		return 'Bu özeti grupta başka bir personel istedi; onayı yalnız o verebilir. Bu kişi için özeti yeniden hazırla.';
 	}
-	if ( flxc_staff_order_sig( $o, $donor, (string) ( $a['donor_phone'] ?? '' ), is_wp_error( $plan ) ? null : $plan, (string) ( $a['target_date'] ?? '' ) ) !== (string) $g['sig'] ) {
-		return 'Onaylanmak istenen kayıt personele gösterilen özetle aynı değil (adet, tutar, isim, numara, dua ya da ödeme farklı). Güncel özet şimdi gönderildi; personelden bu özet için yeniden onay al.';
+	if ( flxc_staff_order_sig( $o, $donor, (string) ( $a['donor_phone'] ?? '' ), is_wp_error( $plan ) ? null : $plan, (string) ( $a['target_date'] ?? '' ), $a ) !== (string) $g['sig'] ) {
+		return 'Onaylanmak istenen kayıt personele gösterilen özetle aynı değil (adet, tutar, isim, numara, dua, ödeme, ayrı kayıt ya da düzeltilen kayıt farklı). Güncel özet şimdi gönderildi; personelden bu özet için yeniden onay al.';
 	}
 	return '';
 }
@@ -979,6 +1024,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 					'target_date' => flxc_bot_target_date( (string) ( $a['target_date'] ?? '' ) ),
 				);
 				flxc_bot_queue_order_summary( $ctx, $preview, $sum_state );
+				flxc_staff_summary_flags( $ctx, $a );
 				// 1.73.0: edit_dua bu önizlemeyi yeni duayla yeniden üretir.
 				$keep                   = '' !== trim( (string) ( $a['dua_text'] ?? '' ) ) ? (string) $a['dua_text'] : '';
 				$state['staff_preview'] = array_diff_key( $a, array( 'confirmed' => 1 ) ) + array(
@@ -990,7 +1036,7 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 				unset( $state['staff_preview']['dua_text'] );
 				// 1.81.0: onay kapısı. Gösterilen özetin imzası; confirmed=true ancak bu özet, sonraki bir personel mesajıyla.
 				$state['staff_gate'] = array(
-					'sig' => flxc_staff_order_sig( $preview, $donor, (string) ( $a['donor_phone'] ?? '' ), $plan, (string) ( $a['target_date'] ?? '' ) ),
+					'sig' => flxc_staff_order_sig( $preview, $donor, (string) ( $a['donor_phone'] ?? '' ), $plan, (string) ( $a['target_date'] ?? '' ), $a ),
 					'at'  => time(),
 					'tok' => flxc_staff_turn_tok( $ctx ),
 					'in'  => ! $sandbox && ! empty( $chat['id'] ) ? flxc_bot_last_in_id( (int) $chat['id'] ) : 0,
@@ -1057,8 +1103,15 @@ function flxc_staff_create_donation( array $id, array $a, $chat, array &$state, 
 	$what   = $o['title'] . ' · ' . number_format_i18n( $o['qty'] ) . ( '' !== $o['unit'] ? ' ' . $o['unit'] : '' );
 	$key    = '' !== $phone ? $phone : mb_strtolower( $donor );
 	$dup    = flxc_staff_dup_error( $id, $key, $a, $state, $ctx, $sandbox );
+	if ( '' === $dup && ! $sandbox ) {
+		$dup = flxc_staff_dup_db( $id, $o, $phone, $a );
+	}
 	if ( '' !== $dup ) {
 		return array( 'ok' => false, 'error' => $dup );
+	}
+	// 1.85.0: aynı personel aynı bağışçıya aynı anda (ör. grup + birebir) iki kayıt açamaz. Kilit bırakılmaz, süresi dolar.
+	if ( ! $sandbox && ! flxc_lock_acquire( 'sc_' . md5( (int) $id['user_id'] . '|' . $key ), 20 ) ) {
+		return array( 'ok' => false, 'error' => 'Bu bağışçıya az önce bir kayıt açılıyordu; bekleyip personelin kayıtlarına (staff_my_donations) bak, mükerrer açma.' );
 	}
 	$remember = function ( $did ) use ( $id, $key, $what, $replaces, $chat, &$state, &$ctx, $sandbox ) {
 		$ctx['staff_made'][]   = (int) $did;
@@ -1685,14 +1738,21 @@ function flxc_staff_proxy_ask( array $o ) {
 }
 
 /** 1.58.0: personel "vekâleti aldım": vekâletsiz açılmış (referansı bu personel olan) bağışa vekâlet kaydı. */
-function flxc_staff_proxy_taken( array $id, array $a, $chat, array &$state, $sandbox, $save ) {
+function flxc_staff_proxy_taken( array $id, array $a, $chat, array &$state, array &$ctx, $sandbox, $save ) {
 	$did = (int) ( $a['donation'] ?? 0 );
 	if ( $sandbox ) {
 		foreach ( (array) ( $state['tdons'] ?? array() ) as $i => $td ) {
 			if ( (int) $td['id'] === $did && ! empty( $td['proxy_missing'] ) ) {
 				if ( empty( $a['confirmed'] ) ) {
+					flxc_staff_gate_put( $state, $ctx, $chat, $sandbox, 'proxy', (string) $did );
+					$save( $state );
 					return array( 'ok' => true, 'donation' => $did, 'what' => $td['title'], 'note' => 'Personele bağışı yazıp vekâleti aldığını onaylat; onaylarsa confirmed=true.' );
 				}
+				$err = flxc_staff_gate_check( $state, $ctx, $chat, $sandbox, 'proxy', (string) $did );
+				if ( '' !== $err ) {
+					return array( 'ok' => false, 'error' => $err );
+				}
+				unset( $state['staff_gates']['proxy'] );
 				$state['tdons'][ $i ]['proxy_missing'] = false;
 				$save( $state );
 				return array( 'ok' => true, 'donation' => $did, 'note' => 'Vekâlet kaydedildi. Personele kısa sonuç yaz.' );
@@ -1709,8 +1769,17 @@ function flxc_staff_proxy_taken( array $id, array $a, $chat, array &$state, $san
 	}
 	$donor = class_exists( 'FLXB_Donors' ) && ! empty( $d['donor_id'] ) ? FLXB_Donors::get( (int) $d['donor_id'] ) : null;
 	if ( empty( $a['confirmed'] ) ) {
+		flxc_staff_gate_put( $state, $ctx, $chat, $sandbox, 'proxy', (string) $did );
+		$save( $state );
 		return array( 'ok' => true, 'donation' => $did, 'donor' => $donor ? (string) $donor['name'] : '', 'amount' => flxc_money( (float) $d['amount'], (string) $d['currency'] ), 'note' => 'Personele bağışı ve bağışçıyı yazıp vekâleti aldığını onaylat; onaylarsa confirmed=true.' );
 	}
+	// 1.85.0: onay sunucuda (özet başka turda gösterildi, sonra personelden yeni mesaj geldi, grupta aynı kişi).
+	$err = flxc_staff_gate_check( $state, $ctx, $chat, $sandbox, 'proxy', (string) $did );
+	if ( '' !== $err ) {
+		return array( 'ok' => false, 'error' => $err );
+	}
+	unset( $state['staff_gates']['proxy'] );
+	$save( $state );
 	$r = flxb_proxy_consent_add( $did, array( 'source' => 'staff', 'staff' => (int) $id['user_id'], 'how' => sanitize_text_field( (string) ( $a['how'] ?? '' ) ) ) );
 	if ( is_wp_error( $r ) ) {
 		return array( 'ok' => false, 'error' => $r->get_error_message() );
