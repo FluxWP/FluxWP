@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.81.0
+- **Kendi numarana yazıp asistanı test et** (Ahmet): Flux Mail'deki WhatsApp bağlantısında **"Kendi numaramıza yazılanlara cevap ver (test)"** kutusu (varsayılan KAPALI). Açıkken WhatsApp'ta "Kendinize mesaj"a yazdığın (fromMe, remoteJid = hattın kendi numarası) mesaj gelen mesaj gibi işlenir: asistan, kayıt ve diğer akışlar tek telefonla denenir. Asistanın kendi mesajına attığın 👍/👎 tepkisi de onay/vazgeç sayılır.
+- **Döngü koruması**: asistanın/panelin gönderdiği mesajın yankısı gelen sayılmaz: bekleyen giden mesajla ve kayıtlı wa_id ile eşleşme, son 10 dakikada aynı sohbete giden aynı metin elenir; son çare sohbet başına dakikada en çok 10 mesaj (`flxc_self_chat_rate`). Geçmiş içe aktarımı etkilenmez.
+- Hattın numarası webhook'taki `sender` alanından, yoksa Flux Mail hat durumundan alınır. API: `flxc_conn_self_chat( $conn )`, `flxc_conn_own_phone( $conn )`, filtreler `flxc_conn_self_chat`, `flxc_conn_own_phone`.
+
 ## 1.80.1
 - **Bağlantıyı test et gerçek sağlayıcıyı gösterir** (Ahmet): OpenWA ya da GOWA seçiliyken "Evolution API sürümü 2.3.0" yazmaz; "Sağlayıcı: OpenWA (Flux köprüsü 0.5.0)" yazar. Flux köprüleri için köprünün son webhook teslimi de görünür ("... teslim etti" ya da "gönderemedi: HTTP 403"), böylece "Henüz webhook gelmedi" gerçekten olay olmadığından mı yoksa teslim edilemediğinden mi bellidir.
 - Kanal kartında bağlantı adının yanında tür rozeti (OpenWA, GOWA, Evolution API…), Flux Mail Bağlantılar listesindeki gibi.

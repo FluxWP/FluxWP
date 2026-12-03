@@ -1966,5 +1966,7 @@ return array(
   'Scan QR' => 'QR tara',
   'Server and account' => 'Sunucu ve hesap',
   'Connection saved. Scan the QR to finish.' => 'Bağlantı kaydedildi. Bitirmek için QR\'ı tarayın.',
+  'Off by default. When on, messages you write to your own number (WhatsApp "Message yourself") are handled like incoming messages, so you can try the assistant, registration and other flows with one phone. The assistant never answers its own replies. Turn it off on a live number.' => 'Varsayılan kapalı. Açıkken kendi numaranıza yazdığınız mesajlar (WhatsApp\'ta "Kendinize mesaj") gelen mesaj gibi işlenir; asistanı, kaydı ve diğer akışları tek telefonla deneyebilirsiniz. Asistan kendi cevabına cevap vermez. Canlı numarada kapalı bırakın.',
+  'Reply to messages written to my own number (test)' => 'Kendi numaramıza yazılanlara cevap ver (test)',
  ),
 );
