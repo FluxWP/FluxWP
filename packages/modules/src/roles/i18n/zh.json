@@ -24,7 +24,6 @@
  "%s: reset to defaults": "%s:重置为默认值",
  "For every permission of every role, see <a href=\"%s\">Admin theme › Permissions</a>.": "对于每个角色的每个权限,请参阅<a href=\"%s\">管理主题 › 权限</a>。",
  "New role": "新角色",
- "For example Volunteer or Accounting. Starts with admin panel access only.": "例如志愿者或会计。仅从管理面板访问开始。",
  "Role name": "角色名称",
  "Add role": "添加角色",
  "WhatsApp number": "WhatsApp 号码",

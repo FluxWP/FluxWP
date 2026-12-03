@@ -24,7 +24,6 @@
  "%s: reset to defaults": "%s: デフォルトにリセット",
  "For every permission of every role, see <a href=\"%s\">Admin theme › Permissions</a>.": "すべてのロールのすべての権限については、<a href=\"%s\">管理テーマ › 権限</a>を参照してください。",
  "New role": "新しい役割",
- "For example Volunteer or Accounting. Starts with admin panel access only.": "たとえば、ボランティアや会計などです。管理パネルへのアクセスのみで開始します。",
  "Role name": "役割名",
  "Add role": "役割の追加",
  "WhatsApp number": "WhatsApp番号",

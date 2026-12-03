@@ -2,7 +2,8 @@
 /**
  * Roller ve yetki kataloğu.
  *
- * Roller: flx_personel (Personel) ve flx_idareci (İdareci). Kurulumda bir kez varsayılan yetkilerle eklenir;
+ * Roller: flx_yonetici (Müdür), flx_idareci (İdareci), flx_mesul (Faaliyet Mesulü), flx_muhasebe (Muhasebe),
+ * flx_personel (Personel) ve flx_is_ortagi (İş Ortağı; 1.9.0). Kurulumda bir kez varsayılan yetkilerle eklenir;
  * sonra yetkiler Kullanıcılar › Roller ve erişim sayfasından değiştirilir (gerçek WordPress yetkisi, add_cap/remove_cap).
  *
  * Yetkileri uygulayan paketin kendisidir. Flux Roles yalnız rolü ve yetki adını verir; yeni yetkiler
@@ -15,6 +16,9 @@ defined( 'ABSPATH' ) || exit;
 const FLXR_ROLE_STAFF   = 'flx_personel';
 const FLXR_ROLE_MANAGER = 'flx_idareci';
 const FLXR_ROLE_ADMIN   = 'flx_yonetici';
+const FLXR_ROLE_LEAD    = 'flx_mesul';
+const FLXR_ROLE_ACCOUNT = 'flx_muhasebe';
+const FLXR_ROLE_PARTNER = 'flx_is_ortagi';
 const FLXR_CAP_REF      = 'flx_referans';
 
 /** Hazır roller (öncelik sırasıyla: yetkisi en geniş olan önce). */
@@ -30,10 +34,25 @@ function flxr_builtin_roles() {
 			'label' => __( 'Manager', 'flx-roles' ),
 			'desc'  => __( 'Everything Staff can do, plus the donation and certificate dashboards (overall totals) and reports, and sets report schedules.', 'flx-roles' ),
 		),
+		FLXR_ROLE_LEAD    => array(
+			'name'  => 'Activity Lead',
+			'label' => __( 'Activity Lead', 'flx-roles' ),
+			'desc'  => __( 'Runs the donation process (Qurban etc.): everything Staff can do, plus the process board (approve, send to the service location, files), the donation dashboard and overall reports; in the WhatsApp assistant can cancel or hand over records of their organization.', 'flx-roles' ),
+		),
+		FLXR_ROLE_ACCOUNT => array(
+			'name'  => 'Accounting',
+			'label' => __( 'Accounting', 'flx-roles' ),
+			'desc'  => __( 'Follows the money: sees all donations and donors, the donation dashboard and overall reports, and gets periodic reports. Doesn\'t open donations or refer anyone.', 'flx-roles' ),
+		),
 		FLXR_ROLE_STAFF   => array(
 			'name'  => 'Staff',
 			'label' => __( 'Staff', 'flx-roles' ),
 			'desc'  => __( 'Regular user in Tasks, creates certificates, opens donations on behalf of others, sees the donations, donors and certificates they referred.', 'flx-roles' ),
+		),
+		FLXR_ROLE_PARTNER => array(
+			'name'  => 'Business Partner',
+			'label' => __( 'Business Partner', 'flx-roles' ),
+			'desc'  => __( 'Someone from a partner organization or service location (Donations › Partners). Signs in and sees only what is shared with them; set their organization on the Users screen.', 'flx-roles' ),
 		),
 	);
 }
@@ -154,6 +173,7 @@ function flxr_catalog() {
 				'flxb_create_ref' => array( 'label' => __( 'Creates donations on behalf of others, with themselves as referrer (from the panel or the WhatsApp assistant)', 'flx-roles' ), 'new' => true ),
 				'flxb_ref_notify' => array( 'label' => __( 'Gets notified when a donation they referred is paid or cancelled', 'flx-roles' ), 'new' => true ),
 				'flxb_dashboard' => array( 'label' => __( 'Sees the donation dashboard (overall totals)', 'flx-roles' ), 'new' => true ),
+				'flxb_track'     => array( 'label' => __( 'Runs the process board (approve, send to the service location, upload and send files)', 'flx-roles' ), 'new' => true ),
 				'flx_bagis_view' => array( 'label' => __( 'Sees all donations and donors', 'flx-roles' ), 'warn' => true ),
 			),
 		),
@@ -207,6 +227,12 @@ function flxr_default_caps( $role ) {
 	}
 	if ( FLXR_ROLE_MANAGER === $role ) {
 		return array_merge( $staff, array( 'flxs_dashboard', 'flxb_dashboard', 'flx_reports_view', 'flx_reports_manage' ) );
+	}
+	if ( FLXR_ROLE_LEAD === $role ) {
+		return array_merge( $staff, array( 'flxb_track', 'flxb_dashboard', 'flxc_staff_org_data', 'flx_reports_view' ) );
+	}
+	if ( FLXR_ROLE_ACCOUNT === $role ) {
+		return array( 'read', 'flxb_dashboard', 'flx_bagis_view', 'flxc_staff_tools', 'flxc_staff_org_data', 'flx_reports_receive', 'flx_reports_view' );
 	}
 	if ( FLXR_ROLE_STAFF === $role ) {
 		return $staff;
@@ -272,6 +298,13 @@ function flxr_install() {
 				$wp_roles->role_names[ $key ]         = flxr_builtin_roles()[ $key ]['name'];
 				update_option( $wp_roles->role_key, $wp_roles->roles );
 			}
+		}
+	}
+	// 1.9.0: Activity Lead, Accounting and Business Partner roles are added above; the Director gets the new process board permission once.
+	if ( $prev && $prev < 5 ) {
+		$a = get_role( FLXR_ROLE_ADMIN );
+		if ( $a ) {
+			$a->add_cap( 'flxb_track' );
 		}
 	}
 	$admin = get_role( 'administrator' );

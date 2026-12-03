@@ -283,7 +283,7 @@ flx_gql_type(
 flx_gql_type(
 	'FlxRole',
 	array(
-		'description' => __( 'A FluxWP role: Director, Manager, Staff or a role added from the panel.', 'flx-roles' ),
+		'description' => __( 'A FluxWP role: a built-in one (Director, Manager, Activity Lead, Accounting, Staff, Business Partner) or a role added from the panel.', 'flx-roles' ),
 		'fields'      => array(
 			'key'          => array(
 				'type'        => 'String!',

@@ -342,7 +342,7 @@ function NewRole({ t, busy, onAdd }: { t: Translate; busy: boolean; onAdd: (name
   return (
     <div className="flxr-card flxr-role flxr-newrole">
       <h2>{t('New role')}</h2>
-      <p>{t('For example Volunteer or Accounting. Starts with admin panel access only.')}</p>
+      <p>{t('For example Volunteer or Driver. Starts with admin panel access only.')}</p>
       <form
         className="flxr-add"
         onSubmit={(e) => {

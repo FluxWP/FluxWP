@@ -28,7 +28,7 @@
  "For every permission of every role, see <a href=\"%s\">Admin theme › Permissions</a>.": "Tüm rollerin tüm yetkileri için <a href=\"%s\">Yönetim teması › Yetkiler</a>.",
  "Cancel": "Vazgeç",
  "New role": "Yeni rol",
- "For example Volunteer or Accounting. Starts with admin panel access only.": "Örneğin Gönüllü ya da Muhasebe. Yalnız panele girme yetkisiyle başlar.",
+ "For example Volunteer or Driver. Starts with admin panel access only.": "Örneğin Gönüllü ya da Şoför. Yalnız panele girme yetkisiyle başlar.",
  "Role name": "Rol adı",
  "Add role": "Rol ekle",
  "Saved.": "Kaydedildi.",

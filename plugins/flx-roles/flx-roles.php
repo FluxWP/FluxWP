@@ -23,7 +23,7 @@ if ( defined( 'FLXR_VERSION' ) ) {
 }
 
 define( 'FLXR_VERSION', '1.9.0' );
-define( 'FLXR_DB_VERSION', 4 );
+define( 'FLXR_DB_VERSION', 5 );
 define( 'FLXR_FILE', __FILE__ );
 define( 'FLXR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXR_URL', plugin_dir_url( __FILE__ ) );

@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * A FluxWP role: built-in (Director, Manager, Staff) or added from the panel.
+ * A FluxWP role: built-in (Director, Manager, Activity Lead, Accounting, Staff, Business Partner) or added from the panel.
  */
 final class FLXR_Role {
 

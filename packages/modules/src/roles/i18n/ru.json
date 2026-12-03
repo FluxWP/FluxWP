@@ -24,7 +24,6 @@
  "%s: reset to defaults": "%s: сброс к настройкам по умолчанию.",
  "For every permission of every role, see <a href=\"%s\">Admin theme › Permissions</a>.": "Для каждого разрешения каждой роли см.<a href=\"%s\">Тема администратора › Разрешения</a>.",
  "New role": "Новая роль",
- "For example Volunteer or Accounting. Starts with admin panel access only.": "Например, волонтер или бухгалтер. Запускается только с доступом к панели администратора.",
  "Role name": "Имя роли",
  "Add role": "Добавить роль",
  "WhatsApp number": "номер WhatsApp",

@@ -24,7 +24,6 @@
  "%s: reset to defaults": "%s: restablecer los valores predeterminados",
  "For every permission of every role, see <a href=\"%s\">Admin theme › Permissions</a>.": "Para conocer cada permiso de cada función, consulte<a href=\"%s\">Tema de administración › Permisos</a>.",
  "New role": "Nuevo rol",
- "For example Volunteer or Accounting. Starts with admin panel access only.": "Por ejemplo Voluntario o Contabilidad. Comienza solo con acceso al panel de administración.",
  "Role name": "Nombre del rol",
  "Add role": "Agregar rol",
  "WhatsApp number": "numero whatsap",

@@ -46,10 +46,28 @@ msgstr ""
 msgid "Everything Staff can do, plus the donation and certificate dashboards (overall totals) and reports, and sets report schedules."
 msgstr ""
 
+msgid "Activity Lead"
+msgstr ""
+
+msgid "Runs the donation process (Qurban etc.): everything Staff can do, plus the process board (approve, send to the service location, files), the donation dashboard and overall reports; in the WhatsApp assistant can cancel or hand over records of their organization."
+msgstr ""
+
+msgid "Accounting"
+msgstr ""
+
+msgid "Follows the money: sees all donations and donors, the donation dashboard and overall reports, and gets periodic reports. Doesn't open donations or refer anyone."
+msgstr ""
+
 msgid "Staff"
 msgstr ""
 
 msgid "Regular user in Tasks, creates certificates, opens donations on behalf of others, sees the donations, donors and certificates they referred."
+msgstr ""
+
+msgid "Business Partner"
+msgstr ""
+
+msgid "Someone from a partner organization or service location (Donations › Partners). Signs in and sees only what is shared with them; set their organization on the Users screen."
 msgstr ""
 
 msgid "Role added from the panel."
@@ -107,6 +125,9 @@ msgid "Gets notified when a donation they referred is paid or cancelled"
 msgstr ""
 
 msgid "Sees the donation dashboard (overall totals)"
+msgstr ""
+
+msgid "Runs the process board (approve, send to the service location, upload and send files)"
 msgstr ""
 
 msgid "Sees all donations and donors"
@@ -403,7 +424,7 @@ msgstr ""
 msgid "Organization name."
 msgstr ""
 
-msgid "A FluxWP role: Director, Manager, Staff or a role added from the panel."
+msgid "A FluxWP role: a built-in one (Director, Manager, Activity Lead, Accounting, Staff, Business Partner) or a role added from the panel."
 msgstr ""
 
 msgid "Role key, e.g. flx_personel."
