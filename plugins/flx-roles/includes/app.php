@@ -1,6 +1,6 @@
 <?php
 /**
- * Flux App: Roles and access is a native screen (the same React screen as wp-admin, @fluxwp/modules
+ * Flux App: Users and Roles are native screens (the same React screen as wp-admin, @fluxwp/modules
  * `flxr-roles`, data over GraphQL). App versions without the screen open the admin page instead.
  *
  * @package flx-roles
@@ -12,8 +12,18 @@ add_filter(
 	'flxapp_modules',
 	static function ( $m ) {
 		$m               = is_array( $m ) ? $m : array();
+		$m['flxr-users'] = array(
+			'title'   => __( 'Users', 'flx-roles' ),
+			'cap'     => 'manage_options',
+			'menu'    => 'flx-users',
+			'url'     => admin_url( 'users.php?page=flx-users' ),
+			'api'     => home_url( '/graphql' ),
+			'icon'    => 'users',
+			'version' => FLXR_VERSION,
+			'order'   => 79,
+		);
 		$m['flxr-roles'] = array(
-			'title'   => __( 'Roles and access', 'flx-roles' ),
+			'title'   => __( 'Roles', 'flx-roles' ),
 			'cap'     => 'manage_options',
 			'menu'    => 'flx-roles',
 			'url'     => admin_url( 'users.php?page=flx-roles' ),

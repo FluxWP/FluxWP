@@ -171,7 +171,153 @@ final class FLXR_Roles_Service {
 			$bank['iban'],
 			$bank['holder'],
 			user_can( $u, 'manage_options' ),
+			self::str( $u->user_login ),
+			self::str( $u->user_registered ),
+			'' !== $role ? $role : self::str( array_values( (array) $u->roles )[0] ?? '' ),
+			self::role_names( $u ),
+			self::delete_url( $u ),
+			get_current_user_id() === (int) $u->ID,
 		);
+	}
+
+	/**
+	 * Names of the user's WordPress roles, in the user's language.
+	 *
+	 * @return list<string>
+	 */
+	private static function role_names( WP_User $u ): array {
+		$names = wp_roles()->role_names;
+		$out   = array();
+		foreach ( (array) $u->roles as $r ) {
+			$r     = self::str( $r );
+			$out[] = in_array( $r, self::role_keys(), true ) ? self::role_label( $r ) : translate_user_role( self::str( $names[ $r ] ?? $r ) );
+		}
+		return $out;
+	}
+
+	/** WordPress "delete user" page (it asks what to do with the user's content); '' when not allowed. */
+	private static function delete_url( WP_User $u ): string {
+		if ( is_multisite() || get_current_user_id() === (int) $u->ID || ! current_user_can( 'delete_user', $u->ID ) ) {
+			return '';
+		}
+		return add_query_arg(
+			array(
+				'action'   => 'delete',
+				'user'     => (int) $u->ID,
+				'_wpnonce' => wp_create_nonce( 'bulk-users' ),
+			),
+			admin_url( 'users.php' )
+		);
+	}
+
+	/**
+	 * Every WordPress role for the Users screen: name, user count, FluxWP or not, whether the viewer may give it.
+	 * FluxWP roles first (priority order), then the others as WordPress lists them.
+	 *
+	 * @return list<FLXR_User_Role>
+	 */
+	public static function user_roles(): array {
+		if ( ! function_exists( 'get_editable_roles' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+		}
+		$counts   = count_users();
+		$avail    = $counts['avail_roles'];
+		$editable = array_map( 'strval', array_keys( (array) get_editable_roles() ) );
+		$flux     = self::role_keys();
+		$names    = (array) wp_roles()->role_names;
+		$keys     = array_values( array_unique( array_merge( array_values( array_intersect( $flux, array_map( 'strval', array_keys( $names ) ) ) ), array_map( 'strval', array_keys( $names ) ) ) ) );
+		$out      = array();
+		foreach ( $keys as $k ) {
+			$is_flux = in_array( $k, $flux, true );
+			$out[]   = new FLXR_User_Role(
+				$k,
+				$is_flux ? self::role_label( $k ) : translate_user_role( self::str( $names[ $k ] ?? $k ) ),
+				(int) ( $avail[ $k ] ?? 0 ),
+				$is_flux,
+				in_array( $k, $editable, true ),
+			);
+		}
+		return $out;
+	}
+
+	/** Every user on the site (Users screen total). */
+	public static function user_total(): int {
+		$c = count_users();
+		return $c['total_users'];
+	}
+
+	/**
+	 * Gives a user one role (Users screen and bulk change). A FluxWP role goes through add_member (other roles such as
+	 * Call Center agent stay); any other WordPress role replaces every role. Administrators and yourself are left alone.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function set_user_role( WP_User $u, string $role ) {
+		if ( ! function_exists( 'get_editable_roles' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+		}
+		if ( ! isset( get_editable_roles()[ $role ] ) ) {
+			return self::invalid( __( 'Choose a role.', 'flx-roles' ), 'role' );
+		}
+		if ( get_current_user_id() === (int) $u->ID ) {
+			return self::invalid( __( 'You can\'t change your own role.', 'flx-roles' ), 'role' );
+		}
+		if ( user_can( $u, 'manage_options' ) && 'administrator' !== $role ) {
+			return self::invalid( __( 'An administrator\'s role is changed on their profile.', 'flx-roles' ), 'role' );
+		}
+		if ( ! current_user_can( 'promote_user', $u->ID ) ) {
+			return self::invalid( __( 'You are not allowed to change this user\'s role.', 'flx-roles' ), 'role' );
+		}
+		if ( in_array( $role, (array) $u->roles, true ) && ( in_array( $role, self::role_keys(), true ) || 1 === count( (array) $u->roles ) ) ) {
+			return true;
+		}
+		if ( in_array( $role, self::role_keys(), true ) ) {
+			$r = self::add_member( $role, $u->user_login );
+			return $r instanceof WP_Error ? $r : true;
+		}
+		$u->set_role( $role );
+		self::changed();
+		return true;
+	}
+
+	/**
+	 * Bulk role change.
+	 *
+	 * @param list<int> $ids  User IDs.
+	 * @param string    $role Role key.
+	 * @return array{changed: int, skipped: list<string>}|WP_Error skipped: names of users left as they were.
+	 */
+	public static function set_users_role( array $ids, string $role ) {
+		if ( ! function_exists( 'get_editable_roles' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+		}
+		if ( ! isset( get_editable_roles()[ $role ] ) ) {
+			return self::invalid( __( 'Choose a role.', 'flx-roles' ), 'role' );
+		}
+		$changed = 0;
+		$skipped = array();
+		foreach ( array_slice( array_unique( array_map( 'intval', $ids ) ), 0, 500 ) as $id ) {
+			$u = $id > 0 ? get_userdata( $id ) : false;
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			$r = self::set_user_role( $u, $role );
+			if ( $r instanceof WP_Error ) {
+				$skipped[] = $u->display_name;
+			} else {
+				++$changed;
+			}
+		}
+		self::changed();
+		return array(
+			'changed' => $changed,
+			'skipped' => $skipped,
+		);
+	}
+
+	/** Users changed outside this screen (WordPress profile, user-new.php, WooCommerce …): drop cached lists. */
+	public static function users_changed(): void {
+		self::changed();
 	}
 
 	/* ------------------------------------------------------------------ people (1.8.0) */
@@ -181,16 +327,36 @@ final class FLXR_Roles_Service {
 	 *
 	 * @return array{items: list<FLXR_Member>, total: int}
 	 */
-	public static function people( string $search, int $org, string $role, int $offset, int $limit ): array {
-		$keys = self::role_keys();
-		$args = array(
-			'role__in'    => '' !== $role && in_array( $role, $keys, true ) ? array( $role ) : $keys,
-			'orderby'     => 'display_name',
-			'order'       => 'ASC',
+	public static function people( string $search, int $org, string $role, int $offset, int $limit, bool $all = false, string $orderby = 'name', string $order = 'ASC' ): array {
+		$keys  = self::role_keys();
+		$sorts = array(
+			'name'       => 'display_name',
+			'email'      => 'user_email',
+			'login'      => 'user_login',
+			'registered' => 'user_registered',
+		);
+		$args  = array(
+			'orderby'     => $sorts[ $orderby ] ?? 'display_name',
+			'order'       => 'DESC' === strtoupper( $order ) ? 'DESC' : 'ASC',
 			'number'      => max( 1, $limit ),
 			'offset'      => max( 0, $offset ),
 			'count_total' => true,
 		);
+		if ( $all ) {
+			// 1.9.0 Users screen: every WordPress user; the role filter takes any WordPress role.
+			if ( '' !== $role ) {
+				if ( ! isset( wp_roles()->role_names[ $role ] ) ) {
+					return array(
+						'items' => array(),
+						'total' => 0,
+					);
+				}
+				$args['role__in'] = array( $role );
+			}
+			$keys = array( '' ); // Not empty: the list never short-cuts below.
+		} else {
+			$args['role__in'] = '' !== $role && in_array( $role, $keys, true ) ? array( $role ) : $keys;
+		}
 		if ( ! $keys ) {
 			return array(
 				'items' => array(),
@@ -212,7 +378,7 @@ final class FLXR_Roles_Service {
 				);
 			} else {
 				$args['search']         = '*' . $search . '*';
-				$args['search_columns'] = array( 'display_name', 'user_email', 'user_login' );
+				$args['search_columns'] = array( 'display_name', 'user_email', 'user_login', 'user_nicename' );
 			}
 		}
 		if ( $org > 0 ) {
@@ -299,6 +465,7 @@ final class FLXR_Roles_Service {
 		$org   = max( 0, self::int( $in['org'] ?? 0 ) );
 		$iban  = flxr_iban_clean( self::str( $in['iban'] ?? '' ) );
 		$hold  = sanitize_text_field( self::str( $in['ibanHolder'] ?? '' ) );
+		$login = trim( self::str( $in['login'] ?? '' ) );
 		$u     = $id ? get_userdata( $id ) : null;
 		if ( $id && ! $u instanceof WP_User ) {
 			return self::not_found();
@@ -317,8 +484,21 @@ final class FLXR_Roles_Service {
 				return self::invalid( __( 'Another user has this e-mail address.', 'flx-roles' ), 'email' );
 			}
 		}
-		if ( ! $admin && ! in_array( $role, self::role_keys(), true ) ) {
+		if ( ! function_exists( 'get_editable_roles' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+		}
+		$self = $u instanceof WP_User && get_current_user_id() === (int) $u->ID;
+		// 1.9.0: any WordPress role the signed-in user may give (FluxWP roles and e.g. Subscriber, Customer).
+		if ( ! $admin && ! $self && ! isset( get_editable_roles()[ $role ] ) ) {
 			return self::invalid( __( 'Choose a role.', 'flx-roles' ), 'role' );
+		}
+		if ( ! $id && '' !== $login ) {
+			if ( ! validate_username( $login ) || sanitize_user( $login, true ) !== $login ) {
+				return self::invalid( __( 'The username may only contain letters, numbers and . _ - @', 'flx-roles' ), 'login' );
+			}
+			if ( username_exists( $login ) ) {
+				return self::invalid( __( 'This username is taken.', 'flx-roles' ), 'login' );
+			}
 		}
 		if ( $org && ! isset( flxr_orgs()[ $org ] ) ) {
 			return self::invalid( __( 'Unknown organization.', 'flx-roles' ), 'org' );
@@ -344,7 +524,7 @@ final class FLXR_Roles_Service {
 		if ( ! $id ) {
 			$id = wp_insert_user(
 				array(
-					'user_login'   => self::new_login( $email, $phone, $name ),
+					'user_login'   => '' !== $login ? $login : self::new_login( $email, $phone, $name ),
 					'user_pass'    => wp_generate_password( 24 ),
 					'user_email'   => $email,
 					'first_name'   => $first,
@@ -360,7 +540,13 @@ final class FLXR_Roles_Service {
 			if ( ! $u instanceof WP_User ) {
 				return self::not_found();
 			}
+			if ( ! empty( $in['notify'] ) && '' !== $email ) {
+				wp_new_user_notification( $id, null, 'user' ); // WordPress e-mail with a link to set the password.
+			}
 		} else {
+			if ( ! $u instanceof WP_User ) {
+				return self::not_found();
+			}
 			$r = wp_update_user(
 				array(
 					'ID'           => $id,
@@ -373,10 +559,10 @@ final class FLXR_Roles_Service {
 			if ( $r instanceof WP_Error ) {
 				return self::invalid( $r->get_error_message(), 'email' );
 			}
-			if ( ! $admin && flxr_user_role( $u ) !== $role ) {
-				$added = self::add_member( $role, $u->user_login );
-				if ( $added instanceof WP_Error ) {
-					return $added;
+			if ( ! $admin && ! $self ) {
+				$set = self::set_user_role( $u, $role );
+				if ( $set instanceof WP_Error ) {
+					return $set;
 				}
 			}
 		}

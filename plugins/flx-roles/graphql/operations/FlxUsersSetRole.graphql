@@ -1,0 +1,11 @@
+mutation FlxUsersSetRole($input: FlxUsersSetRoleInput!) {
+  flxUsersSetRole(input: $input) {
+    changed
+    skipped
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

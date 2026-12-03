@@ -1,38 +1,26 @@
-// Flux Roles › Roles and access. Same screen in wp-admin (wp-embed) and the FluxWP app; every read and
-// write goes through the Flux Roles GraphQL operations (plugins/flx-roles/graphql/operations).
-// It is the only admin page (no classic page): role cards, new role, the permission table, screen after
-// login, referral link lifetime, reset to defaults, people (WhatsApp number, referral link, add/remove).
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+// Flux Roles › Roles. Same screen in wp-admin (wp-embed) and the FluxWP app; every read and write goes through
+// the Flux Roles GraphQL operations (plugins/flx-roles/graphql/operations). No classic page: role cards (with a
+// link to their people on the Users screen), new role, the permission table, screen after login, referral link
+// lifetime, reset to defaults. People live on the Users screen (UsersScreen.tsx) since 1.9.0.
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import {
-  FlxRoleCreate,
-  FlxRoleDelete,
-  FlxRoleMemberAdd,
-  FlxRoleMemberRemove,
-  FlxRoleMembers,
-  FlxRoleReset,
-  FlxRolesSave,
-  FlxRolesScreen,
-} from '@fluxwp/graphql/operations';
-import type { FlxRoleMemberRowFragment, FlxRolesScreenQuery } from '@fluxwp/graphql/types';
+import { FlxRoleCreate, FlxRoleDelete, FlxRoleReset, FlxRolesSave, FlxRolesScreen } from '@fluxwp/graphql/operations';
+import type { FlxRolesScreenQuery } from '@fluxwp/graphql/types';
 import { Loading, Modal, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
-import { PeopleTab } from './People';
 import './roles.css';
 
 type Screen = FlxRolesScreenQuery;
 type Role = Screen['flxRoles'][number];
 type Notice = { kind: 'success' | 'error'; text: string };
 type Confirm = { text: string; action: string; run: () => void };
-type Tab = 'people' | 'roles';
-type PersonOpen = Parameters<typeof PeopleTab>[0]['open'];
 
-/** ?tab=roles opens the table; people first otherwise. */
-const startTab = (): Tab => (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tab') === 'roles' ? 'roles' : 'people');
+/** Role cards and the people query: no member list on this screen any more (Users screen). */
+const VARS = { members: 0 };
 
 interface Draft {
   caps: Record<string, Set<string>>;
@@ -62,13 +50,11 @@ function Roles() {
   const { t, tn } = useMemo(() => translator(i18n.language), [i18n.language]);
   const { scope } = useGraphQL();
   const qc = useQueryClient();
-  const q = useFlxQuery(FlxRolesScreen, {});
+  const q = useFlxQuery(FlxRolesScreen, VARS);
   const [draft, setDraft] = useState<Draft | null>(() => (q.data ? draftOf(q.data) : null));
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
-  const [tab, setTab] = useState<Tab>(startTab);
-  const [person, setPerson] = useState<PersonOpen>(null);
 
   useEffect(() => {
     if (q.data && !dirty) setDraft(draftOf(q.data));
@@ -89,7 +75,7 @@ function Roles() {
       const p = r.flxRolesSave;
       if (!p) return fail(null);
       if (p.errors.length) return setNotice({ kind: 'error', text: p.errors.map((e) => e.message).join(' ') });
-      qc.setQueryData<Screen>(flxQueryKey(scope, FlxRolesScreen, {}), (old) =>
+      qc.setQueryData<Screen>(flxQueryKey(scope, FlxRolesScreen, VARS), (old) =>
         old && { ...old, flxRoles: old.flxRoles.map((o) => ({ ...o, ...p.roles.find((n) => n.key === o.key) })), flxRolesConfig: p.config },
       );
       setDirty(false);
@@ -137,57 +123,14 @@ function Roles() {
     });
   };
 
-  const noticeBox = notice && (
-    <div className={'flxr-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-      <span>{notice.text}</span>
-      <button type="button" className="flxr-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-        ×
-      </button>
-    </div>
-  );
-  const goTab = (next: Tab) => {
-    setTab(next);
-    setNotice(null);
-    if (host.mode === 'wp' && typeof history !== 'undefined') {
-      const u = new URL(location.href);
-      if (next === 'roles') u.searchParams.set('tab', 'roles');
-      else u.searchParams.delete('tab');
-      history.replaceState(history.state, '', u.pathname + u.search);
-    }
-  };
-
   return (
-    <Screen<Tab>
+    <Screen
       className="flxr-app"
-      width={tab === 'people' ? 'wide' : 'md'}
+      width="md"
       icon={host.appIcon}
-      title={t('Roles and access')}
-      subtitle={
-        tab === 'people'
-          ? t('Staff and their organizations: WhatsApp number, role and own IBAN. Everyone here is a site user.')
-          : t("Turn on and off what each role can access. A disabled action disappears from the menu and can't be done even by URL. The WordPress Administrator sees everything.")
-      }
-      tabs={[
-        { id: 'people', label: t('People') },
-        { id: 'roles', label: t('Roles and permissions') },
-      ]}
-      tab={tab}
-      onTab={goTab}
-      tabsEnd={
-        tab === 'people' ? (
-          <button type="button" className="flxr-btn is-primary" onClick={() => setPerson('new')}>
-            + {t('New person')}
-          </button>
-        ) : null
-      }
+      title={t('Roles')}
+      subtitle={t("Turn on and off what each role can access. A disabled action disappears from the menu and can't be done even by URL. The WordPress Administrator sees everything.")}
     >
-      {tab === 'people' ? (
-        <>
-          {noticeBox}
-          <PeopleTab t={t} roles={roles.map((r) => ({ key: r.key, label: r.label }))} onNotice={setNotice} open={person} onOpen={setPerson} />
-        </>
-      ) : (
-      <>
       {notice && (
         <div className={'flxr-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
           <span>{notice.text}</span>
@@ -201,7 +144,14 @@ function Roles() {
         {roles.map((r) => (
           <div key={r.key} className="flxr-card flxr-role">
             <h2>
-              {r.label} <span className="flxr-count">{tn('%s person', '%s people', r.memberCount, r.memberCount.toLocaleString(i18n.language))}</span>
+              {r.label}{' '}
+              {host.mode === 'wp' ? (
+                <a className="flxr-count" href={(host.adminUrl ?? '/wp-admin/') + 'users.php?page=flx-users&role=' + encodeURIComponent(r.key)}>
+                  {tn('%s person', '%s people', r.memberCount, r.memberCount.toLocaleString(i18n.language))}
+                </a>
+              ) : (
+                <span className="flxr-count">{tn('%s person', '%s people', r.memberCount, r.memberCount.toLocaleString(i18n.language))}</span>
+              )}
             </h2>
             <p>{r.description}</p>
             {r.custom && (
@@ -339,16 +289,8 @@ function Roles() {
         </div>
       </form>
 
-      <h2 id="flxr-people" className="flxr-h2">
-        {t('People')}
-      </h2>
-      <div className="flxr-roles">
-        {roles.map((r) => (
-          <People key={r.key} role={r} t={t} onNotice={setNotice} onConfirm={setConfirm} onChanged={() => refresh(true)} />
-        ))}
-      </div>
       <p className="flxr-muted">
-        <Linked text={t('For a new person, first <a href="%s">create a user</a> and choose one of these roles.')} href={d.flxRolesConfig.newUserUrl} />
+        <Linked text={t('People and their roles are on the <a href="%s">Users</a> screen.')} href={(host.adminUrl ?? '/wp-admin/') + 'users.php?page=flx-users'} />
         {d.flxRolesConfig.permissionsUrl && (
           <>
             {' '}
@@ -377,8 +319,6 @@ function Roles() {
           </div>
         </Modal>
       )}
-      </>
-      )}
     </Screen>
   );
 }
@@ -402,7 +342,7 @@ function NewRole({ t, busy, onAdd }: { t: Translate; busy: boolean; onAdd: (name
   return (
     <div className="flxr-card flxr-role flxr-newrole">
       <h2>{t('New role')}</h2>
-      <p>{t('For example Volunteer or Accounting. Starts with admin panel access only.')}</p>
+      <p>{t('For example Volunteer or Driver. Starts with admin panel access only.')}</p>
       <form
         className="flxr-add"
         onSubmit={(e) => {
@@ -422,134 +362,5 @@ function NewRole({ t, busy, onAdd }: { t: Translate; busy: boolean; onAdd: (name
         </button>
       </form>
     </div>
-  );
-}
-
-function People({
-  role,
-  t,
-  onNotice,
-  onConfirm,
-  onChanged,
-}: {
-  role: Role;
-  t: Translate;
-  onNotice: (n: Notice) => void;
-  onConfirm: (c: Confirm) => void;
-  onChanged: () => void;
-}) {
-  const [who, setWho] = useState('');
-  const [more, setMore] = useState<{ nodes: FlxRoleMemberRowFragment[]; after: string | null; next: boolean } | null>(null);
-  const { client } = useGraphQL();
-  useEffect(() => setMore(null), [role.members]);
-  const nodes = [...role.members.nodes, ...(more?.nodes ?? [])];
-  const hasNext = more ? more.next : role.members.pageInfo.hasNextPage;
-  const after = more ? more.after : role.members.pageInfo.endCursor;
-  const [loading, setLoading] = useState(false);
-
-  const add = useFlxMutation(FlxRoleMemberAdd, {
-    onSuccess: (r) => {
-      const p = r.flxRoleMemberAdd;
-      if (!p) return onNotice({ kind: 'error', text: t('The action could not be completed.') });
-      if (p.errors.length) return onNotice({ kind: 'error', text: p.errors.map((e) => e.message).join(' ') });
-      setWho('');
-      onNotice({ kind: 'success', text: t('Person added to the role.') });
-      onChanged();
-    },
-    onError: (e) => onNotice({ kind: 'error', text: e.message || t('The action could not be completed.') }),
-  });
-  const drop = useFlxMutation(FlxRoleMemberRemove, {
-    onSuccess: (r) => {
-      if (r.flxRoleMemberRemove?.errors.length !== 0) return onNotice({ kind: 'error', text: t('The action could not be completed.') });
-      onNotice({ kind: 'success', text: t('Person removed from the role.') });
-      onChanged();
-    },
-    onError: (e) => onNotice({ kind: 'error', text: e.message || t('The action could not be completed.') }),
-  });
-  const loadMore = async () => {
-    setLoading(true);
-    try {
-      const r = await client.request(FlxRoleMembers, { key: role.key, after });
-      const page = r.flxRole?.members;
-      if (page) setMore({ nodes: [...(more?.nodes ?? []), ...page.nodes], after: page.pageInfo.endCursor, next: page.pageInfo.hasNextPage });
-    } catch (e) {
-      onNotice({ kind: 'error', text: e instanceof Error ? e.message : t('The action could not be completed.') });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="flxr-card">
-      <h3>{role.label}</h3>
-      {nodes.length ? (
-        <ul className="flxr-people">
-          {nodes.map((m) => (
-            <Person
-              key={m.databaseId}
-              m={m}
-              t={t}
-              onRemove={() =>
-                onConfirm({ text: t('Remove this person from the role?'), action: t('Remove from role'), run: () => drop.mutate({ input: { role: role.key, userId: m.databaseId } }) })
-              }
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="flxr-muted">{t('Nobody yet.')}</p>
-      )}
-      {hasNext && (
-        <button type="button" className="flxr-btn is-small flxr-more" disabled={loading} onClick={() => void loadMore()}>
-          {t('Show more')}
-        </button>
-      )}
-      <form
-        className="flxr-add"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (who.trim()) add.mutate({ input: { role: role.key, login: who.trim() } });
-        }}
-      >
-        <label className="flxr-sr" htmlFor={'flxr-who-' + role.key}>
-          {t('Username or email')}
-        </label>
-        <input id={'flxr-who-' + role.key} type="text" required placeholder={t('Username or email')} value={who} onChange={(e) => setWho(e.currentTarget.value)} />
-        <button type="submit" className="flxr-btn" disabled={add.isPending}>
-          {t('Add')}
-        </button>
-      </form>
-    </div>
-  );
-}
-
-function Person({ m, t, onRemove }: { m: FlxRoleMemberRowFragment; t: Translate; onRemove: () => void }): ReactNode {
-  const [copied, setCopied] = useState(false);
-  const copy = (v: string) => {
-    void navigator.clipboard?.writeText(v).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  };
-  return (
-    <li>
-      <div className="flxr-person">
-        <a href={m.editUrl}>
-          <strong>{m.name}</strong>
-        </a>
-        <span>{m.email}</span>
-        <span>{m.phone ? m.phone.e164 || m.phone.display : <a href={m.editUrl + '#flx-phone'}>{t('Add WhatsApp number')}</a>}</span>
-        {m.referralLink && (
-          <span className="flxr-ref">
-            <input type="text" readOnly value={m.referralLink} aria-label={t('Referral link')} onFocus={(e) => e.currentTarget.select()} />
-            <button type="button" className="flxr-btn is-small" onClick={() => copy(m.referralLink ?? '')}>
-              {copied ? t('Copied') : t('Copy')}
-            </button>
-          </span>
-        )}
-      </div>
-      <button type="button" className="flxr-remove" onClick={onRemove}>
-        {t('Remove from role')}
-      </button>
-    </li>
   );
 }

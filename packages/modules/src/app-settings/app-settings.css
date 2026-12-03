@@ -132,3 +132,6 @@
 .flxas-table-wrap{max-width:1100px}
 .flxas-table th,.flxas-table td{padding:7px 10px;vertical-align:middle}
 .flxas-table td code{background:color-mix(in srgb,var(--flux-text) 7%,transparent);padding:2px 6px;border-radius:4px;color:var(--flux-text);font-size:12.5px}
+/* App access inside the profile tab (flx-app 0.11.0). */
+.flxas-bare__sub{margin:0 0 12px}
+.flxas-bare__sub:empty{display:none}

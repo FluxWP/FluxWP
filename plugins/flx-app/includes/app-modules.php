@@ -26,8 +26,8 @@ add_filter(
 		$m['flxapp-access']   = array(
 			'title'   => __( 'App access', 'flx-app' ),
 			'cap'     => 'read',
-			'menu'    => 'flx-app',
-			'url'     => admin_url( 'users.php?page=flx-app' ),
+			'menu'    => 'profile.php',
+			'url'     => admin_url( 'profile.php#app' ), // 0.11.0: a profile tab in wp-admin; a screen of its own in the app.
 			'api'     => home_url( '/graphql' ),
 			'icon'    => 'key',
 			'version' => FLXAPP_VERSION,

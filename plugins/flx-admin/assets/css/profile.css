@@ -109,3 +109,7 @@ body.flxa-pf-pending #your-profile { visibility: hidden; animation: flxa-pf-reve
 @media (max-width: 782px) { .flxa-pf-av { width: 56px; height: 56px; } .flxa-pf-pop { top: 66px; } }
 
 .flxa-pf-card .form-table tr[hidden] { display: none; }
+
+/* 1.18.2: "Add user" is on the Users screen (one shared window); the edit screen does not repeat it under the card. */
+.user-edit-php .page-title-action[href*="user-new.php"] { display: none !important; }
+.user-edit-php .flxa-ph__b:not(:has(> :not([href*="user-new.php"]))) { display: none; }

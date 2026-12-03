@@ -33,7 +33,7 @@ function flxapp_metadata() {
 		'revocation_endpoint_auth_methods_supported' => array( 'none', 'client_secret_post', 'client_secret_basic' ),
 		'scopes_supported'                      => FLXAPP_SCOPES,
 		'authorization_response_iss_parameter_supported' => true,
-		'service_documentation'                 => admin_url( 'users.php?page=flx-app' ),
+		'service_documentation'                 => admin_url( 'profile.php#app' ),
 	);
 	if ( flxapp_opt( 'dynamic_clients' ) ) {
 		$m['registration_endpoint'] = rest_url( 'flxapp/v1/oauth/register' );
@@ -331,7 +331,7 @@ add_action(
 			</div>
 			<ul class="flxapp-points">
 				<li><?php esc_html_e( 'The app works with your permissions: the menus and actions your role can see.', 'flx-app' ); ?></li>
-				<li><?php esc_html_e( 'You can revoke access at any time under Users › App access.', 'flx-app' ); ?></li>
+				<li><?php esc_html_e( 'You can revoke access at any time under Profile › App access.', 'flx-app' ); ?></li>
 				<?php if ( $host && ! flxapp_is_loopback( $host ) ) : ?>
 					<li>
 						<?php

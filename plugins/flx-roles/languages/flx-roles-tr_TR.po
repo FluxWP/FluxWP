@@ -22,6 +22,15 @@ msgstr "Başlangıç (panel ana sayfası)"
 msgid "Profile"
 msgstr "Profil"
 
+msgid "Roles"
+msgstr "Roller"
+
+msgid "Users"
+msgstr "Kullanıcılar"
+
+msgid "All users"
+msgstr "Tüm kullanıcılar"
+
 msgid "You are not allowed to do this."
 msgstr "Bu işlem için yetkiniz yok."
 
@@ -37,11 +46,29 @@ msgstr "İdareci"
 msgid "Everything Staff can do, plus the donation and certificate dashboards (overall totals) and reports, and sets report schedules."
 msgstr "Personelin yapabildiği her şey, ek olarak bağış ve sertifika dashboard'larını (genel toplamlar) ve raporları görür, rapor zamanlamalarını ayarlar."
 
+msgid "Activity Lead"
+msgstr "Faaliyet Mesulü"
+
+msgid "Runs the donation process (Qurban etc.): everything Staff can do, plus the process board (approve, send to the service location, files), the donation dashboard and overall reports; in the WhatsApp assistant can cancel or hand over records of their organization."
+msgstr "Bağış sürecini yürütür (kurban vb.): Personelin yapabildiği her şey, ek olarak süreç panosu (onay, uygulama yerine gönderme, dosyalar), bağış özeti ve genel raporlar; WhatsApp asistanında kurumunun kayıtlarını iptal edebilir ya da devredebilir."
+
+msgid "Accounting"
+msgstr "Muhasebe"
+
+msgid "Follows the money: sees all donations and donors, the donation dashboard and overall reports, and gets periodic reports. Doesn't open donations or refer anyone."
+msgstr "Parayı takip eder: tüm bağışları ve bağışçıları, bağış özetini ve genel raporları görür, dönemsel rapor alır. Bağış açmaz, referans olmaz."
+
 msgid "Staff"
 msgstr "Personel"
 
 msgid "Regular user in Tasks, creates certificates, opens donations on behalf of others, sees the donations, donors and certificates they referred."
 msgstr "Görevlerde normal kullanıcı, sertifika oluşturur, başkası adına bağış açar, kendi referans olduğu bağışları, bağışçıları ve sertifikaları görür."
+
+msgid "Business Partner"
+msgstr "İş Ortağı"
+
+msgid "Someone from a partner organization or service location (Donations › Partners). Signs in and sees only what is shared with them; set their organization on the Users screen."
+msgstr "Ortak kurumdan ya da uygulama yerinden (Bağışlar › Ortaklar) bir kişi. Giriş yapar ve yalnız kendisiyle paylaşılanı görür; kurumunu Kullanıcılar ekranında seçin."
 
 msgid "Role added from the panel."
 msgstr "Panelden eklenen rol."
@@ -99,6 +126,9 @@ msgstr "Referansı olduğu bağış ödenince ya da iptal olunca haber alır"
 
 msgid "Sees the donation dashboard (overall totals)"
 msgstr "Bağış dashboard'unu görür (genel toplamlar)"
+
+msgid "Runs the process board (approve, send to the service location, upload and send files)"
+msgstr "Süreç panosunu yürütür (onay, uygulama yerine gönderme, dosya yükleme ve gönderme)"
 
 msgid "Sees all donations and donors"
 msgstr "Tüm bağışları ve bağışçıları görür"
@@ -217,6 +247,18 @@ msgstr "Açık ama henüz uygulanmayan yetkiler var; şu eklentilerin güncellem
 msgid "All enabled permissions are enforced."
 msgstr "Açık yetkilerin hepsi uygulanıyor."
 
+msgid "Choose a role."
+msgstr "Rol seçin."
+
+msgid "You can't change your own role."
+msgstr "Kendi rolünüzü değiştiremezsiniz."
+
+msgid "An administrator's role is changed on their profile."
+msgstr "Yöneticinin rolü kendi profilinden değiştirilir."
+
+msgid "You are not allowed to change this user's role."
+msgstr "Bu kullanıcının rolünü değiştirme yetkiniz yok."
+
 msgid "Enter a name."
 msgstr "Ad yazın."
 
@@ -232,8 +274,11 @@ msgstr "E-posta adresi geçerli değil."
 msgid "Another user has this e-mail address."
 msgstr "Bu e-posta adresi başka bir kullanıcıda."
 
-msgid "Choose a role."
-msgstr "Rol seçin."
+msgid "The username may only contain letters, numbers and . _ - @"
+msgstr "Kullanıcı adında yalnız harf, rakam ve . _ - @ olabilir"
+
+msgid "This username is taken."
+msgstr "Bu kullanıcı adı alınmış."
 
 msgid "The phone number is not valid."
 msgstr "Telefon numarası geçerli değil."
@@ -349,6 +394,24 @@ msgstr "Kişinin kendi IBAN'ı (4'lü gruplu); yoksa boş. Kişinin açtığı b
 msgid "Account holder of the own IBAN."
 msgstr "Kendi IBAN'ının alıcı adı."
 
+msgid "Username."
+msgstr "Kullanıcı adı."
+
+msgid "Registration time (ISO 8601, UTC)."
+msgstr "Kayıt zamanı (ISO 8601, UTC)."
+
+msgid "Main WordPress role key: the FluxWP role, else the first role; empty without one."
+msgstr "Ana WordPress rol anahtarı: FluxWP rolü, yoksa ilk rol; rol yoksa boş."
+
+msgid "Names of every WordPress role the user has."
+msgstr "Kullanıcının tüm WordPress rollerinin adları."
+
+msgid "WordPress page that deletes the user (asks what happens to their content); empty when not allowed."
+msgstr "Kullanıcıyı silen WordPress sayfası (içeriğine ne olacağını sorar); izin yoksa boş."
+
+msgid "The signed-in user."
+msgstr "Giriş yapmış kullanıcı."
+
 msgid "A page of the people in a role."
 msgstr "Roldeki kişilerin bir sayfası."
 
@@ -361,8 +424,8 @@ msgstr "Kurum kimliği."
 msgid "Organization name."
 msgstr "Kurum adı."
 
-msgid "A FluxWP role: Director, Manager, Staff or a role added from the panel."
-msgstr "FluxWP rolü: Müdür, İdareci, Personel ya da panelden eklenen rol."
+msgid "A FluxWP role: a built-in one (Director, Manager, Activity Lead, Accounting, Staff, Business Partner) or a role added from the panel."
+msgstr "FluxWP rolü: hazır roller (Müdür, İdareci, Faaliyet Mesulü, Muhasebe, Personel, İş Ortağı) ya da panelden eklenen rol."
 
 msgid "Role key, e.g. flx_personel."
 msgstr "Rol anahtarı, ör. flx_personel."
@@ -435,6 +498,36 @@ msgstr "Yalnız bu kurum; -1 = kurumu olmayanlar."
 
 msgid "Only this role."
 msgstr "Yalnız bu rol."
+
+msgid "A WordPress role in the Users screen."
+msgstr "Kullanıcılar ekranındaki bir WordPress rolü."
+
+msgid "Number of users with the role."
+msgstr "Bu roldeki kullanıcı sayısı."
+
+msgid "A FluxWP role: organization and own IBAN apply."
+msgstr "FluxWP rolü: kurum ve kendi IBAN'ı geçerli."
+
+msgid "The signed-in user may give this role."
+msgstr "Giriş yapmış kullanıcı bu rolü verebilir."
+
+msgid "Every user of the site (Users screen): search, role, organization and order."
+msgstr "Sitenin tüm kullanıcıları (Kullanıcılar ekranı): arama, rol, kurum ve sıralama."
+
+msgid "Only this WordPress role."
+msgstr "Yalnız bu WordPress rolü."
+
+msgid "name (default), email, login or registered."
+msgstr "name (varsayılan), email, login ya da registered."
+
+msgid "ASC (default) or DESC."
+msgstr "ASC (varsayılan) ya da DESC."
+
+msgid "Every WordPress role with its user count; FluxWP roles first."
+msgstr "Tüm WordPress rolleri ve kullanıcı sayıları; önce FluxWP rolleri."
+
+msgid "Number of users on the site."
+msgstr "Sitedeki kullanıcı sayısı."
 
 msgid "Organizations a person can belong to; empty when no package gives organizations."
 msgstr "Kişinin bağlanabileceği kurumlar; kurum veren paket yoksa boş."
@@ -529,6 +622,12 @@ msgstr "Kendi IBAN'ı; boş bırakılırsa silinir."
 msgid "Account holder; empty = the person's name."
 msgstr "Alıcı adı; boş = kişinin adı."
 
+msgid "Username of a new user; empty = made from the e-mail, number or name. Cannot be changed later."
+msgstr "Yeni kullanıcının kullanıcı adı; boşsa e-posta, numara ya da addan üretilir. Sonradan değiştirilemez."
+
+msgid "New user: send the WordPress e-mail with a link to set the password."
+msgstr "Yeni kullanıcı: parola belirleme bağlantılı WordPress e-postasını gönder."
+
 msgid "The person after saving."
 msgstr "Kaydedildikten sonra kişi."
 
@@ -537,3 +636,18 @@ msgstr "Kişilerin bağlanabileceği bir kurum ekler (kurumları veren pakette t
 
 msgid "The organization (the existing one when the name is already there)."
 msgstr "Kurum (aynı ad varsa mevcut kurum)."
+
+msgid "Gives many users one role (Users screen). Administrators and yourself are skipped."
+msgstr "Birden çok kullanıcıya tek rol verir (Kullanıcılar ekranı). Yöneticiler ve siz atlanırsınız."
+
+msgid "User IDs (at most 500)."
+msgstr "Kullanıcı kimlikleri (en çok 500)."
+
+msgid "WordPress role key."
+msgstr "WordPress rol anahtarı."
+
+msgid "Number of users changed."
+msgstr "Değişen kullanıcı sayısı."
+
+msgid "Names of the users left as they were."
+msgstr "Değişmeden kalan kullanıcıların adları."

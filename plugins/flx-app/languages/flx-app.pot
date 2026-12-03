@@ -52,10 +52,10 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-msgid "App access"
+msgid "You are not allowed to do this."
 msgstr ""
 
-msgid "You are not allowed to do this."
+msgid "App access"
 msgstr ""
 
 msgid "FluxWP Mobile"
@@ -190,7 +190,7 @@ msgstr ""
 msgid "The app works with your permissions: the menus and actions your role can see."
 msgstr ""
 
-msgid "You can revoke access at any time under Users › App access."
+msgid "You can revoke access at any time under Profile › App access."
 msgstr ""
 
 msgid "After approval you will return to %s."

@@ -7,7 +7,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 $flxr_default = (string) get_option( 'default_role', 'subscriber' );
-foreach ( array_merge( array( 'flx_personel', 'flx_idareci', 'flx_yonetici' ), array_keys( (array) get_option( 'flxr_custom_roles', array() ) ) ) as $flxr_role ) {
+foreach ( array_merge( array( 'flx_personel', 'flx_idareci', 'flx_yonetici', 'flx_mesul', 'flx_muhasebe', 'flx_is_ortagi' ), array_keys( (array) get_option( 'flxr_custom_roles', array() ) ) ) as $flxr_role ) {
 	foreach ( get_users( array( 'role' => $flxr_role, 'fields' => 'all' ) ) as $flxr_user ) {
 		$flxr_user->remove_role( $flxr_role );
 		if ( ! $flxr_user->roles ) {

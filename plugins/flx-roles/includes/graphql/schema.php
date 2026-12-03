@@ -217,6 +217,45 @@ flx_gql_type(
 					return '' === $h ? null : $h;
 				},
 			),
+			'login'        => array(
+				'type'        => 'String!',
+				'description' => __( 'Username.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): string => flxr_gql_src( $m, FLXR_Member::class )->login,
+			),
+			'registered'   => array(
+				'type'        => 'String',
+				'description' => __( 'Registration time (ISO 8601, UTC).', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$r = flxr_gql_src( $m, FLXR_Member::class )->registered;
+					return '' === $r || '0000-00-00 00:00:00' === $r ? null : str_replace( ' ', 'T', $r ) . 'Z';
+				},
+			),
+			'wpRole'       => array(
+				'type'        => 'String',
+				'description' => __( 'Main WordPress role key: the FluxWP role, else the first role; empty without one.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$r = flxr_gql_src( $m, FLXR_Member::class )->wp_role;
+					return '' === $r ? null : $r;
+				},
+			),
+			'roleNames'    => array(
+				'type'        => '[String!]!',
+				'description' => __( 'Names of every WordPress role the user has.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): array => flxr_gql_src( $m, FLXR_Member::class )->role_names,
+			),
+			'deleteUrl'    => array(
+				'type'        => 'String',
+				'description' => __( 'WordPress page that deletes the user (asks what happens to their content); empty when not allowed.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$u = flxr_gql_src( $m, FLXR_Member::class )->delete_url;
+					return '' === $u ? null : $u;
+				},
+			),
+			'isSelf'       => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'The signed-in user.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): bool => flxr_gql_src( $m, FLXR_Member::class )->is_self,
+			),
 		),
 	)
 );
@@ -244,7 +283,7 @@ flx_gql_type(
 flx_gql_type(
 	'FlxRole',
 	array(
-		'description' => __( 'A FluxWP role: Director, Manager, Staff or a role added from the panel.', 'flx-roles' ),
+		'description' => __( 'A FluxWP role: a built-in one (Director, Manager, Activity Lead, Accounting, Staff, Business Partner) or a role added from the panel.', 'flx-roles' ),
 		'fields'      => array(
 			'key'          => array(
 				'type'        => 'String!',
@@ -428,6 +467,109 @@ flx_gql_query(
 			$org    = flx_gql_int( $args['org'] ?? 0 );
 			$role   = flx_gql_str( $args['role'] ?? '' );
 			return flx_gql_paginate( $args, static fn( int $offset, int $limit ): array => FLXR_Roles_Service::people( $search, $org, $role, $offset, $limit ) );
+		},
+	)
+);
+
+flx_gql_type(
+	'FlxUserRole',
+	array(
+		'description' => __( 'A WordPress role in the Users screen.', 'flx-roles' ),
+		'fields'      => array(
+			'key'        => array(
+				'type'        => 'String!',
+				'description' => __( 'Role key.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): string => flxr_gql_src( $r, FLXR_User_Role::class )->key,
+			),
+			'label'      => array(
+				'type'        => 'String!',
+				'description' => __( 'Role name in the user\'s language.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): string => flxr_gql_src( $r, FLXR_User_Role::class )->label,
+			),
+			'count'      => array(
+				'type'        => 'Int!',
+				'description' => __( 'Number of users with the role.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): int => flxr_gql_src( $r, FLXR_User_Role::class )->count,
+			),
+			'flux'       => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'A FluxWP role: organization and own IBAN apply.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): bool => flxr_gql_src( $r, FLXR_User_Role::class )->flux,
+			),
+			'assignable' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'The signed-in user may give this role.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): bool => flxr_gql_src( $r, FLXR_User_Role::class )->assignable,
+			),
+		),
+	)
+);
+
+flx_gql_query(
+	'flxUsers',
+	array(
+		'type'        => 'FlxRoleMemberConnection!',
+		'description' => __( 'Every user of the site (Users screen): search, role, organization and order.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'list_users' ),
+		'args'        => flx_gql_connection_args(
+			array(
+				'search'  => array(
+					'type'        => 'String',
+					'description' => __( 'Name, e-mail, username or part of the WhatsApp number.', 'flx-roles' ),
+				),
+				'org'     => array(
+					'type'        => 'Int',
+					'description' => __( 'Only this organization; -1 = people without one.', 'flx-roles' ),
+				),
+				'role'    => array(
+					'type'        => 'String',
+					'description' => __( 'Only this WordPress role.', 'flx-roles' ),
+				),
+				'orderby' => array(
+					'type'        => 'String',
+					'description' => __( 'name (default), email, login or registered.', 'flx-roles' ),
+				),
+				'order'   => array(
+					'type'        => 'String',
+					'description' => __( 'ASC (default) or DESC.', 'flx-roles' ),
+				),
+			)
+		),
+		'resolve'     => static function ( $root, array $args ): array {
+			/** @var array<string,mixed> $args */
+			flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
+			$search  = flx_gql_str( $args['search'] ?? '' );
+			$org     = flx_gql_int( $args['org'] ?? 0 );
+			$role    = flx_gql_str( $args['role'] ?? '' );
+			$orderby = flx_gql_str( $args['orderby'] ?? 'name' );
+			$order   = flx_gql_str( $args['order'] ?? 'ASC' );
+			return flx_gql_paginate( $args, static fn( int $offset, int $limit ): array => FLXR_Roles_Service::people( $search, $org, $role, $offset, $limit, true, $orderby, $order ) );
+		},
+	)
+);
+
+flx_gql_query(
+	'flxUserRoles',
+	array(
+		'type'        => '[FlxUserRole!]!',
+		'description' => __( 'Every WordPress role with its user count; FluxWP roles first.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'list_users' ),
+		'resolve'     => static function (): array {
+			flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
+			return FLXR_Roles_Service::user_roles();
+		},
+	)
+);
+
+flx_gql_query(
+	'flxUserCount',
+	array(
+		'type'        => 'Int!',
+		'description' => __( 'Number of users on the site.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'list_users' ),
+		'resolve'     => static function (): int {
+			flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
+			return FLXR_Roles_Service::user_total();
 		},
 	)
 );
@@ -752,6 +894,14 @@ flx_gql_mutation(
 				'type'        => 'String',
 				'description' => __( 'Account holder; empty = the person\'s name.', 'flx-roles' ),
 			),
+			'login'      => array(
+				'type'        => 'String',
+				'description' => __( 'Username of a new user; empty = made from the e-mail, number or name. Cannot be changed later.', 'flx-roles' ),
+			),
+			'notify'     => array(
+				'type'        => 'Boolean',
+				'description' => __( 'New user: send the WordPress e-mail with a link to set the password.', 'flx-roles' ),
+			),
 		),
 		'output'      => array(
 			'person' => array(
@@ -792,6 +942,38 @@ flx_gql_mutation(
 		'resolve'     => static function ( array $input ) {
 			$r = FLXR_Roles_Service::create_org( flx_gql_str( $input['name'] ?? '' ) );
 			return $r instanceof WP_Error ? $r : array( 'org' => $r );
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxUsersSetRole',
+	array(
+		'description' => __( 'Gives many users one role (Users screen). Administrators and yourself are skipped.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
+		'input'       => array(
+			'ids'  => array(
+				'type'        => '[Int!]!',
+				'description' => __( 'User IDs (at most 500).', 'flx-roles' ),
+			),
+			'role' => array(
+				'type'        => 'String!',
+				'description' => __( 'WordPress role key.', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'changed' => array(
+				'type'        => 'Int!',
+				'description' => __( 'Number of users changed.', 'flx-roles' ),
+			),
+			'skipped' => array(
+				'type'        => '[String!]!',
+				'description' => __( 'Names of the users left as they were.', 'flx-roles' ),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			$ids = array_map( 'flx_gql_int', is_array( $input['ids'] ?? null ) ? $input['ids'] : array() );
+			return FLXR_Roles_Service::set_users_role( array_values( $ids ), flx_gql_str( $input['role'] ?? '' ) );
 		},
 	)
 );
