@@ -73,6 +73,7 @@ return array(
   'No record before confirmation' => 'Onay gelmeden kayıt açılmaz',
   'On behalf of someone via contact card' => 'Kişi kartıyla başkası adına',
   'All units to one name (company)' => 'Tamamı tek isme (firma)',
+  'Bare contact card before the order' => 'Bağış seçilmeden gelen açıklamasız kişi kartı',
   'Changes the quantity later' => 'Adedi sonradan değiştirir',
   'Gives up at the last moment' => 'Son anda vazgeçer',
   'Asks for the IBAN again after the record' => 'Kayıttan sonra IBAN tekrar istenir',
