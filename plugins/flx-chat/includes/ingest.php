@@ -340,7 +340,7 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 	if ( false !== strpos( $jid, '@broadcast' ) || false !== strpos( $jid, '@newsletter' ) ) {
 		return 0;
 	}
-	if ( flxc_is_group_jid( $jid ) && ! flxc_setting( 'show_groups' ) ) {
+	if ( ! flxc_group_allowed( $jid ) ) {
 		return 0;
 	}
 	$message = isset( $d['message'] ) && is_array( $d['message'] ) ? $d['message'] : array();
@@ -465,6 +465,10 @@ function flxc_ingest_message( $conn_id, array $d, $opts = array() ) {
 	}
 	if ( flxc_is_group_jid( $jid ) && ! $from_me ) {
 		$meta['sender'] = (string) ( $d['pushName'] ?? flxc_jid_phone( $key['participant'] ?? '' ) );
+		// 1.81.0: asistanın grubunda yazan numara ve "asistana soruldu" işareti.
+		if ( ! $history ) {
+			$meta = flxc_bot_group_mark( $meta, $conn_id, $chat, $key, $d, $p );
+		}
 	}
 
 	$row = array(
@@ -669,12 +673,17 @@ function flxc_ingest_presence( $conn_id, array $d ) {
 			continue;
 		}
 		$state = (string) ( $p['lastKnownPresence'] ?? '' );
-		if ( in_array( $state, array( 'composing', 'recording' ), true ) ) {
-			set_transient( 'flxc_typing_' . $chat['id'], 'recording' === $state ? 2 : 1, 15 );
-		} else {
+		$old   = (int) get_transient( 'flxc_typing_' . $chat['id'] );
+		$new   = in_array( $state, array( 'composing', 'recording' ), true ) ? ( 'recording' === $state ? 2 : 1 ) : 0;
+		if ( $new ) {
+			set_transient( 'flxc_typing_' . $chat['id'], $new, 15 );
+		} elseif ( $old ) {
 			delete_transient( 'flxc_typing_' . $chat['id'] );
 		}
-		flxc_update_chat( $chat['id'], array() );
+		// 1.81.0: yalnız durum değişince sohbet satırı yenilenir (her "yazıyor" olayı tüm panelleri eşitletmesin).
+		if ( $old !== $new ) {
+			flxc_update_chat( $chat['id'], array() );
+		}
 	}
 }
 
@@ -800,7 +809,7 @@ function flxc_import_history( $conn_id, $max_chats = 30, $per_chat = 30 ) {
 			break;
 		}
 		$jid = (string) ( $c['remoteJid'] ?? ( $c['id'] ?? '' ) );
-		if ( '' === $jid || false !== strpos( $jid, '@broadcast' ) || false !== strpos( $jid, '@newsletter' ) || ( flxc_is_group_jid( $jid ) && ! flxc_setting( 'show_groups' ) ) || false === strpos( $jid, '@' ) ) {
+		if ( '' === $jid || false !== strpos( $jid, '@broadcast' ) || false !== strpos( $jid, '@newsletter' ) || ! flxc_group_allowed( $jid ) || false === strpos( $jid, '@' ) ) {
 			continue;
 		}
 		$records = flxc_evo_find_messages( $conn_id, $jid, $per_chat );
@@ -854,7 +863,7 @@ function flxc_import_history( $conn_id, $max_chats = 30, $per_chat = 30 ) {
 function flxc_fetch_chat_history( $chat, $per = 50 ) {
 	$meta = flxc_decode( $chat['meta'] );
 	$hist = (array) ( $meta['hist'] ?? array() );
-	if ( ! empty( $hist['done'] ) || flxc_is_group_jid( $chat['jid'] ) && ! flxc_setting( 'show_groups' ) ) {
+	if ( ! empty( $hist['done'] ) || ! flxc_group_allowed( $chat['jid'] ) ) {
 		return 0;
 	}
 	if ( is_wp_error( flxc_connection_config( $chat['conn'] ) ) ) {

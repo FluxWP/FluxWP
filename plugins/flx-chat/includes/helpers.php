@@ -40,8 +40,13 @@ function flxc_default_settings() {
 		'bot_test_numbers' => '',
 		'bot_handoff_words' => '',
 		'bot_context_hours' => 24,
-		'bot_pause_hours'  => 12,
+		'bot_pause_hours'  => 12,     // devirden (handoff / limit) sonra susma (saat)
+		'bot_pause_minutes' => 30,    // 1.81.0: temsilci yazınca susma (dk); süre dolunca asistan yeniden yazar
 		'bot_daily_limit'  => 40,
+		'bot_staff_daily_limit' => 150, // 1.81.0: personel sohbetinde günlük cevap sınırı
+		'staff_cash_trust' => 1,      // 1.81.0: personelin "nakit aldım" bildirimi hemen ödendi sayılır
+		'staff_inst_remind' => 1,     // 1.81.0: her sabah personele taksiti gelen kayıtlar
+		'staff_inst_time'  => '09:00',
 		'bot_types'        => array(),
 		'bot_presets'      => '1, 3, 5, 10',
 		'bot_price_footer' => '',
@@ -54,6 +59,8 @@ function flxc_default_settings() {
 		'bot_site_exclude' => '',
 		'mem_enabled'      => 1,
 		'mem_after_hours'  => 24,
+		'presence_on'      => 1,       // 1.81.0: panelde "yazıyor…" (Evolution PRESENCE_UPDATE webhook'u)
+		'bot_groups'       => array(), // 1.81.0: asistanın cevap verdiği gruplar: jid => { level read|full, trigger mention|all }
 		'workers_max'      => 20,      // 1.20.0: 15-20 eş zamanlı sohbet (Hostinger: 60 PHP işçisi, 4 site ortak)
 		'workers_reserved' => 5,       // 1.8.1: yalnız cevaplara ayrılan işçi (özet/hatırlatıcı almaz)
 		'mem_window_from'  => '03:00', // özetler yalnız bu saatler arasında
@@ -454,4 +461,41 @@ function flxc_detach_response() {
 		litespeed_finish_request();
 	}
 	return true;
+}
+
+/**
+ * 1.81.0: atomik kilit. Seçenekler tablosuna doğrudan INSERT IGNORE (add_option ON DUPLICATE KEY UPDATE yaptığı için
+ * aynı anda iki süreç ikisi de "aldım" sanabiliyordu; transient get+set de atomik değil). Değer = bitiş zamanı;
+ * süresi geçen kilit silinip yeniden alınabilir (süreç öldüyse takılı kalmaz). Nesne önbelleğine hiç dokunulmaz.
+ *
+ * @param string $name Kilit adı (kısa, benzersiz).
+ * @param int    $ttl  Saniye.
+ * @return bool alındı mı
+ */
+function flxc_lock_acquire( $name, $ttl ) {
+	global $wpdb;
+	$key = 'flxc_lk_' . $name;
+	$now = time();
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value < %d", $key, $now ) );
+	$ok = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, (string) ( $now + max( 1, (int) $ttl ) ) ) );
+	// phpcs:enable
+	return 1 === (int) $ok;
+}
+
+/** Tutulan kilidin süresini uzatır (uzun süren tur). */
+function flxc_lock_refresh( $name, $ttl ) {
+	global $wpdb;
+	$wpdb->update( $wpdb->options, array( 'option_value' => (string) ( time() + max( 1, (int) $ttl ) ) ), array( 'option_name' => 'flxc_lk_' . $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+function flxc_lock_release( $name ) {
+	global $wpdb;
+	$wpdb->delete( $wpdb->options, array( 'option_name' => 'flxc_lk_' . $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+/** Kilit şu an tutuluyor mu (süresi geçmemiş). */
+function flxc_lock_held( $name ) {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'flxc_lk_' . $name ) ) >= time(); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }

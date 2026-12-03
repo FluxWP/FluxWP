@@ -713,6 +713,10 @@ function flxc_create_donation( array $p, $chat = null ) {
 			'installments' => max( 1, min( 3, (int) ( $p['pay_plan']['installments'] ?? 1 ) ) ),
 			'parts'        => array_map( 'floatval', (array) ( $p['pay_plan']['parts'] ?? array() ) ),
 		);
+		// 1.81.0: taksit vadeleri (personel hatırlatması ve "taksiti gelenler" listesi).
+		if ( ! empty( $p['pay_plan']['dues'] ) ) {
+			$meta['pay_plan']['dues'] = array_values( array_filter( array_map( 'flxc_bot_target_date', (array) $p['pay_plan']['dues'] ) ) );
+		}
 	}
 	$ref = sanitize_text_field( (string) ( $p['reference'] ?? '' ) );
 	if ( '' !== $ref ) {

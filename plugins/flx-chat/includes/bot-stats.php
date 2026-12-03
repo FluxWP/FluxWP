@@ -98,8 +98,8 @@ function flxc_chat_usage_for_js( $chat ) {
 		'all'     => $norm( $use['all'] ?? null ),
 		'days'    => $list,
 		'replies' => $state['day'] === $today ? (int) $state['n'] : 0,
-		'limit'   => flxc_bot_daily_limit(),
-		'limited' => $state['day'] === $today && (int) $state['n'] >= flxc_bot_daily_limit(),
+		'limit'   => flxc_bot_daily_limit( $chat, $state ),
+		'limited' => $state['day'] === $today && (int) $state['n'] >= flxc_bot_daily_limit( $chat, $state ),
 	);
 }
 
@@ -334,7 +334,7 @@ add_action(
 					$b['lim'] = '';
 					// Sınır yüzünden devredildiyse asistan yeniden cevap verir; elle kapatıldıysa kapalı kalır.
 					$b['until'] = 0;
-					flxc_bot_save_state( $chat['id'], $b );
+					flxc_bot_save_state( $chat['id'], flxc_bot_ctl( $b ) );
 					/* translators: %s: user */
 					flxc_system_message( $chat, sprintf( __( 'Daily assistant limit reset (%s)', 'flx-chat' ), flxc_user_name( get_current_user_id() ) ) );
 					$fresh = flxc_get_chat( $chat['id'] );
