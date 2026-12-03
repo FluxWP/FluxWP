@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.87.3
+
+- Disappearing messages now leave a note in the panel chat:
+  - when the timer is turned on for a staff chat;
+  - when anyone turns it on or off in WhatsApp (any chat, like WhatsApp's own notice);
+  - when it is set back in a staff chat;
+  - once per chat when the connection cannot set it in one-to-one chats (Evolution API, OpenWA, Cloud API).
+
 ## 1.87.2
 - **"Kendi numaramıza yazılanlara cevap ver (test)" kutusu Ayarlar › Bağlantılar'da hattın altında** (Ahmet; Flux Mail'deki kutu 1.34.4'te kalktı). Varsayılan kapalı, hat başına; bağlantı kaydındaki `self_chat` alanı. `flxc_conn_self_chat` artık Flux Mail'e bağlı değil.
 - **Düzeltme: kendine yazınca asistan hemen susuyordu** (Ahmet): asistanın kendi cevabının yankısı "telefondan yazılan mesaj" sayılıp asistanı bu sohbette susturuyordu. Kendine yazma testinde yankı artık hiç kaydedilmez ve asistanı susturmaz; köprünün giden mesajı bir de gelen kopya olarak yollaması da elenir (döngü koruması).
