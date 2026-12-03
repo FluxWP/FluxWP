@@ -24,16 +24,27 @@ function flxc_new_connection( $args = array() ) {
 			'instance'    => '',
 			'secret'      => wp_generate_password( 32, false, false ),
 			'color'       => '',
+			'archived'    => 0,  // 1.88.0: time the account was folded in (merged / taken into the general inbox); 0 = live
+			'merged_into' => '', // 1.88.0: account its chats were moved to ('' = general inbox)
 			'self_chat'   => 0, // 1.87.2: kendi numarasına yazılanlara cevap ver (test), varsayılan kapalı
 		)
 	);
 }
 
-function flxc_connections() {
+/**
+ * Live WhatsApp accounts. 1.88.0: an archived account (merged into another or taken into the general inbox) keeps its
+ * history in the database but is no longer an account: it is not listed, synced, health-checked or sent from.
+ *
+ * @param bool $with_archived Also return archived accounts (labels of old messages, purge, settings).
+ */
+function flxc_connections( $with_archived = false ) {
 	$list = (array) flxc_setting( 'connections' );
 	$out  = array();
 	foreach ( $list as $c ) {
 		if ( is_array( $c ) && ! empty( $c['id'] ) ) {
+			if ( ! $with_archived && ! empty( $c['archived'] ) ) {
+				continue;
+			}
 			$row               = flxc_new_connection( $c );
 			$row['api_key']    = flxc_open_secret( $row['api_key'] );
 			$row['secret']     = flxc_open_secret( $row['secret'] );
@@ -44,12 +55,18 @@ function flxc_connections() {
 }
 
 function flxc_get_connection( $id ) {
-	$all = flxc_connections();
+	$all = flxc_connections( true );
 	return $all[ $id ] ?? null;
 }
 
+/** First live account; 1.88.0: a connected one first, so plugin messages do not go to a dropped line. */
 function flxc_default_connection() {
 	$all = flxc_connections();
+	foreach ( $all as $c ) {
+		if ( ! flxc_is_virtual_conn( $c ) && flxc_conn_usable( $c['id'] ) ) {
+			return $c;
+		}
+	}
 	return $all ? reset( $all ) : null;
 }
 
@@ -262,6 +279,9 @@ function flxc_connection_config( $conn ) {
 	if ( ! $conn ) {
 		return new WP_Error( 'flxc_conn', __( 'WhatsApp connection not found. Add one under Settings › Connections.', 'flx-chat' ) );
 	}
+	if ( ! empty( $conn['archived'] ) ) {
+		return new WP_Error( 'flxc_conn_archived', __( 'This WhatsApp account was merged into the others and no longer sends. Pick another account.', 'flx-chat' ) );
+	}
 	$origin = flxc_connection_origin( $conn );
 	if ( 'flxi' === $origin ) {
 		if ( ! flxc_flxi_on() ) {
@@ -345,6 +365,9 @@ function flxc_set_connection_state( $id, $state ) {
 	$old = $all[ $id ]['state'] ?? '';
 	$all[ $id ] = array( 'state' => (string) $state, 'at' => time() );
 	update_option( 'flxc_conn_state', $all, false );
+	if ( function_exists( 'flxc_conn_usable' ) ) {
+		flxc_conn_usable( '', true );
+	}
 	if ( $old !== $state ) {
 		update_option( 'flxc_conn_rev', flxc_rev(), false );
 	}

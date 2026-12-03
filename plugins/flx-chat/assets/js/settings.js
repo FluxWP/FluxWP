@@ -76,6 +76,23 @@
 				navigator.clipboard && navigator.clipboard.writeText(u).then(function () { e.target.textContent = T.copied; });
 				return;
 			}
+			var merge = e.target.dataset && e.target.dataset.merge;
+			if (merge) {
+				// 1.88.0: fold the account into another one / the general inbox.
+				var mbox = row.querySelector('.flxcs-out');
+				var sel = row.querySelector('.flxcs-merge-into');
+				var into = merge === 'into' && sel ? sel.value : '';
+				if (merge === 'into' && !into) { out(mbox, T.pickTarget, 'err'); return; }
+				var name = into && sel ? sel.options[sel.selectedIndex].text : '';
+				var msg = into ? fmt(T.confirmMerge, name, name) : T.confirmGen;
+				if (!(await window.flxDialog.confirm({ message: msg }))) return;
+				e.target.disabled = true;
+				out(mbox, T.merging);
+				api('connections/' + row.dataset.conn + '/archive', { into: into }).then(function () {
+					window.location.reload();
+				}).catch(function (err) { out(mbox, T.error + ' ' + err.message, 'err'); e.target.disabled = false; });
+				return;
+			}
 			var act = e.target.dataset && e.target.dataset.act;
 			if (!act) return;
 			var id = row.dataset.conn;
@@ -131,6 +148,16 @@
 			}).catch(function (err) { out(box, T.error + ' ' + err.message, 'err'); }).then(function () { e.target.disabled = false; });
 		});
 	}
+
+	/* 1.88.0: birleştirilmiş hesabı yeniden ayrı göster */
+	document.querySelectorAll('.flxcs-archived [data-unmerge]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var li = b.closest('[data-conn]');
+			b.disabled = true;
+			api('connections/' + li.dataset.conn + '/unarchive').then(function () { window.location.reload(); })
+				.catch(function (err) { b.disabled = false; b.textContent = T.error + ' ' + err.message; });
+		});
+	});
 
 	/* Açılışta her kayıtlı hattın durumunu arka planda yokla (test düğmesine basmaya gerek yok). */
 	if (conns) {

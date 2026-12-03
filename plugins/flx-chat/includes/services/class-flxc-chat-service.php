@@ -342,6 +342,15 @@ final class FLXC_Chat_Service {
 			$chat    = $merged;
 			$chat_id = FLXC_Val::int( $chat['id'] ?? 0 );
 		}
+		$reply_param = $req->get_param( 'reply_conn' ) ?? $req->get_param( 'replyConn' );
+		if ( null !== $reply_param ) {
+			// 1.88.0: account replies go from ('' = automatic).
+			$pinned = flxc_chat_pin_conn( $chat, FLXC_Val::raw_str( $reply_param ) );
+			if ( is_wp_error( $pinned ) ) {
+				return $pinned;
+			}
+			$chat = $pinned;
+		}
 		if ( null !== $req->get_param( 'phone' ) ) {
 			if ( ! flxc_can_manage() ) {
 				return new WP_Error( 'flxc_forbidden', __( 'You do not have permission for this action.', 'flx-chat' ), array( 'status' => 403 ) );

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.88.0
+
+- Same number, one chat: when a person writes to more than one WhatsApp account (Evolution, GOWA, OpenWA…), their messages appear in one chat. Every message keeps the account it came through. Existing duplicates merge in the background (Settings › General › "One chat per phone number", on by default). Groups and site chats are not merged.
+- Reply account: by default the reply goes from the account the person last wrote to. With more than one account the composer shows a "From" row; an agent can pin another account or go back to automatic (`flxChatUpdate(replyConnection:)`, `FlxChat.replyConnectionId`).
+- A disconnected account is not tried: if the reply account is archived, deleted, logged out or its instance answers 404, the reply goes from the latest connected account the person used, else the default connected account. When no account is connected the send fails at once with a clear message.
+- Merge an account (Settings › Connections › line › "Merge this account"): "Merge into" moves its chats to another account (the same person's chats become one chat); "Add to general inbox" keeps them where they are. History stays; the account is no longer shown as a separate account, synced or sent from. "Merged accounts" lists them with "Show separately again".
+- Deleting a Flux Mail WhatsApp connection without "Also delete this account's Flux Chat data" now adds the account to the general inbox instead of leaving it as a separate, broken account.
+- Deleting an account's data keeps chats that also hold the same person's messages from another account (only that account's messages go).
+
 ## 1.87.3
 
 - Disappearing messages now leave a note in the panel chat:

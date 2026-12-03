@@ -1,6 +1,8 @@
 fragment FlxChatFields on FlxChat {
   databaseId
   connectionId
+  replyConnectionId
+  replyConnectionPinned
   jid
   phoneDigits
   phoneFmt

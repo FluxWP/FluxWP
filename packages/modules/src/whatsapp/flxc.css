@@ -418,6 +418,11 @@
 
 /* yazma alanı */
 #flxc-app .flxc-foot { position: relative; flex: none; background: var(--flxc-head); z-index: 2; }
+/* 1.88.0: account the reply goes from */
+#flxc-app .flxc-frombar { display: flex; align-items: center; gap: 6px; padding: 6px 12px 0 64px; font-size: 12.5px; color: var(--flxc-muted, #667781); }
+#flxc-app .flxc-frombar .flxc-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 4px; cursor: pointer; color: inherit; font: inherit; font-weight: 600; }
+#flxc-app .flxc-frombar em { font-style: normal; font-weight: 400; }
+#flxc-app .flxc-frombar .flxc-i { width: 16px; height: 16px; }
 #flxc-app .flxc-replybar { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0 64px; }
 #flxc-app .flxc-replybar .flxc-quote { margin: 0; background: var(--flxc-panel); }
 #flxc-app .flxc-comp { position: relative; display: flex; align-items: flex-end; gap: 4px; padding: 6px 12px 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); min-height: 62px; }
@@ -792,7 +797,7 @@
 	#flxc-app .flxc-comp .flxc-send { margin: 0 0 0 auto; width: 40px; height: 40px; }
 	#flxc-app .flxc-comp .flxc-send.is-empty { background: var(--flxc-line); color: var(--flxc-muted); }
 	#flxc-app .flxc-rec { padding-left: 8px; padding-right: 8px; }
-	#flxc-app .flxc-replybar, #flxc-app .flxc-lpbar, #flxc-app .flxc-aibar { padding-left: 12px; }
+	#flxc-app .flxc-replybar, #flxc-app .flxc-lpbar, #flxc-app .flxc-aibar, #flxc-app .flxc-frombar { padding-left: 12px; }
 	#flxc-app .flxc-modal-back { padding: 0; }
 	#flxc-app .flxc-modal { width: 100%; height: 100%; max-height: none; border-radius: 0; }
 	#flxc-app .flxc-modal-head { padding-top: calc(10px + env(safe-area-inset-top)); }

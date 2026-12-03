@@ -45,6 +45,10 @@ export interface FlxcChat {
   optout: 0 | 1;
   /** Yönetici: sohbetin bağlı olduğu personel kullanıcısı (0 yok). */
   staffUser?: number;
+  /** Flux Chat 1.88.0+: account the next reply goes from ('' none connected). Older servers: missing, use conn. */
+  replyConn?: string;
+  /** Flux Chat 1.88.0+: an agent picked the reply account (otherwise it follows the account the person last wrote to). */
+  replyPinned?: boolean;
 }
 
 export interface FlxcMedia {
@@ -170,6 +174,8 @@ export interface FlxcChatPatch {
   staffUser?: number;
   phone?: string;
   mergeInto?: number;
+  /** Flux Chat 1.88.0+: reply account; '' = automatic. */
+  replyConn?: string;
 }
 
 export interface FlxcSendArgs {

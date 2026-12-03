@@ -3,7 +3,7 @@
 // Sohbetler, mesajlar ve canlı güncellemeler GraphQL motorundan (WaEngine) gelir.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
-import type { FlxcChat, FlxcFilter, FlxcMessage } from '@fluxwp/core';
+import type { FlxcChat, FlxcConnection, FlxcFilter, FlxcMessage } from '@fluxwp/core';
 import { useHost } from '../host';
 import { WaEngine, type WaState } from './engine';
 import { Bubble, REACTS, statusLabel, type BubbleActions } from './Bubble';
@@ -958,6 +958,7 @@ function Conversation({
         repliesUrl={boot?.me.manage ? settingsUrl : ''}
         onSent={() => ((stick.current = true), setAtBottom(true))}
         inject={inject}
+        fromBar={<FromBar c={c} conns={conns} L={L} onPick={(id, ok) => patch({ replyConn: id }, ok)} menu={ui.menu} />}
       />
       {del && <DeleteDialog m={del} engine={engine} meId={meId} manage={!!boot?.me.manage} onClose={() => setDel(null)} />}
     </>
@@ -1003,5 +1004,45 @@ function DeleteDialog({ m, engine, meId, manage, onClose }: { m: FlxcMessage; en
         </button>
       </div>
     </Modal>
+  );
+}
+
+/**
+ * 1.88.0: account the reply goes from. Same number = one chat across accounts; by default the reply follows the account the
+ * person last wrote to (a connected one). Shown only with more than one WhatsApp account, never for groups or site chats.
+ */
+function FromBar({ c, conns, L, onPick, menu }: {
+  c: FlxcChat;
+  conns: FlxcConnection[];
+  L: L;
+  onPick: (id: string, ok: string) => void;
+  menu: ReturnType<typeof useUi>['menu'];
+}) {
+  const wa = conns;
+  if (wa.length < 2 || c.group || (c.channel && c.channel !== 'whatsapp')) return null;
+  const curId = c.replyConn ?? c.conn;
+  const cur = wa.find((x) => x.id === curId);
+  const down = (x: FlxcConnection) => !!x.state && x.state !== 'open' && x.state !== 'connecting';
+  const pick = (anchor: HTMLElement) =>
+    menu(anchor, [
+      { icon: 'reopen', label: L('Otomatik: kişinin son yazdığı hesap'), on: !c.replyPinned, fn: () => onPick('', L('Cevap kişinin son yazdığı hesaptan gidecek')) },
+      { sep: true },
+      ...wa.map((x) => ({
+        icon: 'phone',
+        label: x.label + (down(x) ? ' · ' + L('bağlı değil') : ''),
+        on: !!c.replyPinned && x.id === curId,
+        fn: () => onPick(x.id, L('Cevap {n} hesabından gidecek', { n: x.label })),
+      })),
+    ]);
+  return (
+    <div className="flxc-frombar">
+      <span>{L('Gönderen')}:</span>
+      <button type="button" className="flxc-link" onClick={(e) => pick(e.currentTarget)} aria-haspopup="menu">
+        <span className="flxc-conn-dot" style={{ background: cur?.color || '#25d366' }} />
+        {cur ? cur.label : L('Bağlı hesap yok')}
+        {!c.replyPinned && cur && <em> · {L('otomatik')}</em>}
+        <I n="down" />
+      </button>
+    </div>
   );
 }
