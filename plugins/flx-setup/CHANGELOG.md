@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## 1.7.7
+## 1.7.8
 - Paketler ekranında telefonda araç çubuğu düzenli alt alta: "Tümünü güncelle", "Kurulanları etkinleştir", "Seçilenleri kur / güncelle" tam genişlik, toplu işlem seçimi ve Uygula tek satırda.
 
 ## 1.7.6
