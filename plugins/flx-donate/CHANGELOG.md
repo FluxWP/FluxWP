@@ -1,7 +1,7 @@
 # Değişiklikler
 
 ## 2.63.0
-- **Niyet çipleri yeni görünüm** (Ahmet, taslak B): Seçenekler tek bir sekme şeridinde (seçili sekme beyaz, fiyat altında). Altında adet kutusu ile "Ara toplam" kutusu yan yana (adet × adet başına tutar, anında); mobilde alt alta. Ara toplam zemini `--flxwb-subtot-bg` ile siteden değiştirilebilir.
+- **Niyet çipleri yeni görünüm** (Ahmet, taslak B): Seçenekler tek bir sekme şeridinde (her sekme açık gri çerçeveli ve köşeleri yuvarlak, seçili sekme beyaz ve koyu çerçeveli, fiyat altında). Altında adet kutusu ile "Ara toplam" kutusu yan yana (adet × adet başına tutar, anında); mobilde alt alta. Ara toplam zemini `--flxwb-subtot-bg` ile siteden değiştirilebilir.
 
 ## 2.62.0
 - **Niyet çipleri görünümü** (Ahmet): Seçenek görünümüne yeni "Niyet çipleri". Seçenekler (Nafile, Adak, Akika…) tek satırda fiyatlı çip, altında büyük "Kaç adet?" sayacı ve "Adet başına 6.000 ₺" satırı. Vekâletli türlerde her hissenin adı ve isteğe bağlı telefonu hep birlikte açık durur ("Hisse sahipleri"), "Diğerlerine uygula" tuşu korunur.
