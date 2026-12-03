@@ -310,6 +310,7 @@ function Settlement({ value, onChange }: { value: Settle; onChange: (s: Settle) 
                       <button type="button" className="flxdn-linkbtn" onClick={() => onChange({ ...value, period: s.period, partner: r.partnerId })}>
                         {r.name}
                       </button>
+                      {r.note ? <span className="flxdn-sub2">{r.note}</span> : null}
                       {r.uncosted ? <span className="flxdn-sub2">{r.uncosted}</span> : null}
                     </td>
                     <td className="num" data-label={t('Records')}>
@@ -429,10 +430,16 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
     currency: p.currency,
     active: p.active,
     note: p.note,
+    lead: p.lead,
+    accounting: p.accounting,
   });
   const set = <K extends keyof typeof v>(k: K, x: (typeof v)[K]) => setV((d) => ({ ...d, [k]: x }));
   const [pay, setPay] = useState({ received: false, date: p.today, amount: NONE, currency: p.currency, note: NONE });
-  const [agr, setAgr] = useState({ typeOption: '0|', validFrom: p.today, price: NONE, currency: p.currency, note: NONE });
+  const [agr, setAgr] = useState({ typeOption: '0|', validFrom: p.today, price: NONE, currency: p.currency, note: NONE, side: p.isSource && !p.isService ? 'SOURCE' : 'SERVICE', rule: 'FIXED' as 'NONE' | 'COST' | 'FIXED' });
+  const agrSource = agr.side === 'SOURCE';
+  const agrFixed = !agrSource || agr.rule !== 'NONE';
+  const agrDiff = agrSource && agr.rule === 'COST';
+  const staffChoices: SelectOption[] = [{ value: '0', label: t('Nobody') }, ...p.staff];
   const [ask, setAsk] = useState<{ kind: 'price' | 'payment'; id: number } | null>(null);
 
   const fail = (e: Error) => told({ kind: 'error', text: e.message || t('The action could not be completed.') });
@@ -570,6 +577,27 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
                   </Check>
                 </div>
               </div>
+              {v.isSource ? (
+                <div className="flxdn-psect">
+                  <h3 className="flxdn-psect__title">{t('Responsible people')}</h3>
+                  <div className="flxdn-fields-2">
+                    <div className="flxdn-field">
+                      <label htmlFor="flxdn-plead">{t('Lead')}</label>
+                      <Select id="flxdn-plead" value={String(v.lead)} onChange={(x) => set('lead', Number(x))} options={staffChoices} />
+                    </div>
+                    <div className="flxdn-field">
+                      <label htmlFor="flxdn-pacc">{t('Accounting')}</label>
+                      <Select id="flxdn-pacc" value={String(v.accounting)} onChange={(x) => set('accounting', Number(x))} options={staffChoices} />
+                    </div>
+                  </div>
+                  {p.databaseId ? (
+                    <p className="flxdn-help">
+                      {p.people.length ? t('%d people of this organization:', p.people.length) + ' ' + p.people.map((x) => x.label).join('; ') : t('Nobody is in this organization yet.')}{' '}
+                      {p.usersUrl ? <a href={p.usersUrl}>{t('Users')}</a> : null}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               <div className="flxdn-psect">
                 <h3 className="flxdn-psect__title">{t('Donation types')}</h3>
                 <div className="flxdn-checks">
@@ -731,7 +759,9 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
             <div>
               <h2 className="flxdn-card__title">{t('Agreements')}</h2>
               <p className="flxdn-card__hint">
-                {t('Agreed cost per type and option. The price valid on the day an item is sent is kept on the item. A partner whose agreements for a type are all switched off gets no new work for it.')}
+                {p.isSource
+                  ? t('Dated agreements: what the organization owes us per record (no charge, the service place\'s price or a fixed price) and, for a service place, what the work costs us. A later agreement leaves past months as they were.')
+                  : t('Agreed cost per type and option. The price valid on the day an item is sent is kept on the item. A partner whose agreements for a type are all switched off gets no new work for it.')}
               </p>
             </div>
           </div>
@@ -758,7 +788,10 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
                     const pill = a.active ? <span className="flxdn-pill flxdn-pill--ok">{t('Active')}</span> : <span className="flxdn-pill flxdn-pill--muted">{t('Passive')}</span>;
                     return (
                       <tr key={a.databaseId}>
-                        <td data-label={t('Donation type')}>{a.type}</td>
+                        <td data-label={t('Donation type')}>
+                          {a.type}
+                          {p.isSource ? <span className="flxdn-sub2">{a.side === 'SOURCE' ? t('Organization owes us') : t('Costs us')}</span> : null}
+                        </td>
                         <td data-label={t('Option')}>{a.option}</td>
                         <td className="num" data-label={t('Price')}>
                           {a.price}
@@ -793,9 +826,36 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
               className="flxdn-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                priceAdd.mutate({ input: { partnerId: p.databaseId, ...agr } });
+                priceAdd.mutate({ input: { partnerId: p.databaseId, typeOption: agr.typeOption, validFrom: agr.validFrom, price: agrFixed ? agr.price || '0' : '0', currency: agr.currency, note: agr.note, side: agr.side, rule: agrSource ? agr.rule : 'FIXED' } });
               }}
             >
+              {p.isSource && p.isService ? (
+                <div className="flxdn-field">
+                  <label htmlFor="flxdn-agr-side">{t('Agreement')}</label>
+                  <select id="flxdn-agr-side" value={agr.side} onChange={(e) => setAgr({ ...agr, side: e.target.value })}>
+                    <option value="SERVICE">{t('What the work costs us (%s)', p.partnerLabel)}</option>
+                    <option value="SOURCE">{t('What the organization owes us')}</option>
+                  </select>
+                </div>
+              ) : null}
+              {agrSource ? (
+                <div className="flxdn-field" role="radiogroup" aria-label={t('Price rule')}>
+                  <span className="flxdn-label">{t('Price rule')}</span>
+                  <div className="flxdn-rolebox">
+                    {(
+                      [
+                        ['NONE', t('No charge (main organization)'), t('Only the service place\'s cost is written; the organization owes nothing.')],
+                        ['FIXED', t('Price per record'), t('Like a service place agreement: the price below per record, by type and option (e.g. we pay 25 $, it owes 30 $).')],
+                        ['COST', t('The service place\'s price + difference'), t('The organization owes what the place costs us plus the difference below (25 $ + 5 $ = 30 $; leave 0 for the same price).')],
+                      ] as const
+                    ).map(([k, label, help]) => (
+                      <Check key={k} radio checked={agr.rule === k} onChange={() => setAgr({ ...agr, rule: k })} note={help}>
+                        {label}
+                      </Check>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               <div className="flxdn-fields-2">
                 <div className="flxdn-field">
                   <label htmlFor="flxdn-agr-type">{t('Donation type and option')}</label>
@@ -806,16 +866,18 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
                   <DatePicker id="flxdn-agr-from" value={agr.validFrom} onChange={(x: string) => setAgr({ ...agr, validFrom: x })} />
                 </div>
               </div>
-              <div className="flxdn-fields-amount">
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-agr-price">{t('Price')}</label>
-                  <input id="flxdn-agr-price" type="text" inputMode="decimal" required value={agr.price} onChange={(e) => setAgr({ ...agr, price: e.target.value })} />
+              {agrFixed ? (
+                <div className="flxdn-fields-amount">
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-agr-price">{agrDiff ? t('Difference') : t('Price')}</label>
+                    <input id="flxdn-agr-price" type="text" inputMode="decimal" required={!agrDiff} placeholder={agrDiff ? '0' : undefined} value={agr.price} onChange={(e) => setAgr({ ...agr, price: e.target.value })} />
+                  </div>
+                  <div className="flxdn-field">
+                    <label htmlFor="flxdn-agr-cur">{t('Currency')}</label>
+                    {curSelect('flxdn-agr-cur', agr.currency, (c) => setAgr({ ...agr, currency: c }))}
+                  </div>
                 </div>
-                <div className="flxdn-field">
-                  <label htmlFor="flxdn-agr-cur">{t('Currency')}</label>
-                  {curSelect('flxdn-agr-cur', agr.currency, (c) => setAgr({ ...agr, currency: c }))}
-                </div>
-              </div>
+              ) : null}
               <div className="flxdn-field">
                 <label htmlFor="flxdn-agr-note">{t('Note')}</label>
                 <input id="flxdn-agr-note" type="text" maxLength={190} value={agr.note} onChange={(e) => setAgr({ ...agr, note: e.target.value })} />

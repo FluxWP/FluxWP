@@ -89,6 +89,7 @@ flx_gql_type(
 			array(
 				'partnerId' => array( 'Int!', __( 'Partner id.', 'flx-donate' ) ),
 				'name'      => array( 'String!', __( 'Name.', 'flx-donate' ) ),
+				'note'      => array( 'String!', __( 'How an organization is charged (its agreement rule); empty for service places.', 'flx-donate' ) ),
 				'uncosted'  => array( 'String!', __( 'Records without a price; empty without one.', 'flx-donate' ) ),
 				'count'     => array( 'String!', __( 'Records, formatted.', 'flx-donate' ) ),
 				'sum'       => array( 'String!', __( 'Cost (or gift price), formatted.', 'flx-donate' ) ),
@@ -176,6 +177,8 @@ flx_gql_type(
 		'fields'      => flxb_gql_admin_fields(
 			array(
 				'databaseId' => array( 'Int!', __( 'Agreement id.', 'flx-donate' ) ),
+				'side'       => array( 'String!', __( 'SERVICE (what the place costs us) or SOURCE (what the organization owes us).', 'flx-donate' ) ),
+				'rule'       => array( 'String!', __( 'Organization rule: NONE (main organization), COST (the service place\'s price) or FIXED (the price).', 'flx-donate' ) ),
 				'type'       => array( 'String!', __( 'Donation type.', 'flx-donate' ) ),
 				'option'     => array( 'String!', __( 'Option.', 'flx-donate' ) ),
 				'price'      => array( 'String!', __( 'Price, formatted.', 'flx-donate' ) ),
@@ -194,6 +197,11 @@ flx_gql_type(
 		'fields'      => flxb_gql_admin_fields(
 			array(
 				'databaseId'   => array( 'Int!', __( 'Partner id; 0 = a new one.', 'flx-donate' ) ),
+				'lead'         => array( 'Int!', __( 'User id of the organization\'s lead; 0 = none.', 'flx-donate' ) ),
+				'accounting'   => array( 'Int!', __( 'User id of the organization\'s accountant; 0 = none.', 'flx-donate' ) ),
+				'people'       => array( '[FlxDonationChoice!]!', __( 'Site users of the organization (their organization on the Users screen).', 'flx-donate' ) ),
+				'staff'        => array( '[FlxDonationChoice!]!', __( 'Users who can be chosen as lead or accountant.', 'flx-donate' ) ),
+				'usersUrl'     => array( 'String!', __( 'The Users screen; empty without the right.', 'flx-donate' ) ),
 				'name'         => array( 'String!', __( 'Name.', 'flx-donate' ) ),
 				'pkey'         => array( 'String!', __( 'Key.', 'flx-donate' ) ),
 				'group'        => array( 'String!', __( 'Group.', 'flx-donate' ) ),
@@ -295,8 +303,17 @@ flx_gql_mutation(
 			'currency'    => array( 'String!', __( 'Currency.', 'flx-donate' ) ),
 			'active'      => array( 'Boolean!', __( 'Active.', 'flx-donate' ) ),
 			'note'        => array( 'String!', __( 'Note.', 'flx-donate' ) ),
+			'lead'        => array( 'Int', __( 'User id of the organization\'s lead; 0 = none, null = unchanged.', 'flx-donate' ) ),
+			'accounting'  => array( 'Int', __( 'User id of the organization\'s accountant; 0 = none, null = unchanged.', 'flx-donate' ) ),
 		),
 		static function ( array $in ) {
+			$extra = array();
+			if ( isset( $in['lead'] ) ) {
+				$extra['lead_user'] = max( 0, flxb_gql_int( $in['lead'] ) );
+			}
+			if ( isset( $in['accounting'] ) ) {
+				$extra['accounting_user'] = max( 0, flxb_gql_int( $in['accounting'] ) );
+			}
 			$res = FLXB_Admin_Partners_Service::save(
 				max( 0, flxb_gql_int( $in['id'] ?? 0 ) ),
 				array(
@@ -312,7 +329,7 @@ flx_gql_mutation(
 					'currency'     => flxb_gql_str( $in['currency'] ?? '' ),
 					'active'       => ! empty( $in['active'] ),
 					'note'         => flxb_gql_str( $in['note'] ?? '' ),
-				)
+				) + $extra
 			);
 			if ( is_wp_error( $res ) ) {
 				return $res;
@@ -337,9 +354,13 @@ flx_gql_mutation(
 			'currency'   => array( 'String!', __( 'Currency.', 'flx-donate' ) ),
 			'validFrom'  => array( 'String!', __( 'Valid from (Y-m-d).', 'flx-donate' ) ),
 			'note'       => array( 'String!', __( 'Note.', 'flx-donate' ) ),
+			'side'       => array( 'String', __( 'SERVICE (default) or SOURCE (an organization agreement).', 'flx-donate' ) ),
+			'rule'       => array( 'String', __( 'Organization rule: NONE, COST or FIXED (default).', 'flx-donate' ) ),
 		),
 		static fn( array $in ) => FLXB_Admin_Partners_Service::price_add(
 			array(
+				'side'       => strtolower( flxb_gql_str( $in['side'] ?? '' ) ),
+				'rule'       => strtolower( flxb_gql_str( $in['rule'] ?? '' ) ),
 				'partner_id' => flxb_gql_int( $in['partnerId'] ?? 0 ),
 				'type_opt'   => flxb_gql_str( $in['typeOption'] ?? '' ),
 				'price'      => flxb_gql_str( $in['price'] ?? '' ),

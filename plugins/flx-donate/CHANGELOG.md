@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2.64.0
+- **Kurum anlaşması** (Ahmet): İş ortakları'nda "bağış getiren" kurumun da tarihli anlaşmaları var; uygulama yeri anlaşması gibi tür ve seçenek bazında. Fiyat kuralı: **Kayıt başına fiyat** (ör. uygulama yerine 25 $ ödüyoruz, kurum 30 $ borçlanır), **Uygulama yerinin fiyatı + fark** (25 $ + 5 $ = 30 $; 0 = aynı fiyat) ya da **Ücret yok** (ana kurum; yalnız uygulama yerine gider yazılır). Anlaşma tarihlidir; sonradan değişse geçmiş aylar etkilenmez. Anlaşması olmayan kurum eskisi gibi bağış fiyatıyla hesaplanır.
+- **Mutabakat**: kurumların bize borcu kurala göre hesaplanır (kayıt başına), satırda kural yazılır; aylık kartlar da aynı hesapla. Uygulama yeri olan ve bağış da getiren ortakta iki anlaşma ayrı tutulur.
+- **Yetkililer**: kurum kartında kurumun **Mesul**'ü ve **Muhasebe**'si seçilir (FluxWP rolü olan kullanıcılar); kurumdaki kişiler (Kullanıcılar ekranında kurumu seçilenler) listelenir.
+- Hazır kurulum (preset) eşitlemesi yalnız uygulama yeri anlaşmalarını yeniler; kurum anlaşmalarına dokunmaz.
+
 ## 2.63.0
 - **Niyet çipleri yeni görünüm** (Ahmet, taslak B): Seçenekler tek bir sekme şeridinde (her sekme açık gri çerçeveli ve köşeleri yuvarlak, seçili sekme beyaz ve koyu çerçeveli, fiyat altında). Altında adet kutusu ile "Ara toplam" kutusu yan yana (adet × adet başına tutar, anında); mobilde alt alta. Ara toplam zemini `--flxwb-subtot-bg` ile siteden değiştirilebilir.
 

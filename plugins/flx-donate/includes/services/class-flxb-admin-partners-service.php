@@ -211,8 +211,21 @@ final class FLXB_Admin_Partners_Service {
 			}
 			$open     = array_filter( $open, static fn( $v ): bool => abs( self::f( $v ) ) > 0.004 );
 			$uncosted = self::i( $r['uncosted'] ?? 0 );
+			$free     = self::i( $r['free'] ?? 0 );
+			$rule     = $service ? '' : self::s( FLXB_Partners::source_rule( (int) $id ) );
+			$rules    = array(
+				'none'  => __( 'main organization, no charge', 'flx-donate' ),
+				'cost'  => __( 'the service place\'s price (+ difference)', 'flx-donate' ),
+				'fixed' => __( 'agreed price', 'flx-donate' ),
+			);
+			$note     = $rules[ $rule ] ?? '';
+			if ( $free && 'none' !== $rule ) {
+				/* translators: %d: records without a charge */
+				$note = trim( $note . ' · ' . sprintf( _n( '%d without a charge', '%d without a charge', $free, 'flx-donate' ), $free ), ' ·' );
+			}
 			$rows[]   = array(
 				'partnerId' => (int) $id,
+				'note'      => $note,
 				'name'      => self::s( $r['name'] ?? '' ),
 				/* translators: %d: items without a price */
 				'uncosted'  => $uncosted ? sprintf( _n( '%d without a price', '%d without a price', $uncosted, 'flx-donate' ), $uncosted ) : '',
@@ -330,19 +343,37 @@ final class FLXB_Admin_Partners_Service {
 				$t      = $types[ self::i( $a['type_id'] ?? 0 ) ] ?? null;
 				$key    = self::s( $a['option_key'] ?? '' );
 				$opt    = $t && '' !== $key ? FLXB_Types::option( $t, $key ) : null;
+				$src    = 'source' === ( $a['side'] ?? '' );
+				$rule   = self::s( $a['rule'] ?? 'fixed' );
 				$agrs[] = array(
 					'databaseId' => self::i( $a['id'] ?? 0 ),
+					'side'       => $src ? 'SOURCE' : 'SERVICE',
+					'rule'       => strtoupper( $rule ),
 					'type'       => $t ? self::s( $t['title'] ?? '' ) : __( 'All', 'flx-donate' ),
 					'option'     => is_array( $opt ) ? self::s( $opt['label'] ?? '' ) : ( '' !== $key ? $key : __( 'All', 'flx-donate' ) ),
-					'price'      => self::s( flxb_money( self::f( $a['price'] ?? 0 ), self::s( $a['currency'] ?? '' ) ) ),
+					'price'      => $src && 'none' === $rule ? __( 'No charge (main organization)', 'flx-donate' ) : ( $src && 'cost' === $rule ? ( self::f( $a['price'] ?? 0 ) > 0 ? sprintf( /* translators: %s: difference, e.g. 5 $ */ __( 'The service place\'s price + %s', 'flx-donate' ), self::s( flxb_money( self::f( $a['price'] ?? 0 ), self::s( $a['currency'] ?? '' ) ) ) ) : __( 'The service place\'s price', 'flx-donate' ) ) : self::s( flxb_money( self::f( $a['price'] ?? 0 ), self::s( $a['currency'] ?? '' ) ) ) ),
 					'validFrom'  => self::day( self::s( $a['valid_from'] ?? '' ) ),
 					'active'     => (bool) self::i( $a['active'] ?? 0 ),
 					'note'       => self::s( $a['note'] ?? '' ),
 				);
 			}
 		}
+		$meta   = self::map( FLXB_Partners::meta( $p ) );
+		$people = array();
+		foreach ( self::arr( FLXB_Partners::people( $id ) ) as $uid => $u ) {
+			$u        = self::map( $u );
+			$people[] = array(
+				'value' => (string) $uid,
+				'label' => self::s( $u['name'] ?? '' ) . ( self::arr( $u['roles'] ?? null ) ? ' · ' . implode( ', ', array_map( array( __CLASS__, 's' ), self::arr( $u['roles'] ) ) ) : '' ),
+			);
+		}
 		return array(
 			'databaseId'   => $id,
+			'lead'         => self::i( $meta['lead_user'] ?? 0 ),
+			'accounting'   => self::i( $meta['accounting_user'] ?? 0 ),
+			'people'       => $people,
+			'staff'        => self::staff(),
+			'usersUrl'     => current_user_can( 'list_users' ) ? self::s( admin_url( 'users.php' ) ) : '',
 			'name'         => self::s( $p['name'] ?? '' ),
 			'pkey'         => self::s( $p['pkey'] ?? '' ),
 			'group'        => self::s( $p['group_name'] ?? '' ),
@@ -364,6 +395,32 @@ final class FLXB_Admin_Partners_Service {
 			'payments'     => $pays,
 			'agreements'   => $agrs,
 		);
+	}
+
+	/**
+	 * Users who can be an organization's lead or accountant: everyone with a FluxWP role or an administrator.
+	 *
+	 * @return list<array{value: string, label: string}>
+	 */
+	private static function staff(): array {
+		$keys  = function_exists( 'flxr_roles' ) ? array_map( 'strval', array_keys( self::arr( flxr_roles() ) ) ) : array();
+		$names = wp_roles()->get_names();
+		$out   = array();
+		foreach ( get_users( array( 'role__in' => array_merge( $keys, array( 'administrator' ) ), 'number' => 500, 'orderby' => 'display_name' ) ) as $u ) {
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			$r = array();
+			foreach ( (array) $u->roles as $k ) {
+				$k = self::s( $k );
+				$r[] = isset( $names[ $k ] ) ? self::s( translate_user_role( self::s( $names[ $k ] ) ) ) : self::s( $k );
+			}
+			$out[] = array(
+				'value' => (string) $u->ID,
+				'label' => $u->display_name . ( $r ? ' · ' . implode( ', ', $r ) : '' ),
+			);
+		}
+		return $out;
 	}
 
 	private static function invalid( string $msg ): WP_Error {
@@ -399,7 +456,12 @@ final class FLXB_Admin_Partners_Service {
 		if ( ! FLXB_Partners::get( $pid ) ) {
 			return self::invalid( __( 'Partner not found.', 'flx-donate' ) );
 		}
-		if ( self::f( str_replace( ',', '.', self::s( $d['price'] ?? '' ) ) ) <= 0 ) {
+		$side = 'source' === self::s( $d['side'] ?? '' ) ? 'source' : 'service';
+		$rule = 'source' === $side && in_array( self::s( $d['rule'] ?? '' ), array( 'none', 'cost' ), true ) ? self::s( $d['rule'] ) : 'fixed';
+		if ( 'cost' === $rule && self::f( str_replace( ',', '.', self::s( $d['price'] ?? '' ) ) ) < 0 ) {
+			return self::invalid( __( 'The difference cannot be negative.', 'flx-donate' ) );
+		}
+		if ( 'fixed' === $rule && self::f( str_replace( ',', '.', self::s( $d['price'] ?? '' ) ) ) <= 0 ) {
 			return self::invalid( __( 'Enter an amount.', 'flx-donate' ) );
 		}
 		list( $tid, $opt ) = array_pad( explode( '|', self::s( $d['type_opt'] ?? '' ), 2 ), 2, '' );
@@ -408,7 +470,9 @@ final class FLXB_Admin_Partners_Service {
 				'partner_id' => $pid,
 				'type_id'    => $tid,
 				'option_key' => $opt,
-				'price'      => self::s( $d['price'] ?? '' ),
+				'side'       => $side,
+				'rule'       => $rule,
+				'price'      => 'none' === $rule ? '0' : self::s( $d['price'] ?? '' ),
 				'currency'   => self::s( $d['currency'] ?? '' ),
 				'valid_from' => self::s( $d['valid_from'] ?? '' ),
 				'note'       => self::s( $d['note'] ?? '' ),

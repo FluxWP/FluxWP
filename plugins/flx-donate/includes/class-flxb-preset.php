@@ -199,7 +199,7 @@ final class FLXB_Preset {
 			}
 		}
 		$prices = array();
-		foreach ( FLXB_Partners::prices( (int) $id ) as $pr ) {
+		foreach ( FLXB_Partners::prices( (int) $id, 'service' ) as $pr ) {
 			$prices[] = array(
 				'type'       => self::type_slug( $pr['type_id'] ),
 				'option'     => $pr['option_key'],
@@ -222,8 +222,8 @@ final class FLXB_Preset {
 		if ( is_wp_error( $pid ) ) {
 			return $pid;
 		}
-		/* Agreements: the preset's list is the whole list. */
-		foreach ( FLXB_Partners::prices( (int) $pid ) as $old ) {
+		/* Agreements: the preset's list is the whole list of service agreements (organization agreements stay). */
+		foreach ( FLXB_Partners::prices( (int) $pid, 'service' ) as $old ) {
 			FLXB_Partners::delete_price( (int) $old['id'] );
 		}
 		foreach ( $d['prices'] as $p ) {
