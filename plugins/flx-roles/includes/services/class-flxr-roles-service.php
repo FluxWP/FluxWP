@@ -221,7 +221,7 @@ final class FLXR_Roles_Service {
 			require_once ABSPATH . 'wp-admin/includes/user.php';
 		}
 		$counts   = count_users();
-		$avail    = (array) ( $counts['avail_roles'] ?? array() );
+		$avail    = $counts['avail_roles'];
 		$editable = array_map( 'strval', array_keys( (array) get_editable_roles() ) );
 		$flux     = self::role_keys();
 		$names    = (array) wp_roles()->role_names;
@@ -243,7 +243,7 @@ final class FLXR_Roles_Service {
 	/** Every user on the site (Users screen total). */
 	public static function user_total(): int {
 		$c = count_users();
-		return (int) ( $c['total_users'] ?? 0 );
+		return $c['total_users'];
 	}
 
 	/**
