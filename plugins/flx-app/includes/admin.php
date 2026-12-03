@@ -1,8 +1,10 @@
 <?php
 /**
- * Kullanıcılar › Uygulama erişimi (yönetici olmayanlarda Profil altında) ve sol menüde "Uygulama" (yöneticiler).
- * İki sayfa da ortak React ekranıdır (includes/flux-ui.php); klasik PHP sayfası yoktur. Ekranların okuduğu
- * kataloglar admin-catalogs.php'de.
+ * Sol menüde "Uygulama" (yöneticiler): ortak React ekranı (includes/flux-ui.php); klasik PHP sayfası yoktur. Ekranların
+ * okuduğu kataloglar admin-catalogs.php'de.
+ *
+ * 0.11.0: "Uygulama erişimi" ayrı sayfa değil, kullanıcının profilinde bir sekme (includes/profile-tab.php). Eski adres
+ * (users.php?page=flx-app) profile.php#app'e yönlenir.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,7 +13,6 @@ add_action(
 	'admin_menu',
 	function () {
 		$pages = array(
-			add_users_page( __( 'App access', 'flx-app' ), __( 'App access', 'flx-app' ), 'read', 'flx-app', 'flxapp_render_page' )                                                                                  => 'flx-app',
 			add_menu_page( __( 'Application', 'flx-app' ), __( 'Application', 'flx-app' ), 'manage_options', 'flxapp-settings', 'flxapp_render_settings_page', 'dashicons-smartphone', 72 ) => 'flxapp-settings',
 		);
 		foreach ( $pages as $hook => $page ) {
@@ -27,10 +28,18 @@ add_action(
 	}
 );
 
-/** App access (everyone). */
-function flxapp_render_page() {
-	flxapp_flux_root();
-}
+/* Old App access page (links in e-mails, bookmarks, the app's OAuth screen) → the profile tab. */
+add_action(
+	'admin_menu', // Before WordPress's "page does not exist" check (wp-admin/menu.php), which would stop the request.
+	static function () {
+		global $pagenow;
+		if ( 'users.php' === $pagenow && 'flx-app' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			wp_safe_redirect( flxapp_access_url() );
+			exit;
+		}
+	},
+	0
+);
 
 /** Application (administrators). */
 function flxapp_render_settings_page() {

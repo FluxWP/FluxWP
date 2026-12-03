@@ -66,3 +66,13 @@ fragment FlxRolePersonPage on FlxRoleMemberConnection {
   }
   totalCount
 }
+
+fragment FlxUserRow on FlxRoleMember {
+  ...FlxRolePersonRow
+  login
+  registered
+  wpRole
+  roleNames
+  deleteUrl
+  isSelf
+}

@@ -118,6 +118,10 @@ type FlxRoleMember {
   admin: Boolean!
   """User ID."""
   databaseId: Int!
+  """
+  WordPress page that deletes the user (asks what happens to their content); empty when not allowed.
+  """
+  deleteUrl: String
   """Profile edit page."""
   editUrl: String!
   """E-mail address."""
@@ -130,8 +134,12 @@ type FlxRoleMember {
   iban: String
   """Account holder of the own IBAN."""
   ibanHolder: String
+  """The signed-in user."""
+  isSelf: Boolean!
   """Last name."""
   lastName: String!
+  """Username."""
+  login: String!
   """Display name."""
   name: String!
   """Organization the person belongs to; empty without one."""
@@ -140,10 +148,18 @@ type FlxRoleMember {
   phone: FlxPhone
   """Personal referral link; empty when the person cannot be a referrer."""
   referralLink: String
+  """Registration time (ISO 8601, UTC)."""
+  registered: String
   """FluxWP role key; empty without one."""
   role: String
   """FluxWP role name; empty without one."""
   roleLabel: String
+  """Names of every WordPress role the user has."""
+  roleNames: [String!]!
+  """
+  Main WordPress role key: the FluxWP role, else the first role; empty without one.
+  """
+  wpRole: String
 }
 
 """Input for the flxRoleMemberAdd mutation."""
@@ -274,6 +290,12 @@ input FlxRolePersonSaveInput {
   id: Int
   """Last name."""
   lastName: String
+  """
+  Username of a new user; empty = made from the e-mail, number or name. Cannot be changed later.
+  """
+  login: String
+  """New user: send the WordPress e-mail with a link to set the password."""
+  notify: Boolean
   """Organization ID; 0 removes it."""
   org: Int
   """WhatsApp number; empty removes it."""
@@ -374,6 +396,48 @@ input FlxRolesSaveRoleInput {
   key: String!
 }
 
+"""A WordPress role in the Users screen."""
+type FlxUserRole {
+  """The signed-in user may give this role."""
+  assignable: Boolean!
+  """Number of users with the role."""
+  count: Int!
+  """A FluxWP role: organization and own IBAN apply."""
+  flux: Boolean!
+  """Role key."""
+  key: String!
+  """Role name in the user&#039;s language."""
+  label: String!
+}
+
+"""Input for the flxUsersSetRole mutation."""
+input FlxUsersSetRoleInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 500)."""
+  ids: [Int!]!
+  """WordPress role key."""
+  role: String!
+}
+
+"""The payload for the flxUsersSetRole mutation."""
+type FlxUsersSetRolePayload {
+  """Number of users changed."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Names of the users left as they were."""
+  skipped: [String!]!
+}
+
 extend type FlxViewer {
   """
   The viewer&#039;s personal referral link; empty when they cannot be a referrer.
@@ -438,6 +502,13 @@ extend type RootMutation {
     """Input for the flxRolesSave mutation"""
     input: FlxRolesSaveInput!
   ): FlxRolesSavePayload
+  """
+  Gives many users one role (Users screen). Administrators and yourself are skipped.
+  """
+  flxUsersSetRole(
+    """Input for the flxUsersSetRole mutation"""
+    input: FlxUsersSetRoleInput!
+  ): FlxUsersSetRolePayload
 }
 
 extend type RootQuery {
@@ -471,4 +542,27 @@ extend type RootQuery {
   flxRoles: [FlxRole!]!
   """Settings and links of the Roles and access page."""
   flxRolesConfig: FlxRolesConfig!
+  """Number of users on the site."""
+  flxUserCount: Int!
+  """Every WordPress role with its user count; FluxWP roles first."""
+  flxUserRoles: [FlxUserRole!]!
+  """
+  Every user of the site (Users screen): search, role, organization and order.
+  """
+  flxUsers(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """ASC (default) or DESC."""
+    order: String
+    """name (default), email, login or registered."""
+    orderby: String
+    """Only this organization; -1 = people without one."""
+    org: Int
+    """Only this WordPress role."""
+    role: String
+    """Name, e-mail, username or part of the WhatsApp number."""
+    search: String
+  ): FlxRoleMemberConnection!
 }

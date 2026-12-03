@@ -1,8 +1,12 @@
 <?php
 /**
- * Kullanıcılar › Roller ve erişim. Sayfa FluxWP uygulamasıyla aynı React ekranını açar (assets/flux/,
- * tools/fluxapp/embed-sync.sh flx-roles; veri GraphQL'den). Klasik PHP sayfası yoktur; ekran açılamazsa
- * Flux GraphQL "yüklenemedi" uyarısını gösterir.
+ * Kullanıcılar › Tüm kullanıcılar (1.9.0, flx-users) ve Kullanıcılar › Roller (flx-roles). İki sayfa da FluxWP
+ * uygulamasıyla aynı React ekranını açar (assets/flux/, tools/fluxapp/embed-sync.sh flx-roles; veri GraphQL'den).
+ * Klasik PHP sayfası yoktur; ekran açılamazsa Flux GraphQL "yüklenemedi" uyarısını gösterir.
+ *
+ * Tüm kullanıcılar: WordPress'in users.php listesi ve user-new.php formu yöneticide bu ekrana yönlenir (tek tablo, tek
+ * "Kullanıcı ekle" penceresi). users.php'nin işlemleri (silme onayı vb.) ve yönetici olmayanlar WordPress'te kalır;
+ * ekran açılamıyorsa (GraphQL yok, paket eksik) WordPress'in kendi sayfaları açılır.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,13 +15,83 @@ function flxr_admin_url( $args = array() ) {
 	return add_query_arg( $args, admin_url( 'users.php?page=flx-roles' ) );
 }
 
+/** Users screen address (page=flx-users). */
+function flxr_users_url( $args = array() ) {
+	return add_query_arg( $args, admin_url( 'users.php?page=flx-users' ) );
+}
+
+/** May this request use the Users screen instead of WordPress's list (administrator, screen can open)? */
+function flxr_users_screen_on(): bool {
+	return current_user_can( 'manage_options' ) && function_exists( 'flx_admin_screen_usable' ) && flx_admin_screen_usable( 'flx-users' );
+}
+
+/* users.php without an action → the Users screen (search and role filter carried over). */
+add_action(
+	'load-users.php',
+	static function () {
+		// phpcs:disable WordPress.Security.NonceVerification
+		if ( isset( $_REQUEST['page'] ) || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) || ! flxr_users_screen_on() ) {
+			return;
+		}
+		foreach ( array( 'action', 'action2' ) as $k ) {
+			$a = sanitize_key( wp_unslash( $_REQUEST[ $k ] ?? '' ) );
+			if ( '' !== $a && '-1' !== $a ) {
+				return; // WordPress's own steps (delete confirmation, bulk) stay.
+			}
+		}
+		$args = array();
+		if ( isset( $_GET['s'] ) && '' !== trim( (string) wp_unslash( $_GET['s'] ) ) ) {
+			$args['s'] = rawurlencode( sanitize_text_field( wp_unslash( $_GET['s'] ) ) );
+		}
+		if ( isset( $_GET['role'] ) ) {
+			$args['role'] = sanitize_key( wp_unslash( $_GET['role'] ) );
+		}
+		if ( isset( $_GET['update'] ) ) {
+			$args['update'] = sanitize_key( wp_unslash( $_GET['update'] ) ); // del, add … → notice on the screen.
+		}
+		// phpcs:enable
+		wp_safe_redirect( flxr_users_url( $args ) );
+		exit;
+	}
+);
+
+/* user-new.php → the shared "Add user" window on the Users screen (multisite keeps WordPress's page: invite flow). */
+add_action(
+	'load-user-new.php',
+	static function () {
+		if ( is_multisite() || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) || ! flxr_users_screen_on() ) {
+			return;
+		}
+		wp_safe_redirect( flxr_users_url( array( 'new' => 1 ) ) );
+		exit;
+	}
+);
+
 add_action(
 	'admin_menu',
 	function () {
-		add_users_page( __( 'Roles and access', 'flx-roles' ), __( 'Roles and access', 'flx-roles' ), 'manage_options', 'flx-roles', 'flxr_render_page' );
+		add_users_page( __( 'Roles', 'flx-roles' ), __( 'Roles', 'flx-roles' ), 'manage_options', 'flx-roles', 'flxr_render_page' );
 		if ( ! function_exists( 'flx_admin_screen' ) ) {
 			return;
 		}
+		flx_admin_screen(
+			'flx-users',
+			array(
+				'module'       => 'flxr-users',
+				'assets_dir'   => FLXR_DIR . 'assets/flux/',
+				'assets_url'   => FLXR_URL . 'assets/flux/',
+				'version'      => FLXR_VERSION,
+				'options'      => 'flxr_screen_options',
+				'needs'        => function_exists( 'flx_phone_enqueue' ) ? array( 'flxPhone' ) : array(),
+				'container_id' => 'flxr-users-app',
+				'wrap_class'   => 'flxr-wrap',
+				'preload'      => array( array( 'FlxUsersScreen', flxr_users_preload_vars() ) ),
+			)
+		);
+		// The Users screen takes the place of WordPress's "All Users" item (same position, same name).
+		add_users_page( __( 'Users', 'flx-roles' ), __( 'All users', 'flx-roles' ), 'manage_options', 'flx-users', 'flxr_render_users_page', 0 );
+		// First item of the menu, so the top-level "Users" link opens it too; WordPress's list item goes.
+		remove_submenu_page( 'users.php', flxr_users_screen_on() ? 'users.php' : 'flx-users' );
 		flx_admin_screen(
 			'flx-roles',
 			array(
@@ -25,35 +99,62 @@ add_action(
 				'assets_dir' => FLXR_DIR . 'assets/flux/',
 				'assets_url' => FLXR_URL . 'assets/flux/',
 				'version'    => FLXR_VERSION,
-				'options'    => static function () {
-					$accent = function_exists( 'flxa_accent' ) ? (string) flxa_accent() : '#2c7a64';
-					return array(
-						'colors' => array(
-							'primary'         => $accent,
-							'primaryContrast' => function_exists( 'flxa_on_color' ) ? (string) flxa_on_color( $accent ) : '#ffffff',
-						),
-					);
-				},
-				'needs'        => function_exists( 'flx_phone_enqueue' ) ? array( 'flxPhone' ) : array(), // 1.8.1: the People form's phone widget; reached in-app without it, the page loads normally.
+				'options'      => 'flxr_screen_options',
 				'container_id' => 'flxr-app',
 				'wrap_class'   => 'flxr-wrap',
-				'preload'      => array( array( 'FlxRolesScreen' ), array( 'FlxRolePeople', array( 'first' => 100, 'org' => null, 'role' => null, 'search' => null ) ) ),
+				'preload'      => array( array( 'FlxRolesScreen', array( 'members' => 0 ) ) ),
 			)
 		);
 	}
 );
 
-/* The People form uses the shared phone field (country code + validation). */
+/** Mount options of both screens. */
+function flxr_screen_options() {
+	$accent = function_exists( 'flxa_accent' ) ? (string) flxa_accent() : '#2c7a64';
+	return array(
+		'colors' => array(
+			'primary'         => $accent,
+			'primaryContrast' => function_exists( 'flxa_on_color' ) ? (string) flxa_on_color( $accent ) : '#ffffff',
+		),
+	);
+}
+
+/** First query of the Users screen: the same variables the screen starts with (search / role from the address). */
+function flxr_users_preload_vars(): array {
+	// phpcs:disable WordPress.Security.NonceVerification
+	$s    = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+	$role = isset( $_GET['role'] ) ? sanitize_key( wp_unslash( $_GET['role'] ) ) : '';
+	// phpcs:enable
+	return array(
+		'search'  => '' !== trim( $s ) ? trim( $s ) : null,
+		'role'    => '' !== $role ? $role : null,
+		'org'     => null,
+		'orderby' => 'name',
+		'order'   => 'ASC',
+		'first'   => 20,
+		'after'   => null,
+	);
+}
+
+/* The user form uses the shared phone field (country code + validation). */
 add_action(
 	'admin_enqueue_scripts',
 	static function () {
-		if ( 'flx-roles' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) && function_exists( 'flx_phone_enqueue' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( in_array( $page, array( 'flx-users', 'flx-roles' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
 			flx_phone_enqueue();
 		}
 	}
 );
 
 function flxr_render_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to do this.', 'flx-roles' ), 403 );
+	}
+	flx_admin_screen_page();
+}
+
+function flxr_render_users_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'You are not allowed to do this.', 'flx-roles' ), 403 );
 	}

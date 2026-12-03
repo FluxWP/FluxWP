@@ -16,7 +16,7 @@ function flxapp_system_checks( $checks ) {
 	global $wpdb;
 	$checks = is_array( $checks ) ? $checks : array();
 	$src    = __( 'Flux App', 'flx-app' );
-	$url    = admin_url( 'users.php?page=flx-app' );
+	$url    = admin_url( 'profile.php#app' );
 	$t      = flxapp_table();
 	$ok     = $t === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ); // phpcs:ignore WordPress.DB
 

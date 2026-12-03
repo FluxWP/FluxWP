@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.11.0
+- **Uygulama erişimi profilde bir sekme** (Ahmet): Kullanıcılar › Uygulama erişimi ayrı sayfası kalktı. Cihazlar, uygulama oturumları, API anahtarları ve masaüstü uygulaması kendi profilinizde "Uygulama erişimi" sekmesinde (profile.php#app). Eski adres oraya yönlenir; uygulamada ekran aynı.
+
 ## 0.10.9
 - Telefon uygulamasında (1.0.5+) ortak aranabilir seçiciler telefonun kendi alttan listesiyle açılır (köprü `select` türü); eski uygulama sürümlerinde sitenin alttan penceresi kalır.
 - Uygulamada ekranın başlığı, paket ikonu ve alt başlığı sayfada gizlenir, başlık uygulamanın üst çubuğunda görünür (köprü ekranın H1'ini iletir, ekran içinde sayfa değişince güncellenir). Geri ve eylem düğmeleri yerinde kalır.

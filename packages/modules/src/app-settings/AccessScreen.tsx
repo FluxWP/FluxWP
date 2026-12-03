@@ -1,4 +1,5 @@
-// Flux App › App access (every user): own devices, app sessions, API keys, desktop app download.
+// Flux App › App access (every user): own devices, app sessions, API keys, desktop app download. In wp-admin it is a
+// tab of the user's own profile (startPage "profile", flx-app includes/profile-tab.php), so it draws without a page title.
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
@@ -17,7 +18,7 @@ export function AccessScreen() {
   const { t } = useMemo(() => translator(i18n.language), [i18n.language]);
   return (
     <FlxGraphQLProvider client={client} scope={host.scope}>
-      <ScreenProvider title={t('App access')} sub={host.mode === 'wp' ? <SettingsLink label={t('App settings')} /> : undefined}>
+      <ScreenProvider title={t('App access')} bare={host.mode === 'wp' && host.startPage === 'profile'} sub={host.mode === 'wp' ? <SettingsLink label={t('App settings')} /> : undefined}>
         <AccessTab all={false} />
       </ScreenProvider>
     </FlxGraphQLProvider>

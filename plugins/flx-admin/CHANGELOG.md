@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 1.18.2
+- Kullanıcı düzenleme ekranında özet kartının altında ayrı duran "Kullanıcı ekle" düğmesi kalktı (Ahmet). Kullanıcı ekleme tek yerde: Kullanıcılar ekranındaki ortak pencere (Flux Roles 1.9.0).
+
 ## 1.18.1
 - Ekranlardaki tüm tek satırlı alanlar (metin, sayı, e-posta, şifre, tarih, saat, select) ve liste çubuğundaki düğmeler aynı yükseklikte (40 px, `--flux-control-h`). Önceden paketlere göre 36, 40, 42 ve 44 px karışıktı; arama, select ve "Filtreler" yan yana farklı boyda duruyordu.
 

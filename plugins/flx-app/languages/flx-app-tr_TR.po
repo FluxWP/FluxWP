@@ -52,11 +52,11 @@ msgstr "Kart"
 msgid "Text"
 msgstr "Metin"
 
-msgid "App access"
-msgstr "Uygulama erişimi"
-
 msgid "You are not allowed to do this."
 msgstr "Bu işlem için yetkiniz yok."
+
+msgid "App access"
+msgstr "Uygulama erişimi"
 
 msgid "FluxWP Mobile"
 msgstr "FluxWP Mobil"
@@ -190,8 +190,8 @@ msgstr "Değiştir"
 msgid "The app works with your permissions: the menus and actions your role can see."
 msgstr "Uygulama sizin yetkilerinizle çalışır: rolünüzün gördüğü menü ve işlemler."
 
-msgid "You can revoke access at any time under Users › App access."
-msgstr "Erişimi istediğiniz zaman Kullanıcılar › Uygulama erişimi sayfasından kaldırabilirsiniz."
+msgid "You can revoke access at any time under Profile › App access."
+msgstr "Erişimi istediğiniz zaman Profil › Uygulama erişimi sekmesinden kaldırabilirsiniz."
 
 msgid "After approval you will return to %s."
 msgstr "Onaydan sonra %s adresine dönülecek."

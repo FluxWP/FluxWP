@@ -1,7 +1,7 @@
 <?php
 /**
- * "Application" (administrators) and "App access" (everyone) open the same React screens as the FluxWP app
- * (assets/flux/, tools/fluxapp/embed-sync.sh flx-app). There are no classic pages: without Flux GraphQL or the
+ * "Application" (administrators) and the profile's "App access" tab (everyone, includes/profile-tab.php) open the same
+ * React screens as the FluxWP app (assets/flux/, tools/fluxapp/embed-sync.sh flx-app). There are no classic pages: without Flux GraphQL or the
  * bundle the page says it cannot open.
  *
  * @package flx-app
@@ -56,7 +56,7 @@ add_action(
 		if ( ! function_exists( 'flx_admin_screen' ) || ! flxapp_flux_available() ) {
 			return;
 		}
-		foreach ( array( 'flxapp-settings', 'flx-app' ) as $page ) {
+		foreach ( array( 'flxapp-settings' ) as $page ) {
 			flx_admin_screen(
 				$page,
 				array(
@@ -67,7 +67,7 @@ add_action(
 					'options'      => 'flxapp_flux_options',
 					'start_param'  => 'tab',
 					'container_id' => 'flxapp-app',
-					'preload'      => 'flx-app' === $page ? array( array( 'FlxAppAccess', array( 'all' => false ) ) ) : array( array( 'FlxAppAdminSettings' ) ),
+					'preload'      => array( array( 'FlxAppAdminSettings' ) ),
 					'wrap_class'   => 'flxapp-wrap',
 				)
 			);
@@ -91,7 +91,7 @@ function flxapp_flux_assets( $page ) {
 			'siteName'  => get_bloginfo( 'name' ),
 			'adminUrl'  => admin_url(),
 			'theme'     => 'light',
-			'startPage' => isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'startPage' => 'flx-app' === $page ? 'profile' : ( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '' ), // phpcs:ignore WordPress.Security.NonceVerification
 		),
 		flxapp_flux_options( $page )
 	);

@@ -2,7 +2,7 @@
 // switch, date formatting, and the "payload with errors" helper every mutation uses.
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Screen } from '@fluxwp/ui';
+import { Modal, Screen, type ScreenProps } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 
@@ -32,7 +32,7 @@ export function useScreen(): Screen {
   return c;
 }
 
-export function ScreenProvider({ children, title, lead, sub }: { children: ReactNode; title: string; lead?: string; /** Under the title instead of `lead` (classic "App settings" button). */ sub?: ReactNode }) {
+export function ScreenProvider({ children, title, lead, sub, bare }: { children: ReactNode; title: string; lead?: string; /** Under the title instead of `lead` (classic "App settings" button). */ sub?: ReactNode; /** Inside another page (the profile's App access tab): no page title or frame. */ bare?: boolean }) {
   const host = useHost();
   const { i18n } = useTranslation();
   const { t, tn } = useMemo(() => translator(i18n.language), [i18n.language]);
@@ -55,7 +55,8 @@ export function ScreenProvider({ children, title, lead, sub }: { children: React
   );
   return (
     <Ctx.Provider value={value}>
-      <Screen
+      <Frame
+        bare={!!bare}
         className="flxas-app"
         icon={host.appIcon}
         title={title}
@@ -92,8 +93,20 @@ export function ScreenProvider({ children, title, lead, sub }: { children: React
             </div>
           </Modal>
         )}
-      </Screen>
+      </Frame>
     </Ctx.Provider>
+  );
+}
+
+/** The shared Screen, or a plain block with the notice on top when the screen sits inside another page. */
+function Frame({ bare, children, ...p }: ScreenProps & { bare: boolean; children: ReactNode }) {
+  if (!bare) return <Screen {...p}>{children}</Screen>;
+  return (
+    <div className={p.className + ' flxas-bare'}>
+      {p.notice}
+      {p.subtitle && <div className="flxas-bare__sub">{p.subtitle}</div>}
+      {children}
+    </div>
   );
 }
 

@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 1.9.0
+- **Tek kullanıcı ekranı** (Ahmet): WordPress'in Kullanıcılar listesinin yerine Flux'un kendi tablosu (Kullanıcılar › Tüm kullanıcılar). Sitedeki **tüm** WordPress kullanıcıları görünür; WordPress'ten, WooCommerce'ten ya da başka yerden eklenen kullanıcı da hemen listede. Rol süzgeci (sayılarıyla), arama (ad, e-posta, kullanıcı adı, numara), kurum süzgeci, sıralanabilir sütunlar, sayfalama.
+- **Sütun seçimi**: Kullanıcı adı, E-posta, WhatsApp numarası, Rol, Kurum, IBAN, Kayıt tarihi, Referans linki (kopyala). Seçim tarayıcıda hatırlanır. Telefonda satırlar kart olur.
+- **Toplu rol değiştirme**: seçili kullanıcılara tek rol (yöneticiler ve kendiniz atlanır).
+- **Tek "Kullanıcı ekle" penceresi**: listedeki düğme, satıra basınca açılan düzenleme ve WordPress'in user-new.php sayfası aynı ortak pencereyi açar (ad, kullanıcı adı, e-posta, WhatsApp, her WordPress rolü; personel rollerinde kurum + kendi IBAN'ı; yeni kullanıcıya WordPress'in "parolanı belirle" e-postası isteğe bağlı). Silme WordPress'in kendi onay sayfasıyla (içeriği kime aktarılacağını sorar).
+- **Roller ve erişim → Roller**: Kişiler sekmesi ve rol altındaki kişi listeleri kalktı (Kullanıcılar ekranında). Rol kartındaki kişi sayısı o rolün süzülmüş kullanıcı listesini açar.
+- users.php yalnız yöneticide ve ekran açılabiliyorsa yönlenir; silme onayı gibi WordPress adımları ve yönetici olmayanlar WordPress'te kalır. Ekran açılamazsa WordPress'in kendi sayfaları çalışır.
+- GraphQL: `flxUsers`, `flxUserRoles`, `flxUserCount`, `flxUsersSetRole`; `FlxRoleMember` alanları `login`, `registered`, `wpRole`, `roleNames`, `deleteUrl`, `isSelf`; `flxRolePersonSave` girdileri `login`, `notify` ve her WordPress rolü.
+
 ## 1.8.3
 - Türkçede Director rolünün adı "Yönetici" yerine "Müdür": Roller tablosunda hem bu rol hem WordPress yöneticisi (Administrator) "Yönetici" görünüyordu. Rol anahtarı (`flx_yonetici`), yetkileri ve atanmış kullanıcılar değişmedi. Eksik Türkçe metin tamamlandı.
 

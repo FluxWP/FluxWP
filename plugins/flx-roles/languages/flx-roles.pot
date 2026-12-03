@@ -22,6 +22,15 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+msgid "Roles"
+msgstr ""
+
+msgid "Users"
+msgstr ""
+
+msgid "All users"
+msgstr ""
+
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -217,6 +226,18 @@ msgstr ""
 msgid "All enabled permissions are enforced."
 msgstr ""
 
+msgid "Choose a role."
+msgstr ""
+
+msgid "You can't change your own role."
+msgstr ""
+
+msgid "An administrator's role is changed on their profile."
+msgstr ""
+
+msgid "You are not allowed to change this user's role."
+msgstr ""
+
 msgid "Enter a name."
 msgstr ""
 
@@ -232,7 +253,10 @@ msgstr ""
 msgid "Another user has this e-mail address."
 msgstr ""
 
-msgid "Choose a role."
+msgid "The username may only contain letters, numbers and . _ - @"
+msgstr ""
+
+msgid "This username is taken."
 msgstr ""
 
 msgid "The phone number is not valid."
@@ -349,6 +373,24 @@ msgstr ""
 msgid "Account holder of the own IBAN."
 msgstr ""
 
+msgid "Username."
+msgstr ""
+
+msgid "Registration time (ISO 8601, UTC)."
+msgstr ""
+
+msgid "Main WordPress role key: the FluxWP role, else the first role; empty without one."
+msgstr ""
+
+msgid "Names of every WordPress role the user has."
+msgstr ""
+
+msgid "WordPress page that deletes the user (asks what happens to their content); empty when not allowed."
+msgstr ""
+
+msgid "The signed-in user."
+msgstr ""
+
 msgid "A page of the people in a role."
 msgstr ""
 
@@ -434,6 +476,36 @@ msgid "Only this organization; -1 = people without one."
 msgstr ""
 
 msgid "Only this role."
+msgstr ""
+
+msgid "A WordPress role in the Users screen."
+msgstr ""
+
+msgid "Number of users with the role."
+msgstr ""
+
+msgid "A FluxWP role: organization and own IBAN apply."
+msgstr ""
+
+msgid "The signed-in user may give this role."
+msgstr ""
+
+msgid "Every user of the site (Users screen): search, role, organization and order."
+msgstr ""
+
+msgid "Only this WordPress role."
+msgstr ""
+
+msgid "name (default), email, login or registered."
+msgstr ""
+
+msgid "ASC (default) or DESC."
+msgstr ""
+
+msgid "Every WordPress role with its user count; FluxWP roles first."
+msgstr ""
+
+msgid "Number of users on the site."
 msgstr ""
 
 msgid "Organizations a person can belong to; empty when no package gives organizations."
@@ -529,6 +601,12 @@ msgstr ""
 msgid "Account holder; empty = the person's name."
 msgstr ""
 
+msgid "Username of a new user; empty = made from the e-mail, number or name. Cannot be changed later."
+msgstr ""
+
+msgid "New user: send the WordPress e-mail with a link to set the password."
+msgstr ""
+
 msgid "The person after saving."
 msgstr ""
 
@@ -536,4 +614,19 @@ msgid "Adds an organization people can belong to (kept by the package that gives
 msgstr ""
 
 msgid "The organization (the existing one when the name is already there)."
+msgstr ""
+
+msgid "Gives many users one role (Users screen). Administrators and yourself are skipped."
+msgstr ""
+
+msgid "User IDs (at most 500)."
+msgstr ""
+
+msgid "WordPress role key."
+msgstr ""
+
+msgid "Number of users changed."
+msgstr ""
+
+msgid "Names of the users left as they were."
 msgstr ""

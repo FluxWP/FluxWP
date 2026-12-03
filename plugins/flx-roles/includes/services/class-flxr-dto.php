@@ -95,6 +95,12 @@ final class FLXR_Member {
 	 * @param string $iban          Own IBAN, no spaces ('' = none).
 	 * @param string $iban_holder   Account holder.
 	 * @param bool   $admin         WordPress administrator (role cannot be set here).
+	 * @param string       $login      Username (1.9.0).
+	 * @param string       $registered Registration time, UTC, Y-m-d H:i:s.
+	 * @param string       $wp_role    Main WordPress role key: the FluxWP role, else the first role ('' = none).
+	 * @param list<string> $role_names Names of every WordPress role the user has.
+	 * @param string       $delete_url WordPress "delete user" page ('' = not allowed, e.g. yourself).
+	 * @param bool         $is_self    The signed-in user.
 	 */
 	public function __construct(
 		public readonly int $user_id,
@@ -112,6 +118,33 @@ final class FLXR_Member {
 		public readonly string $iban = '',
 		public readonly string $iban_holder = '',
 		public readonly bool $admin = false,
+		public readonly string $login = '',
+		public readonly string $registered = '',
+		public readonly string $wp_role = '',
+		public readonly array $role_names = array(),
+		public readonly string $delete_url = '',
+		public readonly bool $is_self = false,
+	) {}
+}
+
+/**
+ * A WordPress role in the Users screen filter and the user form (1.9.0).
+ */
+final class FLXR_User_Role {
+
+	/**
+	 * @param string $key        Role key.
+	 * @param string $label      Role name in the user's language.
+	 * @param int    $count      Number of users with the role.
+	 * @param bool   $flux       A FluxWP role (organization and own IBAN apply).
+	 * @param bool   $assignable The signed-in user may give this role.
+	 */
+	public function __construct(
+		public readonly string $key,
+		public readonly string $label,
+		public readonly int $count,
+		public readonly bool $flux,
+		public readonly bool $assignable,
 	) {}
 }
 

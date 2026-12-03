@@ -206,3 +206,9 @@ add_filter(
 	10,
 	2
 );
+
+/* 1.9.0 Users screen: a user added or changed anywhere (WordPress profile, WooCommerce, CRM …) shows at once. */
+foreach ( array( 'user_register', 'profile_update', 'deleted_user', 'set_user_role', 'add_user_role', 'remove_user_role' ) as $flxr_hook ) {
+	add_action( $flxr_hook, array( 'FLXR_Roles_Service', 'users_changed' ) );
+}
+unset( $flxr_hook );

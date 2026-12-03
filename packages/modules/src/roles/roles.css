@@ -106,3 +106,52 @@
 .flxr-pf .flx-ph:not([data-flx-phone-on]){display:block}
 .flxr-pf .flx-ph:not([data-flx-phone-on]) .flx-ph__cc,.flxr-pf .flx-ph:not([data-flx-phone-on]) .flx-ph__state{display:none}
 .flxr-pf .flx-ph:not([data-flx-phone-on]) .flx-ph__num{width:100%;height:36px;padding:0 10px;border:1px solid var(--flxr-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit}
+/* Users screen (1.9.0) */
+.flxr-users .flxr-rolebar{margin:0 0 12px}
+.flxr-users .flxa-list{margin:0 0 12px}
+.flxr-cols{position:relative;display:inline-block}
+.flxr-cols__btn{display:inline-flex!important;align-items:center;gap:6px}
+.flxr-cols__pop{position:absolute;z-index:30;top:calc(100% + 6px);right:0;min-width:220px;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--flxr-card);border:1px solid var(--flxr-bd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+@media(max-width:600px){.flxr-cols__pop{left:0;right:auto}}
+.flxr-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--flxr-ac) 40%,var(--flxr-bd));border-radius:8px;background:color-mix(in srgb,var(--flxr-ac) 6%,var(--flxr-card))}
+.flxr-bulk>strong{color:var(--flxr-ac);margin-right:4px}
+.flxr-bulk .flx-select,.flxr-bulk select{min-width:200px}
+.flxr-btn.is-link{background:none;border-color:transparent;color:var(--flxr-mut)}
+.flxr-btn.is-danger-text{color:var(--flux-danger);background:none;border-color:transparent;text-decoration:none}
+.flxr-btn.is-danger-text:hover{border-color:var(--flux-danger)!important}
+.flxr-utable-wrap{padding:0;overflow-x:auto;transition:opacity .15s}
+.flxr-utable-wrap.is-busy{opacity:.6}
+.flxr-utable{width:100%;border-collapse:collapse;font-size:13.5px}
+.flxr-utable th,.flxr-utable td{padding:10px 14px;border-bottom:1px solid var(--flxr-bd);text-align:left;vertical-align:middle;white-space:nowrap}
+.flxr-utable tbody tr:last-child td{border-bottom:0}
+.flxr-utable thead th{font-weight:600;font-size:13px;background:color-mix(in srgb,var(--flux-text) 3%,transparent)}
+.flxr-utable tbody tr{cursor:pointer}
+.flxr-utable tbody tr:hover,.flxr-utable tbody tr.is-on{background:color-mix(in srgb,var(--flux-text) 4%,transparent)}
+.flxr-utable tbody tr.is-on{background:color-mix(in srgb,var(--flxr-ac) 7%,transparent)}
+.flxr-utable .flxr-badge{margin:0 4px 0 0}
+.flxr-ucheck{width:40px;padding-right:0!important}
+.flxr-ucheck .chk{margin:0}
+.flxr-sort{display:inline-flex;align-items:center;gap:4px;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.flxr-sort>span{font-size:11px;color:var(--flxr-mut)}
+.flxr-sort.is-on>span{color:var(--flxr-ac)}
+.flxr-uwho{display:flex;align-items:center;gap:10px;padding:0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.flxr-uwho>span{display:flex;flex-direction:column;min-width:0}
+.flxr-uwho strong{display:flex;align-items:center;gap:6px;font-weight:600}
+.flxr-uwho small{color:var(--flxr-mut);font-size:12px}
+.flxr-utable a{text-decoration:none}
+.flxr-utable a:hover{text-decoration:underline}
+.flxr-mono{font-family:var(--flux-font-mono,monospace)}
+.flxr-users .flxa-pages{margin-top:12px}
+/* Phone: rows become cards (name on top, the chosen columns as label + value). */
+@media(max-width:782px){
+.flxr-utable thead{display:none}
+.flxr-utable,.flxr-utable tbody,.flxr-utable tr{display:block;width:100%}
+.flxr-utable tr{position:relative;padding:10px 12px 10px 44px;border-bottom:1px solid var(--flxr-bd)}
+.flxr-utable tbody tr:last-child{border-bottom:0}
+.flxr-utable td{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border:0;white-space:normal;overflow-wrap:anywhere}
+.flxr-utable td[data-label]:not(.flxr-uname)::before{content:attr(data-label);color:var(--flxr-mut);font-size:12px;flex:none}
+.flxr-utable td.flxr-uname{padding-bottom:6px}
+.flxr-utable td.flxr-ucheck{position:absolute;left:12px;top:16px;width:auto;padding:0!important}
+}
+.flxa-list .flxr-cols__pop label.chk{flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--flux-text)}
+.flxa-list .flxr-cols__pop label.chk input{margin:0}
