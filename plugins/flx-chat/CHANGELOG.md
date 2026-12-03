@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.89.2
+- Assistant: a contact card sent on its own whose name matches the selected donation's "on behalf of" name ("Ömer Bey" ↔ Ömer Ali Bellikli) is that person's card. The assistant no longer asks "payer or reference?"; it calls set_order again with the card's name and number, and the new summary and confirmation go out. It asks only when it is unclear (no matching name, or a second card).
+
 ## 1.89.1
 - Benchmark cost estimate: uses only the last 3 results of each scenario (old runs with a longer prompt no longer inflate it) and the real/uncached cost ratio of earlier runs with the same model, so prompt caching and the provider's real price are counted.
 

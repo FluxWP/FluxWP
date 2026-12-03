@@ -776,6 +776,52 @@ function flxc_bot_card_wait( $chat ) {
 	}
 }
 
+/**
+ * 1.89.2 (Ahmet): kişi tek başına (açıklamasız) bir kişi kartı gönderdi ve seçili bağışta "kimin adına" yazan ad
+ * kartın adıyla uyuşuyor ("Ömer Bey" ↔ "Ömer Ali Bellikli"): kart o kişinindir, "ödeyen mi referans mı" sorulmaz.
+ * Son kullanıcı mesajına kısa bir sistem notu eklenir; model set_order'ı kartın adı ve numarasıyla yeniden çağırır.
+ * Eşleşme yoksa, birden çok kart geldiyse ya da kartın yanında açıklama varsa not eklenmez (model kurala göre karar verir).
+ */
+function flxc_bot_card_hint( array &$messages, array $state ) {
+	$o = (array) ( $state['order'] ?? array() );
+	if ( ! $o || empty( $o['benef'] ) || ! $messages ) {
+		return;
+	}
+	$i = count( $messages ) - 1;
+	if ( 'user' !== ( $messages[ $i ]['role'] ?? '' ) || ! is_string( $messages[ $i ]['content'] ?? null ) ) {
+		return;
+	}
+	$text = (string) $messages[ $i ]['content'];
+	$re   = '/\[(?:Kişi kartı|Contact card|' . preg_quote( __( 'Contact card', 'flx-chat' ), '/' ) . ')\]\s*([^\n·,]+?)\s*(?:·\s*Tel:\s*([+\d][\d\s()-]{6,}))?(?=$|\n|,)/u';
+	if ( 1 !== preg_match_all( $re, $text, $mm, PREG_SET_ORDER ) ) {
+		return;
+	}
+	$rest = trim( preg_replace( $re, '', $text ) );
+	if ( mb_strlen( $rest, 'UTF-8' ) > 2 ) {
+		return; // kartın yanında açıklama var ("bu da referans"): model okur
+	}
+	$card  = trim( $mm[0][1] );
+	$phone = trim( (string) ( $mm[0][2] ?? '' ) );
+	$first = static function ( $n ) {
+		$w = preg_split( '/\s+/u', mb_strtolower( trim( (string) $n ), 'UTF-8' ) );
+		return (string) ( $w[0] ?? '' );
+	};
+	$cf  = $first( $card );
+	$hit = '';
+	foreach ( (array) $o['benef'] as $b ) {
+		$bn = trim( (string) ( $b['name'] ?? '' ) );
+		// Aynı ilk ad ve bu kişinin numarası henüz yok.
+		if ( '' !== $bn && '' !== $cf && $first( $bn ) === $cf && empty( $b['phone'] ) ) {
+			$hit = $bn;
+			break;
+		}
+	}
+	if ( '' === $hit ) {
+		return;
+	}
+	$messages[ $i ]['content'] = $text . "\n\n(Sistem notu: Bu kişi kartı seçili bağışta \"" . $hit . '" adına yazılan kişinin kartıdır. Ödeyen mi referans mı diye SORMA: set_order\'ı aynı tür ve adetle, beneficiaries içinde name="' . $card . '"' . ( '' !== $phone ? ' ve phone="' . $phone . '"' : '' ) . ' olacak şekilde yeniden çağır; yeni özet ve onay mesajı gider.)';
+}
+
 /* ---------- Bir konuşma turu ---------- */
 
 function flxc_bot_turn( $chat ) {
@@ -983,6 +1029,7 @@ function flxc_bot_turn( $chat ) {
  */
 function flxc_bot_complete( array $messages, $chat, array &$ctx, $tick = null ) {
 	$st_now = ! empty( $ctx['sandbox'] ) ? (array) $ctx['sandbox']['state'] : flxc_bot_state( $chat );
+	flxc_bot_card_hint( $messages, $st_now ); // 1.89.2: açıklamasız kişi kartı seçili bağıştaki ada uyuyorsa soru sorulmaz
 	// 1.84.0: personelin mesajı bir araç grubunun işine giriyorsa grup bu turdan önce açılır.
 	if ( function_exists( 'flxc_staff_tg_auto' ) && empty( $ctx['only_tools'] ) ) {
 		flxc_staff_tg_auto( $messages, $chat, $st_now, $ctx );
@@ -1412,7 +1459,7 @@ function flxc_bot_system_prompt( $chat, array $state, $template = null ) {
 		'- Başlangıç fiyatlı türde (donation_options price_is_starting) kişi adet başına daha fazla vermek isterse ("7.000 olsun", "20 bin vereyim") set_order unit_price ile; "6.000 + 1.000 zekât" gibi ek bağışı extras ile ver (birim fiyatı değiştirme). Tutarı kendin hesaplama, özetteki toplamı kullan.',
 		'- Yalnız bir bağış türü ve seçenek varsa türü sorma: kişi adet söylediyse (yazım hatalı olsa da, ör. "bağş yapcam 2 tane") doğrudan set_order çağır.',
 		'- set_order kayıt açmaz, yalnız özeti hazırlar. Kişi özeti ve (varsa) vekâleti açıkça onayladıysa ("vekâleti verdim", "onaylıyorum", "kabul ediyorum", "evet", "tamam", "uygun" vb. her açık onay geçerlidir) bilgileri yeniden sormadan aynı turda gerekirse set_order, ardından create_donation confirmed=true (vekâletli türde proxy_consent=true) çağır. Onay gelmeden create_donation çağırma. Özetin altında vekâlet onay cümlesi zaten varsa sonuna ayrı bir "Onaylıyorum yazın" cümlesi ekleme.',
-		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır; numarayı ayrıca sorma. Kart "bu da referans / referans olarak ekle" diye geldiyse set_order refs içine ad + numara ekle (kimin adına değil, soru sorma). Bağış açıkça onun adınaysa beneficiaries içine name ve phone yaz. "Kimin adına" serbest metindir ("Peygamber Efendimiz adına" olabilir); kişi söylemedikçe beneficiaries verme, ödeyecek kişinin adı yazılır. Bir mesajla gelen kartın ne için olduğu yanındaki mesajda yazar; ikisini birlikte değerlendir.',
+		'- Kişi kartı ([Kişi kartı] Ad · Tel: numara) gelirse bu, kartı gönderilen kişinin adı ve numarasıdır; numarayı ayrıca sorma. Kart "bu da referans / referans olarak ekle" diye geldiyse set_order refs içine ad + numara ekle (kimin adına değil, soru sorma). Bağış açıkça onun adınaysa beneficiaries içine name ve phone yaz. "Kimin adına" serbest metindir ("Peygamber Efendimiz adına" olabilir); kişi söylemedikçe beneficiaries verme, ödeyecek kişinin adı yazılır. Bir mesajla gelen kartın ne için olduğu yanındaki mesajda yazar; ikisini birlikte değerlendir. Açıklamasız tek kartın adı seçili bağışta "kimin adına" yazan adla uyuşuyorsa (ör. "Ömer Bey" ↔ Ömer Ali Bellikli) kart o kişinindir: SORMADAN set_order\'ı kartın adı ve numarasıyla yeniden çağır, yeni özet ve onay gider. Yalnız belirsizse (uyuşan ad yok ya da ikinci bir kart geldi) ne için olduğunu tek kısa soruyla sor.',
 		'- Dua metni: kişi duaya ekleme / küçük değişiklik isterse edit_dua(mode=add, request=isteği) çağır; duayı kendin yeniden yazma, set_order\'a dua_text verme. Kişi duanın tamamını kendisi yazdıysa edit_dua(mode=replace, text=aynen). Yazım hatası gibi anlamı açık bir belirsizlikte sorma, düzeltip ekle.',
 		'- Satır başına dua (1.74.0): birden çok adette her satırın (sıra no özetteki / tablodaki numara) duası ayrı olabilir. Kişi ilk istekte bir isme farklı dua söylerse ("annem için şifa") beneficiaries içinde o isme dua_key ver. Sonradan "12. kurbanın duasını şifa yap" → edit_dua(mode=type, rows=[12], dua_key=sifa); "en alttakine annemi de ekle" → edit_dua(mode=add, rows=[son sıra no], request=…); "Ceylan Aktaş\'ınkini şöyle yaz" → o ismin sıra no\'suyla mode=replace. Satır söylenmezse tüm kayıt.',
 		'- Birden fazla adet seçilirse her adet farklı bir kişi adına olabilir; kişi farklı isimler verirse set_order beneficiaries içinde her ismi ayrı yaz (en fazla adet kadar). Kişi isterse kalanları kendi adına bırakabilir.',
