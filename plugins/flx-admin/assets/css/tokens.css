@@ -7,7 +7,7 @@
 
 html.flxa-html {
 	--flxa-side-w: 264px;
-	--flxa-rail-w: 64px;
+	--flxa-rail-w: 80px;
 	--flxa-font: "FLXA Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	--flxa-bg: color-mix(in srgb, var(--flxa-accent) 4%, #F3F4F7);
 	--flxa-side: #FFFFFF;

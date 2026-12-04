@@ -1,9 +1,11 @@
 # Changelog
 
 ## 1.19.1
-- Sol menü açılıp kapanması baştan yapıldı, tek akıcı hareket: panel eski genişlikten yenisine kayar, eski menü soldan sabit kalıp kırpılarak solar (yazılar kırpılır, ikonlar yerinde durur), yeni menü belirir, sayfa içeriği aynı eğriyle kayar (240 ms). Daralt düğmesi, `[` tuşu ve WordPress'in kendi düğmesi aynı hareketi kullanır. Önceki sürümdeki "menü içi anında daralıp sonra arka planın gelmesi" ve soluk/yanıp sönme kalktı.
-- Sayfa yüklenirken (ör. Çağrı Merkezi gibi tam ekran sayfaya girince menü otomatik daralırken) animasyon yok, menü doğrudan son hâliyle açılır; eski genişlikten kayma kalktı.
+- Daralmış sol menü artık açık menünün aynısı, yalnız dar: gruplar, kartlar, kutucuklar ve simgeler açıkken nasıl duruyorsa öyle kalır, yazılar gizlenir (önceden daralınca menü başka bir düzene geçiyor, gruplar "…" simgesine iniyordu). Daralmış menü 64 px yerine 80 px; açık gruplarda öğelerin simgeleri görünür, alt menüler üstüne gelince yanda açılır. Üst kısım (logo, daralt düğmesi, arama) açıkken ve daralmışken aynı yükseklikte.
+- Açılıp kapanma tek akıcı hareket (240 ms): panel eski genişlikten yenisine kayar, simgeler yerinde kalır, yazılar kırpılarak kaybolur ya da belirir, sayfa içeriği aynı eğriyle kayar. Daralt düğmesi, `[` tuşu ve WordPress'in kendi düğmesi aynı hareketi kullanır.
+- Sayfa yüklenirken (ör. Çağrı Merkezi gibi tam ekran sayfaya girince menü otomatik daralırken) animasyon yok, menü doğrudan son hâliyle açılır.
 - Hareket azaltma açıksa animasyon yok; View Transitions desteklemeyen tarayıcıda yalnız genişlik yumuşar.
+
 ## 1.19.0
 - Kullanıcı düzenleme / profil ekranında kartlar düzenlenebilir (Ahmet): bütün sekmelerde (Genel, Tercihler, Adresler, Güvenlik, Personel) her kart yukarı/aşağı okla ya da geniş ekranda ⠿ tutamağından sürüklenip başka sütuna taşınır. Düzen sekme başına, bakan kişiye göre kaydedilir (user meta `flxa_profile_layout`); sekme çubuğundaki "Varsayılan düzen" düğmesi sıfırlar.
 - Varsayılan düzen dengeli: kartlar üç sütuna en kısa sütuna göre dağılır (Genel'de alttaki boş alan kalmaz; Güvenlik'te Hesap yönetimi, Uygulama parolaları, E-posta onayı yan yana). Uygulama parolaları artık gereksiz tam genişlik değil. 900 px altında sütunlar alt alta dizilir.
