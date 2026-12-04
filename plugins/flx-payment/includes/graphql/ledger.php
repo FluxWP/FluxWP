@@ -211,6 +211,7 @@ flx_gql_type(
 				'bankRef'       => array( 'String!', __( 'Bank transaction number.', 'flx-payment' ) ),
 				'category'      => array( 'String!', __( 'Category.', 'flx-payment' ) ),
 				'party'         => array( 'String!', __( 'Who paid or was paid.', 'flx-payment' ) ),
+				'partyIban'     => array( 'String!', __( 'IBAN of the sender or receiver, grouped; empty when unknown.', 'flx-payment' ) ),
 				'linkLabel'     => array( 'String!', __( 'What the move belongs to (an order); empty without one.', 'flx-payment' ) ),
 				'linkUrl'       => array( 'String!', __( 'Address of that record; empty without one.', 'flx-payment' ) ),
 				'handover'      => array( 'Boolean!', __( 'Cash handed over to accounting.', 'flx-payment' ) ),
@@ -321,6 +322,7 @@ flx_gql_mutation(
 			'bankRef'     => array( 'type' => 'String', 'description' => __( 'Bank transaction number.', 'flx-payment' ) ),
 			'category'    => array( 'type' => 'String', 'description' => __( 'Category.', 'flx-payment' ) ),
 			'party'       => array( 'type' => 'String', 'description' => __( 'Who paid or was paid.', 'flx-payment' ) ),
+			'partyIban'   => array( 'type' => 'String', 'description' => __( 'IBAN of the sender or receiver.', 'flx-payment' ) ),
 			'note'        => array( 'type' => 'String', 'description' => __( 'Note.', 'flx-payment' ) ),
 			'pending'     => array( 'type' => 'Boolean', 'description' => __( 'Not confirmed yet (does not count in the balance).', 'flx-payment' ) ),
 		),
@@ -440,5 +442,190 @@ flx_gql_mutation(
 			'rows'    => flxpay_gql_f( '[FlxPaymentImportRow!]!', __( 'Every row.', 'flx-payment' ), 'rows' ),
 		),
 		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::import( flx_gql_str( $input['file'] ?? '' ), flx_gql_str( $input['name'] ?? '' ), ! empty( $input['apply'] ) ),
+	)
+);
+
+flx_gql_type(
+	'FlxPaymentReceipt',
+	array(
+		'description' => __( 'A receipt (bank slip) someone sent, with where it came from and what it belongs to.', 'flx-payment' ),
+		'fields'      => flxpay_gql_fields(
+			array(
+				'databaseId'  => array( 'Int!', __( 'Receipt id.', 'flx-payment' ) ),
+				'payer'       => array( 'String!', __( 'Sender read on the receipt.', 'flx-payment' ) ),
+				'dekontNo'    => array( 'String!', __( 'Receipt / transaction number.', 'flx-payment' ) ),
+				'amountLabel' => array( 'String!', __( 'Amount, formatted; empty when unread.', 'flx-payment' ) ),
+				'date'        => array( 'String!', __( 'Date written on the receipt.', 'flx-payment' ) ),
+				'recipient'   => array( 'String!', __( 'Receiver read on the receipt.', 'flx-payment' ) ),
+				'iban'        => array( 'String!', __( 'IBAN read on the receipt, grouped.', 'flx-payment' ) ),
+				'source'      => array( 'String!', __( 'whatsapp, site, bank, manual…', 'flx-payment' ) ),
+				'sourceLabel' => array( 'String!', __( 'Source, as people read it.', 'flx-payment' ) ),
+				'moveRef'     => array( 'String!', __( 'Reference of the move it belongs to; empty without one.', 'flx-payment' ) ),
+				'orderLabel'  => array( 'String!', __( 'Order / donation it was sent for; empty without one.', 'flx-payment' ) ),
+				'orderUrl'    => array( 'String!', __( 'Address of that order; empty without one.', 'flx-payment' ) ),
+				'twins'       => array( 'Int!', __( 'Other records of the same receipt (0 = sent once).', 'flx-payment' ) ),
+				'createdAt'   => array( 'String!', __( 'When it was written.', 'flx-payment' ) ),
+				'createdBy'   => array( 'String!', __( 'Who wrote it; empty when the system did.', 'flx-payment' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxPaymentReceipts',
+	array(
+		'description' => __( 'A page of receipts, newest first.', 'flx-payment' ),
+		'fields'      => flxpay_gql_fields(
+			array(
+				'nodes'   => array( '[FlxPaymentReceipt!]!', __( 'Receipts.', 'flx-payment' ) ),
+				'total'   => array( 'Int!', __( 'Receipts that match.', 'flx-payment' ) ),
+				'page'    => array( 'Int!', __( 'This page.', 'flx-payment' ) ),
+				'pages'   => array( 'Int!', __( 'Pages.', 'flx-payment' ) ),
+				'sources' => array( '[FlxPaymentOption!]!', __( 'Sources for the filter.', 'flx-payment' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxPaymentMatch',
+	array(
+		'description' => __( 'A suggestion: this payment belongs to that open record. Nothing changes until someone merges it.', 'flx-payment' ),
+		'fields'      => flxpay_gql_fields(
+			array(
+				'databaseId'        => array( 'Int!', __( 'Suggestion id.', 'flx-payment' ) ),
+				'moveId'            => array( 'Int!', __( 'The payment (move) id.', 'flx-payment' ) ),
+				'moveRef'           => array( 'String!', __( 'Its reference.', 'flx-payment' ) ),
+				'moveDate'          => array( 'String!', __( 'Its date.', 'flx-payment' ) ),
+				'moveAmountLabel'   => array( 'String!', __( 'Its amount, formatted.', 'flx-payment' ) ),
+				'moveParty'         => array( 'String!', __( 'Who sent it.', 'flx-payment' ) ),
+				'moveAccount'       => array( 'String!', __( 'Account it came into.', 'flx-payment' ) ),
+				'moveNote'          => array( 'String!', __( 'Bank number and description.', 'flx-payment' ) ),
+				'targetType'        => array( 'String!', __( 'Kind of the record (wc_order…).', 'flx-payment' ) ),
+				'targetTypeLabel'   => array( 'String!', __( 'That kind, as people read it.', 'flx-payment' ) ),
+				'targetId'          => array( 'Int!', __( 'Record id.', 'flx-payment' ) ),
+				'targetLabel'       => array( 'String!', __( 'Record, as people read it.', 'flx-payment' ) ),
+				'targetUrl'         => array( 'String!', __( 'Address of the record; empty without one.', 'flx-payment' ) ),
+				'targetAmountLabel' => array( 'String!', __( 'Amount the record waits for, formatted.', 'flx-payment' ) ),
+				'targetParty'       => array( 'String!', __( 'Name on the record.', 'flx-payment' ) ),
+				'staffName'         => array( 'String!', __( 'Staff member of the record; empty without one.', 'flx-payment' ) ),
+				'staffId'           => array( 'Int!', __( 'That user id; 0 without one.', 'flx-payment' ) ),
+				'score'             => array( 'Int!', __( 'How sure (0–100).', 'flx-payment' ) ),
+				'reasons'           => array( '[String!]!', __( 'Why it was suggested.', 'flx-payment' ) ),
+				'source'            => array( 'String!', __( 'rule or ai.', 'flx-payment' ) ),
+				'status'            => array( 'String!', __( 'draft, asked, accepted or rejected.', 'flx-payment' ) ),
+				'statusLabel'       => array( 'String!', __( 'Status, as people read it.', 'flx-payment' ) ),
+				'askedName'         => array( 'String!', __( 'Staff member who was asked; empty when nobody was.', 'flx-payment' ) ),
+				'question'          => array( 'String!', __( 'The question the staff member reads.', 'flx-payment' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxPaymentMatches',
+	array(
+		'description' => __( 'A page of matching suggestions.', 'flx-payment' ),
+		'fields'      => flxpay_gql_fields(
+			array(
+				'nodes' => array( '[FlxPaymentMatch!]!', __( 'Suggestions.', 'flx-payment' ) ),
+				'total' => array( 'Int!', __( 'Suggestions that match.', 'flx-payment' ) ),
+				'page'  => array( 'Int!', __( 'This page.', 'flx-payment' ) ),
+				'pages' => array( 'Int!', __( 'Pages.', 'flx-payment' ) ),
+				'ai'    => array( 'Boolean!', __( 'AI suggestions are switched on.', 'flx-payment' ) ),
+				'users' => array( '[FlxPaymentOption!]!', __( 'Staff members who can be asked.', 'flx-payment' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_query(
+	'flxPaymentReceipts',
+	array(
+		'type'        => 'FlxPaymentReceipts!',
+		'description' => __( 'Receipts sent from WhatsApp, the site or written by hand, newest first.', 'flx-payment' ),
+		'cap'         => $flxpay_view,
+		'args'        => array(
+			'search' => array( 'type' => 'String', 'description' => __( 'Sender, receipt number, receiver or IBAN.', 'flx-payment' ) ),
+			'source' => array( 'type' => 'String', 'description' => __( 'Only this source.', 'flx-payment' ) ),
+			'linked' => array( 'type' => 'String', 'description' => __( 'yes = belongs to a move or order, no = not yet.', 'flx-payment' ) ),
+			'page'   => array( 'type' => 'Int', 'description' => __( 'Page, from 1.', 'flx-payment' ) ),
+		),
+		'resolve'     => static function ( $root, array $args ): array {
+			unset( $root );
+			flx_gql_cache_tag( FLXPAY_Ledger_Service::CACHE_TAG );
+			return FLXPAY_Ledger_Service::receipts(
+				array(
+					'search' => flx_gql_str( $args['search'] ?? '' ),
+					'source' => flx_gql_str( $args['source'] ?? '' ),
+					'linked' => flx_gql_str( $args['linked'] ?? '' ),
+					'page'   => flx_gql_int( $args['page'] ?? 1 ),
+				)
+			);
+		},
+	)
+);
+
+flx_gql_query(
+	'flxPaymentMatches',
+	array(
+		'type'        => 'FlxPaymentMatches!',
+		'description' => __( 'Matching suggestions. Without the ledger right only the questions asked to the viewer.', 'flx-payment' ),
+		'cap'         => static fn(): bool => is_user_logged_in(),
+		'args'        => array(
+			'status' => array( 'type' => 'String', 'description' => __( 'draft, asked, accepted or rejected; empty = waiting (draft and asked).', 'flx-payment' ) ),
+			'mine'   => array( 'type' => 'Boolean', 'description' => __( 'Only the questions asked to the viewer.', 'flx-payment' ) ),
+			'page'   => array( 'type' => 'Int', 'description' => __( 'Page, from 1.', 'flx-payment' ) ),
+		),
+		'resolve'     => static function ( $root, array $args ): array {
+			unset( $root );
+			flx_gql_cache_tag( FLXPAY_Ledger_Service::CACHE_TAG );
+			return FLXPAY_Ledger_Service::matches(
+				array(
+					'status' => flx_gql_str( $args['status'] ?? '' ),
+					'mine'   => ! empty( $args['mine'] ) || ! FLXPAY_Ledger::can_view(),
+					'page'   => flx_gql_int( $args['page'] ?? 1 ),
+				)
+			);
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxPaymentMatchDecide',
+	array(
+		'description' => __( 'Merges, rejects or asks a staff member about a suggestion; the staff member answers yes or no.', 'flx-payment' ),
+		'cap'         => static fn(): bool => is_user_logged_in(),
+		'input'       => array(
+			'id'       => array( 'type' => 'Int!', 'description' => __( 'Suggestion id.', 'flx-payment' ) ),
+			'decision' => array( 'type' => 'String!', 'description' => __( 'accept, reject, ask (with user), or yes / no (the answer of the staff member asked).', 'flx-payment' ) ),
+			'user'     => array( 'type' => 'Int', 'description' => __( 'Staff member to ask.', 'flx-payment' ) ),
+		),
+		'output'      => array(
+			'message' => flxpay_gql_f( 'String!', __( 'Result for the notice.', 'flx-payment' ), 'message' ),
+		),
+		'resolve'     => static function ( array $input ) {
+			$decision = flx_gql_str( $input['decision'] ?? '' );
+			if ( ! in_array( $decision, array( 'yes', 'no' ), true ) && ! FLXPAY_Ledger::can_manage() ) {
+				return new WP_Error( 'flxpay_forbidden', __( 'Bu işlem için yetkiniz yok.', 'flx-payment' ), array( 'graphql_code' => 'FORBIDDEN' ) );
+			}
+			return FLXPAY_Ledger_Service::decide( flx_gql_int( $input['id'] ?? 0 ), $decision, flx_gql_int( $input['user'] ?? 0 ) );
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxPaymentMatchScan',
+	array(
+		'description' => __( 'Looks for matches now: for one payment, or for the unmatched income of the last 60 days.', 'flx-payment' ),
+		'cap'         => $flxpay_manage,
+		'input'       => array(
+			'move' => array( 'type' => 'Int', 'description' => __( 'Only this payment (move id).', 'flx-payment' ) ),
+		),
+		'output'      => array(
+			'message' => flxpay_gql_f( 'String!', __( 'Result for the notice.', 'flx-payment' ), 'message' ),
+			'count'   => flxpay_gql_f( 'Int!', __( 'New suggestions.', 'flx-payment' ), 'count' ),
+		),
+		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::match_scan( flx_gql_int( $input['move'] ?? 0 ) ),
 	)
 );

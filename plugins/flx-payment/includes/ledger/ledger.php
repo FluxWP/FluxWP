@@ -4,7 +4,8 @@
  *
  * Accounts (FLXPAY_Accounts) with Excel download, template and upload; moves between them (FLXPAY_Moves:
  * income, expense, transfer) with balances; WooCommerce orders (Flux Donate donations included) and refunds
- * are written by FLXPAY_WC. Other packages write with flxpay_record_move().
+ * are written by FLXPAY_WC. Other packages write with flxpay_record_move(). Receipts (FLXPAY_Receipts) answer
+ * flx_dekont_register / flx_dekont_seen; FLXPAY_Match suggests which open order / donation a payment belongs to.
  *
  * Rights: flx_ledger_view sees the screen, flx_ledger_manage adds, edits, deletes and uploads. Administrators
  * have both; Flux Roles shows them in its permission table (Director and Accounting get them once).
@@ -19,6 +20,8 @@ require_once __DIR__ . '/class-flxpay-sheet.php';
 require_once __DIR__ . '/class-flxpay-accounts-import.php';
 require_once __DIR__ . '/class-flxpay-moves.php';
 require_once __DIR__ . '/class-flxpay-wc.php';
+require_once __DIR__ . '/class-flxpay-receipts.php';
+require_once __DIR__ . '/class-flxpay-match.php';
 require_once __DIR__ . '/class-flxpay-ledger-service.php';
 
 /** The shop's currency, else TRY. */
@@ -76,7 +79,7 @@ function flxpay_fold( $s ) {
 
 final class FLXPAY_Ledger {
 
-	const DB_VERSION = '1.1.0';
+	const DB_VERSION = '1.2.0';
 	const DB_OPTION  = 'flxpay_db';
 	const CAP_VIEW   = 'flx_ledger_view';
 	const CAP_MANAGE = 'flx_ledger_manage';
@@ -88,7 +91,10 @@ final class FLXPAY_Ledger {
 		FLXPAY_Accounts::init();
 		FLXPAY_Moves::init();
 		FLXPAY_WC::init();
+		FLXPAY_Receipts::init();
+		FLXPAY_Match::init();
 		FLXPAY_Ledger_Service::init();
+		add_action( 'flx_ai_register', array( __CLASS__, 'ai' ) );
 	}
 
 	public static function can_view(): bool {
@@ -108,6 +114,8 @@ final class FLXPAY_Ledger {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( FLXPAY_Accounts::schema( $wpdb->get_charset_collate() ) );
 		dbDelta( FLXPAY_Moves::schema( $wpdb->get_charset_collate() ) );
+		dbDelta( FLXPAY_Receipts::schema( $wpdb->get_charset_collate() ) );
+		dbDelta( FLXPAY_Match::schema( $wpdb->get_charset_collate() ) );
 		update_option( self::DB_OPTION, self::DB_VERSION, true );
 		if ( '' === $v ) {
 			self::grant_caps();
@@ -121,6 +129,38 @@ final class FLXPAY_Ledger {
 				99
 			);
 		}
+	}
+
+	/** Flux AI: Payment's own switch for AI matching suggestions. */
+	public static function ai() {
+		if ( ! function_exists( 'flx_ai_plugin' ) ) {
+			return;
+		}
+		flx_ai_plugin(
+			'flx-payment',
+			array(
+				'label'       => 'Flux Payment',
+				'prefix'      => 'flxpay',
+				'plugin'      => plugin_basename( FLXPOS_FILE ),
+				'page'        => 'admin.php?page=flx-payment&tab=match',
+				'description' => __( 'Gelen ödemeleri açık bağış ve siparişlerle eşleştirme önerileri.', 'flx-payment' ),
+			)
+		);
+		flx_ai_settings(
+			'flx-payment',
+			array(
+				'match_ai' => array(
+					'type'    => 'toggle',
+					'label'   => __( 'Yapay zekâ ile eşleştirme önerisi', 'flx-payment' ),
+					'help'    => __( 'Kurallar emin olamadığında yapay zekâ adaylar arasından seçer; öneri yine taslaktır, muhasebe onaylar.', 'flx-payment' ),
+					'default' => true,
+				),
+				'model'    => array(
+					'type'  => 'model',
+					'label' => __( 'Model', 'flx-payment' ),
+				),
+			)
+		);
 	}
 
 	/** Director and Accounting (Flux Roles) get the ledger once, the shop manager sees it; the permission table changes it later. */

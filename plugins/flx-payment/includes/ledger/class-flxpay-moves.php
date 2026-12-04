@@ -47,6 +47,7 @@ final class FLXPAY_Moves {
   bank_ref varchar(100) NOT NULL DEFAULT '',
   category varchar(64) NOT NULL DEFAULT '',
   party varchar(191) NOT NULL DEFAULT '',
+  party_iban varchar(40) NOT NULL DEFAULT '',
   link_type varchar(32) NOT NULL DEFAULT '',
   link_id bigint(20) unsigned NOT NULL DEFAULT 0,
   handover tinyint(1) NOT NULL DEFAULT 0,
@@ -61,6 +62,7 @@ final class FLXPAY_Moves {
   KEY to_account (to_account),
   KEY happened_at (happened_at),
   KEY bank_ref (bank_ref),
+  KEY party_iban (party_iban),
   KEY link (link_type,link_id)
 ) {$charset};";
 	}
@@ -183,7 +185,7 @@ final class FLXPAY_Moves {
 	 * Hareket ekler ya da günceller. uniq verilirse ve o anahtarla kayıt varsa onu günceller (idempotent).
 	 *
 	 * @param array $d  kind, status, from_account, to_account, amount, to_amount, date, bank_ref, category, party,
-	 *                  link_type, link_id, note, uniq.
+	 *                  party_iban (parayı gönderenin / alanın IBAN'ı), link_type, link_id, note, uniq.
 	 * @param int   $id Hareket; 0 = yeni.
 	 * @return int|WP_Error
 	 */
@@ -264,7 +266,7 @@ final class FLXPAY_Moves {
 		$date     = '' !== $date ? $date : current_time( 'Y-m-d' );
 		$category = mb_substr( sanitize_text_field( (string) $get( 'category', '' ) ), 0, 64 );
 		$handover = 0;
-		if ( 'transfer' === $kind && $ta && 'user' === $ta['owner_type'] && self::is_accounting( (int) $ta['owner_id'] ) && ! ( $fa && 'user' === $fa['owner_type'] && self::is_accounting( (int) $fa['owner_id'] ) ) ) {
+		if ( 'transfer' === $kind && 'user' === $ta['owner_type'] && self::is_accounting( (int) $ta['owner_id'] ) && ! ( 'user' === $fa['owner_type'] && self::is_accounting( (int) $fa['owner_id'] ) ) ) {
 			$handover = 1;
 			$category = '' !== $category ? $category : __( 'Muhasebeye teslim', 'flx-payment' );
 		}
@@ -281,6 +283,7 @@ final class FLXPAY_Moves {
 			'bank_ref'     => $bank_ref,
 			'category'     => $category,
 			'party'        => mb_substr( sanitize_text_field( (string) $get( 'party', '' ) ), 0, 191 ),
+			'party_iban'   => substr( FLXPAY_Accounts::iban_clean( (string) $get( 'party_iban', '' ) ), 0, 40 ),
 			'link_type'    => sanitize_key( (string) $get( 'link_type', '' ) ),
 			'link_id'      => (int) $get( 'link_id', 0 ),
 			'handover'     => $handover,
@@ -396,8 +399,8 @@ final class FLXPAY_Moves {
 		}
 		if ( ! empty( $f['s'] ) ) {
 			$like    = '%' . $wpdb->esc_like( trim( (string) $f['s'] ) ) . '%';
-			$where[] = '(ref LIKE %s OR bank_ref LIKE %s OR party LIKE %s OR category LIKE %s OR note LIKE %s)';
-			array_push( $args, $like, $like, $like, $like, $like );
+			$where[] = '(ref LIKE %s OR bank_ref LIKE %s OR party LIKE %s OR party_iban LIKE %s OR category LIKE %s OR note LIKE %s)';
+			array_push( $args, $like, $like, $like, $like, $like, $like );
 		}
 		$w     = implode( ' AND ', $where );
 		$per   = max( 1, min( 100, (int) ( $f['per'] ?? 25 ) ) );
@@ -429,7 +432,7 @@ final class FLXPAY_Moves {
  * Başka eklentiler için: bir para hareketini deftere yazar. uniq aynıysa yeni kayıt açılmaz, güncellenir.
  *
  * @param array $m kind (in|out|transfer), from_account, to_account, amount, to_amount, currency (bilgi), date,
- *                 status, bank_ref, category, party, link_type, link_id, note, uniq.
+ *                 status, bank_ref, category, party, party_iban, link_type, link_id, note, uniq.
  * @return int|WP_Error Hareket id.
  */
 function flxpay_record_move( array $m ) {

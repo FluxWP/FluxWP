@@ -13,7 +13,13 @@ ayarlar, hesaplar ve işlemler; eski eklenti yalnız kapatılır).
   numarası bir kez kullanılır. Hesap bakiyesi = açılış + onaylı giriş − onaylı çıkış. Ödenen WooCommerce siparişleri ve
   Flux Donate bağışları doğru hesaba kendiliğinden yazılır, iadeler gider olarak düşer. Muhasebe rolündeki birine verilen
   nakit "muhasebeye teslim" işaretlenir. Diğer eklentiler `flxpay_record_move()` ile yazar.
-- Dekontlar, banka ekstresi yükleme ve banka entegrasyonları sıradaki adım.
+- **Eşleştirme:** gelen her ödeme açıktaki, ödenmemiş bağış ve siparişlerle karşılaştırılır (tutar, isim, açıklamadaki
+  sipariş no, tarih; personelin kendi IBAN'ından gelen para önce o personelin kayıtlarıyla). Kurallar emin olamazsa
+  yapay zekâ seçer (Flux AI). Öneriler taslaktır: birleştir, reddet ya da personele sor. Diğer eklentiler açık
+  kayıtlarını `flxpay_match_candidates` filtresiyle ekler.
+- **Dekontlar:** WhatsApp'tan ya da siteden gelen dekontlar tek defterde; aynı dekont tekrar gelirse işaretlenir, banka
+  işlem no'su bir hareketle aynıysa ona bağlanır.
+- Banka ekstresi yükleme ve banka entegrasyonları sıradaki adım.
 
 Sanal POS: Türkiye'deki bankalar ve ödeme kuruluşları tek eklentide. Kendi kart formu (klasik
 ve blok ödeme), 3D Secure, test modu, taksit, siteden iade ve işlem kayıtları.

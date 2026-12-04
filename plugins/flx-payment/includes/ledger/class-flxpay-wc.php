@@ -53,27 +53,33 @@ final class FLXPAY_WC {
 		if ( $total <= 0 ) {
 			return 0;
 		}
-		$account = self::account_for( $order );
+		$old     = FLXPAY_Moves::by_uniq( 'wc_order:' . $order->get_id() );
+		$kept    = $old && 'confirmed' === $old['status'];
+		$account = $kept ? (int) $old['to_account'] : self::account_for( $order );
 		if ( ! $account ) {
 			return 0;
 		}
-		$name = trim( $order->get_formatted_billing_full_name() );
-		$r    = flxpay_record_move(
-			array(
-				'uniq'       => 'wc_order:' . $order->get_id(),
-				'kind'       => 'in',
-				'status'     => (string) $status,
-				'to_account' => $account,
-				'amount'     => $total,
-				'date'       => $order->get_date_paid() ? $order->get_date_paid()->date( 'Y-m-d' ) : ( $order->get_date_created() ? $order->get_date_created()->date( 'Y-m-d' ) : '' ),
-				'bank_ref'   => (string) apply_filters( 'flxpay_order_bank_ref', '', $order ),
-				'category'   => (string) apply_filters( 'flxpay_order_category', $order->get_meta( '_flxb_donation' ) || $order->get_meta( 'flxb_donation' ) ? __( 'Bağış', 'flx-payment' ) : __( 'Satış', 'flx-payment' ), $order ),
-				'party'      => '' !== $name ? $name : (string) $order->get_billing_email(),
-				'link_type'  => 'wc_order',
-				'link_id'    => $order->get_id(),
-				'note'       => (string) $order->get_payment_method_title(),
-			)
+		/* A confirmed move (paid, or a bank move merged with this order) keeps its account, amount and date. */
+		$total = $kept ? (float) $old['amount'] : $total;
+		$name  = trim( $order->get_formatted_billing_full_name() );
+		$m     = array(
+			'uniq'       => 'wc_order:' . $order->get_id(),
+			'kind'       => 'in',
+			'status'     => (string) $status,
+			'to_account' => $account,
+			'amount'     => $total,
+			'date'       => $order->get_date_paid() ? $order->get_date_paid()->date( 'Y-m-d' ) : ( $order->get_date_created() ? $order->get_date_created()->date( 'Y-m-d' ) : '' ),
+			'bank_ref'   => (string) apply_filters( 'flxpay_order_bank_ref', '', $order ),
+			'category'   => (string) apply_filters( 'flxpay_order_category', self::is_donation( $order ) ? __( 'Bağış', 'flx-payment' ) : __( 'Satış', 'flx-payment' ), $order ),
+			'party'      => '' !== $name ? $name : (string) $order->get_billing_email(),
+			'link_type'  => 'wc_order',
+			'link_id'    => $order->get_id(),
+			'note'       => (string) $order->get_payment_method_title(),
 		);
+		if ( $kept ) {
+			unset( $m['date'], $m['bank_ref'], $m['party'], $m['note'] );
+		}
+		$r = flxpay_record_move( $m );
 		return is_wp_error( $r ) ? 0 : (int) $r;
 	}
 
@@ -106,6 +112,11 @@ final class FLXPAY_WC {
 				'note'         => (string) $refund->get_reason(),
 			)
 		);
+	}
+
+	/** Flux Donate bağışı mı (yalnız bağış satırları). */
+	public static function is_donation( WC_Order $order ) {
+		return class_exists( 'FLXB_WC_Cart' ) && method_exists( 'FLXB_WC_Cart', 'order_is_donation_only' ) && FLXB_WC_Cart::order_is_donation_only( $order );
 	}
 
 	/** Siparişin parasının girdiği hesap. */

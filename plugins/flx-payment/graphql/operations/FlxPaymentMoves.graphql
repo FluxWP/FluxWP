@@ -3,7 +3,7 @@ query FlxPaymentMoves($account: Int, $kind: String, $status: String, $search: St
     total page pages
     nodes {
       databaseId ref kind kindLabel status statusLabel fromAccount fromName toAccount toName amount amountLabel
-      toAmount toAmountLabel currency date bankRef category party linkLabel linkUrl handover note auto createdBy
+      toAmount toAmountLabel currency date bankRef category party partyIban linkLabel linkUrl handover note auto createdBy
     }
   }
 }

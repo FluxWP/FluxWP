@@ -1,0 +1,11 @@
+query FlxPaymentMatches($status: String, $mine: Boolean, $page: Int) {
+  flxPaymentMatches(status: $status, mine: $mine, page: $page) {
+    total page pages ai
+    users { value label }
+    nodes {
+      databaseId moveId moveRef moveDate moveAmountLabel moveParty moveAccount moveNote targetType targetTypeLabel
+      targetId targetLabel targetUrl targetAmountLabel targetParty staffName staffId score reasons source status
+      statusLabel askedName question
+    }
+  }
+}

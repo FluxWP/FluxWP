@@ -10,6 +10,9 @@
 - WooCommerce: ödenen sipariş (Flux Donate bağışları dahil) ödemenin girdiği hesaba gelir olarak yazılır: kart → o POS hesabı, havale → sitenin banka hesabı, kapıda ödeme → site kasası, diğer yöntemler → yöntem adına açılan hesap. Havale beklerken "bekliyor", iptalde iptal; iade aynı hesaptan gider. WooCommerce'a dokunulmaz, yalnız sipariş durumu dinlenir.
 - Muhasebe rolündeki birine verilen nakit "muhasebeye teslim" olarak işaretlenir.
 - Diğer eklentiler için `flxpay_record_move()` / `flxpay_void_move()` (aynı `uniq` anahtarı ikinci kayıt açmaz).
+- **Eşleştirme** sekmesi: gelen ödeme, açıktaki ödenmemiş bağış ve siparişlerle karşılaştırılır; tutar, isim, açıklamadaki sipariş no, tarih ve gönderen IBAN'ı (personelin kendi IBAN'ından gelen para o personelin kayıtlarına öncelikli) puanlanır, kurallar emin olamazsa Flux AI açıksa yapay zekâ seçer. Öneri taslaktır: muhasebe "Birleştir" der (sipariş ödendi olur, ödeme ona bağlanır), reddeder ya da personele sorar (bildirim; evet birleştirir, hayır reddeder). Diğer eklentiler `flxpay_match_candidates` ile kendi açık kayıtlarını ekler, `flxpay_match_accepted` ile birleşmeyi öğrenir.
+- **Dekontlar** sekmesi: WhatsApp, site ya da banka ekstresinden gelen dekontlar Flux Payment'ın kendi tablosunda; aynı dekont tekrar gelince (aynı dosya ya da aynı no + gönderen) işaretlenir, banka işlem no'su bir hareketle aynıysa ona bağlanır. `flx_dekont_register` / `flx_dekont_seen` filtrelerini ve `flxpay_receipt_register()` / `flxpay_receipt_find()` fonksiyonlarını Payment cevaplar. Eski kayıtlar Flux Migrate ile istenince aktarılır.
+- Harekette gönderen / alıcı IBAN'ı; Hesaplar listesinde sahibe, bankaya, türe ya da birime göre gruplama.
 - Yetkiler: `flx_ledger_view` (görür) ve `flx_ledger_manage` (ekler, düzenler, aktarır). Yönetici, Müdür ve Muhasebe ikisini, mağaza yöneticisi görme yetkisini bir kez alır; Flux Roles yetki tablosunda "Ödemeler" grubunda.
 
 ## 0.4.3

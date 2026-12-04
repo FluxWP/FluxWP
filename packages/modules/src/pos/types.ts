@@ -1,7 +1,9 @@
 import type {
   FlxPaymentAccountsImportMutation,
   FlxPaymentAccountsQuery,
+  FlxPaymentMatchesQuery,
   FlxPaymentMovesQuery,
+  FlxPaymentReceiptsQuery,
   FlxPosAccountsQuery,
   FlxPosMethodsQuery,
   FlxPosTxnsQuery,
@@ -24,3 +26,6 @@ export type LedgerAccount = Ledger['items'][number];
 export type LedgerKind = Ledger['kindDefs'][number];
 export type ImportResult = NonNullable<FlxPaymentAccountsImportMutation['flxPaymentAccountsImport']>;
 export type Move = FlxPaymentMovesQuery['flxPaymentMoves']['nodes'][number];
+export type Receipt = FlxPaymentReceiptsQuery['flxPaymentReceipts']['nodes'][number];
+export type Matches = FlxPaymentMatchesQuery['flxPaymentMatches'];
+export type Match = Matches['nodes'][number];

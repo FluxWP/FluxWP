@@ -23,6 +23,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
+require_once __DIR__ . '/includes/flx-ai-sdk/loader.php'; // Flux AI SDK (tools/ai-sdk).
 
 if ( defined( 'FLXPOS_VERSION' ) ) {
 	return;

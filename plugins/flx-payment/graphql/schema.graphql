@@ -284,6 +284,132 @@ type FlxPaymentKindsSavePayload {
 }
 
 """
+A suggestion: this payment belongs to that open record. Nothing changes until someone merges it.
+"""
+type FlxPaymentMatch {
+  """Staff member who was asked; empty when nobody was."""
+  askedName: String!
+  """Suggestion id."""
+  databaseId: Int!
+  """Account it came into."""
+  moveAccount: String!
+  """Its amount, formatted."""
+  moveAmountLabel: String!
+  """Its date."""
+  moveDate: String!
+  """The payment (move) id."""
+  moveId: Int!
+  """Bank number and description."""
+  moveNote: String!
+  """Who sent it."""
+  moveParty: String!
+  """Its reference."""
+  moveRef: String!
+  """The question the staff member reads."""
+  question: String!
+  """Why it was suggested."""
+  reasons: [String!]!
+  """How sure (0–100)."""
+  score: Int!
+  """rule or ai."""
+  source: String!
+  """That user id; 0 without one."""
+  staffId: Int!
+  """Staff member of the record; empty without one."""
+  staffName: String!
+  """draft, asked, accepted or rejected."""
+  status: String!
+  """Status, as people read it."""
+  statusLabel: String!
+  """Amount the record waits for, formatted."""
+  targetAmountLabel: String!
+  """Record id."""
+  targetId: Int!
+  """Record, as people read it."""
+  targetLabel: String!
+  """Name on the record."""
+  targetParty: String!
+  """Kind of the record (wc_order…)."""
+  targetType: String!
+  """That kind, as people read it."""
+  targetTypeLabel: String!
+  """Address of the record; empty without one."""
+  targetUrl: String!
+}
+
+"""Input for the flxPaymentMatchDecide mutation."""
+input FlxPaymentMatchDecideInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  accept, reject, ask (with user), or yes / no (the answer of the staff member asked).
+  """
+  decision: String!
+  """Suggestion id."""
+  id: Int!
+  """Staff member to ask."""
+  user: Int
+}
+
+"""The payload for the flxPaymentMatchDecide mutation."""
+type FlxPaymentMatchDecidePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Result for the notice."""
+  message: String!
+}
+
+"""Input for the flxPaymentMatchScan mutation."""
+input FlxPaymentMatchScanInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Only this payment (move id)."""
+  move: Int
+}
+
+"""The payload for the flxPaymentMatchScan mutation."""
+type FlxPaymentMatchScanPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """New suggestions."""
+  count: Int!
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Result for the notice."""
+  message: String!
+}
+
+"""A page of matching suggestions."""
+type FlxPaymentMatches {
+  """AI suggestions are switched on."""
+  ai: Boolean!
+  """Suggestions."""
+  nodes: [FlxPaymentMatch!]!
+  """This page."""
+  page: Int!
+  """Pages."""
+  pages: Int!
+  """Suggestions that match."""
+  total: Int!
+  """Staff members who can be asked."""
+  users: [FlxPaymentOption!]!
+}
+
+"""
 A money move: income into an account, expense out of one, or a transfer between two.
 """
 type FlxPaymentMove {
@@ -325,6 +451,8 @@ type FlxPaymentMove {
   note: String!
   """Who paid or was paid."""
   party: String!
+  """IBAN of the sender or receiver, grouped; empty when unknown."""
+  partyIban: String!
   """Unique reference (PAY-000123)."""
   ref: String!
   """pending, confirmed or void."""
@@ -365,6 +493,8 @@ input FlxPaymentMoveSaveInput {
   note: String
   """Who paid or was paid."""
   party: String
+  """IBAN of the sender or receiver."""
+  partyIban: String
   """Not confirmed yet (does not count in the balance)."""
   pending: Boolean
   """Account the money enters (income, transfer)."""
@@ -433,6 +563,56 @@ type FlxPaymentOption {
   label: String!
   """Stored value."""
   value: String!
+}
+
+"""
+A receipt (bank slip) someone sent, with where it came from and what it belongs to.
+"""
+type FlxPaymentReceipt {
+  """Amount, formatted; empty when unread."""
+  amountLabel: String!
+  """When it was written."""
+  createdAt: String!
+  """Who wrote it; empty when the system did."""
+  createdBy: String!
+  """Receipt id."""
+  databaseId: Int!
+  """Date written on the receipt."""
+  date: String!
+  """Receipt / transaction number."""
+  dekontNo: String!
+  """IBAN read on the receipt, grouped."""
+  iban: String!
+  """Reference of the move it belongs to; empty without one."""
+  moveRef: String!
+  """Order / donation it was sent for; empty without one."""
+  orderLabel: String!
+  """Address of that order; empty without one."""
+  orderUrl: String!
+  """Sender read on the receipt."""
+  payer: String!
+  """Receiver read on the receipt."""
+  recipient: String!
+  """whatsapp, site, bank, manual…"""
+  source: String!
+  """Source, as people read it."""
+  sourceLabel: String!
+  """Other records of the same receipt (0 = sent once)."""
+  twins: Int!
+}
+
+"""A page of receipts, newest first."""
+type FlxPaymentReceipts {
+  """Receipts."""
+  nodes: [FlxPaymentReceipt!]!
+  """This page."""
+  page: Int!
+  """Pages."""
+  pages: Int!
+  """Sources for the filter."""
+  sources: [FlxPaymentOption!]!
+  """Receipts that match."""
+  total: Int!
 }
 
 """A POS account: provider, keys and options."""
@@ -1023,6 +1203,20 @@ extend type RootMutation {
     input: FlxPaymentKindsSaveInput!
   ): FlxPaymentKindsSavePayload
   """
+  Merges, rejects or asks a staff member about a suggestion; the staff member answers yes or no.
+  """
+  flxPaymentMatchDecide(
+    """Input for the flxPaymentMatchDecide mutation"""
+    input: FlxPaymentMatchDecideInput!
+  ): FlxPaymentMatchDecidePayload
+  """
+  Looks for matches now: for one payment, or for the unmatched income of the last 60 days.
+  """
+  flxPaymentMatchScan(
+    """Input for the flxPaymentMatchScan mutation"""
+    input: FlxPaymentMatchScanInput!
+  ): FlxPaymentMatchScanPayload
+  """
   Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once.
   """
   flxPaymentMoveSave(
@@ -1082,6 +1276,17 @@ extend type RootQuery {
     """true = the empty template with example rows."""
     template: Boolean!
   ): FlxPaymentFile!
+  """
+  Matching suggestions. Without the ledger right only the questions asked to the viewer.
+  """
+  flxPaymentMatches(
+    """Only the questions asked to the viewer."""
+    mine: Boolean
+    """Page, from 1."""
+    page: Int
+    """draft, asked, accepted or rejected; empty = waiting (draft and asked)."""
+    status: String
+  ): FlxPaymentMatches!
   """Moves, newest first. Void moves only when asked for."""
   flxPaymentMoves(
     """Only moves of this account."""
@@ -1099,6 +1304,19 @@ extend type RootQuery {
     """Until this date (Y-m-d)."""
     to: String
   ): FlxPaymentMoves!
+  """
+  Receipts sent from WhatsApp, the site or written by hand, newest first.
+  """
+  flxPaymentReceipts(
+    """yes = belongs to a move or order, no = not yet."""
+    linked: String
+    """Page, from 1."""
+    page: Int
+    """Sender, receipt number, receiver or IBAN."""
+    search: String
+    """Only this source."""
+    source: String
+  ): FlxPaymentReceipts!
   """Saved POS accounts. Secret keys are never returned."""
   flxPosAccounts: [FlxPosAccount!]!
   """

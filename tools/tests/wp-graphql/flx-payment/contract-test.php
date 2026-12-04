@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXPOS_DIR . 'graphql
 		$GLOBALS['flxpos_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 18, count( $GLOBALS['flxpos_ops'] ), 'Flux Payment ships 18 persisted operations' );
+flxt_same( 22, count( $GLOBALS['flxpos_ops'] ), 'Flux Payment ships 22 persisted operations' );
 
 function flxpos_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxpos_ops'][ $name ], $vars, $user );
@@ -197,6 +197,38 @@ flxt_same( 1250.5, (float) ( $bal[ $id ] ?? -1 ), 'moves: a void move no longer 
 $again = flxpay_record_move( array( 'uniq' => 'test:1', 'kind' => 'in', 'to_account' => $cash, 'amount' => 5 ) );
 $same  = flxpay_record_move( array( 'uniq' => 'test:1', 'kind' => 'in', 'to_account' => $cash, 'amount' => 7 ) );
 flxt_same( $again, $same, 'moves: the same uniq updates instead of adding' );
+// Receipts: tied to the move with the same bank number; the same receipt again is a duplicate.
+$rc = flxpay_receipt_register( array( 'payer' => 'Ali Veli', 'dekont_no' => 'FAST-1', 'amount' => '1250,50', 'source' => 'site' ) );
+flxt_ok( $rc['id'] > 0 && $rc['move_id'] === $mid && array() === $rc['duplicates'], 'receipts: written and tied to the move by bank number', $rc );
+$rc2 = flxpay_receipt_register( array( 'payer' => 'ali  VELİ', 'dekont_no' => 'fast 1', 'source' => 'whatsapp' ) );
+flxt_same( 1, count( $rc2['duplicates'] ), 'receipts: the same receipt sent again is found' );
+flxt_same( 2, count( (array) apply_filters( 'flx_dekont_seen', null, array( 'dekont_no' => 'FAST-1' ) ) ), 'receipts: flx_dekont_seen answers from the register' );
+$r = flxpos_t_op( 'FlxPaymentReceipts', array( 'search' => 'FAST' ), $admin );
+flxt_same( 2, $r['data']['flxPaymentReceipts']['total'] ?? null, 'receipts: listed', $r['errors'] ?? null );
+$r = flxpos_t_op( 'FlxPaymentReceipts', array(), $sub );
+flxt_ok( empty( $r['data']['flxPaymentReceipts'] ), 'receipts: closed to a subscriber' );
+
+// Matching: a package offers an open record; the rule suggestion is a draft until merged.
+$cand = static function ( $list ) {
+	$list[] = array( 'type' => 'test', 'id' => 9, 'label' => 'Test #9', 'amount' => 1250.5, 'currency' => 'TRY', 'party' => 'Ali', 'date' => current_time( 'Y-m-d' ), 'refs' => array( 'T-9' ) );
+	return $list;
+};
+add_filter( 'flxpay_match_candidates', $cand, 10, 1 );
+flxt_same( 1, FLXPAY_Match::run( $mid ), 'match: one draft suggestion' );
+$r  = flxpos_t_op( 'FlxPaymentMatches', array(), $admin );
+$mx = $r['data']['flxPaymentMatches']['nodes'][0] ?? array();
+flxt_ok( 'test' === ( $mx['targetType'] ?? '' ) && 'draft' === ( $mx['status'] ?? '' ) && ( $mx['score'] ?? 0 ) >= 40 && in_array( 'Tutar aynı', (array) ( $mx['reasons'] ?? array() ), true ), 'match: listed as a draft with its reasons', $r );
+$r = flxpos_t_op( 'FlxPaymentMatchDecide', array( 'input' => array( 'id' => (int) ( $mx['databaseId'] ?? 0 ), 'decision' => 'yes' ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxPaymentMatchDecide']['errors'] ), 'match: yes without a question → error' );
+$r = flxpos_t_op( 'FlxPaymentMatchDecide', array( 'input' => array( 'id' => (int) ( $mx['databaseId'] ?? 0 ), 'decision' => 'accept' ) ), $sub );
+flxt_ok( ! empty( $r['data']['flxPaymentMatchDecide']['errors'] ) || ! empty( $r['errors'] ), 'match: a subscriber cannot merge' );
+$r = flxpos_t_op( 'FlxPaymentMatchDecide', array( 'input' => array( 'id' => (int) ( $mx['databaseId'] ?? 0 ), 'decision' => 'accept' ) ), $admin );
+flxt_same( array(), $r['data']['flxPaymentMatchDecide']['errors'] ?? null, 'match: merged' );
+$mv = FLXPAY_Moves::get( $mid );
+flxt_ok( 'test' === ( $mv['link_type'] ?? '' ) && 9 === (int) ( $mv['link_id'] ?? 0 ), 'match: the move now belongs to the record' );
+flxt_same( 0, FLXPAY_Match::run( $mid ), 'match: a merged payment is not suggested again' );
+remove_filter( 'flxpay_match_candidates', $cand, 10 );
+
 $r = flxpos_t_op( 'FlxPaymentAccountDelete', array( 'input' => array( 'id' => $id ) ), $admin );
 flxt_ok( str_contains( (string) ( $r['data']['flxPaymentAccountDelete']['message'] ?? '' ), '' ) && null !== FLXPAY_Accounts::get( $id ), 'moves: an account with moves is switched off, not deleted' );
 

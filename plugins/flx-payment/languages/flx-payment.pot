@@ -905,6 +905,9 @@ msgstr ""
 msgid "Who paid or was paid."
 msgstr ""
 
+msgid "IBAN of the sender or receiver, grouped; empty when unknown."
+msgstr ""
+
 msgid "What the move belongs to (an order); empty without one."
 msgstr ""
 
@@ -984,6 +987,9 @@ msgid "Amount that reaches the other account when its currency differs."
 msgstr ""
 
 msgid "Date (Y-m-d); empty = today."
+msgstr ""
+
+msgid "IBAN of the sender or receiver."
 msgstr ""
 
 msgid "Not confirmed yet (does not count in the balance)."
@@ -1080,6 +1086,189 @@ msgid "Rows that cannot be written."
 msgstr ""
 
 msgid "Every row."
+msgstr ""
+
+msgid "A receipt (bank slip) someone sent, with where it came from and what it belongs to."
+msgstr ""
+
+msgid "Receipt id."
+msgstr ""
+
+msgid "Sender read on the receipt."
+msgstr ""
+
+msgid "Receipt / transaction number."
+msgstr ""
+
+msgid "Amount, formatted; empty when unread."
+msgstr ""
+
+msgid "Date written on the receipt."
+msgstr ""
+
+msgid "Receiver read on the receipt."
+msgstr ""
+
+msgid "IBAN read on the receipt, grouped."
+msgstr ""
+
+msgid "whatsapp, site, bank, manual…"
+msgstr ""
+
+msgid "Source, as people read it."
+msgstr ""
+
+msgid "Reference of the move it belongs to; empty without one."
+msgstr ""
+
+msgid "Order / donation it was sent for; empty without one."
+msgstr ""
+
+msgid "Address of that order; empty without one."
+msgstr ""
+
+msgid "Other records of the same receipt (0 = sent once)."
+msgstr ""
+
+msgid "When it was written."
+msgstr ""
+
+msgid "A page of receipts, newest first."
+msgstr ""
+
+msgid "Receipts."
+msgstr ""
+
+msgid "Receipts that match."
+msgstr ""
+
+msgid "Sources for the filter."
+msgstr ""
+
+msgid "A suggestion: this payment belongs to that open record. Nothing changes until someone merges it."
+msgstr ""
+
+msgid "Suggestion id."
+msgstr ""
+
+msgid "The payment (move) id."
+msgstr ""
+
+msgid "Its date."
+msgstr ""
+
+msgid "Its amount, formatted."
+msgstr ""
+
+msgid "Who sent it."
+msgstr ""
+
+msgid "Account it came into."
+msgstr ""
+
+msgid "Bank number and description."
+msgstr ""
+
+msgid "Kind of the record (wc_order…)."
+msgstr ""
+
+msgid "That kind, as people read it."
+msgstr ""
+
+msgid "Record id."
+msgstr ""
+
+msgid "Record, as people read it."
+msgstr ""
+
+msgid "Address of the record; empty without one."
+msgstr ""
+
+msgid "Amount the record waits for, formatted."
+msgstr ""
+
+msgid "Name on the record."
+msgstr ""
+
+msgid "Staff member of the record; empty without one."
+msgstr ""
+
+msgid "That user id; 0 without one."
+msgstr ""
+
+msgid "How sure (0–100)."
+msgstr ""
+
+msgid "Why it was suggested."
+msgstr ""
+
+msgid "rule or ai."
+msgstr ""
+
+msgid "draft, asked, accepted or rejected."
+msgstr ""
+
+msgid "Staff member who was asked; empty when nobody was."
+msgstr ""
+
+msgid "The question the staff member reads."
+msgstr ""
+
+msgid "A page of matching suggestions."
+msgstr ""
+
+msgid "Suggestions."
+msgstr ""
+
+msgid "Suggestions that match."
+msgstr ""
+
+msgid "AI suggestions are switched on."
+msgstr ""
+
+msgid "Staff members who can be asked."
+msgstr ""
+
+msgid "Receipts sent from WhatsApp, the site or written by hand, newest first."
+msgstr ""
+
+msgid "Sender, receipt number, receiver or IBAN."
+msgstr ""
+
+msgid "Only this source."
+msgstr ""
+
+msgid "yes = belongs to a move or order, no = not yet."
+msgstr ""
+
+msgid "Matching suggestions. Without the ledger right only the questions asked to the viewer."
+msgstr ""
+
+msgid "draft, asked, accepted or rejected; empty = waiting (draft and asked)."
+msgstr ""
+
+msgid "Only the questions asked to the viewer."
+msgstr ""
+
+msgid "Merges, rejects or asks a staff member about a suggestion; the staff member answers yes or no."
+msgstr ""
+
+msgid "accept, reject, ask (with user), or yes / no (the answer of the staff member asked)."
+msgstr ""
+
+msgid "Staff member to ask."
+msgstr ""
+
+msgid "Bu işlem için yetkiniz yok."
+msgstr ""
+
+msgid "Looks for matches now: for one payment, or for the unmatched income of the last 60 days."
+msgstr ""
+
+msgid "Only this payment (move id)."
+msgstr ""
+
+msgid "New suggestions."
 msgstr ""
 
 msgid "Whether a payment method can do something on this site."
@@ -1736,6 +1925,11 @@ msgstr ""
 msgid "Hesap kaydedilemedi."
 msgstr ""
 
+msgid "%d öneri hazırlandı."
+msgid_plural "%d öneri hazırlandı."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Sanal POS ayarlarından"
 msgstr ""
 
@@ -1784,6 +1978,99 @@ msgstr ""
 msgid "Hareket iptal edildi."
 msgstr ""
 
+msgid "Ödeme kayıtla birleştirildi."
+msgstr ""
+
+msgid "Öneri reddedildi."
+msgstr ""
+
+msgid "Personele soruldu."
+msgstr ""
+
+msgid "Cevabınız kaydedildi."
+msgstr ""
+
+msgid "Bilinmeyen karar."
+msgstr ""
+
+msgid "Yeni öneri çıkmadı."
+msgstr ""
+
+msgid "Taslak"
+msgstr ""
+
+msgid "Personele soruldu"
+msgstr ""
+
+msgid "Birleştirildi"
+msgstr ""
+
+msgid "Reddedildi"
+msgstr ""
+
+msgid "Sipariş"
+msgstr ""
+
+msgid "Bağış"
+msgstr ""
+
+msgid "Tutar aynı"
+msgstr ""
+
+msgid "Tutar çok yakın"
+msgstr ""
+
+msgid "İsim aynı"
+msgstr ""
+
+msgid "İsim benziyor"
+msgstr ""
+
+msgid "Açıklamada %s geçiyor"
+msgstr ""
+
+msgid "Para bu kaydın personelinin IBAN'ından geldi"
+msgstr ""
+
+msgid "Tarih yakın"
+msgstr ""
+
+msgid "Yapay zekâ: "
+msgstr ""
+
+msgid "Öneri bulunamadı."
+msgstr ""
+
+msgid "Bu ödeme zaten bir kayda bağlı ya da iptal edilmiş."
+msgstr ""
+
+msgid "Bu kayıt başka bir ödemeyle birleştirilmiş."
+msgstr ""
+
+msgid "Birleştirilmiş bir öneri reddedilemez."
+msgstr ""
+
+msgid "Öneri ya da personel bulunamadı."
+msgstr ""
+
+msgid "Bu öneri için karar verilmiş."
+msgstr ""
+
+msgid "Ödeme eşleştirme onayı"
+msgstr ""
+
+msgid "%1$s tutarındaki %2$s tarihli ödemeyi (%3$s) %4$s ile birleştiriyorum, uygun mu?"
+msgstr ""
+
+msgid "Cevap bekleyen bir soru yok."
+msgstr ""
+
+msgid "Bu soru size sorulmadı."
+msgstr ""
+
+msgid "Flux Payment: %s ödemesiyle birleştirildi."
+msgstr ""
+
 msgid "Gelir"
 msgstr ""
 
@@ -1796,13 +2083,7 @@ msgstr ""
 msgid "Onaylı"
 msgstr ""
 
-msgid "Sipariş"
-msgstr ""
-
 msgid "POS işlemi"
-msgstr ""
-
-msgid "Bağış"
 msgstr ""
 
 msgid "Kurum ödemesi"
@@ -1853,6 +2134,21 @@ msgstr ""
 msgid "Maaş"
 msgstr ""
 
+msgid "WhatsApp"
+msgstr ""
+
+msgid "Site"
+msgstr ""
+
+msgid "Banka ekstresi"
+msgstr ""
+
+msgid "Elle"
+msgstr ""
+
+msgid "Çağrı Merkezi"
+msgstr ""
+
 msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
 msgstr ""
 
@@ -1869,6 +2165,18 @@ msgid "Dosya açılamadı. Excel (.xlsx) ya da CSV yükleyin."
 msgstr ""
 
 msgid "Dosyada okunacak sayfa bulunamadı."
+msgstr ""
+
+msgid "Gelen ödemeleri açık bağış ve siparişlerle eşleştirme önerileri."
+msgstr ""
+
+msgid "Yapay zekâ ile eşleştirme önerisi"
+msgstr ""
+
+msgid "Kurallar emin olamadığında yapay zekâ adaylar arasından seçer; öneri yine taslaktır, muhasebe onaylar."
+msgstr ""
+
+msgid "Model"
 msgstr ""
 
 msgid "Ödemeleri ve hesapları (banka, nakit, POS) bakiyeleriyle görür"

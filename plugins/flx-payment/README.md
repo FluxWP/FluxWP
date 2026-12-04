@@ -14,7 +14,13 @@ Every payment of the site in one place, and one virtual POS for WooCommerce. Flu
   WooCommerce orders and Flux Donate donations are written to the right account by themselves, refunds come off as
   expenses. Cash given to a member of the Accounting role is marked "handed to accounting". Other plugins write with
   `flxpay_record_move()`.
-- Receipts, bank statement import and bank integrations come next.
+- **Matching:** each incoming payment is compared with open, unpaid donations and orders (amount, name, order number
+  in the description, date; money from a staff member's own IBAN goes to that staff member's records first). When the
+  rules are not sure, AI picks (Flux AI). Suggestions are drafts: merge, reject or ask the staff member. Other plugins
+  add their open records with the `flxpay_match_candidates` filter.
+- **Receipts:** receipts sent on WhatsApp or the site are kept in one register; the same receipt sent again is marked,
+  one with the bank number of a move is tied to it.
+- Bank statement import and bank integrations come next.
 
 Virtual POS: Turkish banks and payment institutions in one place, with our own card
 form (classic and block checkout), 3D Secure, test mode, installments, refunds from the site and transaction logs.

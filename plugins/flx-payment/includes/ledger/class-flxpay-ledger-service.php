@@ -317,6 +317,7 @@ final class FLXPAY_Ledger_Service {
 			'bankRef'       => (string) $m['bank_ref'],
 			'category'      => (string) $m['category'],
 			'party'         => (string) $m['party'],
+			'partyIban'     => FLXPAY_Accounts::iban_display( (string) ( $m['party_iban'] ?? '' ) ),
 			'linkLabel'     => $label,
 			'linkUrl'       => $url,
 			'handover'      => (bool) (int) $m['handover'],
@@ -378,11 +379,12 @@ final class FLXPAY_Ledger_Service {
 			'bank_ref'     => (string) ( $in['bankRef'] ?? '' ),
 			'category'     => (string) ( $in['category'] ?? '' ),
 			'party'        => (string) ( $in['party'] ?? '' ),
+			'party_iban'   => (string) ( $in['partyIban'] ?? '' ),
 			'note'         => (string) ( $in['note'] ?? '' ),
 		);
 		if ( $old && '' !== (string) $old['uniq'] ) {
 			/* A move another package wrote (an order, a refund): only its description changes here. */
-			$d = array_intersect_key( $d, array_flip( array( 'bank_ref', 'category', 'party', 'note' ) ) );
+			$d = array_intersect_key( $d, array_flip( array( 'bank_ref', 'category', 'party', 'party_iban', 'note' ) ) );
 		}
 		if ( $old && 'void' === $old['status'] ) {
 			return self::input_error( new WP_Error( 'flxpay_move', __( 'İptal edilmiş hareket değiştirilemez.', 'flx-payment' ) ) );
@@ -403,5 +405,168 @@ final class FLXPAY_Ledger_Service {
 	public static function void_move( $id ) {
 		$r = FLXPAY_Moves::void( (int) $id );
 		return is_wp_error( $r ) ? self::input_error( $r ) : array( 'message' => __( 'Hareket iptal edildi.', 'flx-payment' ) );
+	}
+
+	/** Dekont listesi satırı. */
+	public static function receipt_row( array $r ): array {
+		$src = FLXPAY_Receipts::source_labels();
+		$m   = (int) $r['move_id'] ? FLXPAY_Moves::get( (int) $r['move_id'] ) : null;
+		$url = '';
+		if ( (int) $r['donation_id'] && function_exists( 'wc_get_order' ) && current_user_can( 'edit_shop_orders' ) ) {
+			$o   = wc_get_order( (int) $r['donation_id'] );
+			$url = $o ? (string) $o->get_edit_order_url() : '';
+		}
+		$by = (int) $r['created_by'] ? get_userdata( (int) $r['created_by'] ) : null;
+		return array(
+			'databaseId'  => (int) $r['id'],
+			'payer'       => (string) $r['payer'],
+			'dekontNo'    => (string) $r['dekont_no'],
+			'amountLabel' => null === $r['amount'] ? '' : FLXPAY_Accounts::money( (float) $r['amount'], '' !== (string) $r['currency'] ? (string) $r['currency'] : flxpay_currency() ),
+			'date'        => (string) $r['rdate'],
+			'recipient'   => (string) $r['recipient'],
+			'iban'        => FLXPAY_Accounts::iban_display( (string) $r['iban'] ),
+			'source'      => (string) $r['source'],
+			'sourceLabel' => (string) ( $src[ $r['source'] ] ?? $r['source'] ),
+			'moveRef'     => $m ? (string) $m['ref'] : '',
+			/* translators: %d: order number */
+			'orderLabel'  => (int) $r['donation_id'] ? sprintf( __( 'Sipariş #%d', 'flx-payment' ), (int) $r['donation_id'] ) : '',
+			'orderUrl'    => $url,
+			'twins'       => FLXPAY_Receipts::twins( $r ),
+			'createdAt'   => (int) $r['created_at'] ? wp_date( 'Y-m-d H:i', (int) $r['created_at'] ) : '',
+			'createdBy'   => $by ? (string) $by->display_name : '',
+		);
+	}
+
+	public static function receipts( array $f ): array {
+		$per   = 30;
+		$page  = max( 1, (int) ( $f['page'] ?? 1 ) );
+		$q     = FLXPAY_Receipts::query(
+			array(
+				's'      => (string) ( $f['search'] ?? '' ),
+				'source' => (string) ( $f['source'] ?? '' ),
+				'linked' => (string) ( $f['linked'] ?? '' ),
+				'page'   => $page,
+				'per'    => $per,
+			)
+		);
+		$nodes = array();
+		foreach ( $q['rows'] as $r ) {
+			$nodes[] = self::receipt_row( $r );
+		}
+		return array(
+			'nodes'   => $nodes,
+			'total'   => $q['total'],
+			'page'    => $page,
+			'pages'   => max( 1, (int) ceil( $q['total'] / $per ) ),
+			'sources' => self::options( FLXPAY_Receipts::source_labels() ),
+		);
+	}
+
+	/** Eşleştirme önerisi satırı. */
+	public static function match_row( array $x, array $accs ): array {
+		$m        = FLXPAY_Moves::get( (int) $x['move_id'] );
+		$types    = FLXPAY_Match::type_labels();
+		$statuses = FLXPAY_Match::status_labels();
+		$asked    = (int) $x['asked_user'] ? get_userdata( (int) $x['asked_user'] ) : null;
+		$staff    = (int) $x['staff_id'] ? get_userdata( (int) $x['staff_id'] ) : null;
+		$reasons  = json_decode( (string) $x['reasons'], true );
+		return array(
+			'databaseId'      => (int) $x['id'],
+			'moveId'          => (int) $x['move_id'],
+			'moveRef'         => $m ? (string) $m['ref'] : '',
+			'moveDate'        => $m ? (string) $m['happened_at'] : '',
+			'moveAmountLabel' => $m ? FLXPAY_Accounts::money( (float) $m['amount'], (string) $m['currency'] ) : '',
+			'moveParty'       => $m ? (string) $m['party'] : '',
+			'moveAccount'     => $m && isset( $accs[ (int) $m['to_account'] ] ) ? (string) $accs[ (int) $m['to_account'] ]['name'] : '',
+			'moveNote'        => $m ? trim( (string) $m['bank_ref'] . ' ' . (string) $m['note'] ) : '',
+			'targetType'      => (string) $x['target_type'],
+			'targetTypeLabel' => (string) ( $types[ $x['target_type'] ] ?? $x['target_type'] ),
+			'targetId'        => (int) $x['target_id'],
+			'targetLabel'     => (string) $x['target_label'],
+			'targetUrl'       => (string) $x['target_url'],
+			'targetAmountLabel' => FLXPAY_Accounts::money( (float) $x['amount'], (string) $x['currency'] ),
+			'targetParty'     => (string) $x['party'],
+			'staffName'       => $staff ? (string) $staff->display_name : '',
+			'staffId'         => (int) $x['staff_id'],
+			'score'           => (int) $x['score'],
+			'reasons'         => is_array( $reasons ) ? array_values( array_map( 'strval', $reasons ) ) : array(),
+			'source'          => (string) $x['source'],
+			'status'          => (string) $x['status'],
+			'statusLabel'     => (string) ( $statuses[ $x['status'] ] ?? $x['status'] ),
+			'askedName'       => $asked ? (string) $asked->display_name : '',
+			'question'        => $m ? FLXPAY_Match::question( $x, $m ) : '',
+		);
+	}
+
+	public static function matches( array $f ): array {
+		$per  = 30;
+		$page = max( 1, (int) ( $f['page'] ?? 1 ) );
+		$mine = ! empty( $f['mine'] );
+		$q    = FLXPAY_Match::query(
+			array(
+				'status' => (string) ( $f['status'] ?? '' ),
+				'user'   => $mine ? get_current_user_id() : 0,
+				'page'   => $page,
+				'per'    => $per,
+			)
+		);
+		$accs  = FLXPAY_Accounts::all();
+		$nodes = array();
+		foreach ( $q['rows'] as $x ) {
+			$nodes[] = self::match_row( $x, $accs );
+		}
+		return array(
+			'nodes' => $nodes,
+			'total' => $q['total'],
+			'page'  => $page,
+			'pages' => max( 1, (int) ceil( $q['total'] / $per ) ),
+			'ai'    => function_exists( 'flx_ai_available' ) && flx_ai_available( 'flx-payment' ) && flx_ai_get( 'flx-payment', 'match_ai', true ),
+			'users' => self::options( self::users() ),
+		);
+	}
+
+	/**
+	 * Karar: accept | reject | ask (user) | yes | no (personelin cevabı).
+	 *
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function decide( $id, $decision, $user = 0 ) {
+		switch ( (string) $decision ) {
+			case 'accept':
+				$r   = FLXPAY_Match::accept( (int) $id );
+				$msg = __( 'Ödeme kayıtla birleştirildi.', 'flx-payment' );
+				break;
+			case 'reject':
+				$r   = FLXPAY_Match::reject( (int) $id );
+				$msg = __( 'Öneri reddedildi.', 'flx-payment' );
+				break;
+			case 'ask':
+				$r   = FLXPAY_Match::ask( (int) $id, (int) $user );
+				$msg = __( 'Personele soruldu.', 'flx-payment' );
+				break;
+			case 'yes':
+			case 'no':
+				$r   = FLXPAY_Match::answer( (int) $id, 'yes' === $decision );
+				$msg = __( 'Cevabınız kaydedildi.', 'flx-payment' );
+				break;
+			default:
+				$r   = new WP_Error( 'flxpay_match', __( 'Bilinmeyen karar.', 'flx-payment' ) );
+				$msg = '';
+		}
+		if ( is_wp_error( $r ) ) {
+			return self::input_error( $r );
+		}
+		self::purge();
+		return array( 'message' => $msg );
+	}
+
+	/** Eşleştirmeyi şimdi çalıştırır: bir hareket ya da son 60 günün eşleşmemiş gelirleri. */
+	public static function match_scan( $move_id = 0 ): array {
+		$n = $move_id ? FLXPAY_Match::run( (int) $move_id ) : FLXPAY_Match::scan();
+		return array(
+			/* translators: %d: number of suggestions */
+			'message' => $n ? sprintf( _n( '%d öneri hazırlandı.', '%d öneri hazırlandı.', $n, 'flx-payment' ), $n ) : __( 'Yeni öneri çıkmadı.', 'flx-payment' ),
+			'count'   => $n,
+		);
 	}
 }
