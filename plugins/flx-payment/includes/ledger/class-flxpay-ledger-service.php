@@ -155,6 +155,7 @@ final class FLXPAY_Ledger_Service {
 			'partners'    => self::options( self::partners() ),
 			'items'       => $items,
 			'categories'  => FLXPAY_Moves::categories(),
+			'banks'       => FLXPAY_Statement::banks(),
 		);
 	}
 
@@ -568,5 +569,21 @@ final class FLXPAY_Ledger_Service {
 			'message' => $n ? sprintf( _n( '%d öneri hazırlandı.', '%d öneri hazırlandı.', $n, 'flx-payment' ), $n ) : __( 'Yeni öneri çıkmadı.', 'flx-payment' ),
 			'count'   => $n,
 		);
+	}
+
+	/** Banka ekstresi: önizleme ya da yazma. */
+	public static function statement( $file, $name, $account, $bank, $apply ) {
+		$bytes = base64_decode( (string) $file, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		if ( false === $bytes || '' === $bytes ) {
+			return self::input_error( new WP_Error( 'flxpay_statement', __( 'Dosya okunamadı.', 'flx-payment' ) ) );
+		}
+		$r = FLXPAY_Statement::run( $bytes, (string) $name, (int) $account, (string) $bank, (bool) $apply );
+		if ( is_wp_error( $r ) ) {
+			return self::input_error( $r );
+		}
+		if ( $apply ) {
+			self::purge();
+		}
+		return $r;
 	}
 }

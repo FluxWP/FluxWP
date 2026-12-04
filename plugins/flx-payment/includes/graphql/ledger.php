@@ -150,6 +150,7 @@ flx_gql_type(
 				'partners'    => array( '[FlxPaymentOption!]!', __( 'Organizations and partners that can own an account.', 'flx-payment' ) ),
 				'items'       => array( '[FlxPaymentAccount!]!', __( 'Accounts.', 'flx-payment' ) ),
 				'categories'  => array( '[String!]!', __( 'Categories used before, for suggestions.', 'flx-payment' ) ),
+				'banks'       => array( '[FlxPaymentOption!]!', __( 'Bank statement layouts that can be read.', 'flx-payment' ) ),
 			)
 		),
 	)
@@ -611,6 +612,55 @@ flx_gql_mutation(
 			}
 			return FLXPAY_Ledger_Service::decide( flx_gql_int( $input['id'] ?? 0 ), $decision, flx_gql_int( $input['user'] ?? 0 ) );
 		},
+	)
+);
+
+flx_gql_type(
+	'FlxPaymentStatementRow',
+	array(
+		'description' => __( 'One line of an uploaded bank statement and what happens to it.', 'flx-payment' ),
+		'fields'      => flxpay_gql_fields(
+			array(
+				'row'         => array( 'Int!', __( 'Line number in the file.', 'flx-payment' ) ),
+				'date'        => array( 'String!', __( 'Date (and time).', 'flx-payment' ) ),
+				'amountLabel' => array( 'String!', __( 'Amount with its sign, formatted.', 'flx-payment' ) ),
+				'party'       => array( 'String!', __( 'Sender or receiver read from the description.', 'flx-payment' ) ),
+				'partyIban'   => array( 'String!', __( 'IBAN read from the description.', 'flx-payment' ) ),
+				'bankRef'     => array( 'String!', __( 'Bank transaction number.', 'flx-payment' ) ),
+				'description' => array( 'String!', __( 'Description as the bank wrote it.', 'flx-payment' ) ),
+				'status'      => array( 'String!', __( 'new, same or error.', 'flx-payment' ) ),
+				'statusLabel' => array( 'String!', __( 'Status, as people read it.', 'flx-payment' ) ),
+				'message'     => array( 'String!', __( 'Why the line is skipped; empty when fine.', 'flx-payment' ) ),
+				'moveId'      => array( 'Int!', __( 'Move written for the line; 0 in the preview.', 'flx-payment' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_mutation(
+	'flxPaymentStatementImport',
+	array(
+		'description' => __( 'Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account.', 'flx-payment' ),
+		'cap'         => $flxpay_manage,
+		'input'       => array(
+			'file'    => array( 'type' => 'String!', 'description' => __( 'File contents, base64 (5 MB at most).', 'flx-payment' ) ),
+			'name'    => array( 'type' => 'String!', 'description' => __( 'File name; its extension picks the reader.', 'flx-payment' ) ),
+			'account' => array( 'type' => 'Int', 'description' => __( 'Account of the statement; empty = the IBAN in the file.', 'flx-payment' ) ),
+			'bank'    => array( 'type' => 'String', 'description' => __( 'Layout of the bank; empty = recognized from the file.', 'flx-payment' ) ),
+			'apply'   => array( 'type' => 'Boolean!', 'description' => __( 'false = only check; true = write.', 'flx-payment' ) ),
+		),
+		'output'      => array(
+			'applied'     => flxpay_gql_f( 'Boolean!', __( 'The lines were written.', 'flx-payment' ), 'applied' ),
+			'bank'        => flxpay_gql_f( 'String!', __( 'Layout used.', 'flx-payment' ), 'bank' ),
+			'bankLabel'   => flxpay_gql_f( 'String!', __( 'That layout, as people read it.', 'flx-payment' ), 'bankLabel' ),
+			'account'     => flxpay_gql_f( 'Int!', __( 'Account the lines go to.', 'flx-payment' ), 'account' ),
+			'accountName' => flxpay_gql_f( 'String!', __( 'Its name.', 'flx-payment' ), 'accountName' ),
+			'created'     => flxpay_gql_f( 'Int!', __( 'New lines.', 'flx-payment' ), 'created' ),
+			'same'        => flxpay_gql_f( 'Int!', __( 'Lines already in the ledger.', 'flx-payment' ), 'same' ),
+			'failed'      => flxpay_gql_f( 'Int!', __( 'Lines that cannot be written.', 'flx-payment' ), 'failed' ),
+			'rows'        => flxpay_gql_f( '[FlxPaymentStatementRow!]!', __( 'Every line.', 'flx-payment' ), 'rows' ),
+		),
+		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::statement( flx_gql_str( $input['file'] ?? '' ), flx_gql_str( $input['name'] ?? '' ), flx_gql_int( $input['account'] ?? 0 ), flx_gql_str( $input['bank'] ?? '' ), ! empty( $input['apply'] ) ),
 	)
 );
 

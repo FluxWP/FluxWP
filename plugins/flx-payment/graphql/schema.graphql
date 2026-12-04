@@ -129,6 +129,8 @@ type FlxPaymentAccountSavePayload {
 
 """The Accounts tab of the Payments screen."""
 type FlxPaymentAccounts {
+  """Bank statement layouts that can be read."""
+  banks: [FlxPaymentOption!]!
   """The viewer can add, edit, delete and import."""
   canManage: Boolean!
   """Organizations and partners can own accounts (Flux Donate is active)."""
@@ -613,6 +615,80 @@ type FlxPaymentReceipts {
   sources: [FlxPaymentOption!]!
   """Receipts that match."""
   total: Int!
+}
+
+"""Input for the flxPaymentStatementImport mutation."""
+input FlxPaymentStatementImportInput {
+  """Account of the statement; empty = the IBAN in the file."""
+  account: Int
+  """false = only check; true = write."""
+  apply: Boolean!
+  """Layout of the bank; empty = recognized from the file."""
+  bank: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """File contents, base64 (5 MB at most)."""
+  file: String!
+  """File name; its extension picks the reader."""
+  name: String!
+}
+
+"""The payload for the flxPaymentStatementImport mutation."""
+type FlxPaymentStatementImportPayload {
+  """Account the lines go to."""
+  account: Int!
+  """Its name."""
+  accountName: String!
+  """The lines were written."""
+  applied: Boolean!
+  """Layout used."""
+  bank: String!
+  """That layout, as people read it."""
+  bankLabel: String!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """New lines."""
+  created: Int!
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Lines that cannot be written."""
+  failed: Int!
+  """Every line."""
+  rows: [FlxPaymentStatementRow!]!
+  """Lines already in the ledger."""
+  same: Int!
+}
+
+"""One line of an uploaded bank statement and what happens to it."""
+type FlxPaymentStatementRow {
+  """Amount with its sign, formatted."""
+  amountLabel: String!
+  """Bank transaction number."""
+  bankRef: String!
+  """Date (and time)."""
+  date: String!
+  """Description as the bank wrote it."""
+  description: String!
+  """Why the line is skipped; empty when fine."""
+  message: String!
+  """Move written for the line; 0 in the preview."""
+  moveId: Int!
+  """Sender or receiver read from the description."""
+  party: String!
+  """IBAN read from the description."""
+  partyIban: String!
+  """Line number in the file."""
+  row: Int!
+  """new, same or error."""
+  status: String!
+  """Status, as people read it."""
+  statusLabel: String!
 }
 
 """A POS account: provider, keys and options."""
@@ -1228,6 +1304,13 @@ extend type RootMutation {
     """Input for the flxPaymentMoveVoid mutation"""
     input: FlxPaymentMoveVoidInput!
   ): FlxPaymentMoveVoidPayload
+  """
+  Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account.
+  """
+  flxPaymentStatementImport(
+    """Input for the flxPaymentStatementImport mutation"""
+    input: FlxPaymentStatementImportInput!
+  ): FlxPaymentStatementImportPayload
   """Deletes a POS account and its encrypted keys. Its transactions stay."""
   flxPosAccountDelete(
     """Input for the flxPosAccountDelete mutation"""

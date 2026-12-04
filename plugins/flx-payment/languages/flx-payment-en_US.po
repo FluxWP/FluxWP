@@ -829,6 +829,9 @@ msgstr "Accounts."
 msgid "Categories used before, for suggestions."
 msgstr "Categories used before, for suggestions."
 
+msgid "Bank statement layouts that can be read."
+msgstr "Bank statement layouts that can be read."
+
 msgid "A file to download."
 msgstr "A file to download."
 
@@ -1263,6 +1266,72 @@ msgstr "Staff member to ask."
 
 msgid "Bu işlem için yetkiniz yok."
 msgstr "You are not allowed to do this."
+
+msgid "One line of an uploaded bank statement and what happens to it."
+msgstr "One line of an uploaded bank statement and what happens to it."
+
+msgid "Line number in the file."
+msgstr "Line number in the file."
+
+msgid "Date (and time)."
+msgstr "Date (and time)."
+
+msgid "Amount with its sign, formatted."
+msgstr "Amount with its sign, formatted."
+
+msgid "Sender or receiver read from the description."
+msgstr "Sender or receiver read from the description."
+
+msgid "IBAN read from the description."
+msgstr "IBAN read from the description."
+
+msgid "Description as the bank wrote it."
+msgstr "Description as the bank wrote it."
+
+msgid "new, same or error."
+msgstr "new, same or error."
+
+msgid "Why the line is skipped; empty when fine."
+msgstr "Why the line is skipped; empty when fine."
+
+msgid "Move written for the line; 0 in the preview."
+msgstr "Move written for the line; 0 in the preview."
+
+msgid "Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account."
+msgstr "Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account."
+
+msgid "Account of the statement; empty = the IBAN in the file."
+msgstr "Account of the statement; empty = the IBAN in the file."
+
+msgid "Layout of the bank; empty = recognized from the file."
+msgstr "Layout of the bank; empty = recognized from the file."
+
+msgid "The lines were written."
+msgstr "The lines were written."
+
+msgid "Layout used."
+msgstr "Layout used."
+
+msgid "That layout, as people read it."
+msgstr "That layout, as people read it."
+
+msgid "Account the lines go to."
+msgstr "Account the lines go to."
+
+msgid "Its name."
+msgstr "Its name."
+
+msgid "New lines."
+msgstr "New lines."
+
+msgid "Lines already in the ledger."
+msgstr "Lines already in the ledger."
+
+msgid "Lines that cannot be written."
+msgstr "Lines that cannot be written."
+
+msgid "Every line."
+msgstr "Every line."
 
 msgid "Looks for matches now: for one payment, or for the unmatched income of the last 60 days."
 msgstr "Looks for matches now: for one payment, or for the unmatched income of the last 60 days."
@@ -2168,6 +2237,60 @@ msgstr "The file could not be opened. Upload Excel (.xlsx) or CSV."
 
 msgid "Dosyada okunacak sayfa bulunamadı."
 msgstr "No sheet to read was found in the file."
+
+msgid "Genel düzen"
+msgstr "Generic layout"
+
+msgid "Ekstre düzeni tanınmadı: başlık satırında tarih, tutar ve açıklama sütunları bulunamadı."
+msgstr "Statement layout not recognized: no date, amount and description columns found in a header row."
+
+msgid "Dosya boş."
+msgstr "The file is empty."
+
+msgid "Dosya okunamadı; Excel (.xls, .xlsx) ya da CSV olarak yeniden indirin."
+msgstr "The file could not be read; download it again as Excel (.xls, .xlsx) or CSV."
+
+msgid "Sunucuda DOM uzantısı yok."
+msgstr "The DOM extension is missing on the server."
+
+msgid "Sunucuda zip uzantısı yok; dosyayı CSV olarak yükleyin."
+msgstr "The zip extension is missing on the server; upload the file as CSV."
+
+msgid "Excel dosyası açılamadı."
+msgstr "The Excel file could not be opened."
+
+msgid "Excel dosyasında sayfa bulunamadı."
+msgstr "No sheet found in the Excel file."
+
+msgid "Yeni"
+msgstr "New"
+
+msgid "Zaten var"
+msgstr "Already there"
+
+msgid "Hatalı"
+msgstr "Error"
+
+msgid "Ekstre .xls, .xlsx ya da .csv olmalı."
+msgstr "The statement must be .xls, .xlsx or .csv."
+
+msgid "Dosyadaki IBAN (%s) hiçbir hesapta yok; önce hesabı ekleyin ya da hesabı seçin."
+msgstr "The IBAN in the file (%s) is not on any account; add the account first or choose it."
+
+msgid "Ekstrenin hangi hesaba ait olduğunu seçin."
+msgstr "Choose the account of the statement."
+
+msgid "Dosyadaki IBAN (%1$s) \"%2$s\" hesabının değil."
+msgstr "The IBAN in the file (%1$s) is not the IBAN of \"%2$s\"."
+
+msgid "Tutar sıfır."
+msgstr "The amount is zero."
+
+msgid "Satırın birimi %1$s, hesabın %2$s."
+msgstr "The line is in %1$s, the account in %2$s."
+
+msgid "Banka işlem no %s başka bir harekette."
+msgstr "Bank transaction number %s is on another move."
 
 msgid "Gelen ödemeleri açık bağış ve siparişlerle eşleştirme önerileri."
 msgstr "Suggestions matching incoming payments with open donations and orders."

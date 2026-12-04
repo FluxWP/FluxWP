@@ -34,7 +34,7 @@ final class FLXPAY_Match {
 
 	public static function init() {
 		add_action( 'flxpay_move_saved', array( __CLASS__, 'on_move' ), 20, 3 );
-		add_action( 'flxpay_match_run', array( __CLASS__, 'run' ) );
+		add_action( 'flxpay_match_run', array( __CLASS__, 'run_later' ) );
 		add_filter( 'flxpay_match_candidates', array( __CLASS__, 'order_candidates' ), 5, 3 );
 		add_action( 'flxpay_match_accepted', array( __CLASS__, 'accept_order' ), 5, 2 );
 	}
@@ -134,6 +134,11 @@ final class FLXPAY_Match {
 		if ( ! wp_next_scheduled( 'flxpay_match_run', array( (int) $id ) ) ) {
 			wp_schedule_single_event( time() + 30, 'flxpay_match_run', array( (int) $id ) );
 		}
+	}
+
+	/** Arka plan işi (cron). */
+	public static function run_later( $move_id ): void {
+		self::run( (int) $move_id );
 	}
 
 	/** Parayı gönderen IBAN bir personelin hesabıysa o personel. */

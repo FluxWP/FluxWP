@@ -19,7 +19,10 @@ ayarlar, hesaplar ve işlemler; eski eklenti yalnız kapatılır).
   kayıtlarını `flxpay_match_candidates` filtresiyle ekler.
 - **Dekontlar:** WhatsApp'tan ya da siteden gelen dekontlar tek defterde; aynı dekont tekrar gelirse işaretlenir, banka
   işlem no'su bir hareketle aynıysa ona bağlanır.
-- Banka ekstresi yükleme ve banka entegrasyonları sıradaki adım.
+- **Banka ekstresi:** internet şubesinden inen dosya (xls, xlsx, CSV) yüklenir; Ziraat, Yapı Kredi, Garanti BBVA, İş
+  Bankası, Türkiye Finans, VakıfBank ve Albaraka düzenleri tanınır. Gönderen ve FAST/EFT referansı açıklamadan okunur,
+  daha önce yazılan satır atlanır, gelen para Eşleştirme'ye düşer.
+- Doğrudan banka entegrasyonları sıradaki adım.
 
 Sanal POS: Türkiye'deki bankalar ve ödeme kuruluşları tek eklentide. Kendi kart formu (klasik
 ve blok ödeme), 3D Secure, test modu, taksit, siteden iade ve işlem kayıtları.

@@ -8908,6 +8908,18 @@ parameters:
 			path: ../../plugins/flx-chatbot/includes/flx-ai-sdk/core.php
 
 		-
+			message: '#^Constant FLX_AI_SDK_VERSION not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: ../../plugins/flx-payment/includes/flx-ai-sdk/core.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''0'' and mixed~\(0\|0\.0\|''''\|''0''\|array\{\}\|false\|null\) will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../plugins/flx-payment/includes/flx-ai-sdk/core.php
+
+		-
 			message: '#^Strict comparison using \!\=\= between ''0'' and mixed~\(0\|0\.0\|''''\|''0''\|array\{\}\|false\|null\) will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1

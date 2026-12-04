@@ -20,7 +20,10 @@ Every payment of the site in one place, and one virtual POS for WooCommerce. Flu
   add their open records with the `flxpay_match_candidates` filter.
 - **Receipts:** receipts sent on WhatsApp or the site are kept in one register; the same receipt sent again is marked,
   one with the bank number of a move is tied to it.
-- Bank statement import and bank integrations come next.
+- **Bank statements:** upload the file from internet banking (xls, xlsx, CSV); Ziraat, Yapı Kredi, Garanti BBVA, İş
+  Bankası, Türkiye Finans, VakıfBank and Albaraka layouts are recognized. Sender and FAST/EFT reference are read from
+  the description, lines already written are skipped, incoming money goes to Matching.
+- Direct bank integrations come next.
 
 Virtual POS: Turkish banks and payment institutions in one place, with our own card
 form (classic and block checkout), 3D Secure, test mode, installments, refunds from the site and transaction logs.

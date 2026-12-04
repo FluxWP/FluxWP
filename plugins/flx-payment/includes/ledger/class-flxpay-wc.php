@@ -116,7 +116,7 @@ final class FLXPAY_WC {
 
 	/** Flux Donate bağışı mı (yalnız bağış satırları). */
 	public static function is_donation( WC_Order $order ) {
-		return class_exists( 'FLXB_WC_Cart' ) && method_exists( 'FLXB_WC_Cart', 'order_is_donation_only' ) && FLXB_WC_Cart::order_is_donation_only( $order );
+		return class_exists( 'FLXB_WC_Cart' ) && FLXB_WC_Cart::order_is_donation_only( $order );
 	}
 
 	/** Siparişin parasının girdiği hesap. */

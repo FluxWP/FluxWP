@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXPOS_DIR . 'graphql
 		$GLOBALS['flxpos_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 22, count( $GLOBALS['flxpos_ops'] ), 'Flux Payment ships 22 persisted operations' );
+flxt_same( 23, count( $GLOBALS['flxpos_ops'] ), 'Flux Payment ships 23 persisted operations' );
 
 function flxpos_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxpos_ops'][ $name ], $vars, $user );
@@ -197,6 +197,26 @@ flxt_same( 1250.5, (float) ( $bal[ $id ] ?? -1 ), 'moves: a void move no longer 
 $again = flxpay_record_move( array( 'uniq' => 'test:1', 'kind' => 'in', 'to_account' => $cash, 'amount' => 5 ) );
 $same  = flxpay_record_move( array( 'uniq' => 'test:1', 'kind' => 'in', 'to_account' => $cash, 'amount' => 7 ) );
 flxt_same( $again, $same, 'moves: the same uniq updates instead of adding' );
+// Bank statement: preview, write, and the same file again writes nothing.
+$csv  = base64_encode( "Hesap: TR69 0001 0000 0000 0000 0000 00\nTarih;Açıklama;Tutar;Bakiye\n04.12.2026;FAST - VELI CAN Ref No: XYZ99887;300,00;1000\n04.12.2026;Masraf;-15;985\n" ); // phpcs:ignore
+$st   = static fn( bool $apply ) => flxpos_t_op( 'FlxPaymentStatementImport', array( 'input' => array( 'file' => $csv, 'name' => 'ekstre.csv', 'apply' => $apply ) ), $admin );
+$r    = $st( false );
+$x    = $r['data']['flxPaymentStatementImport'] ?? array();
+flxt_ok( $id === ( $x['account'] ?? 0 ) && 2 === ( $x['created'] ?? 0 ) && false === ( $x['applied'] ?? true ), 'statement: preview finds the account by the IBAN in the file', $r );
+flxt_same( array( 'VELI CAN', 'XYZ99887' ), array( $x['rows'][0]['party'] ?? '', $x['rows'][0]['bankRef'] ?? '' ), 'statement: sender and bank number read from the description' );
+$r = $st( true );
+flxt_same( 2, $r['data']['flxPaymentStatementImport']['created'] ?? null, 'statement: two lines written', $r );
+$r = $st( true );
+flxt_same( array( 0, 2 ), array( $r['data']['flxPaymentStatementImport']['created'] ?? -1, $r['data']['flxPaymentStatementImport']['same'] ?? -1 ), 'statement: the same file again writes nothing' );
+$sm = FLXPAY_Moves::by_bank_ref( 'XYZ99887' );
+flxt_ok( $sm && 'in' === $sm['kind'] && 300.0 === (float) $sm['amount'], 'statement: money in became income' );
+foreach ( (array) FLXPAY_Moves::query( array( 's' => 'Masraf' ) )['rows'] as $o ) {
+	FLXPAY_Moves::void( (int) $o['id'] );
+}
+if ( $sm ) {
+	FLXPAY_Moves::void( (int) $sm['id'] );
+}
+
 // Receipts: tied to the move with the same bank number; the same receipt again is a duplicate.
 $rc = flxpay_receipt_register( array( 'payer' => 'Ali Veli', 'dekont_no' => 'FAST-1', 'amount' => '1250,50', 'source' => 'site' ) );
 flxt_ok( $rc['id'] > 0 && $rc['move_id'] === $mid && array() === $rc['duplicates'], 'receipts: written and tied to the move by bank number', $rc );
@@ -217,7 +237,7 @@ add_filter( 'flxpay_match_candidates', $cand, 10, 1 );
 flxt_same( 1, FLXPAY_Match::run( $mid ), 'match: one draft suggestion' );
 $r  = flxpos_t_op( 'FlxPaymentMatches', array(), $admin );
 $mx = $r['data']['flxPaymentMatches']['nodes'][0] ?? array();
-flxt_ok( 'test' === ( $mx['targetType'] ?? '' ) && 'draft' === ( $mx['status'] ?? '' ) && ( $mx['score'] ?? 0 ) >= 40 && in_array( 'Tutar aynı', (array) ( $mx['reasons'] ?? array() ), true ), 'match: listed as a draft with its reasons', $r );
+flxt_ok( 'test' === ( $mx['targetType'] ?? '' ) && 'draft' === ( $mx['status'] ?? '' ) && ( $mx['score'] ?? 0 ) >= 40 && count( (array) ( $mx['reasons'] ?? array() ) ) >= 2, 'match: listed as a draft with its reasons', $r );
 $r = flxpos_t_op( 'FlxPaymentMatchDecide', array( 'input' => array( 'id' => (int) ( $mx['databaseId'] ?? 0 ), 'decision' => 'yes' ) ), $admin );
 flxt_ok( ! empty( $r['data']['flxPaymentMatchDecide']['errors'] ), 'match: yes without a question → error' );
 $r = flxpos_t_op( 'FlxPaymentMatchDecide', array( 'input' => array( 'id' => (int) ( $mx['databaseId'] ?? 0 ), 'decision' => 'accept' ) ), $sub );

@@ -4,6 +4,7 @@ import type {
   FlxPaymentMatchesQuery,
   FlxPaymentMovesQuery,
   FlxPaymentReceiptsQuery,
+  FlxPaymentStatementImportMutation,
   FlxPosAccountsQuery,
   FlxPosMethodsQuery,
   FlxPosTxnsQuery,
@@ -29,3 +30,4 @@ export type Move = FlxPaymentMovesQuery['flxPaymentMoves']['nodes'][number];
 export type Receipt = FlxPaymentReceiptsQuery['flxPaymentReceipts']['nodes'][number];
 export type Matches = FlxPaymentMatchesQuery['flxPaymentMatches'];
 export type Match = Matches['nodes'][number];
+export type StatementResult = NonNullable<FlxPaymentStatementImportMutation['flxPaymentStatementImport']>;

@@ -827,6 +827,9 @@ msgstr ""
 msgid "Categories used before, for suggestions."
 msgstr ""
 
+msgid "Bank statement layouts that can be read."
+msgstr ""
+
 msgid "A file to download."
 msgstr ""
 
@@ -1260,6 +1263,72 @@ msgid "Staff member to ask."
 msgstr ""
 
 msgid "Bu işlem için yetkiniz yok."
+msgstr ""
+
+msgid "One line of an uploaded bank statement and what happens to it."
+msgstr ""
+
+msgid "Line number in the file."
+msgstr ""
+
+msgid "Date (and time)."
+msgstr ""
+
+msgid "Amount with its sign, formatted."
+msgstr ""
+
+msgid "Sender or receiver read from the description."
+msgstr ""
+
+msgid "IBAN read from the description."
+msgstr ""
+
+msgid "Description as the bank wrote it."
+msgstr ""
+
+msgid "new, same or error."
+msgstr ""
+
+msgid "Why the line is skipped; empty when fine."
+msgstr ""
+
+msgid "Move written for the line; 0 in the preview."
+msgstr ""
+
+msgid "Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account."
+msgstr ""
+
+msgid "Account of the statement; empty = the IBAN in the file."
+msgstr ""
+
+msgid "Layout of the bank; empty = recognized from the file."
+msgstr ""
+
+msgid "The lines were written."
+msgstr ""
+
+msgid "Layout used."
+msgstr ""
+
+msgid "That layout, as people read it."
+msgstr ""
+
+msgid "Account the lines go to."
+msgstr ""
+
+msgid "Its name."
+msgstr ""
+
+msgid "New lines."
+msgstr ""
+
+msgid "Lines already in the ledger."
+msgstr ""
+
+msgid "Lines that cannot be written."
+msgstr ""
+
+msgid "Every line."
 msgstr ""
 
 msgid "Looks for matches now: for one payment, or for the unmatched income of the last 60 days."
@@ -2165,6 +2234,60 @@ msgid "Dosya açılamadı. Excel (.xlsx) ya da CSV yükleyin."
 msgstr ""
 
 msgid "Dosyada okunacak sayfa bulunamadı."
+msgstr ""
+
+msgid "Genel düzen"
+msgstr ""
+
+msgid "Ekstre düzeni tanınmadı: başlık satırında tarih, tutar ve açıklama sütunları bulunamadı."
+msgstr ""
+
+msgid "Dosya boş."
+msgstr ""
+
+msgid "Dosya okunamadı; Excel (.xls, .xlsx) ya da CSV olarak yeniden indirin."
+msgstr ""
+
+msgid "Sunucuda DOM uzantısı yok."
+msgstr ""
+
+msgid "Sunucuda zip uzantısı yok; dosyayı CSV olarak yükleyin."
+msgstr ""
+
+msgid "Excel dosyası açılamadı."
+msgstr ""
+
+msgid "Excel dosyasında sayfa bulunamadı."
+msgstr ""
+
+msgid "Yeni"
+msgstr ""
+
+msgid "Zaten var"
+msgstr ""
+
+msgid "Hatalı"
+msgstr ""
+
+msgid "Ekstre .xls, .xlsx ya da .csv olmalı."
+msgstr ""
+
+msgid "Dosyadaki IBAN (%s) hiçbir hesapta yok; önce hesabı ekleyin ya da hesabı seçin."
+msgstr ""
+
+msgid "Ekstrenin hangi hesaba ait olduğunu seçin."
+msgstr ""
+
+msgid "Dosyadaki IBAN (%1$s) \"%2$s\" hesabının değil."
+msgstr ""
+
+msgid "Tutar sıfır."
+msgstr ""
+
+msgid "Satırın birimi %1$s, hesabın %2$s."
+msgstr ""
+
+msgid "Banka işlem no %s başka bir harekette."
 msgstr ""
 
 msgid "Gelen ödemeleri açık bağış ve siparişlerle eşleştirme önerileri."

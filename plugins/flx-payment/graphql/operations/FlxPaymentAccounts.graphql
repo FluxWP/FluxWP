@@ -10,6 +10,7 @@ query FlxPaymentAccounts {
     users { value label }
     partners { value label }
     categories
+    banks { value label }
     items {
       databaseId kind kindLabel name currency iban ibanDisplay bank holder ownerType ownerTypeLabel ownerId ownerName
       opening openingLabel openingAt active note source balance balanceLabel pendingLabel

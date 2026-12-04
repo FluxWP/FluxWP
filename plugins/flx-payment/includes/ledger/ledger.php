@@ -6,6 +6,7 @@
  * income, expense, transfer) with balances; WooCommerce orders (Flux Donate donations included) and refunds
  * are written by FLXPAY_WC. Other packages write with flxpay_record_move(). Receipts (FLXPAY_Receipts) answer
  * flx_dekont_register / flx_dekont_seen; FLXPAY_Match suggests which open order / donation a payment belongs to.
+ * Bank statements (FLXPAY_Statement) are uploaded into moves.
  *
  * Rights: flx_ledger_view sees the screen, flx_ledger_manage adds, edits, deletes and uploads. Administrators
  * have both; Flux Roles shows them in its permission table (Director and Accounting get them once).
@@ -22,6 +23,9 @@ require_once __DIR__ . '/class-flxpay-moves.php';
 require_once __DIR__ . '/class-flxpay-wc.php';
 require_once __DIR__ . '/class-flxpay-receipts.php';
 require_once __DIR__ . '/class-flxpay-match.php';
+require_once __DIR__ . '/class-flxpay-statement-sheet.php';
+require_once __DIR__ . '/class-flxpay-statement-layouts.php';
+require_once __DIR__ . '/class-flxpay-statement.php';
 require_once __DIR__ . '/class-flxpay-ledger-service.php';
 
 /** The shop's currency, else TRY. */
