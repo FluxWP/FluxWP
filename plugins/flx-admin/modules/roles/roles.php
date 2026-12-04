@@ -59,18 +59,22 @@ add_action(
 		require_once FLXR_DIR . 'includes/graphql/schema.php';
 	}
 );
-/* The whole Roles and access catalog is the shared capability catalog (flxViewer.capabilities). */
+/*
+ * The whole Roles and access catalog is the shared capability catalog (flxViewer.capabilities). Runs after the
+ * packages (priority 20): a capability a package declares itself keeps that package as its owner.
+ */
 add_filter(
 	'flx_gql_capabilities',
 	static function ( $caps ) {
 		$caps = is_array( $caps ) ? $caps : array();
 		foreach ( FLXR_Roles_Service::capability_labels() as $cap => $c ) {
 			if ( 'read' !== $cap && ! isset( $caps[ $cap ] ) ) {
-				$caps[ $cap ] = $c + array( 'package' => 'flx-roles' );
+				$caps[ $cap ] = $c + array( 'package' => 'flx-admin' );
 			}
 		}
 		return $caps;
-	}
+	},
+	20
 );
 
 /*
