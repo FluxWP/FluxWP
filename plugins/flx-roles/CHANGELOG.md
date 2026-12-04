@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 1.9.4
+- **Kullanıcı bilgi görünümü yeniden tasarlandı** (Ahmet): üstte avatar (baş harfler), ad, @kullanıcı adı ve rol rozeti; altında ikonlu **İletişim** (e-posta, WhatsApp, kullanıcı adı) ve **Kurum ve ödeme** (kurum, IBAN, alıcı adı) grupları; e-posta, numara ve IBAN yanında Kopyala düğmesi.
+- Telefon ülke kodu varsayılanı kullanıcının diline göre (flx-brand 1.10.2): Türkçe → Türkiye +90, İngilizce → ABD +1, bölgeli dil (en_GB) → kendi ülkesi. Yönetim panelinde giriş yapan kullanıcının diline bakar; panel dışında WooCommerce mağaza ülkesi / site dili eskisi gibi.
+
+## 1.9.3
+- **Kullanıcı penceresi önce bilgi görünümüyle açılır** (Ahmet): satıra basınca form yerine e-posta, kullanıcı adı, WhatsApp, rol, kurum ve IBAN salt okunur görünür; **Düzenle** forma geçirir, **Vazgeç** görünüme döndürür. "Kullanıcı ekle" doğrudan formda açılır.
+- Yönetici ya da kendi hesabınızın rol alanı artık soluk (kapalı) görünür ve altında nedeni yazar; önceden normal alan gibi görünüp basınca açılmıyordu.
+- Ortak telefon alanı (flx-brand 1.10.1): alan kodu listesi pencereyi büyütmez, her şeyin üstünde açılır; yer yoksa alanın üstüne açılır.
+
 ## 1.9.2
 - **Muhasebe** ve **İş Ortağı** personelin yapabildiği her şeyi yapar (Ahmet): bağış açar (kendi referansıyla), kendi bağışçılarını ve kayıtlarını görür, görevler, sertifika, WhatsApp personel araçları. Muhasebe ayrıca tüm bağışları, bağış özetini ve genel raporları görür. İş Ortağı = ortak kurumun ya da uygulama yerinin rol bazında yetkilisi. Kurulu sitelerde güncellemede bir kez eklenir; panelde sonradan kapatılan yetkiye dokunulmaz.
 

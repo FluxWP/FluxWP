@@ -634,6 +634,21 @@ msgstr ""
 msgid "Theme settings and presets"
 msgstr ""
 
+msgid "You are not allowed to change this username."
+msgstr ""
+
+msgid "This username is not valid."
+msgstr ""
+
+msgid "This username is not allowed."
+msgstr ""
+
+msgid "This username is already taken."
+msgstr ""
+
+msgid "The username could not be saved."
+msgstr ""
+
 msgid "Preferences"
 msgstr ""
 
@@ -692,6 +707,30 @@ msgid "Save"
 msgstr ""
 
 msgid "Automatic"
+msgstr ""
+
+msgid "Drag to move"
+msgstr ""
+
+msgid "Card: %s"
+msgstr ""
+
+msgid "Default layout"
+msgstr ""
+
+msgid "The layout could not be saved."
+msgstr ""
+
+msgid "Change"
+msgstr ""
+
+msgid "Change username?"
+msgstr ""
+
+msgid "The username is what this person signs in with. Their display name and profile address do not change."
+msgstr ""
+
+msgid "This is your own account: you stay signed in, but next time sign in with the new username."
 msgstr ""
 
 msgid "Admin dashboard"

@@ -37,8 +37,29 @@ body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
 
 /* Paneller + kartlar */
 .flxa-pf-panel[hidden] { display: none; }
-.flxa-pf-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
-.flxa-pf-card.is-wide { grid-column: 1 / -1; }
+/* 1.19.0: cards sit in three movable columns (empty ones collapse); under 900 px they stack in column order. */
+.flxa-pf-panel { container-type: inline-size; }
+.flxa-pf-cols { display: flex; gap: 14px; align-items: flex-start; }
+.flxa-pf-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.flxa-pf-col:empty { display: none; }
+.flxa-pf-cols.is-measuring .flxa-pf-col:empty, .flxa-pf-panel.is-dragging .flxa-pf-col:empty { display: block; min-height: 90px; }
+.flxa-pf-panel.is-dragging .flxa-pf-col:empty { border: 2px dashed var(--flxa-border-strong); border-radius: var(--flxa-radius); }
+.flxa-pf-cols:not(:has(.flxa-pf-card)) { display: none; }
+.flxa-pf-wide { margin-top: 14px; }
+@container (max-width: 900px) { .flxa-pf-cols { flex-direction: column; align-items: stretch; } .flxa-pf-col { flex: none; } }
+.flxa-pf-card { position: relative; }
+.flxa-pf-card.is-dragging { opacity: .45; }
+.flxa-pf-ctools { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.flxa-pf-card:hover > .flxa-pf-ctools, .flxa-pf-ctools:focus-within { opacity: 1; }
+.flxa-pf-cbtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--flxa-muted); cursor: pointer; }
+.flxa-pf-cbtn:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+.flxa-pf-cbtn:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; }
+.flxa-pf-grip { cursor: grab; }
+.flxa-pf-grip { display: none; }
+@media (hover: hover) and (min-width: 901px) { .flxa-pf-grip { display: inline-flex; } }
+@media (hover: none) { .flxa-pf-ctools { opacity: 1; } }
+.flxa-pf-reset { flex: none; margin-left: auto; min-height: 38px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--flxa-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.flxa-pf-reset:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
 .flxa-pf-card { background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow); padding: 4px 20px 8px; min-width: 0; container-type: inline-size; }
 .flxa-pf-card > .flxa-pf-card-title, .flxa-pf-card > h2, .flxa-pf-card > h3 { margin: 0 -20px; padding: 16px 20px 12px; font-size: 15px; font-weight: 800; letter-spacing: -.005em; color: var(--flxa-text); border-bottom: 1px solid var(--flxa-border); }
 .flxa-pf-card .form-table { margin: 0; border: 0; box-shadow: none; background: transparent; }
@@ -48,7 +69,8 @@ body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
 .flxa-pf-card .form-table th { padding-top: 7px; font-weight: 700; }
 .flxa-pf-card .form-table th label { font-weight: 700; }
 .flxa-pf-card .form-table td .regular-text, .flxa-pf-card .form-table td input[type="text"], .flxa-pf-card .form-table td input[type="email"], .flxa-pf-card .form-table td input[type="url"], .flxa-pf-card .form-table td input[type="password"], .flxa-pf-card .form-table td select { max-width: 460px; width: 100%; box-sizing: border-box; }
-.flxa-pf-card .form-table td textarea { width: 100%; max-width: 640px; box-sizing: border-box; }
+.flxa-pf-card .form-table, .flxa-pf-card .form-table tbody { display: block; width: 100%; max-width: 100%; }
+.flxa-pf-card .form-table td textarea { width: 100%; max-width: min(100%, 640px); min-width: 0; box-sizing: border-box; }
 .flxa-pf-card .form-table td .description { margin: 6px 0 0; }
 /* Dar kartta etiket alanın üstünde */
 @container (max-width: 560px) {
@@ -113,3 +135,8 @@ body.flxa-pf-pending #your-profile { visibility: hidden; animation: flxa-pf-reve
 /* 1.18.2: "Add user" is on the Users screen (one shared window); the edit screen does not repeat it under the card. */
 .user-edit-php .page-title-action[href*="user-new.php"] { display: none !important; }
 .user-edit-php .flxa-ph__b:not(:has(> :not([href*="user-new.php"]))) { display: none; }
+
+/* 1.19.0: admin can rename the account */
+.flxa-pf-rename { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flxa-pf-rename input[type="text"] { flex: 1 1 200px; width: auto !important; }
+.flxa-pf-rename [hidden] { display: none !important; }
