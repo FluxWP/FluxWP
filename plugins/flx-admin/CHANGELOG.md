@@ -2,7 +2,7 @@
 
 ## 1.19.1
 - Daralmış sol menü artık açık menünün aynısı, yalnız dar: gruplar, kartlar, kutucuklar ve simgeler açıkken nasıl duruyorsa öyle kalır, yazılar ve grup başlıkları gizlenir, kutucuklar kısalır (önceden daralınca menü başka bir düzene geçiyor, gruplar "…" simgesine iniyordu). Daralmış menü 64 px yerine 80 px; açık gruplarda öğelerin simgeleri görünür, alt menüler üstüne gelince yanda açılır. Üst kısım (logo, daralt düğmesi, arama) açıkken ve daralmışken aynı yükseklikte.
-- Daralmış menüde açık sayfa büyük kutu yerine simgenin çevresinde çift katmanlı halkayla gösterilir (koyu ince çizgi, dışında açık renk hale, simge vurgu renginde); hangi menüde olduğun belli. Kartlar da 48 px'e inceldi.
+- Daralmış menüde açık sayfa büyük kutu yerine simgenin çevresinde çift katmanlı halkayla gösterilir (koyu ince çizgi, dışında açık renk hale, simge vurgu renginde); hangi menüde olduğun belli. Kartlar 42 px'e inceldi, aktif öğenin menü duvarına bağlı ince bir çubuğu da var.
 - Açılıp kapanma tek akıcı hareket (240 ms): panel eski genişlikten yenisine kayar, simgeler yerinde kalır, yazılar kırpılarak kaybolur ya da belirir, sayfa içeriği aynı eğriyle kayar. Daralt düğmesi, `[` tuşu ve WordPress'in kendi düğmesi aynı hareketi kullanır.
 - Sayfa yüklenirken (ör. Çağrı Merkezi gibi tam ekran sayfaya girince menü otomatik daralırken) animasyon yok, menü doğrudan son hâliyle açılır.
 - Hareket azaltma açıksa animasyon yok; View Transitions desteklemeyen tarayıcıda yalnız genişlik yumuşar.
