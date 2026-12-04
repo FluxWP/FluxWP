@@ -38,6 +38,20 @@ function flxi_connection_brand( $type, array $def ) {
 	);
 }
 
+/** One-button POST form (Queue, Blocklist, campaign controls). */
+function flxi_post_button( $action, array $fields, $label, $confirm = '', $class = 'button-link', array $checks = array() ) {
+	$o  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="flxi-inline-form">';
+	$o .= wp_nonce_field( $action, '_wpnonce', true, false ) . '<input type="hidden" name="action" value="' . esc_attr( $action ) . '">';
+	foreach ( $fields as $k => $v ) {
+		$o .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
+	}
+	foreach ( $checks as $name => $text ) {
+		$o .= '<label class="flxi-inline-check"><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"> ' . esc_html( $text ) . '</label>';
+	}
+	$o .= '<button type="submit" class="' . esc_attr( $class ) . '"' . ( $confirm ? ' data-flx-confirm="' . esc_attr( $confirm ) . '"' : '' ) . '>' . esc_html( $label ) . '</button></form>';
+	return $o;
+}
+
 /** Status badge text. */
 function flxi_wa_state_label( array $st ) {
 	switch ( $st['state'] ) {
