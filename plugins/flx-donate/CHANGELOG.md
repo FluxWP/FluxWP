@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## 2.66.0
+## 2.67.0
 - **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz. Havale hesapları, dekontlar ve ödeme hareketleri Payment'ta tutulur.
 
 ## 2.65.0
