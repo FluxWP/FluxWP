@@ -1,6 +1,6 @@
 // Communication: Settings, Templates, Log and System. Same screen in wp-admin and the FluxWP app.
-// Reads and writes go through the Flux Mail GraphQL operations. In wp-admin, Send, Queue, Blocklist and
-// Connections are PHP forms the page prints hidden ("island", flux-ui.php): the screen shows the open one.
+// Reads and writes go through the Flux Mail GraphQL operations. In wp-admin, Send, Queue and Blocklist are PHP
+// forms the page prints hidden ("island", flux-ui.php): the screen shows the open one. Connections is React.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
@@ -14,6 +14,7 @@ import { SettingsPage } from './Settings';
 import { TemplatesPage } from './Templates';
 import { LogsPage } from './Logs';
 import { SystemPage } from './System';
+import { ConnectionsPage } from './Connections';
 import './mail.css';
 import './flxi.css';
 
@@ -24,6 +25,8 @@ interface Route {
   template: string;
   campaign: string;
   section: string;
+  /** The whole query of the route (Connections: edit, type, copy, wa_connect …). */
+  qs: string;
 }
 interface Toast {
   id: number;
@@ -34,8 +37,8 @@ interface Toast {
 const PAGES: Page[] = ['templates', 'send', 'queue', 'logs', 'blocklist', 'connections', 'settings', 'system'];
 
 function parseStart(start: string | undefined): Route {
-  if (!start) return { page: 'templates', key: null, status: '', template: '', campaign: '', section: '' };
-  if (start.startsWith('edit:')) return { page: 'templates', key: start.slice(5), status: '', template: '', campaign: '', section: '' };
+  if (!start) return { page: 'templates', key: null, status: '', template: '', campaign: '', section: '', qs: '' };
+  if (start.startsWith('edit:')) return { page: 'templates', key: start.slice(5), status: '', template: '', campaign: '', section: '', qs: '' };
   const [path = '', qs = ''] = start.split('?');
   const page = (PAGES as string[]).includes(path) ? (path as Page) : 'templates';
   const params = new URLSearchParams(qs);
@@ -46,6 +49,7 @@ function parseStart(start: string | undefined): Route {
     template: params.get('template') ?? '',
     campaign: params.get('campaign') ?? '',
     section: '',
+    qs,
   };
 }
 
@@ -62,6 +66,7 @@ function parseHash(start: string | undefined): Route {
       template: params.get('template') ?? '',
       campaign: params.get('campaign') ?? '',
       section: '',
+      qs,
     };
   }
   const base = parseStart(start);
@@ -102,10 +107,9 @@ function Mail() {
         return;
       }
       const params = new URLSearchParams();
-      if (query?.key) params.set('key', query.key);
-      if (query?.status) params.set('status', query.status);
-      if (query?.template) params.set('template', query.template);
-      if (query?.campaign) params.set('campaign', query.campaign);
+      Object.entries(query ?? {}).forEach(([k, v]) => {
+        if (v) params.set(k, v);
+      });
       const qs = params.toString();
       window.location.hash = '/' + page + (qs ? '?' + qs : '');
       setRoute({
@@ -115,6 +119,7 @@ function Mail() {
         template: query?.template ?? '',
         campaign: query?.campaign ?? '',
         section: '',
+        qs,
       });
     },
     [host],
@@ -140,12 +145,8 @@ function Mail() {
         ]
       : []),
     { page: 'logs', label: t('Log') },
-    ...(wp
-      ? [
-          { page: 'blocklist' as Page, label: t('Blocklist') },
-          { page: 'connections' as Page, label: t('Connections') },
-        ]
-      : []),
+    ...(wp ? [{ page: 'blocklist' as Page, label: t('Blocklist') }] : []),
+    { page: 'connections', label: t('Connections') },
     { page: 'settings', label: t('Settings') },
     { page: 'system', label: t('System check') },
   ];
@@ -208,6 +209,7 @@ function Mail() {
                 {route.page === 'templates' ? <TemplatesPage editKey={route.key} onEdit={(key) => go('templates', key ? { key } : undefined)} /> : null}
                 {route.page === 'logs' ? <LogsPage initialStatus={route.status} initialTemplate={route.template} initialCampaign={route.campaign} /> : null}
                 {route.page === 'settings' ? <SettingsPage section={route.section} /> : null}
+                {route.page === 'connections' ? <ConnectionsPage qs={route.qs} /> : null}
                 {route.page === 'system' ? <SystemPage /> : null}
               </>
             ) : null}
