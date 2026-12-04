@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxPaymentAccounts, FlxPaymentMoveVoid, FlxPaymentMoves } from '@fluxwp/graphql/operations';
-import { Loading } from '@fluxwp/ui';
+import { DatePicker, Loading } from '@fluxwp/ui';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Ban, ChevronLeft, ChevronRight, FileUp, Pencil } from 'lucide-react';
 import { Badge, Dialog, EmptyState, Failed, InlineNotice, Panel, SearchField, msg } from './components';
 import { MoveEditor, type MoveKind } from './MoveEditor';
@@ -133,8 +133,8 @@ export function MovesTab({ t, say }: TabProps) {
             <option value="pending">{t('Pending')}</option>
             <option value="void">{t('Voided')}</option>
           </select>
-          <input type="date" value={from} aria-label={t('From')} title={t('From')} onChange={(e) => filter(() => setFrom(e.currentTarget.value))} />
-          <input type="date" value={to} aria-label={t('Until')} title={t('Until')} onChange={(e) => filter(() => setTo(e.currentTarget.value))} />
+          <DatePicker value={from} aria-label={t('From')} placeholder={t('From')} onChange={(v) => filter(() => setFrom(v))} />
+          <DatePicker value={to} aria-label={t('Until')} placeholder={t('Until')} onChange={(v) => filter(() => setTo(v))} />
         </div>
         {q.isLoading ? (
           <Loading />

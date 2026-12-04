@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.4
+
+- Görev ekleme penceresindeki bitiş tarihi ortak Flux tarih seçicisiyle açılır.
+
 ## 1.20.3
 - Sol menüyü elle genişletirken takılma giderildi (Ahmet): sürükleme artık kare başına bir kez (requestAnimationFrame) yalnız menü ve sayfa kenar boşluğunun satır içi stilini yazar; html'deki özel özelliği her harekette değiştirip tüm sayfanın stilini yeniden hesaplatmaz, sürüklerken içerik fare olaylarını almaz ve geçişler kapalıdır. Genişlik bırakınca tek seferde kaydedilir.
 - Daraltılmış menüde açık sayfanın alt menüsü olan sabit kutucuk (ör. Tasks) simgesi sola kayıp yarım görünüyordu: kutucuk dar menüde de ortalı simge + halka olarak gösterilir, halka kesilmez.

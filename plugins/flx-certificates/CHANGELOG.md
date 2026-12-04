@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.1
+
+- Tarih alanları (etkinlik, günlük, panel tarih aralığı, geriye dönük liste) ortak Flux tarih seçicisiyle açılır; tarayıcının kendi takvimi yok.
+
 ## 2.6.0
 - **Çok sayfalı şablon**: Alanların `page` değeri kadar sayfa basılır; ek sayfalar arka plan PDF'inin ilgili sayfasını ya da düz rengi kullanır.
 - **Kutuya sığdırma**: Yüksekliği (`h`) verilmiş çok satırlı alan, metin kutuya sığana kadar küçültülür; `valign: middle` metni kutuda dikey ortalar.
