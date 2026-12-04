@@ -167,21 +167,115 @@ msgid "Upload these new packages first (do not activate them):"
 msgstr "Önce şu yeni paketleri yükleyin (etkinleştirmeyin):"
 
 msgid "%d row"
-msgid_plural "%d rows"
-msgstr[0] "%d satırı"
-msgstr[1] "%d satırları"
+msgstr ""
 
 msgid "%d legacy setting"
-msgid_plural "%d legacy settings"
-msgstr[0] "%d eski ayar"
-msgstr[1] "%d eski ayarlar"
+msgstr ""
 
 msgid "%drow"
-msgid_plural "%drow"
-msgstr[0] "%d satır"
-msgstr[1] "%d satır"
+msgstr ""
 
 msgid "%dold setting"
-msgid_plural "%dold setting"
-msgstr[0] "%d eski ayar"
-msgstr[1] "%d eski ayar"
+msgstr ""
+
+msgid "Flux Backup is required: a backup is taken before every transfer. Install and activate it first."
+msgstr "Flux Backup gerekli: her aktarımdan önce yedek alınır. Önce kurup etkinleştirin."
+
+msgid "Flux Backup cannot take a backup right now (check its storage folder and that no restore is running)."
+msgstr "Flux Backup şu anda yedek alamıyor (depolama klasörünü ve çalışan bir geri yükleme olmadığını kontrol edin)."
+
+msgid "Transfer not found."
+msgstr "Aktarım bulunamadı."
+
+msgid "Another transfer is running. Wait for it to finish."
+msgstr "Başka bir aktarım çalışıyor. Bitmesini bekleyin."
+
+msgid "Scan started. Nothing is changed."
+msgstr "Tarama başladı. Hiçbir şey değişmez."
+
+msgid "Transfer started. Taking a backup first."
+msgstr "Aktarım başladı. Önce yedek alınıyor."
+
+msgid "Before transfer: %s"
+msgstr "Aktarım öncesi: %s"
+
+msgid "The run history cannot be written (uploads folder is not writable)."
+msgstr "Çalıştırma geçmişi yazılamıyor (uploads klasörü yazılabilir değil)."
+
+msgid "The backup disappeared. Nothing was changed."
+msgstr "Yedek kayboldu. Hiçbir şey değişmedi."
+
+msgid "The backup failed, so nothing was changed: %s"
+msgstr "Yedek alınamadı, bu yüzden hiçbir şey değişmedi: %s"
+
+msgid "Backup taken. Moving the data."
+msgstr "Yedek alındı. Veri taşınıyor."
+
+msgid "Scan finished: %1$d to change, %2$d already in place."
+msgstr "Tarama bitti: %1$d değişecek, %2$d zaten yerinde."
+
+msgid "Finished: %1$d moved, %2$d already in place."
+msgstr "Bitti: %1$d taşındı, %2$d zaten yerinde."
+
+msgid "No transfer is running."
+msgstr "Çalışan aktarım yok."
+
+msgid "A restore cannot be cancelled here. Follow it in Flux Backup."
+msgstr "Geri yükleme buradan iptal edilemez. Flux Backup'tan izleyin."
+
+msgid "Cancelled. Data moved so far stays; run it again to continue."
+msgstr "İptal edildi. Şimdiye kadar taşınanlar kalır; devam etmek için yeniden çalıştırın."
+
+msgid "This run took no backup."
+msgstr "Bu çalıştırma yedek almadı."
+
+msgid "Already rolled back."
+msgstr "Zaten geri alındı."
+
+msgid "The run is still moving."
+msgstr "Çalıştırma hâlâ sürüyor."
+
+msgid "Flux Backup is not active."
+msgstr "Flux Backup etkin değil."
+
+msgid "The backup of this run no longer exists."
+msgstr "Bu çalıştırmanın yedeği artık yok."
+
+msgid "Run not found."
+msgstr "Çalıştırma bulunamadı."
+
+msgid "Rolling back: the database is restored from the backup taken before this run."
+msgstr "Geri alınıyor: veritabanı, bu çalıştırmadan önce alınan yedekten geri yükleniyor."
+
+msgid "The rollback failed: %s"
+msgstr "Geri alma başarısız: %s"
+
+msgid "Rolled back. The database is as it was before this run."
+msgstr "Geri alındı. Veritabanı bu çalıştırmadan önceki haline döndü."
+
+msgid "Transfers"
+msgstr "Aktarımlar"
+
+msgid "You are not allowed to do this."
+msgstr "Bunu yapmaya yetkiniz yok."
+
+msgid "This screen needs Flux GraphQL. Install and activate it, then reload. WP-CLI works without it: wp flx-migrate scan | run."
+msgstr "Bu ekran Flux GraphQL gerektirir. Kurup etkinleştirin, sonra sayfayı yenileyin. WP-CLI onsuz da çalışır: wp flx-migrate scan | run."
+
+msgid "JavaScript is required for this screen."
+msgstr "Bu ekran için JavaScript gerekir."
+
+msgid "Old names → FluxWP names"
+msgstr "Eski adlar → FluxWP adları"
+
+msgid "Moves data saved under the old package names (settings, tables, meta, content, theme, upload folders) to the FluxWP names. Run it once, after the new plugins are uploaded (not activated)."
+msgstr "Eski paket adlarıyla kaydedilmiş verileri (ayarlar, tablolar, meta, içerik, tema, yükleme klasörleri) FluxWP adlarına taşır. Yeni eklentiler yüklendikten sonra (etkinleştirmeden) bir kez çalıştırın."
+
+msgid "Site"
+msgstr "Site"
+
+msgid "Upload the new package first (do not activate it): %1$s → %2$s"
+msgstr "Önce yeni paketi yükleyin (etkinleştirmeyin): %1$s → %2$s"
+
+msgid "Finish the old-name transfer first."
+msgstr "Önce eski ad aktarımını bitirin."

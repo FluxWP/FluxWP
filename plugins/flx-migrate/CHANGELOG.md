@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 0.2.0
+- **Aktarımlar**: eklentiler arası veri aktarımı artık Flux Migrate'te iş (job) olarak yapılır; eklentiler kendi içinde başka eklentinin verisini otomatik taşımaz. İş `flx_migrate_jobs` filtresiyle kaydolur (`FLXM_Job`, bkz. API.md); hedef ya da kaynak eklenti sitede yoksa listede görünmez. Her aktarım elle başlar ve tekrar çalıştırılabilir (zaten yerinde olanı atlar).
+- **Yedek ve geri alma**: gerçek çalıştırmadan önce Flux Backup otomatik yedek alır (kilitli; eski ad aktarımında tam yedek, diğerlerinde veritabanı). Flux Backup yoksa başlamaz. Biten çalıştırma Geçmiş'ten **Geri al** ile veritabanını o yedekten geri yükler.
+- **Tara** artık her aktarımda var: hiçbir şeyi değiştirmeden kaç kaydın taşınacağını sayar, yedek almaz.
+- Çalıştırma geçmişi ve günlüğü uploads içindeki `flx-migrate/runs.json` dosyasında tutulur (geri alma veritabanını geri yüklediği için geçmiş veritabanında durmaz).
+- Eski ad taşıma ve eski kalıntıları silme React ekranına geçti (Flux GraphQL üzerinde, **Araçlar › Flux Migrate**, sekmeler: Aktarımlar, Geçmiş, Kalıntılar). Klasik PHP sayfası kalktı. Yalnız yönetici.
+- Gereksinimler: PHP 8.1, WordPress 6.5, Flux GraphQL; geri alma ve yedek için Flux Backup. WP-CLI (`wp flx-migrate scan | run`) yedek almaz.
+
 ## 0.1.10
 - Tarayıcının onay/uyarı/giriş pencereleri (confirm, alert, prompt) yerine ortak FluxWP modalı (flx-brand flxDialog): yeni tarz, telefonda alttan açılır, koyu modla uyumlu. Silme gibi geri alınamaz işlemlerde kırmızı onay düğmesi.
 

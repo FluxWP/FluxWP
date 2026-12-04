@@ -167,21 +167,115 @@ msgid "Upload these new packages first (do not activate them):"
 msgstr "Upload these new packages first (do not activate them):"
 
 msgid "%d row"
-msgid_plural "%d rows"
-msgstr[0] "%d row"
-msgstr[1] "%d rows"
+msgstr ""
 
 msgid "%d legacy setting"
-msgid_plural "%d legacy settings"
-msgstr[0] "%d legacy setting"
-msgstr[1] "%d legacy settings"
+msgstr ""
 
 msgid "%drow"
-msgid_plural "%drow"
-msgstr[0] "%drow"
-msgstr[1] "%drow"
+msgstr ""
 
 msgid "%dold setting"
-msgid_plural "%dold setting"
-msgstr[0] "%dold setting"
-msgstr[1] "%dold setting"
+msgstr ""
+
+msgid "Flux Backup is required: a backup is taken before every transfer. Install and activate it first."
+msgstr "Flux Backup is required: a backup is taken before every transfer. Install and activate it first."
+
+msgid "Flux Backup cannot take a backup right now (check its storage folder and that no restore is running)."
+msgstr "Flux Backup cannot take a backup right now (check its storage folder and that no restore is running)."
+
+msgid "Transfer not found."
+msgstr "Transfer not found."
+
+msgid "Another transfer is running. Wait for it to finish."
+msgstr "Another transfer is running. Wait for it to finish."
+
+msgid "Scan started. Nothing is changed."
+msgstr "Scan started. Nothing is changed."
+
+msgid "Transfer started. Taking a backup first."
+msgstr "Transfer started. Taking a backup first."
+
+msgid "Before transfer: %s"
+msgstr "Before transfer: %s"
+
+msgid "The run history cannot be written (uploads folder is not writable)."
+msgstr "The run history cannot be written (uploads folder is not writable)."
+
+msgid "The backup disappeared. Nothing was changed."
+msgstr "The backup disappeared. Nothing was changed."
+
+msgid "The backup failed, so nothing was changed: %s"
+msgstr "The backup failed, so nothing was changed: %s"
+
+msgid "Backup taken. Moving the data."
+msgstr "Backup taken. Moving the data."
+
+msgid "Scan finished: %1$d to change, %2$d already in place."
+msgstr "Scan finished: %1$d to change, %2$d already in place."
+
+msgid "Finished: %1$d moved, %2$d already in place."
+msgstr "Finished: %1$d moved, %2$d already in place."
+
+msgid "No transfer is running."
+msgstr "No transfer is running."
+
+msgid "A restore cannot be cancelled here. Follow it in Flux Backup."
+msgstr "A restore cannot be cancelled here. Follow it in Flux Backup."
+
+msgid "Cancelled. Data moved so far stays; run it again to continue."
+msgstr "Cancelled. Data moved so far stays; run it again to continue."
+
+msgid "This run took no backup."
+msgstr "This run took no backup."
+
+msgid "Already rolled back."
+msgstr "Already rolled back."
+
+msgid "The run is still moving."
+msgstr "The run is still moving."
+
+msgid "Flux Backup is not active."
+msgstr "Flux Backup is not active."
+
+msgid "The backup of this run no longer exists."
+msgstr "The backup of this run no longer exists."
+
+msgid "Run not found."
+msgstr "Run not found."
+
+msgid "Rolling back: the database is restored from the backup taken before this run."
+msgstr "Rolling back: the database is restored from the backup taken before this run."
+
+msgid "The rollback failed: %s"
+msgstr "The rollback failed: %s"
+
+msgid "Rolled back. The database is as it was before this run."
+msgstr "Rolled back. The database is as it was before this run."
+
+msgid "Transfers"
+msgstr "Transfers"
+
+msgid "You are not allowed to do this."
+msgstr "You are not allowed to do this."
+
+msgid "This screen needs Flux GraphQL. Install and activate it, then reload. WP-CLI works without it: wp flx-migrate scan | run."
+msgstr "This screen needs Flux GraphQL. Install and activate it, then reload. WP-CLI works without it: wp flx-migrate scan | run."
+
+msgid "JavaScript is required for this screen."
+msgstr "JavaScript is required for this screen."
+
+msgid "Old names → FluxWP names"
+msgstr "Old names → FluxWP names"
+
+msgid "Moves data saved under the old package names (settings, tables, meta, content, theme, upload folders) to the FluxWP names. Run it once, after the new plugins are uploaded (not activated)."
+msgstr "Moves data saved under the old package names (settings, tables, meta, content, theme, upload folders) to the FluxWP names. Run it once, after the new plugins are uploaded (not activated)."
+
+msgid "Site"
+msgstr "Site"
+
+msgid "Upload the new package first (do not activate it): %1$s → %2$s"
+msgstr "Upload the new package first (do not activate it): %1$s → %2$s"
+
+msgid "Finish the old-name transfer first."
+msgstr "Finish the old-name transfer first."
