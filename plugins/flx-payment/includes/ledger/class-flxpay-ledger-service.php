@@ -219,7 +219,7 @@ final class FLXPAY_Ledger_Service {
 				'owner_id'   => (int) ( $in['ownerId'] ?? 0 ),
 				'opening'    => (string) ( $in['opening'] ?? '' ),
 				'opening_at' => (string) ( $in['openingAt'] ?? '' ),
-				'active'     => ! empty( $in['active'] ),
+				'active'     => isset( $in['active'] ) ? ! empty( $in['active'] ) : true,
 				'note'       => (string) ( $in['note'] ?? '' ),
 			),
 			$id
