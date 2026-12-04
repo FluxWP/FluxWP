@@ -67,7 +67,7 @@
 		g.nodes[0].parentNode.insertBefore(card, g.nodes[0]);
 		g.nodes.forEach(function (n) { card.appendChild(n); });
 		g.head.classList.add('flxa-pf-card-title');
-		if (card.querySelector('#color-picker, #application-passwords-section, .wp-list-table, .application-passwords-list-table')) card.classList.add('is-wide');
+		if (card.querySelector('#color-picker')) card.classList.add('is-wide');
 		g.card = card;
 		pickTab(g).groups.push(g);
 	});
@@ -106,9 +106,17 @@
 		p.id = 'flxa-pf-panel-' + t.id;
 		p.setAttribute('role', 'tabpanel');
 		p.setAttribute('aria-labelledby', b.id);
-		t.groups.forEach(function (g) { p.appendChild(g.card); });
 		panels[t.id] = p;
+		buildBoard(t, p);
 	});
+
+	var reset = el('button', 'flxa-pf-reset', esc(P.i18n.resetLayout));
+	reset.type = 'button';
+	reset.addEventListener('click', function () {
+		var t = shown.filter(function (x) { return x.btn.classList.contains('is-on'); })[0];
+		if (t && t.board) resetLayout(t);
+	});
+	bar.appendChild(reset);
 
 	var submit = form.querySelector(':scope > .submit');
 	shown.forEach(function (t) { if (submit) form.insertBefore(panels[t.id], submit); else form.appendChild(panels[t.id]); });
@@ -126,6 +134,7 @@
 			t.btn.setAttribute('aria-selected', on ? 'true' : 'false');
 			t.btn.tabIndex = on ? 0 : -1;
 			panels[t.id].hidden = !on;
+			if (on && t.board && !t.board.ready) t.board.init();
 		});
 		if (push) {
 			try { history.replaceState(null, '', '#' + id); } catch (e) { /* yoksay */ }
@@ -149,6 +158,216 @@
 	}, true);
 	reveal();
 	/* Eklentiler sonradan bölüm eklerse (ör. React/JS ile) yeniden gruplanmaz; sunucu çıktısı beklenir. */
+
+	/* Yönetici: kullanıcı adını değiştir (çekirdek alanı kilitli bırakır; ajax ile güvenli yazılır). */
+	(function renameLogin() {
+		var R = P.rename;
+		var inp = d.getElementById('user_login');
+		if (!R || !inp) return;
+		var T = P.i18n;
+		var desc = inp.parentNode.querySelector('.description');
+		var row = el('div', 'flxa-pf-rename');
+		inp.parentNode.insertBefore(row, inp);
+		row.appendChild(inp);
+		var go = el('button', 'button', esc(T.rename)); go.type = 'button';
+		var ok = el('button', 'button button-primary', esc(T.save)); ok.type = 'button'; ok.hidden = true;
+		var no = el('button', 'button', esc(T.renameCancel)); no.type = 'button'; no.hidden = true;
+		[go, ok, no].forEach(function (b) { row.appendChild(b); });
+		var orig = inp.value;
+		function edit(on) {
+			inp.disabled = !on;
+			go.hidden = on; ok.hidden = !on; no.hidden = !on;
+			if (desc) desc.hidden = on;
+			if (on) { inp.focus(); inp.select(); } else { inp.value = orig; }
+		}
+		function fail(m) { if (window.flxDialog && window.flxDialog.toast) window.flxDialog.toast(m || T.renameFail, { type: 'error' }); }
+		go.addEventListener('click', function () { edit(true); });
+		no.addEventListener('click', function () { edit(false); });
+		inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !inp.disabled) { e.preventDefault(); ok.click(); } if (e.key === 'Escape') no.click(); });
+		ok.addEventListener('click', function () {
+			var v = inp.value.trim();
+			if (!v || v === orig) { edit(false); return; }
+			var run = function () {
+				var f = new FormData();
+				f.append('action', 'flxa_change_login'); f.append('nonce', R.nonce); f.append('user_id', R.id); f.append('login', v);
+				ok.disabled = true;
+				fetch(P.ajax, { method: 'POST', body: f, credentials: 'same-origin' })
+					.then(function (r) { return r.json(); })
+					.catch(function () { return null; })
+					.then(function (res) {
+						ok.disabled = false;
+						if (res && res.success) {
+							orig = res.data.login; inp.value = orig; edit(false);
+							var at = d.querySelector('.flxa-pf-sub span'); if (at) at.textContent = '@' + orig;
+						} else { fail(res && res.data && res.data.message); }
+					});
+			};
+			var msg = T.renameText + (R.self ? ' ' + T.renameSelf : '');
+			if (window.flxDialog && window.flxDialog.confirm) {
+				window.flxDialog.confirm({ title: T.renameTitle, message: msg, ok: T.save }).then(function (y) { if (y) run(); });
+			} else { run(); }
+		});
+	})();
+
+	/* Kartlar: sütunlara dağıtılır (varsayılan: en kısa sütuna), taşınır, kullanıcı başına kaydedilir. */
+	function buildBoard(t, panel) {
+		var L = P.i18n;
+		var cards = {};
+		var wide = [];
+		var order = [];
+		t.groups.forEach(function (g, i) {
+			var f = g.card.querySelector('[id], [name]');
+			var id = String((f && (f.id || f.getAttribute('name'))) || 'card' + i).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) || 'card' + i;
+			while (cards[id]) id += '_';
+			g.id = id;
+			cards[id] = g;
+			if (g.card.classList.contains('is-wide')) { wide.push(g); return; }
+			order.push(id);
+		});
+		var cols = [];
+		var board = el('div', 'flxa-pf-cols');
+		for (var c = 0; c < 3; c++) { var col = el('div', 'flxa-pf-col'); col.setAttribute('data-col', c); cols.push(col); board.appendChild(col); }
+		panel.appendChild(board);
+		wide.forEach(function (g) { g.card.classList.add('flxa-pf-wide'); panel.appendChild(g.card); });
+
+		order.forEach(function (id) {
+			var g = cards[id];
+			var title = (g.head.textContent || id).trim();
+			var tools = el('div', 'flxa-pf-ctools');
+			tools.setAttribute('role', 'group');
+			tools.setAttribute('aria-label', L.card.replace('%s', title));
+			function btn(cls, label, path, attr) {
+				var b = el('button', 'flxa-pf-cbtn ' + cls, '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>');
+				b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
+				if (attr) b.setAttribute(attr, '');
+				tools.appendChild(b);
+				return b;
+			}
+			btn('flxa-pf-grip', L.drag, '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>', 'data-grip').setAttribute('aria-hidden', 'true');
+			btn('', L.up, '<path d="m18 15-6-6-6 6"/>').addEventListener('click', function () { step(id, -1); });
+			btn('', L.down, '<path d="m6 9 6 6 6-6"/>').addEventListener('click', function () { step(id, 1); });
+			g.card.setAttribute('data-flxa-box', id);
+			g.card.insertBefore(tools, g.card.firstChild);
+		});
+
+		/* Dağıtım panel ilk göründüğünde (gizliyken yükseklik ölçülemez): kayıtlı sütunlar; kayıtta olmayan kart en kısa sütuna. */
+		var saved = (P.layout && P.layout[t.id]) || null;
+		order.forEach(function (id) { cols[0].appendChild(cards[id].card); }); /* paneldeki yer: dağıtım ilk gösterimde */
+		t.board = { cols: cols, panel: panel, order: order, cards: cards, ready: false };
+		t.board.init = function () {
+			t.board.ready = true;
+			board.classList.add('is-measuring');
+			cols[0].textContent = '';
+			var placed = {};
+			if (saved) {
+				saved.slice(0, 3).forEach(function (ids, i) {
+					(ids || []).forEach(function (id) {
+						if (cards[id] && order.indexOf(id) !== -1 && !placed[id]) { cols[i].appendChild(cards[id].card); placed[id] = true; }
+					});
+				});
+			}
+			order.forEach(function (id) {
+				if (placed[id]) return;
+				var short = cols[0];
+				cols.forEach(function (c) { if (c.offsetHeight < short.offsetHeight) short = c; });
+				short.appendChild(cards[id].card);
+			});
+			board.classList.remove('is-measuring');
+		};
+		t.board.flat = function () {
+			var out = [];
+			cols.forEach(function (c) { Array.prototype.forEach.call(c.querySelectorAll(':scope > .flxa-pf-card'), function (n) { out.push(n); }); });
+			return out;
+		};
+		function step(id, dir) {
+			var flat = t.board.flat();
+			var i = flat.indexOf(cards[id].card);
+			var j = i + dir;
+			if (i < 0 || j < 0 || j >= flat.length) return;
+			var node = flat[i], other = flat[j];
+			var oc = other.parentNode;
+			if (dir < 0) oc.insertBefore(node, other); else oc.insertBefore(node, other.nextSibling);
+			persist(t);
+			node.querySelector('[data-grip]').parentNode.querySelectorAll('button')[dir < 0 ? 1 : 2].focus();
+		}
+		wireDrag(t, panel);
+	}
+
+	var saveTimer = {};
+	function persist(t) {
+		clearTimeout(saveTimer[t.id]);
+		saveTimer[t.id] = setTimeout(function () {
+			var cols = t.board.cols.map(function (c) {
+				return Array.prototype.map.call(c.querySelectorAll(':scope > .flxa-pf-card'), function (n) { return n.getAttribute('data-flxa-box'); });
+			});
+			sendLayout(t.id, cols);
+		}, 400);
+	}
+	function sendLayout(tab, cols) {
+		var f = new FormData();
+		f.append('action', 'flxa_profile_layout');
+		f.append('nonce', P.lnonce);
+		f.append('tab', tab);
+		f.append('cols', JSON.stringify(cols));
+		fetch(P.ajax, { method: 'POST', body: f, credentials: 'same-origin' })
+			.then(function (r) { return r.json(); })
+			.then(function (res) { if (!res || !res.success) throw new Error('x'); })
+			.catch(function () { if (window.flxDialog && window.flxDialog.toast) window.flxDialog.toast(P.i18n.layoutFail, { type: 'error' }); });
+	}
+	function resetLayout(t) {
+		var b = t.board;
+		sendLayout(t.id, []);
+		var all = b.order.map(function (id) { return b.cards[id].card; });
+		all.forEach(function (n) { n.parentNode && n.parentNode.removeChild(n); });
+		b.cols.forEach(function (c) { c.textContent = ''; });
+		b.cols[0].parentNode.classList.add('is-measuring');
+		all.forEach(function (n) {
+			var short = b.cols[0];
+			b.cols.forEach(function (c) { if (c.offsetHeight < short.offsetHeight) short = c; });
+			short.appendChild(n);
+		});
+		b.cols[0].parentNode.classList.remove('is-measuring');
+	}
+
+	/* Sürükleme (geniş ekran, fare): tutamaktan; bırakılan sütunda imlecin altındaki karta göre yerleşir. */
+	function wireDrag(t, panel) {
+		var drag = null;
+		panel.addEventListener('mousedown', function (e) {
+			var g = e.target.closest && e.target.closest('[data-grip]');
+			if (g) g.closest('.flxa-pf-card').setAttribute('draggable', 'true');
+		});
+		panel.addEventListener('dragstart', function (e) {
+			var c = e.target.closest && e.target.closest('.flxa-pf-card[draggable]');
+			if (!c) return;
+			drag = c;
+			c.classList.add('is-dragging');
+			panel.classList.add('is-dragging');
+			if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.getAttribute('data-flxa-box')); }
+		});
+		panel.addEventListener('dragover', function (e) {
+			if (!drag) return;
+			var col = e.target.closest && e.target.closest('.flxa-pf-col');
+			if (!col) return;
+			e.preventDefault();
+			var before = null;
+			Array.prototype.some.call(col.querySelectorAll(':scope > .flxa-pf-card:not(.is-dragging)'), function (n) {
+				var r = n.getBoundingClientRect();
+				if (e.clientY < r.top + r.height / 2) { before = n; return true; }
+				return false;
+			});
+			if (before !== drag.nextSibling || drag.parentNode !== col) col.insertBefore(drag, before);
+		});
+		function end() {
+			if (!drag) return;
+			drag.classList.remove('is-dragging');
+			drag.removeAttribute('draggable');
+			panel.classList.remove('is-dragging');
+			drag = null;
+			persist(t);
+		}
+		panel.addEventListener('drop', function (e) { if (drag) e.preventDefault(); end(); });
+		panel.addEventListener('dragend', end);
+	}
 
 	/* Avatar: tıkla = fotoğraf yükle, üzerine gelince kaldır / renk-yazı düzenle. */
 	function initAvatar(box) {
