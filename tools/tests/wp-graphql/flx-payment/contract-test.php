@@ -261,7 +261,7 @@ foreach ( array( $id, $sid ) as $x ) {
 // Shared IBAN: one account, more than one owner.
 $u1   = (int) wp_insert_user( array( 'user_login' => 'flxpay_co1', 'user_pass' => wp_generate_password(), 'display_name' => 'Ortak Bir', 'role' => 'subscriber' ) );
 $u2   = (int) wp_insert_user( array( 'user_login' => 'flxpay_co2', 'user_pass' => wp_generate_password(), 'display_name' => 'Ortak Iki', 'role' => 'subscriber' ) );
-$co   = 'TR330006100519786457841326';
+$co   = 'TR550001200945219876543210';
 update_user_meta( $u1, 'flx_iban', $co );
 update_user_meta( $u2, 'flx_iban', $co );
 $coa  = FLXPAY_Accounts::by_iban( $co );
