@@ -67,6 +67,26 @@ function flxr_iban_valid( string $iban ): bool {
 	return 1 === $mod;
 }
 
+/** The user who has this IBAN, other than $except (null = nobody): an IBAN belongs to one user only. */
+function flxr_iban_owner( string $iban, int $except = 0 ): ?WP_User {
+	$iban = flxr_iban_clean( $iban );
+	if ( '' === $iban ) {
+		return null;
+	}
+	$ids = get_users(
+		array(
+			'meta_key'     => 'flx_iban', // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_value'   => $iban, // phpcs:ignore WordPress.DB.SlowDBQuery
+			'exclude'      => $except ? array( $except ) : array(),
+			'fields'       => 'ID',
+			'number'       => 1,
+			'blog_id'      => 0,
+		)
+	);
+	$u = $ids ? get_userdata( (int) $ids[0] ) : false;
+	return $u instanceof WP_User ? $u : null;
+}
+
 /** IBAN in groups of four (TR12 3456 …). */
 function flxr_iban_display( string $iban ): string {
 	return trim( chunk_split( flxr_iban_clean( $iban ), 4, ' ' ) );
