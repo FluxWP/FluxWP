@@ -1,7 +1,9 @@
 # Changelog
 
-## 1.20.4
+## 1.20.5
+- Düzeltme: eski Flux Roles eklentisi hâlâ etkinken 1.20.0'a güncelleyen sitede her sayfa HTTP 500 veriyordu (`flxr_maybe_upgrade` iki kez tanımlanıyordu; PHP eski dosyanın fonksiyonunu dosyanın başındaki koruma çalışmadan tanımlar). Modüldeki fonksiyonun adı değişti (`flxa_roles_maybe_upgrade`); eski eklenti etkinken site açılır ve eklenti ilk yönetici girişinde kendiliğinden kapanır.
 
+## 1.20.4
 - Görev ekleme penceresindeki bitiş tarihi ortak Flux tarih seçicisiyle açılır.
 
 ## 1.20.3

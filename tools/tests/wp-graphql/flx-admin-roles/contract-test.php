@@ -205,6 +205,9 @@ require_once ABSPATH . 'wp-admin/includes/file.php';
 $put_legacy();
 update_option( 'active_plugins', array_merge( (array) get_option( 'active_plugins', array() ), array( FLXA_LEGACY_ROLES ) ) );
 flxt_ok( is_plugin_active( FLXA_LEGACY_ROLES ), 'legacy: old plugin active before' );
+// Loading the old main file next to the module must not redeclare anything (HTTP 500 on 1.20.0).
+include $legacy_dir . '/flx-roles.php';
+flxt_ok( true, 'legacy: old main file loads after the module without a fatal error' );
 flxa_legacy_roles_retire();
 flxt_ok( ! is_plugin_active( FLXA_LEGACY_ROLES ), 'legacy: admin_init deactivates the old plugin' );
 flxt_ok( ! is_dir( $legacy_dir ), 'legacy: old folder removed straight from the disk (uninstall.php not run)' );
