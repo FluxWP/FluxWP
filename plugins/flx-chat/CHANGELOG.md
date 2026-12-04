@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.90.0
+- Receipts (dekont) now live in Flux Payment. The duplicate check, the registration of every incoming receipt (WhatsApp, site), the `receipt_check` assistant tool, the bot studio duplicate warning and the receipt-AI record all call `flxpay_receipt_find` / `flxpay_receipt_register` (same sender + receipt number or same file, idempotent per message). Chat no longer answers the `flx_dekont_register` / `flx_dekont_seen` filters; Flux Payment does. Flux Payment is optional: without it a receipt is simply not recorded and no duplicate warning is shown.
+- Chat writes nothing to its own `flxc_dekonts` table any more and has no migration of its own. Old rows stay where they are until Flux Migrate moves them to Payment on request. Merging chats and removing a connection's chats also update the receipts' chat/message links in Payment.
+
 ## 1.89.3
 - WhatsApp assistant requests carry the chat as a `session` (Flux AI 0.38.4 turns it into a hashed OpenRouter `session_id`), so one conversation stays on one provider and the prompt cache is hit. With Flux AI 0.38.4 and Flux Cloud 0.4.7 the fixed prompt and tools are read from the cache on OpenRouter / Flux Cloud too.
 
