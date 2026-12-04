@@ -345,18 +345,38 @@ final class FLXU_Updater {
 		if ( '' !== $key ) {
 			$headers['X-FluxWP-Site-Key'] = $key;
 		}
-		$res = wp_remote_post(
-			untrailingslashit( (string) $src['url'] ) . '/v1/check',
-			array(
-				'timeout' => 15,
-				'headers' => $headers,
-				'body'    => wp_json_encode( $this->check_body( $host ) ),
-			)
+		$args = array(
+			'timeout' => 15,
+			'headers' => $headers,
+			'body'    => wp_json_encode( $this->check_body( $host ) ),
 		);
+		$url     = untrailingslashit( (string) $src['url'] ) . '/v1/check';
+		$started = microtime( true );
+		$res     = wp_remote_post( $url, $args );
+		// Hızlı düşen bağlantı hatası (DNS, bağlantı sıfırlandı) bir kez daha denenir. Zaman aşımı yeniden denenmez: sayfa iki kat beklemez.
+		if ( is_wp_error( $res ) && microtime( true ) - $started < 5 ) {
+			usleep( 500000 );
+			$res = wp_remote_post( $url, $args );
+		}
 
 		if ( is_wp_error( $res ) ) {
 			/* translators: %s: error message */
-			$status( false, sprintf( __( 'Could not reach the server: %s', 'flx-setup' ), $res->get_error_message() ) );
+			$error = sprintf( __( 'Could not reach the server: %s', 'flx-setup' ), $res->get_error_message() );
+			// Geçici ağ hatası: son başarılı katalog elde ve yakın zamanda bağlıysa site bağlı sayılır, uyarı gösterilir.
+			$prev  = self::status();
+			$cache = get_site_option( FLXU_Sources::CACHE, array() );
+			$last  = (int) ( $prev['ok_at'] ?? ( ! empty( $prev['ok'] ) ? ( $prev['checked'] ?? 0 ) : 0 ) );
+			if ( $is_main && ! empty( $prev['ok'] ) && is_array( $cache ) && ! empty( $cache[ $src['id'] ] ) && time() - $last < DAY_IN_SECONDS ) {
+				$warn = sprintf(
+					/* translators: %s: error message */
+					__( 'The update server did not answer this time (%s). The last known package list is shown; it is checked again in a few minutes.', 'flx-setup' ),
+					rtrim( $res->get_error_message(), '.' )
+				);
+				$this->set_status( true, $warn, (string) ( $prev['site'] ?? '' ), '', 0, true, $last );
+				FLXU_Sources::set_status( $src['id'], false, $error );
+				return null;
+			}
+			$status( false, $error );
 			return null;
 		}
 
@@ -628,7 +648,12 @@ final class FLXU_Updater {
 		return '';
 	}
 
-	private function set_status( bool $ok, string $error, string $site = '', string $code = '', int $retry = 0 ): void {
+	/**
+	 * @param bool $stale Sunucu bu kez yanıt vermedi; son bilinen katalog gösteriliyor (ok kalır, error uyarıdır).
+	 * @param int  $ok_at Son başarılı kontrol zamanı (0: şimdi, ok ise).
+	 */
+	private function set_status( bool $ok, string $error, string $site = '', string $code = '', int $retry = 0, bool $stale = false, int $ok_at = 0 ): void {
+		$prev = self::status();
 		update_site_option(
 			self::STATUS_OPTION,
 			array(
@@ -637,6 +662,8 @@ final class FLXU_Updater {
 				'site'    => $site,
 				'code'    => $code,
 				'retry'   => $retry,
+				'stale'   => $stale,
+				'ok_at'   => $ok && ! $stale ? time() : ( $ok_at ? $ok_at : (int) ( $prev['ok_at'] ?? 0 ) ),
 				'checked' => time(),
 			)
 		);

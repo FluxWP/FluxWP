@@ -1949,6 +1949,9 @@ msgstr ""
 msgid "Could not reach the server: %s"
 msgstr ""
 
+msgid "The update server did not answer this time (%s). The last known package list is shown; it is checked again in a few minutes."
+msgstr ""
+
 msgid "This server does not serve updates without a key; enter a site key."
 msgstr ""
 
@@ -2095,6 +2098,9 @@ msgid "The update engine is not available: the old Flux Updater plugin is still 
 msgstr ""
 
 msgid "Could not connect to the server."
+msgstr ""
+
+msgid "The update server did not answer; the last known list is shown."
 msgstr ""
 
 msgid "All up to date ✓"
