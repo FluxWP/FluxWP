@@ -4,6 +4,7 @@ return array(
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
   'Settings' => 'Ayarlar',
+  'Flux Admin' => 'Flux Admin',
   'Learn more' => 'Daha fazla',
   'Dismiss' => 'Kapat',
   'Admin theme' => 'Yönetim teması',
@@ -118,7 +119,6 @@ return array(
   'Light' => 'Açık',
   'Dark' => 'Koyu',
   'System (follow device)' => 'Sistem (cihaza göre)',
-  'Flux Admin' => 'Flux Admin',
   '%s donation' . chr(0) . '%s donations' => '%s bağışı' . chr(0) . '%s bağışları',
   '%s error' . chr(0) . '%s errors' => '%s hatası' . chr(0) . '%s hataları',
   '%s warning' . chr(0) . '%s warnings' => '%s uyarısı' . chr(0) . '%s uyarıları',

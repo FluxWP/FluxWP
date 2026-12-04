@@ -3,6 +3,9 @@
 ## 2.67.0
 - **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz. Havale hesapları, dekontlar ve ödeme hareketleri Payment'ta tutulur.
 
+## 2.66.0
+- **Ödedik / aldık kayıtları Flux Payment defterine** (Ahmet): İş ortakları'nda kuruma yapılan ya da kurumdan alınan ödeme eklenince Flux Payment açıksa deftere de yazılır: ödedik = gider, aldık = gelir (kişi = kurum, bağlantı = kurum ödemesi). Para, ödemeyi giren kişinin o para birimindeki nakit kasasından geçer (API'de `account` ile başka hesap seçilebilir). Ödeme silinince hareket iptal edilir; aynı ödeme deftere iki kez yazılmaz. Flux Payment yoksa hiçbir şey değişmez, deftere yazılamazsa ödeme yine kaydedilir. Geçmiş ödemelerin deftere aktarımı bu eklentide değil, Flux Migrate'ten elle başlatılır.
+
 ## 2.65.0
 - **Kullanıcılar › Kurumlar** (Ahmet): sol menüde Kullanıcılar altında, Roller'in yanında yeni sayfa. Bağış getiren kurumlar ve uygulama yerleri tek listede; Tümü / Kurumlar / Uygulama yerleri sekmeleri (sayılarıyla), ad, grup ya da kişiyle arama. Sütunlar: tür, personel sayısı, Mesul, Muhasebe, anlaşma, durum. Veri Bağışlar › İş ortakları ile aynı (yeni veri modeli yok); "Yeni kurum" bağış getiren kurum olarak açılır.
 - **Kurum kartı**: satıra basınca açılan pencerede kurum bilgileri, tarihli anlaşmalar, ödemeler ve yeni **Personeller** bölümü: kurumu bu olan kullanıcılar (rol, WhatsApp, e-posta, IBAN'ın son 4 hanesi; Mesul ve Muhasebe işaretli), ada basınca Kullanıcılar ekranında açılır. Üstte kısa özet: bu ay ve son 12 ayda getirdiği / gönderilen kayıt sayısı ve tutarı. "Mutabakat" düğmesi kurumun mutabakatını açar.

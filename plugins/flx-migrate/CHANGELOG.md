@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.2.1
+- Eski ad eşlemesi: `yt-roller` artık `flx-admin`'e gider (Flux Roles, Flux Admin 1.20.0'ın parçası).
+
 ## 0.2.0
 - **Aktarımlar**: eklentiler arası veri aktarımı artık Flux Migrate'te iş (job) olarak yapılır; eklentiler kendi içinde başka eklentinin verisini otomatik taşımaz. İş `flx_migrate_jobs` filtresiyle kaydolur (`FLXM_Job`, bkz. API.md); hedef ya da kaynak eklenti sitede yoksa listede görünmez. Her aktarım elle başlar ve tekrar çalıştırılabilir (zaten yerinde olanı atlar).
 - **Yedek ve geri alma**: gerçek çalıştırmadan önce Flux Backup otomatik yedek alır (kilitli; eski ad aktarımında tam yedek, diğerlerinde veritabanı). Flux Backup yoksa başlamaz. Biten çalıştırma Geçmiş'ten **Geri al** ile veritabanını o yedekten geri yükler.

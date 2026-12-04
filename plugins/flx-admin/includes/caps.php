@@ -1,7 +1,8 @@
 <?php
 /**
- * Ayarlar › Yönetim teması › Yetkiler: rol × yetki tablosunun satırları (bilinen yetkiler ve adları).
- * Tablo React ekranında (CapsTable); kaydetme ve yedekten geri yükleme FLXA_Caps_Service'te.
+ * Kullanıcılar › Roller'deki tek rol × yetki tablosunun satırları: FluxWP yetkileri (Roller modülünün kataloğu),
+ * bilinen WordPress / WooCommerce yetkileri ve kalan flx* yetkileri. Tablo React ekranında (RolesScreen);
+ * kaydetme ve yedekten geri yükleme FLXA_Caps_Service'te. (1.20.0'a kadar Ayarlar › Yönetim teması › Yetkiler.)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -71,9 +72,25 @@ function flxa_caps_rows() {
 	}
 	$groups = array();
 	$seen   = array();
+	// FluxWP permissions first (the Roles module's catalog, every package's group, also before a role has it).
+	foreach ( class_exists( 'FLXR_Roles_Service' ) ? FLXR_Roles_Service::groups() : array() as $g ) {
+		$rows = array();
+		foreach ( $g->capabilities as $c ) {
+			if ( ! isset( $seen[ $c->key ] ) ) {
+				$rows[ $c->key ] = $c->label;
+				$seen[ $c->key ] = true;
+			}
+		}
+		if ( $rows ) {
+			$groups[ 'flxr-' . $g->key ] = array( 'label' => $g->label, 'caps' => $rows );
+		}
+	}
 	foreach ( flxa_caps_known() as $gk => $g ) {
 		$rows = array();
 		foreach ( $g['caps'] as $cap => $label ) {
+			if ( isset( $seen[ $cap ] ) ) {
+				continue;
+			}
 			if ( isset( $all[ $cap ] ) ) {
 				$rows[ $cap ] = $label;
 				$seen[ $cap ] = true;

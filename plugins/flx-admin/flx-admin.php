@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Flux Admin
- * Description:       Yönetim panelini baştan tasarlar: rol bazlı düzenlenebilir sol menü, mobil alt bar ve yan panel, WhatsApp / Görevler geçişi, düzenlenebilir Başlangıç modülleri, otomatik açık/koyu tema, komut paleti (Ctrl+K), canlı sayaçlar ve PWA (ana ekrana ekle).
- * Version:           1.19.2
+ * Description:       Yönetim panelini baştan tasarlar: rol bazlı düzenlenebilir sol menü, mobil alt bar ve yan panel, WhatsApp / Görevler geçişi, düzenlenebilir Başlangıç modülleri, otomatik açık/koyu tema, komut paleti (Ctrl+K), canlı sayaçlar, PWA (ana ekrana ekle); FluxWP rolleri ve sitenin tek yetki tablosu (Kullanıcılar › Roller), kişisel referans linki ve kullanıcı telefonu.
+ * Version:           1.20.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXA_VERSION', '1.19.2' );
+define( 'FLXA_VERSION', '1.20.0' );
 define( 'FLXA_FILE', __FILE__ );
 define( 'FLXA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXA_URL', plugin_dir_url( __FILE__ ) );
@@ -47,6 +47,8 @@ require_once FLXA_DIR . 'includes/services/class-flxa-menu-service.php';
 require_once FLXA_DIR . 'includes/services/class-flxa-caps-service.php';
 require_once FLXA_DIR . 'includes/services/class-flxa-user-service.php';
 require_once FLXA_DIR . 'includes/app.php';
+// Roles, Users › All users, permissions, phone and referral link (the former Flux Roles plugin).
+require_once FLXA_DIR . 'modules/roles/roles.php';
 
 /*
  * GraphQL (Flux GraphQL): schema only inside a GraphQL request; the persisted operations the Admin theme
