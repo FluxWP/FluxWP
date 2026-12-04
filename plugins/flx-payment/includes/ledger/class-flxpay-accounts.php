@@ -205,8 +205,8 @@ final class FLXPAY_Accounts {
 	/** Currencies an account can hold: the shop's, the common ones and gold (XAU, in grams). */
 	public static function currencies() {
 		$out = array( flxpay_currency(), 'TRY', 'EUR', 'USD', 'GBP' );
-		foreach ( (array) ( function_exists( 'get_woocommerce_currencies' ) ? array_keys( get_woocommerce_currencies() ) : array() ) as $k => $v ) {
-			$out[] = is_string( $k ) && preg_match( '/^[A-Z]{3}$/', $k ) ? $k : ( is_string( $v ) ? $v : '' );
+		foreach ( function_exists( 'get_woocommerce_currencies' ) ? array_keys( (array) get_woocommerce_currencies() ) : array() as $code ) {
+			$out[] = (string) $code;
 		}
 		$out = array_values( array_unique( array_filter( array_map( 'strtoupper', $out ), static fn( $c ) => (bool) preg_match( '/^[A-Z]{3}$/', $c ) ) ) );
 		foreach ( self::kind_defs() as $d ) {
@@ -632,9 +632,14 @@ final class FLXPAY_Accounts {
 	}
 
 	public static function sync_sources_later() {
-		if ( ! has_action( 'shutdown', array( __CLASS__, 'sync_sources' ) ) ) {
-			add_action( 'shutdown', array( __CLASS__, 'sync_sources' ) );
+		if ( ! has_action( 'shutdown', array( __CLASS__, 'sync_sources_now' ) ) ) {
+			add_action( 'shutdown', array( __CLASS__, 'sync_sources_now' ) );
 		}
+	}
+
+	/** sync_sources() as an action (actions return nothing). */
+	public static function sync_sources_now(): void {
+		self::sync_sources();
 	}
 
 	/**

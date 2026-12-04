@@ -31,7 +31,7 @@ final class FLXPAY_WC {
 			return;
 		}
 		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
-		if ( ! $order instanceof WC_Order || $order instanceof WC_Order_Refund ) {
+		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
 		$uniq = 'wc_order:' . $order->get_id();

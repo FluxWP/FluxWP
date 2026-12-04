@@ -19,8 +19,26 @@ function flxpay_gql_f( string $type, string $desc, string $key ): array {
 	return array(
 		'type'        => $type,
 		'description' => $desc,
-		'resolve'     => static fn( $src ) => is_array( $src ) ? ( $src[ $key ] ?? null ) : null,
+		// A mutation that failed has only `errors`: its other non-null fields read empty values.
+		'resolve'     => static fn( $src ) => is_array( $src ) && array_key_exists( $key, $src ) ? $src[ $key ] : flxpay_gql_empty( $type ),
 	);
+}
+
+/** Empty value of a non-null GraphQL type (null for a nullable one). */
+function flxpay_gql_empty( string $type ): mixed {
+	if ( ! str_ends_with( $type, '!' ) ) {
+		return null;
+	}
+	if ( str_starts_with( $type, '[' ) ) {
+		return array();
+	}
+	return match ( rtrim( $type, '!' ) ) {
+		'Int'     => 0,
+		'Float'   => 0.0,
+		'Boolean' => false,
+		'String'  => '',
+		default   => null,
+	};
 }
 
 /**
