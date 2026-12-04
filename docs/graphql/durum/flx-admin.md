@@ -6,6 +6,8 @@
 
 `gql/flx-admin-1`: servis katmanı (settings/menu/caps/user), 7 sorgu + 7 mutation, 13 kayıtlı işlem, sözleşme testi 106/106. React ekranı (`flxa-admin`) klasikle eşit (genel, görünüm, menü editörü, yetkiler, başlangıç, PWA), wp-admin varsayılanı; klasik bağlantıyla. 5 PWA ucu kalıcı, 2 pano görev ucu geçici istisna (ISTISNALAR.md). Eşleme `ESLEME/flx-admin.md`
 
+**Roller modülü (1.20.0, eski flx-roles 1.5.0, #302):** `gql/flx-roles-1`: servis katmanı, 4 sorgu + 6 mutation, 8 kayıtlı işlem, sözleşme testi 55/55. React ekranı (`flxr-roles`) klasikle eşit, wp-admin varsayılanı; klasik sayfadaki bağlantıyla. Kit 0.2.0 yetki modeli (`flx_gql_any_cap/all_caps`, `flx_gql_capabilities`, `flxViewer`, `useFlxCan`), KURALLAR §3.1. Eşleme `ESLEME/flx-admin-roles.md` 1.20.0'da Flux Admin'e katıldı: işlemler `plugins/flx-admin/graphql/operations/roles/`, şema Admin'in parçasında; Ayarlar › Yetkiler sekmesi Roller ekranının tablosuna katıldı.
+
 ## İstisnalar
 
 | Uç / akış | Paket | Neden | GraphQL tarafı |

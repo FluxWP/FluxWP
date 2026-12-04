@@ -59,6 +59,21 @@
             "path": "plugins/flx-admin/docs/previews/settings-en.webp",
             "sha": "12730c039fc89f97d9e93cedbe5939e9b9e4a99f",
             "size": 60620
+          },
+          {
+            "path": "plugins/flx-admin/docs/previews/roles-en.webp",
+            "sha": "09d1979c3d6e016d5da9f1bbf2dacf536cb3f3e8",
+            "size": 74924
+          },
+          {
+            "path": "plugins/flx-admin/docs/previews/capabilities-en.webp",
+            "sha": "f9c742b2fbc2ce51ec8babd0a8458fb68a169299",
+            "size": 66630
+          },
+          {
+            "path": "plugins/flx-admin/docs/previews/people-en.webp",
+            "sha": "55e07178ddd0defdea99b2a1c848ef55f2139208",
+            "size": 68158
           }
         ],
         "tr": [
@@ -81,6 +96,21 @@
             "path": "plugins/flx-admin/docs/previews/settings-tr.webp",
             "sha": "bcad6269ffaaccc9de00d8aaa01a7638241f7b7c",
             "size": 57522
+          },
+          {
+            "path": "plugins/flx-admin/docs/previews/roles-tr.webp",
+            "sha": "e83508af631c9e15487966c503a52b945716b4d4",
+            "size": 77350
+          },
+          {
+            "path": "plugins/flx-admin/docs/previews/capabilities-tr.webp",
+            "sha": "cd2f059a2de259f5951bef8b6fc0c007dc757411",
+            "size": 69136
+          },
+          {
+            "path": "plugins/flx-admin/docs/previews/people-tr.webp",
+            "sha": "55c8bae8ffe09d36ab5e10e32d4447d7dcf6953c",
+            "size": 69882
           }
         ]
       }
@@ -1671,80 +1701,6 @@
             "path": "plugins/flx-recaptcha/docs/previews/wizard-tr.webp",
             "sha": "6df954ecbfbecdc3900ad08f7954cb288eda431c",
             "size": 97484
-          }
-        ]
-      }
-    },
-    "flx-roles": {
-      "desc": {
-        "en": "Give staff and volunteers exactly the access they need, from one page.",
-        "tr": "Personele ve gönüllülere tam ihtiyaç duydukları erişimi tek sayfadan verin.",
-        "fr": "Donnez au personnel et aux bénévoles exactement l’accès dont ils ont besoin, à partir d’une seule page.",
-        "es": "Ofrezca al personal y a los voluntarios exactamente el acceso que necesitan, desde una sola página.",
-        "pt-br": "Dê aos funcionários e voluntários exatamente o acesso de que precisam, em uma página.",
-        "de": "Geben Sie Mitarbeitern und Freiwilligen auf einer Seite genau den Zugriff, den sie benötigen.",
-        "ar": "امنح الموظفين والمتطوعين إمكانية الوصول التي يحتاجون إليها بالضبط، من صفحة واحدة.",
-        "zh": "在一页上为员工和志愿者提供他们所需的访问权限。",
-        "ja": "スタッフやボランティアに、必要なアクセスを 1 ページから正確に提供します。",
-        "ru": "Предоставьте сотрудникам и волонтерам именно тот доступ, который им нужен, с одной страницы."
-      },
-      "website": {
-        "en": "https://fluxwp.com/plugins/flux-roles/",
-        "tr": "https://fluxwp.com/tr/plugins/flux-roles/",
-        "de": "https://fluxwp.com/de/plugins/flux-roles/",
-        "es": "https://fluxwp.com/es/plugins/flux-roles/",
-        "fr": "https://fluxwp.com/fr/plugins/flux-roles/",
-        "pt-br": "https://fluxwp.com/pt-br/plugins/flux-roles/",
-        "ja": "https://fluxwp.com/ja/plugins/flux-roles/",
-        "zh": "https://fluxwp.com/zh/plugins/flux-roles/",
-        "ar": "https://fluxwp.com/ar/plugins/flux-roles/",
-        "ru": "https://fluxwp.com/ru/plugins/flux-roles/"
-      },
-      "icons": {
-        "svg": {
-          "path": "plugins/flx-roles/assets/icon.svg",
-          "sha": "774be1c92776a3756bba1a5e2018906979bd4972",
-          "size": 1163
-        },
-        "pastel": {
-          "path": "plugins/flx-roles/assets/icon-pastel.svg",
-          "sha": "708b38429735320081f5eb58299db135d97355b2",
-          "size": 849
-        }
-      },
-      "gallery": {
-        "en": [
-          {
-            "path": "plugins/flx-roles/docs/previews/roles-en.webp",
-            "sha": "09d1979c3d6e016d5da9f1bbf2dacf536cb3f3e8",
-            "size": 74924
-          },
-          {
-            "path": "plugins/flx-roles/docs/previews/capabilities-en.webp",
-            "sha": "f9c742b2fbc2ce51ec8babd0a8458fb68a169299",
-            "size": 66630
-          },
-          {
-            "path": "plugins/flx-roles/docs/previews/people-en.webp",
-            "sha": "55e07178ddd0defdea99b2a1c848ef55f2139208",
-            "size": 68158
-          }
-        ],
-        "tr": [
-          {
-            "path": "plugins/flx-roles/docs/previews/roles-tr.webp",
-            "sha": "e83508af631c9e15487966c503a52b945716b4d4",
-            "size": 77350
-          },
-          {
-            "path": "plugins/flx-roles/docs/previews/capabilities-tr.webp",
-            "sha": "cd2f059a2de259f5951bef8b6fc0c007dc757411",
-            "size": 69136
-          },
-          {
-            "path": "plugins/flx-roles/docs/previews/people-tr.webp",
-            "sha": "55c8bae8ffe09d36ab5e10e32d4447d7dcf6953c",
-            "size": 69882
           }
         ]
       }

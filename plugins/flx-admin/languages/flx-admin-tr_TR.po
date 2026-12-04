@@ -4,6 +4,9 @@ msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: tr_TR\nPlural-Forms: 
 msgid "Settings"
 msgstr "Ayarlar"
 
+msgid "Flux Admin"
+msgstr "Flux Admin"
+
 msgid "Learn more"
 msgstr "Daha fazla"
 
@@ -345,9 +348,6 @@ msgstr "Koyu"
 
 msgid "System (follow device)"
 msgstr "Sistem (cihaza göre)"
-
-msgid "Flux Admin"
-msgstr "Flux Admin"
 
 msgid "%s donation"
 msgid_plural "%s donations"
