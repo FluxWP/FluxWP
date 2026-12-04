@@ -67,7 +67,7 @@ foreach ( flxr_catalog() as $g ) {
 flxt_same( $want, $staff['capabilities'] ?? null, 'screen: role capabilities match flxr_role_has (classic table)' );
 $groups = $d['flxRoleCapabilityGroups'] ?? array();
 flxt_same( array_keys( flxr_catalog() ), array_column( $groups, 'key' ), 'screen: groups in catalog order' );
-flxt_same( array( 'key' => 'read', 'locked' => true ), array_intersect_key( $groups[0]['capabilities'][0] ?? array(), array( 'key' => 1, 'locked' => 1 ) ), 'screen: "can enter the panel" is locked' );
+flxt_same( array( 'key' => 'read', 'locked' => true ), array_intersect_key( $groups[0]['capabilities'][0] ?? array(), array( 'key' => 1, 'locked' => 1 ) ), 'screen: "can sign in" is locked' );
 flxt_ok( array_key_exists( 'plugin', $groups[0] ?? array() ) && null === $groups[0]['plugin'], 'screen: General has no plugin' );
 $tasks = array_values( array_filter( $groups, static fn( $g ) => 'gorev' === $g['key'] ) )[0] ?? array();
 flxt_same( array( 'Flux Tasks', true ), array( $tasks['plugin'] ?? null, $tasks['active'] ?? null ), 'screen: Tasks group is active (Flux Tasks installed)' );
