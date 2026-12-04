@@ -4,6 +4,8 @@
 
 - Ekran genişliği seçenekleri bir kademe genişledi (Ahmet): Dar 1440 px, Normal (varsayılan) 1680 px, Geniş 1920 px, Tam genişlik. Geniş ekranlarda paneller daha rahat nefes alır; ortalama ve yan boşlukların daralma düzeni aynı. Seçimi "Normal" olan siteler otomatik 1680 px olur.
 
+- Faaliyet Mesulü varsayılan olarak Çağrı Merkezi'ni kullanır (Ahmet). Mevcut sitelerde role bir kez eklenir; panelde sonradan kapatılırsa dokunulmaz. Varsayılan görünürlük: Ödemeler yalnız Muhasebe ve Yönetici'de, Bağışlar her FluxWP rolünde (Personel/İdareci/İş Ortağı kendi bağışlarını, Muhasebe tümünü), Çağrı Merkezi Faaliyet Mesulü ve Yönetici'de.
+
 ## 1.20.6
 - Daraltılmış menüde aktif sayfa düzgün görünür (Ahmet): sabitlenen kutucuk (alt menülü olsun olmasın) diğer kutucuklarla aynı boyutta kart olarak kalır, tek ince vurgu çerçevesi alır; simge çevresindeki iç içe halka kalkar, sol çubuk kutucukla aynı yükseklikte.
 

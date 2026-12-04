@@ -27,7 +27,7 @@ if ( defined( 'FLXR_VERSION' ) ) {
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 
 define( 'FLXR_VERSION', FLXA_VERSION );
-define( 'FLXR_DB_VERSION', 8 );
+define( 'FLXR_DB_VERSION', 9 );
 define( 'FLXR_FILE', __FILE__ );
 define( 'FLXR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXR_URL', plugin_dir_url( __FILE__ ) );
