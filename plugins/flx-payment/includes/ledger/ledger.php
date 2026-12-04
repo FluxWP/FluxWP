@@ -87,11 +87,11 @@ final class FLXPAY_Ledger {
 		FLXPAY_Ledger_Service::init();
 	}
 
-	public static function can_view() {
+	public static function can_view(): bool {
 		return is_user_logged_in() && ( current_user_can( self::CAP_VIEW ) || current_user_can( self::CAP_MANAGE ) || current_user_can( 'manage_options' ) );
 	}
 
-	public static function can_manage() {
+	public static function can_manage(): bool {
 		return is_user_logged_in() && ( current_user_can( self::CAP_MANAGE ) || current_user_can( 'manage_options' ) );
 	}
 

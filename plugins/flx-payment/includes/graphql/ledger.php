@@ -37,8 +37,13 @@ function flxpay_gql_fields( array $f ): array {
 	return $out;
 }
 
-/** Result or a typed GraphQL error. */
-function flxpay_gql_ok( $r ) {
+/**
+ * Result or a typed GraphQL error.
+ *
+ * @param array<string,mixed>|WP_Error $r Service result.
+ * @return array<string,mixed>
+ */
+function flxpay_gql_ok( array|WP_Error $r ): array {
 	if ( $r instanceof WP_Error ) {
 		throw flx_gql_from_wp_error( $r );
 	}
@@ -159,8 +164,8 @@ flx_gql_type(
 	)
 );
 
-$flxpay_view   = static fn(): bool => FLXPAY_Ledger::can_view();
-$flxpay_manage = static fn(): bool => FLXPAY_Ledger::can_manage();
+$flxpay_view   = static fn(): bool => (bool) FLXPAY_Ledger::can_view();
+$flxpay_manage = static fn(): bool => (bool) FLXPAY_Ledger::can_manage();
 
 flx_gql_query(
 	'flxPaymentAccounts',
@@ -170,7 +175,7 @@ flx_gql_query(
 		'cap'         => $flxpay_view,
 		'resolve'     => static function (): array {
 			flx_gql_cache_tag( FLXPAY_Ledger_Service::CACHE_TAG );
-			return FLXPAY_Ledger_Service::screen();
+			return flxpay_gql_ok( FLXPAY_Ledger_Service::screen() );
 		},
 	)
 );
@@ -187,7 +192,7 @@ flx_gql_query(
 				'description' => __( 'true = the empty template with example rows.', 'flx-payment' ),
 			),
 		),
-		'resolve'     => static function ( $root, $args ): array {
+		'resolve'     => static function ( $root, array $args ): array {
 			unset( $root );
 			return flxpay_gql_ok( FLXPAY_Ledger_Service::sheet( ! empty( $args['template'] ) ) );
 		},
@@ -233,7 +238,7 @@ flx_gql_mutation(
 		'output'      => array(
 			'message' => flxpay_gql_f( 'String!', __( 'Result for the notice.', 'flx-payment' ), 'message' ),
 		),
-		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::delete( (int) ( $input['id'] ?? 0 ) ),
+		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::delete( flx_gql_int( $input['id'] ?? 0 ) ),
 	)
 );
 
@@ -263,7 +268,7 @@ flx_gql_mutation(
 		'output'      => array(
 			'message' => flxpay_gql_f( 'String!', __( 'Result for the notice.', 'flx-payment' ), 'message' ),
 		),
-		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::save_kinds( is_array( $input['kinds'] ?? null ) ? $input['kinds'] : array() ),
+		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::save_kinds( array_values( flx_gql_arr( $input['kinds'] ?? array() ) ) ),
 	)
 );
 
@@ -285,6 +290,6 @@ flx_gql_mutation(
 			'failed'  => flxpay_gql_f( 'Int!', __( 'Rows that cannot be written.', 'flx-payment' ), 'failed' ),
 			'rows'    => flxpay_gql_f( '[FlxPaymentImportRow!]!', __( 'Every row.', 'flx-payment' ), 'rows' ),
 		),
-		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::import( (string) ( $input['file'] ?? '' ), (string) ( $input['name'] ?? '' ), ! empty( $input['apply'] ) ),
+		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::import( flx_gql_str( $input['file'] ?? '' ), flx_gql_str( $input['name'] ?? '' ), ! empty( $input['apply'] ) ),
 	)
 );

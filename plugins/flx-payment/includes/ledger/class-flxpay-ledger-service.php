@@ -117,8 +117,12 @@ final class FLXPAY_Ledger_Service {
 		return $out;
 	}
 
-	/** The Accounts tab: every account and the choices of the form. */
-	public static function screen() {
+	/**
+	 * The Accounts tab: every account and the choices of the form.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function screen(): array {
 		$items = array();
 		foreach ( FLXPAY_Accounts::all() as $a ) {
 			$items[] = self::row( $a );
@@ -181,7 +185,7 @@ final class FLXPAY_Ledger_Service {
 	}
 
 	/**
-	 * @param array<string,mixed> $in Screen input.
+	 * @param array<mixed> $in Screen input.
 	 * @return array{message:string,databaseId:int}|WP_Error
 	 */
 	public static function save( array $in ) {
