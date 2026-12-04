@@ -9,3 +9,7 @@ defined( 'ABSPATH' ) || exit;
 if ( defined( 'FLXR_VERSION' ) ) {
 	return; // Flux Admin's module is loaded: same guard as the real plugin.
 }
+
+// Top-level like the real 1.11.0 main file: PHP declares it before the guard above runs.
+function flxr_maybe_upgrade() {
+}
