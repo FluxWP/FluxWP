@@ -41,5 +41,17 @@ Rules of a job:
 - **No backup code in a job.** The runner takes the Flux Backup backup before a real run (`backup_type()`), and offers the rollback.
 - Register nothing when a package is missing: `available()` false keeps the transfer out of the list.
 
+Transfers that ship (`includes/jobs/`):
+
+| Job id | From → to | Key that makes a second run skip |
+| --- | --- | --- |
+| `legacy-names` | old package names → FluxWP names | the data itself (a name already moved is not there any more) |
+| `chat-receipts` | Flux Chat `flxc_dekonts` → `flxpay_receipt_register()` | `legacy_id` = old row id |
+| `wc-orders` | paid / on-hold WooCommerce orders and their refunds → `FLXPAY_WC::record()` / `refunded()` | move `uniq` `wc_order:<id>`, `wc_refund:<id>` |
+| `donate-staff-payments` | donation meta `staff_paid` → `flxpay_record_move()` | move `uniq` `flxc-staff-paid-<donation>-<n>`, `link_type` `donation` |
+| `donate-partner-payments` | `flxb_partner_payments` → `flxpay_record_move()` | move `uniq` `flxb-partner-payment-<id>`, `link_type` `partner` |
+
+Filter `flxm_partner_payment_account( int $account, array $payment )`: the ledger account a partner payment is written to (default: the site cash box of the payment's currency, because the old table does not say which account was used).
+
 Run state: `FLXM_Store` (JSON file in uploads/flx-migrate, outside the database because a rollback restores the database).
 GraphQL: `docs/flx-migrate/GRAPHQL.md`.

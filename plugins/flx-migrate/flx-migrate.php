@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Migrate
  * Description:       Administrator-only data transfers: old package names to FluxWP names and, between FluxWP plugins, the history of one plugin into another. Every transfer is started by hand, takes a Flux Backup backup first and can be rolled back.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLX_MIGRATE_VERSION', '0.2.0' );
+define( 'FLX_MIGRATE_VERSION', '0.3.0' );
 define( 'FLX_MIGRATE_FILE', __FILE__ );
 define( 'FLX_MIGRATE_DIR', __DIR__ );
 define( 'FLX_MIGRATE_URL', plugin_dir_url( __FILE__ ) );
@@ -31,6 +31,7 @@ require_once __DIR__ . '/includes/class-cleanup.php';
 require_once __DIR__ . '/includes/class-flxm-store.php';
 require_once __DIR__ . '/includes/class-flxm-job.php';
 require_once __DIR__ . '/includes/jobs/class-flxm-job-legacy.php';
+require_once __DIR__ . '/includes/jobs/class-flxm-job-payment.php';
 require_once __DIR__ . '/includes/class-flxm-runner.php';
 require_once __DIR__ . '/includes/services/class-flxm-service.php';
 
@@ -72,13 +73,17 @@ function flx_migrate_cleanup(): Flx_Migrate_Cleanup {
 
 /*
  * Transfers. A job is a FLXM_Job registered with the `flx_migrate_jobs` filter; it never runs by itself.
- * The old-name transfer is the first one; the plugin-to-plugin transfers (Flux Payment) register the same way.
+ * The old-name transfer and the Flux Payment transfers; a job whose source or target plugin is missing hides itself.
  */
 add_filter(
 	'flx_migrate_jobs',
 	static function ( $jobs ) {
 		$jobs   = is_array( $jobs ) ? $jobs : array();
 		$jobs[] = new FLXM_Job_Legacy();
+		$jobs[] = new FLXM_Job_Chat_Receipts();
+		$jobs[] = new FLXM_Job_WC_Orders();
+		$jobs[] = new FLXM_Job_Staff_Payments();
+		$jobs[] = new FLXM_Job_Partner_Payments();
 		return $jobs;
 	},
 	5
