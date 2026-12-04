@@ -6,7 +6,9 @@
  * Ortak sözleşme (başka eklentiler Çağrı Merkezi kurulu olmasa da güvenle çağırır):
  *   $r = apply_filters( 'flx_dekont_register', null, array( 'payer' => ..., 'dekont_no' => ..., 'source' => 'site', ... ) );
  *   $r = apply_filters( 'flx_dekont_seen', null, array( 'payer' => ..., 'dekont_no' => ... ) );
- * Çağrı Merkezi yoksa null döner.
+ * Defter Flux Payment'ındır (flx_receipts); filtreleri Payment cevaplar, Çağrı Merkezi yalnız onun API'sini çağırır.
+ * Payment kurulu değilse filtre null, buradaki fonksiyonlar boş döner. Eski flxc_dekonts satırları Flux Migrate ile
+ * Payment'a aktarılır; Chat kendi içinde taşıma yapmaz.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -20,135 +22,61 @@ function flxc_dekont_key( $s ) {
 	return substr( (string) preg_replace( '/[^a-z0-9]+/', '', $s ), 0, 120 );
 }
 
+/** Flux Payment (dekont defterinin sahibi) kurulu ve hazır mı. */
+function flxc_dekont_ledger() {
+	return function_exists( 'flxpay_receipt_register' ) && function_exists( 'flxpay_receipt_find' );
+}
+
+/** Flux Payment'ın dekont tablosu (Chat'in bağlı sohbet/mesaj kimliklerini taşırken kullanır); yoksa boş. */
+function flxc_dekont_ledger_table() {
+	return flxc_dekont_ledger() && class_exists( 'FLXPAY_Receipts' ) ? FLXPAY_Receipts::table() : '';
+}
+
 /**
- * Daha önce kaydedilmiş aynı dekontlar. Eşleşme: aynı dosya (hash) ya da aynı dekont no + aynı gönderen
- * (iki taraftan birinde gönderen okunamadıysa yalnız dekont no).
+ * Daha önce kaydedilmiş aynı dekontlar. Defter Flux Payment'tadır; Payment yoksa boş döner (kopya uyarısı olmaz).
  *
  * @param array $d payer, dekont_no, hash; exclude_id ya da message_id kendisini dışarıda bırakır.
  * @return array[] en yeni önce, en fazla 5
  */
 function flxc_dekont_find( array $d ) {
-	global $wpdb;
-	$t     = flxc_table( 'dekonts' );
-	$no    = flxc_dekont_key( $d['dekont_no'] ?? '' );
-	$payer = flxc_dekont_key( $d['payer'] ?? '' );
-	$hash  = preg_replace( '/[^a-f0-9]/', '', (string) ( $d['hash'] ?? '' ) );
-	$or    = array();
-	$args  = array();
-	if ( strlen( $no ) >= 4 ) {
-		$or[]   = '( no_key = %s AND ( payer_key = %s OR payer_key = \'\' OR %s = \'\' ) )';
-		$args[] = $no;
-		$args[] = $payer;
-		$args[] = $payer;
-	}
-	if ( 40 === strlen( $hash ) ) {
-		$or[]   = 'file_hash = %s';
-		$args[] = $hash;
-	}
-	if ( ! $or ) {
-		return array();
-	}
-	$sql    = "SELECT * FROM $t WHERE ( " . implode( ' OR ', $or ) . ' ) AND id <> %d AND ( message_id = 0 OR message_id <> %d ) ORDER BY id DESC LIMIT 5';
-	$args[] = (int) ( $d['exclude_id'] ?? 0 );
-	$args[] = (int) ( $d['message_id'] ?? 0 );
-	$rows   = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ); // phpcs:ignore
-	return array_map( 'flxc_dekont_public', (array) $rows );
-}
-
-/** Dışarıya verilen satır (anahtarlar ve hash hariç). */
-function flxc_dekont_public( array $r ) {
-	return array(
-		'id'          => (int) $r['id'],
-		'payer'       => (string) $r['payer'],
-		'dekont_no'   => (string) $r['dekont_no'],
-		'amount'      => null === $r['amount'] ? null : (float) $r['amount'],
-		'currency'    => (string) $r['currency'],
-		'date'        => (string) $r['rdate'],
-		'recipient'   => (string) $r['recipient'],
-		'source'      => (string) $r['source'],
-		'chat_id'     => (int) $r['chat_id'],
-		'message_id'  => (int) $r['message_id'],
-		'donation_id' => (int) $r['donation_id'],
-		'verdict'     => (string) $r['verdict'],
-		'created_at'  => (int) $r['created_at'],
-	);
+	return flxc_dekont_ledger() ? (array) flxpay_receipt_find( $d ) : array();
 }
 
 /**
- * Dekontu deftere yazar ve öncekileri döndürür. Aynı mesaj ikinci kez yazılmaz (güncellenir).
+ * Dekontu Flux Payment defterine yazar ve öncekileri döndürür. Aynı mesaj ikinci kez yazılmaz (güncellenir).
+ * Payment yoksa kayıt yazılmaz: id 0, kopya yok.
  *
  * @param array $d payer, dekont_no, amount, currency, date, recipient, iban, source (whatsapp|site|…),
  *                 chat_id, message_id, donation_id, verdict, file (yol) ya da hash.
  * @return array { id, duplicates: array[] }
  */
 function flxc_dekont_register( array $d ) {
-	global $wpdb;
 	$d = apply_filters( 'flxc_dekont_register_data', $d );
-	if ( empty( $d['hash'] ) && ! empty( $d['file'] ) && is_readable( $d['file'] ) ) {
-		$d['hash'] = sha1_file( $d['file'] );
+	if ( ! flxc_dekont_ledger() ) {
+		return array( 'id' => 0, 'duplicates' => array() );
 	}
-	$s   = function ( $k, $len ) use ( $d ) {
-		return mb_substr( sanitize_text_field( (string) ( $d[ $k ] ?? '' ) ), 0, $len );
-	};
-	$row = array(
-		'payer'       => $s( 'payer', 190 ),
-		'payer_key'   => flxc_dekont_key( $d['payer'] ?? '' ),
-		'dekont_no'   => $s( 'dekont_no', 80 ),
-		'no_key'      => substr( flxc_dekont_key( $d['dekont_no'] ?? '' ), 0, 80 ),
-		'amount'      => isset( $d['amount'] ) && is_numeric( $d['amount'] ) ? (float) $d['amount'] : null,
-		'currency'    => $s( 'currency', 8 ),
-		'rdate'       => $s( 'date', 20 ),
-		'recipient'   => $s( 'recipient', 190 ),
-		'iban'        => $s( 'iban', 40 ),
-		'source'      => '' !== $s( 'source', 20 ) ? sanitize_key( $d['source'] ) : 'whatsapp',
-		'chat_id'     => (int) ( $d['chat_id'] ?? 0 ),
-		'message_id'  => (int) ( $d['message_id'] ?? 0 ),
-		'donation_id' => (int) ( $d['donation_id'] ?? 0 ),
-		'verdict'     => sanitize_key( (string) ( $d['verdict'] ?? '' ) ),
-		'file_hash'   => preg_replace( '/[^a-f0-9]/', '', (string) ( $d['hash'] ?? '' ) ),
-	);
-	$dups = flxc_dekont_find( $d + array( 'hash' => $row['file_hash'] ) );
-	$id   = $row['message_id'] ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . flxc_table( 'dekonts' ) . ' WHERE message_id = %d AND source = %s', $row['message_id'], $row['source'] ) ) : 0; // phpcs:ignore
-	if ( $id ) {
-		$wpdb->update( flxc_table( 'dekonts' ), $row, array( 'id' => $id ) );
-	} else {
-		$wpdb->insert( flxc_table( 'dekonts' ), $row + array( 'created_at' => time() ) );
-		$id = (int) $wpdb->insert_id;
-	}
-	$out = array( 'id' => $id, 'duplicates' => $dups );
-	do_action( 'flxc_dekont_registered', $id, $row, $dups );
+	$r   = flxpay_receipt_register( $d );
+	$out = array( 'id' => (int) $r['id'], 'duplicates' => $r['duplicates'] );
+	do_action( 'flxc_dekont_registered', $out['id'], $d, $out['duplicates'] );
 	return $out;
 }
 
 /** Defterden bir dekontun ilişkilerini günceller (ör. sonradan bağışa bağlanınca). */
 function flxc_dekont_update( $id, array $f ) {
-	global $wpdb;
-	$ok = array_intersect_key( $f, array_flip( array( 'donation_id', 'verdict', 'chat_id' ) ) );
-	return $ok ? (bool) $wpdb->update( flxc_table( 'dekonts' ), $ok, array( 'id' => (int) $id ) ) : false;
+	if ( ! $id || ! class_exists( 'FLXPAY_Receipts' ) ) {
+		return false;
+	}
+	return (bool) FLXPAY_Receipts::update( (int) $id, array_intersect_key( $f, array_flip( array( 'donation_id', 'verdict', 'chat_id' ) ) ) );
 }
-
-add_filter(
-	'flx_dekont_register',
-	function ( $r, $d ) {
-		return flxc_dekont_register( (array) $d );
-	},
-	10,
-	2
-);
-add_filter(
-	'flx_dekont_seen',
-	function ( $r, $d ) {
-		return flxc_dekont_find( (array) $d );
-	},
-	10,
-	2
-);
 
 /** Kişiye/ekibe kısa açıklama: "12.10.2026 tarihinde WhatsApp'tan yüklenmiş". */
 function flxc_dekont_dup_text( array $dup ) {
 	$src = array(
 		'whatsapp' => __( 'via WhatsApp', 'flx-chat' ),
 		'site'     => __( 'via the website', 'flx-chat' ),
+		'bank'     => __( 'from a bank statement', 'flx-chat' ),
+		'manual'   => __( 'by hand', 'flx-chat' ),
+		'chat'     => __( 'via WhatsApp', 'flx-chat' ),
 	);
 	/* translators: 1: date, 2: source (WhatsApp'tan / siteden) */
 	return sprintf( __( 'uploaded %2$s on %1$s', 'flx-chat' ), wp_date( 'd.m.Y H:i', (int) $dup['created_at'] ), $src[ $dup['source'] ] ?? $dup['source'] );

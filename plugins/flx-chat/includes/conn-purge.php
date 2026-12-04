@@ -92,6 +92,10 @@ function flxc_purge_connection_data( $conn_id ) {
 		$dk = flxc_table( 'dekonts' );
 		$wpdb->query( "DELETE FROM $dk WHERE donation_id = 0 AND chat_id IN ($in)" );
 		$wpdb->query( "UPDATE $dk SET chat_id = 0, message_id = 0 WHERE chat_id IN ($in)" );
+		// Flux Payment owns the live ledger now: its receipts only lose the chat link (they back payments, so they stay).
+		if ( function_exists( 'flxc_dekont_ledger_table' ) && flxc_dekont_ledger_table() ) {
+			$wpdb->query( 'UPDATE ' . flxc_dekont_ledger_table() . " SET chat_id = 0, message_id = 0 WHERE chat_id IN ($in)" );
+		}
 		$wpdb->query( 'UPDATE ' . flxc_table( 'blocklist' ) . " SET chat_id = 0 WHERE chat_id IN ($in)" );
 		flxc_purge_memory_for_chats( $chunk, $conn_id );
 	}
