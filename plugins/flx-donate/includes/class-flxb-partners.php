@@ -426,12 +426,71 @@ final class FLXB_Partners {
 				'created_at' => flxb_now(),
 			)
 		);
-		return (int) $wpdb->insert_id;
+		$id = (int) $wpdb->insert_id;
+		if ( $id ) {
+			self::ledger_record(
+				$id,
+				array(
+					'partner_id' => $pid,
+					'direction'  => 'in' === ( $d['direction'] ?? '' ) ? 'in' : 'out',
+					'amount'     => $amt,
+					'currency'   => preg_match( '/^[A-Z]{3}$/', $cur ) ? $cur : flxb_default_currency(),
+					'paid_at'    => $day ? $day : wp_date( 'Y-m-d' ),
+					'note'       => (string) ( $d['note'] ?? '' ),
+					'account'    => absint( $d['account'] ?? 0 ),
+				)
+			);
+		}
+		return $id;
 	}
 
 	public static function delete_payment( $id ) {
 		global $wpdb;
 		$wpdb->delete( flxb_table( 'partner_payments' ), array( 'id' => (int) $id ) );
+		if ( function_exists( 'flxpay_void_move' ) ) {
+			flxpay_void_move( self::ledger_uniq( (int) $id ) );
+		}
+	}
+
+	/** Ledger key of a partner payment; the same id never writes twice. */
+	public static function ledger_uniq( $id ) {
+		return 'flxb-partner-payment-' . (int) $id;
+	}
+
+	/**
+	 * Writes a partner payment to the Flux Payment ledger (we paid = expense, they paid = income). The money goes
+	 * through `account` (a Flux Payment account id) or, when empty, the cash account of whoever entered it.
+	 * Does nothing when Flux Payment is not active; a ledger error never blocks the payment itself.
+	 * Past payments are moved by the Flux Migrate transfer, not here.
+	 */
+	private static function ledger_record( $id, array $p ) {
+		if ( ! function_exists( 'flxpay_record_move' ) || ! class_exists( 'FLXPAY_Accounts' ) ) {
+			return;
+		}
+		$acc = (int) $p['account'];
+		if ( ! $acc ) {
+			$uid = get_current_user_id();
+			$acc = (int) FLXPAY_Accounts::cash_of( $uid ? 'user' : 'site', $uid, $p['currency'] );
+		}
+		if ( ! $acc ) {
+			return;
+		}
+		$out = 'out' === $p['direction'];
+		flxpay_record_move(
+			array(
+				'uniq'         => self::ledger_uniq( $id ),
+				'kind'         => $out ? 'out' : 'in',
+				'from_account' => $out ? $acc : 0,
+				'to_account'   => $out ? 0 : $acc,
+				'amount'       => $p['amount'],
+				'date'         => $p['paid_at'],
+				'category'     => __( 'Kurum ödemesi', 'flx-payment' ) // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Flux Payment's own category.,
+				'party'        => (string) self::name( (int) $p['partner_id'] ),
+				'link_type'    => 'partner_payment',
+				'link_id'      => (int) $id,
+				'note'         => $p['note'],
+			)
+		);
 	}
 
 	/* ---------- Settlement ---------- */
