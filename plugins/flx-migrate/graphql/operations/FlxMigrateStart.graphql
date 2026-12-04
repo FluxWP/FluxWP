@@ -1,0 +1,13 @@
+mutation FlxMigrateStart($input: FlxMigrateStartInput!) {
+  flxMigrateStart(input: $input) {
+    run {
+      ...FlxMigrateRunFields
+      ...FlxMigrateLogFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

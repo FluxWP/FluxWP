@@ -2,18 +2,27 @@
 
 Switches a site established with old package names to FluxWP names. The name mapping is in `map.json` , there is no fixed name in the plugin code.
 
-## Usage
+## How it works
 
-1. Take a full backup (database + `wp-content/uploads` ).
-2. Install the new FluxWP plugins and theme, **do not activate**.
-3. Install and activate this plugin: **Tools › Flux Migrate**.
-4. **Scan**: shows how many records will be changed at each step without changing anything.
-5. **Transfer**: moves data. The active plugin list and theme also switch to new names.
-6. Enter the site key of the new update server in the FluxWP Panel › Settings (the address and key of the old server are deleted on transfer).
-7. Check the site, then select and delete old tables, folders, plugins and settings from the **Old remnants** section on the same screen.
-8. Delete old plugins, clear cache (LiteSpeed ​​› Purge All), delete this plugin.
+Flux Migrate is administrator-only (`manage_options`). A **transfer** is a job that moves data from one place to another in small batches (shared hosting stops PHP at about a minute and has no cron, so the open screen asks for the next batch). Nothing runs by itself: you start it by hand in **Tools › Flux Migrate**.
 
-WP-CLI: `wp flx-migrate scan` and `wp flx-migrate run` .
+- **Scan** counts what would move and changes nothing. No backup is taken.
+- **Start** takes a Flux Backup backup first (locked, never deleted automatically; a database backup, a full one for the old-name transfer), then moves the data. Without Flux Backup a real run cannot start.
+- A finished run keeps its log in **History**. **Roll back** restores the database from the backup taken before that run (files are not restored; use Flux Backup for those).
+- Every transfer is safe to run again: what is already in place is skipped, not written twice.
+- A transfer whose source or target plugin is not on the site is not listed.
+
+The screen is a React screen over Flux GraphQL (needs Flux GraphQL and Flux Backup). Plugins never migrate each other's data on their own; a transfer between plugins is added here as a job (`docs/flx-migrate/API.md`).
+
+## Old names → FluxWP names
+
+1. Install the new FluxWP plugins and theme, **do not activate**. Install and activate Flux GraphQL, Flux Backup and this plugin.
+2. **Tools › Flux Migrate**, *Old names → FluxWP names*: **Scan**, then **Start**. The active plugin list and theme also switch to new names.
+3. Enter the site key of the new update server in the FluxWP Panel › Settings (the address and key of the old server are deleted on transfer).
+4. Check the site, then select and delete old tables, folders, plugins and settings in the **Leftovers** tab.
+5. Delete old plugins, clear cache (LiteSpeed › Purge All), delete this plugin.
+
+WP-CLI (no automatic backup, take one first): `wp flx-migrate scan` and `wp flx-migrate run`.
 
 ## What does it carry
 

@@ -1,0 +1,10 @@
+query FlxMigrateLeftovers {
+  flxMigrateLeftovers {
+    id
+    group
+    groupLabel
+    label
+    detail
+    checked
+  }
+}

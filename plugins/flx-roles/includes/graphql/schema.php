@@ -48,6 +48,24 @@ function flxr_gql_src( $source, string $class ) {
  *
  * @return list<FLXR_Role>
  */
+/**
+ * A field of an activity row (flxr_activity_view()); null when missing or empty.
+ *
+ * @param mixed $r Row.
+ */
+function flxr_gql_row_field( $r, string $key ): mixed {
+	$v = is_array( $r ) ? ( $r[ $key ] ?? null ) : null;
+	return '' === $v ? null : $v;
+}
+
+/** Unix time → ISO 8601 UTC, null for 0. */
+function flxr_gql_time( int $t ): ?string {
+	return $t > 0 ? gmdate( 'Y-m-d\\TH:i:s\\Z', $t ) : null;
+}
+
+/**
+ * @return list<FLXR_Role>
+ */
 function flxr_gql_roles(): array {
 	flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
 	return FLXR_Roles_Service::roles();
@@ -255,6 +273,57 @@ flx_gql_type(
 				'type'        => 'Boolean!',
 				'description' => __( 'The signed-in user.', 'flx-roles' ),
 				'resolve'     => static fn( $m ): bool => flxr_gql_src( $m, FLXR_Member::class )->is_self,
+			),
+			'active'        => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'Account active; an inactive account keeps its data but has no access at all.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): bool => flxr_gql_src( $m, FLXR_Member::class )->active,
+			),
+			'inactiveSince' => array(
+				'type'        => 'String',
+				'description' => __( 'When the account was made inactive (ISO 8601, UTC); empty when active.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): ?string => flxr_gql_time( flxr_gql_src( $m, FLXR_Member::class )->inactive_since ),
+			),
+			'lastLogin'     => array(
+				'type'        => 'String',
+				'description' => __( 'Last sign-in (ISO 8601, UTC); empty when none was recorded.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): ?string => flxr_gql_time( flxr_gql_src( $m, FLXR_Member::class )->last_login ),
+			),
+			'lastSeen'      => array(
+				'type'        => 'String',
+				'description' => __( 'Last time the user used the site or the app (ISO 8601, UTC).', 'flx-roles' ),
+				'resolve'     => static fn( $m ): ?string => flxr_gql_time( flxr_gql_src( $m, FLXR_Member::class )->last_seen ),
+			),
+			'statusBlock'   => array(
+				'type'        => 'String',
+				'description' => __( 'Why you can\'t change this account\'s status; empty when you can.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$b = flxr_gql_src( $m, FLXR_Member::class )->status_block;
+					return '' === $b ? null : $b;
+				},
+			),
+			'panelAccess'   => array(
+				'type'        => 'FlxUserAccess!',
+				'description' => __( 'WordPress panel (wp-admin) access.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): FLXR_Access => flxr_gql_src( flxr_gql_src( $m, FLXR_Member::class )->panel, FLXR_Access::class ),
+			),
+			'appAccess'     => array(
+				'type'        => 'FlxUserAccess!',
+				'description' => __( 'FluxWP app access.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): FLXR_Access => flxr_gql_src( flxr_gql_src( $m, FLXR_Member::class )->app, FLXR_Access::class ),
+			),
+			'mustChangePassword' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'A temporary password is set; the user chooses a new one at the next sign-in.', 'flx-roles' ),
+				'resolve'     => static fn( $m ): bool => flxr_gql_src( $m, FLXR_Member::class )->must_change_password,
+			),
+			'accessBlock'   => array(
+				'type'        => 'String',
+				'description' => __( 'Why you can\'t change this account\'s access or password; empty when you can.', 'flx-roles' ),
+				'resolve'     => static function ( $m ): ?string {
+					$b = flxr_gql_src( $m, FLXR_Member::class )->access_block;
+					return '' === $b ? null : $b;
+				},
 			),
 		),
 	)
@@ -533,6 +602,10 @@ flx_gql_query(
 					'type'        => 'String',
 					'description' => __( 'ASC (default) or DESC.', 'flx-roles' ),
 				),
+				'status'  => array(
+					'type'        => 'String',
+					'description' => __( 'active or inactive accounts only; empty = both.', 'flx-roles' ),
+				),
 			)
 		),
 		'resolve'     => static function ( $root, array $args ): array {
@@ -543,7 +616,8 @@ flx_gql_query(
 			$role    = flx_gql_str( $args['role'] ?? '' );
 			$orderby = flx_gql_str( $args['orderby'] ?? 'name' );
 			$order   = flx_gql_str( $args['order'] ?? 'ASC' );
-			return flx_gql_paginate( $args, static fn( int $offset, int $limit ): array => FLXR_Roles_Service::people( $search, $org, $role, $offset, $limit, true, $orderby, $order ) );
+			$status  = flx_gql_str( $args['status'] ?? '' );
+			return flx_gql_paginate( $args, static fn( int $offset, int $limit ): array => FLXR_Roles_Service::people( $search, $org, $role, $offset, $limit, true, $orderby, $order, $status ) );
 		},
 	)
 );
@@ -974,6 +1048,244 @@ flx_gql_mutation(
 		'resolve'     => static function ( array $input ) {
 			$ids = array_map( 'flx_gql_int', is_array( $input['ids'] ?? null ) ? $input['ids'] : array() );
 			return FLXR_Roles_Service::set_users_role( array_values( $ids ), flx_gql_str( $input['role'] ?? '' ) );
+		},
+	)
+);
+
+flx_gql_query(
+	'flxUserInactiveCount',
+	array(
+		'type'        => 'Int!',
+		'description' => __( 'Number of inactive accounts on the site.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'list_users' ),
+		'resolve'     => static function (): int {
+			flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
+			return FLXR_Roles_Service::inactive_total();
+		},
+	)
+);
+
+flx_gql_type(
+	'FlxUserAccess',
+	array(
+		'description' => __( 'Panel or app access of a user: what the role gives and the per-user setting.', 'flx-roles' ),
+		'fields'      => array(
+			'default'   => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'What the user\'s role gives.', 'flx-roles' ),
+				'resolve'     => static fn( $a ): bool => flxr_gql_src( $a, FLXR_Access::class )->default,
+			),
+			'override'  => array(
+				'type'        => 'String!',
+				'description' => __( 'Per-user setting: on, off, or empty (as the role).', 'flx-roles' ),
+				'resolve'     => static fn( $a ): string => flxr_gql_src( $a, FLXR_Access::class )->override,
+			),
+			'effective' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'The result.', 'flx-roles' ),
+				'resolve'     => static fn( $a ): bool => flxr_gql_src( $a, FLXR_Access::class )->effective,
+			),
+			'fixed'     => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'Cannot be changed (an administrator always has the panel).', 'flx-roles' ),
+				'resolve'     => static fn( $a ): bool => flxr_gql_src( $a, FLXR_Access::class )->fixed,
+			),
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxUserActivity',
+	array(
+		'description' => __( 'One thing a user did (sign-in, content changed, user added …).', 'flx-roles' ),
+		'fields'      => array(
+			'id'         => array(
+				'type'        => 'Int!',
+				'description' => __( 'Row ID.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): int => flx_gql_int( flxr_gql_row_field( $r, 'id' ) ),
+			),
+			'at'         => array(
+				'type'        => 'String!',
+				'description' => __( 'When (ISO 8601, UTC).', 'flx-roles' ),
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'at' ) ),
+			),
+			'action'     => array(
+				'type'        => 'String!',
+				'description' => __( 'Action key (login, post_updated, user_deactivated …).', 'flx-roles' ),
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'action' ) ),
+			),
+			'label'      => array(
+				'type'        => 'String!',
+				'description' => __( 'What was done, in your language.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'label' ) ),
+			),
+			'title'      => array(
+				'type'        => 'String',
+				'description' => __( 'What it was done to (content title, user name, record number).', 'flx-roles' ),
+				'resolve'     => static fn( $r ): ?string => null === flxr_gql_row_field( $r, 'title' ) ? null : flx_gql_str( flxr_gql_row_field( $r, 'title' ) ),
+			),
+			'objectType' => array(
+				'type'        => 'String',
+				'description' => __( 'Kind of record: post, user, donation, contact, event …', 'flx-roles' ),
+				'resolve'     => static fn( $r ): ?string => null === flxr_gql_row_field( $r, 'objectType' ) ? null : flx_gql_str( flxr_gql_row_field( $r, 'objectType' ) ),
+			),
+			'objectId'   => array(
+				'type'        => 'Int',
+				'description' => __( 'Record ID.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): ?int => null === flxr_gql_row_field( $r, 'objectId' ) ? null : flx_gql_int( flxr_gql_row_field( $r, 'objectId' ) ),
+			),
+			'url'        => array(
+				'type'        => 'String',
+				'description' => __( 'Where the record opens; empty when it no longer exists.', 'flx-roles' ),
+				'resolve'     => static function ( $r ): ?string {
+					$u = flxr_gql_row_field( $r, 'url' );
+					return null === $u ? null : flx_gql_str( $u );
+				},
+			),
+			'source'     => array(
+				'type'        => 'String!',
+				'description' => __( 'Where it came from: web, app, api, whatsapp, cli, cron.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'source' ), 'web' ),
+			),
+			'ip'         => array(
+				'type'        => 'String',
+				'description' => __( 'IP address of the request.', 'flx-roles' ),
+				'resolve'     => static fn( $r ): ?string => null === flxr_gql_row_field( $r, 'ip' ) ? null : flx_gql_str( flxr_gql_row_field( $r, 'ip' ) ),
+			),
+		),
+	)
+);
+flx_gql_connection( 'FlxUserActivity', __( 'A page of a user\'s activity, newest first.', 'flx-roles' ) );
+
+flx_gql_query(
+	'flxUserActivity',
+	array(
+		'type'        => 'FlxUserActivityConnection!',
+		'description' => __( 'What a user did, newest first (Users screen › Activity).', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'list_users' ),
+		'args'        => flx_gql_connection_args(
+			array(
+				'userId' => array(
+					'type'        => 'Int!',
+					'description' => __( 'User ID.', 'flx-roles' ),
+				),
+			)
+		),
+		'resolve'     => static function ( $root, array $args ): array {
+			/** @var array<string,mixed> $args */
+			$uid = flx_gql_int( $args['userId'] ?? 0 );
+			return flx_gql_paginate( $args, static fn( int $offset, int $limit ): array => flxr_activity_rows( $uid, $offset, $limit ) );
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxUsersSetActive',
+	array(
+		'description' => __( 'Makes users active or inactive (Users screen). Inactive: every session ends and nothing can be used; data stays. Yourself and the last active administrator are skipped.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
+		'input'       => array(
+			'ids'    => array(
+				'type'        => '[Int!]!',
+				'description' => __( 'User IDs (at most 500).', 'flx-roles' ),
+			),
+			'active' => array(
+				'type'        => 'Boolean!',
+				'description' => __( 'true = active, false = inactive.', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'changed' => array(
+				'type'        => 'Int!',
+				'description' => __( 'Number of users changed.', 'flx-roles' ),
+			),
+			'skipped' => array(
+				'type'        => '[String!]!',
+				'description' => __( 'Names of the users left as they were.', 'flx-roles' ),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			$ids = array_map( 'flx_gql_int', is_array( $input['ids'] ?? null ) ? $input['ids'] : array() );
+			return FLXR_Roles_Service::set_users_active( array_values( $ids ), (bool) ( $input['active'] ?? false ) );
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxUsersSetAccess',
+	array(
+		'description' => __( 'Sets WordPress panel and app access of users (Users screen): on, off, or empty = as the role. Turning the app off ends app sessions.', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
+		'input'       => array(
+			'ids'   => array(
+				'type'        => '[Int!]!',
+				'description' => __( 'User IDs (at most 500).', 'flx-roles' ),
+			),
+			'panel' => array(
+				'type'        => 'String',
+				'description' => __( 'on, off or empty (as the role); null = unchanged.', 'flx-roles' ),
+			),
+			'app'   => array(
+				'type'        => 'String',
+				'description' => __( 'on, off or empty (as the role); null = unchanged.', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'changed' => array(
+				'type'        => 'Int!',
+				'description' => __( 'Number of users changed.', 'flx-roles' ),
+			),
+			'skipped' => array(
+				'type'        => '[String!]!',
+				'description' => __( 'Names of the users left as they were.', 'flx-roles' ),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			$ids   = array_map( 'flx_gql_int', is_array( $input['ids'] ?? null ) ? $input['ids'] : array() );
+			$panel = array_key_exists( 'panel', $input ) && null !== $input['panel'] ? flx_gql_str( $input['panel'] ) : null;
+			$app   = array_key_exists( 'app', $input ) && null !== $input['app'] ? flx_gql_str( $input['app'] ) : null;
+			return FLXR_Roles_Service::set_users_access( array_values( $ids ), $panel, $app );
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxUsersPassword',
+	array(
+		'description' => __( 'Password help (Users screen): sets a temporary password the user must change at the next sign-in and/or sends the sign-in details by WhatsApp or e-mail (with the temporary password, or a link to choose one).', 'flx-roles' ),
+		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
+		'input'       => array(
+			'ids'      => array(
+				'type'        => '[Int!]!',
+				'description' => __( 'User IDs (at most 200).', 'flx-roles' ),
+			),
+			'password' => array(
+				'type'        => 'String',
+				'description' => __( 'Temporary password (at least 4 characters); empty = keep the password and send a link to choose one.', 'flx-roles' ),
+			),
+			'send'     => array(
+				'type'        => 'String',
+				'description' => __( 'whatsapp, email or empty (do not send).', 'flx-roles' ),
+			),
+		),
+		'output'      => array(
+			'changed' => array(
+				'type'        => 'Int!',
+				'description' => __( 'Number of users done.', 'flx-roles' ),
+			),
+			'skipped' => array(
+				'type'        => '[String!]!',
+				'description' => __( 'Users that could not be done, with the reason.', 'flx-roles' ),
+			),
+		),
+		'resolve'     => static function ( array $input ) {
+			$ids  = array_map( 'flx_gql_int', is_array( $input['ids'] ?? null ) ? $input['ids'] : array() );
+			$pass = flx_gql_str( $input['password'] ?? '' );
+			$send = flx_gql_str( $input['send'] ?? '' );
+			if ( '' === $pass && '' === $send ) {
+				throw flx_gql_error( 'INVALID_INPUT', __( 'Enter a temporary password or choose how to send the sign-in details.', 'flx-roles' ) );
+			}
+			return FLXR_Roles_Service::users_password( array_values( $ids ), $pass, $send );
 		},
 	)
 );

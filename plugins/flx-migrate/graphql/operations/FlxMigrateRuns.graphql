@@ -1,0 +1,6 @@
+query FlxMigrateRuns {
+  flxMigrateRuns {
+    ...FlxMigrateRunFields
+    ...FlxMigrateLogFields
+  }
+}

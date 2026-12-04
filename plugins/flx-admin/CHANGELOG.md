@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.2
+- Başlangıç (pano) ekranı ortak sayfa genişliğinin dışında: sabit en fazla genişlik ve ortalama yok, pencerenin tamamını kullanır (widget'lar 4 sütuna kadar açılır). Diğer ekranlar aynı kalır (Ahmet).
+
 ## 1.19.1
 - Daralmış sol menü artık açık menünün aynısı, yalnız dar: gruplar, kartlar, kutucuklar ve simgeler açıkken nasıl duruyorsa öyle kalır, yazılar ve grup başlıkları gizlenir, kutucuklar kısalır (önceden daralınca menü başka bir düzene geçiyor, gruplar "…" simgesine iniyordu). Daralmış menü 64 px yerine 80 px; açık gruplarda öğelerin simgeleri görünür, alt menüler üstüne gelince yanda açılır. Üst kısım (logo, daralt düğmesi, arama) açıkken ve daralmışken aynı yükseklikte.
 - Daralmış menüde açık sayfa büyük kutu yerine simgenin çevresinde çift katmanlı halkayla gösterilir (koyu ince çizgi, dışında açık renk hale, simge vurgu renginde); hangi menüde olduğun belli. Kartlar 42 px'e inceldi, aktif öğenin menü duvarına bağlı ince bir çubuğu da var.

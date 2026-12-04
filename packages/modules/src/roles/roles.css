@@ -101,6 +101,7 @@
 .flxr-pbank legend{font-weight:600;padding:0 4px}
 .flxr-pbank .flxr-desc{margin:0 0 10px}
 .flxr-pprofile{margin-right:auto;text-decoration:none}
+.flxr-modal-actions a.flxr-btn{text-decoration:none}
 @media(max-width:600px){.flxr-prow2,.flxr-prow2.is-phone{grid-template-columns:minmax(0,1fr)}.flxr-prow{padding:10px 12px}.flxr-pmeta{display:none}}
 .flxr-pf .flx-ph{--flx-ph-h:36px;--flx-ph-radius:6px;--flx-ph-line:var(--flxr-bd);--flx-ph-bg:var(--flux-bg);--flx-ph-ink:var(--flux-text);gap:6px;font-size:14px}
 .flxr-pform .flxr-pf .flx-ph__cc{padding:0 10px;gap:6px;font-size:14px;border:1px solid var(--flxr-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text)}
@@ -199,3 +200,31 @@
 .flxr-vtxt code{font:inherit;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .flxr-vcopy{flex:none;border:1px solid var(--flxr-bd);background:var(--flux-surface2);color:var(--flux-text);border-radius:6px;font-size:12px;padding:4px 10px;cursor:pointer}
 .flxr-vcopy:hover{border-color:var(--flxr-ac)}
+/* 1.11.0: account status and activity */
+.flxr-utable tbody tr.is-inactive td{color:var(--flxr-mut)}
+.flxr-utable tbody tr.is-inactive .flxr-uwho strong{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--flxr-mut) 60%,transparent)}
+.flxr-bulk__sep{width:1px;align-self:stretch;background:var(--flxr-bd);margin:0 4px}
+.flxr-bulk .flxr-btn svg,.flxr-ustatus .flxr-btn svg{vertical-align:-2px}
+.flxr-ustatus{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--flxr-bd);border-radius:8px;background:var(--flxr-card)}
+.flxr-ustatus.is-off{border-color:color-mix(in srgb,var(--flux-danger) 40%,var(--flxr-bd));background:color-mix(in srgb,var(--flux-danger) 5%,var(--flxr-card))}
+.flxr-ustatus__info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px}
+.flxr-ustatus__info .flxr-badge{margin:0}
+.flxr-ustatus__why{font-size:12px;max-width:320px}
+/* User window: title, profile card and status stay; the details below scroll (1.11.0). */
+.modal:has(> .flxr-view){display:flex;flex-direction:column;overflow:hidden}
+.modal:has(> .flxr-view) > .modal-title{flex:none}
+.flxr-view{flex:1 1 auto;min-height:0}
+.flxr-view > .flxr-vhead,.flxr-view > .flxr-ustatus,.flxr-view > .flxr-modal-actions{flex:none}
+.flxr-vbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px}
+.flxr-view .flxr-ustatus{margin:0}
+/* Access section and password window (1.11.0). */
+.flxr-arow .flx-select,.flxr-arow select{flex:none;width:200px;max-width:45%}
+.flxr-vtxt .flxr-aon{color:var(--flux-success,#15803d)}
+.flxr-vtxt .flxr-aoff{color:var(--flxr-mut)}
+.flxr-vtxt .flxr-ahint,.flxr-access>.flxr-ahint{font-size:12px;font-weight:400}
+.flxr-access>.flxr-ahint{margin:0 0 8px}
+.flxr-pwform{min-width:min(420px,100%)}
+.flxr-pwmode{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;border:0}
+.flxr-pwmode label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.flxr-pwform small{font-size:12px}
+@media (max-width:600px){.flxr-arow{flex-wrap:wrap}.flxr-arow .flx-select,.flxr-arow select{width:100%;max-width:none}}

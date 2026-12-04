@@ -1,0 +1,29 @@
+query FlxMigrateOverview {
+  flxMigrateOverview {
+    backupProblem
+    leftovers
+    legacyDone {
+      iso
+      timestamp
+      label
+    }
+    active {
+      ...FlxMigrateRunFields
+    }
+    jobs {
+      id
+      title
+      description
+      group
+      blocked
+      backupType
+      pending
+      last {
+        ...FlxMigrateRunFields
+      }
+      lastReal {
+        ...FlxMigrateRunFields
+      }
+    }
+  }
+}

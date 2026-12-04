@@ -1,0 +1,13 @@
+mutation FlxMigrateRollback($input: FlxMigrateRollbackInput!) {
+  flxMigrateRollback(input: $input) {
+    run {
+      ...FlxMigrateRunFields
+      ...FlxMigrateLogFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

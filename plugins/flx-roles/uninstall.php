@@ -1,6 +1,7 @@
 <?php
 /**
  * Kaldırma: roller silinir (kişiler varsayılan role geçer), ayarlar, referans kodları ve telefonlar silinir.
+ * 1.10.0: etkinlik tablosu ve hesap durumu da silinir (pasif hesaplar yeniden açılır).
  * Siparişlerdeki _flx_ref_user kaydı bağış geçmişi olduğu için silinmez.
  */
 
@@ -26,3 +27,12 @@ delete_option( 'flxr_custom_roles' );
 delete_metadata( 'user', 0, 'flx_phone', '', true );
 delete_metadata( 'user', 0, 'flx_phone_key', '', true );
 delete_metadata( 'user', 0, 'flxr_ref_code', '', true );
+delete_metadata( 'user', 0, 'flx_inactive', '', true );
+delete_metadata( 'user', 0, 'flx_inactive_by', '', true );
+delete_metadata( 'user', 0, 'flx_last_login', '', true );
+delete_metadata( 'user', 0, 'flx_last_seen', '', true );
+delete_metadata( 'user', 0, 'flx_panel_access', '', true );
+delete_metadata( 'user', 0, 'flx_app_access', '', true );
+delete_metadata( 'user', 0, 'flx_pw_change', '', true );
+global $wpdb;
+$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'flx_activity' ); // phpcs:ignore WordPress.DB

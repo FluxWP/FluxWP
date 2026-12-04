@@ -104,6 +104,24 @@ Asistan için kurallar:
 - Araç açmadan önce her seferinde `flxr_phone_can()` ile yetki kontrolü (rol sonradan değişebilir); `is_admin` her şeye izinli.
 - `flxb_create_ref` ile açılan bağışta `ref_user_id` = numaranın kullanıcısı; ödeme linki bağışçıya gider, ödeme/iptal haberi `flxb_ref_notify` olan referansa.
 
+## Panel, uygulama erişimi ve geçici şifre (1.11.0)
+
+- Yetkiler: `flx_panel_access` (wp-admin), `flx_app_access` (Flux App). Kişiye özel: user meta `flx_panel_access` / `flx_app_access` = `on` | `off` (yoksa rol). `flxr_panel_allowed( $user )`, `flxr_app_allowed( $user )`, `flxr_access_state( $user, 'panel'|'app' )`, `flxr_set_access( $id, 'panel'|'app', 'on'|'off'|'' )`.
+- FluxWP rolü olmayan kullanıcı (müşteri) kişiye özel ayar yoksa etkilenmez; administrator panele her zaman girer. Uygulamanın açtığı web görünümü (oturumda `flxapp`) panel sayılmaz.
+- Geçici şifre: `flxr_set_temp_password( $id, $pw )` (meta `flx_pw_change`), `flxr_must_change_password( $id )`; ekran `wp-login.php?action=flxr_password` (Flux Speed özel giriş adresinde de açık). Giriş bilgisi: `flxr_send_login( $id, 'whatsapp'|'email', $pw = '' )`.
+- Eylemler: `flx_user_access_changed( $id, $which, $value, $by )`, `flx_user_password_set( $id, $by )`, `flx_user_login_sent( $id, $via, $with_password, $by )`, `flx_user_password_changed( $id )`. Filtre: `flxr_account_url`.
+
+## Hesap durumu ve etkinlik kaydı (1.11.0)
+
+Pasif hesap silinmez; hiçbir erişimi olmaz (giriş, oturum, REST/GraphQL, uygulama parolası, Flux App belirteci, yetkiler, WhatsApp asistanı).
+
+- `flxr_user_active( $id ): bool`, `flxr_set_user_active( $id, bool $active ): true|WP_Error` (kendi hesabı ve son aktif yönetici reddedilir), `flxr_user_inactive_since( $id )`, `flxr_user_last_login( $id )`, `flxr_user_last_seen( $id )` (Unix zamanı).
+- Meta: `flx_inactive` (pasif yapıldığı zaman; yoksa aktif), `flx_inactive_by`, `flx_last_login`, `flx_last_seen`.
+- Eylemler: `flx_user_status_changed( $id, $active, $by )`, `flx_user_access_ended( $id )` (pasif yapılınca; kendi belirteç/oturumunu tutan paket burada kapatır).
+- `get_users()` rol ya da yetkiyle süzülünce pasifler listeye gelmez; hepsi için `'flxr_any_status' => true`.
+- `flxr_user_by_phone( $raw )` pasif hesabı döndürmez (asistan müşteri sayar); numara benzersizliği için `flxr_user_by_phone( $raw, true )`.
+- Etkinlik: `do_action( 'flx_activity', 'anahtar', array( 'object_type' => 'donation', 'object_id' => 12, 'title' => '#12', 'user_id' => 3, 'source' => 'whatsapp' ) )`. `user_id` verilmezse giriş yapmış kullanıcı; kimse yoksa yazılmaz. Etiket: `flxr_activity_label` ( $label, $action ), bağlantı: `flxr_activity_url` ( $url, $row ), saklama: `flxr_activity_days` (365).
+
 ## Diğer filtreler
 
 - `flxr_catalog` — Roller sayfasına grup/yetki eklemek: `array( 'grup' => array( 'label', 'plugin', 'active', 'caps' => array( 'cap' => array( 'label', 'new' => true ) ) ) )`.
