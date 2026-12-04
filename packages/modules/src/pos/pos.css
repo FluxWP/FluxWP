@@ -401,7 +401,7 @@
 }
 
 /* Payments › Accounts */
-.flxpos-filters.flxpay-filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.flxpos-filters.flxpay-filters { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); align-items: center; }
 .flxpay-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .flxpay-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--pos-muted); }
 .flxpos-app .flxpos-table code.flxpay-iban { white-space: nowrap; letter-spacing: .02em; }
@@ -433,4 +433,31 @@
 @container pos (max-width: 900px) {
   .flxpos-filters.flxpay-move-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flxpay-move-filters .flxpos-search { grid-column: 1 / -1; }
+}
+
+/* Accounts grouped; Matching cards. */
+.flxpos-app .flxpos-table tr.flxpay-group th { padding: 10px 12px; background: var(--pos-soft, rgba(127, 127, 127, .08)); font-size: 13px; text-align: start; }
+.flxpay-matches { display: grid; gap: 12px; }
+.flxpay-match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--pos-line);
+  border-radius: var(--flux-radius-lg, 12px);
+  background: var(--pos-surface);
+}
+.flxpay-match__side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.flxpay-match__mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.flxpay-score { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--pos-line); font-weight: 600; color: var(--pos-muted); }
+.flxpay-score.is-mid { border-color: var(--flux-warning, #b45309); color: var(--flux-warning, #b45309); }
+.flxpay-score.is-high { border-color: var(--flux-success, #15803d); color: var(--flux-success, #15803d); }
+.flxpay-match__why { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.flxpay-match__why li { padding: 2px 8px; border-radius: 999px; background: var(--pos-soft, rgba(127, 127, 127, .08)); font-size: 12px; color: var(--pos-muted); }
+.flxpay-match__foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flxpay-match__foot .flxpos-actions { margin-inline-start: auto; }
+@media (max-width: 640px) {
+  .flxpos-filters.flxpay-filters { grid-template-columns: minmax(0, 1fr); }
+  .flxpay-match { grid-template-columns: minmax(0, 1fr); }
+  .flxpay-match__mid { flex-direction: row; justify-content: flex-start; }
 }
