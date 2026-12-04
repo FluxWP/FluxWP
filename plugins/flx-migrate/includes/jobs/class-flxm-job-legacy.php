@@ -49,7 +49,7 @@ final class FLXM_Job_Legacy extends FLXM_Job {
 		}
 		$r     = flx_migrate_migrator( $dry )->run( (string) $steps[ $i ], $pos );
 		$notes = array();
-		foreach ( (array) ( $r['notes'] ?? array() ) as $n ) {
+		foreach ( $r['notes'] as $n ) {
 			$notes[] = (string) $n;
 		}
 		$label = Flx_Migrate_Migrator::steps()[ $steps[ $i ] ];
@@ -60,7 +60,7 @@ final class FLXM_Job_Legacy extends FLXM_Job {
 			$pos = (int) $r['cursor'];
 		}
 		$out = array(
-			'changed' => (int) ( $r['changed'] ?? 0 ),
+			'changed' => $r['changed'],
 			'skipped' => 0,
 			'cursor'  => array( 'i' => $i, 'pos' => $pos, 'label' => isset( $steps[ $i ] ) ? (string) Flx_Migrate_Migrator::steps()[ $steps[ $i ] ] : '' ),
 			'done'    => $i >= count( $steps ),

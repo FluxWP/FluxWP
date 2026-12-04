@@ -171,6 +171,6 @@ final class FLXM_Service {
 		foreach ( $res[1] as $f ) {
 			$failed[] = $f;
 		}
-		return array( 'deleted' => is_numeric( $res[0] ) ? (int) $res[0] : 0, 'failed' => $failed );
+		return array( 'deleted' => $res[0], 'failed' => $failed );
 	}
 }
