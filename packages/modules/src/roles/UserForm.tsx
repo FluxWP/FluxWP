@@ -9,7 +9,7 @@ import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRoleOrgCreate, FlxRolePersonSave, FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
 import type { FlxUserRowFragment } from '@fluxwp/graphql/types';
 import { useTranslation } from 'react-i18next';
-import { Check, Modal, PhoneField, Select, Tabs, readPhone, type SelectOption } from '@fluxwp/ui';
+import { Avatar, Check, Modal, PhoneField, Select, Tabs, readPhone, type SelectOption } from '@fluxwp/ui';
 import type { Translate } from './i18n';
 import { UserActivity, UserStatusLine } from './UserStatus';
 
@@ -37,22 +37,71 @@ export function UserForm(p: FormProps) {
   return <UserEdit {...p} onCancel={p.user ? () => setEditing(false) : p.onClose} />;
 }
 
+const ICON = {
+  mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',
+  building: 'M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2',
+  bank: 'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18',
+  holder: 'M3 7h18v12H3zM3 11h18M7 15h4',
+} as const;
+
+function Ico({ d }: { d: string }) {
+  return (
+    <svg className="flxr-vico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+function CopyBtn({ t, text }: { t: Translate; text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="flxr-vcopy"
+      title={t('Copy')}
+      aria-label={t('Copy')}
+      onClick={() =>
+        void navigator.clipboard?.writeText(text).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1500);
+        })
+      }
+    >
+      {done ? t('Copied') : t('Copy')}
+    </button>
+  );
+}
+
 function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { user: UserRow; onEdit: () => void }) {
   const { i18n } = useTranslation();
   const [tab, setTab] = useState<'info' | 'activity'>('info');
   const role = roles.find((r) => r.key === user.wpRole);
-  const dash = <span className="flxr-muted">—</span>;
   const staff = !!role?.flux || !!user.org || !!user.iban;
-  const rows: [string, ReactNode][] = [
-    [t('E-mail'), user.email ? <a href={'mailto:' + user.email}>{user.email}</a> : dash],
-    [t('Username'), user.login || dash],
-    [t('WhatsApp number'), user.phone ? <a href={'https://wa.me/' + (user.phone.e164 ?? '').replace(/\D+/g, '')} target="_blank" rel="noreferrer">{user.phone.display || user.phone.e164}</a> : dash],
-    [t('Role'), user.roleNames.join(', ') || t('No role')],
-  ];
-  if (staff) rows.push([t('Organization'), user.org?.name || dash], ['IBAN', user.iban || dash], [t('Account holder'), user.ibanHolder || dash]);
+  const phoneText = user.phone ? user.phone.display || user.phone.e164 || '' : '';
+  const Row = ({ icon, label, children, copy }: { icon: keyof typeof ICON; label: string; children: ReactNode; copy?: string }) => (
+    <div className="flxr-vrow">
+      <Ico d={ICON[icon]} />
+      <div className="flxr-vtxt">
+        <small>{label}</small>
+        <span>{children || <span className="flxr-muted">—</span>}</span>
+      </div>
+      {copy ? <CopyBtn t={t} text={copy} /> : null}
+    </div>
+  );
   return (
     <Modal title={user.name} onClose={onClose} wide>
-      <div className="flxr-pform">
+      <div className="flxr-pform flxr-view">
+        <header className="flxr-vhead">
+          <Avatar name={user.name} size={64} />
+          <div>
+            <h3>{user.name}</h3>
+            <p>@{user.login}</p>
+            <span className="flxr-badge is-role">{user.roleNames.join(', ') || t('No role')}</span>
+            {user.isSelf && <span className="flxr-badge">{t('You')}</span>}
+          </div>
+        </header>
         <UserStatusLine t={t} lang={i18n.language} user={user} onNotice={onNotice} onDone={onClose} />
         <Tabs<'info' | 'activity'>
           size="seg"
@@ -68,14 +117,38 @@ function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { u
         {tab === 'activity' ? (
           <UserActivity t={t} lang={i18n.language} userId={user.databaseId} />
         ) : (
-          <dl className="flxr-pview">
-            {rows.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <>
+        <section className="flxr-vgroup">
+          <h4>{t('Contact')}</h4>
+          <Row icon="mail" label={t('E-mail')} copy={user.email || undefined}>
+            {user.email ? <a href={'mailto:' + user.email}>{user.email}</a> : null}
+          </Row>
+          <Row icon="phone" label={t('WhatsApp number')} copy={phoneText || undefined}>
+            {user.phone ? (
+              <a href={'https://wa.me/' + (user.phone.e164 ?? '').replace(/\D+/g, '')} target="_blank" rel="noreferrer">
+                {phoneText}
+              </a>
+            ) : null}
+          </Row>
+          <Row icon="user" label={t('Username')}>
+            {user.login}
+          </Row>
+        </section>
+        {staff && (
+          <section className="flxr-vgroup">
+            <h4>{t('Organization and payment')}</h4>
+            <Row icon="building" label={t('Organization')}>
+              {user.org?.name}
+            </Row>
+            <Row icon="bank" label="IBAN" copy={user.iban || undefined}>
+              {user.iban ? <code>{user.iban}</code> : null}
+            </Row>
+            <Row icon="holder" label={t('Account holder')}>
+              {user.ibanHolder}
+            </Row>
+          </section>
+            )}
+          </>
         )}
         <div className="flxr-modal-actions">
           <a className="flxr-btn flxr-pprofile" href={user.editUrl}>
