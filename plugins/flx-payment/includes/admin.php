@@ -21,6 +21,7 @@ final class FLXPOS_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_head', array( __CLASS__, 'menu_logo' ) );
+		add_filter( 'submenu_file', array( __CLASS__, 'submenu_file' ) );
 		add_action( 'admin_init', array( __CLASS__, 'old_address' ), 2 );
 	}
 
@@ -52,8 +53,11 @@ final class FLXPOS_Admin {
 
 	public static function menu() {
 		$cap = self::cap();
-		add_menu_page( __( 'Ödemeler', 'flx-payment' ), __( 'Ödemeler', 'flx-payment' ), $cap, self::SLUG, array( __CLASS__, 'render' ), 'none', 56 );
-		add_submenu_page( self::SLUG, __( 'Hesaplar', 'flx-payment' ), __( 'Hesaplar', 'flx-payment' ), $cap, self::SLUG, array( __CLASS__, 'render' ) );
+		add_menu_page( __( 'Ödemeler', 'flx-payment' ), __( 'Ödemeler', 'flx-payment' ), $cap, self::SLUG, array( __CLASS__, 'render' ), 'none', 27.5 ); // Right under Donations.
+		/* Every tab is also a submenu item, so it opens straight from the side menu. */
+		foreach ( self::tab_list() as $k => $label ) {
+			add_submenu_page( self::SLUG, $label, $label, $cap, 'accounts' === $k ? self::SLUG : self::SLUG . '&tab=' . $k, array( __CLASS__, 'render' ) );
+		}
 		if ( function_exists( 'flx_admin_screen' ) ) {
 			flx_admin_screen(
 				self::SLUG,
@@ -70,6 +74,38 @@ final class FLXPOS_Admin {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Ekranın sekmeleri (sol menüdeki alt öğeler); POS sekmeleri yalnız WooCommerce yetkisiyle.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function tab_list() {
+		$tabs = array(
+			'accounts' => __( 'Hesaplar', 'flx-payment' ),
+			'moves'    => __( 'Hareketler', 'flx-payment' ),
+			'match'    => __( 'Eşleştirme', 'flx-payment' ),
+			'receipts' => __( 'Dekontlar', 'flx-payment' ),
+		);
+		if ( self::can_pos() ) {
+			$tabs += array(
+				'methods'  => __( 'Ödeme yöntemleri', 'flx-payment' ),
+				'pos'      => __( 'POS hesapları', 'flx-payment' ),
+				'txns'     => __( 'İşlemler', 'flx-payment' ),
+				'settings' => __( 'Ayarlar', 'flx-payment' ),
+			);
+		}
+		return $tabs;
+	}
+
+	/** Alt menüde açık sekme seçili görünsün. */
+	public static function submenu_file( $file ) {
+		if ( isset( $_GET['page'] ) && self::SLUG === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			return '' === $tab || 'accounts' === $tab || ! isset( self::tab_list()[ $tab ] ) ? self::SLUG : self::SLUG . '&tab=' . $tab;
+		}
+		return $file;
 	}
 
 	/** İlk sorgular: açılan sekmenin verisi. */

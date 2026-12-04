@@ -83,7 +83,7 @@ function flxpay_fold( $s ) {
 
 final class FLXPAY_Ledger {
 
-	const DB_VERSION = '1.2.0';
+	const DB_VERSION = '1.3.0';
 	const DB_OPTION  = 'flxpay_db';
 	const CAP_VIEW   = 'flx_ledger_view';
 	const CAP_MANAGE = 'flx_ledger_manage';
@@ -117,6 +117,7 @@ final class FLXPAY_Ledger {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( FLXPAY_Accounts::schema( $wpdb->get_charset_collate() ) );
+		dbDelta( FLXPAY_Accounts::owners_schema( $wpdb->get_charset_collate() ) );
 		dbDelta( FLXPAY_Moves::schema( $wpdb->get_charset_collate() ) );
 		dbDelta( FLXPAY_Receipts::schema( $wpdb->get_charset_collate() ) );
 		dbDelta( FLXPAY_Match::schema( $wpdb->get_charset_collate() ) );

@@ -258,5 +258,23 @@ foreach ( array( $id, $sid ) as $x ) {
 	flxt_same( array(), $r['data']['flxPaymentAccountDelete']['errors'] ?? null, 'ledger delete: account ' . $x . ' removed' );
 }
 
+// Shared IBAN: one account, more than one owner.
+$u1   = (int) wp_insert_user( array( 'user_login' => 'flxpay_co1', 'user_pass' => wp_generate_password(), 'display_name' => 'Ortak Bir', 'role' => 'subscriber' ) );
+$u2   = (int) wp_insert_user( array( 'user_login' => 'flxpay_co2', 'user_pass' => wp_generate_password(), 'display_name' => 'Ortak Iki', 'role' => 'subscriber' ) );
+$co   = 'TR550001200945219876543210';
+update_user_meta( $u1, 'flx_iban', $co );
+update_user_meta( $u2, 'flx_iban', $co );
+$coa  = FLXPAY_Accounts::by_iban( $co );
+flxt_ok( is_array( $coa ) && $u1 === (int) $coa['owner_id'], 'co-owner: the first user owns the account' );
+flxt_same( array( $u1, $u2 ), FLXPAY_Accounts::user_owners( (array) $coa ), 'co-owner: the second user co-owns the same account' );
+flxt_ok( str_contains( FLXPAY_Accounts::owner_name( (array) $coa ), 'Ortak Iki' ), 'co-owner: owner name lists both' );
+flxt_ok( isset( FLXPAY_Accounts::all( array( 'owner_type' => 'user', 'owner_id' => $u2 ) )[ (int) $coa['id'] ] ), 'co-owner: listed among the second user\'s accounts' );
+flxt_same( array( $u1, $u2 ), FLXPAY_Match::staffs_of( array( 'party_iban' => $co ) ), 'co-owner: money from the shared IBAN counts for both staff' );
+update_user_meta( $u2, 'flx_iban', '' );
+flxt_same( array( $u1 ), FLXPAY_Accounts::user_owners( (array) $coa ), 'co-owner: clearing the IBAN drops the co-ownership' );
+FLXPAY_Accounts::delete( (int) $coa['id'] );
+wp_delete_user( $u1 );
+wp_delete_user( $u2 );
+
 wp_delete_user( $sub );
 flxt_done();
