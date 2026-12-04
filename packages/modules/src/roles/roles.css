@@ -161,6 +161,26 @@
 
 .flxr-pf input:disabled{opacity:.7;cursor:not-allowed}
 .flxr-pf .flxr-desc{margin:0}
+@media(max-width:600px){.flxr-pview{grid-template-columns:minmax(0,1fr)}}
+
+/* Users in Excel (1.10.0): import window */
+.flxr-imp{min-width:min(920px,100%)}
+.flxr-imp__file{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flxr-imp__file label.flxr-btn{cursor:pointer}
+.flxr-imp__name{overflow-wrap:anywhere}
+.flxr-imp__opts{display:flex;flex-direction:column;gap:10px}
+.flxr-imp__opt{display:flex;flex-direction:column;gap:4px;max-width:360px}
+.flxr-imp__counts{display:flex;flex-wrap:wrap;gap:8px}
+.flxr-imp__chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--flxr-bd);border-radius:99px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;cursor:pointer}
+.flxr-imp__chip.is-on{border-color:var(--flxr-ac);box-shadow:0 0 0 1px var(--flxr-ac)}
+.flxr-imp__chip.is-new strong,.flxr-imp__st.is-new{color:var(--flux-success)}
+.flxr-imp__chip.is-error strong,.flxr-imp__st.is-error,.flxr-imp__err{color:var(--flux-danger)}
+.flxr-imp__st{font-weight:600;white-space:nowrap}
+.flxr-imp__note{margin:0;padding:8px 12px;border-radius:6px;background:color-mix(in srgb,var(--flux-warning) 12%,transparent)}
+.flxr-imp__list{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--flxr-bd);border-radius:8px}
+.flxr-imp__list .flxr-utable{margin:0}
+.flxr-imp__list tr.is-error{background:color-mix(in srgb,var(--flux-danger) 6%,transparent)}
+.flxr-imp__fail{margin:0;padding-left:18px;max-height:200px;overflow:auto}
 .flxr-view{gap:16px;min-width:min(520px,100%)}
 .flxr-vhead{display:flex;align-items:center;gap:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--flxr-ac) 14%,var(--flux-surface2)),var(--flux-surface2));border:1px solid var(--flxr-bd)}
 .flxr-vhead .avatar{flex:none;box-shadow:0 0 0 3px var(--flux-surface),0 2px 8px rgba(0,0,0,.15)}
