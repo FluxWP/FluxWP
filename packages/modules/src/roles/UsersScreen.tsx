@@ -12,6 +12,7 @@ import { Avatar, Check, Empty, Icon, ListBar, ListPages, Loading, Screen, Select
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 import { UserForm, type Notice, type RoleChoice, type UserRow } from './UserForm';
+import { UsersImport, useUsersDownload } from './UsersImport';
 import './roles.css';
 
 type Col = 'login' | 'email' | 'phone' | 'role' | 'org' | 'iban' | 'registered' | 'referral';
@@ -67,6 +68,7 @@ function Users() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkRole, setBulkRole] = useState('');
   const [open, setOpen] = useState<UserRow | 'new' | null>(start.isNew ? 'new' : null);
+  const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(start.update === 'del' ? { kind: 'success', text: t('User deleted.') } : null);
 
   useEffect(() => {
@@ -105,6 +107,7 @@ function Users() {
     onError: (e) => setNotice({ kind: 'error', text: e.message || t('The action could not be completed.') }),
   });
 
+  const xl = useUsersDownload(t, setNotice);
   const d = q.data;
   const roles: RoleChoice[] = useMemo(() => (d?.flxUserRoles ?? []).map((r) => ({ key: r.key, label: r.label, count: r.count, flux: r.flux, assignable: r.assignable })), [d?.flxUserRoles]);
   const orgs = d?.flxRoleOrgs ?? null;
@@ -162,9 +165,17 @@ function Users() {
       title={t('Users')}
       subtitle={t('Everyone with an account on the site. Choose the columns you need; a row opens the user.')}
       actions={
-        <button type="button" className="flxr-btn is-primary" onClick={() => setOpen('new')}>
-          + {t('Add user')}
-        </button>
+        <>
+          <button type="button" className="flxr-btn" disabled={xl.busy} onClick={() => void xl.download({ search, role, org, orderby: sort.by, order: sort.dir })}>
+            {t('Download users')}
+          </button>
+          <button type="button" className="flxr-btn" onClick={() => setImporting(true)}>
+            {t('Import users')}
+          </button>
+          <button type="button" className="flxr-btn is-primary" onClick={() => setOpen('new')}>
+            + {t('Add user')}
+          </button>
+        </>
       }
       notice={
         notice && (
@@ -289,6 +300,7 @@ function Users() {
         />
       )}
 
+      {importing && <UsersImport t={t} roles={roles} onClose={() => setImporting(false)} onNotice={setNotice} />}
       {open && <UserForm t={t} user={open === 'new' ? null : open} roles={roles} orgs={orgs} defaultRole={defaultRole} onClose={() => setOpen(null)} onNotice={setNotice} />}
     </Screen>
   );

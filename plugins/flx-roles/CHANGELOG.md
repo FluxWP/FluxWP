@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 1.10.0
+- **Kullanıcılar Excel ile** (Ahmet): Kullanıcılar ekranında **Kişileri indir** (listedeki süzgeçlerle, Excel .xlsx), **Toplu aktar** ve penceredeki **Şablon indir**. İndirilen dosya aktarmanın okuduğu sütunlarla aynıdır (ID, Ad, Soyad, E-posta, WhatsApp numarası, Kullanıcı adı, Rol, Kurum, IBAN, Hesap sahibi); indirip düzenleyip geri yüklemek o kullanıcıları günceller. Şablonda Yardım sayfası var (kurallar, verebileceğiniz roller, sitedeki kurumlar). CSV de yüklenir.
+- **Önce önizleme, sonra yazma**: dosya okunur, her satır yeni / güncelle / değişmeyen / çakışma olarak sınıflanır; hiçbir şey yazılmaz. Sonuç sayılarına basınca satırlar süzülür. Çakışan satırlar dışarıda kalır, kalanlar küçük adımlarla (40'ar) yazılır; bitince eklenen ve güncellenen sayısı ile kaydedilemeyen satırlar listelenir.
+- **Eşleştirme**: var olan kullanıcı sırayla ID, e-posta, WhatsApp numarası, kullanıcı adıyla bulunur. Başka kullanıcıya ait e-posta, numara ya da IBAN, dosyada aynı kişinin iki kez geçmesi çakışmadır. Var olan kullanıcının boş hücrelerine dokunulmaz.
+- **Kurum adı** büyük/küçük harf ve Türkçe harf farkı gözetmeden eşleşir (`YEŞİL derneği` = `yesil Derneği`); sitede yoksa eklenir (kurum veren paket varsa). **Numara** ülke kodu yoksa sitenin dilindeki ülkenin koduyla tamamlanır. Rolü boş yeni kullanıcılar pencerede seçilen rolü alır; isteğe bağlı parola belirleme e-postası.
+- **IBAN tek kullanıcıya ait olabilir**: Kullanıcı penceresinde de aynı IBAN başka kullanıcıdaysa kaydedilmez.
+- REST: `flx-roles/v1/users/export`, `users/template`, `users/import/preview`, `users/import/apply`.
+
 ## 1.9.3
 - **Kullanıcı penceresi önce bilgi görünümüyle açılır** (Ahmet): satıra basınca form yerine e-posta, kullanıcı adı, WhatsApp, rol, kurum ve IBAN salt okunur görünür; **Düzenle** forma geçirir, **Vazgeç** görünüme döndürür. "Kullanıcı ekle" doğrudan formda açılır.
 - Yönetici ya da kendi hesabınızın rol alanı artık soluk (kapalı) görünür ve altında nedeni yazar; önceden normal alan gibi görünüp basınca açılmıyordu.
