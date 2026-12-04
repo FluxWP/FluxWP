@@ -138,9 +138,7 @@ type FlxRoleMember {
   iban: String
   """Account holder of the own IBAN."""
   ibanHolder: String
-  """
-  When the account was made inactive (ISO 8601, UTC); empty when active.
-  """
+  """When the account was made inactive (ISO 8601, UTC); empty when active."""
   inactiveSince: String
   """The signed-in user."""
   isSelf: Boolean!
@@ -168,7 +166,9 @@ type FlxRoleMember {
   roleLabel: String
   """Names of every WordPress role the user has."""
   roleNames: [String!]!
-  """Why you can&#039;t change this account&#039;s status; empty when you can."""
+  """
+  Why you can&#039;t change this account&#039;s status; empty when you can.
+  """
   statusBlock: String
   """
   Main WordPress role key: the FluxWP role, else the first role; empty without one.
