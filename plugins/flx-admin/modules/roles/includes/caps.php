@@ -231,7 +231,7 @@ function flxr_default_caps( $role ) {
 		return array_merge( $staff, array( FLXR_PANEL_CAP, 'flxs_dashboard', 'flxb_dashboard', 'flx_reports_view', 'flx_reports_manage' ) );
 	}
 	if ( FLXR_ROLE_LEAD === $role ) {
-		return array_merge( $staff, array( 'flxb_track', 'flxb_dashboard', 'flxc_staff_org_data', 'flx_reports_view' ) );
+		return array_merge( $staff, array( 'flxb_track', 'flxb_dashboard', 'flxc_use', 'flxc_staff_org_data', 'flx_reports_view' ) );
 	}
 	if ( FLXR_ROLE_ACCOUNT === $role ) {
 		return array_merge( $staff, array( 'flxb_dashboard', 'flx_bagis_view', 'flxc_staff_org_data', 'flx_reports_view' ) );
@@ -335,6 +335,13 @@ function flxr_install() {
 			if ( in_array( $rk, array( FLXR_ROLE_ADMIN, FLXR_ROLE_MANAGER ), true ) || ! in_array( $rk, $builtin, true ) ) {
 				$role->add_cap( FLXR_PANEL_CAP );
 			}
+		}
+	}
+	// Flux Admin 1.20.2: the Activity Lead uses the Call Center by default (Ahmet); added once, a later panel change is kept.
+	if ( $prev && $prev < 9 ) {
+		$lead = get_role( FLXR_ROLE_LEAD );
+		if ( $lead ) {
+			$lead->add_cap( 'flxc_use' );
 		}
 	}
 	$admin = get_role( 'administrator' );
