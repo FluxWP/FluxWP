@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2.65.0
+- **Kullanıcılar › Kurumlar** (Ahmet): sol menüde Kullanıcılar altında, Roller'in yanında yeni sayfa. Bağış getiren kurumlar ve uygulama yerleri tek listede; Tümü / Kurumlar / Uygulama yerleri sekmeleri (sayılarıyla), ad, grup ya da kişiyle arama. Sütunlar: tür, personel sayısı, Mesul, Muhasebe, anlaşma, durum. Veri Bağışlar › İş ortakları ile aynı (yeni veri modeli yok); "Yeni kurum" bağış getiren kurum olarak açılır.
+- **Kurum kartı**: satıra basınca açılan pencerede kurum bilgileri, tarihli anlaşmalar, ödemeler ve yeni **Personeller** bölümü: kurumu bu olan kullanıcılar (rol, WhatsApp, e-posta, IBAN'ın son 4 hanesi; Mesul ve Muhasebe işaretli), ada basınca Kullanıcılar ekranında açılır. Üstte kısa özet: bu ay ve son 12 ayda getirdiği / gönderilen kayıt sayısı ve tutarı. "Mutabakat" düğmesi kurumun mutabakatını açar.
+- İş ortakları kartında da aynı Personeller bölümü ve özet var (eski tek satırlık kişi listesi yerine).
+- GraphQL: `FlxDonationPartnerRow`'a `isService`, `isSource`, `people`, `lead`, `accounting`; `FlxDonationPartner`'a `members` (`FlxDonationPartnerMember`) ve `stats`.
+
 ## 2.64.0
 - **Kurum anlaşması** (Ahmet): İş ortakları'nda "bağış getiren" kurumun da tarihli anlaşmaları var; uygulama yeri anlaşması gibi tür ve seçenek bazında. Fiyat kuralı: **Kayıt başına fiyat** (ör. uygulama yerine 25 $ ödüyoruz, kurum 30 $ borçlanır), **Uygulama yerinin fiyatı + fark** (25 $ + 5 $ = 30 $; 0 = aynı fiyat) ya da **Ücret yok** (ana kurum; yalnız uygulama yerine gider yazılır). Anlaşma tarihlidir; sonradan değişse geçmiş aylar etkilenmez. Anlaşması olmayan kurum eskisi gibi bağış fiyatıyla hesaplanır.
 - **Mutabakat**: kurumların bize borcu kurala göre hesaplanır (kayıt başına), satırda kural yazılır; aylık kartlar da aynı hesapla. Uygulama yeri olan ve bağış da getiren ortakta iki anlaşma ayrı tutulur.

@@ -6657,3 +6657,20 @@ msgstr[1] "%d ücretsiz"
 
 msgid "The difference cannot be negative."
 msgstr "Fark eksi olamaz."
+
+msgid "Organizations"
+msgstr "Kurumlar"
+
+msgid "Brought in"
+msgstr "Getirdiği"
+
+msgid "Sent to it"
+msgstr "Gönderilen"
+
+#, php-format
+msgid "%s this month"
+msgstr "%s (bu ay)"
+
+#, php-format
+msgid "%s in the last 12 months"
+msgstr "%s (son 12 ay)"

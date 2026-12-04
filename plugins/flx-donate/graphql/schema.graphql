@@ -1411,6 +1411,8 @@ type FlxDonationPartner {
   isSource: Boolean!
   """User id of the organization&#039;s lead; 0 = none."""
   lead: Int!
+  """Site users of the organization with their contact details."""
+  members: [FlxDonationPartnerMember!]!
   """Name."""
   name: String!
   """Note."""
@@ -1429,6 +1431,10 @@ type FlxDonationPartner {
   pkey: String!
   """Users who can be chosen as lead or accountant."""
   staff: [FlxDonationChoice!]!
+  """
+  Short figures: records and amounts this month and in the last 12 months.
+  """
+  stats: [FlxDonationChoice!]!
   """Today (Y-m-d)."""
   today: String!
   """Donation types; empty = all."""
@@ -1475,6 +1481,34 @@ type FlxDonationPartnerList {
   items: [FlxDonationPartnerRow!]!
   """What a partner that carries the work out is called on this site."""
   partnerLabel: String!
+}
+
+"""
+A site user of an organization (their organization on the Users screen).
+"""
+type FlxDonationPartnerMember {
+  """The organization&#039;s accountant."""
+  accounting: Boolean!
+  """User id."""
+  databaseId: Int!
+  """E-mail."""
+  email: String!
+  """Last four characters of their own IBAN; empty without one."""
+  ibanEnd: String!
+  """The organization&#039;s lead."""
+  lead: Boolean!
+  """Username."""
+  login: String!
+  """Name."""
+  name: String!
+  """WhatsApp number, formatted; empty without one."""
+  phone: String!
+  """Roles."""
+  roles: String!
+  """The user on the Users screen; empty without the right."""
+  url: String!
+  """WhatsApp number, digits only; empty without one."""
+  whatsapp: String!
 }
 
 """A month card of the settlement."""
@@ -1677,6 +1711,8 @@ type FlxDonationPartnerRepricePayload {
 
 """One partner of the wp-admin list, with labels ready to show."""
 type FlxDonationPartnerRow {
+  """Name of the organization&#039;s accountant; empty without one."""
+  accounting: String!
   """Active."""
   active: Boolean!
   """State of its agreements."""
@@ -1687,8 +1723,16 @@ type FlxDonationPartnerRow {
   databaseId: Int!
   """Group; empty without one."""
   group: String!
+  """Carries the work out."""
+  isService: Boolean!
+  """Brings gifts in."""
+  isSource: Boolean!
+  """Name of the organization&#039;s lead; empty without one."""
+  lead: String!
   """Name."""
   name: String!
+  """Site users of the organization."""
+  people: Int!
   """Roles."""
   roles: String!
   """Donation types it works for."""

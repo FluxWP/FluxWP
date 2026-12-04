@@ -3,6 +3,11 @@ return array(
  'language' => 'tr_TR',
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
+  'Organizations' => 'Kurumlar',
+  'Brought in' => 'Getirdiği',
+  'Sent to it' => 'Gönderilen',
+  '%s this month' => '%s (bu ay)',
+  '%s in the last 12 months' => '%s (son 12 ay)',
   'No charge (main organization)' => 'Ücret yok (ana kurum)',
   'The service place\'s price' => 'Uygulama yerinin fiyatı',
   'The service place\'s price + %s' => 'Uygulama yerinin fiyatı + %s',

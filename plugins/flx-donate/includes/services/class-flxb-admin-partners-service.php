@@ -121,9 +121,11 @@ final class FLXB_Admin_Partners_Service {
 			'on'   => __( 'Active', 'flx-donate' ),
 			'off'  => __( 'All off', 'flx-donate' ),
 		);
-		$items = array();
+		$items  = array();
+		$counts = self::arr( FLXB_Partners::people_counts() );
 		foreach ( self::arr( FLXB_Partners::all() ) as $id => $p ) {
 			$p     = self::map( $p );
+			$meta  = self::map( FLXB_Partners::meta( $p ) );
 			$roles = array();
 			if ( self::i( $p['is_service'] ?? 0 ) ) {
 				$roles[] = $label;
@@ -146,6 +148,11 @@ final class FLXB_Admin_Partners_Service {
 				'agreement'  => $state[ self::s( FLXB_Partners::price_state( (int) $id ) ) ] ?? '—',
 				'contact'    => trim( self::s( $p['contact_name'] ?? '' ) . ' ' . ( '' !== $phone ? self::s( flxb_format_phone( $phone ) ) : '' ) ),
 				'active'     => (bool) self::i( $p['active'] ?? 0 ),
+				'isService'  => (bool) self::i( $p['is_service'] ?? 0 ),
+				'isSource'   => (bool) self::i( $p['is_source'] ?? 0 ),
+				'people'     => self::i( $counts[ (int) $id ] ?? 0 ),
+				'lead'       => self::user_name( self::i( $meta['lead_user'] ?? 0 ) ),
+				'accounting' => self::user_name( self::i( $meta['accounting_user'] ?? 0 ) ),
 			);
 		}
 		return array(
@@ -372,6 +379,8 @@ final class FLXB_Admin_Partners_Service {
 			'lead'         => self::i( $meta['lead_user'] ?? 0 ),
 			'accounting'   => self::i( $meta['accounting_user'] ?? 0 ),
 			'people'       => $people,
+			'members'      => self::members( $id, $meta ),
+			'stats'        => self::stats( $id, (bool) self::i( $p['is_source'] ?? 0 ), (bool) self::i( $p['is_service'] ?? 0 ) ),
 			'staff'        => self::staff(),
 			'usersUrl'     => current_user_can( 'list_users' ) ? self::s( admin_url( 'users.php' ) ) : '',
 			'name'         => self::s( $p['name'] ?? '' ),
@@ -395,6 +404,108 @@ final class FLXB_Admin_Partners_Service {
 			'payments'     => $pays,
 			'agreements'   => $agrs,
 		);
+	}
+
+	/** A user's display name; '' without the user. */
+	private static function user_name( int $uid ): string {
+		$u = $uid ? get_userdata( $uid ) : false;
+		return $u instanceof WP_User ? self::s( $u->display_name ) : '';
+	}
+
+	/**
+	 * 2.65.0: the people of an organization with what the Organizations screen shows (role, WhatsApp, e-mail,
+	 * the end of their IBAN) and a link to them on the Users screen.
+	 *
+	 * @param array<string,mixed> $meta The partner's meta (lead_user, accounting_user).
+	 * @return list<array<string,mixed>>
+	 */
+	private static function members( int $id, array $meta ): array {
+		$out = array();
+		if ( ! $id ) {
+			return $out;
+		}
+		$names = wp_roles()->get_names();
+		$lead  = self::i( $meta['lead_user'] ?? 0 );
+		$acc   = self::i( $meta['accounting_user'] ?? 0 );
+		$users = current_user_can( 'list_users' );
+		foreach ( get_users( array( 'meta_key' => 'flx_org', 'meta_value' => (string) $id, 'number' => 500, 'orderby' => 'display_name' ) ) as $u ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			$roles = array();
+			foreach ( (array) $u->roles as $k ) {
+				$k       = self::s( $k );
+				$roles[] = isset( $names[ $k ] ) ? self::s( translate_user_role( self::s( $names[ $k ] ) ) ) : $k;
+			}
+			$phone = function_exists( 'flxr_user_phone' ) ? self::s( flxr_user_phone( $u->ID ) ) : '';
+			$bank  = function_exists( 'flxr_user_bank' ) ? self::map( flxr_user_bank( $u->ID ) ) : array();
+			$iban  = self::s( $bank['iban'] ?? '' );
+			$out[] = array(
+				'databaseId' => (int) $u->ID,
+				'name'       => self::s( $u->display_name ),
+				'login'      => self::s( $u->user_login ),
+				'roles'      => implode( ', ', $roles ),
+				'email'      => self::s( $u->user_email ),
+				'phone'      => '' !== $phone ? self::s( flxb_format_phone( $phone ) ) : '',
+				'whatsapp'   => preg_replace( '/\D+/', '', $phone ) ?? '',
+				'ibanEnd'    => '' !== $iban ? substr( $iban, -4 ) : '',
+				'lead'       => (int) $u->ID === $lead,
+				'accounting' => (int) $u->ID === $acc,
+				'url'        => $users ? self::s( add_query_arg( 's', rawurlencode( self::s( $u->user_login ) ), admin_url( 'users.php' ) ) ) : '',
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * 2.65.0: short figures of an organization: records and amounts this month and in the last 12 months, by
+	 * what it does (brings gifts in: gift price; carries the work out: cost).
+	 *
+	 * @return list<array{label: string, value: string}>
+	 */
+	private static function stats( int $id, bool $source, bool $service ): array {
+		$out = array();
+		if ( ! $id ) {
+			return $out;
+		}
+		$kinds = array();
+		if ( $source ) {
+			$kinds['source'] = __( 'Brought in', 'flx-donate' );
+		}
+		if ( $service ) {
+			$kinds['service'] = __( 'Sent to it', 'flx-donate' );
+		}
+		$month = self::s( wp_date( 'Y-m' ) );
+		foreach ( $kinds as $kind => $label ) {
+			$n12 = 0;
+			$s12 = array();
+			$now = array(
+				'n'   => 0,
+				'sum' => array(),
+			);
+			foreach ( self::arr( FLXB_Partners::month_stats( $kind, 12, $id ) ) as $m => $st ) {
+				$st   = self::map( $st );
+				$n12 += self::i( $st['n'] ?? 0 );
+				foreach ( self::arr( $st['sum'] ?? null ) as $c => $v ) {
+					$s12[ (string) $c ] = self::f( $s12[ (string) $c ] ?? 0 ) + self::f( $v );
+				}
+				if ( (string) $m === $month ) {
+					$now = $st;
+				}
+			}
+			$nn    = self::i( $now['n'] ?? 0 );
+			$out[] = array(
+				/* translators: %s: Brought in / Sent to it */
+				'label' => sprintf( __( '%s this month', 'flx-donate' ), $label ),
+				'value' => self::s( number_format_i18n( $nn ) ) . ( $nn ? ' · ' . self::money_list( $now['sum'] ?? null ) : '' ),
+			);
+			$out[] = array(
+				/* translators: %s: Brought in / Sent to it */
+				'label' => sprintf( __( '%s in the last 12 months', 'flx-donate' ), $label ),
+				'value' => self::s( number_format_i18n( $n12 ) ) . ( $n12 ? ' · ' . self::money_list( $s12 ) : '' ),
+			);
+		}
+		return $out;
 	}
 
 	/**

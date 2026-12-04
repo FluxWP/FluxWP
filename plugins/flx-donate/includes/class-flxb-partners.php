@@ -213,6 +213,24 @@ final class FLXB_Partners {
 		return $out;
 	}
 
+	/**
+	 * 2.65.0: site users per organization (user meta flx_org), one query for the Organizations list.
+	 *
+	 * @return array<int,int> partner id => people
+	 */
+	public static function people_counts() {
+		global $wpdb;
+		$out = array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT meta_value v, COUNT(DISTINCT user_id) n FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value <> '' GROUP BY meta_value", 'flx_org' ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB
+			$r = is_array( $r ) ? $r : array();
+			$id = absint( $r['v'] ?? 0 );
+			if ( $id ) {
+				$out[ $id ] = (int) ( $r['n'] ?? 0 );
+			}
+		}
+		return $out;
+	}
+
 	/* ---------- Agreements (prices) ---------- */
 
 	/**
