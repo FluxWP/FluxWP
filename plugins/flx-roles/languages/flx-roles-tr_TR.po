@@ -22,6 +22,105 @@ msgstr "Başlangıç (panel ana sayfası)"
 msgid "Profile"
 msgstr "Profil"
 
+msgid "You are not allowed to change this user."
+msgstr "Bu kullanıcıyı değiştirme yetkiniz yok."
+
+msgid "User not found."
+msgstr "Kullanıcı bulunamadı."
+
+msgid "An administrator always has panel access."
+msgstr "Yönetici panele her zaman erişir."
+
+msgid "Change your own password on your profile."
+msgstr "Kendi şifrenizi profilinizden değiştirin."
+
+msgid "The temporary password must be at least 4 characters (no backslash)."
+msgstr "Geçici şifre en az 4 karakter olmalı (ters eğik çizgi olmadan)."
+
+msgid "The account is inactive; make it active first."
+msgstr "Hesap pasif; önce aktif yapın."
+
+msgid "Hello %s,"
+msgstr "Merhaba %s,"
+
+msgid "Your account on %s is ready."
+msgstr "%s hesabınız hazır."
+
+msgid "Username: %s"
+msgstr "Kullanıcı adı: %s"
+
+msgid "Choose your password here: %s"
+msgstr "Şifrenizi buradan belirleyin: %s"
+
+msgid "Your sign-in details for %s:"
+msgstr "%s giriş bilgileriniz:"
+
+msgid "Temporary password: %s"
+msgstr "Geçici şifre: %s"
+
+msgid "Sign in: %s"
+msgstr "Giriş: %s"
+
+msgid "You will choose your own password after signing in."
+msgstr "Giriş yaptıktan sonra kendi şifrenizi belirleyeceksiniz."
+
+msgid "The user has no WhatsApp number."
+msgstr "Kullanıcının WhatsApp numarası yok."
+
+msgid "No WhatsApp connection on this site (Flux Chat)."
+msgstr "Bu sitede WhatsApp bağlantısı yok (Flux Chat)."
+
+msgid "The message could not be sent."
+msgstr "Mesaj gönderilemedi."
+
+msgid "The user has no e-mail address."
+msgstr "Kullanıcının e-posta adresi yok."
+
+msgid "[%s] Your sign-in details"
+msgstr "[%s] Giriş bilgileriniz"
+
+msgid "The e-mail could not be sent."
+msgstr "E-posta gönderilemedi."
+
+msgid "Your account has no app access. Contact the site administrator."
+msgstr "Hesabınızın uygulama erişimi yok. Site yöneticisine başvurun."
+
+msgid "The page has expired. Try again."
+msgstr "Sayfanın süresi doldu. Tekrar deneyin."
+
+msgid "The password must be at least 8 characters."
+msgstr "Şifre en az 8 karakter olmalı."
+
+msgid "The passwords do not match."
+msgstr "Şifreler aynı değil."
+
+msgid "The password can't contain a backslash."
+msgstr "Şifrede ters eğik çizgi olamaz."
+
+msgid "Choose a password different from the temporary one."
+msgstr "Geçici şifreden farklı bir şifre seçin."
+
+msgid "Choose your password"
+msgstr "Şifrenizi belirleyin"
+
+msgid "You signed in with a temporary password. Choose your own password to continue."
+msgstr "Geçici şifreyle giriş yaptınız. Devam etmek için kendi şifrenizi belirleyin."
+
+msgid "New password"
+msgstr "Yeni şifre"
+
+msgid "New password again"
+msgstr "Yeni şifre (tekrar)"
+
+msgid "At least 8 characters."
+msgstr "En az 8 karakter."
+
+msgid "Save and continue"
+msgstr "Kaydet ve devam et"
+
+msgid "Log out"
+msgstr "Çıkış yap"
+
 msgid "Signed in"
 msgstr "Giriş yaptı"
 
@@ -70,6 +169,18 @@ msgstr "Kullanıcıyı pasif yaptı"
 msgid "Made a user active"
 msgstr "Kullanıcıyı aktif yaptı"
 
+msgid "Changed a user's access"
+msgstr "Kullanıcının erişimini değiştirdi"
+
+msgid "Set a temporary password"
+msgstr "Geçici şifre belirle"
+
+msgid "Sent sign-in details"
+msgstr "Giriş bilgilerini gönderdi"
+
+msgid "Chose a new password"
+msgstr "Yeni şifresini belirledi"
+
 msgid "Turned on a plugin"
 msgstr "Eklenti açtı"
 
@@ -103,6 +214,24 @@ msgstr "Etkinlik sildi"
 msgid "Reported a payment on WhatsApp"
 msgstr "WhatsApp'tan ödeme bildirdi"
 
+msgid "App"
+msgstr "Uygulama"
+
+msgid "WordPress panel"
+msgstr "WordPress paneli"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "As the role"
+msgstr "Role göre"
+
+msgid "E-mail"
+msgstr "E-posta"
+
 msgid "Activity"
 msgstr "Etkinlik"
 
@@ -123,6 +252,27 @@ msgstr "%s tarihinden beri"
 
 msgid "An inactive account keeps its data but cannot sign in or use anything: open sessions end, app and API access stop, and the WhatsApp assistant treats the number like a customer."
 msgstr "Pasif hesabın verisi silinmez ama hiçbir şeye erişemez: açık oturumlar kapanır, uygulama ve API erişimi durur, WhatsApp asistanı numarayı müşteri gibi görür."
+
+msgid "Always on for administrators"
+msgstr "Yöneticide her zaman açık"
+
+msgid "As the role (%s)"
+msgstr "Role göre (%s)"
+
+msgid "wp-admin. When off they still use their own account, the app and the WhatsApp assistant."
+msgstr "wp-admin. Kapalıyken kendi hesabını, uygulamayı ve WhatsApp asistanını yine kullanır."
+
+msgid "FluxWP app on the phone and computer. Turning it off ends app sessions."
+msgstr "Telefon ve bilgisayardaki FluxWP uygulaması. Kapatınca uygulama oturumları biter."
+
+msgid "Password"
+msgstr "Şifre"
+
+msgid "Temporary: they choose a new one at the next sign-in"
+msgstr "Geçici: ilk girişte yenisini belirleyecek"
+
+msgid "A password I set above under \"New password\" is temporary: they choose their own at the next sign-in."
+msgstr "Yukarıda \"Yeni şifre\" alanında belirlediğim şifre geçicidir: kullanıcı ilk girişte kendi şifresini belirler."
 
 msgid "Last sign-in"
 msgstr "Son giriş"
@@ -196,8 +346,14 @@ msgstr "Rol adı 1-40 karakter olmalı."
 msgid "General"
 msgstr "Genel"
 
-msgid "Can enter the admin panel"
-msgstr "Yönetim paneline girer"
+msgid "Can sign in (own account)"
+msgstr "Giriş yapabilir (kendi hesabı)"
+
+msgid "Opens the WordPress panel (without it: only their own account and the app); can be changed per user"
+msgstr "WordPress panelini açar (yoksa yalnız kendi hesabı ve uygulama); kişiye göre değiştirilebilir"
+
+msgid "Uses the FluxWP app; can be changed per user"
+msgstr "FluxWP uygulamasını kullanır; kişiye göre değiştirilebilir"
 
 msgid "Can be a referrer (gets a personal referral link, can be chosen as referrer on certificates and donations)"
 msgstr "Referans olabilir (kişisel referans linki alır, sertifika ve bağışlarda referans seçilebilir)"
@@ -337,17 +493,11 @@ msgstr "Başka bir sayfayı paylaşacaksanız adresin sonuna %s ekleyin."
 msgid "You can't make your own account inactive."
 msgstr "Kendi hesabınızı pasif yapamazsınız."
 
-msgid "You are not allowed to change this user."
-msgstr "Bu kullanıcıyı değiştirme yetkiniz yok."
-
 msgid "A network administrator is changed in the network settings."
 msgstr "Ağ yöneticisi ağ ayarlarından değiştirilir."
 
 msgid "The last active administrator can't be made inactive."
 msgstr "Son aktif yönetici pasif yapılamaz."
-
-msgid "User not found."
-msgstr "Kullanıcı bulunamadı."
 
 msgid "This account is inactive. Contact the site administrator."
 msgstr "Bu hesap pasif. Site yöneticisiyle görüşün."
@@ -381,6 +531,9 @@ msgstr "Açık ama henüz uygulanmayan yetkiler var; şu eklentilerin güncellem
 
 msgid "All enabled permissions are enforced."
 msgstr "Açık yetkilerin hepsi uygulanıyor."
+
+msgid "Change your own access and password on your profile."
+msgstr "Kendi erişiminizi ve şifrenizi profilinizden değiştirin."
 
 msgid "Choose a role."
 msgstr "Rol seçin."
@@ -561,6 +714,18 @@ msgstr "Kullanıcının siteyi ya da uygulamayı son kullandığı zaman (ISO 86
 
 msgid "Why you can't change this account's status; empty when you can."
 msgstr "Bu hesabın durumunu neden değiştiremediğiniz; değiştirebiliyorsanız boş."
+
+msgid "WordPress panel (wp-admin) access."
+msgstr "WordPress paneli (wp-admin) erişimi."
+
+msgid "FluxWP app access."
+msgstr "FluxWP uygulama erişimi."
+
+msgid "A temporary password is set; the user chooses a new one at the next sign-in."
+msgstr "Geçici şifre var; kullanıcı ilk girişte yenisini belirler."
+
+msgid "Why you can't change this account's access or password; empty when you can."
+msgstr "Bu hesabın erişimini ya da şifresini neden değiştiremediğiniz; değiştirebiliyorsanız boş."
 
 msgid "A page of the people in a role."
 msgstr "Roldeki kişilerin bir sayfası."
@@ -808,6 +973,21 @@ msgstr "Değişmeden kalan kullanıcıların adları."
 msgid "Number of inactive accounts on the site."
 msgstr "Sitedeki pasif hesap sayısı."
 
+msgid "Panel or app access of a user: what the role gives and the per-user setting."
+msgstr "Kullanıcının panel ya da uygulama erişimi: rolün verdiği ve kişiye özel ayar."
+
+msgid "What the user's role gives."
+msgstr "Kullanıcının rolünün verdiği."
+
+msgid "Per-user setting: on, off, or empty (as the role)."
+msgstr "Kişiye özel ayar: on, off ya da boş (role göre)."
+
+msgid "The result."
+msgstr "Sonuç."
+
+msgid "Cannot be changed (an administrator always has the panel)."
+msgstr "Değiştirilemez (yönetici panele her zaman erişir)."
+
 msgid "One thing a user did (sign-in, content changed, user added …)."
 msgstr "Kullanıcının yaptığı bir işlem (giriş, içerik değişikliği, kullanıcı ekleme …)."
 
@@ -852,3 +1032,30 @@ msgstr "Kullanıcıları aktif ya da pasif yapar (Kullanıcılar ekranı). Pasif
 
 msgid "true = active, false = inactive."
 msgstr "true = aktif, false = pasif."
+
+msgid "Sets WordPress panel and app access of users (Users screen): on, off, or empty = as the role. Turning the app off ends app sessions."
+msgstr "Kullanıcıların WordPress paneli ve uygulama erişimini ayarlar (Kullanıcılar ekranı): on, off ya da boş = role göre. Uygulamayı kapatmak uygulama oturumlarını bitirir."
+
+msgid "on, off or empty (as the role); null = unchanged."
+msgstr "on, off ya da boş (role göre); null = değişmez."
+
+msgid "Password help (Users screen): sets a temporary password the user must change at the next sign-in and/or sends the sign-in details by WhatsApp or e-mail (with the temporary password, or a link to choose one)."
+msgstr "Şifre yardımı (Kullanıcılar ekranı): kullanıcının ilk girişte değiştireceği geçici şifreyi belirler ve/veya giriş bilgilerini WhatsApp ya da e-postayla gönderir (geçici şifreyle ya da şifre belirleme bağlantısıyla)."
+
+msgid "User IDs (at most 200)."
+msgstr "Kullanıcı ID'leri (en çok 200)."
+
+msgid "Temporary password (at least 4 characters); empty = keep the password and send a link to choose one."
+msgstr "Geçici şifre (en az 4 karakter); boş = şifre kalır, belirleme bağlantısı gönderilir."
+
+msgid "whatsapp, email or empty (do not send)."
+msgstr "whatsapp, email ya da boş (gönderme)."
+
+msgid "Number of users done."
+msgstr "Yapılan kullanıcı sayısı."
+
+msgid "Users that could not be done, with the reason."
+msgstr "Yapılamayan kullanıcılar ve nedeni."
+
+msgid "Enter a temporary password or choose how to send the sign-in details."
+msgstr "Geçici şifre girin ya da giriş bilgilerinin nasıl gönderileceğini seçin."

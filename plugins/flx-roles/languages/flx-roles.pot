@@ -22,6 +22,105 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+msgid "You are not allowed to change this user."
+msgstr ""
+
+msgid "User not found."
+msgstr ""
+
+msgid "An administrator always has panel access."
+msgstr ""
+
+msgid "Change your own password on your profile."
+msgstr ""
+
+msgid "The temporary password must be at least 4 characters (no backslash)."
+msgstr ""
+
+msgid "The account is inactive; make it active first."
+msgstr ""
+
+msgid "Hello %s,"
+msgstr ""
+
+msgid "Your account on %s is ready."
+msgstr ""
+
+msgid "Username: %s"
+msgstr ""
+
+msgid "Choose your password here: %s"
+msgstr ""
+
+msgid "Your sign-in details for %s:"
+msgstr ""
+
+msgid "Temporary password: %s"
+msgstr ""
+
+msgid "Sign in: %s"
+msgstr ""
+
+msgid "You will choose your own password after signing in."
+msgstr ""
+
+msgid "The user has no WhatsApp number."
+msgstr ""
+
+msgid "No WhatsApp connection on this site (Flux Chat)."
+msgstr ""
+
+msgid "The message could not be sent."
+msgstr ""
+
+msgid "The user has no e-mail address."
+msgstr ""
+
+msgid "[%s] Your sign-in details"
+msgstr ""
+
+msgid "The e-mail could not be sent."
+msgstr ""
+
+msgid "Your account has no app access. Contact the site administrator."
+msgstr ""
+
+msgid "The page has expired. Try again."
+msgstr ""
+
+msgid "The password must be at least 8 characters."
+msgstr ""
+
+msgid "The passwords do not match."
+msgstr ""
+
+msgid "The password can't contain a backslash."
+msgstr ""
+
+msgid "Choose a password different from the temporary one."
+msgstr ""
+
+msgid "Choose your password"
+msgstr ""
+
+msgid "You signed in with a temporary password. Choose your own password to continue."
+msgstr ""
+
+msgid "New password"
+msgstr ""
+
+msgid "New password again"
+msgstr ""
+
+msgid "At least 8 characters."
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
 msgid "Signed in"
 msgstr ""
 
@@ -70,6 +169,18 @@ msgstr ""
 msgid "Made a user active"
 msgstr ""
 
+msgid "Changed a user's access"
+msgstr ""
+
+msgid "Set a temporary password"
+msgstr ""
+
+msgid "Sent sign-in details"
+msgstr ""
+
+msgid "Chose a new password"
+msgstr ""
+
 msgid "Turned on a plugin"
 msgstr ""
 
@@ -103,6 +214,24 @@ msgstr ""
 msgid "Reported a payment on WhatsApp"
 msgstr ""
 
+msgid "App"
+msgstr ""
+
+msgid "WordPress panel"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "As the role"
+msgstr ""
+
+msgid "E-mail"
+msgstr ""
+
 msgid "Activity"
 msgstr ""
 
@@ -122,6 +251,27 @@ msgid "since %s"
 msgstr ""
 
 msgid "An inactive account keeps its data but cannot sign in or use anything: open sessions end, app and API access stop, and the WhatsApp assistant treats the number like a customer."
+msgstr ""
+
+msgid "Always on for administrators"
+msgstr ""
+
+msgid "As the role (%s)"
+msgstr ""
+
+msgid "wp-admin. When off they still use their own account, the app and the WhatsApp assistant."
+msgstr ""
+
+msgid "FluxWP app on the phone and computer. Turning it off ends app sessions."
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Temporary: they choose a new one at the next sign-in"
+msgstr ""
+
+msgid "A password I set above under \"New password\" is temporary: they choose their own at the next sign-in."
 msgstr ""
 
 msgid "Last sign-in"
@@ -196,7 +346,13 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-msgid "Can enter the admin panel"
+msgid "Can sign in (own account)"
+msgstr ""
+
+msgid "Opens the WordPress panel (without it: only their own account and the app); can be changed per user"
+msgstr ""
+
+msgid "Uses the FluxWP app; can be changed per user"
 msgstr ""
 
 msgid "Can be a referrer (gets a personal referral link, can be chosen as referrer on certificates and donations)"
@@ -337,16 +493,10 @@ msgstr ""
 msgid "You can't make your own account inactive."
 msgstr ""
 
-msgid "You are not allowed to change this user."
-msgstr ""
-
 msgid "A network administrator is changed in the network settings."
 msgstr ""
 
 msgid "The last active administrator can't be made inactive."
-msgstr ""
-
-msgid "User not found."
 msgstr ""
 
 msgid "This account is inactive. Contact the site administrator."
@@ -380,6 +530,9 @@ msgid "Some enabled permissions aren't enforced yet; waiting for updates of: %s.
 msgstr ""
 
 msgid "All enabled permissions are enforced."
+msgstr ""
+
+msgid "Change your own access and password on your profile."
 msgstr ""
 
 msgid "Choose a role."
@@ -560,6 +713,18 @@ msgid "Last time the user used the site or the app (ISO 8601, UTC)."
 msgstr ""
 
 msgid "Why you can't change this account's status; empty when you can."
+msgstr ""
+
+msgid "WordPress panel (wp-admin) access."
+msgstr ""
+
+msgid "FluxWP app access."
+msgstr ""
+
+msgid "A temporary password is set; the user chooses a new one at the next sign-in."
+msgstr ""
+
+msgid "Why you can't change this account's access or password; empty when you can."
 msgstr ""
 
 msgid "A page of the people in a role."
@@ -808,6 +973,21 @@ msgstr ""
 msgid "Number of inactive accounts on the site."
 msgstr ""
 
+msgid "Panel or app access of a user: what the role gives and the per-user setting."
+msgstr ""
+
+msgid "What the user's role gives."
+msgstr ""
+
+msgid "Per-user setting: on, off, or empty (as the role)."
+msgstr ""
+
+msgid "The result."
+msgstr ""
+
+msgid "Cannot be changed (an administrator always has the panel)."
+msgstr ""
+
 msgid "One thing a user did (sign-in, content changed, user added …)."
 msgstr ""
 
@@ -851,4 +1031,31 @@ msgid "Makes users active or inactive (Users screen). Inactive: every session en
 msgstr ""
 
 msgid "true = active, false = inactive."
+msgstr ""
+
+msgid "Sets WordPress panel and app access of users (Users screen): on, off, or empty = as the role. Turning the app off ends app sessions."
+msgstr ""
+
+msgid "on, off or empty (as the role); null = unchanged."
+msgstr ""
+
+msgid "Password help (Users screen): sets a temporary password the user must change at the next sign-in and/or sends the sign-in details by WhatsApp or e-mail (with the temporary password, or a link to choose one)."
+msgstr ""
+
+msgid "User IDs (at most 200)."
+msgstr ""
+
+msgid "Temporary password (at least 4 characters); empty = keep the password and send a link to choose one."
+msgstr ""
+
+msgid "whatsapp, email or empty (do not send)."
+msgstr ""
+
+msgid "Number of users done."
+msgstr ""
+
+msgid "Users that could not be done, with the reason."
+msgstr ""
+
+msgid "Enter a temporary password or choose how to send the sign-in details."
 msgstr ""

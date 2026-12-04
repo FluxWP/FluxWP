@@ -14,6 +14,7 @@ import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 import { UserForm, type Notice, type RoleChoice, type UserRow } from './UserForm';
 import { StatusBadge, ago, useSetActive, when } from './UserStatus';
+import { PasswordDialog, useSetAccess } from './UserAccess';
 import './roles.css';
 
 type Col = 'login' | 'email' | 'phone' | 'role' | 'org' | 'iban' | 'status' | 'lastLogin' | 'registered' | 'referral';
@@ -110,6 +111,9 @@ function Users() {
     onError: (e) => setNotice({ kind: 'error', text: e.message || t('The action could not be completed.') }),
   });
   const setActive = useSetActive(t, setNotice, () => setSelected(new Set()));
+  const setAccess = useSetAccess(t, setNotice, () => setSelected(new Set()));
+  const [bulkAccess, setBulkAccess] = useState('');
+  const [bulkPw, setBulkPw] = useState(false);
 
   const d = q.data;
   const roles: RoleChoice[] = useMemo(() => (d?.flxUserRoles ?? []).map((r) => ({ key: r.key, label: r.label, count: r.count, flux: r.flux, assignable: r.assignable })), [d?.flxUserRoles]);
@@ -229,11 +233,42 @@ function Users() {
           <button type="button" className="flxr-btn" disabled={setActive.busy} onClick={() => void setActive.run([...selected], true)}>
             <Icon name="unlock" size={15} /> {t('Make active')}
           </button>
+          <span className="flxr-bulk__sep" aria-hidden="true" />
+          <Select
+            value={bulkAccess}
+            onChange={setBulkAccess}
+            placeholder={t('Access…')}
+            aria-label={t('Access…')}
+            options={[
+              { value: 'panel:on', label: t('WordPress panel: on'), group: t('WordPress panel') },
+              { value: 'panel:off', label: t('WordPress panel: off'), group: t('WordPress panel') },
+              { value: 'panel:', label: t('WordPress panel: as the role'), group: t('WordPress panel') },
+              { value: 'app:on', label: t('App: on'), group: t('App') },
+              { value: 'app:off', label: t('App: off'), group: t('App') },
+              { value: 'app:', label: t('App: as the role'), group: t('App') },
+            ]}
+          />
+          <button
+            type="button"
+            className="flxr-btn"
+            disabled={!bulkAccess || setAccess.busy}
+            onClick={() => {
+              const [which, value] = bulkAccess.split(':') as ['panel' | 'app', string];
+              setAccess.run([...selected], which, value);
+              setBulkAccess('');
+            }}
+          >
+            {t('Apply')}
+          </button>
+          <button type="button" className="flxr-btn" onClick={() => setBulkPw(true)}>
+            {t('Password…')}
+          </button>
           <button type="button" className="flxr-btn is-link" onClick={() => setSelected(new Set())}>
             {t('Cancel')}
           </button>
         </div>
       )}
+      {bulkPw && <PasswordDialog t={t} ids={[...selected]} onClose={() => setBulkPw(false)} onNotice={setNotice} onDone={() => setSelected(new Set())} />}
 
       {!rows.length ? (
         <div className="flxr-card">
@@ -312,7 +347,7 @@ function Users() {
         />
       )}
 
-      {open && <UserForm key={open === 'new' ? 'new' : open.databaseId} t={t} user={open === 'new' ? null : open} roles={roles} orgs={orgs} defaultRole={defaultRole} onClose={() => setOpen(null)} onNotice={setNotice} />}
+      {open && <UserForm key={open === 'new' ? 'new' : open.databaseId} t={t} user={open === 'new' ? null : (rows.find((r) => r.databaseId === open.databaseId) ?? open)} roles={roles} orgs={orgs} defaultRole={defaultRole} onClose={() => setOpen(null)} onNotice={setNotice} />}
     </Screen>
   );
 }

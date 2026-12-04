@@ -184,6 +184,89 @@ final class FLXR_Roles_Service {
 			flxr_user_last_login( $u->ID ),
 			flxr_user_last_seen( $u->ID ),
 			flxr_status_blocker( $u, ! $active ),
+			self::access( $u, 'panel' ),
+			self::access( $u, 'app' ),
+			flxr_must_change_password( $u->ID ),
+			get_current_user_id() === (int) $u->ID ? __( 'Change your own access and password on your profile.', 'flx-roles' ) : flxr_access_blocker( $u ),
+		);
+	}
+
+	private static function access( WP_User $u, string $which ): FLXR_Access {
+		$a = flxr_access_state( $u, $which );
+		return new FLXR_Access( $a['default'], $a['override'], $a['effective'], $a['fixed'] );
+	}
+
+	/**
+	 * Sets panel / app access of many users ('on', 'off', '' = as the role; null = unchanged).
+	 *
+	 * @param list<int> $ids User IDs (at most 500).
+	 * @return array{changed: int, skipped: list<string>}
+	 */
+	public static function set_users_access( array $ids, ?string $panel, ?string $app ): array {
+		$changed = 0;
+		$skipped = array();
+		foreach ( array_slice( array_unique( array_map( 'intval', $ids ) ), 0, 500 ) as $id ) {
+			$u = $id > 0 ? get_userdata( $id ) : false;
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			$ok = true;
+			foreach ( array( 'panel' => $panel, 'app' => $app ) as $which => $value ) {
+				if ( null === $value ) {
+					continue;
+				}
+				if ( 'panel' === $which && flxr_access_state( $u, 'panel' )['fixed'] ) {
+					continue;
+				}
+				if ( flxr_set_access( $u->ID, $which, $value ) instanceof WP_Error ) {
+					$ok = false;
+				}
+			}
+			if ( $ok ) {
+				++$changed;
+			} else {
+				$skipped[] = $u->display_name;
+			}
+		}
+		self::changed();
+		return array(
+			'changed' => $changed,
+			'skipped' => $skipped,
+		);
+	}
+
+	/**
+	 * Password help for many users: a temporary password (must be changed at the next sign-in) and/or the sign-in
+	 * details sent by WhatsApp or e-mail (with the temporary password, or a link to choose one).
+	 *
+	 * @param list<int> $ids      User IDs (at most 200).
+	 * @param string    $password Temporary password ('' = none; then $send sends a link to choose one).
+	 * @param string    $send     'whatsapp', 'email' or ''.
+	 * @return array{changed: int, skipped: list<string>}
+	 */
+	public static function users_password( array $ids, string $password, string $send ): array {
+		$changed = 0;
+		$skipped = array();
+		$send    = in_array( $send, array( 'whatsapp', 'email' ), true ) ? $send : '';
+		foreach ( array_slice( array_unique( array_map( 'intval', $ids ) ), 0, 200 ) as $id ) {
+			$u = $id > 0 ? get_userdata( $id ) : false;
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			$r = '' !== $password ? flxr_set_temp_password( $u->ID, $password ) : true;
+			if ( true === $r && '' !== $send ) {
+				$r = flxr_send_login( $u->ID, $send, $password );
+			}
+			if ( $r instanceof WP_Error ) {
+				$skipped[] = $u->display_name . ': ' . $r->get_error_message();
+			} else {
+				++$changed;
+			}
+		}
+		self::changed();
+		return array(
+			'changed' => $changed,
+			'skipped' => $skipped,
 		);
 	}
 

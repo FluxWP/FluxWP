@@ -23,7 +23,7 @@ if ( defined( 'FLXR_VERSION' ) ) {
 }
 
 define( 'FLXR_VERSION', '1.10.0' );
-define( 'FLXR_DB_VERSION', 7 );
+define( 'FLXR_DB_VERSION', 8 );
 define( 'FLXR_FILE', __FILE__ );
 define( 'FLXR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXR_URL', plugin_dir_url( __FILE__ ) );
@@ -35,6 +35,7 @@ require_once FLXR_DIR . 'includes/referral.php';
 require_once FLXR_DIR . 'includes/access.php';
 require_once FLXR_DIR . 'includes/phone.php';
 require_once FLXR_DIR . 'includes/status.php';
+require_once FLXR_DIR . 'includes/account.php';
 require_once FLXR_DIR . 'includes/activity.php';
 require_once FLXR_DIR . 'includes/people.php';
 require_once FLXR_DIR . 'includes/system-checks.php';

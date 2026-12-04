@@ -115,11 +115,17 @@ type FlxRoleHomeChoice {
 """A person in a role."""
 type FlxRoleMember {
   """
+  Why you can&#039;t change this account&#039;s access or password; empty when you can.
+  """
+  accessBlock: String
+  """
   Account active; an inactive account keeps its data but has no access at all.
   """
   active: Boolean!
   """WordPress administrator; the role is not set here."""
   admin: Boolean!
+  """FluxWP app access."""
+  appAccess: FlxUserAccess!
   """User ID."""
   databaseId: Int!
   """
@@ -150,10 +156,16 @@ type FlxRoleMember {
   lastSeen: String
   """Username."""
   login: String!
+  """
+  A temporary password is set; the user chooses a new one at the next sign-in.
+  """
+  mustChangePassword: Boolean!
   """Display name."""
   name: String!
   """Organization the person belongs to; empty without one."""
   org: FlxRoleOrg
+  """WordPress panel (wp-admin) access."""
+  panelAccess: FlxUserAccess!
   """WhatsApp number; empty when none is saved on the profile."""
   phone: FlxPhone
   """Personal referral link; empty when the person cannot be a referrer."""
@@ -410,6 +422,20 @@ input FlxRolesSaveRoleInput {
   key: String!
 }
 
+"""
+Panel or app access of a user: what the role gives and the per-user setting.
+"""
+type FlxUserAccess {
+  """What the user&#039;s role gives."""
+  default: Boolean!
+  """The result."""
+  effective: Boolean!
+  """Cannot be changed (an administrator always has the panel)."""
+  fixed: Boolean!
+  """Per-user setting: on, off, or empty (as the role)."""
+  override: String!
+}
+
 """One thing a user did (sign-in, content changed, user added …)."""
 type FlxUserActivity {
   """Action key (login, post_updated, user_deactivated …)."""
@@ -466,6 +492,68 @@ type FlxUserRole {
   key: String!
   """Role name in the user&#039;s language."""
   label: String!
+}
+
+"""Input for the flxUsersPassword mutation."""
+input FlxUsersPasswordInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 200)."""
+  ids: [Int!]!
+  """
+  Temporary password (at least 4 characters); empty = keep the password and send a link to choose one.
+  """
+  password: String
+  """whatsapp, email or empty (do not send)."""
+  send: String
+}
+
+"""The payload for the flxUsersPassword mutation."""
+type FlxUsersPasswordPayload {
+  """Number of users done."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Users that could not be done, with the reason."""
+  skipped: [String!]!
+}
+
+"""Input for the flxUsersSetAccess mutation."""
+input FlxUsersSetAccessInput {
+  """on, off or empty (as the role); null = unchanged."""
+  app: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 500)."""
+  ids: [Int!]!
+  """on, off or empty (as the role); null = unchanged."""
+  panel: String
+}
+
+"""The payload for the flxUsersSetAccess mutation."""
+type FlxUsersSetAccessPayload {
+  """Number of users changed."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Names of the users left as they were."""
+  skipped: [String!]!
 }
 
 """Input for the flxUsersSetActive mutation."""
@@ -588,6 +676,20 @@ extend type RootMutation {
     """Input for the flxRolesSave mutation"""
     input: FlxRolesSaveInput!
   ): FlxRolesSavePayload
+  """
+  Password help (Users screen): sets a temporary password the user must change at the next sign-in and/or sends the sign-in details by WhatsApp or e-mail (with the temporary password, or a link to choose one).
+  """
+  flxUsersPassword(
+    """Input for the flxUsersPassword mutation"""
+    input: FlxUsersPasswordInput!
+  ): FlxUsersPasswordPayload
+  """
+  Sets WordPress panel and app access of users (Users screen): on, off, or empty = as the role. Turning the app off ends app sessions.
+  """
+  flxUsersSetAccess(
+    """Input for the flxUsersSetAccess mutation"""
+    input: FlxUsersSetAccessInput!
+  ): FlxUsersSetAccessPayload
   """
   Makes users active or inactive (Users screen). Inactive: every session ends and nothing can be used; data stays. Yourself and the last active administrator are skipped.
   """

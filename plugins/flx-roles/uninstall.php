@@ -31,5 +31,8 @@ delete_metadata( 'user', 0, 'flx_inactive', '', true );
 delete_metadata( 'user', 0, 'flx_inactive_by', '', true );
 delete_metadata( 'user', 0, 'flx_last_login', '', true );
 delete_metadata( 'user', 0, 'flx_last_seen', '', true );
+delete_metadata( 'user', 0, 'flx_panel_access', '', true );
+delete_metadata( 'user', 0, 'flx_app_access', '', true );
+delete_metadata( 'user', 0, 'flx_pw_change', '', true );
 global $wpdb;
 $wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'flx_activity' ); // phpcs:ignore WordPress.DB

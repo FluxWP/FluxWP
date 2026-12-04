@@ -80,4 +80,18 @@ fragment FlxUserRow on FlxRoleMember {
   lastLogin
   lastSeen
   statusBlock
+  panelAccess {
+    default
+    override
+    effective
+    fixed
+  }
+  appAccess {
+    default
+    override
+    effective
+    fixed
+  }
+  mustChangePassword
+  accessBlock
 }

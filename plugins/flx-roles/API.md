@@ -104,6 +104,13 @@ Asistan için kurallar:
 - Araç açmadan önce her seferinde `flxr_phone_can()` ile yetki kontrolü (rol sonradan değişebilir); `is_admin` her şeye izinli.
 - `flxb_create_ref` ile açılan bağışta `ref_user_id` = numaranın kullanıcısı; ödeme linki bağışçıya gider, ödeme/iptal haberi `flxb_ref_notify` olan referansa.
 
+## Panel, uygulama erişimi ve geçici şifre (1.10.0)
+
+- Yetkiler: `flx_panel_access` (wp-admin), `flx_app_access` (Flux App). Kişiye özel: user meta `flx_panel_access` / `flx_app_access` = `on` | `off` (yoksa rol). `flxr_panel_allowed( $user )`, `flxr_app_allowed( $user )`, `flxr_access_state( $user, 'panel'|'app' )`, `flxr_set_access( $id, 'panel'|'app', 'on'|'off'|'' )`.
+- FluxWP rolü olmayan kullanıcı (müşteri) kişiye özel ayar yoksa etkilenmez; administrator panele her zaman girer. Uygulamanın açtığı web görünümü (oturumda `flxapp`) panel sayılmaz.
+- Geçici şifre: `flxr_set_temp_password( $id, $pw )` (meta `flx_pw_change`), `flxr_must_change_password( $id )`; ekran `wp-login.php?action=flxr_password` (Flux Speed özel giriş adresinde de açık). Giriş bilgisi: `flxr_send_login( $id, 'whatsapp'|'email', $pw = '' )`.
+- Eylemler: `flx_user_access_changed( $id, $which, $value, $by )`, `flx_user_password_set( $id, $by )`, `flx_user_login_sent( $id, $via, $with_password, $by )`, `flx_user_password_changed( $id )`. Filtre: `flxr_account_url`.
+
 ## Hesap durumu ve etkinlik kaydı (1.10.0)
 
 Pasif hesap silinmez; hiçbir erişimi olmaz (giriş, oturum, REST/GraphQL, uygulama parolası, Flux App belirteci, yetkiler, WhatsApp asistanı).

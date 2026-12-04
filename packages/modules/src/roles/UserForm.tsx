@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar, Check, Modal, PhoneField, Select, readPhone, type SelectOption } from '@fluxwp/ui';
 import type { Translate } from './i18n';
 import { UserStatusLine } from './UserStatus';
+import { UserAccessSection } from './UserAccess';
 
 export type UserRow = FlxUserRowFragment;
 export type RoleChoice = { key: string; label: string; count: number; flux: boolean; assignable: boolean };
@@ -133,6 +134,7 @@ function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { u
             </Row>
           </section>
         )}
+        <UserAccessSection t={t} user={user} onNotice={onNotice} />
         </div>
         <div className="flxr-modal-actions">
           <a className="flxr-btn flxr-pprofile" href={user.editUrl}>

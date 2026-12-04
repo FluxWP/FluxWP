@@ -185,6 +185,10 @@ function flxr_activity_labels(): array {
 		'user_role'          => __( 'Changed a user\'s role', 'flx-roles' ),
 		'user_deactivated'   => __( 'Made a user inactive', 'flx-roles' ),
 		'user_activated'     => __( 'Made a user active', 'flx-roles' ),
+		'user_access'        => __( 'Changed a user\'s access', 'flx-roles' ),
+		'user_password_set'  => __( 'Set a temporary password', 'flx-roles' ),
+		'user_login_sent'    => __( 'Sent sign-in details', 'flx-roles' ),
+		'password_changed'   => __( 'Chose a new password', 'flx-roles' ),
 		'plugin_activated'   => __( 'Turned on a plugin', 'flx-roles' ),
 		'plugin_deactivated' => __( 'Turned off a plugin', 'flx-roles' ),
 		'theme_switched'     => __( 'Changed the theme', 'flx-roles' ),
@@ -368,6 +372,26 @@ add_action(
 	10,
 	2
 );
+add_action(
+	'flx_user_access_changed',
+	static function ( $id, $which, $value ) {
+		$what  = 'app' === $which ? __( 'App', 'flx-roles' ) : __( 'WordPress panel', 'flx-roles' );
+		$state = 'on' === $value ? __( 'On', 'flx-roles' ) : ( 'off' === $value ? __( 'Off', 'flx-roles' ) : __( 'As the role', 'flx-roles' ) );
+		flxr_activity_user( 'user_access', (int) $id, $what . ': ' . $state );
+	},
+	10,
+	3
+);
+add_action( 'flx_user_password_set', static function ( $id ): void { flxr_activity_user( 'user_password_set', (int) $id ); } );
+add_action(
+	'flx_user_login_sent',
+	static function ( $id, $via ) {
+		flxr_activity_user( 'user_login_sent', (int) $id, 'whatsapp' === $via ? 'WhatsApp' : __( 'E-mail', 'flx-roles' ) );
+	},
+	10,
+	2
+);
+add_action( 'flx_user_password_changed', static function ( $id ): void { flxr_activity_log( 'password_changed', array( 'user_id' => (int) $id ) ); } );
 
 add_action(
 	'activated_plugin',
@@ -559,6 +583,31 @@ function flxr_activity_profile_section( $user ) {
 	}
 	echo '<p class="description">' . esc_html__( 'An inactive account keeps its data but cannot sign in or use anything: open sessions end, app and API access stop, and the WhatsApp assistant treats the number like a customer.', 'flx-roles' ) . '</p>';
 	echo '</td></tr>';
+	foreach ( array( 'panel' => __( 'WordPress panel', 'flx-roles' ), 'app' => __( 'App', 'flx-roles' ) ) as $which => $label ) {
+		$st = flxr_access_state( $user, $which );
+		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>';
+		if ( $st['fixed'] ) {
+			echo esc_html__( 'Always on for administrators', 'flx-roles' );
+		} elseif ( $can_st ) {
+			/* translators: %s: On or Off */
+			$def = sprintf( __( 'As the role (%s)', 'flx-roles' ), $st['default'] ? __( 'On', 'flx-roles' ) : __( 'Off', 'flx-roles' ) );
+			echo '<select name="flxr_access_' . esc_attr( $which ) . '">';
+			foreach ( array( '' => $def, 'on' => __( 'On', 'flx-roles' ), 'off' => __( 'Off', 'flx-roles' ) ) as $v => $l ) {
+				echo '<option value="' . esc_attr( (string) $v ) . '"' . selected( $st['override'], (string) $v, false ) . '>' . esc_html( $l ) . '</option>';
+			}
+			echo '</select>';
+		} else {
+			echo '<strong>' . esc_html( $st['effective'] ? __( 'On', 'flx-roles' ) : __( 'Off', 'flx-roles' ) ) . '</strong>';
+		}
+		echo '<p class="description">' . esc_html( 'panel' === $which ? __( 'wp-admin. When off they still use their own account, the app and the WhatsApp assistant.', 'flx-roles' ) : __( 'FluxWP app on the phone and computer. Turning it off ends app sessions.', 'flx-roles' ) ) . '</p></td></tr>';
+	}
+	if ( $can_st ) {
+		echo '<tr><th scope="row">' . esc_html__( 'Password', 'flx-roles' ) . '</th><td>';
+		if ( flxr_must_change_password( $user->ID ) ) {
+			echo '<p>' . esc_html__( 'Temporary: they choose a new one at the next sign-in', 'flx-roles' ) . '</p>';
+		}
+		echo '<label><input type="checkbox" name="flxr_pw_temp" value="1" checked> ' . esc_html__( 'A password I set above under "New password" is temporary: they choose their own at the next sign-in.', 'flx-roles' ) . '</label></td></tr>';
+	}
 	echo '<tr><th scope="row">' . esc_html__( 'Last sign-in', 'flx-roles' ) . '</th><td>' . esc_html( $last ? wp_date( $fmt, $last ) : __( 'Never', 'flx-roles' ) ) . '</td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Last seen', 'flx-roles' ) . '</th><td>' . esc_html( $seen ? wp_date( $fmt, $seen ) : '—' ) . '</td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Recent activity', 'flx-roles' ) . '</th><td>';
@@ -590,6 +639,12 @@ add_action(
 			return;
 		}
 		check_admin_referer( 'flxr_status_' . (int) $user_id, 'flxr_status_nonce' );
+		foreach ( array( 'panel', 'app' ) as $which ) {
+			if ( isset( $_POST[ 'flxr_access_' . $which ] ) ) {
+				$v = sanitize_key( wp_unslash( $_POST[ 'flxr_access_' . $which ] ) );
+				flxr_set_access( (int) $user_id, $which, $v );
+			}
+		}
 		$active = 'inactive' !== sanitize_key( wp_unslash( $_POST['flxr_status'] ) );
 		if ( flxr_user_active( (int) $user_id ) === $active ) {
 			return;

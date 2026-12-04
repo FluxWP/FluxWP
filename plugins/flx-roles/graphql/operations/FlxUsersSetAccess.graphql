@@ -1,0 +1,12 @@
+# Users screen (1.10.0): WordPress panel and app access, per user or in bulk (on, off, '' = as the role).
+mutation FlxUsersSetAccess($input: FlxUsersSetAccessInput!) {
+  flxUsersSetAccess(input: $input) {
+    changed
+    skipped
+    errors {
+      code
+      message
+      field
+    }
+  }
+}
