@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXR_DIR . 'graphql/p
 		$GLOBALS['flxr_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 11, count( $GLOBALS['flxr_ops'] ), 'Flux Roles ships 11 persisted operations' );
+flxt_same( 13, count( $GLOBALS['flxr_ops'] ), 'Flux Roles ships 13 persisted operations' );
 
 function flxr_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxr_ops'][ $name ], $vars, $user );
@@ -50,7 +50,7 @@ $r = flxr_t_op( 'FlxRolesScreen', array(), $admin );
 flxt_same( null, $r['errors'] ?? null, 'screen: no errors for the administrator' );
 $d     = $r['data'] ?? array();
 $keys  = array_column( $d['flxRoles'] ?? array(), 'key' );
-flxt_same( array( 'flx_yonetici', 'flx_idareci', 'flx_personel' ), array_slice( $keys, 0, 3 ), 'screen: built-in roles, broadest first' );
+flxt_same( array( 'flx_yonetici', 'flx_idareci', 'flx_mesul' ), array_slice( $keys, 0, 3 ), 'screen: built-in roles, broadest first' );
 $staff = flxr_t_role( $d['flxRoles'] ?? array(), 'flx_personel' );
 flxt_same( array( 'Staff', false, 'auto' ), array( $staff['label'] ?? null, $staff['custom'] ?? null, $staff['home'] ?? null ), 'screen: staff label, built-in, home auto' );
 flxt_ok( in_array( 'read', $staff['capabilities'] ?? array(), true ) && in_array( 'flx_referans', $staff['capabilities'] ?? array(), true ), 'screen: staff defaults (read, flx_referans)' );
