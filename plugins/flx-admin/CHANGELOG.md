@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.18.6
+- Profil ekranında "Kullanıcı hakkında" kartındaki Biyografik Bilgi alanı kartın dışına taşıyordu; artık kapsayıcıya sığar. Yönetim panelindeki tüm textarea'lar kapsayıcısından geniş olamaz ve yalnız dikey büyür (Ahmet).
+
 ## 1.18.5
 - Sağ ve sol boşluk her pencere genişliğinde eşit. Önceden içerik 1440 px altında sağ kenara yapışıyordu (örn. Paketler ekranında "Güncellemeleri kontrol et" ve tablo sağ kenara değiyordu). Artık iki yanda da aynı boşluk var (28 px, telefonda 12 px); pencere daralınca boşluk azalır, sonra içerik küçülür. Tüm ekranlara ortak kabukta uygulanır.
 

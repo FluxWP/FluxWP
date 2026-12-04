@@ -48,7 +48,8 @@ body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
 .flxa-pf-card .form-table th { padding-top: 7px; font-weight: 700; }
 .flxa-pf-card .form-table th label { font-weight: 700; }
 .flxa-pf-card .form-table td .regular-text, .flxa-pf-card .form-table td input[type="text"], .flxa-pf-card .form-table td input[type="email"], .flxa-pf-card .form-table td input[type="url"], .flxa-pf-card .form-table td input[type="password"], .flxa-pf-card .form-table td select { max-width: 460px; width: 100%; box-sizing: border-box; }
-.flxa-pf-card .form-table td textarea { width: 100%; max-width: 640px; box-sizing: border-box; }
+.flxa-pf-card .form-table, .flxa-pf-card .form-table tbody { display: block; width: 100%; max-width: 100%; }
+.flxa-pf-card .form-table td textarea { width: 100%; max-width: min(100%, 640px); min-width: 0; box-sizing: border-box; }
 .flxa-pf-card .form-table td .description { margin: 6px 0 0; }
 /* Dar kartta etiket alanın üstünde */
 @container (max-width: 560px) {
