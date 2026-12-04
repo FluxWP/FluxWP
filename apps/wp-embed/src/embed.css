@@ -4,3 +4,18 @@
 .flux-root h1,.flux-root h2,.flux-root h3{color:var(--flux-text);padding:0}
 .flux-root input[type=checkbox]{margin:0}
 .flux-root input,.flux-root textarea{box-shadow:none;min-height:0;line-height:inherit}
+
+/* Read errors as a bar at the top of the screen (net-status.tsx); the screen stays usable under it. */
+.flux-netbar{position:fixed;z-index:100050;top:calc(var(--wp-admin--admin-bar--height,32px) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:min(720px,calc(100vw - 32px));padding:10px 10px 10px 14px;border-radius:var(--flux-radius-md,10px);border:1px solid var(--flux-border);background:var(--flux-surface);color:var(--flux-text);box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:14px;line-height:1.4;animation:flux-netbar-in .18s ease-out}
+.flux-netbar--error{border-color:var(--flux-danger);border-left-width:4px}
+.flux-netbar--info{border-left:4px solid var(--flux-info,var(--flux-primary))}
+.flux-netbar__text{flex:1;min-width:0}
+.flux-netbar__btn{flex:none;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--flux-border);background:var(--flux-surface2);color:var(--flux-text);font:inherit;font-weight:600;cursor:pointer}
+.flux-netbar__btn:disabled{opacity:.6;cursor:default}
+.flux-netbar__close{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--flux-text-muted);font-size:20px;line-height:1;cursor:pointer}
+.flux-netbar__close:hover,.flux-netbar__btn:hover:not(:disabled){background:var(--flux-surface3,var(--flux-surface2))}
+.flux-netbar__spin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--flux-border);border-top-color:var(--flux-info,var(--flux-primary));animation:flux-netbar-spin .8s linear infinite}
+@keyframes flux-netbar-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes flux-netbar-spin{to{transform:rotate(360deg)}}
+@media (max-width:782px){.flux-netbar{top:calc(var(--wp-admin--admin-bar--height,46px) + 8px);width:calc(100vw - 32px)}}
+@media (prefers-reduced-motion:reduce){.flux-netbar,.flux-netbar__spin{animation:none}}

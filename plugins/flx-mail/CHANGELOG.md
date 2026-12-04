@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 1.35.0
 - **Bağlantılar ekranı React oldu** (Ahmet): liste, bağlantı ekleme adımları (Tür → Sunucu ve hesap → QR), düzenleme formu, QR/durum ve hesap seçimi, Test, Sağlayıcı ayarları, Flux WPAPI sunucu ayarları, Cloud API kurulumu ve Sil pencereleri klasik ekranla aynı düzende. Sekme yerinde kalır, yalnız içerik değişir (sayfa yenilenmez); ekleme ve düzenlemede başta **← Bağlantılar** düğmesi; pencereler geniş. Liste PHP'den hazır gelir (GraphQL `flxMailConnections`, ön yükleme); kaydet/sil/varsayılan GraphQL (`flxMailConnectionSave`, `flxMailConnectionDelete`, `flxMailConnectionDefault`). Onay pencereleri ortak flxDialog, seçim kutuları ortak Select, anahtarlar ortak Check.
 - Eski adresler çalışır: `&edit=…`, `&wa_connect=…` (QR penceresi), `&wac_setup=…` (Cloud API kurulumu).

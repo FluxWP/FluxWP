@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 1.20.0
 - **Flux Roles artık Flux Admin'in parçası** (Ahmet): ayrı "Flux Roles" eklentisi yok. Kullanıcılar › Roller, Kullanıcılar › Tüm kullanıcılar (kullanıcı penceresi, aktif/pasif, panel/uygulama erişimi, geçici şifre, etkinlik kaydı, Excel ile aktarım), kullanıcı telefonu ve kişisel referans linki Flux Admin ile gelir (`modules/roles/`, önceki sürüm geçmişi `modules/roles/CHANGELOG.md`). Rol, yetki, ayar (`flxr_*`), kullanıcı bilgisi (`flx_phone`, `flxr_ref_code` …), GraphQL işlemleri, REST uçları (`flx-roles/v1`) ve sayfa adresleri (`users.php?page=flx-roles`, `page=flx-users`) aynı; veri taşınmaz. Diğer paketler `flxr_*` fonksiyonlarını eskisi gibi kullanır.
 - Eski Flux Roles eklentisi kuruluysa Flux Admin güncellenince kendiliğinden kapanır ve klasörü, kaldırma betiği (`uninstall.php`) çalıştırılmadan silinir: roller, özel roller, yetkiler, telefonlar ve referans kodları kalır. Disk doğrudan yazılamıyorsa eklenti yalnız kapanır; Eklentiler ekranından "Sil" denirse eski betiğin sildiği her şey önceden kopyalanır ve hemen geri yazılır. Aynı istekte eski eklenti önce yüklenmişse fatal olmaz, o istekte onun kopyası çalışır.
