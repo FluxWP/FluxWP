@@ -1,0 +1,6 @@
+mutation FlxMailConnectionDefault($input: FlxMailConnectionDefaultInput!) {
+  flxMailConnectionDefault(input: $input) {
+    message
+    errors { code message field }
+  }
+}

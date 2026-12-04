@@ -2,9 +2,9 @@
 /**
  * The Communication pages are one React screen (packages/modules/src/mail, assets/flux/ via
  * tools/fluxapp/embed-sync.sh flx-mail) on the Flux GraphQL shell (flx_admin_screen): 1.24.0 preloads the
- * first queries of the page, so it opens at once, and the classic view is gone. Send, Queue, Blocklist and
- * Connections are still PHP forms: the page prints the open one hidden ("island") and the screen shows it
- * under the shared header and tabs. Without Flux GraphQL the page says so.
+ * first queries of the page, so it opens at once, and the classic view is gone. Send, Queue and Blocklist
+ * are still PHP forms: the page prints the open one hidden ("island") and the screen shows it under the
+ * shared header and tabs. Connections is React since 1.35.0. Without Flux GraphQL the page says so.
  *
  * @package flx-mail
  */
@@ -42,7 +42,6 @@ function flxi_island_pages(): array {
 		'flxi-gonder'      => 'flxi_page_send',
 		'flxi-kuyruk'      => 'flxi_page_queue',
 		'flxi-kara-liste'  => 'flxi_page_blocklist',
-		'flxi-baglantilar' => 'flxi_page_connections',
 	);
 }
 
@@ -115,6 +114,19 @@ function flxi_flux_start(): string {
 			return 'logs?' . http_build_query( $q_args );
 		}
 	}
+	if ( 'connections' === $start ) {
+		// Old links (system check, Flux Chat line health) keep working: edit=ID|new, type, copy, wa_connect, wa_number, wac_setup.
+		$q_args = array();
+		foreach ( array( 'edit', 'type', 'copy', 'wa_connect', 'wa_number', 'wac_setup' ) as $k ) {
+			$v = isset( $_GET[ $k ] ) ? sanitize_key( wp_unslash( $_GET[ $k ] ) ) : '';
+			if ( '' !== $v ) {
+				$q_args[ $k ] = $v;
+			}
+		}
+		if ( $q_args ) {
+			return 'connections?' . http_build_query( $q_args );
+		}
+	}
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	return $start;
 }
@@ -181,6 +193,8 @@ function flxi_preload_for( string $start ): array {
 			return array( array( 'FlxMailLogs', $vars ) );
 		case 'settings':
 			return array( array( 'FlxMailSettings', array() ) );
+		case 'connections':
+			return array( array( 'FlxMailConnections', array() ) );
 		case 'system':
 			return array( array( 'FlxMailSystemChecks', array() ) );
 	}

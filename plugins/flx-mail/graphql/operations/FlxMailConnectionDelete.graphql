@@ -1,0 +1,6 @@
+mutation FlxMailConnectionDelete($input: FlxMailConnectionDeleteInput!) {
+  flxMailConnectionDelete(input: $input) {
+    message
+    errors { code message field }
+  }
+}

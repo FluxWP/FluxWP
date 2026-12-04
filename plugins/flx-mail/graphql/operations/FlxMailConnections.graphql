@@ -1,0 +1,14 @@
+query FlxMailConnections {
+  flxMailConnections {
+    certificates siteName sampleImage sampleAudio
+    items {
+      databaseId name type channel active isDefault origin host state stateLabel detail testOk testError
+      appSecretMissing noInstance scenarios config secrets deleteNotice
+      deleteOptions { name label }
+    }
+    types {
+      type channel label name desc help evo countAll countOn
+      fields { key type label help required default placeholder options { value label } }
+    }
+  }
+}

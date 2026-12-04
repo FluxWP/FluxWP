@@ -51,6 +51,214 @@ type FlxMailChoice {
   label: String!
 }
 
+"""One WhatsApp or SMS connection."""
+type FlxMailConnection {
+  """Turned on."""
+  active: Boolean!
+  """Cloud API without App Secret (webhook off)."""
+  appSecretMissing: Boolean!
+  """whatsapp or sms."""
+  channel: String!
+  """Settings without secrets."""
+  config: FlxJSON
+  """Connection id."""
+  databaseId: Int!
+  """What deleting also affects."""
+  deleteNotice: String!
+  """Extra choices when deleting."""
+  deleteOptions: [FlxMailDeleteOption!]!
+  """Account, phone id or sender."""
+  detail: String!
+  """Server host (WhatsApp server types)."""
+  host: String!
+  """Default of its channel."""
+  isDefault: Boolean!
+  """Name."""
+  name: String!
+  """No account picked on the server yet."""
+  noInstance: Boolean!
+  """Migrated from Flux Certificates."""
+  origin: Boolean!
+  """What the test can send."""
+  scenarios: [String!]!
+  """Masked secrets by key; empty when not set."""
+  secrets: FlxJSON
+  """
+  Last known WhatsApp state: open, connecting, close, missing, new, error.
+  """
+  state: String!
+  """State for display."""
+  stateLabel: String!
+  """Last test error."""
+  testError: String
+  """Last test result; null when never tested."""
+  testOk: Boolean
+  """Type key."""
+  type: String!
+}
+
+"""Input for the flxMailConnectionDefault mutation."""
+input FlxMailConnectionDefaultInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Connection id."""
+  id: Int!
+}
+
+"""The payload for the flxMailConnectionDefault mutation."""
+type FlxMailConnectionDefaultPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
+}
+
+"""Input for the flxMailConnectionDelete mutation."""
+input FlxMailConnectionDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Connection id."""
+  id: Int!
+  """Ticked extra choices (purge_chat)."""
+  options: [String!]
+  """Also delete the account on the server."""
+  remote: Boolean
+}
+
+"""The payload for the flxMailConnectionDelete mutation."""
+type FlxMailConnectionDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
+}
+
+"""One form field of a connection type."""
+type FlxMailConnectionField {
+  """Default value."""
+  default: FlxJSON
+  """Help text."""
+  help: String!
+  """Config key."""
+  key: String!
+  """Label."""
+  label: String!
+  """Choices of a select."""
+  options: [FlxMailOption!]!
+  """Placeholder."""
+  placeholder: String!
+  """Required."""
+  required: Boolean!
+  """text, password, url, number, select, checkbox or heading."""
+  type: String!
+}
+
+"""Input for the flxMailConnectionSave mutation."""
+input FlxMailConnectionSaveInput {
+  """Turned on."""
+  active: Boolean
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Settings by key. An empty secret keeps the stored one."""
+  config: FlxJSON
+  """New account on the server of this connection."""
+  copyFrom: Int
+  """Connection id; empty for a new one."""
+  id: Int
+  """Name."""
+  name: String
+  """Type key."""
+  type: String!
+  """Phone number for a pairing code."""
+  waNumber: String
+}
+
+"""The payload for the flxMailConnectionSave mutation."""
+type FlxMailConnectionSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Connection id."""
+  id: Int
+  """What happened."""
+  message: String
+  """list, connect (QR) or wacSetup."""
+  next: String
+  """Phone number for the pairing code."""
+  number: String
+}
+
+"""A kind of connection (provider)."""
+type FlxMailConnectionType {
+  """whatsapp or sms."""
+  channel: String!
+  """Lines of this type."""
+  countAll: Int!
+  """Connected lines of this type."""
+  countOn: Int!
+  """One-line description."""
+  desc: String!
+  """A WhatsApp server type (QR, accounts)."""
+  evo: Boolean!
+  """Form fields."""
+  fields: [FlxMailConnectionField!]!
+  """Help text of the form."""
+  help: String!
+  """Label."""
+  label: String!
+  """Short brand name."""
+  name: String!
+  """Type key."""
+  type: String!
+}
+
+"""The Connections screen."""
+type FlxMailConnections {
+  """Flux Certificates is active."""
+  certificates: Boolean!
+  """Connections."""
+  items: [FlxMailConnection!]!
+  """Sample voice message the test sends."""
+  sampleAudio: String!
+  """Sample image the test sends."""
+  sampleImage: String!
+  """Site name (test message samples)."""
+  siteName: String!
+  """Connection types."""
+  types: [FlxMailConnectionType!]!
+}
+
+"""An extra choice when deleting a connection."""
+type FlxMailDeleteOption {
+  """Label."""
+  label: String!
+  """Option name."""
+  name: String!
+}
+
 """Stored SPF, DMARC and MX lookup."""
 type FlxMailDns {
   """When the lookup ran."""
@@ -215,6 +423,14 @@ type FlxMailNote {
   mailbox: String!
   """Note."""
   text: String!
+}
+
+"""A value and its label."""
+type FlxMailOption {
+  """Label."""
+  label: String!
+  """Value."""
+  value: String!
 }
 
 """Default opt-out texts and words."""
@@ -1032,6 +1248,21 @@ extend input FlxSettingsUpdateInput {
 }
 
 extend type RootMutation {
+  """Makes a connection the default of its channel."""
+  flxMailConnectionDefault(
+    """Input for the flxMailConnectionDefault mutation"""
+    input: FlxMailConnectionDefaultInput!
+  ): FlxMailConnectionDefaultPayload
+  """Deletes a connection, optionally from the server too."""
+  flxMailConnectionDelete(
+    """Input for the flxMailConnectionDelete mutation"""
+    input: FlxMailConnectionDeleteInput!
+  ): FlxMailConnectionDeletePayload
+  """Adds or saves a connection. WhatsApp server types are tested first."""
+  flxMailConnectionSave(
+    """Input for the flxMailConnectionSave mutation"""
+    input: FlxMailConnectionSaveInput!
+  ): FlxMailConnectionSavePayload
   """Looks up SPF, DMARC and MX and stores the result."""
   flxMailDnsCheck(
     """Input for the flxMailDnsCheck mutation"""
@@ -1084,6 +1315,8 @@ extend type RootMutation {
 }
 
 extend type RootQuery {
+  """WhatsApp and SMS connections and their types."""
+  flxMailConnections: FlxMailConnections!
   """One send log row, with the body when logging bodies is on."""
   flxMailLog(
     """Row id."""
