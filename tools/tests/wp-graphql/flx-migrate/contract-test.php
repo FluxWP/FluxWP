@@ -176,10 +176,15 @@ foreach ( FLXY_Storage::records() as $rec ) {
 	FLXY_Storage::delete( $rec['id'] );
 }
 
-// The old-name transfer scans a clean site: nothing to change.
-$r   = flxm_t_op( 'FlxMigrateStart', array( 'input' => array( 'job' => 'legacy-names', 'dry' => true ) ), $admin );
-$run = flxm_t_finish( $admin );
-flxt_same( array( 'DONE', 100, 0 ), array( $run['phase'] ?? null, $run['percent'] ?? null, $run['changed'] ?? null ), 'old names: scan of a clean site finishes with nothing to change', $run );
+// The old-name transfer only scans in a dry run: it finishes and changes nothing. (Other plugins' own test
+// fixtures can leave rows with old names on a full site, so the scan count itself is not asserted.)
+global $wpdb;
+$before = array( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options}" ), md5( (string) $wpdb->get_var( "SELECT GROUP_CONCAT(option_name) FROM {$wpdb->options}" ) ) );
+$r      = flxm_t_op( 'FlxMigrateStart', array( 'input' => array( 'job' => 'legacy-names', 'dry' => true ) ), $admin );
+$run    = flxm_t_finish( $admin );
+flxt_same( array( 'DONE', 100 ), array( $run['phase'] ?? null, $run['percent'] ?? null ), 'old names: the scan finishes', $run );
+$after = array( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options}" ), md5( (string) $wpdb->get_var( "SELECT GROUP_CONCAT(option_name) FROM {$wpdb->options}" ) ) );
+flxt_same( $before, $after, 'old names: the scan does not add, remove or rename settings' );
 flxt_same( false, (bool) get_option( 'flx_migrate_done' ), 'old names: a scan does not mark the transfer done' );
 
 // Leftovers: only after the old-name transfer is done.
