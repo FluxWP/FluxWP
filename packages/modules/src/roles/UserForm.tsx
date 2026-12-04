@@ -9,9 +9,9 @@ import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRoleOrgCreate, FlxRolePersonSave, FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
 import type { FlxUserRowFragment } from '@fluxwp/graphql/types';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Check, Modal, PhoneField, Select, Tabs, readPhone, type SelectOption } from '@fluxwp/ui';
+import { Avatar, Check, Modal, PhoneField, Select, readPhone, type SelectOption } from '@fluxwp/ui';
 import type { Translate } from './i18n';
-import { UserActivity, UserStatusLine } from './UserStatus';
+import { UserStatusLine } from './UserStatus';
 
 export type UserRow = FlxUserRowFragment;
 export type RoleChoice = { key: string; label: string; count: number; flux: boolean; assignable: boolean };
@@ -76,7 +76,6 @@ function CopyBtn({ t, text }: { t: Translate; text: string }) {
 
 function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { user: UserRow; onEdit: () => void }) {
   const { i18n } = useTranslation();
-  const [tab, setTab] = useState<'info' | 'activity'>('info');
   const role = roles.find((r) => r.key === user.wpRole);
   const staff = !!role?.flux || !!user.org || !!user.iban;
   const phoneText = user.phone ? user.phone.display || user.phone.e164 || '' : '';
@@ -103,21 +102,7 @@ function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { u
           </div>
         </header>
         <UserStatusLine t={t} lang={i18n.language} user={user} onNotice={onNotice} onDone={onClose} />
-        <Tabs<'info' | 'activity'>
-          size="seg"
-          label={t('User')}
-          current={tab}
-          onChange={setTab}
-          items={[
-            { id: 'info', label: t('Details') },
-            { id: 'activity', label: t('Activity') },
-          ]}
-          className="flxr-utabs"
-        />
-        {tab === 'activity' ? (
-          <UserActivity t={t} lang={i18n.language} userId={user.databaseId} />
-        ) : (
-          <>
+        <div className="flxr-vbody">
         <section className="flxr-vgroup">
           <h4>{t('Contact')}</h4>
           <Row icon="mail" label={t('E-mail')} copy={user.email || undefined}>
@@ -147,12 +132,14 @@ function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { u
               {user.ibanHolder}
             </Row>
           </section>
-            )}
-          </>
         )}
+        </div>
         <div className="flxr-modal-actions">
           <a className="flxr-btn flxr-pprofile" href={user.editUrl}>
             {t('Profile')}
+          </a>
+          <a className="flxr-btn" href={user.editUrl + '#activity'} title={t('Account status, sign-ins and everything the user did, on the profile page.')}>
+            {t('Activity')}
           </a>
           {user.deleteUrl && (
             <a className="flxr-btn is-danger-text" href={user.deleteUrl}>

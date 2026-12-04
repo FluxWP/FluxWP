@@ -1,11 +1,10 @@
 // Account status and activity (1.10.0). An inactive account keeps its data but has no access at all (sign-in, app,
 // API, WhatsApp assistant); it can be made active again. Used by the Users screen (column, filter, bulk action)
-// and the user window (status line, Make inactive / Make active, Activity tab).
-import { useState } from 'react';
+// and the user window (status line, Make inactive / Make active). The activity list is on the profile page (Activity tab).
 import { useQueryClient } from '@tanstack/react-query';
-import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
+import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRolesScreen, FlxUserActivity, FlxUsersScreen, FlxUsersSetActive } from '@fluxwp/graphql/operations';
-import { Empty, Icon, Loading, confirmDialog } from '@fluxwp/ui';
+import { Icon, confirmDialog } from '@fluxwp/ui';
 import type { Translate } from './i18n';
 import type { Notice, UserRow } from './UserForm';
 
@@ -95,72 +94,4 @@ export function UserStatusLine({ t, lang, user, onNotice, onDone }: { t: Transla
         ))}
     </div>
   );
-}
-
-const SOURCE_ICON: Record<string, string> = { app: 'smartphone', whatsapp: 'whatsapp', api: 'code-standards', cli: 'code-standards', cron: 'clock', web: 'desktop' };
-
-/** Activity tab of the user window: what the user did, newest first, 30 at a time. */
-export function UserActivity({ t, lang, userId }: { t: Translate; lang: string; userId: number }) {
-  const [pages, setPages] = useState<(string | null)[]>([null]);
-  return (
-    <div className="flxr-activity">
-      {pages.map((after, i) => (
-        <ActivityPage key={after ?? 'first'} t={t} lang={lang} userId={userId} after={after} last={i === pages.length - 1} onMore={(c) => setPages((p) => [...p, c])} />
-      ))}
-    </div>
-  );
-}
-
-function ActivityPage({ t, lang, userId, after, last, onMore }: { t: Translate; lang: string; userId: number; after: string | null; last: boolean; onMore: (cursor: string) => void }) {
-  const q = useFlxQuery(FlxUserActivity, { userId, first: 30, after });
-  if (!q.data) return q.isError ? <div className="flxr-notice is-error">{q.error?.message || t('The action could not be completed.')}</div> : <Loading />;
-  const c = q.data.flxUserActivity;
-  if (!c.nodes.length && !after) return <Empty icon={<Icon name="clock" size={26} />} title={t('Nothing recorded yet.')} />;
-  return (
-    <>
-      <ol className="flxr-alist">
-        {c.nodes.map((a) => (
-          <li key={a.id}>
-            <time dateTime={a.at} title={when(a.at, lang)}>
-              {when(a.at, lang)}
-            </time>
-            <span className="flxr-alist__what">
-              <strong>{a.label}</strong>
-              {a.title && (
-                <>
-                  {': '}
-                  {a.url ? <a href={a.url}>{a.title}</a> : <span>{a.title}</span>}
-                </>
-              )}
-            </span>
-            <span className="flxr-alist__src flxr-muted" title={a.ip ?? undefined}>
-              {SOURCE_ICON[a.source] && <Icon name={SOURCE_ICON[a.source]!} size={13} />} {sourceLabel(t, a.source)}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {last && c.pageInfo.hasNextPage && c.pageInfo.endCursor && (
-        <button type="button" className="flxr-btn flxr-alist__more" onClick={() => onMore(c.pageInfo.endCursor!)}>
-          {t('Show more')}
-        </button>
-      )}
-    </>
-  );
-}
-
-function sourceLabel(t: Translate, s: string): string {
-  switch (s) {
-    case 'app':
-      return t('App');
-    case 'whatsapp':
-      return 'WhatsApp';
-    case 'api':
-      return 'API';
-    case 'cli':
-      return 'WP-CLI';
-    case 'cron':
-      return t('Automatic');
-    default:
-      return t('Web');
-  }
 }

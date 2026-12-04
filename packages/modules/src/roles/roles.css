@@ -101,6 +101,7 @@
 .flxr-pbank legend{font-weight:600;padding:0 4px}
 .flxr-pbank .flxr-desc{margin:0 0 10px}
 .flxr-pprofile{margin-right:auto;text-decoration:none}
+.flxr-modal-actions a.flxr-btn{text-decoration:none}
 @media(max-width:600px){.flxr-prow2,.flxr-prow2.is-phone{grid-template-columns:minmax(0,1fr)}.flxr-prow{padding:10px 12px}.flxr-pmeta{display:none}}
 .flxr-pf .flx-ph{--flx-ph-h:36px;--flx-ph-radius:6px;--flx-ph-line:var(--flxr-bd);--flx-ph-bg:var(--flux-bg);--flx-ph-ink:var(--flux-text);gap:6px;font-size:14px}
 .flxr-pform .flxr-pf .flx-ph__cc{padding:0 10px;gap:6px;font-size:14px;border:1px solid var(--flxr-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text)}
@@ -189,14 +190,10 @@
 .flxr-ustatus__info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px}
 .flxr-ustatus__info .flxr-badge{margin:0}
 .flxr-ustatus__why{font-size:12px;max-width:320px}
-.flxr-utabs{margin:0 0 14px}
-.flxr-activity{max-height:min(56vh,520px);overflow:auto}
-.flxr-alist{list-style:none;margin:0;padding:0}
-.flxr-alist li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--flxr-bd);font-size:13px}
-.flxr-alist li:last-child{border-bottom:0}
-.flxr-alist time{color:var(--flxr-mut);font-variant-numeric:tabular-nums;white-space:nowrap}
-.flxr-alist__what{min-width:0;overflow-wrap:anywhere}
-.flxr-alist__src{display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}
-.flxr-alist__more{margin:12px auto 0;display:block}
-@media (max-width:600px){.flxr-alist li{grid-template-columns:1fr auto}.flxr-alist__what{grid-column:1/-1;grid-row:2}}
-.flxr-view .flxr-ustatus,.flxr-view .flxr-utabs{margin:0}
+/* User window: title, profile card and status stay; the details below scroll (1.10.0). */
+.modal:has(> .flxr-view){display:flex;flex-direction:column;overflow:hidden}
+.modal:has(> .flxr-view) > .modal-title{flex:none}
+.flxr-view{flex:1 1 auto;min-height:0}
+.flxr-view > .flxr-vhead,.flxr-view > .flxr-ustatus,.flxr-view > .flxr-modal-actions{flex:none}
+.flxr-vbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px}
+.flxr-view .flxr-ustatus{margin:0}
