@@ -8,6 +8,10 @@
 - **IBAN tek kullanıcıya ait olabilir**: Kullanıcı penceresinde de aynı IBAN başka kullanıcıdaysa kaydedilmez.
 - REST: `flx-roles/v1/users/export`, `users/template`, `users/import/preview`, `users/import/apply`.
 
+## 1.9.4
+- **Kullanıcı bilgi görünümü yeniden tasarlandı** (Ahmet): üstte avatar (baş harfler), ad, @kullanıcı adı ve rol rozeti; altında ikonlu **İletişim** (e-posta, WhatsApp, kullanıcı adı) ve **Kurum ve ödeme** (kurum, IBAN, alıcı adı) grupları; e-posta, numara ve IBAN yanında Kopyala düğmesi.
+- Telefon ülke kodu varsayılanı kullanıcının diline göre (flx-brand 1.10.2): Türkçe → Türkiye +90, İngilizce → ABD +1, bölgeli dil (en_GB) → kendi ülkesi. Yönetim panelinde giriş yapan kullanıcının diline bakar; panel dışında WooCommerce mağaza ülkesi / site dili eskisi gibi.
+
 ## 1.9.3
 - **Kullanıcı penceresi önce bilgi görünümüyle açılır** (Ahmet): satıra basınca form yerine e-posta, kullanıcı adı, WhatsApp, rol, kurum ve IBAN salt okunur görünür; **Düzenle** forma geçirir, **Vazgeç** görünüme döndürür. "Kullanıcı ekle" doğrudan formda açılır.
 - Yönetici ya da kendi hesabınızın rol alanı artık soluk (kapalı) görünür ve altında nedeni yazar; önceden normal alan gibi görünüp basınca açılmıyordu.
