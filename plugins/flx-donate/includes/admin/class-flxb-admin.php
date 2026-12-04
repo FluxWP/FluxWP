@@ -28,7 +28,7 @@ final class FLXB_Admin {
 	const SLUG = 'flxb-dashboard';
 
 	/** 2.36.0: pages that are React screens on the Flux GraphQL shell (page slug => start page). */
-	const SCREENS = array( 'flxb-dashboard', 'flxb-donations', 'flxb-donors', 'flxb-subscriptions', 'flxb-types', 'flxb-add', 'flxb-partners', 'flxb-track', 'flxb-import', 'flxb-reports', 'flxb-settings' );
+	const SCREENS = array( 'flxb-dashboard', 'flxb-donations', 'flxb-donors', 'flxb-subscriptions', 'flxb-types', 'flxb-add', 'flxb-partners', 'flxb-orgs', 'flxb-track', 'flxb-import', 'flxb-reports', 'flxb-settings' );
 
 	/** Rows of the first list page (the screen's PER). */
 	const LIST_PER = 25;
@@ -40,6 +40,7 @@ final class FLXB_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		FLXB_Boxes::init();
 		add_action( 'admin_menu', array( __CLASS__, 'register_screens' ), 20 );
+		add_action( 'admin_menu', array( __CLASS__, 'users_menu' ), 30 );
 		add_action( 'admin_head', array( __CLASS__, 'menu_icon_css' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_flxb_csv', array( 'FLXB_Page_Donations', 'csv' ) );
@@ -140,6 +141,18 @@ final class FLXB_Admin {
 	}
 
 	/**
+	 * 2.65.0: Users › Organizations: the organizations and service places (partners) with their people, lead,
+	 * accountant, agreements and short figures. The same React screen and data as Donations › Partners, seen
+	 * from the people side; after Flux Roles's Roles item (admin_menu 30).
+	 */
+	public static function users_menu() {
+		if ( ! flxb_track_enabled() || ! flxb_can_view() ) {
+			return;
+		}
+		self::$hooks[] = add_users_page( __( 'Organizations', 'flx-donate' ), __( 'Organizations', 'flx-donate' ), FLXB_CAP_VIEW, FLXB_Page_Partners::ORGS, array( 'FLXB_Page_Partners', 'render' ) );
+	}
+
+	/**
 	 * 2.2.0: staff without the dashboard: WordPress refuses page=flxb-dashboard (Flux Roles's start screen
 	 * links there), so send them to their first page.
 	 */
@@ -171,7 +184,7 @@ final class FLXB_Admin {
 		if ( ! in_array( $hook, self::$hooks, true ) ) {
 			return;
 		}
-		if ( in_array( self::q( 'page' ), array( 'flxb-add', 'flxb-partners', 'flxb-track' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
+		if ( in_array( self::q( 'page' ), array( 'flxb-add', 'flxb-partners', 'flxb-orgs', 'flxb-track' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
 			flx_phone_enqueue(); // 2.42.0: the phone fields of the Add donation screen; 2.56.0: and the "send to a number" field of Tracking.
 		}
 		if ( 'flxb-settings' === self::q( 'page' ) ) {
@@ -480,6 +493,7 @@ final class FLXB_Admin {
 			'flxb-types'         => array( 'types', 'preload_types' ),
 			'flxb-add'           => array( 'add', 'preload_add' ),
 			'flxb-partners'      => array( 'partners', 'preload_partners' ),
+			'flxb-orgs'          => array( 'orgs', 'preload_orgs' ),
 			'flxb-track'         => array( 'track', 'preload_track' ),
 			'flxb-import'        => array( 'import', 'preload_import' ),
 			'flxb-reports'       => array( 'reports', 'preload_reports' ),
@@ -497,7 +511,7 @@ final class FLXB_Admin {
 					'enabled'      => array( __CLASS__, $enabled[ $page ] ?? 'screen_enabled' ),
 					'options'      => array( __CLASS__, 'screen_options' ),
 					'start'        => $s[0],
-					'needs'        => function_exists( 'flx_phone_enqueue' ) && in_array( $page, array( 'flxb-add', 'flxb-partners' ), true ) ? array( 'flxPhone' ) : array(), // 2.53.0: the phone widget of Add donation and of the partner drawer, also reached in-app.
+					'needs'        => function_exists( 'flx_phone_enqueue' ) && in_array( $page, array( 'flxb-add', 'flxb-partners', 'flxb-orgs' ), true ) ? array( 'flxPhone' ) : array(), // 2.53.0: the phone widget of Add donation and of the partner drawer, also reached in-app.
 					'container_id' => 'flxdn-app',
 					'preload'      => array( __CLASS__, $s[1] ),
 					'wrap_class'   => 'flxdn-react',
@@ -854,6 +868,11 @@ final class FLXB_Admin {
 				),
 			);
 		}
+		return array( array( 'FlxDonatePartners', array() ) );
+	}
+
+	/** 2.65.0: Users › Organizations starts with the partner list (the same query as Partners). */
+	public static function preload_orgs() {
 		return array( array( 'FlxDonatePartners', array() ) );
 	}
 
