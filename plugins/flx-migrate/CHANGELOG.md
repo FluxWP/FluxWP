@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.2.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.2.0
 - **Aktarımlar**: eklentiler arası veri aktarımı artık Flux Migrate'te iş (job) olarak yapılır; eklentiler kendi içinde başka eklentinin verisini otomatik taşımaz. İş `flx_migrate_jobs` filtresiyle kaydolur (`FLXM_Job`, bkz. API.md); hedef ya da kaynak eklenti sitede yoksa listede görünmez. Her aktarım elle başlar ve tekrar çalıştırılabilir (zaten yerinde olanı atlar).
 - **Yedek ve geri alma**: gerçek çalıştırmadan önce Flux Backup otomatik yedek alır (kilitli; eski ad aktarımında tam yedek, diğerlerinde veritabanı). Flux Backup yoksa başlamaz. Biten çalıştırma Geçmiş'ten **Geri al** ile veritabanını o yedekten geri yükler.

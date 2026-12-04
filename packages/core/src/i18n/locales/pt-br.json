@@ -43,7 +43,20 @@
   "screenLoadError": {
     "title": "Não foi possível carregar esta tela",
     "body": "Se o plugin foi apenas atualizado, o cache do navegador ou site ainda pode segurar arquivos antigos. Recarregar a página (Ctrl/Cmd + Shift + R); se persistir, purgar o cache do site.",
-    "reload": "Recarregar página"
+    "reload": "Recarregar página",
+    "retry": "Tentar novamente",
+    "unavailable": "O site não está respondendo agora (pode haver uma atualização de plugin em andamento). A tela volta sozinha quando ele responder; você também pode tentar novamente."
+  },
+  "netStatus": {
+    "retrying": "O site não está respondendo agora (pode haver uma atualização de plugin em andamento). Tentando novamente…",
+    "offlineRetrying": "Sem conexão. Tentando novamente…",
+    "unavailable": "O site não está respondendo agora (pode haver uma atualização de plugin em andamento). Será tentado novamente em instantes.",
+    "offline": "Sem conexão com o site. Será tentado novamente quando a conexão voltar.",
+    "signedOut": "Sua sessão expirou. Recarregue a página para entrar novamente.",
+    "failed": "Alguns dados não puderam ser carregados.",
+    "failedDetail": "Alguns dados não puderam ser carregados: {{message}}",
+    "retry": "Tentar novamente",
+    "close": "Fechar"
   },
   "errors": {
     "invalid_url": "Este endereço não é válido.",

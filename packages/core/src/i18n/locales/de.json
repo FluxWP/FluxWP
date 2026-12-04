@@ -43,7 +43,20 @@
   "screenLoadError": {
     "title": "Diese Ansicht konnte nicht geladen werden",
     "body": "Wenn das Plugin gerade aktualisiert wurde, kann der Browser oder der Website-Cache noch alte Dateien halten. Hard-Reload der Seite (Ctrl/Cmd + Shift + R); wenn es fortbesteht, spülen Sie den Website-Cache.",
-    "reload": "Seite neu laden"
+    "reload": "Seite neu laden",
+    "retry": "Erneut versuchen",
+    "unavailable": "Die Website antwortet gerade nicht (möglicherweise läuft ein Plugin-Update). Die Ansicht kehrt von selbst zurück, sobald sie antwortet; Sie können es auch erneut versuchen."
+  },
+  "netStatus": {
+    "retrying": "Die Website antwortet gerade nicht (möglicherweise läuft ein Plugin-Update). Neuer Versuch…",
+    "offlineRetrying": "Keine Verbindung. Neuer Versuch…",
+    "unavailable": "Die Website antwortet gerade nicht (möglicherweise läuft ein Plugin-Update). Es wird gleich erneut versucht.",
+    "offline": "Keine Verbindung zur Website. Es wird erneut versucht, sobald die Verbindung zurück ist.",
+    "signedOut": "Ihre Sitzung ist abgelaufen. Laden Sie die Seite neu, um sich erneut anzumelden.",
+    "failed": "Einige Daten konnten nicht geladen werden.",
+    "failedDetail": "Einige Daten konnten nicht geladen werden: {{message}}",
+    "retry": "Erneut versuchen",
+    "close": "Schließen"
   },
   "errors": {
     "invalid_url": "Diese Adresse ist ungültig.",

@@ -43,7 +43,20 @@
   "screenLoadError": {
     "title": "Cet écran n’a pas pu être chargé",
     "body": "Si le plugin vient d'être mis à jour, le navigateur ou le cache du site peut toujours contenir de vieux fichiers. Recharger la page (Ctrl/Cmd + Shift + R); si elle persiste, purger le cache du site.",
-    "reload": "Recharger la page"
+    "reload": "Recharger la page",
+    "retry": "Réessayer",
+    "unavailable": "Le site ne répond pas pour le moment (une mise à jour d’extension est peut-être en cours). L’écran revient de lui-même dès qu’il répond ; vous pouvez aussi réessayer."
+  },
+  "netStatus": {
+    "retrying": "Le site ne répond pas pour le moment (une mise à jour d’extension est peut-être en cours). Nouvelle tentative…",
+    "offlineRetrying": "Pas de connexion. Nouvelle tentative…",
+    "unavailable": "Le site ne répond pas pour le moment (une mise à jour d’extension est peut-être en cours). Nouvel essai sous peu.",
+    "offline": "Pas de connexion au site. Nouvel essai dès le retour de la connexion.",
+    "signedOut": "Votre session a expiré. Rechargez la page pour vous reconnecter.",
+    "failed": "Certaines données n’ont pas pu être chargées.",
+    "failedDetail": "Certaines données n’ont pas pu être chargées : {{message}}",
+    "retry": "Réessayer",
+    "close": "Fermer"
   },
   "errors": {
     "invalid_url": "Cette adresse n'est pas valide.",

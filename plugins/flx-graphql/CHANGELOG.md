@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.9
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.8.8
 - Ortak ekran genişliği: her ekranın ana paneli aynı en fazla genişlikte ve ortada (`--flx-page-max`, varsayılan 1440 px; Flux Admin › Görünüm › Ekran genişliği). Önceden paneller geniş ekranda sola yaslı ve tam genişlikti, bazı ekranlar dar kalıyordu.
 

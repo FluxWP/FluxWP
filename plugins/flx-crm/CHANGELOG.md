@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.14.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.14.0
 - **WhatsApp kişileri CRM'e kendiliğinden akmaz** (Ahmet): Chat kaynağı kişiyi yalnız Flux Mail'de "Kişileri CRM'e aktar" açık bağlantıdan açar (varsayılan kapalı). Rehber ve sohbet kişileri artık bağış, sertifika, form ve asistan kaydından gelen kişilerle karışmaz; test telefonu bağlanınca CRM kirlenmez.
 - **Mesajlar CRM'e kopyalanmaz**: zaman tüneline "WhatsApp mesajı" satırı yazılmaz, "Mesajları zaman tüneline yaz" ayarı ve içe aktarma adımı kalktı. Kişi kartında Flux Chat'in "WhatsApp mesajları" bölümü numaraya göre mesajları Chat'ten okuyup kartın içinde gösterir.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.89.4
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 1.89.3
 - WhatsApp assistant requests carry the chat as a `session` (Flux AI 0.38.4 turns it into a hashed OpenRouter `session_id`), so one conversation stays on one provider and the prompt cache is hit. With Flux AI 0.38.4 and Flux Cloud 0.4.7 the fixed prompt and tools are read from the cache on OpenRouter / Flux Cloud too.
 

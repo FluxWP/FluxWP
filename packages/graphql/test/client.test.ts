@@ -20,6 +20,45 @@ function setup(...responses: Response[]) {
   return { f, gql: createGraphQLClient({ api }) };
 }
 
+describe('GraphQL client: failed HTTP answers', () => {
+  it('a WordPress maintenance 503 (wp_die JSON) is an UNAVAILABLE error, never data', async () => {
+    const { gql } = setup(
+      json(503, { code: 'wp_die', message: 'Briefly unavailable for scheduled maintenance. Check back in a minute.', data: { status: 503 }, additional_errors: [] }),
+    );
+    await expect(gql.request(Tasks)).rejects.toMatchObject({ name: 'FlxGraphQLError', code: 'UNAVAILABLE', status: 503 });
+  });
+
+  it('an HTML 503 page is UNAVAILABLE', async () => {
+    const { gql } = setup(new Response('<html><body>Maintenance</body></html>', { status: 503 }));
+    await expect(gql.request(Tasks)).rejects.toMatchObject({ code: 'UNAVAILABLE', status: 503 });
+  });
+
+  it('a REST error without GraphQL errors keeps its HTTP meaning', async () => {
+    const { gql } = setup(json(500, { code: 'internal_server_error', message: 'Critical error', data: { status: 500 } }));
+    await expect(gql.request(Tasks)).rejects.toMatchObject({ code: 'INTERNAL', status: 500, message: 'Critical error' });
+  });
+
+  it('a 200 answer in the WordPress error shape is BAD_RESPONSE', async () => {
+    const { gql } = setup(json(200, { code: 'wp_die', message: 'Nope', data: { status: 200 } }));
+    await expect(gql.request(Tasks)).rejects.toMatchObject({ code: 'BAD_RESPONSE' });
+  });
+
+  it('a dropped connection is NETWORK', async () => {
+    const f = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const api = createClient({ siteUrl: 'https://x.org', fetchImpl: f, getCredentials: async () => null });
+    await expect(createGraphQLClient({ api }).request(Tasks)).rejects.toMatchObject({ code: 'NETWORK', status: 0 });
+  });
+
+  it('a batch answered by maintenance falls back and fails each query cleanly', async () => {
+    const m = () => json(503, { code: 'wp_die', message: 'Maintenance', data: { status: 503 } });
+    const { gql } = setup(m(), m(), m());
+    const a = gql.request(Tasks, { first: 1 });
+    const b = gql.request(Tasks, { first: 2 });
+    await expect(a).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+    await expect(b).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+  });
+});
+
 describe('GraphQL client', () => {
   it('reads with a persisted GET next to wp-json', async () => {
     const { f, gql } = setup(json(200, { data: { flxTasks: [{ id: '1' }] } }));
@@ -60,10 +99,11 @@ describe('GraphQL client', () => {
     const notAllowed = setup(json(400, { errors: [{ message: 'Not allowed', extensions: { code: 'QUERY_NOT_ALLOWED' } }] }));
     await expect(notAllowed.gql.request(Tasks)).rejects.toMatchObject({ code: 'QUERY_NOT_ALLOWED', status: 400 });
 
+    // A proxy error page (502) means the site is not reachable right now: retried, not a broken answer.
     const html = setup(new Response('<html>', { status: 502 }));
     const e = await html.gql.request(Tasks).catch((x: unknown) => x);
     expect(e).toBeInstanceOf(FlxGraphQLError);
-    expect((e as FlxGraphQLError).code).toBe('BAD_RESPONSE');
+    expect((e as FlxGraphQLError).code).toBe('UNAVAILABLE');
   });
 
   it('keeps partial data when only a nested field failed', async () => {

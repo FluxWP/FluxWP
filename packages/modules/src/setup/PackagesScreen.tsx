@@ -149,7 +149,7 @@ function Packages() {
   // asks the update server and keeps a PHP worker busy for a while, and the table request must not queue behind it.
   const tableReady = !rowsQ.isLoading;
   useEffect(() => {
-    if (!autoChecked.current && tableReady && overview.data?.flxSetupOverview.autoCheck) {
+    if (!autoChecked.current && tableReady && overview.data?.flxSetupOverview?.autoCheck) {
       autoChecked.current = true;
       autoRun.current = true;
       check.mutate({});

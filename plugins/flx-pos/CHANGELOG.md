@@ -1,5 +1,9 @@
 # Flux POS Entegrator
 
+## 0.4.4
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.4.3
 - Güvenlik: çekimin bankada bittiği modellerde (3D Pay, ortak ödeme sayfası) "ödendi" diyen banka dönüşü artık bankadan durum sorgusuyla doğrulanır: Akbank, Garanti, Denizbank (InterPos), Tosla ve PayFor altyapıları. Bu bankaların dönüş imzasında imzalanan alanların listesi dönüşle birlikte gelir ya da değerler ayraçsız birleştirilir; elinde gerçek bir dönüş olan biri aynı imzayla onaylanmış gibi görünen bir dönüş yazabiliyordu. Sorgu ödemeyi doğrulamazsa sipariş ödenmiş sayılmaz, "kontrol gerektiriyor" notuyla beklemeye alınır.
 - Güvenlik: Garanti 3D modelinde provizyon tutarı ve para birimi işlem kaydından gönderilir; dönüşteki imzasız `txnamount` alanı kullanılmaz.

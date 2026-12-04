@@ -43,7 +43,20 @@
   "screenLoadError": {
     "title": "无法加载此页面",
     "body": "pl如刚刚更新,row或场地ache仍可能持有老的档案, page上load(Ctrl/Cmd + Shift + R);如果 page固不化,则pur出场地ache。",
-    "reload": "重新加载页面"
+    "reload": "重新加载页面",
+    "retry": "重试",
+    "unavailable": "网站暂时没有响应（可能正在更新插件）。网站恢复响应后页面会自动恢复，你也可以重试。"
+  },
+  "netStatus": {
+    "retrying": "网站暂时没有响应（可能正在更新插件）。正在重试…",
+    "offlineRetrying": "没有网络连接。正在重试…",
+    "unavailable": "网站暂时没有响应（可能正在更新插件）。稍后将自动重试。",
+    "offline": "无法连接到网站。连接恢复后将重试。",
+    "signedOut": "会话已过期。请刷新页面重新登录。",
+    "failed": "部分数据无法加载。",
+    "failedDetail": "部分数据无法加载：{{message}}",
+    "retry": "重试",
+    "close": "关闭"
   },
   "errors": {
     "invalid_url": "该地址无效。",

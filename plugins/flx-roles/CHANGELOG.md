@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.11.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 1.11.0
 - **Hesap aktif / pasif** (Ahmet): kullanıcı silinmeden pasif yapılır, verisi kalır, tekrar aktif yapılabilir. Pasif hesabın **hiçbir erişimi olmaz**: giriş (giriş formu, WooCommerce, e-posta, sosyal / Site Kit) "Bu hesap pasif" der; açık oturumlar hemen kapanır; çerez, uygulama parolası, Flux App belirteci ve diğer belirteçlerle gelen istek "kimse" olur; doğrudan kullanıcı atayan kod (MCP anahtarı, zamanlanmış görev, imzalı bağlantı) hiçbir yetki bulamaz; Flux App belirteçleri iptal edilir; parola sıfırlama kapalı. WhatsApp asistanı numarayı personel olarak tanımaz, müşteri gibi davranır. Rol ya da yetkiyle kişi seçen listelerden (görev atama, sohbet personel bağlama, bildirim hedefleri) düşer.
 - Kendi hesabınızı ve son aktif yöneticiyi pasif yapamazsınız.
