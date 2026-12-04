@@ -2,6 +2,8 @@
 // each partner or came in through it, its cost or gift price, what was paid and what is open; the month cards
 // and one partner's records), and the partner editor (?id=N, ?tab=edit) with its agreements and payments.
 // PHP preloads the page of the address (FLXB_Admin::preload_partners()); the CSV stays a download.
+// 2.65.0: Users › Organizations (Orgs, ?page=flxb-orgs) is the same list seen from the people side: kind tabs,
+// search, people / lead / accountant columns; the drawer adds the organization's people and short figures.
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -18,7 +20,7 @@ import {
   FlxDonationPartnerSave,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonatePartnerQuery, FlxDonatePartnersQuery } from '@fluxwp/graphql/types';
-import { Check, DatePicker, Loading, Modal, Screen, Select, type ScreenBack, type SelectOption } from '@fluxwp/ui';
+import { Avatar, Check, DatePicker, ListBar, Loading, Modal, Screen, Select, Tabs, type ScreenBack, type SelectOption } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { Phone, phoneOf } from './Add';
 import { Ico, useBackButton, useDonate } from './shared';
@@ -410,7 +412,7 @@ export function Partner({ id, query, notice }: { id: number; query: string; noti
   return <Editor key={p.databaseId} p={p} back={back} notice={notice} />;
 }
 
-function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack | undefined; notice: ReactNode; drawer?: { onSaved: (id: number) => void }; onSettle?: (id: number) => void }) {
+function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: ScreenBack | undefined; notice: ReactNode; drawer?: { onSaved: (id: number) => void }; onSettle?: (id: number) => void; asOrg?: boolean }) {
   const host = useHost();
   const { t, told } = useDonate();
   const { scope } = useGraphQL();
@@ -421,8 +423,9 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
     name: p.name,
     pkey: p.pkey,
     group: p.group,
-    isService: p.isService,
-    isSource: p.isSource,
+    // 2.65.0: a new one from Users › Organizations is an organization (brings gifts in), not a service place.
+    isService: asOrg && !p.databaseId ? false : p.isService,
+    isSource: asOrg && !p.databaseId ? true : p.isSource,
     typeIds: p.typeIds,
     contactName: p.contactName,
     phone: p.phone,
@@ -540,16 +543,27 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
           {t('Settlement')}
         </button>
       ) : null}
+      {p.stats.length ? (
+        <dl className="flxdn-pstats">
+          {p.stats.map((x) => (
+            <div key={x.label}>
+              <dt>{x.label}</dt>
+              <dd>{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </div>
   ) : null;
 
   const body = (
     <>
       {summary}
+      {p.databaseId && (p.isSource || p.members.length) ? <Members p={p} /> : null}
       <div className="flxdn-grid flxdn-grid--1-1">
         <section className="flxdn-card">
           <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{t('Partner')}</h2>
+            <h2 className="flxdn-card__title">{asOrg ? t('Organization') : t('Partner')}</h2>
           </div>
           <form className="flxdn-form flxdn-pform" ref={formRef} onSubmit={submit} autoComplete="off">
             <fieldset disabled={!can} className="flxdn-fieldset flxdn-pform__sections">
@@ -590,12 +604,6 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
                       <Select id="flxdn-pacc" value={String(v.accounting)} onChange={(x) => set('accounting', Number(x))} options={staffChoices} />
                     </div>
                   </div>
-                  {p.databaseId ? (
-                    <p className="flxdn-help">
-                      {p.people.length ? t('%d people of this organization:', p.people.length) + ' ' + p.people.map((x) => x.label).join('; ') : t('Nobody is in this organization yet.')}{' '}
-                      {p.usersUrl ? <a href={p.usersUrl}>{t('Users')}</a> : null}
-                    </p>
-                  ) : null}
                 </div>
               ) : null}
               <div className="flxdn-psect">
@@ -926,7 +934,7 @@ function Editor({ p, back, notice, drawer, onSettle }: { p: P; back?: ScreenBack
 }
 
 /** The partner drawer: details, agreements and payments of one partner (or the new partner form) beside the list. */
-function PartnerDrawer({ id, notice, onOpen, onClose, onSettle }: { id: number; notice: ReactNode; onOpen: (id: number) => void; onClose: () => void; onSettle: (id: number) => void }) {
+function PartnerDrawer({ id, notice, onOpen, onClose, onSettle, asOrg }: { id: number; notice: ReactNode; onOpen: (id: number) => void; onClose: () => void; onSettle: (id: number) => void; asOrg?: boolean }) {
   const host = useHost();
   const { t, open } = useDonate();
   const q = useFlxQuery(FlxDonatePartner, { id });
@@ -944,7 +952,7 @@ function PartnerDrawer({ id, notice, onOpen, onClose, onSettle }: { id: number; 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  const title = id ? p?.name || t('Partners') : t('New partner');
+  const title = id ? p?.name || t('Partners') : asOrg ? t('New organization') : t('New partner');
   const href = PAGE + '&id=' + id;
   return (
     <div
@@ -990,7 +998,7 @@ function PartnerDrawer({ id, notice, onOpen, onClose, onSettle }: { id: number; 
           </div>
         </header>
         <div className="flxdn-drawer__body">
-          {!q.data ? q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading /> : !p ? <p className="flxdn-muted">{t('Partner not found.')}</p> : <Editor key={p.databaseId} p={p} notice={notice} drawer={{ onSaved: onOpen }} onSettle={onSettle} />}
+          {!q.data ? q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading /> : !p ? <p className="flxdn-muted">{t('Partner not found.')}</p> : <Editor key={p.databaseId} p={p} notice={notice} drawer={{ onSaved: onOpen }} onSettle={onSettle} asOrg={asOrg} />}
         </div>
       </aside>
     </div>
@@ -1007,4 +1015,201 @@ export function groupTypeOptions(types: { value: string; label: string }[], opts
     const label = key === '' ? allLabel : o.label.startsWith(group + ' — ') ? o.label.slice(group.length + 3) : o.label;
     return { value: o.value, label, group };
   });
+}
+
+/** 2.65.0: the people of an organization (their organization on the Users screen), with lead and accountant marked. */
+function Members({ p }: { p: P }) {
+  const { t } = useDonate();
+  return (
+    <section className="flxdn-card flxdn-members-card">
+      <div className="flxdn-card__head">
+        <div>
+          <h2 className="flxdn-card__title">
+            {t('People')} <span className="flxdn-pill flxdn-pill--muted">{p.members.length}</span>
+          </h2>
+          <p className="flxdn-card__hint">{t('Site users whose organization is this one. The organization of a person is chosen on the Users screen.')}</p>
+        </div>
+        {p.usersUrl ? (
+          <a className="flxdn-btn flxdn-btn--sm" href={p.usersUrl}>
+            {t('Users')}
+          </a>
+        ) : null}
+      </div>
+      {!p.members.length ? (
+        <p className="flxdn-muted">{t('Nobody is in this organization yet.')}</p>
+      ) : (
+        <div className="flxdn-tablewrap flxdn-tablewrap--mid">
+          <table className="flxdn-table flxdn-table--compact flxdn-members">
+            <thead>
+              <tr>
+                <th scope="col">{t('Name')}</th>
+                <th scope="col">{t('Role')}</th>
+                <th scope="col">{t('WhatsApp')}</th>
+                <th scope="col">{t('E-mail')}</th>
+                <th scope="col">IBAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.members.map((m) => (
+                <tr key={m.databaseId}>
+                  <td className="flxdn-col-main">
+                    <span className="flxdn-member">
+                      <Avatar name={m.name} size={30} />
+                      <span>
+                        {m.url ? (
+                          <a className="flxdn-linkbtn" href={m.url}>
+                            {m.name}
+                          </a>
+                        ) : (
+                          <b>{m.name}</b>
+                        )}
+                        {m.lead ? <span className="flxdn-pill flxdn-pill--ok">{t('Lead')}</span> : null}
+                        {m.accounting ? <span className="flxdn-pill flxdn-pill--recurring">{t('Accounting')}</span> : null}
+                        <span className="flxdn-sub2">@{m.login}</span>
+                      </span>
+                    </span>
+                  </td>
+                  <td data-label={t('Role')}>{m.roles || <span className="flxdn-muted">—</span>}</td>
+                  <td data-label={t('WhatsApp')}>
+                    {m.phone ? (
+                      <a href={'https://wa.me/' + m.whatsapp} target="_blank" rel="noreferrer">
+                        {m.phone}
+                      </a>
+                    ) : (
+                      <span className="flxdn-muted">—</span>
+                    )}
+                  </td>
+                  <td data-label={t('E-mail')}>{m.email ? <a href={'mailto:' + m.email}>{m.email}</a> : <span className="flxdn-muted">—</span>}</td>
+                  <td data-label="IBAN">{m.ibanEnd ? <span className="flxdn-mono">…{m.ibanEnd}</span> : <span className="flxdn-muted">—</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+type OrgKind = 'all' | 'source' | 'service';
+
+/**
+ * 2.65.0: Users › Organizations: the organizations (bring gifts in) and service places with their people, lead and
+ * accountant; a row opens the partner drawer with the people and short figures. Same data as Partners.
+ */
+export function Orgs({ notice }: { notice: ReactNode }) {
+  const host = useHost();
+  const { t, lang, open: go } = useDonate();
+  const list = useFlxQuery(FlxDonatePartners, {});
+  const [kind, setKind] = useState<OrgKind>('all');
+  const [typed, setTyped] = useState('');
+  const [open, setOpen] = useState<number | null>(null);
+  const d = list.data?.flxDonationPartners;
+  if (!d) return <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Organizations')} notice={notice}>{list.isError ? <Failed retry={() => void list.refetch()} /> : <Loading />}</Screen>;
+
+  const fold = (x: string) => x.toLocaleLowerCase(lang);
+  const q = fold(typed.trim());
+  const ofKind = (k: OrgKind) => d.items.filter((p) => k === 'all' || (k === 'source' ? p.isSource : p.isService));
+  const rows = ofKind(kind).filter((p) => !q || fold(p.name + ' ' + p.group + ' ' + p.lead + ' ' + p.accounting + ' ' + p.contact).includes(q));
+  const num = (n: number) => n.toLocaleString(lang);
+  const kinds: { id: OrgKind; label: string }[] = [
+    { id: 'all', label: t('All') },
+    { id: 'source', label: t('Organizations') },
+    { id: 'service', label: d.partnerLabel || t('Service places') },
+  ];
+  const settle = (pid: number) => {
+    const p = d.items.find((x) => x.databaseId === pid);
+    go(PAGE + '&tab=settle&kind=' + (p && !p.isSource ? 'service' : 'source') + '&partner=' + pid);
+  };
+
+  return (
+    <Screen
+      className="flxdn flxdn-orgs"
+      width="wide"
+      icon={host.appIcon}
+      title={t('Organizations')}
+      subtitle={t('Organizations and service places, their people, responsible staff and agreements. A row opens the organization.')}
+      actions={
+        d.canManage ? (
+          <button type="button" className="flxdn-btn flxdn-btn--primary" onClick={() => setOpen(0)}>
+            <Ico name="plus" size={15} /> {t('New organization')}
+          </button>
+        ) : null
+      }
+      notice={open === null ? notice : null}
+    >
+      <Tabs<OrgKind> size="seg" label={t('Kind')} current={kind} onChange={setKind} items={kinds.map((k) => ({ id: k.id, label: k.label, badge: num(ofKind(k.id).length) }))} />
+      <ListBar
+        id="flxb-orgs"
+        searchLabel={false}
+        onSubmit={() => undefined}
+        onClear={typed ? () => setTyped('') : undefined}
+        search={<input type="search" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} placeholder={t('Search by name, group or person')} aria-label={t('Search')} />}
+      />
+      <div className="flxdn-panel">
+        {!rows.length ? (
+          <div className="flxdn-emptystate">
+            <Ico name="users" size={32} />
+            <h2>{d.items.length ? t('Nothing matches.') : t('No organizations yet')}</h2>
+            {d.items.length ? null : <p>{t('Add the offices and organizations that bring gifts in, and the places that carry the work out.')}</p>}
+          </div>
+        ) : (
+          <div className="flxdn-tablewrap">
+            <table className="flxdn-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('Name')}</th>
+                  <th scope="col">{t('Kind')}</th>
+                  <th scope="col" className="num">
+                    {t('People')}
+                  </th>
+                  <th scope="col">{t('Lead')}</th>
+                  <th scope="col">{t('Accounting')}</th>
+                  <th scope="col">{t('Agreement')}</th>
+                  <th scope="col">{t('Status')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((p) => (
+                  <tr
+                    key={p.databaseId}
+                    className="flxdn-row-click"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest('a,button')) return;
+                      setOpen(p.databaseId);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && e.target === e.currentTarget) setOpen(p.databaseId);
+                    }}
+                  >
+                    <td className="flxdn-col-main">
+                      <button type="button" className="flxdn-linkbtn" onClick={() => setOpen(p.databaseId)}>
+                        {p.name}
+                      </button>
+                      {p.group ? <span className="flxdn-sub2">{p.group}</span> : null}
+                    </td>
+                    <td data-label={t('Kind')}>
+                      <span className="flxdn-orgkind">
+                        {p.isSource ? <span className="flxdn-pill flxdn-pill--recurring">{t('Organization')}</span> : null}
+                        {p.isService ? <span className="flxdn-pill flxdn-pill--ok">{d.partnerLabel || t('Service place')}</span> : null}
+                      </span>
+                    </td>
+                    <td className="num" data-label={t('People')}>
+                      {p.people ? num(p.people) : <span className="flxdn-muted">—</span>}
+                    </td>
+                    <td data-label={t('Lead')}>{p.lead || <span className="flxdn-muted">—</span>}</td>
+                    <td data-label={t('Accounting')}>{p.accounting || <span className="flxdn-muted">—</span>}</td>
+                    <td data-label={t('Agreement')}>{p.agreement}</td>
+                    <td data-label={t('Status')}>{p.active ? <span className="flxdn-pill flxdn-pill--ok">{t('Active')}</span> : <span className="flxdn-pill flxdn-pill--muted">{t('Passive')}</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      {open !== null ? <PartnerDrawer id={open} notice={notice} onOpen={setOpen} onClose={() => setOpen(null)} onSettle={settle} asOrg /> : null}
+    </Screen>
+  );
 }

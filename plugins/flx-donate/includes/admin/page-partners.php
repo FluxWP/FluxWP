@@ -15,6 +15,9 @@ final class FLXB_Page_Partners {
 
 	const SLUG = 'flxb-partners';
 
+	/** 2.65.0: Users › Organizations (the same screen, organization view). */
+	const ORGS = 'flxb-orgs';
+
 	public static function init() {
 		add_action( 'admin_post_flxb_partner_settle_csv', array( __CLASS__, 'settle_csv' ) );
 	}

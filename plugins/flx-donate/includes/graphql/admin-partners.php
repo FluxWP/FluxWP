@@ -47,6 +47,33 @@ flx_gql_type(
 				'agreement'  => array( 'String!', __( 'State of its agreements.', 'flx-donate' ) ),
 				'contact'    => array( 'String!', __( 'Contact person and phone.', 'flx-donate' ) ),
 				'active'     => array( 'Boolean!', __( 'Active.', 'flx-donate' ) ),
+				'isService'  => array( 'Boolean!', __( 'Carries the work out.', 'flx-donate' ) ),
+				'isSource'   => array( 'Boolean!', __( 'Brings gifts in.', 'flx-donate' ) ),
+				'people'     => array( 'Int!', __( 'Site users of the organization.', 'flx-donate' ) ),
+				'lead'       => array( 'String!', __( 'Name of the organization\'s lead; empty without one.', 'flx-donate' ) ),
+				'accounting' => array( 'String!', __( 'Name of the organization\'s accountant; empty without one.', 'flx-donate' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxDonationPartnerMember',
+	array(
+		'description' => __( 'A site user of an organization (their organization on the Users screen).', 'flx-donate' ),
+		'fields'      => flxb_gql_admin_fields(
+			array(
+				'databaseId' => array( 'Int!', __( 'User id.', 'flx-donate' ) ),
+				'name'       => array( 'String!', __( 'Name.', 'flx-donate' ) ),
+				'login'      => array( 'String!', __( 'Username.', 'flx-donate' ) ),
+				'roles'      => array( 'String!', __( 'Roles.', 'flx-donate' ) ),
+				'email'      => array( 'String!', __( 'E-mail.', 'flx-donate' ) ),
+				'phone'      => array( 'String!', __( 'WhatsApp number, formatted; empty without one.', 'flx-donate' ) ),
+				'whatsapp'   => array( 'String!', __( 'WhatsApp number, digits only; empty without one.', 'flx-donate' ) ),
+				'ibanEnd'    => array( 'String!', __( 'Last four characters of their own IBAN; empty without one.', 'flx-donate' ) ),
+				'lead'       => array( 'Boolean!', __( 'The organization\'s lead.', 'flx-donate' ) ),
+				'accounting' => array( 'Boolean!', __( 'The organization\'s accountant.', 'flx-donate' ) ),
+				'url'        => array( 'String!', __( 'The user on the Users screen; empty without the right.', 'flx-donate' ) ),
 			)
 		),
 	)
@@ -200,6 +227,8 @@ flx_gql_type(
 				'lead'         => array( 'Int!', __( 'User id of the organization\'s lead; 0 = none.', 'flx-donate' ) ),
 				'accounting'   => array( 'Int!', __( 'User id of the organization\'s accountant; 0 = none.', 'flx-donate' ) ),
 				'people'       => array( '[FlxDonationChoice!]!', __( 'Site users of the organization (their organization on the Users screen).', 'flx-donate' ) ),
+				'members'      => array( '[FlxDonationPartnerMember!]!', __( 'Site users of the organization with their contact details.', 'flx-donate' ) ),
+				'stats'        => array( '[FlxDonationChoice!]!', __( 'Short figures: records and amounts this month and in the last 12 months.', 'flx-donate' ) ),
 				'staff'        => array( '[FlxDonationChoice!]!', __( 'Users who can be chosen as lead or accountant.', 'flx-donate' ) ),
 				'usersUrl'     => array( 'String!', __( 'The Users screen; empty without the right.', 'flx-donate' ) ),
 				'name'         => array( 'String!', __( 'Name.', 'flx-donate' ) ),
