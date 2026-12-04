@@ -2,6 +2,6 @@ query FlxDonatePartners {
   flxDonationPartners {
     canManage
     partnerLabel
-    items { databaseId name group roles types agreement contact active }
+    items { databaseId name group roles types agreement contact active isService isSource people lead accounting }
   }
 }

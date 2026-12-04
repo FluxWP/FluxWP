@@ -609,5 +609,18 @@
   "The service place's price + difference": "Uygulama yerinin fiyatı + fark",
   "Users": "Kullanıcılar",
   "What the organization owes us": "Kurumun bize borcu",
-  "What the work costs us (%s)": "İşin bize maliyeti (%s)"
+  "What the work costs us (%s)": "İşin bize maliyeti (%s)",
+  "New organization": "Yeni kurum",
+  "People": "Personeller",
+  "Site users whose organization is this one. The organization of a person is chosen on the Users screen.": "Kurumu bu olan site kullanıcıları. Kişinin kurumu Kullanıcılar ekranında seçilir.",
+  "Organizations": "Kurumlar",
+  "Service places": "Uygulama yerleri",
+  "Organizations and service places, their people, responsible staff and agreements. A row opens the organization.": "Kurumlar ve uygulama yerleri; personelleri, yetkilileri ve anlaşmaları. Satıra basınca kurum açılır.",
+  "Search by name, group or person": "Ad, grup ya da kişiyle ara",
+  "Nothing matches.": "Eşleşen yok.",
+  "No organizations yet": "Henüz kurum yok",
+  "Add the offices and organizations that bring gifts in, and the places that carry the work out.": "Bağış getiren ofis ve kurumları, işi yapan uygulama yerlerini ekleyin.",
+  "Organization": "Kurum",
+  "Service place": "Uygulama yeri",
+  "Kind": "Tür"
 }

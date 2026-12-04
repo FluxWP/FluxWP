@@ -1372,3 +1372,17 @@ html.flxa-dark .flxdn .flxdn-state--ok, .flux-root[data-theme="dark"] .flxdn .fl
 .flxdn-otable__head small { margin-left: 2px; color: var(--flxdn-muted); font-weight: 600; }
 .flxdn-typedefaults { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; padding: 12px; border: 1px dashed var(--flxdn-grid); border-radius: 12px; }
 .flxdn-typedefaults .flxdn-field { margin: 0; }
+
+/* 2.65.0: Users › Organizations — short figures of an organization, its people, kind pills. */
+.flxdn-psum .flxdn-pstats { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 4px 0 0; }
+.flxdn-pstats > div { min-width: 0; padding: 10px 12px; border: 1px solid var(--flxdn-line); border-radius: 10px; background: var(--flxdn-soft); }
+.flxdn-pstats dt { margin: 0; font-size: 12px; color: var(--flxdn-muted); }
+.flxdn-pstats dd { margin: 2px 0 0; font-weight: 700; color: var(--flxdn-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.flxdn-member { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.flxdn-member > span:last-child { min-width: 0; }
+.flxdn-member .flxdn-pill { margin-left: 6px; vertical-align: 1px; }
+.flxdn-orgkind { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.flxdn-orgs .flx-tabs { margin: 0 0 12px; }
+.flxdn-members-card { margin: 0 0 16px; }
+.flxdn-members td:nth-child(3), .flxdn-members td:nth-child(5) { white-space: nowrap; }
+.flxdn-members .flxdn-mono { font-size: 12.5px; }
