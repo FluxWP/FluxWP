@@ -3,7 +3,11 @@
  * Flux Migrate service: what the Transfers screen shows and does. GraphQL (and nothing else) calls it.
  *
  * @package FlxMigrate
- *
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
  * @phpstan-import-type Run from FLXM_Store
  *
  * @phpstan-type LogRow array{at: int, level: string, text: string}
@@ -19,9 +23,6 @@
  * @phpstan-type Overview array{jobs: list<JobRow>, active: RunRow|null, backupProblem: string, legacyDone: int, leftovers: int}
  * @phpstan-type Leftover array{id: string, group: string, label: string, detail: string, checked: bool}
  */
-
-defined( 'ABSPATH' ) || exit;
-
 final class FLXM_Service {
 
 	/**
@@ -81,7 +82,8 @@ final class FLXM_Service {
 				'lastReal'    => $real ? self::run_row( $real ) : null,
 			);
 		}
-		$done = (int) get_option( 'flx_migrate_done', 0 );
+		$opt  = get_option( 'flx_migrate_done', 0 );
+		$done = is_numeric( $opt ) ? (int) $opt : 0;
 		return array(
 			'jobs'          => $jobs,
 			'active'        => self::active(),
@@ -169,6 +171,6 @@ final class FLXM_Service {
 		foreach ( $res[1] as $f ) {
 			$failed[] = $f;
 		}
-		return array( 'deleted' => (int) $res[0], 'failed' => $failed );
+		return array( 'deleted' => is_numeric( $res[0] ) ? (int) $res[0] : 0, 'failed' => $failed );
 	}
 }
