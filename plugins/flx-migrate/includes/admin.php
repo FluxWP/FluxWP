@@ -32,8 +32,7 @@ final class FLXM_Admin {
 	}
 
 	/** @param array<int|string,string> $links Plugin row links. @return array<int|string,string> */
-	public static function action_links( $links ): array {
-		$links = is_array( $links ) ? $links : array();
+	public static function action_links( array $links ): array {
 		array_unshift( $links, '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Transfers', 'flx-migrate' ) . '</a>' );
 		return $links;
 	}
