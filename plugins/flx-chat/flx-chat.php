@@ -5,7 +5,7 @@
  * Version:           1.90.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
- * Requires Plugins:  flx-graphql, flx-payment
+ * Requires Plugins:  flx-graphql
  * Author:            FluxWP
  * Text Domain:       flx-chat
  * Domain Path:       /languages
