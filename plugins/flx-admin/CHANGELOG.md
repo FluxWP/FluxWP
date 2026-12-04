@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.7
+
+- Ekran genişliği seçenekleri bir kademe genişledi (Ahmet): Dar 1440 px, Normal (varsayılan) 1680 px, Geniş 1920 px, Tam genişlik. Geniş ekranlarda paneller daha rahat nefes alır; ortalama ve yan boşlukların daralma düzeni aynı. Seçimi "Normal" olan siteler otomatik 1680 px olur.
+
 ## 1.20.4
 
 - Görev ekleme penceresindeki bitiş tarihi ortak Flux tarih seçicisiyle açılır.

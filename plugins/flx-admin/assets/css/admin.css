@@ -1702,7 +1702,7 @@ html body.flxa #wpbody-content .flxa-list :is(button, .button, a.button) {
    ekranın kendi responsive düzeni devreye girer. Tam ekran uygulamalar (Sohbet, İşler, Studio, Sosyal, blok editörü)
    kendi düzenini korur. */
 html:not(.flx-screen-full):not(.flxg-lock):not(.flxsm-lock):not(.flxst-lock) body.flxa:not(.block-editor-page) #wpbody-content > .wrap:not(:has(#flxc-app, #flxg-app, #flxst-app, .flx-screen-full)) {
-	box-sizing: border-box; width: auto; max-width: var(--flx-page-max, 1440px) !important; margin-left: auto !important; margin-right: auto !important;
+	box-sizing: border-box; width: auto; max-width: var(--flx-page-max, 1680px) !important; margin-left: auto !important; margin-right: auto !important;
 }
 html:not(.flx-screen-full) body.flxa #wpbody-content > .wrap > :is(.flx-page, .flux-root, [id$="-app"]):not(.flx-page--full) { max-width: 100% !important; margin-inline: 0 !important; }
 
