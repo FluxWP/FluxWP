@@ -402,18 +402,6 @@ final class FLXR_Roles_Service {
 			'count_total' => true,
 			'flxr_any_status' => true,
 		);
-		// 1.10.0: active / inactive accounts only.
-		if ( 'inactive' === $status ) {
-			$args['meta_query'][] = array(
-				'key'     => FLXR_INACTIVE_KEY,
-				'compare' => 'EXISTS',
-			);
-		} elseif ( 'active' === $status ) {
-			$args['meta_query'][] = array(
-				'key'     => FLXR_INACTIVE_KEY,
-				'compare' => 'NOT EXISTS',
-			);
-		}
 		if ( $all ) {
 			// 1.9.0 Users screen: every WordPress user; the role filter takes any WordPress role.
 			if ( '' !== $role ) {
@@ -435,13 +423,21 @@ final class FLXR_Roles_Service {
 				'total' => 0,
 			);
 		}
+		$meta = array();
+		// 1.10.0: active / inactive accounts only.
+		if ( 'inactive' === $status || 'active' === $status ) {
+			$meta[] = array(
+				'key'     => FLXR_INACTIVE_KEY,
+				'compare' => 'inactive' === $status ? 'EXISTS' : 'NOT EXISTS',
+			);
+		}
 		$search = trim( $search );
 		if ( '' !== $search ) {
 			$digits = preg_replace( '/\D+/', '', $search );
 			$plain  = (string) preg_replace( '/\s+/', '', $search );
 			$digits = (string) $digits;
 			if ( strlen( $digits ) >= 4 && strlen( $digits ) >= strlen( $plain ) - 1 ) {
-				$args['meta_query'][] = array(
+				$meta[] = array(
 					'key'     => FLXR_PHONE_KEY,
 					'value'   => $digits,
 					'compare' => 'LIKE',
@@ -452,15 +448,18 @@ final class FLXR_Roles_Service {
 			}
 		}
 		if ( $org > 0 ) {
-			$args['meta_query'][] = array(
+			$meta[] = array(
 				'key'   => 'flx_org',
 				'value' => (string) $org,
 			);
 		} elseif ( -1 === $org ) {
-			$args['meta_query'][] = array(
+			$meta[] = array(
 				'key'     => 'flx_org',
 				'compare' => 'NOT EXISTS',
 			);
+		}
+		if ( $meta ) {
+			$args['meta_query'] = $meta; // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 		$q     = new WP_User_Query( $args );
 		$items = array();

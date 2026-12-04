@@ -369,9 +369,24 @@ add_action(
 	2
 );
 
-add_action( 'activated_plugin', static fn( $p ) => flxr_activity_log( 'plugin_activated', array( 'title' => (string) $p ) ) );
-add_action( 'deactivated_plugin', static fn( $p ) => flxr_activity_log( 'plugin_deactivated', array( 'title' => (string) $p ) ) );
-add_action( 'switch_theme', static fn( $name ) => flxr_activity_log( 'theme_switched', array( 'title' => (string) $name ) ) );
+add_action(
+	'activated_plugin',
+	static function ( $p ): void {
+		flxr_activity_log( 'plugin_activated', array( 'title' => (string) $p ) );
+	}
+);
+add_action(
+	'deactivated_plugin',
+	static function ( $p ): void {
+		flxr_activity_log( 'plugin_deactivated', array( 'title' => (string) $p ) );
+	}
+);
+add_action(
+	'switch_theme',
+	static function ( $name ): void {
+		flxr_activity_log( 'theme_switched', array( 'title' => (string) $name ) );
+	}
+);
 
 /* FluxWP packages (their existing hooks; recorded only when a signed-in user did it). */
 add_action(

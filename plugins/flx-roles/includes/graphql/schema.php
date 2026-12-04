@@ -48,11 +48,24 @@ function flxr_gql_src( $source, string $class ) {
  *
  * @return list<FLXR_Role>
  */
+/**
+ * A field of an activity row (flxr_activity_view()); null when missing or empty.
+ *
+ * @param mixed $r Row.
+ */
+function flxr_gql_row_field( $r, string $key ): mixed {
+	$v = is_array( $r ) ? ( $r[ $key ] ?? null ) : null;
+	return '' === $v ? null : $v;
+}
+
 /** Unix time → ISO 8601 UTC, null for 0. */
 function flxr_gql_time( int $t ): ?string {
 	return $t > 0 ? gmdate( 'Y-m-d\\TH:i:s\\Z', $t ) : null;
 }
 
+/**
+ * @return list<FLXR_Role>
+ */
 function flxr_gql_roles(): array {
 	flx_gql_cache_tag( FLXR_Roles_Service::CACHE_TAG );
 	return FLXR_Roles_Service::roles();
@@ -1037,55 +1050,55 @@ flx_gql_type(
 			'id'         => array(
 				'type'        => 'Int!',
 				'description' => __( 'Row ID.', 'flx-roles' ),
-				'resolve'     => static fn( $r ): int => (int) ( (array) $r )['id'],
+				'resolve'     => static fn( $r ): int => flx_gql_int( flxr_gql_row_field( $r, 'id' ) ),
 			),
 			'at'         => array(
 				'type'        => 'String!',
 				'description' => __( 'When (ISO 8601, UTC).', 'flx-roles' ),
-				'resolve'     => static fn( $r ): string => (string) ( (array) $r )['at'],
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'at' ) ),
 			),
 			'action'     => array(
 				'type'        => 'String!',
 				'description' => __( 'Action key (login, post_updated, user_deactivated …).', 'flx-roles' ),
-				'resolve'     => static fn( $r ): string => (string) ( (array) $r )['action'],
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'action' ) ),
 			),
 			'label'      => array(
 				'type'        => 'String!',
 				'description' => __( 'What was done, in your language.', 'flx-roles' ),
-				'resolve'     => static fn( $r ): string => (string) ( (array) $r )['label'],
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'label' ) ),
 			),
 			'title'      => array(
 				'type'        => 'String',
 				'description' => __( 'What it was done to (content title, user name, record number).', 'flx-roles' ),
-				'resolve'     => static fn( $r ): ?string => ( (array) $r )['title'] ?? null,
+				'resolve'     => static fn( $r ): ?string => null === flxr_gql_row_field( $r, 'title' ) ? null : flx_gql_str( flxr_gql_row_field( $r, 'title' ) ),
 			),
 			'objectType' => array(
 				'type'        => 'String',
 				'description' => __( 'Kind of record: post, user, donation, contact, event …', 'flx-roles' ),
-				'resolve'     => static fn( $r ): ?string => ( (array) $r )['objectType'] ?? null,
+				'resolve'     => static fn( $r ): ?string => null === flxr_gql_row_field( $r, 'objectType' ) ? null : flx_gql_str( flxr_gql_row_field( $r, 'objectType' ) ),
 			),
 			'objectId'   => array(
 				'type'        => 'Int',
 				'description' => __( 'Record ID.', 'flx-roles' ),
-				'resolve'     => static fn( $r ): ?int => ( (array) $r )['objectId'] ?? null,
+				'resolve'     => static fn( $r ): ?int => null === flxr_gql_row_field( $r, 'objectId' ) ? null : flx_gql_int( flxr_gql_row_field( $r, 'objectId' ) ),
 			),
 			'url'        => array(
 				'type'        => 'String',
 				'description' => __( 'Where the record opens; empty when it no longer exists.', 'flx-roles' ),
 				'resolve'     => static function ( $r ): ?string {
-					$u = (string) ( ( (array) $r )['url'] ?? '' );
-					return '' === $u ? null : $u;
+					$u = flxr_gql_row_field( $r, 'url' );
+					return null === $u ? null : flx_gql_str( $u );
 				},
 			),
 			'source'     => array(
 				'type'        => 'String!',
 				'description' => __( 'Where it came from: web, app, api, whatsapp, cli, cron.', 'flx-roles' ),
-				'resolve'     => static fn( $r ): string => (string) ( (array) $r )['source'],
+				'resolve'     => static fn( $r ): string => flx_gql_str( flxr_gql_row_field( $r, 'source' ), 'web' ),
 			),
 			'ip'         => array(
 				'type'        => 'String',
 				'description' => __( 'IP address of the request.', 'flx-roles' ),
-				'resolve'     => static fn( $r ): ?string => ( (array) $r )['ip'] ?? null,
+				'resolve'     => static fn( $r ): ?string => null === flxr_gql_row_field( $r, 'ip' ) ? null : flx_gql_str( flxr_gql_row_field( $r, 'ip' ) ),
 			),
 		),
 	)
@@ -1107,6 +1120,7 @@ flx_gql_query(
 			)
 		),
 		'resolve'     => static function ( $root, array $args ): array {
+			/** @var array<string,mixed> $args */
 			$uid = flx_gql_int( $args['userId'] ?? 0 );
 			return flx_gql_paginate( $args, static fn( int $offset, int $limit ): array => flxr_activity_rows( $uid, $offset, $limit ) );
 		},
