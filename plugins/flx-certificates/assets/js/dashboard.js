@@ -56,7 +56,7 @@
 	root.innerHTML =
 		'<div class="flxs-dash__filters">' +
 		'<span class="flxs-seg flxs-seg--sm" data-presets>' + PRESETS.map(function (p) { return '<button type="button" data-p="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</span>' +
-		'<span class="flxs-dash__dates"><input type="date" data-from aria-label="' + text('Start date') + '"> – <input type="date" data-to aria-label="' + text('End date') + '"></span>' +
+		'<span class="flxs-dash__dates"><input type="date" data-flx-date data-from aria-label="' + text('Start date') + '"> – <input type="date" data-flx-date data-to aria-label="' + text('End date') + '"></span>' +
 		(DATA.events.length ? '<select data-event aria-label="' + text('Event') + '"><option value="">' + text('All events') + '</option>' +
 			DATA.events.filter(function (e) { return e.status === 'open'; }).map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>'; }).join('') +
 			(DATA.events.some(function (e) { return e.status !== 'open'; }) ? '<optgroup label="' + text('Archive') + '">' + DATA.events.filter(function (e) { return e.status !== 'open'; }).map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>'; }).join('') + '</optgroup>' : '') +

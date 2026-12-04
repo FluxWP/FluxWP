@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.7.11
+- **Paket kontrolünde ara sıra görülen "cURL error 28: Operation timed out after 15000 milliseconds with 0 bytes received" düzeldi** (Ahmet). Kök neden güncelleme sunucusundaydı: önbellek süresi dolunca sıradaki site kontrolü GitHub'daki tüm release sayfalarını istek içinde okuyordu. Sunucu tarafı Updater 1.25.0 ile düzeldi.
+- Panel tarafı: hızlı düşen bağlantı hatası (DNS, bağlantı sıfırlandı) bir kez daha denenir; zaman aşımı yeniden denenmez (sayfa iki kat beklemez). Sunucu bu kez yanıt vermezse ve son 24 saatte başarılı kontrol varsa ekran kırmızı hataya düşmez: "Bağlı" kalır, "Güncelleme sunucusu bu kez yanıt vermedi; son bilinen paket listesi gösteriliyor" uyarısı çıkar, birkaç dakika sonra yeniden denenir.
+
 ## 1.7.10
 - Flux Roles, Flux Admin 1.20.0'a katıldı: `flx-roles` emekli paketler listesinde (katalogda görünmez, kurulmaz, güncelleme önerilmez). Kurulu eski eklentiyi Flux Admin kapatır ve kaldırır.
 

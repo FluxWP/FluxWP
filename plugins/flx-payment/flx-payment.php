@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Payment
  * Description:       Sitenin bütün ödemeleri tek yerde: banka hesapları (IBAN), nakit kasalar, altın ve sanal POS hesapları; Excel ile toplu aktarım. Flux POS'un yerini alır: WooCommerce için ortak sanal POS: Türkiye'deki bankalar (Akbank, Garanti BBVA, İş Bankası, Yapı Kredi, Ziraat, Halkbank, Vakıfbank, QNB, Denizbank, TEB, Kuveyt Türk…) ve ödeme kuruluşları (Stripe, iyzico, PayTR, Sipay, Param, Craftgate, Moka, Paratika, EsnekPOS…) tek eklentide. Kendi kart formu (klasik ve blok ödeme), 3D Secure, test modu, taksit, siteden iade, işlem kayıtları ve sitedeki tüm ödeme yöntemlerinin yetenek tablosu.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -13,6 +13,9 @@
  * Domain Path:       /languages
  * Update URI:        https://updater.fluxwp.com/flx-payment
  * WC requires at least: 8.0
+ * Flux Category:     sales
+ * Flux Order:        5
+ * Flux Recommended:  yes
  *
  * Flux POS (flx-pos) bu paketin parçası oldu: sınıf, ayar ve tablo adları (FLXPOS_*, flxpos_*) aynı kaldı,
  * kurulu sitede veri taşınmaz; eski eklenti yalnız kapatılır (includes/legacy.php).
@@ -44,7 +47,7 @@ if ( defined( 'FLXPOS_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXPOS_VERSION', '1.0.1' );
+define( 'FLXPOS_VERSION', '1.0.2' );
 define( 'FLXPAY_VERSION', FLXPOS_VERSION );
 define( 'FLXPOS_DB', 1 );
 define( 'FLXPOS_FILE', __FILE__ );

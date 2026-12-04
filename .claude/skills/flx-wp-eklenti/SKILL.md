@@ -35,6 +35,9 @@ SEO & MCP, Admin) yaşanan hatalardan çıktı. Ayrıntılı sözleşmeler repod
  * Text Domain:       flx-ornek
  * Domain Path:       /languages
  * Update URI:        https://updater.fluxwp.com/flx-ornek
+ * Flux Category:     contact
+ * Flux Order:        40
+ * Flux Recommended:  no
  */
 defined( 'ABSPATH' ) || exit;
 if ( defined( 'FLXO_VERSION' ) ) { return; }     // iki kopya yüklenirse fatal olmasın
@@ -46,6 +49,10 @@ require_once FLXO_DIR . 'includes/...';
 ```
 
 - `Update URI` wordpress.org'un aynı slug'la "güncelleme" sunmasını engeller.
+- `Flux Category` / `Flux Order` / `Flux Recommended`: kurulum sihirbazındaki yer (kategori anahtarı: sales, manage,
+  contact, grow, ai, system; yoksa "Diğer"). bin/release-notes.sh release notunun flx-meta'sına yazar, güncelleme
+  sunucusu (1.25.0+) oradan okur. Yeni paket için updater'a DOKUNMA, catalog-meta.php tablosuna ekleme; başlık yeter.
+  Paketi sitelere kapatmak: updater /admin › Paketler › Kapalı.
 - Klasör: `includes/` (sınıf başına dosya ya da konu başına dosya), `assets/{css,js,img}`, `assets/icon.svg`,
   `languages/`, `uninstall.php`, `CHANGELOG.md`, `index.php` (boş, dizin listesi kapalı), gerekiyorsa `API.md`, `KURULUM.md`.
 - Sürüm sabiti ile DB şema sürümünü ayır (`flxo_db_version` seçeneği + `plugins_loaded`'ta `maybe_upgrade`).

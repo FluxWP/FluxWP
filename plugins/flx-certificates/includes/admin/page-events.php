@@ -171,7 +171,7 @@ function flxs_event_form( $e ) {
 			<h2 class="flxs-card__title">Etkinlik</h2>
 			<label class="flxs-field"><span>Etkinlik adı *</span><input type="text" name="name" required value="<?php echo esc_attr( $e['name'] ); ?>" placeholder="ör. 11 Kasım Milli Ağaçlandırma Günü"></label>
 			<div class="flxs-grid">
-				<label class="flxs-field"><span>Tarih</span><input type="date" name="event_date" value="<?php echo esc_attr( (string) $e['event_date'] ); ?>"></label>
+				<label class="flxs-field"><span>Tarih</span><input type="date" data-flx-date name="event_date" value="<?php echo esc_attr( (string) $e['event_date'] ); ?>"></label>
 				<label class="flxs-field"><span>Saat</span><input type="text" name="event_time" value="<?php echo esc_attr( (string) $e['event_time'] ); ?>" placeholder="ör. 10:00"></label>
 			</div>
 			<label class="flxs-field"><span>Kısa açıklama <small>(sitede kartta ve sayfa başında görünür)</small></span><textarea name="summary" rows="3" placeholder="ör. Milli Ağaçlandırma Günü'nde bağışlanan fidanları gönüllülerimizle birlikte toprakla buluşturuyoruz."><?php echo esc_textarea( (string) $e['summary'] ); ?></textarea></label>
@@ -188,7 +188,7 @@ function flxs_event_form( $e ) {
 			<p class="description" style="margin-top:-6px">Konum henüz belli değilse boş bırakın. Sitede "Konum yakında" yazar ve açıklanacağı tarih gösterilir.</p>
 			<div class="flxs-grid">
 				<label class="flxs-field"><span>Yer adı</span><input type="text" name="loc_name" value="<?php echo esc_attr( (string) $e['loc_name'] ); ?>" placeholder="ör. Kemerburgaz Kent Ormanı"></label>
-				<label class="flxs-field"><span>Konum açıklanma tarihi</span><input type="date" name="loc_announce" value="<?php echo esc_attr( (string) $e['loc_announce'] ); ?>"><small class="flxs-muted">Boşsa etkinlikten 10 gün önce.</small></label>
+				<label class="flxs-field"><span>Konum açıklanma tarihi</span><input type="date" data-flx-date name="loc_announce" value="<?php echo esc_attr( (string) $e['loc_announce'] ); ?>"><small class="flxs-muted">Boşsa etkinlikten 10 gün önce.</small></label>
 			</div>
 			<label class="flxs-field"><span>Adres / tarif</span><textarea name="loc_address" rows="2" placeholder="Mahalle, ilçe; buluşma noktası, otopark vb."><?php echo esc_textarea( (string) $e['loc_address'] ); ?></textarea></label>
 			<label class="flxs-field"><span>Harita linki ya da koordinat</span><input type="text" name="loc_map" value="<?php echo esc_attr( (string) $e['loc_map'] ); ?>" placeholder="Google Maps linki ya da 41.1612, 28.9271"></label>

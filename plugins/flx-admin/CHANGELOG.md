@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.4
+
+- Görev ekleme penceresindeki bitiş tarihi ortak Flux tarih seçicisiyle açılır.
+
+## 1.20.3
+- Sol menüyü elle genişletirken takılma giderildi (Ahmet): sürükleme artık kare başına bir kez (requestAnimationFrame) yalnız menü ve sayfa kenar boşluğunun satır içi stilini yazar; html'deki özel özelliği her harekette değiştirip tüm sayfanın stilini yeniden hesaplatmaz, sürüklerken içerik fare olaylarını almaz ve geçişler kapalıdır. Genişlik bırakınca tek seferde kaydedilir.
+- Daraltılmış menüde açık sayfanın alt menüsü olan sabit kutucuk (ör. Tasks) simgesi sola kayıp yarım görünüyordu: kutucuk dar menüde de ortalı simge + halka olarak gösterilir, halka kesilmez.
+
 ## 1.20.0
 - **Flux Roles artık Flux Admin'in parçası** (Ahmet): ayrı "Flux Roles" eklentisi yok. Kullanıcılar › Roller, Kullanıcılar › Tüm kullanıcılar (kullanıcı penceresi, aktif/pasif, panel/uygulama erişimi, geçici şifre, etkinlik kaydı, Excel ile aktarım), kullanıcı telefonu ve kişisel referans linki Flux Admin ile gelir (`modules/roles/`, önceki sürüm geçmişi `modules/roles/CHANGELOG.md`). Rol, yetki, ayar (`flxr_*`), kullanıcı bilgisi (`flx_phone`, `flxr_ref_code` …), GraphQL işlemleri, REST uçları (`flx-roles/v1`) ve sayfa adresleri (`users.php?page=flx-roles`, `page=flx-users`) aynı; veri taşınmaz. Diğer paketler `flxr_*` fonksiyonlarını eskisi gibi kullanır.
 - Eski Flux Roles eklentisi kuruluysa Flux Admin güncellenince kendiliğinden kapanır ve klasörü, kaldırma betiği (`uninstall.php`) çalıştırılmadan silinir: roller, özel roller, yetkiler, telefonlar ve referans kodları kalır. Disk doğrudan yazılamıyorsa eklenti yalnız kapanır; Eklentiler ekranından "Sil" denirse eski betiğin sildiği her şey önceden kopyalanır ve hemen geri yazılır. Aynı istekte eski eklenti önce yüklenmişse fatal olmaz, o istekte onun kopyası çalışır.

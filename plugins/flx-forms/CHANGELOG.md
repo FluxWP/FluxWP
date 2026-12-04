@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.13.2
+
+- Pano özel tarih aralığı ortak Flux tarih seçicisiyle seçilir.
+
 ## 2.13.1
 - Yönetim ekranları için dil katalogları güncellendi. Arapça raporlarda grafik etiketleri ekran içinde kalır.
 

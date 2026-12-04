@@ -133,6 +133,8 @@ final class FLXK_Packages_Service {
 		$pending = FLXU_Admin::pending_count();
 		if ( empty( $status['ok'] ) ) {
 			$summary = __( 'Could not connect to the server.', 'flx-setup' );
+		} elseif ( ! empty( $status['stale'] ) ) {
+			$summary = __( 'The update server did not answer; the last known list is shown.', 'flx-setup' );
 		} elseif ( $pending ) {
 			/* translators: %d: number of updates */
 			$summary = sprintf( _n( '%d update available', '%d updates available', $pending, 'flx-setup' ), $pending );

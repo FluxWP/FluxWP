@@ -106,7 +106,9 @@ foreach ( array( 'FlxMigrateStart' => array( 'input' => array( 'job' => 'test-it
 $r  = flxm_t_op( 'FlxMigrateOverview', array(), $admin );
 $ov = $r['data']['flxMigrateOverview'] ?? array();
 flxt_same( null, $r['errors'] ?? null, 'overview: no errors' );
-flxt_same( array( 'legacy-names', 'test-items' ), array_column( $ov['jobs'] ?? array(), 'id' ), 'overview: old-name transfer and the test transfer are listed' );
+/* The Payment transfers are listed too when their packages are on the site; this test looks at its own two. */
+$ov['jobs'] = array_values( array_filter( (array) ( $ov['jobs'] ?? array() ), static fn( $j ) => in_array( $j['id'], array( 'legacy-names', 'test-items' ), true ) ) );
+flxt_same( array( 'legacy-names', 'test-items' ), array_column( $ov['jobs'], 'id' ), 'overview: old-name transfer and the test transfer are listed' );
 flxt_same( array( '', null, 0 ), array( $ov['backupProblem'] ?? null, array_key_exists( 'active', $ov ) ? $ov['active'] : 0, $ov['leftovers'] ?? null ), 'overview: backup can be taken, nothing runs, no leftovers' );
 $job = $ov['jobs'][1] ?? array();
 flxt_same( array( 'Test', 'DB', 100, array() ), array( $job['group'] ?? null, $job['backupType'] ?? null, $job['pending'] ?? null, $job['blocked'] ?? null ), 'overview: test transfer group, backup type, pending count, not blocked' );
@@ -144,7 +146,8 @@ flxt_same( array( true, '' ), array( $run['canRollback'] ?? null, $run['rollback
 $r = flxm_t_op( 'FlxMigrateRuns', array(), $admin );
 flxt_same( array( false, true ), array( $r['data']['flxMigrateRuns'][0]['dry'] ?? null, $r['data']['flxMigrateRuns'][1]['dry'] ?? null ), 'history: newest first (the real run, then the scan)' );
 flxt_ok( count( $r['data']['flxMigrateRuns'][0]['log'] ?? array() ) >= 4, 'history: the log has the backup, the batches and the result' );
-$ov = flxm_t_op( 'FlxMigrateOverview', array(), $admin )['data']['flxMigrateOverview'] ?? array();
+$ov         = flxm_t_op( 'FlxMigrateOverview', array(), $admin )['data']['flxMigrateOverview'] ?? array();
+$ov['jobs'] = array_values( array_filter( (array) ( $ov['jobs'] ?? array() ), static fn( $j ) => in_array( $j['id'], array( 'legacy-names', 'test-items' ), true ) ) );
 flxt_same( array( 0, 120, false ), array( $ov['jobs'][1]['pending'] ?? null, $ov['jobs'][1]['lastReal']['changed'] + $ov['jobs'][1]['lastReal']['skipped'] ?? null, $ov['jobs'][1]['lastReal']['dry'] ?? null ), 'overview: last real run and nothing pending' );
 
 // Run again: safe to repeat, everything is already in place.
@@ -207,5 +210,9 @@ foreach ( FLXY_Storage::records() as $rec ) {
 	FLXY_Storage::delete( $rec['id'] );
 }
 FLXY_Runner::save_backup( null );
+
+// The transfers into Flux Payment (when Payment and Donate are on the site) run in the same pass.
+define( 'FLXM_T_INCLUDED', true );
+require __DIR__ . '/payments-test.php';
 
 flxt_done();
