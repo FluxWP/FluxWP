@@ -108,7 +108,7 @@ function flxr_user_by_phone( $raw, $any_status = false ) {
 	if ( flxr_normalize_phone( flxr_user_phone( $user->ID ) ) !== $key ) {
 		return null;
 	}
-	// 1.10.0: an inactive account's number is nobody's (the WhatsApp assistant treats it like a customer).
+	// 1.11.0: an inactive account's number is nobody's (the WhatsApp assistant treats it like a customer).
 	return $any_status || ! function_exists( 'flxr_user_active' ) || flxr_user_active( $user->ID ) ? $user : null;
 }
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Access settings of an account (1.10.0), next to Active / Inactive (status.php):
+ * Access settings of an account (1.11.0), next to Active / Inactive (status.php):
  *
  *  - WordPress panel (wp-admin): a role permission (flx_panel_access, Roles and access › General) with a per-user
  *    override. Without it the user still signs in to their own account (WooCommerce My account / the site) and the

@@ -442,35 +442,182 @@ msgstr "Genel raporları görür (tüm personel, toplamlar)"
 msgid "Sets staff and manager report schedules and motivation messages"
 msgstr "Personel ve idareci rapor zamanlamalarını ve motivasyon metinlerini ayarlar"
 
-msgid "The IBAN is not valid; check the digits."
-msgstr "IBAN geçerli değil; rakamları kontrol edin."
+msgid "Full name"
+msgstr "Ad Soyad"
 
-msgid "Unknown organization."
-msgstr "Bilinmeyen kurum."
+msgid "First name"
+msgstr "Ad"
 
-msgid "Organization and bank account"
-msgstr "Kurum ve banka hesabı"
+msgid "Last name"
+msgstr "Soyad"
+
+msgid "WhatsApp number"
+msgstr "WhatsApp numarası"
+
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+msgid "Role"
+msgstr "Rol"
 
 msgid "Organization"
 msgstr "Kurum"
 
-msgid "None"
-msgstr "Yok"
-
 msgid "Account holder"
 msgstr "Alıcı adı"
+
+msgid "Registered"
+msgstr "Kayıt tarihi"
+
+msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+msgstr "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
+
+msgid "The Excel file could not be created."
+msgstr "Excel dosyası oluşturulamadı."
+
+msgid "The server has no zip extension; save the file as CSV and upload that."
+msgstr "Sunucuda zip eklentisi yok; dosyayı CSV olarak kaydedip onu yükleyin."
+
+msgid "The file could not be opened. Upload Excel (.xlsx) or CSV."
+msgstr "Dosya açılamadı. Excel (.xlsx) ya da CSV yükleyin."
+
+msgid "The file is too large to read."
+msgstr "Dosya okunamayacak kadar büyük."
+
+msgid "No sheet to read was found in the file."
+msgstr "Dosyada okunacak sayfa bulunamadı."
+
+msgid "The column titles were not found. Start from the template: the first row holds titles such as First name, E-mail, WhatsApp number, Role."
+msgstr "Sütun başlıkları bulunamadı. Şablondan başlayın: ilk satırda Ad, E-posta, WhatsApp numarası, Rol gibi başlıklar olur."
+
+msgid "The file needs at least a name, e-mail or WhatsApp number column."
+msgstr "Dosyada en az bir ad, e-posta ya da WhatsApp numarası sütunu olmalı."
+
+msgid "There are no rows below the titles."
+msgstr "Başlıkların altında satır yok."
+
+msgid "The file has more than %d rows. Split it into smaller files."
+msgstr "Dosyada %d satırdan fazla var. Daha küçük dosyalara bölün."
+
+msgid "The e-mail address is not valid."
+msgstr "E-posta adresi geçerli değil."
+
+msgid "The phone number is not valid."
+msgstr "Telefon numarası geçerli değil."
+
+msgid "No user has this ID."
+msgstr "Bu ID'li kullanıcı yok."
+
+msgid "Several users have this number."
+msgstr "Bu numara birden çok kullanıcıda kayıtlı."
+
+msgid "This e-mail belongs to another user: %s."
+msgstr "Bu e-posta başka bir kullanıcıya ait: %s."
+
+msgid "This number belongs to another user: %s."
+msgstr "Bu numara başka bir kullanıcıda kayıtlı: %s."
+
+msgid "The username may only contain letters, numbers and . _ - @"
+msgstr "Kullanıcı adında yalnız harf, rakam ve . _ - @ olabilir"
+
+msgid "Unknown role: %s."
+msgstr "Bilinmeyen rol: %s."
+
+msgid "You may not give the role %s."
+msgstr "%s rolünü vermeye yetkiniz yok."
+
+msgid "Choose a role."
+msgstr "Rol seçin."
+
+msgid "Unknown organization."
+msgstr "Bilinmeyen kurum."
+
+msgid "The IBAN is not valid; check the digits."
+msgstr "IBAN geçerli değil; rakamları kontrol edin."
+
+msgid "This IBAN belongs to another user: %s."
+msgstr "Bu IBAN başka bir kullanıcıya ait: %s."
+
+msgid "Same user, e-mail, number, username or IBAN as row %d."
+msgstr "%d. satırla aynı kullanıcı, e-posta, numara, kullanıcı adı ya da IBAN."
+
+msgid "Enter a name."
+msgstr "Ad yazın."
+
+msgid "Enter a WhatsApp number or an e-mail address."
+msgstr "WhatsApp numarası ya da e-posta adresi yazın."
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "No package gives organizations on this site, so the Organization column is ignored."
+msgstr "Bu sitede kurum veren bir paket yok; Kurum sütunu yok sayıldı."
+
+msgid "The user was deleted in the meantime."
+msgstr "Kullanıcı bu arada silinmiş."
+
+msgid "One row per user: fill the rows below the titles on the first sheet."
+msgstr "Her kullanıcı için bir satır: ilk sayfada başlıkların altındaki satırları doldurun."
+
+msgid "ID: leave empty for a new user. A user downloaded from the site keeps the ID, so the row updates that user."
+msgstr "ID: yeni kullanıcı için boş bırakın. Siteden indirilen kullanıcı ID'sini taşır; satır o kullanıcıyı günceller."
+
+msgid "An existing user is found by ID, then e-mail, then WhatsApp number, then username. Empty cells of an existing user are left as they are."
+msgstr "Var olan kullanıcı önce ID, sonra e-posta, sonra WhatsApp numarası, sonra kullanıcı adıyla bulunur. Var olan kullanıcının boş hücrelerine dokunulmaz."
+
+msgid "A new user needs a name and a WhatsApp number or an e-mail address. The username is made from the e-mail or number when empty."
+msgstr "Yeni kullanıcı için ad ile WhatsApp numarası ya da e-posta gerekir. Kullanıcı adı boşsa e-postadan ya da numaradan üretilir."
+
+msgid "WhatsApp number: with the country code (+90 530 123 45 67). Without it the country of the site's language is used."
+msgstr "WhatsApp numarası: ülke koduyla (+90 530 123 45 67). Kodsuz yazılırsa sitenin dilindeki ülkenin kodu kullanılır."
+
+msgid "Role: a name from the list on this sheet. Empty = the role chosen in the import window."
+msgstr "Rol: bu sayfadaki listeden bir ad. Boş = aktarma penceresinde seçilen rol."
+
+msgid "Organization: matched by name, ignoring capital letters and Turkish letters. A name the site does not have yet is added."
+msgstr "Kurum: ada göre eşleşir; büyük/küçük harf ve Türkçe harf farkı yok sayılır. Sitede olmayan ad eklenir."
+
+msgid "IBAN: every IBAN can belong to one user only."
+msgstr "IBAN: her IBAN yalnız bir kullanıcıya ait olabilir."
+
+msgid "Roles you can give"
+msgstr "Verebileceğiniz roller"
+
+msgid "Organizations on the site"
+msgstr "Sitedeki kurumlar"
+
+msgid "Help"
+msgstr "Yardım"
+
+msgid "How to fill the template"
+msgstr "Şablon nasıl doldurulur"
+
+msgid "Columns that are not used: %s"
+msgstr "Kullanılmayan sütunlar: %s"
+
+msgid "The upload expired. Choose the file again."
+msgstr "Yükleme süresi doldu. Dosyayı yeniden seçin."
+
+msgid "Choose an Excel (.xlsx) or CSV file."
+msgstr "Excel (.xlsx) ya da CSV dosyası seçin."
+
+msgid "The file is too large (10 MB at most)."
+msgstr "Dosya çok büyük (en fazla 10 MB)."
+
+msgid "Upload Excel (.xlsx) or CSV. Older .xls files: save them as .xlsx first."
+msgstr "Excel (.xlsx) ya da CSV yükleyin. Eski .xls dosyalarını önce .xlsx olarak kaydedin."
+
+msgid "Organization and bank account"
+msgstr "Kurum ve banka hesabı"
+
+msgid "None"
+msgstr "Yok"
 
 msgid "Sent with the payment link of the donations this person opens, so the transfer goes to the account they use."
 msgstr "Bu kişinin açtığı bağışların ödeme linkiyle birlikte gönderilir; havale kişinin kullandığı hesaba gider."
 
 msgid "Invalid phone number. Write it with the country code or as 05xx."
 msgstr "Telefon numarası geçersiz. Ülke koduyla ya da 05xx ile yazın."
-
-msgid "This number belongs to another user: %s."
-msgstr "Bu numara başka bir kullanıcıda kayıtlı: %s."
-
-msgid "WhatsApp number"
-msgstr "WhatsApp numarası"
 
 msgid "Phone"
 msgstr "Telefon"
@@ -535,9 +682,6 @@ msgstr "Açık yetkilerin hepsi uygulanıyor."
 msgid "Change your own access and password on your profile."
 msgstr "Kendi erişiminizi ve şifrenizi profilinizden değiştirin."
 
-msgid "Choose a role."
-msgstr "Rol seçin."
-
 msgid "You can't change your own role."
 msgstr "Kendi rolünüzü değiştiremezsiniz."
 
@@ -547,35 +691,20 @@ msgstr "Yöneticinin rolü kendi profilinden değiştirilir."
 msgid "You are not allowed to change this user's role."
 msgstr "Bu kullanıcının rolünü değiştirme yetkiniz yok."
 
-msgid "Enter a name."
-msgstr "Ad yazın."
-
 msgid "Organizations are added in the package that keeps them."
 msgstr "Kurumlar, onları tutan pakette eklenir."
 
 msgid "The action could not be completed."
 msgstr "İşlem yapılamadı."
 
-msgid "The e-mail address is not valid."
-msgstr "E-posta adresi geçerli değil."
-
 msgid "Another user has this e-mail address."
 msgstr "Bu e-posta adresi başka bir kullanıcıda."
-
-msgid "The username may only contain letters, numbers and . _ - @"
-msgstr "Kullanıcı adında yalnız harf, rakam ve . _ - @ olabilir"
 
 msgid "This username is taken."
 msgstr "Bu kullanıcı adı alınmış."
 
-msgid "The phone number is not valid."
-msgstr "Telefon numarası geçerli değil."
-
 msgid "This number already belongs to %s."
 msgstr "Bu numara zaten %s kişisine kayıtlı."
-
-msgid "Enter a WhatsApp number or an e-mail address."
-msgstr "WhatsApp numarası ya da e-posta adresi yazın."
 
 msgid "Unknown role."
 msgstr "Bilinmeyen rol."

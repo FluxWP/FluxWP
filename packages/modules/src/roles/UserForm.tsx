@@ -1,7 +1,7 @@
 // The one "Add user" / "Edit user" window (1.9.0): Users screen rows, its "Add user" button and WordPress's
 // user-new.php (redirected here) all open it. Name, username (new users), e-mail, WhatsApp, any WordPress role the
 // viewer may give, and for FluxWP roles the organization and own IBAN. A new user can get WordPress's
-// "set your password" e-mail. Saves through flxRolePersonSave. 1.10.0: the read-only view shows the account status
+// "set your password" e-mail. Saves through flxRolePersonSave. 1.11.0: the read-only view shows the account status
 // (Make inactive / Make active, last sign-in) and an Activity tab.
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';

@@ -1,6 +1,6 @@
 <?php
 /**
- * User activity log (1.10.0): who did what, shown on the user window (Users screen › Activity) and the profile.
+ * User activity log (1.11.0): who did what, shown on the user window (Users screen › Activity) and the profile.
  *
  * Table {prefix}flx_activity: one row per action of a signed-in user (sign-in, sign-out, failed sign-in, content
  * added / changed / trashed, users added / changed / made inactive, plugins, and the FluxWP package events below).

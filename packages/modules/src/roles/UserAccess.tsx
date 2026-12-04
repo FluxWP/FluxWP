@@ -1,4 +1,4 @@
-// Access settings (1.10.0): WordPress panel and app access (as the role, on, off) and password help (temporary
+// Access settings (1.11.0): WordPress panel and app access (as the role, on, off) and password help (temporary
 // password the user changes at the next sign-in, sign-in details by WhatsApp or e-mail). Used by the user window
 // (Access section) and the Users screen bulk bar.
 import { useState, type FormEvent } from 'react';

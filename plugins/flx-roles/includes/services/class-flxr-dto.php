@@ -101,7 +101,7 @@ final class FLXR_Member {
 	 * @param list<string> $role_names Names of every WordPress role the user has.
 	 * @param string       $delete_url WordPress "delete user" page ('' = not allowed, e.g. yourself).
 	 * @param bool         $is_self    The signed-in user.
-	 * @param bool         $active     Account active (1.10.0); inactive = no access at all.
+	 * @param bool         $active     Account active (1.11.0); inactive = no access at all.
 	 * @param int          $inactive_since Unix time it was made inactive (0 = active).
 	 * @param int          $last_login Unix time of the last sign-in (0 = never / not recorded).
 	 * @param int          $last_seen  Unix time of the last request (0 = not recorded).
@@ -146,7 +146,7 @@ final class FLXR_Member {
 }
 
 /**
- * Panel or app access of a user (1.10.0).
+ * Panel or app access of a user (1.11.0).
  */
 final class FLXR_Access {
 

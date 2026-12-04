@@ -507,7 +507,7 @@ final class FLXR_Roles_Service {
 			);
 		}
 		$meta = array();
-		// 1.10.0: active / inactive accounts only.
+		// 1.11.0: active / inactive accounts only.
 		if ( 'inactive' === $status || 'active' === $status ) {
 			$meta[] = array(
 				'key'     => FLXR_INACTIVE_KEY,
@@ -657,6 +657,13 @@ final class FLXR_Roles_Service {
 		}
 		if ( '' !== $iban && ! flxr_iban_valid( $iban ) ) {
 			return self::invalid( __( 'The IBAN is not valid; check the digits.', 'flx-roles' ), 'iban' );
+		}
+		if ( '' !== $iban && ( ! $id || flxr_user_bank( $id )['iban'] !== $iban ) ) {
+			$owner = flxr_iban_owner( $iban, $id );
+			if ( $owner instanceof WP_User ) {
+				/* translators: %s: user name */
+				return self::invalid( sprintf( __( 'This IBAN belongs to another user: %s.', 'flx-roles' ), $owner->display_name ), 'iban' );
+			}
 		}
 		if ( '' !== trim( $phone ) ) {
 			$key   = flxr_normalize_phone( $phone );

@@ -321,7 +321,7 @@ function flxr_install() {
 			}
 		}
 	}
-	// 1.10.0: app and panel access are permissions. Every FluxWP role keeps the app; the panel stays with the
+	// 1.11.0: app and panel access are permissions. Every FluxWP role keeps the app; the panel stays with the
 	// Director, the Manager and roles added from the panel. Staff, Activity Lead, Accounting and Business Partner
 	// use their own account and the app (Ahmet); an administrator can turn the panel on per role or per user.
 	if ( $prev && $prev < 8 ) {
@@ -342,7 +342,7 @@ function flxr_install() {
 		$admin->add_cap( FLXR_CAP_REF );
 	}
 	flxr_sync_gorev();
-	// 1.10.0: user activity log table.
+	// 1.11.0: user activity log table.
 	if ( function_exists( 'flxr_activity_install' ) ) {
 		flxr_activity_install();
 	}

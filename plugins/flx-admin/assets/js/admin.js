@@ -907,8 +907,6 @@
 		var g = M.groups[sep.id];
 		if (!g) return false;
 		var key = g.key;
-		// Daraltılmış menüde her grup tek simgeye iner (sabitlenenler hariç); üstüne gelince öğeleri yanda açılır.
-		if (isFolded() && window.innerWidth > 782) return key !== 'pinned' && key !== 'solo';
 		// Açık sayfanın grubu açık gelir; kişi onu açık sayfadayken kapattıysa (2) kapalı kalır.
 		if (groupItems(sep).some(isCur) && gc[key] !== 2) return false;
 		return key in gc ? !!gc[key] : !!g.collapsed;
@@ -1395,29 +1393,34 @@
 	if (d.readyState === 'complete') iconFallback();
 	else window.addEventListener('load', iconFallback);
 
-	/* ───────── Menü daralma animasyonu ───────── */
+	/* ───────── Menü daralma / genişleme: tek hareket ─────────
+	   Daralt düğmesi, "[" tuşu ve WordPress'in kendi düğmesi aynı yolu kullanır: tarayıcı eski hâlin görüntüsünü alır,
+	   sınıf değişir, panel eski genişlikten yenisine kayar; eski içerik solda sabit kalıp kırpılarak solar, yeni içerik
+	   belirir, sayfa içeriği aynı eğriyle kayar. Sayfa yüklenirken animasyon yok: menü doğrudan son hâliyle gelir.
+	   View Transitions yoksa yalnız genişlik ve kenar boşluğu yumuşar. */
+	var sideBusy = false, sideBypass = false;
+	function sideMotionOk() { return wide.matches && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 	function sideAnim() {
 		html.classList.add('flxa-side-anim');
 		clearTimeout(sideAnim.t);
 		sideAnim.t = setTimeout(function () { html.classList.remove('flxa-side-anim'); }, 360);
 	}
-	function sideReveal() {
-		if (!html.classList.contains('flxa-side-from')) return;
-		requestAnimationFrame(function () {
-			requestAnimationFrame(function () {
-				sideAnim();
-				html.classList.remove('flxa-side-from');
-			});
+	d.addEventListener('click', function (e) {
+		var t = e.target.closest && e.target.closest('[data-flxa-fold], #collapse-button');
+		if (!t || sideBypass || !sideMotionOk()) return;
+		if (!d.startViewTransition) { sideAnim(); return; }
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		if (sideBusy) return;
+		sideBusy = true;
+		html.classList.add('flxa-side-vt');
+		var vt = d.startViewTransition(function () {
+			sideBypass = true;
+			try { t.click(); } finally { sideBypass = false; }
 		});
-	}
-	if (d.prerendering) d.addEventListener('prerenderingchange', sideReveal, { once: true });
-	else sideReveal();
-	function sideRemember() {
-		var x = d.getElementById('adminmenuwrap');
-		try { if (x && window.innerWidth > 960) sessionStorage.setItem('flxa-pw', String(x.getBoundingClientRect().width)); } catch (e) {}
-	}
-	window.addEventListener('pagehide', sideRemember);
-	d.addEventListener('click', function (e) { if (e.target.closest('[data-flxa-fold], #collapse-button')) sideAnim(); }, true);
+		var done = function () { sideBusy = false; html.classList.remove('flxa-side-vt'); };
+		vt.finished.then(done, done);
+	}, true);
 
 	/* ───────── Daraltılmış menü: alt menü konumu ve ad ipucu ───────── */
 	var tip = null;

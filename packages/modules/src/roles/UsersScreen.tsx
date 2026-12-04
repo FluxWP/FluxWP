@@ -2,7 +2,7 @@
 // with counts, search, organization filter, sortable columns, a column picker (WhatsApp number, organization, IBAN,
 // referral link …), bulk role change and pages. "Add user" and a row open the one shared user window (UserForm);
 // WordPress's user-new.php comes here with ?new=1. Data and writes go through the Flux Roles GraphQL operations.
-// 1.10.0: account status (Active / Inactive filter, Status and Last sign-in columns, bulk Make inactive / active).
+// 1.11.0: account status (Active / Inactive filter, Status and Last sign-in columns, bulk Make inactive / active).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ import { translator, type Translate } from './i18n';
 import { UserForm, type Notice, type RoleChoice, type UserRow } from './UserForm';
 import { StatusBadge, ago, useSetActive, when } from './UserStatus';
 import { PasswordDialog, useSetAccess } from './UserAccess';
+import { UsersImport, useUsersDownload } from './UsersImport';
 import './roles.css';
 
 type Col = 'login' | 'email' | 'phone' | 'role' | 'org' | 'iban' | 'status' | 'lastLogin' | 'registered' | 'referral';
@@ -73,6 +74,7 @@ function Users() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkRole, setBulkRole] = useState('');
   const [open, setOpen] = useState<UserRow | 'new' | null>(start.isNew ? 'new' : null);
+  const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(start.update === 'del' ? { kind: 'success', text: t('User deleted.') } : null);
 
   useEffect(() => {
@@ -115,6 +117,7 @@ function Users() {
   const [bulkAccess, setBulkAccess] = useState('');
   const [bulkPw, setBulkPw] = useState(false);
 
+  const xl = useUsersDownload(t, setNotice);
   const d = q.data;
   const roles: RoleChoice[] = useMemo(() => (d?.flxUserRoles ?? []).map((r) => ({ key: r.key, label: r.label, count: r.count, flux: r.flux, assignable: r.assignable })), [d?.flxUserRoles]);
   const orgs = d?.flxRoleOrgs ?? null;
@@ -180,9 +183,17 @@ function Users() {
       title={t('Users')}
       subtitle={t('Everyone with an account on the site. Choose the columns you need; a row opens the user.')}
       actions={
-        <button type="button" className="flxr-btn is-primary" onClick={() => setOpen('new')}>
-          + {t('Add user')}
-        </button>
+        <>
+          <button type="button" className="flxr-btn" disabled={xl.busy} onClick={() => void xl.download({ search, role, org, orderby: sort.by, order: sort.dir })}>
+            {t('Download users')}
+          </button>
+          <button type="button" className="flxr-btn" onClick={() => setImporting(true)}>
+            {t('Import users')}
+          </button>
+          <button type="button" className="flxr-btn is-primary" onClick={() => setOpen('new')}>
+            + {t('Add user')}
+          </button>
+        </>
       }
       notice={
         notice && (
@@ -347,6 +358,7 @@ function Users() {
         />
       )}
 
+      {importing && <UsersImport t={t} roles={roles} onClose={() => setImporting(false)} onNotice={setNotice} />}
       {open && <UserForm key={open === 'new' ? 'new' : open.databaseId} t={t} user={open === 'new' ? null : (rows.find((r) => r.databaseId === open.databaseId) ?? open)} roles={roles} orgs={orgs} defaultRole={defaultRole} onClose={() => setOpen(null)} onNotice={setNotice} />}
     </Screen>
   );

@@ -1,4 +1,4 @@
-# User window › Activity (1.10.0): what the user did, newest first.
+# User window › Activity (1.11.0): what the user did, newest first.
 query FlxUserActivity($userId: Int!, $first: Int = 30, $after: String) {
   flxUserActivity(userId: $userId, first: $first, after: $after) {
     nodes {

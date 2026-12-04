@@ -1,6 +1,6 @@
 <?php
 /**
- * Account status (1.10.0): a user can be made inactive instead of being deleted. Nothing of theirs is removed and
+ * Account status (1.11.0): a user can be made inactive instead of being deleted. Nothing of theirs is removed and
  * they can be made active again, but while inactive they have no access at all:
  *
  *  - no sign-in (login form, WooCommerce, social / Site Kit, password reset), every open session ends;

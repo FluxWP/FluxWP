@@ -1,4 +1,4 @@
-// Account status and activity (1.10.0). An inactive account keeps its data but has no access at all (sign-in, app,
+// Account status and activity (1.11.0). An inactive account keeps its data but has no access at all (sign-in, app,
 // API, WhatsApp assistant); it can be made active again. Used by the Users screen (column, filter, bulk action)
 // and the user window (status line, Make inactive / Make active). The activity list is on the profile page (Activity tab).
 import { useQueryClient } from '@tanstack/react-query';

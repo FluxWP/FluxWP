@@ -442,34 +442,181 @@ msgstr ""
 msgid "Sets staff and manager report schedules and motivation messages"
 msgstr ""
 
-msgid "The IBAN is not valid; check the digits."
+msgid "Full name"
 msgstr ""
 
-msgid "Unknown organization."
+msgid "First name"
 msgstr ""
 
-msgid "Organization and bank account"
+msgid "Last name"
+msgstr ""
+
+msgid "WhatsApp number"
+msgstr ""
+
+msgid "Username"
+msgstr ""
+
+msgid "Role"
 msgstr ""
 
 msgid "Organization"
 msgstr ""
 
-msgid "None"
+msgid "Account holder"
 msgstr ""
 
-msgid "Account holder"
+msgid "Registered"
+msgstr ""
+
+msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+msgstr ""
+
+msgid "The Excel file could not be created."
+msgstr ""
+
+msgid "The server has no zip extension; save the file as CSV and upload that."
+msgstr ""
+
+msgid "The file could not be opened. Upload Excel (.xlsx) or CSV."
+msgstr ""
+
+msgid "The file is too large to read."
+msgstr ""
+
+msgid "No sheet to read was found in the file."
+msgstr ""
+
+msgid "The column titles were not found. Start from the template: the first row holds titles such as First name, E-mail, WhatsApp number, Role."
+msgstr ""
+
+msgid "The file needs at least a name, e-mail or WhatsApp number column."
+msgstr ""
+
+msgid "There are no rows below the titles."
+msgstr ""
+
+msgid "The file has more than %d rows. Split it into smaller files."
+msgstr ""
+
+msgid "The e-mail address is not valid."
+msgstr ""
+
+msgid "The phone number is not valid."
+msgstr ""
+
+msgid "No user has this ID."
+msgstr ""
+
+msgid "Several users have this number."
+msgstr ""
+
+msgid "This e-mail belongs to another user: %s."
+msgstr ""
+
+msgid "This number belongs to another user: %s."
+msgstr ""
+
+msgid "The username may only contain letters, numbers and . _ - @"
+msgstr ""
+
+msgid "Unknown role: %s."
+msgstr ""
+
+msgid "You may not give the role %s."
+msgstr ""
+
+msgid "Choose a role."
+msgstr ""
+
+msgid "Unknown organization."
+msgstr ""
+
+msgid "The IBAN is not valid; check the digits."
+msgstr ""
+
+msgid "This IBAN belongs to another user: %s."
+msgstr ""
+
+msgid "Same user, e-mail, number, username or IBAN as row %d."
+msgstr ""
+
+msgid "Enter a name."
+msgstr ""
+
+msgid "Enter a WhatsApp number or an e-mail address."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "No package gives organizations on this site, so the Organization column is ignored."
+msgstr ""
+
+msgid "The user was deleted in the meantime."
+msgstr ""
+
+msgid "One row per user: fill the rows below the titles on the first sheet."
+msgstr ""
+
+msgid "ID: leave empty for a new user. A user downloaded from the site keeps the ID, so the row updates that user."
+msgstr ""
+
+msgid "An existing user is found by ID, then e-mail, then WhatsApp number, then username. Empty cells of an existing user are left as they are."
+msgstr ""
+
+msgid "A new user needs a name and a WhatsApp number or an e-mail address. The username is made from the e-mail or number when empty."
+msgstr ""
+
+msgid "WhatsApp number: with the country code (+90 530 123 45 67). Without it the country of the site's language is used."
+msgstr ""
+
+msgid "Role: a name from the list on this sheet. Empty = the role chosen in the import window."
+msgstr ""
+
+msgid "Organization: matched by name, ignoring capital letters and Turkish letters. A name the site does not have yet is added."
+msgstr ""
+
+msgid "IBAN: every IBAN can belong to one user only."
+msgstr ""
+
+msgid "Roles you can give"
+msgstr ""
+
+msgid "Organizations on the site"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "How to fill the template"
+msgstr ""
+
+msgid "Columns that are not used: %s"
+msgstr ""
+
+msgid "The upload expired. Choose the file again."
+msgstr ""
+
+msgid "Choose an Excel (.xlsx) or CSV file."
+msgstr ""
+
+msgid "The file is too large (10 MB at most)."
+msgstr ""
+
+msgid "Upload Excel (.xlsx) or CSV. Older .xls files: save them as .xlsx first."
+msgstr ""
+
+msgid "Organization and bank account"
+msgstr ""
+
+msgid "None"
 msgstr ""
 
 msgid "Sent with the payment link of the donations this person opens, so the transfer goes to the account they use."
 msgstr ""
 
 msgid "Invalid phone number. Write it with the country code or as 05xx."
-msgstr ""
-
-msgid "This number belongs to another user: %s."
-msgstr ""
-
-msgid "WhatsApp number"
 msgstr ""
 
 msgid "Phone"
@@ -535,9 +682,6 @@ msgstr ""
 msgid "Change your own access and password on your profile."
 msgstr ""
 
-msgid "Choose a role."
-msgstr ""
-
 msgid "You can't change your own role."
 msgstr ""
 
@@ -547,34 +691,19 @@ msgstr ""
 msgid "You are not allowed to change this user's role."
 msgstr ""
 
-msgid "Enter a name."
-msgstr ""
-
 msgid "Organizations are added in the package that keeps them."
 msgstr ""
 
 msgid "The action could not be completed."
 msgstr ""
 
-msgid "The e-mail address is not valid."
-msgstr ""
-
 msgid "Another user has this e-mail address."
-msgstr ""
-
-msgid "The username may only contain letters, numbers and . _ - @"
 msgstr ""
 
 msgid "This username is taken."
 msgstr ""
 
-msgid "The phone number is not valid."
-msgstr ""
-
 msgid "This number already belongs to %s."
-msgstr ""
-
-msgid "Enter a WhatsApp number or an e-mail address."
 msgstr ""
 
 msgid "Unknown role."
