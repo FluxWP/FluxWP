@@ -15,6 +15,24 @@ msgstr ""
 msgid "Hesaplar"
 msgstr ""
 
+msgid "Hareketler"
+msgstr ""
+
+msgid "Eşleştirme"
+msgstr ""
+
+msgid "Dekontlar"
+msgstr ""
+
+msgid "Ödeme yöntemleri"
+msgstr ""
+
+msgid "İşlemler"
+msgstr ""
+
+msgid "Ayarlar"
+msgstr ""
+
 msgid "Bunu yapmaya yetkiniz yok."
 msgstr ""
 

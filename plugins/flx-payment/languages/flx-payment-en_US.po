@@ -17,6 +17,24 @@ msgstr "Payments"
 msgid "Hesaplar"
 msgstr "Accounts"
 
+msgid "Hareketler"
+msgstr "Moves"
+
+msgid "Eşleştirme"
+msgstr "Matching"
+
+msgid "Dekontlar"
+msgstr "Receipts"
+
+msgid "Ödeme yöntemleri"
+msgstr "Payment methods"
+
+msgid "İşlemler"
+msgstr "Transactions"
+
+msgid "Ayarlar"
+msgstr "Settings"
+
 msgid "Bunu yapmaya yetkiniz yok."
 msgstr "You are not allowed to do this."
 

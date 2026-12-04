@@ -15,7 +15,11 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/legacy.php';
 
-// The old Flux Roles plugin loaded first on this request (it is switched off on admin_init): keep its copy.
+/*
+ * The old Flux Roles plugin loaded first on this request (it is switched off on admin_init): keep its copy.
+ * PHP declares a file's top-level functions before its first line runs, so a guard cannot hide them: no
+ * function in this file may share a name with one in the old flx-roles.php (it declares flxr_maybe_upgrade).
+ */
 if ( defined( 'FLXR_VERSION' ) ) {
 	return;
 }
@@ -101,9 +105,9 @@ add_filter(
 );
 
 // Roles are created on the first request after Flux Admin is installed or updated (no activation hook needed).
-add_action( 'plugins_loaded', 'flxr_maybe_upgrade', 5 );
+add_action( 'plugins_loaded', 'flxa_roles_maybe_upgrade', 5 );
 
-function flxr_maybe_upgrade() {
+function flxa_roles_maybe_upgrade() {
 	if ( (int) get_option( 'flxr_db_version' ) < FLXR_DB_VERSION || ! get_role( FLXR_ROLE_STAFF ) || ! get_role( FLXR_ROLE_MANAGER ) || ! get_role( FLXR_ROLE_ADMIN ) ) {
 		flxr_install();
 	}

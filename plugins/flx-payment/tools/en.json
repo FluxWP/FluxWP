@@ -1030,5 +1030,8 @@
  "Dosyadaki IBAN (%1$s) \"%2$s\" hesabının değil.": "The IBAN in the file (%1$s) is not the IBAN of \"%2$s\".",
  "Tutar sıfır.": "The amount is zero.",
  "Satırın birimi %1$s, hesabın %2$s.": "The line is in %1$s, the account in %2$s.",
- "Banka işlem no %s başka bir harekette.": "Bank transaction number %s is on another move."
+ "Banka işlem no %s başka bir harekette.": "Bank transaction number %s is on another move.",
+ "Hareketler": "Moves",
+ "Eşleştirme": "Matching",
+ "Dekontlar": "Receipts"
 }

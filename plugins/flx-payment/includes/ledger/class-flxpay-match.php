@@ -143,12 +143,22 @@ final class FLXPAY_Match {
 
 	/** Parayı gönderen IBAN bir personelin hesabıysa o personel. */
 	public static function staff_of( array $move ) {
+		$all = self::staffs_of( $move );
+		return $all ? (int) $all[0] : 0;
+	}
+
+	/**
+	 * Every staff member who owns the sender IBAN (a shared account has more than one).
+	 *
+	 * @return int[]
+	 */
+	public static function staffs_of( array $move ) {
 		$iban = (string) ( $move['party_iban'] ?? '' );
 		if ( '' === $iban ) {
-			return 0;
+			return array();
 		}
 		$a = FLXPAY_Accounts::by_iban( $iban );
-		return $a && 'user' === $a['owner_type'] ? (int) $a['owner_id'] : 0;
+		return $a ? FLXPAY_Accounts::user_owners( $a ) : array();
 	}
 
 	/**
@@ -157,7 +167,11 @@ final class FLXPAY_Match {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function candidates( array $move ) {
-		$ctx   = array( 'staff' => self::staff_of( $move ) );
+		$staffs = self::staffs_of( $move );
+		$ctx    = array(
+			'staff'  => $staffs ? (int) $staffs[0] : 0,
+			'staffs' => $staffs,
+		);
 		$list  = (array) apply_filters( 'flxpay_match_candidates', array(), $move, $ctx );
 		$out   = array();
 		$taken = self::taken();
@@ -245,8 +259,9 @@ final class FLXPAY_Match {
 				break;
 			}
 		}
-		if ( ! empty( $ctx['staff'] ) ) {
-			if ( (int) $c['staff'] === (int) $ctx['staff'] ) {
+		$staffs = ! empty( $ctx['staffs'] ) ? array_map( 'intval', (array) $ctx['staffs'] ) : ( ! empty( $ctx['staff'] ) ? array( (int) $ctx['staff'] ) : array() );
+		if ( $staffs ) {
+			if ( in_array( (int) $c['staff'], $staffs, true ) ) {
 				$s    += 35;
 				$why[] = __( 'Para bu kaydın personelinin IBAN\'ından geldi', 'flx-payment' );
 			} else {

@@ -68,6 +68,76 @@ final class FLXPAY_Accounts {
 ) {$charset};";
 	}
 
+	/** Co-owners: one IBAN is one account, but more than one person or partner may own it (a shared account). */
+	public static function owners_table() {
+		return $GLOBALS['wpdb']->prefix . 'flx_account_owners';
+	}
+
+	/** Schema of the co-owners (FLXPAY_Ledger::install()). */
+	public static function owners_schema( $charset ) {
+		return 'CREATE TABLE ' . self::owners_table() . " (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  owner_type varchar(12) NOT NULL DEFAULT 'user',
+  owner_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY account_owner (account_id, owner_type, owner_id),
+  KEY owner (owner_type, owner_id)
+) {$charset};";
+	}
+
+	/**
+	 * Co-owners of an account (the owner on the account row is not repeated).
+	 *
+	 * @return array<int,array{owner_type:string,owner_id:int}>
+	 */
+	public static function co_owners( $id ) {
+		global $wpdb;
+		$t   = self::owners_table();
+		$out = array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT owner_type, owner_id FROM {$t} WHERE account_id = %d ORDER BY id ASC", (int) $id ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$out[] = array(
+				'owner_type' => (string) $r['owner_type'],
+				'owner_id'   => (int) $r['owner_id'],
+			);
+		}
+		return $out;
+	}
+
+	/** Adds a co-owner; the account's own owner is not added twice. */
+	public static function add_owner( $id, $owner_type, $owner_id ) {
+		global $wpdb;
+		$a = self::get( (int) $id );
+		if ( ! $a || ! in_array( (string) $owner_type, self::OWNERS, true ) || ( (string) $a['owner_type'] === (string) $owner_type && (int) $a['owner_id'] === (int) $owner_id ) ) {
+			return false;
+		}
+		$t = self::owners_table();
+		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t} (account_id, owner_type, owner_id, created_at) VALUES (%d, %s, %d, %s)", (int) $id, (string) $owner_type, (int) $owner_id, current_time( 'mysql', true ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return true;
+	}
+
+	/** Removes a co-owner. */
+	public static function remove_owner( $id, $owner_type, $owner_id ) {
+		global $wpdb;
+		$wpdb->delete( self::owners_table(), array( 'account_id' => (int) $id, 'owner_type' => (string) $owner_type, 'owner_id' => (int) $owner_id ) );
+	}
+
+	/**
+	 * Users who own an account: its owner and its co-owners.
+	 *
+	 * @return int[]
+	 */
+	public static function user_owners( array $a ) {
+		$out = 'user' === (string) $a['owner_type'] ? array( (int) $a['owner_id'] ) : array();
+		foreach ( self::co_owners( (int) $a['id'] ) as $o ) {
+			if ( 'user' === $o['owner_type'] ) {
+				$out[] = (int) $o['owner_id'];
+			}
+		}
+		return array_values( array_unique( array_filter( $out ) ) );
+	}
+
 	/** Partners (organizations that bring gifts in, places that carry the work out) live in Flux Donate. */
 	public static function partner_name( $id ) {
 		$n = class_exists( 'FLXB_Partners' ) ? (string) FLXB_Partners::name( (int) $id ) : '';
@@ -309,13 +379,19 @@ final class FLXPAY_Accounts {
 		$t     = self::table();
 		$where = array( '1=1' );
 		$args  = array();
+		$pair = isset( $f['owner_id'], $f['owner_type'] ) && '' !== (string) $f['owner_type'];
 		foreach ( array( 'kind', 'owner_type', 'currency' ) as $k ) {
-			if ( isset( $f[ $k ] ) && '' !== (string) $f[ $k ] ) {
+			if ( isset( $f[ $k ] ) && '' !== (string) $f[ $k ] && ! ( $pair && 'owner_type' === $k ) ) {
 				$where[] = "{$k} = %s";
 				$args[]  = (string) $f[ $k ];
 			}
 		}
-		if ( isset( $f['owner_id'] ) ) {
+		if ( $pair ) {
+			/* An owner sees the accounts they own and the shared ones they co-own. */
+			$o       = self::owners_table();
+			$where[] = "((owner_type = %s AND owner_id = %d) OR id IN (SELECT account_id FROM {$o} WHERE owner_type = %s AND owner_id = %d))";
+			array_push( $args, (string) $f['owner_type'], (int) $f['owner_id'], (string) $f['owner_type'], (int) $f['owner_id'] );
+		} elseif ( isset( $f['owner_id'] ) ) {
 			$where[] = 'owner_id = %d';
 			$args[]  = (int) $f['owner_id'];
 		}
@@ -336,8 +412,23 @@ final class FLXPAY_Accounts {
 		return $out;
 	}
 
-	/** Who owns an account, as people read it. */
+	/** Who owns an account, as people read it; co-owners follow, comma separated. */
 	public static function owner_name( array $a ) {
+		$names = array( self::one_owner_name( (string) $a['owner_type'], (int) $a['owner_id'] ) );
+		if ( ! empty( $a['id'] ) ) {
+			foreach ( self::co_owners( (int) $a['id'] ) as $o ) {
+				$names[] = self::one_owner_name( $o['owner_type'], $o['owner_id'] );
+			}
+		}
+		return implode( ', ', array_unique( $names ) );
+	}
+
+	/** One owner's name. */
+	private static function one_owner_name( $type, $id ) {
+		$a = array(
+			'owner_type' => (string) $type,
+			'owner_id'   => (int) $id,
+		);
 		switch ( (string) $a['owner_type'] ) {
 			case 'user':
 				$u = get_userdata( (int) $a['owner_id'] );
@@ -511,6 +602,7 @@ final class FLXPAY_Accounts {
 			return 'archived';
 		}
 		$wpdb->delete( self::table(), array( 'id' => (int) $id ) );
+		$wpdb->delete( self::owners_table(), array( 'account_id' => (int) $id ) );
 		if ( 'user' === $a['owner_type'] && 'bank' === $a['kind'] ) {
 			self::mirror_user( $a, null );
 		}
@@ -577,12 +669,24 @@ final class FLXPAY_Accounts {
 		self::sync_user( (int) $user_id );
 	}
 
+	/** Drops the user's co-ownership of bank accounts whose IBAN is no longer theirs. */
+	private static function unlink_user( $user_id, $iban ) {
+		global $wpdb;
+		$o   = self::owners_table();
+		$t   = self::table();
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT o.account_id FROM {$o} o JOIN {$t} a ON a.id = o.account_id WHERE o.owner_type = 'user' AND o.owner_id = %d AND a.kind = 'bank' AND ( a.iban IS NULL OR a.iban <> %s )", (int) $user_id, (string) $iban ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( (array) $ids as $id ) {
+			self::remove_owner( (int) $id, 'user', (int) $user_id );
+		}
+	}
+
 	/** One user's IBAN meta → their bank account (made, updated, or removed when unused). */
 	public static function sync_user( $user_id ) {
 		$iban   = self::iban_clean( get_user_meta( (int) $user_id, 'flx_iban', true ) );
 		$holder = trim( (string) get_user_meta( (int) $user_id, 'flx_iban_holder', true ) );
 		$mine   = self::all( array( 'kind' => 'bank', 'owner_type' => 'user', 'owner_id' => (int) $user_id ) );
 		self::$mirroring = true;
+		self::unlink_user( (int) $user_id, $iban );
 		if ( '' === $iban ) {
 			/* The meta was cleared: the account that mirrored it goes (or is switched off when used). */
 			foreach ( $mine as $a ) {
@@ -595,11 +699,16 @@ final class FLXPAY_Accounts {
 		}
 		$have = self::by_iban( $iban );
 		if ( $have ) {
-			if ( 'user' === $have['owner_type'] && (int) $have['owner_id'] === (int) $user_id && $holder !== (string) $have['holder'] ) {
-				self::save( array( 'holder' => $holder ), (int) $have['id'] );
+			if ( 'user' === $have['owner_type'] && (int) $have['owner_id'] === (int) $user_id ) {
+				if ( $holder !== (string) $have['holder'] ) {
+					self::save( array( 'holder' => $holder ), (int) $have['id'] );
+				}
+			} else {
+				/* The same IBAN is someone else's account already: one account (IBAN unique), this user co-owns it. */
+				self::add_owner( (int) $have['id'], 'user', (int) $user_id );
 			}
 			self::$mirroring = false;
-			return; // the same IBAN elsewhere stays where it is (unique); the list shows it once.
+			return;
 		}
 		$from = null;
 		foreach ( $mine as $a ) {
