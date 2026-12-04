@@ -204,6 +204,9 @@ function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
 		if ( $smid && $dmid && $smid !== $dmid ) {
 			$wpdb->update( $t_rec, array( 'message_id' => $dmid ), array( 'message_id' => $smid ) );
 			$wpdb->update( $t_dek, array( 'message_id' => $dmid ), array( 'message_id' => $smid ) );
+			if ( flxc_dekont_ledger_table() ) {
+				$wpdb->update( flxc_dekont_ledger_table(), array( 'message_id' => $dmid ), array( 'message_id' => $smid ) );
+			}
 			$wpdb->update( $t_msgs, array( 'quoted_id' => $dmid ), array( 'quoted_id' => $smid ) );
 			$wpdb->delete( $t_msgs, array( 'id' => $smid ) );
 		}
@@ -214,6 +217,9 @@ function flxc_merge_chats( $source_id, $target_id, $user_id = 0 ) {
 	$wpdb->query( $wpdb->prepare( "UPDATE $t_msgs SET chat_id = %d, rev = %d WHERE chat_id = %d", $dst_id, $rev, $src_id ) );
 	foreach ( array( 'receipts', 'jobs', 'reminders', 'blocklist', 'dekonts', 'contact_log' ) as $tbl ) {
 		$wpdb->update( flxc_table( $tbl ), array( 'chat_id' => $dst_id ), array( 'chat_id' => $src_id ) );
+	}
+	if ( flxc_dekont_ledger_table() ) {
+		$wpdb->update( flxc_dekont_ledger_table(), array( 'chat_id' => $dst_id ), array( 'chat_id' => $src_id ) );
 	}
 	if ( '' !== $dst_phone ) {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
