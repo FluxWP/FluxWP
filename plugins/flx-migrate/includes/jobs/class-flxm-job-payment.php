@@ -87,7 +87,7 @@ final class FLXM_Job_Chat_Receipts extends FLXM_Job_Payment {
 		return $t === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $t ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
-	public function pending(): ?int {
+	public function pending(): int {
 		global $wpdb;
 		$s = $this->source();
 		$r = FLXPAY_Receipts::table();
@@ -212,10 +212,6 @@ final class FLXM_Job_WC_Orders extends FLXM_Job_Payment {
 		$stop   = false;
 		$read   = 0;
 		foreach ( $orders as $order ) {
-			if ( ! $order instanceof WC_Order ) {
-				++$read;
-				continue;
-			}
 			if ( ! $this->has_time( $deadline ) && ( $moved + $skip ) > 0 ) {
 				$stop = true;
 				break;
@@ -243,7 +239,8 @@ final class FLXM_Job_WC_Orders extends FLXM_Job_Payment {
 					++$moved;
 				} else {
 					FLXPAY_WC::refunded( $oid, $refund->get_id() );
-					if ( FLXPAY_Moves::by_uniq( 'wc_refund:' . $refund->get_id() ) ) {
+					$written = FLXPAY_Moves::by_uniq( 'wc_refund:' . $refund->get_id() );
+					if ( null !== $written ) {
 						++$moved;
 					} else {
 						++$skip;
