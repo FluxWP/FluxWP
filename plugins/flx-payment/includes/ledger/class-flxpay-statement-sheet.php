@@ -111,7 +111,7 @@ final class FLXPAY_Statement_Sheet {
 		foreach ( $doc->getElementsByTagName( 'tr' ) as $tr ) {
 			$row = array();
 			foreach ( $tr->childNodes as $td ) {
-				if ( XML_ELEMENT_NODE === $td->nodeType && in_array( strtolower( $td->nodeName ), array( 'td', 'th' ), true ) ) {
+				if ( $td instanceof DOMElement && in_array( strtolower( $td->nodeName ), array( 'td', 'th' ), true ) ) {
 					$row[] = trim( preg_replace( '/\s+/u', ' ', $td->textContent ) );
 					$span  = (int) $td->getAttribute( 'colspan' );
 					for ( $i = 1; $i < $span; $i++ ) {
