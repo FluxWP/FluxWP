@@ -8,7 +8,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once FLXI_DIR . 'includes/admin/page-connections.php'; // Data and flows (GraphQL requests do not load wp-admin files).
+require_once dirname( __DIR__ ) . '/admin/page-connections.php'; // Data and flows (GraphQL requests do not load wp-admin files).
 
 /** Registers the connection types, the query and the mutations. */
 function flxi_gql_register_connections(): void {
@@ -158,7 +158,7 @@ function flxi_gql_register_connections(): void {
 			'output'      => array( 'message' => flxi_gql_f( 'String', __( 'What happened.', 'flx-mail' ) ) ),
 			'resolve'     => static function ( array $input ) {
 				$input = flx_gql_arr( $input );
-				$opts  = array_values( array_filter( array_map( 'strval', (array) ( $input['options'] ?? array() ) ) ) );
+				$opts  = array_values( array_filter( array_map( static fn( $v ): string => is_scalar( $v ) ? (string) $v : '', (array) ( $input['options'] ?? array() ) ) ) );
 				$r     = flxi_connection_delete_flow( flx_gql_int( $input['id'] ?? 0 ), ! empty( $input['remote'] ), $opts );
 				return is_wp_error( $r ) ? array( 'errors' => $r ) : array( 'message' => $r );
 			},
