@@ -1759,3 +1759,7 @@ html body.flxa #wpbody-content .wrap .tablenav.top { margin: 8px 0 14px; }
 html body.flxa #wpbody-content .wrap .tablenav.bottom { margin: 14px 0 8px; }
 html body.flxa #wpbody-content .wrap .tablenav > .tablenav-pages { margin: 0 0 0 auto !important; float: none; height: auto; display: flex; align-items: center; }
 html body.flxa #wpbody-content .wrap .tablenav > br.clear { display: none; }
+
+/* 1.18.6: no textarea sticks out of its container (profile "About the user" card): fit the container, keep the user's resize to the vertical axis. */
+body.flxa:not(.flxa-appmode) #wpbody-content textarea { max-width: 100%; box-sizing: border-box; }
+body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { resize: vertical; }
