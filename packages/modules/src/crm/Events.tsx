@@ -1086,7 +1086,7 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
           <label className="flxcrm-check">
             <input type="radio" checked={when === 'later'} onChange={() => setWhen('later')} /> {t('Plan for')}
           </label>
-          <input type="datetime-local" value={sendAt} disabled={when !== 'later'} onChange={(e) => setSendAt(e.currentTarget.value)} />
+          <DatePicker time value={sendAt} disabled={when !== 'later'} onChange={(v) => setSendAt(v)} />
           <small>
             {t('Site time (%s). Planned sends can be cancelled below until they start.', data.timezone)}{' '}
             {t('WhatsApp and SMS do not go out in the quiet hours of the Flux Mail connection (21:00–09:00 by default); a message planned then waits for the next allowed hour.')}

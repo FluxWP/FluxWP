@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentMoveSave } from '@fluxwp/graphql/operations';
-import { Check } from '@fluxwp/ui';
+import { Check, DatePicker } from '@fluxwp/ui';
 import { ArrowLeftRight, FileText } from 'lucide-react';
 import { Dialog, FieldGroup, InlineNotice, msg } from './components';
 import type { Translate } from './i18n';
@@ -166,7 +166,7 @@ export function MoveEditor({
             )}
             <label className="field flxpos-field">
               <span>{t('Date')}</span>
-              <input type="date" value={d.date} disabled={locked} onChange={(e) => set({ date: e.currentTarget.value })} />
+              <DatePicker value={d.date} disabled={locked} required onChange={(v) => set({ date: v })} />
             </label>
           </div>
           {!locked && (

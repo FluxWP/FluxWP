@@ -16,6 +16,7 @@ import {
   FlxCertificateUpdate,
 } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateCreateConfigQuery, FlxCertificateOneQuery } from '@fluxwp/graphql/types';
+import { DatePicker } from '@fluxwp/ui';
 import { useHost } from '../host';
 import type { Translate } from './i18n';
 import { bytesToBlob, ensureRenderer, mergePdfs, type FlxsRenderApi } from './render';
@@ -810,7 +811,7 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
               <label className="flxs-check">
                 <input type="checkbox" checked={backdate} onChange={(e) => setBackdate(e.target.checked)} /> {t('Create this list backdated')}
               </label>
-              <input type="date" value={issuedDate} max={today} min="2015-01-01" disabled={!backdate} onChange={(e) => setIssuedDate(e.target.value)} />
+              <DatePicker value={issuedDate} max={today} min="2015-01-01" disabled={!backdate} onChange={(v) => setIssuedDate(v)} />
               <small>{t('The date on the certificate, the year in the number, the list and the Dashboard reports use this date. Sending works as usual. Clear turns it off.')}</small>
             </details>
           )}

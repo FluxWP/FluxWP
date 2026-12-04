@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentAccountSave } from '@fluxwp/graphql/operations';
-import { Check } from '@fluxwp/ui';
+import { Check, DatePicker } from '@fluxwp/ui';
 import { CalendarDays, Landmark, UserRound } from 'lucide-react';
 import { Dialog, FieldGroup, InlineNotice, msg } from './components';
 import type { Translate } from './i18n';
@@ -207,7 +207,7 @@ export function LedgerEditor({
             </label>
             <label className="field flxpos-field">
               <span>{t('Opening date')}</span>
-              <input type="date" value={d.openingAt} onChange={(e) => set({ openingAt: e.currentTarget.value })} />
+              <DatePicker value={d.openingAt} onChange={(v) => set({ openingAt: v })} />
             </label>
             <label className="field flxpos-field flxpay-wide">
               <span>{t('Note')}</span>

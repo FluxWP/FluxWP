@@ -42,7 +42,7 @@ function flxi_page_send() {
 	}
 	echo '<p class="flxi-count" data-recipient-count aria-live="polite"></p><ul class="flxi-count__why" data-recipient-why hidden></ul></div>';
 
-	echo '<label class="flxi-field"><span>' . esc_html__( 'Scheduled send (optional)', 'flx-mail' ) . '</span><input type="datetime-local" name="send_at"><small>' . esc_html__( 'Uses the WordPress time zone. Future Netgsm sends can be cancelled before sending starts.', 'flx-mail' ) . ' <span class="flxi-now" data-site-clock data-offset="' . esc_attr( (string) ( (int) wp_date( 'Z' ) ) ) . '" data-now="' . esc_attr( (string) time() ) . '">' . esc_html__( 'Site time now:', 'flx-mail' ) . ' <strong data-site-clock-value>' . esc_html( wp_date( 'd.m.Y H:i' ) ) . '</strong> <span>(' . esc_html( flxi_timezone_label() ) . ')</span></span></small></label>';
+	echo '<label class="flxi-field"><span>' . esc_html__( 'Scheduled send (optional)', 'flx-mail' ) . '</span><input type="datetime-local" data-flx-date name="send_at"><small>' . esc_html__( 'Uses the WordPress time zone. Future Netgsm sends can be cancelled before sending starts.', 'flx-mail' ) . ' <span class="flxi-now" data-site-clock data-offset="' . esc_attr( (string) ( (int) wp_date( 'Z' ) ) ) . '" data-now="' . esc_attr( (string) time() ) . '">' . esc_html__( 'Site time now:', 'flx-mail' ) . ' <strong data-site-clock-value>' . esc_html( wp_date( 'd.m.Y H:i' ) ) . '</strong> <span>(' . esc_html( flxi_timezone_label() ) . ')</span></span></small></label>';
 	// E-posta alanları
 	echo '<div data-for-channel="email">';
 	echo '<label class="flxi-field"><span>' . esc_html__( 'Subject', 'flx-mail' ) . '</span><input type="text" name="subject" data-preview data-insert-target></label>';

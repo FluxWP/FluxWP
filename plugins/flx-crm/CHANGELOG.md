@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.14.1
+
+- "Plan" gönderim zamanı ortak Flux tarih seçicisiyle (tarih + saat) seçilir.
+
 ## 0.14.0
 - **WhatsApp kişileri CRM'e kendiliğinden akmaz** (Ahmet): Chat kaynağı kişiyi yalnız Flux Mail'de "Kişileri CRM'e aktar" açık bağlantıdan açar (varsayılan kapalı). Rehber ve sohbet kişileri artık bağış, sertifika, form ve asistan kaydından gelen kişilerle karışmaz; test telefonu bağlanınca CRM kirlenmez.
 - **Mesajlar CRM'e kopyalanmaz**: zaman tüneline "WhatsApp mesajı" satırı yazılmaz, "Mesajları zaman tüneline yaz" ayarı ve içe aktarma adımı kalktı. Kişi kartında Flux Chat'in "WhatsApp mesajları" bölümü numaraya göre mesajları Chat'ten okuyup kartın içinde gösterir.

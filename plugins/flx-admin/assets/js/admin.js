@@ -1340,7 +1340,7 @@
 		f.innerHTML = '<h2>' + T.newTask + '</h2>' +
 			'<label class="flxa-field"><span>' + T.taskTitle + '</span><input type="text" name="title" required maxlength="200" autocomplete="off"></label>' +
 			'<div class="flxa-field-row"><label class="flxa-field"><span>' + T.taskList + '</span><select name="list" required></select></label>' +
-			'<label class="flxa-field"><span>' + T.taskDue + '</span><input type="date" name="due"></label>' +
+			'<label class="flxa-field"><span>' + T.taskDue + '</span><input type="date" data-flx-date name="due"></label>' +
 			'<label class="flxa-field"><span>' + T.taskPrio + '</span><select name="priority"><option value="0">' + T.noPrio + '</option></select></label></div>' +
 			'<label class="flxa-check-l"><input type="checkbox" name="mine" value="1" checked> ' + T.taskMine + '</label>' +
 			'<p class="flxa-modal-err" hidden></p>' +
