@@ -15,6 +15,8 @@ if ( ! function_exists( 'flx_phpstan_legacy_constants' ) ) {
 		$files = array_merge(
 			glob( $root . '/plugins/*/*.php' ) ?: array(),
 			glob( $root . '/plugins/*/includes/*.php' ) ?: array(),
+			glob( $root . '/plugins/*/modules/*/*.php' ) ?: array(),
+			glob( $root . '/plugins/*/modules/*/includes/*.php' ) ?: array(),
 			glob( $root . '/themes/*/functions.php' ) ?: array(),
 			glob( $root . '/themes/*/inc/*.php' ) ?: array(),
 			glob( $root . '/tools/brand/flx-brand/*.php' ) ?: array()

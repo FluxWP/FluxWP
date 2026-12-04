@@ -109,9 +109,20 @@ final class FLXA_Caps_Service {
 		if ( ! $obj ) {
 			return;
 		}
+		$flux   = class_exists( 'FLXR_Roles_Service' ) ? FLXR_Roles_Service::capability_labels() : array();
+		$locked = class_exists( 'FLXR_Roles_Service' ) ? FLXR_Roles_Service::locked_caps() : array();
 		foreach ( $shown as $cap ) {
 			$want = in_array( $cap, $on, true );
 			$has  = ! empty( $obj->capabilities[ $cap ] );
+			if ( isset( $locked[ $cap ] ) ) {
+				continue; // Always on (admin panel access): the Roles module keeps it.
+			}
+			if ( isset( $flux[ $cap ] ) && function_exists( 'flxr_set_role_cap' ) ) {
+				if ( $want !== $has ) {
+					flxr_set_role_cap( $role, $cap, $want ); // Also keeps Flux Tasks' role lists in step.
+				}
+				continue;
+			}
 			if ( $want && ! $has ) {
 				$obj->add_cap( $cap );
 			} elseif ( ! $want && $has ) {

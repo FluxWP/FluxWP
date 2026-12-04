@@ -36,6 +36,8 @@ parameters:
       # guards strict requires as "always true". Still scanned for symbols.
       - ../../plugins/*/includes/services
       - ../../plugins/*/includes/graphql
+      - ../../plugins/*/modules/*/includes/services
+      - ../../plugins/*/modules/*/includes/graphql
       - ../../plugins/*/includes/flx-brand
       - ../../themes/*/inc/services
       - ../../themes/*/inc/graphql

@@ -13,11 +13,12 @@ echo "Flux Admin GraphQL\n";
 
 $GLOBALS['flxa_ops'] = array();
 foreach ( (array) json_decode( (string) file_get_contents( FLXA_DIR . 'graphql/persisted-queries.json' ), true ) as $doc ) {
-	if ( preg_match( '/^(?:query|mutation) (Flx\w+)/', $doc, $m ) ) {
+	if ( preg_match( '/^(?:query|mutation) (FlxAdmin\w+)/', $doc, $m ) ) {
 		$GLOBALS['flxa_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 13, count( $GLOBALS['flxa_ops'] ), 'Flux Admin ships 13 persisted operations' );
+// The Roles module's operations (graphql/operations/roles) are in the same manifest: flx-admin-roles/contract-test.php.
+flxt_same( 13, count( $GLOBALS['flxa_ops'] ), 'Flux Admin ships 13 FlxAdmin* persisted operations' );
 
 function flxa_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxa_ops'][ $name ], $vars, $user );

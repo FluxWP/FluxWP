@@ -156,11 +156,11 @@ final class FLXU_Updater {
 
 	/**
 	 * Başka pakete katılan ya da emekli edilen paketler: sunucu eski release'leri hâlâ listelese de
-	 * katalogda görünmez, kurulmaz. `flx-updater` FluxWP Panel'e (flx-setup) katıldı.
+	 * katalogda görünmez, kurulmaz. `flx-updater` FluxWP Panel'e (flx-setup), `flx-roles` Flux Admin'e (1.20.0) katıldı.
 	 * Filtre: `flxk_retired_slugs`.
 	 */
 	public static function retired_slugs(): array {
-		return self::slug_list( (array) apply_filters( 'flxk_retired_slugs', array( 'flx-updater' ) ) );
+		return self::slug_list( (array) apply_filters( 'flxk_retired_slugs', array( 'flx-updater', 'flx-roles' ) ) );
 	}
 
 	private static function without_retired( array $catalog ): array {

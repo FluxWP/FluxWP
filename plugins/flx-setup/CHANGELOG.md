@@ -1,8 +1,11 @@
 # Değişiklikler
 
-## 1.7.10
+## 1.7.11
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 1.7.10
+- Flux Roles, Flux Admin 1.20.0'a katıldı: `flx-roles` emekli paketler listesinde (katalogda görünmez, kurulmaz, güncelleme önerilmez). Kurulu eski eklentiyi Flux Admin kapatır ve kaldırır.
 
 ## 1.7.9
 - **FluxWP hesabı bağlantısı kendiliğinden kopmaz** (Ahmet): "The session was revoked. Connect the site again." hatasının kök nedeni, aynı anda yenileme yapan iki istekti. Kilit atomik değildi (`add_option`) ve bekleyen istek eski yenileme anahtarını önbellekten okuyup tekrar gönderiyordu; fluxwp.com bunu çalıntı sayıp oturumu kapatıyordu. Artık kilit `INSERT IGNORE` ile atomik, bekleyen istek kilidi alınca durumu veritabanından yeniden okur ve diğerinin aldığı anahtarı kullanır. Ağ hatası/zaman aşımında anahtar silinmez.

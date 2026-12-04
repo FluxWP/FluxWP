@@ -805,6 +805,628 @@ type FlxAdminWidgetPrefsSetPayload {
   prefs: FlxAdminWidgetPrefs
 }
 
+"""
+A FluxWP role: a built-in one (Director, Manager, Activity Lead, Accounting, Staff, Business Partner) or a role added from the panel.
+"""
+type FlxRole {
+  """Table permissions that are on for the role."""
+  capabilities: [String!]!
+  """Added from the panel; can be deleted."""
+  custom: Boolean!
+  """What the role is for."""
+  description: String!
+  """Screen after login (a key of flxRolesConfig.homeChoices)."""
+  home: String!
+  """Role key, e.g. flx_personel."""
+  key: String!
+  """Role name in the user&#039;s language."""
+  label: String!
+  """Number of people with the role."""
+  memberCount: Int!
+  """People in the role by name (the first 300)."""
+  members(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+  ): FlxRoleMemberConnection!
+}
+
+"""One permission of the Roles and access table."""
+type FlxRoleCapability {
+  """Gives broad access; shown with a warning."""
+  broad: Boolean!
+  """Capability name, e.g. flxg_use."""
+  key: String!
+  """What the permission allows, in the user&#039;s language."""
+  label: String!
+  """Always on for every role (cannot be changed)."""
+  locked: Boolean!
+  """Saved, but the package enforces it only after an update."""
+  pending: Boolean!
+}
+
+"""A package group of the Roles and access table."""
+type FlxRoleCapabilityGroup {
+  """Whether the package is installed."""
+  active: Boolean!
+  """Permissions of the group."""
+  capabilities: [FlxRoleCapability!]!
+  """Group key."""
+  key: String!
+  """Group name."""
+  label: String!
+  """Package that enforces the group; empty for General."""
+  plugin: String
+}
+
+"""Input for the flxRoleCreate mutation."""
+input FlxRoleCreateInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Role name (1–40 characters), e.g. Volunteer."""
+  name: String!
+}
+
+"""The payload for the flxRoleCreate mutation."""
+type FlxRoleCreatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The new role."""
+  role: FlxRole
+}
+
+"""Input for the flxRoleDelete mutation."""
+input FlxRoleDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Role key."""
+  key: String!
+}
+
+"""The payload for the flxRoleDelete mutation."""
+type FlxRoleDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Key of the deleted role."""
+  deletedKey: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""A screen a role can open after login."""
+type FlxRoleHomeChoice {
+  """Choice key (auto, gorev, profile …)."""
+  key: String!
+  """Screen name."""
+  label: String!
+}
+
+"""A person in a role."""
+type FlxRoleMember {
+  """
+  Why you can&#039;t change this account&#039;s access or password; empty when you can.
+  """
+  accessBlock: String
+  """
+  Account active; an inactive account keeps its data but has no access at all.
+  """
+  active: Boolean!
+  """WordPress administrator; the role is not set here."""
+  admin: Boolean!
+  """FluxWP app access."""
+  appAccess: FlxUserAccess!
+  """User ID."""
+  databaseId: Int!
+  """
+  WordPress page that deletes the user (asks what happens to their content); empty when not allowed.
+  """
+  deleteUrl: String
+  """Profile edit page."""
+  editUrl: String!
+  """E-mail address."""
+  email: String!
+  """First name."""
+  firstName: String!
+  """
+  Own IBAN in groups of four; empty without one. Sent with the payment link of the donations the person opens.
+  """
+  iban: String
+  """Account holder of the own IBAN."""
+  ibanHolder: String
+  """When the account was made inactive (ISO 8601, UTC); empty when active."""
+  inactiveSince: String
+  """The signed-in user."""
+  isSelf: Boolean!
+  """Last sign-in (ISO 8601, UTC); empty when none was recorded."""
+  lastLogin: String
+  """Last name."""
+  lastName: String!
+  """Last time the user used the site or the app (ISO 8601, UTC)."""
+  lastSeen: String
+  """Username."""
+  login: String!
+  """
+  A temporary password is set; the user chooses a new one at the next sign-in.
+  """
+  mustChangePassword: Boolean!
+  """Display name."""
+  name: String!
+  """Organization the person belongs to; empty without one."""
+  org: FlxRoleOrg
+  """WordPress panel (wp-admin) access."""
+  panelAccess: FlxUserAccess!
+  """WhatsApp number; empty when none is saved on the profile."""
+  phone: FlxPhone
+  """Personal referral link; empty when the person cannot be a referrer."""
+  referralLink: String
+  """Registration time (ISO 8601, UTC)."""
+  registered: String
+  """FluxWP role key; empty without one."""
+  role: String
+  """FluxWP role name; empty without one."""
+  roleLabel: String
+  """Names of every WordPress role the user has."""
+  roleNames: [String!]!
+  """
+  Why you can&#039;t change this account&#039;s status; empty when you can.
+  """
+  statusBlock: String
+  """
+  Main WordPress role key: the FluxWP role, else the first role; empty without one.
+  """
+  wpRole: String
+}
+
+"""Input for the flxRoleMemberAdd mutation."""
+input FlxRoleMemberAddInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Username or email of an existing user."""
+  login: String!
+  """Role key."""
+  role: String!
+}
+
+"""The payload for the flxRoleMemberAdd mutation."""
+type FlxRoleMemberAddPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The person added."""
+  member: FlxRoleMember
+  """Every role after the change (counts)."""
+  roles: [FlxRole!]!
+}
+
+"""A page of the people in a role."""
+type FlxRoleMemberConnection {
+  """Records with their cursors."""
+  edges: [FlxRoleMemberEdge!]!
+  """Records of this page."""
+  nodes: [FlxRoleMember!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxRoleMember in a list, with its cursor."""
+type FlxRoleMemberEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxRoleMember!
+}
+
+"""Input for the flxRoleMemberRemove mutation."""
+input FlxRoleMemberRemoveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Role key."""
+  role: String!
+  """User ID."""
+  userId: Int!
+}
+
+"""The payload for the flxRoleMemberRemove mutation."""
+type FlxRoleMemberRemovePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """User the role was taken from."""
+  removedUserId: Int
+  """Every role after the change (counts)."""
+  roles: [FlxRole!]!
+}
+
+"""
+An organization a person can belong to (e.g. a Flux Donate source partner).
+"""
+type FlxRoleOrg {
+  """Organization ID."""
+  id: Int!
+  """Organization name."""
+  name: String!
+}
+
+"""Input for the flxRoleOrgCreate mutation."""
+input FlxRoleOrgCreateInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Organization name."""
+  name: String!
+}
+
+"""The payload for the flxRoleOrgCreate mutation."""
+type FlxRoleOrgCreatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The organization (the existing one when the name is already there)."""
+  org: FlxRoleOrg
+}
+
+"""Input for the flxRolePersonSave mutation."""
+input FlxRolePersonSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """E-mail address (optional when a WhatsApp number is given)."""
+  email: String
+  """First name."""
+  firstName: String!
+  """Own IBAN; empty removes it."""
+  iban: String
+  """Account holder; empty = the person's name."""
+  ibanHolder: String
+  """User ID; empty for a new person."""
+  id: Int
+  """Last name."""
+  lastName: String
+  """
+  Username of a new user; empty = made from the e-mail, number or name. Cannot be changed later.
+  """
+  login: String
+  """New user: send the WordPress e-mail with a link to set the password."""
+  notify: Boolean
+  """Organization ID; 0 removes it."""
+  org: Int
+  """WhatsApp number; empty removes it."""
+  phone: String
+  """FluxWP role key (ignored for administrators)."""
+  role: String
+}
+
+"""The payload for the flxRolePersonSave mutation."""
+type FlxRolePersonSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The person after saving."""
+  person: FlxRoleMember
+  """Every role after the change (counts)."""
+  roles: [FlxRole!]!
+}
+
+"""Input for the flxRoleReset mutation."""
+input FlxRoleResetInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Role key."""
+  key: String!
+}
+
+"""The payload for the flxRoleReset mutation."""
+type FlxRoleResetPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The role after the reset."""
+  role: FlxRole
+}
+
+"""Settings and links of the Roles and access page."""
+type FlxRolesConfig {
+  """Screens a role can open after login."""
+  homeChoices: [FlxRoleHomeChoice!]!
+  """Page that creates a user."""
+  newUserUrl: String!
+  """Flux Admin permissions tab; empty without Flux Admin."""
+  permissionsUrl: String
+  """Referral link lifetime in days (1–365)."""
+  referralDays: Int!
+}
+
+"""Input for the flxRolesSave mutation."""
+input FlxRolesSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Referral link lifetime in days (1–365)."""
+  referralDays: Int
+  """Roles to change; the others stay as they are."""
+  roles: [FlxRolesSaveRoleInput!]
+}
+
+"""The payload for the flxRolesSave mutation."""
+type FlxRolesSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Page settings after the change."""
+  config: FlxRolesConfig!
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Every role after the change."""
+  roles: [FlxRole!]!
+}
+
+"""Changes to one role. Fields you leave out stay as they are."""
+input FlxRolesSaveRoleInput {
+  """
+  Every table permission that should be on; the others are turned off (locked ones stay).
+  """
+  capabilities: [String!]
+  """Screen after login (a key of flxRolesConfig.homeChoices)."""
+  home: String
+  """Role key."""
+  key: String!
+}
+
+"""
+Panel or app access of a user: what the role gives and the per-user setting.
+"""
+type FlxUserAccess {
+  """What the user&#039;s role gives."""
+  default: Boolean!
+  """The result."""
+  effective: Boolean!
+  """Cannot be changed (an administrator always has the panel)."""
+  fixed: Boolean!
+  """Per-user setting: on, off, or empty (as the role)."""
+  override: String!
+}
+
+"""One thing a user did (sign-in, content changed, user added …)."""
+type FlxUserActivity {
+  """Action key (login, post_updated, user_deactivated …)."""
+  action: String!
+  """When (ISO 8601, UTC)."""
+  at: String!
+  """Row ID."""
+  id: Int!
+  """IP address of the request."""
+  ip: String
+  """What was done, in your language."""
+  label: String!
+  """Record ID."""
+  objectId: Int
+  """Kind of record: post, user, donation, contact, event …"""
+  objectType: String
+  """Where it came from: web, app, api, whatsapp, cli, cron."""
+  source: String!
+  """What it was done to (content title, user name, record number)."""
+  title: String
+  """Where the record opens; empty when it no longer exists."""
+  url: String
+}
+
+"""A page of a user&#039;s activity, newest first."""
+type FlxUserActivityConnection {
+  """Records with their cursors."""
+  edges: [FlxUserActivityEdge!]!
+  """Records of this page."""
+  nodes: [FlxUserActivity!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxUserActivity in a list, with its cursor."""
+type FlxUserActivityEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxUserActivity!
+}
+
+"""A WordPress role in the Users screen."""
+type FlxUserRole {
+  """The signed-in user may give this role."""
+  assignable: Boolean!
+  """Number of users with the role."""
+  count: Int!
+  """A FluxWP role: organization and own IBAN apply."""
+  flux: Boolean!
+  """Role key."""
+  key: String!
+  """Role name in the user&#039;s language."""
+  label: String!
+}
+
+"""Input for the flxUsersPassword mutation."""
+input FlxUsersPasswordInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 200)."""
+  ids: [Int!]!
+  """
+  Temporary password (at least 4 characters); empty = keep the password and send a link to choose one.
+  """
+  password: String
+  """whatsapp, email or empty (do not send)."""
+  send: String
+}
+
+"""The payload for the flxUsersPassword mutation."""
+type FlxUsersPasswordPayload {
+  """Number of users done."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Users that could not be done, with the reason."""
+  skipped: [String!]!
+}
+
+"""Input for the flxUsersSetAccess mutation."""
+input FlxUsersSetAccessInput {
+  """on, off or empty (as the role); null = unchanged."""
+  app: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 500)."""
+  ids: [Int!]!
+  """on, off or empty (as the role); null = unchanged."""
+  panel: String
+}
+
+"""The payload for the flxUsersSetAccess mutation."""
+type FlxUsersSetAccessPayload {
+  """Number of users changed."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Names of the users left as they were."""
+  skipped: [String!]!
+}
+
+"""Input for the flxUsersSetActive mutation."""
+input FlxUsersSetActiveInput {
+  """true = active, false = inactive."""
+  active: Boolean!
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 500)."""
+  ids: [Int!]!
+}
+
+"""The payload for the flxUsersSetActive mutation."""
+type FlxUsersSetActivePayload {
+  """Number of users changed."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Names of the users left as they were."""
+  skipped: [String!]!
+}
+
+"""Input for the flxUsersSetRole mutation."""
+input FlxUsersSetRoleInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 500)."""
+  ids: [Int!]!
+  """WordPress role key."""
+  role: String!
+}
+
+"""The payload for the flxUsersSetRole mutation."""
+type FlxUsersSetRolePayload {
+  """Number of users changed."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Names of the users left as they were."""
+  skipped: [String!]!
+}
+
+extend type FlxViewer {
+  """
+  The viewer&#039;s personal referral link; empty when they cannot be a referrer.
+  """
+  referralLink: String
+  """The viewer&#039;s FluxWP role key; empty without one."""
+  roleKey: String
+  """Name of the viewer&#039;s FluxWP role; empty without one."""
+  roleLabel: String
+}
+
 extend type RootMutation {
   """
   Returns every role to the backup taken before the first change, then removes the backup.
@@ -853,6 +1475,86 @@ extend type RootMutation {
     """Input for the flxAdminWidgetPrefsSet mutation"""
     input: FlxAdminWidgetPrefsSetInput!
   ): FlxAdminWidgetPrefsSetPayload
+  """Adds a role from the panel; it starts with admin panel access only."""
+  flxRoleCreate(
+    """Input for the flxRoleCreate mutation"""
+    input: FlxRoleCreateInput!
+  ): FlxRoleCreatePayload
+  """
+  Deletes a role added from the panel; its people move to the default role.
+  """
+  flxRoleDelete(
+    """Input for the flxRoleDelete mutation"""
+    input: FlxRoleDeleteInput!
+  ): FlxRoleDeletePayload
+  """
+  Gives a user the role. Their other FluxWP role and Subscriber/Customer are removed; other roles stay.
+  """
+  flxRoleMemberAdd(
+    """Input for the flxRoleMemberAdd mutation"""
+    input: FlxRoleMemberAddInput!
+  ): FlxRoleMemberAddPayload
+  """
+  Takes the role from a user; with no role left they get the default role.
+  """
+  flxRoleMemberRemove(
+    """Input for the flxRoleMemberRemove mutation"""
+    input: FlxRoleMemberRemoveInput!
+  ): FlxRoleMemberRemovePayload
+  """
+  Adds an organization people can belong to (kept by the package that gives organizations).
+  """
+  flxRoleOrgCreate(
+    """Input for the flxRoleOrgCreate mutation"""
+    input: FlxRoleOrgCreateInput!
+  ): FlxRoleOrgCreatePayload
+  """
+  Adds or changes a person: name, e-mail, WhatsApp number, role, organization and own bank account. A new person becomes a site user without an e-mail being sent.
+  """
+  flxRolePersonSave(
+    """Input for the flxRolePersonSave mutation"""
+    input: FlxRolePersonSaveInput!
+  ): FlxRolePersonSavePayload
+  """Puts a role&#039;s table permissions back to the defaults."""
+  flxRoleReset(
+    """Input for the flxRoleReset mutation"""
+    input: FlxRoleResetInput!
+  ): FlxRoleResetPayload
+  """
+  Saves the Roles and access table and settings in one go. Nothing is written when any part is invalid.
+  """
+  flxRolesSave(
+    """Input for the flxRolesSave mutation"""
+    input: FlxRolesSaveInput!
+  ): FlxRolesSavePayload
+  """
+  Password help (Users screen): sets a temporary password the user must change at the next sign-in and/or sends the sign-in details by WhatsApp or e-mail (with the temporary password, or a link to choose one).
+  """
+  flxUsersPassword(
+    """Input for the flxUsersPassword mutation"""
+    input: FlxUsersPasswordInput!
+  ): FlxUsersPasswordPayload
+  """
+  Sets WordPress panel and app access of users (Users screen): on, off, or empty = as the role. Turning the app off ends app sessions.
+  """
+  flxUsersSetAccess(
+    """Input for the flxUsersSetAccess mutation"""
+    input: FlxUsersSetAccessInput!
+  ): FlxUsersSetAccessPayload
+  """
+  Makes users active or inactive (Users screen). Inactive: every session ends and nothing can be used; data stays. Yourself and the last active administrator are skipped.
+  """
+  flxUsersSetActive(
+    """Input for the flxUsersSetActive mutation"""
+    input: FlxUsersSetActiveInput!
+  ): FlxUsersSetActivePayload
+  """
+  Gives many users one role (Users screen). Administrators and yourself are skipped.
+  """
+  flxUsersSetRole(
+    """Input for the flxUsersSetRole mutation"""
+    input: FlxUsersSetRoleInput!
+  ): FlxUsersSetRolePayload
 }
 
 extend type RootQuery {
@@ -872,4 +1574,70 @@ extend type RootQuery {
   flxAdminUserMenu: FlxAdminUserMenu!
   """The signed-in user&#039;s dashboard module filters."""
   flxAdminWidgetPrefs: FlxAdminWidgetPrefs!
+  """One role; empty when the key is unknown."""
+  flxRole(
+    """Role key."""
+    key: String!
+  ): FlxRole
+  """The Roles and access table: permissions by package."""
+  flxRoleCapabilityGroups: [FlxRoleCapabilityGroup!]!
+  """
+  Organizations a person can belong to; empty when no package gives organizations.
+  """
+  flxRoleOrgs: [FlxRoleOrg!]
+  """
+  Everyone with a FluxWP role, by name, with their organization and own bank account.
+  """
+  flxRolePeople(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """Only this organization; -1 = people without one."""
+    org: Int
+    """Only this role."""
+    role: String
+    """Name, e-mail, username or part of the WhatsApp number."""
+    search: String
+  ): FlxRoleMemberConnection!
+  """Roles Flux Roles manages, broadest first."""
+  flxRoles: [FlxRole!]!
+  """Settings and links of the Roles and access page."""
+  flxRolesConfig: FlxRolesConfig!
+  """What a user did, newest first (Users screen › Activity)."""
+  flxUserActivity(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """User ID."""
+    userId: Int!
+  ): FlxUserActivityConnection!
+  """Number of users on the site."""
+  flxUserCount: Int!
+  """Number of inactive accounts on the site."""
+  flxUserInactiveCount: Int!
+  """Every WordPress role with its user count; FluxWP roles first."""
+  flxUserRoles: [FlxUserRole!]!
+  """
+  Every user of the site (Users screen): search, role, organization and order.
+  """
+  flxUsers(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """ASC (default) or DESC."""
+    order: String
+    """name (default), email, login or registered."""
+    orderby: String
+    """Only this organization; -1 = people without one."""
+    org: Int
+    """Only this WordPress role."""
+    role: String
+    """Name, e-mail, username or part of the WhatsApp number."""
+    search: String
+    """active or inactive accounts only; empty = both."""
+    status: String
+  ): FlxRoleMemberConnection!
 }

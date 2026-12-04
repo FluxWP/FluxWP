@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Migrate
  * Description:       Administrator-only data transfers: old package names to FluxWP names and, between FluxWP plugins, the history of one plugin into another. Every transfer is started by hand, takes a Flux Backup backup first and can be rolled back.
- * Version:           0.2.1
+ * Version:           0.2.2
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLX_MIGRATE_VERSION', '0.2.1' );
+define( 'FLX_MIGRATE_VERSION', '0.2.2' );
 define( 'FLX_MIGRATE_FILE', __FILE__ );
 define( 'FLX_MIGRATE_DIR', __DIR__ );
 define( 'FLX_MIGRATE_URL', plugin_dir_url( __FILE__ ) );

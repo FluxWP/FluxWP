@@ -22,7 +22,7 @@ export interface PanelProps {
   active: boolean;
   onDirty: (dirty: boolean) => void;
   onNotice: (n: { kind: 'success' | 'error'; text: string }) => void;
-  /** Opens the Permissions tab. */
+  /** Opens Users › Roles (the role × permission table). */
   onOpenCaps: () => void;
 }
 
@@ -315,7 +315,7 @@ function Editor({ t, data, onDirty, onNotice, onOpenCaps }: PanelProps & { data:
               onOpenCaps();
             }}
           >
-            {t('All permissions: Permissions tab')}
+            {t('All permissions: Users › Roles')}
           </a>
         </p>
       </section>
