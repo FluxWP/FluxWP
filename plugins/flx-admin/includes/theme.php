@@ -81,9 +81,9 @@ function flxa_theme_sanitize( array $in ) {
  */
 function flxa_page_widths() {
 	return array(
-		'narrow' => '1200px',
-		'normal' => '1440px',
-		'wide'   => '1680px',
+		'narrow' => '1440px',
+		'normal' => '1680px',
+		'wide'   => '1920px',
 		'full'   => '100%',
 	);
 }
@@ -111,7 +111,7 @@ function flxa_tokens_css() {
 		'--flxa-fs'      => (int) $t['font_size'] . 'px',
 		'--flxa-item-h'  => 'compact' === $t['density'] ? '32px' : '38px',
 		'--flxa-item-py' => 'compact' === $t['density'] ? '5px' : '8px',
-		'--flx-page-max' => flxa_page_widths()[ $t['page_width'] ] ?? '1440px',
+		'--flx-page-max' => flxa_page_widths()[ $t['page_width'] ] ?? '1680px',
 	);
 	if ( '' !== $font ) {
 		$vars['--flxa-font'] = $font;
