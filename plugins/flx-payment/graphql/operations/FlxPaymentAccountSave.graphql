@@ -1,0 +1,3 @@
+mutation FlxPaymentAccountSave($input: FlxPaymentAccountSaveInput!) {
+  flxPaymentAccountSave(input: $input) { message databaseId errors { code message field } }
+}

@@ -1,0 +1,3 @@
+mutation FlxPaymentAccountDelete($input: FlxPaymentAccountDeleteInput!) {
+  flxPaymentAccountDelete(input: $input) { message errors { code message field } }
+}

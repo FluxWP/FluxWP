@@ -1,0 +1,3 @@
+mutation FlxPaymentMatchDecide($input: FlxPaymentMatchDecideInput!) {
+  flxPaymentMatchDecide(input: $input) { message errors { code message field } }
+}
