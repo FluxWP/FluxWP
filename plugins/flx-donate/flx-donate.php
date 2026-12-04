@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       Flux Donate
  * Description:       Donations on WooCommerce: donation types and sapling packages sold as hidden products, cart and checkout (any WooCommerce payment method, e.g. Flux POS; bank transfer with receipt upload), monthly donations, online and printed certificates, donors, campaigns and a donation dashboard. Includes Flux WooCommerce Bağış.
- * Version:           2.66.0
+ * Version:           2.67.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
- * Requires Plugins:  woocommerce, flx-crm, flx-graphql
+ * Requires Plugins:  woocommerce, flx-crm, flx-graphql, flx-payment
  * WC requires at least: 8.0
  * WC tested up to:   11.2
  * Author:            Flux Donate contributors
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXB_VERSION', '2.66.0' );
+define( 'FLXB_VERSION', '2.67.0' );
 define( 'FLXB_FILE', __FILE__ );
 define( 'FLXB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXB_URL', plugin_dir_url( __FILE__ ) );
@@ -136,6 +136,30 @@ add_filter(
 		$m               = is_array( $m ) ? $m : array();
 		$m['flx-donate'] = FLXB_DIR . 'graphql/persisted-queries.json';
 		return $m;
+	}
+);
+
+/* Flux Payment (payment ledger, accounts, receipts) is required; without it only a notice shows, nothing breaks. */
+add_action(
+	'admin_notices',
+	function () {
+		if ( defined( 'FLXPAY_VERSION' ) || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		$file = 'flx-payment/flx-payment.php';
+		if ( file_exists( WP_PLUGIN_DIR . '/' . $file ) ) {
+			$url   = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $file ) ), 'activate-plugin_' . $file );
+			$label = __( 'Activate Flux Payment', 'flx-donate' );
+		} else {
+			$url   = self_admin_url( 'plugin-install.php?tab=search&s=flx-payment' );
+			$label = __( 'Install Flux Payment', 'flx-donate' );
+		}
+		printf(
+			'<div class="notice notice-warning"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+			esc_html__( 'Flux Donate needs Flux Payment for its payment ledger, accounts and receipts.', 'flx-donate' ),
+			esc_url( $url ),
+			esc_html( $label )
+		);
 	}
 );
 

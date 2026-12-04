@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.67.0
+- **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz. Havale hesapları, dekontlar ve ödeme hareketleri Payment'ta tutulur.
+
 ## 2.66.0
 - **Ödedik / aldık kayıtları Flux Payment defterine** (Ahmet): İş ortakları'nda kuruma yapılan ya da kurumdan alınan ödeme eklenince Flux Payment açıksa deftere de yazılır: ödedik = gider, aldık = gelir (kişi = kurum, bağlantı = kurum ödemesi). Para, ödemeyi giren kişinin o para birimindeki nakit kasasından geçer (API'de `account` ile başka hesap seçilebilir). Ödeme silinince hareket iptal edilir; aynı ödeme deftere iki kez yazılmaz. Flux Payment yoksa hiçbir şey değişmez, deftere yazılamazsa ödeme yine kaydedilir. Geçmiş ödemelerin deftere aktarımı bu eklentide değil, Flux Migrate'ten elle başlatılır.
 

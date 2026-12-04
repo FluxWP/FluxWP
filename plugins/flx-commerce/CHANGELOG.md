@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.9.0
+- **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz.
+
 ## 0.8.2
 - Türkçe çevirideki bozuk `"WhatsApp kez"` ifadesi `"WhatsApp"` olarak düzeltildi.
 

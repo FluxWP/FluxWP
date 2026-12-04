@@ -445,6 +445,9 @@
     "The note is too long.": "Not çok uzun.",
     "Subscription not found.": "Abonelik bulunamadı.",
     "This subscription cannot be changed.": "Bu abonelik değiştirilemez.",
-    "Unknown action.": "Bilinmeyen işlem."
+    "Unknown action.": "Bilinmeyen işlem.",
+    "Flux Commerce needs Flux Payment for its payment ledger, accounts and receipts.": "Flux Commerce için Flux Payment gerekir (ödeme defteri, hesaplar ve dekontlar orada tutulur).",
+    "Activate Flux Payment": "Flux Payment'ı etkinleştir",
+    "Install Flux Payment": "Flux Payment'ı kur"
   }
 }
