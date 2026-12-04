@@ -1,6 +1,7 @@
 # Flux Payment
 
 ## 1.0.1
+- Eski Flux POS açıkken Flux Payment etkinleştirilince "ciddi hata" çıkıyordu; artık etkinleştirme eski eklentiyi kendisi kapatır (silmez), veriler olduğu gibi kalır.
 - Ortak hesap: aynı IBAN'ı birden fazla personel ya da kurum kullanabilir. IBAN yine tek hesap olarak kalır, ikinci kişi o hesabın ortak sahibi olur (Hesaplar listesinde sahipler virgülle görünür, kişinin hesapları arasında çıkar). Eşleştirmede ortak hesaptan gelen para hesabın bütün personelinin kayıtlarına öncelik alır. Kişi IBAN'ını değiştirir ya da silerse ortaklığı düşer.
 
 ## 1.0.0

@@ -26,6 +26,21 @@ require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (to
 require_once __DIR__ . '/includes/flx-ai-sdk/loader.php'; // Flux AI SDK (tools/ai-sdk).
 
 if ( defined( 'FLXPOS_VERSION' ) ) {
+	if ( ! defined( 'FLXPAY_VERSION' ) ) {
+		/*
+		 * The old Flux POS is still on and loaded first: this copy steps aside for this request, but its
+		 * activation turns the old plugin off, so the next request loads Flux Payment alone.
+		 */
+		register_activation_hook(
+			__FILE__,
+			static function () {
+				if ( ! function_exists( 'deactivate_plugins' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				}
+				deactivate_plugins( 'flx-pos/flx-pos.php', true, is_plugin_active_for_network( 'flx-pos/flx-pos.php' ) );
+			}
+		);
+	}
 	return;
 }
 
