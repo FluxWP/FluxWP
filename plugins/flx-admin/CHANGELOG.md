@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.18.5
+- Sağ ve sol boşluk her pencere genişliğinde eşit. Önceden içerik 1440 px altında sağ kenara yapışıyordu (örn. Paketler ekranında "Güncellemeleri kontrol et" ve tablo sağ kenara değiyordu). Artık iki yanda da aynı boşluk var (28 px, telefonda 12 px); pencere daralınca boşluk azalır, sonra içerik küçülür. Tüm ekranlara ortak kabukta uygulanır.
+
 ## 1.18.4
 - Kullanıcı düzenleme ekranında özet kartının altında ayrı duran "Kullanıcı ekle" düğmesi kalktı (Ahmet). Kullanıcı ekleme tek yerde: Kullanıcılar ekranındaki ortak pencere (Flux Roles 1.9.0).
 
