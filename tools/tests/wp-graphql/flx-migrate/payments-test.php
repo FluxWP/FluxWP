@@ -231,6 +231,20 @@ foreach ( FLXY_Storage::records() as $rec ) {
 	FLXY_Storage::delete( $rec['id'] );
 }
 
+/* ---------- Leave the site as it was: the other packages' tests count receipts, moves and accounts ---------- */
+$made = array_filter( array( $known ? 0 : $bank, FLXPAY_Accounts::cash_of( 'user', $staff, 'TRY' ), FLXPAY_Accounts::cash_of( 'site', 0, 'TRY' ), FLXPAY_Accounts::cash_of( 'site', 0, 'USD' ) ) );
+$wpdb->query( 'DELETE FROM ' . FLXPAY_Moves::table() ); // phpcs:ignore
+$wpdb->query( 'DELETE FROM ' . FLXPAY_Receipts::table() ); // phpcs:ignore
+foreach ( array_unique( array_map( 'intval', $made ) ) as $account ) {
+	FLXPAY_Accounts::delete( $account );
+}
+$wpdb->query( "DELETE FROM {$dk}" ); // phpcs:ignore
+$wpdb->query( "DELETE FROM {$dn}" ); // phpcs:ignore
+$wpdb->query( "DELETE FROM {$pp}" ); // phpcs:ignore
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $staff );
+flxt_same( 0, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . FLXPAY_Moves::table() ), 'cleanup: no moves left behind' ); // phpcs:ignore
+
 if ( ! defined( 'FLXM_T_INCLUDED' ) ) {
 	flxt_done();
 }
