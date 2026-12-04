@@ -100,19 +100,6 @@
 .flxad-me-dirty{color:var(--flux-warning);font-weight:700}
 
 /* Permissions */
-.flxad-caps-wrap{max-width:none;padding:0;overflow:hidden}
-.flxad-caps-scroll{overflow:auto;max-height:72vh}
-.flxad-caps{border-collapse:collapse;width:100%;min-width:560px}
-.flxad-caps th,.flxad-caps td{padding:8px 12px;border-bottom:1px solid var(--flxad-bd);text-align:left;font-weight:400;vertical-align:middle}
-.flxad-caps thead th{position:sticky;top:0;z-index:2;background:var(--flxad-card);font-weight:600}
-.flxad-caps .flxad-caps-role{text-align:center;min-width:96px}
-.flxad-caps .flxad-caps-role small{display:block;font-weight:400;color:var(--flxad-mut)}
-.flxad-caps td{text-align:center}
-.flxad-caps td.is-admin,.flxad-caps th.is-admin{background:color-mix(in srgb,var(--flux-text) 4%,transparent)}
-.flxad-caps-group th{font-weight:600;font-size:13px;background:color-mix(in srgb,var(--flxad-ac) 8%,transparent)}
-.flxad-caps-name{min-width:220px}
-.flxad-caps-name code{display:block;font-size:11px;color:var(--flxad-mut);background:none;padding:0;font-family:var(--flux-font-mono,monospace)}
-.flxad-caps-filter{width:100%}
 
 @media (max-width:782px){
 .flxad-row{grid-template-columns:1fr;gap:6px;padding:12px 0}

@@ -1,5 +1,5 @@
 <?php
-/** Ayarlar › Yönetim teması: menü kaydı ve React ekranı (Genel, Görünüm, Menü, Yetkiler, Başlangıç, PWA). */
+/** Ayarlar › Yönetim teması: menü kaydı ve React ekranı (Genel, Görünüm, Menü, Başlangıç, PWA). Yetkiler 1.20.0'dan beri Kullanıcılar › Roller'de. */
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_menu', 'flxa_settings_menu' );
@@ -11,6 +11,11 @@ function flxa_system_moved() {
 }
 
 function flxa_system_tab_redirect() {
+	// The Permissions tab became the table on Users › Roles (1.20.0): old links go there.
+	if ( 'caps' === sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ) && function_exists( 'flxr_admin_url' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		wp_safe_redirect( flxr_admin_url() );
+		exit;
+	}
 	if ( flxa_system_moved() && 'system' === sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		wp_safe_redirect( flxp_system_checks_url() );
 		exit;

@@ -10,6 +10,7 @@ Yönetim panelini baştan tasarlayan eklenti. Kapatınca WordPress'in standart p
 ## İlk ayarlar (isteğe bağlı)
 - **Genel**: ad, alt satır, logo, vurgu rengi; varsayılan tema (otomatik/açık/koyu); canlı sayaç aralığı (Hostinger için 60 sn önerilir).
 - **Menü ve alt bar**: rol seçin → sürükleyip sıralayın, yeniden adlandırın, gizleyin, grup ekleyin; sağda önizleme. Altta mobil alt barın 4 kısayolu. Kaydet. Gizlemek yetkiyi değiştirmez, yalnız menüden kaldırır.
+- **Kullanıcılar › Roller** (1.20.0, eski Flux Roles eklentisi): FluxWP rolleri, yeni rol, sitenin tek yetki tablosu (bütün WordPress rolleri × FluxWP, WordPress ve WooCommerce yetkileri; ilk değişiklikten önce yedek), girişten sonraki ekran, referans linki süresi. Kullanıcılar › Tüm kullanıcılar da buradan gelir. Ayrıntı: [roles/KURULUM.md](roles/KURULUM.md).
 - **Başlangıç**: özet kutucukları ve ek hızlı işlemler (`Etiket|adres`). Modüllerin yerini herkes Başlangıç'ta "Modülleri düzenle" ile kendi ayarlar.
 - **Uygulama (PWA)**: açık gelir. Site HTTPS olduğu için telefonda "Ana Ekrana Ekle", bilgisayarda adres çubuğundaki yükle simgesi çalışır.
 - **Sistem kontrolü**: Flux Admin satırları; diğer FluxWP paketleriyle ortak sözleşme (`flx_system_checks` / `flx_system_fixes`).
