@@ -27,7 +27,7 @@ final class FLXPAY_Ledger_Service {
 	private static function input_error( $r ) {
 		if ( $r instanceof WP_Error ) {
 			$data = $r->get_error_data();
-			return new WP_Error( $r->get_error_code(), $r->get_error_message(), array_merge( is_array( $data ) ? $data : array(), array( 'graphql_code' => 'INVALID_INPUT' ) ) );
+			return new WP_Error( $r->get_error_code(), $r->get_error_message(), array_merge( array( 'graphql_code' => 'INVALID_INPUT' ), is_array( $data ) ? $data : array() ) );
 		}
 		return $r;
 	}
@@ -53,14 +53,26 @@ final class FLXPAY_Ledger_Service {
 		if ( 0 === strpos( $src, 'bank:' ) ) {
 			return __( 'WooCommerce havale hesaplarından', 'flx-payment' );
 		}
+		if ( 0 === strpos( $src, 'gw:' ) ) {
+			return __( 'WooCommerce ödeme yönteminden', 'flx-payment' );
+		}
 		if ( 0 === strpos( $src, 'user:' ) ) {
 			return __( 'Personel bilgilerinden (IBAN)', 'flx-payment' );
 		}
 		return '';
 	}
 
-	/** One account for the screen. */
-	public static function row( array $a ) {
+	/**
+	 * One account for the screen.
+	 *
+	 * @param array<string,mixed>           $a   Account.
+	 * @param array{balance:float,pending:float}|null $bal Balance (FLXPAY_Moves::balances()).
+	 */
+	public static function row( array $a, $bal = null ) {
+		$bal = is_array( $bal ) ? $bal : array(
+			'balance' => (float) $a['opening'],
+			'pending' => 0.0,
+		);
 		$kinds  = FLXPAY_Accounts::kinds();
 		$owners = FLXPAY_Accounts::owner_types();
 		return array(
@@ -83,6 +95,9 @@ final class FLXPAY_Ledger_Service {
 			'active'         => (bool) (int) $a['active'],
 			'note'           => (string) $a['note'],
 			'source'         => self::source( $a ),
+			'balance'        => round( (float) $bal['balance'], 4 ),
+			'balanceLabel'   => FLXPAY_Accounts::money( (float) $bal['balance'], (string) $a['currency'] ),
+			'pendingLabel'   => 0.0 !== round( (float) $bal['pending'], 4 ) ? FLXPAY_Accounts::money( (float) $bal['pending'], (string) $a['currency'] ) : '',
 		);
 	}
 
@@ -124,8 +139,9 @@ final class FLXPAY_Ledger_Service {
 	 */
 	public static function screen(): array {
 		$items = array();
-		foreach ( FLXPAY_Accounts::all() as $a ) {
-			$items[] = self::row( $a );
+		$bal   = FLXPAY_Moves::balances();
+		foreach ( FLXPAY_Accounts::all() as $id => $a ) {
+			$items[] = self::row( $a, $bal[ (int) $id ] ?? null );
 		}
 		return array(
 			'canManage'   => FLXPAY_Ledger::can_manage(),
@@ -138,6 +154,7 @@ final class FLXPAY_Ledger_Service {
 			'users'       => self::options( self::users() ),
 			'partners'    => self::options( self::partners() ),
 			'items'       => $items,
+			'categories'  => FLXPAY_Moves::categories(),
 		);
 	}
 
@@ -253,5 +270,138 @@ final class FLXPAY_Ledger_Service {
 			'failed'  => (int) $r['counts']['error'],
 			'rows'    => $r['rows'],
 		);
+	}
+
+	/* ---------- Moves ---------- */
+
+	/**
+	 * One move for the screen.
+	 *
+	 * @param array<string,mixed>                    $m    Move row.
+	 * @param array<int,array<string,mixed>>         $accs Accounts by id.
+	 * @return array<string,mixed>
+	 */
+	public static function move_row( array $m, array $accs ) {
+		$kinds    = FLXPAY_Moves::kind_labels();
+		$statuses = FLXPAY_Moves::status_labels();
+		$links    = FLXPAY_Moves::link_labels();
+		$name     = static fn( $id ) => isset( $accs[ (int) $id ] ) ? (string) $accs[ (int) $id ]['name'] : '';
+		$url      = '';
+		$label    = '';
+		if ( 'wc_order' === $m['link_type'] && (int) $m['link_id'] ) {
+			/* translators: %d: order number */
+			$label = sprintf( __( 'Sipariş #%d', 'flx-payment' ), (int) $m['link_id'] );
+			$order = function_exists( 'wc_get_order' ) ? wc_get_order( (int) $m['link_id'] ) : null;
+			$url   = $order && current_user_can( 'edit_shop_orders' ) ? (string) $order->get_edit_order_url() : '';
+		} elseif ( '' !== (string) $m['link_type'] ) {
+			$label = ( $links[ $m['link_type'] ] ?? (string) $m['link_type'] ) . ( (int) $m['link_id'] ? ' #' . (int) $m['link_id'] : '' );
+		}
+		$by = (int) $m['created_by'] ? get_userdata( (int) $m['created_by'] ) : null;
+		return array(
+			'databaseId'    => (int) $m['id'],
+			'ref'           => (string) $m['ref'],
+			'kind'          => (string) $m['kind'],
+			'kindLabel'     => (string) ( $kinds[ $m['kind'] ] ?? $m['kind'] ),
+			'status'        => (string) $m['status'],
+			'statusLabel'   => (string) ( $statuses[ $m['status'] ] ?? $m['status'] ),
+			'fromAccount'   => (int) $m['from_account'],
+			'fromName'      => $name( $m['from_account'] ),
+			'toAccount'     => (int) $m['to_account'],
+			'toName'        => $name( $m['to_account'] ),
+			'amount'        => rtrim( rtrim( number_format( (float) $m['amount'], 4, '.', '' ), '0' ), '.' ),
+			'amountLabel'   => FLXPAY_Accounts::money( (float) $m['amount'], (string) $m['currency'] ),
+			'toAmount'      => rtrim( rtrim( number_format( (float) $m['to_amount'], 4, '.', '' ), '0' ), '.' ),
+			'toAmountLabel' => (string) $m['to_currency'] !== (string) $m['currency'] ? FLXPAY_Accounts::money( (float) $m['to_amount'], (string) $m['to_currency'] ) : '',
+			'currency'      => (string) $m['currency'],
+			'date'          => (string) $m['happened_at'],
+			'bankRef'       => (string) $m['bank_ref'],
+			'category'      => (string) $m['category'],
+			'party'         => (string) $m['party'],
+			'linkLabel'     => $label,
+			'linkUrl'       => $url,
+			'handover'      => (bool) (int) $m['handover'],
+			'note'          => (string) $m['note'],
+			'auto'          => '' !== (string) $m['uniq'],
+			'createdBy'     => $by ? (string) $by->display_name : '',
+		);
+	}
+
+	/**
+	 * Moves tab: a page of moves.
+	 *
+	 * @param array<string,mixed> $f account, kind, status, search, from, to, page.
+	 * @return array<string,mixed>
+	 */
+	public static function moves( array $f ): array {
+		$per  = 30;
+		$page = max( 1, (int) ( $f['page'] ?? 1 ) );
+		$q    = FLXPAY_Moves::query(
+			array(
+				'account' => (int) ( $f['account'] ?? 0 ),
+				'kind'    => (string) ( $f['kind'] ?? '' ),
+				'status'  => (string) ( $f['status'] ?? '' ),
+				's'       => (string) ( $f['search'] ?? '' ),
+				'from'    => (string) ( $f['from'] ?? '' ),
+				'to'      => (string) ( $f['to'] ?? '' ),
+				'page'    => $page,
+				'per'     => $per,
+			)
+		);
+		$accs  = FLXPAY_Accounts::all();
+		$nodes = array();
+		foreach ( $q['rows'] as $m ) {
+			$nodes[] = self::move_row( $m, $accs );
+		}
+		return array(
+			'nodes' => $nodes,
+			'total' => $q['total'],
+			'page'  => $page,
+			'pages' => max( 1, (int) ceil( $q['total'] / $per ) ),
+		);
+	}
+
+	/**
+	 * @param array<mixed> $in Screen input.
+	 * @return array{message:string,databaseId:int,ref:string}|WP_Error
+	 */
+	public static function save_move( array $in ) {
+		$id  = max( 0, (int) ( $in['id'] ?? 0 ) );
+		$old = $id ? FLXPAY_Moves::get( $id ) : null;
+		$d   = array(
+			'kind'         => (string) ( $in['kind'] ?? 'in' ),
+			'status'       => ! empty( $in['pending'] ) ? 'pending' : 'confirmed',
+			'from_account' => (int) ( $in['fromAccount'] ?? 0 ),
+			'to_account'   => (int) ( $in['toAccount'] ?? 0 ),
+			'amount'       => (string) ( $in['amount'] ?? '' ),
+			'to_amount'    => (string) ( $in['toAmount'] ?? '' ),
+			'date'         => (string) ( $in['date'] ?? '' ),
+			'bank_ref'     => (string) ( $in['bankRef'] ?? '' ),
+			'category'     => (string) ( $in['category'] ?? '' ),
+			'party'        => (string) ( $in['party'] ?? '' ),
+			'note'         => (string) ( $in['note'] ?? '' ),
+		);
+		if ( $old && '' !== (string) $old['uniq'] ) {
+			/* A move another package wrote (an order, a refund): only its description changes here. */
+			$d = array_intersect_key( $d, array_flip( array( 'bank_ref', 'category', 'party', 'note' ) ) );
+		}
+		if ( $old && 'void' === $old['status'] ) {
+			return self::input_error( new WP_Error( 'flxpay_move', __( 'İptal edilmiş hareket değiştirilemez.', 'flx-payment' ) ) );
+		}
+		$r = FLXPAY_Moves::save( $d, $id );
+		if ( is_wp_error( $r ) ) {
+			return self::input_error( $r );
+		}
+		$m = FLXPAY_Moves::get( (int) $r );
+		return array(
+			'message'    => $id ? __( 'Hareket kaydedildi.', 'flx-payment' ) : sprintf( /* translators: %s: move reference */ __( 'Hareket eklendi: %s', 'flx-payment' ), (string) ( $m['ref'] ?? '' ) ),
+			'databaseId' => (int) $r,
+			'ref'        => (string) ( $m['ref'] ?? '' ),
+		);
+	}
+
+	/** @return array{message:string}|WP_Error */
+	public static function void_move( $id ) {
+		$r = FLXPAY_Moves::void( (int) $id );
+		return is_wp_error( $r ) ? self::input_error( $r ) : array( 'message' => __( 'Hareket iptal edildi.', 'flx-payment' ) );
 	}
 }

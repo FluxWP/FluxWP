@@ -145,7 +145,7 @@ export function LedgerTab({ t, say }: TabProps) {
                   <th scope="col">{t('Type')}</th>
                   <th scope="col">{t('IBAN')}</th>
                   <th scope="col">{t('Owner')}</th>
-                  <th scope="col">{t('Opening balance')}</th>
+                  <th scope="col">{t('Balance')}</th>
                   {d.canManage && (
                     <th scope="col">
                       <span className="flxpos-sr">{t('Actions')}</span>
@@ -171,9 +171,10 @@ export function LedgerTab({ t, say }: TabProps) {
                       {a.ownerName}
                       <small className="flxpos-cell-sub">{a.ownerTypeLabel}</small>
                     </td>
-                    <td data-label={t('Opening balance')}>
-                      {a.opening ? a.openingLabel : '—'}
-                      {a.opening && a.openingAt && <small className="flxpos-cell-sub">{a.openingAt}</small>}
+                    <td data-label={t('Balance')}>
+                      <strong className="flxpos-amount">{a.balanceLabel}</strong>
+                      {a.pendingLabel && <small className="flxpos-cell-sub">{t('pending %s', a.pendingLabel)}</small>}
+                      {a.opening && <small className="flxpos-cell-sub">{t('opening %s', a.openingLabel) + (a.openingAt ? ' · ' + a.openingAt : '')}</small>}
                     </td>
                     {d.canManage && (
                       <td data-label={t('Actions')}>

@@ -7,6 +7,10 @@ A money account: bank account, cash, virtual POS, gold or another kind.
 type FlxPaymentAccount {
   """Active."""
   active: Boolean!
+  """Balance: opening plus confirmed money in minus confirmed money out."""
+  balance: Float!
+  """Balance, formatted."""
+  balanceLabel: String!
   """Bank name."""
   bank: String!
   """Currency or unit code."""
@@ -41,6 +45,8 @@ type FlxPaymentAccount {
   ownerType: String!
   """Owner type, as people read it."""
   ownerTypeLabel: String!
+  """Pending moves in and out, formatted; empty without any."""
+  pendingLabel: String!
   """
   Where the account came from (POS settings, WooCommerce, staff IBAN); empty when added here.
   """
@@ -131,6 +137,8 @@ type FlxPaymentAccounts {
   The viewer can manage payment methods, POS accounts and card transactions.
   """
   canPos: Boolean!
+  """Categories used before, for suggestions."""
+  categories: [String!]!
   """Currency and unit codes."""
   currencies: [String!]!
   """Accounts."""
@@ -273,6 +281,150 @@ type FlxPaymentKindsSavePayload {
   errors: [FlxUserError!]!
   """Result for the notice."""
   message: String!
+}
+
+"""
+A money move: income into an account, expense out of one, or a transfer between two.
+"""
+type FlxPaymentMove {
+  """Amount (dot decimals)."""
+  amount: String!
+  """Amount, formatted."""
+  amountLabel: String!
+  """
+  Written by another package (an order, a refund); only the description can change.
+  """
+  auto: Boolean!
+  """Bank transaction number."""
+  bankRef: String!
+  """Category."""
+  category: String!
+  """Who wrote it; empty when the system did."""
+  createdBy: String!
+  """Currency or unit code."""
+  currency: String!
+  """Move id."""
+  databaseId: Int!
+  """Date (Y-m-d)."""
+  date: String!
+  """Account the money left; 0 for income."""
+  fromAccount: Int!
+  """Name of that account."""
+  fromName: String!
+  """Cash handed over to accounting."""
+  handover: Boolean!
+  """in, out or transfer."""
+  kind: String!
+  """Kind, as people read it."""
+  kindLabel: String!
+  """What the move belongs to (an order); empty without one."""
+  linkLabel: String!
+  """Address of that record; empty without one."""
+  linkUrl: String!
+  """Note."""
+  note: String!
+  """Who paid or was paid."""
+  party: String!
+  """Unique reference (PAY-000123)."""
+  ref: String!
+  """pending, confirmed or void."""
+  status: String!
+  """Status, as people read it."""
+  statusLabel: String!
+  """Account the money entered; 0 for an expense."""
+  toAccount: Int!
+  """Amount that reached the other account (another currency)."""
+  toAmount: String!
+  """That amount, formatted; empty when the currency is the same."""
+  toAmountLabel: String!
+  """Name of that account."""
+  toName: String!
+}
+
+"""Input for the flxPaymentMoveSave mutation."""
+input FlxPaymentMoveSaveInput {
+  """Amount; 1.250,50 and 1250.50 both work."""
+  amount: String!
+  """Bank transaction number."""
+  bankRef: String
+  """Category."""
+  category: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Date (Y-m-d); empty = today."""
+  date: String
+  """Account the money leaves (expense, transfer)."""
+  fromAccount: Int
+  """Move id; 0 or empty adds one."""
+  id: Int
+  """in, out or transfer."""
+  kind: String!
+  """Note."""
+  note: String
+  """Who paid or was paid."""
+  party: String
+  """Not confirmed yet (does not count in the balance)."""
+  pending: Boolean
+  """Account the money enters (income, transfer)."""
+  toAccount: Int
+  """Amount that reaches the other account when its currency differs."""
+  toAmount: String
+}
+
+"""The payload for the flxPaymentMoveSave mutation."""
+type FlxPaymentMoveSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """The saved move."""
+  databaseId: Int!
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Result for the notice."""
+  message: String!
+  """Its reference."""
+  ref: String!
+}
+
+"""Input for the flxPaymentMoveVoid mutation."""
+input FlxPaymentMoveVoidInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Move id."""
+  id: Int!
+}
+
+"""The payload for the flxPaymentMoveVoid mutation."""
+type FlxPaymentMoveVoidPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Result for the notice."""
+  message: String!
+}
+
+"""A page of moves, newest first."""
+type FlxPaymentMoves {
+  """Moves."""
+  nodes: [FlxPaymentMove!]!
+  """This page."""
+  page: Int!
+  """Pages."""
+  pages: Int!
+  """Moves that match."""
+  total: Int!
 }
 
 """A value with its label."""
@@ -870,6 +1022,18 @@ extend type RootMutation {
     """Input for the flxPaymentKindsSave mutation"""
     input: FlxPaymentKindsSaveInput!
   ): FlxPaymentKindsSavePayload
+  """
+  Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once.
+  """
+  flxPaymentMoveSave(
+    """Input for the flxPaymentMoveSave mutation"""
+    input: FlxPaymentMoveSaveInput!
+  ): FlxPaymentMoveSavePayload
+  """Voids a move: it stays in the list but no longer counts."""
+  flxPaymentMoveVoid(
+    """Input for the flxPaymentMoveVoid mutation"""
+    input: FlxPaymentMoveVoidInput!
+  ): FlxPaymentMoveVoidPayload
   """Deletes a POS account and its encrypted keys. Its transactions stay."""
   flxPosAccountDelete(
     """Input for the flxPosAccountDelete mutation"""
@@ -918,6 +1082,23 @@ extend type RootQuery {
     """true = the empty template with example rows."""
     template: Boolean!
   ): FlxPaymentFile!
+  """Moves, newest first. Void moves only when asked for."""
+  flxPaymentMoves(
+    """Only moves of this account."""
+    account: Int
+    """From this date (Y-m-d)."""
+    from: String
+    """in, out or transfer."""
+    kind: String
+    """Page, from 1."""
+    page: Int
+    """Reference, bank transaction number, person, category or note."""
+    search: String
+    """pending, confirmed or void; empty = all but void."""
+    status: String
+    """Until this date (Y-m-d)."""
+    to: String
+  ): FlxPaymentMoves!
   """Saved POS accounts. Secret keys are never returned."""
   flxPosAccounts: [FlxPosAccount!]!
   """

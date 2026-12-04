@@ -426,3 +426,11 @@
 .flxpay-drop svg { color: var(--pos-accent); }
 .flxpay-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .flxpay-preview { margin-top: 12px; max-height: 50vh; overflow: auto; }
+.flxpos-filters.flxpay-move-filters { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) repeat(2, minmax(0, 150px)); }
+.flxpos-app .flxpay-move-filters input[type=date] { width: 100%; height: 42px; padding: 0 10px; border: 1px solid var(--pos-line); border-radius: var(--flux-radius-md, 8px); background: var(--pos-surface); color: var(--pos-text); }
+.flxpay-amount.is-in { color: var(--flux-success, #15803d); }
+.flxpay-amount.is-out { color: var(--flux-danger, #b91c1c); }
+@container pos (max-width: 900px) {
+  .flxpos-filters.flxpay-move-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flxpay-move-filters .flxpos-search { grid-column: 1 / -1; }
+}

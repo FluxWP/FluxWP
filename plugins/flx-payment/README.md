@@ -8,7 +8,13 @@ Every payment of the site in one place, and one virtual POS for WooCommerce. Flu
   transfer accounts, Flux POS accounts and staff IBANs (Flux Roles) come in by themselves.
 - **Excel:** download every account, download a template, upload a filled file: every row is checked first (valid and
   unique IBAN, staff member found, organization matched by name or made) and nothing is written until you confirm.
-- The payments ledger (money in, out and between accounts), bank statement import and bank integrations come next.
+- **Account types:** add your own (silver, cheque, crypto…) with a unit code and an IBAN rule; switch any type off, built-ins included.
+- **Moves:** income, expenses and transfers between accounts; every move has a unique reference (PAY-000123) and a
+  bank transaction number can be used once. Balance = opening + confirmed money in − confirmed money out. Paid
+  WooCommerce orders and Flux Donate donations are written to the right account by themselves, refunds come off as
+  expenses. Cash given to a member of the Accounting role is marked "handed to accounting". Other plugins write with
+  `flxpay_record_move()`.
+- Receipts, bank statement import and bank integrations come next.
 
 Virtual POS: Turkish banks and payment institutions in one place, with our own card
 form (classic and block checkout), 3D Secure, test mode, installments, refunds from the site and transaction logs.

@@ -782,6 +782,15 @@ msgstr ""
 msgid "Where the account came from (POS settings, WooCommerce, staff IBAN); empty when added here."
 msgstr ""
 
+msgid "Balance: opening plus confirmed money in minus confirmed money out."
+msgstr ""
+
+msgid "Balance, formatted."
+msgstr ""
+
+msgid "Pending moves in and out, formatted; empty without any."
+msgstr ""
+
 msgid "The Accounts tab of the Payments screen."
 msgstr ""
 
@@ -815,6 +824,9 @@ msgstr ""
 msgid "Accounts."
 msgstr ""
 
+msgid "Categories used before, for suggestions."
+msgstr ""
+
 msgid "A file to download."
 msgstr ""
 
@@ -839,6 +851,90 @@ msgstr ""
 msgid "Why it fails, or what else happens (a new organization)."
 msgstr ""
 
+msgid "A money move: income into an account, expense out of one, or a transfer between two."
+msgstr ""
+
+msgid "Move id."
+msgstr ""
+
+msgid "Unique reference (PAY-000123)."
+msgstr ""
+
+msgid "in, out or transfer."
+msgstr ""
+
+msgid "Kind, as people read it."
+msgstr ""
+
+msgid "pending, confirmed or void."
+msgstr ""
+
+msgid "Status, as people read it."
+msgstr ""
+
+msgid "Account the money left; 0 for income."
+msgstr ""
+
+msgid "Name of that account."
+msgstr ""
+
+msgid "Account the money entered; 0 for an expense."
+msgstr ""
+
+msgid "Amount (dot decimals)."
+msgstr ""
+
+msgid "Amount, formatted."
+msgstr ""
+
+msgid "Amount that reached the other account (another currency)."
+msgstr ""
+
+msgid "That amount, formatted; empty when the currency is the same."
+msgstr ""
+
+msgid "Date (Y-m-d)."
+msgstr ""
+
+msgid "Bank transaction number."
+msgstr ""
+
+msgid "Category."
+msgstr ""
+
+msgid "Who paid or was paid."
+msgstr ""
+
+msgid "What the move belongs to (an order); empty without one."
+msgstr ""
+
+msgid "Address of that record; empty without one."
+msgstr ""
+
+msgid "Cash handed over to accounting."
+msgstr ""
+
+msgid "Written by another package (an order, a refund); only the description can change."
+msgstr ""
+
+msgid "Who wrote it; empty when the system did."
+msgstr ""
+
+msgid "A page of moves, newest first."
+msgstr ""
+
+msgid "Moves."
+msgstr ""
+
+msgid "Moves that match."
+msgstr ""
+
+msgid "This page."
+msgstr ""
+
+msgid "Pages."
+msgstr ""
+
 msgid "The accounts of the site and the choices of the account form."
 msgstr ""
 
@@ -846,6 +942,63 @@ msgid "The accounts as an Excel file, or the empty template to fill in."
 msgstr ""
 
 msgid "true = the empty template with example rows."
+msgstr ""
+
+msgid "Moves, newest first. Void moves only when asked for."
+msgstr ""
+
+msgid "Only moves of this account."
+msgstr ""
+
+msgid "pending, confirmed or void; empty = all but void."
+msgstr ""
+
+msgid "Reference, bank transaction number, person, category or note."
+msgstr ""
+
+msgid "From this date (Y-m-d)."
+msgstr ""
+
+msgid "Until this date (Y-m-d)."
+msgstr ""
+
+msgid "Page, from 1."
+msgstr ""
+
+msgid "Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once."
+msgstr ""
+
+msgid "Move id; 0 or empty adds one."
+msgstr ""
+
+msgid "Account the money leaves (expense, transfer)."
+msgstr ""
+
+msgid "Account the money enters (income, transfer)."
+msgstr ""
+
+msgid "Amount; 1.250,50 and 1250.50 both work."
+msgstr ""
+
+msgid "Amount that reaches the other account when its currency differs."
+msgstr ""
+
+msgid "Date (Y-m-d); empty = today."
+msgstr ""
+
+msgid "Not confirmed yet (does not count in the balance)."
+msgstr ""
+
+msgid "Result for the notice."
+msgstr ""
+
+msgid "The saved move."
+msgstr ""
+
+msgid "Its reference."
+msgstr ""
+
+msgid "Voids a move: it stays in the list but no longer counts."
 msgstr ""
 
 msgid "Adds an account or saves one. The IBAN must be valid and belong to no other account."
@@ -870,9 +1023,6 @@ msgid "Opening balance."
 msgstr ""
 
 msgid "Opening date (Y-m-d)."
-msgstr ""
-
-msgid "Result for the notice."
 msgstr ""
 
 msgid "The saved account."
@@ -1592,6 +1742,9 @@ msgstr ""
 msgid "WooCommerce havale hesaplarından"
 msgstr ""
 
+msgid "WooCommerce ödeme yönteminden"
+msgstr ""
+
 msgid "Personel bilgilerinden (IBAN)"
 msgstr ""
 
@@ -1614,6 +1767,90 @@ msgid "Dosya okunamadı."
 msgstr ""
 
 msgid "Dosya 5 MB'tan büyük."
+msgstr ""
+
+msgid "Sipariş #%d"
+msgstr ""
+
+msgid "İptal edilmiş hareket değiştirilemez."
+msgstr ""
+
+msgid "Hareket kaydedildi."
+msgstr ""
+
+msgid "Hareket eklendi: %s"
+msgstr ""
+
+msgid "Hareket iptal edildi."
+msgstr ""
+
+msgid "Gelir"
+msgstr ""
+
+msgid "Gider"
+msgstr ""
+
+msgid "Virman"
+msgstr ""
+
+msgid "Onaylı"
+msgstr ""
+
+msgid "Sipariş"
+msgstr ""
+
+msgid "POS işlemi"
+msgstr ""
+
+msgid "Bağış"
+msgstr ""
+
+msgid "Kurum ödemesi"
+msgstr ""
+
+msgid "Dekont"
+msgstr ""
+
+msgid "Ödeme defteri hazır değil."
+msgstr ""
+
+msgid "Hareket bulunamadı."
+msgstr ""
+
+msgid "Hareket türü gelir, gider ya da virman olmalı."
+msgstr ""
+
+msgid "Paranın çıktığı hesabı seçin."
+msgstr ""
+
+msgid "Paranın girdiği hesabı seçin."
+msgstr ""
+
+msgid "Virmanda iki ayrı hesap seçin."
+msgstr ""
+
+msgid "\"%s\" hesabı pasif."
+msgstr ""
+
+msgid "Hesapların birimi farklı (%1$s → %2$s); karşı hesaba geçen tutarı yazın."
+msgstr ""
+
+msgid "Banka işlem no %1$s zaten %2$s hareketinde kayıtlı."
+msgstr ""
+
+msgid "Muhasebeye teslim"
+msgstr ""
+
+msgid "Hareket kaydedilemedi."
+msgstr ""
+
+msgid "Satış"
+msgstr ""
+
+msgid "Masraf"
+msgstr ""
+
+msgid "Maaş"
 msgstr ""
 
 msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."

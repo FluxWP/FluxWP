@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXPOS_DIR . 'graphql
 		$GLOBALS['flxpos_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 15, count( $GLOBALS['flxpos_ops'] ), 'Flux Payment ships 15 persisted operations' );
+flxt_same( 18, count( $GLOBALS['flxpos_ops'] ), 'Flux Payment ships 18 persisted operations' );
 
 function flxpos_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxpos_ops'][ $name ], $vars, $user );
@@ -170,6 +170,35 @@ $r = flxpos_t_op( 'FlxPaymentAccountsSheet', array( 'template' => true ), $admin
 flxt_ok( str_ends_with( (string) ( $r['data']['flxPaymentAccountsSheet']['filename'] ?? '' ), '.xlsx' ) && '' !== ( $r['data']['flxPaymentAccountsSheet']['data'] ?? '' ), 'sheet: template is an xlsx', $r['errors'] ?? null );
 $r = flxpos_t_op( 'FlxPaymentAccountsImport', array( 'input' => array( 'file' => 'bm90IGEgZmlsZQ==', 'name' => 'x.pdf', 'apply' => false ) ), $admin );
 flxt_ok( ! empty( $r['data']['flxPaymentAccountsImport']['errors'] ), 'import: wrong file type → error', $r );
+
+// Moves: income, transfer, duplicate bank number, balances, void.
+$cash = FLXPAY_Accounts::cash_of( 'site', 0, 'TRY' );
+$r    = flxpos_t_op( 'FlxPaymentMoveSave', array( 'input' => array( 'kind' => 'in', 'toAccount' => $id, 'amount' => '1.250,50', 'bankRef' => 'FAST-1', 'party' => 'Ali' ) ), $admin );
+$mid  = (int) ( $r['data']['flxPaymentMoveSave']['databaseId'] ?? 0 );
+flxt_ok( $mid > 0 && str_starts_with( (string) ( $r['data']['flxPaymentMoveSave']['ref'] ?? '' ), 'PAY-' ), 'moves: income added with a reference', $r );
+$r = flxpos_t_op( 'FlxPaymentMoveSave', array( 'input' => array( 'kind' => 'in', 'toAccount' => $id, 'amount' => '10', 'bankRef' => 'FAST-1' ) ), $admin );
+flxt_same( 'CONFLICT', $r['data']['flxPaymentMoveSave']['errors'][0]['code'] ?? null, 'moves: the same bank number twice → CONFLICT' );
+$r = flxpos_t_op( 'FlxPaymentMoveSave', array( 'input' => array( 'kind' => 'transfer', 'fromAccount' => $id, 'toAccount' => $cash, 'amount' => '250.50' ) ), $admin );
+$tid = (int) ( $r['data']['flxPaymentMoveSave']['databaseId'] ?? 0 );
+flxt_ok( $tid > 0, 'moves: transfer added', $r );
+$r = flxpos_t_op( 'FlxPaymentMoveSave', array( 'input' => array( 'kind' => 'transfer', 'fromAccount' => $id, 'toAccount' => $id, 'amount' => '1' ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxPaymentMoveSave']['errors'] ), 'moves: transfer to the same account → error' );
+$r   = flxpos_t_op( 'FlxPaymentAccounts', array(), $admin );
+$bal = array_column( (array) ( $r['data']['flxPaymentAccounts']['items'] ?? array() ), 'balance', 'databaseId' );
+flxt_same( 1000.0, (float) ( $bal[ $id ] ?? -1 ), 'moves: bank balance = 1250.50 − 250.50' );
+flxt_same( 250.5, (float) ( $bal[ $cash ] ?? -1 ), 'moves: cash balance = 250.50' );
+$r = flxpos_t_op( 'FlxPaymentMoves', array( 'account' => $id ), $admin );
+flxt_same( 2, $r['data']['flxPaymentMoves']['total'] ?? null, 'moves: two moves on the bank account' );
+$r = flxpos_t_op( 'FlxPaymentMoveVoid', array( 'input' => array( 'id' => $tid ) ), $admin );
+flxt_same( array(), $r['data']['flxPaymentMoveVoid']['errors'] ?? null, 'moves: transfer voided' );
+$r   = flxpos_t_op( 'FlxPaymentAccounts', array(), $admin );
+$bal = array_column( (array) ( $r['data']['flxPaymentAccounts']['items'] ?? array() ), 'balance', 'databaseId' );
+flxt_same( 1250.5, (float) ( $bal[ $id ] ?? -1 ), 'moves: a void move no longer counts' );
+$again = flxpay_record_move( array( 'uniq' => 'test:1', 'kind' => 'in', 'to_account' => $cash, 'amount' => 5 ) );
+$same  = flxpay_record_move( array( 'uniq' => 'test:1', 'kind' => 'in', 'to_account' => $cash, 'amount' => 7 ) );
+flxt_same( $again, $same, 'moves: the same uniq updates instead of adding' );
+$r = flxpos_t_op( 'FlxPaymentAccountDelete', array( 'input' => array( 'id' => $id ) ), $admin );
+flxt_ok( str_contains( (string) ( $r['data']['flxPaymentAccountDelete']['message'] ?? '' ), '' ) && null !== FLXPAY_Accounts::get( $id ), 'moves: an account with moves is switched off, not deleted' );
 
 // Delete.
 foreach ( array( $id, $sid ) as $x ) {

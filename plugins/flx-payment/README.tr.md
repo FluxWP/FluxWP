@@ -8,7 +8,12 @@ ayarlar, hesaplar ve işlemler; eski eklenti yalnız kapatılır).
   Flux POS hesapları ve personel IBAN'ları (Flux Roles) kendiliğinden gelir.
 - **Excel:** tüm hesapları indir, şablon indir, dolu dosyayı yükle: her satır önce kontrol edilir (IBAN geçerli ve tek,
   personel bulundu, kurum adıyla eşleşti ya da oluşturulacak), onaylamadan hiçbir şey yazılmaz.
-- Ödeme defteri (giriş, çıkış, hesaplar arası aktarım), banka ekstresi yükleme ve banka entegrasyonları sıradaki adım.
+- **Hesap türleri:** gümüş, çek, kripto gibi yeni tür eklenir (birim kodu, IBAN zorunlu mu); hazırlar dahil her tür kapatılabilir.
+- **Hareketler:** gelir, gider ve hesaplar arası virman; her hareketin benzersiz referansı (PAY-000123), banka işlem
+  numarası bir kez kullanılır. Hesap bakiyesi = açılış + onaylı giriş − onaylı çıkış. Ödenen WooCommerce siparişleri ve
+  Flux Donate bağışları doğru hesaba kendiliğinden yazılır, iadeler gider olarak düşer. Muhasebe rolündeki birine verilen
+  nakit "muhasebeye teslim" işaretlenir. Diğer eklentiler `flxpay_record_move()` ile yazar.
+- Dekontlar, banka ekstresi yükleme ve banka entegrasyonları sıradaki adım.
 
 Sanal POS: Türkiye'deki bankalar ve ödeme kuruluşları tek eklentide. Kendi kart formu (klasik
 ve blok ödeme), 3D Secure, test modu, taksit, siteden iade ve işlem kayıtları.

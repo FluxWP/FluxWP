@@ -1,6 +1,7 @@
 import type {
   FlxPaymentAccountsImportMutation,
   FlxPaymentAccountsQuery,
+  FlxPaymentMovesQuery,
   FlxPosAccountsQuery,
   FlxPosMethodsQuery,
   FlxPosTxnsQuery,
@@ -22,3 +23,4 @@ export type Ledger = FlxPaymentAccountsQuery['flxPaymentAccounts'];
 export type LedgerAccount = Ledger['items'][number];
 export type LedgerKind = Ledger['kindDefs'][number];
 export type ImportResult = NonNullable<FlxPaymentAccountsImportMutation['flxPaymentAccountsImport']>;
+export type Move = FlxPaymentMovesQuery['flxPaymentMoves']['nodes'][number];

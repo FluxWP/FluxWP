@@ -9,9 +9,10 @@ query FlxPaymentAccounts {
     currencies
     users { value label }
     partners { value label }
+    categories
     items {
       databaseId kind kindLabel name currency iban ibanDisplay bank holder ownerType ownerTypeLabel ownerId ownerName
-      opening openingLabel openingAt active note source
+      opening openingLabel openingAt active note source balance balanceLabel pendingLabel
     }
   }
 }

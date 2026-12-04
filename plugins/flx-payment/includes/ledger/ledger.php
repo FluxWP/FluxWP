@@ -2,9 +2,9 @@
 /**
  * Flux Payment 1.0.0 ledger: one place for every payment of the site, whichever package takes the money.
  *
- * Part 1 (this version): accounts (FLXPAY_Accounts), the Payments › Accounts tab (includes/admin.php), Excel
- * download, template and upload. The payments themselves (moves between accounts, written by WooCommerce, Flux POS, Flux Donate
- * and the WhatsApp assistant) come next on the same tables and screen.
+ * Accounts (FLXPAY_Accounts) with Excel download, template and upload; moves between them (FLXPAY_Moves:
+ * income, expense, transfer) with balances; WooCommerce orders (Flux Donate donations included) and refunds
+ * are written by FLXPAY_WC. Other packages write with flxpay_record_move().
  *
  * Rights: flx_ledger_view sees the screen, flx_ledger_manage adds, edits, deletes and uploads. Administrators
  * have both; Flux Roles shows them in its permission table (Director and Accounting get them once).
@@ -17,6 +17,8 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/class-flxpay-accounts.php';
 require_once __DIR__ . '/class-flxpay-sheet.php';
 require_once __DIR__ . '/class-flxpay-accounts-import.php';
+require_once __DIR__ . '/class-flxpay-moves.php';
+require_once __DIR__ . '/class-flxpay-wc.php';
 require_once __DIR__ . '/class-flxpay-ledger-service.php';
 
 /** The shop's currency, else TRY. */
@@ -74,7 +76,7 @@ function flxpay_fold( $s ) {
 
 final class FLXPAY_Ledger {
 
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.1.0';
 	const DB_OPTION  = 'flxpay_db';
 	const CAP_VIEW   = 'flx_ledger_view';
 	const CAP_MANAGE = 'flx_ledger_manage';
@@ -84,6 +86,8 @@ final class FLXPAY_Ledger {
 		add_filter( 'flxr_catalog', array( __CLASS__, 'role_catalog' ) );
 		add_filter( 'flx_role_caps_supported', array( __CLASS__, 'role_caps' ) );
 		FLXPAY_Accounts::init();
+		FLXPAY_Moves::init();
+		FLXPAY_WC::init();
 		FLXPAY_Ledger_Service::init();
 	}
 
@@ -103,6 +107,7 @@ final class FLXPAY_Ledger {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( FLXPAY_Accounts::schema( $wpdb->get_charset_collate() ) );
+		dbDelta( FLXPAY_Moves::schema( $wpdb->get_charset_collate() ) );
 		update_option( self::DB_OPTION, self::DB_VERSION, true );
 		if ( '' === $v ) {
 			self::grant_caps();

@@ -477,16 +477,16 @@ final class FLXPAY_Accounts {
 		$where = array();
 		$args  = array();
 		foreach ( $f as $k => $val ) {
-			if ( ! in_array( $k, array( 'kind', 'owner_type', 'owner_id', 'currency', 'src' ), true ) ) {
+			if ( ! in_array( $k, array( 'kind', 'owner_type', 'owner_id', 'currency', 'src', 'active' ), true ) ) {
 				continue;
 			}
-			$where[] = 'owner_id' === $k ? 'owner_id = %d' : "{$k} = %s";
+			$where[] = in_array( $k, array( 'owner_id', 'active' ), true ) ? "{$k} = %d" : "{$k} = %s";
 			$args[]  = $val;
 		}
 		if ( ! $where ) {
 			return null;
 		}
-		$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE " . implode( ' AND ', $where ) . ' ORDER BY id ASC LIMIT 1', $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$r = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE " . implode( ' AND ', $where ) . ' ORDER BY active DESC, id ASC LIMIT 1', $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $r ? $r : null;
 	}
 

@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxQuery } from '@fluxwp/graphql/react';
 import { Screen } from '@fluxwp/ui';
-import { CreditCard, Landmark, Receipt, Settings, Wallet } from 'lucide-react';
+import { ArrowLeftRight, CreditCard, Landmark, Receipt, Settings, Wallet } from 'lucide-react';
 import { FlxPaymentAccounts } from '@fluxwp/graphql/operations';
 import posIcon from '../../../../plugins/flx-payment/assets/icon.svg?inline';
 import { useHost } from '../host';
 import { AccountsTab } from './AccountsTab';
 import { InlineNotice } from './components';
 import { LedgerTab } from './LedgerTab';
+import { MovesTab } from './MovesTab';
 import { translator } from './i18n';
 import { MethodsTab } from './MethodsTab';
 import { SettingsTab } from './SettingsTab';
@@ -17,10 +18,10 @@ import { TxnsTab } from './TxnsTab';
 import type { Notice } from './types';
 import './pos.css';
 
-const TABS = ['accounts', 'methods', 'pos', 'txns', 'settings'] as const;
+const TABS = ['accounts', 'moves', 'methods', 'pos', 'txns', 'settings'] as const;
 type Tab = (typeof TABS)[number];
 const POS_TABS: readonly Tab[] = ['methods', 'pos', 'txns', 'settings'];
-const icons = { accounts: Wallet, methods: CreditCard, pos: Landmark, txns: Receipt, settings: Settings };
+const icons = { accounts: Wallet, moves: ArrowLeftRight, methods: CreditCard, pos: Landmark, txns: Receipt, settings: Settings };
 
 export function PosScreen() {
   const host = useHost();
@@ -50,15 +51,16 @@ function Pos() {
   };
   const titles: Record<Tab, string> = {
     accounts: t('Accounts'),
+    moves: t('Moves'),
     methods: t('Payment methods'),
     pos: t('POS accounts'),
-    txns: t('Transactions'),
+    txns: t('Card transactions'),
     settings: t('Settings'),
   };
   return (
     <Screen
       title={t('Payments')}
-      subtitle={t('Accounts, payment methods, virtual POS and card transactions in one place.')}
+      subtitle={t('Accounts, money moves, payment methods, virtual POS and card transactions in one place.')}
       icon={host.appIcon || posIcon}
       width="wide"
       className="flxpos-app"
@@ -88,6 +90,7 @@ function Pos() {
       }
     >
       {tab === 'accounts' && <LedgerTab t={t} say={say} />}
+      {tab === 'moves' && <MovesTab t={t} say={say} />}
       {tab === 'methods' && <MethodsTab t={t} say={say} />}
       {tab === 'pos' && <AccountsTab t={t} say={say} />}
       {tab === 'txns' && <TxnsTab t={t} say={say} />}

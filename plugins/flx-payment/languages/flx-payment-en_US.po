@@ -784,6 +784,15 @@ msgstr "Note."
 msgid "Where the account came from (POS settings, WooCommerce, staff IBAN); empty when added here."
 msgstr "Where the account came from (POS settings, WooCommerce, staff IBAN); empty when added here."
 
+msgid "Balance: opening plus confirmed money in minus confirmed money out."
+msgstr "Balance: opening plus confirmed money in minus confirmed money out."
+
+msgid "Balance, formatted."
+msgstr "Balance, formatted."
+
+msgid "Pending moves in and out, formatted; empty without any."
+msgstr "Pending moves in and out, formatted; empty without any."
+
 msgid "The Accounts tab of the Payments screen."
 msgstr "The Accounts tab of the Payments screen."
 
@@ -817,6 +826,9 @@ msgstr "Organizations and partners that can own an account."
 msgid "Accounts."
 msgstr "Accounts."
 
+msgid "Categories used before, for suggestions."
+msgstr "Categories used before, for suggestions."
+
 msgid "A file to download."
 msgstr "A file to download."
 
@@ -841,6 +853,90 @@ msgstr "Account name."
 msgid "Why it fails, or what else happens (a new organization)."
 msgstr "Why it fails, or what else happens (a new organization)."
 
+msgid "A money move: income into an account, expense out of one, or a transfer between two."
+msgstr "A money move: income into an account, expense out of one, or a transfer between two."
+
+msgid "Move id."
+msgstr "Move id."
+
+msgid "Unique reference (PAY-000123)."
+msgstr "Unique reference (PAY-000123)."
+
+msgid "in, out or transfer."
+msgstr "in, out or transfer."
+
+msgid "Kind, as people read it."
+msgstr "Kind, as people read it."
+
+msgid "pending, confirmed or void."
+msgstr "pending, confirmed or void."
+
+msgid "Status, as people read it."
+msgstr "Status, as people read it."
+
+msgid "Account the money left; 0 for income."
+msgstr "Account the money left; 0 for income."
+
+msgid "Name of that account."
+msgstr "Name of that account."
+
+msgid "Account the money entered; 0 for an expense."
+msgstr "Account the money entered; 0 for an expense."
+
+msgid "Amount (dot decimals)."
+msgstr "Amount (dot decimals)."
+
+msgid "Amount, formatted."
+msgstr "Amount, formatted."
+
+msgid "Amount that reached the other account (another currency)."
+msgstr "Amount that reached the other account (another currency)."
+
+msgid "That amount, formatted; empty when the currency is the same."
+msgstr "That amount, formatted; empty when the currency is the same."
+
+msgid "Date (Y-m-d)."
+msgstr "Date (Y-m-d)."
+
+msgid "Bank transaction number."
+msgstr "Bank transaction number."
+
+msgid "Category."
+msgstr "Category."
+
+msgid "Who paid or was paid."
+msgstr "Who paid or was paid."
+
+msgid "What the move belongs to (an order); empty without one."
+msgstr "What the move belongs to (an order); empty without one."
+
+msgid "Address of that record; empty without one."
+msgstr "Address of that record; empty without one."
+
+msgid "Cash handed over to accounting."
+msgstr "Cash handed over to accounting."
+
+msgid "Written by another package (an order, a refund); only the description can change."
+msgstr "Written by another package (an order, a refund); only the description can change."
+
+msgid "Who wrote it; empty when the system did."
+msgstr "Who wrote it; empty when the system did."
+
+msgid "A page of moves, newest first."
+msgstr "A page of moves, newest first."
+
+msgid "Moves."
+msgstr "Moves."
+
+msgid "Moves that match."
+msgstr "Moves that match."
+
+msgid "This page."
+msgstr "This page."
+
+msgid "Pages."
+msgstr "Pages."
+
 msgid "The accounts of the site and the choices of the account form."
 msgstr "The accounts of the site and the choices of the account form."
 
@@ -849,6 +945,63 @@ msgstr "The accounts as an Excel file, or the empty template to fill in."
 
 msgid "true = the empty template with example rows."
 msgstr "true = the empty template with example rows."
+
+msgid "Moves, newest first. Void moves only when asked for."
+msgstr "Moves, newest first. Void moves only when asked for."
+
+msgid "Only moves of this account."
+msgstr "Only moves of this account."
+
+msgid "pending, confirmed or void; empty = all but void."
+msgstr "pending, confirmed or void; empty = all but void."
+
+msgid "Reference, bank transaction number, person, category or note."
+msgstr "Reference, bank transaction number, person, category or note."
+
+msgid "From this date (Y-m-d)."
+msgstr "From this date (Y-m-d)."
+
+msgid "Until this date (Y-m-d)."
+msgstr "Until this date (Y-m-d)."
+
+msgid "Page, from 1."
+msgstr "Page, from 1."
+
+msgid "Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once."
+msgstr "Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once."
+
+msgid "Move id; 0 or empty adds one."
+msgstr "Move id; 0 or empty adds one."
+
+msgid "Account the money leaves (expense, transfer)."
+msgstr "Account the money leaves (expense, transfer)."
+
+msgid "Account the money enters (income, transfer)."
+msgstr "Account the money enters (income, transfer)."
+
+msgid "Amount; 1.250,50 and 1250.50 both work."
+msgstr "Amount; 1.250,50 and 1250.50 both work."
+
+msgid "Amount that reaches the other account when its currency differs."
+msgstr "Amount that reaches the other account when its currency differs."
+
+msgid "Date (Y-m-d); empty = today."
+msgstr "Date (Y-m-d); empty = today."
+
+msgid "Not confirmed yet (does not count in the balance)."
+msgstr "Not confirmed yet (does not count in the balance)."
+
+msgid "Result for the notice."
+msgstr "Result for the notice."
+
+msgid "The saved move."
+msgstr "The saved move."
+
+msgid "Its reference."
+msgstr "Its reference."
+
+msgid "Voids a move: it stays in the list but no longer counts."
+msgstr "Voids a move: it stays in the list but no longer counts."
 
 msgid "Adds an account or saves one. The IBAN must be valid and belong to no other account."
 msgstr "Adds an account or saves one. The IBAN must be valid and belong to no other account."
@@ -873,9 +1026,6 @@ msgstr "Opening balance."
 
 msgid "Opening date (Y-m-d)."
 msgstr "Opening date (Y-m-d)."
-
-msgid "Result for the notice."
-msgstr "Result for the notice."
 
 msgid "The saved account."
 msgstr "The saved account."
@@ -1594,6 +1744,9 @@ msgstr "From the virtual POS settings"
 msgid "WooCommerce havale hesaplarından"
 msgstr "From the WooCommerce bank transfer accounts"
 
+msgid "WooCommerce ödeme yönteminden"
+msgstr "From a WooCommerce payment method"
+
 msgid "Personel bilgilerinden (IBAN)"
 msgstr "From the staff details (IBAN)"
 
@@ -1617,6 +1770,90 @@ msgstr "The file could not be read."
 
 msgid "Dosya 5 MB'tan büyük."
 msgstr "The file is larger than 5 MB."
+
+msgid "Sipariş #%d"
+msgstr "Order #%d"
+
+msgid "İptal edilmiş hareket değiştirilemez."
+msgstr "A voided move cannot be changed."
+
+msgid "Hareket kaydedildi."
+msgstr "Move saved."
+
+msgid "Hareket eklendi: %s"
+msgstr "Move added: %s"
+
+msgid "Hareket iptal edildi."
+msgstr "Move voided."
+
+msgid "Gelir"
+msgstr "Income"
+
+msgid "Gider"
+msgstr "Expense"
+
+msgid "Virman"
+msgstr "Transfer"
+
+msgid "Onaylı"
+msgstr "Confirmed"
+
+msgid "Sipariş"
+msgstr "Order"
+
+msgid "POS işlemi"
+msgstr "POS transaction"
+
+msgid "Bağış"
+msgstr "Donation"
+
+msgid "Kurum ödemesi"
+msgstr "Partner payment"
+
+msgid "Dekont"
+msgstr "Receipt"
+
+msgid "Ödeme defteri hazır değil."
+msgstr "The payment ledger is not ready."
+
+msgid "Hareket bulunamadı."
+msgstr "Move not found."
+
+msgid "Hareket türü gelir, gider ya da virman olmalı."
+msgstr "The move type must be income, expense or transfer."
+
+msgid "Paranın çıktığı hesabı seçin."
+msgstr "Choose the account the money leaves."
+
+msgid "Paranın girdiği hesabı seçin."
+msgstr "Choose the account the money enters."
+
+msgid "Virmanda iki ayrı hesap seçin."
+msgstr "Choose two different accounts for a transfer."
+
+msgid "\"%s\" hesabı pasif."
+msgstr "The \"%s\" account is inactive."
+
+msgid "Hesapların birimi farklı (%1$s → %2$s); karşı hesaba geçen tutarı yazın."
+msgstr "The accounts use different units (%1$s → %2$s); enter the amount that reached the other account."
+
+msgid "Banka işlem no %1$s zaten %2$s hareketinde kayıtlı."
+msgstr "Bank transaction no %1$s is already recorded on move %2$s."
+
+msgid "Muhasebeye teslim"
+msgstr "Handed to accounting"
+
+msgid "Hareket kaydedilemedi."
+msgstr "The move could not be saved."
+
+msgid "Satış"
+msgstr "Sale"
+
+msgid "Masraf"
+msgstr "Expense"
+
+msgid "Maaş"
+msgstr "Salary"
 
 msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
 msgstr "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."

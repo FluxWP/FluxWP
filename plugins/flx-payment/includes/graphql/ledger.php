@@ -107,6 +107,9 @@ flx_gql_type(
 				'active'         => array( 'Boolean!', __( 'Active.', 'flx-payment' ) ),
 				'note'           => array( 'String!', __( 'Note.', 'flx-payment' ) ),
 				'source'         => array( 'String!', __( 'Where the account came from (POS settings, WooCommerce, staff IBAN); empty when added here.', 'flx-payment' ) ),
+				'balance'        => array( 'Float!', __( 'Balance: opening plus confirmed money in minus confirmed money out.', 'flx-payment' ) ),
+				'balanceLabel'   => array( 'String!', __( 'Balance, formatted.', 'flx-payment' ) ),
+				'pendingLabel'   => array( 'String!', __( 'Pending moves in and out, formatted; empty without any.', 'flx-payment' ) ),
 			)
 		),
 	)
@@ -128,6 +131,7 @@ flx_gql_type(
 				'users'       => array( '[FlxPaymentOption!]!', __( 'Staff that can own an account.', 'flx-payment' ) ),
 				'partners'    => array( '[FlxPaymentOption!]!', __( 'Organizations and partners that can own an account.', 'flx-payment' ) ),
 				'items'       => array( '[FlxPaymentAccount!]!', __( 'Accounts.', 'flx-payment' ) ),
+				'categories'  => array( '[String!]!', __( 'Categories used before, for suggestions.', 'flx-payment' ) ),
 			)
 		),
 	)
@@ -159,6 +163,57 @@ flx_gql_type(
 				'iban'    => array( 'String!', __( 'IBAN grouped in fours.', 'flx-payment' ) ),
 				'owner'   => array( 'String!', __( 'Owner name.', 'flx-payment' ) ),
 				'message' => array( 'String!', __( 'Why it fails, or what else happens (a new organization).', 'flx-payment' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxPaymentMove',
+	array(
+		'description' => __( 'A money move: income into an account, expense out of one, or a transfer between two.', 'flx-payment' ),
+		'fields'      => flxpay_gql_fields(
+			array(
+				'databaseId'    => array( 'Int!', __( 'Move id.', 'flx-payment' ) ),
+				'ref'           => array( 'String!', __( 'Unique reference (PAY-000123).', 'flx-payment' ) ),
+				'kind'          => array( 'String!', __( 'in, out or transfer.', 'flx-payment' ) ),
+				'kindLabel'     => array( 'String!', __( 'Kind, as people read it.', 'flx-payment' ) ),
+				'status'        => array( 'String!', __( 'pending, confirmed or void.', 'flx-payment' ) ),
+				'statusLabel'   => array( 'String!', __( 'Status, as people read it.', 'flx-payment' ) ),
+				'fromAccount'   => array( 'Int!', __( 'Account the money left; 0 for income.', 'flx-payment' ) ),
+				'fromName'      => array( 'String!', __( 'Name of that account.', 'flx-payment' ) ),
+				'toAccount'     => array( 'Int!', __( 'Account the money entered; 0 for an expense.', 'flx-payment' ) ),
+				'toName'        => array( 'String!', __( 'Name of that account.', 'flx-payment' ) ),
+				'amount'        => array( 'String!', __( 'Amount (dot decimals).', 'flx-payment' ) ),
+				'amountLabel'   => array( 'String!', __( 'Amount, formatted.', 'flx-payment' ) ),
+				'toAmount'      => array( 'String!', __( 'Amount that reached the other account (another currency).', 'flx-payment' ) ),
+				'toAmountLabel' => array( 'String!', __( 'That amount, formatted; empty when the currency is the same.', 'flx-payment' ) ),
+				'currency'      => array( 'String!', __( 'Currency or unit code.', 'flx-payment' ) ),
+				'date'          => array( 'String!', __( 'Date (Y-m-d).', 'flx-payment' ) ),
+				'bankRef'       => array( 'String!', __( 'Bank transaction number.', 'flx-payment' ) ),
+				'category'      => array( 'String!', __( 'Category.', 'flx-payment' ) ),
+				'party'         => array( 'String!', __( 'Who paid or was paid.', 'flx-payment' ) ),
+				'linkLabel'     => array( 'String!', __( 'What the move belongs to (an order); empty without one.', 'flx-payment' ) ),
+				'linkUrl'       => array( 'String!', __( 'Address of that record; empty without one.', 'flx-payment' ) ),
+				'handover'      => array( 'Boolean!', __( 'Cash handed over to accounting.', 'flx-payment' ) ),
+				'note'          => array( 'String!', __( 'Note.', 'flx-payment' ) ),
+				'auto'          => array( 'Boolean!', __( 'Written by another package (an order, a refund); only the description can change.', 'flx-payment' ) ),
+				'createdBy'     => array( 'String!', __( 'Who wrote it; empty when the system did.', 'flx-payment' ) ),
+			)
+		),
+	)
+);
+
+flx_gql_type(
+	'FlxPaymentMoves',
+	array(
+		'description' => __( 'A page of moves, newest first.', 'flx-payment' ),
+		'fields'      => flxpay_gql_fields(
+			array(
+				'nodes' => array( '[FlxPaymentMove!]!', __( 'Moves.', 'flx-payment' ) ),
+				'total' => array( 'Int!', __( 'Moves that match.', 'flx-payment' ) ),
+				'page'  => array( 'Int!', __( 'This page.', 'flx-payment' ) ),
+				'pages' => array( 'Int!', __( 'Pages.', 'flx-payment' ) ),
 			)
 		),
 	)
@@ -196,6 +251,82 @@ flx_gql_query(
 			unset( $root );
 			return flxpay_gql_ok( FLXPAY_Ledger_Service::sheet( ! empty( $args['template'] ) ) );
 		},
+	)
+);
+
+flx_gql_query(
+	'flxPaymentMoves',
+	array(
+		'type'        => 'FlxPaymentMoves!',
+		'description' => __( 'Moves, newest first. Void moves only when asked for.', 'flx-payment' ),
+		'cap'         => $flxpay_view,
+		'args'        => array(
+			'account' => array( 'type' => 'Int', 'description' => __( 'Only moves of this account.', 'flx-payment' ) ),
+			'kind'    => array( 'type' => 'String', 'description' => __( 'in, out or transfer.', 'flx-payment' ) ),
+			'status'  => array( 'type' => 'String', 'description' => __( 'pending, confirmed or void; empty = all but void.', 'flx-payment' ) ),
+			'search'  => array( 'type' => 'String', 'description' => __( 'Reference, bank transaction number, person, category or note.', 'flx-payment' ) ),
+			'from'    => array( 'type' => 'String', 'description' => __( 'From this date (Y-m-d).', 'flx-payment' ) ),
+			'to'      => array( 'type' => 'String', 'description' => __( 'Until this date (Y-m-d).', 'flx-payment' ) ),
+			'page'    => array( 'type' => 'Int', 'description' => __( 'Page, from 1.', 'flx-payment' ) ),
+		),
+		'resolve'     => static function ( $root, array $args ): array {
+			unset( $root );
+			flx_gql_cache_tag( FLXPAY_Ledger_Service::CACHE_TAG );
+			return FLXPAY_Ledger_Service::moves(
+				array(
+					'account' => flx_gql_int( $args['account'] ?? 0 ),
+					'kind'    => flx_gql_str( $args['kind'] ?? '' ),
+					'status'  => flx_gql_str( $args['status'] ?? '' ),
+					'search'  => flx_gql_str( $args['search'] ?? '' ),
+					'from'    => flx_gql_str( $args['from'] ?? '' ),
+					'to'      => flx_gql_str( $args['to'] ?? '' ),
+					'page'    => flx_gql_int( $args['page'] ?? 1 ),
+				)
+			);
+		},
+	)
+);
+
+flx_gql_mutation(
+	'flxPaymentMoveSave',
+	array(
+		'description' => __( 'Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once.', 'flx-payment' ),
+		'cap'         => $flxpay_manage,
+		'input'       => array(
+			'id'          => array( 'type' => 'Int', 'description' => __( 'Move id; 0 or empty adds one.', 'flx-payment' ) ),
+			'kind'        => array( 'type' => 'String!', 'description' => __( 'in, out or transfer.', 'flx-payment' ) ),
+			'fromAccount' => array( 'type' => 'Int', 'description' => __( 'Account the money leaves (expense, transfer).', 'flx-payment' ) ),
+			'toAccount'   => array( 'type' => 'Int', 'description' => __( 'Account the money enters (income, transfer).', 'flx-payment' ) ),
+			'amount'      => array( 'type' => 'String!', 'description' => __( 'Amount; 1.250,50 and 1250.50 both work.', 'flx-payment' ) ),
+			'toAmount'    => array( 'type' => 'String', 'description' => __( 'Amount that reaches the other account when its currency differs.', 'flx-payment' ) ),
+			'date'        => array( 'type' => 'String', 'description' => __( 'Date (Y-m-d); empty = today.', 'flx-payment' ) ),
+			'bankRef'     => array( 'type' => 'String', 'description' => __( 'Bank transaction number.', 'flx-payment' ) ),
+			'category'    => array( 'type' => 'String', 'description' => __( 'Category.', 'flx-payment' ) ),
+			'party'       => array( 'type' => 'String', 'description' => __( 'Who paid or was paid.', 'flx-payment' ) ),
+			'note'        => array( 'type' => 'String', 'description' => __( 'Note.', 'flx-payment' ) ),
+			'pending'     => array( 'type' => 'Boolean', 'description' => __( 'Not confirmed yet (does not count in the balance).', 'flx-payment' ) ),
+		),
+		'output'      => array(
+			'message'    => flxpay_gql_f( 'String!', __( 'Result for the notice.', 'flx-payment' ), 'message' ),
+			'databaseId' => flxpay_gql_f( 'Int!', __( 'The saved move.', 'flx-payment' ), 'databaseId' ),
+			'ref'        => flxpay_gql_f( 'String!', __( 'Its reference.', 'flx-payment' ), 'ref' ),
+		),
+		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::save_move( $input ),
+	)
+);
+
+flx_gql_mutation(
+	'flxPaymentMoveVoid',
+	array(
+		'description' => __( 'Voids a move: it stays in the list but no longer counts.', 'flx-payment' ),
+		'cap'         => $flxpay_manage,
+		'input'       => array(
+			'id' => array( 'type' => 'Int!', 'description' => __( 'Move id.', 'flx-payment' ) ),
+		),
+		'output'      => array(
+			'message' => flxpay_gql_f( 'String!', __( 'Result for the notice.', 'flx-payment' ), 'message' ),
+		),
+		'resolve'     => static fn( array $input ) => FLXPAY_Ledger_Service::void_move( flx_gql_int( $input['id'] ?? 0 ) ),
 	)
 );
 

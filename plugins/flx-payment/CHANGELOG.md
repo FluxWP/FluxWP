@@ -6,6 +6,10 @@
 - **Hesaplar**: banka hesabı (IBAN geçerlilik kontrolü, bir IBAN yalnız bir hesapta), nakit (kişi ve para birimi başına bir kasa), sanal POS, altın (gram) ve diğer. Sahibi ana hesap, kurum / iş ortağı ya da personel. WooCommerce havale hesapları, Flux Donate havale IBAN'ı, Flux POS hesapları ve personel IBAN'ları (Flux Roles) bir kez kendiliğinden eklenir; sonraki değişiklikler de izlenir. Personelin hesabı değişince Flux Roles'taki IBAN da değişir.
 - **Hesap türleri** panelden yönetilir: gümüş, çek, kripto gibi yeni tür eklenir (birim kodu ve IBAN zorunluluğu seçilir), hazır türler dahil her tür kapatılabilir; kapalı tür yeni hesapta çıkmaz, hesapları kalır. Kullanılmayan eklenmiş tür silinebilir.
 - Excel: tüm hesapları indir, şablon indir, dolu dosyayı yükle. Yüklemede her satır önce kontrol edilir (IBAN, aynı IBAN'ın dosyada ya da sitede başka hesapta olması, personel e-posta / ad, kurum adı büyük-küçük harf ve Türkçe karakterden bağımsız eşleşir, yoksa oluşturulur); onaydan sonra yazılır.
+- **Hareketler** sekmesi: gelir, gider ve hesaplar arası virman (farklı para biriminde karşı tutarla). Her hareketin benzersiz referansı (PAY-000123); banka işlem numarası ikinci kez yazılamaz. Hesaplar'da bakiye (açılış + onaylı giriş − onaylı çıkış) ve bekleyen tutar. Hareket silinmez, iptal edilir; hareketi olan hesap silinmez, pasife alınır.
+- WooCommerce: ödenen sipariş (Flux Donate bağışları dahil) ödemenin girdiği hesaba gelir olarak yazılır: kart → o POS hesabı, havale → sitenin banka hesabı, kapıda ödeme → site kasası, diğer yöntemler → yöntem adına açılan hesap. Havale beklerken "bekliyor", iptalde iptal; iade aynı hesaptan gider. WooCommerce'a dokunulmaz, yalnız sipariş durumu dinlenir.
+- Muhasebe rolündeki birine verilen nakit "muhasebeye teslim" olarak işaretlenir.
+- Diğer eklentiler için `flxpay_record_move()` / `flxpay_void_move()` (aynı `uniq` anahtarı ikinci kayıt açmaz).
 - Yetkiler: `flx_ledger_view` (görür) ve `flx_ledger_manage` (ekler, düzenler, aktarır). Yönetici, Müdür ve Muhasebe ikisini, mağaza yöneticisi görme yetkisini bir kez alır; Flux Roles yetki tablosunda "Ödemeler" grubunda.
 
 ## 0.4.3
