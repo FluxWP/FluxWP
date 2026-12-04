@@ -143,7 +143,8 @@ $r = flxm_p_run( $job, false );
 flxt_same( array( 0, 3 ), array( $r['changed'], $r['skipped'] ), 'partner payments: a second run skips all 3' );
 
 /* ---------- WooCommerce orders (stand-in when WooCommerce is absent) ---------- */
-if ( ! class_exists( 'WC_Order' ) ) {
+$flxm_t_real_wc = class_exists( 'WC_Order' ); // the Store API job has real WooCommerce: the stand-in checks run only without it.
+if ( ! $flxm_t_real_wc ) {
 	class FLXM_T_Date {
 		public function __construct( private int $ts ) {}
 		public function date( string $f ): string {
@@ -184,39 +185,41 @@ if ( ! class_exists( 'WC_Order' ) ) {
 		return array_slice( $all, (int) ( $a['offset'] ?? 0 ), (int) ( $a['limit'] ?? 10 ) );
 	}
 }
-$GLOBALS['flxm_t_wc'] = array();
-$statuses = array( 'completed', 'processing', 'on-hold', 'cancelled' );
-for ( $i = 1; $i <= 130; $i++ ) {
-	$o = new WC_Order( array( 'id' => 1000 + $i, 'total' => 10 + $i, 'status' => $statuses[ $i % 4 ], 'name' => 'Müşteri ' . $i, 'ts' => 1761000000 + $i * 3600, 'method' => 0 === $i % 3 ? 'cod' : 'bacs' ) );
-	$GLOBALS['flxm_t_wc'][ $o->get_id() ] = $o;
-}
-$ref               = new WC_Order_Refund( array( 'id' => 9001, 'total' => 5, 'status' => 'completed', 'name' => '', 'ts' => 1761500000, 'method' => '' ) );
-$GLOBALS['flxm_t_wc'][ 9001 ] = $ref;
-$GLOBALS['flxm_t_wc'][ 1004 ]->refunds = array( $ref ); // 1004: i = 4 → 'completed'.
-$job = new FLXM_Job_WC_Orders();
-flxt_ok( $job->available(), 'wc orders: listed when WooCommerce functions exist' );
-$paid_or_wait = 0;
-foreach ( $GLOBALS['flxm_t_wc'] as $o ) {
-	if ( $o instanceof WC_Order && ! $o instanceof WC_Order_Refund && 'cancelled' !== $o->get_status() ) {
-		++$paid_or_wait;
+if ( ! $flxm_t_real_wc ) {
+	$GLOBALS['flxm_t_wc'] = array();
+	$statuses = array( 'completed', 'processing', 'on-hold', 'cancelled' );
+	for ( $i = 1; $i <= 130; $i++ ) {
+		$o = new WC_Order( array( 'id' => 1000 + $i, 'total' => 10 + $i, 'status' => $statuses[ $i % 4 ], 'name' => 'Müşteri ' . $i, 'ts' => 1761000000 + $i * 3600, 'method' => 0 === $i % 3 ? 'cod' : 'bacs' ) );
+		$GLOBALS['flxm_t_wc'][ $o->get_id() ] = $o;
 	}
+	$ref               = new WC_Order_Refund( array( 'id' => 9001, 'total' => 5, 'status' => 'completed', 'name' => '', 'ts' => 1761500000, 'method' => '' ) );
+	$GLOBALS['flxm_t_wc'][ 9001 ] = $ref;
+	$GLOBALS['flxm_t_wc'][ 1004 ]->refunds = array( $ref ); // 1004: i = 4 → 'completed'.
+	$job = new FLXM_Job_WC_Orders();
+	flxt_ok( $job->available(), 'wc orders: listed when WooCommerce functions exist' );
+	$paid_or_wait = 0;
+	foreach ( $GLOBALS['flxm_t_wc'] as $o ) {
+		if ( $o instanceof WC_Order && ! $o instanceof WC_Order_Refund && 'cancelled' !== $o->get_status() ) {
+			++$paid_or_wait;
+		}
+	}
+	$r = flxm_p_run( $job, true, 20.0 );
+	flxt_same( array( $paid_or_wait + 1, 0 ), array( $r['changed'], $r['skipped'] ), 'wc orders: the scan counts the orders in paid or on-hold status and their refund (cancelled ones are left)' );
+	flxt_ok( $r['steps'] >= 2, 'wc orders: more orders than one batch take several steps', $r['steps'] );
+	flxt_same( null, FLXPAY_Moves::by_uniq( 'wc_order:1001' ), 'wc orders: the scan wrote nothing' );
+	$r = flxm_p_run( $job, false, 0.0 ); // a batch with no time left still moves at least one order, so it ends anyway.
+	flxt_same( array( $paid_or_wait + 1, 0, 100 ), array( $r['changed'], $r['skipped'], $r['percent'] ), 'wc orders: all moved, batches that run out of time still advance' );
+	$m = FLXPAY_Moves::by_uniq( 'wc_order:1004' ); // completed
+	flxt_same( array( 'in', 'confirmed', $bank, 'wc_order', 1004 ), array( $m['kind'] ?? null, $m['status'] ?? null, (int) ( $m['to_account'] ?? 0 ), $m['link_type'] ?? null, (int) ( $m['link_id'] ?? 0 ) ), 'wc orders: a paid transfer order becomes a confirmed income in the bank account' );
+	$m = FLXPAY_Moves::by_uniq( 'wc_order:1002' ); // i = 2 → on-hold
+	flxt_same( 'pending', $m['status'] ?? null, 'wc orders: an on-hold order waits' );
+	$m = FLXPAY_Moves::by_uniq( 'wc_order:1003' ); // i = 3 → cancelled
+	flxt_same( null, $m, 'wc orders: a cancelled order is not written' );
+	$rf = FLXPAY_Moves::by_uniq( 'wc_refund:9001' );
+	flxt_same( array( 'out', 'wc_order', 1004 ), array( $rf['kind'] ?? null, $rf['link_type'] ?? null, (int) ( $rf['link_id'] ?? 0 ) ), 'wc orders: a refund becomes an expense linked to the order' );
+	$r = flxm_p_run( $job, false );
+	flxt_same( 0, $r['changed'], 'wc orders: a second run moves nothing' );
 }
-$r = flxm_p_run( $job, true, 20.0 );
-flxt_same( array( $paid_or_wait + 1, 0 ), array( $r['changed'], $r['skipped'] ), 'wc orders: the scan counts the orders in paid or on-hold status and their refund (cancelled ones are left)' );
-flxt_ok( $r['steps'] >= 2, 'wc orders: more orders than one batch take several steps', $r['steps'] );
-flxt_same( null, FLXPAY_Moves::by_uniq( 'wc_order:1001' ), 'wc orders: the scan wrote nothing' );
-$r = flxm_p_run( $job, false, 0.0 ); // a batch with no time left still moves at least one order, so it ends anyway.
-flxt_same( array( $paid_or_wait + 1, 0, 100 ), array( $r['changed'], $r['skipped'], $r['percent'] ), 'wc orders: all moved, batches that run out of time still advance' );
-$m = FLXPAY_Moves::by_uniq( 'wc_order:1004' ); // completed
-flxt_same( array( 'in', 'confirmed', $bank, 'wc_order', 1004 ), array( $m['kind'] ?? null, $m['status'] ?? null, (int) ( $m['to_account'] ?? 0 ), $m['link_type'] ?? null, (int) ( $m['link_id'] ?? 0 ) ), 'wc orders: a paid transfer order becomes a confirmed income in the bank account' );
-$m = FLXPAY_Moves::by_uniq( 'wc_order:1002' ); // i = 2 → on-hold
-flxt_same( 'pending', $m['status'] ?? null, 'wc orders: an on-hold order waits' );
-$m = FLXPAY_Moves::by_uniq( 'wc_order:1003' ); // i = 3 → cancelled
-flxt_same( null, $m, 'wc orders: a cancelled order is not written' );
-$rf = FLXPAY_Moves::by_uniq( 'wc_refund:9001' );
-flxt_same( array( 'out', 'wc_order', 1004 ), array( $rf['kind'] ?? null, $rf['link_type'] ?? null, (int) ( $rf['link_id'] ?? 0 ) ), 'wc orders: a refund becomes an expense linked to the order' );
-$r = flxm_p_run( $job, false );
-flxt_same( 0, $r['changed'], 'wc orders: a second run moves nothing' );
 
 /* ---------- Through the runner (backup first), like the screen does ---------- */
 $wpdb->query( "DELETE FROM {$rt}" ); // phpcs:ignore
