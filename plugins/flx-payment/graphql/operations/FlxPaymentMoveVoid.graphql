@@ -1,0 +1,3 @@
+mutation FlxPaymentMoveVoid($input: FlxPaymentMoveVoidInput!) {
+  flxPaymentMoveVoid(input: $input) { message errors { code message field } }
+}

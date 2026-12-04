@@ -1,0 +1,9 @@
+query FlxPaymentMoves($account: Int, $kind: String, $status: String, $search: String, $from: String, $to: String, $page: Int) {
+  flxPaymentMoves(account: $account, kind: $kind, status: $status, search: $search, from: $from, to: $to, page: $page) {
+    total page pages
+    nodes {
+      databaseId ref kind kindLabel status statusLabel fromAccount fromName toAccount toName amount amountLabel
+      toAmount toAmountLabel currency date bankRef category party partyIban linkLabel linkUrl handover note auto createdBy
+    }
+  }
+}

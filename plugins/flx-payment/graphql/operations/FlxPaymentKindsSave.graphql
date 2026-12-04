@@ -1,0 +1,3 @@
+mutation FlxPaymentKindsSave($input: FlxPaymentKindsSaveInput!) {
+  flxPaymentKindsSave(input: $input) { message errors { code message field } }
+}

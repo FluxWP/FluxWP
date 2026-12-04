@@ -1,0 +1,6 @@
+mutation FlxPaymentAccountsImport($input: FlxPaymentAccountsImportInput!) {
+  flxPaymentAccountsImport(input: $input) {
+    applied created updated same failed errors { code message field }
+    rows { line action name kind iban owner message }
+  }
+}
