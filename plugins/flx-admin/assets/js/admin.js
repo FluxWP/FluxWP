@@ -859,32 +859,58 @@
 	if (wrap && !d.body.classList.contains('flxa-appmode')) {
 		var rz = el('div', { 'class': 'flxa-resizer', role: 'separator', 'aria-orientation': 'vertical', title: T.resize, 'aria-label': T.resize });
 		wrap.appendChild(rz);
-		var rzOn = false;
+		var rzOn = false, rzW = 0, rzRaf = 0, rzEls = null;
+		/* Sürüklerken yalnız ilgili öğelerin satır içi stilini yaz (html'deki özel özelliği değiştirmek tüm sayfanın stilini yeniden hesaplatır);
+		   kare başına tek yazım (rAF); bırakınca değer tek seferde --flxa-side-w'ye geçer ve kaydedilir. */
+		function rzApply() {
+			rzRaf = 0;
+			var px = rzW + 'px';
+			wrap.style.width = px;
+			rz.style.left = (rzW - 3) + 'px';
+			for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = px;
+		}
+		function rzClear() {
+			if (rzRaf) { cancelAnimationFrame(rzRaf); rzRaf = 0; }
+			wrap.style.width = ''; rz.style.left = '';
+			if (rzEls) for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = '';
+			wrap.style.willChange = '';
+		}
 		rz.addEventListener('pointerdown', function (e) {
-			if (isFolded()) return;
+			if (isFolded() || e.button > 0) return;
 			e.preventDefault();
 			rzOn = true;
+			rzW = Math.round(wrap.getBoundingClientRect().width);
+			rzEls = [d.getElementById('wpcontent'), d.getElementById('wpfooter')].filter(Boolean);
 			rz.setPointerCapture(e.pointerId);
+			wrap.style.willChange = 'width';
 			html.classList.add('flxa-resizing');
 		});
 		rz.addEventListener('pointermove', function (e) {
 			if (!rzOn) return;
 			var w = Math.round(e.clientX);
 			if (w < 150) return;
-			html.style.setProperty('--flxa-side-w', Math.max(200, Math.min(420, w)) + 'px');
+			rzW = Math.max(200, Math.min(420, w));
+			if (!rzRaf) rzRaf = requestAnimationFrame(rzApply);
 		});
-		rz.addEventListener('pointerup', function (e) {
+		function rzEnd(e, cancel) {
 			if (!rzOn) return;
 			rzOn = false;
+			var w = rzW;
+			var collapse = !cancel && e.clientX < 150;
+			/* Önce değişkeni yaz, sonra satır içi stilleri sil: ara karede genişlik zıplamaz. */
+			if (!collapse && !cancel && w) html.style.setProperty('--flxa-side-w', w + 'px');
+			rzClear();
 			html.classList.remove('flxa-resizing');
-			if (e.clientX < 150) {
+			if (collapse) {
 				var b = d.getElementById('collapse-button');
 				if (b) b.click();
 				return;
 			}
-			var w = parseInt(getComputedStyle(html).getPropertyValue('--flxa-side-w'), 10);
-			if (w) store('flxa-side-w', w);
-		});
+			if (!cancel && w) store('flxa-side-w', w);
+		}
+		rz.addEventListener('pointerup', function (e) { rzEnd(e, false); });
+		rz.addEventListener('pointercancel', function (e) { rzEnd(e, true); });
+		rz.addEventListener('lostpointercapture', function (e) { rzEnd(e, true); });
 		rz.addEventListener('dblclick', function () {
 			html.style.removeProperty('--flxa-side-w');
 			store('flxa-side-w', null);
