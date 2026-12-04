@@ -122,10 +122,32 @@ if [ -z "$packages" ]; then
 fi
 $WP plugin activate flx-graphql --path="$site"
 clear_redirects
+# A package whose "Requires Plugins" names another monorepo package (flx-donate needs flx-payment) is
+# activated after it: retry the ones that fail until a pass activates nothing more.
+pending=""
 for slug in $packages; do
   [ "$slug" = flx-graphql ] && continue
-  $WP plugin activate "$slug" --path="$site" || { echo "::error::$slug could not be activated" >&2; exit 1; }
-  clear_redirects
+  pending="$pending $slug"
+done
+while [ -n "${pending// /}" ]; do
+  left=""
+  progress=0
+  for slug in $pending; do
+    if $WP plugin activate "$slug" --path="$site" >/dev/null 2>&1; then
+      progress=1
+    else
+      left="$left $slug"
+    fi
+    clear_redirects
+  done
+  if [ "$progress" = 0 ]; then
+    for slug in $left; do
+      $WP plugin activate "$slug" --path="$site" || true
+      echo "::error::$slug could not be activated" >&2
+    done
+    exit 1
+  fi
+  pending="$left"
 done
 if [ -d "$root/themes/${THEME:-fluxwp}" ]; then
   $WP theme activate "${THEME:-fluxwp}" --path="$site" || { echo "::error::theme ${THEME:-fluxwp} could not be activated" >&2; exit 1; }

@@ -1294,3 +1294,12 @@ msgstr ""
 
 msgid "Monthly and yearly payments. Renewal orders are created before each period ends; a stored card is charged automatically, otherwise the customer pays by bank transfer or through the payment link."
 msgstr ""
+
+msgid "Flux Commerce needs Flux Payment for its payment ledger, accounts and receipts."
+msgstr ""
+
+msgid "Activate Flux Payment"
+msgstr ""
+
+msgid "Install Flux Payment"
+msgstr ""

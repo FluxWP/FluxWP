@@ -13,6 +13,9 @@
  * Domain Path:       /languages
  * Update URI:        https://updater.fluxwp.com/flx-payment
  * WC requires at least: 8.0
+ * Flux Category:     sales
+ * Flux Order:        5
+ * Flux Recommended:  yes
  *
  * Flux POS (flx-pos) bu paketin parçası oldu: sınıf, ayar ve tablo adları (FLXPOS_*, flxpos_*) aynı kaldı,
  * kurulu sitede veri taşınmaz; eski eklenti yalnız kapatılır (includes/legacy.php).

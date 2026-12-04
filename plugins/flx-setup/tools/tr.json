@@ -421,5 +421,7 @@
  "The connection to your FluxWP account ended (%s). Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then.": "FluxWP hesabınızla bağlantı koptu (%s). FluxWP ile yeniden giriş yapın; o zamana kadar Flux Cloud AI kredileri ve ücretli güncellemeler bekler.",
  "The connection to your FluxWP account ended. Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then.": "FluxWP hesabınızla bağlantı koptu. FluxWP ile yeniden giriş yapın; o zamana kadar Flux Cloud AI kredileri ve ücretli güncellemeler bekler.",
  "FluxWP account disconnected": "FluxWP hesabı bağlantısı koptu",
- "Sign in again": "Yeniden giriş yap"
+ "Sign in again": "Yeniden giriş yap",
+ "The update server did not answer this time (%s). The last known package list is shown; it is checked again in a few minutes.": "Güncelleme sunucusu bu kez yanıt vermedi (%s). Son bilinen paket listesi gösteriliyor; birkaç dakika içinde yeniden denenecek.",
+ "The update server did not answer; the last known list is shown.": "Güncelleme sunucusu yanıt vermedi; son bilinen liste gösteriliyor."
 }

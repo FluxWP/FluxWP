@@ -6131,3 +6131,12 @@ msgid "Proxy of %d item"
 msgid_plural "Proxy of %d items"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Flux Donate needs Flux Payment for its payment ledger, accounts and receipts."
+msgstr ""
+
+msgid "Activate Flux Payment"
+msgstr ""
+
+msgid "Install Flux Payment"
+msgstr ""

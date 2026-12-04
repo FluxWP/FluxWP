@@ -1327,3 +1327,12 @@ msgstr "Bu abonelik değiştirilemez."
 
 msgid "Unknown action."
 msgstr "Bilinmeyen işlem."
+
+msgid "Flux Commerce needs Flux Payment for its payment ledger, accounts and receipts."
+msgstr "Flux Commerce için Flux Payment gerekir (ödeme defteri, hesaplar ve dekontlar orada tutulur)."
+
+msgid "Activate Flux Payment"
+msgstr "Flux Payment'ı etkinleştir"
+
+msgid "Install Flux Payment"
+msgstr "Flux Payment'ı kur"

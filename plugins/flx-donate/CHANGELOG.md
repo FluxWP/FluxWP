@@ -1,8 +1,11 @@
 # Değişiklikler
 
-## 2.66.1
+## 2.67.1
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 2.67.0
+- **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz. Havale hesapları, dekontlar ve ödeme hareketleri Payment'ta tutulur.
 
 ## 2.66.0
 - **Ödedik / aldık kayıtları Flux Payment defterine** (Ahmet): İş ortakları'nda kuruma yapılan ya da kurumdan alınan ödeme eklenince Flux Payment açıksa deftere de yazılır: ödedik = gider, aldık = gelir (kişi = kurum, bağlantı = kurum ödemesi). Para, ödemeyi giren kişinin o para birimindeki nakit kasasından geçer (API'de `account` ile başka hesap seçilebilir). Ödeme silinince hareket iptal edilir; aynı ödeme deftere iki kez yazılmaz. Flux Payment yoksa hiçbir şey değişmez, deftere yazılamazsa ödeme yine kaydedilir. Geçmiş ödemelerin deftere aktarımı bu eklentide değil, Flux Migrate'ten elle başlatılır.

@@ -12,6 +12,8 @@ Flux Migrate yalnız yönetici yetkisindedir (`manage_options`). **Aktarım**, v
 - Her aktarım tekrar çalıştırılabilir: zaten yerinde olan atlanır, ikinci kez yazılmaz.
 - Kaynak ya da hedef eklentisi sitede olmayan aktarım listelenmez.
 
+Flux Payment'a aktarımlar: Flux Chat dekontları, WooCommerce siparişleri (ve iadeleri), personelin bağışlar için bildirdiği ödemeler ve Flux Donate iş ortağı ödemeleri. Her biri Flux Payment'ın kendi fonksiyonlarıyla, ikinci çalıştırmada tekrar yazılmasını önleyen bir anahtarla yazılır.
+
 Ekran, Flux GraphQL üzerinde React ekranıdır (Flux GraphQL ve Flux Backup gerekir). Eklentiler birbirinin verisini kendiliğinden taşımaz; eklentiler arası aktarım buraya iş olarak eklenir (`docs/flx-migrate/API.md`).
 
 ## Eski adlar → FluxWP adları

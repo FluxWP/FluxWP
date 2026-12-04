@@ -3837,5 +3837,8 @@ return array(
   'Options as chips in one row, one large quantity counter under them; on proxy types the name (and optional phone) of every share shows at once.' => 'Seçenekler tek satırda çip olarak, altında büyük bir adet sayacı; vekâletli türlerde her hissenin adı (ve isteğe bağlı telefonu) hep birlikte görünür.',
   'Share owners' => 'Hisse sahipleri',
   'Subtotal' => 'Ara toplam',
+  'Flux Donate needs Flux Payment for its payment ledger, accounts and receipts.' => 'Flux Donate için Flux Payment gerekir (ödeme defteri, hesaplar ve dekontlar orada tutulur).',
+  'Activate Flux Payment' => 'Flux Payment\'ı etkinleştir',
+  'Install Flux Payment' => 'Flux Payment\'ı kur',
  ),
 );
