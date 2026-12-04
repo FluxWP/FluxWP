@@ -1,0 +1,42 @@
+fragment FlxMigrateRunFields on FlxMigrateRun {
+  id
+  job
+  title
+  dry
+  phase
+  started {
+    iso
+    timestamp
+    label
+    relative
+  }
+  finished {
+    iso
+    timestamp
+    label
+    relative
+  }
+  changed
+  skipped
+  percent
+  note
+  error
+  backupId
+  backupLabel
+  canRollback
+  rollbackProblem
+  rolledBack
+  userName
+}
+
+fragment FlxMigrateLogFields on FlxMigrateRun {
+  log {
+    at {
+      iso
+      timestamp
+      label
+    }
+    level
+    text
+  }
+}

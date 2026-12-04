@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.35.0
+- **Bağlantılar ekranı React oldu** (Ahmet): liste, bağlantı ekleme adımları (Tür → Sunucu ve hesap → QR), düzenleme formu, QR/durum ve hesap seçimi, Test, Sağlayıcı ayarları, Flux WPAPI sunucu ayarları, Cloud API kurulumu ve Sil pencereleri klasik ekranla aynı düzende. Sekme yerinde kalır, yalnız içerik değişir (sayfa yenilenmez); ekleme ve düzenlemede başta **← Bağlantılar** düğmesi; pencereler geniş. Liste PHP'den hazır gelir (GraphQL `flxMailConnections`, ön yükleme); kaydet/sil/varsayılan GraphQL (`flxMailConnectionSave`, `flxMailConnectionDelete`, `flxMailConnectionDefault`). Onay pencereleri ortak flxDialog, seçim kutuları ortak Select, anahtarlar ortak Check.
+- Eski adresler çalışır: `&edit=…`, `&wa_connect=…` (QR penceresi), `&wac_setup=…` (Cloud API kurulumu).
+- Klasik PHP formu, `admin-post` işleyicileri ve admin.js'teki bağlantı kodu kaldırıldı.
+
 ## 1.34.4
 - **Kendi numarasına yazma testi Flux Chat'e taşındı** (Ahmet): Flux Mail bağlantısındaki kutu kalktı; ayar Flux Chat Ayarlar › Bağlantılar'da hattın üzerinde.
 - Bağlantı ekleme/düzenleme ekranının başında **← Bağlantılar** düğmesi (altta Vazgeç'e inmeden dönülür).

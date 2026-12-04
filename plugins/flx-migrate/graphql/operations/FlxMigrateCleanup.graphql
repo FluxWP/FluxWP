@@ -1,0 +1,21 @@
+mutation FlxMigrateCleanup($input: FlxMigrateCleanupInput!) {
+  flxMigrateCleanup(input: $input) {
+    result {
+      deleted
+      failed
+      leftovers {
+        id
+        group
+        groupLabel
+        label
+        detail
+        checked
+      }
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

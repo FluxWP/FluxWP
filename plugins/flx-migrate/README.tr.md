@@ -2,18 +2,27 @@
 
 Eski paket adlarıyla kurulmuş bir siteyi FluxWP adlarına geçirir. Ad eşlemesi `map.json`'dadır, eklenti kodunda sabit ad yoktur.
 
-## Kullanım
+## Nasıl çalışır
 
-1. Tam yedek alın (veritabanı + `wp-content/uploads`).
-2. Yeni FluxWP eklentilerini ve temasını yükleyin, **etkinleştirmeyin**.
-3. Bu eklentiyi kurup etkinleştirin: **Araçlar › Flux Migrate**.
-4. **Tara**: hiçbir şeyi değiştirmeden her adımda kaç kayıt değişeceğini gösterir.
-5. **Aktar**: verileri taşır. Etkin eklenti listesi ve tema da yeni adlara geçer.
-6. FluxWP Panel › Ayarlar'da yeni güncelleme sunucusunun site anahtarını girin (eski sunucunun adresi ve anahtarı aktarımda silinir).
-7. Siteyi kontrol edin, sonra aynı ekrandaki **Eski kalıntılar** bölümünden eski tabloları, klasörleri, eklentileri ve ayarları seçip silin.
-8. Eski eklentileri silin, önbelleği temizleyin (LiteSpeed › Purge All), bu eklentiyi silin.
+Flux Migrate yalnız yönetici yetkisindedir (`manage_options`). **Aktarım**, veriyi bir yerden başka bir yere küçük partilerle taşıyan iştir (paylaşımlı hosting PHP'yi bir dakika civarında durdurur ve cron yoktur; açık ekran sıradaki partiyi ister). Hiçbir şey kendiliğinden çalışmaz: **Araçlar › Flux Migrate**'ten elle başlatırsınız.
 
-WP-CLI: `wp flx-migrate scan` ve `wp flx-migrate run`.
+- **Tara** neyin taşınacağını sayar, hiçbir şeyi değiştirmez. Yedek alınmaz.
+- **Başlat** önce Flux Backup yedeği alır (kilitli, otomatik silinmez; veritabanı yedeği, eski ad aktarımında tam yedek), sonra veriyi taşır. Flux Backup yoksa gerçek çalıştırma başlamaz.
+- Biten çalıştırmanın günlüğü **Geçmiş**'te kalır. **Geri al**, o çalıştırmadan önce alınan yedekten veritabanını geri yükler (dosyalar geri yüklenmez; onlar için Flux Backup).
+- Her aktarım tekrar çalıştırılabilir: zaten yerinde olan atlanır, ikinci kez yazılmaz.
+- Kaynak ya da hedef eklentisi sitede olmayan aktarım listelenmez.
+
+Ekran, Flux GraphQL üzerinde React ekranıdır (Flux GraphQL ve Flux Backup gerekir). Eklentiler birbirinin verisini kendiliğinden taşımaz; eklentiler arası aktarım buraya iş olarak eklenir (`docs/flx-migrate/API.md`).
+
+## Eski adlar → FluxWP adları
+
+1. Yeni FluxWP eklentilerini ve temasını yükleyin, **etkinleştirmeyin**. Flux GraphQL, Flux Backup ve bu eklentiyi kurup etkinleştirin.
+2. **Araçlar › Flux Migrate**, *Eski adlar → FluxWP adları*: önce **Tara**, sonra **Başlat**. Etkin eklenti listesi ve tema da yeni adlara geçer.
+3. FluxWP Panel › Ayarlar'da yeni güncelleme sunucusunun site anahtarını girin (eski sunucunun adresi ve anahtarı aktarımda silinir).
+4. Siteyi kontrol edin, sonra **Kalıntılar** sekmesinden eski tabloları, klasörleri, eklentileri ve ayarları seçip silin.
+5. Eski eklentileri silin, önbelleği temizleyin (LiteSpeed › Purge All), bu eklentiyi silin.
+
+WP-CLI (otomatik yedek almaz, önce yedek alın): `wp flx-migrate scan` ve `wp flx-migrate run`.
 
 ## Neyi taşır
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Roles
  * Description:       Personel, İdareci ve Yönetici rollerini ekler (panelden yeni rol de eklenir); rollerin Görev, Sertifika, Bağış, Çağrı Merkezi, Stüdyo ve rapor erişimini tek sayfadan açıp kapatırsınız. Kişisel referans linki ve kullanıcı telefonu (WhatsApp asistanı için) burada.
- * Version:           1.9.4
+ * Version:           1.11.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -22,8 +22,8 @@ if ( defined( 'FLXR_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXR_VERSION', '1.9.4' );
-define( 'FLXR_DB_VERSION', 6 );
+define( 'FLXR_VERSION', '1.11.0' );
+define( 'FLXR_DB_VERSION', 8 );
 define( 'FLXR_FILE', __FILE__ );
 define( 'FLXR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXR_URL', plugin_dir_url( __FILE__ ) );
@@ -34,7 +34,11 @@ require_once FLXR_DIR . 'includes/services/class-flxr-roles-service.php';
 require_once FLXR_DIR . 'includes/referral.php';
 require_once FLXR_DIR . 'includes/access.php';
 require_once FLXR_DIR . 'includes/phone.php';
+require_once FLXR_DIR . 'includes/status.php';
+require_once FLXR_DIR . 'includes/account.php';
+require_once FLXR_DIR . 'includes/activity.php';
 require_once FLXR_DIR . 'includes/people.php';
+require_once FLXR_DIR . 'includes/import.php';
 require_once FLXR_DIR . 'includes/system-checks.php';
 require_once FLXR_DIR . 'includes/app.php';
 if ( is_admin() ) {

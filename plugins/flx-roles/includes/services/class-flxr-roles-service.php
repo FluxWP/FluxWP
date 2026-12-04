@@ -129,7 +129,8 @@ final class FLXR_Roles_Service {
 		$limit  = max( 0, min( $limit, self::MEMBERS_MAX - $offset ) );
 		$q      = new WP_User_Query(
 			array(
-				'role'        => $role,
+				'role'            => $role,
+				'flxr_any_status' => true,
 				'orderby'     => 'display_name',
 				'order'       => 'ASC',
 				'number'      => max( 1, $limit ),
@@ -155,6 +156,7 @@ final class FLXR_Roles_Service {
 		$role  = self::str( flxr_user_role( $u ) );
 		$bank  = flxr_user_bank( $u->ID );
 		$org   = flxr_user_org( $u->ID );
+		$active = flxr_user_active( $u->ID );
 		return new FLXR_Member(
 			(int) $u->ID,
 			$u->display_name,
@@ -170,13 +172,101 @@ final class FLXR_Roles_Service {
 			$org ? self::str( flxr_orgs()[ $org ] ?? '' ) : '',
 			$bank['iban'],
 			$bank['holder'],
-			user_can( $u, 'manage_options' ),
+			user_can( $u, 'manage_options' ) || in_array( 'administrator', (array) $u->roles, true ),
 			self::str( $u->user_login ),
 			self::str( $u->user_registered ),
 			'' !== $role ? $role : self::str( array_values( (array) $u->roles )[0] ?? '' ),
 			self::role_names( $u ),
 			self::delete_url( $u ),
 			get_current_user_id() === (int) $u->ID,
+			$active,
+			$active ? 0 : flxr_user_inactive_since( $u->ID ),
+			flxr_user_last_login( $u->ID ),
+			flxr_user_last_seen( $u->ID ),
+			flxr_status_blocker( $u, ! $active ),
+			self::access( $u, 'panel' ),
+			self::access( $u, 'app' ),
+			flxr_must_change_password( $u->ID ),
+			get_current_user_id() === (int) $u->ID ? __( 'Change your own access and password on your profile.', 'flx-roles' ) : flxr_access_blocker( $u ),
+		);
+	}
+
+	private static function access( WP_User $u, string $which ): FLXR_Access {
+		$a = flxr_access_state( $u, $which );
+		return new FLXR_Access( $a['default'], $a['override'], $a['effective'], $a['fixed'] );
+	}
+
+	/**
+	 * Sets panel / app access of many users ('on', 'off', '' = as the role; null = unchanged).
+	 *
+	 * @param list<int> $ids User IDs (at most 500).
+	 * @return array{changed: int, skipped: list<string>}
+	 */
+	public static function set_users_access( array $ids, ?string $panel, ?string $app ): array {
+		$changed = 0;
+		$skipped = array();
+		foreach ( array_slice( array_unique( array_map( 'intval', $ids ) ), 0, 500 ) as $id ) {
+			$u = $id > 0 ? get_userdata( $id ) : false;
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			$ok = true;
+			foreach ( array( 'panel' => $panel, 'app' => $app ) as $which => $value ) {
+				if ( null === $value ) {
+					continue;
+				}
+				if ( 'panel' === $which && flxr_access_state( $u, 'panel' )['fixed'] ) {
+					continue;
+				}
+				if ( flxr_set_access( $u->ID, $which, $value ) instanceof WP_Error ) {
+					$ok = false;
+				}
+			}
+			if ( $ok ) {
+				++$changed;
+			} else {
+				$skipped[] = $u->display_name;
+			}
+		}
+		self::changed();
+		return array(
+			'changed' => $changed,
+			'skipped' => $skipped,
+		);
+	}
+
+	/**
+	 * Password help for many users: a temporary password (must be changed at the next sign-in) and/or the sign-in
+	 * details sent by WhatsApp or e-mail (with the temporary password, or a link to choose one).
+	 *
+	 * @param list<int> $ids      User IDs (at most 200).
+	 * @param string    $password Temporary password ('' = none; then $send sends a link to choose one).
+	 * @param string    $send     'whatsapp', 'email' or ''.
+	 * @return array{changed: int, skipped: list<string>}
+	 */
+	public static function users_password( array $ids, string $password, string $send ): array {
+		$changed = 0;
+		$skipped = array();
+		$send    = in_array( $send, array( 'whatsapp', 'email' ), true ) ? $send : '';
+		foreach ( array_slice( array_unique( array_map( 'intval', $ids ) ), 0, 200 ) as $id ) {
+			$u = $id > 0 ? get_userdata( $id ) : false;
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			$r = '' !== $password ? flxr_set_temp_password( $u->ID, $password ) : true;
+			if ( true === $r && '' !== $send ) {
+				$r = flxr_send_login( $u->ID, $send, $password );
+			}
+			if ( $r instanceof WP_Error ) {
+				$skipped[] = $u->display_name . ': ' . $r->get_error_message();
+			} else {
+				++$changed;
+			}
+		}
+		self::changed();
+		return array(
+			'changed' => $changed,
+			'skipped' => $skipped,
 		);
 	}
 
@@ -315,6 +405,58 @@ final class FLXR_Roles_Service {
 		);
 	}
 
+	/**
+	 * Makes many accounts active or inactive (Users screen). Yourself, the last active administrator and users the
+	 * viewer may not change are skipped.
+	 *
+	 * @param list<int> $ids    User IDs (at most 500).
+	 * @param bool      $active Active or inactive.
+	 * @return array{changed: int, skipped: list<string>}
+	 */
+	public static function set_users_active( array $ids, bool $active ): array {
+		$changed = 0;
+		$skipped = array();
+		foreach ( array_slice( array_unique( array_map( 'intval', $ids ) ), 0, 500 ) as $id ) {
+			$u = $id > 0 ? get_userdata( $id ) : false;
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			if ( flxr_user_active( $u->ID ) === $active ) {
+				continue;
+			}
+			$r = flxr_set_user_active( $u->ID, $active );
+			if ( $r instanceof WP_Error ) {
+				$skipped[] = $u->display_name;
+			} else {
+				++$changed;
+			}
+		}
+		self::changed();
+		return array(
+			'changed' => $changed,
+			'skipped' => $skipped,
+		);
+	}
+
+	/** Inactive accounts on the site (Users screen tab badge). */
+	public static function inactive_total(): int {
+		$q = new WP_User_Query(
+			array(
+				'fields'          => 'ID',
+				'number'          => 1,
+				'count_total'     => true,
+				'flxr_any_status' => true,
+				'meta_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					array(
+						'key'     => FLXR_INACTIVE_KEY,
+						'compare' => 'EXISTS',
+					),
+				),
+			)
+		);
+		return (int) $q->get_total();
+	}
+
 	/** Users changed outside this screen (WordPress profile, user-new.php, WooCommerce …): drop cached lists. */
 	public static function users_changed(): void {
 		self::changed();
@@ -327,7 +469,7 @@ final class FLXR_Roles_Service {
 	 *
 	 * @return array{items: list<FLXR_Member>, total: int}
 	 */
-	public static function people( string $search, int $org, string $role, int $offset, int $limit, bool $all = false, string $orderby = 'name', string $order = 'ASC' ): array {
+	public static function people( string $search, int $org, string $role, int $offset, int $limit, bool $all = false, string $orderby = 'name', string $order = 'ASC', string $status = '' ): array {
 		$keys  = self::role_keys();
 		$sorts = array(
 			'name'       => 'display_name',
@@ -341,6 +483,7 @@ final class FLXR_Roles_Service {
 			'number'      => max( 1, $limit ),
 			'offset'      => max( 0, $offset ),
 			'count_total' => true,
+			'flxr_any_status' => true,
 		);
 		if ( $all ) {
 			// 1.9.0 Users screen: every WordPress user; the role filter takes any WordPress role.
@@ -363,18 +506,24 @@ final class FLXR_Roles_Service {
 				'total' => 0,
 			);
 		}
+		$meta = array();
+		// 1.11.0: active / inactive accounts only.
+		if ( 'inactive' === $status || 'active' === $status ) {
+			$meta[] = array(
+				'key'     => FLXR_INACTIVE_KEY,
+				'compare' => 'inactive' === $status ? 'EXISTS' : 'NOT EXISTS',
+			);
+		}
 		$search = trim( $search );
 		if ( '' !== $search ) {
 			$digits = preg_replace( '/\D+/', '', $search );
 			$plain  = (string) preg_replace( '/\s+/', '', $search );
 			$digits = (string) $digits;
 			if ( strlen( $digits ) >= 4 && strlen( $digits ) >= strlen( $plain ) - 1 ) {
-				$args['meta_query'] = array(
-					array(
-						'key'     => FLXR_PHONE_KEY,
-						'value'   => $digits,
-						'compare' => 'LIKE',
-					),
+				$meta[] = array(
+					'key'     => FLXR_PHONE_KEY,
+					'value'   => $digits,
+					'compare' => 'LIKE',
 				);
 			} else {
 				$args['search']         = '*' . $search . '*';
@@ -382,15 +531,18 @@ final class FLXR_Roles_Service {
 			}
 		}
 		if ( $org > 0 ) {
-			$args['meta_query'][] = array(
+			$meta[] = array(
 				'key'   => 'flx_org',
 				'value' => (string) $org,
 			);
 		} elseif ( -1 === $org ) {
-			$args['meta_query'][] = array(
+			$meta[] = array(
 				'key'     => 'flx_org',
 				'compare' => 'NOT EXISTS',
 			);
+		}
+		if ( $meta ) {
+			$args['meta_query'] = $meta; // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 		$q     = new WP_User_Query( $args );
 		$items = array();
@@ -506,9 +658,16 @@ final class FLXR_Roles_Service {
 		if ( '' !== $iban && ! flxr_iban_valid( $iban ) ) {
 			return self::invalid( __( 'The IBAN is not valid; check the digits.', 'flx-roles' ), 'iban' );
 		}
+		if ( '' !== $iban && ( ! $id || flxr_user_bank( $id )['iban'] !== $iban ) ) {
+			$owner = flxr_iban_owner( $iban, $id );
+			if ( $owner instanceof WP_User ) {
+				/* translators: %s: user name */
+				return self::invalid( sprintf( __( 'This IBAN belongs to another user: %s.', 'flx-roles' ), $owner->display_name ), 'iban' );
+			}
+		}
 		if ( '' !== trim( $phone ) ) {
 			$key   = flxr_normalize_phone( $phone );
-			$owner = '' !== $key ? flxr_user_by_phone( $key ) : null;
+			$owner = '' !== $key ? flxr_user_by_phone( $key, true ) : null;
 			if ( '' === $key ) {
 				return self::invalid( __( 'The phone number is not valid.', 'flx-roles' ), 'phone' );
 			}

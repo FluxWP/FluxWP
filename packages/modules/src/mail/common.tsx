@@ -4,7 +4,7 @@ import type { Translate } from './i18n';
 export type Page = 'templates' | 'send' | 'queue' | 'logs' | 'blocklist' | 'connections' | 'settings' | 'system';
 
 /** Pages PHP prints (the page sends them hidden; the screen shows them under its header): wp-admin slug. */
-export const ISLANDS: Partial<Record<Page, string>> = { send: 'flxi-gonder', queue: 'flxi-kuyruk', blocklist: 'flxi-kara-liste', connections: 'flxi-baglantilar' };
+export const ISLANDS: Partial<Record<Page, string>> = { send: 'flxi-gonder', queue: 'flxi-kuyruk', blocklist: 'flxi-kara-liste' };
 
 export interface MailCtx {
   t: Translate;

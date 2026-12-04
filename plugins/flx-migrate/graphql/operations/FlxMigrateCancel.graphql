@@ -1,0 +1,13 @@
+mutation FlxMigrateCancel {
+  flxMigrateCancel(input: {}) {
+    run {
+      ...FlxMigrateRunFields
+      ...FlxMigrateLogFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

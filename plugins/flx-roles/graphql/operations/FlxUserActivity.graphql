@@ -1,0 +1,21 @@
+# User window › Activity (1.11.0): what the user did, newest first.
+query FlxUserActivity($userId: Int!, $first: Int = 30, $after: String) {
+  flxUserActivity(userId: $userId, first: $first, after: $after) {
+    nodes {
+      id
+      at
+      action
+      label
+      title
+      objectType
+      url
+      source
+      ip
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    totalCount
+  }
+}

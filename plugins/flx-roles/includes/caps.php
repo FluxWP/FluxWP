@@ -100,7 +100,7 @@ function flxr_add_custom_role( $name ) {
 	for ( $i = 2; get_role( $try ); $i++ ) {
 		$try = $key . '_' . $i;
 	}
-	add_role( $try, $name, array( 'read' => true ) );
+	add_role( $try, $name, array( 'read' => true, FLXR_APP_CAP => true ) );
 	$all          = (array) get_option( 'flxr_custom_roles', array() );
 	$all[ $try ]  = $name;
 	update_option( 'flxr_custom_roles', $all, false );
@@ -113,7 +113,7 @@ function flxr_delete_custom_role( $key ) {
 	if ( ! isset( $all[ $key ] ) ) {
 		return false;
 	}
-	foreach ( get_users( array( 'role' => $key ) ) as $u ) {
+	foreach ( get_users( array( 'role' => $key, 'flxr_any_status' => true ) ) as $u ) {
 		$u->remove_role( $key );
 		if ( ! $u->roles ) {
 			$u->add_role( (string) get_option( 'default_role', 'subscriber' ) );
@@ -136,7 +136,9 @@ function flxr_catalog() {
 			'label'  => __( 'General', 'flx-roles' ),
 			'active' => true,
 			'caps'   => array(
-				'read'      => array( 'label' => __( 'Can enter the admin panel', 'flx-roles' ), 'locked' => true ),
+				'read'      => array( 'label' => __( 'Can sign in (own account)', 'flx-roles' ), 'locked' => true ),
+				FLXR_PANEL_CAP => array( 'label' => __( 'Opens the WordPress panel (without it: only their own account and the app); can be changed per user', 'flx-roles' ), 'warn' => true ),
+				FLXR_APP_CAP   => array( 'label' => __( 'Uses the FluxWP app; can be changed per user', 'flx-roles' ) ),
 				FLXR_CAP_REF => array( 'label' => __( 'Can be a referrer (gets a personal referral link, can be chosen as referrer on certificates and donations)', 'flx-roles' ) ),
 			),
 		),
@@ -217,7 +219,7 @@ function flxr_catalog() {
 
 /** Kurulumda verilen varsayılan yetkiler. Yönetici: katalogdaki her yetki; panelden eklenen rol: yalnız panele girer. */
 function flxr_default_caps( $role ) {
-	$staff = array( 'read', FLXR_CAP_REF, 'flxg_use', 'flxs_use', 'flxs_own_ref', 'flxb_view_own', 'flxb_donors_own', 'flxb_create_ref', 'flxb_ref_notify', 'flxc_staff_tools', 'flx_reports_receive' );
+	$staff = array( 'read', FLXR_APP_CAP, FLXR_CAP_REF, 'flxg_use', 'flxs_use', 'flxs_own_ref', 'flxb_view_own', 'flxb_donors_own', 'flxb_create_ref', 'flxb_ref_notify', 'flxc_staff_tools', 'flx_reports_receive' );
 	if ( FLXR_ROLE_ADMIN === $role ) {
 		$all = array();
 		foreach ( flxr_catalog() as $g ) {
@@ -226,7 +228,7 @@ function flxr_default_caps( $role ) {
 		return array_values( array_unique( $all ) );
 	}
 	if ( FLXR_ROLE_MANAGER === $role ) {
-		return array_merge( $staff, array( 'flxs_dashboard', 'flxb_dashboard', 'flx_reports_view', 'flx_reports_manage' ) );
+		return array_merge( $staff, array( FLXR_PANEL_CAP, 'flxs_dashboard', 'flxb_dashboard', 'flx_reports_view', 'flx_reports_manage' ) );
 	}
 	if ( FLXR_ROLE_LEAD === $role ) {
 		return array_merge( $staff, array( 'flxb_track', 'flxb_dashboard', 'flxc_staff_org_data', 'flx_reports_view' ) );
@@ -240,7 +242,7 @@ function flxr_default_caps( $role ) {
 	if ( FLXR_ROLE_STAFF === $role ) {
 		return $staff;
 	}
-	return array( 'read' );
+	return array( 'read', FLXR_APP_CAP );
 }
 
 /**
@@ -319,11 +321,31 @@ function flxr_install() {
 			}
 		}
 	}
+	// 1.11.0: app and panel access are permissions. Every FluxWP role keeps the app; the panel stays with the
+	// Director, the Manager and roles added from the panel. Staff, Activity Lead, Accounting and Business Partner
+	// use their own account and the app (Ahmet); an administrator can turn the panel on per role or per user.
+	if ( $prev && $prev < 8 ) {
+		$builtin = array_keys( flxr_builtin_roles() );
+		foreach ( array_keys( flxr_roles() ) as $rk ) {
+			$role = get_role( $rk );
+			if ( ! $role ) {
+				continue;
+			}
+			$role->add_cap( FLXR_APP_CAP );
+			if ( in_array( $rk, array( FLXR_ROLE_ADMIN, FLXR_ROLE_MANAGER ), true ) || ! in_array( $rk, $builtin, true ) ) {
+				$role->add_cap( FLXR_PANEL_CAP );
+			}
+		}
+	}
 	$admin = get_role( 'administrator' );
 	if ( $admin && ! $admin->has_cap( FLXR_CAP_REF ) ) {
 		$admin->add_cap( FLXR_CAP_REF );
 	}
 	flxr_sync_gorev();
+	// 1.11.0: user activity log table.
+	if ( function_exists( 'flxr_activity_install' ) ) {
+		flxr_activity_install();
+	}
 	update_option( 'flxr_db_version', FLXR_DB_VERSION, false );
 	if ( false === get_option( 'flxr_settings', false ) ) {
 		add_option( 'flxr_settings', flxr_default_settings(), '', false );

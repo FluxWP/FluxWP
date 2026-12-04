@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.19.2
+- Başlangıç (pano) ekranı ortak sayfa genişliğinin dışında: sabit en fazla genişlik ve ortalama yok, pencerenin tamamını kullanır (widget'lar 4 sütuna kadar açılır). Diğer ekranlar aynı kalır (Ahmet).
+
+## 1.19.1
+- Daralmış sol menü artık açık menünün aynısı, yalnız dar: gruplar, kartlar, kutucuklar ve simgeler açıkken nasıl duruyorsa öyle kalır, yazılar ve grup başlıkları gizlenir, kutucuklar kısalır (önceden daralınca menü başka bir düzene geçiyor, gruplar "…" simgesine iniyordu). Daralmış menü 64 px yerine 80 px; açık gruplarda öğelerin simgeleri görünür, alt menüler üstüne gelince yanda açılır. Üst kısım (logo, daralt düğmesi, arama) açıkken ve daralmışken aynı yükseklikte.
+- Daralmış menüde açık sayfa büyük kutu yerine simgenin çevresinde çift katmanlı halkayla gösterilir (koyu ince çizgi, dışında açık renk hale, simge vurgu renginde); hangi menüde olduğun belli. Kartlar 42 px'e inceldi, aktif öğenin menü duvarına bağlı ince bir çubuğu da var.
+- Açılıp kapanma tek akıcı hareket (240 ms): panel eski genişlikten yenisine kayar, simgeler yerinde kalır, yazılar kırpılarak kaybolur ya da belirir, sayfa içeriği aynı eğriyle kayar. Daralt düğmesi, `[` tuşu ve WordPress'in kendi düğmesi aynı hareketi kullanır.
+- Sayfa yüklenirken (ör. Çağrı Merkezi gibi tam ekran sayfaya girince menü otomatik daralırken) animasyon yok, menü doğrudan son hâliyle açılır.
+- Hareket azaltma açıksa animasyon yok; View Transitions desteklemeyen tarayıcıda yalnız genişlik yumuşar.
+
 ## 1.19.0
 - Kullanıcı düzenleme / profil ekranında kartlar düzenlenebilir (Ahmet): bütün sekmelerde (Genel, Tercihler, Adresler, Güvenlik, Personel) her kart yukarı/aşağı okla ya da geniş ekranda ⠿ tutamağından sürüklenip başka sütuna taşınır. Düzen sekme başına, bakan kişiye göre kaydedilir (user meta `flxa_profile_layout`); sekme çubuğundaki "Varsayılan düzen" düğmesi sıfırlar.
 - Varsayılan düzen dengeli: kartlar üç sütuna en kısa sütuna göre dağılır (Genel'de alttaki boş alan kalmaz; Güvenlik'te Hesap yönetimi, Uygulama parolaları, E-posta onayı yan yana). Uygulama parolaları artık gereksiz tam genişlik değil. 900 px altında sütunlar alt alta dizilir.

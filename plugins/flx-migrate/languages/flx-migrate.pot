@@ -167,21 +167,319 @@ msgid "Upload these new packages first (do not activate them):"
 msgstr ""
 
 msgid "%d row"
-msgid_plural "%d rows"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "%d legacy setting"
-msgid_plural "%d legacy settings"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "%drow"
-msgid_plural "%drow"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "%dold setting"
-msgid_plural "%dold setting"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
+
+msgid "Flux Backup is required: a backup is taken before every transfer. Install and activate it first."
+msgstr ""
+
+msgid "Flux Backup cannot take a backup right now (check its storage folder and that no restore is running)."
+msgstr ""
+
+msgid "Transfer not found."
+msgstr ""
+
+msgid "Another transfer is running. Wait for it to finish."
+msgstr ""
+
+msgid "Scan started. Nothing is changed."
+msgstr ""
+
+msgid "Transfer started. Taking a backup first."
+msgstr ""
+
+msgid "Before transfer: %s"
+msgstr ""
+
+msgid "The run history cannot be written (uploads folder is not writable)."
+msgstr ""
+
+msgid "The backup disappeared. Nothing was changed."
+msgstr ""
+
+msgid "The backup failed, so nothing was changed: %s"
+msgstr ""
+
+msgid "Backup taken. Moving the data."
+msgstr ""
+
+msgid "Scan finished: %1$d to change, %2$d already in place."
+msgstr ""
+
+msgid "Finished: %1$d moved, %2$d already in place."
+msgstr ""
+
+msgid "No transfer is running."
+msgstr ""
+
+msgid "A restore cannot be cancelled here. Follow it in Flux Backup."
+msgstr ""
+
+msgid "Cancelled. Data moved so far stays; run it again to continue."
+msgstr ""
+
+msgid "This run took no backup."
+msgstr ""
+
+msgid "Already rolled back."
+msgstr ""
+
+msgid "The run is still moving."
+msgstr ""
+
+msgid "Flux Backup is not active."
+msgstr ""
+
+msgid "The backup of this run no longer exists."
+msgstr ""
+
+msgid "Run not found."
+msgstr ""
+
+msgid "Rolling back: the database is restored from the backup taken before this run."
+msgstr ""
+
+msgid "The rollback failed: %s"
+msgstr ""
+
+msgid "Rolled back. The database is as it was before this run."
+msgstr ""
+
+msgid "Transfers"
+msgstr ""
+
+msgid "You are not allowed to do this."
+msgstr ""
+
+msgid "This screen needs Flux GraphQL. Install and activate it, then reload. WP-CLI works without it: wp flx-migrate scan | run."
+msgstr ""
+
+msgid "JavaScript is required for this screen."
+msgstr ""
+
+msgid "Old names → FluxWP names"
+msgstr ""
+
+msgid "Moves data saved under the old package names (settings, tables, meta, content, theme, upload folders) to the FluxWP names. Run it once, after the new plugins are uploaded (not activated)."
+msgstr ""
+
+msgid "Site"
+msgstr ""
+
+msgid "Upload the new package first (do not activate it): %1$s → %2$s"
+msgstr ""
+
+msgid "Finish the old-name transfer first."
+msgstr ""
+
+msgid "Where a transfer run is."
+msgstr ""
+
+msgid "Importance of a log line."
+msgstr ""
+
+msgid "Backup taken before a real run."
+msgstr ""
+
+msgid "A line of the run log."
+msgstr ""
+
+msgid "Importance."
+msgstr ""
+
+msgid "What happened."
+msgstr ""
+
+msgid "When it happened."
+msgstr ""
+
+msgid "One run of a transfer: a scan (changes nothing) or a real run (backup first)."
+msgstr ""
+
+msgid "Run ID."
+msgstr ""
+
+msgid "ID of the transfer."
+msgstr ""
+
+msgid "Name of the transfer."
+msgstr ""
+
+msgid "A scan: nothing is changed."
+msgstr ""
+
+msgid "Where the run is."
+msgstr ""
+
+msgid "Records moved (a scan: records that would move)."
+msgstr ""
+
+msgid "Records that were already in place."
+msgstr ""
+
+msgid "Progress, 0-100. 0 while unknown."
+msgstr ""
+
+msgid "What the run is doing now; empty when unknown."
+msgstr ""
+
+msgid "Why the run failed; empty otherwise."
+msgstr ""
+
+msgid "Flux Backup backup taken before the run; empty for a scan."
+msgstr ""
+
+msgid "Name of that backup."
+msgstr ""
+
+msgid "The database can be restored from the backup of this run."
+msgstr ""
+
+msgid "Why it cannot be rolled back; empty when it can or when the run was rolled back."
+msgstr ""
+
+msgid "The run was rolled back."
+msgstr ""
+
+msgid "Who started the run."
+msgstr ""
+
+msgid "The run log, oldest first (the last 300 lines)."
+msgstr ""
+
+msgid "When the run was started."
+msgstr ""
+
+msgid "When the run ended; empty while it runs."
+msgstr ""
+
+msgid "A transfer an administrator can start. Transfers whose source or target package is not on the site are not listed."
+msgstr ""
+
+msgid "Transfer ID."
+msgstr ""
+
+msgid "Name."
+msgstr ""
+
+msgid "What it moves and from where to where."
+msgstr ""
+
+msgid "Package or area it belongs to."
+msgstr ""
+
+msgid "Why a real run cannot start yet; a scan still can. Empty = ready."
+msgstr ""
+
+msgid "Records waiting to be moved; empty when it cannot be counted cheaply (run a scan)."
+msgstr ""
+
+msgid "The newest finished run, a scan or a real one."
+msgstr ""
+
+msgid "The newest finished real run."
+msgstr ""
+
+msgid "The Transfers screen: the available transfers, the running run and what Flux Backup can do."
+msgstr ""
+
+msgid "Available transfers."
+msgstr ""
+
+msgid "The run that is still moving; empty when none."
+msgstr ""
+
+msgid "Why no backup can be taken (real runs are blocked); empty when it can."
+msgstr ""
+
+msgid "Old-name leftovers that can be deleted."
+msgstr ""
+
+msgid "When the old-name transfer finished; empty before."
+msgstr ""
+
+msgid "Something left under an old name after the old-name transfer."
+msgstr ""
+
+msgid "Leftover ID (kind:name)."
+msgstr ""
+
+msgid "table, backup, upload, plugin, theme or options."
+msgstr ""
+
+msgid "Group name in the user's language."
+msgstr ""
+
+msgid "Size or contents."
+msgstr ""
+
+msgid "Selected by default."
+msgstr ""
+
+msgid "Result of deleting leftovers."
+msgstr ""
+
+msgid "Items deleted."
+msgstr ""
+
+msgid "Items that could not be deleted."
+msgstr ""
+
+msgid "What is left now."
+msgstr ""
+
+msgid "The Transfers screen: available transfers with their last run, the running run and the backup state."
+msgstr ""
+
+msgid "The run history, newest first. Bounded: the last 40 runs are kept."
+msgstr ""
+
+msgid "One run; empty when the ID is unknown."
+msgstr ""
+
+msgid "What is left under the old names. Empty until the old-name transfer has finished. Bounded by the tables, folders and plugins of the old names."
+msgstr ""
+
+msgid "Starts a scan (dry) or a real run. A real run takes a Flux Backup backup first (locked, never deleted automatically); call flxMigrateStep to keep it moving. Conflict (errors) while another run is going."
+msgstr ""
+
+msgid "Only scan: count what would move, change nothing, take no backup. Default: false."
+msgstr ""
+
+msgid "The run that was started."
+msgstr ""
+
+msgid "Advances the running run by one batch (the backup of a real run first). Cheap when nothing runs: the run is then empty."
+msgstr ""
+
+msgid "The run after the batch; empty when nothing runs."
+msgstr ""
+
+msgid "Stops the running run. What was moved so far stays; run it again to continue."
+msgstr ""
+
+msgid "The cancelled run."
+msgstr ""
+
+msgid "Restores the database from the backup taken before a run (Flux Backup restore). Follow it with flxMigrateStep. Files are not restored; do that in Flux Backup."
+msgstr ""
+
+msgid "The run, now in the rollback phase."
+msgstr ""
+
+msgid "Permanently deletes the chosen leftovers of the old names. Cannot be undone."
+msgstr ""
+
+msgid "Leftover IDs (flxMigrateLeftovers.id)."
+msgstr ""
+
+msgid "What was deleted and what is left."
+msgstr ""
