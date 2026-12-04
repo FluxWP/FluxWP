@@ -1,14 +1,17 @@
 // The one "Add user" / "Edit user" window (1.9.0): Users screen rows, its "Add user" button and WordPress's
 // user-new.php (redirected here) all open it. Name, username (new users), e-mail, WhatsApp, any WordPress role the
 // viewer may give, and for FluxWP roles the organization and own IBAN. A new user can get WordPress's
-// "set your password" e-mail. Saves through flxRolePersonSave.
+// "set your password" e-mail. Saves through flxRolePersonSave. 1.10.0: the read-only view shows the account status
+// (Make inactive / Make active, last sign-in) and an Activity tab.
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRoleOrgCreate, FlxRolePersonSave, FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
 import type { FlxUserRowFragment } from '@fluxwp/graphql/types';
-import { Check, Modal, PhoneField, Select, readPhone, type SelectOption } from '@fluxwp/ui';
+import { useTranslation } from 'react-i18next';
+import { Check, Modal, PhoneField, Select, Tabs, readPhone, type SelectOption } from '@fluxwp/ui';
 import type { Translate } from './i18n';
+import { UserActivity, UserStatusLine } from './UserStatus';
 
 export type UserRow = FlxUserRowFragment;
 export type RoleChoice = { key: string; label: string; count: number; flux: boolean; assignable: boolean };
@@ -34,7 +37,9 @@ export function UserForm(p: FormProps) {
   return <UserEdit {...p} onCancel={p.user ? () => setEditing(false) : p.onClose} />;
 }
 
-function UserView({ t, user, roles, onClose, onEdit }: FormProps & { user: UserRow; onEdit: () => void }) {
+function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { user: UserRow; onEdit: () => void }) {
+  const { i18n } = useTranslation();
+  const [tab, setTab] = useState<'info' | 'activity'>('info');
   const role = roles.find((r) => r.key === user.wpRole);
   const dash = <span className="flxr-muted">—</span>;
   const staff = !!role?.flux || !!user.org || !!user.iban;
@@ -48,14 +53,30 @@ function UserView({ t, user, roles, onClose, onEdit }: FormProps & { user: UserR
   return (
     <Modal title={user.name} onClose={onClose} wide>
       <div className="flxr-pform">
-        <dl className="flxr-pview">
-          {rows.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <UserStatusLine t={t} lang={i18n.language} user={user} onNotice={onNotice} onDone={onClose} />
+        <Tabs<'info' | 'activity'>
+          size="seg"
+          label={t('User')}
+          current={tab}
+          onChange={setTab}
+          items={[
+            { id: 'info', label: t('Details') },
+            { id: 'activity', label: t('Activity') },
+          ]}
+          className="flxr-utabs"
+        />
+        {tab === 'activity' ? (
+          <UserActivity t={t} lang={i18n.language} userId={user.databaseId} />
+        ) : (
+          <dl className="flxr-pview">
+            {rows.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <div className="flxr-modal-actions">
           <a className="flxr-btn flxr-pprofile" href={user.editUrl}>
             {t('Profile')}

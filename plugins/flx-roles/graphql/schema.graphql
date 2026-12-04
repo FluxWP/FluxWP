@@ -114,6 +114,10 @@ type FlxRoleHomeChoice {
 
 """A person in a role."""
 type FlxRoleMember {
+  """
+  Account active; an inactive account keeps its data but has no access at all.
+  """
+  active: Boolean!
   """WordPress administrator; the role is not set here."""
   admin: Boolean!
   """User ID."""
@@ -134,10 +138,18 @@ type FlxRoleMember {
   iban: String
   """Account holder of the own IBAN."""
   ibanHolder: String
+  """
+  When the account was made inactive (ISO 8601, UTC); empty when active.
+  """
+  inactiveSince: String
   """The signed-in user."""
   isSelf: Boolean!
+  """Last sign-in (ISO 8601, UTC); empty when none was recorded."""
+  lastLogin: String
   """Last name."""
   lastName: String!
+  """Last time the user used the site or the app (ISO 8601, UTC)."""
+  lastSeen: String
   """Username."""
   login: String!
   """Display name."""
@@ -156,6 +168,8 @@ type FlxRoleMember {
   roleLabel: String
   """Names of every WordPress role the user has."""
   roleNames: [String!]!
+  """Why you can&#039;t change this account&#039;s status; empty when you can."""
+  statusBlock: String
   """
   Main WordPress role key: the FluxWP role, else the first role; empty without one.
   """
@@ -396,6 +410,50 @@ input FlxRolesSaveRoleInput {
   key: String!
 }
 
+"""One thing a user did (sign-in, content changed, user added …)."""
+type FlxUserActivity {
+  """Action key (login, post_updated, user_deactivated …)."""
+  action: String!
+  """When (ISO 8601, UTC)."""
+  at: String!
+  """Row ID."""
+  id: Int!
+  """IP address of the request."""
+  ip: String
+  """What was done, in your language."""
+  label: String!
+  """Record ID."""
+  objectId: Int
+  """Kind of record: post, user, donation, contact, event …"""
+  objectType: String
+  """Where it came from: web, app, api, whatsapp, cli, cron."""
+  source: String!
+  """What it was done to (content title, user name, record number)."""
+  title: String
+  """Where the record opens; empty when it no longer exists."""
+  url: String
+}
+
+"""A page of a user&#039;s activity, newest first."""
+type FlxUserActivityConnection {
+  """Records with their cursors."""
+  edges: [FlxUserActivityEdge!]!
+  """Records of this page."""
+  nodes: [FlxUserActivity!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxUserActivity in a list, with its cursor."""
+type FlxUserActivityEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxUserActivity!
+}
+
 """A WordPress role in the Users screen."""
 type FlxUserRole {
   """The signed-in user may give this role."""
@@ -408,6 +466,34 @@ type FlxUserRole {
   key: String!
   """Role name in the user&#039;s language."""
   label: String!
+}
+
+"""Input for the flxUsersSetActive mutation."""
+input FlxUsersSetActiveInput {
+  """true = active, false = inactive."""
+  active: Boolean!
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """User IDs (at most 500)."""
+  ids: [Int!]!
+}
+
+"""The payload for the flxUsersSetActive mutation."""
+type FlxUsersSetActivePayload {
+  """Number of users changed."""
+  changed: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Names of the users left as they were."""
+  skipped: [String!]!
 }
 
 """Input for the flxUsersSetRole mutation."""
@@ -503,6 +589,13 @@ extend type RootMutation {
     input: FlxRolesSaveInput!
   ): FlxRolesSavePayload
   """
+  Makes users active or inactive (Users screen). Inactive: every session ends and nothing can be used; data stays. Yourself and the last active administrator are skipped.
+  """
+  flxUsersSetActive(
+    """Input for the flxUsersSetActive mutation"""
+    input: FlxUsersSetActiveInput!
+  ): FlxUsersSetActivePayload
+  """
   Gives many users one role (Users screen). Administrators and yourself are skipped.
   """
   flxUsersSetRole(
@@ -542,8 +635,19 @@ extend type RootQuery {
   flxRoles: [FlxRole!]!
   """Settings and links of the Roles and access page."""
   flxRolesConfig: FlxRolesConfig!
+  """What a user did, newest first (Users screen › Activity)."""
+  flxUserActivity(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """User ID."""
+    userId: Int!
+  ): FlxUserActivityConnection!
   """Number of users on the site."""
   flxUserCount: Int!
+  """Number of inactive accounts on the site."""
+  flxUserInactiveCount: Int!
   """Every WordPress role with its user count; FluxWP roles first."""
   flxUserRoles: [FlxUserRole!]!
   """
@@ -564,5 +668,7 @@ extend type RootQuery {
     role: String
     """Name, e-mail, username or part of the WhatsApp number."""
     search: String
+    """active or inactive accounts only; empty = both."""
+    status: String
   ): FlxRoleMemberConnection!
 }

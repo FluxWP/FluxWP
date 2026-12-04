@@ -38,7 +38,7 @@ function flxr_set_user_phone( $user_id, $raw ) {
 	if ( '' === $d ) {
 		return new WP_Error( 'flxr_phone', __( 'Invalid phone number. Write it with the country code or as 05xx.', 'flx-roles' ) );
 	}
-	$other = flxr_user_by_phone( $d );
+	$other = flxr_user_by_phone( $d, true );
 	if ( $other && (int) $other->ID !== $user_id ) {
 		return new WP_Error(
 			'flxr_phone_taken',
@@ -84,7 +84,7 @@ function flxr_person_sync( $user_id, $phone ) {
  * Numaradan kullanıcı (WP_User|null). Yalnız kayıtlı tam numara eşitse.
  * Filtre `flx_user_by_phone` başka kullanıcı döndürse de kayıtlı numarası bu tam numaraysa kabul edilir.
  */
-function flxr_user_by_phone( $raw ) {
+function flxr_user_by_phone( $raw, $any_status = false ) {
 	$key  = flxr_phone_key( $raw );
 	$user = null;
 	if ( '' !== $key ) {
@@ -105,7 +105,11 @@ function flxr_user_by_phone( $raw ) {
 	if ( '' === $key || ! $user instanceof WP_User ) {
 		return null;
 	}
-	return flxr_normalize_phone( flxr_user_phone( $user->ID ) ) === $key ? $user : null;
+	if ( flxr_normalize_phone( flxr_user_phone( $user->ID ) ) !== $key ) {
+		return null;
+	}
+	// 1.10.0: an inactive account's number is nobody's (the WhatsApp assistant treats it like a customer).
+	return $any_status || ! function_exists( 'flxr_user_active' ) || flxr_user_active( $user->ID ) ? $user : null;
 }
 
 /**

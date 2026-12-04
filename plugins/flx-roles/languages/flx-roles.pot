@@ -22,6 +22,123 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+msgid "Signed in"
+msgstr ""
+
+msgid "Failed sign-in attempt"
+msgstr ""
+
+msgid "Sign-in refused: account inactive"
+msgstr ""
+
+msgid "Signed out"
+msgstr ""
+
+msgid "Reset the password"
+msgstr ""
+
+msgid "Added content"
+msgstr ""
+
+msgid "Changed content"
+msgstr ""
+
+msgid "Published content"
+msgstr ""
+
+msgid "Moved content to the trash"
+msgstr ""
+
+msgid "Deleted content"
+msgstr ""
+
+msgid "Added a user"
+msgstr ""
+
+msgid "Changed a user"
+msgstr ""
+
+msgid "Deleted a user"
+msgstr ""
+
+msgid "Changed a user's role"
+msgstr ""
+
+msgid "Made a user inactive"
+msgstr ""
+
+msgid "Made a user active"
+msgstr ""
+
+msgid "Turned on a plugin"
+msgstr ""
+
+msgid "Turned off a plugin"
+msgstr ""
+
+msgid "Changed the theme"
+msgstr ""
+
+msgid "Changed a donation"
+msgstr ""
+
+msgid "Saved a donation type"
+msgstr ""
+
+msgid "Added a contact"
+msgstr ""
+
+msgid "Changed a contact"
+msgstr ""
+
+msgid "Deleted a contact"
+msgstr ""
+
+msgid "Saved an event"
+msgstr ""
+
+msgid "Deleted an event"
+msgstr ""
+
+msgid "Reported a payment on WhatsApp"
+msgstr ""
+
+msgid "Activity"
+msgstr ""
+
+msgid "Account status and activity"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+msgid "since %s"
+msgstr ""
+
+msgid "An inactive account keeps its data but cannot sign in or use anything: open sessions end, app and API access stop, and the WhatsApp assistant treats the number like a customer."
+msgstr ""
+
+msgid "Last sign-in"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "Last seen"
+msgstr ""
+
+msgid "Recent activity"
+msgstr ""
+
+msgid "Nothing recorded yet."
+msgstr ""
+
 msgid "Roles"
 msgstr ""
 
@@ -215,6 +332,24 @@ msgid "Donations from visitors who come through this link show you as the referr
 msgstr ""
 
 msgid "To share another page, add %s to the end of its address."
+msgstr ""
+
+msgid "You can't make your own account inactive."
+msgstr ""
+
+msgid "You are not allowed to change this user."
+msgstr ""
+
+msgid "A network administrator is changed in the network settings."
+msgstr ""
+
+msgid "The last active administrator can't be made inactive."
+msgstr ""
+
+msgid "User not found."
+msgstr ""
+
+msgid "This account is inactive. Contact the site administrator."
 msgstr ""
 
 msgid "Flux Roles"
@@ -412,6 +547,21 @@ msgstr ""
 msgid "The signed-in user."
 msgstr ""
 
+msgid "Account active; an inactive account keeps its data but has no access at all."
+msgstr ""
+
+msgid "When the account was made inactive (ISO 8601, UTC); empty when active."
+msgstr ""
+
+msgid "Last sign-in (ISO 8601, UTC); empty when none was recorded."
+msgstr ""
+
+msgid "Last time the user used the site or the app (ISO 8601, UTC)."
+msgstr ""
+
+msgid "Why you can't change this account's status; empty when you can."
+msgstr ""
+
 msgid "A page of the people in a role."
 msgstr ""
 
@@ -521,6 +671,9 @@ msgid "name (default), email, login or registered."
 msgstr ""
 
 msgid "ASC (default) or DESC."
+msgstr ""
+
+msgid "active or inactive accounts only; empty = both."
 msgstr ""
 
 msgid "Every WordPress role with its user count; FluxWP roles first."
@@ -650,4 +803,52 @@ msgid "Number of users changed."
 msgstr ""
 
 msgid "Names of the users left as they were."
+msgstr ""
+
+msgid "Number of inactive accounts on the site."
+msgstr ""
+
+msgid "One thing a user did (sign-in, content changed, user added …)."
+msgstr ""
+
+msgid "Row ID."
+msgstr ""
+
+msgid "When (ISO 8601, UTC)."
+msgstr ""
+
+msgid "Action key (login, post_updated, user_deactivated …)."
+msgstr ""
+
+msgid "What was done, in your language."
+msgstr ""
+
+msgid "What it was done to (content title, user name, record number)."
+msgstr ""
+
+msgid "Kind of record: post, user, donation, contact, event …"
+msgstr ""
+
+msgid "Record ID."
+msgstr ""
+
+msgid "Where the record opens; empty when it no longer exists."
+msgstr ""
+
+msgid "Where it came from: web, app, api, whatsapp, cli, cron."
+msgstr ""
+
+msgid "IP address of the request."
+msgstr ""
+
+msgid "A page of a user's activity, newest first."
+msgstr ""
+
+msgid "What a user did, newest first (Users screen › Activity)."
+msgstr ""
+
+msgid "Makes users active or inactive (Users screen). Inactive: every session ends and nothing can be used; data stays. Yourself and the last active administrator are skipped."
+msgstr ""
+
+msgid "true = active, false = inactive."
 msgstr ""

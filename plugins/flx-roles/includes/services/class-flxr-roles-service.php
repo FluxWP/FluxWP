@@ -129,7 +129,8 @@ final class FLXR_Roles_Service {
 		$limit  = max( 0, min( $limit, self::MEMBERS_MAX - $offset ) );
 		$q      = new WP_User_Query(
 			array(
-				'role'        => $role,
+				'role'            => $role,
+				'flxr_any_status' => true,
 				'orderby'     => 'display_name',
 				'order'       => 'ASC',
 				'number'      => max( 1, $limit ),
@@ -155,6 +156,7 @@ final class FLXR_Roles_Service {
 		$role  = self::str( flxr_user_role( $u ) );
 		$bank  = flxr_user_bank( $u->ID );
 		$org   = flxr_user_org( $u->ID );
+		$active = flxr_user_active( $u->ID );
 		return new FLXR_Member(
 			(int) $u->ID,
 			$u->display_name,
@@ -170,13 +172,18 @@ final class FLXR_Roles_Service {
 			$org ? self::str( flxr_orgs()[ $org ] ?? '' ) : '',
 			$bank['iban'],
 			$bank['holder'],
-			user_can( $u, 'manage_options' ),
+			user_can( $u, 'manage_options' ) || in_array( 'administrator', (array) $u->roles, true ),
 			self::str( $u->user_login ),
 			self::str( $u->user_registered ),
 			'' !== $role ? $role : self::str( array_values( (array) $u->roles )[0] ?? '' ),
 			self::role_names( $u ),
 			self::delete_url( $u ),
 			get_current_user_id() === (int) $u->ID,
+			$active,
+			$active ? 0 : flxr_user_inactive_since( $u->ID ),
+			flxr_user_last_login( $u->ID ),
+			flxr_user_last_seen( $u->ID ),
+			flxr_status_blocker( $u, ! $active ),
 		);
 	}
 
@@ -315,6 +322,58 @@ final class FLXR_Roles_Service {
 		);
 	}
 
+	/**
+	 * Makes many accounts active or inactive (Users screen). Yourself, the last active administrator and users the
+	 * viewer may not change are skipped.
+	 *
+	 * @param list<int> $ids    User IDs (at most 500).
+	 * @param bool      $active Active or inactive.
+	 * @return array{changed: int, skipped: list<string>}
+	 */
+	public static function set_users_active( array $ids, bool $active ): array {
+		$changed = 0;
+		$skipped = array();
+		foreach ( array_slice( array_unique( array_map( 'intval', $ids ) ), 0, 500 ) as $id ) {
+			$u = $id > 0 ? get_userdata( $id ) : false;
+			if ( ! $u instanceof WP_User ) {
+				continue;
+			}
+			if ( flxr_user_active( $u->ID ) === $active ) {
+				continue;
+			}
+			$r = flxr_set_user_active( $u->ID, $active );
+			if ( $r instanceof WP_Error ) {
+				$skipped[] = $u->display_name;
+			} else {
+				++$changed;
+			}
+		}
+		self::changed();
+		return array(
+			'changed' => $changed,
+			'skipped' => $skipped,
+		);
+	}
+
+	/** Inactive accounts on the site (Users screen tab badge). */
+	public static function inactive_total(): int {
+		$q = new WP_User_Query(
+			array(
+				'fields'          => 'ID',
+				'number'          => 1,
+				'count_total'     => true,
+				'flxr_any_status' => true,
+				'meta_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					array(
+						'key'     => FLXR_INACTIVE_KEY,
+						'compare' => 'EXISTS',
+					),
+				),
+			)
+		);
+		return (int) $q->get_total();
+	}
+
 	/** Users changed outside this screen (WordPress profile, user-new.php, WooCommerce …): drop cached lists. */
 	public static function users_changed(): void {
 		self::changed();
@@ -327,7 +386,7 @@ final class FLXR_Roles_Service {
 	 *
 	 * @return array{items: list<FLXR_Member>, total: int}
 	 */
-	public static function people( string $search, int $org, string $role, int $offset, int $limit, bool $all = false, string $orderby = 'name', string $order = 'ASC' ): array {
+	public static function people( string $search, int $org, string $role, int $offset, int $limit, bool $all = false, string $orderby = 'name', string $order = 'ASC', string $status = '' ): array {
 		$keys  = self::role_keys();
 		$sorts = array(
 			'name'       => 'display_name',
@@ -341,7 +400,20 @@ final class FLXR_Roles_Service {
 			'number'      => max( 1, $limit ),
 			'offset'      => max( 0, $offset ),
 			'count_total' => true,
+			'flxr_any_status' => true,
 		);
+		// 1.10.0: active / inactive accounts only.
+		if ( 'inactive' === $status ) {
+			$args['meta_query'][] = array(
+				'key'     => FLXR_INACTIVE_KEY,
+				'compare' => 'EXISTS',
+			);
+		} elseif ( 'active' === $status ) {
+			$args['meta_query'][] = array(
+				'key'     => FLXR_INACTIVE_KEY,
+				'compare' => 'NOT EXISTS',
+			);
+		}
 		if ( $all ) {
 			// 1.9.0 Users screen: every WordPress user; the role filter takes any WordPress role.
 			if ( '' !== $role ) {
@@ -369,12 +441,10 @@ final class FLXR_Roles_Service {
 			$plain  = (string) preg_replace( '/\s+/', '', $search );
 			$digits = (string) $digits;
 			if ( strlen( $digits ) >= 4 && strlen( $digits ) >= strlen( $plain ) - 1 ) {
-				$args['meta_query'] = array(
-					array(
-						'key'     => FLXR_PHONE_KEY,
-						'value'   => $digits,
-						'compare' => 'LIKE',
-					),
+				$args['meta_query'][] = array(
+					'key'     => FLXR_PHONE_KEY,
+					'value'   => $digits,
+					'compare' => 'LIKE',
 				);
 			} else {
 				$args['search']         = '*' . $search . '*';
@@ -508,7 +578,7 @@ final class FLXR_Roles_Service {
 		}
 		if ( '' !== trim( $phone ) ) {
 			$key   = flxr_normalize_phone( $phone );
-			$owner = '' !== $key ? flxr_user_by_phone( $key ) : null;
+			$owner = '' !== $key ? flxr_user_by_phone( $key, true ) : null;
 			if ( '' === $key ) {
 				return self::invalid( __( 'The phone number is not valid.', 'flx-roles' ), 'phone' );
 			}

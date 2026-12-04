@@ -75,4 +75,9 @@ fragment FlxUserRow on FlxRoleMember {
   roleNames
   deleteUrl
   isSelf
+  active
+  inactiveSince
+  lastLogin
+  lastSeen
+  statusBlock
 }

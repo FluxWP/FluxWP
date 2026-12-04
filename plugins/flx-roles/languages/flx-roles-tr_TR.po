@@ -22,6 +22,123 @@ msgstr "Başlangıç (panel ana sayfası)"
 msgid "Profile"
 msgstr "Profil"
 
+msgid "Signed in"
+msgstr "Giriş yaptı"
+
+msgid "Failed sign-in attempt"
+msgstr "Başarısız giriş denemesi"
+
+msgid "Sign-in refused: account inactive"
+msgstr "Giriş reddedildi: hesap pasif"
+
+msgid "Signed out"
+msgstr "Çıkış yaptı"
+
+msgid "Reset the password"
+msgstr "Parolasını sıfırladı"
+
+msgid "Added content"
+msgstr "İçerik ekledi"
+
+msgid "Changed content"
+msgstr "İçerik değiştirdi"
+
+msgid "Published content"
+msgstr "İçerik yayımladı"
+
+msgid "Moved content to the trash"
+msgstr "İçeriği çöpe taşıdı"
+
+msgid "Deleted content"
+msgstr "İçerik sildi"
+
+msgid "Added a user"
+msgstr "Kullanıcı ekledi"
+
+msgid "Changed a user"
+msgstr "Kullanıcı değiştirdi"
+
+msgid "Deleted a user"
+msgstr "Kullanıcı sildi"
+
+msgid "Changed a user's role"
+msgstr "Kullanıcının rolünü değiştirdi"
+
+msgid "Made a user inactive"
+msgstr "Kullanıcıyı pasif yaptı"
+
+msgid "Made a user active"
+msgstr "Kullanıcıyı aktif yaptı"
+
+msgid "Turned on a plugin"
+msgstr "Eklenti açtı"
+
+msgid "Turned off a plugin"
+msgstr "Eklenti kapattı"
+
+msgid "Changed the theme"
+msgstr "Temayı değiştirdi"
+
+msgid "Changed a donation"
+msgstr "Bağış değiştirdi"
+
+msgid "Saved a donation type"
+msgstr "Bağış türü kaydetti"
+
+msgid "Added a contact"
+msgstr "Kişi ekledi"
+
+msgid "Changed a contact"
+msgstr "Kişi değiştirdi"
+
+msgid "Deleted a contact"
+msgstr "Kişi sildi"
+
+msgid "Saved an event"
+msgstr "Etkinlik kaydetti"
+
+msgid "Deleted an event"
+msgstr "Etkinlik sildi"
+
+msgid "Reported a payment on WhatsApp"
+msgstr "WhatsApp'tan ödeme bildirdi"
+
+msgid "Activity"
+msgstr "Etkinlik"
+
+msgid "Account status and activity"
+msgstr "Hesap durumu ve etkinlik"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Active"
+msgstr "Aktif"
+
+msgid "Inactive"
+msgstr "Pasif"
+
+msgid "since %s"
+msgstr "%s tarihinden beri"
+
+msgid "An inactive account keeps its data but cannot sign in or use anything: open sessions end, app and API access stop, and the WhatsApp assistant treats the number like a customer."
+msgstr "Pasif hesabın verisi silinmez ama hiçbir şeye erişemez: açık oturumlar kapanır, uygulama ve API erişimi durur, WhatsApp asistanı numarayı müşteri gibi görür."
+
+msgid "Last sign-in"
+msgstr "Son giriş"
+
+msgid "Never"
+msgstr "Hiç"
+
+msgid "Last seen"
+msgstr "Son görülme"
+
+msgid "Recent activity"
+msgstr "Son etkinlikler"
+
+msgid "Nothing recorded yet."
+msgstr "Henüz kayıt yok."
+
 msgid "Roles"
 msgstr "Roller"
 
@@ -216,6 +333,24 @@ msgstr "Bu linkle siteye gelenlerin bağışlarında referans olarak siz görün
 
 msgid "To share another page, add %s to the end of its address."
 msgstr "Başka bir sayfayı paylaşacaksanız adresin sonuna %s ekleyin."
+
+msgid "You can't make your own account inactive."
+msgstr "Kendi hesabınızı pasif yapamazsınız."
+
+msgid "You are not allowed to change this user."
+msgstr "Bu kullanıcıyı değiştirme yetkiniz yok."
+
+msgid "A network administrator is changed in the network settings."
+msgstr "Ağ yöneticisi ağ ayarlarından değiştirilir."
+
+msgid "The last active administrator can't be made inactive."
+msgstr "Son aktif yönetici pasif yapılamaz."
+
+msgid "User not found."
+msgstr "Kullanıcı bulunamadı."
+
+msgid "This account is inactive. Contact the site administrator."
+msgstr "Bu hesap pasif. Site yöneticisiyle görüşün."
 
 msgid "Flux Roles"
 msgstr "Flux Roles"
@@ -412,6 +547,21 @@ msgstr "Kullanıcıyı silen WordPress sayfası (içeriğine ne olacağını sor
 msgid "The signed-in user."
 msgstr "Giriş yapmış kullanıcı."
 
+msgid "Account active; an inactive account keeps its data but has no access at all."
+msgstr "Hesap aktif mi; pasif hesabın verisi durur ama hiçbir erişimi olmaz."
+
+msgid "When the account was made inactive (ISO 8601, UTC); empty when active."
+msgstr "Hesabın pasif yapıldığı zaman (ISO 8601, UTC); aktifse boş."
+
+msgid "Last sign-in (ISO 8601, UTC); empty when none was recorded."
+msgstr "Son giriş (ISO 8601, UTC); kayıt yoksa boş."
+
+msgid "Last time the user used the site or the app (ISO 8601, UTC)."
+msgstr "Kullanıcının siteyi ya da uygulamayı son kullandığı zaman (ISO 8601, UTC)."
+
+msgid "Why you can't change this account's status; empty when you can."
+msgstr "Bu hesabın durumunu neden değiştiremediğiniz; değiştirebiliyorsanız boş."
+
 msgid "A page of the people in a role."
 msgstr "Roldeki kişilerin bir sayfası."
 
@@ -522,6 +672,9 @@ msgstr "name (varsayılan), email, login ya da registered."
 
 msgid "ASC (default) or DESC."
 msgstr "ASC (varsayılan) ya da DESC."
+
+msgid "active or inactive accounts only; empty = both."
+msgstr "Yalnız aktif (active) ya da pasif (inactive) hesaplar; boş = ikisi."
 
 msgid "Every WordPress role with its user count; FluxWP roles first."
 msgstr "Tüm WordPress rolleri ve kullanıcı sayıları; önce FluxWP rolleri."
@@ -651,3 +804,51 @@ msgstr "Değişen kullanıcı sayısı."
 
 msgid "Names of the users left as they were."
 msgstr "Değişmeden kalan kullanıcıların adları."
+
+msgid "Number of inactive accounts on the site."
+msgstr "Sitedeki pasif hesap sayısı."
+
+msgid "One thing a user did (sign-in, content changed, user added …)."
+msgstr "Kullanıcının yaptığı bir işlem (giriş, içerik değişikliği, kullanıcı ekleme …)."
+
+msgid "Row ID."
+msgstr "Kayıt kimliği."
+
+msgid "When (ISO 8601, UTC)."
+msgstr "Ne zaman (ISO 8601, UTC)."
+
+msgid "Action key (login, post_updated, user_deactivated …)."
+msgstr "İşlem anahtarı (login, post_updated, user_deactivated …)."
+
+msgid "What was done, in your language."
+msgstr "Yapılan işlem, sizin dilinizde."
+
+msgid "What it was done to (content title, user name, record number)."
+msgstr "Neye yapıldığı (içerik başlığı, kullanıcı adı, kayıt numarası)."
+
+msgid "Kind of record: post, user, donation, contact, event …"
+msgstr "Kayıt türü: post, user, donation, contact, event …"
+
+msgid "Record ID."
+msgstr "Kayıt numarası."
+
+msgid "Where the record opens; empty when it no longer exists."
+msgstr "Kaydın açıldığı adres; kayıt artık yoksa boş."
+
+msgid "Where it came from: web, app, api, whatsapp, cli, cron."
+msgstr "Nereden geldiği: web, app, api, whatsapp, cli, cron."
+
+msgid "IP address of the request."
+msgstr "İsteğin IP adresi."
+
+msgid "A page of a user's activity, newest first."
+msgstr "Kullanıcı etkinliklerinden bir sayfa, en yeni önce."
+
+msgid "What a user did, newest first (Users screen › Activity)."
+msgstr "Kullanıcının yaptıkları, en yeni önce (Kullanıcılar › Etkinlik)."
+
+msgid "Makes users active or inactive (Users screen). Inactive: every session ends and nothing can be used; data stays. Yourself and the last active administrator are skipped."
+msgstr "Kullanıcıları aktif ya da pasif yapar (Kullanıcılar ekranı). Pasif: tüm oturumlar kapanır, hiçbir şey kullanılamaz; veri kalır. Kendiniz ve son aktif yönetici atlanır."
+
+msgid "true = active, false = inactive."
+msgstr "true = aktif, false = pasif."

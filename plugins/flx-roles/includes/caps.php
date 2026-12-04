@@ -113,7 +113,7 @@ function flxr_delete_custom_role( $key ) {
 	if ( ! isset( $all[ $key ] ) ) {
 		return false;
 	}
-	foreach ( get_users( array( 'role' => $key ) ) as $u ) {
+	foreach ( get_users( array( 'role' => $key, 'flxr_any_status' => true ) ) as $u ) {
 		$u->remove_role( $key );
 		if ( ! $u->roles ) {
 			$u->add_role( (string) get_option( 'default_role', 'subscriber' ) );
@@ -324,6 +324,10 @@ function flxr_install() {
 		$admin->add_cap( FLXR_CAP_REF );
 	}
 	flxr_sync_gorev();
+	// 1.10.0: user activity log table.
+	if ( function_exists( 'flxr_activity_install' ) ) {
+		flxr_activity_install();
+	}
 	update_option( 'flxr_db_version', FLXR_DB_VERSION, false );
 	if ( false === get_option( 'flxr_settings', false ) ) {
 		add_option( 'flxr_settings', flxr_default_settings(), '', false );
