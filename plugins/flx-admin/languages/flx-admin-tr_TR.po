@@ -694,6 +694,18 @@ msgstr "Kaydet"
 msgid "Automatic"
 msgstr "Otomatik"
 
+msgid "Drag to move"
+msgstr "Sürükleyip taşı"
+
+msgid "Card: %s"
+msgstr "Kart: %s"
+
+msgid "Default layout"
+msgstr "Varsayılan düzen"
+
+msgid "The layout could not be saved."
+msgstr "Düzen kaydedilemedi."
+
 msgid "Admin dashboard"
 msgstr "Yönetim paneli"
 

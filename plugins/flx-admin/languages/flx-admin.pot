@@ -694,6 +694,18 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+msgid "Drag to move"
+msgstr ""
+
+msgid "Card: %s"
+msgstr ""
+
+msgid "Default layout"
+msgstr ""
+
+msgid "The layout could not be saved."
+msgstr ""
+
 msgid "Admin dashboard"
 msgstr ""
 

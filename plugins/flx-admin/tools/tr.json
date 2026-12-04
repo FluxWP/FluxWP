@@ -393,5 +393,10 @@
  "Full width": "Tam genişlik",
  "Largest width of the main panel of all FluxWP screens. The panel stays centered; on smaller windows the side space shrinks first, then the panel.": "Tüm FluxWP ekranlarının ana panelinin en fazla genişliği. Panel ortada durur; pencere küçüldükçe önce iki yandaki boşluk, sonra panel daralır.",
  "Largest width of the main panel of every FluxWP screen; the panel stays centered.": "Tüm FluxWP ekranlarının ana panelinin en fazla genişliği; panel ortada durur.",
- "Largest width of the main panel of every FluxWP screen.": "Tüm FluxWP ekranlarının ana panelinin en fazla genişliği."
+ "Largest width of the main panel of every FluxWP screen.": "Tüm FluxWP ekranlarının ana panelinin en fazla genişliği.",
+ "Drag to move": "Sürükleyip taşı",
+ "Move up": "Yukarı taşı",
+ "Move down": "Aşağı taşı",
+ "Card: %s": "Kart: %s",
+ "The layout could not be saved.": "Düzen kaydedilemedi."
 }
