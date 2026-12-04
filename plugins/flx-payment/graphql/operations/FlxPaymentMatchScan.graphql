@@ -1,0 +1,3 @@
+mutation FlxPaymentMatchScan($input: FlxPaymentMatchScanInput!) {
+  flxPaymentMatchScan(input: $input) { message count errors { code message field } }
+}

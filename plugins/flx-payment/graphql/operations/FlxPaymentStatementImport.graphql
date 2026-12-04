@@ -1,0 +1,7 @@
+mutation FlxPaymentStatementImport($input: FlxPaymentStatementImportInput!) {
+  flxPaymentStatementImport(input: $input) {
+    applied bank bankLabel account accountName created same failed
+    rows { row date amountLabel party partyIban bankRef description status statusLabel message moveId }
+    errors { code message field }
+  }
+}

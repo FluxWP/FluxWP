@@ -1,0 +1,2485 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: Flux POS Entegrator\n"
+"Language: en_US\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "POS hesapları"
+msgstr "POS accounts"
+
+msgid "Bütün ödemeler tek yerde: hesaplar, kasalar ve sanal POS"
+msgstr "Every payment in one place: accounts, cash and virtual POS"
+
+msgid "Ödemeler"
+msgstr "Payments"
+
+msgid "Hesaplar"
+msgstr "Accounts"
+
+msgid "Bunu yapmaya yetkiniz yok."
+msgstr "You are not allowed to do this."
+
+msgid "Tutar sıfırdan büyük olmalı."
+msgstr "The amount must be greater than zero."
+
+msgid "Bu para birimi için POS hesabı yok."
+msgstr "No POS account for this currency."
+
+msgid "Bu hesap kart bilgisi istiyor."
+msgstr "This account needs card details."
+
+msgid "Ödeme kaydı açılamadı."
+msgstr "The payment record could not be created."
+
+msgid "İşlem bulunamadı."
+msgstr "Transaction not found."
+
+msgid "Kayıtlı kart bilgisi eksik."
+msgstr "Saved card details are missing."
+
+msgid "Bu sağlayıcıda kayıtlı kartla çekim yok."
+msgstr "This provider does not support charging a saved card."
+
+msgid "Sağlayıcı seçin."
+msgstr "Choose a provider."
+
+msgid "test"
+msgstr "test"
+
+msgid "POS hesabı bulunamadı."
+msgstr "POS account not found."
+
+msgid "Bu sağlayıcı için henüz sürücü yok."
+msgstr "No driver for this provider yet."
+
+msgid "Ödeme bağlantısı geçersiz ya da süresi dolmuş."
+msgstr "The payment link is invalid or has expired."
+
+msgid "Sipariş %s"
+msgstr "Order %s"
+
+msgid "Genel"
+msgstr "General"
+
+msgid "Kart bilgisinin süresi doldu; lütfen yeniden deneyin."
+msgstr "The card details have expired; please try again."
+
+msgid "Güvenli ödeme"
+msgstr "Secure payment"
+
+msgid "Ödeme formu"
+msgstr "Payment form"
+
+msgid "Vazgeç, ödeme sayfasına dön"
+msgstr "Cancel and return to checkout"
+
+msgid "Güvenli ödemeye geçiliyor…"
+msgstr "Going to the secure payment…"
+
+msgid "Devam et"
+msgstr "Continue"
+
+msgid "Bankanın çektiği tutar (%1$s) beklenenden (%2$s) farklı; kontrol edin."
+msgstr "The amount charged by the bank (%1$s) differs from the expected amount (%2$s); check it."
+
+msgid "Kartla ödendi (%1$s): %2$s, referans %3$s, %4$s."
+msgstr "Paid by card (%1$s): %2$s, reference %3$s, %4$s."
+
+msgid "%d taksit"
+msgstr "%d installments"
+
+msgid "peşin"
+msgstr "single payment"
+
+msgid "Kart ödemesi kontrol gerektiriyor (%1$s): %2$s"
+msgstr "Card payment needs a check (%1$s): %2$s"
+
+msgid "Kart ödemesi başarısız (%1$s): %2$s"
+msgstr "Card payment failed (%1$s): %2$s"
+
+msgid "Yönlendiriliyor…"
+msgstr "Redirecting…"
+
+msgid "Ödeme tamamlanamadı. Lütfen yeniden deneyin ya da başka bir kart kullanın."
+msgstr "The payment could not be completed. Please try again or use another card."
+
+msgid "Kart üzerindeki ad"
+msgstr "Name on card"
+
+msgid "Kart numarası"
+msgstr "Card number"
+
+msgid "Son kullanma (AA/YY)"
+msgstr "Expiry (MM/YY)"
+
+msgid "Güvenlik kodu (CVC)"
+msgstr "Security code (CVC)"
+
+msgid "Taksit"
+msgstr "Installments"
+
+msgid "Tek çekim"
+msgstr "Single payment"
+
+msgid "%1$s taksit × %2$s (toplam %3$s)"
+msgstr "%1$s installments × %2$s (total %3$s)"
+
+msgid "Kart bilgileriniz bankanın 3D Secure doğrulamasıyla korunur ve sitede saklanmaz."
+msgstr "Your card details are protected by your bank's 3D Secure check and are not stored on this site."
+
+msgid "Kart numarasını kontrol edin."
+msgstr "Check the card number."
+
+msgid "Son kullanma tarihini kontrol edin."
+msgstr "Check the expiry date."
+
+msgid "Güvenlik kodunu kontrol edin."
+msgstr "Check the security code."
+
+msgid "Kart üzerindeki adı yazın."
+msgstr "Enter the name on the card."
+
+msgid "Test modu: gerçek para çekilmez."
+msgstr "Test mode: no real money is charged."
+
+msgid "Kapat"
+msgstr "Close"
+
+msgid "Ödeme yarıda kalacak. Kapatılsın mı?"
+msgstr "The payment will be left unfinished. Close it?"
+
+msgid "Seçilen taksit bu kartta kullanılamıyor."
+msgstr "The selected installment is not available for this card."
+
+msgid "Taksit farkı (%d taksit)"
+msgstr "Installment fee (%d installments)"
+
+msgid "Bu siparişte başarılı bir kart ödemesi bulunamadı."
+msgstr "No successful card payment found on this order."
+
+msgid "Bu işlem iade edilemez."
+msgstr "This transaction cannot be refunded."
+
+msgid "İade tutarı ödenen tutarı aşamaz."
+msgstr "The refund amount cannot exceed the paid amount."
+
+msgid "Banka iadeyi onaylamadı."
+msgstr "The bank did not approve the refund."
+
+msgid "Kart ödemesi bankada iptal edildi (%s)."
+msgstr "The card payment was voided at the bank (%s)."
+
+msgid "Karta iade edildi: %s."
+msgstr "Refunded to the card: %s."
+
+msgid "Blok ödeme"
+msgstr "Block checkout"
+
+msgid "Ödeme bağlantısı"
+msgstr "Payment link"
+
+msgid "Sunucu doğrulaması"
+msgstr "Server check"
+
+msgid "Kayıtlı kart"
+msgstr "Saved cards"
+
+msgid "Siteden iade"
+msgstr "Refund from site"
+
+msgid "Ödeme bloğuyla yapılmış ödeme sayfasında görünür. Klasik ödeme ([woocommerce_checkout]) tüm yöntemleri gösterir."
+msgstr "Shown on a checkout page built with the Checkout block. The classic checkout ([woocommerce_checkout]) shows every method."
+
+msgid "Var olan bir siparişi sepetsiz, ödeme bağlantısından öder (çağrı merkezi, \"tekrar öde\")."
+msgstr "Pays an existing order from its payment link without a cart (call center, \"pay again\")."
+
+msgid "Sipariş \"ödendi\" olmadan önce ödeme sağlayıcıyla sunucudan doğrulanır."
+msgstr "The payment is confirmed with the provider from the server before the order is marked paid."
+
+msgid "Ödeyen taksitle ödeyebilir."
+msgstr "The payer can pay in installments."
+
+msgid "Ödeyen kartını sonraki ödeme için kaydedebilir."
+msgstr "The payer can save the card for the next payment."
+
+msgid "Siparişteki İade düğmesi iadeyi sağlayıcıya gönderir."
+msgstr "The order's Refund button sends the refund to the provider."
+
+msgid "Flux POS ekledi (eklentinin blok desteği yok)."
+msgstr "Added by Flux POS (the plugin has no block support)."
+
+msgid "Yöntem açılınca Flux POS ekler."
+msgstr "Flux POS adds it once the method is enabled."
+
+msgid "\"Diğer ödeme eklentilerini blok ödemede göster\" ayarını açın."
+msgstr "Turn on \"Show other payment plugins on the checkout block\"."
+
+msgid "Eklenti kart alanlarını yalnız klasik ödemede gösteriyor. Klasik ödeme sayfası kullanın ya da sağlayıcıdan blok desteği isteyin."
+msgstr "The plugin shows its card fields only on the classic checkout. Use the classic checkout page or ask the provider for block support."
+
+msgid "Çoğu eklenti çalışır; bir kez ödeme bağlantısıyla deneyin."
+msgstr "Most plugins work; try a payment link once."
+
+msgid "Eklentiye bağlı; sağlayıcıya sorun."
+msgstr "Depends on the plugin; ask the provider."
+
+msgid "Sağlayıcı sunuyorsa ödeme sayfasında."
+msgstr "On the payment page, if the provider offers it."
+
+msgid "İadeyi sağlayıcının panelinden yapın, sonra siparişi iade edildi olarak işaretleyin."
+msgstr "Refund in the provider's panel, then mark the order refunded."
+
+msgid "Banka dönüşü imzayla ya da sunucu sorgusuyla doğrulanır, tutar eşleşmeli."
+msgstr "The bank's return is verified by signature or a server query; the amount must match."
+
+msgid "Hesapta taksit tablosu boş."
+msgstr "The account's installment table is empty."
+
+msgid "Sağlayıcı siteden iadeyi desteklemiyor."
+msgstr "The provider does not support refunds from the site."
+
+msgid "Dekonttan sonra elle onaylanır."
+msgstr "Confirmed by hand after the receipt."
+
+msgid "Ödeme detayları"
+msgstr "Payment details"
+
+msgid "tek çekim"
+msgstr "single payment"
+
+msgid "Bu siparişte Flux POS işlemi yok."
+msgstr "No Flux POS transaction on this order."
+
+msgid "Kart"
+msgstr "Card"
+
+msgid "Durum"
+msgstr "Status"
+
+msgid "POS"
+msgstr "POS"
+
+msgid "Tutar"
+msgstr "Amount"
+
+msgid "Banka referansı"
+msgstr "Bank reference"
+
+msgid "Onay kodu"
+msgstr "Authorization code"
+
+msgid "İşlem no"
+msgstr "Transaction no"
+
+msgid "Mod"
+msgstr "Mode"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Canlı"
+msgstr "Live"
+
+msgid "Tüm işlemler"
+msgstr "All transactions"
+
+msgid "3D Pay (doğrulama ve çekim bankada)"
+msgstr "3D Pay (check and charge at the bank)"
+
+msgid "3D Model (doğrulama bankada, çekim sunucudan)"
+msgstr "3D Model (check at the bank, charge from the server)"
+
+msgid "Bankanın ödeme sayfası (3D Host)"
+msgstr "Bank's payment page (3D Host)"
+
+msgid "Kuruluşun ödeme sayfası"
+msgstr "Provider's payment page"
+
+msgid "Sayfa içinde ödeme formu (iFrame)"
+msgstr "Payment form on the page (iFrame)"
+
+msgid "Ödeme sayfasında Stripe kart alanları (Payment Element)"
+msgstr "Stripe card fields on the checkout page (Payment Element)"
+
+msgid "Cüzdan ile öde"
+msgstr "Pay with wallet"
+
+msgid "3D'siz (yalnız bankanın izin verdiği hesaplarda)"
+msgstr "Without 3D (only on accounts the bank allows)"
+
+msgid "Mağaza numarası (Client ID)"
+msgstr "Store number (Client ID)"
+
+msgid "API kullanıcı adı"
+msgstr "API user name"
+
+msgid "Banka panelinde API rolüyle açılan kullanıcı. İade, iptal ve sorgu için gerekir."
+msgstr "The user created with the API role in the bank panel. Needed for refunds, voids and queries."
+
+msgid "API kullanıcı şifresi"
+msgstr "API user password"
+
+msgid "3D Store Key"
+msgstr "3D Store Key"
+
+msgid "Üye işyeri numarası"
+msgstr "Merchant number"
+
+msgid "Terminal numarası"
+msgstr "Terminal number"
+
+msgid "Provizyon kullanıcısı"
+msgstr "Provision user"
+
+msgid "Provizyon şifresi"
+msgstr "Provision password"
+
+msgid "3D Secure anahtarı"
+msgstr "3D Secure key"
+
+msgid "İade kullanıcısı (PROVRFN)"
+msgstr "Refund user (PROVRFN)"
+
+msgid "Boşsa provizyon kullanıcısı kullanılır."
+msgstr "If empty, the provision user is used."
+
+msgid "İade kullanıcısı şifresi"
+msgstr "Refund user password"
+
+msgid "Üye işyeri numarası (MID)"
+msgstr "Merchant number (MID)"
+
+msgid "Terminal numarası (TID)"
+msgstr "Terminal number (TID)"
+
+msgid "Posnet ID"
+msgstr "Posnet ID"
+
+msgid "Şifreleme anahtarı (ENCKEY)"
+msgstr "Encryption key (ENCKEY)"
+
+msgid "Üye işyeri şifresi"
+msgstr "Merchant password"
+
+msgid "API kullanıcı kodu"
+msgstr "API user code"
+
+msgid "Mağaza kodu (ShopCode)"
+msgstr "Shop code (ShopCode)"
+
+msgid "Üye işyeri anahtarı (MerchantPass)"
+msgstr "Merchant key (MerchantPass)"
+
+msgid "Mağaza numarası (MerchantId)"
+msgstr "Store number (MerchantId)"
+
+msgid "Müşteri numarası (CustomerId)"
+msgstr "Customer number (CustomerId)"
+
+msgid "Merchant Safe ID"
+msgstr "Merchant Safe ID"
+
+msgid "Terminal Safe ID"
+msgstr "Terminal Safe ID"
+
+msgid "Gizli anahtar (Secret Key)"
+msgstr "Secret key"
+
+msgid "Üye işyeri kodu (MERCHANT)"
+msgstr "Merchant code (MERCHANT)"
+
+msgid "API kullanıcısı"
+msgstr "API user"
+
+msgid "API şifresi"
+msgstr "API password"
+
+msgid "Bayi tipi (isteğe bağlı)"
+msgstr "Dealer type (optional)"
+
+msgid "Uygulama anahtarı (App ID)"
+msgstr "App key (App ID)"
+
+msgid "Uygulama gizli anahtarı (App Secret)"
+msgstr "App secret (App Secret)"
+
+msgid "Üye işyeri anahtarı (Merchant Key)"
+msgstr "Merchant key (Merchant Key)"
+
+msgid "API anahtarı"
+msgstr "API key"
+
+msgid "Gizli anahtar"
+msgstr "Secret key"
+
+msgid "Mağaza numarası"
+msgstr "Store number"
+
+msgid "Mağaza parolası (Merchant Key)"
+msgstr "Store password (Merchant Key)"
+
+msgid "Mağaza gizli anahtarı (Merchant Salt)"
+msgstr "Store secret (Merchant Salt)"
+
+msgid "Terminal numarası (CLIENT_CODE)"
+msgstr "Terminal number (CLIENT_CODE)"
+
+msgid "Kullanıcı adı"
+msgstr "User name"
+
+msgid "Şifre"
+msgstr "Password"
+
+msgid "Anahtar (GUID)"
+msgstr "Key (GUID)"
+
+msgid "Üye işyeri (MERCHANT)"
+msgstr "Merchant (MERCHANT)"
+
+msgid "Test için TEST1234."
+msgstr "TEST1234 for testing."
+
+msgid "Üye işyeri anahtarı (MERCHANT_KEY)"
+msgstr "Merchant key (MERCHANT_KEY)"
+
+msgid "Genel anahtar (MERCHANT_PUBLIC_TOKEN, taksit oranları için)"
+msgstr "Public token (MERCHANT_PUBLIC_TOKEN, for installment rates)"
+
+msgid "Bayi kodu"
+msgstr "Dealer code"
+
+msgid "Client ID"
+msgstr "Client ID"
+
+msgid "İmza anahtarı kimliği (kid)"
+msgstr "Signing key ID (kid)"
+
+msgid "İmza anahtarı (k)"
+msgstr "Signing key (k)"
+
+msgid "Ödeme anahtarı (sx)"
+msgstr "Payment key (sx)"
+
+msgid "İptal/iade anahtarı (sx)"
+msgstr "Void/refund key (sx)"
+
+msgid "API anahtarı (test_… ya da live_…)"
+msgstr "API key (test_… or live_…)"
+
+msgid "Yayımlanabilir anahtar (pk_test_… ya da pk_live_…)"
+msgstr "Publishable key (pk_test_… or pk_live_…)"
+
+msgid "Gizli anahtar (sk_… ya da kısıtlı rk_…)"
+msgstr "Secret key (sk_… or restricted rk_…)"
+
+msgid "Webhook imza anahtarı (whsec_…)"
+msgstr "Webhook signing secret (whsec_…)"
+
+msgid "Stripe panelinde Geliştiriciler › Webhook: bildirim adresini ekleyin, payment_intent.succeeded, payment_intent.processing ve payment_intent.payment_failed olaylarını seçin."
+msgstr "In the Stripe Dashboard, Developers › Webhooks: add the notification URL and select the payment_intent.succeeded, payment_intent.processing and payment_intent.payment_failed events."
+
+msgid "Ekstre eki (isteğe bağlı, en çok 22 karakter)"
+msgstr "Statement descriptor suffix (optional, up to 22 characters)"
+
+msgid "Web sitesi sırası"
+msgstr "Website index"
+
+msgid "Bu banka 3D dönüşünden sonra kartı yeniden ister: kart, işleme bağlı şifreli olarak en çok 20 dakika saklanır ve dönüşte bir kez açılır."
+msgstr "This bank asks for the card again after the 3D return: the card is kept encrypted, tied to the transaction, for at most 20 minutes and opened once on return."
+
+msgid "Bu bankanın dönüş imzası belgelendiği gibi çalışmıyor; başarılı dönüş her seferinde bankaya sorularak doğrulanır."
+msgstr "This bank's return signature does not work as documented; every successful return is checked with the bank."
+
+msgid "\"Kuruluşun ödeme sayfası\" modeli iyzico ortak ödeme formudur; \"iyzico ile Öde\" cüzdanı da o sayfadadır."
+msgstr "The \"Provider's payment page\" model is the iyzico checkout form; the \"Pay with iyzico\" wallet is on that page too."
+
+msgid "PayTR panelinde Bildirim URL'si olarak bu hesabın bildirim adresini girin (hesap ekranında yazar). Test modu PayTR hesabının test anahtarıyla çalışır."
+msgstr "Enter this account's notification address as the Notification URL in the PayTR panel (shown on the account screen). Test mode works with the PayTR account's test key."
+
+msgid "Test için üye işyeri TEST1234 ve EsnekPOS geliştirici sayfasındaki test anahtarı."
+msgstr "For a test use merchant TEST1234 and the test key from EsnekPOS's developer page."
+
+msgid "Shopier panelinde geri dönüş adresi olarak bu hesabın bildirim adresini girin. İade Shopier panelinden yapılır."
+msgstr "Enter this account's notification address as the callback address in the Shopier panel. Refunds are made in the Shopier panel."
+
+msgid "Test ya da canlı, anahtarın önekinden anlaşılır (test_… / live_…). Türk lirası desteklenmez."
+msgstr "Test or live is taken from the key's prefix (test_… / live_…). Turkish lira is not supported."
+
+msgid "Kart alanları Stripe'ın Payment Element'idir; kart bilgisi siteye gelmez. 3D Secure, Apple Pay ve Google Pay Stripe'ta. Test ya da canlı, anahtarın önekinden anlaşılır ve hesabın test anahtarıyla aynı olmalı. \"Bağlantıyı test et\" alan adını Apple Pay için de kaydeder."
+msgstr "Card fields are Stripe's Payment Element; card details never reach the site. 3D Secure, Apple Pay and Google Pay are handled by Stripe. Test or live is read from the key prefix and must match the account's test switch. \"Test connection\" also registers the domain for Apple Pay."
+
+msgid "GiroGate yöntemi"
+msgstr "GiroGate method"
+
+msgid "Bankalar"
+msgstr "Banks"
+
+msgid "Ödeme kuruluşları"
+msgstr "Payment institutions"
+
+msgid "Cüzdanlar"
+msgstr "Wallets"
+
+msgid "Yemek ve hediye kartları"
+msgstr "Meal and gift cards"
+
+msgid "İade"
+msgstr "Refund"
+
+msgid "Kısmi iade"
+msgstr "Partial refund"
+
+msgid "İptal"
+msgstr "Void"
+
+msgid "Durum sorgusu"
+msgstr "Status query"
+
+msgid "Karta göre taksit"
+msgstr "Installments by card"
+
+msgid "Sunucu bildirimi"
+msgstr "Server notification"
+
+msgid "Önceki çekimin sonucu bekleniyor."
+msgstr "The result of the previous charge is not in yet."
+
+msgid "Sonuç gelmedi."
+msgstr "No result came back."
+
+msgid "Sipariş #%s"
+msgstr "Order #%s"
+
+msgid "Kart çekilemedi."
+msgstr "The card was not charged."
+
+msgid "Öde"
+msgstr "Pay"
+
+msgid "İşleniyor…"
+msgstr "Processing…"
+
+msgid "Ödeme formu yüklenemedi. Sayfayı yenileyin ya da başka bir yöntem seçin."
+msgstr "The payment form could not be loaded. Refresh the page or choose another method."
+
+msgid "Kart bilgileriniz Stripe'ın güvenli alanlarında işlenir ve sitede saklanmaz."
+msgstr "Your card details are processed in Stripe's secure fields and are not stored on this site."
+
+msgid "Vazgeç"
+msgstr "Cancel"
+
+msgid "Bekliyor"
+msgstr "Pending"
+
+msgid "Ödendi"
+msgstr "Paid"
+
+msgid "Başarısız"
+msgstr "Failed"
+
+msgid "İade edildi"
+msgstr "Refunded"
+
+msgid "İptal edildi"
+msgstr "Voided"
+
+msgid "Kontrol gerekli"
+msgstr "Needs a check"
+
+msgid "Etkin"
+msgstr "Enabled"
+
+msgid "Bu ödeme yöntemini göster"
+msgstr "Show this payment method"
+
+msgid "Hesaplar, anahtarlar, taksitler ve görünen ad Flux Payment panelinden yönetilir."
+msgstr "Accounts, keys, installments and the display name are managed in the Flux Payment panel."
+
+msgid "Flux Payment paneli"
+msgstr "Flux Payment panel"
+
+msgid "Bu para birimi için kart ödemesi kullanılamıyor."
+msgstr "Card payment is not available for this currency."
+
+msgid "Kart ile öde (Flux POS)"
+msgstr "Pay by card (Flux POS)"
+
+msgid "Banka veya ödeme kuruluşu üzerinden 3D Secure kartlı ödeme."
+msgstr "3D Secure card payment through a bank or payment institution."
+
+msgid "Banka / Kredi Kartı"
+msgstr "Bank / Credit card"
+
+msgid "%s (Flux POS)"
+msgstr "%s (Flux POS)"
+
+msgid "Ödeme sağlayıcının sayfasında tamamlanır."
+msgstr "Completed on the payment provider's page."
+
+msgid "Yönlendirme: banka ya da kuruluş sayfası tam ekran açılır"
+msgstr "Redirect: the bank or provider page opens full screen"
+
+msgid "Açılır pencere: ödeme sayfasından ayrılmadan, çerçeve içinde"
+msgstr "Popup: in a frame, without leaving checkout"
+
+msgid "Site içinde: sitenin üst ve alt bölümüyle, çerçeve içinde"
+msgstr "On site: in a frame, with the site's header and footer"
+
+msgid "%1$s yanıt vermedi (HTTP %2$d)."
+msgstr "%1$s did not respond (HTTP %2$d)."
+
+msgid "POS hesapları ve ayarları yedekten geri yüklendi."
+msgstr "The POS accounts and settings were restored from the backup."
+
+msgid "Flux POS artık Flux Payment'ın parçası; eski eklenti kapatıldı, POS hesapları, ayarları ve işlemleri korundu. Eski eklentiyi Eklentiler ekranından silebilirsiniz."
+msgstr "Flux POS is now part of Flux Payment; the old plugin was deactivated and its POS accounts, settings and transactions were kept. You can delete it from the Plugins screen."
+
+msgid "Bu sağlayıcıda bağlantı testi yok; test kartıyla küçük bir ödeme deneyin."
+msgstr "This provider has no connection test; try a small payment with a test card."
+
+msgid "Bağlantı başarılı, anahtarlar kabul edildi."
+msgstr "Connection works, the keys were accepted."
+
+msgid "%d hesap canlı modda etkin."
+msgid_plural "%d hesap canlı modda etkin."
+msgstr[0] "%d account is active in live mode."
+msgstr[1] "%d accounts are active in live mode."
+
+msgid "Sanal POS"
+msgstr "Virtual POS"
+
+msgid "Etkin POS hesabı yok; kartla ödeme alınmıyor."
+msgstr "No active POS account; card payments are not taken."
+
+msgid "Test modunda hesap var, gerçek para çekilmez: %s"
+msgstr "An account is in test mode, no real money is charged: %s"
+
+msgid "%s: webhook imza anahtarı yok. Ödeme dönüşü yine okunur, ama ödeyen dönmeden sayfayı kapatırsa sipariş bekler. Stripe panelinde bildirim adresini ekleyip whsec_… anahtarını girin."
+msgstr "%s: no webhook signing secret. The payment return is still read, but if the payer closes the page before returning the order stays pending. Add the notification URL in the Stripe Dashboard and enter the whsec_… secret."
+
+msgid "Resmi WooCommerce Stripe eklentisi de açık. Ödeyen iki kart yöntemi görmesin diye Flux POS › Yöntemler'de tek kart yöntemini seçin."
+msgstr "The official WooCommerce Stripe plugin is also active. Pick a single card method in Flux POS › Methods so payers do not see two card options."
+
+msgid "Site HTTPS değil; bankalar dönüş adresine kart sonucu göndermez, kart formu güvensiz olur."
+msgstr "The site is not on HTTPS; banks do not send the card result to the return address and the card form is not secure."
+
+msgid "Anahtar şifreleme"
+msgstr "Key encryption"
+
+msgid "PHP sodium ya da openssl yok; POS anahtarları şifrelenemiyor."
+msgstr "PHP sodium or openssl is missing; POS keys cannot be encrypted."
+
+msgid "Anahtarlar WordPress tuzlarıyla şifreli. wp-config.php tuzları değişirse POS anahtarlarını yeniden girin."
+msgstr "Keys are encrypted with the WordPress salts. If the wp-config.php salts change, enter the POS keys again."
+
+msgid "Denetim çalışmadı: %s"
+msgstr "The check could not run: %s"
+
+msgid "Otomatik"
+msgstr "Automatic"
+
+msgid "Hepsini göster"
+msgstr "Show all"
+
+msgid "WooCommerce etkin değil."
+msgstr "WooCommerce is not active."
+
+msgid "Kart ile öde yöntemini açmadan önce bir POS hesabı ekleyin."
+msgstr "Add a POS account before turning on the Pay by card method."
+
+msgid "Panelden iade"
+msgstr "Refund from the panel"
+
+msgid "A value with its label."
+msgstr "A value with its label."
+
+msgid "Stored value."
+msgstr "Stored value."
+
+msgid "Label in the user's language."
+msgstr "Label in the user's language."
+
+msgid "A kind of account (bank account, cash, gold or one added on the screen)."
+msgstr "A kind of account (bank account, cash, gold or one added on the screen)."
+
+msgid "Key."
+msgstr "Key."
+
+msgid "Name."
+msgstr "Name."
+
+msgid "Own unit code of every account of the kind (XAU); empty = the account picks its currency."
+msgstr "Own unit code of every account of the kind (XAU); empty = the account picks its currency."
+
+msgid "How the unit is written after an amount (gr gold)."
+msgstr "How the unit is written after an amount (gr gold)."
+
+msgid "Accounts of the kind need an IBAN."
+msgstr "Accounts of the kind need an IBAN."
+
+msgid "Switched on: new accounts can use it."
+msgstr "Switched on: new accounts can use it."
+
+msgid "Comes with the plugin (key, unit and IBAN rule stay)."
+msgstr "Comes with the plugin (key, unit and IBAN rule stay)."
+
+msgid "Accounts of this kind."
+msgstr "Accounts of this kind."
+
+msgid "A money account: bank account, cash, virtual POS, gold or another kind."
+msgstr "A money account: bank account, cash, virtual POS, gold or another kind."
+
+msgid "Account id."
+msgstr "Account id."
+
+msgid "Kind key."
+msgstr "Kind key."
+
+msgid "Kind name."
+msgstr "Kind name."
+
+msgid "Currency or unit code."
+msgstr "Currency or unit code."
+
+msgid "IBAN without spaces; empty without one."
+msgstr "IBAN without spaces; empty without one."
+
+msgid "IBAN grouped in fours."
+msgstr "IBAN grouped in fours."
+
+msgid "Bank name."
+msgstr "Bank name."
+
+msgid "Name on the account."
+msgstr "Name on the account."
+
+msgid "site, partner or user."
+msgstr "site, partner or user."
+
+msgid "Owner type, as people read it."
+msgstr "Owner type, as people read it."
+
+msgid "Partner or user id; 0 for the site."
+msgstr "Partner or user id; 0 for the site."
+
+msgid "Owner name."
+msgstr "Owner name."
+
+msgid "Opening balance as typed (dot decimals); empty for 0."
+msgstr "Opening balance as typed (dot decimals); empty for 0."
+
+msgid "Opening balance, formatted."
+msgstr "Opening balance, formatted."
+
+msgid "Opening date (Y-m-d); empty without one."
+msgstr "Opening date (Y-m-d); empty without one."
+
+msgid "Active."
+msgstr "Active."
+
+msgid "Note."
+msgstr "Note."
+
+msgid "Where the account came from (POS settings, WooCommerce, staff IBAN); empty when added here."
+msgstr "Where the account came from (POS settings, WooCommerce, staff IBAN); empty when added here."
+
+msgid "Balance: opening plus confirmed money in minus confirmed money out."
+msgstr "Balance: opening plus confirmed money in minus confirmed money out."
+
+msgid "Balance, formatted."
+msgstr "Balance, formatted."
+
+msgid "Pending moves in and out, formatted; empty without any."
+msgstr "Pending moves in and out, formatted; empty without any."
+
+msgid "The Accounts tab of the Payments screen."
+msgstr "The Accounts tab of the Payments screen."
+
+msgid "The viewer can add, edit, delete and import."
+msgstr "The viewer can add, edit, delete and import."
+
+msgid "Organizations and partners can own accounts (Flux Donate is active)."
+msgstr "Organizations and partners can own accounts (Flux Donate is active)."
+
+msgid "The viewer can manage payment methods, POS accounts and card transactions."
+msgstr "The viewer can manage payment methods, POS accounts and card transactions."
+
+msgid "Kinds a new account can have (switched on)."
+msgstr "Kinds a new account can have (switched on)."
+
+msgid "Every kind, for the Account types editor."
+msgstr "Every kind, for the Account types editor."
+
+msgid "Owner types."
+msgstr "Owner types."
+
+msgid "Currency and unit codes."
+msgstr "Currency and unit codes."
+
+msgid "Staff that can own an account."
+msgstr "Staff that can own an account."
+
+msgid "Organizations and partners that can own an account."
+msgstr "Organizations and partners that can own an account."
+
+msgid "Accounts."
+msgstr "Accounts."
+
+msgid "Categories used before, for suggestions."
+msgstr "Categories used before, for suggestions."
+
+msgid "Bank statement layouts that can be read."
+msgstr "Bank statement layouts that can be read."
+
+msgid "A file to download."
+msgstr "A file to download."
+
+msgid "File name."
+msgstr "File name."
+
+msgid "Contents, base64."
+msgstr "Contents, base64."
+
+msgid "One row of an uploaded accounts file and what happens to it."
+msgstr "One row of an uploaded accounts file and what happens to it."
+
+msgid "Row number in the file."
+msgstr "Row number in the file."
+
+msgid "new, update, same or error."
+msgstr "new, update, same or error."
+
+msgid "Account name."
+msgstr "Account name."
+
+msgid "Why it fails, or what else happens (a new organization)."
+msgstr "Why it fails, or what else happens (a new organization)."
+
+msgid "A money move: income into an account, expense out of one, or a transfer between two."
+msgstr "A money move: income into an account, expense out of one, or a transfer between two."
+
+msgid "Move id."
+msgstr "Move id."
+
+msgid "Unique reference (PAY-000123)."
+msgstr "Unique reference (PAY-000123)."
+
+msgid "in, out or transfer."
+msgstr "in, out or transfer."
+
+msgid "Kind, as people read it."
+msgstr "Kind, as people read it."
+
+msgid "pending, confirmed or void."
+msgstr "pending, confirmed or void."
+
+msgid "Status, as people read it."
+msgstr "Status, as people read it."
+
+msgid "Account the money left; 0 for income."
+msgstr "Account the money left; 0 for income."
+
+msgid "Name of that account."
+msgstr "Name of that account."
+
+msgid "Account the money entered; 0 for an expense."
+msgstr "Account the money entered; 0 for an expense."
+
+msgid "Amount (dot decimals)."
+msgstr "Amount (dot decimals)."
+
+msgid "Amount, formatted."
+msgstr "Amount, formatted."
+
+msgid "Amount that reached the other account (another currency)."
+msgstr "Amount that reached the other account (another currency)."
+
+msgid "That amount, formatted; empty when the currency is the same."
+msgstr "That amount, formatted; empty when the currency is the same."
+
+msgid "Date (Y-m-d)."
+msgstr "Date (Y-m-d)."
+
+msgid "Bank transaction number."
+msgstr "Bank transaction number."
+
+msgid "Category."
+msgstr "Category."
+
+msgid "Who paid or was paid."
+msgstr "Who paid or was paid."
+
+msgid "IBAN of the sender or receiver, grouped; empty when unknown."
+msgstr "IBAN of the sender or receiver, grouped; empty when unknown."
+
+msgid "What the move belongs to (an order); empty without one."
+msgstr "What the move belongs to (an order); empty without one."
+
+msgid "Address of that record; empty without one."
+msgstr "Address of that record; empty without one."
+
+msgid "Cash handed over to accounting."
+msgstr "Cash handed over to accounting."
+
+msgid "Written by another package (an order, a refund); only the description can change."
+msgstr "Written by another package (an order, a refund); only the description can change."
+
+msgid "Who wrote it; empty when the system did."
+msgstr "Who wrote it; empty when the system did."
+
+msgid "A page of moves, newest first."
+msgstr "A page of moves, newest first."
+
+msgid "Moves."
+msgstr "Moves."
+
+msgid "Moves that match."
+msgstr "Moves that match."
+
+msgid "This page."
+msgstr "This page."
+
+msgid "Pages."
+msgstr "Pages."
+
+msgid "The accounts of the site and the choices of the account form."
+msgstr "The accounts of the site and the choices of the account form."
+
+msgid "The accounts as an Excel file, or the empty template to fill in."
+msgstr "The accounts as an Excel file, or the empty template to fill in."
+
+msgid "true = the empty template with example rows."
+msgstr "true = the empty template with example rows."
+
+msgid "Moves, newest first. Void moves only when asked for."
+msgstr "Moves, newest first. Void moves only when asked for."
+
+msgid "Only moves of this account."
+msgstr "Only moves of this account."
+
+msgid "pending, confirmed or void; empty = all but void."
+msgstr "pending, confirmed or void; empty = all but void."
+
+msgid "Reference, bank transaction number, person, category or note."
+msgstr "Reference, bank transaction number, person, category or note."
+
+msgid "From this date (Y-m-d)."
+msgstr "From this date (Y-m-d)."
+
+msgid "Until this date (Y-m-d)."
+msgstr "Until this date (Y-m-d)."
+
+msgid "Page, from 1."
+msgstr "Page, from 1."
+
+msgid "Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once."
+msgstr "Adds a move (income, expense or transfer) or edits one. A bank transaction number can be used once."
+
+msgid "Move id; 0 or empty adds one."
+msgstr "Move id; 0 or empty adds one."
+
+msgid "Account the money leaves (expense, transfer)."
+msgstr "Account the money leaves (expense, transfer)."
+
+msgid "Account the money enters (income, transfer)."
+msgstr "Account the money enters (income, transfer)."
+
+msgid "Amount; 1.250,50 and 1250.50 both work."
+msgstr "Amount; 1.250,50 and 1250.50 both work."
+
+msgid "Amount that reaches the other account when its currency differs."
+msgstr "Amount that reaches the other account when its currency differs."
+
+msgid "Date (Y-m-d); empty = today."
+msgstr "Date (Y-m-d); empty = today."
+
+msgid "IBAN of the sender or receiver."
+msgstr "IBAN of the sender or receiver."
+
+msgid "Not confirmed yet (does not count in the balance)."
+msgstr "Not confirmed yet (does not count in the balance)."
+
+msgid "Result for the notice."
+msgstr "Result for the notice."
+
+msgid "The saved move."
+msgstr "The saved move."
+
+msgid "Its reference."
+msgstr "Its reference."
+
+msgid "Voids a move: it stays in the list but no longer counts."
+msgstr "Voids a move: it stays in the list but no longer counts."
+
+msgid "Adds an account or saves one. The IBAN must be valid and belong to no other account."
+msgstr "Adds an account or saves one. The IBAN must be valid and belong to no other account."
+
+msgid "Account id; 0 or empty adds one."
+msgstr "Account id; 0 or empty adds one."
+
+msgid "Name; empty = made from the kind, bank, currency and owner."
+msgstr "Name; empty = made from the kind, bank, currency and owner."
+
+msgid "Currency; a kind with its own unit ignores it."
+msgstr "Currency; a kind with its own unit ignores it."
+
+msgid "IBAN; spaces are fine."
+msgstr "IBAN; spaces are fine."
+
+msgid "Partner or user id."
+msgstr "Partner or user id."
+
+msgid "Opening balance."
+msgstr "Opening balance."
+
+msgid "Opening date (Y-m-d)."
+msgstr "Opening date (Y-m-d)."
+
+msgid "The saved account."
+msgstr "The saved account."
+
+msgid "Deletes an account; one with payments is switched off instead."
+msgstr "Deletes an account; one with payments is switched off instead."
+
+msgid "A kind of the Account types editor."
+msgstr "A kind of the Account types editor."
+
+msgid "Key; empty adds a new kind."
+msgstr "Key; empty adds a new kind."
+
+msgid "Own unit code (3–8 letters); empty = the account picks its currency."
+msgstr "Own unit code (3–8 letters); empty = the account picks its currency."
+
+msgid "How the unit is written after an amount."
+msgstr "How the unit is written after an amount."
+
+msgid "Switched on."
+msgstr "Switched on."
+
+msgid "Saves the account types: built-in ones change name and switch, added ones everything; one left out is removed when unused, otherwise switched off."
+msgstr "Saves the account types: built-in ones change name and switch, added ones everything; one left out is removed when unused, otherwise switched off."
+
+msgid "Every kind in order."
+msgstr "Every kind in order."
+
+msgid "Reads an accounts file (xlsx or CSV) and checks every row; with apply, writes the rows that passed."
+msgstr "Reads an accounts file (xlsx or CSV) and checks every row; with apply, writes the rows that passed."
+
+msgid "File contents, base64 (5 MB at most)."
+msgstr "File contents, base64 (5 MB at most)."
+
+msgid "File name; its extension picks the reader."
+msgstr "File name; its extension picks the reader."
+
+msgid "false = only check; true = write."
+msgstr "false = only check; true = write."
+
+msgid "The rows were written."
+msgstr "The rows were written."
+
+msgid "New accounts."
+msgstr "New accounts."
+
+msgid "Accounts that change."
+msgstr "Accounts that change."
+
+msgid "Rows without a change."
+msgstr "Rows without a change."
+
+msgid "Rows that cannot be written."
+msgstr "Rows that cannot be written."
+
+msgid "Every row."
+msgstr "Every row."
+
+msgid "A receipt (bank slip) someone sent, with where it came from and what it belongs to."
+msgstr "A receipt (bank slip) someone sent, with where it came from and what it belongs to."
+
+msgid "Receipt id."
+msgstr "Receipt id."
+
+msgid "Sender read on the receipt."
+msgstr "Sender read on the receipt."
+
+msgid "Receipt / transaction number."
+msgstr "Receipt / transaction number."
+
+msgid "Amount, formatted; empty when unread."
+msgstr "Amount, formatted; empty when unread."
+
+msgid "Date written on the receipt."
+msgstr "Date written on the receipt."
+
+msgid "Receiver read on the receipt."
+msgstr "Receiver read on the receipt."
+
+msgid "IBAN read on the receipt, grouped."
+msgstr "IBAN read on the receipt, grouped."
+
+msgid "whatsapp, site, bank, manual…"
+msgstr "whatsapp, site, bank, manual…"
+
+msgid "Source, as people read it."
+msgstr "Source, as people read it."
+
+msgid "Reference of the move it belongs to; empty without one."
+msgstr "Reference of the move it belongs to; empty without one."
+
+msgid "Order / donation it was sent for; empty without one."
+msgstr "Order / donation it was sent for; empty without one."
+
+msgid "Address of that order; empty without one."
+msgstr "Address of that order; empty without one."
+
+msgid "Other records of the same receipt (0 = sent once)."
+msgstr "Other records of the same receipt (0 = sent once)."
+
+msgid "When it was written."
+msgstr "When it was written."
+
+msgid "A page of receipts, newest first."
+msgstr "A page of receipts, newest first."
+
+msgid "Receipts."
+msgstr "Receipts."
+
+msgid "Receipts that match."
+msgstr "Receipts that match."
+
+msgid "Sources for the filter."
+msgstr "Sources for the filter."
+
+msgid "A suggestion: this payment belongs to that open record. Nothing changes until someone merges it."
+msgstr "A suggestion: this payment belongs to that open record. Nothing changes until someone merges it."
+
+msgid "Suggestion id."
+msgstr "Suggestion id."
+
+msgid "The payment (move) id."
+msgstr "The payment (move) id."
+
+msgid "Its date."
+msgstr "Its date."
+
+msgid "Its amount, formatted."
+msgstr "Its amount, formatted."
+
+msgid "Who sent it."
+msgstr "Who sent it."
+
+msgid "Account it came into."
+msgstr "Account it came into."
+
+msgid "Bank number and description."
+msgstr "Bank number and description."
+
+msgid "Kind of the record (wc_order…)."
+msgstr "Kind of the record (wc_order…)."
+
+msgid "That kind, as people read it."
+msgstr "That kind, as people read it."
+
+msgid "Record id."
+msgstr "Record id."
+
+msgid "Record, as people read it."
+msgstr "Record, as people read it."
+
+msgid "Address of the record; empty without one."
+msgstr "Address of the record; empty without one."
+
+msgid "Amount the record waits for, formatted."
+msgstr "Amount the record waits for, formatted."
+
+msgid "Name on the record."
+msgstr "Name on the record."
+
+msgid "Staff member of the record; empty without one."
+msgstr "Staff member of the record; empty without one."
+
+msgid "That user id; 0 without one."
+msgstr "That user id; 0 without one."
+
+msgid "How sure (0–100)."
+msgstr "How sure (0–100)."
+
+msgid "Why it was suggested."
+msgstr "Why it was suggested."
+
+msgid "rule or ai."
+msgstr "rule or ai."
+
+msgid "draft, asked, accepted or rejected."
+msgstr "draft, asked, accepted or rejected."
+
+msgid "Staff member who was asked; empty when nobody was."
+msgstr "Staff member who was asked; empty when nobody was."
+
+msgid "The question the staff member reads."
+msgstr "The question the staff member reads."
+
+msgid "A page of matching suggestions."
+msgstr "A page of matching suggestions."
+
+msgid "Suggestions."
+msgstr "Suggestions."
+
+msgid "Suggestions that match."
+msgstr "Suggestions that match."
+
+msgid "AI suggestions are switched on."
+msgstr "AI suggestions are switched on."
+
+msgid "Staff members who can be asked."
+msgstr "Staff members who can be asked."
+
+msgid "Receipts sent from WhatsApp, the site or written by hand, newest first."
+msgstr "Receipts sent from WhatsApp, the site or written by hand, newest first."
+
+msgid "Sender, receipt number, receiver or IBAN."
+msgstr "Sender, receipt number, receiver or IBAN."
+
+msgid "Only this source."
+msgstr "Only this source."
+
+msgid "yes = belongs to a move or order, no = not yet."
+msgstr "yes = belongs to a move or order, no = not yet."
+
+msgid "Matching suggestions. Without the ledger right only the questions asked to the viewer."
+msgstr "Matching suggestions. Without the ledger right only the questions asked to the viewer."
+
+msgid "draft, asked, accepted or rejected; empty = waiting (draft and asked)."
+msgstr "draft, asked, accepted or rejected; empty = waiting (draft and asked)."
+
+msgid "Only the questions asked to the viewer."
+msgstr "Only the questions asked to the viewer."
+
+msgid "Merges, rejects or asks a staff member about a suggestion; the staff member answers yes or no."
+msgstr "Merges, rejects or asks a staff member about a suggestion; the staff member answers yes or no."
+
+msgid "accept, reject, ask (with user), or yes / no (the answer of the staff member asked)."
+msgstr "accept, reject, ask (with user), or yes / no (the answer of the staff member asked)."
+
+msgid "Staff member to ask."
+msgstr "Staff member to ask."
+
+msgid "Bu işlem için yetkiniz yok."
+msgstr "You are not allowed to do this."
+
+msgid "One line of an uploaded bank statement and what happens to it."
+msgstr "One line of an uploaded bank statement and what happens to it."
+
+msgid "Line number in the file."
+msgstr "Line number in the file."
+
+msgid "Date (and time)."
+msgstr "Date (and time)."
+
+msgid "Amount with its sign, formatted."
+msgstr "Amount with its sign, formatted."
+
+msgid "Sender or receiver read from the description."
+msgstr "Sender or receiver read from the description."
+
+msgid "IBAN read from the description."
+msgstr "IBAN read from the description."
+
+msgid "Description as the bank wrote it."
+msgstr "Description as the bank wrote it."
+
+msgid "new, same or error."
+msgstr "new, same or error."
+
+msgid "Why the line is skipped; empty when fine."
+msgstr "Why the line is skipped; empty when fine."
+
+msgid "Move written for the line; 0 in the preview."
+msgstr "Move written for the line; 0 in the preview."
+
+msgid "Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account."
+msgstr "Reads a bank statement (xls, xlsx, CSV) and checks every line; with apply, writes the new lines as moves of the account."
+
+msgid "Account of the statement; empty = the IBAN in the file."
+msgstr "Account of the statement; empty = the IBAN in the file."
+
+msgid "Layout of the bank; empty = recognized from the file."
+msgstr "Layout of the bank; empty = recognized from the file."
+
+msgid "The lines were written."
+msgstr "The lines were written."
+
+msgid "Layout used."
+msgstr "Layout used."
+
+msgid "That layout, as people read it."
+msgstr "That layout, as people read it."
+
+msgid "Account the lines go to."
+msgstr "Account the lines go to."
+
+msgid "Its name."
+msgstr "Its name."
+
+msgid "New lines."
+msgstr "New lines."
+
+msgid "Lines already in the ledger."
+msgstr "Lines already in the ledger."
+
+msgid "Lines that cannot be written."
+msgstr "Lines that cannot be written."
+
+msgid "Every line."
+msgstr "Every line."
+
+msgid "Looks for matches now: for one payment, or for the unmatched income of the last 60 days."
+msgstr "Looks for matches now: for one payment, or for the unmatched income of the last 60 days."
+
+msgid "Only this payment (move id)."
+msgstr "Only this payment (move id)."
+
+msgid "New suggestions."
+msgstr "New suggestions."
+
+msgid "Whether a payment method can do something on this site."
+msgstr "Whether a payment method can do something on this site."
+
+msgid "Yes."
+msgstr "Yes."
+
+msgid "Yes, a FluxWP plugin does it."
+msgstr "Yes, a FluxWP plugin does it."
+
+msgid "On the provider's page."
+msgstr "On the provider's page."
+
+msgid "No."
+msgstr "No."
+
+msgid "Unknown; try it."
+msgstr "Unknown; try it."
+
+msgid "Kind of POS provider."
+msgstr "Kind of POS provider."
+
+msgid "Bank virtual POS."
+msgstr "Bank virtual POS."
+
+msgid "Payment institution."
+msgstr "Payment institution."
+
+msgid "Wallet or alternative method (a separate checkout method)."
+msgstr "Wallet or alternative method (a separate checkout method)."
+
+msgid "Meal and gift cards."
+msgstr "Meal and gift cards."
+
+msgid "Result of a transaction."
+msgstr "Result of a transaction."
+
+msgid "Started; waiting for the provider."
+msgstr "Started; waiting for the provider."
+
+msgid "Paid."
+msgstr "Paid."
+
+msgid "Failed."
+msgstr "Failed."
+
+msgid "Refunded in full."
+msgstr "Refunded in full."
+
+msgid "Refunded in part."
+msgstr "Refunded in part."
+
+msgid "Voided before end of day."
+msgstr "Voided before end of day."
+
+msgid "Paid at the provider, but the amount or order does not match; check it."
+msgstr "Paid at the provider, but the amount or order does not match; check it."
+
+msgid "Kind of transaction."
+msgstr "Kind of transaction."
+
+msgid "Payment."
+msgstr "Payment."
+
+msgid "Refund."
+msgstr "Refund."
+
+msgid "Void."
+msgstr "Void."
+
+msgid "What a payment method can do on this site."
+msgstr "What a payment method can do on this site."
+
+msgid "Capability key (blocks, no_cart, no_address, verified, installments, tokenization, refunds, monthly)."
+msgstr "Capability key (blocks, no_cart, no_address, verified, installments, tokenization, refunds, monthly)."
+
+msgid "Column label."
+msgstr "Column label."
+
+msgid "What the capability means."
+msgstr "What the capability means."
+
+msgid "Whether the method can do it."
+msgstr "Whether the method can do it."
+
+msgid "Detail; empty when none."
+msgstr "Detail; empty when none."
+
+msgid "A WooCommerce payment method of any plugin, in checkout order."
+msgstr "A WooCommerce payment method of any plugin, in checkout order."
+
+msgid "Gateway id."
+msgstr "Gateway id."
+
+msgid "Title the payer sees at checkout."
+msgstr "Title the payer sees at checkout."
+
+msgid "Name of the method in the admin."
+msgstr "Name of the method in the admin."
+
+msgid "Description the payer sees under the title (plain text)."
+msgstr "Description the payer sees under the title (plain text)."
+
+msgid "The method is on in WooCommerce."
+msgstr "The method is on in WooCommerce."
+
+msgid "Position at checkout, from 0."
+msgstr "Position at checkout, from 0."
+
+msgid "Logo addresses the method shows at checkout."
+msgstr "Logo addresses the method shows at checkout."
+
+msgid "A Flux POS method (its settings are on this screen)."
+msgstr "A Flux POS method (its settings are on this screen)."
+
+msgid "On, but hidden at checkout by the one-card rule."
+msgstr "On, but hidden at checkout by the one-card rule."
+
+msgid "The method draws its own fields (card form) at checkout."
+msgstr "The method draws its own fields (card form) at checkout."
+
+msgid "Bank transfer, cheque or cash on delivery."
+msgstr "Bank transfer, cheque or cash on delivery."
+
+msgid "Where the method's own settings are."
+msgstr "Where the method's own settings are."
+
+msgid "What the method can do on this site."
+msgstr "What the method can do on this site."
+
+msgid "Every payment method and the rules around them."
+msgstr "Every payment method and the rules around them."
+
+msgid "Methods in checkout order."
+msgstr "Methods in checkout order."
+
+msgid "The checkout page is built with the Checkout block."
+msgstr "The checkout page is built with the Checkout block."
+
+msgid "One-card rule: auto, iyzico, flxpos, a gateway id or all."
+msgstr "One-card rule: auto, iyzico, flxpos, a gateway id or all."
+
+msgid "Which plugin runs the one-card rule: donate (Flux Donate) or pos."
+msgstr "Which plugin runs the one-card rule: donate (Flux Donate) or pos."
+
+msgid "Choices of the one-card rule."
+msgstr "Choices of the one-card rule."
+
+msgid "Checkout page address."
+msgstr "Checkout page address."
+
+msgid "Store currency."
+msgstr "Store currency."
+
+msgid "A field of a provider's account form."
+msgstr "A field of a provider's account form."
+
+msgid "Field key."
+msgstr "Field key."
+
+msgid "Field label."
+msgstr "Field label."
+
+msgid "Write-only secret (stored encrypted, never returned)."
+msgstr "Write-only secret (stored encrypted, never returned)."
+
+msgid "Help text; empty when none."
+msgstr "Help text; empty when none."
+
+msgid "Value used when left empty."
+msgstr "Value used when left empty."
+
+msgid "A bank, payment institution or wallet of the catalog."
+msgstr "A bank, payment institution or wallet of the catalog."
+
+msgid "Provider id."
+msgstr "Provider id."
+
+msgid "Provider name."
+msgstr "Provider name."
+
+msgid "Kind of provider."
+msgstr "Kind of provider."
+
+msgid "Flux POS has a driver for it; otherwise it waits for documentation."
+msgstr "Flux POS has a driver for it; otherwise it waits for documentation."
+
+msgid "Payment models the provider offers."
+msgstr "Payment models the provider offers."
+
+msgid "Account fields."
+msgstr "Account fields."
+
+msgid "Supported currencies."
+msgstr "Supported currencies."
+
+msgid "Driver capabilities: refund, partial, cancel, status, installments, notify."
+msgstr "Driver capabilities: refund, partial, cancel, status, installments, notify."
+
+msgid "Notes for the merchant; empty when none."
+msgstr "Notes for the merchant; empty when none."
+
+msgid "Live endpoint addresses (value = key, label = address); an account can override them."
+msgstr "Live endpoint addresses (value = key, label = address); an account can override them."
+
+msgid "Number of published test cards."
+msgstr "Number of published test cards."
+
+msgid "A saved credential. A secret is never returned: only whether it is saved and its masked tail."
+msgstr "A saved credential. A secret is never returned: only whether it is saved and its masked tail."
+
+msgid "Field key (url_<endpoint> for an endpoint override)."
+msgstr "Field key (url_<endpoint> for an endpoint override)."
+
+msgid "Value of a plain field; always empty for a secret."
+msgstr "Value of a plain field; always empty for a secret."
+
+msgid "A value is saved."
+msgstr "A value is saved."
+
+msgid "Masked last characters of a saved secret; empty otherwise."
+msgstr "Masked last characters of a saved secret; empty otherwise."
+
+msgid "One installment option."
+msgstr "One installment option."
+
+msgid "Number of installments (2-36)."
+msgstr "Number of installments (2-36)."
+
+msgid "Extra charge in percent."
+msgstr "Extra charge in percent."
+
+msgid "A POS account: provider, keys and options."
+msgstr "A POS account: provider, keys and options."
+
+msgid "Own name; empty uses the provider name."
+msgstr "Own name; empty uses the provider name."
+
+msgid "Name shown in lists."
+msgstr "Name shown in lists."
+
+msgid "The account takes payments."
+msgstr "The account takes payments."
+
+msgid "Test mode (the provider's test service)."
+msgstr "Test mode (the provider's test service)."
+
+msgid "Payment model."
+msgstr "Payment model."
+
+msgid "Saved credentials (secrets masked)."
+msgstr "Saved credentials (secrets masked)."
+
+msgid "Chosen currencies; empty means every currency of the provider."
+msgstr "Chosen currencies; empty means every currency of the provider."
+
+msgid "Installment table; empty means single payment only."
+msgstr "Installment table; empty means single payment only."
+
+msgid "Smallest amount that offers installments."
+msgstr "Smallest amount that offers installments."
+
+msgid "Title at checkout for a wallet or a hosted page."
+msgstr "Title at checkout for a wallet or a hosted page."
+
+msgid "Display of the provider page: redirect, modal, inline; empty uses the general setting."
+msgstr "Display of the provider page: redirect, modal, inline; empty uses the general setting."
+
+msgid "Address to enter in the provider's panel for server notifications."
+msgstr "Address to enter in the provider's panel for server notifications."
+
+msgid "The card is typed on this site (otherwise on the provider's page)."
+msgstr "The card is typed on this site (otherwise on the provider's page)."
+
+msgid "General Flux POS settings."
+msgstr "General Flux POS settings."
+
+msgid "Title of the card method at checkout; empty uses the default."
+msgstr "Title of the card method at checkout; empty uses the default."
+
+msgid "Description of the card method."
+msgstr "Description of the card method."
+
+msgid "Account that takes card payments; empty uses the first fitting one."
+msgstr "Account that takes card payments; empty uses the first fitting one."
+
+msgid "Account per currency (value = currency, label = account id)."
+msgstr "Account per currency (value = currency, label = account id)."
+
+msgid "Display of the provider page: redirect, modal or inline."
+msgstr "Display of the provider page: redirect, modal or inline."
+
+msgid "Card brand logos in the card form."
+msgstr "Card brand logos in the card form."
+
+msgid "Show redirect plugins without block support on the Checkout block."
+msgstr "Show redirect plugins without block support on the Checkout block."
+
+msgid "Keep provider answers in the transaction log (never card data or keys)."
+msgstr "Keep provider answers in the transaction log (never card data or keys)."
+
+msgid "Display choices."
+msgstr "Display choices."
+
+msgid "A payment attempt, refund or void. The card is masked (first 6 and last 4 digits)."
+msgstr "A payment attempt, refund or void. The card is masked (first 6 and last 4 digits)."
+
+msgid "Transaction id."
+msgstr "Transaction id."
+
+msgid "Reference sent to the provider."
+msgstr "Reference sent to the provider."
+
+msgid "Provider reference; empty when none."
+msgstr "Provider reference; empty when none."
+
+msgid "Sale, refund or void."
+msgstr "Sale, refund or void."
+
+msgid "WooCommerce order id; 0 without an order."
+msgstr "WooCommerce order id; 0 without an order."
+
+msgid "Order number; empty without an order."
+msgstr "Order number; empty without an order."
+
+msgid "Order edit address; empty without an order."
+msgstr "Order edit address; empty without an order."
+
+msgid "Amount."
+msgstr "Amount."
+
+msgid "Refunded so far."
+msgstr "Refunded so far."
+
+msgid "Number of installments (1 = single)."
+msgstr "Number of installments (1 = single)."
+
+msgid "Masked card; empty when none."
+msgstr "Masked card; empty when none."
+
+msgid "Result."
+msgstr "Result."
+
+msgid "Provider message; empty when none."
+msgstr "Provider message; empty when none."
+
+msgid "Made in test mode."
+msgstr "Made in test mode."
+
+msgid "When it started."
+msgstr "When it started."
+
+msgid "Can be refunded from this screen."
+msgstr "Can be refunded from this screen."
+
+msgid "Result of an account connection test."
+msgstr "Result of an account connection test."
+
+msgid "The provider accepted the keys."
+msgstr "The provider accepted the keys."
+
+msgid "The provider has a connection test; otherwise try a small payment with a test card."
+msgstr "The provider has a connection test; otherwise try a small payment with a test card."
+
+msgid "What happened, in the user's language."
+msgstr "What happened, in the user's language."
+
+msgid "A page of transactions, newest first."
+msgstr "A page of transactions, newest first."
+
+msgid "Every WooCommerce payment method (any plugin) in checkout order, with its switch and what it can do here."
+msgstr "Every WooCommerce payment method (any plugin) in checkout order, with its switch and what it can do here."
+
+msgid "Catalog of banks, payment institutions and wallets Flux POS can connect to."
+msgstr "Catalog of banks, payment institutions and wallets Flux POS can connect to."
+
+msgid "Saved POS accounts. Secret keys are never returned."
+msgstr "Saved POS accounts. Secret keys are never returned."
+
+msgid "Transactions, newest first."
+msgstr "Transactions, newest first."
+
+msgid "Only this result."
+msgstr "Only this result."
+
+msgid "Only this account."
+msgstr "Only this account."
+
+msgid "Reference, order number, card or message."
+msgstr "Reference, order number, card or message."
+
+msgid "Turns one payment method on or off."
+msgstr "Turns one payment method on or off."
+
+msgid "On."
+msgstr "On."
+
+msgid "Changes the checkout order, the switches and the one-card rule of the payment methods. Fields left out stay as they are."
+msgstr "Changes the checkout order, the switches and the one-card rule of the payment methods. Fields left out stay as they are."
+
+msgid "Gateway ids in the new checkout order; ids left out keep their place after these."
+msgstr "Gateway ids in the new checkout order; ids left out keep their place after these."
+
+msgid "Switches to change."
+msgstr "Switches to change."
+
+msgid "Methods after the change."
+msgstr "Methods after the change."
+
+msgid "One account field. A secret is write-only: empty keeps the saved value."
+msgstr "One account field. A secret is write-only: empty keeps the saved value."
+
+msgid "Field key (url_<endpoint> overrides an endpoint)."
+msgstr "Field key (url_<endpoint> overrides an endpoint)."
+
+msgid "Value."
+msgstr "Value."
+
+msgid "Adds a POS account or updates one. Secret keys left empty keep the saved value; keys are stored encrypted."
+msgstr "Adds a POS account or updates one. Secret keys left empty keep the saved value; keys are stored encrypted."
+
+msgid "Account id; empty adds a new account."
+msgstr "Account id; empty adds a new account."
+
+msgid "Provider id from flxPosProviders."
+msgstr "Provider id from flxPosProviders."
+
+msgid "Own name."
+msgstr "Own name."
+
+msgid "Takes payments."
+msgstr "Takes payments."
+
+msgid "Test mode."
+msgstr "Test mode."
+
+msgid "Currencies; empty means all of the provider's."
+msgstr "Currencies; empty means all of the provider's."
+
+msgid "Installment table; replaces the saved one."
+msgstr "Installment table; replaces the saved one."
+
+msgid "redirect, modal, inline; empty uses the general setting."
+msgstr "redirect, modal, inline; empty uses the general setting."
+
+msgid "Every account after the change."
+msgstr "Every account after the change."
+
+msgid "Deletes a POS account and its encrypted keys. Its transactions stay."
+msgstr "Deletes a POS account and its encrypted keys. Its transactions stay."
+
+msgid "Asks the provider whether the saved keys work (no money moves). Providers without a test say so."
+msgstr "Asks the provider whether the saved keys work (no money moves). Providers without a test say so."
+
+msgid "Result of the test."
+msgstr "Result of the test."
+
+msgid "Account that takes card payments in one currency."
+msgstr "Account that takes card payments in one currency."
+
+msgid "Currency code."
+msgstr "Currency code."
+
+msgid "Account id; empty uses the default."
+msgstr "Account id; empty uses the default."
+
+msgid "Changes the general settings. Fields left out stay as they are."
+msgstr "Changes the general settings. Fields left out stay as they are."
+
+msgid "Title of the card method at checkout."
+msgstr "Title of the card method at checkout."
+
+msgid "Account per currency; replaces the list."
+msgstr "Account per currency; replaces the list."
+
+msgid "redirect, modal or inline."
+msgstr "redirect, modal or inline."
+
+msgid "Keep provider answers in the transaction log."
+msgstr "Keep provider answers in the transaction log."
+
+msgid "Settings after the change."
+msgstr "Settings after the change."
+
+msgid "Refunds a paid transaction at the provider (same day and full amount voids first). Leave the amount out to refund what is left."
+msgstr "Refunds a paid transaction at the provider (same day and full amount voids first). Leave the amount out to refund what is left."
+
+msgid "Amount to refund."
+msgstr "Amount to refund."
+
+msgid "The transaction after the refund."
+msgstr "The transaction after the refund."
+
+msgid "Tür"
+msgstr "Type"
+
+msgid "Ad"
+msgstr "Name"
+
+msgid "Para birimi"
+msgstr "Currency"
+
+msgid "Banka"
+msgstr "Bank"
+
+msgid "Hesap sahibi"
+msgstr "Account holder"
+
+msgid "Sahip türü"
+msgstr "Owner type"
+
+msgid "Sahip"
+msgstr "Owner"
+
+msgid "Açılış bakiyesi"
+msgstr "Opening balance"
+
+msgid "Açılış tarihi"
+msgstr "Opening date"
+
+msgid "Not"
+msgstr "Note"
+
+msgid "Banka adı"
+msgstr "Bank name"
+
+msgid "Hesaptaki ad"
+msgstr "Name on the account"
+
+msgid "Aktif"
+msgstr "Active"
+
+msgid "Bu örnek satırı değiştirin"
+msgstr "Replace this example row"
+
+msgid "personelin e-postası ya da adı"
+msgstr "e-mail or name of the staff member"
+
+msgid "Kurum"
+msgstr "Organization"
+
+msgid "Kurum adı (yoksa oluşturulur)"
+msgstr "Organization name (made when missing)"
+
+msgid "Pasif"
+msgstr "Passive"
+
+msgid "Dosyada başlığın altında satır yok."
+msgstr "The file has no rows under the header."
+
+msgid "Başlık satırı tanınmadı; şablondan başlayın."
+msgstr "The header row was not recognized; start from the template."
+
+msgid "Bilinmeyen tür \"%s\"."
+msgstr "Unknown type \"%s\"."
+
+msgid "Aynı IBAN %d. satırda da var."
+msgstr "The same IBAN is on row %d too."
+
+msgid "Bilinmeyen sahip türü \"%s\"."
+msgstr "Unknown owner type \"%s\"."
+
+msgid "\"%s\" adında birden çok kullanıcı var; e-posta adresini yazın."
+msgstr "More than one user is called \"%s\"; write the e-mail instead."
+
+msgid "\"%s\" adında kullanıcı yok; önce personeli ekleyin ya da e-postasını yazın."
+msgstr "No user \"%s\"; add the staff member first or write their e-mail."
+
+msgid "Kurumun ya da iş ortağının adını yazın."
+msgstr "Write the name of the organization or partner."
+
+msgid "Kurum ve iş ortakları için Flux Donate gerekli."
+msgstr "Organizations and partners need Flux Donate."
+
+msgid "Yeni kurum oluşturulacak: \"%s\"."
+msgstr "New organization \"%s\" will be made."
+
+msgid "Bu IBAN zaten %2$s sahibinin \"%1$s\" hesabı; bir IBAN yalnız bir hesaba ait olur."
+msgstr "This IBAN is already the account \"%1$s\" of %2$s; an IBAN belongs to one account only."
+
+msgid "Değişiklik yok."
+msgstr "No change."
+
+msgid "Kurum oluşturulamadı."
+msgstr "The organization could not be made."
+
+msgid "\"%s\" türü kapalı; Hesap türleri'nden açın."
+msgstr "The \"%s\" type is switched off; switch it on in Account types."
+
+msgid "%s IBAN'ı geçerli değil; rakamları kontrol edin."
+msgstr "The IBAN %s is not valid; check the digits."
+
+msgid "%s için IBAN yazın."
+msgstr "Enter an IBAN for %s."
+
+msgid "Bilinmeyen para birimi \"%s\"; TRY, EUR, USD, XAU (altın)… kullanın."
+msgstr "Unknown currency \"%s\"; use TRY, EUR, USD, XAU (gold)…"
+
+msgid "Banka hesabı"
+msgstr "Bank account"
+
+msgid "Nakit"
+msgstr "Cash"
+
+msgid "Altın"
+msgstr "Gold"
+
+msgid "gr altın"
+msgstr "g gold"
+
+msgid "Diğer"
+msgstr "Other"
+
+msgid "Her türün bir adı olmalı."
+msgstr "Every type needs a name."
+
+msgid "\"%s\" türünün birim kodu 3–8 harf olmalı (ör. XAG, ADET)."
+msgstr "The unit code of \"%s\" must be 3–8 letters (e.g. XAG, PCS)."
+
+msgid "Ana hesap"
+msgstr "Main account"
+
+msgid "Kurum / iş ortağı"
+msgstr "Organization or partner"
+
+msgid "Personel"
+msgstr "Staff"
+
+msgid "(silinmiş kullanıcı)"
+msgstr "(deleted user)"
+
+msgid "(silinmiş kurum)"
+msgstr "(deleted partner)"
+
+msgid "Hesap bulunamadı."
+msgstr "Account not found."
+
+msgid "Bilinmeyen hesap türü \"%s\"."
+msgstr "Unknown account type \"%s\"."
+
+msgid "Bu hesabın sahibi olan personeli seçin."
+msgstr "Choose the staff member who holds this account."
+
+msgid "Bu hesabın sahibi olan kurumu ya da iş ortağını seçin."
+msgstr "Choose the organization or partner that holds this account."
+
+msgid "%1$s IBAN'ı zaten \"%2$s\" hesabında kayıtlı."
+msgstr "The IBAN %1$s is already the account \"%2$s\"."
+
+msgid "%2$s için zaten bir %1$s nakit hesabı var."
+msgstr "%2$s already has a %1$s cash account."
+
+msgid "Hesap kaydedilemedi."
+msgstr "The account could not be saved."
+
+msgid "%d öneri hazırlandı."
+msgid_plural "%d öneri hazırlandı."
+msgstr[0] "%"
+msgstr[1] "d"
+
+msgid "Sanal POS ayarlarından"
+msgstr "From the virtual POS settings"
+
+msgid "WooCommerce havale hesaplarından"
+msgstr "From the WooCommerce bank transfer accounts"
+
+msgid "WooCommerce ödeme yönteminden"
+msgstr "From a WooCommerce payment method"
+
+msgid "Personel bilgilerinden (IBAN)"
+msgstr "From the staff details (IBAN)"
+
+msgid "Hesap türleri kaydedildi."
+msgstr "Account types saved."
+
+msgid "Hesap kaydedildi."
+msgstr "Account saved."
+
+msgid "Hesap eklendi."
+msgstr "Account added."
+
+msgid "Hesapta ödemeler olduğu için silinmedi, pasife alındı."
+msgstr "The account has payments, so it was switched off instead of deleted."
+
+msgid "Hesap silindi."
+msgstr "Account deleted."
+
+msgid "Dosya okunamadı."
+msgstr "The file could not be read."
+
+msgid "Dosya 5 MB'tan büyük."
+msgstr "The file is larger than 5 MB."
+
+msgid "Sipariş #%d"
+msgstr "Order #%d"
+
+msgid "İptal edilmiş hareket değiştirilemez."
+msgstr "A voided move cannot be changed."
+
+msgid "Hareket kaydedildi."
+msgstr "Move saved."
+
+msgid "Hareket eklendi: %s"
+msgstr "Move added: %s"
+
+msgid "Hareket iptal edildi."
+msgstr "Move voided."
+
+msgid "Ödeme kayıtla birleştirildi."
+msgstr "The payment was merged with the record."
+
+msgid "Öneri reddedildi."
+msgstr "Suggestion rejected."
+
+msgid "Personele soruldu."
+msgstr "The staff member was asked."
+
+msgid "Cevabınız kaydedildi."
+msgstr "Your answer was saved."
+
+msgid "Bilinmeyen karar."
+msgstr "Unknown decision."
+
+msgid "Yeni öneri çıkmadı."
+msgstr "No new suggestions."
+
+msgid "Taslak"
+msgstr "Draft"
+
+msgid "Personele soruldu"
+msgstr "Asked to staff"
+
+msgid "Birleştirildi"
+msgstr "Merged"
+
+msgid "Reddedildi"
+msgstr "Rejected"
+
+msgid "Sipariş"
+msgstr "Order"
+
+msgid "Bağış"
+msgstr "Donation"
+
+msgid "Tutar aynı"
+msgstr "Same amount"
+
+msgid "Tutar çok yakın"
+msgstr "Amount very close"
+
+msgid "İsim aynı"
+msgstr "Same name"
+
+msgid "İsim benziyor"
+msgstr "Similar name"
+
+msgid "Açıklamada %s geçiyor"
+msgstr "%s is in the description"
+
+msgid "Para bu kaydın personelinin IBAN'ından geldi"
+msgstr "The money came from the IBAN of this record's staff member"
+
+msgid "Tarih yakın"
+msgstr "Close date"
+
+msgid "Yapay zekâ: "
+msgstr "AI: "
+
+msgid "Öneri bulunamadı."
+msgstr "Suggestion not found."
+
+msgid "Bu ödeme zaten bir kayda bağlı ya da iptal edilmiş."
+msgstr "This payment already belongs to a record or was voided."
+
+msgid "Bu kayıt başka bir ödemeyle birleştirilmiş."
+msgstr "This record was merged with another payment."
+
+msgid "Birleştirilmiş bir öneri reddedilemez."
+msgstr "A merged suggestion cannot be rejected."
+
+msgid "Öneri ya da personel bulunamadı."
+msgstr "Suggestion or staff member not found."
+
+msgid "Bu öneri için karar verilmiş."
+msgstr "This suggestion was already decided."
+
+msgid "Ödeme eşleştirme onayı"
+msgstr "Payment matching approval"
+
+msgid "%1$s tutarındaki %2$s tarihli ödemeyi (%3$s) %4$s ile birleştiriyorum, uygun mu?"
+msgstr "I am merging the %1$s payment of %2$s (%3$s) with %4$s. Is that right?"
+
+msgid "Cevap bekleyen bir soru yok."
+msgstr "No question is waiting for an answer."
+
+msgid "Bu soru size sorulmadı."
+msgstr "This question was not asked to you."
+
+msgid "Flux Payment: %s ödemesiyle birleştirildi."
+msgstr "Flux Payment: merged with payment %s."
+
+msgid "Gelir"
+msgstr "Income"
+
+msgid "Gider"
+msgstr "Expense"
+
+msgid "Virman"
+msgstr "Transfer"
+
+msgid "Onaylı"
+msgstr "Confirmed"
+
+msgid "POS işlemi"
+msgstr "POS transaction"
+
+msgid "Kurum ödemesi"
+msgstr "Partner payment"
+
+msgid "Dekont"
+msgstr "Receipt"
+
+msgid "Ödeme defteri hazır değil."
+msgstr "The payment ledger is not ready."
+
+msgid "Hareket bulunamadı."
+msgstr "Move not found."
+
+msgid "Hareket türü gelir, gider ya da virman olmalı."
+msgstr "The move type must be income, expense or transfer."
+
+msgid "Paranın çıktığı hesabı seçin."
+msgstr "Choose the account the money leaves."
+
+msgid "Paranın girdiği hesabı seçin."
+msgstr "Choose the account the money enters."
+
+msgid "Virmanda iki ayrı hesap seçin."
+msgstr "Choose two different accounts for a transfer."
+
+msgid "\"%s\" hesabı pasif."
+msgstr "The \"%s\" account is inactive."
+
+msgid "Hesapların birimi farklı (%1$s → %2$s); karşı hesaba geçen tutarı yazın."
+msgstr "The accounts use different units (%1$s → %2$s); enter the amount that reached the other account."
+
+msgid "Banka işlem no %1$s zaten %2$s hareketinde kayıtlı."
+msgstr "Bank transaction no %1$s is already recorded on move %2$s."
+
+msgid "Muhasebeye teslim"
+msgstr "Handed to accounting"
+
+msgid "Hareket kaydedilemedi."
+msgstr "The move could not be saved."
+
+msgid "Satış"
+msgstr "Sale"
+
+msgid "Masraf"
+msgstr "Expense"
+
+msgid "Maaş"
+msgstr "Salary"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Site"
+msgstr "Website"
+
+msgid "Banka ekstresi"
+msgstr "Bank statement"
+
+msgid "Elle"
+msgstr "By hand"
+
+msgid "Çağrı Merkezi"
+msgstr "Call center"
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
+msgstr "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+
+msgid "Excel dosyası oluşturulamadı."
+msgstr "The Excel file could not be created."
+
+msgid "Yalnız .xlsx ya da .csv dosyası."
+msgstr "Only .xlsx or .csv files."
+
+msgid "Sunucuda zip eklentisi yok; dosyayı CSV olarak kaydedip onu yükleyin."
+msgstr "The server has no zip extension; save the file as CSV and upload that."
+
+msgid "Dosya açılamadı. Excel (.xlsx) ya da CSV yükleyin."
+msgstr "The file could not be opened. Upload Excel (.xlsx) or CSV."
+
+msgid "Dosyada okunacak sayfa bulunamadı."
+msgstr "No sheet to read was found in the file."
+
+msgid "Genel düzen"
+msgstr "Generic layout"
+
+msgid "Ekstre düzeni tanınmadı: başlık satırında tarih, tutar ve açıklama sütunları bulunamadı."
+msgstr "Statement layout not recognized: no date, amount and description columns found in a header row."
+
+msgid "Dosya boş."
+msgstr "The file is empty."
+
+msgid "Dosya okunamadı; Excel (.xls, .xlsx) ya da CSV olarak yeniden indirin."
+msgstr "The file could not be read; download it again as Excel (.xls, .xlsx) or CSV."
+
+msgid "Sunucuda DOM uzantısı yok."
+msgstr "The DOM extension is missing on the server."
+
+msgid "Sunucuda zip uzantısı yok; dosyayı CSV olarak yükleyin."
+msgstr "The zip extension is missing on the server; upload the file as CSV."
+
+msgid "Excel dosyası açılamadı."
+msgstr "The Excel file could not be opened."
+
+msgid "Excel dosyasında sayfa bulunamadı."
+msgstr "No sheet found in the Excel file."
+
+msgid "Yeni"
+msgstr "New"
+
+msgid "Zaten var"
+msgstr "Already there"
+
+msgid "Hatalı"
+msgstr "Error"
+
+msgid "Ekstre .xls, .xlsx ya da .csv olmalı."
+msgstr "The statement must be .xls, .xlsx or .csv."
+
+msgid "Dosyadaki IBAN (%s) hiçbir hesapta yok; önce hesabı ekleyin ya da hesabı seçin."
+msgstr "The IBAN in the file (%s) is not on any account; add the account first or choose it."
+
+msgid "Ekstrenin hangi hesaba ait olduğunu seçin."
+msgstr "Choose the account of the statement."
+
+msgid "Dosyadaki IBAN (%1$s) \"%2$s\" hesabının değil."
+msgstr "The IBAN in the file (%1$s) is not the IBAN of \"%2$s\"."
+
+msgid "Tutar sıfır."
+msgstr "The amount is zero."
+
+msgid "Satırın birimi %1$s, hesabın %2$s."
+msgstr "The line is in %1$s, the account in %2$s."
+
+msgid "Banka işlem no %s başka bir harekette."
+msgstr "Bank transaction number %s is on another move."
+
+msgid "Gelen ödemeleri açık bağış ve siparişlerle eşleştirme önerileri."
+msgstr "Suggestions matching incoming payments with open donations and orders."
+
+msgid "Yapay zekâ ile eşleştirme önerisi"
+msgstr "AI matching suggestions"
+
+msgid "Kurallar emin olamadığında yapay zekâ adaylar arasından seçer; öneri yine taslaktır, muhasebe onaylar."
+msgstr "When the rules are not sure, AI picks among the candidates; the suggestion is still a draft that accounting approves."
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Ödemeleri ve hesapları (banka, nakit, POS) bakiyeleriyle görür"
+msgstr "Sees the payments and the accounts (bank, cash, POS) with their balances"
+
+msgid "Hesap ve ödeme ekler, düzenler, Excel'den aktarır"
+msgstr "Adds, edits and imports accounts and payments"
+
+msgid "Üye işyeri bilgileri hatalı; hesap ayarlarını kontrol edin."
+msgstr "The merchant details are wrong; check the account settings."
+
+msgid "Banka dönüşünün imzası tutmadı."
+msgstr "The bank's return signature did not match."
+
+msgid "Banka dönüşü bu ödemeye ait değil."
+msgstr "The bank's return does not belong to this payment."
+
+msgid "Bankada başarılı bir satış bulunamadı."
+msgstr "No successful sale was found at the bank."
+
+msgid "Ödeme sağlayıcıda beklemede."
+msgstr "The payment is pending at the provider."
+
+msgid "Çok satırlı ödemede kısmi iade Craftgate panelinden yapılır."
+msgstr "For a payment with several lines, partial refunds are made in the Craftgate panel."
+
+msgid "Kart sahibinin adını kartta yazdığı gibi tam yazın (en az 6 harf)."
+msgstr "Please write the card holder's full name as it is on the card (at least 6 letters)."
+
+msgid "Ödeme başlatılamadı. Lütfen tekrar deneyin."
+msgstr "The payment could not be started. Please try again."
+
+msgid "Bankadaki durum: %s"
+msgstr "Status at the bank: %s"
+
+msgid "iyzico ödemeyi incelemeye aldı."
+msgstr "iyzico put the payment under review."
+
+msgid "%s provizyon yanıtı okunamadı; bankadan kontrol edin."
+msgstr "The %s provision response could not be read; check with the bank."
+
+msgid "Ödeme tamamlanmadı (%s)."
+msgstr "The payment was not completed (%s)."
+
+msgid "Ödeme yöntemi sonucu sonradan bildirecek."
+msgstr "The payment method will report the result later."
+
+msgid "İşlem bankada iptal edilmiş."
+msgstr "The transaction was voided at the bank."
+
+msgid "Ödeme tamamlanmadı."
+msgstr "The payment was not completed."
+
+msgid "Papara yalnız tam iade yapar."
+msgstr "Papara refunds only the full amount."
+
+msgid "Kart 3D Secure doğrulamasına uygun değil."
+msgstr "The card is not eligible for 3D Secure."
+
+msgid "Ödeme süresi doldu; lütfen kart bilgilerini yeniden girin."
+msgstr "The payment time ran out; please enter the card details again."
+
+msgid "Sonuç PayTR bildirimiyle gelecek."
+msgstr "The result will come with the PayTR notification."
+
+msgid "%s yanıt vermedi."
+msgstr "%s did not respond."
+
+msgid "Banka 3D doğrulamasını tamamlamadı."
+msgstr "The bank did not complete the 3D check."
+
+msgid "Sonuç Shopier bildirimiyle gelecek."
+msgstr "The result will come with the Shopier notification."
+
+msgid "Stripe anahtarları eksik: yayımlanabilir anahtar ve gizli anahtar gerekir."
+msgstr "Stripe keys are missing: a publishable key and a secret key are required."
+
+msgid "Stripe anahtarlarından biri test, biri canlı. İkisi aynı modda olmalı."
+msgstr "One Stripe key is test and the other is live. Both must be in the same mode."
+
+msgid "Hesap test modunda ama Stripe anahtarları canlı. Test anahtarlarını (sk_test_… / pk_test_…) girin ya da test modunu kapatın."
+msgstr "The account is in test mode but the Stripe keys are live. Enter test keys (sk_test_… / pk_test_…) or turn test mode off."
+
+msgid "Hesap canlı modda ama Stripe anahtarları test anahtarı. Canlı anahtarları girin ya da test modunu açın."
+msgstr "The account is live but the Stripe keys are test keys. Enter live keys or turn test mode on."
+
+msgid "Kart numarası geçerli değil."
+msgstr "The card number is not valid."
+
+msgid "Kart numarası hatalı."
+msgstr "The card number is incorrect."
+
+msgid "Kart numarası eksik."
+msgstr "The card number is incomplete."
+
+msgid "Son kullanma ayı geçersiz."
+msgstr "The expiry month is invalid."
+
+msgid "Son kullanma yılı geçersiz."
+msgstr "The expiry year is invalid."
+
+msgid "Son kullanma yılı geçmişte."
+msgstr "The expiry year is in the past."
+
+msgid "Son kullanma tarihi eksik."
+msgstr "The expiry date is incomplete."
+
+msgid "Kartın süresi dolmuş."
+msgstr "The card has expired."
+
+msgid "Güvenlik kodu geçersiz."
+msgstr "The security code is invalid."
+
+msgid "Güvenlik kodu hatalı."
+msgstr "The security code is incorrect."
+
+msgid "Güvenlik kodu eksik."
+msgstr "The security code is incomplete."
+
+msgid "Posta kodu doğrulanamadı."
+msgstr "The postal code failed validation."
+
+msgid "Posta kodu geçersiz; düzeltip yeniden deneyin."
+msgstr "Invalid postal code; please correct it and try again."
+
+msgid "Kart reddedildi."
+msgstr "The card was declined."
+
+msgid "Kartın bakiyesi ya da limiti yetersiz."
+msgstr "The card has insufficient funds or limit."
+
+msgid "Kartı veren banka ödemeyi onaylamadı."
+msgstr "The card issuer did not approve the payment."
+
+msgid "Kartın işlem sınırı aşıldı."
+msgstr "The card's transaction limit was exceeded."
+
+msgid "Banka kart doğrulaması (3D Secure) istiyor."
+msgstr "The bank requires card authentication (3D Secure)."
+
+msgid "3D Secure doğrulaması başarısız; yeniden deneyin ya da başka kart kullanın."
+msgstr "3D Secure authentication failed; try again or use another card."
+
+msgid "Kart işlenirken bir hata oluştu; yeniden deneyin."
+msgstr "An error occurred while processing the card; please try again."
+
+msgid "E-posta adresi geçersiz."
+msgstr "The email address is invalid."
+
+msgid "Ödeme işlenemedi; yeniden deneyin ya da başka bir yöntem kullanın."
+msgstr "The payment could not be processed; try again or use another method."
+
+msgid "Ödeme Stripe'ta işleniyor."
+msgstr "The payment is processing at Stripe."
+
+msgid "Ödeme doğrulaması bekleniyor."
+msgstr "Waiting for payment authentication."
+
+msgid "Ödeme iptal edildi."
+msgstr "The payment was canceled."
+
+msgid "Bu sağlayıcı bildirim göndermiyor."
+msgstr "This provider sends no notifications."
+
+msgid "Bu sağlayıcıda siteden iade yok; sağlayıcının panelinden yapın."
+msgstr "This provider has no refunds from the site; make them in the provider's panel."
+
+msgid "Bu sağlayıcıda siteden iptal yok."
+msgstr "This provider has no voids from the site."
+
+msgid "Bu sağlayıcıda durum sorgusu yok."
+msgstr "This provider has no status query."
+
+msgid "Banka dönüşü ödemeyi onaylı gösteriyor ama banka sorgusu doğrulamadı (%s). Bankadan kontrol edin."
+msgstr "The bank's return shows the payment as approved, but the bank's status query did not confirm it (%s). Check it at the bank."
+
+msgid "Hata kodu %s"
+msgstr "Error code %s"
+
+msgid "Ödeme onaylanmadı."
+msgstr "The payment was not approved."

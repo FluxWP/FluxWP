@@ -1,0 +1,10 @@
+query FlxPaymentReceipts($search: String, $source: String, $linked: String, $page: Int) {
+  flxPaymentReceipts(search: $search, source: $source, linked: $linked, page: $page) {
+    total page pages
+    sources { value label }
+    nodes {
+      databaseId payer dekontNo amountLabel date recipient iban source sourceLabel moveRef orderLabel orderUrl twins
+      createdAt createdBy
+    }
+  }
+}

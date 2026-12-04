@@ -1555,7 +1555,7 @@
         ]
       }
     },
-    "flx-pos": {
+    "flx-payment": {
       "desc": {
         "en": "One virtual POS plugin for WooCommerce: Turkish banks and payment institutions in one place, with our own card form (classic and block checkout), 3D Secure, test mode, installments, refunds from the site and transaction logs.",
         "tr": "WooCommerce için ortak sanal POS: Türkiye'deki bankalar ve ödeme kuruluşları tek eklentide. Kendi kart formu (klasik ve blok ödeme), 3D Secure, test modu, taksit, siteden iade ve işlem kayıtları."
@@ -1574,12 +1574,12 @@
       },
       "icons": {
         "svg": {
-          "path": "plugins/flx-pos/assets/icon.svg",
+          "path": "plugins/flx-payment/assets/icon.svg",
           "sha": "0d06fa66dd65464249bb89f16e6dbedeb68c2b8b",
           "size": 887
         },
         "pastel": {
-          "path": "plugins/flx-pos/assets/icon-pastel.svg",
+          "path": "plugins/flx-payment/assets/icon-pastel.svg",
           "sha": "c16dcf00553121c3065afda17b4873785aeeb733",
           "size": 573
         }
@@ -1587,34 +1587,34 @@
       "gallery": {
         "en": [
           {
-            "path": "plugins/flx-pos/docs/previews/methods-en.webp",
+            "path": "plugins/flx-payment/docs/previews/methods-en.webp",
             "sha": "363c30571eb289a016efaf61d4b2896b8c921e1c",
             "size": 85942
           },
           {
-            "path": "plugins/flx-pos/docs/previews/add-en.webp",
+            "path": "plugins/flx-payment/docs/previews/add-en.webp",
             "sha": "4bd78ce7abe382548d0d9c6ca40df3c73f40d5d1",
             "size": 78340
           },
           {
-            "path": "plugins/flx-pos/docs/previews/settings-en.webp",
+            "path": "plugins/flx-payment/docs/previews/settings-en.webp",
             "sha": "e3b4559dd2387b2d7dc90690a3cdd6841526e5f3",
             "size": 51942
           }
         ],
         "tr": [
           {
-            "path": "plugins/flx-pos/docs/previews/methods-tr.webp",
+            "path": "plugins/flx-payment/docs/previews/methods-tr.webp",
             "sha": "363c30571eb289a016efaf61d4b2896b8c921e1c",
             "size": 85942
           },
           {
-            "path": "plugins/flx-pos/docs/previews/add-tr.webp",
+            "path": "plugins/flx-payment/docs/previews/add-tr.webp",
             "sha": "4bd78ce7abe382548d0d9c6ca40df3c73f40d5d1",
             "size": 78340
           },
           {
-            "path": "plugins/flx-pos/docs/previews/settings-tr.webp",
+            "path": "plugins/flx-payment/docs/previews/settings-tr.webp",
             "sha": "e3b4559dd2387b2d7dc90690a3cdd6841526e5f3",
             "size": 51942
           }
