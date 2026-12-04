@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.20.5
+- Daraltılmış menüde aktif sayfa düzgün görünür (Ahmet): sabitlenen kutucuk (alt menülü olsun olmasın) diğer kutucuklarla aynı boyutta kart olarak kalır, tek ince vurgu çerçevesi alır; simge çevresindeki iç içe halka kalkar, sol çubuk kutucukla aynı yükseklikte.
+
 ## 1.20.4
 
 - Görev ekleme penceresindeki bitiş tarihi ortak Flux tarih seçicisiyle açılır.
