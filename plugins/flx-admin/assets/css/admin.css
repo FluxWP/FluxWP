@@ -1717,6 +1717,9 @@ html body.flxa:not(.flxa-appmode) :is(.wrap, .flxa-hero, #screen-meta, #screen-m
 	html body.flxa:not(.flxa-appmode) #wpcontent { padding-right: 12px; }
 }
 
+/* 1.19.2: Başlangıç (Dashboard) ortak sayfa genişliğinin dışında: tam akışkan genişlik (widget'lar zaten 4 sütuna kadar açılıyor). */
+html body.flxa.index-php { --flx-page-max: 100%; }
+
 /* 1.18.2: liste ve form satırlarındaki düğmeler (Uygula, Filtrele, Ara, Kaydet) yanındaki alanlarla aynı yükseklikte
    (--flux-control-h) ve aralarında nefes alacak boşluk; WordPress'in kendi liste ekranlarında 34 px düğme 40 px
    alanın yanında 6 px ile yapışık duruyordu. */
