@@ -1,5 +1,5 @@
 # English names and short descriptions for README.md (max 2 sentences). Format: slug<TAB>name<TAB>description
-flx-admin	Flux Admin	Redesigns the admin: role-based sidebar, mobile bottom bar, command palette, light and dark. Installs as a PWA.
+flx-admin	Flux Admin	Redesigns the admin: role-based sidebar, mobile bottom bar, command palette, light and dark, PWA. Roles and permissions on one page, personal referral links.
 flx-ai	Flux AI	One AI hub for every package: keys, models, spending limits and a shared AI chat.
 flx-analytics	Flux Site Analytics	Cookie-free site analytics that keep visitor data on your site. Sources, donation funnel and journeys.
 flx-donate	Flux Donation	Sapling and campaign donations on WooCommerce with card, bank transfer and monthly giving. A certificate for every gift.
@@ -12,7 +12,6 @@ flx-forms	Flux Forms	Drag-and-drop form builder with multi-step forms, payments,
 flx-tasks	Flux Tasks	Task tracking with projects, lists, boards and calendars. Meeting reports, notifications and MCP tools.
 flx-mail	Flux Contact	Every e-mail the site sends, a mailbox and delivery logs in one place. WhatsApp and SMS lines shared with other packages.
 flx-speed	Flux Performance	Queries, PHP errors, slow requests, server, database and cron on one screen. Home of the System Check.
-flx-roles	Flux Roles	Staff, Manager and Admin roles; every package's capabilities on one page. Personal referral links.
 flx-seo	Flux SEO	Meta, Open Graph, schema, sitemap and SEO checks. An MCP server for AI assistants.
 flx-certificates	Flux Certificate	Certificate templates, live PDF preview and /certificate/{code} verification. Sent by e-mail, SMS and WhatsApp.
 flx-social	Flux Social	Social media inside the site: accounts, scheduling, approval and calendar. AI writing help and MCP tools.

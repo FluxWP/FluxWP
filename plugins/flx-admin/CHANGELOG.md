@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.20.0
+- **Flux Roles artık Flux Admin'in parçası** (Ahmet): ayrı "Flux Roles" eklentisi yok. Kullanıcılar › Roller, Kullanıcılar › Tüm kullanıcılar (kullanıcı penceresi, aktif/pasif, panel/uygulama erişimi, geçici şifre, etkinlik kaydı, Excel ile aktarım), kullanıcı telefonu ve kişisel referans linki Flux Admin ile gelir (`modules/roles/`, önceki sürüm geçmişi `modules/roles/CHANGELOG.md`). Rol, yetki, ayar (`flxr_*`), kullanıcı bilgisi (`flx_phone`, `flxr_ref_code` …), GraphQL işlemleri, REST uçları (`flx-roles/v1`) ve sayfa adresleri (`users.php?page=flx-roles`, `page=flx-users`) aynı; veri taşınmaz. Diğer paketler `flxr_*` fonksiyonlarını eskisi gibi kullanır.
+- Eski Flux Roles eklentisi kuruluysa Flux Admin güncellenince kendiliğinden kapanır ve klasörü, kaldırma betiği (`uninstall.php`) çalıştırılmadan silinir: roller, özel roller, yetkiler, telefonlar ve referans kodları kalır. Disk doğrudan yazılamıyorsa eklenti yalnız kapanır; Eklentiler ekranından "Sil" denirse eski betiğin sildiği her şey önceden kopyalanır ve hemen geri yazılır. Aynı istekte eski eklenti önce yüklenmişse fatal olmaz, o istekte onun kopyası çalışır.
+- **Tek yetki tablosu** (Ahmet): Ayarlar › Yönetim teması › Yetkiler sekmesi kalktı, Kullanıcılar › Roller'deki tabloya katıldı. Sütunlarda bütün WordPress rolleri (önce FluxWP rolleri, sonra diğerleri, Yönetici en sonda ve kilitli), satırlarda FluxWP yetkileri (paket rozetleriyle), WordPress ve WooCommerce yetkileri ile kalan flx* yetkileri; yetki arama, ilk değişiklikten önce otomatik yedek ve "Yedeği geri yükle". FluxWP yetkileri değişince Flux Tasks'ın rol listeleri eskisi gibi güncellenir; "her zaman açık" yetki (giriş) değiştirilemez. Eski `?tab=caps` adresi Roller'e gider; Menü düzenleyicideki "Yetkilerin tamamı" bağlantısı da.
+- Sistem kontrolünde rol satırları "Flux Admin" kaynağıyla görünür.
+
 ## 1.19.2
 - Başlangıç (pano) ekranı ortak sayfa genişliğinin dışında: sabit en fazla genişlik ve ortalama yok, pencerenin tamamını kullanır (widget'lar 4 sütuna kadar açılır). Diğer ekranlar aynı kalır (Ahmet).
 

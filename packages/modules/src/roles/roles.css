@@ -6,17 +6,24 @@
 .flxr-lead{font-size:14px;color:var(--flxr-mut);max-width:760px;margin:12px 0 16px}
 .flxr-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxr-card);border:1px solid var(--flxr-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:12px 0}
 .flxr-notice.is-error{border-left-color:var(--flux-danger)}
+.flxr-notice.is-info{border-left-color:var(--flxr-ac)}
+.flxr-linkbtn{padding:0;background:none;border:0;font:inherit;color:var(--flxr-ac);text-decoration:underline;cursor:pointer}
 .flxr-x{font-size:18px;line-height:1;color:var(--flxr-mut)}
 .flxr-card{background:var(--flxr-card);border:1px solid var(--flxr-bd);border-radius:10px;padding:16px 18px;margin:0 0 16px}
 .flxr-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:0 0 16px}
 .flxr-roles>.flxr-card{margin:0}
 .flxr-role p{margin:0;color:var(--flxr-mut)}
 .flxr-count{font-size:12px;font-weight:400;color:var(--flxr-mut);margin-left:6px}
-.flxr-matrix-wrap{padding:0;overflow:auto}
+.flxr-matrix-wrap{padding:0;overflow:auto;max-height:76vh}
 .flxr-matrix{width:100%;border-collapse:collapse}
 .flxr-matrix th,.flxr-matrix td{padding:10px 14px;border-bottom:1px solid var(--flxr-bd);text-align:left;vertical-align:middle;font-weight:400}
 .flxr-matrix thead th{font-weight:600;background:color-mix(in srgb,var(--flux-text) 3%,transparent)}
-.flxr-matrix .flxr-col{text-align:center;width:110px}
+.flxr-matrix .flxr-col{text-align:center;width:110px;min-width:96px}
+.flxr-matrix thead th{position:sticky;top:0;z-index:2;background:var(--flxr-card)}
+.flxr-matrix thead .flxr-col small{display:block;font-weight:400;font-size:11px;color:var(--flxr-mut)}
+.flxr-matrix .is-admin{background:color-mix(in srgb,var(--flux-text) 4%,transparent)}
+.flxr-matrix-name{min-width:240px}
+.flxr-matrix-filter{width:100%;max-width:280px}
 .flxr-matrix .flxr-group th{font-weight:600;background:color-mix(in srgb,var(--flxr-ac) 8%,transparent);font-size:13px}
 .flxr-matrix tbody.is-off tr:not(.flxr-group){opacity:.5}
 .flxr-matrix code{display:block;width:max-content;margin-top:2px;font-size:11px;background:none;border:0;padding:0;color:var(--flxr-mut);font-family:var(--flux-font-mono,monospace)}

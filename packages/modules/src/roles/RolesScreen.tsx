@@ -1,21 +1,28 @@
-// Flux Roles › Roles. Same screen in wp-admin (wp-embed) and the FluxWP app; every read and write goes through
-// the Flux Roles GraphQL operations (plugins/flx-roles/graphql/operations). No classic page: role cards (with a
-// link to their people on the Users screen), new role, the permission table, screen after login, referral link
-// lifetime, reset to defaults. People live on the Users screen (UsersScreen.tsx) since 1.9.0.
+// Users › Roles (Flux Admin's Roles module). Same screen in wp-admin (wp-embed) and the FluxWP app; every read and
+// write goes through GraphQL (plugins/flx-admin/graphql/operations). No classic page: role cards (with a link to
+// their people on the Users screen), new role, the one permission table of the site, screen after login, referral
+// link lifetime, reset to defaults. People live on the Users screen (UsersScreen.tsx) since 1.9.0.
+//
+// The permission table (Flux Admin 1.20.0) is every WordPress role × every permission: FluxWP permissions (with
+// their package badges), WordPress and WooCommerce permissions. It replaced Settings › Admin theme › Permissions.
+// Cells are saved with flxAdminCapsSave (first change backed up, restorable); screen after login and referral
+// lifetime with flxRolesSave.
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import { FlxRoleCreate, FlxRoleDelete, FlxRoleReset, FlxRolesSave, FlxRolesScreen } from '@fluxwp/graphql/operations';
-import type { FlxRolesScreenQuery } from '@fluxwp/graphql/types';
+import { FlxAdminCapsRestore, FlxAdminCapsSave, FlxAdminCapsScreen, FlxRoleCreate, FlxRoleDelete, FlxRoleReset, FlxRolesSave, FlxRolesScreen } from '@fluxwp/graphql/operations';
+import type { FlxAdminCapsScreenQuery, FlxRolesScreenQuery } from '@fluxwp/graphql/types';
 import { Loading, Modal, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 import './roles.css';
 
 type Screen = FlxRolesScreenQuery;
-type Role = Screen['flxRoles'][number];
+type Caps = FlxAdminCapsScreenQuery['flxAdminCaps'];
+type Col = Caps['roles'][number];
+type Badge = { locked: boolean; broad: boolean; pending: boolean };
 type Notice = { kind: 'success' | 'error'; text: string };
 type Confirm = { text: string; action: string; run: () => void };
 
@@ -28,11 +35,19 @@ interface Draft {
   days: string;
 }
 
-const draftOf = (d: Screen): Draft => ({
-  caps: Object.fromEntries(d.flxRoles.map((r) => [r.key, new Set(r.capabilities)])),
+const draftOf = (d: Screen, c: Caps): Draft => ({
+  caps: Object.fromEntries(c.roles.map((r) => [r.key, new Set(r.granted)])),
   home: Object.fromEntries(d.flxRoles.map((r) => [r.key, r.home])),
   days: String(d.flxRolesConfig.referralDays),
 });
+const same = (a: ReadonlySet<string>, b: ReadonlyArray<string>) => a.size === b.length && b.every((x) => a.has(x));
+
+/** Columns: FluxWP roles in their card order, then the other WordPress roles, the Administrator last. */
+const columnsOf = (d: Screen, c: Caps): Col[] => {
+  const order = new Map(d.flxRoles.map((r, i) => [r.key, i]));
+  const rank = (r: Col) => (r.isAdministrator ? 2e6 : (order.get(r.key) ?? 1e6));
+  return [...c.roles].sort((a, b) => rank(a) - rank(b));
+};
 
 export function RolesScreen() {
   const host = useHost();
@@ -51,18 +66,29 @@ function Roles() {
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const q = useFlxQuery(FlxRolesScreen, VARS);
-  const [draft, setDraft] = useState<Draft | null>(() => (q.data ? draftOf(q.data) : null));
+  const cq = useFlxQuery(FlxAdminCapsScreen, {});
+  const [draft, setDraft] = useState<Draft | null>(() => (q.data && cq.data ? draftOf(q.data, cq.data.flxAdminCaps) : null));
+  const [filter, setFilter] = useState('');
+  const [restoreAsk, setRestoreAsk] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
 
   useEffect(() => {
-    if (q.data && !dirty) setDraft(draftOf(q.data));
-  }, [q.data, dirty]);
+    if (q.data && cq.data && !dirty) setDraft(draftOf(q.data, cq.data.flxAdminCaps));
+  }, [q.data, cq.data, dirty]);
 
   const refresh = (keepDraft: boolean) => {
     if (!keepDraft) setDirty(false);
-    return qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxRolesScreen) });
+    return Promise.all([qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxRolesScreen) }), qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxAdminCapsScreen) })]);
+  };
+  const capsDone = (r: { caps: Caps | null; errors: { message: string }[] } | null | undefined): boolean => {
+    if (!r || r.errors.length || !r.caps) {
+      setNotice({ kind: 'error', text: r?.errors.map((e) => e.message).join(' ') || t('The action could not be completed.') });
+      return false;
+    }
+    qc.setQueryData<FlxAdminCapsScreenQuery>(flxQueryKey(scope, FlxAdminCapsScreen, {}), { flxAdminCaps: r.caps });
+    return true;
   };
   const fail = (e: unknown) => setNotice({ kind: 'error', text: e instanceof Error && e.message ? e.message : t('The action could not be completed.') });
   const told = (text: string) => {
@@ -70,16 +96,15 @@ function Roles() {
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
-  const save = useFlxMutation(FlxRolesSave, {
+  const save = useFlxMutation(FlxRolesSave);
+  const capsSave = useFlxMutation(FlxAdminCapsSave);
+  const restore = useFlxMutation(FlxAdminCapsRestore, {
     onSuccess: (r) => {
-      const p = r.flxRolesSave;
-      if (!p) return fail(null);
-      if (p.errors.length) return setNotice({ kind: 'error', text: p.errors.map((e) => e.message).join(' ') });
-      qc.setQueryData<Screen>(flxQueryKey(scope, FlxRolesScreen, VARS), (old) =>
-        old && { ...old, flxRoles: old.flxRoles.map((o) => ({ ...o, ...p.roles.find((n) => n.key === o.key) })), flxRolesConfig: p.config },
-      );
-      setDirty(false);
-      told(t('Saved. Permission changes apply immediately.'));
+      if (capsDone(r.flxAdminCapsRestore)) {
+        setDirty(false);
+        void refresh(false);
+        told(t('Saved. Permission changes apply immediately.'));
+      }
     },
     onError: fail,
   });
@@ -96,12 +121,30 @@ function Roles() {
     onError: fail,
   });
 
-  if (q.isLoading || (!draft && !q.isError)) return <Loading />;
-  if (q.isError || !q.data || !draft) return <div className="flxr-app"><div className="flxr-notice is-error">{q.error?.message || t('The action could not be completed.')}</div></div>;
+  if (q.isLoading || cq.isLoading || (!draft && !q.isError && !cq.isError)) return <Loading />;
+  if (q.isError || cq.isError || !q.data || !cq.data || !draft)
+    return (
+      <div className="flxr-app">
+        <div className="flxr-notice is-error">{q.error?.message || cq.error?.message || t('The action could not be completed.')}</div>
+      </div>
+    );
 
   const d = q.data;
+  const caps = cq.data.flxAdminCaps;
   const roles = d.flxRoles;
-  const busy = save.isPending || reset.isPending;
+  const cols = columnsOf(d, caps);
+  const busy = save.isPending || capsSave.isPending || reset.isPending || restore.isPending;
+  // FluxWP permissions carry their package's state (installed, waiting for an update, broad, always on).
+  const badges = new Map<string, Badge>();
+  const groupOf = new Map<string, Screen['flxRoleCapabilityGroups'][number]>();
+  for (const g of d.flxRoleCapabilityGroups) {
+    groupOf.set('flxr-' + g.key, g);
+    for (const c of g.capabilities) badges.set(c.key, c);
+  }
+  const needle = filter.toLowerCase().trim();
+  const groups = caps.groups
+    .map((g) => ({ ...g, capabilities: g.capabilities.filter((c) => !needle || (c.key + ' ' + c.label).toLowerCase().includes(needle)) }))
+    .filter((g) => g.capabilities.length > 0);
   const toggle = (role: string, cap: string, on: boolean) => {
     setDraft((old) => {
       if (!old) return old;
@@ -112,15 +155,30 @@ function Roles() {
     });
     setDirty(true);
   };
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const days = Number.parseInt(draft.days, 10);
-    save.mutate({
-      input: {
-        roles: roles.map((r) => ({ key: r.key, capabilities: [...(draft.caps[r.key] ?? [])], home: draft.home[r.key] ?? 'auto' })),
-        referralDays: Number.isFinite(days) ? Math.max(1, Math.min(365, days)) : 30,
-      },
-    });
+    try {
+      const changed = caps.roles
+        .filter((r) => !r.isAdministrator && !same(draft.caps[r.key] ?? new Set(), r.granted))
+        .map((r) => ({ role: r.key, capabilities: [...(draft.caps[r.key] ?? [])] }));
+      if (changed.length && !capsDone((await capsSave.mutateAsync({ input: { roles: changed } })).flxAdminCapsSave)) return;
+      const p = (
+        await save.mutateAsync({
+          input: {
+            roles: roles.map((r) => ({ key: r.key, home: draft.home[r.key] ?? 'auto' })),
+            referralDays: Number.isFinite(days) ? Math.max(1, Math.min(365, days)) : 30,
+          },
+        })
+      ).flxRolesSave;
+      if (!p) return fail(null);
+      if (p.errors.length) return setNotice({ kind: 'error', text: p.errors.map((er) => er.message).join(' ') });
+      setDirty(false);
+      void refresh(false);
+      told(t('Saved. Permission changes apply immediately.'));
+    } catch (er) {
+      fail(er);
+    }
   };
 
   return (
@@ -168,57 +226,77 @@ function Roles() {
         <NewRole t={t} busy={create.isPending} onAdd={(name) => create.mutate({ input: { name } })} />
       </div>
 
-      <form onSubmit={submit}>
+      <form onSubmit={(e) => void submit(e)}>
+        {caps.backupAt && (
+          <div className="flxr-notice is-info" role="status">
+            <span>
+              {t('Permissions before the first change are backed up (%s).', caps.backupAt.label)}{' '}
+              <button type="button" className="flxr-linkbtn" disabled={busy} onClick={() => setRestoreAsk(true)}>
+                {t('Restore backup')}
+              </button>
+            </span>
+          </div>
+        )}
         <div className="flxr-card flxr-matrix-wrap">
           <table className="flxr-matrix">
             <thead>
               <tr>
-                <th scope="col">{t('Access')}</th>
-                {roles.map((r) => (
-                  <th key={r.key} scope="col" className="flxr-col">
+                <th scope="col" className="flxr-matrix-name">
+                  <input type="search" className="flxr-matrix-filter" placeholder={t('Search permissions…')} aria-label={t('Search permissions…')} value={filter} onChange={(e) => setFilter(e.currentTarget.value)} />
+                </th>
+                {cols.map((r) => (
+                  <th key={r.key} scope="col" className={'flxr-col' + (r.isAdministrator ? ' is-admin' : '')}>
                     {r.label}
+                    <small>{tn('%s person', '%s people', r.userCount, r.userCount.toLocaleString(i18n.language))}</small>
                   </th>
                 ))}
               </tr>
             </thead>
-            {d.flxRoleCapabilityGroups.map((g) => (
-              <tbody key={g.key} className={g.active ? undefined : 'is-off'}>
-                <tr className="flxr-group">
-                  <th colSpan={roles.length + 1} scope="rowgroup">
-                    {g.label}
-                    {!g.active && g.plugin && <span className="flxr-badge"> {t('%s is not installed', g.plugin)}</span>}
-                  </th>
-                </tr>
-                {g.capabilities.map((c) => (
-                  <tr key={c.key}>
-                    <th scope="row">
-                      <span className="flxr-label">{c.label}</span>
-                      {c.pending && (
-                        <span className="flxr-badge is-wait" title={t('The setting is saved; it takes effect once the plugin is updated to a version that enforces this permission.')}>
-                          {t('Waiting for %s update', g.plugin ?? '')}
-                        </span>
-                      )}
-                      {c.broad && <span className="flxr-badge is-warn">{t('broad access')}</span>}
-                      <code>{c.key}</code>
+            {groups.map((g) => {
+              const pkg = groupOf.get(g.key);
+              const off = pkg !== undefined && !pkg.active;
+              return (
+                <tbody key={g.key} className={off ? 'is-off' : undefined}>
+                  <tr className="flxr-group">
+                    <th colSpan={cols.length + 1} scope="rowgroup">
+                      {g.label}
+                      {off && pkg.plugin && <span className="flxr-badge"> {t('%s is not installed', pkg.plugin)}</span>}
                     </th>
-                    {roles.map((r) => (
-                      <td key={r.key} className="flxr-col">
-                        <label className="flxr-switch">
-                          <input
-                            type="checkbox"
-                            checked={draft.caps[r.key]?.has(c.key) ?? false}
-                            disabled={c.locked}
-                            onChange={(e) => toggle(r.key, c.key, e.currentTarget.checked)}
-                          />
-                          <span aria-hidden="true" />
-                          <span className="flxr-sr">{r.label + ': ' + c.label}</span>
-                        </label>
-                      </td>
-                    ))}
                   </tr>
-                ))}
-              </tbody>
-            ))}
+                  {g.capabilities.map((c) => {
+                    const b = badges.get(c.key);
+                    return (
+                      <tr key={c.key}>
+                        <th scope="row">
+                          <span className="flxr-label">{c.label || c.key}</span>
+                          {b?.pending && (
+                            <span className="flxr-badge is-wait" title={t('The setting is saved; it takes effect once the plugin is updated to a version that enforces this permission.')}>
+                              {t('Waiting for %s update', pkg?.plugin ?? '')}
+                            </span>
+                          )}
+                          {b?.broad && <span className="flxr-badge is-warn">{t('broad access')}</span>}
+                          <code>{c.key}</code>
+                        </th>
+                        {cols.map((r) => (
+                          <td key={r.key} className={'flxr-col' + (r.isAdministrator ? ' is-admin' : '')}>
+                            <label className="flxr-switch">
+                              <input
+                                type="checkbox"
+                                checked={r.isAdministrator || (draft.caps[r.key]?.has(c.key) ?? false)}
+                                disabled={r.isAdministrator || !!b?.locked}
+                                onChange={(e) => toggle(r.key, c.key, e.currentTarget.checked)}
+                              />
+                              <span aria-hidden="true" />
+                              <span className="flxr-sr">{r.label + ': ' + (c.label || c.key)}</span>
+                            </label>
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              );
+            })}
           </table>
         </div>
 
@@ -291,12 +369,6 @@ function Roles() {
 
       <p className="flxr-muted">
         <Linked text={t('People and their roles are on the <a href="%s">Users</a> screen.')} href={(host.adminUrl ?? '/wp-admin/') + 'users.php?page=flx-users'} />
-        {d.flxRolesConfig.permissionsUrl && (
-          <>
-            {' '}
-            <Linked text={t('For every permission of every role, see <a href="%s">Admin theme › Permissions</a>.')} href={d.flxRolesConfig.permissionsUrl} />
-          </>
-        )}
       </p>
 
       {confirm && (
@@ -315,6 +387,26 @@ function Roles() {
               }}
             >
               {confirm.action}
+            </button>
+          </div>
+        </Modal>
+      )}
+      {restoreAsk && (
+        <Modal title={t('Restore backup')} onClose={() => setRestoreAsk(false)}>
+          <p className="flxr-confirm">{t('Restore all roles to the backup?')}</p>
+          <div className="flxr-modal-actions">
+            <button type="button" className="flxr-btn" onClick={() => setRestoreAsk(false)}>
+              {t('Cancel')}
+            </button>
+            <button
+              type="button"
+              className="flxr-btn is-danger"
+              onClick={() => {
+                restore.mutate({ input: { confirm: true } });
+                setRestoreAsk(false);
+              }}
+            >
+              {t('Restore backup')}
             </button>
           </div>
         </Modal>

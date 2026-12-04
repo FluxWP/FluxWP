@@ -6,6 +6,7 @@
   },
   "messages": {
     "Settings": "Ayarlar",
+    "Flux Admin": "Flux Admin",
     "Learn more": "Daha fazla",
     "Dismiss": "Kapat",
     "Admin theme": "Yönetim teması",
@@ -120,7 +121,6 @@
     "Light": "Açık",
     "Dark": "Koyu",
     "System (follow device)": "Sistem (cihaza göre)",
-    "Flux Admin": "Flux Admin",
     "%s donation\u0000%s donations": "%s bağışı\u0000%s bağışları",
     "%s error\u0000%s errors": "%s hatası\u0000%s hataları",
     "%s warning\u0000%s warnings": "%s uyarısı\u0000%s uyarıları",

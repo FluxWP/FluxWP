@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.7.10
+- Flux Roles, Flux Admin 1.20.0'a katıldı: `flx-roles` emekli paketler listesinde (katalogda görünmez, kurulmaz, güncelleme önerilmez). Kurulu eski eklentiyi Flux Admin kapatır ve kaldırır.
+
 ## 1.7.9
 - **FluxWP hesabı bağlantısı kendiliğinden kopmaz** (Ahmet): "The session was revoked. Connect the site again." hatasının kök nedeni, aynı anda yenileme yapan iki istekti. Kilit atomik değildi (`add_option`) ve bekleyen istek eski yenileme anahtarını önbellekten okuyup tekrar gönderiyordu; fluxwp.com bunu çalıntı sayıp oturumu kapatıyordu. Artık kilit `INSERT IGNORE` ile atomik, bekleyen istek kilidi alınca durumu veritabanından yeniden okur ve diğerinin aldığı anahtarı kullanır. Ağ hatası/zaman aşımında anahtar silinmez.
 - Arka planda yenileme: WP-Cron `flxk_cloud_keepalive` günde iki kez çalışır, son yenileme 3 günden eskiyse oturumu yeniler (Flux Cloud 0.4.6 ile anahtar son kullanımdan itibaren 365 gün geçerli).

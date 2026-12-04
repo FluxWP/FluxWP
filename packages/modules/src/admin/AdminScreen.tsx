@@ -21,7 +21,6 @@ import type {
 } from '@fluxwp/graphql/types';
 import { Loading, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
-import { CapsTable } from './CapsTable';
 import { translator, type Translate } from './i18n';
 import { MenuEditor, type PanelProps } from './MenuEditor';
 import './admin.css';
@@ -29,11 +28,13 @@ import './admin.css';
 type Settings = FlxAdminSettingsScreenQuery['flxAdminSettings'];
 type Config = FlxAdminSettingsScreenQuery['flxAdminSettingsConfig'];
 type Notice = { kind: 'success' | 'error'; text: string };
-type Tab = 'general' | 'look' | 'menu' | 'caps' | 'dashboard' | 'pwa' | 'system';
+type Tab = 'general' | 'look' | 'menu' | 'dashboard' | 'pwa' | 'system';
 type Mode = 'light' | 'dark';
 type ColorKey = 'bg' | 'side' | 'surface' | 'text';
 
-const TABS: Tab[] = ['general', 'look', 'menu', 'caps', 'dashboard', 'pwa', 'system'];
+const TABS: Tab[] = ['general', 'look', 'menu', 'dashboard', 'pwa', 'system'];
+/** The role × permission table moved to Users › Roles (1.20.0). */
+const rolesUrl = (adminUrl?: string) => (adminUrl ?? '/wp-admin/') + 'users.php?page=flx-roles';
 const SAVED_FLAG = 'flxad-saved';
 
 /** Draft of the settings the four form tabs edit; the logo is a picked file or "removed". */
@@ -102,7 +103,6 @@ function Admin() {
   const markDirty = useCallback((key: string) => (v: boolean) => setDirty((d) => (d[key] === v ? d : { ...d, [key]: v })), []);
   const dirtyForm = useMemo(() => markDirty('form'), [markDirty]);
   const dirtyMenu = useMemo(() => markDirty('menu'), [markDirty]);
-  const dirtyCaps = useMemo(() => markDirty('caps'), [markDirty]);
 
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) {
@@ -117,7 +117,6 @@ function Admin() {
     general: t('General'),
     look: t('Appearance'),
     menu: t('Menu and bottom bar'),
-    caps: t('Permissions'),
     dashboard: t('Dashboard'),
     pwa: t('App (PWA)'),
     system: t('System check'),
@@ -150,13 +149,8 @@ function Admin() {
       {seen.has('menu') && (
         <div hidden={tab !== 'menu'}>
           <p className="flxad-lead">{t('Each role sees its own side menu and mobile bottom bar. Drag to reorder, rename, hide, group. Hiding does not change permissions; it only removes the item from the menu.')}</p>
-          <MenuEditor {...panel} active={tab === 'menu'} onDirty={dirtyMenu} onOpenCaps={() => setTab('caps')} />
-          <p className="flxad-desc">{t('"Block access" really closes that menu for this role: it isn\'t shown, and opening it by URL shows a "no permission" page. See the Permissions tab for detailed permissions.')}</p>
-        </div>
-      )}
-      {seen.has('caps') && (
-        <div hidden={tab !== 'caps'}>
-          <CapsTable {...panel} active={tab === 'caps'} onDirty={dirtyCaps} />
+          <MenuEditor {...panel} active={tab === 'menu'} onDirty={dirtyMenu} onOpenCaps={() => location.assign(rolesUrl(host.adminUrl))} />
+          <p className="flxad-desc">{t('"Block access" really closes that menu for this role: it isn\'t shown, and opening it by URL shows a "no permission" page. Detailed permissions are on Users › Roles.')}</p>
         </div>
       )}
       {tab === 'system' && (
@@ -281,7 +275,7 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
     }
   };
 
-  if (tab === 'menu' || tab === 'caps' || tab === 'system') return null;
+  if (tab === 'menu' || tab === 'system') return null;
   const c = s.theme;
   const cd = config.colorDefaults;
   const colorOf = (m: Mode, k: ColorKey) => c[m][k] || cd[m][k];

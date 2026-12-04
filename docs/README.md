@@ -16,7 +16,7 @@ Bir paket güncellenince belgesi hem proje klasöründe hem burada güncellenir.
 | `yedek-eklentisi/` | Flux Backup (`plugins/flx-backup`) | KURULUM, API |
 | `seo-mcp/` | Flux SEO (`plugins/flx-seo`) | KURULUM, **MCP-API** (Flux SEO araçları, `flx_system_fixes`), SEO raporu. MCP sunucusu: `flx-ai/API.md` |
 | `flx-admin/` | Flux Admin (`plugins/flx-admin`) | KURULUM |
-| `flx-roles/` | Flux Roles (`plugins/flx-roles`) — Personel/İdareci rolleri, ortak yetki ve referans sözleşmesi | KURULUM, API |
+| `flx-admin/roles/` | Flux Admin Roller modülü (`plugins/flx-admin/modules/roles`, eski Flux Roles) — FluxWP rolleri, tek yetki tablosu, ortak yetki ve referans sözleşmesi | KURULUM, API, GRAPHQL |
 | `flx-ai/` | Flux AI (`plugins/flx-ai`) — ortak yapay zekâ: anahtarlar, modeller, harcama sınırı, raporlar, ortak sohbet | KURULUM, **API** (`flxai_chat`, `flxai_tools`) |
 | `flx-lang/` | Flux Lang (`plugins/flx-lang`) — çok dilli site: /en/ adresleri, içerik çevirileri, hreflang, dil önerisi, AI çeviri araçları | KURULUM, **API**, diğer sahipler için |
 | `flx-speed/` | Flux Speed (`plugins/flx-speed`) — geliştirici paneli, yavaş/hatalı istek kaydı, sunucu/veritabanı/autoload/cron, Sistem Kontrolü ekranı; MCP ile okunur | KURULUM, **API** (`flx_log`, `flxp_*` araçları) |

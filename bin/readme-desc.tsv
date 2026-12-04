@@ -1,6 +1,6 @@
 # Ana README tablosundaki kısa açıklamalar (en fazla 2 cümle). Biçim: slug<TAB>açıklama
 # Burada olmayan paketin açıklaması ana dosyadaki Description başlığının ilk cümlesinden gelir.
-flx-admin	Yönetim panelini baştan tasarlar: rol bazlı sol menü, mobil alt bar, komut paleti ve açık/koyu tema. PWA ile ana ekrana eklenir.
+flx-admin	Yönetim panelini baştan tasarlar: rol bazlı sol menü, mobil alt bar, komut paleti, açık/koyu tema ve PWA. Roller ve tüm yetkiler tek sayfada, kişisel referans linki.
 flx-ai	Tüm FluxWP eklentileri için ortak yapay zekâ merkezi. Anahtarlar, modeller, harcama sınırı ve ortak AI sohbeti burada.
 flx-analytics	Çerezsiz, kişisel veri tutmayan site istatistikleri. Ziyaretçiler, kaynaklar, bağış hunisi ve yolculuklar sitede kalır.
 flx-donate	WooCommerce üzerinde fidan ve kampanya bağışları; kart, havale ve aylık bağış. Her bağışa kişi başına sertifika.
@@ -13,7 +13,6 @@ flx-forms	Sürükle-bırak form oluşturucu: çok adımlı formlar, ödemeler, k
 flx-tasks	Görev takibi: projeler, listeler, pano ve takvim görünümleri. Toplantı raporları, bildirimler ve MCP araçları.
 flx-mail	Sitenin tüm e-postaları, posta kutusu ve gönderim kayıtları tek yerde. WhatsApp ve SMS bağlantıları diğer eklentilere ortak API ile açılır.
 flx-speed	Sorgular, PHP hataları, yavaş istekler, sunucu, veritabanı ve cron tek ekranda. Sistem Kontrolü burada.
-flx-roles	Personel, İdareci ve Yönetici rolleri; paketlerin yetkileri tek sayfadan açılıp kapanır. Kişisel referans linki burada.
 flx-seo	Meta, Open Graph, schema, sitemap ve SEO kontrolü. Yapay zekâ asistanları için MCP sunucusu.
 flx-certificates	Sertifika şablonları, canlı PDF önizleme ve /sertifika/{kod} doğrulama. E-posta, SMS ve WhatsApp ile gönderim.
 flx-social	Sosyal medya yönetimi sitenin içinde: hesaplar, zamanlama, onay ve takvim. Flux AI yazım yardımı ve MCP araçları.
