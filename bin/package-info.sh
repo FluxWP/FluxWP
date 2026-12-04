@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Kullanım: bin/package-info.sh plugins/flx-forms
 # Çıktı (eval edilebilir): SLUG TYPE MAIN NAME VERSION REQUIRES TESTED REQUIRES_PHP REQUIRES_PLUGINS
+#   FLUX_CATEGORY FLUX_ORDER FLUX_RECOMMENDED (kurulum sihirbazındaki yer; güncelleme sunucusu release'ten okur)
 set -euo pipefail
 
 dir="${1%/}"
@@ -36,3 +37,6 @@ echo "REQUIRES=$(q "$(header 'Requires at least')")"
 echo "TESTED=$(q "$(header 'Tested up to')")"
 echo "REQUIRES_PHP=$(q "$(header 'Requires PHP')")"
 echo "REQUIRES_PLUGINS=$(q "$(header 'Requires Plugins')")"
+echo "FLUX_CATEGORY=$(q "$(header 'Flux Category')")"
+echo "FLUX_ORDER=$(q "$(header 'Flux Order')")"
+echo "FLUX_RECOMMENDED=$(q "$(header 'Flux Recommended')")"
