@@ -204,6 +204,19 @@ add_filter(
 		return $heads;
 	}
 );
+/* Flux Admin side menu: Payments sits in the Donations group, right after Donations. */
+add_filter(
+	'flxa_default_groups',
+	function ( $groups ) {
+		if ( isset( $groups['donate'][1] ) && is_array( $groups['donate'][1] ) && ! in_array( 'flx-payment', $groups['donate'][1], true ) ) {
+			$items = $groups['donate'][1];
+			$at    = array_search( 'flxb-dashboard', $items, true );
+			array_splice( $items, false === $at ? 0 : (int) $at + 1, 0, array( 'flx-payment' ) );
+			$groups['donate'][1] = $items;
+		}
+		return $groups;
+	}
+);
 add_filter(
 	'flxa_menu_logos',
 	function ( $m ) {

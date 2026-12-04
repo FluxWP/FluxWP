@@ -52,7 +52,7 @@ final class FLXPOS_Admin {
 
 	public static function menu() {
 		$cap = self::cap();
-		add_menu_page( __( 'Ödemeler', 'flx-payment' ), __( 'Ödemeler', 'flx-payment' ), $cap, self::SLUG, array( __CLASS__, 'render' ), 'none', 56 );
+		add_menu_page( __( 'Ödemeler', 'flx-payment' ), __( 'Ödemeler', 'flx-payment' ), $cap, self::SLUG, array( __CLASS__, 'render' ), 'none', 27.5 ); // Right under Donations.
 		add_submenu_page( self::SLUG, __( 'Hesaplar', 'flx-payment' ), __( 'Hesaplar', 'flx-payment' ), $cap, self::SLUG, array( __CLASS__, 'render' ) );
 		if ( function_exists( 'flx_admin_screen' ) ) {
 			flx_admin_screen(
