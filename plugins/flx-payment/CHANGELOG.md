@@ -1,5 +1,9 @@
 # Flux Payment
 
+## 1.0.1
+
+- Yeni virman/hareket tarihi, açılış tarihi ve hareket süzgeci ortak Flux tarih seçicisiyle seçilir; tarayıcının kendi takvimi yok.
+
 ## 1.0.0
 - Flux POS artık Flux Payment: sitenin bütün ödemeleri için tek eklenti. POS ayarları, hesapları ve işlemleri aynı yerde kalır, taşınacak veri yoktur. Eski Flux POS etkinse kendiliğinden kapatılır (silinmez). Eski eklenti Eklentiler ekranından silinirse kaldırma kodunun sildiği POS hesapları ve ayarları yedekten geri yazılır.
 - Yeni menü **Ödemeler**: Hesaplar, Ödeme yöntemleri, POS hesapları, İşlemler, Ayarlar. Eski POS sayfası adresi yeni sayfaya yönlenir.

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxFormsDashboard, FlxFormsFormOptions } from '@fluxwp/graphql/operations';
-import { Loading, PageActions, usePageHead } from '@fluxwp/ui';
+import { DatePicker, Loading, PageActions, usePageHead } from '@fluxwp/ui';
 import { useForms } from './common';
 import type { Translate } from './i18n';
 
@@ -291,14 +291,14 @@ export function DashboardPage() {
           <div className={'flxfd-custom' + (st.preset === 'custom' ? ' is-open' : '')}>
             <label>
               <span className="screen-reader-text">{t('From')}</span>
-              <input type="date" max={today} aria-label={t('From')} value={shownFrom} onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value }))} />
+              <DatePicker max={today} aria-label={t('From')} value={shownFrom} onChange={(v) => setDraft((d) => ({ ...d, from: v }))} />
             </label>
             <span className="flxfd-dash" aria-hidden="true">
               –
             </span>
             <label>
               <span className="screen-reader-text">{t('Until')}</span>
-              <input type="date" max={today} aria-label={t('Until')} value={shownTo} onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value }))} />
+              <DatePicker max={today} aria-label={t('Until')} value={shownTo} onChange={(v) => setDraft((d) => ({ ...d, to: v }))} />
             </label>
             <button
               type="button"

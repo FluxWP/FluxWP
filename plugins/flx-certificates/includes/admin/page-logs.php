@@ -102,7 +102,7 @@ function flxs_page_logs() {
 				<option value="<?php echo (int) $u->ID; ?>" <?php selected( $a['user'], $u->ID ); ?>><?php echo esc_html( $u->display_name ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<div class="flxs-daterange"><input type="date" name="from" value="<?php echo esc_attr( $a['from'] ); ?>"> – <input type="date" name="to" value="<?php echo esc_attr( $a['to'] ); ?>"></div>
+		<div class="flxs-daterange"><input type="date" data-flx-date name="from" value="<?php echo esc_attr( $a['from'] ); ?>"> – <input type="date" data-flx-date name="to" value="<?php echo esc_attr( $a['to'] ); ?>"></div>
 		<button class="button"><?php esc_html_e( 'Filter', 'flx-certificates' ); ?></button>
 	</form>
 	<table class="widefat flxs-table flxs-table--logs">
