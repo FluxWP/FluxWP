@@ -426,15 +426,31 @@ function flx_phone_strings() {
 	);
 }
 
-/** Varsayılan ülke (iso2): filtre → WooCommerce mağaza ülkesi → site dili → tr. */
+/** Dil kodundan (bölge yoksa) ülke: tr → TR, en → US ... */
+function flx_phone_country_of_locale( $locale ) {
+	$l = str_replace( '-', '_', (string) $locale );
+	if ( preg_match( '/^[a-z]{2,3}_([A-Za-z]{2})(?:_|$)/', $l, $m ) ) {
+		return strtoupper( $m[1] );
+	}
+	$map = array( 'tr' => 'TR', 'en' => 'US', 'de' => 'DE', 'fr' => 'FR', 'es' => 'ES', 'pt' => 'BR', 'ja' => 'JP', 'zh' => 'CN', 'ar' => 'SA', 'ru' => 'RU', 'lv' => 'LV', 'it' => 'IT', 'nl' => 'NL', 'pl' => 'PL' );
+	$lang = strtolower( substr( $l, 0, 2 ) );
+	return $map[ $lang ] ?? '';
+}
+
+/** Varsayılan ülke (iso2): filtre → yönetim panelinde kullanıcının dili (tr → TR, en → US, en_GB → GB) → WooCommerce mağaza ülkesi → site dili → tr. */
 function flx_phone_country() {
 	$c = '';
-	if ( function_exists( 'WC' ) && WC()->countries ) {
+	if ( is_admin() && function_exists( 'get_user_locale' ) ) {
+		$c = flx_phone_country_of_locale( get_user_locale() );
+	}
+	if ( '' === $c && function_exists( 'WC' ) && WC()->countries ) {
 		$c = (string) WC()->countries->get_base_country();
 	}
 	if ( '' === $c ) {
-		$l = (string) get_locale();
-		$c = false !== strpos( $l, '_' ) ? substr( $l, strpos( $l, '_' ) + 1, 2 ) : ( 'tr' === flx_lang() ? 'TR' : '' );
+		$c = flx_phone_country_of_locale( get_locale() );
+		if ( '' === $c && 'tr' === flx_lang() ) {
+			$c = 'TR';
+		}
 	}
 	$c = strtolower( (string) apply_filters( 'flx_phone_country', $c ) );
 	return preg_match( '/^[a-z]{2}$/', $c ) ? $c : 'tr';

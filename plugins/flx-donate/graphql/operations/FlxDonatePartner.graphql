@@ -4,6 +4,8 @@ query FlxDonatePartner($id: Int!) {
     lead
     accounting
     people { value label }
+    members { databaseId name login roles email phone whatsapp ibanEnd lead accounting url }
+    stats { label value }
     staff { value label }
     usersUrl
     name
