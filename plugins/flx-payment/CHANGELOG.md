@@ -1,5 +1,8 @@
 # Flux Payment
 
+## 1.0.1
+- Ortak hesap: aynı IBAN'ı birden fazla personel ya da kurum kullanabilir. IBAN yine tek hesap olarak kalır, ikinci kişi o hesabın ortak sahibi olur (Hesaplar listesinde sahipler virgülle görünür, kişinin hesapları arasında çıkar). Eşleştirmede ortak hesaptan gelen para hesabın bütün personelinin kayıtlarına öncelik alır. Kişi IBAN'ını değiştirir ya da silerse ortaklığı düşer.
+
 ## 1.0.0
 - Flux POS artık Flux Payment: sitenin bütün ödemeleri için tek eklenti. POS ayarları, hesapları ve işlemleri aynı yerde kalır, taşınacak veri yoktur. Eski Flux POS etkinse kendiliğinden kapatılır (silinmez). Eski eklenti Eklentiler ekranından silinirse kaldırma kodunun sildiği POS hesapları ve ayarları yedekten geri yazılır.
 - Yeni menü **Ödemeler**: Hesaplar, Ödeme yöntemleri, POS hesapları, İşlemler, Ayarlar. Eski POS sayfası adresi yeni sayfaya yönlenir.
