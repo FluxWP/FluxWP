@@ -166,7 +166,7 @@ function flxr_xl_write( array $sheets ) {
 	$ct    = '';
 	$wb    = '';
 	$rels  = '';
-	foreach ( array_values( $sheets ) as $si => $sh ) {
+	foreach ( $sheets as $si => $sh ) {
 		$n      = $si + 1;
 		$name   = mb_substr( trim( (string) preg_replace( '#[\\\\/?*\[\]:\']#u', ' ', (string) $sh['name'] ) ), 0, 31 );
 		$name   = '' !== $name ? $name : 'Sheet' . $n;
@@ -237,9 +237,9 @@ function flxr_xl_colnum( string $letters ): int {
 }
 
 /**
- * .xlsx → list of sheets (name => rows of cells). Hidden sheets are left out.
+ * .xlsx → sheets (name => rows of cells by sheet row number). Hidden sheets are left out.
  *
- * @return array<string,list<list<string>>>|WP_Error
+ * @return array<string,array<int,list<string>>>|WP_Error
  */
 function flxr_xl_read_xlsx( string $path ) {
 	if ( ! class_exists( 'ZipArchive' ) ) {
@@ -348,7 +348,7 @@ function flxr_xl_read_xlsx( string $path ) {
 /**
  * CSV (comma, semicolon or tab; UTF-8 or Windows-1254).
  *
- * @return array<string,list<list<string>>>
+ * @return array<string,array<int,list<string>>>
  */
 function flxr_xl_read_csv( string $path ): array {
 	$raw = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
