@@ -7,12 +7,13 @@
  * Phases: backup → running → done | failed | cancelled; rollback → done.
  *
  * @package FlxMigrate
- *
- * @phpstan-import-type Run from FLXM_Store
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * @phpstan-import-type Run from FLXM_Store
+ */
 final class FLXM_Runner {
 
 	/** Seconds one batch may take. */
