@@ -1777,6 +1777,11 @@ body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { res
 	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide > .flxa-subtoggle { display: none !important; }
 	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide div.wp-menu-name { flex: none; width: 100%; }
 	html body.flxa.folded #adminmenu li.menu-top.current > a.menu-top, html body.flxa.folded #adminmenu li.menu-top.wp-has-current-submenu > a.menu-top { overflow: visible; }
+	/* Sabitlenen (kutucuk) simgede aktif sayfa: diğer kutucuklarla aynı boyutta kart + tek ince vurgu çerçevesi, ikon olduğu gibi; sol çubuk kutucukla aynı yükseklikte. */
+	html body.flxa.folded #adminmenu > li.flxa-pin.current > a.menu-top, html body.flxa.folded #adminmenu > li.flxa-pin.wp-has-current-submenu > a.menu-top { background: var(--flxa-card) !important; border-color: color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-card-b)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--flxa-accent) 35%, transparent); }
+	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide.current > a.menu-top, html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide.wp-has-current-submenu > a.menu-top { border: 1px solid color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-card-b)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--flxa-accent) 35%, transparent); background: var(--flxa-card) !important; }
+	html body.flxa.folded #adminmenu > li.flxa-pin.current div.wp-menu-image, html body.flxa.folded #adminmenu > li.flxa-pin.wp-has-current-submenu div.wp-menu-image { background-color: color-mix(in srgb, var(--flxa-t) var(--flxa-t-mix, 12%), transparent); box-shadow: none; }
+	html body.flxa.folded #adminmenu li.menu-top.current::before, html body.flxa.folded #adminmenu li.menu-top.wp-has-current-submenu::before { top: 10px; bottom: 10px; }
 	/* Üst kısım açıkken de daralmışken de aynı yükseklikte (126 px): logo, daralt düğmesi ve arama alt alta, sıkı. */
 	html body.flxa.folded #adminmenu li.flxa-side-head { row-gap: 4px; }
 	html body.flxa.folded #adminmenu li.flxa-side-head a.flxa-brand { height: 36px; padding: 0; }
@@ -1805,6 +1810,11 @@ body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { res
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide > .flxa-subtoggle { display: none !important; }
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide div.wp-menu-name { flex: none; width: 100%; }
 	html body.flxa.auto-fold #adminmenu li.menu-top.current > a.menu-top, html body.flxa.auto-fold #adminmenu li.menu-top.wp-has-current-submenu > a.menu-top { overflow: visible; }
+	/* Sabitlenen (kutucuk) simgede aktif sayfa: diğer kutucuklarla aynı boyutta kart + tek ince vurgu çerçevesi, ikon olduğu gibi; sol çubuk kutucukla aynı yükseklikte. */
+	html body.flxa.auto-fold #adminmenu > li.flxa-pin.current > a.menu-top, html body.flxa.auto-fold #adminmenu > li.flxa-pin.wp-has-current-submenu > a.menu-top { background: var(--flxa-card) !important; border-color: color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-card-b)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--flxa-accent) 35%, transparent); }
+	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide.current > a.menu-top, html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide.wp-has-current-submenu > a.menu-top { border: 1px solid color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-card-b)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--flxa-accent) 35%, transparent); background: var(--flxa-card) !important; }
+	html body.flxa.auto-fold #adminmenu > li.flxa-pin.current div.wp-menu-image, html body.flxa.auto-fold #adminmenu > li.flxa-pin.wp-has-current-submenu div.wp-menu-image { background-color: color-mix(in srgb, var(--flxa-t) var(--flxa-t-mix, 12%), transparent); box-shadow: none; }
+	html body.flxa.auto-fold #adminmenu li.menu-top.current::before, html body.flxa.auto-fold #adminmenu li.menu-top.wp-has-current-submenu::before { top: 10px; bottom: 10px; }
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin > a.menu-top { align-items: center; justify-content: center; }
 	/* Üst kısım açıkken de daralmışken de aynı yükseklikte (126 px): logo, daralt düğmesi ve arama alt alta, sıkı. */
 	html body.flxa.auto-fold #adminmenu li.flxa-side-head { row-gap: 4px; }
