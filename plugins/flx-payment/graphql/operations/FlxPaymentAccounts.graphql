@@ -1,0 +1,17 @@
+query FlxPaymentAccounts {
+  flxPaymentAccounts {
+    canManage
+    canPartners
+    canPos
+    kinds { value label }
+    kindDefs { key label unit unitLabel iban active builtin accounts }
+    ownerTypes { value label }
+    currencies
+    users { value label }
+    partners { value label }
+    items {
+      databaseId kind kindLabel name currency iban ibanDisplay bank holder ownerType ownerTypeLabel ownerId ownerName
+      opening openingLabel openingAt active note source
+    }
+  }
+}

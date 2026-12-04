@@ -1,0 +1,441 @@
+{
+  "mode": "chunks",
+  "entry": "flux-modules.js",
+  "files": [
+    "flux-Chart-C4v7EUGy.js",
+    "flux-ConnectionForm-CZQQJxyN.js",
+    "flux-admin-DYX_Mt68.js",
+    "flux-ads-BWgPOmOI.js",
+    "flux-ai-BcdW7X-b.js",
+    "flux-analytics-0u6pyeAO.js",
+    "flux-analytics-CsVH0_Lm.js",
+    "flux-analytics-DXOU84o7.js",
+    "flux-analytics-KVlO-ALr.js",
+    "flux-app-settings-CAFBZfKb.js",
+    "flux-app-settings-CfTiMe9j.js",
+    "flux-app-settings-D_--TBmQ.js",
+    "flux-backup-CAde4vGw.js",
+    "flux-blocks-C6Y96hcw.js",
+    "flux-certificates-B6ZLBtgu.js",
+    "flux-chatbot-1BCa6jIf.js",
+    "flux-chatbot-CQvn9XaG.js",
+    "flux-chatbot-D04f1MQk.js",
+    "flux-chevron-down-BVxrg5b3.js",
+    "flux-client-FszMtONO.js",
+    "flux-coins-CgAGoEU0.js",
+    "flux-commerce-DM_49u16.js",
+    "flux-confirm-CCLg7IPn.js",
+    "flux-context-By_sVOYN.js",
+    "flux-core-BX2zscRD.js",
+    "flux-core.esm-BIguNeqh.js",
+    "flux-crm-BN0hbvz1.js",
+    "flux-doc-comments-qOIWdJh_.js",
+    "flux-docs-DG7geWO0.js",
+    "flux-donate-2GetMrTf.js",
+    "flux-feed-FC5dEzdW.js",
+    "flux-files-DFNzrCXw.js",
+    "flux-forms-DmF7vBFp.js",
+    "flux-gettext-plural-jRKnE4dK.js",
+    "flux-grip-vertical-Cvy5e_OP.js",
+    "flux-headless-D9sAwonw.js",
+    "flux-landmark-D4f8FluU.js",
+    "flux-lang-CEFDOy0V.js",
+    "flux-lib-DeqBzMPK.js",
+    "flux-mail-BKFQnehb.js",
+    "flux-modules-CR9Gy9gJ.js",
+    "flux-modules.css",
+    "flux-modules.js",
+    "flux-operations-Bs2VmlQX.js",
+    "flux-paperclip-D8_fBO7M.js",
+    "flux-pencil-D_bgpD8J.js",
+    "flux-ports-DitiaIbq.js",
+    "flux-pos-DmvYGMuY.js",
+    "flux-react-BBWu6oXy.js",
+    "flux-recaptcha-0rr2felL.js",
+    "flux-review-Di2V-uyP.js",
+    "flux-roles-BzczY-uE.js",
+    "flux-roles-DzdE_Fgr.js",
+    "flux-roles-UBUu8DTw.js",
+    "flux-rolldown-runtime-WkwZ5CU-.js",
+    "flux-rotate-ccw-C574ipAW.js",
+    "flux-seo-MRl319sU.js",
+    "flux-setup-B9TGZsmj.js",
+    "flux-setup-BHrGZfZt.js",
+    "flux-social-BDKkTdZT.js",
+    "flux-speed-49GPYfhM.js",
+    "flux-sticky-note-BdjXSanf.js",
+    "flux-studio-BghxznDg.js",
+    "flux-tasks--ayLS6cT.js",
+    "flux-tasks-1UV2IXyt.js",
+    "flux-tasks-B-cU-I8c.js",
+    "flux-tasks-B48Bg_C6.js",
+    "flux-tasks-B8vHxLHk.js",
+    "flux-tasks-B9ay3QN0.js",
+    "flux-tasks-BLbBYhpD.js",
+    "flux-tasks-BU1nLvV4.js",
+    "flux-tasks-BZ0dvmWD.js",
+    "flux-tasks-BafaiWiM.js",
+    "flux-tasks-C26LieM6.js",
+    "flux-tasks-CXn0Et8U.js",
+    "flux-tasks-CitxYQ5R.js",
+    "flux-tasks-CkDX5dOX.js",
+    "flux-tasks-D4f7UqJj.js",
+    "flux-tasks-Das5d55d.js",
+    "flux-tasks-Dy-nBYW3.js",
+    "flux-tasks-M7Vo35Md.js",
+    "flux-tasks-tyrlI6oS.js",
+    "flux-theme-Bg5aBhFg.js",
+    "flux-theme-Bs794Kpv.js",
+    "flux-theme-NlmpsqNM.js",
+    "flux-useMutation-BZQ9edXb.js",
+    "flux-useQuery-Bg8YF29n.js",
+    "flux-useTranslation-BHXU0rt8.js",
+    "flux-whatsapp-DaRf35f6.js",
+    "flux-wiki-CPzpFX06.js"
+  ],
+  "main": "flux-modules-CR9Gy9gJ.js",
+  "preload": {
+    "entry": [
+      "flux-modules-CR9Gy9gJ.js",
+      "flux-rolldown-runtime-WkwZ5CU-.js",
+      "flux-context-By_sVOYN.js",
+      "flux-client-FszMtONO.js",
+      "flux-useQuery-Bg8YF29n.js",
+      "flux-ports-DitiaIbq.js",
+      "flux-feed-FC5dEzdW.js"
+    ],
+    "screens": {
+      "flxa-admin": [
+        "flux-admin-DYX_Mt68.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js",
+        "flux-chevron-down-BVxrg5b3.js",
+        "flux-grip-vertical-Cvy5e_OP.js"
+      ],
+      "flxads-ads": [
+        "flux-ads-BWgPOmOI.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxai-admin": [
+        "flux-ai-BcdW7X-b.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-gettext-plural-jRKnE4dK.js",
+        "flux-Chart-C4v7EUGy.js",
+        "flux-rotate-ccw-C574ipAW.js",
+        "flux-paperclip-D8_fBO7M.js",
+        "flux-chevron-down-BVxrg5b3.js",
+        "flux-pencil-D_bgpD8J.js"
+      ],
+      "flxan-stats": [
+        "flux-analytics-KVlO-ALr.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-lib-DeqBzMPK.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-Chart-C4v7EUGy.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxan-journeys": [
+        "flux-analytics-0u6pyeAO.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-lib-DeqBzMPK.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-Chart-C4v7EUGy.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxan-settings": [
+        "flux-analytics-DXOU84o7.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-lib-DeqBzMPK.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-Chart-C4v7EUGy.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxan-telemetry": [
+        "flux-analytics-CsVH0_Lm.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-lib-DeqBzMPK.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-Chart-C4v7EUGy.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxapp-settings": [
+        "flux-app-settings-CfTiMe9j.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-app-settings-CAFBZfKb.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxapp-access": [
+        "flux-app-settings-D_--TBmQ.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-app-settings-CAFBZfKb.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxy-backup": [
+        "flux-backup-CAde4vGw.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js",
+        "flux-Chart-C4v7EUGy.js"
+      ],
+      "flxbk-dashboard": [
+        "flux-blocks-C6Y96hcw.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js"
+      ],
+      "flxs-certificates": [
+        "flux-certificates-B6ZLBtgu.js",
+        "flux-confirm-CCLg7IPn.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js"
+      ],
+      "flxcb-inbox": [
+        "flux-chatbot-D04f1MQk.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-paperclip-D8_fBO7M.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-chatbot-1BCa6jIf.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxcb-settings": [
+        "flux-chatbot-CQvn9XaG.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-chatbot-1BCa6jIf.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxcm-store": [
+        "flux-commerce-DM_49u16.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-coins-CgAGoEU0.js",
+        "flux-landmark-D4f8FluU.js",
+        "flux-sticky-note-BdjXSanf.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js"
+      ],
+      "crm": [
+        "flux-crm-BN0hbvz1.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js",
+        "flux-coins-CgAGoEU0.js",
+        "flux-pencil-D_bgpD8J.js",
+        "flux-sticky-note-BdjXSanf.js"
+      ],
+      "flxb-donate": [
+        "flux-donate-2GetMrTf.js",
+        "flux-confirm-CCLg7IPn.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js",
+        "flux-Chart-C4v7EUGy.js",
+        "flux-core.esm-BIguNeqh.js"
+      ],
+      "flxfm-files": [
+        "flux-files-DFNzrCXw.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js"
+      ],
+      "flxf-forms": [
+        "flux-forms-DmF7vBFp.js",
+        "flux-confirm-CCLg7IPn.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js"
+      ],
+      "flxhl-headless": [
+        "flux-headless-D9sAwonw.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxl-lang": [
+        "flux-lang-CEFDOy0V.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxi-mail": [
+        "flux-mail-BKFQnehb.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js"
+      ],
+      "flxpos-pos": [
+        "flux-pos-DmvYGMuY.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-landmark-D4f8FluU.js",
+        "flux-pencil-D_bgpD8J.js",
+        "flux-rotate-ccw-C574ipAW.js",
+        "flux-grip-vertical-Cvy5e_OP.js"
+      ],
+      "flxrc-recaptcha": [
+        "flux-recaptcha-0rr2felL.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxb-review": [
+        "flux-review-Di2V-uyP.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-sticky-note-BdjXSanf.js"
+      ],
+      "flxr-users": [
+        "flux-roles-DzdE_Fgr.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-roles-BzczY-uE.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxr-roles": [
+        "flux-roles-UBUu8DTw.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-roles-BzczY-uE.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxseo-seo": [
+        "flux-seo-MRl319sU.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-Chart-C4v7EUGy.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxk-packages": [
+        "flux-setup-B9TGZsmj.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-ConnectionForm-CZQQJxyN.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxk-settings": [
+        "flux-setup-BHrGZfZt.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-ConnectionForm-CZQQJxyN.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "flxsm-social": [
+        "flux-social-BDKkTdZT.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js"
+      ],
+      "flxp-speed": [
+        "flux-speed-49GPYfhM.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ],
+      "studio": [
+        "flux-studio-BghxznDg.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-Chart-C4v7EUGy.js"
+      ],
+      "flxg-tasks": [
+        "flux-tasks-D4f7UqJj.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-core.esm-BIguNeqh.js",
+        "flux-Chart-C4v7EUGy.js"
+      ],
+      "flxt-theme-settings": [
+        "flux-theme-Bg5aBhFg.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-theme-NlmpsqNM.js"
+      ],
+      "flxt-theme-system": [
+        "flux-theme-Bs794Kpv.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-theme-NlmpsqNM.js"
+      ],
+      "flxc-inbox": [
+        "flux-whatsapp-DaRf35f6.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-useTranslation-BHXU0rt8.js"
+      ],
+      "flxwk-wiki": [
+        "flux-wiki-CPzpFX06.js",
+        "flux-useTranslation-BHXU0rt8.js",
+        "flux-react-BBWu6oXy.js",
+        "flux-useMutation-BZQ9edXb.js",
+        "flux-operations-Bs2VmlQX.js",
+        "flux-gettext-plural-jRKnE4dK.js"
+      ]
+    }
+  }
+}

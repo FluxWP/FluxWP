@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
-import { FlxGraphQLProvider } from '@fluxwp/graphql/react';
+import { FlxGraphQLProvider, useFlxQuery } from '@fluxwp/graphql/react';
 import { Screen } from '@fluxwp/ui';
-import { CreditCard, Landmark, Receipt, Settings } from 'lucide-react';
-import posIcon from '../../../../plugins/flx-pos/assets/icon.svg?inline';
+import { CreditCard, Landmark, Receipt, Settings, Wallet } from 'lucide-react';
+import { FlxPaymentAccounts } from '@fluxwp/graphql/operations';
+import posIcon from '../../../../plugins/flx-payment/assets/icon.svg?inline';
 import { useHost } from '../host';
 import { AccountsTab } from './AccountsTab';
 import { InlineNotice } from './components';
+import { LedgerTab } from './LedgerTab';
 import { translator } from './i18n';
 import { MethodsTab } from './MethodsTab';
 import { SettingsTab } from './SettingsTab';
@@ -15,9 +17,10 @@ import { TxnsTab } from './TxnsTab';
 import type { Notice } from './types';
 import './pos.css';
 
-const TABS = ['methods', 'accounts', 'txns', 'settings'] as const;
+const TABS = ['accounts', 'methods', 'pos', 'txns', 'settings'] as const;
 type Tab = (typeof TABS)[number];
-const icons = { methods: CreditCard, accounts: Landmark, txns: Receipt, settings: Settings };
+const POS_TABS: readonly Tab[] = ['methods', 'pos', 'txns', 'settings'];
+const icons = { accounts: Wallet, methods: CreditCard, pos: Landmark, txns: Receipt, settings: Settings };
 
 export function PosScreen() {
   const host = useHost();
@@ -33,27 +36,33 @@ function Pos() {
   const host = useHost();
   const { i18n } = useTranslation();
   const { t } = useMemo(() => translator(i18n.language), [i18n.language]);
-  const start = TABS.find((id) => id === host.startPage) ?? 'methods';
-  const [tab, setTab] = useState<Tab>(start);
+  // POS tabs need the WooCommerce right; the Accounts tab says whether the viewer has it.
+  const ledger = useFlxQuery(FlxPaymentAccounts, {});
+  const canPos = ledger.data?.flxPaymentAccounts.canPos ?? false;
+  const tabs = TABS.filter((id) => canPos || !POS_TABS.includes(id));
+  const start = TABS.find((id) => id === host.startPage) ?? 'accounts';
+  const [picked, setTab] = useState<Tab>(start);
+  const tab: Tab = tabs.includes(picked) ? picked : 'accounts';
   const [notice, setNotice] = useState<Notice | null>(null);
   const say = (n: Notice | null) => {
     setNotice(n);
     if (n) window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
   const titles: Record<Tab, string> = {
+    accounts: t('Accounts'),
     methods: t('Payment methods'),
-    accounts: t('POS accounts'),
+    pos: t('POS accounts'),
     txns: t('Transactions'),
     settings: t('Settings'),
   };
   return (
     <Screen
-      title={t('Virtual POS')}
-      subtitle={t('Manage checkout methods, provider accounts and card transactions.')}
+      title={t('Payments')}
+      subtitle={t('Accounts, payment methods, virtual POS and card transactions in one place.')}
       icon={host.appIcon || posIcon}
       width="wide"
       className="flxpos-app"
-      tabs={TABS.map((id) => {
+      tabs={tabs.map((id) => {
         const Icon = icons[id];
         return {
           id,
@@ -78,8 +87,9 @@ function Pos() {
         )
       }
     >
+      {tab === 'accounts' && <LedgerTab t={t} say={say} />}
       {tab === 'methods' && <MethodsTab t={t} say={say} />}
-      {tab === 'accounts' && <AccountsTab t={t} say={say} />}
+      {tab === 'pos' && <AccountsTab t={t} say={say} />}
       {tab === 'txns' && <TxnsTab t={t} say={say} />}
       {tab === 'settings' && <SettingsTab t={t} say={say} />}
     </Screen>

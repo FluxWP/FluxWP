@@ -1,4 +1,10 @@
-import type { FlxPosAccountsQuery, FlxPosMethodsQuery, FlxPosTxnsQuery } from '@fluxwp/graphql/types';
+import type {
+  FlxPaymentAccountsImportMutation,
+  FlxPaymentAccountsQuery,
+  FlxPosAccountsQuery,
+  FlxPosMethodsQuery,
+  FlxPosTxnsQuery,
+} from '@fluxwp/graphql/types';
 import type { Translate } from './i18n';
 
 export type Methods = FlxPosMethodsQuery['flxPosMethods'];
@@ -11,3 +17,8 @@ export type Txn = FlxPosTxnsQuery['flxPosTxns']['nodes'][number];
 export type Notice = { kind: 'ok' | 'warn' | 'bad'; text: string };
 
 export type TabProps = { t: Translate; say: (notice: Notice | null) => void };
+
+export type Ledger = FlxPaymentAccountsQuery['flxPaymentAccounts'];
+export type LedgerAccount = Ledger['items'][number];
+export type LedgerKind = Ledger['kindDefs'][number];
+export type ImportResult = NonNullable<FlxPaymentAccountsImportMutation['flxPaymentAccountsImport']>;

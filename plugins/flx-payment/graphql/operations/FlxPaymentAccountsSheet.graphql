@@ -1,0 +1,3 @@
+query FlxPaymentAccountsSheet($template: Boolean!) {
+  flxPaymentAccountsSheet(template: $template) { filename data }
+}
