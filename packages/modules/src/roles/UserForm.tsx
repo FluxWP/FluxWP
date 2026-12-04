@@ -1,14 +1,18 @@
 // The one "Add user" / "Edit user" window (1.9.0): Users screen rows, its "Add user" button and WordPress's
 // user-new.php (redirected here) all open it. Name, username (new users), e-mail, WhatsApp, any WordPress role the
 // viewer may give, and for FluxWP roles the organization and own IBAN. A new user can get WordPress's
-// "set your password" e-mail. Saves through flxRolePersonSave.
+// "set your password" e-mail. Saves through flxRolePersonSave. 1.11.0: the read-only view shows the account status
+// (Make inactive / Make active, last sign-in) and an Activity tab.
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRoleOrgCreate, FlxRolePersonSave, FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
 import type { FlxUserRowFragment } from '@fluxwp/graphql/types';
+import { useTranslation } from 'react-i18next';
 import { Avatar, Check, Modal, PhoneField, Select, readPhone, type SelectOption } from '@fluxwp/ui';
 import type { Translate } from './i18n';
+import { UserStatusLine } from './UserStatus';
+import { UserAccessSection } from './UserAccess';
 
 export type UserRow = FlxUserRowFragment;
 export type RoleChoice = { key: string; label: string; count: number; flux: boolean; assignable: boolean };
@@ -71,7 +75,8 @@ function CopyBtn({ t, text }: { t: Translate; text: string }) {
   );
 }
 
-function UserView({ t, user, roles, onClose, onEdit }: FormProps & { user: UserRow; onEdit: () => void }) {
+function UserView({ t, user, roles, onClose, onEdit, onNotice }: FormProps & { user: UserRow; onEdit: () => void }) {
+  const { i18n } = useTranslation();
   const role = roles.find((r) => r.key === user.wpRole);
   const staff = !!role?.flux || !!user.org || !!user.iban;
   const phoneText = user.phone ? user.phone.display || user.phone.e164 || '' : '';
@@ -97,6 +102,8 @@ function UserView({ t, user, roles, onClose, onEdit }: FormProps & { user: UserR
             {user.isSelf && <span className="flxr-badge">{t('You')}</span>}
           </div>
         </header>
+        <UserStatusLine t={t} lang={i18n.language} user={user} onNotice={onNotice} onDone={onClose} />
+        <div className="flxr-vbody">
         <section className="flxr-vgroup">
           <h4>{t('Contact')}</h4>
           <Row icon="mail" label={t('E-mail')} copy={user.email || undefined}>
@@ -127,9 +134,14 @@ function UserView({ t, user, roles, onClose, onEdit }: FormProps & { user: UserR
             </Row>
           </section>
         )}
+        <UserAccessSection t={t} user={user} onNotice={onNotice} />
+        </div>
         <div className="flxr-modal-actions">
           <a className="flxr-btn flxr-pprofile" href={user.editUrl}>
             {t('Profile')}
+          </a>
+          <a className="flxr-btn" href={user.editUrl + '#activity'} title={t('Account status, sign-ins and everything the user did, on the profile page.')}>
+            {t('Activity')}
           </a>
           {user.deleteUrl && (
             <a className="flxr-btn is-danger-text" href={user.deleteUrl}>

@@ -1,0 +1,12 @@
+# Users screen (1.11.0): make accounts active or inactive (row window and bulk action).
+mutation FlxUsersSetActive($input: FlxUsersSetActiveInput!) {
+  flxUsersSetActive(input: $input) {
+    changed
+    skipped
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

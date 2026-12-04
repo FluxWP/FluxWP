@@ -101,6 +101,15 @@ final class FLXR_Member {
 	 * @param list<string> $role_names Names of every WordPress role the user has.
 	 * @param string       $delete_url WordPress "delete user" page ('' = not allowed, e.g. yourself).
 	 * @param bool         $is_self    The signed-in user.
+	 * @param bool         $active     Account active (1.11.0); inactive = no access at all.
+	 * @param int          $inactive_since Unix time it was made inactive (0 = active).
+	 * @param int          $last_login Unix time of the last sign-in (0 = never / not recorded).
+	 * @param int          $last_seen  Unix time of the last request (0 = not recorded).
+	 * @param string       $status_block Why the viewer may not change the status ('' = may).
+	 * @param FLXR_Access|null $panel  WordPress panel access.
+	 * @param FLXR_Access|null $app    App access.
+	 * @param bool         $must_change_password A temporary password is set; the user chooses a new one at the next sign-in.
+	 * @param string       $access_block Why the viewer may not change access or the password ('' = may).
 	 */
 	public function __construct(
 		public readonly int $user_id,
@@ -124,6 +133,34 @@ final class FLXR_Member {
 		public readonly array $role_names = array(),
 		public readonly string $delete_url = '',
 		public readonly bool $is_self = false,
+		public readonly bool $active = true,
+		public readonly int $inactive_since = 0,
+		public readonly int $last_login = 0,
+		public readonly int $last_seen = 0,
+		public readonly string $status_block = '',
+		public readonly ?FLXR_Access $panel = null,
+		public readonly ?FLXR_Access $app = null,
+		public readonly bool $must_change_password = false,
+		public readonly string $access_block = '',
+	) {}
+}
+
+/**
+ * Panel or app access of a user (1.11.0).
+ */
+final class FLXR_Access {
+
+	/**
+	 * @param bool   $default   What the user's role gives.
+	 * @param string $override  Per-user setting: 'on', 'off' or '' (the role decides).
+	 * @param bool   $effective The result.
+	 * @param bool   $fixed     Cannot be changed (an administrator always has the panel).
+	 */
+	public function __construct(
+		public readonly bool $default,
+		public readonly string $override,
+		public readonly bool $effective,
+		public readonly bool $fixed,
 	) {}
 }
 
