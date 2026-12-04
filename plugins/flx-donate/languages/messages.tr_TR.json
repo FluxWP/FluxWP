@@ -2166,6 +2166,9 @@
     "One per line; after \"|\" the English name. The donor may add any amount of these on top (e.g. 6,000 + 1,000 zakat); the amount is added to the payment and tracked separately.": "Her satıra bir tane; \"|\" sonrası İngilizce adı. Bağışçı bunlardan istediği tutarı üstüne ekleyebilir (ör. 6.000 + 1.000 zekât); tutar ödemeye eklenir ve ayrı izlenir.",
     "Above starting price": "Başlangıç fiyatı üstü",
     "Donations with an extra": "Ek tutarlı bağışlar",
-    "Extra gifts of the type as JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0).": "Türün ek bağışları, JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0)."
+    "Extra gifts of the type as JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0).": "Türün ek bağışları, JSON: [{\"key\":\"zekat\",\"amount\":1000}] (2.61.0).",
+    "Flux Donate needs Flux Payment for its payment ledger, accounts and receipts.": "Flux Donate için Flux Payment gerekir (ödeme defteri, hesaplar ve dekontlar orada tutulur).",
+    "Activate Flux Payment": "Flux Payment'ı etkinleştir",
+    "Install Flux Payment": "Flux Payment'ı kur"
   }
 }

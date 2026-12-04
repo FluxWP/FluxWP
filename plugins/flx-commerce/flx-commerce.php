@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       Flux Commerce
  * Description:       WooCommerce mağazası için satış paneli, müşteriler, aylık/yıllık abonelikler, satış raporları, dekont yüklemeli Havale/EFT, sade ödeme sayfası, ücretsiz kargo çubuğu, Google Merchant ürün feed'i ve WhatsApp/e-posta bildirimleri.
- * Version:           0.8.2
+ * Version:           0.9.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
- * Requires Plugins:  woocommerce, flx-graphql
+ * Requires Plugins:  woocommerce, flx-graphql, flx-payment
  * WC requires at least: 8.0
  * WC tested up to:   11.2
  * Author:            FluxWP
@@ -27,7 +27,7 @@ if ( defined( 'FLXCM_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXCM_VERSION', '0.8.2' );
+define( 'FLXCM_VERSION', '0.9.0' );
 define( 'FLXCM_DB_VERSION', 2 );
 define( 'FLXCM_FILE', __FILE__ );
 define( 'FLXCM_DIR', plugin_dir_path( __FILE__ ) );
@@ -93,6 +93,30 @@ add_action(
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', FLXCM_FILE, true );
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', FLXCM_FILE, true );
 		}
+	}
+);
+
+/* Flux Payment (payment ledger, accounts, receipts) is required; without it only a notice shows, nothing breaks. */
+add_action(
+	'admin_notices',
+	function () {
+		if ( defined( 'FLXPAY_VERSION' ) || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		$file = 'flx-payment/flx-payment.php';
+		if ( file_exists( WP_PLUGIN_DIR . '/' . $file ) ) {
+			$url   = wp_nonce_url( self_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $file ) ), 'activate-plugin_' . $file );
+			$label = __( 'Activate Flux Payment', 'flx-commerce' );
+		} else {
+			$url   = self_admin_url( 'plugin-install.php?tab=search&s=flx-payment' );
+			$label = __( 'Install Flux Payment', 'flx-commerce' );
+		}
+		printf(
+			'<div class="notice notice-warning"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+			esc_html__( 'Flux Commerce needs Flux Payment for its payment ledger, accounts and receipts.', 'flx-commerce' ),
+			esc_url( $url ),
+			esc_html( $label )
+		);
 	}
 );
 

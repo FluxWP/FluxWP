@@ -6674,3 +6674,12 @@ msgstr "%s (bu ay)"
 #, php-format
 msgid "%s in the last 12 months"
 msgstr "%s (son 12 ay)"
+
+msgid "Flux Donate needs Flux Payment for its payment ledger, accounts and receipts."
+msgstr "Flux Donate için Flux Payment gerekir (ödeme defteri, hesaplar ve dekontlar orada tutulur)."
+
+msgid "Activate Flux Payment"
+msgstr "Flux Payment'ı etkinleştir"
+
+msgid "Install Flux Payment"
+msgstr "Flux Payment'ı kur"
