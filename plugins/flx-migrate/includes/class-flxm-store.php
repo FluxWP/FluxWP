@@ -116,7 +116,11 @@ final class FLXM_Store {
 		return null;
 	}
 
-	/** The run that is still moving, if any. @return Run|null */
+	/**
+	 * The run that is still moving, if any.
+	 *
+	 * @return Run|null
+	 */
 	public static function active(): ?array {
 		foreach ( self::all() as $r ) {
 			if ( in_array( $r['phase'], self::ACTIVE, true ) ) {

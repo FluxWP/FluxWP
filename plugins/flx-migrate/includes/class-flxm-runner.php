@@ -229,7 +229,11 @@ final class FLXM_Runner {
 		return self::save( self::log( $run, 'warn', __( 'Cancelled. Data moved so far stays; run it again to continue.', 'flx-migrate' ) ) );
 	}
 
-	/** Why a run cannot be rolled back, or ''. @param Run $run Run. */
+	/**
+	 * Why a run cannot be rolled back, or ''.
+	 *
+	 * @param Run $run Run.
+	 */
 	public static function rollback_problem( array $run ): string {
 		if ( $run['dry'] || '' === $run['backup_id'] ) {
 			return __( 'This run took no backup.', 'flx-migrate' );

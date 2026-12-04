@@ -31,7 +31,10 @@ final class FLXM_Admin {
 		self::$hook = (string) add_management_page( 'Flux Migrate', 'Flux Migrate', self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
 	}
 
-	/** @param array<int|string,string> $links Plugin row links. @return array<int|string,string> */
+	/**
+	 * @param array<int|string,string> $links Plugin row links.
+	 * @return array<int|string,string>
+	 */
 	public static function action_links( array $links ): array {
 		array_unshift( $links, '<a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Transfers', 'flx-migrate' ) . '</a>' );
 		return $links;
