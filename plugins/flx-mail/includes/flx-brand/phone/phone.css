@@ -63,7 +63,7 @@
 
 /* Country list */
 .flx-ph__pop {
-	position: absolute; z-index: 1000; top: calc(var(--flx-ph-h) + 6px); left: 0; right: 0;
+	position: fixed; z-index: 100300; top: 0; left: 0; width: 320px;
 	display: flex; flex-direction: column; max-height: 360px;
 	background: var(--flx-ph-bg); border: 1px solid var(--flx-ph-line); border-radius: var(--flx-ph-radius);
 	box-shadow: 0 16px 40px rgba(15, 23, 42, .14); overflow: hidden;

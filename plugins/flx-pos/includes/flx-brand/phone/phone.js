@@ -204,12 +204,24 @@
 		this.q.value = '';
 		this.fill();
 		this.pop.hidden = false;
+		this.place();
 		this.open = true;
 		this.el.classList.add('is-open');
 		this.btn.setAttribute('aria-expanded', 'true');
 		this.q.focus();
 		var on = this.ul.querySelector('.is-on');
 		if (on) { on.scrollIntoView({ block: 'nearest' }); }
+	};
+	/* The list floats above everything (position: fixed under the field, above it when there is no room below), so it never grows its container or gets clipped by a modal. Phones get the bottom sheet from CSS. */
+	Field.prototype.place = function () {
+		var p = this.pop, st = p.style;
+		if (window.innerWidth <= 480) { st.top = st.left = st.width = st.maxHeight = ''; return; }
+		var r = this.el.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, w = Math.min(Math.max(r.width, 300), vw - 16);
+		var below = vh - r.bottom - 14, above = r.top - 14, up = below < 240 && above > below, h = Math.min(360, up ? above : below);
+		st.width = w + 'px';
+		st.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+		st.maxHeight = Math.max(160, h) + 'px';
+		st.top = up ? Math.max(8, r.top - 6 - Math.min(p.offsetHeight, Math.max(160, h))) + 'px' : (r.bottom + 6) + 'px';
 	};
 	Field.prototype.close = function (focus) {
 		if (!this.open) { return; }
@@ -266,6 +278,9 @@
 	function closeAll(except) {
 		fields.forEach(function (f) { if (f !== except) { f.close(); } });
 	}
+	function replaceAll() { fields.forEach(function (f) { if (f.open) { f.place(); } }); }
+	window.addEventListener('resize', replaceAll);
+	window.addEventListener('scroll', replaceAll, true);
 	document.addEventListener('click', function (e) {
 		fields.forEach(function (f) { if (f.open && !f.el.contains(e.target)) { f.close(); } });
 	});

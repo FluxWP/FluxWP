@@ -2,7 +2,7 @@
 // user-new.php (redirected here) all open it. Name, username (new users), e-mail, WhatsApp, any WordPress role the
 // viewer may give, and for FluxWP roles the organization and own IBAN. A new user can get WordPress's
 // "set your password" e-mail. Saves through flxRolePersonSave.
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRoleOrgCreate, FlxRolePersonSave, FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
@@ -17,15 +17,7 @@ export type Notice = { kind: 'success' | 'error'; text: string };
 
 const NEW_ORG = '-2';
 
-export function UserForm({
-  t,
-  user,
-  roles,
-  orgs,
-  defaultRole,
-  onClose,
-  onNotice,
-}: {
+type FormProps = {
   t: Translate;
   user: UserRow | null;
   roles: RoleChoice[];
@@ -33,7 +25,68 @@ export function UserForm({
   defaultRole: string;
   onClose: () => void;
   onNotice: (n: Notice) => void;
-}) {
+};
+
+/** 1.9.3: an existing user opens read-only with an "Edit" button; "Add user" goes straight to the form. */
+export function UserForm(p: FormProps) {
+  const [editing, setEditing] = useState(!p.user);
+  if (p.user && !editing) return <UserView {...p} user={p.user} onEdit={() => setEditing(true)} />;
+  return <UserEdit {...p} onCancel={p.user ? () => setEditing(false) : p.onClose} />;
+}
+
+function UserView({ t, user, roles, onClose, onEdit }: FormProps & { user: UserRow; onEdit: () => void }) {
+  const role = roles.find((r) => r.key === user.wpRole);
+  const dash = <span className="flxr-muted">—</span>;
+  const staff = !!role?.flux || !!user.org || !!user.iban;
+  const rows: [string, ReactNode][] = [
+    [t('E-mail'), user.email ? <a href={'mailto:' + user.email}>{user.email}</a> : dash],
+    [t('Username'), user.login || dash],
+    [t('WhatsApp number'), user.phone ? <a href={'https://wa.me/' + (user.phone.e164 ?? '').replace(/\D+/g, '')} target="_blank" rel="noreferrer">{user.phone.display || user.phone.e164}</a> : dash],
+    [t('Role'), user.roleNames.join(', ') || t('No role')],
+  ];
+  if (staff) rows.push([t('Organization'), user.org?.name || dash], ['IBAN', user.iban || dash], [t('Account holder'), user.ibanHolder || dash]);
+  return (
+    <Modal title={user.name} onClose={onClose} wide>
+      <div className="flxr-pform">
+        <dl className="flxr-pview">
+          {rows.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flxr-modal-actions">
+          <a className="flxr-btn flxr-pprofile" href={user.editUrl}>
+            {t('Profile')}
+          </a>
+          {user.deleteUrl && (
+            <a className="flxr-btn is-danger-text" href={user.deleteUrl}>
+              {t('Delete')}
+            </a>
+          )}
+          <button type="button" className="flxr-btn" onClick={onClose}>
+            {t('Close')}
+          </button>
+          <button type="button" className="flxr-btn is-primary" onClick={onEdit} autoFocus>
+            {t('Edit')}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function UserEdit({
+  t,
+  user,
+  roles,
+  orgs,
+  defaultRole,
+  onClose,
+  onCancel,
+  onNotice,
+}: FormProps & { onCancel: () => void }) {
   const qc = useQueryClient();
   const { scope } = useGraphQL();
   const lockedRole = !!user && (user.admin || user.isSelf);
@@ -114,7 +167,7 @@ export function UserForm({
   const orgOptions: SelectOption[] = orgs ? [{ value: '0', label: t('None') }, ...orgs.map((o) => ({ value: String(o.id), label: o.name })), { value: NEW_ORG, label: t('+ New organization…') }] : [];
 
   return (
-    <Modal title={user ? user.name : t('Add user')} onClose={onClose} wide>
+    <Modal title={user ? user.name : t('Add user')} onClose={onCancel} wide>
       <form className="flxr-pform" onSubmit={(e) => void submit(e)} noValidate>
         {error && (
           <div className="flxr-notice is-error" role="alert">
@@ -156,7 +209,10 @@ export function UserForm({
           <div className={'flxr-pf' + bad('role')}>
             <span>{t('Role')}</span>
             {lockedRole ? (
-              <input type="text" readOnly value={user?.roleNames.join(', ') || t('No role')} title={user?.isSelf ? t('You can\'t change your own role.') : t('An administrator\'s role is changed on their profile.')} />
+              <>
+                <input type="text" readOnly disabled value={user?.roleNames.join(', ') || t('No role')} />
+                <small className="flxr-desc">{user?.isSelf ? t('You can\'t change your own role.') : t('An administrator\'s role is changed on their profile.')}</small>
+              </>
             ) : (
               <Select value={f.role} onChange={(v) => set('role', v)} options={roleOptions} aria-label={t('Role')} />
             )}
@@ -201,7 +257,7 @@ export function UserForm({
               {t('Delete')}
             </a>
           )}
-          <button type="button" className="flxr-btn" onClick={onClose}>
+          <button type="button" className="flxr-btn" onClick={onCancel}>
             {t('Cancel')}
           </button>
           <button type="submit" className="flxr-btn is-primary" disabled={busy}>
