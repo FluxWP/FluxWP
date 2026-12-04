@@ -37,6 +37,10 @@ $want = array(
 	'FlxMailDnsCheck',
 	'FlxMailWcBrandApply',
 	'FlxMailImapTest',
+	'FlxMailConnections',
+	'FlxMailConnectionSave',
+	'FlxMailConnectionDelete',
+	'FlxMailConnectionDefault',
 );
 foreach ( $want as $name ) {
 	flxt_ok( isset( $ops[ $name ] ), 'operation ' . $name . ' is shipped' );
