@@ -55,8 +55,8 @@ function flxc_dekont_register( array $d ) {
 	if ( ! flxc_dekont_ledger() ) {
 		return array( 'id' => 0, 'duplicates' => array() );
 	}
-	$r   = (array) flxpay_receipt_register( $d );
-	$out = array( 'id' => (int) ( $r['id'] ?? 0 ), 'duplicates' => (array) ( $r['duplicates'] ?? array() ) );
+	$r   = flxpay_receipt_register( $d );
+	$out = array( 'id' => (int) $r['id'], 'duplicates' => $r['duplicates'] );
 	do_action( 'flxc_dekont_registered', $out['id'], $d, $out['duplicates'] );
 	return $out;
 }
