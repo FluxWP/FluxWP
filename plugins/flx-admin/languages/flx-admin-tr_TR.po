@@ -634,6 +634,21 @@ msgstr "Televizyonları ve panoları uzaktan yönet"
 msgid "Theme settings and presets"
 msgstr "Tema ayarları ve ön ayarlar"
 
+msgid "You are not allowed to change this username."
+msgstr "Bu kullanıcı adını değiştirme yetkiniz yok."
+
+msgid "This username is not valid."
+msgstr "Bu kullanıcı adı geçerli değil."
+
+msgid "This username is not allowed."
+msgstr "Bu kullanıcı adına izin verilmiyor."
+
+msgid "This username is already taken."
+msgstr "Bu kullanıcı adı zaten alınmış."
+
+msgid "The username could not be saved."
+msgstr "Kullanıcı adı kaydedilemedi."
+
 msgid "Preferences"
 msgstr "Tercihler"
 
@@ -705,6 +720,18 @@ msgstr "Varsayılan düzen"
 
 msgid "The layout could not be saved."
 msgstr "Düzen kaydedilemedi."
+
+msgid "Change"
+msgstr "Değiştir"
+
+msgid "Change username?"
+msgstr "Kullanıcı adı değiştirilsin mi?"
+
+msgid "The username is what this person signs in with. Their display name and profile address do not change."
+msgstr "Kullanıcı adı, bu kişinin giriş yaptığı addır. Görünen ad ve profil adresi değişmez."
+
+msgid "This is your own account: you stay signed in, but next time sign in with the new username."
+msgstr "Bu sizin hesabınız: oturumunuz açık kalır, bir dahaki girişte yeni kullanıcı adını kullanın."
 
 msgid "Admin dashboard"
 msgstr "Yönetim paneli"

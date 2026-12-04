@@ -16,6 +16,50 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'admin_enqueue_scripts', 'flxa_profile_enqueue', 20 );
 add_filter( 'admin_body_class', 'flxa_profile_body_class' );
 add_action( 'wp_ajax_flxa_profile_layout', 'flxa_profile_layout_ajax' );
+add_action( 'wp_ajax_flxa_change_login', 'flxa_change_login_ajax' );
+
+/** Who may rename accounts: administrators who can edit that user (multisite: super admins only). */
+function flxa_can_change_login( $user_id ) {
+	return current_user_can( 'edit_users' ) && current_user_can( 'edit_user', $user_id ) && ( ! is_multisite() || is_super_admin() );
+}
+
+/**
+ * 1.19.0: change a username (WordPress core never does). Admin only; sanitised, unique, written straight to
+ * users.user_login. user_nicename and display_name stay as they are. Own account: the session is renewed.
+ */
+function flxa_change_login_ajax() {
+	check_ajax_referer( 'flxa_change_login', 'nonce' );
+	$id = absint( $_POST['user_id'] ?? 0 );
+	if ( ! $id || ! flxa_can_change_login( $id ) ) {
+		wp_send_json_error( array( 'message' => __( 'You are not allowed to change this username.', 'flx-admin' ) ), 403 );
+	}
+	$user = get_userdata( $id );
+	$new  = sanitize_user( (string) wp_unslash( $_POST['login'] ?? '' ), true );
+	if ( ! $user || '' === $new || ! validate_username( $new ) || mb_strlen( $new ) > 60 ) {
+		wp_send_json_error( array( 'message' => __( 'This username is not valid.', 'flx-admin' ) ), 400 );
+	}
+	if ( $new === $user->user_login ) {
+		wp_send_json_success( array( 'login' => $new ) );
+	}
+	$illegal = (array) apply_filters( 'illegal_user_logins', array() );
+	if ( in_array( strtolower( $new ), array_map( 'strtolower', $illegal ), true ) ) {
+		wp_send_json_error( array( 'message' => __( 'This username is not allowed.', 'flx-admin' ) ), 400 );
+	}
+	if ( username_exists( $new ) ) {
+		wp_send_json_error( array( 'message' => __( 'This username is already taken.', 'flx-admin' ) ), 409 );
+	}
+	global $wpdb;
+	$ok = $wpdb->update( $wpdb->users, array( 'user_login' => $new ), array( 'ID' => $id ) );
+	if ( false === $ok ) {
+		wp_send_json_error( array( 'message' => __( 'The username could not be saved.', 'flx-admin' ) ), 500 );
+	}
+	clean_user_cache( $user );
+	if ( get_current_user_id() === $id ) {
+		wp_set_auth_cookie( $id, true ); // The cookie carries the login name; renew it so the session stays open.
+	}
+	do_action( 'flxa_login_changed', $id, $user->user_login, $new );
+	wp_send_json_success( array( 'login' => $new ) );
+}
 
 /**
  * 1.19.0: movable cards. The layout is kept per viewer (user meta `flxa_profile_layout`):
@@ -214,6 +258,11 @@ function flxa_profile_enqueue() {
 			'layout' => (object) flxa_profile_layout_get(),
 			'ajax'   => admin_url( 'admin-ajax.php' ),
 			'lnonce' => wp_create_nonce( 'flxa_profile_layout' ),
+			'rename' => flxa_can_change_login( $user->ID ) ? array(
+				'nonce' => wp_create_nonce( 'flxa_change_login' ),
+				'id'    => $user->ID,
+				'self'  => get_current_user_id() === $user->ID,
+			) : null,
 			'user'   => array(
 				'name'   => $user->display_name,
 				'login'  => $user->user_login,
@@ -241,6 +290,12 @@ function flxa_profile_enqueue() {
 				'card'        => __( 'Card: %s', 'flx-admin' ),
 				'resetLayout' => __( 'Default layout', 'flx-admin' ),
 				'layoutFail'  => __( 'The layout could not be saved.', 'flx-admin' ),
+				'rename'      => __( 'Change', 'flx-admin' ),
+				'renameCancel' => __( 'Cancel', 'flx-admin' ),
+				'renameTitle' => __( 'Change username?', 'flx-admin' ),
+				'renameText'  => __( 'The username is what this person signs in with. Their display name and profile address do not change.', 'flx-admin' ),
+				'renameSelf'  => __( 'This is your own account: you stay signed in, but next time sign in with the new username.', 'flx-admin' ),
+				'renameFail'  => __( 'The username could not be saved.', 'flx-admin' ),
 			),
 		)
 	);

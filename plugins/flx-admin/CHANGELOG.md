@@ -3,6 +3,7 @@
 ## 1.19.0
 - Kullanıcı düzenleme / profil ekranında kartlar düzenlenebilir (Ahmet): bütün sekmelerde (Genel, Tercihler, Adresler, Güvenlik, Personel) her kart yukarı/aşağı okla ya da geniş ekranda ⠿ tutamağından sürüklenip başka sütuna taşınır. Düzen sekme başına, bakan kişiye göre kaydedilir (user meta `flxa_profile_layout`); sekme çubuğundaki "Varsayılan düzen" düğmesi sıfırlar.
 - Varsayılan düzen dengeli: kartlar üç sütuna en kısa sütuna göre dağılır (Genel'de alttaki boş alan kalmaz; Güvenlik'te Hesap yönetimi, Uygulama parolaları, E-posta onayı yan yana). Uygulama parolaları artık gereksiz tam genişlik değil. 900 px altında sütunlar alt alta dizilir.
+- Yönetici kullanıcı adını değiştirebilir (kendi hesabı dahil): profilde Kullanıcı adı yanında "Değiştir", onay penceresi. Temiz ad, benzersizlik ve yasaklı ad kontrolü yapılır; görünen ad ve profil adresi değişmez; kendi adını değiştirirse oturumu açık kalır. Çok sitede yalnız süper yönetici. Kanca: `flxa_login_changed`.
 
 ## 1.18.5
 - Sağ ve sol boşluk her pencere genişliğinde eşit. Önceden içerik 1440 px altında sağ kenara yapışıyordu (örn. Paketler ekranında "Güncellemeleri kontrol et" ve tablo sağ kenara değiyordu). Artık iki yanda da aynı boşluk var (28 px, telefonda 12 px); pencere daralınca boşluk azalır, sonra içerik küçülür. Tüm ekranlara ortak kabukta uygulanır.

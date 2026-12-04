@@ -134,3 +134,8 @@ body.flxa-pf-pending #your-profile { visibility: hidden; animation: flxa-pf-reve
 /* 1.18.2: "Add user" is on the Users screen (one shared window); the edit screen does not repeat it under the card. */
 .user-edit-php .page-title-action[href*="user-new.php"] { display: none !important; }
 .user-edit-php .flxa-ph__b:not(:has(> :not([href*="user-new.php"]))) { display: none; }
+
+/* 1.19.0: admin can rename the account */
+.flxa-pf-rename { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flxa-pf-rename input[type="text"] { flex: 1 1 200px; width: auto !important; }
+.flxa-pf-rename [hidden] { display: none !important; }

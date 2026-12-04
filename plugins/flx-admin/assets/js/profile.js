@@ -159,6 +159,56 @@
 	reveal();
 	/* Eklentiler sonradan bölüm eklerse (ör. React/JS ile) yeniden gruplanmaz; sunucu çıktısı beklenir. */
 
+	/* Yönetici: kullanıcı adını değiştir (çekirdek alanı kilitli bırakır; ajax ile güvenli yazılır). */
+	(function renameLogin() {
+		var R = P.rename;
+		var inp = d.getElementById('user_login');
+		if (!R || !inp) return;
+		var T = P.i18n;
+		var desc = inp.parentNode.querySelector('.description');
+		var row = el('div', 'flxa-pf-rename');
+		inp.parentNode.insertBefore(row, inp);
+		row.appendChild(inp);
+		var go = el('button', 'button', esc(T.rename)); go.type = 'button';
+		var ok = el('button', 'button button-primary', esc(T.save)); ok.type = 'button'; ok.hidden = true;
+		var no = el('button', 'button', esc(T.renameCancel)); no.type = 'button'; no.hidden = true;
+		[go, ok, no].forEach(function (b) { row.appendChild(b); });
+		var orig = inp.value;
+		function edit(on) {
+			inp.disabled = !on;
+			go.hidden = on; ok.hidden = !on; no.hidden = !on;
+			if (desc) desc.hidden = on;
+			if (on) { inp.focus(); inp.select(); } else { inp.value = orig; }
+		}
+		function fail(m) { if (window.flxDialog && window.flxDialog.toast) window.flxDialog.toast(m || T.renameFail, { type: 'error' }); }
+		go.addEventListener('click', function () { edit(true); });
+		no.addEventListener('click', function () { edit(false); });
+		inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !inp.disabled) { e.preventDefault(); ok.click(); } if (e.key === 'Escape') no.click(); });
+		ok.addEventListener('click', function () {
+			var v = inp.value.trim();
+			if (!v || v === orig) { edit(false); return; }
+			var run = function () {
+				var f = new FormData();
+				f.append('action', 'flxa_change_login'); f.append('nonce', R.nonce); f.append('user_id', R.id); f.append('login', v);
+				ok.disabled = true;
+				fetch(P.ajax, { method: 'POST', body: f, credentials: 'same-origin' })
+					.then(function (r) { return r.json(); })
+					.catch(function () { return null; })
+					.then(function (res) {
+						ok.disabled = false;
+						if (res && res.success) {
+							orig = res.data.login; inp.value = orig; edit(false);
+							var at = d.querySelector('.flxa-pf-sub span'); if (at) at.textContent = '@' + orig;
+						} else { fail(res && res.data && res.data.message); }
+					});
+			};
+			var msg = T.renameText + (R.self ? ' ' + T.renameSelf : '');
+			if (window.flxDialog && window.flxDialog.confirm) {
+				window.flxDialog.confirm({ title: T.renameTitle, message: msg, ok: T.save }).then(function (y) { if (y) run(); });
+			} else { run(); }
+		});
+	})();
+
 	/* Kartlar: sütunlara dağıtılır (varsayılan: en kısa sütuna), taşınır, kullanıcı başına kaydedilir. */
 	function buildBoard(t, panel) {
 		var L = P.i18n;
