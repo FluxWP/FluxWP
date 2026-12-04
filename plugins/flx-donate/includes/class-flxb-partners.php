@@ -484,7 +484,7 @@ final class FLXB_Partners {
 				'to_account'   => $out ? 0 : $acc,
 				'amount'       => $p['amount'],
 				'date'         => $p['paid_at'],
-				'category'     => __( 'Kurum ödemesi', 'flx-payment' ) // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Flux Payment's own category.,
+				'category'     => __( 'Kurum ödemesi', 'flx-payment' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Flux Payment's own category.
 				'party'        => (string) self::name( (int) $p['partner_id'] ),
 				'link_type'    => 'partner_payment',
 				'link_id'      => (int) $id,
