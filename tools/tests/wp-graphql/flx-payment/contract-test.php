@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXPOS_DIR . 'graphql
 		$GLOBALS['flxpos_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 9, count( $GLOBALS['flxpos_ops'] ), 'Flux POS ships 9 persisted operations' );
+flxt_same( 15, count( $GLOBALS['flxpos_ops'] ), 'Flux Payment ships 15 persisted operations' );
 
 function flxpos_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxpos_ops'][ $name ], $vars, $user );
@@ -123,6 +123,59 @@ $r = flxpos_t_op( 'FlxPosAccountDelete', array( 'input' => array( 'id' => $acc['
 flxt_same( array(), $r['data']['flxPosAccountDelete']['accounts'] ?? null, 'delete: account removed' );
 $r = flxpos_t_op( 'FlxPosAccountDelete', array( 'input' => array( 'id' => 'missing' ) ), $admin );
 flxt_ok( ! empty( $r['data']['flxPosAccountDelete']['errors'] ) || ! empty( $r['errors'] ), 'delete: unknown id → error' );
+
+// Payments › Accounts.
+$r = flxpos_t_op( 'FlxPaymentAccounts' );
+flxt_same( 'UNAUTHENTICATED', flxt_code( $r ), 'ledger: visitor → UNAUTHENTICATED' );
+$r = flxpos_t_op( 'FlxPaymentAccounts', array(), $sub );
+flxt_same( 'FORBIDDEN', flxt_code( $r ), 'ledger: subscriber → FORBIDDEN' );
+$r = flxpos_t_op( 'FlxPaymentAccountSave', array( 'input' => array( 'kind' => 'bank' ) ), $sub );
+flxt_same( 'FORBIDDEN', flxt_code( $r ), 'ledger save: subscriber → FORBIDDEN' );
+$r = flxpos_t_op( 'FlxPaymentAccounts', array(), $admin );
+$d = $r['data']['flxPaymentAccounts'] ?? array();
+flxt_ok( empty( $r['errors'] ) && true === ( $d['canManage'] ?? null ) && true === ( $d['canPos'] ?? null ), 'ledger: admin reads and manages', $r['errors'] ?? null );
+flxt_ok( in_array( 'bank', array_column( (array) ( $d['kinds'] ?? array() ), 'value' ), true ), 'ledger: bank kind is offered' );
+
+$iban = 'TR69 0001 0000 0000 0000 0000 00';
+$r    = flxpos_t_op( 'FlxPaymentAccountSave', array( 'input' => array( 'kind' => 'bank', 'name' => 'Test bank', 'currency' => 'TRY', 'iban' => $iban, 'bank' => 'Test' ) ), $admin );
+$id   = (int) ( $r['data']['flxPaymentAccountSave']['databaseId'] ?? 0 );
+flxt_ok( $id > 0 && array() === ( $r['data']['flxPaymentAccountSave']['errors'] ?? null ), 'ledger save: bank account added', $r );
+$r = flxpos_t_op( 'FlxPaymentAccountSave', array( 'input' => array( 'kind' => 'bank', 'name' => 'Copy', 'currency' => 'TRY', 'iban' => $iban ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxPaymentAccountSave']['errors'] ), 'ledger save: the same IBAN twice → error', $r );
+$r = flxpos_t_op( 'FlxPaymentAccountSave', array( 'input' => array( 'kind' => 'bank', 'name' => 'Bad', 'currency' => 'TRY', 'iban' => 'TR690001000000000000000001' ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxPaymentAccountSave']['errors'] ), 'ledger save: invalid IBAN → error', $r );
+$r = flxpos_t_op( 'FlxPaymentAccountSave', array( 'input' => array( 'kind' => 'bank', 'name' => 'No IBAN', 'currency' => 'TRY' ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxPaymentAccountSave']['errors'] ), 'ledger save: bank without IBAN → error', $r );
+
+// Account types: a custom kind with its own unit.
+$kinds   = array_map(
+	static fn( $k ) => array( 'key' => $k['key'], 'label' => $k['label'], 'unit' => $k['unit'], 'unitLabel' => $k['unitLabel'], 'iban' => $k['iban'], 'active' => $k['active'] ),
+	(array) ( $d['kindDefs'] ?? array() )
+);
+$kinds[] = array( 'key' => '', 'label' => 'Gümüş', 'unit' => 'XAG', 'unitLabel' => 'gr gümüş', 'iban' => false, 'active' => true );
+$r       = flxpos_t_op( 'FlxPaymentKindsSave', array( 'input' => array( 'kinds' => $kinds ) ), $admin );
+flxt_same( array(), $r['data']['flxPaymentKindsSave']['errors'] ?? null, 'kinds: custom kind saved' );
+$r    = flxpos_t_op( 'FlxPaymentAccounts', array(), $admin );
+$defs = array_column( (array) ( $r['data']['flxPaymentAccounts']['kindDefs'] ?? array() ), null, 'unit' );
+$key  = (string) ( $defs['XAG']['key'] ?? '' );
+flxt_ok( '' !== $key, 'kinds: the new kind is listed' );
+$r   = flxpos_t_op( 'FlxPaymentAccountSave', array( 'input' => array( 'kind' => $key, 'name' => 'Kasa gümüş', 'currency' => 'TRY' ) ), $admin );
+$sid = (int) ( $r['data']['flxPaymentAccountSave']['databaseId'] ?? 0 );
+$r   = flxpos_t_op( 'FlxPaymentAccounts', array(), $admin );
+$row = array_column( (array) ( $r['data']['flxPaymentAccounts']['items'] ?? array() ), null, 'databaseId' )[ $sid ] ?? array();
+flxt_same( 'XAG', $row['currency'] ?? null, 'kinds: an account of a unit kind takes the unit' );
+
+// Excel.
+$r = flxpos_t_op( 'FlxPaymentAccountsSheet', array( 'template' => true ), $admin );
+flxt_ok( str_ends_with( (string) ( $r['data']['flxPaymentAccountsSheet']['filename'] ?? '' ), '.xlsx' ) && '' !== ( $r['data']['flxPaymentAccountsSheet']['data'] ?? '' ), 'sheet: template is an xlsx', $r['errors'] ?? null );
+$r = flxpos_t_op( 'FlxPaymentAccountsImport', array( 'input' => array( 'file' => 'bm90IGEgZmlsZQ==', 'name' => 'x.pdf', 'apply' => false ) ), $admin );
+flxt_ok( ! empty( $r['data']['flxPaymentAccountsImport']['errors'] ), 'import: wrong file type → error', $r );
+
+// Delete.
+foreach ( array( $id, $sid ) as $x ) {
+	$r = flxpos_t_op( 'FlxPaymentAccountDelete', array( 'input' => array( 'id' => $x ) ), $admin );
+	flxt_same( array(), $r['data']['flxPaymentAccountDelete']['errors'] ?? null, 'ledger delete: account ' . $x . ' removed' );
+}
 
 wp_delete_user( $sub );
 flxt_done();
