@@ -1,0 +1,13 @@
+mutation FlxMigrateStep {
+  flxMigrateStep(input: {}) {
+    run {
+      ...FlxMigrateRunFields
+      ...FlxMigrateLogFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}
