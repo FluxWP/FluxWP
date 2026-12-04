@@ -12,6 +12,8 @@ Flux Migrate is administrator-only (`manage_options`). A **transfer** is a job t
 - Every transfer is safe to run again: what is already in place is skipped, not written twice.
 - A transfer whose source or target plugin is not on the site is not listed.
 
+The transfers into Flux Payment: Flux Chat receipts, WooCommerce orders (and refunds), payments staff reported on gifts, and Flux Donate partner payments. Each is written through Flux Payment's own functions with a key that stops a second run from writing it twice.
+
 The screen is a React screen over Flux GraphQL (needs Flux GraphQL and Flux Backup). Plugins never migrate each other's data on their own; a transfer between plugins is added here as a job (`docs/flx-migrate/API.md`).
 
 ## Old names → FluxWP names

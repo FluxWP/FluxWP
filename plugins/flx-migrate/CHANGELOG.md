@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 0.3.0
+- **Flux Payment aktarımları** (dört yeni iş; Flux Payment ve kaynak eklenti sitede yoksa listede görünmez; hepsi elle başlar, tekrar çalıştırılabilir, yedek alır, Geri al ile döner):
+  - **Chat dekontları → Payment dekontları**: `flxc_dekonts` kayıtları `flxpay_receipt_register()` ile Payment dekont defterine, eski satır numarası `legacy_id` olarak yazılır (kopyalanan atlanır, kayıt zamanı korunur). Chat tablosuna dokunulmaz.
+  - **WooCommerce siparişleri → Payment hareketleri**: ödenmiş ve havale bekleyen eski siparişler `FLXPAY_WC::record()` ile ödemenin girdiği hesaba gelir olarak (`wc_order:<id>`), iadeleri gider olarak (`wc_refund:<id>`) yazılır. İptal/başarısız siparişler yazılmaz; siparişlere dokunulmaz.
+  - **Bağışlardaki personel ödemeleri → Payment hareketleri**: bağış kaydındaki `staff_paid` girdileri bağışa bağlı gelir olarak yazılır (nakit → personelin kasası, havale → dekontun gösterdiği hesap ya da site banka hesabı; onaylı = onaylı, değilse bekliyor). Anahtar `flxc-staff-paid-<bağış>-<sıra>`.
+  - **İş ortağı ödemeleri → Payment hareketleri**: `flxb_partner_payments` kayıtları gider (ödenen) ya da gelir (alınan) olarak iş ortağına bağlı yazılır, anahtar `flxb-partner-payment-<id>`. Eski kayıt hesabı bilmediği için o birimdeki site kasası kullanılır (`flxm_partner_payment_account` filtresiyle değişir).
+- Testler: `tools/tests/wp-graphql/flx-migrate/payments-test.php` (örnek veriyle tarama, yazma, ikinci çalıştırma, partiler, yedekli çalıştırma).
+
 ## 0.2.1
 - Eski ad eşlemesi: `yt-roller` artık `flx-admin`'e gider (Flux Roles, Flux Admin 1.20.0'ın parçası).
 
