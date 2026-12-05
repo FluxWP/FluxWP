@@ -539,11 +539,37 @@ add_action(
 			. 'if(c.llms)reg({name:"site_overview",description:c.t.overview,inputSchema:{type:"object",properties:{}},annotations:{readOnlyHint:true},'
 			. 'execute:function(){return fetch(c.llms,{credentials:"same-origin"}).then(function(r){return r.text()})}});'
 			. '})(' . $cfg . ');';
+		// Önbellek/hız eklentileri (LiteSpeed "JS geciktir", WP Rocket, Cloudflare Rocket Loader, Autoptimize, WP Meteor)
+		// satır içi betiği kullanıcı etkileşimine kadar bekletiyordu: ajan sayfa açılışında hiç araç görmüyordu.
+		$attrs = array(
+			'id'                       => 'flxseo-webmcp',
+			'data-no-optimize'         => '1',
+			'data-no-defer'            => '1',
+			'data-no-minify'           => '1',
+			'data-cfasync'             => 'false',
+			'nowprocket'               => true,
+			'data-noptimize'           => '1',
+			'data-wpmeteor-nooptimize' => 'true',
+		);
 		if ( function_exists( 'wp_print_inline_script_tag' ) ) {
-			wp_print_inline_script_tag( $js, array( 'id' => 'flxseo-webmcp' ) );
+			wp_print_inline_script_tag( $js, $attrs );
 		} else {
-			echo '<script id="flxseo-webmcp">' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			echo '<script id="flxseo-webmcp" data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket>' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 	},
 	50
 );
+
+/* LiteSpeed Cache dışlama listeleri (öznitelik yetmezse diye; betik içindeki benzersiz parça ile eşleşir). */
+foreach ( array( 'litespeed_optimize_js_excludes', 'litespeed_optm_js_defer_exc', 'litespeed_optm_gm_js_exc' ) as $flxseo_ls_filter ) {
+	add_filter(
+		$flxseo_ls_filter,
+		function ( $list ) {
+			$list   = (array) $list;
+			$list[] = 'flxseo-webmcp';
+			$list[] = 'modelContext';
+			return $list;
+		}
+	);
+}
+unset( $flxseo_ls_filter );
