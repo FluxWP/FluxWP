@@ -109,7 +109,12 @@ function flxseo_country_from_address( $address ) {
  * Ayrılamayan her şey streetAddress'te kalır; ajan adresi tahmin etmeden okur.
  */
 function flxseo_split_address( $address ) {
-	$parts = array_values( array_filter( array_map( 'trim', explode( ',', preg_replace( '/\s+/u', ' ', (string) $address ) ) ), 'strlen' ) );
+	$parts = array_values( array_filter(
+		array_map( 'trim', explode( ',', (string) preg_replace( '/\s+/u', ' ', (string) $address ) ) ),
+		function ( $v ) {
+			return '' !== $v;
+		}
+	) );
 	$out   = array();
 	if ( $parts && '' !== flxseo_country_from_address( end( $parts ) ) ) {
 		array_pop( $parts );
@@ -136,7 +141,12 @@ function flxseo_split_address( $address ) {
 		}
 	}
 	$out['streetAddress'] = implode( ', ', $parts );
-	return array_filter( $out, 'strlen' );
+	return array_filter(
+		$out,
+		function ( $v ) {
+			return '' !== $v;
+		}
+	);
 }
 
 /**
