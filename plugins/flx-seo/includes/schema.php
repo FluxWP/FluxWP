@@ -55,16 +55,98 @@ function flxseo_breadcrumbs() {
 	return $items;
 }
 
-/** Ülke kodu: ayar, yoksa WooCommerce mağaza ülkesi; bilinmiyorsa boş. */
+/**
+ * Ülke kodu: ayar, yoksa kurum profili adresinin son parçası (ör. "…, Türkiye"), yoksa WooCommerce mağaza ülkesi.
+ * Adres WooCommerce'ten önce gelir: WooCommerce kurulumda "US" varsayılanıyla gelir, Türkiye'deki kurum US görünüyordu.
+ */
 function flxseo_org_country() {
 	$c = (string) flxseo_opt( 'country' );
+	if ( '' === $c && function_exists( 'flx_profile' ) ) {
+		$c = flxseo_country_from_address( (string) flx_profile( 'address', '' ) );
+	}
 	if ( '' === $c ) {
 		$c = strtoupper( substr( (string) get_option( 'woocommerce_default_country', '' ), 0, 2 ) );
 	}
-	if ( '' === $c && function_exists( 'flx_profile' ) && preg_match( '/(T[üu]rkiye|Turkey)\s*$/iu', trim( (string) flx_profile( 'address', '' ) ) ) ) {
-		$c = 'TR';
-	}
 	return preg_match( '/^[A-Z]{2}$/', $c ) ? $c : '';
+}
+
+/** Adresin son parçasındaki ülke adından ISO kodu (yalnız bilinen adlar; bilinmezse boş). */
+function flxseo_country_from_address( $address ) {
+	$parts = array_map( 'trim', explode( ',', (string) $address ) );
+	$last  = mb_strtolower( (string) end( $parts ), 'UTF-8' );
+	$map   = (array) apply_filters(
+		'flxseo_country_names',
+		array(
+			'türkiye'        => 'TR',
+			'turkiye'        => 'TR',
+			'turkey'         => 'TR',
+			'deutschland'    => 'DE',
+			'germany'        => 'DE',
+			'almanya'        => 'DE',
+			'latvija'        => 'LV',
+			'latvia'         => 'LV',
+			'letonya'        => 'LV',
+			'united kingdom' => 'GB',
+			'uk'             => 'GB',
+			'united states'  => 'US',
+			'usa'            => 'US',
+			'nederland'      => 'NL',
+			'netherlands'    => 'NL',
+			'france'         => 'FR',
+			'österreich'     => 'AT',
+			'austria'        => 'AT',
+			'belgium'        => 'BE',
+			'belgië'         => 'BE',
+			'belgique'       => 'BE',
+		)
+	);
+	return isset( $map[ $last ] ) ? (string) $map[ $last ] : '';
+}
+
+/**
+ * Tek satır profil adresini PostalAddress alanlarına ayırır:
+ * "Sokak No: 1, Semt / İl, 34000, Türkiye" → streetAddress, addressLocality, addressRegion, postalCode.
+ * Ayrılamayan her şey streetAddress'te kalır; ajan adresi tahmin etmeden okur.
+ */
+function flxseo_split_address( $address ) {
+	$parts = array_values( array_filter(
+		array_map( 'trim', explode( ',', (string) preg_replace( '/\s+/u', ' ', (string) $address ) ) ),
+		function ( $v ) {
+			return '' !== $v;
+		}
+	) );
+	$out   = array();
+	if ( $parts && '' !== flxseo_country_from_address( end( $parts ) ) ) {
+		array_pop( $parts );
+	}
+	foreach ( $parts as $i => $p ) {
+		if ( preg_match( '/^\d{4,6}$/', $p ) ) {
+			$out['postalCode'] = $p;
+			unset( $parts[ $i ] );
+		}
+	}
+	$parts = array_values( $parts );
+	if ( count( $parts ) >= 2 ) {
+		$city = array_pop( $parts );
+		if ( preg_match( '/^((?:[A-Z]{2}-)?\d{4,6})\s+(.+)$/u', $city, $m ) ) { // "34000 İstanbul", "LV-1010 Rīga"
+			$out['postalCode'] = $m[1];
+			$city              = $m[2];
+		}
+		$bits = array_map( 'trim', explode( '/', $city ) );
+		if ( 2 === count( $bits ) && '' !== $bits[0] && '' !== $bits[1] ) {
+			$out['addressLocality'] = $bits[0];
+			$out['addressRegion']   = $bits[1];
+		} else {
+			$out['addressLocality'] = $city;
+		}
+	}
+	$out['streetAddress'] = implode( ', ', $parts );
+	return array_filter(
+		$out,
+		function ( $v ) {
+			return '' !== $v;
+		}
+	);
 }
 
 /**
@@ -86,11 +168,8 @@ function flxseo_org_contact() {
 			'postalCode'      => flxseo_opt( 'postal' ),
 		);
 	} elseif ( '' !== $prof( 'address' ) ) {
-		// Profil adresi tek satır: tamamı streetAddress olarak verilir.
-		$address = array(
-			'@type'         => 'PostalAddress',
-			'streetAddress' => preg_replace( '/\s+/u', ' ', $prof( 'address' ) ),
-		);
+		// Profil adresi tek satır: sokak, ilçe / il, posta kodu ve ülke ayrılır.
+		$address = array_merge( array( '@type' => 'PostalAddress' ), flxseo_split_address( $prof( 'address' ) ) );
 	}
 	if ( $address ) {
 		$address['addressCountry'] = flxseo_org_country();

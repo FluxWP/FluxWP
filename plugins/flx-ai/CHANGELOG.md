@@ -1,5 +1,8 @@
 # Flux AI — Değişiklikler
 
+## 0.38.5
+- MCP Server Card: MCP kapalıyken `/.well-known/mcp/server-card.json` 404'ü sayfa önbelleğine girmez; MCP aç/kapa değişince kart adresleri ve ana sayfa LiteSpeed önbelleğinden temizlenir. Önceden MCP açıldıktan sonra da önbellekteki 404 verilmeye devam ediyordu.
+
 ## 0.38.4
 - Prompt önbelleği artık OpenRouter ve Flux Cloud'da da çalışıyor (önceden yalnız doğrudan Anthropic anahtarında). Claude modellerinde önbellek işaretli sabit sistem parçası `cache_control` kırılma noktası olur (araçlar + sabit talimat), istek ayrıca üstte otomatik önbellek taşır; araç turlarında geçmiş de önbellekten okunur. 1 saat modunda `ttl: 1h`. Gemini'de yalnız parça kırılma noktası (5 dk). Diğer modeller kendiliğinden önbellekler. Ayarlar › Önbellek (kapalı / 5 dk / 1 sa) hepsine uygulanır.
 - `session` seçeneği (ya da `chat_id`) özetlenmiş OpenRouter `session_id`'si olur; bir sohbet aynı sağlayıcıda kalır ve önbelleğe isabet eder.

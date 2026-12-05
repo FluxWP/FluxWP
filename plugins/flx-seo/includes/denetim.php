@@ -805,6 +805,9 @@ function flxseo_audit_analyze( array $page, $url ) {
 	}
 	if ( ! preg_match( '/modelContext[^;]{0,80}registerTool|registerTool\s*\(|<form\b[^>]*\btoolname=/i', $html ) ) {
 		$add( 'webmcp-tools', 'medium' );
+	} elseif ( preg_match( '/<script\b[^>]*\btype=["\'](?!text\/javascript|module|application\/javascript)[^"\']*["\'][^>]*>[^<]{0,200}modelContext/i', $html, $m ) ) {
+		// Betik var ama bir hız eklentisi onu etkileşime kadar bekletiyor (ör. type="litespeed/javascript"): ajan açılışta araç görmez.
+		$add( 'webmcp-tools', 'medium', array( mb_substr( $m[0], 0, 160 ) ) );
 	}
 	if ( untrailingslashit( strtok( $url, '?' ) ) === untrailingslashit( home_url( '/' ) ) ) {
 		$pages = flxseo_audit_key_pages_missing( $xp );
