@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.12.3
+- Site Kit "Google ile Oturum Açma" uyarısı giderildi: Site Kit giriş sayfasını wp-login.php'ye HEAD isteği atarak denetler, özel giriş adresi açıkken 404 görüp "giriş sayfası beklenen konumda erişilebilir değil" diyordu. WordPress'in kendi HEAD yoklamasına gövdesiz 200 döner; GET/POST ve diğer istemciler eskisi gibi engellenir (`flxp_login_head_probe` filtresi).
+
 ## 0.12.2
 - Yönetim ekranları için dil katalogları güncellendi.
 
