@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.9
+
+- Gömülü WPGraphQL 2.28.0 → 2.30.0 (haftalık otomatik güncelleme).
+
 ## 0.8.8
 - Ortak ekran genişliği: her ekranın ana paneli aynı en fazla genişlikte ve ortada (`--flx-page-max`, varsayılan 1440 px; Flux Admin › Görünüm › Ekran genişliği). Önceden paneller geniş ekranda sola yaslı ve tam genişlikti, bazı ekranlar dar kalıyordu.
 

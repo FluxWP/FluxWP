@@ -7,22 +7,22 @@ namespace Composer\Autoload;
 class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
 {
     public static $prefixLengthsPsr4 = array (
-        'W' => 
+        'W' =>
         array (
             'WPGraphQL\\' => 10,
         ),
-        'G' => 
+        'G' =>
         array (
             'GraphQL\\' => 8,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'WPGraphQL\\' => 
+        'WPGraphQL\\' =>
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
-        'GraphQL\\' => 
+        'GraphQL\\' =>
         array (
             0 => __DIR__ . '/..' . '/webonyx/graphql-php/src',
         ),
@@ -267,9 +267,13 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'WPGraphQL' => __DIR__ . '/../..' . '/src/WPGraphQL.php',
         'WPGraphQL\\Admin\\Admin' => __DIR__ . '/../..' . '/src/Admin/Admin.php',
         'WPGraphQL\\Admin\\AdminNotices' => __DIR__ . '/../..' . '/src/Admin/AdminNotices.php',
+        'WPGraphQL\\Admin\\DataSharing' => __DIR__ . '/../..' . '/src/Admin/DataSharing.php',
+        'WPGraphQL\\Admin\\DataSharingNotice' => __DIR__ . '/../..' . '/src/Admin/DataSharingNotice.php',
+        'WPGraphQL\\Admin\\EmailUpdates' => __DIR__ . '/../..' . '/src/Admin/EmailUpdates.php',
         'WPGraphQL\\Admin\\Extensions\\Extensions' => __DIR__ . '/../..' . '/src/Admin/Extensions/Extensions.php',
         'WPGraphQL\\Admin\\Extensions\\Registry' => __DIR__ . '/../..' . '/src/Admin/Extensions/Registry.php',
         'WPGraphQL\\Admin\\GraphiQL\\GraphiQL' => __DIR__ . '/../..' . '/src/Admin/GraphiQL/GraphiQL.php',
+        'WPGraphQL\\Admin\\ReactJsxRuntime' => __DIR__ . '/../..' . '/src/Admin/ReactJsxRuntime.php',
         'WPGraphQL\\Admin\\SettingsReview\\AdminPage' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/AdminPage.php',
         'WPGraphQL\\Admin\\SettingsReview\\FieldFactory' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/FieldFactory.php',
         'WPGraphQL\\Admin\\SettingsReview\\RestController' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/RestController.php',
