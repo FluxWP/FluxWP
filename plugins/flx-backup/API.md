@@ -181,3 +181,20 @@ Dizin `flxy_backups` seçeneğindedir (autoload kapalı). Kaybolursa (ör. verit
 ## Portable background execution
 
 See the [shared worker contract](../../docs/background-workers/API.md) for automatic Docker worker detection, heartbeat expiry and ordinary WordPress fallback. Asynchronous backups prefer the worker. Restores and synchronous pre-update snapshots retain their existing execution path.
+
+## Multisite site export
+
+`wp flx backup export-site /private/path/site.zip --url=https://site.example`
+
+The command exports the chosen site's database tables and standard uploads directory. For the
+main site, the database export covers core site tables and the uploads export excludes other
+sites' directories. A subsite export includes plugin tables matching its site-specific prefix.
+Network users, network tables, themes and plugins are shared resources and are excluded.
+Site options can contain credentials, and site tables can contain customer data. Export to a
+private directory outside the WordPress root.
+
+The site package uses a separate format. Whole-installation restore cannot use this package.
+
+`wp flx backup inspect-site /private/path/site.zip --url=https://target.example` previews the
+source and target URLs and matches source tables with existing target tables. Missing matches
+are shown as `null`. The command reads metadata without extracting the package or running SQL.

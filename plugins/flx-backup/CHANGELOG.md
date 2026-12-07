@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.6
+- `wp flx backup export-site <destination> --url=<site>` seçili Multisite sitesinin tablolarını ve yüklemelerini bağımsız bir ZIP dosyasına aktarır.
+
 ## 1.8.5
 - Yönetim ekranları için dil katalogları güncellendi.
 

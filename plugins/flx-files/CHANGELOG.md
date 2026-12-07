@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.4
+- Multisite ağlarında dış MCP istemcileri yalnız seçili sitenin etkin temasını okuyabilir. Yazma açıksa yalnız o sitenin kendine ait alt temasındaki CSS ve JSON dosyaları düzenlenebilir.
+
 ## 0.4.3
 - Yönetim ekranları için dil katalogları güncellendi.
 

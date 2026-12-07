@@ -90,8 +90,18 @@ final class FLXAI_Mcp_Service {
 	 * Creates a key. With tools given the key sees and runs only those.
 	 *
 	 * @param list<string> $tools Tool names; empty for no limit.
+	 * @return FLXAI_Mcp_New_Key|WP_Error
 	 */
-	public static function create_key( string $name, array $tools ): FLXAI_Mcp_New_Key {
+	public static function create_key( string $name, array $tools ) {
+		$known = array_map( 'sanitize_key', array_map( 'strval', array_keys( FLXAI_Cast::arr( flxai_mcp_tools() ) ) ) );
+		$limit = array_values( array_unique( array_intersect( array_map( 'sanitize_key', $tools ), $known ) ) );
+		if ( $tools && ! $limit ) {
+			return new WP_Error(
+				'flxai_key_tools',
+				__( 'Select at least one available MCP tool for this key.', 'flx-ai' ),
+				array( 'status' => 400, 'graphql_code' => 'INVALID_INPUT', 'field' => 'tools' )
+			);
+		}
 		$keys        = FLXAI_Cast::arr( flxai_mcp_keys() );
 		$key         = 'flxmcp_' . wp_generate_password( 40, false, false );
 		$id          = wp_generate_uuid4();
@@ -104,8 +114,6 @@ final class FLXAI_Mcp_Service {
 			'last_used' => 0,
 			'hint'      => substr( $key, -4 ),
 		);
-		$known       = array_map( 'sanitize_key', array_map( 'strval', array_keys( FLXAI_Cast::arr( flxai_mcp_tools() ) ) ) );
-		$limit       = array_values( array_intersect( array_map( 'sanitize_key', $tools ), $known ) );
 		if ( $limit ) {
 			$keys[ $id ]['tools'] = $limit;
 		}

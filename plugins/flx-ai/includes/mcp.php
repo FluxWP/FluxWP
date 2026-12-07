@@ -552,6 +552,9 @@ add_action(
 				sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ),
 				array_map( 'sanitize_key', (array) wp_unslash( $_POST['tools'] ?? array() ) )
 			);
+			if ( is_wp_error( $r ) ) {
+				wp_die( esc_html( $r->get_error_message() ), '', array( 'response' => 400, 'back_link' => true ) );
+			}
 			set_transient( 'flxai_mcp_new_key_' . get_current_user_id(), $r->key, 300 );
 		} elseif ( 'revoke' === $do ) {
 			FLXAI_Mcp_Service::revoke_key( sanitize_text_field( wp_unslash( $_POST['id'] ?? '' ) ) );

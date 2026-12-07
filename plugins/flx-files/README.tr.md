@@ -12,6 +12,8 @@ WordPress yöneticileri için AI ve MCP destekli modern dosya yöneticisi.
 
 WordPress 6.4+ ve PHP 7.4+ gerekir. Flux AI & MCP isteğe bağlı.
 
+Multisite ağında her sitenin MCP bağlantısı yalnız o sitenin etkin temasını görür. Flux Files ayarlarında MCP yazma ve kod düzenleme açık olduğunda, yalnız o sitenin kullandığı bir alt temadaki CSS ve JSON dosyaları yazılabilir. PHP, JavaScript ve HTML değişikliklerini temanın kaynak deposunda hazırlayın ve WordPress’e temanın yeni sürümünü yükleyin.
+
 ## Maintainers
 
 Ahmet Yılmaz · [@sharkpaw](https://github.com/sharkpaw)
