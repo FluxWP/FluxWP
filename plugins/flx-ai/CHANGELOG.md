@@ -1,5 +1,8 @@
 # Flux AI — Değişiklikler
 
+## 0.38.6
+- MCP anahtarı oluştururken seçilen araçların hiçbiri mevcut değilse istek reddedilir. Böylece geçersiz bir araç seçimi sınırsız bir anahtar oluşturmaz.
+
 ## 0.38.5
 - MCP Server Card: MCP kapalıyken `/.well-known/mcp/server-card.json` 404'ü sayfa önbelleğine girmez; MCP aç/kapa değişince kart adresleri ve ana sayfa LiteSpeed önbelleğinden temizlenir. Önceden MCP açıldıktan sonra da önbellekteki 404 verilmeye devam ediyordu.
 
