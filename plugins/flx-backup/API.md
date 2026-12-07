@@ -184,6 +184,11 @@ See the [shared worker contract](../../docs/background-workers/API.md) for autom
 
 ## Multisite site export
 
+Network Admin → Sites → Flux Backup export lets network administrators choose a subsite
+in the current network and download a newly generated format 2 ZIP. The temporary archive
+is removed after the download. ZIP generation requires temporary disk space and is subject
+to hosting request limits.
+
 `wp flx backup export-site /private/path/site.zip --url=https://site.example`
 
 The command exports the chosen site's database tables and standard uploads directory. For the

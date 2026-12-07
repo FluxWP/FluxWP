@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Backup
  * Description:       Her eklenti/tema güncellemesinden önce otomatik yedek alır, zamanlanmış tam yedekler, kota ve saklama süresi yönetimi, grafikli depolama paneli ve seçerek geri yükleme. Hostinger paylaşımlı barındırma ile uyumludur.
- * Version:           1.8.7
+ * Version:           1.8.8
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -23,7 +23,7 @@ if ( defined( 'FLXY_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXY_VERSION', '1.8.7' );
+define( 'FLXY_VERSION', '1.8.8' );
 define( 'FLXY_FILE', __FILE__ );
 define( 'FLXY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXY_URL', plugin_dir_url( __FILE__ ) );
@@ -135,7 +135,7 @@ if ( is_admin() ) {
 	if ( is_multisite() ) {
 		require_once FLXY_DIR . 'includes/class-flxy-site-export.php';
 		require_once FLXY_DIR . 'includes/class-flxy-site-import.php';
-		require_once FLXY_DIR . 'includes/class-flxy-site-import-admin.php';
-		FLXY_Site_Import_Admin::init();
+		require_once FLXY_DIR . 'includes/class-flxy-site-transfer-admin.php';
+		FLXY_Site_Transfer_Admin::init();
 	}
 }

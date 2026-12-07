@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.8
+- Ağ Yönetimi’nde kaynak alt site seçilip güncel Flux Backup ZIP’i doğrudan indirilebilir. Paket paneldeki alt site içe aktarımıyla uyumludur.
+
 ## 1.8.7
 - Ağ Yönetimi’nde seçili alt siteye Flux Backup ZIP içe aktarımı. İşlem öncesi kurtarma yedeği alınır ve veritabanı yazımları tek işlemde uygulanır.
 

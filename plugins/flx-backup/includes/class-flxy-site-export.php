@@ -11,7 +11,7 @@ final class FLXY_Site_Export {
 
 	public const FORMAT = 'flx-backup-site';
 
-	/** Get the source scope using the site WP-CLI bootstrapped with --url. */
+	/** Get the source scope using the current site context. */
 	public static function scope(): array|WP_Error {
 		global $wpdb;
 		if ( ! is_multisite() ) {
