@@ -54,7 +54,11 @@ final class FLXY_Site_Import {
 		if ( $target['main'] || FLXY_DB::is_sqlite() ) {
 			throw new RuntimeException( __( 'Import requires a subsite with transactional MySQL or MariaDB tables.', 'flx-backup' ) );
 		}
-		$lock = 'flxy-site-' . substr( hash( 'sha256', DB_NAME . ':' . $target['prefix'] ), 0, 48 );
+		$database = $wpdb->get_var( 'SELECT DATABASE()' );
+		if ( ! is_string( $database ) || '' === $database ) {
+			throw new RuntimeException( __( 'The target database could not be identified.', 'flx-backup' ) );
+		}
+		$lock = 'flxy-site-' . substr( hash( 'sha256', $database . ':' . $target['prefix'] ), 0, 48 );
 		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) {
 			throw new RuntimeException( __( 'Another import is active for this subsite.', 'flx-backup' ) );
 		}
@@ -105,11 +109,9 @@ final class FLXY_Site_Import {
 		global $wpdb;
 		foreach ( $tables as $table ) {
 			$info = $wpdb->get_row( $wpdb->prepare( 'SHOW TABLE STATUS WHERE Name = %s', $table ) );
-			$wpdb->last_error = '';
 			$triggers = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE EVENT_OBJECT_SCHEMA = DATABASE() AND EVENT_OBJECT_TABLE = %s', $table ) );
-			$trigger_error = $wpdb->last_error;
 			$keys = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE (TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND REFERENCED_TABLE_NAME IS NOT NULL) OR (REFERENCED_TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = %s)', $table, $table ) );
-			if ( 'InnoDB' !== ( $info->Engine ?? '' ) || '0' !== (string) $triggers || '0' !== (string) $keys || $trigger_error || $wpdb->last_error ) {
+			if ( 'InnoDB' !== ( $info->Engine ?? '' ) || '0' !== (string) $triggers || '0' !== (string) $keys ) {
 				throw new RuntimeException( __( 'A target table does not support isolated transactional import.', 'flx-backup' ) );
 			}
 		}
