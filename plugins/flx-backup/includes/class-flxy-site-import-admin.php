@@ -1,0 +1,153 @@
+<?php
+/**
+ * Network administration screen for site package import.
+ *
+ * @package flx-backup
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/class-flxy-site-package.php';
+
+final class FLXY_Site_Import_Admin {
+
+	private const PAGE = 'flxy-site-import';
+	private const ACTION = 'flxy_site_import';
+	private const DOWNLOAD = 'flxy_site_recovery';
+
+	public static function init(): void {
+		add_action( 'network_admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'submit' ) );
+		add_action( 'admin_post_' . self::DOWNLOAD, array( __CLASS__, 'download' ) );
+	}
+
+	public static function menu(): void {
+		add_submenu_page(
+			'sites.php',
+			__( 'Import site with Flux Backup', 'flx-backup' ),
+			__( 'Flux Backup import', 'flx-backup' ),
+			'manage_sites',
+			self::PAGE,
+			array( __CLASS__, 'render' )
+		);
+	}
+
+	private static function authorize(): void {
+		if ( ! FLXY_Site_Import::can_import() ) {
+			wp_die( esc_html__( 'Only a network administrator can import a site package.', 'flx-backup' ), '', array( 'response' => 403 ) );
+		}
+	}
+
+	private static function result_key(): string {
+		return self::ACTION . '_result_' . get_current_user_id();
+	}
+
+	public static function render(): void {
+		self::authorize();
+		$result = get_site_transient( self::result_key() );
+		if ( $result ) {
+			delete_site_transient( self::result_key() );
+		}
+		$sites = array_filter(
+			get_sites( array( 'network_id' => get_current_network_id(), 'number' => 0, 'orderby' => 'domain' ) ),
+			array( 'FLXY_Site_Import', 'valid_target' )
+		);
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Import site with Flux Backup', 'flx-backup' ); ?></h1>
+			<?php if ( is_array( $result ) ) : ?>
+				<div class="notice <?php echo empty( $result['success'] ) ? 'notice-error' : 'notice-success'; ?>">
+					<p><?php echo esc_html( $result['message'] ); ?></p>
+					<?php if ( ! empty( $result['recovery'] ) ) : ?>
+						<p><a href="<?php echo esc_url( self::download_url( $result['recovery'] ) ); ?>"><?php esc_html_e( 'Download the target’s pre-import backup', 'flx-backup' ); ?></a></p>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+			<?php if ( ! $sites ) : ?>
+				<p><?php esc_html_e( 'Create a subsite in this network before importing a package.', 'flx-backup' ); ?></p>
+			<?php else : ?>
+				<p><?php esc_html_e( 'Import a current Flux Backup site package. This replaces WordPress content in the selected subsite and adds its media to a new folder.', 'flx-backup' ); ?></p>
+				<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
+					<?php wp_nonce_field( self::ACTION ); ?>
+					<table class="form-table">
+						<tr>
+							<th scope="row"><label for="flxy-site-target"><?php esc_html_e( 'Target subsite', 'flx-backup' ); ?></label></th>
+							<td>
+								<select required name="target" id="flxy-site-target">
+									<option value=""><?php esc_html_e( 'Select a subsite', 'flx-backup' ); ?></option>
+									<?php foreach ( $sites as $site ) : ?>
+										<option value="<?php echo esc_attr( (string) $site->blog_id ); ?>"><?php echo esc_html( $site->domain . $site->path ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="flxy-site-package"><?php esc_html_e( 'Flux Backup site package', 'flx-backup' ); ?></label></th>
+							<td>
+								<input type="file" required accept=".zip,application/zip" id="flxy-site-package" name="package">
+								<p class="description"><?php printf( esc_html__( 'Maximum upload size: %s', 'flx-backup' ), esc_html( size_format( wp_max_upload_size() ) ) ); ?></p>
+							</td>
+						</tr>
+					</table>
+					<p><label><input type="checkbox" name="confirm" value="1" required> <?php esc_html_e( 'Replace the selected subsite’s content after creating its recovery backup.', 'flx-backup' ); ?></label></p>
+					<?php submit_button( __( 'Import into selected subsite', 'flx-backup' ) ); ?>
+				</form>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	public static function submit(): void {
+		self::authorize();
+		check_admin_referer( self::ACTION );
+		$target = isset( $_POST['target'] ) && is_string( $_POST['target'] ) ? absint( $_POST['target'] ) : 0;
+		$upload = $_FILES['package'] ?? array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$file   = is_string( $upload['tmp_name'] ?? null ) ? $upload['tmp_name'] : '';
+		if ( '1' !== ( $_POST['confirm'] ?? '' ) || UPLOAD_ERR_OK !== ( $upload['error'] ?? null ) || ! is_uploaded_file( $file ) ) {
+			$result = new WP_Error( 'flxy_site_upload', __( 'Select a target and a valid site ZIP, then confirm the import.', 'flx-backup' ) );
+		} else {
+			$result = FLXY_Site_Import::run( $target, $file );
+		}
+
+		if ( is_wp_error( $result ) ) {
+			$notice = array( 'message' => $result->get_error_message(), 'recovery' => $result->get_error_data()['recovery'] ?? '' );
+		} else {
+			$notice = array(
+				'success'  => true,
+				/* translators: 1: site URL, 2: database rows, 3: media imported, 4: files skipped. */
+				'message'  => sprintf( __( 'Imported into %1$s. Database rows: %2$d. Media files: %3$d. Unsupported files skipped: %4$d.', 'flx-backup' ), $result['site'], $result['rows'], $result['media'], $result['skipped'] ),
+				'recovery' => $result['recovery'],
+			);
+		}
+		set_site_transient( self::result_key(), $notice, 10 * MINUTE_IN_SECONDS );
+		wp_safe_redirect( network_admin_url( 'sites.php?page=' . self::PAGE ) );
+		exit;
+	}
+
+	private static function download_url( string $id ): string {
+		return wp_nonce_url( add_query_arg( array( 'action' => self::DOWNLOAD, 'id' => $id ), admin_url( 'admin-post.php' ) ), self::DOWNLOAD . '_' . $id );
+	}
+
+	public static function download(): void {
+		self::authorize();
+		$id = is_string( $_GET['id'] ?? null ) ? sanitize_key( $_GET['id'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		check_admin_referer( self::DOWNLOAD . '_' . $id );
+		if ( ! preg_match( '/\A[a-f0-9]{32}\z/', $id ) ) {
+			wp_die( esc_html__( 'Recovery package not found.', 'flx-backup' ), '', array( 'response' => 404 ) );
+		}
+		$file = FLXY_Site_Import::recovery_file( $id );
+		$root = realpath( FLXY_Storage::dir() );
+		$real = realpath( $file );
+		if ( false === $root || false === $real || ! str_starts_with( wp_normalize_path( $real ), trailingslashit( wp_normalize_path( $root ) ) ) || ! is_file( $file ) || is_link( $file ) || ! is_readable( $file ) ) {
+			wp_die( esc_html__( 'Recovery package not found.', 'flx-backup' ), '', array( 'response' => 404 ) );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Length: ' . filesize( $file ) );
+		header( 'Content-Disposition: attachment; filename="flux-backup-site-recovery.zip"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		exit;
+	}
+}

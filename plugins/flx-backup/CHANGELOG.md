@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.7
+- Ağ Yönetimi’nde seçili alt siteye Flux Backup ZIP içe aktarımı. İşlem öncesi kurtarma yedeği alınır ve veritabanı yazımları tek işlemde uygulanır.
+
 ## 1.8.6
 - `wp flx backup export-site <destination> --url=<site>` seçili Multisite sitesinin tablolarını ve yüklemelerini bağımsız bir ZIP dosyasına aktarır.
 

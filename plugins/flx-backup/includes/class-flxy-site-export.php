@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXY_Site_Export {
 
-	private const FORMAT = 'flx-backup-site';
+	public const FORMAT = 'flx-backup-site';
 
 	/** Get the source scope using the site WP-CLI bootstrapped with --url. */
 	public static function scope(): array|WP_Error {
@@ -81,20 +81,40 @@ final class FLXY_Site_Export {
 
 		$sql  = $tmp . '/database.sql.gz';
 		$file = $tmp . '/export.zip';
+		$data = $tmp . '/database.rows.jsonl';
 		try {
-			$dump = FLXY_DB::dump_init( $scope['tables'], $scope['prefix'] );
-			do {
-				$result = FLXY_DB::dump_step( $dump, $sql, microtime( true ) + 20 );
-				if ( is_wp_error( $result ) ) {
-					return $result;
+			$stream = fopen( $data, 'xb' );
+			if ( ! $stream ) {
+				return new WP_Error( 'flxy_site_rows', __( 'Could not create the portable database file.', 'flx-backup' ) );
+			}
+			$write_rows = static function ( string $table, array $columns, array $rows ) use ( $stream ): bool {
+				foreach ( $rows as $row ) {
+					$values = array_map( static fn( $value ) => null === $value ? null : base64_encode( (string) $value ), $row );
+					$line   = wp_json_encode( array( $table, $columns, $values ) );
+					if ( false === $line || strlen( $line ) > FLXY_SITE_MAX_ROW || strlen( $line ) + 1 !== fwrite( $stream, $line . "\n" ) ) {
+						return false;
+					}
 				}
-			} while ( ! $dump['done'] );
+				return true;
+			};
+			$dump = FLXY_DB::dump_init( $scope['tables'], $scope['prefix'] );
+			try {
+				do {
+					$result = FLXY_DB::dump_step( $dump, $sql, microtime( true ) + 20, $write_rows );
+					if ( is_wp_error( $result ) ) {
+						return $result;
+					}
+				} while ( ! $dump['done'] );
+			} finally {
+				fclose( $stream );
+			}
 
 			$manifest                   = array_diff_key( $scope, array( 'uploads' => true ) );
 			$manifest['plugin']         = self::FORMAT;
-			$manifest['format']         = 1;
+			$manifest['format']         = 2;
 			$manifest['created']        = gmdate( 'c' );
 			$manifest['users_included'] = false;
+			$manifest['rows_sha256']    = hash_file( 'sha256', $data );
 			$json                       = wp_json_encode( $manifest );
 			$zip = new ZipArchive();
 			if ( false === $json || true !== $zip->open( $file, ZipArchive::CREATE | ZipArchive::EXCL ) ) {
@@ -103,6 +123,7 @@ final class FLXY_Site_Export {
 			try {
 				$ok = $zip->addFromString( 'manifest.json', $json )
 					&& $zip->addFile( $sql, 'database.sql.gz' )
+					&& $zip->addFile( $data, 'database.rows.jsonl' )
 					&& self::add_uploads( $zip, $scope['uploads'], $scope['main'] );
 			} finally {
 				$closed = $zip->close();
@@ -114,7 +135,7 @@ final class FLXY_Site_Export {
 		} catch ( RuntimeException $e ) {
 			return new WP_Error( 'flxy_site_read', __( 'A source file could not be read.', 'flx-backup' ) );
 		} finally {
-			foreach ( array( $file, $sql ) as $path ) {
+			foreach ( array( $file, $sql, $data ) as $path ) {
 				if ( is_file( $path ) ) {
 					unlink( $path );
 				}
@@ -143,7 +164,7 @@ final class FLXY_Site_Export {
 				return $invalid;
 			}
 			$metadata = json_decode( (string) $zip->getFromIndex( $entry['index'] ), true );
-			if ( ! is_array( $metadata ) || self::FORMAT !== ( $metadata['plugin'] ?? '' ) || 1 !== ( $metadata['format'] ?? null ) ) {
+			if ( ! is_array( $metadata ) || self::FORMAT !== ( $metadata['plugin'] ?? '' ) || ! in_array( $metadata['format'] ?? null, array( 1, 2 ), true ) ) {
 				return $invalid;
 			}
 			$prefix = $metadata['prefix'] ?? null;

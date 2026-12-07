@@ -198,3 +198,14 @@ The site package uses a separate format. Whole-installation restore cannot use t
 `wp flx backup inspect-site /private/path/site.zip --url=https://target.example` previews the
 source and target URLs and matches source tables with existing target tables. Missing matches
 are shown as `null`. The command reads metadata without extracting the package or running SQL.
+
+Network Admin → Sites → Flux Backup import accepts a current site export (format 2) and
+replaces the selected subsite's WordPress content and selected presentation options. It preserves
+that site's address, plugins, user roles and payment settings. The current content and media
+are exported to a recovery ZIP first. The media being imported goes into a new folder under
+the target uploads directory. Orders, coupons and reviews in the source are excluded. Store
+targets with existing orders or coupons are protected from replacement.
+
+Format 1 packages remain readable by `inspect-site`. Re-export with Flux Backup 1.8.7 or newer
+to import through the panel. The panel accepts ZIPs within the server's PHP upload and request
+limits. The import uses MySQL or MariaDB with InnoDB tables and does not execute package SQL.

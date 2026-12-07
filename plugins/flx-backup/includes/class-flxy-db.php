@@ -138,7 +138,7 @@ final class FLXY_DB {
 	 *
 	 * @return true|WP_Error
 	 */
-	public static function dump_step( array &$st, string $gz_path, float $deadline ) {
+	public static function dump_step( array &$st, string $gz_path, float $deadline, ?callable $write_rows = null ) {
 		global $wpdb;
 		$gz = gzopen( $gz_path, 'ab6' );
 		if ( ! $gz ) {
@@ -185,6 +185,10 @@ final class FLXY_DB {
 				$st['table'] = null;
 				++$st['ti'];
 				continue;
+			}
+			if ( $write_rows && ! $write_rows( $name, $t['cols'], $rows ) ) {
+				$error = new WP_Error( 'flxy_db_rows', __( 'Could not write the portable database rows.', 'flx-backup' ) );
+				break;
 			}
 			$sql = self::insert_sql( $name, $rows, $t );
 			gzwrite( $gz, $sql );
