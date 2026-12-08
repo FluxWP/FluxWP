@@ -13,8 +13,8 @@
 // Big boards: the board fills the window below the filters and every column scrolls on its own (the page does
 // not move); a column renders only the cards in view (@tanstack/react-virtual), cards are memoised and each
 // timer ticks by itself, so hundreds of cards stay smooth. Drag and drop is @dnd-kit/core (mouse, pen, touch;
-// the column under the pointer scrolls while dragging). No sideways scrolling: columns share the width, and
-// below about 940 px of board width the columns turn into tabs.
+// the column under the pointer and the board edges scroll while dragging). Columns keep at least 280 px and
+// scroll horizontally inside the board container when narrower; on phones or below ~600 px they turn into tabs.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -138,16 +138,21 @@ function Timer({ since, skew, late }: { since: number; skew: number; late: boole
   );
 }
 
-/** Tabs instead of columns: a phone, or a board too narrow for six columns side by side (no sideways scroll). */
-const NARROW_PX = 940;
+/** Tabs instead of columns: a phone, or a board too narrow for two columns side by side. */
+const NARROW_PX = 600;
 function useNarrow(el: HTMLElement | null): boolean {
   const [n, setN] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 782px)').matches);
   useEffect(() => {
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => setN(el.clientWidth < NARROW_PX));
-    ro.observe(el);
-    setN(el.clientWidth < NARROW_PX);
-    return () => ro.disconnect();
+    const mq = typeof matchMedia !== 'undefined' ? matchMedia('(max-width: 782px)') : null;
+    const check = () => setN((mq?.matches ?? false) || (!!el && el.clientWidth < NARROW_PX));
+    check();
+    const ro = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(check) : null;
+    if (ro && el) ro.observe(el);
+    mq?.addEventListener('change', check);
+    return () => {
+      ro?.disconnect();
+      mq?.removeEventListener('change', check);
+    };
   }, [el]);
   return n;
 }
@@ -553,7 +558,7 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
           </div>
         ) : null}
 
-        <DndContext sensors={sensors} onDragStart={dragStart} onDragEnd={dragEnd} onDragCancel={() => (setDrag(null), setDragIds([]))} autoScroll={{ threshold: { x: 0, y: 0.18 } }}>
+        <DndContext sensors={sensors} onDragStart={dragStart} onDragEnd={dragEnd} onDragCancel={() => (setDrag(null), setDragIds([]))} autoScroll={{ threshold: { x: 0.18, y: 0.18 } }}>
           <div className="flxdn-bcols">
             {shown.map((c) => {
               const col = c.key as Col;
@@ -740,6 +745,7 @@ function ColumnList({ col, list, card, scrollers, spare, children }: { col: Col;
   ref.current = list;
   useEffect(() => {
     scrollers.set(col, (id) => {
+      box.current?.closest('.flxdn-bcol')?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
       const i = ref.current.findIndex((x) => x.databaseId === id);
       if (i >= 0) v.scrollToIndex(i, { align: 'center' });
     });
