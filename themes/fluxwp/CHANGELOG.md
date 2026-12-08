@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.10.8
+- Kayıt formundaki telefon alanı varsayılan ülkesini ziyaretçinin dilinden alır (Türkçe sayfada TR +90, İngilizcede ABD); önceden WooCommerce mağaza ülkesi (ABD) Türkçe sayfada da +1 açıyordu.
+
 ## 0.10.7
 - Kısa sayfalarda (404, boş arama sonucu, az içerikli sayfalar) ana alan en az ekran eksi header yüksekliği kadar; footer ekranın altında kalır. Tüm şablonlarda ortak kural, sayfa bazlı yama yok.
 
