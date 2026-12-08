@@ -1,5 +1,8 @@
 # Flux Payment
 
+## 1.0.3
+- Eski Flux POS (`flx-pos`) açıkken Flux Payment etkinleştirildiğinde üst düzey `flxpos_logo_url()` fonksiyon çakışmasından kaynaklanan HTTP 500 (`Cannot redeclare`) hatası giderildi; logo yardımcısı `flxpay_logo_url()` olarak adlandırıldı.
+
 ## 1.0.2
 - Sol menüde **Ödemeler** artık Bağışlar grubunda, Bağışlar'ın hemen altında; sekmeleri (Hesaplar, Hareketler, Eşleştirme, Dekontlar, POS sekmeleri) alt menüden doğrudan açılır.
 - Eski Flux POS açıkken Flux Payment etkinleştirilince "ciddi hata" çıkıyordu; artık etkinleştirme eski eklentiyi kendisi kapatır (silmez), veriler olduğu gibi kalır.
