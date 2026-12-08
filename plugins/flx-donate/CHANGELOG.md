@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 2.67.1
+- **Takip panosu yatay kaydırma**: Takip edilen kayıtlar › Pano görünümünde kanban sütunları dar ekranlarda sıkışıp daraltılmak yerine en az `280 px` genişliği korur; sayfa başlığı, sekmeler ve filtre çubuğu sabit kalırken yalnızca alt kanban alanı sağa-sola kaydırılabilir.
+
 ## 2.67.0
 - **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz. Havale hesapları, dekontlar ve ödeme hareketleri Payment'ta tutulur.
 
