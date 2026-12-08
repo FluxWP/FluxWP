@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Payment
  * Description:       Sitenin bütün ödemeleri tek yerde: banka hesapları (IBAN), nakit kasalar, altın ve sanal POS hesapları; Excel ile toplu aktarım. Flux POS'un yerini alır: WooCommerce için ortak sanal POS: Türkiye'deki bankalar (Akbank, Garanti BBVA, İş Bankası, Yapı Kredi, Ziraat, Halkbank, Vakıfbank, QNB, Denizbank, TEB, Kuveyt Türk…) ve ödeme kuruluşları (Stripe, iyzico, PayTR, Sipay, Param, Craftgate, Moka, Paratika, EsnekPOS…) tek eklentide. Kendi kart formu (klasik ve blok ödeme), 3D Secure, test modu, taksit, siteden iade, işlem kayıtları ve sitedeki tüm ödeme yöntemlerinin yetenek tablosu.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -33,6 +33,8 @@ if ( defined( 'FLXPOS_VERSION' ) ) {
 		/*
 		 * The old Flux POS is still on and loaded first: this copy steps aside for this request, but its
 		 * activation turns the old plugin off, so the next request loads Flux Payment alone.
+		 * PHP declares a file's top-level functions before its first line runs, so no top-level function
+		 * here may share a name with the old flx-pos.php (it declares flxpos_logo_url).
 		 */
 		register_activation_hook(
 			__FILE__,
@@ -47,7 +49,7 @@ if ( defined( 'FLXPOS_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXPOS_VERSION', '1.0.2' );
+define( 'FLXPOS_VERSION', '1.0.3' );
 define( 'FLXPAY_VERSION', FLXPOS_VERSION );
 define( 'FLXPOS_DB', 1 );
 define( 'FLXPOS_FILE', __FILE__ );
@@ -173,7 +175,7 @@ add_filter(
 );
 
 /** Paket logosu, Flux Admin yüklü değilken de kendi klasöründen sunulur. */
-function flxpos_logo_url( $style = 'gradient' ) {
+function flxpay_logo_url( $style = 'gradient' ) {
 	return FLXPOS_URL . ( 'pastel' === $style ? 'assets/icon-pastel.svg' : 'assets/icon.svg' ) . '?ver=' . FLXPOS_VERSION;
 }
 
@@ -182,7 +184,7 @@ add_filter(
 	'flxu_package_icons',
 	function ( $icons, $slug ) {
 		if ( 'flx-payment' === $slug && ! $icons ) {
-			$url   = flxpos_logo_url();
+			$url   = flxpay_logo_url();
 			$icons = array( 'svg' => $url, '1x' => $url, '2x' => $url );
 		}
 		return $icons;
@@ -232,7 +234,7 @@ add_filter(
 add_filter(
 	'flxa_package_logo_url',
 	static function ( $url, $file, $style ) {
-		return in_array( $file, array( 'flx-payment.svg', 'flx-pos.svg' ), true ) ? flxpos_logo_url( $style ) : $url;
+		return in_array( $file, array( 'flx-payment.svg', 'flx-pos.svg' ), true ) ? flxpay_logo_url( $style ) : $url;
 	},
 	10,
 	3
