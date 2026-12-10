@@ -23,6 +23,11 @@ final class FLXB_WC_Result {
 		add_filter( 'render_block_woocommerce/order-confirmation-summary', array( __CLASS__, 'block_dup' ), 5 );
 		add_filter( 'render_block_woocommerce/order-confirmation-totals', array( __CLASS__, 'block_dup' ), 5 );
 		add_filter( 'render_block_woocommerce/order-confirmation-totals-wrapper', array( __CLASS__, 'block_dup' ), 5 );
+		/* 2.68.0: the billing / shipping address now sits inside the card as "Donor". */
+		add_filter( 'render_block_woocommerce/order-confirmation-billing-address', array( __CLASS__, 'block_dup' ), 5 );
+		add_filter( 'render_block_woocommerce/order-confirmation-shipping-address', array( __CLASS__, 'block_dup' ), 5 );
+		add_filter( 'render_block_woocommerce/order-confirmation-billing-wrapper', array( __CLASS__, 'block_dup' ), 5 );
+		add_filter( 'render_block_woocommerce/order-confirmation-shipping-wrapper', array( __CLASS__, 'block_dup' ), 5 );
 	}
 
 	/** Donation order of the order-received page being drawn (key checked), or null. */
@@ -111,6 +116,9 @@ final class FLXB_WC_Result {
 			__( 'Payment', 'flx-donate' )      => (string) $order->get_payment_method_title(),
 		);
 
+		$donor = trim( (string) preg_replace( '#\s*<br\s*/?>\s*#i', ' · ', (string) $order->get_formatted_billing_address() ) );
+		$donor = trim( wp_strip_all_tags( $donor ), ' ·' );
+
 		$acts = '';
 		if ( 'failed' === $st || ( 'waiting' === $st && $order->has_status( 'pending' ) && $order->needs_payment() ) ) {
 			$acts .= '<a class="flxwb-btn flxwb-btn--primary" href="' . esc_url( $order->get_checkout_payment_url() ) . '">' . esc_html__( 'Try again', 'flx-donate' ) . '</a>';
@@ -144,6 +152,9 @@ final class FLXB_WC_Result {
 			<?php endif; ?>
 		<?php endforeach; ?>
 	</dl>
+	<?php if ( '' !== $donor ) : ?>
+	<p class="flxwb-result__donor"><span><?php esc_html_e( 'Donor', 'flx-donate' ); ?></span><?php echo esc_html( $donor ); ?></p>
+	<?php endif; ?>
 	<?php if ( '' !== $acts ) : ?>
 	<p class="flxwb-result__acts"><?php echo $acts; // phpcs:ignore WordPress.Security.EscapeOutput -- built above, escaped ?></p>
 	<?php endif; ?>

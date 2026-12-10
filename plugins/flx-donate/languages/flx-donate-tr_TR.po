@@ -6689,3 +6689,6 @@ msgstr "Siparişiniz alındı"
 
 msgid "Complete your donation by bank transfer with the details in the transfer panel. We confirm it as soon as the payment arrives."
 msgstr "Bağışınızı havale panelindeki bilgilerle havale yaparak tamamlayın. Ödeme gelir gelmez onaylarız."
+
+msgid "Donor"
+msgstr "Bağışçı"

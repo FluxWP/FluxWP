@@ -1,7 +1,7 @@
 # Değişiklikler
 
 ## 2.68.0
-- **Sipariş alındı sayfası, havale: iki sütun** (Ahmet): Havale bekleyen bağışta geniş ekranda solda yeni "Siparişiniz alındı" kartı (durum, bağış satırları, toplam, bağış no / tarih / ödeme), sağda havale paneli (IBAN, açıklama kodu, dekont yükleme). Sağ sütun kendi içinde kaydırılır, ikisi de sayfa kayarken yapışık kalır. Telefonda ve dar ekranda tek sütun (önce kart, altında panel). Klasik ve blok sipariş alındı sayfasında aynı; siteye özel renk/yazı tipi temadan gelir.
+- **Sipariş alındı sayfası, havale: iki sütun** (Ahmet): Havale bekleyen bağışta geniş ekranda solda yeni "Siparişiniz alındı" kartı (durum, bağış satırları, toplam, bağış no / tarih / ödeme), sağda havale paneli (IBAN, açıklama kodu, dekont yükleme). Sağ sütun kendi içinde kaydırılır, ikisi de sayfa kayarken yapışık kalır. Telefonda ve dar ekranda tek sütun (önce kart, altında panel). Klasik ve blok sipariş alındı sayfasında aynı; siteye özel renk/yazı tipi temadan gelir. Sayfanın altındaki "Order details" tablosu ve "Billing address" kutusu kaldırıldı (aynı bilgi kartta): bağışçı adı/adresi karta "Bağışçı" satırı olarak girdi; bu, havale dışında ödenmiş/başarısız/iptal kartlarında da geçerli.
 
 ## 2.67.0
 - **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz. Havale hesapları, dekontlar ve ödeme hareketleri Payment'ta tutulur.

@@ -636,3 +636,6 @@ body.flx-dark .flxwb-dcard__icon--wa { background: rgba(26, 158, 81, .18); color
 	.flxwb-ty__main { position: sticky; top: 24px; }
 	.flxwb-ty__side { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px; margin: 0 -8px; border-radius: calc(var(--w-radius) + 4px); scrollbar-width: thin; }
 }
+.flxwb-result__donor { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--w-line); color: var(--w-ink); font-weight: 600; overflow-wrap: anywhere; }
+.flxwb-result__donor span { display: block; margin: 0 0 2px; font-size: .75rem; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--w-text); }
+.flxwb-result--split .flxwb-result__donor { margin: 18px clamp(18px, 3vw, 28px) 24px; }
