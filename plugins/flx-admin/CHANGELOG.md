@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.10
+
+- Sol menü simgeleri tek tasarımda (Ahmet): paket logoları, çizgi simgeler, üçüncü parti simgeler ve baş harfler aynı 28 px kutucukta; sabitlenen kutucuklarda da aynı boyut. Çizgi simgeler logolar gibi dolu degrade kutucuk üzerinde beyaz simge olarak çizilir (daraltılmış menüde soluk/çerçeveli görünenler dahil).
+
 ## 1.20.9
 
 - WordPress 7.2 uyumu: WP 7.2 sol menü ve üst çubuk simgelerini Dashicons yazı tipi yerine satır içi SVG ile çiziyor. Flux'un kendi çizgi simgeleriyle üst üste binip kayan/kaybolan menü simgeleri düzeldi; üst çubuktaki ev, arama, yorum ve "+" simgeleri yeniden görünür (açık/koyu tema, mobil dahil).
