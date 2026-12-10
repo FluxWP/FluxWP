@@ -16,12 +16,12 @@
     "url": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "id": {
       "type": "number",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "alt": {
       "type": "string",
@@ -78,22 +78,22 @@
     "title": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "content": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "name": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "occupation": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "rating": {
       "type": "number",

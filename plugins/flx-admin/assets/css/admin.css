@@ -1823,3 +1823,22 @@ body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { res
 	html body.flxa.auto-fold #adminmenu li.flxa-side-head .flxa-search { height: 30px; }
 }
 
+
+/* WordPress 7.2: menü ve üst çubuk simgeleri Dashicons yazı tipi yerine satır içi <svg>.
+   Flux kendi simgesini çizdiği öğelerde (çizgi simge, logo, harf, maske) WP'nin SVG'si gizlenir; diğerlerinde kutucuk rengine boyanır. */
+body.flxa #adminmenu li:is(.flxa-lic, .flxa-logo, .flxa-letter) div.wp-menu-image > svg,
+body.flxa #adminmenu div.wp-menu-image.flxa-svgmask > svg,
+.flxa-gfly-ico.flxa-gfly-ch > svg { display: none !important; }
+body.flxa #adminmenu div.wp-menu-image.svg-icon { color: var(--flxa-t, var(--flxa-muted)); }
+body.flxa #adminmenu div.wp-menu-image.svg-icon > svg { display: block; width: 18px; height: 18px; flex: none; }
+body.flxa #adminmenu li:not(.flxa-lic):not(.flxa-letter) div.wp-menu-image.svg-icon::before { content: none !important; }
+body.flxa #wpadminbar .ab-icon.svg-icon { color: var(--flxa-muted); float: none; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+body.flxa #wpadminbar .ab-icon.svg-icon svg { width: 20px; height: 20px; display: block; }
+body.flxa #wpadminbar:not(.mobile) li:hover > .ab-item .ab-icon.svg-icon,
+body.flxa #wpadminbar .ab-top-menu > li > .ab-item:focus .ab-icon.svg-icon { color: var(--flxa-text); }
+body.flxa #wpadminbar .quicklinks li div.blavatar { color: var(--flxa-muted); }
+body.flxa #collapse-button .collapse-button-icon svg { width: 20px; height: 20px; display: block; }
+@media screen and (max-width: 782px) {
+	html body.flxa #wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon.svg-icon { width: 52px; height: 46px; margin: 0 !important; padding: 0 !important; }
+	html body.flxa #wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon.svg-icon svg { width: 28px; height: 28px; stroke-width: 1.75; }
+}

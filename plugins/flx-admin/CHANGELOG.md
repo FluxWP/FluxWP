@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.9
+
+- WordPress 7.2 uyumu: WP 7.2 sol menü ve üst çubuk simgelerini Dashicons yazı tipi yerine satır içi SVG ile çiziyor. Flux'un kendi çizgi simgeleriyle üst üste binip kayan/kaybolan menü simgeleri düzeldi; üst çubuktaki ev, arama, yorum ve "+" simgeleri yeniden görünür (açık/koyu tema, mobil dahil).
+- Başlangıç ekranında WordPress'in "WordPress'e hoş geldiniz" paneli artık gösterilmez (Flux'un kendi karşılama alanı var). Geri açmak için `flxa_show_wp_welcome` filtresi.
+
 ## 1.20.8
 
 - Ekran genişliği seçenekleri bir kademe genişledi (Ahmet): Dar 1440 px, Normal (varsayılan) 1680 px, Geniş 1920 px, Tam genişlik. Geniş ekranlarda paneller daha rahat nefes alır; ortalama ve yan boşlukların daralma düzeni aynı. Seçimi "Normal" olan siteler otomatik 1680 px olur.

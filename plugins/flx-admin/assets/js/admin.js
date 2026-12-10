@@ -1057,6 +1057,7 @@
 		$$('[id]', ic).forEach(function (node) { node.removeAttribute('id'); });
 		ic.setAttribute('aria-hidden', 'true');
 		ic.classList.add('flxa-gfly-ico');
+		if (/\b(flxa-logo|flxa-lic|flxa-letter)\b/.test(li.className) || img.classList.contains('flxa-svgmask')) { $$('svg', ic).forEach(function (s) { s.remove(); }); }
 		if (li.classList.contains('flxa-letter')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-ch'; ic.textContent = li.getAttribute('data-flxa-ch') || getComputedStyle(img, '::before').content.replace(/^["']|["']$/g, '').replace(/^(none|normal)$/, ''); }
 		else if (li.classList.contains('flxa-lic')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-mask'; ic.style.setProperty('--flxa-i', getComputedStyle(img, '::before').getPropertyValue('--flxa-i')); }
 		else if (li.classList.contains('flxa-logo')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-logo'; ic.style.backgroundImage = getComputedStyle(img).backgroundImage; }
