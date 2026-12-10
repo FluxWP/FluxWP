@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 0.10.8
+- WordPress 7.2 ile test edildi. 7.2'nin yeni yazı gölgesi (text shadow) özelliği için tema gölgeleri: Hafif, Fotoğraf üstü, Belirgin (paragraf ve başlık bloklarında Tipografi › Gölge).
+
 ## 0.10.7
 - Kısa sayfalarda (404, boş arama sonucu, az içerikli sayfalar) ana alan en az ekran eksi header yüksekliği kadar; footer ekranın altında kalır. Tüm şablonlarda ortak kural, sayfa bazlı yama yok.
 

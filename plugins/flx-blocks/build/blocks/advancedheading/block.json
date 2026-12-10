@@ -10,12 +10,12 @@
       "type": "string",
       "source": "html",
       "selector": "h1,h2,h3,h4,h5,h6,p.wp-block-flx-advancedheading,span.wp-block-flx-advancedheading,div.wp-block-flx-advancedheading",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "level": {
       "type": "number",
       "default": 2,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "uniqueID": {
       "type": "string"
@@ -418,7 +418,7 @@
     },
     "colorClass": {
       "type": "string",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "tabletAlign": {
       "type": "string"
@@ -481,7 +481,7 @@
     "htmlTag": {
       "type": "string",
       "default": "heading",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "loadItalic": {
       "type": "boolean",
@@ -489,29 +489,29 @@
     },
     "link": {
       "type": "string",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "linkTarget": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "linkNoFollow": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "linkSponsored": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "background": {
       "type": "string"
     },
     "backgroundColorClass": {
       "type": "string",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "linkStyle": {
       "type": "string"
@@ -573,7 +573,7 @@
     "icon": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "iconColor": {
       "type": "string",
@@ -756,7 +756,7 @@
     "iconTitle": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "markBorderRadius": {
       "type": "array",
@@ -792,22 +792,22 @@
     "altTitle": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "iconTooltip": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "iconTooltipPlacement": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "iconTooltipDash": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "enableTextGradient": {
       "type": "boolean",

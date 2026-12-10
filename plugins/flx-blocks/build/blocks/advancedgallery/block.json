@@ -96,7 +96,7 @@
           "attribute": "data-sponsored"
         }
       },
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "lightSize": {
       "type": "string",

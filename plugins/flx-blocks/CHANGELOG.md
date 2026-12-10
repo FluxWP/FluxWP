@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.6
+- WordPress 7.2 ile test edildi. Blok özelliklerindeki eski `__experimentalRole` anahtarı `role` oldu (editör konsolundaki kullanımdan kalkma uyarısı gitti).
+
 ## 0.5.5
 - Yönetim ekranları için dil katalogları güncellendi.
 

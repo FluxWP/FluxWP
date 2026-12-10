@@ -14,17 +14,17 @@
 		"icon": {
 			"type": "string",
 			"default": "fe_aperture",
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"link": {
 			"type": "string",
 			"default": "",
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"target": {
 			"type": "string",
 			"default": "_self",
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"size": {
 			"type": ["number", "string"],
@@ -37,7 +37,7 @@
 		"title": {
 			"type": "string",
 			"default": "",
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"color": {
 			"type": "string",
@@ -94,7 +94,7 @@
 		"linkTitle": {
 			"type": "string",
 			"default": "",
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"tabletSize": {
 			"type": ["number", "string"],
@@ -124,17 +124,17 @@
 			"type": "string",
 			"source": "html",
 			"selector": ".fxb-tooltip-hidden-content",
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"tooltipPlacement": {
 			"type": "string",
 			"default": "",
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"tooltipDash": {
 			"type": "boolean",
 			"default": false,
-			"__experimentalRole": "content"
+			"role": "content"
 		},
 		"inQueryBlock": {
 			"type": "boolean",
