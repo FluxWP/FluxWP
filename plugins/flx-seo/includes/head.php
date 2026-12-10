@@ -206,7 +206,22 @@ function flxseo_noindex() {
 	if ( flxseo_opt( 'noindex_tags' ) && is_tag() ) {
 		return true;
 	}
+	if ( flxseo_is_empty_archive() ) {
+		return true;
+	}
 	return is_404();
+}
+
+/**
+ * Empty archive: a shop, product category or blog category with nothing in it answers 200 with "No results found".
+ * Google reports these as soft 404; noindex keeps them out until the archive has items again.
+ */
+function flxseo_is_empty_archive() {
+	global $wp_query;
+	if ( ! ( is_archive() || ( function_exists( 'is_shop' ) && is_shop() ) ) || ! $wp_query instanceof WP_Query ) {
+		return false;
+	}
+	return 0 === (int) $wp_query->post_count;
 }
 
 add_filter(
