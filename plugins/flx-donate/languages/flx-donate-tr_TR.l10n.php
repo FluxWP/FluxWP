@@ -3,6 +3,8 @@ return array(
  'language' => 'tr_TR',
  'plural-forms' => 'nplurals=2; plural=(n != 1);',
  'messages' => array(
+  'Your order is received' => 'Siparişiniz alındı',
+  'Complete your donation by bank transfer with the details in the transfer panel. We confirm it as soon as the payment arrives.' => 'Bağışınızı havale panelindeki bilgilerle havale yaparak tamamlayın. Ödeme gelir gelmez onaylarız.',
   'Organizations' => 'Kurumlar',
   'Brought in' => 'Getirdiği',
   'Sent to it' => 'Gönderilen',
