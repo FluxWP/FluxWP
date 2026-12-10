@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.17.2
+- **Boş arşivler noindex** (Search Console "Soft 404"): ürünü olmayan mağaza, boş ürün kategorisi ya da boş yazı kategorisi her dilde 200 + "No results found" dönüyordu. Bu arşivler artık içerik gelene kadar `noindex, follow`.
+- **Boş mağaza site haritasından çıkar**: yayında ürün yokken WooCommerce mağaza sayfası `/wp-sitemap.xml`'e girmez, ilk ürünle geri gelir.
+
 ## 1.17.1
 - **WebMCP araçları sayfa açılışında kayıtlı**: LiteSpeed Cache "JS geciktir" (ve WP Rocket, Rocket Loader, Autoptimize, WP Meteor) satır içi WebMCP betiğini `type="litespeed/javascript"` yapıp kullanıcı etkileşimine kadar bekletiyordu; tarayıcı ajanı açılışta hiç araç görmüyordu. Betik artık bu eklentilerin dışlama öznitelikleriyle (`data-no-optimize`, `data-no-defer`, `data-cfasync="false"`, `nowprocket` …) ve LiteSpeed dışlama listeleriyle basılır.
 - Site denetimi: WebMCP betiği bir hız eklentisince bekletiliyorsa "No WebMCP tools are registered on page load" uyarısı betik parçasıyla birlikte çıkar.
