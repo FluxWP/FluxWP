@@ -1173,7 +1173,7 @@ html.flxa-html.flxa-dark { --flxa-side: color-mix(in srgb, var(--flxa-accent) 6%
 body.flxa #adminmenuwrap { border-right-color: var(--flxa-card-b); }
 
 /* Öğe simgesi: renkli küçük kutu */
-body.flxa #adminmenu li.menu-top { --flxa-t: var(--flxa-muted); }
+body.flxa #adminmenu li.menu-top { --flxa-t: #64748B; }
 body.flxa #adminmenu li.flxa-lic-grid, body.flxa #adminmenu li.flxa-lic-chat, body.flxa #adminmenu li.flxa-lic-heart, body.flxa #adminmenu li.flxa-lic-refresh { --flxa-t: #16A34A; }
 body.flxa #adminmenu li.flxa-lic-leaf { --flxa-t: #15803D; }
 body.flxa #adminmenu li.flxa-lic-check { --flxa-t: #7C3AED; }
@@ -1842,3 +1842,18 @@ body.flxa #collapse-button .collapse-button-icon svg { width: 20px; height: 20px
 	html body.flxa #wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon.svg-icon { width: 52px; height: 46px; margin: 0 !important; padding: 0 !important; }
 	html body.flxa #wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon.svg-icon svg { width: 28px; height: 28px; stroke-width: 1.75; }
 }
+
+/* 1.20.10: tek tip menü simgesi. Paket logoları, çizgi simgeler, üçüncü parti simgeler ve baş harfler aynı 28 px kutucukta;
+   sabitlenen kutucuklar da aynı boyut. Çizgi simgeler logolar gibi dolu degrade kutucuk + beyaz simge. */
+html body.flxa #adminmenu li.menu-top div.wp-menu-image,
+html body.flxa #adminmenu > li.flxa-pin div.wp-menu-image { width: 28px; height: 28px; border-radius: 8px; --flxa-logo-s: 28px; box-sizing: border-box; }
+html body.flxa #adminmenu li.menu-top.flxa-logo div.wp-menu-image { background-color: transparent; box-shadow: none; }
+html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image {
+	background: linear-gradient(150deg, color-mix(in srgb, var(--flxa-t) 72%, #fff), var(--flxa-t)) !important; color: #fff;
+}
+html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image::before { width: 16px; height: 16px; font-size: 16px; line-height: 16px; color: #fff !important; }
+html body.flxa #adminmenu li.menu-top.flxa-lic div.wp-menu-image::before,
+html body.flxa #adminmenu li.menu-top div.wp-menu-image.flxa-svgmask::before { -webkit-mask-size: 16px 16px; mask-size: 16px 16px; background-color: #fff; }
+html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image.svg-icon > svg { width: 16px; height: 16px; color: #fff; }
+html body.flxa #adminmenu li.menu-top.flxa-letter div.wp-menu-image::before { width: 16px; height: 16px; line-height: 16px !important; border-radius: 0; background: none; color: #fff !important; font-size: 13px !important; }
+html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image img { display: none; }
