@@ -67,9 +67,9 @@ final class FLXB_WC_Result {
 	}
 
 	/** The status card. */
-	public static function card( WC_Order $order ) {
+	public static function card( WC_Order $order, $split = false ) {
 		$st = self::state( $order );
-		if ( 'transfer' === $st || 'other' === $st ) {
+		if ( 'other' === $st || ( 'transfer' === $st && ! $split ) ) {
 			return '';
 		}
 		FLXB_WC_Form::enqueue();
@@ -78,6 +78,7 @@ final class FLXB_WC_Result {
 			'waiting'   => array( 'clock', 'info', __( 'We are waiting for the payment result', 'flx-donate' ), __( 'If you have completed the payment it will appear here in a few minutes. You can refresh this page.', 'flx-donate' ) ),
 			'failed'    => array( 'x', 'err', __( 'The payment could not be completed', 'flx-donate' ), __( 'Your donation was not completed. You can try again or use another card. If an amount was taken from your card, please write to us.', 'flx-donate' ) ),
 			'cancelled' => array( 'x', 'info', __( 'This donation was cancelled', 'flx-donate' ), __( 'No payment was taken. You can make a new donation at any time.', 'flx-donate' ) ),
+			'transfer'  => array( 'bank', 'warn', __( 'Your order is received', 'flx-donate' ), __( 'Complete your donation by bank transfer with the details in the transfer panel. We confirm it as soon as the payment arrives.', 'flx-donate' ) ),
 			'refunded'  => array( 'repeat', 'info', __( 'This donation was refunded', 'flx-donate' ), __( 'The amount is on its way back to your card or account.', 'flx-donate' ) ),
 		);
 		list( $icon, $tone, $title, $lead ) = $copy[ $st ];
@@ -123,7 +124,7 @@ final class FLXB_WC_Result {
 
 		ob_start();
 		?>
-<section class="flxwb-result flxwb-result--<?php echo esc_attr( $st ); ?> flxwb-result--<?php echo esc_attr( $tone ); ?>" aria-live="polite">
+<section class="flxwb-result<?php echo $split ? ' flxwb-result--split' : ''; ?> flxwb-result--<?php echo esc_attr( $st ); ?> flxwb-result--<?php echo esc_attr( $tone ); ?>" aria-live="polite">
 	<header class="flxwb-result__head">
 		<span class="flxwb-result__icon"><?php echo FLXB_WC::icon( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 		<div>
@@ -151,11 +152,27 @@ final class FLXB_WC_Result {
 		return (string) ob_get_clean();
 	}
 
+	/**
+	 * Transfer state, wide screens: the thank-you card on the left and the transfer panel on the
+	 * right (it scrolls on its own); one column on small screens. Empty for any other state.
+	 */
+	public static function split( WC_Order $order ) {
+		if ( 'transfer' !== self::state( $order ) ) {
+			return '';
+		}
+		$GLOBALS['flxb_ty_done'] = true; // the panel is drawn here, not again by the thank-you hooks
+		return '<div class="flxwb-ty"><div class="flxwb-ty__main">' . self::card( $order, true ) . '</div><aside class="flxwb-ty__side" aria-label="' . esc_attr__( 'Bank transfer details', 'flx-donate' ) . '">' . FLXB_WC_Havale::panel( $order, 'split' ) . '</aside></div>';
+	}
+
 	/** Block page: the card instead of WooCommerce's status block (transfer / other states keep it). */
 	public static function block( $html ) {
 		$order = self::current_order();
 		if ( ! $order ) {
 			return $html;
+		}
+		$split = self::split( $order );
+		if ( '' !== $split ) {
+			return $split;
 		}
 		$card = self::card( $order );
 		return '' === $card ? $html : $card;
@@ -163,7 +180,7 @@ final class FLXB_WC_Result {
 
 	public static function block_dup( $html ) {
 		$order = self::current_order();
-		return $order && '' !== self::card( $order ) ? '' : $html;
+		return $order && ( 'transfer' === self::state( $order ) || '' !== self::card( $order ) ) ? '' : $html;
 	}
 
 	/** Classic page: our thank-you template for donation orders. */
