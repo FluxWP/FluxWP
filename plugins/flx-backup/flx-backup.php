@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Backup
  * Description:       Her eklenti/tema güncellemesinden önce otomatik yedek alır, zamanlanmış tam yedekler, kota ve saklama süresi yönetimi, grafikli depolama paneli ve seçerek geri yükleme. Hostinger paylaşımlı barındırma ile uyumludur.
- * Version:           1.8.6
+ * Version:           1.8.9
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -23,10 +23,11 @@ if ( defined( 'FLXY_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXY_VERSION', '1.8.6' );
+define( 'FLXY_VERSION', '1.8.9' );
 define( 'FLXY_FILE', __FILE__ );
 define( 'FLXY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXY_URL', plugin_dir_url( __FILE__ ) );
+define( 'FLXY_SITE_MAX_ROW', 8 * 1024 * 1024 );
 
 require_once FLXY_DIR . 'includes/class-flxy-settings.php';
 require_once FLXY_DIR . 'includes/class-flxy-storage.php';
@@ -44,6 +45,38 @@ require_once FLXY_DIR . 'includes/class-flxy-checks.php';
 require_once FLXY_DIR . 'includes/services/class-flxy-service.php';
 require_once FLXY_DIR . 'includes/api.php';
 require_once FLXY_DIR . 'includes/app.php';
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once FLXY_DIR . 'includes/class-flxy-site-export.php';
+	WP_CLI::add_command(
+		'flx backup export-site',
+		static function ( array $args ): void {
+			$result = FLXY_Site_Export::create( $args[0] );
+			if ( is_wp_error( $result ) ) {
+				WP_CLI::error( $result->get_error_message() );
+			}
+			WP_CLI::success( 'Site package written to ' . $args[0] );
+		},
+		array(
+			'shortdesc' => 'Export one Multisite site selected with --url.',
+			'synopsis'  => '<destination>',
+		)
+	);
+	WP_CLI::add_command(
+		'flx backup inspect-site',
+		static function ( array $args ): void {
+			$result = FLXY_Site_Export::inspect( $args[0] );
+			if ( is_wp_error( $result ) ) {
+				WP_CLI::error( $result->get_error_message() );
+			}
+			WP_CLI::line( wp_json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+		},
+		array(
+			'shortdesc' => 'Compare a site package with a Multisite target selected with --url.',
+			'synopsis'  => '<package>',
+		)
+	);
+}
 
 /*
  * GraphQL (Flux GraphQL): schema only inside a GraphQL request; the persisted operations the Backups
@@ -99,4 +132,10 @@ FLXY_Checks::init();
 if ( is_admin() ) {
 	require_once FLXY_DIR . 'includes/class-flxy-admin.php';
 	FLXY_Admin::instance();
+	if ( is_multisite() ) {
+		require_once FLXY_DIR . 'includes/class-flxy-site-export.php';
+		require_once FLXY_DIR . 'includes/class-flxy-site-import.php';
+		require_once FLXY_DIR . 'includes/class-flxy-site-transfer-admin.php';
+		FLXY_Site_Transfer_Admin::init();
+	}
 }

@@ -153,6 +153,9 @@ flx_gql_mutation(
 		),
 		'resolve'     => static function ( array $input ) {
 			$r = FLXAI_Mcp_Service::create_key( flx_gql_str( $input['name'] ?? '' ), FLXAI_Cast::strings( $input['tools'] ?? array() ) );
+			if ( is_wp_error( $r ) ) {
+				return $r;
+			}
 			return array( 'overview' => $r->overview, 'key' => $r->key );
 		},
 	)

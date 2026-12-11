@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Payment
  * Description:       Sitenin bütün ödemeleri tek yerde: banka hesapları (IBAN), nakit kasalar, altın ve sanal POS hesapları; Excel ile toplu aktarım. Flux POS'un yerini alır: WooCommerce için ortak sanal POS: Türkiye'deki bankalar (Akbank, Garanti BBVA, İş Bankası, Yapı Kredi, Ziraat, Halkbank, Vakıfbank, QNB, Denizbank, TEB, Kuveyt Türk…) ve ödeme kuruluşları (Stripe, iyzico, PayTR, Sipay, Param, Craftgate, Moka, Paratika, EsnekPOS…) tek eklentide. Kendi kart formu (klasik ve blok ödeme), 3D Secure, test modu, taksit, siteden iade, işlem kayıtları ve sitedeki tüm ödeme yöntemlerinin yetenek tablosu.
- * Version:           1.0.1
+ * Version:           1.0.3
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -29,10 +29,25 @@ require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (to
 require_once __DIR__ . '/includes/flx-ai-sdk/loader.php'; // Flux AI SDK (tools/ai-sdk).
 
 if ( defined( 'FLXPOS_VERSION' ) ) {
+	if ( ! defined( 'FLXPAY_VERSION' ) ) {
+		/*
+		 * The old Flux POS is still on and loaded first: this copy steps aside for this request, but its
+		 * activation turns the old plugin off, so the next request loads Flux Payment alone.
+		 */
+		register_activation_hook(
+			__FILE__,
+			static function () {
+				if ( ! function_exists( 'deactivate_plugins' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				}
+				deactivate_plugins( 'flx-pos/flx-pos.php', true, is_plugin_active_for_network( 'flx-pos/flx-pos.php' ) );
+			}
+		);
+	}
 	return;
 }
 
-define( 'FLXPOS_VERSION', '1.0.1' );
+define( 'FLXPOS_VERSION', '1.0.3' );
 define( 'FLXPAY_VERSION', FLXPOS_VERSION );
 define( 'FLXPOS_DB', 1 );
 define( 'FLXPOS_FILE', __FILE__ );
@@ -190,6 +205,19 @@ add_filter(
 	function ( $heads ) {
 		$heads['flx-payment'] = array( 'Flux Payment', __( 'Bütün ödemeler tek yerde: hesaplar, kasalar ve sanal POS', 'flx-payment' ) );
 		return $heads;
+	}
+);
+/* Flux Admin side menu: Payments sits in the Donations group, right after Donations. */
+add_filter(
+	'flxa_default_groups',
+	function ( $groups ) {
+		if ( isset( $groups['donate'][1] ) && is_array( $groups['donate'][1] ) && ! in_array( 'flx-payment', $groups['donate'][1], true ) ) {
+			$items = $groups['donate'][1];
+			$at    = array_search( 'flxb-dashboard', $items, true );
+			array_splice( $items, false === $at ? 0 : (int) $at + 1, 0, array( 'flx-payment' ) );
+			$groups['donate'][1] = $items;
+		}
+		return $groups;
 	}
 );
 add_filter(

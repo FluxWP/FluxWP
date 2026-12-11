@@ -1,8 +1,14 @@
 # Flux AI — Değişiklikler
 
-## 0.38.5
+## 0.38.7
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 0.38.6
+- MCP anahtarı oluştururken seçilen araçların hiçbiri mevcut değilse istek reddedilir. Böylece geçersiz bir araç seçimi sınırsız bir anahtar oluşturmaz.
+
+## 0.38.5
+- MCP Server Card: MCP kapalıyken `/.well-known/mcp/server-card.json` 404'ü sayfa önbelleğine girmez; MCP aç/kapa değişince kart adresleri ve ana sayfa LiteSpeed önbelleğinden temizlenir. Önceden MCP açıldıktan sonra da önbellekteki 404 verilmeye devam ediyordu.
 
 ## 0.38.4
 - Prompt önbelleği artık OpenRouter ve Flux Cloud'da da çalışıyor (önceden yalnız doğrudan Anthropic anahtarında). Claude modellerinde önbellek işaretli sabit sistem parçası `cache_control` kırılma noktası olur (araçlar + sabit talimat), istek ayrıca üstte otomatik önbellek taşır; araç turlarında geçmiş de önbellekten okunur. 1 saat modunda `ttl: 1h`. Gemini'de yalnız parça kırılma noktası (5 dk). Diğer modeller kendiliğinden önbellekler. Ayarlar › Önbellek (kapalı / 5 dk / 1 sa) hepsine uygulanır.

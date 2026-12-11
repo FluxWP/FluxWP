@@ -1,8 +1,17 @@
 # Changelog
 
-## 1.8.6
+## 1.8.9
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 1.8.8
+- Ağ Yönetimi’nde kaynak alt site seçilip güncel Flux Backup ZIP’i doğrudan indirilebilir. Paket paneldeki alt site içe aktarımıyla uyumludur.
+
+## 1.8.7
+- Ağ Yönetimi’nde seçili alt siteye Flux Backup ZIP içe aktarımı. İşlem öncesi kurtarma yedeği alınır ve veritabanı yazımları tek işlemde uygulanır.
+
+## 1.8.6
+- `wp flx backup export-site <destination> --url=<site>` seçili Multisite sitesinin tablolarını ve yüklemelerini bağımsız bir ZIP dosyasına aktarır.
 
 ## 1.8.5
 - Yönetim ekranları için dil katalogları güncellendi.

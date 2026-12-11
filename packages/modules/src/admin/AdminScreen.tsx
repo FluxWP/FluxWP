@@ -455,9 +455,9 @@ function SettingsForm({ settings, config, tab, t, locale, onDirty, onNotice }: {
           <Row label={t('Screen width')}>
             {(
               [
-                ['NARROW', t('Narrow (1200 px)')],
-                ['NORMAL', t('Normal (1440 px)')],
-                ['WIDE', t('Wide (1680 px)')],
+                ['NARROW', t('Narrow (1440 px)')],
+                ['NORMAL', t('Normal (1680 px)')],
+                ['WIDE', t('Wide (1920 px)')],
                 ['FULL', t('Full width')],
               ] as [FlxAdminPageWidth, string][]
             ).map(([k, l]) => (

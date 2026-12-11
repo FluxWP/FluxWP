@@ -1,8 +1,11 @@
 # Changelog
 
-## 0.4.4
+## 0.4.5
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 0.4.4
+- Multisite ağlarında dış MCP istemcileri yalnız seçili sitenin etkin temasını okuyabilir. Yazma açıksa yalnız o sitenin kendine ait alt temasındaki CSS ve JSON dosyaları düzenlenebilir.
 
 ## 0.4.3
 - Yönetim ekranları için dil katalogları güncellendi.

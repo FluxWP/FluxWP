@@ -437,7 +437,7 @@ final class FLXY_Storage {
 				continue;
 			}
 			$m = self::read_manifest( $zip );
-			if ( ! $m || empty( $m['id'] ) || isset( $all[ $m['id'] ] ) ) {
+			if ( ! $m || 'flx-backup-site' === ( $m['plugin'] ?? '' ) || empty( $m['id'] ) || isset( $all[ $m['id'] ] ) ) {
 				continue;
 			}
 			$all[ $m['id'] ] = self::normalize(

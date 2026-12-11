@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/mcp-theme.php';
+
 /** Yazma araçlarının adları. */
 function flxfm_write_tools() {
 	return array( 'flxfm_write', 'flxfm_replace', 'flxfm_mkdir', 'flxfm_move', 'flxfm_copy', 'flxfm_delete', 'flxfm_restore' );
@@ -64,14 +66,20 @@ function flxfm_tool_item( $it ) {
 /* Dış MCP'de yazma kapalıysa yazma araçları listede de görünmez. */
 add_filter(
 	'flx_mcp_tool_allowed',
-	static function ( $allowed, $name ) {
-		if ( $allowed && in_array( $name, flxfm_write_tools(), true ) && flxfm_is_mcp_request() && ! flxfm_opt( 'mcp_write' ) ) {
+	static function ( $allowed, $name, $tool ) {
+		if ( ! $allowed || 'flx-files' !== ( $tool['source'] ?? '' ) || ! flxfm_is_mcp_request() ) {
+			return $allowed;
+		}
+		if ( is_multisite() && ! in_array( $name, flxfm_mcp_theme_tool_names(), true ) ) {
+			return false;
+		}
+		if ( in_array( $name, flxfm_write_tools(), true ) && ! flxfm_opt( 'mcp_write' ) ) {
 			return false;
 		}
 		return $allowed;
 	},
 	10,
-	2
+	3
 );
 
 add_filter(
@@ -428,13 +436,17 @@ add_filter(
 				);
 			},
 		);
-		return $tools;
+		return is_multisite() ? flxfm_mcp_theme_tools( $tools ) : $tools;
 	}
 );
 
 add_filter(
 	'flx_mcp_instructions',
 	static function ( $lines ) {
+		if ( is_multisite() && flxfm_is_mcp_request() ) {
+			$lines[] = 'Theme files: use flxfm_list without a path to open the active theme of this site. Use flxfm_read to inspect a file. When enabled, writes apply only to CSS and JSON files in a child theme used exclusively by this site.';
+			return $lines;
+		}
 		$lines[] = 'Site files: flxfm_list, flxfm_search and flxfm_read browse the WordPress files (paths relative to the WordPress root). Prefer flxfm_replace for small edits; every overwrite keeps a version and deletes go to the trash. wp-config.php and other secret files are never readable.';
 		return $lines;
 	}

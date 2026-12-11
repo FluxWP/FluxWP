@@ -859,32 +859,58 @@
 	if (wrap && !d.body.classList.contains('flxa-appmode')) {
 		var rz = el('div', { 'class': 'flxa-resizer', role: 'separator', 'aria-orientation': 'vertical', title: T.resize, 'aria-label': T.resize });
 		wrap.appendChild(rz);
-		var rzOn = false;
+		var rzOn = false, rzW = 0, rzRaf = 0, rzEls = null;
+		/* Sürüklerken yalnız ilgili öğelerin satır içi stilini yaz (html'deki özel özelliği değiştirmek tüm sayfanın stilini yeniden hesaplatır);
+		   kare başına tek yazım (rAF); bırakınca değer tek seferde --flxa-side-w'ye geçer ve kaydedilir. */
+		function rzApply() {
+			rzRaf = 0;
+			var px = rzW + 'px';
+			wrap.style.width = px;
+			rz.style.left = (rzW - 3) + 'px';
+			for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = px;
+		}
+		function rzClear() {
+			if (rzRaf) { cancelAnimationFrame(rzRaf); rzRaf = 0; }
+			wrap.style.width = ''; rz.style.left = '';
+			if (rzEls) for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = '';
+			wrap.style.willChange = '';
+		}
 		rz.addEventListener('pointerdown', function (e) {
-			if (isFolded()) return;
+			if (isFolded() || e.button > 0) return;
 			e.preventDefault();
 			rzOn = true;
+			rzW = Math.round(wrap.getBoundingClientRect().width);
+			rzEls = [d.getElementById('wpcontent'), d.getElementById('wpfooter')].filter(Boolean);
 			rz.setPointerCapture(e.pointerId);
+			wrap.style.willChange = 'width';
 			html.classList.add('flxa-resizing');
 		});
 		rz.addEventListener('pointermove', function (e) {
 			if (!rzOn) return;
 			var w = Math.round(e.clientX);
 			if (w < 150) return;
-			html.style.setProperty('--flxa-side-w', Math.max(200, Math.min(420, w)) + 'px');
+			rzW = Math.max(200, Math.min(420, w));
+			if (!rzRaf) rzRaf = requestAnimationFrame(rzApply);
 		});
-		rz.addEventListener('pointerup', function (e) {
+		function rzEnd(e, cancel) {
 			if (!rzOn) return;
 			rzOn = false;
+			var w = rzW;
+			var collapse = !cancel && e.clientX < 150;
+			/* Önce değişkeni yaz, sonra satır içi stilleri sil: ara karede genişlik zıplamaz. */
+			if (!collapse && !cancel && w) html.style.setProperty('--flxa-side-w', w + 'px');
+			rzClear();
 			html.classList.remove('flxa-resizing');
-			if (e.clientX < 150) {
+			if (collapse) {
 				var b = d.getElementById('collapse-button');
 				if (b) b.click();
 				return;
 			}
-			var w = parseInt(getComputedStyle(html).getPropertyValue('--flxa-side-w'), 10);
-			if (w) store('flxa-side-w', w);
-		});
+			if (!cancel && w) store('flxa-side-w', w);
+		}
+		rz.addEventListener('pointerup', function (e) { rzEnd(e, false); });
+		rz.addEventListener('pointercancel', function (e) { rzEnd(e, true); });
+		rz.addEventListener('lostpointercapture', function (e) { rzEnd(e, true); });
 		rz.addEventListener('dblclick', function () {
 			html.style.removeProperty('--flxa-side-w');
 			store('flxa-side-w', null);
@@ -1031,6 +1057,7 @@
 		$$('[id]', ic).forEach(function (node) { node.removeAttribute('id'); });
 		ic.setAttribute('aria-hidden', 'true');
 		ic.classList.add('flxa-gfly-ico');
+		if (/\b(flxa-logo|flxa-lic|flxa-letter)\b/.test(li.className) || img.classList.contains('flxa-svgmask')) { $$('svg', ic).forEach(function (s) { s.remove(); }); }
 		if (li.classList.contains('flxa-letter')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-ch'; ic.textContent = li.getAttribute('data-flxa-ch') || getComputedStyle(img, '::before').content.replace(/^["']|["']$/g, '').replace(/^(none|normal)$/, ''); }
 		else if (li.classList.contains('flxa-lic')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-mask'; ic.style.setProperty('--flxa-i', getComputedStyle(img, '::before').getPropertyValue('--flxa-i')); }
 		else if (li.classList.contains('flxa-logo')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-logo'; ic.style.backgroundImage = getComputedStyle(img).backgroundImage; }
@@ -1314,7 +1341,7 @@
 		f.innerHTML = '<h2>' + T.newTask + '</h2>' +
 			'<label class="flxa-field"><span>' + T.taskTitle + '</span><input type="text" name="title" required maxlength="200" autocomplete="off"></label>' +
 			'<div class="flxa-field-row"><label class="flxa-field"><span>' + T.taskList + '</span><select name="list" required></select></label>' +
-			'<label class="flxa-field"><span>' + T.taskDue + '</span><input type="date" name="due"></label>' +
+			'<label class="flxa-field"><span>' + T.taskDue + '</span><input type="date" data-flx-date name="due"></label>' +
 			'<label class="flxa-field"><span>' + T.taskPrio + '</span><select name="priority"><option value="0">' + T.noPrio + '</option></select></label></div>' +
 			'<label class="flxa-check-l"><input type="checkbox" name="mine" value="1" checked> ' + T.taskMine + '</label>' +
 			'<p class="flxa-modal-err" hidden></p>' +

@@ -10,6 +10,17 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'in_admin_header', 'flxa_dash_header' );
 add_action( 'wp_dashboard_setup', 'flxa_dash_widgets', 99 );
 add_filter( 'default_hidden_meta_boxes', 'flxa_dash_default_hidden', 10, 2 );
+add_action( 'load-index.php', 'flxa_dash_no_welcome' );
+
+/**
+ * WordPress'in "WordPress'e hoş geldiniz" paneli Flux başlangıç ekranında gösterilmez (kendi karşılama alanımız var;
+ * WP 7.2 güncellemesinden sonra panel yeniden açılıyordu). Filtre `flxa_show_wp_welcome` true dönerse kalır.
+ */
+function flxa_dash_no_welcome() {
+	if ( flxa_shell_on() && ! apply_filters( 'flxa_show_wp_welcome', false ) ) {
+		remove_action( 'welcome_panel', 'wp_welcome_panel' );
+	}
+}
 
 function flxa_on_dashboard() {
 	$s = function_exists( 'get_current_screen' ) ? get_current_screen() : null;

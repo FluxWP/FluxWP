@@ -683,6 +683,10 @@ $r = FLXAI_Mcp_Service::create_key( '', array() );
 flxt_same( 'AI', $r->overview->keys[0]->name ?? null, 'mcp key create: empty name falls back' );
 flxt_same( array(), $r->overview->keys[0]->tools ?? null, 'mcp key create: no tools means all' );
 delete_option( 'flxai_mcp_keys' );
+$r = flxai_t_op( 'FlxAiMcpKeyCreate', array( 'input' => array( 'tools' => array( 'removed-test-tool' ) ) ), $admin );
+flxt_same( 'INVALID_INPUT', $r['data']['flxAiMcpKeyCreate']['errors'][0]['code'] ?? $r['errors'][0]['extensions']['code'] ?? null, 'mcp key create: a stale scope is rejected' );
+flxt_same( array(), flxai_mcp_keys(), 'mcp key create: rejected scope did not create a key' );
+delete_option( 'flxai_mcp_keys' );
 delete_option( 'flxai_mcp_log' );
 
 // Connections: add, secrets stay write-only, refresh (mocked server), permissions, OAuth, delete.

@@ -11,11 +11,11 @@
 /*
  * Shared screen width (0.8.8): every screen's main panel has the same largest width and stays centered. On a
  * smaller window the side space shrinks first, then the panel. Flux Admin › Appearance › Screen width sets
- * --flx-page-max (1200 / 1440 / 1680 px or 100%); full-width screens (flx-page--full) ignore it.
+ * --flx-page-max (1440 / 1680 / 1920 px or 100%); full-width screens (flx-page--full) ignore it.
  */
 .flx-screen .flx-page {
   min-inline-size: 0;
-  max-inline-size: min(100%, var(--flx-page-max, 1440px));
+  max-inline-size: min(100%, var(--flx-page-max, 1680px));
   margin-inline: auto;
 }
 .flx-screen .flx-page.flx-page--full {

@@ -1,8 +1,16 @@
 # Flux Payment
 
-## 1.0.1
+## 1.0.3
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 1.0.2
+- Sol menüde **Ödemeler** artık Bağışlar grubunda, Bağışlar'ın hemen altında; sekmeleri (Hesaplar, Hareketler, Eşleştirme, Dekontlar, POS sekmeleri) alt menüden doğrudan açılır.
+- Eski Flux POS açıkken Flux Payment etkinleştirilince "ciddi hata" çıkıyordu; artık etkinleştirme eski eklentiyi kendisi kapatır (silmez), veriler olduğu gibi kalır.
+- Ortak hesap: aynı IBAN'ı birden fazla personel ya da kurum kullanabilir. IBAN yine tek hesap olarak kalır, ikinci kişi o hesabın ortak sahibi olur (Hesaplar listesinde sahipler virgülle görünür, kişinin hesapları arasında çıkar). Eşleştirmede ortak hesaptan gelen para hesabın bütün personelinin kayıtlarına öncelik alır. Kişi IBAN'ını değiştirir ya da silerse ortaklığı düşer.
+
+## 1.0.1
+- Yeni virman/hareket tarihi, açılış tarihi ve hareket süzgeci ortak Flux tarih seçicisiyle seçilir; tarayıcının kendi takvimi yok.
 
 ## 1.0.0
 - Flux POS artık Flux Payment: sitenin bütün ödemeleri için tek eklenti. POS ayarları, hesapları ve işlemleri aynı yerde kalır, taşınacak veri yoktur. Eski Flux POS etkinse kendiliğinden kapatılır (silinmez). Eski eklenti Eklentiler ekranından silinirse kaldırma kodunun sildiği POS hesapları ve ayarları yedekten geri yazılır.

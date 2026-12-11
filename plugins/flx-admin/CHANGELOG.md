@@ -1,8 +1,38 @@
 # Changelog
 
-## 1.20.1
+## 1.20.11
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 1.20.10
+
+- Sol menü simgeleri tek tasarımda (Ahmet): paket logoları, çizgi simgeler, üçüncü parti simgeler ve baş harfler aynı 28 px kutucukta; sabitlenen kutucuklarda da aynı boyut. Çizgi simgeler logolar gibi dolu degrade kutucuk üzerinde beyaz simge olarak çizilir (daraltılmış menüde soluk/çerçeveli görünenler dahil).
+
+## 1.20.9
+
+- WordPress 7.2 uyumu: WP 7.2 sol menü ve üst çubuk simgelerini Dashicons yazı tipi yerine satır içi SVG ile çiziyor. Flux'un kendi çizgi simgeleriyle üst üste binip kayan/kaybolan menü simgeleri düzeldi; üst çubuktaki ev, arama, yorum ve "+" simgeleri yeniden görünür (açık/koyu tema, mobil dahil).
+- Başlangıç ekranında WordPress'in "WordPress'e hoş geldiniz" paneli artık gösterilmez (Flux'un kendi karşılama alanı var). Geri açmak için `flxa_show_wp_welcome` filtresi.
+
+## 1.20.8
+
+- Ekran genişliği seçenekleri bir kademe genişledi (Ahmet): Dar 1440 px, Normal (varsayılan) 1680 px, Geniş 1920 px, Tam genişlik. Geniş ekranlarda paneller daha rahat nefes alır; ortalama ve yan boşlukların daralma düzeni aynı. Seçimi "Normal" olan siteler otomatik 1680 px olur.
+
+## 1.20.7
+
+- Faaliyet Mesulü varsayılan olarak Çağrı Merkezi'ni kullanır (Ahmet). Mevcut sitelerde role bir kez eklenir; panelde sonradan kapatılırsa dokunulmaz. Varsayılan görünürlük: Ödemeler yalnız Muhasebe ve Yönetici'de, Bağışlar her FluxWP rolünde (Personel/İdareci/İş Ortağı kendi bağışlarını, Muhasebe tümünü), Çağrı Merkezi Faaliyet Mesulü ve Yönetici'de.
+
+## 1.20.6
+- Daraltılmış menüde aktif sayfa düzgün görünür (Ahmet): sabitlenen kutucuk (alt menülü olsun olmasın) diğer kutucuklarla aynı boyutta kart olarak kalır, tek ince vurgu çerçevesi alır; simge çevresindeki iç içe halka kalkar, sol çubuk kutucukla aynı yükseklikte.
+
+## 1.20.5
+- Düzeltme: eski Flux Roles eklentisi hâlâ etkinken 1.20.0'a güncelleyen sitede her sayfa HTTP 500 veriyordu (`flxr_maybe_upgrade` iki kez tanımlanıyordu; PHP eski dosyanın fonksiyonunu dosyanın başındaki koruma çalışmadan tanımlar). Modüldeki fonksiyonun adı değişti (`flxa_roles_maybe_upgrade`); eski eklenti etkinken site açılır ve eklenti ilk yönetici girişinde kendiliğinden kapanır.
+
+## 1.20.4
+- Görev ekleme penceresindeki bitiş tarihi ortak Flux tarih seçicisiyle açılır.
+
+## 1.20.3
+- Sol menüyü elle genişletirken takılma giderildi (Ahmet): sürükleme artık kare başına bir kez (requestAnimationFrame) yalnız menü ve sayfa kenar boşluğunun satır içi stilini yazar; html'deki özel özelliği her harekette değiştirip tüm sayfanın stilini yeniden hesaplatmaz, sürüklerken içerik fare olaylarını almaz ve geçişler kapalıdır. Genişlik bırakınca tek seferde kaydedilir.
+- Daraltılmış menüde açık sayfanın alt menüsü olan sabit kutucuk (ör. Tasks) simgesi sola kayıp yarım görünüyordu: kutucuk dar menüde de ortalı simge + halka olarak gösterilir, halka kesilmez.
 
 ## 1.20.0
 - **Flux Roles artık Flux Admin'in parçası** (Ahmet): ayrı "Flux Roles" eklentisi yok. Kullanıcılar › Roller, Kullanıcılar › Tüm kullanıcılar (kullanıcı penceresi, aktif/pasif, panel/uygulama erişimi, geçici şifre, etkinlik kaydı, Excel ile aktarım), kullanıcı telefonu ve kişisel referans linki Flux Admin ile gelir (`modules/roles/`, önceki sürüm geçmişi `modules/roles/CHANGELOG.md`). Rol, yetki, ayar (`flxr_*`), kullanıcı bilgisi (`flx_phone`, `flxr_ref_code` …), GraphQL işlemleri, REST uçları (`flx-roles/v1`) ve sayfa adresleri (`users.php?page=flx-roles`, `page=flx-users`) aynı; veri taşınmaz. Diğer paketler `flxr_*` fonksiyonlarını eskisi gibi kullanır.

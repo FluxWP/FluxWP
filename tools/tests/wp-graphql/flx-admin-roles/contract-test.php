@@ -170,6 +170,25 @@ wp_set_current_user( $admin );
 $r = graphql( array( 'queryId' => hash( 'sha256', $GLOBALS['flxr_ops']['FlxRolesScreen'] ) ) );
 flxt_ok( ! empty( $r['data']['flxRoles'] ), 'persisted queryId runs (strict mode)' );
 
+// Default visibility (Ahmet 2026-12-04): Payments only for Accounting (and the Director); the Activity Lead also gets the Call Center.
+$lead_caps = flxr_default_caps( FLXR_ROLE_LEAD );
+flxt_ok( in_array( 'flxc_use', $lead_caps, true ) && in_array( 'flxb_view_own', $lead_caps, true ), 'defaults: Activity Lead sees the Call Center and Donations' );
+foreach ( array( FLXR_ROLE_STAFF, FLXR_ROLE_MANAGER, FLXR_ROLE_PARTNER, FLXR_ROLE_ACCOUNT ) as $rk ) {
+	flxt_ok( ! in_array( 'flxc_use', flxr_default_caps( $rk ), true ) && in_array( 'flxb_view_own', flxr_default_caps( $rk ), true ), "defaults: $rk sees Donations, not the Call Center" );
+}
+foreach ( array( FLXR_ROLE_STAFF, FLXR_ROLE_MANAGER, FLXR_ROLE_LEAD, FLXR_ROLE_PARTNER ) as $rk ) {
+	flxt_ok( ! in_array( 'flx_ledger_view', flxr_default_caps( $rk ), true ), "defaults: $rk does not see Payments" );
+}
+$lead_role = get_role( FLXR_ROLE_LEAD );
+$lead_role->remove_cap( 'flxc_use' );
+update_option( 'flxr_db_version', 8, false );
+flxa_roles_maybe_upgrade();
+flxt_ok( get_role( FLXR_ROLE_LEAD )->has_cap( 'flxc_use' ), 'upgrade 9: existing Activity Lead role gets the Call Center once' );
+get_role( FLXR_ROLE_LEAD )->remove_cap( 'flxc_use' );
+flxa_roles_maybe_upgrade();
+flxt_ok( ! get_role( FLXR_ROLE_LEAD )->has_cap( 'flxc_use' ), 'upgrade 9: a later panel change is kept' );
+get_role( FLXR_ROLE_LEAD )->add_cap( 'flxc_use' );
+
 // Single permissions table (1.20.0): Admin's table carries the Roles catalog and writes through it.
 wp_set_current_user( $admin );
 $groups = FLXA_Caps_Service::groups();
@@ -205,6 +224,9 @@ require_once ABSPATH . 'wp-admin/includes/file.php';
 $put_legacy();
 update_option( 'active_plugins', array_merge( (array) get_option( 'active_plugins', array() ), array( FLXA_LEGACY_ROLES ) ) );
 flxt_ok( is_plugin_active( FLXA_LEGACY_ROLES ), 'legacy: old plugin active before' );
+// Loading the old main file next to the module must not redeclare anything (HTTP 500 on 1.20.0).
+include $legacy_dir . '/flx-roles.php';
+flxt_ok( true, 'legacy: old main file loads after the module without a fatal error' );
 flxa_legacy_roles_retire();
 flxt_ok( ! is_plugin_active( FLXA_LEGACY_ROLES ), 'legacy: admin_init deactivates the old plugin' );
 flxt_ok( ! is_dir( $legacy_dir ), 'legacy: old folder removed straight from the disk (uninstall.php not run)' );

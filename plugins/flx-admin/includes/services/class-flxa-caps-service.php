@@ -110,7 +110,8 @@ final class FLXA_Caps_Service {
 			return;
 		}
 		$flux   = class_exists( 'FLXR_Roles_Service' ) ? FLXR_Roles_Service::capability_labels() : array();
-		$locked = class_exists( 'FLXR_Roles_Service' ) ? FLXR_Roles_Service::locked_caps() : array();
+		// The old Flux Roles plugin (no locked_caps) can be the loaded copy on the request that switches it off.
+		$locked = method_exists( 'FLXR_Roles_Service', 'locked_caps' ) ? FLXR_Roles_Service::locked_caps() : array(); // @phpstan-ignore function.alreadyNarrowedType
 		foreach ( $shown as $cap ) {
 			$want = in_array( $cap, $on, true );
 			$has  = ! empty( $obj->capabilities[ $cap ] );

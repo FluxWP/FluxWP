@@ -96,9 +96,9 @@ final class FLXY_DB {
 	/* Döküm                                                               */
 	/* ------------------------------------------------------------------ */
 
-	public static function dump_init(): array {
+	public static function dump_init( ?array $selected_tables = null, ?string $prefix = null ): array {
 		global $wpdb;
-		$tables = self::tables();
+		$tables = $selected_tables ?? self::tables();
 		$total  = 0;
 		if ( ! self::is_sqlite() ) {
 			$rows = $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $wpdb->base_prefix ) . '%' ), ARRAY_A );
@@ -114,6 +114,7 @@ final class FLXY_DB {
 		}
 		return array(
 			'tables'     => $tables,
+			'prefix'     => $prefix ?? $wpdb->base_prefix,
 			'ti'         => 0,
 			'table'      => null,
 			'rows_done'  => 0,
@@ -137,7 +138,7 @@ final class FLXY_DB {
 	 *
 	 * @return true|WP_Error
 	 */
-	public static function dump_step( array &$st, string $gz_path, float $deadline ) {
+	public static function dump_step( array &$st, string $gz_path, float $deadline, ?callable $write_rows = null ) {
 		global $wpdb;
 		$gz = gzopen( $gz_path, 'ab6' );
 		if ( ! $gz ) {
@@ -146,7 +147,7 @@ final class FLXY_DB {
 		if ( ! $st['header'] ) {
 			$head  = '-- Flux Backup ' . FLXY_VERSION . " SQL\n";
 			$head .= '-- ' . home_url() . ' ' . gmdate( 'Y-m-d H:i:s' ) . " UTC\n";
-			$head .= '-- prefix: ' . $wpdb->base_prefix . "\n";
+			$head .= '-- prefix: ' . ( $st['prefix'] ?? $wpdb->base_prefix ) . "\n";
 			$head .= "/*!40101 SET NAMES utf8mb4 */;\n";
 			$head .= "/*!40014 SET FOREIGN_KEY_CHECKS=0 */;\n";
 			$head .= "/*!40101 SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;\n\n";
@@ -184,6 +185,10 @@ final class FLXY_DB {
 				$st['table'] = null;
 				++$st['ti'];
 				continue;
+			}
+			if ( $write_rows && ! $write_rows( $name, $t['cols'], $rows ) ) {
+				$error = new WP_Error( 'flxy_db_rows', __( 'Could not write the portable database rows.', 'flx-backup' ) );
+				break;
 			}
 			$sql = self::insert_sql( $name, $rows, $t );
 			gzwrite( $gz, $sql );

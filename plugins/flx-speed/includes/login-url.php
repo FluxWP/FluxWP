@@ -22,6 +22,9 @@ class FLXP_Login_URL {
 	/** Bu istek engellenecek mi (wp-login.php, misafir wp-admin). */
 	private static $blocked = false;
 
+	/** wp-login.php'ye gelen WordPress'in kendi HEAD yoklaması (Site Kit gibi): gövdesiz 200. */
+	private static $probe = false;
+
 	public static function boot() {
 		if ( '' === self::slug() ) {
 			return;
@@ -139,6 +142,10 @@ class FLXP_Login_URL {
 
 		// basename(REQUEST_URI) /wp-login.php/x yolunda "x" döner. Betiğin kendisine bak.
 		if ( self::is_legacy_login() && ! self::passthrough() ) {
+			if ( self::is_probe() ) {
+				self::$probe = true;
+				return;
+			}
 			self::$blocked = true;
 			$pagenow       = 'index.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 		}
@@ -179,6 +186,24 @@ class FLXP_Login_URL {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * WordPress'in kendi HTTP istemcisinden gelen HEAD isteği mi.
+	 * Site Kit "Google ile Oturum Açma" uyumluluk denetimi site_url('/wp-login.php')'ye HEAD atar ve 404 görünce
+	 * "giriş sayfası erişilemiyor" uyarısı verir. HEAD yanıtında gövde yoktur: giriş formu açılmaz, yalnız durum
+	 * kodu 200 döner. GET/POST ve diğer istemciler engellenmeye devam eder.
+	 */
+	private static function is_probe() {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : ''; // phpcs:ignore
+		$ua     = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : ''; // phpcs:ignore
+		$ok     = 'HEAD' === $method && 0 === strpos( $ua, 'WordPress/' );
+		/**
+		 * wp-login.php'ye gelen HEAD yoklamasına 200 verilsin mi.
+		 *
+		 * @param bool $ok
+		 */
+		return (bool) apply_filters( 'flxp_login_head_probe', $ok );
 	}
 
 	/**
@@ -224,6 +249,11 @@ class FLXP_Login_URL {
 			self::no_cache();
 			global $error, $interim_login, $action, $user_login; // wp-login.php bu değişkenleri global bekler.
 			require_once ABSPATH . 'wp-login.php';
+			exit;
+		}
+		if ( self::$probe ) {
+			self::no_cache();
+			status_header( 200 );
 			exit;
 		}
 		if ( self::$blocked || self::is_guest_admin() ) {

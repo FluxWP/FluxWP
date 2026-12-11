@@ -1,8 +1,17 @@
 # Değişiklikler
 
-## 1.17.1
+## 1.17.3
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 1.17.2
+- **Boş arşivler noindex** (Search Console "Soft 404"): ürünü olmayan mağaza, boş ürün kategorisi ya da boş yazı kategorisi her dilde 200 + "No results found" dönüyordu. Bu arşivler artık içerik gelene kadar `noindex, follow`.
+- **Boş mağaza site haritasından çıkar**: yayında ürün yokken WooCommerce mağaza sayfası `/wp-sitemap.xml`'e girmez, ilk ürünle geri gelir.
+
+## 1.17.1
+- **WebMCP araçları sayfa açılışında kayıtlı**: LiteSpeed Cache "JS geciktir" (ve WP Rocket, Rocket Loader, Autoptimize, WP Meteor) satır içi WebMCP betiğini `type="litespeed/javascript"` yapıp kullanıcı etkileşimine kadar bekletiyordu; tarayıcı ajanı açılışta hiç araç görmüyordu. Betik artık bu eklentilerin dışlama öznitelikleriyle (`data-no-optimize`, `data-no-defer`, `data-cfasync="false"`, `nowprocket` …) ve LiteSpeed dışlama listeleriyle basılır.
+- Site denetimi: WebMCP betiği bir hız eklentisince bekletiliyorsa "No WebMCP tools are registered on page load" uyarısı betik parçasıyla birlikte çıkar.
+- **Kurum schema adresi**: tek satır profil adresi `streetAddress`, `addressLocality`, `addressRegion` (İlçe / İl), `postalCode` olarak ayrılır. Ülke artık önce adresin son parçasından okunur (Türkiye → TR); WooCommerce'in kurulum varsayılanı "US" Türkiye'deki kurumu ABD gösteriyordu. Ülke adları `flxseo_country_names` filtresiyle genişler.
 
 ## 1.17.0
 - **Canlı güvenlik kontrolü** (Site denetimi): site kendi alan adına dışarıdan bakar. Sertifika güveni ve bitişine kalan gün, eski TLS 1.0/1.1, http → https, güvenlik başlıkları (HSTS, nosniff, Referrer-Policy, Permissions-Policy, çerçeve koruması, CSP, sürüm gösteren Server/X-Powered-By, Secure'suz çerez), açıkta kalmaması gereken dosyalar (.git, .env, wp-config yedekleri, debug.log, docker-compose, .htaccess, SQL yedeği) ve dizin listesi, REST kullanıcı listesi, ?author=1, xmlrpc.php, wp-login.php, kurulum ekranı, readme.html, GraphQL şema/kullanıcı sorgusu, SPF/DMARC/DKIM/CAA/MX. Gruplu tablo + uyarılar yeni **Güvenlik** bölümünde öneri olarak; otomatik denetime de girer (Ayarlar › "Canlı güvenlik kontrolünü de çalıştır"). Yalnız okur; DNS `dns_get_record`, TLS `stream_socket_client` (Hostinger'da dig/openssl yok), istekler `flx_safe_remote_request`, yönlendirme izlenmez.

@@ -94,7 +94,16 @@ function flxai_server_card() {
 add_action(
 	'init',
 	function () {
-		if ( ! in_array( flxai_request_rel_path(), flxai_server_card_paths(), true ) || flxai_mcp_legacy() || ! flxai_mcp_enabled() ) {
+		if ( ! in_array( flxai_request_rel_path(), flxai_server_card_paths(), true ) || flxai_mcp_legacy() ) {
+			return;
+		}
+		if ( ! flxai_mcp_enabled() ) {
+			// MCP kapalıyken 404 sayfa önbelleğine girmesin: MCP açılınca kart hemen görünsün (LiteSpeed 404'ü saatlerce veriyordu).
+			if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+				define( 'DONOTCACHEPAGE', true );
+			}
+			do_action( 'litespeed_control_set_nocache', 'flx-ai server card: MCP off' );
+			header( 'X-LiteSpeed-Cache-Control: no-cache' );
 			return;
 		}
 		header( 'Access-Control-Allow-Origin: *' );
@@ -121,4 +130,20 @@ add_action(
 		}
 	},
 	3
+);
+
+/* MCP aç/kapa değişince kart adreslerinin önbelleği temizlenir (önceden önbelleğe girmiş 404 ya da eski kart kalmasın). */
+add_action(
+	'update_option_flxai_settings',
+	function ( $old, $new ) {
+		if ( ! empty( ( (array) $old )['mcp_enabled'] ) === ! empty( ( (array) $new )['mcp_enabled'] ) ) {
+			return;
+		}
+		foreach ( flxai_server_card_paths() as $path ) {
+			do_action( 'litespeed_purge_url', home_url( '/' . $path ) );
+		}
+		do_action( 'litespeed_purge_url', home_url( '/' ) );
+	},
+	10,
+	2
 );
