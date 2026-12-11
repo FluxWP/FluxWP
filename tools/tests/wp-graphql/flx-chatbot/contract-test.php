@@ -221,7 +221,8 @@ $s = flxcb_settings( true );
 flxt_same( array( 1, 'Ayşe Asistan', '#2563eb', 480, 44, 'live', 'left', "Kargo?\nİade?", 0, 90 ), array( (int) $s['enabled'], $s['bot_name'], $s['color'], (int) $s['width'], (int) $s['launcher_size'], $s['mode'], $s['position'], $s['quick_replies'], (int) $s['show_on_checkout'], (int) $s['retention_days'] ), 'save: cleaned and limited like the classic form (trim, width 480, size 44)' );
 flxt_same( array( 'on' => 1, 'from' => '08:00', 'to' => '17:30' ), $s['hours'][1] ?? null, 'save: weekly hours' );
 flxt_same( array( 'on' => 0, 'from' => '09:00', 'to' => '18:00' ), $s['hours'][2] ?? null, 'save: a bad time falls back to the default' );
-flxt_same( '<a href="/gizlilik">Gizlilik</a>1', $s['privacy_text'], 'save: privacy note keeps only safe links' );
+// wp_kses keeps the text inside a removed <script> on older WordPress and drops it on newer ones; either is safe.
+flxt_same( true, in_array( $s['privacy_text'], array( '<a href="/gizlilik">Gizlilik</a>1', '<a href="/gizlilik">Gizlilik</a>' ), true ), 'save: privacy note keeps only safe links' );
 flxt_same( array( 'LIVE', 480, 'Ayşe Asistan' ), array( $p['settings']['mode'] ?? null, $p['settings']['width'] ?? null, $p['settings']['botName'] ?? null ), 'save: payload has the saved values' );
 flxt_same( 'Ayşe Asistan', FLXCB_Chat_Service::find( $id1 ) ? flxcb_bot_name() : '', 'save: the widget reads the new value' );
 $r = flxcb_t_op( 'FlxChatbotSettingsSave', array( 'input' => array( 'settings' => array( 'botName' => 'Başka' ) ) ), $admin );
