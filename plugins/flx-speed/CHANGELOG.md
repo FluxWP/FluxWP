@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.12.4
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.12.3
 - Site Kit "Google ile Oturum Açma" uyarısı giderildi: Site Kit giriş sayfasını wp-login.php'ye HEAD isteği atarak denetler, özel giriş adresi açıkken 404 görüp "giriş sayfası beklenen konumda erişilebilir değil" diyordu. WordPress'in kendi HEAD yoklamasına gövdesiz 200 döner; GET/POST ve diğer istemciler eskisi gibi engellenir (`flxp_login_head_probe` filtresi).
 

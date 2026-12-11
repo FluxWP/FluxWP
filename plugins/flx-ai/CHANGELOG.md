@@ -1,5 +1,9 @@
 # Flux AI — Değişiklikler
 
+## 0.38.7
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.38.6
 - MCP anahtarı oluştururken seçilen araçların hiçbiri mevcut değilse istek reddedilir. Böylece geçersiz bir araç seçimi sınırsız bir anahtar oluşturmaz.
 

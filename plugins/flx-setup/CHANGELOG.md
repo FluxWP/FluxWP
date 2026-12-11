@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.7.12
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 1.7.11
 - **Paket kontrolünde ara sıra görülen "cURL error 28: Operation timed out after 15000 milliseconds with 0 bytes received" düzeldi** (Ahmet). Kök neden güncelleme sunucusundaydı: önbellek süresi dolunca sıradaki site kontrolü GitHub'daki tüm release sayfalarını istek içinde okuyordu. Sunucu tarafı Updater 1.25.0 ile düzeldi.
 - Panel tarafı: hızlı düşen bağlantı hatası (DNS, bağlantı sıfırlandı) bir kez daha denenir; zaman aşımı yeniden denenmez (sayfa iki kat beklemez). Sunucu bu kez yanıt vermezse ve son 24 saatte başarılı kontrol varsa ekran kırmızı hataya düşmez: "Bağlı" kalır, "Güncelleme sunucusu bu kez yanıt vermedi; son bilinen paket listesi gösteriliyor" uyarısı çıkar, birkaç dakika sonra yeniden denenir.

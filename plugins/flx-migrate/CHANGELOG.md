@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.3.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.3.0
 - **Flux Payment aktarımları** (dört yeni iş; Flux Payment ve kaynak eklenti sitede yoksa listede görünmez; hepsi elle başlar, tekrar çalıştırılabilir, yedek alır, Geri al ile döner):
   - **Chat dekontları → Payment dekontları**: `flxc_dekonts` kayıtları `flxpay_receipt_register()` ile Payment dekont defterine, eski satır numarası `legacy_id` olarak yazılır (kopyalanan atlanır, kayıt zamanı korunur). Chat tablosuna dokunulmaz.
