@@ -100,7 +100,7 @@
  "Country": "Ülke",
  "Role": "Rol",
  "You can't change your own role.": "Kendi rolünüzü değiştiremezsiniz.",
- "An administrator's role is changed on their profile.": "Yöneticinin rolü kendi profilinden değiştirilir.",
+ "This administrator will lose administrator access.": "Bu yönetici, yönetici erişimini kaybedecek.",
  "Staff details": "Personel bilgileri",
  "Organization name": "Kurum adı",
  "Sent under the payment link of the donations this person opens, so they can also be paid by bank transfer to the account they use.": "Bu kişinin açtığı bağışlarda ödeme linkinin altında gönderilir; havale kişinin kullandığı hesaba yapılabilir.",
