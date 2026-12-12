@@ -17,12 +17,15 @@ import {
 import type { FlxDonateTrackItemQuery, FlxDonateTrackQuery, FlxDonationTrackFilter } from '@fluxwp/graphql/types';
 import { Check, DatePicker, ListBar, Loading, Modal, Screen, Select } from '@fluxwp/ui';
 import { useHost } from '../host';
+import { deferred } from '../deferred';
 import { IslandNode } from './Detail';
 import { Go, Ico, Pager, useDonate } from './shared';
 import { Failed } from './Subscriptions';
-import { Board } from './TrackBoard';
 import { FileViewer, SendButtons, useSendFile, type MediaFile } from './FileSend';
 import { useStartNotice } from './Partners';
+
+// Only the board needs drag and drop and virtualized columns.
+const Board = deferred(() => import('./TrackBoard').then((m) => m.Board));
 
 const PAGE = 'admin.php?page=flxb-track';
 const STATUSES = ['pending', 'approved', 'sent', 'done', 'delivered', 'canceled'];

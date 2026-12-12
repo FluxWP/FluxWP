@@ -1,6 +1,7 @@
 // Forms › Automations › one flow: a vertical editor (trigger with conditions, then steps) over
 // flxFormsAutomationEditor / flxFormsAutomationSave. The flow is an open JSON document (same shape the engine
 // reads); the server whitelists every field when it saves.
+import { guardNavigation } from '../leaveGuard';
 import { Fragment, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -189,12 +190,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
   }, []);
   useEffect(() => {
     if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    return guardNavigation();
   }, [dirty]);
 
   const fieldLabel = (fid: string) => {

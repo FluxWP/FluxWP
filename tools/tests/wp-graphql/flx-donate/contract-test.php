@@ -667,8 +667,21 @@ flxt_same( true, $r['data']['flxDonationListInfo']['ownOnly'] ?? null, 'list: ow
 $r = flxb_t_op( 'FlxDonateDonations', array( 'first' => 25, 'after' => null, 'filter' => array( 'referralId' => $staff_b ) ), $staff_a );
 $ids = array_map( 'intval', array_column( $r['data']['flxDonationList']['nodes'] ?? array(), 'databaseId' ) );
 flxt_same( array( $ref_a ), $ids, 'list: own-only staff cannot widen the referral filter' );
+flxt_same( flxb_money( 40 ), $r['data']['flxDonationListInfo']['sumLabel'] ?? null, 'list: the received total also respects own-only scope' );
+$list_queries = array();
+$capture_list = static function ( $sql ) use ( &$list_queries ) {
+	if ( str_contains( $sql, 'refb.gql@example.com' ) && str_contains( $sql, 'FROM ' . flxb_table( 'donations' ) . ' x' ) ) {
+		$list_queries[] = $sql;
+	}
+	return $sql;
+};
+add_filter( 'query', $capture_list );
 $r = flxb_t_op( 'FlxDonateDonations', array( 'first' => 1, 'after' => null, 'filter' => array( 'search' => 'refb.gql@example.com' ) ), $admin );
+remove_filter( 'query', $capture_list );
 flxt_same( array( $ref_b ), array_map( 'intval', array_column( $r['data']['flxDonationList']['nodes'] ?? array(), 'databaseId' ) ), 'list: search by e-mail' );
+flxt_same( flxb_money( 60 ), $r['data']['flxDonationListInfo']['sumLabel'] ?? null, 'list: the sum uses the same donor search' );
+flxt_same( 1, count( preg_grep( '/^SELECT COUNT\(/i', $list_queries ) ), 'list: one filtered row count' );
+flxt_same( 1, count( preg_grep( '/^SELECT COALESCE\(SUM\(/i', $list_queries ) ), 'list: one filtered sum for both formats' );
 $r = flxb_t_op( 'FlxDonateDonations', array( 'first' => 1, 'after' => null ), $admin );
 $total = (int) ( $r['data']['flxDonationList']['totalCount'] ?? 0 );
 $first = (int) ( $r['data']['flxDonationList']['nodes'][0]['databaseId'] ?? 0 );
@@ -1019,13 +1032,25 @@ if ( ! class_exists( 'FLXB_Admin' ) ) {
 }
 // Preload: the PHP filter is the one the screen sends (same store key).
 flxt_same( array( 'search' => 'x', 'status' => 'RECEIPT', 'kind' => 'ONE_TIME', 'donationTypeId' => 0, 'referralId' => 3 ), FLXB_Admin::flux_list_filter( array( 's' => ' x ', 'status' => 'receipt', 'type' => 'one_time', 'dtype' => '0', 'ref' => '3', 'form' => 'a', 'from' => '2026-1-1' ) ), 'preload: classic arguments → filter' );
-flxt_same( array( array( 'FlxDonateDonations', array( 'first' => 25, 'after' => null ) ) ), FLXB_Admin::preload_list( array() ), 'preload: no filter → no filter variable' );
+flxt_same( array( array( 'FlxDonateDonations', array( 'first' => 20, 'after' => null ) ) ), FLXB_Admin::preload_list( array() ), 'preload: no filter → no filter variable' );
+require_once FLXGQL_DIR . 'includes/screens.php';
+wp_set_current_user( $admin );
+FLXB_Admin::register_screens();
+$screens = flx_admin_screens();
+flxt_same( array( 'wp.media' ), $screens['flxb-settings']['needs'], 'navigation: settings needs the logo picker' );
+flxt_same( array( 'flxPhone' ), $screens['flxb-track']['needs'], 'navigation: tracking needs the phone widget' );
+$ops = flx_admin_screen_operation_ids();
+flx_admin_screen_learn( 'flxb-donate|list', array( $ops['FlxDonateDonations'] . ':{"first":50,"after":null,"filter":{"search":"old"}}' ) );
+flxt_same( array( array( 'FlxDonateDonations', array( 'first' => 50, 'after' => base64_encode( 'flxo:99' ), 'filter' => array( 'status' => 'PENDING' ) ) ) ), FLXB_Admin::preload_list( array( 'paged' => '3', 'status' => 'pending' ) ), 'preload: learned size, current page and filter' );
+flx_admin_screen_learn( 'flxb-donate|list', array( $ops['FlxDonateDonors'] . ':{"first":100}', $ops['FlxDonateDonations'] . ':{"first":999}' ) );
+flxt_same( 20, FLXB_Admin::preload_list()[0][1]['first'], 'preload: ignore sizes from other operations and unsupported sizes' );
+flx_admin_screen_learn( 'flxb-donate|list', array() );
 
 flxt_same( array( array( 'FlxDonateDetail', array( 'id' => 12 ) ) ), FLXB_Admin::preload_list( array( 'donation' => '12' ) ), 'preload: the donation page' );
-flxt_same( array( array( 'FlxDonateDonors', array( 'first' => 25, 'after' => null ) ) ), FLXB_Admin::preload_donors( array( 'orderby' => 'last_donation_at' ) ), 'preload: donors, default sort → no filter' );
-flxt_same( array( array( 'FlxDonateDonors', array( 'first' => 25, 'after' => base64_encode( 'flxo:24' ), 'filter' => array( 'search' => 'x', 'kind' => 'CONSENT', 'orderBy' => 'TOTAL' ) ) ) ), FLXB_Admin::preload_donors( array( 's' => ' x ', 'kind' => 'consent', 'orderby' => 'total_amount', 'paged' => '2' ) ), 'preload: donors with the address filter' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+flxt_same( array( array( 'FlxDonateDonors', array( 'first' => 20, 'after' => null ) ) ), FLXB_Admin::preload_donors( array( 'orderby' => 'last_donation_at' ) ), 'preload: donors, default sort → no filter' );
+flxt_same( array( array( 'FlxDonateDonors', array( 'first' => 20, 'after' => base64_encode( 'flxo:19' ), 'filter' => array( 'search' => 'x', 'kind' => 'CONSENT', 'orderBy' => 'TOTAL' ) ) ) ), FLXB_Admin::preload_donors( array( 's' => ' x ', 'kind' => 'consent', 'orderby' => 'total_amount', 'paged' => '2' ) ), 'preload: donors with the address filter' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 flxt_same( array( array( 'FlxDonateDonor', array( 'id' => 7 ) ) ), FLXB_Admin::preload_donors( array( 'donor' => '7' ) ), 'preload: the donor card' );
-flxt_same( array( array( 'FlxDonateSubscriptions', array( 'first' => 25, 'after' => null, 'filter' => array( 'status' => 'PAST_DUE' ) ) ) ), FLXB_Admin::preload_subscriptions( array( 'status' => 'past_due', 's' => '' ) ), 'preload: recurring donations' );
+flxt_same( array( array( 'FlxDonateSubscriptions', array( 'first' => 20, 'after' => null, 'filter' => array( 'status' => 'PAST_DUE' ) ) ) ), FLXB_Admin::preload_subscriptions( array( 'status' => 'past_due', 's' => '' ) ), 'preload: recurring donations' );
 flxt_same( array( array( 'FlxDonateTypes', array( 'archived' => false ) ) ), FLXB_Admin::preload_types( array() ), 'preload: donation types' );
 flxt_same( array( array( 'FlxDonateTypes', array( 'archived' => true ) ) ), FLXB_Admin::preload_types( array( 'view' => 'archived' ) ), 'preload: the type archive' );
 if ( function_exists( 'wp_set_current_user' ) ) {

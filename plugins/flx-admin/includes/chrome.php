@@ -40,6 +40,10 @@ function flxa_hold_paint() {
 		return;
 	}
 	$on = ! in_array( $pagenow, array( 'update.php', 'update-core.php', 'import.php' ), true ) && ! isset( $_GET['import'] );
+	// Let the browser discover modulepreload links while PHP prepares the screen's initial data.
+	if ( function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) {
+		$on = false;
+	}
 	if ( apply_filters( 'flxa_hold_paint', $on ) ) {
 		ob_start();
 	}
@@ -84,6 +88,14 @@ function flxa_enqueue() {
 	}
 	if ( ! flxa_shell_on() ) {
 		return;
+	}
+	// Since WP 6.9, the second Ctrl+K palette also brings the block editor into non-editor pages.
+	// Skip only core's automatic enqueue. Other plugins can still request the registered dependencies.
+	if ( flxa_setting( 'palette' ) && function_exists( 'flx_admin_screen_current' ) && function_exists( 'wp_enqueue_command_palette_assets' ) ) {
+		$page = flx_admin_screen_current();
+		if ( '' !== $page && '' === flxa_app_screen() && ! apply_filters( 'flxa_use_core_command_palette', false, $page ) ) {
+			remove_action( 'admin_enqueue_scripts', 'wp_enqueue_command_palette_assets' );
+		}
 	}
 	wp_enqueue_style( 'flxa-tokens', FLXA_URL . 'assets/css/tokens.css', array(), FLXA_VERSION );
 	wp_enqueue_style( 'flxa-admin', FLXA_URL . 'assets/css/admin.css', array( 'common', 'admin-menu', 'dashboard', 'flxa-tokens' ), FLXA_VERSION );

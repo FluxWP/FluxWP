@@ -4,7 +4,7 @@ import { FlxAiOverview } from '@fluxwp/graphql/operations';
 import type { FlxAiReportFieldsFragment } from '@fluxwp/graphql/types';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { Loading } from '@fluxwp/ui';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { Card, Pill, dayLabel, useAi, type AiT, Kpi } from './common';
 import { Meters } from './Meters';

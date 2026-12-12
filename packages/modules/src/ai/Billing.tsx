@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FlxAiBilling, FlxAiCreditsRefresh } from '@fluxwp/graphql/operations';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { Loading } from '@fluxwp/ui';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { BreakdownTable } from './Overview';
 import { Card, dayLabel, Pill, errText, useAi, type Notice, NoticeBar, Kpi } from './common';
 import { Meters } from './Meters';

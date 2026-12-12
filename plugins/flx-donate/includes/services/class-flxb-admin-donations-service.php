@@ -156,7 +156,7 @@ final class FLXB_Admin_Donations_Service {
 		if ( 0 === $offset && self::can_bulk() && class_exists( 'FLXB_WC_Ledger' ) && function_exists( 'wc_get_order' ) ) {
 			FLXB_WC_Ledger::reconcile(); // 2.5.0: donations of orders deleted before (as the classic list)
 		}
-		$res   = FLXB_Donations::query(
+		$res   = FLXB_Donations::page(
 			array_merge(
 				self::query_args( $f ),
 				array(
@@ -189,8 +189,7 @@ final class FLXB_Admin_Donations_Service {
 	 * @param FlxbListFilter $f Filter.
 	 */
 	public static function sum( array $f ): float {
-		$res = FLXB_Donations::query( array_merge( self::query_args( $f ), array( 'per_page' => 1, 'page' => 1 ) ) );
-		return self::f( self::arr( $res )['sum'] ?? 0 );
+		return FLXB_Donations::received_sum( self::query_args( $f ) );
 	}
 
 	/** @return array<int,string> type id → title */
@@ -327,8 +326,9 @@ final class FLXB_Admin_Donations_Service {
 				$statuses[] = array( 'value' => 'payment', 'label' => '— ' . __( 'Awaiting payment', 'flx-donate' ) );
 			}
 		}
-		$types = array();
-		foreach ( self::type_titles() as $id => $title ) {
+		$types   = array();
+		$types_t = self::type_titles();
+		foreach ( $types_t as $id => $title ) {
 			$types[] = array( 'value' => (string) $id, 'label' => $title );
 		}
 		$forms = array();
@@ -345,7 +345,6 @@ final class FLXB_Admin_Donations_Service {
 		}
 		$awaiting = array();
 		if ( 'trash' !== $f['status'] && 'receipt' !== $f['status'] ) {
-			$types_t = self::type_titles();
 			foreach ( self::arr( FLXB_Approval::awaiting( $own ? get_current_user_id() : 0 ) ) as $r ) {
 				if ( ! is_array( $r ) ) {
 					continue;
@@ -380,9 +379,10 @@ final class FLXB_Admin_Donations_Service {
 			),
 			static fn( $v ): bool => '' !== $v
 		);
+		$sum = self::sum( $f );
 		return array(
-			'sum'                  => flx_gql_money( self::sum( $f ), self::s( flxb_default_currency() ) ),
-			'sumLabel'             => self::s( flxb_money( self::sum( $f ) ) ),
+			'sum'                  => flx_gql_money( $sum, self::s( flxb_default_currency() ) ),
+			'sumLabel'             => self::s( flxb_money( $sum ) ),
 			'trashCount'           => $manage && 'trash' !== $f['status'] ? self::i( FLXB_Donations::trash_count() ) : 0,
 			'statuses'             => $statuses,
 			'donationTypes'        => $types,

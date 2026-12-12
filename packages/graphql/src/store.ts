@@ -28,6 +28,8 @@ interface Seed {
 
 interface StoreGlobal {
   __flxGqlStore?: Map<string, FlxStoreEntry>;
+  /** Shared with screens.js so a hover request started before a write cannot restore stale data. */
+  __flxGqlGeneration?: number;
 }
 
 /** Entries kept at most (oldest dropped first). */
@@ -96,21 +98,24 @@ export function flxStoreSet(key: string, data: unknown, at = Date.now()): void {
   }
 }
 
-const recordings = new Set<Set<string>>();
+const recordings = new Map<Set<string>, symbol | undefined>();
 
 /** A query a screen uses (useFlxQuery). Only kept while a recording runs. */
-export function flxStoreNote(key: string): void {
-  for (const r of recordings) r.add(key);
+export function flxStoreNote(key: string, screen?: symbol): void {
+  for (const [keys, owner] of recordings) {
+    if (owner === undefined || owner === screen) keys.add(key);
+  }
 }
 
 /**
  * Records the store keys screens use from now on; the returned function stops and gives them in first-use
  * order. wp-admin uses it to learn a screen's first queries, so the server preloads them next time.
- * Recordings may overlap (two screens mounting at once); each sees every key.
+ * The navigator mounts the incoming screen before it unmounts the old one. Each root supplies its
+ * own token so their recordings stay separate. Callers without a token still record all queries.
  */
-export function flxStoreRecord(): () => string[] {
+export function flxStoreRecord(screen?: symbol): () => string[] {
   const mine = new Set<string>();
-  recordings.add(mine);
+  recordings.set(mine, screen);
   return () => {
     recordings.delete(mine);
     return [...mine];
@@ -119,5 +124,6 @@ export function flxStoreRecord(): () => string[] {
 
 /** After a write: every stored result is still shown, but refreshed on its next use. */
 export function flxStoreMarkStale(): void {
+  g.__flxGqlGeneration = (g.__flxGqlGeneration ?? 0) + 1;
   for (const e of store().values()) e.at = 0;
 }

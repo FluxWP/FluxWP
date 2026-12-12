@@ -50,15 +50,22 @@ function flxf_register_screens(): void {
 		flx_admin_screen(
 			strtolower( $page ),
 			array(
-				'module'       => 'flxf-forms',
-				'assets_dir'   => EMSFB_PLUGIN_DIRECTORY . 'assets/flux/',
-				'assets_url'   => EMSFB_PLUGIN_URL . 'assets/flux/',
-				'version'      => flxf_app_version(),
-				'enabled'      => '__return_true',
-				'options'      => 'flxf_screen_options',
-				'start'        => $route,
-				'container_id' => 'flxf-app',
-				'preload'      => 'flxf_screen_preload',
+				'module'        => 'flxf-forms',
+				'assets_dir'    => EMSFB_PLUGIN_DIRECTORY . 'assets/flux/',
+				'assets_url'    => EMSFB_PLUGIN_URL . 'assets/flux/',
+				'version'       => flxf_app_version(),
+				'enabled'       => '__return_true',
+				'options'       => 'flxf_screen_options',
+				'start'         => $route,
+				'container_id'  => 'flxf-app',
+				// The page prints the allowed tabs and enqueues the Forms styles. Only the builder has the block editor.
+				'needs_element' => 'flxf-islands',
+				'needs'         => 'create' === $route ? array( 'flxfBuilder' ) : array(),
+				'preload'       => static function ( array $query ) use ( $route ): array {
+					// Menu targets have no request arguments. Only direct loads should read the current address.
+					$items = $query ? flxf_screen_preload( $query ) : flxf_preload_for( $route );
+					return array_merge( array( array( 'FlxViewer' ) ), $items );
+				},
 			)
 		);
 	}
@@ -155,7 +162,7 @@ function flxf_preload_for( string $start ): array {
 		case 'payments':
 			return array( array( 'FlxFormsPayments', array() ) );
 		case 'create':
-			return ! empty( $args['form'] ) ? array( array( 'FlxFormsBuilderForm', array( 'id' => absint( $args['form'] ) ) ) ) : array();
+			return ! empty( $args['form'] ) ? array( array( 'FlxFormsBuilderForm', array( 'id' => absint( $args['form'] ) ) ) ) : array( array( 'FlxFormsBuilderTemplates', array() ) );
 		case 'system':
 			return array( array( 'FlxFormsSystem', array() ) );
 		case 'addons':

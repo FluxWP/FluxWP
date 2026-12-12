@@ -9,6 +9,7 @@ import type { BrandColors } from '@fluxwp/tokens';
 import { toCssVars } from '@fluxwp/tokens';
 import { ModuleHostProvider, type ModuleHost } from '@fluxwp/modules/src/host';
 import { flxQueryRetry, flxRetryDelay, flxStoreRecord, isFlxTransientError } from '@fluxwp/graphql';
+import { FlxStoreRecording, syncFlxQueryCache } from '@fluxwp/graphql/screen';
 import { siteFromRest, withGraphQLEndpoint } from './site';
 import { NetStatus } from './net-status';
 
@@ -228,10 +229,10 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
     return null;
   }
 
-  function learnFirstQueries(o: MountOptions): () => void {
+  function learnFirstQueries(o: MountOptions, screen: symbol): () => void {
     const l = o.learn;
     if (!l?.url || !l.key) return () => undefined;
-    const stop = flxStoreRecord();
+    const stop = flxStoreRecord(screen);
     let sent = false;
     // Sent after LEARN_MS, or earlier when the user leaves the screen (another page, the navigator).
     const flush = () => {
@@ -318,9 +319,11 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
     apply('light');
 
     const qc = queryClient();
+    syncFlxQueryCache(qc);
     const i18n = i18nFor(o.locale ?? document.documentElement.lang);
     el.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
-    const unlearn = learnFirstQueries(o);
+    const screen = Symbol(o.module);
+    const unlearn = learnFirstQueries(o, screen);
     const root = createRoot(el);
     root.render(
       <StrictMode>
@@ -330,7 +333,9 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
               <Themed el={el} theme={o.theme ?? 'auto'} />
               <NetStatus i18n={i18n} />
               <ScreenGuard i18n={i18n} qc={qc}>
-                <Screen />
+                <FlxStoreRecording.Provider value={screen}>
+                  <Screen />
+                </FlxStoreRecording.Provider>
               </ScreenGuard>
             </ModuleHostProvider>
           </QueryClientProvider>
