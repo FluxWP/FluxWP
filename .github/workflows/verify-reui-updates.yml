@@ -1,0 +1,55 @@
+name: Verify ReUI WordPress updates
+on:
+  push:
+    branches: [codex/verify-reui-updates-20261212]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'FluxWP/FluxWP'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bb42c66a4ab2d53a59b04e730aa5612c801f89df
+          persist-credentials: false
+          sparse-checkout: plugins/flx-setup/includes/updater
+      - name: Check the public stable catalog and verify every plugin with the Panel verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          server=https://updater.fluxwp.com
+          packages=(flx-graphql:0.9.0 flx-crm:0.14.3 flx-chat:1.91.0 flx-donate:2.69.0 flx-admin:1.22.0)
+          for attempt in 1 2 3 4 5; do
+            count=0
+            curl -fsS --max-time 40 --retry 1 -H 'Content-Type: application/json' -d '{"fresh":true}' "$server/v1/check" -o catalog.json
+            for entry in "${packages[@]}"; do
+              slug=${entry%:*}
+              version=${entry#*:}
+              jq -r --arg s "$slug" '[ $s, .packages[$s].version, .packages[$s].signed ] | @tsv' catalog.json
+              if jq -e --arg s "$slug" --arg v "$version" --arg url "$server/v1/download/$slug/$version.zip" '.ok and .public and (.packages[$s] | .version == $v and .signed and .package == $url)' catalog.json >/dev/null; then
+                count=$((count + 1))
+              fi
+            done
+            if [ "$count" = 5 ]; then break; fi
+            if [ "$attempt" != 5 ]; then sleep 20; fi
+          done
+          test "$count" = 5
+          for entry in "${packages[@]}"; do
+            slug=${entry%:*}
+            version=${entry#*:}
+            base="$server/v1/download/$slug/$version.zip"
+            curl -fsS --retry 2 --max-time 60 "$base.sig" -o "$slug.zip.sig"
+            curl -fsS --retry 2 --max-time 90 "$base" -o "$slug.zip"
+            php -r '
+              define("ABSPATH", getcwd()."/");
+              require "plugins/flx-setup/includes/updater/class-flxu-signature.php";
+              [$script, $slug, $version] = $argv;
+              $file = $slug.".zip";
+              if (true !== FLXU_Signature::verify(file_get_contents($file.".sig"), $slug, $version, $file)) exit(1);
+              echo "Verified ".$slug." ".$version." ".hash_file("sha256", $file).PHP_EOL;
+            ' "$slug" "$version"
+            unzip -tq "$slug.zip"
+            unzip -p "$slug.zip" "$slug/$slug.php" | awk '/^ \* Version:/{v=$3} END{print v}' | grep -Fx "$version"
+          done
