@@ -266,7 +266,16 @@ async function crmTable(page) {
   const initial = await position(view);
   assert.equal((await position(toggle))[1], initial[1]);
   assert.equal(await view.locator('.flx-data__tool-label').isVisible(), false);
-  assert(await tools.locator('input[type=search]').evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart) >= 34));
+  const search = tools.locator('input[type=search]');
+  assert(await search.evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart) >= 34));
+  // WP's legacy focus reset must neither erase Nova's ring nor add a second outline.
+  await search.focus();
+  await page.waitForFunction(() => {
+    const field = document.querySelector('.flx-filters__search input:focus-visible');
+    if (!field) return false;
+    const style = getComputedStyle(field);
+    return style.boxShadow.includes('0px 0px 0px 3px') && style.outlineColor === 'rgba(0, 0, 0, 0)';
+  });
   await toggle.tap();
   await panel.waitFor();
   assert.deepEqual(await position(view), initial);

@@ -197,18 +197,18 @@
 }
 
 .flx-reui .cn-button:focus-visible {
-  border-color: var(--flux-primary, #4338ca);
+  border-color: var(--ring);
   --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
 }
 
 .flx-reui .cn-button:focus-visible {
-  --flxru-ring-color: var(--flux-primary, #4338ca);
+  --flxru-ring-color: var(--ring);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .flx-reui .cn-button:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-primary, #4338ca) 50%, transparent);
+    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 }
 
@@ -846,18 +846,18 @@
 }
 
 .flx-reui .cn-input:focus-visible {
-  border-color: var(--flux-primary, #4338ca);
+  border-color: var(--ring);
   --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
 }
 
 .flx-reui .cn-input:focus-visible {
-  --flxru-ring-color: var(--flux-primary, #4338ca);
+  --flxru-ring-color: var(--ring);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .flx-reui .cn-input:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-primary, #4338ca) 50%, transparent);
+    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 }
 
@@ -984,18 +984,18 @@
 }
 
 .flx-reui .cn-native-select:focus-visible {
-  border-color: var(--flux-primary, #4338ca);
+  border-color: var(--ring);
   --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
 }
 
 .flx-reui .cn-native-select:focus-visible {
-  --flxru-ring-color: var(--flux-primary, #4338ca);
+  --flxru-ring-color: var(--ring);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .flx-reui .cn-native-select:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-primary, #4338ca) 50%, transparent);
+    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 }
 
@@ -1386,18 +1386,18 @@
 }
 
 .flx-reui .cn-textarea:focus-visible {
-  border-color: var(--flux-primary, #4338ca);
+  border-color: var(--ring);
   --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
 }
 
 .flx-reui .cn-textarea:focus-visible {
-  --flxru-ring-color: var(--flux-primary, #4338ca);
+  --flxru-ring-color: var(--ring);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .flx-reui .cn-textarea:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-primary, #4338ca) 50%, transparent);
+    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 }
 
@@ -1494,18 +1494,18 @@
 }
 
 .flx-reui .cn-select-trigger:focus-visible {
-  border-color: var(--flux-primary, #4338ca);
+  border-color: var(--ring);
   --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
 }
 
 .flx-reui .cn-select-trigger:focus-visible {
-  --flxru-ring-color: var(--flux-primary, #4338ca);
+  --flxru-ring-color: var(--ring);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .flx-reui .cn-select-trigger:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-primary, #4338ca) 50%, transparent);
+    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 }
 
@@ -2728,7 +2728,7 @@
 }
 
 .flx-reui .focus-visible\:border-ring:focus-visible {
-  border-color: var(--flux-primary, #4338ca);
+  border-color: var(--ring);
 }
 
 .flx-reui .focus-visible\:ring-2:focus-visible {
@@ -2742,16 +2742,16 @@
 }
 
 .flx-reui .focus-visible\:ring-ring:focus-visible {
-  --flxru-ring-color: var(--flux-primary, #4338ca);
+  --flxru-ring-color: var(--ring);
 }
 
 .flx-reui .focus-visible\:ring-ring\/50:focus-visible {
-  --flxru-ring-color: var(--flux-primary, #4338ca);
+  --flxru-ring-color: var(--ring);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .flx-reui .focus-visible\:ring-ring\/50:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-primary, #4338ca) 50%, transparent);
+    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 }
 
@@ -2770,7 +2770,7 @@
 }
 
 .flx-reui .focus-visible\:outline-ring:focus-visible {
-  outline-color: var(--flux-primary, #4338ca);
+  outline-color: var(--ring);
 }
 
 .flx-reui .disabled\:pointer-events-none:disabled {

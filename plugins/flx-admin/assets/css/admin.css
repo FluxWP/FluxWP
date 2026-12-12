@@ -31,10 +31,8 @@ body.flxa:not(.flxa-appmode) a:where(:not(.editor-styles-wrapper *)):focus,
 body.flxa:not(.flxa-appmode) .button:focus { box-shadow: none; outline: none; }
 body.flxa:not(.flxa-appmode) a:where(:not(.editor-styles-wrapper *)):focus-visible,
 body.flxa:not(.flxa-appmode) .button:focus-visible { box-shadow: 0 0 0 2px var(--flxa-focus) !important; outline: none; }
-/* Form alanında odak: yalnız kenar çizgisi vurgu rengine döner, dış halka yok. */
-body.flxa:not(.flxa-appmode) input:where(:not(.editor-styles-wrapper *)):focus,
-body.flxa:not(.flxa-appmode) select:where(:not(.editor-styles-wrapper *)):focus,
-body.flxa:not(.flxa-appmode) textarea:where(:not(.editor-styles-wrapper *)):focus { box-shadow: none !important; outline: none; border-color: var(--flxa-accent) !important; }
+/* Klasik alanların odak stili. ReUI kendi tema halkasını kullanır. */
+body.flxa:not(.flxa-appmode) :is(input, select, textarea):where(:not(.editor-styles-wrapper *, .flx-reui :is(.cn-input, .cn-native-select, .cn-textarea, [type=checkbox], [type=radio]))):focus { box-shadow: none !important; outline: none; border-color: var(--flxa-accent) !important; }
 body.flxa:not(.flxa-appmode) .description,
 body.flxa:not(.flxa-appmode) p:where(:not(.editor-styles-wrapper *)).description,
 body.flxa:not(.flxa-appmode) .form-table td .description { color: var(--flxa-muted); }
@@ -820,7 +818,7 @@ body.flxa #wpbody-content input[type=text]:hover, body.flxa #wpbody-content inpu
 body.flxa #wpbody-content input[type=url]:hover, body.flxa #wpbody-content input[type=password]:hover, body.flxa #wpbody-content input[type=number]:hover,
 body.flxa #wpbody-content input[type=tel]:hover, body.flxa #wpbody-content input[type=date]:hover, body.flxa #wpbody-content input[type=datetime-local]:hover,
 body.flxa #wpbody-content input[type=time]:hover, body.flxa #wpbody-content input[type=month]:hover, body.flxa #wpbody-content input:not([type]):hover, body.flxa #wpbody-content select:hover, body.flxa #wpbody-content textarea:hover { border-color: color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-border-strong)); }
-body.flxa #wpbody-content input:focus, body.flxa #wpbody-content select:focus, body.flxa #wpbody-content textarea:focus { border-color: var(--flxa-accent) !important; }
+body.flxa #wpbody-content :is(input, select, textarea):focus:where(:not(.flx-reui :is(.cn-input, .cn-native-select, .cn-textarea, [type=checkbox], [type=radio]))) { border-color: var(--flxa-accent) !important; }
 
 /* Flux onay kutusu, radyo ve anahtar (flx-brand 1.7.0 ile aynı görünüm): A = yuvarlak köşeli dolgu; role="switch" = anahtar. */
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]) { -webkit-appearance: none; appearance: none; position: relative; display: inline-grid; place-content: center; flex: none; width: 20px; height: 20px; min-width: 20px; min-height: 0; margin: 0 6px 0 0; padding: 0; vertical-align: middle; border: 1.5px solid var(--flxa-border-strong); border-radius: 6px; background: var(--flxa-surface); box-shadow: none; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; }

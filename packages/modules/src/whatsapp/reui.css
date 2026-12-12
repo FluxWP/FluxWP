@@ -4,7 +4,6 @@
   --flux-text: var(--flxc-text);
   --flux-text-muted: var(--flxc-muted);
   --flux-border: var(--flxc-line);
-  --flxc-ring: color-mix(in srgb, var(--flxc-accent) 21%, transparent);
   --flxc-stroke: color-mix(in srgb, var(--flxc-muted) 26%, var(--flxc-panel));
   --flxc-selected: color-mix(in srgb, var(--flxc-accent) 11%, var(--flxc-panel));
   --flxc-pop: 0 12px 36px rgb(9 28 39 / 14%), 0 2px 7px rgb(9 28 39 / 8%);
@@ -48,8 +47,11 @@
 #flxc-app.flx-reui .flxc-search { padding-block: 12px 8px; }
 #flxc-app.flx-reui .flxc-search-i { top: 21px; }
 #flxc-app.flx-reui input.flxc-search-in[data-slot] { padding-inline-start: 39px; background: var(--flxc-hover); }
-#flxc-app.flx-reui :is(.flxc-field, .flxc-select, .flxc-search-in)[data-slot]:focus,
-#flxc-app.flx-reui .flxc-input-wrap:focus-within { outline: 0; border-color: var(--flxc-accent); box-shadow: 0 0 0 3px var(--flxc-ring); }
+/* The composer is a single field, including its attachment and send controls. */
+#flxc-app.flx-reui .flxc-input-wrap:focus-within {
+  border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+#flxc-app.flx-reui textarea.flxc-input:focus-visible { box-shadow: none !important; }
 #flxc-app.flx-reui .flxc-chip { border-radius: 8px; font-size: 13px; padding: 6px 11px; height: 31px; }
 #flxc-app.flx-reui .flxc-chip:not(.flxc-chip-label).is-on { background: var(--flxc-selected); font-weight: 600; }
 #flxc-app.flx-reui .flxc-list { padding: 6px; }

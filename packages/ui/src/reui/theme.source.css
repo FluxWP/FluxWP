@@ -14,7 +14,7 @@
   --color-accent-foreground: var(--flux-text, #18181b);
   --color-primary: var(--flux-primary, #4338ca);
   --color-primary-foreground: var(--flux-primary-contrast, white);
-  --color-ring: var(--flux-primary, #4338ca);
+  --color-ring: var(--ring);
   --color-secondary: var(--flux-surface3, #efeff0);
   --color-secondary-foreground: var(--flux-text, #18181b);
   --color-destructive: var(--flux-danger, #b42318);
