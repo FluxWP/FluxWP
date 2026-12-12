@@ -504,7 +504,7 @@
       "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
     },
     "flx-chat": {
-      "version": "1.91.0-beta.1",
+      "version": "1.91.0",
       "digest": "279127ffe2ec02b7e148fd579a0e8ea0fcf24c9aee4c8561726b54319e97af0e"
     },
     "flx-chatbot": {
@@ -520,7 +520,7 @@
       "digest": "0e3463569723840ba1b9a05ce9f268cb4bf7d23a866d807d68a69e386dba090e"
     },
     "flx-donate": {
-      "version": "2.69.0-beta.1",
+      "version": "2.69.0",
       "digest": "279127ffe2ec02b7e148fd579a0e8ea0fcf24c9aee4c8561726b54319e97af0e"
     },
     "flx-files": {

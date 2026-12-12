@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.91.0-beta.1
+## 1.91.0
 
 - Çağrı Merkezi sohbet ekranında ReUI form bileşenleri, durum rozetleri ve sağdan açılan iletişim ayrıntıları kullanılmaya başlandı.
 
