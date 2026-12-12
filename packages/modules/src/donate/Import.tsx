@@ -7,7 +7,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateImport, FlxDonationImportDelete, FlxDonationImportSave, FlxDonationImportStep } from '@fluxwp/graphql/operations';
 import type { FlxDonateImportQuery } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Modal, Screen } from '@fluxwp/ui';
-import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -232,13 +232,13 @@ function Preview({ id, p, onGone }: { id: string; p: Pv; onGone: () => void }) {
           {p.columns.map((c) => (
             <div key={c.col} className="flxdn-field">
               <Label htmlFor={'flxdn-ic' + c.col}>{c.header}</Label>
-              <NativeSelect id={'flxdn-ic' + c.col} value={map[c.col] ?? ''} onChange={(e) => touch((v: string) => setMap({ ...map, [c.col]: v }))(e.target.value)}>
+              <SelectField id={'flxdn-ic' + c.col} value={map[c.col] ?? ''} onValueChange={touch((v: string) => setMap({ ...map, [c.col]: v }))}>
                 {p.fields.map((f) => (
-                  <NativeSelectOption key={f.value} value={f.value}>
+                  <SelectOption key={f.value} value={f.value}>
                     {f.label}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
               {c.example ? <p className="flxdn-help">{c.example}</p> : null}
             </div>
           ))}
@@ -252,31 +252,31 @@ function Preview({ id, p, onGone }: { id: string; p: Pv; onGone: () => void }) {
         <div className="flxdn-fields-2">
           <div className="flxdn-field">
             <Label htmlFor="flxdn-io-type">{t('Donation type when the row has none')}</Label>
-            <NativeSelect id="flxdn-io-type" value={opt.type} onChange={(e) => touch((v: string) => setOpt({ ...opt, type: v }))(e.target.value)}>
+            <SelectField id="flxdn-io-type" value={opt.type} onValueChange={touch((v: string) => setOpt({ ...opt, type: v }))}>
               {p.types.map((x) => (
-                <NativeSelectOption key={x.value} value={x.value}>
+                <SelectOption key={x.value} value={x.value}>
                   {x.label}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </div>
           <div className="flxdn-field">
             <Label htmlFor="flxdn-io-paid">{t('Payment when the row does not say')}</Label>
-            <NativeSelect id="flxdn-io-paid" value={opt.paid ? '1' : '0'} onChange={(e) => touch((v: string) => setOpt({ ...opt, paid: v === '1' }))(e.target.value)}>
-              <NativeSelectOption value="1">{t('Paid')}</NativeSelectOption>
-              <NativeSelectOption value="0">{t('Waiting for payment')}</NativeSelectOption>
-            </NativeSelect>
+            <SelectField id="flxdn-io-paid" value={opt.paid ? '1' : '0'} onValueChange={touch((v: string) => setOpt({ ...opt, paid: v === '1' }))}>
+              <SelectOption value="1">{t('Paid')}</SelectOption>
+              <SelectOption value="0">{t('Waiting for payment')}</SelectOption>
+            </SelectField>
           </div>
         </div>
         <div className="flxdn-fields-2">
           <div className="flxdn-field">
             <Label htmlFor="flxdn-io-nd">{t('Date when the row has none')}</Label>
-            <NativeSelect id="flxdn-io-nd" value={opt.nodate} onChange={(e) => touch((v: string) => setOpt({ ...opt, nodate: v }))(e.target.value)}>
-              <NativeSelectOption value="above">{t('Same as the row above')}</NativeSelectOption>
-              <NativeSelectOption value="target">{t('The target date of the row')}</NativeSelectOption>
-              <NativeSelectOption value="day">{t('A day I choose')}</NativeSelectOption>
-              <NativeSelectOption value="today">{t('Today')}</NativeSelectOption>
-            </NativeSelect>
+            <SelectField id="flxdn-io-nd" value={opt.nodate} onValueChange={touch((v: string) => setOpt({ ...opt, nodate: v }))}>
+              <SelectOption value="above">{t('Same as the row above')}</SelectOption>
+              <SelectOption value="target">{t('The target date of the row')}</SelectOption>
+              <SelectOption value="day">{t('A day I choose')}</SelectOption>
+              <SelectOption value="today">{t('Today')}</SelectOption>
+            </SelectField>
           </div>
           {opt.nodate === 'day' ? (
             <div className="flxdn-field">
@@ -311,13 +311,13 @@ function Preview({ id, p, onGone }: { id: string; p: Pv; onGone: () => void }) {
                           {r.raw} <span className="flxdn-muted">×{r.count}</span>
                         </TableCell>
                         <TableCell>
-                          <NativeSelect value={res[m.group + '|' + r.key] ?? ''} aria-label={r.raw} onChange={(e) => touch((v: string) => setRes({ ...res, [m.group + '|' + r.key]: v }))(e.target.value)}>
+                          <SelectField value={res[m.group + '|' + r.key] ?? ''} aria-label={r.raw} onValueChange={touch((v: string) => setRes({ ...res, [m.group + '|' + r.key]: v }))}>
                             {m.choices.map((c) => (
-                              <NativeSelectOption key={c.value} value={c.value}>
+                              <SelectOption key={c.value} value={c.value}>
                                 {c.label}
-                              </NativeSelectOption>
+                              </SelectOption>
                             ))}
-                          </NativeSelect>
+                          </SelectField>
                         </TableCell>
                       </TableRow>
                     ))}

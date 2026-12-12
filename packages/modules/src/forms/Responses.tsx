@@ -1,6 +1,6 @@
 // Forms › Responses: every response with filters, bulk read/unread/delete, and one response with its fields,
 // replies and the reply box (close/open the conversation).
-import { Badge, Button, Card, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FlxFormsEntriesQuery } from '@fluxwp/graphql/types';
@@ -106,19 +106,19 @@ function EntryList({ form: startForm }: { form: number }) {
   return (
     <div>
       <div className="flxfrm-filters">
-        <NativeSelect aria-label={t('All forms')} value={form} onChange={(e) => setForm(Number(e.target.value))}>
-          <NativeSelectOption value={0}>{t('All forms')}</NativeSelectOption>
+        <SelectField aria-label={t('All forms')} value={form} onValueChange={(next) => setForm(Number(next))}>
+          <SelectOption value={0}>{t('All forms')}</SelectOption>
           {(options.data?.flxFormsFormOptions ?? []).map((f) => (
-            <NativeSelectOption key={f.databaseId} value={f.databaseId}>
+            <SelectOption key={f.databaseId} value={f.databaseId}>
               {f.title}
-            </NativeSelectOption>
+            </SelectOption>
           ))}
-        </NativeSelect>
-        <NativeSelect aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <NativeSelectOption value="">{t('All')}</NativeSelectOption>
-          <NativeSelectOption value="unread">{t('Unread')}</NativeSelectOption>
-          <NativeSelectOption value="read">{t('Read')}</NativeSelectOption>
-        </NativeSelect>
+        </SelectField>
+        <SelectField aria-label={t('Status')} value={status} onValueChange={setStatus}>
+          <SelectOption value="">{t('All')}</SelectOption>
+          <SelectOption value="unread">{t('Unread')}</SelectOption>
+          <SelectOption value="read">{t('Read')}</SelectOption>
+        </SelectField>
         <Input type="search" value={search} placeholder={t('Search track code or text')} aria-label={t('Search track code or text')} onChange={(e) => setSearch(e.target.value)} />
         <span className="flxfrm-muted">{t('{n} responses', { n: num(total) })}</span>
       </div>

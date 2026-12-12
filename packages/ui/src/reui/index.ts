@@ -13,3 +13,6 @@ export * from './table';
 export * from './tabs';
 export * from './sheet';
 export * from './dialog';
+export * from './select';
+export * from './select-field';
+export * from './dropdown-menu';

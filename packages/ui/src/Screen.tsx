@@ -85,7 +85,7 @@ export interface ScreenProps<T extends string = string> {
   backButton?: ScreenBack;
   /** Başlığın sağındaki düğmeler. */
   actions?: ReactNode;
-  /** Başlık ile sekmeler arasındaki bildirim alanı. */
+  /** Bölümlü ekranlarda sekmelerin altında, diğerlerinde başlığın altında gösterilir. */
   notice?: ReactNode;
   /** Opt in for panels that switch content locally. Link and filter navigation stays separate. */
   sections?: SectionNavigation<T>;
@@ -120,25 +120,31 @@ export function Screen<T extends string = string>(p: ScreenProps<T>) {
   const subtitle = p.subtitle ?? def.subtitle;
   const title = screenTitle(p.title, def.title);
   const icon = typeof p.icon === 'string' ? <img className="flx-page__icon" src={p.icon} alt="" width={40} height={40} /> : p.icon;
+  const actions = p.actions ? <div className="flx-page__actions">{p.actions}</div> : null;
+  const heading = (
+    <header className="flx-page__head">
+      {p.backButton ? <BackButton back={p.backButton} /> : icon}
+      <div className="flx-page__title">
+        <h1>{title}</h1>
+        {!p.sections && subtitle ? <p>{subtitle}</p> : null}
+      </div>
+      {!p.sections && actions}
+    </header>
+  );
   return (
     <div className={'flx-page flx-page--' + (p.width || 'md') + (p.className ? ' ' + p.className : '')}>
       {p.back ? <div className="flx-page__back">{p.back}</div> : null}
-      <header className="flx-page__head">
-        {p.backButton ? <BackButton back={p.backButton} /> : icon}
-        <div className="flx-page__title">
-          <h1>{title}</h1>
-          {subtitle ? <p>{subtitle}</p> : null}
-        </div>
-        {p.actions ? <div className="flx-page__actions">{p.actions}</div> : null}
-      </header>
-      {p.notice}
       {p.sections ? (
-        <SectionTabs {...p.sections}>
+        <SectionTabs {...p.sections} heading={heading} actions={actions}>
+          {subtitle ? <p className="flx-page__intro">{subtitle}</p> : null}
+          {p.notice}
           {p.toolbar}
           <div className="flx-page__body">{p.children}</div>
         </SectionTabs>
       ) : (
         <>
+          {heading}
+          {p.notice}
           {p.tabs && p.onTab ? <Tabs items={p.tabs} current={p.tab} onChange={p.onTab} label={typeof title === 'string' ? title : undefined} end={p.tabsEnd} /> : null}
           {p.toolbar}
           <div className="flx-page__body">{p.children}</div>

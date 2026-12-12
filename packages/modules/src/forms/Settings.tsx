@@ -1,6 +1,6 @@
 // Forms › Settings: the classic settings row over flxFormsSettings / flxFormsSettingsUpdate. One draft for every
 // section; Save sends only what changed. The reCAPTCHA secret is write-only.
-import { Button, Card, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Button, Card, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FlxFormsSettingsAllFragment, FlxFormsSettingsUpdateInput } from '@fluxwp/graphql/types';
@@ -236,22 +236,22 @@ export function SettingsPage() {
             </Button>
           </Field>
           <Field label={t('Response session')} note={t('How long a visitor stays signed in to their response after opening it.')}>
-            <NativeSelect value={draft.sessionDuration} onChange={(e) => set('sessionDuration', Number(e.target.value))}>
+            <SelectField value={draft.sessionDuration} onValueChange={(next) => set('sessionDuration', Number(next))}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                <NativeSelectOption key={n} value={n}>
+                <SelectOption key={n} value={n}>
                   {n === 1 ? t('1 day') : t('{n} days', { n })}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Track code style')}>
-            <NativeSelect value={draft.trackCodeStyle} onChange={(e) => set('trackCodeStyle', e.target.value)}>
+            <SelectField value={draft.trackCodeStyle} onValueChange={(next) => set('trackCodeStyle', next)}>
               {TRACK.map(([v, l]) => (
-                <NativeSelectOption key={v} value={v}>
+                <SelectOption key={v} value={v}>
                   {t(l)}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Field>
           {sw('shortCaptcha', t('Captcha on replies'), t('Visitors solve a captcha before they reply to a response.'))}
           {sw('showUploadedFiles', t('Show uploaded files'), t('Visitors see the files they sent with their response.'))}
@@ -264,24 +264,24 @@ export function SettingsPage() {
         <Card size="sm" className="flxfrm-card flxfrm-form">
           <p className="flxfrm-muted">{t('Colours and font of the response box visitors see after sending a form.')}</p>
           <Field label={t('Preset')}>
-            <NativeSelect value={draft.respPreset} onChange={(e) => preset(e.target.value)}>
-              <NativeSelectOption value="light">{t('Light')}</NativeSelectOption>
-              <NativeSelectOption value="dark">{t('Dark')}</NativeSelectOption>
-              <NativeSelectOption value="brand">{t('Brand colour')}</NativeSelectOption>
-              <NativeSelectOption value="custom">{t('Custom')}</NativeSelectOption>
-            </NativeSelect>
+            <SelectField value={draft.respPreset} onValueChange={preset}>
+              <SelectOption value="light">{t('Light')}</SelectOption>
+              <SelectOption value="dark">{t('Dark')}</SelectOption>
+              <SelectOption value="brand">{t('Brand colour')}</SelectOption>
+              <SelectOption value="custom">{t('Custom')}</SelectOption>
+            </SelectField>
           </Field>
           {draft.respPreset === 'brand' ? color('respBrandColor', t('Brand colour'), (v) => preset('brand', v)) : null}
           <div className="flxfrm-colors">{COLORS.map(([k, l]) => color(k, t(l), (v) => paint(k, v)))}</div>
           <Field label={t('Font family')}>
-            <NativeSelect value={draft.respFontFamily} onChange={(e) => set('respFontFamily', e.target.value)}>
-              {FONTS.some(([v]) => v === draft.respFontFamily) ? null : <NativeSelectOption value={draft.respFontFamily}>{draft.respFontFamily}</NativeSelectOption>}
+            <SelectField value={draft.respFontFamily} onValueChange={(next) => set('respFontFamily', next)}>
+              {FONTS.some(([v]) => v === draft.respFontFamily) ? null : <SelectOption value={draft.respFontFamily}>{draft.respFontFamily}</SelectOption>}
               {FONTS.map(([v, l]) => (
-                <NativeSelectOption key={v} value={v}>
+                <SelectOption key={v} value={v}>
                   {v === 'inherit' ? t(l) : l}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Field>
           {text('respFontSize', t('Font size'), { placeholder: '0.9rem', note: t('A size like 0.9rem, 14px or 100%.') })}
           {text('respCustomFont', t('Custom font address'), { placeholder: 'https://…', note: t('Optional stylesheet address of a web font.') })}
@@ -331,10 +331,10 @@ export function SettingsPage() {
       {section === 'sms' ? (
         <Card size="sm" className="flxfrm-card flxfrm-form">
           <Field label={t('SMS sender')}>
-            <NativeSelect value={draft.smsSender} onChange={(e) => set('smsSender', e.target.value)}>
-              <NativeSelectOption value="null">{t('Off')}</NativeSelectOption>
-              <NativeSelectOption value="wp_sms_plugin">{t('WP SMS plugin')}</NativeSelectOption>
-            </NativeSelect>
+            <SelectField value={draft.smsSender} onValueChange={(next) => set('smsSender', next)}>
+              <SelectOption value="null">{t('Off')}</SelectOption>
+              <SelectOption value="wp_sms_plugin">{t('WP SMS plugin')}</SelectOption>
+            </SelectField>
           </Field>
           {text('smsAdminNumbers', t('Admin phone numbers'), { type: 'tel', placeholder: '+12345678900', note: t('Numbers that get an SMS for new responses, separated by commas.') })}
         </Card>

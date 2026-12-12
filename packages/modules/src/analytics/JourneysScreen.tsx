@@ -1,6 +1,6 @@
 // Flux Analytics › Journeys: how visitors move through the site (flow chart and frequent paths).
 // Same screen in wp-admin and the FluxWP app; data over the FlxAnalyticsJourneys GraphQL query.
-import { Badge, Button, Card, CardHeader, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, CardHeader, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxAnalyticsJourneys } from '@fluxwp/graphql/operations';
@@ -60,13 +60,13 @@ function Journeys() {
         <Label className={'flxan-jgoal' + (goal ? ' on' : '')}>
           <span className="flxan-jgoal__ico" aria-hidden="true">◎</span>
           {t('Goal page')}{' '}
-          <NativeSelect value={goal} onChange={(e) => setParam('goal', e.target.value)}>
+          <SelectField value={goal} onValueChange={(next) => setParam('goal', next)}>
             {goals.map((g) => (
-              <NativeSelectOption key={g.value} value={g.value}>
+              <SelectOption key={g.value} value={g.value}>
                 {g.label}
-              </NativeSelectOption>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
         </Label>
         <Label className="flxan-switch" title={t('Collect sub pages such as /news/… in one box')}>
           <input type="checkbox" checked={group} onChange={(e) => setParam('group', e.target.checked ? '1' : null)} />
@@ -127,13 +127,13 @@ function Journeys() {
             </div>
             <Label className="flxan-jfield">
               <span>{t('Paths shown')}</span>
-              <NativeSelect className="flxan-in" value={top} onChange={(e) => setParam('top', e.target.value)}>
+              <SelectField className="flxan-in" value={top} onValueChange={(next) => setParam('top', next)}>
                 {[10, 15, 25, 50].map((k) => (
-                  <NativeSelectOption key={k} value={k}>
+                  <SelectOption key={k} value={k}>
                     {t('Top %s paths', k)}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </Label>
           </div>
         </CardHeader>

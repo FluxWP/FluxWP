@@ -8,7 +8,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateDashboard, FlxDonateDonations, FlxDonationsBulk } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonationsQuery, FlxDonationBulkAction } from '@fluxwp/graphql/types';
 import { DatePicker, ListBar, ListPages, Loading, Screen, listPerPage } from '@fluxwp/ui';
-import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { DonationSheet, StatusBadge, type DonationTarget } from './Detail';
 import { useHost } from '../host';
 import { cursorAt, filterFromQuery, filterToQuery, filterVar, Go, Ico, useDonate } from './shared';
@@ -222,13 +222,13 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
                 <Label className="screen-reader-text" htmlFor="flxdn-bulk-do">
                   {t('Bulk action')}
                 </Label>
-                <NativeSelect id="flxdn-bulk-do" value={action || bulkChoices[0]?.key} onChange={(e) => setAction(e.target.value as FlxDonationBulkAction)}>
+                <SelectField id="flxdn-bulk-do" value={action || bulkChoices[0]?.key} onValueChange={(next) => setAction(next as FlxDonationBulkAction)}>
                   {bulkChoices.map((c) => (
-                    <NativeSelectOption key={c.key} value={c.key}>
+                    <SelectOption key={c.key} value={c.key}>
                       {c.label}
-                    </NativeSelectOption>
+                    </SelectOption>
                   ))}
-                </NativeSelect>
+                </SelectField>
                 <Button type="button" disabled={bulk.isPending} onClick={run}>
                   {t('Apply')}
                 </Button>
@@ -310,10 +310,10 @@ function Select({ label, all, value, onChange, opts }: { label: string; all: str
   return (
     <div className="flxdn-select-field">
       <Label htmlFor={id}>{label}</Label>
-      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-        <NativeSelectOption value="">{all}</NativeSelectOption>
-        {opts.map((o) => <NativeSelectOption key={o.value} value={o.value}>{o.label}</NativeSelectOption>)}
-      </NativeSelect>
+      <SelectField id={id} value={value} onValueChange={onChange}>
+        <SelectOption value="">{all}</SelectOption>
+        {opts.map((o) => <SelectOption key={o.value} value={o.value}>{o.label}</SelectOption>)}
+      </SelectField>
     </div>
   );
 }

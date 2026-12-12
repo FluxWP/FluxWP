@@ -1,10 +1,26 @@
-.flx-data { min-width: 0; }
-.flx-data__tools, .flx-data__pager, .flx-data__footer {
+.flx-data { min-width: 0; container: flx-table / inline-size; }
+.flx-data__pager, .flx-data__footer {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
-.flx-data__tools { margin-block: 12px; align-items: end; }
-.flx-data__tools > .flxa-list { flex: 1 1 480px; min-width: 0; margin: 0; }
-.flx-data .flx-data__view { margin-inline-start: auto; min-height: var(--flux-control-h, 40px); }
+/* Keep both actions on the search line even when the panel opens or sorting wraps. */
+.flx-data__tools {
+  display: grid; align-items: center; column-gap: 8px; margin-block: 12px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "chips chips chips" "search filters view" "panel panel panel" "sort sort sort";
+}
+.flx-page__body > .flx-data:first-child > .flx-data__tools { margin-block-start: 0; }
+.flx-data__tools > .flxa-list { grid-area: search; min-width: 0; margin: 0; }
+.flx-data__view { grid-area: view; }
+.flx-data .flx-data__tools :is(.flx-data__view, .flx-filters__toggle) {
+  min-height: 40px; padding-inline: 14px; gap: 7px; justify-content: center;
+}
+.flx-data .flx-data__tools :is(.flx-data__view, .flx-filters__toggle) svg { width: 17px; height: 17px; }
+@container flx-table (max-width: 719px) {
+  .flx-data__tool-label { display: none; }
+  .flx-data .flx-data__tools :is(.flx-data__view, .flx-filters__toggle) {
+    min-width: 40px; padding-inline: 8px; gap: 4px;
+  }
+}
 .flx-data__pager { margin-block: 14px; justify-content: center; font-variant-numeric: tabular-nums; }
 .flx-data .flx-data__card { padding: 0; min-width: 0; }
 .flx-data .flx-data__sort {
@@ -12,7 +28,6 @@
 }
 .flx-data .flx-data__sort svg { width: 14px; height: 14px; }
 .flx-data__table [aria-sort] .flx-data__sort svg { color: var(--primary); }
-.flx-data__table .flx-data__check { width: 36px; }
 .flx-data__check label { display: flex; align-items: center; gap: 8px; }
 .flx-data__check label span { display: none; }
 .flx-data .flx-data__check input, .flx-reui .flx-data__dialog input[type=checkbox] {
@@ -35,23 +50,28 @@
 }
 .flx-data__dialog label:has(:disabled) { color: var(--muted-foreground); cursor: default; }
 .flx-data__footer { justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
-.flx-data__mobile-sort { display: none; min-width: 0; align-items: center; gap: 4px; }
+.flx-data__mobile-sort {
+  grid-area: sort; display: none; min-width: 0; margin-block-start: 8px; align-items: center; gap: 6px;
+}
 .flx-data__mobile-sort[data-hidden-sort=true] { display: flex; }
-.flx-data .flx-data__mobile-sort .cn-native-select-wrapper { min-width: 0; max-width: 100%; }
-.flx-data .flx-data__mobile-sort select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+.flx-data .flx-data__mobile-sort [data-slot=select-trigger] { min-width: 0; max-width: 100%; }
 @media (max-width: 380px) {
   .flx-data__dialog fieldset { column-gap: 8px; }
   .flx-data__dialog label { font-size: 12px; gap: 5px; min-height: 36px; }
-  .flx-data .flx-data__view { padding-inline: 8px; }
 }
 @media (min-width: 783px) {
+  .flx-data .flx-data__table .flx-data__check {
+    width: 48px; min-width: 48px; padding-inline: 12px; text-align: center; vertical-align: middle;
+  }
+  .flx-data__check label { justify-content: center; }
+  .flx-data__check input { vertical-align: middle; }
   .flx-data[data-grid=true] .flx-data__table :is(th,td) + :is(th,td) { border-inline-start: 1px solid var(--border); }
   .flx-data[data-compact=true] .flx-data__table :is(th,td) { padding-block: 4px; height: auto; }
 }
 @media (max-width: 782px) {
-  .flx-data__tools > .flxa-list { flex-basis: 100%; }
-  .flx-data__mobile-sort { display: flex; flex: 1 1 0; }
-  .flx-data .flx-data__mobile-sort :is(select,.cn-button) { min-height: var(--flux-control-h, 40px); }
+  .flx-data__mobile-sort { display: flex; }
+  .flx-data .flx-data__mobile-sort [data-slot=select-trigger] { flex: 1 1 0; }
+  .flx-data .flx-data__mobile-sort :is([data-slot=select-trigger],.cn-button) { min-height: 40px; }
   .flx-data .flx-data__table :is(thead,tbody,tr) { display: block; }
   .flx-data .flx-data__table thead th:not(.flx-data__check),
   .flx-data .flx-data__table thead:not(:has(.flx-data__check)) { display: none; }

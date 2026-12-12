@@ -5,7 +5,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxMailLog, FlxMailLogs } from '@fluxwp/graphql/operations';
 import { ListBar, ListPages, Loading, listPerPage } from '@fluxwp/ui';
-import { Badge, Card, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { errorText, MailDialog, useMail } from './common';
 
 const LIST = 'flxi-log';
@@ -66,19 +66,19 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
         search={<Input type="search" value={search} placeholder={t('Recipient or subject')} aria-label={t('Recipient or subject')} onChange={(e) => setSearch(e.target.value)} />}
         primary={
           <>
-            <NativeSelect aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
-              <NativeSelectOption value="">{t('All statuses')}</NativeSelectOption>
-              <NativeSelectOption value="sent">{t('Sent')}</NativeSelectOption>
-              <NativeSelectOption value="failed">{t('Failed')}</NativeSelectOption>
-              <NativeSelectOption value="blocked">{t('Disabled, not sent')}</NativeSelectOption>
-              <NativeSelectOption value="sending">{t('Sending')}</NativeSelectOption>
-            </NativeSelect>
-            <NativeSelect aria-label={t('Channel')} value={channel} onChange={(e) => setChannel(e.target.value)}>
-              <NativeSelectOption value="">{t('All channels')}</NativeSelectOption>
-              <NativeSelectOption value="email">{t('Email')}</NativeSelectOption>
-              <NativeSelectOption value="whatsapp">WhatsApp</NativeSelectOption>
-              <NativeSelectOption value="sms">SMS</NativeSelectOption>
-            </NativeSelect>
+            <SelectField aria-label={t('Status')} value={status} onValueChange={setStatus}>
+              <SelectOption value="">{t('All statuses')}</SelectOption>
+              <SelectOption value="sent">{t('Sent')}</SelectOption>
+              <SelectOption value="failed">{t('Failed')}</SelectOption>
+              <SelectOption value="blocked">{t('Disabled, not sent')}</SelectOption>
+              <SelectOption value="sending">{t('Sending')}</SelectOption>
+            </SelectField>
+            <SelectField aria-label={t('Channel')} value={channel} onValueChange={setChannel}>
+              <SelectOption value="">{t('All channels')}</SelectOption>
+              <SelectOption value="email">{t('Email')}</SelectOption>
+              <SelectOption value="whatsapp">WhatsApp</SelectOption>
+              <SelectOption value="sms">SMS</SelectOption>
+            </SelectField>
           </>
         }
       />

@@ -1,5 +1,5 @@
 // CRM › one contact: summary, timeline with notes, details (view + edit), tags, sources; and the new-contact form.
-import { Alert, Badge, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Textarea } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Card as ReCard, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Label, SelectField, SelectOption, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Textarea } from '@fluxwp/ui/reui';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -105,14 +105,14 @@ function Fields({ f, set, withTags }: { f: Form; set: (f: Form) => void; withTag
       </fieldset>
       <Label>
         <span>{t('Owner')}</span>
-        <NativeSelect value={f.ownerId} onChange={(e) => up({ ownerId: e.currentTarget.value })}>
-          <NativeSelectOption value="0">{t('— none —')}</NativeSelectOption>
+        <SelectField value={f.ownerId} onValueChange={(next) => up({ ownerId: next })}>
+          <SelectOption value="0">{t('— none —')}</SelectOption>
           {m.owners.map((o) => (
-            <NativeSelectOption key={o.databaseId} value={o.databaseId}>
+            <SelectOption key={o.databaseId} value={o.databaseId}>
               {o.name}
-            </NativeSelectOption>
+            </SelectOption>
           ))}
-        </NativeSelect>
+        </SelectField>
       </Label>
       <Label>
         <span>{t('Short note')}</span>
@@ -225,7 +225,6 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
   const [note, setNote] = useState('');
   const [noteType, setNoteType] = useState<FlxContactNoteType>('NOTE');
   const [tag, setTag] = useState('');
-  const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState<'' | 'contact' | number>('');
   const update = useFlxMutation(FlxCrmContactUpdate);
   const del = useFlxMutation(FlxCrmContactDelete);
@@ -376,26 +375,16 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
           )}
           <PersonSections sections={c.sections} placement="ACTIONS" />
           {can && (
-            <span style={{ position: 'relative' }}>
-              <Button variant="outline" size="icon-sm" type="button" aria-label={t('More actions')} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-                ⋯
-              </Button>
-              {menu && (
-                <div className="flxcrm-more__menu" role="menu">
-                  <Button variant="ghost"
-                    type="button"
-                    className="flxcrm-more__item is-bad"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenu(false);
-                      setConfirm('contact');
-                    }}
-                  >
-                    {t('Delete permanently')}
-                  </Button>
-                </div>
-              )}
-            </span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon-sm" type="button" aria-label={t('More actions')}>⋯</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem variant="destructive" onSelect={() => setConfirm('contact')}>
+                  {t('Delete permanently')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       </ReCard>
@@ -429,13 +418,13 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
               <form className="flxcrm-composer" onSubmit={(e) => void addNote(e)}>
                 <Textarea id="flxcrm-note" aria-label={t('Note')} rows={2} value={note} required placeholder={t('Add a note: talked on the phone, call again about the qurban…')} onChange={(e) => setNote(e.currentTarget.value)} />
                 <div className="flxcrm-composer__bar">
-                  <NativeSelect value={noteType} aria-label={t('Type')} onChange={(e) => setNoteType(e.currentTarget.value as FlxContactNoteType)}>
+                  <SelectField value={noteType} aria-label={t('Type')} onValueChange={(next) => setNoteType(next as FlxContactNoteType)}>
                     {manual.map((m) => (
-                      <NativeSelectOption key={m.key} value={NOTE_TYPES[m.key] ?? 'NOTE'}>
+                      <SelectOption key={m.key} value={NOTE_TYPES[m.key] ?? 'NOTE'}>
                         {m.label}
-                      </NativeSelectOption>
+                      </SelectOption>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                   <Button type="submit" disabled={addEvent.isPending}>
                     {t('Add')}
                   </Button>

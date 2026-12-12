@@ -2,7 +2,7 @@
 // goes through the Flux Analytics GraphQL operations. It is the only admin page (no classic page): range and
 // visitor filters, sticky headline cards, chart, live panel (5 s), world map, funnel, referral links,
 // channels, roles, pages, referrers, device/browser/os/language, campaigns, events, 404s, lists and page details.
-import { Alert, Badge, Button, Card, CardHeader, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Card, CardHeader, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -540,13 +540,13 @@ function FunnelPanel({ d, filter, onRc }: { d: Report; filter: FlxAnalyticsFilte
       head={
         <>
           {base.funnels.length > 1 && (
-            <NativeSelect className="flxan-fsel" aria-label={t('Funnel')} value={fid || base.id || 0} onChange={(e) => setFid(Number(e.target.value))}>
+            <SelectField className="flxan-fsel" aria-label={t('Funnel')} value={fid || base.id || 0} onValueChange={(next) => setFid(Number(next))}>
               {base.funnels.map((f) => (
-                <NativeSelectOption key={f.id} value={f.id}>
+                <SelectOption key={f.id} value={f.id}>
                   {f.name}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           )}
           <Tabs
             value={by}

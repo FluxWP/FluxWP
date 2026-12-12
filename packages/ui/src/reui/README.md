@@ -8,7 +8,7 @@ Lisans metinleri [LICENSE.md](LICENSE.md) dosyasındadır. Eklenti derlemesi bun
 | Kaynak dizin | Kullanılan dosyalar |
 | --- | --- |
 | `registry-reui/bases/radix/reui` | Badge ve Alert |
-| `registry/bases/radix/ui` | Button, Card, Dialog, Input, Label, NativeSelect, Sheet, Table, Tabs ve Textarea |
+| `registry/bases/radix/ui` | Button, Card, Dialog, DropdownMenu, Input, Label, NativeSelect, Select, Sheet, Table, Tabs ve Textarea |
 | `registry/bases/radix/ui/sidebar.tsx` ve mobil ekran kancası | `apps/wp-embed/src/sidebar.tsx` içindeki SidebarProvider, mobil Sheet ve menü denetimleri |
 | `registry/styles/style-nova.css` | `nova.source.css` içindeki ilgili bileşenlerin Nova stilleri |
 
@@ -18,7 +18,13 @@ Lisans metinleri [LICENSE.md](LICENSE.md) dosyasındadır. Eklenti derlemesi bun
   Renkler ve köşe yarıçapları Flux temasından gelir. Tailwind Preflight kapalıdır.
 - ReUI üreticisinin simge yer tutucuları Lucide simgelerine bağlandı. Sınıflar için `clsx`,
   davranış için Radix'in tekil paketleri kullanılır. NativeSelect, sınıfı doğrudan seçim alanına aktarır.
-- Sheet ve Dialog en yakın ekranın içinde açılır. Menü kendi kapsayıcısını verir.
+- Tek seçimli alanlarda `SelectField` ve `SelectOption` kullanın. `value` sayı veya metin olabilir.
+  `onValueChange` her zaman metin döndürür. Boş filtre için `<SelectOption value="">Tümü</SelectOption>`
+  tanımlayın. Forma gönderilecek alanın `name` değerini ve görünür bir etiket veya `aria-label` ekleyin.
+  Yalnız simge gösteren `iconOnly` alanlarında `aria-label` kullanın.
+- Eylem menüleri için `DropdownMenuTrigger` ile düğmeyi, `DropdownMenuContent` içinde
+  `DropdownMenuItem` ile her eylemi tanımlayın. Fare ve klavye işlemlerini `onSelect` ile yönetin.
+- Select, DropdownMenu, Sheet ve Dialog en yakın ekranın içinde açılır. Sol menü kendi kapsayıcısını verir.
   Böylece iki ekranın kısa süre birlikte göründüğü geçişlerde tema ve odak korunur.
 - Aynı ekrandaki içerik panelleri için `@fluxwp/ui/reui` içinden `Tabs` ve `TabsList` kullanın.
   Her `TabsTrigger` öğesini aynı `value` değerine sahip bir `TabsContent` ile eşleştirin.
@@ -49,6 +55,13 @@ Ekranlar `Screen` ve `DataTable` bileşenlerini `@fluxwp/ui` üzerinden alır.
   Veriyi ve yetki kontrollerini eklenti yönetir. Aktif sorguları temizleme olanağını korumak
   için `searchActive` ve `filtersActive` değerlerini geçin. Sayfalama araçları kapatıldığında
   diğer kayıtlara ulaşmak için gerekirse önceki ve sonraki sayfa düğmeleri görünür kalır.
+- `toolbar` içinde `ListFilters` kullanın. `search` ile aramayı, `chips` ile hızlı filtreleri,
+  `children` ile panel alanlarını ve `options` ile onay kutularını tanımlayın.
+  Paneli temizlerken aramayı ve hızlı filtreleri koruyun. `active` yalnızca paneldeki filtreleri sayar.
+- `features` listesinde `resizing` ve `reordering` bağımsızdır. Sade görünümde ikisi de
+  kapalı başlar. Başlık kenarını sürükleyerek veya odaklayıp ok tuşlarıyla genişliği değiştirin.
+  Çift tıklama veya Enter ile otomatik genişliğe dönün. Başlıktaki veya Görünüm'deki
+  sütun menüsü kilitsiz sütunları taşır. Kilitli sütunlar konumlarını korur.
 
 ## Derleme ve kontrol
 

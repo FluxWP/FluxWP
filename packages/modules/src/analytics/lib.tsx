@@ -1,6 +1,6 @@
 // Flux Analytics screens: shared pieces (formatting, filters in the address bar, cards, tables, charts, dialogs).
 // Every screen reads and writes through the Flux Analytics GraphQL operations (plugins/flx-analytics/graphql/operations).
-import { Alert, Badge, Button, Card, CardContent, CardHeader, Dialog, DialogContent, DialogHeader, DialogTitle, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Card, CardContent, CardHeader, Dialog, DialogContent, DialogHeader, DialogTitle, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
@@ -184,13 +184,13 @@ export function FilterBar({ f, set, refs, extra }: { f: Filters; set: (p: Partia
   const known = refs ?? [];
   return (
     <div className="flxan-tools">
-      <NativeSelect aria-label={t('Date range')} value={f.range} onChange={(e) => set({ range: e.target.value })}>
+      <SelectField aria-label={t('Date range')} value={f.range} onValueChange={(next) => set({ range: next })}>
         {cfg.presets.map((p) => (
-          <NativeSelectOption key={p.value} value={p.value}>
+          <SelectOption key={p.value} value={p.value}>
             {p.label}
-          </NativeSelectOption>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
       <span className={'flxan-custom' + (f.range === 'custom' ? ' on' : '')}>
         <DatePicker aria-label={t('Start')} value={dates[0]} onChange={(v) => setDates([v, dates[1]])} />
         <span>–</span>
@@ -199,23 +199,23 @@ export function FilterBar({ f, set, refs, extra }: { f: Filters; set: (p: Partia
           {t('Apply')}
         </Button>
       </span>
-      <NativeSelect aria-label={t('Visitor type')} className={f.seg !== 'all' ? 'on' : ''} value={f.seg} onChange={(e) => set({ seg: e.target.value })}>
+      <SelectField aria-label={t('Visitor type')} className={f.seg !== 'all' ? 'on' : ''} value={f.seg} onValueChange={(next) => set({ seg: next })}>
         {segs.map((s) => (
-          <NativeSelectOption key={s.value} value={s.value}>
+          <SelectOption key={s.value} value={s.value}>
             {s.label}
-          </NativeSelectOption>
+          </SelectOption>
         ))}
-      </NativeSelect>
-      <NativeSelect aria-label={t('Referral')} className={f.rc ? 'on' : ''} value={f.rc} onChange={(e) => set({ rc: e.target.value })}>
-        <NativeSelectOption value="">{t('All sources')}</NativeSelectOption>
-        <NativeSelectOption value="*">{t('Referral links only')}</NativeSelectOption>
+      </SelectField>
+      <SelectField aria-label={t('Referral')} className={f.rc ? 'on' : ''} value={f.rc} onValueChange={(next) => set({ rc: next })}>
+        <SelectOption value="">{t('All sources')}</SelectOption>
+        <SelectOption value="*">{t('Referral links only')}</SelectOption>
         {known.map((r) => (
-          <NativeSelectOption key={r.code} value={r.code}>
+          <SelectOption key={r.code} value={r.code}>
             {r.label + (r.label !== r.code ? ' (' + r.code + ')' : '')}
-          </NativeSelectOption>
+          </SelectOption>
         ))}
-        {f.rc && f.rc !== '*' && !known.some((r) => r.code === f.rc) && <NativeSelectOption value={f.rc}>{f.rc}</NativeSelectOption>}
-      </NativeSelect>
+        {f.rc && f.rc !== '*' && !known.some((r) => r.code === f.rc) && <SelectOption value={f.rc}>{f.rc}</SelectOption>}
+      </SelectField>
       {extra}
     </div>
   );

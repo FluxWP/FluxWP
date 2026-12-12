@@ -1144,6 +1144,9 @@ body.flxa .flxa-tscroll { max-width: 100%; overflow-x: auto; -webkit-overflow-sc
 body.flxa .flxa-tscroll > table { margin-top: 0; margin-bottom: 0; }
 @media screen and (max-width: 782px) {
 	html.flxa-html, body.flxa:not(.flxa-appmode) { overflow-x: clip; }
+	/* Let the viewport inherit Radix's body scroll lock. Clipping html here
+	   would cut a long WP page to the height of body and reset its scroll. */
+	html.flxa-html:has(> body.flxa[data-scroll-locked] .flux-root .flx-reui) { overflow-x: visible; }
 	body.flxa:not(.flxa-appmode) #wpbody-content { max-width: 100vw; }
 }
 

@@ -24,7 +24,7 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateDetailQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Modal, sanitizeHtml, Screen } from '@fluxwp/ui';
-import { Badge, Button, Card as ReuiCard, CardContent, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption,
+import { Badge, Button, Card as ReuiCard, CardContent, CardHeader, CardTitle, Input, Label, SelectField, SelectOption,
   Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { FlxStoreRecording } from '@fluxwp/graphql/screen';
@@ -1121,10 +1121,10 @@ function NotesCard({ d, setAsk }: { d: D; setAsk: (a: Ask | null) => void }) {
           <label className="screen-reader-text" htmlFor="flxdn-note-type">
             {t('Note type')}
           </label>
-          <NativeSelect id="flxdn-note-type" value={kind} onChange={(e) => setKind(e.target.value === 'customer' ? 'customer' : 'private')}>
-            <NativeSelectOption value="private">{t('Private note')}</NativeSelectOption>
-            <NativeSelectOption value="customer">{t('Note to the donor (sent by e-mail)')}</NativeSelectOption>
-          </NativeSelect>
+          <SelectField id="flxdn-note-type" value={kind} onValueChange={(next) => setKind(next === 'customer' ? 'customer' : 'private')}>
+            <SelectOption value="private">{t('Private note')}</SelectOption>
+            <SelectOption value="customer">{t('Note to the donor (sent by e-mail)')}</SelectOption>
+          </SelectField>
           <Button type="submit" variant="outline" size="sm" disabled={add.isPending || !text.trim()}>
             {t('Add')}
           </Button>
@@ -1278,10 +1278,10 @@ function StatusEditor({ d, manage, setAsk }: { d: D; manage: NonNullable<D['mana
   return (
     <form className="flxdn-quick-edit" onSubmit={submit}>
       <Label htmlFor={id}>{t('Status')}</Label>
-      <NativeSelect id={id} value={choice?.value || ''} required disabled={st.isPending} onChange={(e) => { setConfirm(false); setStatus(e.target.value); }}>
-        <NativeSelectOption value="" disabled>{d.statusLabel}</NativeSelectOption>
-        {manage.statuses.map((s) => <NativeSelectOption key={s.value} value={s.value}>{s.label}</NativeSelectOption>)}
-      </NativeSelect>
+      <SelectField id={id} value={choice?.value || ''} required disabled={st.isPending} onValueChange={(next) => { setConfirm(false); setStatus(next); }}>
+        <SelectOption value="" disabled>{d.statusLabel}</SelectOption>
+        {manage.statuses.map((s) => <SelectOption key={s.value} value={s.value}>{s.label}</SelectOption>)}
+      </SelectField>
       {confirm && choice ? (
         <div className="flxdn-quick-confirm">
           <p role="alert"><strong>{choice.label}</strong> · {manage.statusConfirm}</p>
@@ -1307,10 +1307,10 @@ function ReferralEditor({ d, referral }: { d: D; referral: NonNullable<D['referr
       if (changed && !m.isPending) m.mutate({ id: d.databaseId, referralId: Number(pick) });
     }}>
       <Label htmlFor={id}>{t('Referral')}</Label>
-      <NativeSelect id={id} disabled={m.isPending} value={pick} onChange={(e) => setPick(e.target.value)}>
-        <NativeSelectOption value="0">{t('None')}</NativeSelectOption>
-        {referral.choices.map((c) => <NativeSelectOption key={c.value} value={c.value}>{c.label}</NativeSelectOption>)}
-      </NativeSelect>
+      <SelectField id={id} disabled={m.isPending} value={pick} onValueChange={setPick}>
+        <SelectOption value="0">{t('None')}</SelectOption>
+        {referral.choices.map((c) => <SelectOption key={c.value} value={c.value}>{c.label}</SelectOption>)}
+      </SelectField>
       <Button type="submit" variant="outline" disabled={m.isPending || !changed}>{t('Change')}</Button>
     </form>
   );

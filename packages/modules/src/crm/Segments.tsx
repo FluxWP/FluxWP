@@ -1,5 +1,5 @@
 // CRM › Segments: saved rule lists, the rule editor with a live count.
-import { Alert, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption } from '@fluxwp/ui/reui';
+import { Alert, Button, Card as ReCard, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmSegmentDelete, FlxCrmSegmentEditor, FlxCrmSegmentPreview, FlxCrmSegmentSave } from '@fluxwp/graphql/operations';
@@ -183,10 +183,10 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
             aside={
               <Label className="flxcrm-match">
                 {t('Contact')}{' '}
-                <NativeSelect value={match} onChange={(x) => setMatch(x.currentTarget.value as FlxSegmentMatch)}>
-                  <NativeSelectOption value="ALL">{t('all rules')}</NativeSelectOption>
-                  <NativeSelectOption value="ANY">{t('at least one')}</NativeSelectOption>
-                </NativeSelect>{' '}
+                <SelectField value={match} onValueChange={(next) => setMatch(next as FlxSegmentMatch)}>
+                  <SelectOption value="ALL">{t('all rules')}</SelectOption>
+                  <SelectOption value="ANY">{t('at least one')}</SelectOption>
+                </SelectField>{' '}
                 {t('Contact matches')}
               </Label>
             }
@@ -199,28 +199,28 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
                 return (
                   <li key={i}>
                     {i > 0 && <span className="flxcrm-rules__and">{match === 'ALL' ? t('and') : t('or')}</span>}
-                    <NativeSelect value={r.field} aria-label={t('Field')} onChange={(x) => onField(i, x.currentTarget.value)}>
+                    <SelectField value={r.field} aria-label={t('Field')} onValueChange={(next) => onField(i, next)}>
                       {e.fields.map((x) => (
-                        <NativeSelectOption key={x.key} value={x.key}>
+                        <SelectOption key={x.key} value={x.key}>
                           {x.label}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
-                    <NativeSelect value={r.op} aria-label={t('Operator')} onChange={(x) => patch(i, { op: x.currentTarget.value })}>
+                    </SelectField>
+                    <SelectField value={r.op} aria-label={t('Operator')} onValueChange={(next) => patch(i, { op: next })}>
                       {(f?.ops ?? []).map((o) => (
-                        <NativeSelectOption key={o} value={o}>
+                        <SelectOption key={o} value={o}>
                           {opLabel(o)}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                     {type === 'bool' ? null : choices.length > 0 ? (
-                      <NativeSelect value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })}>
+                      <SelectField value={r.value} aria-label={t('Value')} onValueChange={(next) => patch(i, { value: next })}>
                         {choices.map((c) => (
-                          <NativeSelectOption key={c.value} value={c.value}>
+                          <SelectOption key={c.value} value={c.value}>
                             {c.label}
-                          </NativeSelectOption>
+                          </SelectOption>
                         ))}
-                      </NativeSelect>
+                      </SelectField>
                     ) : (
                       <Input type={type === 'number' || type === 'days' ? 'number' : 'text'} min={type === 'number' || type === 'days' ? 0 : undefined} value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })} />
                     )}

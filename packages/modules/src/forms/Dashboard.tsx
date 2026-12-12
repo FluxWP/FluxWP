@@ -1,7 +1,7 @@
 // Forms › Dashboard: the classic dashboard (includes/flx/dashboard/dashboard.js in 2.x) as React: the same markup
 // (flxfd-*), hand-drawn SVG charts and tooltip; includes/flx/assets/classic/dashboard.css styles it. Numbers come
 // from flxFormsDashboard (the classic stats payload).
-import { Badge, Button, Card, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxFormsDashboard, FlxFormsFormOptions } from '@fluxwp/graphql/operations';
@@ -317,14 +317,14 @@ export function DashboardPage() {
             </Button>
           </div>
           <div className="flxfd-filters__end">
-            <NativeSelect aria-label={t('Form')} value={form} onChange={(e) => update({ form: e.target.value })}>
-              <NativeSelectOption value="">{t('All forms')}</NativeSelectOption>
+            <SelectField aria-label={t('Form')} value={form} onValueChange={(next) => update({ form: next })}>
+              <SelectOption value="">{t('All forms')}</SelectOption>
               {forms.map((x) => (
-                <NativeSelectOption key={x.databaseId} value={String(x.databaseId)}>
+                <SelectOption key={x.databaseId} value={String(x.databaseId)}>
                   {x.title}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
             <Button asChild variant="secondary" size="sm">
               <a href={csv} title={t('Download the responses in the selected range and form as a spreadsheet file.')}>
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

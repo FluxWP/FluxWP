@@ -4,7 +4,7 @@ import type { FlxMailTemplateFragment } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxMailPreview, FlxMailTemplate, FlxMailTemplateReset, FlxMailTemplateUpdate, FlxMailTemplates, FlxMailTestSend } from '@fluxwp/graphql/operations';
 import { Loading, WpEditor } from '@fluxwp/ui';
-import { Badge, Button, Card, CardTitle, Input, Label, NativeSelect, NativeSelectOption } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, CardTitle, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { errorText, MailDialog, payloadError, useMail } from './common';
 import { Preview, type Device } from './Preview';
@@ -257,12 +257,12 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
             </div>
             <Label className="flxi-field">
               <span>{t('Send from')}</span>
-              <NativeSelect value={sender} onChange={(e) => setSender(e.target.value === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
-                <NativeSelectOption value="INFO">{row.senderInfo}</NativeSelectOption>
-                <NativeSelectOption value="NOREPLY">
+              <SelectField value={sender} onValueChange={(next) => setSender(next === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
+                <SelectOption value="INFO">{row.senderInfo}</SelectOption>
+                <SelectOption value="NOREPLY">
                   {row.senderNoreply} · {t('no reply expected')}
-                </NativeSelectOption>
-              </NativeSelect>
+                </SelectOption>
+              </SelectField>
             </Label>
             {row.editable ? (
               <>

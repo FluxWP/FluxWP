@@ -49,11 +49,11 @@
 .flxmail .flxi-wiz .cn-button.flxi-pick__card {
 	height: auto; white-space: normal; justify-content: flex-start; background: var(--flux-surface) !important;
 }
-.flxmail .flxi-test .cn-input + .cn-native-select-wrapper { margin-top: 6px; }
+.flxmail .flxi-test .cn-input + :is(.cn-native-select-wrapper, [data-slot=select-trigger]) { margin-top: 6px; }
 .flxmail .flxi-wrap .flxi-field.cn-label { display: block; line-height: 1.4; }
-.flxmail .flxi-field > .cn-native-select-wrapper { width: 100%; }
+.flxmail .flxi-field > :is(.cn-native-select-wrapper, [data-slot=select-trigger]) { width: 100%; }
 .flxmail .flxi-wrap .flxi-field .cn-native-select { padding-inline-end: 32px; }
-.flxmail .flxi-wrap .flxi-field :is(.cn-input, .cn-native-select, .cn-textarea) { border-color: var(--flux-border); }
+.flxmail .flxi-wrap .flxi-field :is(.cn-input, .cn-native-select, [data-slot=select-trigger], .cn-textarea) { border-color: var(--flux-border); }
 .flxmail .flxi-wrap .flxi-inline .cn-input { width: auto; flex: 1 1 200px; min-width: 0; }
 .flxmail .flxi-wrap .flxi-search.cn-input:not(:focus) { border-color: var(--flux-border) !important; }
 .flxmail .flxi-wrap .flxi-media--dark .cn-button-variant-link { color: white; }
@@ -96,6 +96,6 @@
 	.flxmail .flxi-wrap .cn-button:not(.flxi-stat) { max-width: 100%; white-space: normal; height: auto; min-height: 32px; overflow-wrap: anywhere; }
 	.flxmail .flxi-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 	.flxmail .flxi-wrap :is(.flxi-sticky, .flxi-conn-top) .cn-button { width: 100%; }
-	.flxmail .flxi-filters .cn-native-select-wrapper { flex: 1 1 130px; min-width: 0; }
-	.flxmail .flxi-wrap .flxi-field :is(.cn-input, .cn-native-select, .cn-textarea) { font-size: 16px; }
+	.flxmail .flxi-filters :is(.cn-native-select-wrapper, [data-slot=select-trigger]) { flex: 1 1 130px; min-width: 0; }
+	.flxmail .flxi-wrap .flxi-field :is(.cn-input, .cn-native-select, [data-slot=select-trigger], .cn-textarea) { font-size: 16px; }
 }

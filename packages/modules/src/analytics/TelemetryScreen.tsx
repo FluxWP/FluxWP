@@ -1,6 +1,6 @@
 // Flux Analytics › Product telemetry: anonymous data FluxWP installs send once a day (usage, versions,
 // PHP errors, setup wizard). Only managers, and only when the telemetry hub is on in Settings.
-import { Alert, Badge, Button, Card, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Card, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -92,14 +92,14 @@ function Telemetry() {
         <>
           <Tabs value={String(days) as '7' | '30' | '90'} onChange={(k) => setParam('r', k)} items={[7, 30, 90].map((r) => ({ key: String(r) as '7' | '30' | '90', label: t('%s days', r) }))} />
           {(d.countries.length > 0 || country) && (
-            <NativeSelect aria-label={t('Country')} value={country} onChange={(e) => setParam('c', e.target.value)}>
-              <NativeSelectOption value="">{t('All countries')}</NativeSelectOption>
+            <SelectField aria-label={t('Country')} value={country} onValueChange={(next) => setParam('c', next)}>
+              <SelectOption value="">{t('All countries')}</SelectOption>
               {d.countries.map((c) => (
-                <NativeSelectOption key={c.code} value={c.code}>
+                <SelectOption key={c.code} value={c.code}>
                   {c.name} ({n(c.sites)})
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           )}
         </>
       }
@@ -156,23 +156,23 @@ function Telemetry() {
       {tab === 'errors' && (
         <Card className="flxan-panel">
           <div className="tm-filter">
-            <NativeSelect aria-label={t('Package')} value={plugin} onChange={(e) => setParam('p', e.target.value)}>
-              <NativeSelectOption value="">{t('All packages')}</NativeSelectOption>
+            <SelectField aria-label={t('Package')} value={plugin} onValueChange={(next) => setParam('p', next)}>
+              <SelectOption value="">{t('All packages')}</SelectOption>
               {(err.data?.flxAnalyticsTelemetryErrors.plugins ?? []).map((p) => (
-                <NativeSelectOption key={p.value} value={p.value}>
+                <SelectOption key={p.value} value={p.value}>
                   {p.label}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
-            <NativeSelect aria-label={t('Type')} value={type} onChange={(e) => setParam('t', e.target.value)}>
-              <NativeSelectOption value="">{t('All types')}</NativeSelectOption>
-              <NativeSelectOption value="fatal">{t('Fatal only')}</NativeSelectOption>
+            </SelectField>
+            <SelectField aria-label={t('Type')} value={type} onValueChange={(next) => setParam('t', next)}>
+              <SelectOption value="">{t('All types')}</SelectOption>
+              <SelectOption value="fatal">{t('Fatal only')}</SelectOption>
               {['E_WARNING', 'E_NOTICE', 'E_DEPRECATED', 'E_USER_WARNING', 'E_USER_NOTICE', 'E_USER_DEPRECATED'].map((x) => (
-                <NativeSelectOption key={x} value={x}>
+                <SelectOption key={x} value={x}>
                   {x}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
             <span className="flxan-muted" style={{ marginLeft: 'auto' }}>{t('%s records', n(err.data?.flxAnalyticsTelemetryErrors.items.length ?? 0))}</span>
           </div>
           {err.isLoading ? (

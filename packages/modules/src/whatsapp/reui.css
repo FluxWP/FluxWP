@@ -44,9 +44,6 @@
   color: var(--flxc-text);
   font-size: 14px;
 }
-#flxc-app.flx-reui [data-slot="native-select-wrapper"] { position: relative; width: 100%; min-width: 0; }
-#flxc-app.flx-reui select.flxc-select[data-slot] { appearance: none; padding-inline-end: 32px; text-overflow: ellipsis; }
-#flxc-app.flx-reui [data-slot="native-select-icon"] { position: absolute; inset: 50% 10px auto auto; translate: 0 -50%; width: 16px; height: 16px; pointer-events: none; }
 #flxc-app.flx-reui textarea.flxc-field[data-slot] { min-height: 94px; }
 #flxc-app.flx-reui .flxc-search { padding-block: 12px 8px; }
 #flxc-app.flx-reui .flxc-search-i { top: 21px; }

@@ -140,7 +140,7 @@ function Crm() {
   return (
     <CrmCtx.Provider value={crm}>
       <Screen<string>
-        className={'flxcrm-app flx-reui' + (route.name === 'contact' ? ' is-bare' : '')}
+        className="flxcrm-app flx-reui"
         width="wide"
         icon={host.appIcon}
         backButton={head?.back ? { label: head.back.label, href: '#/' + head.back.to, onClick: () => go(head.back!.to) } : undefined}

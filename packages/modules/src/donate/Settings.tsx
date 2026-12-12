@@ -17,7 +17,7 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateSettingsQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Screen } from '@fluxwp/ui';
-import { Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -140,13 +140,13 @@ function General({ s, island }: { s: S; island: boolean }) {
           <form className="flxdn-form" onSubmit={submit}>
             <div className="flxdn-field">
               <Label htmlFor="flxdn-currency">{t('Default currency')}</Label>
-              <NativeSelect id="flxdn-currency" value={v.currency} onChange={(e) => setV((d) => ({ ...d, currency: e.target.value }))}>
+              <SelectField id="flxdn-currency" value={v.currency} onValueChange={(next) => setV((d) => ({ ...d, currency: next }))}>
                 {s.currencies.map((c) => (
-                  <NativeSelectOption key={c.value} value={c.value}>
+                  <SelectOption key={c.value} value={c.value}>
                     {c.label}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
               <p className="flxdn-help">{t('Dashboard totals are in this currency; gifts in other currencies are listed but not added to the totals.')}</p>
             </div>
             <div className="flxdn-field">

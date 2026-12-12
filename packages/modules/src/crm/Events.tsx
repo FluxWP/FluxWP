@@ -1,5 +1,5 @@
 // CRM › Events: gatherings (list, dashboard, people, messages) through Flux CRM GraphQL.
-import { Alert, Badge, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Card as ReCard, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -238,54 +238,56 @@ function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'norma
       crm.fail(err);
     }
   };
+  if (!can && !e.actions.length) return null;
   return (
     <>
-        <details className="flxcrm-more">
-          <Button asChild variant="outline" size={size === 'small' ? 'icon-sm' : 'icon'}>
-            <summary aria-label={t('More actions')}>
-              <span aria-hidden="true">⋯</span>
-            </summary>
-          </Button>
-          <div className="flxcrm-more__menu" role="menu">
-            {e.actions.map((a) => (
-              <Button asChild variant="ghost" key={a.url + a.label}><a className="flxcrm-more__item" role="menuitem" href={a.url} target={a.target || undefined}>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline" size={size === 'small' ? 'icon-sm' : 'icon'} aria-label={t('More actions')}>⋯</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {e.actions.map((a) => (
+            <DropdownMenuItem asChild key={a.url + a.label}>
+              <a href={a.url} target={a.target || undefined} rel={a.target === '_blank' ? 'noopener' : undefined}>
                 <Ic n="link" /> {a.label}
-              </a></Button>
-            ))}
-            {can && (
-              <>
-                <Button asChild variant="ghost"><a className="flxcrm-more__item" role="menuitem" href={href('event/' + e.databaseId + '?edit=1')}>
+              </a>
+            </DropdownMenuItem>
+          ))}
+          {can && (
+            <>
+              <DropdownMenuItem asChild>
+                <a href={href('event/' + e.databaseId + '?edit=1')}>
                   <Ic n="edit" /> {t('Edit')}
-                </a></Button>
-                {e.pageState === 'published' && e.pageUrl ? (
-                  <Button asChild variant="ghost"><a className="flxcrm-more__item" role="menuitem" href={e.pageUrl} target="_blank" rel="noopener">
+                </a>
+              </DropdownMenuItem>
+              {e.pageState === 'published' && e.pageUrl ? (
+                <DropdownMenuItem asChild>
+                  <a href={e.pageUrl} target="_blank" rel="noopener">
                     <Ic n="arrow" /> {t('View on site')}
-                  </a></Button>
-                ) : (
-                  e.canCreatePage && (
-                    <Button variant="ghost" type="button" className="flxcrm-more__item" role="menuitem" disabled={page.isPending} onClick={() => void run(async () => (await page.mutateAsync({ input: { id: e.databaseId } })).flxGatheringEnsurePage, e.postId ? t('Publish on site') : t('Create site page'))}>
-                      {e.postId ? t('Publish on site') : t('Create site page')}
-                    </Button>
-                  )
-                )}
-                <Button variant="ghost"
-                  type="button"
-                  className="flxcrm-more__item"
-                  role="menuitem"
-                  disabled={status.isPending}
-                  onClick={() => void run(async () => (await status.mutateAsync({ input: { id: e.databaseId, status: e.status === 'CLOSED' ? 'OPEN' : 'CLOSED' } })).flxGatheringSetStatus, t('Saved.'))}
-                >
-                  {e.status === 'CLOSED' ? t('Reopen') : t('Close and archive')}
-                </Button>
-                {e.status === 'CLOSED' && (
-                  <Button variant="ghost" type="button" className="flxcrm-more__item is-bad" role="menuitem" onClick={() => setAsk(true)}>
-                    {t('Delete')}
-                  </Button>
-                )}
-              </>
-            )}
-          </div>
-        </details>
+                  </a>
+                </DropdownMenuItem>
+              ) : (
+                e.canCreatePage && (
+                  <DropdownMenuItem disabled={page.isPending} onSelect={() => void run(async () => (await page.mutateAsync({ input: { id: e.databaseId } })).flxGatheringEnsurePage, e.postId ? t('Publish on site') : t('Create site page'))}>
+                    {e.postId ? t('Publish on site') : t('Create site page')}
+                  </DropdownMenuItem>
+                )
+              )}
+              <DropdownMenuItem
+                disabled={status.isPending}
+                onSelect={() => void run(async () => (await status.mutateAsync({ input: { id: e.databaseId, status: e.status === 'CLOSED' ? 'OPEN' : 'CLOSED' } })).flxGatheringSetStatus, t('Saved.'))}
+              >
+                {e.status === 'CLOSED' ? t('Reopen') : t('Close and archive')}
+              </DropdownMenuItem>
+              {e.status === 'CLOSED' && (
+                <DropdownMenuItem variant="destructive" onSelect={() => setAsk(true)}>
+                  {t('Delete')}
+                </DropdownMenuItem>
+              )}
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
       {ask && (
         <Modal title={t('Delete')} onClose={() => setAsk(false)}>
           <p>{t('Are you sure? This cannot be undone.')}</p>
@@ -1077,13 +1079,13 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
         <div className="flxcrm-evmsg__preview">
           <div className="flxcrm-evmsg__phead">
             <span className="flxcrm-evmsg__label">{t('Preview')}</span>
-            <NativeSelect aria-label={t('Preview for')} value={who} onChange={(e) => setWho(Number(e.currentTarget.value))}>
+            <SelectField aria-label={t('Preview for')} value={who} onValueChange={(next) => setWho(Number(next))}>
               {data.samples.map((s, i) => (
-                <NativeSelectOption key={i} value={i}>
+                <SelectOption key={i} value={i}>
                   {s.name}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </div>
           <div className="flxcrm-evmsg__chat">
             <div className="flxcrm-evmsg__bubble">{preview || '…'}</div>
@@ -1245,14 +1247,14 @@ function Field({ f, value, onChange, postType, createPost, setCreatePost }: { f:
       <>
         <Label>
           {label}
-          <NativeSelect value={value} onChange={(e) => onChange(e.currentTarget.value)}>
-            <NativeSelectOption value="0">{t('— Not linked —')}</NativeSelectOption>
+          <SelectField value={value} onValueChange={onChange}>
+            <SelectOption value="0">{t('— Not linked —')}</SelectOption>
             {f.options.map((o) => (
-              <NativeSelectOption key={o.value} value={o.value}>
+              <SelectOption key={o.value} value={o.value}>
                 {o.label}
-              </NativeSelectOption>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
           {help}
         </Label>
         {!Number(value) ? (
@@ -1268,13 +1270,13 @@ function Field({ f, value, onChange, postType, createPost, setCreatePost }: { f:
   if (f.type === 'textarea') control = <Textarea rows={3} required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />;
   else if (f.options.length > 0) {
     control = (
-      <NativeSelect value={value} onChange={(e) => onChange(e.currentTarget.value)}>
+      <SelectField value={value} onValueChange={onChange}>
         {f.options.map((o) => (
-          <NativeSelectOption key={o.value} value={o.value}>
+          <SelectOption key={o.value} value={o.value}>
             {o.label}
-          </NativeSelectOption>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
     );
   } else if (f.type === 'date') control = <DatePicker value={value} onChange={(v: string) => onChange(v)} />;
   else if (f.type === 'number') control = <Input type="number" min={0} required={f.required} placeholder={f.placeholder} value={Number(value) ? value : ''} onChange={(e) => onChange(e.currentTarget.value)} />;

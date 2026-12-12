@@ -7,7 +7,7 @@ import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateDonors } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonorsQuery, FlxDonorListFilter } from '@fluxwp/graphql/types';
 import { ListBar, Loading, Screen, listPerPage } from '@fluxwp/ui';
-import { Badge, Button, Card, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { cursorAt, Go, Ico, Pager, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -101,23 +101,23 @@ export function Donors({ query, notice }: { query: string; notice: ReactNode }) 
           <>
             <Label>
               <span>{t('Show')}</span>
-              <NativeSelect value={draft.kind} onChange={(e) => go({ ...draft, kind: e.target.value })}>
+              <SelectField value={draft.kind} onValueChange={(next) => go({ ...draft, kind: next })}>
                 {kinds.map((o) => (
-                  <NativeSelectOption key={o.value} value={o.value}>
+                  <SelectOption key={o.value} value={o.value}>
                     {o.label}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </Label>
             <Label>
               <span>{t('Sort by')}</span>
-              <NativeSelect value={draft.orderby || 'last_donation_at'} onChange={(e) => go({ ...draft, orderby: e.target.value })}>
+              <SelectField value={draft.orderby || 'last_donation_at'} onValueChange={(next) => go({ ...draft, orderby: next })}>
                 {sorts.map((o) => (
-                  <NativeSelectOption key={o.value} value={o.value}>
+                  <SelectOption key={o.value} value={o.value}>
                     {o.label}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </Label>
           </>
         }

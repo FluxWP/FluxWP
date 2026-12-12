@@ -4,7 +4,7 @@ import type { FlxMailBrandInput, FlxMailSettingsInput, FlxMailSettingsQuery } fr
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxMailDnsCheck, FlxMailImapTest, FlxMailPreview, FlxMailSettings, FlxMailSettingsUpdate, FlxMailTestSend, FlxMailWcBrandApply } from '@fluxwp/graphql/operations';
 import { Loading } from '@fluxwp/ui';
-import { Alert, Button, Card, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Alert, Button, Card, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { errorText, payloadError, useMail } from './common';
 import { Preview, type Device } from './Preview';
@@ -426,10 +426,10 @@ export function SettingsPage({ section = '' }: { section?: string }) {
         <p className="flxi-muted">{t('Save the settings first, then test.')}</p>
         <div className="flxi-inline">
           <Input type="email" aria-label={t('Test address')} value={testTo} placeholder={live.fromEmail} onChange={(e) => setTestTo(e.target.value)} />
-          <NativeSelect aria-label={t('Sender')} value={testSender} onChange={(e) => setTestSender(e.target.value === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
-            <NativeSelectOption value="INFO">{draft.fromEmail}</NativeSelectOption>
-            <NativeSelectOption value="NOREPLY">{draft.noreplyEmail}</NativeSelectOption>
-          </NativeSelect>
+          <SelectField aria-label={t('Sender')} value={testSender} onValueChange={(next) => setTestSender(next === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
+            <SelectOption value="INFO">{draft.fromEmail}</SelectOption>
+            <SelectOption value="NOREPLY">{draft.noreplyEmail}</SelectOption>
+          </SelectField>
           <Button variant="outline"
             type="button"
             disabled={test.isPending}
@@ -868,13 +868,13 @@ function Secure({ label, value, options, onChange }: { label: string; value: 'SS
   return (
     <Label className="flxi-field">
       <span>{label}</span>
-      <NativeSelect value={value} onChange={(e) => onChange(e.target.value === 'TLS' ? 'TLS' : e.target.value === 'NONE' ? 'NONE' : 'SSL')}>
+      <SelectField value={value} onValueChange={(next) => onChange(next === 'TLS' ? 'TLS' : next === 'NONE' ? 'NONE' : 'SSL')}>
         {options.map(([v, l]) => (
-          <NativeSelectOption key={v} value={v}>
+          <SelectOption key={v} value={v}>
             {l}
-          </NativeSelectOption>
+          </SelectOption>
         ))}
-      </NativeSelect>
+      </SelectField>
     </Label>
   );
 }

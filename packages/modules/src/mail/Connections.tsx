@@ -10,7 +10,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxMailConnectionDefault, FlxMailConnectionDelete, FlxMailConnectionSave, FlxMailConnections } from '@fluxwp/graphql/operations';
 import type { FlxMailConnectionsQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Select } from '@fluxwp/ui';
-import { Alert, AlertDescription, Badge, Button, Card, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Alert, AlertDescription, Badge, Button, Card, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { errorText, MailDialog, payloadError, useMail } from './common';
 import type { Translate } from './i18n';
@@ -1384,21 +1384,20 @@ function TestDialog({ conn, label, data, state, onClose }: { conn: Conn; label: 
                 {tpls && tpls.length > 8 ? (
                   <Input type="search" value={tplFilter} placeholder={t('Choose a template')} aria-label={t('Choose a template')} onChange={(e) => setTplFilter(e.target.value)} />
                 ) : null}
-                <NativeSelect
+                <SelectField
                   value={tpl}
-                  onChange={(e) => {
-                    const v = e.target.value;
+                  onValueChange={(v) => {
                     setTpl(v);
                     const n = v === '' || !tpls ? 0 : (tpls[Number(v)]?.params ?? 0);
                     setTplParams(Array.from({ length: n }, () => ''));
                   }}
                   aria-label={t('Layout')}
                 >
-                  <NativeSelectOption value="">{tpls ? t('Choose a template') : t('Loading templates…')}</NativeSelectOption>
+                  <SelectOption value="">{tpls ? t('Choose a template') : t('Loading templates…')}</SelectOption>
                   {(tpls ?? []).map((x, i) => String(i) === tpl || (x.name + ' ' + x.lang).toLowerCase().includes(tplFilter.trim().toLowerCase()) ? (
-                    <NativeSelectOption key={i} value={String(i)}>{x.name} · {x.lang}</NativeSelectOption>
+                    <SelectOption key={i} value={String(i)}>{x.name} · {x.lang}</SelectOption>
                   ) : null)}
-                </NativeSelect>
+                </SelectField>
                 <div data-tpl-params>
                   {tplParams.map((v, i) => (
                     <Input key={i} type="text" value={v} placeholder={t('Variable {{%d}}').replace('%d', String(i + 1))} onChange={(e) => setTplParams((p) => p.map((x, j) => (j === i ? e.target.value : x)))} />
@@ -1708,10 +1707,10 @@ function ServerDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) {
                 {lock ? <p className="flxi-muted">{t("The database comes from the bridge's environment variables; it can't be changed here.")}</p> : null}
                 <div className="flxi-field">
                   <span>{t('Store')}</span>
-                  <NativeSelect value={f.driver} disabled={lock} onChange={(e) => setF({ ...f, driver: e.target.value })} aria-label={t('Store')}>
-                    <NativeSelectOption value="file">{t('File')}</NativeSelectOption>
-                    <NativeSelectOption value="mysql">MySQL</NativeSelectOption>
-                  </NativeSelect>
+                  <SelectField value={f.driver} disabled={lock} onValueChange={(next) => setF({ ...f, driver: next })} aria-label={t('Store')}>
+                    <SelectOption value="file">{t('File')}</SelectOption>
+                    <SelectOption value="mysql">MySQL</SelectOption>
+                  </SelectField>
                 </div>
                 {f.driver === 'mysql' ? (
                   <div className="flxi-grid2">

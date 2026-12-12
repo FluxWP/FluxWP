@@ -1,5 +1,5 @@
 // Sağdan açılan kişi bilgisi, sohbet işlemleri ve eklenti bölümleri.
-import { Button, Input, Label, NativeSelect, NativeSelectOption, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Textarea } from '@fluxwp/ui/reui';
+import { Button, Input, Label, SelectField, SelectOption, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { FlxcSection } from '@fluxwp/core';
@@ -202,20 +202,20 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             </div>
             {mergeCandidates.length > 0 && (
               <div className="flxc-info-row">
-                <NativeSelect
+                <SelectField
                   className="flxc-select"
                   aria-label={L('Mevcut kişiyle birleştir')}
                   value={mergeId}
                   disabled={linkBusy}
-                  onChange={(e) => setMergeId(+e.target.value)}
+                  onValueChange={(next) => setMergeId(+next)}
                 >
-                  <NativeSelectOption value="0">{L('— Mevcut sohbet seçin —')}</NativeSelectOption>
+                  <SelectOption value="0">{L('— Mevcut sohbet seçin —')}</SelectOption>
                   {mergeCandidates.map((other) => (
-                    <NativeSelectOption key={other.id} value={other.id}>
+                    <SelectOption key={other.id} value={other.id}>
                       {other.title + ' · ' + (other.phoneFmt || '+' + other.phone)}
-                    </NativeSelectOption>
+                    </SelectOption>
                   ))}
-                </NativeSelect>
+                </SelectField>
                 <Button size="sm" type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !mergeId} onClick={() => setAskMerge(true)}>
                   {L('Birleştir')}
                 </Button>
@@ -278,14 +278,14 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             <I n="assign" />
             {L('Atanan temsilci')}
           </h4>
-          <NativeSelect className="flxc-select" aria-label={L('Atanan temsilci')} value={c.assigned} onChange={(e) => patch({ assigned: +e.target.value })}>
-            <NativeSelectOption value="0">{L('— Atanmadı —')}</NativeSelectOption>
+          <SelectField className="flxc-select" aria-label={L('Atanan temsilci')} value={c.assigned} onValueChange={(next) => patch({ assigned: +next })}>
+            <SelectOption value="0">{L('— Atanmadı —')}</SelectOption>
             {agents.map((a) => (
-              <NativeSelectOption key={a.id} value={a.id}>
+              <SelectOption key={a.id} value={a.id}>
                 {a.name}
-              </NativeSelectOption>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
         {boot?.me.manage && !!boot.staff?.length && !c.group && (
           <div className="flxc-info-sec">
@@ -293,19 +293,19 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
               <I n="person" />
               {L('Personel')}
             </h4>
-            <NativeSelect
+            <SelectField
               className="flxc-select"
               aria-label={L('Personel')}
               value={c.staffUser ?? 0}
-              onChange={(e) => patch({ staffUser: +e.target.value }, +e.target.value ? L('Sohbet personele bağlandı') : L('Personel bağlantısı kaldırıldı'))}
+              onValueChange={(next) => patch({ staffUser: +next }, +next ? L('Sohbet personele bağlandı') : L('Personel bağlantısı kaldırıldı'))}
             >
-              <NativeSelectOption value="0">{L('— Personel değil —')}</NativeSelectOption>
+              <SelectOption value="0">{L('— Personel değil —')}</SelectOption>
               {boot.staff.map((u) => (
-                <NativeSelectOption key={u.id} value={u.id}>
+                <SelectOption key={u.id} value={u.id}>
                   {u.name}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
             <small className="flxc-help">
               {!c.phone && /@lid$/.test(c.jid || '')
                 ? L('WhatsApp bu kişinin numarasını gizliyor, asistan personeli numaradan tanıyamaz. Bu kişi ekibinizdense buradan bağlayın; asistan personel araçlarını açar.')

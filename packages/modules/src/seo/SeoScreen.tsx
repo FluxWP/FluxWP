@@ -13,7 +13,7 @@ import { FlxSeoAuditRun, FlxSeoAuditScreen, FlxSeoContentCheck, FlxSeoFixApply, 
 import type { FlxSeoAuditScreenQuery, FlxSeoGuideLang, FlxSeoPriority, FlxSeoSettingsFieldsFragment, FlxSeoSettingsScreenQuery, FlxSeoStrategy, FlxSettingsFlxseoInput } from '@fluxwp/graphql/types';
 import { Loading, Screen } from '@fluxwp/ui';
 import {
-  Alert, AlertDescription, Badge, Button, Card, CardContent, CardFooter, Input, Label, NativeSelect, NativeSelectOption,
+  Alert, AlertDescription, Badge, Button, Card, CardContent, CardFooter, Input, Label, SelectField, SelectOption,
   Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea,
 } from '@fluxwp/ui/reui';
@@ -402,10 +402,10 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                 <Label htmlFor="ys-ot">{t('Organization type')}</Label>
               </div>
               <div className="flxseo-field">
-                <NativeSelect id="ys-ot" value={draft.orgType ?? 'ORGANIZATION'} onChange={(e) => set('orgType', e.currentTarget.value as Settings['orgType'])}>
-                  <NativeSelectOption value="NGO">{t('Association / NGO')}</NativeSelectOption>
-                  <NativeSelectOption value="ORGANIZATION">{t('Organization (Organization)')}</NativeSelectOption>
-                </NativeSelect>{' '}
+                <SelectField id="ys-ot" value={draft.orgType ?? 'ORGANIZATION'} onValueChange={(next) => set('orgType', next as Settings['orgType'])}>
+                  <SelectOption value="NGO">{t('Association / NGO')}</SelectOption>
+                  <SelectOption value="ORGANIZATION">{t('Organization (Organization)')}</SelectOption>
+                </SelectField>{' '}
                 <Label htmlFor="ys-founded">{t('Founded')}</Label>
                 <Input id="ys-founded" type="text" className="flxseo-small" value={text('founding')} onChange={(e) => set('founding', e.currentTarget.value)} />
               </div>
@@ -568,11 +568,11 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                   ).map(([k, l]) => (
                     <div key={k}>
                       <Label htmlFor={'au-' + k}>{l}</Label>
-                      <NativeSelect id={'au-' + k} value={text(k)} onChange={(e) => set(k, e.currentTarget.value as Settings[typeof k])}>
-                        <NativeSelectOption value="yes">{t('Allowed')}</NativeSelectOption>
-                        <NativeSelectOption value="no">{t('Not allowed')}</NativeSelectOption>
-                        <NativeSelectOption value="">{t('Not stated')}</NativeSelectOption>
-                      </NativeSelect>
+                      <SelectField id={'au-' + k} value={text(k)} onValueChange={(next) => set(k, next as Settings[typeof k])}>
+                        <SelectOption value="yes">{t('Allowed')}</SelectOption>
+                        <SelectOption value="no">{t('Not allowed')}</SelectOption>
+                        <SelectOption value="">{t('Not stated')}</SelectOption>
+                      </SelectField>
                     </div>
                   ))}
                 </div>
@@ -608,31 +608,31 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                 <div className="au-sched">
                   <div>
                     <Label htmlFor="au-freq">{t('Frequency')}</Label>
-                    <NativeSelect id="au-freq" value={draft.auditFreq ?? 'DAILY'} onChange={(e) => set('auditFreq', e.currentTarget.value as Settings['auditFreq'])}>
-                      <NativeSelectOption value="DAILY">{t('Daily')}</NativeSelectOption>
-                      <NativeSelectOption value="WEEKLY">{t('Weekly')}</NativeSelectOption>
-                      <NativeSelectOption value="OFF">{t('Off')}</NativeSelectOption>
-                    </NativeSelect>
+                    <SelectField id="au-freq" value={draft.auditFreq ?? 'DAILY'} onValueChange={(next) => set('auditFreq', next as Settings['auditFreq'])}>
+                      <SelectOption value="DAILY">{t('Daily')}</SelectOption>
+                      <SelectOption value="WEEKLY">{t('Weekly')}</SelectOption>
+                      <SelectOption value="OFF">{t('Off')}</SelectOption>
+                    </SelectField>
                   </div>
                   <div className="au-day">
                     <Label htmlFor="au-day">{t('Day')}</Label>
-                    <NativeSelect id="au-day" value={text('auditDay') || '1'} onChange={(e) => set('auditDay', e.currentTarget.value)}>
+                    <SelectField id="au-day" value={text('auditDay') || '1'} onValueChange={(next) => set('auditDay', next)}>
                       {[t('Monday'), t('Tuesday'), t('Wednesday'), t('Thursday'), t('Friday'), t('Saturday'), t('Sunday')].map((d, i) => (
-                        <NativeSelectOption key={d} value={String(i + 1)}>
+                        <SelectOption key={d} value={String(i + 1)}>
                           {d}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                   </div>
                   <div>
                     <Label htmlFor="au-hour">{t('Time')}</Label>
-                    <NativeSelect id="au-hour" value={text('auditHour') || '3'} onChange={(e) => set('auditHour', e.currentTarget.value)}>
+                    <SelectField id="au-hour" value={text('auditHour') || '3'} onValueChange={(next) => set('auditHour', next)}>
                       {Array.from({ length: 24 }, (_, h) => (
-                        <NativeSelectOption key={h} value={String(h)}>
+                        <SelectOption key={h} value={String(h)}>
                           {String(h).padStart(2, '0') + ':00'}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                   </div>
                 </div>
                 <span className="flxseo-help">
@@ -1079,14 +1079,14 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
           <Label className="sr-only" htmlFor="au-cat">
             {t('Section')}
           </Label>
-          <NativeSelect id="au-cat" value={cat} onChange={(e) => setCat(e.currentTarget.value)}>
-            <NativeSelectOption value="">{t('All sections')}</NativeSelectOption>
+          <SelectField id="au-cat" value={cat} onValueChange={setCat}>
+            <SelectOption value="">{t('All sections')}</SelectOption>
             {CATEGORIES.map((c) => (
-              <NativeSelectOption key={c} value={c}>
+              <SelectOption key={c} value={c}>
                 {catLabel[c]}
-              </NativeSelectOption>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
         {a.findings.length === 0 ? <p className="au-empty">{a.local ? t('No recommendations. All good.') : t('Start the audit; recommendations are listed here by priority.')}</p> : null}
         <div className="au-list">

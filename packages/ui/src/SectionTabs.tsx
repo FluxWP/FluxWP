@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { SelectField, SelectOption } from './reui/select-field';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './reui/tabs';
 import './section-tabs.css';
 
@@ -37,10 +37,11 @@ function reveal(node: HTMLElement) {
 }
 
 /** A local panel switcher, separate from links to other pages and filter button groups. */
-export function SectionTabs<T extends string>({ items, label, current, onChange, onReselect, onIntent, end, children }:
-  SectionNavigation<T> & { children: ReactNode }) {
+export function SectionTabs<T extends string>({ items, label, current, onChange, onReselect, onIntent, end, heading, actions, children }:
+  SectionNavigation<T> & { heading?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const style = useContext(SectionStyleContext);
   const visible = items.filter(item => !item.hidden);
+  const hasHeading = !!heading;
   const [overflow, setOverflow] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -56,29 +57,39 @@ export function SectionTabs<T extends string>({ items, label, current, onChange,
     const bar = container.current;
     const strip = bar?.querySelector<HTMLElement>('[role="tablist"]');
     if (!bar || !strip) return;
+    // Extend only the rule, across the host's real gutters (including a collapsed sidebar or centered page).
+    const canvas = style === 'line' && hasHeading ? bar.closest<HTMLElement>('#wpcontent, .main-scroll, main') : null;
     const measure = () => {
       // Use the full bar width so the overflow picker cannot keep itself visible.
       const width = bar.clientWidth - (bar.querySelector<HTMLElement>('.flx-sections__end')?.offsetWidth ?? 0);
       setOverflow(style !== 'tiles' && strip.scrollWidth > width + 1);
       const active = strip.querySelector<HTMLElement>('[aria-selected="true"]');
       if (active) reveal(active);
+      if (canvas) {
+        const box = bar.getBoundingClientRect();
+        const left = canvas.getBoundingClientRect().left + canvas.clientLeft;
+        bar.style.setProperty('--section-rule-left', (left - box.left) + 'px');
+        bar.style.setProperty('--section-rule-right', (box.right - left - canvas.clientWidth) + 'px');
+      }
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
+    if (canvas) observer.observe(canvas);
     observer.observe(bar);
     observer.observe(strip);
     for (const button of strip.children) observer.observe(button);
     return () => observer.disconnect();
-  }, [selected, style, visible.length]);
+  }, [selected, style, visible.length, hasHeading]);
 
-  if (!selected) return <>{children}</>;
+  if (!selected) return <>{heading}{actions}{children}</>;
   return (
-    <Tabs className="flx-sections" data-style={style} dir={typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}
+    <Tabs className="flx-sections" data-style={style} data-heading={hasHeading ? '' : undefined} dir={typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}
       value={selected} activationMode="manual" onValueChange={(id) => {
         cancel();
         if (id !== selected) onChange(id as T);
       }}>
+      {heading}
       <div ref={container} className="flx-sections__bar">
         <TabsList variant={style === 'line' ? 'line' : 'default'} aria-label={label} className="flx-sections__list">
           {visible.map(item => (
@@ -99,15 +110,13 @@ export function SectionTabs<T extends string>({ items, label, current, onChange,
           ))}
         </TabsList>
         {overflow && (
-          <label className="flx-sections__picker">
-            <ChevronDown size={17} aria-hidden="true" />
-            <select value={selected} aria-label={label} onChange={e => onChange(e.currentTarget.value as T)}>
-              {visible.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
-          </label>
+          <SelectField className="flx-sections__picker" iconOnly value={selected} aria-label={label} onValueChange={id => onChange(id as T)}>
+            {visible.map(item => <SelectOption key={item.id} value={item.id}>{item.label}</SelectOption>)}
+          </SelectField>
         )}
         {end && <div className="flx-sections__end">{end}</div>}
       </div>
+      {actions}
       {visible.map(item => (
         <TabsContent key={item.id} value={item.id} className="flx-sections__panel">
           {item.id === selected ? children : null}

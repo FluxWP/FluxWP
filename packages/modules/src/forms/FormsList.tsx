@@ -1,5 +1,5 @@
 // Forms › Forms: every form with its responses, shortcode, builder link, copy and delete.
-import { Badge, Button, Card, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FlxFormsAdminFormsQuery } from '@fluxwp/graphql/types';
@@ -92,14 +92,14 @@ export function FormsPage() {
     <div>
       <div className="flxfrm-filters">
         <Input type="search" value={search} placeholder={t('Search name or id')} aria-label={t('Search name or id')} onChange={(e) => setSearch(e.target.value)} />
-        <NativeSelect aria-label={t('Type')} value={type} onChange={(e) => setType(e.target.value)}>
-          <NativeSelectOption value="">{t('All types')}</NativeSelectOption>
+        <SelectField aria-label={t('Type')} value={type} onValueChange={setType}>
+          <SelectOption value="">{t('All types')}</SelectOption>
           {TYPES.map((x) => (
-            <NativeSelectOption key={x} value={x}>
+            <SelectOption key={x} value={x}>
               {typeLabel(x, t)}
-            </NativeSelectOption>
+            </SelectOption>
           ))}
-        </NativeSelect>
+        </SelectField>
         <span className="flxfrm-muted">{t('{n} forms', { n: num(total) })}</span>
         {wp ? (
           <Button size="sm" type="button" className="flxfrm-push" onClick={() => go('create')}>

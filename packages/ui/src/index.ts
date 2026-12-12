@@ -4,6 +4,7 @@ export { Modal } from './Modal';
 export { FilePreview, type FilePreviewProps } from './FilePreview';
 export { PhoneField, readPhone } from './PhoneField';
 export { ListBar, ListPages, listPerPage, LIST_PER_PAGE, type ListBarProps, type ListPagesProps } from './List';
+export { ListFilters, type ListFiltersProps } from './ListFilters';
 export { DataTable, type DataTableProps, type DataTableColumn, type DataTableFeature, type DataTablePreset } from './DataTable';
 export { Check } from './Check';
 export { Select, selectRows, foldText, type SelectOption, type SelectProps } from './Select';

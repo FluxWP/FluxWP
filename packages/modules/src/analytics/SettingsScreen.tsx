@@ -1,7 +1,7 @@
 // Flux Analytics › Settings: counting, exclusions, events, funnels (visual editor), display and retention,
 // telemetry hub and the data actions. Same screen in wp-admin and the FluxWP app; saved with the
 // FlxAnalyticsSettingsSave mutation (fields you do not send stay as they are).
-import { Alert, Badge, Button, Card, CardHeader, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableRow, Textarea } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Card, CardHeader, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -209,11 +209,11 @@ function Settings() {
               {row(
                 t('Collection method'),
                 <>
-                  <NativeSelect aria-label={t('Collection method')} value={draft.method} onChange={(e) => up('method', e.target.value as FlxAnalyticsCollectMethod)}>
-                    <NativeSelectOption value="AUTO">{t('Automatic (recommended)')}</NativeSelectOption>
-                    <NativeSelectOption value="FAST">{t('Fast endpoint (WordPress is not loaded)')}</NativeSelectOption>
-                    <NativeSelectOption value="REST">{t('WordPress REST')}</NativeSelectOption>
-                  </NativeSelect>
+                  <SelectField aria-label={t('Collection method')} value={draft.method} onValueChange={(next) => up('method', next as FlxAnalyticsCollectMethod)}>
+                    <SelectOption value="AUTO">{t('Automatic (recommended)')}</SelectOption>
+                    <SelectOption value="FAST">{t('Fast endpoint (WordPress is not loaded)')}</SelectOption>
+                    <SelectOption value="REST">{t('WordPress REST')}</SelectOption>
+                  </SelectField>
                   <Badge variant="secondary" size="sm" className={'flxan-pill flxan-pill--' + (s.methodNow === 'FAST' ? 'ok' : 'info')}>{s.methodNow === 'FAST' ? t('Now: fast endpoint') : t('Now: REST')}</Badge>
                   {fast && <Badge variant="secondary" size="sm" className={'flxan-pill flxan-pill--' + fast}>{fast === 'ok' ? t('Fast endpoint works') : t('Fast endpoint is unreachable, REST will be used')}</Badge>}
                   <p className="description">{t('Automatic: the fast endpoint is tested when this page opens; if it fails, REST is used.')}</p>
@@ -537,23 +537,23 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
                       {st.type === 'ANY' && <div className="flxan-fval flxan-fval--any">{t('The first page of every visit counts')}</div>}
                       {st.type === 'EVENT' && (
                         <div className="flxan-fval">
-                          <NativeSelect
+                          <SelectField
                             aria-label={t('Choose an event…')}
                             value={full}
-                            onChange={(e) => {
-                              if (e.target.value === '__custom') return setAsk({ fi, si });
-                              setStep(fi, si, { value: e.target.value, ...(e.target.value && (!st.label || st.auto) ? { label: events.get(e.target.value) ?? e.target.value, auto: true } : {}) });
+                            onValueChange={(next) => {
+                              if (next === '__custom') return setAsk({ fi, si });
+                              setStep(fi, si, { value: next, ...(next && (!st.label || st.auto) ? { label: events.get(next) ?? next, auto: true } : {}) });
                             }}
                           >
-                            {!full && <NativeSelectOption value="">{t('Choose an event…')}</NativeSelectOption>}
-                            {full && !events.has(full) && <NativeSelectOption value={full}>{full}</NativeSelectOption>}
+                            {!full && <SelectOption value="">{t('Choose an event…')}</SelectOption>}
+                            {full && !events.has(full) && <SelectOption value={full}>{full}</SelectOption>}
                             {[...events.entries()].map(([k, l]) => (
-                              <NativeSelectOption key={k} value={k}>
+                              <SelectOption key={k} value={k}>
                                 {l} ({k})
-                              </NativeSelectOption>
+                              </SelectOption>
                             ))}
-                            <NativeSelectOption value="__custom">{t('Type another event…')}</NativeSelectOption>
-                          </NativeSelect>
+                            <SelectOption value="__custom">{t('Type another event…')}</SelectOption>
+                          </SelectField>
                         </div>
                       )}
                       {st.type === 'PATH' && (
@@ -599,19 +599,19 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
                 <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={() => upd((x) => void x[fi]!.steps.push({ label: '', type: 'PATH', value: '' }))}>
                   + {t('Add step')}
                 </Button>
-                <NativeSelect
+                <SelectField
                   className="flxan-fpreset"
                   aria-label={t('Add a ready-made step')}
                   value=""
-                  onChange={(e) => e.target.value !== '' && upd((x) => void x[fi]!.steps.push(clone(presets[Number(e.target.value)]!)))}
+                  onValueChange={(next) => next !== '' && upd((x) => void x[fi]!.steps.push(clone(presets[Number(next)]!)))}
                 >
-                  <NativeSelectOption value="">{t('Add a ready-made step…')}</NativeSelectOption>
+                  <SelectOption value="">{t('Add a ready-made step…')}</SelectOption>
                   {presets.map((p, i) => (
-                    <NativeSelectOption key={i} value={i}>
+                    <SelectOption key={i} value={i}>
                       {p.label}
-                    </NativeSelectOption>
+                    </SelectOption>
                   ))}
-                </NativeSelect>
+                </SelectField>
               </>
             ) : (
               <span className="flxan-muted">{t('At most %s steps.', MAX_STEPS)}</span>

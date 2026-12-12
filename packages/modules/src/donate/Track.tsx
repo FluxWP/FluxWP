@@ -16,7 +16,7 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackItemQuery, FlxDonateTrackQuery, FlxDonationTrackFilter } from '@fluxwp/graphql/types';
 import { Check, DatePicker, ListBar, Loading, Modal, Screen, Select } from '@fluxwp/ui';
-import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { deferred } from '../deferred';
 import { IslandNode } from './Detail';
@@ -247,11 +247,11 @@ function List(p: {
             </Label>
             <Label>
               <span className="screen-reader-text">{t('Payment')}</span>
-              <NativeSelect value={filter.paid ?? ''} onChange={(e) => p.patch('paid', e.target.value)}>
-                <NativeSelectOption value="">{t('Any payment')}</NativeSelectOption>
-                <NativeSelectOption value="1">{t('Paid')}</NativeSelectOption>
-                <NativeSelectOption value="0">{t('Not paid')}</NativeSelectOption>
-              </NativeSelect>
+              <SelectField value={filter.paid ?? ''} onValueChange={(next) => p.patch('paid', next)}>
+                <SelectOption value="">{t('Any payment')}</SelectOption>
+                <SelectOption value="1">{t('Paid')}</SelectOption>
+                <SelectOption value="0">{t('Not paid')}</SelectOption>
+              </SelectField>
             </Label>
             </>
           )
@@ -261,11 +261,11 @@ function List(p: {
             <>
             <Label>
               <span className="screen-reader-text">{t('Payment')}</span>
-              <NativeSelect value={filter.paid ?? ''} onChange={(e) => p.patch('paid', e.target.value)}>
-                <NativeSelectOption value="">{t('Any payment')}</NativeSelectOption>
-                <NativeSelectOption value="1">{t('Paid')}</NativeSelectOption>
-                <NativeSelectOption value="0">{t('Not paid')}</NativeSelectOption>
-              </NativeSelect>
+              <SelectField value={filter.paid ?? ''} onValueChange={(next) => p.patch('paid', next)}>
+                <SelectOption value="">{t('Any payment')}</SelectOption>
+                <SelectOption value="1">{t('Paid')}</SelectOption>
+                <SelectOption value="0">{t('Not paid')}</SelectOption>
+              </SelectField>
             </Label>
             <Check checked={!!filter.due} onChange={(x) => p.patch('due', x)}>
               {t('Due now')}
@@ -297,25 +297,25 @@ function List(p: {
               <div className="flxdn-kbulk">
                 <Label>
                   <span>{t('Selected')}</span>
-                  <NativeSelect value={bulk.step} onChange={(e) => setBulk({ ...bulk, step: e.target.value })}>
+                  <SelectField value={bulk.step} onValueChange={(next) => setBulk({ ...bulk, step: next })}>
                     {d.steps.map((x) => (
-                      <NativeSelectOption key={x.value} value={x.value}>
+                      <SelectOption key={x.value} value={x.value}>
                         {x.label}
-                      </NativeSelectOption>
+                      </SelectOption>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                 </Label>
                 {bulk.step === 'assign' ? (
                   <Label>
                     <span>{d.partnerLabel}</span>
-                    <NativeSelect value={bulk.place} onChange={(e) => setBulk({ ...bulk, place: e.target.value })}>
-                      <NativeSelectOption value="">—</NativeSelectOption>
+                    <SelectField value={bulk.place} onValueChange={(next) => setBulk({ ...bulk, place: next })}>
+                      <SelectOption value="">—</SelectOption>
                       {d.places.map((x) => (
-                        <NativeSelectOption key={x.value} value={x.value}>
+                        <SelectOption key={x.value} value={x.value}>
                           {x.label}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                   </Label>
                 ) : null}
                 <Label className="flxdn-kbulk__note">
@@ -721,14 +721,14 @@ function ItemPage({ it, islands, busy }: { it: It; islands: string[]; busy: bool
                 <div className="flxdn-fields-2">
                   <div className="flxdn-field">
                     <Label htmlFor="flxdn-kpl">{it.assignLabel}</Label>
-                    <NativeSelect id="flxdn-kpl" value={assign.place} onChange={(e) => setAssign({ ...assign, place: e.target.value })}>
-                      <NativeSelectOption value="">— {it.partnerLabel} —</NativeSelectOption>
+                    <SelectField id="flxdn-kpl" value={assign.place} onValueChange={(next) => setAssign({ ...assign, place: next })}>
+                      <SelectOption value="">— {it.partnerLabel} —</SelectOption>
                       {it.places.map((x) => (
-                        <NativeSelectOption key={x.value} value={x.value}>
+                        <SelectOption key={x.value} value={x.value}>
                           {x.label}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                   </div>
                   <div className="flxdn-field">
                     <Label htmlFor="flxdn-kan">{t('Note')}</Label>

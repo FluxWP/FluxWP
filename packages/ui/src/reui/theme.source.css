@@ -10,6 +10,8 @@
   --color-input: var(--flux-border, #d4d4d8);
   --color-muted: var(--flux-surface2, #f4f4f5);
   --color-muted-foreground: var(--flux-text-muted, #52525b);
+  --color-accent: var(--flux-surface2, #f4f4f5);
+  --color-accent-foreground: var(--flux-text, #18181b);
   --color-primary: var(--flux-primary, #4338ca);
   --color-primary-foreground: var(--flux-primary-contrast, white);
   --color-ring: var(--flux-primary, #4338ca);

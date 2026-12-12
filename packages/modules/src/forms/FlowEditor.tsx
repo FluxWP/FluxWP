@@ -1,7 +1,7 @@
 // Forms › Automations › one flow: a vertical editor (trigger with conditions, then steps) over
 // flxFormsAutomationEditor / flxFormsAutomationSave. The flow is an open JSON document (same shape the engine
 // reads); the server whitelists every field when it saves.
-import { Alert, AlertDescription, Button, Card, Input, Label, NativeSelect, NativeSelectOptGroup, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Alert, AlertDescription, Button, Card, Input, Label, SelectField, SelectGroup, SelectLabel, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { guardNavigation } from '../leaveGuard';
 import { Fragment, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -296,30 +296,31 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
     });
 
   const fieldPicker = (value: string, onChange: (v: string) => void, filter?: (f: FormField) => boolean, label?: string) => {
-    const opts = (fields: FormField[]) =>
-      fields
-        .filter((f) => !filter || filter(f))
-        .map((f) => (
-          <NativeSelectOption key={f.id} value={f.id}>
-            {f.label + ' (' + f.type + ')'}
-          </NativeSelectOption>
-        ));
-    const known = (form ? form.fields : data.forms.flatMap((x) => x.fields)).some((f) => f.id === value);
+    // Cloned forms can share field IDs. Radix needs distinct values, but a flow stores only the field ID.
+    const groups = (form ? [form] : data.forms).map((fm) => ({
+      id: fm.id, title: fm.title, fields: filter ? fm.fields.filter(filter) : fm.fields,
+    }));
+    const owner = groups.find((g) => g.fields.some((f) => f.id === value));
+    const selected = value ? (owner?.id ?? 0) + ':' + value : '';
     return (
-      <NativeSelect value={value} aria-label={label} onChange={(e) => onChange(e.target.value)}>
-        <NativeSelectOption value="">{t('— none —')}</NativeSelectOption>
-        {form
-          ? opts(form.fields)
-          : data.forms.map((fm) => {
-              const o = opts(fm.fields);
-              return o.length ? (
-                <NativeSelectOptGroup key={fm.id} label={fm.title}>
-                  {o}
-                </NativeSelectOptGroup>
-              ) : null;
-            })}
-        {value && !known ? <NativeSelectOption value={value}>{value}</NativeSelectOption> : null}
-      </NativeSelect>
+      <SelectField value={selected} aria-label={label} onValueChange={(next) => onChange(next.slice(next.indexOf(':') + 1))}>
+        <SelectOption value="">{t('— none —')}</SelectOption>
+        {groups.map((g) => {
+          if (!g.fields.length) return null;
+          const options = g.fields.map((f) => (
+            <SelectOption key={f.id} value={g.id + ':' + f.id}>
+              {f.label + ' (' + f.type + ')'}
+            </SelectOption>
+          ));
+          return form ? options : (
+            <SelectGroup key={g.id}>
+              <SelectLabel>{g.title}</SelectLabel>
+              {options}
+            </SelectGroup>
+          );
+        })}
+        {value && !owner ? <SelectOption value={selected}>{value}</SelectOption> : null}
+      </SelectField>
     );
   };
 
@@ -369,14 +370,14 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
         <>
           {certOff}
           <Row label={t('Certificate template')}>
-            <NativeSelect value={n(a.template_id)} onChange={(e) => set('template_id', Number(e.target.value))}>
-              <NativeSelectOption value={0}>{t('Choose a template')}</NativeSelectOption>
+            <SelectField value={n(a.template_id)} onValueChange={(next) => set('template_id', Number(next))}>
+              <SelectOption value={0}>{t('Choose a template')}</SelectOption>
               {data.templates.map((x) => (
-                <NativeSelectOption key={x.id} value={x.id}>
+                <SelectOption key={x.id} value={x.id}>
                   {x.name}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Row>
           <fieldset className="flxfa-fieldset">
             <legend>{t('Certificate owner')}</legend>
@@ -418,13 +419,13 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                       <code>{fl.key}</code>
                     </div>
                     <div className="flxfa-var__ctrl">
-                      <NativeSelect aria-label={fl.label} value={m.mode} onChange={(e) => setVar(fl.key, { mode: e.target.value })}>
+                      <SelectField aria-label={fl.label} value={m.mode} onValueChange={(next) => setVar(fl.key, { mode: next })}>
                         {modes.map(([v, l]) => (
-                          <NativeSelectOption key={v} value={v}>
+                          <SelectOption key={v} value={v}>
                             {l}
-                          </NativeSelectOption>
+                          </SelectOption>
                         ))}
-                      </NativeSelect>
+                      </SelectField>
                       {m.mode === 'field' || m.mode === 'option_qty'
                         ? fieldPicker(m.field, (v) => setVar(fl.key, { field: v }), m.mode === 'option_qty' ? (f) => /^(pay|radio|select|chl)/i.test(f.type) || f.options.length > 0 : undefined, t('Field'))
                         : null}
@@ -466,14 +467,14 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
             </fieldset>
           ) : null}
           <Row label={t('Event (optional)')}>
-            <NativeSelect value={n(a.event_id)} onChange={(e) => set('event_id', Number(e.target.value))}>
-              <NativeSelectOption value={0}>{t('No event')}</NativeSelectOption>
+            <SelectField value={n(a.event_id)} onValueChange={(next) => set('event_id', Number(next))}>
+              <SelectOption value={0}>{t('No event')}</SelectOption>
               {data.events.map((ev) => (
-                <NativeSelectOption key={ev.id} value={ev.id}>
+                <SelectOption key={ev.id} value={ev.id}>
                   {ev.name + (ev.date ? ' · ' + ev.date : '')}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Row>
         </>
       );
@@ -495,14 +496,14 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                   <CheckLabel checked={on} onChange={(v) => set('channels', v ? [...channels.filter((x) => x !== ch), ch] : channels.filter((x) => x !== ch))}>
                     {name}
                   </CheckLabel>
-                  <NativeSelect aria-label={t('Provider') + ' · ' + name} disabled={!on} value={n(providers[ch])} onChange={(e) => set('providers', { ...providers, [ch]: Number(e.target.value) })}>
-                    <NativeSelectOption value={0}>{t('Default provider')}</NativeSelectOption>
+                  <SelectField aria-label={t('Provider') + ' · ' + name} disabled={!on} value={n(providers[ch])} onValueChange={(next) => set('providers', { ...providers, [ch]: Number(next) })}>
+                    <SelectOption value={0}>{t('Default provider')}</SelectOption>
                     {list.map((p) => (
-                      <NativeSelectOption key={p.id} value={p.id}>
+                      <SelectOption key={p.id} value={p.id}>
                         {p.name}
-                      </NativeSelectOption>
+                      </SelectOption>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                   {!list.length && ch !== 'email' ? <p className="flxfa-hint flxfa-hint--warn">{t('No active provider for this channel yet (Flux Certificates › Providers).')}</p> : null}
                 </div>
               );
@@ -581,11 +582,11 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
         <>
           <Row label={t('To')} htmlFor={'flxfa-to-' + a.id}>
             <div className="flxfa-stack">
-              <NativeSelect id={'flxfa-to-' + a.id} value={s(a.to) || 'admin'} onChange={(e) => set('to', e.target.value)}>
-                <NativeSelectOption value="admin">{t('Site administrator') + (data.adminEmail ? ' (' + data.adminEmail + ')' : '')}</NativeSelectOption>
-                <NativeSelectOption value="field">{t('E-mail from a form field')}</NativeSelectOption>
-                <NativeSelectOption value="custom">{t('Custom addresses')}</NativeSelectOption>
-              </NativeSelect>
+              <SelectField id={'flxfa-to-' + a.id} value={s(a.to) || 'admin'} onValueChange={(next) => set('to', next)}>
+                <SelectOption value="admin">{t('Site administrator') + (data.adminEmail ? ' (' + data.adminEmail + ')' : '')}</SelectOption>
+                <SelectOption value="field">{t('E-mail from a form field')}</SelectOption>
+                <SelectOption value="custom">{t('Custom addresses')}</SelectOption>
+              </SelectField>
               {a.to === 'field'
                 ? fieldPicker(
                     s(a.to_field),
@@ -720,42 +721,42 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
           </header>
           <div className="flxfa-node__body">
             <Row label={t('When')} hint={flow.trigger.type === 'payment_completed' ? t('Runs only after the payment gateway has confirmed the payment.') : undefined}>
-              <NativeSelect value={flow.trigger.type} onChange={(e) => edit((f) => void (f.trigger.type = e.target.value))}>
-                <NativeSelectOption value="form_submitted">{t('A form is submitted')}</NativeSelectOption>
-                <NativeSelectOption value="payment_completed">{t('A payment is completed')}</NativeSelectOption>
-              </NativeSelect>
+              <SelectField value={flow.trigger.type} onValueChange={(next) => edit((f) => void (f.trigger.type = next))}>
+                <SelectOption value="form_submitted">{t('A form is submitted')}</SelectOption>
+                <SelectOption value="payment_completed">{t('A payment is completed')}</SelectOption>
+              </SelectField>
             </Row>
             <Row label={t('Form')}>
-              <NativeSelect value={flow.trigger.form_id} onChange={(e) => changeForm(Number(e.target.value))}>
-                <NativeSelectOption value={0}>{t('Any form')}</NativeSelectOption>
+              <SelectField value={flow.trigger.form_id} onValueChange={(next) => changeForm(Number(next))}>
+                <SelectOption value={0}>{t('Any form')}</SelectOption>
                 {data.forms.map((x) => (
-                  <NativeSelectOption key={x.id} value={x.id}>
+                  <SelectOption key={x.id} value={x.id}>
                     {x.title + ' (#' + x.id + (x.type === 'payment' ? ' · ' + x.type : '') + ')'}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </Row>
             <div className="flxfa-conds">
               <div className="flxfa-conds__head">
                 <span className="flxfa-label">{t('Conditions')}</span>
                 {flow.conditions.length > 1 ? (
-                  <NativeSelect className="flxfa-input--sm" aria-label={t('Conditions')} value={flow.match} onChange={(e) => edit((f) => void (f.match = e.target.value))}>
-                    <NativeSelectOption value="all">{t('All conditions must match')}</NativeSelectOption>
-                    <NativeSelectOption value="any">{t('Any condition may match')}</NativeSelectOption>
-                  </NativeSelect>
+                  <SelectField className="flxfa-input--sm" aria-label={t('Conditions')} value={flow.match} onValueChange={(next) => edit((f) => void (f.match = next))}>
+                    <SelectOption value="all">{t('All conditions must match')}</SelectOption>
+                    <SelectOption value="any">{t('Any condition may match')}</SelectOption>
+                  </SelectField>
                 ) : null}
               </div>
               {!flow.conditions.length ? <p className="flxfa-hint">{t('No conditions: runs for every submission.')}</p> : null}
               {flow.conditions.map((c, ci) => (
                 <div key={ci} className="flxfa-cond">
                   {fieldPicker(c.field, (v) => edit((f) => void (f.conditions[ci] && (f.conditions[ci].field = v))), undefined, t('Field'))}
-                  <NativeSelect aria-label={t('Conditions')} value={c.op} onChange={(e) => edit((f) => void (f.conditions[ci] && (f.conditions[ci].op = e.target.value)))}>
+                  <SelectField aria-label={t('Conditions')} value={c.op} onValueChange={(next) => edit((f) => void (f.conditions[ci] && (f.conditions[ci].op = next)))}>
                     {OPS.map((o) => (
-                      <NativeSelectOption key={o} value={o}>
+                      <SelectOption key={o} value={o}>
                         {opLabel(o, t)}
-                      </NativeSelectOption>
+                      </SelectOption>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                   <Input
                     type="text"
                     aria-label={t('Value')}
@@ -897,7 +898,7 @@ let rowSeq = 0;
 function Row({ label, hint, htmlFor, children }: { label: string; hint?: string | undefined; htmlFor?: string; children: ReactNode }) {
   const [auto] = useState(() => 'flxfa-c-' + ++rowSeq);
   const id = htmlFor ?? auto;
-  const child = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === NativeSelect || children.type === Textarea) && !children.props.id ? cloneElement(children, { id }) : children;
+  const child = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === SelectField || children.type === Textarea) && !children.props.id ? cloneElement(children, { id }) : children;
   return (
     <div className="flxfa-row">
       <Label className="flxfa-label" htmlFor={id}>

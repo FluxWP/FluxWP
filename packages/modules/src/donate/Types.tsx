@@ -8,7 +8,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateDashboard, FlxDonateTypes, FlxDonationTypeMove, FlxDonationTypeSamples, FlxDonationTypeSetStatus } from '@fluxwp/graphql/operations';
 import type { FlxDonateTypesQuery, FlxDonationTypeStatus } from '@fluxwp/graphql/types';
 import { Check, Loading, Screen } from '@fluxwp/ui';
-import { Badge, Button, Card, CardDescription, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, CardDescription, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -299,13 +299,13 @@ function Samples({ samples, onDone, onFail }: { samples: { value: string; label:
         <Label className="screen-reader-text" htmlFor="flxdn-sample">
           {t('Sample set')}
         </Label>
-        <NativeSelect id="flxdn-sample" value={key} onChange={(e) => setKey(e.target.value)}>
+        <SelectField id="flxdn-sample" value={key} onValueChange={setKey}>
           {samples.map((s) => (
-            <NativeSelectOption key={s.value} value={s.value}>
+            <SelectOption key={s.value} value={s.value}>
               {s.label}
-            </NativeSelectOption>
+            </SelectOption>
           ))}
-        </NativeSelect>
+        </SelectField>
         <Button variant="outline" type="submit" disabled={load.isPending}>
           <Ico name="plus" />
           {t('Load')}

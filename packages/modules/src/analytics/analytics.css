@@ -153,7 +153,7 @@ body.flx-dark .flxan {
 .flxan-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .flxan.flx-reui .flxan-kpis .flxan-card { min-height: 88px; padding: 12px 14px; }
 .flxan-kpis .flxan-card__value { font-size: 24px; }
-.flxan .flxan-tools select.on { border-color: var(--flxan-accent); background: var(--flxan-accent-soft); }
+.flxan .flxan-tools [data-slot=select-trigger].on { border-color: var(--flxan-accent); background: var(--flxan-accent-soft); }
 .flxan .flxan-btn--primary { background: var(--flxan-accent); border-color: var(--flxan-accent); color: var(--flxan-on-accent, #fff); }
 .flxan .flxan-btn--primary:hover { color: var(--flxan-on-accent, #fff); filter: brightness(1.08); }
 .flxan-muted { color: var(--flxan-muted); font-size: 12px; }
@@ -322,11 +322,11 @@ html.flxa-dark .flxan-kpi__ico, body.flx-dark .flxan-kpi__ico { background: colo
 .flxan.flx-reui .flxan-jgoal { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; margin-left: auto; }
 .flxan-jgoal__ico { color: #1f8a5b; font-size: 16px; }
 .flxan .flxan-jgoal select { min-height: 32px; border: 1px solid var(--flxan-line); border-radius: 8px; background-color: var(--flxan-card); color: var(--flxan-text); max-width: 240px; }
-.flxan .flxan-jgoal.on select { border-color: var(--flxan-accent); background: var(--flxan-accent-soft); }
+.flxan .flxan-jgoal.on [data-slot=select-trigger] { border-color: var(--flxan-accent); background: var(--flxan-accent-soft); }
 .flxan-jctl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
 .flxan.flx-reui .flxan-jfield { display: flex; align-items: stretch; flex-direction: column; gap: 3px; font-size: 11px; color: var(--flxan-muted); }
 .flxan .flxan-jfield .flxan-in { flex: 0 0 auto; width: 170px; min-height: 32px; }
-.flxan .flxan-jfield select.flxan-in { width: auto; }
+.flxan .flxan-jfield [data-slot=select-trigger].flxan-in { width: auto; }
 .flxan-stepper { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--flxan-line); border-radius: 8px; overflow: hidden; background: var(--flxan-card); }
 .flxan .flxan-stepper .flxan-btn { border: 0; border-radius: 0; min-height: 30px; padding: 0 10px; font-size: 15px; }
 .flxan-stepper b { min-width: 26px; text-align: center; color: var(--flxan-text); font-size: 13px; }
@@ -505,7 +505,6 @@ html.flxa-dark .flxan-kpi__ico, body.flx-dark .flxan-kpi__ico { background: colo
 
 /* Report filters stay below the heading. */
 .flxan .flxan-tools--bar{margin:0 0 16px}
-.flxan.flx-reui select.cn-native-select { background-image: none; padding-inline-end: 32px; }
 /* Segmented filters inside cards. */
 .flxan .flx-tabs.flx-tabs--sm{display:inline-flex;gap:0;padding:3px;margin:0;background:var(--flux-surface2);border-radius:7px}
 .flxan .flx-tabs.flx-tabs--sm>.flx-tab{padding:4px 10px;border:0;border-radius:5px;font-size:12px;color:var(--flxan-muted,var(--flux-text-muted))}
@@ -529,8 +528,8 @@ html.flxa-dark .flxan-kpi__ico, body.flx-dark .flxan-kpi__ico { background: colo
 .flxan.flx-reui .form-table .cn-table-head { color: inherit; }
 .flxan.flx-reui .form-table .cn-table-row:hover { background: transparent; }
 .flxan.flx-reui .flxan-live { overflow: auto; }
-.flxan.flx-reui .cn-native-select-wrapper { min-width: 0; vertical-align: middle; }
-.flxan.flx-reui .flxan-fval .cn-native-select-wrapper { width: 100%; }
+.flxan.flx-reui [data-slot=select-trigger] { min-width: 0; vertical-align: middle; }
+.flxan.flx-reui .flxan-fval [data-slot=select-trigger] { width: 100%; }
 .flxan.flx-reui .flxan-filterbar .flxan-search { width: auto; max-width: 100%; }
 .flxan.flx-reui .cn-input.small-text { width: 80px; }
 .flxan.flx-reui .cn-label { line-height: 1.4; }
@@ -550,8 +549,8 @@ html.flxa-dark .flxan-kpi__ico, body.flx-dark .flxan-kpi__ico { background: colo
 
 @media (max-width: 782px) {
 
-	.flxan.flx-reui :is(.flxan-tools, .flxan-jgoal, .tm-filter) .cn-native-select-wrapper { flex: 1 1 auto; }
-	.flxan.flx-reui .flxan-jgoal .cn-native-select-wrapper { flex-basis: 0; }
+	.flxan.flx-reui :is(.flxan-tools, .flxan-jgoal, .tm-filter) [data-slot=select-trigger] { flex: 1 1 auto; }
+	.flxan.flx-reui .flxan-jgoal [data-slot=select-trigger] { flex-basis: 0; }
 	.flxan.flx-reui .flxan-seg .cn-button { padding: 4px 6px; min-width: 0; white-space: normal; height: auto; }
 
 	.flxan.flx-reui .flxan-fcard__name { width: 120px; }

@@ -227,8 +227,12 @@ async function crmTabs(page) {
   await check('contacts', '#/contacts/new');
   await page.goForward();
   await check('contacts');
+  const strip = page.locator('.flxcrm-app .flx-sections__bar');
+  const top = () => strip.evaluate(el => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  const contactsTop = await top();
   await tab('segments').click();
   await check('segments');
+  assert.equal(await top(), contactsTop, 'Section descriptions must not move the tab strip');
   assert(await tab('segments').evaluate((node) => node === document.activeElement), 'Tab focus was stolen');
   await menu(page, 'flx-crm-contacts').click();
   await check('contacts');
@@ -244,6 +248,41 @@ async function crmTabs(page) {
   await check('contacts', '#/contacts?role=donor');
   await page.goBack();
   await check('segments');
+}
+
+async function crmTable(page) {
+  page.on('pageerror', (error) => exceptions.push(error.message));
+  await page.goto(`${site.origin}/wp-admin/admin.php?page=flx-crm-contacts`, { waitUntil: 'domcontentloaded' });
+  const tools = page.locator('.flxcrm-app .flx-data__tools');
+  const toggle = tools.locator('.flx-filters__toggle');
+  const panel = tools.locator('.flx-filters__panel');
+  const view = tools.locator('.flx-data__view');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  const position = el => el.evaluate(node => {
+    const { x, y } = node.getBoundingClientRect();
+    return [Math.round(x), Math.round(y + scrollY)];
+  });
+  const initial = await position(view);
+  assert.equal((await position(toggle))[1], initial[1]);
+  assert.equal(await view.locator('.flx-data__tool-label').isVisible(), false);
+  assert(await tools.locator('input[type=search]').evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart) >= 34));
+  await toggle.tap();
+  await panel.waitFor();
+  assert.deepEqual(await position(view), initial);
+  assert.equal(await panel.getByRole('combobox').count(), 4);
+  // Exercise scroll locking at the bottom of a long wp-admin page even on an empty test site.
+  await panel.evaluate(el => { el.style.marginBlockStart = '120vh'; });
+  const trigger = panel.getByRole('combobox').first();
+  await trigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const before = await page.evaluate(() => window.scrollY);
+  assert(before > 0);
+  await trigger.tap();
+  await page.getByRole('listbox').waitFor();
+  assert.equal(await page.evaluate(() => window.scrollY), before, 'Opening a ReUI menu reset the page scroll');
+  await page.keyboard.press('Escape');
+  await page.getByRole('listbox').waitFor({ state: 'hidden' });
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
 }
 
 async function chatRail(page) {
@@ -297,8 +336,8 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [desktop, sharedAssets, crmTabs, mobile, chatRail]) {
-    const touch = check === mobile;
+  for (const check of [desktop, sharedAssets, crmTabs, crmTable, mobile, chatRail]) {
+    const touch = check === mobile || check === crmTable;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
     page.setDefaultTimeout(12_000);

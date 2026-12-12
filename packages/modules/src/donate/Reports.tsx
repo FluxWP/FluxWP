@@ -6,7 +6,7 @@ import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateReport, FlxDonateReportSource, FlxDonationReportDelete, FlxDonationReportSave } from '@fluxwp/graphql/operations';
 import { DatePicker, Loading, Modal, Screen } from '@fluxwp/ui';
-import { Button, Card, CardHeader, CardTitle, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
+import { Button, Card, CardHeader, CardTitle, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -105,13 +105,13 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
         </nav>
         <form className="flxdn-filters" onSubmit={show}>
           <Label>
-            <NativeSelect value={period} onChange={(e) => setPeriod(e.target.value)} aria-label={t('Period')}>
+            <SelectField value={period} onValueChange={setPeriod} aria-label={t('Period')}>
               {r.periods.map((p) => (
-                <NativeSelectOption key={p.value} value={p.value}>
+                <SelectOption key={p.value} value={p.value}>
                   {p.label}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Label>
           <Label>
             {t('From')}{' '}

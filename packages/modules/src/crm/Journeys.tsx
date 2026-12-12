@@ -1,5 +1,5 @@
 // CRM › Journeys: automatic contact flows (templates, list, editor).
-import { Alert, Badge, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Card as ReCard, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -238,24 +238,24 @@ function Editor({ id, data, go }: { id: string; data: FlxCrmJourneysQuery; go: (
           <div className="flxcrm-jrow">
             <Label className="flxcrm-jf">
               <span>{t('Starts when a contact')}</span>
-              <NativeSelect value={tt} onChange={(e) => onTrigger(e.currentTarget.value)}>
+              <SelectField value={tt} onValueChange={onTrigger}>
                 {cfg.triggers.map((x) => (
-                  <NativeSelectOption key={x.key} value={x.key}>
+                  <SelectOption key={x.key} value={x.key}>
                     {x.label}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </Label>
             {values.length > 0 && (
               <Label className="flxcrm-jf">
                 <span>{t('Which')}</span>
-                <NativeSelect value={tv} onChange={(e) => setTv(e.currentTarget.value)}>
+                <SelectField value={tv} onValueChange={setTv}>
                   {values.map((x) => (
-                    <NativeSelectOption key={x.value} value={x.value}>
+                    <SelectOption key={x.value} value={x.value}>
                       {x.label}
-                    </NativeSelectOption>
+                    </SelectOption>
                   ))}
-                </NativeSelect>
+                </SelectField>
               </Label>
             )}
           </div>
@@ -269,13 +269,13 @@ function Editor({ id, data, go }: { id: string; data: FlxCrmJourneysQuery; go: (
                 <div className="flxcrm-jrow">
                   <Label className="flxcrm-jf">
                     <span>{t('Step')}</span>
-                    <NativeSelect value={s.type} onChange={(e) => setStep(i, { type: e.currentTarget.value })}>
+                    <SelectField value={s.type} onValueChange={(next) => setStep(i, { type: next })}>
                       {cfg.stepTypes.map((x) => (
-                        <NativeSelectOption key={x.key} value={x.key}>
+                        <SelectOption key={x.key} value={x.key}>
                           {x.label}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                   </Label>
                   {s.type === 'wait' && (
                     <>
@@ -299,13 +299,13 @@ function Editor({ id, data, go }: { id: string; data: FlxCrmJourneysQuery; go: (
                     <>
                       <Label className="flxcrm-jf">
                         <span>{t('Condition')}</span>
-                        <NativeSelect value={s.condition} onChange={(e) => setStep(i, { condition: e.currentTarget.value })}>
+                        <SelectField value={s.condition} onValueChange={(next) => setStep(i, { condition: next })}>
                           {cfg.conditions.map((x) => (
-                            <NativeSelectOption key={x.key} value={x.key}>
+                            <SelectOption key={x.key} value={x.key}>
                               {x.label}
-                            </NativeSelectOption>
+                            </SelectOption>
                           ))}
-                        </NativeSelect>
+                        </SelectField>
                       </Label>
                       <Label className="flxcrm-jf">
                         <span>{t('Value (value group key or tag)')}</span>
@@ -344,14 +344,14 @@ function Editor({ id, data, go }: { id: string; data: FlxCrmJourneysQuery; go: (
           <div className="flxcrm-jrow">
             <Label className="flxcrm-jf">
               <span>{t('Goal: leave the journey when')}</span>
-              <NativeSelect value={o.goal} onChange={(e) => setO({ ...o, goal: e.currentTarget.value })}>
-                <NativeSelectOption value="">{t('No goal (run all steps)')}</NativeSelectOption>
+              <SelectField value={o.goal} onValueChange={(next) => setO({ ...o, goal: next })}>
+                <SelectOption value="">{t('No goal (run all steps)')}</SelectOption>
                 {cfg.goals.map((x) => (
-                  <NativeSelectOption key={x.key} value={x.key}>
+                  <SelectOption key={x.key} value={x.key}>
                     {x.label}
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </Label>
             <Label className="flxcrm-jf">
               <span>{t('Can enter again after (days, 0 = never)')}</span>

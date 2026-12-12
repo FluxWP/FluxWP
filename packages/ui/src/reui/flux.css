@@ -20,21 +20,47 @@
   --radius-xl: var(--flux-radius-lg, 14px);
 }
 .flx-reui :where([data-slot]) { box-sizing: border-box; border-color: var(--flux-border, #e4e4e7); }
-.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-button) {
+.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-select-trigger,.cn-button) {
   font-family: var(--flux-font-family, inherit); box-sizing: border-box; box-shadow: none;
   margin: 0; border-style: solid; line-height: 1.35;
 }
-.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select) {
+.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-select-trigger) {
   background-color: var(--flux-surface, #fff); color: var(--flux-text, #18181b);
   min-height: 36px; border-color: var(--flux-border, #d4d4d8);
 }
 .flx-reui .cn-native-select-wrapper { display: inline-flex; max-width: 100%; }
 .flx-reui select.cn-native-select { background-image: none; max-width: none; padding-inline-end: 32px; }
+.flx-reui .cn-select-trigger {
+  max-width: 100%; min-width: 0; cursor: pointer; text-align: start; font-weight: 400;
+}
+.flx-reui .cn-select-trigger[data-size="sm"] { min-height: 30px; }
+.flx-reui .cn-select-trigger > [data-slot="select-value"] {
+  display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.flx-reui .cn-select-trigger[data-icon-only] { justify-content: center; padding-inline: 0; width: 36px; }
+.flx-reui .cn-select-trigger[data-icon-only] > [data-slot="select-value"] { display: none; }
+/* Radix adds a form control alongside the trigger for validation, autofill and submission. */
+.flx-reui .cn-select-trigger + select[aria-hidden="true"] { min-height: 0; min-width: 0; }
+.flx-reui :is(.cn-select-content,.cn-dropdown-menu-content) {
+  z-index: 100102; max-width: calc(100vw - 16px); overscroll-behavior: contain;
+  font-family: var(--flux-font-family, inherit); text-align: start; font-weight: 400;
+}
+.flx-reui .cn-select-content {
+  max-height: min(360px, var(--radix-select-content-available-height, 80dvh));
+  max-width: min(calc(100vw - 16px), max(24rem, var(--radix-select-trigger-width, 0px)));
+}
+.flx-reui .cn-select-viewport { padding: 4px; }
+.flx-reui :is(.cn-select-item,.cn-dropdown-menu-item) {
+  min-height: 32px; cursor: pointer; white-space: normal; overflow-wrap: anywhere;
+}
+.flx-reui :is(.cn-select-item,.cn-dropdown-menu-item)[data-disabled] { cursor: not-allowed; }
+.flx-reui .cn-select-item { padding-inline: 8px 32px; }
+.flx-reui .cn-select-item-indicator { right: auto; inset-inline-end: 8px; }
 .flx-reui .cn-button { cursor: pointer; font-weight: 600; text-decoration: none; }
 .flx-reui .cn-button:disabled { cursor: not-allowed; }
 .flx-reui :is(.cn-button-variant-ghost,.cn-button-variant-link):not(:hover) { background-color: transparent; }
 .flx-reui :is(.cn-button-variant-outline,.cn-button-variant-ghost) { color: var(--flux-text, #18181b); }
-.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-button):focus-visible {
+.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-select-trigger,.cn-button):focus-visible {
   outline: 2px solid var(--flux-primary, #4338ca); outline-offset: 2px;
 }
 .flx-reui .cn-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -70,8 +96,9 @@
 .flx-reui .cn-sheet-content[data-side="right"][data-state] { --flxru-duration: .21s; }
 .flx-reui .cn-sheet-content[data-side="right"][data-state="closed"] { --flxru-duration: .15s; }
 @media (max-width: 640px) {
+  .flx-reui :is(.cn-select-item,.cn-dropdown-menu-item) { min-height: 40px; }
   .flx-reui :is(.cn-input,.cn-native-select,.cn-textarea) { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flx-reui :is(.cn-sheet-content,.cn-dialog-content,.cn-sheet-overlay,.cn-dialog-overlay) { animation: none !important; transition: none !important; }
+  .flx-reui :is(.cn-sheet-content,.cn-dialog-content,.cn-sheet-overlay,.cn-dialog-overlay,.cn-select-content,.cn-dropdown-menu-content) { animation: none !important; transition: none !important; }
 }

@@ -1,5 +1,5 @@
 import { cloneElement, createContext, isValidElement, useContext, useId, useState, type ReactNode } from 'react';
-import { Alert, AlertDescription, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, NativeSelect, Textarea } from '@fluxwp/ui/reui';
+import { Alert, AlertDescription, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, SelectField, Textarea } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
 
 export type Page = 'dashboard' | 'forms' | 'responses' | 'settings' | 'create' | 'payments' | 'automations' | 'system' | 'addons';
@@ -72,7 +72,7 @@ export function typeLabel(type: string, t: Translate): string {
 /** A labelled form row. */
 export function Field({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   const id = useId();
-  const control = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === Textarea || children.type === NativeSelect);
+  const control = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === Textarea || children.type === SelectField);
   return (
     <div className="flxfrm-field">
       {control ? <Label className="flxfrm-field__label" htmlFor={id}>{label}</Label> : <span className="flxfrm-field__label">{label}</span>}

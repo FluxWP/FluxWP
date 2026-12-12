@@ -3,6 +3,7 @@ import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SectionStyleContext, SectionTabs, type SectionStyle } from './SectionTabs';
+import { Screen } from './Screen';
 
 let host: HTMLElement;
 let root: Root;
@@ -18,6 +19,27 @@ afterEach(async () => {
 });
 
 const items = [{ id: 'people', label: 'People' }, { id: 'private', label: 'Private', hidden: true }, { id: 'events', label: 'Events' }];
+it('keeps the heading and action slot mounted while the complete description follows the active panel', async () => {
+  const render = (current: string, subtitle: string) => (
+    <Screen title={current} subtitle={subtitle} notice={<div role="status">Saved</div>} actions={<div id="slot" />}
+      sections={{ label: 'CRM', items, current, onChange: vi.fn() }} />
+  );
+  await act(async () => root.render(render('people', 'People summary')));
+  const header = host.querySelector('header');
+  const slot = host.querySelector('#slot');
+  const strip = host.querySelector('[role=tablist]');
+  const long = 'Events with details '.repeat(40);
+  await act(async () => root.render(render('events', long)));
+  expect(host.querySelector('header')).toBe(header);
+  expect(host.querySelector('#slot')).toBe(slot);
+  expect(host.querySelector('[role=tablist]')).toBe(strip);
+  expect(header?.textContent).toBe('events');
+  const active = host.querySelector('[role=tabpanel]:not([hidden])');
+  expect(active?.querySelector('p')?.textContent).toBe(long);
+  expect(active?.querySelector('[role=status]')?.textContent).toBe('Saved');
+  expect(host.textContent).not.toContain('People summary');
+});
+
 it('preserves the selected panel, local form state and accessible references across styles', async () => {
   function Preview({ style }: { style: SectionStyle }) {
     const [current, setCurrent] = useState('people');

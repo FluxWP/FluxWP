@@ -1,5 +1,5 @@
 // CRM › Settings: sync, sources, roles, scoring, AI & MCP, recent AI changes.
-import { Alert, Badge, Button, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Alert, Badge, Button, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -188,14 +188,14 @@ export function Settings() {
                   </TableCell>
                   <TableCell data-label={t('Role')}>
                     {x.hasRole ? (
-                      <NativeSelect aria-label={x.label + ' · ' + t('Role')} value={d.sources[x.key]?.role ?? ''} onChange={(e) => set({ sources: { ...d.sources, [x.key]: { enabled: d.sources[x.key]?.enabled ?? false, role: e.currentTarget.value } } })}>
-                        <NativeSelectOption value="">{t('— no role —')}</NativeSelectOption>
+                      <SelectField aria-label={x.label + ' · ' + t('Role')} value={d.sources[x.key]?.role ?? ''} onValueChange={(next) => set({ sources: { ...d.sources, [x.key]: { enabled: d.sources[x.key]?.enabled ?? false, role: next } } })}>
+                        <SelectOption value="">{t('— no role —')}</SelectOption>
                         {s.roles.map((r) => (
-                          <NativeSelectOption key={r.key} value={r.key}>
+                          <SelectOption key={r.key} value={r.key}>
                             {r.label}
-                          </NativeSelectOption>
+                          </SelectOption>
                         ))}
-                      </NativeSelect>
+                      </SelectField>
                     ) : (
                       <span className="flxcrm-muted">—</span>
                     )}

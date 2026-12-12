@@ -5,7 +5,7 @@
  */
 import { cloneElement, isValidElement, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { Button } from './reui/button';
-import { NativeSelect, NativeSelectOption } from './reui/native-select';
+import { SelectField, SelectOption } from './reui/select-field';
 
 const STR = {
   en: { filters: 'Filters', clear: 'Clear', pages: 'Pagination', prev: 'Previous page', next: 'Next page', per: 'Per page', range: '%1$s–%2$s of %3$s' },
@@ -219,10 +219,11 @@ export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_
         <form className="flxa-pages__per flx-reui" onSubmit={(e) => e.preventDefault()}>
           <label>
             <span>{s.per}</span>
-            <NativeSelect
+            <SelectField
+              aria-label={s.per}
               value={per}
-              onChange={(e) => {
-                const v = +e.target.value;
+              onValueChange={(value) => {
+                const v = Number(value);
                 if (id) {
                   try {
                     localStorage.setItem('flxa-per-' + id, String(v));
@@ -234,11 +235,11 @@ export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_
               }}
             >
               {opts.map((o) => (
-                <NativeSelectOption key={o} value={o}>
+                <SelectOption key={o} value={o}>
                   {nf.format(o)}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </label>
         </form>
       ) : null}
