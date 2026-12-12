@@ -33,6 +33,7 @@
 	tab.addEventListener('click', function (e) { e.stopPropagation(); set(menu.hidden); if (!menu.hidden) menu.querySelector('a').focus(); });
 	d.addEventListener('click', function (e) { if (!wrap.contains(e.target)) set(false); });
 	d.addEventListener('keydown', function (e) {
+		if (wrap.hidden) return;
 		if (e.key === 'Escape') set(false);
 		if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
 			var a = B.apps[+e.key - 1];
@@ -41,5 +42,12 @@
 	});
 	wrap.appendChild(tab);
 	wrap.appendChild(menu);
+	if (B.inlineChat) {
+		wrap.hidden = !d.body.classList.contains('flxc-page');
+		d.addEventListener('flx-screens:navigate', function (e) {
+			set(false);
+			wrap.hidden = e.detail.page !== 'flx-chat';
+		});
+	}
 	d.body.appendChild(wrap);
 })();

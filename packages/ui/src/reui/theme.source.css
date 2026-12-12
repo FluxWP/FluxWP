@@ -1,0 +1,30 @@
+/* FluxWP light and dark tokens are supplied by the owning React screen. */
+@theme inline {
+  --color-foreground: var(--flux-text, #18181b);
+  --color-background: var(--flux-surface, white);
+  --color-popover: var(--flux-surface, white);
+  --color-popover-foreground: var(--flux-text, #18181b);
+  --color-card: var(--flux-surface, white);
+  --color-card-foreground: var(--flux-text, #18181b);
+  --color-border: var(--flux-border, #e4e4e7);
+  --color-input: var(--flux-border, #d4d4d8);
+  --color-muted: var(--flux-surface2, #f4f4f5);
+  --color-muted-foreground: var(--flux-text-muted, #52525b);
+  --color-primary: var(--flux-primary, #4338ca);
+  --color-primary-foreground: var(--flux-primary-contrast, white);
+  --color-ring: var(--flux-primary, #4338ca);
+  --color-secondary: var(--flux-surface3, #efeff0);
+  --color-secondary-foreground: var(--flux-text, #18181b);
+  --color-destructive: var(--flux-danger, #b42318);
+  --color-destructive-foreground: var(--flux-danger, #b42318);
+  --color-info: var(--flux-info, #1d5fa8);
+  --color-info-foreground: var(--flux-info, #1d5fa8);
+  --color-warning: var(--flux-warning, #a04a06);
+  --color-warning-foreground: var(--flux-warning, #a04a06);
+  --color-success: var(--flux-success, #1f7a4d);
+  --color-success-foreground: var(--flux-success, #1f7a4d);
+  --color-focus: var(--flux-primary, #4338ca);
+  --color-focus-foreground: var(--flux-primary-contrast, white);
+  --color-invert: var(--flux-text, #18181b);
+  --color-invert-foreground: var(--flux-surface, white);
+}

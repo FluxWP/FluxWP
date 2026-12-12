@@ -114,14 +114,20 @@
 	function drawerOpen() { return !!dWrap && dWrap.classList.contains('wp-responsive-open'); }
 	/* Telefon yatay: dar menü sağda (bkz. admin.css "Telefon yatay"); açılır kartlar ve ipuçları sola açılır. */
 	function railRight() { var aw = d.getElementById('adminmenuwrap'); return !!aw && aw.getBoundingClientRect().left > window.innerWidth / 2; }
-	function setDrawer(on) {
+	function paintDrawer(on) {
 		if (!dWrap) return;
 		dWrap.classList.toggle('wp-responsive-open', on);
 		html.classList.toggle('flxa-drawer-on', on);
-		var tg = $('#wp-admin-bar-menu-toggle .ab-item');
-		if (tg) tg.setAttribute('aria-expanded', on ? 'true' : 'false');
+		$$('#wp-admin-bar-menu-toggle .ab-item, [data-flxa-drawer]').forEach(function (tg) {
+			tg.setAttribute('aria-expanded', on ? 'true' : 'false');
+			tg.setAttribute('aria-controls', 'adminmenu');
+		});
 		var mw = d.getElementById('adminmenuwrap');
 		if (mw) mw.style.transform = '';
+	}
+	function setDrawer(on) {
+		if (sidebarHost && sidebarHost.controls) sidebarHost.controls.setOpenMobile(on);
+		else paintDrawer(on);
 	}
 	function toggleDrawer() { setDrawer(!drawerOpen()); }
 	window.addEventListener('click', function (e) {
@@ -130,7 +136,7 @@
 		if (t) { e.preventDefault(); e.stopImmediatePropagation(); toggleDrawer(); return; }
 		if (e.target.id === 'flxa-scrim') { e.preventDefault(); e.stopImmediatePropagation(); setDrawer(false); }
 	}, true);
-	d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawerOpen()) setDrawer(false); });
+	d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawerOpen() && !(sidebarHost && sidebarHost.controls)) setDrawer(false); });
 	/* Sola kaydırarak kapat */
 	(function () {
 		var mw = d.getElementById('adminmenuwrap');
@@ -170,7 +176,7 @@
 			e.preventDefault();
 			e.stopPropagation();
 			var open;
-			if (cur) {
+			if (li.classList.contains('wp-has-current-submenu')) {
 				open = !li.classList.toggle('flxa-sub-shut');
 				if (open) delete subShut[li.id]; else subShut[li.id] = 1;
 				store('flxa-subshut', subShut);
@@ -186,8 +192,37 @@
 	/* ───────── Mobil: menü öğesinin adına dokununca sayfaya git ─────────
 	   WordPress telefonda alt menüsü olan öğede ilk dokunuşu yutup alt menüyü açar; alt menüyü burada yalnız
 	   sağdaki ok (.flxa-subtoggle) açar, öğenin kendisi doğrudan sayfaya gider. */
-	d.addEventListener('flx-screens:navigate', function () {
+	d.addEventListener('flx-screens:navigate', function (event) {
 		if (drawerOpen() && window.innerWidth <= 782) setDrawer(false);
+		var page = event.detail && event.detail.page;
+		if (!page) return;
+		var top = $('#adminmenu > li.wp-has-current-submenu, #adminmenu > li.current');
+		var parent = slugOf(top);
+		$$('#flxa-bottom a.flxa-tab').forEach(function (a) {
+			var slug = new URL(a.href).searchParams.get('page');
+			var active = !!slug && (slug === page || slug === parent);
+			a.classList.toggle('is-current', active);
+			if (active) a.setAttribute('aria-current', 'page');
+			else a.removeAttribute('aria-current');
+		});
+		$$('#adminmenu > li.flxa-has-toggle').forEach(function (li) {
+			var active = li.classList.contains('wp-has-current-submenu');
+			li.classList.toggle('flxa-sub-shut', active && !!subShut[li.id]);
+			var open = active ? !subShut[li.id] : li.classList.contains('flxa-open');
+			li.querySelector('.flxa-subtoggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+		var chat = page === 'flx-chat', pref = B.chatRail, classes = d.body.classList;
+		if (!pref || chat === classes.contains('flxa-appmode')) return;
+		// A direct inbox entry starts with the PHP preferences. Subsequent visits
+		// remember any panel fold changes without writing them back as chat preferences.
+		if (chat) {
+			pref.folded = classes.contains('folded');
+			pref.auto = classes.contains('auto-fold');
+		}
+		classes.toggle('flxa-appmode', chat);
+		classes.toggle('folded', chat ? !html.classList.contains('flxa-app-open') : pref.folded);
+		classes.toggle('auto-fold', !chat && pref.auto);
+		window.dispatchEvent(new Event('resize'));
 	});
 	var amenu = d.getElementById('adminmenu');
 	if (amenu) {
@@ -213,10 +248,11 @@
 	   kart görünümüne geçer, onlara dokunulmaz). Sonradan çizilen tablolar için hafif bir gözlemci var. */
 	(function () {
 		var root = d.getElementById('wpbody-content');
-		if (!root || d.body.classList.contains('flxa-appmode')) return;
+		if (!root || (!B.chatRail && d.body.classList.contains('flxa-appmode'))) return;
 		var t = 0;
 		function scan() {
 			t = 0;
+			if (d.body.classList.contains('flxa-appmode')) return;
 			$$('table', root).forEach(function (tb) {
 				if (tb.closest('.flxa-tscroll, .wp-list-table, .form-table, .mce-container, .CodeMirror, [contenteditable]') || tb.classList.contains('wp-list-table') || tb.classList.contains('form-table')) return;
 				var p = tb.parentElement;
@@ -393,6 +429,7 @@
 	function openPal(e) {
 		if (e) e.preventDefault();
 		if (!B.palette) return;
+		if (drawerOpen() && sidebarHost.controls) setDrawer(false);
 		if (!pal) buildPal();
 		lastFocus = d.activeElement;
 		pal.hidden = false;
@@ -817,9 +854,7 @@
 	function isFolded() { return d.body.classList.contains('folded') || (d.body.classList.contains('auto-fold') && wide.matches && window.innerWidth <= 960); }
 
 	/* ───────── Daralt / genişlet ───────── */
-	d.addEventListener('click', function (e) {
-		if (!e.target.closest('[data-flxa-fold]')) return;
-		e.preventDefault();
+	function toggleFold() {
 		if (d.body.classList.contains('flxa-appmode')) {
 			// WhatsApp / Görevler: panelin genel daraltma ayarına dokunmadan yalnız bu ekranlar için hatırlanır.
 			var open = isFolded();
@@ -834,9 +869,23 @@
 		var b = d.getElementById('collapse-button');
 		if (b) b.click(); else d.body.classList.toggle('folded');
 		paintGroups();
+	}
+	// The wp-embed SidebarProvider attaches once. WordPress keeps the desktop preference,
+	// and pages without a compatible bundle keep the original drawer and fold controls.
+	var sidebarHost = B.sidebarHost = {
+		isOpen: function () { return !isFolded(); },
+		toggleFold: toggleFold, drawerOpen: drawerOpen, paintDrawer: paintDrawer,
+		controls: null
+	};
+	d.addEventListener('click', function (e) {
+		if (!e.target.closest('[data-flxa-fold]')) return;
+		e.preventDefault();
+		if (sidebarHost.controls) sidebarHost.controls.toggleSidebar();
+		else toggleFold();
 	});
 
 	function paintFoldButton() {
+		if (sidebarHost.controls) sidebarHost.controls.refresh();
 		var button = $('[data-flxa-fold]');
 		if (!button) return;
 		var folded = isFolded();
@@ -867,7 +916,7 @@
 
 	/* ───────── Genişlik: kenarı sürükle ───────── */
 	var wrap = d.getElementById('adminmenuwrap');
-	if (wrap && !d.body.classList.contains('flxa-appmode')) {
+	if (wrap && (B.chatRail || !d.body.classList.contains('flxa-appmode'))) {
 		var rz = el('div', { 'class': 'flxa-resizer', role: 'separator', 'aria-orientation': 'vertical', title: T.resize, 'aria-label': T.resize });
 		wrap.appendChild(rz);
 		var rzOn = false, rzW = 0, rzRaf = 0, rzEls = null;
@@ -1252,7 +1301,8 @@
 			b.addEventListener('click', function () { closeCtx(); it.run(); });
 			ctx.appendChild(el('li', {}, [b]));
 		});
-		d.body.appendChild(ctx);
+		// Keep the long-press menu inside the mobile sheet's focus scope.
+		(li.closest('.flxa-sidebar-sheet') || d.body).appendChild(ctx);
 		var r = ctx.getBoundingClientRect();
 		ctx.style.left = Math.min(x, window.innerWidth - r.width - 8) + 'px';
 		ctx.style.top = Math.min(y, window.innerHeight - r.height - 8) + 'px';

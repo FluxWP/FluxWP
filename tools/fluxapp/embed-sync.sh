@@ -56,6 +56,7 @@ fi
 mkdir -p "$dest"
 find "$dest" -maxdepth 1 -type f -name 'flux-*.js' -delete
 rm -f "$dest/chunks.json"
+cp "$root/packages/ui/src/reui/LICENSE.md" "$dest/ReUI-LICENSE.txt"
 
 if [ "$single" = 1 ]; then
 	cp "$dist/flux-modules.js" "$dist/flux-modules.css" "$dest/"

@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateTrack, FlxDonateTrackBoard, FlxDonateTrackItem, FlxDonationTrackFileSend } from '@fluxwp/graphql/operations';
 import { FilePreview, PhoneField, readPhone, confirmDialog } from '@fluxwp/ui';
+import { Button } from '@fluxwp/ui/reui';
 import { Ico, useDonate } from './shared';
 
 export type MediaFile = { att: number; key: string; url: string; downloadUrl: string; kind: string; name: string; meta?: string; sent?: string[] };
@@ -60,34 +61,31 @@ export function SendButtons({ itemId, file, myPhone, canSend, send, pending, sma
   const [bad, setBad] = useState('');
   const ph = useRef<HTMLDivElement>(null);
   if (!canSend) return null;
-  const cls = 'flxdn-btn' + (small ? ' flxdn-btn--sm' : ' flxdn-btn--sm');
   const doc = isDoc(file);
   const ask = async (text: string, to: To, phone = '') => {
     if (await confirmDialog(text)) send(itemId, file, to, phone);
   };
   return (
     <>
-      <button type="button" className={cls + ' flxdn-btn--primary'} disabled={pending} onClick={() => void ask(doc ? t('Send this PDF to the partner again?') : t('Send this file to its owner again?'), 'owner')}>
+      <Button size={small ? 'xs' : 'sm'} type="button" disabled={pending} onClick={() => void ask(doc ? t('Send this PDF to the partner again?') : t('Send this file to its owner again?'), 'owner')}>
         {doc ? t('Send to the partner again') : t('Send to the owner again')}
-      </button>
-      <button
+      </Button>
+      <Button variant="outline" size={small ? 'xs' : 'sm'}
         type="button"
-        className={cls}
         disabled={pending || !myPhone}
         title={myPhone ? undefined : t('Add your WhatsApp number to your profile first.')}
         onClick={() => void ask(t('Send this file to yourself (%s)?', myPhone), 'me')}
       >
         {t('Send to me')}
-      </button>
-      <button type="button" className={cls} disabled={pending} aria-expanded={typing} onClick={() => setTyping((v) => !v)}>
+      </Button>
+      <Button variant="outline" size={small ? 'xs' : 'sm'} type="button" disabled={pending} aria-expanded={typing} onClick={() => setTyping((v) => !v)}>
         {t('Send to a number…')}
-      </button>
+      </Button>
       {typing ? (
         <span className="flxdn-sendnum">
           <PhoneField ref={ph} label={t('Phone')} country={t('Country')} />
-          <button
+          <Button size={small ? 'xs' : 'sm'}
             type="button"
-            className={cls + ' flxdn-btn--primary'}
             disabled={pending}
             onClick={() => {
               const p = readPhone(ph.current);
@@ -97,7 +95,7 @@ export function SendButtons({ itemId, file, myPhone, canSend, send, pending, sma
             }}
           >
             {t('Send')}
-          </button>
+          </Button>
           {bad ? <span className="flxdn-sendnum__bad">{bad}</span> : null}
         </span>
       ) : null}
@@ -123,12 +121,12 @@ export function FileViewer({ itemId, file, canSend, myPhone, onClose }: { itemId
             </p>
           ) : null}
           <div className="flxdn-fp-row">
-            <a className="flxdn-btn flxdn-btn--sm" href={file.downloadUrl} download={file.name}>
-              <Ico name="download" size={14} /> {t('Download')}
-            </a>
-            <a className="flxdn-btn flxdn-btn--sm" href={file.url} target="_blank" rel="noopener noreferrer">
-              <Ico name="external" size={14} /> {t('Open in new page')}
-            </a>
+            <Button variant="outline" size="sm" asChild>
+              <a href={file.downloadUrl} download={file.name}><Ico name="download" size={14} /> {t('Download')}</a>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <a href={file.url} target="_blank" rel="noopener noreferrer"><Ico name="external" size={14} /> {t('Open in new page')}</a>
+            </Button>
           </div>
           <div className="flxdn-fp-row">
             <SendButtons itemId={itemId} file={file} myPhone={myPhone} canSend={canSend} send={s.send} pending={s.pending} small />

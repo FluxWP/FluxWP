@@ -7,6 +7,7 @@ import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateAdd, FlxDonationAdd, FlxDonationRequest } from '@fluxwp/graphql/operations';
 import type { FlxDonateAddQuery } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Screen } from '@fluxwp/ui';
+import { Button, Card, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { useBackButton, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -65,15 +66,15 @@ export function Phone({ id, k, value, label, placeholder, onType }: { id?: strin
   const { t } = useDonate();
   return (
     <div className="flx-ph" data-flx-phone="" data-flxdn-phone={k} data-placeholder={placeholder ? '' : undefined} onInput={(e) => onType?.((e.target as HTMLInputElement).value)}>
-      <button type="button" className="flx-ph__cc" aria-haspopup="listbox" aria-expanded="false" aria-label={t('Country')}>
+      <Button variant="ghost" size="sm" type="button" className="flx-ph__cc" aria-haspopup="listbox" aria-expanded="false" aria-label={t('Country')}>
         <span className="flx-ph__flag" aria-hidden="true" />
         <span className="flx-ph__dial" />
         <svg className="flx-ph__chev" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M3 4.5l3 3 3-3" />
         </svg>
-      </button>
+      </Button>
       <span className="flx-ph__box">
-        <input type="tel" className="flx-ph__num" id={id} defaultValue={value} inputMode="tel" autoComplete="tel-national" aria-label={label} placeholder={placeholder} maxLength={32} />
+        <Input type="tel" className="flx-ph__num" id={id} defaultValue={value} inputMode="tel" autoComplete="tel-national" aria-label={label} placeholder={placeholder} maxLength={32} />
         <span className="flx-ph__state" aria-hidden="true" />
       </span>
       <input type="hidden" className="flx-ph__val" defaultValue={value} />
@@ -95,13 +96,13 @@ function Stepper({ id, value, onChange }: { id: string; value: number; onChange:
   const set = (n: number) => onChange(Math.min(1000, Math.max(1, n || 1)));
   return (
     <div className="flxdn-stepper">
-      <button type="button" className="flxdn-stepper__btn" data-flxb-step="-1" aria-label={t('Decrease')} onClick={() => set(value - 1)}>
+      <Button variant="ghost" size="icon" type="button" className="flxdn-stepper__btn" data-flxb-step="-1" aria-label={t('Decrease')} onClick={() => set(value - 1)}>
         −
-      </button>
-      <input type="number" id={id} min={1} max={1000} step={1} value={value} inputMode="numeric" onChange={(e) => set(parseInt(e.target.value, 10))} />
-      <button type="button" className="flxdn-stepper__btn" data-flxb-step="1" aria-label={t('Increase')} onClick={() => set(value + 1)}>
+      </Button>
+      <Input type="number" id={id} min={1} max={1000} step={1} value={value} inputMode="numeric" onChange={(e) => set(parseInt(e.target.value, 10))} />
+      <Button variant="ghost" size="icon" type="button" className="flxdn-stepper__btn" data-flxb-step="1" aria-label={t('Increase')} onClick={() => set(value + 1)}>
         +
-      </button>
+      </Button>
     </div>
   );
 }
@@ -110,10 +111,10 @@ function Seg({ name, value, opts, onChange }: { name: string; value: string; opt
   return (
     <div className="flxdn-seg flxdn-seg--radio" role="radiogroup">
       {opts.map((o) => (
-        <label key={o.value}>
+        <Label key={o.value}>
           <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
           <span>{o.label}</span>
-        </label>
+        </Label>
       ))}
     </div>
   );
@@ -250,29 +251,29 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
       <form ref={root} className="flxdn-form flxdn-add2" onSubmit={submit}>
         <div className="flxdn-add2__grid">
           <div className="flxdn-add2__main">
-            <section className="flxdn-card">
+            <Card className="flxdn-card">
               <div className="flxdn-add2__head">
-                <h2 className="flxdn-card__title">{t('Donation')}</h2>
+                <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donation')}</CardTitle>
               </div>
               <div className="flxdn-add2__gift">
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-a-pick">{t('Donation type')}</label>
-                  <select id="flxdn-a-pick" value={pick} onChange={(e) => setPick(e.target.value)}>
+                  <Label htmlFor="flxdn-a-pick">{t('Donation type')}</Label>
+                  <NativeSelect id="flxdn-a-pick" value={pick} onChange={(e) => setPick(e.target.value)}>
                     {picks.map((p) => (
-                      <option key={p.value} value={p.value}>
+                      <NativeSelectOption key={p.value} value={p.value}>
                         {p.label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                   {!free ? (
-                    <button type="button" className="flxdn-linkbtn flxdn-add2__more" onClick={togglePrice} aria-expanded={priceOpen}>
+                    <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-add2__more" onClick={togglePrice} aria-expanded={priceOpen}>
                       {t('Different unit price')}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
                 {!free ? (
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-a-qty">{t('Quantity')}</label>
+                    <Label htmlFor="flxdn-a-qty">{t('Quantity')}</Label>
                     <Stepper id="flxdn-a-qty" value={qty} onChange={setQty} />
                   </div>
                 ) : null}
@@ -280,37 +281,37 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
               {!free && priceOpen ? (
                 <div className="flxdn-add2__price">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-a-unit">{t('Unit price')}</label>
-                    <input type="number" id="flxdn-a-unit" min={0} step="0.01" value={unitIn} placeholder={o ? String(o.price) : undefined} onChange={(e) => setUnitIn(e.target.value)} autoFocus />
+                    <Label htmlFor="flxdn-a-unit">{t('Unit price')}</Label>
+                    <Input type="number" id="flxdn-a-unit" min={0} step="0.01" value={unitIn} placeholder={o ? String(o.price) : undefined} onChange={(e) => setUnitIn(e.target.value)} autoFocus />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-a-reason">{t('Reason for a different price')}</label>
-                    <input type="text" id="flxdn-a-reason" maxLength={190} value={reason} onChange={(e) => setReason(e.target.value)} />
+                    <Label htmlFor="flxdn-a-reason">{t('Reason for a different price')}</Label>
+                    <Input type="text" id="flxdn-a-reason" maxLength={190} value={reason} onChange={(e) => setReason(e.target.value)} />
                   </div>
                 </div>
               ) : null}
               {free ? (
                 <div className="flxdn-add2__price">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-a-amount">{t('Amount')}</label>
-                    <input type="number" id="flxdn-a-amount" min={0} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                    <Label htmlFor="flxdn-a-amount">{t('Amount')}</Label>
+                    <Input type="number" id="flxdn-a-amount" min={0} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-a-cur">{t('Currency')}</label>
-                    <select id="flxdn-a-cur" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                    <Label htmlFor="flxdn-a-cur">{t('Currency')}</Label>
+                    <NativeSelect id="flxdn-a-cur" value={currency} onChange={(e) => setCurrency(e.target.value)}>
                       {f.currencies.map((c) => (
-                        <option key={c.value} value={c.value}>
+                        <NativeSelectOption key={c.value} value={c.value}>
                           {c.label}
-                        </option>
+                        </NativeSelectOption>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </div>
                 </div>
               ) : null}
               {proxy ? (
                 <div className="flxdn-field flxdn-add2__proxy">
-                  <label htmlFor="flxdn-a-ben">{t('On behalf of')}</label>
-                  <textarea id="flxdn-a-ben" rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
+                  <Label htmlFor="flxdn-a-ben">{t('On behalf of')}</Label>
+                  <Textarea id="flxdn-a-ben" rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
                   <p className="flxdn-help">{t('One name per line, one per unit. Units without a name are given on behalf of the donor.')}</p>
                   {f.proxyVersion != null ? (
                     <Check checked={proxyOk} onChange={setProxyOk} note={t('Not yet? Save without it: the record opens and the proxy is added later on the board or the donation page, or the WhatsApp assistant asks the donor.')}>
@@ -322,43 +323,43 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
 
               <hr className="flxdn-add2__hr" />
               <div className="flxdn-add2__head">
-                <h2 className="flxdn-card__title">{t('Donor')}</h2>
+                <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donor')}</CardTitle>
                 <span className="flxdn-tag">{t('Matched on phone or e-mail')}</span>
               </div>
               <div className="flxdn-field">
-                <label htmlFor="flxdn-a-name">{t('Full name')}</label>
-                <input type="text" id="flxdn-a-name" maxLength={190} value={name} onChange={(e) => setName(e.target.value)} />
+                <Label htmlFor="flxdn-a-name">{t('Full name')}</Label>
+                <Input type="text" id="flxdn-a-name" maxLength={190} value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="flxdn-fields-2">
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-a-phone">{t('Phone')}</label>
+                  <Label htmlFor="flxdn-a-phone">{t('Phone')}</Label>
                   <Phone id="flxdn-a-phone" k="donor" value={f.donor.phone} label={t('Phone')} />
                 </div>
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-a-mail">{t('E-mail')}</label>
-                  <input type="email" id="flxdn-a-mail" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Label htmlFor="flxdn-a-mail">{t('E-mail')}</Label>
+                  <Input type="email" id="flxdn-a-mail" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
               </div>
               <div className="flxdn-chips flxdn-add2__consents">
-                <label className="flxdn-chipcheck">
+                <Label className="flxdn-chipcheck">
                   <input type="checkbox" checked={consent.kvkk} onChange={(e) => setConsent({ ...consent, kvkk: e.target.checked })} />
                   <span>{t('Privacy notice (KVKK) accepted')}</span>
-                </label>
-                <label className="flxdn-chipcheck">
+                </Label>
+                <Label className="flxdn-chipcheck">
                   <input type="checkbox" checked={consent.email} onChange={(e) => setConsent({ ...consent, email: e.target.checked })} />
                   <span>{t('E-mail allowed')}</span>
-                </label>
-                <label className="flxdn-chipcheck">
+                </Label>
+                <Label className="flxdn-chipcheck">
                   <input type="checkbox" checked={consent.sms} onChange={(e) => setConsent({ ...consent, sms: e.target.checked })} />
                   <span>{t('SMS allowed')}</span>
-                </label>
+                </Label>
               </div>
-            </section>
+            </Card>
 
             {!proxy ? (
-              <section className="flxdn-card">
+              <Card className="flxdn-card">
                 <div className="flxdn-add2__head">
-                  <h2 className="flxdn-card__title">{t('On behalf of')}</h2>
+                  <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('On behalf of')}</CardTitle>
                   {on ? <span className="flxdn-tag">{t('%1$s / %2$s', (n * per).toLocaleString(), unitWord(n * per))}</span> : null}
                 </div>
                 <Check checked={forOther} onChange={setForOther}>
@@ -371,20 +372,20 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
                         <div className="flxdn-ppl-row" key={p.id}>
                           <span className="flxdn-ppl-row__n">{i + 1}</span>
                           <div className="flxdn-ppl-row__f">
-                            <input type="text" maxLength={80} placeholder={t('Full name')} aria-label={t('Full name')} value={p.name} onChange={(e) => setPerson(p.id, 'name', e.target.value)} />
+                            <Input type="text" maxLength={80} placeholder={t('Full name')} aria-label={t('Full name')} value={p.name} onChange={(e) => setPerson(p.id, 'name', e.target.value)} />
                           </div>
                           <div className="flxdn-ppl-row__f">
                             <Phone k={'p-' + p.id} label={t('WhatsApp')} placeholder={t('WhatsApp')} onType={(v) => setPerson(p.id, 'phone', v.trim())} />
                           </div>
                           <div className="flxdn-ppl-row__f">
-                            <input type="email" maxLength={190} placeholder={t('E-mail')} aria-label={t('E-mail')} value={p.email} onChange={(e) => setPerson(p.id, 'email', e.target.value)} />
+                            <Input type="email" maxLength={190} placeholder={t('E-mail')} aria-label={t('E-mail')} value={p.email} onChange={(e) => setPerson(p.id, 'email', e.target.value)} />
                           </div>
                           <span className="flxdn-ppl-row__end">
                             <span className="flxdn-tag">{unitWord(share(i))}</span>
                             {i > 0 ? (
-                              <button type="button" className="flxdn-ppl-row__x" aria-label={t('Remove')} onClick={() => setPeople((ps) => ps.filter((x) => x.id !== p.id))}>
+                              <Button variant="ghost" size="icon" type="button" className="flxdn-ppl-row__x" aria-label={t('Remove')} onClick={() => setPeople((ps) => ps.filter((x) => x.id !== p.id))}>
                                 ×
-                              </button>
+                              </Button>
                             ) : null}
                           </span>
                         </div>
@@ -392,20 +393,20 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
                     </div>
                     <div className="flxdn-people__foot">
                       {rows.length < n ? (
-                        <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={addPerson}>
+                        <Button variant="outline" size="sm" type="button" onClick={addPerson}>
                           {t('+ Add person')}
-                        </button>
+                        </Button>
                       ) : null}
                       <p className="flxdn-help">{t('Each person gets one unit and their own certificate; the remaining units go to the first person. A certificate without WhatsApp or e-mail goes to the donor.')}</p>
                     </div>
                   </div>
                 ) : null}
-              </section>
+              </Card>
             ) : null}
           </div>
 
           <aside className="flxdn-add2__side">
-            <section className="flxdn-card">
+            <Card className="flxdn-card">
               <div className="flxdn-add2__sum" aria-live="polite">
                 <span className="flxdn-add2__sumlbl">{t('Total')}</span>
                 <div className="flxdn-add2__total">{total > 0 ? money(total, cur) : '—'}</div>
@@ -430,15 +431,15 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
               </div>
               {f.accounts.length && method === 'bank_transfer' ? (
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-a-acc">{t('Account')}</label>
-                  <select id="flxdn-a-acc" value={account} onChange={(e) => setAccount(e.target.value)}>
-                    <option value="">—</option>
+                  <Label htmlFor="flxdn-a-acc">{t('Account')}</Label>
+                  <NativeSelect id="flxdn-a-acc" value={account} onChange={(e) => setAccount(e.target.value)}>
+                    <NativeSelectOption value="">—</NativeSelectOption>
                     {f.accounts.map((a) => (
-                      <option key={a.value} value={a.value}>
+                      <NativeSelectOption key={a.value} value={a.value}>
                         {a.label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               ) : null}
               <div className="flxdn-field">
@@ -454,38 +455,38 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
                 />
               </div>
               <div className="flxdn-field">
-                <label htmlFor="flxdn-a-date">{t('Date')}</label>
+                <Label htmlFor="flxdn-a-date">{t('Date')}</Label>
                 <DatePicker time id="flxdn-a-date" value={date} onChange={setDate} />
               </div>
               <div className="flxdn-field">
-                <label htmlFor="flxdn-a-ref">{t('Receipt or transaction no.')}</label>
-                <input type="text" id="flxdn-a-ref" maxLength={120} placeholder={t('Optional')} value={reference} onChange={(e) => setReference(e.target.value)} />
+                <Label htmlFor="flxdn-a-ref">{t('Receipt or transaction no.')}</Label>
+                <Input type="text" id="flxdn-a-ref" maxLength={120} placeholder={t('Optional')} value={reference} onChange={(e) => setReference(e.target.value)} />
               </div>
               <details className="flxdn-add2__extra">
                 <summary>{f.referrals.length ? t('+ Add referral and note') : t('+ Add note')}</summary>
                 {f.referrals.length ? (
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-a-refuser">{t('Referral')}</label>
-                    <select id="flxdn-a-refuser" value={ref} onChange={(e) => setRef(e.target.value)}>
-                      <option value="0">{t('None')}</option>
+                    <Label htmlFor="flxdn-a-refuser">{t('Referral')}</Label>
+                    <NativeSelect id="flxdn-a-refuser" value={ref} onChange={(e) => setRef(e.target.value)}>
+                      <NativeSelectOption value="0">{t('None')}</NativeSelectOption>
                       {f.referrals.map((r) => (
-                        <option key={r.value} value={r.value}>
+                        <NativeSelectOption key={r.value} value={r.value}>
                           {r.label}
-                        </option>
+                        </NativeSelectOption>
                       ))}
-                    </select>
+                    </NativeSelect>
                     <p className="flxdn-help">{t('The staff member who brought this donation. They see it under their referrals.')}</p>
                   </div>
                 ) : null}
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-a-note">{t('Notes')}</label>
-                  <textarea id="flxdn-a-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+                  <Label htmlFor="flxdn-a-note">{t('Notes')}</Label>
+                  <Textarea id="flxdn-a-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
                 </div>
               </details>
-              <button type="submit" className="flxdn-btn flxdn-btn--primary flxdn-add2__save" disabled={save.isPending}>
+              <Button type="submit" className="flxdn-add2__save" disabled={save.isPending}>
                 {t('Save donation')}
-              </button>
-            </section>
+              </Button>
+            </Card>
           </aside>
         </div>
       </form>
@@ -572,100 +573,100 @@ function Request({ f, notice }: { f: F; notice: ReactNode }) {
       notice={notice}
     >
       {done ? (
-        <section className="flxdn-card flxdn-reqdone">
-          <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{t('Request created')}</h2>
-          </div>
+        <Card className="flxdn-card flxdn-reqdone">
+          <CardHeader className="flxdn-card__head">
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Request created')}</CardTitle>
+          </CardHeader>
           <div className="flxdn-form">
             <div className="flxdn-field">
-              <label htmlFor="flxdn-req-url">{t('Payment link')}</label>
-              <input type="text" id="flxdn-req-url" className="flxdn-input code" readOnly value={done.payUrl} onFocus={(e) => e.target.select()} />
+              <Label htmlFor="flxdn-req-url">{t('Payment link')}</Label>
+              <Input type="text" id="flxdn-req-url" className="flxdn-input code" readOnly value={done.payUrl} onFocus={(e) => e.target.select()} />
             </div>
             <div className="flxdn-formactions">
-              <button type="button" className="flxdn-btn" onClick={copy}>
+              <Button variant="outline" type="button" onClick={copy}>
                 {copied ? t('Copied') : t('Copy link')}
-              </button>
+              </Button>
               {done.whatsappUrl ? (
-                <a className="flxdn-btn flxdn-btn--primary" target="_blank" rel="noopener noreferrer" href={done.whatsappUrl}>
-                  {t('Send on WhatsApp')}
-                </a>
+                <Button asChild>
+                  <a target="_blank" rel="noopener noreferrer" href={done.whatsappUrl}>{t('Send on WhatsApp')}</a>
+                </Button>
               ) : null}
             </div>
             {done.emailed ? <p className="flxdn-help">{t('The payment link was also e-mailed to the donor.')}</p> : null}
           </div>
-        </section>
+        </Card>
       ) : null}
       {!f.types.length ? (
-        <div className="flxdn-panel">
+        <Card className="flxdn-panel">
           <p className="flxdn-empty">{t('There is no open donation type yet.')}</p>
-        </div>
+        </Card>
       ) : (
         <form ref={root} key={round} className="flxdn-form flxdn-addform" onSubmit={submit}>
           <div className="flxdn-grid flxdn-grid--2-1">
             <div className="flxdn-stack">
-              <section className="flxdn-card">
-                <div className="flxdn-card__head">
-                  <h2 className="flxdn-card__title">{t('Donation')}</h2>
-                </div>
+              <Card className="flxdn-card">
+                <CardHeader className="flxdn-card__head">
+                  <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donation')}</CardTitle>
+                </CardHeader>
                 <div className="flxdn-form">
                   <div className="flxdn-fields-2">
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-r-type">{t('Donation type')}</label>
-                      <select id="flxdn-r-type" value={tid} onChange={(e) => pickType(e.target.value)}>
+                      <Label htmlFor="flxdn-r-type">{t('Donation type')}</Label>
+                      <NativeSelect id="flxdn-r-type" value={tid} onChange={(e) => pickType(e.target.value)}>
                         {f.types.map((ty) => (
-                          <option key={ty.databaseId} value={String(ty.databaseId)}>
+                          <NativeSelectOption key={ty.databaseId} value={String(ty.databaseId)}>
                             {ty.title}
-                          </option>
+                          </NativeSelectOption>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </div>
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-r-opt">{t('Option')}</label>
-                      <select id="flxdn-r-opt" value={okey} onChange={(e) => setOkey(e.target.value)}>
-                        {!d || d.free || !opts.length ? <option value="">{t('Free amount')}</option> : null}
+                      <Label htmlFor="flxdn-r-opt">{t('Option')}</Label>
+                      <NativeSelect id="flxdn-r-opt" value={okey} onChange={(e) => setOkey(e.target.value)}>
+                        {!d || d.free || !opts.length ? <NativeSelectOption value="">{t('Free amount')}</NativeSelectOption> : null}
                         {opts.map((o) => (
-                          <option key={o.key} value={o.key}>
+                          <NativeSelectOption key={o.key} value={o.key}>
                             {o.label + (o.price > 0 && d ? ' — ' + money(o.price, d.currency) : '')}
-                          </option>
+                          </NativeSelectOption>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </div>
                   </div>
                   <div className="flxdn-fields-2">
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-r-qty">{t('Quantity')}</label>
+                      <Label htmlFor="flxdn-r-qty">{t('Quantity')}</Label>
                       <Stepper id="flxdn-r-qty" value={qty} onChange={setQty} />
                     </div>
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-r-amount">{t('Amount')}</label>
-                      <input type="number" id="flxdn-r-amount" min={0} step="0.01" value={amount} disabled={!!okey} onChange={(e) => setAmount(e.target.value)} />
+                      <Label htmlFor="flxdn-r-amount">{t('Amount')}</Label>
+                      <Input type="number" id="flxdn-r-amount" min={0} step="0.01" value={amount} disabled={!!okey} onChange={(e) => setAmount(e.target.value)} />
                       <p className="flxdn-help">{t('Only for a free amount.')}</p>
                     </div>
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-r-ben">{t('On behalf of')}</label>
-                    <textarea id="flxdn-r-ben" rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
+                    <Label htmlFor="flxdn-r-ben">{t('On behalf of')}</Label>
+                    <Textarea id="flxdn-r-ben" rows={3} value={ben} onChange={(e) => setBen(e.target.value)} />
                     <p className="flxdn-help">{t("One name per line, one per unit; this name goes on the certificate. Empty = the donor's name.")}</p>
                   </div>
                 </div>
-              </section>
-              <section className="flxdn-card">
-                <div className="flxdn-card__head">
-                  <h2 className="flxdn-card__title">{t('Donor')}</h2>
-                </div>
+              </Card>
+              <Card className="flxdn-card">
+                <CardHeader className="flxdn-card__head">
+                  <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donor')}</CardTitle>
+                </CardHeader>
                 <div className="flxdn-form">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-r-name">{t('Name')}</label>
-                    <input type="text" id="flxdn-r-name" maxLength={190} required value={name} onChange={(e) => setName(e.target.value)} />
+                    <Label htmlFor="flxdn-r-name">{t('Name')}</Label>
+                    <Input type="text" id="flxdn-r-name" maxLength={190} required value={name} onChange={(e) => setName(e.target.value)} />
                   </div>
                   <div className="flxdn-fields-2">
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-r-phone">{t('Phone')}</label>
+                      <Label htmlFor="flxdn-r-phone">{t('Phone')}</Label>
                       <Phone id="flxdn-r-phone" k="donor" label={t('Phone')} />
                     </div>
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-r-mail">{t('E-mail')}</label>
-                      <input type="email" id="flxdn-r-mail" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
+                      <Label htmlFor="flxdn-r-mail">{t('E-mail')}</Label>
+                      <Input type="email" id="flxdn-r-mail" maxLength={190} value={email} onChange={(e) => setEmail(e.target.value)} />
                     </div>
                   </div>
                   <p className="flxdn-help">{t('Phone or e-mail is required: the payment link goes there.')}</p>
@@ -673,23 +674,23 @@ function Request({ f, notice }: { f: F; notice: ReactNode }) {
                     {t('E-mail the payment link to the donor')}
                   </Check>
                 </div>
-              </section>
+              </Card>
             </div>
             <div className="flxdn-stack">
-              <section className="flxdn-card">
+              <Card className="flxdn-card">
                 <div className="flxdn-form">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-r-note">{t('Notes')}</label>
-                    <textarea id="flxdn-r-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+                    <Label htmlFor="flxdn-r-note">{t('Notes')}</Label>
+                    <Textarea id="flxdn-r-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
                   </div>
                   <p className="flxdn-help">{t('The donor pays by card or bank transfer on the payment page. You are told when the donation is paid or cancelled.')}</p>
                   <div className="flxdn-formactions">
-                    <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={send.isPending}>
+                    <Button type="submit" disabled={send.isPending}>
                       {t('Create request')}
-                    </button>
+                    </Button>
                   </div>
                 </div>
-              </section>
+              </Card>
             </div>
           </div>
         </form>

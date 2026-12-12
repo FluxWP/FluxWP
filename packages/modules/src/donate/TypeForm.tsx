@@ -8,6 +8,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateTypeForm, FlxDonateTypes, FlxDonationTypeDelete, FlxDonationTypeSave } from '@fluxwp/graphql/operations';
 import type { FlxDonateTypeFormQuery, FlxDonationTypeStatus } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Modal, Screen, Select as UiSelect, type ScreenBack } from '@fluxwp/ui';
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { IslandNode } from './Detail';
 import { Go, Ico, useBackButton, useDonate } from './shared';
@@ -289,28 +290,28 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
         <div className="flxdn-grid flxdn-grid--2-1">
           <div className="flxdn-panels">
             <div className="flxdn-stack" hidden={tab !== 'general'}>
-              <Card title={t('Basics')}>
+              <FormCard title={t('Basics')}>
                 <div className="flxdn-form">
                   <Field id="flxdn-t-title" label={t('Title')}>
-                    <input id="flxdn-t-title" type="text" required maxLength={191} value={v.title} onChange={(e) => set('title', e.target.value)} />
+                    <Input id="flxdn-t-title" type="text" required maxLength={191} value={v.title} onChange={(e) => set('title', e.target.value)} />
                   </Field>
                   <div className="flxdn-fields-2">
                     <Field id="flxdn-t-cat" label={t('Category')} help={<Go href={f.categoriesUrl}>{t('Edit categories')}</Go>}>
                       <Select id="flxdn-t-cat" value={v.category} onChange={(x) => set('category', x)} opts={[{ value: '', label: t('No category') }, ...f.categories]} />
                     </Field>
                     <Field id="flxdn-t-slug" label={t('Slug')} help={t('Optional; created from the title.')}>
-                      <input id="flxdn-t-slug" type="text" maxLength={191} value={v.slug} onChange={(e) => set('slug', e.target.value)} />
+                      <Input id="flxdn-t-slug" type="text" maxLength={191} value={v.slug} onChange={(e) => set('slug', e.target.value)} />
                     </Field>
                   </div>
                   <Field id="flxdn-t-desc" label={t('Short description')}>
-                    <textarea id="flxdn-t-desc" rows={3} value={v.description} onChange={(e) => set('description', e.target.value)} />
+                    <Textarea id="flxdn-t-desc" rows={3} value={v.description} onChange={(e) => set('description', e.target.value)} />
                   </Field>
                   <div className="flxdn-fields-3">
                     <Field id="flxdn-t-cur" label={t('Currency')}>
                       <Select id="flxdn-t-cur" value={v.currency} onChange={(x) => set('currency', x)} opts={f.currencies} />
                     </Field>
                     <Field id="flxdn-t-sub" label={t('Card subtitle')}>
-                      <input id="flxdn-t-sub" type="text" maxLength={80} value={v.subtitle} placeholder={t('e.g. Sheep or goat')} onChange={(e) => set('subtitle', e.target.value)} />
+                      <Input id="flxdn-t-sub" type="text" maxLength={80} value={v.subtitle} placeholder={t('e.g. Sheep or goat')} onChange={(e) => set('subtitle', e.target.value)} />
                     </Field>
                     <Field id="flxdn-t-icon" label={t('Icon')}>
                       <Select id="flxdn-t-icon" value={v.icon} onChange={(x) => set('icon', x)} opts={f.icons} />
@@ -319,8 +320,8 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                   <p className="flxdn-help">{t('Prices and the goal are in this currency. A linked form must charge in the same currency, otherwise its payments are stopped.')}</p>
                   <Image v={v} setV={setV} />
                 </div>
-              </Card>
-              <Card title={t('Linked forms')} hint={t('Gifts through these Flux Forms forms count for this type. Map each priced choice of the form to an option: the form then charges the price set here.')}>
+              </FormCard>
+              <FormCard title={t('Linked forms')} hint={t('Gifts through these Flux Forms forms count for this type. Map each priced choice of the form to an option: the form then charges the price set here.')}>
                 <div className="flxdn-form">
                   {!f.forms.length ? (
                     <p className="flxdn-muted">{t('No payment form found in Flux Forms yet.')}</p>
@@ -335,7 +336,7 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                             onChange={(on: boolean) => set('formIds', on ? [...v.formIds, fm.databaseId] : v.formIds.filter((x) => x !== fm.databaseId))}
                           >
                             {fm.title} <span className="flxdn-muted">#{fm.databaseId}</span>
-                            {fm.others ? <span className="flxdn-pill flxdn-pill--pending">{t('also linked to: %s', fm.others)}</span> : null}
+                            {fm.others ? <Badge variant="warning-light" radius="full">{t('also linked to: %s', fm.others)}</Badge> : null}
                           </Check>
                         ))}
                       </div>
@@ -348,11 +349,11 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                     </>
                   )}
                 </div>
-              </Card>
+              </FormCard>
             </div>
 
             <div className="flxdn-stack" hidden={tab !== 'prices'}>
-              <Card
+              <FormCard
                 title={t('Prices and options')}
                 hint={
                   t('One option is a fixed price per unit (e.g. one sapling). Several options give the donor a choice (e.g. adak, akika, şifa). The amount charged is always computed on the server from these prices.') +
@@ -392,18 +393,18 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                         return (
                           <div className={'flxdn-orow' + (o.active ? '' : ' is-off') + (open ? ' is-open' : '')} role="rowgroup" key={i}>
                             <div className="flxdn-orow__main" role="row">
-                              <input type="text" value={o.label} aria-label={t('Option name')} placeholder={t('e.g. Sapling, Adak, Iftar')} onChange={(e) => opt(i, { label: e.target.value })} />
+                              <Input type="text" value={o.label} aria-label={t('Option name')} placeholder={t('e.g. Sapling, Adak, Iftar')} onChange={(e) => opt(i, { label: e.target.value })} />
                               <span className="flxdn-orow__price" data-cur={curName(v.currency)}>
-                                <input type="number" min={0} step="0.01" value={o.price} aria-label={t('Price') + ' (' + sym + ')'} placeholder="0" onChange={(e) => opt(i, { price: e.target.value })} />
+                                <Input type="number" min={0} step="0.01" value={o.price} aria-label={t('Price') + ' (' + sym + ')'} placeholder="0" onChange={(e) => opt(i, { price: e.target.value })} />
                               </span>
                               {f.extraCurrencies.map((c) => (
                                 <span className="flxdn-orow__price" data-cur={curName(c)} key={c}>
-                                  <input type="number" min={0} step="0.01" value={o.prices[c] ?? ''} aria-label={t('Price') + ' (' + c + ')'} placeholder="—" title={t('not offered')} onChange={(e) => opt(i, { prices: { ...o.prices, [c]: e.target.value } })} />
+                                  <Input type="number" min={0} step="0.01" value={o.prices[c] ?? ''} aria-label={t('Price') + ' (' + c + ')'} placeholder="—" title={t('not offered')} onChange={(e) => opt(i, { prices: { ...o.prices, [c]: e.target.value } })} />
                                 </span>
                               ))}
                               <Check switch checked={o.active} aria-label={t('Active')} onChange={(on: boolean) => opt(i, { active: on })} />
                               <span className="flxdn-orow__btns">
-                                <button
+                                <Button variant="ghost" size="icon"
                                   type="button"
                                   className={'flxdn-iconbtn flxdn-orow__more' + (open ? ' is-on' : '')}
                                   aria-expanded={open}
@@ -412,8 +413,8 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                                   onClick={() => setMore((m) => (open ? m.filter((x) => x !== i) : [...m, i]))}
                                 >
                                   <Ico name={open ? 'up' : 'down'} size={14} />
-                                </button>
-                                <button
+                                </Button>
+                                <Button variant="ghost" size="icon"
                                   type="button"
                                   className="flxdn-iconbtn flxdn-orow__del"
                                   aria-label={t('Remove option')}
@@ -424,36 +425,36 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                                   }}
                                 >
                                   ×
-                                </button>
+                                </Button>
                               </span>
                             </div>
                             {open ? (
                               <div className="flxdn-orow__sub">
-                                <label className="flxdn-field">
+                                <Label className="flxdn-field">
                                   <span className="flxdn-label">{t('Key')}</span>
-                                  <input type="text" maxLength={48} pattern="[a-z0-9_\-]*" value={o.key} placeholder={t('from the name')} onChange={(e) => opt(i, { key: e.target.value })} />
-                                </label>
-                                <label className="flxdn-field">
+                                  <Input type="text" maxLength={48} pattern="[a-z0-9_\-]*" value={o.key} placeholder={t('from the name')} onChange={(e) => opt(i, { key: e.target.value })} />
+                                </Label>
+                                <Label className="flxdn-field">
                                   <span className="flxdn-label">{t('Unit')}</span>
                                   <Select value={o.unit} onChange={(x) => opt(i, { unit: x })} opts={[{ value: '', label: t('— not set') }, ...units]} />
-                                </label>
-                                <label className="flxdn-field">
+                                </Label>
+                                <Label className="flxdn-field">
                                   <span className="flxdn-label">{t('Units per choice')}</span>
-                                  <input type="number" min={1} step={1} value={o.unitsPer} title={t('e.g. a whole animal = 7 shares')} onChange={(e) => opt(i, { unitsPer: e.target.value })} />
-                                </label>
-                                <label className="flxdn-field">
+                                  <Input type="number" min={1} step={1} value={o.unitsPer} title={t('e.g. a whole animal = 7 shares')} onChange={(e) => opt(i, { unitsPer: e.target.value })} />
+                                </Label>
+                                <Label className="flxdn-field">
                                   <span className="flxdn-label">{t('Badge')}</span>
                                   <Select value={o.badge} onChange={(x) => opt(i, { badge: x })} opts={f.badges} />
-                                </label>
+                                </Label>
                                 {f.optionFields.map((of) => (
-                                  <label className="flxdn-field" key={of.key}>
+                                  <Label className="flxdn-field" key={of.key}>
                                     <span className="flxdn-label">{of.label}</span>
                                     <Select
                                       value={o.ext[of.key] ?? ''}
                                       onChange={(x) => opt(i, { ext: { ...o.ext, [of.key]: x } })}
                                       opts={[{ value: '', label: t('As the type: %s', choiceLabel(of, v.ext[of.key] ?? '')) }, ...of.choices.filter((c) => c.value !== '')]}
                                     />
-                                  </label>
+                                  </Label>
                                 ))}
                               </div>
                             ) : (
@@ -465,9 +466,8 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                         );
                       })}
                     </div>
-                    <button
+                    <Button variant="outline" size="sm"
                       type="button"
-                      className="flxdn-btn flxdn-btn--sm"
                       onClick={() => {
                         setMore((m) => [...m, v.options.length]);
                         setV((d) => ({ ...d, options: [...d.options, blankOpt()] }));
@@ -475,11 +475,11 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                     >
                       <Ico name="plus" size={14} />
                       {t('Add option')}
-                    </button>
+                    </Button>
                   </div>
                 </div>
-              </Card>
-              <Card title={t('Donation rules')}>
+              </FormCard>
+              <FormCard title={t('Donation rules')}>
                 <div className="flxdn-form">
                   <div className="flxdn-switches">
                     <Check switch checked={v.allowFree} onChange={(on: boolean) => set('allowFree', on)}>
@@ -496,7 +496,7 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                     <div className="flxdn-minrow">
                       {mins.map((m) => (
                         <Field key={m.code} id={'flxdn-t-min-' + m.code} label={t('Minimum amount') + ' (' + m.sym + ')'}>
-                          <input id={'flxdn-t-min-' + m.code} type="number" min={0} step="0.01" value={m.value} onChange={(e) => m.put(e.target.value)} />
+                          <Input id={'flxdn-t-min-' + m.code} type="number" min={0} step="0.01" value={m.value} onChange={(e) => m.put(e.target.value)} />
                         </Field>
                       ))}
                     </div>
@@ -504,18 +504,18 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                   {v.allowQuantity ? (
                     <div className="flxdn-minrow">
                       <Field id="flxdn-t-maxq" label={t('Maximum quantity')} help={t('Empty = no limit.')}>
-                        <input id="flxdn-t-maxq" type="number" min={0} step={1} value={v.maxQuantity} onChange={(e) => set('maxQuantity', e.target.value)} />
+                        <Input id="flxdn-t-maxq" type="number" min={0} step={1} value={v.maxQuantity} onChange={(e) => set('maxQuantity', e.target.value)} />
                       </Field>
                     </div>
                   ) : null}
                 </div>
-              </Card>
+              </FormCard>
             </div>
 
             {f.trackOn || f.kurbanOn ? (
               <div className="flxdn-stack" hidden={tab !== 'tracking'}>
                 {f.trackOn ? (
-                  <Card title={t('Tracking')} hint={t('Each unit of a gift becomes its own item with a 7-digit code: approved, sent to a partner, completed, delivered to the owner, with files and history.')}>
+                  <FormCard title={t('Tracking')} hint={t('Each unit of a gift becomes its own item with a 7-digit code: approved, sent to a partner, completed, delivered to the owner, with files and history.')}>
                     <div className="flxdn-form">
                       <Check switch checked={v.trackItems || v.requiresProxy} disabled={v.requiresProxy} onChange={(on: boolean) => set('trackItems', on)}>
                         {t('Track every unit one by one')}
@@ -529,7 +529,7 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                         <div className="flxdn-fields-2">
                           {f.trackLabels.map((l) => (
                             <Field key={l.key} id={'flxdn-tl-' + l.key} label={l.label}>
-                              <input
+                              <Input
                                 id={'flxdn-tl-' + l.key}
                                 type="text"
                                 maxLength={l.key === 'caption' ? 300 : 80}
@@ -542,10 +542,10 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                         </div>
                       </details>
                     </div>
-                  </Card>
+                  </FormCard>
                 ) : null}
                 {f.kurbanOn ? (
-                  <Card title={t('On behalf of a person')} hint={t("For types given on behalf of a named person: each unit becomes its own item with that person's name, and the donor must accept the proxy (vekâlet) text.")}>
+                  <FormCard title={t('On behalf of a person')} hint={t("For types given on behalf of a named person: each unit becomes its own item with that person's name, and the donor must accept the proxy (vekâlet) text.")}>
                     <div className="flxdn-form">
                       <Check switch checked={v.requiresProxy} onChange={(on: boolean) => set('requiresProxy', on)}>
                         {t('Proxy (vekâlet) required')}
@@ -568,7 +568,7 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                         </Field>
                       </div>
                     </div>
-                  </Card>
+                  </FormCard>
                 ) : null}
               </div>
             ) : null}
@@ -586,7 +586,7 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
           </div>
 
           <div className="flxdn-stack flxdn-sticky">
-            <Card title={t('Publishing')}>
+            <FormCard title={t('Publishing')}>
               <div className="flxdn-form">
                 <Field id="flxdn-t-status" label={t('Status')} help={t('A closed type keeps its history but its forms no longer take payments.')}>
                   <Select
@@ -607,37 +607,37 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
                   <DatePicker id="flxdn-t-end" value={v.endDate} onChange={(x: string) => set('endDate', x)} />
                 </Field>
                 <Field id="flxdn-t-goal" label={t('Goal amount') + ' (' + sym + ')'} help={t('Optional. Shown as a progress bar.')}>
-                  <input id="flxdn-t-goal" type="number" min={0} step={1} value={v.goal} onChange={(e) => set('goal', e.target.value)} />
+                  <Input id="flxdn-t-goal" type="number" min={0} step={1} value={v.goal} onChange={(e) => set('goal', e.target.value)} />
                 </Field>
                 <div className="flxdn-formactions">
-                  <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={save.isPending}>
+                  <Button type="submit" disabled={save.isPending}>
                     {t('Save')}
-                  </button>
-                  <Go className="flxdn-btn" href={f.listUrl}>
-                    {t('Cancel')}
-                  </Go>
+                  </Button>
+                  <Button variant="outline" asChild>
+                    <Go href={f.listUrl}>{t('Cancel')}</Go>
+                  </Button>
                 </div>
                 {f.databaseId ? (
                   <div className="flxdn-pubfoot">
                     {f.hasGifts ? (
                       <p className="flxdn-help">{t('This type has gifts, so it can be archived but not deleted.')}</p>
                     ) : (
-                      <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk(true)}>
+                      <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk(true)}>
                         {t('Delete this donation type')}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ) : null}
               </div>
-            </Card>
+            </FormCard>
             {f.shortcode ? (
-              <Card title={t('Show it on the site')}>
+              <FormCard title={t('Show it on the site')}>
                 <p>
                   <code>{f.shortcode}</code>
                 </p>
                 <p className="flxdn-muted">{t('Add baslik="hayir" to hide the title and description.')}</p>
                 {has('preview') ? <IslandNode id="preview" /> : null}
-              </Card>
+              </FormCard>
             ) : null}
           </div>
         </div>
@@ -646,12 +646,12 @@ function Editor({ f, islands, title, back, notice }: { f: F; islands: F['islands
         <Modal title={t('Delete this donation type')} onClose={() => !del.isPending && setAsk(false)}>
           <p>{t('Delete this donation type?')}</p>
           <div className="flxdn-actions">
-            <button type="button" className="flxdn-btn" disabled={del.isPending} onClick={() => setAsk(false)}>
+            <Button variant="outline" type="button" disabled={del.isPending} onClick={() => setAsk(false)}>
               {t('Close')}
-            </button>
-            <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--danger-solid" disabled={del.isPending} onClick={() => del.mutate({ id: f.databaseId })}>
+            </Button>
+            <Button variant="destructive" type="button" disabled={del.isPending} onClick={() => del.mutate({ id: f.databaseId })}>
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       ) : null}
@@ -664,24 +664,24 @@ function choiceLabel(of: F['optionFields'][number], value: string): string {
   return of.choices.find((c) => c.value === value)?.label ?? of.choices[0]?.label ?? value;
 }
 
-function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function FormCard({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="flxdn-card">
-      <div className="flxdn-card__head">
+    <Card className="flxdn-card">
+      <CardHeader className="flxdn-card__head">
         <div>
-          <h2 className="flxdn-card__title">{title}</h2>
-          {hint ? <p className="flxdn-card__hint">{hint}</p> : null}
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{title}</CardTitle>
+          {hint ? <CardDescription className="flxdn-card__hint">{hint}</CardDescription> : null}
         </div>
-      </div>
+      </CardHeader>
       {children}
-    </section>
+    </Card>
   );
 }
 
 function Field({ id, label, help, children }: { id: string; label: string; help?: ReactNode; children: ReactNode }) {
   return (
     <div className="flxdn-field">
-      <label htmlFor={id}>{label}</label>
+      <Label htmlFor={id}>{label}</Label>
       {children}
       {help ? <p className="flxdn-help">{help}</p> : null}
     </div>
@@ -720,14 +720,14 @@ function Image({ v, setV }: { v: Draft; setV: (fn: (d: Draft) => Draft) => void 
       <div className="flxdn-media">
         {v.imageUrl ? <img alt="" src={v.imageUrl} /> : null}
         {media ? (
-          <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={pick}>
+          <Button variant="outline" size="sm" type="button" onClick={pick}>
             {t('Choose image')}
-          </button>
+          </Button>
         ) : null}
         {v.imageId ? (
-          <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setV((d) => ({ ...d, imageId: 0, imageUrl: '' }))}>
+          <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setV((d) => ({ ...d, imageId: 0, imageUrl: '' }))}>
             {t('Remove')}
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>

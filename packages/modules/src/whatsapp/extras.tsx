@@ -1,5 +1,6 @@
 // Yeni sohbet penceresi, sekmeli emoji seçici, ses kaydı çubuğu (klasik Flux Chat işaretlemesi).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button, Input, Label, NativeSelect, NativeSelectOption } from '@fluxwp/ui/reui';
 import type { WaEngine } from './engine';
 import { I } from './icons';
 import { Ib, Modal, fmtSecs, store, useL } from './ui';
@@ -16,31 +17,41 @@ export function NewChat({ engine, prefill, prefName, onClose, onOpen, toast }: {
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
+  const id = useId();
   useEffect(() => {
-    setTimeout(() => ref.current?.focus(), 50);
+    const timer = setTimeout(() => ref.current?.focus(), 50);
+    return () => clearTimeout(timer);
   }, []);
 
+  const account = conns.length > 1 ? conn : '';
   useEffect(() => {
     setChk(null);
+    setChecking(false);
     if (phone.replace(/\D+/g, '').length < 10) return;
+    let current = true;
     const h = setTimeout(() => {
       setChecking(true);
-      void engine.api.checkNumber(phone, conns.length > 1 ? conn : '').then(
-        (r) => (setChk(r), setChecking(false)),
-        () => (setChk(null), setChecking(false)),
-      );
+      void engine.api.checkNumber(phone, account).catch(() => null).then((result) => {
+        if (!current) return;
+        setChk(result);
+        setChecking(false);
+      });
     }, 450);
-    return () => clearTimeout(h);
-  }, [phone, conn, engine]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      current = false;
+      clearTimeout(h);
+    };
+  }, [phone, account, engine]);
 
   const short = phone.replace(/\D+/g, '').length < 10;
-  const disabled = busy || short || checking || (chk ? !chk.valid || chk.exists === false : false);
+  const invalid = !!chk && (!chk.valid || chk.exists === false);
+  const disabled = busy || short || checking || invalid;
   const go = async () => {
     if (disabled) return;
     if (chk?.chat) return onOpen(chk.chat);
     setBusy(true);
     try {
-      const r = await engine.api.newChat({ phone, name: name || undefined, conn: conns.length > 1 ? conn : '', check: true });
+      const r = await engine.api.newChat({ phone, name: name || undefined, conn: account, check: true });
       engine.upsert(r.chat);
       onOpen(r.chat.id);
     } catch (e) {
@@ -48,16 +59,29 @@ export function NewChat({ engine, prefill, prefName, onClose, onOpen, toast }: {
       toast((e as Error).message, 'err');
     }
   };
-  const enter = (e: React.KeyboardEvent) => e.key === 'Enter' && void go();
+  const enter = (e: React.KeyboardEvent) => e.key === 'Enter' && !e.nativeEvent.isComposing && void go();
 
   return (
     <Modal title={L('Yeni sohbet')} cls="flxc-nc" onClose={onClose}>
       <div className="flxc-nc-art"><I n="newchat" /></div>
-      <label className="flxc-lbl">
-        {L('Telefon numarası')}
-        <input ref={ref} type="tel" className="flxc-field flxc-field-lg" placeholder={L('+90 5xx xxx xx xx')} autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={enter} />
-      </label>
-      <div className="flxc-nc-status">
+      <div className="flxc-lbl">
+        <Label htmlFor={id + '-phone'}>{L('Telefon numarası')}</Label>
+        <Input
+          id={id + '-phone'}
+          ref={ref}
+          type="tel"
+          className="flxc-field flxc-field-lg"
+          placeholder={L('+90 5xx xxx xx xx')}
+          autoComplete="tel"
+          inputMode="tel"
+          value={phone}
+          aria-invalid={invalid}
+          aria-describedby={id + '-status ' + id + '-help'}
+          onChange={(e) => setPhone(e.target.value)}
+          onKeyDown={enter}
+        />
+      </div>
+      <div className="flxc-nc-status" role="status" id={id + '-status'}>
         {checking && (
           <span className="flxc-muted">
             <span className="flxc-spin flxc-spin-sm" />
@@ -70,27 +94,27 @@ export function NewChat({ engine, prefill, prefName, onClose, onOpen, toast }: {
         {chk && !checking && chk.valid && chk.exists == null && <span className="flxc-muted">{L('{p} — WhatsApp kontrol edilemedi, yine de deneyebilirsiniz.', { p: chk.phoneFmt ?? '' })}</span>}
         {chk && !checking && chk.chat && <span className="flxc-muted">{L('Bu kişiyle sohbet zaten var: {n}', { n: chk.name ?? '' })}</span>}
       </div>
-      <label className="flxc-lbl">
-        {L('Kişi adı')}
-        <input type="text" className="flxc-field" placeholder={chk?.name || L('İsteğe bağlı')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter} />
-      </label>
+      <div className="flxc-lbl">
+        <Label htmlFor={id + '-name'}>{L('Kişi adı')}</Label>
+        <Input id={id + '-name'} type="text" className="flxc-field" placeholder={chk?.name || L('İsteğe bağlı')} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter} />
+      </div>
       {conns.length > 1 && (
-        <label className="flxc-lbl">
-          {L('Hangi hattan?')}
-          <select className="flxc-field" value={conn} onChange={(e) => setConn(e.target.value)}>
+        <div className="flxc-lbl">
+          <Label htmlFor={id + '-account'}>{L('Hangi hattan?')}</Label>
+          <NativeSelect id={id + '-account'} className="flxc-select" value={conn} onChange={(e) => setConn(e.target.value)}>
             {conns.map((c) => (
-              <option key={c.id} value={c.id}>
+              <NativeSelectOption key={c.id} value={c.id}>
                 {c.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-        </label>
+          </NativeSelect>
+        </div>
       )}
-      <button type="button" className="flxc-btn flxc-btn-block" disabled={disabled} onClick={() => void go()}>
-        <I n="newchat" />
+      <Button type="button" className="flxc-btn flxc-btn-block" disabled={disabled} aria-busy={busy} onClick={() => void go()}>
+        {busy ? <span className="flxc-spin flxc-spin-sm" /> : <I n="newchat" />}
         {chk?.chat ? L('Sohbete git') : L('Sohbeti başlat')}
-      </button>
-      <p className="flxc-help">{L('Numarayı 0 ile, +90 ile ya da ülke koduyla yazabilirsiniz.')}</p>
+      </Button>
+      <p className="flxc-help" id={id + '-help'}>{L('Numarayı 0 ile, +90 ile ya da ülke koduyla yazabilirsiniz.')}</p>
     </Modal>
   );
 }
@@ -121,9 +145,12 @@ export function EmojiPicker({ onPick }: { onPick: (e: string) => void }) {
     <div className="flxc-emo">
       <div className="flxc-emo-tabs">
         {EMO_KEYS.map((k) => (
-          <button
+          <Button
             key={k}
             type="button"
+            variant="ghost"
+            size="icon"
+            aria-pressed={k === cat}
             className={k === cat ? 'is-on' : ''}
             title={k === '🕒' ? L('Son kullanılanlar') : ''}
             onClick={(ev) => {
@@ -132,22 +159,24 @@ export function EmojiPicker({ onPick }: { onPick: (e: string) => void }) {
             }}
           >
             {k}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flxc-emo-grid">
         {!list.length && <p className="flxc-emo-empty">{L('Son kullanılan emoji yok.')}</p>}
         {list.map((e) => (
-          <button
+          <Button
             key={e}
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={(ev) => {
               ev.stopPropagation();
               onPick(e);
             }}
           >
             {e}
-          </button>
+          </Button>
         ))}
       </div>
     </div>
@@ -215,9 +244,9 @@ export function Recorder({ onDone, onCancel, onTick, onError }: { onDone: (b: Bl
       <span className="flxc-rec-dot" />
       <span className="flxc-rec-t">{fmtSecs(secs)}</span>
       <span className="flxc-rec-l">{L('Kaydediliyor…')}</span>
-      <button type="button" className="flxc-send" aria-label={L('Gönder')} onClick={() => rec.current?.stop()}>
+      <Button type="button" size="icon" className="flxc-send" aria-label={L('Gönder')} onClick={() => rec.current?.stop()}>
         <I n="send" />
-      </button>
+      </Button>
     </div>
   );
 }

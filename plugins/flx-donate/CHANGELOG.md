@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.69.0-beta.1
+
+- Bağışlar için ReUI tablo ve form bileşenleri eklendi. Listeyi terk etmeden sağdaki panelden kayıt ayrıntılarını görebilir ve yetkinize göre düzenleyebilirsiniz.
+
 ## 2.68.2
 
 - Bağış listesindeki tekrarlanan sayım ve toplam sorguları kaldırıldı. Listeler doğru sayfa boyutuyla açılıyor. Grafikler, takip panosu ve form düzenleyicisi ihtiyaç duyulduğunda yükleniyor.

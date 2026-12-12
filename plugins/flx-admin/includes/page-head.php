@@ -186,9 +186,10 @@ add_filter(
 		if ( ! flxa_enabled() ) {
 			return $route;
 		}
-		// Chats / Tasks change the menu (icon rail, app mode body classes): opening or leaving them in place
-		// left the menu narrow on the next screen or covered by the app. They always load as pages.
-		if ( '' !== flxa_app_screen_of( (string) $page ) ) {
+		// The chat rail can switch in place. Tasks and layouts without a shared sidebar still need a page.
+		if ( 'flx-chat' === $page && flxa_inline_chat() ) {
+			$route['needs'][] = 'FLXA.chatRail';
+		} elseif ( '' !== flxa_app_screen_of( (string) $page ) ) {
 			$route['pageLoad'] = true;
 		}
 		$info = flxa_page_head_info( (string) $page );

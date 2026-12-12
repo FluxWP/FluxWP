@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.0-beta.1
+
+- Uygulama menüsü açıkken Çağrı Merkezi ve desteklenen panel ekranları arasında tam sayfa yenilenmeden geçilebiliyor. Panel ve sohbet için seçilen menü genişlikleri ayrı tutuluyor.
+- ReUI menü altyapısı kayıtlı Flux ekranlarında mevcut WordPress menü bağlantılarını, yetkileri ve daraltma tercihini kullanıyor. Mobil menü, odak yönetimi olan bir yan panel olarak açılıyor.
+
 ## 1.21.0
 
 - Mobil menü ve komut paleti desteklenen ekranlara sayfayı yenilemeden geçiyor. Uyumlu Flux eklentileri React ve stil dosyalarını bir kez yüklüyor. İlk açılışta tarayıcı ekran dosyalarını daha erken isteyebiliyor.

@@ -7,8 +7,9 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateImport, FlxDonationImportDelete, FlxDonationImportSave, FlxDonationImportStep } from '@fluxwp/graphql/operations';
 import type { FlxDonateImportQuery } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Modal, Screen } from '@fluxwp/ui';
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Go, Ico, useDonate } from './shared';
+import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
 import { useStartNotice } from './Partners';
 
@@ -19,10 +20,10 @@ type Run = NonNullable<D['run']>;
 const Kpis = ({ k }: { k: { label: string; value: string; accent: string }[] }) => (
   <div className="flxdn-kpis">
     {k.map((x) => (
-      <div key={x.label} className="flxdn-kpi" style={x.accent ? ({ '--accent': x.accent } as React.CSSProperties) : undefined}>
+      <Card key={x.label} className="flxdn-kpi" style={x.accent ? ({ '--accent': x.accent } as React.CSSProperties) : undefined}>
         <div className="flxdn-kpi__label">{x.label}</div>
         <div className="flxdn-kpi__value">{x.value}</div>
-      </div>
+      </Card>
     ))}
   </div>
 );
@@ -44,9 +45,9 @@ export function Import({ query, notice }: { query: string; notice: ReactNode }) 
   }, [id, host.mode]);
 
   const back = id ? (
-    <button type="button" className="flxdn-back flxdn-linkbtn" onClick={() => setId('')}>
+    <Button variant="link" size="sm" type="button" className="flxdn-back flxdn-linkbtn" onClick={() => setId('')}>
       <span aria-hidden="true">‹</span> {t('Import from Excel')}
-    </button>
+    </Button>
   ) : null;
   const title = d && id ? d.file : t('Import from Excel');
   const subtitle = !d
@@ -77,16 +78,16 @@ function Upload({ d, open }: { d: D; open: (id: string) => void }) {
   const [busy, setBusy] = useState(false);
   return (
     <div className="flxdn-grid flxdn-grid--2-1">
-      <section className="flxdn-card">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Upload a file')}</h2>
-        </div>
+      <Card className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Upload a file')}</CardTitle>
+        </CardHeader>
         {host.mode === 'wp' ? (
           <form className="flxdn-form" method="post" action={d.uploadUrl} encType="multipart/form-data" onSubmit={() => setBusy(true)}>
             <input type="hidden" name="action" value="flxb_import_upload" />
             <input type="hidden" name="_wpnonce" value={d.uploadNonce} />
             <div className="flxdn-field">
-              <label htmlFor="flxdn-if">{t('File')}</label>
+              <Label htmlFor="flxdn-if">{t('File')}</Label>
               <input id="flxdn-if" type="file" name="file" accept=".xlsx,.csv,.txt,.tsv" required />
               <p className="flxdn-help">
                 {t('The first row names the columns. Recognised: date, donor, phone, e-mail, on behalf of, donation type, option, quantity, amount, currency, payment, status, partner, brought in by, target date, referral, note.')}
@@ -94,35 +95,35 @@ function Upload({ d, open }: { d: D; open: (id: string) => void }) {
               <p className="flxdn-help">{t('Nothing is sent to donors or staff while importing (no e-mail, WhatsApp or certificate).')}</p>
             </div>
             <div className="flxdn-actions">
-              <button className="flxdn-btn flxdn-btn--primary" type="submit" disabled={busy}>
+              <Button type="submit" disabled={busy}>
                 <Ico name="download" /> {busy ? t('Reading...') : t('Read the file')}
-              </button>
+              </Button>
             </div>
           </form>
         ) : (
           <p className="flxdn-muted">{t('Open this page in wp-admin to upload a file.')}</p>
         )}
-      </section>
-      <aside className="flxdn-card">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Earlier imports')}</h2>
-        </div>
+      </Card>
+      <Card role="complementary" className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Earlier imports')}</CardTitle>
+        </CardHeader>
         {!d.earlier.length ? (
           <p className="flxdn-muted">{t('None yet.')}</p>
         ) : (
           <ul className="flxdn-list">
             {d.earlier.map((x) => (
               <li key={x.id}>
-                <button type="button" className="flxdn-linkbtn" onClick={() => open(x.id)}>
+                <Button variant="link" size="sm" type="button" className="flxdn-linkbtn" onClick={() => open(x.id)}>
                   <b>{x.file}</b>
-                </button>{' '}
+                </Button>{' '}
                 · {x.state}
                 <span className="flxdn-sub2">{x.sub}</span>
               </li>
             ))}
           </ul>
         )}
-      </aside>
+      </Card>
     </div>
   );
 }
@@ -183,103 +184,103 @@ function Preview({ id, p, onGone }: { id: string; p: Pv; onGone: () => void }) {
   return (
     <div>
       <Kpis k={p.stats} />
-      <section className="flxdn-card flxdn-card--gap">
-        <div className="flxdn-card__head">
+      <Card className="flxdn-card flxdn-card--gap">
+        <CardHeader className="flxdn-card__head">
           <div>
-            <h2 className="flxdn-card__title">{t('Summary')}</h2>
-            <p className="flxdn-card__hint">{t('Only ready rows are counted. After changing a match, press "Apply and check again" to update it.')}</p>
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Summary')}</CardTitle>
+            <CardDescription className="flxdn-card__hint">{t('Only ready rows are counted. After changing a match, press "Apply and check again" to update it.')}</CardDescription>
           </div>
-        </div>
+        </CardHeader>
         <Kpis k={p.summary} />
         {p.byRef.length ? (
           <div className="flxdn-tablewrap">
-            <table className="flxdn-table flxdn-table--compact">
-              <thead>
-                <tr>
-                  <th>{t('Referral')}</th>
-                  <th className="num">{t('Records')}</th>
-                  <th className="num">{t('Units')}</th>
-                  <th className="num">{t('Amount')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="flxdn-table flxdn-table--compact">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('Referral')}</TableHead>
+                  <TableHead className="num">{t('Records')}</TableHead>
+                  <TableHead className="num">{t('Units')}</TableHead>
+                  <TableHead className="num">{t('Amount')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {p.byRef.map((r) => (
-                  <tr key={r.name}>
-                    <td className="flxdn-col-main">{r.name}</td>
-                    <td className="num" data-label={t('Records')}>
+                  <TableRow key={r.name}>
+                    <TableCell className="flxdn-col-main">{r.name}</TableCell>
+                    <TableCell className="num" data-label={t('Records')}>
                       <span>{r.rows}</span>
-                    </td>
-                    <td className="num" data-label={t('Units')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={t('Units')}>
                       <span>{r.units}</span>
-                    </td>
-                    <td className="num" data-label={t('Amount')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={t('Amount')}>
                       <span>{r.amount}</span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : null}
-      </section>
+      </Card>
 
-      <section className="flxdn-card flxdn-card--gap">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Columns')}</h2>
-        </div>
+      <Card className="flxdn-card flxdn-card--gap">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Columns')}</CardTitle>
+        </CardHeader>
         <div className="flxdn-fields-3">
           {p.columns.map((c) => (
             <div key={c.col} className="flxdn-field">
-              <label htmlFor={'flxdn-ic' + c.col}>{c.header}</label>
-              <select id={'flxdn-ic' + c.col} value={map[c.col] ?? ''} onChange={(e) => touch((v: string) => setMap({ ...map, [c.col]: v }))(e.target.value)}>
+              <Label htmlFor={'flxdn-ic' + c.col}>{c.header}</Label>
+              <NativeSelect id={'flxdn-ic' + c.col} value={map[c.col] ?? ''} onChange={(e) => touch((v: string) => setMap({ ...map, [c.col]: v }))(e.target.value)}>
                 {p.fields.map((f) => (
-                  <option key={f.value} value={f.value}>
+                  <NativeSelectOption key={f.value} value={f.value}>
                     {f.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
               {c.example ? <p className="flxdn-help">{c.example}</p> : null}
             </div>
           ))}
         </div>
-      </section>
+      </Card>
 
-      <section className="flxdn-card flxdn-card--gap">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Options')}</h2>
-        </div>
+      <Card className="flxdn-card flxdn-card--gap">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Options')}</CardTitle>
+        </CardHeader>
         <div className="flxdn-fields-2">
           <div className="flxdn-field">
-            <label htmlFor="flxdn-io-type">{t('Donation type when the row has none')}</label>
-            <select id="flxdn-io-type" value={opt.type} onChange={(e) => touch((v: string) => setOpt({ ...opt, type: v }))(e.target.value)}>
+            <Label htmlFor="flxdn-io-type">{t('Donation type when the row has none')}</Label>
+            <NativeSelect id="flxdn-io-type" value={opt.type} onChange={(e) => touch((v: string) => setOpt({ ...opt, type: v }))(e.target.value)}>
               {p.types.map((x) => (
-                <option key={x.value} value={x.value}>
+                <NativeSelectOption key={x.value} value={x.value}>
                   {x.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="flxdn-field">
-            <label htmlFor="flxdn-io-paid">{t('Payment when the row does not say')}</label>
-            <select id="flxdn-io-paid" value={opt.paid ? '1' : '0'} onChange={(e) => touch((v: string) => setOpt({ ...opt, paid: v === '1' }))(e.target.value)}>
-              <option value="1">{t('Paid')}</option>
-              <option value="0">{t('Waiting for payment')}</option>
-            </select>
+            <Label htmlFor="flxdn-io-paid">{t('Payment when the row does not say')}</Label>
+            <NativeSelect id="flxdn-io-paid" value={opt.paid ? '1' : '0'} onChange={(e) => touch((v: string) => setOpt({ ...opt, paid: v === '1' }))(e.target.value)}>
+              <NativeSelectOption value="1">{t('Paid')}</NativeSelectOption>
+              <NativeSelectOption value="0">{t('Waiting for payment')}</NativeSelectOption>
+            </NativeSelect>
           </div>
         </div>
         <div className="flxdn-fields-2">
           <div className="flxdn-field">
-            <label htmlFor="flxdn-io-nd">{t('Date when the row has none')}</label>
-            <select id="flxdn-io-nd" value={opt.nodate} onChange={(e) => touch((v: string) => setOpt({ ...opt, nodate: v }))(e.target.value)}>
-              <option value="above">{t('Same as the row above')}</option>
-              <option value="target">{t('The target date of the row')}</option>
-              <option value="day">{t('A day I choose')}</option>
-              <option value="today">{t('Today')}</option>
-            </select>
+            <Label htmlFor="flxdn-io-nd">{t('Date when the row has none')}</Label>
+            <NativeSelect id="flxdn-io-nd" value={opt.nodate} onChange={(e) => touch((v: string) => setOpt({ ...opt, nodate: v }))(e.target.value)}>
+              <NativeSelectOption value="above">{t('Same as the row above')}</NativeSelectOption>
+              <NativeSelectOption value="target">{t('The target date of the row')}</NativeSelectOption>
+              <NativeSelectOption value="day">{t('A day I choose')}</NativeSelectOption>
+              <NativeSelectOption value="today">{t('Today')}</NativeSelectOption>
+            </NativeSelect>
           </div>
           {opt.nodate === 'day' ? (
             <div className="flxdn-field">
-              <label htmlFor="flxdn-io-day">{t('Day')}</label>
+              <Label htmlFor="flxdn-io-day">{t('Day')}</Label>
               <DatePicker id="flxdn-io-day" value={opt.nodateDay} onChange={(v: string) => touch((x: string) => setOpt({ ...opt, nodateDay: x }))(v)} />
             </div>
           ) : null}
@@ -288,134 +289,133 @@ function Preview({ id, p, onGone }: { id: string; p: Pv; onGone: () => void }) {
         <Check switch checked={opt.keepDate} onChange={(x) => touch((v: boolean) => setOpt({ ...opt, keepDate: v }))(x)}>
           {t('Keep the date in the file (otherwise today)')}
         </Check>
-      </section>
+      </Card>
 
       {p.matches.length ? (
-        <section className="flxdn-card flxdn-card--gap">
-          <div className="flxdn-card__head">
+        <Card className="flxdn-card flxdn-card--gap">
+          <CardHeader className="flxdn-card__head">
             <div>
-              <h2 className="flxdn-card__title">{t('Matches')}</h2>
-              <p className="flxdn-card__hint">{t('Each different value in the file is matched once.')}</p>
+              <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Matches')}</CardTitle>
+              <CardDescription className="flxdn-card__hint">{t('Each different value in the file is matched once.')}</CardDescription>
             </div>
-          </div>
+          </CardHeader>
           <div className="flxdn-matches">
             {p.matches.map((m) => (
               <div key={m.group} className="flxdn-match">
                 <h3 className="flxdn-h3">{m.title}</h3>
-                <table className="flxdn-table flxdn-table--compact">
-                  <tbody>
+                <Table className="flxdn-table flxdn-table--compact">
+                  <TableBody>
                     {m.rows.map((r) => (
-                      <tr key={r.key}>
-                        <td>
+                      <TableRow key={r.key}>
+                        <TableCell>
                           {r.raw} <span className="flxdn-muted">×{r.count}</span>
-                        </td>
-                        <td>
-                          <select value={res[m.group + '|' + r.key] ?? ''} aria-label={r.raw} onChange={(e) => touch((v: string) => setRes({ ...res, [m.group + '|' + r.key]: v }))(e.target.value)}>
+                        </TableCell>
+                        <TableCell>
+                          <NativeSelect value={res[m.group + '|' + r.key] ?? ''} aria-label={r.raw} onChange={(e) => touch((v: string) => setRes({ ...res, [m.group + '|' + r.key]: v }))(e.target.value)}>
                             {m.choices.map((c) => (
-                              <option key={c.value} value={c.value}>
+                              <NativeSelectOption key={c.value} value={c.value}>
                                 {c.label}
-                              </option>
+                              </NativeSelectOption>
                             ))}
-                          </select>
-                        </td>
-                      </tr>
+                          </NativeSelect>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             ))}
           </div>
-        </section>
+        </Card>
       ) : null}
 
       <div className="flxdn-actions flxdn-actions--sticky">
-        <button className="flxdn-btn" type="button" disabled={busy} onClick={() => send(false)}>
+        <Button variant="outline" type="button" disabled={busy} onClick={() => send(false)}>
           {t('Apply and check again')}
-        </button>{' '}
-        <button className="flxdn-btn flxdn-btn--primary" type="button" disabled={busy || stale || !p.ready} onClick={() => setAsk('run')}>
+        </Button>{' '}
+        <Button type="button" disabled={busy || stale || !p.ready} onClick={() => setAsk('run')}>
           {p.runLabel}
-        </button>
+        </Button>
         {stale ? <span className="flxdn-help">{t('You changed something: press "Apply and check again" first.')}</span> : null}
       </div>
 
-      <section className="flxdn-card flxdn-card--gap">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Rows')}</h2>
-        </div>
+      <Card className="flxdn-card flxdn-card--gap">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Rows')}</CardTitle>
+        </CardHeader>
         <div className="flxdn-tablewrap">
-          <table className="flxdn-table flxdn-table--compact">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>{t('Donor')}</th>
-                <th>{t('Date')}</th>
-                <th>{t('Donation type')}</th>
-                <th className="num">{t('Quantity')}</th>
-                <th className="num">{t('Amount')}</th>
-                <th>{t('Status')}</th>
-                <th>{t('Check')}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxdn-table flxdn-table--compact">
+            <TableHeader>
+              <TableRow>
+                <TableHead>#</TableHead>
+                <TableHead>{t('Donor')}</TableHead>
+                <TableHead>{t('Date')}</TableHead>
+                <TableHead>{t('Donation type')}</TableHead>
+                <TableHead className="num">{t('Quantity')}</TableHead>
+                <TableHead className="num">{t('Amount')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead>{t('Check')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {p.rows.map((r) => (
-                <tr key={r.n}>
-                  <td>{r.n}</td>
-                  <td className="flxdn-col-main">
+                <TableRow key={r.n}>
+                  <TableCell>{r.n}</TableCell>
+                  <TableCell className="flxdn-col-main">
                     {r.who}
                     {r.sub ? <span className="flxdn-sub2">{r.sub}</span> : null}
-                  </td>
-                  <td data-label={t('Date')}>
+                  </TableCell>
+                  <TableCell data-label={t('Date')}>
                     <span className={r.dated ? undefined : 'flxdn-muted'}>{r.date}</span>
-                  </td>
-                  <td data-label={t('Donation type')}>
+                  </TableCell>
+                  <TableCell data-label={t('Donation type')}>
                     <span>{r.type}</span>
-                  </td>
-                  <td className="num" data-label={t('Quantity')}>
+                  </TableCell>
+                  <TableCell className="num" data-label={t('Quantity')}>
                     <span>{r.quantity}</span>
-                  </td>
-                  <td className="num" data-label={t('Amount')}>
+                  </TableCell>
+                  <TableCell className="num" data-label={t('Amount')}>
                     <span>{r.amount}</span>
-                  </td>
-                  <td data-label={t('Status')}>
+                  </TableCell>
+                  <TableCell data-label={t('Status')}>
                     <span>{r.status}</span>
-                  </td>
-                  <td data-label={t('Check')}>
+                  </TableCell>
+                  <TableCell data-label={t('Check')}>
                     <span>
                       {r.checks.map((c, i) => (
-                        <span key={i} className={'flxdn-pill flxdn-pill--' + c.tone}>
+                        <Badge variant={donationBadgeVariant(c.tone)} radius="full" key={i}>
                           {c.label}
-                        </span>
+                        </Badge>
                       ))}
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {p.more ? <p className="flxdn-muted">{p.more}</p> : null}
-      </section>
+      </Card>
       <div className="flxdn-actions">
-        <button className="flxdn-btn flxdn-btn--danger" type="button" disabled={busy} onClick={() => setAsk('delete')}>
+        <Button variant="destructive" type="button" disabled={busy} onClick={() => setAsk('delete')}>
           {t('Discard this file')}
-        </button>
+        </Button>
       </div>
 
       {ask ? (
         <Modal title={ask === 'run' ? t('Start the import?') : t('Discard this file')} onClose={() => !busy && setAsk(null)}>
           <p>{ask === 'run' ? p.confirm : t('Are you sure?')}</p>
           <div className="flxdn-actions">
-            <button type="button" className="flxdn-btn" disabled={busy} onClick={() => setAsk(null)}>
+            <Button variant="outline" type="button" disabled={busy} onClick={() => setAsk(null)}>
               {t('Close')}
-            </button>
-            <button
+            </Button>
+            <Button variant={ask === 'delete' ? 'destructive' : 'default'}
               type="button"
-              className={'flxdn-btn flxdn-btn--primary' + (ask === 'delete' ? ' flxdn-btn--danger-solid' : '')}
               disabled={busy}
               onClick={() => (ask === 'run' ? send(true) : del.mutate({ input: { id } }))}
             >
               {ask === 'run' ? t('Import') : t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       ) : null}
@@ -450,7 +450,7 @@ function Running({ id, r, again }: { id: string; r: Run; again: () => void }) {
     if (!r.done && !step.isPending) step.mutate({ input: { id } });
   }, [r.pos, r.done]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className="flxdn-card">
+    <Card className="flxdn-card">
       <div className="flxdn-progress">
         <span style={{ width: r.percent + '%' }} />
       </div>
@@ -458,39 +458,39 @@ function Running({ id, r, again }: { id: string; r: Run; again: () => void }) {
       <Kpis k={r.kpis} />
       {r.done ? (
         <div className="flxdn-actions">
-          <Go className="flxdn-btn flxdn-btn--primary" href={r.nextUrl}>
-            {r.nextLabel}
-          </Go>{' '}
-          <button type="button" className="flxdn-btn" onClick={again}>
+          <Button asChild>
+            <Go href={r.nextUrl}>{r.nextLabel}</Go>
+          </Button>{' '}
+          <Button variant="outline" type="button" onClick={again}>
             {t('Another file')}
-          </button>
+          </Button>
         </div>
       ) : null}
       {r.errors.length ? (
         <>
           <h3 className="flxdn-h3">{t('Errors')}</h3>
           <div className="flxdn-tablewrap">
-            <table className="flxdn-table flxdn-table--compact">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>{t('Name')}</th>
-                  <th>{t('Reason')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="flxdn-table flxdn-table--compact">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>{t('Name')}</TableHead>
+                  <TableHead>{t('Reason')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {r.errors.map((e) => (
-                  <tr key={e.n + e.msg}>
-                    <td>{e.n}</td>
-                    <td>{e.name}</td>
-                    <td>{e.msg}</td>
-                  </tr>
+                  <TableRow key={e.n + e.msg}>
+                    <TableCell>{e.n}</TableCell>
+                    <TableCell>{e.name}</TableCell>
+                    <TableCell>{e.msg}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </>
       ) : null}
-    </section>
+    </Card>
   );
 }

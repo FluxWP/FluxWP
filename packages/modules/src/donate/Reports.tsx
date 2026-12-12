@@ -6,6 +6,7 @@ import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateReport, FlxDonateReportSource, FlxDonationReportDelete, FlxDonationReportSave } from '@fluxwp/graphql/operations';
 import { DatePicker, Loading, Modal, Screen } from '@fluxwp/ui';
+import { Button, Card, CardHeader, CardTitle, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -68,13 +69,13 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
   const actions =
     r?.canManage ? (
       <>
-        <button type="button" className="flxdn-btn" onClick={() => go({ page: 'edit', id: '' })}>
+        <Button variant="outline" type="button" onClick={() => go({ page: 'edit', id: '' })}>
           <Ico name="plus" size={15} /> {t('New report')}
-        </button>
+        </Button>
         {r.id ? (
-          <button type="button" className="flxdn-btn" onClick={() => go({ page: 'edit', id: r.id })}>
+          <Button variant="outline" type="button" onClick={() => go({ page: 'edit', id: r.id })}>
             {t('Edit JSON')}
-          </button>
+          </Button>
         ) : null}
       </>
     ) : null;
@@ -86,33 +87,33 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
   if (!r) body = q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />;
   else if (!r.id)
     body = (
-      <div className="flxdn-panel">
+      <Card className="flxdn-panel">
         <div className="flxdn-emptystate">
           <h2>{t('No reports')}</h2>
         </div>
-      </div>
+      </Card>
     );
   else
     body = (
       <div className={q.isFetching ? 'is-busy' : undefined}>
         <nav className="flxdn-chipnav" aria-label={t('Reports')}>
           {r.reports.map((x) => (
-            <button key={x.value} type="button" className={'flxdn-chipnav__a' + (x.value === r.id ? ' is-active' : '')} onClick={() => go({ page: 'reports', id: x.value, period: '', from: '', to: '' })}>
+            <Button variant={x.value === r.id ? 'default' : 'outline'} size="sm" key={x.value} type="button" aria-pressed={x.value === r.id} onClick={() => go({ page: 'reports', id: x.value, period: '', from: '', to: '' })}>
               {x.label}
-            </button>
+            </Button>
           ))}
         </nav>
         <form className="flxdn-filters" onSubmit={show}>
-          <label>
-            <select value={period} onChange={(e) => setPeriod(e.target.value)} aria-label={t('Period')}>
+          <Label>
+            <NativeSelect value={period} onChange={(e) => setPeriod(e.target.value)} aria-label={t('Period')}>
               {r.periods.map((p) => (
-                <option key={p.value} value={p.value}>
+                <NativeSelectOption key={p.value} value={p.value}>
                   {p.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
-          <label>
+            </NativeSelect>
+          </Label>
+          <Label>
             {t('From')}{' '}
             <DatePicker
               value={from}
@@ -122,8 +123,8 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
               }}
               aria-label={t('From')}
             />
-          </label>
-          <label>
+          </Label>
+          <Label>
             {t('To')}{' '}
             <DatePicker
               value={to}
@@ -133,68 +134,68 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
               }}
               aria-label={t('To')}
             />
-          </label>
+          </Label>
           <div className="flxdn-filters__end">
-            <button className="flxdn-btn flxdn-btn--primary" type="submit">
+            <Button type="submit">
               {t('Show')}
-            </button>{' '}
-            <a className="flxdn-btn" href={r.csvUrl}>
-              <Ico name="download" /> {t('CSV')}
-            </a>
+            </Button>{' '}
+            <Button variant="outline" asChild>
+              <a href={r.csvUrl}><Ico name="download" /> {t('CSV')}</a>
+            </Button>
           </div>
         </form>
         {r.description ? <p className="flxdn-muted">{r.description}</p> : null}
         {r.kpis.length ? (
           <div className="flxdn-kpis">
             {r.kpis.map((k) => (
-              <div key={k.label} className="flxdn-kpi">
+              <Card key={k.label} className="flxdn-kpi">
                 <div className="flxdn-kpi__label">{k.label}</div>
                 <div className="flxdn-kpi__value">{k.value}</div>
                 {k.sub ? <div className="flxdn-kpi__sub">{k.sub}</div> : null}
-              </div>
+              </Card>
             ))}
           </div>
         ) : null}
-        <div className="flxdn-panel">
+        <Card className="flxdn-panel">
           {!r.rows.length ? (
             <div className="flxdn-emptystate">
               <h2>{t('Nothing in this period')}</h2>
             </div>
           ) : (
             <div className="flxdn-tablewrap">
-              <table className="flxdn-table flxdn-report">
-                <thead>
-                  <tr>
+              <Table className="flxdn-table flxdn-report">
+                <TableHeader>
+                  <TableRow>
                     {r.columns.map((c) => (
-                      <th key={c.label} scope="col" className={c.num ? 'num' : undefined}>
+                      <TableHead key={c.label} scope="col" className={c.num ? 'num' : undefined}>
                         {c.label}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {r.rows.map((row, i) => {
                     const firstNum = r.columns.findIndex((c) => c.num);
                     return (
-                      <tr key={i}>
+                      <TableRow key={i}>
                         {row.cells.map((cell, j) => {
                           const c = r.columns[j];
                           return (
-                            <td key={j} className={c?.num ? 'num' : j === 0 ? 'flxdn-col-main' : undefined} data-label={c?.label}>
+                            <TableCell key={j} className={c?.num ? 'num' : j === 0 ? 'flxdn-col-main' : undefined} data-label={c?.label}>
                               <span>{cell}</span>
                               {row.bar > 0 && j === firstNum ? <span className="flxdn-rbar" style={{ width: row.bar + '%' }} /> : null}
-                            </td>
+                            </TableCell>
                           );
                         })}
-                      </tr>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
           {r.note ? <p className="flxdn-muted">{r.note}</p> : null}
-        </div>
+        </Card>
       </div>
     );
   return (
@@ -243,9 +244,9 @@ function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice:
     onError: fail,
   });
   const back = (
-    <button type="button" className="flxdn-back flxdn-linkbtn" onClick={() => go({ page: 'reports', id, period: '', from: '', to: '' })}>
+    <Button variant="link" size="sm" type="button" className="flxdn-back flxdn-linkbtn" onClick={() => go({ page: 'reports', id, period: '', from: '', to: '' })}>
       <span aria-hidden="true">‹</span> {t('Reports')}
-    </button>
+    </Button>
   );
   if (!s) {
     return (
@@ -258,7 +259,7 @@ function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice:
   return (
     <Screen className="flxdn" width="wide" icon={host.appIcon} title={s.title || t('New report')} actions={back} notice={notice}>
       <div className="flxdn-grid flxdn-grid--2-1">
-        <section className="flxdn-card">
+        <Card className="flxdn-card">
           <form
             className="flxdn-form"
             onSubmit={(e) => {
@@ -267,25 +268,25 @@ function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice:
             }}
           >
             <div className="flxdn-field">
-              <label htmlFor="flxdn-rj">{t('Report (JSON)')}</label>
-              <textarea id="flxdn-rj" rows={22} className="flxdn-code" spellCheck={false} value={text} onChange={(e) => setJson(e.target.value)} />
+              <Label htmlFor="flxdn-rj">{t('Report (JSON)')}</Label>
+              <Textarea id="flxdn-rj" rows={22} className="flxdn-code" spellCheck={false} value={text} onChange={(e) => setJson(e.target.value)} />
             </div>
             <div className="flxdn-actions">
-              <button className="flxdn-btn flxdn-btn--primary" type="submit" disabled={busy}>
+              <Button type="submit" disabled={busy}>
                 {t('Save')}
-              </button>
+              </Button>
               {s.edited ? (
-                <button className="flxdn-btn flxdn-btn--danger" type="button" disabled={busy} onClick={() => setAsk(true)}>
+                <Button variant="destructive" type="button" disabled={busy} onClick={() => setAsk(true)}>
                   {s.builtin ? t('Put back the original') : t('Delete')}
-                </button>
+                </Button>
               ) : null}
             </div>
           </form>
-        </section>
-        <aside className="flxdn-card">
-          <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{t('What you can use')}</h2>
-          </div>
+        </Card>
+        <Card role="complementary" className="flxdn-card">
+          <CardHeader className="flxdn-card__head">
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('What you can use')}</CardTitle>
+          </CardHeader>
           {s.help.map((h) => (
             <div key={h.source}>
               <h3 className="flxdn-h3">
@@ -306,18 +307,18 @@ function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice:
             <b>period</b> {s.periods} · <b>date</b> created, done, target · <b>sort</b> "-amount" · <b>chart</b> "bar" · <b>limit</b>
           </p>
           <p className="flxdn-help">{t('Titles can be one text or {"tr": "...", "en": "..."}.')}</p>
-        </aside>
+        </Card>
       </div>
       {ask ? (
         <Modal title={s.builtin ? t('Put back the original') : t('Delete')} onClose={() => !busy && setAsk(false)}>
           <p>{t('Are you sure?')}</p>
           <div className="flxdn-actions">
-            <button type="button" className="flxdn-btn" disabled={busy} onClick={() => setAsk(false)}>
+            <Button variant="outline" type="button" disabled={busy} onClick={() => setAsk(false)}>
               {t('Close')}
-            </button>
-            <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--danger-solid" disabled={busy} onClick={() => del.mutate({ input: { id: s.id } })}>
+            </Button>
+            <Button variant="destructive" type="button" disabled={busy} onClick={() => del.mutate({ input: { id: s.id } })}>
               {s.builtin ? t('Put back the original') : t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       ) : null}

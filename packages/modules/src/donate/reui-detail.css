@@ -1,0 +1,46 @@
+/* Donation list and sheet layout. Colours and control states come from the active ReUI theme. */
+.flx-reui.flxb { min-width: 0; }
+.flx-reui.flxb .flxdn-list-panel { padding: 0; gap: 0; overflow: hidden; }
+.flx-reui.flxb .flxdn-list-panel .flxdn-bulkbar { position: static; }
+.flx-reui.flxb .flxdn-list-panel[aria-busy=true] [data-slot=table-body] { opacity: .72; }
+.flx-reui.flxb .flxdn-table--gifts td { white-space: normal; overflow-wrap: anywhere; }
+.flx-reui.flxb .flxdn-table--gifts .flxdn-c-amount,
+.flx-reui.flxb .flxdn-table--gifts .flxdn-col-date { white-space: nowrap; }
+.flx-reui.flxb .flxdn-table--gifts [data-state=selected] > td { background: color-mix(in srgb, var(--flux-primary, #4338ca) 8%, var(--flux-surface, #fff)); }
+.flx-reui.flxb .flxdn-table--gifts .flxdn-row-main { pointer-events: auto; }
+.flx-reui.flxb .flxdn-select-field { display: grid; min-width: 0; gap: .375rem; }
+.flx-reui.flxb .flxdn-select-field [data-slot=native-select-wrapper] { width: 100%; min-width: 0; }
+.flx-reui.flxb .flxdn-select-field select { width: 100%; max-width: 17rem; min-width: 0; }
+.flx-reui.flxb .flxdn-sheet[data-side=right] { display: flex; flex-direction: column; width: min(100%, 33rem); max-width: 100%; overflow: hidden; gap: 0; }
+.flx-reui.flxb .flxdn-sheet [data-slot=sheet-header] { padding: 1.25rem 3rem 1.1rem 1.25rem; border-bottom: 1px solid var(--flux-border, #e4e4e7); }
+.flx-reui.flxb .flxdn-sheet [data-slot=sheet-title] { margin: 0; outline: none; }
+.flx-reui.flxb .flxdn-sheet [data-slot=sheet-description] { margin: 0; }
+.flx-reui.flxb .flxdn-sheet-body { display: flex; flex-direction: column; gap: 1.25rem; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; }
+.flx-reui.flxb .flxdn-sheet-body > * { flex-shrink: 0; }
+.flx-reui.flxb .flxdn-sheet-facts { margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.flx-reui.flxb .flxdn-sheet-facts dt { color: var(--flux-text-muted, #52525b); font-size: .8rem; margin-bottom: .25rem; }
+.flx-reui.flxb .flxdn-sheet-facts dd { color: var(--flux-text, #18181b); margin: 0; font-size: .875rem; font-weight: 500; overflow-wrap: anywhere; }
+.flx-reui.flxb .flxdn-sheet td:first-child { white-space: normal; overflow-wrap: anywhere; }
+.flx-reui.flxb .flxdn-sheet :is(td, th):last-child { text-align: end; font-variant-numeric: tabular-nums; }
+.flx-reui.flxb .flxdn-sheet-edit { display: grid; gap: 1rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.flx-reui.flxb .flxdn-sheet-edit legend { font-size: .95rem; font-weight: 600; margin: 0 0 .75rem; padding: 0; }
+.flx-reui.flxb .flxdn-sheet-edit p { margin: 0; color: var(--flux-text-muted, #52525b); }
+.flx-reui.flxb .flxdn-quick-edit { display: grid; gap: .5rem; grid-template-columns: minmax(0,1fr) auto; align-items: end; min-width: 0; }
+.flx-reui.flxb .flxdn-quick-edit label { grid-column: 1 / -1; }
+.flx-reui.flxb .flxdn-quick-edit [data-slot=native-select-wrapper],
+.flx-reui.flxb .flxdn-quick-edit select { width: 100%; min-width: 0; max-width: none; }
+.flx-reui.flxb .flxdn-quick-edit:has(.flxdn-quick-confirm) [data-slot=native-select-wrapper] { grid-column: 1 / -1; }
+.flx-reui.flxb .flxdn-quick-confirm { display: flex; gap: .5rem; flex-wrap: wrap; grid-column: 1 / -1; }
+.flx-reui.flxb .flxdn-quick-confirm p { width: 100%; }
+.flx-reui.flxb .flxdn-quick-names { display: grid; gap: .75rem; }
+.flx-reui.flxb .flxdn-quick-names > div { display: grid; gap: .5rem; }
+.flx-reui.flxb .flxdn-quick-names button { justify-self: start; }
+.flx-reui.flxb .flxdn-sheet-notice { padding: .625rem 1.25rem; background: var(--flux-surface2, #f4f4f5); font-size: .875rem; overflow-wrap: anywhere; }
+.flx-reui.flxb .flxdn-sheet-notice[role=alert] { color: var(--flux-danger, #b42318); }
+.flx-reui.flxb .flxdn-sheet [data-slot=sheet-footer] { flex-direction: row; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; padding: 1rem 1.25rem; border-top: 1px solid var(--flux-border, #e4e4e7); }
+@media (max-width: 480px) {
+  .flx-reui.flxb .flxdn-quick-edit { grid-template-columns: minmax(0,1fr); }
+  .flx-reui.flxb .flxdn-select-field select { max-width: none; }
+  .flx-reui.flxb .flxdn-sheet-body { padding: 1rem; }
+  .flx-reui.flxb .flxdn-sheet [data-slot=sheet-footer] > * { flex: 1 1 auto; }
+}

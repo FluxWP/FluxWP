@@ -1060,6 +1060,10 @@ html body .flxa-pal .flxa-pal-in input[type=search], html body .flxa-pal .flxa-p
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu > li > .ab-item[data-flxa-l]::after { content: attr(data-flxa-l); margin-left: 4px; padding: 0; color: var(--flxa-text); }
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu > li.menupop > .ab-sub-wrapper { position: static; box-shadow: none; border: 0; margin: 0 0 0 28px !important; }
 }
+@media screen and (max-width: 350px) {
+	/* Keep both groups on one row without reducing mobile tap targets below 44px. */
+	html body.flxa #wpadminbar #wp-admin-bar-root-default > li > .ab-item { box-sizing: border-box; width: 44px !important; min-width: 44px !important; padding: 0 !important; }
+}
 @media screen and (max-width: 782px) {
 	html body.flxa #wpadminbar #wp-admin-bar-top-secondary .flxa-ab-btn > .ab-item { min-width: 44px; width: 44px; padding: 0 !important; }
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu > li { float: none !important; width: auto !important; }
@@ -1857,3 +1861,50 @@ html body.flxa #adminmenu li.menu-top div.wp-menu-image.flxa-svgmask::before { -
 html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image.svg-icon > svg { width: 16px; height: 16px; color: #fff; }
 html body.flxa #adminmenu li.menu-top.flxa-letter div.wp-menu-image::before { width: 16px; height: 16px; line-height: 16px !important; border-radius: 0; background: none; color: #fff !important; font-size: 13px !important; }
 html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image img { display: none; }
+
+/* ReUI sidebar. WordPress owns the desktop widths, scroll container and view transition. */
+#flxa-reui-sidebar,
+#flxa-reui-sidebar [data-slot^="sidebar"],
+#flxa-sidebar-portal.flux-root { display: contents; }
+#flxa-reui-sidebar [data-state="collapsed"] .flxa-fold-btn { transform: scaleX(-1); }
+#flxa-sidebar-portal [data-slot="sheet-overlay"] {
+	position: fixed; inset: 0; z-index: 100110;
+	background: var(--flxa-scrim); backdrop-filter: blur(2px); touch-action: none;
+}
+#flxa-sidebar-portal .flxa-sidebar-sheet[data-side="left"] {
+	--sidebar-width: min(320px, 86vw);
+	position: fixed; z-index: 100111; inset: 0 auto 0 0;
+	width: var(--sidebar-width); max-width: none; height: 100%;
+	padding: 0; margin: 0; border: 0; border-radius: 0 22px 22px 0;
+	color: var(--flxa-text); background: var(--flxa-side); box-shadow: var(--flxa-shadow-lg);
+	font: inherit; outline: 0; overflow: visible;
+}
+#flxa-sidebar-portal .flxa-sidebar-sheet [role="navigation"],
+#flxa-sidebar-portal [data-slot="sidebar-inner"] { height: 100%; }
+body.flxa #flxa-sidebar-portal #adminmenuwrap {
+	position: relative !important; inset: auto; width: 100%; height: 100%;
+	visibility: visible; transition: none; transform: none; box-shadow: none;
+	padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+#flxa-sidebar-portal #adminmenu .flxa-search { padding: 0 10px; border: 1px solid var(--flxa-card-b); }
+#flxa-sidebar-portal .flxa-sidebar-close {
+	display: grid; place-items: center; width: 40px; height: 40px; grid-column: 2; grid-row: 1;
+	border-radius: 10px; padding: 0; border: 1px solid var(--flxa-card-b);
+	color: var(--flxa-muted); background: var(--flxa-card); cursor: pointer;
+}
+#flxa-sidebar-portal .flxa-sidebar-close:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+#flxa-sidebar-portal .flxa-sidebar-close:focus-visible { outline: 2px solid var(--flxa-accent); outline-offset: 2px; }
+#flxa-sidebar-portal .flxa-resizer,
+body.flxa:has(#flxa-sidebar-portal .flxa-sidebar-sheet) #flxa-scrim { display: none; }
+
+@keyframes flxa-reui-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes flxa-reui-out { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes flxa-reui-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flxa-reui-fade-out { from { opacity: 1; } to { opacity: 0; } }
+#flxa-sidebar-portal .flxa-sidebar-sheet[data-state="open"] { animation: flxa-reui-in .28s cubic-bezier(.22, .85, .28, 1); }
+#flxa-sidebar-portal .flxa-sidebar-sheet[data-state="closed"] { animation: flxa-reui-out .18s ease-in forwards; }
+#flxa-sidebar-portal [data-slot="sheet-overlay"][data-state="open"] { animation: flxa-reui-fade-in .2s ease-out; }
+#flxa-sidebar-portal [data-slot="sheet-overlay"][data-state="closed"] { animation: flxa-reui-fade-out .18s ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+	#flxa-sidebar-portal [data-state] { animation: none !important; }
+}

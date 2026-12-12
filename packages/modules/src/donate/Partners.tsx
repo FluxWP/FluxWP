@@ -21,9 +21,10 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxDonatePartnerQuery, FlxDonatePartnersQuery } from '@fluxwp/graphql/types';
 import { Avatar, Check, DatePicker, ListBar, Loading, Modal, Screen, Select, Tabs, type ScreenBack, type SelectOption } from '@fluxwp/ui';
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { Phone, phoneOf } from './Add';
-import { Ico, useBackButton, useDonate } from './shared';
+import { donationBadgeVariant, Ico, useBackButton, useDonate } from './shared';
 import { Failed } from './Subscriptions';
 
 type Tab = 'list' | 'settle';
@@ -97,9 +98,9 @@ export function Partners({ page, query, notice }: { page: 'partners' | 'settle';
       subtitle={label ? t('Who brings gifts in and who carries the work out (%s), their agreed prices and payments.', label) : undefined}
       actions={
         canManage ? (
-          <button type="button" className="flxdn-btn flxdn-btn--primary" onClick={() => setOpen(0)}>
+          <Button type="button" onClick={() => setOpen(0)}>
             <Ico name="plus" size={15} /> {t('New partner')}
-          </button>
+          </Button>
         ) : null
       }
       notice={open === null ? notice : null}
@@ -132,32 +133,32 @@ function List({ data, onOpen }: { data: FlxDonatePartnersQuery['flxDonationPartn
   const { t } = useDonate();
   if (!data.items.length) {
     return (
-      <div className="flxdn-panel">
+      <Card className="flxdn-panel">
         <div className="flxdn-emptystate">
           <Ico name="users" size={32} />
           <h2>{t('No partners yet')}</h2>
           <p>{t('Add the places or organisations that carry the work out, and the offices that bring gifts in.')}</p>
         </div>
-      </div>
+      </Card>
     );
   }
   return (
-    <div className="flxdn-panel">
+    <Card className="flxdn-panel">
       <div className="flxdn-tablewrap">
-        <table className="flxdn-table">
-          <thead>
-            <tr>
-              <th scope="col">{t('Name')}</th>
-              <th scope="col">{t('Role')}</th>
-              <th scope="col">{t('Donation types')}</th>
-              <th scope="col">{t('Agreement')}</th>
-              <th scope="col">{t('Contact')}</th>
-              <th scope="col">{t('Status')}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="flxdn-table">
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t('Name')}</TableHead>
+              <TableHead scope="col">{t('Role')}</TableHead>
+              <TableHead scope="col">{t('Donation types')}</TableHead>
+              <TableHead scope="col">{t('Agreement')}</TableHead>
+              <TableHead scope="col">{t('Contact')}</TableHead>
+              <TableHead scope="col">{t('Status')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {data.items.map((p) => (
-              <tr
+              <TableRow
                 key={p.databaseId}
                 className="flxdn-row-click"
                 tabIndex={0}
@@ -169,33 +170,33 @@ function List({ data, onOpen }: { data: FlxDonatePartnersQuery['flxDonationPartn
                   if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(p.databaseId);
                 }}
               >
-                <td className="flxdn-col-main">
-                  <button type="button" className="flxdn-linkbtn" onClick={() => onOpen(p.databaseId)}>
+                <TableCell className="flxdn-col-main">
+                  <Button variant="link" size="sm" type="button" className="flxdn-linkbtn" onClick={() => onOpen(p.databaseId)}>
                     {p.name}
-                  </button>
+                  </Button>
                   {p.group ? <span className="flxdn-sub2">{p.group}</span> : null}
-                </td>
-                <td data-label={t('Role')}>
+                </TableCell>
+                <TableCell data-label={t('Role')}>
                   <span>{p.roles}</span>
-                </td>
-                <td data-label={t('Donation types')}>
+                </TableCell>
+                <TableCell data-label={t('Donation types')}>
                   <span>{p.types}</span>
-                </td>
-                <td data-label={t('Agreement')}>
+                </TableCell>
+                <TableCell data-label={t('Agreement')}>
                   <span>{p.agreement}</span>
-                </td>
-                <td data-label={t('Contact')}>
+                </TableCell>
+                <TableCell data-label={t('Contact')}>
                   <span>{p.contact}</span>
-                </td>
-                <td data-label={t('Status')}>
-                  <span>{p.active ? <span className="flxdn-pill flxdn-pill--ok">{t('Active')}</span> : <span className="flxdn-pill flxdn-pill--muted">{t('Passive')}</span>}</span>
-                </td>
-              </tr>
+                </TableCell>
+                <TableCell data-label={t('Status')}>
+                  <span>{p.active ? <Badge variant="success-light" radius="full">{t('Active')}</Badge> : <Badge variant="secondary" radius="full">{t('Passive')}</Badge>}</span>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -240,147 +241,147 @@ function Settlement({ value, onChange }: { value: Settle; onChange: (s: Settle) 
     <div className={q.isFetching ? 'is-busy' : undefined}>
       <div className="flxdn-seg">
         {kinds.map((x) => (
-          <button key={x.k} type="button" className={x.k === value.kind ? 'is-on' : undefined} onClick={() => onChange({ kind: x.k, period: /^\d{4}-\d{2}$/.test(value.period) ? value.period : NONE, partner: 0 })}>
+          <Button variant="ghost" size="sm" key={x.k} type="button" className={x.k === value.kind ? 'is-on' : undefined} onClick={() => onChange({ kind: x.k, period: /^\d{4}-\d{2}$/.test(value.period) ? value.period : NONE, partner: 0 })}>
             {x.l}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flxdn-months">
         {s.months.map((m) => (
-          <button key={m.key} type="button" className={'flxdn-month' + (m.key === s.period ? ' is-on' : '')} onClick={() => onChange({ ...value, period: m.key })}>
+          <Button variant="ghost" size="sm" key={m.key} type="button" className={'flxdn-month' + (m.key === s.period ? ' is-on' : '')} onClick={() => onChange({ ...value, period: m.key })}>
             <b>{m.label}</b>
             <span>{m.count}</span>
             <small>{m.sum}</small>
-          </button>
+          </Button>
         ))}
       </div>
       <form className="flxdn-filters" onSubmit={show}>
-        <label>
+        <Label>
           {t('From')} <DatePicker value={from} onChange={setFrom} aria-label={t('From')} />
-        </label>
-        <label>
+        </Label>
+        <Label>
           {t('To')} <DatePicker value={to} onChange={setTo} aria-label={t('To')} />
-        </label>
-        <label>
-          <select value={pid} onChange={(e) => setPid(e.target.value)} aria-label={t('Partner')}>
-            <option value="">{t('All partners')}</option>
+        </Label>
+        <Label>
+          <NativeSelect value={pid} onChange={(e) => setPid(e.target.value)} aria-label={t('Partner')}>
+            <NativeSelectOption value="">{t('All partners')}</NativeSelectOption>
             {s.partners.map((p) => (
-              <option key={p.value} value={p.value}>
+              <NativeSelectOption key={p.value} value={p.value}>
                 {p.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-        </label>
+          </NativeSelect>
+        </Label>
         <div className="flxdn-filters__end">
-          <button className="flxdn-btn flxdn-btn--primary" type="submit">
+          <Button type="submit">
             {t('Show')}
-          </button>{' '}
-          <a className="flxdn-btn" href={s.csvUrl}>
-            <Ico name="download" /> {t('CSV')}
-          </a>
+          </Button>{' '}
+          <Button variant="outline" asChild>
+            <a href={s.csvUrl}><Ico name="download" /> {t('CSV')}</a>
+          </Button>
         </div>
       </form>
-      <div className="flxdn-panel">
+      <Card className="flxdn-panel">
         {!s.rows.length ? (
           <div className="flxdn-emptystate">
             <h2>{t('Nothing in this period')}</h2>
           </div>
         ) : (
           <div className="flxdn-tablewrap">
-            <table className="flxdn-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Partner')}</th>
-                  <th scope="col" className="num">
+            <Table className="flxdn-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Partner')}</TableHead>
+                  <TableHead scope="col" className="num">
                     {t('Records')}
-                  </th>
-                  <th scope="col" className="num">
+                  </TableHead>
+                  <TableHead scope="col" className="num">
                     {service ? t('Cost') : t('Gift price')}
-                  </th>
-                  <th scope="col" className="num">
+                  </TableHead>
+                  <TableHead scope="col" className="num">
                     {service ? t('Paid') : t('Received')}
-                  </th>
-                  <th scope="col" className="num">
+                  </TableHead>
+                  <TableHead scope="col" className="num">
                     {t('Open')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {s.rows.map((r) => (
-                  <tr key={r.partnerId}>
-                    <td className="flxdn-col-main">
-                      <button type="button" className="flxdn-linkbtn" onClick={() => onChange({ ...value, period: s.period, partner: r.partnerId })}>
+                  <TableRow key={r.partnerId}>
+                    <TableCell className="flxdn-col-main">
+                      <Button variant="link" size="sm" type="button" className="flxdn-linkbtn" onClick={() => onChange({ ...value, period: s.period, partner: r.partnerId })}>
                         {r.name}
-                      </button>
+                      </Button>
                       {r.note ? <span className="flxdn-sub2">{r.note}</span> : null}
                       {r.uncosted ? <span className="flxdn-sub2">{r.uncosted}</span> : null}
-                    </td>
-                    <td className="num" data-label={t('Records')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={t('Records')}>
                       {r.count}
-                    </td>
-                    <td className="num" data-label={service ? t('Cost') : t('Gift price')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={service ? t('Cost') : t('Gift price')}>
                       {r.sum}
-                    </td>
-                    <td className="num" data-label={service ? t('Paid') : t('Received')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={service ? t('Paid') : t('Received')}>
                       {r.moved}
-                    </td>
-                    <td className="num" data-label={t('Open')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={t('Open')}>
                       <b>{r.open}</b>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </div>
+      </Card>
       {s.detail && s.detail.items.length ? (
-        <section className="flxdn-card flxdn-card--gap">
-          <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{s.detail.name}</h2>
+        <Card className="flxdn-card flxdn-card--gap">
+          <CardHeader className="flxdn-card__head">
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{s.detail.name}</CardTitle>
             {s.detail.canReprice ? (
-              <button type="button" className="flxdn-btn flxdn-btn--sm" disabled={reprice.isPending} onClick={() => reprice.mutate({ input: { partnerId: value.partner, period: s.period } })}>
+              <Button variant="outline" size="sm" type="button" disabled={reprice.isPending} onClick={() => reprice.mutate({ input: { partnerId: value.partner, period: s.period } })}>
                 {t('Re-read prices from the agreements')}
-              </button>
+              </Button>
             ) : null}
-          </div>
+          </CardHeader>
           <div className="flxdn-tablewrap">
-            <table className="flxdn-table flxdn-table--compact">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Date')}</th>
-                  <th scope="col">{t('Code')}</th>
-                  <th scope="col">{t('On behalf of')}</th>
-                  <th scope="col">{t('Option')}</th>
-                  <th scope="col">{t('Status')}</th>
-                  <th scope="col" className="num">
+            <Table className="flxdn-table flxdn-table--compact">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Date')}</TableHead>
+                  <TableHead scope="col">{t('Code')}</TableHead>
+                  <TableHead scope="col">{t('On behalf of')}</TableHead>
+                  <TableHead scope="col">{t('Option')}</TableHead>
+                  <TableHead scope="col">{t('Status')}</TableHead>
+                  <TableHead scope="col" className="num">
                     {t('Price')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {s.detail.items.map((x, i) => (
-                  <tr key={x.code + i}>
-                    <td data-label={t('Date')}>{x.date}</td>
-                    <td data-label={t('Code')}>
+                  <TableRow key={x.code + i}>
+                    <TableCell data-label={t('Date')}>{x.date}</TableCell>
+                    <TableCell data-label={t('Code')}>
                       <a className="flxdn-mono" href={x.trackUrl}>
                         {x.code}
                       </a>
-                    </td>
-                    <td data-label={t('On behalf of')}>{x.beneficiary}</td>
-                    <td data-label={t('Option')}>{x.option}</td>
-                    <td data-label={t('Status')}>
-                      <span className={'flxdn-pill flxdn-pill--' + x.tone}>{x.status}</span>
-                    </td>
-                    <td className="num" data-label={t('Price')}>
+                    </TableCell>
+                    <TableCell data-label={t('On behalf of')}>{x.beneficiary}</TableCell>
+                    <TableCell data-label={t('Option')}>{x.option}</TableCell>
+                    <TableCell data-label={t('Status')}>
+                      <Badge variant={donationBadgeVariant(x.tone)} radius="full">{x.status}</Badge>
+                    </TableCell>
+                    <TableCell className="num" data-label={t('Price')}>
                       {x.price}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
+        </Card>
       ) : null}
     </div>
   );
@@ -514,13 +515,13 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
   };
   const toggleType = (tid: number, on: boolean) => set('typeIds', on ? [...v.typeIds, tid] : v.typeIds.filter((x) => x !== tid));
   const curSelect = (id: string, value: string, onChange: (c: string) => void) => (
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+    <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
       {(p.currencies.includes(value) ? p.currencies : [...p.currencies, value]).map((c) => (
-        <option key={c} value={c}>
+        <NativeSelectOption key={c} value={c}>
           {c}
-        </option>
+        </NativeSelectOption>
       ))}
-    </select>
+    </NativeSelect>
   );
   const busyDel = priceDelete.isPending || payDelete.isPending;
   const typeChoices = groupTypeOptions(p.types, p.typeOptions, t('All options'));
@@ -528,20 +529,20 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
   const summary = p.databaseId ? (
     <div className="flxdn-psum">
       <div className="flxdn-psum__chips">
-        {p.isService ? <span className="flxdn-pill flxdn-pill--ok">{t('Carries the work out (%s)', p.partnerLabel)}</span> : null}
-        {p.isSource ? <span className="flxdn-pill flxdn-pill--ok">{t('Brings gifts in (office, organization)')}</span> : null}
-        {p.active ? <span className="flxdn-pill flxdn-pill--ok">{t('Active')}</span> : <span className="flxdn-pill flxdn-pill--muted">{t('Passive')}</span>}
-        <span className="flxdn-pill flxdn-pill--muted">
+        {p.isService ? <Badge variant="success-light" radius="full">{t('Carries the work out (%s)', p.partnerLabel)}</Badge> : null}
+        {p.isSource ? <Badge variant="success-light" radius="full">{t('Brings gifts in (office, organization)')}</Badge> : null}
+        {p.active ? <Badge variant="success-light" radius="full">{t('Active')}</Badge> : <Badge variant="secondary" radius="full">{t('Passive')}</Badge>}
+        <Badge variant="secondary" radius="full">
           {t('Agreements')}: {p.agreements.length}
-        </span>
-        <span className="flxdn-pill flxdn-pill--muted">
+        </Badge>
+        <Badge variant="secondary" radius="full">
           {t('Payments')}: {p.payments.length}
-        </span>
+        </Badge>
       </div>
       {onSettle ? (
-        <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => onSettle(p.databaseId)}>
+        <Button variant="outline" size="sm" type="button" onClick={() => onSettle(p.databaseId)}>
           {t('Settlement')}
-        </button>
+        </Button>
       ) : null}
       {p.stats.length ? (
         <dl className="flxdn-pstats">
@@ -561,21 +562,21 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
       {summary}
       {p.databaseId && (p.isSource || p.members.length) ? <Members p={p} /> : null}
       <div className="flxdn-grid flxdn-grid--1-1">
-        <section className="flxdn-card">
-          <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{asOrg ? t('Organization') : t('Partner')}</h2>
-          </div>
+        <Card className="flxdn-card">
+          <CardHeader className="flxdn-card__head">
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{asOrg ? t('Organization') : t('Partner')}</CardTitle>
+          </CardHeader>
           <form className="flxdn-form flxdn-pform" ref={formRef} onSubmit={submit} autoComplete="off">
             <fieldset disabled={!can} className="flxdn-fieldset flxdn-pform__sections">
               <div className="flxdn-psect">
                 <div className="flxdn-fields-2">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pn">{t('Name')}</label>
-                    <input id="flxdn-pn" type="text" maxLength={190} required autoFocus={!p.databaseId} value={v.name} onChange={(e) => set('name', e.target.value)} />
+                    <Label htmlFor="flxdn-pn">{t('Name')}</Label>
+                    <Input id="flxdn-pn" type="text" maxLength={190} required autoFocus={!p.databaseId} value={v.name} onChange={(e) => set('name', e.target.value)} />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pg">{t('Group')}</label>
-                    <input id="flxdn-pg" type="text" maxLength={190} value={v.group} onChange={(e) => set('group', e.target.value)} />
+                    <Label htmlFor="flxdn-pg">{t('Group')}</Label>
+                    <Input id="flxdn-pg" type="text" maxLength={190} value={v.group} onChange={(e) => set('group', e.target.value)} />
                     <p className="flxdn-help">{t('Optional, for reports (e.g. country or region).')}</p>
                   </div>
                 </div>
@@ -596,11 +597,11 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
                   <h3 className="flxdn-psect__title">{t('Responsible people')}</h3>
                   <div className="flxdn-fields-2">
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-plead">{t('Lead')}</label>
+                      <Label htmlFor="flxdn-plead">{t('Lead')}</Label>
                       <Select id="flxdn-plead" value={String(v.lead)} onChange={(x) => set('lead', Number(x))} options={staffChoices} />
                     </div>
                     <div className="flxdn-field">
-                      <label htmlFor="flxdn-pacc">{t('Accounting')}</label>
+                      <Label htmlFor="flxdn-pacc">{t('Accounting')}</Label>
                       <Select id="flxdn-pacc" value={String(v.accounting)} onChange={(x) => set('accounting', Number(x))} options={staffChoices} />
                     </div>
                   </div>
@@ -621,19 +622,19 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
                 <h3 className="flxdn-psect__title">{t('Contact')}</h3>
                 <div className="flxdn-fields-2">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pc">{t('Contact person')}</label>
-                    <input id="flxdn-pc" type="text" maxLength={190} autoComplete="off" value={v.contactName} onChange={(e) => set('contactName', e.target.value)} />
+                    <Label htmlFor="flxdn-pc">{t('Contact person')}</Label>
+                    <Input id="flxdn-pc" type="text" maxLength={190} autoComplete="off" value={v.contactName} onChange={(e) => set('contactName', e.target.value)} />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pp">{t('Phone (WhatsApp)')}</label>
+                    <Label htmlFor="flxdn-pp">{t('Phone (WhatsApp)')}</Label>
                     <Phone id="flxdn-pp" k="partner" value={v.phone} label={t('Phone (WhatsApp)')} />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pe">{t('E-mail')}</label>
-                    <input id="flxdn-pe" type="email" maxLength={190} autoComplete="off" value={v.email} onChange={(e) => set('email', e.target.value)} />
+                    <Label htmlFor="flxdn-pe">{t('E-mail')}</Label>
+                    <Input id="flxdn-pe" type="email" maxLength={190} autoComplete="off" value={v.email} onChange={(e) => set('email', e.target.value)} />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pcur">{t('Currency')}</label>
+                    <Label htmlFor="flxdn-pcur">{t('Currency')}</Label>
                     {curSelect('flxdn-pcur', v.currency, (c) => set('currency', c))}
                   </div>
                 </div>
@@ -641,12 +642,12 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
               <div className="flxdn-psect">
                 <h3 className="flxdn-psect__title">{t('Note')}</h3>
                 <div className="flxdn-field">
-                  <textarea id="flxdn-pnote" rows={2} aria-label={t('Note')} value={v.note} onChange={(e) => set('note', e.target.value)} />
+                  <Textarea id="flxdn-pnote" rows={2} aria-label={t('Note')} value={v.note} onChange={(e) => set('note', e.target.value)} />
                 </div>
                 <div className="flxdn-fields-2 flxdn-fields-2--end">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pk">{t('Key')}</label>
-                    <input id="flxdn-pk" type="text" maxLength={64} value={v.pkey} onChange={(e) => set('pkey', e.target.value)} />
+                    <Label htmlFor="flxdn-pk">{t('Key')}</Label>
+                    <Input id="flxdn-pk" type="text" maxLength={64} value={v.pkey} onChange={(e) => set('pkey', e.target.value)} />
                     <p className="flxdn-help">{t('Optional. Presets and imports find the partner by it.')}</p>
                   </div>
                   <div className="flxdn-field flxdn-field--switch">
@@ -659,58 +660,58 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
             </fieldset>
             {can ? (
               <div className="flxdn-formactions">
-                <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={save.isPending}>
+                <Button type="submit" disabled={save.isPending}>
                   {t('Save')}
-                </button>
+                </Button>
               </div>
             ) : null}
           </form>
-        </section>
+        </Card>
 
         {p.databaseId ? (
-          <section className="flxdn-card">
-            <div className="flxdn-card__head">
+          <Card className="flxdn-card">
+            <CardHeader className="flxdn-card__head">
               <div>
-                <h2 className="flxdn-card__title">{t('Payments')}</h2>
-                <p className="flxdn-card__hint">{t('Money paid to the partner, or received from it. The settlement subtracts it.')}</p>
+                <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Payments')}</CardTitle>
+                <CardDescription className="flxdn-card__hint">{t('Money paid to the partner, or received from it. The settlement subtracts it.')}</CardDescription>
               </div>
-            </div>
+            </CardHeader>
             {p.payments.length ? (
               <div className="flxdn-tablewrap flxdn-tablewrap--mid">
-                <table className="flxdn-table flxdn-table--compact">
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('Date')}</th>
-                      <th scope="col">{t('Direction')}</th>
-                      <th scope="col" className="num">
+                <Table className="flxdn-table flxdn-table--compact">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">{t('Date')}</TableHead>
+                      <TableHead scope="col">{t('Direction')}</TableHead>
+                      <TableHead scope="col" className="num">
                         {t('Amount')}
-                      </th>
-                      <th scope="col">{t('Note')}</th>
-                      <th scope="col">
+                      </TableHead>
+                      <TableHead scope="col">{t('Note')}</TableHead>
+                      <TableHead scope="col">
                         <span className="screen-reader-text">{t('Actions')}</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {p.payments.map((py) => (
-                      <tr key={py.databaseId}>
-                        <td data-label={t('Date')}>{py.date}</td>
-                        <td data-label={t('Direction')}>{py.direction}</td>
-                        <td className="num" data-label={t('Amount')}>
+                      <TableRow key={py.databaseId}>
+                        <TableCell data-label={t('Date')}>{py.date}</TableCell>
+                        <TableCell data-label={t('Direction')}>{py.direction}</TableCell>
+                        <TableCell className="num" data-label={t('Amount')}>
                           {py.amount}
-                        </td>
-                        <td data-label={t('Note')}>{py.note}</td>
-                        <td>
+                        </TableCell>
+                        <TableCell data-label={t('Note')}>{py.note}</TableCell>
+                        <TableCell>
                           {can ? (
-                            <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk({ kind: 'payment', id: py.databaseId })}>
+                            <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk({ kind: 'payment', id: py.databaseId })}>
                               {t('Delete')}
-                            </button>
+                            </Button>
                           ) : null}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             ) : null}
             {can ? (
@@ -723,110 +724,110 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
               >
                 <div className="flxdn-fields-2">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pay-dir">{t('Direction')}</label>
-                    <select id="flxdn-pay-dir" value={pay.received ? 'in' : 'out'} onChange={(e) => setPay({ ...pay, received: e.target.value === 'in' })}>
-                      <option value="out">{t('We paid')}</option>
-                      <option value="in">{t('We received')}</option>
-                    </select>
+                    <Label htmlFor="flxdn-pay-dir">{t('Direction')}</Label>
+                    <NativeSelect id="flxdn-pay-dir" value={pay.received ? 'in' : 'out'} onChange={(e) => setPay({ ...pay, received: e.target.value === 'in' })}>
+                      <NativeSelectOption value="out">{t('We paid')}</NativeSelectOption>
+                      <NativeSelectOption value="in">{t('We received')}</NativeSelectOption>
+                    </NativeSelect>
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pay-date">{t('Date')}</label>
+                    <Label htmlFor="flxdn-pay-date">{t('Date')}</Label>
                     <DatePicker id="flxdn-pay-date" value={pay.date} onChange={(x: string) => setPay({ ...pay, date: x })} />
                   </div>
                 </div>
                 <div className="flxdn-fields-amount">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pay-amt">{t('Amount')}</label>
-                    <input id="flxdn-pay-amt" type="text" inputMode="decimal" required value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
+                    <Label htmlFor="flxdn-pay-amt">{t('Amount')}</Label>
+                    <Input id="flxdn-pay-amt" type="text" inputMode="decimal" required value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-pay-cur">{t('Currency')}</label>
+                    <Label htmlFor="flxdn-pay-cur">{t('Currency')}</Label>
                     {curSelect('flxdn-pay-cur', pay.currency, (c) => setPay({ ...pay, currency: c }))}
                   </div>
                 </div>
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-pay-note">{t('Note')}</label>
-                  <input id="flxdn-pay-note" type="text" maxLength={190} value={pay.note} onChange={(e) => setPay({ ...pay, note: e.target.value })} />
+                  <Label htmlFor="flxdn-pay-note">{t('Note')}</Label>
+                  <Input id="flxdn-pay-note" type="text" maxLength={190} value={pay.note} onChange={(e) => setPay({ ...pay, note: e.target.value })} />
                 </div>
                 <div className="flxdn-formactions">
-                  <button type="submit" className="flxdn-btn" disabled={payAdd.isPending}>
+                  <Button variant="outline" type="submit" disabled={payAdd.isPending}>
                     {t('Add payment')}
-                  </button>
+                  </Button>
                 </div>
               </form>
             ) : null}
-          </section>
+          </Card>
         ) : (
           <div />
         )}
       </div>
 
       {p.databaseId ? (
-        <section className="flxdn-card flxdn-card--gap">
-          <div className="flxdn-card__head">
+        <Card className="flxdn-card flxdn-card--gap">
+          <CardHeader className="flxdn-card__head">
             <div>
-              <h2 className="flxdn-card__title">{t('Agreements')}</h2>
-              <p className="flxdn-card__hint">
+              <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Agreements')}</CardTitle>
+              <CardDescription className="flxdn-card__hint">
                 {p.isSource
                   ? t('Dated agreements: what the organization owes us per record (no charge, the service place\'s price or a fixed price) and, for a service place, what the work costs us. A later agreement leaves past months as they were.')
                   : t('Agreed cost per type and option. The price valid on the day an item is sent is kept on the item. A partner whose agreements for a type are all switched off gets no new work for it.')}
-              </p>
+              </CardDescription>
             </div>
-          </div>
+          </CardHeader>
           {p.agreements.length ? (
             <div className="flxdn-tablewrap flxdn-tablewrap--mid">
-              <table className="flxdn-table flxdn-table--compact">
-                <thead>
-                  <tr>
-                    <th scope="col">{t('Donation type')}</th>
-                    <th scope="col">{t('Option')}</th>
-                    <th scope="col" className="num">
+              <Table className="flxdn-table flxdn-table--compact">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead scope="col">{t('Donation type')}</TableHead>
+                    <TableHead scope="col">{t('Option')}</TableHead>
+                    <TableHead scope="col" className="num">
                       {t('Price')}
-                    </th>
-                    <th scope="col">{t('Valid from')}</th>
-                    <th scope="col">{t('Status')}</th>
-                    <th scope="col">{t('Note')}</th>
-                    <th scope="col">
+                    </TableHead>
+                    <TableHead scope="col">{t('Valid from')}</TableHead>
+                    <TableHead scope="col">{t('Status')}</TableHead>
+                    <TableHead scope="col">{t('Note')}</TableHead>
+                    <TableHead scope="col">
                       <span className="screen-reader-text">{t('Actions')}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {p.agreements.map((a) => {
-                    const pill = a.active ? <span className="flxdn-pill flxdn-pill--ok">{t('Active')}</span> : <span className="flxdn-pill flxdn-pill--muted">{t('Passive')}</span>;
+                    const pill = a.active ? <Badge variant="success-light" radius="full">{t('Active')}</Badge> : <Badge variant="secondary" radius="full">{t('Passive')}</Badge>;
                     return (
-                      <tr key={a.databaseId}>
-                        <td data-label={t('Donation type')}>
+                      <TableRow key={a.databaseId}>
+                        <TableCell data-label={t('Donation type')}>
                           {a.type}
                           {p.isSource ? <span className="flxdn-sub2">{a.side === 'SOURCE' ? t('Organization owes us') : t('Costs us')}</span> : null}
-                        </td>
-                        <td data-label={t('Option')}>{a.option}</td>
-                        <td className="num" data-label={t('Price')}>
+                        </TableCell>
+                        <TableCell data-label={t('Option')}>{a.option}</TableCell>
+                        <TableCell className="num" data-label={t('Price')}>
                           {a.price}
-                        </td>
-                        <td data-label={t('Valid from')}>{a.validFrom}</td>
-                        <td data-label={t('Status')}>
+                        </TableCell>
+                        <TableCell data-label={t('Valid from')}>{a.validFrom}</TableCell>
+                        <TableCell data-label={t('Status')}>
                           {can ? (
-                            <button type="button" className="flxdn-linkbtn" disabled={priceToggle.isPending} onClick={() => priceToggle.mutate({ input: { id: a.databaseId } })}>
+                            <Button variant="link" size="sm" type="button" className="flxdn-linkbtn" disabled={priceToggle.isPending} onClick={() => priceToggle.mutate({ input: { id: a.databaseId } })}>
                               {pill}
-                            </button>
+                            </Button>
                           ) : (
                             pill
                           )}
-                        </td>
-                        <td data-label={t('Note')}>{a.note}</td>
-                        <td>
+                        </TableCell>
+                        <TableCell data-label={t('Note')}>{a.note}</TableCell>
+                        <TableCell>
                           {can ? (
-                            <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk({ kind: 'price', id: a.databaseId })}>
+                            <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk({ kind: 'price', id: a.databaseId })}>
                               {t('Delete')}
-                            </button>
+                            </Button>
                           ) : null}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           ) : null}
           {can ? (
@@ -839,11 +840,11 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
             >
               {p.isSource && p.isService ? (
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-agr-side">{t('Agreement')}</label>
-                  <select id="flxdn-agr-side" value={agr.side} onChange={(e) => setAgr({ ...agr, side: e.target.value })}>
-                    <option value="SERVICE">{t('What the work costs us (%s)', p.partnerLabel)}</option>
-                    <option value="SOURCE">{t('What the organization owes us')}</option>
-                  </select>
+                  <Label htmlFor="flxdn-agr-side">{t('Agreement')}</Label>
+                  <NativeSelect id="flxdn-agr-side" value={agr.side} onChange={(e) => setAgr({ ...agr, side: e.target.value })}>
+                    <NativeSelectOption value="SERVICE">{t('What the work costs us (%s)', p.partnerLabel)}</NativeSelectOption>
+                    <NativeSelectOption value="SOURCE">{t('What the organization owes us')}</NativeSelectOption>
+                  </NativeSelect>
                 </div>
               ) : null}
               {agrSource ? (
@@ -866,55 +867,54 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
               ) : null}
               <div className="flxdn-fields-2">
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-agr-type">{t('Donation type and option')}</label>
+                  <Label htmlFor="flxdn-agr-type">{t('Donation type and option')}</Label>
                   <Select id="flxdn-agr-type" value={agr.typeOption} onChange={(x) => setAgr({ ...agr, typeOption: x })} options={typeChoices} />
                 </div>
                 <div className="flxdn-field">
-                  <label htmlFor="flxdn-agr-from">{t('Valid from')}</label>
+                  <Label htmlFor="flxdn-agr-from">{t('Valid from')}</Label>
                   <DatePicker id="flxdn-agr-from" value={agr.validFrom} onChange={(x: string) => setAgr({ ...agr, validFrom: x })} />
                 </div>
               </div>
               {agrFixed ? (
                 <div className="flxdn-fields-amount">
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-agr-price">{agrDiff ? t('Difference') : t('Price')}</label>
-                    <input id="flxdn-agr-price" type="text" inputMode="decimal" required={!agrDiff} placeholder={agrDiff ? '0' : undefined} value={agr.price} onChange={(e) => setAgr({ ...agr, price: e.target.value })} />
+                    <Label htmlFor="flxdn-agr-price">{agrDiff ? t('Difference') : t('Price')}</Label>
+                    <Input id="flxdn-agr-price" type="text" inputMode="decimal" required={!agrDiff} placeholder={agrDiff ? '0' : undefined} value={agr.price} onChange={(e) => setAgr({ ...agr, price: e.target.value })} />
                   </div>
                   <div className="flxdn-field">
-                    <label htmlFor="flxdn-agr-cur">{t('Currency')}</label>
+                    <Label htmlFor="flxdn-agr-cur">{t('Currency')}</Label>
                     {curSelect('flxdn-agr-cur', agr.currency, (c) => setAgr({ ...agr, currency: c }))}
                   </div>
                 </div>
               ) : null}
               <div className="flxdn-field">
-                <label htmlFor="flxdn-agr-note">{t('Note')}</label>
-                <input id="flxdn-agr-note" type="text" maxLength={190} value={agr.note} onChange={(e) => setAgr({ ...agr, note: e.target.value })} />
+                <Label htmlFor="flxdn-agr-note">{t('Note')}</Label>
+                <Input id="flxdn-agr-note" type="text" maxLength={190} value={agr.note} onChange={(e) => setAgr({ ...agr, note: e.target.value })} />
               </div>
               <div className="flxdn-formactions">
-                <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={priceAdd.isPending}>
+                <Button type="submit" disabled={priceAdd.isPending}>
                   {t('Add agreement')}
-                </button>
+                </Button>
               </div>
             </form>
           ) : null}
-        </section>
+        </Card>
       ) : null}
 
       {ask ? (
         <Modal title={t('Delete')} onClose={() => !busyDel && setAsk(null)}>
           <p>{ask.kind === 'price' ? t('Delete this agreement? Items already sent keep their price.') : t('Delete this payment?')}</p>
           <div className="flxdn-actions">
-            <button type="button" className="flxdn-btn" disabled={busyDel} onClick={() => setAsk(null)}>
+            <Button variant="outline" type="button" disabled={busyDel} onClick={() => setAsk(null)}>
               {t('Close')}
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
-              className="flxdn-btn flxdn-btn--primary flxdn-btn--danger-solid"
               disabled={busyDel}
               onClick={() => (ask.kind === 'price' ? priceDelete.mutate({ input: { id: ask.id } }) : payDelete.mutate({ input: { id: ask.id } }))}
             >
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       ) : null}
@@ -992,9 +992,9 @@ function PartnerDrawer({ id, notice, onOpen, onClose, onSettle, asOrg }: { id: n
                 <Ico name="external" size={16} />
               </a>
             ) : null}
-            <button type="button" className="flxdn-drawer__btn" onClick={onClose} title={t('Close')} aria-label={t('Close')}>
+            <Button variant="ghost" size="icon" type="button" className="flxdn-drawer__btn" onClick={onClose} title={t('Close')} aria-label={t('Close')}>
               ×
-            </button>
+            </Button>
           </div>
         </header>
         <div className="flxdn-drawer__body">
@@ -1021,38 +1021,38 @@ export function groupTypeOptions(types: { value: string; label: string }[], opts
 function Members({ p }: { p: P }) {
   const { t } = useDonate();
   return (
-    <section className="flxdn-card flxdn-members-card">
-      <div className="flxdn-card__head">
+    <Card className="flxdn-card flxdn-members-card">
+      <CardHeader className="flxdn-card__head">
         <div>
-          <h2 className="flxdn-card__title">
-            {t('People')} <span className="flxdn-pill flxdn-pill--muted">{p.members.length}</span>
-          </h2>
-          <p className="flxdn-card__hint">{t('Site users whose organization is this one. The organization of a person is chosen on the Users screen.')}</p>
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">
+            {t('People')} <Badge variant="secondary" radius="full">{p.members.length}</Badge>
+          </CardTitle>
+          <CardDescription className="flxdn-card__hint">{t('Site users whose organization is this one. The organization of a person is chosen on the Users screen.')}</CardDescription>
         </div>
         {p.usersUrl ? (
-          <a className="flxdn-btn flxdn-btn--sm" href={p.usersUrl}>
-            {t('Users')}
-          </a>
+          <Button variant="outline" size="sm" asChild>
+            <a href={p.usersUrl}>{t('Users')}</a>
+          </Button>
         ) : null}
-      </div>
+      </CardHeader>
       {!p.members.length ? (
         <p className="flxdn-muted">{t('Nobody is in this organization yet.')}</p>
       ) : (
         <div className="flxdn-tablewrap flxdn-tablewrap--mid">
-          <table className="flxdn-table flxdn-table--compact flxdn-members">
-            <thead>
-              <tr>
-                <th scope="col">{t('Name')}</th>
-                <th scope="col">{t('Role')}</th>
-                <th scope="col">{t('WhatsApp')}</th>
-                <th scope="col">{t('E-mail')}</th>
-                <th scope="col">IBAN</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxdn-table flxdn-table--compact flxdn-members">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t('Name')}</TableHead>
+                <TableHead scope="col">{t('Role')}</TableHead>
+                <TableHead scope="col">{t('WhatsApp')}</TableHead>
+                <TableHead scope="col">{t('E-mail')}</TableHead>
+                <TableHead scope="col">IBAN</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {p.members.map((m) => (
-                <tr key={m.databaseId}>
-                  <td className="flxdn-col-main">
+                <TableRow key={m.databaseId}>
+                  <TableCell className="flxdn-col-main">
                     <span className="flxdn-member">
                       <Avatar name={m.name} size={30} />
                       <span>
@@ -1063,14 +1063,14 @@ function Members({ p }: { p: P }) {
                         ) : (
                           <b>{m.name}</b>
                         )}
-                        {m.lead ? <span className="flxdn-pill flxdn-pill--ok">{t('Lead')}</span> : null}
-                        {m.accounting ? <span className="flxdn-pill flxdn-pill--recurring">{t('Accounting')}</span> : null}
+                        {m.lead ? <Badge variant="success-light" radius="full">{t('Lead')}</Badge> : null}
+                        {m.accounting ? <Badge variant="info-light" radius="full">{t('Accounting')}</Badge> : null}
                         <span className="flxdn-sub2">@{m.login}</span>
                       </span>
                     </span>
-                  </td>
-                  <td data-label={t('Role')}>{m.roles || <span className="flxdn-muted">—</span>}</td>
-                  <td data-label={t('WhatsApp')}>
+                  </TableCell>
+                  <TableCell data-label={t('Role')}>{m.roles || <span className="flxdn-muted">—</span>}</TableCell>
+                  <TableCell data-label={t('WhatsApp')}>
                     {m.phone ? (
                       <a href={'https://wa.me/' + m.whatsapp} target="_blank" rel="noreferrer">
                         {m.phone}
@@ -1078,16 +1078,16 @@ function Members({ p }: { p: P }) {
                     ) : (
                       <span className="flxdn-muted">—</span>
                     )}
-                  </td>
-                  <td data-label={t('E-mail')}>{m.email ? <a href={'mailto:' + m.email}>{m.email}</a> : <span className="flxdn-muted">—</span>}</td>
-                  <td data-label="IBAN">{m.ibanEnd ? <span className="flxdn-mono">…{m.ibanEnd}</span> : <span className="flxdn-muted">—</span>}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell data-label={t('E-mail')}>{m.email ? <a href={'mailto:' + m.email}>{m.email}</a> : <span className="flxdn-muted">—</span>}</TableCell>
+                  <TableCell data-label="IBAN">{m.ibanEnd ? <span className="flxdn-mono">…{m.ibanEnd}</span> : <span className="flxdn-muted">—</span>}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -1131,9 +1131,9 @@ export function Orgs({ notice }: { notice: ReactNode }) {
       subtitle={t('Organizations and service places, their people, responsible staff and agreements. A row opens the organization.')}
       actions={
         d.canManage ? (
-          <button type="button" className="flxdn-btn flxdn-btn--primary" onClick={() => setOpen(0)}>
+          <Button type="button" onClick={() => setOpen(0)}>
             <Ico name="plus" size={15} /> {t('New organization')}
-          </button>
+          </Button>
         ) : null
       }
       notice={open === null ? notice : null}
@@ -1144,9 +1144,9 @@ export function Orgs({ notice }: { notice: ReactNode }) {
         searchLabel={false}
         onSubmit={() => undefined}
         onClear={typed ? () => setTyped('') : undefined}
-        search={<input type="search" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} placeholder={t('Search by name, group or person')} aria-label={t('Search')} />}
+        search={<Input type="search" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} placeholder={t('Search by name, group or person')} aria-label={t('Search')} />}
       />
-      <div className="flxdn-panel">
+      <Card className="flxdn-panel">
         {!rows.length ? (
           <div className="flxdn-emptystate">
             <Ico name="users" size={32} />
@@ -1155,23 +1155,23 @@ export function Orgs({ notice }: { notice: ReactNode }) {
           </div>
         ) : (
           <div className="flxdn-tablewrap">
-            <table className="flxdn-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Name')}</th>
-                  <th scope="col">{t('Kind')}</th>
-                  <th scope="col" className="num">
+            <Table className="flxdn-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Name')}</TableHead>
+                  <TableHead scope="col">{t('Kind')}</TableHead>
+                  <TableHead scope="col" className="num">
                     {t('People')}
-                  </th>
-                  <th scope="col">{t('Lead')}</th>
-                  <th scope="col">{t('Accounting')}</th>
-                  <th scope="col">{t('Agreement')}</th>
-                  <th scope="col">{t('Status')}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead scope="col">{t('Lead')}</TableHead>
+                  <TableHead scope="col">{t('Accounting')}</TableHead>
+                  <TableHead scope="col">{t('Agreement')}</TableHead>
+                  <TableHead scope="col">{t('Status')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((p) => (
-                  <tr
+                  <TableRow
                     key={p.databaseId}
                     className="flxdn-row-click"
                     tabIndex={0}
@@ -1183,32 +1183,32 @@ export function Orgs({ notice }: { notice: ReactNode }) {
                       if (e.key === 'Enter' && e.target === e.currentTarget) setOpen(p.databaseId);
                     }}
                   >
-                    <td className="flxdn-col-main">
-                      <button type="button" className="flxdn-linkbtn" onClick={() => setOpen(p.databaseId)}>
+                    <TableCell className="flxdn-col-main">
+                      <Button variant="link" size="sm" type="button" className="flxdn-linkbtn" onClick={() => setOpen(p.databaseId)}>
                         {p.name}
-                      </button>
+                      </Button>
                       {p.group ? <span className="flxdn-sub2">{p.group}</span> : null}
-                    </td>
-                    <td data-label={t('Kind')}>
+                    </TableCell>
+                    <TableCell data-label={t('Kind')}>
                       <span className="flxdn-orgkind">
-                        {p.isSource ? <span className="flxdn-pill flxdn-pill--recurring">{t('Organization')}</span> : null}
-                        {p.isService ? <span className="flxdn-pill flxdn-pill--ok">{d.partnerLabel || t('Service place')}</span> : null}
+                        {p.isSource ? <Badge variant="info-light" radius="full">{t('Organization')}</Badge> : null}
+                        {p.isService ? <Badge variant="success-light" radius="full">{d.partnerLabel || t('Service place')}</Badge> : null}
                       </span>
-                    </td>
-                    <td className="num" data-label={t('People')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={t('People')}>
                       {p.people ? num(p.people) : <span className="flxdn-muted">—</span>}
-                    </td>
-                    <td data-label={t('Lead')}>{p.lead || <span className="flxdn-muted">—</span>}</td>
-                    <td data-label={t('Accounting')}>{p.accounting || <span className="flxdn-muted">—</span>}</td>
-                    <td data-label={t('Agreement')}>{p.agreement}</td>
-                    <td data-label={t('Status')}>{p.active ? <span className="flxdn-pill flxdn-pill--ok">{t('Active')}</span> : <span className="flxdn-pill flxdn-pill--muted">{t('Passive')}</span>}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell data-label={t('Lead')}>{p.lead || <span className="flxdn-muted">—</span>}</TableCell>
+                    <TableCell data-label={t('Accounting')}>{p.accounting || <span className="flxdn-muted">—</span>}</TableCell>
+                    <TableCell data-label={t('Agreement')}>{p.agreement}</TableCell>
+                    <TableCell data-label={t('Status')}>{p.active ? <Badge variant="success-light" radius="full">{t('Active')}</Badge> : <Badge variant="secondary" radius="full">{t('Passive')}</Badge>}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </div>
+      </Card>
       {open !== null ? <PartnerDrawer id={open} notice={notice} onOpen={setOpen} onClose={() => setOpen(null)} onSettle={settle} asOrg /> : null}
     </Screen>
   );

@@ -1,0 +1,69 @@
+/* Only normalize the registry's own elements. WordPress, the editor and embedded PHP forms keep their CSS. */
+.flx-reui {
+  --primary: var(--flux-primary, #4338ca);
+  --primary-foreground: var(--flux-primary-contrast, white);
+  --background: var(--flux-surface, white);
+  --card: var(--flux-surface, white);
+  --muted: var(--flux-surface2, #f6f6f7);
+  --muted-foreground: var(--flux-text-muted, #52525b);
+  --border: var(--flux-border, #e4e4e7);
+  --input: var(--flux-border, #d4d4d8);
+  --ring: var(--flux-primary, #4338ca);
+  --destructive: var(--flux-danger, #b42318);
+  --accent: var(--flux-surface2, #f6f6f7);
+  --accent-foreground: var(--flux-text, #18181b);
+  --secondary: var(--flux-surface3, #efeff0);
+  --foreground: var(--flux-text, #18181b);
+  --radius-sm: var(--flux-radius-sm, 8px);
+  --radius-md: var(--flux-radius-md, 10px);
+  --radius-lg: var(--flux-radius-md, 10px);
+  --radius-xl: var(--flux-radius-lg, 14px);
+}
+.flx-reui :where([data-slot]) { box-sizing: border-box; border-color: var(--flux-border, #e4e4e7); }
+.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-button) {
+  font-family: var(--flux-font-family, inherit); box-sizing: border-box; box-shadow: none;
+  margin: 0; border-style: solid; line-height: 1.35;
+}
+.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select) {
+  background-color: var(--flux-surface, #fff); color: var(--flux-text, #18181b);
+  min-height: 36px; border-color: var(--flux-border, #d4d4d8);
+}
+.flx-reui .cn-native-select-wrapper { display: inline-flex; max-width: 100%; }
+.flx-reui select.cn-native-select { background-image: none; max-width: none; padding-inline-end: 32px; }
+.flx-reui .cn-button { cursor: pointer; font-weight: 600; text-decoration: none; }
+.flx-reui .cn-button:disabled { cursor: not-allowed; }
+.flx-reui :is(.cn-button-variant-ghost,.cn-button-variant-link):not(:hover) { background-color: transparent; }
+.flx-reui :is(.cn-button-variant-outline,.cn-button-variant-ghost) { color: var(--flux-text, #18181b); }
+.flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-button):focus-visible {
+  outline: 2px solid var(--flux-primary, #4338ca); outline-offset: 2px;
+}
+.flx-reui .cn-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.flx-reui .cn-table-row { border-bottom-style: solid; }
+.flx-reui .cn-table-head { background-color: var(--flux-surface2, #f6f6f7); color: var(--flux-text-muted, #52525b); text-align: start; }
+.flx-reui .cn-table-cell { white-space: normal; }
+.flx-reui .cn-table-container { min-width: 0; }
+.flx-reui [data-slot="badge"] { border-style: solid; }
+.flx-reui :is(.cn-sheet-overlay,.cn-dialog-overlay) { z-index: 100100; background: var(--flux-overlay, rgba(6,7,14,.45)); }
+.flx-reui :is(.cn-sheet-content,.cn-dialog-content) {
+  z-index: 100101; font-family: var(--flux-font-family, inherit); overflow: auto;
+  overscroll-behavior: contain; box-sizing: border-box;
+}
+.flx-reui .cn-dialog-content { max-height: 92dvh; }
+.flx-reui .cn-sheet-content[data-side="right"] {
+  width: min(100%, 520px); max-width: 100%; height: 100%; padding-block-end: env(safe-area-inset-bottom);
+}
+.flx-reui :is(.cn-sheet-title,.cn-dialog-title) {
+  margin: 0; font-size: 18px; font-weight: 650; line-height: 1.35; color: var(--flux-text, #18181b);
+}
+.flx-reui :is(.cn-sheet-header,.cn-dialog-header) { padding-inline-end: 50px; }
+.flx-reui :is(.cn-sheet-description,.cn-dialog-description) { margin: 0; font-size: 13px; }
+.flx-reui :is(.cn-sheet-close,.cn-dialog-close) { position: absolute; }
+.flx-reui [data-slot="sheet-content"][data-side="right"] { --flxru-enter-translate-x: 100%; --flxru-exit-translate-x: 100%; }
+.flx-reui .cn-sheet-content[data-side="right"][data-state] { --flxru-duration: .21s; }
+.flx-reui .cn-sheet-content[data-side="right"][data-state="closed"] { --flxru-duration: .15s; }
+@media (max-width: 640px) {
+  .flx-reui :is(.cn-input,.cn-native-select,.cn-textarea) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flx-reui :is(.cn-sheet-content,.cn-dialog-content,.cn-sheet-overlay,.cn-dialog-overlay) { animation: none !important; transition: none !important; }
+}

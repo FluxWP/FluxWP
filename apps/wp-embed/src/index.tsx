@@ -57,6 +57,10 @@ function mountPending(): void {
 }
 
 if (typeof window !== 'undefined') {
+  // Only Flux Admin exposes a sidebar host. A late or unavailable chunk leaves the WordPress menu in place.
+  if ((window as Window & { FLXA?: { sidebarHost?: unknown } }).FLXA?.sidebarHost) {
+    void import('./sidebar').then(({ mountAdminSidebar }) => mountAdminSidebar()).catch(() => undefined);
+  }
   window.FluxModules = { mount, unmount, preload, setNonce, modules, mountManifest };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPending);
   mountPending();

@@ -7,6 +7,7 @@ import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateDashboard } from '@fluxwp/graphql/operations';
 import type { FlxDonateDashboardQuery, FlxDonationRange } from '@fluxwp/graphql/types';
 import { DatePicker, Loading, Screen } from '@fluxwp/ui';
+import { Button, Card, CardDescription, CardHeader, CardTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
@@ -109,17 +110,17 @@ export function Dashboard({ notice }: { notice: ReactNode }) {
   const all = d?.canList ?? false;
   const actions = all ? (
     <>
-      <Go className="flxdn-btn" href={d?.listUrl ?? ''}>
-        {t('All donations')}
-      </Go>
-      <Go className="flxdn-btn flxdn-btn--primary" href={d?.donorsUrl ?? ''}>
-        {t('Donors')}
-      </Go>
+      <Button variant="outline" asChild>
+        <Go href={d?.listUrl ?? ''}>{t('All donations')}</Go>
+      </Button>
+      <Button asChild>
+        <Go href={d?.donorsUrl ?? ''}>{t('Donors')}</Go>
+      </Button>
     </>
   ) : own && d ? (
-    <Go className="flxdn-btn" href={d.listUrl}>
-      {t('My referrals')}
-    </Go>
+    <Button variant="outline" asChild>
+      <Go href={d.listUrl}>{t('My referrals')}</Go>
+    </Button>
   ) : null;
 
   return (
@@ -128,38 +129,40 @@ export function Dashboard({ notice }: { notice: ReactNode }) {
         <div className="flxdn-filters" role="group" aria-label={t('Period')}>
           <div className="flxdn-seg">
             {RANGES.map((r) => (
-              <button key={r.key} type="button" className={seg === r.key ? 'is-on' : undefined} aria-pressed={seg === r.key} onClick={() => pick(r.key)}>
+              <Button variant="ghost" size="sm" key={r.key} type="button" className={seg === r.key ? 'is-on' : undefined} aria-pressed={seg === r.key} onClick={() => pick(r.key)}>
                 {t(r.label)}
-              </button>
+              </Button>
             ))}
           </div>
           <div className={'flxdn-custom' + (seg === 'CUSTOM' ? ' is-open' : '')}>
             <DatePicker value={from} onChange={setFrom} aria-label={t('From')} />
             <span className="flxdn-muted">–</span>
             <DatePicker value={to} onChange={setTo} aria-label={t('To')} />
-            <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={apply}>
+            <Button variant="outline" size="sm" type="button" onClick={apply}>
               {t('Apply')}
-            </button>
+            </Button>
           </div>
           {all && d ? (
             <div className="flxdn-filters__end">
-              <a className="flxdn-btn" href={d.csvUrl}>
-                <Ico name="download" />
-                {t('Export CSV')}
-              </a>
+              <Button variant="outline" asChild>
+                <a href={d.csvUrl}>
+                  <Ico name="download" />
+                  {t('Export CSV')}
+                </a>
+              </Button>
             </div>
           ) : null}
         </div>
-        <div className={'flxdn-app' + (q.isFetching && d ? ' is-busy' : '')} aria-live="polite">
+        <div className={'flxdn-app' + (q.isFetching && d ? ' is-busy' : '')} aria-live="polite" aria-busy={q.isFetching}>
           {d ? (
             <Body d={d} fmt={fmt} c1={c1} c2={c2} />
           ) : q.isError ? (
-            <div className="flxdn-card flxdn-empty">
+            <Card className="flxdn-card flxdn-empty">
               <p>{t('The data could not be loaded.')}</p>
-              <button type="button" className="flxdn-btn" onClick={() => void q.refetch()}>
+              <Button variant="outline" type="button" onClick={() => void q.refetch()}>
                 {t('Try again')}
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : (
             <Loading />
           )}
@@ -169,17 +172,17 @@ export function Dashboard({ notice }: { notice: ReactNode }) {
   );
 }
 
-function Card({ title, hint, children, extra }: { title: string; hint?: string; children: ReactNode; extra?: string }) {
+function DashboardCard({ title, hint, children, extra }: { title: string; hint?: string; children: ReactNode; extra?: string }) {
   return (
-    <section className={'flxdn-card' + (extra ?? '')}>
-      <div className="flxdn-card__head">
+    <Card className={'flxdn-card' + (extra ?? '')}>
+      <CardHeader className="flxdn-card__head">
         <div>
-          <h2 className="flxdn-card__title">{title}</h2>
-          {hint ? <p className="flxdn-card__hint">{hint}</p> : null}
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{title}</CardTitle>
+          {hint ? <CardDescription className="flxdn-card__hint">{hint}</CardDescription> : null}
         </div>
-      </div>
+      </CardHeader>
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -187,16 +190,16 @@ function Body({ d, fmt, c1, c2 }: { d: D; fmt: Fmt; c1: string; c2: string }) {
   const { t } = useDonate();
   if (!d.hasAny) {
     return (
-      <div className="flxdn-card flxdn-emptystate">
+      <Card className="flxdn-card flxdn-emptystate">
         <Ico name="heart" size={36} />
         <h2>{t('No donations yet')}</h2>
         <p>{t('Donations appear here as soon as someone pays through a Flux Forms payment form. Payments taken before Flux Donate was installed can be imported on the Settings page.')}</p>
         {d.importUrl ? (
-          <Go className="flxdn-btn flxdn-btn--primary" href={d.importUrl}>
-            {t('Import existing payments')}
-          </Go>
+          <Button asChild>
+            <Go href={d.importUrl}>{t('Import existing payments')}</Go>
+          </Button>
         ) : null}
-      </div>
+      </Card>
     );
   }
   const n = d.now;
@@ -251,8 +254,8 @@ function Body({ d, fmt, c1, c2 }: { d: D; fmt: Fmt; c1: string; c2: string }) {
         </Kpi>
       </div>
       <div className="flxdn-grid flxdn-grid--2-1">
-        <Card title={t('Donations per day')} hint={t('Received amount, one-time and recurring')}>
-<Chart
+        <DashboardCard title={t('Donations per day')} hint={t('Received amount, one-time and recurring')}>
+          <Chart
             kind="bar"
             stacked
             height={260}
@@ -265,61 +268,61 @@ function Body({ d, fmt, c1, c2 }: { d: D; fmt: Fmt; c1: string; c2: string }) {
             formatTick={(v) => fmt.short(v)}
             label={t('Donations per day')}
           />
-        </Card>
-        <Card title={t('One-time vs recurring')} hint={`${d.fromLabel} – ${d.toLabel}`}>
+        </DashboardCard>
+        <DashboardCard title={t('One-time vs recurring')} hint={`${d.fromLabel} – ${d.toLabel}`}>
           <Split a={d.oneTime} b={d.recurring} fmt={fmt} c1={c1} c2={c2} gifts={gifts} />
-        </Card>
+        </DashboardCard>
       </div>
       <div className="flxdn-grid flxdn-grid--1-1" style={{ marginTop: 16 }}>
-        <Card title={t('By donation type')}>
+        <DashboardCard title={t('By donation type')}>
           <Bars rows={d.byType} fmt={fmt} gifts={gifts} link={(r) => listLink('dtype', r.id)} />
-        </Card>
-        <Card title={t('By form')}>
+        </DashboardCard>
+        <DashboardCard title={t('By form')}>
           <Bars rows={d.byForm} fmt={fmt} gifts={gifts} link={(r) => listLink('form', r.id)} />
-        </Card>
+        </DashboardCard>
       </div>
       <div style={{ marginTop: 16 }}>
-        <Card title={t('Top donors')}>
+        <DashboardCard title={t('Top donors')}>
           {d.topDonors.length ? (
             <div className="flxdn-tablewrap">
-              <table className="flxdn-table">
-                <thead>
-                  <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">{t('Donor')}</th>
-                    <th scope="col" className="num">
+              <Table className="flxdn-table">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead scope="col">#</TableHead>
+                    <TableHead scope="col">{t('Donor')}</TableHead>
+                    <TableHead scope="col" className="num">
                       {t('Gifts')}
-                    </th>
-                    <th scope="col" className="num">
+                    </TableHead>
+                    <TableHead scope="col" className="num">
                       {t('Amount')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {d.topDonors.map((r, i) => (
-                    <tr key={r.id || i}>
-                      <td className="flxdn-muted flxdn-col-rank" data-label="#">
+                    <TableRow key={r.id || i}>
+                      <TableCell className="flxdn-muted flxdn-col-rank" data-label="#">
                         <span>{i + 1}</span>
-                      </td>
-                      <td className="flxdn-col-main">
+                      </TableCell>
+                      <TableCell className="flxdn-col-main">
                         {r.url ? <Go href={r.url}>{r.name}</Go> : r.name}
                         {r.contact && r.contact !== r.name ? <span className="flxdn-sub2">{r.contact}</span> : null}
-                      </td>
-                      <td className="num" data-label={t('Gifts')}>
+                      </TableCell>
+                      <TableCell className="num" data-label={t('Gifts')}>
                         <span>{fmt.num(r.gifts)}</span>
-                      </td>
-                      <td className="num" data-label={t('Amount')}>
+                      </TableCell>
+                      <TableCell className="num" data-label={t('Amount')}>
                         <span>{fmt.money(r.amount)}</span>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           ) : (
             <p className="flxdn-empty">{t('No donations in this period.')}</p>
           )}
-        </Card>
+        </DashboardCard>
       </div>
     </div>
   );
@@ -327,13 +330,13 @@ function Body({ d, fmt, c1, c2 }: { d: D; fmt: Fmt; c1: string; c2: string }) {
 
 function Kpi({ label, value, accent, children }: { label: string; value: string; accent?: string; children: ReactNode }) {
   return (
-    <div className="flxdn-kpi" style={accent ? ({ '--accent': accent } as React.CSSProperties) : undefined}>
+    <Card className="flxdn-kpi" style={accent ? ({ '--accent': accent } as React.CSSProperties) : undefined}>
       <div className="flxdn-kpi__label">{label}</div>
       <div className="flxdn-kpi__value" title={value}>
         {value}
       </div>
       <div className="flxdn-kpi__sub">{children}</div>
-    </div>
+    </Card>
   );
 }
 

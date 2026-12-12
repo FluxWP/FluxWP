@@ -23,9 +23,10 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateTrack, FlxDonateTrackBoard, FlxDonationTrackApply, FlxDonationTrackMove } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackBoardQuery, FlxDonationTrackBoardFilter } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Modal, Screen, Select, type TabItem } from '@fluxwp/ui';
+import { Badge, Button, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
 import { feedPoll } from '@fluxwp/runtime/src/feed';
 import { useHost } from '../host';
-import { Go, Ico, useDonate } from './shared';
+import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
 import { ProxyLater } from './ProxyLater';
 import { FileViewer, type MediaFile } from './FileSend';
@@ -497,22 +498,22 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
           patch('search', search.trim());
         }}
       >
-        <label className="flxdn-bfilters__search">
+        <Label className="flxdn-bfilters__search">
           <Ico name="search" />
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Code, name, phone, donation no…')} aria-label={t('Search')} />
-        </label>
+          <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Code, name, phone, donation no…')} aria-label={t('Search')} />
+        </Label>
         {d.types.length ? (
           <Select value={String(filter.typeId ?? '')} onChange={(x) => patch('typeId', Number(x) || undefined)} options={[{ value: '', label: t('All types') }, ...d.types]} aria-label={t('Donation type')} />
         ) : null}
         <Select value={filter.place ?? ''} onChange={(x) => patch('place', x)} options={[{ value: '', label: `— ${d.partnerLabel} —` }, ...d.places]} aria-label={d.partnerLabel} />
-        <select value={String(filter.year ?? '')} onChange={(e) => patch('year', Number(e.target.value) || undefined)} aria-label={t('Year')}>
-          <option value="">{t('All years')}</option>
+        <NativeSelect value={String(filter.year ?? '')} onChange={(e) => patch('year', Number(e.target.value) || undefined)} aria-label={t('Year')}>
+          <NativeSelectOption value="">{t('All years')}</NativeSelectOption>
           {d.years.map((x) => (
-            <option key={x.value} value={x.value}>
+            <NativeSelectOption key={x.value} value={x.value}>
               {x.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
         <Check switch checked={!!filter.late} onChange={(x) => patch('late', x)}>
           {t('Only late ones')}
         </Check>
@@ -523,16 +524,16 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
           <b>{t('Just arrived')}</b>
           <div className="flxdn-bfresh__list">
             {fresh.slice(0, 6).map((f) => (
-              <button key={f.id} type="button" className={'flxdn-bfresh__item flxdn-bfresh__item--' + f.col} onClick={() => show(f)}>
+              <Button variant="ghost" size="sm" key={f.id} type="button" className={'flxdn-bfresh__item flxdn-bfresh__item--' + f.col} onClick={() => show(f)}>
                 <i aria-hidden="true" /> {f.code}
                 {f.name ? ' · ' + f.name : ''} → {d.columns.find((c) => c.key === f.col)?.label}
-              </button>
+              </Button>
             ))}
             {fresh.length > 6 ? <span className="flxdn-muted">{t('+ %d more', fresh.length - 6)}</span> : null}
           </div>
-          <button type="button" className="flxdn-bfresh__x" onClick={() => setFresh([])} aria-label={t('Close')}>
+          <Button variant="ghost" size="icon" type="button" className="flxdn-bfresh__x" onClick={() => setFresh([])} aria-label={t('Close')}>
             ×
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -542,12 +543,12 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
             {d.columns.map((c) => {
               const n = fresh.filter((f) => f.col === c.key).length;
               return (
-                <button key={c.key} type="button" role="tab" aria-selected={tab === c.key} className={'flxdn-btab flxdn-btab--' + c.key + (tab === c.key ? ' is-on' : '')} onClick={() => setTab(c.key as Col)}>
+                <Button variant="ghost" size="sm" key={c.key} type="button" role="tab" aria-selected={tab === c.key} className={'flxdn-btab flxdn-btab--' + c.key + (tab === c.key ? ' is-on' : '')} onClick={() => setTab(c.key as Col)}>
                   <i aria-hidden="true" />
                   <span>{c.label}</span>
                   <b>{c.count}</b>
                   {n ? <em title={t('Just arrived')}>+{n}</em> : null}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -564,12 +565,12 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
                 const n = fresh.filter((f) => f.col === col).length;
                 return (
                   <Zone key={c.key} col={col} ok={ok} className={cls + ' is-folded'} label={c.label}>
-                    <button type="button" className="flxdn-bcol__strip" onClick={() => fold(col)} title={t('Show the column')} aria-expanded="false">
+                    <Button variant="ghost" size="sm" type="button" className="flxdn-bcol__strip" onClick={() => fold(col)} title={t('Show the column')} aria-expanded="false">
                       <span className="flxdn-count">{c.count}</span>
                       {n ? <em>+{n}</em> : null}
                       <i aria-hidden="true" />
                       <span className="flxdn-bcol__vlabel">{c.label}</span>
-                    </button>
+                    </Button>
                   </Zone>
                 );
               }
@@ -587,17 +588,17 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
                       <i aria-hidden="true" /> {c.label} <span className="flxdn-count">{c.count}</span>
                     </h3>
                     <div className="flxdn-bcol__tools">
-                      <button type="button" className={'flxdn-bcol__tool' + (searching ? ' is-on' : '')} onClick={() => (searching ? (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' }))) : setColOpen(col))} title={t('Search in this column')} aria-label={t('Search in this column')}>
+                      <Button variant="ghost" size="icon" type="button" className={'flxdn-bcol__tool' + (searching ? ' is-on' : '')} onClick={() => (searching ? (setColOpen(null), setColQ((o) => ({ ...o, [col]: '' }))) : setColOpen(col))} title={t('Search in this column')} aria-label={t('Search in this column')}>
                         <Ico name="search" />
-                      </button>
+                      </Button>
                       {!narrow ? (
-                        <button type="button" className="flxdn-bcol__tool" onClick={() => fold(col)} title={t('Fold the column')} aria-label={t('Fold the column')} aria-expanded="true">
+                        <Button variant="ghost" size="icon" type="button" className="flxdn-bcol__tool" onClick={() => fold(col)} title={t('Fold the column')} aria-label={t('Fold the column')} aria-expanded="true">
                           ‹
-                        </button>
+                        </Button>
                       ) : null}
                     </div>
                     {searching ? (
-                      <input
+                      <Input
                         className="flxdn-bcol__search"
                         type="search"
                         autoFocus={colOpen === col}
@@ -634,9 +635,9 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
                   >
                     {!list.length ? <p className="flxdn-bcol__empty">{from && ok ? t('Drop here') : qv.trim() ? (q.isFetching ? t('Searching…') : t('No match')) : t('Nothing here')}</p> : null}
                     {fut.length ? (
-                      <button type="button" className="flxdn-bcol__more" aria-expanded={futOpen} onClick={() => setLater((o) => (o.includes(col) ? o.filter((k) => k !== col) : [...o, col]))}>
+                      <Button variant="ghost" size="sm" type="button" className="flxdn-bcol__more" aria-expanded={futOpen} onClick={() => setLater((o) => (o.includes(col) ? o.filter((k) => k !== col) : [...o, col]))}>
                         {futOpen ? t('Hide later-dated (%d)', fut.length) : t('Later-dated (%d)', fut.length)}
-                      </button>
+                      </Button>
                     ) : null}
                     {c.more ? (
                       col === 'closed' ? (
@@ -644,9 +645,9 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
                           {t('+ %d more in the list', c.more)}
                         </Go>
                       ) : (
-                        <button type="button" className="flxdn-bcol__more" onClick={() => setExpand((x) => [...x, c.key])}>
+                        <Button variant="ghost" size="sm" type="button" className="flxdn-bcol__more" onClick={() => setExpand((x) => [...x, c.key])}>
                           {t('+ %d more', c.more)}
-                        </button>
+                        </Button>
                       )
                     ) : null}
                   </ColumnList>
@@ -671,22 +672,22 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
       {sel.length ? (
         <div className="flxdn-bbar" role="toolbar" aria-label={t('Selected')}>
           <b>{t('%d selected', sel.length)}</b>
-          <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setSel([])}>
+          <Button variant="outline" size="sm" type="button" onClick={() => setSel([])}>
             {t('Clear selection')}
-          </button>
+          </Button>
           {selCols.length === 1 && next(cards.get(sel[0]!)!) ? (
-            <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => next(cards.get(sel[0]!)!)?.run()}>
+            <Button variant="outline" size="sm" type="button" onClick={() => next(cards.get(sel[0]!)!)?.run()}>
               {next(cards.get(sel[0]!)!)?.label}
-            </button>
+            </Button>
           ) : null}
           {sel.some((id) => cards.get(id)?.consentMissing) ? (
-            <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setProxyFor(sel.filter((id) => cards.get(id)?.consentMissing))}>
+            <Button variant="outline" size="sm" type="button" onClick={() => setProxyFor(sel.filter((id) => cards.get(id)?.consentMissing))}>
               {t('I took the proxy')}
-            </button>
+            </Button>
           ) : null}
-          <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" onClick={() => setPicker(true)}>
+          <Button size="sm" type="button" onClick={() => setPicker(true)}>
             {t('Move…')}
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -796,24 +797,24 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
       <div className="flxdn-bcard__pills">
         {x.consentMissing ? (
           can ? (
-            <button type="button" className="flxdn-pill flxdn-pill--failed flxdn-pill--btn" title={t('I took the proxy')} onClick={() => api.proxy(x.databaseId)}>
+            <Button variant="ghost" size="sm" type="button" className="flxdn-pill flxdn-pill--failed flxdn-pill--btn" title={t('I took the proxy')} onClick={() => api.proxy(x.databaseId)}>
               ⚠ {t('No proxy consent')}
-            </button>
+            </Button>
           ) : (
-            <span className="flxdn-pill flxdn-pill--failed">⚠ {t('No proxy consent')}</span>
+            <Badge variant="destructive-light" radius="full">⚠ {t('No proxy consent')}</Badge>
           )
         ) : null}
-        {x.pay && (col === 'pre' || (col !== 'paid' && x.pay.tone !== 'ok')) ? <span className={'flxdn-pill flxdn-pill--' + x.pay.tone}>{x.pay.label}</span> : null}
+        {x.pay && (col === 'pre' || (col !== 'paid' && x.pay.tone !== 'ok')) ? <Badge variant={donationBadgeVariant(x.pay.tone)} radius="full">{x.pay.label}</Badge> : null}
         {col !== 'closed' ? <Timer since={x.since} skew={skew} late={!!x.late} /> : null}
         {x.target.date ? (
-          <span className={'flxdn-pill ' + (x.target.state === 'late' ? 'flxdn-pill--failed' : x.target.state === 'window' ? 'flxdn-pill--pending' : 'flxdn-pill--muted')}>
+          <Badge variant={x.target.state === 'late' ? 'destructive-light' : x.target.state === 'window' ? 'warning-light' : 'secondary'} radius="full">
             {x.target.state === 'late' ? t('Past target %s', x.target.date) : t('Target %s', x.target.date)}
-          </span>
+          </Badge>
         ) : null}
         {x.files ? (
-          <span className="flxdn-pill flxdn-pill--ok">{x.filesSent ? t('%1$d files · %2$d sent', x.files, x.filesSent) : t('%d files', x.files)}</span>
+          <Badge variant="success-light" radius="full">{x.filesSent ? t('%1$d files · %2$d sent', x.files, x.filesSent) : t('%d files', x.files)}</Badge>
         ) : col === 'delivered' || col === 'closed' ? (
-          <span className="flxdn-pill flxdn-pill--muted">{t('No file')}</span>
+          <Badge variant="secondary" radius="full">{t('No file')}</Badge>
         ) : null}
       </div>
       {next || x.media.length ? (
@@ -821,7 +822,7 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
           {x.media.length ? (
             <div className="flxdn-bcard__media">
               {x.media.map((f) => (
-                <button
+                <Button variant="ghost" size="sm"
                   key={f.key || f.att}
                   type="button"
                   className={'flxdn-bcard__ico is-' + f.kind}
@@ -831,15 +832,15 @@ const BoardCard = memo(function BoardCard({ x, col, on, open, fresh, can, narrow
                 >
                   <Ico name={f.kind === 'video' ? 'play' : 'file'} size={15} />
                   <span>{f.kind === 'video' ? t('Video') : t('PDF')}</span>
-                </button>
+                </Button>
               ))}
             </div>
           ) : null}
           {next ? (
-            <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--sm" disabled={busy} onClick={() => api.next(x)}>
+            <Button size="sm" type="button" disabled={busy} onClick={() => api.next(x)}>
               {next}
               {count > 1 ? ' (' + count + ')' : ''}
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -881,24 +882,24 @@ function Picker({ d, ids, colOf, cards, onClose, onPick }: { d: B; ids: number[]
           const off = same || ways.every((w) => w === null || w.length === 0);
           const steps = Array.from(new Set(ways.flatMap((w) => w ?? [])));
           return (
-            <label key={c.key} className={'flxdn-bpick__row' + (off ? ' is-off' : '') + (to === col ? ' is-on' : '')}>
+            <Label key={c.key} className={'flxdn-bpick__row' + (off ? ' is-off' : '') + (to === col ? ' is-on' : '')}>
               <input type="radio" name="flxdn-bpick" disabled={off} checked={to === col} onChange={() => setTo(col)} />
               <span>
                 <b>{c.label}</b>
                 <small>{same ? t('Here now') : off ? t('Not possible from here') : steps.map(label).join(' + ')}</small>
               </span>
-            </label>
+            </Label>
           );
         })}
         {miss && d.consentLock ? <p className="flxdn-notice flxdn-notice--warn">{tn('%d item has no proxy consent: it cannot go to a partner until the consent is recorded.', '%d items have no proxy consent: they cannot go to a partner until the consent is recorded.', miss, miss)}</p> : null}
       </div>
       <div className="flxdn-actions">
-        <button type="button" className="flxdn-btn" onClick={onClose}>
+        <Button variant="outline" type="button" onClick={onClose}>
           {t('Cancel')}
-        </button>
-        <button type="button" className="flxdn-btn flxdn-btn--primary" disabled={!to} onClick={() => to && onPick(to)}>
+        </Button>
+        <Button type="button" disabled={!to} onClick={() => to && onPick(to)}>
           {t('Continue')}
-        </button>
+        </Button>
       </div>
     </Modal>
   );
@@ -997,9 +998,9 @@ function MoveForm({
             <p className="flxdn-notice flxdn-notice--warn flxdn-plater__ask">
               <span>{tn('%d item has no proxy (vekâlet) yet: it stays where it is until the proxy is recorded.', '%d items have no proxy (vekâlet) yet: they stay where they are until the proxy is recorded.', missing, missing)}</span>
               {d.canEdit ? (
-                <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setTaking(true)}>
+                <Button variant="outline" size="sm" type="button" onClick={() => setTaking(true)}>
                   {t('I took the proxy')}
-                </button>
+                </Button>
               ) : null}
             </p>
           )
@@ -1010,23 +1011,23 @@ function MoveForm({
               <legend>{d.partnerLabel}</legend>
               <div className="flxdn-bplaces">
                 {d.places.map((p) => (
-                  <label key={p.value} className={'flxdn-bpick__row' + (place === p.value ? ' is-on' : '')}>
+                  <Label key={p.value} className={'flxdn-bpick__row' + (place === p.value ? ' is-on' : '')}>
                     <input type="radio" name="flxdn-bplace" checked={place === p.value} onChange={() => setPlace(p.value)} />
                     <span>
                       <b>{p.label}</b>
                       {p.value === remember(LAST_PLACE) ? <small>{t('last used')}</small> : null}
                     </span>
                     {agreed(p.value) ? <em className="flxdn-bplace__price" title={t('Agreed price')}>{agreed(p.value)!.text}</em> : types.length > 1 ? <em className="flxdn-bplace__price is-muted">{t('by type')}</em> : null}
-                  </label>
+                  </Label>
                 ))}
                 {!d.places.length ? <p className="flxdn-muted">{t('Add one under Donations › Partners first.')}</p> : null}
               </div>
             </fieldset>
             {place ? (
               <div className="flxdn-field">
-                <label htmlFor="flxdn-bprice">{t('Price paid to %s', placeName)}</label>
+                <Label htmlFor="flxdn-bprice">{t('Price paid to %s', placeName)}</Label>
                 <div className="flxdn-bprice">
-                  <input
+                  <Input
                     id="flxdn-bprice"
                     type="text"
                     inputMode="decimal"
@@ -1034,17 +1035,17 @@ function MoveForm({
                     placeholder={types.length > 1 ? t('Agreed price of each type') : t('No agreement')}
                     onChange={(e) => (setOwn(true), setPrice(e.target.value.replace(/[^0-9.,]/g, '')))}
                   />
-                  <select value={cur} onChange={(e) => (setOwn(true), setCur(e.target.value))} aria-label={t('Currency')}>
+                  <NativeSelect value={cur} onChange={(e) => (setOwn(true), setCur(e.target.value))} aria-label={t('Currency')}>
                     {d.currencies.map((c) => (
-                      <option key={c} value={c}>
+                      <NativeSelectOption key={c} value={c}>
                         {c}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                   {changed && a ? (
-                    <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => (setOwn(false), setPrice(String(a.price)), setCur(a.currency))}>
+                    <Button variant="outline" size="sm" type="button" onClick={() => (setOwn(false), setPrice(String(a.price)), setCur(a.currency))}>
                       {t('Agreed: %s', a.text)}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
                 <p className="flxdn-help">{changed ? t('Sent with this price; the agreement does not change and the history keeps both.') : t('The agreed price is used. Type another one to send this item with it.')}</p>
@@ -1052,7 +1053,7 @@ function MoveForm({
             ) : null}
             {place ? <p className="flxdn-notice">{t('The proxy is given and the item is marked as forwarded to %s.', placeName)}</p> : null}
             <div className="flxdn-field">
-              <label htmlFor="flxdn-btarget">{t('Target date')}</label>
+              <Label htmlFor="flxdn-btarget">{t('Target date')}</Label>
               <DatePicker id="flxdn-btarget" value={date} onChange={setDate} />
             </div>
           </>
@@ -1068,27 +1069,27 @@ function MoveForm({
             <span className="flxdn-label">{t('Reason')}</span>
             <div className="flxdn-chips">
               {reasons.map((r) => (
-                <button key={r} type="button" className={'flxdn-chip' + (reason === r ? ' is-on' : '')} onClick={() => setReason(reason === r ? '' : r)}>
+                <Button variant="ghost" size="sm" key={r} type="button" className={'flxdn-chip' + (reason === r ? ' is-on' : '')} onClick={() => setReason(reason === r ? '' : r)}>
                   {r}
-                </button>
+                </Button>
               ))}
             </div>
             {steps.includes('revoke') ? <p className="flxdn-help is-warn">{t('The agreed cost and the settlement line are taken back; the history keeps it.')}</p> : null}
           </div>
         ) : null}
         <div className="flxdn-field">
-          <label htmlFor="flxdn-bnote">{steps.includes('close') ? t('Last word (optional)') : t('Note (optional)')}</label>
-          <textarea id="flxdn-bnote" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Label htmlFor="flxdn-bnote">{steps.includes('close') ? t('Last word (optional)') : t('Note (optional)')}</Label>
+          <Textarea id="flxdn-bnote" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
         {steps.includes('close') && d.closeDays ? <p className="flxdn-notice">{tn('If not closed by hand, it closes by itself %d day after the file went to the owner.', 'If not closed by hand, it closes by itself %d days after the file went to the owner.', d.closeDays, d.closeDays)}</p> : null}
         <div className="flxdn-actions">
-          <button type="button" className="flxdn-btn" disabled={busy} onClick={onClose}>
+          <Button variant="outline" type="button" disabled={busy} onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={busy || (assign && !place) || (assign && own && price.trim() === '' && types.length === 1 && !!a)}>
+          </Button>
+          <Button type="submit" disabled={busy || (assign && !place) || (assign && own && price.trim() === '' && types.length === 1 && !!a)}>
             {label(steps[steps.length - 1] ?? '')}
             {items.length > 1 ? ' (' + items.length + ')' : ''}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

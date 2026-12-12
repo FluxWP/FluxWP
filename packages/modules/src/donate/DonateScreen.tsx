@@ -24,6 +24,7 @@ import { Import } from './Import';
 import { Reports } from './Reports';
 import { Settings } from './Settings';
 import './donate.css';
+import './reui-detail.css';
 
 const TypeForm = deferred(() => import('./TypeForm').then((m) => m.TypeForm));
 
@@ -32,7 +33,9 @@ export function DonateScreen() {
   const client = useMemo(() => createGraphQLClient({ api: host.client }), [host.client]);
   return (
     <FlxGraphQLProvider client={client} scope={host.scope}>
-      <Donate />
+      <div className="flx-reui flxb">
+        <Donate />
+      </div>
     </FlxGraphQLProvider>
   );
 }

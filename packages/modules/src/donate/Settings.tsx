@@ -17,6 +17,7 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateSettingsQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Screen } from '@fluxwp/ui';
+import { Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -135,17 +136,17 @@ function General({ s, island }: { s: S; island: boolean }) {
   return (
     <>
       <div className="flxdn-grid flxdn-grid--2-1">
-        <section className="flxdn-card">
+        <Card className="flxdn-card">
           <form className="flxdn-form" onSubmit={submit}>
             <div className="flxdn-field">
-              <label htmlFor="flxdn-currency">{t('Default currency')}</label>
-              <select id="flxdn-currency" value={v.currency} onChange={(e) => setV((d) => ({ ...d, currency: e.target.value }))}>
+              <Label htmlFor="flxdn-currency">{t('Default currency')}</Label>
+              <NativeSelect id="flxdn-currency" value={v.currency} onChange={(e) => setV((d) => ({ ...d, currency: e.target.value }))}>
                 {s.currencies.map((c) => (
-                  <option key={c.value} value={c.value}>
+                  <NativeSelectOption key={c.value} value={c.value}>
                     {c.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
               <p className="flxdn-help">{t('Dashboard totals are in this currency; gifts in other currencies are listed but not added to the totals.')}</p>
             </div>
             <div className="flxdn-field">
@@ -182,19 +183,19 @@ function General({ s, island }: { s: S; island: boolean }) {
               ) : null}
             </fieldset>
             <div className="flxdn-formactions">
-              <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={save.isPending}>
+              <Button type="submit" disabled={save.isPending}>
                 {t('Save settings')}
-              </button>
+              </Button>
             </div>
           </form>
-        </section>
-        <aside className="flxdn-card">
-          <div className="flxdn-card__head">
-            <h2 className="flxdn-card__title">{t('How donations are recorded')}</h2>
-          </div>
+        </Card>
+        <Card role="complementary" className="flxdn-card">
+          <CardHeader className="flxdn-card__head">
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('How donations are recorded')}</CardTitle>
+          </CardHeader>
           <p>{t("A donation is stored when a Flux Forms payment is completed: at the final form submission (with name, phone and e-mail from the form), from the payment provider's notifications (refunds, renewals of recurring gifts) and by an hourly check that catches payments whose form was not submitted.")}</p>
           <p>{t('Donors are matched on phone number or e-mail address, never on name alone.')}</p>
-        </aside>
+        </Card>
       </div>
       {island ? <IslandNode id="settings-general" /> : null}
     </>
@@ -230,63 +231,63 @@ function Organisation({ s }: { s: S }) {
   };
   return (
     <div className="flxdn-grid flxdn-grid--2-1">
-      <section className="flxdn-card">
-        <div className="flxdn-card__head">
+      <Card className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
           <div>
-            <h2 className="flxdn-card__title">{t('Organisation')}</h2>
-            <p className="flxdn-card__hint">{t('Shown on receipts, donation pages and in exports. Empty fields fall back to the site name, the theme logo and the theme colours.')}</p>
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Organisation')}</CardTitle>
+            <CardDescription className="flxdn-card__hint">{t('Shown on receipts, donation pages and in exports. Empty fields fall back to the site name, the theme logo and the theme colours.')}</CardDescription>
           </div>
-        </div>
+        </CardHeader>
         <form className="flxdn-form" onSubmit={submit}>
           <div className="flxdn-field">
-            <label htmlFor="flxdn-org">{t('Organisation name')}</label>
-            <input type="text" id="flxdn-org" maxLength={190} value={v.orgName} placeholder={s.orgPlaceholder} onChange={(e) => setV((d) => ({ ...d, orgName: e.target.value }))} />
+            <Label htmlFor="flxdn-org">{t('Organisation name')}</Label>
+            <Input type="text" id="flxdn-org" maxLength={190} value={v.orgName} placeholder={s.orgPlaceholder} onChange={(e) => setV((d) => ({ ...d, orgName: e.target.value }))} />
           </div>
           <div className="flxdn-field">
             <span className="flxdn-label">{t('Logo')}</span>
             <div className="flxdn-media">
               {v.logoUrl ? <img alt="" src={v.logoUrl} /> : null}
               {media ? (
-                <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={pick}>
+                <Button variant="outline" size="sm" type="button" onClick={pick}>
                   {t('Choose logo')}
-                </button>
+                </Button>
               ) : null}
               {v.logoId ? (
-                <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setV((d) => ({ ...d, logoId: 0, logoUrl: '' }))}>
+                <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setV((d) => ({ ...d, logoId: 0, logoUrl: '' }))}>
                   {t('Remove')}
-                </button>
+                </Button>
               ) : null}
             </div>
           </div>
           <div className="flxdn-field">
-            <label htmlFor="flxdn-color">{t('brand color')}</label>
+            <Label htmlFor="flxdn-color">{t('brand color')}</Label>
             <span className="flxdn-colorrow">
               <input type="color" value={/^#[0-9a-fA-F]{6}$/.test(v.primaryColor) ? v.primaryColor : s.colorHolder} onChange={(e) => setV((d) => ({ ...d, primaryColor: e.target.value.toUpperCase() }))} aria-hidden="true" tabIndex={-1} />
-              <input type="text" id="flxdn-color" maxLength={7} pattern="#[0-9a-fA-F]{6}" value={v.primaryColor} placeholder={s.colorHolder} onChange={(e) => setV((d) => ({ ...d, primaryColor: e.target.value }))} />
+              <Input type="text" id="flxdn-color" maxLength={7} pattern="#[0-9a-fA-F]{6}" value={v.primaryColor} placeholder={s.colorHolder} onChange={(e) => setV((d) => ({ ...d, primaryColor: e.target.value }))} />
             </span>
             <p className="flxdn-help">{t("Hex color such as #1F2937. Empty = the theme's primary colour.")}</p>
           </div>
           <div className="flxdn-field">
-            <label htmlFor="flxdn-receipt">{t('Receipt text')}</label>
-            <textarea id="flxdn-receipt" rows={3} value={v.receiptText} onChange={(e) => setV((d) => ({ ...d, receiptText: e.target.value }))} />
+            <Label htmlFor="flxdn-receipt">{t('Receipt text')}</Label>
+            <Textarea id="flxdn-receipt" rows={3} value={v.receiptText} onChange={(e) => setV((d) => ({ ...d, receiptText: e.target.value }))} />
             <p className="flxdn-help">{t('A thank-you note printed on the donation receipt.')}</p>
           </div>
           <div className="flxdn-field">
-            <label htmlFor="flxdn-footer">{t('Footer text')}</label>
-            <textarea id="flxdn-footer" rows={3} value={v.footerText} onChange={(e) => setV((d) => ({ ...d, footerText: e.target.value }))} />
+            <Label htmlFor="flxdn-footer">{t('Footer text')}</Label>
+            <Textarea id="flxdn-footer" rows={3} value={v.footerText} onChange={(e) => setV((d) => ({ ...d, footerText: e.target.value }))} />
             <p className="flxdn-help">{t('Address, registration number, bank details and similar; printed at the bottom of receipts.')}</p>
           </div>
           <div className="flxdn-formactions">
-            <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={save.isPending}>
+            <Button type="submit" disabled={save.isPending}>
               {t('Save settings')}
-            </button>
+            </Button>
           </div>
         </form>
-      </section>
-      <aside className="flxdn-card">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Preview')}</h2>
-        </div>
+      </Card>
+      <Card role="complementary" className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Preview')}</CardTitle>
+        </CardHeader>
         <div className="flxdn-person">
           {s.brandLogo ? <img src={s.brandLogo} alt="" className="flxdn-brandlogo" /> : null}
           <div>
@@ -296,7 +297,7 @@ function Organisation({ s }: { s: S }) {
             </div>
           </div>
         </div>
-      </aside>
+      </Card>
     </div>
   );
 }
@@ -308,13 +309,13 @@ function Categories({ s }: { s: S }) {
   const save = useFlxMutation(FlxDonationSettingsCategories, { onSuccess: (r) => void done(r.flxDonationSettingsCategories), onError: fail });
   const set = (i: number, p: Partial<{ key: string; label: string }>) => setRows((d) => d.map((x, j) => (j === i ? { ...x, ...p } : x)));
   return (
-    <section className="flxdn-card flxdn-card--narrow">
-      <div className="flxdn-card__head">
+    <Card className="flxdn-card flxdn-card--narrow">
+      <CardHeader className="flxdn-card__head">
         <div>
-          <h2 className="flxdn-card__title">{t('Donation type categories')}</h2>
-          <p className="flxdn-card__hint">{t('Group donation types, e.g. Sacrifice, Ramadan, General. The key is stored on the types; a category that is in use cannot be removed.')}</p>
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Donation type categories')}</CardTitle>
+          <CardDescription className="flxdn-card__hint">{t('Group donation types, e.g. Sacrifice, Ramadan, General. The key is stored on the types; a category that is in use cannot be removed.')}</CardDescription>
         </div>
-      </div>
+      </CardHeader>
       <form
         className="flxdn-form"
         onSubmit={(e) => {
@@ -326,35 +327,35 @@ function Categories({ s }: { s: S }) {
           <div className="flxdn-optrows">
             {rows.map((r, i) => (
               <div className="flxdn-optrow flxdn-catrow" key={i}>
-                <label className="flxdn-field">
+                <Label className="flxdn-field">
                   <span className="flxdn-label">{t('Name')}</span>
-                  <input type="text" maxLength={80} value={r.label} onChange={(e) => set(i, { label: e.target.value })} />
-                </label>
-                <label className="flxdn-field">
+                  <Input type="text" maxLength={80} value={r.label} onChange={(e) => set(i, { label: e.target.value })} />
+                </Label>
+                <Label className="flxdn-field">
                   <span className="flxdn-label">{t('Key')}</span>
-                  <input type="text" maxLength={40} value={r.key} readOnly={r.used > 0} title={r.used > 0 ? tn('Used by %s type', 'Used by %s types', r.used, r.used) : undefined} onChange={(e) => set(i, { key: e.target.value })} />
-                </label>
+                  <Input type="text" maxLength={40} value={r.key} readOnly={r.used > 0} title={r.used > 0 ? tn('Used by %s type', 'Used by %s types', r.used, r.used) : undefined} onChange={(e) => set(i, { key: e.target.value })} />
+                </Label>
                 {r.used > 0 ? (
                   <span className="flxdn-iconbtn is-off" aria-hidden="true" />
                 ) : (
-                  <button type="button" className="flxdn-iconbtn flxdn-iconbtn--danger" aria-label={t('Remove category')} onClick={() => setRows((d) => d.filter((_, j) => j !== i))}>
+                  <Button variant="ghost" size="icon" type="button" className="flxdn-iconbtn flxdn-iconbtn--danger" aria-label={t('Remove category')} onClick={() => setRows((d) => d.filter((_, j) => j !== i))}>
                     ×
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}
           </div>
-          <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={() => setRows((d) => [...d, { key: '', used: 0, label: String() }])}>
+          <Button variant="outline" size="sm" type="button" onClick={() => setRows((d) => [...d, { key: '', used: 0, label: String() }])}>
             <Ico name="plus" size={14} /> {t('Add category')}
-          </button>
+          </Button>
         </div>
         <div className="flxdn-formactions">
-          <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={save.isPending}>
+          <Button type="submit" disabled={save.isPending}>
             {t('Save categories')}
-          </button>
+          </Button>
         </div>
       </form>
-    </section>
+    </Card>
   );
 }
 
@@ -373,22 +374,22 @@ function Tracking({ s }: { s: S }) {
   };
   return (
     <div className="flxdn-grid flxdn-grid--2-1">
-      <section className="flxdn-card">
-        <div className="flxdn-card__head">
+      <Card className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
           <div>
-            <h2 className="flxdn-card__title">{t('Tracking')}</h2>
-            <p className="flxdn-card__hint">{t('The words on the tracking screens. A donation type can use its own words (Donation types › Tracking); empty fields use these, and empty ones here the built-in words.')}</p>
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Tracking')}</CardTitle>
+            <CardDescription className="flxdn-card__hint">{t('The words on the tracking screens. A donation type can use its own words (Donation types › Tracking); empty fields use these, and empty ones here the built-in words.')}</CardDescription>
           </div>
-        </div>
+        </CardHeader>
         <form className="flxdn-form" onSubmit={submit}>
           <div className="flxdn-field">
-            <label htmlFor="flxdn-early">{t('Early days')}</label>
-            <input id="flxdn-early" type="number" min={0} max={30} step={1} className="flxdn-num" value={early} onChange={(e) => setEarly(e.target.value)} />
+            <Label htmlFor="flxdn-early">{t('Early days')}</Label>
+            <Input id="flxdn-early" type="number" min={0} max={30} step={1} className="flxdn-num" value={early} onChange={(e) => setEarly(e.target.value)} />
             <p className="flxdn-help">{t('How many days before the target date an item may already be done. After the target day it is still allowed, but shown as late.')}</p>
           </div>
           <div className="flxdn-field">
-            <label htmlFor="flxdn-close">{t('Close after (days)')}</label>
-            <input id="flxdn-close" type="number" min={0} max={365} step={1} className="flxdn-num" value={close} onChange={(e) => setClose(e.target.value)} />
+            <Label htmlFor="flxdn-close">{t('Close after (days)')}</Label>
+            <Input id="flxdn-close" type="number" min={0} max={365} step={1} className="flxdn-num" value={close} onChange={(e) => setClose(e.target.value)} />
             <p className="flxdn-help">{t('On the board, an item whose file went to the owner moves to the last column by itself after this many days; late extra files or notes can come in until then. 0 = only with the Close button.')}</p>
           </div>
           {s.kurban ? (
@@ -399,34 +400,34 @@ function Tracking({ s }: { s: S }) {
           <div className="flxdn-fields-2">
             {s.labels.map((l) => (
               <div className="flxdn-field" key={l.key}>
-                <label htmlFor={'flxdn-lb-' + l.key}>{l.label}</label>
-                <input id={'flxdn-lb-' + l.key} type="text" maxLength={l.max} value={labels[l.key] ?? ''} placeholder={l.placeholder} onChange={(e) => setLabels((d) => ({ ...d, [l.key]: e.target.value }))} />
+                <Label htmlFor={'flxdn-lb-' + l.key}>{l.label}</Label>
+                <Input id={'flxdn-lb-' + l.key} type="text" maxLength={l.max} value={labels[l.key] ?? ''} placeholder={l.placeholder} onChange={(e) => setLabels((d) => ({ ...d, [l.key]: e.target.value }))} />
               </div>
             ))}
           </div>
           {s.kurban ? (
             <div className="flxdn-field">
-              <label htmlFor="flxdn-proxy">{t('Proxy (vekâlet) text')}</label>
-              <textarea id="flxdn-proxy" rows={8} value={proxy} onChange={(e) => setProxy(e.target.value)} />
+              <Label htmlFor="flxdn-proxy">{t('Proxy (vekâlet) text')}</Label>
+              <Textarea id="flxdn-proxy" rows={8} value={proxy} onChange={(e) => setProxy(e.target.value)} />
               <p className="flxdn-help">{t('The text a donor accepts to authorise the organisation to give on their behalf. Every change is saved as a new version; each donation keeps the version that was accepted.')}</p>
             </div>
           ) : null}
           <div className="flxdn-formactions">
-            <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={save.isPending}>
+            <Button type="submit" disabled={save.isPending}>
               {t('Save settings')}
-            </button>
+            </Button>
           </div>
         </form>
-      </section>
-      <aside className="flxdn-card">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Partners')}</h2>
-        </div>
+      </Card>
+      <Card role="complementary" className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Partners')}</CardTitle>
+        </CardHeader>
         <p>{t('Who items are sent to, their agreed prices and payments are kept under Donations › Partners.')}</p>
         <p>
-          <Go className="flxdn-btn" href="admin.php?page=flxb-partners">
-            {t('Partners')}
-          </Go>
+          <Button variant="outline" asChild>
+            <Go href="admin.php?page=flxb-partners">{t('Partners')}</Go>
+          </Button>
         </p>
         {s.kurban ? (
           <>
@@ -442,7 +443,7 @@ function Tracking({ s }: { s: S }) {
             )}
           </>
         ) : null}
-      </aside>
+      </Card>
     </div>
   );
 }
@@ -454,13 +455,13 @@ function XTabs({ s }: { s: S }) {
   const save = useFlxMutation(FlxDonationSettingsTabs, { onSuccess: (r) => void done(r.flxDonationSettingsTabs), onError: fail });
   return (
     <div className="flxdn-grid flxdn-grid--2-1">
-      <section className="flxdn-card">
-        <div className="flxdn-card__head">
+      <Card className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
           <div>
-            <h2 className="flxdn-card__title">{t('Extra tabs')}</h2>
-            <p className="flxdn-card__hint">{t('Add your own tabs with fields to tracked records ("on": "item") or donations ("on": "donation"), for all or some donation types. Leave it empty if you do not need any.')}</p>
+            <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Extra tabs')}</CardTitle>
+            <CardDescription className="flxdn-card__hint">{t('Add your own tabs with fields to tracked records ("on": "item") or donations ("on": "donation"), for all or some donation types. Leave it empty if you do not need any.')}</CardDescription>
           </div>
-        </div>
+        </CardHeader>
         <form
           className="flxdn-form"
           onSubmit={(e) => {
@@ -469,20 +470,20 @@ function XTabs({ s }: { s: S }) {
           }}
         >
           <div className="flxdn-field">
-            <label htmlFor="flxdn-xj">{t('Tabs (JSON list)')}</label>
-            <textarea id="flxdn-xj" rows={20} className="flxdn-code" spellCheck={false} placeholder="[]" value={json} onChange={(e) => setJson(e.target.value)} />
+            <Label htmlFor="flxdn-xj">{t('Tabs (JSON list)')}</Label>
+            <Textarea id="flxdn-xj" rows={20} className="flxdn-code" spellCheck={false} placeholder="[]" value={json} onChange={(e) => setJson(e.target.value)} />
           </div>
           <div className="flxdn-actions">
-            <button className="flxdn-btn flxdn-btn--primary" type="submit" disabled={save.isPending}>
+            <Button type="submit" disabled={save.isPending}>
               {t('Save')}
-            </button>
+            </Button>
           </div>
         </form>
-      </section>
-      <aside className="flxdn-card">
-        <div className="flxdn-card__head">
-          <h2 className="flxdn-card__title">{t('Tabs in use')}</h2>
-        </div>
+      </Card>
+      <Card role="complementary" className="flxdn-card">
+        <CardHeader className="flxdn-card__head">
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Tabs in use')}</CardTitle>
+        </CardHeader>
         {s.tabsInUse.length ? (
           <ul className="flxdn-list">
             {s.tabsInUse.map((x) => (
@@ -502,7 +503,7 @@ function XTabs({ s }: { s: S }) {
           <summary>{t('Example')}</summary>
           <pre className="flxdn-code">{s.tabsExample}</pre>
         </details>
-      </aside>
+      </Card>
     </div>
   );
 }
@@ -512,22 +513,22 @@ function Backfill({ s }: { s: S }) {
   const { done, fail } = useSave();
   const run = useFlxMutation(FlxDonationSettingsBackfill, { onSuccess: (r) => void done(r.flxDonationSettingsBackfill), onError: fail });
   return (
-    <section className="flxdn-card flxdn-card--narrow">
-      <div className="flxdn-card__head">
+    <Card className="flxdn-card flxdn-card--narrow">
+      <CardHeader className="flxdn-card__head">
         <div>
-          <h2 className="flxdn-card__title">{t('Import existing payments')}</h2>
-          <p className="flxdn-card__hint">{t('Reads completed payments stored by Flux Forms and adds the missing ones as donations. Safe to run more than once: a payment is never imported twice.')}</p>
+          <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Import existing payments')}</CardTitle>
+          <CardDescription className="flxdn-card__hint">{t('Reads completed payments stored by Flux Forms and adds the missing ones as donations. Safe to run more than once: a payment is never imported twice.')}</CardDescription>
         </div>
-      </div>
+      </CardHeader>
       {!s.importReady ? (
         <div className="flxdn-notice flxdn-notice--warn">
           <p>{t("Flux Forms's payment table was not found. Is Flux Forms installed?")}</p>
         </div>
       ) : null}
-      <button type="button" className="flxdn-btn flxdn-btn--primary" disabled={run.isPending} onClick={() => run.mutate({ input: {} })}>
+      <Button type="button" disabled={run.isPending} onClick={() => run.mutate({ input: {} })}>
         <Ico name="download" /> {run.isPending ? t('Importing...') : t('Import now')}
-      </button>
+      </Button>
       {s.importLast ? <p className="flxdn-muted">{s.importLast}</p> : null}
-    </section>
+    </Card>
   );
 }

@@ -1073,8 +1073,8 @@ html.flxa-dark .flxdn .flxdn-pill--failed { background: #3B1E1E; color: #FCA5A5;
 .flxdn-sendnum__bad { color: var(--flxdn-down); font-size: 12.5px; }
 .flxdn-bbar { position: fixed; z-index: 99; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 8px 10px 8px 16px; border-radius: 14px; background: #111827; color: #fff; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .45); flex-wrap: wrap; }
 .flxdn-bbar b { margin-right: 4px; white-space: nowrap; }
-.flxdn .flxdn-bbar .flxdn-btn { background: #1F2937; border-color: #374151; color: #fff !important; }
-.flxdn .flxdn-bbar .flxdn-btn--primary { background: #fff; border-color: #fff; color: #111827 !important; }
+.flxdn .flxdn-bbar [data-slot="button"] { background: #1F2937; border-color: #374151; color: #fff !important; }
+.flxdn .flxdn-bbar [data-slot="button"][data-variant="default"] { background: #fff; border-color: #fff; color: #111827 !important; }
 .flxdn-bpick { display: grid; gap: 8px; margin: 0 0 14px; }
 .flxdn-bpick p { margin: 0 0 4px; }
 .flxdn-bpick__row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--flxdn-line); border-radius: 12px; cursor: pointer; background: var(--flxdn-surface); }
@@ -1160,7 +1160,7 @@ html.flxa-dark .flxdn-timer.is-late, .flux-root[data-theme="dark"] .flxdn-timer.
 	.flxdn-bfilters__search { flex-basis: 100%; max-width: none; }
 	.flxdn-bfilters select { flex: 1 1 40%; }
 	.flxdn-bfilters .chk { margin-left: 0; }
-	.flxdn-bcard__foot .flxdn-btn { flex: 1 1 auto; min-height: 42px; }
+	.flxdn-bcard__foot > [data-slot="button"] { flex: 1 1 auto; min-height: 42px; }
 	.flxdn-bcard__ico { min-height: 42px; }
 	.flxdn-bbar { left: 8px; right: 8px; bottom: 8px; transform: none; max-width: none; justify-content: space-between; }
 	.flxdn-board.is-picking .flxdn-bcard__foot { display: none; }
@@ -1386,3 +1386,88 @@ html.flxa-dark .flxdn .flxdn-state--ok, .flux-root[data-theme="dark"] .flxdn .fl
 .flxdn-members-card { margin: 0 0 16px; }
 .flxdn-members td:nth-child(3), .flxdn-members td:nth-child(5) { white-space: nowrap; }
 .flxdn-members .flxdn-mono { font-size: 12.5px; }
+
+/* ReUI on the donation screens. Keep the organization colour for charts and
+ * let Flux supply the same surfaces, type and contrast as the surrounding UI. */
+.flx-reui .flxdn {
+	--flxdn-ink: var(--flux-text);
+	--flxdn-text: var(--flux-text-muted);
+	--flxdn-muted: var(--flux-text-muted);
+	--flxdn-line: var(--flux-border);
+	--flxdn-grid: var(--flux-border);
+	--flxdn-surface: var(--flux-surface);
+	--flxdn-soft: var(--flux-surface2);
+	--flxdn-cell0: var(--flux-surface2);
+	--flxdn-up: var(--flux-success);
+	--flxdn-down: var(--flux-danger);
+	--flxdn-radius: var(--flux-radius-lg);
+	--flxdn-font: var(--flux-font-family);
+	--flxdn-font-head: var(--flux-font-heading, var(--flux-font-family));
+}
+.flx-reui .flxdn .flxdn-seg { background: var(--flux-surface2); border: 1px solid var(--flux-border); }
+.flx-reui .flxdn .flxdn-seg .is-on { background: var(--flux-surface); color: var(--flux-text) !important; }
+.flx-reui .flxdn .flxdn-seg button { height: auto; min-height: 30px; }
+.flx-reui .flxdn .flxdn-seg__n { margin-left: 2px; font-variant-numeric: tabular-nums; }
+.flx-reui .flxdn .flxdn-linkbtn { height: auto; padding: 0; white-space: normal; text-align: start; }
+.flx-reui .flxdn .flxdn-linkbtn--danger { color: var(--flxdn-down); }
+.flx-reui .flxdn a[data-slot="button"] { text-decoration: none; }
+.flx-reui .flxdn a[data-variant="default"] { color: var(--flux-primary-contrast); }
+.flx-reui .flxdn a[data-variant="outline"] { color: var(--flux-text); }
+
+/* These cards already have a responsive padding grid and full-bleed tables.
+ * Keep overflowing pickers and the native phone dropdown visible. */
+.flx-reui .flxdn .flxdn-card.cn-card,
+.flx-reui .flxdn .flxdn-panel.cn-card,
+.flx-reui .flxdn .flxdn-kpi.cn-card {
+	display: block; padding-block: 0; border-radius: var(--flxdn-radius);
+	box-shadow: 0 1px 2px rgb(0 0 0 / .04);
+}
+.flx-reui .flxdn .flxdn-card.cn-card { padding: 18px 20px; overflow: visible; }
+.flx-reui .flxdn .flxdn-card.cn-card > .flxdn-tablewrap:last-child { border-radius: 0 0 var(--flxdn-radius) var(--flxdn-radius); }
+.flx-reui .flxdn .flxdn-card.cn-card.flxdn-emptystate { padding: 44px 20px; }
+.flx-reui .flxdn .flxdn-card__head.cn-card-header { display: flex; padding: 0; gap: 10px 16px; }
+.flx-reui .flxdn .flxdn-card__title { font-weight: 650; letter-spacing: -.015em; }
+.flx-reui .flxdn .flxdn-card__hint { margin-top: 4px; font-size: 13px; line-height: 1.5; }
+.flx-reui .flxdn .flxdn-kpi.cn-card { --accent: var(--flxdn-primary); padding: 16px 18px; }
+.flx-reui .flxdn .flxdn-kpi.cn-card::before { display: none; }
+.flx-reui .flxdn .flxdn-kpi__label { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.flx-reui .flxdn .flxdn-kpi__label::before {
+	content: ""; flex: 0 0 7px; height: 7px; border-radius: 50%; background: var(--accent, var(--flxdn-primary));
+}
+.flx-reui .flxdn .flxdn-kpi__value { margin: 10px 0 6px; letter-spacing: -.025em; font-weight: 650; }
+.flx-reui .flxdn .flxdn-tablewrap > [data-slot="table-container"] { overflow: visible; }
+.flx-reui .flxdn .flxdn-table :is(th, td, tr) { border-color: var(--flxdn-line); }
+.flx-reui .flxdn .flxdn-table .num { text-align: end; white-space: nowrap; }
+.flx-reui .flxdn .flxdn-table tbody tr:hover > * { background: var(--flxdn-soft); }
+.flx-reui .flxdn .flxdn-table tbody tr.is-selected > * { background: color-mix(in srgb, var(--flux-primary) 8%, var(--flux-surface)); }
+.flx-reui .flxdn .flxdn-tablefoot { padding-block: 12px; background: var(--flxdn-surface); }
+.flx-reui .flxdn .flxdn-member [data-slot="badge"] { margin-inline-start: 6px; }
+
+/* NativeSelect adds its own chevron and a wrapper around the native control. */
+.flx-reui .flxdn .flxdn-field,
+.flx-reui .flxdn .flxdn-form,
+.flx-reui .flxdn [data-slot="native-select-wrapper"] { min-width: 0; max-width: 100%; }
+.flx-reui .flxdn :is(.flxdn-form, .flxdn-filters--lib, .flxdn-field) [data-slot="native-select-wrapper"] { width: 100%; }
+.flx-reui .flxdn .flxdn-bprice [data-slot="native-select-wrapper"] { flex: 0 0 auto; width: auto; }
+.flx-reui .flxdn select[data-slot="native-select"] { background-image: none; padding-right: 32px; }
+.flx-reui .flxdn :is(.flxdn-form, .flxdn-filters) :is(.cn-input, .cn-native-select, .cn-textarea):not(:focus, [aria-invalid="true"]) {
+	border-color: var(--flux-border); border-radius: var(--flux-radius-sm);
+}
+.flx-reui .flxdn .flxdn-field > .cn-label { line-height: 1.4; font-size: 13px; font-weight: 600; }
+.flx-reui .flxdn .flxdn-filters--lib .cn-label { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+.flx-reui .flxdn .flxdn-field .flxdn-help { line-height: 1.5; }
+.flx-reui .flxdn .flxdn-check [data-slot="badge"] { height: auto; white-space: normal; }
+.flx-reui .flxdn .flxdn-stepper__btn { height: auto; font-size: 20px; }
+.flx-reui .flxdn :is(.flxdn-month, .flxdn-kmedia-thumb, .flxdn-btab, .flxdn-bcol__more, .flxdn-bcol__strip, .flxdn-bfresh__item) {
+	height: auto; white-space: normal;
+}
+.flx-reui .flxdn .flxdn-kmedia-thumb { padding: 0; }
+.flx-reui .flxdn .flxdn-btab.is-on { background: var(--flxdn-ink); color: var(--flxdn-surface); }
+.flx-reui .flxdn .flxdn-month { align-items: flex-start; padding: 10px 12px; }
+@media (max-width: 782px) {
+	.flx-reui .flxdn .flxdn-card.cn-card { padding: 14px; }
+	.flx-reui .flxdn .flxdn-kpi.cn-card { padding: 12px; }
+	.flx-reui .flxdn .flxdn-table td { white-space: normal; overflow-wrap: anywhere; }
+	.flx-reui .flxdn .flxdn-table .cn-table-row { border-bottom: 0; }
+	.flx-reui .flxdn .flxdn-bfilters [data-slot="native-select-wrapper"] { flex: 1 1 40%; }
+}

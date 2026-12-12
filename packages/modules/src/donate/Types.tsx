@@ -8,8 +8,9 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateDashboard, FlxDonateTypes, FlxDonationTypeMove, FlxDonationTypeSamples, FlxDonationTypeSetStatus } from '@fluxwp/graphql/operations';
 import type { FlxDonateTypesQuery, FlxDonationTypeStatus } from '@fluxwp/graphql/types';
 import { Check, Loading, Screen } from '@fluxwp/ui';
+import { Badge, Button, Card, CardDescription, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Go, Ico, useDonate } from './shared';
+import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
 import { Failed } from './Subscriptions';
 
 type Row = FlxDonateTypesQuery['flxDonationTypeAdminList']['items'][number];
@@ -53,10 +54,12 @@ export function Types({ query, notice }: { query: string; notice: ReactNode }) {
   const busy = status.isPending || move.isPending;
 
   const actions = d?.newUrl ? (
-    <Go className="flxdn-btn flxdn-btn--primary" href={d.newUrl}>
-      <Ico name="plus" />
-      {t('New donation type')}
-    </Go>
+    <Button asChild>
+      <Go href={d.newUrl}>
+        <Ico name="plus" />
+        {t('New donation type')}
+      </Go>
+    </Button>
   ) : null;
   const all = d?.items ?? [];
   const count = (s: 'ACTIVE' | 'CLOSED') => all.filter((r) => r.status === s).length;
@@ -66,10 +69,10 @@ export function Types({ query, notice }: { query: string; notice: ReactNode }) {
   const dates = shown.some((r) => !r.openEnded);
   const forms = shown.some((r) => r.forms);
   const seg = (on: boolean, label: string, n: number | null, go: () => void) => (
-    <button type="button" className={on ? 'is-on' : ''} aria-pressed={on} onClick={go}>
+    <Button variant="ghost" size="sm" type="button" className={on ? 'is-on' : ''} aria-pressed={on} onClick={go}>
       {label}
       {n !== null ? <span className="flxdn-seg__n">{n}</span> : null}
-    </button>
+    </Button>
   );
 
   return (
@@ -90,7 +93,7 @@ export function Types({ query, notice }: { query: string; notice: ReactNode }) {
           {seg(archived, t('Archive'), null, () => setArchived(true))}
         </div>
       </div>
-      <div className={'flxdn-panel' + ((q.isFetching && d) || busy ? ' is-busy' : '')}>
+      <Card aria-busy={q.isFetching || busy} className={'flxdn-panel' + ((q.isFetching && d) || busy ? ' is-busy' : '')}>
         {!d ? (
           q.isError ? (
             <Failed retry={() => void q.refetch()} />
@@ -105,28 +108,28 @@ export function Types({ query, notice }: { query: string; notice: ReactNode }) {
           </div>
         ) : (
           <div className="flxdn-tablewrap">
-            <table className="flxdn-table flxdn-table--types">
-              <thead>
-                <tr>
+            <Table className="flxdn-table flxdn-table--types">
+              <TableHeader>
+                <TableRow>
                   {order ? (
-                    <th scope="col" className="flxdn-order">
+                    <TableHead scope="col" className="flxdn-order">
                       <span className="screen-reader-text">{t('Order')}</span>
-                    </th>
+                    </TableHead>
                   ) : null}
-                  <th scope="col">{t('Donation type')}</th>
-                  <th scope="col">{t('Prices')}</th>
-                  <th scope="col" className="num">{t('Raised')}</th>
-                  {dates ? <th scope="col">{t('Dates')}</th> : null}
-                  {forms ? <th scope="col">{t('Forms')}</th> : null}
-                  <th scope="col">{t('Status')}</th>
+                  <TableHead scope="col">{t('Donation type')}</TableHead>
+                  <TableHead scope="col">{t('Prices')}</TableHead>
+                  <TableHead scope="col" className="num">{t('Raised')}</TableHead>
+                  {dates ? <TableHead scope="col">{t('Dates')}</TableHead> : null}
+                  {forms ? <TableHead scope="col">{t('Forms')}</TableHead> : null}
+                  <TableHead scope="col">{t('Status')}</TableHead>
                   {d.canManage ? (
-                    <th scope="col">
+                    <TableHead scope="col">
                       <span className="screen-reader-text">{t('Actions')}</span>
-                    </th>
+                    </TableHead>
                   ) : null}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {shown.map((r, i) => (
                   <TypeRow
                     key={r.databaseId}
@@ -142,11 +145,11 @@ export function Types({ query, notice }: { query: string; notice: ReactNode }) {
                     onStatus={(s) => status.mutate({ id: r.databaseId, status: s })}
                   />
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </div>
+      </Card>
       {d?.canManage && !archived && d.samples.length ? <Samples samples={d.samples} onDone={done} onFail={fail} /> : null}
     </Screen>
   );
@@ -179,22 +182,22 @@ function TypeRow({
   const open = r.status === 'ACTIVE';
   const archived = r.status === 'ARCHIVED';
   return (
-    <tr className={open ? 'is-open' : 'is-closed'}>
+    <TableRow className={open ? 'is-open' : 'is-closed'}>
       {order ? (
-        <td className="flxdn-order">
+        <TableCell className="flxdn-order">
           <span className="flxdn-orderbtns">
-            <button type="button" className="flxdn-iconbtn" disabled={busy || first} onClick={() => onMove(true)} title={t('Move up')}>
+            <Button variant="ghost" size="icon" type="button" className="flxdn-iconbtn" disabled={busy || first} onClick={() => onMove(true)} title={t('Move up')}>
               <Ico name="up" size={14} />
               <span className="screen-reader-text">{t('Move up')}</span>
-            </button>
-            <button type="button" className="flxdn-iconbtn" disabled={busy || last} onClick={() => onMove(false)} title={t('Move down')}>
+            </Button>
+            <Button variant="ghost" size="icon" type="button" className="flxdn-iconbtn" disabled={busy || last} onClick={() => onMove(false)} title={t('Move down')}>
               <Ico name="down" size={14} />
               <span className="screen-reader-text">{t('Move down')}</span>
-            </button>
+            </Button>
           </span>
-        </td>
+        </TableCell>
       ) : null}
-      <td className="flxdn-col-main">
+      <TableCell className="flxdn-col-main">
         <div className="flxdn-typecell">
           <span className="flxdn-typethumb" aria-hidden="true">
             {r.imageUrl ? <img alt="" src={r.imageUrl} loading="lazy" /> : (r.title.trim()[0] ?? '·').toLocaleUpperCase()}
@@ -204,8 +207,8 @@ function TypeRow({
             <span className="flxdn-sub2">{r.category}</span>
           </span>
         </div>
-      </td>
-      <td className="flxdn-c-prices" data-label={t('Prices')}>
+      </TableCell>
+      <TableCell className="flxdn-c-prices" data-label={t('Prices')}>
         <span className="flxdn-pricechips">
           {r.priceChips.length ? (
             r.priceChips.map((c, i) => (
@@ -218,8 +221,8 @@ function TypeRow({
             <span className="flxdn-muted">—</span>
           )}
         </span>
-      </td>
-      <td className="flxdn-c-raised num" data-label={t('Raised')}>
+      </TableCell>
+      <TableCell className="flxdn-c-raised num" data-label={t('Raised')}>
         <Go className="flxdn-raised" href={r.listUrl}>
           {r.hasGoal ? (
             <>
@@ -235,48 +238,48 @@ function TypeRow({
             </>
           )}
         </Go>
-      </td>
+      </TableCell>
       {dates ? (
-        <td className="flxdn-col-date" data-label={t('Dates')}>
+        <TableCell className="flxdn-col-date" data-label={t('Dates')}>
           <span>{r.openEnded ? '—' : r.dates}</span>
-        </td>
+        </TableCell>
       ) : null}
       {forms ? (
-        <td className="flxdn-c-forms" data-label={t('Forms')}>
+        <TableCell className="flxdn-c-forms" data-label={t('Forms')}>
           <span>{r.forms || '—'}</span>
-        </td>
+        </TableCell>
       ) : null}
-      <td className="flxdn-c-state" data-label={t('Status')}>
+      <TableCell className="flxdn-c-state" data-label={t('Status')}>
         {manage && !archived ? (
           <Check switch className="flxdn-stateswitch" checked={open} disabled={busy} aria-label={open ? t('Close') : t('Open')} onChange={(on: boolean) => onStatus(on ? 'ACTIVE' : 'CLOSED')}>
             <span className={'flxdn-state' + (open ? ' flxdn-state--' + r.tone.toLowerCase() : '')}>{r.stateLabel}</span>
           </Check>
         ) : (
-          <span className={'flxdn-pill flxdn-pill--' + r.tone.toLowerCase()}>{r.stateLabel}</span>
+          <Badge variant={donationBadgeVariant(r.tone)} radius="full">{r.stateLabel}</Badge>
         )}
-      </td>
+      </TableCell>
       {manage ? (
-        <td className="flxdn-col-act">
+        <TableCell className="flxdn-col-act">
           <div className="flxdn-actions">
             {r.editUrl ? (
-              <Go className="flxdn-btn flxdn-btn--sm" href={r.editUrl}>
-                {t('Edit')}
-              </Go>
+              <Button variant="outline" size="sm" asChild>
+                <Go href={r.editUrl}>{t('Edit')}</Go>
+              </Button>
             ) : null}
             {archived ? (
-              <button type="button" className="flxdn-btn flxdn-btn--sm" disabled={busy} onClick={() => onStatus('CLOSED')}>
+              <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => onStatus('CLOSED')}>
                 <Ico name="undo" size={14} />
                 {t('Restore')}
-              </button>
+              </Button>
             ) : (
-              <button type="button" className="flxdn-iconbtn flxdn-iconbtn--lg" disabled={busy} onClick={() => onStatus('ARCHIVED')} title={t('Archive')} aria-label={t('Archive')}>
+              <Button variant="ghost" size="icon" type="button" className="flxdn-iconbtn flxdn-iconbtn--lg" disabled={busy} onClick={() => onStatus('ARCHIVED')} title={t('Archive')} aria-label={t('Archive')}>
                 <Ico name="archive" size={15} />
-              </button>
+              </Button>
             )}
           </div>
-        </td>
+        </TableCell>
       ) : null}
-    </tr>
+    </TableRow>
   );
 }
 
@@ -291,22 +294,22 @@ function Samples({ samples, onDone, onFail }: { samples: { value: string; label:
   return (
     <details className="flxdn-card flxdn-card--samples">
       <summary className="flxdn-card__title">{t('Load sample types')}</summary>
-      <p className="flxdn-card__hint">{t('Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.')}</p>
+      <CardDescription className="flxdn-card__hint">{t('Adds ready-made types and categories that you can edit. Types whose sample price is 0 start closed until you set their prices.')}</CardDescription>
       <form className="flxdn-filters flxdn-filters--flat" onSubmit={submit}>
-        <label className="screen-reader-text" htmlFor="flxdn-sample">
+        <Label className="screen-reader-text" htmlFor="flxdn-sample">
           {t('Sample set')}
-        </label>
-        <select id="flxdn-sample" value={key} onChange={(e) => setKey(e.target.value)}>
+        </Label>
+        <NativeSelect id="flxdn-sample" value={key} onChange={(e) => setKey(e.target.value)}>
           {samples.map((s) => (
-            <option key={s.value} value={s.value}>
+            <NativeSelectOption key={s.value} value={s.value}>
               {s.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <button type="submit" className="flxdn-btn" disabled={load.isPending}>
+        </NativeSelect>
+        <Button variant="outline" type="submit" disabled={load.isPending}>
           <Ico name="plus" />
           {t('Load')}
-        </button>
+        </Button>
       </form>
     </details>
   );

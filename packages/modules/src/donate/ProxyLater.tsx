@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxDonationTrackConsent } from '@fluxwp/graphql/operations';
+import { Button, Input } from '@fluxwp/ui/reui';
 import { useDonate } from './shared';
 
 export function ProxyLater({ ids, donationId, onSaved, onCancel }: { ids?: number[]; donationId?: number; onSaved: () => void; onCancel?: () => void }) {
@@ -29,26 +30,25 @@ export function ProxyLater({ ids, donationId, onSaved, onCancel }: { ids?: numbe
       <p className="flxdn-plater__q">{t('The donor gave the proxy (vekâlet) after the record was opened? Say how you took it.')}</p>
       <div className="flxdn-seg flxdn-plater__how" role="radiogroup" aria-label={t('How')}>
         {hows.map((h) => (
-          <button key={h} type="button" role="radio" aria-checked={how === h} className={how === h ? 'is-on' : ''} onClick={() => setHow(h)}>
+          <Button variant="ghost" size="sm" key={h} type="button" role="radio" aria-checked={how === h} className={how === h ? 'is-on' : ''} onClick={() => setHow(h)}>
             {h}
-          </button>
+          </Button>
         ))}
       </div>
-      <input type="text" className="flxdn-input flxdn-plater__note" maxLength={150} value={note} placeholder={t('Note (optional)')} onChange={(e) => setNote(e.target.value)} />
+      <Input type="text" className="flxdn-input flxdn-plater__note" maxLength={150} value={note} placeholder={t('Note (optional)')} onChange={(e) => setNote(e.target.value)} />
       <div className="flxdn-formactions">
         {onCancel ? (
-          <button type="button" className="flxdn-btn flxdn-btn--sm" onClick={onCancel}>
+          <Button variant="outline" size="sm" type="button" onClick={onCancel}>
             {t('Cancel')}
-          </button>
+          </Button>
         ) : null}
-        <button
+        <Button size="sm"
           type="button"
-          className="flxdn-btn flxdn-btn--sm flxdn-btn--primary"
           disabled={m.isPending}
           onClick={() => m.mutate({ ids: ids?.length ? ids : undefined, donationId, how: [how, note.trim()].filter(Boolean).join(' · ') })}
         >
           {t('I took the proxy')}
-        </button>
+        </Button>
       </div>
     </div>
   );

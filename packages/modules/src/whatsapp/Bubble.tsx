@@ -2,6 +2,7 @@
 // silinen mesaj satırı, başarısız + tekrar dene, mesaj menüsü (sağ tık, ▾, uzun bas).
 import { memo, useEffect, useRef, useState } from 'react';
 import type { FlxcLinkPreview, FlxcMessage, FlxcStatus } from '@fluxwp/core';
+import { Badge, Button } from '@fluxwp/ui/reui';
 import { AudioPlayer, useMediaSrc } from './media';
 import { I, Ticks } from './icons';
 import { fmt, fmtSecs, fmtSize, useL, waFormat, type L } from './ui';
@@ -301,9 +302,9 @@ function Content({ m, a }: { m: FlxcMessage; a: BubbleActions }) {
                 {c.phone && <small>+{c.phone.replace(/^\+/, '')}</small>}
               </span>
               {c.phone && a.openChatWith && (
-                <button type="button" className="flxc-link" onClick={() => a.openChatWith!(c.phone, c.name || m.body)}>
+                <Button type="button" variant="link" size="sm" className="flxc-link" onClick={() => a.openChatWith!(c.phone, c.name || m.body)}>
                   {L('Mesaj gönder')}
-                </button>
+                </Button>
               )}
             </div>
           ))}
@@ -473,26 +474,29 @@ export const Bubble = memo(function Bubble({ m, a, first, open, flash }: { m: Fl
           </div>
         )}
         {canMenu && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             className="flxc-m-menu"
             aria-label={L('Mesaj menüsü')}
+            aria-haspopup="menu"
             onClick={(e) => {
               e.stopPropagation();
               a.menu(m, e.currentTarget);
             }}
           >
             <I n="down" />
-          </button>
+          </Button>
         )}
       </div>
-      {reacts.length > 0 && <span className="flxc-react">{reacts.join('')}</span>}
+      {reacts.length > 0 && <Badge variant="secondary" radius="full" className="flxc-react">{reacts.join('')}</Badge>}
       {m.status === 'failed' && (
         <>
-          <button type="button" className="flxc-retry" title={m.error || ''} onClick={() => a.retry(m)}>
+          <Button type="button" variant="ghost" size="xs" className="flxc-retry" title={m.error || ''} onClick={() => a.retry(m)}>
             <I n="reopen" />
             {L('Tekrar dene')}
-          </button>
+          </Button>
           {m.error && <div className="flxc-err">{m.error}</div>}
         </>
       )}

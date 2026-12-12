@@ -7,8 +7,9 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateDashboard, FlxDonateDonor, FlxDonateSubscriptions, FlxSubscriptionCancel } from '@fluxwp/graphql/operations';
 import type { FlxDonateSubscriptionsQuery, FlxSubscriptionListFilter } from '@fluxwp/graphql/types';
 import { ListBar, Loading, Modal, Screen, listPerPage } from '@fluxwp/ui';
+import { Badge, Button, Card, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { cursorAt, Go, Ico, Pager, useDonate } from './shared';
+import { donationBadgeVariant, cursorAt, Go, Ico, Pager, useDonate } from './shared';
 
 export type Sub = FlxDonateSubscriptionsQuery['flxSubscriptionList']['nodes'][number];
 const STATUSES = ['active', 'past_due', 'canceled'] as const;
@@ -63,11 +64,11 @@ export function Subscriptions({ query, notice }: { query: string; notice: ReactN
     <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Recurring donations')} subtitle={t('Monthly, weekly or yearly gifts charged automatically by the payment provider.')} notice={notice}>
       {tot ? (
         <div className="flxdn-kpis">
-          <div className="flxdn-kpi">
+          <Card className="flxdn-kpi">
             <div className="flxdn-kpi__label">{t('Recurring (monthly)')}</div>
             <div className="flxdn-kpi__value">{tot.mrrLabel}</div>
             <div className="flxdn-kpi__sub">{t('monthly value of active ones')}</div>
-          </div>
+          </Card>
           <Count label={t('Active')} n={tot.active} accent="#2F6FA3" />
           <Count label={t('Past due')} n={tot.pastDue} accent="#E0A526" />
           <Count label={t('Canceled')} n={tot.canceled} accent="#7A8C96" />
@@ -80,11 +81,11 @@ export function Subscriptions({ query, notice }: { query: string; notice: ReactN
           setOffset(0);
           setApplied({ ...applied, s: search.trim() });
         }}
-        search={<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Name, e-mail, phone, reference…')} aria-label={t('Search')} />}
+        search={<Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Name, e-mail, phone, reference…')} aria-label={t('Search')} />}
         primary={
-          <label>
+          <Label>
             <span>{t('Status')}</span>
-            <select
+            <NativeSelect
               value={applied.status}
               onChange={(e) => {
                 setOffset(0);
@@ -92,15 +93,15 @@ export function Subscriptions({ query, notice }: { query: string; notice: ReactN
               }}
             >
               {seg.map((o) => (
-                <option key={o.key} value={o.key}>
+                <NativeSelectOption key={o.key} value={o.key}>
                   {o.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
+            </NativeSelect>
+          </Label>
         }
       />
-      <div className={'flxdn-panel' + (q.isFetching && list ? ' is-busy' : '')}>
+      <Card aria-busy={q.isFetching} className={'flxdn-panel' + (q.isFetching && list ? ' is-busy' : '')}>
         {!q.data ? (
           q.isError ? (
             <Failed retry={() => void q.refetch()} />
@@ -122,17 +123,17 @@ export function Subscriptions({ query, notice }: { query: string; notice: ReactN
             </div>
           </>
         )}
-      </div>
+      </Card>
     </Screen>
   );
 }
 
 function Count({ label, n, accent }: { label: string; n: number; accent: string }) {
   return (
-    <div className="flxdn-kpi" style={{ '--accent': accent } as React.CSSProperties}>
+    <Card className="flxdn-kpi" style={{ '--accent': accent } as React.CSSProperties}>
       <div className="flxdn-kpi__label">{label}</div>
       <div className="flxdn-kpi__value">{n.toLocaleString()}</div>
-    </div>
+    </Card>
   );
 }
 
@@ -141,9 +142,9 @@ export function Failed({ retry }: { retry: () => void }) {
   return (
     <div className="flxdn-empty">
       <p>{t('The data could not be loaded.')}</p>
-      <button type="button" className="flxdn-btn" onClick={retry}>
+      <Button variant="outline" type="button" onClick={retry}>
         {t('Try again')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -168,84 +169,84 @@ export function SubsTable({ rows, showDonor }: { rows: Sub[]; showDonor: boolean
   const act = rows.some((r) => r.canCancel);
   return (
     <div className="flxdn-tablewrap">
-      <table className="flxdn-table flxdn-table--subs">
-        <thead>
-          <tr>
-            {showDonor ? <th scope="col">{t('Donor')}</th> : null}
-            <th scope="col" className="num">
+      <Table className="flxdn-table flxdn-table--subs">
+        <TableHeader>
+          <TableRow>
+            {showDonor ? <TableHead scope="col">{t('Donor')}</TableHead> : null}
+            <TableHead scope="col" className="num">
               {t('Amount')}
-            </th>
-            <th scope="col">{t('Interval')}</th>
-            <th scope="col">{t('Status')}</th>
-            <th scope="col">{t('Started')}</th>
-            <th scope="col">{t('Next charge')}</th>
-            <th scope="col">{t('Gifts')}</th>
+            </TableHead>
+            <TableHead scope="col">{t('Interval')}</TableHead>
+            <TableHead scope="col">{t('Status')}</TableHead>
+            <TableHead scope="col">{t('Started')}</TableHead>
+            <TableHead scope="col">{t('Next charge')}</TableHead>
+            <TableHead scope="col">{t('Gifts')}</TableHead>
             {act ? (
-              <th scope="col">
+              <TableHead scope="col">
                 <span className="screen-reader-text">{t('Actions')}</span>
-              </th>
+              </TableHead>
             ) : null}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((s) => (
-            <tr key={s.databaseId}>
+            <TableRow key={s.databaseId}>
               {showDonor ? (
-                <td className="flxdn-col-main">
+                <TableCell className="flxdn-col-main">
                   {s.donorUrl ? <Go href={s.donorUrl}>{s.donorName}</Go> : <span className="flxdn-muted">{t('Anonymous')}</span>}
                   {s.reference ? (
                     <span className="flxdn-sub2">
                       <code>{s.reference}</code>
                     </span>
                   ) : null}
-                </td>
+                </TableCell>
               ) : null}
-              <td className={'num' + (showDonor ? '' : ' flxdn-col-main')} data-label={t('Amount')}>
+              <TableCell className={'num' + (showDonor ? '' : ' flxdn-col-main')} data-label={t('Amount')}>
                 <span>{s.amountLabel}</span>
-              </td>
-              <td data-label={t('Interval')}>
+              </TableCell>
+              <TableCell data-label={t('Interval')}>
                 <span>{s.intervalLabel}</span>
-              </td>
-              <td data-label={t('Status')}>
+              </TableCell>
+              <TableCell data-label={t('Status')}>
                 <span>
-                  <span className={'flxdn-pill flxdn-pill--' + s.tone.toLowerCase()}>{s.statusLabel}</span>
+                  <Badge variant={donationBadgeVariant(s.tone)} radius="full">{s.statusLabel}</Badge>
                   {s.note ? <span className="flxdn-sub2">{s.note}</span> : null}
                 </span>
-              </td>
-              <td className="flxdn-col-date" data-label={t('Started')}>
+              </TableCell>
+              <TableCell className="flxdn-col-date" data-label={t('Started')}>
                 <span>{s.startedLabel || '—'}</span>
-              </td>
-              <td className="flxdn-col-date" data-label={t('Next charge')}>
+              </TableCell>
+              <TableCell className="flxdn-col-date" data-label={t('Next charge')}>
                 <span>{s.nextLabel || '—'}</span>
-              </td>
-              <td data-label={t('Gifts')}>
+              </TableCell>
+              <TableCell data-label={t('Gifts')}>
                 <span>
                   <Go href={s.giftsUrl}>{s.gifts.toLocaleString()}</Go>
                 </span>
-              </td>
+              </TableCell>
               {act ? (
-                <td className="flxdn-col-act">
+                <TableCell className="flxdn-col-act">
                   {s.canCancel ? (
-                    <button type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk(s)}>
+                    <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-linkbtn--danger" onClick={() => setAsk(s)}>
                       {t('Cancel')}
-                    </button>
+                    </Button>
                   ) : null}
-                </td>
+                </TableCell>
               ) : null}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {ask ? (
         <Modal title={t('Cancel recurring donation')} onClose={() => !cancel.isPending && setAsk(null)}>
           <p>{t('Cancel this recurring donation at the payment provider? No further charges will be made.')}</p>
           <div className="flxdn-actions">
-            <button type="button" className="flxdn-btn" disabled={cancel.isPending} onClick={() => setAsk(null)}>
+            <Button variant="outline" type="button" disabled={cancel.isPending} onClick={() => setAsk(null)}>
               {t('Close')}
-            </button>
-            <button type="button" className="flxdn-btn flxdn-btn--primary flxdn-btn--danger-solid" disabled={cancel.isPending} onClick={() => cancel.mutate({ id: ask.databaseId })}>
+            </Button>
+            <Button variant="destructive" type="button" disabled={cancel.isPending} onClick={() => cancel.mutate({ id: ask.databaseId })}>
               {t('Cancel recurring donation')}
-            </button>
+            </Button>
           </div>
         </Modal>
       ) : null}

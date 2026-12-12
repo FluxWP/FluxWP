@@ -1,5 +1,5 @@
 // Shared pieces of the Donations screen: context, the list filter as the classic URL arguments, icons.
-import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useContext, type ComponentProps, type MouseEvent } from 'react';
 import type { FlxDonationListFilter } from '@fluxwp/graphql/types';
 import type { Translate, TranslateN } from './i18n';
 import { ListPages, type ScreenBack } from '@fluxwp/ui';
@@ -111,18 +111,30 @@ export function useBackButton(href: string | undefined, label: string): ScreenBa
 }
 
 /** A link that opens through the host (another Flux screen opens in place) on a plain click. */
-export function Go({ href, className, children, title }: { href: string; className?: string; children: ReactNode; title?: string }) {
+export function Go({ href, children, onClick, ...props }: ComponentProps<'a'> & { href: string }) {
   const { open } = useDonate();
   const click = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(e);
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     open(href);
   };
   return (
-    <a href={href} className={className} title={title} onClick={click}>
+    <a {...props} href={href} onClick={click}>
       {children}
     </a>
   );
+}
+
+export function donationBadgeVariant(tone: string) {
+  switch (tone.toLowerCase()) {
+    case 'ok': return 'success-light';
+    case 'pending': return 'warning-light';
+    case 'failed': return 'destructive-light';
+    case 'receipt':
+    case 'recurring': return 'info-light';
+    default: return 'secondary';
+  }
 }
 
 /** Page numbers and "Per page" of a list (the classic Flux Admin list pagination). */

@@ -1,5 +1,6 @@
 // Test against a local site from tools/tests/wp-graphql/site.sh with Flux Admin, CRM, SEO,
 // Analytics, Speed and Tasks enabled and the standard administrator menu.
+// Activate Chat with the Flux Admin app rail enabled to also exercise its in-place navigation.
 // node tools/tests/wp-graphql/flx-graphql/navigation.mjs http://127.0.0.1:8890
 // WP_ADMIN_USER and WP_ADMIN_PASSWORD override the fixture account. PW_CHROMIUM selects Chromium.
 import assert from 'node:assert/strict';
@@ -151,6 +152,24 @@ async function sharedAssets(page) {
   assert.deepEqual(urls.filter((url) => !url.includes('/flx-admin/assets/flux/')), []);
 }
 
+async function chatRail(page) {
+  await openSeo(page);
+  if (!(await page.evaluate(() => !!window.FlxScreensConfig.routes['flx-chat']))) return;
+  assert(await page.evaluate(() => !!window.FLXA.chatRail), 'Enable the app rail in the local test fixture');
+  const original = await page.evaluate(() => document.body.classList.contains('folded'));
+  await menu(page, 'flx-chat').click();
+  await expectScreen(page, 'flx-chat');
+  await page.locator('body.flxa-appmode.flxc-page #flxc-app').waitFor();
+  assert.equal(await page.locator('#flxa-bottom a[aria-current="page"][href*="flx-chat"]').count(), 1);
+  await page.goBack();
+  await expectScreen(page, 'flxseo');
+  assert.equal(await page.locator('body.flxa-appmode,body.flxc-page').count(), 0);
+  assert.equal(await page.evaluate(() => document.body.classList.contains('folded')), original);
+  await page.goForward();
+  await expectScreen(page, 'flx-chat');
+  await page.locator('body.flxa-appmode.flxc-page #flxc-app').waitFor();
+}
+
 async function mobile(page) {
   await openSeo(page);
   for (const slug of ['flx-analytics', 'flxseo', 'flx-tasks']) {
@@ -184,7 +203,7 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [desktop, sharedAssets, mobile]) {
+  for (const check of [desktop, sharedAssets, mobile, chatRail]) {
     const touch = check === mobile;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });

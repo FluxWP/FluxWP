@@ -2,12 +2,14 @@
 // address bar), the table (the whole row opens the donation), bulk trash / restore / delete with a
 // confirmation, the totals line, the trash link and pages. PHP preloads the first page of the filter in
 // the address, so the list shows at once.
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateDashboard, FlxDonateDonations, FlxDonationsBulk } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonationsQuery, FlxDonationBulkAction } from '@fluxwp/graphql/types';
-import { DatePicker, ListBar, ListPages, Loading, Modal, Screen, Select as UiSelect, listPerPage } from '@fluxwp/ui';
+import { DatePicker, ListBar, ListPages, Loading, Screen, listPerPage } from '@fluxwp/ui';
+import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { DonationSheet, StatusBadge, type DonationTarget } from './Detail';
 import { useHost } from '../host';
 import { cursorAt, filterFromQuery, filterToQuery, filterVar, Go, Ico, useDonate } from './shared';
 
@@ -37,6 +39,7 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
     const p = Number(new URLSearchParams(query).get('paged') ?? '1');
     return Number.isInteger(p) && p > 1 ? (p - 1) * per : 0;
   });
+  const [target, setTarget] = useState<DonationTarget | null>(null);
   const [picked, setPicked] = useState<Set<number>>(() => new Set());
   const [action, setAction] = useState<FlxDonationBulkAction | ''>('');
   const [confirm, setConfirm] = useState<{ action: FlxDonationBulkAction; ids: number[] } | null>(null);
@@ -60,7 +63,10 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
     if (u.search !== s) history.replaceState(history.state, '', u.pathname + s);
   }, [filter, offset, per, host.mode]);
 
-  useEffect(() => setPicked(new Set()), [applied, offset]);
+  useEffect(() => {
+    setPicked(new Set());
+    setAction('');
+  }, [applied, offset, per]);
 
   const bulk = useFlxMutation(FlxDonationsBulk, {
     onSuccess: (r) => {
@@ -79,15 +85,19 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
 
   const actions = info ? (
     <>
-      <a className="flxdn-btn" href={info.csvUrl}>
-        <Ico name="download" />
-        {t('Export CSV')}
-      </a>
+      <Button variant="outline" asChild>
+        <a href={info.csvUrl}>
+          <Ico name="download" />
+          {t('Export CSV')}
+        </a>
+      </Button>
       {info.canAdd ? (
-        <Go className="flxdn-btn flxdn-btn--primary" href={info.addUrl}>
-          <Ico name="plus" />
-          {t('Add donation')}
-        </Go>
+        <Button asChild>
+          <Go href={info.addUrl}>
+            <Ico name="plus" />
+            {t('Add donation')}
+          </Go>
+        </Button>
       ) : null}
     </>
   ) : null;
@@ -132,7 +142,7 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
 
   return (
     <Screen
-      className="flxdn"
+      className="flxdn flxdn-list-screen"
       width="wide"
       icon={host.appIcon}
       title={own ? t('My referrals') : t('Donations')}
@@ -140,7 +150,7 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
       actions={actions}
       notice={notice}
     >
-      {info && offset === 0 && !inTrash && applied.status !== 'receipt' ? <Awaiting items={info.awaiting} onShow={() => only('receipt')} /> : null}
+      {info && offset === 0 && !inTrash && applied.status !== 'receipt' ? <Awaiting items={info.awaiting} onInspect={setTarget} onShow={() => only('receipt')} /> : null}
       {info ? (
         <ListBar
           id="flxb-donations"
@@ -148,7 +158,7 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
           onSubmit={() => apply({ s: draft.s.trim() })}
           onClear={KEYS.some((k) => k !== 'donor_id' && applied[k] !== '') ? () => only('') : undefined}
           moreActive={countMore(applied)}
-          search={<input type="search" value={draft.s} onChange={(e) => set('s')(e.target.value)} placeholder={t('Name, e-mail, phone, code…')} aria-label={t('Search')} />}
+          search={<Input type="search" value={draft.s} onChange={(e) => set('s')(e.target.value)} placeholder={t('Name, e-mail, phone, code…')} aria-label={t('Search')} />}
           primary={
             <>
               <Select label={t('Status')} all={t('All statuses')} value={draft.status} onChange={pick('status')} opts={withCurrent(info.statuses, draft.status, inTrash ? t('Trash') : draft.status)} />
@@ -186,14 +196,14 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
         />
       ) : null}
 
-      <div className={'flxdn-panel' + (q.isFetching && list ? ' is-busy' : '')}>
+      <Card className="flxdn-list-panel" aria-busy={q.isFetching}>
         {!q.data ? (
           q.isError ? (
             <div className="flxdn-empty">
               <p>{t('The data could not be loaded.')}</p>
-              <button type="button" className="flxdn-btn" onClick={() => void q.refetch()}>
+              <Button type="button" variant="outline" onClick={() => void q.refetch()}>
                 {t('Try again')}
-              </button>
+              </Button>
             </div>
           ) : (
             <Loading />
@@ -209,38 +219,39 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
             {bulkChoices.length && picked.size ? (
               <div className="flxdn-bulkbar">
                 <span className="flxdn-bulkbar__n">{t('%s selected', picked.size)}</span>
-                <label className="screen-reader-text" htmlFor="flxdn-bulk-do">
+                <Label className="screen-reader-text" htmlFor="flxdn-bulk-do">
                   {t('Bulk action')}
-                </label>
-                <select id="flxdn-bulk-do" value={action || bulkChoices[0]?.key} onChange={(e) => setAction(e.target.value as FlxDonationBulkAction)}>
+                </Label>
+                <NativeSelect id="flxdn-bulk-do" value={action || bulkChoices[0]?.key} onChange={(e) => setAction(e.target.value as FlxDonationBulkAction)}>
                   {bulkChoices.map((c) => (
-                    <option key={c.key} value={c.key}>
+                    <NativeSelectOption key={c.key} value={c.key}>
                       {c.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
-                <button type="button" className="flxdn-btn flxdn-btn--primary" disabled={bulk.isPending} onClick={run}>
+                </NativeSelect>
+                <Button type="button" disabled={bulk.isPending} onClick={run}>
                   {t('Apply')}
-                </button>
-                <button type="button" className="flxdn-btn" onClick={() => setPicked(new Set())}>
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setPicked(new Set())}>
                   {t('Clear selection')}
-                </button>
+                </Button>
               </div>
             ) : null}
-            <GiftTable rows={rows} showRef={showRef} bulk={bulkChoices.length > 0} picked={picked} setPicked={setPicked} />
+            <GiftTable onInspect={setTarget} rows={rows} showRef={showRef} bulk={bulkChoices.length > 0} picked={picked} setPicked={setPicked} />
             <div className="flxdn-tablefoot">
               <span>
                 {tn('%1$s donation · %2$s received', '%1$s donations · %2$s received', total, total.toLocaleString(), info?.sumLabel ?? '')}
                 {info && info.trashCount > 0 && !inTrash ? (
                   <>
                     {' · '}
-                    <button
+                    <Button
                       type="button"
-                      className="flxdn-filters__trash flxdn-linkbtn"
+                      variant="link"
+                      size="sm"
                       onClick={() => only('trash')}
                     >
                       {t('Trash (%s)', info.trashCount.toLocaleString())}
-                    </button>
+                    </Button>
                   </>
                 ) : null}
               </span>
@@ -258,24 +269,30 @@ export function Donations({ query, notice }: { query: string; notice: ReactNode 
             </div>
           </>
         )}
-      </div>
+      </Card>
+      {target ? <DonationSheet target={target} onClose={() => setTarget(null)} /> : null}
 
       {confirm ? (
-        <Modal title={confirm.action === 'DELETE' ? t('Delete permanently') : t('Move to trash')} onClose={() => !bulk.isPending && setConfirm(null)}>
-          <p>
-            {confirm.action === 'DELETE'
-              ? t('Delete %s donations permanently? Their WooCommerce orders are deleted too. This cannot be undone.', confirm.ids.length)
-              : t('Move %s donations to the trash? Their WooCommerce orders go to the trash too.', confirm.ids.length)}
-          </p>
-          <div className="flxdn-actions">
-            <button type="button" className="flxdn-btn" disabled={bulk.isPending} onClick={() => setConfirm(null)}>
-              {t('Cancel')}
-            </button>
-            <button type="button" className={'flxdn-btn flxdn-btn--primary' + (confirm.action === 'DELETE' ? ' flxdn-btn--danger-solid' : '')} disabled={bulk.isPending} onClick={() => bulk.mutate({ ids: confirm.ids, action: confirm.action })}>
-              {confirm.action === 'DELETE' ? t('Delete permanently') : t('Move to trash')}
-            </button>
-          </div>
-        </Modal>
+        <Dialog open onOpenChange={(open) => { if (!open && !bulk.isPending) setConfirm(null); }}>
+          <DialogContent showCloseButton={!bulk.isPending}>
+            <DialogHeader>
+              <DialogTitle>{confirm.action === 'DELETE' ? t('Delete permanently') : t('Move to trash')}</DialogTitle>
+              <DialogDescription>
+                {confirm.action === 'DELETE'
+                  ? t('Delete %s donations permanently? Their WooCommerce orders are deleted too. This cannot be undone.', confirm.ids.length)
+                  : t('Move %s donations to the trash? Their WooCommerce orders go to the trash too.', confirm.ids.length)}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={bulk.isPending} onClick={() => setConfirm(null)}>
+                {t('Cancel')}
+              </Button>
+              <Button type="button" variant={confirm.action === 'DELETE' ? 'destructive' : 'default'} disabled={bulk.isPending} onClick={() => bulk.mutate({ ids: confirm.ids, action: confirm.action })}>
+                {confirm.action === 'DELETE' ? t('Delete permanently') : t('Move to trash')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       ) : null}
     </Screen>
   );
@@ -289,21 +306,34 @@ function withCurrent(opts: { value: string; label: string }[], value: string, la
 }
 
 function Select({ label, all, value, onChange, opts }: { label: string; all: string; value: string; onChange: (v: string) => void; opts: { value: string; label: string }[] }) {
+  const id = useId();
   return (
-    <label>
-      <span>{label}</span>
-      <UiSelect value={value} onChange={onChange} options={[{ value: '', label: all }, ...opts]} />
-    </label>
+    <div className="flxdn-select-field">
+      <Label htmlFor={id}>{label}</Label>
+      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        <NativeSelectOption value="">{all}</NativeSelectOption>
+        {opts.map((o) => <NativeSelectOption key={o.value} value={o.value}>{o.label}</NativeSelectOption>)}
+      </NativeSelect>
+    </div>
   );
 }
 
-function Awaiting({ items, onShow }: { items: Info['awaiting']; onShow: () => void }) {
+type Inspect = (target: DonationTarget) => void;
+
+/** Preserve the real permalink for copying, keyboard modifiers and opening a new tab. */
+function inspectLink(e: MouseEvent<HTMLAnchorElement>, r: Pick<Row, 'databaseId' | 'url'>, inspect: Inspect) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  inspect({ id: r.databaseId, url: r.url, trigger: e.currentTarget });
+}
+
+function Awaiting({ items, onShow, onInspect }: { items: Info['awaiting']; onShow: () => void; onInspect: Inspect }) {
   const { t, tn } = useDonate();
   if (!items.length) return null;
   const n = items.length;
   const item = (r: Info['awaiting'][number]) => (
     <li key={r.databaseId}>
-      <Go className="flxdn-awaiting__item" href={r.url}>
+      <a className="flxdn-awaiting__item" href={r.url} aria-haspopup="dialog" onClick={(e) => inspectLink(e, r, onInspect)}>
         <span className="flxdn-awaiting__icon" aria-hidden="true">
           <Ico name="file" size={18} />
         </span>
@@ -316,7 +346,7 @@ function Awaiting({ items, onShow }: { items: Info['awaiting']; onShow: () => vo
           {t('Review')}
           <span aria-hidden="true">›</span>
         </span>
-      </Go>
+      </a>
     </li>
   );
   return (
@@ -324,14 +354,14 @@ function Awaiting({ items, onShow }: { items: Info['awaiting']; onShow: () => vo
       <div className="flxdn-card__head">
         <div>
           <h2 className="flxdn-card__title" id="flxdn-awaiting-title">
-            {t('Receipts awaiting approval')} <span className="flxdn-awaiting__n">{n.toLocaleString()}</span>
+            {t('Receipts awaiting approval')} <Badge variant="warning-light" radius="full">{n.toLocaleString()}</Badge>
           </h2>
           <p className="flxdn-card__hint">{t('The donor sent a receipt. Open it, check the bank account, then approve or reject.')}</p>
         </div>
         {n > AWAIT_SHOW ? (
-          <button type="button" className="flxdn-btn flxdn-btn--ghost flxdn-btn--sm" onClick={onShow}>
+          <Button type="button" variant="secondary" size="sm" onClick={onShow}>
             {t('Show in the list')}
-          </button>
+          </Button>
         ) : null}
       </div>
       <ul className="flxdn-awaiting__list">{items.slice(0, AWAIT_SHOW).map(item)}</ul>
@@ -346,7 +376,7 @@ function Awaiting({ items, onShow }: { items: Info['awaiting']; onShow: () => vo
 }
 
 /** The gift table; `compact` (donor card) keeps date, amount, type, status and donation type, as the classic card. */
-export function GiftTable({ rows, showRef, bulk, picked, setPicked, compact = false }: { rows: Row[]; showRef: boolean; bulk: boolean; picked: Set<number>; setPicked: (s: Set<number>) => void; compact?: boolean }) {
+export function GiftTable({ rows, showRef, bulk, picked, setPicked, compact = false, onInspect }: { onInspect?: Inspect; rows: Row[]; showRef: boolean; bulk: boolean; picked: Set<number>; setPicked: (s: Set<number>) => void; compact?: boolean }) {
   const { t, open } = useDonate();
   const allOn = rows.length > 0 && rows.every((r) => picked.has(r.databaseId));
   const toggle = (id: number, on: boolean) => {
@@ -355,91 +385,88 @@ export function GiftTable({ rows, showRef, bulk, picked, setPicked, compact = fa
     else s.delete(id);
     setPicked(s);
   };
-  const rowClick = (e: MouseEvent<HTMLTableRowElement>, url: string) => {
-    const el = e.target as HTMLElement;
-    if (el.closest('a, button, input, label, select')) return;
-    if (e.metaKey || e.ctrlKey) window.open(url, '_blank', 'noopener');
-    else open(url);
+  const rowClick = (e: MouseEvent<HTMLTableRowElement>, r: Row) => {
+    if (e.defaultPrevented || e.button !== 0 || (e.target as Element).closest('a, button, input, label, select, .flxdn-c-check')) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(r.url, '_blank', 'noopener');
+    else if (e.altKey) return;
+    else if (onInspect) onInspect({ id: r.databaseId, url: r.url, trigger: e.currentTarget.querySelector<HTMLElement>('a[aria-haspopup="dialog"]') });
+    else open(r.url);
   };
   return (
     <div className="flxdn-tablewrap">
-      <table className={'flxdn-table flxdn-table--gifts' + (compact ? '' : ' flxdn-table--list') + (bulk ? ' flxdn-table--bulk' : '')}>
-        <thead>
-          <tr>
+      <Table className={'flxdn-table flxdn-table--gifts' + (compact ? '' : ' flxdn-table--list') + (bulk ? ' flxdn-table--bulk' : '')}>
+        <TableHeader>
+          <TableRow>
             {bulk ? (
-              <th scope="col" className="flxdn-c-check">
-                <input type="checkbox" checked={allOn} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map((r) => r.databaseId)) : new Set())} aria-label={t('Select all')} />
-              </th>
+              <TableHead scope="col" className="flxdn-c-check">
+                <input type="checkbox" ref={(el) => { if (el) el.indeterminate = !allOn && rows.some((r) => picked.has(r.databaseId)); }} checked={allOn} onChange={(e) => setPicked(e.target.checked ? new Set(rows.map((r) => r.databaseId)) : new Set())} aria-label={t('Select all')} />
+              </TableHead>
             ) : null}
-            <th scope="col">{t('Date')}</th>
-            {compact ? null : <th scope="col">{t('Donor')}</th>}
-            <th scope="col" className="num">
+            <TableHead scope="col">{t('Date')}</TableHead>
+            {compact ? null : <TableHead scope="col">{t('Donor')}</TableHead>}
+            <TableHead scope="col" className="num">
               {t('Amount')}
-            </th>
-            <th scope="col">{t('Type')}</th>
-            <th scope="col">{t('Status')}</th>
-            <th scope="col">{t('Donation type / form')}</th>
+            </TableHead>
+            <TableHead scope="col">{t('Type')}</TableHead>
+            <TableHead scope="col">{t('Status')}</TableHead>
+            <TableHead scope="col">{t('Donation type / form')}</TableHead>
             {compact ? null : (
               <>
-                {showRef ? <th scope="col">{t('Referral')}</th> : null}
-                <th scope="col">{t('Confirmation code')}</th>
-                <th scope="col">
+                {showRef ? <TableHead scope="col">{t('Referral')}</TableHead> : null}
+                <TableHead scope="col">{t('Confirmation code')}</TableHead>
+                <TableHead scope="col">
                   <span className="screen-reader-text">{t('Actions')}</span>
-                </th>
+                </TableHead>
               </>
             )}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((r) => (
-            <tr key={r.databaseId} className={'flxdn-row-link' + (picked.has(r.databaseId) ? ' is-selected' : '')} onClick={(e) => rowClick(e, r.url)}>
+            <TableRow key={r.databaseId} className="flxdn-row-link" data-state={picked.has(r.databaseId) ? 'selected' : undefined} onClick={(e) => rowClick(e, r)}>
               {bulk ? (
-                <td className="flxdn-c-check">
+                <TableCell className="flxdn-c-check">
                   <input type="checkbox" checked={picked.has(r.databaseId)} onChange={(e) => toggle(r.databaseId, e.target.checked)} aria-label={t('Select the donation of %s', r.donorName)} />
-                </td>
+                </TableCell>
               ) : null}
-              <td className="flxdn-col-date" data-label={t('Date')}>
-                <span>{r.date?.short ?? ''}</span>
-              </td>
+              <TableCell className="flxdn-col-date" data-label={t('Date')}>
+                {compact ? <Go href={r.url}>{r.date?.short || t('Details')}</Go> : <span title={r.date?.label ?? undefined}>{r.date?.short ?? ''}</span>}
+              </TableCell>
               {compact ? null : (
-                <td className="flxdn-col-main">
-                  {!r.donorId ? (
-                    <span className="flxdn-muted">{t('Anonymous')}</span>
-                  ) : (
-                    <Go className="flxdn-row-main" href={r.url}>
-                      {r.donorName}
-                    </Go>
-                  )}
+                <TableCell className="flxdn-col-main">
+                  <a className="flxdn-row-main" href={r.url} aria-haspopup={onInspect ? 'dialog' : undefined} onClick={(e) => onInspect && inspectLink(e, r, onInspect)}>
+                    {r.donorId && r.donorName ? r.donorName : t('Anonymous')}
+                  </a>
                   {r.contact && r.contact !== r.donorName ? <span className="flxdn-sub2">{r.contact}</span> : null}
-                </td>
+                </TableCell>
               )}
-              <td className="num flxdn-c-amount" data-label={t('Amount')}>
+              <TableCell className="num flxdn-c-amount" data-label={t('Amount')}>
                 <span>{r.amountLabel}</span>
-              </td>
-              <td className="flxdn-c-type" data-label={t('Type')}>
+              </TableCell>
+              <TableCell className="flxdn-c-type" data-label={t('Type')}>
                 <span>
                   {r.kind === 'RECURRING' ? (
-                    <span className="flxdn-pill flxdn-pill--recurring">
+                    <Badge variant="info-light" radius="full">
                       <Ico name="repeat" size={12} />
                       {t('Recurring')}
-                    </span>
+                    </Badge>
                   ) : (
-                    <span className="flxdn-pill">{t('One-time')}</span>
+                    <Badge variant="secondary" radius="full">{t('One-time')}</Badge>
                   )}
                 </span>
-              </td>
-              <td className="flxdn-c-status" data-label={t('Status')}>
+              </TableCell>
+              <TableCell className="flxdn-c-status" data-label={t('Status')}>
                 <span>
-                  <span className={'flxdn-pill flxdn-pill--' + r.tone.toLowerCase()}>{r.statusLabel}</span>
+                  <StatusBadge tone={r.tone}>{r.statusLabel}</StatusBadge>
                 </span>
-              </td>
-              <td className="flxdn-c-where" data-label={t('Donation type / form')}>
+              </TableCell>
+              <TableCell className="flxdn-c-where" data-label={t('Donation type / form')}>
                 <span>{r.where || '—'}</span>
-              </td>
+              </TableCell>
               {compact ? null : (
                 <>
                 {showRef ? (
-                  <td className="flxdn-c-ref" data-label={t('Referral')}>
+                  <TableCell className="flxdn-c-ref" data-label={t('Referral')}>
                     <span>
                       {r.referral ? (
                         r.referralFromDonor ? (
@@ -453,23 +480,25 @@ export function GiftTable({ rows, showRef, bulk, picked, setPicked, compact = fa
                         '—'
                       )}
                     </span>
-                  </td>
+                  </TableCell>
                 ) : null}
-                <td className="flxdn-c-code" data-label={t('Confirmation code')}>
+                <TableCell className="flxdn-c-code" data-label={t('Confirmation code')}>
                   <span>{r.code ? <code>{r.code}</code> : '—'}</span>
-                </td>
-                <td className="flxdn-col-act">
-                  <Go className="flxdn-btn flxdn-btn--sm flxdn-row-go" href={r.url}>
-                    {t('Details')}
-                    <span aria-hidden="true">›</span>
-                  </Go>
-                </td>
+                </TableCell>
+                <TableCell className="flxdn-col-act">
+                  <Button variant="outline" size="sm" asChild>
+                    <a href={r.url} aria-haspopup={onInspect ? 'dialog' : undefined} onClick={(e) => onInspect && inspectLink(e, r, onInspect)}>
+                      {t('Details')}
+                      <span aria-hidden="true">›</span>
+                    </a>
+                  </Button>
+                </TableCell>
                 </>
               )}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

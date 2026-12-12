@@ -1,0 +1,139 @@
+/* Scope the ReUI controls to the chat's local theme, including its portalled dialogs. */
+#flxc-app.flx-reui {
+  --flux-surface: var(--flxc-panel);
+  --flux-text: var(--flxc-text);
+  --flux-text-muted: var(--flxc-muted);
+  --flux-border: var(--flxc-line);
+  --flxc-ring: color-mix(in srgb, var(--flxc-accent) 21%, transparent);
+  --flxc-stroke: color-mix(in srgb, var(--flxc-muted) 26%, var(--flxc-panel));
+  --flxc-selected: color-mix(in srgb, var(--flxc-accent) 11%, var(--flxc-panel));
+  --flxc-pop: 0 12px 36px rgb(9 28 39 / 14%), 0 2px 7px rgb(9 28 39 / 8%);
+  --flxc-wall: none;
+  --flxc-chat-bg: color-mix(in srgb, var(--flxc-head) 78%, var(--flxc-panel));
+  --flxc-accent: #00866c;
+  --flxc-badge: var(--flxc-accent-ink);
+  --flxc-badge-ink: var(--flxc-panel);
+}
+#flxc-app.flx-reui :is(.flxc-side-head, .flxc-chat-head, .flxc-foot, .flxc-modal-head, .flxc-info-head) {
+  background: var(--flxc-panel);
+  border-bottom: 1px solid var(--flxc-line);
+}
+#flxc-app.flx-reui .flxc-foot { border-top: 1px solid var(--flxc-line); border-bottom: 0; }
+#flxc-app.flx-reui .flxc-chat-head { border-left: 0; }
+#flxc-app.flx-reui .flxc-head-who { height: auto; justify-content: flex-start; text-align: start; }
+#flxc-app.flx-reui .flxc-head-who .flxc-contact-chevron { width: 16px; height: 16px; color: var(--flxc-muted); transform: rotate(-90deg); }
+#flxc-app.flx-reui .flxc-head-who:hover { background: var(--flxc-hover); }
+#flxc-app.flx-reui .flxc-brand-s { font-size: 11px; max-width: 100%; padding: 0 7px; height: 18px; }
+#flxc-app.flx-reui .flxc-brand-s span:last-child { overflow: hidden; text-overflow: ellipsis; }
+#flxc-app.flx-reui .flxc-conn-dot { width: 6px; height: 6px; box-shadow: none; }
+#flxc-app.flx-reui :is(.flxc-ib, .flxc-send, .flxc-btn) { border-radius: 9px; }
+#flxc-app.flx-reui .flxc-ib > .flxc-i { width: 20px; height: 20px; }
+#flxc-app.flx-reui .flxc-btn { min-height: 38px; font-size: 14px; font-weight: 600; }
+#flxc-app.flx-reui .flxc-menu { border: 1px solid var(--flxc-line); padding: 5px; }
+#flxc-app.flx-reui .flxc-menu-i { height: auto; padding: 9px 12px; text-align: start; border-radius: 6px; font-size: 14px; }
+
+/* WP and the generated chat reset target form elements with high specificity. */
+#flxc-app.flx-reui :is(input.flxc-search-in, .flxc-field, .flxc-select)[data-slot] {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid var(--flxc-stroke);
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: var(--flxc-panel);
+  color: var(--flxc-text);
+  font-size: 14px;
+}
+#flxc-app.flx-reui [data-slot="native-select-wrapper"] { position: relative; width: 100%; min-width: 0; }
+#flxc-app.flx-reui select.flxc-select[data-slot] { appearance: none; padding-inline-end: 32px; text-overflow: ellipsis; }
+#flxc-app.flx-reui [data-slot="native-select-icon"] { position: absolute; inset: 50% 10px auto auto; translate: 0 -50%; width: 16px; height: 16px; pointer-events: none; }
+#flxc-app.flx-reui textarea.flxc-field[data-slot] { min-height: 94px; }
+#flxc-app.flx-reui .flxc-search { padding-block: 12px 8px; }
+#flxc-app.flx-reui .flxc-search-i { top: 21px; }
+#flxc-app.flx-reui input.flxc-search-in[data-slot] { padding-inline-start: 39px; background: var(--flxc-hover); }
+#flxc-app.flx-reui :is(.flxc-field, .flxc-select, .flxc-search-in)[data-slot]:focus,
+#flxc-app.flx-reui .flxc-input-wrap:focus-within { outline: 0; border-color: var(--flxc-accent); box-shadow: 0 0 0 3px var(--flxc-ring); }
+#flxc-app.flx-reui .flxc-chip { border-radius: 8px; font-size: 13px; padding: 6px 11px; height: 31px; }
+#flxc-app.flx-reui .flxc-chip:not(.flxc-chip-label).is-on { background: var(--flxc-selected); font-weight: 600; }
+#flxc-app.flx-reui .flxc-list { padding: 6px; }
+#flxc-app.flx-reui .flxc-row { border-radius: 10px; padding-inline: 10px; margin-bottom: 2px; }
+#flxc-app.flx-reui .flxc-row.is-active { background: var(--flxc-selected); }
+#flxc-app.flx-reui .flxc-row-main { border-bottom: 0; }
+#flxc-app.flx-reui .flxc-row-name { font-size: 15px; font-weight: 500; }
+#flxc-app.flx-reui .flxc-row.is-unread .flxc-row-name { font-weight: 650; }
+#flxc-app.flx-reui .flxc-row-prev { font-size: 13px; }
+
+/* Keep the composer's measured scrollHeight in charge of textarea height. */
+#flxc-app.flx-reui .flxc-b { padding: 8px 11px; border-radius: 12px; }
+#flxc-app.flx-reui .flxc-input-wrap { border-radius: 12px; border: 1px solid var(--flxc-stroke); }
+#flxc-app.flx-reui textarea.flxc-input { field-sizing: fixed; min-height: 0; outline: 0; background: transparent; box-shadow: none; }
+#flxc-app.flx-reui .flxc-qr-i { height: auto; align-items: stretch; text-align: start; }
+#flxc-app.flx-reui .flxc-qr-top [data-slot="badge"] { margin-inline-start: auto; max-width: 38%; overflow: hidden; }
+#flxc-app.flx-reui .flxc-note-tag { width: 100%; justify-content: flex-start; height: auto; background: transparent; border: 0; }
+
+/* Using absolute coordinates keeps the sheet inside the standalone app viewport too. */
+#flxc-app.flx-reui :is([data-slot="sheet-overlay"], [data-slot="dialog-overlay"]) {
+  position: absolute;
+  inset: 0;
+  z-index: 110;
+  background: rgb(10 22 31 / 40%);
+}
+#flxc-app.flx-reui .flxc-contact-sheet {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 111;
+  display: flex;
+  flex-direction: column;
+  width: min(418px, 100%);
+  max-width: 100%;
+  height: 100%;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--flxc-panel);
+  color: var(--flxc-text);
+  border: 0;
+  border-inline-start: 1px solid var(--flxc-line);
+  box-shadow: var(--flxc-pop);
+}
+#flxc-app.flx-reui .flxc-info-head { flex-direction: row; justify-content: space-between; padding-inline: 20px 10px; }
+#flxc-app.flx-reui .flxc-info-head h2 { font-size: 17px; font-weight: 600; }
+#flxc-app.flx-reui .flxc-info-body { width: 100%; min-height: 0; overscroll-behavior: contain; }
+#flxc-app.flx-reui :is(.flxc-info-hero, .flxc-info-sec) { margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--flxc-line); box-shadow: none; }
+#flxc-app.flx-reui .flxc-info-hero { overflow-wrap: anywhere; gap: 3px; }
+#flxc-app.flx-reui .flxc-info-av { width: auto; height: auto; }
+#flxc-app.flx-reui .flxc-av-xl { width: 78px; height: 78px; font-size: 26px; }
+#flxc-app.flx-reui .flxc-contact-title { font-size: 18px; font-weight: 600; text-align: center; }
+#flxc-app.flx-reui .flxc-info-phone { font-size: 14px; }
+#flxc-app.flx-reui .flxc-info-sec :is(h4, .flxc-contact-label) {
+  display: flex; align-items: center; gap: 8px; color: var(--flxc-text); font-size: 14px; font-weight: 600; margin-bottom: 10px;
+}
+#flxc-app.flx-reui .flxc-info-sec :is(h4, .flxc-contact-label) .flxc-i { width: 17px; height: 17px; color: var(--flxc-muted); }
+#flxc-app.flx-reui .flxc-info-actions {
+  display: flex;
+  flex-flow: row wrap;
+  flex: none;
+  gap: 8px;
+  border-top: 1px solid var(--flxc-line);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+}
+#flxc-app.flx-reui .flxc-info-act {
+  flex: 1 0 auto; width: auto; justify-content: center; gap: 6px; border: 1px solid var(--flxc-stroke); height: 38px; padding: 6px 10px; font-size: 13px;
+}
+#flxc-app.flx-reui .flxc-info-act .flxc-i { width: 17px; height: 17px; }
+
+#flxc-app.flx-reui [data-slot="dialog-overlay"] { z-index: 120; }
+#flxc-app.flx-reui :is(.flxc-modal, .flxc-lb) { z-index: 121; position: absolute; translate: none; animation: none; border: 0; }
+#flxc-app.flx-reui .flxc-modal {
+  inset: 50% auto auto 50%; transform: translate(-50%, -50%); max-width: calc(100% - 24px); max-height: calc(100% - 24px);
+  padding: 0; gap: 0; border-radius: 14px; color: var(--flxc-text);
+}
+#flxc-app.flx-reui .flxc-modal-head { padding-inline-start: 22px; }
+#flxc-app.flx-reui .flxc-lb { inset: 0; transform: none; max-width: none; width: 100%; height: 100%; border-radius: 0; }
+#flxc-app.flx-reui .flxc-lb [data-slot="dialog-title"] { color: inherit; }
+#flxc-app.flx-reui .flxc-toasts { z-index: 130; }
+
+@media (max-width: 899px) {
+  #flxc-app.flx-reui :is(input.flxc-search-in, .flxc-field, .flxc-select, textarea.flxc-input)[data-slot] { font-size: 16px; }
+  #flxc-app.flx-reui .flxc-modal { height: auto; width: min(460px, 100%); }
+}

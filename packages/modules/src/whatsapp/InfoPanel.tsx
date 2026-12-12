@@ -1,5 +1,6 @@
-// Kişi bilgisi paneli (klasik .flxc-info): ad, telefon, etiketler, atanan, kişi notları, eklenti bölümleri, sabitle/kapat.
-import { useEffect, useMemo, useRef, useState } from 'react';
+// Sağdan açılan kişi bilgisi, sohbet işlemleri ve eklenti bölümleri.
+import { Button, Input, Label, NativeSelect, NativeSelectOption, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Textarea } from '@fluxwp/ui/reui';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import type { FlxcSection } from '@fluxwp/core';
 import type { WaEngine } from './engine';
@@ -13,6 +14,10 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
   const chats = useStore(engine.store, (s) => s.chats);
   const boot = useStore(engine.store, (s) => s.boot);
   const [sections, setSections] = useState<FlxcSection[]>([]);
+  const fieldId = useId();
+  const edited = useRef({ name: false, notes: false });
+  const saveButton = useRef<HTMLButtonElement>(null);
+  const [savingName, setSavingName] = useState(false);
   const [name, setName] = useState(c?.name ?? '');
   const [notes, setNotes] = useState(c?.notes ?? '');
   const [phoneIn, setPhoneIn] = useState('');
@@ -25,14 +30,17 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
   useEffect(() => {
     if (!id) return;
     let live = true;
+    const snapshot = engine.s.chats[id];
     setSections([]);
     void engine.api.chat(id).then(
       (r) => {
         if (!live) return;
-        engine.upsert(r.chat);
+        // Geç dönen ayrıntılar, açılıştan sonra yapılan değişiklikleri ezmesin.
+        const latest = engine.s.chats[id];
+        if (!edited.current.name && !edited.current.notes && latest === snapshot) engine.upsert(r.chat);
         setSections(r.sections);
-        setName(r.chat.name);
-        setNotes(r.chat.notes);
+        if (!edited.current.name) setName(r.chat.name);
+        if (!edited.current.notes) setNotes(r.chat.notes);
       },
       () => undefined,
     );
@@ -40,14 +48,6 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
       live = false;
     };
   }, [engine, id, phoneKey]);
-  useEffect(() => {
-    setName(c?.name ?? '');
-    setNotes(c?.notes ?? '');
-    setPhoneIn('');
-    setMergeId(0);
-    setLinkBusy(false);
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const isHiddenLid = !!(c && !c.group && (c.channel || 'whatsapp') === 'whatsapp' && !c.phone && /@lid$/.test(c.jid || ''));
   const mergeCandidates = useMemo(() => {
     if (!c || !isHiddenLid || !boot?.me.manage) return [];
@@ -68,6 +68,18 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
       () => ok && ui.toast(ok),
       (e: Error) => ui.toast(e.message, 'err'),
     );
+  const saveName = () => {
+    if (!edited.current.name || savingName || name.trim() === c.name) return;
+    setSavingName(true);
+    void engine.update(c.id, { name: name.trim() }).then(
+      (updated) => {
+        edited.current.name = false;
+        setName(updated.name);
+        ui.toast(L('Kişi adı kaydedildi'));
+      },
+      (e: Error) => ui.toast(e.message, 'err'),
+    ).finally(() => setSavingName(false));
+  };
   const savePhone = () => {
     const v = phoneIn.trim();
     if (!v || linkBusy) return;
@@ -106,32 +118,20 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
 
   return (
     <>
-      <header className="flxc-info-head">
+      <SheetHeader className="flxc-info-head">
+        <SheetTitle>{L('Kişi bilgisi')}</SheetTitle>
         <Ib n="close" title={L('Kapat')} onClick={onClose} />
-        <strong>{L('Kişi bilgisi')}</strong>
-      </header>
+      </SheetHeader>
       <div className="flxc-info-body">
         <div className="flxc-info-hero">
           {c.avatar ? (
-            <button type="button" className="flxc-info-av" title={L('Büyüt')} aria-label={L('Fotoğrafı büyüt')} onClick={() => onLightbox(c.avatar)}>
+            <Button variant="ghost" type="button" className="flxc-info-av" title={L('Büyüt')} aria-label={L('Fotoğrafı büyüt')} onClick={() => onLightbox(c.avatar)}>
               <Av c={c} size="xl" />
-            </button>
+            </Button>
           ) : (
             <Av c={c} size="xl" />
           )}
-          <label className="flxc-info-name">
-            <input
-              type="text"
-              className="flxc-info-name-in"
-              value={name}
-              placeholder={c.pushName || c.phoneFmt}
-              aria-label={L('Kişi adı')}
-              onChange={(e) => setName(e.target.value)}
-              onBlur={() => name.trim() !== c.name && patch({ name: name.trim() })}
-              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-            />
-            <I n="edit" />
-          </label>
+          <SheetDescription className="flxc-contact-title">{c.title}</SheetDescription>
           {c.pushName && c.pushName !== c.name && (c.channel || 'whatsapp') === 'whatsapp' && <small className="flxc-muted">{L('WhatsApp adı: {n}', { n: c.pushName })}</small>}
           <div className="flxc-info-phone">
             <span>{c.phoneFmt || c.jid}</span>
@@ -154,6 +154,31 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             )}
           </div>
         </div>
+        <div className="flxc-info-sec">
+          <Label htmlFor={fieldId} className="flxc-contact-label"><I n="edit" />{L('Kişi adı')}</Label>
+          <div className="flxc-info-row">
+            <Input
+              id={fieldId}
+              className="flxc-field"
+              value={name}
+              placeholder={c.pushName || c.phoneFmt}
+              disabled={savingName}
+              onChange={(e) => {
+                edited.current.name = true;
+                setName(e.target.value);
+              }}
+              onBlur={(e) => {
+                if (e.relatedTarget !== saveButton.current) saveName();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) saveName();
+              }}
+            />
+            <Button ref={saveButton} type="button" size="sm" className="flxc-btn flxc-btn-sm" disabled={!edited.current.name || savingName || name.trim() === c.name} onClick={saveName}>
+              {L('Kaydet')}
+            </Button>
+          </div>
+        </div>
         {boot?.me.manage && isHiddenLid && (
           <div className="flxc-info-sec">
             <h4>
@@ -161,7 +186,7 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
               {L('Numara ekle veya birleştir')}
             </h4>
             <div className="flxc-info-row">
-              <input
+              <Input
                 type="tel"
                 className="flxc-field"
                 value={phoneIn}
@@ -171,29 +196,29 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
                 onChange={(e) => setPhoneIn(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && savePhone()}
               />
-              <button type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !phoneIn.trim()} onClick={savePhone}>
+              <Button size="sm" type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !phoneIn.trim()} onClick={savePhone}>
                 {L('Kaydet')}
-              </button>
+              </Button>
             </div>
             {mergeCandidates.length > 0 && (
               <div className="flxc-info-row">
-                <select
-                  className="flxc-field"
+                <NativeSelect
+                  className="flxc-select"
                   aria-label={L('Mevcut kişiyle birleştir')}
                   value={mergeId}
                   disabled={linkBusy}
                   onChange={(e) => setMergeId(+e.target.value)}
                 >
-                  <option value="0">{L('— Mevcut sohbet seçin —')}</option>
+                  <NativeSelectOption value="0">{L('— Mevcut sohbet seçin —')}</NativeSelectOption>
                   {mergeCandidates.map((other) => (
-                    <option key={other.id} value={other.id}>
+                    <NativeSelectOption key={other.id} value={other.id}>
                       {other.title + ' · ' + (other.phoneFmt || '+' + other.phone)}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
-                <button type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !mergeId} onClick={() => setAskMerge(true)}>
+                </NativeSelect>
+                <Button size="sm" type="button" className="flxc-btn flxc-btn-sm" disabled={linkBusy || !mergeId} onClick={() => setAskMerge(true)}>
                   {L('Birleştir')}
-                </button>
+                </Button>
               </div>
             )}
             <small className="flxc-help">
@@ -207,12 +232,12 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
                   })}
                 </p>
                 <div className="flxc-del-acts">
-                  <button type="button" className="flxc-btn flxc-btn-block flxc-btn-danger" disabled={linkBusy} onClick={doMerge}>
+                  <Button variant="destructive" type="button" className="flxc-btn flxc-btn-block flxc-btn-danger" disabled={linkBusy} onClick={doMerge}>
                     {L('Birleştir')}
-                  </button>
-                  <button type="button" className="flxc-btn flxc-btn-block flxc-btn-ghost" disabled={linkBusy} onClick={() => setAskMerge(false)}>
+                  </Button>
+                  <Button variant="outline" type="button" className="flxc-btn flxc-btn-block flxc-btn-ghost" disabled={linkBusy} onClick={() => setAskMerge(false)}>
                     {L('Vazgeç')}
-                  </button>
+                  </Button>
                 </div>
               </Modal>
             )}
@@ -227,7 +252,10 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             {labels.map((l) => {
               const on = c.labels.includes(l.id);
               return (
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-pressed={on}
                   key={l.id}
                   type="button"
                   className={'flxc-chip flxc-chip-label' + (on ? ' is-on' : '')}
@@ -239,7 +267,7 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
                 >
                   <i className="flxc-dot" />
                   {l.name}
-                </button>
+                </Button>
               );
             })}
             {!labels.length && <small className="flxc-muted">{L('Etiketler Ayarlar sayfasından tanımlanır.')}</small>}
@@ -250,14 +278,14 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             <I n="assign" />
             {L('Atanan temsilci')}
           </h4>
-          <select className="flxc-field" value={c.assigned} onChange={(e) => patch({ assigned: +e.target.value })}>
-            <option value="0">{L('— Atanmadı —')}</option>
+          <NativeSelect className="flxc-select" aria-label={L('Atanan temsilci')} value={c.assigned} onChange={(e) => patch({ assigned: +e.target.value })}>
+            <NativeSelectOption value="0">{L('— Atanmadı —')}</NativeSelectOption>
             {agents.map((a) => (
-              <option key={a.id} value={a.id}>
+              <NativeSelectOption key={a.id} value={a.id}>
                 {a.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         {boot?.me.manage && !!boot.staff?.length && !c.group && (
           <div className="flxc-info-sec">
@@ -265,19 +293,19 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
               <I n="person" />
               {L('Personel')}
             </h4>
-            <select
-              className="flxc-field"
+            <NativeSelect
+              className="flxc-select"
               aria-label={L('Personel')}
               value={c.staffUser ?? 0}
               onChange={(e) => patch({ staffUser: +e.target.value }, +e.target.value ? L('Sohbet personele bağlandı') : L('Personel bağlantısı kaldırıldı'))}
             >
-              <option value="0">{L('— Personel değil —')}</option>
+              <NativeSelectOption value="0">{L('— Personel değil —')}</NativeSelectOption>
               {boot.staff.map((u) => (
-                <option key={u.id} value={u.id}>
+                <NativeSelectOption key={u.id} value={u.id}>
                   {u.name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
             <small className="flxc-help">
               {!c.phone && /@lid$/.test(c.jid || '')
                 ? L('WhatsApp bu kişinin numarasını gizliyor, asistan personeli numaradan tanıyamaz. Bu kişi ekibinizdense buradan bağlayın; asistan personel araçlarını açar.')
@@ -290,13 +318,15 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             <I n="note" />
             {L('Kişi notları')}
           </h4>
-          <textarea
+          <Textarea
             className="flxc-field"
+            aria-label={L('Kişi notları')}
             rows={4}
             value={notes}
             placeholder={L('Bu kişi hakkında yalnız temsilcilerin göreceği notlar')}
             onChange={(e) => {
               const v = e.target.value;
+              edited.current.notes = true;
               setNotes(v);
               if (timer.current) clearTimeout(timer.current);
               timer.current = setTimeout(() => patch({ notes: v }, L('Not kaydedildi')), 900);
@@ -327,25 +357,25 @@ export function InfoPanel({ engine, id, onClose, onInsert, onLightbox }: { engin
             </div>
           ))}
         </div>
-        <div className="flxc-info-sec flxc-info-actions">
-          <button type="button" className="flxc-info-act" onClick={() => patch({ pinned: !c.pinned })}>
-            <I n="pin" />
-            {c.pinned ? L('Sabitlemeyi kaldır') : L('Sohbeti sabitle')}
-          </button>
-          {c.status === 'closed' ? (
-            <button type="button" className="flxc-info-act" onClick={() => patch({ status: 'open' })}>
-              <I n="reopen" />
-              {L('Sohbeti yeniden aç')}
-            </button>
-          ) : (
-            <button type="button" className="flxc-info-act is-danger" onClick={() => patch({ status: 'closed' })}>
-              <I n="done" />
-              {L('Sohbeti kapat')}
-            </button>
-          )}
-        </div>
         <p className="flxc-help flxc-center">{L('İlk kayıt: {d}', { d: f.long(c.created) })}</p>
       </div>
+      <SheetFooter className="flxc-info-actions">
+        <Button variant="outline" size="sm" type="button" className="flxc-info-act" onClick={() => patch({ pinned: !c.pinned })}>
+          <I n="pin" />
+          {c.pinned ? L('Sabitlemeyi kaldır') : L('Sohbeti sabitle')}
+        </Button>
+        {c.status === 'closed' ? (
+          <Button variant="outline" size="sm" type="button" className="flxc-info-act" onClick={() => patch({ status: 'open' })}>
+            <I n="reopen" />
+            {L('Sohbeti yeniden aç')}
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" type="button" className="flxc-info-act is-danger" onClick={() => patch({ status: 'closed' })}>
+            <I n="done" />
+            {L('Sohbeti kapat')}
+          </Button>
+        )}
+      </SheetFooter>
     </>
   );
 }

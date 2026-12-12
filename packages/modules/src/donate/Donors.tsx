@@ -7,6 +7,7 @@ import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateDonors } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonorsQuery, FlxDonorListFilter } from '@fluxwp/graphql/types';
 import { ListBar, Loading, Screen, listPerPage } from '@fluxwp/ui';
+import { Badge, Button, Card, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { cursorAt, Go, Ico, Pager, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -95,33 +96,33 @@ export function Donors({ query, notice }: { query: string; notice: ReactNode }) 
         id="flxb-donors"
         className="flxdn-filters flxdn-filters--lib"
         onSubmit={() => go(draft)}
-        search={<input type="search" value={draft.s} onChange={(e) => setDraft({ ...draft, s: e.target.value })} placeholder={t('Name, e-mail or phone…')} aria-label={t('Search')} />}
+        search={<Input type="search" value={draft.s} onChange={(e) => setDraft({ ...draft, s: e.target.value })} placeholder={t('Name, e-mail or phone…')} aria-label={t('Search')} />}
         primary={
           <>
-            <label>
+            <Label>
               <span>{t('Show')}</span>
-              <select value={draft.kind} onChange={(e) => go({ ...draft, kind: e.target.value })}>
+              <NativeSelect value={draft.kind} onChange={(e) => go({ ...draft, kind: e.target.value })}>
                 {kinds.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <NativeSelectOption key={o.value} value={o.value}>
                     {o.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-            </label>
-            <label>
+              </NativeSelect>
+            </Label>
+            <Label>
               <span>{t('Sort by')}</span>
-              <select value={draft.orderby || 'last_donation_at'} onChange={(e) => go({ ...draft, orderby: e.target.value })}>
+              <NativeSelect value={draft.orderby || 'last_donation_at'} onChange={(e) => go({ ...draft, orderby: e.target.value })}>
                 {sorts.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <NativeSelectOption key={o.value} value={o.value}>
                     {o.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-            </label>
+              </NativeSelect>
+            </Label>
           </>
         }
       />
-      <div className={'flxdn-panel' + (q.isFetching && list ? ' is-busy' : '')}>
+      <Card aria-busy={q.isFetching} className={'flxdn-panel' + (q.isFetching && list ? ' is-busy' : '')}>
         {!q.data ? (
           q.isError ? (
             <Failed retry={() => void q.refetch()} />
@@ -135,19 +136,19 @@ export function Donors({ query, notice }: { query: string; notice: ReactNode }) 
           </div>
         ) : (
           <>
-            <Table rows={rows} />
+            <DonorTable rows={rows} />
             <div className="flxdn-tablefoot">
               <span>{tn('%s donor', '%s donors', total, total.toLocaleString())}</span>
               <Pager id="flxb-donors" offset={offset} per={per} total={total} onGo={setOffset} onPer={(v) => (setPer(v), setOffset(0))} />
             </div>
           </>
         )}
-      </div>
+      </Card>
     </Screen>
   );
 }
 
-function Table({ rows }: { rows: Row[] }) {
+function DonorTable({ rows }: { rows: Row[] }) {
   const { t, open } = useDonate();
   const rowClick = (e: MouseEvent<HTMLTableRowElement>, url: string) => {
     if ((e.target as HTMLElement).closest('a, button, input, label, select')) return;
@@ -156,66 +157,66 @@ function Table({ rows }: { rows: Row[] }) {
   };
   return (
     <div className="flxdn-tablewrap">
-      <table className="flxdn-table flxdn-table--donors">
-        <thead>
-          <tr>
-            <th scope="col">{t('Donor')}</th>
-            <th scope="col">{t('Phone')}</th>
-            <th scope="col" className="num">
+      <Table className="flxdn-table flxdn-table--donors">
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">{t('Donor')}</TableHead>
+            <TableHead scope="col">{t('Phone')}</TableHead>
+            <TableHead scope="col" className="num">
               {t('Total given')}
-            </th>
-            <th scope="col" className="num">
+            </TableHead>
+            <TableHead scope="col" className="num">
               {t('Gifts')}
-            </th>
-            <th scope="col">{t('Latest gift')}</th>
-            <th scope="col">{t('Recurring')}</th>
-            <th scope="col">
+            </TableHead>
+            <TableHead scope="col">{t('Latest gift')}</TableHead>
+            <TableHead scope="col">{t('Recurring')}</TableHead>
+            <TableHead scope="col">
               <span className="screen-reader-text">{t('Actions')}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((d) => (
-            <tr key={d.databaseId} className="flxdn-row-link" onClick={(e) => rowClick(e, d.url)}>
-              <td className="flxdn-col-main">
+            <TableRow key={d.databaseId} className="flxdn-row-link" onClick={(e) => rowClick(e, d.url)}>
+              <TableCell className="flxdn-col-main">
                 <Go className="flxdn-row-main" href={d.url}>
                   {d.name}
                 </Go>
                 {d.email ? <span className="flxdn-sub2">{d.email}</span> : null}
-              </td>
-              <td data-label={t('Phone')}>
+              </TableCell>
+              <TableCell data-label={t('Phone')}>
                 <span className="flxdn-nowrap">{d.phone || '—'}</span>
-              </td>
-              <td className="num" data-label={t('Total given')}>
+              </TableCell>
+              <TableCell className="num" data-label={t('Total given')}>
                 <span>{d.totalLabel}</span>
-              </td>
-              <td className="num" data-label={t('Gifts')}>
+              </TableCell>
+              <TableCell className="num" data-label={t('Gifts')}>
                 <span>{d.gifts.toLocaleString()}</span>
-              </td>
-              <td className="flxdn-col-date" data-label={t('Latest gift')}>
+              </TableCell>
+              <TableCell className="flxdn-col-date" data-label={t('Latest gift')}>
                 <span>{d.lastGift?.day ?? '—'}</span>
-              </td>
-              <td data-label={t('Recurring')}>
+              </TableCell>
+              <TableCell data-label={t('Recurring')}>
                 <span>
                   {d.recurring ? (
-                    <span className="flxdn-pill flxdn-pill--recurring">
+                    <Badge variant="info-light" radius="full">
                       <Ico name="repeat" size={12} />
                       {t('Active')}
-                    </span>
+                    </Badge>
                   ) : (
                     <span className="flxdn-muted">—</span>
                   )}
                 </span>
-              </td>
-              <td className="flxdn-col-act">
-                <Go className="flxdn-btn flxdn-btn--sm flxdn-row-go" href={d.url}>
-                  {t('Open card')}
-                </Go>
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell className="flxdn-col-act">
+                <Button variant="outline" size="sm" asChild className="flxdn-row-go">
+                  <Go href={d.url}>{t('Open card')}</Go>
+                </Button>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
