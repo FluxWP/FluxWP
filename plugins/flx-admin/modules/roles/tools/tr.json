@@ -510,5 +510,6 @@
   "This is the last administrator; make someone else an administrator first.": "Bu son yönetici; önce başka birini yönetici yapın.",
   "This user's administrator access comes from elsewhere and can't be removed here.": "Bu kullanıcının yönetici erişimi başka yerden geliyor, buradan kaldırılamaz.",
   "This administrator will lose administrator access.": "Bu yönetici, yönetici erişimini kaybedecek.",
-  "Gives many users one role (Users screen). Yourself and the last active administrator are skipped.": "Birçok kullanıcıya tek rol verir (Kullanıcılar ekranı). Kendiniz ve son aktif yönetici atlanır."
+  "Gives many users one role (Users screen). Yourself and the last active administrator are skipped.": "Birçok kullanıcıya tek rol verir (Kullanıcılar ekranı). Kendiniz ve son aktif yönetici atlanır.",
+  "FluxWP role key (an administrator's role changes only when it differs).": "FluxWP rol anahtarı (yöneticinin rolü yalnız farklıysa değişir)."
 }

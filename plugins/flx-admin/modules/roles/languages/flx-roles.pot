@@ -1063,6 +1063,9 @@ msgstr ""
 msgid "WhatsApp number; empty removes it."
 msgstr ""
 
+msgid "FluxWP role key (an administrator's role changes only when it differs)."
+msgstr ""
+
 msgid "Organization ID; 0 removes it."
 msgstr ""
 

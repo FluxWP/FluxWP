@@ -359,6 +359,7 @@
     "User ID; empty for a new person.": "Kullanıcı kimliği; yeni kişide boş.",
     "E-mail address (optional when a WhatsApp number is given).": "E-posta adresi (WhatsApp numarası varsa isteğe bağlı).",
     "WhatsApp number; empty removes it.": "WhatsApp numarası; boş bırakılırsa silinir.",
+    "FluxWP role key (an administrator's role changes only when it differs).": "FluxWP rol anahtarı (yöneticinin rolü yalnız farklıysa değişir).",
     "Organization ID; 0 removes it.": "Kurum kimliği; 0 kaldırır.",
     "Own IBAN; empty removes it.": "Kendi IBAN'ı; boş bırakılırsa silinir.",
     "Account holder; empty = the person's name.": "Alıcı adı; boş = kişinin adı.",

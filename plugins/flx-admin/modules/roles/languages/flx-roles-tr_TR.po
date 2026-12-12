@@ -1063,6 +1063,9 @@ msgstr "E-posta adresi (WhatsApp numarası varsa isteğe bağlı)."
 msgid "WhatsApp number; empty removes it."
 msgstr "WhatsApp numarası; boş bırakılırsa silinir."
 
+msgid "FluxWP role key (an administrator's role changes only when it differs)."
+msgstr "FluxWP rol anahtarı (yöneticinin rolü yalnız farklıysa değişir)."
+
 msgid "Organization ID; 0 removes it."
 msgstr "Kurum kimliği; 0 kaldırır."
 
