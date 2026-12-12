@@ -220,6 +220,7 @@ function flx_admin_screen_bundle( array $s ): array {
  * @return array{digest:string,preload:array<string,mixed>,peers:array<string,mixed>}
  */
 function flx_admin_screen_manifest( string $dir ): array {
+	/** @var array<string,array{digest:string,preload:array<string,mixed>,peers:array<string,mixed>}> $manifests */
 	static $manifests = array();
 	if ( ! isset( $manifests[ $dir ] ) ) {
 		$raw = @file_get_contents( $dir . 'chunks.json' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
@@ -266,6 +267,7 @@ function flx_admin_screen_assets( array $s ): array {
 	$shared['assets_url'] = $url;
 	$shared['version']    = flx_gql_str( $host['version'] ?? '' );
 	// A partial update of Flux Admin must not take down an otherwise working plugin.
+	/** @var array<string,bool> $available */
 	static $available = array();
 	foreach ( flx_admin_screen_chunks( $shared ) as $file ) {
 		$available[ $dir . $file ] ??= is_readable( $dir . $file );
