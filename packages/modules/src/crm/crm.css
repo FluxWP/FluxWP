@@ -285,10 +285,7 @@
 .flxcrm-table tr{border-top:1px solid var(--c-bd);padding:10px 14px;position:relative}
 .flxcrm-table td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px;text-align:right;align-items:center}
 .flxcrm-table td:before{content:attr(data-label);color:var(--c-mut);font-size:12px;text-align:left}
-.flxcrm-table--contacts td.flxcrm-col-check{position:absolute;right:12px;top:12px;width:auto;padding:0!important}
 .flxcrm-table--contacts td.flxcrm-col-check:before{content:none}
-.flxcrm-table--contacts td:nth-child(2){display:block;text-align:left;padding:0 32px 6px 0}
-.flxcrm-table--contacts td:nth-child(2):before{content:none}
 .flxcrm-table .num{text-align:right}
 .flxcrm-table .num small{display:inline;margin-left:6px}
 .flxcrm-table--settings td{flex-wrap:wrap}

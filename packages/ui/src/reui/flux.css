@@ -42,6 +42,14 @@
 .flx-reui .cn-table-head { background-color: var(--flux-surface2, #f6f6f7); color: var(--flux-text-muted, #52525b); text-align: start; }
 .flx-reui .cn-table-cell { white-space: normal; }
 .flx-reui .cn-table-container { min-width: 0; }
+.flx-reui :is(.cn-tabs,.cn-tabs-list,.cn-tabs-content) { min-width: 0; }
+.flx-reui .cn-tabs-trigger {
+  font-family: var(--flux-font-family, inherit); border-style: solid; cursor: pointer;
+}
+.flx-reui .cn-tabs-trigger[data-state="inactive"] { background-color: transparent; }
+.flx-reui :is(.cn-tabs-trigger,.cn-tabs-content):focus-visible {
+  outline: 2px solid var(--flux-primary, #4338ca); outline-offset: -2px;
+}
 .flx-reui [data-slot="badge"] { border-style: solid; }
 .flx-reui :is(.cn-sheet-overlay,.cn-dialog-overlay) { z-index: 100100; background: var(--flux-overlay, rgba(6,7,14,.45)); }
 .flx-reui :is(.cn-sheet-content,.cn-dialog-content) {

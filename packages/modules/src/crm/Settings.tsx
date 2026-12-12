@@ -54,8 +54,8 @@ export function Settings() {
   }, [q.data]);
 
   if (!can) return <Alert variant="destructive" className="flxcrm-notice is-bad">{t('You are not allowed to do this.')}</Alert>;
-  if (q.isLoading || !d) return <Loading />;
-  if (!q.data) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message}</Alert>;
+  if (q.isError) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message}</Alert>;
+  if (!d || !q.data) return <Loading />;
   const s = q.data.flxCrmSettings;
   const ai = q.data.flxCrmAi;
   const busy = progress !== '' || save.isPending;

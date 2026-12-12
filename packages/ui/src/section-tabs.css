@@ -1,0 +1,85 @@
+/* These three treatments share the same semantic tabs, host palette, spacing and focus ring. */
+.flx-reui .flx-sections {
+  --section-active: var(--flux-primary, #263449);
+  --section-ink: var(--flux-text, #172033);
+  --section-muted: var(--flux-text-muted, #59677d);
+  --section-line: var(--flux-border, #dce1e9);
+  --section-surface: var(--flux-surface, #fff);
+  display: block; min-width: 0; max-width: 100%;
+}
+.flx-sections > .flx-sections__bar {
+  display: flex; align-items: center; max-width: 100%; gap: 0; margin-block: 0 18px;
+  container: section-strip / inline-size;
+}
+.flx-sections .flx-sections__bar .flx-sections__list {
+  display: flex; flex: 0 1 auto; min-width: 0; width: max-content; max-width: 100%;
+  align-items: stretch; justify-content: flex-start; gap: 4px; padding: 0; height: auto;
+  overflow: auto hidden; overscroll-behavior-inline: contain; scrollbar-width: none;
+  background: transparent; border: 0; border-radius: 0; scroll-padding-inline: 8px;
+}
+.flx-sections .flx-sections__list::-webkit-scrollbar { display: none; }
+.flx-sections .flx-sections__list .flx-sections__tab {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px;
+  margin: 0; padding: 9px 14px; min-height: 40px; height: auto; border: 1px solid transparent;
+  font: inherit; font-size: 13px; line-height: 1.35; font-weight: 550; letter-spacing: -.01em;
+  border-radius: 9px; color: var(--section-muted); box-shadow: none; background: transparent;
+  transition: color .14s, background-color .14s, border-color .14s, box-shadow .14s;
+}
+.flx-sections .flx-sections__list .flx-sections__tab::after { content: none; }
+.flx-sections .flx-sections__list .flx-sections__tab:hover { color: var(--section-ink); background: var(--flux-surface2); }
+.flx-sections .flx-sections__list .flx-sections__tab[aria-selected="true"] {
+  color: var(--section-active); font-weight: 650; box-shadow: none; background: transparent;
+}
+.flx-sections .flx-sections__list .flx-sections__tab svg { flex: none; width: 16px; height: 16px; }
+.flx-sections .flx-sections__list .flx-sections__tab:focus-visible,
+.flx-sections .flx-sections__picker:focus-within { outline: 2px solid var(--section-active); outline-offset: -3px; }
+.flx-sections__end { display: flex; gap: 6px; margin-inline-start: auto; padding-inline-start: 8px; }
+.flx-sections__picker {
+  position: relative; flex: none; display: grid; place-items: center; width: 42px; height: 42px;
+  border-inline-start: 1px solid var(--section-line); color: var(--section-ink);
+}
+.flx-sections__picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.flx-sections[data-style="line"] > .flx-sections__bar { border-bottom: 1px solid var(--section-line); }
+.flx-sections[data-style="line"] .flx-sections__list .flx-sections__tab { padding: 10px 12px 12px; border-radius: 8px 8px 0 0; }
+.flx-sections[data-style="line"] .flx-sections__tab[aria-selected="true"]::before {
+  content: ''; position: absolute; inset-inline: 8px; bottom: -1px; height: 3px;
+  background-color: currentColor; border-radius: 3px 3px 0 0;
+}
+.flx-sections[data-style="segmented"] .flx-sections__bar .flx-sections__list {
+  padding: 4px; background: var(--section-surface); border: 1px solid var(--section-line);
+  border-radius: 13px; box-shadow: 0 1px 2px #18223b06;
+}
+.flx-sections[data-style="segmented"] .flx-sections__list .flx-sections__tab[aria-selected="true"] {
+  background: var(--section-active); color: var(--flux-primary-contrast, white);
+  box-shadow: 0 1px 3px #18223b26;
+}
+.flx-sections[data-style="segmented"] .flx-sections__tab[aria-selected="true"]:focus-visible { outline-color: currentColor; }
+.flx-sections[data-style="tiles"] .flx-sections__bar .flx-sections__list {
+  display: grid; width: 100%; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); overflow: visible;
+}
+.flx-sections[data-style="tiles"] .flx-sections__list .flx-sections__tab {
+  flex-direction: column; justify-content: center; gap: 7px; min-width: 0; text-align: center;
+  background: var(--section-surface); padding: 13px 8px; border-color: var(--section-line); border-radius: 12px;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.flx-sections[data-style="tiles"] .flx-sections__list .flx-sections__tab svg { width: 19px; height: 19px; }
+.flx-sections[data-style="tiles"] .flx-sections__list .flx-sections__tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--section-active) 7%, var(--section-surface));
+  border-color: var(--section-active); box-shadow: inset 0 0 0 .5px var(--section-active);
+}
+.flx-sections[data-style="tiles"] .flx-sections__tab:hover { border-color: var(--section-active); }
+.flx-sections[data-style="tiles"] .flx-tab__badge { position: absolute; inset-block-start: 5px; inset-inline-end: 5px; }
+.flx-sections .flx-sections__panel[hidden] { display: none; }
+.flx-sections .flx-sections__panel { min-width: 0; }
+.flx-sections .flx-sections__panel .loading { min-height: 155px; }
+.flx-sections .flx-sections__panel .loading > svg { animation-delay: .15s; }
+@container section-strip (max-width: 839px) {
+  .flx-sections[data-style="tiles"] .flx-sections__bar .flx-sections__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container section-strip (max-width: 550px) {
+  .flx-sections .flx-sections__list .flx-sections__tab { min-height: 44px; gap: 6px; padding-inline: 12px; }
+  .flx-sections[data-style="tiles"] .flx-sections__list .flx-sections__tab { font-size: 12px; padding: 10px 3px; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flx-sections .flx-sections__list .flx-sections__tab { transition: none; }
+}

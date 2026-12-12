@@ -62,6 +62,18 @@
 .flxcrm-app.flx-reui .flxcrm-table .cn-table-head { white-space: normal; }
 .flxcrm-app.flx-reui .flxcrm-table .flxcrm-col-check { width: 38px; }
 
+/* Keep role chips on their own line, above the search and view controls. */
+.flxcrm-app .flx-data__tools > .flxcrm-chips { flex: 1 0 100%; min-width: 0; margin: 0; }
+.flxcrm-app .flxcrm-contact-risk { white-space: nowrap; }
+.flxcrm-app .flxcrm-table--contacts .flxcrm-pills { min-width: 0; }
+@media (min-width: 783px) {
+  .flxcrm-app .flxcrm-table--contacts .flxcrm-col-contact { min-width: 220px; }
+  .flxcrm-app .flxcrm-table--contacts .flxcrm-col-email { min-width: 178px; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td.flxcrm-col-phone { white-space: nowrap; }
+  .flxcrm-app .flxcrm-table--contacts .flxcrm-col-company { min-width: 135px; }
+  .flxcrm-app .flxcrm-table--contacts td:is([data-column=roles], [data-column=segment]) { min-width: 106px; }
+}
+
 /* Portals are rendered inside this screen. Only the editable fields scroll. */
 .flxcrm-app.flx-reui .flxcrm-dialog { width: min(460px, calc(100% - 28px)); padding: 20px; }
 .flxcrm-app.flx-reui .flxcrm-dialog__body { overflow-wrap: anywhere; }
@@ -77,11 +89,13 @@
 @media (max-width: 782px) {
   .flxcrm-app.flx-reui .flxcrm-evinfo { grid-template-columns: 1fr; }
   .flxcrm-app.flx-reui .flxcrm-table .cn-table-cell { min-width: 0; height: auto; padding: 4px 0; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts th.flxcrm-col-check { width: 100%; }
   .flxcrm-app.flx-reui .flxcrm-table--contacts td.flxcrm-col-check { width: auto; }
-  .flxcrm-app.flx-reui .flxcrm-table--contacts td:has(.flxcrm-who) { display: block; text-align: start; padding-inline-end: 28px; }
-  .flxcrm-app.flx-reui .flxcrm-table--contacts td:has(.flxcrm-who)::before { content: none; }
-  .flxcrm-app.flx-reui .flxcrm-table--contacts td:nth-child(2):not(:has(.flxcrm-who)) { display: flex; text-align: end; }
-  .flxcrm-app.flx-reui .flxcrm-table--contacts td:nth-child(2):not(:has(.flxcrm-who))::before { content: attr(data-label); }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td.flxcrm-col-contact { display: block; text-align: start; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td.flxcrm-col-contact::before { content: none; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts .flxcrm-col-check + .flxcrm-col-contact { padding-inline-end: 28px; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td[data-label]::before { flex-shrink: 0; }
+  .flxcrm-app .flxcrm-table--contacts .flxcrm-pills { justify-content: flex-end; }
   .flxcrm-app.flx-reui .flxcrm-jsteps > li:not(:last-child) .flxcrm-jstep::after { left: 20px; }
   .flxcrm-app.flx-reui .flxcrm-evmsg__submit .cn-button { width: 100%; }
 }

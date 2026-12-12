@@ -12,7 +12,7 @@ const STR = {
   tr: { filters: 'Filtreler', clear: 'Temizle', pages: 'Sayfalama', prev: 'Önceki sayfa', next: 'Sonraki sayfa', per: 'Sayfa başı', range: '%1$s–%2$s / %3$s' },
 };
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
-const str = () => (/^tr\b/i.test(lang()) ? STR.tr : STR.en);
+const str = (locale = lang()) => (/^tr(?:$|[-_])/i.test(locale) ? STR.tr : STR.en);
 
 function store(key: string, val?: string): string | null {
   try {
@@ -164,7 +164,7 @@ export interface ListPagesProps {
 }
 
 export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_PER_PAGE, locale = lang() }: ListPagesProps) {
-  const s = str();
+  const s = str(locale);
   if (total < 1) return null;
   per = Math.max(1, per);
   const pages = Math.ceil(total / per);

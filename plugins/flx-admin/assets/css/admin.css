@@ -273,7 +273,9 @@ body.flxa #adminmenu .flxa-subtoggle {
 body.flxa #adminmenu .flxa-subtoggle:hover { background: var(--flxa-surface-3); color: var(--flxa-text); }
 body.flxa #adminmenu li.flxa-open > .flxa-subtoggle { transform: rotate(90deg); }
 body.flxa #adminmenu li.flxa-has-toggle > a.menu-top { padding-right: 36px; }
-body.flxa.folded #adminmenu .flxa-subtoggle { display: none; }
+@media screen and (min-width: 783px) {
+	body.flxa.folded #adminmenu .flxa-subtoggle { display: none; }
+}
 
 /* Rozetler */
 body.flxa #adminmenu .awaiting-mod,
@@ -1341,6 +1343,8 @@ html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).wp-has-current-submenu > 
 html body.flxa #adminmenu .wp-submenu li.current > a, html body.flxa #adminmenu .wp-submenu li.current > a:hover {
 	display: flex; align-items: center; gap: 6px; background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600;
 }
+html body.flxa #adminmenu .wp-submenu li.current > a { box-shadow: inset 3px 0 0 currentColor !important; }
+html body.flxa #adminmenu .wp-submenu a:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -2px; }
 html body.flxa #adminmenu .wp-submenu li.current > a::after {
 	content: ""; margin-left: auto; flex: none; width: 14px; height: 14px; background-color: currentColor;
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
@@ -1384,7 +1388,10 @@ html body.flxa #adminmenu .flxa-user .flxa-logout-btn { display: inline-flex !im
 }
 
 /* Açık sayfanın alt menüsü elle kapatılabilir */
-@media screen and (min-width: 961px), screen and (max-width: 782px) {
+@media screen and (max-width: 782px) {
+	html body.flxa #adminmenu li.wp-has-current-submenu.flxa-sub-shut > .wp-submenu { display: none !important; }
+}
+@media screen and (min-width: 961px) {
 	html body.flxa:not(.folded) #adminmenu li.wp-has-current-submenu.flxa-sub-shut > .wp-submenu { display: none !important; }
 }
 @media screen and (min-width: 783px) and (max-width: 960px) {

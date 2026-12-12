@@ -200,6 +200,52 @@ async function sharedAssets(page) {
   assert.deepEqual(urls.filter((url) => !url.includes('/flx-admin/assets/flux/')), []);
 }
 
+async function crmTabs(page) {
+  page.on('pageerror', (error) => exceptions.push(error.message));
+  const url = site.origin + '/wp-admin/admin.php?page=flx-crm';
+  const tab = (id) => page.locator(`.flxcrm-app [role="tab"][id$="-trigger-${id}"]`);
+  const open = async (suffix) => {
+    await page.goto(url + suffix, { waitUntil: 'domcontentloaded' });
+    await tab('contacts').waitFor();
+    await page.evaluate(() => { window.crmTabs = document.querySelector('.flxcrm-app [role="tablist"]'); });
+  };
+  const check = async (id, hash = '') => {
+    const slug = 'flx-crm-' + id;
+    await page.waitForURL((u) => u.search === '?page=' + slug && u.hash === hash);
+    assert(await page.evaluate((slug) => document.title === window.FlxScreensConfig.routes[slug].title, slug));
+    assert.equal(await tab(id).getAttribute('aria-selected'), 'true');
+    assert.equal(await menu(page, slug).getAttribute('aria-current'), 'page');
+    assert(await page.evaluate(() => window.crmTabs?.isConnected), 'CRM must keep its mounted tab list');
+  };
+
+  // A PHP deep link must be usable with Back even on an empty fixture.
+  await open('-contacts&action=new');
+  await check('contacts', '#/contacts/new');
+  await tab('contacts').click();
+  await check('contacts');
+  await page.goBack();
+  await check('contacts', '#/contacts/new');
+  await page.goForward();
+  await check('contacts');
+  await tab('segments').click();
+  await check('segments');
+  assert(await tab('segments').evaluate((node) => node === document.activeElement), 'Tab focus was stolen');
+  await menu(page, 'flx-crm-contacts').click();
+  await check('contacts');
+  await page.goBack();
+  await check('segments');
+  await page.goForward();
+  await check('contacts');
+
+  // Older bookmarks carry a different parent slug. Filters belong to the child hash.
+  await open('#/segments');
+  await check('segments');
+  await page.evaluate(() => { location.hash = '#/contacts?role=donor'; });
+  await check('contacts', '#/contacts?role=donor');
+  await page.goBack();
+  await check('segments');
+}
+
 async function chatRail(page) {
   await openSeo(page);
   if (!(await page.evaluate(() => !!window.FlxScreensConfig.routes['flx-chat']))) return;
@@ -251,7 +297,7 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [desktop, sharedAssets, mobile, chatRail]) {
+  for (const check of [desktop, sharedAssets, crmTabs, mobile, chatRail]) {
     const touch = check === mobile;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });

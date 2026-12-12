@@ -3,6 +3,7 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from './reui/button';
+import { SectionTabs, type SectionNavigation } from './SectionTabs';
 
 export interface TabItem<T extends string = string> {
   id: T;
@@ -86,6 +87,8 @@ export interface ScreenProps<T extends string = string> {
   actions?: ReactNode;
   /** Başlık ile sekmeler arasındaki bildirim alanı. */
   notice?: ReactNode;
+  /** Opt in for panels that switch content locally. Link and filter navigation stays separate. */
+  sections?: SectionNavigation<T>;
   tabs?: TabItem<T>[];
   /** Right end of the tab row (e.g. "+ New"), instead of `actions` when the screen has tabs. */
   tabsEnd?: ReactNode;
@@ -129,9 +132,18 @@ export function Screen<T extends string = string>(p: ScreenProps<T>) {
         {p.actions ? <div className="flx-page__actions">{p.actions}</div> : null}
       </header>
       {p.notice}
-      {p.tabs && p.onTab ? <Tabs items={p.tabs} current={p.tab} onChange={p.onTab} label={typeof title === 'string' ? title : undefined} end={p.tabsEnd} /> : null}
-      {p.toolbar}
-      <div className="flx-page__body">{p.children}</div>
+      {p.sections ? (
+        <SectionTabs {...p.sections}>
+          {p.toolbar}
+          <div className="flx-page__body">{p.children}</div>
+        </SectionTabs>
+      ) : (
+        <>
+          {p.tabs && p.onTab ? <Tabs items={p.tabs} current={p.tab} onChange={p.onTab} label={typeof title === 'string' ? title : undefined} end={p.tabsEnd} /> : null}
+          {p.toolbar}
+          <div className="flx-page__body">{p.children}</div>
+        </>
+      )}
     </div>
   );
 }

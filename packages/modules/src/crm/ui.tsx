@@ -1,6 +1,6 @@
 // Flux CRM screen: shared context (texts, vocabulary, notices, routing) and small building blocks.
 import { Badge, Card as ReCard, CardHeader, Dialog, DialogContent, DialogHeader, DialogTitle, type BadgeProps } from '@fluxwp/ui/reui';
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import type { FlxCrmShellQuery } from '@fluxwp/graphql/types';
+import { sectionNavigator, type SectionNavigator } from '../sectionNavigation';
 import type { Translate } from './i18n';
 
 export type Shell = FlxCrmShellQuery;
@@ -82,16 +83,60 @@ const parse = (hash: string, start: string): Route => {
   const [name = '', id = ''] = path.split('/');
   return { name: name || start, id, q: new URLSearchParams(query) };
 };
-export function useRoute(start: string): [Route, (to: string) => void] {
+
+const parentTab = (name: string) => name === 'contact' || name === 'duplicates' ? 'contacts' : name === 'event' ? 'events' : name;
+export const crmPage = (name: string) => name === 'overview' ? 'flx-crm' : 'flx-crm-' + parentTab(name);
+
+// WordPress owns the menu address, CRM owns its child path and filters. PHP has already
+// translated direct record links (?id=…, ?action=new, …) to a safe start path.
+function wpRoute(source: URL, start?: string): string | null {
+  const url = new URL(source);
+  const page = url.searchParams.get('page');
+  const legacy = page === 'flx-crm-contacts' ? ['id', 'view', 'action'] : page === 'flx-crm-events' ? ['id', 'add', 'view', 'sub', 'send', 'ch', 'st', 'edit', 'tab'] : [];
+  if (start && [...url.searchParams.keys()].some((k) => k !== 'page')) {
+    if (![...url.searchParams].every(([k, v]) => k === 'page' || (legacy.includes(k) && (k !== 'action' || v === 'new')))) return null;
+    url.search = '';
+    if (!url.hash) url.hash = href(start);
+  }
+  if (url.hash) {
+    const { name } = parse(url.hash, '');
+    if (!['overview', 'contacts', 'contact', 'duplicates', 'segments', 'events', 'event', 'journeys', 'settings'].includes(name)) return null;
+    url.searchParams.set('page', crmPage(name));
+    if (url.hash === href(parentTab(name))) url.hash = '';
+  }
+  return url.href;
+}
+
+export function useRoute(start: string, mode?: 'app' | 'wp', actionsEl?: HTMLElement | null): [Route, (to: string) => void] {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash, start));
-  useEffect(() => {
-    const on = () => setRoute(parse(window.location.hash, start));
+  const path = useRef(route.name + '/' + route.id);
+  const nav = useRef<SectionNavigator | null | undefined>(undefined);
+  useLayoutEffect(() => {
+    const show = (hash: string, initial: string, scroll: boolean) => {
+      const next = parse(hash, initial);
+      const nextPath = next.name + '/' + next.id;
+      if (scroll && nextPath !== path.current) window.scrollTo?.({ top: 0 });
+      path.current = nextPath;
+      setRoute(next);
+    };
+    const screens = mode === 'wp' && sectionNavigator();
+    const el = actionsEl?.closest<HTMLElement>('.flx-screen');
+    if (el && screens) {
+      nav.current = screens;
+      const unbind = screens.bindSections(el, { resolve: (url, initial) => wpRoute(url, initial ? start : undefined), show });
+      return () => { nav.current = null; unbind(); };
+    }
+    nav.current = undefined;
+    const on = () => show(window.location.hash, start, false);
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
-  }, [start]);
+  }, [start, mode, actionsEl]);
   const go = useCallback((to: string) => {
-    window.location.hash = '#/' + to.replace(/^#?\/?/, '');
-    window.scrollTo?.({ top: 0 });
+    const hash = href(to.replace(/^#?\/?/, ''));
+    if (nav.current === null || nav.current?.go(hash)) return;
+    const next = parse(hash, '');
+    window.location.hash = hash;
+    if (next.name + '/' + next.id !== path.current) window.scrollTo?.({ top: 0 });
   }, []);
   return [route, go];
 }

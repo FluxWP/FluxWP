@@ -1,6 +1,7 @@
 // Flux CRM › the whole CRM (overview, contacts, contact card, segments, journeys, events, duplicates, settings).
 // Same screen in wp-admin (wp-embed) and the FluxWP app; every read and write goes through the Flux CRM
 // GraphQL operations (plugins/flx-crm/graphql/operations).
+import { CalendarDays, LayoutDashboard, Route as JourneyIcon, Settings2, Tags, Users } from 'lucide-react';
 import { Alert, Button } from '@fluxwp/ui/reui';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,7 @@ import { FlxCrmShell } from '@fluxwp/graphql/operations';
 import { Loading, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator } from './i18n';
-import { CrmCtx, Ic, useRoute, type Crm, type Notice } from './ui';
+import { CrmCtx, Ic, crmPage, useRoute, type Crm, type Notice } from './ui';
 import { Overview } from './Overview';
 import { Contacts } from './Contacts';
 import { ContactCard, ContactNew } from './ContactCard';
@@ -42,11 +43,17 @@ function Crm() {
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const q = useFlxQuery(FlxCrmShell, {}, { staleTime: 60_000 });
-  const [route, go] = useRoute(START[host.startPage ?? ''] ?? (host.startPage || 'overview'));
-  const [notice, setNotice] = useState<Notice>(null);
-  const [head, setHead] = useState<{ title: string; lead?: string; back?: { to: string; label: string } } | null>(null);
   const [actionsEl, setActionsEl] = useState<HTMLDivElement | null>(null);
+  const [route, go] = useRoute(START[host.startPage ?? ''] ?? (host.startPage || 'overview'), host.mode, actionsEl);
+  const active = route.name === 'contact' || route.name === 'duplicates' ? 'contacts' : route.name === 'event' ? 'events' : route.name;
+  const headKey = [route.name, route.id, route.q.get('sid')].join('/');
 
+  const [notice, setNotice] = useState<Notice>(null);
+  const [header, setHeader] = useState<{ key: string; title: string; lead?: string; back?: { to: string; label: string } } | null>(null);
+
+  // A new tab may still be waiting for its data. Don't keep the previous page's title or back action.
+  const head = header?.key === headKey ? header : null;
+  const setHead = useCallback<NonNullable<Crm['setHead']>>(h => setHeader({ key: headKey, ...h }), [headKey]);
   const tell = useCallback((kind: 'ok' | 'bad', text: string) => {
     setNotice({ kind, text });
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
@@ -66,20 +73,33 @@ function Crm() {
       }
     };
     return { t, tn, lang: i18n.language, shell: q.data, can: q.data.flxCrmMeta.canWrite, tell, fail, reloadShell, short, num: (n) => nf.format(n), adminUrl: host.adminUrl, setHead, actionsEl };
-  }, [q.data, t, tn, i18n.language, tell, fail, reloadShell, host.adminUrl, actionsEl]);
+  }, [q.data, t, tn, i18n.language, tell, fail, reloadShell, host.adminUrl, actionsEl, setHead]);
 
   if (q.isLoading) return <Loading />;
   if (q.isError || !crm) return <div className="flxcrm-app flx-reui"><Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message || t('The action could not be completed.')}</Alert></div>;
 
-  const tabs: Array<[string, string]> = [
-    ['overview', t('Overview')],
-    ['contacts', t('Contacts')],
-    ['segments', t('Segments')],
-    ['events', t('Events')],
-    ['journeys', t('Journeys')],
-    ['settings', t('Settings')],
+  const nav = host.mode === 'wp' && host.adminUrl ? window as Window & {
+    FlxScreens?: { prefetch?: (url: string) => void };
+    FlxScreensConfig?: { routes?: Record<string, unknown> };
+    wp?: { media?: unknown };
+  } : null;
+  const routes = nav?.FlxScreensConfig?.routes;
+  const settingsAllowed = crm.can && (!routes || !!routes[crmPage('settings')]);
+  const tabs = [
+    { id: 'overview', label: t('Overview'), icon: <LayoutDashboard aria-hidden="true" /> },
+    { id: 'contacts', label: t('Contacts'), icon: <Users aria-hidden="true" /> },
+    { id: 'segments', label: t('Segments'), icon: <Tags aria-hidden="true" /> },
+    { id: 'events', label: t('Events'), icon: <CalendarDays aria-hidden="true" /> },
+    { id: 'journeys', label: t('Journeys'), icon: <JourneyIcon aria-hidden="true" /> },
+    { id: 'settings', label: t('Settings'), icon: <Settings2 aria-hidden="true" />, hidden: !settingsAllowed },
   ];
-  const active = route.name === 'contact' || route.name === 'duplicates' ? 'contacts' : route.name === 'event' ? 'events' : route.name;
+  const section = tabs.find(item => item.id === active && !item.hidden);
+  const urlFor = (id: string) => host.adminUrl + 'admin.php?page=' + crmPage(id);
+  const change = (id: string) => {
+    // Only the WordPress page that enqueued the media picker can edit event attachments.
+    if (nav && id === 'events' && !nav.wp?.media) host.openUrl(urlFor(id));
+    else go(id);
+  };
   let body;
   switch (route.name) {
     case 'contacts':
@@ -102,7 +122,7 @@ function Crm() {
       body = <Events route={route} go={go} />;
       break;
     case 'settings':
-      body = <Settings />;
+      body = settingsAllowed ? <Settings /> : <Alert variant="destructive">{t('You are not allowed to do this.')}</Alert>;
       break;
     default:
       body = <Overview go={go} />;
@@ -124,17 +144,17 @@ function Crm() {
         width="wide"
         icon={host.appIcon}
         backButton={head?.back ? { label: head.back.label, href: '#/' + head.back.to, onClick: () => go(head.back!.to) } : undefined}
-        title={head?.title ?? t('CRM')}
+        title={head?.title ?? section?.label ?? t('CRM')}
         subtitle={head?.lead}
         actions={<div ref={setActionsEl} className="flxcrm-head__actions" />}
         notice={box}
-        tabs={tabs.map(([id, label]) => ({ id, label }))}
-        tab={active}
-        onTab={(k) => {
-          // A CRM screen opened from another package may lack the WordPress media picker.
-          if (k === 'events' && host.mode === 'wp' && host.adminUrl && !(window as { wp?: { media?: unknown } }).wp?.media) {
-            host.openUrl(host.adminUrl + 'admin.php?page=flx-crm-events');
-          } else go(k);
+        sections={{
+          label: t('CRM'),
+          items: tabs,
+          current: section?.id ?? 'overview',
+          onChange: change,
+          onReselect: id => { if (route.id || id !== route.name) change(id); },
+          onIntent: id => nav?.FlxScreens?.prefetch?.(urlFor(id)),
         }}
       >
         {body}

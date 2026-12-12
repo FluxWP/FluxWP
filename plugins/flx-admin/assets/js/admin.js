@@ -124,10 +124,22 @@
 		});
 		var mw = d.getElementById('adminmenuwrap');
 		if (mw) mw.style.transform = '';
+		if (on) queueMenu();
 	}
-	function setDrawer(on) {
-		if (sidebarHost && sidebarHost.controls) sidebarHost.controls.setOpenMobile(on);
-		else paintDrawer(on);
+	function focusScreen() {
+		var screen = $('.flx-screen:not(.is-incoming)');
+		if (!screen) return;
+		if (!screen.hasAttribute('tabindex')) screen.tabIndex = -1;
+		screen.focus({ preventScroll: true });
+	}
+	function setDrawer(on, selected) {
+		if (sidebarHost && sidebarHost.controls) {
+			sidebarHost.afterClose = selected ? focusScreen : null;
+			sidebarHost.controls.setOpenMobile(on);
+		} else {
+			paintDrawer(on);
+			if (selected) focusScreen();
+		}
 	}
 	function toggleDrawer() { setDrawer(!drawerOpen()); }
 	window.addEventListener('click', function (e) {
@@ -193,7 +205,7 @@
 	   WordPress telefonda alt menüsü olan öğede ilk dokunuşu yutup alt menüyü açar; alt menüyü burada yalnız
 	   sağdaki ok (.flxa-subtoggle) açar, öğenin kendisi doğrudan sayfaya gider. */
 	d.addEventListener('flx-screens:navigate', function (event) {
-		if (drawerOpen() && window.innerWidth <= 782) setDrawer(false);
+		routeMenu();
 		var page = event.detail && event.detail.page;
 		if (!page) return;
 		var top = $('#adminmenu > li.wp-has-current-submenu, #adminmenu > li.current');
@@ -204,12 +216,6 @@
 			a.classList.toggle('is-current', active);
 			if (active) a.setAttribute('aria-current', 'page');
 			else a.removeAttribute('aria-current');
-		});
-		$$('#adminmenu > li.flxa-has-toggle').forEach(function (li) {
-			var active = li.classList.contains('wp-has-current-submenu');
-			li.classList.toggle('flxa-sub-shut', active && !!subShut[li.id]);
-			var open = active ? !subShut[li.id] : li.classList.contains('flxa-open');
-			li.querySelector('.flxa-subtoggle').setAttribute('aria-expanded', open ? 'true' : 'false');
 		});
 		var chat = page === 'flx-chat', pref = B.chatRail, classes = d.body.classList;
 		if (!pref || chat === classes.contains('flxa-appmode')) return;
@@ -228,14 +234,18 @@
 	if (amenu) {
 		amenu.addEventListener('click', function (e) {
 			if (window.innerWidth > 782 || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-			var a = e.target.closest && e.target.closest('li.wp-has-submenu > a.menu-top');
-			if (!a || !a.href) return;
+			var a = e.target.closest && e.target.closest('li.menu-top > a.menu-top, .wp-submenu a[href]');
+			if (!a || !a.href || e.altKey || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+			// Aynı adrese geçişte gezgin yeni bir olay yayınlamaz.
+			if (!a.matches('li.wp-has-submenu > a.menu-top')) {
+				if (drawerOpen() && (a.href === location.href || a.matches('li.current > a, a[aria-current="page"]'))) setDrawer(false, true);
+				return;
+			}
 			// WordPress'in mobil alt menü işleyicisini atlayınca olay document'taki gezgine de ulaşmıyor.
-			if (!e.altKey && (!a.target || a.target === '_self') && !a.hasAttribute('download') &&
-				window.FlxScreens && typeof window.FlxScreens.go === 'function' && window.FlxScreens.go(a.href)) {
+			if (window.FlxScreens && typeof window.FlxScreens.go === 'function' && window.FlxScreens.go(a.href)) {
 				e.preventDefault();
 				e.stopPropagation();
-				setDrawer(false);
+				if (drawerOpen()) setDrawer(false, true);
 				return;
 			}
 			e.stopPropagation(); // WordPress'in "önce alt menüyü aç" işleyicisi çalışmasın
@@ -900,6 +910,7 @@
 		if (wide.matches && d.body.classList.contains('flxa-appmode') && html.classList.contains('flxa-app-open')) d.body.classList.remove('auto-fold');
 		gflyHide();
 		tipHide();
+		if (lastFold !== isFolded()) queueMenu();
 		paintFoldButton();
 		paintGroups();
 	}
@@ -985,6 +996,49 @@
 
 	/* ───────── Grup başlıkları: aç / kapat ───────── */
 	var gc = store('flxa-gc') || {};
+	var routedGroup = null, menuFrame = 0, revealMenu = false;
+	var lastSub = $('#adminmenu > li.wp-has-current-submenu > .wp-submenu');
+	function routeMenu() {
+		if (drawerOpen() && !wide.matches) setDrawer(false, true);
+		revealMenu = true;
+		queueMenu();
+	}
+	// Menü işaretleme ve ekran geçişi aynı karede gerçekleşebilir.
+	function queueMenu() {
+		if (menuFrame) return;
+		menuFrame = window.requestAnimationFrame(function () {
+			menuFrame = 0;
+			if (!wrap || !menuEl) return;
+			var top = $(':scope > li.wp-has-current-submenu, :scope > li.current', menuEl);
+			var sub = top && $('.wp-submenu', top);
+			if (revealMenu) {
+				revealMenu = false;
+				gflyHide();
+				// Yeni sayfayı gösterirken kayıtlı kapatma tercihlerini değiştirme.
+				$$(':scope > li.flxa-has-toggle', menuEl).forEach(function (li) {
+					li.classList.remove('flxa-sub-shut');
+					var open = li === top || li.classList.contains('flxa-open');
+					$('.flxa-subtoggle', li).setAttribute('aria-expanded', open ? 'true' : 'false');
+				});
+				if (lastSub && lastSub !== sub) syncOther(lastSub);
+				if (sub) syncOther(sub);
+				lastSub = sub;
+				paintGroups(true);
+			}
+			if (!top || (!wide.matches && !drawerOpen()) || wrap.scrollHeight <= wrap.clientHeight) return;
+			var link = sub && !(wide.matches && isFolded()) && $('li.current > a, a[aria-current="page"]', sub);
+			if (!link || !link.getClientRects().length) link = $('a.menu-top', top);
+			if (!link || !link.getClientRects().length) link = $('.flxa-gh.has-current', menuEl);
+			if (!link || !link.getClientRects().length) return;
+			var box = wrap.getBoundingClientRect(), r = link.getBoundingClientRect();
+			var head = $('.flxa-side-head', menuEl), foot = $('.flxa-side-foot', menuEl);
+			var start = head && head.offsetHeight ? Math.max(box.top, head.getBoundingClientRect().bottom) : box.top;
+			var end = foot && foot.offsetHeight ? Math.min(box.bottom, foot.getBoundingClientRect().top) : box.bottom;
+			if (end <= start) return;
+			if (r.top < start) wrap.scrollTop += Math.floor(r.top - start) - 4;
+			else if (r.bottom > end) wrap.scrollTop += Math.ceil(r.bottom - end) + 4;
+		});
+	}
 	function groupItems(sep) {
 		var out = [];
 		var n = sep.nextElementSibling;
@@ -1000,14 +1054,16 @@
 		if (!g) return false;
 		var key = g.key;
 		// Açık sayfanın grubu açık gelir; kişi onu açık sayfadayken kapattıysa (2) kapalı kalır.
-		if (active && gc[key] !== 2) return false;
+		if (active && (sep === routedGroup || gc[key] !== 2)) return false;
 		return key in gc ? !!gc[key] : !!g.collapsed;
 	}
-	function paintGroups() {
+	function paintGroups(reveal) {
 		if (!menuEl) return;
+		if (reveal === true) routedGroup = null;
 		var groups = $$('li.flxa-group', menuEl).map(function (sep) {
 			var items = groupItems(sep);
 			var active = items.some(isCur);
+			if (active && reveal === true) routedGroup = sep;
 			var closed = groupClosed(sep, active);
 			var pinned = M.groups[sep.id] && M.groups[sep.id].key === 'pinned';
 			sep.classList.toggle('is-closed', closed);
@@ -1051,7 +1107,8 @@
 		menuEl.addEventListener('click', function (e) {
 			var sep = e.target.closest('li.flxa-gh');
 			if (!sep) return;
-			if (isFolded()) { if (sep.classList.contains('is-closed')) gflyShow(sep); return; }
+			if (wide.matches && isFolded()) { if (sep.classList.contains('is-closed')) gflyShow(sep); return; }
+			if (sep === routedGroup) routedGroup = null;
 			var g = M.groups[sep.id];
 			gc[g.key] = sep.classList.contains('is-closed') ? 0 : (groupItems(sep).some(isCur) ? 2 : 1);
 			store('flxa-gc', gc);
@@ -1062,15 +1119,9 @@
 		});
 		paintGroups();
 		// Flux ekran kabuğu sayfa yenilemeden geçince yeni sayfanın grubu açılsın.
-		d.addEventListener('flx:menu-marked', paintGroups);
+		d.addEventListener('flx:menu-marked', routeMenu);
 		wide.addEventListener && wide.addEventListener('change', paintGroups);
-		// Açık sayfanın menü öğesi görünmüyorsa (ör. Sistem grubunun içinde) menüyü ona kaydır.
-		(function () {
-			var aw = d.getElementById('adminmenuwrap'), cur = $('#adminmenu > li.current, #adminmenu > li.wp-has-current-submenu');
-			if (!aw || !cur || isFolded() || window.innerWidth <= 782) return;
-			var wr = aw.getBoundingClientRect(), r = cur.getBoundingClientRect();
-			if (r.top < wr.top + 160 || r.bottom > wr.bottom - 120) aw.scrollTop += r.top - wr.top - Math.max(160, (wr.height - r.height) / 2);
-		})();
+		queueMenu();
 		var autoFold = window.matchMedia('(max-width: 960px)');
 		autoFold.addEventListener && autoFold.addEventListener('change', paintGroups);
 	}
@@ -1918,6 +1969,14 @@
 		return ((c && c.nodeType === 3 ? c.nodeValue : (a ? a.textContent : '')) || '').trim();
 	}
 	function subOpenKey(top) { return 'flxa-subopen-' + (top.id || ''); }
+	function syncOther(ul) {
+		var btn = $('.flxa-sub-more > a', ul);
+		if (!btn) return;
+		var open = !!$('li.flxa-sub-rare.current', ul);
+		try { open = open || localStorage.getItem(subOpenKey(ul.parentElement)) === '1'; } catch (e) {}
+		ul.classList.toggle('flxa-sub-open', open);
+		btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+	}
 	function subLayout(top) {
 		var ul = $('.wp-submenu', top);
 		if (!ul) return;
@@ -1935,14 +1994,10 @@
 		});
 		// Tek bir az kullanılan öğe için "Diğer" açılmaz; öğe olduğu yerde görünür.
 		if (rare.length < 2 || rare.length === items.length) return;
-		var cur = false;
-		rare.forEach(function (li) { li.classList.add('flxa-sub-rare'); ul.appendChild(li); if (li.classList.contains('current')) cur = true; });
-		var open = cur;
-		try { open = open || localStorage.getItem(subOpenKey(top)) === '1'; } catch (e) {}
-		ul.classList.toggle('flxa-sub-open', open);
+		rare.forEach(function (li) { li.classList.add('flxa-sub-rare'); ul.appendChild(li); });
 		/* href YOK: "#" adresi geçerli sayfaya çözülür; Flux ekran kabuğu (sayfa yenilemeden geçiş) bunu menüde
 		   geçerli sayfa sanıp "Diğer" satırını ve üst grubu seçili gösteriyordu. */
-		var btn = el('a', { role: 'button', tabindex: '0', 'aria-expanded': open ? 'true' : 'false' }, [
+		var btn = el('a', { role: 'button', tabindex: '0' }, [
 			el('span', { text: T.other || 'Diğer' }),
 			el('span', { 'class': 'flxa-sub-n', text: String(rare.length) }),
 			el('span', { 'class': 'flxa-sub-chev', html: B.icons.chevron || '' })
@@ -1957,6 +2012,7 @@
 		btn.addEventListener('click', flip);
 		btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') flip(e); });
 		ul.insertBefore(el('li', { 'class': 'flxa-sub-more' }, [btn]), rare[0]);
+		syncOther(ul);
 	}
 	$$('#adminmenu > li.menu-top .wp-submenu').forEach(function (ul) {
 		$$(':scope > li', ul).forEach(function (li, i) { li.setAttribute('data-flxa-i', i); });

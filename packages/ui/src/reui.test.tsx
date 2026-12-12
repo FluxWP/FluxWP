@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   Button, NativeSelect, NativeSelectOption, Sheet, SheetContent, SheetDescription,
   SheetTitle, SheetTrigger, Table, TableBody, TableCell, TableRow,
+  Tabs, TabsContent, TabsList, TabsTrigger,
 } from './reui';
 
 let root: Root;
@@ -62,4 +63,32 @@ it('keeps native links and filter values when using ReUI inside a WordPress tabl
   ));
   expect(screen.querySelector('td a[data-slot="button"]')?.getAttribute('href')).toBe('admin.php?page=flxb-donations');
   expect(screen.querySelector<HTMLSelectElement>('td select.status')?.value).toBe('pending');
+});
+
+it('keeps manual tabs on the selected panel until keyboard activation', async () => {
+  const change = vi.fn();
+  await act(async () => root.render(
+    <Tabs orientation="vertical" activationMode="manual" defaultValue="summary" onValueChange={change}>
+      <TabsList variant="line" aria-label="Rapor">
+        <TabsTrigger value="summary">Özet</TabsTrigger>
+        <TabsTrigger value="details">Ayrıntılar</TabsTrigger>
+      </TabsList>
+      <TabsContent value="summary">Özet bilgileri</TabsContent>
+      <TabsContent value="details">Ayrıntılı veriler</TabsContent>
+    </Tabs>,
+  ));
+  expect(screen.querySelector('[role="tablist"]')?.getAttribute('aria-orientation')).toBe('vertical');
+  const tab = screen.querySelector<HTMLButtonElement>('[role="tab"][data-state="inactive"]')!;
+  const panel = document.getElementById(tab.getAttribute('aria-controls')!)!;
+  expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
+  await act(async () => tab.focus());
+  expect(change).not.toHaveBeenCalled();
+  expect(panel.hidden).toBe(true);
+  await act(async () => {
+    tab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  expect(change).toHaveBeenCalledWith('details');
+  expect(tab.getAttribute('aria-selected')).toBe('true');
+  expect(panel.hidden).toBe(false);
+  expect(panel.textContent).toBe('Ayrıntılı veriler');
 });
