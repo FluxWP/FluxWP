@@ -1,0 +1,93 @@
+name: Package ReUI pilot beta 1
+on:
+  push:
+    branches: [codex/reui-release-20261212-beta-1]
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.repository == 'FluxWP/FluxWP'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PILOT: 0e36d867b9b88ab6166e5aa08c38e94853578a49
+      TAG: reui-pilot-20261212-beta.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e36d867b9b88ab6166e5aa08c38e94853578a49
+          persist-credentials: false
+      - name: Build the five tested WordPress plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PILOT"
+          node tools/fluxapp/verify-bundle.mjs --strict plugins/{flx-admin,flx-donate,flx-chat,flx-crm}/assets/flux
+          for slug in flx-admin flx-chat flx-crm flx-donate flx-graphql; do
+            bin/build.sh plugins/"$slug"
+          done
+          # The digest covers sorted paths and file bytes, independent of ZIP metadata.
+          python3 - <<'PY' > built.txt
+          from hashlib import sha256
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          for filename in sorted(Path("dist").glob("flx-*.zip")):
+              h = sha256()
+              with ZipFile(filename) as z:
+                  for path in sorted(z.namelist()):
+                      if path.endswith("/"):
+                          continue
+                      assert path.startswith(filename.stem + "/")
+                      h.update(path.encode() + b"\0" + sha256(z.read(path)).digest())
+              print(filename.name, h.hexdigest())
+          PY
+          diff -u built.txt - <<'EXPECTED'
+          flx-admin.zip 47f2b732e2f490a163c636b01592ea02e7e35d0c95dac6b9ced63b52314678ea
+          flx-chat.zip 8975edc9362e5e19815f63947b78540fe9c281830e27ad5788fdc4d63cf3c14c
+          flx-crm.zip 6a96520d38117ba24df44bee7b4d0981d3dc88cbfa87c0301b353f88dd7f2bb0
+          flx-donate.zip ae0db15bc4e7dfd625e4a8f0809b146c8655c0e4fbc51cba9405c0638e5e3431
+          flx-graphql.zip bf53c6d79bd8e335fc4e589acaa4ac53b5c8edfaa232208c4a09ef894a3d8147
+          EXPECTED
+          cd dist
+          cat > KURULUM.txt <<'GUIDE'
+          FluxWP ReUI pilotu
+          12 Aralık 2026
+
+          Bu beta sürümü WordPress test kopyasında deneyin. Arşivde beş ayrı eklenti ZIP'i var. Dış arşivi açtıktan sonra içindeki ZIP dosyalarını Eklentiler → Yeni Eklenti Ekle → Eklenti Yükle bölümünden tek tek kurun. İlk olarak mevcut dosya ve veritabanının yedeğini alın. Daha yeni bir sürümü eski bir sürümle değiştirmeden önce sürüm numaralarını kontrol edin.
+
+          Gereksinimler
+          WordPress 6.5 veya üzeri ve PHP 8.1 veya üzeri gerekir. Bağışlar için WooCommerce ve Flux Payment kurulu ve etkin olmalı. Bu iki eklenti dağıtıma dahil değildir. Çağrı Merkezi mevcut WhatsApp bağlantı ayarlarını kullanır. Örnek veriler ve hesaplar bu pakette yer almıyor.
+
+          Önerilen kurulum sırası
+          1. Flux GraphQL 0.9.0 ve Flux CRM 0.14.3. Performans paketinde aynı sürümler var. Bu sürümleri kurduysanız tekrar yüklemeniz gerekmez.
+          2. Flux Chat 1.91.0-beta.1 ve Flux Donate 2.69.0-beta.1.
+          3. Flux Admin 1.22.0-beta.1. Bu sürüm pilotun ortak React bileşenlerini ve menüsünü yükler.
+          4. Paneldeki açık sekmeleri yenileyin. Gerekirse yönetim paneli dosyalarının önbelleğini temizleyin.
+
+          Pilotu denemek için ayrıca Performans arşivini yüklemeniz gerekmez. İki paketi birlikte kullanıyorsanız önce performans güncellemesini, en son pilot sürümlerini kurun. Tam sayfa yüklemeden sohbet geçişi için Flux Admin uygulama menüsü ve Flux ekran gezgini açık olmalı. Klasik sayfalar, Görevler ve özel PHP formları normal şekilde açılır.
+
+          Kontrol listesi
+          • Bağışlar'da arama yapın, durum filtresi seçin, toplu seçim yapıp kaldırın.
+          • Bir satır açın. Yan panelden durumu ve yetkiniz varsa referans ile isim alanlarını inceleyin. Escape ile kapatınca odak listeye döner.
+          • Çağrı Merkezi'ne geçin. Bir sohbet seçin ve kişi adına tıklayın. Test verisiyle kişi ayrıntılarını kaydedip tekrar açın.
+          • Tarayıcıdaki Geri ve İleri düğmeleriyle menü genişliğini ve telefonda etkin sekmeyi kontrol edin. Masaüstünde Ctrl+B veya ⌘B sol menüyü daraltır.
+          • Test kopyasında gerçek kişilere mesaj göndermeyin. Ödeme ve dış servisleri test modunda tutun.
+
+          Geri dönüş
+          Önceki sürümler için aldığınız yedeği kullanın. Performans paketi Çağrı Merkezi'nin önceki sürümünü içermez. Yalnızca sayfa içi geçişleri kapatmak için flx_admin_screens_navigation WordPress filtresinden false döndürün.
+
+          SHA256SUMS dosyası eklenti ZIP'lerinin doğrulama özetlerini içerir. Ücretsiz ReUI 2.8.1 bileşenlerinin lisansları beta paketlerinin assets/flux/ReUI-LICENSE.txt dosyalarında bulunur.
+          GUIDE
+          sha256sum flx-*.zip > SHA256SUMS
+          zip -0qX FluxWP-ReUI-Pilot.zip flx-*.zip SHA256SUMS KURULUM.txt
+          unzip -tq FluxWP-ReUI-Pilot.zip
+          sha256sum FluxWP-ReUI-Pilot.zip KURULUM.txt >> SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Attach archives only to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/FluxWP/FluxWP/releases/479489609 | jq -e --arg tag "$TAG" --arg sha "$PILOT" '.draft and .prerelease and .tag_name == $tag and .target_commitish == $sha and (.assets | length == 0)'
+          gh release upload "$TAG" --repo FluxWP/FluxWP dist/FluxWP-ReUI-Pilot.zip dist/flx-*.zip dist/KURULUM.txt dist/SHA256SUMS
