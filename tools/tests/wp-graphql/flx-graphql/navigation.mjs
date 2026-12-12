@@ -268,14 +268,21 @@ async function crmTable(page) {
   assert.equal(await view.locator('.flx-data__tool-label').isVisible(), false);
   const search = tools.locator('input[type=search]');
   assert(await search.evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart) >= 34));
-  // WP's legacy focus reset must neither erase Nova's ring nor add a second outline.
-  await search.focus();
-  await page.waitForFunction(() => {
-    const field = document.querySelector('.flx-filters__search input:focus-visible');
-    if (!field) return false;
+  // Check the very first style change. Waiting for the transition to finish
+  // would miss a dark outline flashing from currentColor to transparent.
+  const focus = await search.evaluate(async field => {
+    const initial = getComputedStyle(field).outlineColor;
+    field.focus();
+    const first = getComputedStyle(field).outlineColor;
+    // WordPress animates the shadow itself, so check its size after it settles.
+    await Promise.all(field.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
     const style = getComputedStyle(field);
-    return style.boxShadow.includes('0px 0px 0px 3px') && style.outlineColor === 'rgba(0, 0, 0, 0)';
+    return { initial, first, settled: style.outlineColor, shadow: style.boxShadow };
   });
+  assert.equal(focus.initial, 'rgba(0, 0, 0, 0)');
+  assert.equal(focus.first, focus.initial);
+  assert.equal(focus.settled, focus.initial);
+  assert(focus.shadow.includes('0px 0px 0px 3px'), 'WP must preserve the Nova focus ring');
   await toggle.tap();
   await panel.waitFor();
   assert.deepEqual(await position(view), initial);

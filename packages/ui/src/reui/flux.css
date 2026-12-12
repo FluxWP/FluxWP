@@ -24,6 +24,9 @@
 .flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-select-trigger,.cn-button) {
   font-family: var(--flux-font-family, inherit); box-sizing: border-box; box-shadow: none;
   margin: 0; border-style: solid; line-height: 1.35;
+  /* Nova transitions outline-color. Start transparent so the forced-colors
+     outline never fades from the text color on the first frame of focus. */
+  outline-color: transparent;
 }
 .flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-select-trigger) {
   background-color: var(--flux-surface, #fff); color: var(--flux-text, #18181b);
