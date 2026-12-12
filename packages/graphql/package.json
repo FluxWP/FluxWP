@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react.ts",
+    "./screen": "./src/screen.ts",
     "./operations": "./src/generated/operations.ts",
     "./types": "./src/generated/types.ts",
     "./flx-tasks": "./src/adapters/flx-tasks.ts",

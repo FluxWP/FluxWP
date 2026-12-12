@@ -3,6 +3,17 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_menu', 'flxa_settings_menu' );
+// Share our React build only with the matching first-party packages recorded by embed-sync.
+add_filter(
+	'flx_admin_screen_shared_bundle',
+	static function () {
+		return array(
+			'dir'     => FLXA_DIR . 'assets/flux/',
+			'url'     => FLXA_URL . 'assets/flux/',
+			'version' => FLXA_VERSION,
+		);
+	}
+);
 add_action( 'load-settings_page_flx-admin', 'flxa_system_tab_redirect' );
 
 /** Flux Speed kuruluysa Sistem kontrolü orada (Performans › Sistem Kontrolü); buradaki sekme gizlenir, eski adres oraya gider. */

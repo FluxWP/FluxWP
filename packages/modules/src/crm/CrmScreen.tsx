@@ -128,7 +128,12 @@ function Crm() {
         notice={box}
         tabs={tabs.map(([id, label]) => ({ id, label }))}
         tab={active}
-        onTab={(k) => go(k)}
+        onTab={(k) => {
+          // A CRM screen opened from another package may lack the WordPress media picker.
+          if (k === 'events' && host.mode === 'wp' && host.adminUrl && !(window as { wp?: { media?: unknown } }).wp?.media) {
+            host.openUrl(host.adminUrl + 'admin.php?page=flx-crm-events');
+          } else go(k);
+        }}
       >
         {body}
       </Screen>

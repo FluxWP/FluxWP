@@ -2,6 +2,7 @@
 // goes through the Flux Admin GraphQL operations (plugins/flx-admin/graphql/operations).
 // It is the only admin page (no classic page): General, Appearance, Menu and bottom bar, Permissions,
 // Dashboard, App (PWA) and the System check link.
+import { guardNavigation } from '../leaveGuard';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -83,9 +84,7 @@ function Admin() {
   }, [t]);
   useEffect(() => {
     if (!anyDirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    return guardNavigation();
   }, [anyDirty]);
 
   const setTab = (next: Tab) => {

@@ -307,18 +307,36 @@ final class FLXB_Donations {
 	}
 
 	public static function query( array $a ) {
+		return self::page( $a ) + array( 'sum' => self::received_sum( $a ) );
+	}
+
+	/** The list and its received total use exactly the same filters, including donor searches. */
+	private static function query_from( array $a, &$prm ) {
+		$t = flxb_table( 'donations' );
+		$d = flxb_table( 'donors' );
+		$w = self::where( $a, $prm );
+		return "FROM {$t} x LEFT JOIN {$d} d ON d.id = x.donor_id WHERE {$w}";
+	}
+
+	/** Sum all matching lines, including every line of a grouped WooCommerce order. */
+	public static function received_sum( array $a ): float {
+		global $wpdb;
+		$prm  = array();
+		$from = self::query_from( $a, $prm );
+		$sql  = "SELECT COALESCE(SUM(CASE WHEN x.status IN ('completed','partially_refunded') THEN x.amount ELSE 0 END),0) {$from}";
+		return (float) $wpdb->get_var( $prm ? $wpdb->prepare( $sql, $prm ) : $sql ); // phpcs:ignore WordPress.DB.PreparedSQL
+	}
+
+	/** Page rows and their count. GraphQL requests the received total in a separate field. */
+	public static function page( array $a ) {
 		global $wpdb;
 		$a     = wp_parse_args( $a, array( 'per_page' => 25, 'page' => 1, 'orderby' => 'created_at', 'order' => 'DESC' ) );
-		$t     = flxb_table( 'donations' );
-		$d     = flxb_table( 'donors' );
 		$prm   = array();
-		$w     = self::where( $a, $prm );
-		$from  = "FROM {$t} x LEFT JOIN {$d} d ON d.id = x.donor_id WHERE {$w}";
-		$total = (int) ( $prm ? $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) {$from}", $prm ) ) : $wpdb->get_var( "SELECT COUNT(*) {$from}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL
-		$sum   = $prm ? $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(CASE WHEN x.status IN ('completed','partially_refunded') THEN x.amount ELSE 0 END),0) {$from}", $prm ) ) : $wpdb->get_var( "SELECT COALESCE(SUM(CASE WHEN x.status IN ('completed','partially_refunded') THEN x.amount ELSE 0 END),0) {$from}" ); // phpcs:ignore WordPress.DB.PreparedSQL
+		$from  = self::query_from( $a, $prm );
 		if ( ! empty( $a['group'] ) ) {
-			return self::query_grouped( $a, $from, $prm, (float) $sum );
+			return self::query_grouped( $a, $from, $prm );
 		}
+		$total = (int) ( $prm ? $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) {$from}", $prm ) ) : $wpdb->get_var( "SELECT COUNT(*) {$from}" ) ); // phpcs:ignore WordPress.DB.PreparedSQL
 		$cols  = array( 'created_at', 'amount' );
 		$ob    = in_array( $a['orderby'], $cols, true ) ? 'x.' . $a['orderby'] : 'x.created_at';
 		$order = 'ASC' === strtoupper( (string) $a['order'] ) ? 'ASC' : 'DESC';
@@ -326,7 +344,7 @@ final class FLXB_Donations {
 		$limit = (int) $a['per_page'] > 0 ? $wpdb->prepare( ' LIMIT %d OFFSET %d', (int) $a['per_page'], isset( $a['offset'] ) ? max( 0, (int) $a['offset'] ) : ( max( 1, (int) $a['page'] ) - 1 ) * (int) $a['per_page'] ) : '';
 		$sql   = "SELECT x.*, d.name AS donor_name, d.email AS donor_email, d.phone AS donor_phone {$from} ORDER BY {$open}{$ob} {$order}, x.id DESC" . $limit;
 		$items = $prm ? $wpdb->get_results( $wpdb->prepare( $sql, $prm ), ARRAY_A ) : $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL
-		return array( 'items' => (array) $items, 'total' => $total, 'sum' => (float) $sum );
+		return array( 'items' => (array) $items, 'total' => $total );
 	}
 
 	/**
@@ -339,7 +357,7 @@ final class FLXB_Donations {
 	 * One row per order (other donations stay one row each): the first line's row with the order's
 	 * amount (group_amount), line count (group_lines) and statuses (group_statuses).
 	 */
-	private static function query_grouped( array $a, $from, array $prm, $sum ) {
+	private static function query_grouped( array $a, $from, array $prm ) {
 		global $wpdb;
 		$g     = self::GROUP_KEY;
 		$t     = flxb_table( 'donations' );
@@ -372,7 +390,7 @@ final class FLXB_Donations {
 				$items[]             = $r;
 			}
 		}
-		return array( 'items' => $items, 'total' => $total, 'sum' => $sum );
+		return array( 'items' => $items, 'total' => $total );
 	}
 
 	/** The other lines of the same WooCommerce order (with the donation itself), oldest first. */

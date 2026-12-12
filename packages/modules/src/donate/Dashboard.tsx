@@ -7,7 +7,7 @@ import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateDashboard } from '@fluxwp/graphql/operations';
 import type { FlxDonateDashboardQuery, FlxDonationRange } from '@fluxwp/graphql/types';
 import { DatePicker, Loading, Screen } from '@fluxwp/ui';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
 

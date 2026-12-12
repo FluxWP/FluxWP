@@ -16,4 +16,13 @@ describe('page-wide store', () => {
     flxStoreMarkStale();
     expect(flxStoreGet('k:{}')?.at).toBe(0);
   });
+
+  it('advances the navigator generation on each write, including overlapping writes', () => {
+    const page = globalThis as { __flxGqlGeneration?: number };
+    const before = page.__flxGqlGeneration ?? 0;
+    flxStoreMarkStale();
+    expect(page.__flxGqlGeneration).toBe(before + 1);
+    flxStoreMarkStale();
+    expect(page.__flxGqlGeneration).toBe(before + 2);
+  });
 });

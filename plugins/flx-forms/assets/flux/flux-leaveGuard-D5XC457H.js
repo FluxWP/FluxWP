@@ -1,0 +1,1 @@
+function e(e=()=>!0){let t=t=>{e()&&(t.preventDefault(),t.type===`beforeunload`&&(t.returnValue=``))};return window.addEventListener(`beforeunload`,t),window.addEventListener(`flx-screens:before`,t),()=>{window.removeEventListener(`beforeunload`,t),window.removeEventListener(`flx-screens:before`,t)}}export{e as t};

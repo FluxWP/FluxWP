@@ -1,0 +1,199 @@
+// Test against a local site from tools/tests/wp-graphql/site.sh with Flux Admin, CRM, SEO,
+// Analytics, Speed and Tasks enabled and the standard administrator menu.
+// node tools/tests/wp-graphql/flx-graphql/navigation.mjs http://127.0.0.1:8890
+// WP_ADMIN_USER and WP_ADMIN_PASSWORD override the fixture account. PW_CHROMIUM selects Chromium.
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const site = new URL(process.argv[2] ?? 'http://127.0.0.1:8890');
+assert(['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname), 'Use the local WordPress test site');
+const executablePath = process.env.PW_CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+const browser = await chromium.launch({ executablePath });
+const exceptions = [];
+
+const menu = (page, slug) => page.locator(`#adminmenu a[href="admin.php?page=${slug}"]`).first();
+const operations = (req) => (req.headers()['x-flux-graphql-operation'] || '').split(',');
+const contacts = (req) => operations(req).includes('FlxCrmContacts');
+
+async function openSeo(page) {
+  page.on('pageerror', (error) => exceptions.push(error.message));
+  await page.goto(`${site.origin}/wp-admin/admin.php?page=flxseo`, { waitUntil: 'domcontentloaded' });
+  await page.locator('.flxseo-app').first().waitFor();
+  await page.evaluate(() => {
+    window.testMenu = document.querySelector('#adminmenu');
+    window.testBar = document.querySelector('#wpadminbar');
+    window.testScreen = window.FlxScreensConfig.current;
+    document.addEventListener('flx-screens:navigate', (event) => { window.testScreen = event.detail.page; });
+  });
+}
+
+async function expectScreen(page, slug) {
+  await page.waitForFunction((slug) => window.testScreen === slug, slug);
+  await page.locator('.flx-screen:not(.is-incoming)').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('page'), slug);
+  assert(await page.evaluate(() => window.testMenu?.isConnected && window.testBar?.isConnected), 'WordPress chrome was replaced');
+}
+
+// Hold the real data request until the test has checked what the user sees while it is pending.
+async function withPendingContacts(page, check) {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const pattern = /[/?]graphql\b/;
+  const hold = async (route) => {
+    if (contacts(route.request())) await gate;
+    await route.continue();
+  };
+  await page.route(pattern, hold);
+  try {
+    await Promise.all([
+      page.waitForRequest(contacts),
+      menu(page, 'flx-crm-contacts').evaluate((link) => link.click()),
+    ]);
+    await check();
+  } finally {
+    release();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+  await page.waitForLoadState('networkidle');
+}
+
+async function desktop(page) {
+  await openSeo(page);
+  await withPendingContacts(page, async () => {
+    await page.goBack();
+    await page.waitForURL('**/admin.php?page=flxseo');
+  });
+  await expectScreen(page, 'flxseo');
+  assert.equal(await page.locator('.flx-screen.is-incoming, .flx-screens-bar.is-on').count(), 0);
+  await page.goForward();
+  await expectScreen(page, 'flx-crm-contacts');
+  await page.locator('.flxcrm-chips').waitFor();
+  await page.goBack();
+  await expectScreen(page, 'flxseo');
+
+  // After 31 seconds the cached list should paint while a single refresh is blocked.
+  await page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 31_000;
+  });
+  const reads = [];
+  page.on('request', (request) => { if (contacts(request)) reads.push(request.method()); });
+  await withPendingContacts(page, async () => {
+    await expectScreen(page, 'flx-crm-contacts');
+    await page.locator('.flxcrm-chips').waitFor();
+  });
+  assert.equal(reads.length, 1, `Contacts read ${reads.join(' + ')}`);
+
+  await page.keyboard.press('Control+k');
+  const search = page.locator('.flxa-pal input');
+  await search.fill('SEO');
+  await search.press('Enter');
+  await expectScreen(page, 'flxseo');
+  assert(await search.isHidden());
+
+  const before = await page.evaluate(() => location.href);
+  assert(await page.evaluate(() => [
+    'admin.php?page=flx-tasks', 'admin.php?page=flx-crm-contacts&id=1',
+    'admin.php?page=flx-crm&action=edit', 'admin.php?page=flx-crm&_wpnonce=test', 'index.php',
+  ].every((href) => !window.FlxScreens.go(href))));
+  assert.equal(await page.evaluate(() => {
+    window.addEventListener('flx-screens:before', (event) => event.preventDefault(), { once: true });
+    return window.FlxScreens.go('admin.php?page=flx-crm-contacts');
+  }), false, 'A screen with unsaved edits can veto the in-place transition');
+  assert.equal(page.url(), before);
+
+  // popstate runs after the address has changed. Cancel must bring us back to the editor entry,
+  // even when a screen has used replaceState to store its filters without keeping history.state.
+  await page.evaluate(() => {
+    history.replaceState(null, '', location.href + '#editor');
+    window.addEventListener('flx-screens:before', (event) => event.preventDefault(), { once: true });
+    window.pops = 0;
+    window.addEventListener('popstate', () => { window.pops++; });
+  });
+  const dialog = page.waitForEvent('dialog').then(async (d) => {
+    const type = d.type();
+    await d.dismiss();
+    return type;
+  });
+  await page.evaluate(() => history.back());
+  assert.equal(await dialog, 'confirm');
+  await page.waitForFunction(() => window.pops >= 2);
+  assert.equal(page.url(), before + '#editor');
+  await expectScreen(page, 'flxseo');
+  await page.goBack();
+  await expectScreen(page, 'flx-crm-contacts');
+  await page.goForward();
+  await expectScreen(page, 'flxseo');
+}
+
+async function sharedAssets(page) {
+  const urls = [];
+  page.on('request', (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.includes('/assets/flux/')) urls.push(path);
+  });
+  await openSeo(page);
+  const reads = [];
+  page.on('request', (request) => { if (contacts(request)) reads.push(request.method()); });
+  await Promise.all([
+    page.waitForRequest(contacts),
+    menu(page, 'flx-crm-contacts').dispatchEvent('pointerover'),
+  ]);
+  for (const slug of ['flx-crm-contacts', 'flx-analytics', 'flx-speed', 'flxseo']) {
+    await menu(page, slug).evaluate((link) => link.click());
+    await expectScreen(page, slug);
+  }
+  assert.equal(reads.length, 1, 'A menu click must reuse the hover request');
+  for (const file of ['flux-modules.js', 'flux-modules.css']) {
+    assert.equal(urls.filter((url) => url.endsWith('/' + file)).length, 1, `Only one ${file} should load`);
+  }
+  assert.deepEqual(urls.filter((url) => !url.includes('/flx-admin/assets/flux/')), []);
+}
+
+async function mobile(page) {
+  await openSeo(page);
+  for (const slug of ['flx-analytics', 'flxseo', 'flx-tasks']) {
+    await page.locator('[data-flxa-drawer]').first().tap();
+    await menu(page, slug).tap();
+    if (slug === 'flx-tasks') {
+      await page.waitForURL('**/admin.php?page=flx-tasks');
+      assert(await page.evaluate(() => !window.testMenu), 'Tasks needs a new document');
+    } else {
+      await expectScreen(page, slug);
+      assert(await page.evaluate(() => !document.documentElement.classList.contains('flxa-drawer-on')));
+      if (slug === 'flx-analytics') {
+        // The graph can be below the fold on a phone. Scrolling to its reserved space must draw it.
+        // The placeholder is replaced as soon as the graph loads, so scroll it in the same DOM task.
+        await page.locator('.flx-screen .flx-chart').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await page.waitForFunction(() => Array.from(document.querySelectorAll('.flx-screen canvas'))
+          .some((canvas) => canvas.width > 0 && canvas.height > 0));
+      }
+    }
+  }
+}
+
+try {
+  const login = await browser.newPage();
+  await login.goto(`${site.origin}/wp-login.php`);
+  await login.fill('#user_login', process.env.WP_ADMIN_USER ?? 'admin');
+  await login.fill('#user_pass', process.env.WP_ADMIN_PASSWORD ?? 'admin');
+  await Promise.all([
+    login.waitForURL('**/wp-admin/**', { waitUntil: 'domcontentloaded' }),
+    login.press('#user_pass', 'Enter'),
+  ]);
+  const storageState = await login.context().storageState();
+  await login.close();
+  for (const check of [desktop, sharedAssets, mobile]) {
+    const touch = check === mobile;
+    const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+    const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
+    page.setDefaultTimeout(12_000);
+    await check(page);
+    await page.close();
+    console.log(check.name, 'passed');
+  }
+  assert.deepEqual(exceptions, []);
+} finally {
+  await browser.close();
+}

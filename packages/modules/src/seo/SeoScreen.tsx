@@ -5,7 +5,7 @@
 // with one-click fixes, report history) and Settings (PageSpeed key, agents, security headers, schedule, guide).
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';

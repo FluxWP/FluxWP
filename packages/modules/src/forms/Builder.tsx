@@ -2,6 +2,7 @@
 // editor, so the form looks the same in both). wp-admin's Emsfb_create page loads the editor
 // (plugins/flx-forms/includes/flx/blocks/src/builder.js → window.flxfBuilder); this screen reads and saves the form
 // over flxFormsBuilderForm / flxFormsBuilderSave and starts a new form blank or from a template.
+import { guardNavigation } from '../leaveGuard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FlxFormsBuilderTemplatesQuery } from '@fluxwp/graphql/types';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
@@ -131,13 +132,7 @@ function Editor({ start }: { start: Start }) {
   // Unsaved changes: the browser asks before leaving.
   useEffect(() => {
     if (!dirty) return;
-    const on = (e: BeforeUnloadEvent) => {
-      if (leaving.current) return;
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', on);
-    return () => window.removeEventListener('beforeunload', on);
+    return guardNavigation(() => !leaving.current);
   }, [dirty]);
 
   const submit = useCallback(

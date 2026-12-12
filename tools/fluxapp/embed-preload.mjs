@@ -5,6 +5,7 @@
 //   node tools/fluxapp/embed-preload.mjs <apps/wp-embed/dist> <assets/flux/chunks.json>
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const [dist, out] = process.argv.slice(2);
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -38,5 +39,23 @@ for (const folder of fs.readdirSync(src).sort()) {
 const cfg = JSON.parse(fs.readFileSync(out, 'utf8'));
 cfg.main = byFile.get(entryKey).file;
 cfg.preload = { entry: [...entry].filter((f) => f.endsWith('.js')), screens };
+// Flux Admin already ships all first-party screens. Pin the sibling builds that can use
+// this snapshot. Independently upgraded plugins keep their own build until the next sync.
+if (path.resolve(out) === path.join(root, 'plugins/flx-admin/assets/flux/chunks.json')) {
+  const peers = {};
+  for (const base of ['plugins', 'themes']) {
+    for (const slug of fs.readdirSync(path.join(root, base)).sort()) {
+      if (slug === 'flx-admin' || !(base === 'plugins' ? slug.startsWith('flx-') : slug === 'fluxwp')) continue;
+      const dir = path.join(root, base, slug, 'assets/flux');
+      if (!fs.existsSync(path.join(dir, 'flux-modules.js'))) continue;
+      const file = path.join(dir, 'chunks.json');
+      const header = path.join(root, base, slug, base === 'themes' ? 'style.css' : slug + '.php');
+      if (!fs.existsSync(file) || !fs.existsSync(header)) continue;
+      const version = fs.readFileSync(header, 'utf8').match(/^[ \t*]*Version:[ \t]*([^\s]+)/mi)?.[1];
+      if (version) peers[slug] = { version, digest: createHash('sha256').update(fs.readFileSync(file)).digest('hex') };
+    }
+  }
+  cfg.peers = peers;
+}
 fs.writeFileSync(out, JSON.stringify(cfg, null, 2) + '\n');
 console.log(`preload: ${cfg.preload.entry.length} entry chunks, ${Object.keys(screens).length} screens`);

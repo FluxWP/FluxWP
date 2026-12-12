@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.0
+
+- Mobil menü ve komut paleti desteklenen ekranlara sayfayı yenilemeden geçiyor. Uyumlu Flux eklentileri React ve stil dosyalarını bir kez yüklüyor. İlk açılışta tarayıcı ekran dosyalarını daha erken isteyebiliyor.
+- Flux komut paleti açıkken desteklenen panel ekranlarında WordPress 6.9 ve sonrasının ikinci Ctrl+K paleti otomatik yüklenmiyor. WordPress paletine ihtiyaç duyan siteler `flxa_use_core_command_palette` filtresinden `true` döndürebilir.
+
 ## 1.20.12
 - **Yöneticinin rolü Kullanıcılar'dan değişir** (Ahmet): kullanıcı penceresinde yöneticinin Rol alanı artık kilitli değil; başka bir rol seçilince yönetici erişimi kalkar (pencerede uyarı çıkar). Toplu rol değişikliği de yöneticiyi atlamaz. Korumalar: kendi rolünüzü değiştiremezsiniz, son aktif yöneticinin rolü düşürülemez ("önce başka birini yönetici yapın"), yönetici erişimi başka yerden geliyorsa (süper yönetici) değişiklik yapılmaz.
 

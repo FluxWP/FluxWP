@@ -111,6 +111,11 @@ function Mail() {
         if (v) params.set(k, v);
       });
       const qs = params.toString();
+      // The editor scripts are enqueued on the templates page. Other Mail tabs can open without them.
+      if (page === 'templates' && host.mode === 'wp' && host.adminUrl && !(window as { wp?: { editor?: { initialize?: unknown } } }).wp?.editor?.initialize) {
+        host.openUrl(host.adminUrl + 'admin.php?page=flxi' + (qs ? '&' + qs : ''));
+        return;
+      }
       window.location.hash = '/' + page + (qs ? '?' + qs : '');
       setRoute({
         page,

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { FlxgAiAction, FlxgDashboard, FlxgSettings, FlxgSystemCheck } from '@fluxwp/core';
 import { openSanitizedLink, sanitizeHtml } from '@fluxwp/ui';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { cmpStr, store } from './engine';
 import { flxgLocale, tt } from './i18n';

@@ -186,12 +186,23 @@
 	/* ───────── Mobil: menü öğesinin adına dokununca sayfaya git ─────────
 	   WordPress telefonda alt menüsü olan öğede ilk dokunuşu yutup alt menüyü açar; alt menüyü burada yalnız
 	   sağdaki ok (.flxa-subtoggle) açar, öğenin kendisi doğrudan sayfaya gider. */
+	d.addEventListener('flx-screens:navigate', function () {
+		if (drawerOpen() && window.innerWidth <= 782) setDrawer(false);
+	});
 	var amenu = d.getElementById('adminmenu');
 	if (amenu) {
 		amenu.addEventListener('click', function (e) {
 			if (window.innerWidth > 782 || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
 			var a = e.target.closest && e.target.closest('li.wp-has-submenu > a.menu-top');
 			if (!a || !a.href) return;
+			// WordPress'in mobil alt menü işleyicisini atlayınca olay document'taki gezgine de ulaşmıyor.
+			if (!e.altKey && (!a.target || a.target === '_self') && !a.hasAttribute('download') &&
+				window.FlxScreens && typeof window.FlxScreens.go === 'function' && window.FlxScreens.go(a.href)) {
+				e.preventDefault();
+				e.stopPropagation();
+				setDrawer(false);
+				return;
+			}
 			e.stopPropagation(); // WordPress'in "önce alt menüyü aç" işleyicisi çalışmasın
 			if (window.FLXA_PROGRESS) window.FLXA_PROGRESS.start();
 		}, true);
@@ -335,7 +346,7 @@
 		if (!it) return;
 		closePal();
 		if (it.run) it.run();
-		else if (it.url) location.href = it.url;
+		else if (it.url && !(window.FlxScreens && window.FlxScreens.go(it.url))) location.href = it.url;
 	}
 	function searchContent() {
 		var q = palInput.value.trim();

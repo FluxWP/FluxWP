@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.35.3
+
+- Menüden açılan sekmenin verisi ve kullanıcı yetkileri birlikte hazırlanır. Kayıtlar ekranı varsayılan 20 kaydı ikinci bir sorgu yapmadan gösterir.
+- Gönder, Kuyruk ve Kara liste sayfaları PHP formlarını doğrudan açar. İletişim sekmelerinde WordPress medya kütüphanesi yalnızca Gönder ekranında yüklenir. Menüden şablonlara geçerken WordPress düzenleyicisi eksikse sayfa yeniden yüklenir.
+
 ## 1.35.2
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.

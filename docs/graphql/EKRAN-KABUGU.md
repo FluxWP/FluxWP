@@ -1,8 +1,38 @@
-# Ekran kabuğu (Flux GraphQL 0.5.0)
+# WordPress yönetim panelinde ekran geçişleri
 
-wp-admin'deki her Flux React ekranı tek bir kabuktan açılır: `plugins/flx-graphql/includes/screens.php` +
-`assets/js/screens.js`. Amaç: sol menüden başka bir Flux ekranına geçerken sayfa yenilenmez, ortak sorgular
-tekrar gitmez, ilk açılışta veri PHP'den gelir (spinner yok). Klasik PHP sayfası hissi.
+Flux GraphQL 0.9.0 ve Flux Admin 1.21.0 ile kayıtlı satır içi React ekranları arasında geçerken
+WordPress'in üst çubuğu ve menüsü yerinde kalır. İlk bağlantı doğrudan açıldığında PHP ilk sorguların
+sonuçlarını HTML'e ekler. Arayüzü tarayıcıda React çizer. Aynı belge içinde sonraki ekranı
+`plugins/flx-graphql/assets/js/screens.js` hazırlar. Mobil menü ve Ctrl+K da aynı yolu kullanır.
+
+## Ortak dosyalar ve bağımsız güncellemeler
+
+Flux Admin, dağıttığı modüllerin giriş dosyasını, React'i ve ortak CSS'i uyumlu paketlerle paylaşır.
+Her eklentinin kendi dosyaları dağıtımda kalır. `flx_admin_screen_assets()` hem doğrudan açılışta hem de
+menü bağlantıları hazırlanırken aynı seçimi yapar. Eklenti sürümü ve kendi `chunks.json` dosyasının
+SHA-256 özeti, Admin'in `chunks.json` içindeki `peers` kaydıyla eşleşmelidir. Sürüm değişmişse, ekran
+ortak pakette yoksa veya gereken bir dosya eksikse eklenti kendi dosyalarını kullanır.
+`@fluxwp/plugin-kit` ekranları kendi kayıtlarını Flux GraphQL üzerinden yüklemeye devam eder.
+
+Birden çok eklentiyi birlikte hazırlarken önce diğer eklentileri, en son Flux Admin'i derleyin.
+Örneğin CRM ve Admin birlikte güncellenirken aşağıdaki sıra aynı derlemeyi iki kez kullanır.
+
+```sh
+bash tools/fluxapp/embed-sync.sh flx-crm
+bash tools/fluxapp/embed-sync.sh flx-admin --no-build
+node tools/fluxapp/verify-bundle.mjs --strict plugins/flx-crm/assets/flux plugins/flx-admin/assets/flux
+```
+
+Tek başına güncellenen eklenti bir sonraki uyumlu Admin paketine kadar kendi kodunu sunar.
+Ortak dosyaları devre dışı bırakmak için `flx_admin_screen_shared_bundle` filtresinden geç bir
+öncelikte boş dizi döndürün. Tüm geçişlerin tam sayfa açılması için
+`flx_admin_screens_navigation` filtresinden `false` döndürün.
+
+Flux Admin'in komut paleti etkinken desteklenen ekranlarda Ctrl+K kısayolunu Flux Admin yönetir.
+WordPress 6.9 ve sonrasında ikinci bir paletle birlikte blok düzenleyici kodunun otomatik
+yüklenmesi önlenir. Başka bir eklenti bu betikleri doğrudan isteyebilir. WordPress paletine
+özel komutları kullanan siteler `flxa_use_core_command_palette` filtresinden `true` döndürebilir.
+Filtrenin ikinci parametresi etkin ekranın kısa adıdır.
 
 ## Nasıl çalışır
 
@@ -14,20 +44,24 @@ tekrar gitmez, ilk açılışta veri PHP'den gelir (spinner yok). Klasik PHP say
    sayfayı yenilemez. `screens.js`:
    - hedef paketin bundle'ını bir kez `import()` eder (aynı commit'ten çıkan bundle'lar tek runtime paylaşır,
      id = entry + chunks.json md5),
-   - hover / focus / touch anında ilk sorguları tek batch POST ile önceden çeker,
+   - menü öğesi 60 ms boyunca işaretlendiğinde, odaklandığında veya dokunulduğunda eksik veriyi
+     ve kod parçalarını birlikte ister. Veri tasarrufu açıkken tıklamayı bekler,
    - yeni ekranı gizli kapta mount eder, boyanınca değiştirir, eskisini unmount eder,
    - adres (pushState), başlık, body class, menü vurgusu ve CSS'i günceller; geri / ileri çalışır,
    - `flx-screens:navigate` olayını yayar (`detail.route`). Flux Admin sayfa başlığı bununla güncellenir.
 3. **Ortak sonuç deposu.** `globalThis.__flxGqlStore` (`packages/graphql/src/store.ts`): anahtar
    `<persisted id>:<değişkenler, anahtarlar sıralı JSON; boş = {}>` (PHP: `flx_admin_screen_stable_vars()`).
    Her başarılı sorgu yazar; iki pakette iki React Query kopyası olsa da sonuç paylaşılır.
-   Mutation sonrası depo "stale" işaretlenir (gösterilir, ilk kullanımda yenilenir).
+   Yazma işlemi sonrasında depodaki sonuçlar eski olarak işaretlenir. Kayıt öncesi başlayan bir
+   ön yüklemenin yanıtı depoya geri yazılmaz. Ekrana dönüşte eldeki veri hemen gösterilir.
+   React Query güncellik süresi dolmuş kayıtları arka planda yeniler. Depo yalnızca bu WordPress
+   belgesinde yaşar ve en fazla 300 sonuç tutar.
 4. **Öğrenen preload (0.5.0).** Ekran mount olunca ilk 2,5 sn'de (ya da sayfadan önce çıkılırsa o ana
-   kadar) gönderdiği sorgular kaydedilir (`flxStoreRecord`). PHP'nin bastığından farklıysa
+   kadar) kullandığı sorgular her React kökü için ayrı kaydedilir (`flxStoreRecord`). PHP'nin bastığından farklıysa
    `admin-ajax.php?action=flx_screen_learn` (wp_rest nonce) ile gider; kullanıcı meta
    `flx_gql_screen_queries` içinde `<modül>|<başlangıç sayfası>` anahtarıyla saklanır (ekran başına 10,
-   en çok 60 ekran). Sonraki açılışta açık `preload` listesine eklenip PHP'de çalışır. Toplam preload
-   süresi 0,8 sn ile sınırlı; aşan sorgular tarayıcıda çalışır.
+   en çok 60 ekran). Sonraki açılışta açık `preload` listesine eklenip PHP'de çalışır. İlk sorgu
+   sonrasında diğer sorguları başlatmak için varsayılan süre 0,8 saniyedir.
 5. **Parça önyükleme (0.5.0).** `embed-sync.sh` Vite manifest'inden `chunks.json` `preload`
    alanını yazar (`entry`: girişin statik parçaları, `screens.<modül>`: ekranın parçaları;
    `tools/fluxapp/embed-preload.mjs`). Kabuk bunları `<link rel="modulepreload">` olarak `<head>`'e basar:
@@ -56,6 +90,10 @@ tekrar gitmez, ilk açılışta veri PHP'den gelir (spinner yok). Klasik PHP say
   girmez, her zaman sayfa olarak açılır. Diğer ekranlardan ona link normal yüklemedir.
 - Ekranın ihtiyaç duyduğu klasik script'ler `scripts`, sayfada olması gereken global'ler `needs`
   (noktalı yol olabilir: `wp.media`; sayfada yoksa link normal yüklenir). Sayfaya özel enqueue `enqueue`.
+- PHP'nin oluşturduğu bir öğe gerekiyorsa `needs_element` alanına öğenin kimliğini `#` olmadan yazın.
+  Sayfaya özel form ve betikler için `flx_admin_screen_route` filtresinde `pageLoad` seçilebilir.
+- Kaydedilmemiş düzenlemeleri korumak için `guardNavigation` kullanın. Bu yardımcı hem tarayıcının
+  `beforeunload` olayını hem de sayfa içi geçişteki `flx-screens:before` olayını dinler.
 - `wrap_class`: satır içi ekranın `.wrap`'ine eklenen sınıf (paketin eski CSS seçicileri için).
 - `options` içindeki `startPage` boş değilse sayfa argümanından gelen başlangıcı ezer (ör. detay sayfası).
 - Menü adresinin kendi argümanları (edit.php?post_type=…&page=…) route'ta `args` olarak gelir; gezgin
@@ -84,9 +122,41 @@ bulunamıyor, metinler İngilizce kalıyordu. `locale` filtresi eklenmez (seçen
 
 ## Test
 
+Yerel test sitesinde Admin, CRM, SEO, Analytics, Speed ve Tasks etkinken
+`node tools/tests/wp-graphql/flx-graphql/navigation.mjs http://127.0.0.1:8890` komutunu çalıştırın.
+Giriş için `WP_ADMIN_USER` ve `WP_ADMIN_PASSWORD` ortam değişkenleri kullanılabilir. Playwright
+mobil menüyü, geri ve ileri geçişlerini, kaydedilmemiş değişiklik uyarısını, ortak dosyaları, Ctrl+K'yı
+ve geciken sorgularda görünen içeriği denetler.
+
 `tools/tests/wp-graphql/flx-graphql/contract-test.php`: preload anahtarı TS ile aynı, kayıt, bundle id,
 render çıktısı, route listesi, navigation filtresi, parça listesi, öğrenilen sorgular (kullanıcı başına,
 doğrulama, birleşme), `learn` seçenekleri, `wrap_class`.
+
+## Panel geçişleri için yerel ölçüm (Flux GraphQL 0.9.0)
+
+WordPress 7.1.5 üzerinde Chromium ile her akış beş yeni tarayıcı oturumunda çalıştırıldı.
+Tablo menü tıklamasından yeni ekranın içeriğinin görünmesine kadar geçen sürenin ortancasını gösterir.
+İlk açılış satırlarında ölçüm doğrudan sayfa isteğiyle başlar.
+Tıklamadan önce fareyi bağlantı üzerinde bekletmedik. Mobil görünüm 390 × 830 piksel ve ek ağ
+gecikmesi yoktu. Masaüstü 1480 × 900 pikseldi ve 60 ms ağ gecikmesi eklendi.
+Önceki süreler `4b749579` sürümüne aittir. Grafiklerin tamamlanması ayrıca kontrol edildi.
+
+| Görünüm | Geçiş | Önce | Sonra |
+|---|---|---:|---:|
+| Mobil | SEO ilk açılış | 1299 ms | 948 ms |
+| Mobil | SEO → İstatistikler | 989 ms | 383 ms |
+| Mobil | İstatistikler → SEO | 747 ms | 78 ms |
+| Mobil | İstatistikler'e dönüş | 906 ms | 94 ms |
+| Masaüstü | SEO ilk açılış | 1801 ms | 967 ms |
+| Masaüstü | SEO → CRM özeti | 623 ms | 233 ms |
+| Masaüstü | CRM özeti → SEO | 153 ms | 59 ms |
+| Masaüstü | CRM özetine dönüş | 141 ms | 50 ms |
+
+Masaüstünde SEO'nun ilk açılışında indirilen kaynakların toplamı 2,22 MB'tan 1,07 MB'a düştü.
+İlk CRM geçişinde `assets/flux` altındaki dosya sayısı 18'den 4'e, aktarılan veri yaklaşık
+793 kB'tan 97 kB'a düştü. Aynı oturumda yapılan hızlı dönüşlerde ek dosya ve GraphQL isteği
+gözlenmedi. Süresi dolan verinin gösterimi ve arka planda tek istekle yenilenmesi ayrıca sınandı.
+Canlı sitenin yanıt süreleri sunucu yüküne, veri miktarına ve bağlantıya göre değişebilir.
 
 ## Ölçüm (pilot, yerel test sitesi, hover 150 ms + tık, 3 koşu medyanı)
 

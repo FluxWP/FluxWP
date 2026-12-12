@@ -72,7 +72,12 @@ function flxi_register_screens(): void {
 				'options'      => 'flxi_screen_options',
 				'start'        => $route,
 				'container_id' => 'flxi-app',
-				'preload'      => 'flxi_screen_preload',
+				'needs'        => 'templates' === $route ? array( 'wp.editor.initialize' ) : array(),
+				'preload'      => static function ( array $query ) use ( $route ): array {
+					// A menu target uses its own tab. Direct links keep their filters and template key.
+					$items = $query ? flxi_screen_preload( $query ) : flxi_preload_for( $route );
+					return array_merge( array( array( 'FlxViewer' ) ), $items );
+				},
 				'enqueue'      => 'flxi_screen_enqueue',
 			)
 		);
@@ -80,10 +85,26 @@ function flxi_register_screens(): void {
 }
 add_action( 'admin_menu', 'flxi_register_screens', 5 );
 
-/** Logo picker of Settings › Brand; the classic editor for the email content (@fluxwp/ui WpEditor). */
+// PHP forms require the page's own HTML, scripts and styles. Skip the intermediate React mount.
+add_filter(
+	'flx_admin_screen_route',
+	static function ( $route, $page ) {
+		if ( isset( flxi_island_pages()[ $page ] ) ) {
+			$route['pageLoad'] = true;
+		}
+		return $route;
+	},
+	10,
+	2
+);
+
+/** The classic send form uses the media picker. React settings use a file input. */
 function flxi_screen_enqueue(): void {
-	wp_enqueue_media();
-	if ( 'flxi' === flxi_current_page() && function_exists( 'wp_enqueue_editor' ) ) {
+	$page = flxi_current_page();
+	if ( 'flxi-gonder' === $page ) {
+		wp_enqueue_media();
+	}
+	if ( 'flxi' === $page && function_exists( 'wp_enqueue_editor' ) ) {
 		wp_enqueue_editor();
 	}
 }
@@ -181,7 +202,7 @@ function flxi_preload_for( string $start ): array {
 		case 'templates':
 			return array( array( 'FlxMailTemplates', array( 'first' => 50 ) ) );
 		case 'logs':
-			$vars = array( 'first' => 50 );
+			$vars = array( 'first' => 20 );
 			foreach ( array( 'status', 'template' ) as $k ) {
 				if ( isset( $q[ $k ] ) && is_string( $q[ $k ] ) && '' !== $q[ $k ] ) {
 					$vars[ $k ] = $q[ $k ];
@@ -242,5 +263,3 @@ add_filter(
 		return $m;
 	}
 );
-
-/* No Flux Admin app mode: İletişim pages keep the full left menu and open in place like other screens. */

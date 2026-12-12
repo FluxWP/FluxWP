@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider } from '@fluxwp/graphql/react';
+import { deferred } from '../deferred';
 import { useHost } from '../host';
 import { translator } from './i18n';
 import { DonateCtx, type Ctx, type Notice, type Page } from './shared';
@@ -16,7 +17,6 @@ import { Donors } from './Donors';
 import { Donor } from './Donor';
 import { Subscriptions } from './Subscriptions';
 import { Types } from './Types';
-import { TypeForm } from './TypeForm';
 import { Add } from './Add';
 import { Orgs, Partner, Partners } from './Partners';
 import { Track, TrackItem } from './Track';
@@ -24,6 +24,8 @@ import { Import } from './Import';
 import { Reports } from './Reports';
 import { Settings } from './Settings';
 import './donate.css';
+
+const TypeForm = deferred(() => import('./TypeForm').then((m) => m.TypeForm));
 
 export function DonateScreen() {
   const host = useHost();

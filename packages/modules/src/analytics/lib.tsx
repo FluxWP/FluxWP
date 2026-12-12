@@ -7,7 +7,7 @@ import { FlxGraphQLProvider, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxAnalyticsConfig } from '@fluxwp/graphql/operations';
 import type { FlxAnalyticsConfigQuery, FlxAnalyticsFilterInput, FlxAnalyticsRangePreset } from '@fluxwp/graphql/types';
 import { DatePicker, Loading, Modal, Screen, Tabs as UiTabs } from '@fluxwp/ui';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 import './analytics.css';

@@ -49,6 +49,7 @@ flx_admin_screen(
 		'start_param' => 'tab',
 		'start'       => 'home',
 		'wrap_class'  => 'flxt-wrap',
+		'needs_element' => 'flxt-islands',
 		'preload'     => array( array( 'FlxViewer' ), array( 'FlxNoSuchOperation' ) ),
 	)
 );
@@ -134,7 +135,58 @@ flxt_same( array( 'flxt-screen' ), array_keys( (array) ( $cfg['routes'] ?? array
 flxt_same( 'admin.php', $cfg['routes']['flxt-screen']['file'] ?? '', 'route file' );
 flxt_same( 'tab', $cfg['routes']['flxt-screen']['startParam'] ?? '', 'route start argument' );
 flxt_same( $items[0]['key'], $cfg['routes']['flxt-screen']['preload'][0]['key'] ?? '', 'route preload keys match' );
+flxt_same( 'flxt-islands', $cfg['routes']['flxt-screen']['needsElement'] ?? '', 'the route requires its PHP-rendered element' );
+flxt_same( 'flxt-wrap', $cfg['routes']['flxt-screen']['wrapClass'] ?? '', 'navigation restores the package wrapper' );
+$route_id = $cfg['routes']['flxt-screen']['bundle']['id'];
+flxt_same( array( 'flux-react-a1.js', 'flux-test-b2.js' ), $cfg['chunks'][ $route_id ]['flxt-test'] ?? null, 'safe chunks are grouped by bundle and module' );
 flxt_ok( false === strpos( $html, '</script><' . 'script>alert' ), 'JSON is script-safe' );
+
+// A shared build may serve only the sibling snapshots it knows, and only modules it contains.
+$peer_dir = $dir . 'sample/assets/flux/';
+$host_dir = $dir . 'host/';
+$manifest = '{"mode":"chunks","main":"flux-modules-old.js"}';
+wp_mkdir_p( $peer_dir );
+wp_mkdir_p( $host_dir );
+file_put_contents( $peer_dir . 'chunks.json', $manifest );
+file_put_contents( $host_dir . 'flux-modules.js', 'export {};' );
+file_put_contents( $host_dir . 'screen.js', 'export {};' );
+file_put_contents( $host_dir . 'flux-modules.css', '' );
+file_put_contents( $host_dir . 'chunks.json', wp_json_encode( array(
+	'peers'   => array( 'sample' => array( 'version' => '1.0.0', 'digest' => hash( 'sha256', $manifest ) ) ),
+	'preload' => array( 'screens' => array( 'flxt-test' => array( 'screen.js' ), 'flxt-partial' => array( 'missing.js' ) ) ),
+) ) );
+$host = static fn () => array( 'dir' => $host_dir, 'url' => 'https://example.org/host/', 'version' => '3.0' );
+add_filter( 'flx_admin_screen_shared_bundle', $host, 999 );
+$peer               = $s;
+$peer['assets_dir'] = $peer_dir;
+$shared             = flx_admin_screen_assets( $peer );
+flxt_same( $host_dir, $shared['assets_dir'], 'known build shares the host entry and styles' );
+flxt_same( 'https://example.org/host/', $shared['assets_url'], 'shared resources use the host URL' );
+flxt_same( '3.0', $shared['version'], 'shared resources use the host version' );
+flxt_same( array( 'screen.js' ), flx_admin_screen_chunks( $shared ), 'shared entries preload their own chunks' );
+$absent           = $peer;
+$absent['module'] = 'flxt-missing';
+flxt_same( $absent, flx_admin_screen_assets( $absent ), 'missing module uses its own bundle' );
+$absent['module'] = 'flxt-partial';
+flxt_same( $absent, flx_admin_screen_assets( $absent ), 'incomplete host build uses the working local module' );
+$older            = $peer;
+$older['version'] = '0.9.0';
+flxt_same( $older, flx_admin_screen_assets( $older ), 'a different PHP version with identical assets keeps its own UI' );
+file_put_contents( $peer_dir . 'flux-screens.js', 'export {};' );
+flxt_same( $peer, flx_admin_screen_assets( $peer ), 'plugin-kit keeps its own screens' );
+$new               = $peer;
+$new['assets_dir'] = $dir . 'updated/sample/assets/flux/';
+wp_mkdir_p( $new['assets_dir'] );
+file_put_contents( $new['assets_dir'] . 'chunks.json', '{"mode":"chunks","main":"flux-modules-new.js"}' );
+flxt_same( $new, flx_admin_screen_assets( $new ), 'an independent upgrade keeps its own entry' );
+remove_filter( 'flx_admin_screen_shared_bundle', $host, 999 );
+foreach ( array( $host_dir, $peer_dir, $new['assets_dir'] ) as $folder ) {
+	array_map( 'unlink', glob( $folder . '*' ) ?: array() );
+	while ( $folder !== untrailingslashit( $dir ) ) {
+		rmdir( $folder );
+		$folder = dirname( $folder );
+	}
+}
 
 // A user who turned the new view off: not a screen, no routes for it.
 $on = false;
