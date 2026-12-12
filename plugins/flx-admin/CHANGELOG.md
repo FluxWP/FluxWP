@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.20.12
+- **Yöneticinin rolü Kullanıcılar'dan değişir** (Ahmet): kullanıcı penceresinde yöneticinin Rol alanı artık kilitli değil; başka bir rol seçilince yönetici erişimi kalkar (pencerede uyarı çıkar). Toplu rol değişikliği de yöneticiyi atlamaz. Korumalar: kendi rolünüzü değiştiremezsiniz, son aktif yöneticinin rolü düşürülemez ("önce başka birini yönetici yapın"), yönetici erişimi başka yerden geliyorsa (süper yönetici) değişiklik yapılmaz.
+
 ## 1.20.11
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.

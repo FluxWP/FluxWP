@@ -688,11 +688,14 @@ msgstr "Kendi erişiminizi ve şifrenizi profilinizden değiştirin."
 msgid "You can't change your own role."
 msgstr "Kendi rolünüzü değiştiremezsiniz."
 
-msgid "An administrator's role is changed on their profile."
-msgstr "Yöneticinin rolü kendi profilinden değiştirilir."
-
 msgid "You are not allowed to change this user's role."
 msgstr "Bu kullanıcının rolünü değiştirme yetkiniz yok."
+
+msgid "This is the last administrator; make someone else an administrator first."
+msgstr "Bu son yönetici; önce başka birini yönetici yapın."
+
+msgid "This user's administrator access comes from elsewhere and can't be removed here."
+msgstr "Bu kullanıcının yönetici erişimi başka yerden geliyor, buradan kaldırılamaz."
 
 msgid "Organizations are added in the package that keeps them."
 msgstr "Kurumlar, onları tutan pakette eklenir."
@@ -1060,9 +1063,6 @@ msgstr "E-posta adresi (WhatsApp numarası varsa isteğe bağlı)."
 msgid "WhatsApp number; empty removes it."
 msgstr "WhatsApp numarası; boş bırakılırsa silinir."
 
-msgid "FluxWP role key (ignored for administrators)."
-msgstr "FluxWP rol anahtarı (yöneticilerde dikkate alınmaz)."
-
 msgid "Organization ID; 0 removes it."
 msgstr "Kurum kimliği; 0 kaldırır."
 
@@ -1087,8 +1087,8 @@ msgstr "Kişilerin bağlanabileceği bir kurum ekler (kurumları veren pakette t
 msgid "The organization (the existing one when the name is already there)."
 msgstr "Kurum (aynı ad varsa mevcut kurum)."
 
-msgid "Gives many users one role (Users screen). Administrators and yourself are skipped."
-msgstr "Birden çok kullanıcıya tek rol verir (Kullanıcılar ekranı). Yöneticiler ve siz atlanırsınız."
+msgid "Gives many users one role (Users screen). Yourself and the last active administrator are skipped."
+msgstr "Birçok kullanıcıya tek rol verir (Kullanıcılar ekranı). Kendiniz ve son aktif yönetici atlanır."
 
 msgid "User IDs (at most 500)."
 msgstr "Kullanıcı kimlikleri (en çok 500)."

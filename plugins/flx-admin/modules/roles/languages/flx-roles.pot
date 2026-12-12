@@ -688,10 +688,13 @@ msgstr ""
 msgid "You can't change your own role."
 msgstr ""
 
-msgid "An administrator's role is changed on their profile."
+msgid "You are not allowed to change this user's role."
 msgstr ""
 
-msgid "You are not allowed to change this user's role."
+msgid "This is the last administrator; make someone else an administrator first."
+msgstr ""
+
+msgid "This user's administrator access comes from elsewhere and can't be removed here."
 msgstr ""
 
 msgid "Organizations are added in the package that keeps them."
@@ -1060,9 +1063,6 @@ msgstr ""
 msgid "WhatsApp number; empty removes it."
 msgstr ""
 
-msgid "FluxWP role key (ignored for administrators)."
-msgstr ""
-
 msgid "Organization ID; 0 removes it."
 msgstr ""
 
@@ -1087,7 +1087,7 @@ msgstr ""
 msgid "The organization (the existing one when the name is already there)."
 msgstr ""
 
-msgid "Gives many users one role (Users screen). Administrators and yourself are skipped."
+msgid "Gives many users one role (Users screen). Yourself and the last active administrator are skipped."
 msgstr ""
 
 msgid "User IDs (at most 500)."
