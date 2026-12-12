@@ -2,6 +2,7 @@
 // Modül kendi başlık/sekme CSS'ini yazmaz; içerik `className` ile modülün kök sınıfını taşır (eski CSS'i çalışır).
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { Button } from './reui/button';
 
 export interface TabItem<T extends string = string> {
   id: T;
@@ -32,10 +33,10 @@ export function Tabs<T extends string = string>({ items, current, onChange, labe
       {items
         .filter((x) => !x.hidden)
         .map((x) => (
-          <button key={x.id} type="button" className={'flx-tab' + (x.id === current ? ' is-active' : '')} aria-current={x.id === current ? 'page' : undefined} onClick={() => onChange(x.id)}>
+          <Button key={x.id} type="button" variant="ghost" size={null} className={'flx-tab' + (x.id === current ? ' is-active' : '')} aria-current={x.id === current ? 'page' : undefined} onClick={() => onChange(x.id)}>
             {x.label}
             {x.badge ? <span className="flx-tab__badge">{x.badge}</span> : null}
-          </button>
+          </Button>
         ))}
       {end ? <div className="flx-tabs__end">{end}</div> : null}
     </nav>
@@ -57,13 +58,15 @@ export function BackButton({ back }: { back: ScreenBack }) {
   };
   const icon = <ArrowLeft size={20} aria-hidden="true" />;
   return back.href !== undefined ? (
-    <a className="flx-page__backbtn" href={back.href} aria-label={back.label} title={back.label} onClick={click}>
-      {icon}
-    </a>
+    <Button asChild variant="outline" size="icon-lg" className="flx-page__backbtn">
+      <a href={back.href} aria-label={back.label} title={back.label} onClick={click}>
+        {icon}
+      </a>
+    </Button>
   ) : (
-    <button type="button" className="flx-page__backbtn" aria-label={back.label} title={back.label} onClick={() => back.onClick?.()}>
+    <Button type="button" variant="outline" size="icon-lg" className="flx-page__backbtn" aria-label={back.label} title={back.label} onClick={() => back.onClick?.()}>
       {icon}
-    </button>
+    </Button>
   );
 }
 

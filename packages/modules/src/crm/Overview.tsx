@@ -1,4 +1,5 @@
 // CRM › Overview: counters, value segments, roles, people to reach out to, recent activity, sources.
+import { Alert, Badge, Button } from '@fluxwp/ui/reui';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -50,7 +51,7 @@ export function Overview(_props: { go: (to: string) => void }) {
   };
 
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxcrm-notice is-bad">{q.error?.message}</div>;
+  if (q.isError || !q.data) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message}</Alert>;
   const o = q.data.flxCrmOverview;
   const risk = q.data.atRisk.nodes;
   const delta = o.newPrev ? ((o.new30 - o.newPrev) / o.newPrev) * 100 : null;
@@ -63,15 +64,15 @@ export function Overview(_props: { go: (to: string) => void }) {
         lead={t('Donors, customers, volunteers and leads in one place: who did what, who is drifting away, who should hear what.')}
         actions={
           can && (
-            <a className="button button-primary" href={href('contacts/new')}>
+            <Button asChild><a href={href('contacts/new')}>
               <Ic n="plus" /> {t('Add contact')}
-            </a>
+            </a></Button>
           )
         }
       />
       {o.needsSync && can && (
         <>
-          <div className="flxcrm-callout">
+          <Alert variant="info" role="status" className="flxcrm-callout">
             <Ic n="refresh" size={18} />
             <div>
               <strong>{t('Import your past data.')}</strong>{' '}
@@ -79,12 +80,12 @@ export function Overview(_props: { go: (to: string) => void }) {
                 ? t('New records arrive on their own. To link older ones to contacts too, sync: %s.', o.syncSources.join(', '))
                 : t('No source brings in contacts; you can add them by hand.')}
               {o.syncSources.length > 0 && (
-                <button type="button" className="button button-small" disabled={busy} onClick={() => void syncAll()}>
+                <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void syncAll()}>
                   {t('Sync everything')}
-                </button>
+                </Button>
               )}
             </div>
-          </div>
+          </Alert>
         </>
       )}
       {progress && (
@@ -117,9 +118,9 @@ export function Overview(_props: { go: (to: string) => void }) {
               {can && (
                 <>
                   {' '}
-                  <button type="button" className="button-link" disabled={busy} onClick={() => void recalc()}>
+                  <Button variant="link" size="sm" type="button" disabled={busy} onClick={() => void recalc()}>
                     {t('Recalculate')}
-                  </button>
+                  </Button>
                 </>
               )}
             </span>
@@ -157,9 +158,9 @@ export function Overview(_props: { go: (to: string) => void }) {
               {o.roles.map((r) => (
                 <li key={r.key}>
                   <a href={href('contacts?role=' + r.key)}>
-                    <span className="flxcrm-role" style={{ ['--rc' as string]: r.color }}>
+                    <Badge variant="secondary" radius="full" className="flxcrm-role" style={{ ['--rc' as string]: r.color }}>
                       {r.label}
-                    </span>
+                    </Badge>
                     <strong className="flxcrm-num">{num(r.count)}</strong>
                   </a>
                 </li>
@@ -195,7 +196,7 @@ export function Overview(_props: { go: (to: string) => void }) {
                     </span>
                     <span className="flxcrm-list__side">
                       {c.ltv && <Money value={c.ltv} />}
-                      <span className="flxcrm-badge is-bad">%{c.churn}</span>
+                      <Badge variant="destructive-light" radius="full" className="flxcrm-badge is-bad">%{c.churn}</Badge>
                     </span>
                   </a>
                 </li>

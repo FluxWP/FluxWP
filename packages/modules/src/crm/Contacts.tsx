@@ -1,11 +1,12 @@
 // CRM › Contacts: role chips, filters, sorting, bulk actions, CSV, pages.
+import { Alert, Badge, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmContactBulk, FlxCrmContacts, FlxCrmOverview } from '@fluxwp/graphql/operations';
 import type { FlxConsentChannel, FlxContactBulkAction, FlxContactFilterInput, FlxContactOrder, FlxContactOrderBy, FlxCrmContactsQuery } from '@fluxwp/graphql/types';
-import { ListBar, ListPages, Loading, Modal, listPerPage } from '@fluxwp/ui';
-import { Avatar, ChurnMeter, Empty, Head, Ic, RolePills, SegmentBadge, countsLabel, errText, href, useCrm, type Route } from './ui';
+import { ListBar, ListPages, Loading, listPerPage } from '@fluxwp/ui';
+import { Modal, Avatar, ChurnMeter, Empty, Head, Ic, RolePills, SegmentBadge, countsLabel, errText, href, useCrm, type Route } from './ui';
 import { csvDownload } from './csv';
 
 type Row = FlxCrmContactsQuery['flxContacts']['nodes'][number];
@@ -60,9 +61,9 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
   };
   const sortBy = (col: FlxContactOrderBy) => setParam({ orderby: col, order: orderBy === col && order === 'DESC' ? 'ASC' : 'DESC' });
   const sortLabel = (col: FlxContactOrderBy, label: string) => (
-    <button type="button" className="button-link" style={{ textDecoration: 'none', color: 'inherit' }} onClick={() => sortBy(col)}>
+    <Button variant="link" size="sm" type="button" style={{ textDecoration: 'none', color: 'inherit' }} onClick={() => sortBy(col)}>
       {label + (orderBy === col ? (order === 'DESC' ? ' ↓' : ' ↑') : '')}
-    </button>
+    </Button>
   );
 
   const [search, setSearch] = useState(get('q'));
@@ -145,31 +146,31 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
         actions={
           can && (
             <>
-              <button type="button" className="button" disabled={exporting} onClick={() => void exportCsv()}>
+              <Button variant="outline" type="button" disabled={exporting} onClick={() => void exportCsv()}>
                 <Ic n="download" /> {t('CSV')}
-              </button>
-              <a className="button" href={href('duplicates')}>
+              </Button>
+              <Button asChild variant="outline"><a href={href('duplicates')}>
                 <Ic n="users" /> {t('Possible duplicates')}
-              </a>
-              <a className="button button-primary" href={href('contacts/new')}>
+              </a></Button>
+              <Button asChild><a href={href('contacts/new')}>
                 <Ic n="plus" /> {t('Add contact')}
-              </a>
+              </a></Button>
             </>
           )
         }
       />
 
-      <div className="flxcrm-chips" role="navigation" aria-label={t('Role')}>
-        <button type="button" className={'flxcrm-chip' + (get('role') === '' ? ' is-on' : '')} onClick={() => setParam({ role: '' })}>
+      <div className="flxcrm-chips" role="group" aria-label={t('Role')}>
+        <Button variant="ghost" size="sm" aria-pressed={get('role') === ''} type="button" className={'flxcrm-chip' + (get('role') === '' ? ' is-on' : '')} onClick={() => setParam({ role: '' })}>
           {t('All')} <span>{ov.data ? num(ov.data.flxCrmOverview.total) : ''}</span>
-        </button>
+        </Button>
         {shell.flxCrmMeta.roles
           .filter((r) => !r.hidden && ((roleCounts.get(r.key) ?? 0) > 0 || r.key === get('role')))
           .map((r) => (
-            <button key={r.key} type="button" className={'flxcrm-chip' + (get('role') === r.key ? ' is-on' : '')} style={{ ['--rc' as string]: r.color }} onClick={() => setParam({ role: r.key })}>
+            <Button variant="ghost" size="sm" aria-pressed={get('role') === r.key} key={r.key} type="button" className={'flxcrm-chip' + (get('role') === r.key ? ' is-on' : '')} style={{ ['--rc' as string]: r.color }} onClick={() => setParam({ role: r.key })}>
               <i />
               {r.label} <span>{num(roleCounts.get(r.key) ?? 0)}</span>
-            </button>
+            </Button>
           ))}
       </div>
 
@@ -178,52 +179,52 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
         onSubmit={() => setParam({ q: search.trim() })}
         onClear={clearable ? () => go('contacts' + (get('role') ? '?role=' + get('role') : '')) : undefined}
         moreActive={[get('tag'), get('consent'), get('risk'), archived ? '1' : ''].filter(Boolean).length}
-        search={<input type="search" value={search} onChange={(e) => setSearch(e.currentTarget.value)} placeholder={t('Name, e-mail, phone, organisation, city')} aria-label={t('Search contacts')} />}
+        search={<Input type="search" value={search} onChange={(e) => setSearch(e.currentTarget.value)} placeholder={t('Name, e-mail, phone, organisation, city')} aria-label={t('Search contacts')} />}
         primary={
           <>
-            <select value={get('segment')} onChange={(e) => setParam({ segment: e.currentTarget.value })} aria-label={t('RFM segment')}>
-              <option value="">{t('All RFM segments')}</option>
+            <NativeSelect value={get('segment')} onChange={(e) => setParam({ segment: e.currentTarget.value })} aria-label={t('RFM segment')}>
+              <NativeSelectOption value="">{t('All RFM segments')}</NativeSelectOption>
               {shell.flxCrmMeta.rfm.map((s) => (
-                <option key={s.key} value={s.key}>
+                <NativeSelectOption key={s.key} value={s.key}>
                   {s.label}
-                </option>
+                </NativeSelectOption>
               ))}
-              <option value="none">{t('No payments')}</option>
-            </select>
-            <select value={get('sid')} onChange={(e) => setParam({ sid: e.currentTarget.value })} aria-label={t('Saved segment')}>
-              <option value="">{t('Saved segment')}</option>
+              <NativeSelectOption value="none">{t('No payments')}</NativeSelectOption>
+            </NativeSelect>
+            <NativeSelect value={get('sid')} onChange={(e) => setParam({ sid: e.currentTarget.value })} aria-label={t('Saved segment')}>
+              <NativeSelectOption value="">{t('Saved segment')}</NativeSelectOption>
               {shell.flxSegments.map((s) => (
-                <option key={s.databaseId} value={s.databaseId}>
+                <NativeSelectOption key={s.databaseId} value={s.databaseId}>
                   {s.name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </>
         }
         more={
           <>
-            <select value={get('tag')} onChange={(e) => setParam({ tag: e.currentTarget.value })} aria-label={t('Tag')}>
-              <option value="">{t('All tags')}</option>
+            <NativeSelect value={get('tag')} onChange={(e) => setParam({ tag: e.currentTarget.value })} aria-label={t('Tag')}>
+              <NativeSelectOption value="">{t('All tags')}</NativeSelectOption>
               {shell.flxTags.map((x) => (
-                <option key={x.databaseId} value={x.databaseId}>
+                <NativeSelectOption key={x.databaseId} value={x.databaseId}>
                   {x.name + ' (' + num(x.count) + ')'}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-            <select value={get('consent')} onChange={(e) => setParam({ consent: e.currentTarget.value })} aria-label={t('Consent')}>
-              <option value="">{t('Any consent')}</option>
+            </NativeSelect>
+            <NativeSelect value={get('consent')} onChange={(e) => setParam({ consent: e.currentTarget.value })} aria-label={t('Consent')}>
+              <NativeSelectOption value="">{t('Any consent')}</NativeSelectOption>
               {shell.flxCrmMeta.consents.map((c) => (
-                <option key={c.key} value={c.key.toUpperCase()}>
+                <NativeSelectOption key={c.key} value={c.key.toUpperCase()}>
                   {t('has %s consent', c.label)}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-            <label className="flxcrm-check">
+            </NativeSelect>
+            <Label className="flxcrm-check">
               <input type="checkbox" checked={get('risk') !== ''} onChange={(e) => setParam({ risk: e.currentTarget.checked ? '1' : '' })} /> {t('Only high churn risk')}
-            </label>
-            <label className="flxcrm-check">
+            </Label>
+            <Label className="flxcrm-check">
               <input type="checkbox" checked={archived} onChange={(e) => setParam({ status: e.currentTarget.checked ? 'archived' : '' })} /> {t('Archive')}
-            </label>
+            </Label>
           </>
         }
       />
@@ -231,14 +232,14 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
       {q.isLoading ? (
         <Loading />
       ) : q.isError ? (
-        <div className="flxcrm-notice is-bad">{q.error.message}</div>
+        <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error.message}</Alert>
       ) : rows.length === 0 ? (
         <Empty title={filtered ? t('No contacts match the filter.') : t('No contacts yet.')} hint={!filtered && can ? t('Contacts appear on their own as donations, orders, forms and WhatsApp chats come in. For older records: Settings › Sync everything.') : undefined}>
           {!filtered && can && (
             <p>
-              <a className="button" href={href('settings')}>
+              <Button asChild variant="outline"><a href={href('settings')}>
                 {t('Settings')}
-              </a>
+              </a></Button>
             </p>
           )}
         </Empty>
@@ -249,15 +250,15 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
               <span className="flxcrm-bulk__count" style={{ fontWeight: 600, color: 'var(--c-ac)' }}>
                 {t('%s selected', num(selected.size))}
               </span>
-              <select value={bulk.action} onChange={(e) => setBulk({ action: e.currentTarget.value as FlxContactBulkAction, value: '' })} aria-label={t('Bulk action')}>
-                <option value="TAG">{t('Add tag')}</option>
-                <option value="ROLE">{t('Add role')}</option>
-                {archived ? <option value="RESTORE">{t('Unarchive')}</option> : <option value="ARCHIVE">{t('Archive')}</option>}
-                <option value="DELETE">{t('Delete')}</option>
-              </select>
+              <NativeSelect value={bulk.action} onChange={(e) => setBulk({ action: e.currentTarget.value as FlxContactBulkAction, value: '' })} aria-label={t('Bulk action')}>
+                <NativeSelectOption value="TAG">{t('Add tag')}</NativeSelectOption>
+                <NativeSelectOption value="ROLE">{t('Add role')}</NativeSelectOption>
+                {archived ? <NativeSelectOption value="RESTORE">{t('Unarchive')}</NativeSelectOption> : <NativeSelectOption value="ARCHIVE">{t('Archive')}</NativeSelectOption>}
+                <NativeSelectOption value="DELETE">{t('Delete')}</NativeSelectOption>
+              </NativeSelect>
               {bulk.action === 'TAG' && (
                 <>
-                  <input type="text" list="flxcrm-tags" value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.currentTarget.value })} placeholder={t('Tag name')} aria-label={t('Tag name')} />
+                  <Input type="text" list="flxcrm-tags" value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.currentTarget.value })} placeholder={t('Tag name')} aria-label={t('Tag name')} />
                   <datalist id="flxcrm-tags">
                     {shell.flxTags.map((x) => (
                       <option key={x.databaseId} value={x.name} />
@@ -266,50 +267,49 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
                 </>
               )}
               {bulk.action === 'ROLE' && (
-                <select value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.currentTarget.value })} aria-label={t('Role')}>
-                  <option value="">{t('— none —')}</option>
+                <NativeSelect value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.currentTarget.value })} aria-label={t('Role')}>
+                  <NativeSelectOption value="">{t('— none —')}</NativeSelectOption>
                   {shell.flxCrmMeta.roles.map((r) => (
-                    <option key={r.key} value={r.key}>
+                    <NativeSelectOption key={r.key} value={r.key}>
                       {r.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               )}
-              <button
+              <Button variant="outline"
                 type="button"
-                className="button"
                 disabled={bulkMut.isPending || ((bulk.action === 'TAG' || bulk.action === 'ROLE') && !bulk.value.trim())}
                 onClick={() => (bulk.action === 'DELETE' ? setConfirmDelete(true) : void runBulk())}
               >
                 {t('Apply')}
-              </button>
+              </Button>
             </div>
           )}
-          <div className="flxcrm-card flxcrm-card--flush">
-            <table className="flxcrm-table flxcrm-table--contacts">
-              <thead>
-                <tr>
+          <ReCard className="flxcrm-card flxcrm-card--flush">
+            <Table className="flxcrm-table flxcrm-table--contacts">
+              <TableHeader>
+                <TableRow>
                   {can && (
-                    <th className="flxcrm-col-check">
+                    <TableHead className="flxcrm-col-check">
                       <input type="checkbox" checked={allOn} aria-label={t('Select all')} onChange={(e) => setSelected(e.currentTarget.checked ? new Set(rows.map((r) => r.id)) : new Set())} />
-                    </th>
+                    </TableHead>
                   )}
-                  <th>{sortLabel('NAME', t('Contact'))}</th>
-                  <th>{t('Role and segment')}</th>
-                  <th className="num">{sortLabel('LTV', t('Value'))}</th>
-                  <th>{sortLabel('CHURN', t('Churn risk'))}</th>
-                  <th>{sortLabel('LAST_ACTIVITY', t('Last activity'))}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <TableHead>{sortLabel('NAME', t('Contact'))}</TableHead>
+                  <TableHead>{t('Role and segment')}</TableHead>
+                  <TableHead className="num">{sortLabel('LTV', t('Value'))}</TableHead>
+                  <TableHead>{sortLabel('CHURN', t('Churn risk'))}</TableHead>
+                  <TableHead>{sortLabel('LAST_ACTIVITY', t('Last activity'))}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((c) => (
-                  <tr key={c.id}>
+                  <TableRow key={c.id}>
                     {can && (
-                      <td className="flxcrm-col-check">
+                      <TableCell className="flxcrm-col-check">
                         <input type="checkbox" checked={selected.has(c.id)} aria-label={c.name} onChange={(e) => toggle(c.id, e.currentTarget.checked)} />
-                      </td>
+                      </TableCell>
                     )}
-                    <td data-label={t('Contact')}>
+                    <TableCell data-label={t('Contact')}>
                       <a className="flxcrm-who" href={href('contact/' + c.databaseId)}>
                         <Avatar name={c.name} />
                         <span>
@@ -318,22 +318,22 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
                           {(c.tags ?? []).length > 0 && (
                             <span className="flxcrm-tags">
                               {(c.tags ?? []).slice(0, 3).map((x) => (
-                                <span key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
+                                <Badge variant="outline" radius="full" key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
                                   {x.name}
-                                </span>
+                                </Badge>
                               ))}
                             </span>
                           )}
                         </span>
                       </a>
-                    </td>
-                    <td data-label={t('Role and segment')}>
+                    </TableCell>
+                    <TableCell data-label={t('Role and segment')}>
                       <span className="flxcrm-pills">
                         <RolePills keys={c.roles ?? []} />
                         {(c.ltv?.amount ?? 0) > 0 && <SegmentBadge segment={c.segment} label={c.segmentLabel} />}
                       </span>
-                    </td>
-                    <td className="num" data-label={t('Value')}>
+                    </TableCell>
+                    <TableCell className="num" data-label={t('Value')}>
                       {c.ltv && c.ltv.amount > 0 ? (
                         <>
                           <strong>{c.ltv.formatted}</strong>
@@ -342,18 +342,18 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
                       ) : (
                         <span className="flxcrm-muted">—</span>
                       )}
-                    </td>
-                    <td data-label={t('Churn risk')}>
+                    </TableCell>
+                    <TableCell data-label={t('Churn risk')}>
                       <ChurnMeter churn={c.churn ?? 0} paid={(c.ltv?.amount ?? 0) > 0} risk={!!c.atRisk} />
-                    </td>
-                    <td data-label={t('Last activity')}>
+                    </TableCell>
+                    <TableCell data-label={t('Last activity')}>
                       <span title={c.lastActivityAt?.label}>{c.lastActivityAt?.relative ?? '—'}</span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </ReCard>
           <ListPages
             id="flxcrm-contacts"
             total={total}
@@ -372,12 +372,12 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
         <Modal title={t('Delete contact')} onClose={() => setConfirmDelete(false)}>
           <p>{t('%s contacts will be deleted. Donations and orders stay in their own plugins; only the CRM cards are deleted.', num(selected.size))}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setConfirmDelete(false)}>
+            <Button variant="outline" type="button" onClick={() => setConfirmDelete(false)}>
               {t('Cancel')}
-            </button>
-            <button type="button" className="button button-danger" disabled={bulkMut.isPending} onClick={() => void runBulk()}>
+            </Button>
+            <Button variant="destructive" type="button" disabled={bulkMut.isPending} onClick={() => void runBulk()}>
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

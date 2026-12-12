@@ -12,6 +12,12 @@ import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQ
 import { FlxSeoAuditRun, FlxSeoAuditScreen, FlxSeoContentCheck, FlxSeoFixApply, FlxSeoGuide, FlxSeoIndexNowSubmit, FlxSeoPsiKeySave, FlxSeoSettingsSave, FlxSeoSettingsScreen } from '@fluxwp/graphql/operations';
 import type { FlxSeoAuditScreenQuery, FlxSeoGuideLang, FlxSeoPriority, FlxSeoSettingsFieldsFragment, FlxSeoSettingsScreenQuery, FlxSeoStrategy, FlxSettingsFlxseoInput } from '@fluxwp/graphql/types';
 import { Loading, Screen } from '@fluxwp/ui';
+import {
+  Alert, AlertDescription, Badge, Button, Card, CardContent, CardFooter, Input, Label, NativeSelect, NativeSelectOption,
+  Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea,
+} from '@fluxwp/ui/reui';
+import { ArrowUpRight, ChevronRight, CircleCheck, X } from 'lucide-react';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 import './seo.css';
@@ -72,14 +78,14 @@ function Seo() {
   };
 
   return (
-    <Screen className="flxseo-app" icon={host.appIcon} title={t('SEO')} subtitle={t('Meta tags, schema, sitemap and SEO audit')} tabs={TABS.map((k) => ({ id: k, label: labels[k] }))} tab={tab} onTab={go}>
+    <Screen className="flxseo-app flx-reui" icon={host.appIcon} title={t('SEO')} subtitle={t('Meta tags, schema, sitemap and SEO audit')} tabs={TABS.map((k) => ({ id: k, label: labels[k] }))} tab={tab} onTab={go}>
       {notice && (
-        <div className={'flxseo-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-          <span>{notice.text}</span>
-          <button type="button" className="flxseo-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-            ×
-          </button>
-        </div>
+        <Alert className="flxseo-notice" variant={notice.kind === 'error' ? 'destructive' : 'success'} role={notice.kind === 'error' ? 'alert' : 'status'}>
+          <AlertDescription>{notice.text}</AlertDescription>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Close')} onClick={() => setNotice(null)}>
+            <X aria-hidden="true" />
+          </Button>
+        </Alert>
       )}
       {tab === 'kontrol' ? <ContentCheck t={t} /> : tab === 'denetim' ? <Audit t={t} onNotice={setNotice} /> : <SettingsTabs tab={tab} t={t} onNotice={setNotice} dirty={dirty} setDirty={setDirty} />}
     </Screen>
@@ -92,9 +98,10 @@ function Seo() {
 
 function Check({ checked, onChange, label }: { checked: boolean; onChange: (on: boolean) => void; label: ReactNode }) {
   return (
-    <label>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} /> {label}
-    </label>
+    <Label className="flxseo-check">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
+      <span>{label}</span>
+    </Label>
   );
 }
 
@@ -167,7 +174,7 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
 
   if (q.isLoading || (!draft && !q.isError)) return <Loading />;
   const server = q.data?.flxSettings.flxseo;
-  if (q.isError || !q.data || !draft || !server) return <div className="flxseo-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data || !draft || !server) return <Alert variant="destructive"><AlertDescription>{q.error?.message || t('The action could not be completed.')}</AlertDescription></Alert>;
 
   const setup = q.data.flxSeoSetup;
   const set = <K extends SettingsKey>(k: K, v: Settings[K]) => {
@@ -195,323 +202,317 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
     set(k, (m ? m[1] : raw) as Settings[typeof k]);
   };
 
-  const classicSubmit = (
-    <p className="submit">
-      <button type="submit" className="button button-primary" disabled={busy}>
+  const saveFooter = (
+    <CardFooter>
+      <Button type="submit" size="lg" disabled={busy}>
         {t('Save Changes')}
-      </button>
-    </p>
+      </Button>
+    </CardFooter>
   );
 
   return (
     <form onSubmit={submit}>
       {tab === 'genel' && (
-        <div className="flx-raw flxseo-classic">
+        <Card className="flxseo-form">
           {setup.otherPlugin && (
-            <div className="notice notice-warning inline">
-              <p>{t("Another SEO plugin is active. To avoid conflicts this plugin's meta and schema output is off; favicon, SEO check and AI tools keep working.")}</p>
-            </div>
+            <Alert variant="warning" role="note">
+              <AlertDescription>{t("Another SEO plugin is active. To avoid conflicts this plugin's meta and schema output is off; favicon, SEO check and AI tools keep working.")}</AlertDescription>
+            </Alert>
           )}
           {!setup.aiReady && (
-            <div className="notice notice-info inline">
-              <p>{t("Flux SEO's AI (MCP) tools run through the shared MCP server. The server, keys and settings are in Flux AI & MCP › MCP; install and activate Flux AI 0.7.0 or later.")}</p>
-            </div>
+            <Alert variant="info" role="note">
+              <AlertDescription>{t("Flux SEO's AI (MCP) tools run through the shared MCP server. The server, keys and settings are in Flux AI & MCP › MCP; install and activate Flux AI 0.7.0 or later.")}</AlertDescription>
+            </Alert>
           )}
-          <table className="form-table" role="presentation">
-            <tbody>
-              <tr>
-                <th scope="row">{t('SEO output')}</th>
-                <td>
-                  <Check checked={on('enabled')} onChange={(v) => set('enabled', v)} label={t('Add meta tags, Open Graph and schema')} />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-sn">{t('Site name shown in Google')}</label>
-                </th>
-                <td>
-                  <input id="ys-sn" type="text" className="regular-text" value={text('siteName')} placeholder={setup.blogName} onChange={(e) => set('siteName', e.currentTarget.value)} />
-                  <p className="description">
-                    {t('Search results show this name instead of the domain (WebSite schema). Pick a short, well-known name. A change shows in Google after it crawls again.')} {t('Alternative:')}{' '}
-                    <input type="text" className="regular-text" aria-label={t('Alternative name')} value={text('altName')} onChange={(e) => set('altName', e.currentTarget.value)} />
-                  </p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-sep">{t('Title separator')}</label>
-                </th>
-                <td>
-                  <input id="ys-sep" type="text" className="small-text" value={text('sep')} onChange={(e) => set('sep', e.currentTarget.value)} />{' '}
-                  <span className="description">{t('Example: %s', t('About') + ' ' + text('sep') + ' ' + text('altName'))}</span>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-ht">{t('Home page title')}</label>
-                </th>
-                <td>
-                  <input id="ys-ht" type="text" className="large-text" maxLength={70} value={text('homeTitle')} placeholder={setup.homeTitle} onChange={(e) => set('homeTitle', e.currentTarget.value)} />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-hd">{t('Home page description')}</label>
-                </th>
-                <td>
-                  <textarea id="ys-hd" className="large-text" rows={3} maxLength={320} value={text('homeDesc')} placeholder={setup.homeDesc} onChange={(e) => set('homeDesc', e.currentTarget.value)} />
-                  <p className="description">{t('150–160 characters is ideal. When empty, the site tagline is used.')}</p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-og">{t('Default share image')}</label>
-                </th>
-                <td>
-                  <input id="ys-og" type="text" className="large-text code" value={text('ogImage')} placeholder={setup.imageDefault} onChange={(e) => set('ogImage', e.currentTarget.value)} />
-                  <p className="description">{t("Used on pages without a featured image. 1200×630 JPG/PNG. When empty, the plugin's image.")}</p>
-                </td>
-              </tr>
-              <tr id="search-engines">
-                <th scope="row">{t('Search engines')}</th>
-                <td>
-                  <p className="description">
-                    {t(
-                      "Search engines other than Google (Bing, Yandex, DuckDuckGo, Yahoo, Ecosia) crawl a site quickly only once it is introduced to them. Add the site in each one's webmaster panel, paste the verification code below and submit the sitemap URL.",
-                    )}
-                  </p>
-                  <p>
-                    <label htmlFor="flxseo-sitemap-url">
-                      <strong>{t('Sitemap URL')}</strong>
-                    </label>
-                    <br />
-                    <input id="flxseo-sitemap-url" type="text" className="regular-text code" readOnly value={setup.sitemapUrl} onClick={(e) => e.currentTarget.select()} />{' '}
-                    <span className="description">{t('Also listed in robots.txt; add this URL in Search Console, Bing and Yandex.')}</span>
-                  </p>
-                  <table className="widefat striped" style={{ maxWidth: 760, marginTop: 8 }}>
-                    <tbody>
-                      {setup.engines.map((e) => {
-                        const f = e.field as SettingsKey;
-                        return (
-                          <tr key={e.key}>
-                            <td style={{ width: 180 }}>
-                              <label htmlFor={'flxseo-' + e.key}>
-                                <strong>{e.name}</strong>
-                              </label>
-                              <br />
-                              <a href={e.url} target="_blank" rel="noopener noreferrer">
-                                {e.link} ↗
-                              </a>
-                            </td>
-                            <td>
-                              <input id={'flxseo-' + e.key} type="text" className="regular-text code" value={text(f)} placeholder={e.placeholder} onChange={(ev) => verifyPaste(f, ev.currentTarget.value)} />
-                              {text(f) ? <span className="dashicons dashicons-yes-alt" style={{ color: '#008a20' }} title={t('Verification tag is on the site')}></span> : null}
-                              {e.key === 'verify_google' && setup.sitekit ? (
-                                <p>
-                                  <span className="dashicons dashicons-yes-alt" style={{ color: '#008a20' }}></span>{' '}
-                                  {t('Connected with Google Site Kit; Search Console verification and the sitemap are handled there. You can leave this empty.')}
-                                </p>
-                              ) : null}
-                              <p className="description">{e.help}</p>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <tr id="indexnow">
-                <th scope="row">IndexNow</th>
-                <td>
-                  <p>
-                    <Check checked={on('indexnow')} onChange={(v) => set('indexnow', v)} label={t('Instantly notify Bing, Yandex, DuckDuckGo (via Bing), Seznam and Naver about published and updated pages')} />
-                  </p>
-                  <p className="description">
-                    {t('Key file:')}{' '}
-                    <a href={setup.indexnowUrl} target="_blank" rel="noopener noreferrer">
-                      {setup.indexnowKey}.txt
-                    </a>
-                    . {t('When on, the whole site is submitted once automatically. Google does not use IndexNow; add your sitemap in Search Console for Google.')}
-                    {!setup.sitePublic && (
-                      <>
-                        <br />
-                        <strong>{t('The site is hidden from search engines (Settings › Reading); IndexNow sends nothing.')}</strong>
-                      </>
-                    )}
-                    {setup.indexnowLast && (
-                      <>
-                        <br />
-                        {t('Last bulk submission:')} {setup.indexnowLast}
-                      </>
-                    )}
-                  </p>
-                  <p>
-                    <button type="button" className="button" disabled={indexnow.isPending} onClick={() => indexnow.mutate({ input: {} })}>
-                      {t('Submit the whole site now')}
-                    </button>
-                  </p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">{t('Indexing')}</th>
-                <td>
-                  <p>
-                    <Check checked={on('noindexShop')} onChange={(v) => set('noindexShop', v)} label={t('Keep cart, checkout and My Account pages out of the index')} />
-                  </p>
-                  <p>
-                    <Check checked={on('noindexSearch')} onChange={(v) => set('noindexSearch', v)} label={t('Keep on-site search results out of the index')} />
-                  </p>
-                  <p>
-                    <Check checked={on('noindexAuthor')} onChange={(v) => set('noindexAuthor', v)} label={t('Turn off author pages (redirect to the home page, remove from the sitemap)')} />
-                  </p>
-                  <p>
-                    <Check checked={on('noindexTags')} onChange={(v) => set('noindexTags', v)} label={t('Keep tag pages out of the index (also removed from the sitemap; categories stay open)')} />
-                  </p>
-                  <p className="description">{t('RSS feeds are always served with a "noindex" header; they should not show up as pages in Google.')}</p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">{t('Images')}</th>
-                <td>
-                  <Check checked={on('autoAlt')} onChange={(v) => set('autoAlt', v)} label={t('Give images with empty alt text the media library alt text, or else the file name')} />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          {classicSubmit}
-        </div>
+          <CardContent className="flxseo-fields">
+            <div className="flxseo-row">
+              <div className="flxseo-caption">{t('SEO output')}</div>
+              <div className="flxseo-field">
+                <Check checked={on('enabled')} onChange={(v) => set('enabled', v)} label={t('Add meta tags, Open Graph and schema')} />
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-sn">{t('Site name shown in Google')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-sn" type="text" className="flxseo-regular" value={text('siteName')} placeholder={setup.blogName} onChange={(e) => set('siteName', e.currentTarget.value)} />
+                <p className="flxseo-help">
+                  {t('Search results show this name instead of the domain (WebSite schema). Pick a short, well-known name. A change shows in Google after it crawls again.')} {t('Alternative:')}{' '}
+                  <Input type="text" className="flxseo-regular" aria-label={t('Alternative name')} value={text('altName')} onChange={(e) => set('altName', e.currentTarget.value)} />
+                </p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-sep">{t('Title separator')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-sep" type="text" className="flxseo-small" value={text('sep')} onChange={(e) => set('sep', e.currentTarget.value)} />{' '}
+                <span className="flxseo-help">{t('Example: %s', t('About') + ' ' + text('sep') + ' ' + text('altName'))}</span>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-ht">{t('Home page title')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-ht" type="text" className="flxseo-large" maxLength={70} value={text('homeTitle')} placeholder={setup.homeTitle} onChange={(e) => set('homeTitle', e.currentTarget.value)} />
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-hd">{t('Home page description')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Textarea id="ys-hd" className="flxseo-large" rows={3} maxLength={320} value={text('homeDesc')} placeholder={setup.homeDesc} onChange={(e) => set('homeDesc', e.currentTarget.value)} />
+                <p className="flxseo-help">{t('150–160 characters is ideal. When empty, the site tagline is used.')}</p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-og">{t('Default share image')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-og" type="text" className="flxseo-large flxseo-code" value={text('ogImage')} placeholder={setup.imageDefault} onChange={(e) => set('ogImage', e.currentTarget.value)} />
+                <p className="flxseo-help">{t("Used on pages without a featured image. 1200×630 JPG/PNG. When empty, the plugin's image.")}</p>
+              </div>
+            </div>
+            <div className="flxseo-row" id="search-engines">
+              <div className="flxseo-caption">{t('Search engines')}</div>
+              <div className="flxseo-field">
+                <p className="flxseo-help">
+                  {t(
+                    "Search engines other than Google (Bing, Yandex, DuckDuckGo, Yahoo, Ecosia) crawl a site quickly only once it is introduced to them. Add the site in each one's webmaster panel, paste the verification code below and submit the sitemap URL.",
+                  )}
+                </p>
+                <p>
+                  <Label htmlFor="flxseo-sitemap-url">
+                    <strong>{t('Sitemap URL')}</strong>
+                  </Label>
+                  <Input id="flxseo-sitemap-url" type="text" className="flxseo-regular flxseo-code" readOnly value={setup.sitemapUrl} onClick={(e) => e.currentTarget.select()} />{' '}
+                  <span className="flxseo-help">{t('Also listed in robots.txt; add this URL in Search Console, Bing and Yandex.')}</span>
+                </p>
+                <Table className="flxseo-engines" aria-label={t('Search engines')}>
+                  <TableBody>
+                    {setup.engines.map((e) => {
+                      const f = e.field as SettingsKey;
+                      return (
+                        <TableRow key={e.key}>
+                          <TableCell>
+                            <Label htmlFor={'flxseo-' + e.key}>
+                              <strong>{e.name}</strong>
+                            </Label>
+                            <a href={e.url} target="_blank" rel="noopener noreferrer">
+                              {e.link} <ArrowUpRight className="flxseo-icon" size={14} aria-hidden="true" />
+                            </a>
+                          </TableCell>
+                          <TableCell>
+                            <Input id={'flxseo-' + e.key} type="text" className="flxseo-regular flxseo-code" value={text(f)} placeholder={e.placeholder} onChange={(ev) => verifyPaste(f, ev.currentTarget.value)} />
+                            {text(f) ? <CircleCheck className="flxseo-icon flxseo-verified" size={17} role="img" aria-label={t('Verification tag is on the site')} /> : null}
+                            {e.key === 'verify_google' && setup.sitekit ? (
+                              <p>
+                                <CircleCheck className="flxseo-icon flxseo-verified" size={16} aria-hidden="true" />{' '}
+                                {t('Connected with Google Site Kit; Search Console verification and the sitemap are handled there. You can leave this empty.')}
+                              </p>
+                            ) : null}
+                            <p className="flxseo-help">{e.help}</p>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+            <div className="flxseo-row" id="indexnow">
+              <div className="flxseo-caption">IndexNow</div>
+              <div className="flxseo-field">
+                <p>
+                  <Check checked={on('indexnow')} onChange={(v) => set('indexnow', v)} label={t('Instantly notify Bing, Yandex, DuckDuckGo (via Bing), Seznam and Naver about published and updated pages')} />
+                </p>
+                <p className="flxseo-help">
+                  {t('Key file:')}{' '}
+                  <a href={setup.indexnowUrl} target="_blank" rel="noopener noreferrer">
+                    {setup.indexnowKey}.txt
+                  </a>
+                  . {t('When on, the whole site is submitted once automatically. Google does not use IndexNow; add your sitemap in Search Console for Google.')}
+                  {!setup.sitePublic && (
+                    <>
+                      <br />
+                      <strong>{t('The site is hidden from search engines (Settings › Reading); IndexNow sends nothing.')}</strong>
+                    </>
+                  )}
+                  {setup.indexnowLast && (
+                    <>
+                      <br />
+                      {t('Last bulk submission:')} {setup.indexnowLast}
+                    </>
+                  )}
+                </p>
+                <p>
+                  <Button type="button" variant="outline" size="lg" disabled={indexnow.isPending} onClick={() => indexnow.mutate({ input: {} })}>
+                    {t('Submit the whole site now')}
+                  </Button>
+                </p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">{t('Indexing')}</div>
+              <div className="flxseo-field">
+                <p>
+                  <Check checked={on('noindexShop')} onChange={(v) => set('noindexShop', v)} label={t('Keep cart, checkout and My Account pages out of the index')} />
+                </p>
+                <p>
+                  <Check checked={on('noindexSearch')} onChange={(v) => set('noindexSearch', v)} label={t('Keep on-site search results out of the index')} />
+                </p>
+                <p>
+                  <Check checked={on('noindexAuthor')} onChange={(v) => set('noindexAuthor', v)} label={t('Turn off author pages (redirect to the home page, remove from the sitemap)')} />
+                </p>
+                <p>
+                  <Check checked={on('noindexTags')} onChange={(v) => set('noindexTags', v)} label={t('Keep tag pages out of the index (also removed from the sitemap; categories stay open)')} />
+                </p>
+                <p className="flxseo-help">{t('RSS feeds are always served with a "noindex" header; they should not show up as pages in Google.')}</p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">{t('Images')}</div>
+              <div className="flxseo-field">
+                <Check checked={on('autoAlt')} onChange={(v) => set('autoAlt', v)} label={t('Give images with empty alt text the media library alt text, or else the file name')} />
+              </div>
+            </div>
+          </CardContent>
+          {saveFooter}
+        </Card>
       )}
 
       {tab === 'kurum' && (
-        <div className="flx-raw flxseo-classic">
-          <table className="form-table" role="presentation">
-            <tbody>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-on">{t('Organization name')}</label>
-                </th>
-                <td>
-                  <input id="ys-on" type="text" className="large-text" value={text('orgName')} onChange={(e) => set('orgName', e.currentTarget.value)} />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-ot">{t('Organization type')}</label>
-                </th>
-                <td>
-                  <select id="ys-ot" value={draft.orgType ?? 'ORGANIZATION'} onChange={(e) => set('orgType', e.currentTarget.value as Settings['orgType'])}>
-                    <option value="NGO">{t('Association / NGO')}</option>
-                    <option value="ORGANIZATION">{t('Organization (Organization)')}</option>
-                  </select>{' '}
-                  {t('Founded')} <input type="text" className="small-text" aria-label={t('Founded')} value={text('founding')} onChange={(e) => set('founding', e.currentTarget.value)} />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-lg">{t('Logo (square)')}</label>
-                </th>
-                <td>
-                  <input id="ys-lg" type="text" className="large-text code" value={text('logo')} placeholder={setup.logoDefault} onChange={(e) => set('logo', e.currentTarget.value)} />
-                  <p className="description">{t('For the Google knowledge panel. At least 112×112 PNG. When empty, the Flux SEO icon.')}</p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">{t('Address')}</th>
-                <td>
-                  <input type="text" className="regular-text" placeholder={t('Street, number')} aria-label={t('Street, number')} value={text('street')} onChange={(e) => set('street', e.currentTarget.value)} />{' '}
-                  <input type="text" className="regular-text" placeholder={t('District, city')} aria-label={t('District, city')} value={text('locality')} onChange={(e) => set('locality', e.currentTarget.value)} />{' '}
-                  <input type="text" className="small-text" placeholder={t('Postal code')} aria-label={t('Postal code')} value={text('postal')} onChange={(e) => set('postal', e.currentTarget.value)} />{' '}
-                  <input type="text" className="small-text" maxLength={2} placeholder="TR" aria-label={t('Country code')} value={text('country')} onChange={(e) => set('country', e.currentTarget.value)} />
-                  <p className="description">{t('Country is a two-letter code (TR, US, DE). Empty fields are filled from the organization profile (Flux Setup) when it has an address or phone.')}</p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">{t('Contact')}</th>
-                <td>
-                  <input type="text" className="regular-text" placeholder="+90 ..." aria-label={t('Phone')} value={text('phone')} onChange={(e) => set('phone', e.currentTarget.value)} />{' '}
-                  <input type="text" className="regular-text" placeholder={t('email')} aria-label={t('Email')} value={text('email')} onChange={(e) => set('email', e.currentTarget.value)} />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-sa">{t('Social media profiles')}</label>
-                </th>
-                <td>
-                  <textarea
-                    id="ys-sa"
-                    className="large-text code"
-                    rows={5}
-                    placeholder={'https://www.instagram.com/...\nhttps://www.youtube.com/@...'}
-                    value={text('sameAs')}
-                    onChange={(e) => set('sameAs', e.currentTarget.value)}
-                  />
-                  <p className="description">{t('One address per line. Google matches the organization to these profiles.')}</p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-tw">{t('X (Twitter) username')}</label>
-                </th>
-                <td>
-                  <input id="ys-tw" type="text" className="regular-text" placeholder={t('@username')} value={text('twitter')} onChange={(e) => set('twitter', e.currentTarget.value)} />
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-ka">{t('Areas of expertise')}</label>
-                </th>
-                <td>
-                  <textarea id="ys-ka" className="large-text" rows={4} placeholder={t('One topic per line')} value={text('knowsAbout')} onChange={(e) => set('knowsAbout', e.currentTarget.value)} />
-                  <p className="description">{t('Topics the organization is an expert in (schema knowsAbout). Search engines and AI assistants match the organization to these topics. Left out when empty.')}</p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-as">{t('Area served')}</label>
-                </th>
-                <td>
-                  <input id="ys-as" type="text" className="regular-text" placeholder={t('e.g. United States')} value={text('areaServed')} onChange={(e) => set('areaServed', e.currentTarget.value)} />
-                  <p className="description">{t('Country served (schema areaServed). Left out when empty.')}</p>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <label htmlFor="ys-dl">{t('Donation call to action')}</label>
-                </th>
-                <td>
-                  <input id="ys-dl" type="text" className="regular-text" placeholder={t('e.g. Donate')} value={text('donateLabel')} onChange={(e) => set('donateLabel', e.currentTarget.value)} />{' '}
-                  <input
-                    type="text"
-                    className="regular-text code"
-                    placeholder={setup.homeUrl + '…/'}
-                    aria-label={t('Donation page address')}
-                    value={text('donateUrl')}
-                    onChange={(e) => set('donateUrl', e.currentTarget.value)}
-                  />
-                  <p className="description">{t('For organizations that accept donations (schema DonateAction). Left out when the label is empty; when the URL is empty the donation page is found automatically.')}</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          {classicSubmit}
-        </div>
+        <Card className="flxseo-form">
+          <CardContent className="flxseo-fields">
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-on">{t('Organization name')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-on" type="text" className="flxseo-large" value={text('orgName')} onChange={(e) => set('orgName', e.currentTarget.value)} />
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-ot">{t('Organization type')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <NativeSelect id="ys-ot" value={draft.orgType ?? 'ORGANIZATION'} onChange={(e) => set('orgType', e.currentTarget.value as Settings['orgType'])}>
+                  <NativeSelectOption value="NGO">{t('Association / NGO')}</NativeSelectOption>
+                  <NativeSelectOption value="ORGANIZATION">{t('Organization (Organization)')}</NativeSelectOption>
+                </NativeSelect>{' '}
+                <Label htmlFor="ys-founded">{t('Founded')}</Label>
+                <Input id="ys-founded" type="text" className="flxseo-small" value={text('founding')} onChange={(e) => set('founding', e.currentTarget.value)} />
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-lg">{t('Logo (square)')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-lg" type="text" className="flxseo-large flxseo-code" value={text('logo')} placeholder={setup.logoDefault} onChange={(e) => set('logo', e.currentTarget.value)} />
+                <p className="flxseo-help">{t('For the Google knowledge panel. At least 112×112 PNG. When empty, the Flux SEO icon.')}</p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">{t('Address')}</div>
+              <div className="flxseo-field">
+                <Input type="text" className="flxseo-regular" placeholder={t('Street, number')} aria-label={t('Street, number')} value={text('street')} onChange={(e) => set('street', e.currentTarget.value)} />{' '}
+                <Input type="text" className="flxseo-regular" placeholder={t('District, city')} aria-label={t('District, city')} value={text('locality')} onChange={(e) => set('locality', e.currentTarget.value)} />{' '}
+                <Input type="text" className="flxseo-small" placeholder={t('Postal code')} aria-label={t('Postal code')} value={text('postal')} onChange={(e) => set('postal', e.currentTarget.value)} />{' '}
+                <Input type="text" className="flxseo-small" maxLength={2} placeholder="TR" aria-label={t('Country code')} value={text('country')} onChange={(e) => set('country', e.currentTarget.value)} />
+                <p className="flxseo-help">{t('Country is a two-letter code (TR, US, DE). Empty fields are filled from the organization profile (Flux Setup) when it has an address or phone.')}</p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">{t('Contact')}</div>
+              <div className="flxseo-field">
+                <Input type="text" className="flxseo-regular" placeholder="+90 ..." aria-label={t('Phone')} value={text('phone')} onChange={(e) => set('phone', e.currentTarget.value)} />{' '}
+                <Input type="text" className="flxseo-regular" placeholder={t('email')} aria-label={t('Email')} value={text('email')} onChange={(e) => set('email', e.currentTarget.value)} />
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-sa">{t('Social media profiles')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Textarea
+                  id="ys-sa"
+                  className="flxseo-large flxseo-code"
+                  rows={5}
+                  placeholder={'https://www.instagram.com/...\nhttps://www.youtube.com/@...'}
+                  value={text('sameAs')}
+                  onChange={(e) => set('sameAs', e.currentTarget.value)}
+                />
+                <p className="flxseo-help">{t('One address per line. Google matches the organization to these profiles.')}</p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-tw">{t('X (Twitter) username')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-tw" type="text" className="flxseo-regular" placeholder={t('@username')} value={text('twitter')} onChange={(e) => set('twitter', e.currentTarget.value)} />
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-ka">{t('Areas of expertise')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Textarea id="ys-ka" className="flxseo-large" rows={4} placeholder={t('One topic per line')} value={text('knowsAbout')} onChange={(e) => set('knowsAbout', e.currentTarget.value)} />
+                <p className="flxseo-help">{t('Topics the organization is an expert in (schema knowsAbout). Search engines and AI assistants match the organization to these topics. Left out when empty.')}</p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-as">{t('Area served')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-as" type="text" className="flxseo-regular" placeholder={t('e.g. United States')} value={text('areaServed')} onChange={(e) => set('areaServed', e.currentTarget.value)} />
+                <p className="flxseo-help">{t('Country served (schema areaServed). Left out when empty.')}</p>
+              </div>
+            </div>
+            <div className="flxseo-row">
+              <div className="flxseo-caption">
+                <Label htmlFor="ys-dl">{t('Donation call to action')}</Label>
+              </div>
+              <div className="flxseo-field">
+                <Input id="ys-dl" type="text" className="flxseo-regular" placeholder={t('e.g. Donate')} value={text('donateLabel')} onChange={(e) => set('donateLabel', e.currentTarget.value)} />{' '}
+                <Input
+                  type="text"
+                  className="flxseo-regular flxseo-code"
+                  placeholder={setup.homeUrl + '…/'}
+                  aria-label={t('Donation page address')}
+                  value={text('donateUrl')}
+                  onChange={(e) => set('donateUrl', e.currentTarget.value)}
+                />
+                <p className="flxseo-help">{t('For organizations that accept donations (schema DonateAction). Left out when the label is empty; when the URL is empty the donation page is found automatically.')}</p>
+              </div>
+            </div>
+          </CardContent>
+          {saveFooter}
+        </Card>
       )}
 
       {tab === 'ayarlar' && (
-        <div className="flx-raw flxseo-au" id="flxseo-au">
+        <div className="flxseo-au" id="flxseo-au">
           <section className="au-grid2">
-            <div className="au-card au-settings" data-freq={(draft.auditFreq ?? 'DAILY').toLowerCase()}>
+            <Card className="au-card au-settings" data-freq={(draft.auditFreq ?? 'DAILY').toLowerCase()}>
               <h2>{t('Site audit and agent readiness')}</h2>
               <p>
-                <label htmlFor="au-key">
+                <Label htmlFor="au-key">
                   <strong>{t('PageSpeed Insights API key')}</strong>
-                </label>
-                <br />
-                <input
+                </Label>
+                <Input
                   type="password"
                   id="au-key"
-                  className="regular-text code"
+                  className="flxseo-regular flxseo-code"
                   autoComplete="off"
                   value={psiKey}
                   placeholder={setup.psiKeySaved ? t('Saved (type to replace)') : 'AIza…'}
@@ -530,7 +531,7 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                     label={t('Delete key')}
                   />
                 ) : null}
-                <span className="description">
+                <span className="flxseo-help">
                   {t('Optional but recommended: the keyless quota is shared and runs out quickly. In Google Cloud Console › APIs, enable "PageSpeed Insights API" and create a free key.')}
                 </span>
               </p>
@@ -539,14 +540,13 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                   <strong>{t('Agentic browsing')}</strong>
                 </legend>
                 <Check checked={on('llms')} onChange={(v) => set('llms', v)} label={t('Generate /llms.txt (site name, description, menu pages, recent content)')} />
-                <br />
-                <label htmlFor="au-intro" className="au-sub">
+                <Label htmlFor="au-intro" className="au-sub">
                   {t('llms.txt intro text (optional)')}
-                </label>
-                <textarea
+                </Label>
+                <Textarea
                   id="au-intro"
                   rows={3}
-                  className="large-text"
+                  className="flxseo-large"
                   placeholder={t('E.g. who your organization is, what it does, which pages agents should read first.')}
                   value={text('llmsIntro')}
                   onChange={(e) => set('llmsIntro', e.currentTarget.value)}
@@ -556,11 +556,9 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                   onChange={(v) => set('webmcp', v)}
                   label={t('WebMCP: register site tools for browser agents (search, read page as Markdown, site overview) and mark the search form as a tool')}
                 />
-                <br />
                 <Check checked={on('markdown')} onChange={(v) => set('markdown', v)} label={t('Serve Markdown when an agent asks for it (Accept: text/markdown)')} />
-                <br />
                 <Check checked={on('contentSignal')} onChange={(v) => set('contentSignal', v)} label={t('Declare Content-Signal in robots.txt')} />
-                <span className="au-cs">
+                <div className="au-cs">
                   {(
                     [
                       ['csSearch', t('Search (search)')],
@@ -568,17 +566,17 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                       ['csAiTrain', t('AI training (ai-train)')],
                     ] as [SettingsKey, string][]
                   ).map(([k, l]) => (
-                    <label key={k}>
-                      {l}
-                      <select value={text(k)} onChange={(e) => set(k, e.currentTarget.value as Settings[typeof k])}>
-                        <option value="yes">{t('Allowed')}</option>
-                        <option value="no">{t('Not allowed')}</option>
-                        <option value="">{t('Not stated')}</option>
-                      </select>
-                    </label>
+                    <div key={k}>
+                      <Label htmlFor={'au-' + k}>{l}</Label>
+                      <NativeSelect id={'au-' + k} value={text(k)} onChange={(e) => set(k, e.currentTarget.value as Settings[typeof k])}>
+                        <NativeSelectOption value="yes">{t('Allowed')}</NativeSelectOption>
+                        <NativeSelectOption value="no">{t('Not allowed')}</NativeSelectOption>
+                        <NativeSelectOption value="">{t('Not stated')}</NativeSelectOption>
+                      </NativeSelect>
+                    </div>
                   ))}
-                </span>
-                <span className="description">
+                </div>
+                <span className="flxseo-help">
                   {t(
                     'Content signals tell crawlers how your content may be used: in search results, as live input to AI answers, and for training AI models. They are a stated preference; crawlers are not forced to follow them.',
                   )}
@@ -589,15 +587,10 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                   <strong>{t('Security headers')}</strong>
                 </legend>
                 <Check checked={on('hdrFrame')} onChange={(v) => set('hdrFrame', v)} label={t("Clickjacking protection (X-Frame-Options: SAMEORIGIN, frame-ancestors 'self')")} />
-                <br />
                 <Check checked={on('hdrCoop')} onChange={(v) => set('hdrCoop', v)} label={t('Origin isolation (Cross-Origin-Opener-Policy: same-origin-allow-popups)')} />
-                <br />
                 <Check checked={on('hdrCsp')} onChange={(v) => set('hdrCsp', v)} label={t("Basic CSP (object-src 'none'; base-uri 'self'; upgrade-insecure-requests)")} />
-                <br />
                 <Check checked={on('hstsSub')} onChange={(v) => set('hstsSub', v)} label={t('HSTS covers subdomains (includeSubDomains)')} />
-                <br />
                 <Check checked={on('hstsPreload')} onChange={(v) => set('hstsPreload', v)} label={t('HSTS preload (takes months to undo; every subdomain must be HTTPS)')} />
-                <br />
                 <Check checked={on('hdrPerm')} onChange={(v) => set('hdrPerm', v)} label={t('Permissions-Policy: camera, microphone and location off')} />
               </fieldset>
               <fieldset>
@@ -605,64 +598,60 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                   <strong>{t('Hardening')}</strong>
                 </legend>
                 <Check checked={on('hideUsers')} onChange={(v) => set('hideUsers', v)} label={t('Hide user names from visitors (REST user list, ?author=N, user sitemap)')} />
-                <br />
                 <Check checked={on('hideVersions')} onChange={(v) => set('hideVersions', v)} label={t('Hide version traces (X-Powered-By, generator tag, readme.html)')} />
-                <br />
                 <Check checked={on('noXmlrpc')} onChange={(v) => set('noXmlrpc', v)} label={t('Turn off XML-RPC (keep on if you use Jetpack or an old mobile app)')} />
               </fieldset>
               <fieldset>
                 <legend>
                   <strong>{t('Automatic audit')}</strong>
                 </legend>
-                <span className="au-sched">
-                  <label>
-                    {t('Frequency')}
-                    <select id="au-freq" value={draft.auditFreq ?? 'DAILY'} onChange={(e) => set('auditFreq', e.currentTarget.value as Settings['auditFreq'])}>
-                      <option value="DAILY">{t('Daily')}</option>
-                      <option value="WEEKLY">{t('Weekly')}</option>
-                      <option value="OFF">{t('Off')}</option>
-                    </select>
-                  </label>
-                  <label className="au-day">
-                    {t('Day')}
-                    <select value={text('auditDay') || '1'} onChange={(e) => set('auditDay', e.currentTarget.value)}>
+                <div className="au-sched">
+                  <div>
+                    <Label htmlFor="au-freq">{t('Frequency')}</Label>
+                    <NativeSelect id="au-freq" value={draft.auditFreq ?? 'DAILY'} onChange={(e) => set('auditFreq', e.currentTarget.value as Settings['auditFreq'])}>
+                      <NativeSelectOption value="DAILY">{t('Daily')}</NativeSelectOption>
+                      <NativeSelectOption value="WEEKLY">{t('Weekly')}</NativeSelectOption>
+                      <NativeSelectOption value="OFF">{t('Off')}</NativeSelectOption>
+                    </NativeSelect>
+                  </div>
+                  <div className="au-day">
+                    <Label htmlFor="au-day">{t('Day')}</Label>
+                    <NativeSelect id="au-day" value={text('auditDay') || '1'} onChange={(e) => set('auditDay', e.currentTarget.value)}>
                       {[t('Monday'), t('Tuesday'), t('Wednesday'), t('Thursday'), t('Friday'), t('Saturday'), t('Sunday')].map((d, i) => (
-                        <option key={d} value={String(i + 1)}>
+                        <NativeSelectOption key={d} value={String(i + 1)}>
                           {d}
-                        </option>
+                        </NativeSelectOption>
                       ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t('Time')}
-                    <select value={text('auditHour') || '3'} onChange={(e) => set('auditHour', e.currentTarget.value)}>
+                    </NativeSelect>
+                  </div>
+                  <div>
+                    <Label htmlFor="au-hour">{t('Time')}</Label>
+                    <NativeSelect id="au-hour" value={text('auditHour') || '3'} onChange={(e) => set('auditHour', e.currentTarget.value)}>
                       {Array.from({ length: 24 }, (_, h) => (
-                        <option key={h} value={String(h)}>
+                        <NativeSelectOption key={h} value={String(h)}>
                           {String(h).padStart(2, '0') + ':00'}
-                        </option>
+                        </NativeSelectOption>
                       ))}
-                    </select>
-                  </label>
-                </span>
-                <span className="description">
+                    </NativeSelect>
+                  </div>
+                </div>
+                <span className="flxseo-help">
                   {t('Runs in the background and saves the result to Report history. The time uses the site time zone; if the site gets no visit at that time, it starts on the next request.')}
                 </span>
                 <Check checked={on('auditPsi')} onChange={(v) => set('auditPsi', v)} label={t('Also run PageSpeed Insights (mobile + desktop; needs the API key)')} />
-                <br />
                 <Check checked={on('auditLive')} onChange={(v) => set('auditLive', v)} label={t('Also run the live security check (the site checks itself from outside)')} />
-                <br />
                 <Check checked={on('auditMail')} onChange={(v) => set('auditMail', v)} label={t('Send an email when a new critical or high priority recommendation appears')} />
-                <label htmlFor="au-mail" className="au-sub">
+                <Label htmlFor="au-mail" className="au-sub">
                   {t('Email address (empty: site admin)')}
-                </label>
-                <input type="email" id="au-mail" className="regular-text" value={text('auditMailTo')} placeholder={setup.adminEmail} onChange={(e) => set('auditMailTo', e.currentTarget.value)} />
+                </Label>
+                <Input type="email" id="au-mail" className="flxseo-regular" value={text('auditMailTo')} placeholder={setup.adminEmail} onChange={(e) => set('auditMailTo', e.currentTarget.value)} />
               </fieldset>
-              <button type="submit" className="button button-primary" disabled={busy}>
+              <Button type="submit" size="lg" disabled={busy}>
                 {t('Save')}
-              </button>
-            </div>
+              </Button>
+            </Card>
 
-            <div className="au-card au-guide">
+            <Card className="au-card au-guide">
               <h2>{t('New site build guide')}</h2>
               <p>
                 {t(
@@ -677,7 +666,7 @@ function SettingsTabs({ tab, t, onNotice, dirty, setDirty }: { tab: Tab; t: Tran
                   <li key={x}>{x}</li>
                 ))}
               </ul>
-            </div>
+            </Card>
           </section>
         </div>
       )}
@@ -709,9 +698,9 @@ function GuideButton({ lang, label, t, onError }: { lang: FlxSeoGuideLang; label
     }
   };
   return (
-    <button type="button" className="button" disabled={busy} onClick={() => void run()}>
+    <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => void run()}>
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -729,12 +718,16 @@ function rich(text: string, parts: ReactNode[]): ReactNode[] {
 
 function ContentCheck({ t }: { t: Translate }) {
   const q = useFlxQuery(FlxSeoContentCheck, { limit: 300 });
+  const [selected, setSelected] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement | null>(null);
   if (q.isLoading) return <Loading />;
   const d = q.data?.flxSeoContentCheck;
-  if (q.isError || !d) return <div className="flxseo-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !d) return <Alert variant="destructive"><AlertDescription>{q.error?.message || t('The action could not be completed.')}</AlertDescription></Alert>;
   const rows = d.items.slice(0, 100);
+  const item = rows.find((row) => row.databaseId === selected);
   return (
-    <div className="flx-raw flxseo-classic">
+    <Card className="flxseo-content">
       <p>
         {rich(t('%1$s published items were checked; %2$s have recommendations. To fix one, open the item and use the %3$s panel on the right or tell the AI assistant (MCP) "fix the SEO gaps".', '%1$s', '%2$s', '%3$s'), [
           <strong key="c">{d.checked}</strong>,
@@ -742,18 +735,25 @@ function ContentCheck({ t }: { t: Translate }) {
           <em key="e">SEO</em>,
         ])}
       </p>
-      <table className="widefat striped">
-        <thead>
-          <tr>
-            <th>{t('Content')}</th>
-            <th>{t('Type')}</th>
-            <th>{t('Suggestions')}</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table className="flxseo-check-table">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('Content')}</TableHead>
+            <TableHead>{t('Type')}</TableHead>
+            <TableHead>{t('Suggestions')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((r) => (
-            <tr key={r.databaseId}>
-              <td>
+            <TableRow
+              key={r.databaseId}
+              onClick={(e) => {
+                if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                if ((e.target as Element).closest('a, button') || window.getSelection()?.toString()) return;
+                e.currentTarget.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')?.click();
+              }}
+            >
+              <TableCell>
                 {r.editUrl ? (
                   <a href={r.editUrl}>
                     <strong>{r.title}</strong>
@@ -765,27 +765,66 @@ function ContentCheck({ t }: { t: Translate }) {
                 <a href={r.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }}>
                   {t('view')}
                 </a>
-              </td>
-              <td>{r.postType}</td>
-              <td>
-                <ul style={{ margin: 0 }}>
-                  {r.issues.map((i) => (
-                    <li key={i.code} style={{ color: i.level === 'ERROR' ? 'var(--flxa-error, #d63638)' : 'var(--flxa-warn, #8a6100)' }}>
-                      {i.message}
-                    </li>
-                  ))}
-                </ul>
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell><Badge variant="secondary">{r.postType}</Badge></TableCell>
+              <TableCell>
+                <div className="flxseo-summary">
+                  <span>{r.issues[0]?.message}</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-haspopup="dialog"
+                    aria-label={t('Suggestions') + ' · ' + r.title + ' (' + r.issues.length + ')'}
+                    onClick={(e) => {
+                      trigger.current = e.currentTarget;
+                      setSelected(r.databaseId);
+                      setOpen(true);
+                    }}
+                  >
+                    <Badge variant={r.issues.some((issue) => issue.level === 'ERROR') ? 'destructive-light' : 'warning-light'}>{r.issues.length}</Badge>
+                    <ChevronRight aria-hidden="true" />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
           ))}
           {rows.length === 0 && (
-            <tr>
-              <td colSpan={3}>{t('All good.')}</td>
-            </tr>
+            <TableRow>
+              <TableCell colSpan={3}>{t('All good.')}</TableCell>
+            </TableRow>
           )}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+      <Sheet open={open && !!item} onOpenChange={setOpen}>
+        {item && (
+          <SheetContent
+            className="flxseo-suggestions"
+            onCloseAutoFocus={(e) => {
+              if (trigger.current?.isConnected) {
+                e.preventDefault();
+                trigger.current.focus({ preventScroll: true });
+              }
+            }}
+          >
+            <SheetHeader>
+              <SheetTitle>
+                {item.editUrl ? <a href={item.editUrl}>{item.title || t('Content')}</a> : item.title || t('Content')}
+              </SheetTitle>
+              <SheetDescription>{item.postType} · {t('Suggestions')} ({item.issues.length})</SheetDescription>
+            </SheetHeader>
+            <div className="flxseo-issues">
+              {item.issues.map((issue) => (
+                <Alert key={issue.code} variant={issue.level === 'ERROR' ? 'destructive' : 'warning'} role="note">
+                  <AlertDescription>{issue.message}</AlertDescription>
+                </Alert>
+              ))}
+              <a href={item.url} target="_blank" rel="noopener noreferrer">{t('view')} <ArrowUpRight className="flxseo-icon" size={14} aria-hidden="true" /></a>
+            </div>
+          </SheetContent>
+        )}
+      </Sheet>
+    </Card>
   );
 }
 
@@ -834,7 +873,7 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
 
   if (q.isLoading) return <Loading />;
   const a = q.data?.flxSeoAudit;
-  if (q.isError || !a) return <div className="flxseo-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !a) return <Alert variant="destructive"><AlertDescription>{q.error?.message || t('The action could not be completed.')}</AlertDescription></Alert>;
   const history = q.data?.flxSeoAuditHistory ?? null;
 
   const apply = (audit: AuditData['flxSeoAudit'] | null | undefined, hist: AuditData['flxSeoAuditHistory'] | null | undefined) => {
@@ -914,8 +953,8 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
   const count = (p: FlxSeoPriority) => a.counts[p.toLowerCase() as 'critical'];
 
   return (
-    <div className="flx-raw flxseo-au" id="flxseo-au">
-      <section className="au-card au-head">
+    <div className="flxseo-au" id="flxseo-au">
+      <Card className="au-card au-head">
         <div className="au-head__text">
           <h2>{t('Site audit')}</h2>
           <p>
@@ -935,13 +974,13 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
           </p>
         </div>
         <div className="au-run" id="au-run">
-          <label className="screen-reader-text" htmlFor="au-url">
+          <Label className="sr-only" htmlFor="au-url">
             {t('Address to audit')}
-          </label>
-          <input
+          </Label>
+          <Input
             type="url"
             id="au-url"
-            className="regular-text"
+            className="flxseo-regular"
             value={url}
             placeholder={a.auditUrl}
             onChange={(e) => setUrl(e.currentTarget.value)}
@@ -952,26 +991,26 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
               }
             }}
           />
-          <button type="button" className="button button-primary" disabled={running} onClick={() => void runLocal()}>
+          <Button type="button" size="lg" disabled={running} onClick={() => void runLocal()}>
             {t('On-site audit')}
-          </button>
-          <button type="button" className="button" disabled={running} onClick={() => void runPsi()}>
+          </Button>
+          <Button type="button" variant="outline" size="lg" disabled={running} onClick={() => void runPsi()}>
             {t('Measure with PageSpeed')}
-          </button>
-          <button type="button" className="button" disabled={running} onClick={() => void runLive()}>
+          </Button>
+          <Button type="button" variant="outline" size="lg" disabled={running} onClick={() => void runLive()}>
             {t('Live security check')}
-          </button>
+          </Button>
         </div>
         <p className="au-status" id="au-status" role="status" aria-live="polite">
           {running ? status : history?.running ? t('An audit is running in the background…') : ''}
         </p>
-      </section>
+      </Card>
 
       <section className="au-scores">
         {(['MOBILE', 'DESKTOP'] as FlxSeoStrategy[]).map((st) => {
           const p = a.pageSpeed.find((x) => x.strategy === st);
           return (
-            <div key={st} className="au-card au-strat">
+            <Card key={st} className="au-card au-strat">
               <h3>
                 {st === 'MOBILE' ? t('Mobile') : t('Desktop')}
                 {p ? <span className="au-meta">{p.time.relative + (p.lighthouse ? ' · Lighthouse ' + p.lighthouse : '')}</span> : null}
@@ -997,12 +1036,12 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
                   ) : null}
                 </>
               )}
-            </div>
+            </Card>
           );
         })}
-        <div className="au-card au-strat au-agentic">
+        <Card className="au-card au-strat au-agentic">
           <h3>
-            {t('Agentic browsing')} <span className={'au-pill au-tone-' + (a.agenticPassed === a.agentic.length ? 'good' : 'mid')}>{a.agenticPassed + '/' + a.agentic.length}</span>
+            {t('Agentic browsing')} <Badge variant={a.agenticPassed === a.agentic.length ? 'success-light' : 'warning-light'} radius="full">{a.agenticPassed + '/' + a.agentic.length}</Badge>
           </h3>
           <ul className="au-checks">
             {a.agentic.map((c) => (
@@ -1017,53 +1056,53 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
             </a>{' '}
             · {a.mcpServerOn ? t('MCP server on') : t('MCP server off')}
           </p>
-        </div>
+        </Card>
       </section>
 
       <LiveCheck live={a.live ?? null} t={t} />
 
-      <section className="au-card au-findings">
+      <Card className="au-card au-findings">
         <div className="au-bar">
           <h2>
             {t('Recommendations')} <span className="au-meta">{a.findings.length.toLocaleString()}</span>
           </h2>
           <div className="au-filters" role="group" aria-label={t('Filter by priority')}>
-            <button type="button" className={'au-chip' + (prio === '' ? ' is-on' : '')} aria-pressed={prio === ''} onClick={() => setPrio('')}>
+            <Button type="button" size="sm" variant={prio === '' ? 'default' : 'outline'} aria-pressed={prio === ''} onClick={() => setPrio('')}>
               {t('All')}
-            </button>
+            </Button>
             {PRIORITIES.map((p) => (
-              <button key={p} type="button" className={'au-chip au-p-' + p.toLowerCase() + (prio === p ? ' is-on' : '')} aria-pressed={prio === p} onClick={() => setPrio(prio === p ? '' : p)}>
+              <Button key={p} type="button" size="sm" variant={prio === p ? 'default' : 'outline'} aria-pressed={prio === p} onClick={() => setPrio(prio === p ? '' : p)}>
                 {prioLabel[p]} <b>{count(p)}</b>
-              </button>
+              </Button>
             ))}
           </div>
-          <label className="screen-reader-text" htmlFor="au-cat">
+          <Label className="sr-only" htmlFor="au-cat">
             {t('Section')}
-          </label>
-          <select id="au-cat" value={cat} onChange={(e) => setCat(e.currentTarget.value)}>
-            <option value="">{t('All sections')}</option>
+          </Label>
+          <NativeSelect id="au-cat" value={cat} onChange={(e) => setCat(e.currentTarget.value)}>
+            <NativeSelectOption value="">{t('All sections')}</NativeSelectOption>
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
+              <NativeSelectOption key={c} value={c}>
                 {catLabel[c]}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         {a.findings.length === 0 ? <p className="au-empty">{a.local ? t('No recommendations. All good.') : t('Start the audit; recommendations are listed here by priority.')}</p> : null}
         <div className="au-list">
           {list.map((f) => (
             <details key={f.id} className={'au-f au-p-' + f.priority.toLowerCase()}>
               <summary>
-                <span className={'au-badge au-p-' + f.priority.toLowerCase()}>{f.priorityLabel}</span>
+                <Badge variant="secondary" className={'au-badge au-p-' + f.priority.toLowerCase()}>{f.priorityLabel}</Badge>
                 <span className="au-f__title">
                   {f.title}
                   {f.detail ? <span className="au-f__detail"> {f.detail}</span> : null}
                 </span>
                 <span className="au-tags">
                   {[...new Set([f.category, ...f.also])].map((c) => (
-                    <span key={c} className="au-tag">
+                    <Badge key={c} variant="secondary" size="sm">
                       {catLabel[c] ?? c}
-                    </span>
+                    </Badge>
                   ))}
                 </span>
               </summary>
@@ -1087,15 +1126,15 @@ function Audit({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => 
                   {f.sources.map((x) => sourceLabel[x]).join(', ')} · <code>{f.id}</code>
                 </p>
                 {f.fixId ? (
-                  <button type="button" className="button button-primary" disabled={fix.isPending} onClick={() => applyFix(f)}>
+                  <Button type="button" size="lg" disabled={fix.isPending} onClick={() => applyFix(f)}>
                     {f.fixLabel || t('Fix')}
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </details>
           ))}
         </div>
-      </section>
+      </Card>
 
       <History history={history} t={t} />
     </div>
@@ -1119,7 +1158,7 @@ function LiveCheck({ live, t }: { live: LiveHost | null; t: Translate }) {
   }
   const n = (s: string) => (live?.rows ?? []).filter((r) => r.status === s).length;
   return (
-    <section className="au-card au-live">
+    <Card className="au-card au-live">
       <h2>
         {t('Live security check')}
         {live ? (
@@ -1136,9 +1175,11 @@ function LiveCheck({ live, t }: { live: LiveHost | null; t: Translate }) {
         <p className="au-empty">{t('Not run yet. Press "Live security check"; it also runs with the automatic audit.')}</p>
       ) : (
         <>
-          {live.error ? <div className="flxseo-notice is-error">{live.error}</div> : null}
+          {live.error ? <Alert variant="destructive"><AlertDescription>{live.error}</AlertDescription></Alert> : null}
           <p className="au-live__sum">
-            <span className="au-pill au-tone-good">✓ {n('OK')}</span> <span className="au-pill au-tone-mid">⚠ {n('WARN')}</span> <span className="au-pill au-tone-bad">✕ {n('BAD')}</span>
+            <Badge variant="success-light" radius="full">✓ {n('OK')}</Badge>
+            <Badge variant="warning-light" radius="full">⚠ {n('WARN')}</Badge>
+            <Badge variant="destructive-light" radius="full">✕ {n('BAD')}</Badge>
           </p>
           {groups.map((g) => {
             const bad = g.rows.some((r) => r.status === 'BAD' || r.status === 'WARN');
@@ -1152,7 +1193,7 @@ function LiveCheck({ live, t }: { live: LiveHost | null; t: Translate }) {
                     <li key={r.id} className={'au-live__row is-' + r.status.toLowerCase()}>
                       <span className="au-live__mark" title={statusLabel[r.status]}>
                         <span aria-hidden="true">{LIVE_MARK[r.status]}</span>
-                        <span className="screen-reader-text">{statusLabel[r.status]}</span>
+                        <span className="sr-only">{statusLabel[r.status]}</span>
                       </span>
                       <strong className="au-live__label">{r.label}</strong>
                       <span className="au-live__detail">{r.detail}</span>
@@ -1164,7 +1205,7 @@ function LiveCheck({ live, t }: { live: LiveHost | null; t: Translate }) {
           })}
         </>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -1251,7 +1292,7 @@ function History({ history, t }: { history: AuditData['flxSeoAuditHistory'] | nu
     ['low', t('Low')],
   ];
   return (
-    <section className="au-card au-history" id="au-history">
+    <Card className="au-card au-history" id="au-history">
       <div className="au-bar">
         <h2>
           {t('Report history')} <span className="au-meta">{(history?.total ?? 0).toLocaleString()}</span>
@@ -1279,9 +1320,9 @@ function History({ history, t }: { history: AuditData['flxSeoAuditHistory'] | nu
                 strats.length > 1 ? (
                   <span className="au-seg" role="group" aria-label={t('Device')}>
                     {strats.map(([st, l]) => (
-                      <button key={st} type="button" className={'au-chip' + (dev === st ? ' is-on' : '')} aria-pressed={dev === st} onClick={() => setDev(st)}>
+                      <Button key={st} type="button" size="sm" variant={dev === st ? 'default' : 'outline'} aria-pressed={dev === st} onClick={() => setDev(st)}>
                         {l}
-                      </button>
+                      </Button>
                     ))}
                   </span>
                 ) : null
@@ -1292,83 +1333,81 @@ function History({ history, t }: { history: AuditData['flxSeoAuditHistory'] | nu
               empty={hasPsi ? t('No data yet.') : t('No report with a PageSpeed run yet. Enter the API key and turn on PageSpeed in the automatic audit.')}
             />
           </div>
-          <div className="au-table-wrap">
-            <table className="au-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Date')}</th>
-                  <th scope="col">{t('Trigger')}</th>
-                  <th scope="col">{t('Recommendations')}</th>
-                  <th scope="col">{t('PageSpeed scores')}</th>
-                  <th scope="col">{t('Change')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {entries.map((e, i) => (
-                  <tr key={e.time.iso + i}>
-                    <td className="au-td-date">
-                      {e.time.label}
-                      <br />
-                      <span className="au-meta">{e.time.relative}</span>
-                    </td>
-                    <td className="au-td-trig">{e.triggerLabel}</td>
-                    <td className="au-counts">
-                      {prioCls.map(([k, l]) => (
-                        <span key={k} className={'au-badge au-p-' + k} title={l}>
-                          {e.counts[k]}
-                        </span>
-                      ))}
-                    </td>
-                    <td className="au-scorecell">
-                      {e.scores.length === 0 ? (
-                        <span className="au-meta">{t('PageSpeed not run')}</span>
-                      ) : (
-                        strat.map(([st, l]) => {
-                          const row = e.scores.filter((x) => x.strategy === st);
-                          return row.length ? (
-                            <span key={st} className="au-srow">
-                              <span className="au-srow__k">{l}</span>
-                              {row.map((x) => (
-                                <span key={x.category} className={'au-tone-' + tone(x.score)} title={cats.find((c) => c[0] === x.category)?.[1] ?? x.category}>
-                                  {x.score ?? '–'}
-                                </span>
-                              ))}
-                            </span>
-                          ) : null;
-                        })
-                      )}
-                    </td>
-                    <td className="au-td-diff">
-                      {e.added.length === 0 && e.resolved.length === 0 ? (
-                        <span className="au-meta">{t('No change')}</span>
-                      ) : (
-                        <details>
-                          <summary>
-                            {e.added.length > 0 ? <span className="au-tone-bad">{'+' + e.added.length + ' ' + t('new')}</span> : null}{' '}
-                            {e.resolved.length > 0 ? <span className="au-tone-good">{'−' + e.resolved.length + ' ' + t('resolved')}</span> : null}
-                          </summary>
-                          <ul className="au-diff">
-                            {e.added.map((x) => (
-                              <li key={'a' + x.id} className="au-tone-bad">
-                                + {x.title}
-                              </li>
+          <Table className="au-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t('Date')}</TableHead>
+                <TableHead scope="col">{t('Trigger')}</TableHead>
+                <TableHead scope="col">{t('Recommendations')}</TableHead>
+                <TableHead scope="col">{t('PageSpeed scores')}</TableHead>
+                <TableHead scope="col">{t('Change')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {entries.map((e, i) => (
+                <TableRow key={e.time.iso + i}>
+                  <TableCell className="au-td-date">
+                    {e.time.label}
+                    <br />
+                    <span className="au-meta">{e.time.relative}</span>
+                  </TableCell>
+                  <TableCell className="au-td-trig">{e.triggerLabel}</TableCell>
+                  <TableCell className="au-counts">
+                    {prioCls.map(([k, l]) => (
+                      <Badge variant="secondary" key={k} className={'au-badge au-p-' + k} title={l}>
+                        {e.counts[k]}
+                      </Badge>
+                    ))}
+                  </TableCell>
+                  <TableCell className="au-scorecell">
+                    {e.scores.length === 0 ? (
+                      <span className="au-meta">{t('PageSpeed not run')}</span>
+                    ) : (
+                      strat.map(([st, l]) => {
+                        const row = e.scores.filter((x) => x.strategy === st);
+                        return row.length ? (
+                          <span key={st} className="au-srow">
+                            <span className="au-srow__k">{l}</span>
+                            {row.map((x) => (
+                              <span key={x.category} className={'au-tone-' + tone(x.score)} title={cats.find((c) => c[0] === x.category)?.[1] ?? x.category}>
+                                {x.score ?? '–'}
+                              </span>
                             ))}
-                            {e.resolved.map((x) => (
-                              <li key={'r' + x.id} className="au-tone-good">
-                                ✓ {x.title}
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                          </span>
+                        ) : null;
+                      })
+                    )}
+                  </TableCell>
+                  <TableCell className="au-td-diff">
+                    {e.added.length === 0 && e.resolved.length === 0 ? (
+                      <span className="au-meta">{t('No change')}</span>
+                    ) : (
+                      <details>
+                        <summary>
+                          {e.added.length > 0 ? <span className="au-tone-bad">{'+' + e.added.length + ' ' + t('new')}</span> : null}{' '}
+                          {e.resolved.length > 0 ? <span className="au-tone-good">{'−' + e.resolved.length + ' ' + t('resolved')}</span> : null}
+                        </summary>
+                        <ul className="au-diff">
+                          {e.added.map((x) => (
+                            <li key={'a' + x.id} className="au-tone-bad">
+                              + {x.title}
+                            </li>
+                          ))}
+                          {e.resolved.map((x) => (
+                            <li key={'r' + x.id} className="au-tone-good">
+                              ✓ {x.title}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </>
       )}
-    </section>
+    </Card>
   );
 }

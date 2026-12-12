@@ -1,5 +1,6 @@
 // Flux Analytics › Journeys: how visitors move through the site (flow chart and frequent paths).
 // Same screen in wp-admin and the FluxWP app; data over the FlxAnalyticsJourneys GraphQL query.
+import { Badge, Button, Card, CardHeader, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxAnalyticsJourneys } from '@fluxwp/graphql/operations';
@@ -51,27 +52,27 @@ function Journeys() {
         <FilterBar f={f} set={set} />
       </div>
       <div className="flxan-jbar">
-        <label className="flxan-switch">
+        <Label className="flxan-switch">
           <input type="checkbox" checked={cmp} onChange={(e) => setParam('cmp', e.target.checked ? null : '0')} />
           <span />
           {t('Compare with the previous period')}
-        </label>
-        <label className={'flxan-jgoal' + (goal ? ' on' : '')}>
+        </Label>
+        <Label className={'flxan-jgoal' + (goal ? ' on' : '')}>
           <span className="flxan-jgoal__ico" aria-hidden="true">◎</span>
           {t('Goal page')}{' '}
-          <select value={goal} onChange={(e) => setParam('goal', e.target.value)}>
+          <NativeSelect value={goal} onChange={(e) => setParam('goal', e.target.value)}>
             {goals.map((g) => (
-              <option key={g.value} value={g.value}>
+              <NativeSelectOption key={g.value} value={g.value}>
                 {g.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-        </label>
-        <label className="flxan-switch" title={t('Collect sub pages such as /news/… in one box')}>
+          </NativeSelect>
+        </Label>
+        <Label className="flxan-switch" title={t('Collect sub pages such as /news/… in one box')}>
           <input type="checkbox" checked={group} onChange={(e) => setParam('group', e.target.checked ? '1' : null)} />
           <span />
           {t('Group pages')}
-        </label>
+        </Label>
       </div>
 
       <div className="flxan-cards flxan-kpis flxan-kpis--5">
@@ -100,60 +101,60 @@ function Journeys() {
         ))}
       </datalist>
 
-      <div className="flxan-panel flxan-flowpanel">
-        <div className="flxan-panel__head">
+      <Card className="flxan-panel flxan-flowpanel">
+        <CardHeader className="flxan-panel__head">
           <h2>{t('Paths from the entry')}</h2>
           <div className="flxan-jctl">
-            <label className="flxan-jfield">
+            <Label className="flxan-jfield">
               <span>{t('Starting at')}</span>
-              <input className="flxan-in" list="flxan-jpages" placeholder={t('All pages')} defaultValue={from} key={'f' + from} onBlur={(e) => setParam('from', byLabel(e.target.value.trim()))} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
-            </label>
-            <label className="flxan-jfield">
+              <Input className="flxan-in" list="flxan-jpages" placeholder={t('All pages')} defaultValue={from} key={'f' + from} onBlur={(e) => setParam('from', byLabel(e.target.value.trim()))} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            </Label>
+            <Label className="flxan-jfield">
               <span>{t('Ending at')}</span>
-              <input className="flxan-in" list="flxan-jpages" placeholder={t('All pages')} defaultValue={to} key={'t' + to} onBlur={(e) => setParam('to', byLabel(e.target.value.trim()))} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
-            </label>
+              <Input className="flxan-in" list="flxan-jpages" placeholder={t('All pages')} defaultValue={to} key={'t' + to} onBlur={(e) => setParam('to', byLabel(e.target.value.trim()))} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            </Label>
             <div className="flxan-jfield">
               <span>{t('Steps')}</span>
               <div className="flxan-stepper">
-                <button type="button" className="flxan-btn" aria-label={t('Fewer steps')} aria-disabled={steps <= 2} onClick={() => steps > 2 && setParam('steps', String(steps - 1))}>
+                <Button variant="outline" size="sm" type="button" className="flxan-btn" aria-label={t('Fewer steps')} aria-disabled={steps <= 2} onClick={() => steps > 2 && setParam('steps', String(steps - 1))}>
                   −
-                </button>
+                </Button>
                 <b>{steps}</b>
-                <button type="button" className="flxan-btn" aria-label={t('More steps')} aria-disabled={steps >= 6} onClick={() => steps < 6 && setParam('steps', String(steps + 1))}>
+                <Button variant="outline" size="sm" type="button" className="flxan-btn" aria-label={t('More steps')} aria-disabled={steps >= 6} onClick={() => steps < 6 && setParam('steps', String(steps + 1))}>
                   +
-                </button>
+                </Button>
               </div>
             </div>
-            <label className="flxan-jfield">
+            <Label className="flxan-jfield">
               <span>{t('Paths shown')}</span>
-              <select className="flxan-in" value={top} onChange={(e) => setParam('top', e.target.value)}>
+              <NativeSelect className="flxan-in" value={top} onChange={(e) => setParam('top', e.target.value)}>
                 {[10, 15, 25, 50].map((k) => (
-                  <option key={k} value={k}>
+                  <NativeSelectOption key={k} value={k}>
                     {t('Top %s paths', k)}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-            </label>
+              </NativeSelect>
+            </Label>
           </div>
-        </div>
+        </CardHeader>
         <div className="flxan-flow">
           {!d ? <FlowSkeleton steps={steps} /> : <Flow d={d} onNode={(label) => { setSearch(label); pathsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />}
         </div>
         <p className="flxan-muted flxan-flowhint">{d && d.flow.columns[0]?.nodes.length ? t('Click a box to filter the paths below by that page. Thickness shows the number of visits.') : ''}</p>
-      </div>
+      </Card>
 
-      <div className="flxan-panel" ref={pathsRef}>
-        <div className="flxan-panel__head">
+      <Card className="flxan-panel" ref={pathsRef}>
+        <CardHeader className="flxan-panel__head">
           <h2>{t('Most frequent paths')}</h2>
           <div className="flxan-filterbar">
             {s && s.goalRate !== null && (
               <Tabs items={([['all', t('All')], ['reach', t('Reached the goal')], ['never', t('Did not reach')]] as [Tab, string][]).map(([key, label]) => ({ key, label }))} value={tab} onChange={setTab} />
             )}
-            <input type="search" className="flxan-search" placeholder={t('Search pages…')} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input type="search" className="flxan-search" aria-label={t('Search pages…')} placeholder={t('Search pages…')} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-        </div>
+        </CardHeader>
         <div className="flxan-paths">{!d ? <SkRows rows={8} /> : <Paths d={d} tab={tab} q={search.trim().toLowerCase()} top={top} cmp={cmp} />}</div>
-      </div>
+      </Card>
       <p className="flxan-note">{t('Journey: the order of pages seen in one visit (first 8 steps; refreshing the same page counts once). Events such as add to cart, the payment form, "Pay", payment method, order and WhatsApp/phone clicks appear as steps with ⚡. Only visits with at least 2 pages are shown. The goal is chosen from the steps under Settings › Funnels.')}</p>
     </Shell>
   );
@@ -260,7 +261,8 @@ function Flow({ d, onNode }: { d: Data; onNode: (label: string) => void }) {
             const endPct = x.count ? Math.round((x.ends / x.count) * 100) : 0;
             const sub = x.ends > 0 ? t('%s ended here', endPct + '%') : i < colN - 1 ? t('all continued') : t('continuing');
             return (
-              <button
+              <Button
+                variant="outline"
                 key={x.key}
                 type="button"
                 className={'flxan-node' + (x.key === '~' ? ' flxan-node--other' : '') + (x.ev ? ' flxan-node--ev' : '')}
@@ -268,6 +270,8 @@ function Flow({ d, onNode }: { d: Data; onNode: (label: string) => void }) {
                 title={x.label + (x.path ? ' (' + x.path + ')' : '')}
                 onMouseEnter={() => setHot(x.key)}
                 onMouseLeave={() => setHot(null)}
+                onFocus={() => setHot(x.key)}
+                onBlur={() => setHot(null)}
                 onClick={() => x.key !== '~' && onNode(x.label)}
               >
                 <span className="flxan-node__l">
@@ -282,7 +286,7 @@ function Flow({ d, onNode }: { d: Data; onNode: (label: string) => void }) {
                   <b>{n(x.count)}</b> · {sub}
                 </span>
                 <i className="flxan-node__end" style={{ height: endPct + '%' }} />
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -303,24 +307,24 @@ function Paths({ d, tab, q, top, cmp }: { d: Data; tab: Tab; q: string; top: num
   if (!shown.length) return <p className="flxan-empty">{q ? t('No path matches the search.') : t('No paths to show.')}</p>;
   return (
     <>
-      <table className="flxan-table flxan-ptable">
-        <thead>
-          <tr>
-            <th className="n">#</th>
-            <th>{t('Path')}</th>
-            <th className="n">{t('Visits')}</th>
-            <th className="flxan-pshare">{t('Share')}</th>
-            {cmp && <th className="n n2">{t('Against previous')}</th>}
-            {hasGoal && <th className="n">{t('Goal reached')}</th>}
-          </tr>
-        </thead>
-        <tbody>
+      <Table className="flxan-table flxan-ptable">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="n">#</TableHead>
+            <TableHead>{t('Path')}</TableHead>
+            <TableHead className="n">{t('Visits')}</TableHead>
+            <TableHead className="flxan-pshare">{t('Share')}</TableHead>
+            {cmp && <TableHead className="n n2">{t('Against previous')}</TableHead>}
+            {hasGoal && <TableHead className="n">{t('Goal reached')}</TableHead>}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {shown.map((x, i) => {
             const share = (x.c / sum) * 100;
             return (
-              <tr key={i}>
-                <td className="n flxan-muted">{i + 1}</td>
-                <td>
+              <TableRow key={i}>
+                <TableCell className="n flxan-muted">{i + 1}</TableCell>
+                <TableCell>
                   <div className="flxan-pchips">
                     {x.p.steps.map((s, j) => (
                       <span key={j} style={{ display: 'contents' }}>
@@ -329,34 +333,34 @@ function Paths({ d, tab, q, top, cmp }: { d: Data; tab: Tab; q: string; top: num
                             →
                           </span>
                         )}
-                        <span className={'flxan-pchip' + (s.ev ? ' flxan-pchip--ev' : '')} title={s.path || s.label}>
+                        <Badge variant="secondary" size="sm" className={'flxan-pchip' + (s.ev ? ' flxan-pchip--ev' : '')} title={s.path || s.label}>
                           {s.ev ? '⚡ ' : ''}
                           {s.label}
-                        </span>
+                        </Badge>
                       </span>
                     ))}
                   </div>
-                </td>
-                <td className="n">
+                </TableCell>
+                <TableCell className="n">
                   <b>{n(x.c)}</b>
-                </td>
-                <td className="flxan-pshare">
+                </TableCell>
+                <TableCell className="flxan-pshare">
                   <div className="flxan-sharebar">
                     <i style={{ width: Math.max(2, share) + '%' }} />
                   </div>
                   <span>{pf(share)}%</span>
-                </td>
-                {cmp && <td className="n n2">{x.p.change === null ? <span className="flxan-muted">{x.p.prev ? '—' : t('new')}</span> : <Delta ch={x.p.change} />}</td>}
+                </TableCell>
+                {cmp && <TableCell className="n n2">{x.p.change === null ? <span className="flxan-muted">{x.p.prev ? '—' : t('new')}</span> : <Delta ch={x.p.change} />}</TableCell>}
                 {hasGoal && (
-                  <td className="n">
-                    <span className={'flxan-rate' + (x.p.rate >= 50 ? ' hi' : x.p.rate > 0 ? ' mid' : '')}>{pf(x.p.rate)}%</span>
-                  </td>
+                  <TableCell className="n">
+                    <Badge variant="secondary" size="sm" className={'flxan-rate' + (x.p.rate >= 50 ? ' hi' : x.p.rate > 0 ? ' mid' : '')}>{pf(x.p.rate)}%</Badge>
+                  </TableCell>
                 )}
-              </tr>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {items.length > shown.length && <p className="flxan-muted">{t('Showing %2$s of %1$s paths.', n(items.length), n(shown.length))}</p>}
     </>
   );

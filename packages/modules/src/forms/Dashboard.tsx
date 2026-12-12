@@ -1,6 +1,7 @@
 // Forms › Dashboard: the classic dashboard (includes/flx/dashboard/dashboard.js in 2.x) as React: the same markup
 // (flxfd-*), hand-drawn SVG charts and tooltip; includes/flx/assets/classic/dashboard.css styles it. Numbers come
 // from flxFormsDashboard (the classic stats payload).
+import { Badge, Button, Card, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxFormsDashboard, FlxFormsFormOptions } from '@fluxwp/graphql/operations';
@@ -195,27 +196,29 @@ export function DashboardPage() {
   const openForm = (id: number, entry?: number) => go('responses', entry ? { entry } : { form: id });
   const head = (
     <PageActions>
-      <a
-        className="flxfd-btn"
-        href="#/forms"
-        onClick={(e) => {
-          e.preventDefault();
-          go('forms');
-        }}
-      >
-        {t('Open panel')}
-      </a>
-      {wp ? (
+      <Button asChild variant="outline" size="sm">
         <a
-          className="flxfd-btn flxfd-btn--primary"
-          href="#/create"
+          href="#/forms"
           onClick={(e) => {
             e.preventDefault();
-            go('create');
+            go('forms');
           }}
         >
-          {t('New form')}
+          {t('Open panel')}
         </a>
+      </Button>
+      {wp ? (
+        <Button asChild size="sm">
+          <a
+            href="#/create"
+            onClick={(e) => {
+              e.preventDefault();
+              go('create');
+            }}
+          >
+            {t('New form')}
+          </a>
+        </Button>
       ) : null}
     </PageActions>
   );
@@ -224,19 +227,20 @@ export function DashboardPage() {
     return (
       <div className="flxfd flx-raw">
         {head}
-        <div className="flxfd-card flxfd-emptystate">
+        <Card size="sm" className="flxfd-card flxfd-emptystate">
           <h2>{t('You have not created a form yet.')}</h2>
-          <a
-            className="flxfd-btn flxfd-btn--primary"
-            href="#/create"
-            onClick={(e) => {
-              e.preventDefault();
-              go('create');
-            }}
-          >
-            {t('Create a form')}
-          </a>
-        </div>
+          <Button asChild size="sm">
+            <a
+              href="#/create"
+              onClick={(e) => {
+                e.preventDefault();
+                go('create');
+              }}
+            >
+              {t('Create a form')}
+            </a>
+          </Button>
+        </Card>
       </div>
     );
   }
@@ -267,7 +271,7 @@ export function DashboardPage() {
         <div className="flxfd-filters">
           <div className="flxfd-seg" role="group" aria-label={t('Date range')}>
             {presets.map(([p, label]) => (
-              <button
+              <Button variant={st.preset === p ? 'default' : 'ghost'} size="sm"
                 key={p}
                 type="button"
                 data-p={p}
@@ -285,24 +289,23 @@ export function DashboardPage() {
                 }}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
           <div className={'flxfd-custom' + (st.preset === 'custom' ? ' is-open' : '')}>
-            <label>
+            <Label>
               <span className="screen-reader-text">{t('From')}</span>
               <DatePicker max={today} aria-label={t('From')} value={shownFrom} onChange={(v) => setDraft((d) => ({ ...d, from: v }))} />
-            </label>
+            </Label>
             <span className="flxfd-dash" aria-hidden="true">
               –
             </span>
-            <label>
+            <Label>
               <span className="screen-reader-text">{t('Until')}</span>
               <DatePicker max={today} aria-label={t('Until')} value={shownTo} onChange={(v) => setDraft((d) => ({ ...d, to: v }))} />
-            </label>
-            <button
+            </Label>
+            <Button variant="outline" size="sm"
               type="button"
-              className="flxfd-btn"
               onClick={() => {
                 if (!draft.from || !draft.to) return;
                 const a = draft.from < draft.to ? draft.from : draft.to;
@@ -311,37 +314,39 @@ export function DashboardPage() {
               }}
             >
               {t('Apply')}
-            </button>
+            </Button>
           </div>
           <div className="flxfd-filters__end">
-            <select aria-label={t('Form')} value={form} onChange={(e) => update({ form: e.target.value })}>
-              <option value="">{t('All forms')}</option>
+            <NativeSelect aria-label={t('Form')} value={form} onChange={(e) => update({ form: e.target.value })}>
+              <NativeSelectOption value="">{t('All forms')}</NativeSelectOption>
               {forms.map((x) => (
-                <option key={x.databaseId} value={String(x.databaseId)}>
+                <NativeSelectOption key={x.databaseId} value={String(x.databaseId)}>
                   {x.title}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-            <a className="flxfd-btn flxfd-btn--ghost" href={csv} title={t('Download the responses in the selected range and form as a spreadsheet file.')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-              </svg>
-              <span>{t('Export CSV')}</span>
-            </a>
+            </NativeSelect>
+            <Button asChild variant="secondary" size="sm">
+              <a href={csv} title={t('Download the responses in the selected range and form as a spreadsheet file.')}>
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                </svg>
+                <span>{t('Export CSV')}</span>
+              </a>
+            </Button>
           </div>
         </div>
         <div className="flxfd-body">
           {q.isError && !S ? (
-            <div className="flxfd-card flxfd-error" role="alert">
+            <Card size="sm" className="flxfd-card flxfd-error" role="alert">
               <p>{t('The dashboard data could not be loaded.')}</p>
-              <button type="button" className="flxfd-btn" onClick={() => void q.refetch()}>
+              <Button variant="outline" size="sm" type="button" onClick={() => void q.refetch()}>
                 {t('Try again')}
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : !S ? (
-            <div className="flxfd-card flxfd-loading">
+            <Card size="sm" className="flxfd-card flxfd-loading">
               <Loading />
-            </div>
+            </Card>
           ) : (
             <Body S={S} t={t} f={f} form={form} showTip={showTip} hideTip={hideTip} openForm={openForm} go={go} />
           )}
@@ -391,9 +396,9 @@ interface BodyProps {
   go: ReturnType<typeof useForms>['go'];
 }
 
-function Card({ title, hint, aside, cls, children }: { title: string; hint?: string; aside?: ReactNode; cls?: string; children: ReactNode }) {
+function DashboardCard({ title, hint, aside, cls, children }: { title: string; hint?: string; aside?: ReactNode; cls?: string; children: ReactNode }) {
   return (
-    <section className={'flxfd-card' + (cls ? ' ' + cls : '')}>
+    <Card size="sm" className={'flxfd-card' + (cls ? ' ' + cls : '')}>
       <header className="flxfd-card__head">
         <div>
           <h2 className="flxfd-card__title">{title}</h2>
@@ -402,7 +407,7 @@ function Card({ title, hint, aside, cls, children }: { title: string; hint?: str
         {aside ?? null}
       </header>
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -431,7 +436,7 @@ function Body(p: BodyProps) {
     <>
       <Kpis {...p} />
       <div className={'flxfd-grid' + (hasPay ? ' flxfd-grid--2-1' : '')}>
-        <Card
+        <DashboardCard
           title={t('Daily responses')}
           aside={
             <div className="flxfd-legend">
@@ -447,24 +452,24 @@ function Body(p: BodyProps) {
           }
         >
           {S.totals.n || S.prev.n ? <LineChart {...p} /> : empty(t('No responses in this range yet.'))}
-        </Card>
+        </DashboardCard>
         {hasPay ? (
-          <Card title={t('Payment status')}>
+          <DashboardCard title={t('Payment status')}>
             <PayChart {...p} />
-          </Card>
+          </DashboardCard>
         ) : null}
       </div>
       <div className={'flxfd-grid' + (form ? '' : ' flxfd-grid--1-1')}>
         {form ? null : (
-          <Card title={t('Responses by form')}>
+          <DashboardCard title={t('Responses by form')}>
             <BarChart {...p} />
-          </Card>
+          </DashboardCard>
         )}
-        <Card title={t('When responses arrive')} hint={t('Day of week and hour of day')}>
+        <DashboardCard title={t('When responses arrive')} hint={t('Day of week and hour of day')}>
           <Heatmap {...p} />
-        </Card>
+        </DashboardCard>
       </div>
-      <Card
+      <DashboardCard
         title={t('Recent responses')}
         aside={
           <a className="flxfd-link" {...panel}>
@@ -476,103 +481,103 @@ function Body(p: BodyProps) {
           empty(t('No responses in this range yet.'))
         ) : (
           <div className="flxfd-tablewrap">
-            <table className="flxfd-table flxfd-table--recent">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Form')}</th>
-                  <th scope="col">{t('Preview')}</th>
-                  <th scope="col">{t('Date')}</th>
-                  <th scope="col">{t('Status')}</th>
-                  <th scope="col">
+            <Table className="flxfd-table flxfd-table--recent">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Form')}</TableHead>
+                  <TableHead scope="col">{t('Preview')}</TableHead>
+                  <TableHead scope="col">{t('Date')}</TableHead>
+                  <TableHead scope="col">{t('Status')}</TableHead>
+                  <TableHead scope="col">
                     <span className="screen-reader-text">{t('Open')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {S.recent.map((r) => (
-                  <tr key={r.id} className={r.unread ? 'is-unread' : ''}>
-                    <td className="flxfd-col-form" data-label={t('Form')}>
+                  <TableRow key={r.id} className={r.unread ? 'is-unread' : ''}>
+                    <TableCell className="flxfd-col-form" data-label={t('Form')}>
                       <a {...link(r.form_id)}>{formTitle(r.form_id, r.form)}</a>
-                    </td>
-                    <td className="flxfd-col-preview" data-label={t('Preview')}>
+                    </TableCell>
+                    <TableCell className="flxfd-col-preview" data-label={t('Preview')}>
                       <a {...link(r.form_id, r.id)} className="flxfd-preview">
                         {r.preview || t('(empty response)')}
                       </a>
-                    </td>
-                    <td className="flxfd-col-date" data-label={t('Date')}>
+                    </TableCell>
+                    <TableCell className="flxfd-col-date" data-label={t('Date')}>
                       <time dateTime={r.date} title={f.dateTime(r.date)}>
                         {f.ago(r.date, S.now)}
                       </time>
-                    </td>
-                    <td className="flxfd-col-status" data-label={t('Status')}>
-                      <span className={'flxfd-badge' + (r.unread ? ' is-new' : '')}>{r.unread ? t('New') : t('Read')}</span>
-                    </td>
-                    <td className="flxfd-col-act">
+                    </TableCell>
+                    <TableCell className="flxfd-col-status" data-label={t('Status')}>
+                      <Badge radius="full" variant={r.unread ? 'primary-light' : 'secondary'} className={'flxfd-badge' + (r.unread ? ' is-new' : '')}>{r.unread ? t('New') : t('Read')}</Badge>
+                    </TableCell>
+                    <TableCell className="flxfd-col-act">
                       <a {...link(r.form_id, r.id)} className="flxfd-open" aria-label={t('Open') + ': ' + formTitle(r.form_id, r.form) + ' #' + r.id}>
                         {t('Open')} →
                       </a>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </Card>
-      <Card title={t('Top forms')}>
+      </DashboardCard>
+      <DashboardCard title={t('Top forms')}>
         {!S.forms.length ? (
           empty(t('No responses in this range yet.'))
         ) : (
           <div className="flxfd-tablewrap">
-            <table className="flxfd-table flxfd-table--forms">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Form')}</th>
-                  <th scope="col" className="num">
+            <Table className="flxfd-table flxfd-table--forms">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Form')}</TableHead>
+                  <TableHead scope="col" className="num">
                     {t('Responses')}
-                  </th>
-                  <th scope="col" className="num">
+                  </TableHead>
+                  <TableHead scope="col" className="num">
                     {t('Views')}
-                  </th>
-                  <th scope="col" className="num">
+                  </TableHead>
+                  <TableHead scope="col" className="num">
                     {t('Conversion')}
-                  </th>
-                  <th scope="col" className="num">
+                  </TableHead>
+                  <TableHead scope="col" className="num">
                     {t('All time')}
-                  </th>
-                  <th scope="col">{t('Last response')}</th>
-                  <th scope="col">
+                  </TableHead>
+                  <TableHead scope="col">{t('Last response')}</TableHead>
+                  <TableHead scope="col">
                     <span className="screen-reader-text">{t('Open')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {S.forms.map((r) => {
                   const share = S.totals.n ? (r.n / S.totals.n) * 100 : 0;
                   return (
-                    <tr key={r.id}>
-                      <th scope="row" className="flxfd-col-form" data-label={t('Form')}>
+                    <TableRow key={r.id}>
+                      <TableHead scope="row" className="flxfd-col-form" data-label={t('Form')}>
                         <a {...link(r.id)}>{formTitle(r.id, r.title)}</a>
-                        {r.unread ? <span className="flxfd-badge is-new">{f.num(r.unread) + ' ' + t('New').toLocaleLowerCase(document.documentElement.lang || undefined)}</span> : null}
-                      </th>
-                      <td className="num" data-label={t('Responses')}>
+                        {r.unread ? <Badge radius="full" variant="primary-light" className="flxfd-badge is-new">{f.num(r.unread) + ' ' + t('New').toLocaleLowerCase(document.documentElement.lang || undefined)}</Badge> : null}
+                      </TableHead>
+                      <TableCell className="num" data-label={t('Responses')}>
                         <span className="flxfd-sharecell">
                           <b>{f.num(r.n)}</b>
                           <span className="flxfd-share" title={f.pct(share, 0)}>
                             <span style={{ width: Math.max(r.n ? 3 : 0, share).toFixed(1) + '%' }} />
                           </span>
                         </span>
-                      </td>
-                      <td className="num" data-label={t('Views')}>
+                      </TableCell>
+                      <TableCell className="num" data-label={t('Views')}>
                         {r.views === null ? '—' : f.num(r.views)}
-                      </td>
-                      <td className="num" data-label={t('Conversion')}>
+                      </TableCell>
+                      <TableCell className="num" data-label={t('Conversion')}>
                         {r.conv === null ? '—' : f.pct(r.conv, 1)}
-                      </td>
-                      <td className="num" data-label={t('All time')}>
+                      </TableCell>
+                      <TableCell className="num" data-label={t('All time')}>
                         {f.num(r.total)}
-                      </td>
-                      <td data-label={t('Last response')}>
+                      </TableCell>
+                      <TableCell data-label={t('Last response')}>
                         {r.last ? (
                           <time dateTime={r.last} title={f.dateTime(r.last)}>
                             {f.ago(r.last, S.now)}
@@ -580,22 +585,22 @@ function Body(p: BodyProps) {
                         ) : (
                           <span className="flxfd-muted">{t('Never')}</span>
                         )}
-                      </td>
-                      <td className="flxfd-col-act">
+                      </TableCell>
+                      <TableCell className="flxfd-col-act">
                         {r.exists ? (
                           <a {...link(r.id)} className="flxfd-open">
                             {t('View responses')} →
                           </a>
                         ) : null}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </Card>
+      </DashboardCard>
     </>
   );
 }
@@ -634,13 +639,13 @@ function Kpis({ S, t, f, go }: BodyProps) {
     );
   };
   const kpi = (label: string, value: string, sub: ReactNode, accent: string) => (
-    <div className="flxfd-kpi" style={{ ['--accent' as string]: accent }}>
+    <Card size="sm" className="flxfd-kpi" style={{ ['--accent' as string]: accent }}>
       <div className="flxfd-kpi__label">{label}</div>
       <div className="flxfd-kpi__value" title={value}>
         {value}
       </div>
       <div className="flxfd-kpi__sub">{sub ?? ' '}</div>
-    </div>
+    </Card>
   );
   const unreadSub =
     tot.unreadAll !== tot.unread ? (

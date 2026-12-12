@@ -1,10 +1,11 @@
 // CRM › Segments: saved rule lists, the rule editor with a live count.
+import { Alert, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption } from '@fluxwp/ui/reui';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmSegmentDelete, FlxCrmSegmentEditor, FlxCrmSegmentPreview, FlxCrmSegmentSave } from '@fluxwp/graphql/operations';
 import type { FlxCrmSegmentPreviewQuery, FlxSegmentMatch } from '@fluxwp/graphql/types';
-import { Loading, Modal } from '@fluxwp/ui';
-import { Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
+import { Loading } from '@fluxwp/ui';
+import { Modal, Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
 
 interface Rule {
   field: string;
@@ -43,9 +44,9 @@ function SegmentList({ go }: { go: (to: string) => void }) {
         lead={t('Live lists defined by rules: a contact joins when they match and leaves when they no longer do. Use them as recipients for bulk sends in Flux Mail.')}
         actions={
           can && (
-            <a className="button button-primary" href={href('segments/new')}>
+            <Button asChild><a href={href('segments/new')}>
               <Ic n="plus" /> {t('New segment')}
-            </a>
+            </a></Button>
           )
         }
       />
@@ -54,7 +55,7 @@ function SegmentList({ go }: { go: (to: string) => void }) {
       ) : (
         <div className="flxcrm-seglist">
           {list.map((s) => (
-            <article key={s.databaseId} className="flxcrm-card flxcrm-segcard">
+            <ReCard role="article" key={s.databaseId} className="flxcrm-card flxcrm-segcard">
               <div className="flxcrm-segcard__head">
                 <div>
                   <h2>
@@ -72,21 +73,21 @@ function SegmentList({ go }: { go: (to: string) => void }) {
                 {s.summary}
               </p>
               <div className="flxcrm-segcard__actions">
-                <a className="button button-small" href={href('contacts?sid=' + s.databaseId)}>
+                <Button asChild variant="outline" size="sm"><a href={href('contacts?sid=' + s.databaseId)}>
                   {t('View contacts')}
-                </a>
+                </a></Button>
                 {can && (
                   <>
-                    <button type="button" className="button button-small" onClick={() => go('segments/' + s.databaseId)}>
+                    <Button variant="outline" size="sm" type="button" onClick={() => go('segments/' + s.databaseId)}>
                       {t('Edit')}
-                    </button>
-                    <button type="button" className="button button-small" onClick={() => setAsk({ id: s.databaseId, name: s.name })}>
+                    </Button>
+                    <Button variant="outline" size="sm" type="button" onClick={() => setAsk({ id: s.databaseId, name: s.name })}>
                       {t('Delete')}
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
-            </article>
+            </ReCard>
           ))}
         </div>
       )}
@@ -94,12 +95,12 @@ function SegmentList({ go }: { go: (to: string) => void }) {
         <Modal title={t('Delete segment')} onClose={() => setAsk(null)}>
           <p>{t('"%s" segment will be deleted. Contacts stay.', ask.name)}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setAsk(null)}>
+            <Button variant="outline" type="button" onClick={() => setAsk(null)}>
               {t('Cancel')}
-            </button>
-            <button type="button" className="button button-danger" onClick={() => void remove()}>
+            </Button>
+            <Button variant="destructive" type="button" onClick={() => void remove()}>
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -133,7 +134,7 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (ed.isLoading) return <Loading />;
-  if (!ed.data) return <div className="flxcrm-notice is-bad">{ed.error?.message}</div>;
+  if (!ed.data) return <Alert variant="destructive" className="flxcrm-notice is-bad">{ed.error?.message}</Alert>;
   if (!isNew && !existing) return <Empty title={t('Segment not found.')} />;
   const e = ed.data.flxSegmentEditor;
   const field = (k: string) => e.fields.find((f) => f.key === k);
@@ -164,30 +165,30 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
       <Head title={isNew ? t('New segment') : t('Edit segment')} lead={t('Add rules; the number of matching contacts updates on the right as you go.')} back={{ to: 'segments', label: t('Segments') }} />
       <form className="flxcrm-segedit" onSubmit={(ev) => void submit(ev)}>
         <div className="flxcrm-segedit__main">
-          <div className="flxcrm-card">
+          <ReCard className="flxcrm-card">
             <div className="flxcrm-form">
-              <label>
+              <Label>
                 <span>{t('Name')}</span>
-                <input type="text" value={name} required placeholder={t('E.g. Donors drifting away')} onChange={(x) => setName(x.currentTarget.value)} />
-              </label>
-              <label>
+                <Input type="text" value={name} required placeholder={t('E.g. Donors drifting away')} onChange={(x) => setName(x.currentTarget.value)} />
+              </Label>
+              <Label>
                 <span>{t('Description')}</span>
-                <input type="text" value={description} onChange={(x) => setDescription(x.currentTarget.value)} />
-              </label>
+                <Input type="text" value={description} onChange={(x) => setDescription(x.currentTarget.value)} />
+              </Label>
             </div>
-          </div>
+          </ReCard>
           <Card
             title={t('Rules')}
             icon="filter"
             aside={
-              <label className="flxcrm-match">
+              <Label className="flxcrm-match">
                 {t('Contact')}{' '}
-                <select value={match} onChange={(x) => setMatch(x.currentTarget.value as FlxSegmentMatch)}>
-                  <option value="ALL">{t('all rules')}</option>
-                  <option value="ANY">{t('at least one')}</option>
-                </select>{' '}
+                <NativeSelect value={match} onChange={(x) => setMatch(x.currentTarget.value as FlxSegmentMatch)}>
+                  <NativeSelectOption value="ALL">{t('all rules')}</NativeSelectOption>
+                  <NativeSelectOption value="ANY">{t('at least one')}</NativeSelectOption>
+                </NativeSelect>{' '}
                 {t('Contact matches')}
-              </label>
+              </Label>
             }
           >
             <ol className="flxcrm-rules">
@@ -198,52 +199,52 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
                 return (
                   <li key={i}>
                     {i > 0 && <span className="flxcrm-rules__and">{match === 'ALL' ? t('and') : t('or')}</span>}
-                    <select value={r.field} aria-label={t('Field')} onChange={(x) => onField(i, x.currentTarget.value)}>
+                    <NativeSelect value={r.field} aria-label={t('Field')} onChange={(x) => onField(i, x.currentTarget.value)}>
                       {e.fields.map((x) => (
-                        <option key={x.key} value={x.key}>
+                        <NativeSelectOption key={x.key} value={x.key}>
                           {x.label}
-                        </option>
+                        </NativeSelectOption>
                       ))}
-                    </select>
-                    <select value={r.op} aria-label={t('Operator')} onChange={(x) => patch(i, { op: x.currentTarget.value })}>
+                    </NativeSelect>
+                    <NativeSelect value={r.op} aria-label={t('Operator')} onChange={(x) => patch(i, { op: x.currentTarget.value })}>
                       {(f?.ops ?? []).map((o) => (
-                        <option key={o} value={o}>
+                        <NativeSelectOption key={o} value={o}>
                           {opLabel(o)}
-                        </option>
+                        </NativeSelectOption>
                       ))}
-                    </select>
+                    </NativeSelect>
                     {type === 'bool' ? null : choices.length > 0 ? (
-                      <select value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })}>
+                      <NativeSelect value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })}>
                         {choices.map((c) => (
-                          <option key={c.value} value={c.value}>
+                          <NativeSelectOption key={c.value} value={c.value}>
                             {c.label}
-                          </option>
+                          </NativeSelectOption>
                         ))}
-                      </select>
+                      </NativeSelect>
                     ) : (
-                      <input type={type === 'number' || type === 'days' ? 'number' : 'text'} min={type === 'number' || type === 'days' ? 0 : undefined} value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })} />
+                      <Input type={type === 'number' || type === 'days' ? 'number' : 'text'} min={type === 'number' || type === 'days' ? 0 : undefined} value={r.value} aria-label={t('Value')} onChange={(x) => patch(i, { value: x.currentTarget.value })} />
                     )}
-                    <button type="button" className="button-link" aria-label={t('Remove rule')} onClick={() => setRules((rs) => rs.filter((_, j) => j !== i))}>
+                    <Button variant="ghost" size="icon-sm" type="button" aria-label={t('Remove rule')} onClick={() => setRules((rs) => rs.filter((_, j) => j !== i))}>
                       <Ic n="x" size={16} />
-                    </button>
+                    </Button>
                   </li>
                 );
               })}
             </ol>
-            <button type="button" className="button" onClick={() => setRules((rs) => [...rs, { field: 'role', op: 'has', value: options('role')[0]?.value ?? '' }])}>
+            <Button variant="outline" type="button" onClick={() => setRules((rs) => [...rs, { field: 'role', op: 'has', value: options('role')[0]?.value ?? '' }])}>
               <Ic n="plus" size={14} /> {t('Add rule')}
-            </button>
+            </Button>
           </Card>
           <p className="flxcrm-actions">
-            <button className="button button-primary" disabled={save.isPending}>
+            <Button type="submit" disabled={save.isPending}>
               {t('Save segment')}
-            </button>
-            <a className="button" href={href('segments')}>
+            </Button>
+            <Button asChild variant="outline"><a href={href('segments')}>
               {t('Cancel')}
-            </a>
+            </a></Button>
           </p>
         </div>
-        <aside className="flxcrm-card flxcrm-segedit__side" aria-live="polite">
+        <ReCard role="complementary" className="flxcrm-card flxcrm-segedit__side" aria-live="polite">
           <span className="flxcrm-kpi__label">{t('Matching contacts')}</span>
           <strong className="flxcrm-preview__count">{preview ? num(preview.count) : '…'}</strong>
           <p className="flxcrm-muted">{preview?.summary}</p>
@@ -256,7 +257,7 @@ function SegmentEditor({ id, go }: { id: string; go: (to: string) => void }) {
               ))}
             </ul>
           )}
-        </aside>
+        </ReCard>
       </form>
     </>
   );

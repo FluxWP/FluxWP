@@ -1,5 +1,6 @@
 // Flux Analytics › Product telemetry: anonymous data FluxWP installs send once a day (usage, versions,
 // PHP errors, setup wizard). Only managers, and only when the telemetry hub is on in Settings.
+import { Alert, Badge, Button, Card, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -19,32 +20,32 @@ function Share({ title, rows, head, total, empty }: { title: string; rows: { key
       {!rows.length ? (
         <div className="flxan-empty">{empty ?? t('No data in this range.')}</div>
       ) : (
-        <table className="flxan-table">
-          <thead>
-            <tr>
+        <Table className="flxan-table">
+          <TableHeader>
+            <TableRow>
               {head.map((h, i) => (
-                <th key={i} className={i ? 'n' : ''}>
+                <TableHead key={i} className={i ? 'n' : ''}>
                   {h}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.map((r) => (
-              <tr key={r.key}>
-                <td className="flxan-lbl">
+              <TableRow key={r.key}>
+                <TableCell className="flxan-lbl">
                   <span className="bar" style={{ width: (total ? Math.min(100, (r.n / total) * 100) : 0).toFixed(1) + '%' }} />
                   <span className="txt">{r.label}</span>
-                </td>
+                </TableCell>
                 {r.vals.map((v, i) => (
-                  <td key={i} className="n">
+                  <TableCell key={i} className="n">
                     {v}
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
       <span hidden>{pf(0)}</span>
     </Panel>
@@ -77,7 +78,7 @@ function Telemetry() {
   });
 
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <Shell title={t('Product telemetry')}><div className="flxan-banner">{q.error?.message || t('Could not load. Try again in a moment.')}</div></Shell>;
+  if (q.isError || !q.data) return <Shell title={t('Product telemetry')}><Alert variant="destructive" className="flxan-banner">{q.error?.message || t('Could not load. Try again in a moment.')}</Alert></Shell>;
   const d: T = q.data.flxAnalyticsTelemetry;
   const o = d.overview;
   const installs = o.installs;
@@ -86,19 +87,19 @@ function Telemetry() {
   return (
     <Shell
       title={t('Product telemetry')}
-      notice={notice ? <div className="flxan-notice is-success" role="status"><span>{notice}</span><button type="button" className="flxan-x" aria-label={t('Close')} onClick={() => setNotice('')}>×</button></div> : undefined}
+      notice={notice ? <Alert variant="success" className="flxan-notice is-success" role="status"><span>{notice}</span><Button variant="ghost" size="icon-xs" type="button" className="flxan-x" aria-label={t('Close')} onClick={() => setNotice('')}>×</Button></Alert> : undefined}
       head={
         <>
           <Tabs value={String(days) as '7' | '30' | '90'} onChange={(k) => setParam('r', k)} items={[7, 30, 90].map((r) => ({ key: String(r) as '7' | '30' | '90', label: t('%s days', r) }))} />
           {(d.countries.length > 0 || country) && (
-            <select aria-label={t('Country')} value={country} onChange={(e) => setParam('c', e.target.value)}>
-              <option value="">{t('All countries')}</option>
+            <NativeSelect aria-label={t('Country')} value={country} onChange={(e) => setParam('c', e.target.value)}>
+              <NativeSelectOption value="">{t('All countries')}</NativeSelectOption>
               {d.countries.map((c) => (
-                <option key={c.code} value={c.code}>
+                <NativeSelectOption key={c.code} value={c.code}>
                   {c.name} ({n(c.sites)})
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           )}
         </>
       }
@@ -115,11 +116,11 @@ function Telemetry() {
             <Kpi label={t('Error events')} value={n(o.events)} sub={t('Total occurrences')} tone="amber" icon="layers" />
           </div>
           {!installs ? (
-            <div className="flxan-panel flxan-empty--big">
+            <Card className="flxan-panel flxan-empty--big">
               <b>{t('No reports yet.')}</b>
               <p>{t('FluxWP Panel on sites sends to this URL:')}</p>
               <code>{d.endpoint}</code>
-            </div>
+            </Card>
           ) : (
             <>
               <Share title={t('Mobile app: daily active accounts')} head={[t('UTC day / platform'), t('Consenting accounts')]} total={Math.max(1, ...o.appUsage.map((x) => x.accounts))} empty={t('No eligible totals yet. Both device and site consent are needed.')} rows={o.appUsage.map((x) => ({ key: x.day + x.platform, label: x.day + ' · ' + x.platform, vals: [n(x.accounts)], n: x.accounts }))} />
@@ -139,7 +140,7 @@ function Telemetry() {
                     total={installs}
                     rows={o.countries.map((x) => ({
                       key: x.key,
-                      label: x.key !== '?' ? <><a className="tm-cc-a" href="#" onClick={(e) => { e.preventDefault(); setParam('c', x.key.toLowerCase()); }}>{x.label}</a> <small>{x.key}</small></> : x.label,
+                      label: x.key !== '?' ? <><Button type="button" variant="link" size="sm" className="tm-cc-a" onClick={(e) => { e.preventDefault(); setParam('c', x.key.toLowerCase()); }}>{x.label}</Button> <small>{x.key}</small></> : x.label,
                       vals: [n(x.sites), share(x.sites)],
                       n: x.sites,
                     }))}
@@ -153,25 +154,25 @@ function Telemetry() {
       )}
 
       {tab === 'errors' && (
-        <div className="flxan-panel">
+        <Card className="flxan-panel">
           <div className="tm-filter">
-            <select aria-label={t('Package')} value={plugin} onChange={(e) => setParam('p', e.target.value)}>
-              <option value="">{t('All packages')}</option>
+            <NativeSelect aria-label={t('Package')} value={plugin} onChange={(e) => setParam('p', e.target.value)}>
+              <NativeSelectOption value="">{t('All packages')}</NativeSelectOption>
               {(err.data?.flxAnalyticsTelemetryErrors.plugins ?? []).map((p) => (
-                <option key={p.value} value={p.value}>
+                <NativeSelectOption key={p.value} value={p.value}>
                   {p.label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-            <select aria-label={t('Type')} value={type} onChange={(e) => setParam('t', e.target.value)}>
-              <option value="">{t('All types')}</option>
-              <option value="fatal">{t('Fatal only')}</option>
+            </NativeSelect>
+            <NativeSelect aria-label={t('Type')} value={type} onChange={(e) => setParam('t', e.target.value)}>
+              <NativeSelectOption value="">{t('All types')}</NativeSelectOption>
+              <NativeSelectOption value="fatal">{t('Fatal only')}</NativeSelectOption>
               {['E_WARNING', 'E_NOTICE', 'E_DEPRECATED', 'E_USER_WARNING', 'E_USER_NOTICE', 'E_USER_DEPRECATED'].map((x) => (
-                <option key={x} value={x}>
+                <NativeSelectOption key={x} value={x}>
                   {x}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
             <span className="flxan-muted" style={{ marginLeft: 'auto' }}>{t('%s records', n(err.data?.flxAnalyticsTelemetryErrors.items.length ?? 0))}</span>
           </div>
           {err.isLoading ? (
@@ -181,22 +182,22 @@ function Telemetry() {
           ) : (
             <>
               <div style={{ overflowX: 'auto' }}>
-                <table className="flxan-table tm-err">
-                  <thead>
-                    <tr>
-                      <th>{t('Error')}</th>
-                      <th>{t('Package')}</th>
-                      <th className="n">{t('Site')}</th>
-                      <th className="n">{t('Count')}</th>
-                      <th className="n tm-hide-m">{t('Last')}</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table className="flxan-table tm-err">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('Error')}</TableHead>
+                      <TableHead>{t('Package')}</TableHead>
+                      <TableHead className="n">{t('Site')}</TableHead>
+                      <TableHead className="n">{t('Count')}</TableHead>
+                      <TableHead className="n tm-hide-m">{t('Last')}</TableHead>
+                      <TableHead />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {err.data.flxAnalyticsTelemetryErrors.items.map((e) => (
-                      <tr key={e.hash}>
-                        <td>
-                          <span className={'tm-t ' + (e.fatal ? 'fatal' : e.type.includes('WARNING') ? 'warn' : '')}>{e.type.replace('E_', '')}</span>
+                      <TableRow key={e.hash}>
+                        <TableCell>
+                          <Badge variant="secondary" size="sm" className={'tm-t ' + (e.fatal ? 'fatal' : e.type.includes('WARNING') ? 'warn' : '')}>{e.type.replace('E_', '')}</Badge>
                           {e.more ? (
                             <details>
                               <summary>
@@ -208,34 +209,34 @@ function Telemetry() {
                             <p className="tm-msg">{e.message}</p>
                           )}
                           <code className="flxan-muted" style={{ fontSize: 11 }}>{e.file + (e.line ? ':' + e.line : '')}</code>
-                        </td>
-                        <td style={{ whiteSpace: 'nowrap' }}>
+                        </TableCell>
+                        <TableCell style={{ whiteSpace: 'nowrap' }}>
                           {e.pluginName}
                           <br />
                           <small className="flxan-muted">{e.version}</small>
-                        </td>
-                        <td className="n">{n(e.sites)}</td>
-                        <td className="n">{n(e.count)}</td>
-                        <td className="n tm-hide-m" title={e.last.label}>{e.last.relative}</td>
-                        <td className="n">
-                          <button type="button" className="flxan-btn" title={t('Remove as resolved')} onClick={() => forget.mutate({ input: { hash: e.hash } })}>
+                        </TableCell>
+                        <TableCell className="n">{n(e.sites)}</TableCell>
+                        <TableCell className="n">{n(e.count)}</TableCell>
+                        <TableCell className="n tm-hide-m" title={e.last.label}>{e.last.relative}</TableCell>
+                        <TableCell className="n">
+                          <Button variant="outline" size="sm" type="button" className="flxan-btn" title={t('Remove as resolved')} onClick={() => forget.mutate({ input: { hash: e.hash } })}>
                             {t('Resolved')}
-                          </button>
-                        </td>
-                      </tr>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               <div className="flxan-more">
-                <button type="button" className="flxan-link-danger" onClick={() => setClearAll(true)}>
+                <Button variant="link" size="sm" type="button" className="flxan-link-danger" onClick={() => setClearAll(true)}>
                   {t('Clear all errors')}
-                </button>
+                </Button>
               </div>
             </>
           )}
           <p className="description">{t('Server paths, domain, URLs, emails and IPs are removed from messages. The same error in the same package, version, file and line is one record; "Sites" is how many different installs saw it.')}</p>
-        </div>
+        </Card>
       )}
 
       {tab === 'onboarding' && <Onboarding d={d} />}
@@ -251,10 +252,10 @@ function Onboarding({ d }: { d: T }) {
   const pct = (c: number, of: number) => (of ? pf((c / of) * 100) + '%' : '0%');
   if (!runs) {
     return (
-      <div className="flxan-panel flxan-empty--big">
+      <Card className="flxan-panel flxan-empty--big">
         <b>{t('No wizard data yet.')}</b>
         <p>{t('FluxWP Panel 1.0.11 and later sends the last step and choices when the wizard is finished or closed.')}</p>
-      </div>
+      </Card>
     );
   }
   return (

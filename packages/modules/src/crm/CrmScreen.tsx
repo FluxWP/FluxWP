@@ -1,6 +1,7 @@
 // Flux CRM › the whole CRM (overview, contacts, contact card, segments, journeys, events, duplicates, settings).
 // Same screen in wp-admin (wp-embed) and the FluxWP app; every read and write goes through the Flux CRM
 // GraphQL operations (plugins/flx-crm/graphql/operations).
+import { Alert, Button } from '@fluxwp/ui/reui';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { Journeys } from './Journeys';
 import { Settings } from './Settings';
 import { Events } from './Events';
 import './crm.css';
+import './reui.css';
 
 const START: Record<string, string> = { dashboard: 'overview', overview: 'overview', contacts: 'contacts', segments: 'segments', journeys: 'journeys', events: 'events', settings: 'settings' };
 
@@ -67,7 +69,7 @@ function Crm() {
   }, [q.data, t, tn, i18n.language, tell, fail, reloadShell, host.adminUrl, actionsEl]);
 
   if (q.isLoading) return <Loading />;
-  if (q.isError || !crm) return <div className="flxcrm-app"><div className="flxcrm-notice is-bad">{q.error?.message || t('The action could not be completed.')}</div></div>;
+  if (q.isError || !crm) return <div className="flxcrm-app flx-reui"><Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message || t('The action could not be completed.')}</Alert></div>;
 
   const tabs: Array<[string, string]> = [
     ['overview', t('Overview')],
@@ -107,18 +109,18 @@ function Crm() {
   }
 
   const box = notice ? (
-    <div className={'flxcrm-notice is-' + notice.kind} role={notice.kind === 'bad' ? 'alert' : 'status'}>
+    <Alert variant={notice.kind === 'bad' ? 'destructive' : 'success'} className={'flxcrm-notice is-' + notice.kind} role={notice.kind === 'bad' ? 'alert' : 'status'}>
       <Ic n={notice.kind === 'ok' ? 'check' : 'alert'} />
       <span style={{ flex: 1 }}>{notice.text}</span>
-      <button type="button" className="button-link" aria-label={t('Close')} onClick={() => setNotice(null)}>
+      <Button variant="ghost" size="icon-sm" type="button" aria-label={t('Close')} onClick={() => setNotice(null)}>
         ×
-      </button>
-    </div>
+      </Button>
+    </Alert>
   ) : null;
   return (
     <CrmCtx.Provider value={crm}>
       <Screen<string>
-        className={'flxcrm-app' + (route.name === 'contact' ? ' is-bare' : '')}
+        className={'flxcrm-app flx-reui' + (route.name === 'contact' ? ' is-bare' : '')}
         width="wide"
         icon={host.appIcon}
         backButton={head?.back ? { label: head.back.label, href: '#/' + head.back.to, onClick: () => go(head.back!.to) } : undefined}

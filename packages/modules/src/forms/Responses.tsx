@@ -1,12 +1,13 @@
 // Forms › Responses: every response with filters, bulk read/unread/delete, and one response with its fields,
 // replies and the reply box (close/open the conversation).
+import { Badge, Button, Card, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FlxFormsEntriesQuery } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxFormsAdminForms, FlxFormsDashboard, FlxFormsEntries, FlxFormsEntriesDelete, FlxFormsEntriesMark, FlxFormsEntry, FlxFormsEntryReply, FlxFormsFormOptions } from '@fluxwp/graphql/operations';
-import { Check, Loading, Modal } from '@fluxwp/ui';
-import { errorText, payloadError, useForms } from './common';
+import { Check, Loading } from '@fluxwp/ui';
+import { FormsError, FormsDialog, errorText, payloadError, useForms } from './common';
 
 type Row = FlxFormsEntriesQuery['flxFormsEntries']['nodes'][number];
 
@@ -105,96 +106,93 @@ function EntryList({ form: startForm }: { form: number }) {
   return (
     <div>
       <div className="flxfrm-filters">
-        <select aria-label={t('All forms')} value={form} onChange={(e) => setForm(Number(e.target.value))}>
-          <option value={0}>{t('All forms')}</option>
+        <NativeSelect aria-label={t('All forms')} value={form} onChange={(e) => setForm(Number(e.target.value))}>
+          <NativeSelectOption value={0}>{t('All forms')}</NativeSelectOption>
           {(options.data?.flxFormsFormOptions ?? []).map((f) => (
-            <option key={f.databaseId} value={f.databaseId}>
+            <NativeSelectOption key={f.databaseId} value={f.databaseId}>
               {f.title}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <select aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">{t('All')}</option>
-          <option value="unread">{t('Unread')}</option>
-          <option value="read">{t('Read')}</option>
-        </select>
-        <input type="search" value={search} placeholder={t('Search track code or text')} aria-label={t('Search track code or text')} onChange={(e) => setSearch(e.target.value)} />
+        </NativeSelect>
+        <NativeSelect aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <NativeSelectOption value="">{t('All')}</NativeSelectOption>
+          <NativeSelectOption value="unread">{t('Unread')}</NativeSelectOption>
+          <NativeSelectOption value="read">{t('Read')}</NativeSelectOption>
+        </NativeSelect>
+        <Input type="search" value={search} placeholder={t('Search track code or text')} aria-label={t('Search track code or text')} onChange={(e) => setSearch(e.target.value)} />
         <span className="flxfrm-muted">{t('{n} responses', { n: num(total) })}</span>
       </div>
       {ids.length ? (
         <div className="flxfrm-filters is-bulk">
           <strong>{t('{n} selected', { n: num(ids.length) })}</strong>
-          <button type="button" className="flxfrm-btn" disabled={busy} onClick={() => void setRead(true)}>
+          <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void setRead(true)}>
             {t('Mark as read')}
-          </button>
-          <button type="button" className="flxfrm-btn" disabled={busy} onClick={() => void setRead(false)}>
+          </Button>
+          <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void setRead(false)}>
             {t('Mark as unread')}
-          </button>
-          <button type="button" className="flxfrm-btn is-danger-text" disabled={busy} onClick={() => setAsk(true)}>
+          </Button>
+          <Button variant="outline" size="sm" type="button" className="is-danger-text" disabled={busy} onClick={() => setAsk(true)}>
             {t('Delete')}
-          </button>
+          </Button>
         </div>
       ) : null}
       {list.isLoading && !rows.length ? <Loading /> : null}
-      {list.isError ? <p className="flxfrm-bad">{errorText(list.error, t('Something went wrong.'))}</p> : null}
-      <div className="flxfrm-card is-flush">
-        <table className="flxfrm-table">
-          <thead>
-            <tr>
-              <th className="is-check">
+      {list.isError ? <FormsError>{errorText(list.error, t('Something went wrong.'))}</FormsError> : null}
+      <Card size="sm" className="flxfrm-card is-flush">
+        <Table className="flxfrm-table">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="is-check">
                 <Check aria-label={t('Select all')} checked={all} indeterminate={!all && ids.length > 0} onChange={(on) => setPicked(on ? new Set(rows.map((r) => r.databaseId)) : new Set())} />
-              </th>
-              <th>{t('Response')}</th>
-              <th>{t('Form')}</th>
-              <th>{t('Date')}</th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+              <TableHead>{t('Response')}</TableHead>
+              <TableHead>{t('Form')}</TableHead>
+              <TableHead>{t('Date')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {!rows.length && list.isSuccess ? (
-              <tr>
-                <td colSpan={4} className="flxfrm-muted">
+              <TableRow>
+                <TableCell colSpan={4} className="flxfrm-muted">
                   {t('No responses yet.')}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : null}
             {rows.map((row) => (
-              <tr key={row.databaseId} className={row.read ? '' : 'is-unread'}>
-                <td className="is-check">
+              <TableRow key={row.databaseId} className={row.read ? '' : 'is-unread'}>
+                <TableCell className="is-check">
                   <Check aria-label={t('Select')} checked={picked.has(row.databaseId)} onChange={(on) => toggle(row.databaseId, on)} />
-                </td>
-                <td data-label={t('Response')}>
-                  <button type="button" className="flxfrm-link" onClick={() => go('responses', { entry: row.databaseId })}>
+                </TableCell>
+                <TableCell data-label={t('Response')}>
+                  <Button variant="link" size="sm" type="button" className="flxfrm-link" onClick={() => go('responses', { entry: row.databaseId })}>
                     {row.read ? null : <span className="flxfrm-dot" aria-label={t('Unread')} />}
                     <strong>{row.trackCode || '#' + row.databaseId}</strong>
-                  </button>
+                  </Button>
                   <div className="flxfrm-muted flxfrm-clip">{row.preview}</div>
-                </td>
-                <td data-label={t('Form')}>{row.formTitle || '#' + row.formId}</td>
-                <td data-label={t('Date')}>
+                </TableCell>
+                <TableCell data-label={t('Form')}>{row.formTitle || '#' + row.formId}</TableCell>
+                <TableCell data-label={t('Date')}>
                   <span title={row.createdAt.label}>{row.createdAt.relative}</span>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </Card>
       {list.data?.flxFormsEntries.pageInfo.hasNextPage ? (
-        <button type="button" className="flxfrm-btn" disabled={list.isFetching} onClick={() => setCursor(list.data?.flxFormsEntries.pageInfo.endCursor ?? undefined)}>
+        <Button variant="outline" size="sm" type="button" disabled={list.isFetching} onClick={() => setCursor(list.data?.flxFormsEntries.pageInfo.endCursor ?? undefined)}>
           {t('Load more')}
-        </button>
+        </Button>
       ) : null}
       {ask ? (
-        <Modal title={t('Delete')} onClose={() => setAsk(false)}>
-          <p>{t('Delete {n} responses? This cannot be undone.', { n: num(ids.length) })}</p>
-          <div className="flxfrm-actions is-end">
-            <button type="button" className="flxfrm-btn" onClick={() => setAsk(false)}>
-              {t('Cancel')}
-            </button>
-            <button type="button" className="flxfrm-btn is-danger" disabled={del.isPending} onClick={() => void remove()}>
-              {t('Delete')}
-            </button>
-          </div>
-        </Modal>
+        <FormsDialog title={t('Delete')} onClose={() => setAsk(false)} description={t('Delete {n} responses? This cannot be undone.', { n: num(ids.length) })}>
+          <Button variant="outline" size="sm" type="button" onClick={() => setAsk(false)}>
+            {t('Cancel')}
+          </Button>
+          <Button variant="destructive" size="sm" type="button" disabled={del.isPending} onClick={() => void remove()}>
+            {t('Delete')}
+          </Button>
+        </FormsDialog>
       ) : null}
     </div>
   );
@@ -264,31 +262,31 @@ function EntryView({ id }: { id: number }) {
   return (
     <div className="flxfrm-entry">
       <div className="flxfrm-filters">
-        <button type="button" className="flxfrm-btn" onClick={() => go('responses', { form: e?.formId })}>
+        <Button variant="outline" size="sm" type="button" onClick={() => go('responses', { form: e?.formId })}>
           ← {t('Responses')}
-        </button>
+        </Button>
         {e ? (
           <>
-            <button type="button" className="flxfrm-btn flxfrm-push" disabled={mark.isPending} onClick={() => void unread()}>
+            <Button variant="outline" size="sm" type="button" className="flxfrm-push" disabled={mark.isPending} onClick={() => void unread()}>
               {t('Mark as unread')}
-            </button>
-            <button type="button" className="flxfrm-btn is-danger-text" onClick={() => setAsk(true)}>
+            </Button>
+            <Button variant="outline" size="sm" type="button" className="is-danger-text" onClick={() => setAsk(true)}>
               {t('Delete')}
-            </button>
+            </Button>
           </>
         ) : null}
       </div>
       {q.isLoading ? <Loading /> : null}
-      {q.isError ? <p className="flxfrm-bad">{errorText(q.error, t('Something went wrong.'))}</p> : null}
+      {q.isError ? <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError> : null}
       {q.data && !e ? <p className="flxfrm-empty">{t('This response was not found.')}</p> : null}
       {e ? (
         <div className="flxfrm-grid2 is-entry">
-          <div className="flxfrm-card">
+          <Card size="sm" className="flxfrm-card">
             <h2>{e.formTitle || '#' + e.formId}</h2>
             <p className="flxfrm-muted">
               {t('Track code')}: <strong>{e.trackCode}</strong> · {e.createdAt.label}
               {e.ip ? ' · IP ' + e.ip : ''}
-              {e.closed ? <span className="flxfrm-badge">{t('Closed')}</span> : null}
+              {e.closed ? <Badge radius="full" variant="secondary" className="flxfrm-badge">{t('Closed')}</Badge> : null}
             </p>
             <dl className="flxfrm-fields">
               {(e.fields ?? []).map((f, i) => (
@@ -306,8 +304,8 @@ function EntryView({ id }: { id: number }) {
                 </div>
               ))}
             </dl>
-          </div>
-          <div className="flxfrm-card">
+          </Card>
+          <Card size="sm" className="flxfrm-card">
             <h2>{t('Replies')}</h2>
             {e.replies?.length ? (
               <ul className="flxfrm-replies">
@@ -329,30 +327,27 @@ function EntryView({ id }: { id: number }) {
             ) : (
               <p className="flxfrm-muted">{t('No replies yet.')}</p>
             )}
-            <textarea rows={4} value={text} placeholder={t('Write a reply')} aria-label={t('Write a reply')} onChange={(ev) => setText(ev.target.value)} />
+            <Textarea rows={4} value={text} placeholder={t('Write a reply')} aria-label={t('Write a reply')} onChange={(ev) => setText(ev.target.value)} />
             <div className="flxfrm-actions">
-              <button type="button" className="flxfrm-btn is-primary" disabled={reply.isPending || !text.trim()} onClick={() => void send()}>
+              <Button size="sm" type="button" disabled={reply.isPending || !text.trim()} onClick={() => void send()}>
                 {t('Send reply')}
-              </button>
-              <button type="button" className="flxfrm-btn flxfrm-push" disabled={reply.isPending} onClick={() => void send(!e.closed)}>
+              </Button>
+              <Button variant="outline" size="sm" type="button" className="flxfrm-push" disabled={reply.isPending} onClick={() => void send(!e.closed)}>
                 {e.closed ? t('Open conversation') : t('Close conversation')}
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       ) : null}
       {ask ? (
-        <Modal title={t('Delete')} onClose={() => setAsk(false)}>
-          <p>{t('Delete this response and its replies? This cannot be undone.')}</p>
-          <div className="flxfrm-actions is-end">
-            <button type="button" className="flxfrm-btn" onClick={() => setAsk(false)}>
-              {t('Cancel')}
-            </button>
-            <button type="button" className="flxfrm-btn is-danger" disabled={del.isPending} onClick={() => void remove()}>
-              {t('Delete')}
-            </button>
-          </div>
-        </Modal>
+        <FormsDialog title={t('Delete')} onClose={() => setAsk(false)} description={t('Delete this response and its replies? This cannot be undone.')}>
+          <Button variant="outline" size="sm" type="button" onClick={() => setAsk(false)}>
+            {t('Cancel')}
+          </Button>
+          <Button variant="destructive" size="sm" type="button" disabled={del.isPending} onClick={() => void remove()}>
+            {t('Delete')}
+          </Button>
+        </FormsDialog>
       ) : null}
     </div>
   );

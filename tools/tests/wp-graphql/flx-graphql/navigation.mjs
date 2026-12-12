@@ -59,8 +59,54 @@ async function withPendingContacts(page, check) {
   await page.waitForLoadState('networkidle');
 }
 
+async function expectDesktopSidebar(page) {
+  const result = await page.evaluate(() => {
+    const { wrap, parent, menu, pins, fades } = window.testSidebar;
+    const currentPins = menu.querySelectorAll(':scope > li.flxa-pin');
+    // Only the fixture's bundled logos are guaranteed small enough to inline. Other plugins can supply URLs.
+    const logos = Array.from(menu.querySelectorAll(':scope > li.flxa-logo'))
+      .filter((item) => ['flxseo', 'flx-speed', 'flx-analytics'].includes(window.FLXA.menu.ids[item.id]));
+    const badLogos = logos.filter((item) => {
+      const icon = item.querySelector('.wp-menu-image');
+      if (!icon) return true;
+      const style = getComputedStyle(icon);
+      return !style.backgroundImage.includes('data:image/svg+xml,') || style.opacity !== '1';
+    });
+    return {
+      stable: parent === document.getElementById('adminmenumain') && wrap === document.querySelector('#adminmenumain > #adminmenuwrap')
+        && menu === document.querySelector('#adminmenuwrap > #adminmenu'),
+      samePins: pins.length === currentPins.length && pins.every((pin, i) => pin === currentPins[i]),
+      logos: logos.length, badLogos: badLogos.map((item) => item.id),
+      transition: getComputedStyle(wrap).viewTransitionName, fades,
+    };
+  });
+  assert(result.stable, 'The desktop sidebar must keep the original WordPress nodes and parent');
+  assert(result.samePins, 'Changing the active plugin must not reorder pinned menu nodes');
+  assert(result.logos > 0, 'Expected bundled Flux Admin menu logos');
+  assert.deepEqual(result.badLogos, [], 'Bundled menu logos must be inline and fully opaque');
+  assert.equal(result.transition, 'none', 'The sidebar must not participate in a named view transition');
+  assert.deepEqual(result.fades, [], 'The desktop menu and its logos must not fade during navigation');
+}
+
 async function desktop(page) {
+  // Snapshot the server markup before deferred modules load. The sidebar chunk can beat openSeo().
+  await page.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive' || window !== window.top) return;
+      const wrap = document.getElementById('adminmenuwrap');
+      if (!wrap) return;
+      const menu = wrap.querySelector('#adminmenu');
+      const pins = Array.from(menu.querySelectorAll(':scope > li.flxa-pin'));
+      const fades = [];
+      window.testSidebar = { wrap, parent: wrap.parentElement, menu, pins, fades };
+      wrap.addEventListener('transitionrun', ({ target, propertyName }) => {
+        if (propertyName === 'opacity' && target.matches('#adminmenuwrap, #adminmenu, .flxa-logo .wp-menu-image')) fades.push(target.id || target.className);
+      });
+    });
+  });
   await openSeo(page);
+  await page.locator('#adminmenuwrap[data-sidebar="sidebar"][data-state]').waitFor({ state: 'attached' });
+  await expectDesktopSidebar(page);
   await withPendingContacts(page, async () => {
     await page.goBack();
     await page.waitForURL('**/admin.php?page=flxseo');
@@ -70,6 +116,7 @@ async function desktop(page) {
   await page.goForward();
   await expectScreen(page, 'flx-crm-contacts');
   await page.locator('.flxcrm-chips').waitFor();
+  await expectDesktopSidebar(page);
   await page.goBack();
   await expectScreen(page, 'flxseo');
 
@@ -92,6 +139,7 @@ async function desktop(page) {
   await search.press('Enter');
   await expectScreen(page, 'flxseo');
   assert(await search.isHidden());
+  await expectDesktopSidebar(page);
 
   const before = await page.evaluate(() => location.href);
   assert(await page.evaluate(() => [

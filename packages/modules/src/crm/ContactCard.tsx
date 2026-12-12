@@ -1,4 +1,5 @@
 // CRM › one contact: summary, timeline with notes, details (view + edit), tags, sources; and the new-contact form.
+import { Alert, Badge, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Textarea } from '@fluxwp/ui/reui';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -14,8 +15,8 @@ import {
   FlxCrmTimeline,
 } from '@fluxwp/graphql/operations';
 import type { FlxContactNoteType, FlxCrmContactCardFragment, FlxCrmEventFragment, FlxCrmTimelineQuery } from '@fluxwp/graphql/types';
-import { Loading, Modal } from '@fluxwp/ui';
-import { Avatar, Card, Head, Ic, Kpi, Money, RolePills, errText, href, siteTimeZone, useCrm } from './ui';
+import { Loading } from '@fluxwp/ui';
+import { Modal, Avatar, Card, Head, Ic, Kpi, Money, RolePills, errText, href, siteTimeZone, useCrm } from './ui';
 import { PersonSections } from './Sections';
 
 type Card_ = FlxCrmContactCardFragment;
@@ -53,27 +54,27 @@ function Fields({ f, set, withTags }: { f: Form; set: (f: Form) => void; withTag
   const up = (patch: Partial<Form>) => set({ ...f, ...patch });
   return (
     <div className="flxcrm-form">
-      <label>
+      <Label>
         <span>{t('Full name')}</span>
-        <input type="text" value={f.name} autoComplete="off" onChange={(e) => up({ name: e.currentTarget.value })} />
-      </label>
-      <label>
+        <Input type="text" value={f.name} autoComplete="off" onChange={(e) => up({ name: e.currentTarget.value })} />
+      </Label>
+      <Label>
         <span>{t('E-mail')}</span>
-        <input type="email" value={f.email} autoComplete="off" onChange={(e) => up({ email: e.currentTarget.value })} />
-      </label>
-      <label>
+        <Input type="email" value={f.email} autoComplete="off" onChange={(e) => up({ email: e.currentTarget.value })} />
+      </Label>
+      <Label>
         <span>{t('Phone')}</span>
-        <input type="tel" value={f.phone} placeholder="+90 5xx xxx xx xx" autoComplete="off" onChange={(e) => up({ phone: e.currentTarget.value })} />
-      </label>
+        <Input type="tel" value={f.phone} placeholder="+90 5xx xxx xx xx" autoComplete="off" onChange={(e) => up({ phone: e.currentTarget.value })} />
+      </Label>
       <div className="flxcrm-form__row">
-        <label>
+        <Label>
           <span>{t('Organisation')}</span>
-          <input type="text" value={f.company} onChange={(e) => up({ company: e.currentTarget.value })} />
-        </label>
-        <label>
+          <Input type="text" value={f.company} onChange={(e) => up({ company: e.currentTarget.value })} />
+        </Label>
+        <Label>
           <span>{t('City')}</span>
-          <input type="text" value={f.city} onChange={(e) => up({ city: e.currentTarget.value })} />
-        </label>
+          <Input type="text" value={f.city} onChange={(e) => up({ city: e.currentTarget.value })} />
+        </Label>
       </div>
       <fieldset className="flxcrm-fs">
         <legend>{t('Roles')}</legend>
@@ -81,10 +82,10 @@ function Fields({ f, set, withTags }: { f: Form; set: (f: Form) => void; withTag
           {m.roles
             .filter((r) => !r.hidden || f.roles.includes(r.key))
             .map((r) => (
-              <label key={r.key} style={{ ['--rc' as string]: r.color }}>
+              <Label key={r.key} style={{ ['--rc' as string]: r.color }}>
                 <input type="checkbox" checked={f.roles.includes(r.key)} onChange={(e) => up({ roles: e.currentTarget.checked ? [...f.roles, r.key] : f.roles.filter((x) => x !== r.key) })} />
                 <span>{r.label}</span>
-              </label>
+              </Label>
             ))}
         </div>
       </fieldset>
@@ -94,34 +95,34 @@ function Fields({ f, set, withTags }: { f: Form; set: (f: Form) => void; withTag
           {m.consents.map((c) => {
             const k = c.key as keyof Form['consent'];
             return (
-              <label key={c.key} className="flxcrm-switch">
+              <Label key={c.key} className="flxcrm-switch">
                 <input type="checkbox" checked={f.consent[k] ?? false} onChange={(e) => up({ consent: { ...f.consent, [k]: e.currentTarget.checked } })} />
                 <span>{c.label}</span>
-              </label>
+              </Label>
             );
           })}
         </div>
       </fieldset>
-      <label>
+      <Label>
         <span>{t('Owner')}</span>
-        <select value={f.ownerId} onChange={(e) => up({ ownerId: e.currentTarget.value })}>
-          <option value="0">{t('— none —')}</option>
+        <NativeSelect value={f.ownerId} onChange={(e) => up({ ownerId: e.currentTarget.value })}>
+          <NativeSelectOption value="0">{t('— none —')}</NativeSelectOption>
           {m.owners.map((o) => (
-            <option key={o.databaseId} value={o.databaseId}>
+            <NativeSelectOption key={o.databaseId} value={o.databaseId}>
               {o.name}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-      </label>
-      <label>
+        </NativeSelect>
+      </Label>
+      <Label>
         <span>{t('Short note')}</span>
-        <textarea rows={3} value={f.note} onChange={(e) => up({ note: e.currentTarget.value })} />
-      </label>
+        <Textarea rows={3} value={f.note} onChange={(e) => up({ note: e.currentTarget.value })} />
+      </Label>
       {withTags && (
-        <label>
+        <Label>
           <span>{t('Tags')}</span>
-          <input type="text" value={f.tags} placeholder={t('separate with commas')} onChange={(e) => up({ tags: e.currentTarget.value })} />
-        </label>
+          <Input type="text" value={f.tags} placeholder={t('separate with commas')} onChange={(e) => up({ tags: e.currentTarget.value })} />
+        </Label>
       )}
     </div>
   );
@@ -134,7 +135,7 @@ export function ContactNew({ go }: { go: (to: string) => void }) {
   const create = useFlxMutation(FlxCrmContactCreate);
   const qc = useQueryClient();
   const { scope } = useGraphQL();
-  if (!crm.can) return <div className="flxcrm-notice is-bad">{t('You are not allowed to do this.')}</div>;
+  if (!crm.can) return <Alert variant="destructive" className="flxcrm-notice is-bad">{t('You are not allowed to do this.')}</Alert>;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     try {
@@ -164,19 +165,19 @@ export function ContactNew({ go }: { go: (to: string) => void }) {
   return (
     <>
       <Head title={t('New contact')} lead={t('An e-mail or a phone number is enough. If a contact with the same e-mail or phone exists, their card opens.')} back={{ to: 'contacts', label: t('Contacts') }} />
-      <div className="flxcrm-card flxcrm-narrow">
+      <ReCard className="flxcrm-card flxcrm-narrow">
         <form onSubmit={(e) => void submit(e)}>
           <Fields f={f} set={setF} withTags />
           <p className="flxcrm-actions">
-            <button className="button button-primary" disabled={create.isPending}>
+            <Button type="submit" disabled={create.isPending}>
               {t('Add contact')}
-            </button>
-            <a className="button" href={href('contacts')}>
+            </Button>
+            <Button asChild variant="outline"><a href={href('contacts')}>
               {t('Cancel')}
-            </a>
+            </a></Button>
           </p>
         </form>
-      </div>
+      </ReCard>
     </>
   );
 }
@@ -219,6 +220,7 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
   const [filter, setFilter] = useState('');
   const tl = useTimeline(id, filter);
   const [editing, setEditing] = useState(false);
+  const [editError, setEditError] = useState('');
   const [f, setF] = useState<Form>(blank);
   const [note, setNote] = useState('');
   const [noteType, setNoteType] = useState<FlxContactNoteType>('NOTE');
@@ -255,6 +257,8 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
+    if (!can || update.isPending) return;
+    setEditError('');
     try {
       const r = (await update.mutateAsync({ input: { id: c.id, name: f.name, email: f.email, phone: f.phone, company: f.company, city: f.city, roles: f.roles, consent: f.consent, ownerId: Number(f.ownerId) || 0, note: f.note } })).flxContactUpdate;
       if (!r?.contact) throw new Error(errText(r?.errors));
@@ -264,7 +268,7 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
       refresh();
       tl.reload();
     } catch (err) {
-      crm.fail(err);
+      setEditError(err instanceof Error && err.message ? err.message : t('The action could not be completed.'));
     }
   };
   const addNote = async (e: FormEvent) => {
@@ -332,14 +336,14 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
         <Ic n="back" size={15} />
         {t('Contacts')}
       </a>
-      <header className="flxcrm-card flxcrm-hero">
+      <ReCard className="flxcrm-card flxcrm-hero">
         <Avatar name={c.name} size="lg" />
         <div className="flxcrm-hero__main">
           <h2 className="flxcrm-hero__name" aria-level={1}>{c.name}</h2>
           <span className="flxcrm-pills">
             <RolePills keys={c.roles ?? []} />
-            {c.status === 'ARCHIVED' && <span className="flxcrm-badge">{t('Archived')}</span>}
-            {c.segmentLabel && paid && <span className="flxcrm-badge is-info">{c.segmentLabel}</span>}
+            {c.status === 'ARCHIVED' && <Badge variant="secondary" radius="full" className="flxcrm-badge">{t('Archived')}</Badge>}
+            {c.segmentLabel && paid && <Badge variant="info-light" radius="full" className="flxcrm-badge is-info">{c.segmentLabel}</Badge>}
           </span>
           <p className="flxcrm-hero__meta">
             {c.email && (
@@ -361,24 +365,24 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
         </div>
         <div className="flxcrm-hero__actions">
           {wa && (
-            <a className="button" href={'https://wa.me/' + wa} target="_blank" rel="noopener">
+            <Button asChild variant="outline"><a href={'https://wa.me/' + wa} target="_blank" rel="noopener">
               <Ic n="message" /> {t('WhatsApp')}
-            </a>
+            </a></Button>
           )}
           {c.email && can && (
-            <a className="button" href={'mailto:' + c.email}>
+            <Button asChild variant="outline"><a href={'mailto:' + c.email}>
               <Ic n="mail" /> {t('Write an e-mail')}
-            </a>
+            </a></Button>
           )}
           <PersonSections sections={c.sections} placement="ACTIONS" />
           {can && (
             <span style={{ position: 'relative' }}>
-              <button type="button" className="button" aria-label={t('More actions')} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+              <Button variant="outline" size="icon-sm" type="button" aria-label={t('More actions')} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
                 ⋯
-              </button>
+              </Button>
               {menu && (
                 <div className="flxcrm-more__menu" role="menu">
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     className="flxcrm-more__item is-bad"
                     role="menuitem"
@@ -388,13 +392,13 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
                     }}
                   >
                     {t('Delete permanently')}
-                  </button>
+                  </Button>
                 </div>
               )}
             </span>
           )}
         </div>
-      </header>
+      </ReCard>
 
       <div className="flxcrm-kpis flxcrm-kpis--6">
         <Kpi icon="coins" label={t('Total value')} value={paid && c.ltv ? c.ltv.formatted : '—'} hint={[c.donations ? t('%s donations', num(c.donations)) : '', c.orders ? t('%s orders', num(c.orders)) : ''].filter(Boolean).join(' · ')} />
@@ -414,27 +418,27 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
             aside={
               <div className="flxcrm-seg">
                 {shell.flxCrmMeta.timelineFilters.map((x) => (
-                  <button key={x.key} type="button" className={'flxcrm-seg__btn' + (x.key === filter ? ' is-on' : '')} onClick={() => setFilter(x.key)}>
+                  <Button variant="ghost" size="sm" aria-pressed={x.key === filter} key={x.key} type="button" className={'flxcrm-seg__btn' + (x.key === filter ? ' is-on' : '')} onClick={() => setFilter(x.key)}>
                     {x.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             }
           >
             {can && (
               <form className="flxcrm-composer" onSubmit={(e) => void addNote(e)}>
-                <textarea id="flxcrm-note" aria-label={t('Note')} rows={2} value={note} required placeholder={t('Add a note: talked on the phone, call again about the qurban…')} onChange={(e) => setNote(e.currentTarget.value)} />
+                <Textarea id="flxcrm-note" aria-label={t('Note')} rows={2} value={note} required placeholder={t('Add a note: talked on the phone, call again about the qurban…')} onChange={(e) => setNote(e.currentTarget.value)} />
                 <div className="flxcrm-composer__bar">
-                  <select value={noteType} aria-label={t('Type')} onChange={(e) => setNoteType(e.currentTarget.value as FlxContactNoteType)}>
+                  <NativeSelect value={noteType} aria-label={t('Type')} onChange={(e) => setNoteType(e.currentTarget.value as FlxContactNoteType)}>
                     {manual.map((m) => (
-                      <option key={m.key} value={NOTE_TYPES[m.key] ?? 'NOTE'}>
+                      <NativeSelectOption key={m.key} value={NOTE_TYPES[m.key] ?? 'NOTE'}>
                         {m.label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
-                  <button className="button button-primary" disabled={addEvent.isPending}>
+                  </NativeSelect>
+                  <Button type="submit" disabled={addEvent.isPending}>
                     {t('Add')}
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}
@@ -462,7 +466,7 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
                             {e.amount && e.amount.amount > 0 && (
                               <>
                                 <Money value={e.amount} strike={!e.paid} />
-                                {!e.paid && e.status && <span className="flxcrm-badge is-warn">{statusLabel(t, e.status)}</span>}
+                                {!e.paid && e.status && <Badge variant="warning-light" radius="full" className="flxcrm-badge is-warn">{statusLabel(t, e.status)}</Badge>}
                               </>
                             )}
                             <time dateTime={e.at.iso}>{d.toLocaleTimeString(crm.lang, { hour: '2-digit', minute: '2-digit', timeZone: tz })}</time>
@@ -492,9 +496,9 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
                             <div className="flxcrm-ev__foot">
                               {e.userName && <span className="flxcrm-muted">{e.userName}</span>}
                               {e.deletable && can && (
-                                <button type="button" className="button-link is-bad" onClick={() => setConfirm(e.databaseId)}>
+                                <Button variant="link" size="sm" type="button" className="is-bad" onClick={() => setConfirm(e.databaseId)}>
                                   {t('Delete')}
-                                </button>
+                                </Button>
                               )}
                             </div>
                           )}
@@ -505,9 +509,9 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
                 })}
                 {tl.more && (
                   <li className="flxcrm-timeline__more" style={{ display: 'flex' }}>
-                    <button type="button" className="button" disabled={tl.loading} onClick={tl.loadMore}>
+                    <Button variant="outline" type="button" disabled={tl.loading} onClick={tl.loadMore}>
                       {tl.loading ? t('Loading…') : t('Load more')}
-                    </button>
+                    </Button>
                   </li>
                 )}
               </ol>
@@ -521,113 +525,126 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
             title={t('Details')}
             icon="user"
             aside={
-              can && !editing ? (
-                <button
-                  type="button"
-                  className="button button-small"
-                  onClick={() => {
-                    setF(formOf(c));
-                    setEditing(true);
+              can && (
+                <Sheet
+                  open={editing}
+                  onOpenChange={(open) => {
+                    if (update.isPending) return;
+                    if (open) {
+                      setF(formOf(c));
+                      setEditError('');
+                    }
+                    setEditing(open);
                   }}
                 >
-                  {t('Edit')}
-                </button>
-              ) : undefined
+                  <SheetTrigger asChild>
+                    <Button variant="outline" size="sm" type="button">
+                      <Ic n="edit" /> {t('Edit')}
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="right" className="flxcrm-edit">
+                    <SheetHeader>
+                      <SheetTitle>{t('Edit')}</SheetTitle>
+                      <SheetDescription>{c.name}</SheetDescription>
+                    </SheetHeader>
+                    <form onSubmit={(e) => void save(e)}>
+                      <div className="flxcrm-edit__body">
+                        <Fields f={f} set={setF} />
+                      </div>
+                      {editError && <Alert variant="destructive">{editError}</Alert>}
+                      <SheetFooter>
+                        <Button variant="outline" type="button" disabled={update.isPending} onClick={() => setEditing(false)}>
+                          {t('Cancel')}
+                        </Button>
+                        <Button type="submit" disabled={update.isPending}>
+                          {t('Save')}
+                        </Button>
+                      </SheetFooter>
+                    </form>
+                  </SheetContent>
+                </Sheet>
+              )
             }
           >
-            {editing ? (
-              <form onSubmit={(e) => void save(e)}>
-                <Fields f={f} set={setF} />
-                <p className="flxcrm-actions">
-                  <button className="button button-primary" disabled={update.isPending}>
-                    {t('Save')}
-                  </button>
-                  <button type="button" className="button" onClick={() => setEditing(false)}>
-                    {t('Cancel')}
-                  </button>
-                </p>
-              </form>
-            ) : (
-              <dl className="flxcrm-dl">
-                <div>
-                  <dt>{t('Full name')}</dt>
-                  <dd>{c.rawName || none}</dd>
-                </div>
-                <div>
-                  <dt>{t('E-mail')}</dt>
-                  <dd>{c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : none}</dd>
-                </div>
-                <div>
-                  <dt>{t('Phone')}</dt>
-                  <dd>{c.phone ? <a href={'tel:' + c.phone.e164}>{c.phone.display}</a> : none}</dd>
-                </div>
-                <div className="is-half">
-                  <dt>{t('Organisation')}</dt>
-                  <dd>{c.company || none}</dd>
-                </div>
-                <div className="is-half">
-                  <dt>{t('City')}</dt>
-                  <dd>{c.city || none}</dd>
-                </div>
-                <div>
-                  <dt>{t('Roles')}</dt>
-                  <dd>{c.roles?.length ? <span className="flxcrm-chips"><RolePills keys={c.roles} /></span> : none}</dd>
-                </div>
-                <div>
-                  <dt>{t('Contact consents')}</dt>
-                  <dd>
-                    <span className="flxcrm-consents">
-                      {shell.flxCrmMeta.consents.map((x) => {
-                        const on = c.consent?.[x.key as keyof Form['consent']] ?? false;
-                        return (
-                          <span key={x.key} className={'flxcrm-consent' + (on ? ' is-on' : '')}>
-                            <Ic n={on ? 'check' : 'x'} size={13} />
-                            <span>{x.label}</span>
-                            <span className="flxcrm-sr">{on ? t('allowed') : t('not allowed')}</span>
-                          </span>
-                        );
-                      })}
-                      {c.consentAt && <small className="flxcrm-muted">{t('Last changed: %s', c.consentAt.label)}</small>}
-                    </span>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('Owner')}</dt>
-                  <dd>{c.ownerName || none}</dd>
-                </div>
-                <div>
-                  <dt>{t('Short note')}</dt>
-                  <dd>{c.note?.trim() ? c.note : none}</dd>
-                </div>
-              </dl>
-            )}
+            <dl className="flxcrm-dl">
+              <div>
+                <dt>{t('Full name')}</dt>
+                <dd>{c.rawName || none}</dd>
+              </div>
+              <div>
+                <dt>{t('E-mail')}</dt>
+                <dd>{c.email ? <a href={'mailto:' + c.email}>{c.email}</a> : none}</dd>
+              </div>
+              <div>
+                <dt>{t('Phone')}</dt>
+                <dd>{c.phone ? <a href={'tel:' + c.phone.e164}>{c.phone.display}</a> : none}</dd>
+              </div>
+              <div className="is-half">
+                <dt>{t('Organisation')}</dt>
+                <dd>{c.company || none}</dd>
+              </div>
+              <div className="is-half">
+                <dt>{t('City')}</dt>
+                <dd>{c.city || none}</dd>
+              </div>
+              <div>
+                <dt>{t('Roles')}</dt>
+                <dd>{c.roles?.length ? <span className="flxcrm-chips"><RolePills keys={c.roles} /></span> : none}</dd>
+              </div>
+              <div>
+                <dt>{t('Contact consents')}</dt>
+                <dd>
+                  <span className="flxcrm-consents">
+                    {shell.flxCrmMeta.consents.map((x) => {
+                      const on = c.consent?.[x.key as keyof Form['consent']] ?? false;
+                      return (
+                        <span key={x.key} className={'flxcrm-consent' + (on ? ' is-on' : '')}>
+                          <Ic n={on ? 'check' : 'x'} size={13} />
+                          <span>{x.label}</span>
+                          <span className="flxcrm-sr">{on ? t('allowed') : t('not allowed')}</span>
+                        </span>
+                      );
+                    })}
+                    {c.consentAt && <small className="flxcrm-muted">{t('Last changed: %s', c.consentAt.label)}</small>}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>{t('Owner')}</dt>
+                <dd>{c.ownerName || none}</dd>
+              </div>
+              <div>
+                <dt>{t('Short note')}</dt>
+                <dd>{c.note?.trim() ? c.note : none}</dd>
+              </div>
+            </dl>
           </Card>
 
           <Card title={t('Tags')} icon="tag">
             <div className="flxcrm-tags flxcrm-tags--edit">
               {(c.tags ?? []).length === 0 && <span className="flxcrm-muted">{t('No tags.')}</span>}
               {(c.tags ?? []).map((x) => (
-                <span key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
+                <Badge variant="outline" radius="full" key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
                   <a href={href('contacts?tag=' + x.databaseId)}>{x.name}</a>
                   {can && (
-                    <button type="button" aria-label={t('Remove the %s tag', x.name)} onClick={() => void removeTag(x.databaseId)}>
+                    <Button variant="ghost" size="icon-sm" type="button" aria-label={t('Remove the %s tag', x.name)} onClick={() => void removeTag(x.databaseId)}>
                       ×
-                    </button>
+                    </Button>
                   )}
-                </span>
+                </Badge>
               ))}
             </div>
             {can && (
               <form className="flxcrm-addtag" onSubmit={(e) => void addTags(e)}>
-                <input type="text" list="flxcrm-tag-list" value={tag} placeholder={t('Add tags (comma for several)')} aria-label={t('Add tag')} onChange={(e) => setTag(e.currentTarget.value)} />
+                <Input type="text" list="flxcrm-tag-list" value={tag} placeholder={t('Add tags (comma for several)')} aria-label={t('Add tag')} onChange={(e) => setTag(e.currentTarget.value)} />
                 <datalist id="flxcrm-tag-list">
                   {shell.flxTags.map((x) => (
                     <option key={x.databaseId} value={x.name} />
                   ))}
                 </datalist>
-                <button className="button" disabled={addTag.isPending}>
+                <Button type="submit" variant="outline" disabled={addTag.isPending}>
                   {t('Add')}
-                </button>
+                </Button>
               </form>
             )}
           </Card>
@@ -670,12 +687,12 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
         <Modal title={confirm === 'contact' ? t('Delete contact') : t('Delete entry')} onClose={() => setConfirm('')}>
           <p>{confirm === 'contact' ? t('Donations and orders stay in their own plugins; only the CRM card is deleted.') : t('This timeline entry will be deleted.')}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setConfirm('')}>
+            <Button variant="outline" type="button" onClick={() => setConfirm('')}>
               {t('Cancel')}
-            </button>
-            <button type="button" className="button button-danger" onClick={() => void confirmed()}>
+            </Button>
+            <Button variant="destructive" type="button" onClick={() => void confirmed()}>
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

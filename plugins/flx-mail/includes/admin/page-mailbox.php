@@ -129,6 +129,7 @@ function flxi_mailbox_boot() {
 
 function flxi_page_mailbox() {
 	flxi_page_head( __( 'Mailbox', 'flx-mail' ), __( 'Incoming and outgoing email for bilgi@, drafts and AI replies.', 'flx-mail' ), false );
-	echo '<div class="flxm" data-flxm><p class="flxi-muted">' . esc_html__( 'Loading…', 'flx-mail' ) . '</p></div>';
+	require __DIR__ . '/reui-controls.php';
+	echo '<div class="flxm flx-reui" data-flxm><p class="flxi-muted">' . esc_html__( 'Loading…', 'flx-mail' ) . '</p></div>';
 	flxi_page_foot();
 }

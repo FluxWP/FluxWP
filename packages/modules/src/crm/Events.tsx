@@ -1,4 +1,5 @@
 // CRM › Events: gatherings (list, dashboard, people, messages) through Flux CRM GraphQL.
+import { Alert, Badge, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -26,9 +27,9 @@ import type {
   FlxGatheringKind,
   FlxGatheringStatus,
 } from '@fluxwp/graphql/types';
-import { DatePicker, Loading, Modal } from '@fluxwp/ui';
+import { DatePicker, Loading } from '@fluxwp/ui';
 import { useHost } from '../host';
-import { Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
+import { Modal, badgeTone, Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
 
 type CardNode = FlxCrmGatheringsQuery['flxGatherings']['events']['nodes'][number];
 type Detail = NonNullable<FlxCrmGatheringQuery['flxGathering']>;
@@ -92,7 +93,7 @@ function GatheringList({ route }: { route: Route }) {
   const status: FlxGatheringStatus = tab === 'closed' ? 'CLOSED' : 'OPEN';
   const q = useFlxQuery(FlxCrmGatherings, { status, first: 24, after });
   if (q.isLoading) return <Loading />;
-  if (!q.data) return <div className="flxcrm-notice is-bad">{q.error?.message ?? t('The action could not be completed.')}</div>;
+  if (!q.data) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message ?? t('The action could not be completed.')}</Alert>;
   const board = q.data.flxGatherings;
   const page = board.events;
   return (
@@ -102,23 +103,23 @@ function GatheringList({ route }: { route: Route }) {
         lead={t('Events of every FluxWP package in one place. Close an event when it is over: it moves to the archive, its records stay valid and packages stop adding new ones.')}
         actions={
           can && (
-            <a className="button button-primary" href={href('events/new')}>
+            <Button asChild><a href={href('events/new')}>
               <Ic n="plus" /> {t('New event')}
-            </a>
+            </a></Button>
           )
         }
       />
       <nav className="flxcrm-subtabs">
-        <a href={href('events')} className={tab === 'open' ? 'is-on' : undefined}>
+        <Button asChild variant="ghost" size="sm"><a href={href('events')} className={tab === 'open' ? 'is-on' : undefined} aria-current={tab === 'open' ? 'page' : undefined}>
           {t('Open')} <b>{num(board.openCount)}</b>
-        </a>
-        <a href={href('events?status=closed')} className={tab === 'closed' ? 'is-on' : undefined}>
+        </a></Button>
+        <Button asChild variant="ghost" size="sm"><a href={href('events?status=closed')} className={tab === 'closed' ? 'is-on' : undefined} aria-current={tab === 'closed' ? 'page' : undefined}>
           {t('Archived')} <b>{num(board.closedCount)}</b>
-        </a>
+        </a></Button>
         {board.hasSite && (
-          <a href={href('events?tab=site')} className={tab === 'site' ? 'is-on' : undefined}>
+          <Button asChild variant="ghost" size="sm"><a href={href('events?tab=site')} className={tab === 'site' ? 'is-on' : undefined} aria-current={tab === 'site' ? 'page' : undefined}>
             {t('On the site')}
-          </a>
+          </a></Button>
         )}
       </nav>
       {tab === 'site' ? (
@@ -127,9 +128,9 @@ function GatheringList({ route }: { route: Route }) {
         <Empty icon="clock" title={tab === 'open' ? t('No open events.') : t('The archive is empty.')}>
           {can && tab === 'open' && (
             <p>
-              <a className="button button-primary" href={href('events/new')}>
+              <Button asChild><a href={href('events/new')}>
                 {t('New event')}
-              </a>
+              </a></Button>
             </p>
           )}
         </Empty>
@@ -142,9 +143,9 @@ function GatheringList({ route }: { route: Route }) {
           </div>
           {page.pageInfo.hasNextPage && page.pageInfo.endCursor && (
             <p>
-              <a className="button" href={href('events?' + qs({ status: tab === 'closed' ? 'closed' : undefined, after: page.pageInfo.endCursor }))}>
+              <Button asChild variant="outline"><a href={href('events?' + qs({ status: tab === 'closed' ? 'closed' : undefined, after: page.pageInfo.endCursor }))}>
                 {t('Load more')}
-              </a>
+              </a></Button>
             </p>
           )}
         </>
@@ -159,12 +160,12 @@ function EventCard({ e, mailReady }: { e: CardNode; mailReady: boolean }) {
   const url = href('event/' + e.databaseId);
   const bar = e.stats.find((s) => s.progress != null) ?? (e.progress != null ? { progress: e.progress, hint: e.progressHint } : null);
   return (
-    <article className={'flxcrm-card flxcrm-evcard' + (e.status === 'CLOSED' ? ' is-closed' : '')}>
+    <ReCard role="article" className={'flxcrm-card flxcrm-evcard' + (e.status === 'CLOSED' ? ' is-closed' : '')}>
       <a className="flxcrm-evcard__cover" href={url} tabIndex={-1} aria-hidden="true">
         <Cover e={e} />
       </a>
       <div className="flxcrm-evcard__body">
-        <span className={'flxcrm-badge is-' + e.phaseTone}>{e.phaseLabel}</span>
+        <Badge variant={badgeTone(e.phaseTone)} radius="full" className={'flxcrm-badge is-' + e.phaseTone}>{e.phaseLabel}</Badge>
         <h2>
           <a href={url}>{e.name}</a>
         </h2>
@@ -203,18 +204,18 @@ function EventCard({ e, mailReady }: { e: CardNode; mailReady: boolean }) {
         )}
       </div>
       <footer className="flxcrm-evcard__foot">
-        <a className="button button-primary button-small" href={url}>
+        <Button asChild size="sm"><a href={url}>
           {t('Open dashboard')}
-        </a>
+        </a></Button>
         {can && mailReady && (
-          <a className="button button-small" href={href('event/' + e.databaseId + '?view=message&sub=new')}>
+          <Button asChild variant="outline" size="sm"><a href={href('event/' + e.databaseId + '?view=message&sub=new')}>
             <Ic n="send" size={14} /> {t('Message')}
-          </a>
+          </a></Button>
         )}
         <span className="flxcrm-evcard__sp" />
         <EventMore e={e} />
       </footer>
-    </article>
+    </ReCard>
   );
 }
 
@@ -240,32 +241,34 @@ function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'norma
   return (
     <>
         <details className="flxcrm-more">
-          <summary className={size === 'small' ? 'button button-small' : 'button'} aria-label={t('More actions')}>
-            <span aria-hidden="true">⋯</span>
-          </summary>
+          <Button asChild variant="outline" size={size === 'small' ? 'icon-sm' : 'icon'}>
+            <summary aria-label={t('More actions')}>
+              <span aria-hidden="true">⋯</span>
+            </summary>
+          </Button>
           <div className="flxcrm-more__menu" role="menu">
             {e.actions.map((a) => (
-              <a key={a.url + a.label} className="flxcrm-more__item" role="menuitem" href={a.url} target={a.target || undefined}>
+              <Button asChild variant="ghost" key={a.url + a.label}><a className="flxcrm-more__item" role="menuitem" href={a.url} target={a.target || undefined}>
                 <Ic n="link" /> {a.label}
-              </a>
+              </a></Button>
             ))}
             {can && (
               <>
-                <a className="flxcrm-more__item" role="menuitem" href={href('event/' + e.databaseId + '?edit=1')}>
+                <Button asChild variant="ghost"><a className="flxcrm-more__item" role="menuitem" href={href('event/' + e.databaseId + '?edit=1')}>
                   <Ic n="edit" /> {t('Edit')}
-                </a>
+                </a></Button>
                 {e.pageState === 'published' && e.pageUrl ? (
-                  <a className="flxcrm-more__item" role="menuitem" href={e.pageUrl} target="_blank" rel="noopener">
+                  <Button asChild variant="ghost"><a className="flxcrm-more__item" role="menuitem" href={e.pageUrl} target="_blank" rel="noopener">
                     <Ic n="arrow" /> {t('View on site')}
-                  </a>
+                  </a></Button>
                 ) : (
                   e.canCreatePage && (
-                    <button type="button" className="flxcrm-more__item" role="menuitem" disabled={page.isPending} onClick={() => void run(async () => (await page.mutateAsync({ input: { id: e.databaseId } })).flxGatheringEnsurePage, e.postId ? t('Publish on site') : t('Create site page'))}>
+                    <Button variant="ghost" type="button" className="flxcrm-more__item" role="menuitem" disabled={page.isPending} onClick={() => void run(async () => (await page.mutateAsync({ input: { id: e.databaseId } })).flxGatheringEnsurePage, e.postId ? t('Publish on site') : t('Create site page'))}>
                       {e.postId ? t('Publish on site') : t('Create site page')}
-                    </button>
+                    </Button>
                   )
                 )}
-                <button
+                <Button variant="ghost"
                   type="button"
                   className="flxcrm-more__item"
                   role="menuitem"
@@ -273,11 +276,11 @@ function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'norma
                   onClick={() => void run(async () => (await status.mutateAsync({ input: { id: e.databaseId, status: e.status === 'CLOSED' ? 'OPEN' : 'CLOSED' } })).flxGatheringSetStatus, t('Saved.'))}
                 >
                   {e.status === 'CLOSED' ? t('Reopen') : t('Close and archive')}
-                </button>
+                </Button>
                 {e.status === 'CLOSED' && (
-                  <button type="button" className="flxcrm-more__item is-bad" role="menuitem" onClick={() => setAsk(true)}>
+                  <Button variant="ghost" type="button" className="flxcrm-more__item is-bad" role="menuitem" onClick={() => setAsk(true)}>
                     {t('Delete')}
-                  </button>
+                  </Button>
                 )}
               </>
             )}
@@ -287,12 +290,11 @@ function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'norma
         <Modal title={t('Delete')} onClose={() => setAsk(false)}>
           <p>{t('Are you sure? This cannot be undone.')}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setAsk(false)}>
+            <Button variant="outline" type="button" onClick={() => setAsk(false)}>
               {t('Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
-              className="button button-danger"
               disabled={del.isPending}
               onClick={() => {
                 setAsk(false);
@@ -300,7 +302,7 @@ function EventMore({ e, size = 'small' }: { e: CardNode; size?: 'small' | 'norma
               }}
             >
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -343,13 +345,13 @@ function GatheringDetail({ id, route, go }: { id: number; route: Route; go: (to:
         actions={
           crm.can && (
             <>
-              <a className="button" href={href('event/' + id + '?edit=1')}>
+              <Button asChild variant="outline"><a href={href('event/' + id + '?edit=1')}>
                 <Ic n="edit" /> {crm.t('Edit')}
-              </a>
+              </a></Button>
               {e.mailReady && view !== 'message' && (
-                <a className="button button-primary" href={href('event/' + id + '?view=message&sub=new')}>
+                <Button asChild><a href={href('event/' + id + '?view=message&sub=new')}>
                   <Ic n="send" /> {crm.t('Send message')}
-                </a>
+                </a></Button>
               )}
               <EventMore e={e} size="normal" />
             </>
@@ -357,16 +359,16 @@ function GatheringDetail({ id, route, go }: { id: number; route: Route; go: (to:
         }
       />
       <nav className="flxcrm-subtabs">
-        <a href={href('event/' + id)} className={view === 'overview' ? 'is-on' : undefined} aria-current={view === 'overview' ? 'page' : undefined}>
+        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id)} className={view === 'overview' ? 'is-on' : undefined} aria-current={view === 'overview' ? 'page' : undefined}>
           {crm.t('Overview')}
-        </a>
-        <a href={href('event/' + id + '?view=people')} className={view === 'people' ? 'is-on' : undefined} aria-current={view === 'people' ? 'page' : undefined}>
+        </a></Button>
+        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=people')} className={view === 'people' ? 'is-on' : undefined} aria-current={view === 'people' ? 'page' : undefined}>
           {crm.t('Contacts')} <b>{crm.num(e.peopleCount)}</b>
-        </a>
+        </a></Button>
         {crm.can && (
-          <a href={href('event/' + id + '?view=message')} className={view === 'message' ? 'is-on' : undefined} aria-current={view === 'message' ? 'page' : undefined}>
+          <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message')} className={view === 'message' ? 'is-on' : undefined} aria-current={view === 'message' ? 'page' : undefined}>
             {crm.t('Messages')} <b>{crm.num(e.sendCount)}</b>
-          </a>
+          </a></Button>
         )}
       </nav>
       {view === 'people' ? <People id={id} /> : view === 'message' ? <Messages id={id} route={route} go={go} name={e.name} /> : <Overview e={e} />}
@@ -381,7 +383,7 @@ function Overview({ e }: { e: Detail }) {
   return (
     <>
       <div className="flxcrm-kpis flxcrm-evkpis">
-        <div className="flxcrm-kpi">
+        <ReCard className="flxcrm-kpi">
           <span className="flxcrm-kpi__icon">
             <Ic n="users" size={17} />
           </span>
@@ -389,9 +391,9 @@ function Overview({ e }: { e: Detail }) {
             <span className="flxcrm-kpi__label">{t('Contacts')}</span>
             <span className="flxcrm-kpi__value">{num(e.peopleCount)}</span>
           </div>
-        </div>
+        </ReCard>
         {e.stats.map((s, i) => (
-          <div className="flxcrm-kpi" key={s.label}>
+          <ReCard className="flxcrm-kpi" key={s.label}>
             <span className="flxcrm-kpi__icon">
               <Ic n={icons[i % icons.length] ?? 'chart'} size={17} />
             </span>
@@ -405,9 +407,9 @@ function Overview({ e }: { e: Detail }) {
                 </i>
               )}
             </div>
-          </div>
+          </ReCard>
         ))}
-        <div className="flxcrm-kpi">
+        <ReCard className="flxcrm-kpi">
           <span className="flxcrm-kpi__icon">
             <Ic n="send" size={17} />
           </span>
@@ -416,16 +418,16 @@ function Overview({ e }: { e: Detail }) {
             <span className="flxcrm-kpi__value">{num(e.deliveredCount)}</span>
             <span className="flxcrm-kpi__hint">{useCrm().tn('%s send', '%s sends', e.sendCount, num(e.sendCount))}</span>
           </div>
-        </div>
+        </ReCard>
       </div>
       <div className="flxcrm-evdash">
         <div className="flxcrm-evdash__main">
-          <section className="flxcrm-card flxcrm-evinfo">
+          <ReCard className="flxcrm-card flxcrm-evinfo">
             <div className="flxcrm-evinfo__cover">
               <Cover e={e} />
             </div>
             <div className="flxcrm-evinfo__body">
-              <span className={'flxcrm-badge is-' + e.phaseTone}>{e.phaseLabel}</span>
+              <Badge variant={badgeTone(e.phaseTone)} radius="full" className={'flxcrm-badge is-' + e.phaseTone}>{e.phaseLabel}</Badge>
               {e.summary ? <p className="flxcrm-evinfo__sum">{e.summary}</p> : null}
               <dl className="flxcrm-evinfo__dl">
                 <dt>{t('Date')}</dt>
@@ -463,14 +465,14 @@ function Overview({ e }: { e: Detail }) {
                 </p>
               ) : null}
             </div>
-          </section>
-          <section className="flxcrm-card">
+          </ReCard>
+          <ReCard className="flxcrm-card">
             <div className="flxcrm-card__row">
               <h2 className="flxcrm-card__title">{t('Last messages')}</h2>
               {can && (
-                <a className="button button-small" href={href('event/' + e.databaseId + '?view=message')}>
+                <Button asChild variant="outline" size="sm"><a href={href('event/' + e.databaseId + '?view=message')}>
                   {t('All and new')}
-                </a>
+                </a></Button>
               )}
             </div>
             {e.recentSends.length === 0 ? (
@@ -487,25 +489,25 @@ function Overview({ e }: { e: Detail }) {
                           {s.eta ? ' · ' + t('Estimated finish: %s', s.eta.label) : ''}
                         </small>
                       </div>
-                      <span className={'flxcrm-badge is-' + s.tone}>{s.overallLabel}</span>
-                      <span className="flxcrm-pill">
+                      <Badge variant={badgeTone(s.tone)} radius="full" className={'flxcrm-badge is-' + s.tone}>{s.overallLabel}</Badge>
+                      <Badge variant="secondary" radius="full" className="flxcrm-pill">
                         {num(s.channels.reduce((n, c) => n + c.sent, 0))} / {num(s.channels.reduce((n, c) => n + c.total, 0))}
-                      </span>
+                      </Badge>
                       <Ic n="arrow" size={14} />
                     </a>
                   </li>
                 ))}
               </ul>
             )}
-          </section>
+          </ReCard>
         </div>
         <aside className="flxcrm-evdash__side">
-          <section className="flxcrm-card">
+          <ReCard className="flxcrm-card">
             <div className="flxcrm-card__row">
               <h2 className="flxcrm-card__title">{t('Who is in this event')}</h2>
-              <a className="button button-small" href={href('event/' + e.databaseId + '?view=people')}>
+              <Button asChild variant="outline" size="sm"><a href={href('event/' + e.databaseId + '?view=people')}>
                 {t('List')}
-              </a>
+              </a></Button>
             </div>
             {e.reasons.length === 0 ? (
               <p className="flxcrm-muted">{t('No one is tied to this event yet.')}</p>
@@ -522,9 +524,9 @@ function Overview({ e }: { e: Detail }) {
                 ))}
               </ul>
             )}
-          </section>
+          </ReCard>
           {e.actions.length > 0 && (
-            <section className="flxcrm-card">
+            <ReCard className="flxcrm-card">
               <div className="flxcrm-card__row">
                 <h2 className="flxcrm-card__title">{t('Shortcuts')}</h2>
               </div>
@@ -536,7 +538,7 @@ function Overview({ e }: { e: Detail }) {
                   </a>
                 ))}
               </div>
-            </section>
+            </ReCard>
           )}
         </aside>
       </div>
@@ -560,9 +562,9 @@ function People({ id }: { id: number }) {
   const rows = query.data?.flxGatheringPeople.nodes ?? [];
   const page = query.data?.flxGatheringPeople;
   return (
-    <section className="flxcrm-card flxcrm-card--flush">
+    <ReCard className="flxcrm-card flxcrm-card--flush">
       <div className="flxcrm-evpeople__bar">
-        <input type="search" value={search} placeholder={t('Filter by name, phone or e-mail')} aria-label={t('Filter')} onChange={(e) => setSearch(e.currentTarget.value)} />
+        <Input type="search" value={search} placeholder={t('Filter by name, phone or e-mail')} aria-label={t('Filter')} onChange={(e) => setSearch(e.currentTarget.value)} />
         {page?.totalCount != null && <small className="flxcrm-muted">{num(page.totalCount)}</small>}
       </div>
       {query.isLoading ? (
@@ -572,35 +574,35 @@ function People({ id }: { id: number }) {
           {t('No one is tied to this event yet.')}
         </p>
       ) : (
-        <table className="widefat striped flxcrm-table">
-          <thead>
-            <tr>
-              <th>{t('Name')}</th>
-              <th>{t('Phone')}</th>
-              <th>{t('E-mail')}</th>
-              <th>{t('Why')}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="widefat striped flxcrm-table">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('Name')}</TableHead>
+              <TableHead>{t('Phone')}</TableHead>
+              <TableHead>{t('E-mail')}</TableHead>
+              <TableHead>{t('Why')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.map((p) => (
-              <tr key={p.databaseId + ':' + p.why}>
-                <td>{p.name || t('(no name)')}</td>
-                <td>{p.phone}</td>
-                <td>{p.email}</td>
-                <td>{p.why}</td>
-              </tr>
+              <TableRow key={p.databaseId + ':' + p.why}>
+                <TableCell>{p.name || t('(no name)')}</TableCell>
+                <TableCell>{p.phone}</TableCell>
+                <TableCell>{p.email}</TableCell>
+                <TableCell>{p.why}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
       {page?.pageInfo.hasNextPage && page.pageInfo.endCursor && (
         <p style={{ padding: '12px 14px' }}>
-          <button type="button" className="button" onClick={() => setAfter(page.pageInfo.endCursor ?? undefined)}>
+          <Button variant="outline" type="button" onClick={() => setAfter(page.pageInfo.endCursor ?? undefined)}>
             {t('Load more')}
-          </button>
+          </Button>
         </p>
       )}
-    </section>
+    </ReCard>
   );
 }
 
@@ -615,13 +617,13 @@ function MessageBoard({ id, route, go, name }: { id: number; route: Route; go: (
   const q = useFlxQuery(FlxCrmGatheringMessages, { id }, { refetchInterval: (query) => (query.state.data?.flxGatheringMessages?.sends.some((s) => s.overall === 'RUNNING' || s.overall === 'PAUSED') ? 60_000 : false) });
   if (q.isLoading) return <Loading />;
   const m = q.data?.flxGatheringMessages;
-  if (!m) return <div className="flxcrm-notice is-bad">{q.error?.message ?? t('The action could not be completed.')}</div>;
+  if (!m) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message ?? t('The action could not be completed.')}</Alert>;
   if (!m.mailReady) {
     return (
-      <section className="flxcrm-card flxcrm-evmsg">
+      <ReCard className="flxcrm-card flxcrm-evmsg">
         <h2 className="flxcrm-card__title">{t('Message to the event')}</h2>
         <p className="flxcrm-muted">{t('Install and turn on Flux Mail to send e-mail, WhatsApp and SMS to the people of this event.')}</p>
-      </section>
+      </ReCard>
     );
   }
   const active = m.sends.filter((s) => s.overall === 'RUNNING' || s.overall === 'PAUSED');
@@ -640,24 +642,24 @@ function MessageBoard({ id, route, go, name }: { id: number; route: Route; go: (
         </div>
       )}
       <nav className="flxcrm-segtabs" aria-label={t('Messages')}>
-        <a href={href('event/' + id + '?view=message&sub=new')} className={sub === 'new' ? 'is-on' : undefined}>
+        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message&sub=new')} className={sub === 'new' ? 'is-on' : undefined} aria-current={sub === 'new' ? 'page' : undefined}>
           <Ic n="plus" size={14} /> {t('New message')}
-        </a>
-        <a href={href('event/' + id + '?view=message&sub=sent')} className={sub === 'sent' ? 'is-on' : undefined}>
+        </a></Button>
+        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message&sub=sent')} className={sub === 'sent' ? 'is-on' : undefined} aria-current={sub === 'sent' ? 'page' : undefined}>
           {t('Sent %s', '').trim()} <b>{num(active.length + sent.length)}</b>
-        </a>
-        <a href={href('event/' + id + '?view=message&sub=planned')} className={sub === 'planned' ? 'is-on' : undefined}>
+        </a></Button>
+        <Button asChild variant="ghost" size="sm"><a href={href('event/' + id + '?view=message&sub=planned')} className={sub === 'planned' ? 'is-on' : undefined} aria-current={sub === 'planned' ? 'page' : undefined}>
           {t('Planned %s', '').trim()} <b>{num(planned.length)}</b>
-        </a>
+        </a></Button>
       </nav>
       {sub === 'new' ? (
         <Composer id={id} name={name} data={m} go={go} />
       ) : list.length === 0 ? (
         <Empty icon="send" title={sub === 'sent' ? t('No message sent to this event yet.') : t('No planned message.')}>
           <p>
-            <a className="button button-primary" href={href('event/' + id + '?view=message&sub=new')}>
+            <Button asChild><a href={href('event/' + id + '?view=message&sub=new')}>
               {t('New message')}
-            </a>
+            </a></Button>
           </p>
         </Empty>
       ) : (
@@ -688,14 +690,14 @@ function SendCard({ id, s, full }: { id: number; s: Send; full?: boolean }) {
     }
   };
   return (
-    <article className={'flxcrm-card flxcrm-sendcard is-' + s.overall.toLowerCase() + (full ? ' is-full' : '')}>
+    <ReCard role="article" className={'flxcrm-card flxcrm-sendcard is-' + s.overall.toLowerCase() + (full ? ' is-full' : '')}>
       {!full && <a className="flxcrm-sendcard__link" href={url} aria-label={t('View details')} />}
       <div className="flxcrm-sendcard__top">
-        <span className={'flxcrm-badge is-' + s.tone}>
+        <Badge variant={badgeTone(s.tone)} radius="full" className={'flxcrm-badge is-' + s.tone}>
           {s.overall === 'RUNNING' && <i className="flxcrm-livedot" />}
           {s.overallLabel}
-        </span>
-        <span className="flxcrm-badge">{s.kind === 'MARKETING' ? t('Promotion') : t('Information')}</span>
+        </Badge>
+        <Badge variant="secondary" radius="full" className="flxcrm-badge">{s.kind === 'MARKETING' ? t('Promotion') : t('Information')}</Badge>
         <span className="flxcrm-muted">{(s.sendAt ? t('Planned for %s', s.sendAt.label) : s.at?.label ?? '') + (s.byName ? ' · ' + s.byName : '')}</span>
       </div>
       <div className="flxcrm-sendcard__main">
@@ -747,19 +749,19 @@ function SendCard({ id, s, full }: { id: number; s: Send; full?: boolean }) {
         <span className="flxcrm-evcard__sp" />
         <div className="flxcrm-sendcard__acts">
           {s.canPause && s.overall === 'RUNNING' && (
-            <button type="button" className="button button-small" disabled={control.isPending} onClick={() => void act('PAUSE')}>
+            <Button variant="outline" size="sm" type="button" disabled={control.isPending} onClick={() => void act('PAUSE')}>
               {t('Pause')}
-            </button>
+            </Button>
           )}
           {s.canPause && s.overall === 'PAUSED' && (
-            <button type="button" className="button button-small button-primary" disabled={control.isPending} onClick={() => void act('RESUME')}>
+            <Button size="sm" type="button" disabled={control.isPending} onClick={() => void act('RESUME')}>
               {t('Resume')}
-            </button>
+            </Button>
           )}
           {s.pending && (
-            <button type="button" className="button button-small flxcrm-btn-bad" onClick={() => setAsk(true)}>
+            <Button variant="outline" size="sm" type="button" className="flxcrm-btn-bad" onClick={() => setAsk(true)}>
               {s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')}
-            </button>
+            </Button>
           )}
           {!full && <span className="flxcrm-sendcard__more">{t('View details')} <Ic n="arrow" size={14} /></span>}
         </div>
@@ -768,23 +770,22 @@ function SendCard({ id, s, full }: { id: number; s: Send; full?: boolean }) {
         <Modal title={s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')} onClose={() => setAsk(false)}>
           <p>{t('Messages not sent yet will not go out. This cannot be undone.')}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setAsk(false)}>
+            <Button variant="outline" type="button" onClick={() => setAsk(false)}>
               {t('Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
-              className="button button-danger"
               onClick={() => {
                 setAsk(false);
                 void act('CANCEL');
               }}
             >
               {s.overall === 'PLANNED' ? t('Cancel the plan') : t('Stop the send')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
-    </article>
+    </ReCard>
   );
 }
 
@@ -818,15 +819,15 @@ function SendDetail({ id, sendKey, route }: { id: number; sendKey: string; route
         <Ic n="back" size={15} /> {back === 'planned' ? t('Planned %s', '').trim() : t('Sent %s', '').trim()}
       </a>
       <SendCard id={id} s={s} full />
-      <section className="flxcrm-card flxcrm-card--flush flxcrm-sendrec">
+      <ReCard className="flxcrm-card flxcrm-card--flush flxcrm-sendrec">
         <div className="flxcrm-sendrec__bar">
           <h2 className="flxcrm-card__title">{t('Recipients')}</h2>
           {rec.channels.length > 1 && (
             <nav className="flxcrm-segtabs flxcrm-segtabs--sm">
               {rec.channels.map((c) => (
-                <a key={c} href={href(base + '&ch=' + c)} className={c === rec.channel ? 'is-on' : undefined}>
+                <Button asChild variant="ghost" size="sm" key={c}><a href={href(base + '&ch=' + c)} className={c === rec.channel ? 'is-on' : undefined} aria-current={c === rec.channel ? 'page' : undefined}>
                   {c}
-                </a>
+                </a></Button>
               ))}
             </nav>
           )}
@@ -843,40 +844,40 @@ function SendDetail({ id, sendKey, route }: { id: number; sendKey: string; route
             {t('Nobody here.')}
           </p>
         ) : (
-          <table className="widefat striped flxcrm-table">
-            <thead>
-              <tr>
-                <th>{t('Name')}</th>
-                <th>{rec.channel === 'email' ? t('E-mail') : t('Phone')}</th>
-                <th>{t('Status')}</th>
-                <th>{t('Time')}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="widefat striped flxcrm-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Name')}</TableHead>
+                <TableHead>{rec.channel === 'email' ? t('E-mail') : t('Phone')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead>{t('Time')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rec.nodes.map((r, i) => (
-                <tr key={i}>
-                  <td>
+                <TableRow key={i}>
+                  <TableCell>
                     <strong>{r.name || t('(no name)')}</strong>
-                  </td>
-                  <td>{r.recipient}</td>
-                  <td>
-                    <span className="flxcrm-badge">{r.status}</span>
+                  </TableCell>
+                  <TableCell>{r.recipient}</TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" radius="full" className="flxcrm-badge">{r.status}</Badge>
                     {r.error ? <small className="flxcrm-sendrec__err">{r.error}</small> : null}
-                  </td>
-                  <td>{r.sentAt?.label || r.scheduledAt?.label || '—'}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell>{r.sentAt?.label || r.scheduledAt?.label || '—'}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
         {rec.pageInfo.hasNextPage && rec.pageInfo.endCursor && (
           <div className="flxcrm-sendrec__pager">
-            <a className="button button-small" href={href(base + '&ch=' + rec.channel + (status ? '&st=' + status : '') + '&after=' + encodeURIComponent(rec.pageInfo.endCursor))}>
+            <Button asChild variant="outline" size="sm"><a href={href(base + '&ch=' + rec.channel + (status ? '&st=' + status : '') + '&after=' + encodeURIComponent(rec.pageInfo.endCursor))}>
               {t('Next')}
-            </a>
+            </a></Button>
           </div>
         )}
-      </section>
+      </ReCard>
     </>
   );
 }
@@ -885,9 +886,9 @@ function FilterChip({ to, on, label, n }: { to: string; on: boolean; label: stri
   const { num } = useCrm();
   if (!on && !n) return null;
   return (
-    <a className={'flxcrm-chip' + (on ? ' is-on' : '')} href={href(to)}>
+    <Button asChild variant="ghost" size="sm"><a aria-current={on ? 'page' : undefined} className={'flxcrm-chip' + (on ? ' is-on' : '')} href={href(to)}>
       {label} <b>{num(n)}</b>
-    </a>
+    </a></Button>
   );
 }
 
@@ -898,6 +899,8 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
   const refresh = useRefresh();
   const send = useFlxMutation(FlxCrmGatheringSend);
   const text = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const [channels, setChannels] = useState<FlxGatheringChannel[]>(() => (data.channels.some((c) => c.ready && c.key === 'whatsapp') ? ['WHATSAPP'] : []));
   const [mediaUploadId, setMediaUploadId] = useState('');
   const [kind, setKind] = useState<FlxGatheringKind>('INFO');
@@ -929,6 +932,7 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
   const preview = useMemo(() => fillTokens(body, sample?.values ?? [], data.variables), [body, sample, data.variables]);
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (uploading || send.isPending) return;
     try {
       const r = (
         await send.mutateAsync({
@@ -959,6 +963,7 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
     if (!frame) return;
     frame.on('select', () => {
       const file = frame.state().get('selection').first().toJSON();
+      setMediaUploadId('');
       setMediaId(file.id);
       setMediaUrl(file.url ?? '');
     });
@@ -974,7 +979,7 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
     setMediaUrl(file.name);
   };
   return (
-    <section className="flxcrm-card flxcrm-evmsg">
+    <ReCard className="flxcrm-card flxcrm-evmsg">
       <h2 className="flxcrm-card__title">
         <Ic n="send" size={16} /> {t('Message to the event')}
       </h2>
@@ -984,7 +989,7 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
           <legend>{t('Channels')}</legend>
           <div className="flxcrm-evmsg__chips">
             {data.channels.map((c) => (
-              <label key={c.key} className={'flxcrm-evmsg__chip' + (c.ready ? '' : ' is-off')}>
+              <Label key={c.key} className={'flxcrm-evmsg__chip' + (c.ready ? '' : ' is-off')}>
                 <input
                   type="checkbox"
                   checked={!!channelEnum(c.key) && channels.includes(channelEnum(c.key)!)}
@@ -997,40 +1002,40 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
                 />
                 <span>{c.label}</span> <b>{crm.num(counts(c.key))}</b>
                 {!c.ready && <small>{t('no connection')}</small>}
-              </label>
+              </Label>
             ))}
           </div>
           <small>{t('The number is how many people get it on that channel (one per address).')}</small>
         </fieldset>
         <fieldset>
           <legend>{t('Message type')}</legend>
-          <label className="flxcrm-check">
+          <Label className="flxcrm-check">
             <input type="radio" checked={kind === 'INFO'} onChange={() => setKind('INFO')} /> {t('Event information or thank-you: everyone of the event')}
-          </label>
-          <label className="flxcrm-check">
+          </Label>
+          <Label className="flxcrm-check">
             <input type="radio" checked={kind === 'MARKETING'} onChange={() => setKind('MARKETING')} /> {t('Promotion or campaign: only people who allowed that channel')}
-          </label>
+          </Label>
         </fieldset>
         {channels.includes('EMAIL') && (
-          <label>
+          <Label>
             <span>{t('E-mail subject')}</span>
-            <input value={subject} maxLength={190} placeholder={t('Thank you for joining %s', name)} onChange={(e) => setSubject(e.currentTarget.value)} />
+            <Input value={subject} maxLength={190} placeholder={t('Thank you for joining %s', name)} onChange={(e) => setSubject(e.currentTarget.value)} />
             <small>{t('Empty: the event name.')}</small>
-          </label>
+          </Label>
         )}
-        <label>
+        <Label>
           <span>{t('Message')} *</span>
-          <textarea ref={text} rows={6} required value={body} placeholder={t('Hello {ad}, thank you for being with us at %s. 🌱', name)} onChange={(e) => setBody(e.currentTarget.value)} />
+          <Textarea ref={text} rows={6} required value={body} placeholder={t('Hello {ad}, thank you for being with us at %s. 🌱', name)} onChange={(e) => setBody(e.currentTarget.value)} />
           <small>{t('The same text goes on every channel; e-mail turns it into paragraphs. Click a value below to add it where the cursor is.')}</small>
-        </label>
+        </Label>
         <div className="flxcrm-evmsg__vars">
           {groupVars(data.variables).map((g) => (
             <div className="flxcrm-evmsg__vgroup" key={g.group}>
               <span>{({ PERSON: t('Person'), EVENT: t('Event'), SITE: t('Site') } as Record<string, string>)[g.group.toUpperCase()] ?? g.group}</span>
               {g.items.map((v) => (
-                <button key={v.key} type="button" className={'flxcrm-evmsg__var' + (v.off ? ' is-off' : '')} disabled={v.off} title={'{' + v.key + '}'} onClick={() => insert(v.key)}>
+                <Button variant="ghost" size="sm" key={v.key} type="button" className={'flxcrm-evmsg__var' + (v.off ? ' is-off' : '')} disabled={v.off} title={'{' + v.key + '}'} onClick={() => insert(v.key)}>
                   {v.label}
-                </button>
+                </Button>
               ))}
             </div>
           ))}
@@ -1038,26 +1043,32 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
         <div className="flxcrm-evmsg__row">
           <span className="flxcrm-evmsg__label">{t('Photo, video or file (optional)')}</span>
           <div className="flxcrm-evimg flxcrm-evmsg__media">
-            <div className="flxcrm-evimg__prev">{mediaUrl ? <img src={mediaUrl} alt="" /> : <span>{t('None')}</span>}</div>
+            <div className="flxcrm-evimg__prev">
+              {mediaUploadId ? <span>{mediaUrl}</span> : mediaUrl ? <img src={mediaUrl} alt="" /> : <span>{t('None')}</span>}
+            </div>
             <p>
-              <button type="button" className="button" onClick={pick}>
+              <Button variant="outline" type="button" disabled={uploading} onClick={pick}>
                 {t('Choose from media')}
-              </button>
-              <label className="button">
-                {t('Upload')}
-                <input
-                  type="file"
-                  hidden
-                  onChange={(e) => {
-                    const file = e.currentTarget.files?.[0];
-                    if (file) void upload(file).catch(crm.fail);
-                  }}
-                />
-              </label>
-              {mediaId > 0 && (
-                <button type="button" className="button-link" onClick={() => { setMediaId(0); setMediaUrl(''); }}>
+              </Button>
+              <Button variant="outline" type="button" disabled={uploading} onClick={() => fileInput.current?.click()}>
+                {uploading ? t('Loading…') : t('Upload')}
+              </Button>
+              <input
+                ref={fileInput}
+                type="file"
+                hidden
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = '';
+                  if (!file) return;
+                  setUploading(true);
+                  void upload(file).catch(crm.fail).finally(() => setUploading(false));
+                }}
+              />
+              {(mediaId > 0 || mediaUploadId) && (
+                <Button variant="link" size="sm" type="button" disabled={uploading} onClick={() => { setMediaId(0); setMediaUploadId(''); setMediaUrl(''); }}>
                   {t('Remove')}
-                </button>
+                </Button>
               )}
             </p>
           </div>
@@ -1066,13 +1077,13 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
         <div className="flxcrm-evmsg__preview">
           <div className="flxcrm-evmsg__phead">
             <span className="flxcrm-evmsg__label">{t('Preview')}</span>
-            <select aria-label={t('Preview for')} value={who} onChange={(e) => setWho(Number(e.currentTarget.value))}>
+            <NativeSelect aria-label={t('Preview for')} value={who} onChange={(e) => setWho(Number(e.currentTarget.value))}>
               {data.samples.map((s, i) => (
-                <option key={i} value={i}>
+                <NativeSelectOption key={i} value={i}>
                   {s.name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="flxcrm-evmsg__chat">
             <div className="flxcrm-evmsg__bubble">{preview || '…'}</div>
@@ -1080,12 +1091,12 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
         </div>
         <fieldset>
           <legend>{t('When')}</legend>
-          <label className="flxcrm-check">
+          <Label className="flxcrm-check">
             <input type="radio" checked={when === 'now'} onChange={() => setWhen('now')} /> {t('Now')}
-          </label>
-          <label className="flxcrm-check">
+          </Label>
+          <Label className="flxcrm-check">
             <input type="radio" checked={when === 'later'} onChange={() => setWhen('later')} /> {t('Plan for')}
-          </label>
+          </Label>
           <DatePicker time value={sendAt} disabled={when !== 'later'} onChange={(v) => setSendAt(v)} />
           <small>
             {t('Site time (%s). Planned sends can be cancelled below until they start.', data.timezone)}{' '}
@@ -1093,13 +1104,13 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
           </small>
         </fieldset>
         <p className="flxcrm-evmsg__submit">
-          <button className="button button-primary" disabled={send.isPending || !body.trim() || channels.length === 0}>
+          <Button type="submit" disabled={uploading || send.isPending || !body.trim() || channels.length === 0}>
             {when === 'later' ? t('Plan the message') : t('Send now')}
-          </button>
+          </Button>
           <span className="flxcrm-muted">{t('%s messages in total', crm.num(total))}</span>
         </p>
       </form>
-    </section>
+    </ReCard>
   );
 }
 
@@ -1154,7 +1165,7 @@ function GatheringForm({ id, go }: { id: number; go: (to: string) => void }) {
       <form className="flxcrm-evform" onSubmit={(e) => void onSubmit(e)}>
         <div className="flxcrm-form--grid">
           {form.sections.map((s) => (
-            <section className="flxcrm-card flxcrm-form" key={s.key}>
+            <ReCard className="flxcrm-card flxcrm-form" key={s.key}>
               {s.title ? <h2 className="flxcrm-card__title">{s.title}</h2> : null}
               {s.fields.map((f) => (
                 <Field
@@ -1168,17 +1179,17 @@ function GatheringForm({ id, go }: { id: number; go: (to: string) => void }) {
                 />
               ))}
               {s.html ? <div className="flxcrm-html" dangerouslySetInnerHTML={{ __html: s.html }} /> : null}
-            </section>
+            </ReCard>
           ))}
         </div>
-        <div className="flxcrm-card flxcrm-form">
+        <ReCard className="flxcrm-card flxcrm-form">
           {form.afterHtml ? <div className="flxcrm-html" dangerouslySetInnerHTML={{ __html: form.afterHtml }} /> : null}
           <p>
-            <button className="button button-primary button-large" disabled={save.isPending}>
+            <Button type="submit" size="lg" disabled={save.isPending}>
               {id ? crm.t('Save') : crm.t('Create event')}
-            </button>
+            </Button>
           </p>
-        </div>
+        </ReCard>
       </form>
     </>
   );
@@ -1215,7 +1226,7 @@ function Field({ f, value, onChange, postType, createPost, setCreatePost }: { f:
   if (f.type === 'image') {
     return (
       <>
-        <label>{label}</label>
+        <Label>{label}</Label>
         <EventImage value={value} onChange={onChange} />
         {help}
       </>
@@ -1224,56 +1235,56 @@ function Field({ f, value, onChange, postType, createPost, setCreatePost }: { f:
   if (f.type === 'post') {
     if (!postType) {
       return (
-        <label>
+        <Label>
           {label}
           <small>{t('The theme has no event post type; the event has no page of its own.')}</small>
-        </label>
+        </Label>
       );
     }
     return (
       <>
-        <label>
+        <Label>
           {label}
-          <select value={value} onChange={(e) => onChange(e.currentTarget.value)}>
-            <option value="0">{t('— Not linked —')}</option>
+          <NativeSelect value={value} onChange={(e) => onChange(e.currentTarget.value)}>
+            <NativeSelectOption value="0">{t('— Not linked —')}</NativeSelectOption>
             {f.options.map((o) => (
-              <option key={o.value} value={o.value}>
+              <NativeSelectOption key={o.value} value={o.value}>
                 {o.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
           {help}
-        </label>
+        </Label>
         {!Number(value) ? (
-          <label className="flxcrm-check">
+          <Label className="flxcrm-check">
             <input type="checkbox" checked={createPost} onChange={(e) => setCreatePost(e.currentTarget.checked)} />{' '}
             {t('Create the page on the site when none is linked (links a page with the same title if there is one)')}
-          </label>
+          </Label>
         ) : null}
       </>
     );
   }
   let control;
-  if (f.type === 'textarea') control = <textarea rows={3} required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />;
+  if (f.type === 'textarea') control = <Textarea rows={3} required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />;
   else if (f.options.length > 0) {
     control = (
-      <select value={value} onChange={(e) => onChange(e.currentTarget.value)}>
+      <NativeSelect value={value} onChange={(e) => onChange(e.currentTarget.value)}>
         {f.options.map((o) => (
-          <option key={o.value} value={o.value}>
+          <NativeSelectOption key={o.value} value={o.value}>
             {o.label}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     );
   } else if (f.type === 'date') control = <DatePicker value={value} onChange={(v: string) => onChange(v)} />;
-  else if (f.type === 'number') control = <input type="number" min={0} required={f.required} placeholder={f.placeholder} value={Number(value) ? value : ''} onChange={(e) => onChange(e.currentTarget.value)} />;
-  else control = <input type="text" required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />;
+  else if (f.type === 'number') control = <Input type="number" min={0} required={f.required} placeholder={f.placeholder} value={Number(value) ? value : ''} onChange={(e) => onChange(e.currentTarget.value)} />;
+  else control = <Input type="text" required={f.required} placeholder={f.placeholder} value={value} onChange={(e) => onChange(e.currentTarget.value)} />;
   return (
-    <label>
+    <Label>
       {label}
       {control}
       {help}
-    </label>
+    </Label>
   );
 }
 
@@ -1310,13 +1321,13 @@ function EventImage({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="flxcrm-evimg">
       <div className="flxcrm-evimg__prev">{url ? <img src={url} alt="" /> : <span>{t('No image')}</span>}</div>
       <p>
-        <button type="button" className="button" onClick={pick}>
+        <Button variant="outline" type="button" onClick={pick}>
           {t('Choose image')}
-        </button>{' '}
+        </Button>{' '}
         {id ? (
-          <button type="button" className="button-link button-link-delete" onClick={() => onChange('0')}>
+          <Button variant="link" size="sm" type="button" className="is-bad" onClick={() => onChange('0')}>
             {t('Remove')}
-          </button>
+          </Button>
         ) : null}
       </p>
     </div>

@@ -2,6 +2,7 @@
 // goes through the Flux Analytics GraphQL operations. It is the only admin page (no classic page): range and
 // visitor filters, sticky headline cards, chart, live panel (5 s), world map, funnel, referral links,
 // channels, roles, pages, referrers, device/browser/os/language, campaigns, events, 404s, lists and page details.
+import { Alert, Badge, Button, Card, CardHeader, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -23,8 +24,8 @@ import type {
   FlxAnalyticsReportQuery,
   FlxAnalyticsDimKind,
 } from '@fluxwp/graphql/types';
-import { Modal } from '@fluxwp/ui';
 import {
+  AnalyticsDialog,
   BarChart,
   BarTable,
   ConfirmDialog,
@@ -153,33 +154,33 @@ function Stats() {
     >
       <div className="flxan-tools flxan-tools--bar">
         <FilterBar f={f} set={set} refs={refs.map((r) => ({ code: r.code, label: r.label }))} />
-        <a className="flxan-btn" href={exportHref()}>
-          {t('Download CSV')}
-        </a>
+        <Button asChild variant="outline" size="sm" className="flxan-btn">
+          <a href={exportHref()}>{t('Download CSV')}</a>
+        </Button>
       </div>
       <FastTest />
       {empty && (
-        <div className="flxan-banner">
+        <Alert variant="info" role="status" className="flxan-banner">
           <p>
             <b>{t('No data yet.')}</b>
           </p>
           <p>{t('Open the site in a browser (or phone) where you are not logged in; the visit shows up here within a few minutes.')}</p>
-        </div>
+        </Alert>
       )}
       {filterNote && (
-        <div className="flxan-banner">
+        <Alert variant="info" role="status" className="flxan-banner">
           <p className="flxan-filterbar">
             {t('Filter:')} <b>{filterNote}</b>{' '}
-            <button type="button" className="flxan-btn" onClick={() => set({ seg: 'all', rc: '' })}>
+            <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={() => set({ seg: 'all', rc: '' })}>
               {t('Remove filter')}
-            </button>
+            </Button>
           </p>
-        </div>
+        </Alert>
       )}
       {q.isError && (
-        <div className="flxan-banner">
+        <Alert variant="destructive" className="flxan-banner">
           <p>{q.error?.message || t('Could not load. Try again in a moment.')}</p>
-        </div>
+        </Alert>
       )}
 
       <div className="flxan-cards flxan-kpis">
@@ -202,8 +203,8 @@ function Stats() {
       </div>
 
       <div className="flxan-top">
-        <div className="flxan-panel">
-          <div className="flxan-panel__head">
+        <Card className="flxan-panel">
+          <CardHeader className="flxan-panel__head">
             <h2>{d ? rangeTitle : <i className="flxan-sk flxan-sk--title" style={{ width: 260 }} />}</h2>
             <div className="flxan-legend">
               <span>
@@ -215,21 +216,21 @@ function Stats() {
                 {t('Views')}
               </span>
             </div>
-          </div>
+          </CardHeader>
           {kpi ? <BarChart items={kpi.series.items} group={kpi.series.group} height={300} /> : <div className="flxan-chart" style={{ minHeight: 260 }}><i className="flxan-sk" style={{ height: 220, width: '100%' }} /></div>}
-        </div>
+        </Card>
         <LivePanel r={live} />
       </div>
 
       {!d ? (
         <div className="flxan-grid">
           {[true, true, true, false, false, false, false, false, false].map((wide, i) => (
-            <div key={i} className={'flxan-panel flxan-skpanel' + (wide ? ' flxan-wide' : '')}>
-              <div className="flxan-panel__head">
+            <Card key={i} className={'flxan-panel flxan-skpanel' + (wide ? ' flxan-wide' : '')}>
+              <CardHeader className="flxan-panel__head">
                 <i className="flxan-sk flxan-sk--title" style={{ width: '30%' }} />
-              </div>
+              </CardHeader>
               <SkRows rows={wide ? 4 : 6} />
-            </div>
+            </Card>
           ))}
         </div>
       ) : (
@@ -318,9 +319,9 @@ function More({ total, shown, onClick }: { total: number | null; shown: number; 
   if (!total || total <= shown) return null;
   return (
     <div className="flxan-more">
-      <button type="button" className="flxan-btn" onClick={onClick}>
+      <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={onClick}>
         {t('See all (%s)', n(total))}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -357,11 +358,11 @@ function LivePanel({ r }: { r?: Realtime }) {
   }, [r]);
   if (!r) {
     return (
-      <div className="flxan-panel flxan-live">
+      <Card className="flxan-panel flxan-live">
         <i className="flxan-sk flxan-sk--title" style={{ width: '30%' }} />
         <i className="flxan-sk flxan-sk--big" />
         <SkRows rows={5} />
-      </div>
+      </Card>
     );
   }
   const max = Math.max(1, ...r.perMinute);
@@ -383,14 +384,14 @@ function LivePanel({ r }: { r?: Realtime }) {
     );
   };
   return (
-    <div className="flxan-panel flxan-live" id="flxan-rt">
-      <div className="flxan-panel__head">
+    <Card className="flxan-panel flxan-live" id="flxan-rt">
+      <CardHeader className="flxan-panel__head">
         <h2>
           <span className="flxan-live-dot" aria-hidden="true" />
           {t('Live')}
         </h2>
         <span className="flxan-muted">{t('Refreshes every 5 sec')}</span>
-      </div>
+      </CardHeader>
       <div className="flxan-live__now">
         <div>
           <div className={'flxan-live__big' + (flash ? ' flash' : '')}>{n(r.active)}</div>
@@ -422,7 +423,7 @@ function LivePanel({ r }: { r?: Realtime }) {
       {list(t('Referral links'), r.codes.map((x) => ({ key: x.code, label: x.label, v: x.visitors })))}
       {list(t('Countries'), r.countries.map((x) => ({ key: x.value, label: <><Flag cc={x.value} />{x.label}</>, v: x.visitors })))}
       {list(t('Referring sites'), r.referrers.map((x) => ({ key: x.host, label: x.host, v: x.pageviews })))}
-    </div>
+    </Card>
   );
 }
 
@@ -488,28 +489,28 @@ function WorldMap({ d }: { d: Report }) {
         </div>
         <div className="flxan-map__list">
           {list.length ? (
-            <table className="flxan-table">
-              <thead>
-                <tr>
-                  <th>{t('Country')}</th>
-                  <th className="n">{t('Visitors')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="flxan-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('Country')}</TableHead>
+                  <TableHead className="n">{t('Visitors')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {list.map((x) => (
-                  <tr key={x.value}>
-                    <td className="flxan-lbl">
+                  <TableRow key={x.value}>
+                    <TableCell className="flxan-lbl">
                       <span className="bar" style={{ width: (lmax ? (x.visitors / lmax) * 100 : 0).toFixed(1) + '%' }} />
                       <span className="txt">
                         <Flag cc={x.value} />
                         {x.label}
                       </span>
-                    </td>
-                    <td className="n">{n(x.visitors)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="n">{n(x.visitors)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           ) : (
             <div className="flxan-empty">{t('No country data in this range.')}</div>
           )}
@@ -539,13 +540,13 @@ function FunnelPanel({ d, filter, onRc }: { d: Report; filter: FlxAnalyticsFilte
       head={
         <>
           {base.funnels.length > 1 && (
-            <select className="flxan-fsel" aria-label={t('Funnel')} value={fid || base.id || 0} onChange={(e) => setFid(Number(e.target.value))}>
+            <NativeSelect className="flxan-fsel" aria-label={t('Funnel')} value={fid || base.id || 0} onChange={(e) => setFid(Number(e.target.value))}>
               {base.funnels.map((f) => (
-                <option key={f.id} value={f.id}>
+                <NativeSelectOption key={f.id} value={f.id}>
                   {f.name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           )}
           <Tabs
             value={by}
@@ -580,41 +581,51 @@ function FunnelPanel({ d, filter, onRc }: { d: Report; filter: FlxAnalyticsFilte
         {!first && <div className="flxan-empty">{t('No visits entered the funnel in this range.')}</div>}
         {F.groups.length > 0 && (
           <div className="flxan-scroll">
-            <table className="flxan-table flxan-ftable">
-              <thead>
-                <tr>
-                  <th>{byLabel}</th>
+            <Table className="flxan-table flxan-ftable">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{byLabel}</TableHead>
                   {F.steps.map((st, i) => (
-                    <th key={i} className="n" title={st.label}>
+                    <TableHead key={i} className="n" title={st.label}>
                       {i + 1}. {st.label}
-                    </th>
+                    </TableHead>
                   ))}
-                  <th className="n">{t('Completion')}</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <TableHead className="n">{t('Completion')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {F.groups.map((g) => (
-                  <tr key={g.value} className={F.by === 'RC' && g.value ? 'flxan-row' : ''} tabIndex={F.by === 'RC' && g.value ? 0 : undefined} onClick={F.by === 'RC' && g.value ? () => onRc(g.value) : undefined}>
-                    <td className="flxan-lbl">
+                  <TableRow
+                    key={g.value}
+                    className={F.by === 'RC' && g.value ? 'flxan-row' : ''}
+                    tabIndex={F.by === 'RC' && g.value ? 0 : undefined}
+                    onClick={F.by === 'RC' && g.value ? () => onRc(g.value) : undefined}
+                    onKeyDown={F.by === 'RC' && g.value ? (event) => {
+                      if (event.key !== 'Enter' && event.key !== ' ') return;
+                      event.preventDefault();
+                      onRc(g.value);
+                    } : undefined}
+                  >
+                    <TableCell className="flxan-lbl">
                       <span className="txt">
                         {F.by === 'COUNTRY' && <Flag cc={g.value} />}
                         {g.label}
                       </span>
-                    </td>
+                    </TableCell>
                     {g.counts.map((c, i) => (
-                      <td key={i} className="n">
+                      <TableCell key={i} className="n">
                         <span className="flxan-heat" style={{ ['--a' as string]: (0.08 + (g.counts[0] ? c / g.counts[0]! : 0) * 0.6).toFixed(2) }}>
                           {n(c)}
                         </span>
-                      </td>
+                      </TableCell>
                     ))}
-                    <td className="n">
+                    <TableCell className="n">
                       <b>{pf(g.rate)}%</b>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
         <p className="flxan-note">
@@ -667,15 +678,15 @@ function RefsPanel({ refs, onRc }: { refs: RefRow[]; onRc: (rc: string) => void 
       title={t('Referral links')}
       head={
         cfg.canManageRefs ? (
-          <button type="button" className="flxan-btn flxan-btn--primary" onClick={() => setForm(!form)}>
+          <Button size="sm" type="button" className="flxan-btn flxan-btn--primary" onClick={() => setForm(!form)}>
             + {t('New link')}
-          </button>
+          </Button>
         ) : undefined
       }
     >
       {form && (
         <form className="flxan-refform" onSubmit={submit}>
-          <input
+          <Input
             type="text"
             className="flxan-in"
             maxLength={80}
@@ -688,10 +699,10 @@ function RefsPanel({ refs, onRc }: { refs: RefRow[]; onRc: (rc: string) => void 
             }}
             autoFocus
           />
-          <input type="text" className="flxan-in" maxLength={32} placeholder={t('Code (e.g. ayse-ig)')} aria-label={t('Code')} value={code} onChange={(e) => (setTouched(true), setCode(e.target.value))} />
-          <button type="submit" className="flxan-btn flxan-btn--primary" disabled={save.isPending}>
+          <Input type="text" className="flxan-in" maxLength={32} placeholder={t('Code (e.g. ayse-ig)')} aria-label={t('Code')} value={code} onChange={(e) => (setTouched(true), setCode(e.target.value))} />
+          <Button size="sm" type="submit" className="flxan-btn flxan-btn--primary" disabled={save.isPending}>
             {t('Save')}
-          </button>
+          </Button>
           <span className="flxan-refout">
             {out.error}
             {out.url && (
@@ -706,64 +717,63 @@ function RefsPanel({ refs, onRc }: { refs: RefRow[]; onRc: (rc: string) => void 
         <div className="flxan-empty">{t('No referral links yet. Add ?r=code to the end of the address wherever you share the site (e.g. %s); give it a name here and reports show that name.', cfg.homeUrl.replace(/\/$/, '') + '/?r=ayse-ig')}</div>
       ) : (
         <div className="flxan-scroll">
-          <table className="flxan-table flxan-reftable">
-            <thead>
-              <tr>
-                <th>{t('Link')}</th>
-                <th className="n">{t('Visitors')}</th>
-                <th className="n n2">{t('Visits')}</th>
-                <th className="n n2">{t('Pages / visit')}</th>
-                <th className="n n2">{t('Avg. time')}</th>
-                <th className="n">{t('Furthest step')}</th>
-                <th className="n">{t('Donations')}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxan-table flxan-reftable">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Link')}</TableHead>
+                <TableHead className="n">{t('Visitors')}</TableHead>
+                <TableHead className="n n2">{t('Visits')}</TableHead>
+                <TableHead className="n n2">{t('Pages / visit')}</TableHead>
+                <TableHead className="n n2">{t('Avg. time')}</TableHead>
+                <TableHead className="n">{t('Furthest step')}</TableHead>
+                <TableHead className="n">{t('Donations')}</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {refs.map((x) => (
-                <tr key={x.code}>
-                  <td className="flxan-lbl">
+                <TableRow key={x.code}>
+                  <TableCell className="flxan-lbl">
                     <span className="bar" style={{ width: (max ? (x.visitors / max) * 100 : 0).toFixed(1) + '%' }} />
                     <span className="txt">
-                      <a
-                        href="#"
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
                         className="flxan-rcgo"
                         title={t('Show what the visitors of this link did')}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onRc(x.code);
-                        }}
+                        onClick={() => onRc(x.code)}
                       >
                         {x.label}
-                      </a>
+                      </Button>
                       <small>?r={x.code}</small>
                     </span>
-                  </td>
-                  <td className="n">{n(x.visitors)}</td>
-                  <td className="n n2">{n(x.sessions)}</td>
-                  <td className="n n2">{pf(x.pagesPer)}</td>
-                  <td className="n n2">{dur(x.avgDuration)}</td>
-                  <td className="n">{x.deepest ? <span className="flxan-step" title={x.deepestLabel}>{x.deepest}. {x.deepestLabel}</span> : '—'}</td>
-                  <td className="n">{x.donations ? n(x.donations) + ' · ' + money(x.amount) : '—'}</td>
-                  <td className="n flxan-acts">
+                  </TableCell>
+                  <TableCell className="n">{n(x.visitors)}</TableCell>
+                  <TableCell className="n n2">{n(x.sessions)}</TableCell>
+                  <TableCell className="n n2">{pf(x.pagesPer)}</TableCell>
+                  <TableCell className="n n2">{dur(x.avgDuration)}</TableCell>
+                  <TableCell className="n">{x.deepest ? <Badge variant="secondary" size="sm" className="flxan-step" title={x.deepestLabel}>{x.deepest}. {x.deepestLabel}</Badge> : '—'}</TableCell>
+                  <TableCell className="n">{x.donations ? n(x.donations) + ' · ' + money(x.amount) : '—'}</TableCell>
+                  <TableCell className="n flxan-acts">
                     <CopyButton text={x.url} label="⧉" className="flxan-ico flxan-copy" />
                     {cfg.canManageRefs && (
                       <>
-                        <button type="button" className="flxan-ico flxan-edit" title={t('Rename')} aria-label={t('Rename')} onClick={() => setRename(x)}>
+                        <Button variant="ghost" size="icon-xs" type="button" className="flxan-ico flxan-edit" title={t('Rename')} aria-label={t('Rename')} onClick={() => setRename(x)}>
                           ✎
-                        </button>
+                        </Button>
                         {x.name && (
-                          <button type="button" className="flxan-ico flxan-del" title={t('Remove name')} aria-label={t('Remove name')} onClick={() => setDel(x)}>
+                          <Button variant="ghost" size="icon-xs" type="button" className="flxan-ico flxan-del" title={t('Remove name')} aria-label={t('Remove name')} onClick={() => setDel(x)}>
                             ×
-                          </button>
+                          </Button>
                         )}
                       </>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
       <p className="flxan-note">{t('A person who arrives through the link gets a 30-day cookie; their later pages, later days and donation count for that code. Click a row to filter the whole screen to people who came through that link.')}</p>
@@ -810,15 +820,15 @@ function EventsPanel({ d, filter, name, setName, more }: { d: Report; filter: Fl
   return (
     <Panel title={t('Clicks and conversions')} wide>
       <div className="flxan-chips">
-        <button type="button" className="flxan-chip" aria-pressed={!name} onClick={() => setName('')}>
+        <Button variant="outline" size="xs" type="button" className="flxan-chip" aria-pressed={!name} onClick={() => setName('')}>
           {t('All')}
-        </button>
+        </Button>
         {d.eventSummary.map((e) => (
-          <button key={e.name} type="button" className="flxan-chip" aria-pressed={name === e.name} onClick={() => setName(e.name)}>
+          <Button variant="outline" size="xs" key={e.name} type="button" className="flxan-chip" aria-pressed={name === e.name} onClick={() => setName(e.name)}>
             {e.label}
             <b>{n(e.hits)}</b>
             {e.amount ? ' · ' + money(e.amount) : ''}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flxan-evt">
@@ -869,9 +879,9 @@ function ListModal({ cfg, filter, onClose, onPage }: { cfg: ListCfg; filter: Flx
   const searchable = cfg.kind === 'pages' || cfg.kind === 'referrers' || cfg.kind === 'notfound';
   const cols2 = [{ head: t('Visitors'), cell: (r: Row) => n(r.visitors as number) }, { head: t('Views'), cell: (r: Row) => n(r.pageviews as number), second: true }];
   return (
-    <Modal title={cfg.title} onClose={onClose} wide>
-      <div className="flxan flxan-react flxan-listmodal">
-        {searchable && <input type="search" className="flxan-search" style={{ width: '100%', marginBottom: 8 }} placeholder={t('Search')} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />}
+    <AnalyticsDialog title={cfg.title} onClose={onClose} wide>
+      <div className="flxan-listmodal">
+        {searchable && <Input type="search" className="flxan-search" style={{ width: '100%', marginBottom: 8 }} aria-label={t('Search')} placeholder={t('Search')} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />}
         {state.error ? (
           <div className="flxan-empty">{t('Could not load. Try again in a moment.')}</div>
         ) : state.loading && !state.items.length ? (
@@ -893,13 +903,13 @@ function ListModal({ cfg, filter, onClose, onPage }: { cfg: ListCfg; filter: Flx
         )}
         {state.more && (
           <div className="flxan-more">
-            <button type="button" className="flxan-btn" aria-disabled={state.loading} onClick={() => !state.loading && load(state.after, false)}>
+            <Button variant="outline" size="sm" type="button" className="flxan-btn" aria-disabled={state.loading} onClick={() => !state.loading && load(state.after, false)}>
               {t('Load more')}
-            </button>
+            </Button>
           </div>
         )}
       </div>
-    </Modal>
+    </AnalyticsDialog>
   );
 }
 
@@ -910,8 +920,8 @@ function PageModal({ target, title, filter, range, group, onClose }: { target: s
   const r = q.data?.flxAnalyticsPage;
   const items = r ? (range && (group ?? 'DAY') === 'DAY' ? fillDays(r.series, range.start, range.end) : r.series) : [];
   return (
-    <Modal title={title} onClose={onClose} wide>
-      <div className="flxan flxan-react">
+    <AnalyticsDialog title={title} onClose={onClose} wide>
+      <div>
         {q.isError ? (
           <div className="flxan-empty">{t('Could not load. Try again in a moment.')}</div>
         ) : !r ? (
@@ -919,14 +929,14 @@ function PageModal({ target, title, filter, range, group, onClose }: { target: s
         ) : (
           <>
             <div className="flxan-cards" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
-              <div className="flxan-card">
+              <Card className="flxan-card">
                 <div className="flxan-card__label">{t('Visitors')}</div>
                 <div className="flxan-card__value">{n(r.visitors)}</div>
-              </div>
-              <div className="flxan-card">
+              </Card>
+              <Card className="flxan-card">
                 <div className="flxan-card__label">{t('Views')}</div>
                 <div className="flxan-card__value">{n(r.pageviews)}</div>
-              </div>
+              </Card>
             </div>
             <BarChart items={items} group="DAY" height={200} />
             <p className="flxan-note">
@@ -942,7 +952,7 @@ function PageModal({ target, title, filter, range, group, onClose }: { target: s
           </>
         )}
       </div>
-    </Modal>
+    </AnalyticsDialog>
   );
 }
 

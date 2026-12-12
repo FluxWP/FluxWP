@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxMailSystemChecks } from '@fluxwp/graphql/operations';
 import { Loading, SystemChecks } from '@fluxwp/ui';
+import { Card } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { errorText, useMail } from './common';
 
@@ -18,8 +19,8 @@ export function SystemPage() {
   const at = new Date(q.dataUpdatedAt || Date.now());
   const hm = String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0');
   return (
-    <div className="flxmail-card">
+    <Card className="flxmail-card">
       <SystemChecks checks={rows} lang={i18n.language} busy={q.isFetching} checkedAt={hm} onRecheck={() => void q.refetch()} onAction={(url) => host.openUrl(url)} />
-    </div>
+    </Card>
   );
 }

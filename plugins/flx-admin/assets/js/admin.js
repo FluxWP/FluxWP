@@ -856,19 +856,19 @@
 	/* ───────── Daralt / genişlet ───────── */
 	function toggleFold() {
 		if (d.body.classList.contains('flxa-appmode')) {
+			sideAnim();
 			// WhatsApp / Görevler: panelin genel daraltma ayarına dokunmadan yalnız bu ekranlar için hatırlanır.
 			var open = isFolded();
 			d.body.classList.toggle('folded', !open);
 			d.body.classList.remove('auto-fold');
 			html.classList.toggle('flxa-app-open', open);
 			try { localStorage.setItem('flxa-app-open', open ? '1' : '0'); } catch (x) {}
-			paintGroups();
 			window.dispatchEvent(new Event('resize'));
 			return;
 		}
 		var b = d.getElementById('collapse-button');
 		if (b) b.click(); else d.body.classList.toggle('folded');
-		paintGroups();
+		if (!window.MutationObserver) refreshSidebar();
 	}
 	// The wp-embed SidebarProvider attaches once. WordPress keeps the desktop preference,
 	// and pages without a compatible bundle keep the original drawer and fold controls.
@@ -884,11 +884,13 @@
 		else toggleFold();
 	});
 
+	var lastFold;
 	function paintFoldButton() {
+		lastFold = isFolded();
 		if (sidebarHost.controls) sidebarHost.controls.refresh();
 		var button = $('[data-flxa-fold]');
 		if (!button) return;
-		var folded = isFolded();
+		var folded = lastFold;
 		var label = folded ? T.expandMenu : T.foldMenu;
 		button.setAttribute('aria-expanded', folded ? 'false' : 'true');
 		if (label) { button.setAttribute('aria-label', label); button.setAttribute('title', label + ' ([)'); }
@@ -903,7 +905,11 @@
 	}
 	paintFoldButton();
 	window.addEventListener('resize', refreshSidebar);
-	if (window.MutationObserver) new MutationObserver(function () { gflyHide(); tipHide(); paintFoldButton(); paintGroups(); }).observe(d.body, { attributes: true, attributeFilter: ['class'] });
+	// The screen navigator also changes body classes. Its menu-marked event
+	// already refreshes the groups, so only remeasure here on width changes.
+	if (window.MutationObserver) new MutationObserver(function () {
+		if (lastFold !== isFolded()) refreshSidebar();
+	}).observe(d.body, { attributes: true, attributeFilter: ['class'] });
 
 	/* "[" tuşu: menüyü daralt / genişlet (yazı alanında değilken). */
 	d.addEventListener('keydown', function (e) {
@@ -989,46 +995,44 @@
 		return out;
 	}
 	function isCur(li) { return li.classList.contains('current') || li.classList.contains('wp-has-current-submenu'); }
-	function groupClosed(sep) {
+	function groupClosed(sep, active) {
 		var g = M.groups[sep.id];
 		if (!g) return false;
 		var key = g.key;
 		// Açık sayfanın grubu açık gelir; kişi onu açık sayfadayken kapattıysa (2) kapalı kalır.
-		if (groupItems(sep).some(isCur) && gc[key] !== 2) return false;
+		if (active && gc[key] !== 2) return false;
 		return key in gc ? !!gc[key] : !!g.collapsed;
 	}
 	function paintGroups() {
 		if (!menuEl) return;
-		$$('li.flxa-group', menuEl).forEach(function (sep) {
+		var groups = $$('li.flxa-group', menuEl).map(function (sep) {
 			var items = groupItems(sep);
-			var closed = groupClosed(sep);
+			var active = items.some(isCur);
+			var closed = groupClosed(sep, active);
+			var pinned = M.groups[sep.id] && M.groups[sep.id].key === 'pinned';
 			sep.classList.toggle('is-closed', closed);
-			sep.classList.toggle('has-current', items.some(isCur));
+			sep.classList.toggle('has-current', active);
+			sep.classList.toggle('flxa-gpins', !!pinned);
 			sep.setAttribute('aria-expanded', closed ? 'false' : 'true');
-			var c = sep.querySelector('.flxa-gcount');
-			if (c) c.textContent = closed ? String(items.length) : '';
-			var last = null;
+			var c = sep.querySelector('.flxa-gcount'), count = closed ? String(items.length) : '';
+			if (c && c.textContent !== count) c.textContent = count;
 			items.forEach(function (li) {
 				li.classList.toggle('flxa-gc-hide', closed);
-				li.classList.remove('flxa-glast');
-				if (!closed && getComputedStyle(li).display !== 'none') last = li;
+				li.classList.toggle('flxa-pin', !!pinned);
+				li.classList.toggle('flxa-pin-wide', !!pinned && li.classList.contains('wp-has-current-submenu') && !!$('.wp-submenu li:not(.wp-submenu-head)', li));
 			});
-			if (last) last.classList.add('flxa-glast');
-			var pinned = M.groups[sep.id] && M.groups[sep.id].key === 'pinned';
-			sep.classList.toggle('flxa-gpins', !!pinned);
-			if (pinned) paintPins(items);
+			return { items: items, closed: closed };
 		});
-	}
-	/* Sabitlenenler kutucuk olur; açık sayfanın alt menüsü varsa o kutucuk tam genişlikte en sona geçer. */
-	function paintPins(items) {
-		var wideOne = null;
-		items.forEach(function (li) {
-			li.classList.add('flxa-pin');
-			var w = !!$('.wp-submenu li', li) && li.classList.contains('wp-has-current-submenu');
-			li.classList.toggle('flxa-pin-wide', w);
-			if (w) wideOne = li;
+		// Measure only the tail of each group, after every visibility change.
+		groups.forEach(function (g) {
+			if (g.closed) return;
+			for (var i = g.items.length - 1; i >= 0; i--) {
+				if (getComputedStyle(g.items[i]).display !== 'none') { g.last = g.items[i]; break; }
+			}
 		});
-		if (wideOne && items.length > 1 && items[items.length - 1] !== wideOne) placeAfter(wideOne, items[items.length - 1]);
+		groups.forEach(function (g) {
+			g.items.forEach(function (li) { li.classList.toggle('flxa-glast', li === g.last); });
+		});
 	}
 	if (menuEl) {
 		$$('li.flxa-group', menuEl).forEach(function (sep) {
@@ -1481,33 +1485,16 @@
 	if (d.readyState === 'complete') iconFallback();
 	else window.addEventListener('load', iconFallback);
 
-	/* ───────── Menü daralma / genişleme: tek hareket ─────────
-	   Daralt düğmesi, "[" tuşu ve WordPress'in kendi düğmesi aynı yolu kullanır: tarayıcı eski hâlin görüntüsünü alır,
-	   sınıf değişir, panel eski genişlikten yenisine kayar; eski içerik solda sabit kalıp kırpılarak solar, yeni içerik
-	   belirir, sayfa içeriği aynı eğriyle kayar. Sayfa yüklenirken animasyon yok: menü doğrudan son hâliyle gelir.
-	   View Transitions yoksa yalnız genişlik ve kenar boşluğu yumuşar. */
-	var sideBusy = false, sideBypass = false;
-	function sideMotionOk() { return wide.matches && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+	// Animate the existing nodes. A document-wide snapshot also fades menu icons on full page loads.
+	var sideTimer;
 	function sideAnim() {
+		if (!wide.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		html.classList.add('flxa-side-anim');
-		clearTimeout(sideAnim.t);
-		sideAnim.t = setTimeout(function () { html.classList.remove('flxa-side-anim'); }, 360);
+		clearTimeout(sideTimer);
+		sideTimer = setTimeout(function () { html.classList.remove('flxa-side-anim'); }, 280);
 	}
 	d.addEventListener('click', function (e) {
-		var t = e.target.closest && e.target.closest('[data-flxa-fold], #collapse-button');
-		if (!t || sideBypass || !sideMotionOk()) return;
-		if (!d.startViewTransition) { sideAnim(); return; }
-		e.preventDefault();
-		e.stopImmediatePropagation();
-		if (sideBusy) return;
-		sideBusy = true;
-		html.classList.add('flxa-side-vt');
-		var vt = d.startViewTransition(function () {
-			sideBypass = true;
-			try { t.click(); } finally { sideBypass = false; }
-		});
-		var done = function () { sideBusy = false; html.classList.remove('flxa-side-vt'); };
-		vt.finished.then(done, done);
+		if (e.target.closest && e.target.closest('#collapse-button')) sideAnim();
 	}, true);
 
 	/* ───────── Daraltılmış menü: alt menü konumu ve ad ipucu ───────── */

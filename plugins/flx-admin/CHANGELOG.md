@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.1
+
+- Masaüstünde WordPress menüsü ilk çizildiği yerde kalıyor. Panel açılırken menü taşınmıyor, bir alt menü açıldığında sabitlenen öğelerin sırası değişmiyor.
+- Menüyü daraltıp genişletirken tüm sayfayı solduran geçiş kaldırıldı. 4 KB’a kadar olan yerel Flux SVG logoları ilk sayfa yanıtına veri URL’si olarak ekleniyor.
+
 ## 1.22.0
 
 - Uygulama menüsü açıkken Çağrı Merkezi ve desteklenen panel ekranları arasında tam sayfa yenilenmeden geçilebiliyor. Panel ve sohbet için seçilen menü genişlikleri ayrı tutuluyor.

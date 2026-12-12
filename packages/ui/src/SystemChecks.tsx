@@ -2,6 +2,8 @@
 // stil styles.css'te). Durum çipleri filtreler (tekrar tıkla = hepsi), #error gibi hash filtreli açar.
 import { useEffect, useState } from 'react';
 import { normalizeLocale } from '@fluxwp/core';
+import { Button } from './reui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './reui/table';
 import dicts from './system-checks.i18n.json';
 
 export type SystemCheckStatus = 'ok' | 'warning' | 'error' | 'info';
@@ -90,10 +92,13 @@ export function SystemChecks({ checks, lang = 'en', onRecheck, busy, checkedAt, 
     <div className="flxsc">
       <p className="flxsc-intro">{t('Each line shows something the site needs and whether it is in place. Fix the errors first; warnings are worth a look.')}</p>
       <div className="flxsc-top">
+        {/* Status colors and sizing come from the existing flxsc-s-* and flxsc-chip rules. */}
         <div className="flxsc-chips" role="group" aria-label={summary(all)}>
           {STATUSES.filter((s) => s !== 'info' || all.info).map((s) => (
-            <button
+            <Button
               key={s}
+              variant={null}
+              size={null}
               type="button"
               className={'flxsc-chip flxsc-s-' + s}
               aria-pressed={only === s}
@@ -103,17 +108,17 @@ export function SystemChecks({ checks, lang = 'en', onRecheck, busy, checkedAt, 
             >
               <Ico status={s} />
               <strong>{all[s]}</strong> {name[s]}
-            </button>
+            </Button>
           ))}
         </div>
         <span className="flxsc-when">{t('Checked: %s').replace('%s', checkedAt)}</span>
-        <button type="button" className="flxsc-btn" disabled={busy} onClick={onRecheck}>
+        <Button type="button" variant="outline" className="flxsc-btn" disabled={busy} onClick={onRecheck}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.6-6.4L21 8" />
             <path d="M21 3v5h-5" />
           </svg>
           {t('Check again')}
-        </button>
+        </Button>
       </div>
       {!checks.length ? (
         <div className="flxsc-group">
@@ -130,60 +135,63 @@ export function SystemChecks({ checks, lang = 'en', onRecheck, busy, checkedAt, 
               {g.label}
               <span className="flxsc-count">{summary(count(g.rows))}</span>
             </h2>
-            <table className="flxsc-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="flxsc-col-st">
+            <Table className="flxsc-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col" className="flxsc-col-st">
                     {t('Status')}
-                  </th>
-                  <th scope="col" className="flxsc-col-check">
+                  </TableHead>
+                  <TableHead scope="col" className="flxsc-col-check">
                     {t('Check')}
-                  </th>
-                  <th scope="col">{t('Details')}</th>
-                  <th scope="col" className="flxsc-col-src">
+                  </TableHead>
+                  <TableHead scope="col">{t('Details')}</TableHead>
+                  <TableHead scope="col" className="flxsc-col-src">
                     {t('Source')}
-                  </th>
-                  <th scope="col" className="flxsc-col-act">
+                  </TableHead>
+                  <TableHead scope="col" className="flxsc-col-act">
                     {t('Action')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((c, j) => {
                   const st = norm(c.status);
                   return (
-                    <tr key={(c.id || c.label) + j} id={c.id ? 'flxsc-' + c.id : undefined} data-status={st}>
-                      <td>
+                    <TableRow key={(c.id || c.label) + j} id={c.id ? 'flxsc-' + c.id : undefined} data-status={st}>
+                      <TableCell>
                         <span className={'flxsc-st flxsc-s-' + st}>
                           <Ico status={st} />
                           {name[st]}
                         </span>
-                      </td>
-                      <td className="flxsc-label">{c.label}</td>
-                      <td className="flxsc-msg">{c.message}</td>
-                      <td className="flxsc-src">{c.source}</td>
-                      <td className="flxsc-act">
+                      </TableCell>
+                      <TableCell className="flxsc-label">{c.label}</TableCell>
+                      <TableCell className="flxsc-msg" style={{ whiteSpace: 'pre-line' }}>{c.message}</TableCell>
+                      <TableCell className="flxsc-src">{c.source}</TableCell>
+                      <TableCell className="flxsc-act">
                         {c.actionUrl ? (
-                          <a
-                            href={c.actionUrl}
-                            onClick={
-                              onAction
-                                ? (e) => {
-                                    e.preventDefault();
-                                    onAction(c.actionUrl as string);
-                                  }
-                                : undefined
-                            }
-                          >
-                            {c.actionLabel || t('Action')}
-                          </a>
+                          <Button asChild variant="link" size={null}>
+                            <a
+                              href={c.actionUrl}
+                              style={{ whiteSpace: 'normal', maxWidth: '100%' }}
+                              onClick={
+                                onAction
+                                  ? (e) => {
+                                      e.preventDefault();
+                                      onAction(c.actionUrl as string);
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {c.actionLabel || t('Action')}
+                            </a>
+                          </Button>
                         ) : null}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </section>
         );
       })}

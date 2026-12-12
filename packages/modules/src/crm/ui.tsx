@@ -1,4 +1,5 @@
 // Flux CRM screen: shared context (texts, vocabulary, notices, routing) and small building blocks.
+import { Badge, Card as ReCard, CardHeader, Dialog, DialogContent, DialogHeader, DialogTitle, type BadgeProps } from '@fluxwp/ui/reui';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -178,12 +179,35 @@ export function RolePills({ keys }: { keys: ReadonlyArray<string> }) {
       {keys.map((k) => {
         const r = shell.flxCrmMeta.roles.find((x) => x.key === k);
         return (
-          <span key={k} className="flxcrm-role" style={{ ['--rc' as string]: r?.color ?? '#64748b' }}>
+          <Badge variant="secondary" radius="full" key={k} className="flxcrm-role" style={{ ['--rc' as string]: r?.color ?? '#64748b' }}>
             {r?.label ?? k}
-          </span>
+          </Badge>
         );
       })}
     </>
+  );
+}
+
+export function badgeTone(tone?: string | null): BadgeProps['variant'] {
+  switch (tone?.trim().replace(/^is-/, '')) {
+    case 'ok': return 'success-light';
+    case 'info': return 'info-light';
+    case 'warn': return 'warning-light';
+    case 'bad': return 'destructive-light';
+    default: return 'secondary';
+  }
+}
+
+export function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="flxcrm-dialog" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="flxcrm-dialog__body">{children}</div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -192,7 +216,7 @@ export function SegmentBadge({ segment, label }: { segment: string | null; label
   const { shell } = useCrm();
   if (!segment || !label) return null;
   const tone = shell.flxCrmMeta.rfm.find((r) => r.key === segment)?.tone ?? '';
-  return <span className={'flxcrm-badge' + (TONES.has(tone) ? ' is-' + tone : '')}>{label}</span>;
+  return <Badge variant={badgeTone(tone)} radius="full" className={'flxcrm-badge' + (TONES.has(tone) ? ' is-' + tone : '')}>{label}</Badge>;
 }
 
 export function ChurnMeter({ churn, paid, risk }: { churn: number; paid: boolean; risk: boolean }) {
@@ -210,7 +234,7 @@ export function ChurnMeter({ churn, paid, risk }: { churn: number; paid: boolean
 
 export function Kpi({ icon, label, value, hint, warn }: { icon: string; label: string; value: ReactNode; hint?: string; warn?: boolean }) {
   return (
-    <div className={'flxcrm-kpi' + (warn ? ' is-warn' : '')}>
+    <ReCard className={'flxcrm-kpi' + (warn ? ' is-warn' : '')}>
       <span className="flxcrm-kpi__icon">
         <Ic n={icon} size={17} />
       </span>
@@ -219,24 +243,24 @@ export function Kpi({ icon, label, value, hint, warn }: { icon: string; label: s
         <span className="flxcrm-kpi__value">{value}</span>
         {hint ? <span className="flxcrm-kpi__hint">{hint}</span> : null}
       </span>
-    </div>
+    </ReCard>
   );
 }
 
 export function Card({ title, icon, aside, children, className }: { title?: string; icon?: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={'flxcrm-card' + (className ? ' ' + className : '')}>
+    <ReCard className={'flxcrm-card' + (className ? ' ' + className : '')}>
       {title && (
-        <div className="flxcrm-card__head">
+        <CardHeader className="flxcrm-card__head">
           <h2>
             {icon && <Ic n={icon} size={16} />}
             {title}
           </h2>
           {aside}
-        </div>
+        </CardHeader>
       )}
       {children}
-    </section>
+    </ReCard>
   );
 }
 
@@ -274,14 +298,14 @@ export function Head({ title, lead, actions, back }: { title: string; lead?: str
 
 export function Empty({ icon = 'users', title, hint, children }: { icon?: string; title: string; hint?: string; children?: ReactNode }) {
   return (
-    <div className="flxcrm-card flxcrm-empty-state">
+    <ReCard className="flxcrm-card flxcrm-empty-state">
       <Ic n={icon} size={28} />
       <p>
         <strong>{title}</strong>
       </p>
       {hint && <p className="flxcrm-muted">{hint}</p>}
       {children}
-    </div>
+    </ReCard>
   );
 }
 

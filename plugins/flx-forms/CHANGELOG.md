@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 2.14.0
+
+- Pano, form listesi, form oluşturucu, yanıtlar ve ödemeler ortak ReUI bileşenlerini kullanıyor.
+- Otomasyonlar, akış düzenleyicisi, eklentiler, sistem ve ayarlar ekranlarındaki form alanları ve işlem düğmeleri yenilendi.
+
 ## 2.13.4
 
 - Menüden açılan sekmenin verileri ve kullanıcı yetkileri birlikte hazırlanır. Başka bir eklentiden Formlar'a geçişte kullanıcının erişebildiği sekmeler ve stiller yüklenir. Yeni form şablonları blok düzenleyiciyle birlikte hazırlanır.

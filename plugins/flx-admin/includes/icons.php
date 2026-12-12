@@ -180,6 +180,27 @@ function flxa_logo_file_url( $file ) {
 	return FLXA_URL . $dir . $file . '?ver=' . FLXA_VERSION;
 }
 
+/** Keep small bundled logos in the first paint, even when the browser cache is cold.
+ *  A third-party logo still uses its own URL. Never read a path supplied by a URL filter.
+ */
+function flxa_menu_logo_src( string $file ): string {
+	if ( preg_match( '/^flx-[a-z0-9-]+\.svg$/D', $file ) ) {
+		$base = FLXA_DIR . 'assets/logos/';
+		$path = $base . $file;
+		if ( 'pastel' === flxa_logo_style() && is_readable( $base . 'pastel/' . $file ) ) {
+			$path = $base . 'pastel/' . $file;
+		}
+		if ( is_file( $path ) && ! is_link( $path ) && is_readable( $path ) && filesize( $path ) <= 4096 ) {
+			$svg = file_get_contents( $path );
+			if ( is_string( $svg ) && '' !== $svg ) {
+				// Core's svg-painter recolors every base64 menu SVG, including gradients.
+				return 'data:image/svg+xml,' . rawurlencode( $svg );
+			}
+		}
+	}
+	return esc_url( flxa_logo_file_url( $file ) );
+}
+
 /** Menü simgesi yok mu (boş, WordPress'in varsayılan dişlisi, 'none' / 'div' yer tutucusu). 'none' kendi CSS'iyle çizilebildiği için JS ayrıca bakar. */
 function flxa_menu_icon_missing( $img ) {
 	return '' === $img || 'dashicons-admin-generic' === $img;

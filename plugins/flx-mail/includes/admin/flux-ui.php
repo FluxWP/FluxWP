@@ -243,6 +243,7 @@ function flxi_screen_page(): void {
 	}
 	flx_admin_screen_page();
 	if ( '' !== $html ) {
+		require __DIR__ . '/reui-controls.php';
 		echo '<div id="flxi-islands" hidden><div class="flxi-wrap flxi-island" data-flxi-island="' . esc_attr( flxi_screen_pages()[ $page ] ) . '">' . $html . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the page's own escaped output
 	}
 }

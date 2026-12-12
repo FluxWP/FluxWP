@@ -1,0 +1,87 @@
+/* CRM's layout classes carry through to the registry components. Keep the HTML
+   provided by other plugins, the WP media library and DatePicker independent. */
+.flxcrm-app.flx-reui .flxcrm-card {
+  display: block;
+  overflow: visible;
+  box-shadow: none;
+  gap: 0;
+  --card-spacing: 16px;
+}
+.flxcrm-app.flx-reui .flxcrm-card--flush,
+.flxcrm-app.flx-reui .flxcrm-evinfo { padding: 0; overflow: hidden; }
+.flxcrm-app.flx-reui .flxcrm-evinfo { display: grid; }
+.flxcrm-app.flx-reui .flxcrm-evcard { display: flex; padding: 0; }
+.flxcrm-app.flx-reui .flxcrm-evcard:hover { box-shadow: 0 6px 20px rgb(0 0 0 / 6%); }
+.flxcrm-app.flx-reui .flxcrm-sendcard,
+.flxcrm-app.flx-reui .flxcrm-card.flxcrm-form { display: flex; gap: 12px; }
+.flxcrm-app.flx-reui .flxcrm-hero,
+.flxcrm-app.flx-reui .flxcrm-kpi { display: flex; flex-direction: row; gap: 12px; box-shadow: none; }
+.flxcrm-app.flx-reui .flxcrm-kpi { --card-spacing: 14px; }
+.flxcrm-app.flx-reui .flxcrm-kpis--6 .flxcrm-kpi { --card-spacing: 12px; gap: 10px; }
+.flxcrm-app.flx-reui .flxcrm-card__head { display: flex; padding: 0; align-items: center; gap: 8px 10px; }
+.flxcrm-app.flx-reui .flxcrm-card__head h2 { min-width: 0; overflow-wrap: anywhere; }
+.flxcrm-app.flx-reui :is(.flxcrm-callout, .flxcrm-notice) { display: flex; gap: 10px; border-style: solid; }
+.flxcrm-app.flx-reui .flxcrm-callout { align-items: flex-start; }
+.flxcrm-app.flx-reui .flxcrm-callout .cn-button { margin-inline-start: 6px; }
+.flxcrm-app.flx-reui :is(.flxcrm-role, .flxcrm-tag) { height: auto; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.flxcrm-app.flx-reui .flxcrm-role { background: color-mix(in srgb, var(--rc) 13%, transparent); color: color-mix(in srgb, var(--rc) 80%, var(--c-tx)); }
+.flxcrm-app.flx-reui .flxcrm-tag { color: color-mix(in srgb, var(--tc) 85%, var(--c-tx)); border-color: color-mix(in srgb, var(--tc) 35%, transparent); }
+.flxcrm-app.flx-reui .flxcrm-tag .cn-button { width: 20px; height: 20px; color: inherit; padding: 0; }
+.flxcrm-app.flx-reui .flxcrm-chip { border: 1px solid var(--c-bd); border-radius: 99px; }
+.flxcrm-app.flx-reui :is(.flxcrm-chip, .flxcrm-subtabs a, .flxcrm-segtabs--sm a).is-on { background: var(--c-ac); color: var(--flux-primary-contrast, white); border-color: transparent; }
+.flxcrm-app.flx-reui .flxcrm-chip:has(i)::before { content: none; }
+.flxcrm-app.flx-reui .flxcrm-evimg__prev span { overflow-wrap: anywhere; padding: 8px; }
+.flxcrm-app.flx-reui .flxcrm-subtabs { overflow-x: auto; }
+.flxcrm-app.flx-reui .flxcrm-segtabs:not(.flxcrm-segtabs--sm) a.is-on { border-bottom: 2px solid var(--c-ac); border-radius: 6px 6px 0 0; }
+.flxcrm-app.flx-reui .flxcrm-seg__btn.is-on { background: var(--c-card); }
+.flxcrm-app.flx-reui .flxcrm-more__item { justify-content: flex-start; height: auto; white-space: normal; }
+.flxcrm-app.flx-reui .cn-button:is(.flxcrm-btn-bad, .is-bad) { color: var(--c-bad); }
+.flxcrm-app.flx-reui .cn-button:is(.flxcrm-btn-bad, .is-bad):hover { background: var(--c-bad-s); }
+.flxcrm-app.flx-reui .flxcrm-evcard__foot .cn-button { max-width: 100%; white-space: normal; height: auto; min-height: 30px; overflow-wrap: anywhere; }
+.flxcrm-app.flx-reui .cn-button-variant-link { height: auto; padding: 0; }
+.flxcrm-app.flx-reui .cn-button-variant-link:not(.is-bad) { color: var(--c-ac); }
+
+/* Labels enclosing a field stack vertically. Checkbox, radio and colour
+   controls retain their native keyboard and form behavior. */
+.flxcrm-app.flx-reui .cn-label { line-height: 1.4; min-width: 0; }
+.flxcrm-app.flx-reui .flxcrm-form .cn-label:not(.flxcrm-check, .flxcrm-evmsg__chip, .flxcrm-switch, .cn-button) { display: block; }
+.flxcrm-app.flx-reui .flxcrm-jf { align-items: stretch; gap: 4px; }
+.flxcrm-app.flx-reui :is(.flxcrm-form, .flxcrm-jf) .cn-native-select-wrapper { width: 100%; }
+.flxcrm-app.flx-reui .cn-native-select-wrapper { min-width: 0; }
+.flxcrm-app.flx-reui .cn-native-select { text-overflow: ellipsis; }
+.flxcrm-app.flx-reui .flxcrm-rules li .cn-input,
+.flxcrm-app.flx-reui .flxcrm-bulk .cn-input { flex: 1 1 150px; max-width: 280px; }
+.flxcrm-app.flx-reui .flxcrm-rules li .cn-button { margin-inline-start: auto; }
+.flxcrm-app.flx-reui .flxcrm-jsteps > li:not(:last-child) .flxcrm-jstep::after {
+  content: ""; position: absolute; left: 24px; top: 44px; bottom: -15px; border-left: 2px dashed var(--c-bd2);
+}
+.flxcrm-app.flx-reui input:is([type="checkbox"], [type="radio"]) { min-height: 0; padding: 0; margin: 0; flex-shrink: 0; accent-color: var(--c-ac); }
+.flxcrm-app.flx-reui input[type="radio"] { border-radius: 50%; }
+.flxcrm-app.flx-reui .flxcrm-table .cn-table-cell { white-space: normal; overflow-wrap: anywhere; }
+.flxcrm-app.flx-reui .flxcrm-table .num { white-space: nowrap; }
+.flxcrm-app.flx-reui .flxcrm-table .cn-table-head { white-space: normal; }
+.flxcrm-app.flx-reui .flxcrm-table .flxcrm-col-check { width: 38px; }
+
+/* Portals are rendered inside this screen. Only the editable fields scroll. */
+.flxcrm-app.flx-reui .flxcrm-dialog { width: min(460px, calc(100% - 28px)); padding: 20px; }
+.flxcrm-app.flx-reui .flxcrm-dialog__body { overflow-wrap: anywhere; }
+.flxcrm-app.flx-reui .flxcrm-dialog__body > p:first-child { margin-top: 0; }
+.flxcrm-app.flx-reui .flxcrm-dialog__body > .flxcrm-check { display: flex; margin-bottom: 12px; }
+.flxcrm-app.flx-reui .flxcrm-modal-actions { flex-wrap: wrap; }
+.flxcrm-app.flx-reui .flxcrm-edit { overflow: hidden; gap: 0; }
+.flxcrm-app.flx-reui .flxcrm-edit .cn-sheet-header { flex: none; border-bottom: 1px solid var(--c-bd); overflow-wrap: anywhere; }
+.flxcrm-app.flx-reui .flxcrm-edit form { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+.flxcrm-app.flx-reui .flxcrm-edit__body { overflow-y: auto; overscroll-behavior: contain; flex: 1; padding: 20px; }
+.flxcrm-app.flx-reui .flxcrm-edit .cn-sheet-footer { flex-flow: row wrap; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--c-bd); }
+.flxcrm-app.flx-reui .flxcrm-edit [data-slot="alert"] { width: auto; margin: 0 16px 12px; overflow-wrap: anywhere; }
+@media (max-width: 782px) {
+  .flxcrm-app.flx-reui .flxcrm-evinfo { grid-template-columns: 1fr; }
+  .flxcrm-app.flx-reui .flxcrm-table .cn-table-cell { min-width: 0; height: auto; padding: 4px 0; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td.flxcrm-col-check { width: auto; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td:has(.flxcrm-who) { display: block; text-align: start; padding-inline-end: 28px; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td:has(.flxcrm-who)::before { content: none; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td:nth-child(2):not(:has(.flxcrm-who)) { display: flex; text-align: end; }
+  .flxcrm-app.flx-reui .flxcrm-table--contacts td:nth-child(2):not(:has(.flxcrm-who))::before { content: attr(data-label); }
+  .flxcrm-app.flx-reui .flxcrm-jsteps > li:not(:last-child) .flxcrm-jstep::after { left: 20px; }
+  .flxcrm-app.flx-reui .flxcrm-evmsg__submit .cn-button { width: 100%; }
+}

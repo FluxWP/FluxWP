@@ -1,11 +1,12 @@
 // Log: the classic log screen (flxi-kayitlar): shared list bar (search, status, channel), the log table,
 // page numbers with "Per page", and the row dialog with the details and the stored body.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxMailLog, FlxMailLogs } from '@fluxwp/graphql/operations';
 import { ListBar, ListPages, Loading, listPerPage } from '@fluxwp/ui';
-import { errorText, useMail } from './common';
+import { Badge, Card, Input, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { errorText, MailDialog, useMail } from './common';
 
 const LIST = 'flxi-log';
 /** Offset cursor of flx_gql_paginate. */
@@ -62,22 +63,22 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
               }
             : undefined
         }
-        search={<input type="search" value={search} placeholder={t('Recipient or subject')} aria-label={t('Recipient or subject')} onChange={(e) => setSearch(e.target.value)} />}
+        search={<Input type="search" value={search} placeholder={t('Recipient or subject')} aria-label={t('Recipient or subject')} onChange={(e) => setSearch(e.target.value)} />}
         primary={
           <>
-            <select aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">{t('All statuses')}</option>
-              <option value="sent">{t('Sent')}</option>
-              <option value="failed">{t('Failed')}</option>
-              <option value="blocked">{t('Disabled, not sent')}</option>
-              <option value="sending">{t('Sending')}</option>
-            </select>
-            <select aria-label={t('Channel')} value={channel} onChange={(e) => setChannel(e.target.value)}>
-              <option value="">{t('All channels')}</option>
-              <option value="email">{t('Email')}</option>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="sms">SMS</option>
-            </select>
+            <NativeSelect aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
+              <NativeSelectOption value="">{t('All statuses')}</NativeSelectOption>
+              <NativeSelectOption value="sent">{t('Sent')}</NativeSelectOption>
+              <NativeSelectOption value="failed">{t('Failed')}</NativeSelectOption>
+              <NativeSelectOption value="blocked">{t('Disabled, not sent')}</NativeSelectOption>
+              <NativeSelectOption value="sending">{t('Sending')}</NativeSelectOption>
+            </NativeSelect>
+            <NativeSelect aria-label={t('Channel')} value={channel} onChange={(e) => setChannel(e.target.value)}>
+              <NativeSelectOption value="">{t('All channels')}</NativeSelectOption>
+              <NativeSelectOption value="email">{t('Email')}</NativeSelectOption>
+              <NativeSelectOption value="whatsapp">WhatsApp</NativeSelectOption>
+              <NativeSelectOption value="sms">SMS</NativeSelectOption>
+            </NativeSelect>
           </>
         }
       />
@@ -85,29 +86,30 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
       {list.isLoading && !list.data ? (
         <Loading />
       ) : (
-        <div className="flxi-card flxi-card--flush">
+        <Card className="flxi-card flxi-card--flush" aria-busy={list.isFetching}>
           <div className="flxi-tablewrap">
-            <table className="flxi-table flxi-table--log">
-              <thead>
-                <tr>
-                  <th>{t('Time')}</th>
-                  <th>{t('Recipient')}</th>
-                  <th>{t('Subject / email')}</th>
-                  <th>{t('Status')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="flxi-table flxi-table--log">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Time')}</TableHead>
+                  <TableHead scope="col">{t('Recipient')}</TableHead>
+                  <TableHead scope="col">{t('Subject / email')}</TableHead>
+                  <TableHead scope="col">{t('Status')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.length ? null : (
-                  <tr>
-                    <td colSpan={4} className="flxi-empty">
+                  <TableRow>
+                    <TableCell colSpan={4} className="flxi-empty">
                       {t('No entries.')}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
                 {rows.map((row) => (
-                  <tr
+                  <TableRow
                     key={row.databaseId}
                     className="flxi-logrow"
+                    aria-haspopup="dialog"
                     tabIndex={0}
                     onClick={() => setOpen(row.databaseId)}
                     onKeyDown={(e) => {
@@ -117,27 +119,27 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
                       }
                     }}
                   >
-                    <td className="flxi-nowrap">
+                    <TableCell className="flxi-nowrap">
                       {row.createdAt?.short ?? ''}
                       <br />
                       <span className="flxi-muted">{row.channelLabel}</span>
-                    </td>
-                    <td className="flxi-break">{row.recipient}</td>
-                    <td>
+                    </TableCell>
+                    <TableCell className="flxi-break">{row.recipient}</TableCell>
+                    <TableCell>
                       <strong>{row.subject || '—'}</strong>
                       <br />
                       <span className="flxi-muted">{row.templateLabel}</span>
-                    </td>
-                    <td>
-                      <span className={'flxi-badge flxi-badge--' + (row.status === 'sent' ? 'green' : row.status === 'failed' ? 'red' : 'muted')}>{statusLabel(row.status, t)}</span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge radius="full" variant={row.status === 'sent' ? 'success-light' : row.status === 'failed' ? 'destructive-light' : row.status === 'sending' ? 'info-light' : 'secondary'}>{statusLabel(row.status, t)}</Badge>
                       {row.error ? <div className="flxi-err">{row.error.slice(0, 160)}</div> : null}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </div>
+        </Card>
       )}
       <ListPages id={LIST} total={total} per={per} page={page} onPage={setPage} onPer={setPer} />
       {open !== null ? <LogDialog id={open} onClose={() => setOpen(null)} /> : null}
@@ -147,15 +149,7 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
 
 function LogDialog({ id, onClose }: { id: number; onClose: () => void }) {
   const { t } = useMail();
-  const ref = useRef<HTMLDialogElement>(null);
   const q = useFlxQuery(FlxMailLog, { id });
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) {
-      if (d.showModal) d.showModal();
-      else d.setAttribute('open', '');
-    }
-  }, []);
   const r = q.data?.flxMailLog;
   const meta: [string, string][] = r
     ? (
@@ -169,29 +163,14 @@ function LogDialog({ id, onClose }: { id: number; onClose: () => void }) {
       ).filter((p) => p[1])
     : [];
   return (
-    <dialog
-      ref={ref}
-      className="flxi-dialog"
-      aria-labelledby="flxi-log-title"
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) ref.current?.close();
-      }}
-    >
-      <div className="flxi-dialog__head">
-        <h2 id="flxi-log-title">{q.isError ? errorText(q.error, t('Something went wrong.')) : r ? r.subject || r.recipient : '…'}</h2>
-        <button type="button" className="button-link" aria-label={t('Close')} onClick={() => ref.current?.close()}>
-          <span className="dashicons dashicons-no-alt" aria-hidden="true" />
-          {typeof document !== 'undefined' && document.querySelector('link[href*="dashicons"]') ? null : '×'}
-        </button>
-      </div>
+    <MailDialog className="flxi-log-dialog" title={q.isError ? errorText(q.error, t('Something went wrong.')) : r ? r.subject || r.recipient : '…'} onClose={onClose}>
       <dl className="flxi-dl">
         {meta.map(([k, v]) => (
           <Pair key={k} k={k} v={v} />
         ))}
       </dl>
-      {r ? <iframe title={t('Email preview')} sandbox="allow-same-origin" srcDoc={r.body || '<p style="font-family:sans-serif;color:#888;margin:16px">—</p>'} /> : <Loading />}
-    </dialog>
+      {r ? <iframe title={t('Email preview')} sandbox="allow-same-origin" srcDoc={r.body || '<p style="font-family:sans-serif;color:#888;margin:16px">—</p>'} /> : q.isError ? null : <Loading />}
+    </MailDialog>
   );
 }
 

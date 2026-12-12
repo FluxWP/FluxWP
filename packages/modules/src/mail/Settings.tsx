@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FlxMailBrandInput, FlxMailSettingsInput, FlxMailSettingsQuery } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxMailDnsCheck, FlxMailImapTest, FlxMailPreview, FlxMailSettings, FlxMailSettingsUpdate, FlxMailTestSend, FlxMailWcBrandApply } from '@fluxwp/graphql/operations';
 import { Loading } from '@fluxwp/ui';
+import { Alert, Button, Card, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { errorText, payloadError, useMail } from './common';
 import { Preview, type Device } from './Preview';
@@ -254,13 +255,15 @@ export function SettingsPage({ section = '' }: { section?: string }) {
     <div>
       <nav className="flxi-subnav">
         {sections.map(([id, label]) => (
-          <a key={id} href={'#' + id} onClick={(e) => (e.preventDefault(), document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }))}>
-            {label}
-          </a>
+          <Button key={id} variant="outline" size="sm" asChild>
+            <a href={'#' + id} onClick={(e) => (e.preventDefault(), document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }))}>
+              {label}
+            </a>
+          </Button>
         ))}
       </nav>
-      <section className="flxi-card" id="sender">
-        <h2 className="flxi-card__title">{t('Sender')}</h2>
+      <Card className="flxi-card" id="sender">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Sender')}</CardTitle>
         <p className="flxi-muted">
           {t(
             'In the inbox, your organization\'s name and address appear instead of "WordPress <wordpress@…>". Emails that expect a reply are sent from the bilgi@ address; emails that don\'t, such as passwords and notifications, are sent from the no-reply@ address. You can choose which one to use for each email separately.',
@@ -278,32 +281,31 @@ export function SettingsPage({ section = '' }: { section?: string }) {
           on={!!draft.forceFrom}
           onChange={(v) => setBool('forceFrom', v)}
         />
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="smtp">
-        <h2 className="flxi-card__title">{t('Sending method')}</h2>
+      <Card className="flxi-card" id="smtp">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Sending method')}</CardTitle>
         {live.otherSmtpPlugin ? (
-          <div className="flxi-callout flxi-callout--info">
+          <Alert variant="info" role="note" className="flxmail-note">
             {t('{name} is active; it sends the emails and the SMTP settings here are not used. Do not use both at the same time: turn one off.', { name: live.otherSmtpPlugin })}
-          </div>
+          </Alert>
         ) : null}
         <div className="flxi-seg flxi-seg--wide">
-          <label className={draft.mailer === 'SMTP' ? 'is-active' : ''}>
+          <Label className={draft.mailer === 'SMTP' ? 'is-active' : ''}>
             <input type="radio" name="flxi-mailer" checked={draft.mailer === 'SMTP'} onChange={() => setDraft({ ...draft, mailer: 'SMTP' })} /> {t('SMTP (recommended)')}
-          </label>
-          <label className={draft.mailer === 'PHP' ? 'is-active' : ''}>
+          </Label>
+          <Label className={draft.mailer === 'PHP' ? 'is-active' : ''}>
             <input type="radio" name="flxi-mailer" checked={draft.mailer === 'PHP'} onChange={() => setDraft({ ...draft, mailer: 'PHP' })} /> {t('Server PHP mail()')}
-          </label>
+          </Label>
         </div>
         {draft.mailer === 'PHP' ? <p className="flxi-muted">{t('With emails sent via PHP mail(), Gmail shows "via srv….main-hosting.eu" and the risk of landing in spam is high.')}</p> : null}
         {draft.mailer === 'SMTP' ? (
           <div>
-            <div className="flxi-callout">
+            <Alert variant="info" role="note" className="flxmail-note">
               <strong>Hostinger:</strong>{' '}
               {t('In hPanel › Emails › Email accounts, create the bilgi@ account (a separate account or an alias for no-reply@). Server smtp.hostinger.com, port 465, SSL; the username is the full email address.')}{' '}
-              <button
+              <Button variant="outline" size="sm"
                 type="button"
-                className="button button-small"
                 onClick={() =>
                   setDraft({
                     ...draft,
@@ -315,8 +317,8 @@ export function SettingsPage({ section = '' }: { section?: string }) {
                 }
               >
                 {t('Fill in Hostinger settings')}
-              </button>
-            </div>
+              </Button>
+            </Alert>
             <div className="flxi-grid3">
               <Text label={t('SMTP server')} placeholder="smtp.hostinger.com" value={draft.smtpHost ?? ''} onChange={(v) => setText('smtpHost', v)} />
               <Text label={t('Port')} type="number" value={String(draft.smtpPort ?? 0)} onChange={(v) => setNum('smtpPort', v)} />
@@ -345,17 +347,17 @@ export function SettingsPage({ section = '' }: { section?: string }) {
               <Secret label={t('No-reply password')} quiet secret={live.smtpNoreplyPassword} value={secrets.smtpNoreplyPassword} onChange={(v) => setSecrets({ ...secrets, smtpNoreplyPassword: v })} t={t} />
             </div>
             {live.smtpAccountNotes.map((n) => (
-              <div key={n.mailbox + n.text} className={'flxi-callout flxi-callout--' + (n.level === 'warning' ? 'warn' : n.level)}>
+              <Alert variant={n.level === 'warning' ? 'warning' : n.level === 'error' ? 'destructive' : 'info'} role="note" key={n.mailbox + n.text} className="flxmail-note">
                 {n.text}
-              </div>
+              </Alert>
             ))}
           </div>
         ) : null}
         <Check label={t('Set Return-Path to the sender address (recommended for SPF alignment)')} on={!!draft.setSender} onChange={(v) => setBool('setSender', v)} />
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="mailbox">
-        <h2 className="flxi-card__title">{t('Mailbox')}</h2>
+      <Card className="flxi-card" id="mailbox">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Mailbox')}</CardTitle>
         <p className="flxi-muted">
           {t(
             'Email arriving at bilgi@ and email sent from webmail appear on the Mailbox screen in the left menu, where you can reply. The site connects over IMAP and fetches a few emails every few minutes (light on shared hosting). Attachments are not stored on the site; they are read from the server when opened.',
@@ -388,15 +390,14 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             onChange={(v) => setNum('mailboxKeepDays', v)}
           />
         </div>
-        <label className="flxi-field">
+        <Label className="flxi-field">
           <span>{t('Signature (optional)')}</span>
-          <textarea rows={3} placeholder="{ad_soyad}" value={draft.mailboxSignature ?? ''} onChange={(e) => setText('mailboxSignature', e.target.value)} />
+          <Textarea rows={3} placeholder="{ad_soyad}" value={draft.mailboxSignature ?? ''} onChange={(e) => setText('mailboxSignature', e.target.value)} />
           <small>{t("Added to the end of emails written from the mailbox; the organization info with logo comes below it. {ad_soyad} becomes the writer's name. If empty, nothing is added.")}</small>
-        </label>
+        </Label>
         <div className="flxi-inline">
-          <button
+          <Button variant="outline"
             type="button"
-            className="button"
             disabled={imap.isPending}
             onClick={() =>
               void imap
@@ -409,29 +410,28 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             }
           >
             {t('Test connection')}
-          </button>
+          </Button>
         </div>
         <p className="flxi-muted">{t('Save first, then test.')}</p>
-      </section>
+      </Card>
 
       <div className="flxi-sticky">
-        <button type="button" className="button button-primary button-large" disabled={save.isPending} onClick={() => void onSave()}>
+        <Button size="lg" type="button" disabled={save.isPending} onClick={() => void onSave()}>
           {t('Save settings')}
-        </button>
+        </Button>
       </div>
 
-      <section className="flxi-card" id="test">
-        <h2 className="flxi-card__title">{t('Test')}</h2>
+      <Card className="flxi-card" id="test">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Test')}</CardTitle>
         <p className="flxi-muted">{t('Save the settings first, then test.')}</p>
         <div className="flxi-inline">
-          <input type="email" aria-label={t('Test address')} value={testTo} placeholder={live.fromEmail} onChange={(e) => setTestTo(e.target.value)} />
-          <select aria-label={t('Sender')} value={testSender} onChange={(e) => setTestSender(e.target.value === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
-            <option value="INFO">{draft.fromEmail}</option>
-            <option value="NOREPLY">{draft.noreplyEmail}</option>
-          </select>
-          <button
+          <Input type="email" aria-label={t('Test address')} value={testTo} placeholder={live.fromEmail} onChange={(e) => setTestTo(e.target.value)} />
+          <NativeSelect aria-label={t('Sender')} value={testSender} onChange={(e) => setTestSender(e.target.value === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
+            <NativeSelectOption value="INFO">{draft.fromEmail}</NativeSelectOption>
+            <NativeSelectOption value="NOREPLY">{draft.noreplyEmail}</NativeSelectOption>
+          </NativeSelect>
+          <Button variant="outline"
             type="button"
-            className="button"
             disabled={test.isPending}
             onClick={() =>
               void test
@@ -465,7 +465,7 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             }
           >
             {t('Send test email')}
-          </button>
+          </Button>
         </div>
         {live.lastTest ? (
           <p className="flxi-muted">
@@ -481,9 +481,8 @@ export function SettingsPage({ section = '' }: { section?: string }) {
           {t("To keep emails out of spam, the domain's DNS must have SPF, DKIM and DMARC records. When you create an email account on Hostinger, SPF and DKIM are usually added automatically.")}
         </p>
         <div className="flxi-inline">
-          <button
+          <Button variant="outline"
             type="button"
-            className="button"
             disabled={dns.isPending}
             onClick={() =>
               void dns
@@ -506,7 +505,7 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             }
           >
             {t('Check DNS')}
-          </button>
+          </Button>
         </div>
         {live.dns ? (
           <dl className="flxi-dl">
@@ -524,10 +523,10 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             ) : null}
           </dl>
         ) : null}
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="look">
-        <h2 className="flxi-card__title">{t('Appearance')}</h2>
+      <Card className="flxi-card" id="look">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Appearance')}</CardTitle>
         <div className="flxi-split">
           <div>
             <Logo
@@ -581,20 +580,20 @@ export function SettingsPage({ section = '' }: { section?: string }) {
                 <Text key={n.key} label={n.label} type="url" placeholder="https://" value={socialUrl(n.key)} onChange={(v) => setSocial(n.key, v)} />
               ))}
             </div>
-            <label className="flxi-field">
+            <Label className="flxi-field">
               <span>{t('Footnote (optional)')}</span>
-              <textarea rows={2} value={draft.footerNote ?? ''} onChange={(e) => setText('footerNote', e.target.value)} />
+              <Textarea rows={2} value={draft.footerNote ?? ''} onChange={(e) => setText('footerNote', e.target.value)} />
               <small>{t('E.g. the association registration number or a data protection (KVKK) note. Shown in small print at the very bottom of all emails.')}</small>
-            </label>
+            </Label>
             <div className="flxi-field" role="radiogroup" aria-label={t('Footer illustration')}>
               <span>{t('Footer illustration')}</span>
               <div className="flxi-arts">
                 {live.footerArts.map((a) => (
-                  <label key={a.key} className="flxi-art">
+                  <Label key={a.key} className="flxi-art">
                     <input type="radio" name="footerArt" checked={draft.footerArt === a.key} onChange={() => setText('footerArt', a.key)} />
                     <span className="flxi-art__img">{a.image ? <img src={a.image} alt="" /> : null}</span>
                     <span>{a.label}</span>
-                  </label>
+                  </Label>
                 ))}
               </div>
               <small>{t('A tree silhouette at the very bottom of every email. A darker drawing is shown in dark mode.')}</small>
@@ -617,10 +616,10 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             />
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="google">
-        <h2 className="flxi-card__title">{t('Google sign-in')}</h2>
+      <Card className="flxi-card" id="google">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Google sign-in')}</CardTitle>
         <p className="flxi-muted">
           {t('Because Google has already verified the email address, people who sign up with Google do not receive the "set your password / login details" email, and their account is treated as verified.')}
         </p>
@@ -634,10 +633,10 @@ export function SettingsPage({ section = '' }: { section?: string }) {
         <Check label={t('Do not send the WordPress "login details / set password" email')} on={!!draft.socialBlockCore} onChange={(v) => setBool('socialBlockCore', v)} />
         <Check label={t('Do not send the WooCommerce "your account has been created" email')} on={!!draft.socialBlockWc} onChange={(v) => setBool('socialBlockWc', v)} />
         <Check label={t('Mark the email as verified (for verification plugins)')} on={!!draft.socialVerified} onChange={(v) => setBool('socialVerified', v)} />
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="woo">
-        <h2 className="flxi-card__title">WooCommerce</h2>
+      <Card className="flxi-card" id="woo">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">WooCommerce</CardTitle>
         {live.wooActive ? (
           <>
             <p className="flxi-muted">{t('WooCommerce emails use their own template. You can apply our logo, colors, sender name and organization footer to WooCommerce › Settings › Emails with one click.')}</p>
@@ -648,9 +647,8 @@ export function SettingsPage({ section = '' }: { section?: string }) {
                 })}
               </p>
             ) : null}
-            <button
+            <Button variant="outline"
               type="button"
-              className="button"
               disabled={brand.isPending}
               onClick={() =>
                 void brand
@@ -680,15 +678,15 @@ export function SettingsPage({ section = '' }: { section?: string }) {
               }
             >
               {t('Apply appearance to WooCommerce')}
-            </button>
+            </Button>
           </>
         ) : (
           <p className="flxi-muted">{t('WooCommerce is not active.')}</p>
         )}
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="log">
-        <h2 className="flxi-card__title">{t('Log and bulk send')}</h2>
+      <Card className="flxi-card" id="log">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Log and bulk send')}</CardTitle>
         <Check label={t('Log outgoing emails and messages')} on={!!draft.logEnabled} onChange={(v) => setBool('logEnabled', v)} />
         <Check label={t('Also store the content (to view the email in the log)')} on={!!draft.logBody} onChange={(v) => setBool('logBody', v)} />
         <div className="flxi-grid2">
@@ -707,10 +705,10 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             n: live.unsubscribedCount.toLocaleString(),
           })}
         </p>
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="optout">
-        <h2 className="flxi-card__title">{t('Opt-out (STOP)')}</h2>
+      <Card className="flxi-card" id="optout">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Opt-out (STOP)')}</CardTitle>
         <p className="flxi-muted">
           {t(
             'A line at the bottom of promotional WhatsApp and SMS messages tells people how to stop them. When someone replies with only the opt-out word, promotional messages are no longer sent to them on that channel. Information messages (event details, receipts, certificates) and replies to their own messages still go out. If they reply with the start word, they get promotional messages again.',
@@ -768,10 +766,10 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             {t('See the list on the Blocklist page')}
           </a>
         </p>
-      </section>
+      </Card>
 
-      <section className="flxi-card" id="limits">
-        <h2 className="flxi-card__title">{t('Mailbox limits')}</h2>
+      <Card className="flxi-card" id="limits">
+        <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('Mailbox limits')}</CardTitle>
         <p className="flxi-muted">
           {t(
             'The limits of your Hostinger email plan. The send counter uses them; bulk sends never exceed the daily limit, and the rest go out as allowance frees up. If you hit the limits often, upgrade to a higher email plan at Hostinger and update the values here.',
@@ -834,11 +832,11 @@ export function SettingsPage({ section = '' }: { section?: string }) {
           <Text label={t('Aliases per mailbox')} type="number" value={String(draft.limitAliases ?? 0)} onChange={(v) => setNum('limitAliases', v)} />
           <Text label={t('Mailbox forwarders')} type="number" value={String(draft.limitForwarders ?? 0)} onChange={(v) => setNum('limitForwarders', v)} />
         </div>
-      </section>
+      </Card>
       <div className="flxi-actions">
-        <button type="button" className="button button-primary button-large" disabled={save.isPending} onClick={() => void onSave()}>
+        <Button size="lg" type="button" disabled={save.isPending} onClick={() => void onSave()}>
           {t('Save settings')}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -846,38 +844,38 @@ export function SettingsPage({ section = '' }: { section?: string }) {
 
 function Text({ label, value, onChange, type = 'text', help, placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; help?: string; placeholder?: string }) {
   return (
-    <label className="flxi-field">
+    <Label className="flxi-field">
       <span>{label}</span>
-      <input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <Input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
       {help ? <small>{help}</small> : null}
-    </label>
+    </Label>
   );
 }
 
 function Check({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
     <div className="flxi-field">
-      <label className="flxi-switch">
+      <Label className="flxi-switch">
         <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
         <span className="flxi-switch__track" aria-hidden="true" />
         <span className="flxi-switch__label">{label}</span>
-      </label>
+      </Label>
     </div>
   );
 }
 
 function Secure({ label, value, options, onChange }: { label: string; value: 'SSL' | 'TLS' | 'NONE'; options: [string, string][]; onChange: (v: 'SSL' | 'TLS' | 'NONE') => void }) {
   return (
-    <label className="flxi-field">
+    <Label className="flxi-field">
       <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value === 'TLS' ? 'TLS' : e.target.value === 'NONE' ? 'NONE' : 'SSL')}>
+      <NativeSelect value={value} onChange={(e) => onChange(e.target.value === 'TLS' ? 'TLS' : e.target.value === 'NONE' ? 'NONE' : 'SSL')}>
         {options.map(([v, l]) => (
-          <option key={v} value={v}>
+          <NativeSelectOption key={v} value={v}>
             {l}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
-    </label>
+      </NativeSelect>
+    </Label>
   );
 }
 
@@ -900,9 +898,9 @@ function Secret({
 }) {
   const clearing = value === '__clear__';
   return (
-    <label className="flxi-field">
+    <Label className="flxi-field">
       <span>{label}</span>
-      <input
+      <Input
         type="password"
         value={clearing ? '' : value}
         autoComplete="new-password"
@@ -915,23 +913,23 @@ function Secret({
           {clearing ? (
             <>
               {t('Will be removed on save.')}{' '}
-              <button type="button" className="button-link" onClick={() => onChange('')}>
+              <Button variant="link" size="sm" type="button" onClick={() => onChange('')}>
                 {t('Cancel')}
-              </button>
+              </Button>
             </>
           ) : (
             <>
               {quiet ? null : t('Stored encrypted, not shown in the panel.')}{' '}
               {secret.set && !secret.fromConfig ? (
-                <button type="button" className="button-link" onClick={() => onChange('__clear__')}>
+                <Button variant="link" size="sm" type="button" onClick={() => onChange('__clear__')}>
                   {t('Remove')}
-                </button>
+                </Button>
               ) : null}
             </>
           )}
         </small>
       ) : null}
-    </label>
+    </Label>
   );
 }
 
@@ -941,14 +939,14 @@ function Color({ label, value, theme, onChange, t }: { label: string; value: str
   const hex = own ? value : /^#[0-9a-fA-F]{6}$/.test(theme) ? theme : '#000000';
   return (
     <div className="flxi-field flxi-color">
-      <label>
+      <Label>
         <span>{label}</span>
         <input type="color" value={hex.toLowerCase()} onChange={(e) => onChange(e.target.value)} />
-      </label>
+      </Label>
       {own ? (
-        <button type="button" className="button-link" onClick={() => onChange('')}>
+        <Button variant="link" size="sm" type="button" onClick={() => onChange('')}>
           {t('Reset')}
-        </button>
+        </Button>
       ) : (
         <small className="flxi-muted">{t('From theme')}</small>
       )}
@@ -984,6 +982,7 @@ function Logo({
   onClear: () => void;
   t: (s: string) => string;
 }) {
+  const picker = useRef<HTMLInputElement>(null);
   const blobUrl = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file]);
   useEffect(() => () => void (blobUrl && URL.revokeObjectURL(blobUrl)), [blobUrl]);
   const src = blobUrl ? encodeURI(blobUrl) : httpLogo(url);
@@ -992,22 +991,23 @@ function Logo({
       <span>{label}</span>
       <div className={'flxi-media' + (dark ? ' flxi-media--dark' : '')}>
         {src ? <img src={src} alt="" /> : null}
-        <label className="button">
+        <Button variant="outline" type="button" onClick={() => picker.current?.click()}>
           {t('Change')}
-          <input
-            type="file"
-            accept="image/png,image/jpeg"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) onFile(f);
-              e.target.value = '';
-            }}
-          />
-        </label>
-        <button type="button" className="button-link" onClick={onClear}>
+        </Button>
+        <input
+          ref={picker}
+          type="file"
+          accept="image/png,image/jpeg"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onFile(f);
+            e.target.value = '';
+          }}
+        />
+        <Button variant="link" size="sm" type="button" onClick={onClear}>
           {t('Default')}
-        </button>
+        </Button>
       </div>
       <small>{help}</small>
     </div>

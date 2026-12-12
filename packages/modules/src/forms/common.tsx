@@ -1,4 +1,5 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { cloneElement, createContext, isValidElement, useContext, useId, useState, type ReactNode } from 'react';
+import { Alert, AlertDescription, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, NativeSelect, Textarea } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
 
 export type Page = 'dashboard' | 'forms' | 'responses' | 'settings' | 'create' | 'payments' | 'automations' | 'system' | 'addons';
@@ -70,10 +71,12 @@ export function typeLabel(type: string, t: Translate): string {
 
 /** A labelled form row. */
 export function Field({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
+  const id = useId();
+  const control = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === Textarea || children.type === NativeSelect);
   return (
     <div className="flxfrm-field">
-      <span className="flxfrm-field__label">{label}</span>
-      {children}
+      {control ? <Label className="flxfrm-field__label" htmlFor={id}>{label}</Label> : <span className="flxfrm-field__label">{label}</span>}
+      {control ? cloneElement(children, { id }) : children}
       {note ? <span className="flxfrm-muted">{note}</span> : null}
     </div>
   );
@@ -87,4 +90,64 @@ export async function copyText(text: string, toast: FormsCtx['toast'], t: Transl
   } catch {
     toast(text);
   }
+}
+
+export function FormsError({ children }: { children: ReactNode }) {
+  return (
+    <Alert variant="destructive">
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
+  );
+}
+
+export function toneVariant(tone?: string | null) {
+  switch (tone?.replace(/^is-/, '')) {
+    case 'ok': return 'success-light';
+    case 'warning':
+    case 'pending': return 'warning-light';
+    case 'failed':
+    case 'error': return 'destructive-light';
+    case 'info': return 'info-light';
+    default: return 'secondary';
+  }
+}
+
+interface FormsDialogProps {
+  title: string;
+  description: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export function FormsDialog({ title, description, onClose, children }: FormsDialogProps) {
+  // Actions can originate from several different rows, without a single DialogTrigger.
+  const [trigger] = useState(() => document.activeElement);
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          if (trigger instanceof HTMLElement && trigger.isConnected) {
+            event.preventDefault();
+            trigger.focus({ preventScroll: true });
+          }
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>{children}</DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ConfirmDelete({ title, description, onClose, onConfirm }: Omit<FormsDialogProps, 'children'> & { onConfirm: () => void }) {
+  const { t } = useForms();
+  return (
+    <FormsDialog title={title} description={description} onClose={onClose}>
+      <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
+      <Button type="button" variant="destructive" onClick={() => { onClose(); onConfirm(); }}>{title}</Button>
+    </FormsDialog>
+  );
 }

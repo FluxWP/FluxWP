@@ -1,11 +1,12 @@
 // CRM › Journeys: automatic contact flows (templates, list, editor).
+import { Alert, Badge, Button, Card as ReCard, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmJourneyDelete, FlxCrmJourneyFromTemplate, FlxCrmJourneySave, FlxCrmJourneySetStatus, FlxCrmJourneys } from '@fluxwp/graphql/operations';
 import type { FlxCrmJourneysQuery, FlxJourneyStatus } from '@fluxwp/graphql/types';
-import { Loading, Modal } from '@fluxwp/ui';
-import { Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
+import { Loading } from '@fluxwp/ui';
+import { Modal, badgeTone, Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
 
 type Journey = FlxCrmJourneysQuery['flxJourneys'][number];
 interface Step {
@@ -24,7 +25,7 @@ export function Journeys({ route, go }: { route: Route; go: (to: string) => void
   const crm = useCrm();
   const q = useFlxQuery(FlxCrmJourneys, {});
   if (q.isLoading) return <Loading />;
-  if (!q.data) return <div className="flxcrm-notice is-bad">{q.error?.message ?? crm.t('The action could not be completed.')}</div>;
+  if (!q.data) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message ?? crm.t('The action could not be completed.')}</Alert>;
   return route.id && crm.can ? <Editor key={route.id} id={route.id} data={q.data} go={go} /> : <List data={q.data} go={go} />;
 }
 
@@ -74,9 +75,9 @@ function List({ data, go }: { data: FlxCrmJourneysQuery; go: (to: string) => voi
         lead={t('Automatic flows: when something happens to a contact, messages and tags follow on a schedule. A new journey starts as a draft; nothing is sent until you turn it on. Messages go only to people who allowed that channel, never at night, and at most a few per week.')}
         actions={
           can && (
-            <a className="button button-primary" href={href('journeys/new')}>
+            <Button asChild><a href={href('journeys/new')}>
               <Ic n="plus" /> {t('New journey')}
-            </a>
+            </a></Button>
           )
         }
       />
@@ -84,10 +85,9 @@ function List({ data, go }: { data: FlxCrmJourneysQuery; go: (to: string) => voi
         <Card title={t('Start from a template')} icon="layers">
           <div className="flxcrm-jtpl">
             {data.flxJourneyConfig.templates.map((x) => (
-              <button
+              <Button variant="outline"
                 key={x.key}
                 type="button"
-                className="button"
                 disabled={tpl.isPending}
                 onClick={() =>
                   void tpl
@@ -102,7 +102,7 @@ function List({ data, go }: { data: FlxCrmJourneysQuery; go: (to: string) => voi
                 }
               >
                 {x.label}
-              </button>
+              </Button>
             ))}
           </div>
           <p className="flxcrm-muted">{t('A template is saved as a draft for you to read and edit before turning it on.')}</p>
@@ -113,11 +113,11 @@ function List({ data, go }: { data: FlxCrmJourneysQuery; go: (to: string) => voi
       ) : (
         <div className="flxcrm-seglist">
           {data.flxJourneys.map((j) => (
-            <article key={j.databaseId} className="flxcrm-card flxcrm-segcard">
+            <ReCard role="article" key={j.databaseId} className="flxcrm-card flxcrm-segcard">
               <div className="flxcrm-segcard__head">
                 <div>
                   <h2>
-                    {j.name} <span className={'flxcrm-badge' + (STATUS_TONE[j.status] ?? '')}>{statusName(j.status)}</span>
+                    {j.name} <Badge variant={badgeTone(STATUS_TONE[j.status])} radius="full" className={'flxcrm-badge' + (STATUS_TONE[j.status] ?? '')}>{statusName(j.status)}</Badge>
                   </h2>
                   <p className="flxcrm-muted">{j.description}</p>
                 </div>
@@ -131,18 +131,18 @@ function List({ data, go }: { data: FlxCrmJourneysQuery; go: (to: string) => voi
               </p>
               {can && (
                 <div className="flxcrm-segcard__actions">
-                  <button type="button" className="button button-small" onClick={() => go('journeys/' + j.databaseId)}>
+                  <Button variant="outline" size="sm" type="button" onClick={() => go('journeys/' + j.databaseId)}>
                     {t('Edit')}
-                  </button>
-                  <button type="button" className="button button-small" disabled={status.isPending} onClick={() => (j.status === 'ACTIVE' ? void setTo(j, 'PAUSED') : setAsk({ kind: 'on', j }))}>
+                  </Button>
+                  <Button variant="outline" size="sm" type="button" disabled={status.isPending} onClick={() => (j.status === 'ACTIVE' ? void setTo(j, 'PAUSED') : setAsk({ kind: 'on', j }))}>
                     {j.status === 'ACTIVE' ? t('Pause') : t('Turn on')}
-                  </button>
-                  <button type="button" className="button button-small" onClick={() => setAsk({ kind: 'delete', j })}>
+                  </Button>
+                  <Button variant="outline" size="sm" type="button" onClick={() => setAsk({ kind: 'delete', j })}>
                     {t('Delete')}
-                  </button>
+                  </Button>
                 </div>
               )}
-            </article>
+            </ReCard>
           ))}
         </div>
       )}
@@ -150,12 +150,12 @@ function List({ data, go }: { data: FlxCrmJourneysQuery; go: (to: string) => voi
         <Modal title={ask.kind === 'on' ? t('Turn on') : t('Delete journey')} onClose={() => setAsk(null)}>
           <p>{ask.kind === 'on' ? t('"%s" starts now: contacts who match from now on enter it and get its messages.', ask.j.name) : t('"%s" and its progress will be deleted. Messages already sent stay on the timeline.', ask.j.name)}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setAsk(null)}>
+            <Button variant="outline" type="button" onClick={() => setAsk(null)}>
               {t('Cancel')}
-            </button>
-            <button type="button" className={'button ' + (ask.kind === 'on' ? 'button-primary' : 'button-danger')} onClick={confirm}>
+            </Button>
+            <Button variant={ask.kind === 'on' ? 'default' : 'destructive'} type="button" onClick={confirm}>
               {ask.kind === 'on' ? t('Turn on') : t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -230,151 +230,153 @@ function Editor({ id, data, go }: { id: string; data: FlxCrmJourneysQuery; go: (
             <option key={x.databaseId} value={x.name} />
           ))}
         </datalist>
-        <div className="flxcrm-card">
-          <label className="flxcrm-jf">
+        <ReCard className="flxcrm-card">
+          <Label className="flxcrm-jf">
             <span>{t('Name')}</span>
-            <input type="text" required maxLength={190} value={name} onChange={(e) => setName(e.currentTarget.value)} />
-          </label>
+            <Input type="text" required maxLength={190} value={name} onChange={(e) => setName(e.currentTarget.value)} />
+          </Label>
           <div className="flxcrm-jrow">
-            <label className="flxcrm-jf">
+            <Label className="flxcrm-jf">
               <span>{t('Starts when a contact')}</span>
-              <select value={tt} onChange={(e) => onTrigger(e.currentTarget.value)}>
+              <NativeSelect value={tt} onChange={(e) => onTrigger(e.currentTarget.value)}>
                 {cfg.triggers.map((x) => (
-                  <option key={x.key} value={x.key}>
+                  <NativeSelectOption key={x.key} value={x.key}>
                     {x.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-            </label>
+              </NativeSelect>
+            </Label>
             {values.length > 0 && (
-              <label className="flxcrm-jf">
+              <Label className="flxcrm-jf">
                 <span>{t('Which')}</span>
-                <select value={tv} onChange={(e) => setTv(e.currentTarget.value)}>
+                <NativeSelect value={tv} onChange={(e) => setTv(e.currentTarget.value)}>
                   {values.map((x) => (
-                    <option key={x.value} value={x.value}>
+                    <NativeSelectOption key={x.value} value={x.value}>
                       {x.label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
-              </label>
+                </NativeSelect>
+              </Label>
             )}
           </div>
-        </div>
+        </ReCard>
 
         <h2 className="flxcrm-h2">{t('Steps')}</h2>
         <ol className="flxcrm-jsteps">
           {steps.map((s, i) => (
-            <li key={i} className="flxcrm-card flxcrm-jstep">
-              <div className="flxcrm-jrow">
-                <label className="flxcrm-jf">
-                  <span>{t('Step')}</span>
-                  <select value={s.type} onChange={(e) => setStep(i, { type: e.currentTarget.value })}>
-                    {cfg.stepTypes.map((x) => (
-                      <option key={x.key} value={x.key}>
-                        {x.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {s.type === 'wait' && (
-                  <>
-                    <label className="flxcrm-jf">
-                      <span>{t('Days')}</span>
-                      <input type="number" min={0} max={365} value={s.days} onChange={(e) => setStep(i, { days: e.currentTarget.value })} />
-                    </label>
-                    <label className="flxcrm-jf">
-                      <span>{t('Hours')}</span>
-                      <input type="number" min={0} max={23} value={s.hours} onChange={(e) => setStep(i, { hours: e.currentTarget.value })} />
-                    </label>
-                  </>
+            <li key={i}>
+              <ReCard className="flxcrm-card flxcrm-jstep">
+                <div className="flxcrm-jrow">
+                  <Label className="flxcrm-jf">
+                    <span>{t('Step')}</span>
+                    <NativeSelect value={s.type} onChange={(e) => setStep(i, { type: e.currentTarget.value })}>
+                      {cfg.stepTypes.map((x) => (
+                        <NativeSelectOption key={x.key} value={x.key}>
+                          {x.label}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Label>
+                  {s.type === 'wait' && (
+                    <>
+                      <Label className="flxcrm-jf">
+                        <span>{t('Days')}</span>
+                        <Input type="number" min={0} max={365} value={s.days} onChange={(e) => setStep(i, { days: e.currentTarget.value })} />
+                      </Label>
+                      <Label className="flxcrm-jf">
+                        <span>{t('Hours')}</span>
+                        <Input type="number" min={0} max={23} value={s.hours} onChange={(e) => setStep(i, { hours: e.currentTarget.value })} />
+                      </Label>
+                    </>
+                  )}
+                  {(s.type === 'tag' || s.type === 'untag') && (
+                    <Label className="flxcrm-jf">
+                      <span>{t('Tag')}</span>
+                      <Input type="text" list="flxcrm-jtags" value={s.tag} onChange={(e) => setStep(i, { tag: e.currentTarget.value })} />
+                    </Label>
+                  )}
+                  {s.type === 'if' && (
+                    <>
+                      <Label className="flxcrm-jf">
+                        <span>{t('Condition')}</span>
+                        <NativeSelect value={s.condition} onChange={(e) => setStep(i, { condition: e.currentTarget.value })}>
+                          {cfg.conditions.map((x) => (
+                            <NativeSelectOption key={x.key} value={x.key}>
+                              {x.label}
+                            </NativeSelectOption>
+                          ))}
+                        </NativeSelect>
+                      </Label>
+                      <Label className="flxcrm-jf">
+                        <span>{t('Value (value group key or tag)')}</span>
+                        <Input type="text" value={s.value} placeholder="loyal" onChange={(e) => setStep(i, { value: e.currentTarget.value })} />
+                      </Label>
+                    </>
+                  )}
+                  <Button variant="ghost" size="icon-sm" type="button" className="flxcrm-jdel is-bad" aria-label={t('Remove step')} onClick={() => setSteps((x) => x.filter((_, k) => k !== i))}>
+                    ×
+                  </Button>
+                </div>
+                {s.type === 'email' && (
+                  <Label className="flxcrm-jf">
+                    <span>{t('Subject')}</span>
+                    <Input type="text" value={s.subject} onChange={(e) => setStep(i, { subject: e.currentTarget.value })} />
+                  </Label>
                 )}
-                {(s.type === 'tag' || s.type === 'untag') && (
-                  <label className="flxcrm-jf">
-                    <span>{t('Tag')}</span>
-                    <input type="text" list="flxcrm-jtags" value={s.tag} onChange={(e) => setStep(i, { tag: e.currentTarget.value })} />
-                  </label>
+                {(s.type === 'email' || s.type === 'whatsapp' || s.type === 'sms') && (
+                  <Label className="flxcrm-jf">
+                    <span>{t('Text')}</span>
+                    <Textarea rows={4} value={s.text} onChange={(e) => setStep(i, { text: e.currentTarget.value })} />
+                  </Label>
                 )}
-                {s.type === 'if' && (
-                  <>
-                    <label className="flxcrm-jf">
-                      <span>{t('Condition')}</span>
-                      <select value={s.condition} onChange={(e) => setStep(i, { condition: e.currentTarget.value })}>
-                        {cfg.conditions.map((x) => (
-                          <option key={x.key} value={x.key}>
-                            {x.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="flxcrm-jf">
-                      <span>{t('Value (value group key or tag)')}</span>
-                      <input type="text" value={s.value} placeholder="loyal" onChange={(e) => setStep(i, { value: e.currentTarget.value })} />
-                    </label>
-                  </>
-                )}
-                <button type="button" className="button-link button-link-delete flxcrm-jdel" aria-label={t('Remove step')} onClick={() => setSteps((x) => x.filter((_, k) => k !== i))}>
-                  ×
-                </button>
-              </div>
-              {s.type === 'email' && (
-                <label className="flxcrm-jf">
-                  <span>{t('Subject')}</span>
-                  <input type="text" value={s.subject} onChange={(e) => setStep(i, { subject: e.currentTarget.value })} />
-                </label>
-              )}
-              {(s.type === 'email' || s.type === 'whatsapp' || s.type === 'sms') && (
-                <label className="flxcrm-jf">
-                  <span>{t('Text')}</span>
-                  <textarea rows={4} value={s.text} onChange={(e) => setStep(i, { text: e.currentTarget.value })} />
-                </label>
-              )}
+              </ReCard>
             </li>
           ))}
         </ol>
         <p>
-          <button type="button" className="button" onClick={() => setSteps((s) => [...s, { type: 'wait', days: '1', hours: '0', tag: '', condition: 'segment', value: '', subject: '', text: '' }])}>
+          <Button variant="outline" type="button" onClick={() => setSteps((s) => [...s, { type: 'wait', days: '1', hours: '0', tag: '', condition: 'segment', value: '', subject: '', text: '' }])}>
             <Ic n="plus" size={14} /> {t('Add step')}
-          </button>
+          </Button>
         </p>
 
         <h2 className="flxcrm-h2">{t('Rules')}</h2>
-        <div className="flxcrm-card">
+        <ReCard className="flxcrm-card">
           <div className="flxcrm-jrow">
-            <label className="flxcrm-jf">
+            <Label className="flxcrm-jf">
               <span>{t('Goal: leave the journey when')}</span>
-              <select value={o.goal} onChange={(e) => setO({ ...o, goal: e.currentTarget.value })}>
-                <option value="">{t('No goal (run all steps)')}</option>
+              <NativeSelect value={o.goal} onChange={(e) => setO({ ...o, goal: e.currentTarget.value })}>
+                <NativeSelectOption value="">{t('No goal (run all steps)')}</NativeSelectOption>
                 {cfg.goals.map((x) => (
-                  <option key={x.key} value={x.key}>
+                  <NativeSelectOption key={x.key} value={x.key}>
                     {x.label}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
-            </label>
-            <label className="flxcrm-jf">
+              </NativeSelect>
+            </Label>
+            <Label className="flxcrm-jf">
               <span>{t('Can enter again after (days, 0 = never)')}</span>
-              <input type="number" min={0} max={3650} value={o.reenterDays} onChange={(e) => setO({ ...o, reenterDays: e.currentTarget.value })} />
-            </label>
-            <label className="flxcrm-jf">
+              <Input type="number" min={0} max={3650} value={o.reenterDays} onChange={(e) => setO({ ...o, reenterDays: e.currentTarget.value })} />
+            </Label>
+            <Label className="flxcrm-jf">
               <span>{t('No messages between (hour)')}</span>
               <span className="flxcrm-jhours">
-                <input type="number" min={0} max={23} value={o.quietFrom} onChange={(e) => setO({ ...o, quietFrom: e.currentTarget.value })} /> –{' '}
-                <input type="number" min={0} max={23} value={o.quietTo} onChange={(e) => setO({ ...o, quietTo: e.currentTarget.value })} />
+                <Input type="number" min={0} max={23} value={o.quietFrom} onChange={(e) => setO({ ...o, quietFrom: e.currentTarget.value })} /> –{' '}
+                <Input type="number" min={0} max={23} value={o.quietTo} onChange={(e) => setO({ ...o, quietTo: e.currentTarget.value })} />
               </span>
-            </label>
-            <label className="flxcrm-jf">
+            </Label>
+            <Label className="flxcrm-jf">
               <span>{t('Most messages per person in 7 days (all journeys)')}</span>
-              <input type="number" min={1} max={14} value={o.capWeek} onChange={(e) => setO({ ...o, capWeek: e.currentTarget.value })} />
-            </label>
+              <Input type="number" min={1} max={14} value={o.capWeek} onChange={(e) => setO({ ...o, capWeek: e.currentTarget.value })} />
+            </Label>
           </div>
-        </div>
+        </ReCard>
         <p className="flxcrm-jsave">
-          <button className="button button-primary" disabled={save.isPending}>
+          <Button type="submit" disabled={save.isPending}>
             {isNew ? t('Save as draft') : t('Save')}
-          </button>
-          <a className="button" href={href('journeys')}>
+          </Button>
+          <Button asChild variant="outline"><a href={href('journeys')}>
             {t('Cancel')}
-          </a>
+          </a></Button>
         </p>
       </form>
     </>

@@ -1,25 +1,16 @@
 /* Forms screen (Dashboard, Forms, Responses). Colours from @fluxwp/tokens, so light and dark follow the theme. */
 .flxfrm-app{--bd:var(--flux-border);--mut:var(--flux-text-muted);--ac:var(--flux-primary);--card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.45;padding:0 0 28px}
-.flxfrm-app a:not(.flx-raw *){color:var(--ac)}
+.flxfrm-app a:not(.flx-raw *,.cn-button){color:var(--ac)}
 .flxfrm-app h2:not(.flx-raw *){font-size:15px;font-weight:600;margin:0 0 10px}
-.flxfrm-app :is(input,select,textarea):not(.flxf-builder *,.flx-raw *){font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;max-width:100%}
 .flxfrm-app textarea:not(.flxf-builder *,.flx-raw *){width:100%;box-sizing:border-box;margin:10px 0 8px;resize:vertical}
 .flxfrm-muted{color:var(--mut);font-size:12px}
-.flxfrm-bad{color:var(--flux-danger)}
 .flxfrm-empty{padding:16px;color:var(--mut)}
 .flxfrm-clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 
-.flxfrm-btn{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;border:1px solid var(--bd);background:var(--card);border-radius:6px;padding:6px 12px;cursor:pointer;color:inherit;text-decoration:none;white-space:nowrap}
-.flxfrm-btn:hover{border-color:var(--ac)}
-.flxfrm-btn:disabled{opacity:.55;cursor:default}
-.flxfrm-btn.is-primary{background:var(--ac);color:var(--flux-on-primary,#fff);border-color:transparent}
-.flxfrm-btn.is-danger{background:var(--flux-danger);color:#fff;border-color:transparent}
-.flxfrm-btn.is-danger-text{color:var(--flux-danger)}
-.flxfrm-link{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;display:inline-flex;align-items:center;gap:6px}
+.flxfrm-link{text-align:start;gap:6px}
 .flxfrm-link:hover strong{color:var(--ac)}
-.flxfrm-code{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--flux-text) 6%,transparent);border:1px dashed var(--bd);border-radius:4px;padding:3px 6px;cursor:copy;color:inherit;white-space:nowrap}
-.flxfrm-badge{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--flux-text) 8%,transparent);vertical-align:middle}
-.flxfrm-badge.is-new{background:color-mix(in srgb,var(--flux-primary) 16%,transparent);color:var(--ac)}
+.flxfrm-code{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;cursor:copy}
+.flxfrm-badge{margin-inline-start:6px;vertical-align:middle}
 .flxfrm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
 
 .flxfrm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
@@ -27,14 +18,12 @@
 .flxfrm-inline,.flxfrm-filters,.flxfrm-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .flxfrm-filters{margin:0 0 12px}
 .flxfrm-filters.is-bulk{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:color-mix(in srgb,var(--flux-primary) 6%,var(--card))}
-.flxfrm-actions.is-end{justify-content:flex-end;margin-top:12px}
 .flxfrm-push{margin-left:auto}
 .flxfrm-seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:var(--card)}
-.flxfrm-seg button{font:inherit;font-size:13px;border:0;background:none;color:inherit;padding:6px 12px;cursor:pointer}
+.flxfrm-seg button{border-radius:0}
 .flxfrm-seg button+button{border-left:1px solid var(--bd)}
-.flxfrm-seg button.is-on{background:var(--ac);color:var(--flux-on-primary,#fff)}
 
-.flxfrm-card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:0 0 14px;min-width:0}
+.flxfrm-card{margin:0 0 14px;min-width:0}
 .flxfrm-card.is-flush{padding:0;overflow:hidden}
 .flxfrm-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .flxfrm-grid2>.flxfrm-card{margin:0 0 14px}
@@ -113,7 +102,7 @@ button.flxfrm-kpi:hover{border-color:var(--ac)}
 .flxfrm-form{display:flex;flex-direction:column;gap:16px;max-width:760px}
 .flxfrm-form h2{margin:0}
 .flxfrm-field{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.flxfrm-field>input,.flxfrm-field>select,.flxfrm-field>textarea{width:min(100%,460px)}
+.flxfrm-field>input,.flxfrm-field>.cn-native-select-wrapper,.flxfrm-field>textarea{width:min(100%,460px)}
 .flxfrm-field>textarea{width:100%}
 .flxfrm-field__label{font-weight:600;font-size:13px}
 .flxfrm-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
@@ -129,15 +118,8 @@ button.flxfrm-kpi:hover{border-color:var(--ac)}
 .flxfrm-card__head h3{margin-right:auto}
 .flxfrm-card.is-active{border-color:color-mix(in srgb,var(--ac) 55%,var(--bd))}
 .flxfrm-card p{margin:0 0 8px}
-.flxfrm-pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,var(--flux-text) 8%,transparent)}
-.flxfrm-pill.is-ok{background:color-mix(in srgb,var(--flux-success) 16%,transparent);color:var(--flux-success)}
-.flxfrm-pill.is-pending,.flxfrm-pill.is-warning{background:color-mix(in srgb,var(--flux-warning,#d97706) 18%,transparent);color:var(--flux-warning,#b45309)}
-.flxfrm-pill.is-failed,.flxfrm-pill.is-error{background:color-mix(in srgb,var(--flux-danger) 14%,transparent);color:var(--flux-danger)}
-.flxfrm-pill.is-info,.flxfrm-pill.is-soft,.flxfrm-pill.is-refunded{color:var(--mut)}
-.flxfrm-note{margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid var(--bd);font-size:13px}
+.flxfrm-note{margin:0 0 12px}
 .flxfrm-note p{margin:0 0 4px}
-.flxfrm-note.is-warn{border-color:color-mix(in srgb,var(--flux-warning,#d97706) 45%,var(--bd));background:color-mix(in srgb,var(--flux-warning,#d97706) 8%,var(--card))}
-.flxfrm-note.is-bad{border-color:color-mix(in srgb,var(--flux-danger) 40%,var(--bd));background:color-mix(in srgb,var(--flux-danger) 6%,var(--card))}
 .flxfrm-dot.is-ok{background:var(--flux-success)}
 .flxfrm-dot.is-warning,.flxfrm-dot.is-pending{background:var(--flux-warning,#d97706)}
 .flxfrm-dot.is-error{background:var(--flux-danger)}
@@ -151,7 +133,49 @@ button.flxfrm-kpi:hover{border-color:var(--ac)}
 .flxfrm-builder__name{flex:1 1 280px;min-width:0}
 .flxfrm-builder__name input{width:100%;max-width:520px;font-size:18px;font-weight:600;padding:6px 10px}
 .flxfrm-templates{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.flxfrm-template{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:inherit;cursor:pointer;font:inherit}
+.flxfrm-template{text-align:start}
 .flxfrm-template:hover,.flxfrm-template:focus-visible{border-color:var(--ac)}
 @media (max-width:782px){.flxfrm-builder__bar{top:46px}}
 .flxfrm-app .flx-page__actions .flxfrm-head__actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Registry controls in the Forms toolbar, table rows and editor. */
+.flxfrm-app.flx-reui .flxfrm-card { padding: 14px; gap: 0; }
+.flxfrm-app .flxfrm-card.is-flush { padding: 0; }
+.flxfrm-app .flxfrm-card.flxfrm-form { gap: 16px; }
+.flxfrm-app .cn-button.is-danger-text { color: var(--flux-danger); }
+.flxfrm-app .cn-button.flxfrm-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; cursor: copy; max-width: 100%; }
+.flxfrm-app .cn-button.flxfrm-link { height: auto; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+.flxfrm-app .cn-button.flxfrm-template {
+  height: auto; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+  padding: 16px; white-space: normal; overflow-wrap: anywhere;
+}
+.flxfrm-app .cn-button.flxfrm-push { margin-inline-start: auto; }
+.flxfrm-app .flxfrm-filters > .cn-input { width: min(100%, 18rem); }
+.flxfrm-app .flxfrm-filters .cn-native-select-wrapper { min-width: 0; max-width: min(100%, 24rem); }
+.flxfrm-app .cn-native-select-wrapper > .cn-native-select { width: 100%; min-width: 0; }
+.flxfrm-app .flxfrm-inline > .cn-input { width: auto; flex: 1 1 14rem; }
+.flxfrm-app .flxfrm-field > .flxfrm-inline { width: min(100%, 460px); }
+.flxfrm-app .flxfrm-field .flxfrm-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.flxfrm-app .flxfrm-table .cn-table-cell.flxfrm-rowactions { white-space: nowrap; }
+.flxfrm-app .cn-table-container { max-width: 100%; overflow-x: auto; }
+.flxfrm-app .cn-table-row:last-child { border-bottom-width: 0; }
+
+/* Preserve the chart and canvas layouts supplied by the plugin's classic stylesheets. */
+.flxfrm-app .cn-card:is(.flxfd-card, .flxfd-kpi, .flxfa-panel, .flxfa-node) { display: block; min-width: 0; }
+.flxfrm-app .cn-card.flxfa-node { padding: 0; overflow: visible; }
+.flxfrm-app .cn-card.flxfa-starter { display: flex; flex-direction: row; }
+.flxfrm-app .flxfa .cn-native-select-wrapper { width: 100%; min-width: 0; }
+.flxfrm-app .flxfa-conds__head .cn-native-select-wrapper { width: auto; flex: 1 1 160px; }
+.flxfrm-app .flxfa .cn-button:is(.flxfa-menu__item, .flxfa-node__toggle) {
+  height: auto; justify-content: flex-start; white-space: normal; text-align: start;
+}
+.flxfrm-app .flxfa .cn-button.flxfa-node__toggle { padding: 0; flex: 1 1 auto; min-width: 0; }
+.flxfrm-app .flxfa .cn-label.flxfa-label { display: block; }
+.flxfrm-app .flxfa .cn-label.flxfa-label--inline { display: inline-flex; }
+.flxfrm-app .flxfa .cn-label.flxfa-switch { display: inline-flex; }
+.flxfrm-app .flxfa .cn-button.flxfa-icon-btn--danger:hover { color: var(--flux-danger); }
+@media (max-width: 720px) {
+  .flxfrm-app .cn-button.flxfrm-push { margin-inline-start: 0; }
+  .flxfrm-app .flxfrm-table .cn-table-cell.flxfrm-rowactions { white-space: normal; }
+  .flxfrm-app .flxfrm-filters > :is(.cn-input, .cn-native-select-wrapper) { width: 100%; max-width: none; }
+}

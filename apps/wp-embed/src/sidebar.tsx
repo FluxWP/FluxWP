@@ -65,7 +65,7 @@ function useIsMobile() {
 }
 
 // Controlled desktop variant. WordPress persists the fold setting per user and
-// Flux Admin already handles its separate app rail, view transition and resize.
+// Flux Admin already handles its separate app rail and resize.
 function SidebarProvider({ host, children }: { host: SidebarHost; children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(host.drawerOpen);
@@ -153,6 +153,20 @@ function Sidebar({ menu, portal, heading, label, close }: SidebarProps) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
   const returnFocus = React.useRef<HTMLElement | null>(null);
 
+  // Hydrate the menu in place. Moving it on desktop can reset focus and flicker
+  // when the sidebar chunk arrives after the rest of WordPress.
+  React.useLayoutEffect(() => {
+    if (isMobile) return;
+    menu.dataset.sidebar = 'sidebar';
+    menu.dataset.state = state;
+    menu.dataset.collapsible = state === 'collapsed' ? 'icon' : '';
+    return () => {
+      delete menu.dataset.sidebar;
+      delete menu.dataset.state;
+      delete menu.dataset.collapsible;
+    };
+  }, [isMobile, menu, state]);
+
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
@@ -183,14 +197,7 @@ function Sidebar({ menu, portal, heading, label, close }: SidebarProps) {
     );
   }
 
-  return (
-    <div data-state={state} data-collapsible={state === 'collapsed' ? 'icon' : ''}
-      data-variant="sidebar" data-side="left" data-slot="sidebar">
-      <div data-slot="sidebar-container" data-side="left">
-        <SidebarMenu menu={menu} />
-      </div>
-    </div>
-  );
+  return null;
 }
 
 /** A page-level root survives every screen swap, including swaps between plugin bundles. */

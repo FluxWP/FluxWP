@@ -374,7 +374,7 @@ function flxa_menu_early_paint() {
 		while(n&&!n.classList.contains('flxa-group')&&!n.classList.contains('flxa-side-foot')&&!n.classList.contains('flxa-side-edit')&&n.id!=='collapse-menu'){if(n.classList.contains('menu-top')){if(cur(n)){hc=true;if(c[k]!==2)cl=false;}it.push(n);}n=n.nextElementSibling;}
 		if(G[id][2]&&!s.querySelector('.flxa-gchev')){s.classList.add('flxa-gh');s.appendChild(sp('flxa-gcount',''));s.appendChild(sp('flxa-gchev',CH));s.appendChild(sp('flxa-gmore',G[id][3]));}
 		s.classList.toggle('has-current',hc);
-		if(k==='pinned'){s.classList.add('flxa-gpins');var wide=null;it.forEach(function(li){li.classList.add('flxa-pin');if(cur(li)&&li.querySelector('.wp-submenu li:not(.wp-submenu-head)')){li.classList.add('flxa-pin-wide');wide=li;}});if(wide&&it.length>1&&it[it.length-1]!==wide){it[it.length-1].parentNode.insertBefore(wide,it[it.length-1].nextSibling);}}
+		if(k==='pinned'){s.classList.add('flxa-gpins');it.forEach(function(li){li.classList.add('flxa-pin');if(cur(li)&&li.querySelector('.wp-submenu li:not(.wp-submenu-head)'))li.classList.add('flxa-pin-wide');});}
 		if(cl){s.classList.add('is-closed');var q=s.querySelector('.flxa-gcount');if(q)q.textContent=String(it.length);it.forEach(function(li){li.classList.add('flxa-gc-hide');});return;}
 		for(var i=it.length-1;i>=0;i--){if(!it[i].classList.contains('flxa-noweb')){it[i].classList.add('flxa-glast');break;}}
 	});
