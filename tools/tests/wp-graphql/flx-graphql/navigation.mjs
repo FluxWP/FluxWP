@@ -29,6 +29,27 @@ async function openSeo(page) {
   });
 }
 
+async function nonceRecovery(page) {
+  await openSeo(page);
+  const renewals = [];
+  page.on('request', (req) => {
+    if (new URL(req.url()).searchParams.get('action') === 'rest-nonce') renewals.push(req);
+  });
+  const results = await page.evaluate(async () => {
+    const screens = window.FlxScreens;
+    screens.setNonce('expired000');
+    const query = () => screens.fetch(window.FlxScreensConfig.graphql, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': screens.nonce },
+      body: JSON.stringify({ query: 'query ScreenNonce { __typename }' }),
+    }).then(res => res.status);
+    return Promise.all([query(), query()]);
+  });
+  assert.deepEqual(results, [200, 200]);
+  assert.equal(renewals.length, 1, 'Concurrent failures should share a single nonce refresh');
+  assert(await page.evaluate(() => window.testMenu?.isConnected && window.FlxScreens.nonce !== 'expired000'));
+}
+
 async function expectScreen(page, slug) {
   await page.waitForFunction((slug) => window.testScreen === slug, slug);
   await page.locator('.flx-screen:not(.is-incoming)').waitFor();
@@ -352,7 +373,7 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [desktop, sharedAssets, crmTabs, crmTable, mobile, chatRail]) {
+  for (const check of [nonceRecovery, desktop, sharedAssets, crmTabs, crmTable, mobile, chatRail]) {
     const touch = check === mobile || check === crmTable;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });

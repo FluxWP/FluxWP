@@ -205,6 +205,7 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
     go: (url: string) => boolean;
     setNonce?: (nonce: string) => void;
     nonce?: string;
+    fetch?: typeof fetch;
   }
   const screensNav = (): FlxScreensNav | undefined => (window as { FlxScreens?: FlxScreensNav }).FlxScreens;
 
@@ -245,7 +246,7 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
       if (!keys.length || (keys.length === known.size && keys.every((k) => known.has(k)))) return;
       const body = new FormData();
       body.append('action', 'flx_screen_learn');
-      body.append('_wpnonce', nonce);
+      body.append('_wpnonce', screensNav()?.nonce || nonce);
       body.append('key', l.key);
       for (const k of keys) body.append('keys[]', k);
       if (navigator.sendBeacon?.(l.url, body)) return;
@@ -275,10 +276,10 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
     const client = withGraphQLEndpoint(
       createClient({
         siteUrl: site,
-        fetchImpl: o.fetchImpl,
+        fetchImpl: o.fetchImpl ?? screensNav()?.fetch,
         credentials: 'same-origin',
         getCredentials: async () => null,
-        extraHeaders: () => ({ 'X-WP-Nonce': nonce }),
+        extraHeaders: () => ({ 'X-WP-Nonce': screensNav()?.nonce || nonce }),
       }),
       o.graphql,
     );
@@ -368,6 +369,7 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
   /** Sunucu yeni nonce verdiğinde (ör. /sync cevabı) güncelle. */
   function setNonce(n: string) {
     nonce = n;
+    screensNav()?.setNonce?.(n);
   }
 
   return { mount, unmount, preload, setNonce };

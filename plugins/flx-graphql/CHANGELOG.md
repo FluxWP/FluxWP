@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- Açık yönetim ekranlarında WPGraphQL geçersiz kod nedeniyle isteği çalıştırmadan reddederse aynı kullanıcı için WordPress üzerinden tek seferlik yenileme yapılır. Yetki hataları yeniden denenmez.
+
 ## 0.9.1
 
 - Panel içi geçişlerde aktif alt menü, tarayıcı geçmişi ve sayfa odağı birlikte güncelleniyor. CRM sekmeleri açık ekranı yeniden yüklemeden değişiyor.

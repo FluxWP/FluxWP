@@ -1,10 +1,11 @@
 // FluxWP Panel › Settings: connection to the update server, automatic updates, post-update check,
 // usage data consent and the other update sources. Same screen in wp-admin and the FluxWP app.
+import { Button, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useState } from 'react';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxSetupCheck, FlxSetupCloudCard, FlxSetupSettingsScreen, FlxSetupSourceAdd, FlxSetupSourceChange, FlxSetupTelemetrySave } from '@fluxwp/graphql/operations';
 import type { FlxSetupSettingsScreenQuery } from '@fluxwp/graphql/types';
-import { Loading, Modal, Screen } from '@fluxwp/ui';
+import { Check, Loading, Modal, Screen } from '@fluxwp/ui';
 import { errorText, NoticeBar, SetupProvider, useSetup, type Notice } from './shared';
 import { ConnectionForm } from './ConnectionForm';
 import { useHost } from '../host';
@@ -63,7 +64,7 @@ function Settings() {
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data || !s) {
     return (
-      <div className="flxk-app">
+      <div className="flxk-app flx-reui">
         <div className="flxk-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>
       </div>
     );
@@ -72,7 +73,7 @@ function Settings() {
   void scope;
 
   return (
-    <Screen className="flxk-app" width="md" icon={host.appIcon} title={t('Update settings')} subtitle={t('FluxWP themes and plugins are updated from your own update server instead of wordpress.org.')}>
+    <Screen className="flxk-app flx-reui" width="md" icon={host.appIcon} title={t('Update settings')} subtitle={t('FluxWP themes and plugins are updated from your own update server instead of wordpress.org.')}>
       <NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />
 
       <div className={'flxk-status is-' + c.state.toLowerCase()}>
@@ -85,9 +86,9 @@ function Settings() {
             {c.packageCount > 0 && ' · ' + t('%1$d packages, %2$d updates', c.packageCount, c.updateCount)}
           </small>
         </div>
-        <button type="button" className="flxk-btn" disabled={test.isPending} onClick={() => test.mutate({})}>
+        <Button variant="outline" type="button" className="flxk-btn" disabled={test.isPending} onClick={() => test.mutate({})}>
           {test.isPending ? t('Checking…') : t('Test connection')}
-        </button>
+        </Button>
       </div>
 
       <CloudCard cloud={q.data.flxSetupCloud} t={t} onNotice={setNotice} />
@@ -100,56 +101,56 @@ function Settings() {
           'Packages are collected from these sources as well as the main server. If a package is in more than one source, it updates from the source it was installed from; if it is not installed, the source higher in the list wins.',
         )}
       </p>
-      <div className="flxk-card flxk-table-wrap">
-        <table className="flxk-table">
-          <thead>
-            <tr>
-              <th>{t('Name')}</th>
-              <th>{t('Address')}</th>
-              <th>{t('Type')}</th>
-              <th>{t('Status')}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
+      <Card className="flxk-card flxk-table-wrap">
+        <Table className="flxk-table">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('Name')}</TableHead>
+              <TableHead>{t('Address')}</TableHead>
+              <TableHead>{t('Type')}</TableHead>
+              <TableHead>{t('Status')}</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {sources.map((x) => (
-              <tr key={x.id} className={x.enabled ? '' : 'is-off'}>
-                <td>
+              <TableRow key={x.id} className={x.enabled ? '' : 'is-off'}>
+                <TableCell>
                   <strong>{x.name}</strong>
                   <br />
                   <small className="flxk-muted">{x.main ? t('Main server') : x.type === 'SERVER' && x.hasKey ? t('Key saved') : ''}</small>
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   <code>{x.url}</code>
-                </td>
-                <td>{x.type === 'GITHUB' ? t('GitHub (public)') : t('Server')}</td>
-                <td>
+                </TableCell>
+                <TableCell>{x.type === 'GITHUB' ? t('GitHub (public)') : t('Server')}</TableCell>
+                <TableCell>
                   <span className={'flxk-src-st is-' + x.state.toLowerCase()}>{x.state === 'OFF' ? t('Off') : x.state === 'UNCHECKED' ? t('Not checked yet') : x.message}</span>
-                </td>
-                <td className="flxk-src-act">
+                </TableCell>
+                <TableCell className="flxk-src-act">
                   {x.main ? (
                     <small className="flxk-muted">{t('Set under Connection above')}</small>
                   ) : (
                     <>
                       {x.canMoveUp && (
-                        <button type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'UP', id: x.id } })}>
+                        <Button variant="ghost" size={null} type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'UP', id: x.id } })}>
                           {t('Move up')}
-                        </button>
+                        </Button>
                       )}
-                      <button type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'TOGGLE', id: x.id } })}>
+                      <Button variant="ghost" size={null} type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'TOGGLE', id: x.id } })}>
                         {x.enabled ? t('Turn off') : t('Turn on')}
-                      </button>
-                      <button type="button" className="flxk-linkbtn is-danger" onClick={() => setConfirm(x)}>
+                      </Button>
+                      <Button variant="ghost" size={null} type="button" className="flxk-linkbtn is-danger" onClick={() => setConfirm(x)}>
                         {t('Delete')}
-                      </button>
+                      </Button>
                     </>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </Card>
 
       <h3>{t('Add source')}</h3>
       <form
@@ -162,26 +163,26 @@ function Settings() {
         <div className="flxk-field">
           <label htmlFor="flxk-src-url">{t('Address')}</label>
           <div>
-            <input id="flxk-src-url" type="url" required value={add.url} placeholder="https://github.com/owner/repo" onChange={(e) => setAdd({ ...add, url: e.target.value })} />
+            <Input id="flxk-src-url" type="url" required value={add.url} placeholder="https://github.com/owner/repo" onChange={(e) => setAdd({ ...add, url: e.target.value })} />
             <p className="flxk-desc">{t('A public GitHub repository (with <slug>.zip on its releases) or a FluxWP update-server address. https only.')}</p>
           </div>
         </div>
         <div className="flxk-field">
           <label htmlFor="flxk-src-name">{t('Name')}</label>
-          <input id="flxk-src-name" type="text" value={add.name} placeholder={t('Taken from the address if empty')} onChange={(e) => setAdd({ ...add, name: e.target.value })} />
+          <Input id="flxk-src-name" type="text" value={add.name} placeholder={t('Taken from the address if empty')} onChange={(e) => setAdd({ ...add, name: e.target.value })} />
         </div>
         <div className="flxk-field">
           <label htmlFor="flxk-src-key">{t('Site key')}</label>
           <div>
-            <input id="flxk-src-key" type="password" autoComplete="off" value={add.key} placeholder={t('Optional')} onChange={(e) => setAdd({ ...add, key: e.target.value })} />
+            <Input id="flxk-src-key" type="password" autoComplete="off" value={add.key} placeholder={t('Optional')} onChange={(e) => setAdd({ ...add, key: e.target.value })} />
             <p className="flxk-desc">{t("Only for servers that require a key. The key is sent only to that server's address.")}</p>
           </div>
         </div>
         <p className="flxk-strip is-warn">{t('Code from this source runs on your site; only add sources you trust.')}</p>
         <div>
-          <button type="submit" className="flxk-btn" disabled={addSource.isPending || !add.url}>
+          <Button variant="outline" type="submit" className="flxk-btn" disabled={addSource.isPending || !add.url}>
             {t('Test and add')}
-          </button>
+          </Button>
         </div>
       </form>
 
@@ -193,10 +194,10 @@ function Settings() {
         <Modal title={t('Delete')} onClose={() => setConfirm(null)}>
           <p className="flxk-confirm">{t('Remove this source? Packages installed from it stay on the site; they just stop receiving updates.')}</p>
           <div className="flxk-modal-actions">
-            <button type="button" className="flxk-btn" onClick={() => setConfirm(null)}>
+            <Button variant="outline" type="button" className="flxk-btn" onClick={() => setConfirm(null)}>
               {t('Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
               className="flxk-btn is-danger"
               onClick={() => {
@@ -205,7 +206,7 @@ function Settings() {
               }}
             >
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -277,9 +278,9 @@ function CloudCard({ cloud: c, t, onNotice }: { cloud: Data['flxSetupCloud']; t:
     return (
       <div className="flxk-cloud-hidden">
         <span className="flxk-muted">{c.hideDays === 0 ? t('The FluxWP account card is hidden.') : t('The FluxWP account card is hidden for %d days after you close it.', c.hideDays)}</span>
-        <button type="button" className="flxk-linkbtn" disabled={card.isPending} onClick={() => card.mutate({ input: { hide: false } })}>
+        <Button variant="ghost" size={null} type="button" className="flxk-linkbtn" disabled={card.isPending} onClick={() => card.mutate({ input: { hide: false } })}>
           {t('Show now')}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -304,13 +305,13 @@ function CloudCard({ cloud: c, t, onNotice }: { cloud: Data['flxSetupCloud']; t:
           {!c.connected && (
             <label className="flxk-cloud__again">
               <span className="flxk-muted">{t('If hidden, show again')}</span>
-              <select value={c.hideDays} disabled={card.isPending} onChange={(e) => card.mutate({ input: { days: Number(e.target.value) } })}>
+              <SelectField value={c.hideDays} disabled={card.isPending} onValueChange={(value) => card.mutate({ input: { days: Number(value) } })}>
                 {CLOUD_CARD_DAYS.map((d) => (
-                  <option key={d} value={d}>
+                  <SelectOption key={d} value={d}>
                     {daysLabel(d)}
-                  </option>
+                  </SelectOption>
                 ))}
-              </select>
+              </SelectField>
             </label>
           )}
         </div>
@@ -324,18 +325,18 @@ function CloudCard({ cloud: c, t, onNotice }: { cloud: Data['flxSetupCloud']; t:
             <form key={a.action} method="post" action={c.postUrl}>
               <input type="hidden" name="action" value={a.action} />
               <input type="hidden" name="_wpnonce" value={a.nonce} />
-              <button type="submit" className={a.kind === 'primary' ? 'flxk-btn is-primary' : a.kind === 'danger' ? 'flxk-linkbtn is-danger' : 'flxk-btn'}>
+              <Button variant="default" type="submit" className={a.kind === 'primary' ? 'flxk-btn is-primary' : a.kind === 'danger' ? 'flxk-linkbtn is-danger' : 'flxk-btn'}>
                 {a.label}
-              </button>
+              </Button>
             </form>
           ))}
         </div>
         {!c.connected && (
-          <button type="button" className="flxk-cloud__close" aria-label={t('Hide')} title={t('Hide')} disabled={card.isPending} onClick={() => card.mutate({ input: { hide: true } })}>
+          <Button variant="ghost" size={null} type="button" className="flxk-cloud__close" aria-label={t('Hide')} title={t('Hide')} disabled={card.isPending} onClick={() => card.mutate({ input: { hide: true } })}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
-          </button>
+          </Button>
         )}
       </div>
     </>
@@ -389,7 +390,7 @@ function TelemetryCard({ telemetry: m, t, onNotice }: { telemetry: Data['flxSetu
               {t('Telemetry URL')}
             </label>
             <div>
-              <input id="flxk-tm-url" type="url" className="flxk-code" value={url} placeholder={m.defaultUrl} onChange={(e) => setUrl(e.target.value)} />
+              <Input id="flxk-tm-url" type="url" className="flxk-code" value={url} placeholder={m.defaultUrl} onChange={(e) => setUrl(e.target.value)} />
               <p className="flxk-desc">{t('Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only.')}</p>
             </div>
           </div>
@@ -397,21 +398,21 @@ function TelemetryCard({ telemetry: m, t, onNotice }: { telemetry: Data['flxSetu
             <div key={o.id} className="flxk-field">
               <span className="flxk-label">{o.title}</span>
               <div>
-                <label className="flxk-check-label">
-                  <input type="checkbox" checked={!!opts[o.id]} onChange={(e) => setOpts((x) => ({ ...x, [o.id]: e.target.checked }))} /> {o.label}
-                </label>
+                <Check checked={!!opts[o.id]} onChange={(on) => setOpts((x) => ({ ...x, [o.id]: on }))}>
+                  {o.label}
+                </Check>
                 <p className="flxk-desc">{o.text}</p>
               </div>
             </div>
           ))}
           <div className="flxk-btnrow">
-            <button type="submit" className="flxk-btn is-primary" disabled={save.isPending}>
+            <Button variant="default" type="submit" className="flxk-btn is-primary" disabled={save.isPending}>
               {t('Save')}
-            </button>
+            </Button>
             {m.enabled && (
-              <button type="button" className="flxk-btn" disabled={save.isPending} onClick={() => save.mutate({ input: { url, send: true, options } })}>
+              <Button variant="outline" type="button" className="flxk-btn" disabled={save.isPending} onClick={() => save.mutate({ input: { url, send: true, options } })}>
                 {t('Send now')}
-              </button>
+              </Button>
             )}
           </div>
         </form>

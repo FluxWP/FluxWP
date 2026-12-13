@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.91.2
+
+- Gelen kutusu ve sohbet listesi, süresi dolan doğrulama kodunu diğer açık panel istekleriyle birlikte yeniler.
+
 ## 1.91.1
 
 - Boş mesaj kutusundaki gereksiz kaydırma çubukları giderildi. Uzun mesajlar için alan genişliğe göre büyüyor ve 160 pikselden sonra dikey kaydırma açılıyor.

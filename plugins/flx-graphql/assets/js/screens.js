@@ -222,6 +222,54 @@
 		}));
 	}
 
+	// The screen bundles and navigator may all get the same stale nonce at once.
+	// Refresh once through WordPress, independent of any one screen's abort signal.
+	var refreshing = null;
+	var retryAfter = 0;
+	function renewNonce() {
+		if (refreshing) return refreshing;
+		if (Date.now() < retryAfter) return Promise.resolve(null);
+		var ajax = new URL(w.ajaxurl || 'admin-ajax.php', cfg.admin);
+		if (ajax.origin !== location.origin) return Promise.resolve(null);
+		ajax.searchParams.set('action', 'rest-nonce');
+		refreshing = w.fetch(ajax.href, {
+			credentials: 'same-origin', cache: 'no-store', redirect: 'error'
+		}).then(function (response) {
+			return response.ok ? response.text() : '';
+		}).then(function (value) {
+			var next = value.trim();
+			if (!/^[a-zA-Z0-9]{10}$/.test(next) || next === api.nonce) return null;
+			api.setNonce(next);
+			return next;
+		}).catch(function () { return null; }).then(function (next) {
+			refreshing = null;
+			if (!next) retryAfter = Date.now() + 30000;
+			return next;
+		});
+		return refreshing;
+	}
+
+	async function screenFetch(url, init) {
+		if (typeof url !== 'string' || !init || new URL(url, location.href).origin !== location.origin) {
+			return w.fetch(url, init);
+		}
+		var headers = new Headers(init.headers);
+		if (!headers.has('X-WP-Nonce')) return w.fetch(url, init);
+		if (refreshing) await refreshing;
+		var sent = api.nonce;
+		headers.set('X-WP-Nonce', sent);
+		// A tab opened by another account must be reloaded before it can resume.
+		if (cfg.user) headers.set('X-Flux-Screen-User', String(cfg.user));
+		var options = Object.assign({}, init, { headers: headers });
+		var response = await w.fetch(url, options);
+		if (response.status !== 403 || response.headers.get('X-Flux-Nonce-Invalid') !== '1' ||
+			(init.signal && init.signal.aborted)) return response;
+		var next = sent !== api.nonce ? api.nonce : await renewNonce();
+		if (!next || next === sent || (init.signal && init.signal.aborted)) return response;
+		headers.set('X-WP-Nonce', next);
+		return w.fetch(url, options);
+	}
+
 	/* ---------- data ---------- */
 	// A cached screen can paint immediately. React Query owns refresh on mount, including
 	// invalidation after a mutation. Never block a return visit on a second navigator fetch.
@@ -241,7 +289,7 @@
 		var url = new URL(cfg.graphql, location.href);
 		url.searchParams.set('_locale', 'user');
 		var generation = w.__flxGqlGeneration || 0;
-		var p = fetch(url.toString(), {
+		var p = screenFetch(url.toString(), {
 			method: 'POST',
 			credentials: 'same-origin',
 			headers: {
@@ -664,6 +712,7 @@
 
 	var api = {
 		nonce: cfg.nonce,
+		fetch: screenFetch,
 		bindSections: cfg.on ? function (el, router) {
 			sectionRouters.set(el, router);
 			if (current && current.el === el) {
