@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 133c91f1e22a71d69b73c3af3e80560f8891becf
+          ref: a3e7f24513bf0041ec6fba74e169f41eed3f08a6
           persist-credentials: false
           sparse-checkout: plugins/flx-setup/includes/updater
       - name: Check the public stable catalog and verify every plugin with the Panel verifier
@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           server=https://updater.fluxwp.com
-          packages=(flx-admin:1.23.0 flx-chat:1.91.2 flx-crm:0.16.0 flx-graphql:0.9.2 flx-setup:1.9.0)
+          packages=(flx-admin:1.23.1 flx-chat:1.91.2 flx-crm:0.16.1 flx-graphql:0.9.2 flx-setup:1.9.1)
           for attempt in 1 2 3 4 5; do
             count=0
             curl -fsS --max-time 40 --retry 1 -H 'Content-Type: application/json' -d '{"fresh":true}' "$server/v1/check" -o catalog.json
