@@ -33,7 +33,7 @@ export interface ClientOptions {
   /** Güncel kimlik; yoksa anonim istek. */
   getCredentials: () => Promise<Credentials | null>;
   /** 401'de bir kez çağrılır; yeni kimlik dönerse istek tekrarlanır. */
-  onUnauthorized?: (() => Promise<Credentials | null>) | undefined;
+  onUnauthorized?: ((rejected: Credentials | null) => Promise<Credentials | null>) | undefined;
   /** Sunucu Authorization başlığını düşürüyorsa X-FluxWP-Token kullanılır. */
   useHeaderFallback?: boolean | undefined;
   fetchImpl?: typeof fetch | undefined;
@@ -214,7 +214,7 @@ export function createClient(o: ClientOptions): ApiClient {
     let cred = opts.anonymous ? null : await o.getCredentials();
     let res = await send(url, opts, cred);
     if (res.status === 401 && !opts.anonymous && o.onUnauthorized) {
-      cred = await o.onUnauthorized();
+      cred = await o.onUnauthorized(cred);
       if (cred) res = await send(url, opts, cred);
     }
     const headers = responseHeaders(res);

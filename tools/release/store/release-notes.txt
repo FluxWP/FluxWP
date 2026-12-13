@@ -1,1 +1,1 @@
-FluxWP mobile preview: connect your WordPress sites, switch accounts, manage content and media, and use FluxWP module screens. Includes an offline demo account for testing.
+FluxWP 1.0.6 improves browser sign-in and session renewal on unstable connections. In Accounts, use Edit in the top right to manage storage or remove a site. Expired accounts show a direct sign-in action.
