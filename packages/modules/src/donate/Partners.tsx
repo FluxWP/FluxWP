@@ -20,8 +20,8 @@ import {
   FlxDonationPartnerSave,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonatePartnerQuery, FlxDonatePartnersQuery } from '@fluxwp/graphql/types';
-import { Avatar, Check, DatePicker, ListBar, Loading, Modal, Screen, Select, Tabs, type ScreenBack, type SelectOption } from '@fluxwp/ui';
-import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
+import { Avatar, Check, DatePicker, ListBar, Loading, Modal, Screen, Select, Tabs, type ScreenBack, type SelectOption as SearchOption } from '@fluxwp/ui';
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { Phone, phoneOf } from './Add';
 import { donationBadgeVariant, Ico, useBackButton, useDonate } from './shared';
@@ -263,14 +263,14 @@ function Settlement({ value, onChange }: { value: Settle; onChange: (s: Settle) 
           {t('To')} <DatePicker value={to} onChange={setTo} aria-label={t('To')} />
         </Label>
         <Label>
-          <NativeSelect value={pid} onChange={(e) => setPid(e.target.value)} aria-label={t('Partner')}>
-            <NativeSelectOption value="">{t('All partners')}</NativeSelectOption>
+          <SelectField value={pid} onValueChange={setPid} aria-label={t('Partner')}>
+            <SelectOption value="">{t('All partners')}</SelectOption>
             {s.partners.map((p) => (
-              <NativeSelectOption key={p.value} value={p.value}>
+              <SelectOption key={p.value} value={p.value}>
                 {p.label}
-              </NativeSelectOption>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
         </Label>
         <div className="flxdn-filters__end">
           <Button type="submit">
@@ -443,7 +443,7 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
   const agrSource = agr.side === 'SOURCE';
   const agrFixed = !agrSource || agr.rule !== 'NONE';
   const agrDiff = agrSource && agr.rule === 'COST';
-  const staffChoices: SelectOption[] = [{ value: '0', label: t('Nobody') }, ...p.staff];
+  const staffChoices: SearchOption[] = [{ value: '0', label: t('Nobody') }, ...p.staff];
   const [ask, setAsk] = useState<{ kind: 'price' | 'payment'; id: number } | null>(null);
 
   const fail = (e: Error) => told({ kind: 'error', text: e.message || t('The action could not be completed.') });
@@ -515,13 +515,13 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
   };
   const toggleType = (tid: number, on: boolean) => set('typeIds', on ? [...v.typeIds, tid] : v.typeIds.filter((x) => x !== tid));
   const curSelect = (id: string, value: string, onChange: (c: string) => void) => (
-    <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+    <SelectField id={id} value={value} onValueChange={onChange}>
       {(p.currencies.includes(value) ? p.currencies : [...p.currencies, value]).map((c) => (
-        <NativeSelectOption key={c} value={c}>
+        <SelectOption key={c} value={c}>
           {c}
-        </NativeSelectOption>
+        </SelectOption>
       ))}
-    </NativeSelect>
+    </SelectField>
   );
   const busyDel = priceDelete.isPending || payDelete.isPending;
   const typeChoices = groupTypeOptions(p.types, p.typeOptions, t('All options'));
@@ -725,10 +725,10 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
                 <div className="flxdn-fields-2">
                   <div className="flxdn-field">
                     <Label htmlFor="flxdn-pay-dir">{t('Direction')}</Label>
-                    <NativeSelect id="flxdn-pay-dir" value={pay.received ? 'in' : 'out'} onChange={(e) => setPay({ ...pay, received: e.target.value === 'in' })}>
-                      <NativeSelectOption value="out">{t('We paid')}</NativeSelectOption>
-                      <NativeSelectOption value="in">{t('We received')}</NativeSelectOption>
-                    </NativeSelect>
+                    <SelectField id="flxdn-pay-dir" value={pay.received ? 'in' : 'out'} onValueChange={(next) => setPay({ ...pay, received: next === 'in' })}>
+                      <SelectOption value="out">{t('We paid')}</SelectOption>
+                      <SelectOption value="in">{t('We received')}</SelectOption>
+                    </SelectField>
                   </div>
                   <div className="flxdn-field">
                     <Label htmlFor="flxdn-pay-date">{t('Date')}</Label>
@@ -841,10 +841,10 @@ function Editor({ p, back, notice, drawer, onSettle, asOrg }: { p: P; back?: Scr
               {p.isSource && p.isService ? (
                 <div className="flxdn-field">
                   <Label htmlFor="flxdn-agr-side">{t('Agreement')}</Label>
-                  <NativeSelect id="flxdn-agr-side" value={agr.side} onChange={(e) => setAgr({ ...agr, side: e.target.value })}>
-                    <NativeSelectOption value="SERVICE">{t('What the work costs us (%s)', p.partnerLabel)}</NativeSelectOption>
-                    <NativeSelectOption value="SOURCE">{t('What the organization owes us')}</NativeSelectOption>
-                  </NativeSelect>
+                  <SelectField id="flxdn-agr-side" value={agr.side} onValueChange={(next) => setAgr({ ...agr, side: next })}>
+                    <SelectOption value="SERVICE">{t('What the work costs us (%s)', p.partnerLabel)}</SelectOption>
+                    <SelectOption value="SOURCE">{t('What the organization owes us')}</SelectOption>
+                  </SelectField>
                 </div>
               ) : null}
               {agrSource ? (
@@ -1006,7 +1006,7 @@ function PartnerDrawer({ id, notice, onOpen, onClose, onSettle, asOrg }: { id: n
 }
 
 /** "type|option" choices under their donation type ("Küçükbaş Kurban" → Tüm seçenekler, Adak, Şifa …) for the shared Select. */
-export function groupTypeOptions(types: { value: string; label: string }[], opts: { value: string; label: string }[], allLabel: string): SelectOption[] {
+export function groupTypeOptions(types: { value: string; label: string }[], opts: { value: string; label: string }[], allLabel: string): SearchOption[] {
   const titles = new Map(types.map((x) => [x.value, x.label]));
   return opts.map((o) => {
     const [tid = '0', key = ''] = o.value.split('|');

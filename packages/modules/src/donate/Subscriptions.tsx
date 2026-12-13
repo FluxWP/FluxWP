@@ -7,7 +7,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateDashboard, FlxDonateDonor, FlxDonateSubscriptions, FlxSubscriptionCancel } from '@fluxwp/graphql/operations';
 import type { FlxDonateSubscriptionsQuery, FlxSubscriptionListFilter } from '@fluxwp/graphql/types';
 import { ListBar, Loading, Modal, Screen, listPerPage } from '@fluxwp/ui';
-import { Badge, Button, Card, Input, Label, NativeSelect, NativeSelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Badge, Button, Card, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { donationBadgeVariant, cursorAt, Go, Ico, Pager, useDonate } from './shared';
 
@@ -85,19 +85,19 @@ export function Subscriptions({ query, notice }: { query: string; notice: ReactN
         primary={
           <Label>
             <span>{t('Status')}</span>
-            <NativeSelect
+            <SelectField
               value={applied.status}
-              onChange={(e) => {
+              onValueChange={(next) => {
                 setOffset(0);
-                setApplied({ s: search.trim(), status: e.target.value });
+                setApplied({ s: search.trim(), status: next });
               }}
             >
               {seg.map((o) => (
-                <NativeSelectOption key={o.key} value={o.key}>
+                <SelectOption key={o.key} value={o.key}>
                   {o.label}
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Label>
         }
       />

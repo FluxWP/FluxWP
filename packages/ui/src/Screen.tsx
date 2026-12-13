@@ -2,6 +2,8 @@
 // Modül kendi başlık/sekme CSS'ini yazmaz; içerik `className` ile modülün kök sınıfını taşır (eski CSS'i çalışır).
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { Button } from './reui/button';
+import { SectionTabs, type SectionNavigation } from './SectionTabs';
 
 export interface TabItem<T extends string = string> {
   id: T;
@@ -32,10 +34,10 @@ export function Tabs<T extends string = string>({ items, current, onChange, labe
       {items
         .filter((x) => !x.hidden)
         .map((x) => (
-          <button key={x.id} type="button" className={'flx-tab' + (x.id === current ? ' is-active' : '')} aria-current={x.id === current ? 'page' : undefined} onClick={() => onChange(x.id)}>
+          <Button key={x.id} type="button" variant="ghost" size={null} className={'flx-tab' + (x.id === current ? ' is-active' : '')} aria-current={x.id === current ? 'page' : undefined} onClick={() => onChange(x.id)}>
             {x.label}
             {x.badge ? <span className="flx-tab__badge">{x.badge}</span> : null}
-          </button>
+          </Button>
         ))}
       {end ? <div className="flx-tabs__end">{end}</div> : null}
     </nav>
@@ -57,13 +59,15 @@ export function BackButton({ back }: { back: ScreenBack }) {
   };
   const icon = <ArrowLeft size={20} aria-hidden="true" />;
   return back.href !== undefined ? (
-    <a className="flx-page__backbtn" href={back.href} aria-label={back.label} title={back.label} onClick={click}>
-      {icon}
-    </a>
+    <Button asChild variant="outline" size="icon-lg" className="flx-page__backbtn">
+      <a href={back.href} aria-label={back.label} title={back.label} onClick={click}>
+        {icon}
+      </a>
+    </Button>
   ) : (
-    <button type="button" className="flx-page__backbtn" aria-label={back.label} title={back.label} onClick={() => back.onClick?.()}>
+    <Button type="button" variant="outline" size="icon-lg" className="flx-page__backbtn" aria-label={back.label} title={back.label} onClick={() => back.onClick?.()}>
       {icon}
-    </button>
+    </Button>
   );
 }
 
@@ -81,8 +85,10 @@ export interface ScreenProps<T extends string = string> {
   backButton?: ScreenBack;
   /** Başlığın sağındaki düğmeler. */
   actions?: ReactNode;
-  /** Başlık ile sekmeler arasındaki bildirim alanı. */
+  /** Bölümlü ekranlarda sekmelerin altında, diğerlerinde başlığın altında gösterilir. */
   notice?: ReactNode;
+  /** Opt in for panels that switch content locally. Link and filter navigation stays separate. */
+  sections?: SectionNavigation<T>;
   tabs?: TabItem<T>[];
   /** Right end of the tab row (e.g. "+ New"), instead of `actions` when the screen has tabs. */
   tabsEnd?: ReactNode;
@@ -114,21 +120,36 @@ export function Screen<T extends string = string>(p: ScreenProps<T>) {
   const subtitle = p.subtitle ?? def.subtitle;
   const title = screenTitle(p.title, def.title);
   const icon = typeof p.icon === 'string' ? <img className="flx-page__icon" src={p.icon} alt="" width={40} height={40} /> : p.icon;
+  const actions = p.actions ? <div className="flx-page__actions">{p.actions}</div> : null;
+  const heading = (
+    <header className="flx-page__head">
+      {p.backButton ? <BackButton back={p.backButton} /> : icon}
+      <div className="flx-page__title">
+        <h1>{title}</h1>
+        {!p.sections && subtitle ? <p>{subtitle}</p> : null}
+      </div>
+      {!p.sections && actions}
+    </header>
+  );
   return (
     <div className={'flx-page flx-page--' + (p.width || 'md') + (p.className ? ' ' + p.className : '')}>
       {p.back ? <div className="flx-page__back">{p.back}</div> : null}
-      <header className="flx-page__head">
-        {p.backButton ? <BackButton back={p.backButton} /> : icon}
-        <div className="flx-page__title">
-          <h1>{title}</h1>
-          {subtitle ? <p>{subtitle}</p> : null}
-        </div>
-        {p.actions ? <div className="flx-page__actions">{p.actions}</div> : null}
-      </header>
-      {p.notice}
-      {p.tabs && p.onTab ? <Tabs items={p.tabs} current={p.tab} onChange={p.onTab} label={typeof title === 'string' ? title : undefined} end={p.tabsEnd} /> : null}
-      {p.toolbar}
-      <div className="flx-page__body">{p.children}</div>
+      {p.sections ? (
+        <SectionTabs {...p.sections} heading={heading} actions={actions}>
+          {subtitle ? <p className="flx-page__intro">{subtitle}</p> : null}
+          {p.notice}
+          {p.toolbar}
+          <div className="flx-page__body">{p.children}</div>
+        </SectionTabs>
+      ) : (
+        <>
+          {heading}
+          {p.notice}
+          {p.tabs && p.onTab ? <Tabs items={p.tabs} current={p.tab} onChange={p.onTab} label={typeof title === 'string' ? title : undefined} end={p.tabsEnd} /> : null}
+          {p.toolbar}
+          <div className="flx-page__body">{p.children}</div>
+        </>
+      )}
     </div>
   );
 }

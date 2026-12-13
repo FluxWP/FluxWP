@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.36.0
+
+- Bağlantılar, şablonlar, kayıtlar, ayarlar ve sistem ekranlarında ReUI bileşenleri kullanılıyor.
+- WhatsApp bağlantısı, sağlayıcı ayarları, test gönderimi ve gönderim kaydı ayrıntıları ortak iletişim kutularında açılıyor.
+
 ## 1.35.3
 
 - Menüden açılan sekmenin verisi ve kullanıcı yetkileri birlikte hazırlanır. Kayıtlar ekranı varsayılan 20 kaydı ikinci bir sorgu yapmadan gösterir.

@@ -1,4 +1,5 @@
 // Blocks other packages add to the person card (FlxContact.sections).
+import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import type { ReactNode } from 'react';
 import type { FlxCrmPersonSectionFragment, FlxPersonBlockKind, FlxPersonPlacement } from '@fluxwp/graphql/types';
 import { Card } from './ui';
@@ -17,9 +18,9 @@ export function PersonSections({ sections, placement }: { sections: ReadonlyArra
             b.items
               .filter((it) => it.url)
               .map((it, i) => (
-                <a key={s.id + bi + i} className={'button' + (it.primary ? ' button-primary' : '')} href={it.url}>
+                <Button asChild variant={it.primary ? 'default' : 'outline'} key={s.id + bi + i}><a href={it.url}>
                   {it.label || it.value}
-                </a>
+                </a></Button>
               )),
           ),
         )}
@@ -67,26 +68,26 @@ function BlockView({ block }: { block: Block }) {
   }
   if (kind === 'TABLE') {
     return (
-      <table className="widefat striped flxcrm-table">
+      <Table className="widefat striped flxcrm-table">
         {block.columns.length > 0 && (
-          <thead>
-            <tr>
+          <TableHeader>
+            <TableRow>
               {block.columns.map((c) => (
-                <th key={c}>{c}</th>
+                <TableHead key={c}>{c}</TableHead>
               ))}
-            </tr>
-          </thead>
+            </TableRow>
+          </TableHeader>
         )}
-        <tbody>
+        <TableBody>
           {block.rows.map((r, i) => (
-            <tr key={i}>
+            <TableRow key={i}>
               {r.cells.map((c, j) => (
-                <td key={j}>{j === 0 && r.url ? <a href={r.url}>{c}</a> : c}</td>
+                <TableCell key={j}>{j === 0 && r.url ? <a href={r.url}>{c}</a> : c}</TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     );
   }
   const items: ReactNode = (
@@ -105,9 +106,9 @@ function BlockView({ block }: { block: Block }) {
       <p className="flxcrm-actions">
         {block.items.map((it, i) =>
           it.url ? (
-            <a key={i} className={'button' + (it.primary ? ' button-primary' : '')} href={it.url}>
+            <Button asChild variant={it.primary ? 'default' : 'outline'} key={i}><a href={it.url}>
               {it.label || it.value}
-            </a>
+            </a></Button>
           ) : (
             <span key={i}>{it.label}</span>
           ),

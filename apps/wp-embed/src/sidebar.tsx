@@ -31,6 +31,7 @@ interface SidebarHost {
   toggleFold(): void;
   drawerOpen(): boolean;
   paintDrawer(open: boolean): void;
+  afterClose?: (() => void) | null;
   controls: null | { toggleSidebar(): void; setOpenMobile(open: boolean): void; refresh(): void };
 }
 
@@ -65,7 +66,7 @@ function useIsMobile() {
 }
 
 // Controlled desktop variant. WordPress persists the fold setting per user and
-// Flux Admin already handles its separate app rail, view transition and resize.
+// Flux Admin already handles its separate app rail and resize.
 function SidebarProvider({ host, children }: { host: SidebarHost; children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(host.drawerOpen);
@@ -147,11 +148,25 @@ function SidebarMenu({ menu }: { menu: HTMLElement }) {
   return <div ref={slot} data-sidebar="sidebar" data-slot="sidebar-inner" />;
 }
 
-type SidebarProps = { menu: HTMLElement; portal: HTMLElement; heading: HTMLElement; label: string; close: string };
+type SidebarProps = { host: SidebarHost; menu: HTMLElement; portal: HTMLElement; heading: HTMLElement; label: string; close: string };
 
-function Sidebar({ menu, portal, heading, label, close }: SidebarProps) {
+function Sidebar({ host, menu, portal, heading, label, close }: SidebarProps) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
   const returnFocus = React.useRef<HTMLElement | null>(null);
+
+  // Hydrate the menu in place. Moving it on desktop can reset focus and flicker
+  // when the sidebar chunk arrives after the rest of WordPress.
+  React.useLayoutEffect(() => {
+    if (isMobile) return;
+    menu.dataset.sidebar = 'sidebar';
+    menu.dataset.state = state;
+    menu.dataset.collapsible = state === 'collapsed' ? 'icon' : '';
+    return () => {
+      delete menu.dataset.sidebar;
+      delete menu.dataset.state;
+      delete menu.dataset.collapsible;
+    };
+  }, [isMobile, menu, state]);
 
   if (isMobile) {
     return (
@@ -160,6 +175,7 @@ function Sidebar({ menu, portal, heading, label, close }: SidebarProps) {
           className="flxa-sidebar-sheet" showCloseButton={false} aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            host.afterClose = null;
             const focus = document.activeElement;
             returnFocus.current = focus instanceof HTMLElement && focus !== document.body ? focus : document.querySelector('[data-flxa-drawer], #wp-admin-bar-menu-toggle .ab-item');
             heading.querySelector<HTMLElement>('.flxa-sidebar-close')?.focus({ preventScroll: true });
@@ -167,7 +183,10 @@ function Sidebar({ menu, portal, heading, label, close }: SidebarProps) {
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             const palette = document.querySelector<HTMLElement>('.flxa-pal:not([hidden]) input');
+            const afterClose = host.afterClose;
+            host.afterClose = null;
             if (palette) palette.focus();
+            else if (afterClose) afterClose();
             else if (document.activeElement === document.body) returnFocus.current?.focus({ preventScroll: true });
           }}
           onEscapeKeyDown={(event) => {
@@ -183,14 +202,7 @@ function Sidebar({ menu, portal, heading, label, close }: SidebarProps) {
     );
   }
 
-  return (
-    <div data-state={state} data-collapsible={state === 'collapsed' ? 'icon' : ''}
-      data-variant="sidebar" data-side="left" data-slot="sidebar">
-      <div data-slot="sidebar-container" data-side="left">
-        <SidebarMenu menu={menu} />
-      </div>
-    </div>
-  );
+  return null;
 }
 
 /** A page-level root survives every screen swap, including swaps between plugin bundles. */
@@ -210,7 +222,7 @@ export function mountAdminSidebar() {
   document.body.appendChild(portal);
   createRoot(root).render(
     <SidebarProvider host={host}>
-      <Sidebar menu={menu} portal={portal} heading={heading} label={label} close={admin.i18n.close} />
+      <Sidebar host={host} menu={menu} portal={portal} heading={heading} label={label} close={admin.i18n.close} />
     </SidebarProvider>,
   );
 }

@@ -9,9 +9,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxMailConnectionDefault, FlxMailConnectionDelete, FlxMailConnectionSave, FlxMailConnections } from '@fluxwp/graphql/operations';
 import type { FlxMailConnectionsQuery } from '@fluxwp/graphql/types';
-import { Check, Loading, Select, confirmDialog } from '@fluxwp/ui';
+import { Check, Loading, Select } from '@fluxwp/ui';
+import { Alert, AlertDescription, Badge, Button, Card, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { errorText, payloadError, useMail } from './common';
+import { errorText, MailDialog, payloadError, useMail } from './common';
 import type { Translate } from './i18n';
 
 type Data = FlxMailConnectionsQuery['flxMailConnections'];
@@ -130,41 +131,6 @@ function useRest() {
   );
 }
 
-/** Classic flxi-dialog (native <dialog>, modal), wide as the classic ones; Esc, ✕ and the backdrop close it. */
-function Dlg({ title, className = '', onClose, children, t }: { title: string; className?: string; onClose: () => void; children: ReactNode; t: Translate }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) {
-      if (typeof d.showModal === 'function') d.showModal();
-      else d.setAttribute('open', '');
-    }
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className={'flxi-dialog flxi-wa-dialog ' + className}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onMouseDown={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
-    >
-      <div className="flxi-dialog__head">
-        <h2>{title}</h2>
-        <button type="button" className="button-link flxi-dialog__x" aria-label={t('Close')} onClick={onClose}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
-      {children}
-    </dialog>
-  );
-}
-
 export function ConnectionsPage({ qs }: { qs: string }) {
   const { t, go } = useMail();
   const rest = useRest();
@@ -275,8 +241,8 @@ export function ConnectionsPage({ qs }: { qs: string }) {
         <TestDialog conn={open.conn} label={data.types.find((x) => x.type === open.conn.type)?.label ?? open.conn.type} data={data} state={liveOf(open.conn.databaseId, open.conn).state} onClose={close} />
       ) : null}
       {open?.kind === 'prov' ? <ProviderDialog conn={open.conn} onClose={close} /> : null}
-      {open?.kind === 'server' ? <ServerDialog conn={open.conn} onClose={close} /> : null}
-      {open?.kind === 'wac' ? <WacDialog id={open.id} name={open.name || (data.items.find((x) => x.databaseId === open.id)?.name ?? '')} onClose={close} onState={(s) => setState(open.id, s)} /> : null}
+      {open?.kind === 'server' ? <ServerDialog key={open.conn.databaseId} conn={open.conn} onClose={close} /> : null}
+      {open?.kind === 'wac' ? <WacDialog key={open.id} id={open.id} name={open.name || (data.items.find((x) => x.databaseId === open.id)?.name ?? '')} onClose={close} onState={(s) => setState(open.id, s)} /> : null}
       {open?.kind === 'del' ? (
         <DeleteDialog
           conn={open.conn}
@@ -322,27 +288,27 @@ function List({
   return (
     <>
       {flash.text ? (
-        <div className={'notice is-dismissible flxi-notice ' + (flash.kind === 'err' ? 'notice-error' : 'notice-success')}>
-          <p>{flash.text}</p>
-          <button type="button" className="notice-dismiss" onClick={() => setFlash(NO_STATUS)}>
-            <span className="screen-reader-text">{t('Close')}</span>
-          </button>
-        </div>
+        <Alert className="flxi-notice" variant={flash.kind === 'err' ? 'destructive' : 'success'}>
+          <AlertDescription>{flash.text}</AlertDescription>
+          <Button variant="ghost" size="icon-sm" type="button" className="flxi-dismiss" aria-label={t('Close')} onClick={() => setFlash(NO_STATUS)}>
+            <span aria-hidden="true">×</span>
+          </Button>
+        </Alert>
       ) : null}
       <div className="flxi-conn-top">
         <p className="flxi-muted">{t('Each row is one line. Press "Connect" to link a WhatsApp number or see its status.')}</p>
-        <button type="button" className="button button-primary" onClick={() => nav({ edit: 'new' })}>
+        <Button type="button" onClick={() => nav({ edit: 'new' })}>
           + {t('Add connection')}
-        </button>
+        </Button>
       </div>
       {!data.items.length ? (
-        <section className="flxi-card flxi-empty">
-          <h2 className="flxi-card__title">{t('No connections yet')}</h2>
+        <Card className="flxi-card flxi-empty">
+          <CardTitle role="heading" aria-level={2} className="flxi-card__title">{t('No connections yet')}</CardTitle>
           <p className="flxi-muted">{t('Add a WhatsApp server or an SMS account to start sending.')}</p>
-          <button type="button" className="button button-primary button-large" onClick={() => nav({ edit: 'new' })}>
+          <Button size="lg" type="button" onClick={() => nav({ edit: 'new' })}>
             + {t('Add connection')}
-          </button>
-        </section>
+          </Button>
+        </Card>
       ) : null}
       {channels.map(([ch, chLabel]) => {
         const list = data.items.filter((c) => c.channel === ch);
@@ -354,12 +320,12 @@ function List({
           groups.set(key, [...(groups.get(key) ?? []), c]);
         });
         return (
-          <section key={ch} className="flxi-card flxi-conns">
-            <div className="flxi-card__head">
-              <h2 className="flxi-card__title">
-                {chLabel} <span className="flxi-count">{list.length}</span>
-              </h2>
-            </div>
+          <Card key={ch} className="flxi-card flxi-conns">
+            <CardHeader className="flxi-card__head">
+              <CardTitle role="heading" aria-level={2} className="flxi-card__title">
+                {chLabel} <Badge radius="full" variant="secondary">{list.length}</Badge>
+              </CardTitle>
+            </CardHeader>
             {[...groups.entries()].map(([key, rows]) => {
               const first = rows[0]!;
               const evo = isEvo(first.type);
@@ -378,16 +344,16 @@ function List({
                       <strong>{first.host || types[first.type]?.label || first.type}</strong> <span className="flxi-muted">{types[first.type]?.name ?? first.type}</span>
                     </div>
                     {evo ? (
-                      <button type="button" className="button-link" onClick={() => nav({ edit: 'new', type: first.type, copy: String(first.databaseId) })}>
+                      <Button variant="link" size="sm" type="button" onClick={() => nav({ edit: 'new', type: first.type, copy: String(first.databaseId) })}>
                         + {t('Add account on this server')}
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                   {ul}
                 </div>
               );
             })}
-          </section>
+          </Card>
         );
       })}
       {data.certificates ? <p className="flxi-muted">{t('Flux Certificates sends WhatsApp and SMS through the active connections here; certificate emails use the corporate template.')}</p> : null}
@@ -443,9 +409,10 @@ function Row({
     setMenu(false);
     fn();
   };
-  const waAct = async (path: 'restart' | 'logout', confirmText?: string) => {
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const waAct = async (path: 'restart' | 'logout') => {
     setMenu(false);
-    if (confirmText && !(await confirmDialog(confirmText, true))) return;
+    setConfirmLogout(false);
     setSt({ text: t('Please wait…'), kind: '' });
     try {
       const s = await rest<WaState>('wa/' + c.databaseId + '/' + path, {});
@@ -460,17 +427,17 @@ function Row({
   return (
     <li className={'flxi-row flxi-row--conn' + (c.active ? '' : ' is-off')}>
       <div className="flxi-row__main">
-        <strong className="flxi-row__title">{c.name}</strong> {c.isDefault ? <span className="flxi-badge flxi-badge--green">{t('Default')}</span> : null}
-        {!c.active ? <span className="flxi-badge flxi-badge--off">{t('Disabled')}</span> : null}
+        <strong className="flxi-row__title">{c.name}</strong> {c.isDefault ? <Badge radius="full" variant="success-light">{t('Default')}</Badge> : null}
+        {!c.active ? <Badge radius="full" variant="outline">{t('Disabled')}</Badge> : null}
         {evo || cloud ? (
-          <span className="flxi-wa-state" data-state={state.state} title={state.error || state.name || ''}>
+          <Badge radius="full" variant={state.state === 'open' ? 'success-light' : state.state === 'connecting' ? 'warning-light' : ['error', 'missing'].includes(state.state) ? 'destructive-light' : 'secondary'} data-state={state.state} title={state.error || state.name || ''}>
             {live ? stateLabel(t, live) : c.stateLabel}
-          </span>
+          </Badge>
         ) : null}
         {cloud && c.appSecretMissing ? (
           <>
             {' '}
-            <span className="flxi-badge flxi-badge--amber">{t('App Secret missing · webhook off')}</span>
+            <Badge radius="full" variant="warning-light">{t('App Secret missing · webhook off')}</Badge>
           </>
         ) : null}
         <div className="flxi-row__desc">
@@ -491,55 +458,55 @@ function Row({
       </div>
       <div className="flxi-row__actions flxi-conn-test">
         {cloud ? (
-          <button type="button" className="button button-primary" onClick={() => setOpen({ kind: 'wac', id: c.databaseId, name: c.name })}>
+          <Button type="button" onClick={() => setOpen({ kind: 'wac', id: c.databaseId, name: c.name })}>
             {t('Setup')}
-          </button>
+          </Button>
         ) : null}
         {evo && !isOpen ? (
-          <button type="button" className="button button-primary flxi-wa-connect-main" onClick={() => openWa(false)}>
+          <Button type="button" className="flxi-wa-connect-main" onClick={() => openWa(false)}>
             {t('Connect')}
-          </button>
+          </Button>
         ) : null}
-        <button type="button" className={'button' + ((evo && isOpen) || !evo ? ' button-primary' : '') + ' flxi-test-open'} onClick={() => setOpen({ kind: 'test', conn: c })}>
+        <Button variant={(evo && isOpen) || !evo ? 'default' : 'outline'} type="button" className="flxi-test-open" onClick={() => setOpen({ kind: 'test', conn: c })}>
           {t('Test')}
-        </button>
+        </Button>
         <div className="flxi-more" ref={menuRef}>
-          <button type="button" className="button" aria-label={t('More actions')} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+          <Button variant="outline" size="icon" type="button" aria-label={t('More actions')} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             ⋯
-          </button>
+          </Button>
           {menu ? (
             <div className="flxi-more__menu" role="menu">
-              <button type="button" role="menuitem" onClick={pick(() => nav({ edit: String(c.databaseId) }))}>
+              <Button variant="ghost" size="sm" type="button" role="menuitem" onClick={pick(() => nav({ edit: String(c.databaseId) }))}>
                 {t('Edit')}
-              </button>
+              </Button>
               {evo ? (
                 <>
-                  <button type="button" role="menuitem" onClick={pick(() => openWa(false))}>
+                  <Button variant="ghost" size="sm" type="button" role="menuitem" onClick={pick(() => openWa(false))}>
                     {t('Status / reconnect (QR)')}
-                  </button>
-                  <button type="button" role="menuitem" onClick={pick(() => openWa(true))}>
+                  </Button>
+                  <Button variant="ghost" size="sm" type="button" role="menuitem" onClick={pick(() => openWa(true))}>
                     {t('Change account (server list / new)')}
-                  </button>
+                  </Button>
                   {!c.noInstance ? (
-                    <button type="button" role="menuitem" onClick={pick(() => setOpen({ kind: 'prov', conn: c }))}>
+                    <Button variant="ghost" size="sm" type="button" role="menuitem" onClick={pick(() => setOpen({ kind: 'prov', conn: c }))}>
                       {t('Provider settings')}
-                    </button>
+                    </Button>
                   ) : null}
-                  <button type="button" role="menuitem" onClick={() => void waAct('restart')}>
+                  <Button variant="ghost" size="sm" type="button" role="menuitem" onClick={() => void waAct('restart')}>
                     {t('Restart')}
-                  </button>
-                  <button type="button" role="menuitem" onClick={() => void waAct('logout', t("Log the number out? Messages won't arrive; reconnecting needs a QR scan."))}>
+                  </Button>
+                  <Button variant="ghost" size="sm" type="button" role="menuitem" onClick={pick(() => setConfirmLogout(true))}>
                     {t('Log the number out')}
-                  </button>
+                  </Button>
                   {c.type === 'flxwpapi' ? (
-                    <button type="button" role="menuitem" onClick={pick(() => setOpen({ kind: 'server', conn: c }))}>
+                    <Button variant="ghost" size="sm" type="button" role="menuitem" onClick={pick(() => setOpen({ kind: 'server', conn: c }))}>
                       {t('Server settings')}
-                    </button>
+                    </Button>
                   ) : null}
                 </>
               ) : null}
               {!c.isDefault ? (
-                <button
+                <Button variant="ghost" size="sm"
                   type="button"
                   role="menuitem"
                   onClick={pick(async () => {
@@ -554,17 +521,26 @@ function Row({
                   })}
                 >
                   {t('Make default')}
-                </button>
+                </Button>
               ) : null}
               <hr />
-              <button type="button" role="menuitem" className="flxi-danger" onClick={pick(() => setOpen({ kind: 'del', conn: c }))}>
+              <Button variant="ghost" size="sm" type="button" role="menuitem" className="flxi-danger" onClick={pick(() => setOpen({ kind: 'del', conn: c }))}>
                 {t('Delete…')}
-              </button>
+              </Button>
             </div>
           ) : null}
         </div>
         <StatusText s={st} />
       </div>
+      {confirmLogout ? (
+        <MailDialog className="flxi-confirm-dialog" title={t('Log the number out')} onClose={() => setConfirmLogout(false)}>
+          <p>{t("Log the number out? Messages won't arrive; reconnecting needs a QR scan.")}</p>
+          <div className="flxi-actions">
+            <Button type="button" variant="outline" onClick={() => setConfirmLogout(false)}>{t('Cancel')}</Button>
+            <Button type="button" variant="destructive" onClick={() => void waAct('logout')}>{t('Log the number out')}</Button>
+          </div>
+        </MailDialog>
+      ) : null}
     </li>
   );
 }
@@ -587,9 +563,9 @@ function BackLink({ nav }: { nav: (q?: Record<string, string>) => void }) {
   const { t } = useMail();
   return (
     <p className="flxi-back">
-      <button type="button" className="button" onClick={() => nav()}>
+      <Button variant="outline" type="button" onClick={() => nav()}>
         ← {t('Connections')}
-      </button>
+      </Button>
     </p>
   );
 }
@@ -613,40 +589,40 @@ function TypePicker({ data, onPick, onCancel }: { data: Data; onPick: (type: str
         />
         {channels.map(([ch, chLabel]) => (
           <div key={ch}>
-            <h2 className="flxi-card__title flxi-pick-h">{chLabel}</h2>
+            <CardTitle role="heading" aria-level={2} className="flxi-card__title flxi-pick-h">{chLabel}</CardTitle>
             <div className="flxi-pick">
               {data.types
                 .filter((x) => x.channel === ch)
                 .map((x) => (
-                  <a
-                    key={x.type}
-                    className="flxi-pick__card"
-                    href={'#/connections?edit=new&type=' + encodeURIComponent(x.type)}
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey) return;
-                      e.preventDefault();
-                      onPick(x.type);
-                    }}
-                  >
-                    <span className={'flxi-pick__ic flxi-pick__ic--' + ch}>{ch === 'sms' ? SMS_ICON : WA_ICON}</span>
-                    <span className="flxi-pick__txt">
-                      <strong>{x.name}</strong>
-                      <small>{x.desc}</small>
-                      {x.countAll ? (
-                        <span className={'flxi-pick__badge' + (x.countOn ? ' is-on' : '')}>
-                          {x.countOn ? t('Connected: %d').replace('%d', String(x.countOn)) : t('Not connected: %d').replace('%d', String(x.countAll))}
-                        </span>
-                      ) : null}
-                    </span>
-                  </a>
+                  <Button key={x.type} variant="outline" className="flxi-pick__card" asChild>
+                    <a
+                      href={'#/connections?edit=new&type=' + encodeURIComponent(x.type)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey) return;
+                        e.preventDefault();
+                        onPick(x.type);
+                      }}
+                    >
+                      <span className={'flxi-pick__ic flxi-pick__ic--' + ch}>{ch === 'sms' ? SMS_ICON : WA_ICON}</span>
+                      <span className="flxi-pick__txt">
+                        <strong>{x.name}</strong>
+                        <small>{x.desc}</small>
+                        {x.countAll ? (
+                          <Badge radius="full" variant={x.countOn ? 'success-light' : 'secondary'}>
+                            {x.countOn ? t('Connected: %d').replace('%d', String(x.countOn)) : t('Not connected: %d').replace('%d', String(x.countAll))}
+                          </Badge>
+                        ) : null}
+                      </span>
+                    </a>
+                  </Button>
                 ))}
             </div>
           </div>
         ))}
         <p>
-          <button type="button" className="button" onClick={onCancel}>
+          <Button variant="outline" type="button" onClick={onCancel}>
             {t('Cancel')}
-          </button>
+          </Button>
         </p>
       </div>
     </>
@@ -658,7 +634,7 @@ function TypePicker({ data, onPick, onCancel }: { data: Data; onPick: (type: str
 function CloudLimits() {
   const { t } = useMail();
   return (
-    <div className="flxi-callout">
+    <Alert variant="info" role="note" className="flxmail-note">
       <strong>{t("What's different in Cloud API")}</strong>
       <ul>
         <li>{t("24-hour rule: if the person hasn't written in the last 24 hours, only a Meta-approved template can be sent.")}</li>
@@ -668,7 +644,7 @@ function CloudLimits() {
         <li>{t('Cost: template messages and replies beyond 1000 a month are charged by Meta.')}</li>
         <li>{t('No ban risk; the number can stay in the WhatsApp Business app on the phone too (coexistence).')}</li>
       </ul>
-    </div>
+    </Alert>
   );
 }
 
@@ -781,7 +757,7 @@ function ConnForm({
     if (f.type === 'password') {
       const mask = String(secrets[f.key] ?? '');
       input = (
-        <input
+        <Input
           type="password"
           value={pass[f.key] ?? ''}
           autoComplete="new-password"
@@ -798,7 +774,7 @@ function ConnForm({
       );
     } else {
       input = (
-        <input
+        <Input
           type={f.type === 'number' ? 'number' : f.type === 'url' ? 'url' : 'text'}
           value={String(vals[f.key] ?? '')}
           placeholder={f.placeholder}
@@ -808,11 +784,11 @@ function ConnForm({
       );
     }
     return (
-      <label key={f.key} className="flxi-field" hidden={hide}>
+      <Label key={f.key} className="flxi-field" hidden={hide}>
         {head}
         {input}
         {f.help ? <small>{f.help}</small> : null}
-      </label>
+      </Label>
     );
   };
 
@@ -825,11 +801,11 @@ function ConnForm({
       main.push(render(f));
       if (f.key === 'instance')
         main.push(
-          <label key="wa_number" className="flxi-field">
+          <Label key="wa_number" className="flxi-field">
             <span>{t('Phone number (optional)')}</span>
-            <input type="tel" value={waNumber} placeholder="905301234567" autoComplete="off" onChange={(e) => setWaNumber(e.target.value)} />
+            <Input type="tel" value={waNumber} placeholder="905301234567" autoComplete="off" onChange={(e) => setWaNumber(e.target.value)} />
             <small>{t('Leave empty to scan the QR. If you enter it, a pairing code is shown next to the QR.')}</small>
-          </label>,
+          </Label>,
         );
     } else if (conn && (f.key === 'crm_heading' || f.key === 'crm_import')) vis.push(render(f));
     else adv.push(render(f));
@@ -898,61 +874,63 @@ function ConnForm({
     <>
       <BackLink nav={nav} />
       {err ? (
-        <div className="notice notice-error flxi-notice">
-          <p>{err}</p>
-        </div>
+        <Alert variant="destructive" className="flxi-notice">
+          <AlertDescription>{err}</AlertDescription>
+        </Alert>
       ) : null}
       {!conn ? (
         <div className="flxi-wiz">
           <Steps items={[{ label: t('Type'), state: 'done' }, { label: evo ? t('Server and account') : t('Details'), state: 'on' }, ...(evo ? [{ label: t('Scan QR'), state: '' as const }] : [])]} />
         </div>
       ) : null}
-      <form ref={formRef} className="flxi-card flxi-narrow flxi-connform" autoComplete="off" onSubmit={(e) => void onSubmit(e)} noValidate={false}>
-        <h2 className="flxi-card__title">{short}</h2>
-        <p className="flxi-muted">{def.help}</p>
-        {type === 'wacloud' ? <CloudLimits /> : null}
-        <label className="flxi-field">
-          <span>{t('Connection name')}</span>
-          <input type="text" value={name} placeholder={short} onChange={(e) => setName(e.target.value)} />
-        </label>
-        {servers.length ? (
-          <div className="flxi-field">
-            <span>{t('Server')}</span>
-            <Select
-              value={serverPick}
-              onChange={(v) => {
-                setServerPick(v);
-                passed.current = false;
-                setBox(NO_STATUS);
-              }}
-              options={[...servers.map((sv) => ({ value: String(sv.id), label: t('%1$s · %2$d connection(s)').replace('%1$s', sv.host).replace('%2$d', String(sv.n)) })), { value: '', label: t('+ Add a new server') }]}
-              aria-label={t('Server')}
-            />
+      <Card className="flxi-card flxi-narrow">
+        <form ref={formRef} className="flxi-connform" autoComplete="off" onSubmit={(e) => void onSubmit(e)} noValidate={false}>
+          <CardTitle role="heading" aria-level={2} className="flxi-card__title">{short}</CardTitle>
+          <p className="flxi-muted">{def.help}</p>
+          {type === 'wacloud' ? <CloudLimits /> : null}
+          <Label className="flxi-field">
+            <span>{t('Connection name')}</span>
+            <Input type="text" value={name} placeholder={short} onChange={(e) => setName(e.target.value)} />
+          </Label>
+          {servers.length ? (
+            <div className="flxi-field">
+              <span>{t('Server')}</span>
+              <Select
+                value={serverPick}
+                onChange={(v) => {
+                  setServerPick(v);
+                  passed.current = false;
+                  setBox(NO_STATUS);
+                }}
+                options={[...servers.map((sv) => ({ value: String(sv.id), label: t('%1$s · %2$d connection(s)').replace('%1$s', sv.host).replace('%2$d', String(sv.n)) })), { value: '', label: t('+ Add a new server') }]}
+                aria-label={t('Server')}
+              />
+            </div>
+          ) : null}
+          {copyRow ? <Alert variant="info" role="note" className="flxmail-note">{t('Same server: %s. The address and API key are not asked again; the next step picks or creates the account.').replace('%s', copyRow.host)}</Alert> : null}
+          {main}
+          {vis}
+          {evo && box.text ? (
+            <div className={'flxi-testbox' + (box.kind === 'ok' ? ' is-ok' : box.kind === 'err' ? ' is-err' : '')} aria-live="polite">
+              {box.text}
+            </div>
+          ) : null}
+          {adv.length ? (
+            <details className="flxi-adv">
+              <summary>{t('Advanced settings')}</summary>
+              <div className="flxi-adv__body">{adv}</div>
+            </details>
+          ) : null}
+          <div className="flxi-actions">
+            <Button size="lg" type="submit" disabled={busy}>
+              {go}
+            </Button>{' '}
+            <Button variant="outline" size="lg" type="button" onClick={() => nav(conn ? undefined : { edit: 'new' })}>
+              {conn ? t('Cancel') : t('Back')}
+            </Button>
           </div>
-        ) : null}
-        {copyRow ? <p className="flxi-callout">{t('Same server: %s. The address and API key are not asked again; the next step picks or creates the account.').replace('%s', copyRow.host)}</p> : null}
-        {main}
-        {vis}
-        {evo && box.text ? (
-          <div className={'flxi-testbox' + (box.kind === 'ok' ? ' is-ok' : box.kind === 'err' ? ' is-err' : '')} aria-live="polite">
-            {box.text}
-          </div>
-        ) : null}
-        {adv.length ? (
-          <details className="flxi-adv">
-            <summary>{t('Advanced settings')}</summary>
-            <div className="flxi-adv__body">{adv}</div>
-          </details>
-        ) : null}
-        <div className="flxi-actions">
-          <button type="submit" className="button button-primary button-large" disabled={busy}>
-            {go}
-          </button>{' '}
-          <button type="button" className="button button-large" onClick={() => nav(conn ? undefined : { edit: 'new' })}>
-            {conn ? t('Cancel') : t('Back')}
-          </button>
-        </div>
-      </form>
+        </form>
+      </Card>
     </>
   );
 }
@@ -1086,7 +1064,7 @@ function WaDialog({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Dlg title={name || 'WhatsApp'} onClose={onClose} t={t}>
+    <MailDialog title={name || 'WhatsApp'} onClose={onClose}>
       <div className="flxi-wa">
         <p className={'flxi-wa__state' + (msg.kind === 'ok' ? ' is-ok' : msg.kind === 'err' ? ' is-err' : '')} aria-live="polite">
           {msg.text}
@@ -1104,22 +1082,21 @@ function WaDialog({
                   ) : row.used === id ? (
                     <small className="flxi-muted"> ({t('current')})</small>
                   ) : (
-                    <button type="button" className="button" onClick={() => link(row.name, '')}>
+                    <Button variant="outline" type="button" onClick={() => link(row.name, '')}>
                       {t('Use')}
-                    </button>
+                    </Button>
                   )}
                 </li>
               ))}
             </ul>
             <fieldset className="flxi-wa__new">
               <legend>{t('New account')}</legend>
-              <label className="flxi-field">
+              <Label className="flxi-field">
                 <span>{t('Account name (optional)')}</span>
-                <input ref={newRef} type="text" value={newName} pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}" placeholder={t('created automatically')} onChange={(e) => setNewName(e.target.value)} />
-              </label>
-              <button
+                <Input ref={newRef} type="text" value={newName} pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}" placeholder={t('created automatically')} onChange={(e) => setNewName(e.target.value)} />
+              </Label>
+              <Button
                 type="button"
-                className="button button-primary"
                 onClick={() => {
                   if (newName && newRef.current && !newRef.current.checkValidity()) {
                     newRef.current.reportValidity();
@@ -1129,7 +1106,7 @@ function WaDialog({
                 }}
               >
                 {t('Create and connect')}
-              </button>
+              </Button>
             </fieldset>
           </div>
         ) : null}
@@ -1145,12 +1122,12 @@ function WaDialog({
               <span className="flxi-muted">{t('The number is connected. You can send a test message now or finish.')}</span>
             </p>
             <div className="flxi-actions">
-              <button type="button" className="button" onClick={onTest}>
+              <Button variant="outline" type="button" onClick={onTest}>
                 {t('Test')}
-              </button>{' '}
-              <button type="button" className="button button-primary" onClick={onClose}>
+              </Button>{' '}
+              <Button type="button" onClick={onClose}>
                 {t('Finish')}
-              </button>
+              </Button>
             </div>
           </div>
         ) : null}
@@ -1165,10 +1142,9 @@ function WaDialog({
           <details className="flxi-wa__pair" open={pairOpen} onToggle={(e) => setPairOpen((e.target as HTMLDetailsElement).open)}>
             <summary>{t('Link with a code instead (phone number)')}</summary>
             <div className="flxi-wa__pairrow">
-              <input type="tel" value={pairNum} placeholder="905301234567" aria-label={t('Phone number')} onChange={(e) => setPairNum(e.target.value)} />
-              <button
+              <Input type="tel" value={pairNum} placeholder="905301234567" aria-label={t('Phone number')} onChange={(e) => setPairNum(e.target.value)} />
+              <Button variant="outline"
                 type="button"
-                className="button"
                 onClick={() => {
                   const n = pairNum.replace(/\D/g, '');
                   if (!n) return;
@@ -1180,13 +1156,13 @@ function WaDialog({
                 }}
               >
                 {t('Get code')}
-              </button>
+              </Button>
             </div>
             <small>{t('Type this code in WhatsApp › Linked devices › Link a device › "Link with phone number instead".')}</small>
           </details>
         ) : null}
       </div>
-    </Dlg>
+    </MailDialog>
   );
 }
 
@@ -1233,6 +1209,7 @@ function TestDialog({ conn, label, data, state, onClose }: { conn: Conn; label: 
   const [tpls, setTpls] = useState<Tpl[] | null>(null);
   const [tplSt, setTplSt] = useState<Status>(NO_STATUS);
   const [tpl, setTpl] = useState('');
+  const [tplFilter, setTplFilter] = useState('');
   const [tplParams, setTplParams] = useState<string[]>([]);
   const [check, setCheck] = useState<Status>(NO_STATUS);
   const [checking, setChecking] = useState(false);
@@ -1330,13 +1307,12 @@ function TestDialog({ conn, label, data, state, onClose }: { conn: Conn; label: 
   };
 
   return (
-    <Dlg title={t('Test') + ' · ' + conn.name} className="flxi-test-dialog" onClose={onClose} t={t}>
+    <MailDialog title={t('Test') + ' · ' + conn.name} className="flxi-test-dialog" onClose={onClose}>
       <div className="flxi-wa flxi-test">
         <p className="flxi-muted flxi-test__sub">{label}</p>
         <div className="flxi-test__check">
-          <button
+          <Button variant="outline"
             type="button"
-            className="button"
             disabled={checking}
             onClick={() => {
               setChecking(true);
@@ -1348,33 +1324,33 @@ function TestDialog({ conn, label, data, state, onClose }: { conn: Conn; label: 
             }}
           >
             {t('Check connection')}
-          </button>{' '}
+          </Button>{' '}
           <StatusText s={check} />
           <small className="flxi-muted">{t('Sends no message; only checks the connection.')}</small>
         </div>
         {wa && conn.type !== 'wacloud' && state && state !== 'open' ? (
-          <p className="flxi-callout flxi-callout--warn">{t('The number is not connected; messages will not go out. Scan the QR with "Connect" first.')}</p>
+          <Alert variant="warning" role="note" className="flxmail-note">{t('The number is not connected; messages will not go out. Scan the QR with "Connect" first.')}</Alert>
         ) : null}
         {conn.type === 'wacloud' ? (
-          <p className="flxi-callout">
+          <Alert variant="info" role="note" className="flxmail-note">
             {t(
               '24-hour rule: if the person has not written to this line in the last 24 hours, text, image, audio and documents will not go out; only approved templates. Send a message to this line from that number first.',
             )}
-          </p>
+          </Alert>
         ) : null}
-        {!wa ? <p className="flxi-callout">{t('SMS is paid; each message is deducted from the balance.')}</p> : null}
+        {!wa ? <Alert variant="info" role="note" className="flxmail-note">{t('SMS is paid; each message is deducted from the balance.')}</Alert> : null}
         <div className="flxi-test__grid">
           <div className="flxi-test__form">
-            <label className="flxi-field">
+            <Label className="flxi-field">
               <span>{t('Recipient number')}</span>
-              <input ref={toRef} type="tel" inputMode="tel" placeholder="905301234567" value={to} onChange={(e) => setTo(e.target.value)} />
+              <Input ref={toRef} type="tel" inputMode="tel" placeholder="905301234567" value={to} onChange={(e) => setTo(e.target.value)} />
               <small className="flxi-muted">{t('With country code, e.g. 905301234567. Messages go to this number.')}</small>
-            </label>
+            </Label>
             {wa ? (
               <fieldset className="flxi-test__scen">
                 <legend>{t('What to send?')}</legend>
                 {scen.map((k) => (
-                  <label key={k} className="flxi-chip">
+                  <Label key={k} className="flxi-chip">
                     <input
                       type="checkbox"
                       value={k}
@@ -1386,39 +1362,45 @@ function TestDialog({ conn, label, data, state, onClose }: { conn: Conn; label: 
                     />
                     {SCEN_ICON[k] ?? null}
                     <span>{{ text: t('Text'), image: t('Image'), audio: t('Voice message'), document: t('Document (PDF)'), template: t('Layout') }[k] ?? k}</span>
-                  </label>
+                  </Label>
                 ))}
               </fieldset>
             ) : null}
             {sel.text ? (
-              <label className="flxi-field">
+              <Label className="flxi-field">
                 <span>{t('Message text')}</span>
-                <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
-              </label>
+                <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+              </Label>
             ) : null}
             {sel.image || sel.document ? (
-              <label className="flxi-field">
+              <Label className="flxi-field">
                 <span>{t('Image / document caption')}</span>
-                <input type="text" value={cap} onChange={(e) => setCap(e.target.value)} />
-              </label>
+                <Input type="text" value={cap} onChange={(e) => setCap(e.target.value)} />
+              </Label>
             ) : null}
             {scen.includes('template') && sel.template ? (
               <div className="flxi-field">
                 <span>{t('Layout')}</span>
-                <Select
+                {tpls && tpls.length > 8 ? (
+                  <Input type="search" value={tplFilter} placeholder={t('Choose a template')} aria-label={t('Choose a template')} onChange={(e) => setTplFilter(e.target.value)} />
+                ) : null}
+                <SelectField
                   value={tpl}
-                  onChange={(v) => {
+                  onValueChange={(v) => {
                     setTpl(v);
                     const n = v === '' || !tpls ? 0 : (tpls[Number(v)]?.params ?? 0);
                     setTplParams(Array.from({ length: n }, () => ''));
                   }}
-                  placeholder={tpls ? t('Choose a template') : t('Loading templates…')}
-                  options={[{ value: '', label: t('Choose a template') }, ...(tpls ?? []).map((x, i) => ({ value: String(i), label: x.name + ' · ' + x.lang }))]}
                   aria-label={t('Layout')}
-                />
+                >
+                  <SelectOption value="">{tpls ? t('Choose a template') : t('Loading templates…')}</SelectOption>
+                  {(tpls ?? []).map((x, i) => String(i) === tpl || (x.name + ' ' + x.lang).toLowerCase().includes(tplFilter.trim().toLowerCase()) ? (
+                    <SelectOption key={i} value={String(i)}>{x.name} · {x.lang}</SelectOption>
+                  ) : null)}
+                </SelectField>
                 <div data-tpl-params>
                   {tplParams.map((v, i) => (
-                    <input key={i} type="text" value={v} placeholder={t('Variable {{%d}}').replace('%d', String(i + 1))} onChange={(e) => setTplParams((p) => p.map((x, j) => (j === i ? e.target.value : x)))} />
+                    <Input key={i} type="text" value={v} placeholder={t('Variable {{%d}}').replace('%d', String(i + 1))} onChange={(e) => setTplParams((p) => p.map((x, j) => (j === i ? e.target.value : x)))} />
                   ))}
                 </div>
                 <StatusText s={tplSt} />
@@ -1435,12 +1417,12 @@ function TestDialog({ conn, label, data, state, onClose }: { conn: Conn; label: 
         </div>
         <div className="flxi-test__foot">
           <StatusText s={sum} />
-          <button type="button" className="button button-primary" disabled={!list.length || sending} onClick={() => void send()}>
+          <Button type="button" disabled={!list.length || sending} onClick={() => void send()}>
             {list.length > 1 ? t('Send %d messages').replace('%d', String(list.length)) : t('Send')}
-          </button>
+          </Button>
         </div>
       </div>
-    </Dlg>
+    </MailDialog>
   );
 }
 
@@ -1513,7 +1495,7 @@ function ProviderDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) 
       .catch((er) => setSt({ text: t('Error') + ': ' + errorText(er, ''), kind: 'err' }));
   };
   return (
-    <Dlg title={t('Provider settings') + ' · ' + conn.name} className="flxi-prov-dialog" onClose={onClose} t={t}>
+    <MailDialog title={t('Provider settings') + ' · ' + conn.name} className="flxi-prov-dialog" onClose={onClose}>
       <div className="flxi-wa">
         {loadErr ? <p className="flxi-err">{loadErr}</p> : null}
         {!j && !loadErr ? <p className="flxi-muted">{t('Please wait…')}</p> : null}
@@ -1526,10 +1508,10 @@ function ProviderDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) 
               ) : (
                 <>
                   {PROV_KEYS.map((k) => row(k, LBL[k][0], LBL[k][1], !!s[k], off(k), (v) => setS({ ...s, [k]: v })))}
-                  <label className="flxi-field">
+                  <Label className="flxi-field">
                     <span>{t('Message sent when a call is rejected')}</span>
-                    <input type="text" value={s.msgCall ?? ''} disabled={off('rejectCall')} onChange={(e) => setS({ ...s, msgCall: e.target.value })} />
-                  </label>
+                    <Input type="text" value={s.msgCall ?? ''} disabled={off('rejectCall')} onChange={(e) => setS({ ...s, msgCall: e.target.value })} />
+                  </Label>
                 </>
               )}
               <h3 className="flxi-prov__h">{t('Webhook')}</h3>
@@ -1537,24 +1519,24 @@ function ProviderDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) 
                 <p className="flxi-muted">{t('This server does not expose webhook settings.')}</p>
               ) : (
                 <>
-                  <p className="flxi-callout">{t('Flux Chat sets this address itself; changing it or the events can stop incoming messages.')}</p>
+                  <Alert variant="info" role="note" className="flxmail-note">{t('Flux Chat sets this address itself; changing it or the events can stop incoming messages.')}</Alert>
                   {row('w_enabled', t('Enabled'), '', h.enabled, false, (v) => setH({ ...h, enabled: v }))}
-                  <label className="flxi-field">
+                  <Label className="flxi-field">
                     <span>{t('URL')}</span>
-                    <input type="url" value={h.url} onChange={(e) => setH({ ...h, url: e.target.value })} />
-                  </label>
+                    <Input type="url" value={h.url} onChange={(e) => setH({ ...h, url: e.target.value })} />
+                  </Label>
                   {row('w_byEvents', t('Webhook by events'), t('Add the event name to the end of the URL.'), h.webhookByEvents, false, (v) => setH({ ...h, webhookByEvents: v }))}
                   {row('w_base64', t('Media as base64'), t('Send media data inside the webhook.'), h.webhookBase64, false, (v) => setH({ ...h, webhookBase64: v }))}
                   <div className="flxi-prov__ev">
                     <div className="flxi-prov__evh">
                       <strong>{t('Events')}</strong>
                       <span>
-                        <button type="button" className="button" onClick={() => setH({ ...h, events: [...j.events] })}>
+                        <Button variant="outline" type="button" onClick={() => setH({ ...h, events: [...j.events] })}>
                           {t('Mark all')}
-                        </button>{' '}
-                        <button type="button" className="button" onClick={() => setH({ ...h, events: [] })}>
+                        </Button>{' '}
+                        <Button variant="outline" type="button" onClick={() => setH({ ...h, events: [] })}>
                           {t('Unmark all')}
-                        </button>
+                        </Button>
                       </span>
                     </div>
                     {j.events.map((ev) => row(ev, ev, '', h.events.includes(ev), false, (v) => setH({ ...h, events: v ? [...h.events, ev] : h.events.filter((x) => x !== ev) }), true))}
@@ -1562,9 +1544,9 @@ function ProviderDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) 
                 </>
               )}
               <div className="flxi-actions">
-                <button type="submit" className="button button-primary" disabled={!s && !h}>
+                <Button type="submit" disabled={!s && !h}>
                   {t('Save')}
-                </button>{' '}
+                </Button>{' '}
                 <StatusText s={st} />
               </div>
             </form>
@@ -1574,9 +1556,8 @@ function ProviderDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) 
                 <strong>{t('Import past chats')}</strong>
                 <small>{j.canImport ? t('Fetches the latest chats and messages from the server into Flux Chat.') : t('Importing past chats needs Flux Chat.')}</small>
               </span>
-              <button
+              <Button variant="outline"
                 type="button"
-                className="button"
                 disabled={!j.canImport || importing}
                 onClick={() => {
                   setImporting(true);
@@ -1588,13 +1569,13 @@ function ProviderDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) 
                 }}
               >
                 {t('Import past chats')}
-              </button>
+              </Button>
             </div>
             <StatusText s={ist} />
           </>
         ) : null}
       </div>
-    </Dlg>
+    </MailDialog>
   );
 }
 
@@ -1649,34 +1630,44 @@ function ServerDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) {
     if (!lock && (f.driver !== was || f.driver === 'mysql')) d.db = { driver: f.driver, host: f.host, port: f.port, database: f.database, user: f.user, password: f.password, prefix: f.prefix };
     return d;
   };
-  const submit = async (e: FormEvent) => {
+  // Confirm exactly the submitted settings, even if the parent dialog renders again.
+  const [pendingStore, setPendingStore] = useState<Record<string, unknown> | null>(null);
+  const [saving, setSaving] = useState(false);
+  const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (saving || pendingStore) return;
     const d = payload();
-    if (d.db && f.driver !== was && !(await confirmDialog(t("Changing the store closes the numbers' connections and they need a new QR scan. Continue?"), true))) return;
+    if (d.db && f.driver !== was) setPendingStore(d);
+    else saveServer(d);
+  };
+  const saveServer = (d: Record<string, unknown>) => {
+    setPendingStore(null);
+    setSaving(true);
     setSt({ text: t('Please wait…'), kind: '' });
     rest<ServerData>('wa/' + conn.databaseId + '/server', d)
       .then((j2) => {
         take(j2);
         setSt({ text: t('OK'), kind: 'ok' });
       })
-      .catch((er) => setSt({ text: t('Error') + ': ' + errorText(er, ''), kind: 'err' }));
+      .catch((er) => setSt({ text: t('Error') + ': ' + errorText(er, ''), kind: 'err' }))
+      .finally(() => setSaving(false));
   };
   const field = (k: keyof typeof f, label: string, type = 'text') => (
-    <label className="flxi-field">
+    <Label className="flxi-field">
       <span>{label}</span>
-      <input
+      <Input
         type={type}
         value={String(f[k])}
         autoComplete={type === 'password' ? 'new-password' : 'off'}
         placeholder={k === 'password' && j?.db?.passwordSet ? t('Saved · type to change') : undefined}
         onChange={(e) => setF({ ...f, [k]: e.target.value })}
       />
-    </label>
+    </Label>
   );
   const ka = j?.keepAliveState ?? {};
   const kaText = j?.lastKeepAlive ? new Date(j.lastKeepAlive).toLocaleString() + (ka.ok === false ? ' · ' + (ka.error || t('Error')) : '') : t('none yet');
   return (
-    <Dlg title={t('Flux WPAPI server')} onClose={onClose} t={t}>
+    <MailDialog title={t('Flux WPAPI server')} onClose={onClose}>
       <div className="flxi-wa">
         {loadErr ? <p className="flxi-err">{loadErr}</p> : null}
         {!j && !loadErr ? <p className="flxi-muted">{t('Please wait…')}</p> : null}
@@ -1700,12 +1691,12 @@ function ServerDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) {
               <dt>{t('Voice message converter')}</dt>
               <dd>{j.ffmpeg ? t('Yes') : t('None')}</dd>
             </dl>
-            <form className="flxi-wa__form" onSubmit={(e) => void submit(e)}>
-              <label className="flxi-field">
+            <form className="flxi-wa__form" onSubmit={submit}>
+              <Label className="flxi-field">
                 <span>{t('Bridge public address')}</span>
-                <input type="url" value={f.publicUrl} placeholder="https://wa.ornek.com" onChange={(e) => setF({ ...f, publicUrl: e.target.value })} />
+                <Input type="url" value={f.publicUrl} placeholder="https://wa.ornek.com" onChange={(e) => setF({ ...f, publicUrl: e.target.value })} />
                 <small>{t('Keep-alive sends requests to this address. E.g. https://example.org')}</small>
-              </label>
+              </Label>
               <div className="flxi-field">
                 <Check checked={f.keepAlive} onChange={(v) => setF({ ...f, keepAlive: v })}>
                   {t("Keep awake (so Hostinger doesn't put the app to sleep)")}
@@ -1716,16 +1707,10 @@ function ServerDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) {
                 {lock ? <p className="flxi-muted">{t("The database comes from the bridge's environment variables; it can't be changed here.")}</p> : null}
                 <div className="flxi-field">
                   <span>{t('Store')}</span>
-                  <Select
-                    value={f.driver}
-                    disabled={lock}
-                    onChange={(v) => setF({ ...f, driver: v })}
-                    options={[
-                      { value: 'file', label: t('File') },
-                      { value: 'mysql', label: 'MySQL' },
-                    ]}
-                    aria-label={t('Store')}
-                  />
+                  <SelectField value={f.driver} disabled={lock} onValueChange={(next) => setF({ ...f, driver: next })} aria-label={t('Store')}>
+                    <SelectOption value="file">{t('File')}</SelectOption>
+                    <SelectOption value="mysql">MySQL</SelectOption>
+                  </SelectField>
                 </div>
                 {f.driver === 'mysql' ? (
                   <div className="flxi-grid2">
@@ -1740,13 +1725,12 @@ function ServerDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) {
                 <p className="flxi-muted">{t("The password is only sent to the bridge; it isn't stored in WordPress.")}</p>
               </fieldset>
               <div className="flxi-actions">
-                <button type="submit" className="button button-primary">
+                <Button type="submit" disabled={saving}>
                   {t('Save')}
-                </button>{' '}
-                <button
+                </Button>{' '}
+                <Button variant="outline"
                   type="button"
-                  className="button"
-                  disabled={lock}
+                  disabled={lock || saving}
                   onClick={() => {
                     const d = payload();
                     d.db = d.db ?? { driver: f.driver };
@@ -1758,14 +1742,23 @@ function ServerDialog({ conn, onClose }: { conn: Conn; onClose: () => void }) {
                   }}
                 >
                   {t('Test database')}
-                </button>{' '}
+                </Button>{' '}
                 <StatusText s={st} />
               </div>
             </form>
           </>
         ) : null}
       </div>
-    </Dlg>
+      {pendingStore ? (
+        <MailDialog className="flxi-confirm-dialog" title={t('Store')} onClose={() => setPendingStore(null)}>
+          <p>{t("Changing the store closes the numbers' connections and they need a new QR scan. Continue?")}</p>
+          <div className="flxi-actions">
+            <Button variant="outline" type="button" onClick={() => setPendingStore(null)}>{t('Cancel')}</Button>
+            <Button variant="destructive" type="button" onClick={() => saveServer(pendingStore)}>{t('Save')}</Button>
+          </div>
+        </MailDialog>
+      ) : null}
+    </MailDialog>
   );
 }
 
@@ -1787,13 +1780,12 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   const [done, setDone] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <label className="flxi-field">
+    <Label className="flxi-field">
       <span>{label}</span>
       <div className="flxi-wa__pairrow">
-        <input ref={ref} type="text" readOnly value={value} />
-        <button
+        <Input ref={ref} type="text" readOnly value={value} />
+        <Button variant="outline"
           type="button"
-          className="button"
           onClick={() => {
             ref.current?.select();
             (navigator.clipboard ? navigator.clipboard.writeText(value) : Promise.reject(new Error('clipboard'))).catch(() => document.execCommand('copy'));
@@ -1801,9 +1793,9 @@ function CopyRow({ label, value }: { label: string; value: string }) {
           }}
         >
           {done ? t('Copied') : t('Copy')}
-        </button>
+        </Button>
       </div>
-    </label>
+    </Label>
   );
 }
 
@@ -1827,7 +1819,7 @@ function WacDialog({ id, name, onClose, onState }: { id: number; name: string; o
   const hk = j?.hook ?? {};
   const q = { green: t('High'), yellow: t('Medium'), red: t('Low') }[String(i.quality_rating ?? '').toLowerCase()] ?? '';
   return (
-    <Dlg title={name || 'WhatsApp Cloud API'} className="flxi-wac-dialog" onClose={onClose} t={t}>
+    <MailDialog title={name || 'WhatsApp Cloud API'} className="flxi-wac-dialog" onClose={onClose}>
       <div className="flxi-wa">
         {loadErr ? <p className="flxi-err">{loadErr}</p> : null}
         {!j && !loadErr ? <p className="flxi-muted">{t('Please wait…')}</p> : null}
@@ -1867,11 +1859,10 @@ function WacDialog({ id, name, onClose, onState }: { id: number; name: string; o
               <dt>{t('Open 24-hour windows')}</dt>
               <dd>{j.open_chats ?? 0}</dd>
             </dl>
-            {!j.signed ? <p className="flxi-callout flxi-callout--warn">{t('App Secret not entered: incoming webhooks are rejected until it is entered. Add it under Edit.')}</p> : null}
+            {!j.signed ? <Alert variant="warning" role="note" className="flxmail-note">{t('App Secret not entered: incoming webhooks are rejected until it is entered. Add it under Edit.')}</Alert> : null}
             <div className="flxi-actions">
-              <button
+              <Button variant="outline"
                 type="button"
-                className="button"
                 disabled={!j.has_waba}
                 title={j.has_waba ? undefined : t('WABA ID is required for templates.')}
                 onClick={() => {
@@ -1885,7 +1876,7 @@ function WacDialog({ id, name, onClose, onState }: { id: number; name: string; o
                 }}
               >
                 {t('Approved templates')}
-              </button>{' '}
+              </Button>{' '}
               <StatusText s={st} />
             </div>
             {tpls ? (
@@ -1894,9 +1885,9 @@ function WacDialog({ id, name, onClose, onState }: { id: number; name: string; o
                   {tpls.map((x) => (
                     <li key={x.name + x.lang}>
                       <strong>{x.name}</strong> <span className="flxi-muted">{x.lang + ' · ' + (x.category ?? '')}</span>{' '}
-                      <span className="flxi-wa-state" data-state={x.status === 'approved' ? 'open' : x.status === 'rejected' ? 'error' : 'connecting'}>
+                      <Badge radius="full" variant={x.status === 'approved' ? 'success-light' : x.status === 'rejected' ? 'destructive-light' : 'warning-light'} data-state={x.status === 'approved' ? 'open' : x.status === 'rejected' ? 'error' : 'connecting'}>
                         {x.status}
-                      </span>
+                      </Badge>
                       <div className="flxi-muted">{x.body}</div>
                     </li>
                   ))}
@@ -1911,7 +1902,7 @@ function WacDialog({ id, name, onClose, onState }: { id: number; name: string; o
       <div className="flxi-wa flxi-wac-limits">
         <CloudLimits />
       </div>
-    </Dlg>
+    </MailDialog>
   );
 }
 
@@ -1936,7 +1927,7 @@ function DeleteDialog({ conn, onClose, onDone }: { conn: Conn; onClose: () => vo
     }
   };
   return (
-    <Dlg title={t('Delete connection')} className="flxi-del-dialog" onClose={onClose} t={t}>
+    <MailDialog title={t('Delete connection')} className="flxi-del-dialog" onClose={onClose}>
       <div className="flxi-wa">
         <form className="flxi-del" onSubmit={(e) => void submit(e)}>
           <p>{t('Delete the connection "%s"?').replace('%s', conn.name)}</p>
@@ -1963,15 +1954,15 @@ function DeleteDialog({ conn, onClose, onDone }: { conn: Conn; onClose: () => vo
             </div>
           ))}
           <div className="flxi-actions">
-            <button type="button" className="button button-large" onClick={onClose}>
+            <Button variant="outline" size="lg" type="button" onClick={onClose}>
               {t('Cancel')}
-            </button>{' '}
-            <button type="submit" className="button button-large flxi-del__go" disabled={busy}>
+            </Button>{' '}
+            <Button variant="destructive" size="lg" type="submit" className="flxi-del__go" disabled={busy}>
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
-    </Dlg>
+    </MailDialog>
   );
 }

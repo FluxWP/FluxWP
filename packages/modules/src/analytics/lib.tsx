@@ -1,12 +1,13 @@
 // Flux Analytics screens: shared pieces (formatting, filters in the address bar, cards, tables, charts, dialogs).
 // Every screen reads and writes through the Flux Analytics GraphQL operations (plugins/flx-analytics/graphql/operations).
+import { Alert, Badge, Button, Card, CardContent, CardHeader, Dialog, DialogContent, DialogHeader, DialogTitle, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxAnalyticsConfig } from '@fluxwp/graphql/operations';
 import type { FlxAnalyticsConfigQuery, FlxAnalyticsFilterInput, FlxAnalyticsRangePreset } from '@fluxwp/graphql/types';
-import { DatePicker, Loading, Modal, Screen, Tabs as UiTabs } from '@fluxwp/ui';
+import { DatePicker, Loading, Screen } from '@fluxwp/ui';
 import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
@@ -78,7 +79,7 @@ export function withAnalytics(Screen: ComponentType): ComponentType {
     const { t } = useFmt();
     const q = useFlxQuery(FlxAnalyticsConfig, {}, { staleTime: 5 * 60_000 });
     if (q.isLoading) return <Loading />;
-    if (q.isError || !q.data) return <div className="flxan flxan-react"><div className="flxan-banner">{q.error?.message || t('Could not load. Try again in a moment.')}</div></div>;
+    if (q.isError || !q.data) return <div className="flxan flxan-react flx-reui"><Alert variant="destructive" className="flxan-banner">{q.error?.message || t('Could not load. Try again in a moment.')}</Alert></div>;
     return (
       <ConfigCtx.Provider value={q.data.flxAnalyticsConfig}>
         <Screen />
@@ -183,38 +184,38 @@ export function FilterBar({ f, set, refs, extra }: { f: Filters; set: (p: Partia
   const known = refs ?? [];
   return (
     <div className="flxan-tools">
-      <select aria-label={t('Date range')} value={f.range} onChange={(e) => set({ range: e.target.value })}>
+      <SelectField aria-label={t('Date range')} value={f.range} onValueChange={(next) => set({ range: next })}>
         {cfg.presets.map((p) => (
-          <option key={p.value} value={p.value}>
+          <SelectOption key={p.value} value={p.value}>
             {p.label}
-          </option>
+          </SelectOption>
         ))}
-      </select>
+      </SelectField>
       <span className={'flxan-custom' + (f.range === 'custom' ? ' on' : '')}>
         <DatePicker aria-label={t('Start')} value={dates[0]} onChange={(v) => setDates([v, dates[1]])} />
         <span>–</span>
         <DatePicker aria-label={t('End')} value={dates[1]} onChange={(v) => setDates([dates[0], v])} />
-        <button type="button" className="flxan-btn" onClick={() => dates[0] && dates[1] && set({ start: dates[0], end: dates[1] })}>
+        <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={() => dates[0] && dates[1] && set({ start: dates[0], end: dates[1] })}>
           {t('Apply')}
-        </button>
+        </Button>
       </span>
-      <select aria-label={t('Visitor type')} className={f.seg !== 'all' ? 'on' : ''} value={f.seg} onChange={(e) => set({ seg: e.target.value })}>
+      <SelectField aria-label={t('Visitor type')} className={f.seg !== 'all' ? 'on' : ''} value={f.seg} onValueChange={(next) => set({ seg: next })}>
         {segs.map((s) => (
-          <option key={s.value} value={s.value}>
+          <SelectOption key={s.value} value={s.value}>
             {s.label}
-          </option>
+          </SelectOption>
         ))}
-      </select>
-      <select aria-label={t('Referral')} className={f.rc ? 'on' : ''} value={f.rc} onChange={(e) => set({ rc: e.target.value })}>
-        <option value="">{t('All sources')}</option>
-        <option value="*">{t('Referral links only')}</option>
+      </SelectField>
+      <SelectField aria-label={t('Referral')} className={f.rc ? 'on' : ''} value={f.rc} onValueChange={(next) => set({ rc: next })}>
+        <SelectOption value="">{t('All sources')}</SelectOption>
+        <SelectOption value="*">{t('Referral links only')}</SelectOption>
         {known.map((r) => (
-          <option key={r.code} value={r.code}>
+          <SelectOption key={r.code} value={r.code}>
             {r.label + (r.label !== r.code ? ' (' + r.code + ')' : '')}
-          </option>
+          </SelectOption>
         ))}
-        {f.rc && f.rc !== '*' && !known.some((r) => r.code === f.rc) && <option value={f.rc}>{f.rc}</option>}
-      </select>
+        {f.rc && f.rc !== '*' && !known.some((r) => r.code === f.rc) && <SelectOption value={f.rc}>{f.rc}</SelectOption>}
+      </SelectField>
       {extra}
     </div>
   );
@@ -247,16 +248,16 @@ export function Delta({ ch, invert, show = true }: { ch: number | null | undefin
   const good = invert ? ch < 0 : ch > 0;
   const bad = invert ? ch > 0 : ch < 0;
   return (
-    <span className={'flxan-delta ' + (good ? 'up' : bad ? 'down' : '')} title={t('Against the previous equal period')}>
+    <Badge variant={good ? 'success-light' : bad ? 'destructive-light' : 'secondary'} size="sm" className={'flxan-delta ' + (good ? 'up' : bad ? 'down' : '')} title={t('Against the previous equal period')}>
       {ch > 0 ? '↑' : ch < 0 ? '↓' : ''}
       {pf(Math.abs(ch))}%
-    </span>
+    </Badge>
   );
 }
 
 export function Kpi({ label, value, ch, sub, tone, icon, invert, text, showDelta = true }: { label: string; value: string; ch?: number | null; sub?: string; tone: string; icon: string; invert?: boolean; text?: boolean; showDelta?: boolean }) {
   return (
-    <div className={'flxan-card flxan-kpi flxan-kpi--' + tone + (text ? ' flxan-kpi--text' : '')}>
+    <Card className={'flxan-card flxan-kpi flxan-kpi--' + tone + (text ? ' flxan-kpi--text' : '')}>
       <div className="flxan-kpi__top">
         <span className="flxan-kpi__ico">
           <Icon name={icon} />
@@ -272,7 +273,7 @@ export function Kpi({ label, value, ch, sub, tone, icon, invert, text, showDelta
       <div className="flxan-card__sub" title={sub}>
         {sub}
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -280,7 +281,7 @@ export function KpiSkeleton({ tones }: { tones: [string, string][] }) {
   return (
     <>
       {tones.map(([tone, icon]) => (
-        <div key={tone} className={'flxan-card flxan-kpi flxan-kpi--' + tone + ' flxan-kpi--sk'}>
+        <Card key={tone} className={'flxan-card flxan-kpi flxan-kpi--' + tone + ' flxan-kpi--sk'}>
           <div className="flxan-kpi__top">
             <span className="flxan-kpi__ico">
               <Icon name={icon} />
@@ -289,7 +290,7 @@ export function KpiSkeleton({ tones }: { tones: [string, string][] }) {
           </div>
           <i className="flxan-sk flxan-sk--val" />
           <i className="flxan-sk flxan-sk--sub" />
-        </div>
+        </Card>
       ))}
     </>
   );
@@ -310,18 +311,34 @@ export function SkRows({ rows }: { rows: number }) {
 
 export function Panel({ title, head, wide, children, id }: { title: ReactNode; head?: ReactNode; wide?: boolean; children: ReactNode; id?: string }) {
   return (
-    <div className={'flxan-panel' + (wide ? ' flxan-wide' : '')} id={id}>
-      <div className="flxan-panel__head">
+    <Card className={'flxan-panel' + (wide ? ' flxan-wide' : '')} id={id}>
+      <CardHeader className="flxan-panel__head">
         <h2>{title}</h2>
         {head}
-      </div>
-      <div className="flxan-body">{children}</div>
-    </div>
+      </CardHeader>
+      <CardContent className="flxan-body">{children}</CardContent>
+    </Card>
   );
 }
 
 export function Tabs<K extends string>({ items, value, onChange }: { items: { key: K; label: string }[]; value: K; onChange: (k: K) => void }) {
-  return <UiTabs size="sm" items={items.map((i) => ({ id: i.key, label: i.label }))} current={value} onChange={onChange} />;
+  return (
+    <div className="flx-tabs flx-tabs--sm" role="group">
+      {items.map(({ key, label }) => (
+        <Button
+          key={key}
+          type="button"
+          size="xs"
+          variant={key === value ? 'outline' : 'ghost'}
+          className={'flx-tab' + (key === value ? ' is-active' : '')}
+          aria-pressed={key === value}
+          onClick={() => onChange(key)}
+        >
+          {label}
+        </Button>
+      ))}
+    </div>
+  );
 }
 
 export interface Col<R> {
@@ -336,45 +353,45 @@ export function BarTable<R>({ rows, title, label, cols, sort, onRow, empty }: { 
   if (!rows.length) return <div className="flxan-empty">{empty ?? t('No data in this range.')}</div>;
   const max = Math.max(0, ...rows.map(sort));
   return (
-    <table className="flxan-table">
-      <thead>
-        <tr>
-          <th>{title}</th>
+    <Table className="flxan-table">
+      <TableHeader>
+        <TableRow>
+          <TableHead>{title}</TableHead>
           {cols.map((c, i) => (
-            <th key={i} className={'n' + (c.second ? ' n2' : '')}>
+            <TableHead key={i} className={'n' + (c.second ? ' n2' : '')}>
               {c.head}
-            </th>
+            </TableHead>
           ))}
-        </tr>
-      </thead>
-      <tbody>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {rows.map((r, i) => (
-          <tr
+          <TableRow
             key={i}
             className={onRow ? 'flxan-row' : ''}
             tabIndex={onRow ? 0 : undefined}
             onClick={onRow ? () => onRow(r) : undefined}
             onKeyDown={onRow ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onRow(r)) : undefined}
           >
-            <td className="flxan-lbl">
+            <TableCell className="flxan-lbl">
               <span className="bar" style={{ width: (max ? (sort(r) / max) * 100 : 0).toFixed(1) + '%' }} />
               <span className="txt">{label(r)}</span>
-            </td>
+            </TableCell>
             {cols.map((c, j) => (
-              <td key={j} className={'n' + (c.second ? ' n2' : '')}>
+              <TableCell key={j} className={'n' + (c.second ? ' n2' : '')}>
                 {c.cell(r)}
-              </td>
+              </TableCell>
             ))}
-          </tr>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 
 export function Flag({ cc }: { cc: string }) {
   // No emoji flags: WordPress turns them into broken images and Windows has none; a code chip instead.
-  return /^[A-Z]{2}$/.test(cc) ? <span className="flxan-cc">{cc}</span> : null;
+  return /^[A-Z]{2}$/.test(cc) ? <Badge variant="secondary" size="sm" className="flxan-cc">{cc}</Badge> : null;
 }
 
 /** Visitors (bars) and page views (area) per day/week/month: shared interactive chart. */
@@ -423,18 +440,44 @@ export function fillDays(series: { date: string; visitors: number; pageviews: nu
 
 /* ---------------------------------------------------------------------- dialogs */
 
+/** The trigger can be a table row, a menu action or another dialog. */
+export function AnalyticsDialog({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
+  const opener = useRef(document.activeElement);
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        className={'flxan-dialog' + (wide ? ' flxan-dialog--wide' : '')}
+        aria-describedby={undefined}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (document.activeElement === document.body && opener.current instanceof HTMLElement && opener.current.isConnected) {
+            opener.current.focus({ preventScroll: true });
+          }
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** Yes/no dialog (no browser confirm). */
 export function ConfirmDialog({ text, action, danger, onYes, onClose }: { text: string; action: string; danger?: boolean; onYes: () => void; onClose: () => void }) {
   const { t } = useFmt();
   return (
-    <Modal title={action} onClose={onClose}>
-      <div className="flxan flxan-react flxan-dlg">
+    <AnalyticsDialog title={action} onClose={onClose}>
+      <div className="flxan-dlg">
         <p>{text}</p>
         <div className="flxan-dlg__acts">
-          <button type="button" className="flxan-btn" onClick={onClose}>
+          <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={danger ? 'destructive' : 'default'}
+            size="sm"
             type="button"
             className={'flxan-btn ' + (danger ? 'flxan-btn--danger' : 'flxan-btn--primary')}
             onClick={() => {
@@ -443,10 +486,10 @@ export function ConfirmDialog({ text, action, danger, onYes, onClose }: { text: 
             }}
           >
             {action}
-          </button>
+          </Button>
         </div>
       </div>
-    </Modal>
+    </AnalyticsDialog>
   );
 }
 
@@ -455,26 +498,26 @@ export function PromptDialog({ title, value, label, onDone, onClose }: { title: 
   const { t } = useFmt();
   const [v, setV] = useState(value ?? '');
   return (
-    <Modal title={title} onClose={onClose}>
+    <AnalyticsDialog title={title} onClose={onClose}>
       <form
-        className="flxan flxan-react flxan-dlg"
+        className="flxan-dlg"
         onSubmit={(e) => {
           e.preventDefault();
           onDone(v);
           onClose();
         }}
       >
-        <input className="flxan-in" autoFocus aria-label={label ?? title} value={v} onChange={(e) => setV(e.target.value)} style={{ width: '100%' }} />
+        <Input className="flxan-in" autoFocus aria-label={label ?? title} value={v} onChange={(e) => setV(e.target.value)} style={{ width: '100%' }} />
         <div className="flxan-dlg__acts">
-          <button type="button" className="flxan-btn" onClick={onClose}>
+          <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button type="submit" className="flxan-btn flxan-btn--primary">
+          </Button>
+          <Button size="sm" type="submit" className="flxan-btn flxan-btn--primary">
             {t('OK')}
-          </button>
+          </Button>
         </div>
       </form>
-    </Modal>
+    </AnalyticsDialog>
   );
 }
 
@@ -497,10 +540,13 @@ export function CopyButton({ text, label, className }: { text: string; label?: s
   const [ask, setAsk] = useState(false);
   return (
     <>
-      <button
+      <Button
+        variant={className ? 'ghost' : 'outline'}
+        size={className ? 'icon-xs' : 'sm'}
         type="button"
         className={className ?? 'flxan-btn'}
-        title={label}
+        title={t('Copy')}
+        aria-label={done ? t('Copied') : t('Copy')}
         onClick={async () => {
           if (await copyText(text)) {
             setDone(true);
@@ -509,7 +555,7 @@ export function CopyButton({ text, label, className }: { text: string; label?: s
         }}
       >
         {done ? t('Copied') : (label ?? t('Copy'))}
-      </button>
+      </Button>
       {ask && <PromptDialog title={t('Link')} value={text} onDone={() => undefined} onClose={() => setAsk(false)} />}
     </>
   );
@@ -527,7 +573,7 @@ export function useDebounced<T>(value: T, ms: number): T {
 export function Shell({ title, head, children, notice, busy }: { title: string; head?: ReactNode; children: ReactNode; notice?: ReactNode; busy?: boolean }) {
   const host = useHost();
   return (
-    <div className="flxan flxan-react" aria-busy={busy ? 'true' : 'false'}>
+    <div className="flxan flxan-react flx-reui" aria-busy={busy ? 'true' : 'false'}>
       <Screen className="flxan-app" width="wide" icon={host.appIcon} title={title} actions={head} notice={notice}>
         {children}
       </Screen>

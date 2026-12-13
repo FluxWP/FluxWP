@@ -59,8 +59,54 @@ async function withPendingContacts(page, check) {
   await page.waitForLoadState('networkidle');
 }
 
+async function expectDesktopSidebar(page) {
+  const result = await page.evaluate(() => {
+    const { wrap, parent, menu, pins, fades } = window.testSidebar;
+    const currentPins = menu.querySelectorAll(':scope > li.flxa-pin');
+    // Only the fixture's bundled logos are guaranteed small enough to inline. Other plugins can supply URLs.
+    const logos = Array.from(menu.querySelectorAll(':scope > li.flxa-logo'))
+      .filter((item) => ['flxseo', 'flx-speed', 'flx-analytics'].includes(window.FLXA.menu.ids[item.id]));
+    const badLogos = logos.filter((item) => {
+      const icon = item.querySelector('.wp-menu-image');
+      if (!icon) return true;
+      const style = getComputedStyle(icon);
+      return !style.backgroundImage.includes('data:image/svg+xml,') || style.opacity !== '1';
+    });
+    return {
+      stable: parent === document.getElementById('adminmenumain') && wrap === document.querySelector('#adminmenumain > #adminmenuwrap')
+        && menu === document.querySelector('#adminmenuwrap > #adminmenu'),
+      samePins: pins.length === currentPins.length && pins.every((pin, i) => pin === currentPins[i]),
+      logos: logos.length, badLogos: badLogos.map((item) => item.id),
+      transition: getComputedStyle(wrap).viewTransitionName, fades,
+    };
+  });
+  assert(result.stable, 'The desktop sidebar must keep the original WordPress nodes and parent');
+  assert(result.samePins, 'Changing the active plugin must not reorder pinned menu nodes');
+  assert(result.logos > 0, 'Expected bundled Flux Admin menu logos');
+  assert.deepEqual(result.badLogos, [], 'Bundled menu logos must be inline and fully opaque');
+  assert.equal(result.transition, 'none', 'The sidebar must not participate in a named view transition');
+  assert.deepEqual(result.fades, [], 'The desktop menu and its logos must not fade during navigation');
+}
+
 async function desktop(page) {
+  // Snapshot the server markup before deferred modules load. The sidebar chunk can beat openSeo().
+  await page.addInitScript(() => {
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive' || window !== window.top) return;
+      const wrap = document.getElementById('adminmenuwrap');
+      if (!wrap) return;
+      const menu = wrap.querySelector('#adminmenu');
+      const pins = Array.from(menu.querySelectorAll(':scope > li.flxa-pin'));
+      const fades = [];
+      window.testSidebar = { wrap, parent: wrap.parentElement, menu, pins, fades };
+      wrap.addEventListener('transitionrun', ({ target, propertyName }) => {
+        if (propertyName === 'opacity' && target.matches('#adminmenuwrap, #adminmenu, .flxa-logo .wp-menu-image')) fades.push(target.id || target.className);
+      });
+    });
+  });
   await openSeo(page);
+  await page.locator('#adminmenuwrap[data-sidebar="sidebar"][data-state]').waitFor({ state: 'attached' });
+  await expectDesktopSidebar(page);
   await withPendingContacts(page, async () => {
     await page.goBack();
     await page.waitForURL('**/admin.php?page=flxseo');
@@ -70,6 +116,7 @@ async function desktop(page) {
   await page.goForward();
   await expectScreen(page, 'flx-crm-contacts');
   await page.locator('.flxcrm-chips').waitFor();
+  await expectDesktopSidebar(page);
   await page.goBack();
   await expectScreen(page, 'flxseo');
 
@@ -92,6 +139,7 @@ async function desktop(page) {
   await search.press('Enter');
   await expectScreen(page, 'flxseo');
   assert(await search.isHidden());
+  await expectDesktopSidebar(page);
 
   const before = await page.evaluate(() => location.href);
   assert(await page.evaluate(() => [
@@ -152,6 +200,107 @@ async function sharedAssets(page) {
   assert.deepEqual(urls.filter((url) => !url.includes('/flx-admin/assets/flux/')), []);
 }
 
+async function crmTabs(page) {
+  page.on('pageerror', (error) => exceptions.push(error.message));
+  const url = site.origin + '/wp-admin/admin.php?page=flx-crm';
+  const tab = (id) => page.locator(`.flxcrm-app [role="tab"][id$="-trigger-${id}"]`);
+  const open = async (suffix) => {
+    await page.goto(url + suffix, { waitUntil: 'domcontentloaded' });
+    await tab('contacts').waitFor();
+    await page.evaluate(() => { window.crmTabs = document.querySelector('.flxcrm-app [role="tablist"]'); });
+  };
+  const check = async (id, hash = '') => {
+    const slug = 'flx-crm-' + id;
+    await page.waitForURL((u) => u.search === '?page=' + slug && u.hash === hash);
+    assert(await page.evaluate((slug) => document.title === window.FlxScreensConfig.routes[slug].title, slug));
+    assert.equal(await tab(id).getAttribute('aria-selected'), 'true');
+    assert.equal(await menu(page, slug).getAttribute('aria-current'), 'page');
+    assert(await page.evaluate(() => window.crmTabs?.isConnected), 'CRM must keep its mounted tab list');
+  };
+
+  // A PHP deep link must be usable with Back even on an empty fixture.
+  await open('-contacts&action=new');
+  await check('contacts', '#/contacts/new');
+  await tab('contacts').click();
+  await check('contacts');
+  await page.goBack();
+  await check('contacts', '#/contacts/new');
+  await page.goForward();
+  await check('contacts');
+  const strip = page.locator('.flxcrm-app .flx-sections__bar');
+  const top = () => strip.evaluate(el => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  const contactsTop = await top();
+  await tab('segments').click();
+  await check('segments');
+  assert.equal(await top(), contactsTop, 'Section descriptions must not move the tab strip');
+  assert(await tab('segments').evaluate((node) => node === document.activeElement), 'Tab focus was stolen');
+  await menu(page, 'flx-crm-contacts').click();
+  await check('contacts');
+  await page.goBack();
+  await check('segments');
+  await page.goForward();
+  await check('contacts');
+
+  // Older bookmarks carry a different parent slug. Filters belong to the child hash.
+  await open('#/segments');
+  await check('segments');
+  await page.evaluate(() => { location.hash = '#/contacts?role=donor'; });
+  await check('contacts', '#/contacts?role=donor');
+  await page.goBack();
+  await check('segments');
+}
+
+async function crmTable(page) {
+  page.on('pageerror', (error) => exceptions.push(error.message));
+  await page.goto(`${site.origin}/wp-admin/admin.php?page=flx-crm-contacts`, { waitUntil: 'domcontentloaded' });
+  const tools = page.locator('.flxcrm-app .flx-data__tools');
+  const toggle = tools.locator('.flx-filters__toggle');
+  const panel = tools.locator('.flx-filters__panel');
+  const view = tools.locator('.flx-data__view');
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  const position = el => el.evaluate(node => {
+    const { x, y } = node.getBoundingClientRect();
+    return [Math.round(x), Math.round(y + scrollY)];
+  });
+  const initial = await position(view);
+  assert.equal((await position(toggle))[1], initial[1]);
+  assert.equal(await view.locator('.flx-data__tool-label').isVisible(), false);
+  const search = tools.locator('input[type=search]');
+  assert(await search.evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart) >= 34));
+  // Check the very first style change. Waiting for the transition to finish
+  // would miss a dark outline flashing from currentColor to transparent.
+  const focus = await search.evaluate(async field => {
+    const initial = getComputedStyle(field).outlineColor;
+    field.focus();
+    const first = getComputedStyle(field).outlineColor;
+    // WordPress animates the shadow itself, so check its size after it settles.
+    await Promise.all(field.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+    const style = getComputedStyle(field);
+    return { initial, first, settled: style.outlineColor, shadow: style.boxShadow };
+  });
+  assert.equal(focus.initial, 'rgba(0, 0, 0, 0)');
+  assert.equal(focus.first, focus.initial);
+  assert.equal(focus.settled, focus.initial);
+  assert(focus.shadow.includes('0px 0px 0px 3px'), 'WP must preserve the Nova focus ring');
+  await toggle.tap();
+  await panel.waitFor();
+  assert.deepEqual(await position(view), initial);
+  assert.equal(await panel.getByRole('combobox').count(), 4);
+  // Exercise scroll locking at the bottom of a long wp-admin page even on an empty test site.
+  await panel.evaluate(el => { el.style.marginBlockStart = '120vh'; });
+  const trigger = panel.getByRole('combobox').first();
+  await trigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const before = await page.evaluate(() => window.scrollY);
+  assert(before > 0);
+  await trigger.tap();
+  await page.getByRole('listbox').waitFor();
+  assert.equal(await page.evaluate(() => window.scrollY), before, 'Opening a ReUI menu reset the page scroll');
+  await page.keyboard.press('Escape');
+  await page.getByRole('listbox').waitFor({ state: 'hidden' });
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+}
+
 async function chatRail(page) {
   await openSeo(page);
   if (!(await page.evaluate(() => !!window.FlxScreensConfig.routes['flx-chat']))) return;
@@ -203,8 +352,8 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [desktop, sharedAssets, mobile, chatRail]) {
-    const touch = check === mobile;
+  for (const check of [desktop, sharedAssets, crmTabs, crmTable, mobile, chatRail]) {
+    const touch = check === mobile || check === crmTable;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
     page.setDefaultTimeout(12_000);

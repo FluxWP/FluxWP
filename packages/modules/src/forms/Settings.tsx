@@ -1,12 +1,13 @@
 // Forms › Settings: the classic settings row over flxFormsSettings / flxFormsSettingsUpdate. One draft for every
 // section; Save sends only what changed. The reCAPTCHA secret is write-only.
+import { Button, Card, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FlxFormsSettingsAllFragment, FlxFormsSettingsUpdateInput } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxFormsClearFiles, FlxFormsSettings, FlxFormsSettingsUpdate } from '@fluxwp/graphql/operations';
-import { Check, Loading, Modal } from '@fluxwp/ui';
-import { Field, errorText, payloadError, useForms } from './common';
+import { Check, Loading } from '@fluxwp/ui';
+import { FormsError, FormsDialog, Field, errorText, payloadError, useForms } from './common';
 
 type S = FlxFormsSettingsAllFragment;
 type Draft = Omit<S, 'secretKeySet' | 'fromHint' | 'trackShortcode' | 'canEmailReport' | 'canEmailStats'>;
@@ -121,7 +122,7 @@ export function SettingsPage() {
     if (s && !draft) setDraft(draftOf(s));
   }, [s, draft]);
 
-  if (q.isError) return <p className="flxfrm-bad">{errorText(q.error, t('Something went wrong.'))}</p>;
+  if (q.isError) return <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError>;
   if (!s || !draft) return <Loading />;
 
   const base = draftOf(s);
@@ -188,15 +189,15 @@ export function SettingsPage() {
   );
   const text = (k: keyof Draft, label: string, opts?: { type?: string; placeholder?: string; note?: string }) => (
     <Field label={label} note={opts?.note}>
-      <input type={opts?.type ?? 'text'} value={String(draft[k] ?? '')} placeholder={opts?.placeholder} onChange={(e) => set(k, e.target.value as never)} />
+      <Input type={opts?.type ?? 'text'} value={String(draft[k] ?? '')} placeholder={opts?.placeholder} onChange={(e) => set(k, e.target.value as never)} />
     </Field>
   );
   const color = (k: keyof Draft, label: string, onPick: (v: string) => void = (v) => set(k, v as never)) => (
-    <label key={k} className="flxfrm-color">
+    <Label key={k} className="flxfrm-color">
       <input type="color" value={String(draft[k])} onChange={(e) => onPick(e.target.value)} aria-label={label} />
       <span>{label}</span>
       <code>{String(draft[k])}</code>
-    </label>
+    </Label>
   );
 
   return (
@@ -204,153 +205,150 @@ export function SettingsPage() {
       <div className="flxfrm-toolbar">
         <div className="flxfrm-seg flxfrm-seg--wrap" role="tablist">
           {sections.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={section === id} className={section === id ? 'is-on' : ''} onClick={() => setSection(id)}>
+            <Button variant={section === id ? 'default' : 'ghost'} size="sm" key={id} type="button" role="tab" aria-selected={section === id} onClick={() => setSection(id)}>
               {label}
-            </button>
+            </Button>
           ))}
         </div>
-        <button type="button" className="flxfrm-btn is-primary" disabled={!dirty || save.isPending} onClick={() => void submit()}>
+        <Button size="sm" type="button" disabled={!dirty || save.isPending} onClick={() => void submit()}>
           {save.isPending ? t('Saving…') : t('Save')}
-        </button>
+        </Button>
       </div>
 
       {section === 'general' ? (
-        <div className="flxfrm-card flxfrm-form">
+        <Card size="sm" className="flxfrm-card flxfrm-form">
           {sw('bootstrap', t('My theme uses Bootstrap'), t('Turn on when the site theme already loads Bootstrap, so forms do not load it again.'))}
           {sw('locationPicker', t('Location picker without Google'), t('Uses OpenStreetMap for map fields; no API key needed.'))}
           {sw('devMode', t('Developer mode'), t('Loads the unminified scripts. Keep it off on a live site.'))}
           <Field label={t('Unused uploads')} note={t('Deletes uploaded files that no response uses any more.')}>
-            <button type="button" className="flxfrm-btn is-danger-text" onClick={() => setAskClear(true)}>
+            <Button variant="outline" size="sm" type="button" className="is-danger-text" onClick={() => setAskClear(true)}>
               {t('Delete unused files')}
-            </button>
+            </Button>
           </Field>
-        </div>
+        </Card>
       ) : null}
 
       {section === 'responses' ? (
-        <div className="flxfrm-card flxfrm-form">
+        <Card size="sm" className="flxfrm-card flxfrm-form">
           <Field label={t('Track code finder')} note={t('Put this shortcode on a page so visitors can look up their response.')}>
-            <button type="button" className="flxfrm-code" onClick={() => void copy(s.trackShortcode)}>
+            <Button variant="secondary" size="xs" type="button" className="flxfrm-code" onClick={() => void copy(s.trackShortcode)}>
               {s.trackShortcode}
-            </button>
+            </Button>
           </Field>
           <Field label={t('Response session')} note={t('How long a visitor stays signed in to their response after opening it.')}>
-            <select value={draft.sessionDuration} onChange={(e) => set('sessionDuration', Number(e.target.value))}>
+            <SelectField value={draft.sessionDuration} onValueChange={(next) => set('sessionDuration', Number(next))}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                <option key={n} value={n}>
+                <SelectOption key={n} value={n}>
                   {n === 1 ? t('1 day') : t('{n} days', { n })}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </Field>
           <Field label={t('Track code style')}>
-            <select value={draft.trackCodeStyle} onChange={(e) => set('trackCodeStyle', e.target.value)}>
+            <SelectField value={draft.trackCodeStyle} onValueChange={(next) => set('trackCodeStyle', next)}>
               {TRACK.map(([v, l]) => (
-                <option key={v} value={v}>
+                <SelectOption key={v} value={v}>
                   {t(l)}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </Field>
           {sw('shortCaptcha', t('Captcha on replies'), t('Visitors solve a captcha before they reply to a response.'))}
           {sw('showUploadedFiles', t('Show uploaded files'), t('Visitors see the files they sent with their response.'))}
           {sw('downloadButton', t('Download button'), t('Shows a button to download the response.'))}
           {sw('adminSeesName', t('Show staff names'), t('Visitors see the name of the staff member who replied.'))}
-        </div>
+        </Card>
       ) : null}
 
       {section === 'colors' ? (
-        <div className="flxfrm-card flxfrm-form">
+        <Card size="sm" className="flxfrm-card flxfrm-form">
           <p className="flxfrm-muted">{t('Colours and font of the response box visitors see after sending a form.')}</p>
           <Field label={t('Preset')}>
-            <select value={draft.respPreset} onChange={(e) => preset(e.target.value)}>
-              <option value="light">{t('Light')}</option>
-              <option value="dark">{t('Dark')}</option>
-              <option value="brand">{t('Brand colour')}</option>
-              <option value="custom">{t('Custom')}</option>
-            </select>
+            <SelectField value={draft.respPreset} onValueChange={preset}>
+              <SelectOption value="light">{t('Light')}</SelectOption>
+              <SelectOption value="dark">{t('Dark')}</SelectOption>
+              <SelectOption value="brand">{t('Brand colour')}</SelectOption>
+              <SelectOption value="custom">{t('Custom')}</SelectOption>
+            </SelectField>
           </Field>
           {draft.respPreset === 'brand' ? color('respBrandColor', t('Brand colour'), (v) => preset('brand', v)) : null}
           <div className="flxfrm-colors">{COLORS.map(([k, l]) => color(k, t(l), (v) => paint(k, v)))}</div>
           <Field label={t('Font family')}>
-            <select value={draft.respFontFamily} onChange={(e) => set('respFontFamily', e.target.value)}>
-              {FONTS.some(([v]) => v === draft.respFontFamily) ? null : <option value={draft.respFontFamily}>{draft.respFontFamily}</option>}
+            <SelectField value={draft.respFontFamily} onValueChange={(next) => set('respFontFamily', next)}>
+              {FONTS.some(([v]) => v === draft.respFontFamily) ? null : <SelectOption value={draft.respFontFamily}>{draft.respFontFamily}</SelectOption>}
               {FONTS.map(([v, l]) => (
-                <option key={v} value={v}>
+                <SelectOption key={v} value={v}>
                   {v === 'inherit' ? t(l) : l}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </Field>
           {text('respFontSize', t('Font size'), { placeholder: '0.9rem', note: t('A size like 0.9rem, 14px or 100%.') })}
           {text('respCustomFont', t('Custom font address'), { placeholder: 'https://…', note: t('Optional stylesheet address of a web font.') })}
-        </div>
+        </Card>
       ) : null}
 
       {section === 'captcha' ? (
-        <div className="flxfrm-card flxfrm-form">
+        <Card size="sm" className="flxfrm-card flxfrm-form">
           <h2>{t('Google reCAPTCHA')}</h2>
           {text('siteKey', t('Site key'))}
           <Field label={t('Secret key')} note={s.secretKeySet && !clearSecret ? t('A secret key is saved. Enter a new one to replace it.') : t('Not saved yet.')}>
             <div className="flxfrm-inline">
-              <input type="password" autoComplete="new-password" value={secret} placeholder={s.secretKeySet && !clearSecret ? '••••••••' : ''} onChange={(e) => setSecret(e.target.value)} />
+              <Input type="password" aria-label={t('Secret key')} autoComplete="new-password" value={secret} placeholder={s.secretKeySet && !clearSecret ? '••••••••' : ''} onChange={(e) => setSecret(e.target.value)} />
               {s.secretKeySet ? (
-                <button type="button" className="flxfrm-btn is-danger-text" disabled={clearSecret} onClick={() => setClearSecret(true)}>
+                <Button variant="outline" size="sm" type="button" className="is-danger-text" disabled={clearSecret} onClick={() => setClearSecret(true)}>
                   {t('Remove')}
-                </button>
+                </Button>
               ) : null}
             </div>
           </Field>
           {sw('silentCaptcha', t('Silent captcha'), t('Human Shield checks visitors in the background, without a puzzle.'))}
-        </div>
+        </Card>
       ) : null}
 
       {section === 'email' ? (
-        <div className="flxfrm-card flxfrm-form">
+        <Card size="sm" className="flxfrm-card flxfrm-form">
           {text('adminEmail', t('Admin e-mail'), { type: 'email', note: t('New responses are sent to this address.') })}
           {text('fromEmail', t('Sender address'), { type: 'email', placeholder: s.fromHint, note: t('Use an address on this site’s domain so mail is not marked as spam.') })}
           {sw('smtp', t('This server can send e-mail'), t('Turn on after you set up SMTP (Flux Mail or another mail plugin).'))}
           {sw('weeklyReport', t('Weekly report'), s.canEmailReport ? t('A weekly summary of responses by e-mail.') : t('Only an administrator can change this.'), !s.canEmailReport)}
           {sw('emailStatsReport', t('E-mail statistics report'), s.canEmailStats ? t('Delivery statistics of form e-mails.') : t('Only an administrator can change this.'), !s.canEmailStats)}
-        </div>
+        </Card>
       ) : null}
 
       {section === 'template' ? (
-        <div className="flxfrm-card flxfrm-form">
+        <Card size="sm" className="flxfrm-card flxfrm-form">
           <Field label={t('E-mail template (HTML)')} note={t('Leave empty for the default. A template must contain shortcode_message where the message goes.')}>
-            <textarea rows={14} className="flxfrm-mono" value={draft.emailTemplate} onChange={(e) => set('emailTemplate', e.target.value)} />
+            <Textarea rows={14} className="flxfrm-mono" value={draft.emailTemplate} onChange={(e) => set('emailTemplate', e.target.value)} />
           </Field>
           <div className="flxfrm-colors">
             {color('emailButtonColor', t('Button colour'))}
             {color('emailButtonText', t('Button text colour'))}
           </div>
-        </div>
+        </Card>
       ) : null}
 
       {section === 'sms' ? (
-        <div className="flxfrm-card flxfrm-form">
+        <Card size="sm" className="flxfrm-card flxfrm-form">
           <Field label={t('SMS sender')}>
-            <select value={draft.smsSender} onChange={(e) => set('smsSender', e.target.value)}>
-              <option value="null">{t('Off')}</option>
-              <option value="wp_sms_plugin">{t('WP SMS plugin')}</option>
-            </select>
+            <SelectField value={draft.smsSender} onValueChange={(next) => set('smsSender', next)}>
+              <SelectOption value="null">{t('Off')}</SelectOption>
+              <SelectOption value="wp_sms_plugin">{t('WP SMS plugin')}</SelectOption>
+            </SelectField>
           </Field>
           {text('smsAdminNumbers', t('Admin phone numbers'), { type: 'tel', placeholder: '+12345678900', note: t('Numbers that get an SMS for new responses, separated by commas.') })}
-        </div>
+        </Card>
       ) : null}
 
       {askClear ? (
-        <Modal title={t('Delete unused files')} onClose={() => setAskClear(false)}>
-          <p>{t('Delete uploaded files that no response uses? This cannot be undone.')}</p>
-          <div className="flxfrm-actions is-end">
-            <button type="button" className="flxfrm-btn" onClick={() => setAskClear(false)}>
-              {t('Cancel')}
-            </button>
-            <button type="button" className="flxfrm-btn is-danger" disabled={clear.isPending} onClick={() => void clearFiles()}>
-              {t('Delete')}
-            </button>
-          </div>
-        </Modal>
+        <FormsDialog title={t('Delete unused files')} onClose={() => setAskClear(false)} description={t('Delete uploaded files that no response uses? This cannot be undone.')}>
+          <Button variant="outline" size="sm" type="button" onClick={() => setAskClear(false)}>
+            {t('Cancel')}
+          </Button>
+          <Button variant="destructive" size="sm" type="button" disabled={clear.isPending} onClick={() => void clearFiles()}>
+            {t('Delete')}
+          </Button>
+        </FormsDialog>
       ) : null}
     </div>
   );

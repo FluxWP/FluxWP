@@ -1,0 +1,93 @@
+// @vitest-environment happy-dom
+import { act, useState } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, SelectField,
+  SelectGroup, SelectLabel, SelectOption, Sheet, SheetContent, SheetDescription, SheetTitle,
+} from './reui';
+
+let root: Root;
+let screen: HTMLElement;
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  screen = document.body.appendChild(document.createElement('section'));
+  screen.className = 'flx-reui';
+  root = createRoot(screen);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  screen.remove();
+  vi.unstubAllGlobals();
+});
+
+const key = (target: HTMLElement, value: string) => act(async () => {
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }));
+});
+const find = (selector: string) => screen.querySelector<HTMLElement>(selector)!;
+
+it('retains empty and numeric filter values, form submission and the owning screen inside a sheet', async () => {
+  const submit = vi.fn();
+  const change = vi.fn();
+  function Filter() {
+    const [value, set] = useState('');
+    return (
+      <form onSubmit={submit}>
+        <SelectField aria-label="Segment" name="segment" value={value} required onValueChange={v => { change(v); set(v); }}>
+          <SelectOption value="">Tümü</SelectOption>
+          <SelectGroup>
+            <SelectLabel>Bölge</SelectLabel>
+            <SelectOption value={7}>İzmir</SelectOption>
+          </SelectGroup>
+        </SelectField>
+      </form>
+    );
+  }
+  await act(async () => root.render(
+    <Sheet defaultOpen>
+      <SheetContent>
+        <SheetTitle>Kişiler</SheetTitle>
+        <SheetDescription>Filtrele</SheetDescription>
+        <Filter />
+      </SheetContent>
+    </Sheet>,
+  ));
+  const trigger = find('[role=combobox]');
+  const form = screen.querySelector('form')!;
+  expect(trigger.textContent).toBe('Tümü');
+  expect(trigger.getAttribute('aria-label')).toBe('Segment');
+  expect(new FormData(form).get('segment')).toBe('');
+  expect(change).not.toHaveBeenCalled();
+  await key(trigger, 'Enter');
+  expect(find('[role=listbox]')).toBeTruthy();
+  await key(find('[role=group] [role=option]'), 'Enter');
+  expect(change).toHaveBeenCalledExactlyOnceWith('7');
+  expect(trigger.textContent).toBe('İzmir');
+  expect(new FormData(form).get('segment')).toBe('7');
+  await key(trigger, 'ArrowDown');
+  await key(find('[role=option]'), 'Enter');
+  expect(change).toHaveBeenLastCalledWith('');
+  expect(trigger.textContent).toBe('Tümü');
+  expect(new FormData(form).get('segment')).toBe('');
+  expect(find('[role=dialog]')).toBeTruthy();
+  expect(submit).not.toHaveBeenCalled();
+});
+
+it('keeps dropdown commands within the active screen and supports keyboard selection', async () => {
+  const onSelect = vi.fn();
+  await act(async () => root.render(
+    <DropdownMenu>
+      <DropdownMenuTrigger>Sütun</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem disabled>Sola taşı</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onSelect}>Sağa taşı</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>,
+  ));
+  await key(find('button'), 'Enter');
+  expect(find('[role=menu]')).toBeTruthy();
+  expect(find('[role=menuitem]').getAttribute('aria-disabled')).toBe('true');
+  await key(find('[role=menuitem]:last-child'), 'Enter');
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(find('[role=menu]')).toBeNull();
+});

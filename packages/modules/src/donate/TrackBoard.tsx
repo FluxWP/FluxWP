@@ -23,7 +23,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateTrack, FlxDonateTrackBoard, FlxDonationTrackApply, FlxDonationTrackMove } from '@fluxwp/graphql/operations';
 import type { FlxDonateTrackBoardQuery, FlxDonationTrackBoardFilter } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Modal, Screen, Select, type TabItem } from '@fluxwp/ui';
-import { Badge, Button, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Badge, Button, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { feedPoll } from '@fluxwp/runtime/src/feed';
 import { useHost } from '../host';
 import { donationBadgeVariant, Go, Ico, useDonate } from './shared';
@@ -506,14 +506,14 @@ export function Board({ query, notice, tabs, onTab, openId = 0, onOpenItem }: { 
           <Select value={String(filter.typeId ?? '')} onChange={(x) => patch('typeId', Number(x) || undefined)} options={[{ value: '', label: t('All types') }, ...d.types]} aria-label={t('Donation type')} />
         ) : null}
         <Select value={filter.place ?? ''} onChange={(x) => patch('place', x)} options={[{ value: '', label: `— ${d.partnerLabel} —` }, ...d.places]} aria-label={d.partnerLabel} />
-        <NativeSelect value={String(filter.year ?? '')} onChange={(e) => patch('year', Number(e.target.value) || undefined)} aria-label={t('Year')}>
-          <NativeSelectOption value="">{t('All years')}</NativeSelectOption>
+        <SelectField value={String(filter.year ?? '')} onValueChange={(next) => patch('year', Number(next) || undefined)} aria-label={t('Year')}>
+          <SelectOption value="">{t('All years')}</SelectOption>
           {d.years.map((x) => (
-            <NativeSelectOption key={x.value} value={x.value}>
+            <SelectOption key={x.value} value={x.value}>
               {x.label}
-            </NativeSelectOption>
+            </SelectOption>
           ))}
-        </NativeSelect>
+        </SelectField>
         <Check switch checked={!!filter.late} onChange={(x) => patch('late', x)}>
           {t('Only late ones')}
         </Check>
@@ -1035,13 +1035,13 @@ function MoveForm({
                     placeholder={types.length > 1 ? t('Agreed price of each type') : t('No agreement')}
                     onChange={(e) => (setOwn(true), setPrice(e.target.value.replace(/[^0-9.,]/g, '')))}
                   />
-                  <NativeSelect value={cur} onChange={(e) => (setOwn(true), setCur(e.target.value))} aria-label={t('Currency')}>
+                  <SelectField value={cur} onValueChange={(next) => (setOwn(true), setCur(next))} aria-label={t('Currency')}>
                     {d.currencies.map((c) => (
-                      <NativeSelectOption key={c} value={c}>
+                      <SelectOption key={c} value={c}>
                         {c}
-                      </NativeSelectOption>
+                      </SelectOption>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                   {changed && a ? (
                     <Button variant="outline" size="sm" type="button" onClick={() => (setOwn(false), setPrice(String(a.price)), setCur(a.currency))}>
                       {t('Agreed: %s', a.text)}

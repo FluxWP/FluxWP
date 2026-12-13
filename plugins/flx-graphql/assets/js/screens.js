@@ -379,7 +379,9 @@
 
 	var bar = null;
 	var barTimer = 0;
+	var loading = false;
 	function progress(on) {
+		loading = on;
 		if (!bar) {
 			bar = d.createElement('div');
 			bar.className = 'flx-screens-bar';
@@ -477,14 +479,91 @@
 		el.dataset.theme = t;
 	}
 
+	function pushScreen(m) {
+		w.history.pushState({ flxScreen: 1, flxPos: position + 1 }, '', m.url.href);
+		position = historyIndex();
+	}
+
+	function commitScreen(m, el, rt, focus) {
+		swapClass(d.body, current.route.hook, m.route.hook);
+		swapClass(d.body, current.route.bodyClass, m.route.bodyClass);
+		d.title = m.route.title;
+		markMenu(m);
+		if (focus) {
+			w.scrollTo(0, 0);
+			try {
+				el.focus({ preventScroll: true });
+			} catch (e) { /* old browsers */ }
+		}
+		announce(m.route.title);
+		current = { page: m.page, start: m.start, route: m.route, el: el, rt: rt };
+		if (loading) {
+			progress(false);
+		}
+		try {
+			d.dispatchEvent(new CustomEvent('flx-screens:navigate', { detail: { page: m.page, route: m.route, el: el } }));
+		} catch (e) { /* old browsers */ }
+	}
+
+	// A module opts in per mounted root. Its resolver identifies the child view;
+	// the navigator still validates the parent menu page, permissions and dependencies.
+	var sectionRouters = new Map();
+	function sectionTarget(m) {
+		var router = sectionRouters.get(current.el);
+		if (!router || !m || current.route.pageLoad || m.route.module !== current.route.module) {
+			return null;
+		}
+		var href = router.resolve(m.url);
+		var target = href && match(href);
+		return target && target.route.module === current.route.module ? target : null;
+	}
+
+	function showSection(m, push, focus) {
+		++seq; // Cancel a pending cross-package navigation, including its deferred mount.
+		clearTimeout(hoverTimer);
+		if (loading) {
+			progress(false);
+			onlyCss(current.route);
+		}
+		if (push) {
+			pushScreen(m);
+		} else if (location.href !== m.url.href) {
+			w.history.replaceState(w.history.state, '', m.url.href);
+		}
+		sectionRouters.get(current.el).show(m.url.hash, m.start, push && !focus);
+		if (focus || m.page !== current.page || m.start !== current.start) {
+			commitScreen(m, current.el, current.rt, focus);
+		}
+	}
+
+	function syncSections() {
+		var router = current && !current.route.pageLoad && sectionRouters.get(current.el);
+		if (!router) {
+			return;
+		}
+		var url = new URL(location.href);
+		if (url.searchParams.get('page') !== current.page) {
+			return;
+		}
+		// Only the initial PHP-rendered entry may contain legacy record arguments.
+		var href = router.resolve(url, true);
+		var m = href && match(href);
+		if (m && m.route.module === current.route.module && m.url.href !== location.href) {
+			if (needsMet(m.route)) {
+				showSection(m, false, false);
+			} else {
+				location.replace(m.url.href);
+			}
+		}
+	}
+
 	function navigate(m, push) {
 		var token = ++seq;
 		var from = current;
 		progress(true);
 		if (push) {
 			// Screens read their own arguments from the address when they mount.
-			w.history.pushState({ flxScreen: 1, flxPos: position + 1 }, '', m.url.href);
-			position = historyIndex();
+			pushScreen(m);
 		}
 		var data = prefetchData(m.route);
 		var code = runtime(m.route).then(function (rt) {
@@ -522,26 +601,8 @@
 				}
 				el.id = id;
 				wrap.className = 'wrap flx-screen-wrap' + (m.route.wrapClass ? ' ' + m.route.wrapClass : '');
-				swapClass(d.body, from.route.hook, m.route.hook);
-				swapClass(d.body, from.route.bodyClass, m.route.bodyClass);
-				d.title = m.route.title;
-				markMenu(m);
-				w.scrollTo(0, 0);
-				try {
-					el.focus({ preventScroll: true });
-				} catch (e) { /* old browsers */ }
-				announce(m.route.title);
-				current = { page: m.page, start: m.start, route: m.route, el: el, rt: Promise.resolve(rt) };
-				progress(false);
-				var ev;
-				try {
-					ev = new CustomEvent('flx-screens:navigate', { detail: { page: m.page, route: m.route, el: el } });
-				} catch (e) {
-					ev = null;
-				}
-				if (ev) {
-					d.dispatchEvent(ev);
-				}
+				commitScreen(m, el, Promise.resolve(rt), true);
+				syncSections();
 			});
 		});
 	}
@@ -563,24 +624,53 @@
 		if (!cfg.on || !current || current.route.pageLoad) {
 			return false;
 		}
+		// A different package may already have pushed its address while the old screen is still
+		// visible. Resolve its local links against the mounted screen in that case.
+		if (typeof href === 'string' && href.indexOf('#/') === 0 && sectionRouters.has(current.el)) {
+			var local = new URL(adminPath + current.route.file, location.href);
+			local.searchParams.set('page', current.page);
+			var args = current.route.args || {};
+			Object.keys(args).forEach(function (k) { local.searchParams.set(k, args[k]); });
+			if (current.route.startParam && current.start) {
+				local.searchParams.set(current.route.startParam, current.start);
+			}
+			local.hash = href;
+			href = local.href;
+		}
 		var m = match(href);
+		var section = sectionTarget(m);
+		var focus = section && !m.url.hash;
+		m = section || m;
 		if (!m || !needsMet(m.route)) {
 			return false;
 		}
 		var here = new URL(location.href);
 		if (m.url.pathname === here.pathname && m.url.search === here.search && m.page === current.page) {
 			// Same screen: a hash link, or a click on the item already open.
-			return m.url.hash !== here.hash ? false : true;
+			if (!section || m.url.hash === here.hash) {
+				return m.url.hash === here.hash;
+			}
 		}
 		if (!w.dispatchEvent(new Event('flx-screens:before', { cancelable: true }))) {
 			return false; // Let the browser's beforeunload guard handle an unsaved form.
 		}
-		openScreen(m, push !== false);
+		if (section) {
+			showSection(m, push !== false, focus);
+		} else {
+			openScreen(m, push !== false);
+		}
 		return true;
 	}
 
 	var api = {
 		nonce: cfg.nonce,
+		bindSections: cfg.on ? function (el, router) {
+			sectionRouters.set(el, router);
+			if (current && current.el === el) {
+				syncSections();
+			}
+			return function () { sectionRouters.delete(el); };
+		} : undefined,
 		go: function (href) {
 			return go(href, true);
 		},
@@ -626,6 +716,7 @@
 		if (r.bundle.screensCss) {
 			cssLink({ bundle: { css: r.bundle.screensCss, id: r.bundle.screensId } });
 		}
+		syncSections();
 	}
 
 	d.addEventListener('click', function (e) {
@@ -636,7 +727,9 @@
 		if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) {
 			return;
 		}
-		if (go(a.href, true)) {
+		var raw = a.getAttribute('href');
+		var local = current && sectionRouters.has(current.el) && current.el.contains(a) && raw.indexOf('#/') === 0;
+		if (go(local ? raw : a.href, true)) {
 			e.preventDefault();
 		}
 	});
@@ -684,7 +777,11 @@
 			location.reload();
 			return;
 		}
-		if (m.page === current.page && m.start === current.start) {
+		var section = sectionTarget(m);
+		if (section) {
+			m = section;
+		}
+		if (!section && m.page === current.page && m.start === current.start) {
 			// This may be Back while the next page is still loading.
 			if (typeof index === 'number') {
 				position = index;
@@ -696,7 +793,11 @@
 			return;
 		}
 		if (!cfg.on || current.route.pageLoad || !needsMet(m.route)) {
-			location.reload();
+			if (section && m.url.href !== location.href) {
+				location.replace(m.url.href);
+			} else {
+				location.reload();
+			}
 			return;
 		}
 		if (!w.dispatchEvent(new Event('flx-screens:before', { cancelable: true }))) {
@@ -718,7 +819,11 @@
 		if (typeof index === 'number') {
 			position = index;
 		}
-		openScreen(m, false);
+		if (section) {
+			showSection(m, false, false);
+		} else {
+			openScreen(m, false);
+		}
 	});
 
 	// Module scripts (the bundle) run before DOMContentLoaded, after this classic script.

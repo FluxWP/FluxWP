@@ -9,8 +9,7 @@
 .flx-reui.flxb .flxdn-table--gifts [data-state=selected] > td { background: color-mix(in srgb, var(--flux-primary, #4338ca) 8%, var(--flux-surface, #fff)); }
 .flx-reui.flxb .flxdn-table--gifts .flxdn-row-main { pointer-events: auto; }
 .flx-reui.flxb .flxdn-select-field { display: grid; min-width: 0; gap: .375rem; }
-.flx-reui.flxb .flxdn-select-field [data-slot=native-select-wrapper] { width: 100%; min-width: 0; }
-.flx-reui.flxb .flxdn-select-field select { width: 100%; max-width: 17rem; min-width: 0; }
+.flx-reui.flxb .flxdn-select-field [data-slot=select-trigger] { width: 100%; max-width: 17rem; min-width: 0; }
 .flx-reui.flxb .flxdn-sheet[data-side=right] { display: flex; flex-direction: column; width: min(100%, 33rem); max-width: 100%; overflow: hidden; gap: 0; }
 .flx-reui.flxb .flxdn-sheet [data-slot=sheet-header] { padding: 1.25rem 3rem 1.1rem 1.25rem; border-bottom: 1px solid var(--flux-border, #e4e4e7); }
 .flx-reui.flxb .flxdn-sheet [data-slot=sheet-title] { margin: 0; outline: none; }
@@ -27,9 +26,8 @@
 .flx-reui.flxb .flxdn-sheet-edit p { margin: 0; color: var(--flux-text-muted, #52525b); }
 .flx-reui.flxb .flxdn-quick-edit { display: grid; gap: .5rem; grid-template-columns: minmax(0,1fr) auto; align-items: end; min-width: 0; }
 .flx-reui.flxb .flxdn-quick-edit label { grid-column: 1 / -1; }
-.flx-reui.flxb .flxdn-quick-edit [data-slot=native-select-wrapper],
-.flx-reui.flxb .flxdn-quick-edit select { width: 100%; min-width: 0; max-width: none; }
-.flx-reui.flxb .flxdn-quick-edit:has(.flxdn-quick-confirm) [data-slot=native-select-wrapper] { grid-column: 1 / -1; }
+.flx-reui.flxb .flxdn-quick-edit [data-slot=select-trigger] { width: 100%; min-width: 0; max-width: none; }
+.flx-reui.flxb .flxdn-quick-edit:has(.flxdn-quick-confirm) [data-slot=select-trigger] { grid-column: 1 / -1; }
 .flx-reui.flxb .flxdn-quick-confirm { display: flex; gap: .5rem; flex-wrap: wrap; grid-column: 1 / -1; }
 .flx-reui.flxb .flxdn-quick-confirm p { width: 100%; }
 .flx-reui.flxb .flxdn-quick-names { display: grid; gap: .75rem; }
@@ -40,7 +38,7 @@
 .flx-reui.flxb .flxdn-sheet [data-slot=sheet-footer] { flex-direction: row; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; padding: 1rem 1.25rem; border-top: 1px solid var(--flux-border, #e4e4e7); }
 @media (max-width: 480px) {
   .flx-reui.flxb .flxdn-quick-edit { grid-template-columns: minmax(0,1fr); }
-  .flx-reui.flxb .flxdn-select-field select { max-width: none; }
+  .flx-reui.flxb .flxdn-select-field [data-slot=select-trigger] { max-width: none; }
   .flx-reui.flxb .flxdn-sheet-body { padding: 1rem; }
   .flx-reui.flxb .flxdn-sheet [data-slot=sheet-footer] > * { flex: 1 1 auto; }
 }

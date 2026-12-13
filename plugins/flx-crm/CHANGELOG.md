@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 0.15.0
+
+- Genel bakış, kişiler, yinelenen kayıtlar, segmentler, yolculuklar, etkinlikler ve ayarlar ortak ReUI kartlarını, tablolarını ve form alanlarını kullanıyor.
+- Kişi bilgilerini sağdan açılan panelde düzenleyebilirsiniz. Kayıt sırasında oluşan hatalar aynı panelde gösteriliyor.
+- Etkinlik mesajlarında bir dosya kaldırıldığında veya medya kitaplığından başka bir dosya seçildiğinde önceki yükleme gönderime eklenmiyor.
+
 ## 0.14.3
 
 - Alt menüden açılan ekranlar kendi başlangıç verilerini yüklüyor. Etkinlikler ekranı WordPress medya kitaplığını gerektiğinde açabiliyor.

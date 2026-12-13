@@ -7,7 +7,7 @@ import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxDonateAdd, FlxDonationAdd, FlxDonationRequest } from '@fluxwp/graphql/operations';
 import type { FlxDonateAddQuery } from '@fluxwp/graphql/types';
 import { Check, DatePicker, Loading, Screen } from '@fluxwp/ui';
-import { Button, Card, CardHeader, CardTitle, Input, Label, NativeSelect, NativeSelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Button, Card, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { useBackButton, useDonate } from './shared';
 import { Failed } from './Subscriptions';
@@ -258,13 +258,13 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
               <div className="flxdn-add2__gift">
                 <div className="flxdn-field">
                   <Label htmlFor="flxdn-a-pick">{t('Donation type')}</Label>
-                  <NativeSelect id="flxdn-a-pick" value={pick} onChange={(e) => setPick(e.target.value)}>
+                  <SelectField id="flxdn-a-pick" value={pick} onValueChange={setPick}>
                     {picks.map((p) => (
-                      <NativeSelectOption key={p.value} value={p.value}>
+                      <SelectOption key={p.value} value={p.value}>
                         {p.label}
-                      </NativeSelectOption>
+                      </SelectOption>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                   {!free ? (
                     <Button variant="link" size="sm" type="button" className="flxdn-linkbtn flxdn-add2__more" onClick={togglePrice} aria-expanded={priceOpen}>
                       {t('Different unit price')}
@@ -298,13 +298,13 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
                   </div>
                   <div className="flxdn-field">
                     <Label htmlFor="flxdn-a-cur">{t('Currency')}</Label>
-                    <NativeSelect id="flxdn-a-cur" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                    <SelectField id="flxdn-a-cur" value={currency} onValueChange={setCurrency}>
                       {f.currencies.map((c) => (
-                        <NativeSelectOption key={c.value} value={c.value}>
+                        <SelectOption key={c.value} value={c.value}>
                           {c.label}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                   </div>
                 </div>
               ) : null}
@@ -432,14 +432,14 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
               {f.accounts.length && method === 'bank_transfer' ? (
                 <div className="flxdn-field">
                   <Label htmlFor="flxdn-a-acc">{t('Account')}</Label>
-                  <NativeSelect id="flxdn-a-acc" value={account} onChange={(e) => setAccount(e.target.value)}>
-                    <NativeSelectOption value="">—</NativeSelectOption>
+                  <SelectField id="flxdn-a-acc" value={account} onValueChange={setAccount}>
+                    <SelectOption value="">—</SelectOption>
                     {f.accounts.map((a) => (
-                      <NativeSelectOption key={a.value} value={a.value}>
+                      <SelectOption key={a.value} value={a.value}>
                         {a.label}
-                      </NativeSelectOption>
+                      </SelectOption>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                 </div>
               ) : null}
               <div className="flxdn-field">
@@ -467,14 +467,14 @@ function Record({ f, notice }: { f: F; notice: ReactNode }) {
                 {f.referrals.length ? (
                   <div className="flxdn-field">
                     <Label htmlFor="flxdn-a-refuser">{t('Referral')}</Label>
-                    <NativeSelect id="flxdn-a-refuser" value={ref} onChange={(e) => setRef(e.target.value)}>
-                      <NativeSelectOption value="0">{t('None')}</NativeSelectOption>
+                    <SelectField id="flxdn-a-refuser" value={ref} onValueChange={setRef}>
+                      <SelectOption value="0">{t('None')}</SelectOption>
                       {f.referrals.map((r) => (
-                        <NativeSelectOption key={r.value} value={r.value}>
+                        <SelectOption key={r.value} value={r.value}>
                           {r.label}
-                        </NativeSelectOption>
+                        </SelectOption>
                       ))}
-                    </NativeSelect>
+                    </SelectField>
                     <p className="flxdn-help">{t('The staff member who brought this donation. They see it under their referrals.')}</p>
                   </div>
                 ) : null}
@@ -612,24 +612,24 @@ function Request({ f, notice }: { f: F; notice: ReactNode }) {
                   <div className="flxdn-fields-2">
                     <div className="flxdn-field">
                       <Label htmlFor="flxdn-r-type">{t('Donation type')}</Label>
-                      <NativeSelect id="flxdn-r-type" value={tid} onChange={(e) => pickType(e.target.value)}>
+                      <SelectField id="flxdn-r-type" value={tid} onValueChange={pickType}>
                         {f.types.map((ty) => (
-                          <NativeSelectOption key={ty.databaseId} value={String(ty.databaseId)}>
+                          <SelectOption key={ty.databaseId} value={String(ty.databaseId)}>
                             {ty.title}
-                          </NativeSelectOption>
+                          </SelectOption>
                         ))}
-                      </NativeSelect>
+                      </SelectField>
                     </div>
                     <div className="flxdn-field">
                       <Label htmlFor="flxdn-r-opt">{t('Option')}</Label>
-                      <NativeSelect id="flxdn-r-opt" value={okey} onChange={(e) => setOkey(e.target.value)}>
-                        {!d || d.free || !opts.length ? <NativeSelectOption value="">{t('Free amount')}</NativeSelectOption> : null}
+                      <SelectField id="flxdn-r-opt" value={okey} onValueChange={setOkey}>
+                        {!d || d.free || !opts.length ? <SelectOption value="">{t('Free amount')}</SelectOption> : null}
                         {opts.map((o) => (
-                          <NativeSelectOption key={o.key} value={o.key}>
+                          <SelectOption key={o.key} value={o.key}>
                             {o.label + (o.price > 0 && d ? ' — ' + money(o.price, d.currency) : '')}
-                          </NativeSelectOption>
+                          </SelectOption>
                         ))}
-                      </NativeSelect>
+                      </SelectField>
                     </div>
                   </div>
                   <div className="flxdn-fields-2">

@@ -1,6 +1,6 @@
 // Yeni sohbet penceresi, sekmeli emoji seçici, ses kaydı çubuğu (klasik Flux Chat işaretlemesi).
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Input, Label, NativeSelect, NativeSelectOption } from '@fluxwp/ui/reui';
+import { Button, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import type { WaEngine } from './engine';
 import { I } from './icons';
 import { Ib, Modal, fmtSecs, store, useL } from './ui';
@@ -101,13 +101,13 @@ export function NewChat({ engine, prefill, prefName, onClose, onOpen, toast }: {
       {conns.length > 1 && (
         <div className="flxc-lbl">
           <Label htmlFor={id + '-account'}>{L('Hangi hattan?')}</Label>
-          <NativeSelect id={id + '-account'} className="flxc-select" value={conn} onChange={(e) => setConn(e.target.value)}>
+          <SelectField id={id + '-account'} className="flxc-select" value={conn} onValueChange={setConn}>
             {conns.map((c) => (
-              <NativeSelectOption key={c.id} value={c.id}>
+              <SelectOption key={c.id} value={c.id}>
                 {c.label}
-              </NativeSelectOption>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
       )}
       <Button type="button" className="flxc-btn flxc-btn-block" disabled={disabled} aria-busy={busy} onClick={() => void go()}>

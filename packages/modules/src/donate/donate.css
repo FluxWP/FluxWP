@@ -1443,14 +1443,12 @@ html.flxa-dark .flxdn .flxdn-state--ok, .flux-root[data-theme="dark"] .flxdn .fl
 .flx-reui .flxdn .flxdn-tablefoot { padding-block: 12px; background: var(--flxdn-surface); }
 .flx-reui .flxdn .flxdn-member [data-slot="badge"] { margin-inline-start: 6px; }
 
-/* NativeSelect adds its own chevron and a wrapper around the native control. */
 .flx-reui .flxdn .flxdn-field,
 .flx-reui .flxdn .flxdn-form,
-.flx-reui .flxdn [data-slot="native-select-wrapper"] { min-width: 0; max-width: 100%; }
-.flx-reui .flxdn :is(.flxdn-form, .flxdn-filters--lib, .flxdn-field) [data-slot="native-select-wrapper"] { width: 100%; }
-.flx-reui .flxdn .flxdn-bprice [data-slot="native-select-wrapper"] { flex: 0 0 auto; width: auto; }
-.flx-reui .flxdn select[data-slot="native-select"] { background-image: none; padding-right: 32px; }
-.flx-reui .flxdn :is(.flxdn-form, .flxdn-filters) :is(.cn-input, .cn-native-select, .cn-textarea):not(:focus, [aria-invalid="true"]) {
+.flx-reui .flxdn [data-slot=select-trigger] { min-width: 0; max-width: 100%; }
+.flx-reui .flxdn :is(.flxdn-form, .flxdn-filters--lib, .flxdn-field) [data-slot=select-trigger] { width: 100%; }
+.flx-reui .flxdn .flxdn-bprice [data-slot=select-trigger] { flex: 0 0 auto; width: auto; }
+.flx-reui .flxdn :is(.flxdn-form, .flxdn-filters) :is(.cn-input, [data-slot=select-trigger], .cn-textarea):not(:focus, [aria-invalid="true"]) {
 	border-color: var(--flux-border); border-radius: var(--flux-radius-sm);
 }
 .flx-reui .flxdn .flxdn-field > .cn-label { line-height: 1.4; font-size: 13px; font-weight: 600; }
@@ -1469,5 +1467,5 @@ html.flxa-dark .flxdn .flxdn-state--ok, .flux-root[data-theme="dark"] .flxdn .fl
 	.flx-reui .flxdn .flxdn-kpi.cn-card { padding: 12px; }
 	.flx-reui .flxdn .flxdn-table td { white-space: normal; overflow-wrap: anywhere; }
 	.flx-reui .flxdn .flxdn-table .cn-table-row { border-bottom: 0; }
-	.flx-reui .flxdn .flxdn-bfilters [data-slot="native-select-wrapper"] { flex: 1 1 40%; }
+	.flx-reui .flxdn .flxdn-bfilters [data-slot=select-trigger] { flex: 1 1 40%; }
 }
