@@ -7,7 +7,7 @@
 
 .flx-filters__search { grid-area: search; position: relative; display: flex; align-items: center; min-width: 0; margin: 0; }
 .flx-reui .flx-filters__search .cn-input {
-  width: 100%; min-width: 0; min-height: 40px; text-overflow: ellipsis;
+  width: 100%; min-width: 0; text-overflow: ellipsis;
   /* The wp-admin #wpbody-content input rule sets physical padding. Reserve room for the icon in both directions. */
   padding-inline-start: 38px !important;
 }
@@ -43,7 +43,7 @@
   color: var(--foreground); font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .flx-reui .flx-filters__options input[type=checkbox] {
-  flex: none; margin: 0; padding: 0; width: 16px; min-width: 16px; height: 16px; min-height: 0;
+  flex: none; margin: 0; padding: 0; min-height: 0;
   border-radius: 5px; accent-color: var(--primary); cursor: pointer;
 }
 .flx-reui .flx-filters__options .flx-filters__clear { margin-inline-start: auto; font-size: 12px; }

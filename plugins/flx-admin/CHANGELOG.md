@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.1
+
+- ReUI arama, seçim ve filtre alanları araç çubuğuyla aynı yükseklikte. Yazı ve onay kutusu boyutu ekran genişliğine uyarlanır. Tek sayfada da sayfa boyutu ve gezinme düğmeleri görünür.
+
 ## 1.23.0
 
 - Ortak ReUI tablolarında aranabilir sütun grupları ve görünüm ayarları. Açılabilir filtre satırı, koşul grupları, alt tablo ve farklı genişliklerde ayrıntı paneli desteği.

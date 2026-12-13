@@ -175,49 +175,31 @@ export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_
   const from = (cur - 1) * per + 1;
   const to = Math.min(total, cur * per);
   const opts = options.includes(per) ? options : [...options, per].sort((a, b) => a - b);
-  const go = (n: number) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    onPage(n);
-  };
   return (
     <nav className="flxa-pages" aria-label={pagesLabel}>
       <span className="flxa-pages__info">{s.range.replace('%1$s', nf.format(from)).replace('%2$s', nf.format(to)).replace('%3$s', nf.format(total))}</span>
-      {pages > 1 ? (
-        <span className="flxa-pages__links">
-          {cur > 1 ? (
-            <Button asChild variant="outline" size={null} className="prev page-numbers">
-              <a href="#" onClick={go(cur - 1)}>
-                <span aria-hidden="true">‹</span>
-                <span className="screen-reader-text">{s.prev}</span>
-              </a>
+      <span className="flxa-pages__links">
+        <Button type="button" variant="outline" size={null} className="prev page-numbers"
+          aria-label={s.prev} disabled={cur === 1} onClick={() => onPage(cur - 1)}>
+          <span aria-hidden="true" dir="ltr">‹</span>
+        </Button>
+        {pageList(cur, pages).map((n, i) =>
+          n === 'dots' ? (
+            <span key={'d' + i} className="page-numbers dots">…</span>
+          ) : n === cur ? (
+            <span key={n} aria-current="page" className="page-numbers current">{nf.format(n)}</span>
+          ) : (
+            <Button type="button" key={n} variant="outline" size={null} className="page-numbers" onClick={() => onPage(n)}>
+              {nf.format(n)}
             </Button>
-          ) : null}
-          {pageList(cur, pages).map((n, i) =>
-            n === 'dots' ? (
-              <span key={'d' + i} className="page-numbers dots">
-                …
-              </span>
-            ) : n === cur ? (
-              <span key={n} aria-current="page" className="page-numbers current">
-                {nf.format(n)}
-              </span>
-            ) : (
-              <Button asChild key={n} variant="outline" size={null} className="page-numbers">
-                <a href="#" onClick={go(n)}>{nf.format(n)}</a>
-              </Button>
-            ),
-          )}
-          {cur < pages ? (
-            <Button asChild variant="outline" size={null} className="next page-numbers">
-              <a href="#" onClick={go(cur + 1)}>
-                <span aria-hidden="true">›</span>
-                <span className="screen-reader-text">{s.next}</span>
-              </a>
-            </Button>
-          ) : null}
-        </span>
-      ) : null}
-      {onPer && total > Math.min(...opts) ? (
+          ),
+        )}
+        <Button type="button" variant="outline" size={null} className="next page-numbers"
+          aria-label={s.next} disabled={cur === pages} onClick={() => onPage(cur + 1)}>
+          <span aria-hidden="true" dir="ltr">›</span>
+        </Button>
+      </span>
+      {onPer ? (
         <form className="flxa-pages__per flx-reui" onSubmit={(e) => e.preventDefault()}>
           <label>
             <span>{s.per}</span>

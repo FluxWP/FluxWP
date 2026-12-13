@@ -12,7 +12,7 @@
 .flx-data__tools > .flxa-list { grid-area: search; min-width: 0; margin: 0; }
 .flx-data__actions { grid-area: view; display: flex; align-items: center; gap: 6px; }
 .flx-data .flx-data__tools :is(.flx-data__actions > .cn-button, .flx-filters__toggle) {
-  min-height: 40px; padding-inline: 14px; gap: 7px; justify-content: center;
+  min-height: var(--flux-control-h); height: var(--flux-control-h); padding-inline: 14px; gap: 7px; justify-content: center;
 }
 .flx-data .flx-data__tools :is(.flx-data__actions > .cn-button, .flx-filters__toggle) svg { width: 17px; height: 17px; }
 @container flx-table (max-width: 719px) {
@@ -31,7 +31,7 @@
 .flx-data__check label { display: flex; align-items: center; gap: 8px; }
 .flx-data__check label span { display: none; }
 .flx-data .flx-data__check input, .flx-reui .flx-data__dialog input[type=checkbox] {
-  flex: none; width: 16px; min-width: 16px; height: 16px; min-height: 0; margin: 0; border-radius: 5px; accent-color: var(--primary);
+  flex: none; min-height: 0; margin: 0; border-radius: 5px; accent-color: var(--primary);
 }
 .flx-reui .cn-popover-content.flx-data__dialog:not(.flx-data__chooser) {
   width: min(448px, calc(100% - 24px)); padding: clamp(12px, 4vw, 20px);
@@ -116,7 +116,7 @@
 .flx-data[data-stripes=true] .flx-data__table > tbody > tr:nth-child(even) { background-color: var(--muted); }
 .flx-data .flx-data__filter-row td { padding: 4px 6px; }
 .flx-data__filter-row td > div,.flx-data__identity { display: flex; min-width: 0; align-items: center; gap: 6px; }
-.flx-data .flx-data__filter-row :is(.cn-input,.cn-select-trigger) { min-width: 90px; width: 100%; min-height: 30px; height: 30px; font-size: 12px; }
+.flx-data .flx-data__filter-row :is(.cn-input,.cn-select-trigger) { min-width: 90px; width: 100%; }
 .flx-data__identity > .cn-button { flex: none; }
 .flx-data__identity > .cn-button[aria-expanded=true] svg { transform: rotate(90deg); }
 .flx-data.flx-reui .flx-data__table > tbody > .flx-data__expanded > td { text-align: start; display: table-cell; padding: 10px 18px; background: var(--muted); }
@@ -124,10 +124,27 @@
 .flx-data__mobile-fields { display: none; }
 .flx-data.flx-reui > .flxa-pages { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin: 0; padding: 10px 14px; border-top: 1px solid var(--border); }
 .flx-data.flx-reui > .flxa-pages .flxa-pages__per { order: -1; margin-inline-end: auto; }
+.flx-data .flxa-pages__links { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.flx-data .flxa-pages__links .page-numbers {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-width: var(--flux-control-h); height: var(--flux-control-h); padding-inline: 6px;
+  font-size: 14px; font-variant-numeric: tabular-nums; border-radius: var(--radius-md);
+}
+.flx-data .flxa-pages__links .current { background: var(--muted); color: var(--foreground); border: 1px solid var(--border); }
+.flx-data .flxa-pages__links button:disabled { opacity: .4; cursor: default; }
+.flxa-pages__links:dir(rtl) :is(.prev,.next) > span { transform: scaleX(-1); }
+.flx-data .flxa-pages__links .dots { min-width: 14px; padding: 0; }
+.flx-data .flxa-pages__per label { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
+.flx-data .flxa-pages__per .cn-select-trigger { min-width: 72px; }
+@container flx-table (max-width: 600px) {
+  .flx-data.flx-reui > .flxa-pages { padding: 10px; justify-content: space-between; }
+  .flx-data .flxa-pages__links { width: 100%; order: 2; justify-content: center; }
+}
+@container flx-table (max-width: 395px) {
+  .flx-data .flxa-pages__links button.page-numbers:not(.prev,.next,:nth-child(2),:nth-last-child(2)) { display: none; }
+}
 .flx-data.flx-reui > [role=status] { padding: 14px; }
 @media(min-width:783px) {
-  .flx-data .flx-data__tools .flx-data__actions > .cn-button,.flx-data .flx-data__tools .flx-filters__toggle,
-  .flx-data .flx-data__tools .flx-filters__search .cn-input { min-height: 34px; height: 34px; }
   .flx-data .flx-data__tools .flx-data__actions > .cn-button { padding-inline: 10px; width: auto; }
   .flx-data .flx-data__tools .flx-filters__search { max-width: 360px; }
 }

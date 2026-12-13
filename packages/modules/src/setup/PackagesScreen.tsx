@@ -121,7 +121,7 @@ function Packages() {
   const [rules, setRules] = useState(emptyGroup);
   const [quick, setQuick] = useState<Record<string, string>>({});
   const [page, setPage] = useState(1);
-  const [per, setPer] = useState(() => listPerPage(catalogId));
+  const [per, setPer] = useState(() => listPerPage(catalogId, 10));
   const [sort, setSort] = useState<{ key: string; direction: 'ASC' | 'DESC' }>({ key: 'name', direction: 'ASC' });
   const [onlyUpdates, setOnlyUpdates] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -510,7 +510,6 @@ function Packages() {
             active: onlyUpdates, onClick: () => { setOnlyUpdates(!onlyUpdates); setPage(1); } },
         ]}
         columnFilters={{ count: activeQuick, clear: () => { setQuick({}); setPage(1); } }}
-        expand={{ label: r => r.name, available: r => !!r.requires.length, render: r => <Dependencies r={r} t={t} /> }}
         sort={{ ...sort, onChange: key => { setSort({ key, direction: sort.key === key && sort.direction === 'ASC' ? 'DESC' : 'ASC' }); setPage(1); } }}
         pagination={{ total: rows.length, per, page: currentPage, onPage: setPage, onPer: n => { setPer(n); setPage(1); } }}
         searchActive={!!search} filtersActive={!!rules.items.length || onlyUpdates}

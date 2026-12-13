@@ -1724,6 +1724,15 @@ html body.flxa #wpbody-content .flxa-list :is(button, .button, a.button) {
 	box-sizing: border-box; height: var(--flux-control-h, 40px) !important; min-height: var(--flux-control-h, 40px) !important;
 }
 
+/* ReUI fields use the same border and radius as the select and toolbar buttons.
+   Leave segmented filter groups, validation, hover and focus to the components. */
+body.flxa #wpbody-content .flx-reui :is(input.cn-input, textarea.cn-textarea):not(.flx-rule > *, .cn-popover-content *, [aria-invalid=true], :focus, :hover) {
+	border-color: var(--input, var(--flxa-border));
+}
+body.flxa #wpbody-content .flx-reui :is(input.cn-input, textarea.cn-textarea):not(.flx-rule > *, .cn-popover-content *) {
+	border-radius: var(--radius-lg, var(--flxa-r));
+}
+
 /* 1.18.2: ortak sayfa genişliği her yönetim ekranında. Flux GraphQL ekran kabuğu (.flx-page) zaten --flx-page-max ile
    ortadaydı; klasik/kendi ekranları (.wrap: Çağrı Merkezi ayarları/raporları, Flux GraphQL ayarı, Dosyalar, Stil
    kütüphanesi, Hazır kurulumlar, WordPress ekranları) ya dar ve sola yaslı ya da boydan boyaydı. Hepsi aynı en fazla
