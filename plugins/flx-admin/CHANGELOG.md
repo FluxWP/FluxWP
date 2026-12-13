@@ -2,6 +2,7 @@
 
 ## 1.23.1
 
+- Menü simgeleri grup başlığına hizalandı. Dar görünümde seçili simge ortalanır ve yanında tek çizgi görünür.
 - ReUI arama, seçim ve filtre alanları araç çubuğuyla aynı yükseklikte. Yazı ve onay kutusu boyutu ekran genişliğine uyarlanır. Tek sayfada da sayfa boyutu ve gezinme düğmeleri görünür.
 
 ## 1.23.0

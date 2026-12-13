@@ -238,11 +238,30 @@ async function sidebarResize(page) {
   await dragTo(330);
   await page.mouse.up();
   await width(330);
+  const offsets = await page.evaluate(() => {
+    const deltas = [];
+    let heading;
+    for (const item of document.querySelectorAll('#adminmenu > li')) {
+      if (item.matches('.flxa-gh')) heading = item.querySelector('.separator');
+      if (!heading?.offsetWidth || !item.matches('.menu-top:not(.flxa-pin,.flxa-solo)')) continue;
+      const icon = item.querySelector('a.menu-top .wp-menu-image');
+      if (icon?.offsetWidth) deltas.push(icon.getBoundingClientRect().left - heading.getBoundingClientRect().left);
+    }
+    return deltas;
+  });
+  assert(offsets.length && offsets.every(delta => Math.abs(delta) < 1), 'Expanded icons align with their group headings');
   await dragTo(190);
   await width(200);
   await page.mouse.move(168, 450);
   await page.waitForSelector('body.folded');
   await page.mouse.up();
+  await page.waitForFunction(() => {
+    const active = document.querySelector('#adminmenu > li.menu-top:is(.current,.wp-has-current-submenu)');
+    if (!active) return false;
+    const card = active.getBoundingClientRect();
+    const icon = active.querySelector('.wp-menu-image').getBoundingClientRect();
+    return Math.abs(card.left + card.width / 2 - icon.left - icon.width / 2) < 1;
+  }, null, { timeout: 3000 });
   await fold.click();
   await width(330);
   await grip.press('ArrowLeft');
