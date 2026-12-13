@@ -15,9 +15,10 @@
 .flx-data__chooser > .cn-button span { margin-inline-start: auto; color: var(--muted-foreground); }
 .flx-choice > [role=status],.flx-data__chooser > :is(strong,[role=status]) { padding: 8px; }
 .flx-reui :is(.flx-choice,.flx-data__chooser) .cn-input {
-  width: 100%; min-width: 0; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding-inline: 8px; min-height: 34px;
+  width: 100%; min-width: 0; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding-inline: 8px;
 }
 .flx-reui .cn-popover-content.flx-rule-popup { width: min(580px,calc(100vw - 24px)); }
+.flx-reui .flx-rules > .cn-button { height: var(--flux-control-h); min-height: var(--flux-control-h); }
 .flx-rules,.flx-rule-chips,.flx-rule-buttons,.flx-rule-line,.flx-data__column-search {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
 }
@@ -31,8 +32,8 @@
 .flx-subgroup .flx-rule-group { clear: both; }
 .flx-rule { display: inline-flex; max-width: 100%; min-width: 0; align-items: stretch; border: 1px solid var(--border); background: var(--background); border-radius: 9px; }
 .flx-reui .flx-rule > :is(.cn-button,.cn-input,.cn-select-trigger) {
-  border: 0; border-radius: 0; background: transparent; padding-inline: 8px; font-size: 12px; min-height: 30px;
-  height: auto; width: auto; min-width: 0; max-width: 154px; box-shadow: none; flex-shrink: 1;
+  border: 0; border-radius: 0; background: transparent; padding-inline: 8px; font-size: var(--flux-control-font); min-height: calc(var(--flux-control-h) - 2px);
+  height: calc(var(--flux-control-h) - 2px); width: auto; min-width: 0; max-width: 180px; box-shadow: none; flex-shrink: 1;
 }
 .flx-reui .flx-rule > .cn-button:last-child { flex: none; }
 .flx-reui .flx-rule > .cn-input { width: 118px; }

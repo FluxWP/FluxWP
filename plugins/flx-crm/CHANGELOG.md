@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.16.1
+
+- Kişiler ekranında ortak ReUI alan boyutları, daha büyük onay kutuları ve tek sayfa için de görünür sayfalama.
+
 ## 0.16.0
 
 - Kişiler tablosunda gruplu sütun seçimi ve görünüm ayarları. Kişi düzenleme paneli genişletildi. Sunucuda arama ve segment filtreleri korunur.

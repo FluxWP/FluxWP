@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.9.1
+
+- Paket simgeleri hizalandı. Satır açma oku kaldırıldı, bağımlılıklar ayrıntı panelinde. Sayfa başı varsayılanı 10 oldu. Tek sonuçta bile sayfa boyutu seçilebilir. Arama ve sütun filtrelerinin yükseklikleri eşitlendi.
+
 ## 1.9.0
 
 - Paketler tablosuna hızlı ve gruplu filtreler, sütun filtreleri, sıralama ve sayfalama eklendi. Bağımlılıklar satırda açılır. Ayrıntı panelinden önceki ve sonraki pakete geçilebilir.

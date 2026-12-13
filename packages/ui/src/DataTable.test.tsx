@@ -190,3 +190,26 @@ it('keeps column filters usable after the last matching row disappears', async (
   await click(find('.flx-data__filter-row button'));
   expect(clear).toHaveBeenCalledOnce();
 });
+
+it('shows the page size and disabled navigation for a single filtered result', async () => {
+  const onPage = vi.fn();
+  const onPer = vi.fn();
+  await render({ rows: defaults.rows.slice(0, 1), pagination: { total: 1, per: 10, page: 1, onPage, onPer } });
+  expect(find('.flxa-pages [aria-current=page]').textContent).toBe('1');
+  expect(find('.flxa-pages .prev').disabled).toBe(true);
+  expect(find('.flxa-pages .next').disabled).toBe(true);
+  await choose('.flxa-pages__per [role=combobox]', '20');
+  expect(onPer).toHaveBeenCalledWith(20);
+  expect(onPage).not.toHaveBeenCalled();
+});
+
+it('enables the appropriate page actions at both ends of a list', async () => {
+  const pagination = { total: 63, per: 10, page: 1, onPage: vi.fn() };
+  await render({ pagination });
+  await click(find('.flxa-pages .next'));
+  expect(pagination.onPage).toHaveBeenCalledWith(2);
+  await render({ pagination: { ...pagination, page: 7 } });
+  expect(find('.flxa-pages .next').disabled).toBe(true);
+  await click(find('.flxa-pages .prev'));
+  expect(pagination.onPage).toHaveBeenLastCalledWith(6);
+});

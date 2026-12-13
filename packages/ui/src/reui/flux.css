@@ -1,5 +1,9 @@
 /* Only normalize the registry's own elements. WordPress, the editor and embedded PHP forms keep their CSS. */
 .flx-reui {
+  /* The admin theme also reads --flux-control-h for its single-line fields. */
+  --flux-control-h: 34px;
+  --flux-control-font: clamp(14px, calc(11px + .25vw), 16px);
+  --flux-check-size: 20px;
   --primary: var(--flux-primary, #4338ca);
   --primary-foreground: var(--flux-primary-contrast, white);
   --background: var(--flux-surface, white);
@@ -30,14 +34,27 @@
 }
 .flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-select-trigger) {
   background-color: var(--flux-surface, #fff); color: var(--flux-text, #18181b);
-  min-height: 36px; border-color: var(--flux-border, #d4d4d8);
+  font-size: var(--flux-control-font); border-color: var(--flux-border, #d4d4d8);
+}
+.flx-reui :is(.cn-input,.cn-native-select,.cn-select-trigger):not([type=file]) {
+  min-height: var(--flux-control-h); height: var(--flux-control-h);
+}
+.flx-reui :is(.cn-select-item,.cn-select-trigger[data-size] [data-slot=select-value]) { font-size: var(--flux-control-font); }
+.flx-reui input[type=checkbox]:not([role=switch],[aria-hidden=true]) {
+  width: var(--flux-check-size); min-width: var(--flux-check-size); height: var(--flux-check-size);
+  box-sizing: border-box; flex: none;
+}
+@media (min-width: 1600px) {
+  .flx-reui { --flux-check-size: 22px; }
+}
+@media (max-width: 782px) {
+  .flx-reui { --flux-control-h: 40px; --flux-control-font: 16px; --flux-check-size: 22px; }
 }
 .flx-reui .cn-native-select-wrapper { display: inline-flex; max-width: 100%; }
 .flx-reui select.cn-native-select { background-image: none; max-width: none; padding-inline-end: 32px; }
 .flx-reui .cn-select-trigger {
   max-width: 100%; min-width: 0; cursor: pointer; text-align: start; font-weight: 400;
 }
-.flx-reui .cn-select-trigger[data-size="sm"] { min-height: 30px; }
 .flx-reui .cn-select-trigger > [data-slot="select-value"] {
   display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
@@ -115,7 +132,6 @@
 .flx-reui .cn-sheet-content[data-side="right"][data-state="closed"] { --flxru-duration: .15s; }
 @media (max-width: 640px) {
   .flx-reui :is(.cn-select-item,.cn-dropdown-menu-item) { min-height: 40px; }
-  .flx-reui :is(.cn-input,.cn-native-select,.cn-textarea) { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flx-reui :is(.cn-input,.cn-native-select,.cn-textarea,.cn-select-trigger) { transition: none !important; }
