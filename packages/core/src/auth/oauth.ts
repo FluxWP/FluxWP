@@ -1,4 +1,5 @@
 // Flux App OAuth 2.0 + PKCE. Masaüstü: 127.0.0.1 loopback; mobil: <scheme>://oauth/callback.
+import { authRequest } from './request';
 import { platform } from '../platform';
 import { trimEnd } from '../text';
 import { createClient, ApiError } from '../api/client';
@@ -16,6 +17,8 @@ export interface AuthorizeOptions {
   /** "login": sign out first (second account on the same site). */
   prompt?: 'login';
   loginHint?: string;
+  /** Browser approval finished, exchanging the code. */
+  onApproved?: () => void;
   /** Default "flx"; the mobile app asks for "flx offline_access". */
   scope?: string;
 }
@@ -50,7 +53,18 @@ export function issuerMatches(iss: string | null, siteUrl: string): boolean {
   }
 }
 
-const anon = (siteUrl: string) => createClient({ siteUrl, getCredentials: async () => null });
+const anon = (siteUrl: string) => createClient({ siteUrl, credentials: 'omit', getCredentials: async () => null });
+
+// A code and a rotating refresh token are both single-use. Never replay the POST.
+async function exchange(siteUrl: string, form: Record<string, string>): Promise<TokenResponse> {
+  const response = await authRequest((signal) => anon(siteUrl)<TokenResponse>('flxapp/v1/oauth/token', {
+    method: 'POST', anonymous: true, signal, form,
+  }));
+  if (typeof response?.access_token !== 'string' || !response.access_token.trim()) {
+    throw new ApiError(200, 'invalid_token_response', 'Missing access token');
+  }
+  return response;
+}
 
 export async function loginWithOAuth(siteUrl: string, opts: AuthorizeOptions = {}): Promise<TokenResponse> {
   const clientId = oauthClientId();
@@ -65,19 +79,12 @@ export async function loginWithOAuth(siteUrl: string, opts: AuthorizeOptions = {
   if (!issuerMatches(q.get('iss'), siteUrl)) throw new OAuthError('iss_mismatch');
   const code = q.get('code');
   if (!code) throw new OAuthError('no_code');
-  return anon(siteUrl)<TokenResponse>('flxapp/v1/oauth/token', {
-    method: 'POST',
-    anonymous: true,
-    form: { grant_type: 'authorization_code', code, redirect_uri: redirect.redirectUri, client_id: clientId, code_verifier: pkce.verifier },
-  });
+  opts.onApproved?.();
+  return exchange(siteUrl, { grant_type: 'authorization_code', code, redirect_uri: redirect.redirectUri, client_id: clientId, code_verifier: pkce.verifier });
 }
 
 export async function refreshTokens(siteUrl: string, refreshToken: string): Promise<TokenResponse> {
-  return anon(siteUrl)<TokenResponse>('flxapp/v1/oauth/token', {
-    method: 'POST',
-    anonymous: true,
-    form: { grant_type: 'refresh_token', refresh_token: refreshToken, client_id: oauthClientId() },
-  });
+  return exchange(siteUrl, { grant_type: 'refresh_token', refresh_token: refreshToken, client_id: oauthClientId() });
 }
 
 export async function revokeToken(siteUrl: string, token: string): Promise<void> {

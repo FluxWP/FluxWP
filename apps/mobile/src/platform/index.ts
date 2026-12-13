@@ -5,8 +5,9 @@ import { focusManager } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import Constants from 'expo-constants';
-import { OAuthError, setPlatform, type OAuthRedirect, type Platform, type Visibility } from '@fluxwp/core';
+import { setPlatform, type Platform, type Visibility } from '@fluxwp/core';
 import { brand } from '@/brand';
+import { authRedirects } from './redirect';
 import { secure } from './secure';
 import { storage } from './storage';
 import { usageHeaders } from '@/privacy';
@@ -21,42 +22,18 @@ const OS = RN.OS === 'ios' ? 'ios' : RN.OS === 'android' ? 'android' : 'web';
 let requestLocale = '';
 export const setRequestLocale = (locale: string) => { requestLocale = locale; };
 
-let pending: { redirectUri: string; resolve: (u: URL) => void; reject: (e: Error) => void } | null = null;
+const redirects = authRedirects(() => {
+  if (OS === 'ios') WebBrowser.dismissAuthSession();
+});
+export const completeAuthRedirect = redirects.complete;
 
-/** Resolves a pending sign-in from a deep link (oauth/callback route), when the auth session did not. */
-export function completeAuthRedirect(url: string): boolean {
-  if (!pending || !url.startsWith(pending.redirectUri.split('?')[0]!)) return false;
-  pending.resolve(new URL(url));
-  return true;
+async function prepareOAuthRedirect(path = 'oauth/callback') {
+  return redirects.prepare(Linking.createURL(path, { scheme: brand.scheme }));
 }
 
-async function prepareOAuthRedirect(path = 'oauth/callback'): Promise<OAuthRedirect> {
-  pending?.reject(new OAuthError('cancelled'));
-  const redirectUri = Linking.createURL(path, { scheme: brand.scheme });
-  let resolve!: (u: URL) => void;
-  let reject!: (e: Error) => void;
-  const result = new Promise<URL>((res, rej) => ((resolve = res), (reject = rej)));
-  result.catch(() => undefined);
-  pending = { redirectUri, resolve, reject };
-  return {
-    redirectUri,
-    wait: () => result.finally(() => (pending = null)),
-    cancel: () => {
-      WebBrowser.dismissAuthSession();
-      reject(new OAuthError('cancelled'));
-    },
-  };
-}
-
-/** Core opens the authorize page right after prepareOAuthRedirect(): that page runs as an auth session. */
 async function openExternal(url: string): Promise<void> {
-  const auth = pending;
-  if (auth && /action=flxapp_authorize|authorize-application\.php/.test(url)) {
-    const r = await WebBrowser.openAuthSessionAsync(url, auth.redirectUri, { preferEphemeralSession: /prompt=login/.test(url) });
-    if (r.type === 'success') auth.resolve(new URL(r.url));
-    else auth.reject(new OAuthError('cancelled'));
-    return;
-  }
+  if (/action=flxapp_authorize|authorize-application\.php/.test(url) &&
+      redirects.launch((uri) => WebBrowser.openAuthSessionAsync(url, uri, { preferEphemeralSession: /prompt=login/.test(url) }))) return;
   if (/^https?:/i.test(url)) await WebBrowser.openBrowserAsync(url);
   else await Linking.openURL(url);
 }

@@ -1,6 +1,6 @@
 // Add a site: address → discovery (+ white-label gate) → sign-in method: OAuth in the in-app browser
 // (default), code (OTP), API key, or Application Passwords when the site has no Flux App (limited mode).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SvgXml } from 'react-native-svg';
@@ -32,9 +32,19 @@ function hostOf(input: string): string {
 function errorKey(e: unknown): string {
   if (e instanceof SiteNotAllowedError) return 'mobile.addSite.notAllowed';
   if (e instanceof DiscoveryError) return `errors.${e.reason}`;
+  if (e instanceof OAuthError && e.code === 'timeout') return 'mobile.addSite.browserTimeout';
   if (e instanceof OAuthError) return e.code === 'cancelled' ? 'mobile.addSite.cancelled' : e.code === 'access_denied' ? 'errors.access_denied' : 'errors.oauth_failed';
   if (e instanceof AppPasswordError) return e.code === 'insecure' ? 'mobile.addSite.insecure' : e.code === 'cancelled' ? 'mobile.addSite.cancelled' : 'errors.oauth_failed';
-  if (e instanceof ApiError) return e.status === 401 || e.status === 403 ? 'errors.bad_credentials' : 'errors.server';
+  if (e instanceof TypeError) return 'mobile.addSite.network';
+  if (e instanceof ApiError) {
+    if (e.code === 'invalid_grant') return 'mobile.addSite.invalidGrant';
+    if (e.code === 'unauthorized_client' || e.code === 'invalid_client') return 'mobile.addSite.appNotAllowed';
+    if (e.code === 'timeout' || e.code === 'network') return 'mobile.addSite.network';
+    if (e.status === 429) return 'mobile.addSite.throttled';
+    if (e.status >= 500) return 'mobile.addSite.unavailable';
+    if (['invalid_json', 'invalid_profile', 'invalid_token_response'].includes(e.code)) return 'mobile.addSite.invalidResponse';
+    return e.status === 401 || e.status === 403 ? 'errors.bad_credentials' : 'errors.server';
+  }
   return 'errors.unknown';
 }
 
@@ -48,7 +58,10 @@ export default function AddSite() {
   const [url, setUrl] = useState((gate.locked && brand.defaultSite ? brand.defaultSite : preset) || brand.defaultSite || '');
   const [site, setSite] = useState<SiteInfo | null>(null);
   const [step, setStep] = useState<Step>('url');
+  const running = useRef(false);
+  const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState<Busy>(null);
+  const [httpStatus, setHttpStatus] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [login, setLogin] = useState('');
   const [code, setCode] = useState('');
@@ -64,17 +77,31 @@ export default function AddSite() {
   const currentHost = hostOf(url);
 
   const run = async (kind: NonNullable<Busy>, fn: () => Promise<unknown>) => {
+    if (running.current) return;
+    running.current = true;
+    setApproved(false);
+    setHttpStatus(null);
     setBusy(kind);
     setError(null);
     try {
       await fn();
     } catch (e) {
+      if (e instanceof ApiError && e.status >= 400) setHttpStatus(e.status);
       setError(errorKey(e));
     } finally {
+      running.current = false;
       setBusy(null);
     }
   };
   const done = (a: Account) => router.replace({ pathname: '/[account]', params: { account: accountKey(a.id) } });
+  const browserLogin = (target: SiteInfo, second = false) => run(second ? 'oauth2' : 'oauth', async () => {
+    done(await loginOAuth(target, {
+      scope: 'flx offline_access',
+      ...(second ? { prompt: 'login' as const } : {}),
+      onApproved: () => setApproved(true),
+    }));
+  });
+  const browserStatus = approved ? t('mobile.addSite.finishing') : t('auth.waitingBrowser');
   const discoverFrom = (input: string) =>
     run('discover', async () => {
       const s = await gate.findSite(input);
@@ -95,7 +122,7 @@ export default function AddSite() {
   }, []);
 
   const connectionIssue = error === 'errors.not_wordpress' || error === 'errors.unreachable';
-  const errorContent = error ? connectionIssue ? <ConnectionHelp unreachable={error === 'errors.unreachable'} busy={!!busy} onRetry={() => void discover()} onClose={() => setError(null)}/> : <Text tone="danger" accessibilityRole="alert" style={styles.center}>{t(error)}</Text> : null;
+  const errorContent = error ? connectionIssue ? <ConnectionHelp unreachable={error === 'errors.unreachable'} busy={!!busy} onRetry={() => void discover()} onClose={() => setError(null)}/> : <Text tone="danger" accessibilityRole="alert" style={styles.center}>{t(error)}{httpStatus ? ' (HTTP ' + httpStatus + ')' : ''}</Text> : null;
   const closeEntry = router.canGoBack() ? <View style={[styles.close, { top: insets.top + 8, zIndex: 2 }]}><IconButton icon="x" label={t('common.close')} onPress={() => router.back()}/></View> : null;
 
   const urlForm = !gate.locked ? (
@@ -170,20 +197,20 @@ export default function AddSite() {
                 <Text variant="heading" numberOfLines={1}>{site.name}</Text>
                 <Text variant="small" tone="muted" numberOfLines={1}>{site.url.replace(/^https?:\/\//, '')}</Text>
               </View>
-              {!gate.locked ? <Pressable onPress={() => (setStep('url'), setSite(null), setError(null))} hitSlop={8}><Text tone="primary">{t('auth.change')}</Text></Pressable> : null}
+              {!gate.locked && !busy ? <Pressable onPress={() => (setStep('url'), setSite(null), setError(null))} hitSlop={8}><Text tone="primary">{t('auth.change')}</Text></Pressable> : null}
             </View>
 
             {step === 'method' && site.hasFluxApp && clientOff ? <Text tone="danger">{t('mobile.addSite.appNotAllowed')}</Text> : null}
             {step === 'method' && site.hasFluxApp && !clientOff && methods.includes('oauth') ? (
               <>
-                <Button label={busy === 'oauth' ? t('auth.waitingBrowser') : t('auth.loginBrowser')} icon="lock" loading={busy === 'oauth'} disabled={!!busy} onPress={() => void run('oauth', async () => done(await loginOAuth(site, { scope: 'flx offline_access' })))} full testID="oauth" />
+                <Button label={busy === 'oauth' ? browserStatus : t('auth.loginBrowser')} icon="lock" loading={busy === 'oauth'} disabled={!!busy} onPress={() => void browserLogin(site)} full testID="oauth" />
                 <Text variant="small" tone="muted" style={styles.center}>{t('mobile.addSite.browserHint')}</Text>
-                <Button kind="ghost" label={t('mobile.addSite.secondAccount')} disabled={!!busy} loading={busy === 'oauth2'} onPress={() => void run('oauth2', async () => done(await loginOAuth(site, { scope: 'flx offline_access', prompt: 'login' })))} full />
+                <Button kind="ghost" label={busy === 'oauth2' ? browserStatus : t('mobile.addSite.secondAccount')} disabled={!!busy} loading={busy === 'oauth2'} onPress={() => void browserLogin(site, true)} full />
               </>
             ) : null}
-            {step === 'method' && site.hasFluxApp && methods.includes('otp') ? <Button kind="secondary" label={t('mobile.addSite.otp')} icon="phone" disabled={!!busy} onPress={() => setStep('otp')} full /> : null}
+            {step === 'method' && site.hasFluxApp && methods.includes('otp') ? <Button kind="secondary" label={t('mobile.addSite.otp')} icon="phone" disabled={!!busy} onPress={() => { setError(null); setStep('otp'); }} full /> : null}
             {step === 'method' && site.hasFluxApp && methods.includes('apikey') ? (
-              <Button kind={!clientOff && methods.includes('oauth') ? 'ghost' : 'primary'} label={!clientOff && methods.includes('oauth') ? t('auth.useApiKey') : t('auth.login')} icon="key" disabled={!!busy} onPress={() => setStep('apikey')} full testID="apikey" />
+              <Button kind={!clientOff && methods.includes('oauth') ? 'ghost' : 'primary'} label={!clientOff && methods.includes('oauth') ? t('auth.useApiKey') : t('auth.login')} icon="key" disabled={!!busy} onPress={() => { setError(null); setStep('apikey'); }} full testID="apikey" />
             ) : null}
 
             {step === 'method' && !site.hasFluxApp ? (
@@ -210,7 +237,7 @@ export default function AddSite() {
                 ) : (
                   <Button label={t('mobile.otp.send')} loading={busy === 'otp'} disabled={!login.trim() || !!busy} onPress={() => void run('otp', async () => setSentVia((await otpStart(site.url, login)).via_label))} full />
                 )}
-                <Button kind="ghost" label={t('common.back')} onPress={() => setStep('method')} full />
+                <Button kind="ghost" label={t('common.back')} disabled={!!busy} onPress={() => { setError(null); setStep('method'); }} full />
               </>
             ) : null}
 
@@ -219,7 +246,7 @@ export default function AddSite() {
                 <Text variant="heading">{t('mobile.apikey.title')}</Text>
                 <Field label={t('auth.apiKey')} value={key} onChangeText={setKey} placeholder="flxak_…" autoCapitalize="none" autoCorrect={false} secureTextEntry help={t('auth.apiKeyHint')} />
                 <Button label={t('auth.login')} loading={busy === 'key'} disabled={!key.trim() || !!busy} onPress={() => void run('key', async () => done(await loginApiKey(site, key)))} full />
-                <Button kind="ghost" label={t('common.back')} onPress={() => setStep('method')} full />
+                <Button kind="ghost" label={t('common.back')} disabled={!!busy} onPress={() => { setError(null); setStep('method'); }} full />
               </>
             ) : null}
           </View>
