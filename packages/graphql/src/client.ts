@@ -100,6 +100,12 @@ export function createGraphQLClient(o: GraphQLClientOptions): GraphQLClient {
         (res) => {
           const list = res.data;
           if (!Array.isArray(list) || list.length !== part.length) {
+            // Authorization rejected the entire batch. Splitting it repeats the
+            // same denial for each query and can trigger more nonce refreshes.
+            if (res.status === 401 || res.status === 403) {
+              for (const it of part) it.resolve({ ...res, data: Array.isArray(list) ? null : list });
+              return;
+            }
             // A server or proxy that does not batch: each query on its own.
             for (const it of part) send(it.op, it.variables, false, it.ro).then(it.resolve, it.reject);
             return;

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.15.1
+
+- CRM açılışında geçersiz WordPress doğrulama kodu yenilenir ve sayfa yeniden yüklenmeden veri alınır.
+
 ## 0.15.0
 
 - Kişiler tablosunda sütunları gösterip gizleyebilir, taşıyabilir ve genişliklerini ayarlayabilirsiniz. RFM ve kayıtlı segmentler filtre panelinden seçilir.

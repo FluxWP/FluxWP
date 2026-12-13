@@ -1,5 +1,6 @@
 // FluxWP Panel › Packages › History: the update records with the backup of each, pagination, the
 // retention of update backups and deleting them (Flux Backup).
+import { Button, Card, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
@@ -58,17 +59,17 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
             {ret.days ? (
               <>
                 <label htmlFor="flxk-keep-days">{t('Update backups are deleted automatically after')}</label>
-                <select id="flxk-keep-days" value={sel} onChange={(e) => setDays(Number(e.target.value))}>
+                <SelectField id="flxk-keep-days" value={sel} onValueChange={(value) => setDays(Number(value))}>
                   {choices.map((c) => (
-                    <option key={c} value={c}>
+                    <SelectOption key={c} value={c}>
                       {tn('%d day', '%d days', c, c)}
-                    </option>
+                    </SelectOption>
                   ))}
-                </select>
+                </SelectField>
                 {t('.')}
-                <button type="button" className="flxk-btn is-small" disabled={keep.isPending} onClick={() => keep.mutate({ input: { days: sel } })}>
+                <Button variant="outline" size="sm" type="button" className="flxk-btn is-small" disabled={keep.isPending} onClick={() => keep.mutate({ input: { days: sel } })}>
                   {t('Save')}
-                </button>
+                </Button>
               </>
             ) : (
               <span>
@@ -78,13 +79,13 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
             <small className="flxk-muted">{tn('Currently %1$d update backup, %2$s.', 'Currently %1$d update backups, %2$s.', ret.count, ret.count, ret.size)}</small>
           </span>
           {ret.count > 0 && (
-            <button
+            <Button variant="outline" size="sm"
               type="button"
               className="flxk-btn is-small is-danger-outline"
               onClick={() => setConfirm({ text: t('Delete all unlocked update backups? This cannot be undone.'), run: () => del.mutate({ input: { mode: 'ALL' } }) })}
             >
               {t('Delete all')}
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -95,57 +96,57 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
         <>
           <div className="flxk-tablenav">
             {h.canDelete && (
-              <button
+              <Button variant="outline" size="sm"
                 type="button"
                 className="flxk-btn is-small"
                 disabled={!picked.size}
                 onClick={() => setConfirm({ text: t('Delete the selected update backups? This cannot be undone.'), run: () => del.mutate({ input: { mode: 'SELECTED', ids: [...picked] } }) })}
               >
                 {t('Delete selected backups')}
-              </button>
+              </Button>
             )}
             <span className="flxk-spacer" />
             <span className="flxk-muted">{tn('%s record', '%s records', h.total, h.total.toLocaleString(locale))}</span>
             {h.pages > 1 && (
               <span className="flxk-pager">
-                <button type="button" className="flxk-btn is-small" disabled={page <= 1} aria-label={t('First page')} onClick={() => setPage(1)}>
+                <Button variant="outline" size="sm" type="button" className="flxk-btn is-small" disabled={page <= 1} aria-label={t('First page')} onClick={() => setPage(1)}>
                   «
-                </button>
-                <button type="button" className="flxk-btn is-small" disabled={page <= 1} aria-label={t('Previous page')} onClick={() => setPage(page - 1)}>
+                </Button>
+                <Button variant="outline" size="sm" type="button" className="flxk-btn is-small" disabled={page <= 1} aria-label={t('Previous page')} onClick={() => setPage(page - 1)}>
                   ‹
-                </button>
+                </Button>
                 <span>{t('%1$d of %2$d', h.page, h.pages)}</span>
-                <button type="button" className="flxk-btn is-small" disabled={page >= h.pages} aria-label={t('Next page')} onClick={() => setPage(page + 1)}>
+                <Button variant="outline" size="sm" type="button" className="flxk-btn is-small" disabled={page >= h.pages} aria-label={t('Next page')} onClick={() => setPage(page + 1)}>
                   ›
-                </button>
-                <button type="button" className="flxk-btn is-small" disabled={page >= h.pages} aria-label={t('Last page')} onClick={() => setPage(h.pages)}>
+                </Button>
+                <Button variant="outline" size="sm" type="button" className="flxk-btn is-small" disabled={page >= h.pages} aria-label={t('Last page')} onClick={() => setPage(h.pages)}>
                   »
-                </button>
+                </Button>
               </span>
             )}
           </div>
-          <div className="flxk-card flxk-table-wrap">
-            <table className="flxk-table">
-              <thead>
-                <tr>
-                  {h.canDelete && <td className="flxk-c-check" />}
-                  <th>{t('Date')}</th>
-                  <th>{t('Package')}</th>
-                  <th>{t('Action')}</th>
-                  <th>{t('Result')}</th>
-                  <th>{t('By')}</th>
-                  <th>{t('Backup')}</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Card className="flxk-card flxk-table-wrap">
+            <Table className="flxk-table">
+              <TableHeader>
+                <TableRow>
+                  {h.canDelete && <TableCell className="flxk-c-check" />}
+                  <TableHead>{t('Date')}</TableHead>
+                  <TableHead>{t('Package')}</TableHead>
+                  <TableHead>{t('Action')}</TableHead>
+                  <TableHead>{t('Result')}</TableHead>
+                  <TableHead>{t('By')}</TableHead>
+                  <TableHead>{t('Backup')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {h.rows.map((e, i) => {
                   const b = e.backup;
                   const first = !!b && !seen.has(b.id);
                   if (b) seen.add(b.id);
                   return (
-                    <tr key={i}>
+                    <TableRow key={i}>
                       {h.canDelete && (
-                        <th scope="row" className="flxk-c-check">
+                        <TableHead scope="row" className="flxk-c-check">
                           {b && b.deletable && first && b.selectable && (
                             <input
                               type="checkbox"
@@ -161,14 +162,14 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
                               }
                             />
                           )}
-                        </th>
+                        </TableHead>
                       )}
-                      <td>{e.time.label}</td>
-                      <td>
+                      <TableCell>{e.time.label}</TableCell>
+                      <TableCell>
                         <strong>{e.name}</strong>
-                      </td>
-                      <td>{e.action}</td>
-                      <td>
+                      </TableCell>
+                      <TableCell>{e.action}</TableCell>
+                      <TableCell>
                         <span className={'flxk-badge ' + (e.success ? 'is-ok' : 'is-err')}>{e.success ? t('Success') : t('Error')}</span>
                         {e.message && (
                           <>
@@ -176,9 +177,9 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
                             <small>{e.message}</small>
                           </>
                         )}
-                      </td>
-                      <td>{e.by}</td>
-                      <td>
+                      </TableCell>
+                      <TableCell>{e.by}</TableCell>
+                      <TableCell>
                         {!b ? (
                           '—'
                         ) : b.deleted ? (
@@ -198,7 +199,7 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
                             {b.deletable && (
                               <>
                                 {b.url && ' · '}
-                                <button
+                                <Button variant="ghost" size={null}
                                   type="button"
                                   className="flxk-linkbtn is-danger"
                                   onClick={() =>
@@ -209,18 +210,18 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
                                   }
                                 >
                                   {t('Delete')}
-                                </button>
+                                </Button>
                               </>
                             )}
                           </>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
         </>
       )}
 
@@ -228,10 +229,10 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
         <Modal title={t('Delete')} onClose={() => setConfirm(null)}>
           <p className="flxk-confirm">{confirm.text}</p>
           <div className="flxk-modal-actions">
-            <button type="button" className="flxk-btn" onClick={() => setConfirm(null)}>
+            <Button variant="outline" type="button" className="flxk-btn" onClick={() => setConfirm(null)}>
               {t('Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
               className="flxk-btn is-danger"
               onClick={() => {
@@ -240,7 +241,7 @@ export function History({ t, tn, locale, notify }: { t: Tr; tn: Tn; locale: stri
               }}
             >
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

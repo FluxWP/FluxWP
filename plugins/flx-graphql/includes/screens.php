@@ -932,6 +932,7 @@ function flx_admin_screen_print_routes( string $current, string $el ): void {
 		'admin'   => admin_url(),
 		'graphql' => flx_gql_http_endpoint(),
 		'nonce'   => flx_admin_screen_nonce(),
+		'user'    => get_current_user_id(),
 		'routes'  => (object) $routes,
 		'chunks'  => (object) $chunks,
 		'i18n'    => array(
