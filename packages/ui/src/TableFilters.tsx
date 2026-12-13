@@ -75,7 +75,7 @@ function Condition({ ctx, rule, change, actions }: {
   const picked = field.options?.filter(opt => values.includes(opt.value)).map(opt => opt.label);
   return (
     <div className="flx-rule" data-negated={!!rule.negate}>
-      <SelectField value={field.id} aria-label={s.field} onValueChange={id => change({ ...newRule(fields.find(f => f.id === id)!), negate: rule.negate })}>
+      <SelectField value={field.id} aria-label={s.field} onValueChange={id => change({ ...newRule(fields.find(f => f.id === id)!), negate: !!rule.negate })}>
         {fields.map(f => <SelectOption key={f.id} value={f.id}>{f.label}</SelectOption>)}
       </SelectField>
       <SelectField value={rule.op} aria-label={s.operator} onValueChange={key => {
