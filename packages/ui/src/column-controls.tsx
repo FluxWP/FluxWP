@@ -3,18 +3,9 @@ import { ArrowLeft, ArrowLeftToLine, ArrowRight, ArrowRightToLine, EllipsisVerti
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './reui';
 import './column-controls.css';
 
-const TEXT = {
-  en: {
-    actions: 'Column actions', first: 'Move to start', last: 'Move to end', left: 'Move left', right: 'Move right',
-    reset: 'Reset width', width: 'Column width', hint: 'Drag or use the arrow keys to resize. Double-click or press Enter to reset.',
-  },
-  tr: {
-    actions: 'Sütun işlemleri', first: 'Başa taşı', last: 'Sona taşı', left: 'Sola taşı', right: 'Sağa taşı',
-    reset: 'Genişliği sıfırla', width: 'Sütun genişliği', hint: 'Sürükleyerek veya ok tuşlarıyla genişliği ayarlayın. Sıfırlamak için çift tıklayın veya Enter tuşuna basın.',
-  },
-};
+import { tableText } from './table-text';
 
-type ControlProps = { tr: boolean; label: string; width: number | undefined; onWidth: (width?: number) => void };
+type ControlProps = { locale: string; label: string; width: number | undefined; onWidth: (width?: number) => void };
 
 // Only the visible, unlocked slots participate in a move. Keep hidden fields in
 // their previous slots when they are shown again and leave identity columns fixed.
@@ -25,10 +16,10 @@ export function moveColumn(order: string[], movable: string[], from: number, to:
   return order.map((id) => slots.get(id) ?? id);
 }
 
-export function ColumnMenu({ tr, label, index, count, onMove, width, onWidth }: ControlProps & {
+export function ColumnMenu({ locale, label, index, count, onMove, width, onWidth }: ControlProps & {
   index: number; count: number; onMove: (index: number) => void;
 }) {
-  const s = tr ? TEXT.tr : TEXT.en;
+  const s = tableText(locale);
   const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
   const First = rtl ? ArrowRightToLine : ArrowLeftToLine;
   const Last = rtl ? ArrowLeftToLine : ArrowRightToLine;
@@ -51,7 +42,7 @@ export function ColumnMenu({ tr, label, index, count, onMove, width, onWidth }: 
           <DropdownMenuItem disabled={index === count - 1} onSelect={() => onMove(count - 1)}><Last aria-hidden />{s.last}</DropdownMenuItem>
         </>}
         {movable && width && <DropdownMenuSeparator />}
-        {width && <DropdownMenuItem onSelect={() => onWidth()}><RotateCcw aria-hidden />{s.reset}</DropdownMenuItem>}
+        {width && <DropdownMenuItem onSelect={() => onWidth()}><RotateCcw aria-hidden />{s.resetWidth}</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -63,8 +54,8 @@ export function clampWidth(width: number) {
   return Math.round(Math.min(MAX, Math.max(MIN, width)));
 }
 
-export function ColumnResize({ tr, label, width, onWidth }: ControlProps) {
-  const s = tr ? TEXT.tr : TEXT.en;
+export function ColumnResize({ locale, label, width, onWidth }: ControlProps) {
+  const s = tableText(locale);
   const handle = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ id: number; x: number; start: number; sign: number } | null>(null);
   const [actual, setActual] = useState(width ?? MIN);

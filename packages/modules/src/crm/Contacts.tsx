@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmContactBulk, FlxCrmContacts, FlxCrmOverview } from '@fluxwp/graphql/operations';
 import type { FlxConsentChannel, FlxContactBulkAction, FlxContactFilterInput, FlxContactOrder, FlxContactOrderBy, FlxCrmContactsQuery } from '@fluxwp/graphql/types';
-import { DataTable, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
+import { tableText, DataTable, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
 import { Modal, Avatar, ChurnMeter, Empty, Head, Ic, RolePills, SegmentBadge, countsLabel, errText, href, useCrm, type Crm, type Route } from './ui';
 import { csvDownload } from './csv';
 
@@ -17,9 +17,10 @@ const CONSENTS: ReadonlyArray<FlxConsentChannel> = ['EMAIL', 'SMS', 'WHATSAPP', 
 
 function contactColumns(crm: Crm): DataTableColumn<Row, FlxContactOrderBy>[] {
   const { t, num } = crm;
+  const labels = tableText(crm.lang);
   return [
     {
-      id: 'contact', label: t('Contact'), locked: true, minPreset: 'simple', sortKey: 'NAME', className: 'flxcrm-col-contact',
+      id: 'contact', group: labels.details, label: t('Contact'), locked: true, minPreset: 'simple', sortKey: 'NAME', className: 'flxcrm-col-contact',
       render: (c, visible) => {
         // Keep the compact contact card without repeating fields shown in dedicated columns.
         const details = [
@@ -76,15 +77,15 @@ function contactColumns(crm: Crm): DataTableColumn<Row, FlxContactOrderBy>[] {
       render: (c) => <span className="flxcrm-contact-risk"><ChurnMeter churn={c.churn ?? 0} paid={(c.ltv?.amount ?? 0) > 0} risk={!!c.atRisk} /></span>,
     },
     {
-      id: 'activity', label: t('Last activity'), minPreset: 'simple', sortKey: 'LAST_ACTIVITY',
+      id: 'activity', group: labels.extra, label: t('Last activity'), minPreset: 'simple', sortKey: 'LAST_ACTIVITY',
       render: (c) => <span title={c.lastActivityAt?.label}>{c.lastActivityAt?.relative ?? '—'}</span>,
     },
     {
-      id: 'paid', label: t('Last payment'), minPreset: 'detailed', sortKey: 'LAST_PAID',
+      id: 'paid', group: labels.extra, label: t('Last payment'), minPreset: 'detailed', sortKey: 'LAST_PAID',
       render: (c) => <span title={c.lastPaidAt?.label}>{c.lastPaidAt?.relative ?? '—'}</span>,
     },
     {
-      id: 'created', label: t('Date added'), minPreset: 'detailed', sortKey: 'CREATED',
+      id: 'created', group: labels.extra, label: t('Date added'), minPreset: 'detailed', sortKey: 'CREATED',
       render: (c) => <span title={c.createdAt?.label}>{c.createdAt?.relative ?? '—'}</span>,
     },
   ];

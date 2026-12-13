@@ -4,7 +4,7 @@
 // the backup strip and the update history.
 import {
   Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, Input, SelectField, SelectOption,
-  Sheet, SheetContent, SheetHeader, SheetTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Sheet, SheetContent, SheetHeader, SheetTitle, Tabs, TabsContent, TabsList, TabsTrigger, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -24,7 +24,9 @@ import {
   FlxSetupStepRun,
 } from '@fluxwp/graphql/operations';
 import type { FlxSetupOverviewQuery, FlxSetupPackagesQuery, FlxSetupPackageTab, FlxSetupPlanQuery, FlxSetupStepKind } from '@fluxwp/graphql/types';
-import { Check, Loading, Modal, Screen } from '@fluxwp/ui';
+import { ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { Check, DataTable, Loading, Modal, Screen, TableFilters, emptyGroup, listPerPage, ruleCount, tablePredicate,
+  tableText, type DataTableColumn, type TableField } from '@fluxwp/ui';
 import { ConnectionForm } from './ConnectionForm';
 import { useHost } from '../host';
 import { History } from './History';
@@ -88,12 +90,39 @@ export function PackagesScreen() {
   );
 }
 
+const catalogId = 'setup-catalog';
+type Translate = ReturnType<typeof useSetup>['t'];
+
+function catalogFields(t: Translate, locale: string): TableField<Row>[] {
+  return [
+    { id: 'name', label: t('Package'), type: 'text', read: r => r.name },
+    { id: 'installed', label: t('Installed'), type: 'text', read: r => r.installed },
+    { id: 'latest', label: t('Latest version'), type: 'text', read: r => r.latest },
+    { id: 'auto', label: t('Auto-update'), type: 'option',
+      read: r => r.autoUpdate.mode === 'UNAVAILABLE' || (!r.installed && r.autoUpdate.mode !== 'LOCKED') ? ''
+        : r.autoUpdate.mode === 'OFF' ? 'off' : 'on',
+      options: [{ value: 'on', label: t('On') }, { value: 'off', label: t('Off') }] },
+    { id: 'status', label: t('Status'), type: 'option', read: r => r.state, options: [
+      { value: 'CURRENT', label: t('Up to date') }, { value: 'MISSING', label: t('Not installed') },
+      { value: 'UPDATE', label: t('Update available') },
+    ] },
+    { id: 'dependencies', label: tableText(locale).dependencies, type: 'number', read: r => r.requires.length },
+  ];
+}
+
 function Packages() {
   const { t, tn, client, scope, locale, refresh } = useSetup();
   const host = useHost();
   const [tab, setTab] = useState<FlxSetupPackageTab>('ALL');
   const [search, setSearch] = useState('');
   const query = search.trim();
+  const labels = tableText(locale);
+  const fields = useMemo(() => catalogFields(t, locale), [t, locale]);
+  const [rules, setRules] = useState(emptyGroup);
+  const [quick, setQuick] = useState<Record<string, string>>({});
+  const [page, setPage] = useState(1);
+  const [per, setPer] = useState(() => listPerPage(catalogId));
+  const [sort, setSort] = useState<{ key: string; direction: 'ASC' | 'DESC' }>({ key: 'name', direction: 'ASC' });
   const [onlyUpdates, setOnlyUpdates] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [activate, setActivate] = useState(true);
@@ -167,9 +196,24 @@ function Packages() {
       r.name, r.subtitle, r.author, ...(r.group === 'FLUX' ? ['fluxwp', r.category] : []),
     ].join(' ')).includes(needle));
   }, [query, rowsQ.data]);
-  const rows = useMemo(() => matches.filter(r =>
-    (tab === 'ALL' || tab === r.group) && (!onlyUpdates || r.state === 'UPDATE')
-  ), [matches, tab, onlyUpdates]);
+  const baseRows = useMemo(() => matches.filter(r => tab === 'ALL' || tab === r.group), [matches, tab]);
+  const activeQuick = Object.entries(quick).filter(([, value]) => value.trim()).length;
+  const rows = useMemo(() => {
+    const include = tablePredicate(fields, { join: 'and', items: [rules, ...fields.map(f => ({
+      field: f.id, op: f.type === 'text' ? 'contains' as const : 'is' as const, values: [quick[f.id] ?? ''],
+    }))] }, locale);
+    const list = baseRows.filter(r => (!onlyUpdates || r.state === 'UPDATE') && include(r));
+    const field = fields.find(f => f.id === sort.key);
+    if (!field) return list;
+    const collator = new Intl.Collator(locale.replace('_', '-'), { numeric: true, sensitivity: 'base' });
+    const display = (r: Row) => {
+      const v = String(field.read(r) ?? '');
+      return field.options?.find(x => x.value === v)?.label ?? v;
+    };
+    return list.sort((a, b) => (sort.direction === 'ASC' ? 1 : -1) * collator.compare(display(a), display(b)));
+  }, [baseRows, fields, rules, locale, onlyUpdates, quick, sort]);
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(rows.length / per)));
+  const pageRows = rows.slice((currentPage - 1) * per, currentPage * per);
   const byKey = useMemo(() => new Map(rows.map((r) => [r.key, r])), [rows]);
   const o = overview.data?.flxSetupOverview;
   // Classic: with no connection and no FluxWP package listed, the connection form is shown on the page.
@@ -184,14 +228,6 @@ function Packages() {
     });
   }, [byKey]);
 
-  const selectable = rows.filter((r) => r.canUpdate || r.canInstall || r.canManage);
-  const pick = (key: string, on: boolean) =>
-    setSelected((old) => {
-      const next = new Set(old);
-      if (on) next.add(key);
-      else next.delete(key);
-      return next;
-    });
   const split = (keys: Iterable<string>) => {
     const slugs: string[] = [];
     const wpKeys: string[] = [];
@@ -353,10 +389,50 @@ function Packages() {
     );
   }
 
+  const columns: DataTableColumn<Row>[] = fields.filter(f => f.id !== 'dependencies').map(field => {
+    const change = (v: string) => { setQuick({ ...quick, [field.id]: v }); setPage(1); };
+    const value = quick[field.id] ?? '';
+    const filter = field.options ? (
+      <SelectField aria-label={field.label} value={value} onValueChange={change}>
+        <SelectOption value="">{labels.allValues}</SelectOption>
+        {field.options.map(x => <SelectOption key={x.value} value={x.value}>{x.label}</SelectOption>)}
+      </SelectField>
+    ) : <Input type="search" aria-label={field.label} placeholder={field.label} value={value} onChange={e => change(e.target.value)} />;
+    return { id: field.id, label: field.label, sortKey: field.id, filter,
+      group: ['installed', 'latest'].includes(field.id) ? labels.versions : labels.details,
+      locked: field.id === 'status', minPreset: field.id === 'auto' ? 'standard' : 'simple',
+      className: 'flxk-col-' + field.id,
+      render: r => {
+        switch (field.id) {
+          case 'name': return <PackageName r={r} t={t} onPreview={() => setPreview(r.key)} />;
+          case 'installed': return <span>
+              {r.installed || '—'}
+              {r.installed && !r.active && r.kind !== 'FLUX_THEME' && r.kind !== 'WP_THEME' && r.kind !== 'WP_TRANSLATIONS' && r.kind !== 'WP_CORE' && (
+                <>
+                  <br />
+                  <small className="flxk-bad">{t('Inactive')}</small>
+                </>
+              )}
+            </span>;
+          case 'latest': return <span>
+              {r.latest}
+              {r.released && (
+                <>
+                  <br />
+                  <small className="flxk-muted">{r.released.label}</small>
+                </>
+              )}
+            </span>;
+          case 'auto': return <PackageAuto r={r} t={t} onAuto={on => r.autoUpdate.type && r.autoUpdate.id && auto.mutate({ input: { type: r.autoUpdate.type, id: r.autoUpdate.id, on } })} />;
+          default: return <PackageActions r={r} t={t} busy={busy} backupReady={!!o?.backup.ready} onInstall={() => void installOne(r)} onVersion={v => changeVersion(r, v)} />;
+        }
+      },
+    };
+  });
   const updateTotal = o?.updateCount ?? 0;
   const checked = check.isPending ? null : check.data?.flxSetupCheck;
   // Classic: the FluxWP list could not be fetched → a note row on top of the table (WordPress rows still listed).
-  const fluxMissing = !!o && o.connection.state !== 'CONNECTED' && !query && !onlyUpdates && (tab === 'ALL' || tab === 'FLUX') && !(o.tabs.find((x) => x.tab === 'FLUX')?.count ?? 0);
+  const fluxMissing = !!o && o.connection.state !== 'CONNECTED' && !query && !onlyUpdates && !activeQuick && !ruleCount(rules) && (tab === 'ALL' || tab === 'FLUX') && !(o.tabs.find((x) => x.tab === 'FLUX')?.count ?? 0);
   const canManage = [...selected].some((k) => byKey.get(k)?.canManage);
   const sections = TABS.map((id) => {
     const info = o?.tabs.find(item => item.tab === id);
@@ -370,7 +446,7 @@ function Packages() {
     <Screen
       className="flxk-app flx-reui"
       width="wide"
-      sections={{ current: tab, onChange: setTab, label: t('Filter packages'), items: sections }}
+      sections={{ current: tab, onChange: id => { setTab(id); setPage(1); }, label: t('Filter packages'), items: sections }}
       icon={host.appIcon}
       title={t('Packages')}
       subtitle={t('Setup wizard, presets and FluxWP package updates')}
@@ -415,116 +491,70 @@ function Packages() {
 
       {showForm && settingsQ.data && <ConnectionForm s={settingsQ.data.flxSetupSettings} onNotice={setNotice} />}
 
-      <div className="flxk-filter">
-        <div className="flxk-filter__find">
-          <label className="flxk-search">
-            <span className="dashicons dashicons-search" aria-hidden="true" />
-            <Input
-              type="search"
-              value={search}
-              placeholder={t('Search plugins and themes…')}
-              aria-label={t('Search plugins and themes')}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => e.key === 'Escape' && setSearch('')}
-            />
-          </label>
-          <Check className="flxk-check-label" checked={onlyUpdates} onChange={setOnlyUpdates}>{t('Only updates')}</Check>
-        </div>
-        <Button variant="default" type="button" className="flxk-btn is-primary" disabled={busy || !updateTotal} onClick={() => void updateAll()}>
-          {t('Update all (%s)', count(updateTotal))}
-        </Button>
-      </div>
-
-      {selected.size > 0 && (
-        <div className="flxk-toolbar" role="group" aria-label={t('Bulk actions')}>
-          <Badge variant="secondary" radius="full">{tn('%s package', '%s packages', selected.size, count(selected.size))}</Badge>
-          <span className="flxk-spacer" />
-          <Check className="flxk-act" checked={activate} onChange={setActivate}>{t('Activate installed')}</Check>
-          <Button variant="outline" type="button" className="flxk-btn" disabled={busy || !todo.length} onClick={installSelected}>
-            {t('Install / update selected')}
-          </Button>
-          <span className="flxk-bulk">
-            <SelectField value={bulkOp} aria-label={t('Bulk action')} onValueChange={setBulkOp}>
-              <SelectOption value="">{t('Bulk actions')}</SelectOption>
-              <SelectOption value="activate">{t('Activate')}</SelectOption>
-              <SelectOption value="deactivate">{t('Deactivate')}</SelectOption>
-              <SelectOption value="delete">{t('Delete')}</SelectOption>
-              <SelectOption value="auto_on">{t('Turn on automatic updates')}</SelectOption>
-              <SelectOption value="auto_off">{t('Turn off automatic updates')}</SelectOption>
-            </SelectField>
-            <Button variant="outline" type="button" className="flxk-btn" disabled={!bulkOp || !canManage || manage.isPending} onClick={applyBulk}>
-              {t('Apply')}
-            </Button>
-          </span>
-        </div>
-      )}
-
-      <Card className="flxk-card flxk-table-wrap">
-        <Table className="flxk-table flxk-catalog">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="flxk-c-check">
-                <Check
-                  indeterminate={selected.size > 0 && selected.size < selectable.length}
-                  aria-label={t('Select all')}
-                  checked={selectable.length > 0 && selectable.every((r) => selected.has(r.key))}
-                  onChange={(on) => setSelected(on ? new Set(selectable.map((r) => r.key)) : new Set())}
-                />
-              </TableHead>
-              <TableHead>{t('Package')}</TableHead>
-              <TableHead>{t('Installed')}</TableHead>
-              <TableHead>{t('Latest version')}</TableHead>
-              <TableHead className="flxk-c-auto">{t('Auto-update')}</TableHead>
-              <TableHead>{t('Status')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {fluxMissing && (
-              <TableRow>
-                <TableCell />
-                <TableCell colSpan={5} className="flxk-empty-msg">
-                  {t('The package list could not be fetched. Check the server address and key (if any) in Settings and press "Test connection".')}
-                </TableCell>
-              </TableRow>
-            )}
-            {rows.map((r) => (
-              <PackageRow
-                key={r.key}
-                row={r}
-                t={t}
-                selected={selected.has(r.key)}
-                busy={busy}
-                backupReady={!!o?.backup.ready}
-                onPick={(on) => pick(r.key, on)}
-                onPreview={() => setPreview(r.key)}
-                onInstall={() => void installOne(r)}
-                onVersion={(v) => changeVersion(r, v)}
-                onAuto={(on) => r.autoUpdate.type && r.autoUpdate.id && auto.mutate({ input: { type: r.autoUpdate.type, id: r.autoUpdate.id, on } })}
-              />
-            ))}
-            {!rows.length && !fluxMissing && rowsQ.isLoading && [0, 1, 2, 3, 4, 5].map((i) => (
-              <TableRow key={i} className="flxk-skel" aria-hidden="true">
-                <TableCell />
-                <TableCell colSpan={5}><span /></TableCell>
-              </TableRow>
-            ))}
-            {!rows.length && !fluxMissing && !rowsQ.isLoading && !rowsQ.isError && (
-              <TableRow>
-                <TableCell />
-                <TableCell colSpan={5} className="flxk-muted flxk-empty">
-                  {t('Nothing matches this filter.')}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+      {fluxMissing && <p className="flxk-empty-msg">
+        {t('The package list could not be fetched. Check the server address and key (if any) in Settings and press "Test connection".')}
+      </p>}
+      <DataTable<Row> id={catalogId} label={t('Packages')} locale={locale} columns={columns}
+        rows={pageRows} rowId={r => r.key} rowClassName={r => 'flxk-row is-' + r.state.toLowerCase() + (selected.has(r.key) ? ' is-sel' : '')}
+        busy={busy} tableClassName="flxk-catalog"
+        status={!rows.length ? rowsQ.isLoading ? <Loading /> : <p role="status">{t('Nothing matches this filter.')}</p> : null}
+        header={<><strong>{t('Packages')} · {count(rows.length)} / {count(baseRows.length)}</strong>
+          <Button type="button" size="sm" disabled={busy || !updateTotal} onClick={() => void updateAll()}>
+            {t('Update all (%s)', count(updateTotal))}
+          </Button></>}
+        summary={[
+          { label: labels.allValues, value: count(baseRows.length) },
+          { label: t('Up to date'), value: count(baseRows.filter(r => r.state === 'CURRENT').length) },
+          { label: t('Not installed'), value: count(baseRows.filter(r => r.state === 'MISSING').length) },
+          { label: t('Update available'), value: count(baseRows.filter(r => r.state === 'UPDATE').length),
+            active: onlyUpdates, onClick: () => { setOnlyUpdates(!onlyUpdates); setPage(1); } },
+        ]}
+        columnFilters={{ count: activeQuick, clear: () => { setQuick({}); setPage(1); } }}
+        expand={{ label: r => r.name, available: r => !!r.requires.length, render: r => <Dependencies r={r} t={t} /> }}
+        sort={{ ...sort, onChange: key => { setSort({ key, direction: sort.key === key && sort.direction === 'ASC' ? 'DESC' : 'ASC' }); setPage(1); } }}
+        pagination={{ total: rows.length, per, page: currentPage, onPage: setPage, onPer: n => { setPer(n); setPage(1); } }}
+        searchActive={!!search} filtersActive={!!rules.items.length || onlyUpdates}
+        toolbar={tools => <div className="flxk-filter">
+          {tools.search && <label className="flxk-search">
+            <Search aria-hidden />
+            <Input type="search" value={search} placeholder={t('Search plugins and themes…')} aria-label={t('Search plugins and themes')}
+              onChange={e => { setSearch(e.target.value); setPage(1); }} onKeyDown={e => { if (e.key === 'Escape') setSearch(''); }} />
+          </label>}
+          {tools.filters && <TableFilters fields={fields} locale={locale} value={rules} onChange={next => { setRules(next); setPage(1); }} />}
+          <Check className="flxk-check-label" checked={onlyUpdates} onChange={on => { setOnlyUpdates(on); setPage(1); }}>{t('Only updates')}</Check>
+        </div>}
+        selection={{ selected, onChange: setSelected, label: r => r.name, allowed: r => r.canUpdate || r.canInstall || r.canManage,
+          actions: (
+            <div className="flxk-toolbar" role="group" aria-label={t('Bulk actions')}>
+              <Badge variant="secondary" radius="full">{tn('%s package', '%s packages', selected.size, count(selected.size))}</Badge>
+              <span className="flxk-spacer" />
+              <Check className="flxk-act" checked={activate} onChange={setActivate}>{t('Activate installed')}</Check>
+              <Button variant="outline" type="button" className="flxk-btn" disabled={busy || !todo.length} onClick={installSelected}>
+                {t('Install / update selected')}
+              </Button>
+              <span className="flxk-bulk">
+                <SelectField value={bulkOp} aria-label={t('Bulk action')} onValueChange={setBulkOp}>
+                  <SelectOption value="">{t('Bulk actions')}</SelectOption>
+                  <SelectOption value="activate">{t('Activate')}</SelectOption>
+                  <SelectOption value="deactivate">{t('Deactivate')}</SelectOption>
+                  <SelectOption value="delete">{t('Delete')}</SelectOption>
+                  <SelectOption value="auto_on">{t('Turn on automatic updates')}</SelectOption>
+                  <SelectOption value="auto_off">{t('Turn off automatic updates')}</SelectOption>
+                </SelectField>
+                <Button variant="outline" type="button" className="flxk-btn" disabled={!bulkOp || !canManage || manage.isPending} onClick={applyBulk}>
+                  {t('Apply')}
+                </Button>
+              </span>
+            </div>
+          ),
+        }}
+      />
 
       {o && <BackupStrip o={o} t={t} onInstall={() => runPlan(t('Install Flux Backup'), { slugs: ['flx-backup'], activate: true })} onActivate={() => runPlan(t('Activate'), { slugs: ['flx-backup'], activate: true })} />}
 
       <History t={t} tn={tn} locale={locale} notify={setNotice} />
 
-      {previewRow && <Preview row={previewRow} t={t} onClose={() => setPreview(null)} />}
+      {previewRow && <Preview row={previewRow} rows={rows} t={t} locale={locale} change={setPreview} onClose={() => setPreview(null)} />}
       {confirm && (
         <Modal title={confirm.action} onClose={() => setConfirm(null)}>
           <p className="flxk-confirm">{confirm.text}</p>
@@ -707,41 +737,10 @@ function RunLog({ run, t, onToggle, onClose, onRetry }: { run: Run; t: ReturnTyp
   );
 }
 
-function PackageRow({
-  row: r,
-  t,
-  selected,
-  busy,
-  backupReady,
-  onPick,
-  onPreview,
-  onInstall,
-  onVersion,
-  onAuto,
-}: {
-  row: Row;
-  t: ReturnType<typeof useSetup>['t'];
-  selected: boolean;
-  busy: boolean;
-  backupReady: boolean;
-  onPick: (on: boolean) => void;
-  onPreview: () => void;
-  onInstall: () => void;
-  onVersion: (v: string) => void;
-  onAuto: (on: boolean) => void;
-}) {
-  const [ver, setVer] = useState(r.versions[0]?.version ?? '');
-  const [open, setOpen] = useState(false);
+function PackageName({ r, t, onPreview }: { r: Row; t: Translate; onPreview: () => void }) {
   const [iconBad, setIconBad] = useState(false);
   const hue = useMemo(() => [...r.name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7), [r.name]);
-  const a = r.autoUpdate;
-  const date = (x: { label: string } | null) => (x ? x.label : '');
   return (
-    <TableRow className={'flxk-row is-' + r.state.toLowerCase() + (selected ? ' is-sel' : '')}>
-      <TableCell className="flxk-c-check">
-        {(r.canUpdate || r.canInstall || r.canManage) && <Check checked={selected} aria-label={r.name} onChange={onPick} />}
-      </TableCell>
-      <TableCell className="flxk-c-pkg">
         <div className="flxk-pkg">
           {r.iconUrl && !iconBad ? <img loading="lazy" decoding="async" src={r.iconUrl} width={40} height={40} alt="" onError={() => setIconBad(true)} /> : <PkgPlaceholder row={r} hue={hue} />}
           <div className="flxk-pkg__main">
@@ -785,26 +784,12 @@ function PackageRow({
             )}
           </div>
         </div>
-      </TableCell>
-      <TableCell className="flxk-c-ver" data-label={t('Installed')}>
-        {r.installed || '—'}
-        {r.installed && !r.active && r.kind !== 'FLUX_THEME' && r.kind !== 'WP_THEME' && r.kind !== 'WP_TRANSLATIONS' && r.kind !== 'WP_CORE' && (
-          <>
-            <br />
-            <small className="flxk-bad">{t('Inactive')}</small>
-          </>
-        )}
-      </TableCell>
-      <TableCell className="flxk-c-ver" data-label={t('Latest version')}>
-        {r.latest}
-        {r.released && (
-          <>
-            <br />
-            <small className="flxk-muted">{date(r.released)}</small>
-          </>
-        )}
-      </TableCell>
-      <TableCell className="flxk-c-auto" data-label={t('Auto-update')}>
+      );
+}
+
+function PackageAuto({ r, t, onAuto }: { r: Row; t: Translate; onAuto: (on: boolean) => void }) {
+  const a = r.autoUpdate;
+  return (<>
         {a.mode === 'UNAVAILABLE' || (!r.installed && a.mode !== 'LOCKED') ? (
           <span className="flxk-muted" title={r.installed ? t('Automatic updates are turned off for this site.') : undefined}>
             —
@@ -820,8 +805,16 @@ function PackageRow({
             {a.mode === 'ON' ? t('On') : t('Off')}
           </span>
         )}
-      </TableCell>
-      <TableCell className="flxk-actions" data-label={t('Status')}>
+      </>);
+}
+
+function PackageActions({ r, t, busy, backupReady, onInstall, onVersion }: {
+  r: Row; t: Translate; busy: boolean; backupReady: boolean; onInstall: () => void; onVersion: (v: string) => void;
+}) {
+  const [ver, setVer] = useState(r.versions[0]?.version ?? '');
+  const [open, setOpen] = useState(false);
+  const date = (x: { label: string } | null) => (x ? x.label : '');
+  return (<div className="flxk-action-list">
         {r.state === 'UPDATE' ? (
           <>
             <Badge variant="warning-light" radius="full" className="flxk-badge is-update">{t('Update available')}</Badge>
@@ -878,18 +871,55 @@ function PackageRow({
             )}
           </div>
         )}
-      </TableCell>
-    </TableRow>
-  );
+      </div>);
 }
 
-function Preview({ row: r, t, onClose }: { row: Row; t: ReturnType<typeof useSetup>['t']; onClose: () => void }) {
+function Dependencies({ r, t }: { r: Row; t: Translate }) {
+  return <Table className="flxk-dependencies">
+    <TableHeader><TableRow><TableHead>{t('Package')}</TableHead><TableHead>{t('Status')}</TableHead></TableRow></TableHeader>
+    <TableBody>{r.requires.map(dep => <TableRow key={dep.slug}>
+      <TableCell>{dep.name}</TableCell>
+      <TableCell>{dep.state === 'ACTIVE' ? t('Active') : dep.state === 'INACTIVE' ? t('Installed, inactive') : t('Not installed')}</TableCell>
+    </TableRow>)}</TableBody>
+  </Table>;
+}
+
+function Preview({ row: r, rows, locale, change, t, onClose }: {
+  row: Row; rows: Row[]; locale: string; change: (key: string) => void; t: Translate; onClose: () => void;
+}) {
+  const s = tableText(locale);
+  const index = rows.indexOf(r);
+  const move = (i: number) => { setShot(0); change(rows[i]!.key); };
   const [shot, setShot] = useState(0);
   return (
     <Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent className="flxk-detail" aria-describedby={undefined}>
-        <SheetHeader><SheetTitle>{r.name}</SheetTitle></SheetHeader>
-        <div className="flxk-preview">
+      <SheetContent panelSize="md" className="flxk-detail" aria-describedby={undefined}>
+        <SheetHeader>
+          <div className="flxk-detail-nav">
+            <small>{r.key}</small>
+            <Button variant="outline" size="icon-sm" aria-label={s.prevRecord} disabled={index <= 0} onClick={() => move(index - 1)}><ChevronUp /></Button>
+            <span>{(index + 1).toLocaleString(locale)} / {rows.length.toLocaleString(locale)}</span>
+            <Button variant="outline" size="icon-sm" aria-label={s.nextRecord} disabled={index >= rows.length - 1} onClick={() => move(index + 1)}><ChevronDown /></Button>
+          </div>
+          <SheetTitle>{r.name}</SheetTitle>
+        </SheetHeader>
+        <Tabs defaultValue="overview" key={r.key}>
+          <TabsList variant="line" aria-label={s.details}>
+            <TabsTrigger value="overview">{s.overview}</TabsTrigger>
+            {r.versions.length > 0 && <TabsTrigger value="versions">{s.versions}</TabsTrigger>}
+            {r.requires.length > 0 && <TabsTrigger value="deps">{s.dependencies}</TabsTrigger>}
+          </TabsList>
+          <TabsContent value="deps"><Dependencies r={r} t={t} /></TabsContent>
+          <TabsContent value="versions">
+            <Table>
+              <TableHeader><TableRow><TableHead>{t('Version')}</TableHead><TableHead>{t('Status')}</TableHead></TableRow></TableHeader>
+              <TableBody>{r.versions.map(v => <TableRow key={v.version}>
+                <TableCell>{v.version}<br /><small>{v.released?.label}</small></TableCell>
+                <TableCell>{v.version === r.installed ? t('Installed') : v.older ? t('older') : '—'}</TableCell>
+              </TableRow>)}</TableBody>
+            </Table>
+          </TabsContent>
+          <TabsContent value="overview" className="flxk-preview">
           <p>{r.description || t('A short overview is not available yet.')}</p>
           {r.images.length > 0 ? (
             <div className="flxk-preview__shots">
@@ -923,11 +953,10 @@ function Preview({ row: r, t, onClose }: { row: Row; t: ReturnType<typeof useSet
               <span className="flxk-muted">{t('For full details and more examples, visit the website.')}</span>
             </p>
           )}
-          <div className="flxk-modal-actions">
-            <Button variant="outline" type="button" className="flxk-btn" onClick={onClose}>
-              {t('Close preview')}
-            </Button>
-          </div>
+          </TabsContent>
+        </Tabs>
+        <div className="flxk-modal-actions">
+          <Button variant="outline" type="button" className="flxk-btn" onClick={onClose}>{t('Close preview')}</Button>
         </div>
       </SheetContent>
     </Sheet>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.0
+
+- Ortak ReUI tablolarında aranabilir sütun grupları ve görünüm ayarları. Açılabilir filtre satırı, koşul grupları, alt tablo ve farklı genişliklerde ayrıntı paneli desteği.
+
 ## 1.22.3
 
 - Sol menüde etkin alt sayfa işareti çizgi üzerinde kayar. Satır ve çizgi aralığı daraltıldı.

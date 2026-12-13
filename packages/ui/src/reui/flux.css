@@ -121,3 +121,16 @@
   .flx-reui :is(.cn-input,.cn-native-select,.cn-textarea,.cn-select-trigger) { transition: none !important; }
   .flx-reui :is(.cn-sheet-content,.cn-dialog-content,.cn-sheet-overlay,.cn-dialog-overlay,.cn-select-content,.cn-dropdown-menu-content) { animation: none !important; transition: none !important; }
 }
+
+/* Optional floating record panels. Unspecified sheets keep their original layout. */
+.flx-reui .cn-sheet-content[data-panel-size=sm] { --panel-width: 420px; }
+.flx-reui .cn-sheet-content[data-panel-size=md] { --panel-width: 580px; }
+.flx-reui .cn-sheet-content[data-panel-size=lg] { --panel-width: 740px; }
+.flx-reui .cn-sheet-content[data-panel-size=xl] { --panel-width: 980px; }
+@media(min-width: 641px) {
+  .flx-reui .cn-sheet-content[data-side=right][data-panel-size] {
+    inset: 16px 16px 16px auto; width: min(calc(100vw - 32px),var(--panel-width)); height: auto;
+    border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+  }
+  .flx-reui .cn-sheet-overlay:has(+ [data-panel-size]) { backdrop-filter: blur(3px); }
+}

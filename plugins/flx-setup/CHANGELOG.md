@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.9.0
+
+- Paketler tablosuna hızlı ve gruplu filtreler, sütun filtreleri, sıralama ve sayfalama eklendi. Bağımlılıklar satırda açılır. Ayrıntı panelinden önceki ve sonraki pakete geçilebilir.
+
 ## 1.8.0
 
 - Paketler ve Ayarlar ekranlarında ortak ReUI bileşenleri, sekmeler, paket ayrıntı paneli ve sürüm seçimi. Katalog yüklendikten sonra arama ve filtreler yeni istek göndermeden çalışır. Geçersiz WordPress doğrulama kodu otomatik yenilenir.

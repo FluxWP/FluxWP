@@ -1,3 +1,4 @@
+import { tableText } from './table-text';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { ListFilter, Search, X } from 'lucide-react';
 import { Button } from './reui/button';
@@ -28,8 +29,8 @@ export interface ListFiltersProps {
 
 /** A DataTable toolbar. Search and filter buttons stay in the same row as the view picker. */
 export function ListFilters({ id, locale, chips, search, children, options, active = 0, onClear }: ListFiltersProps) {
-  const tr = /^tr(?:$|[-_])/i.test(locale || (typeof document !== 'undefined' && document.documentElement.lang) || 'en');
-  const label = tr ? 'Filtreler' : 'Filters';
+  const s = tableText(locale);
+  const label = s.filters;
   const toggleLabel = active ? label + ' (' + active + ')' : label;
   const key = 'flxa-list-' + id;
   const [open, setOpen] = useState(() => {
@@ -55,7 +56,7 @@ export function ListFilters({ id, locale, chips, search, children, options, acti
             aria-label={search.label} placeholder={search.placeholder || search.label} />
           {search.onClear && (
             <Button type="button" variant="ghost" size="icon-sm" className="flx-filters__clear-search"
-              aria-label={tr ? 'Aramayı temizle' : 'Clear search'} onClick={() => { search.onClear?.(); input.current?.focus(); }}>
+              aria-label={s.clearSearch} onClick={() => { search.onClear?.(); input.current?.focus(); }}>
               <X aria-hidden />
             </Button>
           )}
@@ -84,7 +85,7 @@ export function ListFilters({ id, locale, chips, search, children, options, acti
                 {options}
                 {onClear && (
                   <Button type="button" variant="ghost" size="sm" className="flx-filters__clear" onClick={onClear}>
-                    <X aria-hidden />{tr ? 'Filtreleri temizle' : 'Clear filters'}
+                    <X aria-hidden />{s === tableText('tr') ? 'Filtreleri temizle' : s === tableText('en') ? 'Clear filters' : s.clear}
                   </Button>
                 )}
               </div>

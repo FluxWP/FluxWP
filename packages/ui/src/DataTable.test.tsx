@@ -175,3 +175,18 @@ it('ignores invalid or host-disabled layout settings and reconciles the stored o
   await keyDown(find('[aria-label="Sütun genişliği · Telefon"]'), 'Enter');
   expect(find('th[data-sized]')).toBeNull();
 });
+
+it('keeps column filters usable after the last matching row disappears', async () => {
+  const clear = vi.fn();
+  const columns = defaults.columns.map(col => ({ ...col, filter: <input aria-label={col.label} /> }));
+  const props = { columns, columnFilters: { count: 1, clear } };
+  await render(props);
+  await click(find('.flx-data__rowtoggle'));
+  const input = find('.flx-data__filter-row input');
+  expect(input).toBeTruthy();
+  await render({ ...props, rows: [], status: <p role="status">Empty</p> });
+  expect(find('.flx-data__filter-row input')).toBe(input);
+  expect(find('tbody [role=status]').textContent).toBe('Empty');
+  await click(find('.flx-data__filter-row button'));
+  expect(clear).toHaveBeenCalledOnce();
+});
