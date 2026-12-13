@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: bb42c66a4ab2d53a59b04e730aa5612c801f89df
+          ref: 59d3fc0a58fa1a0900acef17f293be9a8e50a922
           persist-credentials: false
           sparse-checkout: plugins/flx-setup/includes/updater
       - name: Check the public stable catalog and verify every plugin with the Panel verifier
@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           server=https://updater.fluxwp.com
-          packages=(flx-graphql:0.9.0 flx-crm:0.14.3 flx-chat:1.91.0 flx-donate:2.69.0 flx-admin:1.22.0)
+          packages=(flx-admin:1.22.1 flx-analytics:0.9.0 flx-chat:1.91.1 flx-crm:0.15.0 flx-donate:2.69.1 flx-forms:2.14.0 flx-graphql:0.9.1 flx-mail:1.36.0 flx-seo:1.18.0)
           for attempt in 1 2 3 4 5; do
             count=0
             curl -fsS --max-time 40 --retry 1 -H 'Content-Type: application/json' -d '{"fresh":true}' "$server/v1/check" -o catalog.json
@@ -32,10 +32,10 @@ jobs:
                 count=$((count + 1))
               fi
             done
-            if [ "$count" = 5 ]; then break; fi
+            if [ "$count" = "${#packages[@]}" ]; then break; fi
             if [ "$attempt" != 5 ]; then sleep 20; fi
           done
-          test "$count" = 5
+          test "$count" = "${#packages[@]}"
           for entry in "${packages[@]}"; do
             slug=${entry%:*}
             version=${entry#*:}
