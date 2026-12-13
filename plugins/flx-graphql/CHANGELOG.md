@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- Panel içi geçişlerde aktif alt menü, tarayıcı geçmişi ve sayfa odağı birlikte güncelleniyor. CRM sekmeleri açık ekranı yeniden yüklemeden değişiyor.
+
 ## 0.9.0
 
 - Menüde beklerken hedef ekranın kodu ve ilk sorguları birlikte hazırlanıyor. Tekrar açılan ekran eldeki veriyi hemen gösterip eski veriyi arka planda güncelliyor. Hızlı gezinirken önceki isteğin geç gelen yanıtı artık açık ekranı değiştirmiyor.

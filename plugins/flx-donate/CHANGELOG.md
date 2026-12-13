@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.69.1
+
+- Bağış listesi, kayıt düzenleme, raporlar ve ayarlardaki açılır menüler ortak ReUI bileşenine geçti. Form alanlarına tıklandığında görünen koyu çerçeve düzeltildi.
+
 ## 2.69.0
 
 - Bağışlar için ReUI tablo ve form bileşenleri eklendi. Listeyi terk etmeden sağdaki panelden kayıt ayrıntılarını görebilir ve yetkinize göre düzenleyebilirsiniz.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.91.1
+
+- Boş mesaj kutusundaki gereksiz kaydırma çubukları giderildi. Uzun mesajlar için alan genişliğe göre büyüyor ve 160 pikselden sonra dikey kaydırma açılıyor.
+- Hazır yanıtların çerçeveleri belirginleştirildi, açık ve koyu temanın sohbet desenleri geri getirildi. Yükleme simgesi ortalandı ve gün başlıklarının üst üste binmesi önlendi.
+
 ## 1.91.0
 
 - Çağrı Merkezi sohbet ekranında ReUI form bileşenleri, durum rozetleri ve sağdan açılan iletişim ayrıntıları kullanılmaya başlandı.
