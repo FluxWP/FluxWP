@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.22.3
+
+- Sol menüde etkin alt sayfa işareti çizgi üzerinde kayar. Satır ve çizgi aralığı daraltıldı.
+- Menü kenarındaki görünür tutamaçla 200–420 piksel arasında genişlik seçilebilir. Minimumdan 24 piksel daha sola sürükleyince menü simgelere daralır. Tekrar açıldığında son kaydedilen genişliği kullanır.
+
 ## 1.22.2
 
 - Sol menüde açık alt sayfalar ReUI Nova çizgisiyle gruplanır. Etkin sayfa masaüstünde ve mobilde tek bir vurguyla görünür.

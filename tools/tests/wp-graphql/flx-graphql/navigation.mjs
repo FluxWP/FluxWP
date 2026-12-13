@@ -221,6 +221,36 @@ async function sharedAssets(page) {
   assert.deepEqual(urls.filter((url) => !url.includes('/flx-admin/assets/flux/')), []);
 }
 
+async function sidebarResize(page) {
+  await openSeo(page);
+  const grip = page.locator('.flxa-resizer');
+  const fold = page.locator('[data-flxa-fold]').first();
+  const dragTo = async x => {
+    const box = await grip.boundingBox();
+    assert(box && box.width >= 10, 'Sidebar must have a usable resize handle');
+    await page.mouse.move(box.x + box.width / 2, 450);
+    await page.mouse.down();
+    await page.mouse.move(x, 450, { steps: 8 });
+  };
+  const width = px => page.waitForFunction(
+    value => parseFloat(getComputedStyle(document.querySelector('#adminmenuwrap')).width) === value, px,
+  );
+  await dragTo(330);
+  await page.mouse.up();
+  await width(330);
+  await dragTo(190);
+  await width(200);
+  await page.mouse.move(168, 450);
+  await page.waitForSelector('body.folded');
+  await page.mouse.up();
+  await fold.click();
+  await width(330);
+  await grip.press('ArrowLeft');
+  await width(320);
+  await grip.dblclick();
+  assert.equal(await page.evaluate(() => localStorage.getItem('flxa-side-w')), null);
+}
+
 async function crmTabs(page) {
   page.on('pageerror', (error) => exceptions.push(error.message));
   const url = site.origin + '/wp-admin/admin.php?page=flx-crm';
@@ -373,7 +403,7 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [nonceRecovery, desktop, sharedAssets, crmTabs, crmTable, mobile, chatRail]) {
+  for (const check of [nonceRecovery, desktop, sharedAssets, crmTabs, crmTable, mobile, chatRail, sidebarResize]) {
     const touch = check === mobile || check === crmTable;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });

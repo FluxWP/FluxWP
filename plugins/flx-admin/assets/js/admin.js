@@ -933,64 +933,84 @@
 
 	/* ───────── Genişlik: kenarı sürükle ───────── */
 	var wrap = d.getElementById('adminmenuwrap');
-	if (wrap && (B.chatRail || !d.body.classList.contains('flxa-appmode'))) {
+	if (wrap) {
 		var rz = el('div', { 'class': 'flxa-resizer', role: 'separator', 'aria-orientation': 'vertical', title: T.resize, 'aria-label': T.resize });
-		wrap.appendChild(rz);
-		var rzOn = false, rzW = 0, rzRaf = 0, rzEls = null;
-		/* Sürüklerken yalnız ilgili öğelerin satır içi stilini yaz (html'deki özel özelliği değiştirmek tüm sayfanın stilini yeniden hesaplatır);
-		   kare başına tek yazım (rAF); bırakınca değer tek seferde --flxa-side-w'ye geçer ve kaydedilir. */
+		// Keep the handle out of the scroll container and the mobile Sheet.
+		d.body.appendChild(rz);
+		var rzMin = 200, rzMax = 420, rzSnap = rzMin - 24;
+		var rzPointer = null, rzW = 0, rzRaf = 0, rzEls = [], rzApp = false, rzOffset = 0;
+		function rzClamp(w) { return Math.max(rzMin, Math.min(rzMax, Math.round(w))); }
+		function rzWidth() { return rzClamp(parseFloat(getComputedStyle(wrap).width)); }
+		rz.tabIndex = 0;
+		rz.setAttribute('aria-controls', 'adminmenuwrap');
+		rz.setAttribute('aria-valuemin', rzMin);
+		rz.setAttribute('aria-valuemax', rzMax);
+		rz.setAttribute('aria-valuenow', rzWidth());
+		rz.addEventListener('focus', function () { rz.setAttribute('aria-valuenow', rzWidth()); });
+		function rzSave(w) {
+			if (w) html.style.setProperty('--flxa-side-w', w + 'px');
+			else html.style.removeProperty('--flxa-side-w');
+			store('flxa-side-w', w);
+			rz.setAttribute('aria-valuenow', w || rzWidth());
+		}
+		// Only touch the moving edges once per frame. Save the global preference on release.
 		function rzApply() {
 			rzRaf = 0;
 			var px = rzW + 'px';
 			wrap.style.width = px;
-			rz.style.left = (rzW - 3) + 'px';
+			rz.style.left = px;
+			if (rzApp) d.body.style.setProperty('--flxa-app-w', px);
 			for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = px;
+			rz.setAttribute('aria-valuenow', rzW);
 		}
-		function rzClear() {
+		function rzEnd(e, cancel) {
+			if (rzPointer !== e.pointerId) return;
+			rzPointer = null;
 			if (rzRaf) { cancelAnimationFrame(rzRaf); rzRaf = 0; }
-			wrap.style.width = ''; rz.style.left = '';
-			if (rzEls) for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = '';
-			wrap.style.willChange = '';
+			var w = e.clientX - rzOffset;
+			var collapse = !cancel && w <= rzSnap;
+			if (!collapse && !cancel) rzSave(rzClamp(w));
+			wrap.style.width = '';
+			rz.style.left = '';
+			if (rzApp) d.body.style.removeProperty('--flxa-app-w');
+			for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = '';
+			html.classList.remove('flxa-resizing');
+			if (rz.hasPointerCapture(e.pointerId)) rz.releasePointerCapture(e.pointerId);
+			if (collapse && !isFolded()) toggleFold();
+			if (cancel) rz.setAttribute('aria-valuenow', rzWidth());
 		}
 		rz.addEventListener('pointerdown', function (e) {
-			if (isFolded() || e.button > 0) return;
+			if (isFolded() || e.button > 0 || !e.isPrimary || rzPointer !== null) return;
 			e.preventDefault();
-			rzOn = true;
-			rzW = Math.round(wrap.getBoundingClientRect().width);
+			rzPointer = e.pointerId;
+			rzW = rzWidth();
+			rzOffset = e.clientX - rzW;
+			rzApp = d.body.classList.contains('flxa-appmode');
 			rzEls = [d.getElementById('wpcontent'), d.getElementById('wpfooter')].filter(Boolean);
 			rz.setPointerCapture(e.pointerId);
-			wrap.style.willChange = 'width';
 			html.classList.add('flxa-resizing');
 		});
 		rz.addEventListener('pointermove', function (e) {
-			if (!rzOn) return;
-			var w = Math.round(e.clientX);
-			if (w < 150) return;
-			rzW = Math.max(200, Math.min(420, w));
+			if (rzPointer !== e.pointerId) return;
+			var w = e.clientX - rzOffset;
+			if (w <= rzSnap) return rzEnd(e, false);
+			rzW = rzClamp(w);
 			if (!rzRaf) rzRaf = requestAnimationFrame(rzApply);
 		});
-		function rzEnd(e, cancel) {
-			if (!rzOn) return;
-			rzOn = false;
-			var w = rzW;
-			var collapse = !cancel && e.clientX < 150;
-			/* Önce değişkeni yaz, sonra satır içi stilleri sil: ara karede genişlik zıplamaz. */
-			if (!collapse && !cancel && w) html.style.setProperty('--flxa-side-w', w + 'px');
-			rzClear();
-			html.classList.remove('flxa-resizing');
-			if (collapse) {
-				var b = d.getElementById('collapse-button');
-				if (b) b.click();
-				return;
-			}
-			if (!cancel && w) store('flxa-side-w', w);
-		}
 		rz.addEventListener('pointerup', function (e) { rzEnd(e, false); });
 		rz.addEventListener('pointercancel', function (e) { rzEnd(e, true); });
 		rz.addEventListener('lostpointercapture', function (e) { rzEnd(e, true); });
-		rz.addEventListener('dblclick', function () {
-			html.style.removeProperty('--flxa-side-w');
-			store('flxa-side-w', null);
+		rz.addEventListener('dblclick', function () { rzSave(null); });
+		rz.addEventListener('keydown', function (e) {
+			if (rzPointer !== null || e.altKey || e.ctrlKey || e.metaKey) return;
+			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') rzSave(rzClamp(rzWidth() + (e.key === 'ArrowLeft' ? -10 : 10)));
+			else if (e.key === 'Home' || e.key === 'End') rzSave(e.key === 'Home' ? rzMin : rzMax);
+			else if (e.key === 'Enter') {
+				toggleFold();
+				var foldButton = $('[data-flxa-fold]');
+				if (foldButton) foldButton.focus();
+			} else return;
+			e.preventDefault();
 		});
 	}
 
@@ -998,6 +1018,31 @@
 	var gc = store('flxa-gc') || {};
 	var routedGroup = null, menuFrame = 0, revealMenu = false;
 	var lastSub = $('#adminmenu > li.wp-has-current-submenu > .wp-submenu');
+	var markedRow = null;
+	function clearSubMotion(row) {
+		row.classList.remove('flxa-sub-moving');
+		row.style.removeProperty('--flxa-sub-shift');
+	}
+	if (menuEl) menuEl.addEventListener('animationend', function (e) {
+		if (e.animationName === 'flxa-sub-slide') clearSubMotion(e.target);
+	});
+	function moveSubMarker(sub) {
+		var row = sub && $(':scope > li.current', sub);
+		if (row === markedRow) {
+			if (row && wide.matches && isFolded()) clearSubMotion(row);
+			return;
+		}
+		var previous = markedRow;
+		markedRow = row;
+		if (!previous) return;
+		clearSubMotion(previous);
+		if (!row || previous.parentElement !== sub || (wide.matches && isFolded()) ||
+			!previous.offsetHeight || !row.offsetHeight || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		// Distances within this group remain valid if queueMenu scrolls it into view.
+		var delta = previous.getBoundingClientRect().top - row.getBoundingClientRect().top;
+		row.style.setProperty('--flxa-sub-shift', delta + 'px');
+		row.classList.add('flxa-sub-moving');
+	}
 	function routeMenu() {
 		if (drawerOpen() && !wide.matches) setDrawer(false, true);
 		revealMenu = true;
@@ -1025,6 +1070,7 @@
 				lastSub = sub;
 				paintGroups(true);
 			}
+			moveSubMarker(sub);
 			if (!top || (!wide.matches && !drawerOpen()) || wrap.scrollHeight <= wrap.clientHeight) return;
 			var link = sub && !(wide.matches && isFolded()) && $('li.current > a, a[aria-current="page"]', sub);
 			if (!link || !link.getClientRects().length) link = $('a.menu-top', top);
