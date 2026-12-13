@@ -1,13 +1,15 @@
 // Forms › Automations › one flow: a vertical editor (trigger with conditions, then steps) over
 // flxFormsAutomationEditor / flxFormsAutomationSave. The flow is an open JSON document (same shape the engine
 // reads); the server whitelists every field when it saves.
+import { Alert, AlertDescription, Button, Card, Input, Label, SelectField, SelectGroup, SelectLabel, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { guardNavigation } from '../leaveGuard';
 import { Fragment, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxFormsAutomationEditor, FlxFormsAutomationSave, FlxFormsAutomations } from '@fluxwp/graphql/operations';
-import { Loading, confirmDialog, usePageHead } from '@fluxwp/ui';
+import { Loading, usePageHead } from '@fluxwp/ui';
 import type { Translate } from './i18n';
-import { errorText, payloadError, useForms } from './common';
+import { FormsError, ConfirmDelete, errorText, payloadError, useForms } from './common';
 import { Svg } from './classic';
 
 interface FormField {
@@ -99,15 +101,15 @@ export function FlowEditor({ id }: { id: number }) {
   const { t, go } = useForms();
   const q = useFlxQuery(FlxFormsAutomationEditor, { id: Math.max(0, id) });
   const data = q.data?.flxFormsAutomationEditor as EditorData | undefined;
-  if (q.isError) return <p className="flxfrm-bad">{errorText(q.error, t('Something went wrong.'))}</p>;
+  if (q.isError) return <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError>;
   if (!data) return <Loading />;
   if (!data.flow) {
     return (
       <div className="flxfa flx-raw">
-        <p className="flxfa-notice flxfa-notice--warn">{t('Automation not found.')}</p>
-        <button type="button" className="flxfa-btn" onClick={() => go('automations')}>
+        <Alert variant="warning"><AlertDescription>{t('Automation not found.')}</AlertDescription></Alert>
+        <Button variant="outline" size="sm" type="button" onClick={() => go('automations')}>
           {t('All automations')}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -121,6 +123,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
   const [flow, setFlow] = useState<Flow>(() => structuredClone(initial));
   const [dirty, setDirty] = useState(false);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [deleteAt, setDeleteAt] = useState<number | null>(null);
   const [menuAt, setMenuAt] = useState<number | null>(null);
   const [state, setState] = useState<'' | 'saving' | 'saved' | 'error'>('');
   const [stateText, setStateText] = useState('');
@@ -189,12 +192,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
   }, []);
   useEffect(() => {
     if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    return guardNavigation();
   }, [dirty]);
 
   const fieldLabel = (fid: string) => {
@@ -298,39 +296,40 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
     });
 
   const fieldPicker = (value: string, onChange: (v: string) => void, filter?: (f: FormField) => boolean, label?: string) => {
-    const opts = (fields: FormField[]) =>
-      fields
-        .filter((f) => !filter || filter(f))
-        .map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.label + ' (' + f.type + ')'}
-          </option>
-        ));
-    const known = (form ? form.fields : data.forms.flatMap((x) => x.fields)).some((f) => f.id === value);
+    // Cloned forms can share field IDs. Radix needs distinct values, but a flow stores only the field ID.
+    const groups = (form ? [form] : data.forms).map((fm) => ({
+      id: fm.id, title: fm.title, fields: filter ? fm.fields.filter(filter) : fm.fields,
+    }));
+    const owner = groups.find((g) => g.fields.some((f) => f.id === value));
+    const selected = value ? (owner?.id ?? 0) + ':' + value : '';
     return (
-      <select className="flxfa-input" value={value} aria-label={label} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{t('— none —')}</option>
-        {form
-          ? opts(form.fields)
-          : data.forms.map((fm) => {
-              const o = opts(fm.fields);
-              return o.length ? (
-                <optgroup key={fm.id} label={fm.title}>
-                  {o}
-                </optgroup>
-              ) : null;
-            })}
-        {value && !known ? <option value={value}>{value}</option> : null}
-      </select>
+      <SelectField value={selected} aria-label={label} onValueChange={(next) => onChange(next.slice(next.indexOf(':') + 1))}>
+        <SelectOption value="">{t('— none —')}</SelectOption>
+        {groups.map((g) => {
+          if (!g.fields.length) return null;
+          const options = g.fields.map((f) => (
+            <SelectOption key={f.id} value={g.id + ':' + f.id}>
+              {f.label + ' (' + f.type + ')'}
+            </SelectOption>
+          ));
+          return form ? options : (
+            <SelectGroup key={g.id}>
+              <SelectLabel>{g.title}</SelectLabel>
+              {options}
+            </SelectGroup>
+          );
+        })}
+        {value && !owner ? <SelectOption value={selected}>{value}</SelectOption> : null}
+      </SelectField>
     );
   };
 
   const tagChips = (onTag: (tag: string) => void) => (
     <div className="flxfa-tags" aria-label={t('Tags')}>
       {TAGS.map((tag) => (
-        <button key={tag} type="button" className="flxfa-tag" onClick={() => onTag(tag)}>
+        <Button variant="secondary" size="xs" key={tag} type="button" className="flxfa-tag" onClick={() => onTag(tag)}>
           {tag}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -340,9 +339,9 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
     const set = (k: string, v: unknown) => editAction(i, (x) => void (x[k] = v));
     const text = (k: string, label: string, opts?: { type?: string; placeholder?: string; note?: string }) => (
       <Row label={label} hint={opts?.note}>
-        <input
+        <Input
           type={opts?.type ?? 'text'}
-          className={'flxfa-input' + (opts?.type === 'number' ? ' flxfa-input--num' : '')}
+          className={opts?.type === 'number' ? 'flxfa-input--num' : undefined}
           value={s(a[k])}
           placeholder={opts?.placeholder}
           onChange={(e) => set(k, opts?.type === 'number' ? (e.target.value === '' ? 0 : Number(e.target.value)) : e.target.value)}
@@ -371,14 +370,14 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
         <>
           {certOff}
           <Row label={t('Certificate template')}>
-            <select className="flxfa-input" value={n(a.template_id)} onChange={(e) => set('template_id', Number(e.target.value))}>
-              <option value={0}>{t('Choose a template')}</option>
+            <SelectField value={n(a.template_id)} onValueChange={(next) => set('template_id', Number(next))}>
+              <SelectOption value={0}>{t('Choose a template')}</SelectOption>
               {data.templates.map((x) => (
-                <option key={x.id} value={x.id}>
+                <SelectOption key={x.id} value={x.id}>
                   {x.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </Row>
           <fieldset className="flxfa-fieldset">
             <legend>{t('Certificate owner')}</legend>
@@ -420,19 +419,18 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                       <code>{fl.key}</code>
                     </div>
                     <div className="flxfa-var__ctrl">
-                      <select className="flxfa-input" aria-label={fl.label} value={m.mode} onChange={(e) => setVar(fl.key, { mode: e.target.value })}>
+                      <SelectField aria-label={fl.label} value={m.mode} onValueChange={(next) => setVar(fl.key, { mode: next })}>
                         {modes.map(([v, l]) => (
-                          <option key={v} value={v}>
+                          <SelectOption key={v} value={v}>
                             {l}
-                          </option>
+                          </SelectOption>
                         ))}
-                      </select>
+                      </SelectField>
                       {m.mode === 'field' || m.mode === 'option_qty'
                         ? fieldPicker(m.field, (v) => setVar(fl.key, { field: v }), m.mode === 'option_qty' ? (f) => /^(pay|radio|select|chl)/i.test(f.type) || f.options.length > 0 : undefined, t('Field'))
                         : null}
                       {m.mode === 'fixed' ? (
-                        <input
-                          className="flxfa-input"
+                        <Input
                           type={fl.type === 'number' ? 'number' : fl.type === 'date' ? 'date' : 'text'}
                           aria-label={t('Value')}
                           value={m.value}
@@ -442,15 +440,15 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                       {m.mode === 'amount_div' ? (
                         <>
                           <div className="flxfa-inline">
-                            <label className="flxfa-label flxfa-label--inline" htmlFor={'flxfa-u-' + a.id + fl.key}>
+                            <Label className="flxfa-label flxfa-label--inline" htmlFor={'flxfa-u-' + a.id + fl.key}>
                               {t('Unit price')}
-                            </label>
-                            <input
+                            </Label>
+                            <Input
                               id={'flxfa-u-' + a.id + fl.key}
                               type="number"
                               min="0.01"
                               step="0.01"
-                              className="flxfa-input flxfa-input--num"
+                              className="flxfa-input--num"
                               value={m.unit_price}
                               onChange={(e) => setVar(fl.key, { unit_price: Number(e.target.value) || 0 })}
                             />
@@ -469,14 +467,14 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
             </fieldset>
           ) : null}
           <Row label={t('Event (optional)')}>
-            <select className="flxfa-input" value={n(a.event_id)} onChange={(e) => set('event_id', Number(e.target.value))}>
-              <option value={0}>{t('No event')}</option>
+            <SelectField value={n(a.event_id)} onValueChange={(next) => set('event_id', Number(next))}>
+              <SelectOption value={0}>{t('No event')}</SelectOption>
               {data.events.map((ev) => (
-                <option key={ev.id} value={ev.id}>
+                <SelectOption key={ev.id} value={ev.id}>
                   {ev.name + (ev.date ? ' · ' + ev.date : '')}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </Row>
         </>
       );
@@ -498,14 +496,14 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                   <CheckLabel checked={on} onChange={(v) => set('channels', v ? [...channels.filter((x) => x !== ch), ch] : channels.filter((x) => x !== ch))}>
                     {name}
                   </CheckLabel>
-                  <select className="flxfa-input" aria-label={t('Provider') + ' · ' + name} disabled={!on} value={n(providers[ch])} onChange={(e) => set('providers', { ...providers, [ch]: Number(e.target.value) })}>
-                    <option value={0}>{t('Default provider')}</option>
+                  <SelectField aria-label={t('Provider') + ' · ' + name} disabled={!on} value={n(providers[ch])} onValueChange={(next) => set('providers', { ...providers, [ch]: Number(next) })}>
+                    <SelectOption value={0}>{t('Default provider')}</SelectOption>
                     {list.map((p) => (
-                      <option key={p.id} value={p.id}>
+                      <SelectOption key={p.id} value={p.id}>
                         {p.name}
-                      </option>
+                      </SelectOption>
                     ))}
-                  </select>
+                  </SelectField>
                   {!list.length && ch !== 'email' ? <p className="flxfa-hint flxfa-hint--warn">{t('No active provider for this channel yet (Flux Certificates › Providers).')}</p> : null}
                 </div>
               );
@@ -521,7 +519,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
           <CheckLabel checked={b(a[k])} onChange={(v) => set(k, v)}>
             {label}
           </CheckLabel>
-          <input type="text" className="flxfa-input flxfa-input--sm" aria-label={t('Label')} value={s(a[labelKey])} onChange={(e) => set(labelKey, e.target.value)} />
+          <Input type="text" className="flxfa-input--sm" aria-label={t('Label')} value={s(a[labelKey])} onChange={(e) => set(labelKey, e.target.value)} />
         </div>
       );
       const sample = (v: string) =>
@@ -584,11 +582,11 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
         <>
           <Row label={t('To')} htmlFor={'flxfa-to-' + a.id}>
             <div className="flxfa-stack">
-              <select id={'flxfa-to-' + a.id} className="flxfa-input" value={s(a.to) || 'admin'} onChange={(e) => set('to', e.target.value)}>
-                <option value="admin">{t('Site administrator') + (data.adminEmail ? ' (' + data.adminEmail + ')' : '')}</option>
-                <option value="field">{t('E-mail from a form field')}</option>
-                <option value="custom">{t('Custom addresses')}</option>
-              </select>
+              <SelectField id={'flxfa-to-' + a.id} value={s(a.to) || 'admin'} onValueChange={(next) => set('to', next)}>
+                <SelectOption value="admin">{t('Site administrator') + (data.adminEmail ? ' (' + data.adminEmail + ')' : '')}</SelectOption>
+                <SelectOption value="field">{t('E-mail from a form field')}</SelectOption>
+                <SelectOption value="custom">{t('Custom addresses')}</SelectOption>
+              </SelectField>
               {a.to === 'field'
                 ? fieldPicker(
                     s(a.to_field),
@@ -598,7 +596,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                   )
                 : null}
               {a.to === 'custom' ? (
-                <input type="text" className="flxfa-input" aria-label={t('Custom addresses')} placeholder="ornek@site.com, diger@site.com" value={s(a.to_custom)} onChange={(e) => set('to_custom', e.target.value)} />
+                <Input type="text" aria-label={t('Custom addresses')} placeholder="ornek@site.com, diger@site.com" value={s(a.to_custom)} onChange={(e) => set('to_custom', e.target.value)} />
               ) : null}
             </div>
           </Row>
@@ -612,7 +610,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
       <>
         {text('url', t('URL (https only)'), { type: 'url', placeholder: 'https://example.com/hook', note: t('Only https:// URLs to public hosts are allowed.') })}
         <Row label={t('Signing secret (optional)')} hint={t('Adds an X-FLXF-Signature: sha256=HMAC header.')}>
-          <input type="text" className="flxfa-input" autoComplete="off" value={s(a.secret)} onChange={(e) => set('secret', e.target.value)} />
+          <Input type="text" autoComplete="off" value={s(a.secret)} onChange={(e) => set('secret', e.target.value)} />
         </Row>
       </>
     );
@@ -621,7 +619,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
   const connector = (at: number) => (
     <div className="flxfa-connector">
       <span className="flxfa-line" aria-hidden="true"></span>
-      <button
+      <Button variant="ghost" size="icon-sm"
         type="button"
         className="flxfa-add"
         title={t('Insert a step here')}
@@ -631,13 +629,13 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
         onClick={() => setMenuAt((m) => (m === at ? null : at))}
       >
         <Svg name="plus" />
-      </button>
+      </Button>
       {menuAt === at ? (
         <div className="flxfa-menu" role="menu">
           {ACTIONS.map((type) => {
             const off = !data.certAvailable && CERT.includes(type);
             return (
-              <button key={type} type="button" role="menuitem" className="flxfa-menu__item" disabled={off} onClick={() => insert(at, type)}>
+              <Button variant="ghost" size="sm" key={type} type="button" role="menuitem" className="flxfa-menu__item" disabled={off} onClick={() => insert(at, type)}>
                 <span className={'flxfa-node__icon flxfa-node__icon--' + type}>
                   <Svg name={type} />
                 </span>
@@ -645,7 +643,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                   <strong>{actionLabel(type, t)}</strong>
                   <span>{off ? t('Flux Certificates is not active: certificate steps are disabled.') : actionDesc(type, t)}</span>
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -655,13 +653,18 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
 
   const triggerSummary = (flow.trigger.type === 'payment_completed' ? t('A payment is completed') : t('A form is submitted')) + ' · ' + (form ? form.title : t('Any form'));
 
-  const removeStep = async (at: number) => {
-    if (await confirmDialog(t('Delete this step?'), true)) edit((f) => void f.actions.splice(at, 1));
-  };
   const stateLabel = state === 'saving' ? t('Saving…') : state ? stateText : dirty ? t('You have unsaved changes.') : '';
 
   return (
     <div className="flxfa flx-raw">
+      {deleteAt !== null ? (
+        <ConfirmDelete
+          title={t('Delete step')}
+          description={t('Delete this step?')}
+          onClose={() => setDeleteAt(null)}
+          onConfirm={() => edit((f) => void f.actions.splice(deleteAt, 1))}
+        />
+      ) : null}
       <div className="flxfa-ed-head">
         <a
           className="flxfa-back"
@@ -675,38 +678,38 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
           {t('All automations')}
         </a>
         <div className="flxfa-ed-head__main">
-          <input
+          <Input
             type="text"
-            className="flxfa-input flxfa-title-input"
+            className="flxfa-title-input"
             value={flow.title}
             placeholder={t('Automation name')}
             aria-label={t('Automation name')}
             onChange={(e) => edit((f) => void (f.title = e.target.value))}
           />
           <div className="flxfa-ed-head__actions">
-            <label className="flxfa-switch flxfa-switch--label">
+            <Label className="flxfa-switch flxfa-switch--label">
               <input type="checkbox" checked={flow.enabled} onChange={(e) => edit((f) => void (f.enabled = e.target.checked))} />
               <span></span>
               <em>{t('Enabled')}</em>
-            </label>
+            </Label>
             <span className={'flxfa-save-state' + (state === 'saved' ? ' is-saved' : state === 'error' ? ' is-error' : !state && dirty ? ' is-dirty' : '')} role="status" aria-live="polite">
               {stateLabel}
             </span>
-            <button type="button" className="flxfa-btn flxfa-btn--primary" id="flxfa-save" disabled={save.isPending} onClick={() => void submit()}>
+            <Button size="sm" type="button" id="flxfa-save" disabled={save.isPending} onClick={() => void submit()}>
               {t('Save')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
       {!data.certAvailable ? (
-        <div className="flxfa-notice flxfa-notice--warn">
+        <Alert variant="warning" className="flxfa-notice flxfa-notice--warn">
           <Svg name="alert" size={18} />
-          <div>{t('Flux Certificates is not active: certificate steps are disabled.')}</div>
-        </div>
+          <AlertDescription>{t('Flux Certificates is not active: certificate steps are disabled.')}</AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="flxfa-canvas">
-        <section className="flxfa-node flxfa-node--trigger" aria-label={t('Trigger')}>
+        <Card size="sm" className="flxfa-node flxfa-node--trigger" aria-label={t('Trigger')}>
           <header className="flxfa-node__head">
             <span className="flxfa-node__icon flxfa-node__icon--trigger">
               <Svg name="bolt" size={18} />
@@ -718,62 +721,61 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
           </header>
           <div className="flxfa-node__body">
             <Row label={t('When')} hint={flow.trigger.type === 'payment_completed' ? t('Runs only after the payment gateway has confirmed the payment.') : undefined}>
-              <select className="flxfa-input" value={flow.trigger.type} onChange={(e) => edit((f) => void (f.trigger.type = e.target.value))}>
-                <option value="form_submitted">{t('A form is submitted')}</option>
-                <option value="payment_completed">{t('A payment is completed')}</option>
-              </select>
+              <SelectField value={flow.trigger.type} onValueChange={(next) => edit((f) => void (f.trigger.type = next))}>
+                <SelectOption value="form_submitted">{t('A form is submitted')}</SelectOption>
+                <SelectOption value="payment_completed">{t('A payment is completed')}</SelectOption>
+              </SelectField>
             </Row>
             <Row label={t('Form')}>
-              <select className="flxfa-input" value={flow.trigger.form_id} onChange={(e) => changeForm(Number(e.target.value))}>
-                <option value={0}>{t('Any form')}</option>
+              <SelectField value={flow.trigger.form_id} onValueChange={(next) => changeForm(Number(next))}>
+                <SelectOption value={0}>{t('Any form')}</SelectOption>
                 {data.forms.map((x) => (
-                  <option key={x.id} value={x.id}>
+                  <SelectOption key={x.id} value={x.id}>
                     {x.title + ' (#' + x.id + (x.type === 'payment' ? ' · ' + x.type : '') + ')'}
-                  </option>
+                  </SelectOption>
                 ))}
-              </select>
+              </SelectField>
             </Row>
             <div className="flxfa-conds">
               <div className="flxfa-conds__head">
                 <span className="flxfa-label">{t('Conditions')}</span>
                 {flow.conditions.length > 1 ? (
-                  <select className="flxfa-input flxfa-input--sm" aria-label={t('Conditions')} value={flow.match} onChange={(e) => edit((f) => void (f.match = e.target.value))}>
-                    <option value="all">{t('All conditions must match')}</option>
-                    <option value="any">{t('Any condition may match')}</option>
-                  </select>
+                  <SelectField className="flxfa-input--sm" aria-label={t('Conditions')} value={flow.match} onValueChange={(next) => edit((f) => void (f.match = next))}>
+                    <SelectOption value="all">{t('All conditions must match')}</SelectOption>
+                    <SelectOption value="any">{t('Any condition may match')}</SelectOption>
+                  </SelectField>
                 ) : null}
               </div>
               {!flow.conditions.length ? <p className="flxfa-hint">{t('No conditions: runs for every submission.')}</p> : null}
               {flow.conditions.map((c, ci) => (
                 <div key={ci} className="flxfa-cond">
                   {fieldPicker(c.field, (v) => edit((f) => void (f.conditions[ci] && (f.conditions[ci].field = v))), undefined, t('Field'))}
-                  <select className="flxfa-input" aria-label={t('Conditions')} value={c.op} onChange={(e) => edit((f) => void (f.conditions[ci] && (f.conditions[ci].op = e.target.value)))}>
+                  <SelectField aria-label={t('Conditions')} value={c.op} onValueChange={(next) => edit((f) => void (f.conditions[ci] && (f.conditions[ci].op = next)))}>
                     {OPS.map((o) => (
-                      <option key={o} value={o}>
+                      <SelectOption key={o} value={o}>
                         {opLabel(o, t)}
-                      </option>
+                      </SelectOption>
                     ))}
-                  </select>
-                  <input
+                  </SelectField>
+                  <Input
                     type="text"
-                    className="flxfa-input"
                     aria-label={t('Value')}
                     hidden={c.op === 'filled' || c.op === 'empty'}
                     value={c.value}
                     onChange={(e) => edit((f) => void (f.conditions[ci] && (f.conditions[ci].value = e.target.value)))}
                   />
-                  <button type="button" className="flxfa-icon-btn flxfa-icon-btn--danger" aria-label={t('Delete step')} title={t('Delete step')} onClick={() => edit((f) => void f.conditions.splice(ci, 1))}>
+                  <Button variant="ghost" size="icon-sm" type="button" className="flxfa-icon-btn flxfa-icon-btn--danger" aria-label={t('Delete step')} title={t('Delete step')} onClick={() => edit((f) => void f.conditions.splice(ci, 1))}>
                     <Svg name="trash" />
-                  </button>
+                  </Button>
                 </div>
               ))}
-              <button type="button" className="flxfa-link-btn" onClick={() => edit((f) => void f.conditions.push({ field: '', op: 'eq', value: '' }))}>
+              <Button variant="link" size="sm" type="button" className="flxfa-link-btn" onClick={() => edit((f) => void f.conditions.push({ field: '', op: 'eq', value: '' }))}>
                 <Svg name="plus" size={14} />
                 {t('Add condition')}
-              </button>
+              </Button>
             </div>
           </div>
-        </section>
+        </Card>
 
         {connector(0)}
         {!flow.actions.length ? <p className="flxfa-hint flxfa-center">{t('No steps yet. Add the first one below.')}</p> : null}
@@ -783,7 +785,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
           const off = !data.certAvailable && CERT.includes(a.type);
           return (
             <Fragment key={a.id}>
-              <section
+              <Card size="sm"
                 className={'flxfa-node flxfa-node--action' + (isOpen ? ' is-open' : '') + (off ? ' is-disabled' : '') + (dragFrom === i ? ' is-dragging' : '') + (dragOver === i && dragFrom !== i ? ' is-drop' : '')}
                 aria-label={actionLabel(a.type, t)}
                 draggable={dragFrom === i}
@@ -811,7 +813,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                   <span className={'flxfa-node__icon flxfa-node__icon--' + a.type}>
                     <Svg name={a.type} size={18} />
                   </span>
-                  <button type="button" className="flxfa-node__toggle" aria-expanded={isOpen} title={t('Show / hide settings')} onClick={() => setOpen((o) => ({ ...o, [a.id]: !o[a.id] }))}>
+                  <Button variant="ghost" size="sm" type="button" className="flxfa-node__toggle" aria-expanded={isOpen} title={t('Show / hide settings')} onClick={() => setOpen((o) => ({ ...o, [a.id]: !o[a.id] }))}>
                     <span className="flxfa-node__titles">
                       <span className="flxfa-node__kicker">{t('Step') + ' ' + (i + 1)}</span>
                       <span className="flxfa-node__title">{actionLabel(a.type, t)}</span>
@@ -820,17 +822,17 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                     <span className={'flxfa-chev' + (isOpen ? ' is-open' : '')}>
                       <Svg name="chevron" />
                     </span>
-                  </button>
+                  </Button>
                   <div className="flxfa-node__tools">
-                    <button type="button" className="flxfa-icon-btn" title={t('Move up')} aria-label={t('Move up')} disabled={i === 0} onClick={() => move(i, i - 1)}>
+                    <Button variant="ghost" size="icon-sm" type="button" className="flxfa-icon-btn" title={t('Move up')} aria-label={t('Move up')} disabled={i === 0} onClick={() => move(i, i - 1)}>
                       <Svg name="up" />
-                    </button>
-                    <button type="button" className="flxfa-icon-btn" title={t('Move down')} aria-label={t('Move down')} disabled={i === flow.actions.length - 1} onClick={() => move(i, i + 1)}>
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" type="button" className="flxfa-icon-btn" title={t('Move down')} aria-label={t('Move down')} disabled={i === flow.actions.length - 1} onClick={() => move(i, i + 1)}>
                       <Svg name="down" />
-                    </button>
-                    <button type="button" className="flxfa-icon-btn flxfa-icon-btn--danger" title={t('Delete step')} aria-label={t('Delete step')} onClick={() => void removeStep(i)}>
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" type="button" className="flxfa-icon-btn flxfa-icon-btn--danger" title={t('Delete step')} aria-label={t('Delete step')} onClick={() => setDeleteAt(i)}>
                       <Svg name="trash" />
-                    </button>
+                    </Button>
                   </div>
                 </header>
                 {needsCert ? (
@@ -840,7 +842,7 @@ function Editor({ data, initial }: { data: EditorData; initial: Flow }) {
                   </p>
                 ) : null}
                 {isOpen ? <div className="flxfa-node__body">{settings(a, i)}</div> : null}
-              </section>
+              </Card>
               {connector(i + 1)}
             </Fragment>
           );
@@ -883,7 +885,7 @@ function TagArea({ label, rows, value, onChange, chips }: { label: string; rows:
   return (
     <>
       <Row label={label}>
-        <textarea ref={ref} className="flxfa-input" rows={rows} value={value} onChange={(e) => onChange(e.target.value)} />
+        <Textarea ref={ref} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} />
       </Row>
       {chips(put)}
     </>
@@ -896,12 +898,12 @@ let rowSeq = 0;
 function Row({ label, hint, htmlFor, children }: { label: string; hint?: string | undefined; htmlFor?: string; children: ReactNode }) {
   const [auto] = useState(() => 'flxfa-c-' + ++rowSeq);
   const id = htmlFor ?? auto;
-  const child = isValidElement<{ id?: string }>(children) && typeof children.type === 'string' && /^(input|select|textarea)$/.test(children.type) && !children.props.id ? cloneElement(children, { id }) : children;
+  const child = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === SelectField || children.type === Textarea) && !children.props.id ? cloneElement(children, { id }) : children;
   return (
     <div className="flxfa-row">
-      <label className="flxfa-label" htmlFor={id}>
+      <Label className="flxfa-label" htmlFor={id}>
         {label}
-      </label>
+      </Label>
       {child}
       {hint ? <p className="flxfa-hint">{hint}</p> : null}
     </div>
@@ -911,9 +913,9 @@ function Row({ label, hint, htmlFor, children }: { label: string; hint?: string 
 /** label.flxfa-check with a checkbox. */
 function CheckLabel({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
-    <label className="flxfa-check">
+    <Label className="flxfa-check">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>{children}</span>
-    </label>
+    </Label>
   );
 }

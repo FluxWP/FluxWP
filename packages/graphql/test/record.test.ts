@@ -19,4 +19,18 @@ describe('flxStoreRecord', () => {
     expect(two()).toEqual(['b:{}']);
     expect(one()).toEqual(['a:{}', 'b:{}']);
   });
+  it('keeps incoming and outgoing screen keys separate while both roots are mounted', () => {
+    const from = Symbol('list');
+    const to = Symbol('list');
+    const stopFrom = flxStoreRecord(from);
+    const stopTo = flxStoreRecord(to);
+    flxStoreNote('a:{}', from);
+    flxStoreNote('b:{}', to);
+    flxStoreNote('outside:{}');
+    flxStoreNote('a:{}', from);
+    expect(stopFrom()).toEqual(['a:{}']);
+    flxStoreNote('a:{}', from);
+    flxStoreNote('c:{}', to);
+    expect(stopTo()).toEqual(['b:{}', 'c:{}']);
+  });
 });

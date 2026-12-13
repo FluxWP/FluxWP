@@ -16,7 +16,6 @@
 		return;
 	}
 	var routes = cfg.routes;
-	var FRESH = 30000;
 	var adminPath = new URL(cfg.admin, location.href).pathname;
 
 	/* ---------- page-wide store (same contract as store.ts) ---------- */
@@ -80,6 +79,9 @@
 	}
 
 	function needsMet(r) {
+		if (r.needsElement && !d.getElementById(r.needsElement)) {
+			return false;
+		}
 		// A global, or a dotted path such as "wp.media".
 		return (r.needs || []).every(function (n) {
 			return !!n.split('.').reduce(function (o, k) { return o ? o[k] : undefined; }, w);
@@ -89,8 +91,34 @@
 	/* ---------- bundles ---------- */
 	var runtimes = {};
 	var screenBundles = {};
+	// Bundle ids can have several URLs across plugins. Warm the chunks relative to the
+	// actual entry in use, even when that entry has already mounted another module.
+	var entries = new Map();
+	var hints = new Set();
+	function hint(rel, href) {
+		if (hints.has(href)) {
+			return;
+		}
+		hints.add(href);
+		var link = d.createElement('link');
+		link.rel = rel;
+		if (rel === 'preload') {
+			link.as = 'style';
+		}
+		link.href = href;
+		d.head.appendChild(link);
+	}
+
 	function runtime(r) {
 		var id = r.bundle.id;
+		var entry = entries.get(id) || new URL(r.bundle.entry, location.href);
+		entries.set(id, entry);
+		var chunks = cfg.chunks && cfg.chunks[id] && cfg.chunks[id][r.module];
+		if (Array.isArray(chunks)) {
+			chunks.forEach(function (file) {
+				hint('modulepreload', new URL(file, entry).href);
+			});
+		}
 		if (!runtimes[id]) {
 			runtimes[id] = import(r.bundle.entry).then(function (ns) {
 				// The shared plugin runtime (mode "screens") lives on globalThis; a FluxWP bundle exports its API.
@@ -102,6 +130,7 @@
 			});
 			runtimes[id].catch(function () {
 				delete runtimes[id];
+				entries.delete(id);
 			});
 		}
 		if (!r.bundle.screens) {
@@ -162,19 +191,11 @@
 	}
 
 	function onlyCss(r) {
-		var links = d.querySelectorAll('link[rel="stylesheet"]');
-		Object.keys(routes).forEach(function (p) {
-			cssLink(routes[p]);
-			if (routes[p].bundle.screensCss) {
-				cssLink({ bundle: { css: routes[p].bundle.screensCss, id: routes[p].bundle.screensId } });
-			}
+		// Both the initial styles and each injected stylesheet are marked when they are used.
+		d.querySelectorAll('link[data-flx-bundle]').forEach(function (link) {
+			var id = link.dataset.flxBundle;
+			link.disabled = id !== r.bundle.id && id !== r.bundle.screensId;
 		});
-		for (var i = 0; i < links.length; i++) {
-			var b = links[i].dataset.flxBundle;
-			if (b) {
-				links[i].disabled = b !== r.bundle.id && b !== r.bundle.screensId;
-			}
-		}
 	}
 
 	var scripts = {};
@@ -202,11 +223,8 @@
 	}
 
 	/* ---------- data ---------- */
-	function fresh(key) {
-		var e = store().get(key);
-		return !!e && Date.now() - e.at < FRESH;
-	}
-
+	// A cached screen can paint immediately. React Query owns refresh on mount, including
+	// invalidation after a mutation. Never block a return visit on a second navigator fetch.
 	var inflight = {};
 	function prefetchData(r) {
 		var waiting = [];
@@ -215,13 +233,14 @@
 				waiting.push(inflight[p.key]);
 				return false;
 			}
-			return !fresh(p.key);
+			return !store().has(p.key);
 		});
 		if (!items.length) {
 			return Promise.all(waiting);
 		}
 		var url = new URL(cfg.graphql, location.href);
 		url.searchParams.set('_locale', 'user');
+		var generation = w.__flxGqlGeneration || 0;
 		var p = fetch(url.toString(), {
 			method: 'POST',
 			credentials: 'same-origin',
@@ -238,12 +257,16 @@
 				return res.ok ? res.json() : null;
 			})
 			.then(function (list) {
-				if (!Array.isArray(list)) {
+				if (!Array.isArray(list) || generation !== (w.__flxGqlGeneration || 0)) {
 					return;
 				}
 				list.forEach(function (res, n) {
-					if (res && res.data && !(res.errors && res.errors.length)) {
-						store().set(items[n].key, { data: res.data, at: Date.now() });
+					if (items[n] && res && res.data && !(res.errors && res.errors.length) && !store().has(items[n].key)) {
+						var cache = store();
+						cache.set(items[n].key, { data: res.data, at: Date.now() });
+						if (cache.size > 300) {
+							cache.delete(cache.keys().next().value);
+						}
 					}
 				});
 			})
@@ -260,14 +283,22 @@
 	}
 
 	function prefetch(m) {
-		if (!needsMet(m.route)) {
+		if (!cfg.on || !current || current.route.pageLoad || !needsMet(m.route) ||
+			(w.navigator.connection && w.navigator.connection.saveData)) {
 			return;
 		}
+		// Start the data request before the package claims the browser's connections.
+		prefetchData(m.route);
 		runtime(m.route).then(function (rt) {
 			return typeof rt.preload === 'function' ? rt.preload(m.route.module) : null;
 		}).catch(function () {});
 		loadScripts(m.route).catch(function () {});
-		prefetchData(m.route);
+		if (!cssLink(m.route)) {
+			hint('preload', m.route.bundle.css);
+		}
+		if (m.route.bundle.screensCss) {
+			hint('preload', m.route.bundle.screensCss);
+		}
 	}
 
 	/* ---------- page chrome ---------- */
@@ -348,7 +379,9 @@
 
 	var bar = null;
 	var barTimer = 0;
+	var loading = false;
 	function progress(on) {
+		loading = on;
 		if (!bar) {
 			bar = d.createElement('div');
 			bar.className = 'flx-screens-bar';
@@ -388,6 +421,13 @@
 	/* ---------- navigation ---------- */
 	var current = null;
 	var seq = 0;
+	var position = 0;
+	var restoring = false;
+	function historyIndex() {
+		// Editors sometimes replace history.state when updating filters or a record ID.
+		var entry = w.navigation && w.navigation.currentEntry;
+		return entry ? entry.index : (w.history.state || {}).flxPos;
+	}
 
 	function mountOptions(m) {
 		var o = {};
@@ -405,14 +445,14 @@
 	}
 
 	/** Resolves when the screen has painted something that is not a spinner, or after `max` ms. */
-	function settled(el, max) {
+	function settled(el, max, token) {
 		return new Promise(function (resolve) {
 			var t0 = Date.now();
 			var calm = 0;
 			(function check() {
 				var ok = el.children.length > 0 && !el.querySelector('.loading') && (el.textContent || '').trim().length > 0;
 				calm = ok ? calm + 1 : 0;
-				if (calm >= 2 || Date.now() - t0 > max) {
+				if (token !== seq || calm >= 2 || Date.now() - t0 > max) {
 					resolve();
 					return;
 				}
@@ -439,25 +479,105 @@
 		el.dataset.theme = t;
 	}
 
+	function pushScreen(m) {
+		w.history.pushState({ flxScreen: 1, flxPos: position + 1 }, '', m.url.href);
+		position = historyIndex();
+	}
+
+	function commitScreen(m, el, rt, focus) {
+		swapClass(d.body, current.route.hook, m.route.hook);
+		swapClass(d.body, current.route.bodyClass, m.route.bodyClass);
+		d.title = m.route.title;
+		markMenu(m);
+		if (focus) {
+			w.scrollTo(0, 0);
+			try {
+				el.focus({ preventScroll: true });
+			} catch (e) { /* old browsers */ }
+		}
+		announce(m.route.title);
+		current = { page: m.page, start: m.start, route: m.route, el: el, rt: rt };
+		if (loading) {
+			progress(false);
+		}
+		try {
+			d.dispatchEvent(new CustomEvent('flx-screens:navigate', { detail: { page: m.page, route: m.route, el: el } }));
+		} catch (e) { /* old browsers */ }
+	}
+
+	// A module opts in per mounted root. Its resolver identifies the child view;
+	// the navigator still validates the parent menu page, permissions and dependencies.
+	var sectionRouters = new Map();
+	function sectionTarget(m) {
+		var router = sectionRouters.get(current.el);
+		if (!router || !m || current.route.pageLoad || m.route.module !== current.route.module) {
+			return null;
+		}
+		var href = router.resolve(m.url);
+		var target = href && match(href);
+		return target && target.route.module === current.route.module ? target : null;
+	}
+
+	function showSection(m, push, focus) {
+		++seq; // Cancel a pending cross-package navigation, including its deferred mount.
+		clearTimeout(hoverTimer);
+		if (loading) {
+			progress(false);
+			onlyCss(current.route);
+		}
+		if (push) {
+			pushScreen(m);
+		} else if (location.href !== m.url.href) {
+			w.history.replaceState(w.history.state, '', m.url.href);
+		}
+		sectionRouters.get(current.el).show(m.url.hash, m.start, push && !focus);
+		if (focus || m.page !== current.page || m.start !== current.start) {
+			commitScreen(m, current.el, current.rt, focus);
+		}
+	}
+
+	function syncSections() {
+		var router = current && !current.route.pageLoad && sectionRouters.get(current.el);
+		if (!router) {
+			return;
+		}
+		var url = new URL(location.href);
+		if (url.searchParams.get('page') !== current.page) {
+			return;
+		}
+		// Only the initial PHP-rendered entry may contain legacy record arguments.
+		var href = router.resolve(url, true);
+		var m = href && match(href);
+		if (m && m.route.module === current.route.module && m.url.href !== location.href) {
+			if (needsMet(m.route)) {
+				showSection(m, false, false);
+			} else {
+				location.replace(m.url.href);
+			}
+		}
+	}
+
 	function navigate(m, push) {
 		var token = ++seq;
 		var from = current;
 		progress(true);
 		if (push) {
 			// Screens read their own arguments from the address when they mount.
-			w.history.pushState({ flxScreen: 1 }, '', m.url.href);
+			pushScreen(m);
 		}
+		var data = prefetchData(m.route);
 		var code = runtime(m.route).then(function (rt) {
 			// The screen's code before it mounts: it paints once, with content.
 			return typeof rt.preload === 'function' ? rt.preload(m.route.module).then(function () { return rt; }) : rt;
 		});
-		return Promise.all([code, ensureCss(m.route), prefetchData(m.route), from.rt, loadScripts(m.route), screensCss(m.route)]).then(function (res) {
+		return Promise.all([code, ensureCss(m.route), data, from.rt, loadScripts(m.route), screensCss(m.route)]).then(function (res) {
 			if (token !== seq) {
 				return;
 			}
 			var rt = res[0];
 			var el = d.createElement('div');
-			el.id = 'flx-screen-' + m.page.replace(/[^\w-]/g, '');
+			var id = m.route.containerId || 'flx-screen-' + m.page.replace(/[^\w-]/g, '');
+			el.id = d.getElementById(id) ? 'flx-incoming-' + token : id;
 			el.className = 'flx-screen is-incoming';
 			el.dataset.layout = 'inline';
 			el.tabIndex = -1;
@@ -465,7 +585,7 @@
 			var wrap = from.el.parentNode;
 			wrap.appendChild(el);
 			rt.mount(el, mountOptions(m));
-			return settled(el, 1500).then(function () {
+			return settled(el, 1500, token).then(function () {
 				if (token !== seq) {
 					rt.unmount(el);
 					el.parentNode.removeChild(el);
@@ -479,27 +599,23 @@
 				if (from.el.parentNode) {
 					from.el.parentNode.removeChild(from.el);
 				}
-				swapClass(d.body, from.route.hook, m.route.hook);
-				swapClass(d.body, from.route.bodyClass, m.route.bodyClass);
-				d.title = m.route.title;
-				markMenu(m);
-				w.scrollTo(0, 0);
-				try {
-					el.focus({ preventScroll: true });
-				} catch (e) { /* old browsers */ }
-				announce(m.route.title);
-				current = { page: m.page, start: m.start, route: m.route, el: el, rt: Promise.resolve(rt) };
-				progress(false);
-				var ev;
-				try {
-					ev = new CustomEvent('flx-screens:navigate', { detail: { page: m.page, route: m.route, el: el } });
-				} catch (e) {
-					ev = null;
-				}
-				if (ev) {
-					d.dispatchEvent(ev);
-				}
+				el.id = id;
+				wrap.className = 'wrap flx-screen-wrap' + (m.route.wrapClass ? ' ' + m.route.wrapClass : '');
+				commitScreen(m, el, Promise.resolve(rt), true);
+				syncSections();
 			});
+		});
+	}
+
+	function openScreen(m, push) {
+		clearTimeout(hoverTimer);
+		var task = navigate(m, push);
+		var token = seq;
+		task.catch(function () {
+			// An older import failing after a later click/back must not redirect the active page.
+			if (token === seq) {
+				location.assign(m.url.href);
+			}
 		});
 	}
 
@@ -508,23 +624,53 @@
 		if (!cfg.on || !current || current.route.pageLoad) {
 			return false;
 		}
+		// A different package may already have pushed its address while the old screen is still
+		// visible. Resolve its local links against the mounted screen in that case.
+		if (typeof href === 'string' && href.indexOf('#/') === 0 && sectionRouters.has(current.el)) {
+			var local = new URL(adminPath + current.route.file, location.href);
+			local.searchParams.set('page', current.page);
+			var args = current.route.args || {};
+			Object.keys(args).forEach(function (k) { local.searchParams.set(k, args[k]); });
+			if (current.route.startParam && current.start) {
+				local.searchParams.set(current.route.startParam, current.start);
+			}
+			local.hash = href;
+			href = local.href;
+		}
 		var m = match(href);
+		var section = sectionTarget(m);
+		var focus = section && !m.url.hash;
+		m = section || m;
 		if (!m || !needsMet(m.route)) {
 			return false;
 		}
 		var here = new URL(location.href);
 		if (m.url.pathname === here.pathname && m.url.search === here.search && m.page === current.page) {
 			// Same screen: a hash link, or a click on the item already open.
-			return m.url.hash !== here.hash ? false : true;
+			if (!section || m.url.hash === here.hash) {
+				return m.url.hash === here.hash;
+			}
 		}
-		navigate(m, push !== false).catch(function () {
-			location.assign(m.url.href);
-		});
+		if (!w.dispatchEvent(new Event('flx-screens:before', { cancelable: true }))) {
+			return false; // Let the browser's beforeunload guard handle an unsaved form.
+		}
+		if (section) {
+			showSection(m, push !== false, focus);
+		} else {
+			openScreen(m, push !== false);
+		}
 		return true;
 	}
 
 	var api = {
 		nonce: cfg.nonce,
+		bindSections: cfg.on ? function (el, router) {
+			sectionRouters.set(el, router);
+			if (current && current.el === el) {
+				syncSections();
+			}
+			return function () { sectionRouters.delete(el); };
+		} : undefined,
 		go: function (href) {
 			return go(href, true);
 		},
@@ -559,12 +705,18 @@
 			cfg.on = false;
 		});
 		runtimes[r.bundle.id] = runtimes[r.bundle.id] || rt;
+		entries.set(r.bundle.id, new URL(r.bundle.entry, location.href));
+		d.querySelectorAll('link[rel="modulepreload"]').forEach(function (link) {
+			hints.add(link.href);
+		});
 		current = { page: cfg.current, start: here ? here.start : r.start || '', route: r, el: el, rt: rt };
-		w.history.replaceState({ flxScreen: 1 }, '', location.href);
+		w.history.replaceState({ flxScreen: 1, flxPos: 0 }, '', location.href);
+		position = historyIndex();
 		cssLink(r);
 		if (r.bundle.screensCss) {
 			cssLink({ bundle: { css: r.bundle.screensCss, id: r.bundle.screensId } });
 		}
+		syncSections();
 	}
 
 	d.addEventListener('click', function (e) {
@@ -575,7 +727,9 @@
 		if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) {
 			return;
 		}
-		if (go(a.href, true)) {
+		var raw = a.getAttribute('href');
+		var local = current && sectionRouters.has(current.el) && current.el.contains(a) && raw.indexOf('#/') === 0;
+		if (go(local ? raw : a.href, true)) {
 			e.preventDefault();
 		}
 	});
@@ -583,10 +737,10 @@
 	var hoverTimer = 0;
 	function onHover(e) {
 		var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-		if (!a || !cfg.on || !current) {
+		clearTimeout(hoverTimer);
+		if (!a || !cfg.on || !current || (a.target && a.target !== '_self') || a.hasAttribute('download')) {
 			return;
 		}
-		clearTimeout(hoverTimer);
 		hoverTimer = setTimeout(function () {
 			var m = match(a.href);
 			if (m && m.page !== current.page) {
@@ -594,6 +748,15 @@
 			}
 		}, 60);
 	}
+	function cancelHover(e) {
+		var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+		if (a && !a.contains(e.relatedTarget)) {
+			clearTimeout(hoverTimer);
+		}
+	}
+	d.addEventListener('pointerout', cancelHover, { passive: true });
+	d.addEventListener('focusout', cancelHover);
+	d.addEventListener('touchcancel', cancelHover, { passive: true });
 	d.addEventListener('pointerover', onHover, { passive: true });
 	d.addEventListener('focusin', onHover);
 	d.addEventListener('touchstart', onHover, { passive: true });
@@ -602,21 +765,65 @@
 		if (!current) {
 			return;
 		}
+		var index = historyIndex();
+		if (restoring) {
+			restoring = false;
+			if (index === position) {
+				return;
+			}
+		}
 		var m = match(location.href);
 		if (!m) {
 			location.reload();
 			return;
 		}
-		if (m.page === current.page && m.start === current.start) {
-			return; // hash-only step inside the screen
+		var section = sectionTarget(m);
+		if (section) {
+			m = section;
 		}
-		if (!cfg.on || current.route.pageLoad || !needsMet(m.route)) {
-			location.reload();
+		if (!section && m.page === current.page && m.start === current.start) {
+			// This may be Back while the next page is still loading.
+			if (typeof index === 'number') {
+				position = index;
+			}
+			++seq;
+			clearTimeout(hoverTimer);
+			progress(false);
+			onlyCss(current.route);
 			return;
 		}
-		navigate(m, false).catch(function () {
-			location.reload();
-		});
+		if (!cfg.on || current.route.pageLoad || !needsMet(m.route)) {
+			if (section && m.url.href !== location.href) {
+				location.replace(m.url.href);
+			} else {
+				location.reload();
+			}
+			return;
+		}
+		if (!w.dispatchEvent(new Event('flx-screens:before', { cancelable: true }))) {
+			// Back/Forward already changed the URL. Restore the editor's actual entry on cancel.
+			var delta = position - index;
+			if (!delta) {
+				location.reload();
+				return;
+			}
+			if (!w.confirm(cfg.i18n.leave)) {
+				++seq;
+				progress(false);
+				onlyCss(current.route);
+				restoring = true;
+				w.history.go(delta);
+				return;
+			}
+		}
+		if (typeof index === 'number') {
+			position = index;
+		}
+		if (section) {
+			showSection(m, false, false);
+		} else {
+			openScreen(m, false);
+		}
 	});
 
 	// Module scripts (the bundle) run before DOMContentLoaded, after this classic script.

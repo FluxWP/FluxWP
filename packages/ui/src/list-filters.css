@@ -1,0 +1,57 @@
+.flx-filters__chips {
+  grid-area: chips; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: thin; margin-block-end: 10px;
+}
+.flx-data .flx-filters__chips > * { display: flex; gap: 6px; flex-wrap: nowrap; margin: 0; }
+.flx-filters__chips .cn-button:focus-visible { outline-offset: -2px; }
+
+.flx-filters__search { grid-area: search; position: relative; display: flex; align-items: center; min-width: 0; margin: 0; }
+.flx-reui .flx-filters__search .cn-input {
+  width: 100%; min-width: 0; min-height: 40px; text-overflow: ellipsis;
+  /* The wp-admin #wpbody-content input rule sets physical padding. Reserve room for the icon in both directions. */
+  padding-inline-start: 38px !important;
+}
+.flx-reui .flx-filters__search:has(.flx-filters__clear-search) .cn-input { padding-inline-end: 38px !important; }
+.flx-filters__search:has(.flx-filters__clear-search) .cn-input::-webkit-search-cancel-button { display: none; }
+.flx-reui .flx-filters__search .cn-button { position: absolute; color: var(--muted-foreground); }
+.flx-filters__search [type=submit] { inset-inline-start: 5px; }
+.flx-filters__clear-search { inset-inline-end: 5px; }
+.flx-filters__toggle { grid-area: filters; position: relative; }
+.flx-reui .flx-filters__toggle[aria-expanded=true] { background-color: var(--muted); border-color: var(--primary); }
+.flx-filters__count {
+  position: absolute; inset-block-start: -6px; inset-inline-end: -5px; pointer-events: none;
+  min-width: 17px; padding-inline: 4px; box-sizing: border-box; border-radius: 99px;
+  font-size: 11px; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums;
+  background: var(--primary); color: var(--primary-foreground);
+}
+
+.flx-filters__panel {
+  grid-area: panel; min-width: 0; margin-block-start: 10px; padding: 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card);
+  container: filters / inline-size;
+}
+.flx-filters__fields { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.flx-reui .flx-filters__fields .cn-label {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: end; gap: 5px;
+  color: var(--muted-foreground); font-size: 12px; font-weight: 500;
+}
+.flx-reui .flx-filters__fields [data-slot=select-trigger] { min-width: 0; width: 100%; color: var(--foreground); }
+.flx-filters__options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+.flx-filters__fields + .flx-filters__options { margin-block-start: 12px; border-top: 1px solid var(--border); padding-block-start: 10px; }
+.flx-reui .flx-filters__options .cn-label {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
+  color: var(--foreground); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.flx-reui .flx-filters__options input[type=checkbox] {
+  flex: none; margin: 0; padding: 0; width: 16px; min-width: 16px; height: 16px; min-height: 0;
+  border-radius: 5px; accent-color: var(--primary); cursor: pointer;
+}
+.flx-reui .flx-filters__options .flx-filters__clear { margin-inline-start: auto; font-size: 12px; }
+@container filters (max-width: 810px) {
+  .flx-filters__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container filters (max-width: 394px) {
+  .flx-filters__fields { grid-template-columns: minmax(0, 1fr); }
+  .flx-filters__options { flex-direction: column; align-items: stretch; }
+  .flx-reui .flx-filters__options .flx-filters__clear { margin: 0; }
+}

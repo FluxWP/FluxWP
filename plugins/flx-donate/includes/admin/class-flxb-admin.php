@@ -30,8 +30,8 @@ final class FLXB_Admin {
 	/** 2.36.0: pages that are React screens on the Flux GraphQL shell (page slug => start page). */
 	const SCREENS = array( 'flxb-dashboard', 'flxb-donations', 'flxb-donors', 'flxb-subscriptions', 'flxb-types', 'flxb-add', 'flxb-partners', 'flxb-orgs', 'flxb-track', 'flxb-import', 'flxb-reports', 'flxb-settings' );
 
-	/** Rows of the first list page (the screen's PER). */
-	const LIST_PER = 25;
+	/** Default of listPerPage() on the three React lists. */
+	const LIST_PER = 20;
 
 	/** @var string[] page hook suffixes of our screens */
 	private static $hooks = array();
@@ -180,15 +180,27 @@ final class FLXB_Admin {
 		return is_readable( $p ) ? (string) filemtime( $p ) : FLXB_VERSION;
 	}
 
+	/** Globals used by the React screens on both first load and in-place navigation. */
+	private static function screen_needs( $page ) {
+		if ( 'flxb-settings' === $page ) {
+			return array( 'wp.media' ); // Organisation logo picker.
+		}
+		if ( in_array( $page, array( 'flxb-add', 'flxb-partners', 'flxb-orgs', 'flxb-track' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
+			return array( 'flxPhone' ); // Includes the number field in Tracking's send dialog.
+		}
+		return array();
+	}
+
 	public static function assets( $hook ) {
 		if ( ! in_array( $hook, self::$hooks, true ) ) {
 			return;
 		}
-		if ( in_array( self::q( 'page' ), array( 'flxb-add', 'flxb-partners', 'flxb-orgs', 'flxb-track' ), true ) && function_exists( 'flx_phone_enqueue' ) ) {
-			flx_phone_enqueue(); // 2.42.0: the phone fields of the Add donation screen; 2.56.0: and the "send to a number" field of Tracking.
+		$needs = self::screen_needs( self::q( 'page' ) );
+		if ( in_array( 'flxPhone', $needs, true ) ) {
+			flx_phone_enqueue();
 		}
-		if ( 'flxb-settings' === self::q( 'page' ) ) {
-			wp_enqueue_media(); // 2.44.0: the logo of Settings › Organisation.
+		if ( in_array( 'wp.media', $needs, true ) ) {
+			wp_enqueue_media();
 		}
 		$islands = '' !== self::q( 'donation' ) || '' !== self::q( 'edit' ) || ( 'flxb-track' === self::q( 'page' ) && '' !== self::q( 'item' ) ) || ( 'flxb-settings' === self::q( 'page' ) && FLXB_Admin_Settings_Service::island_tab() );
 		if ( function_exists( 'flx_admin_screen_current' ) && in_array( flx_admin_screen_current(), self::SCREENS, true ) && ! $islands ) {
@@ -197,7 +209,7 @@ final class FLXB_Admin {
 		wp_enqueue_style( 'flxb-admin', FLXB_URL . 'assets/admin.css', array(), self::ver( 'admin.css' ) );
 		wp_add_inline_style( 'flxb-admin', flxb_brand_css( '.flxb' ) );
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'flxb-types' === $page || 'flxb-settings' === $page ) {
+		if ( 'flxb-types' === $page ) {
 			wp_enqueue_media();
 		}
 		if ( 'flxb-donors' === $page && ! empty( $_GET['donor'] ) && function_exists( 'flxcrm_person_card_enqueue' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -511,7 +523,7 @@ final class FLXB_Admin {
 					'enabled'      => array( __CLASS__, $enabled[ $page ] ?? 'screen_enabled' ),
 					'options'      => array( __CLASS__, 'screen_options' ),
 					'start'        => $s[0],
-					'needs'        => function_exists( 'flx_phone_enqueue' ) && in_array( $page, array( 'flxb-add', 'flxb-partners', 'flxb-orgs' ), true ) ? array( 'flxPhone' ) : array(), // 2.53.0: the phone widget of Add donation and of the partner drawer, also reached in-app.
+					'needs'        => self::screen_needs( $page ),
 					'container_id' => 'flxdn-app',
 					'preload'      => array( __CLASS__, $s[1] ),
 					'wrap_class'   => 'flxdn-react',
@@ -709,17 +721,7 @@ final class FLXB_Admin {
 			FLXB_Admin_Detail_Service::want_islands(); // other plugins' boxes are printed with the page
 			return array( array( 'FlxDonateDetail', array( 'id' => $id ) ) );
 		}
-		$filter = self::flux_list_filter( $query );
-		$paged  = isset( $query['paged'] ) && preg_match( '/^\d+$/', (string) $query['paged'] ) ? (int) $query['paged'] : 1;
-		$offset = $paged > 1 ? ( $paged - 1 ) * self::LIST_PER : 0;
-		$vars   = array(
-			'first' => self::LIST_PER,
-			'after' => $offset > 0 ? base64_encode( 'flxo:' . ( $offset - 1 ) ) : null, // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- offset cursor of the Flux GraphQL kit.
-		);
-		if ( $filter ) {
-			$vars['filter'] = $filter;
-		}
-		return array( array( 'FlxDonateDonations', $vars ) );
+		return self::preload_page( 'list', 'FlxDonateDonations', $query, self::flux_list_filter( $query ) );
 	}
 
 	/** Sort keys of the donor list (address) → FlxDonorOrder. */
@@ -732,23 +734,36 @@ final class FLXB_Admin {
 	);
 
 	/**
-	 * Variables of a list page: first, after (offset cursor of the page number) and the filter when set.
+	 * React saves the page size in localStorage. If the shell learned it for this user, reuse only that
+	 * size for the same list. The current URL always determines the filters and page number.
 	 *
-	 * @param mixed                $query  Query arguments.
-	 * @param array<string,string> $filter Filter.
-	 * @return array<string,mixed>
+	 * @param string              $start     Screen start page.
+	 * @param string              $operation Persisted list query.
+	 * @param array<string,mixed> $query     Query arguments.
+	 * @param array<string,mixed> $filter    Filter.
+	 * @return list<array{string,array<string,mixed>}>
 	 */
-	private static function page_vars( $query, array $filter ) {
-		$paged  = is_array( $query ) && isset( $query['paged'] ) && preg_match( '/^\d+$/', (string) $query['paged'] ) ? (int) $query['paged'] : 1;
-		$offset = $paged > 1 ? ( $paged - 1 ) * self::LIST_PER : 0;
+	private static function preload_page( $start, $operation, array $query, array $filter ) {
+		$per = self::LIST_PER;
+		if ( function_exists( 'flx_admin_screen_learned' ) ) {
+			foreach ( flx_admin_screen_learned( 'flxb-donate|' . $start ) as $item ) {
+				$first = $item['vars']['first'] ?? null;
+				if ( $operation === $item['name'] && in_array( $first, array( 10, 20, 50, 100 ), true ) ) {
+					$per = $first;
+					break;
+				}
+			}
+		}
+		$paged  = isset( $query['paged'] ) && preg_match( '/^\d+$/', (string) $query['paged'] ) ? (int) $query['paged'] : 1;
+		$offset = $paged > 1 ? ( $paged - 1 ) * $per : 0;
 		$vars   = array(
-			'first' => self::LIST_PER,
+			'first' => $per,
 			'after' => $offset > 0 ? base64_encode( 'flxo:' . ( $offset - 1 ) ) : null, // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- offset cursor of the Flux GraphQL kit.
 		);
 		if ( $filter ) {
 			$vars['filter'] = $filter;
 		}
-		return $vars;
+		return array( array( $operation, $vars ) );
 	}
 
 	/**
@@ -775,7 +790,7 @@ final class FLXB_Admin {
 		if ( isset( self::DONOR_ORDERS[ $g( 'orderby' ) ] ) && 'last_donation_at' !== $g( 'orderby' ) ) {
 			$f['orderBy'] = self::DONOR_ORDERS[ $g( 'orderby' ) ];
 		}
-		return array( array( 'FlxDonateDonors', self::page_vars( $query, $f ) ) );
+		return self::preload_page( 'donors', 'FlxDonateDonors', $query, $f );
 	}
 
 	/**
@@ -794,7 +809,7 @@ final class FLXB_Admin {
 		if ( in_array( $st, array( 'active', 'past_due', 'canceled' ), true ) ) {
 			$f['status'] = strtoupper( $st );
 		}
-		return array( array( 'FlxDonateSubscriptions', self::page_vars( $query, $f ) ) );
+		return self::preload_page( 'subscriptions', 'FlxDonateSubscriptions', $query, $f );
 	}
 
 	/**

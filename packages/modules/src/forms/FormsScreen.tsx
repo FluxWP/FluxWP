@@ -136,7 +136,7 @@ function Forms() {
     <FormsContext.Provider value={ctx}>
       <ScreenHeadProvider value={head.api}>
         <Screen<Page>
-          className="flxfrm-app"
+          className="flxfrm-app flx-reui"
           width="wide"
           icon={host.appIcon}
           title={head.title || t('Forms')}

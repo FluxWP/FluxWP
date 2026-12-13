@@ -4,13 +4,15 @@
  * Arama + birincil filtreler görünür, kalanlar "Filtreler" düğmesiyle açılan panelde; sayfa numaraları + "Sayfa başı".
  */
 import { cloneElement, isValidElement, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
+import { Button } from './reui/button';
+import { SelectField, SelectOption } from './reui/select-field';
 
 const STR = {
   en: { filters: 'Filters', clear: 'Clear', pages: 'Pagination', prev: 'Previous page', next: 'Next page', per: 'Per page', range: '%1$s–%2$s of %3$s' },
   tr: { filters: 'Filtreler', clear: 'Temizle', pages: 'Sayfalama', prev: 'Önceki sayfa', next: 'Sonraki sayfa', per: 'Sayfa başı', range: '%1$s–%2$s / %3$s' },
 };
 const lang = () => (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
-const str = () => (/^tr\b/i.test(lang()) ? STR.tr : STR.en);
+const str = (locale = lang()) => (/^tr(?:$|[-_])/i.test(locale) ? STR.tr : STR.en);
 
 function store(key: string, val?: string): string | null {
   try {
@@ -53,16 +55,17 @@ export function ListBar({ id, search, primary, more, moreActive = 0, onClear, on
     onSubmit?.();
   };
   const clear = onClear ? (
-    <a
-      className="flxa-list__clear"
-      href="#"
-      onClick={(e) => {
-        e.preventDefault();
-        onClear();
-      }}
-    >
-      {s.clear}
-    </a>
+    <Button asChild variant="link" size={null} className="flxa-list__clear">
+      <a
+        href="#"
+        onClick={(e) => {
+          e.preventDefault();
+          onClear();
+        }}
+      >
+        {s.clear}
+      </a>
+    </Button>
   ) : null;
   return (
     <form className={'flxa-list' + (className ? ' ' + className : '')} onSubmit={submit} role="search">
@@ -82,8 +85,9 @@ export function ListBar({ id, search, primary, more, moreActive = 0, onClear, on
           <div className="flxa-list__search">{search}</div>
         ) : null}
         {more ? (
-          <button
+          <Button
             type="button"
+            variant="outline"
             className={'button flxa-list__toggle' + (open ? ' is-open' : '')}
             aria-controls={'flxa-list-more-' + id}
             aria-expanded={open}
@@ -97,7 +101,7 @@ export function ListBar({ id, search, primary, more, moreActive = 0, onClear, on
             </svg>
             <span className="flxa-list__tl">{s.filters}</span>
             {moreActive > 0 ? <b className="flxa-list__n">{moreActive}</b> : null}
-          </button>
+          </Button>
         ) : null}
         {!primary ? clear : null}
       </div>
@@ -160,7 +164,7 @@ export interface ListPagesProps {
 }
 
 export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_PER_PAGE, locale = lang() }: ListPagesProps) {
-  const s = str();
+  const s = str(locale);
   if (total < 1) return null;
   per = Math.max(1, per);
   const pages = Math.ceil(total / per);
@@ -179,10 +183,12 @@ export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_
       {pages > 1 ? (
         <span className="flxa-pages__links">
           {cur > 1 ? (
-            <a className="prev page-numbers" href="#" onClick={go(cur - 1)}>
-              <span aria-hidden="true">‹</span>
-              <span className="screen-reader-text">{s.prev}</span>
-            </a>
+            <Button asChild variant="outline" size={null} className="prev page-numbers">
+              <a href="#" onClick={go(cur - 1)}>
+                <span aria-hidden="true">‹</span>
+                <span className="screen-reader-text">{s.prev}</span>
+              </a>
+            </Button>
           ) : null}
           {pageList(cur, pages).map((n, i) =>
             n === 'dots' ? (
@@ -194,27 +200,30 @@ export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_
                 {nf.format(n)}
               </span>
             ) : (
-              <a key={n} className="page-numbers" href="#" onClick={go(n)}>
-                {nf.format(n)}
-              </a>
+              <Button asChild key={n} variant="outline" size={null} className="page-numbers">
+                <a href="#" onClick={go(n)}>{nf.format(n)}</a>
+              </Button>
             ),
           )}
           {cur < pages ? (
-            <a className="next page-numbers" href="#" onClick={go(cur + 1)}>
-              <span aria-hidden="true">›</span>
-              <span className="screen-reader-text">{s.next}</span>
-            </a>
+            <Button asChild variant="outline" size={null} className="next page-numbers">
+              <a href="#" onClick={go(cur + 1)}>
+                <span aria-hidden="true">›</span>
+                <span className="screen-reader-text">{s.next}</span>
+              </a>
+            </Button>
           ) : null}
         </span>
       ) : null}
       {onPer && total > Math.min(...opts) ? (
-        <form className="flxa-pages__per" onSubmit={(e) => e.preventDefault()}>
+        <form className="flxa-pages__per flx-reui" onSubmit={(e) => e.preventDefault()}>
           <label>
             <span>{s.per}</span>
-            <select
+            <SelectField
+              aria-label={s.per}
               value={per}
-              onChange={(e) => {
-                const v = +e.target.value;
+              onValueChange={(value) => {
+                const v = Number(value);
                 if (id) {
                   try {
                     localStorage.setItem('flxa-per-' + id, String(v));
@@ -226,11 +235,11 @@ export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_
               }}
             >
               {opts.map((o) => (
-                <option key={o} value={o}>
+                <SelectOption key={o} value={o}>
                   {nf.format(o)}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </label>
         </form>
       ) : null}

@@ -17,6 +17,7 @@ import { SystemPage } from './System';
 import { ConnectionsPage } from './Connections';
 import './mail.css';
 import './flxi.css';
+import './reui.css';
 
 interface Route {
   page: Page;
@@ -79,7 +80,9 @@ export function MailScreen() {
   const client = useMemo(() => createGraphQLClient({ api: host.client }), [host.client]);
   return (
     <FlxGraphQLProvider client={client} scope={host.scope}>
-      <Mail />
+      <div className="flx-reui flxmail">
+        <Mail />
+      </div>
     </FlxGraphQLProvider>
   );
 }
@@ -111,6 +114,11 @@ function Mail() {
         if (v) params.set(k, v);
       });
       const qs = params.toString();
+      // The editor scripts are enqueued on the templates page. Other Mail tabs can open without them.
+      if (page === 'templates' && host.mode === 'wp' && host.adminUrl && !(window as { wp?: { editor?: { initialize?: unknown } } }).wp?.editor?.initialize) {
+        host.openUrl(host.adminUrl + 'admin.php?page=flxi' + (qs ? '&' + qs : ''));
+        return;
+      }
       window.location.hash = '/' + page + (qs ? '?' + qs : '');
       setRoute({
         page,
@@ -218,13 +226,44 @@ function Mail() {
       </Screen>
       <div className="flxmail-toasts">
         {toasts.map((x) => (
-          <div key={x.id} className={'flxmail-toast' + (x.kind === 'error' ? ' is-error' : '')}>
+          <div key={x.id} role={x.kind === 'error' ? 'alert' : 'status'} className={'flxmail-toast' + (x.kind === 'error' ? ' is-error' : '')}>
             {x.text}
           </div>
         ))}
       </div>
     </MailContext.Provider>
   );
+}
+
+// Keep the WordPress form nodes, names and handlers. Copy only presentation
+// from the registry controls rendered by wp-embed/scripts/mail-controls.tsx.
+function applyIslandControls(root: HTMLElement) {
+  const controls = document.querySelector<HTMLTemplateElement>('#flxi-controls')?.content;
+  if (!controls) return;
+  const fields = [
+    ['.button.button-primary', '[data-variant="default"]'],
+    ['.button', '[data-variant="outline"]'],
+    ['button.flxi-chip', '[data-variant="ghost"]'],
+    ['input:is([type="text"], [type="tel"], [type="email"], [type="search"], [type="url"], [type="datetime-local"])', 'input'],
+    ['textarea', 'textarea'], ['label.flxi-field', 'label'], ['select', 'select'],
+    ...['table', 'thead', 'tbody', 'tr', 'th', 'td'].map(tag => [tag === 'table' ? 'table.flxi-table' : '.flxi-table ' + tag, tag] as const),
+  ] as const;
+  for (const [selector, template] of fields) {
+    const source = controls.querySelector(template);
+    if (!source) continue;
+    for (const node of root.querySelectorAll(selector)) {
+      if (node.hasAttribute('data-slot') || node.closest('.wp-editor-wrap, .mce-container, .media-modal')) continue;
+      node.classList.add(...source.classList);
+      for (const attr of source.attributes) {
+        if (attr.name.startsWith('data-') && !node.hasAttribute(attr.name)) node.setAttribute(attr.name, attr.value);
+      }
+      if (template === 'select' && source.parentElement) {
+        const wrapper = source.parentElement.cloneNode(true) as HTMLElement;
+        node.replaceWith(wrapper);
+        wrapper.querySelector('select')!.replaceWith(node);
+      }
+    }
+  }
 }
 
 /** Moves the page's hidden island (flux-ui.php) into the screen while it is open. */
@@ -235,6 +274,7 @@ function IslandNode({ id }: { id: string }) {
     const home = el?.parentElement ?? null;
     const box = ref.current;
     if (!el || !box) return;
+    applyIslandControls(el);
     box.appendChild(el);
     // TinyMCE started while the island was hidden and kept its 100px minimum: give it the height of its textarea rows.
     const fit = () =>

@@ -1,6 +1,7 @@
 // Flux Analytics › Settings: counting, exclusions, events, funnels (visual editor), display and retention,
 // telemetry hub and the data actions. Same screen in wp-admin and the FluxWP app; saved with the
 // FlxAnalyticsSettingsSave mutation (fields you do not send stay as they are).
+import { Alert, Badge, Button, Card, CardHeader, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -137,7 +138,7 @@ function Settings() {
   }, [cfg.fastEndpoint, q.data, fastMut]);
 
   if (q.isLoading || (!draft && !q.isError)) return <Loading />;
-  if (q.isError || !q.data || !draft) return <Shell title={t('Site Analytics settings')}><div className="flxan-banner">{q.error?.message || t('The action could not be completed.')}</div></Shell>;
+  if (q.isError || !q.data || !draft) return <Shell title={t('Site Analytics settings')}><Alert variant="destructive" className="flxan-banner">{q.error?.message || t('The action could not be completed.')}</Alert></Shell>;
 
   const s = q.data.flxAnalyticsSettings;
   const up = <K extends keyof Draft>(k: K, v: Draft[K]) => {
@@ -145,15 +146,15 @@ function Settings() {
     setDirty(true);
   };
   const check = (k: keyof Draft, label: string) => (
-    <label>
+    <Label>
       <input type="checkbox" checked={draft[k] as boolean} onChange={(e) => up(k, e.target.checked as never)} /> {label}
-    </label>
+    </Label>
   );
   const row = (label: ReactNode, body: ReactNode, htmlFor?: string) => (
-    <tr>
-      <th scope="row">{htmlFor ? <label htmlFor={htmlFor}>{label}</label> : label}</th>
-      <td>{body}</td>
-    </tr>
+    <TableRow>
+      <TableHead scope="row">{htmlFor ? <Label htmlFor={htmlFor}>{label}</Label> : label}</TableHead>
+      <TableCell>{body}</TableCell>
+    </TableRow>
   );
   const submit = () =>
     save.mutate({
@@ -182,58 +183,58 @@ function Settings() {
       title={t('Site Analytics settings')}
       notice={
         notice && (
-          <div className={'flxan-notice is-' + notice.kind} role="status">
+          <Alert variant={notice.kind === 'error' ? 'destructive' : 'success'} className={'flxan-notice is-' + notice.kind} role="status">
             <span>{notice.text}</span>
-            <button type="button" className="flxan-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
+            <Button variant="ghost" size="icon-xs" type="button" className="flxan-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
               ×
-            </button>
-          </div>
+            </Button>
+          </Alert>
         )
       }
     >
       <div className="flxan-settings">
-        <div className="flxan-box">
+        <Card className="flxan-box">
           <h2>{t('Counting')}</h2>
-          <table className="form-table" role="presentation">
-            <tbody>
+          <Table className="form-table" role="presentation">
+            <TableBody>
               {row(
                 t('Count visits'),
                 <>
-                  <label>
+                  <Label>
                     <input type="checkbox" checked={draft.on} onChange={(e) => up('on', e.target.checked)} /> {t('On')}
-                  </label>
+                  </Label>
                   <p className="description">{t('No IP address or browser data is stored. A visitor is recognised only within the same day by a random key that is deleted the next day. A cookie is set only for visitors who arrive via a referral link (?r=code); it holds only the code (30 days). Mention in your privacy policy that statistics are collected.')}</p>
                 </>,
               )}
               {row(
                 t('Collection method'),
                 <>
-                  <select value={draft.method} onChange={(e) => up('method', e.target.value as FlxAnalyticsCollectMethod)}>
-                    <option value="AUTO">{t('Automatic (recommended)')}</option>
-                    <option value="FAST">{t('Fast endpoint (WordPress is not loaded)')}</option>
-                    <option value="REST">{t('WordPress REST')}</option>
-                  </select>
-                  <span className={'flxan-pill flxan-pill--' + (s.methodNow === 'FAST' ? 'ok' : 'info')}>{s.methodNow === 'FAST' ? t('Now: fast endpoint') : t('Now: REST')}</span>
-                  {fast && <span className={'flxan-pill flxan-pill--' + fast}>{fast === 'ok' ? t('Fast endpoint works') : t('Fast endpoint is unreachable, REST will be used')}</span>}
+                  <SelectField aria-label={t('Collection method')} value={draft.method} onValueChange={(next) => up('method', next as FlxAnalyticsCollectMethod)}>
+                    <SelectOption value="AUTO">{t('Automatic (recommended)')}</SelectOption>
+                    <SelectOption value="FAST">{t('Fast endpoint (WordPress is not loaded)')}</SelectOption>
+                    <SelectOption value="REST">{t('WordPress REST')}</SelectOption>
+                  </SelectField>
+                  <Badge variant="secondary" size="sm" className={'flxan-pill flxan-pill--' + (s.methodNow === 'FAST' ? 'ok' : 'info')}>{s.methodNow === 'FAST' ? t('Now: fast endpoint') : t('Now: REST')}</Badge>
+                  {fast && <Badge variant="secondary" size="sm" className={'flxan-pill flxan-pill--' + fast}>{fast === 'ok' ? t('Fast endpoint works') : t('Fast endpoint is unreachable, REST will be used')}</Badge>}
                   <p className="description">{t('Automatic: the fast endpoint is tested when this page opens; if it fails, REST is used.')}</p>
                 </>,
               )}
               {row(t('"Do Not Track"'), check('dnt', t('Do not count visitors whose browser sends "Do Not Track" or GPC')))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
 
-        <div className="flxan-box">
+        <Card className="flxan-box">
           <h2>{t('Exclusions')}</h2>
-          <table className="form-table" role="presentation">
-            <tbody>
+          <Table className="form-table" role="presentation">
+            <TableBody>
               {row(
                 t('Roles'),
                 <div className="flxan-roles">
                   {s.roles.map((r) => (
-                    <label key={r.value}>
+                    <Label key={r.value}>
                       <input type="checkbox" checked={draft.excludeRoles.includes(r.value)} onChange={(e) => up('excludeRoles', e.target.checked ? [...draft.excludeRoles, r.value] : draft.excludeRoles.filter((x) => x !== r.value))} /> {r.label}
-                    </label>
+                    </Label>
                   ))}
                   <p className="description">{t('Logged-in people with these roles are not counted. The browser you open this screen in is not counted either (even after logging out).')}</p>
                 </div>,
@@ -241,19 +242,19 @@ function Settings() {
               {row(
                 t('IP addresses'),
                 <>
-                  <textarea id="flxan-ips" rows={3} className="large-text code" placeholder={'85.105.1.2\n10.0.0.0/8\n192.168.1.*'} value={draft.excludeIps} onChange={(e) => up('excludeIps', e.target.value)} />
+                  <Textarea id="flxan-ips" rows={3} className="large-text code" placeholder={'85.105.1.2\n10.0.0.0/8\n192.168.1.*'} value={draft.excludeIps} onChange={(e) => up('excludeIps', e.target.value)} />
                   <p className="description">{t('One address per line, "*" or CIDR (e.g. office network).')}</p>
                 </>,
                 'flxan-ips',
               )}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
 
-        <div className="flxan-box">
+        <Card className="flxan-box">
           <h2>{t('Events')}</h2>
-          <table className="form-table" role="presentation">
-            <tbody>
+          <Table className="form-table" role="presentation">
+            <TableBody>
               {row(
                 t('Tracked automatically'),
                 <div className="flxan-roles">
@@ -265,20 +266,20 @@ function Settings() {
                   <p className="description">{t('Your own event: add data-flxan-event="name" (and optional data-flxan-param) to a link, or call flxan.track("name", "detail") in JavaScript. PHP: flxan_track_event( "name", "detail", amount ).')}</p>
                 </div>,
               )}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
 
-        <div className="flxan-box" id="flxan-funnels">
+        <Card className="flxan-box" id="flxan-funnels">
           <h2>{t('Funnels')}</h2>
           <p className="description">{t('Shows how far visitors get. Each step can be a page (all pages starting with that path), an event (e.g. the "Pay" click) or the site entry. Up to 5 funnels with 10 steps each. Changes apply to new visits; funnel steps can also be picked as goals on the Journeys screen.')}</p>
           <FunnelEditor value={draft.funnels} onChange={(f) => up('funnels', f)} s={s} />
-        </div>
+        </Card>
 
-        <div className="flxan-box">
+        <Card className="flxan-box">
           <h2>{t('Display and retention')}</h2>
-          <table className="form-table" role="presentation">
-            <tbody>
+          <Table className="form-table" role="presentation">
+            <TableBody>
               {row(
                 t('Admin screens'),
                 <div className="flxan-roles">
@@ -289,25 +290,25 @@ function Settings() {
               {row(
                 t('Retention'),
                 <>
-                  <input id="flxan-keep" type="number" min={0} max={120} className="small-text" value={draft.keepMonths} onChange={(e) => up('keepMonths', Number(e.target.value))} /> {t('months (0 = unlimited)')}
+                  <Input id="flxan-keep" type="number" min={0} max={120} className="small-text" value={draft.keepMonths} onChange={(e) => up('keepMonths', Number(e.target.value))} /> {t('months (0 = unlimited)')}
                   <p className="description">{t('Daily summaries take little space; keeping them forever is usually fine.')}</p>
                 </>,
                 'flxan-keep',
               )}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
 
-        <div className="flxan-box" id="flxan-tm">
+        <Card className="flxan-box" id="flxan-tm">
           <h2>{t('Telemetry hub')}</h2>
-          <table className="form-table" role="presentation">
-            <tbody>
+          <Table className="form-table" role="presentation">
+            <TableBody>
               {row(
                 t('Receive data from FluxWP installs'),
                 <>
-                  <label>
+                  <Label>
                     <input type="checkbox" checked={draft.tmHub} onChange={(e) => up('tmHub', e.target.checked)} /> {t('On')}
-                  </label>
+                  </Label>
                   <p className="description">{t('Sites that tick "Help us improve the product" in FluxWP Panel send anonymous usage data once a day: which FluxWP plugins are used together, versions, FluxWP PHP errors and setup-wizard progress. IP and site address are not stored; records are kept for 90 days. When enabled, "Product telemetry" appears in the menu.')}</p>
                   {s.hubEndpoint && (
                     <p>
@@ -316,47 +317,47 @@ function Settings() {
                   )}
                 </>,
               )}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
 
         <p className="flxan-savebar">
-          <button type="button" className="flxan-btn flxan-btn--primary" disabled={save.isPending} onClick={submit}>
+          <Button size="sm" type="button" className="flxan-btn flxan-btn--primary" disabled={save.isPending} onClick={submit}>
             {t('Save Changes')}
-          </button>
+          </Button>
           {dirty && <span className="flxan-muted"> {t('Unsaved changes')}</span>}
         </p>
 
-        <div className="flxan-box">
+        <Card className="flxan-box">
           <h2>{t('Data')}</h2>
           <p>{s.lastAggregated ? t('Last processed %1$s. Waiting in queue: %2$s.', s.lastAggregated.relative, s.pendingLabel) : t('No visits processed yet.')}</p>
           <p className="flxan-actions">
-            <button type="button" className="flxan-btn" disabled={aggregate.isPending} onClick={() => aggregate.mutate({ input: {} })}>
+            <Button variant="outline" size="sm" type="button" className="flxan-btn" disabled={aggregate.isPending} onClick={() => aggregate.mutate({ input: {} })}>
               {t('Process now')}
-            </button>
-            <a className="flxan-btn" href={csv('site')}>
-              {t('Download daily totals (CSV)')}
-            </a>
-            <a className="flxan-btn" href={csv('pages')}>
-              {t('Download pages (CSV)')}
-            </a>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="flxan-btn">
+              <a href={csv('site')}>{t('Download daily totals (CSV)')}</a>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="flxan-btn">
+              <a href={csv('pages')}>{t('Download pages (CSV)')}</a>
+            </Button>
           </p>
           {s.koko && (
             <div className="flxan-inline">
               <p>{t('Koko Analytics data found: %1$s days (%2$s – %3$s). Days before Flux Analytics was installed are imported; Koko tables are not modified.', n(s.koko.days), s.koko.first, s.koko.last)}</p>
-              <button type="button" className="flxan-btn" disabled={koko.isPending} onClick={() => koko.mutate({ input: {} })}>
+              <Button variant="outline" size="sm" type="button" className="flxan-btn" disabled={koko.isPending} onClick={() => koko.mutate({ input: {} })}>
                 {t('Import Koko Analytics data')}
-              </button>
+              </Button>
             </div>
           )}
           <p className="flxan-inline flxan-danger">
-            <button type="button" className="flxan-link-danger" onClick={() => setConfirm('reset')}>
+            <Button variant="link" size="sm" type="button" className="flxan-link-danger" onClick={() => setConfirm('reset')}>
               {t('Delete all statistics')}
-            </button>
+            </Button>
           </p>
-        </div>
+        </Card>
 
-        <div className="flxan-box">
+        <Card className="flxan-box">
           <h2>{t('Shortcodes and AI')}</h2>
           <p>
             <code>[flx_analiz_populer sayi="5" gun="30" tur="post" baslik="En çok okunanlar"]</code> — {t('list of the most viewed posts.')}
@@ -365,7 +366,7 @@ function Settings() {
             <code>[flx_analiz_sayac]</code> — {t('total views of this page (gun="30" for the last 30 days).')}
           </p>
           <p>{t('Flux AI chat and MCP clients (Claude and others) read stats with: flxan_summary, flxan_timeseries, flxan_pages, flxan_referrers, flxan_breakdown, flxan_events, flxan_realtime, flxan_page, flxan_compare, flxan_funnel, flxan_journeys, flxan_refs, flxan_ref_save. Access needs the "View statistics" capability (flxan_view), which Flux Roles can grant.')}</p>
-        </div>
+        </Card>
       </div>
       {confirm === 'reset' && <ConfirmDialog danger text={t('All statistics will be permanently deleted. Are you sure?')} action={t('Delete all statistics')} onYes={() => reset.mutate({ input: {} })} onClose={() => setConfirm(null)} />}
     </Shell>
@@ -426,9 +427,11 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
   if (text !== null) {
     return (
       <div className="flxan-fed">
-        <textarea rows={9} className="large-text code flxan-ftext" value={text} onChange={(e) => setText(e.target.value)} />
+        <Textarea rows={9} aria-label={t('Edit as text')} className="large-text code flxan-ftext" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="flxan-fed__foot">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className="flxan-btn flxan-btn--ghost"
             onClick={() => {
@@ -438,7 +441,7 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
             }}
           >
             {t('Back to the visual editor')}
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -454,17 +457,17 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
         ))}
       </datalist>
       {value.map((f, fi) => (
-        <div key={fi} className="flxan-fcard">
-          <div className="flxan-fcard__head">
-            <span className="flxan-fcard__badge">{fi + 1}</span>
-            <input className="flxan-fcard__name" value={f.name} aria-label={t('Funnel name')} placeholder={t('Funnel name')} onChange={(e) => upd((x) => void (x[fi]!.name = e.target.value))} />
+        <Card key={fi} className="flxan-fcard">
+          <CardHeader className="flxan-fcard__head">
+            <Badge variant="secondary" size="sm" className="flxan-fcard__badge">{fi + 1}</Badge>
+            <Input className="flxan-fcard__name" value={f.name} aria-label={t('Funnel name')} placeholder={t('Funnel name')} onChange={(e) => upd((x) => void (x[fi]!.name = e.target.value))} />
             <span className="flxan-muted">{t('%s steps', f.steps.length)}</span>
             {value.length > 1 && (
-              <button type="button" className="flxan-ico" title={t('Delete funnel')} aria-label={t('Delete funnel')} onClick={() => setDel(fi)}>
+              <Button variant="ghost" size="icon-xs" type="button" className="flxan-ico" title={t('Delete funnel')} aria-label={t('Delete funnel')} onClick={() => setDel(fi)}>
                 🗑
-              </button>
+              </Button>
             )}
-          </div>
+          </CardHeader>
           <ol className="flxan-fsteps">
             {f.steps.map((st, si) => {
               const w = Math.max(28, 100 - si * (60 / Math.max(1, f.steps.length - 1)));
@@ -506,11 +509,13 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
                     {si + 1}
                   </span>
                   <div className="flxan-fs__body">
-                    <input className="flxan-fs__label" value={st.label} placeholder={t('Step name')} aria-label={t('Step name')} onChange={(e) => setStep(fi, si, { label: e.target.value, auto: false })} />
+                    <Input className="flxan-fs__label" value={st.label} placeholder={t('Step name')} aria-label={t('Step name')} onChange={(e) => setStep(fi, si, { label: e.target.value, auto: false })} />
                     <div className="flxan-fs__row">
                       <div className="flxan-seg" role="radiogroup" aria-label={t('Step type')}>
                         {TYPES.map((ty) => (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="xs"
                             key={ty.key}
                             type="button"
                             role="radio"
@@ -526,33 +531,34 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
                           >
                             <Icon name={ty.icon} size={14} />
                             {t(ty.label)}
-                          </button>
+                          </Button>
                         ))}
                       </div>
                       {st.type === 'ANY' && <div className="flxan-fval flxan-fval--any">{t('The first page of every visit counts')}</div>}
                       {st.type === 'EVENT' && (
                         <div className="flxan-fval">
-                          <select
+                          <SelectField
+                            aria-label={t('Choose an event…')}
                             value={full}
-                            onChange={(e) => {
-                              if (e.target.value === '__custom') return setAsk({ fi, si });
-                              setStep(fi, si, { value: e.target.value, ...(e.target.value && (!st.label || st.auto) ? { label: events.get(e.target.value) ?? e.target.value, auto: true } : {}) });
+                            onValueChange={(next) => {
+                              if (next === '__custom') return setAsk({ fi, si });
+                              setStep(fi, si, { value: next, ...(next && (!st.label || st.auto) ? { label: events.get(next) ?? next, auto: true } : {}) });
                             }}
                           >
-                            {!full && <option value="">{t('Choose an event…')}</option>}
-                            {full && !events.has(full) && <option value={full}>{full}</option>}
+                            {!full && <SelectOption value="">{t('Choose an event…')}</SelectOption>}
+                            {full && !events.has(full) && <SelectOption value={full}>{full}</SelectOption>}
                             {[...events.entries()].map(([k, l]) => (
-                              <option key={k} value={k}>
+                              <SelectOption key={k} value={k}>
                                 {l} ({k})
-                              </option>
+                              </SelectOption>
                             ))}
-                            <option value="__custom">{t('Type another event…')}</option>
-                          </select>
+                            <SelectOption value="__custom">{t('Type another event…')}</SelectOption>
+                          </SelectField>
                         </div>
                       )}
                       {st.type === 'PATH' && (
                         <div className="flxan-fval">
-                          <input
+                          <Input
                             list="flxan-fpages"
                             value={st.value}
                             placeholder="/donate/"
@@ -573,15 +579,15 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
                     </div>
                   </div>
                   <div className="flxan-fs__acts">
-                    <button type="button" className="flxan-ico" disabled={si === 0} aria-label={t('Move up')} title={t('Move up')} onClick={() => upd((x) => void x[fi]!.steps.splice(si - 1, 0, x[fi]!.steps.splice(si, 1)[0]!))}>
+                    <Button variant="ghost" size="icon-xs" type="button" className="flxan-ico" disabled={si === 0} aria-label={t('Move up')} title={t('Move up')} onClick={() => upd((x) => void x[fi]!.steps.splice(si - 1, 0, x[fi]!.steps.splice(si, 1)[0]!))}>
                       ↑
-                    </button>
-                    <button type="button" className="flxan-ico" disabled={si >= f.steps.length - 1} aria-label={t('Move down')} title={t('Move down')} onClick={() => upd((x) => void x[fi]!.steps.splice(si + 1, 0, x[fi]!.steps.splice(si, 1)[0]!))}>
+                    </Button>
+                    <Button variant="ghost" size="icon-xs" type="button" className="flxan-ico" disabled={si >= f.steps.length - 1} aria-label={t('Move down')} title={t('Move down')} onClick={() => upd((x) => void x[fi]!.steps.splice(si + 1, 0, x[fi]!.steps.splice(si, 1)[0]!))}>
                       ↓
-                    </button>
-                    <button type="button" className="flxan-ico flxan-ico--del" disabled={f.steps.length <= 1} aria-label={t('Delete step')} title={t('Delete step')} onClick={() => upd((x) => void x[fi]!.steps.splice(si, 1))}>
+                    </Button>
+                    <Button variant="ghost" size="icon-xs" type="button" className="flxan-ico flxan-ico--del" disabled={f.steps.length <= 1} aria-label={t('Delete step')} title={t('Delete step')} onClick={() => upd((x) => void x[fi]!.steps.splice(si, 1))}>
                       ✕
-                    </button>
+                    </Button>
                   </div>
                 </li>
               );
@@ -590,41 +596,41 @@ function FunnelEditor({ value, onChange, s }: { value: Funnel[]; onChange: (f: F
           <div className="flxan-fcard__foot">
             {f.steps.length < MAX_STEPS ? (
               <>
-                <button type="button" className="flxan-btn" onClick={() => upd((x) => void x[fi]!.steps.push({ label: '', type: 'PATH', value: '' }))}>
+                <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={() => upd((x) => void x[fi]!.steps.push({ label: '', type: 'PATH', value: '' }))}>
                   + {t('Add step')}
-                </button>
-                <select
+                </Button>
+                <SelectField
                   className="flxan-fpreset"
                   aria-label={t('Add a ready-made step')}
                   value=""
-                  onChange={(e) => e.target.value !== '' && upd((x) => void x[fi]!.steps.push(clone(presets[Number(e.target.value)]!)))}
+                  onValueChange={(next) => next !== '' && upd((x) => void x[fi]!.steps.push(clone(presets[Number(next)]!)))}
                 >
-                  <option value="">{t('Add a ready-made step…')}</option>
+                  <SelectOption value="">{t('Add a ready-made step…')}</SelectOption>
                   {presets.map((p, i) => (
-                    <option key={i} value={i}>
+                    <SelectOption key={i} value={i}>
                       {p.label}
-                    </option>
+                    </SelectOption>
                   ))}
-                </select>
+                </SelectField>
               </>
             ) : (
               <span className="flxan-muted">{t('At most %s steps.', MAX_STEPS)}</span>
             )}
           </div>
-        </div>
+        </Card>
       ))}
       <div className="flxan-fed__foot">
         {value.length < MAX_FUNNELS && (
-          <button type="button" className="flxan-btn" onClick={() => upd((x) => void x.push({ name: t('Funnel %s', x.length + 1), steps: [{ label: t('Site entry'), type: 'ANY', value: '' }, { label: '', type: 'PATH', value: '' }] }))}>
+          <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={() => upd((x) => void x.push({ name: t('Funnel %s', x.length + 1), steps: [{ label: t('Site entry'), type: 'ANY', value: '' }, { label: '', type: 'PATH', value: '' }] }))}>
             + {t('New funnel')}
-          </button>
+          </Button>
         )}
-        <button type="button" className="flxan-btn" onClick={() => setReset(true)}>
+        <Button variant="outline" size="sm" type="button" className="flxan-btn" onClick={() => setReset(true)}>
           {t('Back to the default donation funnel')}
-        </button>
-        <button type="button" className="flxan-btn flxan-btn--ghost" onClick={() => setText(toText(value))}>
+        </Button>
+        <Button variant="outline" size="sm" type="button" className="flxan-btn flxan-btn--ghost" onClick={() => setText(toText(value))}>
           {t('Edit as text')}
-        </button>
+        </Button>
       </div>
       {ask && (
         <PromptDialog

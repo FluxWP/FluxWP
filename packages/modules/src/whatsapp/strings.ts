@@ -97,6 +97,7 @@ export const EN: Record<string, string> = {
   "Kaydı sil": "Delete recording",
   "Kayıt": "Record",
   "Kişi adı": "Contact name",
+  "Kişi adı kaydedildi": "Contact name saved",
   "Kişi bilgisi": "Contact info",
   "Kişi bu mesajı sildi": "The contact deleted this message",
   "Kişi kartı": "Contact card",

@@ -4,8 +4,9 @@
 // the backup strip and the update history.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { flxStoreGet, flxStoreKey, flxStoreNote, flxStoreSet } from '@fluxwp/graphql';
+import { flxStoreGet, flxStoreKey, flxStoreSet } from '@fluxwp/graphql';
 import { flxQueryKey, useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
+import { useFlxStoreNote } from '@fluxwp/graphql/screen';
 import {
   FlxSetupAutoUpdateSet,
   FlxSetupCheck,
@@ -106,8 +107,8 @@ function Packages() {
 
   const overview = useFlxQuery(FlxSetupOverview, { search: query || null }, { placeholderData: keepPreviousData });
   const filter: RowsFilter = { tab, query, onlyUpdates };
-  const [seed] = useState(() => storedRows(filter));
-  flxStoreNote(flxStoreKey(FlxSetupPackages.id, pageVars(filter, null)));
+  const [seed] = useState(() => scope === 'wp' ? storedRows(filter) : undefined);
+  useFlxStoreNote(scope === 'wp' ? flxStoreKey(FlxSetupPackages.id, pageVars(filter, null)) : undefined);
   const rowsQ = useQuery({
     queryKey: flxQueryKey(scope, FlxSetupPackages, filter),
     placeholderData: keepPreviousData,
@@ -121,7 +122,7 @@ function Packages() {
       for (let i = 0; i < 40; i++) {
         const vars = pageVars(filter, after);
         const r: FlxSetupPackagesQuery = await client.request(FlxSetupPackages, vars, { signal });
-        flxStoreSet(flxStoreKey(FlxSetupPackages.id, vars), r);
+        if (scope === 'wp') flxStoreSet(flxStoreKey(FlxSetupPackages.id, vars), r);
         out.push(...r.flxSetupPackages.nodes);
         if (!r.flxSetupPackages.pageInfo.hasNextPage) break;
         after = r.flxSetupPackages.pageInfo.endCursor;

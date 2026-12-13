@@ -1,5 +1,17 @@
 # Değişiklikler
 
+## 0.15.0
+
+- Kişiler tablosunda sütunları gösterip gizleyebilir, taşıyabilir ve genişliklerini ayarlayabilirsiniz. RFM ve kayıtlı segmentler filtre panelinden seçilir.
+- Sekmelerin hizası açıklama uzunluğuna göre değişmiyor. Aktif sekme, WordPress menüsü ve tarayıcı geçmişiyle eşleşiyor.
+- Genel bakış, kişiler, yinelenen kayıtlar, segmentler, yolculuklar, etkinlikler ve ayarlar ortak ReUI kartlarını, tablolarını ve form alanlarını kullanıyor.
+- Kişi bilgilerini sağdan açılan panelde düzenleyebilirsiniz. Kayıt sırasında oluşan hatalar aynı panelde gösteriliyor.
+- Etkinlik mesajlarında bir dosya kaldırıldığında veya medya kitaplığından başka bir dosya seçildiğinde önceki yükleme gönderime eklenmiyor.
+
+## 0.14.3
+
+- Alt menüden açılan ekranlar kendi başlangıç verilerini yüklüyor. Etkinlikler ekranı WordPress medya kitaplığını gerektiğinde açabiliyor.
+
 ## 0.14.2
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.

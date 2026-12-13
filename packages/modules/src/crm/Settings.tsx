@@ -1,11 +1,12 @@
 // CRM › Settings: sync, sources, roles, scoring, AI & MCP, recent AI changes.
+import { Alert, Badge, Button, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmChatCleanup, FlxCrmChatCleanupRun, FlxCrmScoreRun, FlxCrmSettings, FlxCrmSettingsSave, FlxCrmSyncStep } from '@fluxwp/graphql/operations';
 import type { FlxCrmSettingsQuery } from '@fluxwp/graphql/types';
-import { Loading, Modal } from '@fluxwp/ui';
-import { Card, Head, errText, useCrm } from './ui';
+import { Loading } from '@fluxwp/ui';
+import { Modal, badgeTone, Card, Head, errText, useCrm } from './ui';
 import { runSync } from './sync';
 
 type S = FlxCrmSettingsQuery['flxCrmSettings'];
@@ -52,9 +53,9 @@ export function Settings() {
     if (q.data) setD(draftOf(q.data.flxCrmSettings));
   }, [q.data]);
 
-  if (!can) return <div className="flxcrm-notice is-bad">{t('You are not allowed to do this.')}</div>;
-  if (q.isLoading || !d) return <Loading />;
-  if (!q.data) return <div className="flxcrm-notice is-bad">{q.error?.message}</div>;
+  if (!can) return <Alert variant="destructive" className="flxcrm-notice is-bad">{t('You are not allowed to do this.')}</Alert>;
+  if (q.isError) return <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error?.message}</Alert>;
+  if (!d || !q.data) return <Loading />;
   const s = q.data.flxCrmSettings;
   const ai = q.data.flxCrmAi;
   const busy = progress !== '' || save.isPending;
@@ -148,12 +149,12 @@ export function Settings() {
       <Card title={t('Sync')} icon="refresh" aside={<span className="flxcrm-muted">{s.syncedAt ? t('Last full sync: %s', s.syncedAt.label) : t('Not synced yet')}</span>}>
         <p>{t('New donations, orders, forms and chats are linked to contacts straight away. Sync everything to import past records, or to relink after switching a source on or off. Existing contacts and notes are kept, and nothing is added twice.')}</p>
         <p>
-          <button type="button" className="button button-primary" disabled={busy} onClick={() => void syncAll()}>
+          <Button type="button" disabled={busy} onClick={() => void syncAll()}>
             {t('Sync everything')}
-          </button>{' '}
-          <button type="button" className="button" disabled={busy} onClick={() => void recalc()}>
+          </Button>{' '}
+          <Button variant="outline" type="button" disabled={busy} onClick={() => void recalc()}>
             {t('Recalculate scores')}
-          </button>
+          </Button>
         </p>
         {progress && (
           <p className="flxcrm-progress" role="status">
@@ -164,45 +165,45 @@ export function Settings() {
 
       <form onSubmit={(e) => void submit(e)}>
         <Card title={t('Sources')} icon="link">
-          <table className="flxcrm-table flxcrm-table--settings">
-            <thead>
-              <tr>
-                <th>{t('Source')}</th>
-                <th>{t('On')}</th>
-                <th>{t('Role for new contacts')}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxcrm-table flxcrm-table--settings">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Source')}</TableHead>
+                <TableHead>{t('On')}</TableHead>
+                <TableHead>{t('Role for new contacts')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {s.sources.map((x) => (
-                <tr key={x.key}>
-                  <td data-label={t('Source')}>
-                    <strong>{x.label}</strong> {!x.installed && <span className="flxcrm-badge">{t('not installed')}</span>}
+                <TableRow key={x.key}>
+                  <TableCell data-label={t('Source')}>
+                    <strong>{x.label}</strong> {!x.installed && <Badge variant="secondary" radius="full" className="flxcrm-badge">{t('not installed')}</Badge>}
                     <br />
                     <small className="flxcrm-muted">{x.description}</small>
-                  </td>
-                  <td data-label={t('On')}>
-                    <label className="flxcrm-switch">
+                  </TableCell>
+                  <TableCell data-label={t('On')}>
+                    <Label className="flxcrm-switch">
                       <input type="checkbox" aria-label={x.label} checked={d.sources[x.key]?.enabled ?? false} onChange={(e) => set({ sources: { ...d.sources, [x.key]: { enabled: e.currentTarget.checked, role: d.sources[x.key]?.role ?? '' } } })} />
-                    </label>
-                  </td>
-                  <td data-label={t('Role')}>
+                    </Label>
+                  </TableCell>
+                  <TableCell data-label={t('Role')}>
                     {x.hasRole ? (
-                      <select value={d.sources[x.key]?.role ?? ''} onChange={(e) => set({ sources: { ...d.sources, [x.key]: { enabled: d.sources[x.key]?.enabled ?? false, role: e.currentTarget.value } } })}>
-                        <option value="">{t('— no role —')}</option>
+                      <SelectField aria-label={x.label + ' · ' + t('Role')} value={d.sources[x.key]?.role ?? ''} onValueChange={(next) => set({ sources: { ...d.sources, [x.key]: { enabled: d.sources[x.key]?.enabled ?? false, role: next } } })}>
+                        <SelectOption value="">{t('— no role —')}</SelectOption>
                         {s.roles.map((r) => (
-                          <option key={r.key} value={r.key}>
+                          <SelectOption key={r.key} value={r.key}>
                             {r.label}
-                          </option>
+                          </SelectOption>
                         ))}
-                      </select>
+                      </SelectField>
                     ) : (
                       <span className="flxcrm-muted">—</span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           <p className="flxcrm-muted">{t('WhatsApp chats become contacts only for connections with "Import contacts to CRM" switched on (Flux Mail › Connections, off by default). Chat messages are never copied here: a contact card reads them from Flux Chat by phone number.')}</p>
           <p className="flxcrm-muted">{t('The role is given once a payment completes (donor, customer). The "Lead" role drops off by itself when the contact gets another role.')}</p>
         </Card>
@@ -216,40 +217,40 @@ export function Settings() {
               return (
                 <div key={r.key} className="flxcrm-roles-edit__row">
                   <input type="color" value={v.color} aria-label={t('Colour')} onChange={(e) => set({ roles: { ...d.roles, [r.key]: { ...v, color: e.currentTarget.value } } })} />
-                  <input type="text" value={v.label} maxLength={40} aria-label={t('Role')} onChange={(e) => set({ roles: { ...d.roles, [r.key]: { ...v, label: e.currentTarget.value } } })} />
+                  <Input type="text" value={v.label} maxLength={40} aria-label={t('Role')} onChange={(e) => set({ roles: { ...d.roles, [r.key]: { ...v, label: e.currentTarget.value } } })} />
                   <code>{r.key}</code>
                   {!r.builtin && (
-                    <label className="flxcrm-check">
+                    <Label className="flxcrm-check">
                       <input type="checkbox" checked={v.del} onChange={(e) => set({ roles: { ...d.roles, [r.key]: { ...v, del: e.currentTarget.checked } } })} /> {t('Delete')}
-                    </label>
+                    </Label>
                   )}
                 </div>
               );
             })}
             <div className="flxcrm-roles-edit__row is-new">
               <input type="color" value={d.newColor} aria-label={t('Colour')} onChange={(e) => set({ newColor: e.currentTarget.value })} />
-              <input type="text" value={d.newLabel} maxLength={40} placeholder={t('New role: Sponsor, Philanthropist, Dealer…')} aria-label={t('New role')} onChange={(e) => set({ newLabel: e.currentTarget.value })} />
+              <Input type="text" value={d.newLabel} maxLength={40} placeholder={t('New role: Sponsor, Philanthropist, Dealer…')} aria-label={t('New role')} onChange={(e) => set({ newLabel: e.currentTarget.value })} />
             </div>
           </div>
         </Card>
 
         <Card title={t('Scoring')} icon="chart">
           <div className="flxcrm-form flxcrm-form--grid">
-            <label>
+            <Label>
               <span>{t('Churn risk threshold (%)')}</span>
-              <input type="number" min={10} max={100} value={d.riskThreshold} onChange={(e) => set({ riskThreshold: e.currentTarget.value })} />
+              <Input type="number" min={10} max={100} value={d.riskThreshold} onChange={(e) => set({ riskThreshold: e.currentTarget.value })} />
               <small>{t('Contacts above this value go to the "Reach out" list. Risk follows each person\'s own rhythm: a monthly donor is at risk after 45 days, a yearly one is not.')}</small>
-            </label>
-            <label>
+            </Label>
+            <Label>
               <span>{t('Active window (days)')}</span>
-              <input type="number" min={7} max={730} value={d.activeDays} onChange={(e) => set({ activeDays: e.currentTarget.value })} />
+              <Input type="number" min={7} max={730} value={d.activeDays} onChange={(e) => set({ activeDays: e.currentTarget.value })} />
               <small>{t('A contact with any activity within this many days counts as active.')}</small>
-            </label>
-            <label>
+            </Label>
+            <Label>
               <span>{t('Reporting currency')}</span>
-              <input type="text" maxLength={3} value={d.baseCurrency} placeholder={s.currency} onChange={(e) => set({ baseCurrency: e.currentTarget.value })} />
+              <Input type="text" maxLength={3} value={d.baseCurrency} placeholder={s.currency} onChange={(e) => set({ baseCurrency: e.currentTarget.value })} />
               <small>{t("Empty means the store currency. Payments in other currencies don't count towards value unless a rate is given.")}</small>
-            </label>
+            </Label>
           </div>
         </Card>
 
@@ -257,20 +258,20 @@ export function Settings() {
           <p className="flxcrm-muted">{t("Everything in the CRM (contacts, fields, roles, tags, consents, timeline, segments, settings) can be read and edited from the Flux AI chat and over MCP (Claude, ChatGPT, Cursor…). Tools run with the user's own CRM permissions.")}</p>
           <ul className="flxcrm-ai__status">
             <li>
-              <strong>Flux AI &amp; MCP</strong> {ai.aiInstalled ? <span className="flxcrm-badge is-ok">{t('connected')}</span> : <span className="flxcrm-badge">{t('not installed')}</span>}
+              <strong>Flux AI &amp; MCP</strong> {ai.aiInstalled ? <Badge variant="success-light" radius="full" className="flxcrm-badge is-ok">{t('connected')}</Badge> : <Badge variant="secondary" radius="full" className="flxcrm-badge">{t('not installed')}</Badge>}
               <small className="flxcrm-muted">{t('CRM tools in the admin chat. Every tool that changes something waits on an approval card.')}</small>
             </li>
             <li>
               <strong>MCP</strong>{' '}
               {ai.mcpEnabled ? (
                 <>
-                  <span className="flxcrm-badge is-ok">{t('on')}</span>
+                  <Badge variant="success-light" radius="full" className="flxcrm-badge is-ok">{t('on')}</Badge>
                   <code className="flxcrm-ai__url">{ai.mcpUrl}</code>
                 </>
               ) : ai.mcpInstalled ? (
-                <span className="flxcrm-badge is-warn">{t('off')}</span>
+                <Badge variant="warning-light" radius="full" className="flxcrm-badge is-warn">{t('off')}</Badge>
               ) : (
-                <span className="flxcrm-badge">{t('Flux AI & MCP is not installed')}</span>
+                <Badge variant="secondary" radius="full" className="flxcrm-badge">{t('Flux AI & MCP is not installed')}</Badge>
               )}
               <small className="flxcrm-muted">
                 {t('Delete, merge, bulk actions and sending return only a preview on the first call; they run when called again with the approval token.')}{' '}
@@ -279,47 +280,47 @@ export function Settings() {
             </li>
           </ul>
           <div className="flxcrm-switches flxcrm-ai__perms">
-            <label className="flxcrm-check">
+            <Label className="flxcrm-check">
               <input type="checkbox" checked={d.aiTools} onChange={(e) => set({ aiTools: e.currentTarget.checked })} /> {t('AI and MCP tools on')}
-            </label>
-            <label className="flxcrm-check">
+            </Label>
+            <Label className="flxcrm-check">
               <input type="checkbox" checked={d.aiWrite} onChange={(e) => set({ aiWrite: e.currentTarget.checked })} /> {t('Editing: contacts, tags, segments, notes, settings')}
-            </label>
-            <label className="flxcrm-check">
+            </Label>
+            <Label className="flxcrm-check">
               <input type="checkbox" checked={d.aiDestructive} onChange={(e) => set({ aiDestructive: e.currentTarget.checked })} /> {t('Approval actions: delete, merge, bulk actions, sending messages')}
-            </label>
+            </Label>
           </div>
           <details className="flxcrm-ai__tools">
             <summary>{t('Tools: %1$d / %2$d on', ai.toolsOn, ai.tools.length)}</summary>
-            <table className="flxcrm-table flxcrm-table--settings">
-              <thead>
-                <tr>
-                  <th>{t('Tool')}</th>
-                  <th>{t('Type')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="flxcrm-table flxcrm-table--settings">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('Tool')}</TableHead>
+                  <TableHead>{t('Type')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {ai.tools.map((x) => (
-                  <tr key={x.name} className={x.enabled ? undefined : 'is-off'}>
-                    <td data-label={t('Tool')}>
+                  <TableRow key={x.name} className={x.enabled ? undefined : 'is-off'}>
+                    <TableCell data-label={t('Tool')}>
                       <strong>{x.title}</strong>
                       <br />
                       <code>{x.name}</code>
-                    </td>
-                    <td data-label={t('Type')}>
-                      <span className={'flxcrm-badge ' + (x.kind === 'read' ? 'is-info' : x.kind === 'write' ? 'is-ok' : 'is-warn')}>{x.kindLabel}</span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                    <TableCell data-label={t('Type')}>
+                      <Badge variant={badgeTone(x.kind === 'read' ? 'info' : x.kind === 'write' ? 'ok' : 'warn')} radius="full" className={'flxcrm-badge ' + (x.kind === 'read' ? 'is-info' : x.kind === 'write' ? 'is-ok' : 'is-warn')}>{x.kindLabel}</Badge>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </details>
         </Card>
 
         <p className="flxcrm-actions">
-          <button className="button button-primary" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {t('Save settings')}
-          </button>
+          </Button>
         </p>
       </form>
 
@@ -343,9 +344,9 @@ export function Settings() {
               </li>
             </ul>
             <p>
-              <button type="button" className="button button-danger" disabled={busy} onClick={() => setClean({ contacts: pre.contacts > 0, events: pre.messageEvents > 0 })}>
+              <Button variant="destructive" type="button" disabled={busy} onClick={() => setClean({ contacts: pre.contacts > 0, events: pre.messageEvents > 0 })}>
                 {t('Review and delete…')}
-              </button>
+              </Button>
             </p>
           </>
         )}
@@ -353,20 +354,20 @@ export function Settings() {
 
       {clean && pre && (
         <Modal title={t('Delete WhatsApp leftovers')} onClose={() => setClean(null)}>
-          <label className="flxcrm-check">
+          <Label className="flxcrm-check">
             <input type="checkbox" checked={clean.contacts} disabled={pre.contacts === 0} onChange={(e) => setClean({ ...clean, contacts: e.currentTarget.checked })} /> {t('Delete %s contacts', num(pre.contacts))}
-          </label>
-          <label className="flxcrm-check">
+          </Label>
+          <Label className="flxcrm-check">
             <input type="checkbox" checked={clean.events} disabled={pre.messageEvents === 0} onChange={(e) => setClean({ ...clean, events: e.currentTarget.checked })} /> {t('Delete %s copied messages from timelines', num(pre.messageEvents))}
-          </label>
+          </Label>
           <p>{t('This cannot be undone. Chats and messages in Flux Chat stay. Contacts with donations, certificates, orders or forms are never deleted.')}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setClean(null)}>
+            <Button variant="outline" type="button" onClick={() => setClean(null)}>
               {t('Cancel')}
-            </button>
-            <button type="button" className="button button-danger" disabled={!clean.contacts && !clean.events} onClick={() => void cleanNow()}>
+            </Button>
+            <Button variant="destructive" type="button" disabled={!clean.contacts && !clean.events} onClick={() => void cleanNow()}>
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -375,30 +376,30 @@ export function Settings() {
         {q.data.flxCrmAiLog.length === 0 ? (
           <p className="flxcrm-muted">{t('No changes yet. Every change made with Flux AI or MCP shows up here.')}</p>
         ) : (
-          <table className="flxcrm-table flxcrm-table--settings">
-            <thead>
-              <tr>
-                <th>{t('When')}</th>
-                <th>{t('Who')}</th>
-                <th>{t('Action')}</th>
-                <th>{t('Result')}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxcrm-table flxcrm-table--settings">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('When')}</TableHead>
+                <TableHead>{t('Who')}</TableHead>
+                <TableHead>{t('Action')}</TableHead>
+                <TableHead>{t('Result')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {q.data.flxCrmAiLog.map((r, i) => (
-                <tr key={i}>
-                  <td data-label={t('When')}>{r.at.relative}</td>
-                  <td data-label={t('Who')}>
-                    {r.who ?? '—'} <span className="flxcrm-badge">{r.channelLabel}</span>
-                  </td>
-                  <td data-label={t('Action')}>
+                <TableRow key={i}>
+                  <TableCell data-label={t('When')}>{r.at.relative}</TableCell>
+                  <TableCell data-label={t('Who')}>
+                    {r.who ?? '—'} <Badge variant="secondary" radius="full" className="flxcrm-badge">{r.channelLabel}</Badge>
+                  </TableCell>
+                  <TableCell data-label={t('Action')}>
                     {r.action} {r.target && <small className="flxcrm-muted">{r.target}</small>}
-                  </td>
-                  <td data-label={t('Result')}>{r.ok ? <span className="flxcrm-badge is-ok">{t('done')}</span> : <span className="flxcrm-badge is-bad" title={r.error ?? ''}>{t('error')}</span>}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell data-label={t('Result')}>{r.ok ? <Badge variant="success-light" radius="full" className="flxcrm-badge is-ok">{t('done')}</Badge> : <Badge variant="destructive-light" radius="full" className="flxcrm-badge is-bad" title={r.error ?? ''}>{t('error')}</Badge>}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </Card>
     </>

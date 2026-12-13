@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 2.69.1
+
+- Bağış listesi, kayıt düzenleme, raporlar ve ayarlardaki açılır menüler ortak ReUI bileşenine geçti. Form alanlarına tıklandığında görünen koyu çerçeve düzeltildi.
+
+## 2.69.0
+
+- Bağışlar için ReUI tablo ve form bileşenleri eklendi. Listeyi terk etmeden sağdaki panelden kayıt ayrıntılarını görebilir ve yetkinize göre düzenleyebilirsiniz.
+- Bağış listesindeki tekrarlanan sayım ve toplam sorguları kaldırıldı. Listeler doğru sayfa boyutuyla açılıyor. Grafikler, takip panosu ve form düzenleyicisi ihtiyaç duyulduğunda yükleniyor.
+
 ## 2.68.1
 - **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
 - Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.

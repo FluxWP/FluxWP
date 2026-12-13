@@ -23,7 +23,8 @@
  * 'container_id' (id of the screen element when other code styles it), 'theme'
  * ('admin' follows Flux Admin, 'auto', 'light', 'dark'), 'theme_storage' (localStorage key of the screen's
  * own theme switch), 'scripts' (classic scripts the screen needs, loaded before it mounts), 'needs' (window
- * globals the screen needs; a page without them loads normally), 'enqueue' (callable run on the screen's own
+ * globals the screen needs; a page without them loads normally), 'needs_element' (a PHP-rendered element id),
+ * 'enqueue' (callable run on the screen's own
  * page load; may return mount options), 'body_class'. The callables get the page slug.
  *
  * The page callback prints the screen with `flx_admin_screen_page()`. There is no classic page behind it: when
@@ -88,6 +89,7 @@ function flx_admin_screen( string $page, array $args ): void {
 		'theme_storage'  => $str( 'theme_storage' ),
 		'preload'        => $args['preload'] ?? array(),
 		'needs'          => $args['needs'] ?? array(),
+		'needs_element'  => $str( 'needs_element' ),
 		'scripts'        => $args['scripts'] ?? array(),
 		'enqueue'        => $args['enqueue'] ?? null,
 		'body_class'     => $str( 'body_class' ),
@@ -213,16 +215,77 @@ function flx_admin_screen_bundle( array $s ): array {
 }
 
 /**
- * Chunks a screen's code needs besides the entry (chunks.json "preload", tools/fluxapp/embed-preload.mjs):
- * printed as <link rel="modulepreload"> so they download together with the entry, not one after another.
+ * Multiple menu destinations can come from the same package. Read its manifest once per request.
+ *
+ * @return array{digest:string,preload:array<string,mixed>,peers:array<string,mixed>}
+ */
+function flx_admin_screen_manifest( string $dir ): array {
+	/** @var array<string,array{digest:string,preload:array<string,mixed>,peers:array<string,mixed>}> $manifests */
+	static $manifests = array();
+	if ( ! isset( $manifests[ $dir ] ) ) {
+		$raw = @file_get_contents( $dir . 'chunks.json' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		$cfg = is_string( $raw ) ? flx_gql_arr( json_decode( $raw, true ) ) : array();
+		$manifests[ $dir ] = array(
+			'digest'  => $cfg ? hash( 'sha256', (string) $raw ) : '',
+			'preload' => flx_gql_arr( $cfg['preload'] ?? null ),
+			'peers'   => flx_gql_arr( $cfg['peers'] ?? null ),
+		);
+	}
+	return $manifests[ $dir ];
+}
+
+/**
+ * Use the same entry, stylesheet and chunk base across compatible screens, including direct visits.
+ * Unknown, independently updated and plugin-kit bundles retain their own resources.
+ *
+ * @param FlxAdminScreen $s Screen.
+ * @return FlxAdminScreen
+ */
+function flx_admin_screen_assets( array $s ): array {
+	if ( flx_admin_screen_is_plugin_bundle( $s ) ) {
+		return $s;
+	}
+	$host = flx_gql_arr( apply_filters( 'flx_admin_screen_shared_bundle', array() ) );
+	$dir  = flx_gql_str( $host['dir'] ?? '' );
+	$url  = flx_gql_str( $host['url'] ?? '' );
+	if ( '' === $dir || '' === $url || $dir === $s['assets_dir'] || ! is_readable( $dir . 'flux-modules.js' ) || ! is_readable( $dir . 'flux-modules.css' ) ) {
+		return $s;
+	}
+	$manifest = flx_admin_screen_manifest( $dir );
+	$slug     = basename( dirname( $s['assets_dir'], 2 ) );
+	$peer     = flx_gql_arr( $manifest['peers'][ $slug ] ?? null );
+	$expected = flx_gql_str( $peer['digest'] ?? '' );
+	$modules  = flx_gql_arr( $manifest['preload']['screens'] ?? null );
+	if ( '' === $s['version'] || $s['version'] !== ( $peer['version'] ?? null ) ) {
+		return $s;
+	}
+	if ( '' === $expected || ! isset( $modules[ $s['module'] ] ) || $expected !== flx_admin_screen_manifest( $s['assets_dir'] )['digest'] ) {
+		return $s;
+	}
+	$shared               = $s;
+	$shared['assets_dir'] = $dir;
+	$shared['assets_url'] = $url;
+	$shared['version']    = flx_gql_str( $host['version'] ?? '' );
+	// A partial update of Flux Admin must not take down an otherwise working plugin.
+	/** @var array<string,bool> $available */
+	static $available = array();
+	foreach ( flx_admin_screen_chunks( $shared ) as $file ) {
+		$available[ $dir . $file ] ??= is_readable( $dir . $file );
+		if ( ! $available[ $dir . $file ] ) {
+			return $s;
+		}
+	}
+	return $shared;
+}
+
+/**
+ * Chunks to download alongside the entry (tools/fluxapp/embed-preload.mjs).
  *
  * @param FlxAdminScreen $s Screen.
  * @return list<string> File names in the bundle folder.
  */
 function flx_admin_screen_chunks( array $s ): array {
-	$raw = @file_get_contents( $s['assets_dir'] . 'chunks.json' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
-	$cfg = is_string( $raw ) ? json_decode( $raw, true ) : null;
-	$pre = is_array( $cfg ) && isset( $cfg['preload'] ) && is_array( $cfg['preload'] ) ? $cfg['preload'] : array();
+	$pre = flx_admin_screen_manifest( $s['assets_dir'] )['preload'];
 	$scr = isset( $pre['screens'] ) && is_array( $pre['screens'] ) ? $pre['screens'] : array();
 	$out = array_merge( flx_admin_screen_strings( $pre['entry'] ?? null ), flx_admin_screen_strings( $scr[ $s['module'] ] ?? null ) );
 	return array_values( array_filter( array_unique( $out ), static fn ( $f ) => (bool) preg_match( '/^[\w.-]+\.js$/', $f ) ) );
@@ -608,7 +671,7 @@ add_action(
 		if ( '' === $page ) {
 			return;
 		}
-		$s      = flx_admin_screens()[ $page ];
+		$s      = flx_admin_screen_assets( flx_admin_screens()[ $page ] );
 		$b      = flx_admin_screen_bundle( $s );
 		$handle = 'flx-screen-' . $b['id'];
 		$extra  = &flx_admin_screen_extra();
@@ -794,13 +857,18 @@ function flx_admin_screen_print_preload( array $s, array $query ): void {
  */
 function flx_admin_screen_print_routes( string $current, string $el ): void {
 	$routes = array();
+	$chunks = array();
 	foreach ( flx_admin_screens() as $page => $s ) {
 		$m = flx_admin_screen_menu_item( $page );
 		// Full-layout screens (Tasks…) share wp-admin's chrome with Flux Admin's app mode: they load as pages.
 		if ( 'full' === $s['layout'] || ! $m || ! current_user_can( $m['cap'] ) || ! flx_admin_screen_usable( $page ) ) {
 			continue;
 		}
+		$s     = flx_admin_screen_assets( $s );
 		$b     = flx_admin_screen_bundle( $s );
+		if ( ! isset( $b['screens'] ) ) {
+			$chunks[ $b['id'] ][ $s['module'] ] ??= flx_admin_screen_chunks( $s );
+		}
 		$items = flx_admin_screen_preload_items( $s, array() );
 		$opts  = flx_admin_screen_options( $page, $s, $page === $current ? flx_admin_screen_extra() : array() );
 		$opts['learn'] = array(
@@ -832,6 +900,9 @@ function flx_admin_screen_print_routes( string $current, string $el ): void {
 			'startParam' => $s['start_param'],
 			'themeStorage' => $s['theme_storage'],
 			'preload'    => $items,
+			'containerId' => sanitize_html_class( $s['container_id'] ),
+			'wrapClass'  => $s['wrap_class'],
+			'needsElement' => $s['needs_element'],
 			'needs'      => flx_admin_screen_strings( flx_admin_screen_arg( $s['needs'], $page ) ),
 			'scripts'    => flx_admin_screen_scripts( $s, $page ),
 			/* translators: Admin screen title. 1: Admin screen name, 2: Site title. */
@@ -862,8 +933,10 @@ function flx_admin_screen_print_routes( string $current, string $el ): void {
 		'graphql' => flx_gql_http_endpoint(),
 		'nonce'   => flx_admin_screen_nonce(),
 		'routes'  => (object) $routes,
+		'chunks'  => (object) $chunks,
 		'i18n'    => array(
 			'loading' => __( 'Loading the screen…', 'flx-graphql' ),
+			'leave'   => __( 'The changes you made will be lost if you navigate away from this page.' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress core editor warning.
 		),
 	);
 	echo '<script>window.FlxScreensConfig=' . wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

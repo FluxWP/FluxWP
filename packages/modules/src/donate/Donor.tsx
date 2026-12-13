@@ -7,6 +7,7 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxDonateDonor, FlxDonateDonors, FlxDonorSave } from '@fluxwp/graphql/operations';
 import type { FlxDonateDonorQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Screen } from '@fluxwp/ui';
+import { Button, Card, CardHeader, CardTitle, Label, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { GiftTable } from './Donations';
 import { Go, Ico, useDonate } from './shared';
@@ -39,15 +40,17 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
     );
   }
   const actions = d.canAdd ? (
-    <Go className="flxdn-btn flxdn-btn--primary" href={d.addUrl}>
-      <Ico name="plus" />
-      {t('Add donation')}
-    </Go>
+    <Button asChild>
+      <Go href={d.addUrl}>
+        <Ico name="plus" />
+        {t('Add donation')}
+      </Go>
+    </Button>
   ) : null;
   return (
     <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Donor card')} actions={actions} notice={notice}>
       {back}
-      <section className="flxdn-card">
+      <Card className="flxdn-card">
         <div className="flxdn-person">
           <span className="flxdn-avatar" aria-hidden="true">
             {d.initial}
@@ -69,7 +72,7 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
             </div>
           </div>
         </div>
-      </section>
+      </Card>
       <div className="flxdn-kpis">
         <Kpi label={t('Total given')} value={d.totalLabel} />
         <Kpi label={t('Gifts')} value={d.giftCount.toLocaleString()} accent="#2F6FA3" />
@@ -78,10 +81,10 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
       </div>
       <div className={d.ownOnly ? 'flxdn-stack' : 'flxdn-grid flxdn-grid--2-1'}>
         <div className="flxdn-stack">
-          <section className="flxdn-card">
-            <div className="flxdn-card__head">
-              <h2 className="flxdn-card__title">{t('All gifts')}</h2>
-            </div>
+          <Card className="flxdn-card">
+            <CardHeader className="flxdn-card__head">
+              <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('All gifts')}</CardTitle>
+            </CardHeader>
             {d.gifts.length ? (
               <>
                 <GiftTable compact rows={d.gifts} showRef={false} bulk={false} picked={new Set()} setPicked={() => undefined} />
@@ -94,14 +97,14 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
             ) : (
               <p className="flxdn-empty">{t('No gifts yet.')}</p>
             )}
-          </section>
+          </Card>
           {!d.ownOnly ? (
-            <section className="flxdn-card">
-              <div className="flxdn-card__head">
-                <h2 className="flxdn-card__title">{t('Recurring donations')}</h2>
-              </div>
+            <Card className="flxdn-card">
+              <CardHeader className="flxdn-card__head">
+                <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Recurring donations')}</CardTitle>
+              </CardHeader>
               {d.subscriptions.length ? <SubsTable rows={d.subscriptions} showDonor={false} /> : <p className="flxdn-empty">{t('No recurring donation.')}</p>}
-            </section>
+            </Card>
           ) : null}
         </div>
         {!d.ownOnly ? (
@@ -117,22 +120,22 @@ export function Donor({ id, notice }: { id: number; notice: ReactNode }) {
 
 function Kpi({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
-    <div className="flxdn-kpi" style={accent ? ({ '--accent': accent } as React.CSSProperties) : undefined}>
+    <Card className="flxdn-kpi" style={accent ? ({ '--accent': accent } as React.CSSProperties) : undefined}>
       <div className="flxdn-kpi__label">{label}</div>
       <div className="flxdn-kpi__value" title={value}>
         {value}
       </div>
-    </div>
+    </Card>
   );
 }
 
 function Certs({ d }: { d: D }) {
   const { t, tn } = useDonate();
   return (
-    <section className="flxdn-card">
-      <div className="flxdn-card__head">
-        <h2 className="flxdn-card__title">{t('Certificates')}</h2>
-      </div>
+    <Card className="flxdn-card">
+      <CardHeader className="flxdn-card__head">
+        <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Certificates')}</CardTitle>
+      </CardHeader>
       {d.certificates.length ? (
         <>
           <ul className="flxdn-certs">
@@ -154,7 +157,7 @@ function Certs({ d }: { d: D }) {
       ) : (
         <p className="flxdn-muted">{t('No certificate yet.')}</p>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -189,26 +192,26 @@ function Consent({ d }: { d: D }) {
     </Check>
   );
   return (
-    <section className="flxdn-card">
-      <div className="flxdn-card__head">
-        <h2 className="flxdn-card__title">{t('Consent and notes')}</h2>
-      </div>
+    <Card className="flxdn-card">
+      <CardHeader className="flxdn-card__head">
+        <CardTitle role="heading" aria-level={2} className="flxdn-card__title">{t('Consent and notes')}</CardTitle>
+      </CardHeader>
       <form className="flxdn-form" onSubmit={submit}>
         {sw('consentKvkk', t('Privacy notice (KVKK) accepted'))}
         {sw('consentEmail', t('May be contacted by e-mail'))}
         {sw('consentSms', t('May be contacted by SMS'))}
         <div className="flxdn-field">
-          <label htmlFor="flxdn-donor-notes">{t('Notes')}</label>
-          <textarea id="flxdn-donor-notes" className="flxdn-input" rows={4} value={v.note} disabled={!d.canEdit} onChange={(e) => setV({ ...v, note: e.target.value })} />
+          <Label htmlFor="flxdn-donor-notes">{t('Notes')}</Label>
+          <Textarea id="flxdn-donor-notes" className="flxdn-input" rows={4} value={v.note} disabled={!d.canEdit} onChange={(e) => setV({ ...v, note: e.target.value })} />
         </div>
         {d.canEdit ? (
           <div className="flxdn-formactions">
-            <button type="submit" className="flxdn-btn flxdn-btn--primary" disabled={save.isPending}>
+            <Button type="submit" disabled={save.isPending}>
               {t('Save')}
-            </button>
+            </Button>
           </div>
         ) : null}
       </form>
-    </section>
+    </Card>
   );
 }

@@ -2,6 +2,7 @@
 // goes through the Flux AI Chatbot GraphQL operations (plugins/flx-chatbot/graphql/operations).
 // Six tabs, figures, connections, the live preview with the
 // real chat window, colours, avatar, launcher, texts, AI, live chat hours and visibility.
+import { guardNavigation } from '../leaveGuard';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -132,11 +133,7 @@ function ChatbotSettings() {
 
   useEffect(() => {
     if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-    };
-    window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
+    return guardNavigation();
   }, [dirty]);
 
   const save = useFlxMutation(FlxChatbotSettingsSave, {

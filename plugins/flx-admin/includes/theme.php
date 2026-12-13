@@ -153,6 +153,10 @@ function flxa_fast_nav() {
 	if ( ! flxa_shell_on() || ! flxa_setting( 'fast_nav' ) ) {
 		return;
 	}
+	// The Flux navigator already prepares code and data. Avoid also prerendering all of wp-admin.
+	if ( wp_script_is( 'flx-screens', 'enqueued' ) || wp_script_is( 'flx-screens', 'done' ) ) {
+		return;
+	}
 	$admin = wp_parse_url( admin_url(), PHP_URL_PATH );
 	$rules = array(
 		'prerender' => array(

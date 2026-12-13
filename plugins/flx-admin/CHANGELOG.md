@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.22.1
+
+- Masaüstünde WordPress menüsü ilk çizildiği yerde kalıyor. Panel açılırken menü taşınmıyor, bir alt menü açıldığında sabitlenen öğelerin sırası değişmiyor.
+- Menüyü daraltıp genişletirken tüm sayfayı solduran geçiş kaldırıldı. 4 KB’a kadar olan yerel Flux SVG logoları ilk sayfa yanıtına veri URL’si olarak ekleniyor.
+
+## 1.22.0
+
+- Uygulama menüsü açıkken Çağrı Merkezi ve desteklenen panel ekranları arasında tam sayfa yenilenmeden geçilebiliyor. Panel ve sohbet için seçilen menü genişlikleri ayrı tutuluyor.
+- ReUI menü altyapısı kayıtlı Flux ekranlarında mevcut WordPress menü bağlantılarını, yetkileri ve daraltma tercihini kullanıyor. Mobil menü, odak yönetimi olan bir yan panel olarak açılıyor.
+- Mobil menü ve komut paleti desteklenen ekranlara sayfayı yenilemeden geçiyor. Uyumlu Flux eklentileri React ve stil dosyalarını bir kez yüklüyor. İlk açılışta tarayıcı ekran dosyalarını daha erken isteyebiliyor.
+- Flux komut paleti açıkken desteklenen panel ekranlarında WordPress 6.9 ve sonrasının ikinci Ctrl+K paleti otomatik yüklenmiyor. WordPress paletine ihtiyaç duyan siteler `flxa_use_core_command_palette` filtresinden `true` döndürebilir.
+
 ## 1.20.12
 - **Yöneticinin rolü Kullanıcılar'dan değişir** (Ahmet): kullanıcı penceresinde yöneticinin Rol alanı artık kilitli değil; başka bir rol seçilince yönetici erişimi kalkar (pencerede uyarı çıkar). Toplu rol değişikliği de yöneticiyi atlamaz. Korumalar: kendi rolünüzü değiştiremezsiniz, son aktif yöneticinin rolü düşürülemez ("önce başka birini yönetici yapın"), yönetici erişimi başka yerden geliyorsa (süper yönetici) değişiklik yapılmaz.
 

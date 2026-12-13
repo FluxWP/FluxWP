@@ -63,7 +63,8 @@ add_action(
 		}
 		if ( 'flxi-posta' === $page ) {
 			wp_enqueue_media();
-			wp_enqueue_style( 'flxi-mailbox', FLXI_URL . 'assets/css/mailbox.css', array( 'flxi-admin' ), FLXI_VERSION );
+			wp_enqueue_style( 'flxi-mailbox-reui', FLXI_URL . 'assets/css/mailbox-reui.css', array( 'flxi-admin' ), FLXI_VERSION );
+			wp_enqueue_style( 'flxi-mailbox', FLXI_URL . 'assets/css/mailbox.css', array( 'flxi-mailbox-reui' ), FLXI_VERSION );
 			wp_enqueue_script( 'flxi-mailbox', FLXI_URL . 'assets/js/mailbox.js', array(), FLXI_VERSION, true );
 			wp_localize_script( 'flxi-mailbox', 'FLXIMB', flxi_mailbox_boot() );
 		}

@@ -1,7 +1,8 @@
 // Sohbet alt alanı (klasik .flxc-foot): "/" hazır cevap ve emoji açılırı, hazır cevap baloncukları, alıntı çubuğu,
 // ek çubuğu, yazma kutusu (dahili not etiketi, otomatik büyür, Enter gönderir), ses kaydı, sohbet başına taslak.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { FlxcMessage, FlxcReply } from '@fluxwp/core';
+import { Badge, Button, Textarea } from '@fluxwp/ui/reui';
 import type { WaEngine } from './engine';
 import { I } from './icons';
 import { EmojiPicker, Recorder, canRecord, emoRecent } from './extras';
@@ -34,6 +35,16 @@ interface Att {
 }
 const attKind = (f: File): Att['kind'] => (f.type.startsWith('image/') && f.type !== 'image/svg+xml' ? 'image' : f.type.startsWith('video/') ? 'video' : 'document');
 
+function resizeMessageInput(el: HTMLTextAreaElement) {
+  // Measure without a scrollbar so long lines wrap at the available width.
+  el.style.overflowY = 'hidden';
+  el.style.height = 'auto';
+  if (!el.value) return;
+  const height = el.scrollHeight;
+  el.style.height = Math.min(height, 160) + 'px';
+  if (height > 160) el.style.overflowY = 'auto';
+}
+
 export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies, ai, chips, repliesUrl, onSent, inject, fromBar }: ComposerProps) {
   const { L, lang } = useL();
   const ui = useUi();
@@ -48,6 +59,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
   const [, setMq] = useState(0);
   const ta = useRef<HTMLTextAreaElement>(null);
   const fileIn = useRef<HTMLInputElement>(null);
+  const repliesId = useId();
 
   useEffect(() => {
     const mq = matchMedia('(max-width: 899px)');
@@ -77,12 +89,22 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
   useEffect(() => {
     if (!mobile()) ta.current?.focus();
   }, [chatId, quote]);
-  useEffect(() => {
-    const el = ta.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+  useLayoutEffect(() => {
+    if (ta.current) resizeMessageInput(ta.current);
   }, [text]);
+
+  useLayoutEffect(() => {
+    const el = ta.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let width = el.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (width === el.offsetWidth) return;
+      width = el.offsetWidth;
+      resizeMessageInput(el);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // "/" ile hazır cevap
   const slash = /^\/([^\s]*)$/.exec(text)?.[1];
@@ -192,7 +214,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
   // Escape: açılır → alıntı → not
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented || (e.target as Element | null)?.closest?.('[role="dialog"]')) return;
       if (pop) return setPop('');
       if (quote) return clearQuote();
       if (note) setNote(false);
@@ -237,17 +259,17 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
                   </a>
                 )}
               </div>
-              <div className="flxc-qr-list" role="listbox">
+              <div className="flxc-qr-list" role="listbox" aria-label={L('Hazır cevaplar')} id={repliesId}>
                 {!slashItems.length && <div className="flxc-qr-empty">{replies.length ? L('Eşleşen hazır cevap yok.') : L('Henüz hazır cevap yok. "Düzenle" ile ekleyin.')}</div>}
                 {slashItems.map((r, i) => (
-                  <button key={r.id} type="button" role="option" aria-selected={i === sel} className={'flxc-qr-i' + (i === sel ? ' is-on' : '')} onMouseEnter={() => setSel(i)} onClick={() => void useReply(r)}>
+                  <Button key={r.id} id={repliesId + '-' + i} type="button" variant="ghost" role="option" aria-selected={i === sel} className={'flxc-qr-i' + (i === sel ? ' is-on' : '')} onMouseEnter={() => setSel(i)} onClick={() => void useReply(r)}>
                     <span className="flxc-qr-top">
                       {r.shortcut && <code>{'/' + r.shortcut}</code>}
                       <strong>{r.title}</strong>
-                      {r.category && <em>{r.category}</em>}
+                      {r.category && <Badge variant="secondary" radius="full">{r.category}</Badge>}
                     </span>
                     <span className="flxc-qr-body">{r.body}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </>
@@ -257,9 +279,9 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
       {showChips && (
         <div className="flxc-qchips" role="toolbar" aria-label={L('Hazır cevaplar')}>
           {chipList.map((r) => (
-            <button key={r.id} type="button" className="flxc-qchip" title={r.body} onClick={() => void useReply(r)}>
+            <Button key={r.id} type="button" variant="outline" size="sm" className="flxc-qchip" title={r.body} onClick={() => void useReply(r)}>
               {r.title || '/' + r.shortcut}
-            </button>
+            </Button>
           ))}
           {repliesUrl && (
             <a className="flxc-qchip flxc-qchip-edit" href={repliesUrl} title={L('Hazır cevapları düzenle')} aria-label={L('Hazır cevapları düzenle')}>
@@ -293,9 +315,9 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
               )}
               {a.kind === 'video' && <span className="flxc-att-play"><I n="play" /></span>}
               {a.kind === 'document' && <span className="flxc-att-name">{a.file.name}</span>}
-              <button type="button" className="flxc-att-x" aria-label={L('Kaldır')} title={L('Kaldır')} onMouseDown={(e) => e.preventDefault()} onClick={() => removeAtt(a)}>
+              <Button type="button" variant="ghost" size="icon-sm" className="flxc-att-x" aria-label={L('Kaldır')} title={L('Kaldır')} onMouseDown={(e) => e.preventDefault()} onClick={() => removeAtt(a)}>
                 <I n="close" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -347,21 +369,23 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
         <Ib n="mic" title={L('Sesli mesaj kaydet')} cls="flxc-mic-b" onClick={() => canRecord() && setRecording(true)} />
         <div className="flxc-input-wrap">
           {note && (
-            <span className="flxc-note-tag">
+            <Badge variant="warning-light" className="flxc-note-tag">
               <I n="note" />
               {L('Dahili not')}
-              <button type="button" aria-label={L('Notu iptal et')} onClick={() => setNote(false)}>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label={L('Notu iptal et')} onClick={() => setNote(false)}>
                 <I n="close" />
-              </button>
-            </span>
+              </Button>
+            </Badge>
           )}
-          <textarea
+          <Textarea
             ref={ta}
             className="flxc-input"
             rows={1}
             value={text}
             placeholder={ph}
-            aria-label={L('Mesaj')}
+            aria-label={note ? L('Dahili not') : L('Mesaj')}
+            aria-controls={pop === 'slash' ? repliesId : undefined}
+            aria-activedescendant={pop === 'slash' && slashItems[sel] ? repliesId + '-' + sel : undefined}
             enterKeyHint="send"
             onChange={(e) => {
               setText(e.target.value);
@@ -375,20 +399,28 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
               }
             }}
             onKeyDown={(e) => {
-              if (pop === 'slash') {
-                if (e.key === 'ArrowDown') return e.preventDefault(), setSel((s) => Math.min(slashItems.length - 1, s + 1));
-                if (e.key === 'ArrowUp') return e.preventDefault(), setSel((s) => Math.max(0, s - 1));
+              if (e.nativeEvent.isComposing) return;
+              if (pop === 'slash' && slashItems.length) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  const next = Math.max(0, Math.min(slashItems.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
+                  setSel(next);
+                  document.getElementById(repliesId + '-' + next)?.scrollIntoView({ block: 'nearest' });
+                  return;
+                }
                 if ((e.key === 'Enter' || e.key === 'Tab') && slashItems[sel]) return e.preventDefault(), void useReply(slashItems[sel]!);
               }
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !(mobile() && touch())) {
+              if (e.key === 'Enter' && !e.shiftKey && !(mobile() && touch())) {
                 e.preventDefault();
                 void submit();
               }
             }}
           />
         </div>
-        <button
+        <Button
           type="button"
+          size="icon"
+          variant={send ? 'default' : 'ghost'}
           className={'flxc-send' + (!send ? ' is-mic' : '') + (send && !has ? ' is-empty' : '')}
           aria-label={send ? L('Gönder') : L('Sesli mesaj kaydet')}
           onMouseDown={(e) => att.length && e.preventDefault()}
@@ -399,7 +431,7 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
           }}
         >
           <I n={send ? 'send' : 'mic'} />
-        </button>
+        </Button>
         <input
           ref={fileIn}
           type="file"

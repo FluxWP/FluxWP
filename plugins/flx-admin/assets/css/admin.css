@@ -31,10 +31,8 @@ body.flxa:not(.flxa-appmode) a:where(:not(.editor-styles-wrapper *)):focus,
 body.flxa:not(.flxa-appmode) .button:focus { box-shadow: none; outline: none; }
 body.flxa:not(.flxa-appmode) a:where(:not(.editor-styles-wrapper *)):focus-visible,
 body.flxa:not(.flxa-appmode) .button:focus-visible { box-shadow: 0 0 0 2px var(--flxa-focus) !important; outline: none; }
-/* Form alanında odak: yalnız kenar çizgisi vurgu rengine döner, dış halka yok. */
-body.flxa:not(.flxa-appmode) input:where(:not(.editor-styles-wrapper *)):focus,
-body.flxa:not(.flxa-appmode) select:where(:not(.editor-styles-wrapper *)):focus,
-body.flxa:not(.flxa-appmode) textarea:where(:not(.editor-styles-wrapper *)):focus { box-shadow: none !important; outline: none; border-color: var(--flxa-accent) !important; }
+/* Klasik alanların odak stili. ReUI kendi tema halkasını kullanır. */
+body.flxa:not(.flxa-appmode) :is(input, select, textarea):where(:not(.editor-styles-wrapper *, .flx-reui :is(.cn-input, .cn-native-select, .cn-textarea, [type=checkbox], [type=radio]))):focus { box-shadow: none !important; outline: none; border-color: var(--flxa-accent) !important; }
 body.flxa:not(.flxa-appmode) .description,
 body.flxa:not(.flxa-appmode) p:where(:not(.editor-styles-wrapper *)).description,
 body.flxa:not(.flxa-appmode) .form-table td .description { color: var(--flxa-muted); }
@@ -197,7 +195,18 @@ body.flxa #adminmenuback,
 body.flxa #adminmenuwrap { background: var(--flxa-side); }
 body.flxa #adminmenu { width: 100%; margin: 0; padding: 14px 12px 12px; box-sizing: border-box; display: flex; flex-direction: column; min-height: 100%; }
 body.flxa #adminmenu > li { order: 0; }
-body.flxa #adminmenu > li.flxa-side-head { order: -1; }
+body.flxa #adminmenu > li.flxa-side-head { order: -3; }
+/* Keep the original nodes, pin order and focus when only the active card changes. */
+body.flxa #adminmenu > li.flxa-pin { order: -2; }
+@media screen and (min-width: 961px) {
+	body.flxa:not(.folded) #adminmenu > li.flxa-pin-wide { order: -1; }
+}
+@media screen and (min-width: 783px) and (max-width: 960px) {
+	body.flxa:not(.folded):not(.auto-fold) #adminmenu > li.flxa-pin-wide { order: -1; }
+}
+@media screen and (max-width: 782px) {
+	body.flxa #adminmenu > li.flxa-pin-wide { order: -1; }
+}
 body.flxa #adminmenu > li.flxa-side-foot { order: 90; }
 body.flxa #adminmenu > li#collapse-menu { order: 100; }
 
@@ -262,7 +271,9 @@ body.flxa #adminmenu .flxa-subtoggle {
 body.flxa #adminmenu .flxa-subtoggle:hover { background: var(--flxa-surface-3); color: var(--flxa-text); }
 body.flxa #adminmenu li.flxa-open > .flxa-subtoggle { transform: rotate(90deg); }
 body.flxa #adminmenu li.flxa-has-toggle > a.menu-top { padding-right: 36px; }
-body.flxa.folded #adminmenu .flxa-subtoggle { display: none; }
+@media screen and (min-width: 783px) {
+	body.flxa.folded #adminmenu .flxa-subtoggle { display: none; }
+}
 
 /* Rozetler */
 body.flxa #adminmenu .awaiting-mod,
@@ -807,7 +818,7 @@ body.flxa #wpbody-content input[type=text]:hover, body.flxa #wpbody-content inpu
 body.flxa #wpbody-content input[type=url]:hover, body.flxa #wpbody-content input[type=password]:hover, body.flxa #wpbody-content input[type=number]:hover,
 body.flxa #wpbody-content input[type=tel]:hover, body.flxa #wpbody-content input[type=date]:hover, body.flxa #wpbody-content input[type=datetime-local]:hover,
 body.flxa #wpbody-content input[type=time]:hover, body.flxa #wpbody-content input[type=month]:hover, body.flxa #wpbody-content input:not([type]):hover, body.flxa #wpbody-content select:hover, body.flxa #wpbody-content textarea:hover { border-color: color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-border-strong)); }
-body.flxa #wpbody-content input:focus, body.flxa #wpbody-content select:focus, body.flxa #wpbody-content textarea:focus { border-color: var(--flxa-accent) !important; }
+body.flxa #wpbody-content :is(input, select, textarea):focus:where(:not(.flx-reui :is(.cn-input, .cn-native-select, .cn-textarea, [type=checkbox], [type=radio]))) { border-color: var(--flxa-accent) !important; }
 
 /* Flux onay kutusu, radyo ve anahtar (flx-brand 1.7.0 ile aynı görünüm): A = yuvarlak köşeli dolgu; role="switch" = anahtar. */
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]) { -webkit-appearance: none; appearance: none; position: relative; display: inline-grid; place-content: center; flex: none; width: 20px; height: 20px; min-width: 20px; min-height: 0; margin: 0 6px 0 0; padding: 0; vertical-align: middle; border: 1.5px solid var(--flxa-border-strong); border-radius: 6px; background: var(--flxa-surface); box-shadow: none; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; }
@@ -865,16 +876,6 @@ body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=r
 	html body.flxa-appmode #adminmenuwrap { z-index: 100090 !important; }
 }
 
-/* Hızlı ve yumuşak sayfa geçişi (destekleyen tarayıcılarda) */
-@view-transition { navigation: auto; }
-body.flxa #adminmenuwrap { view-transition-name: flxa-side; }
-body.flxa #wpadminbar { view-transition-name: flxa-bar; }
-body.flxa.flxa-has-bottom #flxa-bottom { view-transition-name: flxa-bottom; }
-::view-transition-old(flxa-bottom), ::view-transition-new(flxa-bottom) { animation: none; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .12s; }
-::view-transition-old(flxa-side), ::view-transition-new(flxa-side), ::view-transition-old(flxa-bar), ::view-transition-new(flxa-bar) { animation: none; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-
 /* Her menüde simge: FluxWP paketlerine ortak renkli logo, simgesizlere tahmini çizgi simge veya baş harf */
 body.flxa #adminmenu li.flxa-logo div.wp-menu-image::before { content: none !important; }
 body.flxa #adminmenu li.flxa-logo div.wp-menu-image img { display: none; }
@@ -893,37 +894,15 @@ body.flxa #adminmenu li.flxa-side-foot { position: sticky; bottom: 0; z-index: 3
 #flxa-tip { position: fixed; z-index: 100090; left: 0; top: 0; padding: 5px 10px; border-radius: 8px; background: var(--flxa-text); color: var(--flxa-bg); font: 600 12px/1.4 var(--flxa-font); white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-4px); transition: opacity .12s, transform .12s; box-shadow: var(--flxa-shadow-lg); }
 #flxa-tip.is-on { opacity: 1; transform: none; }
 #flxa-tip::before { content: ""; position: absolute; left: -4px; top: 50%; margin-top: -4px; border: 4px solid transparent; border-left: 0; border-right-color: var(--flxa-text); }
-/* Menü daralma / genişleme: tek hareket (admin.js "Menü daralma / genişleme"). Panel View Transition ile eski
-   genişlikten yenisine kayar, sayfa içeriği aynı süre ve eğriyle onu izler; eski menü görüntüsü soldan sabit kalıp
-   kırpılarak solar, yeni menü belirir (ikonlar yerinde kalır, yazılar kırpılarak kaybolur, yeniden dizilim zıplaması yok). */
-@media screen and (min-width: 783px) {
-	html { --flxa-side-dur-n: 240; --flxa-side-dur: .24s; --flxa-side-ease: cubic-bezier(.4, 0, .2, 1); }
-	html.flxa-side-vt body.flxa #adminmenuwrap { view-transition-name: flxa-side; }
-	html.flxa-side-vt body.flxa #wpcontent, html.flxa-side-vt body.flxa #wpfooter,
-	html.flxa-side-anim body.flxa #wpcontent, html.flxa-side-anim body.flxa #wpfooter { transition: margin-left var(--flxa-side-dur) var(--flxa-side-ease); }
-	html.flxa-side-vt body.flxa-appmode #flxc-app, html.flxa-side-vt body.flxa-appmode #flxg-app,
-	html.flxa-side-anim body.flxa-appmode #flxc-app, html.flxa-side-anim body.flxa-appmode #flxg-app { transition: left var(--flxa-side-dur) var(--flxa-side-ease); }
-	/* View Transitions yokken yalnız genişlik yumuşar. */
-	html.flxa-side-anim body.flxa #adminmenuwrap { transition: width var(--flxa-side-dur) var(--flxa-side-ease); }
-	html.flxa-side-anim body.flxa #adminmenuwrap { overflow-x: hidden; }
+/* Daraltma yalnız kullanıcı düğmeye bastığında genişliği değiştirir.
+   WordPress sayfa değiştirirken yan menünün görüntüsünü soldurmaz. */
+@media screen and (min-width: 783px) and (prefers-reduced-motion: no-preference) {
+	html.flxa-side-anim { --flxa-side-motion: .22s cubic-bezier(.4, 0, .2, 1); }
+	html.flxa-side-anim body.flxa #wpcontent,
+	html.flxa-side-anim body.flxa #wpfooter { transition: margin-left var(--flxa-side-motion), margin-right var(--flxa-side-motion); }
+	html.flxa-side-anim body.flxa-appmode :is(#flxc-app, #flxg-app) { transition: left var(--flxa-side-motion); }
+	html.flxa-side-anim body.flxa #adminmenuwrap { transition: width var(--flxa-side-motion); overflow-x: hidden; }
 	html.flxa-side-anim body.flxa #adminmenu { white-space: nowrap; }
-}
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(root) { display: none; }
-::view-transition-group(flxa-side) { animation-duration: var(--flxa-side-dur, .24s); animation-timing-function: var(--flxa-side-ease, ease); overflow: hidden; background: var(--flxa-side, transparent); }
-::view-transition-image-pair(flxa-side) { overflow: hidden; }
-::view-transition-old(flxa-side), ::view-transition-new(flxa-side) {
-	width: auto; height: auto; inset-block-start: 0; inset-inline-start: 0; object-fit: none; object-position: left top; mix-blend-mode: normal;
-	animation-timing-function: linear; animation-fill-mode: both;
-}
-/* Eski menü ilk yarıda solar, yeni menü ikinci yarıda belirir: iki dizilim aynı anda görünüp üst üste binmez. */
-::view-transition-old(flxa-side) { animation-name: flxa-side-out; animation-duration: calc(var(--flxa-side-dur-n, 240) * .45ms); }
-::view-transition-new(flxa-side) { animation-name: flxa-side-in; animation-duration: calc(var(--flxa-side-dur-n, 240) * .5ms); animation-delay: calc(var(--flxa-side-dur-n, 240) * .3ms); }
-@keyframes flxa-side-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes flxa-side-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-	html.flxa-side-anim body.flxa *, html.flxa-side-vt body.flxa * { transition: none !important; }
-	::view-transition-group(flxa-side), ::view-transition-old(flxa-side), ::view-transition-new(flxa-side) { animation-duration: 0s; animation-delay: 0s; }
 }
 /* Üst bar: sığmayanlar "…" altında */
 body.flxa #wpadminbar #wp-admin-bar-flxa-more > .ab-item { display: flex !important; align-items: center; justify-content: center; min-width: 36px; padding: 0 8px !important; cursor: pointer; }
@@ -1060,6 +1039,10 @@ html body .flxa-pal .flxa-pal-in input[type=search], html body .flxa-pal .flxa-p
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu > li > .ab-item[data-flxa-l]::after { content: attr(data-flxa-l); margin-left: 4px; padding: 0; color: var(--flxa-text); }
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu > li.menupop > .ab-sub-wrapper { position: static; box-shadow: none; border: 0; margin: 0 0 0 28px !important; }
 }
+@media screen and (max-width: 350px) {
+	/* Keep both groups on one row without reducing mobile tap targets below 44px. */
+	html body.flxa #wpadminbar #wp-admin-bar-root-default > li > .ab-item { box-sizing: border-box; width: 44px !important; min-width: 44px !important; padding: 0 !important; }
+}
 @media screen and (max-width: 782px) {
 	html body.flxa #wpadminbar #wp-admin-bar-top-secondary .flxa-ab-btn > .ab-item { min-width: 44px; width: 44px; padding: 0 !important; }
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu > li { float: none !important; width: auto !important; }
@@ -1159,6 +1142,9 @@ body.flxa .flxa-tscroll { max-width: 100%; overflow-x: auto; -webkit-overflow-sc
 body.flxa .flxa-tscroll > table { margin-top: 0; margin-bottom: 0; }
 @media screen and (max-width: 782px) {
 	html.flxa-html, body.flxa:not(.flxa-appmode) { overflow-x: clip; }
+	/* Let the viewport inherit Radix's body scroll lock. Clipping html here
+	   would cut a long WP page to the height of body and reset its scroll. */
+	html.flxa-html:has(> body.flxa[data-scroll-locked] .flux-root .flx-reui) { overflow-x: visible; }
 	body.flxa:not(.flxa-appmode) #wpbody-content { max-width: 100vw; }
 }
 
@@ -1358,6 +1344,8 @@ html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).wp-has-current-submenu > 
 html body.flxa #adminmenu .wp-submenu li.current > a, html body.flxa #adminmenu .wp-submenu li.current > a:hover {
 	display: flex; align-items: center; gap: 6px; background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600;
 }
+html body.flxa #adminmenu .wp-submenu li.current > a { box-shadow: inset 3px 0 0 currentColor !important; }
+html body.flxa #adminmenu .wp-submenu a:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -2px; }
 html body.flxa #adminmenu .wp-submenu li.current > a::after {
 	content: ""; margin-left: auto; flex: none; width: 14px; height: 14px; background-color: currentColor;
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
@@ -1401,7 +1389,10 @@ html body.flxa #adminmenu .flxa-user .flxa-logout-btn { display: inline-flex !im
 }
 
 /* Açık sayfanın alt menüsü elle kapatılabilir */
-@media screen and (min-width: 961px), screen and (max-width: 782px) {
+@media screen and (max-width: 782px) {
+	html body.flxa #adminmenu li.wp-has-current-submenu.flxa-sub-shut > .wp-submenu { display: none !important; }
+}
+@media screen and (min-width: 961px) {
 	html body.flxa:not(.folded) #adminmenu li.wp-has-current-submenu.flxa-sub-shut > .wp-submenu { display: none !important; }
 }
 @media screen and (min-width: 783px) and (max-width: 960px) {
@@ -1847,7 +1838,7 @@ body.flxa #collapse-button .collapse-button-icon svg { width: 20px; height: 20px
    sabitlenen kutucuklar da aynı boyut. Çizgi simgeler logolar gibi dolu degrade kutucuk + beyaz simge. */
 html body.flxa #adminmenu li.menu-top div.wp-menu-image,
 html body.flxa #adminmenu > li.flxa-pin div.wp-menu-image { width: 28px; height: 28px; border-radius: 8px; --flxa-logo-s: 28px; box-sizing: border-box; }
-html body.flxa #adminmenu li.menu-top.flxa-logo div.wp-menu-image { background-color: transparent; box-shadow: none; }
+html body.flxa #adminmenu li.menu-top.flxa-logo div.wp-menu-image { opacity: 1 !important; background-color: transparent; box-shadow: none; }
 html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image {
 	background: linear-gradient(150deg, color-mix(in srgb, var(--flxa-t) 72%, #fff), var(--flxa-t)) !important; color: #fff;
 }
@@ -1857,3 +1848,50 @@ html body.flxa #adminmenu li.menu-top div.wp-menu-image.flxa-svgmask::before { -
 html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image.svg-icon > svg { width: 16px; height: 16px; color: #fff; }
 html body.flxa #adminmenu li.menu-top.flxa-letter div.wp-menu-image::before { width: 16px; height: 16px; line-height: 16px !important; border-radius: 0; background: none; color: #fff !important; font-size: 13px !important; }
 html body.flxa #adminmenu li.menu-top:not(.flxa-logo) div.wp-menu-image img { display: none; }
+
+/* ReUI controls the sidebar. The desktop scroll container stays in WordPress. */
+#flxa-reui-sidebar,
+#flxa-reui-sidebar [data-slot^="sidebar"],
+#flxa-sidebar-portal.flux-root { display: contents; }
+body.flxa .flxa-fold-btn[aria-expanded="false"] { transform: scaleX(-1); }
+#flxa-sidebar-portal [data-slot="sheet-overlay"] {
+	position: fixed; inset: 0; z-index: 100110;
+	background: var(--flxa-scrim); backdrop-filter: blur(2px); touch-action: none;
+}
+#flxa-sidebar-portal .flxa-sidebar-sheet[data-side="left"] {
+	--sidebar-width: min(320px, 86vw);
+	position: fixed; z-index: 100111; inset: 0 auto 0 0;
+	width: var(--sidebar-width); max-width: none; height: 100%;
+	padding: 0; margin: 0; border: 0; border-radius: 0 22px 22px 0;
+	color: var(--flxa-text); background: var(--flxa-side); box-shadow: var(--flxa-shadow-lg);
+	font: inherit; outline: 0; overflow: visible;
+}
+#flxa-sidebar-portal .flxa-sidebar-sheet [role="navigation"],
+#flxa-sidebar-portal [data-slot="sidebar-inner"] { height: 100%; }
+body.flxa #flxa-sidebar-portal #adminmenuwrap {
+	position: relative !important; inset: auto; width: 100%; height: 100%;
+	visibility: visible; transition: none; transform: none; box-shadow: none;
+	padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+#flxa-sidebar-portal #adminmenu .flxa-search { padding: 0 10px; border: 1px solid var(--flxa-card-b); }
+#flxa-sidebar-portal .flxa-sidebar-close {
+	display: grid; place-items: center; width: 40px; height: 40px; grid-column: 2; grid-row: 1;
+	border-radius: 10px; padding: 0; border: 1px solid var(--flxa-card-b);
+	color: var(--flxa-muted); background: var(--flxa-card); cursor: pointer;
+}
+#flxa-sidebar-portal .flxa-sidebar-close:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+#flxa-sidebar-portal .flxa-sidebar-close:focus-visible { outline: 2px solid var(--flxa-accent); outline-offset: 2px; }
+#flxa-sidebar-portal .flxa-resizer,
+body.flxa:has(#flxa-sidebar-portal .flxa-sidebar-sheet) #flxa-scrim { display: none; }
+
+@keyframes flxa-reui-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes flxa-reui-out { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes flxa-reui-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flxa-reui-fade-out { from { opacity: 1; } to { opacity: 0; } }
+#flxa-sidebar-portal .flxa-sidebar-sheet[data-state="open"] { animation: flxa-reui-in .28s cubic-bezier(.22, .85, .28, 1); }
+#flxa-sidebar-portal .flxa-sidebar-sheet[data-state="closed"] { animation: flxa-reui-out .18s ease-in forwards; }
+#flxa-sidebar-portal [data-slot="sheet-overlay"][data-state="open"] { animation: flxa-reui-fade-in .2s ease-out; }
+#flxa-sidebar-portal [data-slot="sheet-overlay"][data-state="closed"] { animation: flxa-reui-fade-out .18s ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+	#flxa-sidebar-portal [data-state] { animation: none !important; }
+}
