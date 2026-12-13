@@ -2,6 +2,7 @@
 
 ## 1.22.2
 
+- Sol menüde açık alt sayfalar ReUI Nova çizgisiyle gruplanır. Etkin sayfa masaüstünde ve mobilde tek bir vurguyla görünür.
 - Panel geçişleri sırasında geçersiz WordPress doğrulama kodu yenilenir. Reddedilen toplu sorgular tek tek tekrar gönderilmez.
 
 ## 1.22.1

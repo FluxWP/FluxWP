@@ -18,7 +18,7 @@
 .flxk-app.flx-reui .flxk-name{justify-content:flex-start;white-space:normal;line-height:1.35;text-align:start;overflow-wrap:anywhere;padding:0}
 .flxk-app.flx-reui .flxk-linkbtn{font-size:12px;padding:4px 6px}
 .flxk-app.flx-reui .flxk-catalog .flxk-c-pkg{width:48%;white-space:normal;overflow-wrap:anywhere}
-.flxk-app.flx-reui .flxk-catalog .flxk-c-check{background:transparent;width:44px;padding-inline:14px 8px}
+.flxk-app.flx-reui .flxk-catalog .flxk-c-check{width:44px;padding-inline:14px 8px}
 .flxk-app.flx-reui .flxk-catalog .flxk-actions{white-space:nowrap}
 .flxk-app.flx-reui .flxk-catalog .flxk-c-ver{white-space:nowrap}
 .flxk-app.flx-reui .flxk-catalog td{padding-block:12px}
@@ -32,7 +32,6 @@
 .flxk-table{width:100%;border-collapse:collapse}
 .flxk-table th,.flxk-table td{padding:10px 14px;border-bottom:1px solid var(--flxk-bd);text-align:left;vertical-align:middle;font-weight:400}
 .flxk-table thead th,.flxk-table thead td{font-weight:600;background:color-mix(in srgb,var(--flux-text) 3%,transparent)}
-.flxk-table .flxk-c-check{width:36px;padding-right:0}
 .flxk-table .flxk-c-auto{width:110px;white-space:nowrap}
 .flxk-row.is-update{box-shadow:inset 3px 0 0 var(--flux-warning)}
 .flxk-row.is-sel{background:color-mix(in srgb,var(--flxk-ac) 9%,transparent)}

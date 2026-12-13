@@ -1338,19 +1338,42 @@ html body.flxa #adminmenu li.flxa-gh.is-closed:hover { background: var(--flxa-ho
 	body.flxa.folded #adminmenu li.menu-top.opensub > a.menu-top, body.flxa.folded #adminmenu li.menu-top:hover > a.menu-top { background: var(--flxa-hover); box-shadow: none; }
 	body.flxa.folded #adminmenu li.flxa-gh.is-closed:hover .flxa-gmore, body.flxa.folded #adminmenu li.flxa-gh.is-open .flxa-gmore { background: var(--flxa-hover); box-shadow: none; }
 }
-/* Seçili öğe: zemin + › işareti */
+/* ReUI Nova SidebarMenuSub / SidebarMenuSubButton on WordPress menu markup.
+   Keep the accordion and the mobile Sheet on the same active-row treatment. */
 html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).current > a.menu-top,
-html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).wp-has-current-submenu > a.menu-top { background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600; }
-html body.flxa #adminmenu .wp-submenu li.current > a, html body.flxa #adminmenu .wp-submenu li.current > a:hover {
-	display: flex; align-items: center; gap: 6px; background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600;
+html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).wp-has-current-submenu > a.menu-top {
+	background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600;
 }
-html body.flxa #adminmenu .wp-submenu li.current > a { box-shadow: inset 3px 0 0 currentColor !important; }
+html body.flxa #adminmenu > li.wp-has-current-submenu:not(.flxa-pin, .flxa-sub-shut):has(.wp-submenu li.current) > a.menu-top:not(:hover, :focus) {
+	background: transparent; color: var(--flxa-text);
+}
+html body.flxa #adminmenu .wp-submenu li > a {
+	display: flex; align-items: center; gap: 8px; min-width: 0; border-radius: 6px;
+}
+html body.flxa #adminmenu .wp-submenu li.current > a,
+html body.flxa #adminmenu .wp-submenu li > a[aria-current="page"],
+#flxa-gfly a.flxa-gfly-item[aria-current="page"] {
+	background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600;
+}
 html body.flxa #adminmenu .wp-submenu a:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -2px; }
-html body.flxa #adminmenu .wp-submenu li.current > a::after {
-	content: ""; margin-left: auto; flex: none; width: 14px; height: 14px; background-color: currentColor;
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+/* Inline submenus only. A folded menu uses a separate flyout. */
+@media screen and (min-width: 961px) {
+	body.flxa:not(.folded) #adminmenu { --flxa-sub-inline: 1; }
 }
+@media screen and (min-width: 783px) and (max-width: 960px) {
+	body.flxa:not(.folded):not(.auto-fold) #adminmenu { --flxa-sub-inline: 1; }
+}
+@media screen and (max-width: 782px) {
+	body.flxa #adminmenu { --flxa-sub-inline: 1; }
+}
+html body.flxa #adminmenu .wp-submenu > li:not(.wp-submenu-head) {
+	position: relative;
+}
+html body.flxa #adminmenu .wp-submenu > li:not(.wp-submenu-head)::before {
+	content: ""; position: absolute; inset: -2px auto -2px -12px;
+	width: calc(var(--flxa-sub-inline, 0) * 1px); background: var(--flxa-card-b); pointer-events: none;
+}
+html body.flxa #adminmenu .wp-submenu > li:not(.wp-submenu-head) > a { margin-block: 3px; }
 /* Grup başlıkları kalın değil */
 html body.flxa #adminmenu li.flxa-group .separator::after { font-weight: 500; }
 html body.flxa #adminmenu li.flxa-gh.is-closed .separator::after { font-weight: 500; }
