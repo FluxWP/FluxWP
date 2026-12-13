@@ -531,7 +531,7 @@ export function ContactCard({ id, go }: { id: string; go: (to: string) => void }
                       <Ic n="edit" /> {t('Edit')}
                     </Button>
                   </SheetTrigger>
-                  <SheetContent side="right" className="flxcrm-edit">
+                  <SheetContent side="right" panelSize="lg" className="flxcrm-edit">
                     <SheetHeader>
                       <SheetTitle>{t('Edit')}</SheetTitle>
                       <SheetDescription>{c.name}</SheetDescription>

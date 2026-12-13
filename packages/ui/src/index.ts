@@ -21,3 +21,6 @@ export { confirmDialog } from './confirm';
 // Chart: ayrı giriş '@fluxwp/ui/chart' (Chart.js yalnız grafik kullanan ekranın parçasına düşsün, ortak girişe değil).
 export { SystemChecks, type SystemCheckRow, type SystemCheckStatus, type SystemChecksProps } from './SystemChecks';
 export { SectionTabs, SectionStyleContext, type Section, type SectionStyle, type SectionNavigation } from './SectionTabs';
+export * from './table-rules';
+export * from './TableFilters';
+export { tableText } from './table-text';

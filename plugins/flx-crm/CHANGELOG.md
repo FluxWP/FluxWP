@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.16.0
+
+- Kişiler tablosunda gruplu sütun seçimi ve görünüm ayarları. Kişi düzenleme paneli genişletildi. Sunucuda arama ve segment filtreleri korunur.
+
 ## 0.15.1
 
 - CRM açılışında geçersiz WordPress doğrulama kodu yenilenir ve sayfa yeniden yüklenmeden veri alınır.

@@ -16,3 +16,4 @@ export * from './dialog';
 export * from './select';
 export * from './select-field';
 export * from './dropdown-menu';
+export * from './popover';

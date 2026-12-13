@@ -1,3 +1,4 @@
+import { tableText } from './table-text';
 /**
  * Ortak liste filtre çubuğu + sayfalama: klasik Flux Admin liste API'siyle (flx-admin includes/list.php + list.js)
  * aynı işaretleme ve sınıflar (.flxa-list, .flxa-pages); CSS tek kaynak flx-admin/assets/css/list.css.
@@ -164,12 +165,13 @@ export interface ListPagesProps {
 }
 
 export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_PER_PAGE, locale = lang() }: ListPagesProps) {
-  const s = str(locale);
+  const s = { ...tableText(locale), range: /^en/.test(locale) ? STR.en.range : STR.tr.range };
+  const pagesLabel = s.pagination;
   if (total < 1) return null;
   per = Math.max(1, per);
   const pages = Math.ceil(total / per);
   const cur = Math.min(Math.max(1, page), pages);
-  const nf = new Intl.NumberFormat(locale);
+  const nf = new Intl.NumberFormat(locale.replace('_', '-'));
   const from = (cur - 1) * per + 1;
   const to = Math.min(total, cur * per);
   const opts = options.includes(per) ? options : [...options, per].sort((a, b) => a - b);
@@ -178,7 +180,7 @@ export function ListPages({ total, per, page, onPage, onPer, id, options = LIST_
     onPage(n);
   };
   return (
-    <nav className="flxa-pages" aria-label={s.pages}>
+    <nav className="flxa-pages" aria-label={pagesLabel}>
       <span className="flxa-pages__info">{s.range.replace('%1$s', nf.format(from)).replace('%2$s', nf.format(to)).replace('%3$s', nf.format(total))}</span>
       {pages > 1 ? (
         <span className="flxa-pages__links">
