@@ -87,9 +87,9 @@ export async function refreshTokens(siteUrl: string, refreshToken: string): Prom
   return exchange(siteUrl, { grant_type: 'refresh_token', refresh_token: refreshToken, client_id: oauthClientId() });
 }
 
-export async function revokeToken(siteUrl: string, token: string): Promise<void> {
+export async function revokeToken(siteUrl: string, token: string, signal?: AbortSignal): Promise<void> {
   try {
-    await anon(siteUrl)('flxapp/v1/oauth/revoke', { method: 'POST', anonymous: true, form: { token, client_id: oauthClientId() } });
+    await anon(siteUrl)('flxapp/v1/oauth/revoke', { method: 'POST', anonymous: true, signal, form: { token, client_id: oauthClientId() } });
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
   }

@@ -36,7 +36,13 @@ export function accountStore(accountId: string): PersistStore {
   let s = stores.get(accountId);
   if (!s) {
     const m = accountMmkv(accountId);
-    s = { getItem: (k) => m.getString(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => void m.remove(k) };
+    // TanStack may flush a throttled write after removal, even after a new login with the same id.
+    const current = () => stores.get(accountId) === s;
+    s = {
+      getItem: (k) => current() ? m.getString(k) ?? null : null,
+      setItem: (k, v) => { if (current()) m.set(k, v); },
+      removeItem: (k) => { if (current()) m.remove(k); },
+    };
     stores.set(accountId, s);
   }
   return s;
@@ -44,6 +50,7 @@ export function accountStore(accountId: string): PersistStore {
 
 export function deleteAccountStore(accountId: string): void {
   stores.delete(accountId);
+  accountMmkv(accountId).clearAll();
   mmkvs.delete(accountId);
   deleteMMKV(accountStoreId(accountId));
 }

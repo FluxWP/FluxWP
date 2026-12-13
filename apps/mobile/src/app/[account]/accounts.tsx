@@ -7,26 +7,16 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { useStore } from 'zustand';
-import { accountsStore, dropClient, loadTokens, revokeToken, type Account } from '@fluxwp/core';
-import { dropAccountCache, queryClientFor, signOutRemote } from '@fluxwp/runtime';
+import { accountsStore, type Account } from '@fluxwp/core';
+import { queryClientFor } from '@fluxwp/runtime';
 import { gate } from '@/brand';
+import { removeAccount } from '@/platform/remove-account';
 import { accountCacheSize, clearAccountCacheStore, deleteAccountStore } from '@/platform/storage';
 import { switchTo } from '@/shell/AccountSwitcher';
 import { overlays } from '@/ui/overlays';
 import { SimpleHeader } from '@/shell/SimpleHeader';
 import { Icon } from '@/ui/Icon';
 import { Avatar, Button, Card, Text } from '@/ui/primitives';
-
-async function removeAccount(a: Account) {
-  const deviceDeleted = await signOutRemote(a);
-  // Signing out the web view may have rotated an expiring token.
-  const tokens = await loadTokens(a.id);
-  if (!deviceDeleted && tokens?.refresh && (a.authKind === 'oauth' || a.authKind === 'otp')) await revokeToken(a.siteUrl, tokens.refresh);
-  await accountsStore.getState().remove(a.id);
-  dropClient(a.id);
-  dropAccountCache(a.id);
-  deleteAccountStore(a.id);
-}
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -52,11 +42,11 @@ export default function Accounts() {
     if (removing || !(await overlays.confirm({ title: t('mobile.switcher.removeConfirm', { site: a.siteName }), ok: t('mobile.switcher.remove'), tone: 'danger' }))) return;
     setRemoving(a.id);
     try {
-      await removeAccount(a);
-      if (!accountsStore.getState().accounts.length) router.replace('/add-site');
-      else if (a.id === activeId) router.replace('/');
+      // AccountLayout redirects when the active account disappears, including the last one.
+      await removeAccount(a, deleteAccountStore);
     } catch {
-      overlays.toast(t('errors.unknown'));
+      const stillListed = accountsStore.getState().accounts.some((item) => item.id === a.id);
+      overlays.toast(t(stillListed ? 'mobile.switcher.removeFailed' : 'mobile.switcher.cleanupFailed'));
     } finally {
       setRemoving(null);
     }
