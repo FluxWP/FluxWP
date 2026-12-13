@@ -1,6 +1,6 @@
 // Sohbet alt alanı (klasik .flxc-foot): "/" hazır cevap ve emoji açılırı, hazır cevap baloncukları, alıntı çubuğu,
 // ek çubuğu, yazma kutusu (dahili not etiketi, otomatik büyür, Enter gönderir), ses kaydı, sohbet başına taslak.
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { FlxcMessage, FlxcReply } from '@fluxwp/core';
 import { Badge, Button, Textarea } from '@fluxwp/ui/reui';
 import type { WaEngine } from './engine';
@@ -34,6 +34,16 @@ interface Att {
   url: string;
 }
 const attKind = (f: File): Att['kind'] => (f.type.startsWith('image/') && f.type !== 'image/svg+xml' ? 'image' : f.type.startsWith('video/') ? 'video' : 'document');
+
+function resizeMessageInput(el: HTMLTextAreaElement) {
+  // Measure without a scrollbar so long lines wrap at the available width.
+  el.style.overflowY = 'hidden';
+  el.style.height = 'auto';
+  if (!el.value) return;
+  const height = el.scrollHeight;
+  el.style.height = Math.min(height, 160) + 'px';
+  if (height > 160) el.style.overflowY = 'auto';
+}
 
 export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies, ai, chips, repliesUrl, onSent, inject, fromBar }: ComposerProps) {
   const { L, lang } = useL();
@@ -79,12 +89,22 @@ export function Composer({ engine, chatId, chatTitle, quote, clearQuote, replies
   useEffect(() => {
     if (!mobile()) ta.current?.focus();
   }, [chatId, quote]);
-  useEffect(() => {
-    const el = ta.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+  useLayoutEffect(() => {
+    if (ta.current) resizeMessageInput(ta.current);
   }, [text]);
+
+  useLayoutEffect(() => {
+    const el = ta.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let width = el.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (width === el.offsetWidth) return;
+      width = el.offsetWidth;
+      resizeMessageInput(el);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // "/" ile hazır cevap
   const slash = /^\/([^\s]*)$/.exec(text)?.[1];

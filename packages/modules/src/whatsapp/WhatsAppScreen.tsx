@@ -871,16 +871,27 @@ function Conversation({
         {L('Bu sohbetteki mesajlar yalnız yetkili temsilcilere görünür. Dahili notları müşteri görmez.')}
       </div>,
     );
+  // Each sticky heading stops at its day's last bubble, including after loading older messages.
+  const days: { ts: number; bubbles: React.ReactNode[] }[] = [];
   list.forEach((m, i) => {
     const p = list[i - 1];
-    if (!p || !sameDayTs(p.ts, m.ts))
-      rows.push(
-        <div key={'d' + m.id} className="flxc-day">
-          <span>{dayLabelL(m.ts, L, lang)}</span>
-        </div>,
-      );
-    rows.push(<Bubble key={m.id} m={m} a={actions} first={!sameGroup(p, m)} open={delOpen.has(m.id)} flash={flash === m.id} />);
+    let day = days[days.length - 1];
+    if (!day || !sameDayTs(day.ts, m.ts)) {
+      day = { ts: m.ts, bubbles: [] };
+      days.push(day);
+    }
+    day.bubbles.push(<Bubble key={m.id} m={m} a={actions} first={!sameGroup(p, m)} open={delOpen.has(m.id)} flash={flash === m.id} />);
   });
+  for (const day of days) {
+    rows.push(
+      <div key={new Date(day.ts).toDateString()} className="flxc-day-group">
+        <div className="flxc-day">
+          <span>{dayLabelL(day.ts, L, lang)}</span>
+        </div>
+        {day.bubbles}
+      </div>,
+    );
+  }
 
   // Dar alanda (üstteki yönetim barıyla çakışmasın) asistan/ata/kapat düğmeleri ⋮ menüsüne taşınır.
   const moreMenu = (anchor: HTMLElement) => {
@@ -944,10 +955,14 @@ function Conversation({
       <div className="flxc-msgs-wrap">
         <div className="flxc-msgs" tabIndex={-1} ref={scroller} onScroll={onScroll}>
           <div className="flxc-msgs-in" ref={inner}>
-            {box?.loading && !list.length && <div className="flxc-sys"><span className="flxc-spin flxc-spin-sm" /></div>}
             {rows}
           </div>
         </div>
+        {box?.loading && !list.length && (
+          <div className="flxc-chat-loading" role="status" aria-label={L('Mesajlar yükleniyor')}>
+            <span className="flxc-spin" aria-hidden="true" />
+          </div>
+        )}
         <Button variant="secondary" size="icon"
           type="button"
           className="flxc-down"

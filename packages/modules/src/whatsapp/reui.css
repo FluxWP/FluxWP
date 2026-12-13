@@ -8,8 +8,6 @@
   --flxc-stroke: color-mix(in srgb, var(--flxc-muted) 26%, var(--flxc-panel));
   --flxc-selected: color-mix(in srgb, var(--flxc-accent) 11%, var(--flxc-panel));
   --flxc-pop: 0 12px 36px rgb(9 28 39 / 14%), 0 2px 7px rgb(9 28 39 / 8%);
-  --flxc-wall: none;
-  --flxc-chat-bg: color-mix(in srgb, var(--flxc-head) 78%, var(--flxc-panel));
   --flxc-accent: #00866c;
   --flxc-badge: var(--flxc-accent-ink);
   --flxc-badge-ink: var(--flxc-panel);
@@ -66,7 +64,52 @@
 /* Keep the composer's measured scrollHeight in charge of textarea height. */
 #flxc-app.flx-reui .flxc-b { padding: 8px 11px; border-radius: 12px; }
 #flxc-app.flx-reui .flxc-input-wrap { border-radius: 12px; border: 1px solid var(--flxc-stroke); }
-#flxc-app.flx-reui textarea.flxc-input { field-sizing: fixed; min-height: 0; outline: 0; background: transparent; box-shadow: none; }
+#flxc-app.flx-reui textarea.flxc-input {
+  field-sizing: fixed;
+  box-sizing: border-box;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#flxc-app.flx-reui .flxc-qchip {
+  border: 1px solid color-mix(in srgb, var(--flxc-muted) 42%, var(--flxc-panel));
+  background: var(--flxc-panel);
+  box-shadow: none;
+}
+#flxc-app.flx-reui .flxc-qchip:is(:hover, :focus-visible) {
+  border-color: var(--flxc-accent);
+  background: var(--flxc-selected);
+}
+#flxc-app.flx-reui .flxc-day-group {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+}
+#flxc-app.flx-reui .flxc-chat-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#flxc-app.flx-reui .flxc-chat-loading .flxc-spin {
+  width: 24px;
+  height: 24px;
+  border-color: color-mix(in srgb, var(--flxc-accent) 20%, transparent);
+  border-top-color: var(--flxc-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #flxc-app.flx-reui .flxc-chat-loading .flxc-spin { animation: none; }
+}
 #flxc-app.flx-reui .flxc-qr-i { height: auto; align-items: stretch; text-align: start; }
 #flxc-app.flx-reui .flxc-qr-top [data-slot="badge"] { margin-inline-start: auto; max-width: 38%; overflow: hidden; }
 #flxc-app.flx-reui .flxc-note-tag { width: 100%; justify-content: flex-start; height: auto; background: transparent; border: 0; }
