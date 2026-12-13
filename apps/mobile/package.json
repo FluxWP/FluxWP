@@ -1,6 +1,6 @@
 {
   "name": "@fluxwp/mobile",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": true,
   "description": "FluxWP mobile app (iOS + Android, Expo). Multi-site WordPress admin on top of Flux App.",
   "main": "index.ts",
@@ -18,7 +18,7 @@
     "export": "expo export --platform all",
     "export:web": "expo export --platform web",
     "screenshots": "bun scripts/screenshots.ts",
-    "test": "bun test scripts/redirect.test.ts"
+    "test": "bun test scripts/*.test.ts"
   },
   "dependencies": {
     "@expo/ui": "~58.1.2",

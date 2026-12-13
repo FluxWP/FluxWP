@@ -76,6 +76,8 @@
     "add": "Add site or account",
     "manage": "Manage accounts",
     "remove": "Remove account",
+    "removeFailed": "Could not remove the account from this device. Unlock your device and try again.",
+    "cleanupFailed": "Account removed, but local cleanup was incomplete.",
     "removeConfirm": "Remove the {{site}} account from this device?",
     "current": "Current account",
     "relogin": "Sign in again",

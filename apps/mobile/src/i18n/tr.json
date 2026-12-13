@@ -76,6 +76,8 @@
     "add": "Site ya da hesap ekle",
     "manage": "Hesapları yönet",
     "remove": "Hesabı kaldır",
+    "removeFailed": "Hesap bu cihazdan kaldırılamadı. Cihazın kilidini açıp tekrar deneyin.",
+    "cleanupFailed": "Hesap kaldırıldı ancak cihazdaki kayıtlar tamamen temizlenemedi.",
     "removeConfirm": "{{site}} hesabı bu cihazdan kaldırılsın mı?",
     "current": "Açık hesap",
     "relogin": "Yeniden giriş yap",

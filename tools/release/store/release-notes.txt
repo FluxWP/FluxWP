@@ -1,1 +1,1 @@
-FluxWP 1.0.6 improves browser sign-in and session renewal on unstable connections. In Accounts, use Edit in the top right to manage storage or remove a site. Expired accounts show a direct sign-in action.
+FluxWP 1.0.7 fixes removing accounts with expired sessions. You can remove a site from this device even when the server is unavailable. Removing the last account returns you to sign-in.

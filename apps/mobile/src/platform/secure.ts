@@ -9,5 +9,13 @@ const opts = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
 export const secure: KeyValueStore = {
   get: (k) => SecureStore.getItemAsync(safeKey(k), opts),
   set: (k, v) => SecureStore.setItemAsync(safeKey(k), v, opts),
-  remove: (k) => SecureStore.deleteItemAsync(safeKey(k), opts),
+  remove: async (k) => {
+    const key = safeKey(k);
+    try {
+      await SecureStore.deleteItemAsync(key, opts);
+    } catch (error) {
+      // iOS deletes multiple Keychain aliases. A legacy alias can fail after the value is gone.
+      if ((await SecureStore.getItemAsync(key, opts)) !== null) throw error;
+    }
+  },
 };
