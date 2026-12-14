@@ -29,9 +29,7 @@ final class FLX_Asset_Image {
 		try {
 			$img = new Imagick( $path );
 			foreach ( $img as $frame ) {
-				if ( method_exists( $frame, 'autoOrient' ) ) {
-					$frame->autoOrient();
-				}
+				$frame->autoOrient();
 				$frame->stripImage();
 			}
 			return $img->getImagesBlob();

@@ -304,7 +304,7 @@ function flx_admin_screen_public_chunks( array $s ): array {
 		return $files;
 	}
 	return array_map(
-		static fn ( string $file ): string => basename( flx_public_assets( $s['assets_url'] . $file ) ),
+		static fn ( string $file ): string => basename( flx_gql_str( flx_public_assets( $s['assets_url'] . $file ) ) ),
 		$files
 	);
 }

@@ -1218,6 +1218,7 @@ public function check_nonce_permission_efb($request) {
 
 			$paymentType="null";
 			$paymentKey="null";
+			$img = array();
 			$refid = isset($_GET['Authority'])  ? sanitize_text_field(wp_unslash($_GET['Authority'])) : 'not';
 			$Status_pay = isset($_GET['Status'])  ? sanitize_text_field(wp_unslash($_GET['Status'])) : 'NOK';
 
