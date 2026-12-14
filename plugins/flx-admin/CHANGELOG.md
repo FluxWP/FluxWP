@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.3
+
+- Mobil uygulamada tarayıcı onayından sonra profil alınırken HTTP 500 hatasına yol açan döngü düzeltildi. Uygulama erişimi denetlenirken rol adları ve açıklamaları çevrilmez. Yönetim ekranlarındaki çeviriler ve yetkiler korunur.
+
 ## 1.23.2
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
