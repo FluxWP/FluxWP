@@ -1,6 +1,8 @@
 // FluxWP Panel connection form (server URL, site key, post-update check, automatic updates, usage data), in the
 // classic WordPress form-table layout. Settings shows it always; Packages shows it when the server cannot be
 // reached and no FluxWP package is listed.
+import { Check } from '@fluxwp/ui';
+import { Button, Card, Input } from '@fluxwp/ui/reui';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxSetupSettingsSave } from '@fluxwp/graphql/operations';
@@ -37,12 +39,10 @@ export function ConnectionForm({ s, onNotice }: { s: Settings; onNotice: (n: Not
     });
   };
   const check = (key: 'auto' | 'health' | 'usage', label: string) => (
-    <label>
-      <input type="checkbox" checked={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.checked })} /> {label}
-    </label>
+    <Check checked={form[key]} onChange={(on) => setForm({ ...form, [key]: on })}>{label}</Check>
   );
   return (
-    <div className="flx-raw flxk-classic">
+    <Card className="flxk-card flxk-connection">
       <h2>{t('Connection')}</h2>
       <form onSubmit={submit}>
         <table className="form-table" role="presentation">
@@ -59,7 +59,7 @@ export function ConnectionForm({ s, onNotice }: { s: Settings; onNotice: (n: Not
                   </>
                 ) : (
                   <>
-                    <input type="url" id="flxu-server" className="regular-text" value={form.server} placeholder={s.defaultServer} onChange={(e) => setForm({ ...form, server: e.target.value })} />
+                    <Input type="url" id="flxu-server" className="regular-text" value={form.server} placeholder={s.defaultServer} onChange={(e) => setForm({ ...form, server: e.target.value })} />
                     <p className="description">{t('Leave empty to use the default server. https only.')}</p>
                   </>
                 )}
@@ -77,7 +77,7 @@ export function ConnectionForm({ s, onNotice }: { s: Settings; onNotice: (n: Not
                   </>
                 ) : (
                   <>
-                    <input
+                    <Input
                       type="password"
                       id="flxu-key"
                       className="regular-text"
@@ -87,9 +87,9 @@ export function ConnectionForm({ s, onNotice }: { s: Settings; onNotice: (n: Not
                       onChange={(e) => setForm({ ...form, key: e.target.value })}
                     />
                     {s.hasKey && (
-                      <label style={{ marginLeft: 8 }}>
-                        <input type="checkbox" checked={form.clearKey} onChange={(e) => setForm({ ...form, clearKey: e.target.checked })} /> {t('Remove key')}
-                      </label>
+                      <Check checked={form.clearKey} onChange={(on) => setForm({ ...form, clearKey: on })}>
+                        {t('Remove key')}
+                      </Check>
                     )}
                     <p className="description">{t('Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with "Add site". Give each site its own key.')}</p>
                   </>
@@ -139,11 +139,11 @@ export function ConnectionForm({ s, onNotice }: { s: Settings; onNotice: (n: Not
           </tbody>
         </table>
         <p className="submit">
-          <button type="submit" className="button button-primary" disabled={save.isPending}>
+          <Button variant="default" type="submit" className="flxk-btn is-primary" disabled={save.isPending}>
             {t('Save and check')}
-          </button>
+          </Button>
         </p>
       </form>
-    </div>
+    </Card>
   );
 }

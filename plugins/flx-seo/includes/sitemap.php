@@ -50,6 +50,10 @@ add_filter(
 				}
 			}
 		}
+		// An empty shop page is a soft 404 for Google; it comes back to the sitemap with its first product.
+		if ( function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'shop' ) > 0 && ! flxseo_has_products() ) {
+			$exclude[] = wc_get_page_id( 'shop' );
+		}
 		$args['post__not_in'] = array_merge( $args['post__not_in'] ?? array(), $exclude );
 		$args['meta_query']   = array(
 			'relation' => 'OR',
@@ -151,3 +155,21 @@ add_filter(
  */
 add_filter( 'wp_sitemaps_stylesheet_url', '__return_false' );
 add_filter( 'wp_sitemaps_stylesheet_index_url', '__return_false' );
+
+/** At least one published product (cached per request). */
+function flxseo_has_products() {
+	static $has = null;
+	if ( null === $has ) {
+		$has = (bool) get_posts(
+			array(
+				'post_type'        => 'product',
+				'post_status'      => 'publish',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'no_found_rows'    => true,
+				'suppress_filters' => true,
+			)
+		);
+	}
+	return $has;
+}

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxStudioStats } from '@fluxwp/graphql/operations';
 import type { FlxStudioStatsQuery } from '@fluxwp/graphql/types';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { Btn, Ic, IconBtn, useT, type IconName } from './ui';
 import { ago, loadPref, money, savePref } from './lib';
 

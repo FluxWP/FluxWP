@@ -1130,7 +1130,9 @@ input FlxRolePersonSaveInput {
   org: Int
   """WhatsApp number; empty removes it."""
   phone: String
-  """FluxWP role key (ignored for administrators)."""
+  """
+  FluxWP role key (an administrator's role changes only when it differs).
+  """
   role: String
 }
 
@@ -1549,7 +1551,7 @@ extend type RootMutation {
     input: FlxUsersSetActiveInput!
   ): FlxUsersSetActivePayload
   """
-  Gives many users one role (Users screen). Administrators and yourself are skipped.
+  Gives many users one role (Users screen). Yourself and the last active administrator are skipped.
   """
   flxUsersSetRole(
     """Input for the flxUsersSetRole mutation"""

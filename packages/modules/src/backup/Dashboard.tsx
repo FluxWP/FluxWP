@@ -4,7 +4,7 @@ import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxBackupDashboard } from '@fluxwp/graphql/operations';
 import type { FlxBackupDashboardQuery } from '@fluxwp/graphql/types';
 import { Loading } from '@fluxwp/ui';
-import { Chart } from '@fluxwp/ui/chart';
+import { Chart } from '../deferred';
 import { Badge, bytes, useBackup } from './shared';
 
 type History = FlxBackupDashboardQuery['flxBackupHistory'];

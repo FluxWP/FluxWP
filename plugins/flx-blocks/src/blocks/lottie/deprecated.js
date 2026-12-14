@@ -18,7 +18,7 @@ export default [
 			},
 			fileUrl: {
 				type: 'string',
-				default: flxbk_params.flxBlocksUrl + 'includes/assets/lottie/default.json',
+				default: flxbk_params.blockAssets.lottieDemo,
 			},
 			localFile: {
 				type: 'array',
@@ -142,7 +142,7 @@ export default [
 				}
 
 				if (url === '' || url === rest_url + 'fxb-lottieanimation/v1/animations/') {
-					url = flxbk_params.flxBlocksUrl + 'includes/assets/lottie/default.json';
+					url = flxbk_params.blockAssets.lottieDemo;
 				}
 
 				return url;

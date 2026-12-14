@@ -58,7 +58,7 @@ function innerBlocks() {
 								linkDestination: 'none',
 								uniqueID: '356_966520-f4',
 								globalAlt: true,
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),
@@ -111,7 +111,7 @@ function innerBlocks() {
 								linkDestination: 'none',
 								uniqueID: '356_c78042-04',
 								globalAlt: true,
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),
@@ -172,7 +172,7 @@ function innerBlocks() {
 								linkDestination: 'none',
 								uniqueID: '356_fb70e2-00',
 								globalAlt: true,
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),
@@ -233,7 +233,7 @@ function innerBlocks() {
 								linkDestination: 'none',
 								uniqueID: '356_38c2f8-eb',
 								globalAlt: true,
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),
@@ -294,7 +294,7 @@ function innerBlocks() {
 								linkDestination: 'none',
 								uniqueID: '356_97546e-4e',
 								globalAlt: true,
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),
@@ -355,7 +355,7 @@ function innerBlocks() {
 								linkDestination: 'none',
 								uniqueID: '356_ed3c5b-d1',
 								globalAlt: true,
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),

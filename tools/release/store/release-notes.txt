@@ -1,1 +1,1 @@
-FluxWP mobile preview: connect your WordPress sites, switch accounts, manage content and media, and use FluxWP module screens. Includes an offline demo account for testing.
+FluxWP 1.0.7 fixes removing accounts with expired sessions. You can remove a site from this device even when the server is unavailable. Removing the last account returns you to sign-in.

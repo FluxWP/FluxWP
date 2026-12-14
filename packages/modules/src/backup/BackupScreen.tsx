@@ -2,6 +2,7 @@
 // goes through the Flux Backup GraphQL operations (plugins/flx-backup/graphql/operations).
 // Dashboard, backup list, detail with the size breakdown,
 // settings, back up now, restore, delete, lock, chunked upload and the running job's progress.
+import { guardNavigation } from '../leaveGuard';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -507,9 +508,7 @@ function Upload({ health, onDone, onError, t, lang }: { health: Health; onDone: 
   };
   useEffect(() => {
     if (!state) return;
-    const h = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
+    return guardNavigation();
   }, [state]);
   return (
     <>

@@ -16,37 +16,37 @@
     "text": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "link": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "target": {
       "type": "string",
       "default": "_self",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "noFollow": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "sponsored": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "download": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "buttonRole": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "style": {
       "type": "string",
@@ -501,7 +501,7 @@
     "label": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "inheritStyles": {
       "type": "string",
@@ -589,7 +589,7 @@
     "hideLink": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "noCustomDefaults": {
       "type": "boolean",
@@ -598,7 +598,7 @@
     "iconTitle": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "colorTransparent": {
       "type": "string",
@@ -1199,17 +1199,17 @@
     "tooltip": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "tooltipPlacement": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "isSubmit": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "iconReveal": {
       "type": "boolean",

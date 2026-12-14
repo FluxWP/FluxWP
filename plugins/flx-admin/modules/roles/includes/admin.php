@@ -85,7 +85,9 @@ add_action(
 				'needs'        => function_exists( 'flx_phone_enqueue' ) ? array( 'flxPhone' ) : array(),
 				'container_id' => 'flxr-users-app',
 				'wrap_class'   => 'flxr-wrap',
-				'preload'      => array( array( 'FlxUsersScreen', flxr_users_preload_vars() ) ),
+				'preload'      => static function ( array $query ) {
+					return array( array( 'FlxUsersScreen', flxr_users_preload_vars( $query ) ) );
+				},
 			)
 		);
 		// The Users screen takes the place of WordPress's "All Users" item (same position, same name).
@@ -119,15 +121,19 @@ function flxr_screen_options() {
 	);
 }
 
-/** First query of the Users screen: the same variables the screen starts with (search / role from the address). */
-function flxr_users_preload_vars(): array {
-	// phpcs:disable WordPress.Security.NonceVerification
-	$s    = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
-	$role = isset( $_GET['role'] ) ? sanitize_key( wp_unslash( $_GET['role'] ) ) : '';
-	// phpcs:enable
+/**
+ * The direct request has filters. Menu destinations start with an empty query.
+ *
+ * @param array<string,string> $query Sanitized screen arguments.
+ */
+function flxr_users_preload_vars( array $query = array() ): array {
+	$s      = trim( $query['s'] ?? '' );
+	$role   = sanitize_key( $query['role'] ?? '' );
+	$status = $query['status'] ?? '';
 	return array(
-		'search'  => '' !== trim( $s ) ? trim( $s ) : null,
+		'search'  => '' !== $s ? $s : null,
 		'role'    => '' !== $role ? $role : null,
+		'status'  => in_array( $status, array( 'active', 'inactive' ), true ) ? $status : null,
 		'org'     => null,
 		'orderby' => 'name',
 		'order'   => 'ASC',

@@ -336,9 +336,22 @@ final class FLXR_Roles_Service {
 		return $c['total_users'];
 	}
 
+	/** Another active administrator exists besides this user. */
+	private static function has_other_admin( int $except ): bool {
+		$ids = get_users(
+			array(
+				'role'    => 'administrator',
+				'exclude' => array( $except ),
+				'fields'  => 'ID',
+				'number'  => 1,
+			)
+		);
+		return ! empty( $ids );
+	}
+
 	/**
 	 * Gives a user one role (Users screen and bulk change). A FluxWP role goes through add_member (other roles such as
-	 * Call Center agent stay); any other WordPress role replaces every role. Administrators and yourself are left alone.
+	 * Call Center agent stay); any other WordPress role replaces every role. Yourself is left alone and the last active administrator keeps the role.
 	 *
 	 * @return true|WP_Error
 	 */
@@ -352,11 +365,20 @@ final class FLXR_Roles_Service {
 		if ( get_current_user_id() === (int) $u->ID ) {
 			return self::invalid( __( 'You can\'t change your own role.', 'flx-roles' ), 'role' );
 		}
-		if ( user_can( $u, 'manage_options' ) && 'administrator' !== $role ) {
-			return self::invalid( __( 'An administrator\'s role is changed on their profile.', 'flx-roles' ), 'role' );
-		}
 		if ( ! current_user_can( 'promote_user', $u->ID ) ) {
 			return self::invalid( __( 'You are not allowed to change this user\'s role.', 'flx-roles' ), 'role' );
+		}
+		// 1.20.12: an administrator's role can be changed here too, but never the last active administrator's.
+		if ( user_can( $u, 'manage_options' ) && 'administrator' !== $role ) {
+			if ( ! self::has_other_admin( (int) $u->ID ) ) {
+				return self::invalid( __( 'This is the last administrator; make someone else an administrator first.', 'flx-roles' ), 'role' );
+			}
+			$u->remove_role( 'administrator' );
+			if ( user_can( $u, 'manage_options' ) ) {
+				// Another role still grants administration (e.g. super admin); nothing was changed.
+				$u->add_role( 'administrator' );
+				return self::invalid( __( 'This user\'s administrator access comes from elsewhere and can\'t be removed here.', 'flx-roles' ), 'role' );
+			}
 		}
 		if ( in_array( $role, (array) $u->roles, true ) && ( in_array( $role, self::role_keys(), true ) || 1 === count( (array) $u->roles ) ) ) {
 			return true;
@@ -602,7 +624,7 @@ final class FLXR_Roles_Service {
 	/**
 	 * Adds or changes a person: name, e-mail, WhatsApp number, FluxWP role, organization and own bank
 	 * account. A new person becomes a WordPress user (no e-mail is sent; they can reset the password
-	 * later to sign in). Administrators keep their role. Nothing is written when any part is wrong.
+	 * later to sign in). An administrator's role changes only when a role is sent (never the last administrator's, never your own). Nothing is written when any part is wrong.
 	 *
 	 * @param array<string,mixed> $in id, firstName, lastName, email, phone, role, org, iban, ibanHolder.
 	 * @return FLXR_Member|WP_Error
@@ -641,7 +663,7 @@ final class FLXR_Roles_Service {
 		}
 		$self = $u instanceof WP_User && get_current_user_id() === (int) $u->ID;
 		// 1.9.0: any WordPress role the signed-in user may give (FluxWP roles and e.g. Subscriber, Customer).
-		if ( ! $admin && ! $self && ! isset( get_editable_roles()[ $role ] ) ) {
+		if ( ! $self && ( ! $admin || '' !== $role ) && ! isset( get_editable_roles()[ $role ] ) ) {
 			return self::invalid( __( 'Choose a role.', 'flx-roles' ), 'role' );
 		}
 		if ( ! $id && '' !== $login ) {
@@ -718,7 +740,7 @@ final class FLXR_Roles_Service {
 			if ( $r instanceof WP_Error ) {
 				return self::invalid( $r->get_error_message(), 'email' );
 			}
-			if ( ! $admin && ! $self ) {
+			if ( ! $self && ( ! $admin || '' !== $role ) ) {
 				$set = self::set_user_role( $u, $role );
 				if ( $set instanceof WP_Error ) {
 					return $set;

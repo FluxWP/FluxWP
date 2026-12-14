@@ -43,7 +43,20 @@
   "screenLoadError": {
     "title": "This screen could not be loaded",
     "body": "If the plugin was just updated, the browser or site cache may still hold old files. Hard-reload the page (Ctrl/Cmd + Shift + R); if it persists, purge the site cache.",
-    "reload": "Reload page"
+    "reload": "Reload page",
+    "retry": "Try again",
+    "unavailable": "The site is not answering right now (a plugin update may be running). The screen comes back by itself when it answers; you can also try again."
+  },
+  "netStatus": {
+    "retrying": "The site is not answering right now (a plugin update may be running). Trying again…",
+    "offlineRetrying": "No connection. Trying again…",
+    "unavailable": "The site is not answering right now (a plugin update may be running). It will be tried again shortly.",
+    "offline": "No connection to the site. It will be tried again when the connection is back.",
+    "signedOut": "Your session has expired. Reload the page to sign in again.",
+    "failed": "Some data could not be loaded.",
+    "failedDetail": "Some data could not be loaded: {{message}}",
+    "retry": "Try again",
+    "close": "Close"
   },
   "errors": {
     "invalid_url": "This address is not valid.",

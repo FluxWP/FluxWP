@@ -172,7 +172,7 @@ function UserEdit({
 }: FormProps & { onCancel: () => void }) {
   const qc = useQueryClient();
   const { scope } = useGraphQL();
-  const lockedRole = !!user && (user.admin || user.isSelf);
+  const lockedRole = !!user && user.isSelf;
   const [f, setF] = useState(() => ({
     firstName: user?.firstName || (user && !user.lastName ? user.name : '') || '',
     lastName: user?.lastName ?? '',
@@ -294,10 +294,13 @@ function UserEdit({
             {lockedRole ? (
               <>
                 <input type="text" readOnly disabled value={user?.roleNames.join(', ') || t('No role')} />
-                <small className="flxr-desc">{user?.isSelf ? t('You can\'t change your own role.') : t('An administrator\'s role is changed on their profile.')}</small>
+                <small className="flxr-desc">{t('You can\'t change your own role.')}</small>
               </>
             ) : (
-              <Select value={f.role} onChange={(v) => set('role', v)} options={roleOptions} aria-label={t('Role')} />
+              <>
+                <Select value={f.role} onChange={(v) => set('role', v)} options={roleOptions} aria-label={t('Role')} />
+                {user?.admin && f.role !== user.wpRole && <small className="flxr-desc">{t('This administrator will lose administrator access.')}</small>}
+              </>
             )}
           </div>
         </div>

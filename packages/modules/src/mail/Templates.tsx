@@ -3,9 +3,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { FlxMailTemplateFragment } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxMailPreview, FlxMailTemplate, FlxMailTemplateReset, FlxMailTemplateUpdate, FlxMailTemplates, FlxMailTestSend } from '@fluxwp/graphql/operations';
-import { Loading, Modal, WpEditor } from '@fluxwp/ui';
+import { Loading, WpEditor } from '@fluxwp/ui';
+import { Badge, Button, Card, CardTitle, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { errorText, payloadError, useMail } from './common';
+import { errorText, MailDialog, payloadError, useMail } from './common';
 import { Preview, type Device } from './Preview';
 
 type Row = FlxMailTemplateFragment;
@@ -38,40 +39,40 @@ export function TemplatesPage({ editKey, onEdit }: { editKey: string | null; onE
     <div>
       {stats ? (
         <div className="flxi-stats">
-          <a className="flxi-stat" href="#" onClick={(e) => (e.preventDefault(), go('logs', { status: 'sent' }))}>
+          <Button variant="outline" type="button" className="flxi-stat" onClick={() => go('logs', { status: 'sent' })}>
             <span className="flxi-stat__n">{stats.sent.toLocaleString()}</span>
             <span className="flxi-stat__l">{t('sent (7 days)')}</span>
-          </a>
-          <a className={'flxi-stat' + (stats.failed ? ' flxi-stat--bad' : '')} href="#" onClick={(e) => (e.preventDefault(), go('logs', { status: 'failed' }))}>
+          </Button>
+          <Button variant="outline" type="button" className={'flxi-stat' + (stats.failed ? ' flxi-stat--bad' : '')} onClick={() => go('logs', { status: 'failed' })}>
             <span className="flxi-stat__n">{stats.failed.toLocaleString()}</span>
             <span className="flxi-stat__l">{t('failed')}</span>
-          </a>
-          <a className="flxi-stat" href="#" onClick={(e) => (e.preventDefault(), go('logs', { status: 'blocked' }))}>
+          </Button>
+          <Button variant="outline" type="button" className="flxi-stat" onClick={() => go('logs', { status: 'blocked' })}>
             <span className="flxi-stat__n">{stats.blocked.toLocaleString()}</span>
             <span className="flxi-stat__l">{t('not sent because disabled')}</span>
-          </a>
-          <a className="flxi-stat flxi-stat--wide" href="#" title={`${stats.senderName} <${stats.senderEmail}> · ${stats.method}`} onClick={(e) => (e.preventDefault(), go('settings'))}>
+          </Button>
+          <Button variant="outline" type="button" className="flxi-stat flxi-stat--wide" title={`${stats.senderName} <${stats.senderEmail}> · ${stats.method}`} onClick={() => go('settings')}>
             <span className="flxi-stat__l">{t('Sender')}</span>
             <span className="flxi-stat__v">{stats.senderName}</span>
             <span className="flxi-stat__e">{stats.senderEmail}</span>
             <span className="flxi-stat__l flxi-stat__m">{stats.method}</span>
-          </a>
+          </Button>
         </div>
       ) : null}
       <div className="flxi-toolbar">
-        <input type="search" className="flxi-search" value={search} placeholder={t('Search emails…')} aria-label={t('Search emails')} onChange={(e) => setSearch(e.target.value)} />
+        <Input type="search" className="flxi-search" value={search} placeholder={t('Search emails…')} aria-label={t('Search emails')} onChange={(e) => setSearch(e.target.value)} />
       </div>
       {groups.map((g) => (
-        <section key={g.name} className="flxi-card flxi-group">
-          <h2 className="flxi-card__title">
-            {g.name} <span className="flxi-muted">{g.rows.length.toLocaleString()}</span>
-          </h2>
+        <Card key={g.name} className="flxi-card flxi-group">
+          <CardTitle role="heading" aria-level={2} className="flxi-card__title">
+            {g.name} <Badge radius="full" variant="secondary">{g.rows.length.toLocaleString()}</Badge>
+          </CardTitle>
           <ul className="flxi-list">
             {g.rows.map((row) => (
               <TemplateRow key={row.key} row={row} onEdit={onEdit} local={local} />
             ))}
           </ul>
-        </section>
+        </Card>
       ))}
       {list.data?.flxMailTemplates.pageInfo.hasNextPage ? <p className="flxi-muted">{t('Showing the first 50. Narrow the search to see the rest.')}</p> : null}
       <p className="flxi-muted flxi-foot-note">{t('When a plugin not in the list sends an email for the first time, it is added here automatically.')}</p>
@@ -92,7 +93,7 @@ function TemplateRow({ row, onEdit, local }: { row: Row; onEdit: (key: string | 
     <li className={'flxi-row' + (row.enabled ? '' : ' is-off') + (toggle.isPending ? ' is-saving' : '')}>
       <div className="flxi-row__toggle">
         {row.canDisable ? (
-          <label className="flxi-switch">
+          <Label className="flxi-switch">
             <input
               type="checkbox"
               checked={row.enabled}
@@ -110,31 +111,31 @@ function TemplateRow({ row, onEdit, local }: { row: Row; onEdit: (key: string | 
               }
             />
             <span className="flxi-switch__track" aria-hidden="true" />
-          </label>
+          </Label>
         ) : (
           <span className="flxi-lock dashicons dashicons-lock" title={t('Cannot be disabled')} />
         )}
       </div>
       <div className="flxi-row__main">
-        <a className="flxi-row__title" href="#" onClick={(e) => (e.preventDefault(), open())}>
+        <Button variant="link" type="button" className="flxi-row__title" onClick={() => open()}>
           {row.label}
-        </a>
+        </Button>
         {row.description ? <div className="flxi-row__desc">{row.description}</div> : null}
       </div>
       <div className="flxi-row__meta">
-        {row.audience ? <span className="flxi-badge">{row.audience}</span> : null}
-        <span className={'flxi-badge flxi-badge--' + (noreply ? 'muted' : 'green')}>{noreply ? 'no-reply' : local + '@'}</span>
-        {row.enabled ? null : <span className="flxi-badge flxi-badge--off">{t('Disabled')}</span>}
+        {row.audience ? <Badge radius="full" variant="secondary">{row.audience}</Badge> : null}
+        <Badge radius="full" variant={noreply ? 'secondary' : 'success-light'}>{noreply ? 'no-reply' : local + '@'}</Badge>
+        {row.enabled ? null : <Badge radius="full" variant="outline">{t('Disabled')}</Badge>}
       </div>
       <div className="flxi-row__actions">
         {woo && row.wooUrl ? (
-          <button type="button" className="button" onClick={() => host.openUrl(row.wooUrl ?? '')}>
+          <Button variant="outline" type="button" onClick={() => host.openUrl(row.wooUrl ?? '')}>
             {t('Edit in WooCommerce')}
-          </button>
+          </Button>
         ) : (
-          <button type="button" className="button" onClick={() => onEdit(row.key)}>
+          <Button variant="outline" type="button" onClick={() => onEdit(row.key)}>
             {row.editable ? t('Edit') : t('Settings')}
-          </button>
+          </Button>
         )}
       </div>
     </li>
@@ -207,9 +208,9 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
     return (
       <p>
         {t('No emails found')}{' '}
-        <button type="button" className="flxmail-link" onClick={onBack}>
+        <Button variant="link" size="sm" type="button" className="flxmail-link" onClick={onBack}>
           {t('All emails')}
-        </button>
+        </Button>
       </p>
     );
 
@@ -238,86 +239,85 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
     <>
       <div className={'flxi-editor' + (row.editable ? '' : ' flxi-editor--simple')}>
         <div className="flxi-editor__form">
-          <div className="flxi-card">
+          <Card className="flxi-card">
             {row.description ? <p className="flxi-muted">{row.description}</p> : null}
             {row.lastSubject ? <p className="flxi-muted">{t('Last subject: {s}', { s: row.lastSubject })}</p> : null}
             <div className="flxi-inline">
               {row.canDisable ? (
-                <label className="flxi-switch">
+                <Label className="flxi-switch">
                   <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
                   <span className="flxi-switch__track" aria-hidden="true" />
                   <span className="flxi-switch__label">{t('Send this email')}</span>
-                </label>
+                </Label>
               ) : (
-                <span className="flxi-badge">
+                <Badge radius="full" variant="secondary">
                   <span className="dashicons dashicons-lock" /> {t('Always sent')}
-                </span>
+                </Badge>
               )}
             </div>
-            <label className="flxi-field">
+            <Label className="flxi-field">
               <span>{t('Send from')}</span>
-              <select value={sender} onChange={(e) => setSender(e.target.value === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
-                <option value="INFO">{row.senderInfo}</option>
-                <option value="NOREPLY">
+              <SelectField value={sender} onValueChange={(next) => setSender(next === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
+                <SelectOption value="INFO">{row.senderInfo}</SelectOption>
+                <SelectOption value="NOREPLY">
                   {row.senderNoreply} · {t('no reply expected')}
-                </option>
-              </select>
-            </label>
+                </SelectOption>
+              </SelectField>
+            </Label>
             {row.editable ? (
               <>
-                <label className="flxi-field">
+                <Label className="flxi-field">
                   <span>{t('Subject')}</span>
-                  <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} />
-                </label>
-                <label className="flxi-field">
+                  <Input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} />
+                </Label>
+                <Label className="flxi-field">
                   <span>{t('Heading')}</span>
-                  <input type="text" value={heading} onChange={(e) => setHeading(e.target.value)} />
+                  <Input type="text" value={heading} onChange={(e) => setHeading(e.target.value)} />
                   <small>{t('The large heading inside the email.')}</small>
-                </label>
+                </Label>
                 <div className="flxi-field">
                   <span>{t('Content')}</span>
                   <WpEditor id="flxi_body" value={body} onChange={setBody} label={t('Content')} />
                 </div>
                 <div className="flxi-grid2">
-                  <label className="flxi-field">
+                  <Label className="flxi-field">
                     <span>{t('Button text')}</span>
-                    <input type="text" value={buttonText} onChange={(e) => setButtonText(e.target.value)} />
+                    <Input type="text" value={buttonText} onChange={(e) => setButtonText(e.target.value)} />
                     <small>{t('If empty, the button is not shown.')}</small>
-                  </label>
-                  <label className="flxi-field">
+                  </Label>
+                  <Label className="flxi-field">
                     <span>{t('Button link')}</span>
-                    <input type="text" value={buttonUrl} onChange={(e) => setButtonUrl(e.target.value)} />
-                  </label>
+                    <Input type="text" value={buttonUrl} onChange={(e) => setButtonUrl(e.target.value)} />
+                  </Label>
                 </div>
                 {row.vars?.length ? (
                   <div className="flxi-vars">
                     <span>{t('Variables (click to insert at the cursor)')}</span>
                     <div className="flxi-chips">
                       {row.vars.map((v) => (
-                        <button key={v.name} type="button" className="flxi-chip" title={v.description} onClick={() => insert('{' + v.name + '}')}>
+                        <Button variant="secondary" size="sm" key={v.name} type="button" className="flxi-chip" title={v.description} onClick={() => insert('{' + v.name + '}')}>
                           {'{' + v.name + '}'}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
                 ) : null}
               </>
             ) : (
-              <label className="flxi-switch">
+              <Label className="flxi-switch">
                 <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} />
                 <span className="flxi-switch__track" aria-hidden="true" />
                 <span className="flxi-switch__label">{t('Wrap in branded template (logo, organization details). HTML emails with their own design are left untouched.')}</span>
-              </label>
+              </Label>
             )}
             <div className="flxi-actions">
-              <button type="button" className="button button-primary button-large" disabled={save.isPending} onClick={() => void persist().catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'))}>
+              <Button size="lg" type="button" disabled={save.isPending} onClick={() => void persist().catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'))}>
                 {t('Save')}
-              </button>
+              </Button>
               {row.editable ? (
                 <>
-                  <button
+                  <Button variant="outline" size="lg"
                     type="button"
-                    className="button button-large"
                     disabled={test.isPending}
                     onClick={() =>
                       void test
@@ -327,14 +327,14 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
                     }
                   >
                     {t('Send me a test')}
-                  </button>
-                  <button type="button" className="button-link flxi-link-danger" onClick={() => setConfirmReset(true)}>
+                  </Button>
+                  <Button variant="link" size="sm" type="button" className="flxi-link-danger" onClick={() => setConfirmReset(true)}>
                     {t('Reset to default')}
-                  </button>
+                  </Button>
                 </>
               ) : null}
             </div>
-          </div>
+          </Card>
         </div>
         {row.editable ? (
           <div className="flxi-editor__preview">
@@ -354,15 +354,14 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
         ) : null}
       </div>
       {confirmReset ? (
-        <Modal title={t('Reset to default')} onClose={() => setConfirmReset(false)}>
+        <MailDialog className="flxi-confirm-dialog" title={t('Reset to default')} onClose={() => setConfirmReset(false)}>
           <p>{t('Reset content to default?')}</p>
           <div className="flxi-actions">
-            <button type="button" className="button" onClick={() => setConfirmReset(false)}>
+            <Button variant="outline" type="button" onClick={() => setConfirmReset(false)}>
               {t('Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
-              className="button button-primary flxi-btn-danger"
               disabled={reset.isPending}
               onClick={() =>
                 void reset
@@ -385,9 +384,9 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
               }
             >
               {t('Reset to default')}
-            </button>
+            </Button>
           </div>
-        </Modal>
+        </MailDialog>
       ) : null}
     </>
   );

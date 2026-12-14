@@ -1,5 +1,5 @@
 import { ApiError, type ApiClient, type ApiResult } from '@fluxwp/core';
-import { FlxGraphQLError, type GraphQLErrorItem } from './errors';
+import { FlxGraphQLError, flxCodeForStatus, type GraphQLErrorItem } from './errors';
 import type { FlxOperation, VariablesArg } from './operation';
 
 /** `/graphql` next to `/wp-json/` (also under a subdirectory install). */
@@ -100,6 +100,12 @@ export function createGraphQLClient(o: GraphQLClientOptions): GraphQLClient {
         (res) => {
           const list = res.data;
           if (!Array.isArray(list) || list.length !== part.length) {
+            // Authorization rejected the entire batch. Splitting it repeats the
+            // same denial for each query and can trigger more nonce refreshes.
+            if (res.status === 401 || res.status === 403) {
+              for (const it of part) it.resolve({ ...res, data: Array.isArray(list) ? null : list });
+              return;
+            }
             // A server or proxy that does not batch: each query on its own.
             for (const it of part) send(it.op, it.variables, false, it.ro).then(it.resolve, it.reject);
             return;
@@ -147,12 +153,29 @@ export function createGraphQLClient(o: GraphQLClientOptions): GraphQLClient {
       }
     } catch (e) {
       if (e instanceof ApiError) {
-        throw new FlxGraphQLError(op.name, e.status, [{ message: e.message }], e.code === 'invalid_json' ? 'BAD_RESPONSE' : 'NETWORK');
+        // Not JSON: an HTML maintenance / proxy error page (503 during a plugin update) or a broken answer.
+        const code = e.code === 'invalid_json' ? (e.status >= 500 ? flxCodeForStatus(e.status) : 'BAD_RESPONSE') : 'NETWORK';
+        throw new FlxGraphQLError(op.name, e.status, [{ message: e.message }], code);
+      }
+      // fetch() itself failed (offline, connection dropped, CORS): a network error, not a screen bug.
+      if (e instanceof TypeError && !ro.signal?.aborted) {
+        throw new FlxGraphQLError(op.name, 0, [{ message: e.message }], 'NETWORK');
       }
       throw e;
     }
     const body = res.data;
     const errors = isErrorList(body?.errors) ? body.errors : [];
+    // A failed HTTP answer that is not a GraphQL error: WordPress maintenance mode (wp_die JSON
+    // `{code, message, data: {status: 503}}`), a REST error, a proxy page. Its `data` is not the
+    // operation's result and must never reach the screen as one.
+    if (res.status >= 400 && !errors.length) {
+      const msg = (body as { message?: unknown } | null)?.message;
+      throw new FlxGraphQLError(op.name, res.status, [{ message: typeof msg === 'string' && msg ? msg : `HTTP ${res.status}` }], flxCodeForStatus(res.status));
+    }
+    // A 2xx answer in the WordPress error shape (a plugin's wp_die on the GraphQL route) is not a result either.
+    if (body && !errors.length && typeof (body as { code?: unknown }).code === 'string' && typeof (body as { message?: unknown }).message === 'string') {
+      throw new FlxGraphQLError(op.name, res.status, [{ message: (body as { message: string }).message }], 'BAD_RESPONSE');
+    }
     const data = body?.data;
     if (data === undefined || data === null || typeof data !== 'object') {
       throw new FlxGraphQLError(op.name, res.status, errors.length ? errors : [{ message: 'Empty GraphQL response' }], errors.length ? undefined : 'BAD_RESPONSE');

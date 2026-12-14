@@ -1,5 +1,22 @@
 # Değişiklikler
 
+## 2.14.1
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 2.14.0
+
+- Pano, form listesi, form oluşturucu, yanıtlar ve ödemeler ortak ReUI bileşenlerini kullanıyor.
+- Otomasyonlar, akış düzenleyicisi, eklentiler, sistem ve ayarlar ekranlarındaki form alanları ve işlem düğmeleri yenilendi.
+
+## 2.13.4
+
+- Menüden açılan sekmenin verileri ve kullanıcı yetkileri birlikte hazırlanır. Başka bir eklentiden Formlar'a geçişte kullanıcının erişebildiği sekmeler ve stiller yüklenir. Yeni form şablonları blok düzenleyiciyle birlikte hazırlanır.
+
+## 2.13.3
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 2.13.2
 
 - Pano özel tarih aralığı ortak Flux tarih seçicisiyle seçilir.

@@ -24,7 +24,7 @@
     "link": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "linkNoFollow": {
       "type": "boolean",
@@ -37,7 +37,7 @@
     "target": {
       "type": "string",
       "default": "_self",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "size": {
       "type": "number",
@@ -51,7 +51,7 @@
       "type": "string",
       "source": "html",
       "selector": ".fxt-svg-icon-list-text",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "color": {
       "type": "string",
@@ -93,7 +93,7 @@
       "type": "string",
       "source": "html",
       "selector": ".fxb-tooltip-hidden-content",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "tooltipPlacement": {
       "type": "string",

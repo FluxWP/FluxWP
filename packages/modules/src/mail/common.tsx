@@ -1,4 +1,6 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { useOverlay } from '@fluxwp/ui';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
 
 export type Page = 'templates' | 'send' | 'queue' | 'logs' | 'blocklist' | 'connections' | 'settings' | 'system';
@@ -30,4 +32,33 @@ export function errorText(error: unknown, fallback: string): string {
 export function payloadError(errors: ReadonlyArray<{ message: string }> | undefined | null): string | null {
   if (!errors?.length) return null;
   return errors.map((e) => e.message).join(' ');
+}
+
+/** Connection, preview and confirmation dialogs open from different controls,
+ * so restore focus explicitly when there is no Radix trigger. */
+export function MailDialog({ title, className = '', onClose, children }: { title: string; className?: string; onClose: () => void; children: ReactNode }) {
+  const trigger = useRef<HTMLElement | null>(null);
+  useEffect(() => useOverlay.getState().pushOverlay(), []);
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        className={'flxi-wrap flxi-dialog ' + className}
+        aria-describedby={undefined}
+        onOpenAutoFocus={() => {
+          trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(e) => {
+          if (trigger.current?.isConnected) {
+            e.preventDefault();
+            trigger.current.focus({ preventScroll: true });
+          }
+        }}
+      >
+        <DialogHeader className="flxi-dialog__head">
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
 }

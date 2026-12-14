@@ -18,7 +18,8 @@ slugs=""
 for dir in $(echo "$changed" | grep -E '^plugins/[^/]+/' | cut -d/ -f2 | sort -u); do
 	[ -f "plugins/$dir/assets/flux/chunks.json" ] || continue
 	module="${dir#flx-}"
-	if echo "$changed" | grep -q "^packages/modules/src/$module/"; then
+	if grep -q "^packages/modules/src/$module/" <<< "$changed" ||
+		{ [ "$dir" = flx-admin ] && grep -q '^plugins/flx-admin/assets/flux/' <<< "$changed"; }; then
 		slugs="$slugs $dir"
 	fi
 done

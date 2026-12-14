@@ -1,17 +1,95 @@
 // CRM › Contacts: role chips, filters, sorting, bulk actions, CSV, pages.
+import { Alert, Badge, Button, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmContactBulk, FlxCrmContacts, FlxCrmOverview } from '@fluxwp/graphql/operations';
 import type { FlxConsentChannel, FlxContactBulkAction, FlxContactFilterInput, FlxContactOrder, FlxContactOrderBy, FlxCrmContactsQuery } from '@fluxwp/graphql/types';
-import { ListBar, ListPages, Loading, Modal, listPerPage } from '@fluxwp/ui';
-import { Avatar, ChurnMeter, Empty, Head, Ic, RolePills, SegmentBadge, countsLabel, errText, href, useCrm, type Route } from './ui';
+import { tableText, DataTable, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
+import { Modal, Avatar, ChurnMeter, Empty, Head, Ic, RolePills, SegmentBadge, countsLabel, errText, href, useCrm, type Crm, type Route } from './ui';
 import { csvDownload } from './csv';
 
 type Row = FlxCrmContactsQuery['flxContacts']['nodes'][number];
+const TABLE_ID = 'flxcrm-contacts';
 const PER = 25;
 const ORDERS: ReadonlyArray<FlxContactOrderBy> = ['NAME', 'LTV', 'CHURN', 'LAST_ACTIVITY', 'LAST_PAID', 'CREATED'];
 const CONSENTS: ReadonlyArray<FlxConsentChannel> = ['EMAIL', 'SMS', 'WHATSAPP', 'ADS'];
+
+function contactColumns(crm: Crm): DataTableColumn<Row, FlxContactOrderBy>[] {
+  const { t, num } = crm;
+  const labels = tableText(crm.lang);
+  return [
+    {
+      id: 'contact', group: labels.details, label: t('Contact'), locked: true, minPreset: 'simple', sortKey: 'NAME', className: 'flxcrm-col-contact',
+      render: (c, visible) => {
+        // Keep the compact contact card without repeating fields shown in dedicated columns.
+        const details = [
+          !visible.has('email') && c.email,
+          !visible.has('phone') && c.phone?.display,
+          !visible.has('city') && c.city,
+        ].filter(Boolean).join(' · ');
+        return (
+          <a className="flxcrm-who" href={href('contact/' + c.databaseId)}>
+            <Avatar name={c.name} />
+            <span>
+              <strong>{c.name}</strong>
+              {details && <small>{details}</small>}
+              {!!c.tags?.length && (
+                <span className="flxcrm-tags">
+                  {c.tags.slice(0, 3).map((x) => (
+                    <Badge variant="outline" radius="full" key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
+                      {x.name}
+                    </Badge>
+                  ))}
+                </span>
+              )}
+            </span>
+          </a>
+        );
+      },
+    },
+    { id: 'email', label: t('E-mail'), minPreset: 'detailed', className: 'flxcrm-col-email', render: (c) => c.email || '—' },
+    { id: 'phone', label: t('Phone'), minPreset: 'detailed', className: 'flxcrm-col-phone', render: (c) => c.phone?.display || '—' },
+    { id: 'company', label: t('Organisation'), minPreset: 'detailed', className: 'flxcrm-col-company', render: (c) => c.company || '—' },
+    { id: 'city', label: t('City'), minPreset: 'detailed', render: (c) => c.city || '—' },
+    {
+      id: 'roles', label: t('Roles'),
+      render: (c) => c.roles?.length ? <span className="flxcrm-pills"><RolePills keys={c.roles} /></span> : '—',
+    },
+    {
+      id: 'segment', label: t('Segment'),
+      render: (c) => (c.ltv?.amount ?? 0) > 0 && c.segment && c.segmentLabel
+        ? <SegmentBadge segment={c.segment} label={c.segmentLabel} />
+        : '—',
+    },
+    {
+      id: 'value', label: t('Value'), minPreset: 'simple', sortKey: 'LTV', className: 'num',
+      render: (c, visible) => {
+        if (!c.ltv || c.ltv.amount <= 0) return <span className="flxcrm-muted">—</span>;
+        const counts = countsLabel(crm, visible.has('donations') ? 0 : c.donations ?? 0, visible.has('orders') ? 0 : c.orders ?? 0);
+        return <span><strong>{c.ltv.formatted}</strong>{counts && <small>{counts}</small>}</span>;
+      },
+    },
+    { id: 'donations', label: t('Donations'), minPreset: 'detailed', className: 'num', render: (c) => num(c.donations ?? 0) },
+    { id: 'orders', label: t('Orders'), minPreset: 'detailed', className: 'num', render: (c) => num(c.orders ?? 0) },
+    {
+      id: 'churn', label: t('Churn risk'), sortKey: 'CHURN',
+      render: (c) => <span className="flxcrm-contact-risk"><ChurnMeter churn={c.churn ?? 0} paid={(c.ltv?.amount ?? 0) > 0} risk={!!c.atRisk} /></span>,
+    },
+    {
+      id: 'activity', group: labels.extra, label: t('Last activity'), minPreset: 'simple', sortKey: 'LAST_ACTIVITY',
+      render: (c) => <span title={c.lastActivityAt?.label}>{c.lastActivityAt?.relative ?? '—'}</span>,
+    },
+    {
+      id: 'paid', group: labels.extra, label: t('Last payment'), minPreset: 'detailed', sortKey: 'LAST_PAID',
+      render: (c) => <span title={c.lastPaidAt?.label}>{c.lastPaidAt?.relative ?? '—'}</span>,
+    },
+    {
+      id: 'created', group: labels.extra, label: t('Date added'), minPreset: 'detailed', sortKey: 'CREATED',
+      render: (c) => <span title={c.createdAt?.label}>{c.createdAt?.relative ?? '—'}</span>,
+    },
+  ];
+}
 
 export function Contacts({ route, go }: { route: Route; go: (to: string) => void }) {
   const crm = useCrm();
@@ -36,7 +114,8 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
   }, [p.toString()]); // eslint-disable-line react-hooks/exhaustive-deps
   const key = p.toString();
 
-  const [per, setPer] = useState(() => listPerPage('flxcrm-contacts', PER));
+  const columns = useMemo(() => contactColumns(crm), [crm]);
+  const [per, setPer] = useState(() => listPerPage(TABLE_ID, PER));
   const page = Math.max(1, Number(get('paged')) || 1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulk, setBulk] = useState<{ action: FlxContactBulkAction; value: string }>({ action: 'TAG', value: '' });
@@ -44,7 +123,9 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
   const [exporting, setExporting] = useState(false);
   useEffect(() => {
     setSelected(new Set());
-  }, [key]);
+    setConfirmDelete(false);
+    setBulk({ action: 'TAG', value: '' });
+  }, [key, per, can]);
   const offset = (page - 1) * per;
   const after = offset > 0 ? btoa('flxo:' + (offset - 1)) : null;
 
@@ -59,27 +140,23 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
     go('contacts' + (n.toString() ? '?' + n.toString() : ''));
   };
   const sortBy = (col: FlxContactOrderBy) => setParam({ orderby: col, order: orderBy === col && order === 'DESC' ? 'ASC' : 'DESC' });
-  const sortLabel = (col: FlxContactOrderBy, label: string) => (
-    <button type="button" className="button-link" style={{ textDecoration: 'none', color: 'inherit' }} onClick={() => sortBy(col)}>
-      {label + (orderBy === col ? (order === 'DESC' ? ' ↓' : ' ↑') : '')}
-    </button>
-  );
-
-  const [search, setSearch] = useState(get('q'));
-  useEffect(() => setSearch(get('q')), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const query = get('q');
+  const [search, setSearch] = useState(query);
+  useEffect(() => setSearch(query), [query]);
 
   const rows: ReadonlyArray<Row> = q.data?.flxContacts.nodes ?? [];
   const total = q.data?.flxContacts.totalCount ?? 0;
-  const allOn = rows.length > 0 && rows.every((r) => selected.has(r.id));
-  const toggle = (id: string, on: boolean) =>
-    setSelected((s) => {
-      const n = new Set(s);
-      if (on) n.add(id);
-      else n.delete(id);
-      return n;
-    });
+
+  // Discard a pending bulk action if a background refresh removes any of its targets.
+  useEffect(() => {
+    if (selected.size && rows.filter((r) => selected.has(r.id)).length !== selected.size) {
+      setSelected(new Set());
+      setConfirmDelete(false);
+    }
+  }, [rows, selected]);
 
   const runBulk = async () => {
+    if (!can || !selected.size || q.isPlaceholderData || bulkMut.isPending) return;
     try {
       const r = (await bulkMut.mutateAsync({ input: { action: bulk.action, ids: [...selected], value: bulk.value || null } })).flxContactBulk;
       if (!r || r.errors.length) throw new Error(errText(r?.errors));
@@ -130,11 +207,157 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
     }
   };
 
-  const filtered = [...p.keys()].some((k) => k !== 'status' && k !== 'orderby' && k !== 'order' && k !== 'paged');
-  const clearable = [...p.keys()].some((k) => !['status', 'orderby', 'order', 'paged', 'role'].includes(k)) || archived;
+  const searchActive = !!query;
+  const panelActive = [get('segment'), get('sid'), get('tag'), get('consent'), get('risk'), archived].filter(Boolean).length;
+  const filtersActive = !!get('role') || panelActive > 0;
+  const filtered = searchActive || filtersActive;
   const sid = Number(get('sid'));
   const sg = sid ? shell.flxSegments.find((s) => s.databaseId === sid) : undefined;
   const roleCounts = new Map((ov.data?.flxCrmOverview.roles ?? []).map((r) => [r.key, r.count]));
+
+  const toolbar = ({ search: showSearch, filters: showFilters }: { search: boolean; filters: boolean }) => (
+    <ListFilters
+      id={TABLE_ID}
+      locale={crm.lang}
+      active={panelActive}
+      onClear={panelActive ? () => setParam({ segment: '', sid: '', tag: '', consent: '', risk: '', status: '' }) : undefined}
+      chips={showFilters && (
+        <div className="flxcrm-chips" role="group" aria-label={t('Role')}>
+          <Button variant="ghost" size="sm" aria-pressed={get('role') === ''} type="button" className={'flxcrm-chip' + (get('role') === '' ? ' is-on' : '')} onClick={() => setParam({ role: '' })}>
+            {t('All')} <span>{ov.data ? num(ov.data.flxCrmOverview.total) : ''}</span>
+          </Button>
+          {shell.flxCrmMeta.roles
+            .filter((r) => !r.hidden && ((roleCounts.get(r.key) ?? 0) > 0 || r.key === get('role')))
+            .map((r) => (
+              <Button variant="ghost" size="sm" aria-pressed={get('role') === r.key} key={r.key} type="button" className={'flxcrm-chip' + (get('role') === r.key ? ' is-on' : '')} style={{ ['--rc' as string]: r.color }} onClick={() => setParam({ role: r.key })}>
+                <i />
+                {r.label} <span>{num(roleCounts.get(r.key) ?? 0)}</span>
+              </Button>
+            ))}
+        </div>
+      )}
+      search={showSearch && {
+        label: t('Search contacts'),
+        placeholder: t('Name, e-mail, phone, organisation, city'),
+        value: search,
+        onChange: setSearch,
+        onSubmit: () => setParam({ q: search.trim() }),
+        onClear: searchActive ? () => setParam({ q: '' }) : undefined,
+      }}
+      options={showFilters && (
+        <>
+          <Label>
+            <input type="checkbox" checked={get('risk') !== ''} onChange={(e) => setParam({ risk: e.currentTarget.checked ? '1' : '' })} />
+            {t('Only high churn risk')}
+          </Label>
+          <Label>
+            <input type="checkbox" checked={archived} onChange={(e) => setParam({ status: e.currentTarget.checked ? 'archived' : '' })} />
+            {t('Archive')}
+          </Label>
+        </>
+      )}
+    >
+      {showFilters && (
+        <>
+          <Label>
+            {t('RFM segment')}
+            <SelectField value={get('segment')} onValueChange={(segment) => setParam({ segment })} aria-label={t('RFM segment')}>
+              <SelectOption value="">{t('All RFM segments')}</SelectOption>
+              {shell.flxCrmMeta.rfm.map((s) => (
+                <SelectOption key={s.key} value={s.key}>{s.label}</SelectOption>
+              ))}
+              <SelectOption value="none">{t('No payments')}</SelectOption>
+            </SelectField>
+          </Label>
+          <Label>
+            {t('Saved segment')}
+            <SelectField value={get('sid')} onValueChange={(sid) => setParam({ sid })} aria-label={t('Saved segment')}>
+              <SelectOption value="">{t('All')}</SelectOption>
+              {shell.flxSegments.map((s) => (
+                <SelectOption key={s.databaseId} value={s.databaseId}>{s.name}</SelectOption>
+              ))}
+            </SelectField>
+          </Label>
+          <Label>
+            {t('Tag')}
+            <SelectField value={get('tag')} onValueChange={(tag) => setParam({ tag })} aria-label={t('Tag')}>
+              <SelectOption value="">{t('All tags')}</SelectOption>
+              {shell.flxTags.map((x) => (
+                <SelectOption key={x.databaseId} value={x.databaseId}>{x.name + ' (' + num(x.count) + ')'}</SelectOption>
+              ))}
+            </SelectField>
+          </Label>
+          <Label>
+            {t('Consent')}
+            <SelectField value={get('consent')} onValueChange={(consent) => setParam({ consent })} aria-label={t('Consent')}>
+              <SelectOption value="">{t('Any consent')}</SelectOption>
+              {shell.flxCrmMeta.consents.map((c) => (
+                <SelectOption key={c.key} value={c.key.toUpperCase()}>{t('has %s consent', c.label)}</SelectOption>
+              ))}
+            </SelectField>
+          </Label>
+        </>
+      )}
+    </ListFilters>
+  );
+
+  const bulkActions = (
+    <div className="flxcrm-bulk">
+      <span className="flxcrm-bulk__count" style={{ fontWeight: 600, color: 'var(--c-ac)' }}>
+        {t('%s selected', num(selected.size))}
+      </span>
+      <SelectField value={bulk.action} onValueChange={(action) => setBulk({ action: action as FlxContactBulkAction, value: '' })} aria-label={t('Bulk action')}>
+        <SelectOption value="TAG">{t('Add tag')}</SelectOption>
+        <SelectOption value="ROLE">{t('Add role')}</SelectOption>
+        {archived ? <SelectOption value="RESTORE">{t('Unarchive')}</SelectOption> : <SelectOption value="ARCHIVE">{t('Archive')}</SelectOption>}
+        <SelectOption value="DELETE">{t('Delete')}</SelectOption>
+      </SelectField>
+      {bulk.action === 'TAG' && (
+        <>
+          <Input type="text" list="flxcrm-tags" value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.currentTarget.value })} placeholder={t('Tag name')} aria-label={t('Tag name')} />
+          <datalist id="flxcrm-tags">
+            {shell.flxTags.map((x) => (
+              <option key={x.databaseId} value={x.name} />
+            ))}
+          </datalist>
+        </>
+      )}
+      {bulk.action === 'ROLE' && (
+        <SelectField value={bulk.value} onValueChange={(value) => setBulk({ ...bulk, value })} aria-label={t('Role')}>
+          <SelectOption value="">{t('— none —')}</SelectOption>
+          {shell.flxCrmMeta.roles.map((r) => (
+            <SelectOption key={r.key} value={r.key}>
+              {r.label}
+            </SelectOption>
+          ))}
+        </SelectField>
+      )}
+      <Button
+        variant="outline"
+        type="button"
+        disabled={bulkMut.isPending || ((bulk.action === 'TAG' || bulk.action === 'ROLE') && !bulk.value.trim())}
+        onClick={() => (bulk.action === 'DELETE' ? setConfirmDelete(true) : void runBulk())}
+      >
+        {t('Apply')}
+      </Button>
+    </div>
+  );
+
+  const status = q.isLoading ? (
+    <Loading />
+  ) : q.isError ? (
+    <Alert variant="destructive" className="flxcrm-notice is-bad">{q.error.message}</Alert>
+  ) : rows.length === 0 ? (
+    <Empty title={filtered ? t('No contacts match the filter.') : t('No contacts yet.')} hint={!filtered && can ? t('Contacts appear on their own as donations, orders, forms and WhatsApp chats come in. For older records: Settings › Sync everything.') : undefined}>
+      {!filtered && can && (
+        <p>
+          <Button asChild variant="outline"><a href={href('settings')}>
+            {t('Settings')}
+          </a></Button>
+        </p>
+      )}
+    </Empty>
+  ) : null;
 
   return (
     <>
@@ -145,239 +368,61 @@ export function Contacts({ route, go }: { route: Route; go: (to: string) => void
         actions={
           can && (
             <>
-              <button type="button" className="button" disabled={exporting} onClick={() => void exportCsv()}>
+              <Button variant="outline" type="button" disabled={exporting} onClick={() => void exportCsv()}>
                 <Ic n="download" /> {t('CSV')}
-              </button>
-              <a className="button" href={href('duplicates')}>
+              </Button>
+              <Button asChild variant="outline"><a href={href('duplicates')}>
                 <Ic n="users" /> {t('Possible duplicates')}
-              </a>
-              <a className="button button-primary" href={href('contacts/new')}>
+              </a></Button>
+              <Button asChild><a href={href('contacts/new')}>
                 <Ic n="plus" /> {t('Add contact')}
-              </a>
+              </a></Button>
             </>
           )
         }
       />
 
-      <div className="flxcrm-chips" role="navigation" aria-label={t('Role')}>
-        <button type="button" className={'flxcrm-chip' + (get('role') === '' ? ' is-on' : '')} onClick={() => setParam({ role: '' })}>
-          {t('All')} <span>{ov.data ? num(ov.data.flxCrmOverview.total) : ''}</span>
-        </button>
-        {shell.flxCrmMeta.roles
-          .filter((r) => !r.hidden && ((roleCounts.get(r.key) ?? 0) > 0 || r.key === get('role')))
-          .map((r) => (
-            <button key={r.key} type="button" className={'flxcrm-chip' + (get('role') === r.key ? ' is-on' : '')} style={{ ['--rc' as string]: r.color }} onClick={() => setParam({ role: r.key })}>
-              <i />
-              {r.label} <span>{num(roleCounts.get(r.key) ?? 0)}</span>
-            </button>
-          ))}
-      </div>
-
-      <ListBar
-        id="flxcrm-contacts"
-        onSubmit={() => setParam({ q: search.trim() })}
-        onClear={clearable ? () => go('contacts' + (get('role') ? '?role=' + get('role') : '')) : undefined}
-        moreActive={[get('tag'), get('consent'), get('risk'), archived ? '1' : ''].filter(Boolean).length}
-        search={<input type="search" value={search} onChange={(e) => setSearch(e.currentTarget.value)} placeholder={t('Name, e-mail, phone, organisation, city')} aria-label={t('Search contacts')} />}
-        primary={
-          <>
-            <select value={get('segment')} onChange={(e) => setParam({ segment: e.currentTarget.value })} aria-label={t('RFM segment')}>
-              <option value="">{t('All RFM segments')}</option>
-              {shell.flxCrmMeta.rfm.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-              <option value="none">{t('No payments')}</option>
-            </select>
-            <select value={get('sid')} onChange={(e) => setParam({ sid: e.currentTarget.value })} aria-label={t('Saved segment')}>
-              <option value="">{t('Saved segment')}</option>
-              {shell.flxSegments.map((s) => (
-                <option key={s.databaseId} value={s.databaseId}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </>
-        }
-        more={
-          <>
-            <select value={get('tag')} onChange={(e) => setParam({ tag: e.currentTarget.value })} aria-label={t('Tag')}>
-              <option value="">{t('All tags')}</option>
-              {shell.flxTags.map((x) => (
-                <option key={x.databaseId} value={x.databaseId}>
-                  {x.name + ' (' + num(x.count) + ')'}
-                </option>
-              ))}
-            </select>
-            <select value={get('consent')} onChange={(e) => setParam({ consent: e.currentTarget.value })} aria-label={t('Consent')}>
-              <option value="">{t('Any consent')}</option>
-              {shell.flxCrmMeta.consents.map((c) => (
-                <option key={c.key} value={c.key.toUpperCase()}>
-                  {t('has %s consent', c.label)}
-                </option>
-              ))}
-            </select>
-            <label className="flxcrm-check">
-              <input type="checkbox" checked={get('risk') !== ''} onChange={(e) => setParam({ risk: e.currentTarget.checked ? '1' : '' })} /> {t('Only high churn risk')}
-            </label>
-            <label className="flxcrm-check">
-              <input type="checkbox" checked={archived} onChange={(e) => setParam({ status: e.currentTarget.checked ? 'archived' : '' })} /> {t('Archive')}
-            </label>
-          </>
-        }
+      <DataTable<Row, FlxContactOrderBy>
+        id={TABLE_ID}
+        label={t('Contacts')}
+        locale={crm.lang}
+        rows={rows}
+        rowId={(c) => c.id}
+        columns={columns}
+        sort={{ key: orderBy, direction: order, onChange: sortBy }}
+        selection={can ? {
+          selected,
+          onChange: setSelected,
+          label: (c) => c.name,
+          className: 'flxcrm-col-check',
+          actions: bulkActions,
+        } : undefined}
+        pagination={{
+          total, page, per,
+          onPage: (n) => setParam({ paged: n > 1 ? String(n) : '' }),
+          onPer: (v) => {
+            setPer(v);
+            setParam({ paged: '' });
+          },
+        }}
+        toolbar={toolbar}
+        searchActive={searchActive}
+        filtersActive={filtersActive}
+        status={status}
+        busy={q.isFetching}
+        cardClassName="flxcrm-card flxcrm-card--flush"
+        tableClassName="flxcrm-table flxcrm-table--contacts"
       />
-
-      {q.isLoading ? (
-        <Loading />
-      ) : q.isError ? (
-        <div className="flxcrm-notice is-bad">{q.error.message}</div>
-      ) : rows.length === 0 ? (
-        <Empty title={filtered ? t('No contacts match the filter.') : t('No contacts yet.')} hint={!filtered && can ? t('Contacts appear on their own as donations, orders, forms and WhatsApp chats come in. For older records: Settings › Sync everything.') : undefined}>
-          {!filtered && can && (
-            <p>
-              <a className="button" href={href('settings')}>
-                {t('Settings')}
-              </a>
-            </p>
-          )}
-        </Empty>
-      ) : (
-        <>
-          {can && selected.size > 0 && (
-            <div className="flxcrm-bulk">
-              <span className="flxcrm-bulk__count" style={{ fontWeight: 600, color: 'var(--c-ac)' }}>
-                {t('%s selected', num(selected.size))}
-              </span>
-              <select value={bulk.action} onChange={(e) => setBulk({ action: e.currentTarget.value as FlxContactBulkAction, value: '' })} aria-label={t('Bulk action')}>
-                <option value="TAG">{t('Add tag')}</option>
-                <option value="ROLE">{t('Add role')}</option>
-                {archived ? <option value="RESTORE">{t('Unarchive')}</option> : <option value="ARCHIVE">{t('Archive')}</option>}
-                <option value="DELETE">{t('Delete')}</option>
-              </select>
-              {bulk.action === 'TAG' && (
-                <>
-                  <input type="text" list="flxcrm-tags" value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.currentTarget.value })} placeholder={t('Tag name')} aria-label={t('Tag name')} />
-                  <datalist id="flxcrm-tags">
-                    {shell.flxTags.map((x) => (
-                      <option key={x.databaseId} value={x.name} />
-                    ))}
-                  </datalist>
-                </>
-              )}
-              {bulk.action === 'ROLE' && (
-                <select value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.currentTarget.value })} aria-label={t('Role')}>
-                  <option value="">{t('— none —')}</option>
-                  {shell.flxCrmMeta.roles.map((r) => (
-                    <option key={r.key} value={r.key}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <button
-                type="button"
-                className="button"
-                disabled={bulkMut.isPending || ((bulk.action === 'TAG' || bulk.action === 'ROLE') && !bulk.value.trim())}
-                onClick={() => (bulk.action === 'DELETE' ? setConfirmDelete(true) : void runBulk())}
-              >
-                {t('Apply')}
-              </button>
-            </div>
-          )}
-          <div className="flxcrm-card flxcrm-card--flush">
-            <table className="flxcrm-table flxcrm-table--contacts">
-              <thead>
-                <tr>
-                  {can && (
-                    <th className="flxcrm-col-check">
-                      <input type="checkbox" checked={allOn} aria-label={t('Select all')} onChange={(e) => setSelected(e.currentTarget.checked ? new Set(rows.map((r) => r.id)) : new Set())} />
-                    </th>
-                  )}
-                  <th>{sortLabel('NAME', t('Contact'))}</th>
-                  <th>{t('Role and segment')}</th>
-                  <th className="num">{sortLabel('LTV', t('Value'))}</th>
-                  <th>{sortLabel('CHURN', t('Churn risk'))}</th>
-                  <th>{sortLabel('LAST_ACTIVITY', t('Last activity'))}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => (
-                  <tr key={c.id}>
-                    {can && (
-                      <td className="flxcrm-col-check">
-                        <input type="checkbox" checked={selected.has(c.id)} aria-label={c.name} onChange={(e) => toggle(c.id, e.currentTarget.checked)} />
-                      </td>
-                    )}
-                    <td data-label={t('Contact')}>
-                      <a className="flxcrm-who" href={href('contact/' + c.databaseId)}>
-                        <Avatar name={c.name} />
-                        <span>
-                          <strong>{c.name}</strong>
-                          <small>{[c.email, c.phone?.display, c.city].filter(Boolean).join(' · ')}</small>
-                          {(c.tags ?? []).length > 0 && (
-                            <span className="flxcrm-tags">
-                              {(c.tags ?? []).slice(0, 3).map((x) => (
-                                <span key={x.databaseId} className="flxcrm-tag" style={{ ['--tc' as string]: x.color ?? '#64748b' }}>
-                                  {x.name}
-                                </span>
-                              ))}
-                            </span>
-                          )}
-                        </span>
-                      </a>
-                    </td>
-                    <td data-label={t('Role and segment')}>
-                      <span className="flxcrm-pills">
-                        <RolePills keys={c.roles ?? []} />
-                        {(c.ltv?.amount ?? 0) > 0 && <SegmentBadge segment={c.segment} label={c.segmentLabel} />}
-                      </span>
-                    </td>
-                    <td className="num" data-label={t('Value')}>
-                      {c.ltv && c.ltv.amount > 0 ? (
-                        <>
-                          <strong>{c.ltv.formatted}</strong>
-                          <small>{countsLabel(crm, c.donations ?? 0, c.orders ?? 0)}</small>
-                        </>
-                      ) : (
-                        <span className="flxcrm-muted">—</span>
-                      )}
-                    </td>
-                    <td data-label={t('Churn risk')}>
-                      <ChurnMeter churn={c.churn ?? 0} paid={(c.ltv?.amount ?? 0) > 0} risk={!!c.atRisk} />
-                    </td>
-                    <td data-label={t('Last activity')}>
-                      <span title={c.lastActivityAt?.label}>{c.lastActivityAt?.relative ?? '—'}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ListPages
-            id="flxcrm-contacts"
-            total={total}
-            per={per}
-            page={page}
-            locale={crm.lang}
-            onPage={(n) => setParam({ paged: n > 1 ? String(n) : '' })}
-            onPer={(v) => {
-              setPer(v);
-              setParam({ paged: '' });
-            }}
-          />
-        </>
-      )}
-      {confirmDelete && (
+      {can && confirmDelete && selected.size > 0 && (
         <Modal title={t('Delete contact')} onClose={() => setConfirmDelete(false)}>
           <p>{t('%s contacts will be deleted. Donations and orders stay in their own plugins; only the CRM cards are deleted.', num(selected.size))}</p>
           <div className="flxcrm-modal-actions">
-            <button type="button" className="button" onClick={() => setConfirmDelete(false)}>
+            <Button variant="outline" type="button" onClick={() => setConfirmDelete(false)}>
               {t('Cancel')}
-            </button>
-            <button type="button" className="button button-danger" disabled={bulkMut.isPending} onClick={() => void runBulk()}>
+            </Button>
+            <Button variant="destructive" type="button" disabled={bulkMut.isPending} onClick={() => void runBulk()}>
               {t('Delete')}
-            </button>
+            </Button>
           </div>
         </Modal>
       )}

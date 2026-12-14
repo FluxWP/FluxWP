@@ -16,7 +16,7 @@
     "text": {
       "type": "string",
       "default": "",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "style": {
       "type": "string",

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux GraphQL
  * Description:       Shared GraphQL API for FluxWP plugins: an embedded, pinned WPGraphQL, the Flux GraphQL kit (typed registration, permissions, errors, pagination, persisted queries, cache tags) and one upload endpoint for every package.
- * Version:           0.8.8
+ * Version:           0.9.3
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            FluxWP
@@ -23,7 +23,7 @@ if ( defined( 'FLXGQL_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXGQL_VERSION', '0.8.8' );
+define( 'FLXGQL_VERSION', '0.9.3' );
 define( 'FLXGQL_FILE', __FILE__ );
 define( 'FLXGQL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXGQL_URL', plugin_dir_url( __FILE__ ) );
@@ -62,6 +62,24 @@ require_once FLXGQL_DIR . 'includes/woo/cart-schema.php';
 FLXGQL_Store_Api::init();
 add_action( 'flx_gql_register_core', 'flx_gql_register_cart_schema', 40 );
 require_once FLXGQL_DIR . 'includes/checks.php';
+
+// WPGraphQL returns only a localized message. Mark this pre-execution rejection
+// so the navigator never replays a mutation on a resolver or permissions error.
+add_filter(
+	'graphql_authentication_error_status_code',
+	static function ( int $status, WP_Error $error ): int {
+		$user = get_current_user_id();
+		if ( 403 === $status && 'graphql_cookie_invalid_nonce' === $error->get_error_code()
+			&& $user && (string) $user === ( $_SERVER['HTTP_X_FLUX_SCREEN_USER'] ?? '' ) && ! headers_sent()
+		) {
+			header( 'X-Flux-Nonce-Invalid: 1' );
+		}
+		return $status;
+	},
+	10,
+	2
+);
+
 if ( is_admin() ) {
 	require_once FLXGQL_DIR . 'includes/admin.php';
 	// Shell of the Flux React screens in wp-admin and in-place navigation between them (docs/graphql/EKRAN-KABUGU.md).

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.91.3
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 1.91.2
+
+- Gelen kutusu ve sohbet listesi, süresi dolan doğrulama kodunu diğer açık panel istekleriyle birlikte yeniler.
+
+## 1.91.1
+
+- Boş mesaj kutusundaki gereksiz kaydırma çubukları giderildi. Uzun mesajlar için alan genişliğe göre büyüyor ve 160 pikselden sonra dikey kaydırma açılıyor.
+- Hazır yanıtların çerçeveleri belirginleştirildi, açık ve koyu temanın sohbet desenleri geri getirildi. Yükleme simgesi ortalandı ve gün başlıklarının üst üste binmesi önlendi.
+
+## 1.91.0
+
+- Çağrı Merkezi sohbet ekranında ReUI form bileşenleri, durum rozetleri ve sağdan açılan iletişim ayrıntıları kullanılmaya başlandı.
+
+## 1.90.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 1.90.0
 - Receipts (dekont) now live in Flux Payment. The duplicate check, the registration of every incoming receipt (WhatsApp, site), the `receipt_check` assistant tool, the bot studio duplicate warning and the receipt-AI record all call `flxpay_receipt_find` / `flxpay_receipt_register` (same sender + receipt number or same file, idempotent per message). Chat no longer answers the `flx_dekont_register` / `flx_dekont_seen` filters; Flux Payment does. Flux Payment is optional: without it a receipt is simply not recorded and no duplicate warning is shown.
 - Chat writes nothing to its own `flxc_dekonts` table any more and has no migration of its own. Old rows stay where they are until Flux Migrate moves them to Payment on request. Merging chats and removing a connection's chats also update the receipts' chat/message links in Payment.

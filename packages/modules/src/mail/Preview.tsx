@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxMailPreviewPdf } from '@fluxwp/graphql/operations';
 import type { FlxMailPreviewPdfInput } from '@fluxwp/graphql/types';
+import { Button, Card } from '@fluxwp/ui/reui';
 import { useMail } from './common';
 
 export type Device = 'desktop' | 'phone' | 'dark';
@@ -68,27 +69,27 @@ export function Preview({
   };
 
   return (
-    <div className={'flxi-preview' + (busy ? ' is-loading' : '')}>
+    <Card aria-busy={busy} className={'flxi-preview' + (busy ? ' is-loading' : '')}>
       <div className="flxi-preview__bar">
         {head}
         <div className="flxi-seg" role="group">
           {(['desktop', 'phone', 'dark'] as const).map((d) => (
-            <button key={d} type="button" className={device === d ? 'is-active' : ''} aria-pressed={device === d} onClick={() => onDevice(d)}>
+            <Button variant="ghost" size="icon-sm" key={d} type="button" className={device === d ? 'is-active' : ''} aria-pressed={device === d} onClick={() => onDevice(d)}>
               <span className={'dashicons dashicons-' + (d === 'desktop' ? 'desktop' : d === 'phone' ? 'smartphone' : 'admin-appearance')} />
               <span className="screen-reader-text">{t(d === 'desktop' ? 'Desktop' : d === 'phone' ? 'Phone' : 'Dark mode')}</span>
-            </button>
+            </Button>
           ))}
         </div>
-        <button type="button" className="button flxi-pdf-btn" disabled={wait} onClick={download}>
+        <Button variant="outline" type="button" className="flxi-pdf-btn" disabled={wait} onClick={download}>
           <span className="dashicons dashicons-pdf" aria-hidden="true" />
           {wait ? t('Preparing PDF…') : t('Download PDF')}
-        </button>
+        </Button>
       </div>
       <div className={'flxi-preview__frame' + (device === 'phone' ? ' is-mobile' : device === 'dark' ? ' is-dark' : '')}>
         <iframe ref={frame} title={t('Email preview')} sandbox="allow-same-origin" srcDoc={shown} onLoad={fit} />
       </div>
       {note ? <p className="flxi-muted flxi-preview__note">{note}</p> : null}
-    </div>
+    </Card>
   );
 }
 

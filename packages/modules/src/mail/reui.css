@@ -1,0 +1,101 @@
+/* Registry controls use the same theme as the WordPress islands and the dialogs
+ * that Radix mounts next to the screen. Keep the actual email and message colors. */
+.flxmail.flx-reui .flxi-wrap {
+	--flxi-p: var(--flux-primary);
+	--flxi-pd: var(--flux-primary);
+	--flxi-ink: var(--flux-text);
+	--flxi-text: var(--flux-text-muted);
+	--flxi-mint: var(--flux-surface2);
+	--flxi-line: var(--flux-border);
+	--flxi-red: var(--flux-danger);
+	--flxi-amber: var(--flux-warning);
+	--flxi-r: var(--flux-radius-lg);
+	color: var(--flux-text);
+}
+.flxmail .flxi-wrap :is(.flxi-muted, .flxi-row__desc, .flxi-field small, .flxi-empty) { color: var(--flux-text-muted); }
+.flxmail .flxi-wrap :is(.flxi-card, .flxmail-card, .flxi-stat, .flxi-preview, .flxi-subnav a, .flxi-more__menu, .flxi-server__head, .flxi-preview__bar) {
+	background-color: var(--flux-surface); border-color: var(--flux-border);
+}
+.flxmail .flxi-wrap :is(.flxi-card, .flxmail-card, .flxi-preview).cn-card {
+	display: block; gap: 0; min-width: 0; padding: 20px 22px; border-radius: var(--flxi-r);
+	box-shadow: 0 1px 2px rgb(0 0 0 / .04); overflow: visible;
+}
+.flxmail .flxi-wrap :is(.flxi-card--flush, .flxi-preview).cn-card { padding: 0; overflow: hidden; }
+.flxmail .flxi-card .cn-card-header { display: flex; padding: 0; }
+.flxmail .flxi-card .cn-card-title {
+	display: flex; align-items: center; gap: 8px; color: var(--flux-text);
+	font-weight: 650; font-size: 16px; letter-spacing: -.015em;
+}
+.flxmail .flxi-stats .cn-button.flxi-stat {
+	display: flex; flex-direction: column; align-items: stretch; text-align: start; height: auto;
+	gap: 1px; padding: 14px 16px; border-radius: var(--flxi-r); white-space: normal;
+}
+.flxmail .flxi-stat__n { font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.flxmail .flxi-stat__l { font-weight: 500; }
+.flxmail .flxi-stat--bad .flxi-stat__n, .flxmail .flxi-more__menu .flxi-danger { color: var(--flux-danger); }
+.flxmail .flxi-row { border-color: var(--flux-border); }
+.flxmail .flxi-wrap :is(.flxi-row:hover, .flxi-row:focus-within, .flxi-stat:hover, .flxi-seg, .flxi-logrow:hover td, .flxi-logrow:focus td) { background: var(--flux-surface2); }
+.flxmail .flxi-wrap :is(.cn-button-variant-link, .flxi-more__menu .cn-button) {
+	white-space: normal; height: auto; text-align: start; justify-content: flex-start;
+}
+.flxmail .flxi-wrap .cn-button-variant-link { padding: 0; }
+.flxmail .flxi-wrap .flxi-more__menu .cn-button { display: block; padding: 8px 10px; }
+.flxmail .flxi-seg .cn-button.is-active, .flxmail .flxi-seg .cn-label.is-active {
+	background: var(--flux-surface); color: var(--flux-text); box-shadow: 0 1px 3px rgb(0 0 0 / .12);
+}
+.flxmail .flxi-preview__bar { flex-wrap: wrap; }
+.flxmail .flxi-preview__subject { flex: 1 1 140px; }
+.flxmail .flxi-wrap .flxi-sticky { background: linear-gradient(transparent, var(--flux-bg) 40%); }
+.flxmail .flxi-wiz .cn-button.flxi-pick__card {
+	height: auto; white-space: normal; justify-content: flex-start; background: var(--flux-surface) !important;
+}
+.flxmail .flxi-test .cn-input + :is(.cn-native-select-wrapper, [data-slot=select-trigger]) { margin-top: 6px; }
+.flxmail .flxi-wrap .flxi-field.cn-label { display: block; line-height: 1.4; }
+.flxmail .flxi-field > :is(.cn-native-select-wrapper, [data-slot=select-trigger]) { width: 100%; }
+.flxmail .flxi-wrap .flxi-field .cn-native-select { padding-inline-end: 32px; }
+.flxmail .flxi-wrap .flxi-field :is(.cn-input, .cn-native-select, [data-slot=select-trigger], .cn-textarea) { border-color: var(--flux-border); }
+.flxmail .flxi-wrap .flxi-inline .cn-input { width: auto; flex: 1 1 200px; min-width: 0; }
+.flxmail .flxi-wrap .flxi-search.cn-input:not(:focus) { border-color: var(--flux-border) !important; }
+.flxmail .flxi-wrap .flxi-media--dark .cn-button-variant-link { color: white; }
+.flxmail .flxi-wrap .flxi-chip.cn-button { padding: 4px 10px; border-radius: 999px; }
+.flxmail .flxi-wrap .flxmail-note { display: block; margin: 10px 0 14px; line-height: 1.55; border-style: solid; }
+.flxmail .flxi-wrap .flxi-notice[data-slot="alert"] { display: flex; gap: 8px; border-style: solid; }
+.flxmail .flxi-notice .flxi-dismiss { margin-inline-start: auto; font-size: 18px; }
+.flxmail .flxi-tablewrap > .cn-table-container { overflow: visible; }
+.flxmail .flxi-wrap .flxi-table :is(th, td) { border-color: var(--flux-border); }
+.flxmail .flxi-wrap .flxi-table th { background: var(--flux-surface2); }
+.flxmail .flxi-wrap .flxi-table .flxi-nowrap { white-space: nowrap; }
+
+/* DialogContent owns the scroll boundary, with a fixed, keyboard-accessible close action. */
+.flxmail.flx-reui .cn-dialog-content.flxi-dialog {
+	display: flex; flex-direction: column; gap: 0; padding: 0; margin: 0; max-width: 96vw;
+	max-height: 92dvh; background: var(--flux-surface); border: 1px solid var(--flux-border);
+}
+.flxmail .flxi-dialog .flxi-dialog__head {
+	flex: none; display: block; padding: 16px 54px 16px 18px; background: var(--flux-surface);
+}
+.flxmail .flxi-dialog .cn-dialog-close { z-index: 2; }
+.flxmail .flxi-dialog.flxi-confirm-dialog { width: min(460px, 94vw); }
+.flxmail .flxi-confirm-dialog > p { padding: 16px 18px; margin: 0; }
+.flxmail .flxi-confirm-dialog > .flxi-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 0 18px 18px; margin: 0; }
+.flxmail .flxi-dialog .flxi-test__foot { background: var(--flux-surface); }
+.flxmail .flxmail-toasts { z-index: 100110; pointer-events: none; }
+
+/* These forms belong to WordPress. Leave editor controls and widget internals alone. */
+.flxmail .flxi-island :is(.flxi-queue-toolbar, .flxi-field, .flxi-inline) :is(select, input[type="text"], input[type="email"], input[type="search"]):not([data-slot], .wp-editor-wrap *) {
+	background-color: var(--flux-surface); border-color: var(--flux-border); color: var(--flux-text); border-radius: var(--flux-radius-sm); min-height: 36px;
+}
+.flxmail .flxi-island .button:not([data-slot], .wp-editor-wrap *) {
+	border-radius: var(--flux-radius-sm); background: var(--flux-surface); border-color: var(--flux-border); color: var(--flux-text); min-height: 34px;
+}
+.flxmail .flxi-island .button.button-primary:not([data-slot], .wp-editor-wrap *) {
+	background: var(--flux-primary); border-color: var(--flux-primary); color: var(--flux-primary-contrast);
+}
+@media (max-width: 782px) {
+	.flxmail .flxi-wrap .flxi-card.cn-card:not(.flxi-card--flush) { padding: 16px; }
+	.flxmail .flxi-wrap .cn-button:not(.flxi-stat) { max-width: 100%; white-space: normal; height: auto; min-height: 32px; overflow-wrap: anywhere; }
+	.flxmail .flxi-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+	.flxmail .flxi-wrap :is(.flxi-sticky, .flxi-conn-top) .cn-button { width: 100%; }
+	.flxmail .flxi-filters :is(.cn-native-select-wrapper, [data-slot=select-trigger]) { flex: 1 1 130px; min-width: 0; }
+	.flxmail .flxi-wrap .flxi-field :is(.cn-input, .cn-native-select, [data-slot=select-trigger], .cn-textarea) { font-size: 16px; }
+}
