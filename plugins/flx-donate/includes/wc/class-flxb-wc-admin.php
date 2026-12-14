@@ -371,7 +371,7 @@ class FLXB_WC_Admin {
 				echo '<ul class="flxwb-box__files">';
 				foreach ( $rec as $i => $r ) {
 					printf(
-						'<li><a href="%1$s" target="_blank" rel="noopener">%2$s</a><br><small>%3$s · %4$s</small>%5$s</li>',
+						'<li><a href="%1$s">%2$s</a><br><small>%3$s · %4$s</small>%5$s</li>',
 						esc_url( FLXB_WC_Receipts::url( $order, $i, true ) ),
 						esc_html( $r['name'] ),
 						esc_html( flx_date( (int) $r['at'], 'datetime' ) ),

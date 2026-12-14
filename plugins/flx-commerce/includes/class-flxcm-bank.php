@@ -300,7 +300,7 @@ final class FLXCM_Bank {
 		if ( $list && FLXCM_Receipts::can_read( $order ) ) {
 			echo '<ul style="margin:0 0 10px">';
 			foreach ( $list as $i => $r ) {
-				echo '<li>' . flxcm_icon( 'file', 14 ) . ' <a href="' . esc_url( FLXCM_Receipts::url( $order, $i, true ) ) . '" target="_blank" rel="noopener">' . esc_html( $r['name'] ) . '</a> <span class="description">' . esc_html( wp_date( 'd.m.Y H:i', (int) $r['at'] ) ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
+				echo '<li>' . flxcm_icon( 'file', 14 ) . ' <a href="' . esc_url( FLXCM_Receipts::url( $order, $i, true ) ) . '">' . esc_html( $r['name'] ) . '</a> <span class="description">' . esc_html( wp_date( 'd.m.Y H:i', (int) $r['at'] ) ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 			echo '</ul>';
 		} else {

@@ -13,7 +13,7 @@
 | Uç / akış | Paket | Neden | GraphQL tarafı |
 |---|---|---|---|
 | Dekont yükleme `POST /wp-json/flx-commerce/v1/receipt` ve form POST `flxcm_action=receipt` | flx-commerce | Multipart; misafir sipariş anahtarıyla yükler | Liste `flxCommerceReceipts`, onay `flxCommerceReceiptApprove` |
-| Dekont dosyası `GET /?flxcm_dekont=&i=` | flx-commerce | İkili dosya. `serve()` yalnız `edit_shop_orders` (onay yetkisi ayrıca `manage_woocommerce`) | `files.url` yalnız `edit_shop_orders` olana dolu |
+| `/private/commerce-receipts/<kimlik>` | flx-commerce | İkili dosya. Oturum açan sipariş sahibi veya `edit_shop_orders` yetkili personel görüntüleyebilir. | Yalnız `manage_woocommerce` yetkisi dosyayı açmaya yetmez. |
 | Ürün feed'i `GET /?flxcm_feed=google&key=` | flx-commerce | Google Merchant ve Meta katalog RSS XML bekler | `feedUrl` tam adres, yalnız `manage_woocommerce`; feed kapalıyken boş |
 | `flxcm_subs_tick`, `flxcm_daily`, `shutdown` pompası | flx-commerce | Saatlik tick, günlük `flush_dirty` / `cancel_stale`, GET sonu pompası | `flxCommerceRenewalsRun` yalnız `tick()` |
 | Shortcode `[flx_credit]` ve blok `flx/credit` | flx-commerce | Ortak FluxWP imzası | — |

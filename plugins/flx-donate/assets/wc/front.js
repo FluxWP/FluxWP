@@ -734,7 +734,7 @@
 					if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.message) || L.error);
 					var li = document.createElement('li');
 					var a = document.createElement(res.j.url ? 'a' : 'span');
-					if (res.j.url) { a.href = res.j.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+					if (res.j.url) a.href = res.j.url;
 					a.textContent = res.j.name;
 					var s = document.createElement('small'); s.textContent = res.j.date;
 					li.appendChild(a); li.appendChild(s);

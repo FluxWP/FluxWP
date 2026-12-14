@@ -66,7 +66,7 @@ Sağlayıcının `d` alanı abonelik metasında `_card` altında durur. iyzico s
 ## Bilerek duran uçlar
 
 - Misafir dekont yükleme: `POST /wp-json/flx-commerce/v1/receipt` ve form `flxcm_action=receipt` (multipart).
-- Dekont dosyası: `GET /?flxcm_dekont=`. `FLXCM_Receipts::serve()` yalnız `edit_shop_orders` (veya sipariş anahtarı) kabul eder. Onay yetkisi ayrıca `manage_woocommerce` içerir. GraphQL dosya adresini yalnız dosyayı açabilene verir; yalnız `manage_woocommerce` olan rol listede dekontu görür, `files.url` boştur. `serve()` nin `manage_woocommerce` kabul edip etmeyeceği ürün kararıdır; klasik davranış değiştirilmedi.
+- Dekontlar `/private/commerce-receipts/<kimlik>` veya düz kalıcı bağlantılarda `/?flxcm_receipt=<kimlik>` üzerinden açılır. Her istekte oturum ve sipariş sahipliği ya da `edit_shop_orders` yetkisi denetlenir. Yalnız `manage_woocommerce` yetkisi dosyayı açmaya yetmez. Sipariş anahtarı yalnızca yükleme içindir. Sunucuda `uploads/flxcm-dekont/` klasörüne doğrudan erişimi kapatın. Dekont adreslerini CDN ve sayfa önbelleğine almayın.
 - Ürün feed XML'i, checkout, havale ödeme sayfası, yenileme ödeme adresi, `[flx_credit]`, gizli ürün yönlendirmesi, WP pano widget'ı, saatlik cron ve `shutdown` pompası.
 - CSV indirme (`flxcm_customers_csv`, `flxcm_report_csv`) admin-post olarak kalır.
 - Ürün metaları WooCommerce kancasında kalır: `_flxcm_hidden`, `_flxcm_no_feed`, sepette aynı abonelik satırını değiştiren `validate`, adedi 1 yapan `individually`.
