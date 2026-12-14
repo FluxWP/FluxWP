@@ -956,6 +956,10 @@ flx_gql_mutation(
 				'type'        => 'String',
 				'description' => __( 'FluxWP role key (an administrator\'s role changes only when it differs).', 'flx-roles' ),
 			),
+			'changeRole' => array(
+				'type'        => 'Boolean',
+				'description' => 'Explicit request to change an existing administrator’s role.',
+			),
 			'org'        => array(
 				'type'        => 'Int',
 				'description' => __( 'Organization ID; 0 removes it.', 'flx-roles' ),

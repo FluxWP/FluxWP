@@ -20,6 +20,7 @@ export type Org = { id: number; name: string };
 export type Notice = { kind: 'success' | 'error'; text: string };
 
 const NEW_ORG = '-2';
+const KEEP_ROLE = '-keep-role-';
 
 type FormProps = {
   t: Translate;
@@ -179,7 +180,7 @@ function UserEdit({
     login: '',
     phone: user?.phone?.e164 ?? '',
     email: user?.email ?? '',
-    role: user?.wpRole ?? defaultRole,
+    role: user?.admin ? KEEP_ROLE : (user?.wpRole ?? defaultRole),
     org: String(user?.org?.id ?? 0),
     iban: user?.iban ?? '',
     ibanHolder: user?.ibanHolder ?? '',
@@ -189,7 +190,7 @@ function UserEdit({
   const phoneRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<{ text: string; field?: string | null } | null>(null);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((o) => ({ ...o, [k]: v }));
-  const role = roles.find((r) => r.key === f.role);
+  const role = roles.find((r) => r.key === (f.role === KEEP_ROLE ? user?.wpRole : f.role));
   // Organization and own IBAN belong to staff (FluxWP roles); kept visible when the person already has them.
   const staff = !!role?.flux || !!user?.org || !!user?.iban;
 
@@ -235,7 +236,7 @@ function UserEdit({
         lastName: f.lastName.trim(),
         email: f.email.trim(),
         phone: ph.value,
-        role: f.role,
+        ...(lockedRole || f.role === KEEP_ROLE ? {} : { role: f.role, ...(user?.admin ? { changeRole: true } : {}) }),
         org: staff && org > 0 ? org : 0,
         iban: staff ? f.iban.trim() : '',
         ibanHolder: staff ? f.ibanHolder.trim() : '',
@@ -247,6 +248,7 @@ function UserEdit({
   const bad = (field: string) => (error?.field === field ? ' is-bad' : '');
   const busy = save.isPending || mkOrg.isPending;
   const roleOptions: SelectOption[] = roles.filter((r) => r.assignable || r.key === f.role).map((r) => ({ value: r.key, label: r.label, group: r.flux ? t('Staff roles') : t('Other roles') }));
+  if (user?.admin) roleOptions.unshift({ value: KEEP_ROLE, label: t('Keep current roles') });
   const orgOptions: SelectOption[] = orgs ? [{ value: '0', label: t('None') }, ...orgs.map((o) => ({ value: String(o.id), label: o.name })), { value: NEW_ORG, label: t('+ New organization…') }] : [];
 
   return (
@@ -299,7 +301,8 @@ function UserEdit({
             ) : (
               <>
                 <Select value={f.role} onChange={(v) => set('role', v)} options={roleOptions} aria-label={t('Role')} />
-                {user?.admin && f.role !== user.wpRole && <small className="flxr-desc">{t('This administrator will lose administrator access.')}</small>}
+                {user?.admin && f.role === KEEP_ROLE && <small className="flxr-desc">{user.roleNames.join(', ')}</small>}
+                {user?.admin && f.role !== KEEP_ROLE && f.role !== 'administrator' && <small className="flxr-desc">{t('This administrator will lose administrator access.')}</small>}
               </>
             )}
           </div>

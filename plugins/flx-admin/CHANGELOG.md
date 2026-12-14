@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.4
+
+- Profil bilgilerini kaydetmek yöneticinin mevcut rollerini korur. Yönetici rolünü değiştirmek için açıkça seçim yapmak gerekir. Rol değişikliği reddedilirse profil alanları da kaydedilmez.
+
 ## 1.23.3
 
 - Mobil uygulamada tarayıcı onayından sonra profil alınırken HTTP 500 hatasına yol açan döngü düzeltildi. Uygulama erişimi denetlenirken rol adları ve açıklamaları çevrilmez. Yönetim ekranlarındaki çeviriler ve yetkiler korunur.
