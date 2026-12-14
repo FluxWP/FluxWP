@@ -1104,6 +1104,8 @@ type FlxRoleOrgCreatePayload {
 
 """Input for the flxRolePersonSave mutation."""
 input FlxRolePersonSaveInput {
+  """Explicit request to change an existing administrator’s role."""
+  changeRole: Boolean
   """
   This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """

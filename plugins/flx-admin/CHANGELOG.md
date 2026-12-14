@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.2
+
+- Kullanıcılar ekranında profil bilgilerini kaydetmek mevcut yönetici rollerini değiştirmez. Yönetici rolü değişiklikleri açık seçim gerektirir; reddedilen rol değişikliği profil alanlarını kaydetmez.
+
 ## 1.23.1
 
 - Menü simgeleri grup başlığına hizalandı. Dar görünümde seçili simge ortalanır ve yanında tek çizgi görünür.

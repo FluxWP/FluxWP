@@ -100,6 +100,7 @@
  "Country": "Ülke",
  "Role": "Rol",
  "You can't change your own role.": "Kendi rolünüzü değiştiremezsiniz.",
+ "Keep current roles": "Mevcut rolleri koru",
  "This administrator will lose administrator access.": "Bu yönetici, yönetici erişimini kaybedecek.",
  "Staff details": "Personel bilgileri",
  "Organization name": "Kurum adı",
