@@ -1,1 +1,1 @@
-FluxWP 1.0.7 fixes removing accounts with expired sessions. You can remove a site from this device even when the server is unavailable. Removing the last account returns you to sign-in.
+FluxWP 1.0.8 keeps the logo readable across light and dark sign-in screens. If you get HTTP 500 after browser approval, update the Flux Admin plugin on your WordPress site to version 1.23.3 or newer.
