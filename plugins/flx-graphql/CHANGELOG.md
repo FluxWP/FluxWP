@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4
+
+- Panelde sonradan açılan ayrıntıların ve tarihlerin yönetici hesabının dilinde gösterilmesi sağlandı.
+
 ## 0.9.3
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

@@ -8,7 +8,16 @@ node_modules/
 **/.expo/
 apps/mobile/ios/
 apps/mobile/android/
-/plugins/
+# Only these two offline PDF.js sources are bundled by the Android receipt viewer.
+/plugins/*
+!/plugins/flx-certificates/
+/plugins/flx-certificates/*
+!/plugins/flx-certificates/assets/
+/plugins/flx-certificates/assets/*
+!/plugins/flx-certificates/assets/vendor/
+/plugins/flx-certificates/assets/vendor/*
+!/plugins/flx-certificates/assets/vendor/pdf.min.js
+!/plugins/flx-certificates/assets/vendor/pdf.worker.min.js
 /themes/
 /docs/
 /bin/

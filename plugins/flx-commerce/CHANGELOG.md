@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.9.3
+
+- Havale dekontları her görüntülemede oturum ve sipariş yetkisi denetlenerek açılır. Eski dosya bağlantıları kapatıldı.
+
 ## 0.9.2
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

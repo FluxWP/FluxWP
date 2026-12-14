@@ -71,10 +71,11 @@ type View = {
   compact: boolean;
   grid: boolean;
   stripes: boolean;
+  summary: boolean;
 };
 function presetView(preset: DataTablePreset): View {
   return {
-    preset, stripes: false, columns: {}, widths: {}, order: [], compact: preset === 'simple', grid: preset === 'detailed',
+    preset, summary: false, stripes: false, columns: {}, widths: {}, order: [], compact: preset === 'simple', grid: preset === 'detailed',
     tools: preset === 'simple' ? { filters: false, selection: false, pagination: false, resizing: false, reordering: false } : {},
   };
 }
@@ -93,6 +94,7 @@ function restore(key: string, fallback: DataTablePreset): View {
       }
       for (const id of FEATURES) if (typeof saved.tools?.[id] === 'boolean') view.tools[id] = saved.tools[id];
       if (typeof saved.compact === 'boolean') view.compact = saved.compact;
+      if (typeof saved.summary === 'boolean') view.summary = saved.summary;
       if (typeof saved.stripes === 'boolean') view.stripes = saved.stripes;
       if (typeof saved.grid === 'boolean') view.grid = saved.grid;
       return view;
@@ -180,13 +182,13 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
   ));
   const picker = (
     <div className="flx-data__actions">
-      {props.columnFilters && <Button type="button" variant="outline" size="icon-sm" title={s.row} aria-label={s.row}
+      {props.columnFilters && <Button type="button" variant="outline" size="icon" title={s.row} aria-label={s.row}
         aria-expanded={filterRow} className="flx-data__rowtoggle" onClick={() => setFilterRow(!filterRow)}>
         <ListFilter />{props.columnFilters.count > 0 && <span>{props.columnFilters.count.toLocaleString(locale)}</span>}
       </Button>}
       {grouped && <Popover onOpenChange={() => { setTerm(''); setCategory(''); }}>
         <PopoverTrigger asChild>
-          <Button variant="outline" type="button" size="sm" aria-label={s.columns} title={s.columns} className="flx-data__columns">
+          <Button variant="outline" type="button" aria-label={s.columns} title={s.columns} className="flx-data__columns">
             <Columns3 /><span className="flx-data__tool-label">{s.columns}</span>
           </Button>
         </PopoverTrigger>
@@ -205,7 +207,7 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
       </Popover>}
       <Popover open={settings} onOpenChange={setSettings}>
       <PopoverTrigger asChild>
-        <Button type="button" className="flx-data__view" variant="outline" size="sm" aria-label={s.view} title={s.view}>
+        <Button type="button" className="flx-data__view" variant="outline" aria-label={s.view} title={s.view}>
           <SlidersHorizontal aria-hidden /><span className="flx-data__tool-label">{s.view}</span>
         </Button>
       </PopoverTrigger>
@@ -215,7 +217,7 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
           {PRESETS.map((preset) => (
             <Button type="button" key={preset} size="sm" variant={preset === view.preset ? 'default' : 'outline'}
               aria-pressed={preset === view.preset}
-              onClick={() => update({ ...presetView(preset), order: view.order, widths: view.widths })}>{s[preset]}</Button>
+              onClick={() => update({ ...presetView(preset), summary: view.summary, order: view.order, widths: view.widths })}>{s[preset]}</Button>
           ))}
         </div>
         {!grouped && <fieldset><legend>{s.columns}</legend>{checkboxes}</fieldset>}
@@ -228,6 +230,10 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
               {s[name]}
             </label>
           ))}
+          {!!props.summary?.length && <label>
+            <input type="checkbox" checked={view.summary} onChange={e => update({ ...view, summary: e.currentTarget.checked })} />
+            {s.overview}
+          </label>}
           {(['compact', 'grid', 'stripes'] as const).map((name) => (
             <label key={name}><input type="checkbox" checked={view[name]}
               onChange={(e) => update({ ...view, [name]: e.currentTarget.checked })} />{s[name]}</label>
@@ -257,7 +263,7 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
   return (
     <div className="flx-data flx-reui" data-preset={view.preset} data-compact={view.compact} data-grid={view.grid} data-stripes={view.stripes}>
       {props.header && <div className="flx-data__header">{props.header}</div>}
-      {props.summary && <div className="flx-data__summary">{props.summary.map(item => {
+      {view.summary && !!props.summary?.length && <div className="flx-data__summary">{props.summary.map(item => {
         const body = <><span>{item.label}</span><strong>{item.value}</strong>{item.note && <small>{item.note}</small>}</>;
         return item.onClick ? <button key={item.label} type="button" onClick={item.onClick} aria-pressed={item.active}>{body}</button>
           : <div key={item.label}>{body}</div>;
@@ -269,7 +275,7 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
             <SelectField value={sort.key} aria-label={s.sorting} onValueChange={value => sort.onChange(value as Key)}>
               {sortable.map((col) => <SelectOption key={col.id} value={col.sortKey!}>{col.label}</SelectOption>)}
             </SelectField>
-            <Button type="button" size="icon-lg" variant="outline" aria-label={ascending ? s.desc : s.asc} onClick={() => sort.onChange(sort.key)}>
+            <Button type="button" size="icon" variant="outline" aria-label={ascending ? s.desc : s.asc} onClick={() => sort.onChange(sort.key)}>
               <Direction aria-hidden />
             </Button>
           </div>
@@ -278,7 +284,7 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
       </div>
       {props.columnFilters && filterRow && <div className="flx-data__mobile-fields">
         {ordered.map(col => col.filter && <label key={col.id}>{col.label}{col.filter}</label>)}
-        <Button type="button" variant="ghost" size="sm" onClick={props.columnFilters.clear}>{s.clear}</Button>
+        <Button type="button" variant="ghost" onClick={props.columnFilters.clear}>{s.clear}</Button>
       </div>}
       {status && !(props.columnFilters && filterRow) ? status : (
         <>
@@ -363,9 +369,9 @@ function TableView<Row, Key extends string>(props: DataTableProps<Row, Key>) {
       )}
       {pagination && (enabled('pagination') ? <ListPages {...pagination} id={id} locale={locale} /> : pages > 1 && (
         <nav className="flx-data__pager" aria-label={s.pagination}>
-          <Button type="button" variant="outline" size="icon-lg" disabled={pagination.page <= 1} aria-label={s.prev} onClick={() => pagination.onPage(pagination.page - 1)}><ChevronLeft /></Button>
+          <Button type="button" variant="outline" size="icon" disabled={pagination.page <= 1} aria-label={s.prev} onClick={() => pagination.onPage(pagination.page - 1)}><ChevronLeft /></Button>
           <span>{pagination.page} / {pages}</span>
-          <Button type="button" variant="outline" size="icon-lg" disabled={pagination.page >= pages} aria-label={s.next} onClick={() => pagination.onPage(pagination.page + 1)}><ChevronRight /></Button>
+          <Button type="button" variant="outline" size="icon" disabled={pagination.page >= pages} aria-label={s.next} onClick={() => pagination.onPage(pagination.page + 1)}><ChevronRight /></Button>
         </nav>
       ))}
     </div>

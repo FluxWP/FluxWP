@@ -42,3 +42,17 @@
   .flx-reui.flxb .flxdn-sheet-body { padding: 1rem; }
   .flx-reui.flxb .flxdn-sheet [data-slot=sheet-footer] > * { flex: 1 1 auto; }
 }
+
+/* Receipt previews can open from the side sheet or from the full donation page. */
+.flx-reui.flxb .flxdn-receipt-link.cn-button {
+  height: auto; white-space: normal; max-width: 100%; padding: 0; text-align: start; overflow-wrap: anywhere;
+}
+.flx-reui.flxb .cn-dialog-overlay:has(+ .flxdn-receipt-preview) { z-index: 100102; }
+.flx-reui.flxb .flxdn-receipt-preview[data-slot=dialog-content] {
+  z-index: 100103;
+  max-width: min(58rem, calc(100% - 1.5rem));
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.flx-reui.flxb .flxdn-receipt-preview .flx-fp-frame { width: 100%; height: min(70dvh, 54rem); }
+.flx-reui.flxb .flxdn-receipt-preview .flx-fp-media { max-width: 100%; max-height: 70dvh; }

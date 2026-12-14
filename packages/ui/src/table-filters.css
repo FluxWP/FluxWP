@@ -18,7 +18,6 @@
   width: 100%; min-width: 0; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding-inline: 8px;
 }
 .flx-reui .cn-popover-content.flx-rule-popup { width: min(580px,calc(100vw - 24px)); }
-.flx-reui .flx-rules > .cn-button { height: var(--flux-control-h); min-height: var(--flux-control-h); }
 .flx-rules,.flx-rule-chips,.flx-rule-buttons,.flx-rule-line,.flx-data__column-search {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
 }

@@ -365,7 +365,7 @@ class FLXB_WC_Admin {
 		}
 		if ( $havale ) {
 			echo '<p>' . esc_html__( 'Reference code:', 'flx-donate' ) . '<br><code>' . esc_html( FLXB_WC_Havale::reference( $order ) ) . '</code></p>';
-			$rec = FLXB_WC_Receipts::of( $order );
+			$rec = FLXB_WC_Receipts::can_read( $order ) ? FLXB_WC_Receipts::of( $order ) : array();
 			echo '<p><strong>' . esc_html__( 'Receipts', 'flx-donate' ) . '</strong></p>';
 			if ( $rec ) {
 				echo '<ul class="flxwb-box__files">';

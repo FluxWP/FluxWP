@@ -1,16 +1,47 @@
 // Donation approval queue (`flxb-review`).
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
-import { bagisReview, type PendingDonation } from '@fluxwp/core';
+import { bagisReview, loadReviewReceipt, type PendingDonation, type ReviewReceipt } from '@fluxwp/core';
 import { useAccount, useApi, useRenderer } from '@fluxwp/runtime';
 import { Avatar, Button, EmptyState, IconButton, Skeleton, Text } from '@/ui/primitives';
 import { useScreenTitle } from '../kit';
 import { ChromeFrame } from '@/shell/chrome';
+import { ReceiptPdf } from './ReceiptPdf';
+
+// A receipt lives only while its detail view is mounted. Keep bytes out of persistent query caches.
+function Receipt({ receipt }: { receipt: ReviewReceipt }) {
+  const { t } = useTranslation();
+  const api = useApi();
+  const { url, type } = receipt;
+  const [attempt, setAttempt] = useState(0);
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const reader = new FileReader();
+    const fail = () => { if (!controller.signal.aborted) setSrc(''); };
+    reader.onerror = fail;
+    reader.onload = () => {
+      if (!controller.signal.aborted) setSrc(typeof reader.result === 'string' ? reader.result : '');
+    };
+    loadReviewReceipt(api, { url, type }, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
+      if (typeof result === 'string') setSrc(result);
+      else reader.readAsDataURL(result);
+    }).catch(fail);
+    return () => { controller.abort(); reader.abort(); };
+  }, [api, type, url, attempt]);
+
+  if (src === null) return <Text tone="muted">{t('mobile.states.loading')}</Text>;
+  if (!src) return <Button kind="secondary" label={t('mobile.states.retry')} onPress={() => { setSrc(null); setAttempt(attempt + 1); }} />;
+  const label = t('mobile.screens.review.receipt');
+  if (type === 'pdf') return <ReceiptPdf uri={src} label={label} onError={() => setSrc('')} />;
+  return <Image source={{ uri: src }} cachePolicy="none" style={styles.receipt} contentFit="contain" accessibilityLabel={label} onError={() => setSrc('')} />;
+}
 
 const Row = memo(function Row({ item, onPress }: { item: PendingDonation; onPress: () => void }) {
   return (
@@ -99,10 +130,8 @@ export default function ReviewScreen(_props: { params: Record<string, string> })
             </View>
           ))}
           <Text variant="label">{t('mobile.screens.review.receipt')}</Text>
-          {sel.receipt?.type === 'image' ? (
-            <Image source={{ uri: sel.receipt.url }} style={styles.receipt} contentFit="contain" accessibilityLabel={t('mobile.screens.review.receipt')} />
-          ) : sel.receipt ? (
-            <Button kind="secondary" label={sel.receipt.name || 'PDF'} onPress={() => renderer.nav.openUrl(sel.receipt!.url)} />
+          {sel.receipt?.url ? (
+            <Receipt key={JSON.stringify([account.id, sel.id, sel.receipt.url])} receipt={sel.receipt} />
           ) : (
             <Text tone="muted">{t('mobile.screens.review.noReceipt')}</Text>
           )}

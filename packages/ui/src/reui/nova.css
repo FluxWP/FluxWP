@@ -2006,6 +2006,10 @@
   min-height: calc(var(--spacing) * 16);
 }
 
+.flx-reui .w-72 {
+  width: calc(var(--spacing) * 72);
+}
+
 .flx-reui .w-fit {
   width: fit-content;
 }
@@ -2052,6 +2056,10 @@
 
 .flx-reui .origin-\(--radix-dropdown-menu-content-transform-origin\) {
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+
+.flx-reui .origin-\(--radix-popover-content-transform-origin\) {
+  transform-origin: var(--radix-popover-content-transform-origin);
 }
 
 .flx-reui .origin-\(--radix-select-content-transform-origin\) {

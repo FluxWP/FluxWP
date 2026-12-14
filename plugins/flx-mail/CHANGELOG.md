@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.36.2
+
+- Posta kutusundaki ortak düğme boyutları panel temasıyla eşitlendi.
+
 ## 1.36.1
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

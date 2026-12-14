@@ -25,3 +25,21 @@ export const bagisReview = (api: ApiClient) => ({
   reject: (id: number, reason: string, notify = true) =>
     api<{ ok: boolean; status_label: string }>(`flxb/v1/app/donations/${id}/reject`, { method: 'POST', body: { reason, notify } }),
 });
+
+export type ReviewReceipt = NonNullable<PendingDonation['receipt']>;
+
+/** The account client verifies origin and installation path, and refreshes expired tokens.
+ * Older servers return signed URLs. Never attach credentials to these or to third-party media. */
+export async function loadReviewReceipt(api: ApiClient, receipt: Pick<ReviewReceipt, 'url' | 'type'>, signal: AbortSignal): Promise<Blob | string> {
+  if (receipt.type === 'image' && receipt.url.startsWith('data:image/svg+xml;utf8,')) return receipt.url; // Demo.
+  const url = new URL(receipt.url);
+  const route = url.searchParams.get('rest_route') ?? url.pathname;
+  const privateRoute = /\/flxb\/v1\/app\/receipts\/[a-f0-9]{64}$/.test(route);
+  const blob = await api<Blob>(receipt.url, {
+    as: 'blob', signal, anonymous: !privateRoute,
+    headers: { Accept: receipt.type === 'pdf' ? 'application/pdf' : 'image/*' },
+  });
+  const expected = receipt.type === 'pdf' ? /^application\/pdf$/i : /^image\/(jpeg|png|webp|heic|heif|gif|avif)$/i;
+  if (!blob?.size || !expected.test(blob.type.split(';')[0] ?? '')) throw new Error('Invalid receipt');
+  return blob;
+}

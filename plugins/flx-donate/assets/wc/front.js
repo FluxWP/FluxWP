@@ -724,12 +724,18 @@
 			var label = btn.querySelector('span'), old = label ? label.textContent : '';
 			if (label) label.textContent = L.uploading || '…';
 			showErr('');
-			fetch(L.rest + 'receipt', { method: 'POST', body: fd, credentials: 'omit' })
+			var nonce = box.getAttribute('data-preview-nonce');
+			fetch(L.rest + 'receipt', {
+				method: 'POST', body: fd, credentials: nonce ? 'same-origin' : 'omit',
+				headers: nonce ? { 'X-WP-Nonce': nonce } : {}
+			})
 				.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
 				.then(function (res) {
 					if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.message) || L.error);
 					var li = document.createElement('li');
-					var a = document.createElement('a'); a.href = res.j.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = res.j.name;
+					var a = document.createElement(res.j.url ? 'a' : 'span');
+					if (res.j.url) { a.href = res.j.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+					a.textContent = res.j.name;
 					var s = document.createElement('small'); s.textContent = res.j.date;
 					li.appendChild(a); li.appendChild(s);
 					if (list) { list.appendChild(li); list.hidden = false; }

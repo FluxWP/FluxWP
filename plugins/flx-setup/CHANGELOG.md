@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.9.3
+
+- Güncellemesi olan paketler önce, diğer kurulu paketler ikinci, kurulu olmayanlar son sırada gösterilir. Geçmiş tablosunda tüm kayıtlar aranabilir, sıralanabilir ve filtrelenebilir. Özet sayaçları her tabloda Görünüm menüsünden açılabilir.
+- Paketler ekranında toplu güncelleme, işlem günlüğü ve satır düğmeleri artık Sütunlar ve Görünüm ile aynı yükseklikte. Dar ekranlarda günlük düğmeleri alt satıra geçebilir.
+
 ## 1.9.2
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

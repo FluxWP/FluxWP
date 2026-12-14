@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.69.3
+
+- Yüklenen dekontları yalnız oturum açmış sipariş sahibi ve yetkili personel görüntüleyebilir. Eski dosya bağlantıları kapatıldı. Bağış detayında dosyalar panel içinde açılır ve ödeme bilgileri kullanıcının dilinde gösterilir.
+
 ## 2.69.2
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

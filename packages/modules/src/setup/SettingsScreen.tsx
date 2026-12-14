@@ -133,14 +133,14 @@ function Settings() {
                   ) : (
                     <>
                       {x.canMoveUp && (
-                        <Button variant="ghost" size={null} type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'UP', id: x.id } })}>
+                        <Button variant="ghost" type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'UP', id: x.id } })}>
                           {t('Move up')}
                         </Button>
                       )}
-                      <Button variant="ghost" size={null} type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'TOGGLE', id: x.id } })}>
+                      <Button variant="ghost" type="button" className="flxk-linkbtn" onClick={() => change.mutate({ input: { op: 'TOGGLE', id: x.id } })}>
                         {x.enabled ? t('Turn off') : t('Turn on')}
                       </Button>
-                      <Button variant="ghost" size={null} type="button" className="flxk-linkbtn is-danger" onClick={() => setConfirm(x)}>
+                      <Button variant="ghost" type="button" className="flxk-linkbtn is-danger" onClick={() => setConfirm(x)}>
                         {t('Delete')}
                       </Button>
                     </>
@@ -226,9 +226,7 @@ function GraphqlCard({ status: g, t }: { status: Data['flxSetupGraphqlStatus']; 
           {!g.phpOk && <span>{t('%1$s needs PHP %2$s or newer; this site runs PHP %3$s. Raise the PHP version in the hosting panel.', 'Flux GraphQL', g.phpMin, g.phpVersion)}</span>}
         </div>
         {g.actionUrl && (
-          <a className="flxk-btn" href={g.actionUrl}>
-            {g.actionLabel}
-          </a>
+          <Button asChild variant="outline" className="flxk-btn"><a href={g.actionUrl}>{g.actionLabel}</a></Button>
         )}
       </div>
     </>
@@ -278,7 +276,7 @@ function CloudCard({ cloud: c, t, onNotice }: { cloud: Data['flxSetupCloud']; t:
     return (
       <div className="flxk-cloud-hidden">
         <span className="flxk-muted">{c.hideDays === 0 ? t('The FluxWP account card is hidden.') : t('The FluxWP account card is hidden for %d days after you close it.', c.hideDays)}</span>
-        <Button variant="ghost" size={null} type="button" className="flxk-linkbtn" disabled={card.isPending} onClick={() => card.mutate({ input: { hide: false } })}>
+        <Button variant="ghost" type="button" className="flxk-linkbtn" disabled={card.isPending} onClick={() => card.mutate({ input: { hide: false } })}>
           {t('Show now')}
         </Button>
       </div>
@@ -317,9 +315,7 @@ function CloudCard({ cloud: c, t, onNotice }: { cloud: Data['flxSetupCloud']; t:
         </div>
         <div className="flxk-cloud__actions">
           {c.manageUrl && (
-            <a className="flxk-btn" href={c.manageUrl} target="_blank" rel="noopener noreferrer">
-              {t('Manage account')}
-            </a>
+            <Button asChild variant="outline" className="flxk-btn"><a href={c.manageUrl} target="_blank" rel="noopener noreferrer">{t('Manage account')}</a></Button>
           )}
           {c.actions.map((a) => (
             <form key={a.action} method="post" action={c.postUrl}>
@@ -332,7 +328,7 @@ function CloudCard({ cloud: c, t, onNotice }: { cloud: Data['flxSetupCloud']; t:
           ))}
         </div>
         {!c.connected && (
-          <Button variant="ghost" size={null} type="button" className="flxk-cloud__close" aria-label={t('Hide')} title={t('Hide')} disabled={card.isPending} onClick={() => card.mutate({ input: { hide: true } })}>
+          <Button variant="ghost" size="icon" type="button" className="flxk-cloud__close" aria-label={t('Hide')} title={t('Hide')} disabled={card.isPending} onClick={() => card.mutate({ input: { hide: true } })}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>

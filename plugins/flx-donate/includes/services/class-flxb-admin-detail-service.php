@@ -163,9 +163,15 @@ final class FLXB_Admin_Detail_Service {
 	/**
 	 * @param array<string,mixed> $d Donation.
 	 */
-	private static function method_label( array $d ): string {
-		$order = self::order( $d );
-		return $order && '' !== $order->get_payment_method_title() ? $order->get_payment_method_title() : self::s( flxb_provider_label( self::s( $d['provider'] ?? '' ) ) );
+	private static function method_label( array $d, ?WC_Order $order = null ): string {
+		$order = $order ?? self::order( $d );
+		$title = $order ? $order->get_payment_method_title() : '';
+		// WooCommerce saves the checkout language. Translate only our gateway's uncustomised default.
+		if ( $order && 'Bank transfer' === $title && class_exists( 'FLXB_WC_Havale' )
+			&& FLXB_WC_Havale::ID === $order->get_payment_method() && '' === FLXB_WC_Havale::option( 'title' ) ) {
+			return __( 'Bank transfer', 'flx-donate' );
+		}
+		return '' !== $title ? $title : self::s( flxb_provider_label( self::s( $d['provider'] ?? '' ) ) );
 	}
 
 	/**
@@ -284,7 +290,7 @@ final class FLXB_Admin_Detail_Service {
 		$order = $order instanceof WC_Order ? $order : null;
 		$total = $order ? (float) $order->get_total() : array_sum( array_map( static fn( $s ): float => self::f( $s['amount'] ?? 0 ), $sibs ) );
 		$cur   = $order ? $order->get_currency() : self::s( $d['currency'] ?? '' );
-		$bits  = array( self::money( $total, $cur, 2 ), $order ? $order->get_payment_method_title() : self::s( flxb_provider_label( self::s( $d['provider'] ?? '' ) ) ) );
+		$bits  = array( self::money( $total, $cur, 2 ), self::method_label( $d, $order ) );
 		if ( $order ) {
 			/* translators: %s: order number */
 			$bits[] = sprintf( __( 'order #%s', 'flx-donate' ), $order->get_order_number() );
