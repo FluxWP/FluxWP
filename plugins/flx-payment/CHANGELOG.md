@@ -1,5 +1,9 @@
 # Flux Payment
 
+## 1.0.5
+
+- Eski Flux POS etkin durumdayken Flux Payment açıldığında logo fonksiyonlarının aynı adı kullanmasından kaynaklanan HTTP 500 hatası giderildi.
+
 ## 1.0.4
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
