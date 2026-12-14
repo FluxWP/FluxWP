@@ -149,3 +149,55 @@ if ( flx_url_is_public( $url ) ) { /* ... */ }
 - The core loads on `after_setup_theme`: guard with `function_exists( 'flx_safe_remote_get' )` and refuse the request when it is missing.
 
 Checks: `php tools/brand/tests/http.php`.
+
+## Public static files (1.11.0)
+
+The shared loader registers every active FluxWP plugin and theme. The newest copy loads
+`assets/wordpress.php`. Keep complete source URLs in package code and stored content. The
+enqueue filters, response handler and mail filter replace them with
+`{site_url}/assets/{32 lowercase hex characters}.{extension}`. For generated CSS, inline
+configuration or a URL that leaves WordPress through another transport, pass the complete
+URL to `flx_public_assets( $url )` after `after_setup_theme`. Send final URLs to JavaScript
+instead of constructing filenames from a base directory in the browser.
+
+The name uses HMAC-SHA256 with the WordPress auth salt. Version-query changes alone have
+no effect. CSS includes the published names of its dependencies. The Vite module graph
+shares one revision to support circular imports. Private manifests, maps, PHP, traversal
+and symlinks are excluded. New browser-readable formats and directories must also be
+covered by the publisher's allowlist and the server rules. For imported attachments
+only `_flxk_media` records and their exact image sizes qualify.
+
+### Deployment
+
+* Give PHP write access to `ABSPATH/assets/` and serve it at the WordPress site URL.
+  Use the same persistent filesystem on all workers and web servers. Disable directory
+  indexes and access to dotfiles. In read-only environments publication can fall back to
+  the original URL. Verify permissions before enabling legacy path restrictions.
+* Deploy the matching Apache or Nginx configuration in `docker-wordpress/config/`.
+  For standard Apache installations, WordPress also includes the blocking rules when
+  permalinks are regenerated. Custom content paths, aliases, subdirectory or CDN origins
+  need matching rules on the server that serves those files. WordPress cannot intercept
+  direct requests handled by a separate file server.
+* Purge cached HTML and any CDN copies of source URLs at rollout. Test a public page, a
+  panel screen and an old asset URL. Old links in previously sent messages may stop
+  working. Keep the generated directory across releases and backups so previously sent
+  opaque URLs continue to work. Long-lived copies accumulate. Remove obsolete copies
+  only once cached pages and saved references no longer need them.
+* `.flx-<package>` and `.flx-media/` mark legacy paths to deny. To roll back, remove
+  the corresponding server restrictions or markers, set `FLX_PUBLIC_ASSETS` to false,
+  regenerate Apache rules and clear page caches. Keep the public copies in place.
+* Public files are accessible to anyone with the URL. Only publish material intended for
+  public distribution. Image processing removes common EXIF, IPTC, XMP, comment and
+  text fields from the public copy. Original files and the media library stay intact.
+  This does not anonymize visible content, all video/document metadata, code or API data.
+
+### Checks
+
+Run the standalone regression suite and optionally check all eligible package files
+against a temporary destination. The full scan can take several hundred MB of disk.
+
+```sh
+python3 tools/brand/sync.py --check . ../wp-extras
+php tools/brand/tests/assets.php
+php tools/brand/tests/assets.php . ../wp-extras
+```

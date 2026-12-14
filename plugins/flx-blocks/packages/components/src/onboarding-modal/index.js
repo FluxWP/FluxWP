@@ -67,7 +67,7 @@ const OnboardingModal = ({ steps, isOpen, onRequestClose, onSubmit }) => {
 		>
 			<div className={'header'} style={ steps[currentStep]?.containerData?.headerStyle }>
 				<img
-					src={flxbk_params.flxBlocksUrl + 'assets/icon.svg'}
+					src={flxbk_params.blockAssets.icon}
 					alt={'Flux Block Editor'}
 				/>
 				<div className={'close'} onClick={handleClose}>

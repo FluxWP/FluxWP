@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.2
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 1.23.1
 
 - Menü simgeleri grup başlığına hizalandı. Dar görünümde seçili simge ortalanır ve yanında tek çizgi görünür.

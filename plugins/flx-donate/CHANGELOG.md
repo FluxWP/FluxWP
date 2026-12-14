@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.69.2
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 2.69.1
 
 - Bağış listesi, kayıt düzenleme, raporlar ve ayarlardaki açılır menüler ortak ReUI bileşenine geçti. Form alanlarına tıklandığında görünen koyu çerçeve düzeltildi.

@@ -292,6 +292,24 @@ function flx_admin_screen_chunks( array $s ): array {
 }
 
 /**
+ * The navigator resolves bare preload names against the published entry URL.
+ * Keep the manifest names for local checks, and translate only the names sent to the browser.
+ *
+ * @param FlxAdminScreen $s Screen.
+ * @return list<string>
+ */
+function flx_admin_screen_public_chunks( array $s ): array {
+	$files = flx_admin_screen_chunks( $s );
+	if ( ! function_exists( 'flx_public_assets' ) ) {
+		return $files;
+	}
+	return array_map(
+		static fn ( string $file ): string => basename( flx_public_assets( $s['assets_url'] . $file ) ),
+		$files
+	);
+}
+
+/**
  * Where a page sits in the admin menu: file (admin.php, users.php…), URL, capability, title, hook suffix.
  *
  * @param string $page Page slug.
@@ -867,7 +885,7 @@ function flx_admin_screen_print_routes( string $current, string $el ): void {
 		$s     = flx_admin_screen_assets( $s );
 		$b     = flx_admin_screen_bundle( $s );
 		if ( ! isset( $b['screens'] ) ) {
-			$chunks[ $b['id'] ][ $s['module'] ] ??= flx_admin_screen_chunks( $s );
+			$chunks[ $b['id'] ][ $s['module'] ] ??= flx_admin_screen_public_chunks( $s );
 		}
 		$items = flx_admin_screen_preload_items( $s, array() );
 		$opts  = flx_admin_screen_options( $page, $s, $page === $current ? flx_admin_screen_extra() : array() );
@@ -1006,5 +1024,5 @@ function flx_admin_screen_unavailable( string $reason = '' ): void {
 function flx_admin_screen_failsafe( string $container ): void {
 	$fail = $container . '-fail';
 	echo flx_admin_screen_fail_html( '', false, $fail ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in flx_admin_screen_fail_html().
-	echo '<script>(function(w,d){var c=' . wp_json_encode( $container ) . ',f=' . wp_json_encode( $fail ) . ';function show(){var e=d.getElementById(f),el=d.getElementById(c);if(!e||!e.hidden||!el||el.querySelector("*:not(noscript)"))return;el.textContent="";el.style.display="none";e.hidden=false;}function bad(t){return t&&t.tagName==="SCRIPT"&&/\/assets\/(flux|runtime)\//.test(t.src||"");}w.addEventListener("error",function(e){if(bad(e.target))show();},true);w.addEventListener("unhandledrejection",function(e){var m=String(e.reason&&e.reason.message||e.reason||"");if(/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(m))show();});w.addEventListener("load",function(){setTimeout(show,6000);});})(window,document);</script>';
+	echo '<script>(function(w,d){var c=' . wp_json_encode( $container ) . ',f=' . wp_json_encode( $fail ) . ';function show(){var e=d.getElementById(f),el=d.getElementById(c);if(!e||!e.hidden||!el||el.querySelector("*:not(noscript)"))return;el.textContent="";el.style.display="none";e.hidden=false;}function bad(t){return t&&t.tagName==="SCRIPT"&&/\/assets\/(?:(?:flux|runtime)\/|[a-f0-9]{32}\.m?js(?:[?#]|$))/.test(t.src||"");}w.addEventListener("error",function(e){if(bad(e.target))show();},true);w.addEventListener("unhandledrejection",function(e){var m=String(e.reason&&e.reason.message||e.reason||"");if(/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(m))show();});w.addEventListener("load",function(){setTimeout(show,6000);});})(window,document);</script>';
 }

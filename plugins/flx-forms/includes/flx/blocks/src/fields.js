@@ -316,10 +316,9 @@ function starterOptions(type) {
 // Country, state and city lists come from the files Flux Forms ships.
 const geoCache = {};
 function fetchGeo(path, isScript) {
-	const base = cfg().geoUrl || '';
 	if (!geoCache[path]) {
 		geoCache[path] = window
-			.fetch(base + path, { credentials: 'same-origin' })
+			.fetch(path, { credentials: 'same-origin' })
 			.then((r) => {
 				if (!r.ok) {
 					throw new Error(String(r.status));
@@ -343,7 +342,7 @@ const slugify = (s) => String(s || '').replace(/\s+/g, '_').toLowerCase();
 export function geoOptions(type, efb) {
 	const country = String(efb.country || '').toLowerCase();
 	if ('conturyList' === type) {
-		return fetchGeo('countries.js', true).then((list) =>
+		return fetchGeo(cfg().countries, true).then((list) =>
 			[...list]
 				.sort((a, b) => a.n.localeCompare(b.n))
 				.map((c) => ({ id: newId(), label: `${c.n} (${c.l})`, efb: { id_op: c.s2.toLowerCase() } }))
@@ -352,8 +351,12 @@ export function geoOptions(type, efb) {
 	if (!/^[a-z]{2}$/.test(country)) {
 		return Promise.reject(new Error('country'));
 	}
-	const path = 'stateProvince' === type ? `states/${country}.json` : `cites/${country}/${String(efb.statePov || '').toLowerCase()}.json`;
-	return fetchGeo(path, false).then((list) =>
+	const url = new URL(cfg().regions, window.location.href);
+	url.searchParams.set('country', country);
+	if ('stateProvince' !== type) {
+		url.searchParams.set('state', String(efb.statePov || '').toLowerCase());
+	}
+	return fetchGeo(url.href, false).then((list) =>
 		list.map((r) => {
 			const s2 = slugify('stateProvince' === type ? r.s : r.n);
 			return {

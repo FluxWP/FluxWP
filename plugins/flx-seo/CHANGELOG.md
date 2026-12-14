@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.18.1
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 1.18.0
 
 - Genel ayarlar, kurum ve sosyal ağ bilgileri, SEO kontrolü ve site denetimi ortak ReUI bileşenlerini kullanıyor.

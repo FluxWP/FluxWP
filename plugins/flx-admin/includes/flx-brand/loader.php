@@ -18,7 +18,7 @@ if ( ! isset( $GLOBALS['flx_brand_copies'] ) || ! is_array( $GLOBALS['flx_brand_
 	$GLOBALS['flx_brand_copies'] = array();
 }
 $GLOBALS['flx_brand_copies'][] = array(
-	'version' => '1.10.2',
+	'version' => '1.11.0',
 	'file'    => __DIR__ . '/core.php',
 );
 

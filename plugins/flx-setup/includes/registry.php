@@ -229,3 +229,37 @@ function flxk_option_allowed( $name ) {
 	}
 	return (bool) apply_filters( 'flxk_option_allowed', true, $name );
 }
+
+/** Only expose the exact filenames owned by a preset, including WordPress image sizes. */
+function flxk_public_media_path( $path ) {
+	static $files = array();
+	$blog = get_current_blog_id();
+	if ( ! isset( $files[ $blog ] ) ) {
+		$files[ $blog ] = array();
+		$ids = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_key'       => '_flxk_media',
+			)
+		);
+		if ( $ids ) {
+			update_meta_cache( 'post', $ids );
+		}
+		foreach ( $ids as $id ) {
+			$file = get_post_meta( $id, '_wp_attached_file', true );
+			if ( ! $file ) {
+				continue;
+			}
+			$files[ $blog ][ $file ] = true;
+			$dir  = '.' === dirname( $file ) ? '' : dirname( $file ) . '/';
+			$meta = get_post_meta( $id, '_wp_attachment_metadata', true );
+			foreach ( $meta['sizes'] ?? array() as $size ) {
+				$files[ $blog ][ $dir . basename( $size['file'] ) ] = true;
+			}
+		}
+	}
+	return isset( $files[ $blog ][ $path ] );
+}

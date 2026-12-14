@@ -359,7 +359,7 @@ class Editor_Assets {
 				'wp_version'             => get_bloginfo( 'version' ),
 				'rcp_levels'             => $level_ids,
 				'rcp_access'             => ! empty( $access_levels ) ? $access_levels : false,
-				'svgMaskPath'            => FLXBK_URL . 'includes/assets/images/masks/',
+				'svgMasks'               => flxbk_mask_urls(),
 				'wp_max_upload_size'     => wp_max_upload_size(),
 				'get_allowed_mime_types' => get_allowed_mime_types(),
 				'global_colors'          => $global_colors,
@@ -376,7 +376,13 @@ class Editor_Assets {
 				'adminUrl'               => get_admin_url(),
 				'aiLang'                 => '',
 				'env'                    => '',
-				'flxBlocksUrl'       => FLXBK_URL,
+				'blockAssets'            => [
+					'icon'        => FLXBK_URL . 'assets/icon.svg',
+					'onboarding'  => FLXBK_URL . 'includes/header/img/onboarding.png',
+					'placeholder' => FLXBK_URL . 'includes/assets/images/placeholder/gray.png',
+					'lottieWasm'  => FLXBK_URL . 'includes/assets/lottie/dotlottie-player.wasm',
+					'lottieDemo'  => FLXBK_URL . 'includes/assets/lottie/default.json',
+				],
 				'tVersion'               => defined( 'FLXBK_VERSION' ) ? FLXBK_VERSION : '',
 			]
 		);

@@ -220,7 +220,7 @@ function innerBlocks() {
 								uniqueID: '320_36d6df-af',
 								borderRadius: [7, 7, 7, 7],
 								globalAlt: true,
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),

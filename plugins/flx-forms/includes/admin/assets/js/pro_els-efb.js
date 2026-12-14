@@ -884,6 +884,13 @@ function clean_options_select_efb(id){
     }
   }
 }
+function efbRegionsUrl(country, state) {
+  const url = new URL(efb_var.regions, window.location.href);
+  url.searchParams.set('country', String(country).toLowerCase());
+  if (state != null) url.searchParams.set('state', String(state).toLowerCase());
+  return url.href;
+}
+
 async function callFetchCitiesEfb(idField,iso2_country,iso2_statePove, indx_state,fieldType,autofilled=false) {
   let state_el= document.getElementById(idField)
   if(state_el!=null){
@@ -905,14 +912,7 @@ async function callFetchCitiesEfb(idField,iso2_country,iso2_statePove, indx_stat
     }
 
   }
-  let url = efb_var.zone_area ?? ajax_object_efm.zone_area
-  url = url+`json/cites/${iso2_country.toLowerCase()}/${iso2_statePove.toLowerCase()}.json`;
-
-  const state_check = fun_state_check_addon_AdnOF_setting_efb();
-  if(state_check){
-     url =efb_var.images.plugin_url+ `/vendor/offline/json/cites/${iso2_country.toLowerCase()}/${iso2_statePove.toLowerCase()}.json`;
-     url =url.replaceAll('//vendor','/vendor');
-    }
+  const url = efbRegionsUrl(iso2_country, iso2_statePove);
    clean_options_select_efb(valj_efb[indx_state].id_);
   let result = await  fetch_json_from_url_efb(url)
   if(result.s==false){
@@ -1028,13 +1028,7 @@ async function callFetchStatesPovEfb(idField,iso2_country, indx_state,fieldType,
     const result = JSON.parse(sessionStorage.getItem('fetech_result_states'));
     return parsing_result_json_smart_address_efb(fieldType,indx_state,idField,result, autofilled);
   }
-  let url = efb_var.zone_area ?? ajax_object_efm.zone_area
-  url =url +`json/states/${iso2_country}.json`
-  const state_check = fun_state_check_addon_AdnOF_setting_efb();
-  if(state_check){
-    url =efb_var.images.plugin_url+ `/vendor/offline/json/states/${iso2_country}.json`;
-    url =url.replaceAll('//vendor','/vendor');
-   }
+  const url = efbRegionsUrl(iso2_country);
    valj_efb[indx_state].hasOwnProperty('country') ? valj_efb[indx_state].country=iso2_country : Object.assign(valj_efb[indx_state], {country:iso2_country});
    clean_options_select_efb(valj_efb[indx_state].id_);
 
@@ -1122,16 +1116,11 @@ function efbLoadLeafletFallback(callback) {
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  /* Flux Forms: Leaflet is bundled locally (vendor/leaflet), no CDN. */
-  var efbLeafletBase = '';
-  if (typeof efb_var !== 'undefined' && efb_var.images && efb_var.images.logo) {
-    efbLeafletBase = String(efb_var.images.logo).split('includes/admin/assets/image/')[0] + 'vendor/leaflet/';
-  }
-  link.href = efbLeafletBase + 'leaflet.css';
+  link.href = efb_var.leaflet.css;
   document.head.appendChild(link);
 
   var script = document.createElement('script');
-  script.src = efbLeafletBase + 'leaflet.js';
+  script.src = efb_var.leaflet.js;
   script.onload = function() {
     window.efbLeafletLoading = false;
     if (callback && typeof callback === 'function') {
