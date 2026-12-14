@@ -118,7 +118,8 @@ class FLXF_Blocks {
 				'responsesUrl' => admin_url( 'admin.php?page=flxf-responses' ),
 				'canManage'    => self::can_manage(),
 				'hasFlxBlocks' => defined( 'FLXBK_VERSION' ),
-				'geoUrl'       => EMSFB_PLUGIN_URL . 'vendor/offline/json/',
+				'countries'    => EMSFB_PLUGIN_URL . 'vendor/offline/json/countries.js',
+				'regions'      => rest_url( 'flxf/v1/regions' ),
 				'sampleImage'  => EMSFB_PLUGIN_URL . 'includes/admin/assets/image/header.png',
 			)
 		);
@@ -197,9 +198,43 @@ class FLXF_Blocks {
 	}
 
 	/**
+	 * Publish only the list the visitor selects. Country and subdivision codes
+	 * identify a dataset, never an arbitrary URL or a client-supplied filename.
+	 */
+	public static function regions( $request ) {
+		$country = $request->get_param( 'country' );
+		$state   = $request->get_param( 'state' );
+		if ( ! is_string( $country ) || ! preg_match( '/^[a-z]{2}$/D', $country )
+			|| ( null !== $state && ( ! is_string( $state ) || ! preg_match( '/^[a-z0-9_-]{1,12}$/D', $state ) ) ) ) {
+			return new WP_Error( 'invalid_region', 'Invalid region code.', array( 'status' => 400 ) );
+		}
+		$rel  = 'vendor/offline/json/' . ( null === $state ? "states/$country.json" : "cites/$country/$state.json" );
+		$file = EMSFB_PLUGIN_DIRECTORY . $rel;
+		if ( realpath( $file ) !== $file || ! is_file( $file ) || ! is_readable( $file ) ) {
+			return new WP_Error( 'missing_region', 'Region not found.', array( 'status' => 404 ) );
+		}
+		$url    = EMSFB_PLUGIN_URL . $rel;
+		$public = flx_public_assets( $url );
+		if ( $public === $url ) {
+			// Publishing is disabled or unavailable. Keep the private location out of the response.
+			return rest_ensure_response( json_decode( file_get_contents( $file ), true ) );
+		}
+		return new WP_REST_Response( null, 302, array( 'Location' => $public ) );
+	}
+
+	/**
 	 * REST routes.
 	 */
 	public static function routes() {
+		register_rest_route(
+			'flxf/v1',
+			'/regions',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'regions' ),
+				'permission_callback' => '__return_true', // Public dropdowns use the bundled geography data.
+			)
+		);
 		register_rest_route(
 			'flxf/v1',
 			'/block-forms/(?P<id>\d+)',

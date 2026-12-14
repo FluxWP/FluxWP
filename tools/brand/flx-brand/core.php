@@ -1367,3 +1367,5 @@ require_once __DIR__ . '/events.php';
 
 /* Shared outbound requests for addresses the site did not choose (1.10.0). */
 require_once __DIR__ . '/http.php';
+
+require_once __DIR__ . '/assets/wordpress.php';

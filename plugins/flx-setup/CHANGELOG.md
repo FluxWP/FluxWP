@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 1.9.2
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 1.9.1
 
 - Paket simgeleri hizalandı. Satır açma oku kaldırıldı, bağımlılıklar ayrıntı panelinde. Sayfa başı varsayılanı 10 oldu. Tek sonuçta bile sayfa boyutu seçilebilir. Arama ve sütun filtrelerinin yükseklikleri eşitlendi.

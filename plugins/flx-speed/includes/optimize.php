@@ -320,6 +320,10 @@ class FLXP_PageSpeed {
 	 * @return string|null
 	 */
 	public static function minified_url( $path, $ext, $orig_url ) {
+		// Ortak yayıncının içerik adresini koru. Başka bir dizine taşınırsa göreli bağımlılıklar da kopar.
+		if ( preg_match( '/^[a-f0-9]{32}\.(?:css|js)$/D', basename( $path ) ) && dirname( $path ) === realpath( ABSPATH . 'assets' ) ) {
+			return null;
+		}
 		if ( preg_match( '/[.\-]min\.' . $ext . '$/i', $path ) ) {
 			return null;
 		}

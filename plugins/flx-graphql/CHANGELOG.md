@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 0.9.2
 
 - Açık yönetim ekranlarında WPGraphQL geçersiz kod nedeniyle isteği çalıştırmadan reddederse aynı kullanıcı için WordPress üzerinden tek seferlik yenileme yapılır. Yetki hataları yeniden denenmez.

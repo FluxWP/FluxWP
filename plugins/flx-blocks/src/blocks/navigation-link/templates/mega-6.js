@@ -170,7 +170,7 @@ function innerBlocks() {
 								borderRadius: [10, 10, 10, 10],
 								globalAlt: true,
 								marginDesktop: ['0', '', '0', ''],
-								url: '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png',
+								url: flxbk_params.blockAssets.placeholder,
 							},
 							[]
 						),

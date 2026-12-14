@@ -62,7 +62,6 @@ class Emsfb_Gutenberg_Block {
         // editor renders these as React text nodes rather than as HTML.
         wp_localize_script('efb-gutenberg-editor', 'efbBlockData', emsfb_decode_typographic_entities_efb([
             'forms' => $this->get_forms_for_js(),
-            'pluginUrl' => EMSFB_PLUGIN_URL,
             'logoUrl' => Emsfb_Widgets_Helper::get_logo_url(),
             'strings' => [
                 'selectForm' => __('— Select a Form —', 'flx-forms'),

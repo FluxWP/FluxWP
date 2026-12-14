@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.16.2
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 0.16.1
 
 - Kişiler ekranında ortak ReUI alan boyutları, daha büyük onay kutuları ve tek sayfa için de görünür sayfalama.
