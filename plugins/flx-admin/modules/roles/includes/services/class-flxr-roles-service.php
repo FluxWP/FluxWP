@@ -679,13 +679,13 @@ final class FLXR_Roles_Service {
 		// Old Users bundles always post their preselected role. That is not permission to demote a dual-role administrator.
 		$explicit_role = true === ( $in['changeRole'] ?? false );
 		$change_role   = $u instanceof WP_User && ( $explicit_role || ( ! $self && ! $admin && '' !== $role ) );
-		if ( $change_role && ! $self && 'administrator' === $role && $u instanceof WP_User && in_array( $role, $u->roles, true ) ) {
+		if ( $change_role && ! $self && 'administrator' === $role && in_array( $role, $u->roles, true ) ) {
 			$change_role = false; // Keeping an already assigned administrator role must not replace their other roles.
 		}
 		if ( ! $id && ! isset( get_editable_roles()[ $role ] ) ) {
 			return self::invalid( __( 'Choose a role.', 'flx-roles' ), 'role' );
 		}
-		if ( $change_role && $u instanceof WP_User ) {
+		if ( $change_role ) {
 			$valid = self::validate_user_role( $u, $role );
 			if ( $valid instanceof WP_Error ) {
 				return $valid;
