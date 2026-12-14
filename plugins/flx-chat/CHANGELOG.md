@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.91.3
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 1.91.2
 
 - Gelen kutusu ve sohbet listesi, süresi dolan doğrulama kodunu diğer açık panel istekleriyle birlikte yeniler.

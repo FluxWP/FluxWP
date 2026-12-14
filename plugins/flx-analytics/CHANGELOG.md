@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.9.1
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 0.9.0
 
 - İstatistikler, yolculuklar, telemetri ve ayarlar ekranlarında filtreler, kartlar ve tablolar ReUI bileşenleriyle yenilendi.

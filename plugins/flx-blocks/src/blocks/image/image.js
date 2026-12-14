@@ -1905,6 +1905,9 @@ export default function Image({
 	} else if (maskSvg !== 'none') {
 		hasMask = true;
 	}
+	const maskImage = hasMask
+		? 'url(' + (maskSvg === 'custom' ? maskUrl : flxbk_params.svgMasks[maskSvg] || flxbk_params.svgMasks.star) + ')'
+		: undefined;
 	let img = (
 		// Disable reason: Image itself is not meant to be interactive, but
 		// should direct focus to block.
@@ -1922,20 +1925,12 @@ export default function Image({
 						: undefined
 				}
 				style={{
-					WebkitMaskImage: hasMask
-						? 'url(' +
-							(maskSvg === 'custom' ? maskUrl : flxbk_params.svgMaskPath + maskSvg + '.svg') +
-							')'
-						: undefined,
+					WebkitMaskImage: maskImage,
 					WebkitMaskRepeat: hasMask ? theMaskRepeat : undefined,
 					WebkitMaskSize: hasMask ? theMaskSize : undefined,
 					WebkitMaskPosition: hasMask ? theMaskPosition : undefined,
 
-					maskImage: hasMask
-						? 'url(' +
-							(maskSvg === 'custom' ? maskUrl : flxbk_params.svgMaskPath + maskSvg + '.svg') +
-							')'
-						: undefined,
+					maskImage,
 					maskRepeat: hasMask ? theMaskRepeat : undefined,
 					maskSize: hasMask ? theMaskSize : undefined,
 					maskPosition: hasMask ? theMaskPosition : undefined,

@@ -215,9 +215,9 @@ class Flx_Blocks_Image_Block extends Flx_Blocks_Abstract_Block {
 					$css->add_property( 'mask-position', $mask_position );
 				}
 			} else {
-				$mask_base_url = FLXBK_URL . 'includes/assets/images/masks/';
-				$css->add_property( '-webkit-mask-image', 'url(' . $mask_base_url . $attributes['maskSvg'] . '.svg)' );
-				$css->add_property( 'mask-image', 'url(' . $mask_base_url . $attributes['maskSvg'] . '.svg)' );
+				$mask_url = flxbk_mask_url( $attributes['maskSvg'] );
+				$css->add_property( '-webkit-mask-image', 'url(' . $mask_url . ')' );
+				$css->add_property( 'mask-image', 'url(' . $mask_url . ')' );
 
 				$css->add_property( '-webkit-mask-size', 'auto' );
 				$css->add_property( 'mask-size', 'auto' );

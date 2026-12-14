@@ -1218,9 +1218,9 @@ public function check_nonce_permission_efb($request) {
 
 			$paymentType="null";
 			$paymentKey="null";
+			$img = array();
 			$refid = isset($_GET['Authority'])  ? sanitize_text_field(wp_unslash($_GET['Authority'])) : 'not';
 			$Status_pay = isset($_GET['Status'])  ? sanitize_text_field(wp_unslash($_GET['Status'])) : 'NOK';
-			$img['plugin_url'] = EMSFB_PLUGIN_URL;
 
 			if($pro==1 || $pro==true){
 					$efb_m= "<!--efb-->" ;
@@ -1554,7 +1554,7 @@ public function check_nonce_permission_efb($request) {
 							if ($valj_efb[$i]->type =='stripe' ){
 
 									/* The payment box: the order is paid on the WooCommerce checkout (includes/flx/payments). */
-									wp_register_script('stripe_js',  EMSFB_PLUGIN_URL .'/public/assets/js/stripe_pay-efb.js', array('jquery'),EMSFB_PLUGIN_VERSION,true);
+									wp_register_script('stripe_js',  EMSFB_PLUGIN_URL . 'public/assets/js/stripe_pay-efb.js', array('jquery'),EMSFB_PLUGIN_VERSION,true);
 									wp_enqueue_script('stripe_js');
 									$ar_core = array_merge($ar_core , array(
 									'paymentGateway' =>'stripe',
@@ -2074,7 +2074,7 @@ public function check_nonce_permission_efb($request) {
 			$core_deps[] = 'efb-steps-progress-runtime-public';
 		}
 		if ($has_recorder_field) {
-			wp_register_script('efb-recorder-js', plugins_url('../public/assets/js/recorder-efb.js',__FILE__), array('jquery'), $asset_version('public/assets/js/recorder-efb.js'), true);
+			wp_register_script('efb-recorder-js', EMSFB_PLUGIN_URL . 'public/assets/js/recorder-efb.js', array('jquery'), $asset_version('public/assets/js/recorder-efb.js'), true);
 			wp_enqueue_script('efb-recorder-js');
 			wp_register_style('efb-recorder-css', EMSFB_PLUGIN_URL . 'includes/admin/assets/css/recorder-efb.css', array(), $asset_version('includes/admin/assets/css/recorder-efb.css'));
 			wp_enqueue_style('efb-recorder-css');
@@ -2094,7 +2094,7 @@ public function check_nonce_permission_efb($request) {
 		wp_enqueue_script('efb-response-viewer-js');
 		wp_enqueue_script('efb-main-js', EMSFB_PLUGIN_URL . 'includes/admin/assets/js/new-efb.js', $main_deps, $main_js_version, true);
 		if ( function_exists( 'flx_dialog_enqueue' ) ) { flx_dialog_enqueue(); } // Ortak modal (flx-brand).
-		wp_register_script('Emsfb-core_js', plugins_url('../public/assets/js/core-efb.js',__FILE__), $core_deps, $core_js_version, true);
+		wp_register_script('Emsfb-core_js', EMSFB_PLUGIN_URL . 'public/assets/js/core-efb.js', $core_deps, $core_js_version, true);
 		wp_enqueue_script('Emsfb-core_js');
 
 		$ar_core = array(
@@ -6739,7 +6739,11 @@ public function check_nonce_permission_efb($request) {
 			'v_efb'=>EMSFB_PLUGIN_VERSION,
 
 			'images' => $img,
-			'zone_area'=>CDN_ZONE_AREA,
+			'regions' => rest_url( 'flxf/v1/regions' ),
+			'leaflet' => array(
+				'css' => EMSFB_PLUGIN_URL . 'vendor/leaflet/leaflet.css',
+				'js'  => EMSFB_PLUGIN_URL . 'vendor/leaflet/leaflet.js',
+			),
 			'root_url'=>home_url('/'),
 			'rest_url'=>get_rest_url(null),
 			'page_id'=> $page_id,

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.14.1
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
 ## 2.14.0
 
 - Pano, form listesi, form oluşturucu, yanıtlar ve ödemeler ortak ReUI bileşenlerini kullanıyor.

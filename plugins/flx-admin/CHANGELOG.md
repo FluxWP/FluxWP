@@ -1,8 +1,16 @@
 # Changelog
 
+## 1.23.4
+
+- Profil bilgilerini kaydetmek yöneticinin mevcut rollerini korur. Yönetici rolünü değiştirmek için açıkça seçim yapmak gerekir. Rol değişikliği reddedilirse profil alanları da kaydedilmez.
+
+## 1.23.3
+
+- Mobil uygulamada tarayıcı onayından sonra profil alınırken HTTP 500 hatasına yol açan döngü düzeltildi. Uygulama erişimi denetlenirken rol adları ve açıklamaları çevrilmez. Yönetim ekranlarındaki çeviriler ve yetkiler korunur.
+
 ## 1.23.2
 
-- Kullanıcılar ekranında profil bilgilerini kaydetmek mevcut yönetici rollerini değiştirmez. Yönetici rolü değişiklikleri açık seçim gerektirir; reddedilen rol değişikliği profil alanlarını kaydetmez.
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
 
 ## 1.23.1
 

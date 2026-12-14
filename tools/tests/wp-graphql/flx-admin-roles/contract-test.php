@@ -146,6 +146,23 @@ flxt_ok( array_key_exists( 'flxRole', $r['data'] ?? array() ) && null === $r['da
 // Moving to a custom role removes the other FluxWP role.
 flxr_t_op( 'FlxRoleMemberAdd', array( 'input' => array( 'role' => 'flx_gonullu', 'login' => get_userdata( $sub2 )->user_login ) ), $admin );
 flxt_same( array( 'flx_gonullu' ), array_values( get_userdata( $sub2 )->roles ), 'member add: one FluxWP role at a time' );
+
+// A REST bearer token is checked before WordPress has a current user. Translating the
+// catalogue here would ask for the user's locale and recursively restart authentication.
+$role_strings = 0;
+$count_strings = static function ( $translated ) use ( &$role_strings ) {
+	++$role_strings;
+	return $translated;
+};
+add_filter( 'gettext_flx-roles', $count_strings );
+flxt_same( 'flx_gonullu', flxr_user_role( get_userdata( $sub2 ) ), 'app sign-in resolves the custom role' );
+flxt_ok( flxr_app_allowed( $sub2 ), 'app sign-in keeps custom role access' );
+flxt_ok( flxr_app_allowed( $admin ), 'app sign-in keeps administrator access' );
+flxt_same( 0, $role_strings, 'app sign-in checks access without translating role labels' );
+flxr_roles();
+flxt_ok( $role_strings > 0, 'the role screen still translates its catalogue' );
+remove_filter( 'gettext_flx-roles', $count_strings );
+
 $r = flxr_t_op( 'FlxRoleDelete', array( 'input' => array( 'key' => 'flx_gonullu' ) ), $admin );
 flxt_same( 'flx_gonullu', $r['data']['flxRoleDelete']['deletedKey'] ?? null, 'delete: custom role deleted' );
 flxt_same( array( get_option( 'default_role', 'subscriber' ) ), array_values( get_userdata( $sub2 )->roles ), 'delete: its people move to the default role' );
