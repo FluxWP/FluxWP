@@ -5,8 +5,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
-import { SvgXml } from 'react-native-svg';
-import { LOGO, LOGO_DARK, brand } from '@/brand';
+import { LoginLogo } from '@/shell/entry/LoginLogo';
+import { brand } from '@/brand';
 import { Icon } from '@/ui/Icon';
 import { Button, Text } from '@/ui/primitives';
 
@@ -80,7 +80,7 @@ export function Welcome({ variant, children, footer }: { variant: EntryVariant; 
         <View style={styles.cardColumn}>
           <View style={styles.card}>
             <View style={styles.brand} accessible accessibilityRole="image" accessibilityLabel={brand.name}>
-              <SvgXml xml={(theme.mode === 'dark' ? LOGO_DARK : LOGO).replace(/\s(?:aria-label|role)="[^"]*"/g, '')} width={190} height={56} />
+              <LoginLogo surface="surface" width={190} height={56} />
             </View>
             <Text variant="title" style={styles.center}>{t('auth.addSiteTitle')}</Text>
             <View style={styles.cardForm}>{children}</View>

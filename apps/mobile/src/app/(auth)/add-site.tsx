@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SvgXml } from 'react-native-svg';
+import { LoginLogo } from '@/shell/entry/LoginLogo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 import { ApiError, AppPasswordError, DiscoveryError, OAuthError, loginApiKey, loginAppPassword, loginDemo, loginOAuth, loginOtp, otpStart, type Account, type SiteInfo } from '@fluxwp/core';
 import type { Bootstrap } from '@fluxwp/manifest';
 import { SiteNotAllowedError, loadBootstrap, siteMark } from '@fluxwp/runtime';
-import { LOGO, LOGO_DARK, brand, gate } from '@/brand';
+import { brand, gate } from '@/brand';
 import { accountKey } from '@/shell/routes';
 import { Welcome, entryVariant } from '@/shell/entry/Welcome';
 import { Avatar, Button, Field, IconButton, Text } from '@/ui/primitives';
@@ -50,7 +50,6 @@ function errorKey(e: unknown): string {
 
 export default function AddSite() {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const { giris, url: presetParam } = useLocalSearchParams<{ giris?: string; url?: string }>();
   const preset = typeof presetParam === 'string' ? presetParam : '';
   const variant = entryVariant(giris);
@@ -187,7 +186,7 @@ export default function AddSite() {
       <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
         {router.canGoBack() ? <View style={[styles.close, { top: insets.top + 8 }]}><IconButton icon="x" label={t('common.close')} onPress={() => router.back()} /></View> : null}
         <View accessible accessibilityRole="image" accessibilityLabel={brand.name}>
-          <SvgXml xml={(theme.mode === 'dark' ? LOGO_DARK : LOGO).replace(/\s(?:aria-label|role)="[^"]*"/g, '')} width={170} height={50} />
+          <LoginLogo surface="bg" width={170} height={50} />
         </View>
         {site ? (
           <View style={styles.block}>
