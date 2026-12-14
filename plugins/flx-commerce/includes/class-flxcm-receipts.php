@@ -2,13 +2,15 @@
 /**
  * Dekont yükleme (Havale/EFT). Müşteri (üye ya da misafir) sipariş anahtarıyla yükler: teşekkür sayfası,
  * Hesabım › sipariş ve e-postadaki bağlantı. Dosyalar uploads/flxcm-dekont/ altında, doğrudan erişime
- * kapalı; yalnız yönetici ve siparişin sahibi açar (?flxcm_dekont=<sipariş>&i=<n>).
+ * kapalıdır. Yalnız oturum açmış sipariş sahibi ve yetkili personel açabilir.
  * REST: POST flx-commerce/v1/receipt (order, key, dekont). Flux Donate'in dekont katmanından genelleştirildi.
  *
  * @package FLX_Commerce
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/class-flx-private-receipt.php';
 
 final class FLXCM_Receipts {
 
@@ -18,16 +20,23 @@ final class FLXCM_Receipts {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'wp_loaded', array( __CLASS__, 'form_post' ), 26 );
 		add_action( 'init', array( __CLASS__, 'serve' ), 5 );
+		add_action( 'woocommerce_before_delete_order', array( __CLASS__, 'forget' ) );
+	}
+
+	private static function enqueue_preview() {
+		FLX_Private_Receipt::enqueue(
+			FLXCM_URL,
+			FLXCM_VERSION,
+			array(
+				'title' => __( 'Receipt', 'flx-commerce' ),
+				'close' => __( 'Close' ),
+				'error' => __( 'Something went wrong. Please try again.', 'flx-commerce' ),
+			)
+		);
 	}
 
 	public static function mimes() {
-		return array(
-			'jpg|jpeg|jpe' => 'image/jpeg',
-			'png'          => 'image/png',
-			'webp'         => 'image/webp',
-			'heic'         => 'image/heic',
-			'pdf'          => 'application/pdf',
-		);
+		return FLX_Private_Receipt::mimes();
 	}
 
 	public static function dir() {
@@ -45,15 +54,35 @@ final class FLXCM_Receipts {
 		return is_array( $r ) ? array_values( $r ) : array();
 	}
 
-	/** Müşteri (sipariş anahtarı) ya da yönetici (nonce) bağlantısı. */
+	public static function can_read( WC_Order $order ) {
+		$user = get_current_user_id();
+		return $user && $order->get_id() && ! $order->has_status( 'trash' )
+			&& ( $user === (int) $order->get_customer_id( 'edit' ) || current_user_can( 'edit_shop_orders' ) );
+	}
+
 	public static function url( WC_Order $order, $index, $admin = false ) {
-		$args = array( 'flxcm_dekont' => $order->get_id(), 'i' => (int) $index );
-		if ( $admin ) {
-			$args['_wpnonce'] = wp_create_nonce( 'flxcm_dekont_' . $order->get_id() );
-		} else {
-			$args['key'] = $order->get_order_key();
+		if ( ! self::can_read( $order ) ) {
+			return '';
 		}
-		return add_query_arg( $args, home_url( '/' ) );
+		if ( did_action( 'admin_enqueue_scripts' ) || did_action( 'wp_enqueue_scripts' ) ) {
+			self::enqueue_preview();
+		}
+		$id = FLX_Private_Receipt::id( 'flxcm', $order->get_id(), self::of( $order )[ $index ] ?? null );
+		if ( ! $id ) {
+			return '';
+		}
+		return get_option( 'permalink_structure' )
+			? home_url( '/private/commerce-receipts/' . $id )
+			: add_query_arg( 'flxcm_receipt', $id, home_url( '/' ) );
+	}
+
+	public static function forget( $order_id ) {
+		$order = wc_get_order( $order_id );
+		if ( $order instanceof WC_Order ) {
+			foreach ( self::of( $order ) as $record ) {
+				FLX_Private_Receipt::forget( 'flxcm', $order->get_id(), $record );
+			}
+		}
 	}
 
 	/**
@@ -86,7 +115,7 @@ final class FLXCM_Receipts {
 		$dir = self::dir();
 		$sub = gmdate( 'Y/m' );
 		wp_mkdir_p( $dir . '/' . $sub );
-		$name = $order->get_id() . '-' . wp_generate_password( 16, false, false ) . '.' . $check['ext'];
+		$name = bin2hex( random_bytes( 24 ) ) . '.' . $check['ext'];
 		$dest = $dir . '/' . $sub . '/' . $name;
 		if ( ! @move_uploaded_file( $file['tmp_name'], $dest ) ) { // phpcs:ignore
 			return new WP_Error( 'flxcm_move', __( 'The file could not be saved.', 'flx-commerce' ), array( 'status' => 500 ) );
@@ -112,6 +141,9 @@ final class FLXCM_Receipts {
 
 	/** Yükleme kutusu (JavaScript ile REST, olmadan düz form). */
 	public static function uploader( WC_Order $order ) {
+		if ( self::can_read( $order ) ) {
+			self::enqueue_preview();
+		}
 		$list = self::of( $order );
 		$full = count( $list ) >= self::MAX;
 		$max  = (int) flxcm_setting( 'receipt_max_mb' );
@@ -119,8 +151,8 @@ final class FLXCM_Receipts {
 		?>
 <div class="flxcm-upload" data-flxcm-upload data-order="<?php echo esc_attr( $order->get_id() ); ?>" data-key="<?php echo esc_attr( $order->get_order_key() ); ?>">
 	<ul class="flxcm-files" data-flxcm-files<?php echo $list ? '' : ' hidden'; ?>>
-		<?php foreach ( $list as $i => $r ) : ?>
-		<li><?php echo flxcm_icon( 'file', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><a href="<?php echo esc_url( self::url( $order, $i ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $r['name'] ); ?></a>
+		<?php foreach ( self::can_read( $order ) ? $list : array() as $i => $r ) : ?>
+		<li><?php echo flxcm_icon( 'file', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><a href="<?php echo esc_url( self::url( $order, $i ) ); ?>"><?php echo esc_html( __( 'Receipt', 'flx-commerce' ) . ' ' . ( $i + 1 ) ); ?></a>
 			<small><?php echo esc_html( flxcm_date( (int) $r['at'], 'datetime' ) ); ?></small></li>
 		<?php endforeach; ?>
 	</ul>
@@ -181,7 +213,7 @@ final class FLXCM_Receipts {
 		$list = self::of( $order );
 		return array(
 			'ok'    => true,
-			'name'  => $rec['name'],
+			'name'  => __( 'Receipt', 'flx-commerce' ) . ' ' . count( $list ),
 			'url'   => self::url( $order, count( $list ) - 1 ),
 			'date'  => flx_date( time(), 'datetime' ),
 			'count' => count( $list ),
@@ -207,40 +239,27 @@ final class FLXCM_Receipts {
 		exit;
 	}
 
-	/* Dekontu açar: yönetici (nonce + yetki) ya da siparişin sahibi (anahtar). */
-	public static function serve() {
-		if ( empty( $_GET['flxcm_dekont'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			return;
+	/** Never trust an index hit alone. Re-check the current owner, permissions and order metadata. */
+	private static function resolve( $id ) {
+		$oid   = FLX_Private_Receipt::order_id( 'flxcm', $id );
+		$order = $oid ? wc_get_order( $oid ) : null;
+		if ( ! $order instanceof WC_Order || ! self::can_read( $order ) ) {
+			return null;
 		}
-		$oid   = absint( $_GET['flxcm_dekont'] ); // phpcs:ignore
-		$i     = absint( $_GET['i'] ?? 0 ); // phpcs:ignore
-		$order = wc_get_order( $oid );
-		$ok    = false;
-		if ( $order ) {
-			if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'flxcm_dekont_' . $oid ) && current_user_can( 'edit_shop_orders' ) ) {
-				$ok = true;
-			} elseif ( isset( $_GET['key'] ) && hash_equals( $order->get_order_key(), (string) wp_unslash( $_GET['key'] ) ) ) { // phpcs:ignore
-				$ok = true;
+		foreach ( self::of( $order ) as $record ) {
+			if ( FLX_Private_Receipt::matches( 'flxcm', $oid, $record, $id ) ) {
+				return FLX_Private_Receipt::file( self::dir(), $oid, $record );
 			}
 		}
-		$list = $order && $ok ? self::of( $order ) : array();
-		if ( ! isset( $list[ $i ] ) ) {
-			status_header( 404 );
-			nocache_headers();
+		return null;
+	}
+
+	/** Browser sessions only. Order keys, nonces and signed links from older versions never grant read access. */
+	public static function serve() {
+		$id = FLX_Private_Receipt::browser_id( '/private/commerce-receipts/', 'flxcm_receipt', 'flxcm_dekont' );
+		if ( null !== $id ) {
+			FLX_Private_Receipt::preview( self::resolve( $id ) );
 			exit;
 		}
-		$path = self::dir() . '/' . $list[ $i ]['file'];
-		if ( false !== strpos( $list[ $i ]['file'], '..' ) || ! is_readable( $path ) ) {
-			status_header( 404 );
-			exit;
-		}
-		nocache_headers();
-		header( 'Content-Type: ' . $list[ $i ]['type'] );
-		header( 'Content-Length: ' . filesize( $path ) );
-		header( 'Content-Disposition: inline; filename="' . rawurlencode( $list[ $i ]['name'] ) . '"' );
-		header( 'X-Content-Type-Options: nosniff' );
-		header( 'X-Robots-Tag: noindex' );
-		readfile( $path ); // phpcs:ignore
-		exit;
 	}
 }

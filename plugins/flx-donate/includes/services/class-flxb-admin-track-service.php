@@ -474,7 +474,7 @@ final class FLXB_Admin_Track_Service {
 			$order_obj = self::i( $d['wc_order_id'] ?? 0 ) && function_exists( 'wc_get_order' ) ? wc_get_order( self::i( $d['wc_order_id'] ) ) : null;
 			if ( $order_obj instanceof WC_Order ) {
 				$money[] = array( __( 'Payment method', 'flx-donate' ), esc_html( $order_obj->get_payment_method_title() ) );
-				if ( class_exists( 'FLXB_WC_Receipts' ) ) {
+				if ( class_exists( 'FLXB_WC_Receipts' ) && FLXB_WC_Receipts::can_read( $order_obj ) ) {
 					$links = array();
 					foreach ( self::arr( FLXB_WC_Receipts::of( $order_obj ) ) as $i => $r ) {
 						$links[] = '<a href="' . esc_url( self::s( FLXB_WC_Receipts::url( $order_obj, $i, true ) ) ) . '" target="_blank" rel="noopener">' . esc_html( self::s( self::map( $r )['name'] ?? '' ) ) . '</a>';

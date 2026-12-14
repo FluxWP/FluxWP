@@ -29,6 +29,27 @@ file_put_contents( $dir . 'chunks.json', '{"mode":"chunks","entry":"flux-modules
 
 $admin = (int) get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 1 ) )[0];
 wp_set_current_user( $admin );
+
+// The embed forwards absolute URLs as supplied. On-demand queries must use the same locale as wp-admin.
+$original_query = $_GET;
+foreach ( array( '', '/%postname%/' ) as $structure ) {
+	$permalink = static fn() => $structure;
+	add_filter( 'pre_option_permalink_structure', $permalink );
+	$url = flx_gql_http_endpoint();
+	remove_filter( 'pre_option_permalink_structure', $permalink );
+	parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query_args );
+	flxt_same( 'user', $query_args['_locale'] ?? '', 'screen endpoint requests the user locale' );
+	if ( '' === $structure ) {
+		flxt_same( '1', $query_args['graphql'] ?? '', 'plain permalink endpoint retains graphql=1' );
+	}
+	$_GET = $query_args;
+	flxt_same( get_user_locale(), flx_gql_request_locale(), 'authenticated screen uses the user locale' );
+	wp_set_current_user( 0 );
+	flxt_same( determine_locale(), flx_gql_request_locale(), 'guest keeps the request locale' );
+	wp_set_current_user( $admin );
+}
+$_GET = $original_query;
+
 $GLOBALS['menu']    = array( array( 'Test screen', 'manage_options', 'flxt-screen', 'Test screen' ) );
 $GLOBALS['submenu'] = array( 'flxt-screen' => array( array( 'Other', 'manage_options', 'flxt-screen-other', 'Other screen' ) ) );
 

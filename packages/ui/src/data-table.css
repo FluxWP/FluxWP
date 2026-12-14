@@ -12,7 +12,7 @@
 .flx-data__tools > .flxa-list { grid-area: search; min-width: 0; margin: 0; }
 .flx-data__actions { grid-area: view; display: flex; align-items: center; gap: 6px; }
 .flx-data .flx-data__tools :is(.flx-data__actions > .cn-button, .flx-filters__toggle) {
-  min-height: var(--flux-control-h); height: var(--flux-control-h); padding-inline: 14px; gap: 7px; justify-content: center;
+  padding-inline: 14px; gap: 7px; justify-content: center;
 }
 .flx-data .flx-data__tools :is(.flx-data__actions > .cn-button, .flx-filters__toggle) svg { width: 17px; height: 17px; }
 @container flx-table (max-width: 719px) {
@@ -71,7 +71,6 @@
 @media (max-width: 782px) {
   .flx-data__mobile-sort { display: flex; }
   .flx-data .flx-data__mobile-sort [data-slot=select-trigger] { flex: 1 1 0; }
-  .flx-data .flx-data__mobile-sort :is([data-slot=select-trigger],.cn-button) { min-height: 40px; }
   .flx-data .flx-data__table > :is(thead,tbody), .flx-data .flx-data__table > :is(thead,tbody) > tr { display: block; }
   .flx-data .flx-data__table > thead th:not(.flx-data__check),
   .flx-data .flx-data__table > thead:not(:has(.flx-data__check)) { display: none; }

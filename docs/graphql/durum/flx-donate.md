@@ -41,7 +41,7 @@ Lookup (a): HttpOnly çerez `flxb_lk` (adı `flxb_lookup` değil), kod 10 dk, ot
 | `form_post` `flxb_action=receipt` | flx-donate | JS'siz teşekkür formu | Aynı REST |
 | `/?flxb_3ds=<key>` | flx-donate | Tek kullanımlık 3DS banka sayfası | Checkout |
 | Hesabım adres defteri `flxb_addr_action` | flx-donate | WC hesap şablonu; bağış sepeti adres sormaz. İleride yalnız sahip | form kalır |
-| `?flxb_dekont=` | flx-donate | Dosya baytı | metadata + aynı imzalı URL |
+| `/private/receipts/<kimlik>` | flx-donate | Dosya baytı | Oturum ve sipariş yetkisi denetlenir |
 | `POST Emsfb/v1/forms/payment/start` | flx-donate | Flux Forms ödeme kutusu | Form ödemesi flx-forms işi |
 | `POST Emsfb/v1/forms/payment/confirm` | flx-donate | Aynı protokol | Form ödemesi flx-forms işi |
 | `POST Emsfb/v1/forms/payment/webhook/{provider}` | flx-donate | Sağlayıcı imzası | durum sorgusu |

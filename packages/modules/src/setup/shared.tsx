@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient, type GraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useGraphQL } from '@fluxwp/graphql/react';
 import { Check } from '@fluxwp/ui';
+import { Button } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 import './setup.css';
@@ -48,9 +49,9 @@ export function NoticeBar({ notice, onClose, t }: { notice: Notice | null; onClo
   return (
     <div ref={ref} className={'flxk-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
       <span>{notice.text}</span>
-      <button type="button" className="flxk-x" aria-label={t('Dismiss')} onClick={onClose}>
+      <Button variant="ghost" size="icon" type="button" className="flxk-x" aria-label={t('Dismiss')} onClick={onClose}>
         ×
-      </button>
+      </Button>
     </div>
   );
 }

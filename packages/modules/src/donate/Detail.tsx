@@ -24,13 +24,14 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateDetailQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Modal, sanitizeHtml, Screen } from '@fluxwp/ui';
-import { Badge, Button, Card as ReuiCard, CardContent, CardHeader, CardTitle, Input, Label, SelectField, SelectOption,
+import { Badge, Button, Card as ReuiCard, CardContent, CardHeader, CardTitle, DialogClose, Input, Label, SelectField, SelectOption,
   Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { FlxStoreRecording } from '@fluxwp/graphql/screen';
 import { useHost } from '../host';
 import { DonateCtx, Go, Ico, donationBadgeVariant, useDonate, type Notice } from './shared';
 import { ProxyLater } from './ProxyLater';
+import { PrintReceipt, ReceiptPreview, receiptKind } from './ReceiptPreview';
 
 type D = NonNullable<FlxDonateDetailQuery['flxDonationDetail']>;
 type Fact = D['hero'][number];
@@ -134,7 +135,6 @@ function Page({ d, islands, notice, busy }: { d: D; islands: Island[]; notice: R
   const { t } = useDonate();
   const done = useDone();
   const [ask, setAsk] = useState<Ask | null>(null);
-  const [preview, setPreview] = useState<D['approval'] extends infer A ? (A extends { receipts: (infer R)[] } ? R : never) | null : never>(null);
   const [rejecting, setRejecting] = useState(false);
 
   const approve = useFlxMutation(FlxDonationApprove, { onSuccess: (r) => done.ok(r.flxDonationApprove), onError: done.fail, onSettled: () => setAsk(null) });
@@ -142,14 +142,7 @@ function Page({ d, islands, notice, busy }: { d: D; islands: Island[]; notice: R
   const actions = (
     <>
       <Back url={d.listUrl} />
-      {d.receiptUrl ? (
-        <Button asChild variant="outline">
-          <a href={d.receiptUrl} target="_blank" rel="noopener noreferrer">
-            <Ico name="file" />
-            {t('Print receipt')}
-          </a>
-        </Button>
-      ) : null}
+      {d.receiptUrl ? <PrintReceipt url={d.receiptUrl} /> : null}
     </>
   );
   const askApprove = () =>
@@ -197,16 +190,30 @@ function Page({ d, islands, notice, busy }: { d: D; islands: Island[]; notice: R
             <ul className="flxdn-approve__files">
               {d.approval.receipts.map((r) => (
                 <li key={r.url}>
-                  <button type="button" className="flxdn-approve__file" onClick={() => setPreview(r)}>
-                    <span className="flxdn-approve__icon" aria-hidden="true">
-                      {r.kind === 'pdf' ? 'PDF' : r.kind === 'image' ? 'IMG' : 'DOC'}
-                    </span>
-                    <span className="flxdn-approve__name">
-                      <strong>{r.name}</strong>
-                      {r.meta ? <small>{r.meta}</small> : null}
-                    </span>
-                    <span className="flxdn-approve__go">{t('Preview')}</span>
-                  </button>
+                  <ReceiptPreview
+                    file={r}
+                    actions={d.approval?.canAct ? (
+                      <>
+                        <DialogClose asChild>
+                          <Button type="button" variant="destructive" onClick={() => setRejecting(true)}>{t('Reject')}</Button>
+                        </DialogClose>
+                        <DialogClose asChild>
+                          <Button type="button" onClick={askApprove}>{t('Approve')}</Button>
+                        </DialogClose>
+                      </>
+                    ) : null}
+                  >
+                    <button type="button" className="flxdn-approve__file">
+                      <span className="flxdn-approve__icon" aria-hidden="true">
+                        {{ pdf: 'PDF', image: 'IMG', video: 'VID', audio: 'AUD', file: 'DOC' }[receiptKind(r)]}
+                      </span>
+                      <span className="flxdn-approve__name">
+                        <strong>{r.name}</strong>
+                        {r.meta ? <small>{r.meta}</small> : null}
+                      </span>
+                      <span className="flxdn-approve__go">{t('Preview')}</span>
+                    </button>
+                  </ReceiptPreview>
                   {r.warn ? <p className="flxdn-notice flxdn-notice--warn">{r.warn}</p> : null}
                 </li>
               ))}
@@ -224,47 +231,6 @@ function Page({ d, islands, notice, busy }: { d: D; islands: Island[]; notice: R
         .map((i) => (
           <IslandNode key={i.id} id={i.id} />
         ))}
-
-      {preview ? (
-        <Modal title={preview.name} wide onClose={() => setPreview(null)}>
-          {preview.kind === 'image' ? (
-            <img className="flxdn-preview-img" src={preview.url} alt={preview.name} />
-          ) : preview.kind === 'pdf' ? (
-            <iframe className="flxdn-preview" src={preview.url} title={preview.name} />
-          ) : (
-            <p>{preview.name}</p>
-          )}
-          <div className="flxdn-actions">
-            <Button asChild variant="ghost">
-              <a href={preview.url} target="_blank" rel="noopener noreferrer">{t('Open in new tab')}</a>
-            </Button>
-            {d.approval?.canAct ? (
-              <>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={() => {
-                    setPreview(null);
-                    setRejecting(true);
-                  }}
-                >
-                  {t('Reject')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  onClick={() => {
-                    setPreview(null);
-                    askApprove();
-                  }}
-                >
-                  {t('Approve')}
-                </Button>
-              </>
-            ) : null}
-          </div>
-        </Modal>
-      ) : null}
 
       {rejecting && d.approval ? <Reject d={d} onClose={() => setRejecting(false)} /> : null}
 
@@ -922,13 +888,7 @@ function HistoryCard({ d }: { d: D }) {
           <ul className="flxdn-list flxdn-receipts">
             {d.receipts.map((r, i) => (
               <li key={i}>
-                {r.url ? (
-                  <a href={r.url} target="_blank" rel="noopener noreferrer">
-                    {r.name}
-                  </a>
-                ) : (
-                  r.name
-                )}
+                <ReceiptPreview file={r} />
                 {r.meta ? <span className="flxdn-muted"> · {r.meta}</span> : null}
               </li>
             ))}
@@ -1201,11 +1161,21 @@ function SheetDetail({ target, notice, title }: { target: DonationTarget; notice
                   <p>{d.approval.hint}</p>
                   {d.approval.receipts.map((r) => (
                     <p key={r.url}>
-                      <a href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a> {r.meta}
+                      <ReceiptPreview file={r} /> {r.meta}
                       {r.warn ? <strong> {r.warn}</strong> : null}
                     </p>
                   ))}
                   {d.approval.canAct ? <Go href={target.url}>{t('Review')}</Go> : null}
+                </CardContent>
+              </ReuiCard>
+            ) : null}
+            {d.receipts.length ? (
+              <ReuiCard size="sm">
+                <CardHeader><CardTitle>{t('Receipts')}</CardTitle></CardHeader>
+                <CardContent>
+                  {d.receipts.map((r, i) => (
+                    <p key={i}><ReceiptPreview file={r} /> {r.meta}</p>
+                  ))}
                 </CardContent>
               </ReuiCard>
             ) : null}
@@ -1248,7 +1218,7 @@ function SheetDetail({ target, notice, title }: { target: DonationTarget; notice
       {notice ? <div className="flxdn-sheet-notice" role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</div> : null}
       <SheetFooter>
         <SheetClose asChild><Button type="button" variant="outline">{t('Close')}</Button></SheetClose>
-        {d?.receiptUrl ? <Button asChild variant="outline"><a href={d.receiptUrl} target="_blank" rel="noopener noreferrer">{t('Print receipt')}</a></Button> : null}
+        {d?.receiptUrl ? <PrintReceipt url={d.receiptUrl} /> : null}
         <Button asChild><Go href={target.url}>{t('Donation page')} <ArrowUpRight size={15} aria-hidden="true" /></Go></Button>
       </SheetFooter>
     </>

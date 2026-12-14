@@ -216,6 +216,7 @@
     "isDeletedMessage",
     "issuerMatches",
     "layoutStore",
+    "loadReviewReceipt",
     "loadTokens",
     "locales",
     "loginApiKey",

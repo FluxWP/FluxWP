@@ -41,6 +41,11 @@ Lisans metinleri [LICENSE.md](LICENSE.md) dosyasındadır. Eklenti derlemesi bun
 CRM örneği için `packages/modules/src/crm/CrmScreen.tsx` ve `Contacts.tsx` dosyalarına bakın.
 Ekranlar `Screen` ve `DataTable` bileşenlerini `@fluxwp/ui` üzerinden alır.
 
+- Araç çubukları, tablo ve işlem düğmeleri için `Button` kullanın. Varsayılan boyut
+  (`md`) giriş alanlarıyla aynı yüksekliği kullanır. Simgeli kare düğmelerde `size="icon"`
+  seçin. Diğer boyutlar `xs`, `sm`, `lg`, `xl` ve bunların `icon-` karşılıklarıdır.
+  Temadan bir boyutu değiştirmek için ilgili değişkeni ayarlayın (örneğin `--flux-button-h-md`).
+  `size={null}` sıralama başlığı veya küçük resim gibi içeriğe göre boyutlanan öğeler içindir.
 - Ana bölümleri `Screen.sections` ile tanımlayın. `items` dizisinde sabit bir kimlik, çevrilmiş etiket
   ve isteğe bağlı simge kullanın. `current` değerini rotadan okuyun. `onChange` bölümü değiştirir.
   Detaydan listeye dönmek için `onReselect`, ön yükleme için `onIntent` kullanılabilir.

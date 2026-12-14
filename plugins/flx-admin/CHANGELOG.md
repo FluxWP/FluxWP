@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.5
+
+- Ortak panel düğmelerinin boyutları eşitlendi. Tablo özetleri Görünüm menüsünden ayrı ayrı açılabilir.
+
 ## 1.23.4
 
 - Profil bilgilerini kaydetmek yöneticinin mevcut rollerini korur. Yönetici rolünü değiştirmek için açıkça seçim yapmak gerekir. Rol değişikliği reddedilirse profil alanları da kaydedilmez.

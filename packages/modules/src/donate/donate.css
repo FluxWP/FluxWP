@@ -957,8 +957,6 @@ html.flxa-dark .flxdn .flxdn-pill--failed { background: #3B1E1E; color: #FCA5A5;
 .flxdn-box .flxdn-island > .flxb-card > .flxb-card__head:first-child { padding-right: 112px; min-height: 30px; }
 .flxdn-box.is-closed .flxdn-island > .flxb-card > :not(.flxb-card__head:first-child) { display: none !important; }
 .flxdn-detailscreen > .flx-page__body > .flxdn-islandslot .flxdn-island { margin-top: 16px; }
-.flxdn-preview { width: 100%; min-height: 60vh; border: 0; border-radius: 10px; background: var(--flxdn-soft); }
-.flxdn-preview-img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 10px; }
 .flxdn-xbox__save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--flxdn-line); font-size: 12.5px; }
 .flxdn-notes { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
 .flxdn-note { padding: 10px 12px; border-radius: 10px; background: var(--flxdn-soft); }

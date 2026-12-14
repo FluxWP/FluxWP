@@ -78,6 +78,16 @@
 .flx-reui .cn-select-item { padding-inline: 8px 32px; }
 .flx-reui .cn-select-item-indicator { right: auto; inset-inline-end: 8px; }
 .flx-reui .cn-button { cursor: pointer; font-weight: 600; text-decoration: none; }
+/* Button and icon variants share the same responsive scale. An unsized Button
+   (size={null}) keeps its intrinsic dimensions, e.g. a sort label or thumbnail. */
+.flx-reui :is(.cn-button-size-xs,.cn-button-size-icon-xs) { --flx-btn-height: var(--flux-button-h-xs, calc(var(--flux-control-h) - 10px)); }
+.flx-reui :is(.cn-button-size-sm,.cn-button-size-icon-sm) { --flx-btn-height: var(--flux-button-h-sm, calc(var(--flux-control-h) - 6px)); }
+.flx-reui :is(.cn-button-size-default,.cn-button-size-icon) { --flx-btn-height: var(--flux-button-h-md, var(--flux-control-h)); }
+.flx-reui :is(.cn-button-size-lg,.cn-button-size-icon-lg) { --flx-btn-height: var(--flux-button-h-lg, calc(var(--flux-control-h) + 4px)); }
+.flx-reui :is(.cn-button-size-xl,.cn-button-size-icon-xl) { --flx-btn-height: var(--flux-button-h-xl, calc(var(--flux-control-h) + 10px)); }
+.flx-reui .cn-button-size-xl { padding-inline: 16px; gap: 8px; font-size: var(--flux-control-font); }
+.flx-reui .cn-button:where([data-size]) { height: var(--flx-btn-height); }
+.flx-reui .cn-button:where([data-size^="icon"]) { width: var(--flx-btn-height); }
 .flx-reui .cn-button:disabled { cursor: not-allowed; }
 .flx-reui :is(.cn-button-variant-ghost,.cn-button-variant-link):not(:hover) { background-color: transparent; }
 .flx-reui :is(.cn-button-variant-outline,.cn-button-variant-ghost) { color: var(--flux-text, #18181b); }

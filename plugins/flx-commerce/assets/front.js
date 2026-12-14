@@ -58,13 +58,14 @@
 			fd.append('order', box.getAttribute('data-order'));
 			fd.append('key', box.getAttribute('data-key'));
 			fd.append('dekont', input.files[0]);
-			fetch(cfg.rest, { method: 'POST', body: fd, credentials: 'same-origin' })
+			fetch(cfg.rest, { method: 'POST', body: fd, credentials: 'same-origin', headers: cfg.nonce ? { 'X-WP-Nonce': cfg.nonce } : {} })
 				.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
 				.then(function (res) {
 					if (!res.ok || !res.j.ok) throw new Error((res.j && res.j.message) || cfg.error);
 					var li = document.createElement('li');
-					var a = document.createElement('a');
-					a.href = res.j.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = res.j.name;
+					var a = document.createElement(res.j.url ? 'a' : 'span');
+					if (res.j.url) a.href = res.j.url;
+					a.textContent = res.j.name;
 					var sm = document.createElement('small'); sm.textContent = res.j.date;
 					li.appendChild(a); li.appendChild(sm);
 					list.appendChild(li); list.hidden = false; ok.hidden = false;

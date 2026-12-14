@@ -2,6 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { Button } from './reui';
 import { DataTable, type DataTableProps } from './DataTable';
 
 type Row = { id: string; name: string };
@@ -46,6 +47,38 @@ const choose = async (selector: string, label: string) => {
 };
 const button = (text: string) => [...host.querySelectorAll('button')].find((el) => el.textContent === text)!;
 const toggle = (label: string) => [...host.querySelectorAll('label')].find((el) => el.textContent === label)?.querySelector('input');
+
+it('matches table tools to the default action size and leaves sort labels unsized', async () => {
+  await render({
+    header: <Button disabled>Update all</Button>,
+    columns: defaults.columns.map(col => ({ ...col, group: 'Details' })),
+    columnFilters: { count: 0, clear: vi.fn() },
+    sort: { key: 'NAME', direction: 'ASC', onChange: vi.fn() },
+  });
+  const size = button('Update all').dataset.size;
+  expect(size).toBe('default');
+  expect(find('.flx-data__view').dataset.size).toBe(size);
+  expect(find('.flx-data__columns').dataset.size).toBe(size);
+  expect(find('.flx-data__rowtoggle').dataset.size).toBe('icon');
+  expect(find('.flx-data__sort').hasAttribute('data-size')).toBe(false);
+});
+
+it('keeps the overview opt-in per table and resets it without storing counters', async () => {
+  const summary = [{ label: 'Toplam', value: 728 }];
+  await render({ summary });
+  expect(find('.flx-data__summary')).toBeNull();
+  await click(button('Görünüm'));
+  await click(toggle('Genel bakış')!);
+  expect(find('.flx-data__summary').textContent).toContain('728');
+  expect(localStorage.getItem('flx-data-v1:people')).not.toContain('728');
+  await render({ id: 'events', summary });
+  expect(find('.flx-data__summary')).toBeNull();
+  await render({ summary });
+  expect(find('.flx-data__summary').textContent).toContain('728');
+  await click(button('Görünüm'));
+  await click(button('Sıfırla'));
+  expect(find('.flx-data__summary')).toBeNull();
+});
 
 it('delegates server ordering, paging and mixed selection without sorting or slicing again', async () => {
   const onChange = vi.fn();

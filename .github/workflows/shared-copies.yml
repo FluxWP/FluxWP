@@ -2,6 +2,10 @@ name: Shared copies
 on:
   pull_request:
     paths:
+      - 'tools/tests/private-receipts.php'
+      - 'plugins/*/includes/class-flx-private-receipt.php'
+      - 'plugins/*/includes/**/class-*-receipts.php'
+      - 'plugins/*/assets/receipt-preview.js'
       - 'tools/system-checks/**'
       - 'tools/brand/**'
       - 'plugins/**/flx-system-checks.php'
@@ -11,6 +15,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'tools/tests/private-receipts.php'
+      - 'plugins/*/includes/class-flx-private-receipt.php'
+      - 'plugins/*/includes/**/class-*-receipts.php'
+      - 'plugins/*/assets/receipt-preview.js'
       - 'tools/system-checks/**'
       - 'tools/brand/**'
       - 'plugins/**/flx-system-checks.php'
@@ -26,6 +34,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify shared copies
         run: |
+          cmp plugins/flx-{donate,commerce}/includes/class-flx-private-receipt.php
+          cmp plugins/flx-{donate,commerce}/assets/receipt-preview.js
+          php tools/tests/private-receipts.php
           python3 tools/system-checks/sync.py --check
           python3 tools/brand/sync.py --check
           php tools/brand/tests/csv.php

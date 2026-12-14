@@ -91,14 +91,14 @@ function flx_gql_registration_errors(): array {
 }
 
 /**
- * The GraphQL URL the screens call. With plain permalinks (no rewrite rules, no web server fallback for `/graphql`)
- * it is `/?graphql=1`, which WPGraphQL serves on any server; otherwise the endpoint URL.
+ * The absolute endpoint for wp-admin screens. The API client adds _locale=user only to
+ * relative paths, so keep it here too for details loaded after the initial PHP preload.
  */
 function flx_gql_http_endpoint(): string {
-	if ( '' === flx_gql_str( get_option( 'permalink_structure' ) ) ) {
-		return add_query_arg( 'graphql', '1', home_url( '/' ) );
-	}
-	return flx_gql_endpoint();
+	$url = '' === flx_gql_str( get_option( 'permalink_structure' ) )
+		? add_query_arg( 'graphql', '1', home_url( '/' ) )
+		: flx_gql_endpoint();
+	return add_query_arg( '_locale', 'user', $url );
 }
 
 /**

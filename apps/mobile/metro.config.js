@@ -9,4 +9,7 @@ if (!config.watchFolders.some((f) => path.resolve(f) === root)) config.watchFold
 for (const p of ['@fluxwp/core', '@fluxwp/tokens', '@fluxwp/manifest', '@fluxwp/runtime']) require.resolve(`${p}/package.json`);
 if (!config.resolver.assetExts.includes('woff2')) config.resolver.assetExts.push('woff2');
 
+// The Android receipt WebView needs PDF.js as plain source rather than a module executed by Hermes.
+config.transformer.babelTransformerPath = require.resolve('./scripts/receipt-transformer.cjs');
+
 module.exports = config;

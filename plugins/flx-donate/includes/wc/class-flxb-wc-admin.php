@@ -365,13 +365,13 @@ class FLXB_WC_Admin {
 		}
 		if ( $havale ) {
 			echo '<p>' . esc_html__( 'Reference code:', 'flx-donate' ) . '<br><code>' . esc_html( FLXB_WC_Havale::reference( $order ) ) . '</code></p>';
-			$rec = FLXB_WC_Receipts::of( $order );
+			$rec = FLXB_WC_Receipts::can_read( $order ) ? FLXB_WC_Receipts::of( $order ) : array();
 			echo '<p><strong>' . esc_html__( 'Receipts', 'flx-donate' ) . '</strong></p>';
 			if ( $rec ) {
 				echo '<ul class="flxwb-box__files">';
 				foreach ( $rec as $i => $r ) {
 					printf(
-						'<li><a href="%1$s" target="_blank" rel="noopener">%2$s</a><br><small>%3$s · %4$s</small>%5$s</li>',
+						'<li><a href="%1$s">%2$s</a><br><small>%3$s · %4$s</small>%5$s</li>',
 						esc_url( FLXB_WC_Receipts::url( $order, $i, true ) ),
 						esc_html( $r['name'] ),
 						esc_html( flx_date( (int) $r['at'], 'datetime' ) ),

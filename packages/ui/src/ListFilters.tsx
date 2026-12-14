@@ -64,7 +64,7 @@ export function ListFilters({ id, locale, chips, search, children, options, acti
       )}
       {(children || options) && (
         <>
-          <Button ref={toggle} type="button" variant="outline" size="sm" className="flx-filters__toggle"
+          <Button ref={toggle} type="button" variant="outline" className="flx-filters__toggle"
             aria-label={toggleLabel} title={toggleLabel} aria-controls={panelId} aria-expanded={open}
             onClick={() => expand(!open)}>
             <ListFilter aria-hidden />

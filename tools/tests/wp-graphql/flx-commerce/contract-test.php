@@ -375,15 +375,21 @@ if ( function_exists( 'wc_create_order' ) && class_exists( 'WC_Order' ) ) {
 	if ( $order instanceof WC_Order ) {
 		$order->set_payment_method( FLXCM_Bank::ID );
 		$order->set_status( 'on-hold' );
-		$order->update_meta_data( '_flxcm_receipts', array( array( 'name' => 'slip.pdf' ) ) );
+		$order->update_meta_data( '_flxcm_receipts', array( array( 'name' => 'slip.pdf', 'file' => '2026/01/' . $order->get_id() . '-abc123.pdf', 'type' => 'application/pdf' ) ) );
 		$order->save();
 		$oid  = (string) $order->get_id();
 		$shop_r = flxt_gql( 'query($id: ID!){ flxCommerceReceipt(id: $id){ files { url } } }', array( 'id' => $oid ), $shop );
 		$mgr_r  = flxt_gql( 'query($id: ID!){ flxCommerceReceipt(id: $id){ files { url } } }', array( 'id' => $oid ), $mgr );
-		flxt_ok( str_contains( (string) ( $shop_r['data']['flxCommerceReceipt']['files'][0]['url'] ?? '' ), 'flxcm_dekont' ), 'shop manager with edit_shop_orders gets the file url', $shop_r );
+		$url = (string) ( $shop_r['data']['flxCommerceReceipt']['files'][0]['url'] ?? '' );
+		flxt_ok( (bool) preg_match( '~(?:/private/commerce-receipts/|[?&]flxcm_receipt=)[a-f0-9]{64}$~D', $url ), 'shop manager gets a private file URL' );
 		flxt_same( '', (string) ( $mgr_r['data']['flxCommerceReceipt']['files'][0]['url'] ?? 'x' ), 'manage_woocommerce alone does not get a file url', $mgr_r );
+		wp_set_current_user( 0 );
+		flxt_same( '', FLXCM_Receipts::url( $order, 0 ), 'a guest gets no file URL' );
+		wp_set_current_user( $owner );
+		flxt_same( $url, FLXCM_Receipts::url( $order, 0 ), 'the owner gets the same opaque URL' );
+		wp_set_current_user( $shop );
 		$rest = FLXCM_Receipt_Service::rest_row( $order );
-		flxt_ok( is_array( $rest ) && str_contains( (string) ( $rest['files'][0]['url'] ?? '' ), 'flxcm_dekont' ), 'REST still returns the admin file url' );
+		flxt_same( $url, $rest['files'][0]['url'] ?? null, 'REST and GraphQL issue the same URL' );
 
 		$approved = flxt_gql(
 			'mutation($input: FlxCommerceReceiptApproveInput!){ flxCommerceReceiptApprove(input: $input){ receipt { status } errors { code } } }',

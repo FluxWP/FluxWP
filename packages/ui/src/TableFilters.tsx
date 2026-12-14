@@ -158,7 +158,7 @@ export function TableFilters({ fields, value, onChange, locale = 'en', mode = 'i
   const panel = advanced || grouped;
   const count = ruleCount(value);
   const trigger = (
-    <Button type="button" variant="outline" size="sm" aria-label={s.filters} title={s.filters} className="flx-rules-toggle">
+    <Button type="button" variant="outline" aria-label={s.filters} title={s.filters} className="flx-rules-toggle">
       <Filter aria-hidden /><span className="flx-data__tool-label">{s.filters}</span>
       {count > 0 && <span className="flx-filters__count">{count.toLocaleString(locale.replace('_', '-'))}</span>}
     </Button>
@@ -182,11 +182,11 @@ export function TableFilters({ fields, value, onChange, locale = 'en', mode = 'i
           </PopoverContent>
         </Popover>
       )}
-      {!grouped && <Button type="button" size="icon-sm" variant="ghost" aria-label={advanced ? s.inline : s.advanced}
+      {!grouped && <Button type="button" size="icon" variant="ghost" aria-label={advanced ? s.inline : s.advanced}
         title={advanced ? s.inline : s.advanced} onClick={() => { setAdvanced(!advanced); setOpen(!advanced); }}>
         {advanced ? <Filter /> : <FolderPlus />}
       </Button>}
-      {value.items.length > 0 && <Button variant="ghost" type="button" size="sm" aria-label={s.clear} onClick={() => change(emptyGroup())}>
+      {value.items.length > 0 && <Button variant="ghost" type="button" aria-label={s.clear} onClick={() => change(emptyGroup())}>
         <X /><span className="flx-data__tool-label">{s.clear}</span>
       </Button>}
     </div>
