@@ -481,9 +481,11 @@ function flx_telefon_alani( $id, $value ) {
 		if ( function_exists( 'flx_phone_field' ) ) {
 			echo flx_phone_field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Alan kendi kaçışını yapar.
 				array(
-					'name'  => 'flx_phone',
-					'id'    => $id,
-					'value' => (string) $value,
+					'name'    => 'flx_phone',
+					'id'      => $id,
+					'value'   => (string) $value,
+					// Ziyaretçinin diline göre ülke (tr → TR); WooCommerce mağaza ülkesi (ABD) Türkçe sayfada +1 açmasın.
+					'country' => function_exists( 'flx_lang' ) ? flx_phone_country_of_locale( flx_lang() ) : '',
 				)
 			);
 		} else {

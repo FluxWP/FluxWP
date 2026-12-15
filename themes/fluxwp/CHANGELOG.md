@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 0.10.11
+
+- Kayıt formundaki telefon alanı varsayılan ülkesini ziyaretçinin dilinden alır (Türkçe sayfada TR +90, İngilizcede ABD); önceden WooCommerce mağaza ülkesi (ABD) Türkçe sayfada da +1 açıyordu.
+
 ## 0.10.10
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
