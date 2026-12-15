@@ -26,7 +26,7 @@
           "h6": true
         }
       ],
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "columns": {
       "type": "number",
@@ -91,7 +91,7 @@
     "enableTitle": {
       "type": "boolean",
       "default": true,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "titleAlign": {
       "type": "string"
@@ -99,7 +99,7 @@
     "title": {
       "type": "string",
       "default": "Table of Contents",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "titleColor": {
       "type": "string"
@@ -204,7 +204,7 @@
     },
     "titleCollapseBorderColor": {
       "type": "string",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "titleTextTransform": {
       "type": "string",
@@ -213,17 +213,17 @@
     "enableToggle": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "startClosed": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "toggleIcon": {
       "type": "string",
       "default": "arrow",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "contentColor": {
       "type": "string"
@@ -397,21 +397,21 @@
     "enableScrollSpy": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "contentActiveColor": {
       "type": "string",
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "enableSmoothScroll": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "smoothScrollOffset": {
       "type": "number",
       "default": 40,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "containerMargin": {
       "type": "array",
@@ -447,12 +447,12 @@
     "enableDynamicSearch": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "enableTemplateSearch": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     },
     "borderStyle": {
       "type": "array",
@@ -625,7 +625,7 @@
     "enableTitleToggle": {
       "type": "boolean",
       "default": false,
-      "__experimentalRole": "content"
+      "role": "content"
     }
   }
 }

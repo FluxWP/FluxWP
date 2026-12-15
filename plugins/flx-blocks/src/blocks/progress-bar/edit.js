@@ -547,16 +547,8 @@ export function Edit(props) {
 	let maskStyles = '';
 	const iterations = maskIterations ?? 5;
 	const mask = maskSvg ?? 'star';
-	const maskBaseUrl = flxbk_params.svgMaskPath;
-	let maskUrlToUse = maskBaseUrl + mask + '.svg';
-
-	if ('custom' === maskSvg) {
-		if (maskUrl) {
-			maskUrlToUse = maskUrl;
-		} else {
-			maskUrlToUse = maskBaseUrl + 'star.svg';
-		}
-	}
+	const maskUrlToUse =
+		'custom' === mask && maskUrl ? maskUrl : flxbk_params.svgMasks[mask] || flxbk_params.svgMasks.star;
 
 	const maskImageString = ('url(' + maskUrlToUse + '),').repeat(iterations).replace(/(^,)|(,$)/g, '');
 	const maskRepeatString = 'no-repeat,'.repeat(iterations).replace(/(^,)|(,$)/g, '');

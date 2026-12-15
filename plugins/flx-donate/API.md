@@ -132,7 +132,8 @@ Seçeneklerde `badge`: `''` \| `populer` \| `avantajli` \| `aile` (filtre `flxb_
 ### REST ve adresler
 
 - `POST /wp-json/flxb-wc/v1/receipt`: dekont yükleme, alanlar `order`, `key` (sipariş anahtarı = yetki; önbellekli sayfalarda çalışır), dosya `dekont` (PDF/JPG/PNG/WEBP/HEIC, en büyük boyut ayarda). Yanlış anahtar **404**. Siparişte en çok 5 dekont.
-- Dekontu açma: `/?flxb_dekont=<sipariş>&i=<sıra>&key=<sipariş anahtarı>` (ya da yönetici nonce'u). Dosyalar `uploads/flxb-dekont/` altında, rastgele adla ve doğrudan erişime kapalı (`.htaccess`; Nginx'te bu klasörü kapatın).
+- Dekontlar için `/private/receipts/<64 haneli kimlik>` kullanılır. Düz kalıcı bağlantılarda adres `/?flx_receipt=<kimlik>` olur. Her okumada oturum ve güncel WooCommerce sipariş sahibi ya da sipariş düzenleme yetkisi denetlenir. Sadece kendi bağışlarını görebilen personelin siparişin her satırında yönlendiren olması gerekir. Eski `flxb_dekont` adresleri 404 döndürür. Sipariş anahtarı yalnızca yükleme içindir. Misafirler yükleme yanıtında boş `url` alır.
+- Dosyalar `uploads/flxb-dekont/` altında doğrudan erişime kapalı tutulur. Nginx sunucularında ve `.htaccess` okumayan diğer kurulumlarda bu dizini sunucu yapılandırmasında kapatın. Özel dekont adreslerini sayfa ve CDN önbelleğine almayın.
 - Hesabım uç noktası: `bekleyen-bagislar`.
 - Ürün XML'i: `/bagis-urunleri.xml` (kalıcı bağlantı yoksa `/?flxb_feed=google`); ürün kimliği `flxb-<tür>-<seçenek>`.
 - Flux Forms el değiştirme: `/?flxb_wc_handoff=<token>` (tek kullanımlık; satırları sepete koyup ödeme sayfasına yönlendirir).
@@ -390,7 +391,7 @@ Modül `flxb-review` → `{title: "Onay bekleyenler", cap: edit_shop_orders (fil
 
 - `pending`: `id, order_id, title, amount, amount_label, at, date_label, waiting_label ("2 gün bekliyor"), donor{name,phone,email}, ref{name}|null, lines[{title,quantity,amount_label}], receipt{url,type(image|pdf),name,at_label,warn,count}|null, note, web_url`. Filtre `flxb_app_review_item`.
 - Kurallar paneldeki "Ödeme onayı bekliyor" kartıyla aynı (`FLXB_Approval::pending/can/do_approve/do_reject`): onay `payment_complete` → sertifikalar mevcut akışla gider; ret siparişi iptal eder, `notify` ise bağışçıya WhatsApp + e-posta (kara liste uyulur).
-- `receipt.url`: sitede yüklenen dekont için 15 dk geçerli imzalı adres (`?flxb_dekont=&i=&exp=&sig=`, giriş gerekmez); WhatsApp'tan gelen dekont kendi adresiyle.
+- Sitede yüklenen dekont için `receipt.url` alanındaki `GET /wp-json/flxb/v1/app/receipts/<kimlik>` adresini uygulamanın oturum bilgileriyle çağırın. Yanıt PDF ya da görsel dosyasıdır. WhatsApp dekontları kendi adreslerini kullanır.
 - Yetki: WooCommerce bağışı `edit_shop_orders`, sipariş dışı bağış yönetici yetkisi (`flxb_manage_capability`).
 
 ## Kurban hisse takibi (2.10.0, kurban modülü)

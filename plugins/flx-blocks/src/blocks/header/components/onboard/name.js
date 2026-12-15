@@ -24,7 +24,7 @@ const HeaderName = ({ data, onChange, componentData }) => {
 				<div className={'image'}>
 					<img
 						alt={__('Headers you can build with Flux Block Editor', 'flx-blocks')}
-						src={flxbk_params.flxBlocksUrl + '/includes/header/img/onboarding.png'}
+						src={flxbk_params.blockAssets.onboarding}
 					/>
 				</div>
 				<div className={'form-container'}>

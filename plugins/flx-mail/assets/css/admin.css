@@ -126,6 +126,7 @@ html.flxa-dark .flxi-wrap { --flxi-mint: var(--flxa-accent-soft); --flxi-pd: var
 .flxi-status.is-ok { color: var(--flxi-p); font-weight: 600; }
 .flxi-status.is-err { color: var(--flxi-red); font-weight: 600; }
 .flxi-count { margin: 6px 0 0; color: var(--flxi-pd); font-weight: 600; min-height: 1.4em; }
+.flxi-count[data-recipient-count]:empty { display: none; }
 .flxi-count.is-empty { color: var(--flxi-amber); }
 .flxi-count__why { margin: 4px 0 0; padding: 8px 12px; list-style: none; background: #fff8eb; border: 1px solid #f3dcae; border-radius: 8px; color: #7a4a06; font-size: 12.5px; line-height: 1.5; }
 .flxi-count__why li { margin: 0; }

@@ -126,7 +126,7 @@ final class FLXPOS_Admin {
 				'primary'         => $accent,
 				'primaryContrast' => function_exists( 'flxa_on_color' ) ? (string) flxa_on_color( $accent ) : '#ffffff',
 			),
-			'appIcon' => flxpos_logo_url(),
+			'appIcon' => flxpay_logo_url(),
 			'search'  => $search,
 			'canPos'  => self::can_pos(),
 		);
@@ -134,7 +134,7 @@ final class FLXPOS_Admin {
 
 	/** Renkli menü logosu (WP data-URI SVG'yi tek renge boyar). */
 	public static function menu_logo() {
-		echo '<style>#toplevel_page_flx-payment .wp-menu-image{background:url(' . esc_url( flxpos_logo_url( function_exists( 'flxa_logo_style' ) ? flxa_logo_style() : 'gradient' ) ) . ') center/20px 20px no-repeat}</style>';
+		echo '<style>#toplevel_page_flx-payment .wp-menu-image{background:url(' . esc_url( flxpay_logo_url( function_exists( 'flxa_logo_style' ) ? flxa_logo_style() : 'gradient' ) ) . ') center/20px 20px no-repeat}</style>';
 	}
 
 	public static function render() {

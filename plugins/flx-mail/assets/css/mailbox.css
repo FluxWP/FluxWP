@@ -297,3 +297,16 @@
 .flxm-editor ul { list-style: disc; }
 .flxm-editor ol { list-style: decimal; }
 .flxm-editor li { margin: 2px 0; }
+
+/* Keep the compact, three-column mailbox on the shared registry controls. */
+.flxm.flx-reui {
+	--primary: var(--flxm-g);
+	--primary-foreground: #fff;
+	--border: var(--flxm-line);
+	--foreground: var(--flxm-ink);
+	--ring: var(--flxm-g);
+}
+.flxm .cn-native-select-wrapper { flex: 1 1 auto; min-width: 0; }
+.flxm .flxm-field select.cn-native-select { width: 100%; appearance: none; background-image: none; padding-inline-end: 30px !important; }
+.flxm .cn-button.flxm-link { height: auto; padding: 0; }
+.flxm .cn-button.flxm-chip { height: auto; }

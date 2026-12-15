@@ -1,11 +1,12 @@
 // Forms › Payments: WooCommerce (payment forms are paid on its checkout, with any of its payment methods) and the
 // latest payments, over flxFormsPayments. Flux Forms has no payment gateway of its own; other forms need nothing.
+import { Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import type { FlxFormsPaymentsAllFragment } from '@fluxwp/graphql/types';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxFormsPayments } from '@fluxwp/graphql/operations';
 import { Loading } from '@fluxwp/ui';
 import { useHost } from '../host';
-import { errorText, useForms } from './common';
+import { FormsError, toneVariant, errorText, useForms } from './common';
 
 type Checkout = FlxFormsPaymentsAllFragment['checkout'];
 
@@ -13,7 +14,7 @@ export function PaymentsPage() {
   const { t } = useForms();
   const q = useFlxQuery(FlxFormsPayments, {});
   const d = q.data?.flxFormsPayments;
-  if (q.isError) return <p className="flxfrm-bad">{errorText(q.error, t('Something went wrong.'))}</p>;
+  if (q.isError) return <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError>;
   if (!d) return <Loading />;
   return (
     <div>
@@ -21,52 +22,52 @@ export function PaymentsPage() {
       <CheckoutCard wc={d.checkout} />
       {!d.available ? <p className="flxfrm-muted">{t('Flux Donate keeps the payment records: see Donations › Payments.')}</p> : null}
       <h2>{t('Recent payments')}</h2>
-      <div className="flxfrm-card is-flush">
+      <Card size="sm" className="flxfrm-card is-flush">
         {d.payments.length ? (
-          <table className="flxfrm-table">
-            <thead>
-              <tr>
-                <th>{t('Date')}</th>
-                <th>{t('Form')}</th>
-                <th>{t('Confirmation code')}</th>
-                <th>{t('Provider')}</th>
-                <th>{t('Type')}</th>
-                <th className="is-num">{t('Amount')}</th>
-                <th>{t('Status')}</th>
-                <th>{t('Transaction ID')}</th>
-                <th>{t('Email')}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxfrm-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Date')}</TableHead>
+                <TableHead>{t('Form')}</TableHead>
+                <TableHead>{t('Confirmation code')}</TableHead>
+                <TableHead>{t('Provider')}</TableHead>
+                <TableHead>{t('Type')}</TableHead>
+                <TableHead className="is-num">{t('Amount')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead>{t('Transaction ID')}</TableHead>
+                <TableHead>{t('Email')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {d.payments.map((r) => (
-                <tr key={r.id}>
-                  <td data-label={t('Date')}>{r.date ? <span title={r.date.label}>{r.date.label}</span> : '—'}</td>
-                  <td data-label={t('Form')}>
+                <TableRow key={r.id}>
+                  <TableCell data-label={t('Date')}>{r.date ? <span title={r.date.label}>{r.date.label}</span> : '—'}</TableCell>
+                  <TableCell data-label={t('Form')}>
                     <strong>{r.formName || '—'}</strong> <span className="flxfrm-muted">#{r.formId}</span>
-                  </td>
-                  <td data-label={t('Confirmation code')}>
+                  </TableCell>
+                  <TableCell data-label={t('Confirmation code')}>
                     <code>{r.track}</code>
-                  </td>
-                  <td data-label={t('Provider')}>{r.provider}</td>
-                  <td data-label={t('Type')}>{(r.type === 'subscription' ? t('Subscription') : t('One-time')) + (r.interval ? ' / ' + r.interval : '')}</td>
-                  <td data-label={t('Amount')} className="is-num">
+                  </TableCell>
+                  <TableCell data-label={t('Provider')}>{r.provider}</TableCell>
+                  <TableCell data-label={t('Type')}>{(r.type === 'subscription' ? t('Subscription') : t('One-time')) + (r.interval ? ' / ' + r.interval : '')}</TableCell>
+                  <TableCell data-label={t('Amount')} className="is-num">
                     {r.formatted}
-                  </td>
-                  <td data-label={t('Status')}>
-                    <span className={'flxfrm-pill is-' + r.tone}>{r.statusLabel}</span>
-                  </td>
-                  <td data-label={t('Transaction ID')}>
+                  </TableCell>
+                  <TableCell data-label={t('Status')}>
+                    <Badge radius="full" variant={toneVariant(r.tone)} className={'flxfrm-pill is-' + r.tone}>{r.statusLabel}</Badge>
+                  </TableCell>
+                  <TableCell data-label={t('Transaction ID')}>
                     <code className="flxfrm-clip">{r.reference}</code>
-                  </td>
-                  <td data-label={t('Email')}>{r.email}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell data-label={t('Email')}>{r.email}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         ) : (
           <p className="flxfrm-empty">{t('No payments yet.')}</p>
         )}
-      </div>
+      </Card>
       {d.payments.length ? <p className="flxfrm-muted">{t('The latest {n} payments are shown.', { n: d.limit })}</p> : null}
     </div>
   );
@@ -85,17 +86,17 @@ function CheckoutCard({ wc }: { wc: Checkout }) {
       ? (['is-pending', t('No payment method'), t('WooCommerce is active but has no enabled payment method. Enable one (for example Flux POS card or bank transfer).')] as const)
       : (['is-ok', t('Ready'), t('Payment methods: {list}. Payment forms must use the store currency ({currency}).', { list: wc.gateways.join(', '), currency: wc.currency })] as const);
   return (
-    <section className={'flxfrm-card' + (wc.active && wc.configured ? ' is-active' : '')}>
+    <Card size="sm" className={'flxfrm-card' + (wc.active && wc.configured ? ' is-active' : '')}>
       <div className="flxfrm-card__head">
         <h3>WooCommerce</h3>
-        <span className={'flxfrm-pill ' + tone}>{label}</span>
+        <Badge radius="full" variant={toneVariant(tone)} className={'flxfrm-pill ' + tone}>{label}</Badge>
       </div>
       <p className="flxfrm-muted">{text}</p>
       <p>
-        <button type="button" className="flxfrm-btn" onClick={() => host.openUrl(wc.url)}>
+        <Button variant="outline" size="sm" type="button" onClick={() => host.openUrl(wc.url)}>
           {wc.active ? t('Payment methods') : t('Plugins')}
-        </button>
+        </Button>
       </p>
-    </section>
+    </Card>
   );
 }

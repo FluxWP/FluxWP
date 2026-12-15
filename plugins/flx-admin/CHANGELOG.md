@@ -1,5 +1,68 @@
 # Changelog
 
+## 1.23.5
+
+- Ortak panel düğmelerinin boyutları eşitlendi. Tablo özetleri Görünüm menüsünden ayrı ayrı açılabilir.
+
+## 1.23.4
+
+- Profil bilgilerini kaydetmek yöneticinin mevcut rollerini korur. Yönetici rolünü değiştirmek için açıkça seçim yapmak gerekir. Rol değişikliği reddedilirse profil alanları da kaydedilmez.
+
+## 1.23.3
+
+- Mobil uygulamada tarayıcı onayından sonra profil alınırken HTTP 500 hatasına yol açan döngü düzeltildi. Uygulama erişimi denetlenirken rol adları ve açıklamaları çevrilmez. Yönetim ekranlarındaki çeviriler ve yetkiler korunur.
+
+## 1.23.2
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 1.23.1
+
+- Menü simgeleri grup başlığına hizalandı. Dar görünümde seçili simge ortalanır ve yanında tek çizgi görünür.
+- ReUI arama, seçim ve filtre alanları araç çubuğuyla aynı yükseklikte. Yazı ve onay kutusu boyutu ekran genişliğine uyarlanır. Tek sayfada da sayfa boyutu ve gezinme düğmeleri görünür.
+
+## 1.23.0
+
+- Ortak ReUI tablolarında aranabilir sütun grupları ve görünüm ayarları. Açılabilir filtre satırı, koşul grupları, alt tablo ve farklı genişliklerde ayrıntı paneli desteği.
+
+## 1.22.3
+
+- Sol menüde etkin alt sayfa işareti çizgi üzerinde kayar. Satır ve çizgi aralığı daraltıldı.
+- Menü kenarındaki görünür tutamaçla 200–420 piksel arasında genişlik seçilebilir. Minimumdan 24 piksel daha sola sürükleyince menü simgelere daralır. Tekrar açıldığında son kaydedilen genişliği kullanır.
+
+## 1.22.2
+
+- Sol menüde açık alt sayfalar ReUI Nova çizgisiyle gruplanır. Etkin sayfa masaüstünde ve mobilde tek bir vurguyla görünür.
+- Panel geçişleri sırasında geçersiz WordPress doğrulama kodu yenilenir. Reddedilen toplu sorgular tek tek tekrar gönderilmez.
+
+## 1.22.1
+
+- Masaüstünde WordPress menüsü ilk çizildiği yerde kalıyor. Panel açılırken menü taşınmıyor, bir alt menü açıldığında sabitlenen öğelerin sırası değişmiyor.
+- Menüyü daraltıp genişletirken tüm sayfayı solduran geçiş kaldırıldı. 4 KB’a kadar olan yerel Flux SVG logoları ilk sayfa yanıtına veri URL’si olarak ekleniyor.
+
+## 1.22.0
+
+- Uygulama menüsü açıkken Çağrı Merkezi ve desteklenen panel ekranları arasında tam sayfa yenilenmeden geçilebiliyor. Panel ve sohbet için seçilen menü genişlikleri ayrı tutuluyor.
+- ReUI menü altyapısı kayıtlı Flux ekranlarında mevcut WordPress menü bağlantılarını, yetkileri ve daraltma tercihini kullanıyor. Mobil menü, odak yönetimi olan bir yan panel olarak açılıyor.
+- Mobil menü ve komut paleti desteklenen ekranlara sayfayı yenilemeden geçiyor. Uyumlu Flux eklentileri React ve stil dosyalarını bir kez yüklüyor. İlk açılışta tarayıcı ekran dosyalarını daha erken isteyebiliyor.
+- Flux komut paleti açıkken desteklenen panel ekranlarında WordPress 6.9 ve sonrasının ikinci Ctrl+K paleti otomatik yüklenmiyor. WordPress paletine ihtiyaç duyan siteler `flxa_use_core_command_palette` filtresinden `true` döndürebilir.
+
+## 1.20.12
+- **Yöneticinin rolü Kullanıcılar'dan değişir** (Ahmet): kullanıcı penceresinde yöneticinin Rol alanı artık kilitli değil; başka bir rol seçilince yönetici erişimi kalkar (pencerede uyarı çıkar). Toplu rol değişikliği de yöneticiyi atlamaz. Korumalar: kendi rolünüzü değiştiremezsiniz, son aktif yöneticinin rolü düşürülemez ("önce başka birini yönetici yapın"), yönetici erişimi başka yerden geliyorsa (süper yönetici) değişiklik yapılmaz.
+
+## 1.20.11
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 1.20.10
+
+- Sol menü simgeleri tek tasarımda (Ahmet): paket logoları, çizgi simgeler, üçüncü parti simgeler ve baş harfler aynı 28 px kutucukta; sabitlenen kutucuklarda da aynı boyut. Çizgi simgeler logolar gibi dolu degrade kutucuk üzerinde beyaz simge olarak çizilir (daraltılmış menüde soluk/çerçeveli görünenler dahil).
+
+## 1.20.9
+
+- WordPress 7.2 uyumu: WP 7.2 sol menü ve üst çubuk simgelerini Dashicons yazı tipi yerine satır içi SVG ile çiziyor. Flux'un kendi çizgi simgeleriyle üst üste binip kayan/kaybolan menü simgeleri düzeldi; üst çubuktaki ev, arama, yorum ve "+" simgeleri yeniden görünür (açık/koyu tema, mobil dahil).
+- Başlangıç ekranında WordPress'in "WordPress'e hoş geldiniz" paneli artık gösterilmez (Flux'un kendi karşılama alanı var). Geri açmak için `flxa_show_wp_welcome` filtresi.
+
 ## 1.20.8
 
 - Ekran genişliği seçenekleri bir kademe genişledi (Ahmet): Dar 1440 px, Normal (varsayılan) 1680 px, Geniş 1920 px, Tam genişlik. Geniş ekranlarda paneller daha rahat nefes alır; ortalama ve yan boşlukların daralma düzeni aynı. Seçimi "Normal" olan siteler otomatik 1680 px olur.

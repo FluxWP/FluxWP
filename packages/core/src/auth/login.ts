@@ -1,5 +1,6 @@
-import { createClient } from '../api/client';
-import { flxapp } from '../api/flxapp';
+import { ApiError, createClient, type ApiClient } from '../api/client';
+import { authRequest } from './request';
+import { dropClient } from '../accounts/session';
 import type { Me } from '../api/types';
 import { accountsStore } from '../accounts/store';
 import { fromTokenResponse } from '../accounts/tokens';
@@ -24,11 +25,24 @@ function toAccount(siteUrl: string, me: Me, kind: AuthKind): Account {
   };
 }
 
+async function readProfile(api: ApiClient): Promise<Me> {
+  const read = () => authRequest((signal) => api<Me>('flxapp/v1/me', { signal, query: { _fields: 'user,site' } }));
+  // Only the idempotent profile request can be retried. Never re-open the browser or reuse its code.
+  const me = await read().catch(async (error: unknown) => {
+    if (!(error instanceof TypeError || (error instanceof ApiError && [500, 502, 503, 504].includes(error.status)))) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return read();
+  });
+  if (!me?.user?.id || typeof me.site?.name !== 'string') throw new ApiError(200, 'invalid_profile', 'Incomplete profile');
+  return me;
+}
+
 async function finish(siteUrl: string, kind: AuthKind, tokens: StoredTokens | null, fetchImpl?: typeof fetch) {
   const api = createClient({ siteUrl, fetchImpl, getCredentials: async () => (tokens ? { token: tokens.access } : null) });
-  const me = await flxapp(api).me();
+  const me = await readProfile(api);
   const account = toAccount(siteUrl, me, kind);
   await accountsStore.getState().add(account, tokens);
+  dropClient(account.id);
   return account;
 }
 
@@ -60,6 +74,7 @@ export async function loginAppPassword(site: SiteInfo, appName: string): Promise
     addedAt: Date.now(),
   };
   await accountsStore.getState().add(account, tokens);
+  dropClient(account.id);
   return account;
 }
 

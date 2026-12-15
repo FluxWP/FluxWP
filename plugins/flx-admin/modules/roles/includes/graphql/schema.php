@@ -954,7 +954,11 @@ flx_gql_mutation(
 			),
 			'role'       => array(
 				'type'        => 'String',
-				'description' => __( 'FluxWP role key (ignored for administrators).', 'flx-roles' ),
+				'description' => __( 'FluxWP role key (an administrator\'s role changes only when it differs).', 'flx-roles' ),
+			),
+			'changeRole' => array(
+				'type'        => 'Boolean',
+				'description' => 'Explicit request to change an existing administrator’s role.',
 			),
 			'org'        => array(
 				'type'        => 'Int',
@@ -1023,7 +1027,7 @@ flx_gql_mutation(
 flx_gql_mutation(
 	'flxUsersSetRole',
 	array(
-		'description' => __( 'Gives many users one role (Users screen). Administrators and yourself are skipped.', 'flx-roles' ),
+		'description' => __( 'Gives many users one role (Users screen). Yourself and the last active administrator are skipped.', 'flx-roles' ),
 		'cap'         => flx_gql_all_caps( 'manage_options', 'promote_users' ),
 		'input'       => array(
 			'ids'  => array(

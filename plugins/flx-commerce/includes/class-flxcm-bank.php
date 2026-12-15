@@ -164,6 +164,7 @@ final class FLXCM_Bank {
 			'flxcmFront',
 			array(
 				'rest'   => esc_url_raw( rest_url( 'flx-commerce/v1/receipt' ) ),
+				'nonce'  => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'copied' => __( 'Copied', 'flx-commerce' ),
 				'busy'   => __( 'Uploading…', 'flx-commerce' ),
 				'error'  => __( 'The receipt could not be uploaded. Please try again.', 'flx-commerce' ),
@@ -296,10 +297,10 @@ final class FLXCM_Bank {
 		}
 		echo '<p><strong>' . esc_html__( 'Reference', 'flx-commerce' ) . ':</strong> <code>' . esc_html( self::reference( $order ) ) . '</code></p>';
 		$list = FLXCM_Receipts::of( $order );
-		if ( $list ) {
+		if ( $list && FLXCM_Receipts::can_read( $order ) ) {
 			echo '<ul style="margin:0 0 10px">';
 			foreach ( $list as $i => $r ) {
-				echo '<li>' . flxcm_icon( 'file', 14 ) . ' <a href="' . esc_url( FLXCM_Receipts::url( $order, $i, true ) ) . '" target="_blank" rel="noopener">' . esc_html( $r['name'] ) . '</a> <span class="description">' . esc_html( wp_date( 'd.m.Y H:i', (int) $r['at'] ) ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
+				echo '<li>' . flxcm_icon( 'file', 14 ) . ' <a href="' . esc_url( FLXCM_Receipts::url( $order, $i, true ) ) . '">' . esc_html( $r['name'] ) . '</a> <span class="description">' . esc_html( wp_date( 'd.m.Y H:i', (int) $r['at'] ) ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 			echo '</ul>';
 		} else {

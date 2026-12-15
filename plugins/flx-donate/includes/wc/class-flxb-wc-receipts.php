@@ -4,7 +4,7 @@
  *
  * The donor (logged in or guest) uploads with the order key: on the thank-you page, in "My pending
  * donations" and from the link in the e-mail. Files live in uploads/flxb-dekont/, closed to direct
- * access; only an admin and the order's owner can open them (?flxb_dekont=<order>&i=<n>).
+ * access. Viewing always requires an authenticated owner or a staff member with order access.
  * REST: POST flxb-wc/v1/receipt (order, key, dekont), kept for pages cached with the old address.
  *
  * GPL v2 or later.
@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/class-flx-private-receipt.php';
+
 final class FLXB_WC_Receipts {
 
 	const MAX = 5;
@@ -23,17 +25,24 @@ final class FLXB_WC_Receipts {
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'wp_loaded', array( __CLASS__, 'form_post' ), 26 );
-		add_action( 'init', array( __CLASS__, 'serve' ), 5 );
+		add_action( 'wp_loaded', array( __CLASS__, 'serve' ), 1 );
+		add_action( 'woocommerce_before_delete_order', array( __CLASS__, 'forget' ) );
+	}
+
+	private static function enqueue_preview() {
+		FLX_Private_Receipt::enqueue(
+			FLXB_URL,
+			FLXB_VERSION,
+			array(
+				'title' => __( 'Receipt', 'flx-donate' ),
+				'close' => __( 'Close', 'flx-donate' ),
+				'error' => __( 'Something went wrong. Please try again.', 'flx-donate' ),
+			)
+		);
 	}
 
 	public static function mimes() {
-		return array(
-			'jpg|jpeg|jpe' => 'image/jpeg',
-			'png'          => 'image/png',
-			'webp'         => 'image/webp',
-			'heic'         => 'image/heic',
-			'pdf'          => 'application/pdf',
-		);
+		return FLX_Private_Receipt::mimes();
 	}
 
 	public static function dir() {
@@ -51,25 +60,64 @@ final class FLXB_WC_Receipts {
 		return is_array( $r ) ? array_values( $r ) : array();
 	}
 
-	/** Link for the donor (with the order key) or for the admin (nonce). */
-	public static function url( WC_Order $order, $index, $admin = false ) {
-		$args = array( 'flxb_dekont' => $order->get_id(), 'i' => (int) $index );
-		if ( $admin ) {
-			$args['_wpnonce'] = wp_create_nonce( 'flxb_dekont_' . $order->get_id() );
-		} else {
-			$args['key'] = $order->get_order_key();
+	/** The checkout key authorizes uploading only. Never use an e-mail match or the uploader ID as ownership. */
+	public static function can_read( WC_Order $order ) {
+		$user = get_current_user_id();
+		if ( ! $user || ! $order->get_id() || $order->has_status( 'trash' ) ) {
+			return false;
 		}
-		return add_query_arg( $args, home_url( '/' ) );
+		if ( $user === (int) $order->get_customer_id( 'edit' ) ) {
+			return true;
+		}
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			return false;
+		}
+		if ( ! FLXB_Refs::own_only() ) {
+			return true;
+		}
+		// A single transfer covers all the donation rows on the order.
+		$rows = FLXB_Donations::siblings( array( 'wc_order_id' => $order->get_id() ) );
+		foreach ( $rows as $row ) {
+			if ( $user !== (int) ( $row['ref_user_id'] ?? 0 ) ) {
+				return false;
+			}
+		}
+		return ! empty( $rows );
 	}
 
-	/** 2.8.0: short-lived signed address (the mobile app opens it without a browser session). */
-	public static function signed_url( WC_Order $order, $index, $ttl = 900 ) {
-		$exp = time() + (int) $ttl;
-		return add_query_arg( array( 'flxb_dekont' => $order->get_id(), 'i' => (int) $index, 'exp' => $exp, 'sig' => self::sig( $order->get_id(), (int) $index, $exp ) ), home_url( '/' ) );
+	/** The address does not grant access. Every request checks the viewer against the order again. */
+	public static function url( WC_Order $order, $index, $admin = false ) {
+		if ( ! self::can_read( $order ) ) {
+			return '';
+		}
+		if ( did_action( 'admin_enqueue_scripts' ) || did_action( 'wp_enqueue_scripts' ) ) {
+			self::enqueue_preview();
+		}
+		$id = FLX_Private_Receipt::id( 'flxb', $order->get_id(), self::of( $order )[ $index ] ?? null );
+		if ( ! $id ) {
+			return '';
+		}
+		if ( get_option( 'permalink_structure' ) ) {
+			return home_url( '/private/receipts/' . $id );
+		}
+		return add_query_arg( 'flx_receipt', $id, home_url( '/' ) );
 	}
 
-	private static function sig( $oid, $i, $exp ) {
-		return hash_hmac( 'sha256', 'flxb_dekont|' . (int) $oid . '|' . (int) $i . '|' . (int) $exp, wp_salt( 'auth' ) );
+	/** Only the authenticated REST request may consume this link in the mobile app. */
+	public static function app_url( $url ) {
+		if ( preg_match( '~(?:/private/receipts/|[?&]flx_receipt=)([a-f0-9]{64})$~D', $url, $m ) ) {
+			return rest_url( 'flxb/v1/app/receipts/' . $m[1] );
+		}
+		return $url;
+	}
+
+	public static function forget( $order_id ) {
+		$order = wc_get_order( $order_id );
+		if ( $order instanceof WC_Order ) {
+			foreach ( self::of( $order ) as $record ) {
+				FLX_Private_Receipt::forget( 'flxb', $order->get_id(), $record );
+			}
+		}
 	}
 
 	/**
@@ -102,7 +150,7 @@ final class FLXB_WC_Receipts {
 		$dir = self::dir();
 		$sub = gmdate( 'Y/m' );
 		wp_mkdir_p( $dir . '/' . $sub );
-		$name = $order->get_id() . '-' . wp_generate_password( 16, false, false ) . '.' . $check['ext'];
+		$name = bin2hex( random_bytes( 24 ) ) . '.' . $check['ext'];
 		$dest = $dir . '/' . $sub . '/' . $name;
 		if ( ! @move_uploaded_file( $file['tmp_name'], $dest ) ) { // phpcs:ignore
 			return new WP_Error( 'flxb_move', __( 'The file could not be saved.', 'flx-donate' ), array( 'status' => 500 ) );
@@ -222,15 +270,19 @@ final class FLXB_WC_Receipts {
 
 	/** Upload box (REST with JavaScript, plain form POST without). */
 	public static function uploader( WC_Order $order ) {
+		if ( self::can_read( $order ) ) {
+			self::enqueue_preview();
+		}
 		$list = self::of( $order );
 		$full = count( $list ) >= self::MAX;
+		$read = self::can_read( $order );
 		$max  = (int) FLXB_WC::setting( 'receipt_max_mb' );
 		ob_start();
 		?>
-<div class="flxwb-upload" data-flxwb-upload data-order="<?php echo esc_attr( $order->get_id() ); ?>" data-key="<?php echo esc_attr( $order->get_order_key() ); ?>">
-	<ul class="flxwb-files" data-flxwb-files<?php echo $list ? '' : ' hidden'; ?>>
-		<?php foreach ( $list as $i => $r ) : ?>
-		<li><?php echo FLXB_WC::icon( 'file' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><a href="<?php echo esc_url( self::url( $order, $i ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $r['name'] ); ?></a>
+<div class="flxwb-upload" data-flxwb-upload data-preview-nonce="<?php echo esc_attr( $read ? wp_create_nonce( 'wp_rest' ) : '' ); ?>" data-order="<?php echo esc_attr( $order->get_id() ); ?>" data-key="<?php echo esc_attr( $order->get_order_key() ); ?>">
+	<ul class="flxwb-files" data-flxwb-files<?php echo $read && $list ? '' : ' hidden'; ?>>
+		<?php foreach ( $read ? $list : array() as $i => $r ) : ?>
+		<li><?php echo FLXB_WC::icon( 'file' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><a href="<?php echo esc_url( self::url( $order, $i ) ); ?>"><?php echo esc_html( __( 'Receipt', 'flx-donate' ) . ' ' . ( $i + 1 ) ); ?></a>
 			<small><?php echo esc_html( flx_date( (int) $r['at'], 'datetime' ) ); ?></small></li>
 		<?php endforeach; ?>
 	</ul>
@@ -276,6 +328,15 @@ final class FLXB_WC_Receipts {
 				'callback'            => array( __CLASS__, 'rest_upload' ),
 			)
 		);
+		register_rest_route(
+			'flxb/v1',
+			'/app/receipts/(?P<locator>[a-f0-9]{64})',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => 'is_user_logged_in',
+				'callback'            => array( __CLASS__, 'rest_preview' ),
+			)
+		);
 	}
 
 	public static function rest_upload( WP_REST_Request $r ) {
@@ -294,7 +355,7 @@ final class FLXB_WC_Receipts {
 		$list = self::of( $order );
 		return array(
 			'ok'    => true,
-			'name'  => $rec['name'],
+			'name'  => __( 'Receipt', 'flx-donate' ) . ' ' . count( $list ),
 			'url'   => self::url( $order, count( $list ) - 1 ),
 			'date'  => flx_date( time(), 'datetime' ),
 			'count' => count( $list ),
@@ -321,42 +382,43 @@ final class FLXB_WC_Receipts {
 		exit;
 	}
 
-	/* Serve a receipt: admin (nonce + capability), the order's owner (key) or a signed address (app). */
-	public static function serve() {
-		if ( empty( $_GET['flxb_dekont'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			return;
+	/** Never trust an index hit alone. Re-check the current owner, permissions and order metadata. */
+	private static function resolve( $id ) {
+		$oid   = FLX_Private_Receipt::order_id( 'flxb', $id );
+		$order = $oid ? wc_get_order( $oid ) : null;
+		if ( ! $order instanceof WC_Order || ! self::can_read( $order ) ) {
+			return null;
 		}
-		$oid   = absint( $_GET['flxb_dekont'] ); // phpcs:ignore
-		$i     = absint( $_GET['i'] ?? 0 ); // phpcs:ignore
-		$order = wc_get_order( $oid );
-		$ok    = false;
-		if ( $order ) {
-			if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'flxb_dekont_' . $oid ) && current_user_can( 'edit_shop_orders' ) ) {
-				$ok = true;
-			} elseif ( isset( $_GET['key'] ) && hash_equals( $order->get_order_key(), (string) wp_unslash( $_GET['key'] ) ) ) { // phpcs:ignore
-				$ok = true;
-			} elseif ( isset( $_GET['sig'], $_GET['exp'] ) && absint( $_GET['exp'] ) >= time() && hash_equals( self::sig( $oid, $i, absint( $_GET['exp'] ) ), (string) wp_unslash( $_GET['sig'] ) ) ) { // phpcs:ignore
-				$ok = true;
+		foreach ( self::of( $order ) as $record ) {
+			if ( FLX_Private_Receipt::matches( 'flxb', $oid, $record, $id ) ) {
+				return FLX_Private_Receipt::file( self::dir(), $oid, $record );
 			}
 		}
-		$list = $order && $ok ? self::of( $order ) : array();
-		if ( ! isset( $list[ $i ] ) ) {
-			status_header( 404 );
-			nocache_headers();
+		return null;
+	}
+
+	/** Serve bytes only for this top-level authenticated REST request, never for an embedded response. */
+	public static function rest_preview( WP_REST_Request $request ) {
+		$file = self::resolve( $request->get_url_params()['locator'] ?? '' );
+		if ( ! $file ) {
+			return new WP_Error( 'flxb_receipt', __( 'Donation not found.', 'flx-donate' ), array( 'status' => 404 ) );
+		}
+		add_filter( 'rest_pre_serve_request', static function ( $served, $result, $current ) use ( $request, $file ) {
+			if ( $served || $current !== $request || 200 !== $result->get_status() ) {
+				return $served;
+			}
+			FLX_Private_Receipt::preview( $file );
+			return true;
+		}, 100, 3 );
+		return flx_rest_nocache( new WP_REST_Response( null, 200 ) );
+	}
+
+	/** Browser sessions only. Order keys, nonces and signed links from older versions never grant read access. */
+	public static function serve() {
+		$id = FLX_Private_Receipt::browser_id( '/private/receipts/', 'flx_receipt', 'flxb_dekont' );
+		if ( null !== $id ) {
+			FLX_Private_Receipt::preview( self::resolve( $id ) );
 			exit;
 		}
-		$path = self::dir() . '/' . $list[ $i ]['file'];
-		if ( false !== strpos( $list[ $i ]['file'], '..' ) || ! is_readable( $path ) ) {
-			status_header( 404 );
-			exit;
-		}
-		nocache_headers();
-		header( 'Content-Type: ' . $list[ $i ]['type'] );
-		header( 'Content-Length: ' . filesize( $path ) );
-		header( 'Content-Disposition: inline; filename="' . rawurlencode( $list[ $i ]['name'] ) . '"' );
-		header( 'X-Content-Type-Options: nosniff' );
-		header( 'X-Robots-Tag: noindex' );
-		readfile( $path ); // phpcs:ignore
-		exit;
 	}
 }

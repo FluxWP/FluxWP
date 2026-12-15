@@ -114,14 +114,32 @@
 	function drawerOpen() { return !!dWrap && dWrap.classList.contains('wp-responsive-open'); }
 	/* Telefon yatay: dar menü sağda (bkz. admin.css "Telefon yatay"); açılır kartlar ve ipuçları sola açılır. */
 	function railRight() { var aw = d.getElementById('adminmenuwrap'); return !!aw && aw.getBoundingClientRect().left > window.innerWidth / 2; }
-	function setDrawer(on) {
+	function paintDrawer(on) {
 		if (!dWrap) return;
 		dWrap.classList.toggle('wp-responsive-open', on);
 		html.classList.toggle('flxa-drawer-on', on);
-		var tg = $('#wp-admin-bar-menu-toggle .ab-item');
-		if (tg) tg.setAttribute('aria-expanded', on ? 'true' : 'false');
+		$$('#wp-admin-bar-menu-toggle .ab-item, [data-flxa-drawer]').forEach(function (tg) {
+			tg.setAttribute('aria-expanded', on ? 'true' : 'false');
+			tg.setAttribute('aria-controls', 'adminmenu');
+		});
 		var mw = d.getElementById('adminmenuwrap');
 		if (mw) mw.style.transform = '';
+		if (on) queueMenu();
+	}
+	function focusScreen() {
+		var screen = $('.flx-screen:not(.is-incoming)');
+		if (!screen) return;
+		if (!screen.hasAttribute('tabindex')) screen.tabIndex = -1;
+		screen.focus({ preventScroll: true });
+	}
+	function setDrawer(on, selected) {
+		if (sidebarHost && sidebarHost.controls) {
+			sidebarHost.afterClose = selected ? focusScreen : null;
+			sidebarHost.controls.setOpenMobile(on);
+		} else {
+			paintDrawer(on);
+			if (selected) focusScreen();
+		}
 	}
 	function toggleDrawer() { setDrawer(!drawerOpen()); }
 	window.addEventListener('click', function (e) {
@@ -130,7 +148,7 @@
 		if (t) { e.preventDefault(); e.stopImmediatePropagation(); toggleDrawer(); return; }
 		if (e.target.id === 'flxa-scrim') { e.preventDefault(); e.stopImmediatePropagation(); setDrawer(false); }
 	}, true);
-	d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawerOpen()) setDrawer(false); });
+	d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drawerOpen() && !(sidebarHost && sidebarHost.controls)) setDrawer(false); });
 	/* Sola kaydırarak kapat */
 	(function () {
 		var mw = d.getElementById('adminmenuwrap');
@@ -170,7 +188,7 @@
 			e.preventDefault();
 			e.stopPropagation();
 			var open;
-			if (cur) {
+			if (li.classList.contains('wp-has-current-submenu')) {
 				open = !li.classList.toggle('flxa-sub-shut');
 				if (open) delete subShut[li.id]; else subShut[li.id] = 1;
 				store('flxa-subshut', subShut);
@@ -186,12 +204,50 @@
 	/* ───────── Mobil: menü öğesinin adına dokununca sayfaya git ─────────
 	   WordPress telefonda alt menüsü olan öğede ilk dokunuşu yutup alt menüyü açar; alt menüyü burada yalnız
 	   sağdaki ok (.flxa-subtoggle) açar, öğenin kendisi doğrudan sayfaya gider. */
+	d.addEventListener('flx-screens:navigate', function (event) {
+		routeMenu();
+		var page = event.detail && event.detail.page;
+		if (!page) return;
+		var top = $('#adminmenu > li.wp-has-current-submenu, #adminmenu > li.current');
+		var parent = slugOf(top);
+		$$('#flxa-bottom a.flxa-tab').forEach(function (a) {
+			var slug = new URL(a.href).searchParams.get('page');
+			var active = !!slug && (slug === page || slug === parent);
+			a.classList.toggle('is-current', active);
+			if (active) a.setAttribute('aria-current', 'page');
+			else a.removeAttribute('aria-current');
+		});
+		var chat = page === 'flx-chat', pref = B.chatRail, classes = d.body.classList;
+		if (!pref || chat === classes.contains('flxa-appmode')) return;
+		// A direct inbox entry starts with the PHP preferences. Subsequent visits
+		// remember any panel fold changes without writing them back as chat preferences.
+		if (chat) {
+			pref.folded = classes.contains('folded');
+			pref.auto = classes.contains('auto-fold');
+		}
+		classes.toggle('flxa-appmode', chat);
+		classes.toggle('folded', chat ? !html.classList.contains('flxa-app-open') : pref.folded);
+		classes.toggle('auto-fold', !chat && pref.auto);
+		window.dispatchEvent(new Event('resize'));
+	});
 	var amenu = d.getElementById('adminmenu');
 	if (amenu) {
 		amenu.addEventListener('click', function (e) {
 			if (window.innerWidth > 782 || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-			var a = e.target.closest && e.target.closest('li.wp-has-submenu > a.menu-top');
-			if (!a || !a.href) return;
+			var a = e.target.closest && e.target.closest('li.menu-top > a.menu-top, .wp-submenu a[href]');
+			if (!a || !a.href || e.altKey || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+			// Aynı adrese geçişte gezgin yeni bir olay yayınlamaz.
+			if (!a.matches('li.wp-has-submenu > a.menu-top')) {
+				if (drawerOpen() && (a.href === location.href || a.matches('li.current > a, a[aria-current="page"]'))) setDrawer(false, true);
+				return;
+			}
+			// WordPress'in mobil alt menü işleyicisini atlayınca olay document'taki gezgine de ulaşmıyor.
+			if (window.FlxScreens && typeof window.FlxScreens.go === 'function' && window.FlxScreens.go(a.href)) {
+				e.preventDefault();
+				e.stopPropagation();
+				if (drawerOpen()) setDrawer(false, true);
+				return;
+			}
 			e.stopPropagation(); // WordPress'in "önce alt menüyü aç" işleyicisi çalışmasın
 			if (window.FLXA_PROGRESS) window.FLXA_PROGRESS.start();
 		}, true);
@@ -202,10 +258,11 @@
 	   kart görünümüne geçer, onlara dokunulmaz). Sonradan çizilen tablolar için hafif bir gözlemci var. */
 	(function () {
 		var root = d.getElementById('wpbody-content');
-		if (!root || d.body.classList.contains('flxa-appmode')) return;
+		if (!root || (!B.chatRail && d.body.classList.contains('flxa-appmode'))) return;
 		var t = 0;
 		function scan() {
 			t = 0;
+			if (d.body.classList.contains('flxa-appmode')) return;
 			$$('table', root).forEach(function (tb) {
 				if (tb.closest('.flxa-tscroll, .wp-list-table, .form-table, .mce-container, .CodeMirror, [contenteditable]') || tb.classList.contains('wp-list-table') || tb.classList.contains('form-table')) return;
 				var p = tb.parentElement;
@@ -335,7 +392,7 @@
 		if (!it) return;
 		closePal();
 		if (it.run) it.run();
-		else if (it.url) location.href = it.url;
+		else if (it.url && !(window.FlxScreens && window.FlxScreens.go(it.url))) location.href = it.url;
 	}
 	function searchContent() {
 		var q = palInput.value.trim();
@@ -382,6 +439,7 @@
 	function openPal(e) {
 		if (e) e.preventDefault();
 		if (!B.palette) return;
+		if (drawerOpen() && sidebarHost.controls) setDrawer(false);
 		if (!pal) buildPal();
 		lastFocus = d.activeElement;
 		pal.hidden = false;
@@ -806,29 +864,43 @@
 	function isFolded() { return d.body.classList.contains('folded') || (d.body.classList.contains('auto-fold') && wide.matches && window.innerWidth <= 960); }
 
 	/* ───────── Daralt / genişlet ───────── */
-	d.addEventListener('click', function (e) {
-		if (!e.target.closest('[data-flxa-fold]')) return;
-		e.preventDefault();
+	function toggleFold() {
 		if (d.body.classList.contains('flxa-appmode')) {
+			sideAnim();
 			// WhatsApp / Görevler: panelin genel daraltma ayarına dokunmadan yalnız bu ekranlar için hatırlanır.
 			var open = isFolded();
 			d.body.classList.toggle('folded', !open);
 			d.body.classList.remove('auto-fold');
 			html.classList.toggle('flxa-app-open', open);
 			try { localStorage.setItem('flxa-app-open', open ? '1' : '0'); } catch (x) {}
-			paintGroups();
 			window.dispatchEvent(new Event('resize'));
 			return;
 		}
 		var b = d.getElementById('collapse-button');
 		if (b) b.click(); else d.body.classList.toggle('folded');
-		paintGroups();
+		if (!window.MutationObserver) refreshSidebar();
+	}
+	// The wp-embed SidebarProvider attaches once. WordPress keeps the desktop preference,
+	// and pages without a compatible bundle keep the original drawer and fold controls.
+	var sidebarHost = B.sidebarHost = {
+		isOpen: function () { return !isFolded(); },
+		toggleFold: toggleFold, drawerOpen: drawerOpen, paintDrawer: paintDrawer,
+		controls: null
+	};
+	d.addEventListener('click', function (e) {
+		if (!e.target.closest('[data-flxa-fold]')) return;
+		e.preventDefault();
+		if (sidebarHost.controls) sidebarHost.controls.toggleSidebar();
+		else toggleFold();
 	});
 
+	var lastFold;
 	function paintFoldButton() {
+		lastFold = isFolded();
+		if (sidebarHost.controls) sidebarHost.controls.refresh();
 		var button = $('[data-flxa-fold]');
 		if (!button) return;
-		var folded = isFolded();
+		var folded = lastFold;
 		var label = folded ? T.expandMenu : T.foldMenu;
 		button.setAttribute('aria-expanded', folded ? 'false' : 'true');
 		if (label) { button.setAttribute('aria-label', label); button.setAttribute('title', label + ' ([)'); }
@@ -838,12 +910,17 @@
 		if (wide.matches && d.body.classList.contains('flxa-appmode') && html.classList.contains('flxa-app-open')) d.body.classList.remove('auto-fold');
 		gflyHide();
 		tipHide();
+		if (lastFold !== isFolded()) queueMenu();
 		paintFoldButton();
 		paintGroups();
 	}
 	paintFoldButton();
 	window.addEventListener('resize', refreshSidebar);
-	if (window.MutationObserver) new MutationObserver(function () { gflyHide(); tipHide(); paintFoldButton(); paintGroups(); }).observe(d.body, { attributes: true, attributeFilter: ['class'] });
+	// The screen navigator also changes body classes. Its menu-marked event
+	// already refreshes the groups, so only remeasure here on width changes.
+	if (window.MutationObserver) new MutationObserver(function () {
+		if (lastFold !== isFolded()) refreshSidebar();
+	}).observe(d.body, { attributes: true, attributeFilter: ['class'] });
 
 	/* "[" tuşu: menüyü daralt / genişlet (yazı alanında değilken). */
 	d.addEventListener('keydown', function (e) {
@@ -856,69 +933,158 @@
 
 	/* ───────── Genişlik: kenarı sürükle ───────── */
 	var wrap = d.getElementById('adminmenuwrap');
-	if (wrap && !d.body.classList.contains('flxa-appmode')) {
+	if (wrap) {
 		var rz = el('div', { 'class': 'flxa-resizer', role: 'separator', 'aria-orientation': 'vertical', title: T.resize, 'aria-label': T.resize });
-		wrap.appendChild(rz);
-		var rzOn = false, rzW = 0, rzRaf = 0, rzEls = null;
-		/* Sürüklerken yalnız ilgili öğelerin satır içi stilini yaz (html'deki özel özelliği değiştirmek tüm sayfanın stilini yeniden hesaplatır);
-		   kare başına tek yazım (rAF); bırakınca değer tek seferde --flxa-side-w'ye geçer ve kaydedilir. */
+		// Keep the handle out of the scroll container and the mobile Sheet.
+		d.body.appendChild(rz);
+		var rzMin = 200, rzMax = 420, rzSnap = rzMin - 24;
+		var rzPointer = null, rzW = 0, rzRaf = 0, rzEls = [], rzApp = false, rzOffset = 0;
+		function rzClamp(w) { return Math.max(rzMin, Math.min(rzMax, Math.round(w))); }
+		function rzWidth() { return rzClamp(parseFloat(getComputedStyle(wrap).width)); }
+		rz.tabIndex = 0;
+		rz.setAttribute('aria-controls', 'adminmenuwrap');
+		rz.setAttribute('aria-valuemin', rzMin);
+		rz.setAttribute('aria-valuemax', rzMax);
+		rz.setAttribute('aria-valuenow', rzWidth());
+		rz.addEventListener('focus', function () { rz.setAttribute('aria-valuenow', rzWidth()); });
+		function rzSave(w) {
+			if (w) html.style.setProperty('--flxa-side-w', w + 'px');
+			else html.style.removeProperty('--flxa-side-w');
+			store('flxa-side-w', w);
+			rz.setAttribute('aria-valuenow', w || rzWidth());
+		}
+		// Only touch the moving edges once per frame. Save the global preference on release.
 		function rzApply() {
 			rzRaf = 0;
 			var px = rzW + 'px';
 			wrap.style.width = px;
-			rz.style.left = (rzW - 3) + 'px';
+			rz.style.left = px;
+			if (rzApp) d.body.style.setProperty('--flxa-app-w', px);
 			for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = px;
+			rz.setAttribute('aria-valuenow', rzW);
 		}
-		function rzClear() {
+		function rzEnd(e, cancel) {
+			if (rzPointer !== e.pointerId) return;
+			rzPointer = null;
 			if (rzRaf) { cancelAnimationFrame(rzRaf); rzRaf = 0; }
-			wrap.style.width = ''; rz.style.left = '';
-			if (rzEls) for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = '';
-			wrap.style.willChange = '';
+			var w = e.clientX - rzOffset;
+			var collapse = !cancel && w <= rzSnap;
+			if (!collapse && !cancel) rzSave(rzClamp(w));
+			wrap.style.width = '';
+			rz.style.left = '';
+			if (rzApp) d.body.style.removeProperty('--flxa-app-w');
+			for (var i = 0; i < rzEls.length; i++) rzEls[i].style.marginLeft = '';
+			html.classList.remove('flxa-resizing');
+			if (rz.hasPointerCapture(e.pointerId)) rz.releasePointerCapture(e.pointerId);
+			if (collapse && !isFolded()) toggleFold();
+			if (cancel) rz.setAttribute('aria-valuenow', rzWidth());
 		}
 		rz.addEventListener('pointerdown', function (e) {
-			if (isFolded() || e.button > 0) return;
+			if (isFolded() || e.button > 0 || !e.isPrimary || rzPointer !== null) return;
 			e.preventDefault();
-			rzOn = true;
-			rzW = Math.round(wrap.getBoundingClientRect().width);
+			rzPointer = e.pointerId;
+			rzW = rzWidth();
+			rzOffset = e.clientX - rzW;
+			rzApp = d.body.classList.contains('flxa-appmode');
 			rzEls = [d.getElementById('wpcontent'), d.getElementById('wpfooter')].filter(Boolean);
 			rz.setPointerCapture(e.pointerId);
-			wrap.style.willChange = 'width';
 			html.classList.add('flxa-resizing');
 		});
 		rz.addEventListener('pointermove', function (e) {
-			if (!rzOn) return;
-			var w = Math.round(e.clientX);
-			if (w < 150) return;
-			rzW = Math.max(200, Math.min(420, w));
+			if (rzPointer !== e.pointerId) return;
+			var w = e.clientX - rzOffset;
+			if (w <= rzSnap) return rzEnd(e, false);
+			rzW = rzClamp(w);
 			if (!rzRaf) rzRaf = requestAnimationFrame(rzApply);
 		});
-		function rzEnd(e, cancel) {
-			if (!rzOn) return;
-			rzOn = false;
-			var w = rzW;
-			var collapse = !cancel && e.clientX < 150;
-			/* Önce değişkeni yaz, sonra satır içi stilleri sil: ara karede genişlik zıplamaz. */
-			if (!collapse && !cancel && w) html.style.setProperty('--flxa-side-w', w + 'px');
-			rzClear();
-			html.classList.remove('flxa-resizing');
-			if (collapse) {
-				var b = d.getElementById('collapse-button');
-				if (b) b.click();
-				return;
-			}
-			if (!cancel && w) store('flxa-side-w', w);
-		}
 		rz.addEventListener('pointerup', function (e) { rzEnd(e, false); });
 		rz.addEventListener('pointercancel', function (e) { rzEnd(e, true); });
 		rz.addEventListener('lostpointercapture', function (e) { rzEnd(e, true); });
-		rz.addEventListener('dblclick', function () {
-			html.style.removeProperty('--flxa-side-w');
-			store('flxa-side-w', null);
+		rz.addEventListener('dblclick', function () { rzSave(null); });
+		rz.addEventListener('keydown', function (e) {
+			if (rzPointer !== null || e.altKey || e.ctrlKey || e.metaKey) return;
+			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') rzSave(rzClamp(rzWidth() + (e.key === 'ArrowLeft' ? -10 : 10)));
+			else if (e.key === 'Home' || e.key === 'End') rzSave(e.key === 'Home' ? rzMin : rzMax);
+			else if (e.key === 'Enter') {
+				toggleFold();
+				var foldButton = $('[data-flxa-fold]');
+				if (foldButton) foldButton.focus();
+			} else return;
+			e.preventDefault();
 		});
 	}
 
 	/* ───────── Grup başlıkları: aç / kapat ───────── */
 	var gc = store('flxa-gc') || {};
+	var routedGroup = null, menuFrame = 0, revealMenu = false;
+	var lastSub = $('#adminmenu > li.wp-has-current-submenu > .wp-submenu');
+	var markedRow = null;
+	function clearSubMotion(row) {
+		row.classList.remove('flxa-sub-moving');
+		row.style.removeProperty('--flxa-sub-shift');
+	}
+	if (menuEl) menuEl.addEventListener('animationend', function (e) {
+		if (e.animationName === 'flxa-sub-slide') clearSubMotion(e.target);
+	});
+	function moveSubMarker(sub) {
+		var row = sub && $(':scope > li.current', sub);
+		if (row === markedRow) {
+			if (row && wide.matches && isFolded()) clearSubMotion(row);
+			return;
+		}
+		var previous = markedRow;
+		markedRow = row;
+		if (!previous) return;
+		clearSubMotion(previous);
+		if (!row || previous.parentElement !== sub || (wide.matches && isFolded()) ||
+			!previous.offsetHeight || !row.offsetHeight || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		// Distances within this group remain valid if queueMenu scrolls it into view.
+		var delta = previous.getBoundingClientRect().top - row.getBoundingClientRect().top;
+		row.style.setProperty('--flxa-sub-shift', delta + 'px');
+		row.classList.add('flxa-sub-moving');
+	}
+	function routeMenu() {
+		if (drawerOpen() && !wide.matches) setDrawer(false, true);
+		revealMenu = true;
+		queueMenu();
+	}
+	// Menü işaretleme ve ekran geçişi aynı karede gerçekleşebilir.
+	function queueMenu() {
+		if (menuFrame) return;
+		menuFrame = window.requestAnimationFrame(function () {
+			menuFrame = 0;
+			if (!wrap || !menuEl) return;
+			var top = $(':scope > li.wp-has-current-submenu, :scope > li.current', menuEl);
+			var sub = top && $('.wp-submenu', top);
+			if (revealMenu) {
+				revealMenu = false;
+				gflyHide();
+				// Yeni sayfayı gösterirken kayıtlı kapatma tercihlerini değiştirme.
+				$$(':scope > li.flxa-has-toggle', menuEl).forEach(function (li) {
+					li.classList.remove('flxa-sub-shut');
+					var open = li === top || li.classList.contains('flxa-open');
+					$('.flxa-subtoggle', li).setAttribute('aria-expanded', open ? 'true' : 'false');
+				});
+				if (lastSub && lastSub !== sub) syncOther(lastSub);
+				if (sub) syncOther(sub);
+				lastSub = sub;
+				paintGroups(true);
+			}
+			moveSubMarker(sub);
+			if (!top || (!wide.matches && !drawerOpen()) || wrap.scrollHeight <= wrap.clientHeight) return;
+			var link = sub && !(wide.matches && isFolded()) && $('li.current > a, a[aria-current="page"]', sub);
+			if (!link || !link.getClientRects().length) link = $('a.menu-top', top);
+			if (!link || !link.getClientRects().length) link = $('.flxa-gh.has-current', menuEl);
+			if (!link || !link.getClientRects().length) return;
+			var box = wrap.getBoundingClientRect(), r = link.getBoundingClientRect();
+			var head = $('.flxa-side-head', menuEl), foot = $('.flxa-side-foot', menuEl);
+			var start = head && head.offsetHeight ? Math.max(box.top, head.getBoundingClientRect().bottom) : box.top;
+			var end = foot && foot.offsetHeight ? Math.min(box.bottom, foot.getBoundingClientRect().top) : box.bottom;
+			if (end <= start) return;
+			if (r.top < start) wrap.scrollTop += Math.floor(r.top - start) - 4;
+			else if (r.bottom > end) wrap.scrollTop += Math.ceil(r.bottom - end) + 4;
+		});
+	}
 	function groupItems(sep) {
 		var out = [];
 		var n = sep.nextElementSibling;
@@ -929,46 +1095,46 @@
 		return out;
 	}
 	function isCur(li) { return li.classList.contains('current') || li.classList.contains('wp-has-current-submenu'); }
-	function groupClosed(sep) {
+	function groupClosed(sep, active) {
 		var g = M.groups[sep.id];
 		if (!g) return false;
 		var key = g.key;
 		// Açık sayfanın grubu açık gelir; kişi onu açık sayfadayken kapattıysa (2) kapalı kalır.
-		if (groupItems(sep).some(isCur) && gc[key] !== 2) return false;
+		if (active && (sep === routedGroup || gc[key] !== 2)) return false;
 		return key in gc ? !!gc[key] : !!g.collapsed;
 	}
-	function paintGroups() {
+	function paintGroups(reveal) {
 		if (!menuEl) return;
-		$$('li.flxa-group', menuEl).forEach(function (sep) {
+		if (reveal === true) routedGroup = null;
+		var groups = $$('li.flxa-group', menuEl).map(function (sep) {
 			var items = groupItems(sep);
-			var closed = groupClosed(sep);
+			var active = items.some(isCur);
+			if (active && reveal === true) routedGroup = sep;
+			var closed = groupClosed(sep, active);
+			var pinned = M.groups[sep.id] && M.groups[sep.id].key === 'pinned';
 			sep.classList.toggle('is-closed', closed);
-			sep.classList.toggle('has-current', items.some(isCur));
+			sep.classList.toggle('has-current', active);
+			sep.classList.toggle('flxa-gpins', !!pinned);
 			sep.setAttribute('aria-expanded', closed ? 'false' : 'true');
-			var c = sep.querySelector('.flxa-gcount');
-			if (c) c.textContent = closed ? String(items.length) : '';
-			var last = null;
+			var c = sep.querySelector('.flxa-gcount'), count = closed ? String(items.length) : '';
+			if (c && c.textContent !== count) c.textContent = count;
 			items.forEach(function (li) {
 				li.classList.toggle('flxa-gc-hide', closed);
-				li.classList.remove('flxa-glast');
-				if (!closed && getComputedStyle(li).display !== 'none') last = li;
+				li.classList.toggle('flxa-pin', !!pinned);
+				li.classList.toggle('flxa-pin-wide', !!pinned && li.classList.contains('wp-has-current-submenu') && !!$('.wp-submenu li:not(.wp-submenu-head)', li));
 			});
-			if (last) last.classList.add('flxa-glast');
-			var pinned = M.groups[sep.id] && M.groups[sep.id].key === 'pinned';
-			sep.classList.toggle('flxa-gpins', !!pinned);
-			if (pinned) paintPins(items);
+			return { items: items, closed: closed };
 		});
-	}
-	/* Sabitlenenler kutucuk olur; açık sayfanın alt menüsü varsa o kutucuk tam genişlikte en sona geçer. */
-	function paintPins(items) {
-		var wideOne = null;
-		items.forEach(function (li) {
-			li.classList.add('flxa-pin');
-			var w = !!$('.wp-submenu li', li) && li.classList.contains('wp-has-current-submenu');
-			li.classList.toggle('flxa-pin-wide', w);
-			if (w) wideOne = li;
+		// Measure only the tail of each group, after every visibility change.
+		groups.forEach(function (g) {
+			if (g.closed) return;
+			for (var i = g.items.length - 1; i >= 0; i--) {
+				if (getComputedStyle(g.items[i]).display !== 'none') { g.last = g.items[i]; break; }
+			}
 		});
-		if (wideOne && items.length > 1 && items[items.length - 1] !== wideOne) placeAfter(wideOne, items[items.length - 1]);
+		groups.forEach(function (g) {
+			g.items.forEach(function (li) { li.classList.toggle('flxa-glast', li === g.last); });
+		});
 	}
 	if (menuEl) {
 		$$('li.flxa-group', menuEl).forEach(function (sep) {
@@ -987,7 +1153,8 @@
 		menuEl.addEventListener('click', function (e) {
 			var sep = e.target.closest('li.flxa-gh');
 			if (!sep) return;
-			if (isFolded()) { if (sep.classList.contains('is-closed')) gflyShow(sep); return; }
+			if (wide.matches && isFolded()) { if (sep.classList.contains('is-closed')) gflyShow(sep); return; }
+			if (sep === routedGroup) routedGroup = null;
 			var g = M.groups[sep.id];
 			gc[g.key] = sep.classList.contains('is-closed') ? 0 : (groupItems(sep).some(isCur) ? 2 : 1);
 			store('flxa-gc', gc);
@@ -998,15 +1165,9 @@
 		});
 		paintGroups();
 		// Flux ekran kabuğu sayfa yenilemeden geçince yeni sayfanın grubu açılsın.
-		d.addEventListener('flx:menu-marked', paintGroups);
+		d.addEventListener('flx:menu-marked', routeMenu);
 		wide.addEventListener && wide.addEventListener('change', paintGroups);
-		// Açık sayfanın menü öğesi görünmüyorsa (ör. Sistem grubunun içinde) menüyü ona kaydır.
-		(function () {
-			var aw = d.getElementById('adminmenuwrap'), cur = $('#adminmenu > li.current, #adminmenu > li.wp-has-current-submenu');
-			if (!aw || !cur || isFolded() || window.innerWidth <= 782) return;
-			var wr = aw.getBoundingClientRect(), r = cur.getBoundingClientRect();
-			if (r.top < wr.top + 160 || r.bottom > wr.bottom - 120) aw.scrollTop += r.top - wr.top - Math.max(160, (wr.height - r.height) / 2);
-		})();
+		queueMenu();
 		var autoFold = window.matchMedia('(max-width: 960px)');
 		autoFold.addEventListener && autoFold.addEventListener('change', paintGroups);
 	}
@@ -1057,6 +1218,7 @@
 		$$('[id]', ic).forEach(function (node) { node.removeAttribute('id'); });
 		ic.setAttribute('aria-hidden', 'true');
 		ic.classList.add('flxa-gfly-ico');
+		if (/\b(flxa-logo|flxa-lic|flxa-letter)\b/.test(li.className) || img.classList.contains('flxa-svgmask')) { $$('svg', ic).forEach(function (s) { s.remove(); }); }
 		if (li.classList.contains('flxa-letter')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-ch'; ic.textContent = li.getAttribute('data-flxa-ch') || getComputedStyle(img, '::before').content.replace(/^["']|["']$/g, '').replace(/^(none|normal)$/, ''); }
 		else if (li.classList.contains('flxa-lic')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-mask'; ic.style.setProperty('--flxa-i', getComputedStyle(img, '::before').getPropertyValue('--flxa-i')); }
 		else if (li.classList.contains('flxa-logo')) { ic.innerHTML = ''; ic.className = 'flxa-gfly-ico flxa-gfly-logo'; ic.style.backgroundImage = getComputedStyle(img).backgroundImage; }
@@ -1240,7 +1402,8 @@
 			b.addEventListener('click', function () { closeCtx(); it.run(); });
 			ctx.appendChild(el('li', {}, [b]));
 		});
-		d.body.appendChild(ctx);
+		// Keep the long-press menu inside the mobile sheet's focus scope.
+		(li.closest('.flxa-sidebar-sheet') || d.body).appendChild(ctx);
 		var r = ctx.getBoundingClientRect();
 		ctx.style.left = Math.min(x, window.innerWidth - r.width - 8) + 'px';
 		ctx.style.top = Math.min(y, window.innerHeight - r.height - 8) + 'px';
@@ -1419,33 +1582,16 @@
 	if (d.readyState === 'complete') iconFallback();
 	else window.addEventListener('load', iconFallback);
 
-	/* ───────── Menü daralma / genişleme: tek hareket ─────────
-	   Daralt düğmesi, "[" tuşu ve WordPress'in kendi düğmesi aynı yolu kullanır: tarayıcı eski hâlin görüntüsünü alır,
-	   sınıf değişir, panel eski genişlikten yenisine kayar; eski içerik solda sabit kalıp kırpılarak solar, yeni içerik
-	   belirir, sayfa içeriği aynı eğriyle kayar. Sayfa yüklenirken animasyon yok: menü doğrudan son hâliyle gelir.
-	   View Transitions yoksa yalnız genişlik ve kenar boşluğu yumuşar. */
-	var sideBusy = false, sideBypass = false;
-	function sideMotionOk() { return wide.matches && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+	// Animate the existing nodes. A document-wide snapshot also fades menu icons on full page loads.
+	var sideTimer;
 	function sideAnim() {
+		if (!wide.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		html.classList.add('flxa-side-anim');
-		clearTimeout(sideAnim.t);
-		sideAnim.t = setTimeout(function () { html.classList.remove('flxa-side-anim'); }, 360);
+		clearTimeout(sideTimer);
+		sideTimer = setTimeout(function () { html.classList.remove('flxa-side-anim'); }, 280);
 	}
 	d.addEventListener('click', function (e) {
-		var t = e.target.closest && e.target.closest('[data-flxa-fold], #collapse-button');
-		if (!t || sideBypass || !sideMotionOk()) return;
-		if (!d.startViewTransition) { sideAnim(); return; }
-		e.preventDefault();
-		e.stopImmediatePropagation();
-		if (sideBusy) return;
-		sideBusy = true;
-		html.classList.add('flxa-side-vt');
-		var vt = d.startViewTransition(function () {
-			sideBypass = true;
-			try { t.click(); } finally { sideBypass = false; }
-		});
-		var done = function () { sideBusy = false; html.classList.remove('flxa-side-vt'); };
-		vt.finished.then(done, done);
+		if (e.target.closest && e.target.closest('#collapse-button')) sideAnim();
 	}, true);
 
 	/* ───────── Daraltılmış menü: alt menü konumu ve ad ipucu ───────── */
@@ -1869,6 +2015,14 @@
 		return ((c && c.nodeType === 3 ? c.nodeValue : (a ? a.textContent : '')) || '').trim();
 	}
 	function subOpenKey(top) { return 'flxa-subopen-' + (top.id || ''); }
+	function syncOther(ul) {
+		var btn = $('.flxa-sub-more > a', ul);
+		if (!btn) return;
+		var open = !!$('li.flxa-sub-rare.current', ul);
+		try { open = open || localStorage.getItem(subOpenKey(ul.parentElement)) === '1'; } catch (e) {}
+		ul.classList.toggle('flxa-sub-open', open);
+		btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+	}
 	function subLayout(top) {
 		var ul = $('.wp-submenu', top);
 		if (!ul) return;
@@ -1886,14 +2040,10 @@
 		});
 		// Tek bir az kullanılan öğe için "Diğer" açılmaz; öğe olduğu yerde görünür.
 		if (rare.length < 2 || rare.length === items.length) return;
-		var cur = false;
-		rare.forEach(function (li) { li.classList.add('flxa-sub-rare'); ul.appendChild(li); if (li.classList.contains('current')) cur = true; });
-		var open = cur;
-		try { open = open || localStorage.getItem(subOpenKey(top)) === '1'; } catch (e) {}
-		ul.classList.toggle('flxa-sub-open', open);
+		rare.forEach(function (li) { li.classList.add('flxa-sub-rare'); ul.appendChild(li); });
 		/* href YOK: "#" adresi geçerli sayfaya çözülür; Flux ekran kabuğu (sayfa yenilemeden geçiş) bunu menüde
 		   geçerli sayfa sanıp "Diğer" satırını ve üst grubu seçili gösteriyordu. */
-		var btn = el('a', { role: 'button', tabindex: '0', 'aria-expanded': open ? 'true' : 'false' }, [
+		var btn = el('a', { role: 'button', tabindex: '0' }, [
 			el('span', { text: T.other || 'Diğer' }),
 			el('span', { 'class': 'flxa-sub-n', text: String(rare.length) }),
 			el('span', { 'class': 'flxa-sub-chev', html: B.icons.chevron || '' })
@@ -1908,6 +2058,7 @@
 		btn.addEventListener('click', flip);
 		btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') flip(e); });
 		ul.insertBefore(el('li', { 'class': 'flxa-sub-more' }, [btn]), rare[0]);
+		syncOther(ul);
 	}
 	$$('#adminmenu > li.menu-top .wp-submenu').forEach(function (ul) {
 		$$(':scope > li', ul).forEach(function (li, i) { li.setAttribute('data-flxa-i', i); });

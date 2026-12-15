@@ -1,5 +1,5 @@
-// Klasik Flux Chat görünümünün ortak parçaları: dil, avatar, açılır menü, pencere, ışık kutusu.
-// İşaretleme ve sınıflar eski uygulamayla (flx-chat/assets/js/app.js) aynıdır; stil flxc.css (eski app.css).
+// Çağrı Merkezi'nin sohbetlere özgü ortak davranışları ve ReUI denetimleri.
+import { Button, Dialog, DialogContent, DialogTitle } from '@fluxwp/ui/reui';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EN } from './strings';
@@ -156,7 +156,7 @@ function MenuBox({ st, root, close }: { st: MenuState; root: HTMLDivElement; clo
         if (it.sep) return <hr key={i} />;
         if (it.node) return <div key={i} style={{ display: 'contents' }}>{it.node}</div>;
         return (
-          <button
+          <Button variant="ghost"
             key={i}
             type="button"
             role="menuitem"
@@ -170,7 +170,7 @@ function MenuBox({ st, root, close }: { st: MenuState; root: HTMLDivElement; clo
             {it.icon && <I n={it.icon} />}
             <span>{it.label}</span>
             {it.on && <I n="check" cls="flxc-menu-check" />}
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -181,10 +181,10 @@ function MenuBox({ st, root, close }: { st: MenuState; root: HTMLDivElement; clo
 
 export function Ib({ n, title, onClick, cls, children }: { n: IconName; title: string; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void; cls?: string; children?: ReactNode }) {
   return (
-    <button type="button" className={'flxc-ib' + (cls ? ' ' + cls : '')} title={title} aria-label={title} onClick={onClick}>
+    <Button variant="ghost" size="icon" type="button" className={'flxc-ib' + (cls ? ' ' + cls : '')} title={title} aria-label={title} onClick={onClick}>
       <I n={n} />
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -192,28 +192,19 @@ export function Ib({ n, title, onClick, cls, children }: { n: IconName; title: s
 
 export function Modal({ title, cls, onClose, children, foot, head }: { title: string; cls?: string; onClose: () => void; children: ReactNode; foot?: ReactNode; head?: ReactNode }) {
   const { L } = useL();
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', k, true);
-    return () => document.removeEventListener('keydown', k, true);
-  }, [onClose]);
+  const { root } = useUi();
   return (
-    <div className="flxc-modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={'flxc-modal ' + (cls || '')} role="dialog" aria-modal="true" aria-label={title}>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent container={root} className={'flxc-modal ' + (cls || '')} showCloseButton={false} aria-describedby={undefined}>
         <header className="flxc-modal-head">
-          <Ib n="close" title={L('Kapat')} onClick={onClose} />
-          <strong>{title}</strong>
+          <DialogTitle asChild><strong>{title}</strong></DialogTitle>
           {head}
+          <Ib n="close" title={L('Kapat')} onClick={onClose} />
         </header>
         <div className="flxc-modal-body">{children}</div>
         {foot && <footer className="flxc-modal-foot">{foot}</footer>}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

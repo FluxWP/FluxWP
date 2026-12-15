@@ -43,7 +43,20 @@
   "screenLoadError": {
     "title": "Bu ekran yüklenemedi",
     "body": "Eklenti yeni güncellendiyse tarayıcı ya da site önbelleği eski dosyaları tutuyor olabilir. Sayfayı sert yenileyin (Ctrl/Cmd + Shift + R); sürerse site önbelleğini temizleyin.",
-    "reload": "Sayfayı yenile"
+    "reload": "Sayfayı yenile",
+    "retry": "Tekrar dene",
+    "unavailable": "Site şu an yanıt vermiyor (eklenti güncellemesi sürüyor olabilir). Site yanıt verince ekran kendiliğinden açılır; isterseniz tekrar deneyin."
+  },
+  "netStatus": {
+    "retrying": "Site şu an yanıt vermiyor (eklenti güncellemesi sürüyor olabilir). Yeniden deneniyor…",
+    "offlineRetrying": "Bağlantı yok. Yeniden deneniyor…",
+    "unavailable": "Site şu an yanıt vermiyor (eklenti güncellemesi sürüyor olabilir). Birazdan yeniden denenecek.",
+    "offline": "Siteye bağlantı yok. Bağlantı gelince yeniden denenecek.",
+    "signedOut": "Oturumunuzun süresi doldu. Yeniden giriş için sayfayı yenileyin.",
+    "failed": "Bazı veriler yüklenemedi.",
+    "failedDetail": "Bazı veriler yüklenemedi: {{message}}",
+    "retry": "Tekrar dene",
+    "close": "Kapat"
   },
   "errors": {
     "invalid_url": "Adres geçerli değil.",

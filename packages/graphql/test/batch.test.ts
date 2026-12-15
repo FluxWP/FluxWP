@@ -60,6 +60,14 @@ describe('GraphQL batching', () => {
     expect(f).toHaveBeenCalledTimes(3);
   });
 
+  it.each([401, 403])('does not fan out an HTTP %i into single requests', async (status) => {
+    const { f, api } = setup(json(status, { errors: [{ message: 'Access denied' }] }));
+    const gql = createGraphQLClient({ api });
+    const results = await Promise.allSettled([gql.request(A), gql.request(B)]);
+    for (const result of results) expect(result).toMatchObject({ status: 'rejected', reason: { message: 'Access denied' } });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
   it('can be turned off', async () => {
     const { f, api } = setup(json(200, { data: { a: 1 } }), json(200, { data: { c: 3 } }));
     const gql = createGraphQLClient({ api, batch: false });

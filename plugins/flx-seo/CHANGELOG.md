@@ -1,5 +1,22 @@
 # Değişiklikler
 
+## 1.18.1
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 1.18.0
+
+- Genel ayarlar, kurum ve sosyal ağ bilgileri, SEO kontrolü ve site denetimi ortak ReUI bileşenlerini kullanıyor.
+- SEO kontrolünde bir içeriği seçtiğinizde o içeriğe ait öneriler sağ panelde açılıyor.
+
+## 1.17.3
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 1.17.2
+- **Boş arşivler noindex** (Search Console "Soft 404"): ürünü olmayan mağaza, boş ürün kategorisi ya da boş yazı kategorisi her dilde 200 + "No results found" dönüyordu. Bu arşivler artık içerik gelene kadar `noindex, follow`.
+- **Boş mağaza site haritasından çıkar**: yayında ürün yokken WooCommerce mağaza sayfası `/wp-sitemap.xml`'e girmez, ilk ürünle geri gelir.
+
 ## 1.17.1
 - **WebMCP araçları sayfa açılışında kayıtlı**: LiteSpeed Cache "JS geciktir" (ve WP Rocket, Rocket Loader, Autoptimize, WP Meteor) satır içi WebMCP betiğini `type="litespeed/javascript"` yapıp kullanıcı etkileşimine kadar bekletiyordu; tarayıcı ajanı açılışta hiç araç görmüyordu. Betik artık bu eklentilerin dışlama öznitelikleriyle (`data-no-optimize`, `data-no-defer`, `data-cfasync="false"`, `nowprocket` …) ve LiteSpeed dışlama listeleriyle basılır.
 - Site denetimi: WebMCP betiği bir hız eklentisince bekletiliyorsa "No WebMCP tools are registered on page load" uyarısı betik parçasıyla birlikte çıkar.

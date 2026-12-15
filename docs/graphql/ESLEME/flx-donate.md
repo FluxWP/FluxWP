@@ -143,7 +143,7 @@ Dekont dosyası medya kitaplığına girmez. `POST flxb-wc/v1/receipt` istisnad�
 | `includes/wc/class-flxb-wc-admin.php:31` | `admin_post_flxb_approve` (sipariş kutusu) | `edit_shop_orders` | `flxDonationApprove` | |
 | `includes/admin/class-flxb-admin.php:55` | `admin_post_flxb_status` | `flxb_can_manage()` ve own-only değil (`page-donations.php:899`). Siparişe bağlıysa ayrıca `edit_shop_orders` veya `manage_woocommerce` (`:909`) | `flxDonationStatus` | `id, status: FlxDonationStatus!` → `{ donation, errors }` |
 | `class-flxb-wc-admin.php:33` → `refund` `:554` | `admin_post_flxb_wc_refund` | `flxb_can_manage()` ve `edit_shop_orders` (`:557`). İkisi birden; `flx_gql_all_caps` yetmez çünkü yönetme cap'i `flxb_manage_capability` filtresinden gelir — çözümleyici `flxb_can_manage()` çağırır | `flxDonationRefund` | `id, amount` → `{ donation, errors }` |
-| `class-flxb-approval.php` kartı + `page-donations.php:141` | Onay alt görünümü | onay cap'i | `flxDonationApprovals` | Dekont önizleme `?flxb_dekont` istisna |
+| `class-flxb-approval.php` kartı + `page-donations.php:141` | Onay alt görünümü | onay cap'i | `flxDonationApprovals` | Dekont önizlemesi oturum ve sipariş yetkisi gerektirir |
 | `includes/wc/class-flxb-wc-receipts.php:281` | `rest_upload` işi (dosya istisna) | sipariş anahtarı | `flxDonationReceiptAdd` | `orderId, token` — token REST yüklemenin imzalı, kısa ömürlü cevabı. Medya `uploadId` yok |
 
 ## (d) Ayarlar ve görünüm — 17 GraphQL
@@ -177,7 +177,7 @@ GraphQL tarafı durum dosyasıyla aynı gerekçe. Ortak listedeki ödeme webhook
 | `includes/class-flxb-renewals.php:230` | `GET\|POST flxb/v1/recurring/cancel?s&k` | E-postadaki imzalı link | `flxSubscriptionCancel` (girişli) |
 | `includes/wc/class-flxb-wc-receipts.php:270` | `POST flxb-wc/v1/receipt` | Dosyanın kendisi: MIME, boyut, `uploads/flxb-dekont/`. Medya kitaplığı yok | REST token döner; mutation `flxDonationReceiptAdd(orderId, token)` |
 | `class-flxb-wc-receipts.php:306` | `form_post` (`flxb_action=receipt`, JS'siz) | Teşekkür sayfası formu, sipariş anahtarı | Aynı REST; form kalır |
-| `class-flxb-wc-receipts.php:326` | `?flxb_dekont=` | Dosya baytı | metadata + aynı imzalı URL |
+| `class-flxb-wc-receipts.php` | `/private/receipts/<kimlik>` | Dosya baytı | Oturum ve sipariş yetkisi denetlenir |
 | `providers/payments.php:197` | `POST Emsfb/v1/forms/payment/start` | Flux Forms ödeme kutusu | Form ödemesi flx-forms işi |
 | `providers/payments.php:204` | `POST …/confirm` | Aynı | |
 | `providers/payments.php:209` | `POST …/webhook/{provider}` | Sağlayıcı imzası | durum sorgusu |

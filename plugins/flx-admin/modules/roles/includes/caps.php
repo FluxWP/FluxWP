@@ -22,37 +22,37 @@ const FLXR_ROLE_PARTNER = 'flx_is_ortagi';
 const FLXR_CAP_REF      = 'flx_referans';
 
 /** Hazır roller (öncelik sırasıyla: yetkisi en geniş olan önce). */
-function flxr_builtin_roles() {
+function flxr_builtin_roles( bool $translate = true ) {
 	return array(
 		FLXR_ROLE_ADMIN   => array(
 			'name'  => 'Director',
-			'label' => __( 'Director', 'flx-roles' ),
-			'desc'  => __( 'Has every permission on this page: all donations, certificate and task management, reports. Unlike the WordPress administrator, can\'t install plugins or change site settings.', 'flx-roles' ),
+			'label' => $translate ? __( 'Director', 'flx-roles' ) : 'Director',
+			'desc'  => $translate ? __( 'Has every permission on this page: all donations, certificate and task management, reports. Unlike the WordPress administrator, can\'t install plugins or change site settings.', 'flx-roles' ) : '',
 		),
 		FLXR_ROLE_MANAGER => array(
 			'name'  => 'Manager',
-			'label' => __( 'Manager', 'flx-roles' ),
-			'desc'  => __( 'Everything Staff can do, plus the donation and certificate dashboards (overall totals) and reports, and sets report schedules.', 'flx-roles' ),
+			'label' => $translate ? __( 'Manager', 'flx-roles' ) : 'Manager',
+			'desc'  => $translate ? __( 'Everything Staff can do, plus the donation and certificate dashboards (overall totals) and reports, and sets report schedules.', 'flx-roles' ) : '',
 		),
 		FLXR_ROLE_LEAD    => array(
 			'name'  => 'Activity Lead',
-			'label' => __( 'Activity Lead', 'flx-roles' ),
-			'desc'  => __( 'Runs the donation process (Qurban etc.): everything Staff can do, plus the process board (approve, send to the service location, files), the donation dashboard and overall reports; in the WhatsApp assistant can cancel or hand over records of their organization.', 'flx-roles' ),
+			'label' => $translate ? __( 'Activity Lead', 'flx-roles' ) : 'Activity Lead',
+			'desc'  => $translate ? __( 'Runs the donation process (Qurban etc.): everything Staff can do, plus the process board (approve, send to the service location, files), the donation dashboard and overall reports; in the WhatsApp assistant can cancel or hand over records of their organization.', 'flx-roles' ) : '',
 		),
 		FLXR_ROLE_ACCOUNT => array(
 			'name'  => 'Accounting',
-			'label' => __( 'Accounting', 'flx-roles' ),
-			'desc'  => __( 'Everything Staff can do, plus follows the money: sees all donations and donors, the donation dashboard and overall reports.', 'flx-roles' ),
+			'label' => $translate ? __( 'Accounting', 'flx-roles' ) : 'Accounting',
+			'desc'  => $translate ? __( 'Everything Staff can do, plus follows the money: sees all donations and donors, the donation dashboard and overall reports.', 'flx-roles' ) : '',
 		),
 		FLXR_ROLE_STAFF   => array(
 			'name'  => 'Staff',
-			'label' => __( 'Staff', 'flx-roles' ),
-			'desc'  => __( 'Regular user in Tasks, creates certificates, opens donations on behalf of others, sees the donations, donors and certificates they referred.', 'flx-roles' ),
+			'label' => $translate ? __( 'Staff', 'flx-roles' ) : 'Staff',
+			'desc'  => $translate ? __( 'Regular user in Tasks, creates certificates, opens donations on behalf of others, sees the donations, donors and certificates they referred.', 'flx-roles' ) : '',
 		),
 		FLXR_ROLE_PARTNER => array(
 			'name'  => 'Business Partner',
-			'label' => __( 'Business Partner', 'flx-roles' ),
-			'desc'  => __( 'The authorized person of a partner organization or a service location (Donations › Partners). Everything Staff can do: opens donations with themselves as referrer and sees their own records; set their organization on the Users screen.', 'flx-roles' ),
+			'label' => $translate ? __( 'Business Partner', 'flx-roles' ) : 'Business Partner',
+			'desc'  => $translate ? __( 'The authorized person of a partner organization or a service location (Donations › Partners). Everything Staff can do: opens donations with themselves as referrer and sees their own records; set their organization on the Users screen.', 'flx-roles' ) : '',
 		),
 	);
 }
@@ -67,13 +67,13 @@ function flxr_legacy_role_names() {
 }
 
 /** Panelden eklenen roller: option flxr_custom_roles { anahtar: ad }. */
-function flxr_custom_roles() {
+function flxr_custom_roles( bool $translate = true ) {
 	$out = array();
 	foreach ( (array) get_option( 'flxr_custom_roles', array() ) as $key => $name ) {
 		$out[ sanitize_key( $key ) ] = array(
 			'name'   => (string) $name,
 			'label'  => (string) $name,
-			'desc'   => __( 'Role added from the panel.', 'flx-roles' ),
+			'desc'   => $translate ? __( 'Role added from the panel.', 'flx-roles' ) : '',
 			'custom' => true,
 		);
 	}
@@ -81,8 +81,8 @@ function flxr_custom_roles() {
 }
 
 /** Flux Roles'ın yönettiği tüm roller (hazır + panelden eklenen). Filtre: flxr_roles. */
-function flxr_roles() {
-	return (array) apply_filters( 'flxr_roles', array_merge( flxr_builtin_roles(), flxr_custom_roles() ) );
+function flxr_roles( bool $translate = true ) {
+	return (array) apply_filters( 'flxr_roles', array_merge( flxr_builtin_roles( $translate ), flxr_custom_roles( $translate ) ) );
 }
 
 /** Panelden yeni rol ekler; yalnız "panele girer" yetkisiyle başlar. Dönüş: rol anahtarı ya da WP_Error. */

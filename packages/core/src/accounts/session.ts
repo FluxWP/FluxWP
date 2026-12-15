@@ -1,5 +1,5 @@
 // Hesap başına API istemcisi: süresi dolmak üzere olan belirteci yeniler, 401'de bir kez dener.
-import { createClient, type ApiClient, type Credentials } from '../api/client';
+import { ApiError, createClient, type ApiClient, type Credentials } from '../api/client';
 import { refreshTokens } from '../auth/oauth';
 import { demoFetch } from '../demo/fetch';
 import type { Account } from './types';
@@ -15,24 +15,35 @@ async function markNeedsLogin(id: string): Promise<void> {
   if (cur && !cur.needsLogin) await accountsStore.getState().update(id, { needsLogin: true });
 }
 
-async function refresh(a: Account): Promise<Credentials | null> {
+const expired = () => new ApiError(401, 'login_required', 'Sign-in required');
+
+async function refresh(a: Account, rejected: string): Promise<Credentials | null> {
   const running = inflight.get(a.id);
   if (running) return running;
   const p = (async () => {
     const t = await loadTokens(a.id);
-    if (!t?.refresh || (a.authKind !== 'oauth' && a.authKind !== 'otp')) {
+    // A late 401 may belong to an access token another request already replaced.
+    if (t && t.access !== rejected) return { token: t.access };
+    if (!t?.refresh) {
       await markNeedsLogin(a.id);
       return null;
     }
     try {
       const next = fromTokenResponse(await refreshTokens(a.siteUrl, t.refresh));
+      if ((await loadTokens(a.id))?.refresh !== t.refresh) throw expired();
       await saveTokens(a.id, next);
+      const state = accountsStore.getState();
+      if (state.accounts.some((x) => x.id === a.id && x.needsLogin)) await state.update(a.id, { needsLogin: false });
       return { token: next.access };
-    } catch {
-      await markNeedsLogin(a.id);
+    } catch (error) {
+      // Offline, throttling, maintenance and storage failures do not revoke a grant.
+      if (!(error instanceof ApiError && [400, 401].includes(error.status) && error.code === 'invalid_grant')) throw error;
+      if ((await loadTokens(a.id))?.refresh === t.refresh) await markNeedsLogin(a.id);
       return null;
     }
-  })().finally(() => inflight.delete(a.id));
+  })().finally(() => {
+    if (inflight.get(a.id) === p) inflight.delete(a.id);
+  });
   inflight.set(a.id, p);
   return p;
 }
@@ -61,19 +72,20 @@ export function clientFor(a: Account): ApiClient {
     getCredentials: async () => {
       if (a.authKind === 'demo') return { token: 'demo' };
       const t = await loadTokens(a.id);
-      if (!t) {
+      if (!t?.access) {
         await markNeedsLogin(a.id);
-        return null;
+        throw expired();
       }
-      if (t.expiresAt && t.expiresAt - SKEW < Date.now()) return refresh(a);
+      if (t.expiresAt && t.expiresAt - (t.refresh ? SKEW : 0) <= Date.now()) {
+        const next = await refresh(a, t.access);
+        if (!next) throw expired();
+        return next;
+      }
       return { token: t.access, scheme: a.authKind === 'apppass' ? 'basic' : 'bearer' };
     },
-    onUnauthorized: async () => {
+    onUnauthorized: async (rejected) => {
       if (a.authKind === 'demo') return null;
-      if (a.authKind === 'oauth' || a.authKind === 'otp') {
-        const next = await refresh(a);
-        if (next) return next;
-      }
+      if (rejected && (a.authKind === 'oauth' || a.authKind === 'otp')) return refresh(a, rejected.token);
       await markNeedsLogin(a.id);
       return null;
     },
@@ -83,4 +95,7 @@ export function clientFor(a: Account): ApiClient {
   return wrapped;
 }
 
-export const dropClient = (id: string) => clients.delete(id);
+export const dropClient = (id: string) => {
+  inflight.delete(id);
+  return clients.delete(id);
+};

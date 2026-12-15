@@ -43,7 +43,20 @@
   "screenLoadError": {
     "title": "No se pudo cargar esta pantalla",
     "body": "Si el plugin acaba de actualizarse, el navegador o el caché del sitio puede todavía tener archivos antiguos. Recargar duramente la página (Ctrl/Cmd + Shift + R); si persiste, purgar el caché del sitio.",
-    "reload": "Recargar página"
+    "reload": "Recargar página",
+    "retry": "Reintentar",
+    "unavailable": "El sitio no responde en este momento (puede haber una actualización de plugins en curso). La pantalla volverá sola cuando responda; también puede reintentar."
+  },
+  "netStatus": {
+    "retrying": "El sitio no responde en este momento (puede haber una actualización de plugins en curso). Reintentando…",
+    "offlineRetrying": "Sin conexión. Reintentando…",
+    "unavailable": "El sitio no responde en este momento (puede haber una actualización de plugins en curso). Se reintentará en breve.",
+    "offline": "Sin conexión con el sitio. Se reintentará cuando vuelva la conexión.",
+    "signedOut": "Su sesión ha caducado. Recargue la página para iniciar sesión de nuevo.",
+    "failed": "No se pudieron cargar algunos datos.",
+    "failedDetail": "No se pudieron cargar algunos datos: {{message}}",
+    "retry": "Reintentar",
+    "close": "Cerrar"
   },
   "errors": {
     "invalid_url": "Esta dirección no es válida.",

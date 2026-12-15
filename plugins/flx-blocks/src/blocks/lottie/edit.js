@@ -9,8 +9,8 @@ import './editor.scss';
 import metadata from './block.json';
 import { DotLottieReact, setWasmUrl } from '@lottiefiles/dotlottie-react';
 
-if (typeof flxbk_params !== 'undefined' && flxbk_params.flxBlocksUrl) {
-	setWasmUrl(flxbk_params.flxBlocksUrl + 'includes/assets/lottie/dotlottie-player.wasm');
+if (typeof flxbk_params !== 'undefined' && flxbk_params.blockAssets?.lottieWasm) {
+	setWasmUrl(flxbk_params.blockAssets.lottieWasm);
 }
 
 /**
@@ -235,7 +235,7 @@ export function Edit(props) {
 		}
 
 		if (url === '' || url === rest_url + 'fxb-lottieanimation/v1/animations/.json') {
-			url = flxbk_params.flxBlocksUrl + 'includes/assets/lottie/default.json';
+			url = flxbk_params.blockAssets.lottieDemo;
 		}
 
 		return url;

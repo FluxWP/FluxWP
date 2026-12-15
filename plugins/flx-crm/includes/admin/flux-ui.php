@@ -47,19 +47,24 @@ function flxcrm_flux_start() {
 		return 'contacts';
 	}
 	// phpcs:enable WordPress.Security.NonceVerification
-	$map = array(
-		'flx-crm'          => 'overview',
-		'flx-crm-segments' => 'segments',
-		'flx-crm-journeys' => 'journeys',
-		'flx-crm-settings' => 'settings',
-		'flx-crm-events'   => 'events',
-	);
-	return $map[ $page ] ?? 'overview';
+	return flxcrm_screen_routes()[ $page ] ?? 'overview';
 }
 
-/** The CRM admin pages and the route each one starts on. */
+/** Menu targets use the destination, even when registered from another page. */
+function flxcrm_screen_routes() {
+	return array(
+		'flx-crm'          => 'overview',
+		'flx-crm-contacts' => 'contacts',
+		'flx-crm-segments' => 'segments',
+		'flx-crm-events'   => 'events',
+		'flx-crm-journeys' => 'journeys',
+		'flx-crm-settings' => 'settings',
+	);
+}
+
+/** The CRM admin page slugs. */
 function flxcrm_screen_pages() {
-	return array( 'flx-crm', 'flx-crm-contacts', 'flx-crm-segments', 'flx-crm-events', 'flx-crm-journeys', 'flx-crm-settings' );
+	return array_keys( flxcrm_screen_routes() );
 }
 
 /** Registers the pages on the shell (before the menu, admin_menu 55). */
@@ -67,7 +72,7 @@ function flxcrm_register_screens() {
 	if ( ! function_exists( 'flx_admin_screen' ) ) {
 		return;
 	}
-	foreach ( flxcrm_screen_pages() as $page ) {
+	foreach ( flxcrm_screen_routes() as $page => $start ) {
 		flx_admin_screen(
 			$page,
 			array(
@@ -77,9 +82,12 @@ function flxcrm_register_screens() {
 				'version'      => FLXCRM_VERSION,
 				'enabled'      => '__return_true',
 				'options'      => 'flxcrm_screen_options',
-				'start'        => 'overview',
+				'start'        => $start,
+				'needs'        => 'events' === $start ? array( 'wp.media' ) : array(),
 				'container_id' => 'flxcrm-app',
-				'preload'      => 'flxcrm_screen_preload',
+				'preload'      => static function ( $query ) use ( $start ) {
+					return $query ? flxcrm_screen_preload( $query ) : flxcrm_preload_for( $start );
+				},
 				'enqueue'      => 'flxcrm_screen_enqueue',
 			)
 		);

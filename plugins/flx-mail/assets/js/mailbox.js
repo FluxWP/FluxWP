@@ -20,15 +20,33 @@
 
 	/* ---------------- yardımcılar ---------------- */
 
+	// Reuse the registry markup without mounting React on every mail action.
+	var controls = document.getElementById( 'flxi-controls' );
+	function control( tag, attrs ) {
+		if ( ! controls || ! /^(button|input|textarea|label|select)$/.test( tag ) || attrs.type === 'color' ) {
+			return document.createElement( tag );
+		}
+		var selector = tag;
+		if ( 'button' === tag ) {
+			var cls = attrs.class || '';
+			var variant = /is-primary/.test( cls ) ? 'default' : /flxm-link/.test( cls ) ? 'link'
+				: /flxm-btn/.test( cls ) && ! /is-ghost/.test( cls ) ? 'outline' : 'ghost';
+			selector = /flxm-ibtn/.test( cls ) ? '[data-size="icon-sm"]' : '[data-variant="' + variant + '"]';
+		} else if ( 'select' === tag ) {
+			return controls.content.querySelector( '[data-slot="native-select-wrapper"]' ).cloneNode( true ).querySelector( 'select' );
+		}
+		return controls.content.querySelector( selector ).cloneNode( true );
+	}
+
 	function el( tag, attrs, kids ) {
-		var n = document.createElement( tag );
+		var n = control( tag, attrs || {} );
 		Object.keys( attrs || {} ).forEach( function ( k ) {
 			var v = attrs[ k ];
 			if ( null === v || undefined === v || false === v ) {
 				return;
 			}
 			if ( 'class' === k ) {
-				n.className = v;
+				n.className = ( n.className ? n.className + ' ' : '' ) + v;
 			} else if ( 'text' === k ) {
 				n.textContent = v;
 			} else if ( 0 === k.indexOf( 'on' ) ) {
@@ -43,7 +61,9 @@
 			if ( null === c || undefined === c || false === c ) {
 				return;
 			}
-			n.appendChild( 'string' === typeof c || 'number' === typeof c ? document.createTextNode( String( c ) ) : c );
+			var child = 'string' === typeof c || 'number' === typeof c ? document.createTextNode( String( c ) ) : c;
+			// Preserve references to the inner select for existing value and change handlers.
+			n.appendChild( child.nodeName === 'SELECT' && child.parentElement ? child.parentElement : child );
 		} );
 		return n;
 	}

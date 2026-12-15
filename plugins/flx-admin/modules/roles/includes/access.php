@@ -13,7 +13,9 @@ function flxr_user_role( $user = null ) {
 		return '';
 	}
 	$roles = (array) $user->roles;
-	foreach ( array_keys( flxr_roles() ) as $rk ) {
+	// Token authentication runs inside determine_current_user. Translating role labels here
+	// would call get_user_locale() and start resolving the same user again.
+	foreach ( array_keys( flxr_roles( false ) ) as $rk ) {
 		if ( in_array( $rk, $roles, true ) ) {
 			return $rk;
 		}

@@ -40,6 +40,10 @@ function flxa_hold_paint() {
 		return;
 	}
 	$on = ! in_array( $pagenow, array( 'update.php', 'update-core.php', 'import.php' ), true ) && ! isset( $_GET['import'] );
+	// Let the browser discover modulepreload links while PHP prepares the screen's initial data.
+	if ( function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) {
+		$on = false;
+	}
 	if ( apply_filters( 'flxa_hold_paint', $on ) ) {
 		ob_start();
 	}
@@ -63,17 +67,31 @@ function flxa_app_rail() {
 	return flxa_enabled() && '' !== flxa_app_screen() && (bool) flxa_setting( 'app_rail' );
 }
 
+/** Chat can reuse a Flux document only when both views have the same WordPress menu. */
+function flxa_inline_chat(): bool {
+	return function_exists( 'flxc_screen_enqueue' ) && function_exists( 'flx_admin_screen_current' )
+		&& flxa_shell_on() && flxa_setting( 'app_rail' ) && current_user_can( 'flxc_use' )
+		&& 'whatsapp' === flxa_app_screen_of( 'flx-chat' )
+		&& in_array( flxa_app_screen(), array( '', 'whatsapp' ), true )
+		&& '' !== flx_admin_screen_current() && flx_admin_screen_usable( 'flx-chat' );
+}
+
 function flxa_enqueue() {
 	if ( ! flxa_enabled() ) {
 		return;
 	}
-	if ( '' !== flxa_app_screen() ) {
+	$chat = flxa_inline_chat();
+	if ( $chat && 'flx-chat' !== flx_admin_screen_current() ) {
+		// The inbox's small, body-class-scoped stylesheet normally runs only on direct entry.
+		flxc_screen_enqueue();
+	}
+	if ( '' !== flxa_app_screen() || $chat ) {
 		if ( flxa_setting( 'app_switcher' ) && count( flxa_apps() ) > 1 ) {
 			wp_enqueue_style( 'flxa-switch', FLXA_URL . 'assets/css/switch.css', array(), FLXA_VERSION );
 			wp_enqueue_script( 'flxa-switch', FLXA_URL . 'assets/js/switch.js', array(), FLXA_VERSION, true );
-			wp_localize_script( 'flxa-switch', 'FLXA_SWITCH', flxa_switch_boot() );
+			wp_localize_script( 'flxa-switch', 'FLXA_SWITCH', flxa_switch_boot( $chat ) );
 		}
-		if ( ! flxa_app_rail() ) {
+		if ( ! $chat && ! flxa_app_rail() ) {
 			return;
 		}
 	}
@@ -85,10 +103,25 @@ function flxa_enqueue() {
 	if ( ! flxa_shell_on() ) {
 		return;
 	}
+	// Since WP 6.9, the second Ctrl+K palette also brings the block editor into non-editor pages.
+	// Skip only core's automatic enqueue. Other plugins can still request the registered dependencies.
+	if ( flxa_setting( 'palette' ) && function_exists( 'flx_admin_screen_current' ) && function_exists( 'wp_enqueue_command_palette_assets' ) ) {
+		$page = flx_admin_screen_current();
+		if ( '' !== $page && ( '' === flxa_app_screen() || $chat ) && ! apply_filters( 'flxa_use_core_command_palette', false, $page ) ) {
+			remove_action( 'admin_enqueue_scripts', 'wp_enqueue_command_palette_assets' );
+		}
+	}
 	wp_enqueue_style( 'flxa-tokens', FLXA_URL . 'assets/css/tokens.css', array(), FLXA_VERSION );
 	wp_enqueue_style( 'flxa-admin', FLXA_URL . 'assets/css/admin.css', array( 'common', 'admin-menu', 'dashboard', 'flxa-tokens' ), FLXA_VERSION );
 	wp_enqueue_script( 'flxa-admin', FLXA_URL . 'assets/js/admin.js', array( 'heartbeat' ), FLXA_VERSION, true );
-	wp_localize_script( 'flxa-admin', 'FLXA', flxa_boot() );
+	$boot = flxa_boot();
+	if ( $chat ) {
+		$boot['chatRail'] = array(
+			'folded' => 'f' === get_user_setting( 'mfold' ),
+			'auto'   => ! get_user_setting( 'unfold' ),
+		);
+	}
+	wp_localize_script( 'flxa-admin', 'FLXA', $boot );
 	/* Date inputs: the shared FluxWP date picker (flx-brand date/, loaded on every admin page by flx_date_enqueue). */
 }
 
@@ -228,7 +261,7 @@ function flxa_boot() {
 	);
 }
 
-function flxa_switch_boot() {
+function flxa_switch_boot( bool $chat = false ) {
 	$apps = array();
 	foreach ( flxa_apps() as $id => $a ) {
 		$apps[] = array(
@@ -236,12 +269,13 @@ function flxa_switch_boot() {
 			'label'  => $a['label'],
 			'url'    => $a['url'],
 			'icon'   => flxa_icon( $a['icon'], 20 ),
-			'active' => flxa_app_screen() === $id,
+			'active' => ( $chat ? 'whatsapp' : flxa_app_screen() ) === $id,
 		);
 	}
 	return array(
-		'apps'  => $apps,
-		'label' => __( 'Switch app', 'flx-admin' ),
+		'apps'       => $apps,
+		'label'      => __( 'Switch app', 'flx-admin' ),
+		'inlineChat' => $chat,
 	);
 }
 
@@ -340,11 +374,12 @@ function flxa_menu_early_paint() {
 		while(n&&!n.classList.contains('flxa-group')&&!n.classList.contains('flxa-side-foot')&&!n.classList.contains('flxa-side-edit')&&n.id!=='collapse-menu'){if(n.classList.contains('menu-top')){if(cur(n)){hc=true;if(c[k]!==2)cl=false;}it.push(n);}n=n.nextElementSibling;}
 		if(G[id][2]&&!s.querySelector('.flxa-gchev')){s.classList.add('flxa-gh');s.appendChild(sp('flxa-gcount',''));s.appendChild(sp('flxa-gchev',CH));s.appendChild(sp('flxa-gmore',G[id][3]));}
 		s.classList.toggle('has-current',hc);
-		if(k==='pinned'){s.classList.add('flxa-gpins');var wide=null;it.forEach(function(li){li.classList.add('flxa-pin');if(cur(li)&&li.querySelector('.wp-submenu li:not(.wp-submenu-head)')){li.classList.add('flxa-pin-wide');wide=li;}});if(wide&&it.length>1&&it[it.length-1]!==wide){it[it.length-1].parentNode.insertBefore(wide,it[it.length-1].nextSibling);}}
+		if(k==='pinned'){s.classList.add('flxa-gpins');it.forEach(function(li){li.classList.add('flxa-pin');if(cur(li)&&li.querySelector('.wp-submenu li:not(.wp-submenu-head)'))li.classList.add('flxa-pin-wide');});}
 		if(cl){s.classList.add('is-closed');var q=s.querySelector('.flxa-gcount');if(q)q.textContent=String(it.length);it.forEach(function(li){li.classList.add('flxa-gc-hide');});return;}
 		for(var i=it.length-1;i>=0;i--){if(!it[i].classList.contains('flxa-noweb')){it[i].classList.add('flxa-glast');break;}}
 	});
 	try{var ss=JSON.parse(localStorage.getItem('flxa-subshut')||'null')||{};Object.keys(ss).forEach(function(id){var li=d.getElementById(id);if(li&&li.classList.contains('wp-has-current-submenu'))li.classList.add('flxa-sub-shut');});}catch(e){}
+	try{d.documentElement.classList.toggle('flxa-app-open',localStorage.getItem('flxa-app-open')==='1');}catch(e){}
 	if(d.documentElement.classList.contains('flxa-app-open')&&d.body.classList.contains('flxa-appmode'))d.body.classList.remove('folded','auto-fold');
 	try{var w=d.getElementById('adminmenuwrap'),y=+sessionStorage.getItem('flxa-ms');if(w&&y>0&&innerWidth>782)w.scrollTop=y;}catch(e){}})(document);</script>
 	<?php

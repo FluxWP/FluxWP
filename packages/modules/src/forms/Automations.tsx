@@ -1,6 +1,7 @@
 // Forms › Automations: the flow list with the ready-made donation flow, and the run log
 // (flxFormsAutomations / flxFormsAutomationRuns). One flow opens the editor (FlowEditor).
-import { Fragment } from 'react';
+import { Alert, AlertDescription, Badge, Button, Card, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Fragment, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FlxFormsAutomationsQuery } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
@@ -14,8 +15,8 @@ import {
   FlxFormsAutomationToggle,
   FlxFormsAutomations,
 } from '@fluxwp/graphql/operations';
-import { Loading, PageActions, confirmDialog, usePageHead } from '@fluxwp/ui';
-import { copyText, errorText, payloadError, useForms } from './common';
+import { Loading, PageActions, usePageHead } from '@fluxwp/ui';
+import { FormsError, ConfirmDelete, copyText, errorText, payloadError, useForms } from './common';
 import { FlowEditor, actionLabel } from './FlowEditor';
 import { Ico } from './classic';
 
@@ -33,24 +34,24 @@ function AutomationsList({ runs }: { runs: boolean }) {
   usePageHead(t('Automations'), t('Run steps automatically after a form is submitted or a payment is completed: create and send certificates, show them on the thank-you screen, e-mail, webhook.'));
   const head = (
     <PageActions>
-      <button type="button" className="flxfa-btn flxfa-btn--primary" onClick={() => go('automations', { flow: -1 })}>
+      <Button size="sm" type="button" onClick={() => go('automations', { flow: -1 })}>
         <Ico name="plus" />
         {t('New automation')}
-      </button>
+      </Button>
     </PageActions>
   );
-  if (q.isError) return <p className="flxfrm-bad">{errorText(q.error, t('Something went wrong.'))}</p>;
+  if (q.isError) return <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError>;
   if (!d) return <Loading />;
   return (
     <div className="flxfa flx-raw">
       {head}
       {!d.certAvailable ? (
-        <div className="flxfa-notice flxfa-notice--warn">
+        <Alert variant="warning" className="flxfa-notice flxfa-notice--warn">
           <Ico name="alert" />
-          <div>
+          <AlertDescription>
             <strong>{t('Flux Certificates is not active.')}</strong> {t('Certificate steps are disabled until the Flux Certificates plugin is activated. E-mail and webhook steps keep working.')}
-          </div>
-        </div>
+          </AlertDescription>
+        </Alert>
       ) : null}
       <nav className="flxfa-tabs" aria-label={t('Automations')}>
         <a
@@ -87,6 +88,7 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
   const { scope } = useGraphQL();
   const toggle = useFlxMutation(FlxFormsAutomationToggle);
   const dup = useFlxMutation(FlxFormsAutomationDuplicate);
+  const [deleting, setDeleting] = useState<Flow | null>(null);
   const del = useFlxMutation(FlxFormsAutomationDelete);
   const def = useFlxMutation(FlxFormsAutomationDefault);
   const donation = useFlxMutation(FlxFormsAutomationDonationForm);
@@ -108,7 +110,6 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
     void run(async () => (await toggle.mutateAsync({ input: { id: f.id, enabled } })).flxFormsAutomationToggle?.errors);
   };
   const remove = async (f: Flow) => {
-    if (!(await confirmDialog(t('Delete this automation? This cannot be undone.'), true))) return;
     await run(async () => (await del.mutateAsync({ input: { id: f.id } })).flxFormsAutomationDelete?.errors, t('Automation deleted.'));
   };
   const createDefault = async () => {
@@ -136,35 +137,43 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
 
   return (
     <>
-      <div className="flxfa-panel" id="flxfa-list">
+      {deleting ? (
+        <ConfirmDelete
+          title={t('Delete')}
+          description={t('Delete this automation? This cannot be undone.')}
+          onClose={() => setDeleting(null)}
+          onConfirm={() => void remove(deleting)}
+        />
+      ) : null}
+      <Card size="sm" className="flxfa-panel" id="flxfa-list">
         {d.flows.length ? (
           <div className="flxfa-table-wrap">
-            <table className="flxfa-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Enabled')}</th>
-                  <th scope="col">{t('Automation')}</th>
-                  <th scope="col">{t('Trigger')}</th>
-                  <th scope="col">{t('Form')}</th>
-                  <th scope="col">{t('Last run')}</th>
-                  <th scope="col" className="num">
+            <Table className="flxfa-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Enabled')}</TableHead>
+                  <TableHead scope="col">{t('Automation')}</TableHead>
+                  <TableHead scope="col">{t('Trigger')}</TableHead>
+                  <TableHead scope="col">{t('Form')}</TableHead>
+                  <TableHead scope="col">{t('Last run')}</TableHead>
+                  <TableHead scope="col" className="num">
                     {t('Runs')}
-                  </th>
-                  <th scope="col">
+                  </TableHead>
+                  <TableHead scope="col">
                     <span className="screen-reader-text">{t('Actions')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {d.flows.map((f) => (
-                  <tr key={f.id}>
-                    <td>
-                      <label className="flxfa-switch">
+                  <TableRow key={f.id}>
+                    <TableCell>
+                      <Label className="flxfa-switch">
                         <input type="checkbox" className="flxfa-toggle" checked={f.enabled} aria-label={t('Enable {name}', { name: f.title })} onChange={(e) => setEnabled(f, e.target.checked)} />
                         <span></span>
-                      </label>
-                    </td>
-                    <td>
+                      </Label>
+                    </TableCell>
+                    <TableCell>
                       <a
                         className="flxfa-name"
                         href={'#/automations?flow=' + f.id}
@@ -183,12 +192,12 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
                                 →
                               </span>
                             ) : null}
-                            <span className="flxfa-chip">{actionLabel(st, t)}</span>
+                            <Badge radius="full" variant="secondary" className="flxfa-chip">{actionLabel(st, t)}</Badge>
                           </Fragment>
                         ))}
                       </div>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {f.triggerType === 'payment_completed' ? (
                         <>
                           <Ico name="card" />
@@ -200,24 +209,26 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
                           {t('Form submitted')}
                         </>
                       )}
-                    </td>
-                    <td>{f.formId ? f.formTitle : t('Any form')}</td>
-                    <td>{f.lastRun ? <time title={f.lastRun.relative}>{f.lastRun.label}</time> : <span className="flxfa-muted">—</span>}</td>
-                    <td className="num">{num(f.runs)}</td>
-                    <td className="flxfa-row-actions">
-                      <a
-                        className="flxfa-icon-btn"
-                        href={'#/automations?flow=' + f.id}
-                        title={t('Edit')}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          go('automations', { flow: f.id });
-                        }}
-                      >
-                        <Ico name="edit" />
-                        <span className="screen-reader-text">{t('Edit')}</span>
-                      </a>
-                      <button
+                    </TableCell>
+                    <TableCell>{f.formId ? f.formTitle : t('Any form')}</TableCell>
+                    <TableCell>{f.lastRun ? <time title={f.lastRun.relative}>{f.lastRun.label}</time> : <span className="flxfa-muted">—</span>}</TableCell>
+                    <TableCell className="num">{num(f.runs)}</TableCell>
+                    <TableCell className="flxfa-row-actions">
+                      <Button asChild variant="ghost" size="icon-sm">
+                        <a
+                          className="flxfa-icon-btn"
+                          href={'#/automations?flow=' + f.id}
+                          title={t('Edit')}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            go('automations', { flow: f.id });
+                          }}
+                        >
+                          <Ico name="edit" />
+                          <span className="screen-reader-text">{t('Edit')}</span>
+                        </a>
+                      </Button>
+                      <Button variant="ghost" size="icon-sm"
                         type="button"
                         className="flxfa-icon-btn flxfa-dup"
                         title={t('Duplicate')}
@@ -226,16 +237,16 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
                       >
                         <Ico name="copy" />
                         <span className="screen-reader-text">{t('Duplicate')}</span>
-                      </button>
-                      <button type="button" className="flxfa-icon-btn flxfa-icon-btn--danger flxfa-del" title={t('Delete')} onClick={() => void remove(f)}>
+                      </Button>
+                      <Button variant="ghost" size="icon-sm" type="button" className="flxfa-icon-btn flxfa-icon-btn--danger flxfa-del" title={t('Delete')} onClick={() => setDeleting(f)} disabled={del.isPending}>
                         <Ico name="trash" />
                         <span className="screen-reader-text">{t('Delete')}</span>
-                      </button>
-                    </td>
-                  </tr>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : (
           <div className="flxfa-empty">
@@ -243,9 +254,9 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
             <p>{t('No automations yet.')}</p>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div className="flxfa-panel flxfa-starter">
+      <Card size="sm" className="flxfa-panel flxfa-starter">
         <div className="flxfa-starter__icon">
           <Ico name="tree" />
         </div>
@@ -253,21 +264,21 @@ function Flows({ d }: { d: FlxFormsAutomationsQuery['flxFormsAutomations'] }) {
           <h2>{t('Ready-made: sapling donation certificate')}</h2>
           <p>{t('After a verified payment on the donation form: create a “Fidan Bağış Sertifikası” (sapling count = amount ÷ unit price), send it by WhatsApp and e-mail, and show it on the thank-you screen.')}</p>
           <div className="flxfa-starter__actions">
-            <button type="button" className="flxfa-btn" disabled={def.isPending} onClick={() => void createDefault()}>
+            <Button variant="outline" size="sm" type="button" disabled={def.isPending} onClick={() => void createDefault()}>
               <Ico name="bolt" />
               {t('Create default flow')}
-            </button>
+            </Button>
             {d.donationFormId ? (
               <span className="flxfa-muted">{t('Donation form: {name}', { name: d.donationFormTitle })}</span>
             ) : (
-              <button type="button" className="flxfa-btn flxfa-btn--ghost" disabled={donation.isPending} onClick={() => void createForm()}>
+              <Button variant="secondary" size="sm" type="button" disabled={donation.isPending} onClick={() => void createForm()}>
                 <Ico name="form" />
                 {t('Create the “Sapling Donation” form')}
-              </button>
+              </Button>
             )}
           </div>
         </div>
-      </div>
+      </Card>
     </>
   );
 }
@@ -277,9 +288,10 @@ function RunLog({ max }: { max: number }) {
   const qc = useQueryClient();
   const { scope } = useGraphQL();
   const q = useFlxQuery(FlxFormsAutomationRuns, {});
+  const [askClear, setAskClear] = useState(false);
   const clear = useFlxMutation(FlxFormsAutomationRunsClear);
   const rows = q.data?.flxFormsAutomationRuns;
-  if (q.isError) return <p className="flxfrm-bad">{errorText(q.error, t('Something went wrong.'))}</p>;
+  if (q.isError) return <FormsError>{errorText(q.error, t('Something went wrong.'))}</FormsError>;
   if (!rows) return <Loading />;
   const status: Record<string, string> = { ok: t('Done'), partial: t('Partly done'), error: t('Error'), skipped: t('Skipped'), running: t('Running') };
   const doClear = async () => {
@@ -295,39 +307,47 @@ function RunLog({ max }: { max: number }) {
   };
   if (!rows.length)
     return (
-      <div className="flxfa-panel" id="flxfa-runs">
+      <Card size="sm" className="flxfa-panel" id="flxfa-runs">
         <div className="flxfa-empty">
           <Ico name="bolt" />
           <p>{t('No runs yet. Runs appear here after a matching submission.')}</p>
         </div>
-      </div>
+      </Card>
     );
   return (
     <>
-      <div className="flxfa-panel" id="flxfa-runs">
+      {askClear ? (
+        <ConfirmDelete
+          title={t('Clear log')}
+          description={t('Clear the run log?')}
+          onClose={() => setAskClear(false)}
+          onConfirm={() => void doClear()}
+        />
+      ) : null}
+      <Card size="sm" className="flxfa-panel" id="flxfa-runs">
         <div className="flxfa-runs-head">
           <p className="flxfa-muted">{t('The latest {n} runs are kept.', { n: max })}</p>
-          <button type="button" className="flxfa-btn" id="flxfa-clear-runs" onClick={() => void confirmDialog(t('Clear the run log?'), true).then((ok) => ok && void doClear())}>
+          <Button variant="outline" size="sm" type="button" id="flxfa-clear-runs" disabled={clear.isPending} onClick={() => setAskClear(true)}>
             {t('Clear log')}
-          </button>
+          </Button>
         </div>
         <div className="flxfa-table-wrap">
-          <table className="flxfa-table flxfa-runs">
-            <thead>
-              <tr>
-                <th scope="col">{t('Time')}</th>
-                <th scope="col">{t('Automation')}</th>
-                <th scope="col">{t('Form')}</th>
-                <th scope="col">{t('Tracking code')}</th>
-                <th scope="col">{t('Status')}</th>
-                <th scope="col">{t('Steps')}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxfa-table flxfa-runs">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t('Time')}</TableHead>
+                <TableHead scope="col">{t('Automation')}</TableHead>
+                <TableHead scope="col">{t('Form')}</TableHead>
+                <TableHead scope="col">{t('Tracking code')}</TableHead>
+                <TableHead scope="col">{t('Status')}</TableHead>
+                <TableHead scope="col">{t('Steps')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{r.time ? <time title={r.time.relative}>{r.time.label}</time> : '—'}</td>
-                  <td>
+                <TableRow key={r.id}>
+                  <TableCell>{r.time ? <time title={r.time.relative}>{r.time.label}</time> : '—'}</TableCell>
+                  <TableCell>
                     <a
                       href={'#/automations?flow=' + r.flowId}
                       onClick={(e) => {
@@ -337,15 +357,15 @@ function RunLog({ max }: { max: number }) {
                     >
                       {r.flowTitle}
                     </a>
-                  </td>
-                  <td>{r.formTitle}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{r.formTitle}</TableCell>
+                  <TableCell>
                     <code>{r.track}</code>
-                  </td>
-                  <td>
-                    <span className={'flxfa-status flxfa-status--' + r.status}>{status[r.status] ?? r.status}</span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
+                    <Badge radius="full" variant={r.status === 'error' ? 'destructive-light' : r.status === 'ok' ? 'success-light' : 'secondary'} className={'flxfa-status flxfa-status--' + r.status}>{status[r.status] ?? r.status}</Badge>
+                  </TableCell>
+                  <TableCell>
                     <ol className="flxfa-steplog">
                       {r.steps.map((st, i) => (
                         <li key={i}>
@@ -365,13 +385,13 @@ function RunLog({ max }: { max: number }) {
                         </li>
                       ))}
                     </ol>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
-      </div>
+      </Card>
     </>
   );
 }

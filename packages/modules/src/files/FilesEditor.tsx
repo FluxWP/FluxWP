@@ -1,5 +1,6 @@
 // Flux Files editor: file tree, tabs, CodeMirror (WordPress's bundled one; a plain textarea without it),
 // find and replace, versions, AI explain / edit. Reads and writes through the Flux Files GraphQL operations.
+import { guardNavigation } from '../leaveGuard';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FlxFilesAiEdit, FlxFilesAiExplain, FlxFilesFile, FlxFilesWrite } from '@fluxwp/graphql/operations';
@@ -260,14 +261,7 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
   );
 
   useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => {
-      if (tabsRef.current.some((x) => x.dirty)) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    return guardNavigation(() => tabsRef.current.some((x) => x.dirty));
   }, []);
   useEffect(() => {
     if (!p.active) return;

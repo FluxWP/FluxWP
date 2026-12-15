@@ -1,5 +1,6 @@
 // Flux CRM screen: shared context (texts, vocabulary, notices, routing) and small building blocks.
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Badge, Card as ReCard, CardHeader, Dialog, DialogContent, DialogHeader, DialogTitle, type BadgeProps } from '@fluxwp/ui/reui';
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
@@ -33,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import type { FlxCrmShellQuery } from '@fluxwp/graphql/types';
+import { sectionNavigator, type SectionNavigator } from '../sectionNavigation';
 import type { Translate } from './i18n';
 
 export type Shell = FlxCrmShellQuery;
@@ -81,16 +83,60 @@ const parse = (hash: string, start: string): Route => {
   const [name = '', id = ''] = path.split('/');
   return { name: name || start, id, q: new URLSearchParams(query) };
 };
-export function useRoute(start: string): [Route, (to: string) => void] {
+
+const parentTab = (name: string) => name === 'contact' || name === 'duplicates' ? 'contacts' : name === 'event' ? 'events' : name;
+export const crmPage = (name: string) => name === 'overview' ? 'flx-crm' : 'flx-crm-' + parentTab(name);
+
+// WordPress owns the menu address, CRM owns its child path and filters. PHP has already
+// translated direct record links (?id=…, ?action=new, …) to a safe start path.
+function wpRoute(source: URL, start?: string): string | null {
+  const url = new URL(source);
+  const page = url.searchParams.get('page');
+  const legacy = page === 'flx-crm-contacts' ? ['id', 'view', 'action'] : page === 'flx-crm-events' ? ['id', 'add', 'view', 'sub', 'send', 'ch', 'st', 'edit', 'tab'] : [];
+  if (start && [...url.searchParams.keys()].some((k) => k !== 'page')) {
+    if (![...url.searchParams].every(([k, v]) => k === 'page' || (legacy.includes(k) && (k !== 'action' || v === 'new')))) return null;
+    url.search = '';
+    if (!url.hash) url.hash = href(start);
+  }
+  if (url.hash) {
+    const { name } = parse(url.hash, '');
+    if (!['overview', 'contacts', 'contact', 'duplicates', 'segments', 'events', 'event', 'journeys', 'settings'].includes(name)) return null;
+    url.searchParams.set('page', crmPage(name));
+    if (url.hash === href(parentTab(name))) url.hash = '';
+  }
+  return url.href;
+}
+
+export function useRoute(start: string, mode?: 'app' | 'wp', actionsEl?: HTMLElement | null): [Route, (to: string) => void] {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash, start));
-  useEffect(() => {
-    const on = () => setRoute(parse(window.location.hash, start));
+  const path = useRef(route.name + '/' + route.id);
+  const nav = useRef<SectionNavigator | null | undefined>(undefined);
+  useLayoutEffect(() => {
+    const show = (hash: string, initial: string, scroll: boolean) => {
+      const next = parse(hash, initial);
+      const nextPath = next.name + '/' + next.id;
+      if (scroll && nextPath !== path.current) window.scrollTo?.({ top: 0 });
+      path.current = nextPath;
+      setRoute(next);
+    };
+    const screens = mode === 'wp' && sectionNavigator();
+    const el = actionsEl?.closest<HTMLElement>('.flx-screen');
+    if (el && screens) {
+      nav.current = screens;
+      const unbind = screens.bindSections(el, { resolve: (url, initial) => wpRoute(url, initial ? start : undefined), show });
+      return () => { nav.current = null; unbind(); };
+    }
+    nav.current = undefined;
+    const on = () => show(window.location.hash, start, false);
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
-  }, [start]);
+  }, [start, mode, actionsEl]);
   const go = useCallback((to: string) => {
-    window.location.hash = '#/' + to.replace(/^#?\/?/, '');
-    window.scrollTo?.({ top: 0 });
+    const hash = href(to.replace(/^#?\/?/, ''));
+    if (nav.current === null || nav.current?.go(hash)) return;
+    const next = parse(hash, '');
+    window.location.hash = hash;
+    if (next.name + '/' + next.id !== path.current) window.scrollTo?.({ top: 0 });
   }, []);
   return [route, go];
 }
@@ -178,12 +224,35 @@ export function RolePills({ keys }: { keys: ReadonlyArray<string> }) {
       {keys.map((k) => {
         const r = shell.flxCrmMeta.roles.find((x) => x.key === k);
         return (
-          <span key={k} className="flxcrm-role" style={{ ['--rc' as string]: r?.color ?? '#64748b' }}>
+          <Badge variant="secondary" radius="full" key={k} className="flxcrm-role" style={{ ['--rc' as string]: r?.color ?? '#64748b' }}>
             {r?.label ?? k}
-          </span>
+          </Badge>
         );
       })}
     </>
+  );
+}
+
+export function badgeTone(tone?: string | null): BadgeProps['variant'] {
+  switch (tone?.trim().replace(/^is-/, '')) {
+    case 'ok': return 'success-light';
+    case 'info': return 'info-light';
+    case 'warn': return 'warning-light';
+    case 'bad': return 'destructive-light';
+    default: return 'secondary';
+  }
+}
+
+export function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="flxcrm-dialog" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="flxcrm-dialog__body">{children}</div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -192,7 +261,7 @@ export function SegmentBadge({ segment, label }: { segment: string | null; label
   const { shell } = useCrm();
   if (!segment || !label) return null;
   const tone = shell.flxCrmMeta.rfm.find((r) => r.key === segment)?.tone ?? '';
-  return <span className={'flxcrm-badge' + (TONES.has(tone) ? ' is-' + tone : '')}>{label}</span>;
+  return <Badge variant={badgeTone(tone)} radius="full" className={'flxcrm-badge' + (TONES.has(tone) ? ' is-' + tone : '')}>{label}</Badge>;
 }
 
 export function ChurnMeter({ churn, paid, risk }: { churn: number; paid: boolean; risk: boolean }) {
@@ -210,7 +279,7 @@ export function ChurnMeter({ churn, paid, risk }: { churn: number; paid: boolean
 
 export function Kpi({ icon, label, value, hint, warn }: { icon: string; label: string; value: ReactNode; hint?: string; warn?: boolean }) {
   return (
-    <div className={'flxcrm-kpi' + (warn ? ' is-warn' : '')}>
+    <ReCard className={'flxcrm-kpi' + (warn ? ' is-warn' : '')}>
       <span className="flxcrm-kpi__icon">
         <Ic n={icon} size={17} />
       </span>
@@ -219,24 +288,24 @@ export function Kpi({ icon, label, value, hint, warn }: { icon: string; label: s
         <span className="flxcrm-kpi__value">{value}</span>
         {hint ? <span className="flxcrm-kpi__hint">{hint}</span> : null}
       </span>
-    </div>
+    </ReCard>
   );
 }
 
 export function Card({ title, icon, aside, children, className }: { title?: string; icon?: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={'flxcrm-card' + (className ? ' ' + className : '')}>
+    <ReCard className={'flxcrm-card' + (className ? ' ' + className : '')}>
       {title && (
-        <div className="flxcrm-card__head">
+        <CardHeader className="flxcrm-card__head">
           <h2>
             {icon && <Ic n={icon} size={16} />}
             {title}
           </h2>
           {aside}
-        </div>
+        </CardHeader>
       )}
       {children}
-    </section>
+    </ReCard>
   );
 }
 
@@ -274,14 +343,14 @@ export function Head({ title, lead, actions, back }: { title: string; lead?: str
 
 export function Empty({ icon = 'users', title, hint, children }: { icon?: string; title: string; hint?: string; children?: ReactNode }) {
   return (
-    <div className="flxcrm-card flxcrm-empty-state">
+    <ReCard className="flxcrm-card flxcrm-empty-state">
       <Ic n={icon} size={28} />
       <p>
         <strong>{title}</strong>
       </p>
       {hint && <p className="flxcrm-muted">{hint}</p>}
       {children}
-    </div>
+    </ReCard>
   );
 }
 

@@ -665,7 +665,7 @@ function RowBackground({ attributes, previewDevice, backgroundClasses, children,
 								loop=""
 								poster={
 									flxbkDynamic?.['backgroundVideo:0:local']?.enable
-										? '/wp-content/plugins/flx-blocks/includes/assets/images/placeholder/gray.png'
+										? flxbk_params.blockAssets.placeholder
 										: undefined
 								}
 								src={

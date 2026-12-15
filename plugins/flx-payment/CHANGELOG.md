@@ -1,5 +1,17 @@
 # Flux Payment
 
+## 1.0.5
+
+- Eski Flux POS etkin durumdayken Flux Payment açıldığında logo fonksiyonlarının aynı adı kullanmasından kaynaklanan HTTP 500 hatası giderildi.
+
+## 1.0.4
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 1.0.3
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 1.0.2
 - Sol menüde **Ödemeler** artık Bağışlar grubunda, Bağışlar'ın hemen altında; sekmeleri (Hesaplar, Hareketler, Eşleştirme, Dekontlar, POS sekmeleri) alt menüden doğrudan açılır.
 - Eski Flux POS açıkken Flux Payment etkinleştirilince "ciddi hata" çıkıyordu; artık etkinleştirme eski eklentiyi kendisi kapatır (silmez), veriler olduğu gibi kalır.

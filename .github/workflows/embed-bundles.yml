@@ -14,6 +14,7 @@ on:
       - 'apps/wp-embed/**'
       - 'plugins/*/assets/flux/**'
       - 'tools/fluxapp/embed-sync.sh'
+      - 'tools/fluxapp/embed-preload.mjs'
       - 'tools/fluxapp/check-bundles.sh'
       - 'tools/fluxapp/verify-bundle.mjs'
       - 'tools/fluxapp/version-imports.sh'

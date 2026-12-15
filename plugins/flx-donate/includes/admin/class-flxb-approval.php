@@ -208,9 +208,16 @@ final class FLXB_Approval {
 		$out = array();
 		if ( $order && class_exists( 'FLXB_WC_Receipts' ) ) {
 			foreach ( FLXB_WC_Receipts::of( $order ) as $i => $r ) {
+				$url = FLXB_WC_Receipts::url( $order, $i, true );
+				if ( '' === $url ) {
+					continue;
+				}
+				if ( function_exists( 'flxapp_current_token' ) && flxapp_current_token() ) {
+					$url = FLXB_WC_Receipts::app_url( $url );
+				}
 				$out[] = array(
 					'name' => (string) $r['name'],
-					'url'  => FLXB_WC_Receipts::url( $order, $i, true ),
+					'url'  => $url,
 					'kind' => self::kind( (string) ( $r['type'] ?? '' ), (string) $r['name'] ),
 					'meta' => implode( ' · ', array_filter( array( ! empty( $r['at'] ) ? wp_date( 'd.m.Y H:i', (int) $r['at'] ) : '', __( 'Site', 'flx-donate' ), ! empty( $r['size'] ) ? size_format( (int) $r['size'] ) : '' ) ) ),
 					'warn' => ! empty( $r['dup'] ) ? FLXB_WC_Receipts::dup_text( $r ) : '',

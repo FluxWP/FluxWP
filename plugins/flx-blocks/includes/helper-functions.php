@@ -44,6 +44,29 @@ function flxbk_is_not_amp() {
 }
 
 /**
+ * Supply complete mask URLs to both the block editor and the frontend CSS.
+ * A published filename cannot be derived from the saved mask identifier.
+ */
+function flxbk_mask_urls(): array {
+	static $urls = null;
+	if ( null === $urls ) {
+		$urls = [];
+		$dir  = 'includes/assets/images/masks/';
+		foreach ( glob( FLXBK_PATH . $dir . '*.svg' ) ?: [] as $file ) {
+			$urls[ basename( $file, '.svg' ) ] = FLXBK_URL . $dir . basename( $file );
+		}
+	}
+	return $urls;
+}
+
+/** Resolve a built-in mask before the resulting CSS is cached. */
+function flxbk_mask_url( $mask ): string {
+	$urls = flxbk_mask_urls();
+	$url  = is_string( $mask ) && isset( $urls[ $mask ] ) ? $urls[ $mask ] : ( $urls['star'] ?? '' );
+	return flx_public_assets( $url );
+}
+
+/**
  * Get the asset file produced by wp scripts.
  *
  * @param string $filepath the file path.

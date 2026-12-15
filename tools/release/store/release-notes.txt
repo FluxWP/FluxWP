@@ -1,1 +1,1 @@
-FluxWP mobile preview: connect your WordPress sites, switch accounts, manage content and media, and use FluxWP module screens. Includes an offline demo account for testing.
+FluxWP 1.0.8 keeps the logo readable across light and dark sign-in screens. If you get HTTP 500 after browser approval, update the Flux Admin plugin on your WordPress site to version 1.23.3 or newer.

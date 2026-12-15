@@ -1,0 +1,49 @@
+.flx-reui .cn-popover-content {
+  --popup-limit: min(72dvh, var(--radix-popover-content-available-height, 72vh));
+  position: relative; z-index: 100101; display: grid; gap: 10px; grid-template-columns: minmax(0,1fr);
+  width: min(340px, calc(100vw - 24px)); max-height: var(--popup-limit); overflow: auto; overscroll-behavior: contain;
+  box-sizing: border-box; padding: 12px; border: 1px solid var(--border); border-radius: 12px; outline: none;
+  background: var(--popover, var(--flux-surface)); color: var(--foreground); box-shadow: 0 6px 22px #00000012,0 2px 4px #0000000a;
+  font-size: 13px; text-align: start;
+}
+.flx-reui .cn-popover-content:is(.flx-choice,.flx-data__chooser) {
+  width: min(265px,calc(100vw - 24px)); gap: 2px; padding: 6px; z-index: 100102;
+}
+.flx-reui .flx-choice > .cn-button,.flx-reui .flx-data__chooser > .cn-button {
+  justify-content: space-between; white-space: normal; text-align: start; height: auto; min-height: 32px;
+}
+.flx-data__chooser > .cn-button span { margin-inline-start: auto; color: var(--muted-foreground); }
+.flx-choice > [role=status],.flx-data__chooser > :is(strong,[role=status]) { padding: 8px; }
+.flx-reui :is(.flx-choice,.flx-data__chooser) .cn-input {
+  width: 100%; min-width: 0; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding-inline: 8px;
+}
+.flx-reui .cn-popover-content.flx-rule-popup { width: min(580px,calc(100vw - 24px)); }
+.flx-rules,.flx-rule-chips,.flx-rule-buttons,.flx-rule-line,.flx-data__column-search {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
+}
+.flx-data__column-search { flex-wrap: nowrap; }
+.flx-rule-chips { display: contents; }
+.flx-rule-buttons { gap: 8px; }
+.flx-rule-popup > .flx-rule-buttons { border-top: 1px solid var(--border); padding-top: 10px; justify-content: end; }
+.flx-rule-group { display: grid; gap: 9px; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.flx-subgroup { flex: 1; min-width: min(100%,250px); padding: 8px; background: var(--muted); border: 1px solid var(--border); border-radius: 10px; }
+.flx-subgroup > button { float: inline-end; }
+.flx-subgroup .flx-rule-group { clear: both; }
+.flx-rule { display: inline-flex; max-width: 100%; min-width: 0; align-items: stretch; border: 1px solid var(--border); background: var(--background); border-radius: 9px; }
+.flx-reui .flx-rule > :is(.cn-button,.cn-input,.cn-select-trigger) {
+  border: 0; border-radius: 0; background: transparent; padding-inline: 8px; font-size: var(--flux-control-font); min-height: calc(var(--flux-control-h) - 2px);
+  height: calc(var(--flux-control-h) - 2px); width: auto; min-width: 0; max-width: 180px; box-shadow: none; flex-shrink: 1;
+}
+.flx-reui .flx-rule > .cn-button:last-child { flex: none; }
+.flx-reui .flx-rule > .cn-input { width: 118px; }
+.flx-reui .flx-rule .cn-select-trigger svg { display: none; }
+.flx-reui .flx-rule > :is(.cn-button,.cn-input,.cn-select-trigger) + * { border-inline-start: 1px solid var(--border); }
+.flx-rule > :nth-child(2),.flx-rule-join { color: var(--muted-foreground); }
+.flx-rule > button span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flx-rule [aria-pressed=true],.flx-subgroup > [aria-pressed=true] { color: var(--destructive); }
+.flx-rule [data-state=open],.flx-rule > button:hover { background: var(--muted); }
+.flx-rules-empty { display: grid; justify-items: center; gap: 10px; padding: 14px; color: var(--muted-foreground); }
+@media(max-width:600px) {
+  .flx-rule-popup .flx-rule { flex-wrap: wrap; }
+  .flx-rule-popup .flx-rule > :is(.cn-input,.cn-select-trigger,.cn-button:not(:last-child)) { flex: 1 1 90px; max-width: none; min-height: 36px; }
+}

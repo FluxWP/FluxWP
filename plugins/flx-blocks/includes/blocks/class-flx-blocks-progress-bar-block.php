@@ -172,8 +172,7 @@ class Flx_Blocks_Progress_Bar_Block extends Flx_Blocks_Abstract_Block implements
 
 			$iterations    = $attributes['maskIterations'] ?? 5;
 			$mask          = ! empty( $attributes['maskSvg'] ) ? $attributes['maskSvg'] : 'star';
-			$mask_base_url = FLXBK_URL . 'includes/assets/images/masks/';
-			$mask_url      = $mask_base_url . $mask . '.svg';
+			$mask_url      = 'custom' === $mask && ! empty( $attributes['maskUrl'] ) ? $attributes['maskUrl'] : flxbk_mask_url( $mask );
 			// $mask_gap = $attributes['maskGap'] ?? 10;
 			$progress_width     = ! empty( $attributes['progressWidth'] ) ? absint( $attributes['progressWidth'] ) : 2;
 			$mask_height        = ! empty( $progress_width ) ? ( absint( $progress_width ) * 11.5 ) : 80;
@@ -183,14 +182,6 @@ class Flx_Blocks_Progress_Bar_Block extends Flx_Blocks_Abstract_Block implements
 			$mask_width_tablet  = $mask_height_tablet ? ( $mask_height_tablet * $iterations ) : 0;
 			$mask_width_mobile  = $mask_height_mobile ? ( $mask_height_mobile * $iterations ) : 0;
 			// $mask_gap_aspect_ratio_adjustment = ( $iterations + 1 ) * ( $mask_gap / $mask_height );
-
-			if ( 'custom' === $mask ) {
-				if ( ! empty( $attributes['maskUrl'] ) ) {
-					$mask_url = $attributes['maskUrl'];
-				} else {
-					$mask_url = $mask_base_url . 'star.svg';
-				}
-			}
 
 			$mask_image_string    = trim( str_repeat( 'url(' . esc_url_raw( $mask_url ) . '),', $iterations ), ',' );
 			$mask_repeat_string   = trim( str_repeat( 'no-repeat,', $iterations ), ',' );

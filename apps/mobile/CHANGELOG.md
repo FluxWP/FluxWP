@@ -1,5 +1,16 @@
 # Değişiklikler
 
+## 1.0.8
+- Giriş ve site ekleme ekranlarında logo artık bulunduğu zeminin rengine göre değişir. Açık zeminde koyu, koyu zeminde açık renkli yazı kullanılır.
+- Tarayıcı onayından sonra profil alınırken oluşabilen HTTP 500 hatası için sitedeki Flux Admin eklentisini 1.23.3 veya sonraki sürüme güncelleyin.
+
+## 1.0.7
+- Oturumu sona eren hesaplar, siteye ulaşılamasa bile cihazdan kaldırılabilir. Son hesap kaldırıldığında giriş ekranı açılır.
+
+## 1.0.6
+- Tarayıcı onayından sonra girişin hangi aşamada olduğu görünür. Geçici bağlantı sorunlarında hesap oturumu gereksiz yere kapatılmaz.
+- Hesaplar ekranında Düzenle ve Bitti sağ üstte. Yeniden giriş gereken hesaplar listede belirtilir. Önbellek ve kaldırma işlemleri düzenleme görünümündedir.
+
 ## 1.0.5
 - Sitenin ekranlarındaki aranabilir seçiciler (durum, kişi, ülke, kategori…) uygulamanın kendi alttan listesiyle açılır: arama kutusu, gruplar, seçili işareti; seçilen değer sitede uygulanır. Sitede Flux App 0.10.9 gerekir.
 - Sitenin ekranında başlık uygulamanın üst çubuğunda: ekranın kendi başlığı (kayıt adı, alt sayfa) uygulamanın başlığına geçer, sayfada ikinci kez görünmez.

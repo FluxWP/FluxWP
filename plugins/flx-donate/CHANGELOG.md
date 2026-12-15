@@ -1,5 +1,29 @@
 # Değişiklikler
 
+## 2.69.3
+
+- Yüklenen dekontları yalnız oturum açmış sipariş sahibi ve yetkili personel görüntüleyebilir. Eski dosya bağlantıları kapatıldı. Bağış detayında dosyalar panel içinde açılır ve ödeme bilgileri kullanıcının dilinde gösterilir.
+
+## 2.69.2
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 2.69.1
+
+- Bağış listesi, kayıt düzenleme, raporlar ve ayarlardaki açılır menüler ortak ReUI bileşenine geçti. Form alanlarına tıklandığında görünen koyu çerçeve düzeltildi.
+
+## 2.69.0
+
+- Bağışlar için ReUI tablo ve form bileşenleri eklendi. Listeyi terk etmeden sağdaki panelden kayıt ayrıntılarını görebilir ve yetkinize göre düzenleyebilirsiniz.
+- Bağış listesindeki tekrarlanan sayım ve toplam sorguları kaldırıldı. Listeler doğru sayfa boyutuyla açılıyor. Grafikler, takip panosu ve form düzenleyicisi ihtiyaç duyulduğunda yükleniyor.
+
+## 2.68.1
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
+## 2.68.0
+- **Sipariş alındı sayfası, havale: iki sütun** (Ahmet): Havale bekleyen bağışta geniş ekranda solda yeni "Siparişiniz alındı" kartı (durum, bağış satırları, toplam, bağış no / tarih / ödeme), sağda havale paneli (IBAN, açıklama kodu, dekont yükleme). Sağ sütun kendi içinde kaydırılır, ikisi de sayfa kayarken yapışık kalır. Telefonda ve dar ekranda tek sütun (önce kart, altında panel). Klasik ve blok sipariş alındı sayfasında aynı; siteye özel renk/yazı tipi temadan gelir. Sayfanın altındaki "Order details" tablosu ve "Billing address" kutusu kaldırıldı (aynı bilgi kartta): bağışçı adı/adresi karta "Bağışçı" satırı olarak girdi; bu, havale dışında ödenmiş/başarısız/iptal kartlarında da geçerli.
+
 ## 2.67.0
 - **Flux Payment zorunlu** (Ahmet): eklenti başlığına `Requires Plugins: flx-payment` eklendi; WordPress ve FluxWP Paneli kurulum/etkinleştirmede onu da ister. Flux Payment yoksa yöneticiye "Flux Payment'ı kur / etkinleştir" uyarısı çıkar, site bozulmaz. Havale hesapları, dekontlar ve ödeme hareketleri Payment'ta tutulur.
 

@@ -3,21 +3,18 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Check, FileText, Mail, Phone, RefreshCw, StickyNote, Users, X, Inbox } from 'lucide-react';
-import { bagisReview, type PendingDonation } from '@fluxwp/core';
-import { useModuleApi } from '../host';
-import { Modal } from '@fluxwp/ui';
-import { Empty, Loading } from '@fluxwp/ui';
-import { Avatar } from '@fluxwp/ui';
+import { bagisReview, loadReviewReceipt, type PendingDonation, type ReviewReceipt } from '@fluxwp/core';
+import { useHost, useModuleApi } from '../host';
+import { Avatar, Empty, FilePreview, Loading, Modal } from '@fluxwp/ui';
 
 export function ReviewScreen() {
   const { t } = useTranslation();
-  const { api, key, qc, refreshCounts } = useModuleApi(bagisReview);
+  const { api, key, qc, refreshCounts, host } = useModuleApi(bagisReview);
   const q = useQuery({ queryKey: key('flxb', 'pending'), queryFn: () => api.pending(), refetchInterval: 15_000 });
   const items = q.data?.items ?? [];
   const [selId, setSelId] = useState<number | null>(null);
   const sel = items.find((i) => i.id === selId) ?? items[0] ?? null;
   const [rejecting, setRejecting] = useState(false);
-  const [zoom, setZoom] = useState(false);
   const [asking, setAsking] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -105,14 +102,10 @@ export function ReviewScreen() {
             </table>
 
             <h3 className="sub-title">{t('review.receipt')}</h3>
-            {sel.receipt ? (
+            {sel.receipt?.url ? (
               <div className="receipt">
                 {sel.receipt.warn && <p className="notice warn"><AlertTriangle size={14} /> {sel.receipt.warn}</p>}
-                {sel.receipt.type === 'image' ? (
-                  <button className="receipt-img" onClick={() => setZoom(true)}><img src={sel.receipt.url} alt={t('review.receipt')} /></button>
-                ) : (
-                  <a className="btn-ghost" href={sel.receipt.url} target="_blank" rel="noreferrer"><FileText size={16} /> {sel.receipt.name || 'PDF'}</a>
-                )}
+                <Receipt key={JSON.stringify([host.scope, sel.id, sel.receipt.url])} receipt={sel.receipt} />
                 <small className="muted">{sel.receipt.at_label}</small>
               </div>
             ) : (
@@ -142,9 +135,43 @@ export function ReviewScreen() {
           </div>
         </Modal>
       )}
-      {zoom && sel?.receipt && <Modal wide onClose={() => setZoom(false)}><img className="zoom-img" src={sel.receipt.url} alt="" /></Modal>}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
+  );
+}
+
+function Receipt({ receipt }: { receipt: ReviewReceipt }) {
+  const { t } = useTranslation();
+  const { client } = useHost();
+  const { url, type, name } = receipt;
+  const [open, setOpen] = useState(false);
+  const [src, setSrc] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+    loadReviewReceipt(client, { url, type }, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
+      setSrc(typeof result === 'string' ? result : (objectUrl = URL.createObjectURL(result)));
+    }).catch(() => { if (!controller.signal.aborted) setSrc(''); });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [client, url, type, attempt]);
+
+  if (src === null) return <Loading />;
+  if (!src) return <button className="btn-ghost" onClick={() => { setSrc(null); setAttempt(attempt + 1); }}><RefreshCw size={16} /> {t('common.retry')}</button>;
+  const label = name || t('review.receipt');
+  return (
+    <>
+      {type === 'image' ? (
+        <button className="receipt-img" onClick={() => setOpen(true)}><img src={src} alt={label} /></button>
+      ) : (
+        <button className="btn-ghost" onClick={() => setOpen(true)}><FileText size={16} /> {label}</button>
+      )}
+      {open && <FilePreview kind={type} url={src} name={label} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 

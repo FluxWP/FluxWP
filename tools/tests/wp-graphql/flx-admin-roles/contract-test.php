@@ -146,9 +146,53 @@ flxt_ok( array_key_exists( 'flxRole', $r['data'] ?? array() ) && null === $r['da
 // Moving to a custom role removes the other FluxWP role.
 flxr_t_op( 'FlxRoleMemberAdd', array( 'input' => array( 'role' => 'flx_gonullu', 'login' => get_userdata( $sub2 )->user_login ) ), $admin );
 flxt_same( array( 'flx_gonullu' ), array_values( get_userdata( $sub2 )->roles ), 'member add: one FluxWP role at a time' );
+
+// A REST bearer token is checked before WordPress has a current user. Translating the
+// catalogue here would ask for the user's locale and recursively restart authentication.
+$role_strings = 0;
+$count_strings = static function ( $translated ) use ( &$role_strings ) {
+	++$role_strings;
+	return $translated;
+};
+add_filter( 'gettext_flx-roles', $count_strings );
+flxt_same( 'flx_gonullu', flxr_user_role( get_userdata( $sub2 ) ), 'app sign-in resolves the custom role' );
+flxt_ok( flxr_app_allowed( $sub2 ), 'app sign-in keeps custom role access' );
+flxt_ok( flxr_app_allowed( $admin ), 'app sign-in keeps administrator access' );
+flxt_same( 0, $role_strings, 'app sign-in checks access without translating role labels' );
+flxr_roles();
+flxt_ok( $role_strings > 0, 'the role screen still translates its catalogue' );
+remove_filter( 'gettext_flx-roles', $count_strings );
+
 $r = flxr_t_op( 'FlxRoleDelete', array( 'input' => array( 'key' => 'flx_gonullu' ) ), $admin );
 flxt_same( 'flx_gonullu', $r['data']['flxRoleDelete']['deletedKey'] ?? null, 'delete: custom role deleted' );
 flxt_same( array( get_option( 'default_role', 'subscriber' ) ), array_values( get_userdata( $sub2 )->roles ), 'delete: its people move to the default role' );
+
+// A cached Users bundle posts the default Flux role even for contact-only edits.
+$dual = (int) wp_insert_user( array( 'user_login' => 'flxr_dual_' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'administrator', 'first_name' => 'Original' ) );
+( new WP_User( $dual ) )->add_role( 'flx_personel' );
+$original_roles = get_userdata( $dual )->roles;
+$input = array( 'id' => $dual, 'firstName' => 'Updated', 'role' => 'flx_personel' );
+$r = flxr_t_op( 'FlxRolePersonSave', array( 'input' => $input ), $admin );
+flxt_same( array(), $r['data']['flxRolePersonSave']['errors'] ?? null, 'profile: old bundle can update contact information' );
+flxt_same( $original_roles, get_userdata( $dual )->roles, 'profile: implicit Flux role preserves both roles' );
+flxt_same( 'Updated', get_userdata( $dual )->first_name, 'profile: name was saved' );
+
+$r = flxr_t_op( 'FlxRolePersonSave', array( 'input' => array( 'id' => $dual, 'firstName' => 'Profile only' ) ), $admin );
+flxt_same( array(), $r['data']['flxRolePersonSave']['errors'] ?? null, 'profile: current bundle can omit the role' );
+flxt_same( $original_roles, get_userdata( $dual )->roles, 'profile: omitting role preserves both roles' );
+
+( new WP_User( $dual ) )->add_cap( 'manage_options' );
+$r = flxr_t_op( 'FlxRolePersonSave', array( 'input' => array_merge( $input, array( 'firstName' => 'Must not save', 'changeRole' => true ) ) ), $admin );
+flxt_same( 'role', $r['data']['flxRolePersonSave']['errors'][0]['field'] ?? null, 'profile: demotion denied when another capability still grants admin' );
+flxt_same( 'Profile only', get_userdata( $dual )->first_name, 'profile: denied demotion saves no name change' );
+flxt_same( $original_roles, get_userdata( $dual )->roles, 'profile: denied demotion did not change stored roles' );
+( new WP_User( $dual ) )->remove_cap( 'manage_options' );
+
+$r = flxr_t_op( 'FlxRolePersonSave', array( 'input' => array_merge( $input, array( 'changeRole' => true ) ) ), $admin );
+flxt_same( array(), $r['data']['flxRolePersonSave']['errors'] ?? null, 'profile: explicit demotion is allowed when another admin exists' );
+flxt_same( array( 'flx_personel' ), array_values( get_userdata( $dual )->roles ), 'profile: explicit demotion retains Staff only' );
+flxt_ok( user_can( $admin, 'manage_options' ), 'profile: the acting administrator remains an administrator' );
+( new WP_User( $dual ) )->remove_role( 'flx_personel' ); // Keep the shared suite's Staff counts unchanged.
 
 // Viewer (kit 0.2 + Flux Roles fields).
 $r = flxt_gql( '{ flxViewer { roleKey roleLabel referralLink capabilities } }', array(), $sub );

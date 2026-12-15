@@ -1,5 +1,37 @@
 # Değişiklikler
 
+## 0.16.2
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 0.16.1
+
+- Kişiler ekranında ortak ReUI alan boyutları, daha büyük onay kutuları ve tek sayfa için de görünür sayfalama.
+
+## 0.16.0
+
+- Kişiler tablosunda gruplu sütun seçimi ve görünüm ayarları. Kişi düzenleme paneli genişletildi. Sunucuda arama ve segment filtreleri korunur.
+
+## 0.15.1
+
+- CRM açılışında geçersiz WordPress doğrulama kodu yenilenir ve sayfa yeniden yüklenmeden veri alınır.
+
+## 0.15.0
+
+- Kişiler tablosunda sütunları gösterip gizleyebilir, taşıyabilir ve genişliklerini ayarlayabilirsiniz. RFM ve kayıtlı segmentler filtre panelinden seçilir.
+- Sekmelerin hizası açıklama uzunluğuna göre değişmiyor. Aktif sekme, WordPress menüsü ve tarayıcı geçmişiyle eşleşiyor.
+- Genel bakış, kişiler, yinelenen kayıtlar, segmentler, yolculuklar, etkinlikler ve ayarlar ortak ReUI kartlarını, tablolarını ve form alanlarını kullanıyor.
+- Kişi bilgilerini sağdan açılan panelde düzenleyebilirsiniz. Kayıt sırasında oluşan hatalar aynı panelde gösteriliyor.
+- Etkinlik mesajlarında bir dosya kaldırıldığında veya medya kitaplığından başka bir dosya seçildiğinde önceki yükleme gönderime eklenmiyor.
+
+## 0.14.3
+
+- Alt menüden açılan ekranlar kendi başlangıç verilerini yüklüyor. Etkinlikler ekranı WordPress medya kitaplığını gerektiğinde açabiliyor.
+
+## 0.14.2
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.14.1
 
 - "Plan" gönderim zamanı ortak Flux tarih seçicisiyle (tarih + saat) seçilir.

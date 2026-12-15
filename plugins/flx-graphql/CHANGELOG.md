@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.9.4
+
+- Panelde sonradan açılan ayrıntıların ve tarihlerin yönetici hesabının dilinde gösterilmesi sağlandı.
+
+## 0.9.3
+
+- Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
+
+## 0.9.2
+
+- Açık yönetim ekranlarında WPGraphQL geçersiz kod nedeniyle isteği çalıştırmadan reddederse aynı kullanıcı için WordPress üzerinden tek seferlik yenileme yapılır. Yetki hataları yeniden denenmez.
+
+## 0.9.1
+
+- Panel içi geçişlerde aktif alt menü, tarayıcı geçmişi ve sayfa odağı birlikte güncelleniyor. CRM sekmeleri açık ekranı yeniden yüklemeden değişiyor.
+
+## 0.9.0
+
+- Menüde beklerken hedef ekranın kodu ve ilk sorguları birlikte hazırlanıyor. Tekrar açılan ekran eldeki veriyi hemen gösterip eski veriyi arka planda güncelliyor. Hızlı gezinirken önceki isteğin geç gelen yanıtı artık açık ekranı değiştirmiyor.
+
+## 0.8.9
+- **Güncelleme sırasında ekran çökmez** (Ahmet): site bakımdayken (eklenti güncellemesi) GraphQL'in 503 cevabı artık veri sanılmıyor; ekran "Bu ekran yüklenemedi" diye komple düşmüyor. Okuma ~2,5 dakika kendiliğinden tekrar denenir; bu sırada ekranın üstünde "Site şu an yanıt vermiyor, yeniden deneniyor…" çubuğu görünür, ekran kullanılabilir kalır. Denemeler biterse çubukta "Tekrar dene" düğmesi olur ve arka planda 20 sn'de bir denenmeye devam eder.
+- Bir ekran yine de hata verirse "Tekrar dene" ile sayfayı yenilemeden yeniden açılır; site bakımdan çıkınca kendiliğinden geri gelir.
+
 ## 0.8.8
 - Ortak ekran genişliği: her ekranın ana paneli aynı en fazla genişlikte ve ortada (`--flx-page-max`, varsayılan 1440 px; Flux Admin › Görünüm › Ekran genişliği). Önceden paneller geniş ekranda sola yaslı ve tam genişlikti, bazı ekranlar dar kalıyordu.
 

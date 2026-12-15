@@ -144,10 +144,8 @@ final class FLXB_App_Review {
 		$rc      = $g['receipts'] ? $g['receipts'][ count( $g['receipts'] ) - 1 ] : null; // the newest one
 		if ( $rc ) {
 			$url = (string) $rc['url'];
-			/* A receipt uploaded on the site: a signed address instead of the admin nonce (the app has no browser session). */
-			if ( $order && class_exists( 'FLXB_WC_Receipts' ) && false !== strpos( $url, 'flxb_dekont=' ) ) {
-				parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $q );
-				$url = FLXB_WC_Receipts::signed_url( $order, (int) ( $q['i'] ?? 0 ) );
+			if ( $order && class_exists( 'FLXB_WC_Receipts' ) ) {
+				$url = FLXB_WC_Receipts::app_url( $url );
 			}
 			$receipt = array(
 				'url'      => $url,

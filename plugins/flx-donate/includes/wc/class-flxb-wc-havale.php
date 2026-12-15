@@ -172,14 +172,14 @@ final class FLXB_WC_Havale {
 	/**
 	 * Transfer panel: steps, copyable details, receipt upload.
 	 *
-	 * @param string $context thankyou | account | view
+	 * @param string $context thankyou | split | account | view
 	 */
 	public static function panel( WC_Order $order, $context = 'thankyou' ) {
 		FLXB_WC_Form::enqueue();
 		ob_start();
 		?>
 <section class="flxwb-havale flxwb-havale--<?php echo esc_attr( $context ); ?>" data-flxwb-order="<?php echo esc_attr( $order->get_id() ); ?>">
-	<?php if ( 'account' !== $context ) : ?>
+	<?php if ( 'account' !== $context && 'split' !== $context ) : ?>
 	<header class="flxwb-havale__head">
 		<span class="flxwb-havale__icon"><?php echo FLXB_WC::icon( 'bank' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 		<div>
@@ -229,7 +229,7 @@ final class FLXB_WC_Havale {
 		</li>
 	</ol>
 	<?php echo FLXB_WC::support_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-	<?php if ( 'thankyou' === $context && is_user_logged_in() ) : ?>
+	<?php if ( in_array( $context, array( 'thankyou', 'split' ), true ) && is_user_logged_in() ) : ?>
 	<p class="flxwb-havale__foot"><a href="<?php echo esc_url( wc_get_account_endpoint_url( FLXB_WC_Account::ENDPOINT ) ); ?>"><?php echo FLXB_WC::icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'My pending donations', 'flx-donate' ); ?></a></p>
 	<?php endif; ?>
 </section>

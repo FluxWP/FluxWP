@@ -95,7 +95,7 @@ function AccountDrawer() {
         }}
       >
         <Drawer.Screen name="(tabs)" />
-        <Drawer.Screen name="accounts" options={{ headerShown: true, header: () => <SimpleHeader titleKey="mobile.switcher.title" />, swipeEnabled: false, sceneStyle: { backgroundColor: theme.colors.bg } }} />
+        <Drawer.Screen name="accounts" options={{ swipeEnabled: false, sceneStyle: { backgroundColor: theme.colors.bg } }} />
         <Drawer.Screen name="settings" options={{ headerShown: true, header: () => <SimpleHeader titleKey="mobile.settings.title" />, swipeEnabled: false, sceneStyle: { backgroundColor: theme.colors.bg } }} />
       </Drawer>
     </View>
