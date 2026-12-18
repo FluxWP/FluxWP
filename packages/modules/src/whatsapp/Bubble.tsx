@@ -379,7 +379,7 @@ function longPress(fn: () => void) {
   };
 }
 
-export const Bubble = memo(function Bubble({ m, a, first, open, flash }: { m: FlxcMessage; a: BubbleActions; first: boolean; open: boolean; flash: boolean }) {
+export const Bubble = memo(function Bubble({ m, a, first, open, flash, sel }: { m: FlxcMessage; a: BubbleActions; first: boolean; open: boolean; flash: boolean; sel?: boolean }) {
   const { L, lang } = useL();
   const bRef = useRef<HTMLDivElement>(null);
   const f = fmt(lang);
@@ -425,7 +425,7 @@ export const Bubble = memo(function Bubble({ m, a, first, open, flash }: { m: Fl
   const media = !m.deleted && (m.type === 'image' || m.type === 'video') && !!m.media;
   const hasLp = m.type === 'text' && m.lp !== false && !!m.body && (RX_URL.test(m.body) || (typeof m.lp === 'object' && !!m.lp));
   const rowCls =
-    'flxc-m flxc-m-' + dirCls + (first ? ' is-first' : '') + (tmp ? ' is-tmp' : '') + (m.status === 'failed' ? ' is-failed' : '') + (m.type === 'sticker' ? ' is-sticker' : '') + (m.deleted ? ' is-deleted' : '') + (reacts.length ? ' has-react' : '') + (flash ? ' is-flash' : '');
+    'flxc-m flxc-m-' + dirCls + (first ? ' is-first' : '') + (tmp ? ' is-tmp' : '') + (m.status === 'failed' ? ' is-failed' : '') + (m.type === 'sticker' ? ' is-sticker' : '') + (m.deleted ? ' is-deleted' : '') + (reacts.length ? ' has-react' : '') + (flash ? ' is-flash' : '') + (sel ? ' is-sel' : '');
   const canMenu = !tmp && !m.deleted;
   const lp = canMenu ? longPress(() => bRef.current && a.menu(m, bRef.current)) : {};
   return (

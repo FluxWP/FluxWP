@@ -9,7 +9,7 @@ import {
 } from '@fluxwp/core';
 import { createGraphQLClient, flxStoreGet, flxStoreKey, FlxGraphQLError, type GraphQLClient, type ResultOf } from '@fluxwp/graphql';
 import {
-  FlxChatBotSet, FlxChatCheckNumber, FlxChatCreate, FlxChatInbox, FlxChatLinkPreview, FlxChatList, FlxChatMarkRead,
+  FlxChatBotSet, FlxChatBulkDelete, FlxChatCheckNumber, FlxChatCreate, FlxChatInbox, FlxChatLinkPreview, FlxChatList, FlxChatMarkRead,
   FlxChatMessageDelete, FlxChatMessageReact, FlxChatMessageRetry, FlxChatMessages, FlxChatMessageSend, FlxChatOpen,
   FlxChatReplyUse, FlxChatSuggest, FlxChatTyping, FlxChatUpdate, FlxChatUpdates,
 } from '@fluxwp/graphql/operations';
@@ -590,6 +590,34 @@ export class WaEngine {
     this.patchMsgs(m.chat, (x) => ({
       list: message ? mergeMessages(x.list, [message]) : x.list.map((y) => (y.id === m.id ? { ...y, deleted: true, type: 'deleted' as const, body: '' } : y)),
     }));
+  }
+
+  /**
+   * Managers: bulk delete in the panel only (nothing goes to WhatsApp). Messages are hidden like "hide in panel";
+   * chats lose their messages and close, so they leave the open lists.
+   */
+  async bulkDelete(sel: { messages?: number[]; chats?: number[] }): Promise<{ hidden: number; chats: number }> {
+    const r = await this.gql.request(FlxChatBulkDelete, {
+      input: { messageIds: sel.messages?.length ? sel.messages : null, chatIds: sel.chats?.length ? sel.chats.map(String) : null },
+    });
+    const p = r.flxChatBulkDelete;
+    const err = p?.errors[0];
+    if (!p || err) throw new Error(err?.message || 'Could not delete.');
+    const lines = p.messages.map(msgOf);
+    const byChat = new Map<number, FlxcMessage[]>();
+    for (const m of lines) byChat.set(m.chat, [...(byChat.get(m.chat) ?? []), m]);
+    for (const [chat, list] of byChat) this.patchMsgs(chat, (x) => ({ list: mergeMessages(x.list, list) }));
+    if (sel.chats?.length) {
+      const gone = new Set(sel.chats);
+      this.set((s) => {
+        const msgs = { ...s.msgs };
+        for (const id of gone) delete msgs[id];
+        return { msgs, active: s.active && gone.has(s.active) ? null : s.active };
+      });
+      await this.loadChats().catch(() => undefined);
+    }
+    this.schedule(400);
+    return { hidden: p.hidden, chats: p.chats };
   }
 
   typing(id: number, state: 'composing' | 'recording' = 'composing') {
