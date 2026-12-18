@@ -135,6 +135,36 @@ type FlxChatBotSetPayload {
   errors: [FlxUserError!]!
 }
 
+"""Input for the flxChatBulkDelete mutation."""
+input FlxChatBulkDeleteInput {
+  """Chats to delete from the panel. At most 100."""
+  chatIds: [ID!]
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Messages to hide in the panel. At most 500."""
+  messageIds: [Int!]
+}
+
+"""The payload for the flxChatBulkDelete mutation."""
+type FlxChatBulkDeletePayload {
+  """Chats deleted."""
+  chats: Int!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Messages hidden."""
+  hidden: Int!
+  """The hidden lines."""
+  messages: [FlxChatMessage!]!
+}
+
 """
 Whether a number is on WhatsApp. A chat the viewer cannot see is omitted.
 """
@@ -1079,6 +1109,13 @@ extend type RootMutation {
     """Input for the flxChatBotSet mutation"""
     input: FlxChatBotSetInput!
   ): FlxChatBotSetPayload
+  """
+  Bulk delete in the panel only (WordPress); nothing is sent to WhatsApp. Messages are hidden in the panel, chats lose their messages and close. Managers only.
+  """
+  flxChatBulkDelete(
+    """Input for the flxChatBulkDelete mutation"""
+    input: FlxChatBulkDeleteInput!
+  ): FlxChatBulkDeletePayload
   """Clear a visible chat. Managers only, confirm must be yes."""
   flxChatClear(
     """Input for the flxChatClear mutation"""

@@ -6239,3 +6239,24 @@ msgstr "%1$s (başlangıç fiyatı %2$s)"
 
 msgid "Extra gift"
 msgstr "Ek bağış"
+
+msgid "Only administrators can delete in bulk."
+msgstr "Toplu silmeyi yalnız yöneticiler yapabilir."
+
+msgid "Bulk delete in the panel only (WordPress); nothing is sent to WhatsApp. Messages are hidden in the panel, chats lose their messages and close. Managers only."
+msgstr "Yalnız panelde (WordPress) toplu silme; WhatsApp'a hiçbir şey gitmez. Mesajlar panelde gizlenir, sohbetlerin mesajları silinir ve sohbet kapanır. Yalnız yöneticiler."
+
+msgid "Messages to hide in the panel. At most 500."
+msgstr "Panelde gizlenecek mesajlar. En fazla 500."
+
+msgid "Chats to delete from the panel. At most 100."
+msgstr "Panelden silinecek sohbetler. En fazla 100."
+
+msgid "The hidden lines."
+msgstr "Gizlenen satırlar."
+
+msgid "Messages hidden."
+msgstr "Gizlenen mesaj sayısı."
+
+msgid "Chats deleted."
+msgstr "Silinen sohbet sayısı."

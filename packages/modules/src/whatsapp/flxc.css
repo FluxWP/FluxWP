@@ -1035,3 +1035,15 @@
 
 /* ---------------- Yalnız React ekranı ---------------- */
 #flxc-app.is-embed { position: relative; inset: auto; z-index: auto; height: 100%; min-height: 0; }
+
+/* 1.92.0: toplu silme (yalnız yönetici, yalnız panel) */
+#flxc-app .flxc-selbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--flxc-head); border-bottom: 1px solid var(--flxc-line); min-height: 52px; flex: none; }
+#flxc-app .flxc-selbar-msgs { border-bottom: 0; border-top: 1px solid var(--flxc-line); position: relative; z-index: 2; }
+#flxc-app .flxc-selbar-n { flex: 1; min-width: 0; font-weight: 600; color: var(--flxc-text); }
+#flxc-app .flxc-pick { flex: none; width: 22px; height: 22px; margin-right: 10px; border: 2px solid var(--flxc-muted); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+#flxc-app .flxc-pick.is-on { background: var(--flxc-accent); border-color: var(--flxc-accent); color: #fff; }
+#flxc-app .flxc-pick svg { width: 16px; height: 16px; fill: currentColor; }
+#flxc-app .flxc-list.is-picking .flxc-row.is-sel { background: var(--flxc-active); }
+#flxc-app .flxc-msgs.is-picking .flxc-m { cursor: pointer; }
+#flxc-app .flxc-msgs.is-picking .flxc-m.is-sel { background: color-mix(in srgb, var(--flxc-accent) 16%, transparent); border-radius: 8px; }
+#flxc-app .flxc-msgs.is-picking .flxc-m.is-sel .flxc-b { box-shadow: 0 0 0 2px var(--flxc-accent); }

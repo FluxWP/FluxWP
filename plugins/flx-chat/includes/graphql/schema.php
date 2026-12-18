@@ -1682,6 +1682,36 @@ flx_gql_mutation(
 );
 
 flx_gql_mutation(
+	'flxChatBulkDelete',
+	array(
+		'description' => __( 'Bulk delete in the panel only (WordPress); nothing is sent to WhatsApp. Messages are hidden in the panel, chats lose their messages and close. Managers only.', 'flx-chat' ),
+		'cap'         => $flxc_gql_manage,
+		'input'       => array(
+			'messageIds' => array( 'type' => '[Int!]', 'description' => __( 'Messages to hide in the panel. At most 500.', 'flx-chat' ) ),
+			'chatIds'    => array( 'type' => '[ID!]', 'description' => __( 'Chats to delete from the panel. At most 100.', 'flx-chat' ) ),
+		),
+		'output'      => array(
+			'messages' => array( 'type' => '[FlxChatMessage!]!', 'description' => __( 'The hidden lines.', 'flx-chat' ) ),
+			'hidden'   => array( 'type' => 'Int!', 'description' => __( 'Messages hidden.', 'flx-chat' ) ),
+			'chats'    => array( 'type' => 'Int!', 'description' => __( 'Chats deleted.', 'flx-chat' ) ),
+		),
+		'resolve'     => static function ( array $input ) {
+			$mids = array_map( static fn( $v ): int => FLXC_Val::int( $v ), FLXC_Val::arr( $input['messageIds'] ?? array() ) );
+			$cids = array_map( static fn( $v ): int => flxc_gql_chat_id( $v ), FLXC_Val::arr( $input['chatIds'] ?? array() ) );
+			$r    = FLXC_Message_Service::bulk_delete( $mids, $cids );
+			if ( $r instanceof WP_Error ) {
+				return $r;
+			}
+			return array(
+				'messages' => array_map( 'flxc_gql_message', $r['messages'] ),
+				'hidden'   => $r['hidden'],
+				'chats'    => $r['chats'],
+			);
+		},
+	)
+);
+
+flx_gql_mutation(
 	'flxChatClear',
 	array(
 		'description' => __( 'Clear a visible chat. Managers only, confirm must be yes.', 'flx-chat' ),
