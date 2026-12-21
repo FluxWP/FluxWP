@@ -168,6 +168,7 @@ function flxcb_widget_config() {
 		'siteName'   => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 		'avatar'     => flxcb_avatar_url(),
 		'avatarIcon' => (string) $s['avatar_icon'],
+		'siteIcon'   => empty( $s['avatar_id'] ) && 'logo' === $s['avatar_icon'],
 		'launcher'   => array(
 			'icon'  => (string) $s['launcher_icon'],
 			'label' => trim( (string) $s['launcher_label'] ),

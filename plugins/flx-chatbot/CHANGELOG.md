@@ -1,5 +1,9 @@
 # Flux AI Chatbot
 
+## 0.7.6
+
+- Sohbet avatarında çevrimiçi göstergesi artık kırpılmaz. Site simgesi daireye boşluklu yerleşir. Tema, sohbet kartları arasındaki boşluğu `--cb-card-gap` ile ayarlayabilir.
+
 ## 0.7.5
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
