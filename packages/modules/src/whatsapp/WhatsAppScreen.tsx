@@ -3,6 +3,7 @@ import { Badge, Button, Dialog, DialogContent, DialogTitle, Input, Sheet, SheetC
 // Sohbetler, mesajlar ve canlı güncellemeler GraphQL motorundan (WaEngine) gelir.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
+import { confirmDialog } from '@fluxwp/ui';
 import type { FlxcChat, FlxcConnection, FlxcFilter, FlxcMessage } from '@fluxwp/core';
 import { useHost } from '../host';
 import { WaEngine, type WaState } from './engine';
@@ -316,6 +317,31 @@ function Side({
   const offline = useWa(engine, (s) => s.offline);
   const [q, setQ] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
+  // 1.92.0: managers pick chats and delete them from the panel (WordPress) in one go; WhatsApp is not touched.
+  const [pick, setPick] = useState<Set<number> | null>(null);
+  const [picking, setPicking] = useState(false);
+  const togglePick = useCallback((id: number) => setPick((p) => {
+    if (!p) return p;
+    const n = new Set(p);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    return n;
+  }), []);
+  const deletePicked = async () => {
+    if (!pick?.size || picking) return;
+    const ok = await confirmDialog(L('{n} sohbet panelden silinsin mi? Mesajları ve dosyaları WordPress\'ten silinir, sohbetler kapanır. WhatsApp\'ta hiçbir şey silinmez. Bu işlem geri alınamaz.', { n: pick.size }), true);
+    if (!ok) return;
+    setPicking(true);
+    try {
+      const r = await engine.bulkDelete({ chats: [...pick] });
+      ui.toast(L('{n} sohbet panelden silindi', { n: r.chats }));
+      setPick(null);
+    } catch (e) {
+      ui.toast((e as Error).message, 'err');
+    } finally {
+      setPicking(false);
+    }
+  };
 
   useEffect(() => {
     const h = setTimeout(() => q.trim() !== engine.s.q && engine.setView({ q: q.trim() }), 280);
@@ -353,6 +379,7 @@ function Side({
       { icon: 'newchat', label: L('Yeni sohbet'), fn: () => onNew() },
       me?.manage ? { icon: 'bolt', label: L('Hazır cevaplar'), fn: () => host.openUrl(settingsUrl) } : null,
       { icon: 'bolt', label: chips ? L('Hazır cevap baloncuklarını gizle') : L('Hazır cevap baloncuklarını göster'), fn: () => setChips(!chips) },
+      me?.manage ? { icon: 'check', label: L('Sohbetleri seç (toplu sil)'), fn: () => setPick(new Set()) } : null,
       { sep: true },
       { icon: 'moon', label: L('Tema: Otomatik'), on: theme === 'auto', fn: () => setTheme('auto') },
       { icon: 'moon', label: L('Tema: Açık'), on: theme === 'light', fn: () => setTheme('light') },
@@ -456,9 +483,22 @@ function Side({
           ))}
         </div>
       )}
+      {pick && (
+        <div className="flxc-selbar" role="toolbar" aria-label={L('Seçim')}>
+          <Ib n="close" title={L('Seçimi bitir')} onClick={() => setPick(null)} />
+          <span className="flxc-selbar-n">{L('{n} seçili', { n: pick.size })}</span>
+          <Button variant="ghost" size="sm" type="button" className="flxc-link" onClick={() => setPick(pick.size === order.length ? new Set() : new Set(order))}>
+            {pick.size && pick.size === order.length ? L('Seçimi kaldır') : L('Tümünü seç')}
+          </Button>
+          <Button variant="destructive" size="sm" type="button" className="flxc-btn flxc-btn-sm flxc-btn-danger" disabled={!pick.size || picking} onClick={() => void deletePicked()}>
+            <I n="trash" />
+            {L('Sil')}
+          </Button>
+        </div>
+      )}
       <div
         ref={listRef}
-        className="flxc-list"
+        className={'flxc-list' + (pick ? ' is-picking' : '')}
         role="list"
         onScroll={(e) => {
           const el = e.currentTarget;
@@ -486,7 +526,7 @@ function Side({
             )}
           </div>
         )}
-        {order.map((id) => chats[id] && <ChatRow key={id} engine={engine} c={chats[id]} openInfo={openInfo} />)}
+        {order.map((id) => chats[id] && <ChatRow key={id} engine={engine} c={chats[id]} openInfo={openInfo} pick={pick ? pick.has(id) : undefined} onPick={togglePick} />)}
       </div>
     </aside>
   );
@@ -510,7 +550,8 @@ function chatMenuItems(engine: WaEngine, c: FlxcChat, L: L, meId: number, openIn
 
 const TYPE_ICON: Record<string, string> = { image: 'image', video: 'video', audio: 'mic', document: 'doc', location: 'loc', contact: 'person' };
 
-function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openInfo: (id: number) => void }) {
+function ChatRow({ engine, c, openInfo, pick, onPick }: { engine: WaEngine; c: FlxcChat; openInfo: (id: number) => void; pick?: boolean; onPick?: (id: number) => void }) {
+  const picking = pick !== undefined;
   const { L, lang } = useL();
   const ui = useUi();
   const sel = useWa(engine, (s) => s.active === c.id);
@@ -545,21 +586,28 @@ function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openI
   return (
     <div
       ref={rowRef}
-      className={'flxc-row' + (sel ? ' is-active' : '') + (c.unread ? ' is-unread' : '') + (fresh ? ' is-new' : '') + (c.status === 'closed' ? ' is-closed' : '')}
+      className={'flxc-row' + (sel ? ' is-active' : '') + (c.unread ? ' is-unread' : '') + (fresh ? ' is-new' : '') + (c.status === 'closed' ? ' is-closed' : '') + (pick ? ' is-sel' : '')}
       role="listitem"
       tabIndex={0}
       data-id={c.id}
-      onClick={() => engine.open(c.id)}
+      onClick={() => (picking ? onPick?.(c.id) : engine.open(c.id))}
       aria-current={sel || undefined}
+      aria-selected={picking ? pick : undefined}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
         e.preventDefault();
-        engine.open(c.id);
+        if (picking) onPick?.(c.id);
+        else engine.open(c.id);
       }}
-      onTouchStart={() => (press.current = setTimeout(() => rowRef.current && menu(rowRef.current), 520))}
+      onTouchStart={() => !picking && (press.current = setTimeout(() => rowRef.current && menu(rowRef.current), 520))}
       onTouchMove={() => clearTimeout(press.current)}
       onTouchEnd={() => clearTimeout(press.current)}
     >
+      {picking && (
+        <span className={'flxc-pick' + (pick ? ' is-on' : '')} aria-hidden="true">
+          {pick && <I n="check" />}
+        </span>
+      )}
       <Av c={c} />
       <div className="flxc-row-main">
         <div className="flxc-row-top">
@@ -587,7 +635,7 @@ function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openI
           </span>
         </div>
       </div>
-      <Button variant="ghost" size="icon-sm"
+      {!picking && <Button variant="ghost" size="icon-sm"
         type="button"
         className="flxc-row-menu"
         aria-label={L('Sohbet menüsü')}
@@ -597,7 +645,7 @@ function ChatRow({ engine, c, openInfo }: { engine: WaEngine; c: FlxcChat; openI
         }}
       >
         <I n="down" />
-      </Button>
+      </Button>}
     </div>
   );
 }
@@ -610,6 +658,11 @@ function TicksSmall({ s, L }: { s: FlxcMessage['status']; L: L }) {
 
 function sameGroup(a: FlxcMessage | undefined, b: FlxcMessage) {
   return !!a && a.dir === b.dir && a.dir !== 'system' && (a.userId === b.userId || a.dir === 'in') && b.ts - a.ts < 5 * 60000 && sameDayTs(a.ts, b.ts) && a.sender === b.sender;
+}
+
+/** A line a manager can pick for bulk delete: saved, not already deleted, not a system line. */
+function pickable(m: FlxcMessage) {
+  return m.id > 0 && !m.local && !m.deleted && m.dir !== 'system' && m.status !== 'pending';
 }
 
 function Conversation({
@@ -645,6 +698,9 @@ function Conversation({
   const [newCount, setNewCount] = useState(0);
   const [delOpen, setDelOpen] = useState<Set<number>>(() => new Set());
   const [del, setDel] = useState<FlxcMessage | null>(null);
+  // 1.92.0: managers pick messages and hide them in the panel in one go (single delete stays as it is).
+  const [mpick, setMpick] = useState<Set<number> | null>(null);
+  const [mbusy, setMbusy] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const inner = useRef<HTMLDivElement>(null);
@@ -778,6 +834,7 @@ function Conversation({
       if (m.status === 'failed') items.push({ icon: 'reopen', label: L('Tekrar gönder'), fn: () => void engine.retry(m).catch(err) });
       if (m.dir === 'note' && (m.userId === meId || boot?.me.manage)) items.push({ icon: 'trash', label: L('Notu sil'), danger: true, fn: () => void engine.deleteNote(m).catch(err) });
       if ((m.dir === 'in' || m.dir === 'out') && m.type !== 'deleted' && m.status !== 'pending') items.push({ icon: 'trash', label: L('Sil'), danger: true, fn: () => setDel(m) });
+      if (boot?.me.manage && pickable(m)) items.push({ icon: 'check', label: L('Seç (toplu sil)'), fn: () => setMpick(new Set([m.id])) });
       items.push({ sep: true });
       items.push({ node: <div className="flxc-menu-info">{f.long(m.ts) + ' ' + f.time(m.ts) + (m.dir === 'out' ? ' · ' + statusLabel(m.status, L) : '')}</div> });
       ui.menu(anchor, items, { at: at ?? null });
@@ -806,6 +863,30 @@ function Conversation({
     }),
     [engine, jump, msgMenu, err, lightbox, onNew, c?.title, meId],
   );
+
+  const togglePickMsg = (mid: number) =>
+    setMpick((p) => {
+      if (!p) return p;
+      const n = new Set(p);
+      if (n.has(mid)) n.delete(mid);
+      else n.add(mid);
+      return n;
+    });
+  const deletePickedMsgs = async () => {
+    if (!mpick?.size || mbusy) return;
+    const ok = await confirmDialog(L('{n} mesaj panelden silinsin mi? Mesajlar yalnız panelde gizlenir; kişinin WhatsApp\'ında kalır. Tek tek "Herkesten sil" bu ekranda değişmeden durur.', { n: mpick.size }), true);
+    if (!ok) return;
+    setMbusy(true);
+    try {
+      const r = await engine.bulkDelete({ messages: [...mpick] });
+      ui.toast(L('{n} mesaj panelden silindi', { n: r.hidden }));
+      setMpick(null);
+    } catch (e) {
+      ui.toast((e as Error).message, 'err');
+    } finally {
+      setMbusy(false);
+    }
+  };
 
   const headRef = useRef<HTMLElement>(null);
   const [compactHead, setCompactHead] = useState(false);
@@ -880,7 +961,7 @@ function Conversation({
       day = { ts: m.ts, bubbles: [] };
       days.push(day);
     }
-    day.bubbles.push(<Bubble key={m.id} m={m} a={actions} first={!sameGroup(p, m)} open={delOpen.has(m.id)} flash={flash === m.id} />);
+    day.bubbles.push(<Bubble key={m.id} m={m} a={actions} first={!sameGroup(p, m)} open={delOpen.has(m.id)} flash={flash === m.id} sel={!!mpick?.has(m.id)} />);
   });
   for (const day of days) {
     rows.push(
@@ -895,7 +976,8 @@ function Conversation({
 
   // Dar alanda (üstteki yönetim barıyla çakışmasın) asistan/ata/kapat düğmeleri ⋮ menüsüne taşınır.
   const moreMenu = (anchor: HTMLElement) => {
-    const base = chatMenuItems(engine, c, L, meId, () => setInfo(true), ui.toast);
+    const base: Parameters<typeof ui.menu>[1] = chatMenuItems(engine, c, L, meId, () => setInfo(true), ui.toast);
+    if (boot?.me.manage) base.push({ icon: 'check', label: L('Mesajları seç (toplu sil)'), fn: () => setMpick(new Set()) });
     if (!compactHead) return ui.menu(anchor, base);
     const extra: Parameters<typeof ui.menu>[1] = [];
     if (boot?.bot && c.bot && !c.group)
@@ -953,8 +1035,20 @@ function Conversation({
         </div>
       </header>
       <div className="flxc-msgs-wrap">
-        <div className="flxc-msgs" tabIndex={-1} ref={scroller} onScroll={onScroll}>
-          <div className="flxc-msgs-in" ref={inner}>
+        <div className={'flxc-msgs' + (mpick ? ' is-picking' : '')} tabIndex={-1} ref={scroller} onScroll={onScroll}>
+          <div
+            className="flxc-msgs-in"
+            ref={inner}
+            onClickCapture={mpick ? (e) => {
+              const node = (e.target as HTMLElement).closest<HTMLElement>('[data-mid]');
+              e.preventDefault();
+              e.stopPropagation();
+              const m = node ? list.find((x) => x.id === Number(node.dataset.mid)) : undefined;
+              if (m && pickable(m)) togglePickMsg(m.id);
+            } : undefined}
+            onContextMenuCapture={mpick ? (e) => (e.preventDefault(), e.stopPropagation()) : undefined}
+            onDoubleClickCapture={mpick ? (e) => e.stopPropagation() : undefined}
+          >
             {rows}
           </div>
         </div>
@@ -976,6 +1070,22 @@ function Conversation({
           </Badge>
         </Button>
       </div>
+      {mpick ? (
+        <div className="flxc-selbar flxc-selbar-msgs" role="toolbar" aria-label={L('Seçim')}>
+          <Ib n="close" title={L('Seçimi bitir')} onClick={() => setMpick(null)} />
+          <span className="flxc-selbar-n">{L('{n} seçili', { n: mpick.size })}</span>
+          <Button variant="ghost" size="sm" type="button" className="flxc-link" onClick={() => {
+            const all = list.filter(pickable).map((m) => m.id);
+            setMpick(mpick.size && mpick.size === all.length ? new Set() : new Set(all));
+          }}>
+            {mpick.size && mpick.size === list.filter(pickable).length ? L('Seçimi kaldır') : L('Yüklenenlerin tümünü seç')}
+          </Button>
+          <Button variant="destructive" size="sm" type="button" className="flxc-btn flxc-btn-sm flxc-btn-danger" disabled={!mpick.size || mbusy} onClick={() => void deletePickedMsgs()}>
+            <I n="trash" />
+            {L('Panelden sil')}
+          </Button>
+        </div>
+      ) : (
       <Composer
         engine={engine}
         chatId={c.id}
@@ -990,6 +1100,7 @@ function Conversation({
         inject={inject}
         fromBar={<FromBar c={c} conns={conns} L={L} onPick={(id, ok) => patch({ replyConn: id }, ok)} menu={ui.menu} />}
       />
+      )}
       {del && <DeleteDialog m={del} engine={engine} meId={meId} manage={!!boot?.me.manage} onClose={() => setDel(null)} />}
     </>
   );

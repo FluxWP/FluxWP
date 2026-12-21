@@ -1,0 +1,8 @@
+mutation FlxChatBulkDelete($input: FlxChatBulkDeleteInput!) {
+  flxChatBulkDelete(input: $input) {
+    messages { ...FlxChatMessageFields }
+    hidden
+    chats
+    errors { code message field }
+  }
+}

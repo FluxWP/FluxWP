@@ -249,6 +249,67 @@ final class FLXC_Message_Service {
 		return array( 'message' => self::message_js( FLXC_Val::int( $m['id'] ?? 0 ) ) );
 	}
 
+	/** Bulk delete limits per call. */
+	const BULK_MESSAGES = 500;
+	const BULK_CHATS    = 100;
+
+	/**
+	 * 1.92.0: bulk delete for managers, only in the panel (WordPress). Nothing is sent to WhatsApp.
+	 * Messages are hidden in the panel like the single "hide in panel" (kept on the server, AI does not read them).
+	 * Chats lose their messages and media (records' receipts stay, history is not imported again) and are closed.
+	 *
+	 * @param int[] $message_ids Message ids.
+	 * @param int[] $chat_ids    Chat ids.
+	 * @return array{messages: array<int,array<string,mixed>>, hidden: int, chats: int}|WP_Error
+	 */
+	public static function bulk_delete( array $message_ids, array $chat_ids ) {
+		if ( ! flxc_can_manage() ) {
+			return new WP_Error( 'flxc_bulk', __( 'Only administrators can delete in bulk.', 'flx-chat' ), array( 'status' => 403 ) );
+		}
+		$message_ids = array_slice( array_values( array_unique( array_filter( array_map( 'intval', $message_ids ) ) ) ), 0, self::BULK_MESSAGES );
+		$chat_ids    = array_slice( array_values( array_unique( array_filter( array_map( 'intval', $chat_ids ) ) ) ), 0, self::BULK_CHATS );
+		$me          = get_current_user_id();
+		$rows        = array();
+		$seen        = array();
+		foreach ( $message_ids as $id ) {
+			$m = flxc_get_message( $id );
+			if ( ! is_array( $m ) || 'system' === $m['direction'] || 'deleted' === $m['type'] ) {
+				continue;
+			}
+			$cid = FLXC_Val::int( $m['chat_id'] );
+			if ( ! isset( $seen[ $cid ] ) ) {
+				$seen[ $cid ] = null !== FLXC_Chat_Service::visible( $cid );
+			}
+			if ( ! $seen[ $cid ] || in_array( $cid, $chat_ids, true ) ) {
+				continue;
+			}
+			flxc_soft_delete_message( $m, 'panel', $me );
+			do_action( 'flxc_message_deleted', FLXC_Val::int( $m['id'] ), 'panel', $me );
+			$fresh = flxc_get_message( $id );
+			if ( is_array( $fresh ) ) {
+				$rows[] = $fresh;
+			}
+		}
+		$chats = 0;
+		foreach ( $chat_ids as $cid ) {
+			if ( null === FLXC_Chat_Service::visible( $cid ) ) {
+				continue;
+			}
+			flxc_clear_chat_history( $cid, true );
+			flxc_update_chat( $cid, array( 'status' => 'closed', 'unread' => 0 ) );
+			do_action( 'flxc_chat_bulk_deleted', $cid, $me );
+			++$chats;
+		}
+		if ( $rows || $chats ) {
+			FLXC_Chat_Service::changed();
+		}
+		return array(
+			'messages' => $rows ? flxc_messages_for_js( $rows ) : array(),
+			'hidden'   => count( $rows ),
+			'chats'    => $chats,
+		);
+	}
+
 	/**
 	 * @return array{message: array<string,mixed>}|WP_Error
 	 */

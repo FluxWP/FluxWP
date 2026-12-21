@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.92.0
+
+- Yöneticiler için toplu silme (yalnız panel, WordPress): sohbet listesinde menü › "Sohbetleri seç (toplu sil)" ile birden çok sohbet seçilip silinir; mesajları ve dosyaları WordPress'ten silinir (kayıtlara bağlı dekontlar kalır), WhatsApp geçmişi yeniden içe aktarılmaz, sohbetler kapanır. Açık sohbette ⋮ › "Mesajları seç (toplu sil)" ya da mesaj menüsü › "Seç" ile seçilen mesajlar panelde gizlenir. Her iki işlem onay ister; WhatsApp'a hiçbir şey gitmez.
+- Tek mesaj silme ("Herkesten sil" 60 saat, "Yalnız panelde gizle") değişmedi.
+- GraphQL: `flxChatBulkDelete(messageIds, chatIds)` (yalnız yönetici; en fazla 500 mesaj / 100 sohbet).
+
 ## 1.91.3
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

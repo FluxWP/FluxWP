@@ -3845,5 +3845,12 @@ return array(
   'One chat per phone number: messages a person sends to different WhatsApp accounts appear in one chat; replies go from the account they last wrote to (changeable in the chat)' => 'Numara başına tek sohbet: kişinin farklı WhatsApp hesaplarına yazdığı mesajlar tek sohbette görünür; cevap kişinin son yazdığı hesaptan gider (sohbette değiştirilebilir)',
   'Reply to messages written to my own number (test)' => 'Kendi numaramıza yazılanlara cevap ver (test)',
   'Off by default. When on, messages you write to your own number (WhatsApp "Message yourself") are handled like incoming messages, so you can try the assistant, registration and other flows with one phone. The assistant never answers its own replies. Turn it off on a live number.' => 'Varsayılan kapalı. Açıkken kendi numaranıza yazdığınız mesajlar (WhatsApp\'ta "Kendinize mesaj") gelen mesaj gibi işlenir; asistanı, kaydı ve diğer akışları tek telefonla deneyebilirsiniz. Asistan kendi cevabına cevap vermez. Canlı numarada kapalı bırakın.',
+  'Only administrators can delete in bulk.' => 'Toplu silmeyi yalnız yöneticiler yapabilir.',
+  'Bulk delete in the panel only (WordPress); nothing is sent to WhatsApp. Messages are hidden in the panel, chats lose their messages and close. Managers only.' => 'Yalnız panelde (WordPress) toplu silme; WhatsApp\'a hiçbir şey gitmez. Mesajlar panelde gizlenir, sohbetlerin mesajları silinir ve sohbet kapanır. Yalnız yöneticiler.',
+  'Messages to hide in the panel. At most 500.' => 'Panelde gizlenecek mesajlar. En fazla 500.',
+  'Chats to delete from the panel. At most 100.' => 'Panelden silinecek sohbetler. En fazla 100.',
+  'The hidden lines.' => 'Gizlenen satırlar.',
+  'Messages hidden.' => 'Gizlenen mesaj sayısı.',
+  'Chats deleted.' => 'Silinen sohbet sayısı.',
  ),
 );
