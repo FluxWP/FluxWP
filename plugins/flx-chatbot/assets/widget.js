@@ -234,7 +234,7 @@
 	}
 
 	function avatar(cls, on) {
-		var inner = C.avatar ? '<img src="' + esc(C.avatar) + '" alt="">' : ic(C.avatarIcon === 'logo' ? 'bot' : C.avatarIcon || 'bot');
+		var inner = C.avatar ? '<img' + (C.siteIcon ? ' class="site-icon"' : '') + ' src="' + esc(C.avatar) + '" alt="">' : ic(C.avatarIcon === 'logo' ? 'bot' : C.avatarIcon || 'bot');
 		return '<span class="av ' + (cls || '') + (on ? ' on' : '') + '">' + inner + '</span>';
 	}
 	function personAv(a, cls) {
@@ -319,7 +319,7 @@
 			'<div class="hero"><div class="hero-top"><span class="brand">' + team + '</span><button class="icon-btn" type="button" data-act="close" aria-label="' + esc(T.close) + '">' + ic('x') + '</button></div>' +
 			'<h2>' + esc(H.title) + '</h2><p>' + esc(H.text) + '</p></div>' +
 			'<div class="cards">' +
-			'<div class="card"><button class="start" type="button" data-act="chat">' + avatar('', onDot) + '<span class="t"><strong>' + esc(cont ? T.continueChat : T.startChat) + '</strong><small>' + (cont ? esc(lastPreview()) : '<i class="dot' + (onDot ? ' on' : '') + '"></i>' + esc(statusLine())) + '</small></span><span class="go">' + ic('send') + '</span></button></div>' +
+			'<div class="card"><button class="start" type="button" data-act="chat">' + avatar('', cont && onDot) + '<span class="t"><strong>' + esc(cont ? T.continueChat : T.startChat) + '</strong><small>' + (cont ? esc(lastPreview()) : '<i class="dot' + (onDot ? ' on' : '') + '"></i>' + esc(statusLine())) + '</small></span><span class="go">' + ic('send') + '</span></button></div>' +
 			wa + quick + links +
 			'</div></div>' + tabs('home') + footHtml(false) + '</div>';
 		bindView();
