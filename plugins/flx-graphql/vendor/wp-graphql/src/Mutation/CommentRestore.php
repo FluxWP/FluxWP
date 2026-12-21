@@ -5,7 +5,7 @@ namespace WPGraphQL\Mutation;
 use GraphQL\Error\UserError;
 use GraphQLRelay\Relay;
 use WPGraphQL\AppContext;
-use WPGraphQL\Utils\Utils;
+use WPGraphQL\Data\DataSource;
 
 /**
  * Class CommentRestore
@@ -86,21 +86,29 @@ class CommentRestore {
 	 * @return callable(array<string,mixed>$input,\WPGraphQL\AppContext $context,\GraphQL\Type\Definition\ResolveInfo $info):array<string,mixed>
 	 */
 	public static function mutate_and_get_payload() {
-		return static function ( $input ) {
+		return static function ( $input, ?AppContext $context = null ) {
 			// Stop now if a user isn't allowed to delete the comment.
 			if ( ! current_user_can( 'moderate_comments' ) ) {
 				throw new UserError( esc_html__( 'Sorry, you are not allowed to restore this comment.', 'wp-graphql' ) );
 			}
 
 			// Get the database ID for the comment.
-			$comment_id = Utils::get_database_id_from_id( $input['id'] );
+			$comment_id = DataSource::get_database_id_from_id( $input['id'], $context ?? \WPGraphQL::get_app_context(), 'comment' );
 
 			if ( false === $comment_id ) {
 				throw new UserError( esc_html__( 'Sorry, you are not allowed to restore this comment.', 'wp-graphql' ) );
 			}
 
-			// Delete the comment.
-			wp_untrash_comment( $comment_id );
+			// Only a trashed comment can be restored. wp_untrash_comment() falls back to 'hold' when no status was saved,
+			// so calling it on a comment that is not in the trash would change its status.
+			if ( 'trash' !== wp_get_comment_status( $comment_id ) ) {
+				throw new UserError( esc_html__( 'The Comment could not be restored', 'wp-graphql' ) );
+			}
+
+			// Restore the comment. wp_untrash_comment() can still fail, for example when the status update fails.
+			if ( ! wp_untrash_comment( $comment_id ) ) {
+				throw new UserError( esc_html__( 'The Comment could not be restored', 'wp-graphql' ) );
+			}
 
 			$comment = get_comment( $comment_id );
 

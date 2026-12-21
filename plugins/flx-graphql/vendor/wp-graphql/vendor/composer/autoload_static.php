@@ -4,25 +4,25 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
+class ComposerStaticInit002842d41bee7080843b8dfd8f4a449b
 {
     public static $prefixLengthsPsr4 = array (
-        'W' => 
+        'W' =>
         array (
             'WPGraphQL\\' => 10,
         ),
-        'G' => 
+        'G' =>
         array (
             'GraphQL\\' => 8,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'WPGraphQL\\' => 
+        'WPGraphQL\\' =>
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
-        'GraphQL\\' => 
+        'GraphQL\\' =>
         array (
             0 => __DIR__ . '/..' . '/webonyx/graphql-php/src',
         ),
@@ -48,6 +48,7 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'GraphQL\\Error\\SyntaxError' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Error/SyntaxError.php',
         'GraphQL\\Error\\UserError' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Error/UserError.php',
         'GraphQL\\Error\\Warning' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Error/Warning.php',
+        'GraphQL\\Executor\\Complexity' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Executor/Complexity.php',
         'GraphQL\\Executor\\ExecutionContext' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Executor/ExecutionContext.php',
         'GraphQL\\Executor\\ExecutionResult' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Executor/ExecutionResult.php',
         'GraphQL\\Executor\\Executor' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Executor/Executor.php',
@@ -125,6 +126,7 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'GraphQL\\Language\\BlockString' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Language/BlockString.php',
         'GraphQL\\Language\\DirectiveLocation' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Language/DirectiveLocation.php',
         'GraphQL\\Language\\Lexer' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Language/Lexer.php',
+        'GraphQL\\Language\\LocationCheckpoint' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Language/LocationCheckpoint.php',
         'GraphQL\\Language\\Parser' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Language/Parser.php',
         'GraphQL\\Language\\Printer' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Language/Printer.php',
         'GraphQL\\Language\\Source' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Language/Source.php',
@@ -178,6 +180,7 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'GraphQL\\Type\\Definition\\InterfaceType' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Type/Definition/InterfaceType.php',
         'GraphQL\\Type\\Definition\\LeafType' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Type/Definition/LeafType.php',
         'GraphQL\\Type\\Definition\\ListOfType' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Type/Definition/ListOfType.php',
+        'GraphQL\\Type\\Definition\\LookAheadCounter' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Type/Definition/LookAheadCounter.php',
         'GraphQL\\Type\\Definition\\NamedType' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Type/Definition/NamedType.php',
         'GraphQL\\Type\\Definition\\NamedTypeImplementation' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Type/Definition/NamedTypeImplementation.php',
         'GraphQL\\Type\\Definition\\NonNull' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Type/Definition/NonNull.php',
@@ -263,13 +266,18 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'GraphQL\\Validator\\Rules\\VariablesAreInputTypes' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Validator/Rules/VariablesAreInputTypes.php',
         'GraphQL\\Validator\\Rules\\VariablesInAllowedPosition' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Validator/Rules/VariablesInAllowedPosition.php',
         'GraphQL\\Validator\\SDLValidationContext' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Validator/SDLValidationContext.php',
+        'GraphQL\\Validator\\ValidationAborted' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Validator/ValidationAborted.php',
         'GraphQL\\Validator\\ValidationContext' => __DIR__ . '/..' . '/webonyx/graphql-php/src/Validator/ValidationContext.php',
         'WPGraphQL' => __DIR__ . '/../..' . '/src/WPGraphQL.php',
         'WPGraphQL\\Admin\\Admin' => __DIR__ . '/../..' . '/src/Admin/Admin.php',
         'WPGraphQL\\Admin\\AdminNotices' => __DIR__ . '/../..' . '/src/Admin/AdminNotices.php',
+        'WPGraphQL\\Admin\\DataSharing' => __DIR__ . '/../..' . '/src/Admin/DataSharing.php',
+        'WPGraphQL\\Admin\\DataSharingNotice' => __DIR__ . '/../..' . '/src/Admin/DataSharingNotice.php',
+        'WPGraphQL\\Admin\\EmailUpdates' => __DIR__ . '/../..' . '/src/Admin/EmailUpdates.php',
         'WPGraphQL\\Admin\\Extensions\\Extensions' => __DIR__ . '/../..' . '/src/Admin/Extensions/Extensions.php',
         'WPGraphQL\\Admin\\Extensions\\Registry' => __DIR__ . '/../..' . '/src/Admin/Extensions/Registry.php',
         'WPGraphQL\\Admin\\GraphiQL\\GraphiQL' => __DIR__ . '/../..' . '/src/Admin/GraphiQL/GraphiQL.php',
+        'WPGraphQL\\Admin\\ReactJsxRuntime' => __DIR__ . '/../..' . '/src/Admin/ReactJsxRuntime.php',
         'WPGraphQL\\Admin\\SettingsReview\\AdminPage' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/AdminPage.php',
         'WPGraphQL\\Admin\\SettingsReview\\FieldFactory' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/FieldFactory.php',
         'WPGraphQL\\Admin\\SettingsReview\\RestController' => __DIR__ . '/../..' . '/src/Admin/SettingsReview/RestController.php',
@@ -296,6 +304,7 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'WPGraphQL\\Data\\CommentMutation' => __DIR__ . '/../..' . '/src/Data/CommentMutation.php',
         'WPGraphQL\\Data\\Config' => __DIR__ . '/../..' . '/src/Data/Config.php',
         'WPGraphQL\\Data\\Connection\\AbstractConnectionResolver' => __DIR__ . '/../..' . '/src/Data/Connection/AbstractConnectionResolver.php',
+        'WPGraphQL\\Data\\Connection\\CommentAuthorConnectionResolver' => __DIR__ . '/../..' . '/src/Data/Connection/CommentAuthorConnectionResolver.php',
         'WPGraphQL\\Data\\Connection\\CommentConnectionResolver' => __DIR__ . '/../..' . '/src/Data/Connection/CommentConnectionResolver.php',
         'WPGraphQL\\Data\\Connection\\ContentTypeConnectionResolver' => __DIR__ . '/../..' . '/src/Data/Connection/ContentTypeConnectionResolver.php',
         'WPGraphQL\\Data\\Connection\\EnqueuedScriptsConnectionResolver' => __DIR__ . '/../..' . '/src/Data/Connection/EnqueuedScriptsConnectionResolver.php',
@@ -394,6 +403,7 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
         'WPGraphQL\\Server\\ValidationRules\\QueryDepth' => __DIR__ . '/../..' . '/src/Server/ValidationRules/QueryDepth.php',
         'WPGraphQL\\Server\\ValidationRules\\RequireAuthentication' => __DIR__ . '/../..' . '/src/Server/ValidationRules/RequireAuthentication.php',
         'WPGraphQL\\Server\\WPHelper' => __DIR__ . '/../..' . '/src/Server/WPHelper.php',
+        'WPGraphQL\\Type\\Connection\\CommentAuthors' => __DIR__ . '/../..' . '/src/Type/Connection/CommentAuthors.php',
         'WPGraphQL\\Type\\Connection\\Comments' => __DIR__ . '/../..' . '/src/Type/Connection/Comments.php',
         'WPGraphQL\\Type\\Connection\\EnqueuedAssets' => __DIR__ . '/../..' . '/src/Type/Connection/EnqueuedAssets.php',
         'WPGraphQL\\Type\\Connection\\MenuItems' => __DIR__ . '/../..' . '/src/Type/Connection/MenuItems.php',
@@ -515,9 +525,9 @@ class ComposerStaticInitb45b53a4bc020ab810acb17cefce2999
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitb45b53a4bc020ab810acb17cefce2999::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitb45b53a4bc020ab810acb17cefce2999::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitb45b53a4bc020ab810acb17cefce2999::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit002842d41bee7080843b8dfd8f4a449b::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit002842d41bee7080843b8dfd8f4a449b::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit002842d41bee7080843b8dfd8f4a449b::$classMap;
 
         }, null, ClassLoader::class);
     }

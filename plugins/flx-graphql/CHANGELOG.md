@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.5
+
+- Gömülü WPGraphQL 2.28.0 → 2.32.0 (haftalık otomatik güncelleme).
+
 ## 0.9.4
 
 - Panelde sonradan açılan ayrıntıların ve tarihlerin yönetici hesabının dilinde gösterilmesi sağlandı.

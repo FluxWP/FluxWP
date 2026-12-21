@@ -2,9 +2,10 @@
 
 namespace WPGraphQL\Data;
 
+use GraphQL\Error\UserError;
 use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
-use WPGraphQL\Utils\Utils;
+use WPGraphQL\Data\DataSource;
 use WP_Post_Type;
 
 /**
@@ -20,12 +21,21 @@ class MediaItemMutation {
 	 * @param array<string,mixed>       $input            The input for the mutation from the GraphQL request
 	 * @param \WP_Post_Type             $post_type_object The post_type_object for the mediaItem (attachment)
 	 * @param string                    $mutation_name    The name of the mutation being performed (create, update, etc.)
-	 * @param array<string,mixed>|false $file             The mediaItem (attachment) file
+	 * @param array<string,mixed>|false $file             The mediaItem (attachment) file, or false when updating an existing mediaItem
+	 * @param ?\WPGraphQL\AppContext    $context          The AppContext of the request. A new one is created when it isn't passed.
 	 *
 	 * @return array<string,mixed>
+	 * @throws \GraphQL\Error\UserError If authorId or parentId is not a valid ID for a user or a post.
 	 */
-	public static function prepare_media_item( array $input, WP_Post_Type $post_type_object, string $mutation_name, $file ) {
+	public static function prepare_media_item( array $input, WP_Post_Type $post_type_object, string $mutation_name, $file, ?AppContext $context = null ) {
 		$insert_post_args = [];
+
+		/**
+		 * The args of an update are merged over the stored mediaItem, so anything set here
+		 * overwrites it. The defaults below are only for a new mediaItem. On an update, a field
+		 * left out of the input has to stay left out of the args to keep its stored value.
+		 */
+		$is_update = false === $file;
 
 		/**
 		 * Set the post_type (attachment) for the insert
@@ -50,7 +60,7 @@ class MediaItemMutation {
 
 		if ( ! empty( $input['status'] ) ) {
 			$insert_post_args['post_status'] = $input['status'];
-		} else {
+		} elseif ( ! $is_update ) {
 			$insert_post_args['post_status'] = 'inherit';
 		}
 
@@ -61,7 +71,11 @@ class MediaItemMutation {
 		}
 
 		if ( ! empty( $input['authorId'] ) ) {
-			$insert_post_args['post_author'] = Utils::get_database_id_from_id( $input['authorId'] );
+			$insert_post_args['post_author'] = DataSource::get_database_id_from_id( $input['authorId'], $context ?? \WPGraphQL::get_app_context(), 'user' );
+
+			if ( false === $insert_post_args['post_author'] ) {
+				throw new UserError( esc_html__( 'The provided `authorId` is not a valid user', 'wp-graphql' ) );
+			}
 		}
 
 		if ( ! empty( $input['commentStatus'] ) ) {
@@ -72,13 +86,13 @@ class MediaItemMutation {
 			$insert_post_args['ping_status'] = $input['pingStatus'];
 		}
 
-		if ( ! empty( $input['caption'] ) ) {
+		if ( isset( $input['caption'] ) ) {
 			$insert_post_args['post_excerpt'] = $input['caption'];
 		}
 
-		if ( ! empty( $input['description'] ) ) {
+		if ( isset( $input['description'] ) ) {
 			$insert_post_args['post_content'] = $input['description'];
-		} else {
+		} elseif ( ! $is_update ) {
 			$insert_post_args['post_content'] = '';
 		}
 
@@ -89,7 +103,11 @@ class MediaItemMutation {
 		}
 
 		if ( ! empty( $input['parentId'] ) ) {
-			$insert_post_args['post_parent'] = Utils::get_database_id_from_id( $input['parentId'] );
+			$insert_post_args['post_parent'] = DataSource::get_database_id_from_id( $input['parentId'], $context ?? \WPGraphQL::get_app_context(), 'post' );
+
+			if ( false === $insert_post_args['post_parent'] ) {
+				throw new UserError( esc_html__( 'The parent ID is not a valid ID', 'wp-graphql' ) );
+			}
 		}
 
 		/**
@@ -125,7 +143,7 @@ class MediaItemMutation {
 		/**
 		 * Update alt text postmeta for the mediaItem
 		 */
-		if ( ! empty( $input['altText'] ) ) {
+		if ( isset( $input['altText'] ) ) {
 			update_post_meta( $media_item_id, '_wp_attachment_image_alt', $input['altText'] );
 		}
 

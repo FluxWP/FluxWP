@@ -4,6 +4,7 @@ namespace WPGraphQL\Model;
 
 use Exception;
 use GraphQLRelay\Relay;
+use WPGraphQL\Utils\Utils;
 
 /**
  * Class Model - Abstract class for modeling data for all core types
@@ -128,6 +129,37 @@ abstract class Model {
 		}
 
 		return Relay::toGlobalId( static::$global_id_type, (string) $id );
+	}
+
+	/**
+	 * Returns the ID inside a global ID of this model's type, e.g.
+	 * `\WPGraphQL\Model\Post::from_global_id( 'cG9zdDox' )` returns `'1'`.
+	 *
+	 * Returns null when the global ID is malformed or encodes a different type, so a
+	 * `user` global ID passed where a post is expected is rejected instead of being
+	 * read as a post's database ID. Some models share a type (`Post` and `MenuItem`
+	 * both use `post`, `Term` and `Menu` both use `term`), so a match does not prove
+	 * which kind of object the ID points to. Loading it still decides that.
+	 *
+	 * @param string $global_id The global ID to decode.
+	 *
+	 * @return ?string The decoded ID, or null if the global ID isn't one of this model's.
+	 *
+	 * @throws \LogicException If the model does not have a global ID.
+	 * @since 2.30.0
+	 */
+	public static function from_global_id( string $global_id ): ?string {
+		if ( '' === static::$global_id_type ) {
+			throw new \LogicException( esc_html( sprintf( '%s does not have a global ID.', static::class ) ) );
+		}
+
+		$parts = Utils::decode_global_id( $global_id );
+
+		if ( null === $parts || static::$global_id_type !== $parts['type'] ) {
+			return null;
+		}
+
+		return $parts['id'];
 	}
 
 	/**

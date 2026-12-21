@@ -263,34 +263,35 @@ class Utils {
 	 */
 	public static function get_allowed_wp_kses_html() {
 		$allowed_atts = [
-			'align'      => [],
-			'class'      => [],
-			'type'       => [],
-			'id'         => [],
-			'dir'        => [],
-			'lang'       => [],
-			'style'      => [],
-			'xml:lang'   => [],
-			'src'        => [],
-			'alt'        => [],
-			'href'       => [],
-			'rel'        => [],
-			'rev'        => [],
-			'target'     => [],
-			'novalidate' => [],
-			'value'      => [],
-			'name'       => [],
-			'tabindex'   => [],
-			'action'     => [],
-			'method'     => [],
-			'for'        => [],
-			'width'      => [],
-			'height'     => [],
-			'data'       => [],
-			'title'      => [],
-			'checked'    => [],
-			'disabled'   => [],
-			'selected'   => [],
+			'align'       => [],
+			'class'       => [],
+			'type'        => [],
+			'id'          => [],
+			'dir'         => [],
+			'lang'        => [],
+			'style'       => [],
+			'xml:lang'    => [],
+			'src'         => [],
+			'alt'         => [],
+			'href'        => [],
+			'rel'         => [],
+			'rev'         => [],
+			'target'      => [],
+			'novalidate'  => [],
+			'value'       => [],
+			'name'        => [],
+			'tabindex'    => [],
+			'action'      => [],
+			'method'      => [],
+			'for'         => [],
+			'width'       => [],
+			'height'      => [],
+			'data'        => [],
+			'title'       => [],
+			'checked'     => [],
+			'disabled'    => [],
+			'selected'    => [],
+			'placeholder' => [],
 		];
 
 		return [
@@ -330,6 +331,34 @@ class Utils {
 			'a'        => $allowed_atts,
 			'b'        => $allowed_atts,
 			'i'        => $allowed_atts,
+		];
+	}
+
+	/**
+	 * Decodes a global ID into the type and ID it encodes.
+	 *
+	 * Returns null unless both parts are present, so callers don't have to guard against the
+	 * partial results Relay::fromGlobalId() returns for malformed input.
+	 *
+	 * @param string $global_id The global ID.
+	 *
+	 * @return ?array{type:string,id:string}
+	 * @since 2.31.0
+	 */
+	public static function decode_global_id( string $global_id ): ?array {
+		$parts = Relay::fromGlobalId( $global_id );
+
+		// substr() returns false rather than '' on PHP 7.4 when a part is empty.
+		$type = (string) $parts['type'];
+		$id   = (string) $parts['id'];
+
+		if ( '' === $type || '' === $id ) {
+			return null;
+		}
+
+		return [
+			'type' => $type,
+			'id'   => $id,
 		];
 	}
 

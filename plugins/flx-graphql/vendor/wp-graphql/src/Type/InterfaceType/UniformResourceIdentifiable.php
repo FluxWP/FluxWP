@@ -8,6 +8,8 @@ use WPGraphQL\Model\PostType;
 use WPGraphQL\Model\Term;
 use WPGraphQL\Model\User;
 use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\Registry\Utils\PostObject;
+use WPGraphQL\Registry\Utils\TermObject;
 
 class UniformResourceIdentifiable {
 
@@ -86,17 +88,19 @@ class UniformResourceIdentifiable {
 						],
 					];
 				},
-				'resolveType' => static function ( $node ) use ( $type_registry ) {
+				'resolveType' => static function ( $node, $context = null, $info = null ) use ( $type_registry ) {
 					switch ( true ) {
 						case $node instanceof Post && isset( $node->post_type ):
 							/** @var \WP_Post_Type $post_type_object */
 							$post_type_object = get_post_type_object( $node->post_type );
-							$type             = $type_registry->get_type( $post_type_object->graphql_single_name );
+							$type_name        = PostObject::resolve_type_name( $post_type_object, $node, $context, $info );
+							$type             = null !== $type_name ? $type_registry->get_type( $type_name ) : null;
 							break;
 						case $node instanceof Term && isset( $node->taxonomyName ):
 							/** @var \WP_Taxonomy $tax_object */
 							$tax_object = get_taxonomy( $node->taxonomyName );
-							$type       = $type_registry->get_type( $tax_object->graphql_single_name );
+							$type_name  = TermObject::resolve_type_name( $tax_object ?: null, $node, $context, $info );
+							$type       = null !== $type_name ? $type_registry->get_type( $type_name ) : null;
 							break;
 						case $node instanceof User:
 							$type = $type_registry->get_type( 'User' );
