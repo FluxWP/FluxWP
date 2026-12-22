@@ -3,6 +3,7 @@
 ## 1.18.3
 
 - Flux Blocks sayfa bölümlerinin yazıları ve görselleri okunur: otomatik açıklama, paylaşım görseli, SEO kontrolü (başlıklar, alt metinler, kelime sayısı) ve soru cevap bölümünden FAQ verisi. Başka eklentiler `flxseo_faq_items` filtresiyle soru ekleyebilir.
+- Bölümle başlayan sayfada başlık (H1) bölümün içindedir; SEO kontrolü bunu artık hata saymıyor.
 
 ## 1.18.2
 

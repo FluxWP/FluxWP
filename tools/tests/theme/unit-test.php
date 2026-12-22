@@ -71,6 +71,20 @@ $set = static function ( array $colors ) use ( $profile ): void {
 	update_option( 'flx_profile', array( 'colors' => $colors ) + ( is_array( $profile ) ? $profile : array() ) );
 	do_action( 'flx_profile_updated' );
 };
+$held = get_option( 'flx_palette_hold' );
+if ( ! flx_brand_active() ) {
+	// A site updated from before 0.11.0: the colours it already had do not repaint it, a changed colour does.
+	delete_option( 'flx_palette_hold' );
+	$set( array( 'primary' => '#0a7d5a' ) );
+	$is( '#1f2937' === $color( 'primary' ), 'an update keeps the look: ' . $color( 'primary' ) );
+	$set( array( 'primary' => '#0152b3' ) );
+	$is( '#1f2937' !== $color( 'primary' ), 'a changed colour is used' );
+	// A new site: '-' from the first day.
+	delete_option( 'flx_palette_hold' );
+	do_action( 'after_switch_theme', 'fluxwp', wp_get_theme() );
+	$set( array( 'primary' => '#0a7d5a' ) );
+	$is( '#1f2937' !== $color( 'primary' ), 'a new site uses its colours at once' );
+}
 $set( array( 'primary' => '#ffcc00' ) );
 if ( flx_site_palette() ) {
 	$made = flx_brand_palette( array( 'primary' => '#ffcc00' ) );
@@ -99,6 +113,7 @@ if ( flx_site_palette() ) {
 	$is( flx_brand_active(), 'no palette only with a brand plugin' );
 }
 false === $profile ? delete_option( 'flx_profile' ) : update_option( 'flx_profile', $profile );
+false === $held ? delete_option( 'flx_palette_hold' ) : update_option( 'flx_palette_hold', $held );
 wp_update_post( array( 'ID' => $user, 'post_content' => wp_slash( $old ) ) );
 wp_clean_theme_json_cache();
 

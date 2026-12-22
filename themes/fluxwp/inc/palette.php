@@ -164,6 +164,35 @@ function flx_brand_palette( array $colors ): array {
 	);
 }
 
+/** Option: fingerprint of the profile colours that may not change the look yet; '-' = none. */
+const FLX_PALETTE_HOLD = 'flx_palette_hold';
+
+/** @param array<string,mixed> $colors Profile colours. */
+function flx_palette_key( array $colors ): string {
+	return md5( (string) wp_json_encode( $colors ) );
+}
+
+/**
+ * Were these colours in the profile before the theme made palettes from them (0.11.0)? An update never repaints a
+ * site: such colours wait until somebody changes one of them, a new site uses its colours at once.
+ *
+ * @param array<string,mixed> $colors Profile colours.
+ */
+function flx_palette_held( array $colors ): bool {
+	$held = get_option( FLX_PALETTE_HOLD );
+	if ( ! is_string( $held ) ) {
+		$held = $colors ? flx_palette_key( $colors ) : '-';
+		update_option( FLX_PALETTE_HOLD, $held, true );
+	}
+	return $colors && flx_palette_key( $colors ) === $held;
+}
+add_action(
+	'after_switch_theme',
+	static function (): void {
+		add_option( FLX_PALETTE_HOLD, '-', '', true );
+	}
+);
+
 /**
  * The palette made from this site's profile; empty when the profile has no colours or a brand plugin makes its own.
  *
@@ -171,19 +200,20 @@ function flx_brand_palette( array $colors ): array {
  */
 function flx_site_palette(): array {
 	static $memo = array();
-	/**
-	 * Whether the theme makes its palette from the profile colours. Off by default while a brand plugin
-	 * (flx-preset-*) is active: those bring their own colours.
-	 */
-	if ( ! apply_filters( 'flx_brand_palette', ! flx_brand_active() ) || ! function_exists( 'flx_profile' ) ) {
+	if ( ! function_exists( 'flx_profile' ) ) {
 		return array();
 	}
 	$colors = flx_profile( 'colors', array() );
 	$colors = is_array( $colors ) ? array_filter( $colors ) : array();
-	if ( ! $colors ) {
+	$brand  = flx_brand_active();
+	/**
+	 * Whether the theme makes its palette from the profile colours. Off by default while a brand plugin
+	 * (flx-preset-*) is active (those bring their own colours) and for colours older than theme 0.11.0.
+	 */
+	if ( ! apply_filters( 'flx_brand_palette', ! $brand && ! flx_palette_held( $colors ) ) || ! $colors ) {
 		return array();
 	}
-	$key = md5( (string) wp_json_encode( $colors ) );
+	$key = flx_palette_key( $colors );
 	if ( ! isset( $memo[ $key ] ) ) {
 		$memo[ $key ] = flx_brand_palette( $colors );
 	}
