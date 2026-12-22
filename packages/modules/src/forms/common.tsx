@@ -10,7 +10,7 @@ export const REACT_PAGES: Page[] = ['dashboard', 'forms', 'responses', 'settings
 /** The builder's wp-admin page (Forms › New form; &form=N edits). */
 export const BUILDER_SLUG = 'Emsfb_create';
 
-/** Pages only some users or setups have: shown when PHP lists them (#flxf-islands data-tabs). */
+/** Pages only some users or setups have: shown when PHP lists them (mount option data.tabs). */
 export const MENU_PAGES: Page[] = ['create', 'payments', 'automations', 'system', 'addons'];
 
 export interface RouteOpts {

@@ -136,6 +136,7 @@ add_action(
 				'preload'      => array( array( 'FlxThemeSettings' ), array( 'FlxThemeMigrationSources' ) ),
 				'enqueue'      => static fn () => wp_enqueue_media(), // Payment logos come from the media library.
 				'needs'        => array( 'wp.media' ),
+				'late'         => true, // In place the screen opens first, then the shell brings the media library.
 			)
 		);
 		flx_admin_screen(

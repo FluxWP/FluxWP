@@ -1,6 +1,8 @@
-// The classic WordPress editor (TinyMCE + Text tab) for a React screen: the page loads it with wp_enqueue_editor().
-// Where WordPress has not loaded it (app, headless, tests) a plain textarea takes its place.
-import { useEffect, useRef } from 'react';
+// The classic WordPress editor (TinyMCE + Text tab) for a React screen: the page loads it with wp_enqueue_editor(), a
+// screen that opened in place asks for it. Until it is there, and where there is none (app, headless, tests), a plain
+// textarea takes its place.
+import { useEffect, useRef, useState } from 'react';
+import { useWpGlobal } from './wpGlobal';
 
 type TinyEditor = { getContent: () => string; setContent: (html: string) => void; on: (events: string, fn: () => void) => void };
 type WpGlobal = {
@@ -33,10 +35,27 @@ export function WpEditor({ id, value, onChange, rows = 10, toolbar = 'bold,itali
   const change = useRef(onChange);
   change.current = onChange;
   const last = useRef(value);
-  const wp = typeof window !== 'undefined' ? (window as unknown as { wp?: WpGlobal }).wp : undefined;
-  const rich = !!wp?.editor?.initialize;
+  const plain = useRef<HTMLTextAreaElement>(null);
+  const { value: ready, load } = useWpGlobal<unknown>('wp.editor.initialize');
+  const [rich, setRich] = useState(!!ready);
+  if (!rich) last.current = value;
 
   useEffect(() => {
+    if (rich) return;
+    if (!ready) {
+      void load();
+      return;
+    }
+    // It arrived while the plain box is open: change over once the user is not typing in it.
+    const el = plain.current;
+    if (!el || el !== document.activeElement) return setRich(true);
+    const on = () => setRich(true);
+    el.addEventListener('blur', on, { once: true });
+    return () => el.removeEventListener('blur', on);
+  }, [rich, ready, load]);
+
+  useEffect(() => {
+    const wp = (window as unknown as { wp?: WpGlobal }).wp;
     if (!rich || !wp?.editor) return;
     const emit = (html: string) => {
       if (html === last.current) return;
@@ -82,6 +101,6 @@ export function WpEditor({ id, value, onChange, rows = 10, toolbar = 'bold,itali
     if (area.current) area.current.value = value;
   }, [value, id, rich]);
 
-  if (!rich) return <textarea id={id} rows={rows} value={value} aria-label={label} onChange={(e) => onChange(e.target.value)} />;
+  if (!rich) return <textarea ref={plain} id={id} rows={rows} value={value} aria-label={label} onChange={(e) => onChange(e.target.value)} />;
   return <div ref={box} className="flx-wpeditor" />;
 }

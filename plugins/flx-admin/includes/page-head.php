@@ -186,10 +186,11 @@ add_filter(
 		if ( ! flxa_enabled() ) {
 			return $route;
 		}
-		// The chat rail can switch in place. Tasks and layouts without a shared sidebar still need a page.
-		if ( 'flx-chat' === $page && flxa_inline_chat() ) {
-			$route['needs'][] = 'FLXA.chatRail';
-		} elseif ( '' !== flxa_app_screen_of( (string) $page ) ) {
+		// Apps open next to the rail (assets/js/admin.js turns app mode on); without the rail they need their own page.
+		$app = flxa_app_screen_of( (string) $page );
+		if ( '' !== $app && flxa_inline_apps() ) {
+			$route['flxaApp'] = $app;
+		} elseif ( '' !== $app ) {
 			$route['pageLoad'] = true;
 		}
 		$info = flxa_page_head_info( (string) $page );

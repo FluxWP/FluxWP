@@ -18,12 +18,15 @@
  *     );
  *
  * More arguments: 'wrap_class' (class of the .wrap around an inline screen, for the package's own CSS),
- * 'start' (fixed start page), 'layout' ('inline' | 'full': covers wp-admin, always opens as a
- * page load), 'preload_budget' (seconds the screen's later preload queries may take after the first one, default 0.8),
+ * 'start' (fixed start page), 'layout' ('inline' | 'full': the screen covers wp-admin),
+ * 'preload_budget' (seconds the screen's later preload queries may take after the first one, default 0.8),
  * 'container_id' (id of the screen element when other code styles it), 'theme'
  * ('admin' follows Flux Admin, 'auto', 'light', 'dark'), 'theme_storage' (localStorage key of the screen's
- * own theme switch), 'scripts' (classic scripts the screen needs, loaded before it mounts), 'needs' (window
- * globals the screen needs; a page without them loads normally), 'needs_element' (a PHP-rendered element id),
+ * own theme switch), 'scripts' (classic scripts the screen needs, loaded before it mounts), 'styles' (classic
+ * stylesheets the screen needs besides its bundle: on only while it shows), 'needs' (window globals its page load brings:
+ * 'wp.media', 'flxPhone'…; the navigator fetches them from the page itself, includes/screen-parts.php), 'late'
+ * (true: the screen can show before its 'needs' are there), 'wants' (globals the screen only asks for when it uses
+ * them, FlxScreens.need()), 'needs_element' (a PHP-rendered element id: without it the link loads the page),
  * 'enqueue' (callable run on the screen's own
  * page load; may return mount options), 'body_class'. The callables get the page slug.
  *
@@ -39,8 +42,8 @@
  *    fetches its first queries in one batch request (already on hover), mounts the screen hidden, swaps it
  *    in when it has painted, updates the address, the title and the menu highlight; back / forward work.
  *    Results are shared page-wide (packages/graphql/src/store.ts), so common queries are not sent again.
- *  - Anything else (a page that is not registered, a link with other arguments, a screen whose needs are
- *    missing on the page) loads as a normal page.
+ *  - Anything else (a page that is not registered, a link with other arguments, a screen whose needs cannot
+ *    be fetched) loads as a normal page.
  *
  * Filters: `flx_admin_screens_navigation` (bool, default true) turns in-place navigation off.
  * Rules for packages: docs/graphql/EKRAN-KABUGU.md.
@@ -49,6 +52,8 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/screen-parts.php';
 
 /**
  * Registered screens: page slug => arguments.
@@ -89,8 +94,11 @@ function flx_admin_screen( string $page, array $args ): void {
 		'theme_storage'  => $str( 'theme_storage' ),
 		'preload'        => $args['preload'] ?? array(),
 		'needs'          => $args['needs'] ?? array(),
+		'late'           => (bool) ( $args['late'] ?? false ),
+		'wants'          => $args['wants'] ?? array(),
 		'needs_element'  => $str( 'needs_element' ),
 		'scripts'        => $args['scripts'] ?? array(),
+		'styles'         => $args['styles'] ?? array(),
 		'enqueue'        => $args['enqueue'] ?? null,
 		'body_class'     => $str( 'body_class' ),
 		'container_id'   => $str( 'container_id' ),
@@ -217,16 +225,19 @@ function flx_admin_screen_bundle( array $s ): array {
 /**
  * Multiple menu destinations can come from the same package. Read its manifest once per request.
  *
- * @return array{digest:string,preload:array<string,mixed>,peers:array<string,mixed>}
+ * @return array{digest:string,build:string,preload:array<string,mixed>,peers:array<string,mixed>}
  */
 function flx_admin_screen_manifest( string $dir ): array {
-	/** @var array<string,array{digest:string,preload:array<string,mixed>,peers:array<string,mixed>}> $manifests */
+	/** @var array<string,array{digest:string,build:string,preload:array<string,mixed>,peers:array<string,mixed>}> $manifests */
 	static $manifests = array();
 	if ( ! isset( $manifests[ $dir ] ) ) {
 		$raw = @file_get_contents( $dir . 'chunks.json' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
 		$cfg = is_string( $raw ) ? flx_gql_arr( json_decode( $raw, true ) ) : array();
+		$css = flx_gql_str( $cfg['css'] ?? '' );
 		$manifests[ $dir ] = array(
 			'digest'  => $cfg ? hash( 'sha256', (string) $raw ) : '',
+			// The entry's name is a hash that covers every chunk; the stylesheet has its own.
+			'build'   => '' !== $css ? flx_gql_str( $cfg['main'] ?? '' ) . ':' . $css : '',
 			'preload' => flx_gql_arr( $cfg['preload'] ?? null ),
 			'peers'   => flx_gql_arr( $cfg['peers'] ?? null ),
 		);
@@ -237,6 +248,9 @@ function flx_admin_screen_manifest( string $dir ): array {
 /**
  * Use the same entry, stylesheet and chunk base across compatible screens, including direct visits.
  * Unknown, independently updated and plugin-kit bundles retain their own resources.
+ *
+ * Compatible is the same build, or the build Flux Admin's bundle knew this package by when it was made (`peers`): it
+ * then has the same or newer screens. An older version of the package may not have the fields those ask for.
  *
  * @param FlxAdminScreen $s Screen.
  * @return FlxAdminScreen
@@ -254,13 +268,20 @@ function flx_admin_screen_assets( array $s ): array {
 	$manifest = flx_admin_screen_manifest( $dir );
 	$slug     = basename( dirname( $s['assets_dir'], 2 ) );
 	$peer     = flx_gql_arr( $manifest['peers'][ $slug ] ?? null );
-	$expected = flx_gql_str( $peer['digest'] ?? '' );
 	$modules  = flx_gql_arr( $manifest['preload']['screens'] ?? null );
-	if ( '' === $s['version'] || $s['version'] !== ( $peer['version'] ?? null ) ) {
+	$own      = flx_admin_screen_manifest( $s['assets_dir'] );
+	if ( ! isset( $modules[ $s['module'] ] ) ) {
 		return $s;
 	}
-	if ( '' === $expected || ! isset( $modules[ $s['module'] ] ) || $expected !== flx_admin_screen_manifest( $s['assets_dir'] )['digest'] ) {
-		return $s;
+	if ( '' === $own['build'] || $own['build'] !== $manifest['build'] ) {
+		$known = flx_gql_str( $peer['version'] ?? '' );
+		if ( '' === $known || '' === $s['version'] || '' === $own['digest'] || $own['digest'] !== ( $peer['digest'] ?? null ) ) {
+			return $s;
+		}
+		// Without a stylesheet hash the digest does not cover the whole build: only that very version.
+		if ( version_compare( $s['version'], $known, '' !== $own['build'] ? '<' : '!=' ) ) {
+			return $s;
+		}
 	}
 	$shared               = $s;
 	$shared['assets_dir'] = $dir;
@@ -310,44 +331,82 @@ function flx_admin_screen_public_chunks( array $s ): array {
 }
 
 /**
+ * The admin menu entry of a page, under its real slug and parent. Screens are registered by sanitize_key() (the way
+ * the request is read), so a slug with capitals ("Emsfb_create") is also found by its lower-case form.
+ *
+ * @param string $page Page slug.
+ * @return array{item:array<mixed>,slug:string,parent:string}|null
+ */
+function flx_admin_screen_menu_entry( string $page ): ?array {
+	global $menu, $submenu;
+	/** @var array<string,array{item:array<mixed>,slug:string,parent:string}> $index */
+	static $index = array();
+	static $built = '';
+	$tops  = is_array( $menu ) ? $menu : array();
+	$subs  = is_array( $submenu ) ? $submenu : array();
+	$stamp = count( $tops ) . ':' . count( $subs, COUNT_RECURSIVE );
+	if ( $stamp !== $built ) {
+		$built = $stamp;
+		$index = array();
+		$lower = array();
+		// Submenu items first: a top-level page is usually also its own first submenu item.
+		$groups = array();
+		foreach ( $subs as $parent => $items ) {
+			$groups[] = array( (string) $parent, $items );
+		}
+		$groups[] = array( '', $tops );
+		foreach ( $groups as list( $parent, $items ) ) {
+			foreach ( is_array( $items ) ? $items : array() as $it ) {
+				$slug = is_array( $it ) ? flx_gql_str( $it[2] ?? '' ) : '';
+				if ( '' === $slug ) {
+					continue;
+				}
+				$entry = array(
+					'item'   => $it,
+					'slug'   => $slug,
+					'parent' => $parent,
+				);
+				$index[ $slug ]               ??= $entry;
+				$lower[ strtolower( $slug ) ] ??= $entry;
+			}
+		}
+		$index += $lower;
+	}
+	return $index[ $page ] ?? null;
+}
+
+/**
  * Where a page sits in the admin menu: file (admin.php, users.php…), URL, capability, title, hook suffix.
  *
  * @param string $page Page slug.
- * @return array{file:string,url:string,cap:string,title:string,hook:string}|null
+ * @return array{file:string,url:string,cap:string,title:string,hook:string,slug:string}|null
  */
 function flx_admin_screen_menu_item( string $page ): ?array {
-	global $menu, $submenu;
-	$parent = '';
-	$item   = null;
-	foreach ( is_array( $submenu ) ? $submenu : array() as $p => $items ) {
-		foreach ( is_array( $items ) ? $items : array() as $it ) {
-			if ( is_array( $it ) && $page === flx_gql_str( $it[2] ?? '' ) ) {
-				$parent = flx_gql_str( $p );
-				$item   = $it;
-				break 2;
-			}
-		}
-	}
-	if ( null === $item ) {
-		foreach ( is_array( $menu ) ? $menu : array() as $it ) {
-			if ( is_array( $it ) && $page === flx_gql_str( $it[2] ?? '' ) ) {
-				$item = $it;
-				break;
-			}
-		}
-	}
-	if ( null === $item ) {
+	global $_registered_pages, $_parent_pages;
+	$entry = flx_admin_screen_menu_entry( $page );
+	if ( null === $entry ) {
 		return null;
 	}
-	$url  = menu_page_url( $page, false );
+	$item = $entry['item'];
+	$slug = $entry['slug'];
+	$url  = menu_page_url( $slug, false );
 	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 	$file = basename( $path );
+	$hook = (string) get_plugin_page_hookname( $slug, $entry['parent'] );
+	// A menu editor may show the page under another parent than the one it was registered with.
+	$known  = is_array( $_registered_pages ) ? $_registered_pages : array();
+	$parent = is_array( $_parent_pages ) ? flx_gql_str( $_parent_pages[ $slug ] ?? '' ) : '';
+	if ( ! isset( $known[ $hook ] ) && '' !== $parent ) {
+		$own  = (string) get_plugin_page_hookname( $slug, $parent );
+		$hook = isset( $known[ $own ] ) ? $own : $hook;
+	}
 	return array(
 		'file'  => '' !== $file ? $file : 'admin.php',
 		'url'   => $url,
 		'cap'   => flx_gql_str( $item[1] ?? '', 'manage_options' ),
 		'title' => wp_strip_all_tags( flx_gql_str( $item[3] ?? ( $item[0] ?? '' ) ) ),
-		'hook'  => (string) get_plugin_page_hookname( $page, $parent ),
+		'hook'  => $hook,
+		'slug'  => $slug,
 	);
 }
 
@@ -358,16 +417,9 @@ function flx_admin_screen_menu_item( string $page ): ?array {
  * @param string $page Page slug.
  */
 function flx_admin_screen_menu_label( string $page ): string {
-	global $menu, $submenu;
-	$top = $page;
-	foreach ( is_array( $submenu ) ? $submenu : array() as $parent => $items ) {
-		foreach ( is_array( $items ) ? $items : array() as $it ) {
-			if ( is_array( $it ) && $page === flx_gql_str( $it[2] ?? '' ) ) {
-				$top = flx_gql_str( $parent );
-				break 2;
-			}
-		}
-	}
+	global $menu;
+	$entry = flx_admin_screen_menu_entry( $page );
+	$top   = $entry && '' !== $entry['parent'] ? $entry['parent'] : ( $entry['slug'] ?? $page );
 	foreach ( is_array( $menu ) ? $menu : array() as $it ) {
 		if ( is_array( $it ) && $top === flx_gql_str( $it[2] ?? '' ) ) {
 			// Count badges (<span class="awaiting-mod">3</span>) are not part of the name.
@@ -400,23 +452,25 @@ function flx_admin_screen_operation_ids(): array {
 
 /**
  * Variables as the client keys them (packages/graphql/src/store.ts stableVariables): object keys sorted,
- * empty = {}.
+ * empty = {}. An empty input object inside the variables ("filter": {}) is an object here too (new stdClass()):
+ * PHP writes an empty array as a list, and the client would not find the result.
  *
  * @param mixed $vars Variables.
  */
 function flx_admin_screen_stable_vars( $vars ): string {
-	if ( ! is_array( $vars ) || array() === $vars ) {
+	if ( array() === (array) $vars || is_scalar( $vars ) ) {
 		return '{}';
 	}
 	$sort = static function ( $v ) use ( &$sort ) {
-		if ( ! is_array( $v ) ) {
-			return $v;
-		}
-		if ( array_is_list( $v ) ) {
+		if ( is_array( $v ) && array_is_list( $v ) ) {
 			return array_map( $sort, $v );
 		}
+		if ( ! is_array( $v ) && ! is_object( $v ) ) {
+			return $v;
+		}
+		$v = (array) $v;
 		ksort( $v, SORT_STRING );
-		return array_map( $sort, $v );
+		return (object) array_map( $sort, $v );
 	};
 	$out = wp_json_encode( $sort( $vars ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 	return is_string( $out ) ? $out : '{}';
@@ -450,10 +504,47 @@ function flx_admin_screen_preload_items( array $s, array $query ): array {
 		);
 	}
 	// What this user's screen asked for first last time (learned in the browser, see flx_admin_screen_learn).
-	foreach ( flx_admin_screen_learned( flx_admin_screen_learn_key( $s, $query ) ) as $item ) {
+	$learned = flx_admin_screen_learned( flx_admin_screen_learn_key( $s, $query ) );
+	// The list is written for the first page of the screen: another tab asks for what it really used.
+	if ( $learned && flx_admin_screen_start( $s, $query ) !== $s['start'] ) {
+		$out = array();
+	}
+	foreach ( $learned as $item ) {
 		$out[ $item['key'] ] ??= $item;
 	}
 	return array_slice( array_values( $out ), 0, FLX_ADMIN_SCREEN_LEARN_MAX );
+}
+
+/**
+ * The other start pages (tabs) of a screen: the ones the menu links to and the ones this user has opened.
+ *
+ * @param string         $slug Page slug as the menu has it.
+ * @param FlxAdminScreen $s    Screen.
+ * @return list<string>
+ */
+function flx_admin_screen_starts( string $slug, array $s ): array {
+	global $submenu;
+	if ( '' === $s['start_param'] ) {
+		return array();
+	}
+	$out    = array();
+	$prefix = $slug . '&' . $s['start_param'] . '=';
+	foreach ( is_array( $submenu ) ? $submenu : array() as $items ) {
+		foreach ( is_array( $items ) ? $items : array() as $it ) {
+			$to = is_array( $it ) ? flx_gql_str( $it[2] ?? '' ) : '';
+			if ( str_starts_with( $to, $prefix ) ) {
+				$out[ sanitize_key( substr( $to, strlen( $prefix ) ) ) ] = true;
+			}
+		}
+	}
+	$all = get_user_meta( get_current_user_id(), FLX_ADMIN_SCREEN_LEARN_META, true );
+	foreach ( array_keys( is_array( $all ) ? $all : array() ) as $key ) {
+		if ( str_starts_with( (string) $key, $s['module'] . '|' ) ) {
+			$out[ substr( (string) $key, strlen( $s['module'] ) + 1 ) ] = true;
+		}
+	}
+	unset( $out[''], $out[ $s['start'] ] );
+	return array_map( 'strval', array_keys( $out ) );
 }
 
 /** Queries kept per screen and start page. */
@@ -497,7 +588,7 @@ function flx_admin_screen_item_from_key( string $key ): ?array {
 	}
 	$vars = flx_gql_arr( $vars );
 	return array(
-		'key'  => $id . ':' . flx_admin_screen_stable_vars( $vars ),
+		'key'  => $id . ':' . flx_admin_screen_stable_vars( json_decode( $raw ) ), // Decoded as objects: {} stays {}.
 		'id'   => $id,
 		'name' => $names[ $id ],
 		'vars' => array() !== $vars ? $vars : null,
@@ -566,6 +657,26 @@ add_action(
 );
 
 /**
+ * Mount options that are the same for every screen of the page.
+ *
+ * @return array<string,string>
+ */
+function flx_admin_screen_base_options(): array {
+	/** @var array<string,string>|null $base */
+	static $base = null;
+	$base ??= array(
+		'rest'     => rest_url(),
+		'graphql'  => flx_gql_http_endpoint(),
+		'nonce'    => flx_admin_screen_nonce(),
+		'locale'   => get_user_locale(),
+		'siteName' => get_bloginfo( 'name' ),
+		'adminUrl' => admin_url(),
+		'theme'    => 'admin',
+	);
+	return $base;
+}
+
+/**
  * Mount options of a screen (the bundle's FluxModules.mount options).
  *
  * @param string              $page  Page slug.
@@ -575,15 +686,8 @@ add_action(
  */
 function flx_admin_screen_options( string $page, array $s, array $extra = array() ): array {
 	$o = array_merge(
-		array(
-			'rest'     => rest_url(),
-			'graphql'  => flx_gql_http_endpoint(),
-			'nonce'    => flx_admin_screen_nonce(),
-			'locale'   => get_user_locale(),
-			'siteName' => get_bloginfo( 'name' ),
-			'adminUrl' => admin_url(),
-			'theme'    => $s['theme'],
-		),
+		flx_admin_screen_base_options(),
+		array( 'theme' => $s['theme'] ),
 		flx_gql_arr( flx_admin_screen_arg( $s['options'], $page ) ),
 		$extra
 	);
@@ -615,6 +719,17 @@ function flx_admin_screen_options( string $page, array $s, array $extra = array(
  */
 function flx_admin_screen_scripts( array $s, string $page ): array {
 	return flx_admin_screen_strings( flx_admin_screen_arg( $s['scripts'], $page ) );
+}
+
+/**
+ * Classic stylesheets of a screen's page (URLs with their version).
+ *
+ * @param FlxAdminScreen $s    Screen.
+ * @param string         $page Page slug.
+ * @return list<string>
+ */
+function flx_admin_screen_styles( array $s, string $page ): array {
+	return flx_admin_screen_strings( flx_admin_screen_arg( $s['styles'], $page ) );
 }
 
 /**
@@ -689,6 +804,11 @@ add_action(
 		if ( '' === $page ) {
 			return;
 		}
+		if ( flx_admin_screen_parts_request() ) {
+			// Only what this page adds to wp-admin: the navigator that asks already runs the rest.
+			flx_admin_screen_arg( flx_admin_screens()[ $page ]['enqueue'], $page );
+			return;
+		}
 		$s      = flx_admin_screen_assets( flx_admin_screens()[ $page ] );
 		$b      = flx_admin_screen_bundle( $s );
 		$handle = 'flx-screen-' . $b['id'];
@@ -753,6 +873,46 @@ add_action(
 	}
 );
 
+// The open screen's classic stylesheets, unless the page has enqueued them itself.
+add_action(
+	'admin_enqueue_scripts',
+	static function () {
+		$page = flx_admin_screen_current();
+		if ( '' === $page || flx_admin_screen_parts_request() ) {
+			return;
+		}
+		$file = static fn ( string $url ): string => explode( '?', $url, 2 )[0];
+		$have = array();
+		foreach ( wp_styles()->queue as $handle ) {
+			$style = wp_styles()->registered[ $handle ] ?? null;
+			if ( $style && is_string( $style->src ) ) {
+				$have[ $file( $style->src ) ] = true;
+			}
+		}
+		foreach ( flx_admin_screen_styles( flx_admin_screens()[ $page ], $page ) as $i => $href ) {
+			if ( ! isset( $have[ $file( $href ) ] ) ) {
+				wp_enqueue_style( 'flx-screen-style-' . $i, $href, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the URL carries its version.
+			}
+		}
+	},
+	100
+);
+
+/*
+ * React owns the text of a screen: WordPress's emoji script replaces characters with images behind its back. It is
+ * only for browsers without the newest emoji, and every admin page would run its detection.
+ */
+add_action(
+	'admin_init',
+	static function () {
+		if ( '' !== flx_admin_screen_current() ) {
+			remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+			remove_action( 'admin_print_styles', 'print_emoji_styles' );
+			remove_action( 'admin_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+		}
+	}
+);
+
 add_filter(
 	'admin_body_class',
 	static function ( $classes ) {
@@ -775,6 +935,9 @@ function flx_admin_screen_render(): bool {
 	$page = flx_admin_screen_current();
 	if ( '' === $page ) {
 		return false;
+	}
+	if ( flx_admin_screen_parts_request() ) {
+		return true;
 	}
 	$s     = flx_admin_screens()[ $page ];
 	$query = flx_admin_screen_query();
@@ -803,9 +966,7 @@ function flx_admin_screen_render(): bool {
 	// FluxModules on the page then belongs to another (FluxWP) bundle and must not take the screen.
 	$own = flx_admin_screen_is_plugin_bundle( $s ) ? 'return;' : '';
 	echo '<script>(function(w){var s=w.FluxModulesOptions||(w.FluxModulesOptions={});s.id=' . wp_json_encode( $id ) . ';s.opts=' . wp_json_encode( $opts ) . ';function go(){' . $own . 'if(s.done||!w.FluxModules)return;var el=document.getElementById(s.id);if(!el)return;s.done=true;try{w.FluxModules.mount(el,s.opts);}catch(e){el.textContent=String(e&&e.message||e);}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);go();})(window);</script>';
-	if ( ! $full ) {
-		flx_admin_screen_print_routes( $page, $id );
-	}
+	flx_admin_screen_print_routes( $page, $id );
 	return true;
 }
 
@@ -868,65 +1029,98 @@ function flx_admin_screen_print_preload( array $s, array $query ): void {
 }
 
 /**
- * The navigator's configuration: every registered screen this user can open, keyed by page slug.
+ * A list of queries as numbers in the page's table, where each query stands once.
+ *
+ * @param list<FlxAdminScreenPreload>                       $items Queries.
+ * @param array<string,array{n:int,name:string,key:string}> $table Table by store key; new queries are added.
+ * @return list<int>
+ */
+function flx_admin_screen_query_numbers( array $items, array &$table ): array {
+	$out = array();
+	foreach ( $items as $item ) {
+		$table[ $item['key'] ] ??= array(
+			'n'    => count( $table ),
+			'name' => $item['name'],
+			'key'  => $item['key'],
+		);
+		$out[] = $table[ $item['key'] ]['n'];
+	}
+	return $out;
+}
+
+/**
+ * The navigator's configuration: every registered screen this user can open, keyed by page slug. What many screens
+ * share is printed once: mount options (opts), bundles and queries (a route names them by id or number).
  *
  * @param string $current Current page slug.
  * @param string $el      Id of the current container.
  */
 function flx_admin_screen_print_routes( string $current, string $el ): void {
-	$routes = array();
-	$chunks = array();
+	$routes  = array();
+	$chunks  = array();
+	$bundles = array();
+	$queries = array();
+	$base    = flx_admin_screen_base_options();
 	foreach ( flx_admin_screens() as $page => $s ) {
 		$m = flx_admin_screen_menu_item( $page );
-		// Full-layout screens (Tasks…) share wp-admin's chrome with Flux Admin's app mode: they load as pages.
-		if ( 'full' === $s['layout'] || ! $m || ! current_user_can( $m['cap'] ) || ! flx_admin_screen_usable( $page ) ) {
+		if ( ! $m || ! current_user_can( $m['cap'] ) || ! flx_admin_screen_usable( $page ) ) {
 			continue;
 		}
-		$s     = flx_admin_screen_assets( $s );
-		$b     = flx_admin_screen_bundle( $s );
+		$s = flx_admin_screen_assets( $s );
+		$b = flx_admin_screen_bundle( $s );
 		if ( ! isset( $b['screens'] ) ) {
 			$chunks[ $b['id'] ][ $s['module'] ] ??= flx_admin_screen_public_chunks( $s );
 		}
-		$items = flx_admin_screen_preload_items( $s, array() );
-		$opts  = flx_admin_screen_options( $page, $s, $page === $current ? flx_admin_screen_extra() : array() );
-		$opts['learn'] = array(
-			'url'   => admin_url( 'admin-ajax.php' ),
-			'key'   => flx_admin_screen_learn_key( $s, array() ),
-			'known' => array_column( $items, 'key' ),
+		// The shared runtime is one bundle for every plugin; each plugin adds its own screens entry to it.
+		$bundle = $b['id'] . ( $b['screensId'] ?? '' );
+		$bundles[ $bundle ] ??= array_merge(
+			array(
+				'entry' => $b['entry'],
+				'css'   => $b['css'],
+				'id'    => $b['id'],
+			),
+			isset( $b['screens'] ) ? array(
+				'screens'    => $b['screens'],
+				'screensCss' => $b['screensCss'] ?? '',
+				'screensId'  => $b['screensId'] ?? '',
+			) : array()
 		);
+		$opts = flx_admin_screen_options( $page, $s, $page === $current ? flx_admin_screen_extra() : array() );
+		unset( $opts['module'], $opts['learn'] );
+		$tabs = array();
+		foreach ( flx_admin_screen_starts( $m['slug'], $s ) as $start ) {
+			$tabs[ $start ] = flx_admin_screen_query_numbers( flx_admin_screen_preload_items( $s, array( $s['start_param'] => $start ) ), $queries );
+		}
 		// Arguments of the menu address itself besides page (edit.php?post_type=…&page=…).
 		wp_parse_str( (string) wp_parse_url( $m['url'], PHP_URL_QUERY ), $args );
 		unset( $args['page'] );
-		$routes[ $page ] = array(
-			'file'       => $m['file'],
-			'args'       => (object) array_map( 'flx_gql_str', $args ),
-			'module'     => $s['module'],
-			'bundle'     => array_merge(
-				array(
-					'entry' => $b['entry'],
-					'css'   => $b['css'],
-					'id'    => $b['id'],
-				),
-				isset( $b['screens'] ) ? array(
-					'screens'    => $b['screens'],
-					'screensCss' => $b['screensCss'] ?? '',
-					'screensId'  => $b['screensId'] ?? '',
-				) : array()
-			),
-			'opts'       => $opts,
-			'start'      => $s['start'],
-			'startParam' => $s['start_param'],
+		$needs = flx_admin_screen_strings( flx_admin_screen_arg( $s['needs'], $page ) );
+		$route = array(
+			'file'         => $m['file'],
+			'args'         => array_map( 'flx_gql_str', $args ),
+			'slug'         => $m['slug'] !== $page ? $m['slug'] : '',
+			'module'       => $s['module'],
+			'bundle'       => $bundle,
+			'opts'         => array_filter( $opts, static fn ( $v, $k ) => ! array_key_exists( $k, $base ) || $base[ $k ] !== $v, ARRAY_FILTER_USE_BOTH ),
+			'start'        => $s['start'],
+			'startParam'   => $s['start_param'],
+			'layout'       => 'full' === $s['layout'] ? 'full' : '',
 			'themeStorage' => $s['theme_storage'],
-			'preload'    => $items,
-			'containerId' => sanitize_html_class( $s['container_id'] ),
-			'wrapClass'  => $s['wrap_class'],
+			'preload'      => flx_admin_screen_query_numbers( flx_admin_screen_preload_items( $s, array() ), $queries ),
+			'tabs'         => array_filter( $tabs ),
+			'containerId'  => sanitize_html_class( $s['container_id'] ),
+			'wrapClass'    => $s['wrap_class'],
 			'needsElement' => $s['needs_element'],
-			'needs'      => flx_admin_screen_strings( flx_admin_screen_arg( $s['needs'], $page ) ),
-			'scripts'    => flx_admin_screen_scripts( $s, $page ),
+			'needs'        => $needs,
+			// Globals the page itself can bring (screen-parts.php); a need added by the filter below is not one of them.
+			'parts'        => array_values( array_unique( array_merge( $needs, flx_admin_screen_strings( flx_admin_screen_arg( $s['wants'], $page ) ) ) ) ),
+			'late'         => $s['late'],
+			'scripts'      => flx_admin_screen_scripts( $s, $page ),
+			'styles'       => flx_admin_screen_styles( $s, $page ),
 			/* translators: Admin screen title. 1: Admin screen name, 2: Site title. */
-			'title'      => html_entity_decode( sprintf( __( '%1$s &lsaquo; %2$s &#8212; WordPress' ), $m['title'], get_bloginfo( 'name' ) ), ENT_QUOTES, 'UTF-8' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress's own admin title.
-			'hook'       => $m['hook'],
-			'bodyClass'  => $s['body_class'],
+			'title'        => html_entity_decode( sprintf( __( '%1$s &lsaquo; %2$s &#8212; WordPress' ), $m['title'], get_bloginfo( 'name' ) ), ENT_QUOTES, 'UTF-8' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- WordPress's own admin title.
+			'hook'         => $m['hook'],
+			'bodyClass'    => $s['body_class'],
 		);
 		/**
 		 * One route of the navigator. Packages that decorate a screen's page (Flux Admin's package head)
@@ -935,7 +1129,9 @@ function flx_admin_screen_print_routes( string $current, string $el ): void {
 		 * @param array<string,mixed> $route Route.
 		 * @param string              $page  Page slug.
 		 */
-		$routes[ $page ] = flx_gql_arr( apply_filters( 'flx_admin_screen_route', $routes[ $page ], $page ) );
+		$route = flx_gql_arr( apply_filters( 'flx_admin_screen_route', $route, $page ) );
+		// Nothing to say, nothing to print.
+		$routes[ $page ] = array_filter( $route, static fn ( $v ) => '' !== $v && array() !== $v && false !== $v && null !== $v );
 	}
 	/**
 	 * In-place navigation between Flux screens (false: every link loads the page).
@@ -948,9 +1144,19 @@ function flx_admin_screen_print_routes( string $current, string $el ): void {
 		'current' => $current,
 		'el'      => $el,
 		'admin'   => admin_url(),
-		'graphql' => flx_gql_http_endpoint(),
-		'nonce'   => flx_admin_screen_nonce(),
+		'graphql' => $base['graphql'],
+		'nonce'   => $base['nonce'],
 		'user'    => get_current_user_id(),
+		'learn'   => admin_url( 'admin-ajax.php' ),
+		'opts'    => $base,
+		'bundles' => (object) $bundles,
+		'queries' => array_map(
+			static fn ( array $q ): array => array(
+				'name' => $q['name'],
+				'key'  => $q['key'],
+			),
+			array_values( $queries )
+		),
 		'routes'  => (object) $routes,
 		'chunks'  => (object) $chunks,
 		'i18n'    => array(

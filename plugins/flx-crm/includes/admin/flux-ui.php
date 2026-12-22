@@ -83,7 +83,10 @@ function flxcrm_register_screens() {
 				'enabled'      => '__return_true',
 				'options'      => 'flxcrm_screen_options',
 				'start'        => $start,
+				// Event image and message file: Events brings the media library, the other pages when Events opens in them.
 				'needs'        => 'events' === $start ? array( 'wp.media' ) : array(),
+				'late'         => true,
+				'wants'        => array( 'wp.media' ),
 				'container_id' => 'flxcrm-app',
 				'preload'      => static function ( $query ) use ( $start ) {
 					return $query ? flxcrm_screen_preload( $query ) : flxcrm_preload_for( $start );
@@ -95,9 +98,15 @@ function flxcrm_register_screens() {
 }
 add_action( 'admin_menu', 'flxcrm_register_screens', 20 );
 
-/** Event image and message file: the Events tab is on every CRM page. */
-function flxcrm_screen_enqueue() {
-	wp_enqueue_media();
+/**
+ * The media library is large and only Events uses it: its own page loads it, the shell brings it to the others.
+ *
+ * @param string $page Page slug.
+ */
+function flxcrm_screen_enqueue( $page = '' ) {
+	if ( 'flx-crm-events' === $page || ! function_exists( 'flx_admin_screen_parts_request' ) || flx_admin_screen_parts_request() ) {
+		wp_enqueue_media();
+	}
 }
 
 /**

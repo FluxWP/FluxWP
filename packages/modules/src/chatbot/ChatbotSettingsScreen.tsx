@@ -13,7 +13,7 @@ import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatbotSettingsSave, FlxChatbotSettingsScreen } from '@fluxwp/graphql/operations';
 import type { FlxChatbotSettingsFieldsFragment, FlxChatbotSettingsScreenQuery, FlxSettingsChatbotInput } from '@fluxwp/graphql/types';
-import { Loading, Screen, Tabs } from '@fluxwp/ui';
+import { Loading, Screen, Tabs, useWpGlobal } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator } from './i18n';
 import { Area, Card, Check, Choices, IconPick, Kpi, Range, Select, Switch, Text, type Tr } from './fields';
@@ -43,7 +43,6 @@ interface Widget {
 interface WpWindow {
   flxcbConfig?: unknown;
   FluxChatbot?: Widget;
-  wp?: { media?: (o: Record<string, unknown>) => MediaFrame };
 }
 interface MediaFrame {
   on: (ev: string, cb: () => void) => void;
@@ -366,11 +365,12 @@ function ColorField({ label, help, value, fallback, clearLabel, placeholder, onC
 
 function Look({ t, d, set, avatarUrl, setAvatarUrl, mode }: PaneProps & { avatarUrl: string | null; setAvatarUrl: (u: string | null) => void; mode: 'app' | 'wp' }) {
   const frame = useRef<MediaFrame | null>(null);
-  const media = typeof window !== 'undefined' ? (window as unknown as WpWindow).wp?.media : undefined;
-  const pick = () => {
-    if (!media) return;
+  const media = useWpGlobal<(o: Record<string, unknown>) => MediaFrame>('wp.media');
+  const pick = async () => {
+    const open = await media.load();
+    if (!open) return;
     if (!frame.current) {
-      const f = media({ title: t('Choose avatar'), button: { text: t('Use this image') }, library: { type: 'image' }, multiple: false });
+      const f = open({ title: t('Choose avatar'), button: { text: t('Use this image') }, library: { type: 'image' }, multiple: false });
       f.on('select', () => {
         const att = f.state().get('selection').first().toJSON();
         const size = att.sizes?.thumbnail ?? att.sizes?.medium;
@@ -408,8 +408,8 @@ function Look({ t, d, set, avatarUrl, setAvatarUrl, mode }: PaneProps & { avatar
             <span>{t('Avatar image')}</span>
             <div className="flxcb-media">
               <span className="flxcb-media__img">{avatarUrl && hasAvatar ? <img src={avatarUrl} alt="" /> : <ImageIcon size={18} />}</span>
-              {media && (
-                <button type="button" className="button" onClick={pick}>
+              {media.can && (
+                <button type="button" className="button" onClick={() => void pick()}>
                   {t('Choose')}
                 </button>
               )}
@@ -426,7 +426,7 @@ function Look({ t, d, set, avatarUrl, setAvatarUrl, mode }: PaneProps & { avatar
                 </button>
               )}
             </div>
-            <small>{mode === 'wp' || media ? t('A square image works best. Without one, the icon below is used.') : t('Pick the avatar image in the WordPress admin; here you can only remove it.')}</small>
+            <small>{mode === 'wp' || media.can ? t('A square image works best. Without one, the icon below is used.') : t('Pick the avatar image in the WordPress admin; here you can only remove it.')}</small>
           </div>
         </div>
         <div className="flxcb-field">

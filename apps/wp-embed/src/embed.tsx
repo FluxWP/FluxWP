@@ -58,6 +58,8 @@ export interface MountOptions {
   startPage?: string;
   /** Eski: klasik sayfası henüz kalkmamış paketlerin geçiş bağlantısı. Klasik ekranı kalkan paket vermez. */
   classicUrl?: string;
+  /** Small values the plugin's page hands to its screen (ModuleHost.data). */
+  data?: Record<string, unknown>;
   /**
    * wp-admin screen shell (Flux GraphQL): the queries the server preloaded for this screen. The screen's
    * first queries are recorded; when they differ, they are sent to `url` so the next load preloads them.
@@ -236,25 +238,28 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
     const stop = flxStoreRecord(screen);
     let sent = false;
     // Sent after LEARN_MS, or earlier when the user leaves the screen (another page, the navigator).
-    const flush = () => {
+    const send = (whole: boolean) => {
       if (sent) return;
       sent = true;
       window.clearTimeout(timer);
-      window.removeEventListener('pagehide', flush);
-      const keys = stop().slice(0, 10);
-      const known = new Set(l.known);
-      if (!keys.length || (keys.length === known.size && keys.every((k) => known.has(k)))) return;
+      window.removeEventListener('pagehide', leave);
+      const keys = stop();
+      // Nothing new: the server's list already covers this visit.
+      if (!keys.some((k) => !l.known.includes(k))) return;
+      // A visit that ended early may not have asked for everything yet: it only adds to the list.
+      const list = whole ? keys : [...new Set([...l.known, ...keys])];
       const body = new FormData();
       body.append('action', 'flx_screen_learn');
       body.append('_wpnonce', screensNav()?.nonce || nonce);
       body.append('key', l.key);
-      for (const k of keys) body.append('keys[]', k);
+      for (const k of list.slice(0, 10)) body.append('keys[]', k);
       if (navigator.sendBeacon?.(l.url, body)) return;
       void fetch(l.url, { method: 'POST', body, credentials: 'same-origin', keepalive: true }).catch(() => undefined);
     };
-    const timer = window.setTimeout(flush, LEARN_MS);
-    window.addEventListener('pagehide', flush);
-    return flush;
+    const leave = () => send(false);
+    const timer = window.setTimeout(() => send(true), LEARN_MS);
+    window.addEventListener('pagehide', leave);
+    return leave;
   }
 
   function mount(el: HTMLElement, o: MountOptions): () => void {
@@ -308,6 +313,7 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
       aiEmbed: o.aiEmbed,
       startPage: o.startPage || undefined,
       classicUrl: o.classicUrl,
+      data: o.data,
     };
     const colors = { ...brand.colors, ...o.colors };
     el.classList.add('flux-root');

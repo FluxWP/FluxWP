@@ -4,7 +4,8 @@
  * A click on a link to another registered Flux screen does not reload wp-admin: the screen's package
  * bundle is imported (once per page), its first queries are fetched in one batch (already on hover), the
  * screen is mounted out of sight and swapped in when it has painted. The address, title, body classes and
- * menu highlight follow; back / forward work. Everything else loads as a normal page.
+ * menu highlight follow; back / forward work. What only the target's own page loads (media library, block
+ * editor…) is taken from that page (includes/screen-parts.php). Everything else loads as a normal page.
  *
  * Results go to the page-wide store (globalThis.__flxGqlStore, packages/graphql/src/store.ts), shared with
  * every bundle on the page. Key: "<persisted id>:<variables JSON, keys sorted>".
@@ -17,6 +18,14 @@
 	}
 	var routes = cfg.routes;
 	var adminPath = new URL(cfg.admin, location.href).pathname;
+	var scriptNonce = (d.currentScript && d.currentScript.nonce) || ''; // Sites with a Content-Security-Policy.
+	function noop() {}
+	function has(o, k) {
+		return Object.prototype.hasOwnProperty.call(o, k);
+	}
+	Object.keys(routes).forEach(function (page) {
+		routes[page].bundle = cfg.bundles[routes[page].bundle];
+	});
 
 	/* ---------- page-wide store (same contract as store.ts) ---------- */
 	function store() {
@@ -41,6 +50,49 @@
 	store();
 
 	/* ---------- routes ---------- */
+	/** The route of a page slug, also when the menu writes it with capitals (Emsfb_create). */
+	function routeKey(slug) {
+		if (!slug || has(routes, slug)) {
+			return slug || '';
+		}
+		slug = slug.toLowerCase();
+		return has(routes, slug) ? slug : '';
+	}
+	function adminFile(u) {
+		return u.origin === location.origin && u.pathname.indexOf(adminPath) === 0 ? u.pathname.slice(adminPath.length) || 'index.php' : '';
+	}
+	/** Arguments of an address besides the page and its start page, as text. */
+	function otherArgs(u, r) {
+		var out = [];
+		u.searchParams.forEach(function (v, k) {
+			if (k !== 'page' && k !== r.startParam) {
+				out.push(k + '=' + v);
+			}
+		});
+		return out.sort().join('&');
+	}
+	/** A menu editor can show a page under another parent than its own: the address the menu uses opens the same page. */
+	var menuLinks = null;
+	function inMenu(file, page, args) {
+		if (!menuLinks) {
+			menuLinks = new Set();
+			d.querySelectorAll('#adminmenu a[href*="page="]').forEach(function (a) {
+				var u;
+				try {
+					u = new URL(a.href);
+				} catch (e) {
+					return;
+				}
+				var key = routeKey(u.searchParams.get('page'));
+				var rest = key ? otherArgs(u, routes[key]) : '';
+				if (key && adminFile(u) && /^(post_type=[\w-]+)?$/.test(rest)) {
+					menuLinks.add(adminFile(u) + '|' + key + '|' + rest);
+				}
+			});
+		}
+		return menuLinks.has(file + '|' + page + '|' + args);
+	}
+
 	function match(href) {
 		var u;
 		try {
@@ -48,44 +100,57 @@
 		} catch (e) {
 			return null;
 		}
-		if (u.origin !== location.origin || u.pathname.indexOf(adminPath) !== 0) {
+		var file = adminFile(u);
+		var page = file && routeKey(u.searchParams.get('page'));
+		var r = page ? routes[page] : null;
+		// pageLoad: the page changes wp-admin's own chrome in a way only the server can (Flux Admin without its app rail).
+		if (!r || r.pageLoad) {
 			return null;
 		}
-		var file = u.pathname.slice(adminPath.length) || 'index.php';
-		var page = u.searchParams.get('page');
-		var r = page && Object.prototype.hasOwnProperty.call(routes, page) ? routes[page] : null;
-		// pageLoad: the page changes wp-admin's own chrome (Flux Admin's app rail on Chats / Tasks), so it loads as a page.
-		if (!r || r.file !== file || r.pageLoad) {
+		// Links with other arguments (actions, nonces, record ids) are pages of their own. Arguments of the menu address
+		// itself (edit.php?post_type=…) must be there. WordPress also opens every registered page under admin.php.
+		var args = otherArgs(u, r);
+		var own = Object.keys(r.args || {}).map(function (k) { return k + '=' + r.args[k]; }).sort().join('&');
+		if (!(file === r.file && args === own) && !(file === 'admin.php' && !args) && !inMenu(file, page, args)) {
 			return null;
 		}
-		// Links with other arguments (actions, nonces, record ids) are pages of their own. Arguments of the
-		// menu address itself (edit.php?post_type=…) must be there, with the same value.
-		var own = r.args || {};
-		var plain = true;
-		u.searchParams.forEach(function (v, k) {
-			if (k !== 'page' && k !== r.startParam && own[k] !== v) {
-				plain = false;
-			}
-		});
-		Object.keys(own).forEach(function (k) {
-			if (u.searchParams.get(k) !== own[k]) {
-				plain = false;
-			}
-		});
-		if (!plain) {
-			return null;
+		if (r.slug && u.searchParams.get('page') !== r.slug) {
+			u.searchParams.set('page', r.slug);
 		}
 		return { page: page, route: r, url: u, start: (r.startParam && u.searchParams.get(r.startParam)) || r.start || '' };
 	}
 
-	function needsMet(r) {
+	/** A page's own address. */
+	function address(page, start) {
+		var r = routes[page];
+		var u = new URL(adminPath + r.file, location.href);
+		Object.keys(r.args || {}).forEach(function (k) {
+			u.searchParams.set(k, r.args[k]);
+		});
+		u.searchParams.set('page', r.slug || page);
+		if (r.startParam && start) {
+			u.searchParams.set(r.startParam, start);
+		}
+		return u;
+	}
+
+	/** A global, or a dotted path such as "wp.media". */
+	function present(name) {
+		return !!name.split('.').reduce(function (o, k) { return o ? o[k] : undefined; }, w);
+	}
+	function missing(r) {
+		return (r.needs || []).filter(function (n) { return !present(n); });
+	}
+	/** The screen can open in this document, at once or after its page brought what is missing. */
+	function canOpen(r) {
 		if (r.needsElement && !d.getElementById(r.needsElement)) {
 			return false;
 		}
-		// A global, or a dotted path such as "wp.media".
-		return (r.needs || []).every(function (n) {
-			return !!n.split('.').reduce(function (o, k) { return o ? o[k] : undefined; }, w);
-		});
+		return missing(r).every(function (n) { return (r.parts || []).indexOf(n) >= 0; });
+	}
+	/** It has to wait for that (a 'late' screen shows first). */
+	function waits(r) {
+		return !r.late && missing(r).length > 0;
 	}
 
 	/* ---------- bundles ---------- */
@@ -95,7 +160,7 @@
 	// actual entry in use, even when that entry has already mounted another module.
 	var entries = new Map();
 	var hints = new Set();
-	function hint(rel, href) {
+	function hint(rel, href, as) {
 		if (hints.has(href)) {
 			return;
 		}
@@ -103,7 +168,7 @@
 		var link = d.createElement('link');
 		link.rel = rel;
 		if (rel === 'preload') {
-			link.as = 'style';
+			link.as = as || 'style';
 		}
 		link.href = href;
 		d.head.appendChild(link);
@@ -196,6 +261,68 @@
 			var id = link.dataset.flxBundle;
 			link.disabled = id !== r.bundle.id && id !== r.bundle.screensId;
 		});
+		var own = (r.styles || []).map(fileOf);
+		pageSheets.forEach(function (el, file) {
+			sheetOn(el, own.indexOf(file) >= 0);
+		});
+		partSheets.forEach(function (p) {
+			sheetOn(p.el, (r.parts || []).some(function (n) { return p.needs.indexOf(n) >= 0; }));
+		});
+	}
+
+	/* A page's own classic stylesheets ('styles') and the ones its parts bring: on only while a screen uses them. */
+	var pageSheets = new Map();
+	var partSheets = [];
+	function fileOf(href) {
+		return new URL(href, location.href).href.split('?')[0];
+	}
+	function sheetOn(el, on) {
+		if (el.dataset.flxMedia === undefined) {
+			el.dataset.flxMedia = el.getAttribute('media') || 'all';
+		}
+		el.media = on ? el.dataset.flxMedia : 'not all';
+	}
+	/** Adds a stylesheet that is still off; resolves when it has loaded. */
+	function addSheet(el) {
+		var own = d.getElementById('flx-screens-css');
+		sheetOn(el, false);
+		return new Promise(function (resolve) {
+			if (el.tagName === 'LINK') {
+				el.onload = el.onerror = function () { resolve(el); };
+			} else {
+				resolve(el);
+			}
+			if (own) {
+				own.parentNode.insertBefore(el, own);
+			} else {
+				d.head.appendChild(el);
+			}
+		});
+	}
+	function pageStyles(r) {
+		return Promise.all((r.styles || []).map(function (href) {
+			var file = fileOf(href);
+			if (pageSheets.has(file)) {
+				return pageSheets.get(file);
+			}
+			var l = d.createElement('link');
+			l.rel = 'stylesheet';
+			l.href = href;
+			pageSheets.set(file, l);
+			return addSheet(l);
+		}));
+	}
+	/** The page that is open loaded its own ones itself. */
+	function findPageStyles() {
+		var files = {};
+		Object.keys(routes).forEach(function (page) {
+			(routes[page].styles || []).forEach(function (href) { files[fileOf(href)] = true; });
+		});
+		d.querySelectorAll('link[rel="stylesheet"][href]').forEach(function (l) {
+			if (files[fileOf(l.href)]) {
+				pageSheets.set(fileOf(l.href), l);
+			}
+		});
 	}
 
 	var scripts = {};
@@ -220,6 +347,137 @@
 			}
 			return scripts[base];
 		}));
+	}
+
+	/* ---------- page parts (includes/screen-parts.php) ---------- */
+	var parts = {};
+	var partsQueue = Promise.resolve();
+	var haveScripts = null;
+	var haveStyles = null;
+
+	/** The handle a tag of the parts page belongs to ("<handle>-js", "<handle>-js-extra"…). */
+	function handleOf(el, list, ends) {
+		for (var i = 0; i < ends.length; i++) {
+			if (el.id && el.id.slice(-ends[i].length) === ends[i]) {
+				var handle = el.id.slice(0, -ends[i].length);
+				if (list.has(handle)) {
+					return handle;
+				}
+			}
+		}
+		return '';
+	}
+
+	function runScript(from) {
+		var s = d.createElement('script');
+		[].forEach.call(from.attributes, function (a) {
+			if (a.name !== 'async' && a.name !== 'defer' && a.name !== 'nonce') {
+				s.setAttribute(a.name, a.value);
+			}
+		});
+		if (scriptNonce) {
+			s.nonce = scriptNonce;
+		}
+		if (!from.hasAttribute('src')) {
+			s.textContent = from.textContent;
+			d.body.appendChild(s);
+			return Promise.resolve(true);
+		}
+		return new Promise(function (resolve) {
+			s.onload = function () { resolve(true); };
+			s.onerror = function () { resolve(false); };
+			d.body.appendChild(s);
+		});
+	}
+
+	function addParts(html, r) {
+		var doc = new DOMParser().parseFromString(html, 'text/html');
+		var info = doc.getElementById('flx-screen-parts');
+		info = info && JSON.parse(info.textContent);
+		// Signed out or switched account in another tab: this is not the user's page.
+		if (!info || String(info.user) !== String(cfg.user)) {
+			throw new Error('flx-screens: no page parts');
+		}
+		haveScripts = haveScripts || new Set((cfg.done || {}).s);
+		haveStyles = haveStyles || new Set((cfg.done || {}).c);
+		var newScripts = new Set(info.s.filter(function (h) { return !haveScripts.has(h); }));
+		var newStyles = new Set(info.c.filter(function (h) { return !haveStyles.has(h); }));
+		var editor = doc.getElementById('flx-parts-editor');
+		if (editor && w.wp && w.wp.editor && w.wp.editor.getDefaultSettings) {
+			editor = null;
+		}
+
+		var sheets = [];
+		doc.querySelectorAll('link[rel="stylesheet"], style').forEach(function (el) {
+			if (handleOf(el, newStyles, ['-inline-css', '-css'])) {
+				var copy = d.importNode(el, true);
+				partSheets.push({ el: copy, needs: r.parts || [] });
+				sheets.push(addSheet(copy));
+			}
+		});
+		doc.querySelectorAll('script[type="text/html"][id], script[type="text/template"][id]').forEach(function (el) {
+			if (!d.getElementById(el.id)) {
+				d.body.appendChild(d.importNode(el, true));
+			}
+		});
+		var list = [];
+		doc.querySelectorAll('script').forEach(function (el) {
+			var type = (el.getAttribute('type') || '').toLowerCase();
+			if (type && type !== 'text/javascript' && type !== 'application/javascript') {
+				return;
+			}
+			var handle = handleOf(el, newScripts, ['-js-translations', '-js-extra', '-js-before', '-js-after', '-js']);
+			// Scripts without a handle are the page's own (menu, theme…), except in the editor's block.
+			if (handle || (editor && editor.contains(el) && !el.id)) {
+				list.push({ el: el, handle: handle });
+				if (el.hasAttribute('src') && !el.hasAttribute('crossorigin')) {
+					hint('preload', el.getAttribute('src'), 'script');
+				}
+			}
+		});
+		return list.reduce(function (before, item) {
+			return before.then(function () {
+				return runScript(item.el);
+			}).then(function (ok) {
+				if (!ok) {
+					newScripts.delete(item.handle);
+				}
+			});
+		}, Promise.all(sheets)).then(function () {
+			newScripts.forEach(function (h) { haveScripts.add(h); });
+			newStyles.forEach(function (h) { haveStyles.add(h); });
+			[].slice.call(editor ? editor.children : []).forEach(function (el) {
+				if (el.tagName !== 'SCRIPT' && !(el.id && d.getElementById(el.id))) {
+					d.body.appendChild(d.importNode(el, true));
+				}
+			});
+			if (current) {
+				onlyCss(current.route);
+			}
+			w.dispatchEvent(new Event('flx-screens:parts'));
+		});
+	}
+
+	/** Brings what only this page loads into the document, once. */
+	function loadParts(page) {
+		if (!parts[page]) {
+			var got = w.fetch(address(page).href, {
+				credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { 'X-Flux-Screen-Parts': '1' }
+			}).then(function (res) {
+				if (!res.ok) {
+					throw new Error('flx-screens: page parts ' + res.status);
+				}
+				return res.text();
+			});
+			// One page at a time: two pages can bring the same script.
+			parts[page] = Promise.all([got, partsQueue]).then(function (res) {
+				return addParts(res[0], routes[page]);
+			});
+			partsQueue = parts[page].catch(function () {
+				delete parts[page];
+			});
+		}
+		return parts[page];
 	}
 
 	// The screen bundles and navigator may all get the same stale nonce at once.
@@ -271,17 +529,30 @@
 	}
 
 	/* ---------- data ---------- */
+	/** Store keys of the queries this screen starts with; every tab has its own. */
+	function firstKeys(m) {
+		var list = m.start === (m.route.start || '') ? m.route.preload : (m.route.tabs || {})[m.start];
+		return (list || []).map(function (n) { return cfg.queries[n].key; });
+	}
+	function haveData(m) {
+		return firstKeys(m).every(function (k) { return store().has(k); });
+	}
+
 	// A cached screen can paint immediately. React Query owns refresh on mount, including
 	// invalidation after a mutation. Never block a return visit on a second navigator fetch.
-	var inflight = {};
-	function prefetchData(r) {
+	// Requests under way are shared with the screens (packages/graphql/src/store.ts), both ways.
+	var inflight = w.__flxGqlInflight || (w.__flxGqlInflight = {});
+	function prefetchData(m) {
 		var waiting = [];
-		var items = (r.preload || []).filter(function (p) {
-			if (inflight[p.key]) {
-				waiting.push(inflight[p.key]);
-				return false;
+		var items = [];
+		firstKeys(m).forEach(function (key) {
+			if (inflight[key]) {
+				waiting.push(inflight[key].catch(noop));
+			} else if (!store().has(key)) {
+				var at = key.indexOf(':');
+				var vars = JSON.parse(key.slice(at + 1));
+				items.push({ key: key, id: key.slice(0, at), name: queryNames[key], vars: Object.keys(vars).length ? vars : null });
 			}
-			return !store().has(p.key);
 		});
 		if (!items.length) {
 			return Promise.all(waiting);
@@ -318,10 +589,12 @@
 					}
 				});
 			})
-			.catch(function () { /* the screen asks again itself */ })
+			.catch(noop) // The screen asks again itself.
 			.then(function () {
 				items.forEach(function (i) {
-					delete inflight[i.key];
+					if (inflight[i.key] === p) {
+						delete inflight[i.key];
+					}
 				});
 			});
 		items.forEach(function (i) {
@@ -329,23 +602,33 @@
 		});
 		return Promise.all(waiting.concat([p]));
 	}
+	var queryNames = {};
+	(cfg.queries || []).forEach(function (q) { queryNames[q.key] = q.name; });
 
-	function prefetch(m) {
-		if (!cfg.on || !current || current.route.pageLoad || !needsMet(m.route) ||
+	/** Gets a screen ready before the click. `sure`: the pointer rests on the link, larger downloads are worth it. */
+	function prefetch(m, sure) {
+		if (!cfg.on || !current || current.route.pageLoad || !canOpen(m.route) ||
 			(w.navigator.connection && w.navigator.connection.saveData)) {
 			return;
 		}
 		// Start the data request before the package claims the browser's connections.
-		prefetchData(m.route);
+		prefetchData(m);
+		if (m.page === current.page) {
+			return;
+		}
 		runtime(m.route).then(function (rt) {
 			return typeof rt.preload === 'function' ? rt.preload(m.route.module) : null;
-		}).catch(function () {});
-		loadScripts(m.route).catch(function () {});
+		}).catch(noop);
+		loadScripts(m.route).catch(noop);
+		pageStyles(m.route);
 		if (!cssLink(m.route)) {
 			hint('preload', m.route.bundle.css);
 		}
 		if (m.route.bundle.screensCss) {
 			hint('preload', m.route.bundle.screensCss);
+		}
+		if (sure && waits(m.route)) {
+			loadParts(m.page).catch(noop);
 		}
 	}
 
@@ -467,6 +750,11 @@
 	}
 
 	/* ---------- navigation ---------- */
+	/** How long the old screen stays while the new one's first data is on its way… */
+	var DATA_MS = 320;
+	/** …and, once mounted, while it still shows a spinner: with its first data here, or without. */
+	var PAINT_MS = 500;
+	var PLACEHOLDER_MS = 150;
 	var current = null;
 	var seq = 0;
 	var position = 0;
@@ -476,20 +764,20 @@
 		var entry = w.navigation && w.navigation.currentEntry;
 		return entry ? entry.index : (w.history.state || {}).flxPos;
 	}
+	/** Scroll position of the history entries left in place, for Back and Forward. */
+	var scrolls = {};
 
 	function mountOptions(m) {
-		var o = {};
-		var src = m.route.opts || {};
-		Object.keys(src).forEach(function (k) {
-			o[k] = src[k];
-		});
+		var o = Object.assign({}, cfg.opts, m.route.opts);
+		o.module = m.route.module;
 		o.nonce = api.nonce;
 		o.startPage = m.start;
-		// Another start page (tab) than the route's default: its first queries are learned under its own key.
-		if (o.learn && m.start !== m.route.start) {
-			o.learn = { url: o.learn.url, key: m.route.module + '|' + m.start, known: [] };
-		}
+		o.learn = { url: cfg.learn, key: m.route.module + '|' + m.start, known: firstKeys(m) };
 		return o;
+	}
+
+	function delay(ms) {
+		return new Promise(function (resolve) { setTimeout(resolve, ms); });
 	}
 
 	/** Resolves when the screen has painted something that is not a spinner, or after `max` ms. */
@@ -527,23 +815,24 @@
 		el.dataset.theme = t;
 	}
 
-	function pushScreen(m) {
-		w.history.pushState({ flxScreen: 1, flxPos: position + 1 }, '', m.url.href);
-		position = historyIndex();
+	function isFull(r) {
+		return r.layout === 'full';
 	}
 
-	function commitScreen(m, el, rt, focus) {
+	function pushScreen(m) {
+		scrolls[position] = w.scrollY;
+		w.history.pushState({ flxScreen: 1, flxPos: position + 1 }, '', m.url.href);
+		position = historyIndex();
+		delete scrolls[position]; // Entries ahead are gone.
+	}
+
+	/** Makes `el` the screen of this page. `top`: where to scroll; undefined leaves the page where it is. */
+	function commitScreen(m, el, rt, top) {
 		swapClass(d.body, current.route.hook, m.route.hook);
 		swapClass(d.body, current.route.bodyClass, m.route.bodyClass);
+		d.documentElement.classList.toggle('flx-screen-full', isFull(m.route));
 		d.title = m.route.title;
 		markMenu(m);
-		if (focus) {
-			w.scrollTo(0, 0);
-			try {
-				el.focus({ preventScroll: true });
-			} catch (e) { /* old browsers */ }
-		}
-		announce(m.route.title);
 		current = { page: m.page, start: m.start, route: m.route, el: el, rt: rt };
 		if (loading) {
 			progress(false);
@@ -551,6 +840,25 @@
 		try {
 			d.dispatchEvent(new CustomEvent('flx-screens:navigate', { detail: { page: m.page, route: m.route, el: el } }));
 		} catch (e) { /* old browsers */ }
+		if (el.classList.contains('is-incoming')) {
+			// The admin chrome has its new size now: take it before showing, so that nothing slides in.
+			void el.offsetWidth;
+			el.classList.remove('is-incoming');
+		}
+		if (top !== undefined) {
+			w.scrollTo(0, top);
+			try {
+				el.focus({ preventScroll: true });
+			} catch (e) { /* old browsers */ }
+		}
+		announce(m.route.title);
+		if (m.route.late && missing(m.route).length) {
+			(w.requestIdleCallback || setTimeout)(function () {
+				if (current.page === m.page && missing(m.route).length) {
+					loadParts(m.page).catch(noop);
+				}
+			}, w.requestIdleCallback ? { timeout: 1500 } : 300);
+		}
 	}
 
 	// A module opts in per mounted root. Its resolver identifies the child view;
@@ -580,7 +888,7 @@
 		}
 		sectionRouters.get(current.el).show(m.url.hash, m.start, push && !focus);
 		if (focus || m.page !== current.page || m.start !== current.start) {
-			commitScreen(m, current.el, current.rt, focus);
+			commitScreen(m, current.el, current.rt, focus ? 0 : undefined);
 		}
 	}
 
@@ -590,14 +898,14 @@
 			return;
 		}
 		var url = new URL(location.href);
-		if (url.searchParams.get('page') !== current.page) {
+		if (routeKey(url.searchParams.get('page')) !== current.page) {
 			return;
 		}
 		// Only the initial PHP-rendered entry may contain legacy record arguments.
 		var href = router.resolve(url, true);
 		var m = href && match(href);
 		if (m && m.route.module === current.route.module && m.url.href !== location.href) {
-			if (needsMet(m.route)) {
+			if (canOpen(m.route) && !waits(m.route)) {
 				showSection(m, false, false);
 			} else {
 				location.replace(m.url.href);
@@ -605,20 +913,42 @@
 		}
 	}
 
-	function navigate(m, push) {
+	/** Where the next screen goes: inline ones share the .wrap of the page, full ones stand beside it. */
+	function place(route, from) {
+		var wrap = isFull(from.route) ? d.querySelector('#wpbody-content > .flx-screen-wrap') : from.el.parentNode;
+		if (!wrap && !isFull(route)) {
+			wrap = d.createElement('div');
+			wrap.className = 'wrap flx-screen-wrap';
+			from.el.parentNode.insertBefore(wrap, from.el);
+		}
+		return { wrap: wrap, host: isFull(route) ? (wrap || from.el).parentNode : wrap };
+	}
+
+	function navigate(m, push, top) {
 		var token = ++seq;
 		var from = current;
+		var started = Date.now();
 		progress(true);
 		if (push) {
 			// Screens read their own arguments from the address when they mount.
 			pushScreen(m);
 		}
-		var data = prefetchData(m.route);
+		markMenu(m); // The click is answered at once; the screen follows.
+		var data = prefetchData(m);
 		var code = runtime(m.route).then(function (rt) {
 			// The screen's code before it mounts: it paints once, with content.
 			return typeof rt.preload === 'function' ? rt.preload(m.route.module).then(function () { return rt; }) : rt;
 		});
-		return Promise.all([code, ensureCss(m.route), data, from.rt, loadScripts(m.route), screensCss(m.route)]).then(function (res) {
+		return Promise.all([
+			code, from.rt, ensureCss(m.route), screensCss(m.route), pageStyles(m.route), loadScripts(m.route),
+			waits(m.route) ? loadParts(m.page) : null
+		]).then(function (res) {
+			if (waits(m.route)) {
+				throw new Error('flx-screens: ' + missing(m.route).join());
+			}
+			// Slow data: show the new screen with its own placeholders rather than the old one for seconds.
+			return Promise.race([data, delay(Math.max(0, started + DATA_MS - Date.now()))]).then(function () { return res; });
+		}).then(function (res) {
 			if (token !== seq) {
 				return;
 			}
@@ -627,42 +957,43 @@
 			var id = m.route.containerId || 'flx-screen-' + m.page.replace(/[^\w-]/g, '');
 			el.id = d.getElementById(id) ? 'flx-incoming-' + token : id;
 			el.className = 'flx-screen is-incoming';
-			el.dataset.layout = 'inline';
+			el.dataset.layout = isFull(m.route) ? 'full' : 'inline';
 			el.tabIndex = -1;
 			theme(m, el);
-			var wrap = from.el.parentNode;
-			wrap.appendChild(el);
+			var spot = place(m.route, from);
+			spot.host.appendChild(el);
 			rt.mount(el, mountOptions(m));
-			return settled(el, 1500, token).then(function () {
+			return settled(el, haveData(m) ? PAINT_MS : PLACEHOLDER_MS, token).then(function () {
 				if (token !== seq) {
 					rt.unmount(el);
 					el.parentNode.removeChild(el);
 					return;
 				}
 				onlyCss(m.route);
-				el.classList.remove('is-incoming');
 				try {
-					res[3].unmount(from.el);
+					res[1].unmount(from.el);
 				} catch (e) { /* the old screen is removed anyway */ }
 				if (from.el.parentNode) {
 					from.el.parentNode.removeChild(from.el);
 				}
 				el.id = id;
-				wrap.className = 'wrap flx-screen-wrap' + (m.route.wrapClass ? ' ' + m.route.wrapClass : '');
-				commitScreen(m, el, Promise.resolve(rt), true);
+				if (spot.wrap) {
+					spot.wrap.className = 'wrap flx-screen-wrap' + (m.route.wrapClass && !isFull(m.route) ? ' ' + m.route.wrapClass : '');
+				}
+				commitScreen(m, el, Promise.resolve(rt), top || 0);
 				syncSections();
 			});
 		});
 	}
 
-	function openScreen(m, push) {
+	function openScreen(m, push, top) {
 		clearTimeout(hoverTimer);
-		var task = navigate(m, push);
+		var task = navigate(m, push, top);
 		var token = seq;
 		task.catch(function () {
 			// An older import failing after a later click/back must not redirect the active page.
 			if (token === seq) {
-				location.assign(m.url.href);
+				location.reload(); // The address is already the new screen's.
 			}
 		});
 	}
@@ -675,13 +1006,7 @@
 		// A different package may already have pushed its address while the old screen is still
 		// visible. Resolve its local links against the mounted screen in that case.
 		if (typeof href === 'string' && href.indexOf('#/') === 0 && sectionRouters.has(current.el)) {
-			var local = new URL(adminPath + current.route.file, location.href);
-			local.searchParams.set('page', current.page);
-			var args = current.route.args || {};
-			Object.keys(args).forEach(function (k) { local.searchParams.set(k, args[k]); });
-			if (current.route.startParam && current.start) {
-				local.searchParams.set(current.route.startParam, current.start);
-			}
+			var local = address(current.page, current.start);
 			local.hash = href;
 			href = local.href;
 		}
@@ -689,14 +1014,26 @@
 		var section = sectionTarget(m);
 		var focus = section && !m.url.hash;
 		m = section || m;
-		if (!m || !needsMet(m.route)) {
+		if (!m || !canOpen(m.route)) {
 			return false;
 		}
 		var here = new URL(location.href);
-		if (m.url.pathname === here.pathname && m.url.search === here.search && m.page === current.page) {
-			// Same screen: a hash link, or a click on the item already open.
-			if (!section || m.url.hash === here.hash) {
-				return m.url.hash === here.hash;
+		if (m.page === current.page) {
+			var exact = m.url.pathname === here.pathname && m.url.search === here.search;
+			var open = exact ? m : match(here.href);
+			if (open && open.page === m.page && open.start === m.start) {
+				// The screen that is already open.
+				if (m.url.hash === here.hash) {
+					return true;
+				}
+				if (!section && m.url.hash) {
+					if (exact) {
+						return false; // The browser follows a hash link itself.
+					}
+					location.hash = m.url.hash;
+					return true;
+				}
+				// Its own link while it shows something deeper (#/list/3): it starts again.
 			}
 		}
 		if (!w.dispatchEvent(new Event('flx-screens:before', { cancelable: true }))) {
@@ -733,6 +1070,17 @@
 			if (m) {
 				prefetch(m);
 			}
+		},
+		/** Whether a global of wp-admin ("wp.media") is here or can be brought by need(). */
+		can: function (name) {
+			return present(name) || (!!current && (current.route.parts || []).indexOf(name) >= 0);
+		},
+		/** Brings a global the open screen named in 'needs' / 'wants'; resolves to whether it is there. */
+		need: function (name) {
+			if (present(name) || !api.can(name)) {
+				return Promise.resolve(present(name));
+			}
+			return loadParts(current.page).catch(noop).then(function () { return present(name); });
 		}
 	};
 	w.FlxScreens = api;
@@ -758,6 +1106,7 @@
 		d.querySelectorAll('link[rel="modulepreload"]').forEach(function (link) {
 			hints.add(link.href);
 		});
+		findPageStyles();
 		current = { page: cfg.current, start: here ? here.start : r.start || '', route: r, el: el, rt: rt };
 		w.history.replaceState({ flxScreen: 1, flxPos: 0 }, '', location.href);
 		position = historyIndex();
@@ -777,6 +1126,9 @@
 			return;
 		}
 		var raw = a.getAttribute('href');
+		if (raw === '#') {
+			return;
+		}
 		var local = current && sectionRouters.has(current.el) && current.el.contains(a) && raw.indexOf('#/') === 0;
 		if (go(local ? raw : a.href, true)) {
 			e.preventDefault();
@@ -792,8 +1144,12 @@
 		}
 		hoverTimer = setTimeout(function () {
 			var m = match(a.href);
-			if (m && m.page !== current.page) {
-				prefetch(m);
+			if (!m || (m.page === current.page && m.start === current.start)) {
+				return;
+			}
+			prefetch(m);
+			if (waits(m.route)) {
+				hoverTimer = setTimeout(function () { prefetch(m, true); }, 120);
 			}
 		}, 60);
 	}
@@ -839,9 +1195,10 @@
 			clearTimeout(hoverTimer);
 			progress(false);
 			onlyCss(current.route);
+			markMenu(current);
 			return;
 		}
-		if (!cfg.on || current.route.pageLoad || !needsMet(m.route)) {
+		if (!cfg.on || current.route.pageLoad || !canOpen(m.route)) {
 			if (section && m.url.href !== location.href) {
 				location.replace(m.url.href);
 			} else {
@@ -860,18 +1217,21 @@
 				++seq;
 				progress(false);
 				onlyCss(current.route);
+				markMenu(current);
 				restoring = true;
 				w.history.go(delta);
 				return;
 			}
 		}
+		var top = scrolls[index];
 		if (typeof index === 'number') {
+			scrolls[position] = w.scrollY;
 			position = index;
 		}
 		if (section) {
 			showSection(m, false, false);
 		} else {
-			openScreen(m, false);
+			openScreen(m, false, top);
 		}
 	});
 

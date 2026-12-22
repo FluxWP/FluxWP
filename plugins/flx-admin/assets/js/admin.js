@@ -217,17 +217,18 @@
 			if (active) a.setAttribute('aria-current', 'page');
 			else a.removeAttribute('aria-current');
 		});
-		var chat = page === 'flx-chat', pref = B.chatRail, classes = d.body.classList;
-		if (!pref || chat === classes.contains('flxa-appmode')) return;
-		// A direct inbox entry starts with the PHP preferences. Subsequent visits
-		// remember any panel fold changes without writing them back as chat preferences.
-		if (chat) {
+		// App mode: Chat, Tasks, Studio… next to the menu, which turns into a rail.
+		var app = !!(event.detail.route && event.detail.route.flxaApp), pref = B.appRail, classes = d.body.classList;
+		if (!pref || app === classes.contains('flxa-appmode')) return;
+		// An app opened directly starts with the PHP preferences. Subsequent visits
+		// remember any panel fold changes without writing them back as app preferences.
+		if (app) {
 			pref.folded = classes.contains('folded');
 			pref.auto = classes.contains('auto-fold');
 		}
-		classes.toggle('flxa-appmode', chat);
-		classes.toggle('folded', chat ? !html.classList.contains('flxa-app-open') : pref.folded);
-		classes.toggle('auto-fold', !chat && pref.auto);
+		classes.toggle('flxa-appmode', app);
+		classes.toggle('folded', app ? !html.classList.contains('flxa-app-open') : pref.folded);
+		classes.toggle('auto-fold', !app && pref.auto);
 		window.dispatchEvent(new Event('resize'));
 	});
 	var amenu = d.getElementById('adminmenu');
@@ -258,7 +259,7 @@
 	   kart görünümüne geçer, onlara dokunulmaz). Sonradan çizilen tablolar için hafif bir gözlemci var. */
 	(function () {
 		var root = d.getElementById('wpbody-content');
-		if (!root || (!B.chatRail && d.body.classList.contains('flxa-appmode'))) return;
+		if (!root || (!B.appRail && d.body.classList.contains('flxa-appmode'))) return;
 		var t = 0;
 		function scan() {
 			t = 0;

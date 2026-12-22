@@ -12,7 +12,7 @@ import {
 import type { GraphQLClient } from './client';
 import type { FlxGraphQLError } from './errors';
 import type { FlxOperation } from './operation';
-import { flxStoreGet, flxStoreKey, flxStoreMarkStale, flxStoreSet } from './store';
+import { flxStoreGet, flxStoreInflight, flxStoreKey, flxStoreMarkStale, flxStoreSet, flxStoreTrack } from './store';
 import { useFlxStoreNote } from './screen';
 import { FlxViewer } from './generated/operations';
 import type { FlxViewerQuery } from './generated/types';
@@ -60,9 +60,18 @@ export function useFlxQuery<R, V, T = R>(
     ...(seedKey ? { meta: { ...options?.meta, flxStoreKey: seedKey } } : {}),
     queryKey: flxQueryKey(scope, op, variables ?? {}),
     queryFn: async ({ signal }) => {
-      const r = await (client.request as (o: FlxOperation<R, V>, v: V, ro: { signal: AbortSignal }) => Promise<R>)(op, variables, { signal });
-      if (storeKey) flxStoreSet(storeKey, r);
-      return r;
+      const send = client.request as (o: FlxOperation<R, V>, v: V, ro: { signal: AbortSignal }) => Promise<R>;
+      if (!storeKey) return send(op, variables, { signal });
+      // Prefetched on hover or asked for by another bundle and still on its way: one request is enough.
+      const other = flxStoreInflight(storeKey);
+      const entry = other && (await other);
+      if (entry) return entry.data as R;
+      const own = send(op, variables, { signal }).then((r) => {
+        flxStoreSet(storeKey, r);
+        return r;
+      });
+      flxStoreTrack(storeKey, own);
+      return own;
     },
   });
 }

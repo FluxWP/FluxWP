@@ -39,6 +39,9 @@ for (const folder of fs.readdirSync(src).sort()) {
 const cfg = JSON.parse(fs.readFileSync(out, 'utf8'));
 cfg.main = byFile.get(entryKey).file;
 cfg.preload = { entry: [...entry].filter((f) => f.endsWith('.js')), screens };
+// Script names carry their content hash, the stylesheet's does not. The entry's name covers every chunk it imports:
+// an equal `main` and `css` mean the same build (flx_admin_screen_assets()).
+cfg.css = createHash('sha256').update(fs.readFileSync(path.join(path.dirname(path.resolve(out)), 'flux-modules.css'))).digest('hex').slice(0, 16);
 // Flux Admin already ships all first-party screens. Pin the sibling builds that can use
 // this snapshot. Independently upgraded plugins keep their own build until the next sync.
 if (path.resolve(out) === path.join(root, 'plugins/flx-admin/assets/flux/chunks.json')) {

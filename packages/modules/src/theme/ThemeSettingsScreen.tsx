@@ -21,7 +21,7 @@ import type {
   FlxThemeSiteType,
   FlxThemeVisibility,
 } from '@fluxwp/graphql/types';
-import { Loading, Screen } from '@fluxwp/ui';
+import { Loading, Screen, useWpGlobal } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
 import './theme.css';
@@ -125,6 +125,7 @@ function ThemeSettings() {
   const [errors, setErrors] = useState<Partial<Record<EditKey, string>>>({});
   const [notice, setNotice] = useState<Notice | null>(null);
   const [authPreview, setAuthPreview] = useState<string | null>(null);
+  const media = useWpGlobal<WpMedia>('wp.media');
 
   useEffect(() => {
     if (q.data && !dirty) {
@@ -207,10 +208,10 @@ function ThemeSettings() {
     }
   };
 
-  const pick = () => {
-    const media = window.wp?.media;
-    if (!media) return;
-    const frame = media({ title: t('Payment logos'), button: { text: t('Add logos') }, library: { type: 'image' }, multiple: true });
+  const pick = async () => {
+    const open = await media.load();
+    if (!open) return;
+    const frame = open({ title: t('Payment logos'), button: { text: t('Add logos') }, library: { type: 'image' }, multiple: true });
     frame.off('select');
     frame.on('select', () => {
       const add: Logo[] = [];
@@ -228,10 +229,10 @@ function ThemeSettings() {
     frame.open();
   };
 
-  const pickAuthImage = () => {
-    const media = window.wp?.media;
-    if (!media || !draft) return;
-    const frame = media({ title: t('Sign-in window picture'), button: { text: t('Use this picture') }, library: { type: 'image' }, multiple: false });
+  const pickAuthImage = async () => {
+    const open = await media.load();
+    if (!open || !draft) return;
+    const frame = open({ title: t('Sign-in window picture'), button: { text: t('Use this picture') }, library: { type: 'image' }, multiple: false });
     frame.off('select');
     frame.on('select', () => {
       frame.state().get('selection').each((a) => {
@@ -421,7 +422,7 @@ function ThemeSettings() {
                 <Field label={t('Picture')}>
                   {authImageSrc ? <img className="flxt-auth-img" src={authImageSrc} alt="" /> : <p className="flxt-desc">{t('No picture: the panel shows the site colour.')}</p>}
                   <div className="flxt-inline">
-                    <button type="button" className="flxt-btn" disabled={!window.wp?.media} onClick={pickAuthImage}>
+                    <button type="button" className="flxt-btn" disabled={!media.can} onClick={() => void pickAuthImage()}>
                       {draft.authImage ? t('Change picture') : t('Choose picture')}
                     </button>
                     {draft.authImage > 0 && (
@@ -565,8 +566,8 @@ function ThemeSettings() {
             ))}
           </div>
           <div className="flxt-logos-actions">
-            {host.mode === 'wp' && window.wp?.media && (
-              <button type="button" className="flxt-btn" onClick={pick}>
+            {host.mode === 'wp' && media.can && (
+              <button type="button" className="flxt-btn" onClick={() => void pick()}>
                 {t('Upload logo')}
               </button>
             )}

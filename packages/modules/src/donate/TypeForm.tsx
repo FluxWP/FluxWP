@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxDonateTypeForm, FlxDonateTypes, FlxDonationTypeDelete, FlxDonationTypeSave } from '@fluxwp/graphql/operations';
 import type { FlxDonateTypeFormQuery, FlxDonationTypeStatus } from '@fluxwp/graphql/types';
-import { Check, DatePicker, Loading, Modal, Screen, Select as UiSelect, type ScreenBack } from '@fluxwp/ui';
+import { Check, DatePicker, Loading, Modal, Screen, Select as UiSelect, useWpGlobal, type ScreenBack } from '@fluxwp/ui';
 import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { IslandNode } from './Detail';
@@ -701,13 +701,14 @@ type WpMedia = (o: { title: string; multiple: boolean; library: { type: string }
   state: () => { get: (k: string) => { first: () => { toJSON: () => { id: number; url: string; sizes?: Record<string, { url: string }> } } } };
 };
 
-/** The image: the WordPress media library where it is on the page; elsewhere it can only be removed. */
+/** The image: from the WordPress media library in wp-admin; elsewhere it can only be removed. */
 function Image({ v, setV }: { v: Draft; setV: (fn: (d: Draft) => Draft) => void }) {
   const { t } = useDonate();
-  const media = typeof window !== 'undefined' ? (window as { wp?: { media?: WpMedia } }).wp?.media : undefined;
-  const pick = () => {
-    if (!media) return;
-    const fr = media({ title: t('Choose an image'), multiple: false, library: { type: 'image' } });
+  const media = useWpGlobal<WpMedia>('wp.media');
+  const pick = async () => {
+    const open = await media.load();
+    if (!open) return;
+    const fr = open({ title: t('Choose an image'), multiple: false, library: { type: 'image' } });
     fr.on('select', () => {
       const a = fr.state().get('selection').first().toJSON();
       setV((d) => ({ ...d, imageId: a.id, imageUrl: a.sizes?.medium?.url ?? a.url }));
@@ -719,8 +720,8 @@ function Image({ v, setV }: { v: Draft; setV: (fn: (d: Draft) => Draft) => void 
       <span className="flxdn-label">{t('Image')}</span>
       <div className="flxdn-media">
         {v.imageUrl ? <img alt="" src={v.imageUrl} /> : null}
-        {media ? (
-          <Button variant="outline" size="sm" type="button" onClick={pick}>
+        {media.can ? (
+          <Button variant="outline" size="sm" type="button" onClick={() => void pick()}>
             {t('Choose image')}
           </Button>
         ) : null}

@@ -180,7 +180,10 @@ final class FLXB_Admin {
 		return is_readable( $p ) ? (string) filemtime( $p ) : FLXB_VERSION;
 	}
 
-	/** Globals used by the React screens on both first load and in-place navigation. */
+	/**
+	 * Globals used by the React screens on both first load and in-place navigation (there the screen opens first and
+	 * the shell brings them).
+	 */
 	private static function screen_needs( $page ) {
 		if ( 'flxb-settings' === $page ) {
 			return array( 'wp.media' ); // Organisation logo picker.
@@ -191,11 +194,19 @@ final class FLXB_Admin {
 		return array();
 	}
 
+	/** Globals a screen only asks for when it uses them: the image of a donation type. */
+	private static function screen_wants( $page ) {
+		return 'flxb-types' === $page ? array( 'wp.media' ) : array();
+	}
+
 	public static function assets( $hook ) {
 		if ( ! in_array( $hook, self::$hooks, true ) ) {
 			return;
 		}
 		$needs = self::screen_needs( self::q( 'page' ) );
+		if ( function_exists( 'flx_admin_screen_parts_request' ) && flx_admin_screen_parts_request() ) {
+			$needs = array_merge( $needs, self::screen_wants( self::q( 'page' ) ) );
+		}
 		if ( in_array( 'flxPhone', $needs, true ) ) {
 			flx_phone_enqueue();
 		}
@@ -524,6 +535,9 @@ final class FLXB_Admin {
 					'options'      => array( __CLASS__, 'screen_options' ),
 					'start'        => $s[0],
 					'needs'        => self::screen_needs( $page ),
+					'late'         => true,
+					'wants'        => self::screen_wants( $page ),
+					'styles'       => in_array( 'flxPhone', self::screen_needs( $page ), true ) ? array( flx_phone_url( 'phone.css' ) ) : array(),
 					'container_id' => 'flxdn-app',
 					'preload'      => array( __CLASS__, $s[1] ),
 					'wrap_class'   => 'flxdn-react',

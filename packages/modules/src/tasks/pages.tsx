@@ -2,7 +2,7 @@
 // profil, yapay zekâ asistanı paneli. Görünüm WP ile aynı (flxg.css).
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { FlxgAiAction, FlxgDashboard, FlxgSettings, FlxgSystemCheck } from '@fluxwp/core';
-import { openSanitizedLink, sanitizeHtml } from '@fluxwp/ui';
+import { openSanitizedLink, sanitizeHtml, useWpGlobal } from '@fluxwp/ui';
 import { Chart } from '../deferred';
 import { useHost } from '../host';
 import { cmpStr, store } from './engine';
@@ -439,14 +439,8 @@ function SystemChecks({ checks, refresh }: { checks: FlxgSystemCheck[]; refresh:
   );
 }
 
-declare global {
-  interface Window {
-    FLXAIModelPicker?: { attach: (el: HTMLInputElement) => void };
-    FlxAIChat?: {
-      mount: (el: HTMLElement, o: Record<string, unknown>) => { destroy: () => void; focus: () => void };
-    };
-  }
-}
+type ModelPicker = { attach: (el: HTMLInputElement) => void };
+type FlxAIChat = { mount: (el: HTMLElement, o: Record<string, unknown>) => { destroy: () => void; focus: () => void } };
 
 function SettingsForm({ d, reload }: { d: FlxgSettings; reload: (r: FlxgSettings) => void }) {
   const c = useYtg();
@@ -455,9 +449,10 @@ function SettingsForm({ d, reload }: { d: FlxgSettings; reload: (r: FlxgSettings
   const vals = useRef<Record<string, unknown>>({}).current;
   const [busy, setBusy] = useState(false);
   const modelRef = useRef<HTMLInputElement>(null);
+  const { load: loadPicker } = useWpGlobal<ModelPicker>('FLXAIModelPicker');
   useEffect(() => {
-    if (s.ai_hub && modelRef.current && window.FLXAIModelPicker) window.FLXAIModelPicker.attach(modelRef.current);
-  }, [s.ai_hub]);
+    if (s.ai_hub) void loadPicker().then((picker) => modelRef.current && picker?.attach(modelRef.current));
+  }, [s.ai_hub, loadPicker]);
   const roleChecks = (key: 'roles_use' | 'roles_create' | 'ai_roles') => (
     <div className="flxg-checks">
       {d.roles.map((r) => (
@@ -747,12 +742,13 @@ function AiEmbed({ close, dark }: { close: () => void; dark: boolean }) {
   const [url, setUrl] = useState('');
   const darkRef = useRef(dark);
   darkRef.current = dark;
+  const { load: loadChat } = useWpGlobal<FlxAIChat>('FlxAIChat');
   const thread = (fresh: boolean) =>
-    e.api.aiThread(fresh).then((r) => {
+    Promise.all([e.api.aiThread(fresh), loadChat()]).then(([r, ai]) => {
       chat.current?.destroy();
-      if (!box.current || !window.FlxAIChat) return;
+      if (!box.current || !ai) return;
       box.current.textContent = '';
-      chat.current = window.FlxAIChat.mount(box.current, {
+      chat.current = ai.mount(box.current, {
         chat: r.chat,
         head: false,
         placeholder: PLACEHOLDER(),
@@ -977,6 +973,7 @@ export function AiPanel({ embed, dark }: { embed: boolean; dark: boolean }) {
     () => aiOpen,
     () => aiOpen,
   );
+  const chat = useWpGlobal<FlxAIChat>('FlxAIChat');
   if (!st) return null;
-  return embed && window.FlxAIChat ? <AiEmbed key={st.n} close={closeAI} dark={dark} /> : <AiSimple key={st.n} close={closeAI} ctx={st} />;
+  return embed && chat.can ? <AiEmbed key={st.n} close={closeAI} dark={dark} /> : <AiSimple key={st.n} close={closeAI} ctx={st} />;
 }

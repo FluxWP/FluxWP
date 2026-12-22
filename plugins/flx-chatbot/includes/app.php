@@ -107,9 +107,10 @@ add_action(
 					'container_id' => 'flxcb-app',
 					'preload'      => $settings ? array( array( 'FlxChatbotSettingsScreen' ) ) : array(),
 					'wrap_class'   => 'flxcb-wrap',
-					// Avatar picker: the media library is on its own page; elsewhere the link loads the page.
+					// Avatar picker: the media library. In place, the screen opens first and the shell brings it.
 					'enqueue'      => $settings ? static fn () => wp_enqueue_media() : null,
 					'needs'        => $settings ? array( 'wp.media' ) : array(),
+					'late'         => true,
 				)
 			);
 		}

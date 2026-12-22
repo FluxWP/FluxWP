@@ -4,8 +4,8 @@
  * React screen (packages/modules/src/forms, assets/flux/ via tools/fluxapp/embed-sync.sh flx-forms) on the Flux
  * GraphQL shell (flx_admin_screen). The first queries of the page are preloaded, so it opens with data. Forms ›
  * New form (Emsfb_create, ?form=N to edit) is the builder: the same screen, plus the block editor and the Flux
- * Forms blocks (blocks/src/builder.js), which only that page loads. The screen shows only the tabs of this user's
- * Forms menu (#flxf-islands data-tabs). Without Flux GraphQL the page says so.
+ * Forms blocks (blocks/src/builder.js), which the shell brings from that page when it opens in place. The screen shows
+ * only the tabs of this user's Forms menu (mount option data.tabs). Without Flux GraphQL the page says so.
  *
  * @package FLX_Forms
  */
@@ -45,6 +45,7 @@ function flxf_register_screens(): void {
 	if ( ! function_exists( 'flx_admin_screen' ) ) {
 		return;
 	}
+	$old = ! function_exists( 'flx_admin_screen_parts_request' ); // Flux GraphQL before 0.10: the page brings the styles below itself.
 	foreach ( flxf_react_pages() as $page => $route ) {
 		// The shell looks the page up by sanitize_key() (lower case): "Emsfb_addon" is registered as "emsfb_addon".
 		flx_admin_screen(
@@ -58,9 +59,9 @@ function flxf_register_screens(): void {
 				'options'       => 'flxf_screen_options',
 				'start'         => $route,
 				'container_id'  => 'flxf-app',
-				// The page prints the allowed tabs and enqueues the Forms styles. Only the builder has the block editor.
-				'needs_element' => 'flxf-islands',
-				'needs'         => 'create' === $route ? array( 'flxfBuilder' ) : array(),
+				'styles'        => 'flxf_classic_styles',
+				'needs_element' => $old ? 'flxf-islands' : '',
+				'needs'         => 'create' === $route ? array( 'flxfBuilder' ) : array(), // Only the builder has the block editor.
 				'preload'       => static function ( array $query ) use ( $route ): array {
 					// Menu targets have no request arguments. Only direct loads should read the current address.
 					$items = $query ? flxf_screen_preload( $query ) : flxf_preload_for( $route );
@@ -120,6 +121,7 @@ function flxf_screen_options( $page = '' ): array {
 			'primaryContrast' => function_exists( 'flxa_on_color' ) ? (string) flxa_on_color( $accent ) : '#ffffff',
 		),
 		'appIcon'   => EMSFB_PLUGIN_URL . 'assets/icon.svg',
+		'data'      => array( 'tabs' => flxf_other_tabs() ),
 	);
 }
 
@@ -211,7 +213,9 @@ function flxf_screen_page(): void {
 		return;
 	}
 	flx_admin_screen_page();
-	echo '<div id="flxf-islands" hidden data-tabs="' . esc_attr( implode( ',', flxf_other_tabs() ) ) . '"></div>';
+	if ( ! function_exists( 'flx_admin_screen_parts_request' ) ) {
+		echo '<div id="flxf-islands" hidden></div>';
+	}
 }
 
 /**
@@ -262,6 +266,21 @@ add_action( 'admin_menu', 'flxf_hide_panel_item', 999 );
  * The classic stylesheets of Dashboard, Automations and Payments: the React pages print the classic markup, so the
  * pages look as they did (includes/flx/assets/classic/).
  *
+ * @return list<string> URLs.
+ */
+function flxf_classic_styles(): array {
+	return array_map(
+		static function ( string $name ): string {
+			$file = __DIR__ . '/assets/classic/' . $name . '.css';
+			return add_query_arg( 'ver', is_readable( $file ) ? (string) filemtime( $file ) : FLXF_FORK_VERSION, plugins_url( 'assets/classic/' . $name . '.css', __FILE__ ) );
+		},
+		array( 'dashboard', 'automations', 'payments' )
+	);
+}
+
+/**
+ * Flux GraphQL before 0.10 does not load a screen's 'styles'.
+ *
  * @param string $hook Admin page hook.
  */
 function flxf_classic_assets( $hook ): void {
@@ -269,12 +288,11 @@ function flxf_classic_assets( $hook ): void {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$raw  = $_GET['page'] ?? '';
 	$page = is_string( $raw ) ? sanitize_text_field( wp_unslash( $raw ) ) : '';
-	if ( ! isset( flxf_react_pages()[ $page ] ) ) {
+	if ( function_exists( 'flx_admin_screen_parts_request' ) || ! isset( flxf_react_pages()[ $page ] ) ) {
 		return;
 	}
-	foreach ( array( 'dashboard', 'automations', 'payments' ) as $name ) {
-		$file = __DIR__ . '/assets/classic/' . $name . '.css';
-		wp_enqueue_style( 'flxf-classic-' . $name, plugins_url( 'assets/classic/' . $name . '.css', __FILE__ ), array(), is_readable( $file ) ? (string) filemtime( $file ) : FLXF_FORK_VERSION );
+	foreach ( flxf_classic_styles() as $i => $url ) {
+		wp_enqueue_style( 'flxf-classic-' . $i, $url, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- the URL carries its version.
 	}
 }
 add_action( 'admin_enqueue_scripts', 'flxf_classic_assets', 20 );

@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCrmShell } from '@fluxwp/graphql/operations';
-import { Loading, Screen } from '@fluxwp/ui';
+import { Loading, Screen, useWpGlobal } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator } from './i18n';
 import { CrmCtx, Ic, crmPage, useRoute, type Crm, type Notice } from './ui';
@@ -43,6 +43,7 @@ function Crm() {
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const q = useFlxQuery(FlxCrmShell, {}, { staleTime: 60_000 });
+  const media = useWpGlobal<unknown>('wp.media');
   const [actionsEl, setActionsEl] = useState<HTMLDivElement | null>(null);
   const [route, go] = useRoute(START[host.startPage ?? ''] ?? (host.startPage || 'overview'), host.mode, actionsEl);
   const active = route.name === 'contact' || route.name === 'duplicates' ? 'contacts' : route.name === 'event' ? 'events' : route.name;
@@ -81,7 +82,6 @@ function Crm() {
   const nav = host.mode === 'wp' && host.adminUrl ? window as Window & {
     FlxScreens?: { prefetch?: (url: string) => void };
     FlxScreensConfig?: { routes?: Record<string, unknown> };
-    wp?: { media?: unknown };
   } : null;
   const routes = nav?.FlxScreensConfig?.routes;
   const settingsAllowed = crm.can && (!routes || !!routes[crmPage('settings')]);
@@ -96,8 +96,8 @@ function Crm() {
   const section = tabs.find(item => item.id === active && !item.hidden);
   const urlFor = (id: string) => host.adminUrl + 'admin.php?page=' + crmPage(id);
   const change = (id: string) => {
-    // Only the WordPress page that enqueued the media picker can edit event attachments.
-    if (nav && id === 'events' && !nav.wp?.media) host.openUrl(urlFor(id));
+    // Event images come from the media library: where the shell cannot bring it, the events page loads it.
+    if (nav && id === 'events' && !media.can) host.openUrl(urlFor(id));
     else go(id);
   };
   let body;

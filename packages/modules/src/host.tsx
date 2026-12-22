@@ -38,6 +38,8 @@ export interface ModuleHost {
   startPage?: string;
   /** WP: klasik görünüme geçiş bağlantısı. */
   classicUrl?: string;
+  /** Small values the plugin's page hands to its screen (e.g. the tabs this user may open). */
+  data?: Readonly<Record<string, unknown>>;
   /** Canlı akış (Docker sitelerde WebSocket sinyalleri). Yoksa ekranlar eskisi gibi yoklar. */
   realtime?: RealtimeFeed;
   /** Sunucu yeni REST nonce'u verdi (WP oturumu yenilendi). */

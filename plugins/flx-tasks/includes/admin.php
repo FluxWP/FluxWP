@@ -15,13 +15,6 @@ function flxg_is_app_screen() {
 	return is_admin() && isset( $_GET['page'] ) && in_array( $_GET['page'], array( 'flx-tasks', 'flx-tasks-pano', 'flx-tasks-ayarlar' ), true ); // phpcs:ignore
 }
 
-add_filter(
-	'admin_body_class',
-	function ( $c ) {
-		return flxg_is_app_screen() ? $c . ' flxg-page' : $c;
-	}
-);
-
 add_action(
 	'admin_init',
 	function () {
@@ -56,7 +49,7 @@ function flxg_flux_ai_possible() {
 	return current_user_can( 'flxg_ai' ) && function_exists( 'flxai_chat_embed_enqueue' );
 }
 
-/** First load: the assistant panel (Flux AI's shared chat) and the model picker. */
+/** The page's own scripts: the assistant panel (Flux AI's shared chat) and the model picker of Tasks › Settings. */
 function flxg_flux_enqueue() {
 	$ai_embed = flxg_flux_ai_possible() && flxai_chat_embed_enqueue();
 	if ( function_exists( 'flxai_enqueue_model_picker' ) && current_user_can( 'manage_options' ) ) {
@@ -87,9 +80,9 @@ add_action(
 			'theme'         => 'auto',
 			'theme_storage' => 'flxg-theme',
 			'body_class'    => 'flxg-page',
-			// The assistant panel needs Flux AI's chat on the page; without it the page loads normally.
-			'needs'         => static function () {
-				return flxg_flux_ai_possible() ? array( 'FlxAIChat' ) : array();
+			// Opened in place, the assistant panel and the settings ask the shell for these when they open.
+			'wants'         => static function () {
+				return flxg_flux_ai_possible() ? array( 'FlxAIChat', 'FLXAIModelPicker' ) : array( 'FLXAIModelPicker' );
 			},
 		);
 		flx_admin_screen( 'flx-tasks', $base );
@@ -102,7 +95,9 @@ add_action(
 /* The page body: the screen shell prints the React screen; without Flux GraphQL there is nothing to show. */
 function flxg_render_app() {
 	if ( flxg_flux_available() && flx_admin_screen_render() ) {
-		flxg_print_preload();
+		if ( ! function_exists( 'flx_admin_screen_parts_request' ) || ! flx_admin_screen_parts_request() ) {
+			flxg_print_preload();
+		}
 		return;
 	}
 	echo '<div class="wrap"><h1>' . esc_html__( 'Tasks', 'flx-tasks' ) . '</h1><div class="notice notice-error"><p>' . esc_html__( 'Flux Tasks needs the Flux GraphQL plugin. Install and activate it to open this screen.', 'flx-tasks' ) . '</p></div></div>';
@@ -112,7 +107,8 @@ function flxg_render_app() {
 add_action(
 	'admin_head',
 	function () {
-		echo '<style>#toplevel_page_flx-tasks .wp-menu-image{background:url(' . esc_url( FLXG_URL . 'assets/icon.svg?v=' . FLXG_VERSION ) . ') center/20px 20px no-repeat}#toplevel_page_flx-tasks .wp-menu-image::before{content:none}</style>' . "\n";
+		// The screen has its own notifications: the admin bar's bell is for the other pages.
+		echo '<style>#toplevel_page_flx-tasks .wp-menu-image{background:url(' . esc_url( FLXG_URL . 'assets/icon.svg?v=' . FLXG_VERSION ) . ') center/20px 20px no-repeat}#toplevel_page_flx-tasks .wp-menu-image::before{content:none}.flxg-page #wp-admin-bar-flxg-notifs{display:none}</style>' . "\n";
 	}
 );
 
@@ -126,7 +122,7 @@ add_action(
 		echo '<meta name="theme-color" content="#16191d" media="(prefers-color-scheme: dark)">' . "\n";
 		echo '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
 		echo '<meta name="apple-mobile-web-app-title" content="' . esc_attr__( 'Tasks', 'flx-tasks' ) . '">' . "\n";
-		echo '<style>html.wp-toolbar{padding-top:0!important}</style>' . "\n";
+		echo '<style>html.flx-screen-full.wp-toolbar{padding-top:0!important}</style>' . "\n";
 	}
 );
 
@@ -150,7 +146,7 @@ add_filter(
 add_action(
 	'admin_bar_menu',
 	function ( $bar ) {
-		if ( ! is_user_logged_in() || ! current_user_can( 'flxg_use' ) || flxg_is_app_screen() ) {
+		if ( ! is_user_logged_in() || ! current_user_can( 'flxg_use' ) ) {
 			return;
 		}
 		$n = flxg_unread_count( get_current_user_id() );

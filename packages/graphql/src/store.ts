@@ -30,6 +30,8 @@ interface StoreGlobal {
   __flxGqlStore?: Map<string, FlxStoreEntry>;
   /** Shared with screens.js so a hover request started before a write cannot restore stale data. */
   __flxGqlGeneration?: number;
+  /** Requests under way by store key: the navigator's prefetches (screens.js) and every bundle's queries. */
+  __flxGqlInflight?: Record<string, Promise<unknown>>;
 }
 
 /** Entries kept at most (oldest dropped first). */
@@ -96,6 +98,34 @@ export function flxStoreSet(key: string, data: unknown, at = Date.now()): void {
     const first = s.keys().next().value;
     if (first !== undefined) s.delete(first);
   }
+}
+
+/**
+ * A request for this key that is already under way (the navigator prefetched it on hover, another bundle asks for the
+ * same): a promise of its result, `undefined` when there is none. The result is `undefined` too when that request failed
+ * or a write happened in the meantime; the caller then asks itself.
+ */
+export function flxStoreInflight(key: string): Promise<FlxStoreEntry | undefined> | undefined {
+  const running = g.__flxGqlInflight?.[key];
+  if (!running) return undefined;
+  const generation = g.__flxGqlGeneration ?? 0;
+  const before = store().get(key);
+  return running
+    .catch(() => undefined)
+    .then(() => {
+      const e = store().get(key);
+      return e && e !== before && e.at > 0 && generation === (g.__flxGqlGeneration ?? 0) ? e : undefined;
+    });
+}
+
+/** Lets others wait for a request instead of sending it again. `request` resolves after it wrote its result. */
+export function flxStoreTrack(key: string, request: Promise<unknown>): void {
+  const all = (g.__flxGqlInflight ??= {});
+  all[key] = request;
+  const done = () => {
+    if (all[key] === request) delete all[key];
+  };
+  void request.then(done, done);
 }
 
 const recordings = new Map<Set<string>, symbol | undefined>();
