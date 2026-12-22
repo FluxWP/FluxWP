@@ -1399,6 +1399,7 @@ flx_gql_mutation(
 /* ---------- Presets ---------- */
 
 require __DIR__ . '/presets.php';
+require __DIR__ . '/wizard.php';
 
 /* ---------- Setup wizard ---------- */
 

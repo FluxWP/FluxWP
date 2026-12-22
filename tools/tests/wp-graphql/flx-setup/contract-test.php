@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXK_DIR . 'graphql/p
 		$GLOBALS['flxk_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 36, count( $GLOBALS['flxk_ops'] ), 'FluxWP Panel ships 36 persisted operations' );
+flxt_same( 38, count( $GLOBALS['flxk_ops'] ), 'FluxWP Panel ships 38 persisted operations' );
 
 function flxk_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxk_ops'][ $name ], $vars, $user );
@@ -179,6 +179,7 @@ if ( in_array( 'site-kit', $ids, true ) ) {
 require __DIR__ . '/presets.php';
 
 // Wizard.
+require __DIR__ . '/wizard.php';
 $r = flxk_t_op( 'FlxSetupWizardStep', array( 'input' => array( 'kind' => 'NAME', 'value' => 'Panel Test' ) ), $admin );
 flxt_same( array( true, 'Panel Test' ), array( $r['data']['flxSetupWizardStep']['ok'] ?? null, get_option( 'blogname' ) ), 'wizard: name step saves the site name' );
 $r = flxk_t_op( 'FlxSetupWizardUpdates', array(), $admin );
@@ -188,5 +189,6 @@ $r = flxk_t_op( 'FlxSetupWizardLogo', array( 'input' => array( 'uploadId' => 'no
 flxt_ok( ! empty( $r['data']['flxSetupWizardLogo']['errors'] ) || ! empty( $r['errors'] ), 'wizard logo: unknown upload id is an error' );
 $ctx = flx_gql_upload_contexts();
 flxt_ok( isset( $ctx['flx-setup/logo'] ), 'wizard logo: upload context is registered' );
+foreach ( $flxk_t_before as $flxk_t_name => $flxk_t_value ) { null === $flxk_t_value ? delete_option( $flxk_t_name ) : update_option( $flxk_t_name, $flxk_t_value ); }
 
 flxt_done();

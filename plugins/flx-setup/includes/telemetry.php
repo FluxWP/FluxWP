@@ -33,7 +33,6 @@ final class FLXK_Telemetry {
 	const HOOK   = 'flxk_telemetry_send';
 	const URL    = 'flxk_telemetry_url';
 	const FUNNEL = 'flxk_telemetry_funnel';
-	const NONCE  = 'flxk_tm';
 
 	const DEFAULT_URL = 'https://fluxwp.com/wp-json/flxan/v1/telemetry';
 
@@ -72,7 +71,6 @@ final class FLXK_Telemetry {
 		add_action( 'deleted_option', array( __CLASS__, 'option_changed' ) );
 		add_action( self::HOOK, array( __CLASS__, 'send' ) );
 		add_filter( 'http_request_args', array( __CLASS__, 'strip_request' ), 999, 2 );
-		add_action( 'wp_ajax_flxk_tm_funnel', array( __CLASS__, 'ajax_funnel' ) );
 		add_action( 'flxu_settings_after', array( __CLASS__, 'settings_card' ) );
 		add_action( 'admin_post_flxk_telemetry', array( __CLASS__, 'admin_post' ) );
 
@@ -520,35 +518,26 @@ final class FLXK_Telemetry {
 	/* Kurulum sihirbazı                                                   */
 	/* ------------------------------------------------------------------ */
 
-	/** Sihirbaz sayfasına izleyiciyi ekler (onboarding.php render()). */
-	public static function onboarding_script(): void {
-		$data = array(
-			'ajax'  => admin_url( 'admin-ajax.php' ),
-			'nonce' => wp_create_nonce( self::NONCE ),
-		);
-		echo '<script>window.FLXK_TM=' . wp_json_encode( $data ) . ';</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
-		echo '<script src="' . esc_url( FLXK_URL . 'assets/onboarding/telemetry.js?ver=' . FLXK_VERSION ) . '"></script>' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources
-	}
-
 	/** Sihirbazın son çalıştırması (gönderilmeyi bekleyen). */
 	public static function funnel(): ?array {
 		$f = get_option( self::FUNNEL, null );
 		return is_array( $f ) ? $f : null;
 	}
 
-	/** Tarayıcıdan gelen sihirbaz özeti: yalnız kutu işaretliyse saklanır. */
-	public static function ajax_funnel(): void {
-		if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) || ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( null, 403 );
-		}
+	/**
+	 * Keeps the summary of a wizard run until the next report; only with the usage data consent.
+	 *
+	 * @param array<string,mixed> $in    Summary (see clean_funnel()).
+	 * @param bool                $again The run was reported before (the wizard reports at every step): not counted twice.
+	 */
+	public static function save_funnel( array $in, bool $again = false ): bool {
 		if ( ! self::enabled() ) {
-			wp_send_json_success( array( 'stored' => false ) );
+			return false;
 		}
-		$in = json_decode( (string) wp_unslash( $_POST['data'] ?? '' ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		$f  = self::clean_funnel( is_array( $in ) ? $in : array() );
-		$f['runs'] = (int) ( self::funnel()['runs'] ?? 0 ) + 1;
+		$f         = self::clean_funnel( $in );
+		$f['runs'] = max( 1, (int) ( self::funnel()['runs'] ?? 0 ) + ( $again ? 0 : 1 ) );
 		update_option( self::FUNNEL, $f, false );
-		wp_send_json_success( array( 'stored' => true ) );
+		return true;
 	}
 
 	public static function clean_funnel( array $in ): array {

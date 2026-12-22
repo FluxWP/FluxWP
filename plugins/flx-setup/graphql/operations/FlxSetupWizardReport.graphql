@@ -1,0 +1,8 @@
+mutation FlxSetupWizardReport($input: FlxSetupWizardReportInput!) {
+  flxSetupWizardReport(input: $input) {
+    stored
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

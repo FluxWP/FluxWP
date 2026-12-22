@@ -1690,6 +1690,92 @@ type FlxSetupVersion {
   version: String!
 }
 
+"""Everything the setup wizard shows."""
+type FlxSetupWizard {
+  """The user can upload a logo."""
+  canUpload: Boolean!
+  """Why; empty when there is a list."""
+  connectionError: String!
+  """Cards of the first choice."""
+  core: [FlxSetupWizardCard!]!
+  """Admin dashboard."""
+  dashboardUrl: String!
+  """Package groups in order."""
+  groups: [FlxSetupWizardGroup!]!
+  """The FluxWP theme can be installed or is there."""
+  hasTheme: Boolean!
+  """Site address."""
+  homeUrl: String!
+  """Site host name."""
+  host: String!
+  """Legal texts."""
+  legal: FlxSetupWizardLegal!
+  """FluxWP logo."""
+  logo: String!
+  """Tasks to suggest at the end."""
+  nextSteps: [FlxSetupWizardNext!]!
+  """The update server gave no package list."""
+  offline: Boolean!
+  """Packages."""
+  packages: [FlxSetupWizardPackage!]!
+  """Packages screen."""
+  packagesUrl: String!
+  """Starter pages."""
+  pages: [FlxSetupWizardPage!]!
+  """Presets."""
+  presets: [FlxSetupWizardPreset!]!
+  """Icon of FluxWP Panel; also the placeholder of a missing icon."""
+  setupIcon: String!
+  """Site name."""
+  siteName: String!
+  """Colour styles."""
+  styles: [FlxSetupWizardStyle!]!
+  """Tagline."""
+  tagline: String!
+  """The terms were accepted before."""
+  termsAccepted: Boolean!
+  """Icon of the theme."""
+  themeIcon: String!
+  """Usage data consent."""
+  usageData: Boolean!
+}
+
+"""A card of the first choice; it selects its packages together."""
+type FlxSetupWizardCard {
+  """Image address; empty to use the preview of its first package."""
+  art: String!
+  """What it gives."""
+  desc: String!
+  """Key."""
+  key: String!
+  """Name."""
+  name: String!
+  """Packages it selects."""
+  slugs: [String!]!
+  """Chosen on its own. Of the other cards only one is on at a time."""
+  solo: Boolean!
+}
+
+"""A group of packages; each one is a step."""
+type FlxSetupWizardGroup {
+  """Key."""
+  key: String!
+  """One sentence about it."""
+  lead: String!
+  """Name."""
+  name: String!
+}
+
+"""Addresses of the legal texts."""
+type FlxSetupWizardLegal {
+  """KVKK Privacy Notice."""
+  kvkk: String!
+  """Privacy Policy."""
+  privacy: String!
+  """Terms of Use."""
+  terms: String!
+}
+
 """Input for the flxSetupWizardLogo mutation."""
 input FlxSetupWizardLogoInput {
   """
@@ -1714,6 +1800,126 @@ type FlxSetupWizardLogoPayload {
   errors: [FlxUserError!]!
   """Medium size image address."""
   url: String
+}
+
+"""What to do after the setup, for a chosen package."""
+type FlxSetupWizardNext {
+  """Icon address; empty for a placeholder."""
+  icon: String!
+  """Package it belongs to."""
+  slug: String!
+  """Why."""
+  text: String!
+  """Task."""
+  title: String!
+  """Address of the setting."""
+  url: String!
+  """Where the setting is."""
+  where: String!
+}
+
+"""How a wizard run ended."""
+enum FlxSetupWizardOutcome {
+  """Finished."""
+  DONE
+  """The page was closed before the end."""
+  LEFT
+  """Skipped with the skip button."""
+  SKIP
+}
+
+"""A package the wizard offers."""
+type FlxSetupWizardPackage {
+  """Installed and active on this site."""
+  active: Boolean!
+  """Belongs to a card of the first choice."""
+  core: Boolean!
+  """One sentence about it."""
+  desc: String!
+  """Key of the group it is listed in."""
+  group: String!
+  """Icon address; empty for a placeholder."""
+  icon: String!
+  """Name."""
+  name: String!
+  """Selected from the start."""
+  recommended: Boolean!
+  """Package slug."""
+  slug: String!
+  """Preview image address; empty for a placeholder."""
+  thumb: String!
+  """Latest version."""
+  version: String!
+}
+
+"""A starter page."""
+type FlxSetupWizardPage {
+  """Key; the PAGES step takes a comma separated list."""
+  key: String!
+  """Page title."""
+  title: String!
+}
+
+"""A preset the wizard offers."""
+type FlxSetupWizardPreset {
+  """What it creates."""
+  desc: String!
+  """Preset id; blank for none."""
+  id: String!
+  """Name."""
+  name: String!
+  """Comes with the FluxWP theme."""
+  needsTheme: Boolean!
+  """Package that brings it; empty when it is on the site already."""
+  package: String!
+}
+
+"""Input for the flxSetupWizardReport mutation."""
+input FlxSetupWizardReportInput {
+  """
+  The same run was reported before (the wizard reports at every step); it is not counted twice.
+  """
+  again: Boolean
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Cards and packages selected first and taken out later."""
+  dropped: [String!]
+  """Number of the furthest step, from 0."""
+  furthest: Int!
+  """Name of the furthest step."""
+  furthestStep: String!
+  """How it ended."""
+  outcome: FlxSetupWizardOutcome!
+  """Step names in the order they were seen."""
+  path: [String!]
+  """Selected cards and packages."""
+  picked: [String!]
+  """Chosen preset."""
+  preset: String
+  """Suggested cards and packages that were taken out."""
+  recommendedOff: [String!]
+  """Length of the run, rounded to ten seconds."""
+  seconds: Int
+  """Chosen colour style."""
+  style: String
+  """Number of steps."""
+  total: Int!
+}
+
+"""The payload for the flxSetupWizardReport mutation."""
+type FlxSetupWizardReportPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """It was kept."""
+  stored: Boolean
 }
 
 """Input for the flxSetupWizardStep mutation."""
@@ -1768,6 +1974,30 @@ type FlxSetupWizardStepPayload {
   ok: Boolean
   """Published pages after the step, when it changes them."""
   pages: Int
+}
+
+"""A colour style of the FluxWP theme."""
+type FlxSetupWizardStyle {
+  """Accent colour."""
+  accent: String!
+  """Where it fits."""
+  desc: String!
+  """Heading colour."""
+  ink: String!
+  """Key; value of the STYLE step."""
+  key: String!
+  """Line colour."""
+  line: String!
+  """Name."""
+  name: String!
+  """Main colour."""
+  primary: String!
+  """Main colour, darker."""
+  primaryDark: String!
+  """Tinted surface."""
+  tint: String!
+  """Lighter tinted surface."""
+  tintSoft: String!
 }
 
 """An installed package that has an update before the wizard starts."""
@@ -1958,6 +2188,13 @@ extend type RootMutation {
     input: FlxSetupWizardLogoInput!
   ): FlxSetupWizardLogoPayload
   """
+  Keeps the anonymous summary of a wizard run for the next usage report; ignored without the usage data consent.
+  """
+  flxSetupWizardReport(
+    """Input for the flxSetupWizardReport mutation"""
+    input: FlxSetupWizardReportInput!
+  ): FlxSetupWizardReportPayload
+  """
   Runs one step of the setup wizard (site name, tagline, logo, pages, theme, colour, preset, consent, finish or skip).
   """
   flxSetupWizardStep(
@@ -2060,4 +2297,8 @@ extend type RootQuery {
   flxSetupSystemChecks: [FlxSetupSystemCheck!]!
   """Anonymous usage data card."""
   flxSetupTelemetry: FlxSetupTelemetry!
+  """
+  What the setup wizard offers on this site. Asks the update server when the package list is old.
+  """
+  flxSetupWizard: FlxSetupWizard!
 }
