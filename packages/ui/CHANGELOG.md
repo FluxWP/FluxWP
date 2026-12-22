@@ -1,5 +1,12 @@
 # @fluxwp/ui
 
+## 0.12.0
+- ReUI görünümünde ortak parçalar (`@fluxwp/ui/reui`): `Field` (etiket, alan, yardım, hata; erişilebilirlik bağları kendiliğinden), `Segmented`, `ColorField`, `SaveBar`, `Stat` / `StatGroup`, `Progress`, `Skeleton`, `useToasts`. Kullanım: `src/reui/README.md`.
+- `useWpGlobal( 'wp.media' )`: ekran açıldıktan sonra gelen WordPress betiğini bekler. `WpEditor` düzenleyici gelene kadar düz metin kutusu gösterir.
+- Düğme, bağlantı, sekme, satır, kart ve alanlar `@fluxwp/tokens` etkileşim tonlarını kullanır; tek klavye odağı halkası. Pasif anahtarların gizli kutusu görünmez, sistem kontrolleri koyu temaya uyar.
+- `DropdownMenu`: dar pencerede menü düğmenin üstünü kapladığında, basılı tutup bırakmak altta kalan öğeyi seçmez.
+- `Check`: kutu ile yazının arası eşitlendi, sağdan sola dillerde doğru tarafta durur. Koyu temada `Segmented` seçimi belirgin.
+
 ## 0.11.1
 - `Select`: telefondaki alttan pencerenin başlığı yalnız etiket metni (etiket select'i sarıyorsa seçeneklerin metni başlığa karışıyordu: "DurumTüm durumlar").
 

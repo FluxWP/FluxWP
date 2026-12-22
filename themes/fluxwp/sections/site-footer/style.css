@@ -24,7 +24,7 @@
 .flx-look-simple .flx-sf__top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;text-align:center}
 .flx-look-simple .flx-contact{text-align:start}
 .flx-look-simple .flx-sf__contact{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.75rem}
-.flx-look-simple .wp-block-navigation__container{justify-content:center;gap:0 1.75rem}
+.flx-s-site-footer.flx-look-simple .wp-block-navigation__container{justify-content:center;gap:0 1.75rem}
 
 .flx-sf__call{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem 3rem;--_g:clamp(2.5rem,2rem + 3vw,4.5rem);margin-block-end:var(--_g);padding-block-end:var(--_g);border-block-end:1px solid var(--s-line)}
 .flx-sf__line{flex:1 1 20rem;max-width:22ch;color:var(--s-head);font-family:var(--wp--preset--font-family--heading);font-size:clamp(1.9rem,1.3rem + 2.6vw,3.25rem);font-weight:800;line-height:1.1}

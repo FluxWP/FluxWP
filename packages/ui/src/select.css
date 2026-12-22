@@ -38,7 +38,7 @@ select.flx-sel:disabled{cursor:default}
 .flx-sel-pop .flx-sel-opt.is-disabled{opacity:.45;cursor:default}
 .flx-sel-pop .flx-sel-opt__label{flex:1;min-width:0;overflow-wrap:anywhere}
 .flx-sel-pop .flx-sel-opt__hint{flex:none;font-size:12.5px;color:var(--flx-sel-muted)}
-.flx-sel-pop .flx-sel-opt__tick{flex:none;display:block;color:var(--flx-sel-p)}
+.flx-sel-pop .flx-sel-opt__tick{flex:none;display:block;color:var(--flux-primary-text,var(--flx-sel-p))}
 .flx-sel-pop .flx-sel-none{padding:14px 12px;text-align:center;color:var(--flx-sel-muted)}
 /* Telefon: alttan açılan pencere */
 .flx-sel-shade{position:fixed;inset:0;z-index:100259;background:rgba(15,23,42,.42);animation:flx-sel-fade .16s ease-out;-webkit-tap-highlight-color:transparent}

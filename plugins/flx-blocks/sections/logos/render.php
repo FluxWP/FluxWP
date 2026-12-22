@@ -1,6 +1,6 @@
 <?php
 /**
- * Logos. The moving row prints the list a second time, hidden from screen readers and the keyboard.
+ * Logos. The moving row scrolls by hand until view.js moves it.
  *
  * @var FLXBK_Section_View $s
  * @package flx-blocks
@@ -45,6 +45,5 @@ if ( $s->is( 'grid' ) || $n < 4 || $s->preview() ) {
 	return;
 }
 $id = $s->uid( 'stop' );
-echo '<div class="flx-logos__run"' . $s->attr( 'style', '--_t:' . 5 * $n . 's' ) . '><div class="flx-logos__view"><ul class="' . esc_attr( $class ) . '">' . $list . '</ul>'
-	. '<ul class="' . esc_attr( $class ) . '" aria-hidden="true" inert>' . $list . '</ul></div>'
-	. '<label class="flx-logos__stop" for="' . esc_attr( $id ) . '"><input type="checkbox" id="' . esc_attr( $id ) . '"> ' . esc_html__( 'Stop the movement', 'flx-blocks' ) . '</label></div>';
+echo '<div class="flx-logos__run"><div class="flx-logos__view" role="region" tabindex="0" aria-label="' . esc_attr__( 'Logos', 'flx-blocks' ) . '"><ul class="' . esc_attr( $class ) . '">' . $list . '</ul></div>'
+	. '<label class="flx-logos__stop" for="' . esc_attr( $id ) . '" hidden><input type="checkbox" id="' . esc_attr( $id ) . '"> ' . esc_html__( 'Stop the movement', 'flx-blocks' ) . '</label></div>';

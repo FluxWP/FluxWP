@@ -1,9 +1,19 @@
-/* Scope the ReUI controls to the chat's local theme, including its portalled dialogs. */
+/* The chat has its own light / dark choice: the shared controls, also in its portalled dialogs, take every tone from
+   the chat's palette, not from the panel's. */
 #flxc-app.flx-reui {
   --flux-surface: var(--flxc-panel);
+  --flux-surface2: var(--flxc-hover);
+  --flux-surface3: var(--flxc-active);
   --flux-text: var(--flxc-text);
   --flux-text-muted: var(--flxc-muted);
   --flux-border: var(--flxc-line);
+  --flux-hover: var(--flxc-hover);
+  --flux-press: var(--flxc-active);
+  --flux-selected: var(--flxc-selected);
+  --flux-selected-hover: color-mix(in srgb, var(--flxc-accent) 16%, var(--flxc-panel));
+  --flux-primary-text: var(--flxc-accent-ink);
+  --flux-focus: var(--flxc-accent-ink);
+  --flux-danger: var(--flxc-danger);
   --flxc-stroke: color-mix(in srgb, var(--flxc-muted) 26%, var(--flxc-panel));
   --flxc-selected: color-mix(in srgb, var(--flxc-accent) 11%, var(--flxc-panel));
   --flxc-pop: 0 12px 36px rgb(9 28 39 / 14%), 0 2px 7px rgb(9 28 39 / 8%);
@@ -26,6 +36,7 @@
 #flxc-app.flx-reui :is(.flxc-ib, .flxc-send, .flxc-btn) { border-radius: 9px; }
 #flxc-app.flx-reui .flxc-ib > .flxc-i { width: 20px; height: 20px; }
 #flxc-app.flx-reui .flxc-btn { min-height: 38px; font-size: 14px; font-weight: 600; }
+#flxc-app.flx-reui .flxc-btn-danger { background: var(--flux-danger-solid); color: var(--flux-on-danger); }
 #flxc-app.flx-reui .flxc-menu { border: 1px solid var(--flxc-line); padding: 5px; }
 #flxc-app.flx-reui .flxc-menu-i { height: auto; padding: 9px 12px; text-align: start; border-radius: 6px; font-size: 14px; }
 

@@ -251,7 +251,95 @@ final class FLXBK_Section_Sources {
 		return $out;
 	}
 
+	/**
+	 * An amount in words of the site.
+	 *
+	 * @param float  $amount   Amount.
+	 * @param string $currency Currency code.
+	 */
+	public static function money( float $amount, string $currency ): string {
+		return function_exists( 'flxb_money' ) ? flxb_money( $amount, $currency ) : trim( number_format_i18n( $amount ) . ' ' . $currency );
+	}
+
+	/**
+	 * Address where a donation type is given to: the chosen page, else Flux Donate's own; '' when there is none.
+	 *
+	 * @param string $slug   Type.
+	 * @param string $page   Address of the page chosen in the section, or ''.
+	 * @param string $option Option of the type.
+	 */
+	public static function donate_url( string $slug, string $page = '', string $option = '' ): string {
+		if ( '' === $page ) {
+			return function_exists( 'flxb_wc_active' ) && flxb_wc_active() ? (string) flxb_donate_url( $slug, $option ) : '';
+		}
+		$args = array( 'sekme' => $slug );
+		if ( '' !== $option ) {
+			$args['flxb_opt'] = $option;
+		}
+		return add_query_arg( array_map( 'rawurlencode', $args ), $page );
+	}
+
+	/**
+	 * Donation form: the donation options of the shop, else a form of Flux Forms (the chosen one, else the one
+	 * a donation type is linked to). '' when the site has neither.
+	 *
+	 * @param list<string> $slugs Donation types.
+	 * @param int          $form  Chosen form.
+	 */
+	public static function donation_form( array $slugs, int $form = 0 ): string {
+		if ( $form < 1 && shortcode_exists( 'flx_bagis_secenekleri' ) ) {
+			$html = trim( do_shortcode( '[flx_bagis_secenekleri tur="' . esc_attr( implode( ',', array_map( 'sanitize_title', $slugs ) ) ) . '"]' ) );
+			if ( '' !== $html ) {
+				return $html;
+			}
+		}
+		if ( $form < 1 ) {
+			foreach ( self::donation_types( $slugs ) as $t ) {
+				$form = is_numeric( $t['form_id'] ?? null ) ? (int) $t['form_id'] : 0;
+				if ( $form > 0 ) {
+					break;
+				}
+			}
+		}
+		return self::form( $form );
+	}
+
 	/* ---------- Posts and addresses ---------- */
+
+	/**
+	 * Path to a page: ( title, address ), the home page first. Titles are not escaped.
+	 *
+	 * @param int $id Page or post.
+	 * @return list<array{0:string,1:string}>
+	 */
+	public static function crumbs( int $id ): array {
+		$post = $id > 0 ? get_post( $id ) : null;
+		$rows = array( array( __( 'Home', 'flx-blocks' ), home_url( '/' ) ) );
+		if ( ! $post instanceof WP_Post || (int) get_option( 'page_on_front' ) === $post->ID ) {
+			return $rows;
+		}
+		$above = array_reverse( get_post_ancestors( $post ) );
+		if ( 'post' === $post->post_type && get_option( 'page_for_posts' ) ) {
+			$above = array( (int) get_option( 'page_for_posts' ) );
+		} elseif ( 'page' !== $post->post_type && get_post_type_archive_link( $post->post_type ) ) {
+			$type   = get_post_type_object( $post->post_type );
+			$rows[] = array( $type ? (string) $type->labels->name : $post->post_type, (string) get_post_type_archive_link( $post->post_type ) );
+		}
+		foreach ( $above as $parent ) {
+			$url = self::page_url( (int) $parent );
+			if ( '' !== $url ) {
+				$rows[] = array( self::plain_title( (int) $parent ), $url );
+			}
+		}
+		$rows[] = array( self::plain_title( $post->ID ), (string) get_permalink( $post ) );
+		/** Filters the path a page head shows: rows of ( title, address ). */
+		return array_values( (array) apply_filters( 'flx_section_crumbs', $rows, $post ) );
+	}
+
+	/** Title of a post without HTML and entities. */
+	public static function plain_title( int $id ): string {
+		return html_entity_decode( wp_strip_all_tags( get_the_title( $id ) ), ENT_QUOTES, 'UTF-8' );
+	}
 
 	/**
 	 * Posts of a live list, with their pictures and categories read at once.

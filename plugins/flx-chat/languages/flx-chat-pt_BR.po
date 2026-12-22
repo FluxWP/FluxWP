@@ -5208,3 +5208,96 @@ msgstr "O doador deu a procuração da doação #%d no chat."
 
 msgid "%1$s recorded the proxy of donation #%2$d."
 msgstr "%1$s registrou a procuração da doação #%2$d."
+
+msgid "Execution date and place"
+msgstr "Data e local de execução"
+
+msgid "Seed not found."
+msgstr "Dados de teste não encontrados."
+
+msgid "from a bank statement"
+msgstr "de um extrato bancário"
+
+msgid "by hand"
+msgstr "manualmente"
+
+msgid "Please select a different chat to merge."
+msgstr "Escolha outra conversa para mesclar."
+
+msgid "Only chats on the same connection can be merged."
+msgstr "Só é possível mesclar conversas da mesma conexão."
+
+msgid "Group or site chats cannot be merged."
+msgstr "Conversas de grupo ou do site não podem ser mescladas."
+
+msgid "Chats with two different phone numbers cannot be merged."
+msgstr "Conversas com dois números de telefone diferentes não podem ser mescladas."
+
+msgid "%1$s merged hidden-number chat (%2$s) into this chat"
+msgstr "%1$s mesclou a conversa com número oculto (%2$s) nesta conversa"
+
+msgid "Merged duplicate hidden-number chat (%s) into this chat"
+msgstr "A conversa duplicada com número oculto (%s) foi mesclada nesta conversa"
+
+msgid "A phone number cannot be linked to this chat."
+msgstr "Não é possível vincular um número de telefone a esta conversa."
+
+msgid "This chat already has a phone number."
+msgstr "Esta conversa já tem um número de telefone."
+
+msgid "%1$s linked phone number %2$s to this chat"
+msgstr "%1$s vinculou o número %2$s a esta conversa"
+
+msgid "Close without saving?"
+msgstr "Fechar sem salvar?"
+
+msgid "E.g. +90 532 123 45 67"
+msgstr "Ex.: +90 532 123 45 67"
+
+msgid "E.g. Ahmet Yılmaz"
+msgstr "Ex.: Ahmet Yılmaz"
+
+msgid "Handoff and instructions"
+msgstr "Transferência e instruções"
+
+msgid "Make a new secret key? The current webhook address stops working; press \"Set up webhook\" afterwards."
+msgstr "Criar uma nova chave secreta? O endereço atual do webhook deixará de funcionar; depois clique em \"Configurar webhook\"."
+
+msgid "Messages"
+msgstr "Mensagens"
+
+msgid "No WhatsApp line yet"
+msgstr "Ainda não há linha do WhatsApp"
+
+msgid "No report yet"
+msgstr "Ainda não há relatórios"
+
+msgid "People who are writing are answered first; no summary starts while someone is being answered or waiting. Chats quiet for {h} hours are summarized only between {w}. At most {m} jobs run at once, {r} workers are reserved for replies (a benchmark counts as one). Refreshes every 10 s."
+msgstr "As pessoas que estão escrevendo são respondidas primeiro; nenhum resumo começa enquanto alguém está sendo atendido ou esperando. Os bate-papos silenciosos durante as horas {h} são resumidos apenas entre {w}. Na maioria dos trabalhos {m} são executados ao mesmo tempo, os trabalhadores {r} são reservados para respostas (um benchmark conta como um). Atualiza a cada 10 s."
+
+msgid "Replace the text you are editing?"
+msgstr "Substituir o texto que você está editando?"
+
+msgid "Saving…"
+msgstr "Salvando…"
+
+msgid "Sending… %1$d / %2$d"
+msgstr "Enviando… %1$d / %2$d"
+
+msgid "Something went wrong."
+msgstr "Algo deu errado."
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "What do you want to change?"
+msgstr "O que você quer mudar?"
+
+msgid "You have unsaved changes"
+msgstr "Você tem alterações não salvas"
+
+msgid "not active"
+msgstr "inativo"
+
+msgid "{n} sec"
+msgstr "{n} s"

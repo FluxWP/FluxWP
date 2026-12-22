@@ -318,12 +318,20 @@ export function createEmbed(screens: ScreenSource): EmbedApi {
     const colors = { ...brand.colors, ...o.colors };
     el.classList.add('flux-root');
     if (o.accent) el.style.setProperty('--brand', o.accent);
-    const apply = (mode: 'light' | 'dark') => {
-      for (const [k, v] of Object.entries(toCssVars(mode, colors))) el.style.setProperty(k, v);
+    const html = document.documentElement;
+    let applied = '';
+    const apply = () => {
+      const mode = el.dataset.theme === 'dark' ? 'dark' : 'light';
+      // The panel's colours, unless the screen's own light / dark switch (Tasks, Studio) differs from the panel's.
+      const panel = html.classList.contains('flxa-dark') === (mode === 'dark');
+      if (applied === mode + panel) return;
+      applied = mode + panel;
+      for (const [k, v] of Object.entries(toCssVars(mode, colors, panel))) el.style.setProperty(k, v);
     };
-    const obs = new MutationObserver(() => apply(el.dataset.theme === 'dark' ? 'dark' : 'light'));
+    const obs = new MutationObserver(apply);
     obs.observe(el, { attributes: true, attributeFilter: ['data-theme'] });
-    apply('light');
+    obs.observe(html, { attributes: true, attributeFilter: ['class'] });
+    apply();
 
     const qc = queryClient();
     syncFlxQueryCache(qc);

@@ -9,7 +9,7 @@ import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQ
 import { FlxGraphqlScreen, FlxGraphqlSettingsUpdate } from '@fluxwp/graphql/operations';
 import type { FlxGraphqlCheckStatus, FlxGraphqlQueryMode, FlxGraphqlScreenQuery } from '@fluxwp/graphql/types';
 import { Check, Loading, Screen } from '@fluxwp/ui';
-import { Alert, AlertDescription, Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Alert, AlertDescription, Badge, Button, Card, CardContent, CardHeader, CardTitle, Field, Input, SaveBar, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
 import { translator, type Translate } from './i18n';
@@ -137,12 +137,7 @@ function GraphqlSettings() {
         <form className="flxgq-form" onSubmit={submit}>
           <AccessCard form={form} edit={edit} originError={originError} t={t} />
           <LimitsCard form={form} edit={edit} t={t} />
-          <div className="flxgq-row">
-            <Button type="submit" disabled={save.isPending}>
-              {t('Save')}
-            </Button>
-            {dirty && <span className="flxgq-hint">{t('Unsaved changes')}</span>}
-          </div>
+          <SaveBar label={t('Save')} busy={save.isPending} dirty={dirty} dirtyLabel={t('Unsaved changes')} />
         </form>
       </div>
     </Screen>
@@ -221,35 +216,18 @@ function AccessCard({ form, edit, originError, t }: FieldProps & { originError: 
         <CardTitle>{t('Access')}</CardTitle>
       </CardHeader>
       <CardContent className="flxgq-stack">
-        <div className="flxgq-field">
-          <Label htmlFor="flxgq-mode">{t('Which queries run')}</Label>
-          <SelectField id="flxgq-mode" value={form.queryMode} aria-describedby="flxgq-mode-help" onValueChange={(value) => edit({ queryMode: value as FlxGraphqlQueryMode })}>
+        <Field label={t('Which queries run')} help={t('Persisted queries keep the API small and let LiteSpeed cache public reads.')}>
+          <SelectField value={form.queryMode} onValueChange={(value) => edit({ queryMode: value as FlxGraphqlQueryMode })}>
             {Object.entries(modes).map(([mode, label]) => (
               <SelectOption key={mode} value={mode}>
                 {label}
               </SelectOption>
             ))}
           </SelectField>
-          <p id="flxgq-mode-help" className="flxgq-hint">
-            {t('Persisted queries keep the API small and let LiteSpeed cache public reads.')}
-          </p>
-        </div>
-        <div className="flxgq-field">
-          <Label htmlFor="flxgq-origins">{t('Front-end origins')}</Label>
-          <Textarea
-            id="flxgq-origins"
-            rows={3}
-            spellCheck={false}
-            value={form.corsOrigins}
-            placeholder="https://www.example.com"
-            aria-invalid={originError ? true : undefined}
-            aria-describedby="flxgq-origins-help"
-            onChange={(e) => edit({ corsOrigins: e.target.value })}
-          />
-          <p id="flxgq-origins-help" role={originError ? 'alert' : undefined} className={originError ? 'flxgq-error' : 'flxgq-hint'}>
-            {originError || t('Sites allowed to call /graphql from the browser, one per line. This site is always allowed.')}
-          </p>
-        </div>
+        </Field>
+        <Field label={t('Front-end origins')} error={originError} help={t('Sites allowed to call /graphql from the browser, one per line. This site is always allowed.')}>
+          <Textarea rows={3} spellCheck={false} value={form.corsOrigins} placeholder="https://www.example.com" onChange={(e) => edit({ corsOrigins: e.target.value })} />
+        </Field>
         <Check checked={form.ide} onChange={(ide) => edit({ ide })} note={t('Also lets administrators run any query while it is on.')}>
           {t('GraphiQL IDE for administrators')}
         </Check>
@@ -281,24 +259,9 @@ function LimitsCard({ form, edit, t }: FieldProps) {
       <CardContent className="flxgq-stack">
         <div className="flxgq-limits">
           {limits.map((x) => (
-            <div key={x.id} className="flxgq-field">
-              <Label htmlFor={'flxgq-' + x.id}>{x.label}</Label>
-              <Input
-                id={'flxgq-' + x.id}
-                type="number"
-                inputMode="numeric"
-                required
-                step={1}
-                min={x.min}
-                max={x.max}
-                value={form[x.id]}
-                aria-describedby={'flxgq-' + x.id + '-range'}
-                onChange={(e) => edit({ [x.id]: e.target.value })}
-              />
-              <span id={'flxgq-' + x.id + '-range'} className="flxgq-hint">
-                {x.min}–{x.max}
-              </span>
-            </div>
+            <Field key={x.id} label={x.label} help={x.min + '–' + x.max}>
+              <Input type="number" inputMode="numeric" required step={1} min={x.min} max={x.max} value={form[x.id]} onChange={(e) => edit({ [x.id]: e.target.value })} />
+            </Field>
           ))}
         </div>
         <p className="flxgq-hint">{t('Nesting and complexity limit only the queries FluxWP does not ship; one that goes over them is refused before it runs. Keep them low on shared hosting.')}</p>

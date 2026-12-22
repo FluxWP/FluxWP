@@ -249,6 +249,8 @@
   async function mode(dark) {
     const h = document.documentElement;
     await new Promise((r) => setTimeout(r)); // the guard first sees our own class changes, still in the old mode
+    // The panel's own switch: it also turns the screens with a theme of their own (chat, Tasks).
+    if (window.FLXA_APPLY_MODE) window.FLXA_APPLY_MODE(dark ? 'dark' : 'light');
     if (h.classList.contains('flxa-html')) h.classList.toggle('flxa-dark', dark);
     // React screens repaint after the class changes, and the panel's dark guard runs 250 ms later.
     await new Promise((r) => setTimeout(r, 420));

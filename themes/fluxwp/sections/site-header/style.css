@@ -22,7 +22,7 @@
 .flx-header-part:has(.is-static){position:relative}
 
 /* Phones: the menu starts at the thumb, the close button stays under it. */
-.flx-s .is-menu-open [class$=dialog]{box-sizing:border-box;padding-block-end:6.5rem}
+.flx-hd .is-menu-open [class$=dialog]{box-sizing:border-box;padding-block-end:6.5rem}
 .flx-hd .is-menu-open [class$=container-content]{margin-block-start:auto}
 .flx-s .flx-hd .is-menu-open [class$=container-close]{position:fixed;top:auto!important;bottom:max(1.25rem,env(safe-area-inset-bottom));width:3.5rem;height:3.5rem;border-radius:50%;z-index:2}
 @media (max-width:1079px){

@@ -1,6 +1,6 @@
 # Flux Chat (flx-chat): REST → GraphQL eşlemesi
 
-Paket sürümü: 1.48.0 (`plugins/flx-chat/flx-chat.php`) · Önek: `flxc_` · Dal: `gql/flx-chat-1` · Durum: taslak (envanter)
+Paket sürümü: 1.93.0 (`plugins/flx-chat/flx-chat.php`) · Önek: `flxc_` · Dal: `gql/flx-chat-1` · Durum: dört ekran da React + GraphQL (aşağıda "Klasik ekranların envanteri"). Tablolardaki `settings-page.php`, `studio.js`, `bench.js`, `settings.js`, `app.js` satır numaraları silinen klasik dosyaları anlatır
 
 Bu dosya kod taramasıdır. REST cevapları bu geçişte değişmez. GraphQL eklenir.
 
@@ -24,7 +24,7 @@ Satır = bir yöntem + yol, ya da bir kayıt. GraphQL adı yeni istemcinin kulla
 
 İstisna satırları `docs/graphql/durum/flx-chat.md`. Ortak `ISTISNALAR.md` satırı "AI sohbet akışı (SSE)" bu pakette bir uca denk gelmiyor: AI `flxai_chat()` ile tek JSON cevap (`includes/ai.php:98`).
 
-Menü 4 sayfa. Brief'teki beşinci "stüdyo" ayrı `add_submenu_page` değil; `page=flx-chat-asistan` sayfasının JS uygulaması (`flxc_render_studio`, `assets/js/studio.js`).
+Menü 4 sayfa. Brief'teki beşinci "stüdyo" ayrı `add_submenu_page` değil; `page=flx-chat-asistan` sayfasıdır (1.93.0'dan beri React, modül `flxc-assistant`).
 
 ## Yetki
 
@@ -153,16 +153,16 @@ Hepsi `flxc_can_manage`, kullanım/limit satırları `flxc_can_use`.
 |---|---|---|---|
 | POST | `/chats/{id}/bot` | `flxChatBotSet` | `bot.php:2442` · klasik, React |
 | POST | `/chats/{id}/clear` | `flxChatClear` | `export.php:320` · `confirm=yes` |
-| GET | `/bot/studio` | `flxChatStudio` | `bot-studio.php:609` |
-| GET | `/bot/chats` | `flxChatBotChats` | aynı dizi |
+| GET | `/bot/studio` | `flxChatAssistant` | `bot-studio.php:609` |
+| GET | `/bot/chats` | `flxChatAssistantChats` | aynı dizi |
 | POST | `/bot/prompt` | `flxChatPromptSave` | |
 | POST | `/bot/prompt/activate` | `flxChatPromptActivate` | |
 | POST | `/bot/prompt/preview` | `flxChatPromptPreview` | |
-| POST | `/bot/docs` | `flxChatDocSave` | |
-| DELETE | `/bot/docs/{id}` | `flxChatDocDelete` | |
-| POST | `/bot/editor` | `flxChatPromptTurn` | Sonraki parça. Eski tek dönüş. Bütçe ~50 sn, ayar 110 sn'ye çıkar. Tek istekte taşınmaz; adım adım |
-| POST | `/bot/test` | `flxChatTestTurn` | Sonraki parça. Sandbox. Aynı süre sınırı |
-| GET | `/bot/stats` | `flxChatBotStats` | `bot-stats.php:286` · `range`: today, 7, 30, month, all |
+| POST | `/bot/docs` | `flxChatAssistantDocSave` | |
+| DELETE | `/bot/docs/{id}` | `flxChatAssistantDocDelete` | |
+| POST | `/bot/editor` | — | Eski tek dönüş. Yeni ekran `flxChatEditorStep` ile adım adım gider |
+| POST | `/bot/test` | `flxChatTestTurn` | Sandbox: kayıt ve mesaj yok |
+| GET | `/bot/stats` | `flxChatAssistantStats` | `bot-stats.php:286` · `range`: today, 7, 30, month, all |
 | GET | `/chats/{id}/usage` | `flxChatUsage` | `:308` · sohbet `flxc_user_can_see_chat` |
 | POST | `/chats/{id}/usage/reset` | `flxChatUsageReset` | `:320` |
 | POST | `/bot/limit` | `flxChatDailyLimit` | `:345` |
@@ -170,7 +170,7 @@ Hepsi `flxc_can_manage`, kullanım/limit satırları `flxc_can_use`.
 | GET | `/bot/editor/sessions/{id}` | `flxChatEditorSession` | `:515` |
 | POST | `/bot/editor/sessions/{id}` | `flxChatEditorSessionUpdate` | aynı |
 | DELETE | `/bot/editor/sessions/{id}` | `flxChatEditorSessionDelete` | aynı |
-| POST | `/bot/editor/step` | `flxChatEditorStep` | `:524` · tek JSON, SSE değil. Sonraki parça; adım zaten bir tur, süre bütçesi aynı |
+| POST | `/bot/editor/step` | `flxChatEditorStep` | `:524` · tek JSON, SSE değil. Adım bir turdur |
 
 ### Benchmark (`includes/bench.php:1597-1796`)
 
@@ -182,12 +182,12 @@ Panel uçları `flxc_manage`. Arka plan ucu anahtarlı.
 | POST | `/bot/bench/scenarios` | `flxChatBenchScenarioSave` |
 | DELETE | `/bot/bench/scenarios/{id}` | `flxChatBenchScenarioDelete` |
 | POST | `/bot/bench/scenarios/reset` | `flxChatBenchScenariosReset` |
-| POST | `/bot/bench/scenarios/ai` | `flxChatBenchScenarioDraft` |
+| POST | `/bot/bench/scenarios/ai` | `flxChatBenchScenarioWrite` |
 | POST | `/bot/bench/runs` | `flxChatBenchRunStart` |
 | GET | `/bot/bench/runs/{id}` | `flxChatBenchRun` (`since`) |
 | GET | `/bot/bench/runs/{id}/report` | `flxChatBenchReport` |
 | DELETE | `/bot/bench/runs/{id}` | `flxChatBenchRunDelete` |
-| POST | `/bot/bench/runs/{id}/step` | `flxChatBenchStep` | Sonraki parça. Adım bütçesi ~50 sn, ayar 110 sn. Tek istekte bir adım |
+| POST | `/bot/bench/runs/{id}/step` | `flxChatBenchRunStep` | Tek istekte bir adım |
 | POST | `/bot/bench/runs/{id}/state` | `flxChatBenchRunState` |
 | POST | `/bot/bench/bg/{id}` | İSTİSNA · `hash_equals(flxc_bench_key())` (`:1785`) |
 
@@ -204,7 +204,7 @@ Panel uçları `flxc_manage`. Arka plan ucu anahtarlı.
 | POST | `/app/chats/{id}/read` | `flxc_can_use` | `flxChatMarkRead` | `cagri.ts:45` |
 | POST | `/app/chats/{id}/bot` | `flxc_can_use` | `flxChatBotSet` | `cagri.ts:46` |
 | GET | `/app/media/{id}` | `__return_true`; `u`,`e`,`s` imza (`app.php:193`) | İSTİSNA | `<img>` / `<audio>` başlık gönderemez |
-| GET | `/admin/ai/models` | `flxc_manage` | `flxChatModels` | ayar + stüdyo model seçici |
+| GET | `/admin/ai/models` | `flxc_manage` | `flxChatAiModels` | ayar + stüdyo model seçici |
 | POST | `/admin/ai/test` | `flxc_manage` | `flxChatAiTest` | ayar (`ai.php:641`) |
 
 ## AJAX
@@ -216,7 +216,7 @@ Panel uçları `flxc_manage`. Arka plan ucu anahtarlı.
 | Action | cap / nonce | → GraphQL | Dosya |
 |---|---|---|---|
 | `flxc_save_settings` | `flxc_can_manage` / `flxc_save_settings` | `flxChatSettingsSave` | `settings-page.php:4`, `:670` |
-| `flxc_reports` | `flxc_reports_can_manage` / `flxc_reports` | `flxChatReportSave`, `flxChatReportSend`, `flxChatReportDelete` | `reports.php:361` · `do`: save, add, test, sendnow, delete |
+| `flxc_reports` | `flxc_reports_can_manage` / `flxc_reports` | `flxChatReportsSave`, `flxChatReportAdd`, `flxChatReportSend`, `flxChatReportDelete` | `reports.php:361` · `do`: save, add, test, sendnow, delete |
 | `flxc_export` | tek sohbet `flxc_can_use`, toplu `flxc_can_manage` / `flxc_export` | İSTİSNA (dosya indir) | `export.php:166`. Tek sohbetin metni ayrıca `flxChatExport`. Toplu (en çok 1000 sohbet, `:163`) 60 sn sınırına sığmaz |
 | `flxc_receipt` | `flxc_can_use` veya `flxb_can_view` | İSTİSNA (binary) | `integrations.php:1032`. GraphQL aynı `FlxFile.url` |
 
@@ -227,9 +227,9 @@ Toplu seçim (checkbox) yok. Sohbette eylemler satır menüsünde.
 | Sayfa (`page=`) | cap | Ne gösterir | İstemci |
 |---|---|---|---|
 | `flx-chat` | `flxc_use` | Sohbetler. `admin.php:30` | React `packages/modules/src/whatsapp` wp-admin varsayılanı olur. Klasik `app.js` kullanıcı meta anahtarıyla kalır |
-| `flx-chat-asistan` | `flxc_manage` | AI asistan = stüdyo. `admin.php:40`, `flxc_render_studio:253` | Yeni React ekranı |
-| `flx-chat-ayarlar` | `flxc_manage` | Ayarlar. `admin.php:41` | Yeni React ekranı |
-| `flx-chat-raporlar` | `flx_reports_manage` yoksa `flxc_manage` | WhatsApp raporları. `reports.php:347` | Yeni React ekranı |
+| `flx-chat-asistan` | `flxc_manage` | AI asistan | React `chat-admin/assistant` |
+| `flx-chat-ayarlar` | `flxc_manage` | Ayarlar | React `chat-admin/settings` |
+| `flx-chat-raporlar` | `flx_reports_manage` yoksa `flxc_manage` | WhatsApp raporları | React `chat-admin/reports` |
 
 ### `flx-chat` alt görünümleri (klasik `app.js`; React bugün bunların bir kısmını yapar)
 
@@ -306,7 +306,7 @@ WP-Cron bu sunucuda tetiklenmez. Asıl iş loopback + panel/webhook dürtmesi.
 |---|---|---|
 | `flxc_jobs_tick` saatlik (`jobs.php:415`) | `flxc_jobs_pump` | Durum `flxChatJobs`. Çalıştırma `flxChatJobsScan`. İşin kendisi İSTİSNA `/jobs/bg/{id}` |
 | `flxc_rem_tick` tek sefer (`reminders.php:517`) | hatırlatıcı saati | Aynı kuyruk |
-| `flxc_reports_tick` (`reports.php:304`, `:320`) | raporu WhatsApp'tan gönderir. Bugün `flxc_jobs_poked` `spawn_cron()` çağırır (`:321`). Karar: spawn_cron değil | Kalıcı istisna: jobs ile aynı jetonlu loopback. GraphQL: durum sorgusu `flxChatReportStatus`, çalıştırma `flxChatReportRun`. Rapor ekranı sonraki parça |
+| `flxc_reports_tick` (`reports.php:304`, `:320`) | raporu WhatsApp'tan gönderir. Bugün `flxc_jobs_poked` `spawn_cron()` çağırır (`:321`). Karar: spawn_cron değil (açık borç) | Kalıcı istisna: jobs ile aynı jetonlu loopback. GraphQL: durum sorgusu `flxChatReportStatus`, çalıştırma `flxChatReportRun`. Rapor ekranı sonraki parça |
 | `flxc_bench_tick` (`bench.php:1543`) | benchmark yedeği | Adım İSTİSNA `/bot/bench/bg/{id}` |
 | `flxc_wacloud_temp_clean` (`wacloud.php:122`) | 1 saatlik dosyayı siler | Uç İSTİSNA |
 
@@ -368,41 +368,77 @@ Poll bugün: sekme gizliyken durmaz, taban 60 sn; bot meşgulken 3 sn (`packages
 | `FlxChat` | id, title, phone (`FlxPhone`), channel, status, labels, unread, pinned, lastMessage, lastAt (`FlxDateTime`), lastMs ve rev (`String`, milisaniye Int'e sığmaz), lastInTs, typing, bot, botBusy, assignedTo, staffUser (yönetici), group, avatarAt, pushName, notes, connection, created, optOut, blocked | `person: FlxPerson` — CRM kaydı yoksa, telefon görünür bir sohbete bağlı değilse veya `flxcrm_gql_can_see_contact` false ise null. Tek sohbet sorgusu `sections` ve kişi `log` döner | `FLXC_Chat_Loader` (`can_see` = `flxc_user_can_see_chat`). `person` telefon anahtarlı DataLoader |
 | `FlxChatMessage` | id, dir (`FlxChatDir`), type (`String`; ses notu `audio` + `media.ptt`), body, status (`FlxChatMsgStatus`), ts, rev, edited, editUntil, revokeUntil, deleted, deletion audit, error, author, source, group sender, link preview, receipts, rcheck (AI dekont özeti), origin (kampanya), reactions | `media: FlxFile` metinde null. Adres izleyiciye özel; paylaşılan cache etiketi yok | mesaj, sohbet loader'ından; her çözümleyici sohbeti süzer |
 | `FlxChatUpdates` | rev, continueRev, chats (≤ 50, `rev` artan), messages (açık sohbet, `after` sonrası, ≤ 50), incoming, connectionStates (gizli alan yok), unread, truncated | `truncated` true ise istemci `since` = `continueRev` ile bir kez daha sorar. `after` açık sohbetin son mesaj id'si | — |
-| `FlxChatInbox` | me, delHours, agents, labels, channels, connections (gizli alan yok), replies, unread, ai, bot, records (açılış), staff, rev | `ai` Flux AI hazır değilse null. Ayar ve rapor ekranının okumaları aşağıda; bu parçada kurulmaz | — |
-| `FlxChatSettings` | sonraki parça. Açık ayarlar. Webhook adresi yok | gizli anahtarlar yaz-only | — |
+| `FlxChatInbox` | me, delHours, agents, labels, channels, connections (gizli alan yok), replies, unread, ai, bot, records (açılış), staff, rev | `ai` Flux AI hazır değilse null. Ayar, rapor ve asistan ekranının sorguları aşağıdaki envanterde | — |
+| `FlxChatSettings` | Açık ayarlar. Webhook adresi yok | gizli anahtarlar yaz-only | — |
 | enum | `FlxChatStatus` OPEN/CLOSED. `FlxChatFilter` ALL, UNREAD, MINE, UNASSIGNED, AI, CLOSED (değerler `all`, `unread`, `mine`, `unassigned`, `ai`, `closed`; `all` kapalıları dışlar). `FlxChatDir` IN, OUT, NOTE, SYSTEM. `FlxChatMsgStatus` PENDING, SENT, DELIVERED, READ, PLAYED, FAILED (boş durum null). `FlxChatBot` ON, OFF, PAUSED | | |
 
 `since` ve `rev` milisaniye dizisi (`helpers.php:175`), `FlxDateTime` değil. GraphQL `Int` 32 bit.
 
 Önbellek: `flx-chat:chat:{id}`, `flx-chat:list`. Yazma purge eder. Medya URL alanları paylaşılan etikete girmez. Poll sorgusu cache'lenmez (girişli istek). LiteSpeed için bugünkü no-store (`rest.php:9`) REST'te kalır.
 
-## Sonraki parçaların okuma sorguları
+## Klasik ekranların envanteri (1.93.0)
 
-Bu turda kurulmaz. Eşleme şimdi, ekran kendi parçasında.
+Asistan, Ayarlar ve Raporlar `flx_admin_screen()` kabuğunda, `packages/modules/src/chat-admin/` altındaki üç modülle (`flxc-assistant`, `flxc-settings`, `flxc-reports`) yerinde açılır. Menü adresleri, yetkiler, `?tab=` ve eski `#sekme` bağlantıları aynı. Klasik görünümler, yalnız onların kullandığı admin-post işleyicileri (`flxc_save_settings`, `flxc_reports`), JS ve CSS silindi.
 
-| Ekran | Sorgu | Ne | Kaynak |
-|---|---|---|---|
-| Ayarlar | `flxChatSettings` | açık ayarlar. Webhook adresi yok | `settings-page.php` |
-| Ayarlar | `flxChatWebhookUrlReveal` | yönetici, bağlantı kurulum adresini bir kez gösterir (`?t=` gizli) | `connections.php:312`. flx-social `flxSocialTickKeyReveal` |
-| Ayarlar | `flxChatSystemChecks` | sistem kontrol listesi | `system-checks.php:47` |
-| Ayarlar | `flxChatConnectionSources` | bağlantı kaynağı seçenekleri | `connections.php` `flxc_channels` |
-| Ayarlar | `FlxChatConnection.lastWebhookAt` | son webhook zamanı | `flxc_last_webhook_{id}` (`webhook.php:44`) |
-| Ayarlar | `flxChatGroups` / `flxChatGroupsRefresh` | WhatsApp grup listesi | `flxc_mirror_groups` (`settings-page.php:633`) |
-| Ayarlar | `flxChatMirrorError` | son ayna hatası | `flxc_mirror_error` (`:648`) |
-| Ayarlar | `flxChatPricePreview` | fiyat listesi önizlemesi | `send_price_list` |
-| Ayarlar | `flxChatSearchableTypes` | aranabilir yazı türleri | `site-search.php` |
-| Ayarlar | `flxChatAiUsage` | aylık AI kullanımı | `ai.php` |
-| Raporlar | `flxChatReports` | kurallar | `reports.php` `flxc_report_defaults` |
-| Raporlar | `flxChatReportPreview` | önizleme metni | `flxc_report_text` (`:154`) |
-| Raporlar | `flxChatReportStaff` | seçilebilir personel (`hasNumber`) ve alıcı sayısı | `flxc_report_recipients` (`:107`) |
-| Raporlar | `flxChatReportStatus` / `flxChatReportRun` | jetonlu loopback durumu ve çalıştırma | karar: `spawn_cron` değil |
-| Gelen kutusu | `flxChatInbox` | `delHours`, connections, records açılışı, staff, rev | `flxc_rest_bootstrap` |
+### Ayarlar (`page=flx-chat-ayarlar`)
 
-Bağlantı geçmişi içe aktarma, AI düzenleyici / test / prompt turu ve bench adımı PHP ~60 sn sınırını aşabilir (içe aktarma 300 sn ve 200 sohbet; AI turu 50 sn, ayar 110 sn). Sonraki parçalarda adım adım ya da mevcut loopback. Bu parçada yok.
+| Klasik | Yeni yeri | GraphQL |
+|---|---|---|
+| Sekmeler `baglantilar`, `genel`, `otomatik`, `etiketler`, `kayitlar`, `ai`, `kontrol` (`?tab=`) | Aynı kimlikler, tek form; sekme değişince yazılan kaybolmaz | `flxChatSettings`, `flxChatSettingsSave` (yalnız değişen alanlar) |
+| Kaydet / AI sekmesinin ayrı kaydeti | Tek kaydet çubuğu; değişiklik varken altta sabit, "Geri al" düğmesiyle. Ayrılırken uyarır | aynı |
+| Bağlantılar: ad, kaynak, API adresi, instance, API anahtarı, "kendi numaramız", hat ekle/sil | `LinesTab`. Anahtar "kayıtlı" diye görünür, boş bırakılırsa eskisi kalır. Hat yoksa boş durum ve "Hat ekle" | `connections[]`, `hasApiKey` |
+| Webhook adresi | "Göster" düğmesi; adres yalnız bu istekle gelir | `flxChatWebhookUrlReveal` |
+| Gizli anahtarı yenile (onay kutusu, kaydetmeyle) | Onay soran düğme, hemen uygulanır | `flxChatWebhookUrlReveal(renew: true)` |
+| Bağlantıyı test et, QR ile bağla, webhook kur, son sohbetleri içe aktar | Aynı düğmeler; içe aktarma parça parça. Kaydedilmemiş değişiklik varsa önce kaydetmeyi ister. QR 10 sn'de bir, sekme görünürken yoklar | `flxChatConnectionTest`, `…Qr`, `…Status`, `…Webhook`, `…Import` |
+| Bu hesabı birleştir / arşivden çıkar | Hat kartında ve arşiv listesinde | `flxChatConnectionArchive`, `…Unarchive` |
+| Son webhook zamanı, bağlantı durumu, kurulum adımları | Hat kartı ve "Kurulum adımları" | `connections[].lastWebhookAt`, `state` |
+| Genel: marka, vurgu rengi, okundu, imza, temsilci kısıtı, grup mesajları, numara birleştirme, herkesten silme süresi, yenileme aralığı, kaldırınca verileri sil | Genel sekmesi | `FlxChatSettings` |
+| Otomatik yanıtlar: karşılama, mesai dışı (günler, saatler, sıklık), "şu an açık" bilgisi | Otomatik yanıtlar sekmesi | aynı, `context.openNow` |
+| Etiketler: ekle, sil, ad, renk | Etiketler sekmesi | `labels[]` |
+| Kayıtlar: temsilci izinleri, çip çubuğu, bağış ve dekont metinleri, banka metni | Kayıtlar sekmesi | aynı |
+| AI: sağlayıcı, modeller, sıcaklık, otomatik öneri, talimat, bağlantı testi, aylık kullanım | AI sekmesi "AI bağlantısı", "Yanıt önerileri" | `flxChatAiModels`, `flxChatAiTest`, `context.aiUsage*` |
+| Asistan: kapsam, test numaraları, duraklatma, limitler, türler, dekont, ödeme, mesajlar, düşünme, devir, hafıza, işçiler, ses, görsel, vekâlet, hatırlatıcı, personel, doğrulama, site içeriği | AI sekmesinde aynı sırayla kartlar; üstte bölümlere atlayan çipler | aynı alanlar |
+| Ekip grubu, gruplarda asistan, "listeyi yenile" (`&groups=1`) | Aynı kartlar; `&groups=1` bağlantısı listeyi yine tazeler | `flxChatGroups(refresh:)` |
+| Fiyat listesi önizlemesi, ayna hatası, AI sorunu uyarıları | Aynı kartlarda | `context.pricePreview`, `mirrorError`, `aiProblem` |
+| Sistem kontrolü tablosu | Sistem kontrolü sekmesi | `flxChatSystemChecks` |
+
+### Raporlar (`page=flx-chat-raporlar`)
+
+| Klasik | Yeni yeri | GraphQL |
+|---|---|---|
+| Rapor kartı: başlık, aktif, kime, içerik, dönem, sıklık, gün, saat, kişiler, motivasyon satırları | Aynı kart. Haftanın günü yalnız haftalıkta, ayın günü yalnız aylıkta, kişi listesi yalnız "seçili kişiler"de görünür | `flxChatReports`, `flxChatReportsSave` |
+| Yeni rapor, sil | Aynı | `flxChatReportAdd`, `flxChatReportDelete` |
+| Önizleme (kaydedilmiş hâli) | Ekranda yazılı hâlin önizlemesi | `flxChatReportPreview` |
+| Bana test gönder, şimdi herkese gönder | Aynı. Herkese gönderim 5'erli parçalarla ve ilerlemeyle (klasik ekran 25 kişide kesiyordu) | `flxChatReportSend` |
+| Son gönderim, alıcı sayısı, "Flux Roles / Flux Donate gerekli" uyarısı | Kartta ve üstte | `lastSent`, `recipientCount`, `on` |
+
+### AI asistan (`page=flx-chat-asistan`)
+
+| Klasik (`studio.js`, `bench.js`) | Yeni yeri | GraphQL |
+|---|---|---|
+| Üst bilgi: asistan kapalı/sorunlu/test uyarısı, ayarlara bağlantı | Üst uyarı ve "Asistan ayarları" düğmesi | `flxChatAssistant`, `flxChatAssistantCloud` |
+| Sohbetler: aralık seçimi, sayaçlar, ayrıntı, günlük tablo, sohbet kartları, sohbeti aç | Sohbetler sekmesi | `flxChatAssistantStats`, `flxChatAssistantChats` |
+| Talimat: metin, not, yayına al, tam metin, bu metinle test, sürümler (düzenle, fark, test, yayına al), sunucunun hazır mesajları | Talimat sekmesi; kaydet çubuğu değişiklik varken sabit, ayrılırken uyarır | `flxChatPromptSave`, `…Activate`, `…Text`, `…Preview`, `…Templates` |
+| Belgeler: ekle, düzenle, sil, kısaltma kopyala, kullanım biçimi | Belgeler sekmesi | `flxChatAssistantDoc`, `…DocSave`, `…DocDelete` |
+| AI ile düzenle: oturum listesi, filtre, arama, adım adım çalışma, sohbet okuma izni, taslak farkı, yayına al / taslak kaydet / testte aç / vazgeç, ad, arşiv, sil, AI'ın testi | AI ile düzenle sekmesi | `flxChatEditorSessions`, `flxChatEditorSession`, `…Step`, `…SessionUpdate`, `…SessionDelete` |
+| Test sohbeti: kişi sekmeleri, rol/ad/telefon, kayıtlı personel, dosya (seç, sürükle, yapıştır), örnek kişi kartı, hazır düğmeler, test verisi, düşünme düzeyi, iz, model, önbellek, araç çağrıları, bilinenler, test bağışı durumu | Test sohbeti sekmesi. Hata satırları modele gönderilmez | `flxChatTestTurn`, `flxChatTestSeed` |
+| Benchmark: toplamlar, model tablosu, yeni çalıştırma (modeller, talimat, limit, gruplar, tahmini ücret), canlı ilerleme, durdur, devam et, geçmiş, rapor (.md / JSON), sil | Benchmark sekmesi. 10 sn'de bir, sekme görünürken yoklar | `flxChatBench`, `flxChatBenchRuns`, `flxChatBenchRun`, `…RunStart`, `…RunState`, `…RunStep`, `…RunDelete`, `flxChatBenchReport` |
+| Senaryolar: liste, ekle, düzenle, sürükleyip sırala, AI ile yaz, yalnız bunu çalıştır, hazırları geri yükle, sil | Benchmark > Senaryolar. Sıralama klavyeyle de olur | `flxChatBenchScenarioSave`, `…Delete`, `…Write`, `flxChatBenchScenariosReset` |
+| Hafıza: sayaçlar, en çok hafızası olanlar, kişinin hafızası | Hafıza sekmesi | `flxChatMemoryStats`, `flxChatContactMemory` |
+| Arka plan: işçi sayaçları, son işler, şimdi tara, işin izi | Arka plan sekmesi. 10 sn'de bir, sekme görünürken yoklar | `flxChatJobs`, `flxChatJobsScan`, `flxChatJobTrace` |
+
+Taşınmayan bir ayar, düğme ya da uyarı yok.
+
+### Açık borç
+
+- Yalnız silinen asistan ekranının çağırdığı REST uçları duruyor (dış istemci olabilir): `GET /bot/studio`, `/bot/chats`, `/bot/prompt*`, `/bot/docs*`, `/bot/editor*`, `/bot/test`, `/bot/seed`, `/bot/stats`, `/bot/bench*` (`/bot/bench/bg/{id}` hariç, o loopback), `/jobs`, `/jobs/scan`, `/jobs/{id}/trace`, `/memory/stats`. Aynı fonksiyonları çağırırlar. Kullanım kaydı incelenip silinebilir.
+- Rapor gönderimi hâlâ `flxc_reports_tick` + `spawn_cron` ile dürtülür. Jetonlu loopback, `flxChatReportStatus` ve `flxChatReportRun` yapılmadı.
+- Benchmark sunucunun kendine istek atamadığı yerde yalnız ekran açık ve görünürken ilerler.
+- 211 eski metin yalnız Türkçe ve İngilizce (`python3 plugins/flx-chat/tools/i18n.py --missing`). Bu sürümün yeni metinleri 10 dilde.
 
 ## Kararlar
 
 - Temsilci `FlxPerson` görür: yalnız `flxc_user_can_see_chat` ile görebildiği sohbetin telefonu. CRM'e özel alanlar yine `flxcrm_view`.
-- Rapor gönderimi: jobs ile aynı jetonlu loopback (kalıcı istisna) + durum sorgusu + çalıştırma mutation'ı. `spawn_cron` değil. Ekran sonraki parça.
+- Rapor gönderimi: jobs ile aynı jetonlu loopback (kalıcı istisna) + durum sorgusu + çalıştırma mutation'ı. `spawn_cron` değil. Loopback henüz yapılmadı (açık borç).
 - Sohbetten bağış/sertifika: mutation mevcut PHP'yi çağırır (`flxc_create_donation`, `flxc_make_certificate`). Donate ve Certificates GraphQL gelince ekran onlara geçer. İkinci kalıcı API yok (`docs/flx-chat/GRAPHQL.md`).
 - Kişi kartı sohbet bölümü: bu parçada yok. `gql/flx-crm-2` (PR #333) kayıt API'sinden sonra.

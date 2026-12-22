@@ -1,0 +1,4 @@
+.flx-free>*+*{margin-block-start:1.25rem}
+.flx-free.is-narrow{max-width:46rem}
+.is-center+.flx-free.is-narrow{margin-inline:auto}
+.flx-free>:is(.alignfull,.alignwide){margin-inline:0;width:auto;max-width:none}

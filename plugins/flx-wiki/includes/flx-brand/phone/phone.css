@@ -99,6 +99,7 @@
 	html:not([data-flxfw-theme]) body.flx-dark .flx-ph { --flx-ph-bg: #111827; --flx-ph-soft: #1F2937; --flx-ph-line: #374151; --flx-ph-ink: #F3F4F6; --flx-ph-muted: #9CA3AF; --flx-ph-ok: #22C55E; --flx-ph-bad: #F87171; }
 }
 html.flxfw-dark .flx-ph, html.flxa-dark .flx-ph { --flx-ph-bg: #111827; --flx-ph-soft: #1F2937; --flx-ph-line: #374151; --flx-ph-ink: #F3F4F6; --flx-ph-muted: #9CA3AF; --flx-ph-ok: #22C55E; --flx-ph-bad: #F87171; }
+html.flxa-dark .flx-ph { --flx-ph-bg: var(--flxa-surface, #111827); --flx-ph-soft: var(--flxa-surface-2, #1F2937); --flx-ph-line: var(--flxa-border-strong, #374151); --flx-ph-ink: var(--flxa-text, #F3F4F6); --flx-ph-muted: var(--flxa-muted, #9CA3AF); }
 
 /* 1.6.2: in wp-admin the field matches the other inputs (height, corners, border colour, text size). */
 body.wp-admin .flx-ph {

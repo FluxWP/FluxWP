@@ -1,0 +1,6 @@
+mutation FlxCertificateEventDelete($input: FlxCertificateEventDeleteInput!) {
+  flxCertificateEventDelete(input: $input) {
+    deleted
+    errors { code field message }
+  }
+}

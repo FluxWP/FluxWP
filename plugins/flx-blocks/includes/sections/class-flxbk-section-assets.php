@@ -56,12 +56,7 @@ final class FLXBK_Section_Assets {
 		if ( wp_style_is( $handle, 'registered' ) ) {
 			wp_enqueue_style( $handle );
 		}
-		$handle = 'flx-tone-' . $tone;
-		if ( ! wp_style_is( $handle, 'registered' ) ) {
-			wp_register_style( $handle, false, array( self::BASE ), FLXBK_VERSION );
-			wp_add_inline_style( $handle, FLXBK_Section_Tones::css( $tone ) );
-		}
-		wp_enqueue_style( $handle );
+		self::tone( $tone );
 		if ( ! $js ) {
 			return;
 		}
@@ -72,6 +67,20 @@ final class FLXBK_Section_Assets {
 		foreach ( $type['scripts'] as $name ) {
 			self::script( $name );
 		}
+	}
+
+	/**
+	 * Colours of a tone.
+	 *
+	 * @param string $tone Tone.
+	 */
+	public static function tone( string $tone ): void {
+		$handle = 'flx-tone-' . $tone;
+		if ( ! wp_style_is( $handle, 'registered' ) ) {
+			wp_register_style( $handle, false, array( self::BASE ), FLXBK_VERSION );
+			wp_add_inline_style( $handle, FLXBK_Section_Tones::css( $tone ) );
+		}
+		wp_enqueue_style( $handle );
 	}
 
 	/**

@@ -1,0 +1,6 @@
+mutation FlxChatBenchRunDelete($input: FlxChatBenchRunDeleteInput!) {
+  flxChatBenchRunDelete(input: $input) {
+    deletedId
+    errors { code message field }
+  }
+}

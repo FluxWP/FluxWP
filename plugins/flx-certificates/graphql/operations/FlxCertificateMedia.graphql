@@ -1,0 +1,16 @@
+query FlxCertificateMedia($kind: FlxCertificateMediaKind!, $search: String, $first: Int!, $after: String) {
+  flxCertificateMedia(kind: $kind, search: $search, first: $first, after: $after) {
+    totalCount
+    nodes { ...FlxCertificateMediaItem }
+  }
+}
+
+fragment FlxCertificateMediaItem on FlxCertificateMedia {
+  databaseId
+  title
+  mimeType
+  url
+  thumbUrl
+  width
+  height
+}

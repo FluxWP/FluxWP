@@ -1,5 +1,15 @@
 # Flux AI Chatbot
 
+## 0.7.8
+
+- Sohbet botu Flux Blocks sayfa bölümlerindeki yazıları da okur; bölümlerle kurulan sayfalar bilgi kaynağı olarak eksik kalmaz.
+
+## 0.7.7
+
+- Ayarlar ekranı medya kütüphanesini beklemeden, sayfa yenilenmeden açılır.
+- Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+
 ## 0.7.6
 
 - Sohbet avatarında çevrimiçi göstergesi artık kırpılmaz. Site simgesi daireye boşluklu yerleşir. Tema, sohbet kartları arasındaki boşluğu `--cb-card-gap` ile ayarlayabilir.

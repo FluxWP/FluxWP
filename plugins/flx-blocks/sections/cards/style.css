@@ -15,9 +15,9 @@
 .flx-look-plain .flx-cards__body{padding:1.25rem 0 0}
 .flx-s-cards.flx-look-list .flx-cards__item{flex-direction:row;align-items:center;gap:1.25rem;padding:1.25rem}
 .flx-s-cards.flx-look-list .flx-cards__body{padding:0}
-.flx-look-list .flx-media{width:clamp(5rem,4rem + 4vw,7rem);border-radius:calc(var(--s-radius)*.6)}
+.flx-s-cards.flx-look-list .flx-media{width:clamp(5rem,4rem + 4vw,7rem);border-radius:calc(var(--s-radius)*.6)}
 .flx-look-list .flx-card__ic{width:2rem;height:2rem;stroke-width:1.6;color:var(--_at)}
 .flx-look-overlay .flx-cards__item{width:100%;min-height:17rem}
 .flx-look-overlay .flx-cards__body{position:relative;justify-content:flex-end}
-.flx-look-overlay .flx-cover:after{z-index:1}
+.flx-s-cards.flx-look-overlay .flx-cover:after{z-index:1}
 .flx-look-overlay .flx-cards__more{margin-block-start:0}

@@ -53,12 +53,12 @@ flxt_ok( isset( $docs['FlxTestWrongParts'] ), 'the manifest of the test is known
 $slugs   = array_keys( array_filter( $known['files'], static fn( $path ) => str_contains( $path, '/graphql/persisted-queries.json' ) ) );
 $missing = array_diff( $slugs, array_keys( $known['parts'] ) );
 flxt_same( array(), array_values( $missing ), 'every package that ships operations ships persisted-needs.json' );
-$names = array_merge( array_keys( $known['parts'] ), array( 'wp', 'settings', 'cart' ) );
+$names = array_merge( array_keys( $known['parts'] ), array( 'wp', 'settings', 'cart', 'panel' ) ); // The parts of Flux GraphQL itself.
 $odd   = array();
 foreach ( $known['needs'] as $id => $needs ) {
 	$odd = array_merge( $odd, array_diff( explode( ' ', $needs ), $names ) );
 }
-flxt_same( array(), array_values( array_unique( $odd ) ), 'the lists name only packages of this site and wp, settings, cart' );
+flxt_same( array(), array_values( array_unique( $odd ) ), 'the lists name only packages of this site and the parts of Flux GraphQL' );
 
 // What a request needs.
 $same = static function ( array $want, ?array $got ): bool {

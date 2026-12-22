@@ -35,11 +35,20 @@ interface Route {
   compose: string | null;
 }
 
+/** The message id in the address; a damaged link keeps what it says instead of breaking the screen. */
+function idOf(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 function parseRoute(hash: string, start: string | undefined): Route {
   const [path = '', qs = ''] = (hash.startsWith('#/') ? hash.slice(2) : (start ?? '')).split('?');
   const [folder = '', id = ''] = path.split('/');
   if (folder === 'compose') return { folder: 'inbox', id: '', compose: new URLSearchParams(qs).get('to') ?? '' };
-  return isFolder(folder) ? { folder, id: decodeURIComponent(id), compose: null } : { folder: 'inbox', id: '', compose: null };
+  return isFolder(folder) ? { folder, id: idOf(id), compose: null } : { folder: 'inbox', id: '', compose: null };
 }
 
 /** Old links carry arguments (id, taslak, view, compose, to): the same place as a hash. */

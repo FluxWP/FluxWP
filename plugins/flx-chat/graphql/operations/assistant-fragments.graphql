@@ -1,0 +1,161 @@
+fragment FlxChatAiUsageFields on FlxChatAiUsage {
+  tokensIn
+  tokensOut
+  calls
+  cost
+  estimated
+  model
+  cacheRead
+  cacheWrite
+  fullCost
+  context {
+    total
+    calls
+    parts { name tokens percent }
+    heads { name tokens }
+    tools { name tokens }
+  }
+}
+
+fragment FlxChatMonthFields on FlxChatAiUsage {
+  tokensIn
+  tokensOut
+  calls
+  cost
+}
+
+fragment FlxChatPromptFields on FlxChatPrompt {
+  active
+  text
+  versions {
+    id
+    note
+    by
+    at { iso timestamp label relative }
+  }
+}
+
+fragment FlxChatAssistantDocItem on FlxChatAssistantDoc {
+  id
+  title
+  slug
+  mode
+  excerpt
+}
+
+fragment FlxChatMemoryPersonFields on FlxChatMemoryPerson {
+  chatId
+  title
+  phone
+  facts
+  summaries
+  tokens
+  updated { iso timestamp label relative }
+  url
+}
+
+fragment FlxChatTestBackgroundFields on FlxChatTestBackground {
+  code { code to channel until }
+  donations { index databaseId title amount method status date sample }
+  memory { value label }
+  reminders { title task when next }
+  reminderDraft
+  phones
+  emails
+  locked
+}
+
+fragment FlxChatEditorSessionFields on FlxChatEditorSession {
+  databaseId
+  title
+  archived
+  log { kind text }
+  base
+  draft
+  pending
+  usage { ...FlxChatMonthFields }
+  testHistory { role content }
+  background { ...FlxChatTestBackgroundFields }
+}
+
+fragment FlxChatJobsFields on FlxChatJobs {
+  enabled
+  max
+  reserved
+  hours
+  window
+  working
+  replying
+  summarizing
+  queued
+  waiting
+  doneToday
+  costToday
+  pausedReason
+  nodes {
+    databaseId
+    kind
+    status
+    title
+    url
+    attempts
+    created { iso timestamp label relative }
+    started { iso timestamp label relative }
+    finished { iso timestamp label relative }
+    ms
+    cost
+    tokens
+    note
+    manual
+    hasTrace
+  }
+}
+
+fragment FlxChatBenchScenarioFields on FlxChatBenchScenario {
+  id
+  group
+  title
+  desc
+  staff
+  setup
+  builtin
+  turns { role text who }
+  people { key staff name phone }
+  expect {
+    handoff
+    donation
+    priceList
+    orderQty
+    contains
+    notContains
+    tools
+    noTools
+    outbox
+    state
+    judge
+  }
+}
+
+fragment FlxChatBenchRunFields on FlxChatBenchRun {
+  databaseId
+  at { iso timestamp label relative }
+  by
+  model
+  judge
+  prompt
+  status
+  limit
+  cost
+  tokensIn
+  tokensOut
+  total
+  passed
+  failed
+  stalled
+  reason
+  cacheMode
+  cacheRead
+  cacheWrite
+  cacheSaved
+  groups { group passed total }
+}

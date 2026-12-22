@@ -53,6 +53,7 @@ function flxi_register_screens(): void {
 				'start'        => $route,
 				'container_id' => 'flxi-app',
 				'needs'        => 'templates' === $route ? array( 'wp.editor.initialize' ) : array(),
+				'late'         => true, // The editor is in one template's form: the screen opens without waiting for it.
 				'preload'      => static function ( array $query ) use ( $route ): array {
 					// A menu target uses its own tab. Direct links keep their filters and template key.
 					$items = $query ? flxi_screen_preload( $query ) : flxi_preload_for( $route );

@@ -29,7 +29,7 @@ final class FLXBK_Section_Pages {
 					self::row( 'split', 'image', 'base' ),
 					self::row( 'steps', 'row', 'soft' ),
 					self::row( 'donate', 'cards', 'base' ),
-					self::row( 'posts', 'featured', 'base' ),
+					self::row( 'posts', 'featured', 'base', array( 'query' => array( 'type' => 'post', 'count' => 4, 'order' => 'newest' ) ) ),
 					self::row( 'faq', 'boxed', 'soft' ),
 					self::row( 'cta', 'band', 'primary' ),
 				),

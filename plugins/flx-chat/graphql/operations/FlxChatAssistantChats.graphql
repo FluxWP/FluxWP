@@ -1,0 +1,20 @@
+query FlxChatAssistantChats($offset: Int) {
+  flxChatAssistantChats(offset: $offset) {
+    nodes {
+      databaseId
+      title
+      phone
+      status
+      closed
+      calledAs
+      fullName
+      order
+      donationId
+      messageCount
+      lastAt { iso timestamp label relative }
+      note
+      url
+    }
+    hasMore
+  }
+}

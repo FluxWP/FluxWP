@@ -74,6 +74,8 @@
   min-height: 32px; cursor: pointer; white-space: normal; overflow-wrap: anywhere;
 }
 .flx-reui :is(.cn-select-item,.cn-dropdown-menu-item)[data-disabled] { cursor: not-allowed; }
+/* A link in a menu is a menu item like the others, not accent text. */
+.flx-reui a.cn-dropdown-menu-item:not([data-variant="destructive"],:focus) { color: inherit; text-decoration: none; }
 .flx-reui .cn-select-item { padding-inline: 8px 32px; }
 .flx-reui .cn-select-item-indicator { right: auto; inset-inline-end: 8px; }
 .flx-reui .cn-button { cursor: pointer; font-weight: 600; text-decoration: none; }

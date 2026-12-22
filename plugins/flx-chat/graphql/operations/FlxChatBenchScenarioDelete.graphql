@@ -1,0 +1,6 @@
+mutation FlxChatBenchScenarioDelete($input: FlxChatBenchScenarioDeleteInput!) {
+  flxChatBenchScenarioDelete(input: $input) {
+    scenarios { ...FlxChatBenchScenarioFields }
+    errors { code message field }
+  }
+}

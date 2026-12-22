@@ -90,7 +90,7 @@ function flxs_slug() {
 /**
  * Telefonu tek biçime getirir: 905321234567 (başında + yok).
  * Türkiye numaraları 0532..., 532..., +90 532..., 0090 532..., +90 0532..., (0532) 123 45 67
- * şeklinde yazılabilir; boşluk, tire, parantez ve nokta yok sayılır. assets/js/admin.js normPhone ile aynı.
+ * şeklinde yazılabilir; boşluk, tire, parantez ve nokta yok sayılır. packages/modules/src/certificates/shared.tsx normPhone ile aynı.
  */
 function flxs_normalize_phone( $raw ) {
 	return flx_phone_digits( $raw, 'tr' );

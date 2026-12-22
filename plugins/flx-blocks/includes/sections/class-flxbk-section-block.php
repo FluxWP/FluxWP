@@ -29,6 +29,9 @@ final class FLXBK_Section_Block {
 		add_filter( 'content_save_pre', array( __CLASS__, 'clean_slashed' ), 9 );
 		add_filter( 'excerpt_allowed_blocks', array( __CLASS__, 'in_excerpts' ) );
 		add_filter( 'flx_readable_content', array( 'FLXBK_Section_Text', 'readable' ), 10, 2 );
+		add_filter( 'flxseo_faq_items', array( 'FLXBK_Section_Text', 'questions' ), 10, 2 );
+		add_filter( 'flx_content_strings', array( 'FLXBK_Section_Strings', 'read' ), 10, 2 );
+		add_filter( 'flx_content_set_strings', array( 'FLXBK_Section_Strings', 'write' ), 10, 2 );
 		FLXBK_Section_Outline::init();
 		FLXBK_Section_Assets::init();
 		if ( is_admin() ) {

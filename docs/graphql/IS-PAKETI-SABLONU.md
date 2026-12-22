@@ -35,11 +35,13 @@ Paket: <slug>  ·  Model: <Sonnet/Opus>  ·  Dal: gql/<slug>-<n>  ·  Bağımlı
 
 6. İstemci
    - plugins/<slug>/graphql/operations/*.graphql (dosya başına bir operasyon, Flx… adı).
-   - bun run --filter @fluxwp/graphql generate → persisted-queries.json (commit) + types/operations (commit dışı).
+   - bun run --filter @fluxwp/graphql generate → persisted-queries.json ve persisted-needs.json (commit; ikincisi her operasyonun hangi
+     paketlerin şemasına ihtiyaç duyduğunu söyler) + types/operations (commit dışı).
    - Şema parçası: bun run --filter @fluxwp/graphql schema -- plugins/<slug> → plugins/<slug>/graphql/schema.graphql
      (yerelde WP yoksa CI'nın graphql-schema-ci artifact'ından yalnız kendi dosyan). core.graphql commit edilmez.
    - Paket manifesti kaydeder: add_filter( 'flx_gql_persisted_manifests', fn( $m ) => $m + array( '<slug>' => __DIR__ . '/graphql/persisted-queries.json' ) );
-   - packages/modules/src/<modül>/ ekranları useFlxQuery/useFlxMutation'a geçer; elle API tipi silinir.
+   - packages/modules/src/<modül>/ ekranları useFlxQuery/useFlxMutation'a geçer; elle API tipi silinir. Bileşenler @fluxwp/ui/reui'dan,
+     renkler --flux-* değişkenlerinden gelir (docs/flx-admin/TEMA.md); bun tools/ui/reui.ts <modül> kalanı gösterir, CI artışa izin vermez.
    - Ekran kaydı packages/modules/src/<modül>/screens.ts (index.ts'e dokunulmaz, KURALLAR §12).
    - wp-admin'de wp-embed ile açılır; PHP ekranı bir sürüm "Klasik görünüm" olarak kalır.
 

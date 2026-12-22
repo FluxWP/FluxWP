@@ -1,0 +1,6 @@
+mutation FlxChatBenchRunStart($input: FlxChatBenchRunStartInput!) {
+  flxChatBenchRunStart(input: $input) {
+    run { ...FlxChatBenchRunFields }
+    errors { code message field }
+  }
+}

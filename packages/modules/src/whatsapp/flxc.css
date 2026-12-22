@@ -4,7 +4,7 @@
 
 #flxc-app {
 	--flxc-accent: #00a884;
-	--flxc-accent-ink: #008069;
+	--flxc-accent-ink: #007a64;
 	--flxc-accent-soft: #e7fce3;
 	--flxc-bg: #eae6df;
 	--flxc-panel: #ffffff;
@@ -17,7 +17,7 @@
 	--flxc-sys: #ffeecd;
 	--flxc-text: #111b21;
 	--flxc-text-2: #3b4a54;
-	--flxc-muted: #667781;
+	--flxc-muted: #5b6b74;
 	--flxc-line: #e9edef;
 	--flxc-hover: #f5f6f6;
 	--flxc-active: #f0f2f5;
@@ -60,7 +60,8 @@
 	--flxc-sys: #182229;
 	--flxc-text: #e9edef;
 	--flxc-text-2: #d1d7db;
-	--flxc-muted: #8696a0;
+	--flxc-muted: #94a3ac;
+	--flxc-danger: #f15c6d;
 	--flxc-line: #222d34;
 	--flxc-hover: #202c33;
 	--flxc-active: #2a3942;
@@ -88,7 +89,8 @@
 		--flxc-sys: #182229;
 		--flxc-text: #e9edef;
 		--flxc-text-2: #d1d7db;
-		--flxc-muted: #8696a0;
+		--flxc-muted: #94a3ac;
+		--flxc-danger: #f15c6d;
 		--flxc-line: #222d34;
 		--flxc-hover: #202c33;
 		--flxc-active: #2a3942;
@@ -419,7 +421,7 @@
 /* yazma alanı */
 #flxc-app .flxc-foot { position: relative; flex: none; background: var(--flxc-head); z-index: 2; }
 /* 1.88.0: account the reply goes from */
-#flxc-app .flxc-frombar { display: flex; align-items: center; gap: 6px; padding: 6px 12px 0 64px; font-size: 12.5px; color: var(--flxc-muted, #667781); }
+#flxc-app .flxc-frombar { display: flex; align-items: center; gap: 6px; padding: 6px 12px 0 64px; font-size: 12.5px; color: var(--flxc-muted); }
 #flxc-app .flxc-frombar .flxc-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 4px; cursor: pointer; color: inherit; font: inherit; font-weight: 600; }
 #flxc-app .flxc-frombar em { font-style: normal; font-weight: 400; }
 #flxc-app .flxc-frombar .flxc-i { width: 16px; height: 16px; }
