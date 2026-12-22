@@ -3,9 +3,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { FolderOpen, PanelLeft, SquarePen } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Modal } from '@fluxwp/ui';
+import { Alert, AlertDescription, Button } from '@fluxwp/ui/reui';
 import { useHost } from '../../host';
-import { useAi } from '../common';
+import { ConfirmDialog, useAi } from '../common';
 import { useChatApi } from './api';
 import { Composer, type PendingFile } from './Composer';
 import { Body } from './Messages';
@@ -413,16 +413,16 @@ export function ChatScreen() {
       )}
       <section className="flxai-chatmain">
         <header className="flxai-chath">
-          <button type="button" className="flxai-ibtn" aria-pressed={sideOpen} title={t('Chats')} aria-label={t('Chats')} onClick={() => setSideOpen(!sideOpen)}>
-            <PanelLeft size={16} />
-          </button>
+          <Button type="button" variant={sideOpen ? 'secondary' : 'ghost'} size="icon-sm" aria-pressed={sideOpen} title={t('Chats')} aria-label={t('Chats')} onClick={() => setSideOpen(!sideOpen)}>
+            <PanelLeft aria-hidden="true" />
+          </Button>
           <h2>{chat?.title || t('New chat')}</h2>
-          <button type="button" className="flxai-ibtn" disabled={running} title={t('New chat')} aria-label={t('New chat')} onClick={newChat}>
-            <SquarePen size={16} />
-          </button>
-          <button type="button" className="flxai-ibtn" aria-pressed={wsOpen} title={t('Workspace')} aria-label={t('Workspace')} onClick={() => setWsOpen(!wsOpen)}>
-            <FolderOpen size={16} />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" disabled={running} title={t('New chat')} aria-label={t('New chat')} onClick={newChat}>
+            <SquarePen aria-hidden="true" />
+          </Button>
+          <Button type="button" variant={wsOpen ? 'secondary' : 'ghost'} size="icon-sm" aria-pressed={wsOpen} title={t('Workspace')} aria-label={t('Workspace')} onClick={() => setWsOpen(!wsOpen)}>
+            <FolderOpen aria-hidden="true" />
+          </Button>
         </header>
         <div ref={bodyEl} className="flxai-chatbody">
           <Body
@@ -466,10 +466,13 @@ export function ChatScreen() {
           />
         </div>
         {boot && !boot.ready && (
-          <div className="flxai-notice is-warn">
-            {t('Flux AI is not set up yet: an API key and a model are needed.')}{' '}
-            {boot.canManage && <a href={settingsUrl}>{t('Settings')}</a>}
-          </div>
+          <Alert variant="warning" role="status" className="flxai-chatnote">
+            <AlertDescription>
+              <span>
+                {t('Flux AI is not set up yet: an API key and a model are needed.')} {boot.canManage && <a href={settingsUrl}>{t('Settings')}</a>}
+              </span>
+            </AlertDescription>
+          </Alert>
         )}
         <Composer
           api={api}
@@ -496,25 +499,17 @@ export function ChatScreen() {
       )}
       {models && <ModelPicker api={api} current={curModel} defaultLabel={boot?.modelLabel ?? ''} onPick={(id) => void pickModel(id)} onClose={() => setModels(false)} />}
       {asking && (
-        <Modal title={t('Go back to this point')} onClose={() => setAsking(null)}>
-          <p>{t('The conversation after this message will be deleted. Continue?')}</p>
-          <div className="flxai-appr-acts">
-            <button type="button" className="flxai-btn" onClick={() => setAsking(null)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxai-btn is-danger"
-              onClick={() => {
-                const id = asking;
-                setAsking(null);
-                rewind(id, 'keep').catch((e: unknown) => setErr(e instanceof Error ? e.message : String(e)));
-              }}
-            >
-              {t('Go back')}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={t('Go back to this point')}
+          text={t('The conversation after this message will be deleted. Continue?')}
+          action={t('Go back')}
+          onConfirm={() => {
+            const id = asking;
+            setAsking(null);
+            rewind(id, 'keep').catch((e: unknown) => setErr(e instanceof Error ? e.message : String(e)));
+          }}
+          onClose={() => setAsking(null)}
+        />
       )}
     </div>
   );
