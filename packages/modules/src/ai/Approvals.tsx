@@ -65,6 +65,7 @@ export function Approvals() {
       id: 'change',
       label: t('Change request'),
       minPreset: 'simple',
+      className: 'flxai-col-block',
       render: (c) => (
         <div className="flxai-cell">
           <strong>
@@ -79,6 +80,7 @@ export function Approvals() {
       id: 'files',
       label: t('Files'),
       minPreset: 'simple',
+      className: 'flxai-col-block',
       locked: true,
       render: (c) => (
         <ul className="flxai-files">
@@ -121,6 +123,7 @@ export function Approvals() {
       id: 'tool',
       label: t('Tool'),
       minPreset: 'simple',
+      className: 'flxai-col-block',
       render: (it) => (
         <div className="flxai-cell">
           <strong>{it.title}</strong>

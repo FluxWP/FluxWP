@@ -277,7 +277,7 @@ function Inbox() {
               const last = c.lastMessage ? (c.lastMessage.role === 'AGENT' ? t('You') + ': ' : c.lastMessage.role === 'BOT' ? '✦ ' : '') + plain(c.lastMessage.body) : '';
               return (
                 <li key={c.id}>
-                  <Button type="button" variant={c.databaseId === cur ? 'secondary' : 'ghost'} size={null} className={'flxcb-iitem' + (c.unread ? ' is-unread' : '')} aria-current={c.databaseId === cur || undefined} onClick={() => choose(c.databaseId)}>
+                  <Button type="button" variant="ghost" size={null} className={'flxcb-iitem' + (c.unread ? ' is-unread' : '')} aria-current={c.databaseId === cur || undefined} onClick={() => choose(c.databaseId)}>
                     <Face c={c} />
                     <span className="flxcb-iitem__b">
                       <span className="flxcb-iitem__r">

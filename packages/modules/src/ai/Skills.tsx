@@ -250,7 +250,7 @@ function SkillEditor({ slug, tab, go }: { slug: string | null; tab: string; go: 
           <TabsContent value="files">
             <FilesTab d={d} go={go} refresh={refresh} />
           </TabsContent>
-          <TabsContent value="tests">
+          <TabsContent value="tests" className="flxai-stack">
             <TestsTab d={d} refresh={refresh} />
           </TabsContent>
         </Tabs>

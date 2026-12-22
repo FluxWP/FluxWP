@@ -74,6 +74,7 @@ export function History() {
       id: 'chat',
       label: t('Chat'),
       minPreset: 'simple',
+      className: 'flxai-col-block',
       render: (c) => (
         <div className="flxai-cell">
           <span className="flxai-row">

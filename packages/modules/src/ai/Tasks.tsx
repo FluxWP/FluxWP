@@ -173,7 +173,7 @@ export function Tasks() {
       render: (k) =>
         k.runs > 0 ? (
           <div className="flxai-cell">
-            <span>{t('Runs: %s', num(k.runs))}</span>
+            <span>{num(k.runs)}</span>
             <small>{[k.avgMs ? t('avg. %s', ms(k.avgMs)) : '', k.cost > 0 ? usd(k.cost) : ''].filter(Boolean).join(' · ')}</small>
           </div>
         ) : (

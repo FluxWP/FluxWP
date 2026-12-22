@@ -66,7 +66,7 @@ function SystemList() {
       minPreset: 'simple',
       locked: true,
       render: (s) => (
-        <div className="flxai-row is-end is-tight">
+        <div className="flxai-row is-end">
           <Button asChild variant="ghost" size="xs">
             <a href={adminUrl + 'admin.php?page=flx-ai-log&days=30&source=' + encodeURIComponent(s.source)}>{t('Logs')}</a>
           </Button>

@@ -60,6 +60,7 @@ form.flxai-stack,section.flxai-stack{gap:16px}
 .flxai-app .flxai-col-wide{min-width:260px}
 .flxai-app .flxai-col-input{min-width:280px}
 .flxai-app .flxai-files{display:grid;gap:4px;padding:0;list-style:none}
+.flxai-diffcount{white-space:nowrap}
 .flxai-diffcount b{color:var(--flux-success)}
 .flxai-diffcount i{color:var(--flux-danger);font-style:normal}
 /* Overview and billing */
@@ -72,6 +73,7 @@ form.flxai-stack,section.flxai-stack{gap:16px}
 /* Dialogs and panels */
 .flxai-app.flx-reui .flxai-dialog.is-wide{width:min(860px,calc(100vw - 32px));max-width:none}
 .flxai-tx{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.flxai-app .cn-sheet-content>.flxai-tx{padding:0 16px 16px}
 .flxai-tx-msg.is-user{justify-self:end;max-width:90%;padding:8px 12px;border-radius:10px;background:var(--flux-surface2)}
 .flxai-tx-who{font-size:12.5px;font-weight:600}
 /* MCP */
@@ -86,6 +88,13 @@ form.flxai-stack,section.flxai-stack{gap:16px}
 .flxai-swatch{display:inline-flex;align-items:center;gap:4px}
 .flxai-swatch>i{width:18px;height:18px;border:1px solid var(--flux-border);border-radius:4px}
 [dir=rtl] .flxai-flip{transform:scaleX(-1)}
+/* Lists turn into cards on a phone: long texts get the whole line, short ones stay next to their label. */
+@media (max-width:782px){
+  .flxai-app :is(.flxai-col-wide,.flxai-col-input){min-width:0}
+  .flxai-app .flx-data__table .flxai-cell{justify-items:end}
+  .flxai-app .flx-data__table>tbody>tr>td:is(.flxai-col-wide,.flxai-col-input,.flxai-col-block){display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:2px;text-align:start}
+  .flxai-app .flx-data__table>tbody>tr>td:is(.flxai-col-wide,.flxai-col-input,.flxai-col-block) .flxai-cell{justify-items:start}
+}
 @media (max-width:800px){
   .flxai-grid.flxai-bill{grid-template-columns:minmax(0,1fr)}
   .flxai-withbtn{flex-wrap:wrap}

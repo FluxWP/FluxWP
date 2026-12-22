@@ -14,7 +14,7 @@
 .flxai-side{display:flex;flex-direction:column;gap:8px;min-height:0;padding:12px;border-inline-end:1px solid var(--flux-border)}
 .flxai-side-l{display:flex;flex:1;flex-direction:column;gap:2px;min-height:0;margin-inline:-4px;padding:2px 4px;overflow:auto}
 .flxai-si{display:flex;flex:none;align-items:center;gap:2px}
-.flxai-app .flxai-si-main{display:grid;flex:1;gap:1px;justify-items:start;min-width:0;padding:7px 8px;border-radius:8px;text-align:start;white-space:nowrap}
+.flxai-app .flxai-si-main{display:grid;flex:1;grid-template-columns:minmax(0,1fr);gap:1px;justify-items:start;min-width:0;padding:7px 8px;border-radius:8px;text-align:start;white-space:nowrap}
 .flxai-si-t{display:flex;align-items:center;gap:6px;max-width:100%;font-weight:500}
 .flxai-si-t>span:last-child,.flxai-si-main>small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 /* Conversation */
@@ -106,13 +106,15 @@
 .flxai-cbox{position:relative;display:grid;gap:4px;padding:8px 10px 6px;border:1px solid var(--flux-border);border-radius:14px}
 .flxai-cbox:focus-within{border-color:var(--flux-focus);box-shadow:0 0 0 1px var(--flux-focus)}
 .flxai-app.flx-reui .flxai-cbox .cn-textarea{min-height:30px;max-height:200px;padding:2px;border:0;background:none;box-shadow:none;outline:0;resize:none;field-sizing:fixed}
+/* The box around the field shows the focus. */
+.flxai-app.flx-reui .flxai-cbox .cn-textarea:focus-visible{box-shadow:none!important}
 .flxai-cbar{display:flex;align-items:center;gap:4px}
 .flxai-app .flxai-send{border-radius:50%}
 .flxai-chint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:5px;color:var(--flux-text-muted);font-size:12px}
 .flxai-app .flxai-model{display:inline-flex;align-items:center;gap:4px;margin-inline-start:-4px;padding-inline:4px;color:inherit;font-weight:400}
 .flxai-slash{position:absolute;inset-inline:0;bottom:calc(100% + 6px);z-index:5;max-height:320px;padding:4px;overflow:auto;border:1px solid var(--flux-border);border-radius:12px;background:var(--flux-surface);box-shadow:0 8px 28px rgb(0 0 0 / .14)}
 .flxai-sl-g,.flxai-app .flxai-msec{padding:8px 8px 2px;color:var(--flux-text-muted);font-size:12px;font-weight:600}
-.flxai-app .flxai-sl-i,.flxai-app .flxai-mrow{display:grid;justify-items:start;width:100%;padding:7px 10px;border-radius:8px;font-weight:400;text-align:start;white-space:normal}
+.flxai-app .flxai-sl-i,.flxai-app .flxai-mrow{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;width:100%;padding:7px 10px;border-radius:8px;font-weight:400;text-align:start;white-space:normal}
 .flxai-sl-t{display:grid}
 .flxai-sl-i b,.flxai-mrow b{font-weight:600}
 .flxai-sl-empty{padding:8px;color:var(--flux-text-muted)}

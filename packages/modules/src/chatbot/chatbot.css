@@ -3,6 +3,7 @@
 .flxcb>.flx-page__body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .flxcb :is(.flxcb-form,.flxcb-iconv) a:not([data-slot]){color:var(--flux-primary-text)}
 .flxcb :is(.flxcb-form,.flxcb-iconv) a:not([data-slot]):hover{color:var(--flux-link-hover)}
+.flxcb>.flx-page__body>.flx-tabs{margin-bottom:0}
 .flxcb-stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 /* Settings and the preview that stays in view */
 .flxcb-layout{display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:18px;align-items:start}
@@ -76,6 +77,7 @@
 .flxcb .flxcb-iitems>li{margin:0}
 .flxcb .flxcb-iitems>.flxcb-iitems__empty{padding:30px 12px;color:var(--flux-text-muted);text-align:center}
 .flxcb.flx-reui .flxcb-iitem{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px;border-radius:10px;font-weight:400;text-align:start;white-space:nowrap}
+.flxcb.flx-reui .flxcb-iitem[aria-current]{background:var(--flux-selected)}
 .flxcb-iitem__b{display:grid;flex:1;gap:3px;grid-template-columns:minmax(0,1fr)}
 .flxcb-iitem__r{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .flxcb-iitem__r>:is(strong,small,.flxcb-iitem__last){overflow:hidden;text-overflow:ellipsis}
@@ -112,7 +114,7 @@
 .flxcb-im{display:flex;flex-direction:column;align-items:flex-start;max-width:78%}
 .flxcb-im.is-agent{align-items:flex-end;align-self:flex-end}
 .flxcb-im__b{padding:8px 12px;border:1px solid var(--flux-border);border-radius:14px;border-end-start-radius:4px;background:var(--flux-surface);overflow-wrap:anywhere}
-.flxcb-im.is-bot>.flxcb-im__b{border-color:transparent;background:var(--flux-selected)}
+.flxcb-im.is-bot>.flxcb-im__b{border-color:transparent;background:color-mix(in srgb,var(--flux-primary) 12%,var(--flux-surface))}
 .flxcb-im.is-agent>.flxcb-im__b{border-color:transparent;border-end-start-radius:14px;border-end-end-radius:4px;background:var(--flux-primary);color:var(--flux-primary-contrast)}
 .flxcb.flx-reui .flxcb-im.is-agent :is(.flxcb-itx a,.flxcb-ifile){color:inherit}
 .flxcb-im__m{margin:3px 4px 0;color:var(--flux-text-muted);font-size:12px}
@@ -141,6 +143,8 @@
   .flxcb-inbox.has-conv>.flxcb-ilist,.flxcb-inbox:not(.has-conv)>.flxcb-iconv{display:none}
   .flxcb-ilist{border-inline-end:0}
   .flxcb.flx-reui .flxcb-ihead__back{display:inline-flex}
+  .flxcb-ihead{flex-wrap:wrap}
+  .flxcb-ihead__a{flex:1 0 100%}
   .flxcb-icomp__row>[type=submit]>span{display:none}
   .flxcb-im{max-width:90%}
 }
