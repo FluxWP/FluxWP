@@ -820,7 +820,8 @@
 			if (!D || seq !== D.seq) return;
 			if (cached) { delete PC[pid]; if (e.status !== 404) { schedule(3000); return; } }
 			Y.fail(e);
-			D.ed.classList.remove('is-loading');
+			// Sayfa yüklenmedi: "is-loading" kalır ki hata metni içerik sayılıp kaydedilmesin.
+			D.ed.setAttribute('contenteditable', 'false');
 			Y.clear(D.ed).appendChild(h('.flxg-empty', h('p', e.message)));
 		});
 	}
@@ -1091,6 +1092,8 @@
 	 * ================================================================== */
 	/** Değişen bloklar: içerik farkı, sıra farkı (yalnız bilinen bloklar arasında), silinenler. */
 	function collect() {
+		// Sayfa daha yüklenmediyse (iskelet ya da yükleme hatası) kaydedilecek bir şey yoktur.
+		if (D.ed.classList.contains('is-loading')) return { ops: [], html: {}, order: [] };
 		normalize();
 		var ops = [];
 		var html = {};
