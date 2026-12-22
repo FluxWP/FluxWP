@@ -1,0 +1,23 @@
+query FlxSetupPresetHistory($page: Int) {
+  flxSetupPresetHistory(page: $page) {
+    total
+    page
+    pages
+    rows {
+      at
+      kind
+      action
+      title
+      preset
+      source
+      user
+      run
+      canUndo
+      counts {
+        status
+        label
+        count
+      }
+    }
+  }
+}

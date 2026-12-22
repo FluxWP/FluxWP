@@ -1,0 +1,11 @@
+mutation FlxSetupPresetRequirements($input: FlxSetupPresetRequirementsInput!) {
+  flxSetupPresetRequirements(input: $input) {
+    lines {
+      ok
+      text
+    }
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

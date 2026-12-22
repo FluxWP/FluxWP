@@ -158,3 +158,26 @@ fragment FlxSetupCloudFields on FlxSetupCloud {
     kind
   }
 }
+
+fragment FlxSetupPresetValueFields on FlxSetupPresetValue {
+  kind
+  text
+  truncated
+  colors {
+    name
+    value
+  }
+  image
+}
+
+fragment FlxSetupProfileFields on FlxSetupProfileField {
+  key
+  label
+  kind
+  value
+  items {
+    key
+    value
+  }
+  image
+}

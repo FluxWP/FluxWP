@@ -12319,12 +12319,6 @@ parameters:
 			path: ../../plugins/flx-seo/includes/php-guvenlik.php
 
 		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: ../../plugins/flx-setup/includes/admin.php
-
-		-
 			message: '#^Callback expects 1 parameter, \$accepted_args is set to 2\.$#'
 			identifier: arguments.count
 			count: 1

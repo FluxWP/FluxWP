@@ -1,0 +1,28 @@
+query FlxSetupPresets {
+  flxSetupPresets {
+    presets {
+      id
+      name
+      description
+      version
+      error
+      applied
+      appliedAt
+      queued
+      missing
+      missingPlugins
+      updates {
+        id
+        title
+        description
+      }
+    }
+    patches {
+      id
+      title
+      source
+      user
+      at
+    }
+  }
+}

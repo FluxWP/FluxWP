@@ -1,0 +1,8 @@
+mutation FlxSetupPresetPatchReject($input: FlxSetupPresetPatchRejectInput!) {
+  flxSetupPresetPatchReject(input: $input) {
+    ok
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

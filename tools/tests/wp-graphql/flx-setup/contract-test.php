@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXK_DIR . 'graphql/p
 		$GLOBALS['flxk_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 22, count( $GLOBALS['flxk_ops'] ), 'FluxWP Panel ships 22 persisted operations' );
+flxt_same( 36, count( $GLOBALS['flxk_ops'] ), 'FluxWP Panel ships 36 persisted operations' );
 
 function flxk_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxk_ops'][ $name ], $vars, $user );
@@ -174,6 +174,9 @@ if ( in_array( 'site-kit', $ids, true ) ) {
 	flxt_ok( ! in_array( 'site-kit', array_column( $r['data']['flxSetupGoogleCards'] ?? array(), 'id' ), true ), 'google cards: closed card is left out' );
 	delete_option( 'flxk_google_cards' );
 }
+
+// Presets.
+require __DIR__ . '/presets.php';
 
 // Wizard.
 $r = flxk_t_op( 'FlxSetupWizardStep', array( 'input' => array( 'kind' => 'NAME', 'value' => 'Panel Test' ) ), $admin );

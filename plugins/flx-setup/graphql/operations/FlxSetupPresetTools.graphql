@@ -1,0 +1,10 @@
+query FlxSetupPresetTools {
+  flxSetupPresetTools {
+    sections {
+      key
+      label
+    }
+    exportUrl
+    mcpDirect
+  }
+}
