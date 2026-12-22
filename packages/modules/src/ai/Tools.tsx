@@ -21,7 +21,7 @@ export function Tools() {
   const qc = useQueryClient();
   const q = useFlxQuery(FlxAiTools, {});
   const [text, setText] = useState('');
-  const [src, setSrc] = useState('');
+  const [src, setSrc] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('src') ?? ''); // "Manage tools" of a system
   const [kind, setKind] = useState('');
   const [state, setState] = useState('');
   const [sel, setSel] = useState<Set<string>>(new Set());

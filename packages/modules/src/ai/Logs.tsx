@@ -58,9 +58,10 @@ function logColumns({ t, num, usd, ms }: AiT, open: (id: number) => void): DataT
 export function Logs() {
   const ai = useAi();
   const { t, lang } = ai;
-  const [days, setDays] = useState(DEFAULT_DAYS);
+  const [link] = useState(() => new URLSearchParams(window.location.search)); // "Logs" of a system: &days=30&source=…
+  const [days, setDays] = useState(() => (DAYS.includes(Number(link.get('days'))) ? Number(link.get('days')) : DEFAULT_DAYS));
   const [kind, setKind] = useState<FlxAiLogKind | ''>('');
-  const [source, setSource] = useState('');
+  const [source, setSource] = useState(() => link.get('source') ?? '');
   const [errorsOnly, setErrorsOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [per, setPer] = useState(() => listPerPage(TABLE_ID, 50));
