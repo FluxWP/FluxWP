@@ -103,16 +103,21 @@ it('does not pick the item that slides under the pointer while the menu opens', 
     </DropdownMenu>,
   ));
   const send = (el: Element, type: string, y: number) => act(async () => {
-    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 50, clientY: y }));
+    const Ev = type === 'click' ? MouseEvent : PointerEvent;
+    el.dispatchEvent(new Ev(type, { bubbles: true, cancelable: true, button: 0, clientX: 50, clientY: y }));
     await new Promise((r) => setTimeout(r, 5));
   });
-  // Released where it was pressed: the sheet covers the button.
+  // Mouse: released where it was pressed, the sheet covers the button.
   await send(find('button'), 'pointerdown', 50);
   await send(find('[role=menuitem]'), 'pointerup', 50);
   expect(onSelect).not.toHaveBeenCalled();
   expect(find('[role=menu]')).toBeTruthy();
+  // Touch: the finger's release stays with the button, its click goes to what is on top now.
+  await send(find('[role=menuitem]'), 'click', 50);
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(find('[role=menu]')).toBeTruthy();
   // A press of its own on the same spot, and press-drag-release, still choose.
-  await send(find('[role=menuitem]'), 'pointerup', 50);
+  for (const type of ['pointerdown', 'pointerup', 'click']) await send(find('[role=menuitem]'), type, 50);
   expect(onSelect).toHaveBeenCalledTimes(1);
   await send(find('button'), 'pointerdown', 50);
   await send(find('[role=menuitem]'), 'pointerup', 120);

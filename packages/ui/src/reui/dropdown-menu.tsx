@@ -14,10 +14,14 @@ function DropdownMenu({
 }
 
 /**
- * Where the press that opened the menu started. In narrow windows the menu is a bottom sheet that can cover its
- * button: letting go of the mouse there must not pick the item that is now under the pointer (as in Radix Select).
+ * Where the press that opened the menu started. On phones and in narrow windows the menu is a bottom sheet that can
+ * cover its button: the rest of that press (release, tap) must not pick the item now under the finger, as in Radix
+ * Select. The next press starts clean.
  */
 let opening: { x: number; y: number } | null = null
+const forget = () => { opening = null }
+const samePress = (event: React.MouseEvent) =>
+  opening !== null && Math.hypot(event.clientX - opening.x, event.clientY - opening.y) <= 10
 
 function DropdownMenuTrigger({
   onPointerDown,
@@ -28,7 +32,7 @@ function DropdownMenuTrigger({
       data-slot="dropdown-menu-trigger"
       onPointerDown={(event) => {
         opening = { x: event.clientX, y: event.clientY }
-        window.addEventListener("pointerup", () => setTimeout(() => { opening = null }), { once: true, capture: true })
+        window.addEventListener("pointerdown", forget, { once: true, capture: true })
         onPointerDown?.(event)
       }}
       {...props}
@@ -42,6 +46,7 @@ function DropdownMenuContent({
   align = "start",
   sideOffset = 4,
   onPointerUpCapture,
+  onClickCapture,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & {
   container?: HTMLElement | null
@@ -56,8 +61,15 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         onPointerUpCapture={(event) => {
-          if (opening && Math.hypot(event.clientX - opening.x, event.clientY - opening.y) <= 10) event.stopPropagation()
+          if (samePress(event)) event.stopPropagation()
           onPointerUpCapture?.(event)
+        }}
+        onClickCapture={(event) => {
+          if (samePress(event)) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+          onClickCapture?.(event)
         }}
         className={cn(
           "cn-dropdown-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--radix-dropdown-menu-content-available-height) w-max origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto data-[state=closed]:overflow-hidden",
