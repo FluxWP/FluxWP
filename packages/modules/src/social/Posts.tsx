@@ -1,11 +1,27 @@
 // Posts list and the approvals queue: tabs, search and filters, bulk actions, row actions, load more.
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CheckCheck, Clock, Copy, Ellipsis, Inbox, MessageSquare, Pencil, Play, Plus, Repeat, Search, Trash2 } from 'lucide-react';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxSocialPostBulkAct, FlxSocialPostDelete, FlxSocialPostDuplicate, FlxSocialPosts } from '@fluxwp/graphql/operations';
 import type { FlxSocialBulkAction, FlxSocialPostStatus } from '@fluxwp/graphql/types';
-import { Icon, Loading } from '@fluxwp/ui';
-import { NetDot, StatusBadge, STATUS_KEYS, errorText, excerpt, payloadError, postTime, useSocial, type Post, type Query } from './common';
+import { Check, Loading } from '@fluxwp/ui';
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Input,
+  SelectField,
+  SelectOption,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@fluxwp/ui/reui';
+import { NetDot, StatusBadge, STATUS_KEYS, errorText, excerpt, payloadError, postTime, useSocial, TARGET_KEYS, type Post, type Query } from './common';
+import { Blank, Note } from './parts';
 
 const PAGE = 20;
 const TABS: { id: string; label: string; status: FlxSocialPostStatus[] }[] = [
@@ -146,115 +162,93 @@ export function PostsPage({ approvals, initial }: { approvals: boolean; initial:
 
   const head = s.topSlot
     ? createPortal(
-        <label className="flxsm-searchbox">
-          <Icon name="search" size={16} />
-          <input type="search" className="flxsm-search" value={search} placeholder={t('Search text, title or tag')} aria-label={t('Search posts')} onChange={(e) => setSearch(e.target.value)} />
-        </label>,
+        <div className="flxsm-searchbox">
+          <Search size={16} aria-hidden="true" />
+          <Input type="search" value={search} placeholder={t('Search text, title or tag')} aria-label={t('Search posts')} onChange={(e) => setSearch(e.target.value)} />
+        </div>,
         s.topSlot,
       )
     : null;
 
-  return (
-    <div className="flxsm-posts">
-      {head}
-      {approvals ? (
-        <p className="flxsm-muted flxsm-lead">{t('Posts waiting for someone who can publish to approve them.')}</p>
-      ) : (
-        <div className="flxsm-toolbar">
-          <div className="flxsm-tabs" role="tablist">
-            {TABS.map((x) => (
-              <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className={'flxsm-tab' + (tab === x.id ? ' is-on' : '')} onClick={() => setTab(x.id)}>
-                {t(x.label)}
-              </button>
-            ))}
-          </div>
-          <div className="flxsm-row">
-            <select className="flxsm-sel" value={account} aria-label={t('Account')} onChange={(e) => setAccount(e.target.value)}>
-              <option value="">{t('All accounts')}</option>
-              {s.accounts.map((a) => (
-                <option key={a.id} value={a.databaseId}>
-                  {(s.net(a.provider)?.label ?? a.provider) + ' › ' + a.name}
-                </option>
-              ))}
-            </select>
-            <label className="flxsm-chk">
-              <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
-              <span>{t('Only mine')}</span>
-            </label>
-          </div>
-        </div>
-      )}
-
+  const body = (
+    <>
       {sel.length > 0 && (
-        <div className="flxsm-bulk" role="toolbar">
+        <div className="flxsm-bulk" role="toolbar" aria-label={t('Actions')}>
           <span>{t('{n} selected', { n: sel.length })}</span>
           {bulkActions
             .filter((b) => b.show)
             .map((b) => (
-              <button key={b.action} type="button" className={'flxsm-btn' + (b.danger ? ' is-danger' : '')} disabled={bulk.isPending} onClick={() => runBulk(b.action)}>
+              <Button key={b.action} type="button" size="sm" variant={b.danger ? 'destructive' : 'outline'} disabled={bulk.isPending} onClick={() => runBulk(b.action)}>
                 {b.label}
-              </button>
+              </Button>
             ))}
-          <button type="button" className="flxsm-link" onClick={() => setSel([])}>
+          <Button type="button" variant="link" size="sm" onClick={() => setSel([])}>
             {t('Clear')}
-          </button>
+          </Button>
         </div>
       )}
 
       {list.isLoading ? (
         <Loading />
       ) : list.isError ? (
-        <div className="flxsm-notice is-error">{errorText(list.error, t('Something went wrong.'))}</div>
+        <Note kind="error">{errorText(list.error, t('Something went wrong.'))}</Note>
       ) : !rows.length ? (
-        <div className="flxsm-empty">
-          <Icon name={approvals ? 'check' : 'inbox'} size={28} />
-          <h3>{approvals ? t('Nothing waiting for approval') : t('No posts')}</h3>
-          {!approvals && <p>{t('Create your first post; you can share to several accounts at once, with a separate text for each.')}</p>}
+        <Blank
+          icon={approvals ? <CheckCheck size={28} aria-hidden="true" /> : <Inbox size={28} aria-hidden="true" />}
+          title={approvals ? t('Nothing waiting for approval') : t('No posts')}
+          text={approvals ? undefined : t('Create your first post; you can share to several accounts at once, with a separate text for each.')}
+        >
           {!approvals && (
-            <button type="button" className="flxsm-btn is-primary" onClick={() => s.edit(null)}>
-              <Icon name="plus-alt" size={15} /> {t('New post')}
-            </button>
+            <Button type="button" onClick={() => s.edit(null)}>
+              <Plus /> {t('New post')}
+            </Button>
           )}
-        </div>
+        </Blank>
       ) : (
-        <div className="flxsm-plist">
+        <ul className="flxsm-plist">
           {rows.map((p) => {
             const m = p.media[0];
             const thumb = m ? m.thumb || (m.kind === 'image' ? m.url : '') : '';
             const ts = postTime(p);
             return (
-              <div key={p.id} className={'flxsm-prow' + (sel.includes(p.id) ? ' is-sel' : '')} onClick={() => s.detail(p)}>
-                <label className="flxsm-pck" onClick={(e) => e.stopPropagation()}>
-                  <input type="checkbox" aria-label={t('Select')} checked={sel.includes(p.id)} onChange={(e) => setSel(e.target.checked ? [...sel, p.id] : sel.filter((x) => x !== p.id))} />
-                </label>
-                <div className={'flxsm-pthumb' + (thumb ? '' : ' is-text')}>
-                  {thumb ? <img src={thumb} alt="" loading="lazy" /> : <Icon name="comment" size={18} />}
+              <li key={p.id} className={'flxsm-prow' + (sel.includes(p.id) ? ' is-sel' : '')}>
+                <Check
+                  className="flxsm-pck"
+                  aria-label={t('Select') + ': ' + excerpt(p, t)}
+                  checked={sel.includes(p.id)}
+                  onChange={(on) => setSel(on ? [...sel, p.id] : sel.filter((x) => x !== p.id))}
+                />
+                <div className="flxsm-pthumb">
+                  {thumb ? <img src={thumb} alt="" loading="lazy" /> : <MessageSquare size={18} aria-hidden="true" />}
                   {m?.kind === 'video' && (
                     <span className="flxsm-pplay">
-                      <Icon name="play" size={12} />
+                      <Play size={12} aria-hidden="true" />
                     </span>
                   )}
                 </div>
                 <div className="flxsm-pbody">
-                  <div className="flxsm-ptext">{excerpt(p, t)}</div>
+                  {/* The button of the row: its click area is the whole row. */}
+                  <Button type="button" variant="ghost" size={null} className="flxsm-popen" onClick={() => s.detail(p)}>
+                    <span className="flxsm-ptext">{excerpt(p, t)}</span>
+                  </Button>
                   <div className="flxsm-pmeta">
                     <StatusBadge status={p.status} label={t(STATUS_KEYS[p.status])} />
                     {ts > 0 && (
                       <span>
-                        <Icon name="clock" size={13} />
+                        <Clock size={13} aria-hidden="true" />
                         {s.fmt(ts)}
                       </span>
                     )}
                     {p.author && <span>{p.author}</span>}
                     {p.repeatDays > 0 && (
                       <span>
-                        <Icon name="update" size={13} />
+                        <Repeat size={13} aria-hidden="true" />
                         {t('Every {n} days', { n: p.repeatDays })}
                       </span>
                     )}
                     {p.note && p.status === 'DRAFT' && (
                       <span className="flxsm-pnote">
-                        <Icon name="comment" size={13} />
+                        <MessageSquare size={13} aria-hidden="true" />
                         {p.note}
                       </span>
                     )}
@@ -262,65 +256,84 @@ export function PostsPage({ approvals, initial }: { approvals: boolean; initial:
                 </div>
                 <span className="flxsm-nets">
                   {p.targets.map((x) => (
-                    <span key={x.id} className={'flxsm-tg is-' + x.status.toLowerCase()} title={x.account + ' · ' + x.status}>
+                    <span key={x.id} className={'flxsm-tg is-' + x.status.toLowerCase()} title={x.account + ' · ' + t(TARGET_KEYS[x.status])}>
                       <NetDot provider={x.provider} size={20} />
                     </span>
                   ))}
                 </span>
-                <RowMenu
-                  label={t('Actions')}
-                  items={[
-                    { label: t('Edit'), run: () => s.edit(p) },
-                    { label: t('Duplicate'), run: () => rowDup(p) },
-                    { label: t('Delete'), run: () => rowDelete(p), danger: true },
-                  ]}
-                />
-              </div>
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <Button type="button" variant="ghost" size="icon-sm" className="flxsm-pmore" aria-label={t('Actions')} title={t('Actions')}>
+                      <Ellipsis />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" data-flxa-modal="" data-flxa-nodim="">
+                    <DropdownMenuItem onSelect={() => s.edit(p)}>
+                      <Pencil /> {t('Edit')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => rowDup(p)}>
+                      <Copy /> {t('Duplicate')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onSelect={() => rowDelete(p)}>
+                      <Trash2 /> {t('Delete')}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
       {list.data?.flxSocialPosts.pageInfo.hasNextPage && (
-        <button type="button" className="flxsm-btn flxsm-more" disabled={list.isFetching} onClick={() => setLimit((n) => n + PAGE)}>
+        <Button type="button" variant="outline" className="flxsm-more" disabled={list.isFetching} onClick={() => setLimit((n) => n + PAGE)}>
           {list.isFetching ? t('Loading…') : t('Load more')}
-        </button>
+        </Button>
       )}
-    </div>
+    </>
+  );
+
+  if (approvals)
+    return (
+      <div className="flxsm-posts">
+        {head}
+        <p className="flxsm-lead">{t('Posts waiting for someone who can publish to approve them.')}</p>
+        {body}
+      </div>
+    );
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="flxsm-posts">
+      {head}
+      <div className="flxsm-toolbar">
+        <TabsList variant="line" className="flxsm-tabs" aria-label={t('Posts')}>
+          {TABS.map((x) => (
+            <TabsTrigger key={x.id} value={x.id}>
+              {t(x.label)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <div className="flxsm-row">
+          <AccountFilter value={account} onChange={setAccount} />
+          <Check checked={mine} onChange={setMine}>
+            {t('Only mine')}
+          </Check>
+        </div>
+      </div>
+      <TabsContent value={tab}>{body}</TabsContent>
+    </Tabs>
   );
 }
 
-/** Row "…" menu (classic dots button with a small popover). */
-function RowMenu({ label, items }: { label: string; items: { label: string; run: () => void; danger?: boolean }[] }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const close = () => setOpen(false);
-    document.addEventListener('click', close);
-    return () => document.removeEventListener('click', close);
-  }, [open]);
+/** Account filter of the list and the calendar. */
+export function AccountFilter({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const s = useSocial();
   return (
-    <span className="flxsm-rmenu" onClick={(e) => e.stopPropagation()}>
-      <button type="button" className="flxsm-iconbtn" aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span aria-hidden="true">⋯</span>
-      </button>
-      {open && (
-        <span className="flxsm-rmenu-pop" role="menu">
-          {items.map((it) => (
-            <button
-              key={it.label}
-              type="button"
-              role="menuitem"
-              className={it.danger ? 'is-danger' : ''}
-              onClick={() => {
-                setOpen(false);
-                it.run();
-              }}
-            >
-              {it.label}
-            </button>
-          ))}
-        </span>
-      )}
-    </span>
+    <SelectField value={value} aria-label={s.t('Account')} className="flxsm-accsel" onValueChange={onChange}>
+      <SelectOption value="">{s.t('All accounts')}</SelectOption>
+      {s.accounts.map((a) => (
+        <SelectOption key={a.id} value={a.databaseId}>
+          {(s.net(a.provider)?.label ?? a.provider) + ' › ' + a.name}
+        </SelectOption>
+      ))}
+    </SelectField>
   );
 }

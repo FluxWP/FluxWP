@@ -3,8 +3,12 @@ import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxSocialPostUpdate, FlxSocialPosts } from '@fluxwp/graphql/operations';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Loading } from '@fluxwp/ui';
+import { Button, Segmented } from '@fluxwp/ui/reui';
 import { NetDot, errorText, excerpt, payloadError, postTime, useSocial, type Post } from './common';
+import { Blank, Box, Note } from './parts';
+import { AccountFilter } from './Posts';
 
 const DAY = 86400;
 const SHOWN = 3;
@@ -98,36 +102,33 @@ export function CalendarPage() {
     <div className="flxsm-cal">
       {s.topSlot &&
         createPortal(
-          <div className="flxsm-seg is-small" role="group">
-            <button type="button" className={view === 'month' ? 'is-on' : ''} onClick={() => setView('month')}>
-              {t('Month')}
-            </button>
-            <button type="button" className={view === 'list' ? 'is-on' : ''} onClick={() => setView('list')}>
-              {t('List')}
-            </button>
-          </div>,
+          <Segmented
+            size="sm"
+            aria-label={t('Calendar')}
+            value={view}
+            onValueChange={setView}
+            options={[
+              { value: 'month', label: t('Month') },
+              { value: 'list', label: t('List') },
+            ]}
+          />,
           s.topSlot,
         )}
       <div className="flxsm-cal-bar">
-        <button type="button" className="flxsm-iconbtn" aria-label={t('Previous month')} onClick={() => step(-1)}>
-          ‹
-        </button>
-        <strong className="flxsm-cal-title">{monthLabel}</strong>
-        <button type="button" className="flxsm-iconbtn" aria-label={t('Next month')} onClick={() => step(1)}>
-          ›
-        </button>
-        <button type="button" className="flxsm-btn" onClick={() => setCur({ y: nowLocal.getUTCFullYear(), m: nowLocal.getUTCMonth() })}>
+        <Button type="button" variant="ghost" size="icon" aria-label={t('Previous month')} title={t('Previous month')} onClick={() => step(-1)}>
+          <ChevronLeft className="flxsm-flip" />
+        </Button>
+        <h2 className="flxsm-cal-title" aria-live="polite">
+          {monthLabel}
+        </h2>
+        <Button type="button" variant="ghost" size="icon" aria-label={t('Next month')} title={t('Next month')} onClick={() => step(1)}>
+          <ChevronRight className="flxsm-flip" />
+        </Button>
+        <Button type="button" variant="outline" onClick={() => setCur({ y: nowLocal.getUTCFullYear(), m: nowLocal.getUTCMonth() })}>
           {t('Today')}
-        </button>
+        </Button>
         <span className="flxsm-grow" />
-        <select className="flxsm-sel" value={account} aria-label={t('Account')} onChange={(e) => setAccount(e.target.value)}>
-          <option value="">{t('All accounts')}</option>
-          {s.accounts.map((a) => (
-            <option key={a.id} value={a.databaseId}>
-              {(s.net(a.provider)?.label ?? a.provider) + ' › ' + a.name}
-            </option>
-          ))}
-        </select>
+        <AccountFilter value={account} onChange={setAccount} />
         <span className="flxsm-muted flxsm-small" title={t('Times are shown in the site time zone ({tz}).', { tz: cfg.timezone })}>
           {t('Time zone: {tz}', { tz: cfg.timezone })}
         </span>
@@ -135,11 +136,11 @@ export function CalendarPage() {
       {list.isLoading ? (
         <Loading />
       ) : list.isError ? (
-        <div className="flxsm-notice is-error">{errorText(list.error, t('Something went wrong.'))}</div>
+        <Note kind="error">{errorText(list.error, t('Something went wrong.'))}</Note>
       ) : view === 'month' ? (
-        <div className="flxsm-grid" role="grid">
+        <div className="flxsm-grid">
           {Array.from({ length: 7 }, (_, i) => (
-            <div key={i} className="flxsm-dow" role="columnheader">
+            <div key={i} className="flxsm-dow" aria-hidden="true">
               {dayName(i)}
             </div>
           ))}
@@ -150,7 +151,8 @@ export function CalendarPage() {
             return (
               <div
                 key={d}
-                role="gridcell"
+                role="group"
+                aria-label={s.fmt(d - tz, 'day')}
                 className={'flxsm-day' + (inMonth ? '' : ' is-out') + (d < todayKey ? ' is-past' : '') + (d === todayKey ? ' is-today' : '') + (over === d ? ' is-over' : '')}
                 onDragOver={(e) => {
                   if (drag) {
@@ -165,42 +167,39 @@ export function CalendarPage() {
                 }}
               >
                 <div className="flxsm-day-head">
-                  <span>{dt.getUTCDate()}</span>
+                  <span aria-hidden="true">{dt.getUTCDate()}</span>
                   {d >= todayKey && (
-                    <button type="button" className="flxsm-add" aria-label={t('New post')} title={t('New post')} onClick={() => addAt(d)}>
-                      +
-                    </button>
+                    <Button type="button" variant="ghost" size="icon-xs" className="flxsm-add" aria-label={t('New post')} title={t('New post')} onClick={() => addAt(d)}>
+                      <Plus />
+                    </Button>
                   )}
                 </div>
                 {items.slice(0, SHOWN).map((p) => (
-                  <button
+                  <Button
                     key={p.id}
                     type="button"
+                    variant="ghost"
+                    size={null}
                     draggable={MOVABLE.has(p.status)}
                     onDragStart={() => setDrag(p.id)}
                     onDragEnd={() => {
                       setDrag(null);
                       setOver(null);
                     }}
-                    className={'flxsm-chip is-' + p.status.toLowerCase()}
+                    className="flxsm-chip"
+                    data-status={p.status}
                     onClick={() => s.detail(p)}
                     title={excerpt(p, t)}
                   >
                     <NetDot provider={p.targets[0]?.provider ?? ''} size={14} />
                     <span className="flxsm-chip-t">{s.fmt(postTime(p), 'time')}</span>
                     <span className="flxsm-chip-x">{excerpt(p, t)}</span>
-                  </button>
+                  </Button>
                 ))}
                 {items.length > SHOWN && (
-                  <button
-                    type="button"
-                    className="flxsm-more-day"
-                    onClick={() => {
-                      setView('list');
-                    }}
-                  >
+                  <Button type="button" variant="link" size={null} className="flxsm-more-day" onClick={() => setView('list')}>
                     {t('+{n} more', { n: items.length - SHOWN })}
-                  </button>
+                  </Button>
                 )}
               </div>
             );
@@ -212,22 +211,21 @@ export function CalendarPage() {
             .sort((a, b) => a[0] - b[0])
             .filter(([d]) => new Date(d * 1000).getUTCMonth() === cur.m)
             .map(([d, items]) => (
-              <section key={d} className="flxsm-card">
-                <h3>{s.fmt(d - tz, 'day')}</h3>
+              <Box key={d} title={s.fmt(d - tz, 'day')}>
                 {items.map((p) => (
-                  <button key={p.id} type="button" className="flxsm-agenda-row" onClick={() => s.detail(p)}>
+                  <Button key={p.id} type="button" variant="ghost" size={null} className="flxsm-agenda-row" onClick={() => s.detail(p)}>
                     <span className="flxsm-nowrap">{s.fmt(postTime(p), 'time')}</span>
                     <span className="flxsm-nets">
                       {p.targets.map((x) => (
                         <NetDot key={x.id} provider={x.provider} size={18} />
                       ))}
                     </span>
-                    <span>{excerpt(p, t)}</span>
-                  </button>
+                    <span className="flxsm-agenda-x">{excerpt(p, t)}</span>
+                  </Button>
                 ))}
-              </section>
+              </Box>
             ))}
-          {![...byDay.keys()].some((d) => new Date(d * 1000).getUTCMonth() === cur.m) && <div className="flxsm-empty">{t('No posts this month')}</div>}
+          {![...byDay.keys()].some((d) => new Date(d * 1000).getUTCMonth() === cur.m) && <Blank text={t('No posts this month')} />}
         </div>
       )}
     </div>
