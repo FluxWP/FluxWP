@@ -111,6 +111,9 @@
 .flx-reui .cn-toast[data-kind="info"] > svg { color: var(--flux-info); }
 .flx-reui .cn-toast > .cn-button { flex: none; }
 @keyframes flxru-toast { from { opacity: 0; transform: translateY(8px); } }
+/* The tint of a selected row and the tint of a soft badge add up: the badge gets the plain surface. */
+.flx-reui .cn-table-row[data-state="selected"] [data-slot="badge"][data-variant$="-light"] { background-color: var(--flux-surface); }
+
 @media (max-width: 782px) {
   .flx-reui .cn-toasts { inset-inline: 16px; justify-items: center; max-width: none; }
   /* The panel's bottom bar lies over the page and hides while a field has the focus. */

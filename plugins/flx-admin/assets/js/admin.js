@@ -1748,10 +1748,23 @@
 			var on = window.innerWidth <= 782 && (kbFocus || shrunk);
 			if (html.classList.contains('flxa-kb') !== on) html.classList.toggle('flxa-kb', on);
 		};
-		d.addEventListener('focusin', function (e) { kbFocus = !!(e.target.matches && e.target.matches(KB_SEL)); kbSet(); });
-		d.addEventListener('focusout', function () {
-			setTimeout(function () { var a = d.activeElement; kbFocus = !!(a && a.matches && a.matches(KB_SEL)); kbSet(); }, 60);
+		/* Alandan çıkınca bar hemen geri gelmez: dokunulan düğme (ör. Kaydet) tıklama bitmeden yerinden kayar, dokunuş boşa giderdi */
+		var kbTimer = 0, kbDown = false;
+		var kbLeave = function () {
+			clearTimeout(kbTimer);
+			kbTimer = setTimeout(function () {
+				if (kbDown) return kbLeave();
+				var a = d.activeElement;
+				kbFocus = !!(a && a.matches && a.matches(KB_SEL));
+				kbSet();
+			}, 120);
+		};
+		d.addEventListener('pointerdown', function () { kbDown = true; }, true);
+		['pointerup', 'pointercancel', 'dragend'].forEach(function (n) { d.addEventListener(n, function () { kbDown = false; }, true); });
+		d.addEventListener('focusin', function (e) {
+			if (e.target.matches && e.target.matches(KB_SEL)) { clearTimeout(kbTimer); kbFocus = true; kbSet(); } else kbLeave();
 		});
+		d.addEventListener('focusout', kbLeave);
 		if (window.visualViewport) window.visualViewport.addEventListener('resize', kbSet);
 	}
 
