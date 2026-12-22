@@ -536,7 +536,7 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 	}
 	return array(
 		'ops'      => $ops,
-		'warnings' => array_values( array_unique( array_merge( $warn, flxk_validate_warnings() ) ) ),
+		'warnings' => array_values( array_unique( $warn ) ),
 	);
 }
 

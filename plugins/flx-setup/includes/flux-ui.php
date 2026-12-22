@@ -67,9 +67,16 @@ add_action(
 			$screens['flx-presets'] = $screens['flx-setup-presets'];
 		}
 		foreach ( $screens as $page => list( $module, $preload ) ) {
+			$media = 'flxk-presets' === $module ? array(
+				'needs'   => array( 'wp.media' ), // Logo picker of the organisation profile; the screen opens without it.
+				'late'    => true,
+				'enqueue' => static function (): void {
+					wp_enqueue_media();
+				},
+			) : array();
 			flx_admin_screen(
 				$page,
-				array(
+				$media + array(
 					'module'         => $module,
 					'assets_dir'     => FLXK_DIR . 'assets/flux/',
 					'assets_url'     => FLXK_URL . 'assets/flux/',

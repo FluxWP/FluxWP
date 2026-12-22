@@ -87,7 +87,7 @@ final class FLXK_Presets_Service {
 			$patches[] = array(
 				'id'     => (string) $id,
 				'title'  => '' !== $note ? $note : (string) $id,
-				'source' => strtoupper( FLXK_Val::str( $p['source'] ?? '' ) ),
+				'source' => self::source_name( FLXK_Val::str( $p['source'] ?? '' ) ),
 				'user'   => self::user_name( FLXK_Val::int( $p['user'] ?? 0 ) ),
 				'at'     => self::when( FLXK_Val::str( $p['at'] ?? '' ) ),
 			);
@@ -193,6 +193,11 @@ final class FLXK_Presets_Service {
 			'warnings' => FLXK_Val::strings( $plan['warnings'] ?? array() ),
 			'groups'   => $out,
 		);
+	}
+
+	/** Where a change came from. */
+	private static function source_name( string $source ): string {
+		return '' === $source || 'panel' === $source ? __( 'Admin', 'flx-setup' ) : strtoupper( $source );
 	}
 
 	/**
@@ -1133,7 +1138,7 @@ final class FLXK_Presets_Service {
 				'action'  => self::kind_label( $kind ),
 				'title'   => FLXK_Val::str( $e['title'] ?? '' ),
 				'preset'  => FLXK_Val::str( flxk_preset_label( FLXK_Val::str( $e['preset'] ?? '' ) ) ),
-				'source'  => strtoupper( FLXK_Val::str( $e['source'] ?? '', 'panel' ) ),
+				'source'  => self::source_name( FLXK_Val::str( $e['source'] ?? '', 'panel' ) ),
 				'user'    => self::user_name( FLXK_Val::int( $e['user'] ?? 0 ) ),
 				'counts'  => $counts,
 				'run'     => $run,
