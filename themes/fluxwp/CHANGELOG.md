@@ -6,6 +6,10 @@
 - **Üst ve alt bölüm için hazır düzenler** (Flux Blocks 0.6.0 ile): üst bölüm klasik, logo ortada, iletişim şeritli ve saydam; alt bölüm sütunlu, sade ve geniş. Site Düzenleyici › Desenler'den seçilir, bilgiler kurum profilinden ve WordPress menüsünden gelir. Telefonda menünün kapatma düğmesi başparmağın altındadır. Hiçbir sitenin üst ve alt bölümü kendiliğinden değişmez; Flux Blocks kapatılırsa temanın kendi üst ve alt bölümü gösterilir.
 - **Saydam üst bölüm** yalnız yazıları okunabiliyorsa ilk bölümün üstüne gelir (koyu resim ya da yeterli kontrastlı zemin); yoksa kendi zeminini korur.
 - **Bölümlerden kurulan sayfalar** tam genişlik şablonuyla açılır, başlık iki kez yazılmaz ve sayfada her zaman tek H1 olur.
+- **Bölümlerden kurulan ana sayfa:** ana sayfa olarak seçilen sayfada bölüm varsa o sayfanın içeriği gösterilir. Ana sayfası boş ya da bölümsüz olan sitelerde görünüm aynı kalır; sitede kaydedilmiş ana sayfa şablonuna dokunulmaz.
+- Eski içeriğin altına ya da üstüne eklenen renkli bölüm içeriğe yapışmaz; sayfanın başlığı da yerinde kalır.
+- **Üç hazır başlangıç** (Ön ayarlar ekranında): işletme, dernek ve mağaza. Sayfaları bölümlerden kurulur, örnek görselleri temayla gelir; mağaza başlangıcı ürünleri fiyatıyla gösterir (WooCommerce kapalıyken bu bölüm görünmez). Eski örnek logolar (`preset/assets`) temadan kalktı.
+- Ön ayarlar ekranında tema ayarlarının adı ve açıklaması kullanıcının dilinde (on dil). AI ve ön ayar yazarı için olan İngilizce açıklama `note` alanında durur.
 - **Marka renkleri:** kurum profilinde renk varsa site paleti ondan üretilir; bütün yazı ve düğme renkleri en az 4,5:1 kontrastla. Düzenleyicide elle seçilmiş renk ya da stil varsa dokunulmaz. Kapatmak için: `add_filter( 'flx_brand_palette', '__return_false' )`.
 - Yazı tipi gelene kadar kullanılan yedek yazı aynı ölçüde: yazılar yerinden oynamaz.
 - Bağış ve çerez politikası sayfalarının adresi önbellekte durur, sayfa değişince ya da silinince yenilenir.

@@ -72,9 +72,10 @@ add_filter(
 		if ( ! $page instanceof WP_Post || ! is_page() || ! flx_page_has_sections( $page ) ) {
 			return $templates;
 		}
-		$saved = get_block_template( get_stylesheet() . '//front-page' );
-		if ( $saved && ( 'theme' !== $saved->source || ( is_child_theme() && is_readable( get_stylesheet_directory() . '/templates/front-page.html' ) ) ) ) {
-			return $templates;
+		$used = get_block_templates( array( 'slug__in' => array( 'front-page' ) ) )[0] ?? null;
+		$file = get_block_file_template( get_stylesheet() . '//front-page' );
+		if ( ( $used && ( ! $file || $used->content !== $file->content ) ) || ( is_child_theme() && is_readable( get_stylesheet_directory() . '/templates/front-page.html' ) ) ) {
+			return $templates; // Saved on the site, or shown by a preview as if it were.
 		}
 		$own = (string) get_page_template_slug( $page );
 		return array_merge( '' !== $own ? array( $own . '.php' ) : array(), array( 'page-full.php' ), (array) $templates );
