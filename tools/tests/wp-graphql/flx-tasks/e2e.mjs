@@ -48,13 +48,13 @@ for (const scheme of ['light', 'dark']) {
     await page.fill('#user_login', 'admin');
     await page.fill('#user_pass', 'admin');
     await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
-    await page.goto(url + '/wp-admin/admin.php?page=flx-tasks', { waitUntil: 'networkidle' });
+    await page.goto(url + '/wp-admin/admin.php?page=flx-tasks', { waitUntil: 'load' });
     const shot = (n) => page.screenshot({ path: path.join(out, `${n}-${label}-${scheme === 'light' ? 'acik' : 'koyu'}.png`) });
     await page.getByText(title, { exact: true }).first().waitFor({ timeout: 20000 });
     await page.waitForTimeout(500);
     await shot('liste');
     await page.getByText(title, { exact: true }).first().click();
-    if (label === 'mobil') await page.getByText(/^Yorumlar/).first().click();
+    if (label === 'mobil') await page.getByRole('radio', { name: /^Yorumlar/ }).first().check({ force: true });
     await page
       .getByText('Görseller hazır, onay bekliyor.')
       .first()
@@ -67,7 +67,7 @@ for (const scheme of ['light', 'dark']) {
     await shot('gorev');
     await page.keyboard.press('Escape');
     // Classic pages on the shared screen.
-    for (const [hash, name, text] of [['#/dashboard', 'pano', 'Dosya depolama'], ['#/settings', 'ayarlar', 'Sistem kontrolü'], ['#/profile', 'profil', 'Klasik görünüm']]) {
+    for (const [hash, name, text] of [['#/dashboard', 'pano', 'Dosya depolama'], ['#/settings', 'ayarlar', 'Canlı güncelleme'], ['#/profile', 'profil', 'Masaüstü bildirimleri']]) {
       await page.evaluate((h) => (location.hash = h), hash);
       await page.getByText(text).first().waitFor({ timeout: 20000 });
       await page.waitForTimeout(400);
@@ -83,7 +83,7 @@ for (const scheme of ['light', 'dark']) {
       const closed = page.locator('.flxg-space.is-collapsed .flxg-caret');
       for (let i = 0; i < 20 && (await closed.count()); i++) await closed.first().click();
       await page.getByText(docTitle, { exact: true }).first().click();
-      const ed = page.locator('.flxg-doc-ed[contenteditable]').first();
+      const ed = page.locator('.flxg-doc-ed[contenteditable]:not(.is-loading)').first();
       await ed.waitFor({ timeout: 20000 });
       if (label === 'masaustu' && scheme === 'light') {
         const line = 'Toplantı notu ' + Date.now();
@@ -91,7 +91,7 @@ for (const scheme of ['light', 'dark']) {
         const saved = page.waitForResponse((r) => r.url().includes('/sync') && r.request().method() === 'POST' && (r.request().postData() ?? '').includes('Toplantı notu'), { timeout: 20000 });
         await page.keyboard.type(line);
         if (!(await saved).ok()) throw new Error('document sync failed');
-        await page.reload({ waitUntil: 'networkidle' });
+        await page.reload({ waitUntil: 'load' });
         await page.getByText(line).first().waitFor({ timeout: 20000 });
       }
       await page.waitForTimeout(900);
