@@ -51,6 +51,10 @@ add_action( 'flx_gql_register', function () {
 ```
 
 - Fonksiyonlar: `flx_gql_type / interface / input / enum / query / field / mutation / connection / node_loader`.
+- `flx_gql_register` action'ı paket paket çalışır: bir istek yalnız gönderdiği işlemlerin ihtiyaç duyduğu paketleri
+  kaydeder (§8). Bu yüzden `includes/graphql/` dosyaları **yalnız kendi paketinin** tip ve resolver'larını içerir. Başka
+  paketin cevabını değiştiren `add_filter` / `add_action` bu dosyalara konmaz; ana dosyadan her istekte yüklenen bir
+  dosyaya konur (ör. `flxcrm_gql_can_see_contact`, Flux Commerce ana dosyası).
 - Tip yazımı string (`'String!'`, `'[FlxTask!]!'`) ya da WPGraphQL dizisi (`array( 'non_null' => 'ID' )`).
 - Resolver iş mantığı yazmaz: **servisi çağırır** (§5). REST, GraphQL ve MCP aynı servisi kullanır.
 
@@ -154,6 +158,13 @@ add_filter( 'flx_gql_capabilities', function ( array $caps ): array {
   Tag biçimi `<slug>:<şey>[:<id>]`.
 - Girişsiz persisted GET `cache_ttl` kadar herkese açık önbelleğe girer (LiteSpeed etiketleriyle). Girişli istek ve POST asla.
 - Derinlik / karmaşıklık / batch sınırları panelden; bir ekranın sorgusu varsayılan sınırlara (12 / 1000) sığmalı.
+  Paketle gelen işlemler sınırdan muaftır (sınır, elle yazılan sorgular içindir); yine de küçük tutulur.
+- **Şema parçaları (0.10.0, `includes/kit/parts.php`).** Paketle gelen işlemlerden oluşan istek, yalnız o işlemlerin
+  parçalarını kurar: paket adları, `wp` (WordPress tipleri), `settings`, `cart`, `panel`. Bir işlemin kendi paketi
+  dışında neye ihtiyaç duyduğunu üretici hesaplar ve `graphql/persisted-needs.json` dosyasına yazar. Çalıştırmadan
+  önce belge kurulan parçalara göre doğrulanır; tutmazsa bütün şema kurulur ve istek devam eder: eski bir liste yanlış
+  cevap değil, yavaş cevap verir. IDE, introspection, hata ayıklama modu ve paketle gelmeyen belge her zaman bütün
+  şemayı görür. Kapatmak: `define( 'FLX_GQL_PARTS', false );`.
 - Polling: hafif "since" sorgusu (`flxChatUpdates(since:)`), ≥ 10 sn, sekme gizliyse dur (Hostinger kuralları).
 
 ## 9. İstemci (TypeScript)
@@ -161,6 +172,7 @@ add_filter( 'flx_gql_capabilities', function ( array $caps ): array {
 - Operasyonlar `plugins/<slug>/graphql/operations/*.graphql`. Dosya başına tek operasyon, adı `Flx…`.
 - `bun run --filter @fluxwp/graphql generate` (`bun install` de çalıştırır) üretir:
   - `plugins/<slug>/graphql/persisted-queries.json` (sha256 → belge; paket bunu `flx_gql_persisted_manifests` filtresiyle kaydeder). **Commit edilir**, elle düzenlenmez (CI `generate:check`).
+  - `plugins/<slug>/graphql/persisted-needs.json` (kendi paketinden fazlasına ihtiyaç duyan işlemler; §8). **Commit edilir**, elle düzenlenmez; aynı denetim.
   - `packages/graphql/src/generated/{types,operations}.ts` ve `packages/graphql/schema/full.graphql`. **Commit edilmez** (`.gitignore`); şema parçalarından ve operasyonlardan her kurulumda yeniden üretilir, CI typecheck'i bunlarla yapar.
 - Ekranlar yalnız üretilmiş operasyonları kullanır: `useFlxQuery(FlxTaskList, vars)`, `useFlxMutation(FlxTaskUpdate)`.
   Okuma persisted GET, yazma POST. Serbest belge (`gql\`…\``) yazılmaz; strict kipte sunucu reddeder.
@@ -192,7 +204,7 @@ Paket PR'ları aynı anda açılır ve birbirini beklemeden merge edilir. Bunun 
 | Eskiden ortak | Şimdi | Paket PR'ı ne yapar |
 |---|---|---|
 | `packages/graphql/schema/schema.graphql` | `plugins/<slug>/graphql/schema.graphql` (+ `core.graphql`) | Yalnız kendi parçasını commit eder: `bun run --filter @fluxwp/graphql schema -- plugins/<slug>`, CI'nın `graphql-schema-ci` artifact'ındaki kendi dosyası ya da (artifact indirilemiyorsa) `gh api repos/FluxWP/FluxWP/actions/jobs/<job id>/logs \| bash tools/graphql/ci-parts.sh plugins/<slug>`. Başka paketin parçası ya da `core.graphql` farkı commit edilmez. |
-| `packages/graphql/src/generated/*.ts` | commit dışı (`bun install` üretir) | Hiçbir şey; `persisted-queries.json` yine commit edilir. |
+| `packages/graphql/src/generated/*.ts` | commit dışı (`bun install` üretir) | Hiçbir şey; `persisted-queries.json` ve `persisted-needs.json` yine commit edilir. |
 | `@fluxwp/graphql` sürümü + CHANGELOG | `.changes/<slug>.md` (§9) | Not bırakır (`.changes/README.md`). `package.json` sürümüne ve `## x.y.z` başlığına dokunmaz. |
 | `packages/modules/src/index.ts` | `packages/modules/src/<klasör>/screens.ts` | Ekranını kendi klasöründeki `screens.ts`'e yazar (`registry.ts`). `index.ts`'e dokunmaz. |
 | `@fluxwp/modules` sürümü + CHANGELOG | `.changes/<slug>.md` (§9) | Not bırakır (`.changes/README.md`). `package.json` sürümüne ve `## x.y.z` başlığına dokunmaz. |
