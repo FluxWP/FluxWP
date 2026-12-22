@@ -205,6 +205,14 @@ function flxk_core_importers() {
 				'content' => $p->post_content,
 			) : array();
 		},
+		'same'    => function ( $new, $cur ) {
+			// Sayfaya bağlı satırda adres türevdir: sayfa sonradan ana sayfa olunca kısalır, menü değişmiş sayılmaz.
+			$plain = static function ( $d ) {
+				$d['content'] = preg_replace( '/("type":"page","id":[1-9]\d*),"url":"[^"]*"/', '$1', (string) ( $d['content'] ?? '' ) );
+				return $d;
+			};
+			return flxk_hash( $plain( $new ) ) === flxk_hash( $plain( $cur ) );
+		},
 		'save'    => function ( $item, $id ) {
 			$d   = flxk_importers()['navigation']['data']( $item );
 			$arr = array(

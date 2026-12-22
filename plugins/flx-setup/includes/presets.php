@@ -30,7 +30,7 @@ function flxk_site_is_fresh() {
 add_action( 'admin_init', 'flxk_process_install_queue', 5 );
 function flxk_process_install_queue() {
 	$q = (array) get_option( 'flxk_install_queue', array() );
-	if ( ! $q || ! current_user_can( flxk_cap() ) || wp_doing_ajax() ) {
+	if ( ! $q || ! current_user_can( flxk_cap() ) || wp_doing_ajax() || flxk_unfinished() ) {
 		return;
 	}
 	$fresh = flxk_site_is_fresh();
@@ -44,7 +44,7 @@ function flxk_process_install_queue() {
 			continue;
 		}
 		if ( $fresh ) {
-			flxk_apply_preset( $id, 'apply' );
+			flxk_apply_preset( $id, 'apply', array(), null, array( 'auto' => true ) );
 		} else {
 			$left[] = $id;
 		}

@@ -75,9 +75,57 @@ function flxk_presets( $fresh = false ) {
 	return $cache;
 }
 
-function flxk_get_preset( $id ) {
+/**
+ * Ön ayar. Başlangıçları ("variants") varsa seçilen, yoksa uygulanmış olan, o da yoksa siteye uyan ilki tabanla
+ * birleşmiş döner ("variant": seçilen).
+ */
+function flxk_get_preset( $id, $variant = '' ) {
 	$all = flxk_presets();
-	return isset( $all[ $id ] ) && empty( $all[ $id ]['error'] ) ? $all[ $id ] : null;
+	$p   = isset( $all[ $id ] ) && empty( $all[ $id ]['error'] ) ? $all[ $id ] : null;
+	if ( ! $p || empty( $p['variants'] ) ) {
+		return $p;
+	}
+	$variant = '' !== $variant ? $variant : (string) ( flxk_state( $id )['variant'] ?? '' );
+	return flxk_with_variant( $p, isset( $p['variants'][ $variant ] ) ? $variant : flxk_variant_default( $id, $p ) );
+}
+
+/** Siteye uyan başlangıç: daha önce başlangıçsız uygulanmışsa "default", değilse "when" eklentisi etkin olan ilki. */
+function flxk_variant_default( $id, array $p ) {
+	$keys = array_keys( $p['variants'] );
+	if ( flxk_state( $id ) ) {
+		foreach ( $p['variants'] as $key => $v ) {
+			if ( ! empty( $v['default'] ) ) {
+				return (string) $key;
+			}
+		}
+	}
+	foreach ( $p['variants'] as $key => $v ) {
+		if ( ! empty( $v['when'] ) && ! flxk_inactive_plugins( array( 'plugins' => (array) $v['when'] ) ) ) {
+			return (string) $key;
+		}
+	}
+	return (string) $keys[0];
+}
+
+/** Başlangıcı tabanla birleştirir: aynı tür ve anahtardaki içerik yerini alır, diğerleri eklenir, geri kalanı derin birleşir. */
+function flxk_with_variant( array $p, $variant ) {
+	$v = (array) ( $p['variants'][ $variant ] ?? array() );
+	foreach ( array( 'requires', 'media', 'profile', 'wp', 'settings', 'theme' ) as $part ) {
+		if ( isset( $v[ $part ] ) && is_array( $v[ $part ] ) ) {
+			$p[ $part ] = flxk_merge( (array) ( $p[ $part ] ?? array() ), $v[ $part ] );
+		}
+	}
+	if ( ! empty( $v['requires']['plugins'] ) ) {
+		$base                     = (array) ( flxk_presets()[ $p['id'] ]['requires']['plugins'] ?? array() );
+		$p['requires']['plugins'] = array_values( array_unique( array_merge( $base, (array) $v['requires']['plugins'] ) ) );
+	}
+	$content = array();
+	foreach ( array_merge( (array) ( $p['content'] ?? array() ), (array) ( $v['content'] ?? array() ) ) as $item ) {
+		$content[ ( $item['type'] ?? '' ) . ':' . ( $item['key'] ?? '' ) ] = $item;
+	}
+	$p['content'] = array_values( $content );
+	$p['variant'] = (string) $variant;
+	return $p;
 }
 
 /** preset.json dosyasını okur, $file referanslarını çözer, doğrular. */
@@ -189,6 +237,31 @@ function flxk_validate( array $p, $is_patch = false ) {
 		if ( empty( $c['type'] ) || empty( $c['key'] ) ) {
 			/* translators: %d: sıra */
 			$errors[] = sprintf( __( 'content[%d]: "type" and "key" are required.', 'flx-setup' ), $i );
+			continue;
+		}
+		$errors = array_merge( $errors, flxk_validate_sections( $c, 'content[' . $i . ']' ) );
+	}
+	foreach ( (array) ( $p['migrations'] ?? array() ) as $m ) {
+		foreach ( (array) ( $m['content'] ?? array() ) as $i => $c ) {
+			$errors = array_merge( $errors, flxk_validate_sections( (array) $c, ( $m['id'] ?? 'migration' ) . '.content[' . $i . ']' ) );
+		}
+	}
+	if ( isset( $p['variants'] ) ) {
+		if ( ! is_array( $p['variants'] ) || ! $p['variants'] || flxk_is_list( $p['variants'] ) ) {
+			/* translators: %s: alan adı */
+			$errors[] = sprintf( __( '"%s" must be an object.', 'flx-setup' ), 'variants' );
+		} else {
+			foreach ( $p['variants'] as $key => $v ) {
+				if ( ! is_array( $v ) || empty( $v['name'] ) || ! preg_match( '/^[a-z0-9][a-z0-9_-]{0,40}$/', (string) $key ) ) {
+					/* translators: %s: başlangıç */
+					$errors[] = sprintf( __( 'variants.%s: a name is required, and its key uses lowercase letters, digits, - and _.', 'flx-setup' ), $key );
+					continue;
+				}
+				$part = flxk_validate( array_diff_key( $v, array( 'name' => 1, 'variants' => 1, 'migrations' => 1 ) ) + array( 'format' => FLXK_FORMAT ), true );
+				if ( is_wp_error( $part ) ) {
+					$errors[] = 'variants.' . $key . ': ' . $part->get_error_message();
+				}
+			}
 		}
 	}
 	foreach ( (array) ( $p['settings'] ?? array() ) as $opt => $vals ) {
@@ -207,11 +280,57 @@ function flxk_validate( array $p, $is_patch = false ) {
 }
 
 /**
+ * Bölüm listesi: sayfa ya da yazıda, "body" ile birlikte olmaz, her bölümün sayfada tek anahtarı ve türü vardır.
+ * Alanlar burada değil, siteye uygulanırken türün şemasıyla denetlenir (tür sonradan gelen bir eklentinin olabilir).
+ *
+ * @return string[] hatalar
+ */
+function flxk_validate_sections( array $c, $at ) {
+	if ( ! isset( $c['sections'] ) ) {
+		return array();
+	}
+	if ( ! in_array( $c['type'] ?? '', array( 'page', 'post' ), true ) ) {
+		/* translators: %s: yer */
+		return array( sprintf( __( '%s: only a page or a post can have "sections".', 'flx-setup' ), $at ) );
+	}
+	if ( isset( $c['body'] ) ) {
+		/* translators: %s: yer */
+		return array( sprintf( __( '%s: use "sections" or "body", not both.', 'flx-setup' ), $at ) );
+	}
+	if ( ! is_array( $c['sections'] ) || ! flxk_is_list( $c['sections'] ) || count( $c['sections'] ) > 60 ) {
+		/* translators: %s: yer */
+		return array( sprintf( __( '%s: "sections" must be a list of at most 60 sections.', 'flx-setup' ), $at ) );
+	}
+	$errors = array();
+	$seen   = array();
+	foreach ( $c['sections'] as $i => $s ) {
+		$here = $at . '.sections[' . $i . ']';
+		$key  = is_array( $s ) && is_string( $s['key'] ?? null ) ? $s['key'] : '';
+		if ( ! preg_match( '/^[a-z0-9][a-z0-9_-]{0,57}$/', $key ) || isset( $seen[ $key ] ) ) {
+			/* translators: %s: yer */
+			$errors[] = sprintf( __( '%s: "key" is required, uses lowercase letters, digits, - and _, and is used once on a page.', 'flx-setup' ), $here );
+			continue;
+		}
+		$seen[ $key ] = true;
+		if ( isset( $s['data'] ) && ( ! is_array( $s['data'] ) || ( $s['data'] && flxk_is_list( $s['data'] ) ) ) ) {
+			/* translators: %s: yer */
+			$errors[] = sprintf( __( '%s: "data" must be an object with field names.', 'flx-setup' ), $here );
+		}
+		$extra = array_diff( array_keys( $s ), array( 'key', 'type', 'look', 'tone', 'pad', 'hide', 'anchor', 'data', 'remove' ) );
+		if ( $extra ) {
+			/* translators: 1: yer, 2: alan adları */
+			$errors[] = sprintf( __( '%1$s: unknown fields: %2$s. The texts and pictures of a section go in "data".', 'flx-setup' ), $here, implode( ', ', $extra ) );
+		}
+	}
+	return $errors;
+}
+
+/**
  * Ön ayarla yazılabilecek option'lar. WordPress çekirdeğinin güvenlik açısından hassas option'ları
  * (ör. active_plugins, users_can_register, default_role, siteurl) kapalıdır.
  */
 function flxk_option_allowed( $name ) {
-	$deny = array( 'active_plugins', 'siteurl', 'home', 'admin_email', 'users_can_register', 'default_role', 'wp_user_roles', 'template', 'stylesheet', 'cron', 'flxk_state', 'flxk_history', 'flxk_patches', 'auth_key', 'secure_auth_key', 'logged_in_key', 'nonce_key' );
+	$deny = array( 'active_plugins', 'siteurl', 'home', 'admin_email', 'users_can_register', 'default_role', 'wp_user_roles', 'template', 'stylesheet', 'cron', 'flxk_state', 'flxk_history', 'flxk_patches', 'flxk_settings', 'flxk_unfinished', 'auth_key', 'secure_auth_key', 'logged_in_key', 'nonce_key' );
 	$name = (string) $name;
 	if ( in_array( $name, $deny, true ) || flxk_is_secret_key( $name ) || ! preg_match( '/^[a-zA-Z0-9_\-]+$/', $name ) ) {
 		return false;
