@@ -32,11 +32,22 @@ const open = async ( path, w, h, more = {} ) => {
 	await p.evaluate( () => document.getElementById( 'flx-cookie' )?.remove() );
 	return p;
 };
+// Words of the header that cannot be read on the ground below them (4.5:1). On a picture the ground is unknown: left out.
+const faint = ( p, where ) => p.evaluate( ( sel ) => {
+	const rgb = ( c ) => ( c.match( /[\d.]+/g ) || [] ).map( Number ), lum = ( c ) => c.slice( 0, 3 ).map( ( v ) => ( ( v /= 255 ) <= 0.03928 ? v / 12.92 : ( ( v + 0.055 ) / 1.055 ) ** 2.4 ) ).reduce( ( s, v, i ) => s + v * [ 0.2126, 0.7152, 0.0722 ][ i ], 0 );
+	return [ ...document.querySelectorAll( sel ) ].filter( ( e ) => e.checkVisibility( { visibilityProperty: true, opacityProperty: true } ) && e.offsetWidth > 1 && ! e.children.length && e.textContent.trim() ).map( ( e ) => {
+		let g = e, bg = [];
+		while ( g && ( bg = rgb( getComputedStyle( g ).backgroundColor ), 0 === ( bg[ 3 ] ?? 1 ) ) ) { if ( g.matches( '.flx-look-clear' ) ) return null; g = g.parentElement; }
+		if ( ! g ) return null;
+		const [ a, b ] = [ lum( rgb( getComputedStyle( e ).color ) ), lum( bg ) ].sort( ( x, y ) => y - x ), r = ( a + 0.05 ) / ( b + 0.05 );
+		return r < 4.5 ? `${ e.textContent.trim().slice( 0, 20 ) } ${ r.toFixed( 2 ) }` : null;
+	} ).filter( Boolean );
+}, where );
 const active = ( p ) => p.evaluate( () => { const e = document.activeElement; return { menu: !! e.closest( '.is-menu-open' ), open: e.matches( '[class$=container-open]' ), cls: e.className, text: ( e.ariaLabel || e.textContent ).trim().slice( 0, 30 ) }; } );
 
-for ( const [ header, footer ] of [ [ '-', '-' ], [ 'header-classic', 'footer-columns' ], [ 'header-center', 'footer-simple' ], [ 'header-rows', 'footer-wide' ], [ 'header-clear', 'footer-columns' ] ] ) {
-	execFileSync( process.env.KIT_WP || 'wp', [ 'eval-file', join( here, 'site-parts.php' ), header, footer, '--path=' + process.env.SITE ], { stdio: [ 'ignore', 'ignore', 'inherit' ] } );
-	const t = header === '-' ? 'own header' : header, own = header === '-';
+for ( const [ header, footer, tone ] of [ [ '-', '-' ], [ 'header-classic', 'footer-columns' ], [ 'header-center', 'footer-simple' ], [ 'header-rows', 'footer-wide' ], [ 'header-clear', 'footer-columns' ], [ 'header-classic', 'footer-columns', 'dark' ], [ 'header-center', 'footer-simple', 'primary' ] ] ) {
+	execFileSync( process.env.KIT_WP || 'wp', [ 'eval-file', join( here, 'site-parts.php' ), header, footer, ...( tone ? [ tone ] : [] ), '--path=' + process.env.SITE ], { stdio: [ 'ignore', 'ignore', 'inherit' ] } );
+	const t = header === '-' ? 'own header' : header + ( tone ? ' ' + tone : '' ), own = header === '-';
 	const path = '/sections-home/';
 
 	// Phone.
@@ -64,6 +75,8 @@ for ( const [ header, footer ] of [ [ '-', '-' ], [ 'header-classic', 'footer-co
 		ok( `${ t }: a submenu can be opened in the menu`, await child.isVisible() );
 		await p.screenshot( { path: join( out, `${ t }.390.submenu.png` ) } );
 	}
+	const pale = await faint( p, '.is-menu-open *' );
+	ok( `${ t }: the open menu can be read`, ! pale.length, pale.join( ', ' ) );
 	await p.locator( '.is-menu-open [class$=container-close]' ).first().focus();
 	await p.keyboard.press( 'Escape' );
 	await p.waitForTimeout( 300 );
@@ -74,6 +87,7 @@ for ( const [ header, footer ] of [ [ '-', '-' ], [ 'header-classic', 'footer-co
 	// Desktop.
 	p = await open( path, 1360, 800 );
 	await p.screenshot( { path: join( out, `${ t }.1360.png` ) } );
+	let pale2 = await faint( p, '.flx-header *' );
 	const more = p.locator( '.flx-mainnav .wp-block-navigation-submenu__toggle' ).first();
 	if ( await more.count() ) {
 		await more.focus();
@@ -81,9 +95,11 @@ for ( const [ header, footer ] of [ [ '-', '-' ], [ 'header-classic', 'footer-co
 		await p.waitForTimeout( 400 );
 		const seen = await p.locator( '.flx-mainnav .wp-block-navigation__submenu-container a' ).first().isVisible();
 		await p.screenshot( { path: join( out, `${ t }.1360.submenu.png` ) } );
+		pale2 = pale2.concat( await faint( p, '.flx-header .wp-block-navigation__submenu-container *' ) );
 		ok( `${ t }: a submenu opens with the keyboard`, seen && 'true' === await more.getAttribute( 'aria-expanded' ) );
 		await p.keyboard.press( 'Escape' );
 	}
+	ok( `${ t }: the header can be read`, ! pale2.length, pale2.join( ', ' ) );
 	ok( `${ t }: one H1`, 1 === await p.locator( 'h1' ).count() );
 	const tops = [];
 	for ( const y of [ 0, 4, 20, 60, 120, 400, 900, 120, 0 ] ) {

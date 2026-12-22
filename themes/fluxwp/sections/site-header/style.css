@@ -3,7 +3,7 @@
 .flx-s.flx-s-site-header{padding-block:0}
 .flx-s .flx-hd{--flx-ink:var(--s-head);--flx-primary:var(--_at);--flx-mint:var(--_disc);--flx-line:var(--s-line);background:none;box-shadow:none}
 .flx-s-site-header:is(:not(.flx-look-clear),.is-stuck){box-shadow:0 1px 0 var(--s-line)}
-.flx-s .flx-hd :is(a,button):where(:not(.flx-btn)){color:var(--s-head)}
+.flx-s .flx-hd :is(nav,a,button,.is-menu-open,.wp-block-navigation__submenu-container):where(:not(.flx-btn)){color:var(--s-head)}
 .flx-s .flx-hd :is(.is-current,[class$=container-open]){background:var(--s-accent);color:var(--s-accent-fg);box-shadow:none}
 .flx-s .flx-hd [class$=container-open]:before{background:currentColor}
 /* Submenus and the menu panel lie on the page's own ground. */

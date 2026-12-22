@@ -9,7 +9,14 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 site="$1"; port="$2"; plugins="$3"; old="$4"; new="$5"; out="$6"; shift 6
 wp="${WP_CLI:-wp}"
-[ -f "$site/.server.pid" ] && kill "$(cat "$site/.server.pid")" 2>/dev/null || true
+# Ends the servers of this site and its copies on the port, workers too.
+stop() {
+	for pid in $(lsof -nP -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null); do
+		case "$(ps -o command= -p "$pid")" in *"$(dirname "$site")/"*) kill "$pid" 2>/dev/null || true ;; esac
+	done
+	sleep 0.5
+}
+stop
 for name in "$@"; do
 	copy="$(dirname "$site")/brand-$name"
 	if [ ! -f "$copy/.ready" ]; then
@@ -22,7 +29,7 @@ for name in "$@"; do
 		$wp --path="$copy" option delete flx_profile flx_ayarlar flx_page_urls flxk_state flxk_history >/dev/null 2>&1 || true
 		$wp --path="$copy" plugin activate "flx-preset-$name" >/dev/null 2>&1 || true
 		$wp --path="$copy" --user=1 eval '
-			$r = flxk_apply_preset( "'"$name"'", "apply" );
+			$r = function_exists( "flxk_apply_preset" ) ? flxk_apply_preset( "'"$name"'", "apply" ) : new WP_Error( "setup", "Flux Setup is off" );
 			echo is_wp_error( $r ) ? "ERROR " . $r->get_error_message() : "applied", " ", count( get_pages() ), " pages\n";' 2>/dev/null
 		$wp --path="$copy" --user=1 eval-file "$here/seed.php" brand >/dev/null 2>&1
 		touch "$copy/.ready"
@@ -31,7 +38,7 @@ for name in "$@"; do
 		theme="$old"; [ "$v" = after ] && theme="$new"
 		"$here/run.sh" "$copy" "$port" "$theme" "$out/$name/$v" | grep -E "ERROR|errors:|not available" || true
 	done
-	kill "$(cat "$copy/.server.pid")" 2>/dev/null || true
+	stop
 	echo "== $name"
 	node "$here/compare.mjs" diff "$out/$name/before" "$out/$name/after" --all --report="$out/$name.json" | head -1 || true
 done
