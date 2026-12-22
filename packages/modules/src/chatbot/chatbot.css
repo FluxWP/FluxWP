@@ -90,7 +90,7 @@
 .flxcb-iav>i{position:absolute;inset-block-end:0;inset-inline-end:0;width:10px;height:10px;border:2px solid var(--flux-surface);border-radius:50%;background:var(--flux-success)}
 .flxcb-iconv{display:flex;flex-direction:column;min-width:0;min-height:0}
 .flxcb-iempty{display:grid;justify-items:center;gap:8px;margin:auto;padding:20px;color:var(--flux-text-muted);text-align:center}
-.flxcb-iconv :is(p,h3,dl){margin:0}
+.flxcb-iconv :where(p,h3,dl){margin:0}
 .flxcb-ihead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--flux-border)}
 .flxcb.flx-reui .flxcb-ihead__back{display:none}
 [dir=rtl] .flxcb-ihead__back>svg{transform:scaleX(-1)}

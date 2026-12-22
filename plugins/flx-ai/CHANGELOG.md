@@ -3,7 +3,7 @@
 ## 0.39.0
 
 - Bütün Flux AI ekranları panelin ortak bileşenlerine geçti: düğme, alan, seçim, anahtar, sekme, pencere ve bildirimler diğer FluxWP ekranlarıyla aynı görünür ve klavyeyle aynı çalışır.
-- Kayıtlar, Araçlar, Bağlı sistemler, Onay bekleyenler, Zamanlanmış görevler, Bağlantılar ve Sohbet geçmişi ortak listeyi kullanır: sütun seçimi, genişlik, sıralama ve satır aralığı hatırlanır; telefonda satırlar kart olur. Yeniden adlandır, düzenle, sil gibi işlemler satır sonundaki "…" menüsündedir.
+- Kayıtlar, Araçlar, Bağlı sistemler, Onay bekleyenler, Zamanlanmış görevler, Bağlantılar ve Sohbet geçmişi ortak listeyi kullanır: sütunların seçimi, sırası, genişliği ve satır aralığı hatırlanır; telefonda satırlar kart olur. Yeniden adlandır, düzenle, sil gibi işlemler satır sonundaki "…" menüsündedir.
 - Ayarlar ve formlarda kaydedilmemiş değişiklik varsa Kaydet düğmesi ekranda kalır; sayfadan çıkmadan önce sorulur.
 - Sohbet: model listesi alınamadığında pencerede açık bir hata iletisi görünür. Cevaptaki madde işaretleri geri geldi; Arapça gibi sağdan sola yazılan paragraflar kendi yönünde dizilir.
 - Düzeltme: API anahtarı alanlarına yazarken imleç artık her harften sonra alandan çıkmaz.

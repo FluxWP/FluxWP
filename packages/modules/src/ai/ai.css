@@ -3,7 +3,7 @@
 .flxai-app>.flx-page__body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .flxai-app a:not([data-slot]){color:var(--flux-primary-text)}
 .flxai-app a:not([data-slot]):hover{color:var(--flux-link-hover)}
-.flxai-app :is(p,ul,ol,dl,pre,h2,h3,h4){margin:0}
+.flxai-app :where(p,ul,ol,dl,pre,h2,h3,h4){margin:0}
 .flxai-app summary{cursor:pointer}
 .flxai-app small{color:var(--flux-text-muted);font-size:12.5px;font-weight:400}
 .flxai-app code{font-size:12px}
