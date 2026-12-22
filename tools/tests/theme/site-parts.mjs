@@ -182,6 +182,7 @@ for ( const calm of [ false, true ] ) {
 	}
 	await p.context().close();
 }
+execFileSync( process.env.KIT_WP || 'wp', [ 'eval-file', join( here, 'site-parts.php' ), '-', '-', '--path=' + process.env.SITE ], { stdio: [ 'ignore', 'ignore', 'inherit' ] } ); // The theme's own parts again.
 await browser.close();
 console.log( `${ n - bad } of ${ n } passed` );
 process.exitCode = bad ? 1 : 0;
