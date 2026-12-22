@@ -23,6 +23,8 @@ class FLXB_WC_Terms {
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'ensure_pages' ), 30 );
+		add_action( 'transition_post_status', array( __CLASS__, 'page_changed' ), 10, 3 );
+		add_action( 'deleted_post', array( __CLASS__, 'page_deleted' ) );
 		add_filter( 'render_block', array( __CLASS__, 'block' ), 10, 2 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
 		if ( did_action( 'woocommerce_blocks_loaded' ) ) {
@@ -86,11 +88,16 @@ class FLXB_WC_Terms {
 		return $p && 'page' === $p->post_type && 'publish' === $p->post_status;
 	}
 
-	/** Create and link the pages once (again after a page is deleted or unpublished). */
+	/**
+	 * Create and link the pages once (again after a page is deleted or unpublished).
+	 *
+	 * The option keeps the two page numbers that were found published. While they are the linked ones
+	 * nothing is read; page_changed() and page_deleted() clear it, so the next request looks again.
+	 */
 	public static function ensure_pages() {
 		$terms   = (int) get_option( 'woocommerce_terms_page_id' );
 		$privacy = (int) get_option( 'wp_page_for_privacy_policy' );
-		if ( '1' === get_option( self::PAGES_OPTION ) && self::published( $terms ) && self::published( $privacy ) ) {
+		if ( $terms && $privacy && $terms . ':' . $privacy === get_option( self::PAGES_OPTION ) ) {
 			return;
 		}
 		if ( ! self::published( $terms ) ) {
@@ -106,7 +113,20 @@ class FLXB_WC_Terms {
 				update_option( 'wp_page_for_privacy_policy', $privacy );
 			}
 		}
-		update_option( self::PAGES_OPTION, '1', true );
+		update_option( self::PAGES_OPTION, $terms . ':' . $privacy, true );
+	}
+
+	/** One of the two pages is no longer published: look again on the next request. */
+	public static function page_changed( $new_status, $old_status, $post ) {
+		if ( 'publish' !== $new_status && 'publish' === $old_status && $post instanceof WP_Post ) {
+			self::page_deleted( $post->ID );
+		}
+	}
+
+	public static function page_deleted( $id ) {
+		if ( in_array( (string) (int) $id, explode( ':', (string) get_option( self::PAGES_OPTION ) ), true ) ) {
+			update_option( self::PAGES_OPTION, '', true );
+		}
 	}
 
 	/** An existing page with this title's slug, published if it was a draft; else a new page. */
