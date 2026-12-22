@@ -1,4 +1,4 @@
-// Template editor (page-templates.php, assets/js/template-editor.js): the background, the fields on it and the texts.
+// Template editor: the background, the fields on it and the texts.
 // The picture on the stage is the real PDF of assets/js/renderer.js, the same drawing the certificates are made with.
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';

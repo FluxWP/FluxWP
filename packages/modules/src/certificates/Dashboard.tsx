@@ -1,4 +1,4 @@
-// Dashboard (page-dashboard.php, dashboard.js): saplings, certificates, people and deliveries of a period.
+// Dashboard: saplings, certificates, people and deliveries of a period.
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatePicker } from '@fluxwp/ui';

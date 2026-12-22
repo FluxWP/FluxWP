@@ -1,6 +1,6 @@
-// New certificate (list based): the classic page-create.php + assets/js/create.js layout. Template cards, people
+// New certificate (list based): template cards, people
 // rows with shared fields ("Spread over people"), optional sending, a live PDF preview on the right and the
-// progress window that can carry on in the background. Classic classes, styled by the plugin's admin.css.
+// progress window that can carry on in the background. Styled by the plugin's admin.css.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';

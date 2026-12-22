@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.7.0
+
+- **Bütün Sertifika sayfaları tek ekranda açılır**: Pano, Etkinlikler, Gönderim kuyruğu, Toplu gönderim, Şablonlar, Kayıtlar, Ayarlar ve Sistem kontrolü de yeni arayüzde. Menüden ya da sekmeden geçerken sayfa yeniden yüklenmez. Adresler, menü, yetkiler ve eski bağlantılar aynı kaldı.
+- **Toplu gönderim yarıda kalınca devam eder**: Alıcılar parça parça kuyruğa alınır. Sayfa kapanırsa kalan kısmı zamanlayıcı tamamlar. Aynı gönderim iki kez başlatılamaz, kimseye iki kez mesaj gitmez.
+- **Gönderim kuyruğu ekranı**: Sayfa açıkken kuyruk kendiliğinden ilerler, sekme gizliyken durur. Başka bir işlem gönderirken ekran bunu söyler.
+- **Şablon düzenleyici**: Sürükleme, sağ kenardan genişletme, ok tuşları, arka plan yükleme, çoğaltma, dışa ve içe aktarma, e-kartlar yeni ekranda. Çizim, sertifika sayfasının ve PDF'in kullandığı kodla yapılır. İçe aktarılan şablonun dosyası yoksa artık başka bir dosyaya bağlanmaz. Şablon silinince küçük görseli de silinir.
+- **Günlük**: Filtreler adreste durur, CSV aynı filtreyle iner.
+- Toplu gönderimde ve mesaj işlemlerinde (tekrar dene, iptal et) yalnız kendi kayıtlarını gören personel başkasının sertifikasına ya da mesajına işlem yapamaz. Bu kural eski REST adreslerinde de geçerlidir.
+- Kişilere toplu mesajda `{soyad}` ve `{tarih}` da doldurulur. Hazır mesaj metni ayarlardaki düzenleyen kurum adını kullanır.
+- Sistem kontrolü, var olan kişi ve etkinlik tablolarını eksik göstermiyor.
+- Formdaki bir hata (boş alan, geçersiz adres) "sunucu hatası" yerine ne olduğunu söyleyerek görünür.
+- Etkinlik harita alanına anlaşılmayan bir metin yazılırsa kaydedilmez, uyarı çıkar. Yalnız arşivlenmiş etkinlik silinebilir.
+- Koyu temada durum rozetleri okunur renkte. Ekranlar on dilde çevrildi, Türkçe çoğullar düzeltildi.
+- Geliştirici: 37 yeni GraphQL işlemi (`docs/flx-certificates/GRAPHQL.md`). Klasik sayfa dosyaları, `admin.js`, `create.js`, `dashboard.js`, `template-editor.js` ve bunların admin-post adresleri kaldırıldı. Şablon dışa aktarma adresi `flxs_tpl_export` oldu. Çeviri dosyaları `tools/i18n.py` ile üretilir.
+
 ## 2.6.3
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

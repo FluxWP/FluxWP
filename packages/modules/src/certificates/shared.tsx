@@ -1,6 +1,6 @@
 // Pieces the certificate pages share: the header slot (title, subtitle and buttons sit in the screen header, as the
 // classic flxs_admin_header printed them), the send-to-someone-else dialog and the small modal.
-import { createContext, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { confirmDialog } from '@fluxwp/ui';
@@ -130,6 +130,74 @@ export function Modal({ t, title, wide, onClose, children }: { t: Translate; tit
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * The "Actions" menu of a table row. The open list is fixed to the window, so the table does not clip it: under the
+ * button, or above it when there is no room. It closes on a choice, on a click elsewhere with Escape, and when its
+ * button is scrolled out of the window.
+ */
+export function Menu({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDetailsElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const button = box.current?.querySelector('summary');
+    const place = () => {
+      const el = list.current;
+      // On phones the panel shows the list as a sheet at the bottom of the window (flx-admin admin.css).
+      if (!el || !button || window.matchMedia('(max-width:782px)').matches) return;
+      const at = button.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      const height = window.innerHeight;
+      if (at.bottom < 0 || at.top > height) {
+        setOpen(false);
+        return;
+      }
+      const below = at.bottom + 4;
+      const above = at.top - el.offsetHeight - 4;
+      const top = below + el.offsetHeight <= height - 8 ? below : above > 8 ? above : Math.max(8, height - el.offsetHeight - 8);
+      // An ancestor with a transform moves the origin of fixed boxes; measure it instead of assuming 0,0.
+      el.style.left = el.style.top = '0px';
+      const origin = el.getBoundingClientRect();
+      el.style.left = Math.max(8, Math.min(at.right - el.offsetWidth, width - el.offsetWidth - 8)) - origin.left + 'px';
+      el.style.top = top - origin.top + 'px';
+    };
+    const outside = (e: PointerEvent) => {
+      if (e.target instanceof Node && !box.current?.contains(e.target)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      button?.focus();
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  return (
+    <details ref={box} className="flxs-menu" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="button button-small">{label}</summary>
+      <div
+        ref={list}
+        className="flxs-menu__list is-fixed"
+        onClick={(e) => {
+          if (e.target instanceof Element && e.target.closest('a,button')) setOpen(false);
+        }}
+      >
+        {children}
+      </div>
+    </details>
   );
 }
 

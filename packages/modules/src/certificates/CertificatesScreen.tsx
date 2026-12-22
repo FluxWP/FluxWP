@@ -1,5 +1,5 @@
-// Records, new certificate and people: the classic pages' layout (page-certificates.php, page-create.php,
-// page-people.php) with the classic markup, so the plugin's assets/css/admin.css styles them as before.
+// The shell of every certificates page, plus records and people. The markup keeps the class names of the plugin's
+// assets/css/admin.css, which styles them.
 // Reads and writes go through plugins/flx-certificates/graphql/operations; the other pages are in their own files.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ListBar, ListPages, Screen, listPerPage } from '@fluxwp/ui';
@@ -34,7 +34,7 @@ import { System } from './System';
 import { TemplateEditor } from './TemplateEditor';
 import { Templates } from './Templates';
 import { PAGES, pathOf, tabOf, to, useRoute } from './routing';
-import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, Modal, ShellCtx, SlotCtx, afterOf, useGo, useHead, type Head, type Notice } from './shared';
+import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, Menu, Modal, ShellCtx, SlotCtx, afterOf, useGo, useHead, type Head, type Notice } from './shared';
 import './certificates.css';
 
 type Row = FlxCertificateRecordsQuery['flxCertificates']['nodes'][number];
@@ -190,14 +190,13 @@ function Certificates() {
   );
 }
 
-/** One action in the classic "Actions" menu: a link, as page-certificates.php printed it. */
+/** One action in the classic "Actions" menu: a link. */
 function MenuAction({ onClick, children }: { onClick: () => void; children: string }) {
   return (
     <a
       href="#"
       onClick={(e) => {
         e.preventDefault();
-        (e.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
         onClick();
       }}
     >
@@ -491,33 +490,30 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
                     <span className={'flxs-pill flxs-pill--' + (row.status === 'REVOKED' ? 'revoked' : 'active')}>{row.status === 'REVOKED' ? t('Cancelled') : t('Valid')}</span>
                   </td>
                   <td className="flxs-actions-cell">
-                    <details className="flxs-menu">
-                      <summary className="button button-small">{t('Actions')}</summary>
-                      <div className="flxs-menu__list">
-                        <a href={row.pageUrl} target="_blank" rel="noreferrer">
-                          {t('Open page')}
+                    <Menu label={t('Actions')}>
+                      <a href={row.pageUrl} target="_blank" rel="noreferrer">
+                        {t('Open page')}
+                      </a>
+                      <MenuAction onClick={() => void navigator.clipboard.writeText(row.pageUrl).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>{t('Copy link')}</MenuAction>
+                      {row.pdfUrl ? (
+                        <a href={row.pdfUrl} target="_blank" rel="noreferrer">
+                          {t('PDF')}
                         </a>
-                        <MenuAction onClick={() => void navigator.clipboard.writeText(row.pageUrl).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>{t('Copy link')}</MenuAction>
-                        {row.pdfUrl ? (
-                          <a href={row.pdfUrl} target="_blank" rel="noreferrer">
-                            {t('PDF')}
-                          </a>
-                        ) : null}
-                        {row.status === 'ACTIVE' && (
-                          <>
-                            <MenuAction onClick={() => quick(row, 'WHATSAPP')}>{t('Send via WhatsApp')}</MenuAction>
-                            <MenuAction onClick={() => quick(row, 'SMS')}>{t('Send via SMS')}</MenuAction>
-                            <MenuAction onClick={() => quick(row, 'EMAIL')}>{t('Send via email')}</MenuAction>
-                            <MenuAction onClick={() => setForward(row)}>{t('Send to someone else…')}</MenuAction>
-                            {row.canEdit && <MenuAction onClick={() => setRefRow(row)}>{t('Update referrer…')}</MenuAction>}
-                          </>
-                        )}
-                        {row.canEdit && <MenuAction onClick={() => go('new/' + row.databaseId)}>{t('Edit')}</MenuAction>}
-                        {row.canEdit && row.status === 'ACTIVE' && <MenuAction onClick={() => void setStat(row, 'REVOKED')}>{t('Revoke')}</MenuAction>}
-                        {row.canEdit && row.status === 'REVOKED' && <MenuAction onClick={() => void setStat(row, 'ACTIVE')}>{t('Make valid')}</MenuAction>}
-                        <Link to={queue}>{t('Delivery history')}</Link>
-                      </div>
-                    </details>
+                      ) : null}
+                      {row.status === 'ACTIVE' && (
+                        <>
+                          <MenuAction onClick={() => quick(row, 'WHATSAPP')}>{t('Send via WhatsApp')}</MenuAction>
+                          <MenuAction onClick={() => quick(row, 'SMS')}>{t('Send via SMS')}</MenuAction>
+                          <MenuAction onClick={() => quick(row, 'EMAIL')}>{t('Send via email')}</MenuAction>
+                          <MenuAction onClick={() => setForward(row)}>{t('Send to someone else…')}</MenuAction>
+                          {row.canEdit && <MenuAction onClick={() => setRefRow(row)}>{t('Update referrer…')}</MenuAction>}
+                        </>
+                      )}
+                      {row.canEdit && <MenuAction onClick={() => go('new/' + row.databaseId)}>{t('Edit')}</MenuAction>}
+                      {row.canEdit && row.status === 'ACTIVE' && <MenuAction onClick={() => void setStat(row, 'REVOKED')}>{t('Revoke')}</MenuAction>}
+                      {row.canEdit && row.status === 'REVOKED' && <MenuAction onClick={() => void setStat(row, 'ACTIVE')}>{t('Make valid')}</MenuAction>}
+                      <Link to={queue}>{t('Delivery history')}</Link>
+                    </Menu>
                   </td>
                 </tr>
               );
