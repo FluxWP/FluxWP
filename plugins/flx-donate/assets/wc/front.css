@@ -10,9 +10,9 @@
 	--w-line: var(--flx-line, #E6E0D6);
 	--w-surface: var(--flx-surface, #FFFFFF);
 	--w-radius: var(--flx-radius, 16px);
-	--w-r1: 10px; /* 2.16.0: smaller corners; Settings › Appearance › Corner radius scales them */
-	--w-r2: 12px;
-	--w-r3: 14px;
+	--w-r1: var(--flx-radius-small, 10px); /* 2.16.0: smaller corners; Settings › Appearance › Corner radius scales them */
+	--w-r2: var(--flx-radius-control, 12px);
+	--w-r3: var(--flx-radius-panel, 14px);
 	--w-shadow: var(--flx-shadow, 0 10px 30px rgba(20, 50, 74, .08));
 	--w-warn: #B7791F;
 	--w-warn-bg: #FFF6E5;
@@ -177,7 +177,7 @@
 .flxwb-btn, a.flxwb-btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 	min-height: 48px; padding: 10px 20px;
-	border: 1.5px solid var(--w-primary); border-radius: var(--w-r2);
+	border: 1.5px solid var(--w-primary); border-radius: var(--flx-radius-button, var(--w-r2));
 	background: transparent; color: var(--w-primary);
 	font: inherit; font-weight: 800; text-decoration: none; cursor: pointer;
 	transition: background .18s, color .18s, transform .18s, box-shadow .18s;
@@ -237,7 +237,7 @@
 .flxwb-bank__row.is-key dd { color: var(--w-primary); font-size: 1.08rem; }
 .flxwb-copy {
 	display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; min-height: 30px;
-	border: 1px solid var(--w-line); border-radius: 8px; background: var(--w-surface);
+	border: 1px solid var(--w-line); border-radius: var(--flx-radius-small, 8px); background: var(--w-surface);
 	color: var(--w-primary); font: inherit; font-size: .78rem; font-weight: 800; text-transform: none; letter-spacing: 0; cursor: pointer;
 }
 .flxwb-copy .flxwb-ic { width: 15px; height: 15px; }
@@ -614,8 +614,12 @@ body.flx-dark .flxwb-dcard__icon--wa { background: rgba(26, 158, 81, .18); color
 	.flxwb-qtyrow .flxwb-stepper input { width: 34px; }
 }
 
+/* Optional preset tokens. Keep local settings and the original defaults on other sites. */
+:where(.flxwb, .flxwb-havale, .flxwb-result, .flxwb-certs, .flxwb-pending) { font-family: var(--flx-font-body, inherit); }
+:where(.flxwb-result__title, .flxwb-havale__title, .flxwb-step__title) { font-family: var(--flx-font-heading, inherit); }
+
 /* ---------- 2.68.0: order received, bank transfer: thank-you card left, transfer panel right ---------- */
-.flxwb-ty { display: grid; gap: 20px; margin: 0 0 24px; }
+.flxwb-ty { display: grid; gap: var(--flx-order-gap, 20px); margin: 0 0 24px; }
 .flxwb-ty__main, .flxwb-ty__side { min-width: 0; }
 .flxwb-ty .flxwb-havale { margin: 0; }
 .flxwb-result--split { margin: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -630,7 +634,7 @@ body.flx-dark .flxwb-dcard__icon--wa { background: rgba(26, 158, 81, .18); color
 .flxwb-result--split .flxwb-result__facts:last-child { margin-bottom: 24px; }
 @media (min-width: 960px) {
 	.flxwb-ty.flxwb-ty {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 28px;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: var(--flx-order-gap, 28px);
 		width: min(1240px, calc(100vw - 48px)); max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; position: relative; left: 50%; transform: translateX(-50%); /* centred breakout from a narrow content column */
 	}
 	.flxwb-ty__main { position: sticky; top: 24px; }

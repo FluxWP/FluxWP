@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2.69.4
+
+- Bağış formu, sonuç ve havale panelleri temanın yazı tipi, köşe ve sütun aralığı değişkenlerini kullanabilir. Renkler mevcut `--flx-*` değişkenlerinden gelmeye devam eder.
+
 ## 2.69.3
 
 - Yüklenen dekontları yalnız oturum açmış sipariş sahibi ve yetkili personel görüntüleyebilir. Eski dosya bağlantıları kapatıldı. Bağış detayında dosyalar panel içinde açılır ve ödeme bilgileri kullanıcının dilinde gösterilir.
