@@ -14,7 +14,6 @@
   "Paid orders in the period you pick; net amounts after refunds.": "Paid orders in the period you pick; net amounts after refunds.",
   "Dashboard, checkout, bank transfer, subscriptions, product feed and notifications.": "Dashboard, checkout, bank transfer, subscriptions, product feed and notifications.",
   "Daily revenue": "Daily revenue",
-  "%1$s · %2$s · %3$s orders": "%1$s · %2$s · %3$s orders",
   "Period": "Period",
   "Today": "Today",
   "7 days": "7 days",
@@ -219,5 +218,11 @@
   "Reference prefix": "Reference prefix",
   "Last renewal pass": "Last renewal pass",
   "Not run yet.": "Not run yet.",
-  "Run renewals now": "Run renewals now"
+  "Run renewals now": "Run renewals now",
+  "Close": "Close",
+  "Saving…": "Saving…",
+  "Unsaved changes": "Unsaved changes",
+  "Undo": "Undo",
+  "%d renewals": "%d renewals",
+  "%d renewal": "%d renewal"
 }

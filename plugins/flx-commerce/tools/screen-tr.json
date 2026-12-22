@@ -19,5 +19,10 @@
  "Reference prefix": "Referans öneki",
  "Last renewal pass": "Son yenileme turu",
  "Not run yet.": "Henüz çalışmadı.",
- "Run renewals now": "Yenilemeleri şimdi çalıştır"
+ "Run renewals now": "Yenilemeleri şimdi çalıştır",
+ "Close": "Kapat",
+ "Saving…": "Kaydediliyor…",
+ "Unsaved changes": "Kaydedilmemiş değişiklikler",
+ "Undo": "Geri al",
+ "%d renewals": "%d yenileme"
 }

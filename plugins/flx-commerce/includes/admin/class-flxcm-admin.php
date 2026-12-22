@@ -223,27 +223,6 @@ final class FLXCM_Admin {
 		if ( self::is_screen() || 0 === strpos( $page, 'flx-crm' ) ) {
 			wp_enqueue_style( 'flxcm-card', FLXCM_URL . 'assets/person-card.css', array(), FLXCM_VERSION );
 		}
-		if ( ! self::is_screen() ) {
-			return;
-		}
-		if ( function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) {
-			return; // 0.7.0: the Flux GraphQL screen shell loads the React screen.
-		}
-		wp_enqueue_style( 'flxcm-admin', FLXCM_URL . 'assets/admin.css', array(), FLXCM_VERSION );
-		wp_enqueue_script( 'flxcm-admin', FLXCM_URL . 'assets/admin.js', array(), FLXCM_VERSION, true );
-		wp_localize_script(
-			'flxcm-admin',
-			'flxcmAdmin',
-			array(
-				'ajax'    => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'flxcm_admin' ),
-				'working' => __( 'Scanning: %1$s / %2$s orders', 'flx-commerce' ),
-				'done'    => __( 'Done. Reloading…', 'flx-commerce' ),
-				'fail'    => __( 'Something went wrong. Please try again.', 'flx-commerce' ),
-				'saved'   => __( 'Saved', 'flx-commerce' ),
-				'copied'  => __( 'Copied', 'flx-commerce' ),
-			)
-		);
 	}
 
 	/** Pano (Başlangıç) küçük kartı: bugün ve bekleyen ödemeler. */

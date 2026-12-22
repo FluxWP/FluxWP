@@ -1,8 +1,8 @@
 // ReUI building blocks shared by the Payments, Store and Ads screens: notices, titled cards, dialogs and side panels.
 // Texts come in as props; the CSS (parts.css) is layout only. Controls themselves are used from @fluxwp/ui/reui.
 import { useEffect, useState, type ReactNode } from 'react';
-import { CalendarDays, CircleAlert, CircleCheck, Ellipsis, FileSpreadsheet, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react';
-import { DateCalendar, Empty, formatDate, useOverlay } from '@fluxwp/ui';
+import { CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Ellipsis, FileSpreadsheet, Info, TriangleAlert, X, type LucideIcon } from 'lucide-react';
+import { Avatar, DateCalendar, Empty, formatDate, useOverlay } from '@fluxwp/ui';
 import {
   Alert,
   AlertAction,
@@ -88,12 +88,13 @@ export function NoticeBar({ notice, close, onClose }: { notice: NoticeText | nul
 }
 
 /** One titled block of a page: the title is a heading, buttons sit at its right end. */
-export function Section({ title, description, actions, id, className, children }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string; className?: string; children: ReactNode }) {
+export function Section({ icon: Icon, title, description, actions, id, className, children }: { icon?: LucideIcon; title?: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string; className?: string; children: ReactNode }) {
   return (
     <Card id={id} className={'flxpt-card' + (className ? ' ' + className : '')}>
       {title && (
         <CardHeader>
-          <CardTitle role="heading" aria-level={2}>
+          <CardTitle role="heading" aria-level={2} className="flxpt-title">
+            {Icon && <Icon size={16} aria-hidden="true" />}
             {title}
           </CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
@@ -155,6 +156,34 @@ export function useTyped(initial: string, onSearch: () => void): [string, (v: st
       apply(v);
     },
   ];
+}
+
+/** Pages of a list the server reads with a cursor: only the neighbours are known. */
+export function CursorPages({ prev, next, note, onPrev, onNext }: { prev: string; next: string; note?: ReactNode; onPrev?: (() => void) | undefined; onNext?: (() => void) | undefined }) {
+  if (!onPrev && !onNext) return null;
+  return (
+    <div className="flxpt-row is-end">
+      {note && <span className="flxpt-muted flxpt-tabular">{note}</span>}
+      <Button type="button" variant="outline" size="sm" disabled={!onPrev} onClick={onPrev}>
+        <ChevronLeft aria-hidden="true" className="flxpt-flip" />
+        {prev}
+      </Button>
+      <Button type="button" variant="outline" size="sm" disabled={!onNext} onClick={onNext}>
+        {next}
+        <ChevronRight aria-hidden="true" className="flxpt-flip" />
+      </Button>
+    </div>
+  );
+}
+
+/** Person or thing of a row: picture letters, a name line and smaller lines. */
+export function PersonCell({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="flxpt-person">
+      <Avatar name={name} size={34} />
+      <div className="flxpt-cell">{children}</div>
+    </div>
+  );
 }
 
 /** The less used actions of a row; the menu is built when it opens. */

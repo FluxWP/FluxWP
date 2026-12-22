@@ -5,8 +5,8 @@ import { FlxPosAccounts, FlxPosTxnRefund, FlxPosTxns } from '@fluxwp/graphql/ope
 import type { FlxPosTxnStatus } from '@fluxwp/graphql/types';
 import { DataTable, ListFilters, Loading, usePageHead, type DataTableColumn } from '@fluxwp/ui';
 import { Button, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
-import { ChevronLeft, ChevronRight, Receipt, RotateCcw } from 'lucide-react';
-import { ConfirmDialog, EmptyBox, Note, StatusBadge, useTyped, type Tone } from '../parts';
+import { Receipt, RotateCcw } from 'lucide-react';
+import { ConfirmDialog, CursorPages, EmptyBox, Note, StatusBadge, useTyped, type Tone } from '../parts';
 import { Amount, Failed, msg, payloadError } from './components';
 import type { Translate } from './i18n';
 import type { TabProps, Txn } from './types';
@@ -187,18 +187,12 @@ export function TxnsTab({ t, say }: TabProps) {
           q.isLoading ? <Loading /> : q.isError ? <Failed t={t} error={q.error} /> : rows.length === 0 ? <EmptyBox icon={Receipt} title={t('No transactions.')} /> : undefined
         }
       />
-      {(cursors.length > 1 || info?.hasNextPage) && (
-        <div className="flxpt-row is-end">
-          <Button type="button" variant="outline" size="sm" disabled={cursors.length < 2} onClick={() => setCursors(cursors.slice(0, -1))}>
-            <ChevronLeft aria-hidden="true" className="flxpt-flip" />
-            {t('Newer')}
-          </Button>
-          <Button type="button" variant="outline" size="sm" disabled={!info?.hasNextPage} onClick={() => setCursors([...cursors, info?.endCursor ?? null])}>
-            {t('Older')}
-            <ChevronRight aria-hidden="true" className="flxpt-flip" />
-          </Button>
-        </div>
-      )}
+      <CursorPages
+        prev={t('Newer')}
+        next={t('Older')}
+        onPrev={cursors.length > 1 ? () => setCursors(cursors.slice(0, -1)) : undefined}
+        onNext={info?.hasNextPage ? () => setCursors([...cursors, info.endCursor ?? null]) : undefined}
+      />
       {refund && (
         <RefundDialog
           t={t}

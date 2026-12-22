@@ -6,7 +6,10 @@
 .flxpos-app .flxpt-amount.is-out{color:var(--flux-danger)}
 /* Accounts: the heading of a group lies across its first row. */
 .flxpos-app .cn-table-row.is-first{position:relative}
-.flxpos-app .flx-data__table>tbody>.is-first>td{padding-top:48px}
+.flxpos-app .flx-data__table>tbody>.is-first>td:first-child{padding-top:48px}
+@media (min-width:783px){
+  .flxpos-app .flx-data__table>tbody>.is-first>td{padding-top:48px}
+}
 .flxpos-app .flxpay-group{position:absolute;inset-block-start:0;inset-inline:0;padding:8px 12px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px}
 /* Matching */
 .flxpay-score{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--flux-border);border-radius:50%;color:var(--flux-text-muted);font-weight:600;font-variant-numeric:tabular-nums}
