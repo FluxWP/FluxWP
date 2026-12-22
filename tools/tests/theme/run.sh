@@ -27,7 +27,7 @@ $wp --path="$site" eval '
 ' 2>/dev/null > "$site/urls.json"
 # The server must send this theme, not an older copy it still has in memory: only 0.11+ prints split styles.
 split=0; [ -f "$theme/inc/assets.php" ] && split=1
-curl -fsS "http://127.0.0.1:$port/" > "$site/.home.html"
+curl -fsSL "http://127.0.0.1:$port/" > "$site/.home.html"
 sent=0; grep -q 'fluxwp-end-' "$site/.home.html" && sent=1
 [ "$split" = "$sent" ] || { echo "the server sends another theme than $theme" >&2; exit 1; }
 node "$here/compare.mjs" capture "http://127.0.0.1:$port" "$site/urls.json" "$out" "$@"
