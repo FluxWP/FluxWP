@@ -7,7 +7,6 @@ require_once __DIR__ . '/export.php';
 require_once __DIR__ . '/ecards.php';
 require_once __DIR__ . '/page-people.php';
 require_once __DIR__ . '/page-events.php';
-require_once __DIR__ . '/page-bulk.php';
 require_once __DIR__ . '/page-templates.php';
 
 add_action( 'admin_menu', 'flxs_admin_menu' );

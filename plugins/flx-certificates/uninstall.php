@@ -36,6 +36,7 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'flxs\_slot\_
 
 wp_clear_scheduled_hook( 'flxs_queue_tick' );
 wp_clear_scheduled_hook( 'flxs_daily' );
+wp_unschedule_hook( 'flxs_bulk_continue' );
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 	as_unschedule_all_actions( 'flxs_run_queue' );
 }

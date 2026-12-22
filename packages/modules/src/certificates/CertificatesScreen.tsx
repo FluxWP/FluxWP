@@ -23,6 +23,7 @@ import {
 import type { FlxCertificateBulkAction, FlxCertificateDirectoryQuery, FlxCertificateFilterInput, FlxCertificateRecordsQuery, FlxCertificateStatus } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import { translator, type Translate } from './i18n';
+import { Bulk } from './Bulk';
 import { Create } from './Create';
 import { Dashboard } from './Dashboard';
 import { Logs } from './Logs';
@@ -34,7 +35,7 @@ import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, Modal, S
 import './certificates.css';
 
 /** Pages that are still PHP: the page prints the open one hidden and the screen shows it (flux-ui.php). */
-const ISLANDS = new Set(['events', 'bulk', 'templates']);
+const ISLANDS = new Set(['events', 'templates']);
 type Row = FlxCertificateRecordsQuery['flxCertificates']['nodes'][number];
 type PersonRow = FlxCertificateDirectoryQuery['flxCertificateDirectory']['nodes'][number];
 
@@ -177,7 +178,8 @@ function Certificates() {
               {name === 'people' && id === 'add' && <AddPerson t={t} onNotice={setNotice} onSaved={(person) => go('person/' + person, { kind: 'ok', text: t('Saved.') })} />}
               {name === 'person' && <PersonDetail key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
               {name === 'dashboard' && <Dashboard key={q.get('event') ?? ''} t={t} q={q} />}
-              {name === 'queue' && <Queue t={t} q={q} onNotice={setNotice} />}
+              {name === 'queue' && <Queue t={t} tn={tn} q={q} onNotice={setNotice} />}
+              {name === 'bulk' && <Bulk key={route.key} t={t} tn={tn} q={q} />}
               {name === 'logs' && <Logs t={t} q={q} />}
               {name === 'settings' && <Settings t={t} onNotice={setNotice} />}
               {name === 'system' && <System t={t} onNotice={setNotice} />}

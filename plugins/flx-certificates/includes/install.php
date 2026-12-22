@@ -14,6 +14,7 @@ function flxs_activate() {
 function flxs_deactivate() {
 	wp_clear_scheduled_hook( 'flxs_queue_tick' );
 	wp_clear_scheduled_hook( 'flxs_daily' );
+	wp_unschedule_hook( FLXS_Bulk_Service::HOOK );
 	flush_rewrite_rules();
 }
 

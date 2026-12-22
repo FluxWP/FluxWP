@@ -70,3 +70,18 @@ function flxs_retry_message( mixed $id ): bool {}
 
 /** @return bool */
 function flxs_cancel_message( mixed $id ): bool {}
+
+/** @return int */
+function flxs_create_batch( mixed $name, mixed $channel, mixed $source, mixed $meta = array() ): int {}
+
+/**
+ * @param array<string, mixed> $overrides
+ * @return array<string, mixed>|WP_Error
+ */
+function flxs_build_certificate_message( mixed $cert, mixed $channel, $overrides = array() ): array|WP_Error {}
+
+/**
+ * @param array<string, mixed> $vars
+ * @return string
+ */
+function flxs_fill( mixed $text, array $vars ): string {}

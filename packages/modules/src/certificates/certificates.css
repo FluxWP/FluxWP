@@ -36,3 +36,10 @@
 .flxs-app .flxs-pill--queued,.flxs-app .flxs-pill--processing{background:color-mix(in srgb,var(--flux-warning) 18%,var(--flux-surface));color:color-mix(in srgb,var(--flux-warning) 45%,var(--flux-text))}
 .flxs-app .flxs-pill--failed,.flxs-app .flxs-pill--revoked{background:color-mix(in srgb,var(--flux-danger) 14%,var(--flux-surface));color:color-mix(in srgb,var(--flux-danger) 65%,var(--flux-text))}
 .flxs-app .flxs-pill--cancelled,.flxs-app .flxs-pill--inactive{background:var(--flux-border);color:var(--flux-text)}
+
+/* Bulk send */
+.flxs-app .flxs-plain{border:0;margin:0;padding:0;min-width:0}
+.flxs-app .flxs-plain:disabled{opacity:.6}
+.flxs-app .flxs-bulk-progress{max-width:520px;margin:12px 0}
+.flxs-app .flxs-sample pre{overflow-wrap:anywhere}
+.flxs-app .flxs-plain .flxs-card__title:not(:first-child){margin-top:22px}

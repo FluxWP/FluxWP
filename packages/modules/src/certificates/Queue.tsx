@@ -35,7 +35,7 @@ function filterOf(q: URLSearchParams): FlxCertificateMessageFilterInput {
   return out;
 }
 
-export function Queue({ t, q, onNotice }: { t: Translate; q: URLSearchParams; onNotice: (n: Notice | null) => void }) {
+export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: string, plural: string, n: number) => string; q: URLSearchParams; onNotice: (n: Notice | null) => void }) {
   const go = useGo();
   const qc = useQueryClient();
   const { scope } = useGraphQL();
@@ -50,9 +50,9 @@ export function Queue({ t, q, onNotice }: { t: Translate; q: URLSearchParams; on
   const list = useFlxQuery(FlxCertificateMessages, { first: per, after: afterOf((page - 1) * per), filter, batchId: batch }, { placeholderData: (old) => old });
   const queue = list.data?.flxCertificateQueue;
   const rows = list.data?.flxCertificateMessages.nodes ?? [];
-  const pending = queue ? queue.counts.queued + queue.counts.processing : 0;
+  const pending = queue ? queue.counts.queued + queue.counts.processing + queue.adding : 0;
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxCertificateMessages) }), [qc, scope]);
-  const { running, run } = useSender({ batch, pending, dueIn: queue?.dueIn ?? null, refresh });
+  const { running, run } = useSender({ batch, pending, dueIn: queue?.adding ? 0 : (queue?.dueIn ?? null), refresh });
   const retry = useFlxMutation(FlxCertificateMessageRetry);
   const cancel = useFlxMutation(FlxCertificateMessageCancel);
   const [open, setOpen] = useState<number[]>([]);
@@ -80,7 +80,7 @@ export function Queue({ t, q, onNotice }: { t: Translate; q: URLSearchParams; on
     try {
       const r = await run();
       if (r?.deferred) onNotice({ kind: 'ok', text: t('Another process is sending the queue right now.') });
-      else if (r) onNotice({ kind: 'ok', text: r.processed ? t('%1$s sent, %2$s failed.', r.sent, r.failed) : t('Nothing is due yet.') });
+      else if (r) onNotice({ kind: 'ok', text: r.added ? tn('%d recipient was added to the queue.', '%d recipients were added to the queue.', r.added) : r.processed ? t('%1$s sent, %2$s failed.', r.sent, r.failed) : t('Nothing is due yet.') });
     } catch (e) {
       onNotice({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
     }
@@ -98,7 +98,7 @@ export function Queue({ t, q, onNotice }: { t: Translate; q: URLSearchParams; on
       ) : queue.batches.length ? (
         <div className="flxs-batches">
           {queue.batches.map((b) => (
-            <BatchCard key={b.databaseId} b={b} to={link({ batch: String(b.databaseId) })} />
+            <BatchCard key={b.databaseId} tn={tn} b={b} to={link({ batch: String(b.databaseId) })} />
           ))}
         </div>
       ) : null}
@@ -241,17 +241,18 @@ export function Queue({ t, q, onNotice }: { t: Translate; q: URLSearchParams; on
   );
 }
 
-function BatchCard({ b, to: path }: { b: Batch; to: string }) {
+function BatchCard({ tn, b, to: path }: { tn: (single: string, plural: string, n: number) => string; b: Batch; to: string }) {
   return (
     <Link to={path} className="flxs-batch">
       <div className="flxs-batch__name">
         <span className={'dashicons ' + CHANNEL_ICON[b.channel.toLowerCase()]} aria-hidden="true" /> {b.name}
       </div>
       <div className="flxs-bar">
-        <span style={{ width: (b.total ? Math.round((100 * b.done) / b.total) : 0) + '%' }} />
+        <span style={{ width: (b.total ? Math.round((100 * b.done) / (b.total + b.left)) : 0) + '%' }} />
       </div>
       <div className="flxs-muted">
         {b.done}/{b.total} · {b.sent} ✓ · {b.failed} ✕ · {b.createdByName} · {b.createdAt?.short}
+        {b.left ? <div>{tn('%d recipient is still being added', '%d recipients are still being added', b.left)}</div> : null}
       </div>
     </Link>
   );
@@ -304,8 +305,8 @@ function useSender({ batch, pending, dueIn, refresh }: { batch: number | null; p
       const r = (await now.mutate({ input: { batchId: now.batch } })).flxCertificateQueueStep;
       if (!r) return null;
       if (r.errors.length) throw new Error(errText(r.errors));
-      const left = (r.counts?.queued ?? 0) + (r.counts?.processing ?? 0);
-      if (r.processed || left !== now.pending) await now.refresh();
+      const left = (r.counts?.queued ?? 0) + (r.counts?.processing ?? 0) + r.adding;
+      if (r.processed || r.added || left !== now.pending) await now.refresh();
       return r;
     } finally {
       lock.current = false;
@@ -326,7 +327,7 @@ function useSender({ batch, pending, dueIn, refresh }: { batch: number | null; p
       if (document.hidden) return; // visibilitychange starts it again
       try {
         const r = await run();
-        plan(r?.processed && !r.deferred ? 1 : Math.min(60, Math.max(IDLE, r?.dueIn ?? IDLE)));
+        plan(r?.added || (r?.processed && !r.deferred) ? 1 : Math.min(60, Math.max(IDLE, r?.dueIn ?? IDLE)));
       } catch {
         plan(30);
       }

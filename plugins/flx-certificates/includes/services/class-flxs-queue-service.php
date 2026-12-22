@@ -100,9 +100,10 @@ final class FLXS_Queue_Service {
 	/**
 	 * State of the queue.
 	 *
-	 * @return array{counts:array{total:int,queued:int,processing:int,sent:int,failed:int,cancelled:int},batches:list<array<string,mixed>>,runner:string,scheduled:bool,dueIn:?int}
+	 * @return array{counts:array{total:int,queued:int,processing:int,sent:int,failed:int,cancelled:int},batches:list<array<string,mixed>>,runner:string,scheduled:bool,adding:int,dueIn:?int}
 	 */
 	public static function state( int $batch = 0 ): array {
+		$open    = FLXS_Bulk_Service::unfinished();
 		$batches = array();
 		foreach ( $batch > 0 ? array() : flxs_recent_batches( 4 ) as $b ) {
 			$counts    = FLXS_Val::row( $b['counts'] );
@@ -114,6 +115,7 @@ final class FLXS_Queue_Service {
 				'done'          => FLXS_Val::int( $counts['sent'] ) + FLXS_Val::int( $counts['failed'] ) + FLXS_Val::int( $counts['cancelled'] ),
 				'sent'          => FLXS_Val::int( $counts['sent'] ),
 				'failed'        => FLXS_Val::int( $counts['failed'] ),
+				'left'          => $open[ FLXS_Val::int( $b['id'] ) ] ?? 0,
 				'createdByName' => flxs_user_label( $b['created_by'] ),
 				'createdAt'     => FLXS_Val::str( $b['created_at'] ),
 			);
@@ -123,6 +125,7 @@ final class FLXS_Queue_Service {
 			'batches'   => $batches,
 			'runner'    => flxs_queue_runner_name(),
 			'scheduled' => (bool) wp_next_scheduled( 'flxs_queue_tick' ) || function_exists( 'as_schedule_single_action' ),
+			'adding'    => $batch > 0 ? ( $open[ $batch ] ?? 0 ) : (int) array_sum( $open ),
 			'dueIn'     => self::due_in(),
 		);
 	}
@@ -137,16 +140,27 @@ final class FLXS_Queue_Service {
 
 	/**
 	 * Sends what is due, within the time of one step. The queue lock keeps two steps apart.
+	 * A bulk send that broke off gets its next recipients first; that step sends nothing.
 	 *
-	 * @return array{processed:int,sent:int,failed:int,deferred:bool,counts:array{total:int,queued:int,processing:int,sent:int,failed:int,cancelled:int},dueIn:?int}
+	 * @return array{processed:int,sent:int,failed:int,deferred:bool,added:int,adding:int,counts:array{total:int,queued:int,processing:int,sent:int,failed:int,cancelled:int},dueIn:?int}
 	 */
 	public static function step( int $batch = 0 ): array {
-		$r = flxs_run_queue( self::STEP_SECONDS );
+		$open  = FLXS_Bulk_Service::unfinished();
+		$added = 0;
+		if ( $open ) {
+			$id    = (int) array_key_first( $open );
+			$bulk  = FLXS_Bulk_Service::step( $id );
+			$added = is_wp_error( $bulk ) ? 0 : max( 0, $open[ $id ] - $bulk['left'] );
+			$open  = FLXS_Bulk_Service::unfinished();
+		}
+		$r = $added > 0 ? array() : flxs_run_queue( self::STEP_SECONDS );
 		return array(
 			'processed' => FLXS_Val::int( $r['processed'] ?? 0 ),
 			'sent'      => FLXS_Val::int( $r['sent'] ?? 0 ),
 			'failed'    => FLXS_Val::int( $r['failed'] ?? 0 ),
 			'deferred'  => ! empty( $r['deferred'] ) || ! empty( $r['locked'] ),
+			'added'     => $added,
+			'adding'    => (int) array_sum( $open ),
 			'counts'    => self::counts( $batch ),
 			'dueIn'     => self::due_in(),
 		);

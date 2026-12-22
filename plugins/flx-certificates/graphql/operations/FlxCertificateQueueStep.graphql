@@ -4,6 +4,8 @@ mutation FlxCertificateQueueStep($input: FlxCertificateQueueStepInput!) {
     sent
     failed
     deferred
+    added
+    adding
     counts { total queued processing sent failed cancelled }
     dueIn
     errors { message }

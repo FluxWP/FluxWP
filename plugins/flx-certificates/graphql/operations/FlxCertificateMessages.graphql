@@ -33,11 +33,13 @@ query FlxCertificateMessages($first: Int!, $after: String, $filter: FlxCertifica
       done
       sent
       failed
+      left
       createdByName
       createdAt { short }
     }
     runner
     scheduled
+    adding
     dueIn
   }
 }

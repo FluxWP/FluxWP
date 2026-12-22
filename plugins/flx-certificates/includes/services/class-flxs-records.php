@@ -104,6 +104,9 @@ final class FLXS_Records {
 		if ( isset( $map[ $raw ] ) ) {
 			return $map[ $raw ];
 		}
+		if ( 0 === strpos( $raw, 'Gönderilecek alıcı yok.' ) ) {
+			return __( 'There is no recipient to send to.', 'flx-certificates' );
+		}
 		if ( 0 === strpos( $raw, 'Sertifika kaydedilemedi:' ) ) {
 			return __( 'The certificate could not be saved.', 'flx-certificates' );
 		}

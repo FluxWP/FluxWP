@@ -19,7 +19,6 @@ function flxs_island_pages(): array {
 	return array_intersect_key(
 		array(
 			'flxs-etkinlikler' => 'flxs_page_events',
-			'flxs-toplu'       => 'flxs_page_bulk',
 			'flxs-sablonlar'   => 'flxs_page_templates',
 		),
 		FLXS_Shell_Service::pages()
@@ -210,6 +209,9 @@ function flxs_preload_for( string $start ): array {
 					'batchId' => $batch ? $batch : null,
 				),
 			);
+			break;
+		case 'bulk':
+			$out[] = array( 'FlxCertificateBulkMeta', array() );
 			break;
 		case 'settings':
 			$out[] = array( 'FlxCertificateSettings', array() );
