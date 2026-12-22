@@ -3084,3 +3084,27 @@ msgstr "%s replied"
 
 msgid "%s opted out"
 msgstr "%s opted out"
+
+msgid "This person is already on the list."
+msgstr "This person is already on the list."
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr "Netgsm cancelled the scheduled messages."
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr "The delivery report was requested. It arrives within a few minutes."
+
+msgid "This email is being sent right now."
+msgstr "This email is being sent right now."
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr "The form is out of date. Reload the page and try again."
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr "This send was already started. Check the queue before sending again."
+
+msgid "This send was already started."
+msgstr "This send was already started."
+
+msgid "Layout not found."
+msgstr "Layout not found."

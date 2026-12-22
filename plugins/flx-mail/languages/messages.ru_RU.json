@@ -1010,6 +1010,14 @@
     "Hourly limit reached": "Вышеуказанный предельный уровень",
     "Daily limit reached": "Количество выполненных лимитов",
     "Bulk WhatsApp paused: %s": "Bulk WhatsApp - Не знаю. %s",
-    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "Несколько сообщений в ряде не поступило, поэтому пересылка была произведена в течение 30 минут."
+    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "Несколько сообщений в ряде не поступило, поэтому пересылка была произведена в течение 30 минут.",
+    "This person is already on the list.": "Этот человек уже в списке.",
+    "Netgsm cancelled the scheduled messages.": "Netgsm отменил запланированные сообщения.",
+    "The delivery report was requested. It arrives within a few minutes.": "Отчёт о доставке запрошен. Он придёт через несколько минут.",
+    "This email is being sent right now.": "Это письмо сейчас отправляется.",
+    "The form is out of date. Reload the page and try again.": "Форма устарела. Обновите страницу и попробуйте снова.",
+    "This send was already started. Check the queue before sending again.": "Эта отправка уже запущена. Проверьте очередь, прежде чем отправлять снова.",
+    "This send was already started.": "Эта отправка уже запущена.",
+    "Layout not found.": "Макет не найден."
   }
 }

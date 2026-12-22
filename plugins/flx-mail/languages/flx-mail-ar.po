@@ -3054,3 +3054,27 @@ msgstr "Bulk WhatsApp متوقفة: %s"
 
 msgid "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself."
 msgstr "وفشلت عدة رسائل من الطابور، وتم وقف إرسالها بالجملة لمدة 30 دقيقة، وتحقق من أن الرقم متصل؛ ويستمر التساؤل في حد ذاته."
+
+msgid "This person is already on the list."
+msgstr "هذا الشخص موجود في القائمة بالفعل."
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr "ألغت Netgsm الرسائل المجدولة."
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr "طُلب تقرير التسليم. سيصل خلال بضع دقائق."
+
+msgid "This email is being sent right now."
+msgstr "يجري إرسال هذه الرسالة الآن."
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr "النموذج قديم. أعد تحميل الصفحة وحاول مجددًا."
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr "بدأ هذا الإرسال بالفعل. راجع قائمة الانتظار قبل الإرسال مجددًا."
+
+msgid "This send was already started."
+msgstr "بدأ هذا الإرسال بالفعل."
+
+msgid "Layout not found."
+msgstr "لم يُعثر على التخطيط."

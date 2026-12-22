@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.37.0
+
+- **Gönder, Kuyruk, Kara liste ve Posta kutusu React ekranı oldu.** Flux Mail'in bütün sayfaları artık sayfa yenilenmeden açılır; veriler GraphQL ile gelir. Eski adresler (`campaign`, `type`, `channel`, `s`, `id`, `taslak`, `view`, `compose`, `to`) çalışır.
+- **Aynı e-posta iki kez gitmez:** Gönder'de çift tıklama, yanıtı kaybolan istek ya da ikinci sekme yeni gönderim başlatmaz. Posta kutusunda bir taslak yalnız bir kez gönderilir.
+- **Posta kutusu:** birden çok ileti seçip okundu, okunmadı ya da yıldızlı yapılabilir; klavye kısayolları (J/K, R, A, F, S, M, U, C, /, ?) eklendi; telefonda liste ve okuma ayrı adımdır. Taslak yazarken kendiliğinden kaydedilir, sayfadan çıkınca da kaybolmaz. Gelen e-postadaki dış görseller siz isteyene kadar yüklenmez.
+- **Kuyruk:** sayfa yalnız görünürken yenilenir (en sık 10 saniyede bir).
+- Kayıtlar sayfası `s` arama bağlantısını açar; posta kutusundaki "Kayıtlarda aç" ilgili kaydı bulur.
+- Klasik PHP görünümleri, form işleyicileri ve bunların JS/CSS dosyaları kaldırıldı. `flxi/v1` REST uçları durur.
+
 ## 1.36.2
 
 - Posta kutusundaki ortak düğme boyutları panel temasıyla eşitlendi.

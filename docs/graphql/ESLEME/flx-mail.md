@@ -58,8 +58,8 @@ Sayım tablo satırıdır (başlık değil). Ayar ve bağlantı sayıları form 
 | GET | `/flxi/v1/wacloud/{id}/setup` | [wacloud.php:497](plugins/flx-mail/includes/providers/wacloud.php) | `flxMailWacloudSetup` | `id` | `FlxMailWacloudSetup`: webhook URL, `webhookVerifyValue` (el sıkışma dizisi, gizli değil; [wacloud.php:39](plugins/flx-mail/includes/providers/wacloud.php), [:465](plugins/flx-mail/includes/providers/wacloud.php)), `signed`, `hasWaba`, phone, son olay, açık pencere. App secret yok. Liste tipinde verify değeri yok |
 | GET | `/flxi/v1/wacloud/{id}/templates` | [wacloud.php:500](plugins/flx-mail/includes/providers/wacloud.php) | `flxMailWacloudTemplates` | `id`, `first`, `after` | `FlxMailWacloudTemplateConnection!` (düz liste değil; sayfa ≤ 50) |
 | GET | `/flxi/v1/mailbox/list` | [mailbox/rest.php:20](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailbox` | `folder`, `search`, `system`, `unread`, `first`, `after` | `FlxMailMailboxConnection!` |
-| GET | `/flxi/v1/mailbox/item/{id}` | [mailbox/rest.php:21](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxMessage` | `id` | `FlxMailMailboxMessage` (html, thread, ek meta). Okundu işaretler |
-| POST | `/flxi/v1/mailbox/item/{id}/mark` | [mailbox/rest.php:22](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxMark` | `id`, `field: READ\|STARRED`, `value` | `{ ok, status }` |
+| GET | `/flxi/v1/mailbox/item/{id}` | [mailbox/rest.php:21](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxMessage` | `id` | `FlxMailMailboxMessage` (html, thread, ek meta). REST okundu işaretler; GraphQL sorgusu işaretlemez, ekran `flxMailMailboxMark` çağırır |
+| POST | `/flxi/v1/mailbox/item/{id}/mark` | [mailbox/rest.php:22](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxMark` | `ids` (en çok 100), `field: READ\|STARRED`, `value` | `{ count, status }` |
 | GET | `/flxi/v1/mailbox/item/{id}/attachment` | [mailbox/rest.php:23](plugins/flx-mail/includes/mailbox/rest.php) | İSTİSNA | | Ham bayt, `Content-Disposition` ([mailbox/rest.php:224](plugins/flx-mail/includes/mailbox/rest.php)) |
 | POST | `/flxi/v1/mailbox/sync` | [mailbox/rest.php:24](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxSync` | — (sunucu dilimi, bugün 20 ileti, `set_time_limit(60)`) | `FlxMailMailboxSyncPayload` |
 | POST | `/flxi/v1/mailbox/test` | [mailbox/rest.php:25](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxTest` | — | `{ ok, message }` parola yok |
@@ -70,7 +70,7 @@ Sayım tablo satırıdır (başlık değil). Ayar ve bağlantı sayıları form 
 | POST | `/flxi/v1/mailbox/draft/{id}/delete` | [mailbox/rest.php:30](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailDraftDelete` | `id` | `{ ok, errors }` |
 | POST | `/flxi/v1/mailbox/draft/{id}/send` | [mailbox/rest.php:31](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailDraftSend` | `id` + kaydedilmemiş alanlar | `{ ok, mailId, errors }` |
 | POST | `/flxi/v1/mailbox/reply` | [mailbox/rest.php:32](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxReply` | `mailId`, `mode: REPLY\|REPLY_ALL\|FORWARD` | `FlxMailDraft` (göndermez) |
-| POST | `/flxi/v1/mailbox/item/{id}/reply` | [mailbox/rest.php:33](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailMailboxSendReply` | `id`, `body` | gönderir. FluxApp manifesti bu yolu kullanır ([app-manifest.php:120](plugins/flx-mail/includes/app-manifest.php)) |
+| POST | `/flxi/v1/mailbox/item/{id}/reply` | [mailbox/rest.php:33](plugins/flx-mail/includes/mailbox/rest.php) | REST'te kalır | `id`, `body` | gönderir (`FLXI_Mailbox_Service::send_reply`). Ekran taslak açıp `flxMailDraftSend` ile gönderir; ayrı mutation yapılmadı. FluxApp manifesti bu yolu kullanır ([app-manifest.php:120](plugins/flx-mail/includes/app-manifest.php)) |
 | POST | `/flxi/v1/mailbox/preview` | [mailbox/rest.php:34](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailDraftPreview` | taslak alanları veya `layoutData` | `{ html }` |
 | POST | `/flxi/v1/mailbox/ai` | [mailbox/rest.php:35](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailDraftAi` | `mailId` / `draftId` / `instruction` | `FlxMailDraft` (onay bekler, göndermez). Flux AI `flxai_chat`; anahtar alanı yok. AI yoksa `INTERNAL` değil, kullanıcı dilinde hata |
 | GET | `/flxi/v1/mailbox/layouts` | [mailbox/rest.php:36](plugins/flx-mail/includes/mailbox/rest.php) | `flxMailLayouts` | `first`, `after` | `FlxMailLayoutConnection!` (yerleşik + `flxi_layouts`; düz liste değil, sayfa ≤ 50) |
@@ -81,7 +81,7 @@ REST: 42 satır, 39 GraphQL, 3 istisna.
 
 ## AJAX
 
-`wp_ajax_` ve `wp_ajax_nopriv` kaydı yok. Kuyruk, posta kutusu ve bağlantı ekranları `admin-ajax.php` değil, `flxi/v1` REST çağırır.
+`wp_ajax_` ve `wp_ajax_nopriv` kaydı yok. Ekranlar GraphQL kullanır (Bağlantılar'ın pencereleri dışında); `flxi/v1` REST onlar, FluxApp, ekler ve dış istemciler için durur.
 
 Gömülü `flx_job_kick` ([flx-brand/core.php:876](plugins/flx-mail/includes/flx-brand/core.php)) imzalı admin-ajax loopback'idir. `plugins/flx-mail` içinde `flxi_` kuyruğu veya posta kutusu bu fonksiyonu çağırmaz. Kuyruk planı `flx_background_schedule( 'flxi_run_queue' )` ([campaigns.php:274](plugins/flx-mail/includes/campaigns.php)).
 
@@ -93,19 +93,19 @@ Hepsi `flxi_check()`: cap + nonce ([admin.php:302](plugins/flx-mail/includes/adm
 |---|---|---|---|
 | `flxi_toggle_template` | [page-templates.php:242](plugins/flx-mail/includes/admin/page-templates.php) | `flxMailTemplateUpdate` | `enabled` |
 | `flxi_save_template` | [page-templates.php:261](plugins/flx-mail/includes/admin/page-templates.php) | `flxMailTemplateUpdate` / `flxMailTemplateReset` | `reset=1` sıfırlar |
-| `flxi_create_campaign` | [page-send.php:175](plugins/flx-mail/includes/admin/page-send.php) | `flxMailCampaignCreate` | Kuyruğa yazar, tek istekte bütün listeyi göndermez |
-| `flxi_cancel_campaign` | [page-send.php:213](plugins/flx-mail/includes/admin/page-send.php) | `flxMailCampaignStop` | |
-| `flxi_pause_campaign` | [campaign-control.php:297](plugins/flx-mail/includes/campaign-control.php) | `flxMailCampaignPause` | |
-| `flxi_resume_campaign` | [campaign-control.php:307](plugins/flx-mail/includes/campaign-control.php) | `flxMailCampaignResume` | |
+| `flxi_create_campaign` | kaldırıldı (1.37.0) | `flxMailCampaignCreate` | Kuyruğa yazar, tek istekte bütün listeyi göndermez |
+| `flxi_cancel_campaign` | kaldırıldı (1.37.0) | `flxMailCampaignStop` | |
+| `flxi_pause_campaign` | kaldırıldı (1.37.0) | `flxMailCampaignPause` | |
+| `flxi_resume_campaign` | kaldırıldı (1.37.0) | `flxMailCampaignResume` | |
 | `flxi_save_settings` | [page-settings.php:264](plugins/flx-mail/includes/admin/page-settings.php) | `flxMailSettingsUpdate` | `smtpPassword`, `smtpNoreplyPassword`, `imapPassword`: boş korur, `"__clear__"` siler. Okuma `FlxMailSecret` |
 | `flxi_wc_brand` | [page-settings.php:327](plugins/flx-mail/includes/admin/page-settings.php) | `flxMailWcBrandApply` | WooCommerce e-posta görünümüne logo/renk basar |
 | `flxi_save_connection` | [page-connections.php:178](plugins/flx-mail/includes/admin/page-connections.php) | `flxMailConnectionSave` | Zorunlu gizli alanlar girdi `String`. `copyFrom` Evolution / Flux WPAPI yeni kayıtta base URL + api key kopyalar ([page-connections.php:43](plugins/flx-mail/includes/admin/page-connections.php), [:184](plugins/flx-mail/includes/admin/page-connections.php)) |
 | `flxi_delete_connection` | [page-connections.php:205](plugins/flx-mail/includes/admin/page-connections.php) | `flxMailConnectionDelete` | `remote=1` sunucudaki numarayı da siler |
 | `flxi_default_connection` | [page-connections.php:221](plugins/flx-mail/includes/admin/page-connections.php) | `flxMailConnectionSetDefault` | |
-| `flxi_blocklist_add` | [page-blocklist.php:330](plugins/flx-mail/includes/admin/page-blocklist.php) | `flxMailBlockAdd` / `flxMailOptoutAdd` | `kind=block` Flux Chat `flxc_block_add`; yoksa opt-out |
-| `flxi_blocklist_remove` | [page-blocklist.php:355](plugins/flx-mail/includes/admin/page-blocklist.php) | `flxMailBlockRemove` / `flxMailOptoutRemove` | |
-| `flxi_optout_add` | [optout.php:421](plugins/flx-mail/includes/optout.php) | `flxMailOptoutAdd` | |
-| `flxi_optout_remove` | [optout.php:437](plugins/flx-mail/includes/optout.php) | `flxMailOptoutRemove` | |
+| `flxi_blocklist_add` | kaldırıldı (1.37.0) | `flxMailBlockAdd` / `flxMailOptoutAdd` | `kind=block` Flux Chat `flxc_block_add`; yoksa opt-out |
+| `flxi_blocklist_remove` | kaldırıldı (1.37.0) | `flxMailBlockRemove` / `flxMailOptoutRemove` | |
+| `flxi_optout_add` | kaldırıldı (1.37.0) | `flxMailOptoutAdd` | |
+| `flxi_optout_remove` | kaldırıldı (1.37.0) | `flxMailOptoutRemove` | |
 
 15 satır. Gömülü sistem kontrolü `admin_post_flx_system_checks_dismiss` ([flx-system-checks.php:378](plugins/flx-mail/includes/flx-system-checks.php)) bu paketin işlemi değil; Flux Speed / ortak sistem ekranında kalır, sayıma girmedi.
 
@@ -115,7 +115,7 @@ Sekme çubuğu ayrı veri değil; sayfa slug'larının kendisi ([admin.php:245](
 
 | Sayfa (`page=`) | Kaynak | Ne gösterir | Sorgular / mutation | İstemci |
 |---|---|---|---|---|
-| `flxi-posta` | [admin.php:25](plugins/flx-mail/includes/admin/admin.php), [page-mailbox.php:130](plugins/flx-mail/includes/admin/page-mailbox.php) | Posta kutusu SPA | mailbox sorguları | `mail/mailbox` |
+| `flxi-posta` | [flux-ui.php](plugins/flx-mail/includes/admin/flux-ui.php), [MailboxScreen.tsx](packages/modules/src/mailbox/MailboxScreen.tsx) | Posta kutusu (kendi ekranı) | mailbox sorguları | modül `flxi-mailbox` |
 | `flxi` | [admin.php:27](plugins/flx-mail/includes/admin/admin.php) | E-posta listesi ve `?key=` düzenleyici | `flxMailTemplates`, `flxMailTemplate` | `mail/templates` |
 | `flxi-gonder` | [admin.php:28](plugins/flx-mail/includes/admin/admin.php) | Tekil / toplu gönderim | `flxMailCampaignCreate`, önizleme, alıcı önizleme | `mail/send` |
 | `flxi-kuyruk` | [admin.php:29](plugins/flx-mail/includes/admin/admin.php) | Canlı kuyruk | `flxMailQueue`, `flxMailQueueRun` | `mail/queue` |
@@ -129,25 +129,25 @@ Sekme çubuğu ayrı veri değil; sayfa slug'larının kendisi ([admin.php:245](
 
 ### Alt görünüm, filtre, işlem
 
-Toplu seçim (checkbox + apply) hiçbir sayfada yok. Satır işlemi var.
+Toplu seçim yalnız Posta kutusu listesinde var (okundu, okunmadı, yıldız). Öbür sayfalarda satır işlemi var.
 
 | Sayfa | Parça | Kaynak | → GraphQL |
 |---|---|---|---|
-| Posta kutusu | Gelen | [page-mailbox.php:32](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailMailbox(folder: INBOX)` |
-| Posta kutusu | Onay bekleyen | [page-mailbox.php:33](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailDrafts(status: REVIEW)` |
-| Posta kutusu | Taslaklar | [page-mailbox.php:34](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailDrafts(status: DRAFT)` (+ FAILED aynı grupta, [mailbox/rest.php:64](plugins/flx-mail/includes/mailbox/rest.php)) |
-| Posta kutusu | Gönderilen | [page-mailbox.php:35](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailMailbox(folder: SENT)` |
-| Posta kutusu | Şablonlar (layout) | [page-mailbox.php:36](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailLayouts` |
-| Posta kutusu | Arama | [page-mailbox.php:38](plugins/flx-mail/includes/admin/page-mailbox.php) | `search` |
-| Posta kutusu | Yalnız okunmamış | [page-mailbox.php:40](plugins/flx-mail/includes/admin/page-mailbox.php) | `unread: true` |
-| Posta kutusu | Sistem e-postaları | [page-mailbox.php:39](plugins/flx-mail/includes/admin/page-mailbox.php) | `system: true` |
-| Posta kutusu | `?id=` `?taslak=` `?view=` | [page-mailbox.php:17](plugins/flx-mail/includes/admin/page-mailbox.php) | aynı sorgular, argümanla açılır |
-| Posta kutusu | Eşitle | [page-mailbox.php:45](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailMailboxSync` |
-| Posta kutusu | Yeni e-posta | [page-mailbox.php:37](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailDraftCreate` |
-| Posta kutusu | Yanıtla / tümüne / ilet | [page-mailbox.php:52](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailMailboxReply` |
-| Posta kutusu | Okunmadı / yıldız | [page-mailbox.php:63](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailMailboxMark` |
-| Posta kutusu | Kaydet, gönder, sil, önizle | [page-mailbox.php:73](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailDraftSave`, `flxMailDraftSend`, `flxMailDraftDelete`, `flxMailDraftPreview` |
-| Posta kutusu | AI yanıt / yaz / düzelt | [page-mailbox.php:55](plugins/flx-mail/includes/admin/page-mailbox.php) | `flxMailDraftAi` (Flux AI; anahtar yok) |
+| Posta kutusu | Gelen | [List.tsx](packages/modules/src/mailbox/List.tsx) | `flxMailMailbox(folder: INBOX)` |
+| Posta kutusu | Onay bekleyen | [List.tsx](packages/modules/src/mailbox/List.tsx) | `flxMailDrafts(status: REVIEW)` |
+| Posta kutusu | Taslaklar | [List.tsx](packages/modules/src/mailbox/List.tsx) | `flxMailDrafts(status: DRAFT)` (+ FAILED aynı grupta, [mailbox/rest.php:64](plugins/flx-mail/includes/mailbox/rest.php)) |
+| Posta kutusu | Gönderilen | [List.tsx](packages/modules/src/mailbox/List.tsx) | `flxMailMailbox(folder: SENT)` |
+| Posta kutusu | Şablonlar (layout) | [Layouts.tsx](packages/modules/src/mailbox/Layouts.tsx) | `flxMailLayouts` |
+| Posta kutusu | Arama | [List.tsx](packages/modules/src/mailbox/List.tsx) | `search` |
+| Posta kutusu | Yalnız okunmamış | [List.tsx](packages/modules/src/mailbox/List.tsx) | `unread: true` |
+| Posta kutusu | Sistem e-postaları | [List.tsx](packages/modules/src/mailbox/List.tsx) | `system: true` |
+| Posta kutusu | `?id=` `?taslak=` `?view=` | [flux-ui.php](plugins/flx-mail/includes/admin/flux-ui.php) | aynı sorgular, argümanla açılır |
+| Posta kutusu | Eşitle | [useSync.ts](packages/modules/src/mailbox/useSync.ts) | `flxMailMailboxSync` |
+| Posta kutusu | Yeni e-posta | [MailboxScreen.tsx](packages/modules/src/mailbox/MailboxScreen.tsx) | `flxMailDraftCreate` |
+| Posta kutusu | Yanıtla / tümüne / ilet | [Message.tsx](packages/modules/src/mailbox/Message.tsx) | `flxMailMailboxReply` |
+| Posta kutusu | Okunmadı / yıldız | [Message.tsx](packages/modules/src/mailbox/Message.tsx) | `flxMailMailboxMark` |
+| Posta kutusu | Kaydet, gönder, sil, önizle | [Compose.tsx](packages/modules/src/mailbox/Compose.tsx) | `flxMailDraftSave`, `flxMailDraftSend`, `flxMailDraftDelete`, `flxMailDraftPreview` |
+| Posta kutusu | AI yanıt / yaz / düzelt | [Compose.tsx](packages/modules/src/mailbox/Compose.tsx) | `flxMailDraftAi` (Flux AI; anahtar yok) |
 | Posta kutusu | Ek aç | [mailbox/rest.php:224](plugins/flx-mail/includes/mailbox/rest.php) | İSTİSNA (bayt) |
 | E-postalar | Grup listesi + arama | [page-templates.php:44](plugins/flx-mail/includes/admin/page-templates.php), [:97](plugins/flx-mail/includes/admin/page-templates.php) | `flxMailTemplates(search:)` connection. Gruplar kayıtlı, WooCommerce, keşfedilen |
 | E-postalar | 7 gün sayaçları (sent / failed / blocked) | [page-templates.php:22](plugins/flx-mail/includes/admin/page-templates.php) | `flxMailLogStats` |
@@ -158,30 +158,30 @@ Toplu seçim (checkbox + apply) hiçbir sayfada yok. Satır işlemi var.
 | E-postalar | Bana test gönder | [page-templates.php:223](plugins/flx-mail/includes/admin/page-templates.php) | `flxMailTestSend` |
 | E-postalar | Önizleme masaüstü / telefon / koyu | [page-templates.php:230](plugins/flx-mail/includes/admin/page-templates.php) | `flxMailPreview` |
 | E-postalar | WooCommerce'de düzenle | [page-templates.php:127](plugins/flx-mail/includes/admin/page-templates.php) | İSTİSNA: WooCommerce › Ayarlar › E-postalar. Bu paket yalnız aç/kapa yazar |
-| Gönder | Kanal email / whatsapp / sms | [page-send.php:25](plugins/flx-mail/includes/admin/page-send.php) | `FlxMailChannel` |
-| Gönder | Elle alıcı + kaynak kutuları (rol, `flx_people`, sertifika) | [page-send.php:33](plugins/flx-mail/includes/admin/page-send.php), [campaigns.php:12](plugins/flx-mail/includes/campaigns.php) | `flxMailRecipientsPreview` |
-| Gönder | İleri tarih | [page-send.php:45](plugins/flx-mail/includes/admin/page-send.php) | `sendAt` |
-| Gönder | E-posta alanları, değişkenler, listeden çık | [page-send.php:46](plugins/flx-mail/includes/admin/page-send.php) | `FlxMailCampaignCreateInput` |
-| Gönder | WhatsApp/SMS metin, medya, tanıtım anahtarı, bağlantı seçimi | [page-send.php:75](plugins/flx-mail/includes/admin/page-send.php) | aynı input. Medya `uploadId` (ortak `flx/v1/upload`), URL serbest metin olarak kalmaz |
-| Gönder | Önizleme (e-posta cihaz/koyu; WA/SMS sayaç) | [page-send.php:95](plugins/flx-mail/includes/admin/page-send.php) | `flxMailPreview` + `flxMailMessagePreview` (parola yok, [page-send.php:143](plugins/flx-mail/includes/admin/page-send.php)) |
-| Gönder | Bana test | [page-send.php:92](plugins/flx-mail/includes/admin/page-send.php) | `flxMailTestSend` |
-| Gönder | Son 20 kampanya | [page-send.php:108](plugins/flx-mail/includes/admin/page-send.php) | `flxMailCampaigns(first: 20)` |
+| Gönder | Kanal email / whatsapp / sms | [Send.tsx](packages/modules/src/mail/Send.tsx) | `FlxMailChannel` |
+| Gönder | Elle alıcı + kaynak kutuları (rol, `flx_people`, sertifika) | [Send.tsx](packages/modules/src/mail/Send.tsx), [campaigns.php:12](plugins/flx-mail/includes/campaigns.php) | `flxMailRecipientsPreview` |
+| Gönder | İleri tarih | [Send.tsx](packages/modules/src/mail/Send.tsx) | `sendAt` |
+| Gönder | E-posta alanları, değişkenler, listeden çık | [Send.tsx](packages/modules/src/mail/Send.tsx) | `FlxMailCampaignCreateInput` |
+| Gönder | WhatsApp/SMS metin, medya, tanıtım anahtarı, bağlantı seçimi | [Send.tsx](packages/modules/src/mail/Send.tsx) | aynı input. Medya `uploadId` (ortak `flx/v1/upload`), URL serbest metin olarak kalmaz |
+| Gönder | Önizleme (e-posta cihaz/koyu; WA/SMS sayaç) | [Send.tsx](packages/modules/src/mail/Send.tsx) | `flxMailPreview` + `flxMailMessagePreview` (parola yok) |
+| Gönder | Bana test | [Send.tsx](packages/modules/src/mail/Send.tsx) | `flxMailTestSend` |
+| Gönder | Son 20 kampanya | [Send.tsx](packages/modules/src/mail/Send.tsx) | `flxMailCampaigns(first: 20)` |
 | Gönder | Etkileşim: ulaştı / okudu / cevap / IPTAL | [campaign-engagement.php:219](plugins/flx-mail/includes/campaign-engagement.php) | `FlxMailCampaign` `delivered`, `read`, `replied`, `optOut` (e-postada `read` null) |
-| Gönder | Bekleme nedeni ve saati | [page-send.php:223](plugins/flx-mail/includes/admin/page-send.php) | `FlxMailCampaign` `waitReason`, `waitUntil` (`wait_reason` / `wait_until`) |
+| Gönder | Bekleme nedeni ve saati | [Send.tsx](packages/modules/src/mail/Send.tsx) | `FlxMailCampaign` `waitReason`, `waitUntil` (`wait_reason` / `wait_until`) |
 | Gönder | Duraklat / sürdür | [campaign-control.php:317](plugins/flx-mail/includes/campaign-control.php) | `flxMailCampaignPause` / `Resume` |
-| Kuyruk | Kampanya seçici, `?campaign=` | [page-queue.php:10](plugins/flx-mail/includes/admin/page-queue.php) | `flxMailQueue(campaign:)` |
-| Kuyruk | Duraklat, sürdür, kuyruğu durdur | [page-queue.php:11](plugins/flx-mail/includes/admin/page-queue.php) | pause / resume / stop |
+| Kuyruk | Kampanya seçici, `?campaign=` | [Queue.tsx](packages/modules/src/mail/Queue.tsx) | `flxMailQueue(campaign:)` |
+| Kuyruk | Duraklat, sürdür, kuyruğu durdur | [Queue.tsx](packages/modules/src/mail/Queue.tsx) | pause / resume / stop |
 | Kuyruk | Alıcı sayfası (50) | [queue-status.php:25](plugins/flx-mail/includes/queue-status.php) | `rows` connection |
 | Kuyruk | Netgsm toplu: raporu çek, ileri tarihi iptal | [queue-status.php:55](plugins/flx-mail/includes/queue-status.php) | `flxMailNetgsmReport`, `flxMailNetgsmCancel` |
 | Kuyruk | İşletim günlüğü | [queue-status.php:36](plugins/flx-mail/includes/queue-status.php) | `events` (içerik ve kimlik bilgisi yok) |
 | Kayıtlar | `status` `channel` `s` `template` `campaign` `paged` | [page-log.php:22](plugins/flx-mail/includes/admin/page-log.php) | `flxMailLogs` argümanları |
 | Kayıtlar | Satır içeriği | [page-log.php:96](plugins/flx-mail/includes/admin/page-log.php) | `flxMailLog` |
-| Kara liste | `type` block\|optout, `channel`, `s`, `paged` | [page-blocklist.php:182](plugins/flx-mail/includes/admin/page-blocklist.php) | `flxMailBlocklist` |
-| Kara liste | Ekle (tam engel / WA IPTAL / SMS IPTAL) | [page-blocklist.php:220](plugins/flx-mail/includes/admin/page-blocklist.php) | `flxMailBlockAdd`, `flxMailOptoutAdd` |
-| Kara liste | Satırdan çıkar | [page-blocklist.php:355](plugins/flx-mail/includes/admin/page-blocklist.php) | remove mutation |
-| Kara liste | Kişi kartı | [page-blocklist.php:116](plugins/flx-mail/includes/admin/page-blocklist.php) | `person: FlxPerson` nullable. CRM yoksa `null` (`flx_gql_person_type`; görünürlük `flxcrm_gql_can_see_contact`) |
-| Kara liste | Satır bağlamı: kişinin yazdığı, son giden, kayıt linki | [page-blocklist.php:271](plugins/flx-mail/includes/admin/page-blocklist.php) | `FlxMailBlocklistEntry` `said`, `lastSent`, `logId` |
-| Kara liste | Sohbet linki | [page-blocklist.php:139](plugins/flx-mail/includes/admin/page-blocklist.php) | `chatId` nullable. Sohbet ekranı flx-chat; bu paket sohbet açmaz |
+| Kara liste | `type` block\|optout, `channel`, `s`, `paged` | [Blocklist.tsx](packages/modules/src/mail/Blocklist.tsx) | `flxMailBlocklist` |
+| Kara liste | Ekle (tam engel / WA IPTAL / SMS IPTAL) | [Blocklist.tsx](packages/modules/src/mail/Blocklist.tsx) | `flxMailBlockAdd`, `flxMailOptoutAdd` |
+| Kara liste | Satırdan çıkar | [Blocklist.tsx](packages/modules/src/mail/Blocklist.tsx) | remove mutation |
+| Kara liste | Kişi kartı | [Blocklist.tsx](packages/modules/src/mail/Blocklist.tsx) | `person: FlxPerson` nullable. CRM yoksa `null` (`flx_gql_person_type`; görünürlük `flxcrm_gql_can_see_contact`) |
+| Kara liste | Satır bağlamı: kişinin yazdığı, son giden, kayıt linki | [Blocklist.tsx](packages/modules/src/mail/Blocklist.tsx) | `FlxMailBlocklistEntry` `said`, `lastSent`, `logId` |
+| Kara liste | Sohbet linki | [Blocklist.tsx](packages/modules/src/mail/Blocklist.tsx) | `chatId` nullable. Sohbet ekranı flx-chat; bu paket sohbet açmaz |
 | Bağlantılar | WhatsApp listesi / SMS listesi | [page-connections.php:84](plugins/flx-mail/includes/admin/page-connections.php) | `flxMailConnections(channel:)` |
 | Bağlantılar | Yeni/düzenle: evolution, flxwpapi, wacloud, netgsm | [page-connections.php:16](plugins/flx-mail/includes/admin/page-connections.php) | `flxMailConnection` + `flxMailConnectionSave` |
 | Bağlantılar | Cloud kurulum | [page-connections.php:129](plugins/flx-mail/includes/admin/page-connections.php) | `flxMailWacloudSetup`, `flxMailWacloudTemplates` |
@@ -196,7 +196,7 @@ Toplu seçim (checkbox + apply) hiçbir sayfada yok. Satır işlemi var.
 
 60 alt satır: 58 GraphQL, 2 istisna (ek baytı, WooCommerce'in kendi düzenleme ekranı).
 
-Uygulama sırası (Gönder ve Kuyruk bağlantı okur: [page-send.php:79](plugins/flx-mail/includes/admin/page-send.php), [:143](plugins/flx-mail/includes/admin/page-send.php), [:162](plugins/flx-mail/includes/admin/page-send.php), [queue-status.php](plugins/flx-mail/includes/queue-status.php)): 1 ayarlar, şablon, kayıt, sistem → 2 bağlantılar + WhatsApp Cloud → 3 gönder, kuyruk, kara liste → 4 posta kutusu.
+Uygulama sırası (dördü de bitti; 3 ve 4: 1.37.0): 1 ayarlar, şablon, kayıt, sistem → 2 bağlantılar + WhatsApp Cloud → 3 gönder, kuyruk, kara liste → 4 posta kutusu.
 
 ## MCP / AI araçları
 

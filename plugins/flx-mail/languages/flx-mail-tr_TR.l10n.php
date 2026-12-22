@@ -1974,5 +1974,13 @@ return array(
   'The number stays on the server; you can add it again later without a QR scan.' => 'Numara sunucuda kalır; sonra QR taramadan yeniden eklenebilir.',
   'Delete connection' => 'Bağlantıyı sil',
   'The session, message history and contacts are deleted on the server; adding it again needs a QR scan.' => 'Oturum, mesaj geçmişi ve kişiler sunucuda da silinir; yeniden eklemek için QR taramak gerekir.',
+  'This person is already on the list.' => 'Bu kişi zaten listede.',
+  'Netgsm cancelled the scheduled messages.' => 'Netgsm zamanlanan mesajları iptal etti.',
+  'The delivery report was requested. It arrives within a few minutes.' => 'Teslim raporu istendi. Birkaç dakika içinde gelir.',
+  'This email is being sent right now.' => 'Bu e-posta şu anda gönderiliyor.',
+  'The form is out of date. Reload the page and try again.' => 'Form eskimiş. Sayfayı yenileyip yeniden deneyin.',
+  'This send was already started. Check the queue before sending again.' => 'Bu gönderim zaten başlatıldı. Yeniden göndermeden önce kuyruğa bakın.',
+  'This send was already started.' => 'Bu gönderim zaten başlatıldı.',
+  'Layout not found.' => 'Şablon bulunamadı.',
  ),
 );
