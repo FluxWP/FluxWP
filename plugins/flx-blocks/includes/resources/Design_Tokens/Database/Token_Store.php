@@ -535,7 +535,7 @@ final class Token_Store extends Query {
 
 		$slugs = [];
 
-		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+		foreach ( $rows as $row ) {
 			$slug    = Cast::to_string( $row['slug'] ?? '' );
 			$slugs[] = $slug;
 
