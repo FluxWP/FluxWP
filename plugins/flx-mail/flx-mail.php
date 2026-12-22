@@ -34,6 +34,8 @@ require_once FLXI_DIR . 'includes/services/class-flxi-log-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-delivery-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-system-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-blocklist-service.php';
+require_once FLXI_DIR . 'includes/services/class-flxi-campaign-service.php';
+require_once FLXI_DIR . 'includes/services/class-flxi-media-service.php';
 require_once FLXI_DIR . 'includes/install.php';
 require_once FLXI_DIR . 'includes/layout.php';
 require_once FLXI_DIR . 'includes/templates.php';
@@ -152,6 +154,18 @@ add_filter(
 				'png'          => 'image/png',
 			),
 			'max_mb' => 5,
+		);
+		// Image, video or file of a WhatsApp send.
+		$contexts['flx-mail/media'] = array(
+			'cap'    => static fn(): bool => (bool) flxi_can_manage(),
+			'mimes'  => array(
+				'jpg|jpeg|jpe' => 'image/jpeg',
+				'png'          => 'image/png',
+				'webp'         => 'image/webp',
+				'mp4|m4v'      => 'video/mp4',
+				'pdf'          => 'application/pdf',
+			),
+			'max_mb' => 64,
 		);
 		return $contexts;
 	}

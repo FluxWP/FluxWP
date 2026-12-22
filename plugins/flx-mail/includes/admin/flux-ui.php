@@ -38,10 +38,7 @@ function flxi_screen_pages(): array {
  * @return array<string,callable-string> Page slug => callback.
  */
 function flxi_island_pages(): array {
-	return array(
-		'flxi-gonder'      => 'flxi_page_send',
-		'flxi-kuyruk'      => 'flxi_page_queue',
-	);
+	return array( 'flxi-gonder' => 'flxi_page_send' );
 }
 
 /** The current admin page slug. */
@@ -115,6 +112,10 @@ function flxi_flux_start(): string {
 	$key   = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
 	if ( '' !== $key && 'templates' === $start ) {
 		return 'edit:' . $key;
+	}
+	if ( 'queue' === $start ) {
+		$camp = isset( $_GET['campaign'] ) ? absint( wp_unslash( $_GET['campaign'] ) ) : 0;
+		return $camp > 0 ? 'queue?campaign=' . $camp : $start;
 	}
 	if ( 'logs' === $start ) {
 		$q_args = array();
@@ -227,6 +228,12 @@ function flxi_preload_for( string $start ): array {
 				$vars['campaign'] = absint( $q['campaign'] );
 			}
 			return array( array( 'FlxMailLogs', $vars ) );
+		case 'queue':
+			$vars = array( 'first' => 50 );
+			if ( isset( $q['campaign'] ) && is_string( $q['campaign'] ) && absint( $q['campaign'] ) ) {
+				$vars['campaign'] = absint( $q['campaign'] );
+			}
+			return array( array( 'FlxMailCampaignNames', array( 'first' => 30 ) ), array( 'FlxMailQueue', $vars ) );
 		case 'blocklist':
 			$vars = array( 'first' => 20 );
 			foreach ( array( 'type', 'channel' ) as $k ) {

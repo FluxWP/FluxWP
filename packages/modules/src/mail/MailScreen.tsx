@@ -15,6 +15,7 @@ import { SettingsPage } from './Settings';
 import { TemplatesPage } from './Templates';
 import { LogsPage } from './Logs';
 import { BlocklistPage } from './Blocklist';
+import { QueuePage } from './Queue';
 import { SystemPage } from './System';
 import { ConnectionsPage } from './Connections';
 import './mail.css';
@@ -145,12 +146,8 @@ function Mail() {
 
   const nav: { page: Page; label: string }[] = [
     { page: 'templates', label: t('Emails') },
-    ...(wp
-      ? [
-          { page: 'send' as Page, label: t('Send') },
-          { page: 'queue' as Page, label: t('Queue') },
-        ]
-      : []),
+    ...(wp ? [{ page: 'send' as Page, label: t('Send') }] : []),
+    { page: 'queue', label: t('Queue') },
     { page: 'logs', label: t('Log') },
     { page: 'blocklist', label: t('Blocklist') },
     { page: 'connections', label: t('Connections') },
@@ -215,6 +212,7 @@ function Mail() {
               <>
                 {route.page === 'templates' ? <TemplatesPage editKey={route.key} onEdit={(key) => go('templates', key ? { key } : undefined)} /> : null}
                 {route.page === 'logs' ? <LogsPage initialStatus={route.q.get('status') ?? ''} initialTemplate={route.q.get('template') ?? ''} initialCampaign={route.q.get('campaign') ?? ''} /> : null}
+                {route.page === 'queue' ? <QueuePage campaign={Math.max(0, Number(route.q.get('campaign')) || 0)} /> : null}
                 {route.page === 'blocklist' ? <BlocklistPage type={route.q.get('type') ?? ''} channel={route.q.get('channel') ?? ''} search={route.q.get('s') ?? ''} /> : null}
                 {route.page === 'settings' ? <SettingsPage section={route.section} /> : null}
                 {route.page === 'connections' ? <ConnectionsPage qs={route.q.toString()} /> : null}

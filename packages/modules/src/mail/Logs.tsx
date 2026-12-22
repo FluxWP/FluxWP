@@ -18,7 +18,7 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
   const [channel, setChannel] = useState('');
   const [template, setTemplate] = useState(initialTemplate);
   const [campaign, setCampaign] = useState(initialCampaign);
-  const [per, setPer] = useState(() => listPerPage(LIST, 20));
+  const [per, setPer] = useState(() => Math.min(50, listPerPage(LIST, 20)));
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<number | null>(null);
   useEffect(() => setStatus(initialStatus), [initialStatus]);
@@ -139,7 +139,7 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
           </div>
         </Card>
       )}
-      <ListPages id={LIST} total={total} per={per} page={page} onPage={setPage} onPer={setPer} />
+      <ListPages id={LIST} total={total} per={per} page={page} onPage={setPage} onPer={setPer} options={[10, 20, 50]} />
       {open !== null ? <LogDialog id={open} onClose={() => setOpen(null)} /> : null}
     </div>
   );

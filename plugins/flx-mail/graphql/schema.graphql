@@ -161,6 +161,222 @@ input FlxMailBrandInput {
   website: String
 }
 
+"""A send to one person or a list."""
+type FlxMailCampaign {
+  """Can be paused now."""
+  canPause: Boolean!
+  """Can be resumed now."""
+  canResume: Boolean!
+  """Channel."""
+  channel: FlxMailChannel!
+  """Channel for display."""
+  channelLabel: String!
+  """When it was created."""
+  createdAt: FlxDateTime
+  """Campaign id."""
+  databaseId: Int!
+  """What people did with it. Null when nothing was sent."""
+  engagement: FlxMailEngagement
+  """Estimated finish. Null when nothing is left or it is paused."""
+  eta: FlxDateTime
+  """Failed."""
+  failed: Int!
+  """Name, only visible to staff."""
+  name: String!
+  """Held by a person."""
+  paused: Boolean!
+  """Sent."""
+  sent: Int!
+  """Left out."""
+  skipped: Int!
+  """State."""
+  status: FlxMailCampaignStatus!
+  """State for display."""
+  statusLabel: String!
+  """Recipients."""
+  total: Int!
+  """Why it waits and until when, for display."""
+  wait: String
+}
+
+"""A page of sends."""
+type FlxMailCampaignConnection {
+  """Records with their cursors."""
+  edges: [FlxMailCampaignEdge!]!
+  """Records of this page."""
+  nodes: [FlxMailCampaign!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""Input for the flxMailCampaignCreate mutation."""
+input FlxMailCampaignCreateInput {
+  """Email body HTML."""
+  body: String
+  """Email button text."""
+  buttonText: String
+  """Email button link."""
+  buttonUrl: String
+  """Channel."""
+  channel: FlxMailChannel!
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Connection; the default one when empty."""
+  connectionId: Int
+  """Email heading."""
+  heading: String
+  """
+  One person per line: email, phone, "Full Name <email>" or "Full Name, email, phone".
+  """
+  manual: String
+  """WhatsApp or SMS: promotional, so people who replied STOP are left out."""
+  marketing: Boolean
+  """WhatsApp: address of an image, video or file."""
+  media: String
+  """Campaign name; the subject or the text when empty."""
+  name: String
+  """A UUID made once per form. A repeat returns the first send."""
+  requestId: String!
+  """Later, in site time: 2026-01-31T09:30. Empty: now."""
+  sendAt: String
+  """Sender of an email."""
+  sender: FlxMailSender
+  """List keys."""
+  sources: [String!]
+  """Email subject."""
+  subject: String
+  """WhatsApp or SMS text."""
+  text: String
+  """Email: add an unsubscribe link. Ignored for one recipient."""
+  unsubscribe: Boolean
+}
+
+"""The payload for the flxMailCampaignCreate mutation."""
+type FlxMailCampaignCreatePayload {
+  """The send."""
+  campaign: FlxMailCampaign
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
+  """True: this request had already made the send."""
+  repeated: Boolean
+}
+
+"""One FlxMailCampaign in a list, with its cursor."""
+type FlxMailCampaignEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxMailCampaign!
+}
+
+"""Input for the flxMailCampaignPause mutation."""
+input FlxMailCampaignPauseInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Campaign id."""
+  id: Int!
+}
+
+"""The payload for the flxMailCampaignPause mutation."""
+type FlxMailCampaignPausePayload {
+  """The send after the change."""
+  campaign: FlxMailCampaign
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
+}
+
+"""Input for the flxMailCampaignResume mutation."""
+input FlxMailCampaignResumeInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Campaign id."""
+  id: Int!
+}
+
+"""The payload for the flxMailCampaignResume mutation."""
+type FlxMailCampaignResumePayload {
+  """The send after the change."""
+  campaign: FlxMailCampaign
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
+}
+
+"""State of a send."""
+enum FlxMailCampaignStatus {
+  """Stopped."""
+  CANCELLED
+  """Finished."""
+  DONE
+  """Held by a person."""
+  PAUSED
+  """Not started yet."""
+  QUEUED
+  """Sent; delivery reports are awaited."""
+  REPORTING
+  """Acceptance of some messages is unknown."""
+  REVIEW
+  """Being sent."""
+  RUNNING
+}
+
+"""Input for the flxMailCampaignStop mutation."""
+input FlxMailCampaignStopInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Campaign id."""
+  id: Int!
+}
+
+"""The payload for the flxMailCampaignStop mutation."""
+type FlxMailCampaignStopPayload {
+  """The send after the change."""
+  campaign: FlxMailCampaign
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
+}
+
 """A send channel."""
 enum FlxMailChannel {
   """"""
@@ -427,6 +643,18 @@ type FlxMailDnsCheckPayload {
   errors: [FlxUserError!]!
 }
 
+"""What people did with a send. Null: the channel cannot tell."""
+type FlxMailEngagement {
+  """Reached."""
+  delivered: Int
+  """Opted out."""
+  optout: Int
+  """Read."""
+  read: Int
+  """Replied."""
+  replied: Int
+}
+
 """Unsaved email content for a test send."""
 input FlxMailFreeInput {
   """Body HTML."""
@@ -559,6 +787,94 @@ enum FlxMailMailer {
   PHP
   """SMTP account."""
   SMTP
+}
+
+"""Input for the flxMailMediaAdd mutation."""
+input FlxMailMediaAddInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Upload id (context flx-mail/media)."""
+  uploadId: String!
+}
+
+"""The payload for the flxMailMediaAdd mutation."""
+type FlxMailMediaAddPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """File address."""
+  url: String
+}
+
+"""One packet given to Netgsm."""
+type FlxMailNetgsmBatch {
+  """Scheduled for later, so Netgsm can still cancel it."""
+  canCancel: Boolean!
+  """A delivery report can be asked for."""
+  canReport: Boolean!
+  """Last delivery report."""
+  checkedAt: FlxDateTime
+  """Last error."""
+  error: String
+  """Netgsm job id."""
+  jobId: String
+  """Packet id."""
+  token: ID!
+}
+
+"""Input for the flxMailNetgsmCancel mutation."""
+input FlxMailNetgsmCancelInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Packet id."""
+  token: ID!
+}
+
+"""The payload for the flxMailNetgsmCancel mutation."""
+type FlxMailNetgsmCancelPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
+}
+
+"""Input for the flxMailNetgsmReport mutation."""
+input FlxMailNetgsmReportInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Packet id."""
+  token: ID!
+}
+
+"""The payload for the flxMailNetgsmReport mutation."""
+type FlxMailNetgsmReportPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  message: String
 }
 
 """A note about an SMTP account."""
@@ -749,6 +1065,146 @@ type FlxMailPreviewPdfPayload {
   pdf: FlxMailPdf
 }
 
+"""The Queue screen."""
+type FlxMailQueue {
+  """Netgsm packets of these messages."""
+  batches: [FlxMailNetgsmBatch!]!
+  """The chosen send. Null: the whole queue."""
+  campaign: FlxMailCampaign
+  """Messages by state."""
+  counts: [FlxMailQueueCount!]!
+  """Recent background events."""
+  events: [FlxMailQueueEvent!]!
+  """Messages, newest first."""
+  rows: FlxMailQueueRowConnection!
+  """The background worker of the server is running."""
+  worker: Boolean!
+}
+
+"""Messages in one state."""
+type FlxMailQueueCount {
+  """Messages."""
+  count: Int!
+  """State for display."""
+  label: String!
+  """State."""
+  status: FlxMailQueueStatus!
+}
+
+"""One background event. It has no message text or secret."""
+type FlxMailQueueEvent {
+  """When."""
+  at: FlxDateTime
+  """Details as key=value."""
+  detail: String!
+  """Event name."""
+  event: String!
+}
+
+"""One queued message."""
+type FlxMailQueueRow {
+  """When it was sent, or is due."""
+  at: FlxDateTime
+  """Tries."""
+  attempts: Int!
+  """Channel."""
+  channel: FlxMailChannel!
+  """Channel for display."""
+  channelLabel: String!
+  """Row id."""
+  databaseId: Int!
+  """Error text."""
+  error: String
+  """Provider job id (Netgsm)."""
+  jobId: String
+  """Name, empty when unknown."""
+  name: String!
+  """Recipient."""
+  recipient: String!
+  """State."""
+  status: FlxMailQueueStatus!
+  """State for display."""
+  statusLabel: String!
+}
+
+"""A page of queued messages."""
+type FlxMailQueueRowConnection {
+  """Records with their cursors."""
+  edges: [FlxMailQueueRowEdge!]!
+  """Records of this page."""
+  nodes: [FlxMailQueueRow!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxMailQueueRow in a list, with its cursor."""
+type FlxMailQueueRowEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxMailQueueRow!
+}
+
+"""Input for the flxMailQueueRun mutation."""
+input FlxMailQueueRunInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxMailQueueRun mutation."""
+type FlxMailQueueRunPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Another run was working, this one did nothing."""
+  deferred: Boolean
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Failed."""
+  failed: Int
+  """Still in the queue."""
+  left: Int
+  """The same for display."""
+  pausedText: String
+  """The daily limit of the mailbox is used up until then."""
+  pausedUntil: FlxDateTime
+  """Messages handled."""
+  processed: Int
+  """Sent."""
+  sent: Int
+}
+
+"""State of one queued message."""
+enum FlxMailQueueStatus {
+  """Stopped before sending."""
+  CANCELLED
+  """Delivered."""
+  DELIVERED
+  """Failed."""
+  FAILED
+  """Held."""
+  PAUSED
+  """Being sent now."""
+  PROCESSING
+  """Waiting."""
+  QUEUED
+  """Sent."""
+  SENT
+  """Not sent: blocklist, opt-out or no WhatsApp."""
+  SKIPPED
+  """Accepted by the provider, no delivery report yet."""
+  SUBMITTED
+  """It is not known whether the provider took it."""
+  UNKNOWN
+}
+
 """How much of the daily mailbox allowance is used."""
 type FlxMailQuotaBox {
   """Remaining sends. Null when there is no limit."""
@@ -765,6 +1221,58 @@ type FlxMailQuotaBox {
   type: String!
   """Sent in the last 24 hours."""
   used: Int!
+}
+
+"""One person a send would go to."""
+type FlxMailRecipient {
+  """Name, empty when unknown."""
+  name: String!
+  """Email or phone."""
+  to: String!
+}
+
+"""Who a send would go to."""
+type FlxMailRecipients {
+  """People."""
+  count: Int!
+  """How many days it takes because of the daily limit."""
+  quotaNote: String
+  """The first five."""
+  sample: [FlxMailRecipient!]!
+  """Why people of a list were left out, a line per list."""
+  why: [String!]!
+}
+
+"""Input for the flxMailRecipientsPreview mutation."""
+input FlxMailRecipientsPreviewInput {
+  """Channel."""
+  channel: FlxMailChannel!
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  One person per line: email, phone, "Full Name <email>" or "Full Name, email, phone".
+  """
+  manual: String
+  """Sender of an email."""
+  sender: FlxMailSender
+  """List keys."""
+  sources: [String!]
+}
+
+"""The payload for the flxMailRecipientsPreview mutation."""
+type FlxMailRecipientsPreviewPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Who it would go to."""
+  recipients: FlxMailRecipients
 }
 
 """A stored secret. The value itself is never returned."""
@@ -785,6 +1293,72 @@ enum FlxMailSecure {
   SSL
   """"""
   TLS
+}
+
+"""A channel of the Send form."""
+type FlxMailSendChannel {
+  """Channel."""
+  channel: FlxMailChannel!
+  """There is an active connection."""
+  connected: Boolean!
+  """Channel for display."""
+  label: String!
+}
+
+"""
+A WhatsApp or SMS connection as the Send form needs it. No secret is in it.
+"""
+type FlxMailSendConnection {
+  """Channel."""
+  channel: FlxMailChannel!
+  """Connection id."""
+  databaseId: Int!
+  """SMS sender name."""
+  header: String!
+  """Default of its channel."""
+  isDefault: Boolean!
+  """SMS is sent as a commercial message (İYS filter)."""
+  iys: Boolean!
+  """Name."""
+  name: String!
+  """WhatsApp number."""
+  number: String!
+  """WhatsApp profile name."""
+  profile: String!
+  """Last known WhatsApp state."""
+  state: String!
+  """SMS keeps Turkish characters."""
+  turkish: Boolean!
+  """Type key."""
+  type: String!
+}
+
+"""What the Send form needs besides what the person types."""
+type FlxMailSendForm {
+  """Channels."""
+  channels: [FlxMailSendChannel!]!
+  """Active WhatsApp and SMS connections."""
+  connections: [FlxMailSendConnection!]!
+  """Server time (Unix)."""
+  now: Int!
+  """Opt-out line added to SMS; empty when off."""
+  optoutSms: String!
+  """Opt-out line added to WhatsApp messages; empty when off."""
+  optoutWhatsapp: String!
+  """Main sender address."""
+  senderInfo: String!
+  """No-reply address."""
+  senderNoreply: String!
+  """Site name."""
+  siteName: String!
+  """Site address."""
+  siteUrl: String!
+  """Lists of people."""
+  sources: [FlxMailSource!]!
+  """Site time zone for display."""
+  timezone: String!
+  """Site time zone, seconds from UTC."""
+  utcOffset: Int!
 }
 
 """Which address an email is sent from."""
@@ -1163,6 +1737,14 @@ input FlxMailSocialLinkInput {
   url: String
 }
 
+"""A list of people a send can go to."""
+type FlxMailSource {
+  """List key."""
+  key: String!
+  """List name with its size."""
+  label: String!
+}
+
 """One system-check row from this package."""
 type FlxMailSystemCheck {
   """Fix link label."""
@@ -1460,6 +2042,28 @@ extend type RootMutation {
     """Input for the flxMailBlockRemove mutation"""
     input: FlxMailBlockRemoveInput!
   ): FlxMailBlockRemovePayload
+  """
+  Creates a send and starts it. The same requestId never makes a second one.
+  """
+  flxMailCampaignCreate(
+    """Input for the flxMailCampaignCreate mutation"""
+    input: FlxMailCampaignCreateInput!
+  ): FlxMailCampaignCreatePayload
+  """Holds the queued messages of a send."""
+  flxMailCampaignPause(
+    """Input for the flxMailCampaignPause mutation"""
+    input: FlxMailCampaignPauseInput!
+  ): FlxMailCampaignPausePayload
+  """Continues a paused send where it stopped."""
+  flxMailCampaignResume(
+    """Input for the flxMailCampaignResume mutation"""
+    input: FlxMailCampaignResumeInput!
+  ): FlxMailCampaignResumePayload
+  """Stops the messages of a send that are still in the queue."""
+  flxMailCampaignStop(
+    """Input for the flxMailCampaignStop mutation"""
+    input: FlxMailCampaignStopInput!
+  ): FlxMailCampaignStopPayload
   """Makes a connection the default of its channel."""
   flxMailConnectionDefault(
     """Input for the flxMailConnectionDefault mutation"""
@@ -1485,6 +2089,25 @@ extend type RootMutation {
     """Input for the flxMailImapTest mutation"""
     input: FlxMailImapTestInput!
   ): FlxMailImapTestPayload
+  """
+  Puts an uploaded image, video or PDF in the media library and returns its address.
+  """
+  flxMailMediaAdd(
+    """Input for the flxMailMediaAdd mutation"""
+    input: FlxMailMediaAddInput!
+  ): FlxMailMediaAddPayload
+  """Asks Netgsm to cancel a packet scheduled for later."""
+  flxMailNetgsmCancel(
+    """Input for the flxMailNetgsmCancel mutation"""
+    input: FlxMailNetgsmCancelInput!
+  ): FlxMailNetgsmCancelPayload
+  """
+  Asks for the delivery report of a packet. It is read in the background.
+  """
+  flxMailNetgsmReport(
+    """Input for the flxMailNetgsmReport mutation"""
+    input: FlxMailNetgsmReportInput!
+  ): FlxMailNetgsmReportPayload
   """Stops promotional messages to a phone on WhatsApp or SMS."""
   flxMailOptoutAdd(
     """Input for the flxMailOptoutAdd mutation"""
@@ -1505,6 +2128,20 @@ extend type RootMutation {
     """Input for the flxMailPreviewPdf mutation"""
     input: FlxMailPreviewPdfInput!
   ): FlxMailPreviewPdfPayload
+  """
+  Sends one slice of the queue, about 15 seconds. The open Queue page uses it where no worker runs.
+  """
+  flxMailQueueRun(
+    """Input for the flxMailQueueRun mutation"""
+    input: FlxMailQueueRunInput!
+  ): FlxMailQueueRunPayload
+  """
+  Counts who a send would go to and says who is left out. Nothing is sent.
+  """
+  flxMailRecipientsPreview(
+    """Input for the flxMailRecipientsPreview mutation"""
+    input: FlxMailRecipientsPreviewInput!
+  ): FlxMailRecipientsPreviewPayload
   """
   Saves communication settings. A secret left empty keeps the stored one; __clear__ removes it.
   """
@@ -1550,6 +2187,13 @@ extend type RootQuery {
     """Only this kind."""
     type: FlxMailBlockKind
   ): FlxMailBlocklistEntryConnection!
+  """Sends, newest first."""
+  flxMailCampaigns(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+  ): FlxMailCampaignConnection!
   """WhatsApp and SMS connections and their types."""
   flxMailConnections: FlxMailConnections!
   """Flux Chat is active, so a person can be blocked on every channel."""
@@ -1578,6 +2222,17 @@ extend type RootQuery {
     """Template key."""
     template: String
   ): FlxMailLogConnection!
+  """Progress of the queue. Reading it sends nothing."""
+  flxMailQueue(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Only this send."""
+    campaign: Int
+    """Records per page (at most 50)."""
+    first: Int
+  ): FlxMailQueue!
+  """Channels, lists and connections for the Send form."""
+  flxMailSendForm: FlxMailSendForm!
   """Communication settings."""
   flxMailSettings: FlxMailSettings!
   """

@@ -1,0 +1,6 @@
+mutation FlxMailRecipientsPreview($input: FlxMailRecipientsPreviewInput!) {
+  flxMailRecipientsPreview(input: $input) {
+    recipients { count sample { to name } why quotaNote }
+    errors { code message field }
+  }
+}

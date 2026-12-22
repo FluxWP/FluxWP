@@ -1,0 +1,7 @@
+mutation FlxMailCampaignResume($input: FlxMailCampaignResumeInput!) {
+  flxMailCampaignResume(input: $input) {
+    message
+    campaign { ...FlxMailCampaign }
+    errors { code message field }
+  }
+}

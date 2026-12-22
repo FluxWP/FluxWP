@@ -60,40 +60,26 @@ function flxi_rest_test_email( WP_REST_Request $r ) {
 }
 
 function flxi_rest_queue_run( WP_REST_Request $r ) {
-	$stats = flxi_run_queue( 15 );
-	if ( ! flx_background_worker_active() ) { flxi_netgsm_poll(); }
-	$cid   = (int) $r['campaign'];
+	$run   = FLXI_Campaign_Service::run();
+	$stats = array_intersect_key( $run, array_flip( array( 'processed', 'sent', 'failed', 'left' ) ) );
+	if ( $run['deferred'] ) {
+		$stats['deferred'] = true;
+	}
+	$cid = (int) $r['campaign'];
 	if ( $cid ) {
-		$c              = flxi_get_campaign( $cid );
+		$c                 = flxi_get_campaign( $cid );
 		$stats['campaign'] = $c ? array_intersect_key( $c, array_flip( array( 'id', 'status', 'total', 'sent', 'failed', 'skipped' ) ) ) : null;
 	}
-	$paused = (int) get_option( 'flxi_quota_paused' );
-	if ( $paused > time() ) {
-		$stats['paused_until'] = $paused;
-		/* translators: %s: time */
-		$stats['paused_text'] = sprintf( __( 'The mailbox\'s daily sending limit has been reached. Sending will resume automatically around %s.', 'flx-mail' ), flx_date( $paused, 'time' ) . ', ' . flx_date( $paused, 'short' ) );
+	if ( $run['pausedUntil'] ) {
+		$stats['paused_until'] = $run['pausedUntil'];
+		$stats['paused_text']  = $run['pausedText'];
 	}
 	return $stats;
 }
 
 function flxi_rest_recipients( WP_REST_Request $r ) {
-	$report  = array();
-	$channel = sanitize_key( (string) $r['channel'] );
-	$list    = flxi_collect_recipients( array_map( 'sanitize_text_field', (array) $r['sources'] ), (string) $r['manual'], $channel, $report );
-	$note    = '';
-	if ( 'email' === (string) $r['channel'] && $list ) {
-		$days = flxi_quota_days_for( count( $list ), 'noreply' === (string) $r['sender'] ? 'noreply' : 'info' );
-		if ( $days ) {
-			/* translators: 1: daily limit, 2: days */
-			$note = sprintf( _n( 'Because of the daily limit of %1$s, sending all will take about %2$s day.', 'Because of the daily limit of %1$s, sending all will take about %2$s days.', $days, 'flx-mail' ), number_format_i18n( flxi_limits()['daily'] ), number_format_i18n( $days ) );
-		}
-	}
-	return array(
-		'quota_note' => $note,
-		'count'  => count( $list ),
-		'sample' => array_slice( $list, 0, 5 ),
-		'why'    => flxi_recipient_report_lines( $report, $channel ),
-	);
+	$out = FLXI_Campaign_Service::recipients( array_map( 'strval', (array) $r['sources'] ), (string) $r['manual'], sanitize_key( (string) $r['channel'] ), (string) $r['sender'] );
+	return array( 'quota_note' => (string) $out['quotaNote'], 'count' => $out['count'], 'sample' => $out['sample'], 'why' => $out['why'] );
 }
 
 /**

@@ -144,3 +144,22 @@ fragment FlxMailLog on FlxMailLog {
   ...FlxMailLogRow
   body
 }
+
+fragment FlxMailCampaign on FlxMailCampaign {
+  databaseId
+  name
+  channel
+  channelLabel
+  status
+  statusLabel
+  total
+  sent
+  failed
+  skipped
+  createdAt { ...FlxMailDate short }
+  paused
+  canPause
+  canResume
+  wait
+  eta { ...FlxMailDate }
+}

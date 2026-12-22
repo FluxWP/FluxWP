@@ -9,7 +9,6 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/flux-ui.php';
 require_once __DIR__ . '/page-send.php';
-require_once __DIR__ . '/page-queue.php';
 require_once __DIR__ . '/page-connections.php';
 require_once __DIR__ . '/page-mailbox.php';
 
@@ -66,11 +65,6 @@ add_action(
 			wp_enqueue_style( 'flxi-mailbox', FLXI_URL . 'assets/css/mailbox.css', array( 'flxi-mailbox-reui' ), FLXI_VERSION );
 			wp_enqueue_script( 'flxi-mailbox', FLXI_URL . 'assets/js/mailbox.js', array(), FLXI_VERSION, true );
 			wp_localize_script( 'flxi-mailbox', 'FLXIMB', flxi_mailbox_boot() );
-		}
-		if ( 'flxi-kuyruk' === $page ) {
-			wp_enqueue_style( 'flxi-queue', FLXI_URL . 'assets/css/queue.css', array( 'flxi-admin' ), FLXI_VERSION );
-			wp_enqueue_script( 'flxi-queue', FLXI_URL . 'assets/js/queue.js', array(), FLXI_VERSION, true );
-			wp_localize_script( 'flxi-queue', 'FLXIQ', array( 'rest' => esc_url_raw( rest_url( 'flxi/v1/' ) ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'labels' => flxi_queue_labels(), 'channels' => flxi_channels(), 'i18n' => flxi_queue_ui_strings(), 'tz' => wp_timezone_string() ) );
 		}
 		wp_enqueue_script( 'flxi-admin', FLXI_URL . 'assets/js/admin.js', array(), FLXI_VERSION, true );
 		wp_localize_script(

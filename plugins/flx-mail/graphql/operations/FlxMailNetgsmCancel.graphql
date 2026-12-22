@@ -1,0 +1,6 @@
+mutation FlxMailNetgsmCancel($input: FlxMailNetgsmCancelInput!) {
+  flxMailNetgsmCancel(input: $input) {
+    message
+    errors { code message field }
+  }
+}

@@ -43,18 +43,26 @@ function flxi_queue_snapshot( WP_REST_Request $request ) {
 }
 
 function flxi_queue_action( WP_REST_Request $request ) {
-	$action = sanitize_key( (string) $request['action'] );
-	if ( 'stop' === $action ) {
-		$id = absint( $request['campaign'] ); if ( ! flxi_get_campaign( $id ) ) { return new WP_Error( 'flxi_not_found', __( 'Campaign not found.', 'flx-mail' ), array( 'status' => 404 ) ); }
-		flxi_cancel_campaign( $id ); return array( 'ok' => true );
-	}
-	if ( 'pause' === $action || 'resume' === $action ) {
-		$id = absint( $request['campaign'] ); if ( ! flxi_get_campaign( $id ) ) { return new WP_Error( 'flxi_not_found', __( 'Campaign not found.', 'flx-mail' ), array( 'status' => 404 ) ); }
-		return array( 'ok' => 'pause' === $action ? flxi_pause_campaign( $id ) : flxi_resume_campaign( $id ) );
-	}
+	$id    = absint( $request['campaign'] );
 	$token = sanitize_text_field( (string) $request['batch'] );
-	if ( ! preg_match( '/^[a-f0-9-]{36}$/', $token ) ) { return new WP_Error( 'flxi_batch', __( 'Batch not found.', 'flx-mail' ), array( 'status' => 404 ) ); }
-	if ( 'cancel' === $action ) { return flxi_netgsm_cancel( $token ); }
-	if ( 'report' === $action && flxi_netgsm_queue_report( $token ) ) { return array( 'ok' => true ); }
-	return new WP_Error( 'flxi_action', __( 'Action unavailable.', 'flx-mail' ), array( 'status' => 409 ) );
+	switch ( sanitize_key( (string) $request['action'] ) ) {
+		case 'stop':
+			$error = FLXI_Campaign_Service::stop( $id );
+			break;
+		case 'pause':
+			$error = FLXI_Campaign_Service::pause( $id );
+			break;
+		case 'resume':
+			$error = FLXI_Campaign_Service::resume( $id );
+			break;
+		case 'cancel':
+			$error = FLXI_Campaign_Service::netgsm_cancel( $token );
+			break;
+		case 'report':
+			$error = FLXI_Campaign_Service::netgsm_report( $token );
+			break;
+		default:
+			$error = new WP_Error( 'flxi_action', __( 'Action unavailable.', 'flx-mail' ), array( 'status' => 409 ) );
+	}
+	return $error ? $error : array( 'ok' => true );
 }

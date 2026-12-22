@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useOverlay } from '@fluxwp/ui';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
@@ -6,7 +6,7 @@ import type { Translate } from './i18n';
 export type Page = 'templates' | 'send' | 'queue' | 'logs' | 'blocklist' | 'connections' | 'settings' | 'system';
 
 /** Pages PHP prints (the page sends them hidden; the screen shows them under its header): wp-admin slug. */
-export const ISLANDS: Partial<Record<Page, string>> = { send: 'flxi-gonder', queue: 'flxi-kuyruk' };
+export const ISLANDS: Partial<Record<Page, string>> = { send: 'flxi-gonder' };
 
 export interface MailCtx {
   t: Translate;
@@ -14,6 +14,17 @@ export interface MailCtx {
   go: (page: Page, query?: Record<string, string>) => void;
   toast: (text: string, kind?: 'ok' | 'error') => void;
   adminUrl: string | undefined;
+}
+
+/** Is the browser tab visible? Polling stops while it is not. */
+export function useVisible(): boolean {
+  const [visible, setVisible] = useState(() => !document.hidden);
+  useEffect(() => {
+    const on = () => setVisible(!document.hidden);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  return visible;
 }
 
 /** Offset cursor of flx_gql_paginate. */

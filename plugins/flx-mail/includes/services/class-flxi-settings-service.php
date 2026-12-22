@@ -464,27 +464,8 @@ class FLXI_Settings_Service {
 	 * @return string|WP_Error
 	 */
 	private static function logo_from_upload( string $upload_id ) {
-		if ( ! function_exists( 'flx_gql_upload_take' ) ) {
-			return new WP_Error( 'flxi_invalid', __( 'File upload is not available.', 'flx-mail' ), array( 'status' => 400, 'field' => 'logoUploadId' ) );
-		}
-		$file = flx_gql_upload_take( $upload_id, 'flx-mail/logo' );
-		if ( is_wp_error( $file ) ) {
-			return $file;
-		}
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$name     = is_string( $file['name'] ?? null ) ? $file['name'] : 'logo';
-		$sideload = array(
-			'name'     => '' !== $name ? $name : 'logo',
-			'tmp_name' => is_string( $file['path'] ?? null ) ? $file['path'] : '',
-		);
-		$id = media_handle_sideload( $sideload, 0 );
-		if ( is_wp_error( $id ) ) {
-			return new WP_Error( 'flxi_invalid', $id->get_error_message(), array( 'status' => 400, 'field' => 'logoUploadId' ) );
-		}
-		$url = wp_get_attachment_url( (int) $id );
-		return is_string( $url ) ? $url : '';
+		$file = FLXI_Media_Service::from_upload( $upload_id, 'flx-mail/logo', 'logoUploadId' );
+		return is_wp_error( $file ) ? $file : $file['url'];
 	}
 
 	private static function field_name_secret( string $key ): string {

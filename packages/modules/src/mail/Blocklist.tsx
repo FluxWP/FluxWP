@@ -26,7 +26,7 @@ export function BlocklistPage({ type: type0, channel: channel0, search: search0 
   const [q, setQ] = useState(search0);
   const [type, setType] = useState(type0.toUpperCase());
   const [channel, setChannel] = useState(channel0.toUpperCase());
-  const [per, setPer] = useState(() => listPerPage(LIST, 20));
+  const [per, setPer] = useState(() => Math.min(50, listPerPage(LIST, 20)));
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
   const [log, setLog] = useState<number | null>(null);
@@ -219,7 +219,7 @@ export function BlocklistPage({ type: type0, channel: channel0, search: search0 
           </div>
         </Card>
       ) : null}
-      <ListPages id={LIST} total={total} per={per} page={page} onPage={setPage} onPer={setPer} />
+      <ListPages id={LIST} total={total} per={per} page={page} onPage={setPage} onPer={setPer} options={[10, 20, 50]} />
       {full === false ? <p className="flxi-muted">{t('Full blocks are kept by Flux Chat. Install it to block people on all channels from here and from chats.')}</p> : null}
       <p className="flxi-muted">
         <a
