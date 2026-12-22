@@ -1,5 +1,10 @@
 # Flux Lang
 
+## 0.6.0
+
+- Her dilde aynı kayıt olan sayfalarda (`flxl_shared_post_ids`) Flux Blocks bölümleri, header / footer bölümleri ve menü adları ziyaretçinin dilinde görünür. Metin varsayılan dilde bir kez yazılır; karşılığı sitenin sözlüğünden (`flxl_words`), yoksa ön ayar eklentisinin kataloğundan (`flxl_word` filtresi) gelir. Karşılığı olmayan metin yazıldığı gibi kalır. Sayfa açıklaması, sohbet botunun okuduğu metin ve soru-cevap verisi de aynı dildedir.
+- Yeni araç `flxl_shared_texts`: bu metinleri ve eksik karşılıklarını listeler, karşılık yazar.
+
 ## 0.5.9
 
 - Flux AI çevirisi Flux Blocks sayfa bölümlerini çevirir: yalnız yazılar (başlık, metin, düğme yazısı, görsel açıklaması) gönderilir; görünüm, görsel, bağlantı ve ayarlar aynen kalır. Diğer bloklar eskisi gibi çevrilir.
