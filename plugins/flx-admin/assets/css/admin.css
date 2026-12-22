@@ -556,6 +556,12 @@ html.flxa-dark body.flxa:not(.flxa-appmode) img.emoji { filter: none; }
 html.flxa-dark body.flxa:not(.flxa-appmode) .wp-list-table .is-expanded td:not(.hidden) { background: inherit; }
 html.flxa-dark body.flxa:not(.flxa-appmode) #wp-auth-check-wrap #wp-auth-check { background: var(--flxa-surface); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .postbox .inside .count, html.flxa-dark body.flxa:not(.flxa-appmode) .main { color: var(--flxa-text); }
+/* active plugins: the accent's own tint instead of WordPress's blue */
+body.flxa:not(.flxa-appmode) .plugins tr.active :is(td, th) { background-color: color-mix(in srgb, var(--flxa-accent-strong) 4%, var(--flxa-surface)); }
+/* WordPress writes these with an id; without this the dark theme waits for the script that repaints fixed colours. */
+body.flxa #dashboard-widgets :is(h3, h4), body.flxa #dashboard_quick_press :is(.drafts h2, .no-drafts p) { color: var(--flxa-text); }
+body.flxa #dashboard_activity :is(#future-posts, #published-posts) li:nth-child(odd), body.flxa #dashboard_activity #the-comment-list .comment-item, body.flxa #dashboard_right_now .sub { background-color: var(--flxa-surface-2); }
+body.flxa #dashboard_activity :is(#future-posts li, #published-posts li, .no-activity p, .subsubsub li, .subsubsub .count, .comment-meta), body.flxa #dashboard-widgets :is(.rssSummary, .rss-date, .drafts li time), body.flxa #dashboard_right_now .sub { color: var(--flxa-muted); }
 body.flxa:not(.flxa-appmode) #dashboard_right_now li :is(a, span) > svg,
 body.flxa:not(.flxa-appmode) #dashboard_right_now li a::before, body.flxa:not(.flxa-appmode) #dashboard_right_now li span::before { color: var(--flxa-muted); }
 /* Secondary texts WordPress prints in a fixed grey */

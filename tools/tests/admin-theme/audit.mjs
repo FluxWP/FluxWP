@@ -39,7 +39,7 @@ const wp = (...a) => execFileSync(process.env.WP_CLI || 'wp', ['--path=' + o.pat
 const urls = Object.fromEntries(schemes.concat(pageSchemes).map((s) => [s, s === 'fresh' ? '' : `/wp-admin/css/colors/${s}/colors${o.rtl ? '-rtl' : ''}.min.css`]));
 
 /* Core screens. `open` brings hidden parts on screen (help, quick edit, dialogs). Nothing is saved. */
-const click = (sel, wait = 500) => async (p) => { await p.locator(sel).first().click({ timeout: 4000 }); await p.waitForTimeout(wait); };
+const click = (sel, wait = 500) => async (p) => { await p.evaluate(() => document.querySelector('.flxa-ntc-peek')?.remove()); await p.locator(sel).first().click({ timeout: 4000 }); await p.waitForTimeout(wait); };
 const CORE = [
   ['index.php'],
   ['index.php', 'options', click('#show-settings-link')],
@@ -89,10 +89,16 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM 
 const auth = await browser.newContext();
 {
   const p = await auth.newPage();
-  await p.goto(new URL('/wp-login.php', base).href);
-  await p.fill('#user_login', process.env.WP_ADMIN_USER || 'admin');
-  await p.fill('#user_pass', process.env.WP_ADMIN_PASSWORD || 'admin');
-  await Promise.all([p.waitForURL('**/wp-admin/**'), p.click('#wp-submit')]);
+  for (let left = 3; left; left--) try {
+    await p.goto(new URL('/wp-login.php', base).href);
+    await p.waitForTimeout(500); // the login page moves the focus 200 ms after loading
+    await p.fill('#user_login', process.env.WP_ADMIN_USER || 'admin');
+    await p.fill('#user_pass', process.env.WP_ADMIN_PASSWORD || 'admin');
+    await Promise.all([p.waitForURL('**/wp-admin/**', { waitUntil: 'commit' }), p.click('#wp-submit')]);
+    break;
+  } catch (e) {
+    if (left === 1) throw e;
+  }
 }
 const state = await auth.storageState();
 const adminUrl = (p) => new URL(/^https?:/.test(p) ? p : '/wp-admin/' + p.replace(/^\/?(wp-admin\/)?/, ''), base).href;
