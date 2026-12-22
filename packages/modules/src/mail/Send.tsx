@@ -558,7 +558,7 @@ function SiteClock({ offset, skew, timezone }: { offset: number; skew: number; t
 export function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
   return (
     <Label className="flxi-switch">
-      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
       <span className="flxi-switch__track" aria-hidden="true" />
       <span className="flxi-switch__label">{label}</span>
     </Label>

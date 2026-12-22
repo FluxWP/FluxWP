@@ -256,6 +256,13 @@ html.flxa-dark .flxi-msgpv.is-sms .flxi-msgpv__bubble { background: #26262a; col
 .flxi-notice-inline[hidden] { display: none; }
 
 /* Posta kutusu kotası */
+.flxi-quota { display: grid; gap: 12px; margin: 12px 0 16px; }
+.flxi-quota__head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; color: var(--flxi-ink); }
+.flxi-quota__head span { color: var(--flxi-text); font-variant-numeric: tabular-nums; }
+.flxi-quota-card summary { cursor: pointer; margin: 0; }
+.flxi-quota__row small { display: block; margin-top: 4px; color: #6b7c86; }
+.flxi-quota__row.is-high .flxi-bar span { background: linear-gradient(90deg, #f59e0b, var(--flxi-amber)); }
+.flxi-quota__row.is-full .flxi-bar span { background: var(--flxi-red); }
 
 /* Bağlantılar */
 .flxi-conn-test { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }

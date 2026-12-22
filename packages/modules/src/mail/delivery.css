@@ -21,6 +21,8 @@
 }
 
 /* Send */
+/* The admin theme draws its own checkbox: here it only lies over the track. */
+.flux-root .flxmail .flxi-send .flxi-switch input[type="checkbox"][role="switch"] { position: absolute; display: block; width: 36px; min-width: 0; height: 20px; margin: 0; opacity: 0; }
 .flxmail .flxi-send .flxi-switch { display: inline-flex; justify-content: flex-start; line-height: 1.4; text-align: start; }
 .flxmail .flxi-send .flxi-vars { margin-bottom: 16px; }
 .flxmail .flxi-seg label.is-disabled { opacity: .55; cursor: not-allowed; }
