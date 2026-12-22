@@ -193,7 +193,7 @@
 
 /* Progress window and the tray of the work in the background */
 .flux-root .flxs-app.flx-reui .flxs-job{max-width:min(520px,calc(100% - 28px));max-height:calc(100vh - 32px);display:flex;flex-direction:column}
-.flxs-app .flxs-job__head{flex-direction:row;align-items:center;gap:12px}
+.flux-root .flxs-app.flx-reui .flxs-job__head{flex-direction:row;align-items:center;gap:12px;padding-inline-end:0}
 .flxs-job__spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:flxs-rot .8s linear infinite;flex:0 0 auto;display:inline-block}
 .flxs-job__bar{flex:none}
 .flxs-job__list{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 auto;border-top:1px solid var(--line)}
@@ -347,7 +347,8 @@
 
 /* ---------- Location QR, here and on the event page of Flux CRM ---------- */
 .flxs-locqr{display:flex;gap:16px;align-items:flex-start;margin-top:12px;padding:12px;border:1px dashed var(--line,#dcdcde);border-radius:10px}
-.flxs-locqr__img{flex:none;display:block;width:132px;height:132px;background:#fff;padding:6px;border-radius:8px;box-sizing:border-box}
+/* A gradient, not a colour: the dark theme repaints white backgrounds, and a QR code on a dark ground cannot be scanned. */
+.flxs-locqr__img{flex:none;display:block;width:132px;height:132px;background:linear-gradient(#fff,#fff);padding:6px;border-radius:8px;box-sizing:border-box}
 .flxs-locqr__img :is(svg,img){display:block;width:100%;height:100%}
 .flxs-locqr code{word-break:break-all;user-select:all}
 .flxs-locqr p{margin:6px 0}

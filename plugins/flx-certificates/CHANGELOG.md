@@ -12,6 +12,8 @@
 - Sistem kontrolü, var olan kişi ve etkinlik tablolarını eksik göstermiyor.
 - Formdaki bir hata (boş alan, geçersiz adres) "sunucu hatası" yerine ne olduğunu söyleyerek görünür.
 - Etkinlik harita alanına anlaşılmayan bir metin yazılırsa kaydedilmez, uyarı çıkar. Yalnız arşivlenmiş etkinlik silinebilir.
+- **Ortak tasarım**: Bütün Sertifika ekranlarındaki düğmeler, alanlar, açılır listeler, tablolar, kartlar, menüler ve pencereler FluxWP'nin ortak bileşenlerinden (ReUI) gelir. Referansı güncelleme penceresi ve işlemler menüsü klavyeyle de kullanılır.
+- Koyu temada konum QR kodunun zemini beyaz kalır, telefonla okunur.
 - Koyu temada durum rozetleri okunur renkte. Ekranlar on dilde çevrildi, Türkçe çoğullar düzeltildi.
 - Geliştirici: 37 yeni GraphQL işlemi (`docs/flx-certificates/GRAPHQL.md`). Klasik sayfa dosyaları, `admin.js`, `create.js`, `dashboard.js`, `template-editor.js` ve bunların admin-post adresleri kaldırıldı. Şablon dışa aktarma adresi `flxs_tpl_export` oldu. Çeviri dosyaları `tools/i18n.py` ile üretilir.
 
