@@ -16,7 +16,7 @@ $pkg  = $dir . '/plugin';
 $base = 'https://example.org/blog/wp-content/plugins/flx-test';
 $up   = 'https://example.org/blog/wp-content/uploads';
 $dst  = 'https://example.org/blog/assets';
-$make = static function ( $key = 'secret' ) use ( $dir, $pkg, $base, $dst, $up ) {
+$make = static function ( $key = 'secret', $cache = null ) use ( $dir, $pkg, $base, $dst, $up ) {
 	return new FLX_Asset_Publisher(
 		array( $base => $pkg ),
 		$dir . '/published',
@@ -26,7 +26,8 @@ $make = static function ( $key = 'secret' ) use ( $dir, $pkg, $base, $dst, $up )
 			'url'   => $up,
 			'dir'   => $dir . '/uploads',
 			'paths' => static function ( $path ) { return 'logo.png' === $path; },
-		)
+		),
+		$cache
 	);
 };
 $read = static function ( $url ) use ( $dir ) {
@@ -80,6 +81,63 @@ try {
 	$a = $pub->rewrite( "$base/assets/flux/flux-a.js" );
 	$b = $pub->rewrite( "$base/assets/flux/flux-b.js" );
 	asset_check( false !== strpos( $read( $a ), './' . basename( $b ) ) && false !== strpos( $read( $b ), './' . basename( $a ) ), 'Cyclic ES module graph' );
+
+	// Names kept between requests: unchanged files are not read again, changed ones get a new name at once.
+	file_put_contents( "$pkg/assets/flux/flux-modules.js", 'export * from "./flux-a.js";' );
+	file_put_contents( "$pkg/assets/flux/chunks.json", '{"files":["flux-a.js","flux-b.js"]}' );
+	$age = static function () use ( $pkg ) {
+		foreach ( glob( $pkg . '/{assets/*.*,assets/css/*,assets/flux/*,preset/assets/*}', GLOB_BRACE ) as $file ) {
+			is_link( $file ) || touch( $file, time() - 60 );
+		}
+		clearstatcache();
+	};
+	$age();
+	$all  = array( "$base/assets/css/main.css", "$base/assets/flux/flux-a.js", "$base/assets/flux/flux-b.js", $src, "$up/logo.png" );
+	$want = $make()->rewrite( implode( ' ', $all ) );
+	$pub  = $make();
+	$pub->rewrite( implode( ' ', $all ) );
+	$list = $pub->cache();
+	asset_check( is_array( $list ) && $list === json_decode( json_encode( $list ), true ), 'The name list is plain data' );
+	$pub = $make( 'secret', $list );
+	asset_check( $want === $pub->rewrite( implode( ' ', $all ) ) && null === $pub->cache(), 'Same names from the list, nothing new to keep' );
+	asset_check( $make( 'other', $list )->rewrite( $src ) === $make( 'other' )->rewrite( $src ), 'A list of another key is ignored' );
+	unlink( $dir . '/published/' . basename( $pub->rewrite( $src ) ) );
+	asset_check( is_file( $dir . '/published/' . basename( $make( 'secret', $list )->rewrite( $src ) ) ), 'A deleted copy is written again' );
+	unlink( $dir . '/published/' . basename( $pub->rewrite( "$base/assets/flux/flux-b.js" ) ) );
+	asset_check( is_file( $dir . '/published/' . basename( $make( 'secret', $list )->rewrite( "$base/assets/flux/flux-b.js" ) ) ), 'A deleted chunk is written again' );
+	file_put_contents( "$pkg/assets/font.woff2", 'the third font' );
+	$age();
+	$style = $make( 'secret', $list )->rewrite( "$base/assets/css/main.css" );
+	asset_check( $style === $make()->rewrite( "$base/assets/css/main.css" ) && false === strpos( $want, $style ), 'A changed dependency renames the stylesheet that uses it' );
+	file_put_contents( "$pkg/assets/css/later.css", 'a{background:url(../later.png)}' );
+	$age();
+	$pub   = $make( 'secret', $list );
+	$early = $pub->rewrite( "$base/assets/css/later.css" );
+	file_put_contents( "$pkg/assets/later.png", file_get_contents( "$pkg/preset/assets/sample.png" ) );
+	$age();
+	$late = $make( 'secret', $pub->cache() )->rewrite( "$base/assets/css/later.css" );
+	asset_check( $early !== $late && false !== strpos( $read( $late ), './' ), 'A dependency that arrives later is noticed' );
+	file_put_contents( "$pkg/assets/flux/flux-c.js", 'export {};' );
+	file_put_contents( "$pkg/assets/flux/flux-modules.js", 'export * from "./flux-c.js";' );
+	file_put_contents( "$pkg/assets/flux/chunks.json", '{"files":["flux-a.js","flux-c.js"]}' );
+	$age();
+	$entry = $make( 'secret', $list )->rewrite( "$base/assets/flux/flux-modules.js" );
+	asset_check( $entry === $make()->rewrite( "$base/assets/flux/flux-modules.js" ) && false !== strpos( $read( $entry ), basename( $make()->rewrite( "$base/assets/flux/flux-c.js" ) ) ), 'A new build is published at once' );
+	// Files that may still be being written are not remembered.
+	file_put_contents( "$pkg/assets/late.css", 'a{}' );
+	clearstatcache();
+	$pub = $make();
+	$pub->rewrite( "$base/assets/late.css" );
+	asset_check( null === $pub->cache(), 'A file of this second is read again next time' );
+	// Two web servers with their own copies of the same package share one list.
+	$pub = $make( 'secret', $list );
+	touch( "$pkg/preset/assets/sample.png", time() - 90 );
+	clearstatcache();
+	$pub->rewrite( $src );
+	$both = $pub->cache();
+	touch( "$pkg/preset/assets/sample.png", time() - 60 );
+	clearstatcache();
+	asset_check( 2 === count( $both['f'][ realpath( $pkg ) . '/preset/assets/sample.png' ][0] ), 'Several signatures per file' );
 
 	// Optional package inventory check. Never write to the actual site or source packages.
 	$roots = array();

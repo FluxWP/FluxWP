@@ -24,12 +24,24 @@ final class FLX_Asset_Publisher {
 	private $patterns = array();
 	private $uploads;
 	private $allowed;
+	/** Names worked out by earlier requests: 'f' file => [ signatures, name, dependencies ], 'd' chunk folder => [ signatures, revision, time ]. */
+	private $cache;
+	private $dirty  = false;
+	private $graphs = array();
+	private $deps   = array();
 
-	/** $roots maps trusted package base URLs to local directories. */
-	public function __construct( $roots, $dir, $base, $key, $uploads = array() ) {
-		$this->dir  = rtrim( $dir, '/' );
-		$this->base = rtrim( $base, '/' );
-		$this->key  = $key;
+	/**
+	 * $roots maps trusted package base URLs to local directories. $cache is what cache() returned in an earlier
+	 * request: a file whose time and size did not change keeps its name without being read and hashed again.
+	 */
+	public function __construct( $roots, $dir, $base, $key, $uploads = array(), $cache = null ) {
+		$this->dir   = rtrim( $dir, '/' );
+		$this->base  = rtrim( $base, '/' );
+		$this->key   = $key;
+		$stamp       = substr( hash_hmac( 'sha256', 'names-v1:' . $this->dir, $key ), 0, 16 );
+		$this->cache = is_array( $cache ) && isset( $cache['k'], $cache['f'], $cache['d'] ) && $stamp === $cache['k'] && is_array( $cache['f'] ) && is_array( $cache['d'] )
+			? $cache
+			: array( 'k' => $stamp, 'f' => array(), 'd' => array() );
 		if ( ! empty( $uploads['paths'] ) ) {
 			$this->uploads = realpath( $uploads['dir'] );
 			$this->allowed = $uploads['paths'];
@@ -48,6 +60,11 @@ final class FLX_Asset_Publisher {
 				}
 			}
 		}
+	}
+
+	/** The names to keep for the next request; null when this request learned nothing new. */
+	public function cache() {
+		return $this->dirty ? $this->cache : null;
 	}
 
 	/** Also handles CSS in HTML, srcset, preload tags and URLs escaped by wp_json_encode(). */
@@ -112,28 +129,27 @@ final class FLX_Asset_Publisher {
 		} elseif ( ! preg_match( self::PUBLIC_PATH, $rel ) ) {
 			return null;
 		}
-		if ( 'js' === $ext && 'assets/flux' === dirname( $rel ) && is_file( dirname( $path ) . '/chunks.json' ) ) {
-			$this->chunks( dirname( $path ) );
-			if ( isset( $this->names[ $path ] ) ) {
-				return $this->names[ $path ];
+		if ( 'js' === $ext && 'assets/flux' === dirname( $rel ) && 0 === strpos( basename( $rel ), 'flux-' ) && is_file( dirname( $path ) . '/chunks.json' ) ) {
+			$name = $this->chunk( dirname( $path ), basename( $path ) );
+			if ( $name ) {
+				$this->names[ $path ] = $name;
+				return $name;
 			}
 		}
 		$this->names[ $path ] = null; // Stop unbounded recursion in malformed imports.
-		if ( in_array( $ext, array( 'css', 'js', 'mjs' ), true ) ) {
-			$text = file_get_contents( $path );
-			if ( false === $text ) {
-				return null;
+		$sign = $this->signature( $path );
+		$name = $this->recall( $root, $path, $sign );
+		if ( ! $name ) {
+			$outer      = $this->deps;
+			$this->deps = array();
+			$name       = $this->copy( $root, $rel, $path, $ext );
+			$deps       = $this->deps;
+			$this->deps = $outer;
+			if ( $name && $sign ) {
+				$this->remember( 'f', $path, $sign, $name, $deps );
 			}
-			$text = $this->dependencies( $root, $rel, $text, 'css' === $ext );
-			if ( null === $text ) {
-				return null;
-			}
-			$name = $this->name( hash( 'sha256', $text ), $ext );
-			$ok   = $this->write( $name, $text );
-		} else {
-			$name = $this->media( $path, $ext );
-			$ok   = (bool) $name;
 		}
+		$ok = (bool) $name;
 		if ( $ok && $preset ) {
 			// Mirror only confirmed preset filenames, never whole upload directories.
 			$marker = $this->dir . '/.flx-media/' . $rel;
@@ -146,6 +162,59 @@ final class FLX_Asset_Publisher {
 		}
 		$this->names[ $path ] = $ok ? $name : null;
 		return $this->names[ $path ];
+	}
+
+	/** Write the public copy of one file and return its name. */
+	private function copy( $root, $rel, $path, $ext ) {
+		if ( ! in_array( $ext, array( 'css', 'js', 'mjs' ), true ) ) {
+			return $this->media( $path, $ext );
+		}
+		$text = file_get_contents( $path );
+		if ( false === $text ) {
+			return null;
+		}
+		$text = $this->dependencies( $root, $rel, $text, 'css' === $ext );
+		if ( null === $text ) {
+			return null;
+		}
+		$name = $this->name( hash( 'sha256', $text ), $ext );
+		return $this->write( $name, $text ) ? $name : null;
+	}
+
+	/**
+	 * What tells a file from its next version without reading it: size, modification and inode change time (images
+	 * built with fixed modification times still get a new inode). Empty while the file may still be being written.
+	 */
+	private function signature( $path ) {
+		$stat = @stat( $path );
+		return $stat && $stat['mtime'] < time() - 1 ? $stat['size'] . '-' . $stat['mtime'] . '-' . $stat['ctime'] : '';
+	}
+
+	/** The name an earlier request gave to an unchanged file whose copy and dependencies are still in place. */
+	private function recall( $root, $path, $sign ) {
+		$known = isset( $this->cache['f'][ $path ] ) ? $this->cache['f'][ $path ] : null;
+		if ( ! $sign || ! $known || ! in_array( $sign, $known[0], true ) || ! is_file( $this->dir . '/' . $known[1] ) ) {
+			return null;
+		}
+		foreach ( $known[2] as $rel => $name ) {
+			if ( $name !== $this->publish( $root, $rel ) ) {
+				return null;
+			}
+		}
+		return $known[1];
+	}
+
+	/** Several web servers can share the list: the same content keeps the signatures of the last few of them. */
+	private function remember( $kind, $path, $sign, $name, $extra ) {
+		// Files that packages no longer have are never asked for again: start over instead of growing.
+		if ( count( $this->cache[ $kind ] ) > 3000 ) {
+			$this->cache[ $kind ] = array();
+		}
+		$old   = isset( $this->cache[ $kind ][ $path ] ) ? $this->cache[ $kind ][ $path ] : null;
+		$signs = $old && $name === $old[1] ? array_diff( $old[0], array( $sign ) ) : array();
+		$signs[] = $sign;
+		$this->cache[ $kind ][ $path ] = array( array_slice( array_values( $signs ), -4 ), $name, $extra );
+		$this->dirty = true;
 	}
 
 	/** CSS url(), quoted @import and image-set(), ES imports and new URL(..., import.meta.url). */
@@ -163,7 +232,9 @@ final class FLX_Asset_Publisher {
 			foreach ( glob( $root . '/vendor/wp-graphql/build/[0-9]*.js' ) as $path ) {
 				$id = basename( $path, '.js' );
 				if ( ctype_digit( $id ) ) {
-					$chunks[ $id ] = $this->publish( $root, 'vendor/wp-graphql/build/' . basename( $path ) );
+					$child         = 'vendor/wp-graphql/build/' . basename( $path );
+					$chunks[ $id ] = $this->publish( $root, $child );
+					$this->deps[ $child ] = $chunks[ $id ];
 				}
 			}
 			if ( $chunks ) {
@@ -193,12 +264,43 @@ final class FLX_Asset_Publisher {
 			if ( ! $name && is_file( $root . '/' . $child ) ) {
 				$failed = true;
 			}
+			$this->deps[ $child ] = $name; // Also a missing file: once it is there, this text needs a new name.
 			return $name ? $m[1] . './' . $name : $m[0];
 		}, $text );
 		return $failed ? null : $text;
 	}
 
-	/** Vite chunks have cyclic imports. Assign names for the complete graph before writing any edges. */
+	/**
+	 * Vite chunks have cyclic imports: one revision of the whole folder names every file in it. The manifest lists the
+	 * chunks, whose names carry their own hash, so an unchanged manifest and entry mean an unchanged folder. The
+	 * revision is still worked out again once an hour, and when a copy is missing.
+	 */
+	private function chunk( $dir, $file ) {
+		$fresh = false;
+		if ( ! array_key_exists( $dir, $this->graphs ) ) {
+			$sign  = $this->signature( $dir . '/flux-modules.js' );
+			$sign  = $sign ? md5_file( $dir . '/chunks.json' ) . '-' . $sign : '';
+			$known = isset( $this->cache['d'][ $dir ] ) ? $this->cache['d'][ $dir ] : null;
+			if ( $sign && $known && in_array( $sign, $known[0], true ) && $known[2] > time() - 3600 ) {
+				$this->graphs[ $dir ] = $known[1];
+			} else {
+				$this->graphs[ $dir ] = $this->chunks( $dir );
+				$fresh                = true;
+				if ( $sign && $this->graphs[ $dir ] ) {
+					$this->remember( 'd', $dir, $sign, $this->graphs[ $dir ], time() );
+				}
+			}
+		}
+		$name = $this->graphs[ $dir ] ? $this->name( $this->graphs[ $dir ] . '/' . $file, 'js' ) : '';
+		if ( $name && ! $fresh && ! is_file( $this->dir . '/' . $name ) ) {
+			// The public folder was cleaned: write the graph again.
+			$this->graphs[ $dir ] = $this->chunks( $dir );
+			$name                 = $this->graphs[ $dir ] ? $this->name( $this->graphs[ $dir ] . '/' . $file, 'js' ) : '';
+		}
+		return $name && is_file( $this->dir . '/' . $name ) ? $name : null;
+	}
+
+	/** Assign names for the complete graph before writing any edges. Returns its revision. */
 	private function chunks( $dir ) {
 		$files = array();
 		foreach ( glob( $dir . '/flux-*.js' ) ?: array() as $path ) {
@@ -217,19 +319,17 @@ final class FLX_Asset_Publisher {
 			}
 			$js = file_get_contents( $dir . '/' . $file );
 			if ( false === $js ) {
-				return;
+				return null;
 			}
 			$js = preg_replace( '~^//[#@] sourceMappingURL=.*$~m', '', $js );
 			$js = preg_replace_callback( '~(["\x27\x60](?:\./)?)(flux-[\w.-]+\.js)(?=["\x27\x60])~', static function ( $m ) use ( $names ) {
 				return isset( $names[ $m[2] ] ) ? $m[1] . $names[ $m[2] ] : $m[0];
 			}, $js );
 			if ( null === $js || ! $this->write( $name, $js ) ) {
-				return;
+				return null;
 			}
 		}
-		foreach ( $names as $file => $name ) {
-			$this->names[ $dir . '/' . $file ] = $name;
-		}
+		return $graph;
 	}
 
 	private function media( $path, $ext ) {

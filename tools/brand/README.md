@@ -167,6 +167,14 @@ and symlinks are excluded. New browser-readable formats and directories must als
 covered by the publisher's allowlist and the server rules. For imported attachments
 only `_flxk_media` records and their exact image sizes qualify.
 
+Since 1.11.2 the published names are kept in the `flx_asset_names` transient. A file whose
+size, modification time and inode change time are unchanged is not read again; before this
+every page hashed all of its assets, including the complete chunk folder of each plugin
+(about 160 ms for a panel screen and 30 ms for a public page on a fast machine). A changed
+file or dependency, a missing copy and another auth salt are noticed on the next request. A
+chunk folder is identified by `chunks.json` and `flux-modules.js` and checked again every hour.
+Deleting the transient is always safe.
+
 ### Deployment
 
 * Give PHP write access to `ABSPATH/assets/` and serve it at the WordPress site URL.
