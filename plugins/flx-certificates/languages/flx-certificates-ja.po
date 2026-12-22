@@ -1,258 +1,26 @@
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ja\nPlural-Forms: nplurals=1; plural=0;\n"
-
-msgid "Sapling goal progress"
-msgstr "苗木の目標進捗状況"
-
-msgid "No record"
-msgstr "記録なし"
-
-msgid "Certificate not found"
-msgstr "証明書が見つかりません"
-
-msgid "The link may have been copied incompletely. Check the code or request your certificate below."
-msgstr "リンクが不完全にコピーされた可能性があります。コードを確認するか、以下で証明書をリクエストしてください。"
-
-msgid "Revoked certificate"
-msgstr "失効した証明書"
-
-msgid "Verified certificate"
-msgstr "検証済みの証明書"
-
-msgid "REVOKED"
-msgstr "取り消されました"
-
-msgid "Full name"
-msgstr "フルネーム"
-
-msgid "Certificate no."
-msgstr "証明書番号"
-
-msgid "Issue date"
-msgstr "発行日"
-
-msgid "Issued by"
-msgstr "発行者"
-
-msgid "Verification code"
-msgstr "認証コード"
-
-msgid "Download PDF"
-msgstr "PDFをダウンロード"
-
-msgid "Share"
-msgstr "シェアする"
-
-msgid "Add to LinkedIn"
-msgstr "LinkedIn に追加"
-
-msgid "Copy link"
-msgstr "リンクをコピー"
-
-msgid "This certificate has been revoked by the issuing organization and is no longer valid."
-msgstr "この証明書は発行組織によって取り消されており、有効ではありません。"
-
-msgid "This page confirms that the certificate is on record at %s."
-msgstr "このページでは、証明書が%sに記録されていることを確認します。"
-
-msgid "Lookup is disabled."
-msgstr "ルックアップは無効になっています。"
-
-msgid "Too many attempts. Please try again later."
-msgstr "試行回数が多すぎます。後でもう一度試してください。"
-
-msgid "Enter a valid phone number or email address."
-msgstr "有効な電話番号または電子メール アドレスを入力してください。"
-
-msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
-msgstr "%1$sさん、こんにちは。%2$s証明書:%3$s"
-
-msgid "Your certificates"
-msgstr "あなたの証明書"
-
-msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
-msgstr "証明書がこれらの詳細で登録されている場合、そのリンクが数分以内に送信されます。"
-
-msgid "OK"
-msgstr "OK"
-
-msgid "Warning"
-msgstr "警告"
-
-msgid "Error"
-msgstr "エラー"
-
-msgid "Info"
-msgstr "情報"
-
-msgid "Test WhatsApp/SMS connections"
-msgstr "WhatsApp/SMS 接続をテストする"
-
-msgid "System check"
-msgstr "システムチェック"
-
-msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
-msgstr "セットアップ、cron、送信が適切に行われているかどうか。このページを開くたびに再度確認します。 WhatsApp/SMS 接続とテストは Flux Mail にあります。"
-
-msgid "Not allowed"
-msgstr "許可されていません"
-
-msgid "Valid"
-msgstr "有効"
-
-msgid "Revoked"
-msgstr "取り消されました"
-
-msgid "Date"
-msgstr "日付"
-
-msgid "Phone"
-msgstr "電話"
-
-msgid "Email"
-msgstr "電子メール"
-
-msgid "Event"
-msgstr "イベント"
-
-msgid "Template"
-msgstr "テンプレート"
-
-msgid "Referrer"
-msgstr "参照元"
-
-msgid "Created by"
-msgstr "作成者"
-
-msgid "Status"
-msgstr "ステータス"
-
-msgid "Views"
-msgstr "ビュー"
-
-msgid "Messages sent"
-msgstr "送信されたメッセージ"
-
-msgid "Certificate link"
-msgstr "証明書リンク"
-
-msgctxt "context_e363ab036dc9"
-msgid "certificates"
-msgstr "証明書"
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ja\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Certificates"
 msgstr "証明書"
 
-msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
-msgstr "サーバーには ZipArchive (PHP zip 拡張子) がありません。 Excelファイルを作成できませんでした。"
+msgid "Creates and sees certificates"
+msgstr "証明書の作成と参照"
 
-msgid "The Excel file could not be created."
-msgstr "Excelファイルを作成できませんでした。"
+msgid "Manages certificates"
+msgstr "証明書の管理"
 
-msgid "On donation page"
-msgstr "寄付ページでは"
+msgid "Sends certificates in bulk"
+msgstr "一括送信します。"
 
-msgid "Donation page"
-msgstr "寄付ページ"
+msgid "Sees the certificate dashboard"
+msgstr "証明書ダッシュボードが表示されます"
 
-msgid "Donors can choose this design on the donation page"
-msgstr "寄付者は寄付ページでこのデザインを選択できます"
+msgid "Sees only certificates they created or referred"
+msgstr "自分が作成または参照した証明書のみが表示されます"
 
-msgid "Heading (group)"
-msgstr "見出し(グループ)"
-
-msgid "Order"
-msgstr "注文"
-
-msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
-msgstr "寄付者はデザインを選択し、テンプレートのテキスト、日付、選択フィールド (受取人の名前、メッセージなど) を記入します。価格は寄付型によるものです。"
-
-msgid "No certificates selected."
-msgstr "証明書が選択されていません。"
-
-msgid "%d messages queued."
-msgstr "%dメッセージがキューに入れられました。"
-
-msgid "%d certificates updated."
-msgstr "%d証明書が更新されました。"
-
-msgid "Download Excel"
-msgstr "Excelのダウンロード"
-
-msgid "New certificate"
-msgstr "新しい証明書"
-
-msgid "Name, phone, email, certificate no…"
-msgstr "名前、電話番号、メールアドレス、証明書番号..."
-
-msgid "All statuses"
-msgstr "すべてのステータス"
-
-msgid "Cancelled"
-msgstr "キャンセルされました"
-
-msgid "All events"
-msgstr "すべてのイベント"
-
-msgid "No event (%d)"
-msgstr "イベントなし (%d)"
-
-msgid "archived"
-msgstr "アーカイブされた"
-
-msgid "All templates"
-msgstr "すべてのテンプレート"
-
-msgid "All referrers"
-msgstr "すべての参照者"
-
-msgid "No referrer (%d)"
-msgstr "リファラーがありません (%d)"
-
-msgid "Created by: anyone"
-msgstr "作成者: 誰でも"
-
-msgid "Filter"
-msgstr "フィルター"
-
-msgid "Bulk actions…"
-msgstr "一括アクション..."
-
-msgid "Send via WhatsApp"
-msgstr "WhatsApp経由で送信する"
-
-msgid "Send via SMS"
-msgstr "SMSで送信"
-
-msgid "Send via email"
-msgstr "電子メールで送信する"
-
-msgid "Revoke"
-msgstr "取り消し"
-
-msgid "Make valid"
-msgstr "有効にする"
-
-msgid "Assign to event…"
-msgstr "イベントに割り当て..."
-
-msgid "Assign referrer…"
-msgstr "リファラーを割り当てます..."
-
-msgid "Delete permanently"
-msgstr "完全に削除"
-
-msgid "— No event —"
-msgstr "— イベントなし —"
-
-msgid "— No referrer —"
-msgstr "— リファラーなし —"
-
-msgid "Apply to the selected items?"
-msgstr "選択した項目に適用しますか?"
-
-msgid "Apply"
-msgstr "申し込む"
+msgid "Summary"
+msgstr "概要"
 
 msgid "Certificate"
 msgstr "証明書"
@@ -260,39 +28,95 @@ msgstr "証明書"
 msgid "Person"
 msgstr "人"
 
-msgid "Event / Template"
-msgstr "イベント/テンプレート"
+msgid "Saplings"
+msgstr "苗木"
 
-msgid "Deliveries"
-msgstr "配達"
+msgid "Queue"
+msgstr "キュー"
 
-msgid "Referrer / Created by"
-msgstr "参照者 / 作成者"
+msgid "Number"
+msgstr "番号"
 
-msgid "No certificates yet."
-msgstr "まだ証明書がありません。"
+msgid "Template"
+msgstr "テンプレート"
 
-msgid "Create the first certificate"
-msgstr "最初の証明書を作成する"
+msgid "Date"
+msgstr "日付"
 
-msgid "Actually created: %s"
-msgstr "実際に作成したもの:%s"
+msgid "Name, number or code"
+msgstr "名前、番号、またはコード"
 
-msgid "backdated"
-msgstr "過去の"
+msgid "Status"
+msgstr "ステータス"
 
-msgid "%d view"
-msgid_plural "%d views"
-msgstr[0] "%dビュー"
+msgid "Valid"
+msgstr "有効"
 
-msgid "Registered person: %s"
-msgstr "登録者:%s"
+msgid "Cancelled"
+msgstr "キャンセルされました"
 
-msgid "created by: %s"
-msgstr "作成者:%s"
+msgid "No certificates"
+msgstr "証明書がありません"
 
-msgid "Actions"
-msgstr "アクション"
+msgid "New certificates appear here."
+msgstr "新しい証明書がここに表示されます。"
+
+msgid "Code"
+msgstr "コード"
+
+msgid "Email"
+msgstr "電子メール"
+
+msgid "Phone"
+msgstr "電話"
+
+msgid "People"
+msgstr "人々"
+
+msgid "Name, e-mail or phone"
+msgstr "名前、電子メールまたは電話番号"
+
+msgid "No people"
+msgstr "人がいない"
+
+msgid "People who received a certificate appear here."
+msgstr "認定証を受け取った人がここに表示されます。"
+
+msgid "Send queue"
+msgstr "送信キュー"
+
+msgid "Recipient or subject"
+msgstr "受信者または件名"
+
+msgid "Queued"
+msgstr "キューに入れられました"
+
+msgid "Sent"
+msgstr "送信済み"
+
+msgid "Failed"
+msgstr "失敗しました"
+
+msgid "Channel"
+msgstr "チャンネル"
+
+msgid "WhatsApp"
+msgstr "ワッツアップ"
+
+msgid "SMS"
+msgstr "SMS"
+
+msgid "Queue is empty"
+msgstr "キューが空です"
+
+msgid "Sends appear here."
+msgstr "送信はここに表示されます。"
+
+msgid "Templates"
+msgstr "テンプレート"
+
+msgid "New certificate"
+msgstr "新しい証明書"
 
 msgid "Open page"
 msgstr "ページを開く"
@@ -300,39 +124,38 @@ msgstr "ページを開く"
 msgid "PDF"
 msgstr "PDF"
 
-msgid "Send to someone else…"
-msgstr "他の人に送る..."
+msgid "Send"
+msgstr "送信"
 
-msgid "Update referrer…"
-msgstr "リファラーを更新..."
+msgid "Send the certificate"
+msgstr "証明書を送信する"
 
-msgid "Edit"
-msgstr "編集"
+msgid "Queued to send"
+msgstr "送信待ち状態です"
 
-msgid "Revoke this certificate? The link will show \"revoked\"."
-msgstr "この証明書を取り消しますか?リンクには「取り消されました」と表示されます。"
+msgid "Revoke"
+msgstr "取り消し"
 
-msgid "Delivery history"
-msgstr "納品履歴"
+msgid "Cancel this certificate?"
+msgstr "この証明書をキャンセルしますか?"
 
-msgid "No connection in Flux Mail"
-msgstr "Flux Mail に接続がありません"
+msgid "A cancelled certificate is hidden on the public page."
+msgstr "キャンセルされた証明書は公開ページに非表示になります。"
 
-msgid "Flux Mail is not active"
-msgstr "Flux メールはアクティブではありません"
+msgid "Revoked"
+msgstr "取り消されました"
 
-msgid "add"
-msgstr "追加する"
+msgid "Restore"
+msgstr "復元"
 
-msgid "Plugins"
-msgstr "プラグイン"
+msgid "Restored"
+msgstr "復元されました"
 
-msgid "%d record"
-msgid_plural "%d records"
-msgstr[0] "%dレコード"
+msgid "Retry"
+msgstr "再試行"
 
-msgid "Inactive"
-msgstr "非アクティブ"
+msgid "Will be retried"
+msgstr "再試行されます"
 
 msgid "Father's Day Certificate"
 msgstr "父の日証明書"
@@ -394,35 +217,405 @@ msgstr "記憶に残る人"
 msgid "Number of saplings"
 msgstr "苗木の数"
 
-msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
-msgstr "%de-card デザインが非アクティブなテンプレートとして追加されました。アクティブ化したデザインは、寄付ページで選択できます。"
-
-msgid "All e-card designs are already added."
-msgstr "すべての電子カードのデザインはすでに追加されています。"
+msgid "Not allowed"
+msgstr "許可されていません"
 
 msgid "The server has no ZipArchive (PHP zip extension)."
 msgstr "サーバーには ZipArchive (PHP zip 拡張子) がありません。"
 
-msgid "Ready-made e-cards"
-msgstr "既製の電子カード"
+msgid "You are not allowed to do this."
+msgstr "この操作を行う権限がありません。"
 
-msgid "(%1$d/%2$d added)"
-msgstr "(%1$d/%2$dを追加)"
+msgid "Site settings saved."
+msgstr "サイト設定を保存しました。"
 
-msgid "Add the missing e-card designs as inactive templates?"
-msgstr "不足している電子カードのデザインを非アクティブなテンプレートとして追加しますか?"
+msgid "On the site"
+msgstr "サイトでの表示"
 
-msgid "Import"
-msgstr "インポート"
+msgid "Show the open events on the home page"
+msgstr "トップページに受付中のイベントを表示する"
 
-msgid "Download images as zip"
-msgstr "画像をzipとしてダウンロードする"
+msgid "(right below the numbers strip)"
+msgstr "（数字の帯のすぐ下）"
+
+msgid "Section title"
+msgstr "セクションの見出し"
+
+msgid "Address of the donate button"
+msgstr "寄付ボタンのリンク先"
+
+msgid "Section description"
+msgstr "セクションの説明"
+
+msgid "Number added to the total sapling counter"
+msgstr "苗木の合計カウンターに加える数"
+
+msgid "`[flxs_fidan_sayaci]` = this number + the saplings of all events."
+msgstr "`[flxs_fidan_sayaci]` = この数 + すべてのイベントの苗木。"
+
+msgid "Shortcodes: `[flxs_etkinlikler]` section, `[flxs_etkinlikler arsiv=\"1\"]` with the archive, `[flxs_etkinlik id=\"3\"]` panel of one event, `[flxs_fidan_sayaci etkinlik=\"3\"]` number."
+msgstr "ショートコード：`[flxs_etkinlikler]` セクション、`[flxs_etkinlikler arsiv=\"1\"]` アーカイブ込み、`[flxs_etkinlik id=\"3\"]` 1件のイベントのパネル、`[flxs_fidan_sayaci etkinlik=\"3\"]` 数。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Download QR (SVG)"
+msgstr "QRをダウンロード (SVG)"
+
+msgid "Location link for QR codes"
+msgstr "QRコード用の場所リンク"
+
+msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
+msgstr "ポスターやカバー画像には地図リンクの代わりにこのリンク(またはQR)を使ってください。訪問者はまずサイトに来て、カウントされた後に地図へ移動します。地図は後から変更でき、刷り直しは不要です。"
+
+msgid "Opened %1$s times via QR, %2$s times from the site."
+msgstr "QRで %1$s 回、サイトから %2$s 回開かれました。"
+
+msgid "No map yet: the link opens the event page until a location is entered."
+msgstr "地図はまだありません: 場所が入力されるまで、リンクはイベントページを開きます。"
+
+msgid "Sapling target (optional)"
+msgstr "対象品の販売(オプション)"
+
+msgid "Extra saplings (donations without a certificate)"
+msgstr "追加で苗木(証明書なしの寄付)"
+
+msgid "Saplings of the person"
+msgstr "者の子"
+
+msgid "Certificates of the person"
+msgstr "本人の証明書"
+
+msgid "Certificate link"
+msgstr "証明書リンク"
+
+msgid "Certificate number"
+msgstr "証明書番号"
+
+msgid "saplings"
+msgstr "苗木"
+
+msgid "+%s extra"
+msgstr "%s 追加"
+
+msgid "target %s"
+msgstr "目標 %s"
+
+msgid "certificates"
+msgstr "証明書"
+
+msgid "Certificate dashboard"
+msgstr "証明書ダッシュボード"
+
+msgid "Add the certificates without an event (%s) to this event"
+msgstr "イベントなしの証明書(%s)をこのイベントに追加します。"
+
+msgid "The event name cannot be empty."
+msgstr "イベント名は空にはできません。"
+
+msgid "System"
+msgstr "システム"
+
+msgid "Sending"
+msgstr "送信中"
+
+msgid "Certificate Staff"
+msgstr "証明書スタッフ"
+
+msgid "Plugin activated"
+msgstr "プラグインの有効化"
+
+msgid "Certificate created"
+msgstr "作成"
+
+msgid "Certificate updated"
+msgstr "証明書を更新しました。"
+
+msgid "Event saved"
+msgstr "イベント保存"
+
+msgid "Event closed (archived)"
+msgstr "イベント閉館(アーカイブ)"
+
+msgid "Event reopened"
+msgstr "イベント再開。"
+
+msgid "Event deleted"
+msgstr "イベント削除"
+
+msgid "Certificate revoked"
+msgstr "証明書が取り消された"
+
+msgid "Certificate restored"
+msgstr "復元"
+
+msgid "Certificate deleted"
+msgstr "証明書削除"
+
+msgid "Certificates exported to Excel"
+msgstr "Excel への証明書のエクスポート"
+
+msgid "Files generated on the server"
+msgstr "サーバー上で生成されたファイル"
+
+msgid "Server file generation failed"
+msgstr "サーバーファイル生成が失敗しました。"
+
+msgid "Person added"
+msgstr "追加"
+
+msgid "Person updated"
+msgstr "更新された人"
+
+msgid "Person deleted"
+msgstr "削除される人"
+
+msgid "Template saved"
+msgstr "テンプレートが保存されました"
+
+msgid "Template deleted"
+msgstr "テンプレート削除"
+
+msgid "Provider saved"
+msgstr "プロバイダー保存"
+
+msgid "Provider deleted"
+msgstr "プロバイダーを削除します。"
+
+msgid "Provider test"
+msgstr "プロバイダーテスト"
+
+msgid "Settings saved"
+msgstr "設定が保存されました"
+
+msgid "Message queued"
+msgstr "メッセージキュー"
+
+msgid "Message sent"
+msgstr "メッセージが送信されました"
+
+msgid "Message failed"
+msgstr "メッセージが失敗しました。"
+
+msgid "Message scheduled for retry"
+msgstr "再試行予定のメッセージ"
+
+msgid "Message cancelled"
+msgstr "メッセージのキャンセル"
+
+msgid "Bulk send started"
+msgstr "バルク送信開始。"
+
+msgid "Certificate lookup"
+msgstr "証明書の検索"
+
+msgid "Number added to contacts"
+msgstr "連絡先に追加される番号"
+
+msgid "Number removed from contacts"
+msgstr "連絡先から削除された番号"
+
+msgid "The person could not be saved."
+msgstr "その人は救われなかった。"
+
+msgid "Template name is required."
+msgstr "テンプレート名は必須です。"
+
+msgid "PDF / Certificate template"
+msgstr "PDF・証明書テンプレート"
 
 msgid "Flux Mail (organization template)"
 msgstr "Flux Mail (組織テンプレート)"
 
-msgid "%s ago"
-msgstr "%s前"
+msgid "Certificate not found"
+msgstr "証明書が見つかりません"
+
+msgid "Revoked certificate"
+msgstr "失効した証明書"
+
+msgid "Link copied"
+msgstr "リンクがコピーされました"
+
+msgid "Copy the link:"
+msgstr "リンクをコピーします:"
+
+msgid "Sending…"
+msgstr "送信中..."
+
+msgid "Done."
+msgstr "完了しました。"
+
+msgid "Something went wrong."
+msgstr "何か問題が発生しました。"
+
+msgid "Connection error. Please try again."
+msgstr "接続エラー。もう一度試してください。"
+
+msgid "The PDF library could not be loaded (%s). Reload the page and try again."
+msgstr "PDF ライブラリをロードできませんでした (%s)。ページをリロードして、もう一度お試しください。"
+
+msgid "Find your certificate"
+msgstr "証明書を見つける"
+
+msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
+msgstr "登録した電話番号またはメールアドレスを入力します。そのアドレスにのみ証明書リンクを送信します。"
+
+msgid "0532 123 45 67 or name@example.com"
+msgstr "0532 123 45 67 または name@example.com"
+
+msgid "WP-Cron (server cron)"
+msgstr "WP-Cron（サーバーの cron）"
+
+msgid "The connection was deleted or is not active."
+msgstr "接続が削除されたか、有効ではありません。"
+
+msgid "Sent again by hand"
+msgstr "手動で再送信"
+
+msgid "The server has no GD (FreeType) extension."
+msgstr "サーバーには GD (FreeType) 拡張子がありません。"
+
+msgid "This certificate's files are being prepared right now."
+msgstr "この証明書のファイルは現在準備中です。"
+
+msgid "Template not found."
+msgstr "テンプレートが見つかりません。"
+
+msgid "The background PDF could not be read on the server."
+msgstr "サーバー上で背景 PDF を読み取ることができませんでした。"
+
+msgid "Verified certificate"
+msgstr "検証済みの証明書"
+
+msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
+msgstr "証明書がこれらの詳細で登録されている場合、そのリンクが数分以内に送信されます。"
+
+msgid "sapling planted"
+msgid_plural "saplings planted"
+msgstr[0] "植えられた苗木"
+msgstr[1] "植えられた苗木"
+
+msgid "sapling collected"
+msgid_plural "saplings collected"
+msgstr[0] "苗木を集めました"
+msgstr[1] "苗木を集めました"
+
+msgid "%s person contributed"
+msgid_plural "%s people contributed"
+msgstr[0] "%sのユーザーが投稿しました"
+msgstr[1] "%sのユーザーが投稿しました"
+
+msgid "Ongoing Events"
+msgstr "開催中のイベント"
+
+msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
+msgstr "あなたの苗木はこれらのイベントで植えられます。あなたも苗木を寄付することで貢献できます。"
+
+msgid "Event location"
+msgstr "イベント場所"
+
+msgid "Event site"
+msgstr "イベント会場"
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
+msgstr "植栽場所はイベントの10日前に当局によって発表されます。%sあたりでここで共有します。"
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
+msgstr "植栽場所はイベントの10日前に当局によって発表されます。ここで共有させていただきます。"
+
+msgid "Location coming soon"
+msgstr "場所は近日公開予定"
+
+msgid "Get directions"
+msgstr "道順を調べる"
+
+msgid "Show map"
+msgstr "地図を表示"
+
+msgid "Loads Google Maps"
+msgstr "Googleマップをロードします"
+
+msgid "Sapling goal progress"
+msgstr "苗木の目標進捗状況"
+
+msgid "Goal: %s saplings"
+msgstr "目標:%sの苗木"
+
+msgid "%s%%"
+msgstr "%s%%"
+
+msgid "Completed event"
+msgstr "完了したイベント"
+
+msgid "Sapling counter"
+msgstr "苗木カウンター"
+
+msgid "saplings planted"
+msgstr "植えられた苗木"
+
+msgid "Time: %s"
+msgstr "時間:%s"
+
+msgid "This event is complete. Thank you to everyone who contributed."
+msgstr "このイベントは完了しました。ご協力いただいた皆様に感謝いたします。"
+
+msgid "Donate saplings for this event"
+msgstr "このイベントに苗木を寄付してください"
+
+msgid "Your donation is added to the counter instantly."
+msgstr "あなたの寄付は即座にカウンターに追加されます。"
+
+msgid "Tree planting events"
+msgstr "植樹イベント"
+
+msgid "Location to be announced"
+msgstr "場所は発表予定"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "Donate saplings"
+msgstr "苗木を寄付する"
+
+msgid "All events"
+msgstr "すべてのイベント"
+
+msgid "Without a referrer"
+msgstr "紹介者なし"
+
+msgid "Deleted template"
+msgstr "削除されたテンプレート"
+
+msgid "Deleted event"
+msgstr "削除されたイベント"
+
+msgid "Without an event"
+msgstr "イベントなし"
+
+msgid "There is %d active template."
+msgid_plural "There are %d active templates."
+msgstr[0] "%dのアクティブなテンプレートがあります。"
+msgstr[1] "%dのアクティブなテンプレートがあります。"
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgstr[0] "%1$dメッセージが 10 分以上待機しています。キューが停止している可能性があります。ハンドラー:%2$s、最後の実行:%3$s。"
+msgstr[1] "%1$dメッセージが 10 分以上待機しています。キューが停止している可能性があります。ハンドラー:%2$s、最後の実行:%3$s。"
+
+msgid "%d message could not be sent."
+msgid_plural "%d messages could not be sent."
+msgstr[0] "%dメッセージを送信できませんでした。"
+msgstr[1] "%dメッセージを送信できませんでした。"
+
+msgid "%d message sent without failures."
+msgid_plural "%d messages sent without failures."
+msgstr[0] "%dメッセージは失敗せずに送信されました。"
+msgstr[1] "%dメッセージは失敗せずに送信されました。"
+
+msgid "%d open event has a published page."
+msgid_plural "%d open events have published pages."
+msgstr[0] "%dオープンイベントページを公開しました。"
+msgstr[1] "%dオープンイベントページを公開しました。"
 
 msgid "Certificates · Setup"
 msgstr "証明書・セットアップ"
@@ -438,6 +631,9 @@ msgstr "データベーステーブル"
 
 msgid "Missing table: %s. Deactivate and reactivate the plugin."
 msgstr "テーブルがありません:%s。プラグインを非アクティブ化し、再度アクティブ化します。"
+
+msgid "Plugins"
+msgstr "プラグイン"
 
 msgid "A database update is pending; it completes when an admin page is opened."
 msgstr "データベースの更新は保留中です。管理者ページが開かれると完了します。"
@@ -472,15 +668,8 @@ msgstr "証明書は%s{code}で開きます。"
 msgid "Certificate templates"
 msgstr "証明書テンプレート"
 
-msgid "%d active template."
-msgid_plural "%d active templates."
-msgstr[0] "%dアクティブなテンプレート。"
-
 msgid "No active template; certificates cannot be created."
 msgstr "アクティブなテンプレートはありません。証明書を作成できません。"
-
-msgid "Templates"
-msgstr "テンプレート"
 
 msgid "Plugin files"
 msgstr "プラグインファイル"
@@ -506,13 +695,6 @@ msgstr "送信キュー(cron)"
 msgid "The per-minute queue task is not scheduled. Reload any admin page; if it persists, reactivate the plugin."
 msgstr "分単位のキュー タスクはスケジュールされていません。管理ページをリロードします。問題が解決しない場合は、プラグインを再アクティブ化してください。"
 
-msgid "Queue"
-msgstr "キュー"
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgstr[0] "%1$dメッセージが 10 分以上待機しています。キューが実行されていない可能性があります。ランナー:%2$s、最終ラン:%3$s。"
-
 msgid "never"
 msgstr "決して"
 
@@ -531,16 +713,8 @@ msgstr "まだ記録されていません"
 msgid "Sending in the last 24 hours"
 msgstr "過去 24 時間以内に送信中"
 
-msgid "%d message failed."
-msgid_plural "%d messages failed."
-msgstr[0] "%dメッセージが失敗しました。"
-
 msgid "View failed"
 msgstr "表示に失敗しました"
-
-msgid "%d message sent, none failed."
-msgid_plural "%d messages sent, none failed."
-msgstr[0] "%dメッセージが送信されましたが、何も失敗しませんでした。"
 
 msgid "Daily cleanup task"
 msgstr "毎日の掃除タスク"
@@ -599,13 +773,6 @@ msgstr "イベント"
 msgid "Open event without a published page: %s. Fix it with \"Publish on site\" in the event edit screen."
 msgstr "公開されたページのないイベントを開く:%s。イベント編集画面の「サイトに公開」で修正してください。"
 
-msgid "%d open event, its page is published."
-msgid_plural "%d open events, their pages are published."
-msgstr[0] "%dオープンイベント、そのページが公開されます。"
-
-msgid "Certificate lookup"
-msgstr "証明書の検索"
-
 msgid "The lookup form is on %s."
 msgstr "ルックアップフォームは%sにあります。"
 
@@ -645,344 +812,23 @@ msgstr "%1$d証明書用に作成されたファイル、%2$dエラー。"
 msgid "%d certificates left, press again."
 msgstr "%d証明書が残っています。もう一度押してください。"
 
-msgid "Ongoing Events"
-msgstr "開催中のイベント"
+msgid "bold"
+msgstr "太字"
 
-msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
-msgstr "あなたの苗木はこれらのイベントで植えられます。あなたも苗木を寄付することで貢献できます。"
+msgid "italic"
+msgstr "斜体"
 
-msgid "Event location"
-msgstr "イベント場所"
+msgid "handwriting"
+msgstr "手書き風"
 
-msgctxt "context_39c93914dff5"
-msgid "l, F j, Y"
-msgstr "l、F、j、Y"
+msgid "extra bold"
+msgstr "極太"
 
-msgid "sapling planted"
-msgid_plural "saplings planted"
-msgstr[0] "植えられた苗木"
+msgid "semi-bold"
+msgstr "中太"
 
-msgid "sapling collected"
-msgid_plural "saplings collected"
-msgstr[0] "苗木を集めました"
-
-msgctxt "context_a43dbd63afaf"
-msgid "F j"
-msgstr "Fj"
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
-msgstr "植栽場所はイベントの10日前に当局によって発表されます。%sあたりでここで共有します。"
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
-msgstr "植栽場所はイベントの10日前に当局によって発表されます。ここで共有させていただきます。"
-
-msgid "Location coming soon"
-msgstr "場所は近日公開予定"
-
-msgid "Event site"
-msgstr "イベント会場"
-
-msgid "Get directions"
-msgstr "道順を調べる"
-
-msgid "Show map"
-msgstr "地図を表示"
-
-msgid "Loads Google Maps"
-msgstr "Googleマップをロードします"
-
-msgid "Goal: %s saplings"
-msgstr "目標:%sの苗木"
-
-msgid "%s%%"
-msgstr "%s%%"
-
-msgid "Completed event"
-msgstr "完了したイベント"
-
-msgid "Sapling counter"
-msgstr "苗木カウンター"
-
-msgid "saplings planted"
-msgstr "植えられた苗木"
-
-msgid "%s person contributed"
-msgid_plural "%s people contributed"
-msgstr[0] "%sのユーザーが投稿しました"
-
-msgctxt "context_a104e4060425"
-msgid "F j, Y"
-msgstr "Fj、Y"
-
-msgid "Time: %s"
-msgstr "時間:%s"
-
-msgid "This event is complete. Thank you to everyone who contributed."
-msgstr "このイベントは完了しました。ご協力いただいた皆様に感謝いたします。"
-
-msgid "Donate saplings for this event"
-msgstr "このイベントに苗木を寄付してください"
-
-msgid "Your donation is added to the counter instantly."
-msgstr "あなたの寄付は即座にカウンターに追加されます。"
-
-msgid "Tree planting events"
-msgstr "植樹イベント"
-
-msgid "Location to be announced"
-msgstr "場所は発表予定"
-
-msgid "Details"
-msgstr "詳細"
-
-msgid "Donate saplings"
-msgstr "苗木を寄付する"
-
-msgid "System"
-msgstr "システム"
-
-msgid "SMS"
-msgstr "SMS"
-
-msgid "WhatsApp"
-msgstr "ワッツアップ"
-
-msgid "Queued"
-msgstr "キューに入れられました"
-
-msgid "Sending"
-msgstr "送信中"
-
-msgid "Sent"
-msgstr "送信済み"
-
-msgid "Failed"
-msgstr "失敗しました"
-
-msgid "The server has no GD (FreeType) extension."
-msgstr "サーバーには GD (FreeType) 拡張子がありません。"
-
-msgid "This certificate's files are being prepared right now."
-msgstr "この証明書のファイルは現在準備中です。"
-
-msgid "Template not found."
-msgstr "テンプレートが見つかりません。"
-
-msgid "The background PDF could not be read on the server."
-msgstr "サーバー上で背景 PDF を読み取ることができませんでした。"
-
-msgid "Link copied"
-msgstr "リンクがコピーされました"
-
-msgid "Copy the link:"
-msgstr "リンクをコピーします:"
-
-msgid "Sending…"
-msgstr "送信中..."
-
-msgid "Done."
-msgstr "完了しました。"
-
-msgid "Something went wrong."
-msgstr "何か問題が発生しました。"
-
-msgid "Connection error. Please try again."
-msgstr "接続エラー。もう一度試してください。"
-
-msgid "The PDF library could not be loaded (%s). Reload the page and try again."
-msgstr "PDF ライブラリをロードできませんでした (%s)。ページをリロードして、もう一度お試しください。"
-
-msgid "Find your certificate"
-msgstr "証明書を見つける"
-
-msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
-msgstr "登録した電話番号またはメールアドレスを入力します。そのアドレスにのみ証明書リンクを送信します。"
-
-msgid "0532 123 45 67 or name@example.com"
-msgstr "0532 123 45 67 または name@example.com"
-
-msgid "Send"
-msgstr "送信"
-
-msgid "Name, e-mail or phone"
-msgstr "名前、電子メールまたは電話番号"
-
-msgid "Name, number or code"
-msgstr "名前、番号、またはコード"
-
-msgid "Recipient or subject"
-msgstr "受信者または件名"
-
-msgid "Saplings"
-msgstr "苗木"
-
-msgid "Queued to send"
-msgstr "送信待ち状態です"
-
-msgid "Send queue"
-msgstr "送信キュー"
-
-msgid "Sends appear here."
-msgstr "送信はここに表示されます。"
-
-msgid "Channel"
-msgstr "チャンネル"
-
-msgid "No people"
-msgstr "人がいない"
-
-msgid "People"
-msgstr "人々"
-
-msgid "Code"
-msgstr "コード"
-
-msgid "Queue is empty"
-msgstr "キューが空です"
-
-msgid "Number"
-msgstr "番号"
-
-msgid "Cancel this certificate?"
-msgstr "この証明書をキャンセルしますか?"
-
-msgid "People who received a certificate appear here."
-msgstr "認定証を受け取った人がここに表示されます。"
-
-msgid "No certificates"
-msgstr "証明書がありません"
-
-msgid "Send the certificate"
-msgstr "証明書を送信する"
-
-msgid "New certificates appear here."
-msgstr "新しい証明書がここに表示されます。"
-
-msgid "Restore"
-msgstr "復元"
-
-msgid "Restored"
-msgstr "復元されました"
-
-msgid "Retry"
-msgstr "再試行"
-
-msgid "Will be retried"
-msgstr "再試行されます"
-
-msgid "Summary"
-msgstr "概要"
-
-msgid "A cancelled certificate is hidden on the public page."
-msgstr "キャンセルされた証明書は公開ページに非表示になります。"
-
-msgid "%d open event, its page is published."
-msgstr "%dオープンイベント、そのページが公開されました。"
-
-msgid "There is %d active template."
-msgid_plural "There are %d active templates."
-msgstr[0] "%dのアクティブなテンプレートがあります。"
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgstr[0] "%1$dメッセージが 10 分以上待機しています。キューが停止している可能性があります。ハンドラー:%2$s、最後の実行:%3$s。"
-
-msgid "%d message could not be sent."
-msgid_plural "%d messages could not be sent."
-msgstr[0] "%dメッセージを送信できませんでした。"
-
-msgid "%d message sent without failures."
-msgid_plural "%d messages sent without failures."
-msgstr[0] "%dメッセージは失敗せずに送信されました。"
-
-msgid "%d open event has a published page."
-msgid_plural "%d open events have published pages."
-msgstr[0] "%dオープンイベントページを公開しました。"
-
-msgid "%dviews"
-msgid_plural "%dviews"
-msgstr[0] "%dビュー"
-
-msgid "%dregistration"
-msgid_plural "%dregistration"
-msgstr[0] "%d登録"
-
-msgid " There is active template%d. There is active template%d."
-msgstr " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
-
-msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgstr "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
-
-msgid "%dmessage could not be sent."
-msgid_plural "%dmessage could not be sent."
-msgstr[0] "%dメッセージを送信できませんでした。"
-
-msgid "%dmessage sent, no failure."
-msgid_plural "%dmessage sent, no failure."
-msgstr[0] "%dメッセージが送信されました。失敗はありませんでした。"
-
-msgid "%dhas an open event, its page is live on the site."
-msgid_plural "%dhas open events, its pages are live on the site."
-msgstr[0] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
-
-msgid "saplings were planted"
-msgid_plural "saplings were planted"
-msgstr[0] "苗木が植えられました"
-
-msgid "saplings were collected"
-msgid_plural "saplings were collected"
-msgstr[0] "苗木が集められました"
-
-msgid "%scontributed by"
-msgid_plural "%scontributed by"
-msgstr[0] "%sの寄稿者"
-
-msgid "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
-msgstr "証明書テンプレート、ライブ PDF プレビューによる証明書の作成、/certificate/{kod}検証ページ、電子メール / SMS (Netgsm) / WhatsApp (Evolution API) 送信、非同期キュー、連絡先登録および詳細ログ。"
-
-msgid " There is active template%d. There is active template%d."
-msgid_plural " There is active template%d. There is active template%d."
-msgstr[0] " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
-
-msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgid_plural "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgstr[0] "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
-
-msgid "Location opened: %1$s via QR, %2$s from the site"
-msgstr "場所の表示: QR %1$s 回、サイト %2$s 回"
-
-msgid "Download QR (SVG)"
-msgstr "QRをダウンロード (SVG)"
-
-msgid "Location link for QR codes"
-msgstr "QRコード用の場所リンク"
-
-msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
-msgstr "ポスターやカバー画像には地図リンクの代わりにこのリンク(またはQR)を使ってください。訪問者はまずサイトに来て、カウントされた後に地図へ移動します。地図は後から変更でき、刷り直しは不要です。"
-
-msgid "Opened %1$s times via QR, %2$s times from the site."
-msgstr "QRで %1$s 回、サイトから %2$s 回開かれました。"
-
-msgid "No map yet: the link opens the event page until a location is entered."
-msgstr "地図はまだありません: 場所が入力されるまで、リンクはイベントページを開きます。"
-
-msgid "Person not found."
-msgstr "人物が見つかりません。"
-
-msgid "Creates and sees certificates"
-msgstr "証明書の作成と参照"
-
-msgid "Manages certificates"
-msgstr "証明書の管理"
-
-msgid "Sends certificates in bulk"
-msgstr "一括送信します。"
-
-msgid "Sees the certificate dashboard"
-msgstr "証明書ダッシュボードが表示されます"
-
-msgid "Sees only certificates they created or referred"
-msgstr "自分が作成または参照した証明書のみが表示されます"
+msgid "uploaded"
+msgstr "アップロード済み"
 
 msgid "All Certificates"
 msgstr "全ての証明書"
@@ -1005,8 +851,627 @@ msgstr "証明書の設定"
 msgid "Settings"
 msgstr "設定"
 
+msgid "System check"
+msgstr "システムチェック"
+
+msgid "Certificate no."
+msgstr "証明書番号"
+
+msgid "Full name"
+msgstr "フルネーム"
+
+msgid "Event"
+msgstr "イベント"
+
+msgid "Referrer"
+msgstr "参照元"
+
+msgid "Created by"
+msgstr "作成者"
+
+msgid "Views"
+msgstr "ビュー"
+
+msgid "Messages sent"
+msgstr "送信されたメッセージ"
+
+msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+msgstr "サーバーには ZipArchive (PHP zip 拡張子) がありません。 Excelファイルを作成できませんでした。"
+
+msgid "The Excel file could not be created."
+msgstr "Excelファイルを作成できませんでした。"
+
+msgid "You do not have permission to download logs."
+msgstr "ログのダウンロード許可はありません。"
+
+msgid "This send is already being prepared."
+msgstr "この送信はすでに準備中です。"
+
+msgid "%1$s bulk send · %2$s"
+msgstr "%1$s 一括送信 · %2$s"
+
+msgid "The bulk send could not be saved."
+msgstr "一括送信を保存できませんでした。"
+
+msgid "Bulk send not found."
+msgstr "一括送信が見つかりません。"
+
+msgid "%1$s · %2$d recipients · %3$s"
+msgstr "%1$s · 受信者 %2$d 人 · %3$s"
+
+msgid "revoked"
+msgstr "取り消し済み"
+
+msgid "the address could not be read"
+msgstr "宛先を読み取れません"
+
+msgid "no e-mail address"
+msgstr "メールアドレスがありません"
+
+msgid "no phone number"
+msgstr "電話番号がありません"
+
+msgid "repeated recipient"
+msgstr "受信者の重複"
+
+msgid "Person not found."
+msgstr "人物が見つかりません。"
+
+msgid "The certificate could not be saved."
+msgstr "証明書は保存できませんでした。"
+
+msgid "Certificate not found."
+msgstr "証明書が見つかりません。"
+
+msgid "You cannot edit this certificate."
+msgstr "この証明書は編集できません。"
+
+msgid "That event is closed. Choose an open event."
+msgstr "そのイベントは閉まっている。オープンイベントを選ぶ。"
+
+msgid "Only a manager can backdate a certificate."
+msgstr "証明書をバックアップできるのは、マネージャのみです。"
+
+msgid "That issue date is not valid."
+msgstr "その発行日は有効ではありません。"
+
+msgid "Only a manager can delete a certificate."
+msgstr "証明書は、管理人のみが削除できます。"
+
+msgid "No certificates selected."
+msgstr "証明書が選択されていません。"
+
+msgid "That channel is not valid."
+msgstr "そのチャンネルは有効ではありません。"
+
+msgid "That action is not valid."
+msgstr "その行為は無効です。"
+
+msgid "A revoked certificate cannot be sent."
+msgstr "無効となった証明書は送信できません。"
+
+msgid "Choose a channel."
+msgstr "チャンネルを選択してください。"
+
+msgid "File upload is not available."
+msgstr "ファイルのアップロードはできません。"
+
+msgid "No file was uploaded."
+msgstr "ファイルはアップロードされていません。"
+
+msgid "Location on the map"
+msgstr "地図上の場所"
+
+msgid "Event not found."
+msgstr "イベントが見つかりません。"
+
+msgid "Enter a map link that starts with https:// or coordinates such as 41.1612, 28.9271."
+msgstr "https:// で始まる地図リンク、または 41.1612, 28.9271 のような座標を入力してください。"
+
+msgid "That picture is not in the media library."
+msgstr "その画像はメディアライブラリにありません。"
+
+msgid "The event could not be saved."
+msgstr "イベントを保存できませんでした。"
+
+msgid "Close the event before you delete it."
+msgstr "削除する前にイベントを終了してください。"
+
+msgid "The page could not be created: the theme has no event post type."
+msgstr "ページを作成できませんでした：テーマにイベントの投稿タイプがありません。"
+
+msgid "The file could not be uploaded."
+msgstr "ファイルをアップロードできませんでした。"
+
+msgid "The uploaded file was not found. Upload it again."
+msgstr "アップロードしたファイルが見つかりません。もう一度アップロードしてください。"
+
+msgid "The file could not be written. Check the uploads folder permissions."
+msgstr "ファイルが書けませんので、アップロードフォルダの許可を確認してください。"
+
+msgid "That is not a TTF or OTF font file."
+msgstr "TTF または OTF のフォントファイルではありません。"
+
+msgid "That phone number belongs to someone else."
+msgstr "その電話番号は誰かのものだ。"
+
+msgid "That e-mail belongs to someone else."
+msgstr "そのメールは誰かのものだ。"
+
+msgid "That phone number is not valid."
+msgstr "その電話番号は有効ではありません。"
+
+msgid "Only a manager can delete a person."
+msgstr "管理人だけが人を削除できます。"
+
+msgid "Lookup is disabled."
+msgstr "ルックアップは無効になっています。"
+
+msgid "Too many attempts. Please try again later."
+msgstr "試行回数が多すぎます。後でもう一度試してください。"
+
+msgid "Enter a valid phone number or email address."
+msgstr "有効な電話番号または電子メール アドレスを入力してください。"
+
+msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
+msgstr "%1$sさん、こんにちは。%2$s証明書:%3$s"
+
+msgid "Your certificates"
+msgstr "あなたの証明書"
+
+msgid "Message not found."
+msgstr "メッセージが見つかりません。"
+
+msgid "Only a failed or cancelled message can be sent again."
+msgstr "再送信できるのは、失敗またはキャンセルしたメッセージだけです。"
+
+msgid "Only a waiting message can be cancelled."
+msgstr "キャンセルできるのは待機中のメッセージだけです。"
+
+msgid "That e-mail address is not valid."
+msgstr "そのメールアドレスは有効ではありません。"
+
+msgid "The full name is required."
+msgstr "フルネームが必要です。"
+
+msgid "This person has certificates. Delete the certificates first."
+msgstr "この人は証明書を持っています。まず証明書を削除します。"
+
+msgid "That event is closed or does not exist. A closed event cannot take certificates."
+msgstr "イベントが閉じているか、存在しないか。"
+
+msgid "That is not a valid PDF."
+msgstr "それは有効なPDFではありません。"
+
+msgid "That is not a valid image (JPEG expected)."
+msgstr "それは、有効な画像(JPEGが期待)ではありません。"
+
+msgid "The file is too large."
+msgstr "ファイルが大きすぎます。"
+
+msgid "The person has no e-mail address."
+msgstr "人はメールアドレスを持っていません。"
+
+msgid "The person has no phone number."
+msgstr "人は電話番号を持っていません。"
+
+msgid "Enter an e-mail address."
+msgstr "メールアドレスを入力してください。"
+
+msgid "Enter a phone number."
+msgstr "電話番号を入力してください。"
+
+msgid "Enter a valid phone number or e-mail address."
+msgstr "有効な電話番号またはメールアドレスを入力してください。"
+
+msgid "The message could not be sent."
+msgstr "メッセージを送信できませんでした。"
+
+msgid "The message text is empty."
+msgstr "メッセージテキストは空です。"
+
+msgid "There is no recipient to send to."
+msgstr "送信先の受信者がいません。"
+
+msgid "The message could not be queued."
+msgstr "メッセージがキューに入れられません。"
+
+msgid "There is no active connection for %s. Set one up in Flux Mail."
+msgstr "%s は、Flux Mail に設定して、アクティブ接続はありません。"
+
+msgid "%s: the date format is not valid."
+msgstr "%s : 日付形式が有効ではありません。"
+
+msgid "%s is required."
+msgstr "%sは必須です。"
+
+msgid "That phone number belongs to another person (#%d) and was not added."
+msgstr "その電話番号は、他の人(#%d)に属し、追加されていませんでした。"
+
+msgid "That e-mail belongs to another person (#%d) and was not added."
+msgstr "そのメールは、他の人(#%d)に属し、追加されていませんでした。"
+
+msgid "Font not found."
+msgstr "フォントが見つかりません。"
+
+msgid "%s certificate was made with this template. Make it inactive instead of deleting it."
+msgid_plural "%s certificates were made with this template. Make it inactive instead of deleting it."
+msgstr[0] "このテンプレートで %s 件の証明書が作成されています。削除せずに無効にしてください。"
+msgstr[1] "このテンプレートで %s 件の証明書が作成されています。削除せずに無効にしてください。"
+
+msgid "The template needs a name."
+msgstr "テンプレートには名前が必要です。"
+
+msgid "The page must be between 10 and 14,400 points wide and high."
+msgstr "ページの幅と高さは 10～14,400 ポイントにしてください。"
+
+msgid "The field “%s” needs a key."
+msgstr "フィールド「%s」にはキーが必要です。"
+
+msgid "Two fields have the key “%s”. Each field needs its own."
+msgstr "2つのフィールドのキーが「%s」です。フィールドごとに別のキーが必要です。"
+
+msgid "Choose the background file again: it is not in the media library or has another type."
+msgstr "背景ファイルを選び直してください。メディアライブラリにないか、種類が違います。"
+
+msgid "%s (copy)"
+msgstr "%s（コピー）"
+
+msgid "That is not a template file. Choose the JSON file “Export” gave you."
+msgstr "テンプレートファイルではありません。「エクスポート」で取得した JSON ファイルを選んでください。"
+
+msgid "%s (imported)"
+msgstr "%s（インポート）"
+
+msgid "Certificate background: %s"
+msgstr "証明書の背景：%s"
+
+msgid "The pictures of the e-cards are not installed on this site."
+msgstr "Eカードの画像がこのサイトにインストールされていません。"
+
+msgid "The template could not be saved."
+msgstr "テンプレートを保存できませんでした。"
+
+msgid "No record"
+msgstr "記録なし"
+
+msgid "The link may have been copied incompletely. Check the code or request your certificate below."
+msgstr "リンクが不完全にコピーされた可能性があります。コードを確認するか、以下で証明書をリクエストしてください。"
+
+msgid "REVOKED"
+msgstr "取り消されました"
+
+msgid "Issue date"
+msgstr "発行日"
+
+msgid "Issued by"
+msgstr "発行者"
+
+msgid "Verification code"
+msgstr "認証コード"
+
+msgid "Download PDF"
+msgstr "PDFをダウンロード"
+
+msgid "Share"
+msgstr "シェアする"
+
+msgid "Add to LinkedIn"
+msgstr "LinkedIn に追加"
+
+msgid "Copy link"
+msgstr "リンクをコピー"
+
+msgid "This certificate has been revoked by the issuing organization and is no longer valid."
+msgstr "この証明書は発行組織によって取り消されており、有効ではありません。"
+
+msgid "This page confirms that the certificate is on record at %s."
+msgstr "このページでは、証明書が%sに記録されていることを確認します。"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "Info"
+msgstr "情報"
+
+msgid "Test WhatsApp/SMS connections"
+msgstr "WhatsApp/SMS 接続をテストする"
+
+msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
+msgstr "セットアップ、cron、送信が適切に行われているかどうか。このページを開くたびに再度確認します。 WhatsApp/SMS 接続とテストは Flux Mail にあります。"
+
+msgctxt "context_e363ab036dc9"
 msgid "certificates"
 msgstr "証明書"
+
+msgid "On donation page"
+msgstr "寄付ページでは"
+
+msgid "Donation page"
+msgstr "寄付ページ"
+
+msgid "Donors can choose this design on the donation page"
+msgstr "寄付者は寄付ページでこのデザインを選択できます"
+
+msgid "Heading (group)"
+msgstr "見出し(グループ)"
+
+msgid "Order"
+msgstr "注文"
+
+msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
+msgstr "寄付者はデザインを選択し、テンプレートのテキスト、日付、選択フィールド (受取人の名前、メッセージなど) を記入します。価格は寄付型によるものです。"
+
+msgid "%d messages queued."
+msgstr "%dメッセージがキューに入れられました。"
+
+msgid "%d certificates updated."
+msgstr "%d証明書が更新されました。"
+
+msgid "Download Excel"
+msgstr "Excelのダウンロード"
+
+msgid "Name, phone, email, certificate no…"
+msgstr "名前、電話番号、メールアドレス、証明書番号..."
+
+msgid "All statuses"
+msgstr "すべてのステータス"
+
+msgid "No event (%d)"
+msgstr "イベントなし (%d)"
+
+msgid "archived"
+msgstr "アーカイブされた"
+
+msgid "All templates"
+msgstr "すべてのテンプレート"
+
+msgid "All referrers"
+msgstr "すべての参照者"
+
+msgid "No referrer (%d)"
+msgstr "リファラーがありません (%d)"
+
+msgid "Created by: anyone"
+msgstr "作成者: 誰でも"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid "Bulk actions…"
+msgstr "一括アクション..."
+
+msgid "Send via WhatsApp"
+msgstr "WhatsApp経由で送信する"
+
+msgid "Send via SMS"
+msgstr "SMSで送信"
+
+msgid "Send via email"
+msgstr "電子メールで送信する"
+
+msgid "Make valid"
+msgstr "有効にする"
+
+msgid "Assign to event…"
+msgstr "イベントに割り当て..."
+
+msgid "Assign referrer…"
+msgstr "リファラーを割り当てます..."
+
+msgid "Delete permanently"
+msgstr "完全に削除"
+
+msgid "— No event —"
+msgstr "— イベントなし —"
+
+msgid "— No referrer —"
+msgstr "— リファラーなし —"
+
+msgid "Apply to the selected items?"
+msgstr "選択した項目に適用しますか?"
+
+msgid "Apply"
+msgstr "申し込む"
+
+msgid "Event / Template"
+msgstr "イベント/テンプレート"
+
+msgid "Deliveries"
+msgstr "配達"
+
+msgid "Referrer / Created by"
+msgstr "参照者 / 作成者"
+
+msgid "No certificates yet."
+msgstr "まだ証明書がありません。"
+
+msgid "Create the first certificate"
+msgstr "最初の証明書を作成する"
+
+msgid "Actually created: %s"
+msgstr "実際に作成したもの:%s"
+
+msgid "backdated"
+msgstr "過去の"
+
+msgid "%d view"
+msgid_plural "%d views"
+msgstr[0] "%dビュー"
+msgstr[1] "%dビュー"
+
+msgid "Registered person: %s"
+msgstr "登録者:%s"
+
+msgid "created by: %s"
+msgstr "作成者:%s"
+
+msgid "Actions"
+msgstr "アクション"
+
+msgid "Send to someone else…"
+msgstr "他の人に送る..."
+
+msgid "Update referrer…"
+msgstr "リファラーを更新..."
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Revoke this certificate? The link will show \"revoked\"."
+msgstr "この証明書を取り消しますか?リンクには「取り消されました」と表示されます。"
+
+msgid "Delivery history"
+msgstr "納品履歴"
+
+msgid "No connection in Flux Mail"
+msgstr "Flux Mail に接続がありません"
+
+msgid "Flux Mail is not active"
+msgstr "Flux メールはアクティブではありません"
+
+msgid "add"
+msgstr "追加する"
+
+msgid "%d record"
+msgid_plural "%d records"
+msgstr[0] "%dレコード"
+msgstr[1] "%dレコード"
+
+msgid "Inactive"
+msgstr "非アクティブ"
+
+msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
+msgstr "%de-card デザインが非アクティブなテンプレートとして追加されました。アクティブ化したデザインは、寄付ページで選択できます。"
+
+msgid "All e-card designs are already added."
+msgstr "すべての電子カードのデザインはすでに追加されています。"
+
+msgid "Ready-made e-cards"
+msgstr "既製の電子カード"
+
+msgid "(%1$d/%2$d added)"
+msgstr "(%1$d/%2$dを追加)"
+
+msgid "Add the missing e-card designs as inactive templates?"
+msgstr "不足している電子カードのデザインを非アクティブなテンプレートとして追加しますか?"
+
+msgid "Import"
+msgstr "インポート"
+
+msgid "Download images as zip"
+msgstr "画像をzipとしてダウンロードする"
+
+msgid "%s ago"
+msgstr "%s前"
+
+msgid "%d active template."
+msgid_plural "%d active templates."
+msgstr[0] "%dアクティブなテンプレート。"
+msgstr[1] "%dアクティブなテンプレート。"
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgstr[0] "%1$dメッセージが 10 分以上待機しています。キューが実行されていない可能性があります。ランナー:%2$s、最終ラン:%3$s。"
+msgstr[1] "%1$dメッセージが 10 分以上待機しています。キューが実行されていない可能性があります。ランナー:%2$s、最終ラン:%3$s。"
+
+msgid "%d message failed."
+msgid_plural "%d messages failed."
+msgstr[0] "%dメッセージが失敗しました。"
+msgstr[1] "%dメッセージが失敗しました。"
+
+msgid "%d message sent, none failed."
+msgid_plural "%d messages sent, none failed."
+msgstr[0] "%dメッセージが送信されましたが、何も失敗しませんでした。"
+msgstr[1] "%dメッセージが送信されましたが、何も失敗しませんでした。"
+
+msgid "%d open event, its page is published."
+msgid_plural "%d open events, their pages are published."
+msgstr[0] "%dオープンイベント、そのページが公開されます。"
+msgstr[1] "%dオープンイベント、そのページが公開されます。"
+
+msgctxt "context_39c93914dff5"
+msgid "l, F j, Y"
+msgstr "l、F、j、Y"
+
+msgctxt "context_a43dbd63afaf"
+msgid "F j"
+msgstr "Fj"
+
+msgctxt "context_a104e4060425"
+msgid "F j, Y"
+msgstr "Fj、Y"
+
+msgid "%d open event, its page is published."
+msgstr "%dオープンイベント、そのページが公開されました。"
+
+msgid "%dviews"
+msgid_plural "%dviews"
+msgstr[0] "%dビュー"
+msgstr[1] "%dビュー"
+
+msgid "%dregistration"
+msgid_plural "%dregistration"
+msgstr[0] "%d登録"
+msgstr[1] "%d登録"
+
+msgid " There is active template%d. There is active template%d."
+msgstr " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
+
+msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgstr "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
+
+msgid "%dmessage could not be sent."
+msgid_plural "%dmessage could not be sent."
+msgstr[0] "%dメッセージを送信できませんでした。"
+msgstr[1] "%dメッセージを送信できませんでした。"
+
+msgid "%dmessage sent, no failure."
+msgid_plural "%dmessage sent, no failure."
+msgstr[0] "%dメッセージが送信されました。失敗はありませんでした。"
+msgstr[1] "%dメッセージが送信されました。失敗はありませんでした。"
+
+msgid "%dhas an open event, its page is live on the site."
+msgid_plural "%dhas open events, its pages are live on the site."
+msgstr[0] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+msgstr[1] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+
+msgid "saplings were planted"
+msgid_plural "saplings were planted"
+msgstr[0] "苗木が植えられました"
+msgstr[1] "苗木が植えられました"
+
+msgid "saplings were collected"
+msgid_plural "saplings were collected"
+msgstr[0] "苗木が集められました"
+msgstr[1] "苗木が集められました"
+
+msgid "%scontributed by"
+msgid_plural "%scontributed by"
+msgstr[0] "%sの寄稿者"
+msgstr[1] "%sの寄稿者"
+
+msgid "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
+msgstr "証明書テンプレート、ライブ PDF プレビューによる証明書の作成、/certificate/{kod}検証ページ、電子メール / SMS (Netgsm) / WhatsApp (Evolution API) 送信、非同期キュー、連絡先登録および詳細ログ。"
+
+msgid " There is active template%d. There is active template%d."
+msgid_plural " There is active template%d. There is active template%d."
+msgstr[0] " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
+msgstr[1] " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
+
+msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgid_plural "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgstr[0] "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
+msgstr[1] "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
+
+msgid "Location opened: %1$s via QR, %2$s from the site"
+msgstr "場所の表示: QR %1$s 回、サイト %2$s 回"
 
 msgid "Only certificates that you created."
 msgstr "作成した証明書のみ。"
@@ -1182,164 +1647,8 @@ msgstr "総苗木"
 msgid "Waiting"
 msgstr "待っています"
 
-msgid "Without a referrer"
-msgstr "紹介者なし"
-
-msgid "Without an event"
-msgstr "イベントなし"
-
 msgid "new"
 msgstr "新しい"
-
-msgid "Sapling target (optional)"
-msgstr "対象品の販売(オプション)"
-
-msgid "Extra saplings (donations without a certificate)"
-msgstr "追加で苗木(証明書なしの寄付)"
-
-msgid "Saplings of the person"
-msgstr "者の子"
-
-msgid "Certificates of the person"
-msgstr "本人の証明書"
-
-msgid "Certificate number"
-msgstr "証明書番号"
-
-msgid "saplings"
-msgstr "苗木"
-
-msgid "+%s extra"
-msgstr "%s 追加"
-
-msgid "target %s"
-msgstr "目標 %s"
-
-msgid "Certificate dashboard"
-msgstr "証明書ダッシュボード"
-
-msgid "Add the certificates without an event (%s) to this event"
-msgstr "イベントなしの証明書(%s)をこのイベントに追加します。"
-
-msgid "The event name cannot be empty."
-msgstr "イベント名は空にはできません。"
-
-msgid "The person could not be saved."
-msgstr "その人は救われなかった。"
-
-msgid "The certificate could not be saved."
-msgstr "証明書は保存できませんでした。"
-
-msgid "Certificate not found."
-msgstr "証明書が見つかりません。"
-
-msgid "You cannot edit this certificate."
-msgstr "この証明書は編集できません。"
-
-msgid "That event is closed. Choose an open event."
-msgstr "そのイベントは閉まっている。オープンイベントを選ぶ。"
-
-msgid "Only a manager can backdate a certificate."
-msgstr "証明書をバックアップできるのは、マネージャのみです。"
-
-msgid "That issue date is not valid."
-msgstr "その発行日は有効ではありません。"
-
-msgid "Only a manager can delete a certificate."
-msgstr "証明書は、管理人のみが削除できます。"
-
-msgid "That channel is not valid."
-msgstr "そのチャンネルは有効ではありません。"
-
-msgid "That action is not valid."
-msgstr "その行為は無効です。"
-
-msgid "A revoked certificate cannot be sent."
-msgstr "無効となった証明書は送信できません。"
-
-msgid "Choose a channel."
-msgstr "チャンネルを選択してください。"
-
-msgid "File upload is not available."
-msgstr "ファイルのアップロードはできません。"
-
-msgid "No file was uploaded."
-msgstr "ファイルはアップロードされていません。"
-
-msgid "That phone number belongs to someone else."
-msgstr "その電話番号は誰かのものだ。"
-
-msgid "That e-mail belongs to someone else."
-msgstr "そのメールは誰かのものだ。"
-
-msgid "That phone number is not valid."
-msgstr "その電話番号は有効ではありません。"
-
-msgid "Only a manager can delete a person."
-msgstr "管理人だけが人を削除できます。"
-
-msgid "That e-mail address is not valid."
-msgstr "そのメールアドレスは有効ではありません。"
-
-msgid "The full name is required."
-msgstr "フルネームが必要です。"
-
-msgid "This person has certificates. Delete the certificates first."
-msgstr "この人は証明書を持っています。まず証明書を削除します。"
-
-msgid "That event is closed or does not exist. A closed event cannot take certificates."
-msgstr "イベントが閉じているか、存在しないか。"
-
-msgid "That is not a valid PDF."
-msgstr "それは有効なPDFではありません。"
-
-msgid "That is not a valid image (JPEG expected)."
-msgstr "それは、有効な画像(JPEGが期待)ではありません。"
-
-msgid "The file is too large."
-msgstr "ファイルが大きすぎます。"
-
-msgid "The file could not be written. Check the uploads folder permissions."
-msgstr "ファイルが書けませんので、アップロードフォルダの許可を確認してください。"
-
-msgid "The person has no e-mail address."
-msgstr "人はメールアドレスを持っていません。"
-
-msgid "The person has no phone number."
-msgstr "人は電話番号を持っていません。"
-
-msgid "Enter an e-mail address."
-msgstr "メールアドレスを入力してください。"
-
-msgid "Enter a phone number."
-msgstr "電話番号を入力してください。"
-
-msgid "Enter a valid phone number or e-mail address."
-msgstr "有効な電話番号またはメールアドレスを入力してください。"
-
-msgid "The message could not be sent."
-msgstr "メッセージを送信できませんでした。"
-
-msgid "The message text is empty."
-msgstr "メッセージテキストは空です。"
-
-msgid "The message could not be queued."
-msgstr "メッセージがキューに入れられません。"
-
-msgid "There is no active connection for %s. Set one up in Flux Mail."
-msgstr "%s は、Flux Mail に設定して、アクティブ接続はありません。"
-
-msgid "%s: the date format is not valid."
-msgstr "%s : 日付形式が有効ではありません。"
-
-msgid "%s is required."
-msgstr "%sは必須です。"
-
-msgid "That phone number belongs to another person (#%d) and was not added."
-msgstr "その電話番号は、他の人(#%d)に属し、追加されていませんでした。"
-
-msgid "That e-mail belongs to another person (#%d) and was not added."
-msgstr "そのメールは、他の人(#%d)に属し、追加されていませんでした。"
 
 msgid "l, F j, Y"
 msgstr "l、F、j、Y"
@@ -1409,9 +1718,6 @@ msgstr "ユーザー"
 
 msgid "Time"
 msgstr "時刻"
-
-msgid "Certificate Staff"
-msgstr "証明書スタッフ"
 
 msgid "Custom"
 msgstr "カスタム"
@@ -1569,101 +1875,1104 @@ msgstr "件名"
 msgid "Text"
 msgstr "テキスト"
 
-msgid "Plugin activated"
-msgstr "プラグインの有効化"
-
-msgid "Certificate created"
-msgstr "作成"
-
-msgid "Certificate updated"
-msgstr "証明書を更新しました。"
-
-msgid "Event saved"
-msgstr "イベント保存"
-
-msgid "Event closed (archived)"
-msgstr "イベント閉館(アーカイブ)"
-
-msgid "Event reopened"
-msgstr "イベント再開。"
-
-msgid "Event deleted"
-msgstr "イベント削除"
-
-msgid "Certificate revoked"
-msgstr "証明書が取り消された"
-
-msgid "Certificate restored"
-msgstr "復元"
-
-msgid "Certificate deleted"
-msgstr "証明書削除"
-
-msgid "Certificates exported to Excel"
-msgstr "Excel への証明書のエクスポート"
-
-msgid "Files generated on the server"
-msgstr "サーバー上で生成されたファイル"
-
-msgid "Server file generation failed"
-msgstr "サーバーファイル生成が失敗しました。"
-
-msgid "Person added"
-msgstr "追加"
-
-msgid "Person updated"
-msgstr "更新された人"
-
-msgid "Person deleted"
-msgstr "削除される人"
-
-msgid "Template saved"
-msgstr "テンプレートが保存されました"
-
-msgid "Template deleted"
-msgstr "テンプレート削除"
-
-msgid "Provider saved"
-msgstr "プロバイダー保存"
-
-msgid "Provider deleted"
-msgstr "プロバイダーを削除します。"
-
-msgid "Provider test"
-msgstr "プロバイダーテスト"
-
-msgid "Settings saved"
-msgstr "設定が保存されました"
-
-msgid "Message queued"
-msgstr "メッセージキュー"
-
-msgid "Message sent"
-msgstr "メッセージが送信されました"
-
-msgid "Message failed"
-msgstr "メッセージが失敗しました。"
-
-msgid "Message scheduled for retry"
-msgstr "再試行予定のメッセージ"
-
-msgid "Message cancelled"
-msgstr "メッセージのキャンセル"
-
-msgid "Bulk send started"
-msgstr "バルク送信開始。"
-
-msgid "Number added to contacts"
-msgstr "連絡先に追加される番号"
-
-msgid "Number removed from contacts"
-msgstr "連絡先から削除された番号"
-
 msgid "View certificate"
 msgstr "証明書を表示"
 
 msgid "View in queue"
 msgstr "キューのビュー"
 
-msgid "You do not have permission to download logs."
-msgstr "ログのダウンロード許可はありません。"
+msgid "[['%dviews', 'tr']]"
+msgid_plural "[['%dviews', 'tr']]"
+msgstr[0] "%dビュー"
+msgstr[1] "%dビュー"
+
+msgid "[['%dregistration', 'tr']]"
+msgid_plural "[['%dregistration', 'tr']]"
+msgstr[0] "%d登録"
+msgstr[1] "%d登録"
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgstr " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
+
+msgid "[['%dmessage could not be sent.', 'tr']]"
+msgid_plural "[['%dmessage could not be sent.', 'tr']]"
+msgstr[0] "%dメッセージを送信できませんでした。"
+msgstr[1] "%dメッセージを送信できませんでした。"
+
+msgid "[['%dmessage sent, no failure.', 'tr']]"
+msgid_plural "[['%dmessage sent, no failure.', 'tr']]"
+msgstr[0] "%dメッセージが送信されました。失敗はありませんでした。"
+msgstr[1] "%dメッセージが送信されました。失敗はありませんでした。"
+
+msgid "[['%dhas an open event, its page is live on the site.', 'tr']]"
+msgid_plural "[['%dhas open events, its pages are live on the site.', 'tr']]"
+msgstr[0] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+msgstr[1] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+
+msgid "[['saplings were planted', 'tr']]"
+msgid_plural "[['saplings were planted', 'tr']]"
+msgstr[0] "苗木が植えられました"
+msgstr[1] "苗木が植えられました"
+
+msgid "[['saplings were collected', 'tr']]"
+msgid_plural "[['saplings were collected', 'tr']]"
+msgstr[0] "苗木が集められました"
+msgstr[1] "苗木が集められました"
+
+msgid "[['%scontributed by', 'tr']]"
+msgid_plural "[['%scontributed by', 'tr']]"
+msgstr[0] "%sの寄稿者"
+msgstr[1] "%sの寄稿者"
+
+msgid "[['Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs.', 'tr']]"
+msgstr "証明書テンプレート、ライブ PDF プレビューによる証明書の作成、/certificate/{kod}検証ページ、電子メール / SMS (Netgsm) / WhatsApp (Evolution API) 送信、非同期キュー、連絡先登録および詳細ログ。"
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgid_plural "\\n There is active template%d. There is active template%d.\\n"
+msgstr[0] " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
+msgstr[1] " アクティブなテンプレート%dがあります。アクティブなテンプレート%dがあります。"
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgid_plural "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr[0] "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
+msgstr[1] "%1$dメッセージは 10 分以上待機しています。キューが機能していない可能性があります。ハンドラー:%2$s、最後の実行:%3$s。%1$dメッセージが 10 分以上保留されています。キューが機能していない可能性があります。ハンドラ:%2$s、最後の実行:%3$s。"
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr "%dビュー"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr "%d登録"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr "%dメッセージを送信できませんでした。"
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr "%dメッセージが送信されました。失敗はありませんでした。"
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr "苗木が植えられました"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr "苗木が集められました"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr "%sの寄稿者"
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgid_plural "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr[0] "%dビュー"
+msgstr[1] "%dビュー"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgid_plural "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr[0] "%d登録"
+msgstr[1] "%d登録"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgid_plural "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr[0] "%dメッセージを送信できませんでした。"
+msgstr[1] "%dメッセージを送信できませんでした。"
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgid_plural "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr[0] "%dメッセージが送信されました。失敗はありませんでした。"
+msgstr[1] "%dメッセージが送信されました。失敗はありませんでした。"
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgid_plural "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr[0] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+msgstr[1] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgid_plural "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr[0] "苗木が植えられました"
+msgstr[1] "苗木が植えられました"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgid_plural "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr[0] "苗木が集められました"
+msgstr[1] "苗木が集められました"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgid_plural "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr[0] "%sの寄稿者"
+msgstr[1] "%sの寄稿者"
+
+msgid "Fidan hedefi ilerlemesi"
+msgstr "苗木の目標進捗状況"
+
+msgid "Kayıt yok"
+msgstr "記録なし"
+
+msgid "Sertifika bulunamadı"
+msgstr "証明書が見つかりません"
+
+msgid "Bağlantıyı eksik kopyalamış olabilirsiniz. Kodu kontrol edin ya da aşağıdan sertifikanızı isteyin."
+msgstr "リンクが不完全にコピーされた可能性があります。コードを確認するか、以下で証明書をリクエストしてください。"
+
+msgid "İptal edilmiş sertifika"
+msgstr "失効した証明書"
+
+msgid "Doğrulanmış sertifika"
+msgstr "検証済みの証明書"
+
+msgid "İPTAL"
+msgstr "取り消されました"
+
+msgid "Ad Soyad"
+msgstr "フルネーム"
+
+msgid "Sertifika No"
+msgstr "証明書番号"
+
+msgid "Düzenlenme tarihi"
+msgstr "発行日"
+
+msgid "Düzenleyen"
+msgstr "発行者"
+
+msgid "Doğrulama kodu"
+msgstr "認証コード"
+
+msgid "PDF indir"
+msgstr "PDFをダウンロード"
+
+msgid "Paylaş"
+msgstr "シェアする"
+
+msgid "LinkedIn'e ekle"
+msgstr "LinkedIn に追加"
+
+msgid "Linki kopyala"
+msgstr "リンクをコピー"
+
+msgid "Bu sertifika düzenleyen kurum tarafından iptal edilmiştir ve geçerli değildir."
+msgstr "この証明書は発行組織によって取り消されており、有効ではありません。"
+
+msgid "Bu sayfa sertifikanın %s kayıtlarında bulunduğunu doğrular."
+msgstr "このページでは、証明書が%sに記録されていることを確認します。"
+
+msgid "Sorgulama kapalı."
+msgstr "ルックアップは無効になっています。"
+
+msgid "Çok fazla deneme. Lütfen daha sonra tekrar deneyin."
+msgstr "試行回数が多すぎます。後でもう一度試してください。"
+
+msgid "Geçerli bir telefon numarası ya da e-posta girin."
+msgstr "有効な電話番号または電子メール アドレスを入力してください。"
+
+msgid "Merhaba %1$s,\n\n%2$s sertifikalarınız:\n%3$s"
+msgstr "%1$sさん、こんにちは。%2$s証明書:%3$s"
+
+msgid "Sertifikalarınız"
+msgstr "あなたの証明書"
+
+msgid "Bu bilgiyle kayıtlı bir sertifika varsa bağlantısı birkaç dakika içinde size gönderilecek."
+msgstr "証明書がこれらの詳細で登録されている場合、そのリンクが数分以内に送信されます。"
+
+msgid "Tamam"
+msgstr "OK"
+
+msgid "Uyarı"
+msgstr "警告"
+
+msgid "Hata"
+msgstr "エラー"
+
+msgid "Bilgi"
+msgstr "情報"
+
+msgid "WhatsApp/SMS bağlantılarını test et"
+msgstr "WhatsApp/SMS 接続をテストする"
+
+msgid "Sistem kontrolü"
+msgstr "システムチェック"
+
+msgid "Kurulumun, cron'un ve gönderimin yerli yerinde olup olmadığı. Sayfa her açıldığında yeniden kontrol edilir. WhatsApp/SMS bağlantıları ve testleri Flux Mail'dedir."
+msgstr "セットアップ、cron、送信が適切に行われているかどうか。このページを開くたびに再度確認します。 WhatsApp/SMS 接続とテストは Flux Mail にあります。"
+
+msgid "Yetki yok"
+msgstr "許可されていません"
+
+msgid "Geçerli"
+msgstr "有効"
+
+msgid "İptal edildi"
+msgstr "取り消されました"
+
+msgid "Tarih"
+msgstr "日付"
+
+msgid "Telefon"
+msgstr "電話"
+
+msgid "E-posta"
+msgstr "電子メール"
+
+msgid "Etkinlik"
+msgstr "イベント"
+
+msgid "Şablon"
+msgstr "テンプレート"
+
+msgid "Referans"
+msgstr "参照元"
+
+msgid "Oluşturan"
+msgstr "作成者"
+
+msgid "Durum"
+msgstr "ステータス"
+
+msgid "Görüntülenme"
+msgstr "ビュー"
+
+msgid "Gönderilen mesaj"
+msgstr "送信されたメッセージ"
+
+msgid "Sertifika linki"
+msgstr "証明書リンク"
+
+msgctxt "excel file name"
+msgid "sertifikalar"
+msgstr "証明書"
+
+msgid "Sertifikalar"
+msgstr "証明書"
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
+msgstr "サーバーには ZipArchive (PHP zip 拡張子) がありません。 Excelファイルを作成できませんでした。"
+
+msgid "Excel dosyası oluşturulamadı."
+msgstr "Excelファイルを作成できませんでした。"
+
+msgid "Bağış sayfasında"
+msgstr "寄付ページでは"
+
+msgid "Bağış sayfası"
+msgstr "寄付ページ"
+
+msgid "Bağışçı bu tasarımı bağış sayfasında seçebilir"
+msgstr "寄付者は寄付ページでこのデザインを選択できます"
+
+msgid "Başlık (grup)"
+msgstr "見出し(グループ)"
+
+msgid "Sıra"
+msgstr "注文"
+
+msgid "Bağışçı tasarımı seçer, şablondaki metin, tarih ve seçim alanlarını (ör. alıcı adı, mesaj) doldurur. Fiyat bağış türünden gelir."
+msgstr "寄付者はデザインを選択し、テンプレートのテキスト、日付、選択フィールド (受取人の名前、メッセージなど) を記入します。価格は寄付型によるものです。"
+
+msgid "Sertifika seçmediniz."
+msgstr "証明書が選択されていません。"
+
+msgid "%d mesaj kuyruğa alındı."
+msgstr "%dメッセージがキューに入れられました。"
+
+msgid "%d sertifika güncellendi."
+msgstr "%d証明書が更新されました。"
+
+msgid "Excel indir"
+msgstr "Excelのダウンロード"
+
+msgid "Yeni sertifika"
+msgstr "新しい証明書"
+
+msgid "Ad, telefon, e-posta, sertifika no…"
+msgstr "名前、電話番号、メールアドレス、証明書番号..."
+
+msgid "Tüm durumlar"
+msgstr "すべてのステータス"
+
+msgid "İptal"
+msgstr "キャンセルされました"
+
+msgid "Tüm etkinlikler"
+msgstr "すべてのイベント"
+
+msgid "Etkinliksiz (%d)"
+msgstr "イベントなし (%d)"
+
+msgid "arşiv"
+msgstr "アーカイブされた"
+
+msgid "Tüm şablonlar"
+msgstr "すべてのテンプレート"
+
+msgid "Tüm referanslar"
+msgstr "すべての参照者"
+
+msgid "Referanssız (%d)"
+msgstr "リファラーがありません (%d)"
+
+msgid "Oluşturan: herkes"
+msgstr "作成者: 誰でも"
+
+msgid "Filtrele"
+msgstr "フィルター"
+
+msgid "Seçilenlere…"
+msgstr "一括アクション..."
+
+msgid "WhatsApp ile gönder"
+msgstr "WhatsApp経由で送信する"
+
+msgid "SMS ile gönder"
+msgstr "SMSで送信"
+
+msgid "E-posta ile gönder"
+msgstr "電子メールで送信する"
+
+msgid "İptal et"
+msgstr "取り消し"
+
+msgid "Geçerli yap"
+msgstr "有効にする"
+
+msgid "Etkinliğe ata…"
+msgstr "イベントに割り当て..."
+
+msgid "Referans ata…"
+msgstr "リファラーを割り当てます..."
+
+msgid "Kalıcı sil"
+msgstr "完全に削除"
+
+msgid "— Etkinliksiz —"
+msgstr "— イベントなし —"
+
+msgid "— Referans yok —"
+msgstr "— リファラーなし —"
+
+msgid "Seçilenlere uygulansın mı?"
+msgstr "選択した項目に適用しますか?"
+
+msgid "Uygula"
+msgstr "申し込む"
+
+msgid "Sertifika"
+msgstr "証明書"
+
+msgid "Kişi"
+msgstr "人"
+
+msgid "Etkinlik / Şablon"
+msgstr "イベント/テンプレート"
+
+msgid "Gönderimler"
+msgstr "配達"
+
+msgid "Referans / Oluşturan"
+msgstr "参照者 / 作成者"
+
+msgid "Henüz sertifika yok."
+msgstr "まだ証明書がありません。"
+
+msgid "İlk sertifikayı oluşturun"
+msgstr "最初の証明書を作成する"
+
+msgid "Gerçek oluşturma: %s"
+msgstr "実際に作成したもの:%s"
+
+msgid "geçmiş tarihli"
+msgstr "過去の"
+
+msgid "%d görüntülenme"
+msgstr "%dビュー"
+
+msgid "Kayıtlı kişi: %s"
+msgstr "登録者:%s"
+
+msgid "oluşturan: %s"
+msgstr "作成者:%s"
+
+msgid "İşlemler"
+msgstr "アクション"
+
+msgid "Sayfayı aç"
+msgstr "ページを開く"
+
+msgid "Başka birine gönder…"
+msgstr "他の人に送る..."
+
+msgid "Referansı güncelle…"
+msgstr "リファラーを更新..."
+
+msgid "Düzenle"
+msgstr "編集"
+
+msgid "Sertifika iptal edilsin mi? Link açılınca \"iptal edildi\" yazar."
+msgstr "この証明書を取り消しますか?リンクには「取り消されました」と表示されます。"
+
+msgid "Gönderim geçmişi"
+msgstr "納品履歴"
+
+msgid "Flux Mail'de bağlantı yok"
+msgstr "Flux Mail に接続がありません"
+
+msgid "Flux Mail etkin değil"
+msgstr "Flux メールはアクティブではありません"
+
+msgid "ekle"
+msgstr "追加する"
+
+msgid "Eklentiler"
+msgstr "プラグイン"
+
+msgid "%d kayıt"
+msgstr "%dレコード"
+
+msgid "Pasif"
+msgstr "非アクティブ"
+
+msgid "Babalar Günü Sertifikası"
+msgstr "父の日証明書"
+
+msgid "İçimden Geldi Sertifikası"
+msgstr "ただの理由で証明書"
+
+msgid "Doğum Günü Hediyesi"
+msgstr "誕生日プレゼント"
+
+msgid "Geçmiş Olsun"
+msgstr "早く良くなってね"
+
+msgid "İlk İş Günü"
+msgstr "出社初日"
+
+msgid "Taziye Sertifikası"
+msgstr "お悔やみ証明書"
+
+msgid "Anneler Günü Sertifikası"
+msgstr "母の日証明書"
+
+msgid "Düğün Fidan Bağışı"
+msgstr "ウェディング苗木の寄付"
+
+msgid "Öğretmenler Günü Sertifikası"
+msgstr "教師の日の証明書"
+
+msgid "Teşekkür Ederim Sertifikası"
+msgstr "感謝状"
+
+msgid "Hoş Geldin Bebek Sertifikası"
+msgstr "ウェルカムベイビー証明書"
+
+msgid "Düğün Tebrik Sertifikası"
+msgstr "結婚祝い証明書"
+
+msgid "Evlilik Yıldönümü Sertifikası"
+msgstr "結婚記念日証明書"
+
+msgid "Fidan Bağış Sertifikası (tek isimli)"
+msgstr "苗木寄付証明書(1名分)"
+
+msgid "Fidan Bağışı (çift isimli, fidan sayılı)"
+msgstr "苗木寄付(2名様、苗木の数)"
+
+msgid "Fidan Bağış Sertifikası (çift isimli)"
+msgstr "苗木寄付証明書(2名分)"
+
+msgid "Alıcı adı"
+msgstr "受信者名"
+
+msgid "Bağışlayan (sizin adınız)"
+msgstr "寄付者(あなたの名前)"
+
+msgid "Anılan kişi"
+msgstr "記憶に残る人"
+
+msgid "Fidan sayısı"
+msgstr "苗木の数"
+
+msgid "%d e-kart tasarımı pasif şablon olarak eklendi. Aktif yaptığınız tasarımlar bağış sayfasında seçilebilir."
+msgstr "%de-card デザインが非アクティブなテンプレートとして追加されました。アクティブ化したデザインは、寄付ページで選択できます。"
+
+msgid "Tüm e-kart tasarımları zaten ekli."
+msgstr "すべての電子カードのデザインはすでに追加されています。"
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok."
+msgstr "サーバーには ZipArchive (PHP zip 拡張子) がありません。"
+
+msgid "Hazır e-kartlar"
+msgstr "既製の電子カード"
+
+msgid "(%1$d/%2$d eklendi)"
+msgstr "(%1$d/%2$dを追加)"
+
+msgid "Eksik e-kart tasarımları pasif şablon olarak eklensin mi?"
+msgstr "不足している電子カードのデザインを非アクティブなテンプレートとして追加しますか?"
+
+msgid "İçe aktar"
+msgstr "インポート"
+
+msgid "Görselleri zip indir"
+msgstr "画像をzipとしてダウンロードする"
+
+msgid "Flux Mail (kurumsal şablon)"
+msgstr "Flux Mail (組織テンプレート)"
+
+msgid "%s önce"
+msgstr "%s前"
+
+msgid "Sertifika · Kurulum"
+msgstr "証明書・セットアップ"
+
+msgid "Sertifika · Gönderim ve cron"
+msgstr "証明書 · 送信と cron"
+
+msgid "Sertifika · Site"
+msgstr "証明書・サイト"
+
+msgid "Veritabanı tabloları"
+msgstr "データベーステーブル"
+
+msgid "Eksik tablo: %s. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "テーブルがありません:%s。プラグインを非アクティブ化し、再度アクティブ化します。"
+
+msgid "Veritabanı güncellemesi bekliyor; bir yönetici sayfası açıldığında tamamlanır."
+msgstr "データベースの更新は保留中です。管理者ページが開かれると完了します。"
+
+msgid "Tüm tablolar var. Eklenti %1$s, veritabanı sürümü %2$s."
+msgstr "すべてのテーブルが存在します。プラグイン%1$s、データベース バージョン%2$s。"
+
+msgid "Dosya klasörü"
+msgstr "ファイルフォルダー"
+
+msgid "Sertifika PDF ve görselleri için klasör yazılabilir."
+msgstr "証明書の PDF および画像のフォルダーは書き込み可能です。"
+
+msgid "%s yazılamıyor; sertifika dosyaları kaydedilemez. Klasör izinlerini (755) kontrol edin."
+msgstr "%sは書き込み可能ではありません。証明書ファイルは保存できません。フォルダーのアクセス許可 (755) を確認してください。"
+
+msgid "Sertifika sayfası adresi"
+msgstr "証明書ページのアドレス"
+
+msgid "Kalıcı bağlantılar \"Düz\" ayarında; sertifika linkleri ?flxs_kod= biçiminde çalışır. \"Yazı adı\" önerilir."
+msgstr "パーマリンクは「プレーン」に設定されています。証明書リンクは ?flxs_kod= として機能します。 「投稿名」がおすすめです。"
+
+msgid "Kalıcı bağlantılar"
+msgstr "パーマリンク"
+
+msgid "Sertifika adres kuralı kayıtlı değil; linkler 404 verebilir. Kalıcı bağlantılar sayfasında \"Değişiklikleri kaydet\"e basın."
+msgstr "証明書 URL ルールが登録されていません。リンクは 404 を返す場合があります。パーマリンク ページで [変更を保存] をクリックします。"
+
+msgid "Sertifikalar %s{kod} adresinde açılır."
+msgstr "証明書は%s{code}で開きます。"
+
+msgid "Sertifika şablonları"
+msgstr "証明書テンプレート"
+
+msgid "%d aktif şablon var."
+msgstr "%dアクティブなテンプレート。"
+
+msgid "Aktif şablon yok; sertifika oluşturulamaz."
+msgstr "アクティブなテンプレートはありません。証明書を作成できません。"
+
+msgid "Şablonlar"
+msgstr "テンプレート"
+
+msgid "Eklenti dosyaları"
+msgstr "プラグインファイル"
+
+msgid "Eksik dosya: %s. Eklenti zip'ini yeniden yükleyin."
+msgstr "ファイルがありません:%s。プラグイン zip を再度アップロードします。"
+
+msgid "PDF çizici, QR ve yazı tipleri yerinde."
+msgstr "PDF レンダラー、QR、フォントが用意されています。"
+
+msgid "Personel rolü"
+msgstr "スタッフの役割"
+
+msgid "\"Sertifika Personeli\" rolü tanımlı."
+msgstr "「証明書スタッフ」ロールが存在します。"
+
+msgid "\"Sertifika Personeli\" rolü yok. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "「証明書スタッフ」ロールがありません。プラグインを非アクティブ化し、再度アクティブ化します。"
+
+msgid "Gönderim kuyruğu (cron)"
+msgstr "送信キュー(cron)"
+
+msgid "Dakikalık kuyruk görevi zamanlanmamış. Herhangi bir yönetici sayfasını yenileyin; düzelmezse eklentiyi yeniden etkinleştirin."
+msgstr "分単位のキュー タスクはスケジュールされていません。管理ページをリロードします。問題が解決しない場合は、プラグインを再アクティブ化してください。"
+
+msgid "Kuyruk"
+msgstr "キュー"
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr "%1$dメッセージが 10 分以上待機しています。キューが実行されていない可能性があります。ランナー:%2$s、最終ラン:%3$s。"
+
+msgid "hiç"
+msgstr "決して"
+
+msgid "WP-Cron kapalı (DISABLE_WP_CRON); hosting panelinde wp-cron.php için dakikalık cron tanımlı olmalı."
+msgstr "WP-Cron は無効になっています (DISABLE_WP_CRON)。 wp-cron.php の分単位の cron をホスティング パネルで設定する必要があります。"
+
+msgid "İşleyici: %1$s. Son çalışma %2$s; cron seyrek tetikleniyor. Bekleyen mesaj yok. Düzenli trafik yoksa hosting panelinden wp-cron.php için dakikalık cron önerilir."
+msgstr "ランナー:%1$s。最終実行%2$s; cron がまれに起動します。待機中のメッセージはありません。通常のトラフィックがない場合は、ホスティング パネルの wp-cron.php の分単位の cron を使用することをお勧めします。"
+
+msgid "İşleyici: %1$s. Son çalışma: %2$s. Bekleyen eski mesaj yok."
+msgstr "ランナー:%1$s。最終実行:%2$s。待機中の古いメッセージはありません。"
+
+msgid "henüz kaydedilmedi"
+msgstr "まだ記録されていません"
+
+msgid "Son 24 saatte gönderim"
+msgstr "過去 24 時間以内に送信中"
+
+msgid "%d mesaj gönderilemedi."
+msgstr "%dメッセージが失敗しました。"
+
+msgid "Başarısızları gör"
+msgstr "表示に失敗しました"
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgstr "%dメッセージが送信されましたが、何も失敗しませんでした。"
+
+msgid "Günlük temizlik görevi"
+msgstr "毎日の掃除タスク"
+
+msgid "Günlük görev (eski kayıtların temizliği) zamanlanmamış; bir yönetici sayfasını yenileyin."
+msgstr "毎日のタスク (古いログのクリーンアップ) はスケジュールされていません。管理ページをリロードします。"
+
+msgid "Flux Mail etkin değil. Sertifikalar WhatsApp ve SMS ile gönderilemez; e-posta WordPress'in kendi gönderimiyle (wp_mail) gider. Flux Mail eklentisini kurup etkinleştirin."
+msgstr "Flux メールはアクティブではありません。証明書は WhatsApp や SMS では送信できません。電子メールは WordPress (wp_mail) を経由します。 Flux Mail をインストールしてアクティブ化します。"
+
+msgid "%s gönderimi"
+msgstr "%s送信"
+
+msgid "Flux Mail bağlantısıyla gönderiliyor: %s."
+msgstr "Flux Mail 接続を通じて送信されます:%s。"
+
+msgid "Son başarılı gönderim %s."
+msgstr "最後に成功した送信%s。"
+
+msgid "Bağlantılar"
+msgstr "接続"
+
+msgid "%1$s bağlantısı kurulmamış; %1$s ile sertifika gönderilmez."
+msgstr "%1$s接続が設定されていません。証明書は%1$sによって送信されません。"
+
+msgid "Flux Mail'de etkin %s bağlantısı yok; bu kanaldan sertifika gönderilemez."
+msgstr "Flux Mail にはアクティブな%s接続がありません。そのチャネルでは証明書を送信できません。"
+
+msgid "Sertifika e-postaları Flux Mail üzerinden kurumsal şablonla gider (İletişim › E-postalar)."
+msgstr "証明書電子メールは、組織テンプレートを使用して Flux Mail を経由します (通信 › 電子メール)。"
+
+msgid "E-postalar"
+msgstr "メール"
+
+msgid "Tema uyumu"
+msgstr "テーマの互換性"
+
+msgid "FluxWP teması (%s) aktif; etkinlik bölümü ve sertifika sayfası tema ile uyumlu."
+msgstr "FluxWP テーマ (%s) はアクティブです。イベントセクションと証明書ページはテーマと一致しています。"
+
+msgid "Aktif tema: %s. Etkinlik bölümü yalnızca FluxWP temasında kendiliğinden görünür; diğer temalarda kısa kodla eklenir."
+msgstr "アクティブなテーマ:%s。イベント セクションは、Örnek Vakfı テーマでのみ自動的に表示されます。他のテーマではショートコードを使用して追加します。"
+
+msgid "Devam eden etkinlikler"
+msgstr "開催中のイベント"
+
+msgid "Açık etkinlik yok; sitede etkinlik bölümü gizlenir."
+msgstr "オープンなイベントはありません。イベントセクションはサイト上で非表示になります。"
+
+msgid "Etkinlikler"
+msgstr "イベント"
+
+msgid "Sitede sayfası yayında olmayan açık etkinlik: %s. Etkinlik düzenleme ekranındaki \"Sitede yayınla\" ile düzeltin."
+msgstr "公開されたページのないイベントを開く:%s。イベント編集画面の「サイトに公開」で修正してください。"
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgstr "%dオープンイベント、そのページが公開されます。"
+
+msgid "Sertifika sorgulama"
+msgstr "証明書の検索"
+
+msgid "Sorgulama formu %s sayfasında."
+msgstr "ルックアップフォームは%sにあります。"
+
+msgid "Sorgulama açık ama [flx_sertifika_sorgula] kısa kodu yayında bir sayfada yok."
+msgstr "ルックアップはオンになっていますが、[flx_sertifika_sorgula] ショートコードを含む公開ページはありません。"
+
+msgid "Flux Forms entegrasyonu"
+msgstr "Flux Forms の統合"
+
+msgid "Flux Forms yüklü; form otomasyonları sertifika oluşturup gönderebilir."
+msgstr "Flux Forms がインストールされています。フォームオートメーションは証明書を作成して送信できます。"
+
+msgid "Sunucuda PDF üretimi"
+msgstr "サーバー上での PDF 生成"
+
+msgid "PHP GD (FreeType) eklentisi yok: PDF ve görseller yalnız tarayıcıda, sertifika sayfası ilk açıldığında oluşur."
+msgstr "PHP GD (FreeType) 拡張機能がありません: PDF と画像は、最初に証明書ページを開いたときにブラウザーでのみ作成されます。"
+
+msgid "%d sertifikanın PDF'i ya da görseli eksik."
+msgstr "%d証明書に PDF または画像がありません。"
+
+msgid "Eksikleri oluştur"
+msgstr "不足しているファイルを作成する"
+
+msgid "Açık. Yeni sertifikaların PDF'i ve görselleri sunucuda arka planda oluşur."
+msgstr "オン。新しい証明書の PDF と画像はサーバー上のバックグラウンドで生成されます。"
+
+msgid "Eksik sertifika dosyalarını oluştur"
+msgstr "不足している証明書ファイルを作成する"
+
+msgid "PDF'i ya da görseli eksik en çok 25 sertifikanın dosyalarını sunucuda üretir."
+msgstr "PDF または画像が欠落している最大 25 個の証明書のファイルをサーバー上に生成します。"
+
+msgid "%1$d sertifikanın dosyaları oluşturuldu, %2$d hata."
+msgstr "%1$d証明書用に作成されたファイル、%2$dエラー。"
+
+msgid "%d sertifika kaldı, tekrar basın."
+msgstr "%d証明書が残っています。もう一度押してください。"
+
+msgid "Devam Eden Etkinlikler"
+msgstr "開催中のイベント"
+
+msgid "Fidanlarınız bu etkinliklerde toprakla buluşuyor. Siz de bu süreçte fidan bağışıyla bir katkıda bulunabilirsiniz."
+msgstr "あなたの苗木はこれらのイベントで植えられます。あなたも苗木を寄付することで貢献できます。"
+
+msgid "Etkinlik konumu"
+msgstr "イベント場所"
+
+msgctxt "event date format"
+msgid "j F Y, l"
+msgstr "l、F、j、Y"
+
+msgid "fidan dikildi"
+msgstr "植えられた苗木"
+
+msgid "fidan toplandı"
+msgstr "苗木を集めました"
+
+msgctxt "short date format"
+msgid "j F"
+msgstr "Fj"
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, %s civarında burada paylaşacağız."
+msgstr "植栽場所はイベントの10日前に当局によって発表されます。%sあたりでここで共有します。"
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, burada paylaşacağız."
+msgstr "植栽場所はイベントの10日前に当局によって発表されます。ここで共有させていただきます。"
+
+msgid "Konum yakında"
+msgstr "場所は近日公開予定"
+
+msgid "Etkinlik alanı"
+msgstr "イベント会場"
+
+msgid "Yol tarifi al"
+msgstr "道順を調べる"
+
+msgid "Haritayı göster"
+msgstr "地図を表示"
+
+msgid "Google Haritalar yüklenir"
+msgstr "Googleマップをロードします"
+
+msgid "Hedef %s fidan"
+msgstr "目標:%sの苗木"
+
+msgid "%%%s"
+msgstr "%s%%"
+
+msgid "Tamamlanan etkinlik"
+msgstr "完了したイベント"
+
+msgid "Fidan sayacı"
+msgstr "苗木カウンター"
+
+msgid "fidan toprakla buluştu"
+msgstr "植えられた苗木"
+
+msgid "%s kişi katkıda bulundu"
+msgstr "%sのユーザーが投稿しました"
+
+msgctxt "card date format"
+msgid "j F Y"
+msgstr "Fj、Y"
+
+msgid "Saat %s"
+msgstr "時間:%s"
+
+msgid "Bu etkinlik tamamlandı. Katkı veren herkese teşekkür ederiz."
+msgstr "このイベントは完了しました。ご協力いただいた皆様に感謝いたします。"
+
+msgid "Bu etkinlik için fidan bağışla"
+msgstr "このイベントに苗木を寄付してください"
+
+msgid "Bağışınız sayaca anında eklenir."
+msgstr "あなたの寄付は即座にカウンターに追加されます。"
+
+msgid "Fidan dikim etkinlikleri"
+msgstr "植樹イベント"
+
+msgid "Konum yakında açıklanacak"
+msgstr "場所は発表予定"
+
+msgid "Detaylar"
+msgstr "詳細"
+
+msgid "Fidan bağışla"
+msgstr "苗木を寄付する"
+
+msgid "Sistem"
+msgstr "システム"
+
+msgid "Bekliyor"
+msgstr "キューに入れられました"
+
+msgid "Gönderiliyor"
+msgstr "送信中"
+
+msgid "Gönderildi"
+msgstr "送信済み"
+
+msgid "Başarısız"
+msgstr "失敗しました"
+
+msgid "Sunucuda GD (FreeType) eklentisi yok."
+msgstr "サーバーには GD (FreeType) 拡張子がありません。"
+
+msgid "Bu sertifikanın dosyaları şu an hazırlanıyor."
+msgstr "この証明書のファイルは現在準備中です。"
+
+msgid "Şablon bulunamadı."
+msgstr "テンプレートが見つかりません。"
+
+msgid "Arka plan PDF'i sunucuda okunamadı."
+msgstr "サーバー上で背景 PDF を読み取ることができませんでした。"
+
+msgid "Link kopyalandı"
+msgstr "リンクがコピーされました"
+
+msgid "Linki kopyalayın:"
+msgstr "リンクをコピーします:"
+
+msgid "Gönderiliyor…"
+msgstr "送信中..."
+
+msgid "Tamam."
+msgstr "完了しました。"
+
+msgid "Bir hata oluştu."
+msgstr "何か問題が発生しました。"
+
+msgid "Bağlantı hatası. Lütfen tekrar deneyin."
+msgstr "接続エラー。もう一度試してください。"
+
+msgid "PDF kütüphanesi yüklenemedi (%s). Sayfayı yenileyip tekrar deneyin."
+msgstr "PDF ライブラリをロードできませんでした (%s)。ページをリロードして、もう一度お試しください。"
+
+msgid "Sertifikanızı bulun"
+msgstr "証明書を見つける"
+
+msgid "Kayıt olurken verdiğiniz telefon numarasını ya da e-posta adresini yazın. Sertifika bağlantınızı yalnızca o adrese göndeririz."
+msgstr "登録した電話番号またはメールアドレスを入力します。そのアドレスにのみ証明書リンクを送信します。"
+
+msgid "0532 123 45 67 ya da ornek@eposta.com"
+msgstr "0532 123 45 67 または name@example.com"
+
+msgid "Gönder"
+msgstr "送信"
+
+msgid "Ad, e-posta ya da telefon"
+msgstr "名前、電子メールまたは電話番号"
+
+msgid "Ad, numara ya da kod"
+msgstr "名前、番号、またはコード"
+
+msgid "Alıcı ya da konu"
+msgstr "受信者または件名"
+
+msgid "Fidan"
+msgstr "苗木"
+
+msgid "Gönderim kuyruğa alındı"
+msgstr "送信待ち状態です"
+
+msgid "Gönderim kuyruğu"
+msgstr "送信キュー"
+
+msgid "Gönderimler burada görünür."
+msgstr "送信はここに表示されます。"
+
+msgid "Kanal"
+msgstr "チャンネル"
+
+msgid "Kişi yok"
+msgstr "人がいない"
+
+msgid "Kişiler"
+msgstr "人々"
+
+msgid "Kod"
+msgstr "コード"
+
+msgid "Kuyruk boş"
+msgstr "キューが空です"
+
+msgid "Numara"
+msgstr "番号"
+
+msgid "Sertifika iptal edilsin mi?"
+msgstr "この証明書をキャンセルしますか?"
+
+msgid "Sertifika kesilen kişiler burada görünür."
+msgstr "認定証を受け取った人がここに表示されます。"
+
+msgid "Sertifika yok"
+msgstr "証明書がありません"
+
+msgid "Sertifikayı gönder"
+msgstr "証明書を送信する"
+
+msgid "Yeni sertifikalar burada görünür."
+msgstr "新しい証明書がここに表示されます。"
+
+msgid "Yeniden aç"
+msgstr "復元"
+
+msgid "Yeniden açıldı"
+msgstr "復元されました"
+
+msgid "Yeniden dene"
+msgstr "再試行"
+
+msgid "Yeniden denenecek"
+msgstr "再試行されます"
+
+msgid "Özet"
+msgstr "概要"
+
+msgid "İptal edilen sertifika herkese açık sayfada görünmez."
+msgstr "キャンセルされた証明書は公開ページに非表示になります。"
+
+msgid "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr "%dオープンイベント、そのページが公開されました。"
+
+msgid "%d görüntülenme"
+msgid_plural "%d görüntülenme"
+msgstr[0] "%dビュー"
+msgstr[1] "%dビュー"
+
+msgid "%d kayıt"
+msgid_plural "%d kayıt"
+msgstr[0] "%dレコード"
+msgstr[1] "%dレコード"
+
+msgid "%d aktif şablon var."
+msgid_plural "%d aktif şablon var."
+msgstr[0] "%dのアクティブなテンプレートがあります。"
+msgstr[1] "%dのアクティブなテンプレートがあります。"
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgid_plural "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr[0] "%1$dメッセージが 10 分以上待機しています。キューが停止している可能性があります。ハンドラー:%2$s、最後の実行:%3$s。"
+msgstr[1] "%1$dメッセージが 10 分以上待機しています。キューが停止している可能性があります。ハンドラー:%2$s、最後の実行:%3$s。"
+
+msgid "%d mesaj gönderilemedi."
+msgid_plural "%d mesaj gönderilemedi."
+msgstr[0] "%dメッセージを送信できませんでした。"
+msgstr[1] "%dメッセージを送信できませんでした。"
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgid_plural "%d mesaj gönderildi, başarısız yok."
+msgstr[0] "%dメッセージは失敗せずに送信されました。"
+msgstr[1] "%dメッセージは失敗せずに送信されました。"
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgid_plural "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr[0] "%dオープンイベントページを公開しました。"
+msgstr[1] "%dオープンイベントページを公開しました。"
+
+msgid "fidan dikildi"
+msgid_plural "fidan dikildi"
+msgstr[0] "植えられた苗木"
+msgstr[1] "植えられた苗木"
+
+msgid "fidan toplandı"
+msgid_plural "fidan toplandı"
+msgstr[0] "苗木を集めました"
+msgstr[1] "苗木を集めました"
+
+msgid "%s kişi katkıda bulundu"
+msgid_plural "%s kişi katkıda bulundu"
+msgstr[0] "%sのユーザーが投稿しました"
+msgstr[1] "%sのユーザーが投稿しました"
+
+msgid "Sertifika şablonları, canlı PDF önizlemeli sertifika oluşturma, /sertifika/{kod} doğrulama sayfası, e-posta / SMS (Netgsm) / WhatsApp (Evolution API) gönderimi, asenkron kuyruk, kişi kaydı ve detaylı loglar."
+msgstr "証明書テンプレート、ライブ PDF プレビューによる証明書の作成、/certificate/{kod}検証ページ、電子メール / SMS (Netgsm) / WhatsApp (Evolution API) 送信、非同期キュー、連絡先登録および詳細ログ。"
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr "%dビュー"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgstr "%d登録"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr "%dメッセージを送信できませんでした。"
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr "%dメッセージが送信されました。失敗はありませんでした。"
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgstr "苗木が植えられました"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgstr "苗木が集められました"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr "%sの寄稿者"
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgid_plural "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr[0] "%dビュー"
+msgstr[1] "%dビュー"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgid_plural "%dkayıt\\x00%dkayıt"
+msgstr[0] "%d登録"
+msgstr[1] "%d登録"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgid_plural "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr[0] "%dメッセージを送信できませんでした。"
+msgstr[1] "%dメッセージを送信できませんでした。"
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgid_plural "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr[0] "%dメッセージが送信されました。失敗はありませんでした。"
+msgstr[1] "%dメッセージが送信されました。失敗はありませんでした。"
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgid_plural "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr[0] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+msgstr[1] "%dにはオープン イベントがあり、そのページはサイト上で公開されています。"
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgid_plural "fidan dikildi\\x00fidan dikildi"
+msgstr[0] "苗木が植えられました"
+msgstr[1] "苗木が植えられました"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgid_plural "fidan toplandı\\x00fidan toplandı"
+msgstr[0] "苗木が集められました"
+msgstr[1] "苗木が集められました"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgid_plural "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr[0] "%sの寄稿者"
+msgstr[1] "%sの寄稿者"

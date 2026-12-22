@@ -1,258 +1,26 @@
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ar\nPlural-Forms: nplurals=6; plural=(n==0?0:n==1?1:n==2?2:n%100>=3&&n%100<=10?3:n%100>=11&&n%100<=99?4:5);\n"
-
-msgid "Sapling goal progress"
-msgstr "تقدم هدف الشتلة"
-
-msgid "No record"
-msgstr "لا يوجد سجل"
-
-msgid "Certificate not found"
-msgstr "لم يتم العثور على الشهادة"
-
-msgid "The link may have been copied incompletely. Check the code or request your certificate below."
-msgstr "ربما تم نسخ الرابط بشكل غير كامل. تحقق من الرمز أو اطلب شهادتك أدناه."
-
-msgid "Revoked certificate"
-msgstr "الشهادة الملغاة"
-
-msgid "Verified certificate"
-msgstr "شهادة تم التحقق منها"
-
-msgid "REVOKED"
-msgstr "تم الإلغاء"
-
-msgid "Full name"
-msgstr "الاسم الكامل"
-
-msgid "Certificate no."
-msgstr "رقم الشهادة"
-
-msgid "Issue date"
-msgstr "تاريخ الإصدار"
-
-msgid "Issued by"
-msgstr "صادرة عن"
-
-msgid "Verification code"
-msgstr "رمز التحقق"
-
-msgid "Download PDF"
-msgstr "تحميل قوات الدفاع الشعبي"
-
-msgid "Share"
-msgstr "شارك"
-
-msgid "Add to LinkedIn"
-msgstr "أضف إلى لينكدإن"
-
-msgid "Copy link"
-msgstr "انسخ الرابط"
-
-msgid "This certificate has been revoked by the issuing organization and is no longer valid."
-msgstr "لقد تم إبطال هذه الشهادة من قبل المنظمة المصدرة لها ولم تعد صالحة."
-
-msgid "This page confirms that the certificate is on record at %s."
-msgstr "تؤكد هذه الصفحة أن الشهادة مسجلة في %s."
-
-msgid "Lookup is disabled."
-msgstr "تم تعطيل البحث."
-
-msgid "Too many attempts. Please try again later."
-msgstr "محاولات كثيرة جدًا. يرجى المحاولة مرة أخرى في وقت لاحق."
-
-msgid "Enter a valid phone number or email address."
-msgstr "أدخل رقم هاتف أو عنوان بريد إلكتروني صالحًا."
-
-msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
-msgstr "مرحبًا %1$s،\n\nشهادات %2$s الخاصة بك: %3$s"
-
-msgid "Your certificates"
-msgstr "شهاداتك"
-
-msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
-msgstr "إذا تم تسجيل شهادة بهذه التفاصيل، فسيتم إرسال رابطها إليك خلال دقائق قليلة."
-
-msgid "OK"
-msgstr "موافق"
-
-msgid "Warning"
-msgstr "تحذير"
-
-msgid "Error"
-msgstr "خطأ"
-
-msgid "Info"
-msgstr "معلومات"
-
-msgid "Test WhatsApp/SMS connections"
-msgstr "اختبار اتصالات WhatsApp/SMS"
-
-msgid "System check"
-msgstr "فحص النظام"
-
-msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
-msgstr "ما إذا كان الإعداد والكرون والإرسال موجودين أم لا. يتم التحقق مرة أخرى في كل مرة تفتح فيها هذه الصفحة. اتصالات واختبارات WhatsApp/SMS مباشرة في Flux Mail."
-
-msgid "Not allowed"
-msgstr "غير مسموح"
-
-msgid "Valid"
-msgstr "صالح"
-
-msgid "Revoked"
-msgstr "تم إبطاله"
-
-msgid "Date"
-msgstr "التاريخ"
-
-msgid "Phone"
-msgstr "الهاتف"
-
-msgid "Email"
-msgstr "البريد الإلكتروني"
-
-msgid "Event"
-msgstr "حدث"
-
-msgid "Template"
-msgstr "القالب"
-
-msgid "Referrer"
-msgstr "المُحيل"
-
-msgid "Created by"
-msgstr "تم إنشاؤها بواسطة"
-
-msgid "Status"
-msgstr "الحالة"
-
-msgid "Views"
-msgstr "وجهات النظر"
-
-msgid "Messages sent"
-msgstr "الرسائل المرسلة"
-
-msgid "Certificate link"
-msgstr "رابط الشهادة"
-
-msgctxt "context_e363ab036dc9"
-msgid "certificates"
-msgstr "شهادات"
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ar\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Certificates"
 msgstr "الشهادات"
 
-msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
-msgstr "لا يحتوي الخادم على ZipArchive (امتداد PHP المضغوط)؛ لا يمكن إنشاء ملف Excel."
+msgid "Creates and sees certificates"
+msgstr "إنشاء ورؤية الشهادات"
 
-msgid "The Excel file could not be created."
-msgstr "لا يمكن إنشاء ملف Excel."
+msgid "Manages certificates"
+msgstr "شهادات المنشأ"
 
-msgid "On donation page"
-msgstr "على صفحة التبرع"
+msgid "Sends certificates in bulk"
+msgstr "إرسال شهادات بالجملة"
 
-msgid "Donation page"
-msgstr "صفحة التبرع"
+msgid "Sees the certificate dashboard"
+msgstr "يرى لوحة القيادة الشهادة"
 
-msgid "Donors can choose this design on the donation page"
-msgstr "يمكن للمانحين اختيار هذا التصميم على صفحة التبرع"
+msgid "Sees only certificates they created or referred"
+msgstr "يرى فقط الشهادات التي قاموا بإنشائها أو إحالتها"
 
-msgid "Heading (group)"
-msgstr "العنوان (المجموعة)"
-
-msgid "Order"
-msgstr "النظام"
-
-msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
-msgstr "يختار المانح التصميم ويملأ حقول النص والتاريخ والاختيار الخاصة بالقالب (على سبيل المثال، اسم المستلم، الرسالة). السعر يأتي من نوع التبرع."
-
-msgid "No certificates selected."
-msgstr "لم يتم تحديد أي شهادات."
-
-msgid "%d messages queued."
-msgstr "رسائل %d في قائمة الانتظار."
-
-msgid "%d certificates updated."
-msgstr "تم تحديث شهادات %d."
-
-msgid "Download Excel"
-msgstr "تحميل اكسل"
-
-msgid "New certificate"
-msgstr "شهادة جديدة"
-
-msgid "Name, phone, email, certificate no…"
-msgstr "الاسم، الهاتف، البريد الإلكتروني، رقم الشهادة..."
-
-msgid "All statuses"
-msgstr "جميع الحالات"
-
-msgid "Cancelled"
-msgstr "تم الإلغاء"
-
-msgid "All events"
-msgstr "جميع الأحداث"
-
-msgid "No event (%d)"
-msgstr "لا يوجد حدث (%d)"
-
-msgid "archived"
-msgstr "مؤرشف"
-
-msgid "All templates"
-msgstr "جميع القوالب"
-
-msgid "All referrers"
-msgstr "جميع المراجعين"
-
-msgid "No referrer (%d)"
-msgstr "لا يوجد مُحيل (%d)"
-
-msgid "Created by: anyone"
-msgstr "أنشئ بواسطة: أي شخص"
-
-msgid "Filter"
-msgstr "تصفية"
-
-msgid "Bulk actions…"
-msgstr "الإجراءات الجماعية..."
-
-msgid "Send via WhatsApp"
-msgstr "إرسال عبر الواتساب"
-
-msgid "Send via SMS"
-msgstr "إرسال عبر الرسائل القصيرة"
-
-msgid "Send via email"
-msgstr "إرسال عبر البريد الإلكتروني"
-
-msgid "Revoke"
-msgstr "إبطال"
-
-msgid "Make valid"
-msgstr "جعل صالحة"
-
-msgid "Assign to event…"
-msgstr "إسناد إلى الحدث..."
-
-msgid "Assign referrer…"
-msgstr "تعيين المُحيل..."
-
-msgid "Delete permanently"
-msgstr "حذف نهائيا"
-
-msgid "— No event —"
-msgstr "— لا يوجد حدث —"
-
-msgid "— No referrer —"
-msgstr "- لا يوجد مرجع -"
-
-msgid "Apply to the selected items?"
-msgstr "تنطبق على العناصر المحددة؟"
-
-msgid "Apply"
-msgstr "تطبيق"
+msgid "Summary"
+msgstr "ملخص"
 
 msgid "Certificate"
 msgstr "شهادة"
@@ -260,44 +28,95 @@ msgstr "شهادة"
 msgid "Person"
 msgstr "شخص"
 
-msgid "Event / Template"
-msgstr "الحدث / القالب"
+msgid "Saplings"
+msgstr "الشتلات"
 
-msgid "Deliveries"
-msgstr "التسليم"
+msgid "Queue"
+msgstr "قائمة الانتظار"
 
-msgid "Referrer / Created by"
-msgstr "المُحيل / تم الإنشاء بواسطة"
+msgid "Number"
+msgstr "رقم"
 
-msgid "No certificates yet."
-msgstr "لا توجد شهادات بعد."
+msgid "Template"
+msgstr "القالب"
 
-msgid "Create the first certificate"
-msgstr "إنشاء الشهادة الأولى"
+msgid "Date"
+msgstr "التاريخ"
 
-msgid "Actually created: %s"
-msgstr "تم إنشاؤه بالفعل: %s"
+msgid "Name, number or code"
+msgstr "الاسم أو الرقم أو الرمز"
 
-msgid "backdated"
-msgstr "بأثر رجعي"
+msgid "Status"
+msgstr "الحالة"
 
-msgid "%d view"
-msgid_plural "%d views"
-msgstr[0] "%d مشاهدات"
-msgstr[1] "عرض %d"
-msgstr[2] "%d مشاهدات"
-msgstr[3] "%d مشاهدات"
-msgstr[4] "%d مشاهدات"
-msgstr[5] "%d مشاهدات"
+msgid "Valid"
+msgstr "صالح"
 
-msgid "Registered person: %s"
-msgstr "الشخص المسجل: %s"
+msgid "Cancelled"
+msgstr "تم الإلغاء"
 
-msgid "created by: %s"
-msgstr "تم إنشاؤها بواسطة: %s"
+msgid "No certificates"
+msgstr "لا شهادات"
 
-msgid "Actions"
-msgstr "الإجراءات"
+msgid "New certificates appear here."
+msgstr "تظهر الشهادات الجديدة هنا."
+
+msgid "Code"
+msgstr "الكود"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "People"
+msgstr "الناس"
+
+msgid "Name, e-mail or phone"
+msgstr "الاسم أو البريد الإلكتروني أو الهاتف"
+
+msgid "No people"
+msgstr "لا يوجد أشخاص"
+
+msgid "People who received a certificate appear here."
+msgstr "يظهر هنا الأشخاص الذين حصلوا على الشهادة."
+
+msgid "Send queue"
+msgstr "قائمة انتظار الإرسال"
+
+msgid "Recipient or subject"
+msgstr "المتلقي أو الموضوع"
+
+msgid "Queued"
+msgstr "في قائمة الانتظار"
+
+msgid "Sent"
+msgstr "تم الإرسال"
+
+msgid "Failed"
+msgstr "فشل"
+
+msgid "Channel"
+msgstr "قناة"
+
+msgid "WhatsApp"
+msgstr "واتساب"
+
+msgid "SMS"
+msgstr "الرسائل القصيرة"
+
+msgid "Queue is empty"
+msgstr "قائمة الانتظار فارغة"
+
+msgid "Sends appear here."
+msgstr "تظهر عمليات الإرسال هنا."
+
+msgid "Templates"
+msgstr "قوالب"
+
+msgid "New certificate"
+msgstr "شهادة جديدة"
 
 msgid "Open page"
 msgstr "افتح الصفحة"
@@ -305,44 +124,38 @@ msgstr "افتح الصفحة"
 msgid "PDF"
 msgstr "قوات الدفاع الشعبي"
 
-msgid "Send to someone else…"
-msgstr "أرسل إلى شخص آخر..."
+msgid "Send"
+msgstr "أرسل"
 
-msgid "Update referrer…"
-msgstr "تحديث المرجع..."
+msgid "Send the certificate"
+msgstr "أرسل الشهادة"
 
-msgid "Edit"
-msgstr "تحرير"
+msgid "Queued to send"
+msgstr "في قائمة الانتظار للإرسال"
 
-msgid "Revoke this certificate? The link will show \"revoked\"."
-msgstr "هل تريد إلغاء هذه الشهادة؟ سيظهر الرابط \"تم إبطاله\"."
+msgid "Revoke"
+msgstr "إبطال"
 
-msgid "Delivery history"
-msgstr "تاريخ التسليم"
+msgid "Cancel this certificate?"
+msgstr "هل تريد إلغاء هذه الشهادة؟"
 
-msgid "No connection in Flux Mail"
-msgstr "لا يوجد اتصال في Flux Mail"
+msgid "A cancelled certificate is hidden on the public page."
+msgstr "يتم إخفاء الشهادة الملغاة على الصفحة العامة."
 
-msgid "Flux Mail is not active"
-msgstr "Flux Mail غير نشط"
+msgid "Revoked"
+msgstr "تم إبطاله"
 
-msgid "add"
-msgstr "إضافة"
+msgid "Restore"
+msgstr "استعادة"
 
-msgid "Plugins"
-msgstr "الإضافات"
+msgid "Restored"
+msgstr "المستعادة"
 
-msgid "%d record"
-msgid_plural "%d records"
-msgstr[0] "سجلات %d"
-msgstr[1] "سجل %d"
-msgstr[2] "سجلات %d"
-msgstr[3] "سجلات %d"
-msgstr[4] "سجلات %d"
-msgstr[5] "سجلات %d"
+msgid "Retry"
+msgstr "أعد المحاولة"
 
-msgid "Inactive"
-msgstr "غير نشط"
+msgid "Will be retried"
+msgstr "سيتم إعادة المحاولة"
 
 msgid "Father's Day Certificate"
 msgstr "شهادة عيد الأب"
@@ -404,35 +217,405 @@ msgstr "تذكرت الشخص"
 msgid "Number of saplings"
 msgstr "عدد الشتلات"
 
-msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
-msgstr "تمت إضافة تصميمات البطاقة الإلكترونية %d كقوالب غير نشطة. يمكن اختيار التصاميم التي تقوم بتنشيطها من صفحة التبرع."
-
-msgid "All e-card designs are already added."
-msgstr "تمت إضافة جميع تصميمات البطاقات الإلكترونية بالفعل."
+msgid "Not allowed"
+msgstr "غير مسموح"
 
 msgid "The server has no ZipArchive (PHP zip extension)."
 msgstr "لا يحتوي الخادم على ZipArchive (امتداد PHP المضغوط)."
 
-msgid "Ready-made e-cards"
-msgstr "البطاقات الإلكترونية الجاهزة"
+msgid "You are not allowed to do this."
+msgstr "ليس لديك إذن للقيام بذلك."
 
-msgid "(%1$d/%2$d added)"
-msgstr "(تمت إضافة %1$d/%2$d)"
+msgid "Site settings saved."
+msgstr "تم حفظ إعدادات الموقع."
 
-msgid "Add the missing e-card designs as inactive templates?"
-msgstr "هل ترغب في إضافة تصميمات البطاقة الإلكترونية المفقودة كقوالب غير نشطة؟"
+msgid "On the site"
+msgstr "على الموقع"
 
-msgid "Import"
-msgstr "استيراد"
+msgid "Show the open events on the home page"
+msgstr "عرض الأحداث المفتوحة في الصفحة الرئيسية"
 
-msgid "Download images as zip"
-msgstr "تحميل الصور بصيغة zip"
+msgid "(right below the numbers strip)"
+msgstr "(أسفل شريط الأرقام مباشرة)"
+
+msgid "Section title"
+msgstr "عنوان القسم"
+
+msgid "Address of the donate button"
+msgstr "عنوان زر التبرع"
+
+msgid "Section description"
+msgstr "وصف القسم"
+
+msgid "Number added to the total sapling counter"
+msgstr "عدد يضاف إلى عداد الشتلات الإجمالي"
+
+msgid "`[flxs_fidan_sayaci]` = this number + the saplings of all events."
+msgstr "`[flxs_fidan_sayaci]` = هذا العدد + شتلات جميع الأحداث."
+
+msgid "Shortcodes: `[flxs_etkinlikler]` section, `[flxs_etkinlikler arsiv=\"1\"]` with the archive, `[flxs_etkinlik id=\"3\"]` panel of one event, `[flxs_fidan_sayaci etkinlik=\"3\"]` number."
+msgstr "الأكواد المختصرة: `[flxs_etkinlikler]` القسم، `[flxs_etkinlikler arsiv=\"1\"]` مع الأرشيف، `[flxs_etkinlik id=\"3\"]` لوحة حدث واحد، `[flxs_fidan_sayaci etkinlik=\"3\"]` العدد."
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Download QR (SVG)"
+msgstr "تنزيل QR (SVG)"
+
+msgid "Location link for QR codes"
+msgstr "رابط الموقع لرموز QR"
+
+msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
+msgstr "استخدم هذا الرابط (أو رمز QR) في الملصقات والأغلفة بدلاً من رابط الخريطة. يصل الزائر أولاً إلى موقعك، وتُحتسب الزيارة، ثم يُحوَّل إلى الخريطة. يمكنك تغيير الخريطة لاحقاً دون إعادة الطباعة."
+
+msgid "Opened %1$s times via QR, %2$s times from the site."
+msgstr "فُتح %1$s مرة عبر QR و %2$s مرة من الموقع."
+
+msgid "No map yet: the link opens the event page until a location is entered."
+msgstr "لا توجد خريطة بعد: يفتح الرابط صفحة الفعالية حتى يُدخَل موقع."
+
+msgid "Sapling target (optional)"
+msgstr "هدف الفصل (اختياري)"
+
+msgid "Extra saplings (donations without a certificate)"
+msgstr "سبايل إضافية (تبرعات بدون شهادة)"
+
+msgid "Saplings of the person"
+msgstr "صفقات الشخص"
+
+msgid "Certificates of the person"
+msgstr "شهادات الشخص"
+
+msgid "Certificate link"
+msgstr "رابط الشهادة"
+
+msgid "Certificate number"
+msgstr "رقم الشهادة"
+
+msgid "saplings"
+msgstr "شتلات"
+
+msgid "+%s extra"
+msgstr "+ %s"
+
+msgid "target %s"
+msgstr "الهدف %s"
+
+msgid "certificates"
+msgstr "شهادات"
+
+msgid "Certificate dashboard"
+msgstr "لوحة الشهادات"
+
+msgid "Add the certificates without an event (%s) to this event"
+msgstr "يضاف إلى هذا الحدث الشهادات التي لم تحدث (%s)"
+
+msgid "The event name cannot be empty."
+msgstr "لا يمكن أن يكون اسم الحدث فارغاً"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Sending"
+msgstr "إرسال"
+
+msgid "Certificate Staff"
+msgstr "موظفو الشهادة"
+
+msgid "Plugin activated"
+msgstr "تم تفعيل البلوغين"
+
+msgid "Certificate created"
+msgstr "الشهادة التي أُنشئت"
+
+msgid "Certificate updated"
+msgstr "شهادة مستكملة"
+
+msgid "Event saved"
+msgstr "الحدث الذي تم إنقاذه"
+
+msgid "Event closed (archived)"
+msgstr "الحدث المغلق (المسجل)"
+
+msgid "Event reopened"
+msgstr "الحدث الذي أعيد فتحه"
+
+msgid "Event deleted"
+msgstr "حُذف الحدث"
+
+msgid "Certificate revoked"
+msgstr "شهادة ملغية"
+
+msgid "Certificate restored"
+msgstr "استعيدت الشهادة"
+
+msgid "Certificate deleted"
+msgstr "شهادته محذفة"
+
+msgid "Certificates exported to Excel"
+msgstr "شهادات صدرت إلى شركة Excel"
+
+msgid "Files generated on the server"
+msgstr "الملفات المتولدة على الخادم"
+
+msgid "Server file generation failed"
+msgstr "ملف سيرفر فشل"
+
+msgid "Person added"
+msgstr "أضيف شخص آخر"
+
+msgid "Person updated"
+msgstr "تحديث الشخصية"
+
+msgid "Person deleted"
+msgstr "الشخص المحذوب"
+
+msgid "Template saved"
+msgstr "تم حفظ القالب"
+
+msgid "Template deleted"
+msgstr "النموذج المحذف"
+
+msgid "Provider saved"
+msgstr "الادخار انقذ"
+
+msgid "Provider deleted"
+msgstr "الادخار محذوف"
+
+msgid "Provider test"
+msgstr "اختبار الادخار"
+
+msgid "Settings saved"
+msgstr "تم حفظ الإعدادات"
+
+msgid "Message queued"
+msgstr "رسالة تم تصفيتها"
+
+msgid "Message sent"
+msgstr "تم إرسال الرسالة"
+
+msgid "Message failed"
+msgstr "الرسالة فشلت"
+
+msgid "Message scheduled for retry"
+msgstr "رسالة من المقرر إعادة النظر فيها"
+
+msgid "Message cancelled"
+msgstr "الرسالة الملغاة"
+
+msgid "Bulk send started"
+msgstr "تم إرسالها"
+
+msgid "Certificate lookup"
+msgstr "بحث عن الشهادة"
+
+msgid "Number added to contacts"
+msgstr "العدد المضاف إلى الاتصالات"
+
+msgid "Number removed from contacts"
+msgstr "العدد المبعد من الاتصالات"
+
+msgid "The person could not be saved."
+msgstr "لا يمكن إنقاذ الشخص."
+
+msgid "Template name is required."
+msgstr "اسم القالب مطلوب."
+
+msgid "PDF / Certificate template"
+msgstr "قالب PDF / شهادة"
 
 msgid "Flux Mail (organization template)"
 msgstr "Flux Mail (قالب المؤسسة)"
 
-msgid "%s ago"
-msgstr "منذ %s"
+msgid "Certificate not found"
+msgstr "لم يتم العثور على الشهادة"
+
+msgid "Revoked certificate"
+msgstr "الشهادة الملغاة"
+
+msgid "Link copied"
+msgstr "تم نسخ الرابط"
+
+msgid "Copy the link:"
+msgstr "انسخ الرابط:"
+
+msgid "Sending…"
+msgstr "جارٍ الإرسال..."
+
+msgid "Done."
+msgstr "تم."
+
+msgid "Something went wrong."
+msgstr "حدث خطأ ما."
+
+msgid "Connection error. Please try again."
+msgstr "خطأ في الاتصال. يرجى المحاولة مرة أخرى."
+
+msgid "The PDF library could not be loaded (%s). Reload the page and try again."
+msgstr "لا يمكن تحميل مكتبة PDF (%s). أعد تحميل الصفحة ثم حاول مرة أخرى."
+
+msgid "Find your certificate"
+msgstr "ابحث عن شهادتك"
+
+msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
+msgstr "أدخل رقم الهاتف أو عنوان البريد الإلكتروني الذي قمت بالتسجيل به. وسنرسل رابط شهادتك إلى هذا العنوان فقط."
+
+msgid "0532 123 45 67 or name@example.com"
+msgstr "0532 123 45 67 أو name@example.com"
+
+msgid "WP-Cron (server cron)"
+msgstr "WP-Cron (cron الخادم)"
+
+msgid "The connection was deleted or is not active."
+msgstr "تم حذف الاتصال أو أنه غير نشط."
+
+msgid "Sent again by hand"
+msgstr "أعيد إرسالها يدويًا"
+
+msgid "The server has no GD (FreeType) extension."
+msgstr "لا يحتوي الخادم على امتداد GD (FreeType)."
+
+msgid "This certificate's files are being prepared right now."
+msgstr "يتم الآن إعداد ملفات هذه الشهادة."
+
+msgid "Template not found."
+msgstr "لم يتم العثور على القالب."
+
+msgid "The background PDF could not be read on the server."
+msgstr "تعذرت قراءة ملف PDF الخاص بالخلفية على الخادم."
+
+msgid "Verified certificate"
+msgstr "شهادة تم التحقق منها"
+
+msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
+msgstr "إذا تم تسجيل شهادة بهذه التفاصيل، فسيتم إرسال رابطها إليك خلال دقائق قليلة."
+
+msgid "sapling planted"
+msgid_plural "saplings planted"
+msgstr[0] "زرعت شتلات"
+msgstr[1] "زرعت شتلات"
+
+msgid "sapling collected"
+msgid_plural "saplings collected"
+msgstr[0] "الشتلات التي تم جمعها"
+msgstr[1] "الشتلات التي تم جمعها"
+
+msgid "%s person contributed"
+msgid_plural "%s people contributed"
+msgstr[0] "ساهم %s من الأشخاص"
+msgstr[1] "ساهم %s من الأشخاص"
+
+msgid "Ongoing Events"
+msgstr "الأحداث الجارية"
+
+msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
+msgstr "يتم زرع شتلاتك في هذه الأحداث. أنت أيضاً يمكنك المساهمة من خلال التبرع بالشتلات."
+
+msgid "Event location"
+msgstr "موقع الحدث"
+
+msgid "Event site"
+msgstr "موقع الحدث"
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
+msgstr "يتم الإعلان عن موقع الزراعة من قبل السلطات قبل 10 أيام من الحدث. سنشاركه هنا حول %s."
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
+msgstr "يتم الإعلان عن موقع الزراعة من قبل السلطات قبل 10 أيام من الحدث. سوف نشاركها هنا"
+
+msgid "Location coming soon"
+msgstr "الموقع قريبا"
+
+msgid "Get directions"
+msgstr "احصل على الاتجاهات"
+
+msgid "Show map"
+msgstr "عرض الخريطة"
+
+msgid "Loads Google Maps"
+msgstr "يقوم بتحميل خرائط جوجل"
+
+msgid "Sapling goal progress"
+msgstr "تقدم هدف الشتلة"
+
+msgid "Goal: %s saplings"
+msgstr "الهدف: شتلات %s"
+
+msgid "%s%%"
+msgstr "%s٪"
+
+msgid "Completed event"
+msgstr "حدث مكتمل"
+
+msgid "Sapling counter"
+msgstr "عداد الشتلة"
+
+msgid "saplings planted"
+msgstr "زرعت شتلات"
+
+msgid "Time: %s"
+msgstr "الوقت: %s"
+
+msgid "This event is complete. Thank you to everyone who contributed."
+msgstr "هذا الحدث كامل. شكرا لكل من ساهم."
+
+msgid "Donate saplings for this event"
+msgstr "التبرع بالشتلات لهذا الحدث"
+
+msgid "Your donation is added to the counter instantly."
+msgstr "تتم إضافة تبرعك إلى العداد على الفور."
+
+msgid "Tree planting events"
+msgstr "فعاليات زراعة الأشجار"
+
+msgid "Location to be announced"
+msgstr "سيتم الإعلان عن المكان"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Donate saplings"
+msgstr "تبرع بالشتلات"
+
+msgid "All events"
+msgstr "جميع الأحداث"
+
+msgid "Without a referrer"
+msgstr "بلا مُحيل"
+
+msgid "Deleted template"
+msgstr "قالب محذوف"
+
+msgid "Deleted event"
+msgstr "حدث محذوف"
+
+msgid "Without an event"
+msgstr "بلا فعالية"
+
+msgid "There is %d active template."
+msgid_plural "There are %d active templates."
+msgstr[0] "توجد قوالب %d نشطة."
+msgstr[1] "توجد قوالب %d نشطة."
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgstr[0] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
+msgstr[1] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
+
+msgid "%d message could not be sent."
+msgid_plural "%d messages could not be sent."
+msgstr[0] "تعذر إرسال رسائل %d."
+msgstr[1] "تعذر إرسال رسائل %d."
+
+msgid "%d message sent without failures."
+msgid_plural "%d messages sent without failures."
+msgstr[0] "تم إرسال رسائل %d دون فشل."
+msgstr[1] "تم إرسال رسائل %d دون فشل."
+
+msgid "%d open event has a published page."
+msgid_plural "%d open events have published pages."
+msgstr[0] "لقد نشرت أحداث %d المفتوحة صفحات."
+msgstr[1] "لقد نشرت أحداث %d المفتوحة صفحات."
 
 msgid "Certificates · Setup"
 msgstr "الشهادات · الإعداد"
@@ -448,6 +631,9 @@ msgstr "جداول قاعدة البيانات"
 
 msgid "Missing table: %s. Deactivate and reactivate the plugin."
 msgstr "الجدول المفقود: %s. قم بإلغاء تنشيط البرنامج المساعد وإعادة تنشيطه."
+
+msgid "Plugins"
+msgstr "الإضافات"
 
 msgid "A database update is pending; it completes when an admin page is opened."
 msgstr "تحديث قاعدة البيانات معلق؛ يكتمل عند فتح صفحة المسؤول."
@@ -482,20 +668,8 @@ msgstr "الشهادات مفتوحة في %s{code}."
 msgid "Certificate templates"
 msgstr "قوالب الشهادات"
 
-msgid "%d active template."
-msgid_plural "%d active templates."
-msgstr[0] "قوالب %d النشطة."
-msgstr[1] "قالب %d النشط."
-msgstr[2] "قوالب %d النشطة."
-msgstr[3] "قوالب %d النشطة."
-msgstr[4] "قوالب %d النشطة."
-msgstr[5] "قوالب %d النشطة."
-
 msgid "No active template; certificates cannot be created."
 msgstr "لا يوجد قالب نشط؛ لا يمكن إنشاء الشهادات."
-
-msgid "Templates"
-msgstr "قوالب"
 
 msgid "Plugin files"
 msgstr "ملفات البرنامج المساعد"
@@ -521,18 +695,6 @@ msgstr "قائمة انتظار الإرسال (كرون)"
 msgid "The per-minute queue task is not scheduled. Reload any admin page; if it persists, reactivate the plugin."
 msgstr "لم تتم جدولة مهمة قائمة الانتظار لكل دقيقة. إعادة تحميل أي صفحة إدارية؛ إذا استمرت المشكلة، قم بإعادة تنشيط البرنامج المساعد."
 
-msgid "Queue"
-msgstr "قائمة الانتظار"
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgstr[0] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
-msgstr[1] "رسالة %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
-msgstr[2] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
-msgstr[3] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
-msgstr[4] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
-msgstr[5] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
-
 msgid "never"
 msgstr "أبدا"
 
@@ -551,26 +713,8 @@ msgstr "لم تسجل بعد"
 msgid "Sending in the last 24 hours"
 msgstr "إرسال في آخر 24 ساعة"
 
-msgid "%d message failed."
-msgid_plural "%d messages failed."
-msgstr[0] "فشلت رسائل %d."
-msgstr[1] "فشلت رسالة %d."
-msgstr[2] "فشلت رسائل %d."
-msgstr[3] "فشلت رسائل %d."
-msgstr[4] "فشلت رسائل %d."
-msgstr[5] "فشلت رسائل %d."
-
 msgid "View failed"
 msgstr "فشل العرض"
-
-msgid "%d message sent, none failed."
-msgid_plural "%d messages sent, none failed."
-msgstr[0] "تم إرسال رسائل %d، ولم يفشل أي منها."
-msgstr[1] "تم إرسال رسالة %d، ولم يفشل أي منها."
-msgstr[2] "تم إرسال رسائل %d، ولم يفشل أي منها."
-msgstr[3] "تم إرسال رسائل %d، ولم يفشل أي منها."
-msgstr[4] "تم إرسال رسائل %d، ولم يفشل أي منها."
-msgstr[5] "تم إرسال رسائل %d، ولم يفشل أي منها."
 
 msgid "Daily cleanup task"
 msgstr "مهمة التنظيف اليومية"
@@ -629,18 +773,6 @@ msgstr "الأحداث"
 msgid "Open event without a published page: %s. Fix it with \"Publish on site\" in the event edit screen."
 msgstr "حدث مفتوح بدون صفحة منشورة: %s. قم بإصلاحه من خلال \"النشر في الموقع\" في شاشة تعديل الحدث."
 
-msgid "%d open event, its page is published."
-msgid_plural "%d open events, their pages are published."
-msgstr[0] "أحداث %d مفتوحة، ويتم نشر صفحاتها."
-msgstr[1] "حدث %d مفتوح، وتم نشر صفحته."
-msgstr[2] "أحداث %d مفتوحة، ويتم نشر صفحاتها."
-msgstr[3] "أحداث %d مفتوحة، ويتم نشر صفحاتها."
-msgstr[4] "أحداث %d مفتوحة، ويتم نشر صفحاتها."
-msgstr[5] "أحداث %d مفتوحة، ويتم نشر صفحاتها."
-
-msgid "Certificate lookup"
-msgstr "بحث عن الشهادة"
-
 msgid "The lookup form is on %s."
 msgstr "نموذج البحث موجود على %s."
 
@@ -680,434 +812,23 @@ msgstr "الملفات التي تم إنشاؤها لشهادات %1$d، أخط
 msgid "%d certificates left, press again."
 msgstr "شهادات %d متبقية، اضغط مرة أخرى."
 
-msgid "Ongoing Events"
-msgstr "الأحداث الجارية"
+msgid "bold"
+msgstr "غامق"
 
-msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
-msgstr "يتم زرع شتلاتك في هذه الأحداث. أنت أيضاً يمكنك المساهمة من خلال التبرع بالشتلات."
+msgid "italic"
+msgstr "مائل"
 
-msgid "Event location"
-msgstr "موقع الحدث"
+msgid "handwriting"
+msgstr "خط اليد"
 
-msgctxt "context_39c93914dff5"
-msgid "l, F j, Y"
-msgstr "ل، ف ي، ي"
+msgid "extra bold"
+msgstr "غامق جدًا"
 
-msgid "sapling planted"
-msgid_plural "saplings planted"
-msgstr[0] "زرعت شتلات"
-msgstr[1] "زرعت شتلة"
-msgstr[2] "زرعت شتلات"
-msgstr[3] "زرعت شتلات"
-msgstr[4] "زرعت شتلات"
-msgstr[5] "زرعت شتلات"
+msgid "semi-bold"
+msgstr "شبه غامق"
 
-msgid "sapling collected"
-msgid_plural "saplings collected"
-msgstr[0] "الشتلات التي تم جمعها"
-msgstr[1] "شتلة تم جمعها"
-msgstr[2] "الشتلات التي تم جمعها"
-msgstr[3] "الشتلات التي تم جمعها"
-msgstr[4] "الشتلات التي تم جمعها"
-msgstr[5] "الشتلات التي تم جمعها"
-
-msgctxt "context_a43dbd63afaf"
-msgid "F j"
-msgstr "ف ي"
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
-msgstr "يتم الإعلان عن موقع الزراعة من قبل السلطات قبل 10 أيام من الحدث. سنشاركه هنا حول %s."
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
-msgstr "يتم الإعلان عن موقع الزراعة من قبل السلطات قبل 10 أيام من الحدث. سوف نشاركها هنا"
-
-msgid "Location coming soon"
-msgstr "الموقع قريبا"
-
-msgid "Event site"
-msgstr "موقع الحدث"
-
-msgid "Get directions"
-msgstr "احصل على الاتجاهات"
-
-msgid "Show map"
-msgstr "عرض الخريطة"
-
-msgid "Loads Google Maps"
-msgstr "يقوم بتحميل خرائط جوجل"
-
-msgid "Goal: %s saplings"
-msgstr "الهدف: شتلات %s"
-
-msgid "%s%%"
-msgstr "%s٪"
-
-msgid "Completed event"
-msgstr "حدث مكتمل"
-
-msgid "Sapling counter"
-msgstr "عداد الشتلة"
-
-msgid "saplings planted"
-msgstr "زرعت شتلات"
-
-msgid "%s person contributed"
-msgid_plural "%s people contributed"
-msgstr[0] "ساهم %s من الأشخاص"
-msgstr[1] "ساهم شخص %s"
-msgstr[2] "ساهم %s من الأشخاص"
-msgstr[3] "ساهم %s من الأشخاص"
-msgstr[4] "ساهم %s من الأشخاص"
-msgstr[5] "ساهم %s من الأشخاص"
-
-msgctxt "context_a104e4060425"
-msgid "F j, Y"
-msgstr "ف ي، ي"
-
-msgid "Time: %s"
-msgstr "الوقت: %s"
-
-msgid "This event is complete. Thank you to everyone who contributed."
-msgstr "هذا الحدث كامل. شكرا لكل من ساهم."
-
-msgid "Donate saplings for this event"
-msgstr "التبرع بالشتلات لهذا الحدث"
-
-msgid "Your donation is added to the counter instantly."
-msgstr "تتم إضافة تبرعك إلى العداد على الفور."
-
-msgid "Tree planting events"
-msgstr "فعاليات زراعة الأشجار"
-
-msgid "Location to be announced"
-msgstr "سيتم الإعلان عن المكان"
-
-msgid "Details"
-msgstr "التفاصيل"
-
-msgid "Donate saplings"
-msgstr "تبرع بالشتلات"
-
-msgid "System"
-msgstr "النظام"
-
-msgid "SMS"
-msgstr "الرسائل القصيرة"
-
-msgid "WhatsApp"
-msgstr "واتساب"
-
-msgid "Queued"
-msgstr "في قائمة الانتظار"
-
-msgid "Sending"
-msgstr "إرسال"
-
-msgid "Sent"
-msgstr "تم الإرسال"
-
-msgid "Failed"
-msgstr "فشل"
-
-msgid "The server has no GD (FreeType) extension."
-msgstr "لا يحتوي الخادم على امتداد GD (FreeType)."
-
-msgid "This certificate's files are being prepared right now."
-msgstr "يتم الآن إعداد ملفات هذه الشهادة."
-
-msgid "Template not found."
-msgstr "لم يتم العثور على القالب."
-
-msgid "The background PDF could not be read on the server."
-msgstr "تعذرت قراءة ملف PDF الخاص بالخلفية على الخادم."
-
-msgid "Link copied"
-msgstr "تم نسخ الرابط"
-
-msgid "Copy the link:"
-msgstr "انسخ الرابط:"
-
-msgid "Sending…"
-msgstr "جارٍ الإرسال..."
-
-msgid "Done."
-msgstr "تم."
-
-msgid "Something went wrong."
-msgstr "حدث خطأ ما."
-
-msgid "Connection error. Please try again."
-msgstr "خطأ في الاتصال. يرجى المحاولة مرة أخرى."
-
-msgid "The PDF library could not be loaded (%s). Reload the page and try again."
-msgstr "لا يمكن تحميل مكتبة PDF (%s). أعد تحميل الصفحة ثم حاول مرة أخرى."
-
-msgid "Find your certificate"
-msgstr "ابحث عن شهادتك"
-
-msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
-msgstr "أدخل رقم الهاتف أو عنوان البريد الإلكتروني الذي قمت بالتسجيل به. وسنرسل رابط شهادتك إلى هذا العنوان فقط."
-
-msgid "0532 123 45 67 or name@example.com"
-msgstr "0532 123 45 67 أو name@example.com"
-
-msgid "Send"
-msgstr "أرسل"
-
-msgid "Name, e-mail or phone"
-msgstr "الاسم أو البريد الإلكتروني أو الهاتف"
-
-msgid "Name, number or code"
-msgstr "الاسم أو الرقم أو الرمز"
-
-msgid "Recipient or subject"
-msgstr "المتلقي أو الموضوع"
-
-msgid "Saplings"
-msgstr "الشتلات"
-
-msgid "Queued to send"
-msgstr "في قائمة الانتظار للإرسال"
-
-msgid "Send queue"
-msgstr "قائمة انتظار الإرسال"
-
-msgid "Sends appear here."
-msgstr "تظهر عمليات الإرسال هنا."
-
-msgid "Channel"
-msgstr "قناة"
-
-msgid "No people"
-msgstr "لا يوجد أشخاص"
-
-msgid "People"
-msgstr "الناس"
-
-msgid "Code"
-msgstr "الكود"
-
-msgid "Queue is empty"
-msgstr "قائمة الانتظار فارغة"
-
-msgid "Number"
-msgstr "رقم"
-
-msgid "Cancel this certificate?"
-msgstr "هل تريد إلغاء هذه الشهادة؟"
-
-msgid "People who received a certificate appear here."
-msgstr "يظهر هنا الأشخاص الذين حصلوا على الشهادة."
-
-msgid "No certificates"
-msgstr "لا شهادات"
-
-msgid "Send the certificate"
-msgstr "أرسل الشهادة"
-
-msgid "New certificates appear here."
-msgstr "تظهر الشهادات الجديدة هنا."
-
-msgid "Restore"
-msgstr "استعادة"
-
-msgid "Restored"
-msgstr "المستعادة"
-
-msgid "Retry"
-msgstr "أعد المحاولة"
-
-msgid "Will be retried"
-msgstr "سيتم إعادة المحاولة"
-
-msgid "Summary"
-msgstr "ملخص"
-
-msgid "A cancelled certificate is hidden on the public page."
-msgstr "يتم إخفاء الشهادة الملغاة على الصفحة العامة."
-
-msgid "%d open event, its page is published."
-msgstr "حدث %d مفتوح، وتم نشر صفحته."
-
-msgid "There is %d active template."
-msgid_plural "There are %d active templates."
-msgstr[0] "توجد قوالب %d نشطة."
-msgstr[1] "يوجد قالب نشط %d."
-msgstr[2] "توجد قوالب %d نشطة."
-msgstr[3] "توجد قوالب %d نشطة."
-msgstr[4] "توجد قوالب %d نشطة."
-msgstr[5] "توجد قوالب %d نشطة."
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgstr[0] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[1] "رسالة %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[2] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[3] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[4] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[5] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
-
-msgid "%d message could not be sent."
-msgid_plural "%d messages could not be sent."
-msgstr[0] "تعذر إرسال رسائل %d."
-msgstr[1] "تعذر إرسال رسالة %d."
-msgstr[2] "تعذر إرسال رسائل %d."
-msgstr[3] "تعذر إرسال رسائل %d."
-msgstr[4] "تعذر إرسال رسائل %d."
-msgstr[5] "تعذر إرسال رسائل %d."
-
-msgid "%d message sent without failures."
-msgid_plural "%d messages sent without failures."
-msgstr[0] "تم إرسال رسائل %d دون فشل."
-msgstr[1] "تم إرسال رسالة %d دون فشل."
-msgstr[2] "تم إرسال رسائل %d دون فشل."
-msgstr[3] "تم إرسال رسائل %d دون فشل."
-msgstr[4] "تم إرسال رسائل %d دون فشل."
-msgstr[5] "تم إرسال رسائل %d دون فشل."
-
-msgid "%d open event has a published page."
-msgid_plural "%d open events have published pages."
-msgstr[0] "لقد نشرت أحداث %d المفتوحة صفحات."
-msgstr[1] "يحتوي حدث %d المفتوح على صفحة منشورة."
-msgstr[2] "لقد نشرت أحداث %d المفتوحة صفحات."
-msgstr[3] "لقد نشرت أحداث %d المفتوحة صفحات."
-msgstr[4] "لقد نشرت أحداث %d المفتوحة صفحات."
-msgstr[5] "لقد نشرت أحداث %d المفتوحة صفحات."
-
-msgid "%dviews"
-msgid_plural "%dviews"
-msgstr[0] "مشاهدات %d"
-msgstr[1] "مشاهدات %d"
-msgstr[2] "مشاهدات %d"
-msgstr[3] "مشاهدات %d"
-msgstr[4] "مشاهدات %d"
-msgstr[5] "مشاهدات %d"
-
-msgid "%dregistration"
-msgid_plural "%dregistration"
-msgstr[0] "تسجيل %d"
-msgstr[1] "تسجيل %d"
-msgstr[2] "تسجيل %d"
-msgstr[3] "تسجيل %d"
-msgstr[4] "تسجيل %d"
-msgstr[5] "تسجيل %d"
-
-msgid " There is active template%d. There is active template%d."
-msgstr " يوجد قالب نشط%d. يوجد قالب نشط%d."
-
-msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgstr " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
-
-msgid "%dmessage could not be sent."
-msgid_plural "%dmessage could not be sent."
-msgstr[0] "تعذر إرسال رسالة %d."
-msgstr[1] "تعذر إرسال رسالة %d."
-msgstr[2] "تعذر إرسال رسالة %d."
-msgstr[3] "تعذر إرسال رسالة %d."
-msgstr[4] "تعذر إرسال رسالة %d."
-msgstr[5] "تعذر إرسال رسالة %d."
-
-msgid "%dmessage sent, no failure."
-msgid_plural "%dmessage sent, no failure."
-msgstr[0] "تم إرسال رسالة %d، لم يحدث فشل."
-msgstr[1] "تم إرسال رسالة %d، لم يحدث فشل."
-msgstr[2] "تم إرسال رسالة %d، لم يحدث فشل."
-msgstr[3] "تم إرسال رسالة %d، لم يحدث فشل."
-msgstr[4] "تم إرسال رسالة %d، لم يحدث فشل."
-msgstr[5] "تم إرسال رسالة %d، لم يحدث فشل."
-
-msgid "%dhas an open event, its page is live on the site."
-msgid_plural "%dhas open events, its pages are live on the site."
-msgstr[0] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
-msgstr[1] " لدى %dحدث مفتوح، وصفحته موجودة على الموقع مباشرة."
-msgstr[2] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
-msgstr[3] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
-msgstr[4] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
-msgstr[5] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
-
-msgid "saplings were planted"
-msgid_plural "saplings were planted"
-msgstr[0] "تم زرع الشتلات\"، \"tr\"]]"
-msgstr[1] "تم زرع الشتلات\"، \"tr\"]]"
-msgstr[2] "تم زرع الشتلات\"، \"tr\"]]"
-msgstr[3] "تم زرع الشتلات\"، \"tr\"]]"
-msgstr[4] "تم زرع الشتلات\"، \"tr\"]]"
-msgstr[5] "تم زرع الشتلات\"، \"tr\"]]"
-
-msgid "saplings were collected"
-msgid_plural "saplings were collected"
-msgstr[0] "تم جمع الشتلات"
-msgstr[1] "تم جمع الشتلات"
-msgstr[2] "تم جمع الشتلات"
-msgstr[3] "تم جمع الشتلات"
-msgstr[4] "تم جمع الشتلات"
-msgstr[5] "تم جمع الشتلات"
-
-msgid "%scontributed by"
-msgid_plural "%scontributed by"
-msgstr[0] "مساهمة %sبواسطة"
-msgstr[1] "مساهمة %sبواسطة"
-msgstr[2] "مساهمة %sبواسطة"
-msgstr[3] "مساهمة %sبواسطة"
-msgstr[4] "مساهمة %sبواسطة"
-msgstr[5] "مساهمة %sبواسطة"
-
-msgid "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
-msgstr "قوالب الشهادات، إنشاء الشهادة من خلال معاينة PDF مباشرة، صفحة التحقق /الشهادة/{kod}، إرسال البريد الإلكتروني / الرسائل القصيرة (Netgsm) / WhatsApp (Evolution API)، قائمة الانتظار غير المتزامنة، تسجيل جهات الاتصال والسجلات التفصيلية."
-
-msgid " There is active template%d. There is active template%d."
-msgid_plural " There is active template%d. There is active template%d."
-msgstr[0] " يوجد قالب نشط%d. يوجد قالب نشط%d."
-msgstr[1] " يوجد قالب نشط%d. يوجد قالب نشط%d."
-msgstr[2] " يوجد قالب نشط%d. يوجد قالب نشط%d."
-msgstr[3] " يوجد قالب نشط%d. يوجد قالب نشط%d."
-msgstr[4] " يوجد قالب نشط%d. يوجد قالب نشط%d."
-msgstr[5] " يوجد قالب نشط%d. يوجد قالب نشط%d."
-
-msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgid_plural "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgstr[0] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[1] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[2] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[3] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[4] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
-msgstr[5] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
-
-msgid "Location opened: %1$s via QR, %2$s from the site"
-msgstr "فتح الموقع: %1$s عبر QR، و %2$s من الموقع"
-
-msgid "Download QR (SVG)"
-msgstr "تنزيل QR (SVG)"
-
-msgid "Location link for QR codes"
-msgstr "رابط الموقع لرموز QR"
-
-msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
-msgstr "استخدم هذا الرابط (أو رمز QR) في الملصقات والأغلفة بدلاً من رابط الخريطة. يصل الزائر أولاً إلى موقعك، وتُحتسب الزيارة، ثم يُحوَّل إلى الخريطة. يمكنك تغيير الخريطة لاحقاً دون إعادة الطباعة."
-
-msgid "Opened %1$s times via QR, %2$s times from the site."
-msgstr "فُتح %1$s مرة عبر QR و %2$s مرة من الموقع."
-
-msgid "No map yet: the link opens the event page until a location is entered."
-msgstr "لا توجد خريطة بعد: يفتح الرابط صفحة الفعالية حتى يُدخَل موقع."
-
-msgid "Person not found."
-msgstr "لم يُعثر على الشخص."
-
-msgid "Creates and sees certificates"
-msgstr "إنشاء ورؤية الشهادات"
-
-msgid "Manages certificates"
-msgstr "شهادات المنشأ"
-
-msgid "Sends certificates in bulk"
-msgstr "إرسال شهادات بالجملة"
-
-msgid "Sees the certificate dashboard"
-msgstr "يرى لوحة القيادة الشهادة"
-
-msgid "Sees only certificates they created or referred"
-msgstr "يرى فقط الشهادات التي قاموا بإنشائها أو إحالتها"
+msgid "uploaded"
+msgstr "مرفوع"
 
 msgid "All Certificates"
 msgstr "جميع الشهادات"
@@ -1130,8 +851,627 @@ msgstr "مؤسسات الشهادة"
 msgid "Settings"
 msgstr "الإعدادات"
 
+msgid "System check"
+msgstr "فحص النظام"
+
+msgid "Certificate no."
+msgstr "رقم الشهادة"
+
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+msgid "Event"
+msgstr "حدث"
+
+msgid "Referrer"
+msgstr "المُحيل"
+
+msgid "Created by"
+msgstr "تم إنشاؤها بواسطة"
+
+msgid "Views"
+msgstr "وجهات النظر"
+
+msgid "Messages sent"
+msgstr "الرسائل المرسلة"
+
+msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+msgstr "لا يحتوي الخادم على ZipArchive (امتداد PHP المضغوط)؛ لا يمكن إنشاء ملف Excel."
+
+msgid "The Excel file could not be created."
+msgstr "لا يمكن إنشاء ملف Excel."
+
+msgid "You do not have permission to download logs."
+msgstr "ليس لديكِ إذن لتحميل السجلات"
+
+msgid "This send is already being prepared."
+msgstr "هذا الإرسال قيد التحضير بالفعل."
+
+msgid "%1$s bulk send · %2$s"
+msgstr "إرسال جماعي عبر %1$s · %2$s"
+
+msgid "The bulk send could not be saved."
+msgstr "تعذر حفظ الإرسال الجماعي."
+
+msgid "Bulk send not found."
+msgstr "لم يتم العثور على الإرسال الجماعي."
+
+msgid "%1$s · %2$d recipients · %3$s"
+msgstr "%1$s · %2$d من المستلمين · %3$s"
+
+msgid "revoked"
+msgstr "ملغاة"
+
+msgid "the address could not be read"
+msgstr "تعذرت قراءة العنوان"
+
+msgid "no e-mail address"
+msgstr "لا يوجد بريد إلكتروني"
+
+msgid "no phone number"
+msgstr "لا يوجد رقم هاتف"
+
+msgid "repeated recipient"
+msgstr "مستلم مكرر"
+
+msgid "Person not found."
+msgstr "لم يُعثر على الشخص."
+
+msgid "The certificate could not be saved."
+msgstr "ولا يمكن إنقاذ الشهادة."
+
+msgid "Certificate not found."
+msgstr "لم يتم العثور على الشهادة."
+
+msgid "You cannot edit this certificate."
+msgstr "لا يمكنك تحرير هذه الشهادة"
+
+msgid "That event is closed. Choose an open event."
+msgstr "هذا الحدث مغلق اختر حدثاً مفتوحاً"
+
+msgid "Only a manager can backdate a certificate."
+msgstr "فقط المدير يمكنه أن يدعم شهادة"
+
+msgid "That issue date is not valid."
+msgstr "وتاريخ هذه المسألة غير صحيح."
+
+msgid "Only a manager can delete a certificate."
+msgstr "فقط المدير يمكنه أن يحذف شهادة"
+
+msgid "No certificates selected."
+msgstr "لم يتم تحديد أي شهادات."
+
+msgid "That channel is not valid."
+msgstr "هذه القناة غير صالحة"
+
+msgid "That action is not valid."
+msgstr "وهذا الإجراء غير صحيح."
+
+msgid "A revoked certificate cannot be sent."
+msgstr "ولا يمكن إرسال شهادة ملغية."
+
+msgid "Choose a channel."
+msgstr "اختر قناة"
+
+msgid "File upload is not available."
+msgstr "تحميل الملفات غير متاح."
+
+msgid "No file was uploaded."
+msgstr "لم يتم تحميل أي ملف"
+
+msgid "Location on the map"
+msgstr "الموقع على الخريطة"
+
+msgid "Event not found."
+msgstr "لم يتم العثور على الحدث."
+
+msgid "Enter a map link that starts with https:// or coordinates such as 41.1612, 28.9271."
+msgstr "أدخل رابط خريطة يبدأ بـ https:// أو إحداثيات مثل 41.1612, 28.9271."
+
+msgid "That picture is not in the media library."
+msgstr "هذه الصورة غير موجودة في مكتبة الوسائط."
+
+msgid "The event could not be saved."
+msgstr "تعذر حفظ الحدث."
+
+msgid "Close the event before you delete it."
+msgstr "أغلق الحدث قبل حذفه."
+
+msgid "The page could not be created: the theme has no event post type."
+msgstr "تعذر إنشاء الصفحة: لا يحتوي القالب على نوع محتوى للأحداث."
+
+msgid "The file could not be uploaded."
+msgstr "تعذر رفع الملف."
+
+msgid "The uploaded file was not found. Upload it again."
+msgstr "لم يتم العثور على الملف المرفوع. ارفعه مرة أخرى."
+
+msgid "The file could not be written. Check the uploads folder permissions."
+msgstr "لم يكن من الممكن كتابة الملف تحقق من رخص الملفات"
+
+msgid "That is not a TTF or OTF font file."
+msgstr "هذا ليس ملف خط TTF أو OTF."
+
+msgid "That phone number belongs to someone else."
+msgstr "هذا الهاتف يعود لشخص آخر"
+
+msgid "That e-mail belongs to someone else."
+msgstr "هذا البريد الإلكتروني يعود لشخص آخر"
+
+msgid "That phone number is not valid."
+msgstr "رقم الهاتف هذا غير صحيح"
+
+msgid "Only a manager can delete a person."
+msgstr "فقط المدير يمكنه أن يحذف شخص ما"
+
+msgid "Lookup is disabled."
+msgstr "تم تعطيل البحث."
+
+msgid "Too many attempts. Please try again later."
+msgstr "محاولات كثيرة جدًا. يرجى المحاولة مرة أخرى في وقت لاحق."
+
+msgid "Enter a valid phone number or email address."
+msgstr "أدخل رقم هاتف أو عنوان بريد إلكتروني صالحًا."
+
+msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
+msgstr "مرحبًا %1$s،\n\nشهادات %2$s الخاصة بك: %3$s"
+
+msgid "Your certificates"
+msgstr "شهاداتك"
+
+msgid "Message not found."
+msgstr "لم يتم العثور على الرسالة."
+
+msgid "Only a failed or cancelled message can be sent again."
+msgstr "يمكن إعادة إرسال رسالة فاشلة أو ملغاة فقط."
+
+msgid "Only a waiting message can be cancelled."
+msgstr "يمكن إلغاء رسالة قيد الانتظار فقط."
+
+msgid "That e-mail address is not valid."
+msgstr "هذا العنوان غير صحيح."
+
+msgid "The full name is required."
+msgstr "الاسم الكامل مطلوب."
+
+msgid "This person has certificates. Delete the certificates first."
+msgstr "هذا الشخص لديه شهادات احذف الشهادات أولاً"
+
+msgid "That event is closed or does not exist. A closed event cannot take certificates."
+msgstr "هذا الحدث مغلق أو غير موجود، ولا يمكن للحدث المغلقة أن يأخذ شهادات."
+
+msgid "That is not a valid PDF."
+msgstr "وهذا ليس قوة الدفاع الشعبي الصالحة."
+
+msgid "That is not a valid image (JPEG expected)."
+msgstr "وهذه ليست صورة صحيحة (يتوقع الفريق)."
+
+msgid "The file is too large."
+msgstr "الملف كبير جدًا."
+
+msgid "The person has no e-mail address."
+msgstr "الشخص ليس لديه عنوان بريد إلكتروني"
+
+msgid "The person has no phone number."
+msgstr "الشخص ليس لديه رقم هاتف"
+
+msgid "Enter an e-mail address."
+msgstr "أدخل عنوان البريد الإلكتروني"
+
+msgid "Enter a phone number."
+msgstr "أدخل رقم هاتف"
+
+msgid "Enter a valid phone number or e-mail address."
+msgstr "أدخل رقم هاتف صالح أو عنوان بريد إلكتروني."
+
+msgid "The message could not be sent."
+msgstr "لا يمكن إرسال الرسالة."
+
+msgid "The message text is empty."
+msgstr "الرسالة فارغة"
+
+msgid "There is no recipient to send to."
+msgstr "لا يوجد مستلم للإرسال إليه."
+
+msgid "The message could not be queued."
+msgstr "الرسالة لا يمكن تصفيةها."
+
+msgid "There is no active connection for %s. Set one up in Flux Mail."
+msgstr "ليس هناك ارتباط نشط %s-أعد واحدة في (فلوكس ماييل )"
+
+msgid "%s: the date format is not valid."
+msgstr "%s: شكل التاريخ غير صحيح."
+
+msgid "%s is required."
+msgstr "مطلوب %s."
+
+msgid "That phone number belongs to another person (#%d) and was not added."
+msgstr "وينتمي هذا الرقم إلى شخص آخر (# %d) ولم يُضاف إليه."
+
+msgid "That e-mail belongs to another person (#%d) and was not added."
+msgstr "وينتمي ذلك البريد الإلكتروني إلى شخص آخر (# %d) ولم يُضاف إليه."
+
+msgid "Font not found."
+msgstr "لم يتم العثور على الخط."
+
+msgid "%s certificate was made with this template. Make it inactive instead of deleting it."
+msgid_plural "%s certificates were made with this template. Make it inactive instead of deleting it."
+msgstr[0] "تم إنشاء %s شهادة بهذا القالب. عطّله بدلًا من حذفه."
+msgstr[1] "تم إنشاء %s من الشهادات بهذا القالب. عطّله بدلًا من حذفه."
+
+msgid "The template needs a name."
+msgstr "يحتاج القالب إلى اسم."
+
+msgid "The page must be between 10 and 14,400 points wide and high."
+msgstr "يجب أن يتراوح عرض الصفحة وارتفاعها بين 10 و14,400 نقطة."
+
+msgid "The field “%s” needs a key."
+msgstr "يحتاج الحقل «%s» إلى مفتاح."
+
+msgid "Two fields have the key “%s”. Each field needs its own."
+msgstr "حقلان لهما المفتاح «%s». يحتاج كل حقل إلى مفتاح خاص به."
+
+msgid "Choose the background file again: it is not in the media library or has another type."
+msgstr "اختر ملف الخلفية مرة أخرى: فهو غير موجود في مكتبة الوسائط أو من نوع آخر."
+
+msgid "%s (copy)"
+msgstr "%s (نسخة)"
+
+msgid "That is not a template file. Choose the JSON file “Export” gave you."
+msgstr "هذا ليس ملف قالب. اختر ملف JSON الذي حصلت عليه من «تصدير»."
+
+msgid "%s (imported)"
+msgstr "%s (مستورد)"
+
+msgid "Certificate background: %s"
+msgstr "خلفية الشهادة: %s"
+
+msgid "The pictures of the e-cards are not installed on this site."
+msgstr "صور البطاقات الإلكترونية غير مثبتة على هذا الموقع."
+
+msgid "The template could not be saved."
+msgstr "تعذر حفظ القالب."
+
+msgid "No record"
+msgstr "لا يوجد سجل"
+
+msgid "The link may have been copied incompletely. Check the code or request your certificate below."
+msgstr "ربما تم نسخ الرابط بشكل غير كامل. تحقق من الرمز أو اطلب شهادتك أدناه."
+
+msgid "REVOKED"
+msgstr "تم الإلغاء"
+
+msgid "Issue date"
+msgstr "تاريخ الإصدار"
+
+msgid "Issued by"
+msgstr "صادرة عن"
+
+msgid "Verification code"
+msgstr "رمز التحقق"
+
+msgid "Download PDF"
+msgstr "تحميل قوات الدفاع الشعبي"
+
+msgid "Share"
+msgstr "شارك"
+
+msgid "Add to LinkedIn"
+msgstr "أضف إلى لينكدإن"
+
+msgid "Copy link"
+msgstr "انسخ الرابط"
+
+msgid "This certificate has been revoked by the issuing organization and is no longer valid."
+msgstr "لقد تم إبطال هذه الشهادة من قبل المنظمة المصدرة لها ولم تعد صالحة."
+
+msgid "This page confirms that the certificate is on record at %s."
+msgstr "تؤكد هذه الصفحة أن الشهادة مسجلة في %s."
+
+msgid "OK"
+msgstr "موافق"
+
+msgid "Warning"
+msgstr "تحذير"
+
+msgid "Error"
+msgstr "خطأ"
+
+msgid "Info"
+msgstr "معلومات"
+
+msgid "Test WhatsApp/SMS connections"
+msgstr "اختبار اتصالات WhatsApp/SMS"
+
+msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
+msgstr "ما إذا كان الإعداد والكرون والإرسال موجودين أم لا. يتم التحقق مرة أخرى في كل مرة تفتح فيها هذه الصفحة. اتصالات واختبارات WhatsApp/SMS مباشرة في Flux Mail."
+
+msgctxt "context_e363ab036dc9"
 msgid "certificates"
 msgstr "شهادات"
+
+msgid "On donation page"
+msgstr "على صفحة التبرع"
+
+msgid "Donation page"
+msgstr "صفحة التبرع"
+
+msgid "Donors can choose this design on the donation page"
+msgstr "يمكن للمانحين اختيار هذا التصميم على صفحة التبرع"
+
+msgid "Heading (group)"
+msgstr "العنوان (المجموعة)"
+
+msgid "Order"
+msgstr "النظام"
+
+msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
+msgstr "يختار المانح التصميم ويملأ حقول النص والتاريخ والاختيار الخاصة بالقالب (على سبيل المثال، اسم المستلم، الرسالة). السعر يأتي من نوع التبرع."
+
+msgid "%d messages queued."
+msgstr "رسائل %d في قائمة الانتظار."
+
+msgid "%d certificates updated."
+msgstr "تم تحديث شهادات %d."
+
+msgid "Download Excel"
+msgstr "تحميل اكسل"
+
+msgid "Name, phone, email, certificate no…"
+msgstr "الاسم، الهاتف، البريد الإلكتروني، رقم الشهادة..."
+
+msgid "All statuses"
+msgstr "جميع الحالات"
+
+msgid "No event (%d)"
+msgstr "لا يوجد حدث (%d)"
+
+msgid "archived"
+msgstr "مؤرشف"
+
+msgid "All templates"
+msgstr "جميع القوالب"
+
+msgid "All referrers"
+msgstr "جميع المراجعين"
+
+msgid "No referrer (%d)"
+msgstr "لا يوجد مُحيل (%d)"
+
+msgid "Created by: anyone"
+msgstr "أنشئ بواسطة: أي شخص"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Bulk actions…"
+msgstr "الإجراءات الجماعية..."
+
+msgid "Send via WhatsApp"
+msgstr "إرسال عبر الواتساب"
+
+msgid "Send via SMS"
+msgstr "إرسال عبر الرسائل القصيرة"
+
+msgid "Send via email"
+msgstr "إرسال عبر البريد الإلكتروني"
+
+msgid "Make valid"
+msgstr "جعل صالحة"
+
+msgid "Assign to event…"
+msgstr "إسناد إلى الحدث..."
+
+msgid "Assign referrer…"
+msgstr "تعيين المُحيل..."
+
+msgid "Delete permanently"
+msgstr "حذف نهائيا"
+
+msgid "— No event —"
+msgstr "— لا يوجد حدث —"
+
+msgid "— No referrer —"
+msgstr "- لا يوجد مرجع -"
+
+msgid "Apply to the selected items?"
+msgstr "تنطبق على العناصر المحددة؟"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Event / Template"
+msgstr "الحدث / القالب"
+
+msgid "Deliveries"
+msgstr "التسليم"
+
+msgid "Referrer / Created by"
+msgstr "المُحيل / تم الإنشاء بواسطة"
+
+msgid "No certificates yet."
+msgstr "لا توجد شهادات بعد."
+
+msgid "Create the first certificate"
+msgstr "إنشاء الشهادة الأولى"
+
+msgid "Actually created: %s"
+msgstr "تم إنشاؤه بالفعل: %s"
+
+msgid "backdated"
+msgstr "بأثر رجعي"
+
+msgid "%d view"
+msgid_plural "%d views"
+msgstr[0] "%d مشاهدات"
+msgstr[1] "%d مشاهدات"
+
+msgid "Registered person: %s"
+msgstr "الشخص المسجل: %s"
+
+msgid "created by: %s"
+msgstr "تم إنشاؤها بواسطة: %s"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Send to someone else…"
+msgstr "أرسل إلى شخص آخر..."
+
+msgid "Update referrer…"
+msgstr "تحديث المرجع..."
+
+msgid "Edit"
+msgstr "تحرير"
+
+msgid "Revoke this certificate? The link will show \"revoked\"."
+msgstr "هل تريد إلغاء هذه الشهادة؟ سيظهر الرابط \"تم إبطاله\"."
+
+msgid "Delivery history"
+msgstr "تاريخ التسليم"
+
+msgid "No connection in Flux Mail"
+msgstr "لا يوجد اتصال في Flux Mail"
+
+msgid "Flux Mail is not active"
+msgstr "Flux Mail غير نشط"
+
+msgid "add"
+msgstr "إضافة"
+
+msgid "%d record"
+msgid_plural "%d records"
+msgstr[0] "سجلات %d"
+msgstr[1] "سجلات %d"
+
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
+msgstr "تمت إضافة تصميمات البطاقة الإلكترونية %d كقوالب غير نشطة. يمكن اختيار التصاميم التي تقوم بتنشيطها من صفحة التبرع."
+
+msgid "All e-card designs are already added."
+msgstr "تمت إضافة جميع تصميمات البطاقات الإلكترونية بالفعل."
+
+msgid "Ready-made e-cards"
+msgstr "البطاقات الإلكترونية الجاهزة"
+
+msgid "(%1$d/%2$d added)"
+msgstr "(تمت إضافة %1$d/%2$d)"
+
+msgid "Add the missing e-card designs as inactive templates?"
+msgstr "هل ترغب في إضافة تصميمات البطاقة الإلكترونية المفقودة كقوالب غير نشطة؟"
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid "Download images as zip"
+msgstr "تحميل الصور بصيغة zip"
+
+msgid "%s ago"
+msgstr "منذ %s"
+
+msgid "%d active template."
+msgid_plural "%d active templates."
+msgstr[0] "قوالب %d النشطة."
+msgstr[1] "قوالب %d النشطة."
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgstr[0] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
+msgstr[1] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
+
+msgid "%d message failed."
+msgid_plural "%d messages failed."
+msgstr[0] "فشلت رسائل %d."
+msgstr[1] "فشلت رسائل %d."
+
+msgid "%d message sent, none failed."
+msgid_plural "%d messages sent, none failed."
+msgstr[0] "تم إرسال رسائل %d، ولم يفشل أي منها."
+msgstr[1] "تم إرسال رسائل %d، ولم يفشل أي منها."
+
+msgid "%d open event, its page is published."
+msgid_plural "%d open events, their pages are published."
+msgstr[0] "أحداث %d مفتوحة، ويتم نشر صفحاتها."
+msgstr[1] "أحداث %d مفتوحة، ويتم نشر صفحاتها."
+
+msgctxt "context_39c93914dff5"
+msgid "l, F j, Y"
+msgstr "ل، ف ي، ي"
+
+msgctxt "context_a43dbd63afaf"
+msgid "F j"
+msgstr "ف ي"
+
+msgctxt "context_a104e4060425"
+msgid "F j, Y"
+msgstr "ف ي، ي"
+
+msgid "%d open event, its page is published."
+msgstr "حدث %d مفتوح، وتم نشر صفحته."
+
+msgid "%dviews"
+msgid_plural "%dviews"
+msgstr[0] "مشاهدات %d"
+msgstr[1] "مشاهدات %d"
+
+msgid "%dregistration"
+msgid_plural "%dregistration"
+msgstr[0] "تسجيل %d"
+msgstr[1] "تسجيل %d"
+
+msgid " There is active template%d. There is active template%d."
+msgstr " يوجد قالب نشط%d. يوجد قالب نشط%d."
+
+msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgstr " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
+
+msgid "%dmessage could not be sent."
+msgid_plural "%dmessage could not be sent."
+msgstr[0] "تعذر إرسال رسالة %d."
+msgstr[1] "تعذر إرسال رسالة %d."
+
+msgid "%dmessage sent, no failure."
+msgid_plural "%dmessage sent, no failure."
+msgstr[0] "تم إرسال رسالة %d، لم يحدث فشل."
+msgstr[1] "تم إرسال رسالة %d، لم يحدث فشل."
+
+msgid "%dhas an open event, its page is live on the site."
+msgid_plural "%dhas open events, its pages are live on the site."
+msgstr[0] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+msgstr[1] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+
+msgid "saplings were planted"
+msgid_plural "saplings were planted"
+msgstr[0] "تم زرع الشتلات\"، \"tr\"]]"
+msgstr[1] "تم زرع الشتلات\"، \"tr\"]]"
+
+msgid "saplings were collected"
+msgid_plural "saplings were collected"
+msgstr[0] "تم جمع الشتلات"
+msgstr[1] "تم جمع الشتلات"
+
+msgid "%scontributed by"
+msgid_plural "%scontributed by"
+msgstr[0] "مساهمة %sبواسطة"
+msgstr[1] "مساهمة %sبواسطة"
+
+msgid "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
+msgstr "قوالب الشهادات، إنشاء الشهادة من خلال معاينة PDF مباشرة، صفحة التحقق /الشهادة/{kod}، إرسال البريد الإلكتروني / الرسائل القصيرة (Netgsm) / WhatsApp (Evolution API)، قائمة الانتظار غير المتزامنة، تسجيل جهات الاتصال والسجلات التفصيلية."
+
+msgid " There is active template%d. There is active template%d."
+msgid_plural " There is active template%d. There is active template%d."
+msgstr[0] " يوجد قالب نشط%d. يوجد قالب نشط%d."
+msgstr[1] " يوجد قالب نشط%d. يوجد قالب نشط%d."
+
+msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgid_plural "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgstr[0] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
+msgstr[1] " رسالة %1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة %1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
+
+msgid "Location opened: %1$s via QR, %2$s from the site"
+msgstr "فتح الموقع: %1$s عبر QR، و %2$s من الموقع"
 
 msgid "Only certificates that you created."
 msgstr "فقط الشهادات التي صنعتها"
@@ -1307,164 +1647,8 @@ msgstr "مجموع الفقاعات"
 msgid "Waiting"
 msgstr "في انتظار"
 
-msgid "Without a referrer"
-msgstr "بلا مُحيل"
-
-msgid "Without an event"
-msgstr "بلا فعالية"
-
 msgid "new"
 msgstr "جديد"
-
-msgid "Sapling target (optional)"
-msgstr "هدف الفصل (اختياري)"
-
-msgid "Extra saplings (donations without a certificate)"
-msgstr "سبايل إضافية (تبرعات بدون شهادة)"
-
-msgid "Saplings of the person"
-msgstr "صفقات الشخص"
-
-msgid "Certificates of the person"
-msgstr "شهادات الشخص"
-
-msgid "Certificate number"
-msgstr "رقم الشهادة"
-
-msgid "saplings"
-msgstr "شتلات"
-
-msgid "+%s extra"
-msgstr "+ %s"
-
-msgid "target %s"
-msgstr "الهدف %s"
-
-msgid "Certificate dashboard"
-msgstr "لوحة الشهادات"
-
-msgid "Add the certificates without an event (%s) to this event"
-msgstr "يضاف إلى هذا الحدث الشهادات التي لم تحدث (%s)"
-
-msgid "The event name cannot be empty."
-msgstr "لا يمكن أن يكون اسم الحدث فارغاً"
-
-msgid "The person could not be saved."
-msgstr "لا يمكن إنقاذ الشخص."
-
-msgid "The certificate could not be saved."
-msgstr "ولا يمكن إنقاذ الشهادة."
-
-msgid "Certificate not found."
-msgstr "لم يتم العثور على الشهادة."
-
-msgid "You cannot edit this certificate."
-msgstr "لا يمكنك تحرير هذه الشهادة"
-
-msgid "That event is closed. Choose an open event."
-msgstr "هذا الحدث مغلق اختر حدثاً مفتوحاً"
-
-msgid "Only a manager can backdate a certificate."
-msgstr "فقط المدير يمكنه أن يدعم شهادة"
-
-msgid "That issue date is not valid."
-msgstr "وتاريخ هذه المسألة غير صحيح."
-
-msgid "Only a manager can delete a certificate."
-msgstr "فقط المدير يمكنه أن يحذف شهادة"
-
-msgid "That channel is not valid."
-msgstr "هذه القناة غير صالحة"
-
-msgid "That action is not valid."
-msgstr "وهذا الإجراء غير صحيح."
-
-msgid "A revoked certificate cannot be sent."
-msgstr "ولا يمكن إرسال شهادة ملغية."
-
-msgid "Choose a channel."
-msgstr "اختر قناة"
-
-msgid "File upload is not available."
-msgstr "تحميل الملفات غير متاح."
-
-msgid "No file was uploaded."
-msgstr "لم يتم تحميل أي ملف"
-
-msgid "That phone number belongs to someone else."
-msgstr "هذا الهاتف يعود لشخص آخر"
-
-msgid "That e-mail belongs to someone else."
-msgstr "هذا البريد الإلكتروني يعود لشخص آخر"
-
-msgid "That phone number is not valid."
-msgstr "رقم الهاتف هذا غير صحيح"
-
-msgid "Only a manager can delete a person."
-msgstr "فقط المدير يمكنه أن يحذف شخص ما"
-
-msgid "That e-mail address is not valid."
-msgstr "هذا العنوان غير صحيح."
-
-msgid "The full name is required."
-msgstr "الاسم الكامل مطلوب."
-
-msgid "This person has certificates. Delete the certificates first."
-msgstr "هذا الشخص لديه شهادات احذف الشهادات أولاً"
-
-msgid "That event is closed or does not exist. A closed event cannot take certificates."
-msgstr "هذا الحدث مغلق أو غير موجود، ولا يمكن للحدث المغلقة أن يأخذ شهادات."
-
-msgid "That is not a valid PDF."
-msgstr "وهذا ليس قوة الدفاع الشعبي الصالحة."
-
-msgid "That is not a valid image (JPEG expected)."
-msgstr "وهذه ليست صورة صحيحة (يتوقع الفريق)."
-
-msgid "The file is too large."
-msgstr "الملف كبير جدًا."
-
-msgid "The file could not be written. Check the uploads folder permissions."
-msgstr "لم يكن من الممكن كتابة الملف تحقق من رخص الملفات"
-
-msgid "The person has no e-mail address."
-msgstr "الشخص ليس لديه عنوان بريد إلكتروني"
-
-msgid "The person has no phone number."
-msgstr "الشخص ليس لديه رقم هاتف"
-
-msgid "Enter an e-mail address."
-msgstr "أدخل عنوان البريد الإلكتروني"
-
-msgid "Enter a phone number."
-msgstr "أدخل رقم هاتف"
-
-msgid "Enter a valid phone number or e-mail address."
-msgstr "أدخل رقم هاتف صالح أو عنوان بريد إلكتروني."
-
-msgid "The message could not be sent."
-msgstr "لا يمكن إرسال الرسالة."
-
-msgid "The message text is empty."
-msgstr "الرسالة فارغة"
-
-msgid "The message could not be queued."
-msgstr "الرسالة لا يمكن تصفيةها."
-
-msgid "There is no active connection for %s. Set one up in Flux Mail."
-msgstr "ليس هناك ارتباط نشط %s-أعد واحدة في (فلوكس ماييل )"
-
-msgid "%s: the date format is not valid."
-msgstr "%s: شكل التاريخ غير صحيح."
-
-msgid "%s is required."
-msgstr "مطلوب %s."
-
-msgid "That phone number belongs to another person (#%d) and was not added."
-msgstr "وينتمي هذا الرقم إلى شخص آخر (# %d) ولم يُضاف إليه."
-
-msgid "That e-mail belongs to another person (#%d) and was not added."
-msgstr "وينتمي ذلك البريد الإلكتروني إلى شخص آخر (# %d) ولم يُضاف إليه."
 
 msgid "l, F j, Y"
 msgstr "ل، ف ي، ي"
@@ -1534,9 +1718,6 @@ msgstr "المستخدم"
 
 msgid "Time"
 msgstr "الوقت"
-
-msgid "Certificate Staff"
-msgstr "موظفو الشهادة"
 
 msgid "Custom"
 msgstr "مخصص"
@@ -1694,101 +1875,1104 @@ msgstr "الموضوع"
 msgid "Text"
 msgstr "نص"
 
-msgid "Plugin activated"
-msgstr "تم تفعيل البلوغين"
-
-msgid "Certificate created"
-msgstr "الشهادة التي أُنشئت"
-
-msgid "Certificate updated"
-msgstr "شهادة مستكملة"
-
-msgid "Event saved"
-msgstr "الحدث الذي تم إنقاذه"
-
-msgid "Event closed (archived)"
-msgstr "الحدث المغلق (المسجل)"
-
-msgid "Event reopened"
-msgstr "الحدث الذي أعيد فتحه"
-
-msgid "Event deleted"
-msgstr "حُذف الحدث"
-
-msgid "Certificate revoked"
-msgstr "شهادة ملغية"
-
-msgid "Certificate restored"
-msgstr "استعيدت الشهادة"
-
-msgid "Certificate deleted"
-msgstr "شهادته محذفة"
-
-msgid "Certificates exported to Excel"
-msgstr "شهادات صدرت إلى شركة Excel"
-
-msgid "Files generated on the server"
-msgstr "الملفات المتولدة على الخادم"
-
-msgid "Server file generation failed"
-msgstr "ملف سيرفر فشل"
-
-msgid "Person added"
-msgstr "أضيف شخص آخر"
-
-msgid "Person updated"
-msgstr "تحديث الشخصية"
-
-msgid "Person deleted"
-msgstr "الشخص المحذوب"
-
-msgid "Template saved"
-msgstr "تم حفظ القالب"
-
-msgid "Template deleted"
-msgstr "النموذج المحذف"
-
-msgid "Provider saved"
-msgstr "الادخار انقذ"
-
-msgid "Provider deleted"
-msgstr "الادخار محذوف"
-
-msgid "Provider test"
-msgstr "اختبار الادخار"
-
-msgid "Settings saved"
-msgstr "تم حفظ الإعدادات"
-
-msgid "Message queued"
-msgstr "رسالة تم تصفيتها"
-
-msgid "Message sent"
-msgstr "تم إرسال الرسالة"
-
-msgid "Message failed"
-msgstr "الرسالة فشلت"
-
-msgid "Message scheduled for retry"
-msgstr "رسالة من المقرر إعادة النظر فيها"
-
-msgid "Message cancelled"
-msgstr "الرسالة الملغاة"
-
-msgid "Bulk send started"
-msgstr "تم إرسالها"
-
-msgid "Number added to contacts"
-msgstr "العدد المضاف إلى الاتصالات"
-
-msgid "Number removed from contacts"
-msgstr "العدد المبعد من الاتصالات"
-
 msgid "View certificate"
 msgstr "عرض الشهادة"
 
 msgid "View in queue"
 msgstr "يقظة في الطريق"
 
-msgid "You do not have permission to download logs."
-msgstr "ليس لديكِ إذن لتحميل السجلات"
+msgid "[['%dviews', 'tr']]"
+msgid_plural "[['%dviews', 'tr']]"
+msgstr[0] "مشاهدات %d"
+msgstr[1] "مشاهدات %d"
+
+msgid "[['%dregistration', 'tr']]"
+msgid_plural "[['%dregistration', 'tr']]"
+msgstr[0] "تسجيل %d"
+msgstr[1] "تسجيل %d"
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgstr " يوجد قالب نشط%d. يوجد قالب نشط%d."
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr " رسالة%1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة%1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
+
+msgid "[['%dmessage could not be sent.', 'tr']]"
+msgid_plural "[['%dmessage could not be sent.', 'tr']]"
+msgstr[0] "تعذر إرسال رسالة %d."
+msgstr[1] "تعذر إرسال رسالة %d."
+
+msgid "[['%dmessage sent, no failure.', 'tr']]"
+msgid_plural "[['%dmessage sent, no failure.', 'tr']]"
+msgstr[0] "تم إرسال رسالة %d، لم يحدث فشل."
+msgstr[1] "تم إرسال رسالة %d، لم يحدث فشل."
+
+msgid "[['%dhas an open event, its page is live on the site.', 'tr']]"
+msgid_plural "[['%dhas open events, its pages are live on the site.', 'tr']]"
+msgstr[0] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+msgstr[1] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+
+msgid "[['saplings were planted', 'tr']]"
+msgid_plural "[['saplings were planted', 'tr']]"
+msgstr[0] "تم زرع الشتلات\"، \"tr\"]]"
+msgstr[1] "تم زرع الشتلات\"، \"tr\"]]"
+
+msgid "[['saplings were collected', 'tr']]"
+msgid_plural "[['saplings were collected', 'tr']]"
+msgstr[0] "تم جمع الشتلات"
+msgstr[1] "تم جمع الشتلات"
+
+msgid "[['%scontributed by', 'tr']]"
+msgid_plural "[['%scontributed by', 'tr']]"
+msgstr[0] "مساهمة %sبواسطة"
+msgstr[1] "مساهمة %sبواسطة"
+
+msgid "[['Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs.', 'tr']]"
+msgstr "قوالب الشهادات، إنشاء الشهادة من خلال معاينة PDF مباشرة، صفحة التحقق /الشهادة/{kod}، إرسال البريد الإلكتروني / الرسائل القصيرة (Netgsm) / WhatsApp (Evolution API)، قائمة الانتظار غير المتزامنة، تسجيل جهات الاتصال والسجلات التفصيلية."
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgid_plural "\\n There is active template%d. There is active template%d.\\n"
+msgstr[0] " يوجد قالب نشط%d. يوجد قالب نشط%d."
+msgstr[1] " يوجد قالب نشط%d. يوجد قالب نشط%d."
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgid_plural "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr[0] " رسالة%1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة%1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
+msgstr[1] " رسالة%1$dتنتظر أكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s. رسالة%1$dمعلقة لأكثر من 10 دقائق؛ قد لا تعمل قائمة الانتظار. المعالج: %2$s، التشغيل الأخير: %3$s."
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr "مشاهدات%d\u0000مشاهدات%d\u0000مشاهدات%d\u0000مشاهدات%d\u0000مشاهدات%d\u0000مشاهدات%d"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr "تسجيل%d\u0000تسجيل%d\u0000تسجيل%d\u0000تسجيل%d\u0000تسجيل%d\u0000تسجيل%d"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr "تعذر إرسال رسالة%d.\u0000تعذر إرسال رسالة%d.\u0000تعذر إرسال رسالة%d.\u0000تعذر إرسال رسالة%d.\u0000تعذر إرسال رسالة%d.\u0000تعذر إرسال رسالة%d."
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr "تم إرسال رسالة%d، لم يحدث فشل.\u0000تم إرسال رسالة%d، لم يحدث فشل.\u0000تم إرسال رسالة%d، لم يحدث فشل.\u0000تم إرسال رسالة%d، لم يحدث فشل.\u0000تم إرسال رسالة%d، لم يحدث فشل.\u0000تم إرسال رسالة%d، لم يحدث فشل."
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr " لدى%dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى%dحدث مفتوح، وصفحته موجودة على الموقع مباشرة.\u0000 لدى%dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى%dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى%dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى%dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr "تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr "تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr "مساهمة%sبواسطة\u0000مساهمة%sبواسطة\u0000مساهمة%sبواسطة\u0000مساهمة%sبواسطة\u0000مساهمة%sبواسطة\u0000مساهمة%sبواسطة"
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgid_plural "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr[0] "مشاهدات%d"
+msgstr[1] "مشاهدات%d"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgid_plural "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr[0] "تسجيل%d"
+msgstr[1] "تسجيل%d"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgid_plural "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr[0] "تعذر إرسال رسالة%d."
+msgstr[1] "تعذر إرسال رسالة%d."
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgid_plural "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr[0] "تم إرسال رسالة%d، لم يحدث فشل."
+msgstr[1] "تم إرسال رسالة%d، لم يحدث فشل."
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgid_plural "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr[0] " لدى%dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+msgstr[1] " لدى%dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgid_plural "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr[0] "تم زرع الشتلات\"، \"tr\"]]"
+msgstr[1] "تم زرع الشتلات\"، \"tr\"]]"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgid_plural "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr[0] "تم جمع الشتلات"
+msgstr[1] "تم جمع الشتلات"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgid_plural "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr[0] "مساهمة%sبواسطة"
+msgstr[1] "مساهمة%sبواسطة"
+
+msgid "Fidan hedefi ilerlemesi"
+msgstr "تقدم هدف الشتلة"
+
+msgid "Kayıt yok"
+msgstr "لا يوجد سجل"
+
+msgid "Sertifika bulunamadı"
+msgstr "لم يتم العثور على الشهادة"
+
+msgid "Bağlantıyı eksik kopyalamış olabilirsiniz. Kodu kontrol edin ya da aşağıdan sertifikanızı isteyin."
+msgstr "ربما تم نسخ الرابط بشكل غير كامل. تحقق من الرمز أو اطلب شهادتك أدناه."
+
+msgid "İptal edilmiş sertifika"
+msgstr "الشهادة الملغاة"
+
+msgid "Doğrulanmış sertifika"
+msgstr "شهادة تم التحقق منها"
+
+msgid "İPTAL"
+msgstr "تم الإلغاء"
+
+msgid "Ad Soyad"
+msgstr "الاسم الكامل"
+
+msgid "Sertifika No"
+msgstr "رقم الشهادة"
+
+msgid "Düzenlenme tarihi"
+msgstr "تاريخ الإصدار"
+
+msgid "Düzenleyen"
+msgstr "صادرة عن"
+
+msgid "Doğrulama kodu"
+msgstr "رمز التحقق"
+
+msgid "PDF indir"
+msgstr "تحميل قوات الدفاع الشعبي"
+
+msgid "Paylaş"
+msgstr "شارك"
+
+msgid "LinkedIn'e ekle"
+msgstr "أضف إلى لينكدإن"
+
+msgid "Linki kopyala"
+msgstr "انسخ الرابط"
+
+msgid "Bu sertifika düzenleyen kurum tarafından iptal edilmiştir ve geçerli değildir."
+msgstr "لقد تم إبطال هذه الشهادة من قبل المنظمة المصدرة لها ولم تعد صالحة."
+
+msgid "Bu sayfa sertifikanın %s kayıtlarında bulunduğunu doğrular."
+msgstr "تؤكد هذه الصفحة أن الشهادة مسجلة في %s."
+
+msgid "Sorgulama kapalı."
+msgstr "تم تعطيل البحث."
+
+msgid "Çok fazla deneme. Lütfen daha sonra tekrar deneyin."
+msgstr "محاولات كثيرة جدًا. يرجى المحاولة مرة أخرى في وقت لاحق."
+
+msgid "Geçerli bir telefon numarası ya da e-posta girin."
+msgstr "أدخل رقم هاتف أو عنوان بريد إلكتروني صالحًا."
+
+msgid "Merhaba %1$s,\n\n%2$s sertifikalarınız:\n%3$s"
+msgstr "مرحبًا %1$s،\n\nشهادات %2$s الخاصة بك: %3$s"
+
+msgid "Sertifikalarınız"
+msgstr "شهاداتك"
+
+msgid "Bu bilgiyle kayıtlı bir sertifika varsa bağlantısı birkaç dakika içinde size gönderilecek."
+msgstr "إذا تم تسجيل شهادة بهذه التفاصيل، فسيتم إرسال رابطها إليك خلال دقائق قليلة."
+
+msgid "Tamam"
+msgstr "حسنًا"
+
+msgid "Uyarı"
+msgstr "تحذير"
+
+msgid "Hata"
+msgstr "خطأ"
+
+msgid "Bilgi"
+msgstr "معلومات"
+
+msgid "WhatsApp/SMS bağlantılarını test et"
+msgstr "اختبار اتصالات WhatsApp/SMS"
+
+msgid "Sistem kontrolü"
+msgstr "فحص النظام"
+
+msgid "Kurulumun, cron'un ve gönderimin yerli yerinde olup olmadığı. Sayfa her açıldığında yeniden kontrol edilir. WhatsApp/SMS bağlantıları ve testleri Flux Mail'dedir."
+msgstr "ما إذا كان الإعداد والكرون والإرسال موجودين أم لا. يتم التحقق مرة أخرى في كل مرة تفتح فيها هذه الصفحة. اتصالات واختبارات WhatsApp/SMS مباشرة في Flux Mail."
+
+msgid "Yetki yok"
+msgstr "غير مسموح"
+
+msgid "Geçerli"
+msgstr "صالح"
+
+msgid "İptal edildi"
+msgstr "تم إبطاله"
+
+msgid "Tarih"
+msgstr "التاريخ"
+
+msgid "Telefon"
+msgstr "الهاتف"
+
+msgid "E-posta"
+msgstr "البريد الإلكتروني"
+
+msgid "Etkinlik"
+msgstr "حدث"
+
+msgid "Şablon"
+msgstr "القالب"
+
+msgid "Referans"
+msgstr "المُحيل"
+
+msgid "Oluşturan"
+msgstr "تم إنشاؤها بواسطة"
+
+msgid "Durum"
+msgstr "الحالة"
+
+msgid "Görüntülenme"
+msgstr "وجهات النظر"
+
+msgid "Gönderilen mesaj"
+msgstr "الرسائل المرسلة"
+
+msgid "Sertifika linki"
+msgstr "رابط الشهادة"
+
+msgctxt "excel file name"
+msgid "sertifikalar"
+msgstr "شهادات"
+
+msgid "Sertifikalar"
+msgstr "الشهادات"
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
+msgstr "لا يحتوي الخادم على ZipArchive (امتداد PHP المضغوط)؛ لا يمكن إنشاء ملف Excel."
+
+msgid "Excel dosyası oluşturulamadı."
+msgstr "لا يمكن إنشاء ملف Excel."
+
+msgid "Bağış sayfasında"
+msgstr "على صفحة التبرع"
+
+msgid "Bağış sayfası"
+msgstr "صفحة التبرع"
+
+msgid "Bağışçı bu tasarımı bağış sayfasında seçebilir"
+msgstr "يمكن للمانحين اختيار هذا التصميم على صفحة التبرع"
+
+msgid "Başlık (grup)"
+msgstr "العنوان (المجموعة)"
+
+msgid "Sıra"
+msgstr "النظام"
+
+msgid "Bağışçı tasarımı seçer, şablondaki metin, tarih ve seçim alanlarını (ör. alıcı adı, mesaj) doldurur. Fiyat bağış türünden gelir."
+msgstr "يختار المانح التصميم ويملأ حقول النص والتاريخ والاختيار الخاصة بالقالب (على سبيل المثال، اسم المستلم، الرسالة). السعر يأتي من نوع التبرع."
+
+msgid "Sertifika seçmediniz."
+msgstr "لم يتم تحديد أي شهادات."
+
+msgid "%d mesaj kuyruğa alındı."
+msgstr "رسائل %d في قائمة الانتظار."
+
+msgid "%d sertifika güncellendi."
+msgstr "تم تحديث شهادات %d."
+
+msgid "Excel indir"
+msgstr "تحميل اكسل"
+
+msgid "Yeni sertifika"
+msgstr "شهادة جديدة"
+
+msgid "Ad, telefon, e-posta, sertifika no…"
+msgstr "الاسم، الهاتف، البريد الإلكتروني، رقم الشهادة..."
+
+msgid "Tüm durumlar"
+msgstr "جميع الحالات"
+
+msgid "İptal"
+msgstr "تم الإلغاء"
+
+msgid "Tüm etkinlikler"
+msgstr "جميع الأحداث"
+
+msgid "Etkinliksiz (%d)"
+msgstr "لا يوجد حدث (%d)"
+
+msgid "arşiv"
+msgstr "مؤرشف"
+
+msgid "Tüm şablonlar"
+msgstr "جميع القوالب"
+
+msgid "Tüm referanslar"
+msgstr "جميع المراجعين"
+
+msgid "Referanssız (%d)"
+msgstr "لا يوجد مُحيل (%d)"
+
+msgid "Oluşturan: herkes"
+msgstr "أنشئ بواسطة: أي شخص"
+
+msgid "Filtrele"
+msgstr "تصفية"
+
+msgid "Seçilenlere…"
+msgstr "الإجراءات الجماعية..."
+
+msgid "WhatsApp ile gönder"
+msgstr "إرسال عبر الواتساب"
+
+msgid "SMS ile gönder"
+msgstr "إرسال عبر الرسائل القصيرة"
+
+msgid "E-posta ile gönder"
+msgstr "إرسال عبر البريد الإلكتروني"
+
+msgid "İptal et"
+msgstr "إبطال"
+
+msgid "Geçerli yap"
+msgstr "جعل صالحة"
+
+msgid "Etkinliğe ata…"
+msgstr "إسناد إلى الحدث..."
+
+msgid "Referans ata…"
+msgstr "تعيين المُحيل..."
+
+msgid "Kalıcı sil"
+msgstr "حذف نهائيا"
+
+msgid "— Etkinliksiz —"
+msgstr "— لا يوجد حدث —"
+
+msgid "— Referans yok —"
+msgstr "- لا يوجد مرجع -"
+
+msgid "Seçilenlere uygulansın mı?"
+msgstr "تنطبق على العناصر المحددة؟"
+
+msgid "Uygula"
+msgstr "تطبيق"
+
+msgid "Sertifika"
+msgstr "شهادة"
+
+msgid "Kişi"
+msgstr "شخص"
+
+msgid "Etkinlik / Şablon"
+msgstr "الحدث / القالب"
+
+msgid "Gönderimler"
+msgstr "التسليم"
+
+msgid "Referans / Oluşturan"
+msgstr "المُحيل / تم الإنشاء بواسطة"
+
+msgid "Henüz sertifika yok."
+msgstr "لا توجد شهادات بعد."
+
+msgid "İlk sertifikayı oluşturun"
+msgstr "إنشاء الشهادة الأولى"
+
+msgid "Gerçek oluşturma: %s"
+msgstr "تم إنشاؤه بالفعل: %s"
+
+msgid "geçmiş tarihli"
+msgstr "بأثر رجعي"
+
+msgid "%d görüntülenme"
+msgstr "%d مشاهدات\u0000عرض %d\u0000%d مشاهدات\u0000%d مشاهدات\u0000%d مشاهدات\u0000%d مشاهدات"
+
+msgid "Kayıtlı kişi: %s"
+msgstr "الشخص المسجل: %s"
+
+msgid "oluşturan: %s"
+msgstr "تم إنشاؤها بواسطة: %s"
+
+msgid "İşlemler"
+msgstr "الإجراءات"
+
+msgid "Sayfayı aç"
+msgstr "افتح الصفحة"
+
+msgid "Başka birine gönder…"
+msgstr "أرسل إلى شخص آخر..."
+
+msgid "Referansı güncelle…"
+msgstr "تحديث المرجع..."
+
+msgid "Düzenle"
+msgstr "تحرير"
+
+msgid "Sertifika iptal edilsin mi? Link açılınca \"iptal edildi\" yazar."
+msgstr "هل تريد إلغاء هذه الشهادة؟ سيظهر الرابط \"تم إبطاله\"."
+
+msgid "Gönderim geçmişi"
+msgstr "تاريخ التسليم"
+
+msgid "Flux Mail'de bağlantı yok"
+msgstr "لا يوجد اتصال في Flux Mail"
+
+msgid "Flux Mail etkin değil"
+msgstr "Flux Mail غير نشط"
+
+msgid "ekle"
+msgstr "إضافة"
+
+msgid "Eklentiler"
+msgstr "الإضافات"
+
+msgid "%d kayıt"
+msgstr "سجلات %d\u0000سجل %d\u0000سجلات %d\u0000سجلات %d\u0000سجلات %d\u0000سجلات %d"
+
+msgid "Pasif"
+msgstr "غير نشط"
+
+msgid "Babalar Günü Sertifikası"
+msgstr "شهادة عيد الأب"
+
+msgid "İçimden Geldi Sertifikası"
+msgstr "فقط لأن الشهادة"
+
+msgid "Doğum Günü Hediyesi"
+msgstr "هدية عيد ميلاد"
+
+msgid "Geçmiş Olsun"
+msgstr "شفاء قريبا"
+
+msgid "İlk İş Günü"
+msgstr "اليوم الأول في العمل"
+
+msgid "Taziye Sertifikası"
+msgstr "شهادة عزاء"
+
+msgid "Anneler Günü Sertifikası"
+msgstr "شهادة عيد الأم"
+
+msgid "Düğün Fidan Bağışı"
+msgstr "التبرع بشتلة الزفاف"
+
+msgid "Öğretmenler Günü Sertifikası"
+msgstr "شهادة يوم المعلم"
+
+msgid "Teşekkür Ederim Sertifikası"
+msgstr "شهادة شكر"
+
+msgid "Hoş Geldin Bebek Sertifikası"
+msgstr "مرحبا بكم شهادة الطفل"
+
+msgid "Düğün Tebrik Sertifikası"
+msgstr "شهادة تهنئة بالزواج"
+
+msgid "Evlilik Yıldönümü Sertifikası"
+msgstr "شهادة ذكرى الزواج"
+
+msgid "Fidan Bağış Sertifikası (tek isimli)"
+msgstr "شهادة التبرع بالشتلات (اسم واحد)"
+
+msgid "Fidan Bağışı (çift isimli, fidan sayılı)"
+msgstr "التبرع بالشتلات (اسمان، عدد الشتلات)"
+
+msgid "Fidan Bağış Sertifikası (çift isimli)"
+msgstr "شهادة التبرع بالشتلات (اسمين)"
+
+msgid "Alıcı adı"
+msgstr "اسم المستلم"
+
+msgid "Bağışlayan (sizin adınız)"
+msgstr "الجهة المانحة (اسمك)"
+
+msgid "Anılan kişi"
+msgstr "تذكرت الشخص"
+
+msgid "Fidan sayısı"
+msgstr "عدد الشتلات"
+
+msgid "%d e-kart tasarımı pasif şablon olarak eklendi. Aktif yaptığınız tasarımlar bağış sayfasında seçilebilir."
+msgstr "تمت إضافة تصميمات البطاقة الإلكترونية %d كقوالب غير نشطة. يمكن اختيار التصاميم التي تقوم بتنشيطها من صفحة التبرع."
+
+msgid "Tüm e-kart tasarımları zaten ekli."
+msgstr "تمت إضافة جميع تصميمات البطاقات الإلكترونية بالفعل."
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok."
+msgstr "لا يحتوي الخادم على ZipArchive (امتداد PHP المضغوط)."
+
+msgid "Hazır e-kartlar"
+msgstr "البطاقات الإلكترونية الجاهزة"
+
+msgid "(%1$d/%2$d eklendi)"
+msgstr "(تمت إضافة %1$d/%2$d)"
+
+msgid "Eksik e-kart tasarımları pasif şablon olarak eklensin mi?"
+msgstr "هل ترغب في إضافة تصميمات البطاقة الإلكترونية المفقودة كقوالب غير نشطة؟"
+
+msgid "İçe aktar"
+msgstr "استيراد"
+
+msgid "Görselleri zip indir"
+msgstr "تحميل الصور بصيغة zip"
+
+msgid "Flux Mail (kurumsal şablon)"
+msgstr "Flux Mail (قالب المؤسسة)"
+
+msgid "%s önce"
+msgstr "منذ %s"
+
+msgid "Sertifika · Kurulum"
+msgstr "الشهادات · الإعداد"
+
+msgid "Sertifika · Gönderim ve cron"
+msgstr "الشهادات · إرسال وكرون"
+
+msgid "Sertifika · Site"
+msgstr "الشهادات · الموقع"
+
+msgid "Veritabanı tabloları"
+msgstr "جداول قاعدة البيانات"
+
+msgid "Eksik tablo: %s. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "الجدول المفقود: %s. قم بإلغاء تنشيط البرنامج المساعد وإعادة تنشيطه."
+
+msgid "Veritabanı güncellemesi bekliyor; bir yönetici sayfası açıldığında tamamlanır."
+msgstr "تحديث قاعدة البيانات معلق؛ يكتمل عند فتح صفحة المسؤول."
+
+msgid "Tüm tablolar var. Eklenti %1$s, veritabanı sürümü %2$s."
+msgstr "جميع الجداول موجودة البرنامج المساعد %1$s، إصدار قاعدة البيانات %2$s."
+
+msgid "Dosya klasörü"
+msgstr "مجلد الملفات"
+
+msgid "Sertifika PDF ve görselleri için klasör yazılabilir."
+msgstr "المجلد الخاص بملفات PDF والصور الخاصة بالشهادات قابل للكتابة."
+
+msgid "%s yazılamıyor; sertifika dosyaları kaydedilemez. Klasör izinlerini (755) kontrol edin."
+msgstr "%s غير قابل للكتابة؛ لا يمكن حفظ ملفات الشهادة. تحقق من أذونات المجلد (755)."
+
+msgid "Sertifika sayfası adresi"
+msgstr "عنوان صفحة الشهادة"
+
+msgid "Kalıcı bağlantılar \"Düz\" ayarında; sertifika linkleri ?flxs_kod= biçiminde çalışır. \"Yazı adı\" önerilir."
+msgstr "تم ضبط الروابط الدائمة على \"عادي\"؛ تعمل روابط الشهادات كـ ?flxs_kod=. يوصى باستخدام \"اسم المشاركة\"."
+
+msgid "Kalıcı bağlantılar"
+msgstr "الروابط الدائمة"
+
+msgid "Sertifika adres kuralı kayıtlı değil; linkler 404 verebilir. Kalıcı bağlantılar sayfasında \"Değişiklikleri kaydet\"e basın."
+msgstr "لم يتم تسجيل قاعدة URL للشهادة؛ قد ترجع الروابط 404. اضغط على \"حفظ التغييرات\" في صفحة الروابط الدائمة."
+
+msgid "Sertifikalar %s{kod} adresinde açılır."
+msgstr "الشهادات مفتوحة في %s{code}."
+
+msgid "Sertifika şablonları"
+msgstr "قوالب الشهادات"
+
+msgid "%d aktif şablon var."
+msgstr "قوالب %d النشطة.\u0000قالب %d النشط.\u0000قوالب %d النشطة.\u0000قوالب %d النشطة.\u0000قوالب %d النشطة.\u0000قوالب %d النشطة."
+
+msgid "Aktif şablon yok; sertifika oluşturulamaz."
+msgstr "لا يوجد قالب نشط؛ لا يمكن إنشاء الشهادات."
+
+msgid "Şablonlar"
+msgstr "قوالب"
+
+msgid "Eklenti dosyaları"
+msgstr "ملفات البرنامج المساعد"
+
+msgid "Eksik dosya: %s. Eklenti zip'ini yeniden yükleyin."
+msgstr "الملف المفقود: %s. قم بتحميل البرنامج المساعد المضغوط مرة أخرى."
+
+msgid "PDF çizici, QR ve yazı tipleri yerinde."
+msgstr "يتوفر عارض PDF وQR والخطوط."
+
+msgid "Personel rolü"
+msgstr "دور الموظفين"
+
+msgid "\"Sertifika Personeli\" rolü tanımlı."
+msgstr "يوجد دور \"طاقم عمل الشهادة\"."
+
+msgid "\"Sertifika Personeli\" rolü yok. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "دور \"فريق عمل الشهادة\" مفقود. قم بإلغاء تنشيط البرنامج المساعد وإعادة تنشيطه."
+
+msgid "Gönderim kuyruğu (cron)"
+msgstr "قائمة انتظار الإرسال (كرون)"
+
+msgid "Dakikalık kuyruk görevi zamanlanmamış. Herhangi bir yönetici sayfasını yenileyin; düzelmezse eklentiyi yeniden etkinleştirin."
+msgstr "لم تتم جدولة مهمة قائمة الانتظار لكل دقيقة. إعادة تحميل أي صفحة إدارية؛ إذا استمرت المشكلة، قم بإعادة تنشيط البرنامج المساعد."
+
+msgid "Kuyruk"
+msgstr "قائمة الانتظار"
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s.\u0000رسالة %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s.\u0000رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s.\u0000رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s.\u0000رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s.\u0000رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد لا تكون قائمة الانتظار قيد التشغيل. العداء: %2$s، التشغيل الأخير: %3$s."
+
+msgid "hiç"
+msgstr "أبدا"
+
+msgid "WP-Cron kapalı (DISABLE_WP_CRON); hosting panelinde wp-cron.php için dakikalık cron tanımlı olmalı."
+msgstr "تم تعطيل WP-Cron (DISABLE_WP_CRON)؛ يجب تعيين cron لكل دقيقة لـ wp-cron.php في لوحة الاستضافة."
+
+msgid "İşleyici: %1$s. Son çalışma %2$s; cron seyrek tetikleniyor. Bekleyen mesaj yok. Düzenli trafik yoksa hosting panelinden wp-cron.php için dakikalık cron önerilir."
+msgstr "العداء: %1$s. آخر تشغيل لـ%2$s؛ حرائق كرون نادرا. لا توجد رسائل في انتظار. بدون حركة مرور منتظمة، يوصى بإجراء عملية cron لكل دقيقة لـ wp-cron.php في لوحة الاستضافة."
+
+msgid "İşleyici: %1$s. Son çalışma: %2$s. Bekleyen eski mesaj yok."
+msgstr "العداء: %1$s. التشغيل الأخير: %2$s. لا توجد رسائل قديمة في انتظار."
+
+msgid "henüz kaydedilmedi"
+msgstr "لم تسجل بعد"
+
+msgid "Son 24 saatte gönderim"
+msgstr "إرسال في آخر 24 ساعة"
+
+msgid "%d mesaj gönderilemedi."
+msgstr "فشلت رسائل %d.\u0000فشلت رسالة %d.\u0000فشلت رسائل %d.\u0000فشلت رسائل %d.\u0000فشلت رسائل %d.\u0000فشلت رسائل %d."
+
+msgid "Başarısızları gör"
+msgstr "فشل العرض"
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgstr "تم إرسال رسائل %d، ولم يفشل أي منها.\u0000تم إرسال رسالة %d، ولم يفشل أي منها.\u0000تم إرسال رسائل %d، ولم يفشل أي منها.\u0000تم إرسال رسائل %d، ولم يفشل أي منها.\u0000تم إرسال رسائل %d، ولم يفشل أي منها.\u0000تم إرسال رسائل %d، ولم يفشل أي منها."
+
+msgid "Günlük temizlik görevi"
+msgstr "مهمة التنظيف اليومية"
+
+msgid "Günlük görev (eski kayıtların temizliği) zamanlanmamış; bir yönetici sayfasını yenileyin."
+msgstr "لم تتم جدولة المهمة اليومية (تنظيف السجل القديم)؛ إعادة تحميل صفحة المسؤول."
+
+msgid "Flux Mail etkin değil. Sertifikalar WhatsApp ve SMS ile gönderilemez; e-posta WordPress'in kendi gönderimiyle (wp_mail) gider. Flux Mail eklentisini kurup etkinleştirin."
+msgstr "Flux Mail غير نشط. لا يمكن إرسال الشهادات عن طريق الواتساب أو الرسائل النصية القصيرة. يمر البريد الإلكتروني عبر WordPress (wp_mail). تثبيت وتفعيل Flux Mail."
+
+msgid "%s gönderimi"
+msgstr "إرسال %s"
+
+msgid "Flux Mail bağlantısıyla gönderiliyor: %s."
+msgstr "تم الإرسال عبر اتصال Flux Mail: %s."
+
+msgid "Son başarılı gönderim %s."
+msgstr "آخر إرسال ناجح %s."
+
+msgid "Bağlantılar"
+msgstr "اتصالات"
+
+msgid "%1$s bağlantısı kurulmamış; %1$s ile sertifika gönderilmez."
+msgstr "لم يتم إعداد اتصال %1$s؛ لا يتم إرسال الشهادات بواسطة %1$s."
+
+msgid "Flux Mail'de etkin %s bağlantısı yok; bu kanaldan sertifika gönderilemez."
+msgstr "ليس لدى Flux Mail اتصال %s نشط؛ لا يمكن إرسال الشهادات على تلك القناة."
+
+msgid "Sertifika e-postaları Flux Mail üzerinden kurumsal şablonla gider (İletişim › E-postalar)."
+msgstr "تمر رسائل البريد الإلكتروني الخاصة بالشهادة عبر Flux Mail باستخدام قالب المؤسسة (الاتصالات › رسائل البريد الإلكتروني)."
+
+msgid "E-postalar"
+msgstr "رسائل البريد الإلكتروني"
+
+msgid "Tema uyumu"
+msgstr "توافق الموضوع"
+
+msgid "FluxWP teması (%s) aktif; etkinlik bölümü ve sertifika sayfası tema ile uyumlu."
+msgstr "سمة FluxWP (%s) نشطة؛ يتطابق قسم الأحداث وصفحة الشهادة مع الموضوع."
+
+msgid "Aktif tema: %s. Etkinlik bölümü yalnızca FluxWP temasında kendiliğinden görünür; diğer temalarda kısa kodla eklenir."
+msgstr "الموضوع النشط: %s. يظهر قسم الأحداث تلقائيًا في موضوع Örnek Vakfı فقط؛ في المواضيع الأخرى قم بإضافته برمز قصير."
+
+msgid "Devam eden etkinlikler"
+msgstr "الأحداث الجارية"
+
+msgid "Açık etkinlik yok; sitede etkinlik bölümü gizlenir."
+msgstr "لا توجد أحداث مفتوحة. قسم الأحداث مخفي على الموقع."
+
+msgid "Etkinlikler"
+msgstr "الأحداث"
+
+msgid "Sitede sayfası yayında olmayan açık etkinlik: %s. Etkinlik düzenleme ekranındaki \"Sitede yayınla\" ile düzeltin."
+msgstr "حدث مفتوح بدون صفحة منشورة: %s. قم بإصلاحه من خلال \"النشر في الموقع\" في شاشة تعديل الحدث."
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgstr "أحداث %d مفتوحة، ويتم نشر صفحاتها.\u0000حدث %d مفتوح، وتم نشر صفحته.\u0000أحداث %d مفتوحة، ويتم نشر صفحاتها.\u0000أحداث %d مفتوحة، ويتم نشر صفحاتها.\u0000أحداث %d مفتوحة، ويتم نشر صفحاتها.\u0000أحداث %d مفتوحة، ويتم نشر صفحاتها."
+
+msgid "Sertifika sorgulama"
+msgstr "بحث عن الشهادة"
+
+msgid "Sorgulama formu %s sayfasında."
+msgstr "نموذج البحث موجود على %s."
+
+msgid "Sorgulama açık ama [flx_sertifika_sorgula] kısa kodu yayında bir sayfada yok."
+msgstr "البحث قيد التشغيل، ولكن لا توجد صفحة منشورة تحتوي على الرمز القصير [flx_sertifika_sorgula]."
+
+msgid "Flux Forms entegrasyonu"
+msgstr "تكامل نماذج التدفق"
+
+msgid "Flux Forms yüklü; form otomasyonları sertifika oluşturup gönderebilir."
+msgstr "تم تثبيت Flux Forms؛ يمكن لأتمتة النماذج إنشاء الشهادات وإرسالها."
+
+msgid "Sunucuda PDF üretimi"
+msgstr "توليد PDF على الخادم"
+
+msgid "PHP GD (FreeType) eklentisi yok: PDF ve görseller yalnız tarayıcıda, sertifika sayfası ilk açıldığında oluşur."
+msgstr "ملحق PHP GD (FreeType) مفقود: يتم إنشاء ملفات PDF والصور في المتصفح فقط، عند فتح صفحة الشهادة لأول مرة."
+
+msgid "%d sertifikanın PDF'i ya da görseli eksik."
+msgstr "تفتقد شهادة %d ملف PDF أو الصورة الخاصة بها."
+
+msgid "Eksikleri oluştur"
+msgstr "إنشاء الملفات المفقودة"
+
+msgid "Açık. Yeni sertifikaların PDF'i ve görselleri sunucuda arka planda oluşur."
+msgstr "على. يتم إنشاء ملفات PDF وصور الشهادات الجديدة في الخلفية على الخادم."
+
+msgid "Eksik sertifika dosyalarını oluştur"
+msgstr "إنشاء ملفات الشهادات المفقودة"
+
+msgid "PDF'i ya da görseli eksik en çok 25 sertifikanın dosyalarını sunucuda üretir."
+msgstr "يُنشئ ملفات على الخادم لما يصل إلى 25 شهادة تفتقد إلى ملف PDF أو صورة."
+
+msgid "%1$d sertifikanın dosyaları oluşturuldu, %2$d hata."
+msgstr "الملفات التي تم إنشاؤها لشهادات %1$d، أخطاء %2$d."
+
+msgid "%d sertifika kaldı, tekrar basın."
+msgstr "شهادات %d متبقية، اضغط مرة أخرى."
+
+msgid "Devam Eden Etkinlikler"
+msgstr "الأحداث الجارية"
+
+msgid "Fidanlarınız bu etkinliklerde toprakla buluşuyor. Siz de bu süreçte fidan bağışıyla bir katkıda bulunabilirsiniz."
+msgstr "يتم زرع شتلاتك في هذه الأحداث. أنت أيضاً يمكنك المساهمة من خلال التبرع بالشتلات."
+
+msgid "Etkinlik konumu"
+msgstr "موقع الحدث"
+
+msgctxt "event date format"
+msgid "j F Y, l"
+msgstr "ل، ف ي، ي"
+
+msgid "fidan dikildi"
+msgstr "زرعت شتلات\u0000زرعت شتلة\u0000زرعت شتلات\u0000زرعت شتلات\u0000زرعت شتلات\u0000زرعت شتلات"
+
+msgid "fidan toplandı"
+msgstr "الشتلات التي تم جمعها\u0000شتلة تم جمعها\u0000الشتلات التي تم جمعها\u0000الشتلات التي تم جمعها\u0000الشتلات التي تم جمعها\u0000الشتلات التي تم جمعها"
+
+msgctxt "short date format"
+msgid "j F"
+msgstr "ف ي"
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, %s civarında burada paylaşacağız."
+msgstr "يتم الإعلان عن موقع الزراعة من قبل السلطات قبل 10 أيام من الحدث. سنشاركه هنا حول %s."
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, burada paylaşacağız."
+msgstr "يتم الإعلان عن موقع الزراعة من قبل السلطات قبل 10 أيام من الحدث. سوف نشاركها هنا"
+
+msgid "Konum yakında"
+msgstr "الموقع قريبا"
+
+msgid "Etkinlik alanı"
+msgstr "موقع الحدث"
+
+msgid "Yol tarifi al"
+msgstr "احصل على الاتجاهات"
+
+msgid "Haritayı göster"
+msgstr "عرض الخريطة"
+
+msgid "Google Haritalar yüklenir"
+msgstr "يقوم بتحميل خرائط جوجل"
+
+msgid "Hedef %s fidan"
+msgstr "الهدف: شتلات %s"
+
+msgid "%%%s"
+msgstr "%s%%"
+
+msgid "Tamamlanan etkinlik"
+msgstr "حدث مكتمل"
+
+msgid "Fidan sayacı"
+msgstr "عداد الشتلة"
+
+msgid "fidan toprakla buluştu"
+msgstr "زرعت شتلات"
+
+msgid "%s kişi katkıda bulundu"
+msgstr "ساهم %s من الأشخاص\u0000ساهم شخص %s\u0000ساهم %s من الأشخاص\u0000ساهم %s من الأشخاص\u0000ساهم %s من الأشخاص\u0000ساهم %s من الأشخاص"
+
+msgctxt "card date format"
+msgid "j F Y"
+msgstr "ف ي، ي"
+
+msgid "Saat %s"
+msgstr "الوقت: %s"
+
+msgid "Bu etkinlik tamamlandı. Katkı veren herkese teşekkür ederiz."
+msgstr "هذا الحدث كامل. شكرا لكل من ساهم."
+
+msgid "Bu etkinlik için fidan bağışla"
+msgstr "التبرع بالشتلات لهذا الحدث"
+
+msgid "Bağışınız sayaca anında eklenir."
+msgstr "تتم إضافة تبرعك إلى العداد على الفور."
+
+msgid "Fidan dikim etkinlikleri"
+msgstr "فعاليات زراعة الأشجار"
+
+msgid "Konum yakında açıklanacak"
+msgstr "سيتم الإعلان عن المكان"
+
+msgid "Detaylar"
+msgstr "التفاصيل"
+
+msgid "Fidan bağışla"
+msgstr "تبرع بالشتلات"
+
+msgid "Sistem"
+msgstr "النظام"
+
+msgid "Bekliyor"
+msgstr "في قائمة الانتظار"
+
+msgid "Gönderiliyor"
+msgstr "إرسال"
+
+msgid "Gönderildi"
+msgstr "تم الإرسال"
+
+msgid "Başarısız"
+msgstr "فشل"
+
+msgid "Sunucuda GD (FreeType) eklentisi yok."
+msgstr "لا يحتوي الخادم على امتداد GD (FreeType)."
+
+msgid "Bu sertifikanın dosyaları şu an hazırlanıyor."
+msgstr "يتم الآن إعداد ملفات هذه الشهادة."
+
+msgid "Şablon bulunamadı."
+msgstr "لم يتم العثور على القالب."
+
+msgid "Arka plan PDF'i sunucuda okunamadı."
+msgstr "تعذرت قراءة ملف PDF الخاص بالخلفية على الخادم."
+
+msgid "Link kopyalandı"
+msgstr "تم نسخ الرابط"
+
+msgid "Linki kopyalayın:"
+msgstr "انسخ الرابط:"
+
+msgid "Gönderiliyor…"
+msgstr "جارٍ الإرسال..."
+
+msgid "Tamam."
+msgstr "تم."
+
+msgid "Bir hata oluştu."
+msgstr "حدث خطأ ما."
+
+msgid "Bağlantı hatası. Lütfen tekrar deneyin."
+msgstr "خطأ في الاتصال. يرجى المحاولة مرة أخرى."
+
+msgid "PDF kütüphanesi yüklenemedi (%s). Sayfayı yenileyip tekrar deneyin."
+msgstr "لا يمكن تحميل مكتبة PDF (%s). أعد تحميل الصفحة ثم حاول مرة أخرى."
+
+msgid "Sertifikanızı bulun"
+msgstr "ابحث عن شهادتك"
+
+msgid "Kayıt olurken verdiğiniz telefon numarasını ya da e-posta adresini yazın. Sertifika bağlantınızı yalnızca o adrese göndeririz."
+msgstr "أدخل رقم الهاتف أو عنوان البريد الإلكتروني الذي قمت بالتسجيل به. وسنرسل رابط شهادتك إلى هذا العنوان فقط."
+
+msgid "0532 123 45 67 ya da ornek@eposta.com"
+msgstr "0532 123 45 67 أو name@example.com"
+
+msgid "Gönder"
+msgstr "أرسل"
+
+msgid "Ad, e-posta ya da telefon"
+msgstr "الاسم أو البريد الإلكتروني أو الهاتف"
+
+msgid "Ad, numara ya da kod"
+msgstr "الاسم أو الرقم أو الرمز"
+
+msgid "Alıcı ya da konu"
+msgstr "المتلقي أو الموضوع"
+
+msgid "Fidan"
+msgstr "شتلات"
+
+msgid "Gönderim kuyruğa alındı"
+msgstr "في قائمة الانتظار للإرسال"
+
+msgid "Gönderim kuyruğu"
+msgstr "إرسال قائمة الانتظار"
+
+msgid "Gönderimler burada görünür."
+msgstr "تظهر عمليات الإرسال هنا."
+
+msgid "Kanal"
+msgstr "قناة"
+
+msgid "Kişi yok"
+msgstr "لا يوجد أشخاص"
+
+msgid "Kişiler"
+msgstr "الناس"
+
+msgid "Kod"
+msgstr "الكود"
+
+msgid "Kuyruk boş"
+msgstr "قائمة الانتظار فارغة"
+
+msgid "Numara"
+msgstr "رقم"
+
+msgid "Sertifika iptal edilsin mi?"
+msgstr "هل تريد إلغاء هذه الشهادة؟"
+
+msgid "Sertifika kesilen kişiler burada görünür."
+msgstr "يظهر هنا الأشخاص الذين حصلوا على الشهادة."
+
+msgid "Sertifika yok"
+msgstr "لا شهادات"
+
+msgid "Sertifikayı gönder"
+msgstr "أرسل الشهادة"
+
+msgid "Yeni sertifikalar burada görünür."
+msgstr "تظهر الشهادات الجديدة هنا."
+
+msgid "Yeniden aç"
+msgstr "استعادة"
+
+msgid "Yeniden açıldı"
+msgstr "المستعادة"
+
+msgid "Yeniden dene"
+msgstr "أعد المحاولة"
+
+msgid "Yeniden denenecek"
+msgstr "سيتم إعادة المحاولة"
+
+msgid "Özet"
+msgstr "ملخص"
+
+msgid "İptal edilen sertifika herkese açık sayfada görünmez."
+msgstr "يتم إخفاء الشهادة الملغاة على الصفحة العامة."
+
+msgid "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr "حدث %d مفتوح، وتم نشر صفحته."
+
+msgid "%d görüntülenme"
+msgid_plural "%d görüntülenme"
+msgstr[0] "%d مشاهدات"
+msgstr[1] "%d مشاهدات"
+
+msgid "%d kayıt"
+msgid_plural "%d kayıt"
+msgstr[0] "سجلات %d"
+msgstr[1] "سجلات %d"
+
+msgid "%d aktif şablon var."
+msgid_plural "%d aktif şablon var."
+msgstr[0] "توجد قوالب %d نشطة."
+msgstr[1] "توجد قوالب %d نشطة."
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgid_plural "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr[0] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
+msgstr[1] "رسائل %1$d تنتظر أكثر من 10 دقائق؛ قد تكون قائمة الانتظار متوقفة. المعالج: %2$s، التشغيل الأخير: %3$s."
+
+msgid "%d mesaj gönderilemedi."
+msgid_plural "%d mesaj gönderilemedi."
+msgstr[0] "تعذر إرسال رسائل %d."
+msgstr[1] "تعذر إرسال رسائل %d."
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgid_plural "%d mesaj gönderildi, başarısız yok."
+msgstr[0] "تم إرسال رسائل %d دون فشل."
+msgstr[1] "تم إرسال رسائل %d دون فشل."
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgid_plural "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr[0] "لقد نشرت أحداث %d المفتوحة صفحات."
+msgstr[1] "لقد نشرت أحداث %d المفتوحة صفحات."
+
+msgid "fidan dikildi"
+msgid_plural "fidan dikildi"
+msgstr[0] "زرعت شتلات"
+msgstr[1] "زرعت شتلات"
+
+msgid "fidan toplandı"
+msgid_plural "fidan toplandı"
+msgstr[0] "الشتلات التي تم جمعها"
+msgstr[1] "الشتلات التي تم جمعها"
+
+msgid "%s kişi katkıda bulundu"
+msgid_plural "%s kişi katkıda bulundu"
+msgstr[0] "ساهم %s من الأشخاص"
+msgstr[1] "ساهم %s من الأشخاص"
+
+msgid "Sertifika şablonları, canlı PDF önizlemeli sertifika oluşturma, /sertifika/{kod} doğrulama sayfası, e-posta / SMS (Netgsm) / WhatsApp (Evolution API) gönderimi, asenkron kuyruk, kişi kaydı ve detaylı loglar."
+msgstr "قوالب الشهادات، إنشاء الشهادة من خلال معاينة PDF مباشرة، صفحة التحقق /الشهادة/{kod}، إرسال البريد الإلكتروني / الرسائل القصيرة (Netgsm) / WhatsApp (Evolution API)، قائمة الانتظار غير المتزامنة، تسجيل جهات الاتصال والسجلات التفصيلية."
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr "مشاهدات %d\u0000مشاهدات %d\u0000مشاهدات %d\u0000مشاهدات %d\u0000مشاهدات %d\u0000مشاهدات %d"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgstr "تسجيل %d\u0000تسجيل %d\u0000تسجيل %d\u0000تسجيل %d\u0000تسجيل %d\u0000تسجيل %d"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr "تعذر إرسال رسالة %d.\u0000تعذر إرسال رسالة %d.\u0000تعذر إرسال رسالة %d.\u0000تعذر إرسال رسالة %d.\u0000تعذر إرسال رسالة %d.\u0000تعذر إرسال رسالة %d."
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr "تم إرسال رسالة %d، لم يحدث فشل.\u0000تم إرسال رسالة %d، لم يحدث فشل.\u0000تم إرسال رسالة %d، لم يحدث فشل.\u0000تم إرسال رسالة %d، لم يحدث فشل.\u0000تم إرسال رسالة %d، لم يحدث فشل.\u0000تم إرسال رسالة %d، لم يحدث فشل."
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى %dحدث مفتوح، وصفحته موجودة على الموقع مباشرة.\u0000 لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع.\u0000 لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgstr "تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]\u0000تم زرع الشتلات\"، \"tr\"]]"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgstr "تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات\u0000تم جمع الشتلات"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr "مساهمة %sبواسطة\u0000مساهمة %sبواسطة\u0000مساهمة %sبواسطة\u0000مساهمة %sبواسطة\u0000مساهمة %sبواسطة\u0000مساهمة %sبواسطة"
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgid_plural "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr[0] "مشاهدات %d"
+msgstr[1] "مشاهدات %d"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgid_plural "%dkayıt\\x00%dkayıt"
+msgstr[0] "تسجيل %d"
+msgstr[1] "تسجيل %d"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgid_plural "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr[0] "تعذر إرسال رسالة %d."
+msgstr[1] "تعذر إرسال رسالة %d."
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgid_plural "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr[0] "تم إرسال رسالة %d، لم يحدث فشل."
+msgstr[1] "تم إرسال رسالة %d، لم يحدث فشل."
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgid_plural "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr[0] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+msgstr[1] " لدى %dأحداث مفتوحة، وصفحاتها موجودة مباشرة على الموقع."
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgid_plural "fidan dikildi\\x00fidan dikildi"
+msgstr[0] "تم زرع الشتلات\"، \"tr\"]]"
+msgstr[1] "تم زرع الشتلات\"، \"tr\"]]"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgid_plural "fidan toplandı\\x00fidan toplandı"
+msgstr[0] "تم جمع الشتلات"
+msgstr[1] "تم جمع الشتلات"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgid_plural "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr[0] "مساهمة %sبواسطة"
+msgstr[1] "مساهمة %sبواسطة"
