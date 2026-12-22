@@ -1231,6 +1231,7 @@
 			setTimeout(function() {
 				const iti = window.intlTelInput(el_emsfb_%1$s, {
 					onlyCountries: %11$s,
+					initialCountry: "%13$s",
 					nationalMode: true,
 					autoPlaceholder: "polite",
 					placeholderNumberType: "MOBILE",
@@ -1291,7 +1292,9 @@
 			$texts['cpntl'],
 			EMSFB_PLUGIN_URL . 'includes/admin/assets/js/utils-efb.js',
 			$onlyCountries,
-			$form_id
+			$form_id,
+			// Flux: country chosen before a number is typed, as a two-letter code ('' = none); for a site in one country.
+			preg_replace( '/[^a-z]/', '', strtolower( (string) apply_filters( 'flxf_phone_country', '', $form_id ) ) )
 
     	);
 

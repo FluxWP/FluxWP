@@ -3,6 +3,7 @@
 ## 2.14.2
 
 - Form listesi, form oluşturucu, yanıtlar, otomasyonlar ve ödemeler sayfa yenilenmeden açılır; form oluşturucunun dosyaları yalnız o sayfada, gerektiğinde gelir.
+- Telefon alanında başta seçili ülke `flxf_phone_country` filtresiyle verilebilir (`tr`, `lv` gibi); verilmezse bugünkü gibi ziyaretçi seçer.
 - Zamanlanmış işler listesi her istekte yeniden yazılmaz.
 - Otomasyonlar ve ödemeler koyu temada okunur.
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

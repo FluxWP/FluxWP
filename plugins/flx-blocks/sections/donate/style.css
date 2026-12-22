@@ -15,6 +15,7 @@
 .flx-give__points li{display:flex;gap:.75rem;line-height:1.5}
 .flx-give__points .flx-ic{margin-block-start:.12em;color:var(--_at)}
 .flx-give__form,.flx-give__quick{min-width:0;padding:clamp(1.25rem,1rem + 2.4vw,2.75rem)}
+.flx-give__points+.flx-give__shop{margin-block-start:2rem}
 .flx-give__quick{display:grid;gap:.75rem}
 .flx-give__quick label{color:var(--s-head);font-weight:700}
 .flx-give__quick select{width:100%;min-height:3.25rem;padding:.6rem 1rem;border:1px solid var(--s-muted);border-radius:.6rem;background:var(--s-card);color:var(--s-head);font:inherit}

@@ -185,7 +185,7 @@ if (on('clicks')) {
   report('clicks: questions', out); await p.done();
 
   p = await open('hero-slider', { motion: true }); out = [];
-  const s = p.locator('.flx-s').first(), rail = s.locator('ul,ol').first(), left = () => rail.evaluate((e) => Math.abs(Math.round(e.scrollLeft)));
+  const s = p.locator('.flx-s').first(), rail = s.locator('.flx-slides__track'), left = () => rail.evaluate((e) => Math.abs(Math.round(e.scrollLeft)));
   const buttons = s.locator('button'); const n = await buttons.count();
   if (n < 2) out.push('no buttons'); else {
     const a = await left(); await buttons.nth(n - 1).click(); await p.waitForTimeout(1200); const b = await left(); if (a === b) out.push('next does not move the slides');
