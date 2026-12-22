@@ -1,6 +1,8 @@
 // Tasarım token'ları. Web'de CSS değişkenine, RN'de tema objesine çevrilir.
 // Marka renkleri (primary/accent) brand.json'dan gelir ve buradaki varsayılanı ezer.
 
+import { brandTones, type BrandTones } from './tones';
+
 export type ThemeMode = 'light' | 'dark';
 
 export interface BrandColors {
@@ -69,10 +71,34 @@ export function themeColors(mode: ThemeMode, brand: BrandColors): ThemeColors {
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
-/** Web: `--flux-*` CSS değişkenleri. */
+/** Flux Admin's variable for each tone. Its light / dark accent and its interaction tones are one set for the whole panel. */
+const ADMIN_TONES: Record<keyof BrandTones, string> = {
+  primary: '--flxa-accent',
+  onPrimary: '--flxa-on-accent',
+  primaryHover: '--flxa-accent-hover',
+  primaryActive: '--flxa-accent-active',
+  primaryText: '--flxa-accent-strong',
+  linkHover: '--flxa-link-hover',
+  focus: '--flxa-focus',
+  hover: '--flxa-hover',
+  press: '--flxa-press',
+  selected: '--flxa-sel',
+  selectedHover: '--flxa-sel-hover',
+  dangerSolid: '--flxa-danger',
+  dangerSolidHover: '--flxa-danger-hover',
+  onDanger: '--flxa-on-danger',
+};
+
+/**
+ * Web: `--flux-*` CSS değişkenleri. The brand colour and its tones follow Flux Admin when it dresses the page
+ * (`var(--flxa-…)`); without it (or on a public page) the values computed from `brand` apply.
+ */
 export function toCssVars(mode: ThemeMode, brand: BrandColors): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const [k, v] of Object.entries(themeColors(mode, brand))) vars[`--flux-${kebab(k)}`] = v;
+  const tones = brandTones(mode, brand);
+  for (const [k, v] of Object.entries(tones) as [keyof BrandTones, string][]) vars[`--flux-${kebab(k)}`] = `var(${ADMIN_TONES[k]}, ${v})`;
+  vars['--flux-primary-contrast'] = vars['--flux-on-primary'] ?? brand.primaryContrast;
   for (const [k, v] of Object.entries(space)) vars[`--flux-space-${k}`] = `${v}px`;
   for (const [k, v] of Object.entries(radius)) vars[`--flux-radius-${k}`] = `${v}px`;
   for (const [k, v] of Object.entries(font.size)) vars[`--flux-font-${k}`] = `${v}px`;
@@ -87,4 +113,5 @@ export function nativeTheme(mode: ThemeMode, brand: BrandColors) {
   return { mode, colors: themeColors(mode, brand), space, radius, font };
 }
 
+export * from './tones';
 export * from './theme';
