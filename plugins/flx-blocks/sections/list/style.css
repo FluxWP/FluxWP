@@ -1,0 +1,11 @@
+.flx-lines li{display:flex;gap:1rem;min-width:0}
+.flx-s .flx-lines__title{font-size:clamp(1.0625rem,1rem + .3vw,1.25rem);line-height:1.35}
+.flx-lines__text{margin-block-start:.35rem!important;color:var(--s-muted);line-height:1.6}
+.flx-lines__tick{width:1.5rem;height:1.5rem;margin-block-start:.1rem;color:var(--_at);stroke-width:2.5}
+.flx-look-check .flx-lines{column-gap:clamp(2rem,5vw,5rem)}
+.flx-look-check .flx-lines li{padding-block-start:1.25rem;border-block-start:1px solid var(--s-line)}
+.flx-look-number .flx-lines li{flex-direction:column;gap:.6rem;padding-block-start:1.25rem;border-block-start:2px solid var(--s-head)}
+.flx-lines__n{color:var(--_at);font-size:clamp(2rem,1.6rem + 1.4vw,3rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.flx-look-icon .flx-lines{row-gap:clamp(2rem,1.6rem + 1.4vw,3rem)}
+.flx-look-icon .flx-lines .flx-disc{margin-block-start:-.35rem}
+@media (min-width:782px){.flx-look-icon .flx-lines.flx-c3 li{flex-direction:column}}

@@ -41,6 +41,40 @@ Kurallar:
   `name`, `attributes` (FlxJSON), `innerHtml`, `dynamic` (sunucuda işlenen blok). Kendi bileşenleriyle çizmek
   isteyen ön yüzler içindir; birebir görünüm için `html` kullanılır.
 
+## Sayfa bölümleri
+
+`flx/section` bölümlerini veri olarak okur ve değiştirir (ne oldukları: `SECTIONS.md`). Düzenleyicinin REST uçları
+ve MCP araçları aynı servisi (`FLXBK_Section_Service`) çağırır.
+
+| Alan | cap | Not |
+|---|---|---|
+| `flxSectionTypes(slug)` | `edit_posts` | Türler: görünümler, tonlar, `fields` (form şeması), `jsonSchema`, `example`, `note` (eksik eklenti). Kısa ve sabit liste, sayfalama yok |
+| `flxPageSections(postId)` | `edit_posts` + `edit_post` | `base` (içeriğin parmak izi) ve `items`: bölümler (`SECTION`) ve diğer bloklar (`BLOCK`, yalnız adı ve birkaç sözcüğü) |
+| `flxPageSectionsPatch(input)` | `edit_posts` + `edit_post` | `dry` varsayılan **true**: yalnız dener. Yazmak için `dry: false` ve okurken gelen `base` gerekir |
+
+```graphql
+mutation {
+  flxPageSectionsPatch(input: {
+    postId: 42
+    base: "9f2c…"
+    dry: false
+    ops: [
+      { op: UPDATE, key: "programlar", data: { heading: "Neler yapıyoruz", "items.1.title": "Burslar" } }
+      { op: MOVE, key: "cagri", at: 0 }
+    ]
+  }) {
+    written base changes { message } warnings errors { code message field }
+  }
+}
+```
+
+- `data` bir JSON nesnesidir; noktalı yol kullanılacaksa değişken olarak gönderilir.
+- `changes[].message` insan dilinde farktır. `dry` ile `preview: true` verilirse `previewUrl` döner: bir kez, bir saat
+  içinde, yalnız isteyen kullanıcının oturumunda açılır.
+- Bir işlem hatalıysa hiçbiri uygulanmaz; `INVALID_INPUT` hatasının `field` değeri alanın yoludur. Sayfa arada
+  değiştiyse `CONFLICT`.
+- Dışarıya açık sayfa çıktısı için `flxBlocks` kullanılır; bölümler orada işlenmiş HTML ve CSS olarak gelir.
+
 ## Önizleme: `flxBlocksRender`
 
 Kaydedilmemiş blok kodunu ya da bir deseni sitenin işleyeceği gibi işler (`edit_posts`; `postId` verilirse o

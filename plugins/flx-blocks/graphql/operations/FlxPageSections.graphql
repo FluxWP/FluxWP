@@ -1,0 +1,26 @@
+query FlxPageSections($postId: Int!) {
+  flxPageSections(postId: $postId) {
+    postId
+    title
+    status
+    postType
+    url
+    base
+    items {
+      kind
+      index
+      key
+      name
+      type
+      title
+      known
+      look
+      tone
+      pad
+      hide
+      anchor
+      data
+      summary
+    }
+  }
+}

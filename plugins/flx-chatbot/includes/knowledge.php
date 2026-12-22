@@ -56,7 +56,8 @@ function flxcb_post_text( $post, $max = 6000 ) {
 	if ( ! $post ) {
 		return '';
 	}
-	$c = strip_shortcodes( (string) $post->post_content );
+	// Flux Blocks bölümlerinin yazıları blok özniteliğindedir; filtre onları sade HTML'e açar.
+	$c = strip_shortcodes( (string) apply_filters( 'flx_readable_content', (string) $post->post_content, $post ) );
 	$c = preg_replace( '/<!--.*?-->/s', '', $c );
 	return flxcb_plain( $c, $max );
 }
