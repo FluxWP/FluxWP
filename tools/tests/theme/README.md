@@ -39,3 +39,18 @@ tools/tests/theme/brands.sh <site> <port> <folder with flx-preset-*> <old theme>
 - Closed windows (`dialog.flx-search-modal`, `dialog.flx-auth-modal`) are skipped: since 0.11 they are made when opened.
 - `run.sh` ends every worker of the site's `php -S` before it starts the next one. An old worker keeps the old theme in
   its memory and answers with it, and then a comparison says "no difference" about nothing.
+- A block centred with `auto` margins may change by 4 px at 1360 px when Chrome measured one of the two versions with the
+  scroll bar and the other without; repeat the page to see whether it stays.
+
+## Colours, header and footer
+
+```bash
+wp --path=<site> --user=1 eval-file tools/tests/theme/unit-test.php      # palette from the profile, contrast, choice of parts
+KIT_WP=wp SITE=<site> node tools/tests/theme/site-parts.mjs <url> <screenshot dir>
+```
+
+`site-parts.mjs` needs the pages of `tools/tests/sections/showcase.php`. It puts every header and footer pattern on the
+site (also on dark tones) and uses them as a visitor would: phone menu, submenus, keyboard, sticky header, widths from
+320 to 1920 px, readable words; then the gallery, the quotes and the row of logos. At the end the theme's own header and
+footer are back. The section types themselves (`themes/fluxwp/sections` too) are measured by the gates in
+`tools/tests/sections/`; run those with the theme's own header, the keyboard and click gates count on it.
