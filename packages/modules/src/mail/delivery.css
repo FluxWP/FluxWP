@@ -20,6 +20,37 @@
 	.flxmail .flxi-table td.flxi-bl-act { text-align: start; }
 }
 
+/* Send */
+.flxmail .flxi-send .flxi-switch { display: inline-flex; justify-content: flex-start; line-height: 1.4; text-align: start; }
+.flxmail .flxi-send .flxi-vars { margin-bottom: 16px; }
+.flxmail .flxi-seg label.is-disabled { opacity: .55; cursor: not-allowed; }
+.flxmail .flxi-seg label:has(input:focus-visible) { outline: 2px solid var(--flux-primary); outline-offset: 1px; }
+.flxmail .flxi-seg label.is-active { background: var(--flux-surface); color: var(--flux-text); }
+.flxmail .flxi-send-count { margin: 6px 0 0; min-height: 1.4em; font-weight: 600; overflow-wrap: anywhere; }
+.flxmail .flxi-send-count.is-empty { color: var(--flux-warning); }
+.flxmail .flxi-send .flx-dt-wrap { display: block; max-width: 320px; }
+.flxmail .flxi-send .flx-dt { width: 100%; }
+.flxmail .flxi-send-from { align-items: center; }
+.flxmail .flxi-recent { margin-top: 18px; }
+.flxmail .flxi-table--recent :is(th, td):first-child { padding-inline-start: 20px; }
+.flxmail .flxi-table--recent td { white-space: normal; }
+.flxi-rt { border: 1px solid var(--flux-border); border-radius: 8px; background: var(--flux-surface); }
+.flxi-rt:focus-within { border-color: var(--flux-primary); box-shadow: 0 0 0 1px var(--flux-primary); }
+.flxi-rt__bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-bottom: 1px solid var(--flux-border); }
+.flxi-rt__bar svg { width: 16px; height: 16px; }
+.flxi-rt__bar .flxi-rt__html { margin-inline-start: auto; }
+.flxi-rt__bar .is-active { background: var(--flux-surface2); }
+.flxi-rt__link { display: flex; gap: 6px; padding: 6px; border-bottom: 1px solid var(--flux-border); background: var(--flux-surface2); }
+.flxi-rt__body { padding: 10px 12px; max-height: 60vh; overflow: auto; outline: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; color: var(--flux-text); }
+.flxi-rt__body > :first-child { margin-top: 0; }
+.flxi-rt__body p { margin: 0 0 10px; font-size: inherit; }
+.flxi-rt__body ul { list-style: disc; margin: 0 0 10px; padding-inline-start: 24px; }
+.flxi-rt__body ol { list-style: decimal; margin: 0 0 10px; padding-inline-start: 24px; }
+.flxi-rt__body blockquote { margin: 0 0 10px; padding-inline-start: 12px; border-inline-start: 3px solid var(--flux-border); color: var(--flux-text-muted); }
+.flxi-rt__body a { color: var(--flux-primary); text-decoration: underline; }
+.flxi-rt__body img { max-width: 100%; height: auto; }
+.flxi-rt textarea.flxi-rt__source { border: 0 !important; box-shadow: none !important; border-radius: 0 0 8px 8px; font: 12.5px/1.6 Menlo, Consolas, monospace; }
+
 /* Queue */
 .flxmail .flxi-q-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .flxmail .flxi-q-pick { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 460px; }
@@ -51,11 +82,12 @@
 	.flxmail .flxi-q-pick > :last-child { flex: 1; }
 	.flxmail .flxi-q-health { margin-inline-start: 0; width: 100%; }
 	.flxmail .flxi-q-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.flxmail .flxi-table--q thead { display: none; }
-	.flxmail .flxi-table--q, .flxmail .flxi-table--q tbody { display: block; }
-	.flxmail .flxi-table--q tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--flux-border); }
-	.flxmail .flxi-table--q td { display: inline-block; border: 0; padding: 3px 0; margin-inline-end: 10px; min-width: 0; height: auto; font-size: 13px; }
-	.flxmail .flxi-table--q :is(td:first-child:first-child, td.flxi-q-err, td.flxi-empty) { display: block; max-width: none; margin-inline-end: 0; padding-inline-start: 0; }
-	.flxmail .flxi-table--q td[data-label]::before { content: attr(data-label) ": "; color: var(--flux-text-muted); }
-	.flxmail .flxi-table--q td.flxi-q-none { display: none; }
+	.flxmail .flxi-send-from { gap: 0; }
+	.flxmail :is(.flxi-table--q, .flxi-table--recent) thead { display: none; }
+	.flxmail :is(.flxi-table--q, .flxi-table--recent), .flxmail :is(.flxi-table--q, .flxi-table--recent) tbody { display: block; }
+	.flxmail :is(.flxi-table--q, .flxi-table--recent) tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--flux-border); }
+	.flxmail :is(.flxi-table--q, .flxi-table--recent) td { display: inline-block; border: 0; padding: 3px 0; margin-inline-end: 10px; min-width: 0; height: auto; font-size: 13px; }
+	.flxmail :is(.flxi-table--q, .flxi-table--recent) :is(td:first-child:first-child, td.flxi-q-err, td.flxi-empty) { display: block; max-width: none; margin-inline-end: 0; padding-inline-start: 0; }
+	.flxmail :is(.flxi-table--q, .flxi-table--recent) td[data-label]::before { content: attr(data-label) ": "; color: var(--flux-text-muted); }
+	.flxmail :is(.flxi-table--q, .flxi-table--recent) td.flxi-q-none { display: none; }
 }

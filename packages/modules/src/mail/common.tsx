@@ -5,15 +5,14 @@ import type { Translate } from './i18n';
 
 export type Page = 'templates' | 'send' | 'queue' | 'logs' | 'blocklist' | 'connections' | 'settings' | 'system';
 
-/** Pages PHP prints (the page sends them hidden; the screen shows them under its header): wp-admin slug. */
-export const ISLANDS: Partial<Record<Page, string>> = { send: 'flxi-gonder' };
-
 export interface MailCtx {
   t: Translate;
   page: Page;
   go: (page: Page, query?: Record<string, string>) => void;
   toast: (text: string, kind?: 'ok' | 'error') => void;
   adminUrl: string | undefined;
+  /** Language tag for numbers and dates. */
+  lang: string;
 }
 
 /** Is the browser tab visible? Polling stops while it is not. */
@@ -39,6 +38,24 @@ export function useMail(): MailCtx {
   const c = useContext(MailContext);
   if (!c) throw new Error('mail context');
   return c;
+}
+
+/** A link to another tab: opens in place, and in a new browser tab when asked. */
+export function PageLink({ page, slug, query, children }: { page: Page; slug: string; query?: Record<string, string>; children: ReactNode }) {
+  const { go, adminUrl } = useMail();
+  const qs = new URLSearchParams(query ?? {}).toString();
+  return (
+    <a
+      href={adminHref(adminUrl, slug) + (qs ? '&' + qs : '')}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        go(page, query);
+      }}
+    >
+      {children}
+    </a>
+  );
 }
 
 export function errorText(error: unknown, fallback: string): string {

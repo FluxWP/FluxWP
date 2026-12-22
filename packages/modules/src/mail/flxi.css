@@ -250,22 +250,12 @@ html.flxa-dark .flxi-msgpv.is-sms .flxi-msgpv__bubble { background: #26262a; col
 .flxi-pager .page-numbers.current { background: var(--flxi-p); color: #fff; }
 
 /* Gönderim ilerlemesi */
-.flxi-progress { border-color: var(--flxa-border-strong, #CBCFDA); background: linear-gradient(180deg, #fff, #f6fbf8); }
-.flxi-progress p { margin: 0 0 10px; color: var(--flxi-ink); font-weight: 600; }
 .flxi-bar { height: 10px; background: #e4efe8; border-radius: 999px; overflow: hidden; }
 .flxi-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--flxi-p), var(--flxi-leaf)); border-radius: 999px; transition: width .5s; }
-.flxi-progress.is-done .flxi-bar span { width: 100% !important; }
 .flxi-notice-inline { margin: 10px 0; padding: 9px 12px; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa; color: var(--flxi-amber); font-weight: 500; }
 .flxi-notice-inline[hidden] { display: none; }
 
 /* Posta kutusu kotası */
-.flxi-quota { display: grid; gap: 12px; margin: 12px 0 16px; }
-.flxi-quota__head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; color: var(--flxi-ink); }
-.flxi-quota__head span { color: var(--flxi-text); font-variant-numeric: tabular-nums; }
-.flxi-quota-card summary { cursor: pointer; margin: 0; }
-.flxi-quota__row small { display: block; margin-top: 4px; color: #6b7c86; }
-.flxi-quota__row.is-high .flxi-bar span { background: linear-gradient(90deg, #f59e0b, var(--flxi-amber)); }
-.flxi-quota__row.is-full .flxi-bar span { background: var(--flxi-red); }
 
 /* Bağlantılar */
 .flxi-conn-test { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -480,11 +470,7 @@ html.flxa-dark .flxi-wa-state[data-state="error"], html.flxa-dark .flxi-wa-state
 	.flxi-wrap .flxi-table--bl td.flxi-nowrap { white-space: normal; }
 	.flxi-wrap .flxi-bl-act { text-align: left; }
 }
-.flxi-wrap .flxi-eng-row { margin-top: 2px; font-size: 12px; text-align: left; }
 .flxi-wrap .flxi-eta { white-space: normal; max-width: 220px; font-size: 12px; margin-bottom: 4px; }
-.flxi-wrap .flxi-eng--read { color: #1d6fb8; }
-.flxi-wrap .flxi-eng--replied { color: var(--flxi-pd, #146c43); }
-.flxi-wrap .flxi-eng--optout { color: var(--flxi-red, #b42318); }
 
 /* Bağlantılar: sade liste + adım adım ekleme (1.30.0) */
 .flxi-conn-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 14px; flex-wrap: wrap; }

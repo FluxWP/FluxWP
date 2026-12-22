@@ -162,8 +162,12 @@ add_filter(
 				'jpg|jpeg|jpe' => 'image/jpeg',
 				'png'          => 'image/png',
 				'webp'         => 'image/webp',
+				'gif'          => 'image/gif',
 				'mp4|m4v'      => 'video/mp4',
+				'mp3|m4a|m4b'  => 'audio/mpeg',
 				'pdf'          => 'application/pdf',
+				'docx'         => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+				'xlsx'         => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 			),
 			'max_mb' => 64,
 		);
