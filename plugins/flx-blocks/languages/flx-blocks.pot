@@ -20584,3 +20584,730 @@ msgstr ""
 msgctxt "block keyword"
 msgid "page"
 msgstr ""
+
+#: sections/stats/section.php
+msgid "Two to six figures with a few words each. The numbers are in the page itself, not counted up by a script."
+msgstr ""
+
+#: sections/stats/section.php
+msgid "statistics"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "figures"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "impact"
+msgstr ""
+
+#: sections/stats/section.php
+#, php-format
+msgid "As it should be read: 1,240 or 98%."
+msgstr ""
+
+#: sections/stats/section.php
+msgid "What it counts"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "Explanation"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "Source or date"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "Where the numbers come from, such as \"Annual report 2025\"."
+msgstr ""
+
+#: sections/stats/section.php
+msgid "A year in our neighbourhood"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "meals served"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "Cooked on 254 weekdays."
+msgstr ""
+
+#: sections/stats/section.php
+msgid "students supported"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "Nineteen of them graduated this summer."
+msgstr ""
+
+#: sections/stats/section.php
+msgid "villages visited"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "By the mobile clinic, twice a month."
+msgstr ""
+
+#: sections/stats/section.php
+msgid "goes to the work"
+msgstr ""
+
+#: sections/stats/section.php
+msgid "Six percent pays for the office."
+msgstr ""
+
+#: sections/stats/section.php
+msgid "Source: annual report, audited"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "Pictures side by side. A click shows one large; the arrow keys go to the next."
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "photos"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "pictures"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "album"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "Mosaic"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "Strip that scrolls sideways"
+msgstr ""
+
+#: sections/gallery/render.php
+#: sections/gallery/section.php
+msgid "Pictures"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "Show large on click"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "From the kitchen, the classroom and the road"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "Taken by our volunteers, with the consent of everyone you see."
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "The kitchen before noon"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "First lesson of the year"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "The clinic on the road"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "Packing the winter boxes"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "Volunteers on a Friday"
+msgstr ""
+
+#: sections/gallery/section.php
+msgid "The long table"
+msgstr ""
+
+#. translators: translators: %d: number of the picture.
+#: sections/gallery/render.php
+#, php-format
+msgid "Show picture %d large"
+msgstr ""
+
+#: sections/gallery/render.php
+msgid "Large picture"
+msgstr ""
+
+#: sections/gallery/render.php
+msgid "Previous picture"
+msgstr ""
+
+#: sections/gallery/render.php
+msgid "Next picture"
+msgstr ""
+
+#: sections/quotes/render.php
+#: sections/quotes/section.php
+msgid "Quotes"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "What members, customers or volunteers say, with their name and role."
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "reviews"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "opinions"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "One at a time"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Quote"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "What was said"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Without quotation marks; they are added."
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Who they are"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "In their own words"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "I came for the soup and stayed for the people. Now I cook on Thursdays."
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Elif, 41"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Volunteer since 2019"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "The scholarship paid for my books. The mentor kept me at university when I wanted to give up."
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Mert, 23"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Engineer, former scholar"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "They send a short report every spring. I know exactly what my gift did."
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Anna, 58"
+msgstr ""
+
+#: sections/quotes/section.php
+msgid "Monthly donor"
+msgstr ""
+
+#: sections/quotes/render.php
+msgid "Previous quote"
+msgstr ""
+
+#: sections/quotes/render.php
+msgid "Next quote"
+msgstr ""
+
+#: sections/logos/render.php
+#: sections/logos/section.php
+msgid "Logos"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Partners, supporters or the press. Each logo can link to its owner."
+msgstr ""
+
+#: sections/logos/section.php
+msgid "partners"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "sponsors"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "brands"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Moving row"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Logo"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Read out for the logo; shown when there is no picture."
+msgstr ""
+
+#: sections/logos/section.php
+msgid "White ground behind the logos"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Keeps dark logos visible on coloured sections and in dark mode."
+msgstr ""
+
+#: sections/logos/section.php
+msgid "We work with"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "City library"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Harbour bakery"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "North clinic"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Green transport"
+msgstr ""
+
+#: sections/logos/section.php
+msgid "Open school"
+msgstr ""
+
+#: sections/logos/render.php
+msgid "Stop the movement"
+msgstr ""
+
+#: sections/products/section.php
+msgid "A live list from the shop: picture, name and price. Hidden and private products stay out."
+msgstr ""
+
+#: sections/products/section.php
+msgid "shop"
+msgstr ""
+
+#: sections/products/section.php
+msgid "store"
+msgstr ""
+
+#: sections/products/section.php
+msgid "prices"
+msgstr ""
+
+#: sections/products/section.php
+msgid "Row that scrolls sideways"
+msgstr ""
+
+#: sections/products/section.php
+msgid "Which products"
+msgstr ""
+
+#: sections/products/section.php
+msgid "From our shop"
+msgstr ""
+
+#: sections/products/section.php
+msgid "Every purchase pays for a meal."
+msgstr ""
+
+#: sections/products/render.php
+msgid "Sold out"
+msgstr ""
+
+#: sections/form/section.php
+msgid "A form made in Flux Forms, with a heading and a few words beside it."
+msgstr ""
+
+#: sections/form/section.php
+msgid "application"
+msgstr ""
+
+#: sections/form/section.php
+msgid "survey"
+msgstr ""
+
+#: sections/form/section.php
+msgid "Below the heading"
+msgstr ""
+
+#: sections/form/section.php
+msgid "In a box beside the text"
+msgstr ""
+
+#: sections/form/section.php
+msgid "Good to know"
+msgstr ""
+
+#: sections/form/section.php
+msgid "Apply for the scholarship"
+msgstr ""
+
+#: sections/form/section.php
+msgid "It takes about ten minutes."
+msgstr ""
+
+#: sections/form/section.php
+msgid "Have your student certificate at hand."
+msgstr ""
+
+#: sections/form/section.php
+msgid "We answer within two weeks."
+msgstr ""
+
+#: sections/form/render.php
+#: sections/newsletter/render.php
+msgid "Choose a form."
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "Newsletter"
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "A short sign-up form in one line with its heading. The form is made in Flux Forms (an e-mail field and the consent)."
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "sign up"
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "e-mail list"
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "subscribe"
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "Sign-up form"
+msgstr ""
+
+#: sections/newsletter/section.php
+#: sections/pricing/section.php
+msgid "Small print"
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "How often you write and how to stop, with a link to the privacy page."
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "One letter a month"
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "What we did, what it cost and where help is needed."
+msgstr ""
+
+#: sections/newsletter/section.php
+msgid "You can stop with one click in every letter."
+msgstr ""
+
+#: sections/social/section.php
+msgid "Social accounts"
+msgstr ""
+
+#: sections/social/section.php
+msgid "The accounts of the organisation profile, as icons or as cards. Nothing is loaded from the networks."
+msgstr ""
+
+#: sections/social/section.php
+msgid "follow"
+msgstr ""
+
+#: sections/social/section.php
+msgid "Cards with the account name"
+msgstr ""
+
+#: sections/social/section.php
+msgid "Follow our work"
+msgstr ""
+
+#: sections/social/section.php
+msgid "Photos from the kitchen, news from the road."
+msgstr ""
+
+#: sections/pricing/render.php
+#: sections/pricing/section.php
+msgid "Prices"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Two to four packages with their price and what they include; as cards or as a comparison table."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "packages"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "plans"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "membership"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Comparison table"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Packages"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Package"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "For whom"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Price"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "With the currency, as it should be read."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Per"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Such as \"a month\" or \"once\"."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "What it includes"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "One per line. In the table, lines with the same words share a row."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Point this one out"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Such as \"Most chosen\"."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Become a member"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Members decide at the general meeting and keep the kitchen open all year."
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Friend"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "a month"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Become a friend"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Member"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Most chosen"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Supporter"
+msgstr ""
+
+#: sections/pricing/section.php
+msgid "Become a supporter"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Rows and columns: opening hours, dates, technical data, a comparison. On phones it scrolls sideways and the first column stays."
+msgstr ""
+
+#: sections/table/section.php
+msgid "rows"
+msgstr ""
+
+#: sections/table/section.php
+msgid "comparison"
+msgstr ""
+
+#: sections/table/section.php
+msgid "hours"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Comparison with one column pointed out"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Column titles"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Column"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Write + for yes and - for no. Columns without a title are not shown."
+msgstr ""
+
+#: sections/table/section.php
+msgid "Column 3"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Column 4"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Column 5"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Column 6"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Column to point out"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Below the table"
+msgstr ""
+
+#: sections/table/section.php
+msgid "When you can reach us"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Day"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Office"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Monday to Thursday"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Friday"
+msgstr ""
+
+#: sections/table/section.php
+msgid "Saturday"
+msgstr ""
+
+#: sections/video/section.php
+msgid "Your own file, YouTube or Vimeo. The player loads only after a click, so visitors are not followed before."
+msgstr ""
+
+#: sections/video/section.php
+msgid "film"
+msgstr ""
+
+#: sections/video/section.php
+msgid "Videos"
+msgstr ""
+
+#: sections/video/section.php
+msgid "Picture before it plays"
+msgstr ""
+
+#: sections/video/section.php
+msgid "A day in the kitchen"
+msgstr ""
+
+#: sections/video/section.php
+msgid "From the first pot to the last plate"
+msgstr ""
+
+#: sections/video/section.php
+msgid "A morning with the clinic"
+msgstr ""
+
+#: sections/video/section.php
+msgid "What a scholarship changes"
+msgstr ""
+
+#. translators: translators: %s: title of the video.
+#: sections/video/render.php
+#, php-format
+msgid "Play: %s"
+msgstr ""
+
+#: sections/notice/section.php
+msgid "Notice"
+msgstr ""
+
+#: sections/notice/section.php
+msgid "A short message that stands out: changed hours, an urgent appeal, a warning about fraud."
+msgstr ""
+
+#: sections/notice/section.php
+msgid "announcement"
+msgstr ""
+
+#: sections/notice/section.php
+msgid "warning"
+msgstr ""
+
+#: sections/notice/section.php
+msgid "urgent"
+msgstr ""
+
+#: sections/notice/section.php
+msgid "Information"
+msgstr ""
+
+#: sections/notice/section.php
+msgid "We never ask for card details on the phone"
+msgstr ""
+
+#: sections/notice/section.php
+msgid "If somebody calls in our name and asks for money, hang up and tell us."
+msgstr ""
+
+#: sections/notice/section.php
+msgid "Report a call"
+msgstr ""
+
+#: sections/notice/render.php
+msgid "Warning:"
+msgstr ""

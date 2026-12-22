@@ -44,7 +44,28 @@ Dosyalar: motor `plugins/flx-blocks/includes/sections/`, türler `plugins/flx-bl
 | `bank` | Banka hesapları | `card`, `table` | Mağazanın havale hesapları, yoksa kurum profilindeki IBAN |
 | `contact` | İletişim | `split`, `cards`, `map` | Kurum profili, Flux Forms |
 | `cta` | Çağrı | `band`, `box`, `image` | |
+| `stats` | Rakamlar (sayfada yazar, betikle saydırılmaz) | `band`, `cards` | |
+| `gallery` | Yan yana resimler, tıklayınca büyür | `grid`, `mosaic`, `strip` | |
+| `quotes` | Üye, müşteri, gönüllü yorumları | `cards`, `slider` | |
+| `logos` | İş ortağı, destekçi, basın logoları | `grid`, `marquee` | |
+| `products` | Mağaza ürünleri | `grid`, `row` | WooCommerce ürünleri |
+| `form` | Flux Forms formu, yanında başlık | `plain`, `boxed` | Flux Forms |
+| `newsletter` | Kısa bülten kayıt formu | `band`, `box` | Flux Forms |
+| `social` | Sosyal hesaplar | `icons`, `cards` | Kurum profili |
+| `pricing` | İki ile dört paket | `cards`, `table` | |
+| `table` | Satır ve sütun, karşılaştırma | `plain`, `compare` | |
+| `video` | Kendi dosyanız, YouTube, Vimeo | `single`, `grid` | |
+| `notice` | Göze çarpan kısa duyuru | `info`, `warn` | |
 | `free` | Serbest alan: içine istenen blok konur | `plain` | |
+
+FluxWP teması (0.11.0) üst ve alt bölüm için üç tür daha getirir; bunlar sayfaya değil **Üst Bölüm** ve **Alt Bölüm** şablon
+parçalarına konur, dosyaları `themes/fluxwp/sections/` altındadır:
+
+| Tür | Ne işe yarar | Görünümler | Canlı veri |
+|---|---|---|---|
+| `site-header` | Logo, ana menü, arama, hesap, sepet, düğme | `classic`, `center`, `clear` | Ana menü, kurum profili |
+| `topbar` | Üst bölümün üstündeki ince şerit | `info`, `note` | Kurum profili |
+| `site-footer` | Alt bölüm | `columns`, `simple`, `wide` | Menüler, kurum profili |
 
 Verisi olmayan bölüm (kapalı eklenti, boş liste) sayfada **hiç görünmez**; boş bant kalmaz.
 

@@ -4479,3 +4479,567 @@ msgstr "bölüm"
 msgctxt "block keyword"
 msgid "page"
 msgstr "sayfa"
+
+msgid "Two to six figures with a few words each. The numbers are in the page itself, not counted up by a script."
+msgstr "İki ile altı rakam, her birinin yanında birkaç kelime. Sayılar sayfanın içinde yazar, betikle saydırılmaz."
+
+msgid "statistics"
+msgstr "istatistik"
+
+msgid "figures"
+msgstr "rakamlar"
+
+msgid "impact"
+msgstr "etki"
+
+msgid "As it should be read: 1,240 or 98%."
+msgstr "Okunacağı gibi: 1.240 ya da %98."
+
+msgid "What it counts"
+msgstr "Neyi sayıyor"
+
+msgid "Explanation"
+msgstr "Açıklama"
+
+msgid "Source or date"
+msgstr "Kaynak ya da tarih"
+
+msgid "Where the numbers come from, such as \"Annual report 2025\"."
+msgstr "Sayıların nereden geldiği, örneğin \"2025 faaliyet raporu\"."
+
+msgid "A year in our neighbourhood"
+msgstr "Mahallemizde bir yıl"
+
+msgid "meals served"
+msgstr "dağıtılan öğün"
+
+msgid "Cooked on 254 weekdays."
+msgstr "254 iş günü yemek pişti."
+
+msgid "students supported"
+msgstr "desteklenen öğrenci"
+
+msgid "Nineteen of them graduated this summer."
+msgstr "On dokuzu bu yaz mezun oldu."
+
+msgid "villages visited"
+msgstr "gidilen köy"
+
+msgid "By the mobile clinic, twice a month."
+msgstr "Gezici klinikle, ayda iki kez."
+
+msgid "goes to the work"
+msgstr "doğrudan işe gidiyor"
+
+msgid "Six percent pays for the office."
+msgstr "Yüzde altısı ofis gideri."
+
+msgid "Source: annual report, audited"
+msgstr "Kaynak: denetlenmiş faaliyet raporu"
+
+msgid "Gallery"
+msgstr "Galeri"
+
+msgid "Pictures side by side. A click shows one large; the arrow keys go to the next."
+msgstr "Yan yana resimler. Tıklayınca büyür, ok tuşlarıyla sonrakine geçilir."
+
+msgid "photos"
+msgstr "fotoğraflar"
+
+msgid "pictures"
+msgstr "resimler"
+
+msgid "album"
+msgstr "albüm"
+
+msgid "Grid"
+msgstr "Izgara"
+
+msgid "Mosaic"
+msgstr "Mozaik"
+
+msgid "Strip that scrolls sideways"
+msgstr "Yana kayan şerit"
+
+msgid "Pictures"
+msgstr "Resimler"
+
+msgid "Show large on click"
+msgstr "Tıklayınca büyüt"
+
+msgid "From the kitchen, the classroom and the road"
+msgstr "Mutfaktan, sınıftan ve yoldan"
+
+msgid "Taken by our volunteers, with the consent of everyone you see."
+msgstr "Gönüllülerimiz çekti; gördüğünüz herkesin izniyle."
+
+msgid "The kitchen before noon"
+msgstr "Öğleden önce mutfak"
+
+msgid "First lesson of the year"
+msgstr "Yılın ilk dersi"
+
+msgid "The clinic on the road"
+msgstr "Klinik yolda"
+
+msgid "Packing the winter boxes"
+msgstr "Kış kolileri hazırlanıyor"
+
+msgid "Volunteers on a Friday"
+msgstr "Bir cuma günü gönüllüler"
+
+msgid "The long table"
+msgstr "Uzun sofra"
+
+msgid "Show picture %d large"
+msgstr "%d. resmi büyüt"
+
+msgid "Large picture"
+msgstr "Büyük resim"
+
+msgid "Previous picture"
+msgstr "Önceki resim"
+
+msgid "Next picture"
+msgstr "Sonraki resim"
+
+msgid "Quotes"
+msgstr "Yorumlar"
+
+msgid "What members, customers or volunteers say, with their name and role."
+msgstr "Üyelerin, müşterilerin ya da gönüllülerin sözleri; adları ve görevleriyle."
+
+msgid "testimonials"
+msgstr "referanslar"
+
+msgid "reviews"
+msgstr "değerlendirmeler"
+
+msgid "opinions"
+msgstr "görüşler"
+
+msgid "One at a time"
+msgstr "Tek tek"
+
+msgid "Quote"
+msgstr "Yorum"
+
+msgid "What was said"
+msgstr "Söylenen söz"
+
+msgid "Without quotation marks; they are added."
+msgstr "Tırnak koymayın, kendiliğinden eklenir."
+
+msgid "Who they are"
+msgstr "Kim oldukları"
+
+msgid "In their own words"
+msgstr "Kendi sözleriyle"
+
+msgid "I came for the soup and stayed for the people. Now I cook on Thursdays."
+msgstr "Çorba için geldim, insanlar için kaldım. Artık perşembeleri ben pişiriyorum."
+
+msgid "Elif, 41"
+msgstr "Elif, 41"
+
+msgid "Volunteer since 2019"
+msgstr "2019'dan beri gönüllü"
+
+msgid "The scholarship paid for my books. The mentor kept me at university when I wanted to give up."
+msgstr "Burs kitaplarımı karşıladı. Bırakmak istediğimde mentorum beni üniversitede tuttu."
+
+msgid "Mert, 23"
+msgstr "Mert, 23"
+
+msgid "Engineer, former scholar"
+msgstr "Mühendis, eski bursiyer"
+
+msgid "They send a short report every spring. I know exactly what my gift did."
+msgstr "Her bahar kısa bir rapor gönderiyorlar. Bağışımın ne işe yaradığını tam olarak biliyorum."
+
+msgid "Anna, 58"
+msgstr "Anna, 58"
+
+msgid "Monthly donor"
+msgstr "Aylık bağışçı"
+
+msgid "Previous quote"
+msgstr "Önceki yorum"
+
+msgid "Next quote"
+msgstr "Sonraki yorum"
+
+msgid "Logos"
+msgstr "Logolar"
+
+msgid "Partners, supporters or the press. Each logo can link to its owner."
+msgstr "İş ortakları, destekçiler ya da basın. Her logo sahibinin sitesine bağlanabilir."
+
+msgid "partners"
+msgstr "iş ortakları"
+
+msgid "sponsors"
+msgstr "sponsorlar"
+
+msgid "brands"
+msgstr "markalar"
+
+msgid "Moving row"
+msgstr "Kayan sıra"
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Read out for the logo; shown when there is no picture."
+msgstr "Logo için sesli okunur; resim yoksa bu yazı görünür."
+
+msgid "White ground behind the logos"
+msgstr "Logoların arkasında beyaz zemin"
+
+msgid "Keeps dark logos visible on coloured sections and in dark mode."
+msgstr "Koyu logolar renkli bölümlerde ve koyu modda görünür kalır."
+
+msgid "We work with"
+msgstr "Birlikte çalıştıklarımız"
+
+msgid "City library"
+msgstr "Şehir kütüphanesi"
+
+msgid "Harbour bakery"
+msgstr "Liman fırını"
+
+msgid "North clinic"
+msgstr "Kuzey kliniği"
+
+msgid "Green transport"
+msgstr "Yeşil nakliyat"
+
+msgid "Open school"
+msgstr "Açık okul"
+
+msgid "Stop the movement"
+msgstr "Hareketi durdur"
+
+msgid "Products"
+msgstr "Ürünler"
+
+msgid "A live list from the shop: picture, name and price. Hidden and private products stay out."
+msgstr "Mağazadan canlı liste: resim, ad ve fiyat. Gizli ve özel ürünler görünmez."
+
+msgid "shop"
+msgstr "mağaza"
+
+msgid "store"
+msgstr "dükkan"
+
+msgid "prices"
+msgstr "fiyatlar"
+
+msgid "Row that scrolls sideways"
+msgstr "Yana kayan sıra"
+
+msgid "Which products"
+msgstr "Hangi ürünler"
+
+msgid "From our shop"
+msgstr "Mağazamızdan"
+
+msgid "Every purchase pays for a meal."
+msgstr "Her alışveriş bir öğün demek."
+
+msgid "Sale"
+msgstr "İndirim"
+
+msgid "Sold out"
+msgstr "Tükendi"
+
+msgid "A form made in Flux Forms, with a heading and a few words beside it."
+msgstr "Flux Forms ile yapılmış bir form; yanında başlık ve birkaç söz."
+
+msgid "application"
+msgstr "başvuru"
+
+msgid "contact"
+msgstr "iletişim"
+
+msgid "survey"
+msgstr "anket"
+
+msgid "Below the heading"
+msgstr "Başlığın altında"
+
+msgid "In a box beside the text"
+msgstr "Metnin yanında kutuda"
+
+msgid "Good to know"
+msgstr "Bilmeniz iyi olur"
+
+msgid "Apply for the scholarship"
+msgstr "Burs başvurusu yapın"
+
+msgid "It takes about ten minutes."
+msgstr "Yaklaşık on dakika sürer."
+
+msgid "Have your student certificate at hand."
+msgstr "Öğrenci belgeniz yanınızda olsun."
+
+msgid "We answer within two weeks."
+msgstr "İki hafta içinde yanıt veririz."
+
+msgid "Choose a form."
+msgstr "Bir form seçin."
+
+msgid "Newsletter"
+msgstr "Bülten"
+
+msgid "A short sign-up form in one line with its heading. The form is made in Flux Forms (an e-mail field and the consent)."
+msgstr "Başlığıyla yan yana kısa bir kayıt formu. Form, Flux Forms'ta yapılır (e-posta alanı ve onay)."
+
+msgid "sign up"
+msgstr "kayıt"
+
+msgid "e-mail list"
+msgstr "e-posta listesi"
+
+msgid "subscribe"
+msgstr "abone ol"
+
+msgid "Sign-up form"
+msgstr "Kayıt formu"
+
+msgid "Small print"
+msgstr "Küçük yazı"
+
+msgid "How often you write and how to stop, with a link to the privacy page."
+msgstr "Ne sıklıkta yazdığınız ve nasıl çıkılacağı; gizlilik sayfasına bağlantıyla."
+
+msgid "One letter a month"
+msgstr "Ayda bir mektup"
+
+msgid "What we did, what it cost and where help is needed."
+msgstr "Ne yaptık, kaça mal oldu ve nerede yardım gerekiyor."
+
+msgid "You can stop with one click in every letter."
+msgstr "Her mektuptaki tek tıkla çıkabilirsiniz."
+
+msgid "Social accounts"
+msgstr "Sosyal hesaplar"
+
+msgid "The accounts of the organisation profile, as icons or as cards. Nothing is loaded from the networks."
+msgstr "Kurum profilindeki hesaplar; simge ya da kart olarak. Sosyal ağlardan hiçbir şey yüklenmez."
+
+msgid "follow"
+msgstr "takip"
+
+msgid "Cards with the account name"
+msgstr "Hesap adıyla kartlar"
+
+msgid "Follow our work"
+msgstr "Çalışmalarımızı takip edin"
+
+msgid "Photos from the kitchen, news from the road."
+msgstr "Mutfaktan fotoğraflar, yoldan haberler."
+
+msgid "Prices"
+msgstr "Fiyatlar"
+
+msgid "Two to four packages with their price and what they include; as cards or as a comparison table."
+msgstr "Fiyatı ve içeriğiyle iki ile dört paket; kart ya da karşılaştırma tablosu olarak."
+
+msgid "packages"
+msgstr "paketler"
+
+msgid "plans"
+msgstr "planlar"
+
+msgid "membership"
+msgstr "üyelik"
+
+msgid "Comparison table"
+msgstr "Karşılaştırma tablosu"
+
+msgid "Packages"
+msgstr "Paketler"
+
+msgid "Package"
+msgstr "Paket"
+
+msgid "For whom"
+msgstr "Kimin için"
+
+msgid "Price"
+msgstr "Fiyat"
+
+msgid "With the currency, as it should be read."
+msgstr "Para birimiyle, okunacağı gibi."
+
+msgid "Per"
+msgstr "Dönem"
+
+msgid "Such as \"a month\" or \"once\"."
+msgstr "Örneğin \"aylık\" ya da \"tek sefer\"."
+
+msgid "What it includes"
+msgstr "Neler var"
+
+msgid "One per line. In the table, lines with the same words share a row."
+msgstr "Her satıra bir tane. Tabloda aynı yazılan satırlar tek sırada birleşir."
+
+msgid "Point this one out"
+msgstr "Bunu öne çıkar"
+
+msgid "Such as \"Most chosen\"."
+msgstr "Örneğin \"En çok seçilen\"."
+
+msgid "Become a member"
+msgstr "Üye olun"
+
+msgid "Members decide at the general meeting and keep the kitchen open all year."
+msgstr "Üyeler genel kurulda karar verir ve mutfağı yıl boyu açık tutar."
+
+msgid "Friend"
+msgstr "Dost"
+
+msgid "a month"
+msgstr "aylık"
+
+msgid "Become a friend"
+msgstr "Dost olun"
+
+msgid "Member"
+msgstr "Üye"
+
+msgid "Most chosen"
+msgstr "En çok seçilen"
+
+msgid "Supporter"
+msgstr "Destekçi"
+
+msgid "Become a supporter"
+msgstr "Destekçi olun"
+
+msgid "Rows and columns: opening hours, dates, technical data, a comparison. On phones it scrolls sideways and the first column stays."
+msgstr "Satır ve sütunlar: çalışma saatleri, tarihler, teknik bilgiler, karşılaştırma. Telefonda yana kayar, ilk sütun yerinde kalır."
+
+msgid "rows"
+msgstr "satırlar"
+
+msgid "comparison"
+msgstr "karşılaştırma"
+
+msgid "hours"
+msgstr "saatler"
+
+msgid "Comparison with one column pointed out"
+msgstr "Bir sütunu öne çıkan karşılaştırma"
+
+msgid "Column titles"
+msgstr "Sütun başlıkları"
+
+msgid "Column"
+msgstr "Sütun"
+
+msgid "Row"
+msgstr "Satır"
+
+msgid "Write + for yes and - for no. Columns without a title are not shown."
+msgstr "Evet için +, hayır için - yazın. Başlığı olmayan sütun gösterilmez."
+
+msgid "Column 1"
+msgstr "Sütun 1"
+
+msgid "Column 2"
+msgstr "Sütun 2"
+
+msgid "Column 3"
+msgstr "3. sütun"
+
+msgid "Column 4"
+msgstr "4. sütun"
+
+msgid "Column 5"
+msgstr "5. sütun"
+
+msgid "Column 6"
+msgstr "6. sütun"
+
+msgid "Column to point out"
+msgstr "Öne çıkacak sütun"
+
+msgid "Below the table"
+msgstr "Tablonun altında"
+
+msgid "When you can reach us"
+msgstr "Bize ne zaman ulaşabilirsiniz"
+
+msgid "Day"
+msgstr "Gün"
+
+msgid "Office"
+msgstr "Ofis"
+
+msgid "Monday to Thursday"
+msgstr "Pazartesi - Perşembe"
+
+msgid "Friday"
+msgstr "Cuma"
+
+msgid "Saturday"
+msgstr "Cumartesi"
+
+msgid "Your own file, YouTube or Vimeo. The player loads only after a click, so visitors are not followed before."
+msgstr "Kendi dosyanız, YouTube ya da Vimeo. Oynatıcı yalnız tıklanınca yüklenir; ziyaretçi önceden izlenmez."
+
+msgid "film"
+msgstr "film"
+
+msgid "Videos"
+msgstr "Videolar"
+
+msgid "Picture before it plays"
+msgstr "Oynamadan önceki resim"
+
+msgid "A day in the kitchen"
+msgstr "Mutfakta bir gün"
+
+msgid "From the first pot to the last plate"
+msgstr "İlk tencereden son tabağa"
+
+msgid "A morning with the clinic"
+msgstr "Klinikle bir sabah"
+
+msgid "What a scholarship changes"
+msgstr "Bir burs neyi değiştirir"
+
+msgid "Play: %s"
+msgstr "Oynat: %s"
+
+msgid "Notice"
+msgstr "Bilgilendirme"
+
+msgid "A short message that stands out: changed hours, an urgent appeal, a warning about fraud."
+msgstr "Göze çarpan kısa mesaj: değişen saatler, acil çağrı, dolandırıcılık uyarısı."
+
+msgid "announcement"
+msgstr "duyuru"
+
+msgid "warning"
+msgstr "uyarı"
+
+msgid "urgent"
+msgstr "acil"
+
+msgid "Information"
+msgstr "Bilgi"
+
+msgid "We never ask for card details on the phone"
+msgstr "Telefonda asla kart bilgisi istemeyiz"
+
+msgid "If somebody calls in our name and asks for money, hang up and tell us."
+msgstr "Biri adımıza arayıp para isterse telefonu kapatın ve bize haber verin."
+
+msgid "Report a call"
+msgstr "Aramayı bildirin"
+
+msgid "Warning:"
+msgstr "Uyarı:"

@@ -4203,3 +4203,567 @@ msgstr "区块"
 msgctxt "block keyword"
 msgid "page"
 msgstr "页面"
+
+msgid "Two to six figures with a few words each. The numbers are in the page itself, not counted up by a script."
+msgstr "二到六个数字，各配几个字。数字直接写在页面中，不用脚本滚动计数。"
+
+msgid "statistics"
+msgstr "统计"
+
+msgid "figures"
+msgstr "数字"
+
+msgid "impact"
+msgstr "影响"
+
+msgid "As it should be read: 1,240 or 98%."
+msgstr "按显示方式填写：1,240 或 98%。"
+
+msgid "What it counts"
+msgstr "统计内容"
+
+msgid "Explanation"
+msgstr "说明"
+
+msgid "Source or date"
+msgstr "来源或日期"
+
+msgid "Where the numbers come from, such as \"Annual report 2025\"."
+msgstr "数字的来源，例如“2025 年度报告”。"
+
+msgid "A year in our neighbourhood"
+msgstr "我们社区的一年"
+
+msgid "meals served"
+msgstr "份餐食"
+
+msgid "Cooked on 254 weekdays."
+msgstr "在 254 个工作日烹制。"
+
+msgid "students supported"
+msgstr "名受助学生"
+
+msgid "Nineteen of them graduated this summer."
+msgstr "其中十九人今夏毕业。"
+
+msgid "villages visited"
+msgstr "个走访村庄"
+
+msgid "By the mobile clinic, twice a month."
+msgstr "流动诊所每月两次。"
+
+msgid "goes to the work"
+msgstr "用于实际工作"
+
+msgid "Six percent pays for the office."
+msgstr "百分之六用于办公开支。"
+
+msgid "Source: annual report, audited"
+msgstr "来源：经审计的年度报告"
+
+msgid "Gallery"
+msgstr "图库"
+
+msgid "Pictures side by side. A click shows one large; the arrow keys go to the next."
+msgstr "图片并排显示。点击放大，方向键切换。"
+
+msgid "photos"
+msgstr "照片"
+
+msgid "pictures"
+msgstr "图片"
+
+msgid "album"
+msgstr "相册"
+
+msgid "Grid"
+msgstr "网格"
+
+msgid "Mosaic"
+msgstr "马赛克"
+
+msgid "Strip that scrolls sideways"
+msgstr "横向滚动条带"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "Show large on click"
+msgstr "点击放大"
+
+msgid "From the kitchen, the classroom and the road"
+msgstr "来自厨房、课堂和路上"
+
+msgid "Taken by our volunteers, with the consent of everyone you see."
+msgstr "由我们的志愿者拍摄，画面中每个人均已同意。"
+
+msgid "The kitchen before noon"
+msgstr "中午前的厨房"
+
+msgid "First lesson of the year"
+msgstr "新学年第一课"
+
+msgid "The clinic on the road"
+msgstr "路上的诊所"
+
+msgid "Packing the winter boxes"
+msgstr "打包冬季物资箱"
+
+msgid "Volunteers on a Friday"
+msgstr "周五的志愿者"
+
+msgid "The long table"
+msgstr "长桌"
+
+msgid "Show picture %d large"
+msgstr "放大第 %d 张图片"
+
+msgid "Large picture"
+msgstr "大图"
+
+msgid "Previous picture"
+msgstr "上一张图片"
+
+msgid "Next picture"
+msgstr "下一张图片"
+
+msgid "Quotes"
+msgstr "评价"
+
+msgid "What members, customers or volunteers say, with their name and role."
+msgstr "会员、顾客或志愿者的话，附姓名和身份。"
+
+msgid "testimonials"
+msgstr "推荐语"
+
+msgid "reviews"
+msgstr "评论"
+
+msgid "opinions"
+msgstr "意见"
+
+msgid "One at a time"
+msgstr "逐条显示"
+
+msgid "Quote"
+msgstr "评价"
+
+msgid "What was said"
+msgstr "所说的话"
+
+msgid "Without quotation marks; they are added."
+msgstr "无需引号，会自动添加。"
+
+msgid "Who they are"
+msgstr "身份"
+
+msgid "In their own words"
+msgstr "用他们自己的话"
+
+msgid "I came for the soup and stayed for the people. Now I cook on Thursdays."
+msgstr "我为一碗汤而来，因这里的人而留下。现在每周四由我掌勺。"
+
+msgid "Elif, 41"
+msgstr "埃利夫，41 岁"
+
+msgid "Volunteer since 2019"
+msgstr "2019 年起担任志愿者"
+
+msgid "The scholarship paid for my books. The mentor kept me at university when I wanted to give up."
+msgstr "奖学金支付了我的书本费。当我想放弃时，导师让我坚持读完大学。"
+
+msgid "Mert, 23"
+msgstr "梅尔特，23 岁"
+
+msgid "Engineer, former scholar"
+msgstr "工程师，曾获奖学金"
+
+msgid "They send a short report every spring. I know exactly what my gift did."
+msgstr "每年春天他们都会寄来简短报告。我清楚知道我的捐款做了什么。"
+
+msgid "Anna, 58"
+msgstr "安娜，58 岁"
+
+msgid "Monthly donor"
+msgstr "每月捐款人"
+
+msgid "Previous quote"
+msgstr "上一条评价"
+
+msgid "Next quote"
+msgstr "下一条评价"
+
+msgid "Logos"
+msgstr "标志"
+
+msgid "Partners, supporters or the press. Each logo can link to its owner."
+msgstr "合作伙伴、支持者或媒体。每个标志都可链接到其所有者。"
+
+msgid "partners"
+msgstr "合作伙伴"
+
+msgid "sponsors"
+msgstr "赞助商"
+
+msgid "brands"
+msgstr "品牌"
+
+msgid "Moving row"
+msgstr "滚动行"
+
+msgid "Logo"
+msgstr "标志"
+
+msgid "Read out for the logo; shown when there is no picture."
+msgstr "供屏幕阅读器朗读；没有图片时显示此文字。"
+
+msgid "White ground behind the logos"
+msgstr "标志使用白色背景"
+
+msgid "Keeps dark logos visible on coloured sections and in dark mode."
+msgstr "让深色标志在彩色区块和深色模式下保持可见。"
+
+msgid "We work with"
+msgstr "我们的合作伙伴"
+
+msgid "City library"
+msgstr "市图书馆"
+
+msgid "Harbour bakery"
+msgstr "港口面包房"
+
+msgid "North clinic"
+msgstr "北区诊所"
+
+msgid "Green transport"
+msgstr "绿色运输"
+
+msgid "Open school"
+msgstr "开放学校"
+
+msgid "Stop the movement"
+msgstr "停止滚动"
+
+msgid "Products"
+msgstr "商品"
+
+msgid "A live list from the shop: picture, name and price. Hidden and private products stay out."
+msgstr "来自商店的实时列表：图片、名称和价格。隐藏和私密商品不显示。"
+
+msgid "shop"
+msgstr "商店"
+
+msgid "store"
+msgstr "店铺"
+
+msgid "prices"
+msgstr "价格"
+
+msgid "Row that scrolls sideways"
+msgstr "横向滚动行"
+
+msgid "Which products"
+msgstr "选择商品"
+
+msgid "From our shop"
+msgstr "来自我们的商店"
+
+msgid "Every purchase pays for a meal."
+msgstr "每次购买都换来一份餐食。"
+
+msgid "Sale"
+msgstr "促销"
+
+msgid "Sold out"
+msgstr "售罄"
+
+msgid "A form made in Flux Forms, with a heading and a few words beside it."
+msgstr "用 Flux Forms 制作的表单，旁边配标题和几句话。"
+
+msgid "application"
+msgstr "申请"
+
+msgid "contact"
+msgstr "联系"
+
+msgid "survey"
+msgstr "调查"
+
+msgid "Below the heading"
+msgstr "标题下方"
+
+msgid "In a box beside the text"
+msgstr "文字旁的方框内"
+
+msgid "Good to know"
+msgstr "须知"
+
+msgid "Apply for the scholarship"
+msgstr "申请奖学金"
+
+msgid "It takes about ten minutes."
+msgstr "大约需要十分钟。"
+
+msgid "Have your student certificate at hand."
+msgstr "请准备好学生证明。"
+
+msgid "We answer within two weeks."
+msgstr "我们会在两周内回复。"
+
+msgid "Choose a form."
+msgstr "请选择表单。"
+
+msgid "Newsletter"
+msgstr "新闻通讯"
+
+msgid "A short sign-up form in one line with its heading. The form is made in Flux Forms (an e-mail field and the consent)."
+msgstr "标题旁的简短订阅表单。表单在 Flux Forms 中制作（邮箱字段和同意项）。"
+
+msgid "sign up"
+msgstr "注册"
+
+msgid "e-mail list"
+msgstr "邮件列表"
+
+msgid "subscribe"
+msgstr "订阅"
+
+msgid "Sign-up form"
+msgstr "订阅表单"
+
+msgid "Small print"
+msgstr "小字说明"
+
+msgid "How often you write and how to stop, with a link to the privacy page."
+msgstr "发送频率和退订方式，并附隐私页面链接。"
+
+msgid "One letter a month"
+msgstr "每月一封信"
+
+msgid "What we did, what it cost and where help is needed."
+msgstr "我们做了什么、花了多少、哪里需要帮助。"
+
+msgid "You can stop with one click in every letter."
+msgstr "每封信中都可一键退订。"
+
+msgid "Social accounts"
+msgstr "社交账号"
+
+msgid "The accounts of the organisation profile, as icons or as cards. Nothing is loaded from the networks."
+msgstr "机构资料中的账号，以图标或卡片显示。不从社交网络加载任何内容。"
+
+msgid "follow"
+msgstr "关注"
+
+msgid "Cards with the account name"
+msgstr "带账号名的卡片"
+
+msgid "Follow our work"
+msgstr "关注我们的工作"
+
+msgid "Photos from the kitchen, news from the road."
+msgstr "厨房的照片，路上的消息。"
+
+msgid "Prices"
+msgstr "价格"
+
+msgid "Two to four packages with their price and what they include; as cards or as a comparison table."
+msgstr "二到四个套餐，含价格和内容；可用卡片或对比表。"
+
+msgid "packages"
+msgstr "套餐"
+
+msgid "plans"
+msgstr "方案"
+
+msgid "membership"
+msgstr "会员"
+
+msgid "Comparison table"
+msgstr "对比表"
+
+msgid "Packages"
+msgstr "套餐"
+
+msgid "Package"
+msgstr "套餐"
+
+msgid "For whom"
+msgstr "适合谁"
+
+msgid "Price"
+msgstr "价格"
+
+msgid "With the currency, as it should be read."
+msgstr "连同货币，按显示方式填写。"
+
+msgid "Per"
+msgstr "计费周期"
+
+msgid "Such as \"a month\" or \"once\"."
+msgstr "例如“每月”或“一次性”。"
+
+msgid "What it includes"
+msgstr "包含内容"
+
+msgid "One per line. In the table, lines with the same words share a row."
+msgstr "每行一项。在表格中，文字相同的项合为一行。"
+
+msgid "Point this one out"
+msgstr "突出显示此项"
+
+msgid "Such as \"Most chosen\"."
+msgstr "例如“最多人选择”。"
+
+msgid "Become a member"
+msgstr "成为会员"
+
+msgid "Members decide at the general meeting and keep the kitchen open all year."
+msgstr "会员在大会上参与决策，让厨房全年开放。"
+
+msgid "Friend"
+msgstr "朋友"
+
+msgid "a month"
+msgstr "每月"
+
+msgid "Become a friend"
+msgstr "成为朋友"
+
+msgid "Member"
+msgstr "会员"
+
+msgid "Most chosen"
+msgstr "最多人选择"
+
+msgid "Supporter"
+msgstr "支持者"
+
+msgid "Become a supporter"
+msgstr "成为支持者"
+
+msgid "Rows and columns: opening hours, dates, technical data, a comparison. On phones it scrolls sideways and the first column stays."
+msgstr "行与列：开放时间、日期、技术数据、对比。在手机上横向滚动，首列固定。"
+
+msgid "rows"
+msgstr "行"
+
+msgid "comparison"
+msgstr "对比"
+
+msgid "hours"
+msgstr "时间"
+
+msgid "Comparison with one column pointed out"
+msgstr "突出一列的对比"
+
+msgid "Column titles"
+msgstr "列标题"
+
+msgid "Column"
+msgstr "列"
+
+msgid "Row"
+msgstr "行"
+
+msgid "Write + for yes and - for no. Columns without a title are not shown."
+msgstr "“是”填 +，“否”填 -。没有标题的列不显示。"
+
+msgid "Column 1"
+msgstr "第 1 列"
+
+msgid "Column 2"
+msgstr "第 2 列"
+
+msgid "Column 3"
+msgstr "第 3 列"
+
+msgid "Column 4"
+msgstr "第 4 列"
+
+msgid "Column 5"
+msgstr "第 5 列"
+
+msgid "Column 6"
+msgstr "第 6 列"
+
+msgid "Column to point out"
+msgstr "要突出的列"
+
+msgid "Below the table"
+msgstr "表格下方"
+
+msgid "When you can reach us"
+msgstr "联系我们的时间"
+
+msgid "Day"
+msgstr "日期"
+
+msgid "Office"
+msgstr "办公室"
+
+msgid "Monday to Thursday"
+msgstr "周一至周四"
+
+msgid "Friday"
+msgstr "周五"
+
+msgid "Saturday"
+msgstr "周六"
+
+msgid "Your own file, YouTube or Vimeo. The player loads only after a click, so visitors are not followed before."
+msgstr "自有文件、YouTube 或 Vimeo。点击后才加载播放器，此前不会跟踪访客。"
+
+msgid "film"
+msgstr "影片"
+
+msgid "Videos"
+msgstr "视频"
+
+msgid "Picture before it plays"
+msgstr "播放前的图片"
+
+msgid "A day in the kitchen"
+msgstr "厨房的一天"
+
+msgid "From the first pot to the last plate"
+msgstr "从第一口锅到最后一盘"
+
+msgid "A morning with the clinic"
+msgstr "与诊所共度的早晨"
+
+msgid "What a scholarship changes"
+msgstr "一份奖学金带来的改变"
+
+msgid "Play: %s"
+msgstr "播放：%s"
+
+msgid "Notice"
+msgstr "通知"
+
+msgid "A short message that stands out: changed hours, an urgent appeal, a warning about fraud."
+msgstr "醒目的简短消息：时间变更、紧急呼吁、防诈骗提醒。"
+
+msgid "announcement"
+msgstr "公告"
+
+msgid "warning"
+msgstr "警告"
+
+msgid "urgent"
+msgstr "紧急"
+
+msgid "Information"
+msgstr "信息"
+
+msgid "We never ask for card details on the phone"
+msgstr "我们绝不会在电话中索要银行卡信息"
+
+msgid "If somebody calls in our name and asks for money, hang up and tell us."
+msgstr "如果有人冒用我们的名义来电要钱，请挂断并告诉我们。"
+
+msgid "Report a call"
+msgstr "举报来电"
+
+msgid "Warning:"
+msgstr "警告："

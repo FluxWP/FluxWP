@@ -4209,3 +4209,567 @@ msgstr "раздел"
 msgctxt "block keyword"
 msgid "page"
 msgstr "страница"
+
+msgid "Two to six figures with a few words each. The numbers are in the page itself, not counted up by a script."
+msgstr "От двух до шести чисел, к каждому несколько слов. Числа записаны в самой странице, скрипт их не накручивает."
+
+msgid "statistics"
+msgstr "статистика"
+
+msgid "figures"
+msgstr "цифры"
+
+msgid "impact"
+msgstr "результаты"
+
+msgid "As it should be read: 1,240 or 98%."
+msgstr "Так, как должно читаться: 1240 или 98 %."
+
+msgid "What it counts"
+msgstr "Что считается"
+
+msgid "Explanation"
+msgstr "Пояснение"
+
+msgid "Source or date"
+msgstr "Источник или дата"
+
+msgid "Where the numbers come from, such as \"Annual report 2025\"."
+msgstr "Откуда взяты числа, например «Годовой отчёт 2025»."
+
+msgid "A year in our neighbourhood"
+msgstr "Год в нашем районе"
+
+msgid "meals served"
+msgstr "розданных обедов"
+
+msgid "Cooked on 254 weekdays."
+msgstr "Приготовлены за 254 рабочих дня."
+
+msgid "students supported"
+msgstr "студентов получили поддержку"
+
+msgid "Nineteen of them graduated this summer."
+msgstr "Девятнадцать из них окончили учёбу этим летом."
+
+msgid "villages visited"
+msgstr "деревень на маршруте"
+
+msgid "By the mobile clinic, twice a month."
+msgstr "Передвижная клиника, дважды в месяц."
+
+msgid "goes to the work"
+msgstr "идёт на дело"
+
+msgid "Six percent pays for the office."
+msgstr "Шесть процентов уходит на офис."
+
+msgid "Source: annual report, audited"
+msgstr "Источник: годовой отчёт, проверенный аудитором"
+
+msgid "Gallery"
+msgstr "Галерея"
+
+msgid "Pictures side by side. A click shows one large; the arrow keys go to the next."
+msgstr "Картинки рядом. По щелчку открывается крупно, стрелки листают дальше."
+
+msgid "photos"
+msgstr "фото"
+
+msgid "pictures"
+msgstr "картинки"
+
+msgid "album"
+msgstr "альбом"
+
+msgid "Grid"
+msgstr "Сетка"
+
+msgid "Mosaic"
+msgstr "Мозаика"
+
+msgid "Strip that scrolls sideways"
+msgstr "Лента с прокруткой вбок"
+
+msgid "Pictures"
+msgstr "Картинки"
+
+msgid "Show large on click"
+msgstr "Открывать крупно по щелчку"
+
+msgid "From the kitchen, the classroom and the road"
+msgstr "С кухни, из класса и с дороги"
+
+msgid "Taken by our volunteers, with the consent of everyone you see."
+msgstr "Сняли наши волонтёры с согласия всех, кто на снимках."
+
+msgid "The kitchen before noon"
+msgstr "Кухня до полудня"
+
+msgid "First lesson of the year"
+msgstr "Первый урок года"
+
+msgid "The clinic on the road"
+msgstr "Клиника в пути"
+
+msgid "Packing the winter boxes"
+msgstr "Собираем зимние посылки"
+
+msgid "Volunteers on a Friday"
+msgstr "Волонтёры в пятницу"
+
+msgid "The long table"
+msgstr "Длинный стол"
+
+msgid "Show picture %d large"
+msgstr "Открыть картинку %d крупно"
+
+msgid "Large picture"
+msgstr "Крупная картинка"
+
+msgid "Previous picture"
+msgstr "Предыдущая картинка"
+
+msgid "Next picture"
+msgstr "Следующая картинка"
+
+msgid "Quotes"
+msgstr "Отзывы"
+
+msgid "What members, customers or volunteers say, with their name and role."
+msgstr "Что говорят участники, клиенты или волонтёры, с именем и ролью."
+
+msgid "testimonials"
+msgstr "отзывы"
+
+msgid "reviews"
+msgstr "рецензии"
+
+msgid "opinions"
+msgstr "мнения"
+
+msgid "One at a time"
+msgstr "По одному"
+
+msgid "Quote"
+msgstr "Отзыв"
+
+msgid "What was said"
+msgstr "Что сказано"
+
+msgid "Without quotation marks; they are added."
+msgstr "Без кавычек, они добавятся сами."
+
+msgid "Who they are"
+msgstr "Кто это"
+
+msgid "In their own words"
+msgstr "Своими словами"
+
+msgid "I came for the soup and stayed for the people. Now I cook on Thursdays."
+msgstr "Я пришла за супом, а осталась ради людей. Теперь по четвергам готовлю сама."
+
+msgid "Elif, 41"
+msgstr "Элиф, 41"
+
+msgid "Volunteer since 2019"
+msgstr "Волонтёр с 2019 года"
+
+msgid "The scholarship paid for my books. The mentor kept me at university when I wanted to give up."
+msgstr "Стипендия оплатила мои книги. Когда я хотел бросить, наставник удержал меня в университете."
+
+msgid "Mert, 23"
+msgstr "Мерт, 23"
+
+msgid "Engineer, former scholar"
+msgstr "Инженер, бывший стипендиат"
+
+msgid "They send a short report every spring. I know exactly what my gift did."
+msgstr "Каждую весну они присылают короткий отчёт. Я точно знаю, что сделал мой взнос."
+
+msgid "Anna, 58"
+msgstr "Анна, 58"
+
+msgid "Monthly donor"
+msgstr "Ежемесячный донор"
+
+msgid "Previous quote"
+msgstr "Предыдущий отзыв"
+
+msgid "Next quote"
+msgstr "Следующий отзыв"
+
+msgid "Logos"
+msgstr "Логотипы"
+
+msgid "Partners, supporters or the press. Each logo can link to its owner."
+msgstr "Партнёры, спонсоры или пресса. Каждый логотип может вести на сайт владельца."
+
+msgid "partners"
+msgstr "партнёры"
+
+msgid "sponsors"
+msgstr "спонсоры"
+
+msgid "brands"
+msgstr "бренды"
+
+msgid "Moving row"
+msgstr "Движущаяся строка"
+
+msgid "Logo"
+msgstr "Логотип"
+
+msgid "Read out for the logo; shown when there is no picture."
+msgstr "Зачитывается вместо логотипа; видно, если картинки нет."
+
+msgid "White ground behind the logos"
+msgstr "Белый фон под логотипами"
+
+msgid "Keeps dark logos visible on coloured sections and in dark mode."
+msgstr "Тёмные логотипы видны на цветных разделах и в тёмном режиме."
+
+msgid "We work with"
+msgstr "Мы работаем с"
+
+msgid "City library"
+msgstr "Городская библиотека"
+
+msgid "Harbour bakery"
+msgstr "Пекарня в порту"
+
+msgid "North clinic"
+msgstr "Северная клиника"
+
+msgid "Green transport"
+msgstr "Зелёный транспорт"
+
+msgid "Open school"
+msgstr "Открытая школа"
+
+msgid "Stop the movement"
+msgstr "Остановить движение"
+
+msgid "Products"
+msgstr "Товары"
+
+msgid "A live list from the shop: picture, name and price. Hidden and private products stay out."
+msgstr "Живой список из магазина: картинка, название и цена. Скрытые и личные товары не показываются."
+
+msgid "shop"
+msgstr "магазин"
+
+msgid "store"
+msgstr "лавка"
+
+msgid "prices"
+msgstr "цены"
+
+msgid "Row that scrolls sideways"
+msgstr "Ряд с прокруткой вбок"
+
+msgid "Which products"
+msgstr "Какие товары"
+
+msgid "From our shop"
+msgstr "Из нашего магазина"
+
+msgid "Every purchase pays for a meal."
+msgstr "Каждая покупка оплачивает обед."
+
+msgid "Sale"
+msgstr "Скидка"
+
+msgid "Sold out"
+msgstr "Распродано"
+
+msgid "A form made in Flux Forms, with a heading and a few words beside it."
+msgstr "Форма из Flux Forms с заголовком и парой слов рядом."
+
+msgid "application"
+msgstr "заявка"
+
+msgid "contact"
+msgstr "контакты"
+
+msgid "survey"
+msgstr "опрос"
+
+msgid "Below the heading"
+msgstr "Под заголовком"
+
+msgid "In a box beside the text"
+msgstr "В рамке рядом с текстом"
+
+msgid "Good to know"
+msgstr "Полезно знать"
+
+msgid "Apply for the scholarship"
+msgstr "Подать заявку на стипендию"
+
+msgid "It takes about ten minutes."
+msgstr "Это займёт около десяти минут."
+
+msgid "Have your student certificate at hand."
+msgstr "Подготовьте справку об обучении."
+
+msgid "We answer within two weeks."
+msgstr "Мы ответим в течение двух недель."
+
+msgid "Choose a form."
+msgstr "Выберите форму."
+
+msgid "Newsletter"
+msgstr "Рассылка"
+
+msgid "A short sign-up form in one line with its heading. The form is made in Flux Forms (an e-mail field and the consent)."
+msgstr "Короткая форма подписки рядом с заголовком. Форма создаётся в Flux Forms (поле e-mail и согласие)."
+
+msgid "sign up"
+msgstr "подписка"
+
+msgid "e-mail list"
+msgstr "список рассылки"
+
+msgid "subscribe"
+msgstr "подписаться"
+
+msgid "Sign-up form"
+msgstr "Форма подписки"
+
+msgid "Small print"
+msgstr "Мелкий текст"
+
+msgid "How often you write and how to stop, with a link to the privacy page."
+msgstr "Как часто вы пишете и как отписаться, со ссылкой на страницу о конфиденциальности."
+
+msgid "One letter a month"
+msgstr "Одно письмо в месяц"
+
+msgid "What we did, what it cost and where help is needed."
+msgstr "Что мы сделали, сколько это стоило и где нужна помощь."
+
+msgid "You can stop with one click in every letter."
+msgstr "Отписаться можно одним щелчком в каждом письме."
+
+msgid "Social accounts"
+msgstr "Социальные сети"
+
+msgid "The accounts of the organisation profile, as icons or as cards. Nothing is loaded from the networks."
+msgstr "Аккаунты из профиля организации в виде значков или карточек. Из соцсетей ничего не загружается."
+
+msgid "follow"
+msgstr "подписывайтесь"
+
+msgid "Cards with the account name"
+msgstr "Карточки с именем аккаунта"
+
+msgid "Follow our work"
+msgstr "Следите за нашей работой"
+
+msgid "Photos from the kitchen, news from the road."
+msgstr "Фото с кухни, новости с дороги."
+
+msgid "Prices"
+msgstr "Цены"
+
+msgid "Two to four packages with their price and what they include; as cards or as a comparison table."
+msgstr "От двух до четырёх пакетов с ценой и содержанием; карточками или таблицей сравнения."
+
+msgid "packages"
+msgstr "пакеты"
+
+msgid "plans"
+msgstr "тарифы"
+
+msgid "membership"
+msgstr "членство"
+
+msgid "Comparison table"
+msgstr "Таблица сравнения"
+
+msgid "Packages"
+msgstr "Пакеты"
+
+msgid "Package"
+msgstr "Пакет"
+
+msgid "For whom"
+msgstr "Для кого"
+
+msgid "Price"
+msgstr "Цена"
+
+msgid "With the currency, as it should be read."
+msgstr "С валютой, так, как должно читаться."
+
+msgid "Per"
+msgstr "За"
+
+msgid "Such as \"a month\" or \"once\"."
+msgstr "Например «в месяц» или «один раз»."
+
+msgid "What it includes"
+msgstr "Что входит"
+
+msgid "One per line. In the table, lines with the same words share a row."
+msgstr "По одному в строке. В таблице одинаковые строки объединяются в один ряд."
+
+msgid "Point this one out"
+msgstr "Выделить этот"
+
+msgid "Such as \"Most chosen\"."
+msgstr "Например «Выбирают чаще всего»."
+
+msgid "Become a member"
+msgstr "Стать участником"
+
+msgid "Members decide at the general meeting and keep the kitchen open all year."
+msgstr "Участники решают на общем собрании и поддерживают работу кухни весь год."
+
+msgid "Friend"
+msgstr "Друг"
+
+msgid "a month"
+msgstr "в месяц"
+
+msgid "Become a friend"
+msgstr "Стать другом"
+
+msgid "Member"
+msgstr "Участник"
+
+msgid "Most chosen"
+msgstr "Выбирают чаще всего"
+
+msgid "Supporter"
+msgstr "Спонсор"
+
+msgid "Become a supporter"
+msgstr "Стать спонсором"
+
+msgid "Rows and columns: opening hours, dates, technical data, a comparison. On phones it scrolls sideways and the first column stays."
+msgstr "Строки и столбцы: часы работы, даты, технические данные, сравнение. На телефоне прокручивается вбок, первый столбец остаётся."
+
+msgid "rows"
+msgstr "строки"
+
+msgid "comparison"
+msgstr "сравнение"
+
+msgid "hours"
+msgstr "часы"
+
+msgid "Comparison with one column pointed out"
+msgstr "Сравнение с одним выделенным столбцом"
+
+msgid "Column titles"
+msgstr "Заголовки столбцов"
+
+msgid "Column"
+msgstr "Столбец"
+
+msgid "Row"
+msgstr "Строка"
+
+msgid "Write + for yes and - for no. Columns without a title are not shown."
+msgstr "Пишите + для «да» и - для «нет». Столбцы без заголовка не показываются."
+
+msgid "Column 1"
+msgstr "Столбец 1"
+
+msgid "Column 2"
+msgstr "Столбец 2"
+
+msgid "Column 3"
+msgstr "Столбец 3"
+
+msgid "Column 4"
+msgstr "Столбец 4"
+
+msgid "Column 5"
+msgstr "Столбец 5"
+
+msgid "Column 6"
+msgstr "Столбец 6"
+
+msgid "Column to point out"
+msgstr "Выделяемый столбец"
+
+msgid "Below the table"
+msgstr "Под таблицей"
+
+msgid "When you can reach us"
+msgstr "Когда с нами можно связаться"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Office"
+msgstr "Офис"
+
+msgid "Monday to Thursday"
+msgstr "Понедельник – четверг"
+
+msgid "Friday"
+msgstr "Пятница"
+
+msgid "Saturday"
+msgstr "Суббота"
+
+msgid "Your own file, YouTube or Vimeo. The player loads only after a click, so visitors are not followed before."
+msgstr "Свой файл, YouTube или Vimeo. Плеер загружается только по щелчку, до этого посетителей не отслеживают."
+
+msgid "film"
+msgstr "фильм"
+
+msgid "Videos"
+msgstr "Видео"
+
+msgid "Picture before it plays"
+msgstr "Картинка до воспроизведения"
+
+msgid "A day in the kitchen"
+msgstr "День на кухне"
+
+msgid "From the first pot to the last plate"
+msgstr "От первой кастрюли до последней тарелки"
+
+msgid "A morning with the clinic"
+msgstr "Утро с клиникой"
+
+msgid "What a scholarship changes"
+msgstr "Что меняет стипендия"
+
+msgid "Play: %s"
+msgstr "Воспроизвести: %s"
+
+msgid "Notice"
+msgstr "Уведомление"
+
+msgid "A short message that stands out: changed hours, an urgent appeal, a warning about fraud."
+msgstr "Короткое заметное сообщение: изменение часов, срочный призыв, предупреждение о мошенниках."
+
+msgid "announcement"
+msgstr "объявление"
+
+msgid "warning"
+msgstr "предупреждение"
+
+msgid "urgent"
+msgstr "срочно"
+
+msgid "Information"
+msgstr "Информация"
+
+msgid "We never ask for card details on the phone"
+msgstr "Мы никогда не спрашиваем данные карты по телефону"
+
+msgid "If somebody calls in our name and asks for money, hang up and tell us."
+msgstr "Если кто-то звонит от нашего имени и просит деньги, положите трубку и сообщите нам."
+
+msgid "Report a call"
+msgstr "Сообщить о звонке"
+
+msgid "Warning:"
+msgstr "Внимание:"
