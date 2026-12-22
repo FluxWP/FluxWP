@@ -20,7 +20,7 @@ return array(
 	'tones'       => array( 'base', 'soft', 'dark', 'primary', 'accent' ),
 	'head'        => true,
 	'fields'      => array(
-		'columns' => array(
+		'head'    => array(
 			'type'   => 'list',
 			'label'  => __( 'Column titles', 'flx-blocks' ),
 			'item'   => __( 'Column', 'flx-blocks' ),
@@ -91,7 +91,7 @@ return array(
 	),
 	'example'     => array(
 		'heading' => __( 'When you can reach us', 'flx-blocks' ),
-		'columns' => array(
+		'head'    => array(
 			array( 'title' => __( 'Day', 'flx-blocks' ) ),
 			array( 'title' => __( 'Office', 'flx-blocks' ) ),
 			array( 'title' => __( 'Kitchen', 'flx-blocks' ) ),

@@ -31,7 +31,7 @@ return array(
 			'label' => __( 'Link', 'fluxwp' ),
 			'when'  => array( 'look' => array( 'note' ) ),
 		),
-		'details' => array(
+		'fields'  => array(
 			'type'    => 'profile',
 			'label'   => __( 'Contact details', 'fluxwp' ),
 			'help'    => __( 'From the organisation profile.', 'fluxwp' ),

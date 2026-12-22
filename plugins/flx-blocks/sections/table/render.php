@@ -9,7 +9,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $titles = array();
-foreach ( $s->items( 'columns' ) as $i => $column ) {
+foreach ( $s->items( 'head' ) as $i => $column ) {
 	$titles[ $column->index() + 1 ] = $column->has( 'title' ) ? $column->text( 'title' ) : '';
 }
 $items = $s->items();

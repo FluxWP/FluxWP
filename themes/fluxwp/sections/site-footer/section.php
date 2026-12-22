@@ -27,12 +27,12 @@ return array(
 			'max'   => 120,
 			'when'  => array( 'look' => array( 'wide' ) ),
 		),
-		'button'  => array(
+		'link'    => array(
 			'type'  => 'link',
 			'label' => __( 'Button', 'fluxwp' ),
 			'when'  => array( 'look' => array( 'wide' ) ),
 		),
-		'about'   => array(
+		'text'    => array(
 			'type'  => 'textarea',
 			'label' => __( 'About', 'fluxwp' ),
 			'help'  => __( 'Empty: the description in the organisation profile.', 'fluxwp' ),
@@ -60,7 +60,7 @@ return array(
 				),
 			),
 		),
-		'details' => array(
+		'fields'  => array(
 			'type'    => 'profile',
 			'label'   => __( 'Contact details', 'fluxwp' ),
 			'help'    => __( 'From the organisation profile.', 'fluxwp' ),
@@ -86,7 +86,7 @@ return array(
 	),
 	'example'     => array(
 		'heading' => __( 'Good work starts with a conversation.', 'fluxwp' ),
-		'button'  => array(
+		'link'    => array(
 			'url'   => '#',
 			'label' => __( 'Get in touch', 'fluxwp' ),
 		),

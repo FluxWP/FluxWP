@@ -7,9 +7,11 @@ Writes:
   languages/messages.tr_TR.json                 same, FluxWP package JSON
   packages/modules/src/theme/i18n/<lang>.json   React screen dictionaries from every language pack
                                                 (a string missing in a pack falls back to English)
-Other language packs are left as they are; new strings show in English there until translated.
+  languages/<locale>.{po,mo,l10n.php}, messages.<locale>.json
+                                                the other languages: existing pack + tools/strings.json
+A new string goes into tools/strings.json with all nine languages; without it, it shows in English there.
 
-Usage: python3 themes/fluxwp/tools/i18n.py [--check]   (--check: exit 1 when Turkish is missing)
+Usage: python3 themes/fluxwp/tools/i18n.py [--check]   (--check: exit 1 when a language is missing for a new string)
 """
 import json, os, re, struct, subprocess, sys
 
@@ -98,23 +100,53 @@ def write_mo(path, pairs, header):
     open(path, 'wb').write(out + ids + strs)
 
 
+def read_l10n(loc):
+    out = subprocess.run(['php', '-r', 'echo json_encode((include $argv[1])["messages"]);', '--', os.path.join(LANG, loc + '.l10n.php')], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def write_pack(loc, pairs):
+    forms = re.search(r"'plural-forms' => '([^']*)'", open(os.path.join(LANG, loc + '.l10n.php'), encoding='utf-8').read()).group(1)
+    header = 'Content-Type: text/plain; charset=UTF-8\\nLanguage: %s\\nPlural-Forms: %s\\n' % (loc, forms)
+    with open(os.path.join(LANG, loc + '.po'), 'w', encoding='utf-8') as f:
+        f.write('msgid ""\nmsgstr "' + header + '"\n')
+        for k, v in pairs.items():
+            if '\0' in k:
+                a, b = k.split('\0')
+                f.write(f'\nmsgid {po_q(a)}\nmsgid_plural {po_q(b)}\n' + ''.join(f'msgstr[{i}] {po_q(x)}\n' for i, x in enumerate(v.split('\0'))))
+            else:
+                f.write(f'\nmsgid {po_q(k)}\nmsgstr {po_q(v)}\n')
+    write_mo(os.path.join(LANG, loc + '.mo'), pairs, header.replace('\\n', '\n'))
+    with open(os.path.join(LANG, loc + '.l10n.php'), 'w', encoding='utf-8') as f:
+        f.write("<?php\nreturn array(\n 'language' => '%s',\n 'plural-forms' => '%s',\n 'messages' => array(\n" % (loc, forms))
+        for k, v in pairs.items():
+            f.write(f'  {php_q(k)} => {php_q(v)},\n')
+        f.write(' ),\n);\n')
+
+
 def main():
     check = '--check' in sys.argv
     php = php_strings()
     screen = screen_strings()
-    tr_new = json.load(open(os.path.join(HERE, 'tr.json'), encoding='utf-8'))
+    every = json.load(open(os.path.join(HERE, 'strings.json'), encoding='utf-8'))
+    tr_new = {**json.load(open(os.path.join(HERE, 'tr.json'), encoding='utf-8')), **{k: v['tr_TR'] for k, v in every.items()}}
     tr_pack = messages('tr_TR')
     tr_old = tr_pack.get('messages', {})
-    # tr_TR.l10n.php holds more than the JSON pack (patterns, theme.json, templates); keep all of it.
-    l10n = subprocess.run(['php', '-r', 'echo json_encode((include $argv[1])["messages"]);', '--', os.path.join(LANG, 'tr_TR.l10n.php')], capture_output=True, text=True, check=True).stdout
-    tr_all_old = {**json.loads(l10n), **tr_old}
+    # tr_TR.l10n.php holds more than the JSON pack (patterns, theme.json, templates); keep all of it. Where both have a string, the
+    # l10n file wins: some of its texts were corrected by hand.
+    tr_all_old = {**tr_old, **read_l10n('tr_TR')}
 
     def tr_of(k):
-        return tr_new.get(k) or tr_old.get(k)
+        return tr_new.get(k) or tr_all_old.get(k)
 
     missing = [k for k in list(php) + screen if not tr_of(k)]
     if missing:
         print('Missing Turkish (add to tools/tr.json):', *[m.replace('\0', ' | ') for m in missing], sep='\n  ')
+        if check:
+            sys.exit(1)
+    short = [k for k, v in every.items() if any(not v.get(loc) for loc in LOCALES.values() if loc != 'en_US')]
+    if short:
+        print('Missing languages in tools/strings.json:', *short, sep='\n  ')
         if check:
             sys.exit(1)
     if check:
@@ -134,23 +166,18 @@ def main():
     # Keep every existing string (patterns, theme.json, templates are not scanned); add the new PHP ones.
     new = {k: tr_of(k) for k in php if tr_of(k)}
     tr = {**tr_all_old, **new}
-    with open(os.path.join(LANG, 'tr_TR.po'), 'w', encoding='utf-8') as f:
-        f.write('msgid ""\nmsgstr "' + header.format(loc='tr_TR') + '"\n')
-        for k, v in tr.items():
-            if '\0' in k:
-                a, b = k.split('\0')
-                va = v.split('\0')
-                f.write(f'\nmsgid {po_q(a)}\nmsgid_plural {po_q(b)}\nmsgstr[0] {po_q(va[0])}\nmsgstr[1] {po_q(va[-1])}\n')
-            else:
-                f.write(f'\nmsgid {po_q(k)}\nmsgstr {po_q(v)}\n')
-    write_mo(os.path.join(LANG, 'tr_TR.mo'), tr, header.format(loc='tr_TR').replace('\\n', '\n'))
-    with open(os.path.join(LANG, 'tr_TR.l10n.php'), 'w', encoding='utf-8') as f:
-        f.write("<?php\nreturn array(\n 'language' => 'tr_TR',\n 'plural-forms' => 'nplurals=2; plural=(n != 1);',\n 'messages' => array(\n")
-        for k, v in tr.items():
-            f.write(f'  {php_q(k)} => {php_q(v)},\n')
-        f.write(' ),\n);\n')
+    write_pack('tr_TR', tr)
     tr_pack['messages'] = {**tr_old, **new}
     json.dump(tr_pack, open(os.path.join(LANG, 'messages.tr_TR.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+
+    for loc in LOCALES.values():
+        if loc in ('en_US', 'tr_TR'):
+            continue
+        add = {k: v[loc] for k, v in every.items() if v.get(loc)}
+        write_pack(loc, {**read_l10n(loc), **add})
+        pack = messages(loc)
+        pack['messages'] = {**pack['messages'], **add}
+        json.dump(pack, open(os.path.join(LANG, 'messages.%s.json' % loc), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 
     os.makedirs(os.path.join(SCREEN, 'i18n'), exist_ok=True)
     for lang, loc in LOCALES.items():

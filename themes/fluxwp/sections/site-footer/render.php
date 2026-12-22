@@ -8,7 +8,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$keys    = $s->value( 'details' );
+$keys    = $s->value( 'fields' );
 $contact = flx_contact_items( $s, is_array( $keys ) ? array_values( $keys ) : array() );
 $social  = $s->on( 'social' ) ? flx_social_icons( 'flx-sf__social' ) : '';
 $simple  = $s->is( 'simple' );
@@ -28,13 +28,13 @@ if ( ! $menus ) {
 
 if ( $s->is( 'wide' ) ) {
 	$line = $s->has( 'heading' ) ? $s->text( 'heading' ) : $s->profile( 'tagline' );
-	$go   = $s->link( 'button', 'flx-btn' );
+	$go   = $s->link( 'link', 'flx-btn' );
 	if ( '' !== $line . $go ) {
 		echo '<div class="flx-sf__call">' . ( '' === $line ? '' : '<p class="flx-sf__line">' . $line . '</p>' ) . $go . '</div>';
 	}
 }
 
-$about = $s->has( 'about' ) ? $s->text( 'about' ) : $s->profile( 'about' );
+$about = $s->has( 'text' ) ? $s->text( 'text' ) : $s->profile( 'about' );
 echo '<div class="flx-sf__top">';
 echo '<div class="flx-sf__brand">' . flx_site_logo( $s->tone() ) . ( $simple || '' === $about ? '' : '<p>' . $about . '</p>' ) . ( $simple ? '' : $social ) . '</div>';
 foreach ( $menus as $m ) {

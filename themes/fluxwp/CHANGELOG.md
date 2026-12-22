@@ -1,5 +1,16 @@
 # Değişiklikler
 
+## 0.11.0
+
+- **Sayfa yalnız kullandığı stili ve betiği yükler.** Tek 172 KB'lık stil dosyası 24 parçaya ayrıldı; her sayfada ortak parça (40 KB) ve o sayfada geçen parçalar gelir. Arama, giriş ve sepet pencerelerinin stili ilk dokunuşta ya da boş anda yüklenir. Kaydırıcı kitaplığı yalnız eski slayt bloğu olan sayfada kalır. Sayfaların görünüşü değişmez (`tools/tests/theme`: önce ve sonra karşılaştırması).
+- **Üst ve alt bölüm için hazır düzenler** (Flux Blocks 0.6.0 ile): üst bölüm klasik, logo ortada, iletişim şeritli ve saydam; alt bölüm sütunlu, sade ve geniş. Site Düzenleyici › Desenler'den seçilir, bilgiler kurum profilinden ve WordPress menüsünden gelir. Telefonda menünün kapatma düğmesi başparmağın altındadır. Hiçbir sitenin üst ve alt bölümü kendiliğinden değişmez; Flux Blocks kapatılırsa temanın kendi üst ve alt bölümü gösterilir.
+- **Saydam üst bölüm** yalnız yazıları okunabiliyorsa ilk bölümün üstüne gelir (koyu resim ya da yeterli kontrastlı zemin); yoksa kendi zeminini korur.
+- **Bölümlerden kurulan sayfalar** tam genişlik şablonuyla açılır, başlık iki kez yazılmaz ve sayfada her zaman tek H1 olur.
+- **Marka renkleri:** kurum profilinde renk varsa site paleti ondan üretilir; bütün yazı ve düğme renkleri en az 4,5:1 kontrastla. Düzenleyicide elle seçilmiş renk ya da stil varsa dokunulmaz. Kapatmak için: `add_filter( 'flx_brand_palette', '__return_false' )`.
+- Yazı tipi gelene kadar kullanılan yedek yazı aynı ölçüde: yazılar yerinden oynamaz.
+- Bağış ve çerez politikası sayfalarının adresi önbellekte durur, sayfa değişince ya da silinince yenilenir.
+- Yeni metinler on dilde (`tools/strings.json`).
+
 ## 0.10.11
 
 - Kayıt formundaki telefon alanı varsayılan ülkesini ziyaretçinin dilinden alır (Türkçe sayfada TR +90, İngilizcede ABD); önceden WooCommerce mağaza ülkesi (ABD) Türkçe sayfada da +1 açıyordu.

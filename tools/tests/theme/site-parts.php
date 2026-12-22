@@ -20,7 +20,7 @@ foreach ( array( 'header', 'footer' ) as $i => $slug ) {
 	if ( ! $pattern ) {
 		WP_CLI::error( "No pattern fluxwp/$name" );
 	}
-	$id = wp_insert_post( wp_slash( array( 'post_type' => 'wp_template_part', 'post_name' => $slug, 'post_title' => $slug, 'post_status' => 'publish', 'post_content' => str_replace( '"type":"site-header"', '"type":"site-header","data":{"button":{"url":"/","label":"Donate"}}', $pattern['content'] ) ) ) );
+	$id = wp_insert_post( wp_slash( array( 'post_type' => 'wp_template_part', 'post_name' => $slug, 'post_title' => $slug, 'post_status' => 'publish', 'post_content' => str_replace( '"type":"site-header"', '"type":"site-header","data":{"link":{"url":"/","label":"Donate"}}', $pattern['content'] ) ) ) );
 	wp_set_object_terms( $id, get_stylesheet(), 'wp_theme' );
 	wp_set_object_terms( $id, $slug, 'wp_template_part_area' );
 }

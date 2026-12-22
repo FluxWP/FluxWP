@@ -14,7 +14,7 @@ $lang = $s->on( 'lang' ) ? do_blocks( '<!-- wp:fluxwp/dil-secici /-->' ) : '';
 $mine = $s->on( 'account' ) ? do_blocks( '<!-- wp:fluxwp/hesap-sepet /-->' ) : '';
 $logo = flx_site_logo( $s->tone() );
 $menu = flx_site_menu( (int) $s->number( 'menu' ) );
-$go   = $s->link( 'button', 'flx-btn flx-hd__go' );
+$go   = $s->link( 'link', 'flx-btn flx-hd__go' );
 
 echo '<div class="flx-header flx-hd' . ( $s->on( 'sticky' ) ? '' : ' is-static' ) . '"><div class="flx-s__in flx-hd__row alignwide">';
 if ( $s->is( 'center' ) ) {

@@ -23,17 +23,17 @@ return array(
 	),
 	'requires'    => class_exists( 'FLXF_Admin_Service' ) ? '' : 'Flux Forms',
 	'fields'      => array(
-		'form'  => array(
+		'form'   => array(
 			'type'  => 'form',
 			'label' => __( 'Form', 'flx-blocks' ),
 		),
-		'steps' => array(
+		'points' => array(
 			'type'   => 'list',
 			'label'  => __( 'Good to know', 'flx-blocks' ),
 			'item'   => __( 'Line', 'flx-blocks' ),
 			'max'    => 5,
 			'fields' => array(
-				'title' => array(
+				'text' => array(
 					'type'     => 'text',
 					'label'    => __( 'Text', 'flx-blocks' ),
 					'max'      => 140,
@@ -46,9 +46,9 @@ return array(
 	'example'     => array(
 		'heading' => __( 'Apply for the scholarship', 'flx-blocks' ),
 		'intro'   => __( 'It takes about ten minutes.', 'flx-blocks' ),
-		'steps'   => array(
-			array( 'title' => __( 'Have your student certificate at hand.', 'flx-blocks' ) ),
-			array( 'title' => __( 'We answer within two weeks.', 'flx-blocks' ) ),
+		'points'  => array(
+			array( 'text' => __( 'Have your student certificate at hand.', 'flx-blocks' ) ),
+			array( 'text' => __( 'We answer within two weeks.', 'flx-blocks' ) ),
 		),
 	),
 );

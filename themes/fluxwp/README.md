@@ -25,6 +25,18 @@ Choose **Appearance › Theme Settings › Site visibility › Coming soon: enti
 
 **Live / follow WooCommerce** restores the normal theme gate. WooCommerce keeps its own visibility scope: *store pages only* leaves other pages visible. Its restricted pages use the shared design and its private preview links still work. Admin, login, REST/AJAX and payment callbacks keep their normal handlers; this is a frontend holding page, not a replacement for access controls or private media storage. Saving visibility/content clears supported page caches.
 
+## Header, footer and pages of sections
+
+With Flux Blocks 0.6 or newer, **Site Editor › Patterns › Header / Footer** has ready layouts: header *classic*, *logo in the middle*, *contact bar and menu* and *transparent*; footer *columns*, *simple* and *wide*. Texts and contact details come from the organisation profile, menus from WordPress. A site keeps its own header and footer until you replace them, and falls back to the theme's own ones when Flux Blocks is off. The transparent header lies on the first section only when its words stay readable there.
+
+A page made of `flx/section` blocks opens in the full-width template and always has exactly one H1.
+
+## Colours, styles and scripts
+
+- Colours in the organisation profile become the site's palette, with at least 4.5:1 contrast. Anything chosen by hand in **Styles** wins. Switch it off with the filter `flx_brand_palette`.
+- CSS is written in `assets/css/parts/*.css` and JS in `assets/js/*.js`; `python3 tools/css.py` builds what pages load (`--check` for CI). A page gets `base` and the parts whose class names occur in its HTML. Rules are explained at the top of `tools/css.py` and `inc/assets.php`.
+- `tools/tests/theme` compares how pages look before and after a change.
+
 ## Presets
 
 With [FluxWP Panel](../../plugins/flx-setup) active, **Appearance › Theme Settings › Presets** applies a preset (`flx-preset/1`): profile, settings, templates, header, footer, patterns, pages, products and menus. A preset can rebuild the whole site, for example a preset from [FluxWP Extras](https://github.com/FluxWP/wp-extras) turns this theme into an association site. Your own edits are never overwritten by preset updates.

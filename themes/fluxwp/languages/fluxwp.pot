@@ -28,7 +28,151 @@ msgstr ""
 msgid "FluxWP"
 msgstr ""
 
-msgid "Latest news, updates and articles."
+msgid "Site header"
+msgstr ""
+
+msgid "Logo, main menu, search, account and a button. For the Header template part."
+msgstr ""
+
+msgid "header"
+msgstr ""
+
+msgid "menu"
+msgstr ""
+
+msgid "logo"
+msgstr ""
+
+msgid "Logo, menu and buttons in one row"
+msgstr ""
+
+msgid "Logo in the middle, menu below"
+msgstr ""
+
+msgid "Transparent on the first section"
+msgstr ""
+
+msgid "Button"
+msgstr ""
+
+msgid "The one thing visitors should do, such as donate. Hidden on small phones when there is no room."
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Number of a menu; 0 = the main menu of the site."
+msgstr ""
+
+msgid "Stays at the top while scrolling"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Account and cart"
+msgstr ""
+
+msgid "Languages"
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Site footer"
+msgstr ""
+
+msgid "Logo, menus, contact details, social accounts and legal links. For the Footer template part."
+msgstr ""
+
+msgid "footer"
+msgstr ""
+
+msgid "contact"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Simple, in the middle"
+msgstr ""
+
+msgid "Wide, with a call to action"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Large sentence at the top. Empty: the tagline of the organisation."
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "Empty: the description in the organisation profile."
+msgstr ""
+
+msgid "Menus"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Contact details"
+msgstr ""
+
+msgid "From the organisation profile."
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "WhatsApp"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Social accounts"
+msgstr ""
+
+msgid "Small print"
+msgstr ""
+
+msgid "After the copyright line, such as a registration number."
+msgstr ""
+
+msgid "Good work starts with a conversation."
+msgstr ""
+
+msgid "Bar above the header"
+msgstr ""
+
+msgid "Contact details and social accounts, or a short announcement. Scrolls away; the header stays."
+msgstr ""
+
+msgid "announcement"
+msgstr ""
+
+msgid "Announcement"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Our office is closed on 1 January."
+msgstr ""
+
+msgid "Opening hours"
 msgstr ""
 
 msgid "Recent donations"
@@ -98,9 +242,6 @@ msgid "Close"
 msgstr ""
 
 msgid "What are you looking for?"
-msgstr ""
-
-msgid "Search"
 msgstr ""
 
 msgid "Search products, posts, pages…"
@@ -223,9 +364,6 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-msgid "Phone"
-msgstr ""
-
 msgid "(optional)"
 msgstr ""
 
@@ -287,6 +425,12 @@ msgid "Hand-picked list. \"Back to automatic\" returns to the iyzico band and th
 msgstr ""
 
 msgid "SVG or transparent PNG is best; colored logos are shown in a white box on a dark footer."
+msgstr ""
+
+msgid "Secondary"
+msgstr ""
+
+msgid "Brand"
 msgstr ""
 
 msgid "My Account, cart and checkout pages"
@@ -574,9 +718,6 @@ msgstr ""
 msgid "Payments"
 msgstr ""
 
-msgid "Email"
-msgstr ""
-
 msgid "Security"
 msgstr ""
 
@@ -593,6 +734,27 @@ msgid "%1$d critical issues: %2$s"
 msgstr ""
 
 msgid "See the status of plugins, cron and settings on the %s screen."
+msgstr ""
+
+msgid "Header: classic"
+msgstr ""
+
+msgid "Header: logo in the middle"
+msgstr ""
+
+msgid "Header: contact bar and menu"
+msgstr ""
+
+msgid "Header: transparent, on the first section"
+msgstr ""
+
+msgid "Footer: columns"
+msgstr ""
+
+msgid "Footer: simple"
+msgstr ""
+
+msgid "Footer: wide, with a call to action"
 msgstr ""
 
 msgid "Theme settings copied (%d fields)."
@@ -710,33 +872,6 @@ msgid "Güvenli ödeme"
 msgstr ""
 
 msgid "Güvenli ödeme · %s"
-msgstr ""
-
-msgid "This choice is not available."
-msgstr ""
-
-msgid "Requires WooCommerce."
-msgstr ""
-
-msgid "The IBAN must be 26 characters starting with “TR”; it was not saved."
-msgstr ""
-
-msgid "The GA4 measurement ID must look like “G-XXXXXXX”; it was not saved."
-msgstr ""
-
-msgid "Enter a colour like #F1F2F4."
-msgstr ""
-
-msgid "Enter a valid email address."
-msgstr ""
-
-msgid "Only users who may add raw code can change this."
-msgstr ""
-
-msgid "Too many logos."
-msgstr ""
-
-msgid "This theme cannot be migrated."
 msgstr ""
 
 msgid "Who sees the public site."
@@ -1178,6 +1313,36 @@ msgid "Previous theme folder name (flxThemeMigrationSources.stylesheet)."
 msgstr ""
 
 msgid "What was done."
+msgstr ""
+
+msgid "This choice is not available."
+msgstr ""
+
+msgid "Requires WooCommerce."
+msgstr ""
+
+msgid "The IBAN must be 26 characters starting with “TR”; it was not saved."
+msgstr ""
+
+msgid "The GA4 measurement ID must look like “G-XXXXXXX”; it was not saved."
+msgstr ""
+
+msgid "Enter a colour like #F1F2F4."
+msgstr ""
+
+msgid "Enter a valid email address."
+msgstr ""
+
+msgid "Only users who may add raw code can change this."
+msgstr ""
+
+msgid "Too many logos."
+msgstr ""
+
+msgid "This theme cannot be migrated."
+msgstr ""
+
+msgid "Latest news, updates and articles."
 msgstr ""
 
 msgid "%d issues"
@@ -1843,9 +2008,6 @@ msgstr ""
 msgid "Give nature a sapling in three steps. Your donations become saplings at our tree planting events."
 msgstr ""
 
-msgid "Contact"
-msgstr ""
-
 msgid "I joined my first tree planting event with my friends. We learned a lot, and watching the saplings we planted grow is an incredible feeling."
 msgstr ""
 
@@ -2060,4 +2222,10 @@ msgid "New view"
 msgstr ""
 
 msgid "Open the new view (same features, works in the FluxWP app too)."
+msgstr ""
+
+msgid "Donations can't be completed online just yet. You can keep exploring the rest of the site in the meantime."
+msgstr ""
+
+msgid "Orders can't be placed online just yet. You can keep exploring the rest of the site in the meantime."
 msgstr ""

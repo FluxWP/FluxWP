@@ -21,7 +21,7 @@ return array(
 	'tones'       => array( 'base', 'soft', 'primary', 'dark', 'accent' ),
 	'wrap'        => false,
 	'fields'      => array(
-		'button'  => array(
+		'link'    => array(
 			'type'  => 'link',
 			'label' => __( 'Button', 'fluxwp' ),
 			'help'  => __( 'The one thing visitors should do, such as donate. Hidden on small phones when there is no room.', 'fluxwp' ),
@@ -59,7 +59,7 @@ return array(
 		),
 	),
 	'example'     => array(
-		'button' => array(
+		'link' => array(
 			'url'   => '#',
 			'label' => __( 'Get in touch', 'fluxwp' ),
 		),
