@@ -13,12 +13,24 @@ function DropdownMenu({
   return <DropdownMenuPrimitive.Root dir={dir} data-slot="dropdown-menu" {...props} />
 }
 
+/**
+ * Where the press that opened the menu started. In narrow windows the menu is a bottom sheet that can cover its
+ * button: letting go of the mouse there must not pick the item that is now under the pointer (as in Radix Select).
+ */
+let opening: { x: number; y: number } | null = null
+
 function DropdownMenuTrigger({
+  onPointerDown,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
+      onPointerDown={(event) => {
+        opening = { x: event.clientX, y: event.clientY }
+        window.addEventListener("pointerup", () => setTimeout(() => { opening = null }), { once: true, capture: true })
+        onPointerDown?.(event)
+      }}
       {...props}
     />
   )
@@ -29,6 +41,7 @@ function DropdownMenuContent({
   className,
   align = "start",
   sideOffset = 4,
+  onPointerUpCapture,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & {
   container?: HTMLElement | null
@@ -42,6 +55,10 @@ function DropdownMenuContent({
         collisionPadding={8}
         sideOffset={sideOffset}
         align={align}
+        onPointerUpCapture={(event) => {
+          if (opening && Math.hypot(event.clientX - opening.x, event.clientY - opening.y) <= 10) event.stopPropagation()
+          onPointerUpCapture?.(event)
+        }}
         className={cn(
           "cn-dropdown-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--radix-dropdown-menu-content-available-height) w-max origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto data-[state=closed]:overflow-hidden",
           className
