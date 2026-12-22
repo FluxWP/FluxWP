@@ -1,16 +1,4 @@
-/* Certificates screen. The pages use the classic markup; the plugin's assets/css/admin.css styles them (records,
-   new certificate, people and the PHP islands alike). Only what the screen adds lives here. */
-.flxs-app .flx-page__actions .flxs-head__actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.flxs-app .flxs-wrap{max-width:none}
-.flxs-notice{border:1px solid var(--flux-border);border-left:4px solid var(--flux-success);border-radius:6px;padding:8px 12px;margin:0 0 12px;background:var(--flux-surface)}
-.flxs-notice.is-error{border-left-color:var(--flux-danger)}
-.flxs-modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100050;padding:16px}
-.flxs-modal>div,.flxs-modal form{background:var(--flux-surface);color:var(--flux-text);border-radius:10px;display:flex;flex-direction:column;gap:8px}
-.flxs-modal>div{padding:16px;width:min(420px,100%)}
-.flxs-modal .flxs-field{display:flex;flex-direction:column;gap:4px}
-
-/* Islands: the PHP pages (dashboard, queue, bulk, templates, log, settings, system) under the shared header. */
-.flxs-islandslot{display:contents}
-.flxs-app .flxs-island{display:block;min-width:0}
-.flxs-app .flxs-head--island{display:none}
-
+/* Certificates screen: the pages are laid out by the plugin's assets/css/admin.css and drawn with the shared ReUI
+   components. Only what WordPress' own form styles would change on them is set back here. */
+.flxs-app .flxs-form p,.flxs-app .flxs-card p{margin:0 0 10px}
+.flxs-app .description{font-size:12.5px;color:var(--flux-text-muted)}

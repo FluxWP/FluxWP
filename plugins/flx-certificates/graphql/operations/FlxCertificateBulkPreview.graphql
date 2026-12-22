@@ -1,0 +1,12 @@
+mutation FlxCertificateBulkPreview($input: FlxCertificateBulkPreviewInput!) {
+  flxCertificateBulkPreview(input: $input) {
+    plan {
+      count
+      provider
+      duration
+      samples { recipient recipientName subject body }
+      skipped { who reason }
+    }
+    errors { code field message }
+  }
+}

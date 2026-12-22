@@ -1,0 +1,6 @@
+mutation FlxCertificateEcardsImport($input: FlxCertificateEcardsImportInput!) {
+  flxCertificateEcardsImport(input: $input) {
+    added
+    errors { code field message }
+  }
+}

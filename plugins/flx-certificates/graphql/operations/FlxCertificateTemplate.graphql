@@ -1,0 +1,26 @@
+# Template editor. id 0 is a new template (template is null).
+query FlxCertificateTemplate($id: Int!) {
+  flxCertificateTemplate(id: $id) {
+    databaseId
+    name
+    status
+    title
+    dateFormat
+    pageWidth
+    pageHeight
+    background { type fileName url color }
+    fields {
+      id key label type default placeholder options required draw
+      x y w size font color align lines lineHeight fit upper letter page
+    }
+    donor { selectable group order }
+    share { title description }
+    messages { sms whatsapp emailSubject emailBody }
+  }
+  flxCertificateTemplateMeta {
+    fonts { id name }
+    messages { sms whatsapp emailSubject emailBody }
+    rendererScripts
+    rendererConfig
+  }
+}

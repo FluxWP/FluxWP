@@ -1,26 +1,18 @@
-// New certificate (list based): the classic page-create.php + assets/js/create.js layout. Template cards, people
+// New certificate (list based): template cards, people
 // rows with shared fields ("Spread over people"), optional sending, a live PDF preview on the right and the
-// progress window that can carry on in the background. Classic classes, styled by the plugin's admin.css.
+// progress window that can carry on in the background. Styled by the plugin's admin.css.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { ApiClient } from '@fluxwp/core';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import {
-  FlxCertificateAttachFiles,
-  FlxCertificateCreate,
-  FlxCertificateCreateConfig,
-  FlxCertificateOne,
-  FlxCertificatePeople,
-  FlxCertificateRecords,
-  FlxCertificateSend,
-  FlxCertificateUpdate,
-} from '@fluxwp/graphql/operations';
+import { FlxCertificateAttachFiles, FlxCertificateCreate, FlxCertificateCreateConfig, FlxCertificateOne, FlxCertificatePeople, FlxCertificateRecords, FlxCertificateSend, FlxCertificateUpdate } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateCreateConfigQuery, FlxCertificateOneQuery } from '@fluxwp/graphql/types';
-import { DatePicker } from '@fluxwp/ui';
+import { Check, DatePicker } from '@fluxwp/ui';
+import { Button, Card, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { bytesToBlob, ensureRenderer, mergePdfs, type FlxsRenderApi } from './render';
-import { Forward, HeadActions, admin, ask, fmtPhone, normPhone, useHead, validEmail, type Notice } from './shared';
+import { Forward, HeadActions, Link, Note, Section, State, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice, useDebounced } from './shared';
+import { uploadFile } from './upload';
 
 type Config = FlxCertificateCreateConfigQuery['flxCertificateCreateConfig'];
 type Tpl = Config['templates'][number];
@@ -75,7 +67,7 @@ type Person = { databaseId: number; name: string; email?: string | null; phone?:
 
 const NOINPUT = ['static', 'qr', 'number_auto'];
 const CHANNELS: FlxCertificateChannel[] = ['WHATSAPP', 'SMS', 'EMAIL'];
-const STEP: Record<Step, string> = { wait: 'In line', save: 'Saving', pdf: 'Preparing the PDF', upload: 'Uploading', send: 'Queueing for sending', done: 'Ready', err: 'Error' };
+const STEP: Record<Step, string> = { wait: msg('In line'), save: msg('Saving'), pdf: msg('Preparing the PDF'), upload: msg('Uploading'), send: msg('Queueing for sending'), done: msg('Ready'), err: msg('Error') };
 
 let uidSeq = 0;
 const newRow = (d: Partial<Draft> = {}): Draft => ({ uid: ++uidSeq, personId: d.personId || 0, name: d.name || '', phone: d.phone || '', email: d.email || '', values: d.values || {}, result: null });
@@ -105,15 +97,6 @@ function save(key: string, v: unknown) {
 /** A stored person's phone as typed in Turkey (0532…) or with its country code. */
 const typedPhone = (digits: string) => (!digits ? '' : digits.indexOf('90') === 0 ? '0' + digits.slice(2) : '+' + digits);
 
-function useDebounced<T>(value: T, ms: number): T {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(id);
-  }, [value, ms]);
-  return v;
-}
-
 export function Create({ t, id, onNotice, onNew }: { t: Translate; id?: number; onNotice: (n: Notice) => void; onNew: () => void }) {
   const cfg = useFlxQuery(FlxCertificateCreateConfig, { certificateId: id ?? null });
   const existing = useFlxQuery(FlxCertificateOne, { id: id ?? 0 }, { enabled: !!id });
@@ -132,9 +115,11 @@ export function Create({ t, id, onNotice, onNew }: { t: Translate; id?: number; 
     <>
       {edit ? (
         <HeadActions>
-          <a href={edit.pageUrl} className="button" target="_blank" rel="noreferrer">
-            {t('Open page')}
-          </a>
+          <Button asChild variant="outline">
+            <a href={edit.pageUrl} target="_blank" rel="noreferrer">
+              {t('Open page')}
+            </a>
+          </Button>
         </HeadActions>
       ) : null}
       <Form key={edit?.id ?? 'new'} t={t} config={config} edit={edit ?? null} onNotice={onNotice} onNew={onNew} />
@@ -146,6 +131,7 @@ type Edit = NonNullable<FlxCertificateOneQuery['flxCertificate']>;
 
 function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Config; edit: Edit | null; onNotice: (n: Notice) => void; onNew: () => void }) {
   const host = useHost();
+  const shell = useShell();
   const qc = useQueryClient();
   const { scope, client } = useGraphQL();
   const create = useFlxMutation(FlxCertificateCreate);
@@ -518,12 +504,12 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
     step('upload');
     try {
       const og = await api.toShareImage(bytes, { title: cert.title, name: r.name, org: String((window.FLXS_RENDER?.org as string) || '') });
-      ogId = await uploadFile(host.client, og.blob, 'paylasim.jpg');
+      ogId = await uploadFile(host.client, 'file', og.blob, 'paylasim.jpg');
     } catch {
       ogId = '';
     }
-    const pdfId = await uploadFile(host.client, bytesToBlob(bytes, 'application/pdf'), 'sertifika.pdf');
-    const imageId = await uploadFile(host.client, jpeg.blob, 'sertifika.jpg');
+    const pdfId = await uploadFile(host.client, 'file', bytesToBlob(bytes, 'application/pdf'), 'sertifika.pdf');
+    const imageId = await uploadFile(host.client, 'file', jpeg.blob, 'sertifika.jpg');
     const attached = await attach.mutateAsync({ input: { id: cert.databaseId, pdfUploadId: pdfId, imageUploadId: imageId, ogUploadId: ogId || undefined, width: jpeg.w, height: jpeg.h } });
     const files = attached.flxCertificateAttachFiles?.certificate;
     let msgs: Made['msgs'] = [];
@@ -649,6 +635,12 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
     setResults([]);
     resetForm();
   };
+  /** Closes the progress window: a running job goes to the tray, a finished one is done with. */
+  const leaveJob = (job: Job) => {
+    if (job.finished) jobs.current = jobs.current.filter((k) => k !== job);
+    else if (!job.detached) job.hidden = true;
+    setViewJob(null);
+  };
   const askReset = async () => {
     const dirty = results.length || rows.some((r) => r.name || r.phone || r.email || Object.values(r.values).some(Boolean));
     if (dirty && !(await ask(t('Clear the form? The people and results leave the screen (the certificates made stay in the system).'), true))) return;
@@ -672,23 +664,25 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
 
   const input = (f: Field, value: string, onChange: (v: string) => void, extra: { placeholder?: string; dataV?: string } = {}): ReactNode => {
     const ph = extra.placeholder ?? f.placeholder ?? '';
-    if (f.type === 'textarea') return <textarea rows={2} placeholder={ph} value={value} onChange={(e) => onChange(e.target.value)} data-v={extra.dataV} />;
+    if (f.type === 'textarea') return <Textarea rows={2} placeholder={ph} value={value} onChange={(e) => onChange(e.target.value)} data-v={extra.dataV} />;
     if (f.type === 'select') {
       const opts = String(f.options || '')
         .split('\n')
         .map((o) => o.trim())
         .filter(Boolean);
       return (
-        <select value={value} onChange={(e) => onChange(e.target.value)} data-v={extra.dataV}>
-          <option value=""></option>
+        <SelectField value={value} onValueChange={onChange} data-v={extra.dataV}>
+          <SelectOption value=""></SelectOption>
           {opts.map((o) => (
-            <option key={o}>{o}</option>
+            <SelectOption key={o} value={o}>
+              {o}
+            </SelectOption>
           ))}
-        </select>
+        </SelectField>
       );
     }
     const type = f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : 'text';
-    return <input type={type} value={value} placeholder={ph} onChange={(e) => onChange(e.target.value)} data-v={extra.dataV} {...(type === 'number' ? { min: 0, inputMode: 'numeric' as const } : {})} />;
+    return <Input type={type} value={value} placeholder={ph} onChange={(e) => onChange(e.target.value)} data-v={extra.dataV} {...(type === 'number' ? { min: 0, inputMode: 'numeric' as const } : {})} />;
   };
   const distMaps = useMemo(() => Object.fromEntries(fields.map((f) => [f.key, distMap(f.key)])), [fields, rows, common, dist]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -702,16 +696,22 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
   return (
     <div className="flxs-create" id="flxs-create">
       <div className="flxs-create__form">
-        <section className="flxs-card">
-          <h2 className="flxs-card__title">
-            <span className="flxs-step">1</span> {t('Template')}
-          </h2>
+        <Section
+          title={
+            <>
+              <span className="flxs-step">1</span> {t('Template')}
+            </>
+          }
+        >
           <div className="flxs-tpls" id="flxs-tpls">
             {config.templates.map((x) => {
               const on = x.id === tpl?.id;
               return (
-                <button
+                <Button
+                  variant="outline"
+                  size={null}
                   type="button"
+                  aria-pressed={on}
                   key={x.id}
                   className={'flxs-tpl' + (on ? ' is-on' : '')}
                   disabled={!!edit && !on}
@@ -725,82 +725,85 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                 >
                   {x.thumb ? <img src={x.thumb} alt="" /> : <span className="flxs-tpl__ph dashicons dashicons-awards"></span>}
                   <span>{x.name}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
-        </section>
+        </Section>
 
-        <section className="flxs-card">
-          <div className="flxs-card__head">
-            <h2 className="flxs-card__title">
-              <span className="flxs-step">2</span> {t('People')} <span className="flxs-count">{rows.length > 1 ? t('%d people', rows.length) : ''}</span>
-            </h2>
-            {!edit && (
+        <Section
+          title={
+            <>
+              <span className="flxs-step">2</span> {t('People')} {rows.length > 1 ? <State of="count">{t('%d people', rows.length)}</State> : null}
+            </>
+          }
+          end={
+            edit ? null : (
               <span className="flxs-card__acts">
-                <button type="button" className="button button-small" title={t('Clear the form')} onClick={() => void askReset()}>
+                <Button variant="outline" size="sm" type="button" title={t('Clear the form')} onClick={() => void askReset()}>
                   {t('Clear')}
-                </button>{' '}
-                <button type="button" className="button button-small" onClick={() => setShowPaste((v) => !v)}>
+                </Button>{' '}
+                <Button variant="outline" size="sm" type="button" onClick={() => setShowPaste((v) => !v)}>
                   {t('Paste from a list')}
-                </button>
+                </Button>
               </span>
-            )}
-          </div>
+            )
+          }
+        >
           <div className="flxs-paste" hidden={!showPaste}>
             <p className="description">
               {t('One person per line:')} <code>{t('Full name; phone; e-mail')}</code> {t('(tab-separated rows copied from Excel work too). Extra template fields follow in order, e.g. the sapling count.')}
             </p>
-            <textarea rows={5} value={paste} placeholder={'Seyfullah Doğan; 0532 111 22 33; seyfullah@ornek.com; 1\nRefika Doğan; 0533 444 55 66'} onChange={(e) => setPaste(e.target.value)} />
+            <Textarea rows={5} value={paste} placeholder={'Seyfullah Doğan; 0532 111 22 33; seyfullah@ornek.com; 1\nRefika Doğan; 0533 444 55 66'} onChange={(e) => setPaste(e.target.value)} />
             <p>
-              <button type="button" className="button" onClick={applyPaste}>
+              <Button variant="outline" type="button" onClick={applyPaste}>
                 {t('Add to the list')}
-              </button>
+              </Button>
             </p>
           </div>
           <label className="flxs-ref flxs-ref--event">
             <span>{t('Event')}</span>
-            <select
+            <SelectField
               value={eventId}
-              onChange={(e) => {
-                setEventId(Number(e.target.value));
-                if (!edit) save('flxs_event', e.target.value);
+              onValueChange={(value) => {
+                setEventId(Number(value));
+                if (!edit) save('flxs_event', value);
               }}
             >
-              <option value={0}>{t('— Without event —')}</option>
+              <SelectOption value={0}>{t('— Without event —')}</SelectOption>
               {events.map((ev) => (
-                <option key={ev.id} value={ev.id} disabled={ev.status === 'CLOSED' && ev.id !== (edit?.eventId ?? 0)}>
+                <SelectOption key={ev.id} value={ev.id} disabled={ev.status === 'CLOSED' && ev.id !== (edit?.eventId ?? 0)}>
                   {ev.name}
                   {ev.status === 'CLOSED' ? ' (' + t('archive') + ')' : ''}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
             <small>
               {events.length ? (
                 t('Saplings are collected for this event; the Dashboard and the list show them by event.')
               ) : (
                 <>
-                  {t('No open event.')} {config.canManage ? <a href={admin(host.adminUrl, 'page=flxs-etkinlikler&add=1')}>{t('Create an event')}</a> : null}
+                  {t('No open event.')} {!config.canManage ? null : shell?.eventsUrl ? <a href={shell.eventsUrl + '&add=1'}>{t('Create an event')}</a> : <Link to="events/new">{t('Create an event')}</Link>}
                 </>
               )}
             </small>
           </label>
           <label className="flxs-ref">
             <span>{t('Referrer')}</span>
-            <select
+            <SelectField
               value={referrerId}
-              onChange={(e) => {
-                setReferrerId(Number(e.target.value));
-                if (!edit) save('flxs_ref', e.target.value);
+              onValueChange={(value) => {
+                setReferrerId(Number(value));
+                if (!edit) save('flxs_ref', value);
               }}
             >
-              <option value={0}>{t('— No referrer —')}</option>
+              <SelectOption value={0}>{t('— No referrer —')}</SelectOption>
               {config.referrers.map((u) => (
-                <option key={u.id} value={u.id}>
+                <SelectOption key={u.id} value={u.id}>
                   {u.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
             <small>{t('On whose behalf or through whom the certificates in this list are given; used in reports.')}</small>
           </label>
           {!edit && config.canManage && (
@@ -808,9 +811,9 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
               <summary>
                 {t('Create backdated')} <small>{t('(for reconciliation, rarely)')}</small>
               </summary>
-              <label className="flxs-check">
-                <input type="checkbox" checked={backdate} onChange={(e) => setBackdate(e.target.checked)} /> {t('Create this list backdated')}
-              </label>
+              <Check checked={backdate} onChange={setBackdate}>
+                {t('Create this list backdated')}
+              </Check>
               <DatePicker value={issuedDate} max={today} min="2015-01-01" disabled={!backdate} onChange={(v) => setIssuedDate(v)} />
               <small>{t('The date on the certificate, the year in the number, the list and the Dashboard reports use this date. Sending works as usual. Clear turns it off.')}</small>
             </details>
@@ -836,19 +839,18 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                         </label>
                         {isDist ? (
                           <>
-                            <label className="flxs-dist">
-                              <input
-                                type="checkbox"
-                                value={f.key}
-                                checked={!!dist[f.key]}
-                                onChange={(e) => {
-                                  const next = { ...dist, [e.target.value]: e.target.checked };
-                                  setDist(next);
-                                  save('flxs_dist', next);
-                                }}
-                              />{' '}
+                            <Check
+                              className="flxs-dist"
+                              value={f.key}
+                              checked={!!dist[f.key]}
+                              onChange={(on) => {
+                                const next = { ...dist, [f.key]: on };
+                                setDist(next);
+                                save('flxs_dist', next);
+                              }}
+                            >
                               {t('Spread over people')}
-                            </label>
+                            </Check>
                             <small className={'flxs-dist__info' + (info?.warn ? ' is-warn' : '')}>{info?.text}</small>
                           </>
                         ) : null}
@@ -879,9 +881,9 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                       <>
                         {' · '}
                         {t('Registered:')}{' '}
-                        <button type="button" className="button-link" title={t('Use the registered person')} onClick={() => usePerson(r, h.person as Person)}>
+                        <Button variant="link" size={null} type="button" title={t('Use the registered person')} onClick={() => usePerson(r, h.person as Person)}>
                           {h.person.name}
-                        </button>
+                        </Button>
                       </>
                     ) : null}
                   </small>
@@ -895,16 +897,16 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     <div className="flxs-row__main">
                       <label className="flxs-field flxs-field--name">
                         <span>{(nameField?.label || t('Full name')) + ' *'}</span>
-                        <input type="text" data-k="name" value={r.name} placeholder={nameField?.placeholder || t('Full name')} autoComplete="off" onChange={(e) => onField(r, 'name', e.target.value)} />
+                        <Input type="text" data-k="name" value={r.name} placeholder={nameField?.placeholder || t('Full name')} autoComplete="off" onChange={(e) => onField(r, 'name', e.target.value)} />
                       </label>
                       <label className="flxs-field">
                         <span>{t('Phone')}</span>
-                        <input type="tel" value={r.phone} placeholder="0532 123 45 67" autoComplete="off" inputMode="tel" onChange={(e) => onField(r, 'phone', e.target.value)} />
+                        <Input type="tel" value={r.phone} placeholder="0532 123 45 67" autoComplete="off" inputMode="tel" onChange={(e) => onField(r, 'phone', e.target.value)} />
                         {hint(hp)}
                       </label>
                       <label className="flxs-field">
                         <span>{t('E-mail')}</span>
-                        <input type="email" value={r.email} placeholder="ornek@eposta.com" autoComplete="off" inputMode="email" onChange={(e) => onField(r, 'email', e.target.value)} />
+                        <Input type="email" value={r.email} placeholder="ornek@eposta.com" autoComplete="off" inputMode="email" onChange={(e) => onField(r, 'email', e.target.value)} />
                         {hint(he)}
                       </label>
                     </div>
@@ -925,9 +927,9 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     {r.personId ? (
                       <div className="flxs-row__person">
                         <span className="dashicons dashicons-id"></span> {t('Registered person #%d', r.personId)}{' '}
-                        <button type="button" className="button-link" onClick={() => setRow(r.uid, { personId: 0 })}>
+                        <Button variant="link" size={null} type="button" onClick={() => setRow(r.uid, { personId: 0 })}>
                           {t('unlink')}
-                        </button>
+                        </Button>
                       </div>
                     ) : null}
                     <div className="flxs-suggest" hidden={suggest?.uid !== r.uid}>
@@ -935,34 +937,37 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                         <>
                           <div className="flxs-suggest__title">{t('Registered people')}</div>
                           {suggest.list.map((p) => (
-                            <button type="button" key={p.databaseId} onClick={() => usePerson(r, p)}>
+                            <Button variant="ghost" size={null} className="flxs-suggest__item" type="button" key={p.databaseId} onClick={() => usePerson(r, p)}>
                               <strong>{p.name}</strong> <span>{[p.phone?.display, p.email].filter(Boolean).join(' · ')}</span>
-                            </button>
+                            </Button>
                           ))}
                         </>
                       ) : null}
                     </div>
                   </div>
                   {edit ? null : (
-                    <button type="button" className="flxs-row__del" title={t('Delete the row')} aria-label={t('Delete the row')} onClick={() => delRow(r.uid)}>
+                    <Button variant="ghost" size="icon-sm" type="button" className="flxs-row__del" title={t('Delete the row')} aria-label={t('Delete the row')} onClick={() => delRow(r.uid)}>
                       <span className="dashicons dashicons-no-alt"></span>
-                    </button>
+                    </Button>
                   )}
                 </div>
               );
             })}
           </div>
           {!edit && (
-            <button type="button" className="flxs-add-row" onClick={addRow}>
+            <Button variant="outline" size="lg" type="button" className="flxs-add-row" onClick={addRow}>
               <span className="dashicons dashicons-plus-alt2"></span> {t('Add person')}
-            </button>
+            </Button>
           )}
-        </section>
+        </Section>
 
-        <section className="flxs-card">
-          <h2 className="flxs-card__title">
-            <span className="flxs-step">3</span> {t('Sending')} <small>{t('optional')}</small>
-          </h2>
+        <Section
+          title={
+            <>
+              <span className="flxs-step">3</span> {t('Sending')} <small>{t('optional')}</small>
+            </>
+          }
+        >
           <div className="flxs-send" id="flxs-send">
             {CHANNELS.map((ch) => {
               const list = provs(ch);
@@ -970,22 +975,20 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
               const named = list.filter((p) => p.id);
               return (
                 <div key={ch} className={'flxs-send__item' + (none ? ' is-off' : '')}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      disabled={none}
-                      checked={channels.includes(ch)}
-                      onChange={(e) => {
-                        const next = e.target.checked ? [...channels, ch] : channels.filter((c) => c !== ch);
-                        setChannels(next);
-                        save(
-                          'flxs_send',
-                          next.map((c) => c.toLowerCase()),
-                        );
-                      }}
-                    />{' '}
+                  <Check
+                    disabled={none}
+                    checked={channels.includes(ch)}
+                    onChange={(on) => {
+                      const next = on ? [...channels, ch] : channels.filter((c) => c !== ch);
+                      setChannels(next);
+                      save(
+                        'flxs_send',
+                        next.map((c) => c.toLowerCase()),
+                      );
+                    }}
+                  >
                     <span className={'flxs-ch flxs-ch--' + ch.toLowerCase()}></span> {chLabel(ch)}
-                  </label>
+                  </Check>
                   {none ? (
                     <small>
                       {t('No connection in Flux Mail')}
@@ -997,21 +1000,22 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                       ) : null}
                     </small>
                   ) : list.length > 1 ? (
-                    <select
+                    <SelectField
+                      aria-label={chLabel(ch) + ': ' + t('Provider')}
                       value={providers[ch] || 0}
-                      onChange={(e) => {
-                        const next = { ...providers, [ch]: Number(e.target.value) };
+                      onValueChange={(value) => {
+                        const next = { ...providers, [ch]: Number(value) };
                         setProviders(next);
                         save('flxs_send_prov', next);
                       }}
                     >
-                      <option value={0}>{t('Default')}</option>
+                      <SelectOption value={0}>{t('Default')}</SelectOption>
                       {named.map((p) => (
-                        <option key={p.id} value={p.id}>
+                        <SelectOption key={p.id} value={p.id}>
                           {p.name}
-                        </option>
+                        </SelectOption>
                       ))}
-                    </select>
+                    </SelectField>
                   ) : (
                     <small>{list[0]?.name}</small>
                   )}
@@ -1021,35 +1025,35 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
           </div>
           <p className="description">
             {queueText[0]}
-            <a href={admin(host.adminUrl, 'page=flxs-kuyruk')}>{t('Send queue')}</a>
+            <Link to="queue">{t('Send queue')}</Link>
             {queueText[1]}
           </p>
-        </section>
+        </Section>
 
         <div className="flxs-submit">
-          <button type="button" className="button button-primary button-hero" onClick={() => void submit()}>
+          <Button size="lg" type="button" onClick={() => void submit()}>
             {submitLabel}
-          </button>{' '}
-          <button type="button" className="button flxs-reset" onClick={() => void askReset()}>
+          </Button>{' '}
+          <Button variant="outline" type="button" className="flxs-reset" onClick={() => void askReset()}>
             <span className="dashicons dashicons-update"></span> {edit ? t('Go to a new certificate') : t('Clear')}
-          </button>
+          </Button>
           <span className="flxs-progress" aria-live="polite">
             {progress}
           </span>
         </div>
 
         {results.length ? (
-          <section className="flxs-card flxs-results">
-            <div className="flxs-card__head">
-              <h2 className="flxs-card__title">{t('Created')}</h2>
+          <Section
+            className="flxs-results"
+            title={t('Created')}
+            end={
               <div className="flxs-results__actions">
-                <button type="button" className="button" onClick={() => void navigator.clipboard.writeText(results.map((r) => r.name + ': ' + r.url).join('\n')).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
+                <Button variant="outline" type="button" onClick={() => void navigator.clipboard.writeText(results.map((r) => r.name + ': ' + r.url).join('\n')).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
                   {t('Copy links')}
-                </button>{' '}
+                </Button>{' '}
                 {results.length > 1 ? (
-                  <button
+                  <Button
                     type="button"
-                    className="button button-primary"
                     onClick={() =>
                       void mergePdfs(results.map((r) => r.bytes))
                         .then((blob) => download(blob, 'sertifikalar-' + today + '.pdf'))
@@ -1057,13 +1061,14 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     }
                   >
                     {t('Download one PDF')}
-                  </button>
+                  </Button>
                 ) : null}{' '}
-                <button type="button" className="button" onClick={resetAll}>
+                <Button variant="outline" type="button" onClick={resetAll}>
                   {t('New list')}
-                </button>
+                </Button>
               </div>
-            </div>
+            }
+          >
             <div>
               {results.map((r) => (
                 <div className="flxs-res" key={r.id}>
@@ -1076,69 +1081,77 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     </a>
                     <div className="flxs-res__msgs">
                       {r.msgs.map((m) => (
-                        <span key={m.channel} className={'flxs-pill flxs-pill--' + (m.ok ? 'queued' : 'failed')} title={m.message}>
+                        <State key={m.channel} of={m.ok ? 'queued' : 'failed'} title={m.message}>
                           {chLabel(m.channel.toUpperCase())}: {m.ok ? t('Queued') : t('Failed')}
-                        </span>
+                        </State>
                       ))}
                     </div>
                   </div>
                   <div className="flxs-res__actions">
-                    <button type="button" className="button" onClick={() => void navigator.clipboard.writeText(r.url).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
+                    <Button variant="outline" type="button" onClick={() => void navigator.clipboard.writeText(r.url).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>
                       {t('Copy')}
-                    </button>{' '}
+                    </Button>{' '}
                     {r.phone ? (
-                      <a className="button" target="_blank" rel="noopener noreferrer" href={waLink(r)}>
-                        {t('Open in WhatsApp')}
-                      </a>
+                      <Button asChild variant="outline">
+                        <a target="_blank" rel="noopener noreferrer" href={waLink(r)}>
+                          {t('Open in WhatsApp')}
+                        </a>
+                      </Button>
                     ) : null}{' '}
-                    <a className="button" target="_blank" rel="noreferrer" href={r.pdf}>
-                      {t('PDF')}
-                    </a>{' '}
-                    <button type="button" className="button" onClick={() => setForward(r.id)}>
+                    <Button asChild variant="outline">
+                      <a target="_blank" rel="noreferrer" href={r.pdf}>
+                        {t('PDF')}
+                      </a>
+                    </Button>{' '}
+                    <Button variant="outline" type="button" onClick={() => setForward(r.id)}>
                       {t('Send to someone else')}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
             </div>
-          </section>
+          </Section>
         ) : null}
       </div>
 
       <div className="flxs-create__preview">
-        <div className="flxs-preview" id="flxs-preview">
+        <Card className="flxs-preview" id="flxs-preview">
           <div className="flxs-preview__bar">
             <strong>{t('Live preview')}</strong>
             <span className="flxs-preview__nav">
-              <button type="button" className="button button-small" aria-label={t('Previous')} onClick={() => active > 0 && setActive(active - 1)}>
+              <Button variant="outline" size="sm" type="button" aria-label={t('Previous')} onClick={() => active > 0 && setActive(active - 1)}>
                 ‹
-              </button>
+              </Button>
               <span>
                 {active + 1} / {rows.length}
               </span>
-              <button type="button" className="button button-small" aria-label={t('Next')} onClick={() => active < rows.length - 1 && setActive(active + 1)}>
+              <Button variant="outline" size="sm" type="button" aria-label={t('Next')} onClick={() => active < rows.length - 1 && setActive(active + 1)}>
                 ›
-              </button>
+              </Button>
             </span>
-            <button type="button" className="button button-small" onClick={() => lastBytes.current && download(bytesToBlob(lastBytes.current, 'application/pdf'), 'onizleme.pdf')}>
+            <Button variant="outline" size="sm" type="button" onClick={() => lastBytes.current && download(bytesToBlob(lastBytes.current, 'application/pdf'), 'onizleme.pdf')}>
               PDF
-            </button>
+            </Button>
           </div>
           <div className="flxs-preview__stage" ref={stage}>
             <canvas ref={canvas} id="flxs-canvas"></canvas>
             <div className={'flxs-preview__spin' + (spin ? ' is-on' : '')}></div>
           </div>
-          {previewErr ? <p className="flxs-preview__err">{previewErr}</p> : null}
-        </div>
+          {previewErr ? (
+            <Note kind="err" className="flxs-preview__err">
+              {previewErr}
+            </Note>
+          ) : null}
+        </Card>
       </div>
 
       {job && jc ? (
-        <div className={'flxs-job' + (job.finished ? ' is-done' : '')}>
-          <div className="flxs-job__box" role="dialog" aria-modal="true" aria-labelledby="flxs-job-title">
-            <div className="flxs-job__head">
-              <span className="flxs-job__spin"></span>
-              <h2 id="flxs-job-title">{job.finished ? readyText(jc) : t('Preparing certificates · %1$s / %2$s', jc.finished, jc.total)}</h2>
-            </div>
+        <Dialog open onOpenChange={(open) => !open && leaveJob(job)}>
+          <DialogContent aria-describedby={undefined} showCloseButton={false} className={'flxs-job' + (job.finished ? ' is-done' : '')} onInteractOutside={(e) => e.preventDefault()}>
+            <DialogHeader className="flxs-job__head">
+              {job.finished ? null : <span className="flxs-job__spin"></span>}
+              <DialogTitle>{job.finished ? readyText(jc) : t('Preparing certificates · %1$s / %2$s', jc.finished, jc.total)}</DialogTitle>
+            </DialogHeader>
             <div className="flxs-job__bar">
               <span style={{ width: Math.round((jc.finished / jc.total) * 100) + '%' }}></span>
             </div>
@@ -1151,11 +1164,11 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                 </li>
               ))}
             </ol>
-            <div className="flxs-job__foot">
+            <p className="flxs-job__note">{t('Do not close this tab while it carries on in the background. Messages are sent from the server once they are queued.')}</p>
+            <DialogFooter className="flxs-job__foot">
               {!job.finished && !job.edit && !job.detached ? (
-                <button
+                <Button
                   type="button"
-                  className="button button-primary"
                   onClick={() => {
                     job.detached = true;
                     current.current = null;
@@ -1165,44 +1178,31 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                   }}
                 >
                   {t('Carry on in the background, open a new list')}
-                </button>
+                </Button>
               ) : null}
               {!job.finished ? (
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    if (!job.detached) job.hidden = true;
-                    setViewJob(null);
-                  }}
-                >
+                <Button variant="outline" type="button" onClick={() => leaveJob(job)}>
                   {t('Hide')}
-                </button>
+                </Button>
               ) : (
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => {
-                    jobs.current = jobs.current.filter((k) => k !== job);
-                    setViewJob(null);
-                  }}
-                >
+                <Button type="button" onClick={() => leaveJob(job)}>
                   {t('See the results')}
-                </button>
+                </Button>
               )}
-            </div>
-            <p className="flxs-job__note">{t('Do not close this tab while it carries on in the background. Messages are sent from the server once they are queued.')}</p>
-          </div>
-        </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       ) : null}
       {tray.length ? (
         <div className="flxs-tray">
           {tray.map((j) => {
             const c = counts(j);
             return (
-              <div key={j.id} className={'flxs-tray__item' + (j.finished ? ' is-done' : '') + (c.err && j.finished ? ' has-err' : '')}>
+              <Card size="sm" key={j.id} className={'flxs-tray__item' + (j.finished ? ' is-done' : '') + (c.err && j.finished ? ' has-err' : '')}>
                 {j.finished ? null : <span className="flxs-job__spin"></span>}
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   className="flxs-tray__open"
                   onClick={() => {
@@ -1216,9 +1216,11 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                   }}
                 >
                   {j.finished ? '✓ ' + readyText(c) : t('Preparing %1$s / %2$s', c.finished, c.total)}
-                </button>
+                </Button>
                 {j.finished ? (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
                     type="button"
                     className="flxs-tray__x"
                     aria-label={t('Close')}
@@ -1228,9 +1230,9 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                     }}
                   >
                     ×
-                  </button>
+                  </Button>
                 ) : null}
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -1238,12 +1240,4 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
       {forward ? <Forward t={t} id={forward} providers={config.providers} onClose={() => setForward(0)} onNotice={onNotice} /> : null}
     </div>
   );
-}
-
-async function uploadFile(client: ApiClient, blob: Blob, name: string): Promise<string> {
-  const fd = new FormData();
-  fd.append('context', 'flx-certificates/file');
-  fd.append('file', blob, name);
-  const res = await client<{ uploadId: string }>('flx/v1/upload', { method: 'POST', formData: fd });
-  return res.uploadId;
 }

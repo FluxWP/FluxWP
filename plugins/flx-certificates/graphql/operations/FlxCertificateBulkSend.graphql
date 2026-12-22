@@ -1,0 +1,11 @@
+mutation FlxCertificateBulkSend($input: FlxCertificateBulkSendInput!) {
+  flxCertificateBulkSend(input: $input) {
+    batchId
+    queued
+    skipped
+    total
+    left
+    busy
+    errors { code field message }
+  }
+}

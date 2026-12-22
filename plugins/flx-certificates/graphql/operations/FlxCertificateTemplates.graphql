@@ -1,0 +1,17 @@
+# Templates page: the cards and the ready-made e-cards.
+query FlxCertificateTemplates($first: Int!, $after: String) {
+  flxCertificateTemplates(first: $first, after: $after) {
+    totalCount
+    nodes {
+      databaseId
+      name
+      status
+      thumbUrl
+      fieldCount
+      certificates
+      exportUrl
+      donor { selectable }
+    }
+  }
+  flxCertificateEcards { total added zipUrl }
+}
