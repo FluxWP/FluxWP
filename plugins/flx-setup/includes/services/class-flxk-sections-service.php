@@ -35,7 +35,7 @@ final class FLXK_Sections_Service {
 	public const MODES = array( 'new', 'append', 'replace', 'skip', 'update' );
 
 	/** Columns of a post that are put back on undo. */
-	private const COLUMNS = array( 'post_title', 'post_name', 'post_content', 'post_excerpt', 'post_status', 'post_parent', 'post_modified', 'post_modified_gmt', 'post_mime_type' );
+	private const COLUMNS = array( 'post_title', 'post_name', 'post_content', 'post_excerpt', 'post_status', 'post_parent', 'post_date', 'post_date_gmt', 'post_modified', 'post_modified_gmt', 'post_mime_type' );
 
 	/** Values of a page the preset may set: item field => column. */
 	private const HEAD = array(
@@ -224,6 +224,14 @@ final class FLXK_Sections_Service {
 		return $id;
 	}
 
+	/**
+	 * A draft nobody published, at the address of a preset page: WordPress makes one for the privacy policy on every
+	 * new site. The preset takes it over whole; with its content alone the page would stay a draft.
+	 */
+	private static function unused_draft( int $id ): bool {
+		return in_array( get_post_status( $id ), array( 'draft', 'auto-draft' ), true ) && '' === FLXK_Val::str( get_post_meta( $id, '_flxk_key', true ) );
+	}
+
 	/* ---------- Plan ---------- */
 
 	/**
@@ -309,7 +317,8 @@ final class FLXK_Sections_Service {
 			$page['head']   = $head;
 		} elseif ( 'replace' === $mode ) {
 			$page['status'] = 'change';
-			$page['head']   = array_intersect_key( $head, array( 'template' => 1 ) );
+			$page['claim']  = self::unused_draft( $id ) && ! isset( FLXK_Val::arr( $opts['pages'] ?? array() )[ $key ] );
+			$page['head']   = $page['claim'] ? $head : array_intersect_key( $head, array( 'template' => 1 ) );
 			$page['new']    = array_merge( FLXK_Val::arr( $page['old'] ), array( 'content' => '' ) );
 		} else {
 			$page['status'] = 'same';
@@ -1100,6 +1109,11 @@ final class FLXK_Sections_Service {
 		}
 		if ( $created ) {
 			self::extras( $id, FLXK_Val::arr( $page['item'] ?? array() ), $ctx );
+		} elseif ( ! empty( $page['claim'] ) ) {
+			$had = array_keys( FLXK_Val::arr( get_post_meta( $id ) ) );
+			update_post_meta( $id, '_flxk_key', $key );
+			self::extras( $id, FLXK_Val::arr( $page['item'] ?? array() ), $ctx );
+			$entry['metas'] = array_values( array_diff( array_keys( FLXK_Val::arr( get_post_meta( $id ) ) ), $had, array( '_wp_page_template', '_thumbnail_id' ) ) );
 		}
 		$entry['after'] = self::snapshot( $id );
 		$entry['revs']  = array_values( array_diff( self::revision_ids( $id ), array_map( 'intval', FLXK_Val::strings( $entry['had'] ?? array() ) ) ) );
@@ -1524,12 +1538,18 @@ final class FLXK_Sections_Service {
 				$put[ $c ] = $now[ $c ];
 			}
 		}
+		foreach ( array( 'post_date', 'post_date_gmt' ) as $c ) { // Publishing a draft gave it a date; one set later stays.
+			$row[ $c ] = isset( FLXK_Val::arr( $before['row'] ?? array() )[ $c ] ) && $n[ $c ] === $a[ $c ] ? $b[ $c ] : $n[ $c ];
+		}
 		if ( $skipped ) { // Not the page of before: keep the later date.
 			$row['post_modified']     = $n['post_modified'];
 			$row['post_modified_gmt'] = $n['post_modified_gmt'];
 		}
 		$put['row'] = $row;
 		self::put_back( $id, $put );
+		foreach ( FLXK_Val::strings( $entry['metas'] ?? array() ) as $name ) {
+			delete_post_meta( $id, $name );
+		}
 		$revs = FLXK_Val::strings( $entry['revs'] ?? ( isset( $entry['had'] ) ? array_diff( self::revision_ids( $id ), array_map( 'intval', FLXK_Val::strings( $entry['had'] ) ) ) : array() ) );
 		foreach ( $revs as $rev ) {
 			if ( 'revision' === get_post_type( (int) $rev ) ) {

@@ -448,6 +448,24 @@ qa_same( array(), qa_diff( $before, qa_dump() ), 'E: the site is what it was' );
 wp_delete_post( $news, true );
 array_map( 'update_option', array_keys( $was ), $was );
 
+// WordPress makes a draft of the privacy policy on every new site; a preset with that page takes it over whole.
+$draft  = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Policy draft', 'post_name' => 'qa-policy', 'post_content' => '<!-- wp:paragraph --><p>Suggested text</p><!-- /wp:paragraph -->' ) );
+$before = qa_dump();
+$install(
+	array(
+		'format'  => 'flx-preset/1',
+		'id'      => 'qa-sections',
+		'name'    => 'QA',
+		'version' => '11',
+		'content' => array( array( 'type' => 'page', 'key' => 'policy', 'slug' => 'qa-policy', 'title' => 'Our policy', 'status' => 'publish', 'meta' => array( '_flxseo_title' => 'Policy | QA' ), 'sections' => array( array( 'key' => 'text', 'type' => 'text', 'data' => array( 'heading' => 'Policy' ) ) ) ) ),
+	)
+);
+flxk_apply_preset( 'qa-sections', 'apply' );
+qa_same( array( 'publish', 'Our policy', $draft, 'Policy | QA', array( 'text' ) ), array( get_post_status( $draft ), get_the_title( $draft ), flxk_find_by_key( 'page', 'policy' ), get_post_meta( $draft, '_flxseo_title', true ), array_keys( qa_sections( $draft ) ) ), 'E: an unused draft at the address of a page is taken over and published' );
+$undo_all( 'qa-sections' );
+qa_same( array(), qa_diff( $before, qa_dump() ), 'E: the draft is what it was' );
+wp_delete_post( $draft, true );
+
 /* ---------- F: the preset of the theme ---------- */
 $file = dirname( __DIR__, 3 ) . '/themes/fluxwp/preset/preset.json';
 if ( is_file( $file ) ) {
