@@ -7,10 +7,6 @@
     "raw": 78,
     "colors": 9
   },
-  "ai": {
-    "raw": 284,
-    "colors": 12
-  },
   "analytics": {
     "raw": 6,
     "colors": 30
@@ -34,10 +30,6 @@
   "chat-admin": {
     "raw": 5,
     "colors": 2
-  },
-  "chatbot": {
-    "raw": 30,
-    "colors": 4
   },
   "commerce": {
     "raw": 41,
