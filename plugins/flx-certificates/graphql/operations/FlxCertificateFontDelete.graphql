@@ -1,0 +1,6 @@
+mutation FlxCertificateFontDelete($input: FlxCertificateFontDeleteInput!) {
+  flxCertificateFontDelete(input: $input) {
+    settings { ...FlxCertificateSettingsAll }
+    errors { field message }
+  }
+}

@@ -3,7 +3,6 @@
 // progress window that can carry on in the background. Classic classes, styled by the plugin's admin.css.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { ApiClient } from '@fluxwp/core';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
   FlxCertificateAttachFiles,
@@ -21,6 +20,7 @@ import { useHost } from '../host';
 import type { Translate } from './i18n';
 import { bytesToBlob, ensureRenderer, mergePdfs, type FlxsRenderApi } from './render';
 import { Forward, HeadActions, Link, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice } from './shared';
+import { uploadFile } from './upload';
 
 type Config = FlxCertificateCreateConfigQuery['flxCertificateCreateConfig'];
 type Tpl = Config['templates'][number];
@@ -519,12 +519,12 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
     step('upload');
     try {
       const og = await api.toShareImage(bytes, { title: cert.title, name: r.name, org: String((window.FLXS_RENDER?.org as string) || '') });
-      ogId = await uploadFile(host.client, og.blob, 'paylasim.jpg');
+      ogId = await uploadFile(host.client, 'file', og.blob, 'paylasim.jpg');
     } catch {
       ogId = '';
     }
-    const pdfId = await uploadFile(host.client, bytesToBlob(bytes, 'application/pdf'), 'sertifika.pdf');
-    const imageId = await uploadFile(host.client, jpeg.blob, 'sertifika.jpg');
+    const pdfId = await uploadFile(host.client, 'file', bytesToBlob(bytes, 'application/pdf'), 'sertifika.pdf');
+    const imageId = await uploadFile(host.client, 'file', jpeg.blob, 'sertifika.jpg');
     const attached = await attach.mutateAsync({ input: { id: cert.databaseId, pdfUploadId: pdfId, imageUploadId: imageId, ogUploadId: ogId || undefined, width: jpeg.w, height: jpeg.h } });
     const files = attached.flxCertificateAttachFiles?.certificate;
     let msgs: Made['msgs'] = [];
@@ -1239,12 +1239,4 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
       {forward ? <Forward t={t} id={forward} providers={config.providers} onClose={() => setForward(0)} onNotice={onNotice} /> : null}
     </div>
   );
-}
-
-async function uploadFile(client: ApiClient, blob: Blob, name: string): Promise<string> {
-  const fd = new FormData();
-  fd.append('context', 'flx-certificates/file');
-  fd.append('file', blob, name);
-  const res = await client<{ uploadId: string }>('flx/v1/upload', { method: 'POST', formData: fd });
-  return res.uploadId;
 }

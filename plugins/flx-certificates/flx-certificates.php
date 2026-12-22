@@ -32,6 +32,8 @@ require_once FLXS_DIR . 'includes/services/class-flxs-public-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-shell-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-log-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-system-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-media-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-settings-service.php';
 require_once FLXS_DIR . 'includes/install.php';
 require_once FLXS_DIR . 'includes/log.php';
 require_once FLXS_DIR . 'includes/people.php';
@@ -86,7 +88,7 @@ add_action(
 		if ( ! function_exists( 'flx_gql_any_cap' ) ) {
 			return;
 		}
-		foreach ( array( 'schema', 'shell', 'logs', 'system' ) as $flxs_part ) {
+		foreach ( array( 'schema', 'shell', 'logs', 'system', 'settings' ) as $flxs_part ) {
 			require_once FLXS_DIR . 'includes/graphql/' . $flxs_part . '.php';
 		}
 	}
@@ -160,6 +162,14 @@ add_filter(
 			'mimes'  => array(
 				'pdf'      => 'application/pdf',
 				'jpg|jpeg' => 'image/jpeg',
+			),
+			'max_mb' => 15,
+		);
+		$contexts[ FLXS_Settings_Service::FONT_CONTEXT ] = array(
+			'cap'    => static fn(): bool => flxs_can_manage(),
+			'mimes'  => array(
+				'ttf' => 'font/ttf',
+				'otf' => 'font/otf',
 			),
 			'max_mb' => 15,
 		);

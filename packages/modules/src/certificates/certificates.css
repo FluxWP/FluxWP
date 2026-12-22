@@ -19,3 +19,8 @@
 .flxs-skel>span{height:14px;border-radius:7px;background:var(--flux-border);opacity:.6;animation:flxs-skel 1.2s ease-in-out infinite alternate}
 @keyframes flxs-skel{to{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.flxs-skel>span{animation:none}}
+/* Settings */
+.flxs-fontadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.flxs-fontadd input[type=text]{max-width:240px}
+.flxs-settings .flxs-prefix>span:first-child{overflow-wrap:anywhere}
+.flxs-cron{overflow-wrap:anywhere}

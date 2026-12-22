@@ -25,3 +25,15 @@ function flxs_certificates_missing_files( mixed $limit = 0 ): int|array {}
 
 /** @return array{0: int, 1: int, 2: int} */
 function flxs_render_missing( mixed $limit = 25 ): array {}
+
+/** @return array<string, mixed> */
+function flxs_settings(): array {}
+
+/** @return void */
+function flxs_install_roles(): void {}
+
+/** @return string */
+function flxs_queue_runner_name(): string {}
+
+/** @return void */
+function flxs_log( mixed $action, mixed $object_type = '', mixed $object_id = 0, mixed $message = '', mixed $context = array(), mixed $user_id = null ): void {}

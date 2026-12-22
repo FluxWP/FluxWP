@@ -319,6 +319,64 @@ input FlxCertificateFilterInput {
   templateId: Int
 }
 
+"""A font added for the templates."""
+type FlxCertificateFont {
+  """Media library ID."""
+  databaseId: Int!
+  """Font name."""
+  label: String!
+}
+
+"""Input for the flxCertificateFontAdd mutation."""
+input FlxCertificateFontAddInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Font name. The file name when empty."""
+  label: String
+  """Uploaded file."""
+  uploadId: String!
+}
+
+"""The payload for the flxCertificateFontAdd mutation."""
+type FlxCertificateFontAddPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The settings after the change."""
+  settings: FlxCertificateSettings
+}
+
+"""Input for the flxCertificateFontDelete mutation."""
+input FlxCertificateFontDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Media library ID."""
+  id: Int!
+}
+
+"""The payload for the flxCertificateFontDelete mutation."""
+type FlxCertificateFontDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The settings after the change."""
+  settings: FlxCertificateSettings
+}
+
 """One line of the audit log."""
 type FlxCertificateLog {
   """Action key."""
@@ -793,6 +851,110 @@ type FlxCertificateSetStatusPayload {
   errors: [FlxUserError!]!
 }
 
+"""Settings of the certificates."""
+type FlxCertificateSettings {
+  """Length of the verification code (8 to 32)."""
+  codeLength: Int!
+  """Address a server cron job should call every minute."""
+  cronUrl: String!
+  """All data is deleted with the plugin."""
+  deleteOnUninstall: Boolean!
+  """Default e-mail text."""
+  emailBody: String!
+  """Default e-mail subject."""
+  emailSubject: String!
+  """Fonts added for the templates."""
+  fonts: [FlxCertificateFont!]!
+  """Address the certificate path is added to."""
+  homeUrl: String!
+  """Days the log is kept. 0 keeps it forever."""
+  logRetentionDays: Int!
+  """Channels of the &quot;Find my certificate&quot; form."""
+  lookupChannels: [FlxCertificateChannel!]!
+  """The &quot;Find my certificate&quot; form is on."""
+  lookupEnabled: Boolean!
+  """Most tries of one message (1 to 10)."""
+  maxAttempts: Int!
+  """Default SMS text."""
+  messageSms: String!
+  """Default WhatsApp text."""
+  messageWhatsapp: String!
+  """Certificate pages are hidden from search engines."""
+  noindex: Boolean!
+  """Certificate number format: {yil} {sira} {id} {kod}."""
+  numberFormat: String!
+  """Issuing organization."""
+  orgName: String!
+  """Most messages one queue run sends (1 to 200)."""
+  queueBatch: Int!
+  """What runs the send queue."""
+  runner: String!
+  """Path of the certificate pages."""
+  slug: String!
+  """Staff may send in bulk."""
+  staffBulk: Boolean!
+  """Staff see only the certificates they create."""
+  staffOwnOnly: Boolean!
+  """Prefix of the plugin tables."""
+  tablePrefix: String!
+}
+
+"""Input for the flxCertificateSettingsSave mutation."""
+input FlxCertificateSettingsSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Length of the verification code (8 to 32)."""
+  codeLength: Int
+  """All data is deleted with the plugin."""
+  deleteOnUninstall: Boolean
+  """Default e-mail text."""
+  emailBody: String
+  """Default e-mail subject."""
+  emailSubject: String
+  """Days the log is kept. 0 keeps it forever."""
+  logRetentionDays: Int
+  """Channels of the "Find my certificate" form."""
+  lookupChannels: [FlxCertificateChannel!]
+  """The "Find my certificate" form is on."""
+  lookupEnabled: Boolean
+  """Most tries of one message (1 to 10)."""
+  maxAttempts: Int
+  """Default SMS text."""
+  messageSms: String
+  """Default WhatsApp text."""
+  messageWhatsapp: String
+  """Certificate pages are hidden from search engines."""
+  noindex: Boolean
+  """Certificate number format: {yil} {sira} {id} {kod}."""
+  numberFormat: String
+  """Issuing organization."""
+  orgName: String
+  """Most messages one queue run sends (1 to 200)."""
+  queueBatch: Int
+  """Path of the certificate pages."""
+  slug: String
+  """Staff may send in bulk."""
+  staffBulk: Boolean
+  """Staff see only the certificates they create."""
+  staffOwnOnly: Boolean
+}
+
+"""The payload for the flxCertificateSettingsSave mutation."""
+type FlxCertificateSettingsSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The settings after the change."""
+  settings: FlxCertificateSettings
+}
+
 """What the Certificates screen needs on every page."""
 type FlxCertificateShell {
   """WhatsApp and SMS connections in Flux Mail. Empty without Flux Mail."""
@@ -947,6 +1109,18 @@ extend type RootMutation {
     input: FlxCertificateDeleteInput!
   ): FlxCertificateDeletePayload
   """
+  Adds an uploaded TTF or OTF font (upload context flx-certificates/font).
+  """
+  flxCertificateFontAdd(
+    """Input for the flxCertificateFontAdd mutation"""
+    input: FlxCertificateFontAddInput!
+  ): FlxCertificateFontAddPayload
+  """Takes a font off the list. Its file stays in the media library."""
+  flxCertificateFontDelete(
+    """Input for the flxCertificateFontDelete mutation"""
+    input: FlxCertificateFontDeleteInput!
+  ): FlxCertificateFontDeletePayload
+  """
   Public lookup. The response is always the same sentence. A filled honeypot is ignored. The certificate is sent only to the address on file.
   """
   flxCertificateLookup(
@@ -992,6 +1166,11 @@ extend type RootMutation {
     """Input for the flxCertificateSetStatus mutation"""
     input: FlxCertificateSetStatusInput!
   ): FlxCertificateSetStatusPayload
+  """Saves the given settings; the ones left out keep their value."""
+  flxCertificateSettingsSave(
+    """Input for the flxCertificateSettingsSave mutation"""
+    input: FlxCertificateSettingsSaveInput!
+  ): FlxCertificateSettingsSavePayload
   """Updates a certificate the viewer may edit."""
   flxCertificateUpdate(
     """Input for the flxCertificateUpdate mutation"""
@@ -1057,6 +1236,8 @@ extend type RootQuery {
     """Filters the Excel link follows."""
     filter: FlxCertificateFilterInput
   ): FlxCertificateRecordsMeta!
+  """Certificate settings."""
+  flxCertificateSettings: FlxCertificateSettings!
   """Pages of the Certificates screen for the viewer."""
   flxCertificateShell: FlxCertificateShell!
   """

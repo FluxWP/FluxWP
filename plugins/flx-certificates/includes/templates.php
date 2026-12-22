@@ -369,3 +369,27 @@ function flxs_fidan_bagis_messages() {
 		'email_body'    => "Merhaba {ad},\n\nFidan Bağışı Sertifikan hazırlandı. Aşağıdaki bağlantıdan görüntüleyebilir, PDF olarak indirebilir ve paylaşabilirsin.\n\n{buton}\n\nTeşekkür ederiz,\n{site}",
 	);
 }
+
+/* TTF/OTF yüklemeye izin ver (yalnızca sertifika yöneticisi; şablon fontları için) */
+add_filter(
+	'upload_mimes',
+	function ( $m ) {
+		if ( current_user_can( 'flxs_manage' ) ) {
+			$m['ttf'] = 'font/ttf';
+			$m['otf'] = 'font/otf';
+		}
+		return $m;
+	}
+);
+add_filter(
+	'wp_check_filetype_and_ext',
+	function ( $data, $file, $filename ) {
+		if ( current_user_can( 'flxs_manage' ) && preg_match( '/\.(ttf|otf)$/i', $filename, $m ) ) {
+			$ext = strtolower( $m[1] );
+			return array( 'ext' => $ext, 'type' => 'font/' . $ext, 'proper_filename' => false );
+		}
+		return $data;
+	},
+	10,
+	3
+);

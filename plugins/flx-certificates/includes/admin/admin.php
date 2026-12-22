@@ -11,7 +11,6 @@ require_once __DIR__ . '/page-events.php';
 require_once __DIR__ . '/page-queue.php';
 require_once __DIR__ . '/page-bulk.php';
 require_once __DIR__ . '/page-templates.php';
-require_once __DIR__ . '/page-settings.php';
 
 add_action( 'admin_menu', 'flxs_admin_menu' );
 
@@ -239,29 +238,3 @@ function flxs_channel_icon( $channel ) {
 function flxs_get_param( $key, $default = '' ) {
 	return isset( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : $default; // phpcs:ignore
 }
-
-/** Kullanıcı açılır listesi (oluşturan filtresi) */
-
-/* TTF/OTF yüklemeye izin ver (yalnızca sertifika yöneticisi; şablon fontları için) */
-add_filter(
-	'upload_mimes',
-	function ( $m ) {
-		if ( current_user_can( 'flxs_manage' ) ) {
-			$m['ttf'] = 'font/ttf';
-			$m['otf'] = 'font/otf';
-		}
-		return $m;
-	}
-);
-add_filter(
-	'wp_check_filetype_and_ext',
-	function ( $data, $file, $filename ) {
-		if ( current_user_can( 'flxs_manage' ) && preg_match( '/\.(ttf|otf)$/i', $filename, $m ) ) {
-			$ext = strtolower( $m[1] );
-			return array( 'ext' => $ext, 'type' => 'font/' . $ext, 'proper_filename' => false );
-		}
-		return $data;
-	},
-	10,
-	3
-);

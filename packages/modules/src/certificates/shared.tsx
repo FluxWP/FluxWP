@@ -215,3 +215,16 @@ export function Skeleton({ t, rows = 5 }: { t: Translate; rows?: number }) {
     </div>
   );
 }
+
+/** Help text with `code` and **strong** parts, so that a sentence stays one text to translate. */
+export function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) => {
+        if (part.length > 2 && part.startsWith('`')) return <code key={i}>{part.slice(1, -1)}</code>;
+        if (part.length > 4 && part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+        return part;
+      })}
+    </>
+  );
+}
