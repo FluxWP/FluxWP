@@ -14,7 +14,7 @@ Edit only `tools/brand/flx-brand/`, then copy to all packages (also bump `versio
 python3 tools/brand/sync.py . ../wp-extras
 ```
 
-`--check` writes nothing. It compares `loader.php`, `core.php` and `phone/` with this source (extra files inside a copy's `phone/` included) and a missing `require_once`, prints the differing paths and exits 1:
+`--check` writes nothing. It compares `loader.php`, `options.php`, `core.php` and `phone/` with this source (extra files inside a copy's `phone/` included) and a missing `require_once`, prints the differing paths and exits 1:
 
 ```sh
 python3 tools/brand/sync.py --check . ../wp-extras
@@ -209,3 +209,26 @@ python3 tools/brand/sync.py --check . ../wp-extras
 php tools/brand/tests/assets.php
 php tools/brand/tests/assets.php . ../wp-extras
 ```
+
+## Options read together (1.12.0)
+
+WordPress reads the autoloaded options with one query. Every other option, also one that does not exist, costs
+a query of its own the first time a request asks for it. With all packages active that was 73 small queries on a
+public page, 193 on the dashboard and 70 on a GraphQL request. `options.php` remembers which options the requests
+of one kind always ask for and reads them with one query when the first package loads.
+
+- Kinds: public page (`front`), `login`, `admin`, `ajax`, `api` (REST and GraphQL). Cron, WP-CLI, XML-RPC and
+  multisite are left alone.
+- Learning: six requests of a kind are watched (`pre_option`), and the names all of them but one asked for are kept
+  in the autoloaded option `flx_boot_options`. The sample in between is `flx_boot_sample`. The list is checked again
+  every week, after an update and when the active plugins or the theme change; the old list stays in use meanwhile.
+- Not kept: options a watched request wrote, names of locks, queues, cursors and timers, the time a job last ran,
+  transients that only mark something, values over 64 KB. Those are read at the moment they are used, as before.
+- Only names are stored, never values. The values go into WordPress' own options cache
+  (`wp_prime_option_caches()`), so `get_option()`, `update_option()` and an object cache behave as always.
+- Off: `define( 'FLX_BOOT_OPTIONS', false );`. Deleting both options is safe.
+
+`options.php` is loaded by the first copy that runs (like the shared phone field, the newest is not chosen: options
+are needed before all copies are known). Keep it compatible with older copies of `loader.php`.
+
+Checks: `php tools/brand/tests/options.php`.
