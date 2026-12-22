@@ -209,7 +209,6 @@
   "The text the visitor's WhatsApp chat opens with. Optional.": "Сообщение, которое посетитель обсуждает WhatsApp с факультативным.",
   "The visitor's IP address is not stored; the chat is matched by a random key in the browser.": "IP-адрес посетителя не сохраняется; чат соответствует случайному ключу в браузере.",
   "The welcome screen shown when the window opens. Empty texts use the default for the visitor's language (TR/EN).": "Экран приветствия, отображаемый при открытии окна. Пустые тексты используют язык посетителя по умолчанию (TR/EN).",
-  "Theme color": "Цвет темы",
   "This chat is also in the Flux Chat inbox; replies from either place reach the visitor.": "Этот чат также находится во входящих сообщениях Flux Chat; ответы из любого места доходят до посетителя.",
   "To": "Чтобы",
   "Try on site": "Попробуйте на сайте",

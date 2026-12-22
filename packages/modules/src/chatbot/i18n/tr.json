@@ -91,7 +91,6 @@
  "Main color": "Ana renk",
  "When empty, the site's theme color is used.": "Boşsa sitenin tema rengi kullanılır.",
  "Follow theme": "Temayı izle",
- "Theme color": "Tema rengi",
  "Text color (header and buttons)": "Yazı rengi (başlık ve düğmeler)",
  "When empty, a readable color is picked from the main color.": "Boşsa ana renge göre okunaklı renk seçilir.",
  "Automatic": "Otomatik",

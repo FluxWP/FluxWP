@@ -209,7 +209,6 @@
   "The text the visitor's WhatsApp chat opens with. Optional.": "访客的短信 WhatsApp 聊天开始与。可选。",
   "The visitor's IP address is not stored; the chat is matched by a random key in the browser.": "不存储访问者的IP地址;聊天与浏览器中的随机密钥相匹配。",
   "The welcome screen shown when the window opens. Empty texts use the default for the visitor's language (TR/EN).": "窗口打开时显示的欢迎屏幕。空文本使用访问者语言的默认值 (TR/EN)。",
-  "Theme color": "主题色",
   "This chat is also in the Flux Chat inbox; replies from either place reach the visitor.": "此聊天也在 Flux Chat 收件箱中;来自任一地方的回复都会到达访问者。",
   "To": "至",
   "Try on site": "现场试用",
