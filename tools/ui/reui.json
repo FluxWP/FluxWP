@@ -79,12 +79,20 @@
     "raw": 11,
     "colors": 0
   },
+  "panel": {
+    "raw": 57,
+    "colors": 1
+  },
   "pos": {
     "raw": 123,
     "colors": 0
   },
   "recaptcha": {
     "raw": 12,
+    "colors": 1
+  },
+  "render-web": {
+    "raw": 39,
     "colors": 1
   },
   "review": {

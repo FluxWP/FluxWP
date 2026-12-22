@@ -1,8 +1,8 @@
 /**
  * Screens use the shared parts: no raw <button>, <input>, <select>, <textarea>, <table> and no fixed colours in
- * packages/modules (docs/flx-admin/TEMA.md, packages/ui/src/reui/README.md).
+ * packages/modules, the FluxApp panel and the manifest screens (docs/flx-admin/TEMA.md, packages/ui/src/reui/README.md).
  *
- *   bun tools/ui/reui.ts [module…]     what is left, per module and file
+ *   bun tools/ui/reui.ts [module…]     what is left, per module and file (also: panel, render-web)
  *   bun tools/ui/reui.ts --check       fails when a module has more than tools/ui/reui.json allows
  *   bun tools/ui/reui.ts --update      writes the numbers down (they may only go down)
  *
@@ -17,6 +17,11 @@ type Count = { raw: number; colors: number };
 
 const root = join(import.meta.dir, '../..');
 const src = join(root, 'packages/modules/src');
+const places = (): [string, string][] => [
+  ...readdirSync(src).map((name): [string, string] => [name, join(src, name)]).filter(([, dir]) => statSync(dir).isDirectory()),
+  ['panel', join(root, 'packages/panel/src')],
+  ['render-web', join(root, 'packages/render-web/src')],
+];
 const limitsFile = join(import.meta.dir, 'reui.json');
 const RAW = new Set(['button', 'input', 'select', 'textarea', 'table']);
 const NO_PART = new Set(['file', 'hidden', 'range']);
@@ -65,9 +70,8 @@ export function fixedColors(text: string): { line: number; color: string }[] {
 function measure(only: string[]): { modules: Record<string, Count>; lines: string[] } {
   const modules: Record<string, Count> = {};
   const lines: string[] = [];
-  for (const mod of readdirSync(src).sort()) {
-    const dir = join(src, mod);
-    if (!statSync(dir).isDirectory() || (only.length && !only.includes(mod))) continue;
+  for (const [mod, dir] of places().sort(([a], [b]) => a.localeCompare(b))) {
+    if (only.length && !only.includes(mod)) continue;
     const n: Count = { raw: 0, colors: 0 };
     for (const f of files(dir)) {
       const text = readFileSync(f, 'utf8');
