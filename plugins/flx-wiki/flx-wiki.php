@@ -112,7 +112,7 @@ register_activation_hook(
 		flxwk_register_types();
 		flxwk_rewrite_rules();
 		flush_rewrite_rules();
-		update_option( 'flxwk_flush', FLXWK_VERSION, false );
+		update_option( 'flxwk_rewrite', FLXWK_VERSION, true );
 		if ( ! get_option( 'flxwk_seeded' ) ) {
 			flxwk_seed_import( false );
 			update_option( 'flxwk_seeded', FLXWK_VERSION, false );
@@ -126,13 +126,17 @@ register_deactivation_hook(
 	}
 );
 
-/* Sürüm değişince kalıcı bağlantılar yeniden yazılır (yeni kural eklenmiş olabilir). */
+/*
+ * Kalıcı bağlantı kuralları sürüm değişince (yeni kural eklenmiş olabilir) ve wiki adresinin kökü değişince
+ * (flxwk_settings_written() değeri boşaltır) bir kez yeniden yazılır. Her istekte okunduğu için otomatik yüklenir.
+ */
 add_action(
 	'init',
 	function () {
-		if ( get_option( 'flxwk_flush' ) !== FLXWK_VERSION ) {
+		if ( get_option( 'flxwk_rewrite' ) !== FLXWK_VERSION ) {
 			flush_rewrite_rules( false );
-			update_option( 'flxwk_flush', FLXWK_VERSION, false );
+			update_option( 'flxwk_rewrite', FLXWK_VERSION, true );
+			delete_option( 'flxwk_flush' ); // 0.5.3 ve öncesinin işareti.
 		}
 	},
 	99

@@ -364,7 +364,7 @@ function flxwk_settings_written( $old, $new ) {
 	$old_base = is_array( $old ) && isset( $old['base'] ) ? (string) $old['base'] : 'wiki';
 	$new_base = is_array( $new ) && isset( $new['base'] ) ? (string) $new['base'] : 'wiki';
 	if ( sanitize_title( $old_base ) !== sanitize_title( $new_base ) ) {
-		update_option( 'flxwk_flush', 1, true );
+		update_option( 'flxwk_rewrite', '', true ); // Next request rewrites the rules (flx-wiki.php).
 	}
 	flxwk_bump();
 }

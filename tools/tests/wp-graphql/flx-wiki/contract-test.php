@@ -254,13 +254,14 @@ $w = $d['flxSettings']['wiki'] ?? array();
 flxt_same( array( true, 'USERS', 20, 'NORMAL', 'wiki' ), array( $w['enabled'] ?? null, $w['ask'] ?? null, $w['askLimit'] ?? null, $w['width'] ?? null, $w['base'] ?? null ), 'screen: settings = flxwk_settings defaults' );
 flxt_same( 'Developer Wiki', $d['flxWikiOverview']['defaultTitle'] ?? null, 'screen: default name' );
 
+flxt_same( FLXWK_VERSION, get_option( 'flxwk_rewrite' ), 'address rules: written once for this version, not on every request' );
 $gen = (int) get_option( 'flxwk_gen', 0 );
 $r   = flxwk_t_op( 'FlxWikiSettingsSave', array( 'input' => array( 'wiki' => array( 'title' => 'Handbook', 'width' => 'WIDE', 'ask' => 'ALL', 'askLimit' => 5, 'accent' => '#ff5500', 'base' => 'handbook' ) ) ), $admin );
 flxt_same( array(), $r['data']['flxSettingsUpdate']['errors'] ?? null, 'settings: saved' );
 $cur = flxwk_settings();
 flxt_same( array( 'Handbook', 'wide', 'all', 5, '#ff5500', 'handbook' ), array( $cur['title'], $cur['width'], $cur['ask'], $cur['ask_limit'], $cur['accent'], $cur['base'] ), 'settings: written to flxwk_settings' );
 flxt_ok( (int) get_option( 'flxwk_gen', 0 ) > $gen, 'settings: wiki caches are cleared' );
-flxt_ok( (bool) get_option( 'flxwk_flush' ), 'settings: a new address base rewrites the address rules' );
+flxt_same( '', get_option( 'flxwk_rewrite' ), 'settings: a new address base rewrites the address rules' );
 $r = flxwk_t_op( 'FlxWikiSettingsSave', array( 'input' => array( 'wiki' => array( 'accent' => 'red' ) ) ), $admin );
 flxt_same( 'wiki.accent', $r['data']['flxSettingsUpdate']['errors'][0]['field'] ?? null, 'settings: a bad colour → INVALID_INPUT' );
 $r = flxwk_t_op( 'FlxWikiSettingsSave', array( 'input' => array( 'wiki' => array( 'title' => 'x' ) ) ), $edit );
@@ -272,7 +273,7 @@ flxt_same( array( 'users', 500 ), array( $cur['ask'], $cur['ask_limit'] ), 'clas
 ( new FLXWK_Admin_Service() )->save_tab( 'general', array( 'enabled' => 1, 'base' => 'Wiki!', 'title' => '' ) );
 flxt_same( 'wiki', flxwk_settings()['base'], 'classic: the base is sanitised' );
 update_option( 'flxwk_settings', $orig );
-delete_option( 'flxwk_flush' );
+update_option( 'flxwk_rewrite', FLXWK_VERSION, true );
 
 // A closed wiki is for editors only.
 update_option( 'flxwk_settings', array_merge( $orig, array( 'enabled' => 0 ) ) );
