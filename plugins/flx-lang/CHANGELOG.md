@@ -1,5 +1,9 @@
 # Flux Lang
 
+## 0.5.9
+
+- Flux AI çevirisi Flux Blocks sayfa bölümlerini çevirir: yalnız yazılar (başlık, metin, düğme yazısı, görsel açıklaması) gönderilir; görünüm, görsel, bağlantı ve ayarlar aynen kalır. Diğer bloklar eskisi gibi çevrilir.
+
 ## 0.5.8
 
 - Menü ve sayfa listelerindeki bağlantıların dili tek sorguda okunur; önceden her bağlantı ayrı sorgu açıyordu.
