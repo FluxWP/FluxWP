@@ -136,6 +136,8 @@
 .flxsm-uplist { display: grid; margin-inline: -8px; }
 .flx-reui.flxsm-app .flxsm-uprow, .flx-reui.flxsm-app .flxsm-agenda-row { justify-content: flex-start; gap: 10px; width: 100%; min-height: 40px; padding: 6px 8px; font-weight: 400; text-align: start; }
 .flxsm-up-t { flex: none; width: 122px; color: var(--flux-text-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+/* A pressed row darkens: its quiet text takes the colour of the row to stay readable. */
+.flxsm-app button:active :is(.flxsm-muted, .flxsm-up-t) { color: inherit; }
 .flxsm-up-x, .flxsm-agenda-x { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flxsm-derr li { display: grid; gap: 3px; }
 .flxsm-derr-h { display: flex; align-items: center; gap: 8px; }

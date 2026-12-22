@@ -33,6 +33,7 @@
 .flxst-grow { flex: 1 1 auto; min-width: 0; }
 .flxst-muted { color: var(--flux-text-muted); }
 .flxst-muted.is-small { font-size: 12.5px; }
+.flxst button:active .flxst-muted { color: inherit; }
 .flxst-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .flx-reui.flxst .is-danger { color: var(--flux-danger); }
 :dir(rtl) > .flxst-flip { transform: scaleX(-1); }
