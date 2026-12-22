@@ -219,6 +219,22 @@ final class FLXBK_Section_View {
 		return '<' . $tag . $id . ( '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>' . ( '' !== $html ? $html : $this->text( $key ) ) . '</' . $tag . '>';
 	}
 
+	/** Level of headings below the section's own; its own level when the section has no heading. */
+	public function sublevel(): int {
+		return $this->has( 'heading' ) ? min( 6, $this->level( true ) + 1 ) : 2;
+	}
+
+	/**
+	 * A heading below the section's own, from a field ("Heading of the form").
+	 *
+	 * @param string $key   Field.
+	 * @param string $class Class.
+	 */
+	public function subheading( string $key, string $class = '' ): string {
+		$tag = 'h' . $this->sublevel();
+		return $this->has( $key ) ? '<' . $tag . ( '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>' . $this->text( $key ) . '</' . $tag . '>' : '';
+	}
+
 	/**
 	 * Small label, heading and introduction of the section. '' when all are empty.
 	 *
@@ -477,6 +493,140 @@ final class FLXBK_Section_View {
 	 */
 	public function profile( string $name ): string {
 		return FLXBK_Section_Sources::profile_html( $name );
+	}
+
+	/**
+	 * A detail of the organisation as plain text, NOT escaped.
+	 *
+	 * @param string $name Name in the profile.
+	 */
+	public function detail( string $name ): string {
+		return FLXBK_Section_Sources::profile( $name );
+	}
+
+	/**
+	 * A map of a place that loads after a click; before that nothing is sent to the map service. Without
+	 * scripts it is a link to the map.
+	 *
+	 * @param string $key Field with an address; empty: the organisation's address.
+	 */
+	public function map( string $key = 'place' ): string {
+		$place = $this->has( $key ) ? (string) $this->value( $key ) : (string) preg_replace( '/\s+/', ' ', $this->detail( 'address' ) );
+		if ( '' === $place ) {
+			return '';
+		}
+		FLXBK_Section_Assets::script( 'video' );
+		$q = rawurlencode( $place );
+		return '<div class="flx-vid flx-map">' . FLXBK_Section_Icons::svg( 'map-pin' ) . '<p>' . ( $this->has( $key ) ? $this->text( $key ) : esc_html( $place ) ) . '</p>'
+			. '<a class="flx-btn wp-element-button" href="' . esc_url( 'https://www.google.com/maps/search/?api=1&query=' . $q ) . '" target="_blank" rel="noopener" data-flx-video="' . esc_url( 'https://www.google.com/maps?q=' . $q . '&output=embed' ) . '" data-title="' . esc_attr( $place ) . '">' . esc_html__( 'Show the map', 'flx-blocks' ) . '</a>'
+			. '<small>' . esc_html__( 'The map is loaded from Google when you click.', 'flx-blocks' ) . '</small></div>';
+	}
+
+	/**
+	 * Details of the organisation the section shows, the empty ones left out: name, label (not escaped), html,
+	 * and the plain value for a copy button.
+	 *
+	 * @param string $key Field of type `profile`.
+	 * @return list<array{name:string,label:string,html:string,value:string}>
+	 */
+	public function facts( string $key = 'fields' ): array {
+		$labels = FLXBK_Section_Sources::profile_fields();
+		$names  = $this->value( $key );
+		$out    = array();
+		foreach ( is_array( $names ) ? $names : array() as $name ) {
+			$html = is_string( $name ) ? $this->profile( $name ) : '';
+			if ( '' !== $html ) {
+				$out[] = array(
+					'name'  => $name,
+					'label' => $labels[ $name ] ?? $name,
+					'html'  => $html,
+					'value' => FLXBK_Section_Sources::profile( $name ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * A button that copies a value.
+	 *
+	 * @param string $value Value.
+	 * @param string $what  What it is ("IBAN"), for screen readers.
+	 */
+	public function copy( string $value, string $what ): string {
+		if ( '' === $value ) {
+			return '';
+		}
+		FLXBK_Section_Assets::script( 'copy' );
+		return '<button type="button" class="flx-cp" data-flx-copy="' . esc_attr( $value ) . '" data-flx-done="' . esc_attr__( 'Copied', 'flx-blocks' ) . '">' . FLXBK_Section_Icons::svg( 'copy' )
+			. '<span aria-live="polite">' . esc_html__( 'Copy', 'flx-blocks' ) . '</span><span class="screen-reader-text"> ' . esc_html( $what ) . '</span></button>';
+	}
+
+	/**
+	 * Accounts for bank transfers. Not escaped.
+	 *
+	 * @return list<array{holder:string,bank:string,iban:string,iban_display:string,currency:string,bic:string}>
+	 */
+	public function accounts(): array {
+		return FLXBK_Section_Sources::bank_accounts();
+	}
+
+	/**
+	 * Donation types that take gifts now. Not escaped; the shape is flxb_get_type()'s.
+	 *
+	 * @param list<string> $slugs    Only these, in this order; empty = all.
+	 * @param bool         $progress Raised amounts too.
+	 * @return list<array<string,mixed>>
+	 */
+	public function donations( array $slugs = array(), bool $progress = false ): array {
+		return FLXBK_Section_Sources::donation_types( $slugs, $progress );
+	}
+
+	/**
+	 * Donation form of the site; '' when there is none.
+	 *
+	 * @param list<string> $slugs Donation types.
+	 * @param string       $key   Field with a chosen form.
+	 */
+	public function donation_form( array $slugs, string $key = 'form' ): string {
+		return FLXBK_Section_Sources::donation_form( $slugs, (int) $this->value( $key ) );
+	}
+
+	/**
+	 * Address where a donation type is given to, NOT escaped.
+	 *
+	 * @param string $slug Type.
+	 * @param string $page Address of the chosen page, or ''.
+	 */
+	public function donate_url( string $slug, string $page = '' ): string {
+		return FLXBK_Section_Sources::donate_url( $slug, $page );
+	}
+
+	/** An amount with its currency, not escaped. */
+	public function money( float $amount, string $currency ): string {
+		return FLXBK_Section_Sources::money( $amount, $currency );
+	}
+
+	/** First category of a post, not escaped. */
+	public function category( WP_Post $post ): string {
+		$terms = get_the_terms( $post, FLXBK_Section_Sources::category_taxonomy( $post->post_type ) );
+		return is_array( $terms ) && isset( $terms[0] ) ? html_entity_decode( $terms[0]->name, ENT_QUOTES, 'UTF-8' ) : '';
+	}
+
+	/**
+	 * Path to the page: links to the pages above it, then its own title. '' on the front page.
+	 */
+	public function crumbs(): string {
+		$rows = FLXBK_Section_Sources::crumbs( $this->c->post_id );
+		if ( count( $rows ) < 2 ) {
+			return '';
+		}
+		$out  = '';
+		$last = count( $rows ) - 1;
+		foreach ( $rows as $i => $row ) {
+			$out .= '<li>' . ( $i === $last ? '<span aria-current="page">' . esc_html( $row[0] ) . '</span>' : '<a href="' . esc_url( $row[1] ) . '">' . esc_html( $row[0] ) . '</a>' . FLXBK_Section_Icons::svg( 'chevron-right' ) ) . '</li>';
+		}
+		return '<nav class="flx-crumbs" aria-label="' . esc_attr__( 'Path', 'flx-blocks' ) . '"><ol>' . $out . '</ol></nav>';
 	}
 
 	/**

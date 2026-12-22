@@ -34,6 +34,14 @@
 .flx-s__title+.flx-s__intro{margin-block-start:1rem}
 [dir=rtl] .flx-s__title.flx-s__title{letter-spacing:0;line-height:1.35}
 
+/* The first heading of a page; head beside the content. */
+.flx-s .flx-xl{font-size:clamp(2.125rem,1.35rem + 3.2vw,3.75rem);line-height:1.08}
+.flx-xl+.flx-s__intro{margin-block-start:1.25rem}
+.flx-s__note{margin-block-start:1.25rem!important;color:var(--s-muted);font-size:.9375rem;line-height:1.5}
+.flx-duo{display:grid;gap:2rem clamp(2.5rem,6vw,6rem);align-items:start}
+.flx-duo>.flx-s__head{margin:0}
+@media (min-width:960px){.flx-duo{grid-template-columns:minmax(0,5fr) minmax(0,8fr)}}
+
 /* Buttons and links */
 .flx-btns{display:flex;flex-wrap:wrap;gap:.75rem;margin-block-start:2rem}
 .is-center .flx-btns{justify-content:center}
@@ -43,11 +51,11 @@
 	border:2px solid var(--s-accent);
 	background:var(--s-accent);color:var(--s-accent-fg);
 	font-size:1rem;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer;
-	transition:background-color .15s,border-color .15s,color .15s;
+	transition:background .15s,color .15s;
 }
 .flx-s .flx-btn:hover{border-color:var(--_ah);background:var(--_ah);color:var(--s-accent-fg)}
 .flx-s .flx-btn--ghost{border-color:currentColor;background:none;color:var(--s-head)}
-.flx-s .flx-btn--ghost:hover{border-color:var(--s-head);background:var(--s-head);color:var(--s-bg)}
+.flx-s .flx-btn--ghost:hover{background:var(--s-head);color:var(--s-bg)}
 .flx-more{display:inline-flex;align-items:center;gap:.4em;min-height:2.75rem;font-weight:700;text-decoration:none}
 .flx-more:hover{text-decoration:underline}
 
@@ -58,9 +66,14 @@
 .flx-media{position:relative;overflow:hidden;border-radius:var(--s-radius);background:var(--s-line)}
 .flx-s .flx-media__img{display:block;width:100%;height:100%;object-fit:cover}
 /* Words on a picture: always light on a dark veil, whatever the picture. */
-.flx-over{background:#16181d;color:#fff;--s-head:#fff;--s-fg:#fff;--s-muted:#fff;--_at:#fff}
+.flx-over{background:#16181d;color:var(--s-fg);--s-head:#fff;--s-fg:#fff;--s-muted:#fff;--_at:#fff;--s-accent:var(--_oa);--s-accent-fg:var(--_of);--_ah:var(--_oh)}
 .flx-over .flx-media{position:absolute;inset:0;border-radius:0;background:none}
-.flx-over .flx-media:after{content:"";position:absolute;inset:0;background:var(--s-veil,linear-gradient(0deg,rgb(10 12 16/.86),rgb(10 12 16/.6) 45%,rgb(10 12 16/.08)))}
+.flx-over .flx-media:after{content:"";position:absolute;inset:0;background:var(--s-veil,linear-gradient(0deg,#0a0c10d9,#0a0c1096))}
+
+/* A video of another site: a link that a script turns into the player. */
+.flx-vid{position:relative;display:block}
+.flx-vid :is(iframe,video){display:block;width:100%;height:100%;border:0;aspect-ratio:16/9;border-radius:var(--s-radius)}
+.flx-vid__play{position:absolute;inset:calc(50% - 2.25rem);display:grid;place-items:center;border-radius:50%;background:var(--s-accent);color:var(--s-accent-fg);font-size:1.4rem}
 
 /* Cards and grids */
 .flx-box{position:relative;border:1px solid var(--s-line);border-radius:var(--s-radius);background:var(--s-card);color:var(--s-card-fg)}

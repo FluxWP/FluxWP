@@ -127,7 +127,7 @@ final class FLXBK_Section_Tones {
 	 * @return array<string,array<string,array{0:string,1:string}>>
 	 */
 	private static function tones( array $p, bool $dark ): array {
-		$white = array( '#fff', '#ffffff' );
+		$white = self::pair( '#ffffff' );
 		// The dark band: the deep ink in light mode; in dark mode a surface that stands out from the page.
 		$night = $dark ? $p['surface'] : $p['ink'];
 		$sets  = array(
@@ -152,6 +152,11 @@ final class FLXBK_Section_Tones {
 			// For _base.css: the accent as text, the shade of a pressed button, the soft disc behind an icon.
 			$s['_at'] = self::readable( $s['accent'], array( $s['bg'][1], $s['card'][1] ) );
 			$s['_ah'] = self::pair( self::pressed( $s['accent'][1], $s['accent-fg'][1] ) );
+			// The button on a picture: the accent when it stands out from the dark veil, else white.
+			$over     = self::contrast( $s['accent'][1], '#16181d' ) >= 3;
+			$s['_oa'] = $over ? $s['accent'] : $white;
+			$s['_of'] = $over ? $s['accent-fg'] : self::pair( '#16181d' );
+			$s['_oh'] = $over ? $s['_ah'] : self::pair( '#dfe1e6' );
 			foreach ( array( 0.1, 0.05, 0.0 ) as $keep ) {
 				$s['_disc'] = self::pair( self::mix( $s['accent'][1], $s['card'][1], $keep ) );
 				if ( self::contrast( $s['_at'][1], $s['_disc'][1] ) >= self::CONTRAST ) {
@@ -202,7 +207,7 @@ final class FLXBK_Section_Tones {
 			'head'      => self::pair( $on ),
 			'muted'     => self::pair( self::mix( $on, $bg[1], 0.8 ) ),
 			'accent'    => $button,
-			'accent-fg' => $button[1] === $on ? $bg : self::pair( self::on( $button[1], $p['ink'][1] ) ),
+			'accent-fg' => $button[1] === $on ? ( '#ffffff' === $on ? $bg : self::pair( '#ffffff' ) ) : self::pair( self::on( $button[1], $p['ink'][1] ) ),
 			'card'      => self::pair( self::mix( $on, $bg[1], 0.08 ) ),
 			'card-fg'   => self::pair( self::mix( $on, $bg[1], 0.92 ) ),
 			'line'      => self::pair( self::mix( $on, $bg[1], 0.24 ) ),

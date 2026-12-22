@@ -1,0 +1,17 @@
+.flx-s-cta:not([class*=flx-pad]){--s-pad:clamp(3rem,2.2rem + 3.4vw,5.5rem)}
+.flx-s-cta .flx-s__head{max-width:42rem;margin:0}
+.flx-act__in{display:grid;gap:1.75rem}
+.flx-act .flx-btns{margin:0}
+.flx-look-box{background:none}
+.flx-look-box .flx-act{border-radius:var(--wp--custom--radius--media,24px);background:var(--s-bg)}
+.flx-look-box .flx-act__in{padding:clamp(2rem,1.2rem + 4vw,5rem) clamp(1.5rem,1rem + 4vw,5rem)}
+.flx-look-box.flx-tone-base .flx-act{background:var(--s-card);outline:1px solid var(--s-line)}
+.flx-s-cta.flx-look-image{padding:0}
+.flx-look-image .flx-act{position:relative;display:grid;place-items:center;min-height:clamp(24rem,60svh,34rem);padding:var(--s-pad) var(--_x);text-align:center}
+.flx-look-image .flx-act__in{position:relative}
+.flx-look-image .flx-btns.flx-btns{justify-content:center;max-width:none}
+@media (min-width:960px){
+	:is(.flx-look-band,.flx-look-box) .flx-act__in{grid-template-columns:minmax(0,1fr) auto;gap:4rem;align-items:center}
+	.flx-act .flx-btns{max-width:26rem}
+	:is(.flx-look-band,.flx-look-box) .flx-btns{justify-content:end}
+}
