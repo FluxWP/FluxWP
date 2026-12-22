@@ -33,10 +33,10 @@
 
 #wpadminbar #wp-admin-bar-flxy-job.is-done > .ab-item,
 #wpadminbar #wp-admin-bar-flxy-job.is-done > .ab-item:focus,
-#wpadminbar #wp-admin-bar-flxy-job.is-done:hover > .ab-item { background: #00a32a; color: #fff; }
+#wpadminbar #wp-admin-bar-flxy-job.is-done:hover > .ab-item { background: #15803d; color: #fff; }
 #wpadminbar #wp-admin-bar-flxy-job.is-failed > .ab-item,
 #wpadminbar #wp-admin-bar-flxy-job.is-failed > .ab-item:focus,
-#wpadminbar #wp-admin-bar-flxy-job.is-failed:hover > .ab-item { background: #d63638; color: #fff; }
+#wpadminbar #wp-admin-bar-flxy-job.is-failed:hover > .ab-item { background: #b42318; color: #fff; }
 #wpadminbar #wp-admin-bar-flxy-job.is-done .flxy-ab-bar,
 #wpadminbar #wp-admin-bar-flxy-job.is-failed .flxy-ab-bar { display: none; }
 #wpadminbar #wp-admin-bar-flxy-job.is-done .flxy-ab-track,
@@ -95,22 +95,23 @@
 	min-height: 30px;
 	margin: 0;
 	padding: 0 12px;
-	border: 1px solid #2271b1;
+	border: 1px solid var(--flxa-border-strong, #2271b1);
 	border-radius: 3px;
-	background: #f6f7f7;
-	color: #2271b1;
+	background: var(--flxa-surface, #f6f7f7);
+	color: var(--flxa-text, #2271b1);
+	transition: background-color .14s ease;
 	font-size: 13px;
 	line-height: 28px;
 	text-decoration: none;
 	cursor: pointer;
 	white-space: nowrap;
 }
-#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn:hover { background: #f0f0f1; color: #135e96; border-color: #135e96; }
-#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn:focus { outline: 2px solid #2271b1; outline-offset: 1px; }
-#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-primary { background: #2271b1; color: #fff; }
-#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-primary:hover { background: #135e96; color: #fff; }
-#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-danger { border-color: #d63638; color: #b32d2e; background: #fff; }
-#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-danger:hover { background: #fcf0f1; }
+#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn:hover { background: var(--flxa-hover, #f0f0f1); color: var(--flxa-text, #135e96); border-color: var(--flxa-border-strong, #135e96); }
+#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn:focus { outline: 2px solid var(--flxa-focus, #2271b1); outline-offset: 1px; }
+#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-primary { background: var(--flxa-accent, #2271b1); border-color: var(--flxa-accent, #2271b1); color: var(--flxa-on-accent, #fff); }
+#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-primary:hover { background: var(--flxa-accent-hover, #135e96); border-color: var(--flxa-accent-hover, #135e96); color: var(--flxa-on-accent, #fff); }
+#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-danger { border-color: var(--flxa-error, #d63638); color: var(--flxa-error, #b32d2e); background: var(--flxa-surface, #fff); }
+#wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn.is-danger:hover { background: color-mix(in srgb, var(--flxa-error, #b32d2e) 9%, var(--flxa-surface, #fff)); color: var(--flxa-error, #b32d2e); border-color: var(--flxa-error, #d63638); }
 #wpadminbar #wp-admin-bar-flxy-job .flxy-pop-btn[disabled] { opacity: .55; cursor: default; }
 
 @media screen and (max-width: 782px) {
