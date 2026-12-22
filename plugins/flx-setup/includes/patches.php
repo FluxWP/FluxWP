@@ -101,6 +101,9 @@ function flxk_patch_apply( $id_or_patch, $source = 'panel', $note = '', array $o
 		if ( 'pending' !== $all[ $pid ]['status'] ) {
 			return new WP_Error( 'patch', __( 'This patch has already been processed.', 'flx-setup' ) );
 		}
+		if ( FLXK_Section_Patches_Service::handles( $pid ) ) {
+			return FLXK_Section_Patches_Service::apply( $pid, (array) ( $opts['only'] ?? array() ), (string) ( $opts['base'] ?? '' ) );
+		}
 		$data   = $all[ $pid ]['data'];
 		$source = $all[ $pid ]['source'];
 		$note   = $all[ $pid ]['note'];
@@ -118,13 +121,9 @@ function flxk_patch_apply( $id_or_patch, $source = 'panel', $note = '', array $o
 			'kind'   => 'patch',
 			'title'  => $note ? $note : __( 'Patch', 'flx-setup' ),
 			'source' => $source,
+			'patch'  => $pid, // Bitince durumu flxk_run_finish() yazar (parça parça uygulanan yama da).
 		)
 	);
-	if ( $pid && ! is_wp_error( $res ) ) {
-		$all[ $pid ]['status'] = empty( $res['remaining'] ) ? 'applied' : 'pending';
-		$all[ $pid ]['run']    = $res['run'];
-		flxk_save_patches( $all );
-	}
 	return $res;
 }
 

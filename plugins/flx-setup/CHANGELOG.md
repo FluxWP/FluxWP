@@ -1,5 +1,19 @@
 # Değişiklikler
 
+## 1.11.0
+
+- **Ön ayarlar var olan siteye de uygulanır.** Sayfa sayfa siz seçersiniz: yeni sayfa aç, sayfamın altına ekle, sayfamın içeriğini değiştir ya da kendi sayfam kalsın. Ana sayfa, hakkımızda, iletişim ve bağış gibi aynı işi gören sayfanız kendiliğinden bulunur ve siz seçmedikçe değişmez.
+- **Önizlemede bölümler tek tek görünür:** her sayfanın altında bölümleri, küçük bir görüntüsü ve "Önce / Sonra" bağlantıları var. "Sonra" sayfayı uygulamadan önce sitenizin gerçek ön yüzünde açar; bağlantı yalnız sizde ve bir kez çalışır.
+- **Metin metin güncelleme:** ön ayarın yeni sürümü yalnız dokunmadığınız metinleri ve görselleri yeniler. Değiştirdikleriniz, sildiğiniz bölümler, eklediğiniz bölümler ve sıranız korunur.
+- **Yarıda kalmaz:** uygulama adım adım ilerler. Sunucu keserse ekranda "Devam" ve "Geri al" çıkar.
+- **Geri alma eksiksiz:** sayfa içeriği, menü, ayarlar ve revizyonlar uygulamadan önceki haline döner. Oluşturulan sayfalar çöp kutusuna gider.
+- Kurum profiliniz boşsa sitenizdeki ad, slogan, logo, telefon, e-posta ve sosyal hesaplar önerilir.
+- Bir ön ayar birden çok başlangıç sunabilir (dernek, işletme, mağaza gibi).
+- Dışarıdaki yapay zekâ araçlarının (MCP) sayfa bölümlerinde yaptığı değişiklikler Ön ayarlar'da onayınızı bekler; bölüm bölüm bakıp bir kısmını onaylayabilirsiniz. Yeni `flxk_site_gaps` aracı eksik ya da boş sayfaları bulup önerir.
+- Ön ayarın sürümü değişince, sitede olmayan bir sayfayı gösteren ayar artık var olan seçimi (ör. yazılar sayfası) boşaltmaz.
+- Geçmiş yapılanı anlatır ("Eklendi", "Değişti").
+- Eski ön ayarlar değişmeden çalışır. Bölümlü sayfalar için Flux Blocks 0.6.0 gerekir.
+
 ## 1.10.0
 
 - **Ön ayarlar ekranı yenilendi:** sayfa yenilenmeden açılır. Önizleme artık teknik tablo değil; değişiklikler Kurum bilgileri, Sayfalar, Menüler, Üst ve alt alan, Renkler ve yazı tipi, WordPress ayarları ve eklenti ayarları diye gruplanır. Renk örneğiyle, görsel küçük resimle gösterilir; teknik yol ayrıntıda durur. Tek tek ya da grup olarak seçilir, sonuç aynı ekranda görünür ve oradan geri alınır.

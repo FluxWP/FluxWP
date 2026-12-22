@@ -32,6 +32,7 @@ Herhangi bir yerde `{ "$file": "assets/x.html" }` o dosyanın içeriğiyle deği
 | `theme.parts` | `slug => gövde` ya da `{ title, area, body }` (header, footer) | `wp_template_part` |
 | `theme.patterns` | `slug => { title, categories, body }` | kayıtlı pattern (çalışma anı) |
 | `content` | `[{ type, key, … }]` | türü kaydeden paket |
+| `variants` | başlangıçlar: aynı ön ayarın dernek, işletme, mağaza gibi halleri | bkz. Başlangıçlar |
 | `migrations` | sonraki sürümlerin değişiklikleri | bkz. Migration'lar |
 
 ### Profil alanları
@@ -49,6 +50,24 @@ Motorun türleri: `page`, `post` (`post_type` ile özel tür de), `term`, `navig
 
 Her kayıt `key` ile idempotenttir: ikinci uygulamada kopya oluşmaz, mevcut kayıt güncellenir. Sayfada `key` yoksa `slug` ile mevcut sayfa bulunur (var olan sitelere uyum).
 
+### Sayfayı bölümlerle yazmak (1.11.0, önerilen)
+Sayfa ya da yazı HTML yerine bölüm verisiyle tarif edilir. Bölümleri Flux Blocks çizer; türler, alanları, görünüm ve zeminleri: [SECTIONS.md](../flx-blocks/SECTIONS.md) ya da `flxbk_section_types` aracı.
+
+```json
+{ "type": "page", "key": "iletisim", "title": "İletişim", "purpose": "contact", "template": "page-full",
+  "sections": [
+    { "key": "baslik", "type": "page-head", "tone": "soft",
+      "data": { "heading": "İletişim", "intro": "Bize {profile.phone} numarasından ulaşın.", "image": "@media:ofis" } },
+    { "key": "cagri", "type": "cta",
+      "data": { "heading": "Destek olun", "link": { "page": "@page:bagis", "label": "Bağış yap" } } }
+  ] }
+```
+
+- Bir sayfada `sections` ya da `body` olur, ikisi birden olmaz. `body` ile yazılmış ön ayarlar eskisi gibi çalışır.
+- `key` sayfada bir kez geçer ve yayınlandıktan sonra değişmez: motor bölümü bununla tanır. Bölümün metinleri ve görselleri `data` içindedir; `type`, `look`, `tone`, `pad`, `hide`, `anchor` yanında durur.
+- Bilinmeyen tür, alan, simge ya da görünüm önizlemede adıyla söylenir ve o bölüm yazılmaz.
+- `purpose` sayfanın işidir: `home`, `about`, `contact`, `donate`, `privacy`, `cookies`, `shop`, `blog`. Var olan sitede aynı işi gören sayfa bununla (yoksa WordPress ayarına, ada, adrese ve içeriğe bakarak) bulunur. Gövdesiz `"purpose": "blog"` sayfası, sitenin kendi yazılar sayfası varsa açılmaz; `@page:blog` oraya gider.
+
 ### Gövde: markup ya da blok ağacı
 ```json
 "body": [
@@ -62,7 +81,18 @@ Her kayıt `key` ile idempotenttir: ikinci uygulamada kopya oluşmaz, mevcut kay
 `html` bloğun kaydedilmiş HTML'idir, iç bloklar `{{inner}}` yerine girer. Metin düğüm olduğu gibi markup parçasıdır. Gövde düz markup metni ya da `$file` da olabilir.
 
 ### Yer tutucular
-`{profile.<alan>}`, `{domain}`, `{home}`, `{site_name}`, `{year}`; tam değer olarak `"@page:key"` (ID), `"@media:key"`, `"@term:key"`, `"@navigation:key"`; metin içinde `{url:@page:key}`, `{url:@media:logo}`, `{id:@page:key}`.
+`{profile.<alan>}`, `{domain}`, `{home}`, `{site_name}`, `{year}`; tam değer olarak `"@page:key"` (ID), `"@media:key"`, `"@term:key"`, `"@navigation:key"`; metin içinde `{url:@page:key}`, `{url:@media:logo}`, `{id:@page:key}`. Bölüm alanlarında da çalışırlar (`"image": "@media:ofis"`, `"page": "@page:bagis"`).
+
+Bir ayar yalnız bir göndermeyse (`"page_for_posts": "@page:blog"`) ve o sayfa sitede yoksa ayar yazılmaz; var olan seçim boşaltılmaz.
+
+## Başlangıçlar
+```json
+"variants": {
+  "dernek":  { "name": "Dernek ya da vakıf", "description": "…", "when": "flx-donate", "default": true, "content": { "$file": "baslangic/dernek.json" } },
+  "isletme": { "name": "İşletme", "content": [ … ] }
+}
+```
+Seçilen başlangıcın `requires`, `media`, `profile`, `wp`, `settings`, `theme` alanları üsttekilerle derin birleşir; aynı `type` + `key` içerik onunkiyle değişir, yenileri eklenir. Panelde kişi seçer. Seçilmediyse `when` eklentisi (ya da listesi) etkin olan ilki, o da yoksa ilk yazılan gelir. `default`: ön ayar başlangıçları yokken uygulanmışsa bu sayılır. Seçim siteyle birlikte saklanır; güncellemeler ona göre gelir.
 
 ## Uygulama kuralları
 
@@ -76,10 +106,39 @@ Her kayıt `key` ile idempotenttir: ikinci uygulamada kopya oluşmaz, mevcut kay
 
 Motor her hedefe son yazdığı değerin hash'ini tutar; sitedeki değer farklıysa elle değiştirilmiştir. İki ön ayar aynı hedefi yazarsa önizlemede çakışma görünür, son uygulanan kazanır ve hedefin sahibi olur; diğer ön ayarda o değer "elle değiştirilmiş" sayılmaz (başka ön ayarın yazdığı değer panelden değiştirilmiş değildir).
 
+### Bölümler alan alan karşılaştırılır
+Hedef `content:page:<sayfa>#<bölüm>`; bir bölümün içindeki her metin ve ayar ayrı izlenir.
+
+| Sayfada | Yeni sürüm gelince |
+|---|---|
+| dokunulmamış metin, görsel, görünüm | güncellenir |
+| elle değiştirilmiş alan | kalır (`manual`); bölümün diğer alanları yine güncellenir |
+| silinmiş bölüm ya da sayfa | geri gelmez (`manual`; satırdan istenirse gelir) |
+| elle eklenmiş bölüm | yerinde kalır |
+| değiştirilmiş sıra | korunur; yeni bölüm komşusunun yanına girer |
+| yeni sürümde olmayan bölüm | dokunulmamışsa kaldırılır |
+
+### Var olan siteye uygulamak
+Bölümlü her sayfa için panelde (ya da `opts.pages` ile) seçilir:
+
+| `mode` | Ne olur |
+|---|---|
+| `new` | yeni sayfa açılır |
+| `append` | seçilen sayfanın sonuna eklenir, var olan içeriğe dokunulmaz |
+| `replace` | sayfanın içeriği değişir; eski içerik revizyonlarda ve geçmişte durur |
+| `skip` | kendi sayfası kalır; menü ve bağlantılar ona gider |
+| `update` | ön ayarın daha önce yazdığı sayfa güncellenir |
+
+Aynı işi gören sayfa bulunursa öneri `skip` olur: kişi seçmeden kendi sayfası değişmez. Ana sayfa atlanırsa ana sayfa ayarı ve şablonu da değişmez. Kurum profili boşsa sitede bulunan ad, slogan, logo, telefon, e-posta ve sosyal hesaplar önerilir; kişi açarsa yazılır.
+
+Uygulama adım adımdır. Yarıda kesilirse panel "Devam" ya da "Geri al" diye sorar, o zamana kadar başka bir şey uygulanmaz. Yeni sayfalar bitene kadar taslaktır.
+
+**Önizleme**: uygulamadan önce sayfa sitenin kendi ön yüzünde açılır. Bağlantı yalnız isteyen yöneticide, bir saat içinde ve bir kez çalışır; siteye hiçbir şey yazmaz. Başlık ve alt alan (header, footer) değişiklikleri önizlemede görünmez.
+
 **İlk kurulum**: boş sitede ön ayar eklentisi etkinleşince kendiliğinden uygulanır. İçerikli sitede panelde önizlenir; "Yalnız boşları doldur" mevcut değerlere dokunmaz.
 
 ## Ön ayar güncellenince ayarlar
-Ön ayarın `version` alanı değişince (eklenti güncellemesi) Flux Setup bir sonraki yönetim isteğinde ayar bölümlerini (`profile`, `wp`, `settings`) siteyle **eşitler**: ön ayarın yazdığı ve kullanıcının değiştirmediği değerler yeni haline gelir, yeni alanlar eklenir, elle değiştirilenler (`manual`) atlanır. "Yalnız boşları doldur" ile kurulan sitede dolu ve sahipsiz değerler yine korunur. Geçmişte **Eşitleme** kaydı olur, geri alınabilir. İçerik, şablon ve parçalar eşitlenmez: onlar migration'la gelir. Mevcut bir değeri (sahipsiz ya da "doldur" modunda korunan) bilerek değiştirmek için de migration yazın; migration her zaman uygular.
+Ön ayarın `version` alanı değişince (eklenti güncellemesi) Flux Setup bir sonraki yönetim isteğinde ayar bölümlerini (`profile`, `wp`, `settings`) siteyle **eşitler**: ön ayarın yazdığı ve kullanıcının değiştirmediği değerler yeni haline gelir, yeni alanlar eklenir, elle değiştirilenler (`manual`) atlanır. "Yalnız boşları doldur" ile kurulan sitede dolu ve sahipsiz değerler yine korunur. Geçmişte **Eşitleme** kaydı olur, geri alınabilir. İçerik, şablon ve parçalar eşitlenmez: bölümlü sayfaların yenilikleri panelde **Yenilikleri gör** ile onaya sunulur, gerisi migration'la gelir. Mevcut bir değeri (sahipsiz ya da "doldur" modunda korunan) bilerek değiştirmek için de migration yazın; migration her zaman uygular.
 
 Ön ayar bir option'ın yalnız bildirdiği alanlarını değiştirir. Eklentinin sanitize callback'i bildirilmeyen alanları bozarsa (ör. formda olmayan onay kutusunu kapalı sayarsa) motor onları eski haline getirir.
 
@@ -100,5 +159,9 @@ Bir migration belirli eklentilerin içerik türlerini ya da ayarlarını kullan�
 ## Yamalar (AI ve MCP)
 Yama, `id`/`name` taşımayan, yalnız değişecek alanları içeren flx-preset/1 parçasıdır. Akış: `preset_patch_preview` → kullanıcıya özet → `preset_patch_apply`. Flux AI sohbetinde yazan araçlar çalışmadan önce onay ister. Dış MCP'den gelen yama varsayılan olarak "onay bekleyen yama" olur. Uygulanan her yama geçmişte bir kayıttır, `preset_revert` ile geri alınır. Bir ön ayarın değerini değiştiren yama o ön ayar için "elle değiştirilmiş" sayılır.
 
+Var olan sayfada yalnız adı verilen bölümün yalnız verilen alanları değişir: `{ "type": "page", "key": "iletisim", "sections": [ { "key": "baslik", "data": { "intro": "…" } } ] }`. `null` alanı siler, `"remove": true` bölümü kaldırır. Flux Blocks'un `flxbk_section_patch` / `flxbk_section_set` araçlarıyla dışarıdan gelen değişiklik de aynı sırada bekler; panelde bölüm bölüm fark ve önizlemeyle, istenirse bir kısmı onaylanır.
+
+`flxk_site_gaps` (yalnız okur) eksik, boş ya da çok kısa sayfaları (iletişim, hakkımızda, gizlilik, çerez, bağış) bulur ve her biri için hazır bir yama önerir.
+
 ## Geri alma ve kaldırma
-Her uygulama bir kayıttır (eski değerler + oluşturulan içerik). Geri almada sonradan elle değiştirilen değerlere dokunulmaz. Ön ayarı kaldırmak kayıtlarını tersten geri alır: ayarlar eski haline döner, oluşturulan sayfa/menü/ürünler taslağa alınır (silinmez), şablon ve parçaların kullanıcı katmanı silinir (temanın dosyası geri gelir). Medya kütüphanede kalır.
+Her uygulama bir kayıttır (eski değerler + oluşturulan içerik). Geri almada sonradan elle değiştirilen değerlere dokunulmaz. Sayfa içeriği, tarihi ve uygulamanın açtığı revizyonlar eski haline döner. Uygulamadan sonra elle eklenen bölümler kalır; ön ayarın eklediği bölümler, içlerinde yapılan değişikliklerle birlikte gider. Ön ayarı kaldırmak kayıtlarını tersten geri alır: ayarlar eski haline döner, oluşturulan sayfa, yazı, ürün ve menüler çöp kutusuna gider (kalıcı silinmez), şablon ve parçaların kullanıcı katmanı silinir (temanın dosyası geri gelir). Medya kütüphanede kalır.

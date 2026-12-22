@@ -8,6 +8,9 @@ mutation FlxSetupPresetRemove($input: FlxSetupPresetRemoveInput!) {
     skipped
     run
     problems
+    finished
+    done
+    total
     errors {
       ...FlxSetupErrors
     }
