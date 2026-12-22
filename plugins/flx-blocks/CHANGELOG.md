@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+- **Page sections:** a new block, `flx/section`. A page is a list of sections; a section is a type, a look, a tone and its data, never HTML. The design comes from the plugin or the theme, so a better design reaches every page with an update.
+
 ## 0.5.8
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.
