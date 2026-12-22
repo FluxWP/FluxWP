@@ -1,0 +1,6 @@
+mutation FlxMailDraftSave($input: FlxMailDraftSaveInput!) {
+  flxMailDraftSave(input: $input) {
+    draft { ...FlxMailDraft }
+    errors { field message code }
+  }
+}

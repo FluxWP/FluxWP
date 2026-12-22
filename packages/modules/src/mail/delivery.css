@@ -36,22 +36,6 @@
 .flxmail .flxi-recent { margin-top: 18px; }
 .flxmail .flxi-table--recent :is(th, td):first-child { padding-inline-start: 20px; }
 .flxmail .flxi-table--recent td { white-space: normal; }
-.flxi-rt { border: 1px solid var(--flux-border); border-radius: 8px; background: var(--flux-surface); }
-.flxi-rt:focus-within { border-color: var(--flux-primary); box-shadow: 0 0 0 1px var(--flux-primary); }
-.flxi-rt__bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-bottom: 1px solid var(--flux-border); }
-.flxi-rt__bar svg { width: 16px; height: 16px; }
-.flxi-rt__bar .flxi-rt__html { margin-inline-start: auto; }
-.flxi-rt__bar .is-active { background: var(--flux-surface2); }
-.flxi-rt__link { display: flex; gap: 6px; padding: 6px; border-bottom: 1px solid var(--flux-border); background: var(--flux-surface2); }
-.flxi-rt__body { padding: 10px 12px; max-height: 60vh; overflow: auto; outline: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; color: var(--flux-text); }
-.flxi-rt__body > :first-child { margin-top: 0; }
-.flxi-rt__body p { margin: 0 0 10px; font-size: inherit; }
-.flxi-rt__body ul { list-style: disc; margin: 0 0 10px; padding-inline-start: 24px; }
-.flxi-rt__body ol { list-style: decimal; margin: 0 0 10px; padding-inline-start: 24px; }
-.flxi-rt__body blockquote { margin: 0 0 10px; padding-inline-start: 12px; border-inline-start: 3px solid var(--flux-border); color: var(--flux-text-muted); }
-.flxi-rt__body a { color: var(--flux-primary); text-decoration: underline; }
-.flxi-rt__body img { max-width: 100%; height: auto; }
-.flxi-rt textarea.flxi-rt__source { border: 0 !important; box-shadow: none !important; border-radius: 0 0 8px 8px; font: 12.5px/1.6 Menlo, Consolas, monospace; }
 
 /* Queue */
 .flxmail .flxi-q-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }

@@ -163,3 +163,66 @@ fragment FlxMailCampaign on FlxMailCampaign {
   wait
   eta { ...FlxMailDate }
 }
+
+fragment FlxMailMailboxStatus on FlxMailMailboxStatus {
+  enabled
+  unread
+  review
+  drafts
+  lastSyncAt { ...FlxMailDate }
+  error
+  more
+  ai
+  address
+}
+
+fragment FlxMailMailboxMessage on FlxMailMailboxMessage {
+  databaseId
+  folder
+  imported
+  from
+  fromName
+  fromEmail
+  to
+  subject
+  snippet
+  at { ...FlxMailDate }
+  date
+  read
+  starred
+  system
+  replied
+  files
+}
+
+fragment FlxMailDraft on FlxMailDraft {
+  databaseId
+  mode
+  to
+  cc
+  subject
+  body
+  layout
+  status
+  statusLabel
+  ai
+  note
+  error
+  date
+  origin { databaseId subject from }
+}
+
+fragment FlxMailLayout on FlxMailLayout {
+  id
+  name
+  description
+  base
+  builtin
+  partnerName
+  partnerLogo
+  partnerUrl
+  accent
+  heading
+  subject
+  body
+}

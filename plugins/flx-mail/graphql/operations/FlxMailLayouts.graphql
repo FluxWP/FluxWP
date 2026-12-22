@@ -1,0 +1,7 @@
+query FlxMailLayouts($first: Int, $after: String) {
+  flxMailLayouts(first: $first, after: $after) {
+    totalCount
+    pageInfo { hasNextPage endCursor }
+    nodes { ...FlxMailLayout }
+  }
+}

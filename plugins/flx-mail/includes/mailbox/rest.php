@@ -146,7 +146,6 @@ function flxi_rest_mb_list( WP_REST_Request $q ) {
 }
 
 function flxi_rest_mb_item( WP_REST_Request $q ) {
-	global $wpdb;
 	$m = flxi_mailbox_get( (int) $q['id'] );
 	if ( ! $m ) {
 		return new WP_Error( 'flxi_404', __( 'Email not found.', 'flx-mail' ), array( 'status' => 404 ) );
@@ -155,39 +154,7 @@ function flxi_rest_mb_item( WP_REST_Request $q ) {
 		flxi_mailbox_mark( $m['id'], 'is_read', 1 );
 		$m['is_read'] = 1;
 	}
-	$html = (string) $m['body_html'];
-	if ( '' === $html && $m['log_id'] ) {
-		$html = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT body FROM ' . flxi_table( 'log' ) . ' WHERE id = %d', (int) $m['log_id'] ) ); // phpcs:ignore
-		if ( '' === $html ) {
-			$html = '<p style="font-family:sans-serif;color:#667">' . esc_html__( 'Content was not stored (Settings › Log › content logging is off).', 'flx-mail' ) . '</p>';
-		}
-	}
-	if ( '' === $html ) {
-		$html = '<div style="font-family:sans-serif;font-size:14px;line-height:1.6;white-space:pre-wrap">' . make_clickable( esc_html( (string) $m['body_text'] ) ) . '</div>';
-	}
-	// Gövdedeki cid: görselleri ek adresine çevir.
-	$nonce = wp_create_nonce( 'wp_rest' );
-	$atts  = array();
-	foreach ( $m['attachments'] as $a ) {
-		$url = add_query_arg(
-			array(
-				'section'  => $a['section'],
-				'_wpnonce' => $nonce,
-			),
-			rest_url( 'flxi/v1/mailbox/item/' . (int) $m['id'] . '/attachment' )
-		);
-		if ( ! empty( $a['cid'] ) ) {
-			$html = str_ireplace( 'cid:' . $a['cid'], esc_url( $url . '&inline=1' ), $html );
-		}
-		if ( empty( $a['inline'] ) ) {
-			$atts[] = array(
-				'name' => $a['name'],
-				'size' => size_format( (int) $a['size'] ),
-				'type' => $a['type'],
-				'url'  => $url,
-			);
-		}
-	}
+	list( $html, $atts ) = FLXI_Mailbox_Service::content( $m );
 	$thread = array();
 	if ( $m['thread_key'] ) {
 		foreach ( flxi_mailbox_query( array( 'folder' => 'all', 'thread' => $m['thread_key'], 'system' => 1, 'limit' => 30 ) )['rows'] as $t ) {
@@ -315,23 +282,8 @@ function flxi_rest_mb_draft_fields( WP_REST_Request $q ) {
 function flxi_rest_mb_draft_save( WP_REST_Request $q ) {
 	$id = (int) $q['id'];
 	$d  = flxi_rest_mb_draft_fields( $q );
-	if ( $id ) {
-		$cur = flxi_draft_get( $id );
-		if ( ! $cur || 'sent' === $cur['status'] ) {
-			return new WP_Error( 'flxi_404', __( 'Draft not found or already sent.', 'flx-mail' ), array( 'status' => 404 ) );
-		}
-		// Elle düzenlenen hatalı taslak yeniden taslak olur; AI taslağı onaylanana kadar "Onay bekliyor" kalır.
-		if ( 'failed' === $cur['status'] ) {
-			$d['status'] = 'draft';
-			$d['error']  = '';
-		}
-	} else {
-		$d['mode']   = 'new';
-		$d['status'] = 'draft';
-		$d['layout'] = $d['layout'] ?? 'kurumsal';
-	}
-	$id = flxi_draft_save( $d, $id );
-	return flxi_mailbox_draft_out( flxi_draft_get( $id ) );
+	$r  = $id ? FLXI_Mailbox_Service::draft_save( $id, $d ) : FLXI_Mailbox_Service::draft_create( $d );
+	return is_wp_error( $r ) ? $r : flxi_mailbox_draft_out( flxi_draft_get( $r['databaseId'] ) );
 }
 
 function flxi_rest_mb_draft_delete( WP_REST_Request $q ) {
@@ -340,130 +292,35 @@ function flxi_rest_mb_draft_delete( WP_REST_Request $q ) {
 }
 
 function flxi_rest_mb_draft_send( WP_REST_Request $q ) {
-	$id = (int) $q['id'];
-	$d  = flxi_rest_mb_draft_fields( $q );
-	if ( $d ) {
-		flxi_draft_save( $d, $id );
-	}
-	$r = flxi_draft_send( $id );
-	return array_merge( $r, array( 'status' => flxi_mailbox_status() ) );
+	$r = FLXI_Mailbox_Service::draft_send( (int) $q['id'], flxi_rest_mb_draft_fields( $q ) );
+	return array_merge(
+		is_wp_error( $r ) ? array( 'ok' => false, 'error' => $r->get_error_message() ) : array( 'ok' => true, 'error' => '', 'mail_id' => $r ),
+		array( 'status' => flxi_mailbox_status() )
+	);
 }
 
 /** Tek istekte yanıtla ve gönder: { body }. Taslak oluşturup flxi_draft_send çağırır. */
 function flxi_rest_mb_send_reply( WP_REST_Request $q ) {
-	$body = trim( (string) ( $q['body'] ? $q['body'] : '' ) );
-	if ( '' === $body ) {
-		return new WP_Error( 'flxi_body', __( 'The reply cannot be empty.', 'flx-mail' ), array( 'status' => 400 ) );
-	}
-	$id = flxi_mailbox_start_reply( (int) $q['id'], 'reply', array( 'body' => wp_kses_post( $body ) ) );
-	if ( ! $id ) {
-		return new WP_Error( 'flxi_404', __( 'Email not found.', 'flx-mail' ), array( 'status' => 404 ) );
-	}
-	$res = flxi_draft_send( $id );
-	if ( empty( $res['ok'] ) ) {
-		return new WP_Error( 'flxi_send', isset( $res['error'] ) ? $res['error'] : __( 'Could not send.', 'flx-mail' ), array( 'status' => 400 ) );
-	}
-	return flxi_rest_mb_nocache( $res );
+	$r = FLXI_Mailbox_Service::send_reply( (int) $q['id'], (string) ( $q['body'] ? $q['body'] : '' ) );
+	return is_wp_error( $r ) ? $r : flxi_rest_mb_nocache( array( 'ok' => true, 'error' => '', 'mail_id' => $r ) );
 }
 
 function flxi_rest_mb_reply( WP_REST_Request $q ) {
-	$mode = in_array( $q['mode'], array( 'reply', 'replyall', 'forward' ), true ) ? $q['mode'] : 'reply';
-	$id   = flxi_mailbox_start_reply( (int) $q['mail_id'], $mode );
-	if ( ! $id ) {
-		return new WP_Error( 'flxi_404', __( 'Email not found.', 'flx-mail' ), array( 'status' => 404 ) );
-	}
-	return flxi_mailbox_draft_out( flxi_draft_get( $id ) );
+	$r = FLXI_Mailbox_Service::reply( (int) $q['mail_id'], (string) $q['mode'] );
+	return is_wp_error( $r ) ? $r : flxi_mailbox_draft_out( flxi_draft_get( $r['databaseId'] ) );
 }
 
 function flxi_rest_mb_preview( WP_REST_Request $q ) {
-	$d = array_merge(
-		array(
-			'reply_to_id' => (int) $q['reply_to_id'],
-			'mode'        => sanitize_key( (string) $q['mode'] ),
-		),
-		flxi_rest_mb_draft_fields( $q )
-	);
-	if ( ! empty( $q['layout_data'] ) && is_array( $q['layout_data'] ) ) {
-		// Kaydedilmemiş alt şablonun önizlemesi.
-		$add = function ( $all ) use ( $q ) {
-			$all             = is_array( $all ) ? $all : array();
-			$all['lpreview'] = (array) $q['layout_data'];
-			return $all;
-		};
-		add_filter( 'option_flxi_layouts', $add );
-		add_filter( 'default_option_flxi_layouts', $add );
-		$d['layout'] = 'lpreview';
-		if ( empty( $d['body'] ) ) {
-			$d['body'] = wp_kses_post( (string) ( $q['layout_data']['body'] ?? '' ) );
-		}
-		if ( empty( $d['subject'] ) ) {
-			$d['subject'] = (string) ( $q['layout_data']['subject'] ?? '' );
-		}
-	}
-	return flxi_rest_mb_nocache( array( 'html' => flxi_draft_html( $d ) ) );
+	$layout = ! empty( $q['layout_data'] ) && is_array( $q['layout_data'] ) ? array_map( 'flxi_str', $q['layout_data'] ) : null;
+	return flxi_rest_mb_nocache( array( 'html' => FLXI_Mailbox_Service::preview( flxi_rest_mb_draft_fields( $q ), (int) $q['reply_to_id'], sanitize_key( (string) $q['mode'] ), $layout ) ) );
 }
 
 /**
  * AI: cevap taslağı (mail_id), yeni e-posta (instruction), mevcut taslağı düzelt (draft_id).
  */
 function flxi_rest_mb_ai( WP_REST_Request $q ) {
-	@set_time_limit( 60 ); // phpcs:ignore
-	$instruction = sanitize_textarea_field( (string) $q['instruction'] );
-	$draft_id    = (int) $q['draft_id'];
-	if ( $draft_id ) {
-		$cur = flxi_draft_get( $draft_id );
-		if ( ! $cur ) {
-			return new WP_Error( 'flxi_404', __( 'Draft not found.', 'flx-mail' ), array( 'status' => 404 ) );
-		}
-		$body = null !== $q['body'] ? (string) $q['body'] : (string) $cur['body'];
-		$w    = flxi_mailbox_ai_write(
-			array(
-				'mail_id'     => (int) $cur['reply_to_id'],
-				'instruction' => $instruction,
-				'current'     => trim( wp_strip_all_tags( $body ) ) ? $body : '',
-				'subject'     => null !== $q['subject'] ? (string) $q['subject'] : $cur['subject'],
-				'to'          => null !== $q['to'] ? (string) $q['to'] : $cur['to_list'],
-			)
-		);
-		if ( is_wp_error( $w ) ) {
-			return new WP_Error( 'flxi_ai', $w->get_error_message(), array( 'status' => 400 ) );
-		}
-		$upd = array(
-			'body'   => $w['body'],
-			'origin' => 'ai',
-		);
-		if ( ! $cur['reply_to_id'] && $w['subject'] && '' === trim( (string) ( null !== $q['subject'] ? $q['subject'] : $cur['subject'] ) ) ) {
-			$upd['subject'] = $w['subject'];
-		}
-		flxi_draft_save( $upd, $draft_id );
-		return flxi_mailbox_draft_out( flxi_draft_get( $draft_id ) );
-	}
-	if ( (int) $q['mail_id'] ) {
-		$id = flxi_mailbox_ai_reply_draft( (int) $q['mail_id'], $instruction, in_array( $q['mode'], array( 'reply', 'replyall' ), true ) ? $q['mode'] : 'reply' );
-	} else {
-		$w = flxi_mailbox_ai_write(
-			array(
-				'instruction' => $instruction,
-				'to'          => (string) $q['to'],
-			)
-		);
-		$id = is_wp_error( $w ) ? $w : flxi_draft_save(
-			array(
-				'mode'    => 'new',
-				'to_list' => (string) $q['to'],
-				'subject' => $w['subject'],
-				'body'    => $w['body'],
-				'layout'  => flxi_layout_exists( (string) $q['layout'] ) ? (string) $q['layout'] : 'kurumsal',
-				'status'  => 'review',
-				'origin'  => 'ai',
-				'note'    => mb_substr( $instruction, 0, 500 ),
-			)
-		);
-	}
-	if ( is_wp_error( $id ) ) {
-		return new WP_Error( 'flxi_ai', $id->get_error_message(), array( 'status' => 400 ) );
-	}
-	return flxi_mailbox_draft_out( flxi_draft_get( $id ) );
+	$r = FLXI_Mailbox_Service::ai( (string) $q['instruction'], (int) $q['draft_id'], (int) $q['mail_id'], (string) $q['mode'], flxi_rest_mb_draft_fields( $q ) );
+	return is_wp_error( $r ) ? $r : flxi_mailbox_draft_out( flxi_draft_get( $r['databaseId'] ) );
 }
 
 function flxi_rest_mb_layouts() {

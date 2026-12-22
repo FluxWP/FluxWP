@@ -226,7 +226,7 @@ function Mail() {
         {allowed ? (
           <>
             {route.page === 'templates' ? <TemplatesPage editKey={route.key} onEdit={(key) => go('templates', key ? { key } : undefined)} /> : null}
-            {route.page === 'logs' ? <LogsPage initialStatus={route.q.get('status') ?? ''} initialTemplate={route.q.get('template') ?? ''} initialCampaign={route.q.get('campaign') ?? ''} /> : null}
+            {route.page === 'logs' ? <LogsPage initialStatus={route.q.get('status') ?? ''} initialTemplate={route.q.get('template') ?? ''} initialCampaign={route.q.get('campaign') ?? ''} initialSearch={route.q.get('s') ?? ''} /> : null}
             {route.page === 'send' ? <SendPage draft={draft} onDraft={setDraft} campaign={Math.max(0, Number(route.q.get('campaign')) || 0)} /> : null}
             {route.page === 'queue' ? <QueuePage campaign={Math.max(0, Number(route.q.get('campaign')) || 0)} /> : null}
             {route.page === 'blocklist' ? <BlocklistPage type={route.q.get('type') ?? ''} channel={route.q.get('channel') ?? ''} search={route.q.get('s') ?? ''} /> : null}

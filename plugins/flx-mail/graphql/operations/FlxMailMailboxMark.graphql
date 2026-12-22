@@ -1,0 +1,7 @@
+mutation FlxMailMailboxMark($input: FlxMailMailboxMarkInput!) {
+  flxMailMailboxMark(input: $input) {
+    count
+    status { ...FlxMailMailboxStatus }
+    errors { field message code }
+  }
+}

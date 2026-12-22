@@ -36,6 +36,7 @@ require_once FLXI_DIR . 'includes/services/class-flxi-system-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-blocklist-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-campaign-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-media-service.php';
+require_once FLXI_DIR . 'includes/services/class-flxi-mailbox-service.php';
 require_once FLXI_DIR . 'includes/install.php';
 require_once FLXI_DIR . 'includes/layout.php';
 require_once FLXI_DIR . 'includes/templates.php';
@@ -117,9 +118,11 @@ add_action(
 		require_once FLXI_DIR . 'includes/graphql/schema.php';
 		require_once FLXI_DIR . 'includes/graphql/connections.php';
 		require_once FLXI_DIR . 'includes/graphql/delivery.php';
+		require_once FLXI_DIR . 'includes/graphql/mailbox.php';
 		flxi_gql_register();
 		flxi_gql_register_connections();
 		flxi_gql_register_delivery();
+		flxi_gql_register_mailbox();
 	}
 );
 add_filter(

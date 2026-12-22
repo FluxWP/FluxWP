@@ -1,0 +1,11 @@
+query FlxMailMailboxMessage($id: Int!) {
+  flxMailMailboxMessage(id: $id) {
+    message { ...FlxMailMailboxMessage }
+    cc
+    replyTo
+    html
+    files { name size type url }
+    thread { ...FlxMailMailboxMessage }
+    logUrl
+  }
+}

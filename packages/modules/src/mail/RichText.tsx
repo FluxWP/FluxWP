@@ -4,10 +4,12 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, ty
 import { Bold, Code, ImagePlus, Italic, Link2, List, ListOrdered, Quote, Redo2, RemoveFormatting, Undo2 } from 'lucide-react';
 import { Button, Input, Textarea } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
+import './RichText.css';
 
 export interface RichTextHandle {
   /** Writes text at the last cursor position. */
   insert: (text: string) => void;
+  focus: () => void;
 }
 
 interface Props {
@@ -109,6 +111,7 @@ export const RichText = forwardRef<RichTextHandle, Props>(function RichText({ t,
   };
 
   useImperativeHandle(ref, () => ({
+    focus: () => (area.current ? area.current.focus() : focus()),
     insert: (text) => {
       const ta = area.current;
       if (!ta) return run('insertText', text);

@@ -10,10 +10,10 @@ import { cursorAt, errorText, MailDialog, useMail } from './common';
 
 const LIST = 'flxi-log';
 
-export function LogsPage({ initialStatus = '', initialTemplate = '', initialCampaign = '' }: { initialStatus?: string; initialTemplate?: string; initialCampaign?: string }) {
+export function LogsPage({ initialStatus = '', initialTemplate = '', initialCampaign = '', initialSearch = '' }: { initialStatus?: string; initialTemplate?: string; initialCampaign?: string; initialSearch?: string }) {
   const { t } = useMail();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  const [q, setQ] = useState(initialSearch);
   const [status, setStatus] = useState(initialStatus);
   const [channel, setChannel] = useState('');
   const [template, setTemplate] = useState(initialTemplate);
@@ -24,6 +24,10 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
   useEffect(() => setStatus(initialStatus), [initialStatus]);
   useEffect(() => setTemplate(initialTemplate), [initialTemplate]);
   useEffect(() => setCampaign(initialCampaign), [initialCampaign]);
+  useEffect(() => {
+    setSearch(initialSearch);
+    setQ(initialSearch);
+  }, [initialSearch]);
   useEffect(() => setPage(1), [q, status, channel, template, campaign, per]);
 
   const list = useFlxQuery(

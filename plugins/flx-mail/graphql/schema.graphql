@@ -643,6 +643,276 @@ type FlxMailDnsCheckPayload {
   errors: [FlxUserError!]!
 }
 
+"""An email that was not sent yet."""
+type FlxMailDraft {
+  """Written by the AI."""
+  ai: Boolean!
+  """Last change."""
+  at: FlxDateTime
+  """Body HTML."""
+  body: String!
+  """Copy recipients."""
+  cc: String!
+  """Draft id."""
+  databaseId: Int!
+  """Short date of the last change."""
+  date: String!
+  """Why it could not be sent."""
+  error: String
+  """Layout id."""
+  layout: String!
+  """New, answer or forward."""
+  mode: FlxMailDraftMode!
+  """What the AI was asked, or a note of another plugin."""
+  note: String
+  """The email it answers or forwards."""
+  origin: FlxMailDraftOrigin
+  """State."""
+  status: FlxMailDraftStatus!
+  """State for display."""
+  statusLabel: String!
+  """Subject."""
+  subject: String!
+  """Recipients that are valid addresses."""
+  to: String!
+}
+
+"""Input for the flxMailDraftAi mutation."""
+input FlxMailDraftAiInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Fields as they are in the form now."""
+  draft: FlxMailDraftInput
+  """Draft to improve."""
+  draftId: Int
+  """What it should say."""
+  instruction: String
+  """Email to answer."""
+  mailId: Int
+  """REPLY, REPLY_ALL or FORWARD."""
+  mode: FlxMailDraftMode
+}
+
+"""The payload for the flxMailDraftAi mutation."""
+type FlxMailDraftAiPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """The draft."""
+  draft: FlxMailDraft
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Counters after the change."""
+  status: FlxMailMailboxStatus
+}
+
+"""A page of drafts."""
+type FlxMailDraftConnection {
+  """Records with their cursors."""
+  edges: [FlxMailDraftEdge!]!
+  """Records of this page."""
+  nodes: [FlxMailDraft!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""Input for the flxMailDraftCreate mutation."""
+input FlxMailDraftCreateInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Fields as they are in the form now."""
+  draft: FlxMailDraftInput
+}
+
+"""The payload for the flxMailDraftCreate mutation."""
+type FlxMailDraftCreatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """The draft."""
+  draft: FlxMailDraft
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Counters after the change."""
+  status: FlxMailMailboxStatus
+}
+
+"""Input for the flxMailDraftDelete mutation."""
+input FlxMailDraftDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Draft id."""
+  id: Int!
+}
+
+"""The payload for the flxMailDraftDelete mutation."""
+type FlxMailDraftDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Counters after the change."""
+  status: FlxMailMailboxStatus
+}
+
+"""One FlxMailDraft in a list, with its cursor."""
+type FlxMailDraftEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxMailDraft!
+}
+
+"""Fields of a draft. What is missing stays as it is."""
+input FlxMailDraftInput {
+  """Body HTML."""
+  body: String
+  """Copy recipients."""
+  cc: String
+  """Layout id."""
+  layout: String
+  """Subject."""
+  subject: String
+  """Recipients, separated by commas."""
+  to: String
+}
+
+"""What a draft is."""
+enum FlxMailDraftMode {
+  """A forward."""
+  FORWARD
+  """A new email."""
+  NEW
+  """An answer to the sender."""
+  REPLY
+  """An answer to everyone."""
+  REPLY_ALL
+}
+
+"""The email a draft answers or forwards."""
+type FlxMailDraftOrigin {
+  """Email id."""
+  databaseId: Int!
+  """Sender."""
+  from: String!
+  """Subject."""
+  subject: String!
+}
+
+"""Input for the flxMailDraftPreview mutation."""
+input FlxMailDraftPreviewInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Fields as they are in the form now."""
+  draft: FlxMailDraftInput
+  """An unsaved layout."""
+  layout: FlxMailLayoutInput
+  """Email it answers: the earlier conversation is added."""
+  mailId: Int
+  """REPLY, REPLY_ALL or FORWARD."""
+  mode: FlxMailDraftMode
+}
+
+"""The payload for the flxMailDraftPreview mutation."""
+type FlxMailDraftPreviewPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Email HTML."""
+  html: String
+}
+
+"""Input for the flxMailDraftSave mutation."""
+input FlxMailDraftSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Fields as they are in the form now."""
+  draft: FlxMailDraftInput
+  """Draft id."""
+  id: Int!
+}
+
+"""The payload for the flxMailDraftSave mutation."""
+type FlxMailDraftSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """The draft."""
+  draft: FlxMailDraft
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""Input for the flxMailDraftSend mutation."""
+input FlxMailDraftSendInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Fields as they are in the form now."""
+  draft: FlxMailDraftInput
+  """Draft id."""
+  id: Int!
+}
+
+"""The payload for the flxMailDraftSend mutation."""
+type FlxMailDraftSendPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Id of the sent email."""
+  mailId: Int
+  """Counters after the change."""
+  status: FlxMailMailboxStatus
+}
+
+"""State of a draft."""
+enum FlxMailDraftStatus {
+  """Being written."""
+  DRAFT
+  """Could not be sent."""
+  FAILED
+  """Written by the AI, waiting for approval."""
+  REVIEW
+  """Sent."""
+  SENT
+}
+
 """What people did with a send. Null: the channel cannot tell."""
 type FlxMailEngagement {
   """Reached."""
@@ -709,6 +979,134 @@ type FlxMailLastSent {
   source: String!
   """Start of the subject or the message."""
   text: String!
+}
+
+"""A layout an email of the mailbox can use."""
+type FlxMailLayout {
+  """Accent color, #rrggbb. Empty: the theme color."""
+  accent: String!
+  """Look."""
+  base: FlxMailLayoutBase!
+  """Preset body HTML."""
+  body: String!
+  """Comes with the plugin and cannot be changed."""
+  builtin: Boolean!
+  """Short description."""
+  description: String!
+  """Large heading."""
+  heading: String!
+  """Layout id."""
+  id: ID!
+  """Name."""
+  name: String!
+  """Company logo address."""
+  partnerLogo: String!
+  """Company name."""
+  partnerName: String!
+  """Company website."""
+  partnerUrl: String!
+  """Preset subject."""
+  subject: String!
+}
+
+"""Look of a layout."""
+enum FlxMailLayoutBase {
+  """Logo card with the corporate footer."""
+  CARD
+  """Plain letter."""
+  LETTER
+}
+
+"""A page of layouts."""
+type FlxMailLayoutConnection {
+  """Records with their cursors."""
+  edges: [FlxMailLayoutEdge!]!
+  """Records of this page."""
+  nodes: [FlxMailLayout!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""Input for the flxMailLayoutDelete mutation."""
+input FlxMailLayoutDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Layout id."""
+  id: ID!
+}
+
+"""The payload for the flxMailLayoutDelete mutation."""
+type FlxMailLayoutDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""One FlxMailLayout in a list, with its cursor."""
+type FlxMailLayoutEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxMailLayout!
+}
+
+"""Fields of a layout."""
+input FlxMailLayoutInput {
+  """Accent color, #rrggbb. Empty: the theme color."""
+  accent: String
+  """Look."""
+  base: FlxMailLayoutBase
+  """Preset body HTML."""
+  body: String
+  """Short description."""
+  description: String
+  """Large heading."""
+  heading: String
+  """Name."""
+  name: String
+  """Company logo address."""
+  partnerLogo: String
+  """Company name."""
+  partnerName: String
+  """Company website."""
+  partnerUrl: String
+  """Preset subject."""
+  subject: String
+}
+
+"""Input for the flxMailLayoutSave mutation."""
+input FlxMailLayoutSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Layout id; missing for a new one."""
+  id: ID
+  """Fields. A missing one is saved empty."""
+  layout: FlxMailLayoutInput!
+}
+
+"""The payload for the flxMailLayoutSave mutation."""
+type FlxMailLayoutSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The saved layout."""
+  layout: FlxMailLayout
 }
 
 """One send log row."""
@@ -779,6 +1177,218 @@ type FlxMailLogStats {
   senderName: String!
   """Sent."""
   sent: Int!
+}
+
+"""An email with its content."""
+type FlxMailMailboxDetail {
+  """Copy recipients."""
+  cc: String!
+  """Attachments."""
+  files: [FlxMailMailboxFile!]!
+  """Body as it arrived. Show it only in a frame that runs no script."""
+  html: String!
+  """Send log of an email the site sent."""
+  logUrl: String
+  """The email."""
+  message: FlxMailMailboxMessage!
+  """Reply address, when it is another one."""
+  replyTo: String!
+  """
+  The conversation, oldest first, up to 30. Empty when there is only this email.
+  """
+  thread: [FlxMailMailboxMessage!]!
+}
+
+"""An attachment. The bytes come from its address."""
+type FlxMailMailboxFile {
+  """File name."""
+  name: String!
+  """Size for display."""
+  size: String!
+  """MIME type."""
+  type: String!
+  """Download address, valid for this session."""
+  url: String!
+}
+
+"""What can be marked on an email."""
+enum FlxMailMailboxFlag {
+  """Read."""
+  READ
+  """Starred."""
+  STARRED
+}
+
+"""A folder of the mailbox."""
+enum FlxMailMailboxFolder {
+  """Received."""
+  INBOX
+  """Sent."""
+  SENT
+}
+
+"""Input for the flxMailMailboxMark mutation."""
+input FlxMailMailboxMarkInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """What to mark."""
+  field: FlxMailMailboxFlag!
+  """Email ids."""
+  ids: [Int!]!
+  """On or off."""
+  value: Boolean!
+}
+
+"""The payload for the flxMailMailboxMark mutation."""
+type FlxMailMailboxMarkPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Emails marked."""
+  count: Int
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Counters after the change."""
+  status: FlxMailMailboxStatus
+}
+
+"""One received or sent email."""
+type FlxMailMailboxMessage {
+  """When it was sent."""
+  at: FlxDateTime
+  """Email id."""
+  databaseId: Int!
+  """Short date: the time today, otherwise the day."""
+  date: String!
+  """Number of attachments."""
+  files: Int!
+  """Folder."""
+  folder: FlxMailMailboxFolder!
+  """Sender name, or the address."""
+  from: String!
+  """Sender address."""
+  fromEmail: String!
+  """Sender name, empty when unknown."""
+  fromName: String!
+  """Came from the mail server, so its HTML was written by someone else."""
+  imported: Boolean!
+  """Read."""
+  read: Boolean!
+  """Answered."""
+  replied: Boolean!
+  """Start of the text."""
+  snippet: String!
+  """Starred."""
+  starred: Boolean!
+  """Subject."""
+  subject: String!
+  """Automatic email: notification, newsletter, bounce."""
+  system: Boolean!
+  """Recipients."""
+  to: String!
+}
+
+"""A page of email."""
+type FlxMailMailboxMessageConnection {
+  """Records with their cursors."""
+  edges: [FlxMailMailboxMessageEdge!]!
+  """Records of this page."""
+  nodes: [FlxMailMailboxMessage!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxMailMailboxMessage in a list, with its cursor."""
+type FlxMailMailboxMessageEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxMailMailboxMessage!
+}
+
+"""Input for the flxMailMailboxReply mutation."""
+input FlxMailMailboxReplyInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Email id."""
+  mailId: Int!
+  """REPLY, REPLY_ALL or FORWARD."""
+  mode: FlxMailDraftMode
+}
+
+"""The payload for the flxMailMailboxReply mutation."""
+type FlxMailMailboxReplyPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """The draft."""
+  draft: FlxMailDraft
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Counters after the change."""
+  status: FlxMailMailboxStatus
+}
+
+"""Counters and sync state of the mailbox."""
+type FlxMailMailboxStatus {
+  """Address emails are sent from."""
+  address: String!
+  """The AI can write (Flux AI is active and has a key)."""
+  ai: Boolean!
+  """Other drafts."""
+  drafts: Int!
+  """The mailbox is on and has IMAP details."""
+  enabled: Boolean!
+  """Why the last sync failed."""
+  error: String
+  """Last successful sync."""
+  lastSyncAt: FlxDateTime
+  """Older email is still being fetched."""
+  more: Boolean!
+  """Drafts waiting for approval."""
+  review: Int!
+  """Unread email, without system email."""
+  unread: Int!
+}
+
+"""Input for the flxMailMailboxSync mutation."""
+input FlxMailMailboxSyncInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxMailMailboxSync mutation."""
+type FlxMailMailboxSyncPayload {
+  """New emails."""
+  added: Int
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Why it failed."""
+  error: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """There is more to fetch."""
+  more: Boolean
+  """Counters after the change."""
+  status: FlxMailMailboxStatus
 }
 
 """How the site sends email."""
@@ -2084,11 +2694,76 @@ extend type RootMutation {
     """Input for the flxMailDnsCheck mutation"""
     input: FlxMailDnsCheckInput!
   ): FlxMailDnsCheckPayload
+  """
+  Lets the AI write: an answer (mailId), a better draft (draftId) or a new email. Nothing is sent.
+  """
+  flxMailDraftAi(
+    """Input for the flxMailDraftAi mutation"""
+    input: FlxMailDraftAiInput!
+  ): FlxMailDraftAiPayload
+  """Starts a new email. Nothing is sent."""
+  flxMailDraftCreate(
+    """Input for the flxMailDraftCreate mutation"""
+    input: FlxMailDraftCreateInput!
+  ): FlxMailDraftCreatePayload
+  """Deletes a draft."""
+  flxMailDraftDelete(
+    """Input for the flxMailDraftDelete mutation"""
+    input: FlxMailDraftDeleteInput!
+  ): FlxMailDraftDeletePayload
+  """
+  Renders a draft, or a layout that is not saved yet, as it will be sent.
+  """
+  flxMailDraftPreview(
+    """Input for the flxMailDraftPreview mutation"""
+    input: FlxMailDraftPreviewInput!
+  ): FlxMailDraftPreviewPayload
+  """Saves a draft that was not sent."""
+  flxMailDraftSave(
+    """Input for the flxMailDraftSave mutation"""
+    input: FlxMailDraftSaveInput!
+  ): FlxMailDraftSavePayload
+  """
+  Saves the fields and sends the draft. One draft is sent once: a repeat answers CONFLICT.
+  """
+  flxMailDraftSend(
+    """Input for the flxMailDraftSend mutation"""
+    input: FlxMailDraftSendInput!
+  ): FlxMailDraftSendPayload
   """Tests the saved mailbox login. The password is not returned."""
   flxMailImapTest(
     """Input for the flxMailImapTest mutation"""
     input: FlxMailImapTestInput!
   ): FlxMailImapTestPayload
+  """
+  Deletes one of your own layouts. Drafts that use it fall back to the corporate one.
+  """
+  flxMailLayoutDelete(
+    """Input for the flxMailLayoutDelete mutation"""
+    input: FlxMailLayoutDeleteInput!
+  ): FlxMailLayoutDeletePayload
+  """Adds a layout, or changes one of your own."""
+  flxMailLayoutSave(
+    """Input for the flxMailLayoutSave mutation"""
+    input: FlxMailLayoutSaveInput!
+  ): FlxMailLayoutSavePayload
+  """Marks up to 100 emails. The mail server hears it at the next sync."""
+  flxMailMailboxMark(
+    """Input for the flxMailMailboxMark mutation"""
+    input: FlxMailMailboxMarkInput!
+  ): FlxMailMailboxMarkPayload
+  """Starts an answer or a forward as a draft. Nothing is sent."""
+  flxMailMailboxReply(
+    """Input for the flxMailMailboxReply mutation"""
+    input: FlxMailMailboxReplyInput!
+  ): FlxMailMailboxReplyPayload
+  """
+  Fetches new email for up to 20 seconds. Ask again while &quot;more&quot; is true.
+  """
+  flxMailMailboxSync(
+    """Input for the flxMailMailboxSync mutation"""
+    input: FlxMailMailboxSyncInput!
+  ): FlxMailMailboxSyncPayload
   """
   Puts an uploaded image, video or PDF in the media library and returns its address.
   """
@@ -2196,8 +2871,31 @@ extend type RootQuery {
   ): FlxMailCampaignConnection!
   """WhatsApp and SMS connections and their types."""
   flxMailConnections: FlxMailConnections!
+  """One draft."""
+  flxMailDraft(
+    """Id."""
+    id: Int!
+  ): FlxMailDraft
+  """Drafts, last changed first."""
+  flxMailDrafts(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """
+    Only this state; DRAFT also gives the failed ones. Missing: everything not sent.
+    """
+    status: FlxMailDraftStatus
+  ): FlxMailDraftConnection!
   """Flux Chat is active, so a person can be blocked on every channel."""
   flxMailFullBlocks: Boolean!
+  """Built-in and own layouts."""
+  flxMailLayouts(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+  ): FlxMailLayoutConnection!
   """One send log row, with the body when logging bodies is on."""
   flxMailLog(
     """Row id."""
@@ -2222,6 +2920,30 @@ extend type RootQuery {
     """Template key."""
     template: String
   ): FlxMailLogConnection!
+  """Received or sent email, newest first."""
+  flxMailMailbox(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """Folder; the inbox when missing."""
+    folder: FlxMailMailboxFolder
+    """Subject, person or start of the text."""
+    search: String
+    """Also automatic email: notifications, newsletters, bounces."""
+    system: Boolean
+    """Only unread."""
+    unread: Boolean
+  ): FlxMailMailboxMessageConnection!
+  """
+  One email with its content and conversation. Reading it does not mark it as read.
+  """
+  flxMailMailboxMessage(
+    """Id."""
+    id: Int!
+  ): FlxMailMailboxDetail
+  """Counters and sync state of the mailbox."""
+  flxMailMailboxStatus: FlxMailMailboxStatus!
   """Progress of the queue. Reading it sends nothing."""
   flxMailQueue(
     """Cursor to continue after (pageInfo.endCursor)."""

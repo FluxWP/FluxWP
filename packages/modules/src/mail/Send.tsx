@@ -9,7 +9,6 @@ import {
   FlxMailCampaignPause,
   FlxMailCampaignResume,
   FlxMailCampaigns,
-  FlxMailMediaAdd,
   FlxMailPreview,
   FlxMailQueue,
   FlxMailRecipientsPreview,
@@ -19,12 +18,12 @@ import {
 import type { FlxMailCampaignCreateInput, FlxMailCampaignsQuery, FlxMailRecipientsPreviewMutation, FlxMailSendFormQuery } from '@fluxwp/graphql/types';
 import { DatePicker, Loading } from '@fluxwp/ui';
 import { Button, Card, CardTitle, Input, Label, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
-import { useHost } from '../host';
 import { ConfirmDialog, errorText, PageLink, payloadError, useMail } from './common';
 import { fmt } from './i18n';
 import { MessagePreview } from './MessagePreview';
 import { Preview, type Device } from './Preview';
 import { RichText, type RichTextHandle } from './RichText';
+import { useMediaUpload } from './upload';
 
 type Form = FlxMailSendFormQuery['flxMailSendForm'];
 export type Channel = FlxMailCampaignCreateInput['channel'];
@@ -110,12 +109,10 @@ export function SendPage({ draft, onDraft, campaign }: { draft: SendDraft; onDra
 
 function SendForm({ form, fetchedAt, draft, onDraft }: { form: Form; fetchedAt: number; draft: SendDraft; onDraft: (next: SendDraft) => void }) {
   const { t, go, toast, lang } = useMail();
-  const host = useHost();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const create = useFlxMutation(FlxMailCampaignCreate);
   const test = useFlxMutation(FlxMailTestSend);
-  const mediaAdd = useFlxMutation(FlxMailMediaAdd);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<{ field: string; text: string } | null>(null);
   const [status, setStatus] = useState<{ kind: 'busy' | 'ok' | 'err'; text: string } | null>(null);
@@ -147,20 +144,7 @@ function SendForm({ form, fetchedAt, draft, onDraft }: { form: Form; fetchedAt: 
   const connections = form.connections.filter((c) => c.channel === draft.channel);
   const connection = connections.find((c) => c.databaseId === draft.connections[draft.channel]) ?? connections.find((c) => c.isDefault) ?? connections[0];
 
-  const upload = async (file: File): Promise<string | null> => {
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const up = await host.client<{ uploadId: string }>('flx/v1/upload', { method: 'POST', query: { context: 'flx-mail/media' }, formData: fd });
-      const r = (await mediaAdd.mutateAsync({ input: { uploadId: up.uploadId } })).flxMailMediaAdd;
-      const err = payloadError(r?.errors);
-      if (!err && r?.url) return r.url;
-      toast(err ?? t('Something went wrong.'), 'error');
-    } catch (e) {
-      toast(errorText(e, t('Something went wrong.')), 'error');
-    }
-    return null;
-  };
+  const upload = useMediaUpload((text) => toast(text, 'error'), t('Something went wrong.'));
 
   const insert = (token: string) => {
     if (target.current === 'body') {

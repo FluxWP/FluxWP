@@ -1,0 +1,5 @@
+mutation FlxMailLayoutDelete($input: FlxMailLayoutDeleteInput!) {
+  flxMailLayoutDelete(input: $input) {
+    errors { field message code }
+  }
+}

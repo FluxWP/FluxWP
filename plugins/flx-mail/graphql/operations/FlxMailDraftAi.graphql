@@ -1,0 +1,7 @@
+mutation FlxMailDraftAi($input: FlxMailDraftAiInput!) {
+  flxMailDraftAi(input: $input) {
+    draft { ...FlxMailDraft }
+    status { ...FlxMailMailboxStatus }
+    errors { field message code }
+  }
+}
