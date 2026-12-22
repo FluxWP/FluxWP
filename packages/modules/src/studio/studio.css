@@ -42,6 +42,9 @@
 .flxst-menu small { margin-inline-start: 12px; font-size: 12px; }
 .flx-reui.flxst .flxst-menu { min-width: 200px; }
 
+/* At the top: the bottom belongs to the generation bar. */
+.flx-reui.flxst.flxst .cn-toasts { position: absolute; inset-block: 68px auto; }
+
 /* Side: filters, folders, people */
 .flxst-side { display: flex; flex: none; flex-direction: column; width: 248px; padding: 14px 10px 10px; overflow-y: auto; background: var(--flux-surface); border-inline-end: 1px solid var(--flux-border); }
 .flxst-brand { display: flex; align-items: center; gap: 9px; font-size: 16px; }
@@ -145,7 +148,7 @@
 .flx-reui.flxst .flxst-ref-add { width: 56px; height: 56px; border-style: dashed; border-radius: 10px; color: var(--flux-text-muted); }
 .flxst-compose-main { position: relative; }
 .flx-reui.flxst .flxst-prompt { field-sizing: fixed; min-height: 0; max-height: 64px; padding: 8px 4px; border: 0; background: none; box-shadow: none !important; font-size: max(15px, var(--flux-control-font)); line-height: 1.5; resize: none; }
-.flx-reui.flxst .flxst-undo { position: absolute; inset-inline-end: 0; top: -30px; border-radius: 20px; }
+.flx-reui.flxst .flxst-undo { display: flex; margin: 0 0 6px auto; }
 .flxst-compose-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid var(--flux-border); }
 .flxst-ctrls { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .flx-reui.flxst .flxst-model { max-width: 280px; min-width: 0; }
@@ -197,17 +200,17 @@
 .flxst-idea-h { display: flex; align-items: center; gap: 10px; }
 .flx-reui.flxst .flxst-idea-h > .cn-input { flex: 1; font-weight: 600; }
 
-/* Viewer */
-.flx-reui.flxst .flxst-full { top: 0; left: 0; display: flex; gap: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; overflow: hidden; translate: none; transform: none; border-radius: 0; font-size: 14px; }
-.flxst-stage { position: relative; display: grid; flex: 1; place-items: center; min-width: 0; padding: 24px 64px; background: var(--flxst-stage); }
-.flxst-stage > :is(img, video) { max-width: 100%; max-height: calc(100vh - 48px); object-fit: contain; border-radius: 6px; }
+/* Viewer: over the screen's own area on wide screens, over everything on the phone. */
+.flx-reui.flxst .flxst-full { position: absolute; inset: 0; display: flex; gap: 0; width: auto; max-width: none; max-height: none; padding: 0; overflow: hidden; translate: none; border-radius: 0; font-size: 14px; }
+.flxst-stage { position: relative; display: grid; flex: 1; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; padding: 24px 64px; background: var(--flxst-stage); }
+.flxst-stage > :is(img, video) { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
 .flx-reui.flxst .flxst-stage > .cn-button { position: absolute; border-radius: 50%; background: var(--flxst-glass); color: var(--flxst-on-photo); }
 .flx-reui.flxst .flxst-stage > .cn-button:hover { background: var(--flxst-glass-hover); }
 .flxst-stage > .is-prev { left: 12px; }
 .flxst-stage > .is-next, .flxst-stage > .is-close { right: 12px; }
 .flxst-stage > .is-close { top: 12px; }
 .flxst-info { display: flex; flex: none; flex-direction: column; gap: 14px; width: 340px; padding: 20px; overflow-y: auto; overflow-wrap: anywhere; border-inline-start: 1px solid var(--flux-border); }
-.flx-reui.flxst .flxst-info-title { flex: none; margin-inline: -8px; width: calc(100% + 16px); padding-inline: 8px; border-color: transparent; background: none; font-size: 17px; font-weight: 600; }
+.flx-reui.flxst .flxst-info-title { flex: none; font-size: 16px; font-weight: 600; }
 .flxst-info-prompt { position: relative; flex: none; max-height: 260px; padding: 12px; padding-inline-end: 40px; overflow-y: auto; border-radius: 10px; background: var(--flux-surface2); font-size: 13.5px; white-space: pre-wrap; }
 .flx-reui.flxst .flxst-info-prompt > .cn-button { position: absolute; top: 6px; inset-inline-end: 6px; }
 .flxst-draft { color: var(--flux-text-muted); font-size: 13.5px; }
@@ -218,7 +221,7 @@
 .flx-reui.flxst .flxst-info-acts > .cn-button { justify-content: flex-start; gap: 10px; font-weight: 500; }
 
 /* Before / after */
-.flxst-cmp { position: relative; max-width: 100%; height: calc(100vh - 48px); max-height: calc(100vh - 48px); user-select: none; touch-action: none; cursor: ew-resize; }
+.flxst-cmp { position: relative; max-width: 100%; height: 100%; user-select: none; touch-action: none; cursor: ew-resize; }
 .flxst-cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .flxst-cmp-clip { position: absolute; inset: 0; }
 .flxst-cmp-bar { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--flxst-on-photo); }
@@ -248,6 +251,8 @@
 .flxst-box .flxst-budget + .flxst-budget { margin-top: 8px; }
 .flxst-none { padding: 18px 0; color: var(--flux-text-muted); text-align: center; }
 .flx-reui.flxst .flxst-box .is-num { text-align: end; white-space: nowrap; }
+/* Three narrow tables stand next to each other. */
+.flx-reui.flxst .flxst-box :is(.cn-table-head, .cn-table-cell) { padding-inline: 6px; }
 .flxst-rank { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .flxst-rank > img { flex: none; width: 20px; height: 20px; border-radius: 50%; }
 .flxst-rank > svg { flex: none; }
@@ -266,16 +271,17 @@
   .flx-reui.flxst .flxst-banner { margin: 10px 10px 0; }
   .flxst-gallery, .flxst-dash { padding: 10px; }
   .flxst-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .flxst-card:is([data-state="failed"], [data-state="cancelled"]) { min-height: 190px; }
   .flxst-composer { margin: 0 8px calc(8px + env(safe-area-inset-bottom)); padding: 8px; }
   .flxst-compose-top { flex-wrap: wrap; }
   .flxst-opts { justify-content: flex-start; }
   .flxst-acts { width: 100%; }
-  .flx-reui.flxst :is(.flxst-act, .flxst-kinds .cn-segmented-item, .flxst-selbar .cn-button) > span:not(:has(svg)) { display: none; }
-  .flxst-kinds .cn-segmented-item > span > span { display: none; }
+  .flx-reui.flxst :is(.flxst-act, .flxst-selbar .cn-button) > span { display: none; }
+  .flxst-kinds .cn-segmented-item > span > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .flx-reui.flxst .flxst-gen { max-width: 100%; margin-inline-start: auto; }
   .flxst-selbar { min-width: calc(100% - 16px); }
-  .flx-reui.flxst .flxst-full { flex-direction: column; overflow-y: auto; }
-  .flxst-stage { flex: none; min-height: 55vh; padding: 12px; }
+  .flx-reui.flxst .flxst-full { position: fixed; flex-direction: column; overflow-y: auto; }
+  .flxst-stage { flex: none; grid-template-rows: auto; min-height: 55vh; padding: 12px; }
   .flxst-stage > :is(img, video) { max-height: 60vh; }
   .flxst-info { width: auto; overflow: visible; border: 0; }
   .flxst-cmp { height: 60vh; }

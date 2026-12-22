@@ -70,11 +70,10 @@ function MenuItems({ items }: { items: () => MenuItem[] }) {
         key={i}
         disabled={it.disabled}
         variant={it.danger ? 'destructive' : 'default'}
-        style={it.depth ? { paddingInlineStart: 8 + it.depth * 16 } : undefined}
         onSelect={() => it.onClick?.()}
         {...(it.checked === undefined ? {} : { role: 'menuitemradio', 'aria-checked': it.checked })}
       >
-        {it.icon && <it.icon />}
+        {it.icon && <it.icon style={it.depth ? { marginInlineStart: it.depth * 16 } : undefined} />}
         <span className="flxst-grow">{it.label}</span>
         {it.hint && <small className="flxst-muted">{it.hint}</small>}
         {it.checked && <Check />}
@@ -314,29 +313,31 @@ const systemMode = (): Mode => (window.matchMedia?.('(prefers-color-scheme: dark
 export function useStudioTheme(root: RefObject<HTMLElement | null>) {
   const [pref, setPref] = useState<ThemePref>(() => loadPref<ThemePref>('theme') ?? 'auto');
   const [hostMode, setHostMode] = useState<Mode>('light');
-  useEffect(() => {
-    const el = root.current?.parentElement?.closest<HTMLElement>('[data-theme]');
-    if (!el) return;
-    const read = () => setHostMode(el.dataset.theme === 'dark' ? 'dark' : 'light');
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(el, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => mo.disconnect();
-  }, [root]);
   const chosen = useRef(false);
   useLayoutEffect(() => {
-    const host = root.current?.parentElement?.closest<HTMLElement>('.flux-root');
-    if (!host) return;
-    if (pref !== 'auto') {
-      chosen.current = true;
-      host.dataset.theme = pref;
-    } else if (chosen.current) {
+    const above = root.current?.parentElement;
+    const el = above?.closest<HTMLElement>('[data-theme]');
+    const host = above?.closest<HTMLElement>('.flux-root');
+    const sync = () => {
+      // The embed puts the panel's mode here when it starts and when the panel changes: the own choice wins again.
+      if (host && pref !== 'auto' && host.dataset.theme !== pref) host.dataset.theme = pref;
+      const mode = (host ?? el)?.dataset.theme;
+      if (mode) setHostMode(mode === 'dark' ? 'dark' : 'light');
+    };
+    if (pref !== 'auto') chosen.current = true;
+    else if (host && chosen.current) {
       // Back to "System": the panel's mode, without the panel theme the device's.
       chosen.current = false;
       const page = document.documentElement.classList;
       host.dataset.theme = page.contains('flxa-html') ? (page.contains('flxa-dark') ? 'dark' : 'light') : systemMode();
     }
-  }, [pref, hostMode, root]);
+    sync();
+    const from = host ?? el;
+    if (!from) return;
+    const mo = new MutationObserver(sync);
+    mo.observe(from, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, [pref, root]);
   const cycle = useCallback(() => {
     setPref((p) => {
       const next: ThemePref = p === 'auto' ? 'light' : p === 'light' ? 'dark' : 'auto';
