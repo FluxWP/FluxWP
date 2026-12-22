@@ -2760,6 +2760,10 @@
   opacity: .5;
 }
 
+.flx-reui .disabled\:opacity-60:disabled {
+  opacity: .6;
+}
+
 .flx-reui .has-aria-expanded\:bg-muted\/50:has([aria-expanded="true"]) {
   background-color: var(--flux-surface2, #f4f4f5);
 }

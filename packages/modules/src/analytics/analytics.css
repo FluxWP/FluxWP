@@ -14,8 +14,8 @@
 	--flxan-shadow: 0 1px 2px rgba(0, 0, 0, .04);
 	color: var(--flxan-text);
 }
-html.flxa-dark .flxan,
-body.flx-dark .flxan {
+html.flxa-dark .flxan:not(.flxan-react),
+body.flx-dark .flxan:not(.flxan-react) {
 	--flxan-bg: var(--flxa-bg, #161a18);
 	--flxan-card: var(--flxa-surface, #1f2421);
 	--flxan-line: var(--flxa-border, #323935);

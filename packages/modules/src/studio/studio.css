@@ -50,7 +50,7 @@
 .flxst-btn:disabled { opacity: .6; cursor: not-allowed; }
 .flxst-btn.is-primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 600; }
 .flxst-btn.is-primary:hover { background: var(--acc-hov); border-color: var(--acc-hov); }
-.flxst-btn.is-primary small { opacity: .75; font-weight: 500; }
+.flxst-btn.is-primary small { opacity: 1; font-weight: 500; }
 .flxst-btn.is-ghost { background: transparent; }
 .flxst-btn.is-ghost:hover { background: var(--hov); }
 .flxst-btn.is-danger { color: var(--err); }

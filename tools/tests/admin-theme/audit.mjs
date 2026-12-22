@@ -114,7 +114,7 @@ function merge(r, where, accent) {
   elements += r.elements;
   for (const f of r.found) {
     const k = [f.kind, f.name, f.state, f.part].join(' | ');
-    const e = all.get(k) || all.set(k, { ...f, combos: [], where: [] }).get(k);
+    const e = all.get(k) || all.set(k, { ...f, combos: [], where: [], worst: null }).get(k);
     for (const c of f.combos) e.combos.push(`${accent}/${c}`);
     if (!e.where.includes(where)) e.where.push(where);
     if (!e.worst || f.worst.value < e.worst.value) e.worst = { ...f.worst, combo: `${accent}/${f.worst.combo}` };
@@ -226,9 +226,14 @@ async function mouse(accent) {
 }
 
 await browser.close();
+// White text straight on the accent the site owner picked: Flux Admin accepts it from 3:1 (flxa_on_color), large or not.
+const whiteOnAccent = (r) => r.kind === 'contrast' && r.worst.fg === '#ffffff' && r.worst.bg === r.worst.combo.split('/')[0].toLowerCase();
+const accentText = new Map([...all.values()].filter(whiteOnAccent).map((r) => [r.name + r.part, r.worst.value]));
+// (its hover and pressed tones are darker, so they only get closer to 4.5:1)
+const onAccent = (r, min) => r.kind === 'contrast' && r.worst.fg === '#ffffff' && r.worst.value >= Math.max(min, accentText.get(r.name + r.part) ?? 99);
 const owned = [];
 for (const [k, r] of all) {
-  const hit = o.strict ? null : known.find((x) => r.where.every((w) => x.re.test(w)) && (!x.sel || x.sel.test(r.name)));
+  const hit = o.strict ? null : known.find((x) => (x.onAccent ? onAccent(r, x.onAccent) : r.where.every((w) => x.re.test(w)) && (!x.sel || x.sel.test(r.name))));
   if (hit) { hit.hits++; owned.push({ ...r, owner: hit.owner }); all.delete(k); }
 }
 const rows = [...all.values()].sort((a, b) => b.where.length * b.combos.length - a.where.length * a.combos.length);

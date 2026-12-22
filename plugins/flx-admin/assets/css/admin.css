@@ -762,7 +762,8 @@ body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=r
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):checked::before { transform: scale(1); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox]:indeterminate::before { transform: scale(1); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--flxa-surface), 0 0 0 4px var(--flxa-focus); }
-body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):where(:disabled) { opacity: .5; cursor: default; }
+body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):where(:disabled) { opacity: .6; cursor: default; }
+body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):disabled:checked::before { opacity: 1; }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][aria-invalid=true], body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=radio][aria-invalid=true] { border-color: var(--flxa-danger, #B42318); background: color-mix(in srgb, var(--flxa-danger, #B42318) 10%, var(--flxa-surface)); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][role=switch] { width: 40px; height: 24px; min-width: 40px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--flxa-muted) 35%, var(--flxa-surface)); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][role=switch]::before { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); -webkit-mask: none; mask: none; transform: none; transition: transform .18s; }
@@ -1998,7 +1999,7 @@ html.flxa-dark body.flx-blocks-style-library-page .flx-blocks-style-library__swa
 /* The dark guard (admin.js, dgScan) repaints every light box and would also take a button filled with a light accent (yellow,
    lime) for one. It leaves boxes with a background image alone, so accent fills carry an empty one: it paints nothing. */
 html.flxa-dark body.flxa #wpbody :is(.button-primary, .btn-primary, .is-primary, .cn-button-variant-default, .cn-button:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"]),
-	.page-numbers.current, .efb-dw-tab.active, .flxa-bar, .flxai-send, .flxai-chip.is-on, .flxdn-bars__track > span, .flxan-dw__split > span, .flxfa-starter__icon, .cn-switch, input[type="range"]) { background-image: linear-gradient(transparent, transparent); }
+	.page-numbers.current, .efb-dw-tab.active, .flxa-bar, .flxai-send, .flxai-chip.is-on, [class*="__track"] span, .flxan-dw__split > span, .flxfa-starter__icon, .cn-switch, input[type="range"]) { background-image: linear-gradient(transparent, transparent); }
 html.flxa-dark body.flxa #wpbody input:is([type="checkbox"], [type="radio"]):checked { background-image: linear-gradient(transparent, transparent); }
 
 /* 9. Windows high contrast: colours are the system's, so a state needs a line */

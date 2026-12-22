@@ -180,7 +180,7 @@ html.flxa-dark .flxai-ws-tabs b,body.flx-dark .flxai-ws-tabs b{background:color-
 .flxai-seg button{border:0;background:none;color:inherit;font:inherit;font-size:12.5px;padding:3px 10px;cursor:pointer}
 .flxai-seg button.is-on{background:var(--ac);color:var(--flux-primary-contrast,#fff)}
 .flxai-btn.is-primary{background:var(--ac);border-color:var(--ac);color:var(--flux-primary-contrast,#fff)!important}
-.flxai-btn.is-primary:disabled{opacity:.5;cursor:default}
+.flxai-btn.is-primary:disabled{opacity:.6;cursor:default}
 .flxai-ws-md{font-size:13.5px}
 .flxai-ws-html{display:flex;flex-direction:column;gap:6px;height:calc(100% - 70px);min-height:320px}
 .flxai-ws-html iframe{flex:1;border:1px solid var(--bd);border-radius:8px;background:#fff;min-height:300px}
