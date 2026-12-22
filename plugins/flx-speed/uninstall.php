@@ -20,6 +20,7 @@ delete_option( 'flxp_cache_test' );
 delete_option( 'flxp_cache_pending' );
 delete_option( 'flxp_log_gen' );
 delete_transient( 'flxp_ps_anim' );
+delete_transient( 'flxp_dash' );
 // PageSpeed önbelleği (uploads/flx-speed).
 $flxp_up = wp_upload_dir( null, false );
 $flxp_dir = trailingslashit( $flxp_up['basedir'] ) . 'flx-speed';

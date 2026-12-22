@@ -179,7 +179,12 @@ function flxp_dashboard_widget() {
 	$page = admin_url( 'admin.php?page=flx-speed' );
 	echo '<div class="flxp-wrap flxp-dash">';
 	flxp_render_live( false );
-	$s     = FLXP_Store::summary( 24 );
+	$s = get_transient( 'flxp_dash' );
+	if ( ! is_array( $s ) ) {
+		// The summary reads thousands of request records; three of its numbers are shown here.
+		$s = array_intersect_key( FLXP_Store::summary( 24 ), array_flip( array( 'recorded', 'ms_p95', 'flags' ) ) );
+		set_transient( 'flxp_dash', $s, 5 * MINUTE_IN_SECONDS );
+	}
 	$fatal = (int) ( $s['flags']['fatal'] ?? 0 );
 	$err   = (int) ( $s['flags']['error'] ?? 0 ) + (int) ( $s['flags']['5xx'] ?? 0 ) + $fatal;
 	$slow  = (int) ( $s['flags']['slow'] ?? 0 );

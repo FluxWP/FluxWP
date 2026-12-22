@@ -29,6 +29,7 @@
  *   flx_system_checks_summary( $list ) array( ok, warning, error, info )
  *   flx_system_checks_render( $args )  prints the screen (summary, grouped table, re-check link)
  *   flx_system_checks_boot()           dashboard notice + admin bar item when an error exists
+ *                                      (the notice checks again after five minutes)
  * Filters: flx_system_checks, flx_system_checks_labels (screen texts), flx_system_checks_page_url
  * (where the notice links), flx_system_checks_versions (notice dismissals reset on new versions).
  *
@@ -156,7 +157,7 @@ if ( ! function_exists( 'flx_system_checks_sorted' ) ) {
 			}
 		}
 		$prev = get_option( 'flx_system_checks_last' );
-		if ( ! is_array( $prev ) || ( $prev['errors'] ?? null ) !== $errors || time() - (int) ( $prev['at'] ?? 0 ) > 600 ) {
+		if ( ! is_array( $prev ) || ( $prev['errors'] ?? null ) !== $errors || time() - (int) ( $prev['at'] ?? 0 ) > 2 * MINUTE_IN_SECONDS ) {
 			update_option( 'flx_system_checks_last', array( 'errors' => $errors, 'at' => time() ), false );
 		}
 		return $out;
@@ -337,8 +338,11 @@ if ( ! function_exists( 'flx_system_checks_boot' ) ) {
 				if ( ! $screen || 'dashboard' !== $screen->id || '' === $url || ! current_user_can( 'manage_options' ) ) {
 					return;
 				}
-				flx_system_checks_sorted();
-				$last   = get_option( 'flx_system_checks_last' );
+				$last = get_option( 'flx_system_checks_last' );
+				if ( ! is_array( $last ) || time() - (int) ( $last['at'] ?? 0 ) > 5 * MINUTE_IN_SECONDS ) {
+					flx_system_checks_sorted(); // A hundred queries: the result of the last minutes will do for a notice.
+					$last = get_option( 'flx_system_checks_last' );
+				}
 				$errors = is_array( $last ) && ! empty( $last['errors'] ) ? array_values( (array) $last['errors'] ) : array();
 				if ( ! $errors || $dismissed( $errors ) ) {
 					return;

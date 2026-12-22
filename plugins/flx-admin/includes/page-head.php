@@ -90,13 +90,19 @@ function flxa_page_head_info( $page = null ) {
 	if ( in_array( $page, $skip, true ) ) {
 		return array();
 	}
-	$map = flxa_page_head_map();
-	uksort(
-		$map,
-		static function ( $a, $b ) {
-			return strlen( $b ) - strlen( $a );
-		}
-	);
+	// Asked for every screen of the menu in one request: the names are translated and sorted once.
+	static $known = null;
+	if ( null === $known || ! did_action( 'admin_menu' ) ) {
+		$map = flxa_page_head_map();
+		uksort(
+			$map,
+			static function ( $a, $b ) {
+				return strlen( $b ) - strlen( $a );
+			}
+		);
+		$known = array( $map, flxa_package_heads() );
+	}
+	list( $map, $heads ) = $known;
 	$pkg = '';
 	foreach ( $map as $prefix => $slug ) {
 		if ( 0 === strpos( $page, (string) $prefix ) ) {
@@ -104,7 +110,6 @@ function flxa_page_head_info( $page = null ) {
 			break;
 		}
 	}
-	$heads = flxa_package_heads();
 	if ( '' === $pkg || empty( $heads[ $pkg ] ) ) {
 		return array();
 	}
