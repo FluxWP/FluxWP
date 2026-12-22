@@ -223,22 +223,22 @@
   }
 }
 
-.flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   border-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     border-color: color-mix(in oklab, var(--flux-danger, #b42318) 50%, transparent);
   }
 }
 
-.flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   --flxru-ring-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-button:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     --flxru-ring-color: color-mix(in oklab, var(--flux-danger, #b42318) 40%, transparent);
   }
 }
@@ -289,22 +289,22 @@
   color: var(--flux-text, #18181b);
 }
 
-.flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-border, #d4d4d8);
 }
 
-.flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 30%, transparent);
   }
 }
 
 @media (hover: hover) {
-  .flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *):hover {
+  .flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
     background-color: var(--flux-hover, #f3f3f6);
   }
 }
@@ -403,23 +403,23 @@
   }
 }
 
-.flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-danger, #b42318) 20%, transparent);
   }
 }
 
 @media (hover: hover) {
-  .flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):hover {
+  .flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
     background-color: var(--flux-danger, #b42318);
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):hover {
+    .flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
       background-color: color-mix(in oklab, var(--flux-danger, #b42318) 30%, transparent);
     }
   }
@@ -864,42 +864,42 @@
   }
 }
 
-.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 30%, transparent);
   }
 }
 
-.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):disabled {
+.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):disabled {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):disabled {
+  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):disabled {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 80%, transparent);
   }
 }
 
-.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   border-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     border-color: color-mix(in oklab, var(--flux-danger, #b42318) 50%, transparent);
   }
 }
 
-.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   --flxru-ring-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     --flxru-ring-color: color-mix(in oklab, var(--flux-danger, #b42318) 40%, transparent);
   }
 }
@@ -982,44 +982,44 @@
   padding-block: calc(var(--spacing) * .5);
 }
 
-.flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 30%, transparent);
   }
 }
 
 @media (hover: hover) {
-  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):hover {
+  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
     background-color: var(--flux-border, #d4d4d8);
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):hover {
+    .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
       background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 50%, transparent);
     }
   }
 }
 
-.flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   border-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     border-color: color-mix(in oklab, var(--flux-danger, #b42318) 50%, transparent);
   }
 }
 
-.flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   --flxru-ring-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-native-select:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     --flxru-ring-color: color-mix(in oklab, var(--flux-danger, #b42318) 40%, transparent);
   }
 }
@@ -1386,42 +1386,42 @@
   }
 }
 
-.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 30%, transparent);
   }
 }
 
-.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):disabled {
+.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):disabled {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):disabled {
+  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):disabled {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 80%, transparent);
   }
 }
 
-.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   border-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     border-color: color-mix(in oklab, var(--flux-danger, #b42318) 50%, transparent);
   }
 }
 
-.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   --flxru-ring-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-textarea:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     --flxru-ring-color: color-mix(in oklab, var(--flux-danger, #b42318) 40%, transparent);
   }
 }
@@ -1489,44 +1489,44 @@
   gap: calc(var(--spacing) * 1.5);
 }
 
-.flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 30%, transparent);
   }
 }
 
 @media (hover: hover) {
-  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):hover {
+  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
     background-color: var(--flux-border, #d4d4d8);
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):hover {
+    .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
       background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 50%, transparent);
     }
   }
 }
 
-.flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   border-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     border-color: color-mix(in oklab, var(--flux-danger, #b42318) 50%, transparent);
   }
 }
 
-.flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+.flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
   --flxru-ring-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *)[aria-invalid="true"] {
+  .flx-reui .cn-select-trigger:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[aria-invalid="true"] {
     --flxru-ring-color: color-mix(in oklab, var(--flux-danger, #b42318) 40%, transparent);
   }
 }
@@ -1762,12 +1762,12 @@
   color: var(--flux-danger, #b42318);
 }
 
-.flx-reui .cn-dropdown-menu-item:where([data-theme="dark"] *, .flxa-dark *)[data-variant="destructive"]:focus {
+.flx-reui .cn-dropdown-menu-item:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[data-variant="destructive"]:focus {
   background-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-dropdown-menu-item:where([data-theme="dark"] *, .flxa-dark *)[data-variant="destructive"]:focus {
+  .flx-reui .cn-dropdown-menu-item:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *)))[data-variant="destructive"]:focus {
     background-color: color-mix(in oklab, var(--flux-danger, #b42318) 20%, transparent);
   }
 }
@@ -2909,180 +2909,180 @@
   }
 }
 
-.flx-reui .dark\:border-destructive\/25:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:border-destructive\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:border-destructive\/25:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:border-destructive\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     border-color: color-mix(in oklab, var(--flux-danger, #b42318) 25%, transparent);
   }
 }
 
-.flx-reui .dark\:border-focus\/25:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:border-focus\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-primary, #4338ca);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:border-focus\/25:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:border-focus\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     border-color: color-mix(in oklab, var(--flux-primary, #4338ca) 25%, transparent);
   }
 }
 
-.flx-reui .dark\:border-info\/25:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:border-info\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-info, #1d5fa8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:border-info\/25:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:border-info\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     border-color: color-mix(in oklab, var(--flux-info, #1d5fa8) 25%, transparent);
   }
 }
 
-.flx-reui .dark\:border-invert\/45:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:border-invert\/45:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-text, #18181b);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:border-invert\/45:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:border-invert\/45:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     border-color: color-mix(in oklab, var(--flux-text, #18181b) 45%, transparent);
   }
 }
 
-.flx-reui .dark\:border-primary\/25:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:border-primary\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-primary, #4338ca);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:border-primary\/25:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:border-primary\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     border-color: color-mix(in oklab, var(--flux-primary, #4338ca) 25%, transparent);
   }
 }
 
-.flx-reui .dark\:border-success\/25:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:border-success\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-success, #1f7a4d);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:border-success\/25:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:border-success\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     border-color: color-mix(in oklab, var(--flux-success, #1f7a4d) 25%, transparent);
   }
 }
 
-.flx-reui .dark\:border-warning\/25:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:border-warning\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   border-color: var(--flux-warning, #a04a06);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:border-warning\/25:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:border-warning\/25:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     border-color: color-mix(in oklab, var(--flux-warning, #a04a06) 25%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-destructive\/15:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-destructive\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-danger, #b42318);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-destructive\/15:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-destructive\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-danger, #b42318) 15%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-focus\/15:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-focus\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-primary, #4338ca);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-focus\/15:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-focus\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-primary, #4338ca) 15%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-info\/15:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-info\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-info, #1d5fa8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-info\/15:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-info\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-info, #1d5fa8) 15%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 30%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-input\/32:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-input\/32:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-input\/32:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-input\/32:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 32%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-invert\/35:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-invert\/35:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-text, #18181b);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-invert\/35:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-invert\/35:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-text, #18181b) 35%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-primary\/15:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-primary\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-primary, #4338ca);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-primary\/15:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-primary\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-primary, #4338ca) 15%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-success\/15:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-success\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-success, #1f7a4d);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-success\/15:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-success\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-success, #1f7a4d) 15%, transparent);
   }
 }
 
-.flx-reui .dark\:bg-warning\/15:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:bg-warning\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   background-color: var(--flux-warning, #a04a06);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:bg-warning\/15:where([data-theme="dark"] *, .flxa-dark *) {
+  .flx-reui .dark\:bg-warning\/15:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
     background-color: color-mix(in oklab, var(--flux-warning, #a04a06) 15%, transparent);
   }
 }
 
-.flx-reui .dark\:text-focus:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:text-focus:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   color: var(--flux-primary, #4338ca);
 }
 
-.flx-reui .dark\:text-invert-foreground:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:text-invert-foreground:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   color: var(--flux-surface, white);
 }
 
-.flx-reui .dark\:text-muted-foreground:where([data-theme="dark"] *, .flxa-dark *) {
+.flx-reui .dark\:text-muted-foreground:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))) {
   color: var(--flux-text-muted, #52525b);
 }
 
 @media (hover: hover) {
-  .flx-reui .dark\:hover\:text-foreground:where([data-theme="dark"] *, .flxa-dark *):hover {
+  .flx-reui .dark\:hover\:text-foreground:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):hover {
     color: var(--flux-text, #18181b);
   }
 }
@@ -3152,29 +3152,29 @@
   opacity: 1;
 }
 
-.flx-reui .dark\:data-active\:border-input:where([data-theme="dark"] *, .flxa-dark *):is([data-state="active"], [data-active]) {
+.flx-reui .dark\:data-active\:border-input:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):is([data-state="active"], [data-active]) {
   border-color: var(--flux-border, #d4d4d8);
 }
 
-.flx-reui .dark\:data-active\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *):is([data-state="active"], [data-active]) {
+.flx-reui .dark\:data-active\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):is([data-state="active"], [data-active]) {
   background-color: var(--flux-border, #d4d4d8);
 }
 
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .dark\:data-active\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *):is([data-state="active"], [data-active]) {
+  .flx-reui .dark\:data-active\:bg-input\/30:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):is([data-state="active"], [data-active]) {
     background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 30%, transparent);
   }
 }
 
-.flx-reui .dark\:data-active\:text-foreground:where([data-theme="dark"] *, .flxa-dark *):is([data-state="active"], [data-active]) {
+.flx-reui .dark\:data-active\:text-foreground:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):is([data-state="active"], [data-active]) {
   color: var(--flux-text, #18181b);
 }
 
-.flx-reui .dark\:group-data-\[variant\=line\]\/tabs-list\:data-active\:border-transparent:where([data-theme="dark"] *, .flxa-dark *):is(:where(.group\/tabs-list)[data-variant="line"] *):is([data-state="active"], [data-active]) {
+.flx-reui .dark\:group-data-\[variant\=line\]\/tabs-list\:data-active\:border-transparent:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):is(:where(.group\/tabs-list)[data-variant="line"] *):is([data-state="active"], [data-active]) {
   border-color: #0000;
 }
 
-.flx-reui .dark\:group-data-\[variant\=line\]\/tabs-list\:data-active\:bg-transparent:where([data-theme="dark"] *, .flxa-dark *):is(:where(.group\/tabs-list)[data-variant="line"] *):is([data-state="active"], [data-active]) {
+.flx-reui .dark\:group-data-\[variant\=line\]\/tabs-list\:data-active\:bg-transparent:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] :not([data-theme="light"] [data-theme="dark"] *))):is(:where(.group\/tabs-list)[data-variant="line"] *):is([data-state="active"], [data-active]) {
   background-color: #0000;
 }
 

@@ -13,7 +13,8 @@ const theme = read(require.resolve('tailwindcss/theme.css'));
 const effects = read(require.resolve.paths('tw-animate-css').map((dir) => dir + '/tw-animate-css/dist/tw-animate.css').find(existsSync));
 const compiler = await compile([
   theme, effects,
-  '@custom-variant dark (&:where([data-theme="dark"] *, .flxa-dark *));',
+  // A screen with its own light mode (Tasks, Studio) stays light inside a dark panel.
+  '@custom-variant dark (&:where([data-theme="dark"] *, .flxa-dark *):not(:where([data-theme="light"] *:not([data-theme="light"] [data-theme="dark"] *))));',
   '@custom-variant data-open (&:is([data-state="open"], [data-open]));',
   '@custom-variant data-closed (&:is([data-state="closed"], [data-closed]));',
   '@custom-variant data-active (&:is([data-state="active"], [data-active]));',
