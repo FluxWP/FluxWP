@@ -56,6 +56,7 @@
     "Record not found.": "未找到记录。",
     "Preset not found.": "未找到预设。",
     "Migration not found.": "未找到迁移。",
+    "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.": "此更新需要以下组件已启用并为最新版本：%s。请在 FluxWP 面板 › 软件包 中更新后重试。",
     "%s activated.": "%s已激活。",
     "Settings synced (%s)": "设置已同步 (%s)",
     "Exported from %1$s on %2$s.": "从%2$s上的%1$s导出。",

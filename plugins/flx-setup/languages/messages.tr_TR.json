@@ -56,6 +56,7 @@
     "Record not found.": "Kayıt bulunamadı.",
     "Preset not found.": "Ön ayar bulunamadı.",
     "Migration not found.": "Migration bulunamadı.",
+    "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.": "Bu güncelleme için şunlar etkin ve güncel olmalı: %s. FluxWP Panel › Paketler ekranından güncelleyip yeniden deneyin.",
     "%s activated.": "%s etkinleştirildi.",
     "Settings synced (%s)": "Ayarlar eşitlendi (%s)",
     "Exported from %1$s on %2$s.": "%1$s sitesinden %2$s tarihinde çıkarıldı.",

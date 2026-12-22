@@ -56,6 +56,7 @@
     "Record not found.": "レコードが見つかりません。",
     "Preset not found.": "プリセットが見つかりません。",
     "Migration not found.": "移行が見つかりません。",
+    "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.": "この更新には、次のものが有効かつ最新である必要があります: %s。FluxWP パネル › パッケージで更新してから、もう一度お試しください。",
     "%s activated.": "%sが有効になりました。",
     "Settings synced (%s)": "設定が同期されました (%s)",
     "Exported from %1$s on %2$s.": "%1$sから%2$sにエクスポートされました。",

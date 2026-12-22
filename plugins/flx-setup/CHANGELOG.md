@@ -13,6 +13,7 @@
 - Ön ayarın sürümü değişince, sitede olmayan bir sayfayı gösteren ayar artık var olan seçimi (ör. yazılar sayfası) boşaltmaz.
 - Geçmiş yapılanı anlatır ("Eklendi", "Değişti").
 - Bir güncelleme (migration) eski sayfaları bölümlere çevirebilir: yalnız ön ayarın yazdığı ve sizin dokunmadığınız sayfalar çevrilir, elle düzenlenmiş ya da sitenin kendi sayfası listede "elle değiştirilmiş" diye durur ve olduğu gibi kalır.
+- Bir güncellemenin gerek duyduğu eklenti ya da tema eskiyse güncelleme uygulanmaz; hangisini güncelleyeceğiniz yazar.
 - Eski ön ayarlar değişmeden çalışır. Bölümlü sayfalar için Flux Blocks 0.6.0 gerekir.
 
 ## 1.10.0

@@ -2737,5 +2737,16 @@
   "zh": "您选择的页面已不在网站上。请选择其他页面。",
   "ar": "إحدى الصفحات التي اخترتها لم تعد موجودة في الموقع. اختر صفحة أخرى.",
   "ru": "Выбранной страницы больше нет на сайте. Выберите другую."
+ },
+ "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.": {
+  "tr": "Bu güncelleme için şunlar etkin ve güncel olmalı: %s. FluxWP Panel › Paketler ekranından güncelleyip yeniden deneyin.",
+  "de": "Für dieses Update müssen folgende Komponenten aktiv und aktuell sein: %s. Aktualisieren Sie sie im FluxWP-Panel › Pakete und versuchen Sie es erneut.",
+  "es": "Esta actualización necesita lo siguiente, activo y al día: %s. Actualícelo en FluxWP Panel › Paquetes e inténtelo de nuevo.",
+  "fr": "Cette mise à jour nécessite les éléments suivants, actifs et à jour : %s. Mettez-les à jour dans le panneau FluxWP › Packages, puis réessayez.",
+  "pt-br": "Esta atualização precisa do seguinte, ativo e atualizado: %s. Atualize no Painel FluxWP › Pacotes e tente novamente.",
+  "ja": "この更新には、次のものが有効かつ最新である必要があります: %s。FluxWP パネル › パッケージで更新してから、もう一度お試しください。",
+  "zh": "此更新需要以下组件已启用并为最新版本：%s。请在 FluxWP 面板 › 软件包 中更新后重试。",
+  "ar": "يتطلب هذا التحديث أن يكون ما يلي مفعّلًا ومحدّثًا: %s. حدّثه من FluxWP Panel › الحزم ثم أعد المحاولة.",
+  "ru": "Для этого обновления должны быть включены и обновлены: %s. Обновите их в FluxWP Panel › Пакеты и повторите попытку."
  }
 }

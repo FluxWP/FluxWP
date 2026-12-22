@@ -35,7 +35,7 @@ function flxk_base_of( array $p ) {
 function flxk_theme_items( array $p ) {
 	$items = array();
 	$th    = isset( $p['theme'] ) && is_array( $p['theme'] ) ? $p['theme'] : array();
-	$need  = (string) ( $p['requires']['theme'] ?? '' );
+	$need  = trim( explode( '>=', (string) ( $p['requires']['theme'] ?? '' ) )[0] );
 	if ( '' !== $need && get_stylesheet() !== $need && get_template() !== $need ) {
 		return $items; // Şablonlar başka tema için: bu temada yazılmaz (panelde "eksik: tema" uyarısı).
 	}
@@ -1440,6 +1440,11 @@ function flxk_apply_migration( $id, $mig_id, array $opts = array() ) {
 	if ( ! $m ) {
 		return new WP_Error( 'migration', __( 'Migration not found.', 'flx-setup' ) );
 	}
+	$need = flxk_unmet( (array) ( $m['requires'] ?? array() ) );
+	if ( $need ) {
+		/* translators: %s: plugin and theme names with the version needed, separated by commas */
+		return new WP_Error( 'requirements', sprintf( __( 'This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.', 'flx-setup' ), implode( ', ', $need ) ) );
+	}
 	return flxk_execute(
 		$id,
 		$m,
@@ -1480,6 +1485,39 @@ function flxk_inactive_plugins( array $req ) {
 		$slug = preg_replace( '/[<>=].*$/', '', (string) $r );
 		if ( '' !== $slug && empty( $active[ $slug ] ) ) {
 			$out[] = $slug;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Bir migration'ın "requires" listesinden karşılanmayanlar, okunur adla: etkin olmayan ya da istenen sürümden eski
+ * eklentiler ("plugins": ["flx-blocks>=0.6.0"]) ve tema ("theme": "fluxwp>=0.11.0"). Yalnız ">=" sürüm eki bilinir.
+ *
+ * @return string[] ör. array( 'Flux Blocks 0.6.0' )
+ */
+function flxk_unmet( array $req ) {
+	$active = array();
+	foreach ( (array) get_option( 'active_plugins', array() ) as $file ) {
+		$active[ dirname( $file ) ] = WP_PLUGIN_DIR . '/' . $file;
+	}
+	$out = array();
+	foreach ( (array) ( $req['plugins'] ?? array() ) as $need ) {
+		list( $slug, $min ) = array_map( 'trim', explode( '>=', (string) $need, 2 ) ) + array( 1 => '' );
+		if ( '' === $slug ) {
+			continue;
+		}
+		$path = $active[ $slug ] ?? '';
+		$data = '' !== $path && is_readable( $path ) ? get_file_data( $path, array( 'name' => 'Plugin Name', 'version' => 'Version' ) ) : array();
+		if ( ! $data || ( '' !== $min && version_compare( $data['version'], $min, '<' ) ) ) {
+			$out[] = trim( ( ! empty( $data['name'] ) ? $data['name'] : $slug ) . ' ' . $min );
+		}
+	}
+	list( $slug, $min ) = array_map( 'trim', explode( '>=', (string) ( $req['theme'] ?? '' ), 2 ) ) + array( 1 => '' );
+	if ( '' !== $slug ) {
+		$theme = wp_get_theme( get_template() );
+		if ( get_template() !== $slug || ( '' !== $min && version_compare( (string) $theme->get( 'Version' ), $min, '<' ) ) ) {
+			$out[] = trim( ( get_template() === $slug ? (string) $theme->get( 'Name' ) : $slug ) . ' ' . $min );
 		}
 	}
 	return $out;

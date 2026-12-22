@@ -157,6 +157,9 @@ msgstr "Préréglage introuvable."
 msgid "Migration not found."
 msgstr "Migration introuvable."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "Cette mise à jour nécessite les éléments suivants, actifs et à jour : %s. Mettez-les à jour dans le panneau FluxWP › Packages, puis réessayez."
+
 msgid "%s activated."
 msgstr "%s activé."
 

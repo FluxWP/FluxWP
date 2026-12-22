@@ -157,6 +157,9 @@ msgstr "Предустановка не найдена."
 msgid "Migration not found."
 msgstr "Миграция не обнаружена."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "Для этого обновления должны быть включены и обновлены: %s. Обновите их в FluxWP Panel › Пакеты и повторите попытку."
+
 msgid "%s activated."
 msgstr "%s активирован."
 

@@ -56,6 +56,7 @@
     "Record not found.": "Record not found.",
     "Preset not found.": "Preset not found.",
     "Migration not found.": "Migration not found.",
+    "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.": "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again.",
     "%s activated.": "%s activated.",
     "Settings synced (%s)": "Settings synced (%s)",
     "Exported from %1$s on %2$s.": "Exported from %1$s on %2$s.",

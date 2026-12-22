@@ -370,6 +370,12 @@ qa_same( array( 'to-sections' ), array_column( flxk_pending_migrations( 'qa-sect
 $plan = qa_status( flxk_plan( 'qa-sections', $mig ) );
 qa_same( array( 'change', 'manual', 'manual' ), array( $plan['content:page:legacy'], $plan['content:page:legacy2'], $plan['content:page:legacy3'] ), 'E: as an update: own pages and pages changed by hand are listed, not touched' );
 qa_same( $before3, qa_dump(), 'E: … and looking at it changes nothing' );
+$late = $move;
+$late['migrations'][0]['requires'] = array( 'theme' => get_template() . '>=0.1', 'plugins' => array( 'flx-setup>=1.0', 'flx-blocks>=999.0', 'qa-none' ) );
+$install( $late );
+$r = flxk_apply_migration( 'qa-sections', 'to-sections' );
+qa_same( array( 'requirements', true, true, false ), is_wp_error( $r ) ? array( $r->get_error_code(), str_contains( $r->get_error_message(), ' 999.0, qa-none' ), $before3 === qa_dump(), str_contains( $r->get_error_message(), 'Flux Setup' ) ) : $r, 'E: a plugin that is off or too old is named and nothing changes' );
+$install( $move );
 $r = flxk_apply_migration( 'qa-sections', 'to-sections' );
 qa_same( array(), is_wp_error( $r ) ? $r->get_error_message() : $r['errors'], 'E: as an update: no errors' );
 qa_same( array( array( 'text' ), 'Legacy', 'legacy' ), array( array_keys( qa_sections( $one ) ), get_post( $one )->post_title, get_post( $one )->post_name ), 'E: the page keeps its title and address' );

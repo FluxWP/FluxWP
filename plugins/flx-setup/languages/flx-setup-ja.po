@@ -157,6 +157,9 @@ msgstr "プリセットが見つかりません。"
 msgid "Migration not found."
 msgstr "移行が見つかりません。"
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "この更新には、次のものが有効かつ最新である必要があります: %s。FluxWP パネル › パッケージで更新してから、もう一度お試しください。"
+
 msgid "%s activated."
 msgstr "%sが有効になりました。"
 

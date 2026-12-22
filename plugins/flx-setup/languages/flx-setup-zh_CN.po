@@ -157,6 +157,9 @@ msgstr "未找到预设。"
 msgid "Migration not found."
 msgstr "未找到迁移。"
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "此更新需要以下组件已启用并为最新版本：%s。请在 FluxWP 面板 › 软件包 中更新后重试。"
+
 msgid "%s activated."
 msgstr "%s已激活。"
 
