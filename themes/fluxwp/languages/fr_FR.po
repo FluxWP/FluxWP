@@ -3000,3 +3000,168 @@ msgstr "Pied de page : large, avec un appel à l’action"
 
 msgid "Automatic (%s)"
 msgstr "Automatique (%s)"
+
+msgid "Banner text; links allowed."
+msgstr "Texte du bandeau ; liens autorisés."
+
+msgid "Active campaign card"
+msgstr "Carte de la campagne active"
+
+msgid "Cookie banner layout"
+msgstr "Disposition du bandeau de cookies"
+
+msgid "Active campaign"
+msgstr "Campagne active"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "Adresse publique affichée sur la page « Bientôt disponible » ; vide : aucune."
+
+msgid "Store notice message"
+msgstr "Message d &apos; ouverture"
+
+msgid "Bank account: IBAN"
+msgstr "Compte bancaire : IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "Fenêtre de connexion : logo"
+
+msgid "Empty hides the link."
+msgstr "Vide : le lien est masqué."
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent : se charge sans cookies et attend le consentement. after : ne se charge qu’après le consentement."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop : boutique en ligne (WooCommerce). donation : site de dons (Flux Donate)."
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "Ligne sous le titre de la fenêtre de connexion ; vide : aucune."
+
+msgid "Cookie policy page"
+msgstr "Page de politique des cookies"
+
+msgid "Sign-in window: layout"
+msgstr "Fenêtre de connexion : disposition"
+
+msgid "Coming-soon contact email"
+msgstr "E-mail de la page « Bientôt disponible »"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto : suit l’appareil du visiteur. off : toujours clair."
+
+msgid "Dark mode"
+msgstr "Mode sombre"
+
+msgid "Archive pages"
+msgstr "Pages d’archives"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card : une colonne. split : une image à côté du formulaire."
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz : d’autres articles se chargent au défilement. numara : numéros de page."
+
+msgid "Scroll reveal animations."
+msgstr "Animations d’apparition au défilement."
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "Titre de l’avis de la boutique ; vide : texte par défaut du type de site."
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "Message de la page « Bientôt disponible » ; vide : texte par défaut traduit."
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card : une carte dans l’angle. bar : une bande en bas."
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "Titre de la page « Bientôt disponible » ; vide : texte par défaut traduit."
+
+msgid "Bank account: holder"
+msgstr "Compte bancaire : titulaire"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "Couleur des en-têtes de tableau des pages, de Flux Wiki et de WooCommerce (#RRGGBB) ; vide : celle de la palette."
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "Texte en haut de la page d’actualités ; vide : texte par défaut traduit."
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "Image à côté du formulaire ; sans image, un panneau de couleur s’affiche."
+
+msgid "Table header background"
+msgstr "Fond d &apos; en-tête de la table"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "Décor des bandeaux de titre, des menus et des cartes de consentement."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics et consentement"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto : le site est ouvert. coming-soon : les visiteurs ne voient que la page « Bientôt disponible ». store : seules les pages de la boutique affichent un avis (nécessite WooCommerce)."
+
+msgid "Small label on the picture; empty hides it."
+msgstr "Petite étiquette sur l’image ; vide : masquée."
+
+msgid "GA4 measurement ID"
+msgstr "ID de mesure GA4"
+
+msgid "Store notice title"
+msgstr "Enregistrer le titre de l'avis"
+
+msgid "Scroll animations"
+msgstr "Animations de défilement"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN (TR + 24 chiffres) ; vide l’efface."
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "Message de l’avis de la boutique ; vide : texte par défaut du type de site."
+
+msgid "FluxWP theme settings"
+msgstr "Réglages du thème FluxWP"
+
+msgid "Sign-in window: picture"
+msgstr "Fenêtre de connexion : image"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "Afficher le bandeau de cookies à la première visite."
+
+msgid "Coming-soon message"
+msgstr "Message de la cuillère"
+
+msgid "Background decoration"
+msgstr "Décor d’arrière-plan"
+
+msgid "Coming-soon title"
+msgstr "Titre de la cuillère"
+
+msgid "Site visibility"
+msgstr "Visibilité du site"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "Titre de la fenêtre de connexion ; vide : texte par défaut traduit."
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "Affiché aux clients qui paient par virement."
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "ID de mesure Google Analytics 4 (G-XXXXXXX)."
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "Afficher le logo de l’en-tête en haut de la fenêtre de connexion."
+
+msgid "Sign-in window: heading"
+msgstr "Fenêtre de connexion : titre"
+
+msgid "Sign-in window: text under the heading"
+msgstr "Fenêtre de connexion : texte sous le titre"
+
+msgid "Sign-in window: picture label"
+msgstr "Fenêtre de connexion : étiquette de l’image"
+
+msgid "Sign-in window: picture title"
+msgstr "Fenêtre de connexion : titre de l’image"
+
+msgid "Sign-in window: picture text"
+msgstr "Fenêtre de connexion : texte de l’image"

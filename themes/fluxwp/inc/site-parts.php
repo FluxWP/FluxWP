@@ -27,6 +27,16 @@ if ( ! function_exists( 'flx_page_has_sections' ) ) {
 	}
 }
 
+/**
+ * Does the page open with a section? Only then does the section carry the title; a page of older content with a
+ * section added below keeps the page template and its title.
+ *
+ * @param WP_Post $post Page.
+ */
+function flx_page_opens_with_section( WP_Post $post ): bool {
+	return flx_page_has_sections( $post ) && 1 === preg_match( '/^\s*<!--\s+wp:flx\/section[\s{]/', $post->post_content );
+}
+
 /*
  * A page of sections gets the full-width template: its first section has the title, the page template must not print
  * it a second time. A template chosen for the page, or made for it (page-<slug>), stays.
@@ -34,8 +44,9 @@ if ( ! function_exists( 'flx_page_has_sections' ) ) {
 add_filter(
 	'page_template_hierarchy',
 	static function ( $templates ) {
-		$i = array_search( 'page.php', (array) $templates, true );
-		if ( false !== $i && flx_page_has_sections() ) {
+		$i    = array_search( 'page.php', (array) $templates, true );
+		$page = get_queried_object();
+		if ( false !== $i && $page instanceof WP_Post && flx_page_opens_with_section( $page ) ) {
 			array_splice( $templates, $i, 0, array( 'page-full.php' ) );
 		}
 		return $templates;
@@ -44,10 +55,30 @@ add_filter(
 add_filter(
 	'flx_section_title_in_template',
 	static function ( $prints, $post ) {
-		return $prints && ! ( $post instanceof WP_Post && 'page' === $post->post_type && '' === (string) get_page_template_slug( $post ) && flx_page_has_sections( $post ) );
+		return $prints && ! ( $post instanceof WP_Post && 'page' === $post->post_type && '' === (string) get_page_template_slug( $post ) && flx_page_opens_with_section( $post ) );
 	},
 	10,
 	2
+);
+
+/*
+ * The home page: templates/front-page.html prints fixed patterns. When the page chosen as home page is made of
+ * sections, its own content is the home page. A front page template saved on the site, or one of a child theme, stays.
+ */
+add_filter(
+	'frontpage_template_hierarchy',
+	static function ( $templates ) {
+		$page = get_queried_object();
+		if ( ! $page instanceof WP_Post || ! is_page() || ! flx_page_has_sections( $page ) ) {
+			return $templates;
+		}
+		$saved = get_block_template( get_stylesheet() . '//front-page' );
+		if ( $saved && ( 'theme' !== $saved->source || ( is_child_theme() && is_readable( get_stylesheet_directory() . '/templates/front-page.html' ) ) ) ) {
+			return $templates;
+		}
+		$own = (string) get_page_template_slug( $page );
+		return array_merge( '' !== $own ? array( $own . '.php' ) : array(), array( 'page-full.php' ), (array) $templates );
+	}
 );
 
 /** A page of sections without a heading still needs its H1: the title, for screen readers. */

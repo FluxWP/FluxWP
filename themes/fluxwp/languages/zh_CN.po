@@ -3000,3 +3000,168 @@ msgstr "页脚：宽幅，带行动号召"
 
 msgid "Automatic (%s)"
 msgstr "自动（%s）"
+
+msgid "Banner text; links allowed."
+msgstr "横幅文字；可包含链接。"
+
+msgid "Active campaign card"
+msgstr "当前活动卡片"
+
+msgid "Cookie banner layout"
+msgstr "Cookie 横幅布局"
+
+msgid "Active campaign"
+msgstr "当前活动"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "“即将上线”页面上公开显示的联系邮箱；留空则不显示。"
+
+msgid "Store notice message"
+msgstr "存储通知消息"
+
+msgid "Bank account: IBAN"
+msgstr "银行账户：IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "登录窗口：标志"
+
+msgid "Empty hides the link."
+msgstr "留空则不显示链接。"
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent：不使用 Cookie 加载并等待同意。after：仅在同意后加载。"
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop：网上商店（WooCommerce）。donation：捐款网站（Flux Donate）。"
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "登录窗口标题下方的文字；留空则不显示。"
+
+msgid "Cookie policy page"
+msgstr "Cookie 政策页面"
+
+msgid "Sign-in window: layout"
+msgstr "登录窗口：布局"
+
+msgid "Coming-soon contact email"
+msgstr "“即将上线”页面的联系邮箱"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto：跟随访客设备。off：始终浅色。"
+
+msgid "Dark mode"
+msgstr "深色模式"
+
+msgid "Archive pages"
+msgstr "归档页面"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card：单列。split：表单旁显示图片。"
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz：滚动时加载更多文章。numara：页码。"
+
+msgid "Scroll reveal animations."
+msgstr "滚动时的淡入动画。"
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "商店提示的标题；留空则按网站类型使用默认文字。"
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "“即将上线”页面的内容；留空则使用已翻译的默认文字。"
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card：角落卡片。bar：底部横条。"
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "“即将上线”页面的标题；留空则使用已翻译的默认文字。"
+
+msgid "Bank account: holder"
+msgstr "银行账户：户名"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "页面、Flux Wiki 和 WooCommerce 表头的颜色（#RRGGBB）；留空则使用调色板颜色。"
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "新闻页面顶部的文字；留空则使用已翻译的默认文字。"
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "表单旁的图片；没有时显示彩色面板。"
+
+msgid "Table header background"
+msgstr "表层背景"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "标题横幅、菜单和同意卡片的背景装饰。"
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics 与同意"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto：网站开放。coming-soon：访客只看到“即将上线”页面。store：仅商店页面显示提示（需要 WooCommerce）。"
+
+msgid "Small label on the picture; empty hides it."
+msgstr "图片上的小标签；留空则隐藏。"
+
+msgid "GA4 measurement ID"
+msgstr "GA4测量标识"
+
+msgid "Store notice title"
+msgstr "存储通知标题"
+
+msgid "Scroll animations"
+msgstr "滚动动动画"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN（TR + 24 位数字）；留空则清除。"
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "商店提示的内容；留空则按网站类型使用默认文字。"
+
+msgid "FluxWP theme settings"
+msgstr "FluxWP 主题设置"
+
+msgid "Sign-in window: picture"
+msgstr "登录窗口：图片"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "首次访问时显示 Cookie 横幅。"
+
+msgid "Coming-soon message"
+msgstr "来日后信息"
+
+msgid "Background decoration"
+msgstr "背景装饰"
+
+msgid "Coming-soon title"
+msgstr "来日日的标题"
+
+msgid "Site visibility"
+msgstr "现场能见度"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "登录窗口标题；留空则使用已翻译的默认文字。"
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "向通过银行转账付款的人显示。"
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "Google Analytics 4 衡量 ID（G-XXXXXXX）。"
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "在登录窗口顶部显示页眉标志。"
+
+msgid "Sign-in window: heading"
+msgstr "登录窗口：标题"
+
+msgid "Sign-in window: text under the heading"
+msgstr "登录窗口：标题下方文字"
+
+msgid "Sign-in window: picture label"
+msgstr "登录窗口：图片标签"
+
+msgid "Sign-in window: picture title"
+msgstr "登录窗口：图片标题"
+
+msgid "Sign-in window: picture text"
+msgstr "登录窗口：图片文字"

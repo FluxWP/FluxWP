@@ -497,3 +497,8 @@ body.flx-decoration--leaves .flx-header .wp-block-navigation__responsive-contain
 .flx-pay-logo img{display:block;height:22px;width:auto;max-width:160px}
 .flx-pay-logo--band img{height:24px;max-width:min(100%,342px)}
 .flx-pay-logo--chip{padding:5px 10px;border-radius:6px;background:#fff}
+
+/* ---------- v0.11.0: page sections among older content ---------- */
+/* A section on its own ground does not touch the content above or below it. On the page's own ground its padding is that space. */
+.entry-content>:not(.flx-s,.screen-reader-text,style,script,link)+.flx-s:is(:not(.flx-tone-base),.flx-pad-none),
+.entry-content>.flx-s:is(:not(.flx-tone-base),.flx-pad-none)+:not(.flx-s,.screen-reader-text,style,script,link){margin-block-start:clamp(3.5rem,2.4rem + 4.4vw,6.5rem)}

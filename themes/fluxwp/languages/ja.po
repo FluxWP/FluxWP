@@ -3000,3 +3000,168 @@ msgstr "フッター：ワイド、行動の呼びかけ付き"
 
 msgid "Automatic (%s)"
 msgstr "自動（%s）"
+
+msgid "Banner text; links allowed."
+msgstr "バナーの文章。リンクを使えます。"
+
+msgid "Active campaign card"
+msgstr "実施中キャンペーンのカード"
+
+msgid "Cookie banner layout"
+msgstr "Cookieバナーの配置"
+
+msgid "Active campaign"
+msgstr "実施中のキャンペーン"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "準備中ページに表示する公開用メール。空欄なら表示しません。"
+
+msgid "Store notice message"
+msgstr "ストア通知メッセージ"
+
+msgid "Bank account: IBAN"
+msgstr "銀行口座：IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "ログイン画面：ロゴ"
+
+msgid "Empty hides the link."
+msgstr "空欄ならリンクを表示しません。"
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent：Cookie なしで読み込み、同意を待ちます。after：同意後にだけ読み込みます。"
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop：オンラインショップ（WooCommerce）。donation：寄付サイト（Flux Donate）。"
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "ログイン画面の見出しの下の一文。空欄なら表示しません。"
+
+msgid "Cookie policy page"
+msgstr "クッキー・ポリシーページ"
+
+msgid "Sign-in window: layout"
+msgstr "ログイン画面：レイアウト"
+
+msgid "Coming-soon contact email"
+msgstr "準備中ページの連絡先メール"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto：訪問者の端末に合わせます。off：常にライト。"
+
+msgid "Dark mode"
+msgstr "ダークモード"
+
+msgid "Archive pages"
+msgstr "アーカイブページ"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card：1列。split：フォームの横に画像。"
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz：スクロールで続きを読み込みます。numara：ページ番号。"
+
+msgid "Scroll reveal animations."
+msgstr "スクロールで現れるアニメーション。"
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "ショップのお知らせのタイトル。空欄ならサイトの種類に合う既定文を使います。"
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "準備中ページのメッセージ。空欄なら翻訳済みの既定文を使います。"
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card：隅のカード。bar：下部の帯。"
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "準備中ページのタイトル。空欄なら翻訳済みの既定文を使います。"
+
+msgid "Bank account: holder"
+msgstr "銀行口座：名義"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "ページ、Flux Wiki、WooCommerce の表見出しの色（#RRGGBB）。空欄ならパレットの色を使います。"
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "ニュースページ冒頭の文章。空欄なら翻訳済みの既定文を使います。"
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "フォームの横の画像。ない場合は色のパネルを表示します。"
+
+msgid "Table header background"
+msgstr "テーブルヘッダーの背景"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "タイトル帯、メニュー、同意カードの背景の飾り。"
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics と同意"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto：サイトを公開。coming-soon：訪問者には準備中ページだけを表示。store：ショップページだけに準備中のお知らせを表示（WooCommerce が必要）。"
+
+msgid "Small label on the picture; empty hides it."
+msgstr "画像の上の小さなラベル。空欄なら表示しません。"
+
+msgid "GA4 measurement ID"
+msgstr "GA4 測定ID"
+
+msgid "Store notice title"
+msgstr "店頭告知のタイトル"
+
+msgid "Scroll animations"
+msgstr "アニメーション"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN（TR＋24桁）。空欄にすると消去します。"
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "ショップのお知らせの本文。空欄ならサイトの種類に合う既定文を使います。"
+
+msgid "FluxWP theme settings"
+msgstr "FluxWP テーマ設定"
+
+msgid "Sign-in window: picture"
+msgstr "ログイン画面：画像"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "初回訪問時に Cookie バナーを表示します。"
+
+msgid "Coming-soon message"
+msgstr "近日中に発信する。"
+
+msgid "Background decoration"
+msgstr "背景の飾り"
+
+msgid "Coming-soon title"
+msgstr "近日発売予定"
+
+msgid "Site visibility"
+msgstr "サイトの可視性"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "ログイン画面の見出し。空欄なら翻訳済みの既定文を使います。"
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "銀行振込で支払う人に表示されます。"
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "Google Analytics 4 の測定 ID（G-XXXXXXX）。"
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "ログイン画面の上部にヘッダーのロゴを表示します。"
+
+msgid "Sign-in window: heading"
+msgstr "ログイン画面：見出し"
+
+msgid "Sign-in window: text under the heading"
+msgstr "ログイン画面：見出し下の文章"
+
+msgid "Sign-in window: picture label"
+msgstr "ログイン画面：画像のラベル"
+
+msgid "Sign-in window: picture title"
+msgstr "ログイン画面：画像のタイトル"
+
+msgid "Sign-in window: picture text"
+msgstr "ログイン画面：画像の文章"

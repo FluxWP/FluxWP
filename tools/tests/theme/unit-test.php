@@ -1,6 +1,6 @@
 <?php
 /**
- * Palette, addresses and fonts of the theme. Run on a disposable site (it writes and puts back options and pages):
+ * Palette, addresses, fonts, templates and settings of the theme. Run on a disposable site (it writes and puts back options and pages):
  *
  *   wp --path=<site> --user=1 eval-file tools/tests/theme/unit-test.php
  */
@@ -143,6 +143,53 @@ flx_page_urls_clear();
 /* 4. Fonts of the first screen. */
 $is( 2 === count( flx_first_fonts( 'Plain text' ) ), 'two files for a page in plain Latin' );
 $is( 4 === count( flx_first_fonts( 'Bağış' ) ), 'four with letters of the extended set' );
+
+/* 5. Which template a page of sections gets. */
+if ( WP_Block_Type_Registry::get_instance()->is_registered( 'flx/section' ) ) {
+	$section = '<!-- wp:flx/section {"type":"cta","key":"a","data":{"heading":"Hello"},"align":"full"} /-->';
+	$old     = "<!-- wp:paragraph -->\n<p>Older words</p>\n<!-- /wp:paragraph -->";
+	$was     = array( get_option( 'show_on_front' ), get_option( 'page_on_front' ), $GLOBALS['wp_query'], $GLOBALS['wp_the_query'] );
+	$page    = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'Flx unit test', 'post_status' => 'publish' ) );
+	$saved   = get_block_template( get_stylesheet() . '//front-page' );
+	$first   = static function ( string $filter, string $content, array $list ) use ( $page ): string {
+		wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => $content ) ) );
+		$GLOBALS['wp_query']     = new WP_Query( array( 'page_id' => $page ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		$GLOBALS['wp_the_query'] = $GLOBALS['wp_query']; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		return (string) apply_filters( $filter, $list )[0];
+	};
+	$is( 'page-full.php' === $first( 'page_template_hierarchy', $section . $old, array( 'page.php' ) ), 'a page that opens with a section: full width' );
+	$is( 'page.php' === $first( 'page_template_hierarchy', $old . $section, array( 'page.php' ) ), 'older words first: the page template with its title stays' );
+	$is( 'page.php' === $first( 'page_template_hierarchy', $old, array( 'page.php' ) ), 'no section: nothing changes' );
+	update_option( 'show_on_front', 'page' );
+	update_option( 'page_on_front', $page );
+	if ( $saved && 'theme' === $saved->source ) {
+		$is( 'page-full.php' === $first( 'frontpage_template_hierarchy', $section, array( 'front-page.php' ) ), 'home page of sections: its own content' );
+		$is( 'page-full.php' === $first( 'frontpage_template_hierarchy', $old . $section, array( 'front-page.php' ) ), 'home page with a section further down: its own content' );
+		$is( 'front-page.php' === $first( 'frontpage_template_hierarchy', '', array( 'front-page.php' ) ), 'empty home page: the front page template' );
+		$is( 'front-page.php' === $first( 'frontpage_template_hierarchy', $old, array( 'front-page.php' ) ), 'home page without a section: the front page template' );
+		$own = wp_insert_post( array( 'post_type' => 'wp_template', 'post_name' => 'front-page', 'post_title' => 'front-page', 'post_status' => 'publish', 'post_content' => $old ) );
+		wp_set_object_terms( $own, get_stylesheet(), 'wp_theme' );
+		$is( 'front-page.php' === $first( 'frontpage_template_hierarchy', $section, array( 'front-page.php' ) ), 'a front page template saved on the site stays' );
+		wp_delete_post( $own, true );
+	}
+	update_option( 'show_on_front', $was[0] );
+	update_option( 'page_on_front', $was[1] );
+	list( , , $GLOBALS['wp_query'], $GLOBALS['wp_the_query'] ) = $was;
+	wp_delete_post( $page, true );
+}
+
+/* 6. Settings a preset may write: a name for people, the machine's words beside it. */
+$fields = apply_filters( 'flx_settings_schema', array() )['flx_ayarlar']['fields'];
+$is( ! array_diff_key( array_intersect_key( flx_ayar_defaults(), $fields ), array_filter( $fields, static fn( $f ) => '' !== ( $f['label'] ?? '' ) && '' !== ( $f['note'] ?? '' ) ) ), 'every setting has a name and a note' );
+$words = array();
+foreach ( $fields as $f ) {
+	array_push( $words, $f['label'], $f['desc'] ?? $f['label'] );
+}
+foreach ( array( 'tr_TR', 'de_DE', 'es_ES', 'fr_FR', 'pt_BR', 'ja', 'zh_CN', 'ar', 'ru_RU' ) as $locale ) {
+	$there = ( include get_template_directory() . "/languages/$locale.l10n.php" )['messages'];
+	$gone  = array_filter( array_unique( $words ), static fn( $w ) => '' === ( $there[ $w ] ?? '' ) );
+	$is( ! $gone, "names and help texts of the settings in $locale: " . implode( ' | ', $gone ) );
+}
 
 echo $bad ? "$bad of $ran failed\n" : "$ran checks passed\n";
 exit( $bad ? 1 : 0 );

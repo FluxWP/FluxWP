@@ -3000,3 +3000,168 @@ msgstr "Footer: breit, mit Handlungsaufruf"
 
 msgid "Automatic (%s)"
 msgstr "Automatisch (%s)"
+
+msgid "Banner text; links allowed."
+msgstr "Bannertext; Links sind erlaubt."
+
+msgid "Active campaign card"
+msgstr "Karte der aktiven Kampagne"
+
+msgid "Cookie banner layout"
+msgstr "Layout des Cookie-Banners"
+
+msgid "Active campaign"
+msgstr "Aktive Kampagne"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "Öffentliche Kontaktadresse auf der Coming-soon-Seite; leer: keine."
+
+msgid "Store notice message"
+msgstr "Nachricht speichern"
+
+msgid "Bank account: IBAN"
+msgstr "Bankkonto: IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "Anmeldefenster: Logo"
+
+msgid "Empty hides the link."
+msgstr "Leer: Der Link wird nicht angezeigt."
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent: lädt ohne Cookies und wartet auf die Einwilligung. after: lädt erst nach der Einwilligung."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop: Onlineshop (WooCommerce). donation: Spendenseite (Flux Donate)."
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "Zeile unter der Überschrift des Anmeldefensters; leer: keine."
+
+msgid "Cookie policy page"
+msgstr "Seite zur Cookie-Richtlinie"
+
+msgid "Sign-in window: layout"
+msgstr "Anmeldefenster: Layout"
+
+msgid "Coming-soon contact email"
+msgstr "E-Mail auf der Coming-soon-Seite"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto: folgt dem Gerät des Besuchers. off: immer hell."
+
+msgid "Dark mode"
+msgstr "Dunkler Modus"
+
+msgid "Archive pages"
+msgstr "Archivseiten"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card: eine Spalte. split: Bild neben dem Formular."
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz: Beim Scrollen werden weitere Beiträge geladen. numara: Seitenzahlen."
+
+msgid "Scroll reveal animations."
+msgstr "Einblendungen beim Scrollen."
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "Titel des Shop-Hinweises; leer: Standardtext für den Website-Typ."
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "Text der Coming-soon-Seite; leer: übersetzter Standardtext."
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card: Karte in der Ecke. bar: Streifen am unteren Rand."
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "Titel der Coming-soon-Seite; leer: übersetzter Standardtext."
+
+msgid "Bank account: holder"
+msgstr "Bankkonto: Inhaber"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "Farbe der Tabellenköpfe in Seiten, Flux Wiki und WooCommerce (#RRGGBB); leer: Farbe der Palette."
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "Text oben auf der Newsseite; leer: übersetzter Standardtext."
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "Bild neben dem Formular; ohne Bild erscheint eine Farbfläche."
+
+msgid "Table header background"
+msgstr "Hintergrund der Tabelle Header"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "Hintergrundmuster von Titelbändern, Menüs und Einwilligungskarten."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics und Einwilligung"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto: Die Website ist offen. coming-soon: Besucher sehen nur die Coming-soon-Seite. store: Nur die Shop-Seiten zeigen einen Hinweis (benötigt WooCommerce)."
+
+msgid "Small label on the picture; empty hides it."
+msgstr "Kleines Etikett auf dem Bild; leer: ausgeblendet."
+
+msgid "GA4 measurement ID"
+msgstr "GA4 Mess-ID"
+
+msgid "Store notice title"
+msgstr "Titel der Bekanntmachung speichern"
+
+msgid "Scroll animations"
+msgstr "Scroll-Animationen"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN (TR + 24 Ziffern); leer löscht sie."
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "Text des Shop-Hinweises; leer: Standardtext für den Website-Typ."
+
+msgid "FluxWP theme settings"
+msgstr "FluxWP-Theme-Einstellungen"
+
+msgid "Sign-in window: picture"
+msgstr "Anmeldefenster: Bild"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "Cookie-Banner beim ersten Besuch anzeigen."
+
+msgid "Coming-soon message"
+msgstr "Mitteilung der Kommission an den Rat"
+
+msgid "Background decoration"
+msgstr "Hintergrundmuster"
+
+msgid "Coming-soon title"
+msgstr "Coming-Soon Titel"
+
+msgid "Site visibility"
+msgstr "Sichtbarkeit der Website"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "Überschrift des Anmeldefensters; leer: übersetzter Standardtext."
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "Wird Kunden angezeigt, die per Überweisung zahlen."
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "Mess-ID von Google Analytics 4 (G-XXXXXXX)."
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "Logo der Website oben im Anmeldefenster anzeigen."
+
+msgid "Sign-in window: heading"
+msgstr "Anmeldefenster: Überschrift"
+
+msgid "Sign-in window: text under the heading"
+msgstr "Anmeldefenster: Text unter der Überschrift"
+
+msgid "Sign-in window: picture label"
+msgstr "Anmeldefenster: Bildetikett"
+
+msgid "Sign-in window: picture title"
+msgstr "Anmeldefenster: Bildtitel"
+
+msgid "Sign-in window: picture text"
+msgstr "Anmeldefenster: Bildtext"

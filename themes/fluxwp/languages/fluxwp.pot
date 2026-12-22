@@ -190,19 +190,199 @@ msgstr ""
 msgid "Theme Settings"
 msgstr ""
 
-msgid "General"
-msgstr ""
-
-msgid "Presets"
-msgstr ""
-
-msgid "A preset sets up the site in one step with the organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the panel are never overwritten; updates are applied one by one with your approval."
-msgstr ""
-
 msgid "Play video"
 msgstr ""
 
 msgid "Watch on YouTube"
+msgstr ""
+
+msgid "Site visibility"
+msgstr ""
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr ""
+
+msgid "Coming-soon title"
+msgstr ""
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr ""
+
+msgid "Coming-soon message"
+msgstr ""
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr ""
+
+msgid "Store notice title"
+msgstr ""
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr ""
+
+msgid "Store notice message"
+msgstr ""
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr ""
+
+msgid "Coming-soon contact email"
+msgstr ""
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr ""
+
+msgid "Background decoration"
+msgstr ""
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr ""
+
+msgid "News introduction"
+msgstr ""
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr ""
+
+msgid "Table header background"
+msgstr ""
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr ""
+
+msgid "Cookie banner"
+msgstr ""
+
+msgid "Show the cookie banner on the first visit."
+msgstr ""
+
+msgid "Cookie banner title"
+msgstr ""
+
+msgid "Cookie banner text"
+msgstr ""
+
+msgid "Banner text; links allowed."
+msgstr ""
+
+msgid "Cookie banner: accept button"
+msgstr ""
+
+msgid "Cookie banner: necessary only button"
+msgstr ""
+
+msgid "Cookie banner: policy link"
+msgstr ""
+
+msgid "Empty hides the link."
+msgstr ""
+
+msgid "Cookie policy page"
+msgstr ""
+
+msgid "Cookie banner layout"
+msgstr ""
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr ""
+
+msgid "GA4 measurement ID"
+msgstr ""
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr ""
+
+msgid "Google Analytics and consent"
+msgstr ""
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr ""
+
+msgid "Dark mode"
+msgstr ""
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr ""
+
+msgid "Scroll animations"
+msgstr ""
+
+msgid "Scroll reveal animations."
+msgstr ""
+
+msgid "Archive pages"
+msgstr ""
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr ""
+
+msgid "Site type"
+msgstr ""
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr ""
+
+msgid "Active campaign card"
+msgstr ""
+
+msgid "Active campaign"
+msgstr ""
+
+msgid "Bank account: holder"
+msgstr ""
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr ""
+
+msgid "Bank account: IBAN"
+msgstr ""
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr ""
+
+msgid "Sign-in window: layout"
+msgstr ""
+
+msgid "card: one column. split: a picture beside the form."
+msgstr ""
+
+msgid "Sign-in window: logo"
+msgstr ""
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr ""
+
+msgid "Sign-in window: heading"
+msgstr ""
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr ""
+
+msgid "Sign-in window: text under the heading"
+msgstr ""
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr ""
+
+msgid "Sign-in window: picture"
+msgstr ""
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr ""
+
+msgid "Sign-in window: picture label"
+msgstr ""
+
+msgid "Small label on the picture; empty hides it."
+msgstr ""
+
+msgid "Sign-in window: picture title"
+msgstr ""
+
+msgid "Sign-in window: picture text"
+msgstr ""
+
+msgid "FluxWP theme settings"
 msgstr ""
 
 msgid "Online donations open soon."
@@ -251,36 +431,6 @@ msgid "Popular:"
 msgstr ""
 
 msgid "Read more"
-msgstr ""
-
-msgid "Cookie banner title"
-msgstr ""
-
-msgid "Cookie banner text"
-msgstr ""
-
-msgid "Cookie banner: accept button"
-msgstr ""
-
-msgid "Cookie banner: necessary only button"
-msgstr ""
-
-msgid "Cookie banner: policy link"
-msgstr ""
-
-msgid "Sign-in window: heading"
-msgstr ""
-
-msgid "Sign-in window: text under the heading"
-msgstr ""
-
-msgid "Sign-in window: picture label"
-msgstr ""
-
-msgid "Sign-in window: picture title"
-msgstr ""
-
-msgid "Sign-in window: picture text"
 msgstr ""
 
 msgid "Language selection"
@@ -694,9 +844,6 @@ msgstr ""
 msgid "No GA4 measurement ID entered."
 msgstr ""
 
-msgid "Cookie banner"
-msgstr ""
-
 msgid "On, linked to the Cookie Policy page."
 msgstr ""
 
@@ -889,9 +1036,6 @@ msgstr ""
 msgid "Wording of My account, the cart and the mobile menu."
 msgstr ""
 
-msgid "Background decoration of title bands, menus and consent cards."
-msgstr ""
-
 msgid "Dark mode of the public site."
 msgstr ""
 
@@ -943,25 +1087,10 @@ msgstr ""
 msgid "Who sees the site. With WooCommerce this is the same setting as WooCommerce › Settings › Site visibility."
 msgstr ""
 
-msgid "Entire-site coming-soon title; empty uses the translated default."
-msgstr ""
-
-msgid "Entire-site coming-soon message; empty uses the translated default."
-msgstr ""
-
-msgid "Store-notice title; empty uses the default for the site type."
-msgstr ""
-
-msgid "Store-notice message; empty uses the default for the site type."
-msgstr ""
-
 msgid "Default store-notice title for the site type."
 msgstr ""
 
 msgid "Default store-notice message for the site type."
-msgstr ""
-
-msgid "Public contact email shown on the coming-soon page; empty shows none."
 msgstr ""
 
 msgid "Shop or donation wording."
@@ -976,9 +1105,6 @@ msgstr ""
 msgid "News archive introduction; empty uses the translated default."
 msgstr ""
 
-msgid "Scroll reveal animations."
-msgstr ""
-
 msgid "Archive pagination."
 msgstr ""
 
@@ -988,13 +1114,7 @@ msgstr ""
 msgid "Donation type whose progress the card shows; 0 picks the first open type with a goal."
 msgstr ""
 
-msgid "Show the cookie banner on the first visit."
-msgstr ""
-
 msgid "Banner title."
-msgstr ""
-
-msgid "Banner text; links allowed."
 msgstr ""
 
 msgid "Accept button label."
@@ -1045,25 +1165,13 @@ msgstr ""
 msgid "Donation types to pick the home page card from (the first 100); empty without Flux Donate."
 msgstr ""
 
-msgid "Show the header logo at the top of the sign-in window."
-msgstr ""
-
-msgid "Sign-in window heading; empty uses the translated default."
-msgstr ""
-
 msgid "Translated default heading of the sign-in window."
-msgstr ""
-
-msgid "Line under the sign-in window heading; empty shows none."
 msgstr ""
 
 msgid "Picture of the split layout (attachment ID); 0 shows a colour panel."
 msgstr ""
 
 msgid "Preview URL of the picture; null without one."
-msgstr ""
-
-msgid "Small label on the picture; empty hides it."
 msgstr ""
 
 msgid "Big line on the picture."
@@ -1124,9 +1232,6 @@ msgid "Extra code added after consent; needs the unfiltered_html capability."
 msgstr ""
 
 msgid "Account holder."
-msgstr ""
-
-msgid "IBAN (TR + 24 digits); empty clears it."
 msgstr ""
 
 msgid "Line under the heading; empty shows none."
@@ -2017,10 +2122,16 @@ msgstr ""
 msgid "Istanbul Branch"
 msgstr ""
 
-msgid "Appearance"
+msgid "General"
 msgstr ""
 
-msgid "Site type"
+msgid "Presets"
+msgstr ""
+
+msgid "A preset sets up the site in one step with the organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the panel are never overwritten; updates are applied one by one with your approval."
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Shop: Orders, Return to shop"
@@ -2143,13 +2254,7 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-msgid "News introduction"
-msgstr ""
-
 msgid "Dots"
-msgstr ""
-
-msgid "Site visibility"
 msgstr ""
 
 msgid "Visibility"
@@ -2164,12 +2269,6 @@ msgstr ""
 msgid "Entire-site mode hides public pages from visitors, including signed-in customers. Administrators and shop managers can keep working. Automatic mode keeps WooCommerce visibility settings and private preview links unchanged."
 msgstr ""
 
-msgid "Coming-soon title"
-msgstr ""
-
-msgid "Coming-soon message"
-msgstr ""
-
 msgid "We're putting the finishing touches on our website. Please check back soon."
 msgstr ""
 
@@ -2180,9 +2279,6 @@ msgid "Public contact email"
 msgstr ""
 
 msgid "Optional. Only this address is shown; the administrator email stays private."
-msgstr ""
-
-msgid "Table header background"
 msgstr ""
 
 msgid "Header cells of tables in pages, Wiki and WooCommerce. Pick a tone slightly darker than the page background. Leave empty to use the style colour."
@@ -2207,12 +2303,6 @@ msgid "Administrators, shop managers and editors keep seeing the site. This is t
 msgstr ""
 
 msgid "Administrators and editors keep seeing the site."
-msgstr ""
-
-msgid "Store notice title"
-msgstr ""
-
-msgid "Store notice message"
 msgstr ""
 
 msgid "Leave the title and message empty to use the translated defaults. The wording follows the site type (shop or donations)."

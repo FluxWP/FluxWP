@@ -3000,3 +3000,168 @@ msgstr "Pie: ancho, con llamada a la acción"
 
 msgid "Automatic (%s)"
 msgstr "Automático (%s)"
+
+msgid "Banner text; links allowed."
+msgstr "Texto del aviso; admite enlaces."
+
+msgid "Active campaign card"
+msgstr "Tarjeta de la campaña activa"
+
+msgid "Cookie banner layout"
+msgstr "Diseño del aviso de cookies"
+
+msgid "Active campaign"
+msgstr "Campaña activa"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "Correo público de contacto en la página «Próximamente»; vacío: ninguno."
+
+msgid "Store notice message"
+msgstr "Mensaje de notificación de la tienda"
+
+msgid "Bank account: IBAN"
+msgstr "Cuenta bancaria: IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "Ventana de acceso: logotipo"
+
+msgid "Empty hides the link."
+msgstr "Vacío: el enlace no se muestra."
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent: se carga sin cookies y espera el consentimiento. after: se carga solo tras el consentimiento."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop: tienda en línea (WooCommerce). donation: sitio de donaciones (Flux Donate)."
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "Línea bajo el título de la ventana de acceso; vacío: ninguna."
+
+msgid "Cookie policy page"
+msgstr "página de política de cookies"
+
+msgid "Sign-in window: layout"
+msgstr "Ventana de acceso: diseño"
+
+msgid "Coming-soon contact email"
+msgstr "Correo de la página «Próximamente»"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto: sigue el dispositivo del visitante. off: siempre claro."
+
+msgid "Dark mode"
+msgstr "modo oscuro"
+
+msgid "Archive pages"
+msgstr "Páginas de archivo"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card: una columna. split: una imagen junto al formulario."
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz: se cargan más entradas al desplazarse. numara: números de página."
+
+msgid "Scroll reveal animations."
+msgstr "Animaciones de aparición al desplazarse."
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "Título del aviso de la tienda; vacío: el predeterminado para el tipo de sitio."
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "Mensaje de la página «Próximamente»; vacío: texto predeterminado traducido."
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card: una tarjeta en la esquina. bar: una franja inferior."
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "Título de la página «Próximamente»; vacío: texto predeterminado traducido."
+
+msgid "Bank account: holder"
+msgstr "Cuenta bancaria: titular"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "Color de las cabeceras de tabla en páginas, Flux Wiki y WooCommerce (#RRGGBB); vacío: el de la paleta."
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "Texto al inicio de la página de noticias; vacío: texto predeterminado traducido."
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "Imagen junto al formulario; sin ella se muestra un panel de color."
+
+msgid "Table header background"
+msgstr "Cuadro de información básica"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "Adorno de fondo de las bandas de título, los menús y las tarjetas de consentimiento."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics y consentimiento"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto: el sitio está abierto. coming-soon: los visitantes solo ven la página «Próximamente». store: solo las páginas de la tienda muestran un aviso (requiere WooCommerce)."
+
+msgid "Small label on the picture; empty hides it."
+msgstr "Etiqueta pequeña sobre la imagen; vacío: oculta."
+
+msgid "GA4 measurement ID"
+msgstr "Identificación de medición GA4"
+
+msgid "Store notice title"
+msgstr "Título del aviso de la tienda"
+
+msgid "Scroll animations"
+msgstr "Animaciones de desplazamiento"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN (TR + 24 dígitos); vacío lo borra."
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "Mensaje del aviso de la tienda; vacío: el predeterminado para el tipo de sitio."
+
+msgid "FluxWP theme settings"
+msgstr "Ajustes del tema FluxWP"
+
+msgid "Sign-in window: picture"
+msgstr "Ventana de acceso: imagen"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "Mostrar el aviso de cookies en la primera visita."
+
+msgid "Coming-soon message"
+msgstr "Mensaje de la próxima tarde"
+
+msgid "Background decoration"
+msgstr "Adorno de fondo"
+
+msgid "Coming-soon title"
+msgstr "Título de la próxima tarde"
+
+msgid "Site visibility"
+msgstr "Visión del sitio"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "Título de la ventana de acceso; vacío: texto predeterminado traducido."
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "Se muestra a quienes pagan por transferencia."
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "ID de medición de Google Analytics 4 (G-XXXXXXX)."
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "Mostrar el logotipo de la cabecera en la ventana de acceso."
+
+msgid "Sign-in window: heading"
+msgstr "Ventana de acceso: título"
+
+msgid "Sign-in window: text under the heading"
+msgstr "Ventana de acceso: texto bajo el título"
+
+msgid "Sign-in window: picture label"
+msgstr "Ventana de acceso: etiqueta de la imagen"
+
+msgid "Sign-in window: picture title"
+msgstr "Ventana de acceso: título de la imagen"
+
+msgid "Sign-in window: picture text"
+msgstr "Ventana de acceso: texto de la imagen"

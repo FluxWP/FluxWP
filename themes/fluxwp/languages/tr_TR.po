@@ -2021,7 +2021,7 @@ msgid "Preview URL of the picture; null without one."
 msgstr "Resmin önizleme adresi; resim yoksa null."
 
 msgid "Small label on the picture; empty hides it."
-msgstr "Resmin üstündeki küçük etiket; boşsa gizlenir."
+msgstr "Resmin üstündeki küçük etiket; boşsa gösterilmez."
 
 msgid "Big line on the picture."
 msgstr "Resmin üstündeki büyük satır."
@@ -2067,6 +2067,258 @@ msgstr "Bağışlar henüz online tamamlanamıyor. Bu arada sitenin geri kalanı
 
 msgid "Orders can't be placed online just yet. You can keep exploring the rest of the site in the meantime."
 msgstr "Siparişler henüz online verilemiyor. Bu arada sitenin geri kalanını gezmeye devam edebilirsiniz."
+
+msgid "Site header"
+msgstr "Site üst bölümü"
+
+msgid "Logo, main menu, search, account and a button. For the Header template part."
+msgstr "Logo, ana menü, arama, hesap ve bir düğme. Üst bölüm (Header) şablon parçası için."
+
+msgid "header"
+msgstr "üst bölüm"
+
+msgid "menu"
+msgstr "menü"
+
+msgid "logo"
+msgstr "logo"
+
+msgid "Logo, menu and buttons in one row"
+msgstr "Logo, menü ve düğmeler tek satırda"
+
+msgid "Logo in the middle, menu below"
+msgstr "Logo ortada, menü altında"
+
+msgid "Transparent on the first section"
+msgstr "İlk bölümün üstünde saydam"
+
+msgid "Button"
+msgstr "Düğme"
+
+msgid "The one thing visitors should do, such as donate. Hidden on small phones when there is no room."
+msgstr "Ziyaretçiden beklenen tek iş, örneğin bağış. Küçük telefonlarda yer kalmayınca gizlenir."
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Number of a menu; 0 = the main menu of the site."
+msgstr "Menü numarası; 0 = sitenin ana menüsü."
+
+msgid "Stays at the top while scrolling"
+msgstr "Kaydırırken üstte kalır"
+
+msgid "Account and cart"
+msgstr "Hesap ve sepet"
+
+msgid "Languages"
+msgstr "Diller"
+
+msgid "Pages"
+msgstr "Sayfalar"
+
+msgid "Site footer"
+msgstr "Site alt bölümü"
+
+msgid "Logo, menus, contact details, social accounts and legal links. For the Footer template part."
+msgstr "Logo, menüler, iletişim bilgileri, sosyal hesaplar ve yasal bağlantılar. Alt bölüm (Footer) şablon parçası için."
+
+msgid "footer"
+msgstr "alt bölüm"
+
+msgid "contact"
+msgstr "iletişim"
+
+msgid "Columns"
+msgstr "Sütunlar"
+
+msgid "Simple, in the middle"
+msgstr "Sade, ortada"
+
+msgid "Wide, with a call to action"
+msgstr "Geniş, çağrılı"
+
+msgid "Heading"
+msgstr "Başlık"
+
+msgid "Large sentence at the top. Empty: the tagline of the organisation."
+msgstr "Üstteki büyük cümle. Boşsa kurumun sloganı."
+
+msgid "About"
+msgstr "Hakkında"
+
+msgid "Empty: the description in the organisation profile."
+msgstr "Boşsa kurum profilindeki tanıtım."
+
+msgid "Menus"
+msgstr "Menüler"
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Contact details"
+msgstr "İletişim bilgileri"
+
+msgid "From the organisation profile."
+msgstr "Kurum profilinden gelir."
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Social accounts"
+msgstr "Sosyal hesaplar"
+
+msgid "Small print"
+msgstr "Küçük yazı"
+
+msgid "After the copyright line, such as a registration number."
+msgstr "Telif satırından sonra, örneğin sicil numarası."
+
+msgid "Good work starts with a conversation."
+msgstr "İyi işler bir sohbetle başlar."
+
+msgid "Bar above the header"
+msgstr "Üst bölümün üstündeki şerit"
+
+msgid "Contact details and social accounts, or a short announcement. Scrolls away; the header stays."
+msgstr "İletişim bilgileri ve sosyal hesaplar ya da kısa bir duyuru. Kaydırınca gider, üst bölüm kalır."
+
+msgid "announcement"
+msgstr "duyuru"
+
+msgid "Announcement"
+msgstr "Duyuru"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Link"
+msgstr "Bağlantı"
+
+msgid "Our office is closed on 1 January."
+msgstr "Ofisimiz 1 Ocak'ta kapalıdır."
+
+msgid "Opening hours"
+msgstr "Çalışma saatleri"
+
+msgid "Secondary"
+msgstr "İkincil"
+
+msgid "Brand"
+msgstr "Marka"
+
+msgid "Header: classic"
+msgstr "Üst bölüm: klasik"
+
+msgid "Header: logo in the middle"
+msgstr "Üst bölüm: logo ortada"
+
+msgid "Header: contact bar and menu"
+msgstr "Üst bölüm: iletişim şeridi ve menü"
+
+msgid "Header: transparent, on the first section"
+msgstr "Üst bölüm: saydam, ilk bölümün üstünde"
+
+msgid "Footer: columns"
+msgstr "Alt bölüm: sütunlar"
+
+msgid "Footer: simple"
+msgstr "Alt bölüm: sade"
+
+msgid "Footer: wide, with a call to action"
+msgstr "Alt bölüm: geniş, çağrılı"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto: site açık. coming-soon: ziyaretçiler yalnız “çok yakında” sayfasını görür. store: yalnız mağaza sayfaları “çok yakında” uyarısı gösterir (WooCommerce gerekir)."
+
+msgid "Coming-soon contact email"
+msgstr "Yakında sayfası e-postası"
+
+msgid "Background decoration"
+msgstr "Arka plan süsü"
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "Haberler sayfasının başındaki metin; boşsa çevrilmiş varsayılan kullanılır."
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "Sayfa, Flux Wiki ve WooCommerce tablolarında başlık satırının rengi (#RRGGBB); boşsa paletteki renk kullanılır."
+
+msgid "Empty hides the link."
+msgstr "Boşsa bağlantı gösterilmez."
+
+msgid "Cookie policy page"
+msgstr "Çerez Politikası sayfası"
+
+msgid "Cookie banner layout"
+msgstr "Çerez banner'ı yerleşimi"
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card: köşede kart. bar: altta şerit."
+
+msgid "GA4 measurement ID"
+msgstr "GA4 Ölçüm Kimliği"
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "Google Analytics 4 ölçüm kimliği (G-XXXXXXX)."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics ve onay"
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent: çerezsiz yüklenir, onayı bekler. after: yalnız onaydan sonra yüklenir."
+
+msgid "Dark mode"
+msgstr "Koyu mod"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto: ziyaretçinin cihazına uyar. off: her zaman açık renk."
+
+msgid "Scroll animations"
+msgstr "Kaydırma animasyonları"
+
+msgid "Archive pages"
+msgstr "Arşiv sayfaları"
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz: kaydırdıkça yeni yazılar gelir. numara: sayfa numaraları."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop: mağaza (WooCommerce). donation: bağış sitesi (Flux Donate)."
+
+msgid "Active campaign card"
+msgstr "Aktif kampanya kartı"
+
+msgid "Active campaign"
+msgstr "Aktif kampanya"
+
+msgid "Bank account: holder"
+msgstr "Banka hesabı: alıcı adı"
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "Havale ile ödeyenlere gösterilir."
+
+msgid "Bank account: IBAN"
+msgstr "Banka hesabı: IBAN"
+
+msgid "Sign-in window: layout"
+msgstr "Giriş penceresi: düzen"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card: tek sütun. split: formun yanında resim."
+
+msgid "Sign-in window: logo"
+msgstr "Giriş penceresi: logo"
+
+msgid "Sign-in window: picture"
+msgstr "Giriş penceresi: resim"
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "Formun yanındaki resim; yoksa renkli bir alan görünür."
+
+msgid "FluxWP theme settings"
+msgstr "FluxWP tema ayarları"
 
 msgid "\\n%s. Hostinger › PHP Yapılandırması\\'ndan 8.2 veya üstünü seçin.\\n"
 msgstr "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
@@ -3471,165 +3723,3 @@ msgstr "Elle seçilmiş liste. \"Otomatiğe dön\" ile iyzico bandı ve etkin sa
 
 msgid "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
 msgstr "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
-
-msgid "Site header"
-msgstr "Site üst bölümü"
-
-msgid "Logo, main menu, search, account and a button. For the Header template part."
-msgstr "Logo, ana menü, arama, hesap ve bir düğme. Üst bölüm (Header) şablon parçası için."
-
-msgid "header"
-msgstr "üst bölüm"
-
-msgid "menu"
-msgstr "menü"
-
-msgid "logo"
-msgstr "logo"
-
-msgid "Logo, menu and buttons in one row"
-msgstr "Logo, menü ve düğmeler tek satırda"
-
-msgid "Logo in the middle, menu below"
-msgstr "Logo ortada, menü altında"
-
-msgid "Transparent on the first section"
-msgstr "İlk bölümün üstünde saydam"
-
-msgid "Button"
-msgstr "Düğme"
-
-msgid "The one thing visitors should do, such as donate. Hidden on small phones when there is no room."
-msgstr "Ziyaretçiden beklenen tek iş, örneğin bağış. Küçük telefonlarda yer kalmayınca gizlenir."
-
-msgid "Menu"
-msgstr "Menü"
-
-msgid "Number of a menu; 0 = the main menu of the site."
-msgstr "Menü numarası; 0 = sitenin ana menüsü."
-
-msgid "Stays at the top while scrolling"
-msgstr "Kaydırırken üstte kalır"
-
-msgid "Account and cart"
-msgstr "Hesap ve sepet"
-
-msgid "Languages"
-msgstr "Diller"
-
-msgid "Pages"
-msgstr "Sayfalar"
-
-msgid "Site footer"
-msgstr "Site alt bölümü"
-
-msgid "Logo, menus, contact details, social accounts and legal links. For the Footer template part."
-msgstr "Logo, menüler, iletişim bilgileri, sosyal hesaplar ve yasal bağlantılar. Alt bölüm (Footer) şablon parçası için."
-
-msgid "footer"
-msgstr "alt bölüm"
-
-msgid "contact"
-msgstr "iletişim"
-
-msgid "Columns"
-msgstr "Sütunlar"
-
-msgid "Simple, in the middle"
-msgstr "Sade, ortada"
-
-msgid "Wide, with a call to action"
-msgstr "Geniş, çağrılı"
-
-msgid "Heading"
-msgstr "Başlık"
-
-msgid "Large sentence at the top. Empty: the tagline of the organisation."
-msgstr "Üstteki büyük cümle. Boşsa kurumun sloganı."
-
-msgid "About"
-msgstr "Hakkında"
-
-msgid "Empty: the description in the organisation profile."
-msgstr "Boşsa kurum profilindeki tanıtım."
-
-msgid "Menus"
-msgstr "Menüler"
-
-msgid "Title"
-msgstr "Başlık"
-
-msgid "Contact details"
-msgstr "İletişim bilgileri"
-
-msgid "From the organisation profile."
-msgstr "Kurum profilinden gelir."
-
-msgid "Address"
-msgstr "Adres"
-
-msgid "WhatsApp"
-msgstr "WhatsApp"
-
-msgid "Social accounts"
-msgstr "Sosyal hesaplar"
-
-msgid "Small print"
-msgstr "Küçük yazı"
-
-msgid "After the copyright line, such as a registration number."
-msgstr "Telif satırından sonra, örneğin sicil numarası."
-
-msgid "Good work starts with a conversation."
-msgstr "İyi işler bir sohbetle başlar."
-
-msgid "Bar above the header"
-msgstr "Üst bölümün üstündeki şerit"
-
-msgid "Contact details and social accounts, or a short announcement. Scrolls away; the header stays."
-msgstr "İletişim bilgileri ve sosyal hesaplar ya da kısa bir duyuru. Kaydırınca gider, üst bölüm kalır."
-
-msgid "announcement"
-msgstr "duyuru"
-
-msgid "Announcement"
-msgstr "Duyuru"
-
-msgid "Text"
-msgstr "Metin"
-
-msgid "Link"
-msgstr "Bağlantı"
-
-msgid "Our office is closed on 1 January."
-msgstr "Ofisimiz 1 Ocak'ta kapalıdır."
-
-msgid "Opening hours"
-msgstr "Çalışma saatleri"
-
-msgid "Secondary"
-msgstr "İkincil"
-
-msgid "Brand"
-msgstr "Marka"
-
-msgid "Header: classic"
-msgstr "Üst bölüm: klasik"
-
-msgid "Header: logo in the middle"
-msgstr "Üst bölüm: logo ortada"
-
-msgid "Header: contact bar and menu"
-msgstr "Üst bölüm: iletişim şeridi ve menü"
-
-msgid "Header: transparent, on the first section"
-msgstr "Üst bölüm: saydam, ilk bölümün üstünde"
-
-msgid "Footer: columns"
-msgstr "Alt bölüm: sütunlar"
-
-msgid "Footer: simple"
-msgstr "Alt bölüm: sade"
-
-msgid "Footer: wide, with a call to action"
-msgstr "Alt bölüm: geniş, çağrılı"

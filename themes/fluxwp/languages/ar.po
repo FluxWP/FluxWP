@@ -3000,3 +3000,168 @@ msgstr "التذييل: عريض، مع دعوة إلى إجراء"
 
 msgid "Automatic (%s)"
 msgstr "تلقائي (%s)"
+
+msgid "Banner text; links allowed."
+msgstr "نص الشريط؛ الروابط مسموحة."
+
+msgid "Active campaign card"
+msgstr "بطاقة الحملة النشطة"
+
+msgid "Cookie banner layout"
+msgstr "تخطيط شريط ملفات الارتباط"
+
+msgid "Active campaign"
+msgstr "الحملة النشطة"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "بريد التواصل العلني في صفحة «قريبًا»؛ إن تُرك فارغًا لا يظهر شيء."
+
+msgid "Store notice message"
+msgstr "رسالة الإشعار المخزن"
+
+msgid "Bank account: IBAN"
+msgstr "الحساب المصرفي: IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "نافذة الدخول: الشعار"
+
+msgid "Empty hides the link."
+msgstr "إن تُرك فارغًا لا يظهر الرابط."
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent: يُحمَّل دون ملفات ارتباط وينتظر الموافقة. after: لا يُحمَّل إلا بعد الموافقة."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop: متجر إلكتروني (WooCommerce). donation: موقع تبرعات (Flux Donate)."
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "السطر أسفل عنوان نافذة الدخول؛ إن تُرك فارغًا لا يظهر شيء."
+
+msgid "Cookie policy page"
+msgstr "صفحة سياسة ملفات تعريف الارتباط"
+
+msgid "Sign-in window: layout"
+msgstr "نافذة الدخول: التخطيط"
+
+msgid "Coming-soon contact email"
+msgstr "بريد صفحة «قريبًا»"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto: يتبع جهاز الزائر. off: فاتح دائمًا."
+
+msgid "Dark mode"
+msgstr "الوضع المظلم"
+
+msgid "Archive pages"
+msgstr "صفحات الأرشيف"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card: عمود واحد. split: صورة بجانب النموذج."
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz: تُحمَّل مقالات أخرى عند التمرير. numara: أرقام الصفحات."
+
+msgid "Scroll reveal animations."
+msgstr "حركات الظهور عند التمرير."
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "عنوان تنبيه المتجر؛ إن تُرك فارغًا يُستخدم النص الافتراضي لنوع الموقع."
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "رسالة صفحة «قريبًا»؛ إن تُركت فارغة يُستخدم النص الافتراضي المترجم."
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card: بطاقة في الزاوية. bar: شريط في الأسفل."
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "عنوان صفحة «قريبًا»؛ إن تُرك فارغًا يُستخدم النص الافتراضي المترجم."
+
+msgid "Bank account: holder"
+msgstr "الحساب المصرفي: صاحب الحساب"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "لون رؤوس الجداول في الصفحات وFlux Wiki وWooCommerce ‏(#RRGGBB)؛ إن تُرك فارغًا يُستخدم لون اللوحة."
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "النص أعلى صفحة الأخبار؛ إن تُرك فارغًا يُستخدم النص الافتراضي المترجم."
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "صورة بجانب النموذج؛ من دونها تظهر لوحة ملوّنة."
+
+msgid "Table header background"
+msgstr "معلومات أساسية عن الجدول"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "زخرفة خلفية أشرطة العناوين والقوائم وبطاقات الموافقة."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics والموافقة"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto: الموقع مفتوح. coming-soon: لا يرى الزوار إلا صفحة «قريبًا». store: صفحات المتجر وحدها تعرض تنبيهًا (يتطلب WooCommerce)."
+
+msgid "Small label on the picture; empty hides it."
+msgstr "وسم صغير فوق الصورة؛ إن تُرك فارغًا يختفي."
+
+msgid "GA4 measurement ID"
+msgstr "GA4 Me ID"
+
+msgid "Store notice title"
+msgstr "عنوان الإشعار المخزن"
+
+msgid "Scroll animations"
+msgstr "الصور المتحركة"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN ‏(TR + 24 رقمًا)؛ تركه فارغًا يمسحه."
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "رسالة تنبيه المتجر؛ إن تُركت فارغة يُستخدم النص الافتراضي لنوع الموقع."
+
+msgid "FluxWP theme settings"
+msgstr "إعدادات قالب FluxWP"
+
+msgid "Sign-in window: picture"
+msgstr "نافذة الدخول: الصورة"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "إظهار شريط ملفات الارتباط عند أول زيارة."
+
+msgid "Coming-soon message"
+msgstr "رسالة شهرية قادمة"
+
+msgid "Background decoration"
+msgstr "زخرفة الخلفية"
+
+msgid "Coming-soon title"
+msgstr "عنوان الموسم القادم"
+
+msgid "Site visibility"
+msgstr "الرؤية الموقعية"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "عنوان نافذة الدخول؛ إن تُرك فارغًا يُستخدم النص الافتراضي المترجم."
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "يظهر لمن يدفع بالتحويل المصرفي."
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "معرّف القياس في Google Analytics 4 ‏(G-XXXXXXX)."
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "إظهار شعار الرأس أعلى نافذة الدخول."
+
+msgid "Sign-in window: heading"
+msgstr "نافذة الدخول: العنوان"
+
+msgid "Sign-in window: text under the heading"
+msgstr "نافذة الدخول: النص أسفل العنوان"
+
+msgid "Sign-in window: picture label"
+msgstr "نافذة الدخول: وسم الصورة"
+
+msgid "Sign-in window: picture title"
+msgstr "نافذة الدخول: عنوان الصورة"
+
+msgid "Sign-in window: picture text"
+msgstr "نافذة الدخول: نص الصورة"

@@ -23,13 +23,12 @@
 			},
 			{
 				"key": "urunler",
-				"type": "posts",
+				"type": "products",
 				"look": "grid",
 				"tone": "soft",
 				"data": {
 					"heading": "Yeni ürünler",
-					"query": { "type": "product", "count": 4, "order": "newest" },
-					"date": false
+					"query": { "type": "product", "count": 4, "order": "newest" }
 				},
 				"anchor": "urunler"
 			},

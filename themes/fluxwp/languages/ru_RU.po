@@ -3000,3 +3000,168 @@ msgstr "Подвал: широкий, с призывом к действию"
 
 msgid "Automatic (%s)"
 msgstr "Автоматически (%s)"
+
+msgid "Banner text; links allowed."
+msgstr "Текст баннера; ссылки разрешены."
+
+msgid "Active campaign card"
+msgstr "Карточка активной кампании"
+
+msgid "Cookie banner layout"
+msgstr "Вид баннера cookie"
+
+msgid "Active campaign"
+msgstr "Активная кампания"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "Публичный e-mail на странице «Скоро открытие»; пусто: не показывать."
+
+msgid "Store notice message"
+msgstr "Сообщение, направленное для уведомления"
+
+msgid "Bank account: IBAN"
+msgstr "Банковский счёт: IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "Окно входа: логотип"
+
+msgid "Empty hides the link."
+msgstr "Пусто: ссылка не показывается."
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent: загружается без cookie и ждёт согласия. after: загружается только после согласия."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop: интернет-магазин (WooCommerce). donation: сайт пожертвований (Flux Donate)."
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "Строка под заголовком окна входа; пусто: не показывать."
+
+msgid "Cookie policy page"
+msgstr "Страница политики cookie"
+
+msgid "Sign-in window: layout"
+msgstr "Окно входа: вид"
+
+msgid "Coming-soon contact email"
+msgstr "E-mail на странице «Скоро открытие»"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto: как на устройстве посетителя. off: всегда светлая."
+
+msgid "Dark mode"
+msgstr "Темный режим"
+
+msgid "Archive pages"
+msgstr "Страницы архива"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card: одна колонка. split: картинка рядом с формой."
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz: записи подгружаются при прокрутке. numara: номера страниц."
+
+msgid "Scroll reveal animations."
+msgstr "Плавное появление при прокрутке."
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "Заголовок уведомления магазина; пусто: текст по умолчанию для типа сайта."
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "Текст страницы «Скоро открытие»; пусто: переведённый текст по умолчанию."
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card: карточка в углу. bar: полоса внизу."
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "Заголовок страницы «Скоро открытие»; пусто: переведённый текст по умолчанию."
+
+msgid "Bank account: holder"
+msgstr "Банковский счёт: владелец"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "Цвет шапки таблиц на страницах, в Flux Wiki и WooCommerce (#RRGGBB); пусто: цвет палитры."
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "Текст вверху страницы новостей; пусто: переведённый текст по умолчанию."
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "Картинка рядом с формой; без неё показывается цветная панель."
+
+msgid "Table header background"
+msgstr "Таблица справочные данные"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "Фоновый узор полос заголовков, меню и карточек согласия."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics и согласие"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto: сайт открыт. coming-soon: посетители видят только страницу «Скоро открытие». store: уведомление только на страницах магазина (нужен WooCommerce)."
+
+msgid "Small label on the picture; empty hides it."
+msgstr "Небольшая метка на картинке; пусто: скрыта."
+
+msgid "GA4 measurement ID"
+msgstr "ID измерения GA4"
+
+msgid "Store notice title"
+msgstr "Название в уведомлении"
+
+msgid "Scroll animations"
+msgstr "Свитки"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN (TR + 24 цифры); пусто: удалить."
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "Текст уведомления магазина; пусто: текст по умолчанию для типа сайта."
+
+msgid "FluxWP theme settings"
+msgstr "Настройки темы FluxWP"
+
+msgid "Sign-in window: picture"
+msgstr "Окно входа: картинка"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "Показывать баннер cookie при первом посещении."
+
+msgid "Coming-soon message"
+msgstr "Идущее сообщение"
+
+msgid "Background decoration"
+msgstr "Фоновый узор"
+
+msgid "Coming-soon title"
+msgstr "Название под названием &lt; &lt; Коминг &gt; &gt;"
+
+msgid "Site visibility"
+msgstr "Видимость"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "Заголовок окна входа; пусто: переведённый текст по умолчанию."
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "Показывается тем, кто платит переводом."
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "Идентификатор Google Analytics 4 (G-XXXXXXX)."
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "Показывать логотип сайта вверху окна входа."
+
+msgid "Sign-in window: heading"
+msgstr "Окно входа: заголовок"
+
+msgid "Sign-in window: text under the heading"
+msgstr "Окно входа: текст под заголовком"
+
+msgid "Sign-in window: picture label"
+msgstr "Окно входа: метка на картинке"
+
+msgid "Sign-in window: picture title"
+msgstr "Окно входа: заголовок на картинке"
+
+msgid "Sign-in window: picture text"
+msgstr "Окно входа: текст на картинке"

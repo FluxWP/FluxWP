@@ -2,7 +2,7 @@
 /** Built by tools/css.py from the headers of assets/css/parts/*.css; do not edit. */
 defined( 'ABSPATH' ) || exit;
 return array(
-	'base' => array( 'mode' => 'always', 'size' => 39650, 'needs' => array() ),
+	'base' => array( 'mode' => 'always', 'size' => 39929, 'needs' => array() ),
 	'icons' => array( 'mode' => 'auto', 'size' => 4555, 'needs' => array( 'is-style-icon-' ) ),
 	'cards' => array( 'mode' => 'auto', 'size' => 4519, 'needs' => array( 'flx-card', 'flx-works', 'flx-noimg' ) ),
 	'slider' => array( 'mode' => 'auto', 'size' => 3325, 'needs' => array( 'flx-slider', 'flx-swiper', 'flx-quote', 'flx-stars' ) ),
