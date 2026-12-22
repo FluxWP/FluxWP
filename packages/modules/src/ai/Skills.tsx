@@ -1,7 +1,8 @@
 // Flux AI › Skills: the list, the edit screen (SKILL.md, Files, Tests), import and the brand kit. Everything goes
 // over the flxAiSkill* and flxAiBrand* operations.
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { Download, Plus } from 'lucide-react';
+import { useState } from 'react';
 import {
   FlxAiSkill,
   FlxAiSkillDelete,
@@ -18,30 +19,42 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxAiSkillDetailFieldsFragment, FlxAiSkillFieldsFragment } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import { Loading, Modal, Tabs } from '@fluxwp/ui';
-import { Card, NoticeBar, Pill, errText, useAi, type AiT, type Notice, Lead } from './common';
+import { Check, Loading, PageActions } from '@fluxwp/ui';
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  DropdownMenuItem,
+  Field,
+  Input,
+  SaveBar,
+  SelectField,
+  SelectOption,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+} from '@fluxwp/ui/reui';
+import { BackLink, ConfirmDialog, Failed, Lead, NoticeBar, RowMenu, Section, errText, firstError, useAi, useLeaveGuard, type Notice } from './common';
 import { Brand, ImportSkills } from './SkillsExtra';
 
 type Skill = FlxAiSkillFieldsFragment;
 type Detail = FlxAiSkillDetailFieldsFragment;
 type View = { kind: 'list' } | { kind: 'edit'; slug: string | null; tab: string } | { kind: 'file'; slug: string; path: string } | { kind: 'import' } | { kind: 'brand' };
-
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
-  return (
-    <div className="flxai-field">
-      <div className="flxai-field-label">{label}</div>
-      <div className="flxai-field-body">
-        {children}
-        {hint && <p className="flxai-hint">{hint}</p>}
-      </div>
-    </div>
-  );
-}
-
-/** First error of a mutation payload, or null when it went through. */
-export function firstError(errors: ReadonlyArray<{ message: string; field?: string | null }> | undefined | null): { text: string; field?: string } | null {
-  return errors?.length ? { text: errors.map((e) => e.message).join(' '), field: errors[0]?.field ?? undefined } : null;
-}
 
 export function toBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -92,7 +105,7 @@ function SkillList({ go }: { go: (v: View) => void }) {
   const restrict = useFlxMutation(FlxAiSkillsSettings, { onSuccess: refresh, onError: fail });
 
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxai-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const o = q.data.flxAiSkills;
   const site = t('This site');
   const groups = new Map<string, Skill[]>();
@@ -108,90 +121,101 @@ function SkillList({ go }: { go: (v: View) => void }) {
     <>
       <NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />
       <Lead text={t('Instruction folders the assistant follows, in the open Agent Skills format (the same SKILL.md folders Claude uses). Chats and scheduled tasks use them by name; edit a skill once and every task that uses it follows the new version.')} />
-      <Card
-        title={
-          <span className="flxai-card-head">
-            {t('Skills')}
-            <span className="flxai-card-acts">
-              <button type="button" className="flxai-btn" onClick={() => go({ kind: 'brand' })}>
-                {t('Brand kit')}
-              </button>
-              <button type="button" className="flxai-btn" onClick={() => go({ kind: 'import' })}>
-                {t('Import')}
-              </button>
-              <button type="button" className="flxai-btn is-primary" onClick={() => go({ kind: 'edit', slug: null, tab: '' })}>
-                {t('New skill')}
-              </button>
-            </span>
-          </span>
-        }
-      >
-        {names.map((g) => (
-          <div key={g}>
-            {names.length > 1 && (
-              <h3 className="flxai-skill-group">
-                {g} <span className="flxai-hint">{num(groups.get(g)?.length ?? 0)}</span>
-              </h3>
-            )}
-            <div className="flxai-skill-grid">
-              {groups.get(g)?.map((s) => (
-                <article key={s.slug} className={'flxai-skill' + (s.status !== 'active' ? ' is-off' : '')}>
-                  <div className="flxai-skill-top">
-                    <strong>{s.name}</strong> {s.status !== 'active' && <Pill>{t('Off')}</Pill>}
+      <PageActions>
+        <Button type="button" variant="outline" onClick={() => go({ kind: 'brand' })}>
+          {t('Brand kit')}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => go({ kind: 'import' })}>
+          {t('Import')}
+        </Button>
+        <Button type="button" onClick={() => go({ kind: 'edit', slug: null, tab: '' })}>
+          <Plus aria-hidden="true" /> {t('New skill')}
+        </Button>
+      </PageActions>
+      {names.map((g) => (
+        <section key={g} className="flxai-stack" aria-label={g}>
+          {names.length > 1 && (
+            <h2 className="flxai-subhead">
+              {g} <span className="flxai-note">{num(groups.get(g)?.length ?? 0)}</span>
+            </h2>
+          )}
+          <div className="flxai-skills">
+            {groups.get(g)?.map((s) => (
+              <Card key={s.slug} size="sm">
+                <CardHeader>
+                  <CardTitle role="heading" aria-level={3}>
+                    {s.name}
+                  </CardTitle>
+                  <CardAction>
+                    <Check switch checked={s.status === 'active'} disabled={busy} aria-label={t('Active') + ' · ' + s.name} onChange={() => toggle.mutate({ input: { slug: s.slug } })} />
+                  </CardAction>
+                </CardHeader>
+                <CardContent className="flxai-skill">
+                  <code>/{s.slug}</code>
+                  <p className="flxai-clamp3">{s.description}</p>
+                  <div className="flxai-row">
+                    {s.bundled ? <Badge variant="secondary">{s.source}</Badge> : <Badge variant="success-light">{t('This site')}</Badge>}
+                    {s.status !== 'active' && <Badge variant="secondary">{t('Off')}</Badge>}
+                    {s.bundled && s.changed && <Badge variant="warning-light">{t('Edited')}</Badge>}
+                    {s.hasScripts && <Badge variant="warning-light">{t('Scripts')}</Badge>}
+                    <span className="flxai-note">{t('v%s', String(s.version))}</span>
+                    {s.fileCount > 0 && <span className="flxai-note">{tn('%s file', '%s files', s.fileCount, num(s.fileCount))}</span>}
+                    {s.tasks > 0 && <span className="flxai-note">{t('Tasks: %s', num(s.tasks))}</span>}
                   </div>
-                  <code className="flxai-skill-slug">/{s.slug}</code>
-                  <p className="flxai-skill-desc">{s.description}</p>
-                  <div className="flxai-skill-meta">
-                    {s.bundled ? <Pill>{s.source}</Pill> : <Pill kind="ok">{t('This site')}</Pill>}
-                    {s.bundled && s.changed && <Pill kind="warn">{t('Edited')}</Pill>}
-                    <span className="flxai-hint">{t('v%s', String(s.version))}</span>
-                    {s.fileCount > 0 && <span className="flxai-hint">{tn('%s file', '%s files', s.fileCount, num(s.fileCount))}</span>}
-                    {s.hasScripts && <Pill kind="warn">{t('Scripts')}</Pill>}
-                    {s.tasks > 0 && <span className="flxai-hint">{t('Tasks: %s', num(s.tasks))}</span>}
-                  </div>
-                  <div className="flxai-skill-acts">
-                    <button type="button" className="flxai-btn is-small" onClick={() => go({ kind: 'edit', slug: s.slug, tab: '' })}>
-                      {t('Edit')}
-                    </button>
-                    <button type="button" className="flxai-btn is-small" disabled={busy} onClick={() => toggle.mutate({ input: { slug: s.slug } })}>
-                      {s.status === 'active' ? t('Turn off') : t('Turn on')}
-                    </button>
-                    <a className="flxai-btn is-small" href={s.exportUrl}>
-                      {t('Export')}
+                </CardContent>
+                <CardFooter className="flxai-row">
+                  <Button type="button" variant="outline" size="sm" onClick={() => go({ kind: 'edit', slug: s.slug, tab: '' })}>
+                    {t('Edit')}
+                  </Button>
+                  <Button asChild variant="ghost" size="sm">
+                    <a href={s.exportUrl}>
+                      <Download aria-hidden="true" /> {t('Export')}
                     </a>
-                    {(!s.bundled || s.changed || s.saved) && (
-                      <button type="button" className={'flxai-btn is-small' + (s.bundled ? '' : ' is-danger')} onClick={() => setAsking(s)}>
+                  </Button>
+                  {(!s.bundled || s.changed || s.saved) && (
+                    <RowMenu name={s.name} disabled={busy}>
+                      <DropdownMenuItem variant={s.bundled ? 'default' : 'destructive'} onSelect={() => setAsking(s)}>
                         {s.bundled ? t('Reset') : t('Delete')}
-                      </button>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+                      </DropdownMenuItem>
+                    </RowMenu>
+                  )}
+                </CardFooter>
+              </Card>
+            ))}
           </div>
-        ))}
-        <p className="flxai-hint">{t('Tip: start a chat message with /name to use a skill, e.g. "/gunluk-brifing only donations"; several work together ("/a /b …"). Ask "/skill-olusturucu" to write and test a new one. Plugins can ship ready skill folders with the flxai_skills filter.')}</p>
-        <label className="flxai-check">
-          <input type="checkbox" checked={o.restrict} disabled={restrict.isPending} onChange={(e) => restrict.mutate({ input: { restrict: e.target.checked } })} />{' '}
+        </section>
+      ))}
+      <Section>
+        <Check checked={o.restrict} disabled={restrict.isPending} onChange={(v) => restrict.mutate({ input: { restrict: v } })}>
           {t('When a message uses a skill, offer only the tools in its allowed-tools list')}
-        </label>
-      </Card>
+        </Check>
+        <p className="flxai-note">{t('Tip: start a chat message with /name to use a skill, e.g. "/gunluk-brifing only donations"; several work together ("/a /b …"). Ask "/skill-olusturucu" to write and test a new one. Plugins can ship ready skill folders with the flxai_skills filter.')}</p>
+      </Section>
       {asking && (
-        <Modal title={asking.bundled ? t('Reset') : t('Delete')} onClose={() => setAsking(null)}>
-          <p>{asking.bundled ? t('Reset "%s" to the version its plugin ships? Your changes are lost.', asking.name) : t('Delete the skill "%s"? Tasks that use it will run without it.', asking.name)}</p>
-          <div className="flxai-appr-acts">
-            <button type="button" className="flxai-btn" onClick={() => setAsking(null)}>
-              {t('Cancel')}
-            </button>
-            <button type="button" className={'flxai-btn' + (asking.bundled ? '' : ' is-danger')} disabled={del.isPending} onClick={() => del.mutate({ input: { slug: asking.slug } })}>
-              {asking.bundled ? t('Reset') : t('Delete')}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={asking.bundled ? t('Reset') : t('Delete')}
+          text={asking.bundled ? t('Reset "%s" to the version its plugin ships? Your changes are lost.', asking.name) : t('Delete the skill "%s"? Tasks that use it will run without it.', asking.name)}
+          action={asking.bundled ? t('Reset') : t('Delete')}
+          busy={del.isPending}
+          onConfirm={() => del.mutate({ input: { slug: asking.slug } })}
+          onClose={() => setAsking(null)}
+        />
       )}
     </>
   );
 }
+
+const Problem = ({ text }: { text: string }) => (
+  <Alert variant="destructive">
+    <AlertDescription>{text}</AlertDescription>
+  </Alert>
+);
+
+const Saved = ({ text }: { text: string }) => (
+  <Alert variant="success" role="status">
+    <AlertDescription>{text}</AlertDescription>
+  </Alert>
+);
 
 function SkillEditor({ slug, tab, go }: { slug: string | null; tab: string; go: (v: View) => void }) {
   const { t } = useAi();
@@ -199,37 +223,40 @@ function SkillEditor({ slug, tab, go }: { slug: string | null; tab: string; go: 
   const qc = useQueryClient();
   const q = useFlxQuery(FlxAiSkill, { slug: slug ?? '' }, { enabled: !!slug });
   const refresh = () => qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxAiSkill, { slug: slug ?? '' }) });
-  const tabs: [string, string][] = [
-    ['', t('SKILL.md')],
-    ['files', t('Files')],
-    ['tests', t('Tests')],
-  ];
   if (slug && q.isLoading) return <Loading />;
   const d = q.data?.flxAiSkill ?? null;
-  if (slug && !d) return <div className="flxai-notice is-error">{q.error?.message || t('Skill not found.')}</div>;
+  if (slug && !d) return <Failed error={{ message: q.error?.message || t('Skill not found.') }} />;
+  const form = (
+    <SkillForm
+      d={d}
+      onSaved={(s) => {
+        refresh();
+        go({ kind: 'edit', slug: s, tab: '' });
+      }}
+      onCancel={() => go({ kind: 'list' })}
+    />
+  );
   return (
     <>
-      <p>
-        <button type="button" className="flxai-link" onClick={() => go({ kind: 'list' })}>
-          ← {t('Skills')}
-        </button>
-      </p>
-      {slug && (
-        <Tabs items={tabs.map(([id, label]) => ({ id, label }))} current={tab} onChange={(k) => go({ kind: 'edit', slug, tab: k })} label={t('Skills')} />
+      <BackLink label={t('Skills')} onClick={() => go({ kind: 'list' })} />
+      {d && slug ? (
+        <Tabs className="flxai-stack" value={tab || 'skill'} onValueChange={(k) => go({ kind: 'edit', slug, tab: k === 'skill' ? '' : k })}>
+          <TabsList variant="line" aria-label={d.skill.name}>
+            <TabsTrigger value="skill">{t('SKILL.md')}</TabsTrigger>
+            <TabsTrigger value="files">{t('Files')}</TabsTrigger>
+            <TabsTrigger value="tests">{t('Tests')}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="skill">{form}</TabsContent>
+          <TabsContent value="files">
+            <FilesTab d={d} go={go} refresh={refresh} />
+          </TabsContent>
+          <TabsContent value="tests">
+            <TestsTab d={d} refresh={refresh} />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        form
       )}
-      {d && tab === 'files' && <FilesTab d={d} go={go} refresh={refresh} />}
-      {d && tab === 'tests' && <TestsTab d={d} refresh={refresh} />}
-      {(!d || (tab !== 'files' && tab !== 'tests')) && (
-        <SkillForm
-          d={d}
-          onSaved={(s) => {
-            refresh();
-            go({ kind: 'edit', slug: s, tab: '' });
-          }}
-          onCancel={() => go({ kind: 'list' })}
-        />
-      )}
-      <span className="flxai-sr">{t('Skills')}</span>
     </>
   );
 }
@@ -239,7 +266,7 @@ function SkillForm({ d, onSaved, onCancel }: { d: Detail | null; onSaved: (slug:
   const [err, setErr] = useState<{ text: string; field?: string } | null>(null);
   const [ok, setOk] = useState(false);
   const s = d?.skill;
-  const [f, setF] = useState(() => ({
+  const [saved, setSaved] = useState(() => ({
     name: s?.name ?? '',
     slug: s?.slug ?? '',
     description: s?.description ?? '',
@@ -250,6 +277,9 @@ function SkillForm({ d, onSaved, onCancel }: { d: Detail | null; onSaved: (slug:
     compatibility: d?.compatibility ?? '',
     active: !s || s.status === 'active',
   }));
+  const [f, setF] = useState(saved);
+  const dirty = JSON.stringify(f) !== JSON.stringify(saved);
+  useLeaveGuard(dirty);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => {
     setOk(false);
     setF((x) => ({ ...x, [k]: v }));
@@ -261,6 +291,7 @@ function SkillForm({ d, onSaved, onCancel }: { d: Detail | null; onSaved: (slug:
       setErr(e);
       if (!e && p?.skill) {
         setOk(true);
+        setSaved(f);
         onSaved(p.skill.skill.slug);
       }
     },
@@ -282,61 +313,69 @@ function SkillForm({ d, onSaved, onCancel }: { d: Detail | null; onSaved: (slug:
         active: f.active,
       },
     });
-  const e = (field: string) => err?.field === field && <p className="flxai-hint is-error">{err.text}</p>;
+  const e = (field: string) => (err?.field === field ? err.text : undefined);
   return (
-    <Card title={s ? t('Edit skill') : t('New skill')}>
-      {err && !err.field && <div className="flxai-notice is-error">{err.text}</div>}
-      {ok && <div className="flxai-notice">{t('Saved.')}</div>}
-      {s?.bundled && <p className="flxai-hint">{t('This skill comes with %s. Your edits are kept on this site; "Reset" brings back the original.', s.source)}</p>}
-      <Field label={t('Title')}>
-        <input className="flxai-input" value={f.name} maxLength={190} placeholder={t('Donor review')} onChange={(x) => set('name', x.target.value)} />
-        {e('name')}
-      </Field>
-      <Field label={t('Name')} hint={t('The skill folder name: lowercase letters, numbers and dashes, up to 64; cannot contain "claude" or "anthropic". Used in chat as /name. Left empty, it is made from the title.')}>
-        <input className="flxai-input code" value={f.slug} maxLength={64} placeholder="bagisci-incelemesi" readOnly={!!s?.bundled} onChange={(x) => set('slug', x.target.value)} />
-        {e('slug')}
-      </Field>
-      <Field label={t('Description')} hint={t('What it does and when to use it, with the words users actually say (e.g. "Use when the user asks for a donor review or loyal donors"). The assistant picks skills by this. Up to 1024 characters, no < or >.')}>
-        <textarea className="flxai-input" rows={3} value={f.description} maxLength={1024} onChange={(x) => set('description', x.target.value)} />
-        <span className={'flxai-hint' + (bad ? ' is-error' : '')}>{t('%s / 1024', num(f.description.length))}</span>
-        {e('description')}
-      </Field>
-      <Field label={t('Instructions')} hint={t('The SKILL.md body, Markdown. Step by step: what to look at, which tools to use, how the result should look. Put long details in references/ files (Files tab) and mention them here.')}>
-        <textarea className="flxai-input code" rows={16} value={f.body} onChange={(x) => set('body', x.target.value)} />
-        {e('body')}
-      </Field>
-      <Field label={t('Allowed tools')} hint={t('allowed-tools: tool names separated by spaces (see Tools); a trailing * matches a prefix (flxcrm_*). A hint for the assistant; with the setting on the Skills page they also limit the tools.')}>
-        <input className="flxai-input code" list="flxai-tool-names" value={f.tools} onChange={(x) => set('tools', x.target.value)} />
+    <form
+      noValidate
+      onSubmit={(x) => {
+        x.preventDefault();
+        submit();
+      }}
+    >
+      <Section title={s ? t('Edit skill') : t('New skill')}>
+        {err && !err.field && <Problem text={err.text} />}
+        {ok && <Saved text={t('Saved.')} />}
+        {s?.bundled && <p className="flxai-note">{t('This skill comes with %s. Your edits are kept on this site; "Reset" brings back the original.', s.source)}</p>}
+        <Field layout="row" label={t('Title')} error={e('name')}>
+          <Input value={f.name} maxLength={190} placeholder={t('Donor review')} onChange={(x) => set('name', x.target.value)} />
+        </Field>
+        <Field layout="row" label={t('Name')} error={e('slug')} help={t('The skill folder name: lowercase letters, numbers and dashes, up to 64; cannot contain "claude" or "anthropic". Used in chat as /name. Left empty, it is made from the title.')}>
+          <Input className="flxai-mono" value={f.slug} maxLength={64} placeholder="bagisci-incelemesi" readOnly={!!s?.bundled} onChange={(x) => set('slug', x.target.value)} />
+        </Field>
+        <Field
+          layout="row"
+          label={t('Description')}
+          error={e('description')}
+          help={
+            <>
+              <span className={bad ? 'flxai-err' : undefined}>{t('%s / 1024', num(f.description.length))}</span> · {t('What it does and when to use it, with the words users actually say (e.g. "Use when the user asks for a donor review or loyal donors"). The assistant picks skills by this. Up to 1024 characters, no < or >.')}
+            </>
+          }
+        >
+          <Textarea rows={3} value={f.description} maxLength={1024} aria-invalid={bad || undefined} onChange={(x) => set('description', x.target.value)} />
+        </Field>
+        <Field layout="row" label={t('Instructions')} error={e('body')} help={t('The SKILL.md body, Markdown. Step by step: what to look at, which tools to use, how the result should look. Put long details in references/ files (Files tab) and mention them here.')}>
+          <Textarea className="flxai-mono" rows={16} value={f.body} onChange={(x) => set('body', x.target.value)} />
+        </Field>
+        <Field layout="row" label={t('Allowed tools')} help={t('allowed-tools: tool names separated by spaces (see Tools); a trailing * matches a prefix (flxcrm_*). A hint for the assistant; with the setting on the Skills page they also limit the tools.')}>
+          <Input className="flxai-mono" list="flxai-tool-names" value={f.tools} onChange={(x) => set('tools', x.target.value)} />
+        </Field>
         <datalist id="flxai-tool-names">
           {(d?.toolNames ?? []).map((n) => (
             <option key={n} value={n} />
           ))}
         </datalist>
-      </Field>
-      <Field label={t('Example output')} hint={t('Saved as references/examples.md.')}>
-        <textarea className="flxai-input code" rows={6} value={f.example} onChange={(x) => set('example', x.target.value)} />
-      </Field>
-      <Field label={t('License')}>
-        <input className="flxai-input" value={f.license} maxLength={200} placeholder="MIT" onChange={(x) => set('license', x.target.value)} />
-      </Field>
-      <Field label={t('Compatibility')}>
-        <input className="flxai-input" value={f.compatibility} maxLength={500} placeholder={t('Needs Flux CRM')} onChange={(x) => set('compatibility', x.target.value)} />
-        {e('compatibility')}
-      </Field>
-      <Field label={t('Status')}>
-        <label className="flxai-check">
-          <input type="checkbox" checked={f.active} onChange={(x) => set('active', x.target.checked)} /> {t('Active')}
-        </label>
-      </Field>
-      <div className="flxai-appr-acts">
-        <button type="button" className="flxai-btn is-primary" disabled={save.isPending || bad} onClick={submit}>
-          {t('Save')}
-        </button>
-        <button type="button" className="flxai-btn" onClick={onCancel}>
-          {t('Back')}
-        </button>
-      </div>
-    </Card>
+        <Field layout="row" label={t('Example output')} help={t('Saved as references/examples.md.')}>
+          <Textarea className="flxai-mono" rows={6} value={f.example} onChange={(x) => set('example', x.target.value)} />
+        </Field>
+        <Field layout="row" label={t('License')}>
+          <Input value={f.license} maxLength={200} placeholder="MIT" onChange={(x) => set('license', x.target.value)} />
+        </Field>
+        <Field layout="row" label={t('Compatibility')} error={e('compatibility')}>
+          <Input value={f.compatibility} maxLength={500} placeholder={t('Needs Flux CRM')} onChange={(x) => set('compatibility', x.target.value)} />
+        </Field>
+        <Field layout="row" group label={t('Status')}>
+          <Check checked={f.active} onChange={(v) => set('active', v)}>
+            {t('Active')}
+          </Check>
+        </Field>
+        <SaveBar label={t('Save')} busy={save.isPending || bad} dirty={dirty} dirtyLabel={t('Unsaved changes')}>
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {t('Back')}
+          </Button>
+        </SaveBar>
+      </Section>
+    </form>
   );
 }
 
@@ -360,81 +399,66 @@ function FilesTab({ d, go, refresh }: { d: Detail; go: (v: View) => void; refres
     up.mutate({ input: { slug, folder, fileName: file.name, contentBase64: await toBase64(file) } });
   };
   return (
-    <Card title={t('Skill folder')}>
+    <Section title={t('Skill folder')}>
       <NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />
-      <p className="flxai-hint">{t('references/ holds documents the assistant reads only when needed, assets/ templates and images, scripts/ code (stored, not run on this server), evals/ tests. Files are also visible in Flux Files.')}</p>
-      {d.skill.bundled && !d.skill.saved && <p className="flxai-hint">{t('Changing a file keeps an edited copy of this skill on the site.')}</p>}
-      <table className="flxai-table">
-        <thead>
-          <tr>
-            <th>{t('File')}</th>
-            <th>{t('Size')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
+      <p className="flxai-note">{t('references/ holds documents the assistant reads only when needed, assets/ templates and images, scripts/ code (stored, not run on this server), evals/ tests. Files are also visible in Flux Files.')}</p>
+      {d.skill.bundled && !d.skill.saved && <p className="flxai-note">{t('Changing a file keeps an edited copy of this skill on the site.')}</p>}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('File')}</TableHead>
+            <TableHead>{t('Size')}</TableHead>
+            <TableHead className="flxai-end">{t('Actions')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>
               <code>SKILL.md</code>
-            </td>
-            <td>—</td>
-            <td>
-              <button type="button" className="flxai-link" onClick={() => go({ kind: 'edit', slug, tab: '' })}>
+            </TableCell>
+            <TableCell>—</TableCell>
+            <TableCell className="flxai-end">
+              <Button type="button" variant="ghost" size="sm" onClick={() => go({ kind: 'edit', slug, tab: '' })}>
                 {t('Edit')}
-              </button>
-            </td>
-          </tr>
+              </Button>
+            </TableCell>
+          </TableRow>
           {d.files.map((f) => (
-            <tr key={f.path}>
-              <td>
+            <TableRow key={f.path}>
+              <TableCell>
                 <code>{f.path}</code>
-              </td>
-              <td>{size(f.size)}</td>
-              <td className="flxai-file-acts">
-                <button type="button" className="flxai-link" onClick={() => go({ kind: 'file', slug, path: f.path })}>
+              </TableCell>
+              <TableCell>{size(f.size)}</TableCell>
+              <TableCell className="flxai-end">
+                <Button type="button" variant="ghost" size="sm" onClick={() => go({ kind: 'file', slug, path: f.path })}>
                   {t('Open')}
-                </button>
-                {' · '}
-                <a href={f.downloadUrl}>{t('Download')}</a>
-                {' · '}
-                <button type="button" className="flxai-link is-danger" onClick={() => setAsking(f.path)}>
+                </Button>
+                <Button asChild variant="ghost" size="sm">
+                  <a href={f.downloadUrl}>{t('Download')}</a>
+                </Button>
+                <Button type="button" variant="destructive" size="sm" onClick={() => setAsking(f.path)}>
                   {t('Delete')}
-                </button>
-              </td>
-            </tr>
+                </Button>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-      <div className="flxai-skill-file-new">
-        <label>
-          {t('Upload to')}{' '}
-          <select className="flxai-input is-small" value={folder} onChange={(e) => setFolder(e.target.value)}>
-            {['references', 'assets', 'scripts', 'evals'].map((x) => (
-              <option key={x} value={x}>
-                {x}/
-              </option>
-            ))}
-          </select>
-        </label>
-        <input type="file" disabled={up.isPending} onChange={(e) => void upload(e.target.files?.[0])} />
-        <button type="button" className="flxai-btn" onClick={() => go({ kind: 'file', slug, path: 'references/' })}>
+        </TableBody>
+      </Table>
+      <div className="flxai-row">
+        <SelectField className="flxai-short" value={folder} aria-label={t('Upload to')} onValueChange={setFolder}>
+          {['references', 'assets', 'scripts', 'evals'].map((x) => (
+            <SelectOption key={x} value={x}>
+              {x}/
+            </SelectOption>
+          ))}
+        </SelectField>
+        <Input type="file" className="flxai-medium" disabled={up.isPending} aria-label={t('Upload to') + ' ' + folder + '/'} onChange={(e) => void upload(e.target.files?.[0])} />
+        <Button type="button" variant="outline" onClick={() => go({ kind: 'file', slug, path: 'references/' })}>
           {t('New text file')}
-        </button>
+        </Button>
       </div>
-      {asking && (
-        <Modal title={t('Delete')} onClose={() => setAsking(null)}>
-          <p>{t('Delete %s?', asking)}</p>
-          <div className="flxai-appr-acts">
-            <button type="button" className="flxai-btn" onClick={() => setAsking(null)}>
-              {t('Cancel')}
-            </button>
-            <button type="button" className="flxai-btn is-danger" disabled={del.isPending} onClick={() => del.mutate({ input: { slug, path: asking } })}>
-              {t('Delete')}
-            </button>
-          </div>
-        </Modal>
-      )}
-    </Card>
+      {asking && <ConfirmDialog title={t('Delete')} text={t('Delete %s?', asking)} action={t('Delete')} busy={del.isPending} onConfirm={() => del.mutate({ input: { slug, path: asking } })} onClose={() => setAsking(null)} />}
+    </Section>
   );
 }
 
@@ -445,17 +469,17 @@ function FileEditor({ slug, path, go }: { slug: string; path: string; go: (v: Vi
   const files: View = { kind: 'edit', slug, tab: 'files' };
   if (!isNew && q.isLoading) return <Loading />;
   const file = q.data?.flxAiSkillFile ?? null;
-  if (!isNew && !file) return <div className="flxai-notice is-error">{q.error?.message || t('The skill has no file "%s".', path)}</div>;
+  if (!isNew && !file) return <Failed error={{ message: q.error?.message || t('The skill has no file "%s".', path) }} />;
   if (file && !file.text)
     return (
-      <Card title={t('%s · file', slug)}>
-        <p className="flxai-hint">
-          {file.note} ({num(file.size)} B)
-        </p>
-        <button type="button" className="flxai-btn" onClick={() => go(files)}>
-          {t('Back')}
-        </button>
-      </Card>
+      <>
+        <BackLink label={t('Files')} onClick={() => go(files)} />
+        <Section title={t('%s · file', slug)}>
+          <p className="flxai-note">
+            {file.note} ({num(file.size)} B)
+          </p>
+        </Section>
+      </>
     );
   return <FileForm slug={slug} path={path} isNew={isNew} initial={file?.content ?? ''} back={() => go(files)} />;
 }
@@ -467,6 +491,8 @@ function FileForm({ slug, path, isNew, initial, back }: { slug: string; path: st
   const [p, setP] = useState(path);
   const [content, setContent] = useState(initial);
   const [err, setErr] = useState<string | null>(null);
+  const dirty = content !== initial || p !== path;
+  useLeaveGuard(dirty);
   const save = useFlxMutation(FlxAiSkillFileSave, {
     onSuccess: (r) => {
       const e = firstError(r.flxAiSkillFileSave?.errors);
@@ -480,25 +506,35 @@ function FileForm({ slug, path, isNew, initial, back }: { slug: string; path: st
     onError: (e) => setErr(errText(e, t('The action could not be completed.'))),
   });
   return (
-    <Card title={t('%s · file', slug)}>
-      {err && <div className="flxai-notice is-error">{err}</div>}
-      <Field label={t('Path')}>
-        <input className="flxai-input code" style={{ width: '100%', maxWidth: 560 }} value={p} readOnly={!isNew} placeholder="references/guide.md" onChange={(e) => setP(e.target.value)} />
-      </Field>
-      <textarea className="flxai-input code" rows={24} value={content} onChange={(e) => setContent(e.target.value)} />
-      <div className="flxai-appr-acts">
-        <button type="button" className="flxai-btn is-primary" disabled={save.isPending || !p || p.endsWith('/')} onClick={() => save.mutate({ input: { slug, path: p, content } })}>
-          {t('Save')}
-        </button>
-        <button type="button" className="flxai-btn" onClick={back}>
-          {t('Back')}
-        </button>
-      </div>
-    </Card>
+    <>
+      <BackLink label={t('Files')} onClick={back} />
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (p && !p.endsWith('/')) save.mutate({ input: { slug, path: p, content } });
+        }}
+      >
+        <Section title={t('%s · file', slug)}>
+          {err && <Problem text={err} />}
+          <Field label={t('Path')}>
+            <Input className="flxai-mono" value={p} readOnly={!isNew} placeholder="references/guide.md" onChange={(e) => setP(e.target.value)} />
+          </Field>
+          <Field label={t('Content')}>
+            <Textarea className="flxai-mono" rows={24} value={content} onChange={(e) => setContent(e.target.value)} />
+          </Field>
+          <SaveBar label={t('Save')} busy={save.isPending || !p || p.endsWith('/')} dirty={dirty} dirtyLabel={t('Unsaved changes')}>
+            <Button type="button" variant="outline" onClick={back}>
+              {t('Back')}
+            </Button>
+          </SaveBar>
+        </Section>
+      </form>
+    </>
   );
 }
 
-const yes = (b: boolean) => <Pill kind={b ? 'ok' : 'err'}>{b ? '✓' : '✕'}</Pill>;
+const yes = (b: boolean) => <Badge variant={b ? 'success-light' : 'destructive-light'}>{b ? '✓' : '✕'}</Badge>;
 
 function TestsTab({ d, refresh }: { d: Detail; refresh: () => void }) {
   const { t, num, usd } = useAi();
@@ -548,118 +584,124 @@ function TestsTab({ d, refresh }: { d: Detail; refresh: () => void }) {
   };
   const r = d.results;
   const side = (label: string, s: Detail['results']['functional'][number]['with']) => (
-    <div className="flxai-skill-side">
+    <div className="flxai-stack">
       <h4>
         {label} · {t('%1$s/%2$s checks', num(s.passed), num(s.total))}
       </h4>
-      <p className="flxai-hint">{t('%1$s in · %2$s out tokens · %3$s · %4$s s', num(s.in), num(s.out), usd(s.cost), num(s.ms / 1000, 1))}</p>
-      <pre>{s.output}</pre>
+      <p className="flxai-note">{t('%1$s in · %2$s out tokens · %3$s · %4$s s', num(s.in), num(s.out), usd(s.cost), num(s.ms / 1000, 1))}</p>
+      <pre className="flxai-pre">{s.output}</pre>
     </div>
   );
+  const edit = (i: number, v: Partial<(typeof cases)[number]>) => {
+    setSaved(false);
+    setCases((x) => x.map((y, j) => (j === i ? { ...y, ...v } : y)));
+  };
   return (
-    <Card>
-      {err && <div className="flxai-notice is-error">{err}</div>}
-      {saved && <div className="flxai-notice">{t('Saved.')}</div>}
-      <h2>{t('Trigger test')}</h2>
-      <p className="flxai-hint">{t('Does the assistant pick this skill from its name and description alone? One prompt per line: "+" should use the skill, "-" should not. Aim for 90% or more.')}</p>
-      <textarea className="flxai-input code" rows={8} value={trig} placeholder={'+ …\n- …'} onChange={(e) => (setSaved(false), setTrig(e.target.value))} />
-      <h2>{t('Functional tests')}</h2>
-      <p className="flxai-hint">{t('A request and what a good answer must contain (one check per line). The test answers it with and without the skill (no tools, nothing is changed) and compares checks, tokens and cost.')}</p>
-      {cases.map((c, i) => (
-        <div key={i} className="flxai-skill-case">
-          <strong>{i < d.evals.cases.length ? `#${d.evals.cases[i]?.id}` : t('New test')}</strong>
-          <textarea className="flxai-input" rows={2} value={c.prompt} placeholder={t('Request')} onChange={(e) => setCases((x) => x.map((y, j) => (j === i ? { ...y, prompt: e.target.value } : y)))} />
-          <textarea className="flxai-input code" rows={3} value={c.expect} placeholder={t('Checks, one per line')} onChange={(e) => setCases((x) => x.map((y, j) => (j === i ? { ...y, expect: e.target.value } : y)))} />
-        </div>
-      ))}
-      <div className="flxai-appr-acts">
-        <button type="button" className="flxai-btn" disabled={save.isPending} onClick={submit}>
-          {t('Save tests')}
-        </button>
-      </div>
-      <h2>{t('Run')}</h2>
-      <p className="flxai-hint">{t('Each run uses the chat model and is billed like a short chat (purpose "skill_test" in Logs).')}</p>
-      <div className="flxai-appr-acts">
-        <button type="button" className="flxai-btn is-primary" disabled={run.isPending || !d.evals.triggers.length} onClick={() => go('trigger')}>
-          {running === 'trigger' ? t('Running…') : t('Run trigger test')}
-        </button>
-        {d.evals.cases.map((c) => (
-          <button key={c.id} type="button" className="flxai-btn" disabled={run.isPending} onClick={() => go('functional', c.id)}>
-            {running === 'functional' + c.id ? t('Running…') : t('Run test #%s', c.id)}
-          </button>
+    <>
+      {err && <Problem text={err} />}
+      {saved && <Saved text={t('Saved.')} />}
+      <Section title={t('Trigger test')}>
+        <p className="flxai-note">{t('Does the assistant pick this skill from its name and description alone? One prompt per line: "+" should use the skill, "-" should not. Aim for 90% or more.')}</p>
+        <Textarea className="flxai-mono" rows={8} value={trig} placeholder={'+ …\n- …'} aria-label={t('Trigger test')} onChange={(e) => (setSaved(false), setTrig(e.target.value))} />
+      </Section>
+      <Section title={t('Functional tests')}>
+        <p className="flxai-note">{t('A request and what a good answer must contain (one check per line). The test answers it with and without the skill (no tools, nothing is changed) and compares checks, tokens and cost.')}</p>
+        {cases.map((c, i) => (
+          <Field key={i} group label={i < d.evals.cases.length ? `#${d.evals.cases[i]?.id}` : t('New test')}>
+            <Textarea rows={2} value={c.prompt} placeholder={t('Request')} aria-label={t('Request')} onChange={(e) => edit(i, { prompt: e.target.value })} />
+            <Textarea className="flxai-mono" rows={3} value={c.expect} placeholder={t('Checks, one per line')} aria-label={t('Checks, one per line')} onChange={(e) => edit(i, { expect: e.target.value })} />
+          </Field>
         ))}
-      </div>
-      {!r.trigger && !r.functional.length && <p className="flxai-hint">{t('No results yet.')}</p>}
-      {r.trigger && (
-        <div className="flxai-skill-res">
-          <h3>
-            {t('Trigger test')} · <span className={'flxai-rate' + (r.trigger.rate >= 90 ? ' is-ok' : ' is-warn')}>{t('%s% correct', num(r.trigger.rate))}</span>
-          </h3>
-          <p className="flxai-hint">
-            {t('%1$s of %2$s prompts · %3$s · %4$s', num(r.trigger.hits), num(r.trigger.total), usd(r.trigger.cost), r.trigger.ts.label)}
-            {r.trigger.partial ? ' · ' + t('Stopped early (time limit); run again for the rest.') : ''}
-          </p>
-          <table className="flxai-table">
-            <thead>
-              <tr>
-                <th>{t('Prompt')}</th>
-                <th>{t('Expected')}</th>
-                <th>{t('Picked skills')}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {r.trigger.rows.map((x, i) => (
-                <tr key={i}>
-                  <td>{x.query}</td>
-                  <td>{x.shouldTrigger ? t('Use') : t('Do not use')}</td>
-                  <td>
-                    <code>{x.picked.join(', ') || '—'}</code>
-                  </td>
-                  <td>{yes(x.triggered === x.shouldTrigger)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div>
+          <Button type="button" variant="outline" disabled={save.isPending} onClick={submit}>
+            {t('Save tests')}
+          </Button>
         </div>
-      )}
-      {r.functional.map((f) => (
-        <div key={f.id} className="flxai-skill-res">
-          <h3>{t('Test #%s', f.id)}</h3>
-          <p className="flxai-hint">
-            {f.prompt} · {f.ts.label}
-          </p>
-          {f.checks.length > 0 && (
-            <table className="flxai-table">
-              <thead>
-                <tr>
-                  <th>{t('Check')}</th>
-                  <th>{t('With skill')}</th>
-                  <th>{t('Without')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {f.checks.map((c, i) => (
-                  <tr key={i}>
-                    <td>{c.text}</td>
-                    <td>{yes(c.with)}</td>
-                    <td>{yes(c.without)}</td>
-                  </tr>
+      </Section>
+      <Section title={t('Run')}>
+        <p className="flxai-note">{t('Each run uses the chat model and is billed like a short chat (purpose "skill_test" in Logs).')}</p>
+        <div className="flxai-row">
+          <Button type="button" disabled={run.isPending || !d.evals.triggers.length} onClick={() => go('trigger')}>
+            {running === 'trigger' ? t('Running…') : t('Run trigger test')}
+          </Button>
+          {d.evals.cases.map((c) => (
+            <Button key={c.id} type="button" variant="outline" disabled={run.isPending} onClick={() => go('functional', c.id)}>
+              {running === 'functional' + c.id ? t('Running…') : t('Run test #%s', c.id)}
+            </Button>
+          ))}
+        </div>
+        {!r.trigger && !r.functional.length && <p className="flxai-note">{t('No results yet.')}</p>}
+        {r.trigger && (
+          <>
+            <h3 className="flxai-subhead">
+              {t('Trigger test')} <Badge variant={r.trigger.rate >= 90 ? 'success-light' : 'warning-light'}>{t('%s% correct', num(r.trigger.rate))}</Badge>
+            </h3>
+            <p className="flxai-note">
+              {t('%1$s of %2$s prompts · %3$s · %4$s', num(r.trigger.hits), num(r.trigger.total), usd(r.trigger.cost), r.trigger.ts.label)}
+              {r.trigger.partial ? ' · ' + t('Stopped early (time limit); run again for the rest.') : ''}
+            </p>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('Prompt')}</TableHead>
+                  <TableHead>{t('Expected')}</TableHead>
+                  <TableHead>{t('Picked skills')}</TableHead>
+                  <TableHead>{t('Result')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {r.trigger.rows.map((x, i) => (
+                  <TableRow key={i}>
+                    <TableCell>{x.query}</TableCell>
+                    <TableCell>{x.shouldTrigger ? t('Use') : t('Do not use')}</TableCell>
+                    <TableCell>
+                      <code>{x.picked.join(', ') || '—'}</code>
+                    </TableCell>
+                    <TableCell>{yes(x.triggered === x.shouldTrigger)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          )}
-          {f.note && <p>
-            <em>{f.note}</em>
-          </p>}
-          <div className="flxai-skill-sides">
-            {side(t('With skill'), f.with)}
-            {side(t('Without'), f.without)}
+              </TableBody>
+            </Table>
+          </>
+        )}
+        {r.functional.map((f) => (
+          <div key={f.id} className="flxai-stack">
+            <h3 className="flxai-subhead">{t('Test #%s', f.id)}</h3>
+            <p className="flxai-note">
+              {f.prompt} · {f.ts.label}
+            </p>
+            {f.checks.length > 0 && (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('Check')}</TableHead>
+                    <TableHead>{t('With skill')}</TableHead>
+                    <TableHead>{t('Without')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {f.checks.map((c, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{c.text}</TableCell>
+                      <TableCell>{yes(c.with)}</TableCell>
+                      <TableCell>{yes(c.without)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+            {f.note && (
+              <p>
+                <em>{f.note}</em>
+              </p>
+            )}
+            <div className="flxai-sides">
+              {side(t('With skill'), f.with)}
+              {side(t('Without'), f.without)}
+            </div>
           </div>
-        </div>
-      ))}
-    </Card>
+        ))}
+      </Section>
+    </>
   );
 }
-
-export type { AiT };

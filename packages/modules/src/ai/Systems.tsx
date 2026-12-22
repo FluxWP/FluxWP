@@ -3,11 +3,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { FlxAiSystems, FlxAiSystemsUpdate } from '@fluxwp/graphql/operations';
+import type { FlxAiSystemsQuery } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import { Loading } from '@fluxwp/ui';
+import { Check, DataTable, Loading, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Card, NoticeBar, Pill, errText, useAi, type Notice, Lead } from './common';
+import { Failed, Lead, NoticeBar, errText, useAi, type Notice } from './common';
 import { SystemSettings } from './SystemSettings';
+
+type System = FlxAiSystemsQuery['flxAiSystems'][number];
 
 export function Systems() {
   const system = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('system');
@@ -15,7 +19,7 @@ export function Systems() {
 }
 
 function SystemList() {
-  const { t, num, usd } = useAi();
+  const { t, num, usd, lang } = useAi();
   const host = useHost();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
@@ -30,71 +34,62 @@ function SystemList() {
     onError: (e) => setNotice({ kind: 'error', text: errText(e, t('The action could not be completed.')) }),
   });
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxai-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const adminUrl = host.adminUrl ?? '';
+  const columns: DataTableColumn<System>[] = [
+    {
+      id: 'system',
+      label: t('System'),
+      minPreset: 'simple',
+      render: (s) => (
+        <div className="flxai-cell">
+          <strong>{s.label}</strong>
+          <code>{s.source}</code>
+        </div>
+      ),
+    },
+    { id: 'on', label: t('On'), minPreset: 'simple', locked: true, render: (s) => <Check switch checked={s.on} aria-label={s.label} disabled={update.isPending} onChange={(on) => update.mutate({ input: { systems: [{ source: s.source, on }] } })} /> },
+    {
+      id: 'status',
+      label: t('Status'),
+      render: (s) => (!s.installed ? <Badge variant="secondary">{t('not installed')}</Badge> : !s.active ? <Badge variant="secondary">{t('plugin inactive')}</Badge> : !s.on ? <Badge variant="destructive-light">{t('AI off')}</Badge> : <Badge variant="success-light">{t('working')}</Badge>),
+    },
+    { id: 'model', label: t('Model'), render: (s) => s.modelLabel || s.model || '—' },
+    { id: 'calls', label: t('Requests (30 days)'), className: 'flxai-num', render: (s) => num(s.calls) + (s.tools ? ' + ' + num(s.tools) : '') },
+    { id: 'tokens', label: t('Tokens'), className: 'flxai-num', render: (s) => num(s.tokens) },
+    { id: 'cost', label: t('Cost'), minPreset: 'simple', className: 'flxai-num', render: (s) => usd(s.cost) },
+    { id: 'errors', label: t('Errors'), className: 'flxai-num', render: (s) => num(s.errors) },
+    { id: 'used', label: t('Last used'), render: (s) => s.lastUsed?.label ?? '—' },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      minPreset: 'simple',
+      locked: true,
+      render: (s) => (
+        <div className="flxai-row is-end is-tight">
+          <Button asChild variant="ghost" size="xs">
+            <a href={adminUrl + 'admin.php?page=flx-ai-log&days=30&source=' + encodeURIComponent(s.source)}>{t('Logs')}</a>
+          </Button>
+          {s.hasAiSettings && (
+            <Button asChild variant="ghost" size="xs">
+              <a href={adminUrl + 'admin.php?page=flx-ai-systems&system=' + encodeURIComponent(s.source)}>{t('AI settings')}</a>
+            </Button>
+          )}
+          {s.settingsPage && s.active && (
+            <Button asChild variant="ghost" size="xs">
+              <a href={adminUrl + s.settingsPage.replace(/^\//, '')}>{t('Its settings')}</a>
+            </Button>
+          )}
+        </div>
+      ),
+    },
+  ];
   return (
     <>
       <NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />
       <Lead text={t('Plugins that use Flux AI. A system switched off here cannot send AI requests; its own settings stay as they are.')} />
-      <Card>
-        <div className="flxai-tscroll">
-          <table className="flxai-table flxai-systems">
-            <thead>
-              <tr>
-                <th>{t('On')}</th>
-                <th>{t('System')}</th>
-                <th>{t('Status')}</th>
-                <th>{t('Model')}</th>
-                <th className="num">{t('Requests (30 days)')}</th>
-                <th className="num">{t('Tokens')}</th>
-                <th className="num">{t('Cost')}</th>
-                <th className="num">{t('Errors')}</th>
-                <th>{t('Last used')}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {q.data.flxAiSystems.map((s) => (
-                <tr key={s.source}>
-                  <td>
-                    <input type="checkbox" className="flxai-syscheck" checked={s.on} aria-label={s.label} disabled={update.isPending} onChange={(e) => update.mutate({ input: { systems: [{ source: s.source, on: e.target.checked }] } })} />
-                  </td>
-                  <td>
-                    <strong>{s.label}</strong>
-                    <br />
-                    <code>{s.source}</code>
-                  </td>
-                  <td>
-                    {!s.installed ? <Pill>{t('not installed')}</Pill> : !s.active ? <Pill>{t('plugin inactive')}</Pill> : !s.on ? <Pill kind="err">{t('AI off')}</Pill> : <Pill>{t('working')}</Pill>}
-                  </td>
-                  <td className="flxai-nowrap">{s.modelLabel || s.model || '—'}</td>
-                  <td className="num">{num(s.calls) + (s.tools ? ' + ' + num(s.tools) : '')}</td>
-                  <td className="num">{num(s.tokens)}</td>
-                  <td className="num">{usd(s.cost)}</td>
-                  <td className="num">{num(s.errors)}</td>
-                  <td>{s.lastUsed?.label ?? '—'}</td>
-                  <td className="flxai-syslinks">
-                    <a href={adminUrl + 'admin.php?page=flx-ai-log&days=30&source=' + encodeURIComponent(s.source)}>{t('Logs')}</a>
-                    {s.hasAiSettings && (
-                      <>
-                        {' · '}
-                        <a href={adminUrl + 'admin.php?page=flx-ai-systems&system=' + encodeURIComponent(s.source)}>{t('AI settings')}</a>
-                      </>
-                    )}
-                    {s.settingsPage && s.active && (
-                      <>
-                        {' · '}
-                        <a href={adminUrl + s.settingsPage.replace(/^\//, '')}>{t('Its settings')}</a>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="flxai-note">{t('The Model column is the model that system uses. Change it under Settings › Per-plugin model. Requests to a disabled system are rejected and show as "Disabled" in the log.')}</p>
-      </Card>
+      <DataTable<System> id="flxai-systems" label={t('Connected systems')} locale={lang} rows={q.data.flxAiSystems} rowId={(s) => s.source} columns={columns} features={['resizing', 'reordering']} busy={update.isPending} />
+      <p className="flxai-note">{t('The Model column is the model that system uses. Change it under Settings › Per-plugin model. Requests to a disabled system are rejected and show as "Disabled" in the log.')}</p>
     </>
   );
 }

@@ -1,18 +1,21 @@
 // Flux AI › Awaiting approval: the actions the assistant prepared in chats and scheduled tasks, and open change
 // requests. Nothing changes on the site until the user approves; the input can be edited first.
 import { useQueryClient } from '@tanstack/react-query';
+import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { FlxAiApprovalDecide, FlxAiApprovals, FlxAiChangeDecide } from '@fluxwp/graphql/operations';
 import type { FlxAiApprovalQueueFieldsFragment } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import { Loading } from '@fluxwp/ui';
+import { DataTable, Empty, Loading, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Card, NoticeBar, Pill, errText, useAi, type Notice, Lead } from './common';
+import { Failed, Lead, NoticeBar, errText, useAi, type Notice } from './common';
 
 type Item = FlxAiApprovalQueueFieldsFragment['items'][number];
+type Change = FlxAiApprovalQueueFieldsFragment['changes'][number];
 
 export function Approvals() {
-  const { t, num } = useAi();
+  const { t, num, lang } = useAi();
   const host = useHost();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
@@ -44,102 +47,140 @@ export function Approvals() {
   });
 
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxai-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const { items, changes } = q.data.flxAiApprovals;
   const adminUrl = host.adminUrl ?? '';
   const chatUrl = (id: number, extra = '') => `${adminUrl}admin.php?page=flx-ai-chat&flxai_chat=${id}${extra}`;
   const busy = decide.isPending || change.isPending;
   const run = (it: Item, approve: boolean, withEdit = false) => decide.mutate({ input: { chatId: it.chatId, callId: it.callId, approve, args: withEdit ? edits[it.callId] ?? it.args : null } });
-  const ago = (l: string) => l;
+  const from = (r: Item | Change, title: string) => (
+    <div className="flxai-cell">
+      <span>{r.taskId ? <Badge variant="info-light">{t('Scheduled task')}</Badge> : <Badge variant="secondary">{t('Chat')}</Badge>}</span>
+      {title}
+    </div>
+  );
+
+  const changeColumns: DataTableColumn<Change>[] = [
+    {
+      id: 'change',
+      label: t('Change request'),
+      minPreset: 'simple',
+      render: (c) => (
+        <div className="flxai-cell">
+          <strong>
+            {t('Change request #%s', num(c.id))} · {c.title}
+          </strong>
+          <small>{c.created.label}</small>
+        </div>
+      ),
+    },
+    { id: 'from', label: t('Source'), render: (c) => from(c, c.taskTitle) },
+    {
+      id: 'files',
+      label: t('Files'),
+      minPreset: 'simple',
+      locked: true,
+      render: (c) => (
+        <ul className="flxai-files">
+          {c.files.map((f) => (
+            <li key={f.path}>
+              <Badge variant={f.op === 'add' ? 'success-light' : f.op === 'delete' ? 'destructive-light' : 'secondary'}>{f.op === 'add' ? t('added') : f.op === 'delete' ? t('deleted') : t('changed')}</Badge>
+              <code>{f.path}</code>
+              <span className="flxai-diffcount">
+                <b>+{num(f.add)}</b> <i>−{num(f.del)}</i>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      minPreset: 'simple',
+      locked: true,
+      render: (c) => (
+        <div className="flxai-row is-end">
+          <Button type="button" size="sm" disabled={busy} onClick={() => change.mutate({ input: { id: c.id, merge: true } })}>
+            {t('Merge')}
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => change.mutate({ input: { id: c.id, merge: false } })}>
+            {t('Reject')}
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href={chatUrl(c.chatId, `&flxai_ws=${c.id}`)}>{t('Review the diff')}</a>
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  // The input stays in view: nobody approves what they have not seen.
+  const itemColumns: DataTableColumn<Item>[] = [
+    {
+      id: 'tool',
+      label: t('Tool'),
+      minPreset: 'simple',
+      render: (it) => (
+        <div className="flxai-cell">
+          <strong>{it.title}</strong>
+          <code>{it.tool}</code>
+          <small>{it.time.label}</small>
+          {it.note && <span className="flxai-prewrap">{it.note}</span>}
+        </div>
+      ),
+    },
+    { id: 'from', label: t('Source'), render: (it) => from(it, it.taskId ? it.taskTitle : it.chatTitle || t('New chat')) },
+    {
+      id: 'input',
+      label: t('Input'),
+      minPreset: 'simple',
+      locked: true,
+      className: 'flxai-col-input',
+      render: (it) =>
+        it.callId in edits ? (
+          <div className="flxai-stack">
+            <Textarea className="flxai-mono" aria-label={t('Input')} rows={Math.min(18, Math.max(5, it.args.split('\n').length + 2))} spellCheck={false} value={edits[it.callId]} onChange={(e) => setEdits((s) => ({ ...s, [it.callId]: e.target.value }))} />
+            <p className="flxai-note">{t('Change the values (JSON) and approve; the action runs with your version.')}</p>
+            <Button type="button" size="sm" disabled={busy} onClick={() => run(it, true, true)}>
+              {t('Approve with changes')}
+            </Button>
+          </div>
+        ) : (
+          <pre className="flxai-pre">{it.args.slice(0, 4000)}</pre>
+        ),
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      minPreset: 'simple',
+      locked: true,
+      render: (it) => (
+        <div className="flxai-row is-end">
+          <Button type="button" size="sm" disabled={busy} onClick={() => run(it, true)}>
+            {t('Approve')}
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => run(it, false)}>
+            {t('Reject')}
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy} aria-expanded={it.callId in edits} onClick={() => setEdits((e) => (it.callId in e ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== it.callId)) : { ...e, [it.callId]: it.args }))}>
+            {t('Edit and approve')}
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href={chatUrl(it.chatId)}>{t('Open in chat')}</a>
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <>
       <NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />
       <Lead text={t('Actions the assistant prepared in your chats and scheduled tasks. Nothing changes on the site until you approve. You can edit the input before approving.')} />
-      {changes.map((c) => (
-        <Card key={'pr' + c.id}>
-          <header className="flxai-appr-head">
-            <div>
-              <div className="flxai-appr-title">{t('Change request #%s', num(c.id))} · {c.title}</div>
-              <div className="flxai-hint">
-                {c.taskId ? <Pill kind="ok">{t('Scheduled task')}</Pill> : <Pill>{t('Chat')}</Pill>} {c.taskTitle} · {ago(c.created.label)}
-              </div>
-            </div>
-            <a className="flxai-btn is-small" href={chatUrl(c.chatId, `&flxai_ws=${c.id}`)}>
-              {t('Review the diff')}
-            </a>
-          </header>
-          <ul className="flxai-pr-files">
-            {c.files.map((f) => (
-              <li key={f.path}>
-                <Pill>{f.op === 'add' ? t('added') : f.op === 'delete' ? t('deleted') : t('changed')}</Pill> <code>{f.path}</code>{' '}
-                <span className="flxai-pr-n">
-                  <b>+{num(f.add)}</b> <i>−{num(f.del)}</i>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="flxai-appr-acts">
-            <button type="button" className="flxai-btn is-primary" disabled={busy} onClick={() => change.mutate({ input: { id: c.id, merge: true } })}>
-              {t('Merge')}
-            </button>
-            <button type="button" className="flxai-btn" disabled={busy} onClick={() => change.mutate({ input: { id: c.id, merge: false } })}>
-              {t('Reject')}
-            </button>
-          </div>
-        </Card>
-      ))}
-      {!items.length && !changes.length && (
-        <Card>
-          <p>
-            <strong>{t('Nothing is waiting for approval.')}</strong>
-          </p>
-          <p className="flxai-hint">{t('When the assistant or a scheduled task wants to change something (create a draft, update a setting, send a message), it appears here.')}</p>
-        </Card>
-      )}
-      {items.map((it) => {
-        const open = it.callId in edits;
-        return (
-          <Card key={it.callId}>
-            <header className="flxai-appr-head">
-              <div>
-                <div className="flxai-appr-title">
-                  {it.title} <code>{it.tool}</code>
-                </div>
-                <div className="flxai-hint">
-                  {it.taskId ? <Pill kind="ok">{t('Scheduled task')}</Pill> : <Pill>{t('Chat')}</Pill>} {it.taskId ? it.taskTitle : it.chatTitle || t('New chat')} · {ago(it.time.label)}
-                </div>
-              </div>
-              <a className="flxai-btn is-small" href={chatUrl(it.chatId)}>
-                {t('Open in chat')}
-              </a>
-            </header>
-            {it.note && <p className="flxai-appr-note">{it.note}</p>}
-            <div className="flxai-tl-k">{t('Input')}</div>
-            <pre className="flxai-tl-pre">{it.args.slice(0, 4000)}</pre>
-            <div className="flxai-appr-acts">
-              <button type="button" className="flxai-btn is-primary" disabled={busy} onClick={() => run(it, true)}>
-                {t('Approve')}
-              </button>
-              <button type="button" className="flxai-btn" disabled={busy} onClick={() => run(it, false)}>
-                {t('Reject')}
-              </button>
-              <button type="button" className="flxai-btn" disabled={busy} onClick={() => setEdits((e) => (open ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== it.callId)) : { ...e, [it.callId]: it.args }))}>
-                {t('Edit and approve')}
-              </button>
-            </div>
-            {open && (
-              <div className="flxai-appr-edit">
-                <textarea className="flxai-input" rows={Math.min(18, Math.max(5, it.args.split('\n').length + 2))} spellCheck={false} value={edits[it.callId]} onChange={(e) => setEdits((s) => ({ ...s, [it.callId]: e.target.value }))} />
-                <p className="flxai-hint">{t('Change the values (JSON) and approve; the action runs with your version.')}</p>
-                <button type="button" className="flxai-btn is-primary" disabled={busy} onClick={() => run(it, true, true)}>
-                  {t('Approve with changes')}
-                </button>
-              </div>
-            )}
-          </Card>
-        );
-      })}
+      {!items.length && !changes.length && <Empty icon={<ShieldCheck size={22} aria-hidden="true" />} title={t('Nothing is waiting for approval.')} body={t('When the assistant or a scheduled task wants to change something (create a draft, update a setting, send a message), it appears here.')} />}
+      {changes.length > 0 && <DataTable<Change> id="flxai-changes" label={t('Change request')} locale={lang} rows={changes} rowId={(c) => String(c.id)} columns={changeColumns} features={['resizing', 'reordering']} busy={busy} />}
+      {items.length > 0 && <DataTable<Item> id="flxai-approvals" label={t('Awaiting approval')} locale={lang} rows={items} rowId={(it) => it.callId} columns={itemColumns} features={['resizing', 'reordering']} busy={busy} />}
     </>
   );
 }
