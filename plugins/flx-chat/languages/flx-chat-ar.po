@@ -5208,3 +5208,96 @@ msgstr "أعطى المتبرع التوكيل للتبرع #%d في المحا�
 
 msgid "%1$s recorded the proxy of donation #%2$d."
 msgstr "سجّل %1$s التوكيل للتبرع #%2$d."
+
+msgid "Execution date and place"
+msgstr "تاريخ ومكان التنفيذ"
+
+msgid "Seed not found."
+msgstr "لم يتم العثور على بيانات الاختبار."
+
+msgid "from a bank statement"
+msgstr "من كشف حساب بنكي"
+
+msgid "by hand"
+msgstr "يدويًا"
+
+msgid "Please select a different chat to merge."
+msgstr "اختر محادثة أخرى للدمج."
+
+msgid "Only chats on the same connection can be merged."
+msgstr "يمكن دمج المحادثات على الاتصال نفسه فقط."
+
+msgid "Group or site chats cannot be merged."
+msgstr "لا يمكن دمج محادثات المجموعات أو الموقع."
+
+msgid "Chats with two different phone numbers cannot be merged."
+msgstr "لا يمكن دمج محادثتين برقمي هاتف مختلفين."
+
+msgid "%1$s merged hidden-number chat (%2$s) into this chat"
+msgstr "دمج %1$s محادثة برقم مخفي (%2$s) في هذه المحادثة"
+
+msgid "Merged duplicate hidden-number chat (%s) into this chat"
+msgstr "دُمجت محادثة مكررة برقم مخفي (%s) في هذه المحادثة"
+
+msgid "A phone number cannot be linked to this chat."
+msgstr "لا يمكن ربط رقم هاتف بهذه المحادثة."
+
+msgid "This chat already has a phone number."
+msgstr "لهذه المحادثة رقم هاتف بالفعل."
+
+msgid "%1$s linked phone number %2$s to this chat"
+msgstr "ربط %1$s رقم الهاتف %2$s بهذه المحادثة"
+
+msgid "Close without saving?"
+msgstr "هل تريد الإغلاق دون حفظ؟"
+
+msgid "E.g. +90 532 123 45 67"
+msgstr "مثال: ‎+90 532 123 45 67"
+
+msgid "E.g. Ahmet Yılmaz"
+msgstr "مثال: Ahmet Yılmaz"
+
+msgid "Handoff and instructions"
+msgstr "التحويل والتعليمات"
+
+msgid "Make a new secret key? The current webhook address stops working; press \"Set up webhook\" afterwards."
+msgstr "هل تريد إنشاء مفتاح سري جديد؟ سيتوقف عنوان الويب هوك الحالي عن العمل؛ اضغط بعد ذلك على «قم بإعداد خطاف الويب»."
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "No WhatsApp line yet"
+msgstr "لا يوجد خط واتساب بعد"
+
+msgid "No report yet"
+msgstr "لا يوجد تقرير بعد"
+
+msgid "People who are writing are answered first; no summary starts while someone is being answered or waiting. Chats quiet for {h} hours are summarized only between {w}. At most {m} jobs run at once, {r} workers are reserved for replies (a benchmark counts as one). Refreshes every 10 s."
+msgstr "يتم الرد على الأشخاص الذين يكتبون أولاً؛ لا يبدأ أي ملخص أثناء الرد على شخص ما أو انتظاره. يتم تلخيص الدردشات الهادئة لمدة {h} ساعات فقط بين {w}. في معظم مهام {m} التي يتم تشغيلها مرة واحدة، يتم حجز عمال {r} للردود (يتم احتساب المعيار كواحد). يتم التحديث كل 10 ثواني"
+
+msgid "Replace the text you are editing?"
+msgstr "هل تريد استبدال النص الذي تحرره؟"
+
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
+
+msgid "Sending… %1$d / %2$d"
+msgstr "جارٍ الإرسال… %1$d / %2$d"
+
+msgid "Something went wrong."
+msgstr "حدث خطأ ما."
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "What do you want to change?"
+msgstr "ماذا تريد أن تغيّر؟"
+
+msgid "You have unsaved changes"
+msgstr "لديك تغييرات غير محفوظة"
+
+msgid "not active"
+msgstr "غير نشط"
+
+msgid "{n} sec"
+msgstr "{n} ث"

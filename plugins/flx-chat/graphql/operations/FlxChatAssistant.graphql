@@ -1,0 +1,21 @@
+query FlxChatAssistant {
+  flxChatAssistant {
+    ready
+    enabled
+    problem
+    testOnly
+    model
+    modelEdit
+    cacheMode
+    hasClaude
+    month { ...FlxChatMonthFields }
+    roles { value label }
+    thinkLevels { value label }
+    staff { databaseId name short phone tail }
+    sharedKeys
+    seeds { id label desc icon }
+    actions { role label text icon }
+    prompt { ...FlxChatPromptFields }
+    docs { ...FlxChatAssistantDocItem }
+  }
+}

@@ -1,0 +1,3 @@
+query FlxChatEditorSessions($filter: FlxChatEditorFilter, $search: String) {
+  flxChatEditorSessions(filter: $filter, search: $search) { databaseId title archived updated hasDraft }
+}

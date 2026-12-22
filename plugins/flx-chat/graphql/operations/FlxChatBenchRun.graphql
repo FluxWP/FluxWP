@@ -1,0 +1,28 @@
+query FlxChatBenchRun($id: Int!, $since: Int) {
+  flxChatBenchRun(id: $id, since: $since) {
+    run { ...FlxChatBenchRunFields }
+    promptText
+    results {
+      databaseId
+      group
+      title
+      status
+      handoff
+      cost
+      ms
+      criteria
+      state
+      background { ...FlxChatTestBackgroundFields }
+      transcript {
+        role
+        text
+        who
+        scripted
+        auto
+        tools
+        usage { ...FlxChatAiUsageFields }
+      }
+      checks { key pass detail score }
+    }
+  }
+}

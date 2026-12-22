@@ -1,0 +1,6 @@
+mutation FlxChatBenchScenariosReset($input: FlxChatBenchScenariosResetInput!) {
+  flxChatBenchScenariosReset(input: $input) {
+    scenarios { ...FlxChatBenchScenarioFields }
+    errors { code message field }
+  }
+}

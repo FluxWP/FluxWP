@@ -1,4 +1,4 @@
-# flx-chat 1.53.0
+# flx-chat 1.93.0
 
 - Faz: 2
 - Durum: ✱
@@ -19,7 +19,9 @@ Bölüm 1: sohbet, mesaj, `flxChatUpdates` ve sohbet sayfasının işlemleri Gra
 | `GET /wp-json/flx-chat/v1/app/media/{id}` | flx-chat | İmzalı süreli adres; uygulama medyayı başlıksız açar | Aynı `FlxFile` |
 | `admin-post.php?action=flxc_export` | flx-chat | Toplu sohbet dosyası (en çok 1000); PHP ~60 sn | Tek sohbet metni `flxChatExport` |
 | `admin-post.php?action=flxc_receipt` | flx-chat | Dekont binary; Flux Donate de bu adresi açar. Klasik indirme sohbet görünürlüğü süzmez | `FlxFile.url`. GraphQL dekont mutation'ı sohbeti süzer |
-| Rapor gönderimi (`flxc_reports_tick`) | flx-chat | Hostinger WP-Cron çalıştırmaz. `spawn_cron` kalıcı çözüm değil. Jobs ile aynı jetonlu loopback | Durum `flxChatReportStatus`, çalıştır `flxChatReportRun` |
+| Rapor gönderimi (`flxc_reports_tick`) | flx-chat | Hostinger WP-Cron çalıştırmaz. `spawn_cron` kalıcı çözüm değil. Jobs ile aynı jetonlu loopback | Elle gönderim `flxChatReportSend`. `flxChatReportStatus` / `flxChatReportRun` ve jetonlu loopback açık borç; bugün hâlâ `spawn_cron` |
 
 
-1.53.0: Sohbetler `flx_admin_screen` kabuğunda (inline, tam yükseklik), React varsayılan; klasik app.js/app.css/js-strings ve `ui_flux` ayarı silindi (Ahmet 2026-11-25 kararı). Asistan, Ayarlar, Raporlar hâlâ klasik PHP.
+1.53.0: Sohbetler `flx_admin_screen` kabuğunda (inline, tam yükseklik), React varsayılan; klasik app.js/app.css/js-strings ve `ui_flux` ayarı silindi (Ahmet 2026-11-25 kararı). Asistan, Ayarlar, Raporlar klasik PHP kaldı (1.93.0'da taşındı).
+
+1.93.0: Asistan, Ayarlar ve Raporlar React + GraphQL (modüller `flxc-assistant`, `flxc-settings`, `flxc-reports`; 74 işlem). Dört sayfa da kabukta yerinde açılır, klasik PHP görünümü kalmadı. Envanter ve açık borçlar `docs/graphql/ESLEME/flx-chat.md`, "Klasik ekranların envanteri".

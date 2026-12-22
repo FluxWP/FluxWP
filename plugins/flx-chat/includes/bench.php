@@ -2030,6 +2030,57 @@ add_action(
 
 /* ---------- REST ---------- */
 
+/** Yeni çalıştırma açar ve arka planda başlatır (REST ve GraphQL). */
+function flxc_bench_start( array $p ) {
+	$e = flxc_bench_need_ai();
+	if ( $e ) {
+		return $e;
+	}
+	$r = flxc_bench_create_run( $p );
+	if ( is_wp_error( $r ) ) {
+		$r->add_data( array( 'status' => 400 ) );
+		return $r;
+	}
+	flxc_bench_update_run( $r['id'], array( 'beat' => time() ) );
+	flxc_bench_kick( $r['id'] );
+	return $r;
+}
+
+/** Çalıştırmanın sonuçları; $since: canlı izlemede yalnız yeni ve süren sonuçlar. */
+function flxc_bench_results( $run_id, $since = 0 ) {
+	global $wpdb;
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'bench_results' ) . " WHERE run_id = %d AND status <> 'skipped' AND ( id > %d OR status = 'running' ) ORDER BY id", $run_id, $since ), ARRAY_A ); // phpcs:ignore
+	return array_map( 'flxc_bench_result_for_js', (array) $rows );
+}
+
+/** Durdurur ya da (yeni ücret limitiyle) kaldığı yerden sürdürür. */
+function flxc_bench_set_state( $run_id, $resume, $limit = 0.0 ) {
+	$run = flxc_bench_run_row( (int) $run_id );
+	if ( ! $run ) {
+		return new WP_Error( 'flxc_bench', __( 'Run not found.', 'flx-chat' ), array( 'status' => 404 ) );
+	}
+	if ( 'done' !== $run['status'] ) {
+		$f = array( 'status' => $resume ? 'running' : 'stopped' );
+		if ( $resume ) {
+			$f['beat'] = time();
+			if ( (float) $limit > 0 ) {
+				$f['limit_usd'] = min( 100, (float) $limit );
+			}
+		}
+		flxc_bench_update_run( $run['id'], $f );
+		if ( $resume ) {
+			flxc_bench_kick( $run['id'] );
+		}
+	}
+	return flxc_bench_run_row( $run['id'] );
+}
+
+function flxc_bench_delete_run( $run_id ) {
+	global $wpdb;
+	$wpdb->delete( flxc_table( 'bench_results' ), array( 'run_id' => (int) $run_id ) );
+	$wpdb->delete( flxc_table( 'bench_runs' ), array( 'id' => (int) $run_id ) );
+}
+
 function flxc_bench_need_ai() {
 	return flxc_ai_ready() ? null : new WP_Error( 'flxc_ai', __( 'First enter an API key and model under Settings › AI.', 'flx-chat' ), array( 'status' => 400 ) );
 }
@@ -2118,17 +2169,10 @@ add_action(
 				'/bot/bench/runs',
 				'POST',
 				function ( WP_REST_Request $req ) {
-					$e = flxc_bench_need_ai();
-					if ( $e ) {
-						return $e;
-					}
-					$r = flxc_bench_create_run( (array) $req->get_json_params() );
+					$r = flxc_bench_start( (array) $req->get_json_params() );
 					if ( is_wp_error( $r ) ) {
-						$r->add_data( array( 'status' => 400 ) );
 						return $r;
 					}
-					flxc_bench_update_run( $r['id'], array( 'beat' => time() ) );
-					flxc_bench_kick( $r['id'] );
 					return array( 'run' => flxc_bench_run_for_js( $r ) );
 				},
 			),
@@ -2136,7 +2180,6 @@ add_action(
 				'/bot/bench/runs/(?P<id>\d+)',
 				'GET',
 				function ( WP_REST_Request $req ) {
-					global $wpdb;
 					$run = flxc_bench_run_row( (int) $req['id'] );
 					if ( ! $run ) {
 						return new WP_Error( 'flxc_bench', __( 'Run not found.', 'flx-chat' ), array( 'status' => 404 ) );
@@ -2144,12 +2187,9 @@ add_action(
 					if ( 'running' === $run['status'] ) {
 						flxc_bench_revive();
 					}
-					// since: canlı izlemede yalnız yeni ve süren sonuçlar.
-					$since = (int) $req->get_param( 'since' );
-					$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . flxc_table( 'bench_results' ) . " WHERE run_id = %d AND status <> 'skipped' AND ( id > %d OR status = 'running' ) ORDER BY id", $run['id'], $since ), ARRAY_A ); // phpcs:ignore
 					return array(
 						'run'     => flxc_bench_run_for_js( $run ) + array( 'promptText' => (string) $run['prompt_text'], 'queue' => (array) ( $run['meta']['queue'] ?? array() ) ),
-						'results' => array_map( 'flxc_bench_result_for_js', (array) $rows ),
+						'results' => flxc_bench_results( (int) $run['id'], (int) $req->get_param( 'since' ) ),
 					);
 				},
 			),
@@ -2164,9 +2204,7 @@ add_action(
 				'/bot/bench/runs/(?P<id>\d+)',
 				'DELETE',
 				function ( WP_REST_Request $req ) {
-					global $wpdb;
-					$wpdb->delete( flxc_table( 'bench_results' ), array( 'run_id' => (int) $req['id'] ) );
-					$wpdb->delete( flxc_table( 'bench_runs' ), array( 'id' => (int) $req['id'] ) );
+					flxc_bench_delete_run( (int) $req['id'] );
 					return array( 'runs' => flxc_bench_runs_list() );
 				},
 			),
@@ -2187,28 +2225,8 @@ add_action(
 				'/bot/bench/runs/(?P<id>\d+)/state',
 				'POST',
 				function ( WP_REST_Request $req ) {
-					$run = flxc_bench_run_row( (int) $req['id'] );
-					if ( ! $run ) {
-						return new WP_Error( 'flxc_bench', __( 'Run not found.', 'flx-chat' ), array( 'status' => 404 ) );
-					}
-					$to = 'resume' === $req->get_param( 'action' ) ? 'running' : 'stopped';
-					$f  = array( 'status' => $to );
-					if ( 'running' === $to ) {
-						$lim = (float) $req->get_param( 'limit' );
-						if ( $lim > 0 ) {
-							$f['limit_usd'] = min( 100, $lim );
-						}
-					}
-					if ( 'done' !== $run['status'] ) {
-						if ( 'running' === $to ) {
-							$f['beat'] = time();
-						}
-						flxc_bench_update_run( $run['id'], $f );
-						if ( 'running' === $to ) {
-							flxc_bench_kick( $run['id'] );
-						}
-					}
-					return array( 'run' => flxc_bench_run_for_js( flxc_bench_run_row( $run['id'] ) ) );
+					$run = flxc_bench_set_state( (int) $req['id'], 'resume' === $req->get_param( 'action' ), (float) $req->get_param( 'limit' ) );
+					return is_wp_error( $run ) ? $run : array( 'run' => flxc_bench_run_for_js( $run ) );
 				},
 			),
 		);

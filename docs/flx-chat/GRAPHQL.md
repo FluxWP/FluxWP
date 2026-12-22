@@ -1,6 +1,6 @@
-# Flux Chat GraphQL (bölüm 1)
+# Flux Chat GraphQL
 
-Uç: `/graphql`. Temsilci `flxc_use`, yönetici `flxc_manage`. Rapor cap'leri (`flx_reports_manage`, `flx_reports_receive`, `flx_reports_view`) bu paketin kataloğunda. İşlemler `plugins/flx-chat/graphql/operations/` (18). Servisler `includes/services/`. Şema `includes/graphql/schema.php`.
+Uç: `/graphql`. Temsilci `flxc_use`, yönetici `flxc_manage`. Rapor cap'leri (`flx_reports_manage`, `flx_reports_receive`, `flx_reports_view`) bu paketin kataloğunda. İşlemler `plugins/flx-chat/graphql/operations/` (74). Servisler `includes/services/`. Şema `includes/graphql/`: `schema.php` (sohbet), `schema-settings.php`, `schema-reports.php`, `schema-assistant.php`, `schema-bench.php`.
 
 REST `flx-chat/v1` duruyor. `apps/mobile` ve `packages/core` aynı uçları kullanır. GraphQL mutation'ları REST'in çağırdığı servislerden geçer (`FLXC_Chat_Service`, `FLXC_Message_Service`, `FLXC_Desk_Service`); gönderim `flxc_send` içinden yapılır. Tarih alanları `FlxDateTime` (`flx_gql_datetime`). `created_at` GMT'dir (`flxc_now`). Milisaniye sayaçları (`ts`, `rev`, `lastMs`, `since`) `String` kalır çünkü GraphQL `Int` 32 bittir. Gönderimde ayrı bir hız sınırı yok; klasik yol da koymaz.
 
@@ -30,14 +30,23 @@ Giden dosya `POST /flx/v1/upload` bağlam `flx-chat/outbound`, sonra `flxChatMes
 
 `flxChatDonationRecord` mevcut `flxc_create_donation` çağrısını yapar. Sertifika aynı şekilde `flxc_make_certificate`. Donate ve Certificates GraphQL'i gelince ekran onların mutation'ına geçer. İkinci kalıcı API yok.
 
-## Sonraki bölümler
+## Ayarlar
 
-- Asistan sayfası, ayarlar, rapor ekranı.
-- Rapor gönderimi: `spawn_cron` değil. Jobs ile aynı jetonlu loopback (kalıcı istisna) + `flxChatReportStatus` + `flxChatReportRun`.
-- Ayarlardaki kurulum adresi `?t=<secret>` taşır. `FlxChatSettings` bu adresi vermez. Yöneticiye özel `flxChatWebhookUrlReveal` (flx-social `flxSocialTickKeyReveal` kalıbı).
-- Geçmiş içe aktarma, AI düzenleyici / test / prompt turu ve bench adımı PHP ~60 sn sınırını aşabilir. Adım adım ya da mevcut loopback.
-- Kişi kartındaki sohbet bölümü `gql/flx-crm-2` (PR #333) sonra.
+`flxChatSettings` ve `flxChatSettingsSave` (`flxc_manage`). Kaydetme yalnız gönderilen alanları değiştirir. API anahtarı okunmaz: `connections[].hasApiKey` var mı yok mu söyler, `apiKey` yalnız yazılır ve boşsa eskisi kalır. Webhook adresi `?t=<secret>` taşıdığı için yalnız `flxChatWebhookUrlReveal` ile gelir; `renew: true` gizli anahtarı yeniler. Bağlantı testi, QR, webhook kurma ve durum mutation'dır çünkü dış servise istek atar. Geçmiş içe aktarma (`flxChatConnectionImport`) parça parçadır; istemci bitene kadar yeniden çağırır.
+
+## Raporlar
+
+`flxChatReports` ailesi `flx_reports_manage` ya da `flxc_manage` ister. `flxChatReportSend` bir çağrıda en çok birkaç kişiye gönderir ve kaldığı yeri `next` ile verir. Genel raporu yalnız `flx_reports_view` olan alır. Zamanlanmış gönderim `flxc_reports_tick` ile çalışır (jetonlu loopback'e geçiş açık borç).
+
+## Asistan ve benchmark
+
+Hepsi `flxc_manage`. Uzun işler adım adımdır: `flxChatEditorStep` ve `flxChatBenchRunStep` bir istekte bir adım atar. Test sohbetinin durumu (`state`, `FlxJSON`) istemcide durur ve her turda geri gönderilir; sohbet, mesaj ya da kayıt oluşmaz. Benchmark sunucuda jetonlu loopback ile ilerler, ekran takılan çalıştırmayı `flxChatBenchRunStep` ile iter. Ekranlar 10 saniyede bir sorar ve sekme gizliyken durur.
 
 ## wp-admin
 
-Klasik sohbet sayfası varsayılan kalır. React ekranı (`packages/modules/src/whatsapp`) GraphQL kullanır; bağış/sertifika sihirbazı, dekont eşleme, hafıza, hatırlatıcı, kara liste yönetimi, geçmişi temizleme, toplu dışa aktarma, asistan kullanımı, mesaj düzenleme ve herkesten silme arayüzü klasik sayfadadır.
+Dört sayfa da React: Sohbetler `packages/modules/src/whatsapp`, diğerleri `packages/modules/src/chat-admin`. Çeviriler `python3 plugins/flx-chat/tools/i18n.py` ile üretilir (PHP ve ekran metinleri aynı kaynaktan, `plugins/flx-chat/tools/translations.json` yeni metinler).
+
+## Kalanlar
+
+- Kişi kartındaki sohbet bölümü `gql/flx-crm-2` (PR #333) sonra.
+- Eski asistan ekranının REST uçları duruyor; liste `docs/graphql/ESLEME/flx-chat.md`, "Açık borç".

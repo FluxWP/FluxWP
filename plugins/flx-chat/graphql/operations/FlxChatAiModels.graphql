@@ -1,0 +1,6 @@
+query FlxChatAiModels($refresh: Boolean) {
+  flxChatAiModels(refresh: $refresh) {
+    models { id name family provider context priceIn priceOut tools vision }
+    providers { value label }
+  }
+}

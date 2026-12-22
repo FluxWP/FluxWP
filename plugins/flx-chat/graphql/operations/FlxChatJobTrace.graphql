@@ -1,0 +1,19 @@
+query FlxChatJobTrace($id: Int!) {
+  flxChatJobTrace(id: $id) {
+    text
+    thinkLevel
+    loop
+    continued
+    error
+    steps {
+      model
+      ms
+      tokensIn
+      tokensOut
+      cost
+      thinking
+      text
+      tools { name args result ms }
+    }
+  }
+}

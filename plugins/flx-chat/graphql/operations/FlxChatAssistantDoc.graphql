@@ -1,0 +1,6 @@
+query FlxChatAssistantDoc($id: String!) {
+  flxChatAssistantDoc(id: $id) {
+    ...FlxChatAssistantDocItem
+    body
+  }
+}

@@ -1,0 +1,139 @@
+fragment FlxChatSettingsFields on FlxChatSettings {
+  brandName
+  accent
+  sendRead
+  agentSignature
+  restrictAgents
+  showGroups
+  unifyPhone
+  deleteEveryoneHours
+  pollInterval
+  deleteData
+  welcomeEnabled
+  welcomeText
+  awayEnabled
+  awayText
+  awayDays
+  awayStart
+  awayEnd
+  awayThrottle
+  agentsDonations
+  agentsCertificates
+  chipsBar
+  msgDonationPending
+  msgDonationDone
+  msgReceipt
+  bankText
+  aiProvider
+  aiModel
+  aiModelBot
+  aiModelVision
+  aiModelAudio
+  aiTemperature
+  aiAutoSuggest
+  aiInstructions
+  botEnabled
+  botScope
+  botTestOnly
+  botTestNumbers
+  botPauseMinutes
+  botPauseHours
+  botDailyLimit
+  botStaffDailyLimit
+  botPresets
+  botContextHours
+  botTypes
+  botReceiptAi
+  botPriceFooter
+  bankHolder
+  bankIban
+  bankDesc
+  donateUrl
+  payBankWithCard
+  staffOwnIban
+  staffIbanDonor
+  staffCashTrust
+  staffDisappearing
+  staffNewNumbers
+  staffInstRemind
+  staffInstTime
+  botAfterPayment
+  botCancelText
+  botLimitText
+  botHandoffText
+  botFallbackText
+  botFallbackWait
+  botTimeBudget
+  botMaxSteps
+  botReactionConfirm
+  botNotifyNumbers
+  botHandoffWords
+  botLangCurrency
+  botInstructions
+  botOptoutText
+  memEnabled
+  memAfterHours
+  workersMax
+  workersReserved
+  presenceOn
+  syncGapOn
+  memWindowFrom
+  memWindowTo
+  botReactions
+  botVoice
+  botVoiceMax
+  botWidgets
+  benefCertNotify
+  benefCertText
+  remEnabled
+  remTime
+  remMax
+  staffOn
+  donorMsgsTo
+  donorMsgsPhone
+  refMsgs
+  refNotify
+  staffDonorText
+  refCertNotify
+  refCertText
+  staffCertMax
+  staffQueryOn
+  staffQueryPreview
+  staffQueryMax
+  emailVerify
+  verifyTtl
+  verifyMaxFails
+  verifyPhoneChannel
+  verifyFailText
+  verifyMsg
+  botSiteSearch
+  botSiteTypes
+  botSiteExclude
+  mirrorGroup
+  mirrorEnabled
+  notifyToGroup
+  connections {
+    id label source sources { value label } typeLabel baseUrl instance hasApiKey selfChat state virtual usable chats
+    lastWebhookAt { relative }
+  }
+  archived { id label into archivedAt { label } }
+  labels { id name color }
+  botThink { role label level }
+  botPersonRules
+  botGroups { id level trigger }
+  context {
+    mailOn connectionsUrl certificatesOn donateOn rolesOn aiOn aiReady aiProblem
+    aiProviders { value label }
+    aiUsageMonth aiUsageCalls aiUsageTokens aiUsageCost
+    imagesOn imagesPlugin siteName timezone openNow agents
+    newSource newSources { value label }
+    donationTypes { value label }
+    postTypes { name label auto }
+    thinkingLevels { value label }
+    mirrorError pricePreview
+    defaults {
+      msgDonationPending msgDonationDone msgReceipt bankText bankHolder bankIban donateUrl cancelText
+      handoffWords benefCertText refCertText verifyFailText verifyMsg
+    }
+  }
+}

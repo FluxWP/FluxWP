@@ -538,24 +538,35 @@ function flxc_rest_editor_session( WP_REST_Request $req ) {
 	return $s ? array( 'session' => flxc_editor_for_js( $s ) ) : flxc_rest_editor_not_found();
 }
 
-/** Ad, arşiv, test sıfırlama ve taslağın akıbeti (published / discarded). */
 function flxc_rest_editor_session_update( WP_REST_Request $req ) {
-	$s = flxc_editor_get( (int) $req['id'] );
+	$s = flxc_editor_update( (int) $req['id'], (array) $req->get_params() );
+	return is_wp_error( $s ) ? $s : array( 'session' => flxc_editor_for_js( $s ), 'sessions' => flxc_editor_list( 'all' ) );
+}
+
+/**
+ * Ad, arşiv, test sıfırlama ve taslağın akıbeti (published / saved / discarded). REST ve GraphQL.
+ *
+ * @param int   $id Oturum.
+ * @param array $in title?, status?, test_reset?, draft?.
+ * @return array|WP_Error Kaydedilen oturum.
+ */
+function flxc_editor_update( $id, array $in ) {
+	$s = flxc_editor_get( (int) $id );
 	if ( ! $s ) {
 		return flxc_rest_editor_not_found();
 	}
-	$title = $req->get_param( 'title' );
+	$title = $in['title'] ?? null;
 	if ( is_string( $title ) && '' !== trim( $title ) ) {
 		$s['title'] = sanitize_text_field( $title );
 	}
-	$status = $req->get_param( 'status' );
+	$status = $in['status'] ?? null;
 	if ( in_array( $status, array( 'active', 'archived' ), true ) ) {
 		$s['status'] = $status;
 	}
-	if ( $req->get_param( 'test_reset' ) ) {
+	if ( ! empty( $in['test_reset'] ) ) {
 		$s['data']['test'] = array( 'history' => array(), 'state' => array(), 'bg' => null );
 	}
-	$draft = $req->get_param( 'draft' );
+	$draft = $in['draft'] ?? null;
 	if ( 'published' === $draft && null !== $s['data']['draft'] ) {
 		$s['data']['base']   = $s['data']['draft'];
 		$s['data']['draft']  = null;
@@ -570,18 +581,22 @@ function flxc_rest_editor_session_update( WP_REST_Request $req ) {
 		$s['data']['msgs'][] = array( 'role' => 'user', 'content' => '[Yönetici taslaktan vazgeçti; yayındaki metin geçerli.]' );
 		$s['data']['msgs'][] = array( 'role' => 'assistant', 'content' => 'Tamam.' );
 	}
-	$s = flxc_editor_save( $s );
-	return array( 'session' => flxc_editor_for_js( $s ), 'sessions' => flxc_editor_list( 'all' ) );
+	return flxc_editor_save( $s );
 }
 
 function flxc_rest_editor_session_delete( WP_REST_Request $req ) {
+	return flxc_editor_delete( (int) $req['id'] ) ? array( 'ok' => true ) : flxc_rest_editor_not_found();
+}
+
+/** Oturumu siler; oturum yoksa ya da başkasınınsa false. */
+function flxc_editor_delete( $id ) {
 	global $wpdb;
-	$s = flxc_editor_get( (int) $req['id'] );
+	$s = flxc_editor_get( (int) $id );
 	if ( ! $s ) {
-		return flxc_rest_editor_not_found();
+		return false;
 	}
 	$wpdb->delete( flxc_table( 'editor_sessions' ), array( 'id' => (int) $s['id'] ) );
-	return array( 'ok' => true );
+	return true;
 }
 
 /**
@@ -589,11 +604,16 @@ function flxc_rest_editor_session_delete( WP_REST_Request $req ) {
  * Cevap: {session, done}. done=false ise istemci aynı oturumla tekrar çağırır.
  */
 function flxc_rest_editor_step( WP_REST_Request $req ) {
+	$approve = $req->get_param( 'approve' );
+	return flxc_editor_do_step( (int) $req->get_param( 'session_id' ), (string) $req->get_param( 'text' ), is_array( $approve ) ? $approve : null, $req->get_param( 'model' ) );
+}
+
+/** Tek bir düzenleyici adımı (REST ve GraphQL). */
+function flxc_editor_do_step( $id, $text, $approve = null, $model = '' ) {
 	if ( ! flxc_ai_ready() ) {
 		return new WP_Error( 'flxc_ai', __( 'First enter an API key and model under Settings › AI.', 'flx-chat' ), array( 'status' => 400 ) );
 	}
-	$id   = (int) $req->get_param( 'session_id' );
-	$text = trim( (string) $req->get_param( 'text' ) );
+	$text = trim( (string) $text );
 	if ( $id ) {
 		$s = flxc_editor_get( $id );
 		if ( ! $s ) {
@@ -610,8 +630,7 @@ function flxc_rest_editor_step( WP_REST_Request $req ) {
 			'data'   => flxc_editor_blank( flxc_bot_prompt_template() ),
 		);
 	}
-	$d       = &$s['data'];
-	$approve = $req->get_param( 'approve' );
+	$d = &$s['data'];
 	if ( '' !== $text ) {
 		flxc_editor_cancel_queue( $d, 'Yönetici yeni mesaj yazdı; bu işlem iptal edildi.' );
 		$d['msgs'][] = array( 'role' => 'user', 'content' => mb_substr( $text, 0, 6000 ) );
@@ -631,7 +650,7 @@ function flxc_rest_editor_step( WP_REST_Request $req ) {
 			$d['view'][] = array( 't' => 'tool', 'text' => __( 'Reading not allowed', 'flx-chat' ) );
 		}
 	}
-	$model = flxc_clean_model_id( $req->get_param( 'model' ) );
+	$model = flxc_clean_model_id( $model );
 	$r     = flxc_editor_model_no_tools( $model ) && ! $d['queue'] ? flxc_editor_step_json( $d, $model ) : flxc_editor_step( $d, $model );
 	if ( is_wp_error( $r ) ) {
 		$d['view'][] = array( 't' => 'error', 'text' => $r->get_error_message() );

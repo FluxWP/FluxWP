@@ -1,0 +1,9 @@
+mutation FlxChatReportSend($input: FlxChatReportSendInput!) {
+  flxChatReportSend(input: $input) {
+    sent
+    done
+    total
+    next
+    errors { code message field }
+  }
+}

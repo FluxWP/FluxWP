@@ -1,0 +1,8 @@
+mutation FlxChatEditorStep($input: FlxChatEditorStepInput!) {
+  flxChatEditorStep(input: $input) {
+    session { ...FlxChatEditorSessionFields }
+    done
+    month { ...FlxChatMonthFields }
+    errors { code message field }
+  }
+}
