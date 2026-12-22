@@ -8,6 +8,7 @@
 - Sohbet: model listesi alınamadığında pencerede açık bir hata iletisi görünür. Cevaptaki madde işaretleri geri geldi; Arapça gibi sağdan sola yazılan paragraflar kendi yönünde dizilir.
 - Düzeltme: API anahtarı alanlarına yazarken imleç artık her harften sonra alandan çıkmaz.
 - Düzeltme: Bağlı sistemler ekranındaki "Kayıtlar" ve "Araçları yönet" bağlantıları, listeyi o sistemle süzülmüş açar.
+- Düzeltme: Sohbetin çalışma alanındaki kod düzenleyicisi koyu temada okunur; satırlar ve çerçeve temanın renklerini kullanır.
 
 ## 0.38.9
 
