@@ -342,4 +342,20 @@ flxt_ok( ! isset( $c['head']['x-litespeed-tag'] ), 'http: no cache tag on the co
 // Language filter: REST-like. A GraphQL request lists every language unless one is asked for.
 flxt_same( true, flxl_uri_is_graphql( '/graphql?queryId=x' ) && flxl_uri_is_graphql( '/blog/graphql' ) && ! flxl_uri_is_graphql( '/graphql-plugin/' ), 'request: the GraphQL address is recognised' );
 
+// A list of pages reads all their languages with one query, not one per link.
+$flxl_pages = array();
+for ( $i = 0; $i < 5; $i++ ) {
+	$flxl_pages[] = (int) wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Prime ' . $i ) );
+}
+wp_cache_flush();
+array_map( 'get_post', $flxl_pages );
+flxl_index();
+flxl_prime_languages( $flxl_pages );
+$flxl_before = $GLOBALS['wpdb']->num_queries;
+$flxl_langs  = array_unique( array_map( 'flxl_post_language', $flxl_pages ) );
+flxt_same( array( 0, array( flxl_default_language() ) ), array( $GLOBALS['wpdb']->num_queries - $flxl_before, array_values( $flxl_langs ) ), 'menu links: languages of a page list are read together' );
+foreach ( $flxl_pages as $id ) {
+	wp_delete_post( $id, true );
+}
+
 flxt_done();

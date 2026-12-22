@@ -509,6 +509,46 @@ add_filter( 'page_link', 'flxl_filter_permalink', 20, 2 );
 add_filter( 'post_type_link', 'flxl_filter_permalink', 20, 2 );
 
 /**
+ * Menülerin ve sayfa listelerinin dilleri tek sorguda okunur. Yoksa listedeki her bağlantı
+ * flxl_post_language() için ayrı bir sorgu açar.
+ *
+ * @param array<int,int> $ids İçerik numaraları.
+ */
+function flxl_prime_languages( array $ids ) {
+	$ids   = array_values( array_filter( array_unique( array_map( 'intval', $ids ) ) ) );
+	$types = flxl_post_types();
+	if ( $types && count( $ids ) > 1 ) {
+		update_object_term_cache( $ids, $types );
+	}
+}
+add_filter(
+	'get_pages',
+	function ( $pages ) {
+		if ( is_array( $pages ) && ! flxl_is_backend() ) {
+			flxl_prime_languages( wp_list_pluck( $pages, 'ID' ) );
+		}
+		return $pages;
+	},
+	20
+);
+add_filter(
+	'wp_get_nav_menu_items',
+	function ( $items ) {
+		if ( is_array( $items ) && ! flxl_is_backend() ) {
+			$ids = array();
+			foreach ( $items as $it ) {
+				if ( isset( $it->type, $it->object_id ) && 'post_type' === $it->type ) {
+					$ids[] = (int) $it->object_id;
+				}
+			}
+			flxl_prime_languages( $ids );
+		}
+		return $items;
+	},
+	5
+);
+
+/**
  * Kanonik adres her zaman içeriğin kendi dilinde (yedek gösterimde Türkçe adres).
  */
 add_filter(
