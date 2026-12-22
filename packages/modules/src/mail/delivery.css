@@ -25,8 +25,9 @@
 .flux-root .flxmail .flxi-send .flxi-switch input[type="checkbox"][role="switch"] { position: absolute; display: block; width: 36px; min-width: 0; height: 20px; margin: 0; opacity: 0; }
 .flxmail .flxi-send .flxi-switch { display: inline-flex; justify-content: flex-start; line-height: 1.4; text-align: start; }
 .flxmail .flxi-send .flxi-vars { margin-bottom: 16px; }
-.flxmail .flxi-seg label.is-disabled { opacity: .55; cursor: not-allowed; }
-.flxmail .flxi-seg label:has(input:focus-visible) { outline: 2px solid var(--flux-primary); outline-offset: 1px; }
+.flxmail .flxi-seg label.is-disabled { color: var(--flux-text-muted); cursor: not-allowed; }
+.flxmail .flxi-seg label.is-disabled input { opacity: .5; }
+.flxmail .flxi-seg label:has(input:focus-visible) { outline: 2px solid var(--flux-focus); outline-offset: 1px; }
 .flxmail .flxi-seg label.is-active { background: var(--flux-surface); color: var(--flux-text); }
 .flxmail .flxi-send-count { margin: 6px 0 0; min-height: 1.4em; font-weight: 600; overflow-wrap: anywhere; }
 .flxmail .flxi-send-count.is-empty { color: var(--flux-warning); }

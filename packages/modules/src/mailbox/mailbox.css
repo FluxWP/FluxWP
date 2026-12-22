@@ -3,8 +3,8 @@
 .flxm {
 	--flxm-line: var(--flux-border);
 	--flxm-soft: color-mix(in srgb, var(--flux-text) 3.5%, var(--flux-surface));
-	/* The brand color may be darker than the dark theme's surface: marks and links lean to the text color. */
-	--flxm-mark: color-mix(in srgb, var(--flux-primary) 55%, var(--flux-text));
+	/* Marks and links: the brand color in the tone that stays readable on the light and the dark surface. */
+	--flxm-mark: var(--flux-primary-text);
 	--flxm-tint: color-mix(in srgb, var(--flxm-mark) 13%, var(--flux-surface));
 	--flxm-ai: color-mix(in srgb, #7c5ce0 72%, var(--flux-text));
 	--flxm-ai-bg: color-mix(in srgb, #7c5ce0 9%, var(--flux-surface));

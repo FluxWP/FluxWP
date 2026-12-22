@@ -1828,11 +1828,22 @@
 		var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
 		return { r: p[0] * k, g: p[1] * k, b: p[2] * k, a: p.length > 3 ? p[3] : 1 };
 	}
+	// A gradient over the whole box is its background too: the average of the gradient's colours.
+	function gradBg(cs) {
+		var all = /gradient\(/.test(cs.backgroundImage) && /^(auto|cover|100%( 100%)?)$/.test(cs.backgroundSize) ? cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/g) : null;
+		var list = (all || []).map(rgb).filter(Boolean);
+		return list.length ? list.reduce(function (s, c) {
+			['r', 'g', 'b', 'a'].forEach(function (k) { s[k] += c[k] / list.length; });
+			return s;
+		}, { r: 0, g: 0, b: 0, a: 0 }) : null;
+	}
 	// Yazının gerçekte üstünde durduğu zemin: ilk opak arka plan. Koyulaştırılacaksa null (koyu sayılır).
 	function effBg(e, dark) {
 		for (var x = e; x && x !== d.body; x = x.parentElement) {
 			if (dark.indexOf(x) !== -1) return null;
-			var b = rgb(getComputedStyle(x).backgroundColor);
+			var cs = getComputedStyle(x), b = gradBg(cs);
+			if (b && b.a > 0.5) return b;
+			b = rgb(cs.backgroundColor);
 			if (b && b.a > 0.5) return b;
 		}
 		return null;

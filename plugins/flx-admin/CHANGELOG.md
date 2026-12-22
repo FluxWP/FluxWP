@@ -3,7 +3,7 @@
 ## 1.24.0
 
 - **Panelin bütün renkleri tek elden:** sol menü, üst çubuk, düğmeler, bağlantılar, sekmeler, tablo satırları ve alanlar üzerine gelince, basınca, seçilince ve klavye odağında her yerde aynı davranır. Düğmeler üzerine gelince siyaha dönmez. WordPress renk şemaları menüyü değiştirmez; alt menüde beyaz üstüne beyaz yazı kalmadı.
-- **Koyu tema:** FluxWP ekranları panelin kendi yüzey renklerini kullanır, renk örnekleri olduğu gibi görünür. Açık bir vurgu rengi düğmelerde korunur. Koyu tema düzelticisi yalnız klasik WordPress sayfalarında çalışır.
+- **Koyu tema:** FluxWP ekranları panelin kendi yüzey renklerini kullanır, renk örnekleri olduğu gibi görünür. Açık bir vurgu rengi düğmelerde korunur. Koyu tema düzelticisi yalnız klasik WordPress sayfalarında çalışır. Renk geçişli açık bir kutunun üstündeki koyu yazıyı artık açmaz.
 - Telefonda ekranların açılır menüleri alttan, tam genişlikte açılır.
 - Pano her açılışta bütün sistem kontrollerini yeniden çalıştırmaz (yaklaşık 100 sorgu), son beş dakikanın sonucunu kullanır. Kontrol ekranı yine o anda bakar.
 - Kullanıcılar ekranı telefon alanının dosyasını beklemeden açılır.

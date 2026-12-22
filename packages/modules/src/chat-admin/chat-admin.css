@@ -1,6 +1,6 @@
 /* Flux Chat admin screens (settings, reports, assistant). Colors, radii and control sizes are the Flux theme's. */
 .flxca { --ca-gap: 14px; }
-.flxca a:not(.cn-button) { color: var(--flux-primary); }
+.flxca a:not(.cn-button) { color: var(--flux-primary-text); }
 .flxca-card { scroll-margin-top: 90px; min-width: 0; margin: 0 0 var(--ca-gap); padding: 18px 20px; background: var(--flux-surface); border: 1px solid var(--flux-border); border-radius: var(--flux-radius-lg); }
 .flxca-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 10px; }
 .flxca-card h2 { margin: 0; padding: 0; font-size: 16px; font-weight: 650; line-height: 1.35; letter-spacing: -.01em; color: var(--flux-text); }
