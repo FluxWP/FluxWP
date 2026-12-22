@@ -3,25 +3,28 @@ defined( 'ABSPATH' ) || exit;
 
 /** Eklentiyle gelen fontlar (Türkçe karakter destekli TTF). */
 function flxs_builtin_fonts() {
+	$bold   = __( 'bold', 'flx-certificates' );
+	$italic = __( 'italic', 'flx-certificates' );
+	$script = __( 'handwriting', 'flx-certificates' );
 	return array(
 		'nunito'              => array( 'Nunito', 'Nunito-Regular.ttf' ),
-		'nunito-italic'       => array( 'Nunito İtalik', 'Nunito-Italic.ttf' ),
-		'nunito-bold'         => array( 'Nunito Kalın', 'Nunito-Bold.ttf' ),
-		'nunito-extrabold'    => array( 'Nunito Ekstra Kalın', 'Nunito-ExtraBold.ttf' ),
+		'nunito-italic'       => array( 'Nunito · ' . $italic, 'Nunito-Italic.ttf' ),
+		'nunito-bold'         => array( 'Nunito · ' . $bold, 'Nunito-Bold.ttf' ),
+		'nunito-extrabold'    => array( 'Nunito · ' . __( 'extra bold', 'flx-certificates' ), 'Nunito-ExtraBold.ttf' ),
 		'montserrat'          => array( 'Montserrat', 'Montserrat-Regular.ttf' ),
-		'montserrat-semibold' => array( 'Montserrat Yarı Kalın', 'Montserrat-SemiBold.ttf' ),
-		'montserrat-bold'     => array( 'Montserrat Kalın', 'Montserrat-Bold.ttf' ),
+		'montserrat-semibold' => array( 'Montserrat · ' . __( 'semi-bold', 'flx-certificates' ), 'Montserrat-SemiBold.ttf' ),
+		'montserrat-bold'     => array( 'Montserrat · ' . $bold, 'Montserrat-Bold.ttf' ),
 		'playfair'            => array( 'Playfair Display', 'PlayfairDisplay-Regular.ttf' ),
-		'playfair-italic'     => array( 'Playfair Display İtalik', 'PlayfairDisplay-Italic.ttf' ),
-		'playfair-bold'       => array( 'Playfair Display Kalın', 'PlayfairDisplay-Bold.ttf' ),
+		'playfair-italic'     => array( 'Playfair Display · ' . $italic, 'PlayfairDisplay-Italic.ttf' ),
+		'playfair-bold'       => array( 'Playfair Display · ' . $bold, 'PlayfairDisplay-Bold.ttf' ),
 		'cinzel'              => array( 'Cinzel', 'Cinzel-Regular.ttf' ),
-		'cinzel-bold'         => array( 'Cinzel Kalın', 'Cinzel-Bold.ttf' ),
+		'cinzel-bold'         => array( 'Cinzel · ' . $bold, 'Cinzel-Bold.ttf' ),
 		'garamond'            => array( 'EB Garamond', 'EBGaramond-Regular.ttf', false ),
-		'garamond-italic'     => array( 'EB Garamond İtalik', 'EBGaramond-Italic.ttf', false ),
-		'greatvibes'          => array( 'Great Vibes (el yazısı)', 'GreatVibes-Regular.ttf', false ),
-		'dancing'             => array( 'Dancing Script (el yazısı)', 'DancingScript-Bold.ttf' ),
+		'garamond-italic'     => array( 'EB Garamond · ' . $italic, 'EBGaramond-Italic.ttf', false ),
+		'greatvibes'          => array( 'Great Vibes · ' . $script, 'GreatVibes-Regular.ttf', false ),
+		'dancing'             => array( 'Dancing Script · ' . $script, 'DancingScript-Bold.ttf' ),
 		'arimo'               => array( 'Arimo', 'Arimo-Regular.ttf' ),
-		'arimo-bold'          => array( 'Arimo Kalın', 'Arimo-Bold.ttf' ),
+		'arimo-bold'          => array( 'Arimo · ' . $bold, 'Arimo-Bold.ttf' ),
 	);
 }
 
@@ -37,7 +40,7 @@ function flxs_fonts() {
 	foreach ( (array) get_option( 'flxs_custom_fonts', array() ) as $f ) {
 		$url = wp_get_attachment_url( (int) $f['attachment_id'] );
 		if ( $url ) {
-			$out[ 'custom-' . (int) $f['attachment_id'] ] = array( 'label' => $f['label'] . ' (yüklenen)', 'url' => $url, 'subset' => false );
+			$out[ 'custom-' . (int) $f['attachment_id'] ] = array( 'label' => $f['label'] . ' · ' . __( 'uploaded', 'flx-certificates' ), 'url' => $url, 'subset' => false );
 		}
 	}
 	return $out;
@@ -79,7 +82,7 @@ function flxs_normalize_template_config( $c ) {
 	$c = wp_parse_args(
 		is_array( $c ) ? $c : array(),
 		array(
-			'title'       => __( 'Sertifika', 'flx-certificates' ),
+			'title'       => __( 'Certificate', 'flx-certificates' ),
 			'page'        => array( 'w' => 841.89, 'h' => 595.28 ),
 			'background'  => array( 'type' => 'none', 'source' => '', 'file' => '', 'id' => 0, 'color' => '#ffffff' ),
 			'fields'      => array(),
@@ -208,6 +211,7 @@ function flxs_save_template( $id, $name, $config, $status = 'active', $sort = nu
 		$wpdb->insert( flxs_table( 'templates' ), $data );
 		$id = (int) $wpdb->insert_id;
 	}
+	FLXS_Template_Service::purge();
 	flxs_log( 'template_saved', 'template', $id, $data['name'], array( 'fields' => count( $config['fields'] ), 'status' => $data['status'] ) );
 	return $id;
 }
@@ -220,6 +224,7 @@ function flxs_delete_template( $id ) {
 	}
 	$t = flxs_get_template( $id );
 	$wpdb->delete( flxs_table( 'templates' ), array( 'id' => $id ) );
+	FLXS_Template_Service::purge();
 	flxs_log( 'template_deleted', 'template', $id, $t ? $t['name'] : '' );
 	return true;
 }
@@ -369,3 +374,31 @@ function flxs_fidan_bagis_messages() {
 		'email_body'    => "Merhaba {ad},\n\nFidan Bağışı Sertifikan hazırlandı. Aşağıdaki bağlantıdan görüntüleyebilir, PDF olarak indirebilir ve paylaşabilirsin.\n\n{buton}\n\nTeşekkür ederiz,\n{site}",
 	);
 }
+
+/* TTF/OTF yüklemeye izin ver (yalnızca sertifika yöneticisi; şablon fontları için) */
+add_filter(
+	'upload_mimes',
+	function ( $m ) {
+		if ( current_user_can( 'flxs_manage' ) ) {
+			$m['ttf'] = 'font/ttf';
+			$m['otf'] = 'font/otf';
+		}
+		return $m;
+	}
+);
+add_filter(
+	'wp_check_filetype_and_ext',
+	function ( $data, $file, $filename, $mimes = null ) {
+		if ( current_user_can( 'flxs_manage' ) && preg_match( '/\.(ttf|otf)$/i', $filename, $m ) ) {
+			$ext = strtolower( $m[1] );
+			return array( 'ext' => $ext, 'type' => 'font/' . $ext, 'proper_filename' => false );
+		}
+		// An exported template: fileinfo calls a large JSON file text/plain. Its content is checked on import.
+		if ( FLXS_Template_Service::FILE_MIMES === $mimes && preg_match( '/\.json$/i', $filename ) ) {
+			return array( 'ext' => 'json', 'type' => 'application/json', 'proper_filename' => false );
+		}
+		return $data;
+	},
+	10,
+	4
+);

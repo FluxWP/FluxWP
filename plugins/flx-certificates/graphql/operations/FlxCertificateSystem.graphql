@@ -1,0 +1,6 @@
+query FlxCertificateSystem {
+  flxCertificateSystem {
+    checks { key group label status message actionUrl actionLabel }
+    missingFiles
+  }
+}

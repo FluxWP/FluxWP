@@ -1,0 +1,3 @@
+query FlxChatBenchReport($id: Int!, $json: Boolean) {
+  flxChatBenchReport(id: $id, json: $json) { filename mime content }
+}

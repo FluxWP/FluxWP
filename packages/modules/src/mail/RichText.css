@@ -12,6 +12,6 @@
 .flxi-rt__body ul { list-style: disc; margin: 0 0 10px; padding-inline-start: 24px; }
 .flxi-rt__body ol { list-style: decimal; margin: 0 0 10px; padding-inline-start: 24px; }
 .flxi-rt__body blockquote { margin: 0 0 10px; padding-inline-start: 12px; border-inline-start: 3px solid var(--flux-border); color: var(--flux-text-muted); }
-.flxi-rt__body a { color: var(--flux-primary); text-decoration: underline; }
+.flxi-rt__body a { color: var(--flux-primary-text); text-decoration: underline; }
 .flxi-rt__body img { max-width: 100%; height: auto; }
 .flxi-rt textarea.flxi-rt__source { border: 0 !important; box-shadow: none !important; border-radius: 0 0 8px 8px; font: 12.5px/1.6 Menlo, Consolas, monospace; }

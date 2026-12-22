@@ -1,258 +1,26 @@
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: zh_CN\nPlural-Forms: nplurals=1; plural=0;\n"
-
-msgid "Sapling goal progress"
-msgstr "树苗目标进度"
-
-msgid "No record"
-msgstr "无记录"
-
-msgid "Certificate not found"
-msgstr "未找到证书"
-
-msgid "The link may have been copied incompletely. Check the code or request your certificate below."
-msgstr "该链接可能复制不完整。检查下面的代码或索取您的证书。"
-
-msgid "Revoked certificate"
-msgstr "吊销证书"
-
-msgid "Verified certificate"
-msgstr "已验证证书"
-
-msgid "REVOKED"
-msgstr "已撤销"
-
-msgid "Full name"
-msgstr "全名"
-
-msgid "Certificate no."
-msgstr "证书编号"
-
-msgid "Issue date"
-msgstr "发行日期"
-
-msgid "Issued by"
-msgstr "颁发者"
-
-msgid "Verification code"
-msgstr "验证码"
-
-msgid "Download PDF"
-msgstr "下载PDF"
-
-msgid "Share"
-msgstr "分享"
-
-msgid "Add to LinkedIn"
-msgstr "添加到领英"
-
-msgid "Copy link"
-msgstr "复制链接"
-
-msgid "This certificate has been revoked by the issuing organization and is no longer valid."
-msgstr "该证书已被颁发机构吊销,不再有效。"
-
-msgid "This page confirms that the certificate is on record at %s."
-msgstr "此页面确认证书已记录在%s处。"
-
-msgid "Lookup is disabled."
-msgstr "查找已禁用。"
-
-msgid "Too many attempts. Please try again later."
-msgstr "尝试次数太多。请稍后重试。"
-
-msgid "Enter a valid phone number or email address."
-msgstr "输入有效的电话号码或电子邮件地址。"
-
-msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
-msgstr "您好,%1$s,\n\n您的%2$s证书:%3$s"
-
-msgid "Your certificates"
-msgstr "您的证书"
-
-msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
-msgstr "如果使用这些详细信息注册了证书,其链接将在几分钟内发送给您。"
-
-msgid "OK"
-msgstr "确定"
-
-msgid "Warning"
-msgstr "警告"
-
-msgid "Error"
-msgstr "错误"
-
-msgid "Info"
-msgstr "信息"
-
-msgid "Test WhatsApp/SMS connections"
-msgstr "测试 WhatsApp/SMS 连接"
-
-msgid "System check"
-msgstr "系统检查"
-
-msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
-msgstr "setup、cron、sending是否到位。每次打开此页面时都会再次检查。 WhatsApp/SMS 连接和测试在 Flux Mail 中进行。"
-
-msgid "Not allowed"
-msgstr "不允许"
-
-msgid "Valid"
-msgstr "有效"
-
-msgid "Revoked"
-msgstr "已撤销"
-
-msgid "Date"
-msgstr "日期"
-
-msgid "Phone"
-msgstr "电话"
-
-msgid "Email"
-msgstr "电子邮件"
-
-msgid "Event"
-msgstr "活动"
-
-msgid "Template"
-msgstr "模板"
-
-msgid "Referrer"
-msgstr "推荐人"
-
-msgid "Created by"
-msgstr "创建者:"
-
-msgid "Status"
-msgstr "状态"
-
-msgid "Views"
-msgstr "意见"
-
-msgid "Messages sent"
-msgstr "已发送消息"
-
-msgid "Certificate link"
-msgstr "证书链接"
-
-msgctxt "context_e363ab036dc9"
-msgid "certificates"
-msgstr "证书"
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: zh_CN\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Certificates"
 msgstr "证书"
 
-msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
-msgstr "服务器没有 ZipArchive(PHP zip 扩展名);无法创建 Excel 文件。"
+msgid "Creates and sees certificates"
+msgstr "创建和查看证书"
 
-msgid "The Excel file could not be created."
-msgstr "无法创建 Excel 文件。"
+msgid "Manages certificates"
+msgstr "管理证书"
 
-msgid "On donation page"
-msgstr "在捐款页面"
+msgid "Sends certificates in bulk"
+msgstr "批量的传感证书"
 
-msgid "Donation page"
-msgstr "捐款页面"
+msgid "Sees the certificate dashboard"
+msgstr "查看证书仪表板"
 
-msgid "Donors can choose this design on the donation page"
-msgstr "捐赠者可以在捐赠页面选择此设计"
+msgid "Sees only certificates they created or referred"
+msgstr "仅查看他们创建或引用的证书"
 
-msgid "Heading (group)"
-msgstr "标题 (群展)"
-
-msgid "Order"
-msgstr "订单"
-
-msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
-msgstr "捐赠者选择设计并填写模板的文本、日期和选择字段(例如接收者姓名、消息)。价格来自捐赠类型。"
-
-msgid "No certificates selected."
-msgstr "未选择任何证书。"
-
-msgid "%d messages queued."
-msgstr "%d消息已排队。"
-
-msgid "%d certificates updated."
-msgstr "%d证书已更新。"
-
-msgid "Download Excel"
-msgstr "下载Excel"
-
-msgid "New certificate"
-msgstr "新证书"
-
-msgid "Name, phone, email, certificate no…"
-msgstr "姓名、电话、电子邮箱、证件号码..."
-
-msgid "All statuses"
-msgstr "所有状态"
-
-msgid "Cancelled"
-msgstr "取消"
-
-msgid "All events"
-msgstr "所有活动"
-
-msgid "No event (%d)"
-msgstr "无事件 (%d)"
-
-msgid "archived"
-msgstr "已归档"
-
-msgid "All templates"
-msgstr "所有模板"
-
-msgid "All referrers"
-msgstr "所有推荐人"
-
-msgid "No referrer (%d)"
-msgstr "无引荐来源网址 (%d)"
-
-msgid "Created by: anyone"
-msgstr "创建者:任何人"
-
-msgid "Filter"
-msgstr "过滤器"
-
-msgid "Bulk actions…"
-msgstr "批量操作..."
-
-msgid "Send via WhatsApp"
-msgstr "通过 WhatsApp 发送"
-
-msgid "Send via SMS"
-msgstr "通过短信发送"
-
-msgid "Send via email"
-msgstr "通过电子邮件发送"
-
-msgid "Revoke"
-msgstr "撤销"
-
-msgid "Make valid"
-msgstr "使有效"
-
-msgid "Assign to event…"
-msgstr "分配给事件..."
-
-msgid "Assign referrer…"
-msgstr "分配推荐人..."
-
-msgid "Delete permanently"
-msgstr "永久删除"
-
-msgid "— No event —"
-msgstr "— 无事件 —"
-
-msgid "— No referrer —"
-msgstr "— 无推荐人 —"
-
-msgid "Apply to the selected items?"
-msgstr "适用于所选项目?"
-
-msgid "Apply"
-msgstr "申请"
+msgid "Summary"
+msgstr "总结"
 
 msgid "Certificate"
 msgstr "证书"
@@ -260,39 +28,95 @@ msgstr "证书"
 msgid "Person"
 msgstr "人"
 
-msgid "Event / Template"
-msgstr "活动/模板"
+msgid "Saplings"
+msgstr "树苗"
 
-msgid "Deliveries"
-msgstr "交货"
+msgid "Queue"
+msgstr "队列"
 
-msgid "Referrer / Created by"
-msgstr "推荐人/创建者"
+msgid "Number"
+msgstr "数量"
 
-msgid "No certificates yet."
-msgstr "还没有证书。"
+msgid "Template"
+msgstr "模板"
 
-msgid "Create the first certificate"
-msgstr "创建第一个证书"
+msgid "Date"
+msgstr "日期"
 
-msgid "Actually created: %s"
-msgstr "实际创建:%s"
+msgid "Name, number or code"
+msgstr "名称、号码或代码"
 
-msgid "backdated"
-msgstr "回溯"
+msgid "Status"
+msgstr "状态"
 
-msgid "%d view"
-msgid_plural "%d views"
-msgstr[0] "%d浏览次数"
+msgid "Valid"
+msgstr "有效"
 
-msgid "Registered person: %s"
-msgstr "注册人:%s"
+msgid "Cancelled"
+msgstr "取消"
 
-msgid "created by: %s"
-msgstr "创建者:%s"
+msgid "No certificates"
+msgstr "无证书"
 
-msgid "Actions"
-msgstr "行动"
+msgid "New certificates appear here."
+msgstr "新证书出现在此处。"
+
+msgid "Code"
+msgstr "代码"
+
+msgid "Email"
+msgstr "电子邮件"
+
+msgid "Phone"
+msgstr "电话"
+
+msgid "People"
+msgstr "人"
+
+msgid "Name, e-mail or phone"
+msgstr "姓名、电子邮件或电话"
+
+msgid "No people"
+msgstr "没有人"
+
+msgid "People who received a certificate appear here."
+msgstr "获得证书的人会出现在这里。"
+
+msgid "Send queue"
+msgstr "发送队列"
+
+msgid "Recipient or subject"
+msgstr "收件人或主题"
+
+msgid "Queued"
+msgstr "排队"
+
+msgid "Sent"
+msgstr "已发送"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Channel"
+msgstr "频道"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "SMS"
+msgstr "短信"
+
+msgid "Queue is empty"
+msgstr "队列为空"
+
+msgid "Sends appear here."
+msgstr "发送出现在此处。"
+
+msgid "Templates"
+msgstr "模板"
+
+msgid "New certificate"
+msgstr "新证书"
 
 msgid "Open page"
 msgstr "打开页面"
@@ -300,39 +124,38 @@ msgstr "打开页面"
 msgid "PDF"
 msgstr "PDF"
 
-msgid "Send to someone else…"
-msgstr "发送给其他人..."
+msgid "Send"
+msgstr "发送"
 
-msgid "Update referrer…"
-msgstr "更新引荐来源..."
+msgid "Send the certificate"
+msgstr "发送证书"
 
-msgid "Edit"
-msgstr "编辑"
+msgid "Queued to send"
+msgstr "排队等待发送"
 
-msgid "Revoke this certificate? The link will show \"revoked\"."
-msgstr "吊销这个证书吗?该链接将显示“已撤销”。"
+msgid "Revoke"
+msgstr "撤销"
 
-msgid "Delivery history"
-msgstr "交货历史"
+msgid "Cancel this certificate?"
+msgstr "取消这个证书吗?"
 
-msgid "No connection in Flux Mail"
-msgstr "Flux 邮件中没有连接"
+msgid "A cancelled certificate is hidden on the public page."
+msgstr "已取消的证书隐藏在公共页面上。"
 
-msgid "Flux Mail is not active"
-msgstr "Flux 邮件未激活"
+msgid "Revoked"
+msgstr "已撤销"
 
-msgid "add"
-msgstr "添加"
+msgid "Restore"
+msgstr "恢复"
 
-msgid "Plugins"
-msgstr "插件"
+msgid "Restored"
+msgstr "已恢复"
 
-msgid "%d record"
-msgid_plural "%d records"
-msgstr[0] "%d记录"
+msgid "Retry"
+msgstr "重试"
 
-msgid "Inactive"
-msgstr "不活跃"
+msgid "Will be retried"
+msgstr "将重试"
 
 msgid "Father's Day Certificate"
 msgstr "父亲节证书"
@@ -394,35 +217,405 @@ msgstr "记住的人"
 msgid "Number of saplings"
 msgstr "树苗数量"
 
-msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
-msgstr "%d电子贺卡设计已添加为非活动模板。您可以在捐赠页面上选择您激活的设计。"
-
-msgid "All e-card designs are already added."
-msgstr "所有电子贺卡设计均已添加。"
+msgid "Not allowed"
+msgstr "不允许"
 
 msgid "The server has no ZipArchive (PHP zip extension)."
 msgstr "服务器没有 ZipArchive(PHP zip 扩展名)。"
 
-msgid "Ready-made e-cards"
-msgstr "现成的电子贺卡"
+msgid "You are not allowed to do this."
+msgstr "您没有权限执行此操作。"
 
-msgid "(%1$d/%2$d added)"
-msgstr "(添加%1$d/%2$d)"
+msgid "Site settings saved."
+msgstr "网站设置已保存。"
 
-msgid "Add the missing e-card designs as inactive templates?"
-msgstr "将缺少的电子贺卡设计添加为非活动模板?"
+msgid "On the site"
+msgstr "网站显示"
 
-msgid "Import"
-msgstr "进口"
+msgid "Show the open events on the home page"
+msgstr "在首页显示进行中的活动"
 
-msgid "Download images as zip"
-msgstr "下载 zip 格式的图像"
+msgid "(right below the numbers strip)"
+msgstr "（在数字栏正下方）"
+
+msgid "Section title"
+msgstr "版块标题"
+
+msgid "Address of the donate button"
+msgstr "捐款按钮地址"
+
+msgid "Section description"
+msgstr "版块说明"
+
+msgid "Number added to the total sapling counter"
+msgstr "加到树苗总计数中的数量"
+
+msgid "`[flxs_fidan_sayaci]` = this number + the saplings of all events."
+msgstr "`[flxs_fidan_sayaci]` = 此数字 + 所有活动的树苗。"
+
+msgid "Shortcodes: `[flxs_etkinlikler]` section, `[flxs_etkinlikler arsiv=\"1\"]` with the archive, `[flxs_etkinlik id=\"3\"]` panel of one event, `[flxs_fidan_sayaci etkinlik=\"3\"]` number."
+msgstr "短代码：`[flxs_etkinlikler]` 版块，`[flxs_etkinlikler arsiv=\"1\"]` 含存档，`[flxs_etkinlik id=\"3\"]` 单个活动面板，`[flxs_fidan_sayaci etkinlik=\"3\"]` 数字。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Download QR (SVG)"
+msgstr "下载二维码 (SVG)"
+
+msgid "Location link for QR codes"
+msgstr "用于二维码的位置链接"
+
+msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
+msgstr "请在海报和封面上使用此链接(或二维码)代替地图链接。访客先进入您的网站并被计数,然后跳转到地图。之后更换地图也无需重新印刷。"
+
+msgid "Opened %1$s times via QR, %2$s times from the site."
+msgstr "通过二维码打开 %1$s 次,从网站打开 %2$s 次。"
+
+msgid "No map yet: the link opens the event page until a location is entered."
+msgstr "尚无地图:在填写位置之前,该链接会打开活动页面。"
+
+msgid "Sapling target (optional)"
+msgstr "扩大目标(合理)"
+
+msgid "Extra saplings (donations without a certificate)"
+msgstr "额外ap(无证书捐赠)"
+
+msgid "Saplings of the person"
+msgstr "人的树苗"
+
+msgid "Certificates of the person"
+msgstr "人证"
+
+msgid "Certificate link"
+msgstr "证书链接"
+
+msgid "Certificate number"
+msgstr "证书编号"
+
+msgid "saplings"
+msgstr "树苗"
+
+msgid "+%s extra"
+msgstr "+ %s extra"
+
+msgid "target %s"
+msgstr "目标 %s"
+
+msgid "certificates"
+msgstr "证书"
+
+msgid "Certificate dashboard"
+msgstr "证书仪表盘"
+
+msgid "Add the certificates without an event (%s) to this event"
+msgstr "增加无活动证明(%s)"
+
+msgid "The event name cannot be empty."
+msgstr "事件名称不能为空 。"
+
+msgid "System"
+msgstr "系统"
+
+msgid "Sending"
+msgstr "发送"
+
+msgid "Certificate Staff"
+msgstr "证书工作人员"
+
+msgid "Plugin activated"
+msgstr "启动插件激活"
+
+msgid "Certificate created"
+msgstr "创建证书"
+
+msgid "Certificate updated"
+msgstr "更新证书证书"
+
+msgid "Event saved"
+msgstr "已保存事件"
+
+msgid "Event closed (archived)"
+msgstr "事件结束(存档)"
+
+msgid "Event reopened"
+msgstr "重开活动"
+
+msgid "Event deleted"
+msgstr "删除事件"
+
+msgid "Certificate revoked"
+msgstr "证书证书已撤销"
+
+msgid "Certificate restored"
+msgstr "恢复证书证书"
+
+msgid "Certificate deleted"
+msgstr "删除证书"
+
+msgid "Certificates exported to Excel"
+msgstr "证书导出至Excel"
+
+msgid "Files generated on the server"
+msgstr "在服务器上生成的文件"
+
+msgid "Server file generation failed"
+msgstr "服务器文件生成失败"
+
+msgid "Person added"
+msgstr "新增人"
+
+msgid "Person updated"
+msgstr "更新的人事"
+
+msgid "Person deleted"
+msgstr "人删除"
+
+msgid "Template saved"
+msgstr "模板已保存"
+
+msgid "Template deleted"
+msgstr "删除模板删除"
+
+msgid "Provider saved"
+msgstr "保存的提供者"
+
+msgid "Provider deleted"
+msgstr "删除提供者"
+
+msgid "Provider test"
+msgstr "供应商测试"
+
+msgid "Settings saved"
+msgstr "设置已保存"
+
+msgid "Message queued"
+msgstr "排队排队的"
+
+msgid "Message sent"
+msgstr "消息已发送"
+
+msgid "Message failed"
+msgstr "信件失败"
+
+msgid "Message scheduled for retry"
+msgstr "用于重新输入的已排定信件"
+
+msgid "Message cancelled"
+msgstr "信件已取消"
+
+msgid "Bulk send started"
+msgstr "批量发送开始"
+
+msgid "Certificate lookup"
+msgstr "证书查询"
+
+msgid "Number added to contacts"
+msgstr "联系人中添加的数"
+
+msgid "Number removed from contacts"
+msgstr "从联系人中移除的数"
+
+msgid "The person could not be saved."
+msgstr "这个人无法被拯救。"
+
+msgid "Template name is required."
+msgstr "模板名称为必填项。"
+
+msgid "PDF / Certificate template"
+msgstr "PDF / 证书模板"
 
 msgid "Flux Mail (organization template)"
 msgstr "Flux 邮件(组织模板)"
 
-msgid "%s ago"
-msgstr "%s前"
+msgid "Certificate not found"
+msgstr "未找到证书"
+
+msgid "Revoked certificate"
+msgstr "吊销证书"
+
+msgid "Link copied"
+msgstr "链接已复制"
+
+msgid "Copy the link:"
+msgstr "复制链接:"
+
+msgid "Sending…"
+msgstr "正在发送..."
+
+msgid "Done."
+msgstr "完成。"
+
+msgid "Something went wrong."
+msgstr "出了点问题。"
+
+msgid "Connection error. Please try again."
+msgstr "连接错误。请再试一次。"
+
+msgid "The PDF library could not be loaded (%s). Reload the page and try again."
+msgstr "无法加载 PDF 库 (%s)。重新加载页面并重试。"
+
+msgid "Find your certificate"
+msgstr "找到您的证书"
+
+msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
+msgstr "输入您注册时使用的电话号码或电子邮件地址。我们只会将您的证书链接发送到该地址。"
+
+msgid "0532 123 45 67 or name@example.com"
+msgstr "0532 123 45 67 或 name@example.com"
+
+msgid "WP-Cron (server cron)"
+msgstr "WP-Cron（服务器 cron）"
+
+msgid "The connection was deleted or is not active."
+msgstr "该连接已删除或未启用。"
+
+msgid "Sent again by hand"
+msgstr "手动重新发送"
+
+msgid "The server has no GD (FreeType) extension."
+msgstr "服务器没有 GD (FreeType) 扩展。"
+
+msgid "This certificate's files are being prepared right now."
+msgstr "该证书的文件正在准备中。"
+
+msgid "Template not found."
+msgstr "找不到模板。"
+
+msgid "The background PDF could not be read on the server."
+msgstr "无法在服务器上读取背景 PDF。"
+
+msgid "Verified certificate"
+msgstr "已验证证书"
+
+msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
+msgstr "如果使用这些详细信息注册了证书,其链接将在几分钟内发送给您。"
+
+msgid "sapling planted"
+msgid_plural "saplings planted"
+msgstr[0] "种植的树苗"
+msgstr[1] "种植的树苗"
+
+msgid "sapling collected"
+msgid_plural "saplings collected"
+msgstr[0] "收集的树苗"
+msgstr[1] "收集的树苗"
+
+msgid "%s person contributed"
+msgid_plural "%s people contributed"
+msgstr[0] "%s人做出了贡献"
+msgstr[1] "%s人做出了贡献"
+
+msgid "Ongoing Events"
+msgstr "正在进行的活动"
+
+msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
+msgstr "您的树苗是在这些活动中种植的。您也可以通过捐赠树苗来做出贡献。"
+
+msgid "Event location"
+msgstr "活动地点"
+
+msgid "Event site"
+msgstr "活动现场"
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
+msgstr "种植地点由当局在活动前10天公布。我们将在这里围绕%s进行分享。"
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
+msgstr "种植地点由当局在活动前10天公布。我们将在这里分享。"
+
+msgid "Location coming soon"
+msgstr "位置即将推出"
+
+msgid "Get directions"
+msgstr "获取路线"
+
+msgid "Show map"
+msgstr "显示地图"
+
+msgid "Loads Google Maps"
+msgstr "加载谷歌地图"
+
+msgid "Sapling goal progress"
+msgstr "树苗目标进度"
+
+msgid "Goal: %s saplings"
+msgstr "目标:%s树苗"
+
+msgid "%s%%"
+msgstr "%s %"
+
+msgid "Completed event"
+msgstr "已完成活动"
+
+msgid "Sapling counter"
+msgstr "树苗计数器"
+
+msgid "saplings planted"
+msgstr "种植的树苗"
+
+msgid "Time: %s"
+msgstr "时间:%s"
+
+msgid "This event is complete. Thank you to everyone who contributed."
+msgstr "本次活动圆满结束。感谢所有做出贡献的人。"
+
+msgid "Donate saplings for this event"
+msgstr "为本次活动捐赠树苗"
+
+msgid "Your donation is added to the counter instantly."
+msgstr "您的捐款会立即添加到柜台。"
+
+msgid "Tree planting events"
+msgstr "植树活动"
+
+msgid "Location to be announced"
+msgstr "地点待公布"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Donate saplings"
+msgstr "捐赠树苗"
+
+msgid "All events"
+msgstr "所有活动"
+
+msgid "Without a referrer"
+msgstr "无推荐人"
+
+msgid "Deleted template"
+msgstr "已删除的模板"
+
+msgid "Deleted event"
+msgstr "已删除的活动"
+
+msgid "Without an event"
+msgstr "无活动"
+
+msgid "There is %d active template."
+msgid_plural "There are %d active templates."
+msgstr[0] "有%d活动模板。"
+msgstr[1] "有%d活动模板。"
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgstr[0] "%1$d消息已等待超过10分钟;队列可能会停滞。处理程序:%2$s,上次运行:%3$s。"
+msgstr[1] "%1$d消息已等待超过10分钟;队列可能会停滞。处理程序:%2$s,上次运行:%3$s。"
+
+msgid "%d message could not be sent."
+msgid_plural "%d messages could not be sent."
+msgstr[0] "无法发送%d消息。"
+msgstr[1] "无法发送%d消息。"
+
+msgid "%d message sent without failures."
+msgid_plural "%d messages sent without failures."
+msgstr[0] "%d消息发送成功。"
+msgstr[1] "%d消息发送成功。"
+
+msgid "%d open event has a published page."
+msgid_plural "%d open events have published pages."
+msgstr[0] "%d开放活动已发布页面。"
+msgstr[1] "%d开放活动已发布页面。"
 
 msgid "Certificates · Setup"
 msgstr "证书·设置"
@@ -438,6 +631,9 @@ msgstr "数据库表"
 
 msgid "Missing table: %s. Deactivate and reactivate the plugin."
 msgstr "缺少表:%s。停用并重新激活插件。"
+
+msgid "Plugins"
+msgstr "插件"
 
 msgid "A database update is pending; it completes when an admin page is opened."
 msgstr "数据库更新正在等待中;当管理页面打开时它完成。"
@@ -472,15 +668,8 @@ msgstr "证书在%s{code}处打开。"
 msgid "Certificate templates"
 msgstr "证书模板"
 
-msgid "%d active template."
-msgid_plural "%d active templates."
-msgstr[0] "%d活动模板。"
-
 msgid "No active template; certificates cannot be created."
 msgstr "没有活动模板;无法创建证书。"
-
-msgid "Templates"
-msgstr "模板"
 
 msgid "Plugin files"
 msgstr "插件文件"
@@ -506,13 +695,6 @@ msgstr "发送队列(cron)"
 msgid "The per-minute queue task is not scheduled. Reload any admin page; if it persists, reactivate the plugin."
 msgstr "The per-minute queue task is not scheduled.重新加载任何管理页面; if it persists, reactivate the plugin."
 
-msgid "Queue"
-msgstr "队列"
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgstr[0] "%1$d消息已等待超过10分钟;队列可能没有运行。运行者:%2$s,上次运行:%3$s。"
-
 msgid "never"
 msgstr "从不"
 
@@ -531,16 +713,8 @@ msgstr "尚未记录"
 msgid "Sending in the last 24 hours"
 msgstr "过去 24 小时内发送"
 
-msgid "%d message failed."
-msgid_plural "%d messages failed."
-msgstr[0] "%d消息失败。"
-
 msgid "View failed"
 msgstr "查看失败"
-
-msgid "%d message sent, none failed."
-msgid_plural "%d messages sent, none failed."
-msgstr[0] "%d消息已发送,没有失败。"
 
 msgid "Daily cleanup task"
 msgstr "日常清洁任务"
@@ -599,13 +773,6 @@ msgstr "活动"
 msgid "Open event without a published page: %s. Fix it with \"Publish on site\" in the event edit screen."
 msgstr "打开没有发布页面的事件:%s。通过事件编辑屏幕中的“现场发布”修复此问题。"
 
-msgid "%d open event, its page is published."
-msgid_plural "%d open events, their pages are published."
-msgstr[0] "%d开放事件,其页面已发布。"
-
-msgid "Certificate lookup"
-msgstr "证书查询"
-
 msgid "The lookup form is on %s."
 msgstr "查找表格位于%s上。"
 
@@ -645,344 +812,23 @@ msgstr "为%1$d证书创建的文件,%2$d错误。"
 msgid "%d certificates left, press again."
 msgstr "%d证书已离开,请再次按。"
 
-msgid "Ongoing Events"
-msgstr "正在进行的活动"
+msgid "bold"
+msgstr "粗体"
 
-msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
-msgstr "您的树苗是在这些活动中种植的。您也可以通过捐赠树苗来做出贡献。"
+msgid "italic"
+msgstr "斜体"
 
-msgid "Event location"
-msgstr "活动地点"
+msgid "handwriting"
+msgstr "手写体"
 
-msgctxt "context_39c93914dff5"
-msgid "l, F j, Y"
-msgstr "l、F j、Y"
+msgid "extra bold"
+msgstr "特粗"
 
-msgid "sapling planted"
-msgid_plural "saplings planted"
-msgstr[0] "种植的树苗"
+msgid "semi-bold"
+msgstr "半粗"
 
-msgid "sapling collected"
-msgid_plural "saplings collected"
-msgstr[0] "收集的树苗"
-
-msgctxt "context_a43dbd63afaf"
-msgid "F j"
-msgstr "Fj"
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
-msgstr "种植地点由当局在活动前10天公布。我们将在这里围绕%s进行分享。"
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
-msgstr "种植地点由当局在活动前10天公布。我们将在这里分享。"
-
-msgid "Location coming soon"
-msgstr "位置即将推出"
-
-msgid "Event site"
-msgstr "活动现场"
-
-msgid "Get directions"
-msgstr "获取路线"
-
-msgid "Show map"
-msgstr "显示地图"
-
-msgid "Loads Google Maps"
-msgstr "加载谷歌地图"
-
-msgid "Goal: %s saplings"
-msgstr "目标:%s树苗"
-
-msgid "%s%%"
-msgstr "%s %"
-
-msgid "Completed event"
-msgstr "已完成活动"
-
-msgid "Sapling counter"
-msgstr "树苗计数器"
-
-msgid "saplings planted"
-msgstr "种植的树苗"
-
-msgid "%s person contributed"
-msgid_plural "%s people contributed"
-msgstr[0] "%s人做出了贡献"
-
-msgctxt "context_a104e4060425"
-msgid "F j, Y"
-msgstr "F j, Y"
-
-msgid "Time: %s"
-msgstr "时间:%s"
-
-msgid "This event is complete. Thank you to everyone who contributed."
-msgstr "本次活动圆满结束。感谢所有做出贡献的人。"
-
-msgid "Donate saplings for this event"
-msgstr "为本次活动捐赠树苗"
-
-msgid "Your donation is added to the counter instantly."
-msgstr "您的捐款会立即添加到柜台。"
-
-msgid "Tree planting events"
-msgstr "植树活动"
-
-msgid "Location to be announced"
-msgstr "地点待公布"
-
-msgid "Details"
-msgstr "详情"
-
-msgid "Donate saplings"
-msgstr "捐赠树苗"
-
-msgid "System"
-msgstr "系统"
-
-msgid "SMS"
-msgstr "短信"
-
-msgid "WhatsApp"
-msgstr "WhatsApp"
-
-msgid "Queued"
-msgstr "排队"
-
-msgid "Sending"
-msgstr "发送"
-
-msgid "Sent"
-msgstr "已发送"
-
-msgid "Failed"
-msgstr "失败"
-
-msgid "The server has no GD (FreeType) extension."
-msgstr "服务器没有 GD (FreeType) 扩展。"
-
-msgid "This certificate's files are being prepared right now."
-msgstr "该证书的文件正在准备中。"
-
-msgid "Template not found."
-msgstr "找不到模板。"
-
-msgid "The background PDF could not be read on the server."
-msgstr "无法在服务器上读取背景 PDF。"
-
-msgid "Link copied"
-msgstr "链接已复制"
-
-msgid "Copy the link:"
-msgstr "复制链接:"
-
-msgid "Sending…"
-msgstr "正在发送..."
-
-msgid "Done."
-msgstr "完成。"
-
-msgid "Something went wrong."
-msgstr "出了点问题。"
-
-msgid "Connection error. Please try again."
-msgstr "连接错误。请再试一次。"
-
-msgid "The PDF library could not be loaded (%s). Reload the page and try again."
-msgstr "无法加载 PDF 库 (%s)。重新加载页面并重试。"
-
-msgid "Find your certificate"
-msgstr "找到您的证书"
-
-msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
-msgstr "输入您注册时使用的电话号码或电子邮件地址。我们只会将您的证书链接发送到该地址。"
-
-msgid "0532 123 45 67 or name@example.com"
-msgstr "0532 123 45 67 或 name@example.com"
-
-msgid "Send"
-msgstr "发送"
-
-msgid "Name, e-mail or phone"
-msgstr "姓名、电子邮件或电话"
-
-msgid "Name, number or code"
-msgstr "名称、号码或代码"
-
-msgid "Recipient or subject"
-msgstr "收件人或主题"
-
-msgid "Saplings"
-msgstr "树苗"
-
-msgid "Queued to send"
-msgstr "排队等待发送"
-
-msgid "Send queue"
-msgstr "发送队列"
-
-msgid "Sends appear here."
-msgstr "发送出现在此处。"
-
-msgid "Channel"
-msgstr "频道"
-
-msgid "No people"
-msgstr "没有人"
-
-msgid "People"
-msgstr "人"
-
-msgid "Code"
-msgstr "代码"
-
-msgid "Queue is empty"
-msgstr "队列为空"
-
-msgid "Number"
-msgstr "数量"
-
-msgid "Cancel this certificate?"
-msgstr "取消这个证书吗?"
-
-msgid "People who received a certificate appear here."
-msgstr "获得证书的人会出现在这里。"
-
-msgid "No certificates"
-msgstr "无证书"
-
-msgid "Send the certificate"
-msgstr "发送证书"
-
-msgid "New certificates appear here."
-msgstr "新证书出现在此处。"
-
-msgid "Restore"
-msgstr "恢复"
-
-msgid "Restored"
-msgstr "已恢复"
-
-msgid "Retry"
-msgstr "重试"
-
-msgid "Will be retried"
-msgstr "将重试"
-
-msgid "Summary"
-msgstr "总结"
-
-msgid "A cancelled certificate is hidden on the public page."
-msgstr "已取消的证书隐藏在公共页面上。"
-
-msgid "%d open event, its page is published."
-msgstr "%d开放事件,其页面已发布。"
-
-msgid "There is %d active template."
-msgid_plural "There are %d active templates."
-msgstr[0] "有%d活动模板。"
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgstr[0] "%1$d消息已等待超过10分钟;队列可能会停滞。处理程序:%2$s,上次运行:%3$s。"
-
-msgid "%d message could not be sent."
-msgid_plural "%d messages could not be sent."
-msgstr[0] "无法发送%d消息。"
-
-msgid "%d message sent without failures."
-msgid_plural "%d messages sent without failures."
-msgstr[0] "%d消息发送成功。"
-
-msgid "%d open event has a published page."
-msgid_plural "%d open events have published pages."
-msgstr[0] "%d开放活动已发布页面。"
-
-msgid "%dviews"
-msgid_plural "%dviews"
-msgstr[0] "%d浏览次数"
-
-msgid "%dregistration"
-msgid_plural "%dregistration"
-msgstr[0] "%d注册"
-
-msgid " There is active template%d. There is active template%d."
-msgstr " 有活动模板%d。有活动模板%d。"
-
-msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgstr "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
-
-msgid "%dmessage could not be sent."
-msgid_plural "%dmessage could not be sent."
-msgstr[0] "%d消息无法发送。"
-
-msgid "%dmessage sent, no failure."
-msgid_plural "%dmessage sent, no failure."
-msgstr[0] "%d消息已发送,没有失败。"
-
-msgid "%dhas an open event, its page is live on the site."
-msgid_plural "%dhas open events, its pages are live on the site."
-msgstr[0] "%d有开放活动,其页面在网站上实时显示。"
-
-msgid "saplings were planted"
-msgid_plural "saplings were planted"
-msgstr[0] "树苗已种植"
-
-msgid "saplings were collected"
-msgid_plural "saplings were collected"
-msgstr[0] "树苗被收集"
-
-msgid "%scontributed by"
-msgid_plural "%scontributed by"
-msgstr[0] "%s贡献者"
-
-msgid "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
-msgstr "证书模板、使用实时 PDF 预览创建证书、/certificate/{kod}验证页面、电子邮件/短信 (Netgsm) / WhatsApp (Evolution API) 发送、异步队列、联系人注册和详细日志。"
-
-msgid " There is active template%d. There is active template%d."
-msgid_plural " There is active template%d. There is active template%d."
-msgstr[0] " 有活动模板%d。有活动模板%d。"
-
-msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgid_plural "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
-msgstr[0] "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
-
-msgid "Location opened: %1$s via QR, %2$s from the site"
-msgstr "位置打开次数:二维码 %1$s 次,网站 %2$s 次"
-
-msgid "Download QR (SVG)"
-msgstr "下载二维码 (SVG)"
-
-msgid "Location link for QR codes"
-msgstr "用于二维码的位置链接"
-
-msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
-msgstr "请在海报和封面上使用此链接(或二维码)代替地图链接。访客先进入您的网站并被计数,然后跳转到地图。之后更换地图也无需重新印刷。"
-
-msgid "Opened %1$s times via QR, %2$s times from the site."
-msgstr "通过二维码打开 %1$s 次,从网站打开 %2$s 次。"
-
-msgid "No map yet: the link opens the event page until a location is entered."
-msgstr "尚无地图:在填写位置之前,该链接会打开活动页面。"
-
-msgid "Person not found."
-msgstr "未找到此人。"
-
-msgid "Creates and sees certificates"
-msgstr "创建和查看证书"
-
-msgid "Manages certificates"
-msgstr "管理证书"
-
-msgid "Sends certificates in bulk"
-msgstr "批量的传感证书"
-
-msgid "Sees the certificate dashboard"
-msgstr "查看证书仪表板"
-
-msgid "Sees only certificates they created or referred"
-msgstr "仅查看他们创建或引用的证书"
+msgid "uploaded"
+msgstr "已上传"
 
 msgid "All Certificates"
 msgstr "所有证书"
@@ -1005,8 +851,627 @@ msgstr "验证环境"
 msgid "Settings"
 msgstr "设置"
 
+msgid "System check"
+msgstr "系统检查"
+
+msgid "Certificate no."
+msgstr "证书编号"
+
+msgid "Full name"
+msgstr "全名"
+
+msgid "Event"
+msgstr "活动"
+
+msgid "Referrer"
+msgstr "推荐人"
+
+msgid "Created by"
+msgstr "创建者:"
+
+msgid "Views"
+msgstr "意见"
+
+msgid "Messages sent"
+msgstr "已发送消息"
+
+msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+msgstr "服务器没有 ZipArchive(PHP zip 扩展名);无法创建 Excel 文件。"
+
+msgid "The Excel file could not be created."
+msgstr "无法创建 Excel 文件。"
+
+msgid "You do not have permission to download logs."
+msgstr "您没有下载日志的权限 。"
+
+msgid "This send is already being prepared."
+msgstr "此次发送已在准备中。"
+
+msgid "%1$s bulk send · %2$s"
+msgstr "%1$s 批量发送 · %2$s"
+
+msgid "The bulk send could not be saved."
+msgstr "无法保存批量发送。"
+
+msgid "Bulk send not found."
+msgstr "未找到该批量发送。"
+
+msgid "%1$s · %2$d recipients · %3$s"
+msgstr "%1$s · %2$d 位收件人 · %3$s"
+
+msgid "revoked"
+msgstr "已撤销"
+
+msgid "the address could not be read"
+msgstr "无法识别地址"
+
+msgid "no e-mail address"
+msgstr "没有电子邮箱"
+
+msgid "no phone number"
+msgstr "没有电话号码"
+
+msgid "repeated recipient"
+msgstr "重复的收件人"
+
+msgid "Person not found."
+msgstr "未找到此人。"
+
+msgid "The certificate could not be saved."
+msgstr "证书无法节省。"
+
+msgid "Certificate not found."
+msgstr "未找到证书。"
+
+msgid "You cannot edit this certificate."
+msgstr "您不能编辑此证书 。"
+
+msgid "That event is closed. Choose an open event."
+msgstr "这一活动已经结束,选择了一次公开活动。"
+
+msgid "Only a manager can backdate a certificate."
+msgstr "只有一名经理才能更新证书。"
+
+msgid "That issue date is not valid."
+msgstr "问题日期是无效的。"
+
+msgid "Only a manager can delete a certificate."
+msgstr "只有管理人员才能删除证书。"
+
+msgid "No certificates selected."
+msgstr "未选择任何证书。"
+
+msgid "That channel is not valid."
+msgstr "这一渠道是无效的。"
+
+msgid "That action is not valid."
+msgstr "这一行动是无效的。"
+
+msgid "A revoked certificate cannot be sent."
+msgstr "无法发送已撤销的证书 。"
+
+msgid "Choose a channel."
+msgstr "选择一个渠道。"
+
+msgid "File upload is not available."
+msgstr "无法装卸。"
+
+msgid "No file was uploaded."
+msgstr "没有上传文件 。"
+
+msgid "Location on the map"
+msgstr "地图上的位置"
+
+msgid "Event not found."
+msgstr "未找到该活动。"
+
+msgid "Enter a map link that starts with https:// or coordinates such as 41.1612, 28.9271."
+msgstr "请输入以 https:// 开头的地图链接，或类似 41.1612, 28.9271 的坐标。"
+
+msgid "That picture is not in the media library."
+msgstr "该图片不在媒体库中。"
+
+msgid "The event could not be saved."
+msgstr "无法保存活动。"
+
+msgid "Close the event before you delete it."
+msgstr "删除前请先关闭活动。"
+
+msgid "The page could not be created: the theme has no event post type."
+msgstr "无法创建页面：主题没有活动内容类型。"
+
+msgid "The file could not be uploaded."
+msgstr "无法上传文件。"
+
+msgid "The uploaded file was not found. Upload it again."
+msgstr "未找到上传的文件，请重新上传。"
+
+msgid "The file could not be written. Check the uploads folder permissions."
+msgstr "无法对卷宗进行书面检查,检查上载重印件的许可。"
+
+msgid "That is not a TTF or OTF font file."
+msgstr "这不是 TTF 或 OTF 字体文件。"
+
+msgid "That phone number belongs to someone else."
+msgstr "这个电话号码属于别人。"
+
+msgid "That e-mail belongs to someone else."
+msgstr "这一电子邮件属于其他人。"
+
+msgid "That phone number is not valid."
+msgstr "电话号码是无效的。"
+
+msgid "Only a manager can delete a person."
+msgstr "只有管理人员可以删除一个人。"
+
+msgid "Lookup is disabled."
+msgstr "查找已禁用。"
+
+msgid "Too many attempts. Please try again later."
+msgstr "尝试次数太多。请稍后重试。"
+
+msgid "Enter a valid phone number or email address."
+msgstr "输入有效的电话号码或电子邮件地址。"
+
+msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
+msgstr "您好,%1$s,\n\n您的%2$s证书:%3$s"
+
+msgid "Your certificates"
+msgstr "您的证书"
+
+msgid "Message not found."
+msgstr "未找到该消息。"
+
+msgid "Only a failed or cancelled message can be sent again."
+msgstr "只有失败或已取消的消息才能重新发送。"
+
+msgid "Only a waiting message can be cancelled."
+msgstr "只能取消等待中的消息。"
+
+msgid "That e-mail address is not valid."
+msgstr "电子邮件地址是无效的。"
+
+msgid "The full name is required."
+msgstr "需要全名。"
+
+msgid "This person has certificates. Delete the certificates first."
+msgstr "此人有证书,首先删除证书。"
+
+msgid "That event is closed or does not exist. A closed event cannot take certificates."
+msgstr "这一事件已经结束或不存在,但不能举行非公开活动。"
+
+msgid "That is not a valid PDF."
+msgstr "这不是一个有效的人民国防军。"
+
+msgid "That is not a valid image (JPEG expected)."
+msgstr "这不是一个有效的形象(预计正义与平等协会)。"
+
+msgid "The file is too large."
+msgstr "文件太大。"
+
+msgid "The person has no e-mail address."
+msgstr "此人没有电子邮件地址。"
+
+msgid "The person has no phone number."
+msgstr "此人没有电话号码。"
+
+msgid "Enter an e-mail address."
+msgstr "输入电子邮件地址。"
+
+msgid "Enter a phone number."
+msgstr "输入电话号码。"
+
+msgid "Enter a valid phone number or e-mail address."
+msgstr "输入有效电话号码或电子邮件地址。"
+
+msgid "The message could not be sent."
+msgstr "消息无法发送。"
+
+msgid "The message text is empty."
+msgstr "信息案文是空洞的。"
+
+msgid "There is no recipient to send to."
+msgstr "没有可发送的收件人。"
+
+msgid "The message could not be queued."
+msgstr "不能问讯这一信息。"
+
+msgid "There is no active connection for %s. Set one up in Flux Mail."
+msgstr "没有任何积极联系 %s. 在Flux Mail设立一所。"
+
+msgid "%s: the date format is not valid."
+msgstr "%s:日期格式无效。"
+
+msgid "%s is required."
+msgstr "%s是必需的。"
+
+msgid "That phone number belongs to another person (#%d) and was not added."
+msgstr "电话号码属于另一人(#)%d)未添加。"
+
+msgid "That e-mail belongs to another person (#%d) and was not added."
+msgstr "该电子邮件属于另一人(#)%d)未添加。"
+
+msgid "Font not found."
+msgstr "未找到该字体。"
+
+msgid "%s certificate was made with this template. Make it inactive instead of deleting it."
+msgid_plural "%s certificates were made with this template. Make it inactive instead of deleting it."
+msgstr[0] "已有 %s 份证书使用此模板。请将其停用，而不是删除。"
+msgstr[1] "已有 %s 份证书使用此模板。请将其停用，而不是删除。"
+
+msgid "The template needs a name."
+msgstr "模板需要名称。"
+
+msgid "The page must be between 10 and 14,400 points wide and high."
+msgstr "页面宽度和高度必须在 10 到 14,400 点之间。"
+
+msgid "The field “%s” needs a key."
+msgstr "字段“%s”需要一个键名。"
+
+msgid "Two fields have the key “%s”. Each field needs its own."
+msgstr "有两个字段的键名都是“%s”。每个字段需要各自的键名。"
+
+msgid "Choose the background file again: it is not in the media library or has another type."
+msgstr "请重新选择背景文件：它不在媒体库中或类型不符。"
+
+msgid "%s (copy)"
+msgstr "%s（副本）"
+
+msgid "That is not a template file. Choose the JSON file “Export” gave you."
+msgstr "这不是模板文件。请选择通过“导出”得到的 JSON 文件。"
+
+msgid "%s (imported)"
+msgstr "%s（已导入）"
+
+msgid "Certificate background: %s"
+msgstr "证书背景：%s"
+
+msgid "The pictures of the e-cards are not installed on this site."
+msgstr "此网站未安装电子贺卡图片。"
+
+msgid "The template could not be saved."
+msgstr "无法保存模板。"
+
+msgid "No record"
+msgstr "无记录"
+
+msgid "The link may have been copied incompletely. Check the code or request your certificate below."
+msgstr "该链接可能复制不完整。检查下面的代码或索取您的证书。"
+
+msgid "REVOKED"
+msgstr "已撤销"
+
+msgid "Issue date"
+msgstr "发行日期"
+
+msgid "Issued by"
+msgstr "颁发者"
+
+msgid "Verification code"
+msgstr "验证码"
+
+msgid "Download PDF"
+msgstr "下载PDF"
+
+msgid "Share"
+msgstr "分享"
+
+msgid "Add to LinkedIn"
+msgstr "添加到领英"
+
+msgid "Copy link"
+msgstr "复制链接"
+
+msgid "This certificate has been revoked by the issuing organization and is no longer valid."
+msgstr "该证书已被颁发机构吊销,不再有效。"
+
+msgid "This page confirms that the certificate is on record at %s."
+msgstr "此页面确认证书已记录在%s处。"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Info"
+msgstr "信息"
+
+msgid "Test WhatsApp/SMS connections"
+msgstr "测试 WhatsApp/SMS 连接"
+
+msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
+msgstr "setup、cron、sending是否到位。每次打开此页面时都会再次检查。 WhatsApp/SMS 连接和测试在 Flux Mail 中进行。"
+
+msgctxt "context_e363ab036dc9"
 msgid "certificates"
 msgstr "证书"
+
+msgid "On donation page"
+msgstr "在捐款页面"
+
+msgid "Donation page"
+msgstr "捐款页面"
+
+msgid "Donors can choose this design on the donation page"
+msgstr "捐赠者可以在捐赠页面选择此设计"
+
+msgid "Heading (group)"
+msgstr "标题 (群展)"
+
+msgid "Order"
+msgstr "订单"
+
+msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
+msgstr "捐赠者选择设计并填写模板的文本、日期和选择字段(例如接收者姓名、消息)。价格来自捐赠类型。"
+
+msgid "%d messages queued."
+msgstr "%d消息已排队。"
+
+msgid "%d certificates updated."
+msgstr "%d证书已更新。"
+
+msgid "Download Excel"
+msgstr "下载Excel"
+
+msgid "Name, phone, email, certificate no…"
+msgstr "姓名、电话、电子邮箱、证件号码..."
+
+msgid "All statuses"
+msgstr "所有状态"
+
+msgid "No event (%d)"
+msgstr "无事件 (%d)"
+
+msgid "archived"
+msgstr "已归档"
+
+msgid "All templates"
+msgstr "所有模板"
+
+msgid "All referrers"
+msgstr "所有推荐人"
+
+msgid "No referrer (%d)"
+msgstr "无引荐来源网址 (%d)"
+
+msgid "Created by: anyone"
+msgstr "创建者:任何人"
+
+msgid "Filter"
+msgstr "过滤器"
+
+msgid "Bulk actions…"
+msgstr "批量操作..."
+
+msgid "Send via WhatsApp"
+msgstr "通过 WhatsApp 发送"
+
+msgid "Send via SMS"
+msgstr "通过短信发送"
+
+msgid "Send via email"
+msgstr "通过电子邮件发送"
+
+msgid "Make valid"
+msgstr "使有效"
+
+msgid "Assign to event…"
+msgstr "分配给事件..."
+
+msgid "Assign referrer…"
+msgstr "分配推荐人..."
+
+msgid "Delete permanently"
+msgstr "永久删除"
+
+msgid "— No event —"
+msgstr "— 无事件 —"
+
+msgid "— No referrer —"
+msgstr "— 无推荐人 —"
+
+msgid "Apply to the selected items?"
+msgstr "适用于所选项目?"
+
+msgid "Apply"
+msgstr "申请"
+
+msgid "Event / Template"
+msgstr "活动/模板"
+
+msgid "Deliveries"
+msgstr "交货"
+
+msgid "Referrer / Created by"
+msgstr "推荐人/创建者"
+
+msgid "No certificates yet."
+msgstr "还没有证书。"
+
+msgid "Create the first certificate"
+msgstr "创建第一个证书"
+
+msgid "Actually created: %s"
+msgstr "实际创建:%s"
+
+msgid "backdated"
+msgstr "回溯"
+
+msgid "%d view"
+msgid_plural "%d views"
+msgstr[0] "%d浏览次数"
+msgstr[1] "%d浏览次数"
+
+msgid "Registered person: %s"
+msgstr "注册人:%s"
+
+msgid "created by: %s"
+msgstr "创建者:%s"
+
+msgid "Actions"
+msgstr "行动"
+
+msgid "Send to someone else…"
+msgstr "发送给其他人..."
+
+msgid "Update referrer…"
+msgstr "更新引荐来源..."
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Revoke this certificate? The link will show \"revoked\"."
+msgstr "吊销这个证书吗?该链接将显示“已撤销”。"
+
+msgid "Delivery history"
+msgstr "交货历史"
+
+msgid "No connection in Flux Mail"
+msgstr "Flux 邮件中没有连接"
+
+msgid "Flux Mail is not active"
+msgstr "Flux 邮件未激活"
+
+msgid "add"
+msgstr "添加"
+
+msgid "%d record"
+msgid_plural "%d records"
+msgstr[0] "%d记录"
+msgstr[1] "%d记录"
+
+msgid "Inactive"
+msgstr "不活跃"
+
+msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
+msgstr "%d电子贺卡设计已添加为非活动模板。您可以在捐赠页面上选择您激活的设计。"
+
+msgid "All e-card designs are already added."
+msgstr "所有电子贺卡设计均已添加。"
+
+msgid "Ready-made e-cards"
+msgstr "现成的电子贺卡"
+
+msgid "(%1$d/%2$d added)"
+msgstr "(添加%1$d/%2$d)"
+
+msgid "Add the missing e-card designs as inactive templates?"
+msgstr "将缺少的电子贺卡设计添加为非活动模板?"
+
+msgid "Import"
+msgstr "进口"
+
+msgid "Download images as zip"
+msgstr "下载 zip 格式的图像"
+
+msgid "%s ago"
+msgstr "%s前"
+
+msgid "%d active template."
+msgid_plural "%d active templates."
+msgstr[0] "%d活动模板。"
+msgstr[1] "%d活动模板。"
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgstr[0] "%1$d消息已等待超过10分钟;队列可能没有运行。运行者:%2$s,上次运行:%3$s。"
+msgstr[1] "%1$d消息已等待超过10分钟;队列可能没有运行。运行者:%2$s,上次运行:%3$s。"
+
+msgid "%d message failed."
+msgid_plural "%d messages failed."
+msgstr[0] "%d消息失败。"
+msgstr[1] "%d消息失败。"
+
+msgid "%d message sent, none failed."
+msgid_plural "%d messages sent, none failed."
+msgstr[0] "%d消息已发送,没有失败。"
+msgstr[1] "%d消息已发送,没有失败。"
+
+msgid "%d open event, its page is published."
+msgid_plural "%d open events, their pages are published."
+msgstr[0] "%d开放事件,其页面已发布。"
+msgstr[1] "%d开放事件,其页面已发布。"
+
+msgctxt "context_39c93914dff5"
+msgid "l, F j, Y"
+msgstr "l、F j、Y"
+
+msgctxt "context_a43dbd63afaf"
+msgid "F j"
+msgstr "Fj"
+
+msgctxt "context_a104e4060425"
+msgid "F j, Y"
+msgstr "F j, Y"
+
+msgid "%d open event, its page is published."
+msgstr "%d开放事件,其页面已发布。"
+
+msgid "%dviews"
+msgid_plural "%dviews"
+msgstr[0] "%d浏览次数"
+msgstr[1] "%d浏览次数"
+
+msgid "%dregistration"
+msgid_plural "%dregistration"
+msgstr[0] "%d注册"
+msgstr[1] "%d注册"
+
+msgid " There is active template%d. There is active template%d."
+msgstr " 有活动模板%d。有活动模板%d。"
+
+msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgstr "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
+
+msgid "%dmessage could not be sent."
+msgid_plural "%dmessage could not be sent."
+msgstr[0] "%d消息无法发送。"
+msgstr[1] "%d消息无法发送。"
+
+msgid "%dmessage sent, no failure."
+msgid_plural "%dmessage sent, no failure."
+msgstr[0] "%d消息已发送,没有失败。"
+msgstr[1] "%d消息已发送,没有失败。"
+
+msgid "%dhas an open event, its page is live on the site."
+msgid_plural "%dhas open events, its pages are live on the site."
+msgstr[0] "%d有开放活动,其页面在网站上实时显示。"
+msgstr[1] "%d有开放活动,其页面在网站上实时显示。"
+
+msgid "saplings were planted"
+msgid_plural "saplings were planted"
+msgstr[0] "树苗已种植"
+msgstr[1] "树苗已种植"
+
+msgid "saplings were collected"
+msgid_plural "saplings were collected"
+msgstr[0] "树苗被收集"
+msgstr[1] "树苗被收集"
+
+msgid "%scontributed by"
+msgid_plural "%scontributed by"
+msgstr[0] "%s贡献者"
+msgstr[1] "%s贡献者"
+
+msgid "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
+msgstr "证书模板、使用实时 PDF 预览创建证书、/certificate/{kod}验证页面、电子邮件/短信 (Netgsm) / WhatsApp (Evolution API) 发送、异步队列、联系人注册和详细日志。"
+
+msgid " There is active template%d. There is active template%d."
+msgid_plural " There is active template%d. There is active template%d."
+msgstr[0] " 有活动模板%d。有活动模板%d。"
+msgstr[1] " 有活动模板%d。有活动模板%d。"
+
+msgid "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgid_plural "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgstr[0] "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
+msgstr[1] "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
+
+msgid "Location opened: %1$s via QR, %2$s from the site"
+msgstr "位置打开次数:二维码 %1$s 次,网站 %2$s 次"
 
 msgid "Only certificates that you created."
 msgstr "只有您创建的证书 。"
@@ -1182,164 +1647,8 @@ msgstr "ling出总量"
 msgid "Waiting"
 msgstr "等待"
 
-msgid "Without a referrer"
-msgstr "无推荐人"
-
-msgid "Without an event"
-msgstr "无活动"
-
 msgid "new"
 msgstr "新的"
-
-msgid "Sapling target (optional)"
-msgstr "扩大目标(合理)"
-
-msgid "Extra saplings (donations without a certificate)"
-msgstr "额外ap(无证书捐赠)"
-
-msgid "Saplings of the person"
-msgstr "人的树苗"
-
-msgid "Certificates of the person"
-msgstr "人证"
-
-msgid "Certificate number"
-msgstr "证书编号"
-
-msgid "saplings"
-msgstr "树苗"
-
-msgid "+%s extra"
-msgstr "+ %s extra"
-
-msgid "target %s"
-msgstr "目标 %s"
-
-msgid "Certificate dashboard"
-msgstr "证书仪表盘"
-
-msgid "Add the certificates without an event (%s) to this event"
-msgstr "增加无活动证明(%s)"
-
-msgid "The event name cannot be empty."
-msgstr "事件名称不能为空 。"
-
-msgid "The person could not be saved."
-msgstr "这个人无法被拯救。"
-
-msgid "The certificate could not be saved."
-msgstr "证书无法节省。"
-
-msgid "Certificate not found."
-msgstr "未找到证书。"
-
-msgid "You cannot edit this certificate."
-msgstr "您不能编辑此证书 。"
-
-msgid "That event is closed. Choose an open event."
-msgstr "这一活动已经结束,选择了一次公开活动。"
-
-msgid "Only a manager can backdate a certificate."
-msgstr "只有一名经理才能更新证书。"
-
-msgid "That issue date is not valid."
-msgstr "问题日期是无效的。"
-
-msgid "Only a manager can delete a certificate."
-msgstr "只有管理人员才能删除证书。"
-
-msgid "That channel is not valid."
-msgstr "这一渠道是无效的。"
-
-msgid "That action is not valid."
-msgstr "这一行动是无效的。"
-
-msgid "A revoked certificate cannot be sent."
-msgstr "无法发送已撤销的证书 。"
-
-msgid "Choose a channel."
-msgstr "选择一个渠道。"
-
-msgid "File upload is not available."
-msgstr "无法装卸。"
-
-msgid "No file was uploaded."
-msgstr "没有上传文件 。"
-
-msgid "That phone number belongs to someone else."
-msgstr "这个电话号码属于别人。"
-
-msgid "That e-mail belongs to someone else."
-msgstr "这一电子邮件属于其他人。"
-
-msgid "That phone number is not valid."
-msgstr "电话号码是无效的。"
-
-msgid "Only a manager can delete a person."
-msgstr "只有管理人员可以删除一个人。"
-
-msgid "That e-mail address is not valid."
-msgstr "电子邮件地址是无效的。"
-
-msgid "The full name is required."
-msgstr "需要全名。"
-
-msgid "This person has certificates. Delete the certificates first."
-msgstr "此人有证书,首先删除证书。"
-
-msgid "That event is closed or does not exist. A closed event cannot take certificates."
-msgstr "这一事件已经结束或不存在,但不能举行非公开活动。"
-
-msgid "That is not a valid PDF."
-msgstr "这不是一个有效的人民国防军。"
-
-msgid "That is not a valid image (JPEG expected)."
-msgstr "这不是一个有效的形象(预计正义与平等协会)。"
-
-msgid "The file is too large."
-msgstr "文件太大。"
-
-msgid "The file could not be written. Check the uploads folder permissions."
-msgstr "无法对卷宗进行书面检查,检查上载重印件的许可。"
-
-msgid "The person has no e-mail address."
-msgstr "此人没有电子邮件地址。"
-
-msgid "The person has no phone number."
-msgstr "此人没有电话号码。"
-
-msgid "Enter an e-mail address."
-msgstr "输入电子邮件地址。"
-
-msgid "Enter a phone number."
-msgstr "输入电话号码。"
-
-msgid "Enter a valid phone number or e-mail address."
-msgstr "输入有效电话号码或电子邮件地址。"
-
-msgid "The message could not be sent."
-msgstr "消息无法发送。"
-
-msgid "The message text is empty."
-msgstr "信息案文是空洞的。"
-
-msgid "The message could not be queued."
-msgstr "不能问讯这一信息。"
-
-msgid "There is no active connection for %s. Set one up in Flux Mail."
-msgstr "没有任何积极联系 %s. 在Flux Mail设立一所。"
-
-msgid "%s: the date format is not valid."
-msgstr "%s:日期格式无效。"
-
-msgid "%s is required."
-msgstr "%s是必需的。"
-
-msgid "That phone number belongs to another person (#%d) and was not added."
-msgstr "电话号码属于另一人(#)%d)未添加。"
-
-msgid "That e-mail belongs to another person (#%d) and was not added."
-msgstr "该电子邮件属于另一人(#)%d)未添加。"
 
 msgid "l, F j, Y"
 msgstr "l、F j、Y"
@@ -1409,9 +1718,6 @@ msgstr "用户"
 
 msgid "Time"
 msgstr "时间"
-
-msgid "Certificate Staff"
-msgstr "证书工作人员"
 
 msgid "Custom"
 msgstr "自定义"
@@ -1569,101 +1875,1104 @@ msgstr "主题"
 msgid "Text"
 msgstr "文字"
 
-msgid "Plugin activated"
-msgstr "启动插件激活"
-
-msgid "Certificate created"
-msgstr "创建证书"
-
-msgid "Certificate updated"
-msgstr "更新证书证书"
-
-msgid "Event saved"
-msgstr "已保存事件"
-
-msgid "Event closed (archived)"
-msgstr "事件结束(存档)"
-
-msgid "Event reopened"
-msgstr "重开活动"
-
-msgid "Event deleted"
-msgstr "删除事件"
-
-msgid "Certificate revoked"
-msgstr "证书证书已撤销"
-
-msgid "Certificate restored"
-msgstr "恢复证书证书"
-
-msgid "Certificate deleted"
-msgstr "删除证书"
-
-msgid "Certificates exported to Excel"
-msgstr "证书导出至Excel"
-
-msgid "Files generated on the server"
-msgstr "在服务器上生成的文件"
-
-msgid "Server file generation failed"
-msgstr "服务器文件生成失败"
-
-msgid "Person added"
-msgstr "新增人"
-
-msgid "Person updated"
-msgstr "更新的人事"
-
-msgid "Person deleted"
-msgstr "人删除"
-
-msgid "Template saved"
-msgstr "模板已保存"
-
-msgid "Template deleted"
-msgstr "删除模板删除"
-
-msgid "Provider saved"
-msgstr "保存的提供者"
-
-msgid "Provider deleted"
-msgstr "删除提供者"
-
-msgid "Provider test"
-msgstr "供应商测试"
-
-msgid "Settings saved"
-msgstr "设置已保存"
-
-msgid "Message queued"
-msgstr "排队排队的"
-
-msgid "Message sent"
-msgstr "消息已发送"
-
-msgid "Message failed"
-msgstr "信件失败"
-
-msgid "Message scheduled for retry"
-msgstr "用于重新输入的已排定信件"
-
-msgid "Message cancelled"
-msgstr "信件已取消"
-
-msgid "Bulk send started"
-msgstr "批量发送开始"
-
-msgid "Number added to contacts"
-msgstr "联系人中添加的数"
-
-msgid "Number removed from contacts"
-msgstr "从联系人中移除的数"
-
 msgid "View certificate"
 msgstr "查看证书"
 
 msgid "View in queue"
 msgstr "在队列中查看"
 
-msgid "You do not have permission to download logs."
-msgstr "您没有下载日志的权限 。"
+msgid "[['%dviews', 'tr']]"
+msgid_plural "[['%dviews', 'tr']]"
+msgstr[0] "%d浏览次数"
+msgstr[1] "%d浏览次数"
+
+msgid "[['%dregistration', 'tr']]"
+msgid_plural "[['%dregistration', 'tr']]"
+msgstr[0] "%d注册"
+msgstr[1] "%d注册"
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgstr " 有活动模板%d。有活动模板%d。"
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
+
+msgid "[['%dmessage could not be sent.', 'tr']]"
+msgid_plural "[['%dmessage could not be sent.', 'tr']]"
+msgstr[0] "%d消息无法发送。"
+msgstr[1] "%d消息无法发送。"
+
+msgid "[['%dmessage sent, no failure.', 'tr']]"
+msgid_plural "[['%dmessage sent, no failure.', 'tr']]"
+msgstr[0] "%d消息已发送,没有失败。"
+msgstr[1] "%d消息已发送,没有失败。"
+
+msgid "[['%dhas an open event, its page is live on the site.', 'tr']]"
+msgid_plural "[['%dhas open events, its pages are live on the site.', 'tr']]"
+msgstr[0] "%d有开放活动,其页面在网站上实时显示。"
+msgstr[1] "%d有开放活动,其页面在网站上实时显示。"
+
+msgid "[['saplings were planted', 'tr']]"
+msgid_plural "[['saplings were planted', 'tr']]"
+msgstr[0] "树苗已种植"
+msgstr[1] "树苗已种植"
+
+msgid "[['saplings were collected', 'tr']]"
+msgid_plural "[['saplings were collected', 'tr']]"
+msgstr[0] "树苗被收集"
+msgstr[1] "树苗被收集"
+
+msgid "[['%scontributed by', 'tr']]"
+msgid_plural "[['%scontributed by', 'tr']]"
+msgstr[0] "%s贡献者"
+msgstr[1] "%s贡献者"
+
+msgid "[['Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs.', 'tr']]"
+msgstr "证书模板、使用实时 PDF 预览创建证书、/certificate/{kod}验证页面、电子邮件/短信 (Netgsm) / WhatsApp (Evolution API) 发送、异步队列、联系人注册和详细日志。"
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgid_plural "\\n There is active template%d. There is active template%d.\\n"
+msgstr[0] " 有活动模板%d。有活动模板%d。"
+msgstr[1] " 有活动模板%d。有活动模板%d。"
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgid_plural "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr[0] "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
+msgstr[1] "%1$d消息已等待超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。%1$d消息挂起时间超过 10 分钟;队列可能无法正常工作。处理程序:%2$s,上次运行:%3$s。"
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr "%d浏览次数"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr "%d注册"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr "%d消息无法发送。"
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr "%d消息已发送,没有失败。"
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr "%d有开放活动,其页面在网站上实时显示。"
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr "树苗已种植"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr "树苗被收集"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr "%s贡献者"
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgid_plural "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr[0] "%d浏览次数"
+msgstr[1] "%d浏览次数"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgid_plural "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr[0] "%d注册"
+msgstr[1] "%d注册"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgid_plural "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr[0] "%d消息无法发送。"
+msgstr[1] "%d消息无法发送。"
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgid_plural "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr[0] "%d消息已发送,没有失败。"
+msgstr[1] "%d消息已发送,没有失败。"
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgid_plural "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr[0] "%d有开放活动,其页面在网站上实时显示。"
+msgstr[1] "%d有开放活动,其页面在网站上实时显示。"
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgid_plural "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr[0] "树苗已种植"
+msgstr[1] "树苗已种植"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgid_plural "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr[0] "树苗被收集"
+msgstr[1] "树苗被收集"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgid_plural "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr[0] "%s贡献者"
+msgstr[1] "%s贡献者"
+
+msgid "Fidan hedefi ilerlemesi"
+msgstr "树苗目标进度"
+
+msgid "Kayıt yok"
+msgstr "无记录"
+
+msgid "Sertifika bulunamadı"
+msgstr "未找到证书"
+
+msgid "Bağlantıyı eksik kopyalamış olabilirsiniz. Kodu kontrol edin ya da aşağıdan sertifikanızı isteyin."
+msgstr "该链接可能复制不完整。检查下面的代码或索取您的证书。"
+
+msgid "İptal edilmiş sertifika"
+msgstr "吊销证书"
+
+msgid "Doğrulanmış sertifika"
+msgstr "已验证证书"
+
+msgid "İPTAL"
+msgstr "已撤销"
+
+msgid "Ad Soyad"
+msgstr "全名"
+
+msgid "Sertifika No"
+msgstr "证书编号"
+
+msgid "Düzenlenme tarihi"
+msgstr "发行日期"
+
+msgid "Düzenleyen"
+msgstr "颁发者"
+
+msgid "Doğrulama kodu"
+msgstr "验证码"
+
+msgid "PDF indir"
+msgstr "下载PDF"
+
+msgid "Paylaş"
+msgstr "分享"
+
+msgid "LinkedIn'e ekle"
+msgstr "添加到领英"
+
+msgid "Linki kopyala"
+msgstr "复制链接"
+
+msgid "Bu sertifika düzenleyen kurum tarafından iptal edilmiştir ve geçerli değildir."
+msgstr "该证书已被颁发机构吊销,不再有效。"
+
+msgid "Bu sayfa sertifikanın %s kayıtlarında bulunduğunu doğrular."
+msgstr "此页面确认证书已记录在%s处。"
+
+msgid "Sorgulama kapalı."
+msgstr "查找已禁用。"
+
+msgid "Çok fazla deneme. Lütfen daha sonra tekrar deneyin."
+msgstr "尝试次数太多。请稍后重试。"
+
+msgid "Geçerli bir telefon numarası ya da e-posta girin."
+msgstr "输入有效的电话号码或电子邮件地址。"
+
+msgid "Merhaba %1$s,\n\n%2$s sertifikalarınız:\n%3$s"
+msgstr "您好,%1$s,\n\n您的%2$s证书:%3$s"
+
+msgid "Sertifikalarınız"
+msgstr "您的证书"
+
+msgid "Bu bilgiyle kayıtlı bir sertifika varsa bağlantısı birkaç dakika içinde size gönderilecek."
+msgstr "如果使用这些详细信息注册了证书,其链接将在几分钟内发送给您。"
+
+msgid "Tamam"
+msgstr "好的"
+
+msgid "Uyarı"
+msgstr "警告"
+
+msgid "Hata"
+msgstr "错误"
+
+msgid "Bilgi"
+msgstr "信息"
+
+msgid "WhatsApp/SMS bağlantılarını test et"
+msgstr "测试 WhatsApp/SMS 连接"
+
+msgid "Sistem kontrolü"
+msgstr "系统检查"
+
+msgid "Kurulumun, cron'un ve gönderimin yerli yerinde olup olmadığı. Sayfa her açıldığında yeniden kontrol edilir. WhatsApp/SMS bağlantıları ve testleri Flux Mail'dedir."
+msgstr "setup、cron、sending是否到位。每次打开此页面时都会再次检查。 WhatsApp/SMS 连接和测试在 Flux Mail 中进行。"
+
+msgid "Yetki yok"
+msgstr "不允许"
+
+msgid "Geçerli"
+msgstr "有效"
+
+msgid "İptal edildi"
+msgstr "已撤销"
+
+msgid "Tarih"
+msgstr "日期"
+
+msgid "Telefon"
+msgstr "电话"
+
+msgid "E-posta"
+msgstr "电子邮件"
+
+msgid "Etkinlik"
+msgstr "活动"
+
+msgid "Şablon"
+msgstr "模板"
+
+msgid "Referans"
+msgstr "推荐人"
+
+msgid "Oluşturan"
+msgstr "创建者:"
+
+msgid "Durum"
+msgstr "状态"
+
+msgid "Görüntülenme"
+msgstr "意见"
+
+msgid "Gönderilen mesaj"
+msgstr "已发送消息"
+
+msgid "Sertifika linki"
+msgstr "证书链接"
+
+msgctxt "excel file name"
+msgid "sertifikalar"
+msgstr "证书"
+
+msgid "Sertifikalar"
+msgstr "证书"
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
+msgstr "服务器没有 ZipArchive(PHP zip 扩展名);无法创建 Excel 文件。"
+
+msgid "Excel dosyası oluşturulamadı."
+msgstr "无法创建 Excel 文件。"
+
+msgid "Bağış sayfasında"
+msgstr "在捐款页面"
+
+msgid "Bağış sayfası"
+msgstr "捐款页面"
+
+msgid "Bağışçı bu tasarımı bağış sayfasında seçebilir"
+msgstr "捐赠者可以在捐赠页面选择此设计"
+
+msgid "Başlık (grup)"
+msgstr "标题 (群展)"
+
+msgid "Sıra"
+msgstr "订单"
+
+msgid "Bağışçı tasarımı seçer, şablondaki metin, tarih ve seçim alanlarını (ör. alıcı adı, mesaj) doldurur. Fiyat bağış türünden gelir."
+msgstr "捐赠者选择设计并填写模板的文本、日期和选择字段(例如接收者姓名、消息)。价格来自捐赠类型。"
+
+msgid "Sertifika seçmediniz."
+msgstr "未选择任何证书。"
+
+msgid "%d mesaj kuyruğa alındı."
+msgstr "%d消息已排队。"
+
+msgid "%d sertifika güncellendi."
+msgstr "%d证书已更新。"
+
+msgid "Excel indir"
+msgstr "下载Excel"
+
+msgid "Yeni sertifika"
+msgstr "新证书"
+
+msgid "Ad, telefon, e-posta, sertifika no…"
+msgstr "姓名、电话、电子邮箱、证件号码..."
+
+msgid "Tüm durumlar"
+msgstr "所有状态"
+
+msgid "İptal"
+msgstr "取消"
+
+msgid "Tüm etkinlikler"
+msgstr "所有活动"
+
+msgid "Etkinliksiz (%d)"
+msgstr "无事件 (%d)"
+
+msgid "arşiv"
+msgstr "已归档"
+
+msgid "Tüm şablonlar"
+msgstr "所有模板"
+
+msgid "Tüm referanslar"
+msgstr "所有推荐人"
+
+msgid "Referanssız (%d)"
+msgstr "无引荐来源网址 (%d)"
+
+msgid "Oluşturan: herkes"
+msgstr "创建者:任何人"
+
+msgid "Filtrele"
+msgstr "过滤器"
+
+msgid "Seçilenlere…"
+msgstr "批量操作..."
+
+msgid "WhatsApp ile gönder"
+msgstr "通过 WhatsApp 发送"
+
+msgid "SMS ile gönder"
+msgstr "通过短信发送"
+
+msgid "E-posta ile gönder"
+msgstr "通过电子邮件发送"
+
+msgid "İptal et"
+msgstr "撤销"
+
+msgid "Geçerli yap"
+msgstr "使有效"
+
+msgid "Etkinliğe ata…"
+msgstr "分配给事件..."
+
+msgid "Referans ata…"
+msgstr "分配推荐人..."
+
+msgid "Kalıcı sil"
+msgstr "永久删除"
+
+msgid "— Etkinliksiz —"
+msgstr "— 无事件 —"
+
+msgid "— Referans yok —"
+msgstr "— 无推荐人 —"
+
+msgid "Seçilenlere uygulansın mı?"
+msgstr "适用于所选项目?"
+
+msgid "Uygula"
+msgstr "申请"
+
+msgid "Sertifika"
+msgstr "证书"
+
+msgid "Kişi"
+msgstr "人"
+
+msgid "Etkinlik / Şablon"
+msgstr "活动/模板"
+
+msgid "Gönderimler"
+msgstr "交货"
+
+msgid "Referans / Oluşturan"
+msgstr "推荐人/创建者"
+
+msgid "Henüz sertifika yok."
+msgstr "还没有证书。"
+
+msgid "İlk sertifikayı oluşturun"
+msgstr "创建第一个证书"
+
+msgid "Gerçek oluşturma: %s"
+msgstr "实际创建:%s"
+
+msgid "geçmiş tarihli"
+msgstr "回溯"
+
+msgid "%d görüntülenme"
+msgstr "%d浏览次数"
+
+msgid "Kayıtlı kişi: %s"
+msgstr "注册人:%s"
+
+msgid "oluşturan: %s"
+msgstr "创建者:%s"
+
+msgid "İşlemler"
+msgstr "行动"
+
+msgid "Sayfayı aç"
+msgstr "打开页面"
+
+msgid "Başka birine gönder…"
+msgstr "发送给其他人..."
+
+msgid "Referansı güncelle…"
+msgstr "更新引荐来源..."
+
+msgid "Düzenle"
+msgstr "编辑"
+
+msgid "Sertifika iptal edilsin mi? Link açılınca \"iptal edildi\" yazar."
+msgstr "吊销这个证书吗?该链接将显示“已撤销”。"
+
+msgid "Gönderim geçmişi"
+msgstr "交货历史"
+
+msgid "Flux Mail'de bağlantı yok"
+msgstr "Flux 邮件中没有连接"
+
+msgid "Flux Mail etkin değil"
+msgstr "Flux 邮件未激活"
+
+msgid "ekle"
+msgstr "添加"
+
+msgid "Eklentiler"
+msgstr "插件"
+
+msgid "%d kayıt"
+msgstr "%d记录"
+
+msgid "Pasif"
+msgstr "不活跃"
+
+msgid "Babalar Günü Sertifikası"
+msgstr "父亲节证书"
+
+msgid "İçimden Geldi Sertifikası"
+msgstr "只因为证书"
+
+msgid "Doğum Günü Hediyesi"
+msgstr "生日礼物"
+
+msgid "Geçmiş Olsun"
+msgstr "快点好起来"
+
+msgid "İlk İş Günü"
+msgstr "第一天上班"
+
+msgid "Taziye Sertifikası"
+msgstr "吊唁证书"
+
+msgid "Anneler Günü Sertifikası"
+msgstr "母亲节证书"
+
+msgid "Düğün Fidan Bağışı"
+msgstr "婚礼树苗捐赠"
+
+msgid "Öğretmenler Günü Sertifikası"
+msgstr "教师节证书"
+
+msgid "Teşekkür Ederim Sertifikası"
+msgstr "感谢证书"
+
+msgid "Hoş Geldin Bebek Sertifikası"
+msgstr "欢迎婴儿证书"
+
+msgid "Düğün Tebrik Sertifikası"
+msgstr "结婚祝贺证书"
+
+msgid "Evlilik Yıldönümü Sertifikası"
+msgstr "结婚周年纪念证书"
+
+msgid "Fidan Bağış Sertifikası (tek isimli)"
+msgstr "树苗捐赠证书(一人名)"
+
+msgid "Fidan Bağışı (çift isimli, fidan sayılı)"
+msgstr "树苗捐赠(两个名字,树苗数量)"
+
+msgid "Fidan Bağış Sertifikası (çift isimli)"
+msgstr "树苗捐赠证书(两人名)"
+
+msgid "Alıcı adı"
+msgstr "收件人姓名"
+
+msgid "Bağışlayan (sizin adınız)"
+msgstr "捐赠者(你的名字)"
+
+msgid "Anılan kişi"
+msgstr "记住的人"
+
+msgid "Fidan sayısı"
+msgstr "树苗数量"
+
+msgid "%d e-kart tasarımı pasif şablon olarak eklendi. Aktif yaptığınız tasarımlar bağış sayfasında seçilebilir."
+msgstr "%d电子贺卡设计已添加为非活动模板。您可以在捐赠页面上选择您激活的设计。"
+
+msgid "Tüm e-kart tasarımları zaten ekli."
+msgstr "所有电子贺卡设计均已添加。"
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok."
+msgstr "服务器没有 ZipArchive(PHP zip 扩展名)。"
+
+msgid "Hazır e-kartlar"
+msgstr "现成的电子贺卡"
+
+msgid "(%1$d/%2$d eklendi)"
+msgstr "(添加%1$d/%2$d)"
+
+msgid "Eksik e-kart tasarımları pasif şablon olarak eklensin mi?"
+msgstr "将缺少的电子贺卡设计添加为非活动模板?"
+
+msgid "İçe aktar"
+msgstr "进口"
+
+msgid "Görselleri zip indir"
+msgstr "下载 zip 格式的图像"
+
+msgid "Flux Mail (kurumsal şablon)"
+msgstr "Flux 邮件(组织模板)"
+
+msgid "%s önce"
+msgstr "%s前"
+
+msgid "Sertifika · Kurulum"
+msgstr "证书·设置"
+
+msgid "Sertifika · Gönderim ve cron"
+msgstr "证书·发送和 cron"
+
+msgid "Sertifika · Site"
+msgstr "证书·网站"
+
+msgid "Veritabanı tabloları"
+msgstr "数据库表"
+
+msgid "Eksik tablo: %s. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "缺少表:%s。停用并重新激活插件。"
+
+msgid "Veritabanı güncellemesi bekliyor; bir yönetici sayfası açıldığında tamamlanır."
+msgstr "数据库更新正在等待中;当管理页面打开时它完成。"
+
+msgid "Tüm tablolar var. Eklenti %1$s, veritabanı sürümü %2$s."
+msgstr "所有表都存在。插件%1$s,数据库版本%2$s。"
+
+msgid "Dosya klasörü"
+msgstr "文件夹"
+
+msgid "Sertifika PDF ve görselleri için klasör yazılabilir."
+msgstr "证书 PDF 和图像的文件夹是可写的。"
+
+msgid "%s yazılamıyor; sertifika dosyaları kaydedilemez. Klasör izinlerini (755) kontrol edin."
+msgstr "%s不可写;无法保存证书文件。检查文件夹权限 (755)。"
+
+msgid "Sertifika sayfası adresi"
+msgstr "证书页地址"
+
+msgid "Kalıcı bağlantılar \"Düz\" ayarında; sertifika linkleri ?flxs_kod= biçiminde çalışır. \"Yazı adı\" önerilir."
+msgstr "固定链接设置为“普通”;证书链接的工作方式为 ?flxs_kod=。推荐“帖子名称”。"
+
+msgid "Kalıcı bağlantılar"
+msgstr "固定链接"
+
+msgid "Sertifika adres kuralı kayıtlı değil; linkler 404 verebilir. Kalıcı bağlantılar sayfasında \"Değişiklikleri kaydet\"e basın."
+msgstr "证书URL规则未注册;链接可能会返回 404。按“永久链接”页面上的“保存更改”。"
+
+msgid "Sertifikalar %s{kod} adresinde açılır."
+msgstr "证书在%s{code}处打开。"
+
+msgid "Sertifika şablonları"
+msgstr "证书模板"
+
+msgid "%d aktif şablon var."
+msgstr "%d活动模板。"
+
+msgid "Aktif şablon yok; sertifika oluşturulamaz."
+msgstr "没有活动模板;无法创建证书。"
+
+msgid "Şablonlar"
+msgstr "模板"
+
+msgid "Eklenti dosyaları"
+msgstr "插件文件"
+
+msgid "Eksik dosya: %s. Eklenti zip'ini yeniden yükleyin."
+msgstr "缺少文件:%s。再次上传插件 zip。"
+
+msgid "PDF çizici, QR ve yazı tipleri yerinde."
+msgstr "PDF 渲染器、QR 和字体均已就位。"
+
+msgid "Personel rolü"
+msgstr "员工角色"
+
+msgid "\"Sertifika Personeli\" rolü tanımlı."
+msgstr "存在“证书人员”角色。"
+
+msgid "\"Sertifika Personeli\" rolü yok. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "缺少“证书人员”角色。停用并重新激活插件。"
+
+msgid "Gönderim kuyruğu (cron)"
+msgstr "发送队列(cron)"
+
+msgid "Dakikalık kuyruk görevi zamanlanmamış. Herhangi bir yönetici sayfasını yenileyin; düzelmezse eklentiyi yeniden etkinleştirin."
+msgstr "The per-minute queue task is not scheduled.重新加载任何管理页面; if it persists, reactivate the plugin."
+
+msgid "Kuyruk"
+msgstr "队列"
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr "%1$d消息已等待超过10分钟;队列可能没有运行。运行者:%2$s,上次运行:%3$s。"
+
+msgid "hiç"
+msgstr "从不"
+
+msgid "WP-Cron kapalı (DISABLE_WP_CRON); hosting panelinde wp-cron.php için dakikalık cron tanımlı olmalı."
+msgstr "WP-Cron 已禁用 (DISABLE_WP_CRON);必须在托管面板中设置 wp-cron.php 的每分钟 cron。"
+
+msgid "İşleyici: %1$s. Son çalışma %2$s; cron seyrek tetikleniyor. Bekleyen mesaj yok. Düzenli trafik yoksa hosting panelinden wp-cron.php için dakikalık cron önerilir."
+msgstr "运行者:%1$s。最后运行%2$s; cron 很少发生。没有消息等待。如果没有常规流量,建议在托管面板中为 wp-cron.php 设置每分钟 cron。"
+
+msgid "İşleyici: %1$s. Son çalışma: %2$s. Bekleyen eski mesaj yok."
+msgstr "运行者:%1$s。最后运行:%2$s。没有旧消息等待。"
+
+msgid "henüz kaydedilmedi"
+msgstr "尚未记录"
+
+msgid "Son 24 saatte gönderim"
+msgstr "过去 24 小时内发送"
+
+msgid "%d mesaj gönderilemedi."
+msgstr "%d消息失败。"
+
+msgid "Başarısızları gör"
+msgstr "查看失败"
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgstr "%d消息已发送,没有失败。"
+
+msgid "Günlük temizlik görevi"
+msgstr "日常清洁任务"
+
+msgid "Günlük görev (eski kayıtların temizliği) zamanlanmamış; bir yönetici sayfasını yenileyin."
+msgstr "日常任务(旧日志清理)没有安排;重新加载管理页面。"
+
+msgid "Flux Mail etkin değil. Sertifikalar WhatsApp ve SMS ile gönderilemez; e-posta WordPress'in kendi gönderimiyle (wp_mail) gider. Flux Mail eklentisini kurup etkinleştirin."
+msgstr "Flux 邮件未激活。证书不能通过WhatsApp或SMS发送;电子邮件通过 WordPress (wp_mail)。安装并激活 Flux Mail。"
+
+msgid "%s gönderimi"
+msgstr "%s发送"
+
+msgid "Flux Mail bağlantısıyla gönderiliyor: %s."
+msgstr "通过 Flux 邮件连接发送:%s。"
+
+msgid "Son başarılı gönderim %s."
+msgstr "最后一次成功发送%s。"
+
+msgid "Bağlantılar"
+msgstr "连接"
+
+msgid "%1$s bağlantısı kurulmamış; %1$s ile sertifika gönderilmez."
+msgstr "没有建立%1$s连接;证书不是由%1$s发送的。"
+
+msgid "Flux Mail'de etkin %s bağlantısı yok; bu kanaldan sertifika gönderilemez."
+msgstr "Flux Mail 没有活动的%s连接;无法在该通道上发送证书。"
+
+msgid "Sertifika e-postaları Flux Mail üzerinden kurumsal şablonla gider (İletişim › E-postalar)."
+msgstr "证书电子邮件通过带有组织模板的 Flux Mail(通信 › 电子邮件)。"
+
+msgid "E-postalar"
+msgstr "电子邮件"
+
+msgid "Tema uyumu"
+msgstr "主题兼容性"
+
+msgid "FluxWP teması (%s) aktif; etkinlik bölümü ve sertifika sayfası tema ile uyumlu."
+msgstr "FluxWP 主题 (%s) 已激活;活动部分和证书页面与主题相匹配。"
+
+msgid "Aktif tema: %s. Etkinlik bölümü yalnızca FluxWP temasında kendiliğinden görünür; diğer temalarda kısa kodla eklenir."
+msgstr "活动主题:%s。事件部分仅在 Örnek Vakfı 主题中自动出现;在其他主题中添加短代码。"
+
+msgid "Devam eden etkinlikler"
+msgstr "正在进行的活动"
+
+msgid "Açık etkinlik yok; sitede etkinlik bölümü gizlenir."
+msgstr "没有开放活动;活动部分隐藏在网站上。"
+
+msgid "Etkinlikler"
+msgstr "活动"
+
+msgid "Sitede sayfası yayında olmayan açık etkinlik: %s. Etkinlik düzenleme ekranındaki \"Sitede yayınla\" ile düzeltin."
+msgstr "打开没有发布页面的事件:%s。通过事件编辑屏幕中的“现场发布”修复此问题。"
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgstr "%d开放事件,其页面已发布。"
+
+msgid "Sertifika sorgulama"
+msgstr "证书查询"
+
+msgid "Sorgulama formu %s sayfasında."
+msgstr "查找表格位于%s上。"
+
+msgid "Sorgulama açık ama [flx_sertifika_sorgula] kısa kodu yayında bir sayfada yok."
+msgstr "查找已开启,但没有发布的页面具有 [flx_sertifika_sorgula] 短代码。"
+
+msgid "Flux Forms entegrasyonu"
+msgstr "通量形式集成"
+
+msgid "Flux Forms yüklü; form otomasyonları sertifika oluşturup gönderebilir."
+msgstr "Flux Forms 已安装;表单自动化可以创建和发送证书。"
+
+msgid "Sunucuda PDF üretimi"
+msgstr "在服务器上生成 PDF"
+
+msgid "PHP GD (FreeType) eklentisi yok: PDF ve görseller yalnız tarayıcıda, sertifika sayfası ilk açıldığında oluşur."
+msgstr "缺少 PHP GD (FreeType) 扩展:PDF 和图像仅在首次打开证书页面时在浏览器中生成。"
+
+msgid "%d sertifikanın PDF'i ya da görseli eksik."
+msgstr "%d证书缺少 PDF 或图像。"
+
+msgid "Eksikleri oluştur"
+msgstr "创建丢失的文件"
+
+msgid "Açık. Yeni sertifikaların PDF'i ve görselleri sunucuda arka planda oluşur."
+msgstr "上。新证书的 PDF 和图像在服务器后台生成。"
+
+msgid "Eksik sertifika dosyalarını oluştur"
+msgstr "创建缺失的证书文件"
+
+msgid "PDF'i ya da görseli eksik en çok 25 sertifikanın dosyalarını sunucuda üretir."
+msgstr "在服务器上生成最多 25 个缺少 PDF 或图像的证书的文件。"
+
+msgid "%1$d sertifikanın dosyaları oluşturuldu, %2$d hata."
+msgstr "为%1$d证书创建的文件,%2$d错误。"
+
+msgid "%d sertifika kaldı, tekrar basın."
+msgstr "%d证书已离开,请再次按。"
+
+msgid "Devam Eden Etkinlikler"
+msgstr "正在进行的活动"
+
+msgid "Fidanlarınız bu etkinliklerde toprakla buluşuyor. Siz de bu süreçte fidan bağışıyla bir katkıda bulunabilirsiniz."
+msgstr "您的树苗是在这些活动中种植的。您也可以通过捐赠树苗来做出贡献。"
+
+msgid "Etkinlik konumu"
+msgstr "活动地点"
+
+msgctxt "event date format"
+msgid "j F Y, l"
+msgstr "l、F j、Y"
+
+msgid "fidan dikildi"
+msgstr "种植的树苗"
+
+msgid "fidan toplandı"
+msgstr "收集的树苗"
+
+msgctxt "short date format"
+msgid "j F"
+msgstr "Fj"
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, %s civarında burada paylaşacağız."
+msgstr "种植地点由当局在活动前10天公布。我们将在这里围绕%s进行分享。"
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, burada paylaşacağız."
+msgstr "种植地点由当局在活动前10天公布。我们将在这里分享。"
+
+msgid "Konum yakında"
+msgstr "位置即将推出"
+
+msgid "Etkinlik alanı"
+msgstr "活动现场"
+
+msgid "Yol tarifi al"
+msgstr "获取路线"
+
+msgid "Haritayı göster"
+msgstr "显示地图"
+
+msgid "Google Haritalar yüklenir"
+msgstr "加载谷歌地图"
+
+msgid "Hedef %s fidan"
+msgstr "目标:%s树苗"
+
+msgid "%%%s"
+msgstr "%s%%"
+
+msgid "Tamamlanan etkinlik"
+msgstr "已完成活动"
+
+msgid "Fidan sayacı"
+msgstr "树苗计数器"
+
+msgid "fidan toprakla buluştu"
+msgstr "种植的树苗"
+
+msgid "%s kişi katkıda bulundu"
+msgstr "%s人做出了贡献"
+
+msgctxt "card date format"
+msgid "j F Y"
+msgstr "F j, Y"
+
+msgid "Saat %s"
+msgstr "时间:%s"
+
+msgid "Bu etkinlik tamamlandı. Katkı veren herkese teşekkür ederiz."
+msgstr "本次活动圆满结束。感谢所有做出贡献的人。"
+
+msgid "Bu etkinlik için fidan bağışla"
+msgstr "为本次活动捐赠树苗"
+
+msgid "Bağışınız sayaca anında eklenir."
+msgstr "您的捐款会立即添加到柜台。"
+
+msgid "Fidan dikim etkinlikleri"
+msgstr "植树活动"
+
+msgid "Konum yakında açıklanacak"
+msgstr "地点待公布"
+
+msgid "Detaylar"
+msgstr "详情"
+
+msgid "Fidan bağışla"
+msgstr "捐赠树苗"
+
+msgid "Sistem"
+msgstr "系统"
+
+msgid "Bekliyor"
+msgstr "排队"
+
+msgid "Gönderiliyor"
+msgstr "发送"
+
+msgid "Gönderildi"
+msgstr "已发送"
+
+msgid "Başarısız"
+msgstr "失败"
+
+msgid "Sunucuda GD (FreeType) eklentisi yok."
+msgstr "服务器没有 GD (FreeType) 扩展。"
+
+msgid "Bu sertifikanın dosyaları şu an hazırlanıyor."
+msgstr "该证书的文件正在准备中。"
+
+msgid "Şablon bulunamadı."
+msgstr "找不到模板。"
+
+msgid "Arka plan PDF'i sunucuda okunamadı."
+msgstr "无法在服务器上读取背景 PDF。"
+
+msgid "Link kopyalandı"
+msgstr "链接已复制"
+
+msgid "Linki kopyalayın:"
+msgstr "复制链接:"
+
+msgid "Gönderiliyor…"
+msgstr "正在发送..."
+
+msgid "Tamam."
+msgstr "完成。"
+
+msgid "Bir hata oluştu."
+msgstr "出了点问题。"
+
+msgid "Bağlantı hatası. Lütfen tekrar deneyin."
+msgstr "连接错误。请再试一次。"
+
+msgid "PDF kütüphanesi yüklenemedi (%s). Sayfayı yenileyip tekrar deneyin."
+msgstr "无法加载 PDF 库 (%s)。重新加载页面并重试。"
+
+msgid "Sertifikanızı bulun"
+msgstr "找到您的证书"
+
+msgid "Kayıt olurken verdiğiniz telefon numarasını ya da e-posta adresini yazın. Sertifika bağlantınızı yalnızca o adrese göndeririz."
+msgstr "输入您注册时使用的电话号码或电子邮件地址。我们只会将您的证书链接发送到该地址。"
+
+msgid "0532 123 45 67 ya da ornek@eposta.com"
+msgstr "0532 123 45 67 或 name@example.com"
+
+msgid "Gönder"
+msgstr "发送"
+
+msgid "Ad, e-posta ya da telefon"
+msgstr "姓名、电子邮件或电话"
+
+msgid "Ad, numara ya da kod"
+msgstr "名称、号码或代码"
+
+msgid "Alıcı ya da konu"
+msgstr "收件人或主题"
+
+msgid "Fidan"
+msgstr "树苗"
+
+msgid "Gönderim kuyruğa alındı"
+msgstr "排队等待发送"
+
+msgid "Gönderim kuyruğu"
+msgstr "发送队列"
+
+msgid "Gönderimler burada görünür."
+msgstr "发送出现在此处。"
+
+msgid "Kanal"
+msgstr "频道"
+
+msgid "Kişi yok"
+msgstr "没有人"
+
+msgid "Kişiler"
+msgstr "人"
+
+msgid "Kod"
+msgstr "代码"
+
+msgid "Kuyruk boş"
+msgstr "队列为空"
+
+msgid "Numara"
+msgstr "数量"
+
+msgid "Sertifika iptal edilsin mi?"
+msgstr "取消这个证书吗?"
+
+msgid "Sertifika kesilen kişiler burada görünür."
+msgstr "获得证书的人会出现在这里。"
+
+msgid "Sertifika yok"
+msgstr "无证书"
+
+msgid "Sertifikayı gönder"
+msgstr "发送证书"
+
+msgid "Yeni sertifikalar burada görünür."
+msgstr "新证书出现在此处。"
+
+msgid "Yeniden aç"
+msgstr "恢复"
+
+msgid "Yeniden açıldı"
+msgstr "已恢复"
+
+msgid "Yeniden dene"
+msgstr "重试"
+
+msgid "Yeniden denenecek"
+msgstr "将重试"
+
+msgid "Özet"
+msgstr "总结"
+
+msgid "İptal edilen sertifika herkese açık sayfada görünmez."
+msgstr "已取消的证书隐藏在公共页面上。"
+
+msgid "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr "%d开放事件,其页面已发布。"
+
+msgid "%d görüntülenme"
+msgid_plural "%d görüntülenme"
+msgstr[0] "%d浏览次数"
+msgstr[1] "%d浏览次数"
+
+msgid "%d kayıt"
+msgid_plural "%d kayıt"
+msgstr[0] "%d记录"
+msgstr[1] "%d记录"
+
+msgid "%d aktif şablon var."
+msgid_plural "%d aktif şablon var."
+msgstr[0] "有%d活动模板。"
+msgstr[1] "有%d活动模板。"
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgid_plural "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr[0] "%1$d消息已等待超过10分钟;队列可能会停滞。处理程序:%2$s,上次运行:%3$s。"
+msgstr[1] "%1$d消息已等待超过10分钟;队列可能会停滞。处理程序:%2$s,上次运行:%3$s。"
+
+msgid "%d mesaj gönderilemedi."
+msgid_plural "%d mesaj gönderilemedi."
+msgstr[0] "无法发送%d消息。"
+msgstr[1] "无法发送%d消息。"
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgid_plural "%d mesaj gönderildi, başarısız yok."
+msgstr[0] "%d消息发送成功。"
+msgstr[1] "%d消息发送成功。"
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgid_plural "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr[0] "%d开放活动已发布页面。"
+msgstr[1] "%d开放活动已发布页面。"
+
+msgid "fidan dikildi"
+msgid_plural "fidan dikildi"
+msgstr[0] "种植的树苗"
+msgstr[1] "种植的树苗"
+
+msgid "fidan toplandı"
+msgid_plural "fidan toplandı"
+msgstr[0] "收集的树苗"
+msgstr[1] "收集的树苗"
+
+msgid "%s kişi katkıda bulundu"
+msgid_plural "%s kişi katkıda bulundu"
+msgstr[0] "%s人做出了贡献"
+msgstr[1] "%s人做出了贡献"
+
+msgid "Sertifika şablonları, canlı PDF önizlemeli sertifika oluşturma, /sertifika/{kod} doğrulama sayfası, e-posta / SMS (Netgsm) / WhatsApp (Evolution API) gönderimi, asenkron kuyruk, kişi kaydı ve detaylı loglar."
+msgstr "证书模板、使用实时 PDF 预览创建证书、/certificate/{kod}验证页面、电子邮件/短信 (Netgsm) / WhatsApp (Evolution API) 发送、异步队列、联系人注册和详细日志。"
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr "%d浏览次数"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgstr "%d注册"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr "%d消息无法发送。"
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr "%d消息已发送,没有失败。"
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr "%d有开放活动,其页面在网站上实时显示。"
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgstr "树苗已种植"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgstr "树苗被收集"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr "%s贡献者"
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgid_plural "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr[0] "%d浏览次数"
+msgstr[1] "%d浏览次数"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgid_plural "%dkayıt\\x00%dkayıt"
+msgstr[0] "%d注册"
+msgstr[1] "%d注册"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgid_plural "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr[0] "%d消息无法发送。"
+msgstr[1] "%d消息无法发送。"
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgid_plural "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr[0] "%d消息已发送,没有失败。"
+msgstr[1] "%d消息已发送,没有失败。"
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgid_plural "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr[0] "%d有开放活动,其页面在网站上实时显示。"
+msgstr[1] "%d有开放活动,其页面在网站上实时显示。"
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgid_plural "fidan dikildi\\x00fidan dikildi"
+msgstr[0] "树苗已种植"
+msgstr[1] "树苗已种植"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgid_plural "fidan toplandı\\x00fidan toplandı"
+msgstr[0] "树苗被收集"
+msgstr[1] "树苗被收集"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgid_plural "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr[0] "%s贡献者"
+msgstr[1] "%s贡献者"

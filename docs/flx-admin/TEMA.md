@@ -19,6 +19,8 @@ Renk geçişi 0,14 sn'dir. Hover hiçbir zaman ölçü değiştirmez. `prefers-r
 
 | Anlam | wp-admin (`--flxa-…`) | React (`--flux-…`) |
 |---|---|---|
+| Sayfa zemini / kart / ikinci ve üçüncü yüzey | `bg` / `card` / `surface-2` / `surface-3` | `bg` / `surface` / `surface2` / `surface3` |
+| Kenarlık / yazı / soluk yazı | `border` / `text` / `muted` | `border` / `text` / `text-muted` |
 | Vurgu dolgusu / üstündeki yazı | `accent` / `on-accent` | `primary` / `primary-contrast` |
 | Dolgu: üzerinde / basılı | `accent-hover` / `accent-active` | `primary-hover` / `primary-active` |
 | Vurgu renginde yazı ve simge (4,5:1) | `accent-strong` | `primary-text` |
@@ -43,9 +45,11 @@ WordPress renk şemaları (`colors.min.css`) menüye `opensub` gibi sınıflarla
 
 Yeni durum eklerken yalnız değişken yazın; boya kuralına dokunmayın, `!important` kullanmayın. Üst çubuk aynı düzeni `--b-*` ile kullanır.
 
+React ekranları panelin kendi yüzeylerini giyer (`toCssVars`, `packages/tokens`): kart, alan ve menü, çevresindeki sayfayla aynı tondadır. Kendi açık / koyu anahtarı olan ekran (Görevler, Stüdyo) panelden farklı moddayken `packages/tokens` paletine döner.
+
 ## Koyu tema koruması
 
-`admin.js` (`dgScan`) koyu temada sabit beyaz kutuları koyulaştırır. Açık bir vurgu rengiyle (sarı) dolu düğmeyi de beyaz kutu sanır; arka plan resmi olan öğeye dokunmadığı için `admin.css` bu dolgulara boş bir `background-image` verir. Vurgu renginde dolu yeni bir öğe eklerseniz o listeye ekleyin; test eksik kalanı `lost` olarak bildirir.
+`admin.js` (`dgScan`) koyu temada klasik sayfalardaki sabit beyaz kutuları koyulaştırır. **React ekranlarına (`.flux-root`) dokunmaz**: orada her renk `--flux-*` değişkeninden gelir, sabit renk koyu temada olduğu gibi kalır. Yalnız ekranın içine gömülen yabancı içerik (`.flx-raw`) düzeltilir. 64 pikselden küçük, rengi satır içinde verilmiş boş kutular renk örneği sayılır ve değişmez. Açık bir vurgu rengiyle (sarı) dolu düğmeyi de beyaz kutu sanır; arka plan resmi olan öğeye dokunmadığı için `admin.css` bu dolgulara boş bir `background-image` verir. Vurgu renginde dolu yeni bir öğe eklerseniz o listeye ekleyin; test eksik kalanı `lost` olarak bildirir.
 
 ## Test
 

@@ -22,16 +22,20 @@ add_filter(
 	'rest_request_after_callbacks',
 	function ( $response, $handler, $request ) {
 		if ( $request instanceof WP_REST_Request && '/flx-chat/v1/sync' === $request->get_route() && ! is_wp_error( $response ) ) {
-			$last = (int) get_option( 'flxc_last_sync', 0 );
-			if ( time() - $last > 60 ) {
-				update_option( 'flxc_last_sync', time(), false );
-			}
+			flxc_note_sync();
 		}
 		return $response;
 	},
 	10,
 	3
 );
+
+/** Sohbet ekranı canlı güncelleme aldı (REST /sync veya GraphQL flxChatUpdates). */
+function flxc_note_sync(): void {
+	if ( time() - (int) get_option( 'flxc_last_sync', 0 ) > 60 ) {
+		update_option( 'flxc_last_sync', time(), false );
+	}
+}
 
 /** "5 dk önce" gibi; hiç olmadıysa ''. */
 function flxc_ago( $ts ) {
@@ -308,35 +312,4 @@ function flxc_system_checks() {
 		$add( 'loopback', $g_base, __( 'Background requests', 'flx-chat' ), 'warning', sprintf( __( 'The site could not send a background request to itself (%1$s: %2$s). Queued replies and the benchmark may move slowly; a security plugin or the server firewall may be blocking /wp-json/flx-chat/ requests.', 'flx-chat' ), flxc_ago( (int) $lb['at'] ), (string) $lb['msg'] ) );
 	}
 	return $out;
-}
-
-/** Ayarlar › Sistem kontrolü sekmesinde gösterim (yalnız bu eklentinin kontrolleri). */
-function flxc_render_system_checks( array $checks ) {
-	$icons  = array( 'ok' => '✓', 'warning' => '!', 'error' => '×', 'info' => 'i' );
-	$groups = array();
-	foreach ( $checks as $c ) {
-		$groups[ $c['group'] ][] = $c;
-	}
-	$count = array_count_values( wp_list_pluck( $checks, 'status' ) );
-	?>
-	<div class="flxcs-chk-sum">
-		<?php foreach ( array( 'error' => __( 'error', 'flx-chat' ), 'warning' => __( 'warning', 'flx-chat' ), 'ok' => __( 'ok', 'flx-chat' ) ) as $k => $l ) : ?>
-			<span class="flxcs-chk-pill is-<?php echo esc_attr( $k ); ?>"><?php echo (int) ( $count[ $k ] ?? 0 ) . ' ' . esc_html( $l ); ?></span>
-		<?php endforeach; ?>
-	</div>
-	<?php foreach ( $groups as $g => $rows ) : ?>
-		<h3 class="flxcs-h3"><?php echo esc_html( $g ); ?></h3>
-		<ul class="flxcs-chk">
-			<?php foreach ( $rows as $c ) : ?>
-				<li class="flxcs-chk-row is-<?php echo esc_attr( $c['status'] ); ?>">
-					<span class="flxcs-chk-ic" aria-hidden="true"><?php echo esc_html( $icons[ $c['status'] ] ?? 'i' ); ?></span>
-					<div class="flxcs-chk-tx"><strong><?php echo esc_html( $c['label'] ); ?></strong><span><?php echo esc_html( $c['message'] ); ?></span></div>
-					<?php if ( ! empty( $c['action_url'] ) ) : ?>
-						<a class="flxcs-btn flxcs-btn-sm" href="<?php echo esc_url( $c['action_url'] ); ?>"><?php echo esc_html( $c['action_label'] ?? __( 'Open', 'flx-chat' ) ); ?></a>
-					<?php endif; ?>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-	<?php endforeach; ?>
-	<?php
 }

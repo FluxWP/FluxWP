@@ -1,0 +1,3 @@
+query FlxChatJobs {
+  flxChatJobs { ...FlxChatJobsFields }
+}

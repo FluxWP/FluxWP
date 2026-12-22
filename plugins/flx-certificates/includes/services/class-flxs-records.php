@@ -16,6 +16,9 @@ final class FLXS_Records {
 	public const TAG_LIST     = 'flx-certificates:list';
 	public const TAG_PEOPLE   = 'flx-certificates:people';
 	public const TAG_SETTINGS = 'flx-certificates:settings';
+	public const TAG_QUEUE    = 'flx-certificates:queue';
+	public const TAG_EVENTS   = 'flx-certificates:events';
+	public const TAG_TEMPLATES = 'flx-certificates:templates';
 
 	/**
 	 * A WP_Error the GraphQL layer maps to a stable code.
@@ -100,6 +103,9 @@ final class FLXS_Records {
 		);
 		if ( isset( $map[ $raw ] ) ) {
 			return $map[ $raw ];
+		}
+		if ( 0 === strpos( $raw, 'Gönderilecek alıcı yok.' ) ) {
+			return __( 'There is no recipient to send to.', 'flx-certificates' );
 		}
 		if ( 0 === strpos( $raw, 'Sertifika kaydedilemedi:' ) ) {
 			return __( 'The certificate could not be saved.', 'flx-certificates' );

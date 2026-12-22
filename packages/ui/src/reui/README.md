@@ -68,6 +68,25 @@ Ekranlar `Screen` ve `DataTable` bileşenlerini `@fluxwp/ui` üzerinden alır.
   Çift tıklama veya Enter ile otomatik genişliğe dönün. Başlıktaki veya Görünüm'deki
   sütun menüsü kilitsiz sütunları taşır. Kilitli sütunlar konumlarını korur.
 
+## Flux parçaları
+
+ReUI görünümündeki bu parçaların kaynağı bu depodadır (`parts.css`). Bir modülde aynı işi yapan yeni bir bileşen yazmayın.
+Örnek ekran: `packages/modules/src/graphql/GraphqlSettingsScreen.tsx`.
+
+| Parça | Ne için | Not |
+| --- | --- | --- |
+| `Field` | Etiket, alan, yardım ve hata | Tek alanı kendisi bağlar (`id`, `aria-describedby`, `aria-invalid`). Birden çok alan ya da seçenek grubu için `group`. Ayar sayfasında `layout="row"`. |
+| `Segmented` | Yan yana birkaç seçenekten biri | Gerçek radyo düğmeleridir. Yalnız simgeli seçeneğe `title` verin. Sayfa bölümleri için `Screen.sections` kullanın. |
+| `ColorField` | Renk örneği ve kodu | Boş değer "varsayılan" demektir; `fallback` o rengi gösterir, `resetLabel` boşa döndürür. |
+| `SaveBar` | Ayar formunun kaydet düğmesi | `dirty` iken ekranda kalır. `onSave` yoksa formu gönderir. |
+| `StatGroup`, `Stat` | Ekranın üstündeki özet sayılar | `onClick` verilirse süzgeç düğmesi olur; `active` seçili süzgeci gösterir. |
+| `Progress` | İlerleme | Değer yoksa yalnız "sürüyor" der. |
+| `Skeleton` | Gelmekte olan içeriğin yeri | Boyutu `className` ya da `style` ile verin. |
+| `useToasts` | İşlem sonrası kısa ileti | `{toasts}` ekran kökünde bir kez basılır. Üzerindeyken kapanmaz; hata daha uzun kalır. |
+
+Onay kutusu, radyo ve anahtar için `@fluxwp/ui` içindeki `Check` kullanılır (`radio`, `switch`, `note`, `error`).
+Renkler yalnız ortak tonlardan gelir: `docs/flx-admin/TEMA.md`.
+
 ## Derleme ve kontrol
 
 Kök dizinde `bun install --frozen-lockfile` çalıştırın. ReUI kaynaklarını veya tema dosyalarını
@@ -76,7 +95,6 @@ Otomatik kontrol için komuta `--check` ekleyin.
 
 ```sh
 bun run --filter @fluxwp/ui test
-bun apps/wp-embed/scripts/mail-controls.tsx
 bash tools/fluxapp/embed-sync.sh flx-chat
 bash tools/fluxapp/embed-sync.sh flx-donate --no-build
 bash tools/fluxapp/embed-sync.sh flx-admin --no-build

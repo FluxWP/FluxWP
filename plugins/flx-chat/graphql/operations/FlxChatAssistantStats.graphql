@@ -1,0 +1,45 @@
+query FlxChatAssistantStats($range: FlxChatStatsRange!) {
+  flxChatAssistantStats(range: $range) {
+    calls
+    tokensIn
+    tokensOut
+    turns
+    messages
+    people
+    priceLists
+    donations
+    confirmed
+    pending
+    handoffs
+    errors
+    receiptsRead
+    receiptsMatched
+    receiptsWrong
+    summaries
+    optouts
+    reminders
+    paylinks
+    verified
+    verifiedPhone
+    verifiedEmail
+    codesEmail
+    codesWhatsapp
+    codesSms
+    codesWrong
+    codesExpired
+    codesFailed
+    codesLocked
+    certResent
+    canceled
+    cost
+    amount
+    since
+    memory {
+      people
+      tokens
+      top { ...FlxChatMemoryPersonFields }
+    }
+    models { model calls tokensIn tokensOut cost }
+    days { day cost tokensIn tokensOut turns priceLists donations handoffs receipts }
+  }
+}

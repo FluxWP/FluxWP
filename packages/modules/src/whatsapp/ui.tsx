@@ -36,7 +36,8 @@ export function store(k: string, v?: string): string | null {
 
 /* ---------- avatar ---------- */
 
-const AV_COLORS = ['#25a18e', '#5b8def', '#e57373', '#f0a04b', '#9c6ade', '#26a69a', '#ec7aa3', '#7cb342', '#ef8354', '#4fa3d1'];
+/** White initials stay readable on each of them (4.5:1). */
+const AV_COLORS = ['#1f7f70', '#3b6fd6', '#c24a4a', '#a8640f', '#7f4fc4', '#1c7d72', '#c2497a', '#57802b', '#bb5426', '#2a7aa6'];
 function hash(s: string) {
   let x = 0;
   for (let i = 0; i < s.length; i++) x = ((x << 5) - x + s.charCodeAt(i)) | 0;

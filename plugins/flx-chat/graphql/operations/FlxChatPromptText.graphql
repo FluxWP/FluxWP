@@ -1,0 +1,3 @@
+query FlxChatPromptText($id: String!) {
+  flxChatPromptText(id: $id)
+}

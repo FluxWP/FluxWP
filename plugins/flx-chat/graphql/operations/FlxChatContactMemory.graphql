@@ -1,0 +1,13 @@
+query FlxChatContactMemory($chatId: Int!) {
+  flxChatContactMemory(chatId: $chatId) {
+    items {
+      databaseId
+      key
+      value
+      summary
+      created { iso timestamp label relative }
+      updated { iso timestamp label relative }
+    }
+    tokens
+  }
+}

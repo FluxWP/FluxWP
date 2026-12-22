@@ -1,258 +1,26 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: en_US\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Sapling goal progress"
-msgstr "Sapling goal progress"
-
-msgid "No record"
-msgstr "No record"
-
-msgid "Certificate not found"
-msgstr "Certificate not found"
-
-msgid "The link may have been copied incompletely. Check the code or request your certificate below."
-msgstr "The link may have been copied incompletely. Check the code or request your certificate below."
-
-msgid "Revoked certificate"
-msgstr "Revoked certificate"
-
-msgid "Verified certificate"
-msgstr "Verified certificate"
-
-msgid "REVOKED"
-msgstr "REVOKED"
-
-msgid "Full name"
-msgstr "Full name"
-
-msgid "Certificate no."
-msgstr "Certificate no."
-
-msgid "Issue date"
-msgstr "Issue date"
-
-msgid "Issued by"
-msgstr "Issued by"
-
-msgid "Verification code"
-msgstr "Verification code"
-
-msgid "Download PDF"
-msgstr "Download PDF"
-
-msgid "Share"
-msgstr "Share"
-
-msgid "Add to LinkedIn"
-msgstr "Add to LinkedIn"
-
-msgid "Copy link"
-msgstr "Copy link"
-
-msgid "This certificate has been revoked by the issuing organization and is no longer valid."
-msgstr "This certificate has been revoked by the issuing organization and is no longer valid."
-
-msgid "This page confirms that the certificate is on record at %s."
-msgstr "This page confirms that the certificate is on record at %s."
-
-msgid "Lookup is disabled."
-msgstr "Lookup is disabled."
-
-msgid "Too many attempts. Please try again later."
-msgstr "Too many attempts. Please try again later."
-
-msgid "Enter a valid phone number or email address."
-msgstr "Enter a valid phone number or email address."
-
-msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
-msgstr "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
-
-msgid "Your certificates"
-msgstr "Your certificates"
-
-msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
-msgstr "If a certificate is registered with these details, its link will be sent to you within a few minutes."
-
-msgid "OK"
-msgstr "OK"
-
-msgid "Warning"
-msgstr "Warning"
-
-msgid "Error"
-msgstr "Error"
-
-msgid "Info"
-msgstr "Info"
-
-msgid "Test WhatsApp/SMS connections"
-msgstr "Test WhatsApp/SMS connections"
-
-msgid "System check"
-msgstr "System check"
-
-msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
-msgstr "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
-
-msgid "Not allowed"
-msgstr "Not allowed"
-
-msgid "Valid"
-msgstr "Valid"
-
-msgid "Revoked"
-msgstr "Revoked"
-
-msgid "Date"
-msgstr "Date"
-
-msgid "Phone"
-msgstr "Phone"
-
-msgid "Email"
-msgstr "Email"
-
-msgid "Event"
-msgstr "Event"
-
-msgid "Template"
-msgstr "Template"
-
-msgid "Referrer"
-msgstr "Referrer"
-
-msgid "Created by"
-msgstr "Created by"
-
-msgid "Status"
-msgstr "Status"
-
-msgid "Views"
-msgstr "Views"
-
-msgid "Messages sent"
-msgstr "Messages sent"
-
-msgid "Certificate link"
-msgstr "Certificate link"
-
-msgctxt "context_e363ab036dc9"
-msgid "certificates"
-msgstr "certificates"
-
 msgid "Certificates"
 msgstr "Certificates"
 
-msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
-msgstr "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+msgid "Creates and sees certificates"
+msgstr "Creates and sees certificates"
 
-msgid "The Excel file could not be created."
-msgstr "The Excel file could not be created."
+msgid "Manages certificates"
+msgstr "Manages certificates"
 
-msgid "On donation page"
-msgstr "On donation page"
+msgid "Sends certificates in bulk"
+msgstr "Sends certificates in bulk"
 
-msgid "Donation page"
-msgstr "Donation page"
+msgid "Sees the certificate dashboard"
+msgstr "Sees the certificate dashboard"
 
-msgid "Donors can choose this design on the donation page"
-msgstr "Donors can choose this design on the donation page"
+msgid "Sees only certificates they created or referred"
+msgstr "Sees only certificates they created or referred"
 
-msgid "Heading (group)"
-msgstr "Heading (group)"
-
-msgid "Order"
-msgstr "Order"
-
-msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
-msgstr "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
-
-msgid "No certificates selected."
-msgstr "No certificates selected."
-
-msgid "%d messages queued."
-msgstr "%d messages queued."
-
-msgid "%d certificates updated."
-msgstr "%d certificates updated."
-
-msgid "Download Excel"
-msgstr "Download Excel"
-
-msgid "New certificate"
-msgstr "New certificate"
-
-msgid "Name, phone, email, certificate no…"
-msgstr "Name, phone, email, certificate no…"
-
-msgid "All statuses"
-msgstr "All statuses"
-
-msgid "Cancelled"
-msgstr "Cancelled"
-
-msgid "All events"
-msgstr "All events"
-
-msgid "No event (%d)"
-msgstr "No event (%d)"
-
-msgid "archived"
-msgstr "archived"
-
-msgid "All templates"
-msgstr "All templates"
-
-msgid "All referrers"
-msgstr "All referrers"
-
-msgid "No referrer (%d)"
-msgstr "No referrer (%d)"
-
-msgid "Created by: anyone"
-msgstr "Created by: anyone"
-
-msgid "Filter"
-msgstr "Filter"
-
-msgid "Bulk actions…"
-msgstr "Bulk actions…"
-
-msgid "Send via WhatsApp"
-msgstr "Send via WhatsApp"
-
-msgid "Send via SMS"
-msgstr "Send via SMS"
-
-msgid "Send via email"
-msgstr "Send via email"
-
-msgid "Revoke"
-msgstr "Revoke"
-
-msgid "Make valid"
-msgstr "Make valid"
-
-msgid "Assign to event…"
-msgstr "Assign to event…"
-
-msgid "Assign referrer…"
-msgstr "Assign referrer…"
-
-msgid "Delete permanently"
-msgstr "Delete permanently"
-
-msgid "— No event —"
-msgstr "— No event —"
-
-msgid "— No referrer —"
-msgstr "— No referrer —"
-
-msgid "Apply to the selected items?"
-msgstr "Apply to the selected items?"
-
-msgid "Apply"
-msgstr "Apply"
+msgid "Summary"
+msgstr "Summary"
 
 msgid "Certificate"
 msgstr "Certificate"
@@ -260,40 +28,95 @@ msgstr "Certificate"
 msgid "Person"
 msgstr "Person"
 
-msgid "Event / Template"
-msgstr "Event / Template"
+msgid "Saplings"
+msgstr "Saplings"
 
-msgid "Deliveries"
-msgstr "Deliveries"
+msgid "Queue"
+msgstr "Queue"
 
-msgid "Referrer / Created by"
-msgstr "Referrer / Created by"
+msgid "Number"
+msgstr "Number"
 
-msgid "No certificates yet."
-msgstr "No certificates yet."
+msgid "Template"
+msgstr "Template"
 
-msgid "Create the first certificate"
-msgstr "Create the first certificate"
+msgid "Date"
+msgstr "Date"
 
-msgid "Actually created: %s"
-msgstr "Actually created: %s"
+msgid "Name, number or code"
+msgstr "Name, number or code"
 
-msgid "backdated"
-msgstr "backdated"
+msgid "Status"
+msgstr "Status"
 
-msgid "%d view"
-msgid_plural "%d views"
-msgstr[0] "%d view"
-msgstr[1] "%d views"
+msgid "Valid"
+msgstr "Valid"
 
-msgid "Registered person: %s"
-msgstr "Registered person: %s"
+msgid "Cancelled"
+msgstr "Cancelled"
 
-msgid "created by: %s"
-msgstr "created by: %s"
+msgid "No certificates"
+msgstr "No certificates"
 
-msgid "Actions"
-msgstr "Actions"
+msgid "New certificates appear here."
+msgstr "New certificates appear here."
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Phone"
+msgstr "Phone"
+
+msgid "People"
+msgstr "People"
+
+msgid "Name, e-mail or phone"
+msgstr "Name, e-mail or phone"
+
+msgid "No people"
+msgstr "No people"
+
+msgid "People who received a certificate appear here."
+msgstr "People who received a certificate appear here."
+
+msgid "Send queue"
+msgstr "Send queue"
+
+msgid "Recipient or subject"
+msgstr "Recipient or subject"
+
+msgid "Queued"
+msgstr "Queued"
+
+msgid "Sent"
+msgstr "Sent"
+
+msgid "Failed"
+msgstr "Failed"
+
+msgid "Channel"
+msgstr "Channel"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "SMS"
+msgstr "SMS"
+
+msgid "Queue is empty"
+msgstr "Queue is empty"
+
+msgid "Sends appear here."
+msgstr "Sends appear here."
+
+msgid "Templates"
+msgstr "Templates"
+
+msgid "New certificate"
+msgstr "New certificate"
 
 msgid "Open page"
 msgstr "Open page"
@@ -301,40 +124,38 @@ msgstr "Open page"
 msgid "PDF"
 msgstr "PDF"
 
-msgid "Send to someone else…"
-msgstr "Send to someone else…"
+msgid "Send"
+msgstr "Send"
 
-msgid "Update referrer…"
-msgstr "Update referrer…"
+msgid "Send the certificate"
+msgstr "Send the certificate"
 
-msgid "Edit"
-msgstr "Edit"
+msgid "Queued to send"
+msgstr "Queued to send"
 
-msgid "Revoke this certificate? The link will show \"revoked\"."
-msgstr "Revoke this certificate? The link will show \"revoked\"."
+msgid "Revoke"
+msgstr "Revoke"
 
-msgid "Delivery history"
-msgstr "Delivery history"
+msgid "Cancel this certificate?"
+msgstr "Cancel this certificate?"
 
-msgid "No connection in Flux Mail"
-msgstr "No connection in Flux Mail"
+msgid "A cancelled certificate is hidden on the public page."
+msgstr "A cancelled certificate is hidden on the public page."
 
-msgid "Flux Mail is not active"
-msgstr "Flux Mail is not active"
+msgid "Revoked"
+msgstr "Revoked"
 
-msgid "add"
-msgstr "add"
+msgid "Restore"
+msgstr "Restore"
 
-msgid "Plugins"
-msgstr "Plugins"
+msgid "Restored"
+msgstr "Restored"
 
-msgid "%d record"
-msgid_plural "%d records"
-msgstr[0] "%d record"
-msgstr[1] "%d records"
+msgid "Retry"
+msgstr "Retry"
 
-msgid "Inactive"
-msgstr "Inactive"
+msgid "Will be retried"
+msgstr "Will be retried"
 
 msgid "Father's Day Certificate"
 msgstr "Father's Day Certificate"
@@ -396,35 +217,405 @@ msgstr "Person remembered"
 msgid "Number of saplings"
 msgstr "Number of saplings"
 
-msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
-msgstr "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
-
-msgid "All e-card designs are already added."
-msgstr "All e-card designs are already added."
+msgid "Not allowed"
+msgstr "Not allowed"
 
 msgid "The server has no ZipArchive (PHP zip extension)."
 msgstr "The server has no ZipArchive (PHP zip extension)."
 
-msgid "Ready-made e-cards"
-msgstr "Ready-made e-cards"
+msgid "You are not allowed to do this."
+msgstr "You are not allowed to do this."
 
-msgid "(%1$d/%2$d added)"
-msgstr "(%1$d/%2$d added)"
+msgid "Site settings saved."
+msgstr "Site settings saved."
 
-msgid "Add the missing e-card designs as inactive templates?"
-msgstr "Add the missing e-card designs as inactive templates?"
+msgid "On the site"
+msgstr "On the site"
 
-msgid "Import"
-msgstr "Import"
+msgid "Show the open events on the home page"
+msgstr "Show the open events on the home page"
 
-msgid "Download images as zip"
-msgstr "Download images as zip"
+msgid "(right below the numbers strip)"
+msgstr "(right below the numbers strip)"
+
+msgid "Section title"
+msgstr "Section title"
+
+msgid "Address of the donate button"
+msgstr "Address of the donate button"
+
+msgid "Section description"
+msgstr "Section description"
+
+msgid "Number added to the total sapling counter"
+msgstr "Number added to the total sapling counter"
+
+msgid "`[flxs_fidan_sayaci]` = this number + the saplings of all events."
+msgstr "`[flxs_fidan_sayaci]` = this number + the saplings of all events."
+
+msgid "Shortcodes: `[flxs_etkinlikler]` section, `[flxs_etkinlikler arsiv=\"1\"]` with the archive, `[flxs_etkinlik id=\"3\"]` panel of one event, `[flxs_fidan_sayaci etkinlik=\"3\"]` number."
+msgstr "Shortcodes: `[flxs_etkinlikler]` section, `[flxs_etkinlikler arsiv=\"1\"]` with the archive, `[flxs_etkinlik id=\"3\"]` panel of one event, `[flxs_fidan_sayaci etkinlik=\"3\"]` number."
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Download QR (SVG)"
+msgstr "Download QR (SVG)"
+
+msgid "Location link for QR codes"
+msgstr "Location link for QR codes"
+
+msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
+msgstr "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
+
+msgid "Opened %1$s times via QR, %2$s times from the site."
+msgstr "Opened %1$s times via QR, %2$s times from the site."
+
+msgid "No map yet: the link opens the event page until a location is entered."
+msgstr "No map yet: the link opens the event page until a location is entered."
+
+msgid "Sapling target (optional)"
+msgstr "Sapling target (optional)"
+
+msgid "Extra saplings (donations without a certificate)"
+msgstr "Extra saplings (donations without a certificate)"
+
+msgid "Saplings of the person"
+msgstr "Saplings of the person"
+
+msgid "Certificates of the person"
+msgstr "Certificates of the person"
+
+msgid "Certificate link"
+msgstr "Certificate link"
+
+msgid "Certificate number"
+msgstr "Certificate number"
+
+msgid "saplings"
+msgstr "saplings"
+
+msgid "+%s extra"
+msgstr "+%s extra"
+
+msgid "target %s"
+msgstr "target %s"
+
+msgid "certificates"
+msgstr "certificates"
+
+msgid "Certificate dashboard"
+msgstr "Certificate dashboard"
+
+msgid "Add the certificates without an event (%s) to this event"
+msgstr "Add the certificates without an event (%s) to this event"
+
+msgid "The event name cannot be empty."
+msgstr "The event name cannot be empty."
+
+msgid "System"
+msgstr "System"
+
+msgid "Sending"
+msgstr "Sending"
+
+msgid "Certificate Staff"
+msgstr "Certificate Staff"
+
+msgid "Plugin activated"
+msgstr "Plugin activated"
+
+msgid "Certificate created"
+msgstr "Certificate created"
+
+msgid "Certificate updated"
+msgstr "Certificate updated"
+
+msgid "Event saved"
+msgstr "Event saved"
+
+msgid "Event closed (archived)"
+msgstr "Event closed (archived)"
+
+msgid "Event reopened"
+msgstr "Event reopened"
+
+msgid "Event deleted"
+msgstr "Event deleted"
+
+msgid "Certificate revoked"
+msgstr "Certificate revoked"
+
+msgid "Certificate restored"
+msgstr "Certificate restored"
+
+msgid "Certificate deleted"
+msgstr "Certificate deleted"
+
+msgid "Certificates exported to Excel"
+msgstr "Certificates exported to Excel"
+
+msgid "Files generated on the server"
+msgstr "Files generated on the server"
+
+msgid "Server file generation failed"
+msgstr "Server file generation failed"
+
+msgid "Person added"
+msgstr "Person added"
+
+msgid "Person updated"
+msgstr "Person updated"
+
+msgid "Person deleted"
+msgstr "Person deleted"
+
+msgid "Template saved"
+msgstr "Template saved"
+
+msgid "Template deleted"
+msgstr "Template deleted"
+
+msgid "Provider saved"
+msgstr "Provider saved"
+
+msgid "Provider deleted"
+msgstr "Provider deleted"
+
+msgid "Provider test"
+msgstr "Provider test"
+
+msgid "Settings saved"
+msgstr "Settings saved"
+
+msgid "Message queued"
+msgstr "Message queued"
+
+msgid "Message sent"
+msgstr "Message sent"
+
+msgid "Message failed"
+msgstr "Message failed"
+
+msgid "Message scheduled for retry"
+msgstr "Message scheduled for retry"
+
+msgid "Message cancelled"
+msgstr "Message cancelled"
+
+msgid "Bulk send started"
+msgstr "Bulk send started"
+
+msgid "Certificate lookup"
+msgstr "Certificate lookup"
+
+msgid "Number added to contacts"
+msgstr "Number added to contacts"
+
+msgid "Number removed from contacts"
+msgstr "Number removed from contacts"
+
+msgid "The person could not be saved."
+msgstr "The person could not be saved."
+
+msgid "Template name is required."
+msgstr "Template name is required."
+
+msgid "PDF / Certificate template"
+msgstr "PDF / Certificate template"
 
 msgid "Flux Mail (organization template)"
 msgstr "Flux Mail (organization template)"
 
-msgid "%s ago"
-msgstr "%s ago"
+msgid "Certificate not found"
+msgstr "Certificate not found"
+
+msgid "Revoked certificate"
+msgstr "Revoked certificate"
+
+msgid "Link copied"
+msgstr "Link copied"
+
+msgid "Copy the link:"
+msgstr "Copy the link:"
+
+msgid "Sending…"
+msgstr "Sending…"
+
+msgid "Done."
+msgstr "Done."
+
+msgid "Something went wrong."
+msgstr "Something went wrong."
+
+msgid "Connection error. Please try again."
+msgstr "Connection error. Please try again."
+
+msgid "The PDF library could not be loaded (%s). Reload the page and try again."
+msgstr "The PDF library could not be loaded (%s). Reload the page and try again."
+
+msgid "Find your certificate"
+msgstr "Find your certificate"
+
+msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
+msgstr "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
+
+msgid "0532 123 45 67 or name@example.com"
+msgstr "0532 123 45 67 or name@example.com"
+
+msgid "WP-Cron (server cron)"
+msgstr "WP-Cron (server cron)"
+
+msgid "The connection was deleted or is not active."
+msgstr "The connection was deleted or is not active."
+
+msgid "Sent again by hand"
+msgstr "Sent again by hand"
+
+msgid "The server has no GD (FreeType) extension."
+msgstr "The server has no GD (FreeType) extension."
+
+msgid "This certificate's files are being prepared right now."
+msgstr "This certificate's files are being prepared right now."
+
+msgid "Template not found."
+msgstr "Template not found."
+
+msgid "The background PDF could not be read on the server."
+msgstr "The background PDF could not be read on the server."
+
+msgid "Verified certificate"
+msgstr "Verified certificate"
+
+msgid "If a certificate is registered with these details, its link will be sent to you within a few minutes."
+msgstr "If a certificate is registered with these details, its link will be sent to you within a few minutes."
+
+msgid "sapling planted"
+msgid_plural "saplings planted"
+msgstr[0] "sapling planted"
+msgstr[1] "saplings planted"
+
+msgid "sapling collected"
+msgid_plural "saplings collected"
+msgstr[0] "sapling collected"
+msgstr[1] "saplings collected"
+
+msgid "%s person contributed"
+msgid_plural "%s people contributed"
+msgstr[0] "%s person contributed"
+msgstr[1] "%s people contributed"
+
+msgid "Ongoing Events"
+msgstr "Ongoing Events"
+
+msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
+msgstr "Your saplings are planted at these events. You too can contribute by donating saplings."
+
+msgid "Event location"
+msgstr "Event location"
+
+msgid "Event site"
+msgstr "Event site"
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
+msgstr "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
+
+msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
+msgstr "The planting site is announced by the authorities 10 days before the event. We will share it here."
+
+msgid "Location coming soon"
+msgstr "Location coming soon"
+
+msgid "Get directions"
+msgstr "Get directions"
+
+msgid "Show map"
+msgstr "Show map"
+
+msgid "Loads Google Maps"
+msgstr "Loads Google Maps"
+
+msgid "Sapling goal progress"
+msgstr "Sapling goal progress"
+
+msgid "Goal: %s saplings"
+msgstr "Goal: %s saplings"
+
+msgid "%s%%"
+msgstr "%s%%"
+
+msgid "Completed event"
+msgstr "Completed event"
+
+msgid "Sapling counter"
+msgstr "Sapling counter"
+
+msgid "saplings planted"
+msgstr "saplings planted"
+
+msgid "Time: %s"
+msgstr "Time: %s"
+
+msgid "This event is complete. Thank you to everyone who contributed."
+msgstr "This event is complete. Thank you to everyone who contributed."
+
+msgid "Donate saplings for this event"
+msgstr "Donate saplings for this event"
+
+msgid "Your donation is added to the counter instantly."
+msgstr "Your donation is added to the counter instantly."
+
+msgid "Tree planting events"
+msgstr "Tree planting events"
+
+msgid "Location to be announced"
+msgstr "Location to be announced"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Donate saplings"
+msgstr "Donate saplings"
+
+msgid "All events"
+msgstr "All events"
+
+msgid "Without a referrer"
+msgstr "Without a referrer"
+
+msgid "Deleted template"
+msgstr "Deleted template"
+
+msgid "Deleted event"
+msgstr "Deleted event"
+
+msgid "Without an event"
+msgstr "Without an event"
+
+msgid "There is %d active template."
+msgid_plural "There are %d active templates."
+msgstr[0] "There is %d active template."
+msgstr[1] "There are %d active templates."
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgstr[0] "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgstr[1] "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+
+msgid "%d message could not be sent."
+msgid_plural "%d messages could not be sent."
+msgstr[0] "%d message could not be sent."
+msgstr[1] "%d messages could not be sent."
+
+msgid "%d message sent without failures."
+msgid_plural "%d messages sent without failures."
+msgstr[0] "%d message sent without failures."
+msgstr[1] "%d messages sent without failures."
+
+msgid "%d open event has a published page."
+msgid_plural "%d open events have published pages."
+msgstr[0] "%d open event has a published page."
+msgstr[1] "%d open events have published pages."
 
 msgid "Certificates · Setup"
 msgstr "Certificates · Setup"
@@ -440,6 +631,9 @@ msgstr "Database tables"
 
 msgid "Missing table: %s. Deactivate and reactivate the plugin."
 msgstr "Missing table: %s. Deactivate and reactivate the plugin."
+
+msgid "Plugins"
+msgstr "Plugins"
 
 msgid "A database update is pending; it completes when an admin page is opened."
 msgstr "A database update is pending; it completes when an admin page is opened."
@@ -474,16 +668,8 @@ msgstr "Certificates open at %s {code}."
 msgid "Certificate templates"
 msgstr "Certificate templates"
 
-msgid "%d active template."
-msgid_plural "%d active templates."
-msgstr[0] "%d active template."
-msgstr[1] "%d active templates."
-
 msgid "No active template; certificates cannot be created."
 msgstr "No active template; certificates cannot be created."
-
-msgid "Templates"
-msgstr "Templates"
 
 msgid "Plugin files"
 msgstr "Plugin files"
@@ -509,14 +695,6 @@ msgstr "Sending queue (cron)"
 msgid "The per-minute queue task is not scheduled. Reload any admin page; if it persists, reactivate the plugin."
 msgstr "The per-minute queue task is not scheduled. Reload any admin page; if it persists, reactivate the plugin."
 
-msgid "Queue"
-msgstr "Queue"
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgstr[0] "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-msgstr[1] "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
-
 msgid "never"
 msgstr "never"
 
@@ -535,18 +713,8 @@ msgstr "not recorded yet"
 msgid "Sending in the last 24 hours"
 msgstr "Sending in the last 24 hours"
 
-msgid "%d message failed."
-msgid_plural "%d messages failed."
-msgstr[0] "%d message failed."
-msgstr[1] "%d messages failed."
-
 msgid "View failed"
 msgstr "View failed"
-
-msgid "%d message sent, none failed."
-msgid_plural "%d messages sent, none failed."
-msgstr[0] "%d message sent, none failed."
-msgstr[1] "%d messages sent, none failed."
 
 msgid "Daily cleanup task"
 msgstr "Daily cleanup task"
@@ -605,14 +773,6 @@ msgstr "Events"
 msgid "Open event without a published page: %s. Fix it with \"Publish on site\" in the event edit screen."
 msgstr "Open event without a published page: %s. Fix it with \"Publish on site\" in the event edit screen."
 
-msgid "%d open event, its page is published."
-msgid_plural "%d open events, their pages are published."
-msgstr[0] "%d open event, its page is published."
-msgstr[1] "%d open events, their pages are published."
-
-msgid "Certificate lookup"
-msgstr "Certificate lookup"
-
 msgid "The lookup form is on %s."
 msgstr "The lookup form is on %s."
 
@@ -652,267 +812,604 @@ msgstr "Files created for %1$d certificates, %2$d errors."
 msgid "%d certificates left, press again."
 msgstr "%d certificates left, press again."
 
-msgid "Ongoing Events"
-msgstr "Ongoing Events"
+msgid "bold"
+msgstr "bold"
 
-msgid "Your saplings are planted at these events. You too can contribute by donating saplings."
-msgstr "Your saplings are planted at these events. You too can contribute by donating saplings."
+msgid "italic"
+msgstr "italic"
 
-msgid "Event location"
-msgstr "Event location"
+msgid "handwriting"
+msgstr "handwriting"
+
+msgid "extra bold"
+msgstr "extra bold"
+
+msgid "semi-bold"
+msgstr "semi-bold"
+
+msgid "uploaded"
+msgstr "uploaded"
+
+msgid "All Certificates"
+msgstr "All Certificates"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Bulk send"
+msgstr "Bulk send"
+
+msgid "Providers"
+msgstr "Providers"
+
+msgid "Logs"
+msgstr "Logs"
+
+msgid "Certificate settings"
+msgstr "Certificate settings"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "System check"
+msgstr "System check"
+
+msgid "Certificate no."
+msgstr "Certificate no."
+
+msgid "Full name"
+msgstr "Full name"
+
+msgid "Event"
+msgstr "Event"
+
+msgid "Referrer"
+msgstr "Referrer"
+
+msgid "Created by"
+msgstr "Created by"
+
+msgid "Views"
+msgstr "Views"
+
+msgid "Messages sent"
+msgstr "Messages sent"
+
+msgid "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+msgstr "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+
+msgid "The Excel file could not be created."
+msgstr "The Excel file could not be created."
+
+msgid "You do not have permission to download logs."
+msgstr "You do not have permission to download logs."
+
+msgid "This send is already being prepared."
+msgstr "This send is already being prepared."
+
+msgid "%1$s bulk send · %2$s"
+msgstr "%1$s bulk send · %2$s"
+
+msgid "The bulk send could not be saved."
+msgstr "The bulk send could not be saved."
+
+msgid "Bulk send not found."
+msgstr "Bulk send not found."
+
+msgid "%1$s · %2$d recipients · %3$s"
+msgstr "%1$s · %2$d recipients · %3$s"
+
+msgid "revoked"
+msgstr "revoked"
+
+msgid "the address could not be read"
+msgstr "the address could not be read"
+
+msgid "no e-mail address"
+msgstr "no e-mail address"
+
+msgid "no phone number"
+msgstr "no phone number"
+
+msgid "repeated recipient"
+msgstr "repeated recipient"
+
+msgid "Person not found."
+msgstr "Person not found."
+
+msgid "The certificate could not be saved."
+msgstr "The certificate could not be saved."
+
+msgid "Certificate not found."
+msgstr "Certificate not found."
+
+msgid "You cannot edit this certificate."
+msgstr "You cannot edit this certificate."
+
+msgid "That event is closed. Choose an open event."
+msgstr "That event is closed. Choose an open event."
+
+msgid "Only a manager can backdate a certificate."
+msgstr "Only a manager can backdate a certificate."
+
+msgid "That issue date is not valid."
+msgstr "That issue date is not valid."
+
+msgid "Only a manager can delete a certificate."
+msgstr "Only a manager can delete a certificate."
+
+msgid "No certificates selected."
+msgstr "No certificates selected."
+
+msgid "That channel is not valid."
+msgstr "That channel is not valid."
+
+msgid "That action is not valid."
+msgstr "That action is not valid."
+
+msgid "A revoked certificate cannot be sent."
+msgstr "A revoked certificate cannot be sent."
+
+msgid "Choose a channel."
+msgstr "Choose a channel."
+
+msgid "File upload is not available."
+msgstr "File upload is not available."
+
+msgid "No file was uploaded."
+msgstr "No file was uploaded."
+
+msgid "Location on the map"
+msgstr "Location on the map"
+
+msgid "Event not found."
+msgstr "Event not found."
+
+msgid "Enter a map link that starts with https:// or coordinates such as 41.1612, 28.9271."
+msgstr "Enter a map link that starts with https:// or coordinates such as 41.1612, 28.9271."
+
+msgid "That picture is not in the media library."
+msgstr "That picture is not in the media library."
+
+msgid "The event could not be saved."
+msgstr "The event could not be saved."
+
+msgid "Close the event before you delete it."
+msgstr "Close the event before you delete it."
+
+msgid "The page could not be created: the theme has no event post type."
+msgstr "The page could not be created: the theme has no event post type."
+
+msgid "The file could not be uploaded."
+msgstr "The file could not be uploaded."
+
+msgid "The uploaded file was not found. Upload it again."
+msgstr "The uploaded file was not found. Upload it again."
+
+msgid "The file could not be written. Check the uploads folder permissions."
+msgstr "The file could not be written. Check the uploads folder permissions."
+
+msgid "That is not a TTF or OTF font file."
+msgstr "That is not a TTF or OTF font file."
+
+msgid "That phone number belongs to someone else."
+msgstr "That phone number belongs to someone else."
+
+msgid "That e-mail belongs to someone else."
+msgstr "That e-mail belongs to someone else."
+
+msgid "That phone number is not valid."
+msgstr "That phone number is not valid."
+
+msgid "Only a manager can delete a person."
+msgstr "Only a manager can delete a person."
+
+msgid "Lookup is disabled."
+msgstr "Lookup is disabled."
+
+msgid "Too many attempts. Please try again later."
+msgstr "Too many attempts. Please try again later."
+
+msgid "Enter a valid phone number or email address."
+msgstr "Enter a valid phone number or email address."
+
+msgid "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
+msgstr "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
+
+msgid "Your certificates"
+msgstr "Your certificates"
+
+msgid "Message not found."
+msgstr "Message not found."
+
+msgid "Only a failed or cancelled message can be sent again."
+msgstr "Only a failed or cancelled message can be sent again."
+
+msgid "Only a waiting message can be cancelled."
+msgstr "Only a waiting message can be cancelled."
+
+msgid "That e-mail address is not valid."
+msgstr "That e-mail address is not valid."
+
+msgid "The full name is required."
+msgstr "The full name is required."
+
+msgid "This person has certificates. Delete the certificates first."
+msgstr "This person has certificates. Delete the certificates first."
+
+msgid "That event is closed or does not exist. A closed event cannot take certificates."
+msgstr "That event is closed or does not exist. A closed event cannot take certificates."
+
+msgid "That is not a valid PDF."
+msgstr "That is not a valid PDF."
+
+msgid "That is not a valid image (JPEG expected)."
+msgstr "That is not a valid image (JPEG expected)."
+
+msgid "The file is too large."
+msgstr "The file is too large."
+
+msgid "The person has no e-mail address."
+msgstr "The person has no e-mail address."
+
+msgid "The person has no phone number."
+msgstr "The person has no phone number."
+
+msgid "Enter an e-mail address."
+msgstr "Enter an e-mail address."
+
+msgid "Enter a phone number."
+msgstr "Enter a phone number."
+
+msgid "Enter a valid phone number or e-mail address."
+msgstr "Enter a valid phone number or e-mail address."
+
+msgid "The message could not be sent."
+msgstr "The message could not be sent."
+
+msgid "The message text is empty."
+msgstr "The message text is empty."
+
+msgid "There is no recipient to send to."
+msgstr "There is no recipient to send to."
+
+msgid "The message could not be queued."
+msgstr "The message could not be queued."
+
+msgid "There is no active connection for %s. Set one up in Flux Mail."
+msgstr "There is no active connection for %s. Set one up in Flux Mail."
+
+msgid "%s: the date format is not valid."
+msgstr "%s: the date format is not valid."
+
+msgid "%s is required."
+msgstr "%s is required."
+
+msgid "That phone number belongs to another person (#%d) and was not added."
+msgstr "That phone number belongs to another person (#%d) and was not added."
+
+msgid "That e-mail belongs to another person (#%d) and was not added."
+msgstr "That e-mail belongs to another person (#%d) and was not added."
+
+msgid "Font not found."
+msgstr "Font not found."
+
+msgid "%s certificate was made with this template. Make it inactive instead of deleting it."
+msgid_plural "%s certificates were made with this template. Make it inactive instead of deleting it."
+msgstr[0] "%s certificate was made with this template. Make it inactive instead of deleting it."
+msgstr[1] "%s certificates were made with this template. Make it inactive instead of deleting it."
+
+msgid "The template needs a name."
+msgstr "The template needs a name."
+
+msgid "The page must be between 10 and 14,400 points wide and high."
+msgstr "The page must be between 10 and 14,400 points wide and high."
+
+msgid "The field “%s” needs a key."
+msgstr "The field “%s” needs a key."
+
+msgid "Two fields have the key “%s”. Each field needs its own."
+msgstr "Two fields have the key “%s”. Each field needs its own."
+
+msgid "Choose the background file again: it is not in the media library or has another type."
+msgstr "Choose the background file again: it is not in the media library or has another type."
+
+msgid "%s (copy)"
+msgstr "%s (copy)"
+
+msgid "That is not a template file. Choose the JSON file “Export” gave you."
+msgstr "That is not a template file. Choose the JSON file “Export” gave you."
+
+msgid "%s (imported)"
+msgstr "%s (imported)"
+
+msgid "Certificate background: %s"
+msgstr "Certificate background: %s"
+
+msgid "The pictures of the e-cards are not installed on this site."
+msgstr "The pictures of the e-cards are not installed on this site."
+
+msgid "The template could not be saved."
+msgstr "The template could not be saved."
+
+msgid "No record"
+msgstr "No record"
+
+msgid "The link may have been copied incompletely. Check the code or request your certificate below."
+msgstr "The link may have been copied incompletely. Check the code or request your certificate below."
+
+msgid "REVOKED"
+msgstr "REVOKED"
+
+msgid "Issue date"
+msgstr "Issue date"
+
+msgid "Issued by"
+msgstr "Issued by"
+
+msgid "Verification code"
+msgstr "Verification code"
+
+msgid "Download PDF"
+msgstr "Download PDF"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Add to LinkedIn"
+msgstr "Add to LinkedIn"
+
+msgid "Copy link"
+msgstr "Copy link"
+
+msgid "This certificate has been revoked by the issuing organization and is no longer valid."
+msgstr "This certificate has been revoked by the issuing organization and is no longer valid."
+
+msgid "This page confirms that the certificate is on record at %s."
+msgstr "This page confirms that the certificate is on record at %s."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Warning"
+msgstr "Warning"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Test WhatsApp/SMS connections"
+msgstr "Test WhatsApp/SMS connections"
+
+msgid "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
+msgstr "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
+
+msgctxt "context_e363ab036dc9"
+msgid "certificates"
+msgstr "certificates"
+
+msgid "On donation page"
+msgstr "On donation page"
+
+msgid "Donation page"
+msgstr "Donation page"
+
+msgid "Donors can choose this design on the donation page"
+msgstr "Donors can choose this design on the donation page"
+
+msgid "Heading (group)"
+msgstr "Heading (group)"
+
+msgid "Order"
+msgstr "Order"
+
+msgid "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
+msgstr "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
+
+msgid "%d messages queued."
+msgstr "%d messages queued."
+
+msgid "%d certificates updated."
+msgstr "%d certificates updated."
+
+msgid "Download Excel"
+msgstr "Download Excel"
+
+msgid "Name, phone, email, certificate no…"
+msgstr "Name, phone, email, certificate no…"
+
+msgid "All statuses"
+msgstr "All statuses"
+
+msgid "No event (%d)"
+msgstr "No event (%d)"
+
+msgid "archived"
+msgstr "archived"
+
+msgid "All templates"
+msgstr "All templates"
+
+msgid "All referrers"
+msgstr "All referrers"
+
+msgid "No referrer (%d)"
+msgstr "No referrer (%d)"
+
+msgid "Created by: anyone"
+msgstr "Created by: anyone"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Bulk actions…"
+msgstr "Bulk actions…"
+
+msgid "Send via WhatsApp"
+msgstr "Send via WhatsApp"
+
+msgid "Send via SMS"
+msgstr "Send via SMS"
+
+msgid "Send via email"
+msgstr "Send via email"
+
+msgid "Make valid"
+msgstr "Make valid"
+
+msgid "Assign to event…"
+msgstr "Assign to event…"
+
+msgid "Assign referrer…"
+msgstr "Assign referrer…"
+
+msgid "Delete permanently"
+msgstr "Delete permanently"
+
+msgid "— No event —"
+msgstr "— No event —"
+
+msgid "— No referrer —"
+msgstr "— No referrer —"
+
+msgid "Apply to the selected items?"
+msgstr "Apply to the selected items?"
+
+msgid "Apply"
+msgstr "Apply"
+
+msgid "Event / Template"
+msgstr "Event / Template"
+
+msgid "Deliveries"
+msgstr "Deliveries"
+
+msgid "Referrer / Created by"
+msgstr "Referrer / Created by"
+
+msgid "No certificates yet."
+msgstr "No certificates yet."
+
+msgid "Create the first certificate"
+msgstr "Create the first certificate"
+
+msgid "Actually created: %s"
+msgstr "Actually created: %s"
+
+msgid "backdated"
+msgstr "backdated"
+
+msgid "%d view"
+msgid_plural "%d views"
+msgstr[0] "%d view"
+msgstr[1] "%d views"
+
+msgid "Registered person: %s"
+msgstr "Registered person: %s"
+
+msgid "created by: %s"
+msgstr "created by: %s"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Send to someone else…"
+msgstr "Send to someone else…"
+
+msgid "Update referrer…"
+msgstr "Update referrer…"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Revoke this certificate? The link will show \"revoked\"."
+msgstr "Revoke this certificate? The link will show \"revoked\"."
+
+msgid "Delivery history"
+msgstr "Delivery history"
+
+msgid "No connection in Flux Mail"
+msgstr "No connection in Flux Mail"
+
+msgid "Flux Mail is not active"
+msgstr "Flux Mail is not active"
+
+msgid "add"
+msgstr "add"
+
+msgid "%d record"
+msgid_plural "%d records"
+msgstr[0] "%d record"
+msgstr[1] "%d records"
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
+msgstr "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
+
+msgid "All e-card designs are already added."
+msgstr "All e-card designs are already added."
+
+msgid "Ready-made e-cards"
+msgstr "Ready-made e-cards"
+
+msgid "(%1$d/%2$d added)"
+msgstr "(%1$d/%2$d added)"
+
+msgid "Add the missing e-card designs as inactive templates?"
+msgstr "Add the missing e-card designs as inactive templates?"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Download images as zip"
+msgstr "Download images as zip"
+
+msgid "%s ago"
+msgstr "%s ago"
+
+msgid "%d active template."
+msgid_plural "%d active templates."
+msgstr[0] "%d active template."
+msgstr[1] "%d active templates."
+
+msgid "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgstr[0] "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+msgstr[1] "%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+
+msgid "%d message failed."
+msgid_plural "%d messages failed."
+msgstr[0] "%d message failed."
+msgstr[1] "%d messages failed."
+
+msgid "%d message sent, none failed."
+msgid_plural "%d messages sent, none failed."
+msgstr[0] "%d message sent, none failed."
+msgstr[1] "%d messages sent, none failed."
+
+msgid "%d open event, its page is published."
+msgid_plural "%d open events, their pages are published."
+msgstr[0] "%d open event, its page is published."
+msgstr[1] "%d open events, their pages are published."
 
 msgctxt "context_39c93914dff5"
 msgid "l, F j, Y"
 msgstr "l, F j, Y"
 
-msgid "sapling planted"
-msgid_plural "saplings planted"
-msgstr[0] "sapling planted"
-msgstr[1] "saplings planted"
-
-msgid "sapling collected"
-msgid_plural "saplings collected"
-msgstr[0] "sapling collected"
-msgstr[1] "saplings collected"
-
 msgctxt "context_a43dbd63afaf"
 msgid "F j"
 msgstr "F j"
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
-msgstr "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
-
-msgid "The planting site is announced by the authorities 10 days before the event. We will share it here."
-msgstr "The planting site is announced by the authorities 10 days before the event. We will share it here."
-
-msgid "Location coming soon"
-msgstr "Location coming soon"
-
-msgid "Event site"
-msgstr "Event site"
-
-msgid "Get directions"
-msgstr "Get directions"
-
-msgid "Show map"
-msgstr "Show map"
-
-msgid "Loads Google Maps"
-msgstr "Loads Google Maps"
-
-msgid "Goal: %s saplings"
-msgstr "Goal: %s saplings"
-
-msgid "%s%%"
-msgstr "%s%%"
-
-msgid "Completed event"
-msgstr "Completed event"
-
-msgid "Sapling counter"
-msgstr "Sapling counter"
-
-msgid "saplings planted"
-msgstr "saplings planted"
-
-msgid "%s person contributed"
-msgid_plural "%s people contributed"
-msgstr[0] "%s person contributed"
-msgstr[1] "%s people contributed"
 
 msgctxt "context_a104e4060425"
 msgid "F j, Y"
 msgstr "F j, Y"
 
-msgid "Time: %s"
-msgstr "Time: %s"
-
-msgid "This event is complete. Thank you to everyone who contributed."
-msgstr "This event is complete. Thank you to everyone who contributed."
-
-msgid "Donate saplings for this event"
-msgstr "Donate saplings for this event"
-
-msgid "Your donation is added to the counter instantly."
-msgstr "Your donation is added to the counter instantly."
-
-msgid "Tree planting events"
-msgstr "Tree planting events"
-
-msgid "Location to be announced"
-msgstr "Location to be announced"
-
-msgid "Details"
-msgstr "Details"
-
-msgid "Donate saplings"
-msgstr "Donate saplings"
-
-msgid "System"
-msgstr "System"
-
-msgid "SMS"
-msgstr "SMS"
-
-msgid "WhatsApp"
-msgstr "WhatsApp"
-
-msgid "Queued"
-msgstr "Queued"
-
-msgid "Sending"
-msgstr "Sending"
-
-msgid "Sent"
-msgstr "Sent"
-
-msgid "Failed"
-msgstr "Failed"
-
-msgid "The server has no GD (FreeType) extension."
-msgstr "The server has no GD (FreeType) extension."
-
-msgid "This certificate's files are being prepared right now."
-msgstr "This certificate's files are being prepared right now."
-
-msgid "Template not found."
-msgstr "Template not found."
-
-msgid "The background PDF could not be read on the server."
-msgstr "The background PDF could not be read on the server."
-
-msgid "Link copied"
-msgstr "Link copied"
-
-msgid "Copy the link:"
-msgstr "Copy the link:"
-
-msgid "Sending…"
-msgstr "Sending…"
-
-msgid "Done."
-msgstr "Done."
-
-msgid "Something went wrong."
-msgstr "Something went wrong."
-
-msgid "Connection error. Please try again."
-msgstr "Connection error. Please try again."
-
-msgid "The PDF library could not be loaded (%s). Reload the page and try again."
-msgstr "The PDF library could not be loaded (%s). Reload the page and try again."
-
-msgid "Find your certificate"
-msgstr "Find your certificate"
-
-msgid "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
-msgstr "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
-
-msgid "0532 123 45 67 or name@example.com"
-msgstr "0532 123 45 67 or name@example.com"
-
-msgid "Send"
-msgstr "Send"
-
-msgid "Name, e-mail or phone"
-msgstr "Name, e-mail or phone"
-
-msgid "Name, number or code"
-msgstr "Name, number or code"
-
-msgid "Recipient or subject"
-msgstr "Recipient or subject"
-
-msgid "Saplings"
-msgstr "Saplings"
-
-msgid "Queued to send"
-msgstr "Queued to send"
-
-msgid "Send queue"
-msgstr "Send queue"
-
-msgid "Sends appear here."
-msgstr "Sends appear here."
-
-msgid "Channel"
-msgstr "Channel"
-
-msgid "No people"
-msgstr "No people"
-
-msgid "People"
-msgstr "People"
-
-msgid "Code"
-msgstr "Code"
-
-msgid "Queue is empty"
-msgstr "Queue is empty"
-
-msgid "Number"
-msgstr "Number"
-
-msgid "Cancel this certificate?"
-msgstr "Cancel this certificate?"
-
-msgid "People who received a certificate appear here."
-msgstr "People who received a certificate appear here."
-
-msgid "No certificates"
-msgstr "No certificates"
-
-msgid "Send the certificate"
-msgstr "Send the certificate"
-
-msgid "New certificates appear here."
-msgstr "New certificates appear here."
-
-msgid "Restore"
-msgstr "Restore"
-
-msgid "Restored"
-msgstr "Restored"
-
-msgid "Retry"
-msgstr "Retry"
-
-msgid "Will be retried"
-msgstr "Will be retried"
-
-msgid "Summary"
-msgstr "Summary"
-
-msgid "A cancelled certificate is hidden on the public page."
-msgstr "A cancelled certificate is hidden on the public page."
-
 msgid "%d open event, its page is published."
 msgstr "%d open event, its page is published."
-
-msgid "There is %d active template."
-msgid_plural "There are %d active templates."
-msgstr[0] "There is %d active template."
-msgstr[1] "There are %d active templates."
-
-msgid "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgid_plural "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgstr[0] "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-msgstr[1] "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
-
-msgid "%d message could not be sent."
-msgid_plural "%d messages could not be sent."
-msgstr[0] "%d message could not be sent."
-msgstr[1] "%d messages could not be sent."
-
-msgid "%d message sent without failures."
-msgid_plural "%d messages sent without failures."
-msgstr[0] "%d message sent without failures."
-msgstr[1] "%d messages sent without failures."
-
-msgid "%d open event has a published page."
-msgid_plural "%d open events have published pages."
-msgstr[0] "%d open event has a published page."
-msgstr[1] "%d open events have published pages."
 
 msgid "%dviews"
 msgid_plural "%dviews"
@@ -976,20 +1473,1506 @@ msgstr[1] "%1$dmessage has been waiting for more than 10 minutes; The queue may 
 msgid "Location opened: %1$s via QR, %2$s from the site"
 msgstr "Location opened: %1$s via QR, %2$s from the site"
 
-msgid "Download QR (SVG)"
-msgstr "Download QR (SVG)"
+msgid "Only certificates that you created."
+msgstr "Only certificates that you created."
 
-msgid "Location link for QR codes"
-msgstr "Location link for QR codes"
+msgid "Sapling donations, certificates and deliveries."
+msgstr "Sapling donations, certificates and deliveries."
 
-msgid "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
-msgstr "Put this link (or the QR) on posters and covers instead of the map link. Visitors land on your site first, the visit is counted, then they are sent to the map. You can change the map later without reprinting."
+msgid "Loading…"
+msgstr "Loading…"
 
-msgid "Opened %1$s times via QR, %2$s times from the site."
-msgstr "Opened %1$s times via QR, %2$s times from the site."
+msgid "%1$s: %2$s saplings, %3$s certificates"
+msgstr "%1$s: %2$s saplings, %3$s certificates"
 
-msgid "No map yet: the link opens the event page until a location is entered."
-msgstr "No map yet: the link opens the event page until a location is entered."
+msgid "%2$s saplings during %1$s"
+msgstr "%2$s saplings during %1$s"
 
-msgid "Person not found."
-msgstr "Person not found."
+msgid "%s failed"
+msgstr "%s failed"
+
+msgid "%s first-time recipients"
+msgstr "%s first-time recipients"
+
+msgid "%s sent"
+msgstr "%s sent"
+
+msgid "%s waiting"
+msgstr "%s waiting"
+
+msgid "30 days"
+msgstr "30 days"
+
+msgid "7 days"
+msgstr "7 days"
+
+msgid "90 days"
+msgstr "90 days"
+
+msgid "All"
+msgstr "All"
+
+msgid "All staff"
+msgstr "All staff"
+
+msgid "Archive"
+msgstr "Archive"
+
+msgid "Average saplings"
+msgstr "Average saplings"
+
+msgid "Avg."
+msgstr "Avg."
+
+msgid "Busiest day"
+msgstr "Busiest day"
+
+msgid "Busiest month"
+msgstr "Busiest month"
+
+msgid "Channel and status"
+msgstr "Channel and status"
+
+msgid "Chart"
+msgstr "Chart"
+
+msgid "Compared with the previous %s days"
+msgstr "Compared with the previous %s days"
+
+msgid "Could not load data:"
+msgstr "Could not load data:"
+
+msgid "Cumulative"
+msgstr "Cumulative"
+
+msgid "Daily certificates"
+msgstr "Daily certificates"
+
+msgid "Daily saplings"
+msgstr "Daily saplings"
+
+msgid "Daily saplings chart"
+msgstr "Daily saplings chart"
+
+msgid "Day"
+msgstr "Day"
+
+msgid "Days of the week"
+msgstr "Days of the week"
+
+msgid "Delivery"
+msgstr "Delivery"
+
+msgid "End date"
+msgstr "End date"
+
+msgid "Excluding %s revoked"
+msgstr "Excluding %s revoked"
+
+msgid "Month"
+msgstr "Month"
+
+msgid "Monthly certificates"
+msgstr "Monthly certificates"
+
+msgid "Monthly saplings"
+msgstr "Monthly saplings"
+
+msgid "No certificates in this period."
+msgstr "No certificates in this period."
+
+msgid "No data."
+msgstr "No data."
+
+msgid "No deliveries in this period."
+msgstr "No deliveries in this period."
+
+msgid "No new people"
+msgstr "No new people"
+
+msgid "No people registered in this period."
+msgstr "No people registered in this period."
+
+msgid "Per certificate"
+msgstr "Per certificate"
+
+msgid "Referring staff"
+msgstr "Referring staff"
+
+msgid "Same as the previous period"
+msgstr "Same as the previous period"
+
+msgid "Sapling goal"
+msgstr "Sapling goal"
+
+msgid "Saplings by day of the week"
+msgstr "Saplings by day of the week"
+
+msgid "Saplings collected"
+msgstr "Saplings collected"
+
+msgid "Saplings gifted to date"
+msgstr "Saplings gifted to date"
+
+msgid "Saplings · certificates"
+msgstr "Saplings · certificates"
+
+msgid "Start date"
+msgstr "Start date"
+
+msgid "Table"
+msgstr "Table"
+
+msgid "This month"
+msgstr "This month"
+
+msgid "This year"
+msgstr "This year"
+
+msgid "Today"
+msgstr "Today"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Top 10"
+msgstr "Top 10"
+
+msgid "Top sapling donors"
+msgstr "Top sapling donors"
+
+msgid "Total saplings"
+msgstr "Total saplings"
+
+msgid "Waiting"
+msgstr "Waiting"
+
+msgid "new"
+msgstr "new"
+
+msgid "l, F j, Y"
+msgstr "l, F j, Y"
+
+msgid "F j"
+msgstr "F j"
+
+msgid "F j, Y"
+msgstr "F j, Y"
+
+msgid "General"
+msgstr "General"
+
+msgid "Staff can only see the certificates they create"
+msgstr "Staff can only see the certificates they create"
+
+msgid "Additional fonts"
+msgstr "Additional fonts"
+
+msgid "Choose a font file (TTF/OTF)"
+msgstr "Choose a font file (TTF/OTF)"
+
+msgid "Keep logs (days, 0 = indefinitely)"
+msgstr "Keep logs (days, 0 = indefinitely)"
+
+msgid "Image (JPG/PNG)"
+msgstr "Image (JPG/PNG)"
+
+msgid "All actions"
+msgstr "All actions"
+
+msgid "Issuing organization (on the certificate page and LinkedIn)"
+msgstr "Issuing organization (on the certificate page and LinkedIn)"
+
+msgid "Save settings"
+msgstr "Save settings"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Staff permissions"
+msgstr "Staff permissions"
+
+msgid "Height (pt)"
+msgstr "Height (pt)"
+
+msgid "PDF (recommended)"
+msgstr "PDF (recommended)"
+
+msgid "Link address"
+msgstr "Link address"
+
+msgid "No records."
+msgstr "No records."
+
+msgid "Font name"
+msgstr "Font name"
+
+msgid "With sample data"
+msgstr "With sample data"
+
+msgid "Provider"
+msgstr "Provider"
+
+msgid "User"
+msgstr "User"
+
+msgid "Time"
+msgstr "Time"
+
+msgid "Custom"
+msgstr "Custom"
+
+msgid "How?"
+msgstr "How?"
+
+msgid "Certificate number format"
+msgstr "Certificate number format"
+
+msgid "Hide certificate pages from search engines (noindex, recommended for personal data)"
+msgstr "Hide certificate pages from search engines (noindex, recommended for personal data)"
+
+msgid "Maximum retry attempts"
+msgstr "Maximum retry attempts"
+
+msgid "Send certificate links to their holders"
+msgstr "Send certificate links to their holders"
+
+msgid "Recipient, number, text…"
+msgstr "Recipient, number, text…"
+
+msgid "Provider response"
+msgstr "Provider response"
+
+msgid "All users"
+msgstr "All users"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "All deliveries for this certificate"
+msgstr "All deliveries for this certificate"
+
+msgid "WhatsApp (*bold*, _italic_)"
+msgstr "WhatsApp (*bold*, _italic_)"
+
+msgid "Title (og:title)"
+msgstr "Title (og:title)"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Message registered people"
+msgstr "Message registered people"
+
+msgid "Certificate title (on the page and in messages as {sertifika})"
+msgstr "Certificate title (on the page and in messages as {sertifika})"
+
+msgid "All channels"
+msgstr "All channels"
+
+msgid "Link sharing preview"
+msgstr "Link sharing preview"
+
+msgid "Sender"
+msgstr "Sender"
+
+msgid "Default messages"
+msgstr "Default messages"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "All registered people"
+msgstr "All registered people"
+
+msgid "Recipient"
+msgstr "Recipient"
+
+msgid "“Find my certificate” page"
+msgstr "“Find my certificate” page"
+
+msgid "Data"
+msgstr "Data"
+
+msgid "Delete all certificate data when uninstalling the plugin"
+msgstr "Delete all certificate data when uninstalling the plugin"
+
+msgid "Preview"
+msgstr "Preview"
+
+msgid "Date format"
+msgstr "Date format"
+
+msgid "Allow staff to send in bulk"
+msgstr "Allow staff to send in bulk"
+
+msgid "Email subject"
+msgstr "Email subject"
+
+msgid "Import template"
+msgstr "Import template"
+
+msgid "No messages."
+msgstr "No messages."
+
+msgid "Maximum messages per run"
+msgstr "Maximum messages per run"
+
+msgid "Template name (shown in the dashboard)"
+msgstr "Template name (shown in the dashboard)"
+
+msgid "Solid color"
+msgstr "Solid color"
+
+msgid "Width (pt)"
+msgstr "Width (pt)"
+
+msgid "Email body"
+msgstr "Email body"
+
+msgid "Process now"
+msgstr "Process now"
+
+msgid "Choose or upload a file"
+msgstr "Choose or upload a file"
+
+msgid "To a list of numbers or email addresses"
+msgstr "To a list of numbers or email addresses"
+
+msgid "remove"
+msgstr "remove"
+
+msgid "Code length"
+msgstr "Code length"
+
+msgid "You do not have permission to send messages in bulk."
+msgstr "You do not have permission to send messages in bulk."
+
+msgid "Send certificate links or a custom message to multiple recipients. Preview the message before adding it to the send queue."
+msgstr "Send certificate links or a custom message to multiple recipients. Preview the message before adding it to the send queue."
+
+msgid "Recipients"
+msgstr "Recipients"
+
+msgid "Template (all valid certificates issued with this template)"
+msgstr "Template (all valid certificates issued with this template)"
+
+msgid "To send only specific certificates, select them in the certificate list and choose a send action."
+msgstr "To send only specific certificates, select them in the certificate list and choose a send action."
+
+msgid "Holders of the “%s” certificate"
+msgstr "Holders of the “%s” certificate"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Leave this blank to use the default certificate message from the template or settings."
+msgstr "Leave this blank to use the default certificate message from the template or settings."
+
+msgid "Subject"
+msgstr "Subject"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "View certificate"
+msgstr "View certificate"
+
+msgid "View in queue"
+msgstr "View in queue"
+
+msgid "[['%dviews', 'tr']]"
+msgid_plural "[['%dviews', 'tr']]"
+msgstr[0] "%dviews"
+msgstr[1] "%dviews"
+
+msgid "[['%dregistration', 'tr']]"
+msgid_plural "[['%dregistration', 'tr']]"
+msgstr[0] "%dregistration"
+msgstr[1] "%dregistration"
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgstr " There is active template%d. There is active template%d."
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+
+msgid "[['%dmessage could not be sent.', 'tr']]"
+msgid_plural "[['%dmessage could not be sent.', 'tr']]"
+msgstr[0] "%dmessage could not be sent."
+msgstr[1] "%dmessage could not be sent."
+
+msgid "[['%dmessage sent, no failure.', 'tr']]"
+msgid_plural "[['%dmessage sent, no failure.', 'tr']]"
+msgstr[0] "%dmessage sent, no failure."
+msgstr[1] "%dmessage sent, no failure."
+
+msgid "[['%dhas an open event, its page is live on the site.', 'tr']]"
+msgid_plural "[['%dhas open events, its pages are live on the site.', 'tr']]"
+msgstr[0] "%dhas an open event, its page is live on the site."
+msgstr[1] "%dhas open events, its pages are live on the site."
+
+msgid "[['saplings were planted', 'tr']]"
+msgid_plural "[['saplings were planted', 'tr']]"
+msgstr[0] "saplings were planted"
+msgstr[1] "saplings were planted"
+
+msgid "[['saplings were collected', 'tr']]"
+msgid_plural "[['saplings were collected', 'tr']]"
+msgstr[0] "saplings were collected"
+msgstr[1] "saplings were collected"
+
+msgid "[['%scontributed by', 'tr']]"
+msgid_plural "[['%scontributed by', 'tr']]"
+msgstr[0] "%scontributed by"
+msgstr[1] "%scontributed by"
+
+msgid "[['Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs.', 'tr']]"
+msgstr "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
+
+msgid "\\n There is active template%d. There is active template%d.\\n"
+msgid_plural "\\n There is active template%d. There is active template%d.\\n"
+msgstr[0] " There is active template%d. There is active template%d."
+msgstr[1] " There is active template%d. There is active template%d."
+
+msgid "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgid_plural "\\n%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.\\n"
+msgstr[0] "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+msgstr[1] "%1$dmessage has been waiting for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s.%1$dmessage pending for more than 10 minutes; The queue may not be working. Handler:%2$s, last run:%3$s."
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr "%dviews\u0000%dviews"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr "%dregistration\u0000%dregistration"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr "%dmessage could not be sent.\u0000%dmessage could not be sent."
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr "%dmessage sent, no failure.\u0000%dmessage sent, no failure."
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr "%dhas an open event, its page is live on the site.\u0000%dhas open events, its pages are live on the site."
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr "saplings were planted\u0000saplings were planted"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr "saplings were collected\u0000saplings were collected"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr "%scontributed by\u0000%scontributed by"
+
+msgid "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgid_plural "\\n%dgörüntülenme\\x00%dgörüntülenme\\n"
+msgstr[0] "%dviews"
+msgstr[1] "%dviews"
+
+msgid "\\n%dkayıt\\x00%dkayıt\\n"
+msgid_plural "\\n%dkayıt\\x00%dkayıt\\n"
+msgstr[0] "%dregistration"
+msgstr[1] "%dregistration"
+
+msgid "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgid_plural "\\n%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi.\\n"
+msgstr[0] "%dmessage could not be sent."
+msgstr[1] "%dmessage could not be sent."
+
+msgid "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgid_plural "\\n%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok.\\n"
+msgstr[0] "%dmessage sent, no failure."
+msgstr[1] "%dmessage sent, no failure."
+
+msgid "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgid_plural "\\n%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında.\\n"
+msgstr[0] "%dhas an open event, its page is live on the site."
+msgstr[1] "%dhas open events, its pages are live on the site."
+
+msgid "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgid_plural "\\nfidan dikildi\\x00fidan dikildi\\n"
+msgstr[0] "saplings were planted"
+msgstr[1] "saplings were planted"
+
+msgid "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgid_plural "\\nfidan toplandı\\x00fidan toplandı\\n"
+msgstr[0] "saplings were collected"
+msgstr[1] "saplings were collected"
+
+msgid "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgid_plural "\\n%skişi katkıda bulundu\\x00%skişi katkıda bulundu\\n"
+msgstr[0] "%scontributed by"
+msgstr[1] "%scontributed by"
+
+msgid "Fidan hedefi ilerlemesi"
+msgstr "Sapling goal progress"
+
+msgid "Kayıt yok"
+msgstr "No record"
+
+msgid "Sertifika bulunamadı"
+msgstr "Certificate not found"
+
+msgid "Bağlantıyı eksik kopyalamış olabilirsiniz. Kodu kontrol edin ya da aşağıdan sertifikanızı isteyin."
+msgstr "The link may have been copied incompletely. Check the code or request your certificate below."
+
+msgid "İptal edilmiş sertifika"
+msgstr "Revoked certificate"
+
+msgid "Doğrulanmış sertifika"
+msgstr "Verified certificate"
+
+msgid "İPTAL"
+msgstr "REVOKED"
+
+msgid "Ad Soyad"
+msgstr "Full name"
+
+msgid "Sertifika No"
+msgstr "Certificate no."
+
+msgid "Düzenlenme tarihi"
+msgstr "Issue date"
+
+msgid "Düzenleyen"
+msgstr "Issued by"
+
+msgid "Doğrulama kodu"
+msgstr "Verification code"
+
+msgid "PDF indir"
+msgstr "Download PDF"
+
+msgid "Paylaş"
+msgstr "Share"
+
+msgid "LinkedIn'e ekle"
+msgstr "Add to LinkedIn"
+
+msgid "Linki kopyala"
+msgstr "Copy link"
+
+msgid "Bu sertifika düzenleyen kurum tarafından iptal edilmiştir ve geçerli değildir."
+msgstr "This certificate has been revoked by the issuing organization and is no longer valid."
+
+msgid "Bu sayfa sertifikanın %s kayıtlarında bulunduğunu doğrular."
+msgstr "This page confirms that the certificate is on record at %s."
+
+msgid "Sorgulama kapalı."
+msgstr "Lookup is disabled."
+
+msgid "Çok fazla deneme. Lütfen daha sonra tekrar deneyin."
+msgstr "Too many attempts. Please try again later."
+
+msgid "Geçerli bir telefon numarası ya da e-posta girin."
+msgstr "Enter a valid phone number or email address."
+
+msgid "Merhaba %1$s,\n\n%2$s sertifikalarınız:\n%3$s"
+msgstr "Hello %1$s,\n\nYour %2$s certificates:\n%3$s"
+
+msgid "Sertifikalarınız"
+msgstr "Your certificates"
+
+msgid "Bu bilgiyle kayıtlı bir sertifika varsa bağlantısı birkaç dakika içinde size gönderilecek."
+msgstr "If a certificate is registered with these details, its link will be sent to you within a few minutes."
+
+msgid "Tamam"
+msgstr "OK"
+
+msgid "Uyarı"
+msgstr "Warning"
+
+msgid "Hata"
+msgstr "Error"
+
+msgid "Bilgi"
+msgstr "Info"
+
+msgid "WhatsApp/SMS bağlantılarını test et"
+msgstr "Test WhatsApp/SMS connections"
+
+msgid "Sistem kontrolü"
+msgstr "System check"
+
+msgid "Kurulumun, cron'un ve gönderimin yerli yerinde olup olmadığı. Sayfa her açıldığında yeniden kontrol edilir. WhatsApp/SMS bağlantıları ve testleri Flux Mail'dedir."
+msgstr "Whether setup, cron and sending are in place. Checked again each time this page opens. WhatsApp/SMS connections and tests live in Flux Mail."
+
+msgid "Yetki yok"
+msgstr "Not allowed"
+
+msgid "Geçerli"
+msgstr "Valid"
+
+msgid "İptal edildi"
+msgstr "Revoked"
+
+msgid "Tarih"
+msgstr "Date"
+
+msgid "Telefon"
+msgstr "Phone"
+
+msgid "E-posta"
+msgstr "Email"
+
+msgid "Etkinlik"
+msgstr "Event"
+
+msgid "Şablon"
+msgstr "Template"
+
+msgid "Referans"
+msgstr "Referrer"
+
+msgid "Oluşturan"
+msgstr "Created by"
+
+msgid "Durum"
+msgstr "Status"
+
+msgid "Görüntülenme"
+msgstr "Views"
+
+msgid "Gönderilen mesaj"
+msgstr "Messages sent"
+
+msgid "Sertifika linki"
+msgstr "Certificate link"
+
+msgctxt "excel file name"
+msgid "sertifikalar"
+msgstr "certificates"
+
+msgid "Sertifikalar"
+msgstr "Certificates"
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok; Excel dosyası oluşturulamadı."
+msgstr "The server has no ZipArchive (PHP zip extension); the Excel file could not be created."
+
+msgid "Excel dosyası oluşturulamadı."
+msgstr "The Excel file could not be created."
+
+msgid "Bağış sayfasında"
+msgstr "On donation page"
+
+msgid "Bağış sayfası"
+msgstr "Donation page"
+
+msgid "Bağışçı bu tasarımı bağış sayfasında seçebilir"
+msgstr "Donors can choose this design on the donation page"
+
+msgid "Başlık (grup)"
+msgstr "Heading (group)"
+
+msgid "Sıra"
+msgstr "Order"
+
+msgid "Bağışçı tasarımı seçer, şablondaki metin, tarih ve seçim alanlarını (ör. alıcı adı, mesaj) doldurur. Fiyat bağış türünden gelir."
+msgstr "The donor picks the design and fills in the template's text, date and choice fields (e.g. recipient name, message). The price comes from the donation type."
+
+msgid "Sertifika seçmediniz."
+msgstr "No certificates selected."
+
+msgid "%d mesaj kuyruğa alındı."
+msgstr "%d messages queued."
+
+msgid "%d sertifika güncellendi."
+msgstr "%d certificates updated."
+
+msgid "Excel indir"
+msgstr "Download Excel"
+
+msgid "Yeni sertifika"
+msgstr "New certificate"
+
+msgid "Ad, telefon, e-posta, sertifika no…"
+msgstr "Name, phone, email, certificate no…"
+
+msgid "Tüm durumlar"
+msgstr "All statuses"
+
+msgid "İptal"
+msgstr "Cancelled"
+
+msgid "Tüm etkinlikler"
+msgstr "All events"
+
+msgid "Etkinliksiz (%d)"
+msgstr "No event (%d)"
+
+msgid "arşiv"
+msgstr "archived"
+
+msgid "Tüm şablonlar"
+msgstr "All templates"
+
+msgid "Tüm referanslar"
+msgstr "All referrers"
+
+msgid "Referanssız (%d)"
+msgstr "No referrer (%d)"
+
+msgid "Oluşturan: herkes"
+msgstr "Created by: anyone"
+
+msgid "Filtrele"
+msgstr "Filter"
+
+msgid "Seçilenlere…"
+msgstr "Bulk actions…"
+
+msgid "WhatsApp ile gönder"
+msgstr "Send via WhatsApp"
+
+msgid "SMS ile gönder"
+msgstr "Send via SMS"
+
+msgid "E-posta ile gönder"
+msgstr "Send via email"
+
+msgid "İptal et"
+msgstr "Revoke"
+
+msgid "Geçerli yap"
+msgstr "Make valid"
+
+msgid "Etkinliğe ata…"
+msgstr "Assign to event…"
+
+msgid "Referans ata…"
+msgstr "Assign referrer…"
+
+msgid "Kalıcı sil"
+msgstr "Delete permanently"
+
+msgid "— Etkinliksiz —"
+msgstr "— No event —"
+
+msgid "— Referans yok —"
+msgstr "— No referrer —"
+
+msgid "Seçilenlere uygulansın mı?"
+msgstr "Apply to the selected items?"
+
+msgid "Uygula"
+msgstr "Apply"
+
+msgid "Sertifika"
+msgstr "Certificate"
+
+msgid "Kişi"
+msgstr "Person"
+
+msgid "Etkinlik / Şablon"
+msgstr "Event / Template"
+
+msgid "Gönderimler"
+msgstr "Deliveries"
+
+msgid "Referans / Oluşturan"
+msgstr "Referrer / Created by"
+
+msgid "Henüz sertifika yok."
+msgstr "No certificates yet."
+
+msgid "İlk sertifikayı oluşturun"
+msgstr "Create the first certificate"
+
+msgid "Gerçek oluşturma: %s"
+msgstr "Actually created: %s"
+
+msgid "geçmiş tarihli"
+msgstr "backdated"
+
+msgid "%d görüntülenme"
+msgstr "%d view\u0000%d views"
+
+msgid "Kayıtlı kişi: %s"
+msgstr "Registered person: %s"
+
+msgid "oluşturan: %s"
+msgstr "created by: %s"
+
+msgid "İşlemler"
+msgstr "Actions"
+
+msgid "Sayfayı aç"
+msgstr "Open page"
+
+msgid "Başka birine gönder…"
+msgstr "Send to someone else…"
+
+msgid "Referansı güncelle…"
+msgstr "Update referrer…"
+
+msgid "Düzenle"
+msgstr "Edit"
+
+msgid "Sertifika iptal edilsin mi? Link açılınca \"iptal edildi\" yazar."
+msgstr "Revoke this certificate? The link will show \"revoked\"."
+
+msgid "Gönderim geçmişi"
+msgstr "Delivery history"
+
+msgid "Flux Mail'de bağlantı yok"
+msgstr "No connection in Flux Mail"
+
+msgid "Flux Mail etkin değil"
+msgstr "Flux Mail is not active"
+
+msgid "ekle"
+msgstr "add"
+
+msgid "Eklentiler"
+msgstr "Plugins"
+
+msgid "%d kayıt"
+msgstr "%d record\u0000%d records"
+
+msgid "Pasif"
+msgstr "Inactive"
+
+msgid "Babalar Günü Sertifikası"
+msgstr "Father's Day Certificate"
+
+msgid "İçimden Geldi Sertifikası"
+msgstr "Just Because Certificate"
+
+msgid "Doğum Günü Hediyesi"
+msgstr "Birthday Gift"
+
+msgid "Geçmiş Olsun"
+msgstr "Get Well Soon"
+
+msgid "İlk İş Günü"
+msgstr "First Day at Work"
+
+msgid "Taziye Sertifikası"
+msgstr "Condolence Certificate"
+
+msgid "Anneler Günü Sertifikası"
+msgstr "Mother's Day Certificate"
+
+msgid "Düğün Fidan Bağışı"
+msgstr "Wedding Sapling Donation"
+
+msgid "Öğretmenler Günü Sertifikası"
+msgstr "Teachers' Day Certificate"
+
+msgid "Teşekkür Ederim Sertifikası"
+msgstr "Thank You Certificate"
+
+msgid "Hoş Geldin Bebek Sertifikası"
+msgstr "Welcome Baby Certificate"
+
+msgid "Düğün Tebrik Sertifikası"
+msgstr "Wedding Congratulations Certificate"
+
+msgid "Evlilik Yıldönümü Sertifikası"
+msgstr "Wedding Anniversary Certificate"
+
+msgid "Fidan Bağış Sertifikası (tek isimli)"
+msgstr "Sapling Donation Certificate (one name)"
+
+msgid "Fidan Bağışı (çift isimli, fidan sayılı)"
+msgstr "Sapling Donation (two names, sapling count)"
+
+msgid "Fidan Bağış Sertifikası (çift isimli)"
+msgstr "Sapling Donation Certificate (two names)"
+
+msgid "Alıcı adı"
+msgstr "Recipient name"
+
+msgid "Bağışlayan (sizin adınız)"
+msgstr "Donor (your name)"
+
+msgid "Anılan kişi"
+msgstr "Person remembered"
+
+msgid "Fidan sayısı"
+msgstr "Number of saplings"
+
+msgid "%d e-kart tasarımı pasif şablon olarak eklendi. Aktif yaptığınız tasarımlar bağış sayfasında seçilebilir."
+msgstr "%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page."
+
+msgid "Tüm e-kart tasarımları zaten ekli."
+msgstr "All e-card designs are already added."
+
+msgid "Sunucuda ZipArchive (PHP zip eklentisi) yok."
+msgstr "The server has no ZipArchive (PHP zip extension)."
+
+msgid "Hazır e-kartlar"
+msgstr "Ready-made e-cards"
+
+msgid "(%1$d/%2$d eklendi)"
+msgstr "(%1$d/%2$d added)"
+
+msgid "Eksik e-kart tasarımları pasif şablon olarak eklensin mi?"
+msgstr "Add the missing e-card designs as inactive templates?"
+
+msgid "İçe aktar"
+msgstr "Import"
+
+msgid "Görselleri zip indir"
+msgstr "Download images as zip"
+
+msgid "Flux Mail (kurumsal şablon)"
+msgstr "Flux Mail (organization template)"
+
+msgid "%s önce"
+msgstr "%s ago"
+
+msgid "Sertifika · Kurulum"
+msgstr "Certificates · Setup"
+
+msgid "Sertifika · Gönderim ve cron"
+msgstr "Certificates · Sending and cron"
+
+msgid "Sertifika · Site"
+msgstr "Certificates · Site"
+
+msgid "Veritabanı tabloları"
+msgstr "Database tables"
+
+msgid "Eksik tablo: %s. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "Missing table: %s. Deactivate and reactivate the plugin."
+
+msgid "Veritabanı güncellemesi bekliyor; bir yönetici sayfası açıldığında tamamlanır."
+msgstr "A database update is pending; it completes when an admin page is opened."
+
+msgid "Tüm tablolar var. Eklenti %1$s, veritabanı sürümü %2$s."
+msgstr "All tables exist. Plugin %1$s, database version %2$s."
+
+msgid "Dosya klasörü"
+msgstr "Files folder"
+
+msgid "Sertifika PDF ve görselleri için klasör yazılabilir."
+msgstr "The folder for certificate PDFs and images is writable."
+
+msgid "%s yazılamıyor; sertifika dosyaları kaydedilemez. Klasör izinlerini (755) kontrol edin."
+msgstr "%s is not writable; certificate files cannot be saved. Check folder permissions (755)."
+
+msgid "Sertifika sayfası adresi"
+msgstr "Certificate page address"
+
+msgid "Kalıcı bağlantılar \"Düz\" ayarında; sertifika linkleri ?flxs_kod= biçiminde çalışır. \"Yazı adı\" önerilir."
+msgstr "Permalinks are set to \"Plain\"; certificate links work as ?flxs_kod=. \"Post name\" is recommended."
+
+msgid "Kalıcı bağlantılar"
+msgstr "Permalinks"
+
+msgid "Sertifika adres kuralı kayıtlı değil; linkler 404 verebilir. Kalıcı bağlantılar sayfasında \"Değişiklikleri kaydet\"e basın."
+msgstr "The certificate URL rule is not registered; links may return 404. Press \"Save Changes\" on the Permalinks page."
+
+msgid "Sertifikalar %s{kod} adresinde açılır."
+msgstr "Certificates open at %s{code}."
+
+msgid "Sertifika şablonları"
+msgstr "Certificate templates"
+
+msgid "%d aktif şablon var."
+msgstr "%d active template.\u0000%d active templates."
+
+msgid "Aktif şablon yok; sertifika oluşturulamaz."
+msgstr "No active template; certificates cannot be created."
+
+msgid "Şablonlar"
+msgstr "Templates"
+
+msgid "Eklenti dosyaları"
+msgstr "Plugin files"
+
+msgid "Eksik dosya: %s. Eklenti zip'ini yeniden yükleyin."
+msgstr "Missing file: %s. Upload the plugin zip again."
+
+msgid "PDF çizici, QR ve yazı tipleri yerinde."
+msgstr "PDF renderer, QR and fonts are in place."
+
+msgid "Personel rolü"
+msgstr "Staff role"
+
+msgid "\"Sertifika Personeli\" rolü tanımlı."
+msgstr "The \"Certificate Staff\" role exists."
+
+msgid "\"Sertifika Personeli\" rolü yok. Eklentiyi devre dışı bırakıp yeniden etkinleştirin."
+msgstr "The \"Certificate Staff\" role is missing. Deactivate and reactivate the plugin."
+
+msgid "Gönderim kuyruğu (cron)"
+msgstr "Sending queue (cron)"
+
+msgid "Dakikalık kuyruk görevi zamanlanmamış. Herhangi bir yönetici sayfasını yenileyin; düzelmezse eklentiyi yeniden etkinleştirin."
+msgstr "The per-minute queue task is not scheduled. Reload any admin page; if it persists, reactivate the plugin."
+
+msgid "Kuyruk"
+msgstr "Queue"
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr "%1$d message has been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s.\u0000%1$d messages have been waiting for more than 10 minutes; the queue may not be running. Runner: %2$s, last run: %3$s."
+
+msgid "hiç"
+msgstr "never"
+
+msgid "WP-Cron kapalı (DISABLE_WP_CRON); hosting panelinde wp-cron.php için dakikalık cron tanımlı olmalı."
+msgstr "WP-Cron is disabled (DISABLE_WP_CRON); a per-minute cron for wp-cron.php must be set in the hosting panel."
+
+msgid "İşleyici: %1$s. Son çalışma %2$s; cron seyrek tetikleniyor. Bekleyen mesaj yok. Düzenli trafik yoksa hosting panelinden wp-cron.php için dakikalık cron önerilir."
+msgstr "Runner: %1$s. Last run %2$s; cron fires rarely. No messages waiting. Without regular traffic, a per-minute cron for wp-cron.php in the hosting panel is recommended."
+
+msgid "İşleyici: %1$s. Son çalışma: %2$s. Bekleyen eski mesaj yok."
+msgstr "Runner: %1$s. Last run: %2$s. No old messages waiting."
+
+msgid "henüz kaydedilmedi"
+msgstr "not recorded yet"
+
+msgid "Son 24 saatte gönderim"
+msgstr "Sending in the last 24 hours"
+
+msgid "%d mesaj gönderilemedi."
+msgstr "%d message failed.\u0000%d messages failed."
+
+msgid "Başarısızları gör"
+msgstr "View failed"
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgstr "%d message sent, none failed.\u0000%d messages sent, none failed."
+
+msgid "Günlük temizlik görevi"
+msgstr "Daily cleanup task"
+
+msgid "Günlük görev (eski kayıtların temizliği) zamanlanmamış; bir yönetici sayfasını yenileyin."
+msgstr "The daily task (old log cleanup) is not scheduled; reload an admin page."
+
+msgid "Flux Mail etkin değil. Sertifikalar WhatsApp ve SMS ile gönderilemez; e-posta WordPress'in kendi gönderimiyle (wp_mail) gider. Flux Mail eklentisini kurup etkinleştirin."
+msgstr "Flux Mail is not active. Certificates cannot be sent by WhatsApp or SMS; email goes through WordPress (wp_mail). Install and activate Flux Mail."
+
+msgid "%s gönderimi"
+msgstr "%s sending"
+
+msgid "Flux Mail bağlantısıyla gönderiliyor: %s."
+msgstr "Sent through the Flux Mail connection: %s."
+
+msgid "Son başarılı gönderim %s."
+msgstr "Last successful send %s."
+
+msgid "Bağlantılar"
+msgstr "Connections"
+
+msgid "%1$s bağlantısı kurulmamış; %1$s ile sertifika gönderilmez."
+msgstr "No %1$s connection is set up; certificates are not sent by %1$s."
+
+msgid "Flux Mail'de etkin %s bağlantısı yok; bu kanaldan sertifika gönderilemez."
+msgstr "Flux Mail has no active %s connection; certificates cannot be sent on that channel."
+
+msgid "Sertifika e-postaları Flux Mail üzerinden kurumsal şablonla gider (İletişim › E-postalar)."
+msgstr "Certificate emails go through Flux Mail with the organization template (Communication › Emails)."
+
+msgid "E-postalar"
+msgstr "Emails"
+
+msgid "Tema uyumu"
+msgstr "Theme compatibility"
+
+msgid "FluxWP teması (%s) aktif; etkinlik bölümü ve sertifika sayfası tema ile uyumlu."
+msgstr "The FluxWP theme (%s) is active; the events section and certificate page match the theme."
+
+msgid "Aktif tema: %s. Etkinlik bölümü yalnızca FluxWP temasında kendiliğinden görünür; diğer temalarda kısa kodla eklenir."
+msgstr "Active theme: %s. The events section appears automatically only in the Örnek Vakfı theme; in other themes add it with a shortcode."
+
+msgid "Devam eden etkinlikler"
+msgstr "Ongoing events"
+
+msgid "Açık etkinlik yok; sitede etkinlik bölümü gizlenir."
+msgstr "No open events; the events section is hidden on the site."
+
+msgid "Etkinlikler"
+msgstr "Events"
+
+msgid "Sitede sayfası yayında olmayan açık etkinlik: %s. Etkinlik düzenleme ekranındaki \"Sitede yayınla\" ile düzeltin."
+msgstr "Open event without a published page: %s. Fix it with \"Publish on site\" in the event edit screen."
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgstr "%d open event, its page is published.\u0000%d open events, their pages are published."
+
+msgid "Sertifika sorgulama"
+msgstr "Certificate lookup"
+
+msgid "Sorgulama formu %s sayfasında."
+msgstr "The lookup form is on %s."
+
+msgid "Sorgulama açık ama [flx_sertifika_sorgula] kısa kodu yayında bir sayfada yok."
+msgstr "Lookup is on, but no published page has the [flx_sertifika_sorgula] shortcode."
+
+msgid "Flux Forms entegrasyonu"
+msgstr "Flux Forms integration"
+
+msgid "Flux Forms yüklü; form otomasyonları sertifika oluşturup gönderebilir."
+msgstr "Flux Forms is installed; form automations can create and send certificates."
+
+msgid "Sunucuda PDF üretimi"
+msgstr "PDF generation on the server"
+
+msgid "PHP GD (FreeType) eklentisi yok: PDF ve görseller yalnız tarayıcıda, sertifika sayfası ilk açıldığında oluşur."
+msgstr "PHP GD (FreeType) extension is missing: PDFs and images are only made in the browser, when the certificate page is first opened."
+
+msgid "%d sertifikanın PDF'i ya da görseli eksik."
+msgstr "%d certificate is missing its PDF or image."
+
+msgid "Eksikleri oluştur"
+msgstr "Create missing files"
+
+msgid "Açık. Yeni sertifikaların PDF'i ve görselleri sunucuda arka planda oluşur."
+msgstr "On. PDFs and images for new certificates are generated in the background on the server."
+
+msgid "Eksik sertifika dosyalarını oluştur"
+msgstr "Create missing certificate files"
+
+msgid "PDF'i ya da görseli eksik en çok 25 sertifikanın dosyalarını sunucuda üretir."
+msgstr "Generates files on the server for up to 25 certificates that are missing a PDF or image."
+
+msgid "%1$d sertifikanın dosyaları oluşturuldu, %2$d hata."
+msgstr "Files created for %1$d certificates, %2$d errors."
+
+msgid "%d sertifika kaldı, tekrar basın."
+msgstr "%d certificates left, press again."
+
+msgid "Devam Eden Etkinlikler"
+msgstr "Ongoing Events"
+
+msgid "Fidanlarınız bu etkinliklerde toprakla buluşuyor. Siz de bu süreçte fidan bağışıyla bir katkıda bulunabilirsiniz."
+msgstr "Your saplings are planted at these events. You too can contribute by donating saplings."
+
+msgid "Etkinlik konumu"
+msgstr "Event location"
+
+msgctxt "event date format"
+msgid "j F Y, l"
+msgstr "l, F j, Y"
+
+msgid "fidan dikildi"
+msgstr "sapling planted\u0000saplings planted"
+
+msgid "fidan toplandı"
+msgstr "sapling collected\u0000saplings collected"
+
+msgctxt "short date format"
+msgid "j F"
+msgstr "F j"
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, %s civarında burada paylaşacağız."
+msgstr "The planting site is announced by the authorities 10 days before the event. We will share it here around %s."
+
+msgid "Dikim alanı yetkili kurumlarca etkinlikten 10 gün önce bildirilir, burada paylaşacağız."
+msgstr "The planting site is announced by the authorities 10 days before the event. We will share it here."
+
+msgid "Konum yakında"
+msgstr "Location coming soon"
+
+msgid "Etkinlik alanı"
+msgstr "Event site"
+
+msgid "Yol tarifi al"
+msgstr "Get directions"
+
+msgid "Haritayı göster"
+msgstr "Show map"
+
+msgid "Google Haritalar yüklenir"
+msgstr "Loads Google Maps"
+
+msgid "Hedef %s fidan"
+msgstr "Goal: %s saplings"
+
+msgid "%%%s"
+msgstr "%s%%"
+
+msgid "Tamamlanan etkinlik"
+msgstr "Completed event"
+
+msgid "Fidan sayacı"
+msgstr "Sapling counter"
+
+msgid "fidan toprakla buluştu"
+msgstr "saplings planted"
+
+msgid "%s kişi katkıda bulundu"
+msgstr "%s person contributed\u0000%s people contributed"
+
+msgctxt "card date format"
+msgid "j F Y"
+msgstr "F j, Y"
+
+msgid "Saat %s"
+msgstr "Time: %s"
+
+msgid "Bu etkinlik tamamlandı. Katkı veren herkese teşekkür ederiz."
+msgstr "This event is complete. Thank you to everyone who contributed."
+
+msgid "Bu etkinlik için fidan bağışla"
+msgstr "Donate saplings for this event"
+
+msgid "Bağışınız sayaca anında eklenir."
+msgstr "Your donation is added to the counter instantly."
+
+msgid "Fidan dikim etkinlikleri"
+msgstr "Tree planting events"
+
+msgid "Konum yakında açıklanacak"
+msgstr "Location to be announced"
+
+msgid "Detaylar"
+msgstr "Details"
+
+msgid "Fidan bağışla"
+msgstr "Donate saplings"
+
+msgid "Sistem"
+msgstr "System"
+
+msgid "Bekliyor"
+msgstr "Queued"
+
+msgid "Gönderiliyor"
+msgstr "Sending"
+
+msgid "Gönderildi"
+msgstr "Sent"
+
+msgid "Başarısız"
+msgstr "Failed"
+
+msgid "Sunucuda GD (FreeType) eklentisi yok."
+msgstr "The server has no GD (FreeType) extension."
+
+msgid "Bu sertifikanın dosyaları şu an hazırlanıyor."
+msgstr "This certificate's files are being prepared right now."
+
+msgid "Şablon bulunamadı."
+msgstr "Template not found."
+
+msgid "Arka plan PDF'i sunucuda okunamadı."
+msgstr "The background PDF could not be read on the server."
+
+msgid "Link kopyalandı"
+msgstr "Link copied"
+
+msgid "Linki kopyalayın:"
+msgstr "Copy the link:"
+
+msgid "Gönderiliyor…"
+msgstr "Sending…"
+
+msgid "Tamam."
+msgstr "Done."
+
+msgid "Bir hata oluştu."
+msgstr "Something went wrong."
+
+msgid "Bağlantı hatası. Lütfen tekrar deneyin."
+msgstr "Connection error. Please try again."
+
+msgid "PDF kütüphanesi yüklenemedi (%s). Sayfayı yenileyip tekrar deneyin."
+msgstr "The PDF library could not be loaded (%s). Reload the page and try again."
+
+msgid "Sertifikanızı bulun"
+msgstr "Find your certificate"
+
+msgid "Kayıt olurken verdiğiniz telefon numarasını ya da e-posta adresini yazın. Sertifika bağlantınızı yalnızca o adrese göndeririz."
+msgstr "Enter the phone number or email address you registered with. We will send your certificate link only to that address."
+
+msgid "0532 123 45 67 ya da ornek@eposta.com"
+msgstr "0532 123 45 67 or name@example.com"
+
+msgid "Gönder"
+msgstr "Send"
+
+msgid "Ad, e-posta ya da telefon"
+msgstr "Name, e-mail or phone"
+
+msgid "Ad, numara ya da kod"
+msgstr "Name, number or code"
+
+msgid "Alıcı ya da konu"
+msgstr "Recipient or subject"
+
+msgid "Fidan"
+msgstr "Saplings"
+
+msgid "Gönderim kuyruğa alındı"
+msgstr "Queued to send"
+
+msgid "Gönderim kuyruğu"
+msgstr "Send queue"
+
+msgid "Gönderimler burada görünür."
+msgstr "Sends appear here."
+
+msgid "Kanal"
+msgstr "Channel"
+
+msgid "Kişi yok"
+msgstr "No people"
+
+msgid "Kişiler"
+msgstr "People"
+
+msgid "Kod"
+msgstr "Code"
+
+msgid "Kuyruk boş"
+msgstr "Queue is empty"
+
+msgid "Numara"
+msgstr "Number"
+
+msgid "Sertifika iptal edilsin mi?"
+msgstr "Cancel this certificate?"
+
+msgid "Sertifika kesilen kişiler burada görünür."
+msgstr "People who received a certificate appear here."
+
+msgid "Sertifika yok"
+msgstr "No certificates"
+
+msgid "Sertifikayı gönder"
+msgstr "Send the certificate"
+
+msgid "Yeni sertifikalar burada görünür."
+msgstr "New certificates appear here."
+
+msgid "Yeniden aç"
+msgstr "Restore"
+
+msgid "Yeniden açıldı"
+msgstr "Restored"
+
+msgid "Yeniden dene"
+msgstr "Retry"
+
+msgid "Yeniden denenecek"
+msgstr "Will be retried"
+
+msgid "Özet"
+msgstr "Summary"
+
+msgid "İptal edilen sertifika herkese açık sayfada görünmez."
+msgstr "A cancelled certificate is hidden on the public page."
+
+msgid "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr "%d open event, its page is published."
+
+msgid "%d görüntülenme"
+msgid_plural "%d görüntülenme"
+msgstr[0] "%d view"
+msgstr[1] "%d views"
+
+msgid "%d kayıt"
+msgid_plural "%d kayıt"
+msgstr[0] "%d record"
+msgstr[1] "%d records"
+
+msgid "%d aktif şablon var."
+msgid_plural "%d aktif şablon var."
+msgstr[0] "There is %d active template."
+msgstr[1] "There are %d active templates."
+
+msgid "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgid_plural "%1$d mesaj 10 dakikadan uzun süredir bekliyor; kuyruk çalışmıyor olabilir. İşleyici: %2$s, son çalışma: %3$s."
+msgstr[0] "%1$d message has been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+msgstr[1] "%1$d messages have been waiting for more than 10 minutes; the queue may be stalled. Handler: %2$s, last run: %3$s."
+
+msgid "%d mesaj gönderilemedi."
+msgid_plural "%d mesaj gönderilemedi."
+msgstr[0] "%d message could not be sent."
+msgstr[1] "%d messages could not be sent."
+
+msgid "%d mesaj gönderildi, başarısız yok."
+msgid_plural "%d mesaj gönderildi, başarısız yok."
+msgstr[0] "%d message sent without failures."
+msgstr[1] "%d messages sent without failures."
+
+msgid "%d açık etkinlik var, sayfası sitede yayında."
+msgid_plural "%d açık etkinlik var, sayfaları sitede yayında."
+msgstr[0] "%d open event has a published page."
+msgstr[1] "%d open events have published pages."
+
+msgid "fidan dikildi"
+msgid_plural "fidan dikildi"
+msgstr[0] "sapling planted"
+msgstr[1] "saplings planted"
+
+msgid "fidan toplandı"
+msgid_plural "fidan toplandı"
+msgstr[0] "sapling collected"
+msgstr[1] "saplings collected"
+
+msgid "%s kişi katkıda bulundu"
+msgid_plural "%s kişi katkıda bulundu"
+msgstr[0] "%s person contributed"
+msgstr[1] "%s people contributed"
+
+msgid "Sertifika şablonları, canlı PDF önizlemeli sertifika oluşturma, /sertifika/{kod} doğrulama sayfası, e-posta / SMS (Netgsm) / WhatsApp (Evolution API) gönderimi, asenkron kuyruk, kişi kaydı ve detaylı loglar."
+msgstr "Certificate templates, certificate creation with live PDF preview, /certificate/{kod}verification page, email / SMS (Netgsm) / WhatsApp (Evolution API) sending, asynchronous queue, contact registration and detailed logs."
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr "%dviews\u0000%dviews"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgstr "%dregistration\u0000%dregistration"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr "%dmessage could not be sent.\u0000%dmessage could not be sent."
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr "%dmessage sent, no failure.\u0000%dmessage sent, no failure."
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr "%dhas an open event, its page is live on the site.\u0000%dhas open events, its pages are live on the site."
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgstr "saplings were planted\u0000saplings were planted"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgstr "saplings were collected\u0000saplings were collected"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr "%scontributed by\u0000%scontributed by"
+
+msgid "%dgörüntülenme\\x00%dgörüntülenme"
+msgid_plural "%dgörüntülenme\\x00%dgörüntülenme"
+msgstr[0] "%dviews"
+msgstr[1] "%dviews"
+
+msgid "%dkayıt\\x00%dkayıt"
+msgid_plural "%dkayıt\\x00%dkayıt"
+msgstr[0] "%dregistration"
+msgstr[1] "%dregistration"
+
+msgid "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgid_plural "%dmesaj gönderilemedi.\\x00%dmesaj gönderilemedi."
+msgstr[0] "%dmessage could not be sent."
+msgstr[1] "%dmessage could not be sent."
+
+msgid "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgid_plural "%dmesaj gönderildi, başarısız yok.\\x00%dmesaj gönderildi, başarısız yok."
+msgstr[0] "%dmessage sent, no failure."
+msgstr[1] "%dmessage sent, no failure."
+
+msgid "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgid_plural "%daçık etkinlik var, sayfası sitede yayında.\\x00%daçık etkinlik var, sayfaları sitede yayında."
+msgstr[0] "%dhas an open event, its page is live on the site."
+msgstr[1] "%dhas open events, its pages are live on the site."
+
+msgid "fidan dikildi\\x00fidan dikildi"
+msgid_plural "fidan dikildi\\x00fidan dikildi"
+msgstr[0] "saplings were planted"
+msgstr[1] "saplings were planted"
+
+msgid "fidan toplandı\\x00fidan toplandı"
+msgid_plural "fidan toplandı\\x00fidan toplandı"
+msgstr[0] "saplings were collected"
+msgstr[1] "saplings were collected"
+
+msgid "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgid_plural "%skişi katkıda bulundu\\x00%skişi katkıda bulundu"
+msgstr[0] "%scontributed by"
+msgstr[1] "%scontributed by"

@@ -1,5 +1,10 @@
 # Flux Payment
 
+## 1.0.6
+
+- Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+
 ## 1.0.5
 
 - Eski Flux POS etkin durumdayken Flux Payment açıldığında logo fonksiyonlarının aynı adı kullanmasından kaynaklanan HTTP 500 hatası giderildi.

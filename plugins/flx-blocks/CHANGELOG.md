@@ -1,7 +1,21 @@
 # Changelog
 
 ## 0.6.0
-- **Page sections:** a new block, `flx/section`. A page is a list of sections; a section is a type, a look, a tone and its data, never HTML. The design comes from the plugin or the theme, so a better design reaches every page with an update.
+
+- **Sayfa bölümleri (`flx/section`):** sayfa artık bölümlerden kurulabilir. Bir bölüm türünden, görünümünden, renk tonundan ve içeriğinden ibarettir; sayfada HTML durmaz. Tasarım eklentide (ya da temada) olduğu için iyileştirme bütün sayfalara güncellemeyle gelir. Mevcut sayfalar ve bloklar değişmez, hiçbir sayfaya kendiliğinden bölüm eklenmez.
+- **17 tür, 47 görünüm, 5 ton:** açılış, açılış slaytı, sayfa başlığı, metin, kartlar, yan yana, liste, bilgiler, adımlar, soru cevap, çağrı, kişiler, banka hesapları, iletişim, bağış, yazılar, serbest alan. Kurum bilgileri, banka hesapları, bağış türleri, formlar ve yazılar sitenin kendi kayıtlarından canlı gelir.
+- **Düzenleyici:** her tür ekleyicide gerçek önizlemesiyle durur; tuvalde ön yüzün aynısı görünür. Önizlemede bir yazıya ya da karta tıklayınca sağda o alan açılır. Hazır sayfalar: ana sayfa, hakkımızda, iletişim, bağış, yasal metin.
+- **REST, GraphQL ve MCP** ile yönetim: türleri listele, sayfayı oku, değişikliği dene, önizle, uygula. Fark listesi insan dilinde; sayfa arada değiştiyse üzerine yazılmaz. MCP'den gelen değişiklik uygulanmaz, önizleme bağlantısı döner.
+- **Hız:** sayfada yalnız geçen türlerin stili yüklenir (tür başına en fazla 2,5 KB); jQuery ve kütüphane yok. Video ve harita yalnız tıklanınca başka siteye bağlanır.
+- **Çeviri ve arama:** bölümlerin yazıları özet, RSS, Flux SEO, sohbet botu ve Flux Lang çevirisinde görünür (`flx_readable_content`, `flx_content_strings`). Soru cevap bölümü arama motorlarına FAQ verisi olarak da gider.
+- Belge: `docs/flx-blocks/SECTIONS.md`.
+
+## 0.5.9
+
+- Blok tanımları her istekte 60 dosyadan okunup çözülmüyor: WordPress 6.7 ve sonrasında tek dosyadan, bellekte hazır gelir (istek başına yaklaşık 1,8 MB daha az bellek).
+- Tasarım kütüphaneleri açılışta tek sorguda okunur; tema düğmelerinin stil özeti istekler arasında hatırlanır.
+- Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
 
 ## 0.5.8
 

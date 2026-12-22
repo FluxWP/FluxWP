@@ -1,0 +1,6 @@
+mutation FlxCertificateTemplateImport($input: FlxCertificateTemplateImportInput!) {
+  flxCertificateTemplateImport(input: $input) {
+    template { databaseId name }
+    errors { code field message }
+  }
+}

@@ -1,0 +1,6 @@
+mutation FlxCertificateSiteSave($input: FlxCertificateSiteSaveInput!) {
+  flxCertificateSiteSave(input: $input) {
+    site { ...FlxCertificateSiteAll }
+    errors { code field message }
+  }
+}

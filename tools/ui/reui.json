@@ -1,0 +1,142 @@
+{
+  "admin": {
+    "raw": 37,
+    "colors": 0
+  },
+  "ads": {
+    "raw": 78,
+    "colors": 9
+  },
+  "ai": {
+    "raw": 284,
+    "colors": 12
+  },
+  "analytics": {
+    "raw": 6,
+    "colors": 30
+  },
+  "app-settings": {
+    "raw": 47,
+    "colors": 2
+  },
+  "backup": {
+    "raw": 60,
+    "colors": 1
+  },
+  "blocks": {
+    "raw": 28,
+    "colors": 2
+  },
+  "certificates": {
+    "raw": 2,
+    "colors": 0
+  },
+  "chat-admin": {
+    "raw": 5,
+    "colors": 2
+  },
+  "chatbot": {
+    "raw": 30,
+    "colors": 4
+  },
+  "commerce": {
+    "raw": 41,
+    "colors": 0
+  },
+  "crm": {
+    "raw": 21,
+    "colors": 12
+  },
+  "donate": {
+    "raw": 18,
+    "colors": 66
+  },
+  "files": {
+    "raw": 84,
+    "colors": 72
+  },
+  "forms": {
+    "raw": 4,
+    "colors": 0
+  },
+  "headless": {
+    "raw": 22,
+    "colors": 0
+  },
+  "lang": {
+    "raw": 19,
+    "colors": 0
+  },
+  "mail": {
+    "raw": 12,
+    "colors": 171
+  },
+  "mailbox": {
+    "raw": 2,
+    "colors": 9
+  },
+  "migrate": {
+    "raw": 11,
+    "colors": 0
+  },
+  "panel": {
+    "raw": 57,
+    "colors": 1
+  },
+  "pos": {
+    "raw": 123,
+    "colors": 0
+  },
+  "recaptcha": {
+    "raw": 12,
+    "colors": 1
+  },
+  "render-web": {
+    "raw": 39,
+    "colors": 1
+  },
+  "review": {
+    "raw": 14,
+    "colors": 0
+  },
+  "roles": {
+    "raw": 58,
+    "colors": 1
+  },
+  "seo": {
+    "raw": 1,
+    "colors": 2
+  },
+  "setup": {
+    "raw": 1,
+    "colors": 7
+  },
+  "social": {
+    "raw": 148,
+    "colors": 9
+  },
+  "speed": {
+    "raw": 52,
+    "colors": 47
+  },
+  "studio": {
+    "raw": 49,
+    "colors": 17
+  },
+  "tasks": {
+    "raw": 260,
+    "colors": 109
+  },
+  "theme": {
+    "raw": 44,
+    "colors": 10
+  },
+  "whatsapp": {
+    "raw": 7,
+    "colors": 125
+  },
+  "wiki": {
+    "raw": 50,
+    "colors": 0
+  }
+}

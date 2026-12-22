@@ -13,12 +13,28 @@ function DropdownMenu({
   return <DropdownMenuPrimitive.Root dir={dir} data-slot="dropdown-menu" {...props} />
 }
 
+/**
+ * Where the press that opened the menu started. On phones and in narrow windows the menu is a bottom sheet that can
+ * cover its button: the rest of that press (release, tap) must not pick the item now under the finger, as in Radix
+ * Select. The next press starts clean.
+ */
+let opening: { x: number; y: number } | null = null
+const forget = () => { opening = null }
+const samePress = (event: React.MouseEvent) =>
+  opening !== null && Math.hypot(event.clientX - opening.x, event.clientY - opening.y) <= 10
+
 function DropdownMenuTrigger({
+  onPointerDown,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
+      onPointerDown={(event) => {
+        opening = { x: event.clientX, y: event.clientY }
+        window.addEventListener("pointerdown", forget, { once: true, capture: true })
+        onPointerDown?.(event)
+      }}
       {...props}
     />
   )
@@ -29,6 +45,8 @@ function DropdownMenuContent({
   className,
   align = "start",
   sideOffset = 4,
+  onPointerUpCapture,
+  onClickCapture,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & {
   container?: HTMLElement | null
@@ -42,6 +60,17 @@ function DropdownMenuContent({
         collisionPadding={8}
         sideOffset={sideOffset}
         align={align}
+        onPointerUpCapture={(event) => {
+          if (samePress(event)) event.stopPropagation()
+          onPointerUpCapture?.(event)
+        }}
+        onClickCapture={(event) => {
+          if (samePress(event)) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+          onClickCapture?.(event)
+        }}
         className={cn(
           "cn-dropdown-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--radix-dropdown-menu-content-available-height) w-max origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto data-[state=closed]:overflow-hidden",
           className

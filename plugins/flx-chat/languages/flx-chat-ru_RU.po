@@ -5208,3 +5208,96 @@ msgstr "Жертвователь дал доверенность по пожер
 
 msgid "%1$s recorded the proxy of donation #%2$d."
 msgstr "%1$s записал(а) доверенность по пожертвованию #%2$d."
+
+msgid "Execution date and place"
+msgstr "Дата и место исполнения"
+
+msgid "Seed not found."
+msgstr "Тестовые данные не найдены."
+
+msgid "from a bank statement"
+msgstr "из банковской выписки"
+
+msgid "by hand"
+msgstr "вручную"
+
+msgid "Please select a different chat to merge."
+msgstr "Выберите другой чат для объединения."
+
+msgid "Only chats on the same connection can be merged."
+msgstr "Объединять можно только чаты одного подключения."
+
+msgid "Group or site chats cannot be merged."
+msgstr "Групповые чаты и чаты сайта объединить нельзя."
+
+msgid "Chats with two different phone numbers cannot be merged."
+msgstr "Чаты с двумя разными номерами телефона объединить нельзя."
+
+msgid "%1$s merged hidden-number chat (%2$s) into this chat"
+msgstr "%1$s объединяет чат со скрытым номером (%2$s) с этим чатом"
+
+msgid "Merged duplicate hidden-number chat (%s) into this chat"
+msgstr "Повторный чат со скрытым номером (%s) объединён с этим чатом"
+
+msgid "A phone number cannot be linked to this chat."
+msgstr "К этому чату нельзя привязать номер телефона."
+
+msgid "This chat already has a phone number."
+msgstr "У этого чата уже есть номер телефона."
+
+msgid "%1$s linked phone number %2$s to this chat"
+msgstr "%1$s привязывает номер %2$s к этому чату"
+
+msgid "Close without saving?"
+msgstr "Закрыть без сохранения?"
+
+msgid "E.g. +90 532 123 45 67"
+msgstr "Напр.: +90 532 123 45 67"
+
+msgid "E.g. Ahmet Yılmaz"
+msgstr "Напр.: Ahmet Yılmaz"
+
+msgid "Handoff and instructions"
+msgstr "Передача и инструкции"
+
+msgid "Make a new secret key? The current webhook address stops working; press \"Set up webhook\" afterwards."
+msgstr "Создать новый секретный ключ? Текущий адрес вебхука перестанет работать; затем нажмите «Настройка вебхука»."
+
+msgid "Messages"
+msgstr "Сообщения"
+
+msgid "No WhatsApp line yet"
+msgstr "Линии WhatsApp пока нет"
+
+msgid "No report yet"
+msgstr "Отчётов пока нет"
+
+msgid "People who are writing are answered first; no summary starts while someone is being answered or waiting. Chats quiet for {h} hours are summarized only between {w}. At most {m} jobs run at once, {r} workers are reserved for replies (a benchmark counts as one). Refreshes every 10 s."
+msgstr "Пишущим отвечают первыми; сводка не начинается, пока кому-то отвечают или ждут. Чаты, молчащие в течение {h} часов, суммируются только между {w}. В большинстве случаев {m} задания выполняются одновременно, работники {r} зарезервированы для ответов (тест считается за один). Обновляется каждые 10 с."
+
+msgid "Replace the text you are editing?"
+msgstr "Заменить текст, который вы редактируете?"
+
+msgid "Saving…"
+msgstr "Сохранение…"
+
+msgid "Sending… %1$d / %2$d"
+msgstr "Отправка… %1$d / %2$d"
+
+msgid "Something went wrong."
+msgstr "Что-то пошло не так."
+
+msgid "Undo"
+msgstr "Отменить"
+
+msgid "What do you want to change?"
+msgstr "Что вы хотите изменить?"
+
+msgid "You have unsaved changes"
+msgstr "Есть несохранённые изменения"
+
+msgid "not active"
+msgstr "не активно"
+
+msgid "{n} sec"
+msgstr "{n} с"

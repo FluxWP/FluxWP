@@ -22,7 +22,7 @@
   --color-info: var(--flux-info, #1d5fa8);
   --color-info-foreground: color-mix(in srgb, var(--flux-info, #1d5fa8) 86%, var(--flux-text, #18181b));
   --color-warning: var(--flux-warning, #a04a06);
-  --color-warning-foreground: color-mix(in srgb, var(--flux-warning, #a04a06) 86%, var(--flux-text, #18181b));
+  --color-warning-foreground: color-mix(in srgb, var(--flux-warning, #a04a06) 78%, var(--flux-text, #18181b));
   --color-success: var(--flux-success, #1f7a4d);
   --color-success-foreground: color-mix(in srgb, var(--flux-success, #1f7a4d) 86%, var(--flux-text, #18181b));
   --color-focus: var(--flux-primary, #4338ca);

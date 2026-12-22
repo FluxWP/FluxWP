@@ -461,6 +461,14 @@ function flxc_jobs_for_js( $limit = 50 ) {
 	return $out;
 }
 
+/** "Şimdi tara": beklemeyi kaldırır, süresi dolan sohbetleri sıraya alır ve işi başlatır. */
+function flxc_jobs_scan_now() {
+	delete_transient( 'flxc_jobs_pause' );
+	$n = flxc_jobs_scan( true );
+	flxc_jobs_pump( false );
+	return (int) $n;
+}
+
 function flxc_jobs_overview() {
 	global $wpdb;
 	$c     = flxc_jobs_counts();
@@ -565,10 +573,7 @@ add_action(
 				'methods'             => 'POST',
 				'permission_callback' => $mng,
 				'callback'            => function () {
-					delete_transient( 'flxc_jobs_pause' );
-					$n = flxc_jobs_scan( true );
-					flxc_jobs_pump( false );
-					return array( 'queued' => $n ) + flxc_jobs_overview();
+					return array( 'queued' => flxc_jobs_scan_now() ) + flxc_jobs_overview();
 				},
 			)
 		);

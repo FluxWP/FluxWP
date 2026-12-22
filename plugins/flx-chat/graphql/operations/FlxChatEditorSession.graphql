@@ -1,0 +1,3 @@
+query FlxChatEditorSession($id: Int!) {
+  flxChatEditorSession(id: $id) { ...FlxChatEditorSessionFields }
+}

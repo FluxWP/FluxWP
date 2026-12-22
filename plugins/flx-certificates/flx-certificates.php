@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux PDF & Certificates
  * Description:       Sertifika şablonları, canlı PDF önizlemeli sertifika oluşturma, /sertifika/{kod} doğrulama sayfası, e-posta / SMS (Netgsm) / WhatsApp (Evolution API) gönderimi, asenkron kuyruk, kişi kaydı ve detaylı loglar.
- * Version:           2.6.3
+ * Version:           2.7.0
  * Domain Path:       /languages
  * Requires at least: 6.4
  * Requires PHP:      8.1
@@ -18,7 +18,7 @@ require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 require_once __DIR__ . '/includes/flx-background.php'; // Portable worker support (tools/background).
 
-define( 'FLXS_VERSION', '2.6.3' );
+define( 'FLXS_VERSION', '2.7.0' );
 define( 'FLXS_DB_VERSION', '6' );
 define( 'FLXS_FILE', __FILE__ );
 define( 'FLXS_DIR', plugin_dir_path( __FILE__ ) );
@@ -29,12 +29,24 @@ require_once FLXS_DIR . 'includes/services/class-flxs-records.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-certificate-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-person-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-public-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-shell-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-log-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-system-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-media-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-settings-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-stats-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-queue-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-bulk-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-event-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-template-service.php';
 require_once FLXS_DIR . 'includes/install.php';
 require_once FLXS_DIR . 'includes/log.php';
 require_once FLXS_DIR . 'includes/people.php';
 require_once FLXS_DIR . 'includes/people-shared.php';
 require_once FLXS_DIR . 'includes/events-shared.php';
+require_once FLXS_DIR . 'includes/events-crm.php';
 require_once FLXS_DIR . 'includes/templates.php';
+require_once FLXS_DIR . 'includes/ecards.php';
 require_once FLXS_DIR . 'includes/preset.php';
 require_once FLXS_DIR . 'includes/certificates.php';
 require_once FLXS_DIR . 'includes/providers.php';
@@ -83,7 +95,9 @@ add_action(
 		if ( ! function_exists( 'flx_gql_any_cap' ) ) {
 			return;
 		}
-		require_once FLXS_DIR . 'includes/graphql/schema.php';
+		foreach ( array( 'schema', 'shell', 'logs', 'system', 'settings', 'events', 'stats', 'queue', 'bulk', 'media', 'templates' ) as $flxs_part ) {
+			require_once FLXS_DIR . 'includes/graphql/' . $flxs_part . '.php';
+		}
 	}
 );
 /*
@@ -157,6 +171,35 @@ add_filter(
 				'jpg|jpeg' => 'image/jpeg',
 			),
 			'max_mb' => 15,
+		);
+		$contexts[ FLXS_Settings_Service::FONT_CONTEXT ] = array(
+			'cap'    => static fn(): bool => flxs_can_manage(),
+			'mimes'  => array(
+				'ttf' => 'font/ttf',
+				'otf' => 'font/otf',
+			),
+			'max_mb' => 15,
+		);
+		$contexts[ FLXS_Media_Service::CONTEXT ] = array(
+			'cap'    => static fn(): bool => flxs_can_manage(),
+			'mimes'  => array(
+				'jpg|jpeg' => 'image/jpeg',
+				'png'      => 'image/png',
+				'webp'     => 'image/webp',
+				'gif'      => 'image/gif',
+				'pdf'      => 'application/pdf',
+			),
+			'max_mb' => 15,
+		);
+		$contexts[ FLXS_Template_Service::FILE_CONTEXT ] = array(
+			'cap'    => static fn(): bool => flxs_can_manage(),
+			'mimes'  => FLXS_Template_Service::FILE_MIMES,
+			'max_mb' => 40, // A 15 MB background in base64, and the template.
+		);
+		$contexts[ FLXS_Template_Service::THUMB_CONTEXT ] = array(
+			'cap'    => static fn(): bool => flxs_can_manage(),
+			'mimes'  => array( 'jpg|jpeg' => 'image/jpeg' ),
+			'max_mb' => 5,
 		);
 		return $contexts;
 	}

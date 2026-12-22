@@ -1,6 +1,6 @@
 <?php
 /**
- * Flux Chat GraphQL contract (part 1). Documents are the persisted operations in
+ * Flux Chat GraphQL contract. Part 1: chats; part 2 (admin-test.php): settings, reports, assistant, benchmark. Documents are the persisted operations in
  * plugins/flx-chat/graphql/persisted-queries.json. Visibility, the update cursor and
  * secrets are also queried as raw documents.
  *
@@ -17,7 +17,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXC_DIR . 'graphql/p
 		$GLOBALS['flxc_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 18, count( $GLOBALS['flxc_ops'] ), 'Flux Chat ships 18 persisted operations' );
+flxt_same( 74, count( $GLOBALS['flxc_ops'] ), 'Flux Chat ships 74 persisted operations' );
 
 /**
  * @param array<string,mixed> $vars Variables.
@@ -405,5 +405,7 @@ $hid_after = flxc_get_chat( $hid_id );
 flxt_same( 'HIDDENCHATNAME', is_array( $hid_after ) ? (string) $hid_after['name'] : '', 'create: the hidden chat is not renamed by A' );
 $hid_mark = flxt_gql( 'mutation ($i: FlxChatMarkReadInput!) { flxChatMarkRead(input: $i) { chat { databaseId } } }', array( 'i' => array( 'id' => (string) $hid_id ) ), $a );
 flxt_ok( null === ( $hid_mark['data']['flxChatMarkRead']['chat'] ?? null ), 'mark read: hidden chat is never returned' );
+
+require __DIR__ . '/admin-test.php';
 
 flxt_done();

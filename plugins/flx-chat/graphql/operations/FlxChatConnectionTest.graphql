@@ -1,0 +1,8 @@
+mutation FlxChatConnectionTest($input: FlxChatConnectionTestInput!) {
+  flxChatConnectionTest(input: $input) {
+    result {
+      ok state error stored webhookOk webhookUrl version provider label bridge hookKnown hookAgo hookError hookPending
+    }
+    errors { code message field }
+  }
+}

@@ -1,0 +1,6 @@
+mutation FlxCertificateSettingsSave($input: FlxCertificateSettingsSaveInput!) {
+  flxCertificateSettingsSave(input: $input) {
+    settings { ...FlxCertificateSettingsAll }
+    errors { code field message }
+  }
+}

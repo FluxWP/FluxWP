@@ -70,6 +70,17 @@ function flxc_bot_prompt_add( $text, $note = '', $activate = true ) {
 	return $v;
 }
 
+/** Sürümü yayına alır; '' = yerleşik metin. */
+function flxc_bot_prompt_activate( $id ) {
+	$s = flxc_bot_prompt_store();
+	if ( '' !== $id && ! flxc_bot_prompt_version( $id ) ) {
+		return new WP_Error( 'flxc_prompt', __( 'Version not found.', 'flx-chat' ), array( 'status' => 404 ) );
+	}
+	$s['active'] = $id;
+	update_option( 'flxc_bot_prompt', $s, false );
+	return true;
+}
+
 /** Talimattaki {brand} ve {{belge:kisa-ad}} yer tutucuları doldurulur. */
 function flxc_bot_render_prompt( $template ) {
 	$out = strtr( (string) $template, array( '{brand}' => flxc_brand_name() ) );
@@ -601,7 +612,13 @@ function flxc_bot_editor_turn( array $history, $current, $model = '' ) {
 
 /* ---------- AI sohbetleri listesi ---------- */
 
-function flxc_bot_chats_list( $offset = 0, $limit = 40 ) {
+/**
+ * @param int       $offset Kaçıncı kayıttan.
+ * @param int       $limit  Sayfa.
+ * @param bool|null $more   Devamı var mı (çıktı).
+ * @param-out bool  $more
+ */
+function flxc_bot_chats_list( $offset = 0, $limit = 40, &$more = null ) {
 	$rows = flxc_query_chats(
 		array(
 			'filter' => 'ai',
@@ -609,6 +626,7 @@ function flxc_bot_chats_list( $offset = 0, $limit = 40 ) {
 			'offset' => $offset,
 		)
 	);
+	$more = count( $rows ) >= $limit;
 	// Kapalı sohbetler de listelensin.
 	global $wpdb;
 	if ( count( $rows ) < $limit ) {
@@ -622,10 +640,22 @@ function flxc_bot_chats_list( $offset = 0, $limit = 40 ) {
 	}
 	$out = array();
 	$t   = flxc_table( 'messages' );
+	// 1.93.0: sayım ve son not bütün liste için birer sorguda (önceden sohbet başına ikişer sorgu).
+	$counts = array();
+	$notes  = array();
+	if ( $rows ) {
+		$in = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
+		foreach ( (array) $wpdb->get_results( "SELECT chat_id, COUNT(*) n, MAX(ts) last FROM $t WHERE chat_id IN ($in) AND source = 'bot' GROUP BY chat_id", ARRAY_A ) as $x ) { // phpcs:ignore
+			$counts[ (int) $x['chat_id'] ] = $x;
+		}
+		foreach ( (array) $wpdb->get_results( "SELECT chat_id, body FROM $t WHERE id IN (SELECT MAX(id) FROM $t WHERE chat_id IN ($in) AND direction = 'system' GROUP BY chat_id)", ARRAY_A ) as $x ) { // phpcs:ignore
+			$notes[ (int) $x['chat_id'] ] = $x['body'];
+		}
+	}
 	foreach ( $rows as $c ) {
 		$st    = flxc_bot_state( $c );
-		$stats = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) n, MAX(ts) last FROM $t WHERE chat_id = %d AND source = 'bot'", $c['id'] ), ARRAY_A ); // phpcs:ignore
-		$note  = $wpdb->get_var( $wpdb->prepare( "SELECT body FROM $t WHERE chat_id = %d AND direction = 'system' ORDER BY id DESC LIMIT 1", $c['id'] ) ); // phpcs:ignore
+		$stats = $counts[ (int) $c['id'] ] ?? array( 'n' => 0, 'last' => 0 );
+		$note  = $notes[ (int) $c['id'] ] ?? '';
 		$out[] = array(
 			'id'       => (int) $c['id'],
 			'title'    => flxc_chat_title( $c ),
@@ -750,14 +780,8 @@ function flxc_rest_bot_prompt_save( WP_REST_Request $req ) {
 }
 
 function flxc_rest_bot_prompt_activate( WP_REST_Request $req ) {
-	$id = (string) $req->get_param( 'id' );
-	$s  = flxc_bot_prompt_store();
-	if ( '' !== $id && ! flxc_bot_prompt_version( $id ) ) {
-		return new WP_Error( 'flxc_prompt', __( 'Version not found.', 'flx-chat' ), array( 'status' => 404 ) );
-	}
-	$s['active'] = $id; // '' = yerleşik metin
-	update_option( 'flxc_bot_prompt', $s, false );
-	return array( 'prompt' => flxc_bot_prompt_for_js() );
+	$r = flxc_bot_prompt_activate( (string) $req->get_param( 'id' ) );
+	return is_wp_error( $r ) ? $r : array( 'prompt' => flxc_bot_prompt_for_js() );
 }
 
 function flxc_rest_bot_prompt_preview( WP_REST_Request $req ) {

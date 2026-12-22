@@ -1097,6 +1097,9 @@ flx_gql_query(
 		),
 		'resolve'     => static function ( $root, array $args ): array {
 			unset( $root );
+			flxc_note_sync();
+			// An open panel keeps the background jobs going, like the REST reads do.
+			flxc_jobs_maybe_pump();
 			$since = FLXC_Val::int(preg_replace( '/\D+/', '', FLXC_Val::str($args['since']) ));
 			$after = FLXC_Val::int(( $args['after'] ?? 0 ));
 			$hold  = FLXC_Val::int(( $args['afterChat'] ?? 0 ));
