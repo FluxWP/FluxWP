@@ -1,6 +1,6 @@
 // Flux AI Chatbot › Site chats. Same screen in wp-admin (wp-embed) and the FluxWP app; list, chat, reply,
 // close and delete go through the Flux AI Chatbot GraphQL operations: filters, search, unread and typing marks, details, assistant note, product cards, files.
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink, FileText, Info, MessageCircle, Paperclip, Send, Settings, Trash2, X } from 'lucide-react';
@@ -16,11 +16,26 @@ import {
   FlxChatbotInbox,
 } from '@fluxwp/graphql/operations';
 import type { FlxChatbotConversationFilter, FlxChatbotConversationRowFragment, FlxChatbotMessageFieldsFragment } from '@fluxwp/graphql/types';
-import { Loading, Modal, Screen } from '@fluxwp/ui';
+import { Avatar, Loading, Screen, useOverlay } from '@fluxwp/ui';
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Segmented,
+  Textarea,
+} from '@fluxwp/ui/reui';
 import { feedPoll } from '@fluxwp/runtime/src/feed';
 import { useHost } from '../host';
-import { translator } from './i18n';
-import type { Tr } from './fields';
+import { translator, type Translate } from './i18n';
 import './chatbot.css';
 
 type Row = FlxChatbotConversationRowFragment;
@@ -28,13 +43,6 @@ type Msg = FlxChatbotMessageFieldsFragment;
 type Confirm = { text: string; action: string; danger: boolean; run: () => void };
 
 const FILTERS: FlxChatbotConversationFilter[] = ['OPEN', 'BOT', 'CLOSED', 'ALL'];
-
-const initials = (s: string | null): string => {
-  const p = (s ?? '').trim().split(/\s+/).filter(Boolean);
-  if (!p.length) return '?';
-  return ((p[0]?.[0] ?? '') + (p[1]?.[0] ?? '')).toUpperCase();
-};
-const hue = (id: number): number => (id * 47) % 360;
 
 /** List preview without markup. */
 const plain = (s: string): string => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_~`#]+/g, '').replace(/\s+/g, ' ');
@@ -78,7 +86,7 @@ export function ChatbotInboxScreen() {
   );
 }
 
-function statusLabel(t: Tr, s: Row['status']): string {
+function statusLabel(t: Translate, s: Row['status']): string {
   switch (s) {
     case 'QUEUED':
       return t('Waiting for an agent');
@@ -93,16 +101,61 @@ function statusLabel(t: Tr, s: Row['status']): string {
   }
 }
 
-function Badge({ t, status }: { t: Tr; status: Row['status'] }) {
-  return <span className={'flxcb-ib is-' + status.toLowerCase()}>{statusLabel(t, status)}</span>;
+/** Waiting and answered chats stand out; the rest stays quiet. */
+const STATUS = { QUEUED: 'warning-light', AGENT: 'success-light', OFFLINE: 'info-light', BOT: 'secondary', CLOSED: 'outline' } as const;
+
+function Status({ t, status }: { t: Translate; status: Row['status'] }) {
+  return (
+    <Badge variant={STATUS[status] ?? 'secondary'} size="sm">
+      {statusLabel(t, status)}
+    </Badge>
+  );
 }
 
-function Avatar({ c }: { c: Row }) {
+/** The visitor, with a dot while they are on the page. */
+function Face({ c }: { c: Row }) {
   return (
-    <span className="flxcb-iav" style={{ ['--h' as string]: hue(c.databaseId) }}>
-      {initials(c.name ?? c.email ?? '#')}
+    <span className="flxcb-iav">
+      <Avatar name={c.name ?? c.email ?? '#'} size={38} />
       {c.online && <i />}
     </span>
+  );
+}
+
+function ConfirmDialog({ t, confirm, onClose }: { t: Translate; confirm: Confirm; onClose: () => void }) {
+  // The dialog has no trigger of its own: the focus goes back to the button that asked.
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => useOverlay.getState().pushOverlay(), []);
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        onCloseAutoFocus={(e) => {
+          if (!(opener instanceof HTMLElement) || !opener.isConnected) return;
+          e.preventDefault();
+          opener.focus({ preventScroll: true });
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>{confirm.action}</DialogTitle>
+          <DialogDescription>{confirm.text}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button
+            type="button"
+            variant={confirm.danger ? 'destructive' : 'default'}
+            onClick={() => {
+              confirm.run();
+              onClose();
+            }}
+          >
+            {confirm.action}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -156,13 +209,20 @@ function Inbox() {
   });
 
   if (meta.isLoading) return <Loading />;
-  if (meta.isError || !meta.data) return <div className="flxcb"><div className="flxcb-notice is-bad">{meta.error?.message || t('Something went wrong. Please try again.')}</div></div>;
+  if (meta.isError || !meta.data) 
+    return (
+      <div className="flxcb flx-reui">
+        <Alert variant="destructive">
+          <AlertDescription>{meta.error?.message || t('Something went wrong. Please try again.')}</AlertDescription>
+        </Alert>
+      </div>
+    );
   const m = meta.data.flxChatbotInbox;
   const rows = list.data?.flxChatbotConversations.nodes ?? [];
 
   return (
     <Screen
-      className="flxcb flxcb-inbox-wrap"
+      className="flxcb flx-reui"
       width="full"
       icon={host.appIcon}
       title={t('Site chats')}
@@ -170,49 +230,55 @@ function Inbox() {
       actions={
         <>
           {m.fluxChatUrl && (
-            <a className="button" href={m.fluxChatUrl}>
-              <MessageCircle size={14} />
-              {t('Flux Chat')}
-            </a>
+            <Button asChild variant="outline">
+              <a href={m.fluxChatUrl}>
+                <MessageCircle aria-hidden="true" />
+                {t('Flux Chat')}
+              </a>
+            </Button>
           )}
           {m.settingsUrl && (
-            <a className="button" href={m.settingsUrl}>
-              <Settings size={14} />
-              {t('Settings')}
-            </a>
+            <Button asChild variant="outline">
+              <a href={m.settingsUrl}>
+                <Settings aria-hidden="true" />
+                {t('Settings')}
+              </a>
+            </Button>
           )}
         </>
       }
     >
       {error && (
-        <div className="flxcb-notice is-bad" role="alert">
-          <span>{error}</span>
-          <button type="button" className="button-link" onClick={() => setError('')}>
-            {t('Dismiss')}
-          </button>
-        </div>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+          <AlertAction>
+            <Button type="button" variant="ghost" size="xs" onClick={() => setError('')}>
+              {t('Dismiss')}
+            </Button>
+          </AlertAction>
+        </Alert>
       )}
 
       <div className={'flxcb-inbox' + (cur ? ' has-conv' : '')}>
         <aside className="flxcb-ilist">
           <div className="flxcb-ilist__top">
-            <div className="flxcb-seg" role="tablist">
-              {FILTERS.map((f) => (
-                <button key={f} type="button" className={f === filter ? 'is-on' : ''} onClick={() => setFilter(f)}>
-                  {f === 'OPEN' ? t('Open') : f === 'BOT' ? t('With assistant') : f === 'CLOSED' ? t('Closed') : t('All')}
-                </button>
-              ))}
-            </div>
-            <input type="search" className="flxcb-isearch" value={search} placeholder={t('Search name, email, phone or page')} onChange={(e) => setSearch(e.target.value)} />
+            <Segmented
+              size="sm"
+              aria-label={t('Site chats')}
+              value={filter}
+              onValueChange={setFilter}
+              options={FILTERS.map((f) => ({ value: f, label: f === 'OPEN' ? t('Open') : f === 'BOT' ? t('With assistant') : f === 'CLOSED' ? t('Closed') : t('All') }))}
+            />
+            <Input type="search" value={search} aria-label={t('Search name, email, phone or page')} placeholder={t('Search name, email, phone or page')} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <ul className="flxcb-iitems">
-            {!rows.length && <li className="flxcb-iitems__empty">{list.isLoading ? t('Loading…') : t('No chats in this view.')}</li>}
+            {!rows.length && <li className="flxcb-iitems__empty">{list.isLoading ? t('Loading…') : list.isError ? list.error.message : t('No chats in this view.')}</li>}
             {rows.map((c) => {
               const last = c.lastMessage ? (c.lastMessage.role === 'AGENT' ? t('You') + ': ' : c.lastMessage.role === 'BOT' ? '✦ ' : '') + plain(c.lastMessage.body) : '';
               return (
                 <li key={c.id}>
-                  <button type="button" className={'flxcb-iitem' + (c.databaseId === cur ? ' is-on' : '') + (c.unread ? ' is-unread' : '')} onClick={() => choose(c.databaseId)}>
-                    <Avatar c={c} />
+                  <Button type="button" variant={c.databaseId === cur ? 'secondary' : 'ghost'} size={null} className={'flxcb-iitem' + (c.unread ? ' is-unread' : '')} aria-current={c.databaseId === cur || undefined} onClick={() => choose(c.databaseId)}>
+                    <Face c={c} />
                     <span className="flxcb-iitem__b">
                       <span className="flxcb-iitem__r">
                         <strong>{c.title}</strong>
@@ -220,14 +286,14 @@ function Inbox() {
                       </span>
                       <span className="flxcb-iitem__r">
                         <span className="flxcb-iitem__last">{c.typing ? <em>{t('typing…')}</em> : last}</span>
-                        {c.unread > 0 && <b>{c.unread}</b>}
+                        {c.unread > 0 && <Badge size="xs">{c.unread}</Badge>}
                       </span>
                       <span className="flxcb-iitem__r">
-                        <Badge t={t} status={c.status} />
+                        <Status t={t} status={c.status} />
                         {c.pageTitle && <small className="flxcb-iitem__pg">{c.pageTitle}</small>}
                       </span>
                     </span>
-                  </button>
+                  </Button>
                 </li>
               );
             })}
@@ -258,33 +324,14 @@ function Inbox() {
             />
           ) : (
             <div className="flxcb-iempty">
-              <MessageCircle size={28} />
+              <MessageCircle size={28} aria-hidden="true" />
               <p>{t('Pick a chat on the left.')}</p>
             </div>
           )}
         </section>
       </div>
 
-      {confirm && (
-        <Modal title={confirm.action} onClose={() => setConfirm(null)}>
-          <p className="flxcb-confirm">{confirm.text}</p>
-          <div className="flxcb-modal-actions">
-            <button type="button" className="button" onClick={() => setConfirm(null)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className={'button ' + (confirm.danger ? 'is-danger' : 'button-primary')}
-              onClick={() => {
-                confirm.run();
-                setConfirm(null);
-              }}
-            >
-              {confirm.action}
-            </button>
-          </div>
-        </Modal>
-      )}
+      {confirm && <ConfirmDialog t={t} confirm={confirm} onClose={() => setConfirm(null)} />}
     </Screen>
   );
 }
@@ -380,7 +427,7 @@ function Conversation({
   fail,
 }: {
   id: number;
-  t: Tr;
+  t: Translate;
   canDelete: boolean;
   maxMb: number;
   agentName: string;
@@ -396,6 +443,8 @@ function Conversation({
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement | null>(null);
+  const pick = useRef<HTMLInputElement | null>(null);
+  const ta = useRef<HTMLTextAreaElement | null>(null);
   const typed = useRef(0);
   const near = useRef(true);
 
@@ -408,6 +457,14 @@ function Conversation({
     const el = box.current;
     if (el && near.current) el.scrollTop = el.scrollHeight;
   }, [s.msgs.length, c?.status]);
+
+  // The field is as tall as its text, and small again once that is sent.
+  useLayoutEffect(() => {
+    const el = ta.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.min(160, el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px';
+  }, [text]);
 
   if (s.loading) return <div className="flxcb-iempty"><p>{t('Loading…')}</p></div>;
   if (!c) return <div className="flxcb-iempty"><p>{s.error || t('Something went wrong. Please try again.')}</p></div>;
@@ -473,27 +530,29 @@ function Conversation({
   return (
     <>
       <header className="flxcb-ihead">
-        <button type="button" className="flxcb-ibtn flxcb-ihead__back" onClick={onBack} title={t('Back to list')}>
-          <ArrowLeft size={18} />
-        </button>
-        <Avatar c={c} />
+        <Button type="button" variant="ghost" size="icon" className="flxcb-ihead__back" onClick={onBack} title={t('Back to list')} aria-label={t('Back to list')}>
+          <ArrowLeft aria-hidden="true" />
+        </Button>
+        <Face c={c} />
         <span className="flxcb-ihead__t">
           <strong>{c.title}</strong>
           <small>
-            <Badge t={t} status={c.status} /> <span className={c.typing ? 'is-typing' : ''}>{c.typing ? t('typing…') : c.online ? t('On the page') : t('Left')}</span>
+            <Status t={t} status={c.status} /> <span className={c.typing ? 'is-typing' : ''}>{c.typing ? t('typing…') : c.online ? t('On the page') : t('Left')}</span>
           </small>
         </span>
         <span className="flxcb-ihead__a">
           {c.fluxChatUrl && (
-            <a className="button" href={c.fluxChatUrl}>
-              <ExternalLink size={14} />
-              {t('Open in Flux Chat')}
-            </a>
+            <Button asChild variant="outline">
+              <a href={c.fluxChatUrl}>
+                <ExternalLink aria-hidden="true" />
+                {t('Open in Flux Chat')}
+              </a>
+            </Button>
           )}
           {c.status !== 'CLOSED' && (
-            <button
+            <Button
               type="button"
-              className="button"
+              variant="outline"
               onClick={() =>
                 ask({
                   text: t('Close the chat? It reopens if the visitor writes again.'),
@@ -516,14 +575,14 @@ function Conversation({
                 })
               }
             >
-              <X size={14} />
+              <X aria-hidden="true" />
               {t('Close chat')}
-            </button>
+            </Button>
           )}
           {canDelete && (
-            <button type="button" className="flxcb-ibtn is-bad" title={t('Delete')} onClick={() => onDelete(id)}>
-              <Trash2 size={16} />
-            </button>
+            <Button type="button" variant="ghost" size="icon" title={t('Delete')} aria-label={t('Delete')} onClick={() => onDelete(id)}>
+              <Trash2 aria-hidden="true" />
+            </Button>
           )}
         </span>
       </header>
@@ -560,41 +619,41 @@ function Conversation({
               <p>{renderText(c.summary)}</p>
             </div>
           )}
-          {c.fluxChatUrl && <p className="flxcb-muted">{t('This chat is also in the Flux Chat inbox; replies from either place reach the visitor.')}</p>}
+          {c.fluxChatUrl && <p className="flxcb-note">{t('This chat is also in the Flux Chat inbox; replies from either place reach the visitor.')}</p>}
         </aside>
       </div>
 
-      <form className={'flxcb-icomp' + (busy ? ' is-busy' : '')} onSubmit={(e) => void send(e)}>
+      <form className="flxcb-icomp" aria-busy={busy} onSubmit={(e) => void send(e)}>
         {file && (
           <div className="flxcb-icomp__file">
             <FileText size={14} />
             <span>{file.name}</span>
-            <button type="button" className="flxcb-ibtn" onClick={() => setFile(null)} aria-label={t('Remove')}>
-              <X size={14} />
-            </button>
+            <Button type="button" variant="ghost" size="icon-xs" onClick={() => setFile(null)} aria-label={t('Remove')}>
+              <X aria-hidden="true" />
+            </Button>
           </div>
         )}
         <div className="flxcb-icomp__row">
-          <label className="flxcb-ibtn" title={t('Attach file')}>
-            <Paperclip size={18} />
-            <input
-              type="file"
-              hidden
-              onChange={(e) => {
-                setFile(e.target.files?.[0] ?? null);
-                e.target.value = '';
-              }}
-            />
-          </label>
-          <textarea
+          <Button type="button" variant="ghost" size="icon" title={t('Attach file')} aria-label={t('Attach file')} onClick={() => pick.current?.click()}>
+            <Paperclip aria-hidden="true" />
+          </Button>
+          <input
+            ref={pick}
+            type="file"
+            hidden
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              e.target.value = '';
+            }}
+          />
+          <Textarea
+            ref={ta}
             rows={1}
             value={text}
             aria-label={agentName}
             placeholder={t('Type your reply… (Enter sends, Shift+Enter for a new line)')}
             onChange={(e) => {
               setText(e.target.value);
-              e.target.style.height = 'auto';
-              e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px';
               typedNow();
             }}
             onKeyDown={(e) => {
@@ -604,17 +663,17 @@ function Conversation({
               }
             }}
           />
-          <button type="submit" className="button button-primary" disabled={busy}>
-            <Send size={16} />
+          <Button type="submit" disabled={busy} aria-label={t('Send')}>
+            <Send aria-hidden="true" />
             <span>{t('Send')}</span>
-          </button>
+          </Button>
         </div>
       </form>
     </>
   );
 }
 
-function Message({ t, m, visitor }: { t: Tr; m: Msg; visitor: string | null }) {
+function Message({ t, m, visitor }: { t: Translate; m: Msg; visitor: string | null }) {
   if (m.role === 'SYSTEM')
     return (
       <div className="flxcb-isys">

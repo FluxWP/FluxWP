@@ -13,10 +13,11 @@ import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxChatbotSettingsSave, FlxChatbotSettingsScreen } from '@fluxwp/graphql/operations';
 import type { FlxChatbotSettingsFieldsFragment, FlxChatbotSettingsScreenQuery, FlxSettingsChatbotInput } from '@fluxwp/graphql/types';
-import { Loading, Screen, Tabs, useWpGlobal } from '@fluxwp/ui';
+import { Check, Loading, Screen, Tabs, useWpGlobal } from '@fluxwp/ui';
+import { Alert, AlertDescription, AlertTitle, Button, ColorField, Field, Input, SaveBar, Segmented, Stat, StatGroup } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { translator } from './i18n';
-import { Area, Card, Check, Choices, IconPick, Kpi, Range, Select, Switch, Text, type Tr } from './fields';
+import { translator, type Translate } from './i18n';
+import { AreaField, Block, Choices, PickField, RangeField, TextField, Toggle } from './fields';
 import './chatbot.css';
 
 type S = FlxChatbotSettingsFieldsFragment;
@@ -62,7 +63,6 @@ function contrast(c: string): string {
   return l > 0.45 ? '#111827' : '#ffffff';
 }
 const hex = (c: string | null): string => (c && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? c : '');
-const full = (c: string): string => (c.length === 4 ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : c);
 
 function lines(v: string | null): string[] {
   return (v ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
@@ -153,7 +153,14 @@ function ChatbotSettings() {
   });
 
   if (q.isLoading || (!draft && !q.isError)) return <Loading />;
-  if (q.isError || !q.data || !draft) return <div className="flxcb"><div className="flxcb-notice is-bad">{q.error?.message || t('Something went wrong. Please try again.')}</div></div>;
+  if (q.isError || !q.data || !draft) 
+    return (
+      <div className="flxcb flx-reui">
+        <Alert variant="destructive">
+          <AlertDescription>{q.error?.message || t('Something went wrong. Please try again.')}</AlertDescription>
+        </Alert>
+      </div>
+    );
 
   const a = q.data.flxChatbotAdmin;
   const set = <K extends keyof S>(k: K, v: S[K]) => {
@@ -197,43 +204,46 @@ function ChatbotSettings() {
 
   return (
     <Screen
-      className="flxcb"
+      className="flxcb flx-reui"
       width="wide"
       icon={host.appIcon}
       title={t('Flux AI Chatbot')}
       subtitle={t('An AI chat window for your site: it answers from your content and products and hands the chat to a live agent when needed. Changes show up in the preview on the right right away.')}
       actions={
         <>
-          <a className="button" href={a.inboxUrl}>
-            <Inbox size={14} />
-            {t('Chats')}
-          </a>
-          <a className="button" href={tryUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink size={14} />
-            {t('Try on site')}
-          </a>
+          <Button asChild variant="outline">
+            <a href={a.inboxUrl}>
+              <Inbox aria-hidden="true" />
+              {t('Chats')}
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a href={tryUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink aria-hidden="true" />
+              {t('Try on site')}
+            </a>
+          </Button>
         </>
       }
     >
-
       {notice && (
-        <div className={'flxcb-notice ' + (notice.kind === 'ok' ? 'is-ok' : 'is-bad')} role="status">
-          <span>{notice.text}</span>
-        </div>
+        <Alert variant={notice.kind === 'ok' ? 'success' : 'destructive'} role={notice.kind === 'ok' ? 'status' : 'alert'}>
+          <AlertDescription>{notice.text}</AlertDescription>
+        </Alert>
       )}
 
-      <div className="flxcb-kpis">
-        <Kpi icon={<MessageCircle size={18} />} label={t('Chats')} value={String(st.total)} hint={t('last 30 days')} />
-        <Kpi icon={<Sparkles size={18} />} label={t('Solved by the assistant')} value={st.total ? '%' + st.resolved : '–'} hint={t('without an agent')} ok />
-        <Kpi icon={<Users size={18} />} label={t('Lead')} value={String(st.leads)} hint={t('left contact details')} />
-        {a.shopActive && <Kpi icon={<ShoppingCart size={18} />} label={t('Orders after chat')} value={String(st.orders)} hint={t('within 7 days')} />}
-        <Kpi
-          icon={<Star size={18} />}
+      <StatGroup>
+        <Stat icon={<MessageCircle aria-hidden="true" />} label={t('Chats')} value={String(st.total)} note={t('last 30 days')} />
+        <Stat icon={<Sparkles aria-hidden="true" />} label={t('Solved by the assistant')} value={st.total ? '%' + st.resolved : '–'} note={t('without an agent')} tone="success" />
+        <Stat icon={<Users aria-hidden="true" />} label={t('Lead')} value={String(st.leads)} note={t('left contact details')} />
+        {a.shopActive && <Stat icon={<ShoppingCart aria-hidden="true" />} label={t('Orders after chat')} value={String(st.orders)} note={t('within 7 days')} />}
+        <Stat
+          icon={<Star aria-hidden="true" />}
           label={t('Satisfaction')}
           value={st.rated && st.rating !== null ? st.rating.toFixed(1) + ' / 5' : '–'}
-          hint={st.rated ? t('%s ratings', st.rated) : t('no ratings yet')}
+          note={st.rated ? t('%s ratings', st.rated) : t('no ratings yet')}
         />
-      </div>
+      </StatGroup>
 
       <Tabs
         items={tabs.map(([id, label, icon]) => ({ id, label: (<>{icon}<span>{label}</span></>) }))}
@@ -257,12 +267,7 @@ function ChatbotSettings() {
             {tab === 'ai' && <Ai t={t} a={a} d={draft} set={set} />}
             {tab === 'live' && <Live t={t} a={a} d={draft} set={set} />}
             {tab === 'visibility' && <Visibility t={t} a={a} d={draft} set={set} />}
-            <div className="flxcb-savebar">
-              {dirty && <span className="flxcb-dirty">{t('You have unsaved changes')}</span>}
-              <button type="submit" className="button button-primary button-large" disabled={save.isPending}>
-                {t('Save')}
-              </button>
-            </div>
+            <SaveBar label={t('Save')} busy={save.isPending} dirty={dirty} dirtyLabel={t('You have unsaved changes')} />
           </form>
         </div>
 
@@ -276,7 +281,7 @@ function ChatbotSettings() {
 
 type Set = <K extends keyof S>(k: K, v: S[K]) => void;
 interface PaneProps {
-  t: Tr;
+  t: Translate;
   d: S;
   set: Set;
 }
@@ -287,41 +292,43 @@ interface AdminPaneProps extends PaneProps {
 /* ---------------- General ---------------- */
 function General({ t, a, d, set }: AdminPaneProps) {
   return (
-    <div className="flxcb-pane">
-      <Card id="flxcb-on" icon={<MessageCircle size={16} />} title={t('Chat window')}>
-        <Switch label={t('Show on site')} help={t("While off, visitors don't see the window; admins can preview it with \"Try on site\".")} on={Boolean(d.enabled)} onChange={(v) => set('enabled', v)} />
-        <h3 className="flxcb-sub">{t('Mode')}</h3>
-        <Choices
-          value={d.mode}
-          onChange={(v) => set('mode', v)}
-          options={[
-            { value: 'HYBRID', title: t('AI + live chat'), text: t('The assistant answers and hands over to an agent when needed. Recommended.'), icon: <Sparkles size={18} /> },
-            { value: 'AI', title: t('AI only'), text: t('No handoff; the assistant shares your contact details.'), icon: <Bot size={18} /> },
-            { value: 'LIVE', title: t('Live chat only'), text: t('No assistant; messages go straight to agents.'), icon: <Headphones size={18} /> },
-          ]}
-        />
-      </Card>
+    <div className="flxcb-stack">
+      <Block id="flxcb-on" icon={<MessageCircle aria-hidden="true" />} title={t('Chat window')}>
+        <Toggle label={t('Show on site')} help={t("While off, visitors don't see the window; admins can preview it with \"Try on site\".")} on={Boolean(d.enabled)} onChange={(v) => set('enabled', v)} />
+        <Field label={t('Mode')} group>
+          <Choices
+            label={t('Mode')}
+            value={d.mode}
+            onChange={(v) => set('mode', v)}
+            options={[
+              { value: 'HYBRID', title: t('AI + live chat'), text: t('The assistant answers and hands over to an agent when needed. Recommended.'), icon: <Sparkles aria-hidden="true" /> },
+              { value: 'AI', title: t('AI only'), text: t('No handoff; the assistant shares your contact details.'), icon: <Bot aria-hidden="true" /> },
+              { value: 'LIVE', title: t('Live chat only'), text: t('No assistant; messages go straight to agents.'), icon: <Headphones aria-hidden="true" /> },
+            ]}
+          />
+        </Field>
+      </Block>
 
-      <Card id="flxcb-health" icon={<Shield size={16} />} title={t('Connections')}>
+      <Block id="flxcb-health" icon={<Shield aria-hidden="true" />} title={t('Connections')}>
         <ul className="flxcb-statuses">
           {a.status.map((r) => (
-            <li key={r.key} className={'flxcb-status ' + (r.state === 'OK' ? 'is-ok' : r.state === 'INFO' ? 'is-info' : 'is-warn')}>
-              <span className="flxcb-status__i">{r.state === 'OK' ? <CheckIcon size={14} /> : r.state === 'INFO' ? <Info size={14} /> : <AlertTriangle size={14} />}</span>
-              <span>
+            <li key={r.key} className={'flxcb-status is-' + (r.state === 'OK' ? 'ok' : r.state === 'INFO' ? 'info' : 'warn')}>
+              {r.state === 'OK' ? <CheckIcon size={16} aria-hidden="true" /> : r.state === 'INFO' ? <Info size={16} aria-hidden="true" /> : <AlertTriangle size={16} aria-hidden="true" />}
+              <span className="flxcb-status__t">
                 <strong>{r.title}</strong>
                 <small>{r.text}</small>
               </span>
               {r.url && (
-                <a className="button" href={r.url}>
-                  {r.urlLabel}
-                </a>
+                <Button asChild variant="outline" size="sm">
+                  <a href={r.url}>{r.urlLabel}</a>
+                </Button>
               )}
             </li>
           ))}
         </ul>
-      </Card>
+      </Block>
 
-      <Card id="flxcb-embed" icon={<ExternalLink size={16} />} title={t('Open from a page')} desc={t('Any button or link can open the window.')}>
+      <Block id="flxcb-embed" icon={<ExternalLink aria-hidden="true" />} title={t('Open from a page')} desc={t('Any button or link can open the window.')}>
         <ul className="flxcb-code">
           <li>
             <code>{'[flx_chatbot label="' + t('Message us') + '"]'}</code>
@@ -340,29 +347,12 @@ function General({ t, a, d, set }: AdminPaneProps) {
             <small>{t('Open with JavaScript.')}</small>
           </li>
         </ul>
-      </Card>
+      </Block>
     </div>
   );
 }
 
 /* ---------------- Appearance ---------------- */
-function ColorField({ label, help, value, fallback, clearLabel, placeholder, onChange }: { label: string; help: string; value: string | null; fallback: string; clearLabel: string; placeholder: string; onChange: (v: string) => void }) {
-  const v = value ?? '';
-  return (
-    <div className="flxcb-field">
-      <span>{label}</span>
-      <div className="flxcb-color">
-        <input type="color" value={hex(v) ? full(v) : fallback} aria-label={label} onChange={(e) => onChange(e.target.value)} />
-        <input type="text" className="code" maxLength={7} value={v} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-        <button type="button" className="button-link" onClick={() => onChange('')}>
-          {clearLabel}
-        </button>
-      </div>
-      <small>{help}</small>
-    </div>
-  );
-}
-
 function Look({ t, d, set, avatarUrl, setAvatarUrl, mode }: PaneProps & { avatarUrl: string | null; setAvatarUrl: (u: string | null) => void; mode: 'app' | 'wp' }) {
   const frame = useRef<MediaFrame | null>(null);
   const media = useWpGlobal<(o: Record<string, unknown>) => MediaFrame>('wp.media');
@@ -383,100 +373,104 @@ function Look({ t, d, set, avatarUrl, setAvatarUrl, mode }: PaneProps & { avatar
   };
   const hasAvatar = Boolean(d.avatarId);
   return (
-    <div className="flxcb-pane">
-      <Card id="flxcb-brand" icon={<Palette size={16} />} title={t('Color and theme')}>
+    <div className="flxcb-stack">
+      <Block id="flxcb-brand" icon={<Palette aria-hidden="true" />} title={t('Color and theme')}>
         <div className="flxcb-grid2">
-          <ColorField label={t('Main color')} help={t("When empty, the site's theme color is used.")} value={d.color} fallback="#1f2937" clearLabel={t('Follow theme')} placeholder={t('Theme color')} onChange={(v) => set('color', v)} />
-          <ColorField label={t('Text color (header and buttons)')} help={t('When empty, a readable color is picked from the main color.')} value={d.colorText} fallback="#ffffff" clearLabel={t('Automatic')} placeholder={t('Automatic')} onChange={(v) => set('colorText', v)} />
+          <Field label={t('Main color')} help={t("When empty, the site's theme color is used.")}>
+            <ColorField value={d.color ?? ''} fallback="#1f2937" resetLabel={t('Follow theme')} onValueChange={(v) => set('color', v)} />
+          </Field>
+          <Field label={t('Text color (header and buttons)')} help={t('When empty, a readable color is picked from the main color.')}>
+            <ColorField value={d.colorText ?? ''} fallback="#ffffff" resetLabel={t('Automatic')} onValueChange={(v) => set('colorText', v)} />
+          </Field>
         </div>
         <div className="flxcb-swatches">
           {SWATCHES.map((c) => (
-            <button key={c} type="button" style={{ ['--sw' as string]: c }} aria-label={c} onClick={() => set('color', c)} />
+            <Button key={c} type="button" variant="ghost" size={null} className="flxcb-swatch" style={{ ['--sw' as string]: c }} title={c} aria-label={t('Main color') + ' ' + c} onClick={() => set('color', c)} />
           ))}
         </div>
         <div className="flxcb-grid3">
-          <Select label={t('Light / dark')} value={d.theme} onChange={(v) => set('theme', v)} options={[['AUTO', t('Automatic (follows device and site)')], ['LIGHT', t('Always light')], ['DARK', t('Always dark')]]} />
-          <Select label={t('Header')} value={d.headerStyle} onChange={(v) => set('headerStyle', v)} options={[['GRADIENT', t('Gradient')], ['SOLID', t('Solid color')]]} />
-          <Select label={t('Font')} value={d.font} onChange={(v) => set('font', v)} options={[['INHERIT', t('Same as site')], ['SYSTEM', t('System font')]]} />
+          <PickField label={t('Light / dark')} value={d.theme} onChange={(v) => set('theme', v)} options={[['AUTO', t('Automatic (follows device and site)')], ['LIGHT', t('Always light')], ['DARK', t('Always dark')]]} />
+          <PickField label={t('Header')} value={d.headerStyle} onChange={(v) => set('headerStyle', v)} options={[['GRADIENT', t('Gradient')], ['SOLID', t('Solid color')]]} />
+          <PickField label={t('Font')} value={d.font} onChange={(v) => set('font', v)} options={[['INHERIT', t('Same as site')], ['SYSTEM', t('System font')]]} />
         </div>
-      </Card>
+      </Block>
 
-      <Card id="flxcb-avatar" icon={<Bot size={16} />} title={t('Assistant')}>
+      <Block id="flxcb-avatar" icon={<Bot aria-hidden="true" />} title={t('Assistant')}>
         <div className="flxcb-grid2">
-          <Text label={t('Assistant name')} help={t('Shown in the chat header.')} value={d.botName} onChange={(v) => set('botName', v)} />
-          <div className="flxcb-field">
-            <span>{t('Avatar image')}</span>
+          <TextField label={t('Assistant name')} help={t('Shown in the chat header.')} value={d.botName} onChange={(v) => set('botName', v)} />
+          <Field label={t('Avatar image')} group help={mode === 'wp' || media.can ? t('A square image works best. Without one, the icon below is used.') : t('Pick the avatar image in the WordPress admin; here you can only remove it.')}>
             <div className="flxcb-media">
-              <span className="flxcb-media__img">{avatarUrl && hasAvatar ? <img src={avatarUrl} alt="" /> : <ImageIcon size={18} />}</span>
+              <span className="flxcb-media__img">{avatarUrl && hasAvatar ? <img src={avatarUrl} alt="" /> : <ImageIcon size={18} aria-hidden="true" />}</span>
               {media.can && (
-                <button type="button" className="button" onClick={() => void pick()}>
+                <Button type="button" variant="outline" onClick={() => void pick()}>
                   {t('Choose')}
-                </button>
+                </Button>
               )}
               {hasAvatar && (
-                <button
+                <Button
                   type="button"
-                  className="button-link"
+                  variant="ghost"
                   onClick={() => {
                     set('avatarId', 0);
                     setAvatarUrl(null);
                   }}
                 >
                   {t('Remove')}
-                </button>
+                </Button>
               )}
             </div>
-            <small>{mode === 'wp' || media.can ? t('A square image works best. Without one, the icon below is used.') : t('Pick the avatar image in the WordPress admin; here you can only remove it.')}</small>
-          </div>
+          </Field>
         </div>
-        <div className="flxcb-field">
-          <span>{t('Avatar icon')}</span>
-          <IconPick
+        <Field label={t('Avatar icon')} group>
+          <Choices
+            compact
+            label={t('Avatar icon')}
             value={d.avatarIcon}
             onChange={(v) => set('avatarIcon', v)}
             options={[
-              { value: 'BOT', title: t('Robot'), icon: <Bot size={20} /> },
-              { value: 'SPARKLES', title: t('Sparkles'), icon: <Sparkles size={20} /> },
-              { value: 'HEADSET', title: t('Headset'), icon: <Headphones size={20} /> },
-              { value: 'SMILE', title: t('Smiley'), icon: <Smile size={20} /> },
-              { value: 'LOGO', title: t('Site icon'), icon: <Home size={20} /> },
+              { value: 'BOT', title: t('Robot'), icon: <Bot aria-hidden="true" /> },
+              { value: 'SPARKLES', title: t('Sparkles'), icon: <Sparkles aria-hidden="true" /> },
+              { value: 'HEADSET', title: t('Headset'), icon: <Headphones aria-hidden="true" /> },
+              { value: 'SMILE', title: t('Smiley'), icon: <Smile aria-hidden="true" /> },
+              { value: 'LOGO', title: t('Site icon'), icon: <Home aria-hidden="true" /> },
             ]}
           />
-        </div>
-      </Card>
+        </Field>
+      </Block>
 
-      <Card id="flxcb-launch" icon={<MessageCircle size={16} />} title={t('Launcher button and position')}>
-        <div className="flxcb-field">
-          <span>{t('Button icon')}</span>
-          <IconPick
+      <Block id="flxcb-launch" icon={<MessageCircle aria-hidden="true" />} title={t('Launcher button and position')}>
+        <Field label={t('Button icon')} group>
+          <Choices
+            compact
+            label={t('Button icon')}
             value={d.launcherIcon}
             onChange={(v) => set('launcherIcon', v)}
             options={[
-              { value: 'CHAT', title: t('Bubble'), icon: <MessageCircle size={20} /> },
-              { value: 'SPARKLES', title: t('Sparkles'), icon: <Sparkles size={20} /> },
-              { value: 'HEADSET', title: t('Headset'), icon: <Headphones size={20} /> },
-              { value: 'HELP', title: t('Question'), icon: <HelpCircle size={20} /> },
-              { value: 'AVATAR', title: t('Avatar'), icon: <ImageIcon size={20} /> },
+              { value: 'CHAT', title: t('Bubble'), icon: <MessageCircle aria-hidden="true" /> },
+              { value: 'SPARKLES', title: t('Sparkles'), icon: <Sparkles aria-hidden="true" /> },
+              { value: 'HEADSET', title: t('Headset'), icon: <Headphones aria-hidden="true" /> },
+              { value: 'HELP', title: t('Question'), icon: <HelpCircle aria-hidden="true" /> },
+              { value: 'AVATAR', title: t('Avatar'), icon: <ImageIcon aria-hidden="true" /> },
             ]}
           />
-        </div>
+        </Field>
         <div className="flxcb-grid2">
-          <Text label={t('Label next to the button')} help={t('When empty only the button shows. Example: Need help?')} value={d.launcherLabel} placeholder={t('None')} onChange={(v) => set('launcherLabel', v)} />
-          <Select label={t('Position')} value={d.position} onChange={(v) => set('position', v)} options={[['RIGHT', t('Bottom right')], ['LEFT', t('Bottom left')]]} />
+          <TextField label={t('Label next to the button')} help={t('When empty only the button shows. Example: Need help?')} value={d.launcherLabel} placeholder={t('None')} onChange={(v) => set('launcherLabel', v)} />
+          <PickField label={t('Position')} value={d.position} onChange={(v) => set('position', v)} options={[['RIGHT', t('Bottom right')], ['LEFT', t('Bottom left')]]} />
         </div>
         <div className="flxcb-grid3">
-          <Range label={t('Button size')} value={d.launcherSize} min={44} max={80} onChange={(v) => set('launcherSize', v)} />
-          <Range label={t('Side spacing')} value={d.offsetX} min={0} max={120} onChange={(v) => set('offsetX', v)} />
-          <Range label={t('Bottom spacing')} value={d.offsetY} min={0} max={200} onChange={(v) => set('offsetY', v)} />
-          <Range label={t('Window width')} value={d.width} min={320} max={480} onChange={(v) => set('width', v)} />
-          <Range label={t('Corner radius')} value={d.radius} min={0} max={28} onChange={(v) => set('radius', v)} />
+          <RangeField label={t('Button size')} value={d.launcherSize} min={44} max={80} onChange={(v) => set('launcherSize', v)} />
+          <RangeField label={t('Side spacing')} value={d.offsetX} min={0} max={120} onChange={(v) => set('offsetX', v)} />
+          <RangeField label={t('Bottom spacing')} value={d.offsetY} min={0} max={200} onChange={(v) => set('offsetY', v)} />
+          <RangeField label={t('Window width')} value={d.width} min={320} max={480} onChange={(v) => set('width', v)} />
+          <RangeField label={t('Corner radius')} value={d.radius} min={0} max={28} onChange={(v) => set('radius', v)} />
         </div>
         <div className="flxcb-toggles">
-          <Switch label={t('Full screen on mobile')} help={t('On small screens the window covers the whole screen.')} on={Boolean(d.mobileFull)} onChange={(v) => set('mobileFull', v)} />
-          <Switch label={t('Notification sound')} help={t('A short sound for a new reply while the window is closed.')} on={Boolean(d.sound)} onChange={(v) => set('sound', v)} />
-          <Switch label={t('"Powered by FluxWP" note')} help={t('A small signature at the bottom of the window.')} on={Boolean(d.showBranding)} onChange={(v) => set('showBranding', v)} />
+          <Toggle label={t('Full screen on mobile')} help={t('On small screens the window covers the whole screen.')} on={Boolean(d.mobileFull)} onChange={(v) => set('mobileFull', v)} />
+          <Toggle label={t('Notification sound')} help={t('A short sound for a new reply while the window is closed.')} on={Boolean(d.sound)} onChange={(v) => set('sound', v)} />
+          <Toggle label={t('"Powered by FluxWP" note')} help={t('A small signature at the bottom of the window.')} on={Boolean(d.showBranding)} onChange={(v) => set('showBranding', v)} />
         </div>
-      </Card>
+      </Block>
     </div>
   );
 }
@@ -485,37 +479,37 @@ function Look({ t, d, set, avatarUrl, setAvatarUrl, mode }: PaneProps & { avatar
 function Texts({ t, a, d, set }: AdminPaneProps) {
   const def = (k: string) => a.textDefaults.find((x) => x.key === k)?.text ?? '';
   return (
-    <div className="flxcb-pane">
-      <Card id="flxcb-home" icon={<Home size={16} />} title={t('Home screen')} desc={t("The welcome screen shown when the window opens. Empty texts use the default for the visitor's language (TR/EN).")}>
-        <Switch label={t('Show home screen')} help={t('When off, the window opens straight into the chat.')} on={Boolean(d.homeEnabled)} onChange={(v) => set('homeEnabled', v)} />
+    <div className="flxcb-stack">
+      <Block id="flxcb-home" icon={<Home aria-hidden="true" />} title={t('Home screen')} desc={t("The welcome screen shown when the window opens. Empty texts use the default for the visitor's language (TR/EN).")}>
+        <Toggle label={t('Show home screen')} help={t('When off, the window opens straight into the chat.')} on={Boolean(d.homeEnabled)} onChange={(v) => set('homeEnabled', v)} />
         <div className="flxcb-grid2">
-          <Text label={t('Header')} value={d.homeTitle} placeholder={def('home_title')} onChange={(v) => set('homeTitle', v)} />
-          <Text label={t('Message field')} value={d.placeholder} placeholder={def('placeholder')} onChange={(v) => set('placeholder', v)} />
+          <TextField label={t('Header')} value={d.homeTitle} placeholder={def('home_title')} onChange={(v) => set('homeTitle', v)} />
+          <TextField label={t('Message field')} value={d.placeholder} placeholder={def('placeholder')} onChange={(v) => set('placeholder', v)} />
         </div>
-        <Area label={t('Subtitle')} rows={2} value={d.homeText} placeholder={def('home_text')} onChange={(v) => set('homeText', v)} />
-        <Switch label={t('Team avatars')} help={t('Photos of agents who replied recently show in the header.')} on={Boolean(d.showTeam)} onChange={(v) => set('showTeam', v)} />
+        <AreaField label={t('Subtitle')} rows={2} value={d.homeText} placeholder={def('home_text')} onChange={(v) => set('homeText', v)} />
+        <Toggle label={t('Team avatars')} help={t('Photos of agents who replied recently show in the header.')} on={Boolean(d.showTeam)} onChange={(v) => set('showTeam', v)} />
         <div className="flxcb-grid2">
-          <Area label={t('Suggested questions')} help={t('One question per line (up to 6). Clickable on the home screen and at the start of a chat.')} rows={5} value={d.quickReplies} placeholder={t('How long does shipping take?\nHow do returns work?\nWhere is my order?')} onChange={(v) => set('quickReplies', v)} />
-          <Area label={t('Contact links')} help={t('One per line: Label | address. https, mailto:, tel: and wa.me are supported.')} rows={5} value={d.links} placeholder={'WhatsApp | https://wa.me/905xxxxxxxxx\n' + t('Email') + ' | mailto:info@example.com\n' + t('Phone') + ' | tel:+90212xxxxxxx'} onChange={(v) => set('links', v)} />
+          <AreaField label={t('Suggested questions')} help={t('One question per line (up to 6). Clickable on the home screen and at the start of a chat.')} rows={5} value={d.quickReplies} placeholder={t('How long does shipping take?\nHow do returns work?\nWhere is my order?')} onChange={(v) => set('quickReplies', v)} />
+          <AreaField label={t('Contact links')} help={t('One per line: Label | address. https, mailto:, tel: and wa.me are supported.')} rows={5} value={d.links} placeholder={'WhatsApp | https://wa.me/905xxxxxxxxx\n' + t('Email') + ' | mailto:info@example.com\n' + t('Phone') + ' | tel:+90212xxxxxxx'} onChange={(v) => set('links', v)} />
         </div>
         <div className="flxcb-grid3">
-          <Text label={t('WhatsApp number')} help={t('With country code, digits only (e.g. 905301234567). Shows a WhatsApp button under the chat card; leave empty to hide it.')} value={d.whatsappNumber} placeholder="905301234567" onChange={(v) => set('whatsappNumber', v)} />
-          <Text label={t('WhatsApp button text')} value={d.whatsappLabel} placeholder={def('whatsapp_label')} onChange={(v) => set('whatsappLabel', v)} />
-          <Text label={t('WhatsApp ready-made message')} help={t('The text the visitor\'s WhatsApp chat opens with. Optional.')} value={d.whatsappMessage} onChange={(v) => set('whatsappMessage', v)} />
+          <TextField label={t('WhatsApp number')} help={t('With country code, digits only (e.g. 905301234567). Shows a WhatsApp button under the chat card; leave empty to hide it.')} value={d.whatsappNumber} placeholder="905301234567" onChange={(v) => set('whatsappNumber', v)} />
+          <TextField label={t('WhatsApp button text')} value={d.whatsappLabel} placeholder={def('whatsapp_label')} onChange={(v) => set('whatsappLabel', v)} />
+          <TextField label={t('WhatsApp ready-made message')} help={t('The text the visitor\'s WhatsApp chat opens with. Optional.')} value={d.whatsappMessage} onChange={(v) => set('whatsappMessage', v)} />
         </div>
-      </Card>
+      </Block>
 
-      <Card id="flxcb-msgs" icon={<MessageCircle size={16} />} title={t('Chat texts')}>
-        <Area label={t('Welcome message')} help={t("The assistant's first message.")} rows={2} value={d.welcome} placeholder={def('welcome')} onChange={(v) => set('welcome', v)} />
-      </Card>
+      <Block id="flxcb-msgs" icon={<MessageCircle aria-hidden="true" />} title={t('Chat texts')}>
+        <AreaField label={t('Welcome message')} help={t("The assistant's first message.")} rows={2} value={d.welcome} placeholder={def('welcome')} onChange={(v) => set('welcome', v)} />
+      </Block>
 
-      <Card id="flxcb-teaser" icon={<Sparkles size={16} />} title={t('Teaser bubble')} desc={t('After the visitor stays on the page a while, a short message pops up above the button (once per session).')}>
-        <Switch label={t('Show teaser bubble')} on={Boolean(d.teaserEnabled)} onChange={(v) => set('teaserEnabled', v)} />
+      <Block id="flxcb-teaser" icon={<Sparkles aria-hidden="true" />} title={t('Teaser bubble')} desc={t('After the visitor stays on the page a while, a short message pops up above the button (once per session).')}>
+        <Toggle label={t('Show teaser bubble')} on={Boolean(d.teaserEnabled)} onChange={(v) => set('teaserEnabled', v)} />
         <div className="flxcb-grid2">
-          <Text label={t('Message')} value={d.teaserText} placeholder={def('teaser_text')} onChange={(v) => set('teaserText', v)} />
-          <Text label={t('After how many seconds')} type="number" min={0} max={300} value={d.teaserDelay} placeholder="12" onChange={(v) => set('teaserDelay', v === '' ? null : Number(v))} />
+          <TextField label={t('Message')} value={d.teaserText} placeholder={def('teaser_text')} onChange={(v) => set('teaserText', v)} />
+          <TextField label={t('After how many seconds')} type="number" min={0} max={300} value={d.teaserDelay} placeholder="12" onChange={(v) => set('teaserDelay', v === '' ? null : Number(v))} />
         </div>
-      </Card>
+      </Block>
     </div>
   );
 }
@@ -523,27 +517,28 @@ function Texts({ t, a, d, set }: AdminPaneProps) {
 /* ---------------- AI ---------------- */
 function Ai({ t, a, d, set }: AdminPaneProps) {
   return (
-    <div className="flxcb-pane">
+    <div className="flxcb-stack">
       {!a.aiReady ? (
-        <div className="flxcb-callout is-warn">
-          <AlertTriangle size={18} />
-          <div>
-            <strong>{t('The assistant is not working right now.')}</strong> {t('AI calls go through Flux AI & MCP, where the key, model and spending limit live. Until Flux AI is ready, visitor messages go to an agent.')}
-          </div>
-        </div>
+        <Alert variant="warning" role="status">
+          <AlertTriangle aria-hidden="true" />
+          <AlertTitle>{t('The assistant is not working right now.')}</AlertTitle>
+          <AlertDescription>{t('AI calls go through Flux AI & MCP, where the key, model and spending limit live. Until Flux AI is ready, visitor messages go to an agent.')}</AlertDescription>
+        </Alert>
       ) : (
-        <div className="flxcb-callout is-info">
-          <Info size={18} />
-          <div>
-            {t('Key, model, spending limit and logs are in Flux AI & MCP. To pick a model just for this plugin:')}{' '}
-            {a.aiSettingsUrl && <a href={a.aiSettingsUrl}>{t('Flux AI › Connected systems › Flux AI Chatbot')}</a>}
-          </div>
-        </div>
+        <Alert variant="info" role="note">
+          <Info aria-hidden="true" />
+          <AlertDescription>
+            <span>
+              {t('Key, model, spending limit and logs are in Flux AI & MCP. To pick a model just for this plugin:')}{' '}
+              {a.aiSettingsUrl && <a href={a.aiSettingsUrl}>{t('Flux AI › Connected systems › Flux AI Chatbot')}</a>}
+            </span>
+          </AlertDescription>
+        </Alert>
       )}
-      <Card id="flxcb-brain" icon={<Sparkles size={16} />} title={t('Personality and instructions')}>
-        <Area label={t('Personality and tone')} help={t('Example: Be friendly but polite, keep answers short.')} rows={2} value={d.aiPersona} onChange={(v) => set('aiPersona', v)} />
-        <Area label={t('Rules')} help={t("What the assistant must follow. Example: Don't give discount codes. Hand business sales questions to an agent.")} rows={4} value={d.aiInstructions} onChange={(v) => set('aiInstructions', v)} />
-        <Area
+      <Block id="flxcb-brain" icon={<Sparkles aria-hidden="true" />} title={t('Personality and instructions')}>
+        <AreaField label={t('Personality and tone')} help={t('Example: Be friendly but polite, keep answers short.')} rows={2} value={d.aiPersona} onChange={(v) => set('aiPersona', v)} />
+        <AreaField label={t('Rules')} help={t("What the assistant must follow. Example: Don't give discount codes. Hand business sales questions to an agent.")} rows={4} value={d.aiInstructions} onChange={(v) => set('aiInstructions', v)} />
+        <AreaField
           label={t('Knowledge base')}
           help={t('Information not on your site: shipping, returns, opening hours, FAQs. Plain text; the assistant answers only from here and your site.')}
           rows={9}
@@ -551,25 +546,25 @@ function Ai({ t, a, d, set }: AdminPaneProps) {
           placeholder={t('Shipping: 1-3 business days, free over $50.\nReturns: within 14 days with the invoice.\nQ: Do you have a store?\nA: We sell online only.')}
           onChange={(v) => set('aiKnowledge', v)}
         />
-      </Card>
-      <Card id="flxcb-sources" icon={<BookOpen size={16} />} title={t('Sources and tools')} desc={t('The assistant searches these before answering. Only published, non-password-protected content is read.')}>
+      </Block>
+      <Block id="flxcb-sources" icon={<BookOpen aria-hidden="true" />} title={t('Sources and tools')} desc={t('The assistant searches these before answering. Only published, non-password-protected content is read.')}>
         <div className="flxcb-toggles">
-          <Switch label={t('Pages')} on={Boolean(d.aiSrcPages)} onChange={(v) => set('aiSrcPages', v)} />
-          <Switch label={t('Posts')} on={Boolean(d.aiSrcPosts)} onChange={(v) => set('aiSrcPosts', v)} />
-          <Switch label={t('WooCommerce products')} help={t('Price, stock and link; products appear as cards in the window.')} on={Boolean(d.aiSrcProducts)} disabled={!a.shopActive} onChange={(v) => set('aiSrcProducts', v)} />
-          <Switch label={t('Product cards')} help={t('Image, price, "View" and "Add to cart".')} on={Boolean(d.aiCards)} disabled={!a.shopActive} onChange={(v) => set('aiCards', v)} />
-          <Switch label={t('Flux Wiki pages')} on={Boolean(d.aiSrcWiki)} disabled={!a.wikiActive} onChange={(v) => set('aiSrcWiki', v)} />
-          <Switch label={t('Order status')} help={t('A logged-in customer can only ask about their own orders.')} on={Boolean(d.aiToolOrders)} disabled={!a.ordersActive} onChange={(v) => set('aiToolOrders', v)} />
-          <Switch label={t('Save contact details')} help={t('If the visitor gives an email or phone, it is saved to the chat (and to Flux CRM when installed).')} on={Boolean(d.aiToolLead)} onChange={(v) => set('aiToolLead', v)} />
+          <Toggle label={t('Pages')} on={Boolean(d.aiSrcPages)} onChange={(v) => set('aiSrcPages', v)} />
+          <Toggle label={t('Posts')} on={Boolean(d.aiSrcPosts)} onChange={(v) => set('aiSrcPosts', v)} />
+          <Toggle label={t('WooCommerce products')} help={t('Price, stock and link; products appear as cards in the window.')} on={Boolean(d.aiSrcProducts)} disabled={!a.shopActive} onChange={(v) => set('aiSrcProducts', v)} />
+          <Toggle label={t('Product cards')} help={t('Image, price, "View" and "Add to cart".')} on={Boolean(d.aiCards)} disabled={!a.shopActive} onChange={(v) => set('aiCards', v)} />
+          <Toggle label={t('Flux Wiki pages')} on={Boolean(d.aiSrcWiki)} disabled={!a.wikiActive} onChange={(v) => set('aiSrcWiki', v)} />
+          <Toggle label={t('Order status')} help={t('A logged-in customer can only ask about their own orders.')} on={Boolean(d.aiToolOrders)} disabled={!a.ordersActive} onChange={(v) => set('aiToolOrders', v)} />
+          <Toggle label={t('Save contact details')} help={t('If the visitor gives an email or phone, it is saved to the chat (and to Flux CRM when installed).')} on={Boolean(d.aiToolLead)} onChange={(v) => set('aiToolLead', v)} />
         </div>
-      </Card>
-      <Card id="flxcb-limits" icon={<Shield size={16} />} title={t('Limits')} desc={t('A public AI can burn through the budget fast. The overall spending limit is in Flux AI; these are extra protection.')}>
+      </Block>
+      <Block id="flxcb-limits" icon={<Shield aria-hidden="true" />} title={t('Limits')} desc={t('A public AI can burn through the budget fast. The overall spending limit is in Flux AI; these are extra protection.')}>
         <div className="flxcb-grid3">
-          <Text label={t('Replies per chat')} help={t('When reached, the chat goes to an agent.')} type="number" min={1} max={200} value={d.aiMaxTurns} placeholder="40" onChange={(v) => set('aiMaxTurns', v === '' ? null : Number(v))} />
-          <Text label={t('Per chat per hour')} help={t('0 = unlimited')} type="number" min={0} max={500} value={d.aiHourLimit} placeholder="30" onChange={(v) => set('aiHourLimit', v === '' ? null : Number(v))} />
-          <Text label={t('Daily total on the site')} help={t('0 = unlimited')} type="number" min={0} value={d.aiDailyLimit} placeholder="400" onChange={(v) => set('aiDailyLimit', v === '' ? null : Number(v))} />
+          <TextField label={t('Replies per chat')} help={t('When reached, the chat goes to an agent.')} type="number" min={1} max={200} value={d.aiMaxTurns} placeholder="40" onChange={(v) => set('aiMaxTurns', v === '' ? null : Number(v))} />
+          <TextField label={t('Per chat per hour')} help={t('0 = unlimited')} type="number" min={0} max={500} value={d.aiHourLimit} placeholder="30" onChange={(v) => set('aiHourLimit', v === '' ? null : Number(v))} />
+          <TextField label={t('Daily total on the site')} help={t('0 = unlimited')} type="number" min={0} value={d.aiDailyLimit} placeholder="400" onChange={(v) => set('aiDailyLimit', v === '' ? null : Number(v))} />
         </div>
-      </Card>
+      </Block>
     </div>
   );
 }
@@ -583,66 +578,64 @@ function Live({ t, a, d, set }: AdminPaneProps) {
     set('hours', next);
   };
   return (
-    <div className="flxcb-pane">
-      <Card id="flxcb-target" icon={<Headphones size={16} />} title={t('Handoff to a person')}>
+    <div className="flxcb-stack">
+      <Block id="flxcb-target" icon={<Headphones aria-hidden="true" />} title={t('Handoff to a person')}>
         <Choices
+          label={t('Handoff to a person')}
           value={d.handoffTo}
           onChange={(v) => set('handoffTo', v)}
           options={[
-            { value: 'AUTO', title: t('Automatic'), text: t('Flux Chat when available, otherwise the plugin inbox.'), icon: <Sparkles size={18} /> },
-            { value: 'FLX_CHAT', title: t('Flux Chat'), text: a.fluxChatReady ? t('Call center inbox, together with WhatsApp chats.') : t('Flux Chat 1.37+ is not installed; the inbox is used.'), icon: <MessageCircle size={18} /> },
-            { value: 'INBOX', title: t('Plugin inbox'), text: t('Chatbot › Chats screen, with email notification.'), icon: <Inbox size={18} /> },
+            { value: 'AUTO', title: t('Automatic'), text: t('Flux Chat when available, otherwise the plugin inbox.'), icon: <Sparkles aria-hidden="true" /> },
+            { value: 'FLX_CHAT', title: t('Flux Chat'), text: a.fluxChatReady ? t('Call center inbox, together with WhatsApp chats.') : t('Flux Chat 1.37+ is not installed; the inbox is used.'), icon: <MessageCircle aria-hidden="true" /> },
+            { value: 'INBOX', title: t('Plugin inbox'), text: t('Chatbot › Chats screen, with email notification.'), icon: <Inbox aria-hidden="true" /> },
           ]}
         />
         <div className="flxcb-grid2">
-          <Select label={t('Ask for email')} value={d.askEmail} onChange={(v) => set('askEmail', v)} options={[['OFFLINE', t('Only outside working hours')], ['ALWAYS', t('Before handing over')], ['NEVER', t('Never')]]} />
-          <Text label={t('Notification email')} help={t('New handoffs and after-hours messages. When empty, the site admin.')} type="email" value={d.notifyEmail} placeholder={a.notifyEmailDefault} onChange={(v) => set('notifyEmail', v)} />
+          <PickField label={t('Ask for email')} value={d.askEmail} onChange={(v) => set('askEmail', v)} options={[['OFFLINE', t('Only outside working hours')], ['ALWAYS', t('Before handing over')], ['NEVER', t('Never')]]} />
+          <TextField label={t('Notification email')} help={t('New handoffs and after-hours messages. When empty, the site admin.')} type="email" value={d.notifyEmail} placeholder={a.notifyEmailDefault} onChange={(v) => set('notifyEmail', v)} />
         </div>
-        <Area label={t('After-hours message')} rows={2} value={d.offlineText} onChange={(v) => set('offlineText', v)} />
+        <AreaField label={t('After-hours message')} rows={2} value={d.offlineText} onChange={(v) => set('offlineText', v)} />
         <div className="flxcb-toggles">
-          <Switch label={t('Also send replies by email')} help={t("If the visitor has left the page, the agent's reply goes to their email.")} on={Boolean(d.emailReplies)} onChange={(v) => set('emailReplies', v)} />
-          <Switch label={t('End-of-chat rating')} help={t('1-5 stars and an optional note.')} on={Boolean(d.rating)} onChange={(v) => set('rating', v)} />
-          <Switch label={t('File sharing')} help={t('Images, PDFs and office documents; files are not put in a public folder.')} on={Boolean(d.uploads)} onChange={(v) => set('uploads', v)} />
-          <Switch label={t('Voice dictation')} help={t("A microphone button in the message field: the visitor speaks and the text lands in the field. Uses the browser's speech recognition; the button is hidden where it isn't supported.")} on={Boolean(d.dictation)} onChange={(v) => set('dictation', v)} />
+          <Toggle label={t('Also send replies by email')} help={t("If the visitor has left the page, the agent's reply goes to their email.")} on={Boolean(d.emailReplies)} onChange={(v) => set('emailReplies', v)} />
+          <Toggle label={t('End-of-chat rating')} help={t('1-5 stars and an optional note.')} on={Boolean(d.rating)} onChange={(v) => set('rating', v)} />
+          <Toggle label={t('File sharing')} help={t('Images, PDFs and office documents; files are not put in a public folder.')} on={Boolean(d.uploads)} onChange={(v) => set('uploads', v)} />
+          <Toggle label={t('Voice dictation')} help={t("A microphone button in the message field: the visitor speaks and the text lands in the field. Uses the browser's speech recognition; the button is hidden where it isn't supported.")} on={Boolean(d.dictation)} onChange={(v) => set('dictation', v)} />
         </div>
         <div className="flxcb-grid3">
-          <Text label={t('Largest file (MB)')} type="number" min={1} max={20} value={d.uploadMb} placeholder="5" onChange={(v) => set('uploadMb', v === '' ? null : Number(v))} />
+          <TextField label={t('Largest file (MB)')} type="number" min={1} max={20} value={d.uploadMb} placeholder="5" onChange={(v) => set('uploadMb', v === '' ? null : Number(v))} />
         </div>
-      </Card>
+      </Block>
 
-      <Card id="flxcb-hours" icon={<Clock size={16} />} title={t('Working hours')} desc={t('Outside working hours visitors see "leave a message" and the agent replies by email. Hours follow the site time zone.')}>
+      <Block id="flxcb-hours" icon={<Clock aria-hidden="true" />} title={t('Working hours')} desc={t('Outside working hours visitors see "leave a message" and the agent replies by email. Hours follow the site time zone.')}>
         <Choices
+          label={t('Working hours')}
           value={d.hoursMode}
           onChange={(v) => set('hoursMode', v)}
           options={[
-            { value: 'ALWAYS', title: t('Always open'), icon: <CheckIcon size={18} /> },
-            { value: 'CUSTOM', title: t('Weekly hours'), icon: <Clock size={18} /> },
-            { value: 'FLX_CHAT', title: t('Flux Chat hours'), text: a.fluxChatActive ? undefined : t('Flux Chat is not installed'), icon: <MessageCircle size={18} /> },
+            { value: 'ALWAYS', title: t('Always open'), icon: <CheckIcon aria-hidden="true" /> },
+            { value: 'CUSTOM', title: t('Weekly hours'), icon: <Clock aria-hidden="true" /> },
+            { value: 'FLX_CHAT', title: t('Flux Chat hours'), text: a.fluxChatActive ? undefined : t('Flux Chat is not installed'), icon: <MessageCircle aria-hidden="true" /> },
           ]}
         />
         {d.hoursMode === 'CUSTOM' && (
-          <table className="flxcb-hours">
-            <tbody>
-              {a.weekdays.map((w) => {
-                const day = dayOf(d.hours, w.key);
-                return (
-                  <tr key={w.key}>
-                    <th scope="row">
-                      <label>
-                        <input type="checkbox" checked={day.on} onChange={(e) => setDay(w.key, { on: e.target.checked })} /> {w.label}
-                      </label>
-                    </th>
-                    <td>
-                      <input type="time" value={day.from} aria-label={t('From')} onChange={(e) => setDay(w.key, { from: e.target.value })} /> –{' '}
-                      <input type="time" value={day.to} aria-label={t('To')} onChange={(e) => setDay(w.key, { to: e.target.value })} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <ul className="flxcb-hours">
+            {a.weekdays.map((w) => {
+              const day = dayOf(d.hours, w.key);
+              return (
+                <li key={w.key}>
+                  <Check checked={day.on} onChange={(on) => setDay(w.key, { on })}>
+                    {w.label}
+                  </Check>
+                  <span className="flxcb-hours__t">
+                    <Input type="time" value={day.from} aria-label={w.label + ' · ' + t('From')} onChange={(e) => setDay(w.key, { from: e.target.value })} /> –{' '}
+                    <Input type="time" value={day.to} aria-label={w.label + ' · ' + t('To')} onChange={(e) => setDay(w.key, { to: e.target.value })} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         )}
-      </Card>
+      </Block>
     </div>
   );
 }
@@ -652,32 +645,39 @@ const pageField = (key: string): keyof S => ('showOn' + key.charAt(0).toUpperCas
 
 function Visibility({ t, a, d, set }: AdminPaneProps) {
   return (
-    <div className="flxcb-pane">
-      <Card id="flxcb-where" icon={<Eye size={16} />} title={t('Where to show')}>
+    <div className="flxcb-stack">
+      <Block id="flxcb-where" icon={<Eye aria-hidden="true" />} title={t('Where to show')}>
         <div className="flxcb-checks">
           {a.pageTypes.map((p) => {
             const f = pageField(p.key);
-            return <Check key={p.key} label={p.label} on={Boolean(d[f])} onChange={(v) => set(f, v as S[typeof f])} />;
+            return (
+              <Check key={p.key} checked={Boolean(d[f])} onChange={(v) => set(f, v as S[typeof f])}>
+                {p.label}
+              </Check>
+            );
           })}
         </div>
         <div className="flxcb-grid2">
-          <Select label={t('Who sees it')} value={d.audience} onChange={(v) => set('audience', v)} options={[['ALL', t('Everyone')], ['GUESTS', t('Only visitors (not logged in)')], ['MEMBERS', t('Only members (logged in)')]]} />
-          <div className="flxcb-field">
-            <span>{t('Device')}</span>
+          <PickField label={t('Who sees it')} value={d.audience} onChange={(v) => set('audience', v)} options={[['ALL', t('Everyone')], ['GUESTS', t('Only visitors (not logged in)')], ['MEMBERS', t('Only members (logged in)')]]} />
+          <Field label={t('Device')} group>
             <div className="flxcb-checks">
-              <Check label={t('Desktop')} on={Boolean(d.deviceDesktop)} onChange={(v) => set('deviceDesktop', v)} />
-              <Check label={t('Mobile')} on={Boolean(d.deviceMobile)} onChange={(v) => set('deviceMobile', v)} />
+              <Check checked={Boolean(d.deviceDesktop)} onChange={(v) => set('deviceDesktop', v)}>
+                {t('Desktop')}
+              </Check>
+              <Check checked={Boolean(d.deviceMobile)} onChange={(v) => set('deviceMobile', v)}>
+                {t('Mobile')}
+              </Check>
             </div>
-          </div>
+          </Field>
         </div>
-        <Area label={t('Hidden on these addresses')} help={t('One path per line. * is a wildcard. Example: /checkout/* or /campaign')} rows={3} value={d.excludeUrls} placeholder={'/checkout/*\n/landing'} onChange={(v) => set('excludeUrls', v)} />
-      </Card>
-      <Card id="flxcb-privacy" icon={<Shield size={16} />} title={t('Privacy')} desc={t("The visitor's IP address is not stored; the chat is matched by a random key in the browser.")}>
+        <AreaField label={t('Hidden on these addresses')} help={t('One path per line. * is a wildcard. Example: /checkout/* or /campaign')} rows={3} value={d.excludeUrls} placeholder={'/checkout/*\n/landing'} onChange={(v) => set('excludeUrls', v)} />
+      </Block>
+      <Block id="flxcb-privacy" icon={<Shield aria-hidden="true" />} title={t('Privacy')} desc={t("The visitor's IP address is not stored; the chat is matched by a random key in the browser.")}>
         <div className="flxcb-grid2">
-          <Text label={t('Note under the message field')} help={t('Example: Chats are kept under our <a href="/privacy">Privacy Policy</a>. Links are allowed.')} value={d.privacyText} onChange={(v) => set('privacyText', v)} />
-          <Text label={t('Retention (days)')} help={t('Expired chats and their files are deleted. 0 = keep.')} type="number" min={0} value={d.retentionDays} placeholder="180" onChange={(v) => set('retentionDays', v === '' ? null : Number(v))} />
+          <TextField label={t('Note under the message field')} help={t('Example: Chats are kept under our <a href="/privacy">Privacy Policy</a>. Links are allowed.')} value={d.privacyText} onChange={(v) => set('privacyText', v)} />
+          <TextField label={t('Retention (days)')} help={t('Expired chats and their files are deleted. 0 = keep.')} type="number" min={0} value={d.retentionDays} placeholder="180" onChange={(v) => set('retentionDays', v === '' ? null : Number(v))} />
         </div>
-      </Card>
+      </Block>
     </div>
   );
 }
@@ -733,7 +733,7 @@ function previewConfig(a: Admin, d: S, avatarUrl: string | null): Record<string,
   };
 }
 
-function Preview({ t, a, d, avatarUrl, view, setView }: { t: Tr; a: Admin; d: S; avatarUrl: string | null; view: View; setView: (v: View) => void }) {
+function Preview({ t, a, d, avatarUrl, view, setView }: { t: Translate; a: Admin; d: S; avatarUrl: string | null; view: View; setView: (v: View) => void }) {
   const stage = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const cfg = useMemo(() => previewConfig(a, d, avatarUrl), [a, d, avatarUrl]);
@@ -788,13 +788,7 @@ function Preview({ t, a, d, avatarUrl, view, setView }: { t: Tr; a: Admin; d: S;
     <div className="flxcb-preview">
       <div className="flxcb-preview__bar">
         <strong>{t('Preview')}</strong>
-        <span className="flxcb-seg" role="group">
-          {views.map(([k, label]) => (
-            <button key={k} type="button" className={view === k ? 'is-on' : ''} onClick={() => setView(k)}>
-              {label}
-            </button>
-          ))}
-        </span>
+        <Segmented size="sm" aria-label={t('Preview')} value={view} onValueChange={setView} options={views.map(([value, label]) => ({ value, label }))} />
       </div>
       <div className="flxcb-stage" data-flxcb-stage ref={stage}>
         <div className="flxcb-fake" aria-hidden="true">
@@ -806,7 +800,7 @@ function Preview({ t, a, d, avatarUrl, view, setView }: { t: Tr; a: Admin; d: S;
           <b className="s" />
         </div>
       </div>
-      <p className="flxcb-muted flxcb-preview__note">{t('Messages you type in the preview go to the real assistant and show up in Chats.')}</p>
+      <p className="flxcb-preview__note">{t('Messages you type in the preview go to the real assistant and show up in Chats.')}</p>
     </div>
   );
 }
