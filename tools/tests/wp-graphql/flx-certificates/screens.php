@@ -38,6 +38,9 @@ function flxs_screens_test( int $admin, int $sub, int $tpl, string $stamp ): voi
 		return false === strpos( (string) wp_json_encode( $a['to'] ), 'fails-' );
 	};
 	add_filter( 'pre_wp_mail', $mail, 1, 2 );
+	// The site's own worker would send from the same queue while the test counts it.
+	$alone = static fn( $r, $args, string $url ) => preg_match( '~/(wp-cron|wp-admin/admin-ajax)\.php~', $url ) ? array( 'response' => array( 'code' => 200, 'message' => 'OK' ), 'headers' => array(), 'cookies' => array(), 'body' => '' ) : $r;
+	add_filter( 'pre_http_request', $alone, 1, 3 );
 	$settings_before = get_option( 'flxs_settings' );
 	$fonts_before    = get_option( 'flxs_custom_fonts', array() );
 	$site_before     = flxs_site_opt( 'title' );
@@ -392,4 +395,5 @@ function flxs_screens_test( int $admin, int $sub, int $tpl, string $stamp ): voi
 		wp_delete_user( $x );
 	}
 	remove_filter( 'pre_wp_mail', $mail, 1 );
+	remove_filter( 'pre_http_request', $alone, 1 );
 }
