@@ -122,7 +122,7 @@ foreach ( $p['groups'] as $g ) {
 	}
 }
 qa_same( array( 'Örnek & Dost', 'TR00' ), array( $rows['profile:name']['new']['text'] ?? '', $rows['profile:iban']['new']['text'] ?? '' ), 'own details take the place of the ones of the preset, the rest comes from the preset' );
-qa( '' !== ( $rows['profile:name']['note'] ?? '' ), 'and the row says where it is from' );
+qa( '' !== ( $rows['profile:name']['detail'] ?? '' ), 'and the row says where it is from' );
 
 /* ---------- Preview links ---------- */
 $more = array( 'site' => true, 'pages' => array( 'start' => array( 'mode' => 'new', 'id' => 0 ), 'about' => array( 'mode' => 'append', 'id' => $pages['biz-kimiz'] ), 'kontakt' => array( 'mode' => 'skip', 'id' => $pages['ulasin'] ) ) );

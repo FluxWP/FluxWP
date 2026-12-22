@@ -24,9 +24,9 @@ interface Props {
 }
 
 export function PresetChoices({ preview: p, choices, onPage, siteData, onSiteData, busy, t }: Props) {
-  // What the server proposed first: "update" is only offered for a page the preset made.
-  const first = useRef(new Map<string, FlxSetupPresetPageMode>());
-  for (const x of p.pages) if (!first.current.has(x.key)) first.current.set(x.key, x.mode);
+  // "Update" is only offered for a page the preset made: the server proposes it there.
+  const made = useRef(new Set<string>());
+  for (const x of p.pages) if (x.mode === 'UPDATE') made.current.add(x.key);
   return (
     <>
       {p.pages.length > 0 && (
@@ -38,7 +38,7 @@ export function PresetChoices({ preview: p, choices, onPage, siteData, onSiteDat
           <CardContent>
             <ul className="flxkp-places">
               {p.pages.map((x) => (
-                <PagePlace key={x.key} page={x} choice={choices[x.key] ?? { mode: x.mode, pageId: x.pageId }} first={first.current.get(x.key) ?? x.mode} site={p.sitePages} onChange={(c) => onPage(x.key, c)} busy={busy} t={t} />
+                <PagePlace key={x.key} page={x} choice={choices[x.key] ?? { mode: x.mode, pageId: x.pageId }} made={made.current.has(x.key)} site={p.sitePages} onChange={(c) => onPage(x.key, c)} busy={busy} t={t} />
               ))}
             </ul>
           </CardContent>
@@ -74,14 +74,14 @@ export function PresetChoices({ preview: p, choices, onPage, siteData, onSiteDat
 interface PlaceProps {
   page: Page;
   choice: PageChoice;
-  first: FlxSetupPresetPageMode;
+  made: boolean;
   site: Preview['sitePages'];
   onChange: (c: PageChoice) => void;
   busy: boolean;
   t: Translate;
 }
 
-function PagePlace({ page: x, choice: c, first, site, onChange, busy, t }: PlaceProps) {
+function PagePlace({ page: x, choice: c, made, site, onChange, busy, t }: PlaceProps) {
   const pick = (mode: FlxSetupPresetPageMode) => onChange({ mode, pageId: mode === 'NEW' ? 0 : c.pageId || x.pageId || (needsPage(mode) ? (site[0]?.id ?? 0) : 0) });
   return (
     <li>
@@ -91,7 +91,7 @@ function PagePlace({ page: x, choice: c, first, site, onChange, busy, t }: Place
       </div>
       <div className="flxkp-places__how">
         <SelectField size="sm" aria-label={t('What to do with %s', x.title)} value={c.mode} disabled={busy} onValueChange={(v) => pick(v as FlxSetupPresetPageMode)}>
-          {first === 'UPDATE' && <SelectOption value="UPDATE">{t('Bring it up to date')}</SelectOption>}
+          {made && <SelectOption value="UPDATE">{t('Bring it up to date')}</SelectOption>}
           <SelectOption value="NEW">{t('Make a new page')}</SelectOption>
           {site.length > 0 && <SelectOption value="APPEND">{t('Add below a page of mine')}</SelectOption>}
           {site.length > 0 && <SelectOption value="REPLACE">{t('Replace a page of mine')}</SelectOption>}

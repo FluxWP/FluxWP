@@ -74,6 +74,18 @@ function flxk_own_blog( array $item ) {
 	return $id && 'publish' === get_post_status( $id ) && (string) get_post_meta( $id, '_flxk_key', true ) !== (string) ( $item['key'] ?? '' ) ? $id : 0;
 }
 
+/** Ön ayarın açmadığı, sitede karşılığı olan sayfalar: [ anahtar => ID ]. Bağlantılar onlara gider. */
+function flxk_own_pages( array $p ) {
+	$out = array();
+	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
+		$id = is_array( $item ) ? flxk_own_blog( $item ) : 0;
+		if ( $id ) {
+			$out[ (string) $item['key'] ] = $id;
+		}
+	}
+	return $out;
+}
+
 /**
  * Bağlam: profil (sitedeki + şablondaki), oluşturulan kayıtların ID'leri.
  */
@@ -92,11 +104,8 @@ function flxk_context( array $p, $preset_id = '', array $opts = array() ) {
 		}
 	}
 	$refs = '' === (string) $preset_id ? array() : FLXK_Sections_Service::refs( (string) $preset_id, $pages );
-	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
-		$own = is_array( $item ) ? flxk_own_blog( $item ) : 0;
-		if ( $own ) {
-			$refs['page'][ (string) $item['key'] ] = $own;
-		}
+	foreach ( (array) ( $opts['own'] ?? flxk_own_pages( $p ) ) as $key => $id ) {
+		$refs['page'][ (string) $key ] = (int) $id;
 	}
 	return array(
 		'slugs'   => $slugs, // Bağlantı, adresi anahtarından farklı olan mevcut sayfayı da bulur.
@@ -875,7 +884,10 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 			'doc'    => $p,
 			'full'   => isset( $opts['only'] ) ? $full_p : null,
 			'items'  => $items,
-			'opts'   => array_intersect_key( $opts, array_flip( array( 'mode', 'force', 'only', 'pages', 'whole' ) ) ) + array( 'slugs' => flxk_context( $p, '', array() )['slugs'] ),
+			'opts'   => array_intersect_key( $opts, array_flip( array( 'mode', 'force', 'only', 'pages', 'whole' ) ) ) + array(
+				'slugs' => flxk_context( $p, '', array() )['slugs'],
+				'own'   => flxk_own_pages( $p ),
+			),
 			'auto'   => ! empty( $meta['auto'] ),
 			'tries'  => 0,
 			'todo'   => $todo,

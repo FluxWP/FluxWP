@@ -368,6 +368,56 @@ qa( flxk_find_by_key( 'page', 'extra' ) > 0 && 'one' === flxk_get_preset( 'qa-se
 $undo_all( 'qa-sections' );
 qa_same( array(), qa_diff( $before, qa_dump() ), 'E: the site is what it was' );
 
+// A site that has a page for its posts keeps it; links of the preset go there.
+$news = (int) wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'News', 'post_name' => 'news-qa' ) );
+$was  = array( 'show_on_front' => get_option( 'show_on_front' ), 'page_for_posts' => get_option( 'page_for_posts' ), 'page_on_front' => get_option( 'page_on_front' ) );
+update_option( 'show_on_front', 'page' );
+update_option( 'page_on_front', $home );
+update_option( 'page_for_posts', $news );
+$before = qa_dump();
+$blog   = array(
+	'format'  => 'flx-preset/1',
+	'id'      => 'qa-sections',
+	'name'    => 'QA',
+	'version' => '9',
+	'wp'      => array( 'page_for_posts' => '@page:blog' ),
+	'content' => array(
+		array( 'type' => 'page', 'key' => 'blog', 'title' => 'Blog', 'purpose' => 'blog', 'body' => '' ),
+		array( 'type' => 'page', 'key' => 'other', 'title' => 'Other', 'sections' => array( array( 'key' => 'call', 'type' => 'cta', 'data' => array( 'heading' => 'Read', 'link' => array( 'page' => '@page:blog', 'label' => 'All' ) ) ) ) ),
+	),
+);
+$install( $blog );
+flxk_apply_preset( 'qa-sections', 'apply', array(), array( 'content:page:other', 'content:page:other#call' ) );
+$other = flxk_find_by_key( 'page', 'other' );
+qa_same( array( 0, $news, $news ), array( flxk_find_by_key( 'page', 'blog' ), qa_sections( $other )['call']['data']['link']['page'] ?? 0, (int) get_option( 'page_for_posts' ) ), 'E: the page for posts of the site is used, no second one is made' );
+$undo_all( 'qa-sections' );
+qa_same( array(), qa_diff( $before, qa_dump() ), 'E: the site is what it was' );
+wp_delete_post( $news, true );
+array_map( 'update_option', array_keys( $was ), $was );
+
+/* ---------- F: the preset of the theme ---------- */
+$file = dirname( __DIR__, 3 ) . '/themes/fluxwp/preset/preset.json';
+if ( is_file( $file ) ) {
+	$theme = flxk_load_file( $file );
+	qa_same( true, is_wp_error( $theme ) ? $theme->get_error_message() : flxk_validate( $theme ), 'F: valid' );
+	foreach ( is_wp_error( $theme ) ? array() : array_keys( $theme['variants'] ) as $start ) {
+		$doc  = flxk_base_of( flxk_with_variant( $theme, $start ) );
+		$plan = flxk_plan( 'qa-sections', $doc, array( 'whole' => true ) );
+		$warn = array_filter( $plan['warnings'], static fn( $w ) => ! str_contains( $w, '"product"' ) );
+		qa_same( array(), array_values( $warn ), 'F: ' . $start . ': every section type, field and icon exists' );
+		$keys = array();
+		foreach ( $doc['content'] as $c ) {
+			$keys[] = '@' . $c['type'] . ':' . $c['key'];
+		}
+		foreach ( array_keys( $doc['media'] ) as $m ) {
+			$keys[] = '@media:' . $m;
+			qa( is_file( dirname( $file ) . '/' . $doc['media'][ $m ]['file'] ), 'F: ' . $start . ': picture ' . $m );
+		}
+		preg_match_all( '/@(?:page|media):[a-z0-9-]+/', (string) wp_json_encode( array( $doc['content'], $doc['wp'] ) ), $m );
+		qa_same( array(), array_values( array_diff( array_unique( $m[0] ), $keys ) ), 'F: ' . $start . ': every link and picture is in the preset' );
+	}
+}
+
 /* ---------- Clean up ---------- */
 foreach ( array_merge( array_values( $fixture ), array( $menu ) ) as $id ) {
 	wp_delete_post( $id, true );
