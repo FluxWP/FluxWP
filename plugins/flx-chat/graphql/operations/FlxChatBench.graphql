@@ -1,0 +1,23 @@
+query FlxChatBench {
+  flxChatBench {
+    scenarios { ...FlxChatBenchScenarioFields }
+    groups { value label }
+    setups { value label }
+    stateKeys { value label }
+    fillType
+    fillUnit
+    fillBrand
+    modelBot
+    modelJudge
+    estimate {
+      scenarios { id botIn botOut judgeIn judgeOut }
+      ratios { model ratio }
+      turnIn
+      turnOut
+      judgeIn
+      judgeOut
+      samples
+      history
+    }
+  }
+}

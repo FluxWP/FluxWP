@@ -1,0 +1,6 @@
+mutation FlxChatBenchRunStep($input: FlxChatBenchRunStepInput!) {
+  flxChatBenchRunStep(input: $input) {
+    run { ...FlxChatBenchRunFields }
+    errors { code message field }
+  }
+}

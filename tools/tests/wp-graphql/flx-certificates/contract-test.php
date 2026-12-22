@@ -15,7 +15,7 @@ foreach ( (array) json_decode( (string) file_get_contents( FLXS_DIR . 'graphql/p
 		$GLOBALS['flxs_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 20, count( $GLOBALS['flxs_ops'] ), 'certificates ships 20 persisted operations' );
+flxt_same( 57, count( $GLOBALS['flxs_ops'] ), 'certificates ships 57 persisted operations' );
 
 function flxs_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	return flxt_gql( $GLOBALS['flxs_ops'][ $name ], $vars, $user );
@@ -61,12 +61,12 @@ function flxs_t_rest( string $route, array $params, int $user ): WP_REST_Respons
 }
 
 /** Simulates POST /flx/v1/upload: a file in the private folder and its transient. */
-function flxs_t_upload( int $user, string $name, string $mime, string $bytes ): string {
+function flxs_t_upload( int $user, string $name, string $mime, string $bytes, string $context = 'flx-certificates/file' ): string {
 	$id     = wp_generate_password( 20, false );
 	$secret = wp_generate_password( 12, false );
 	$path   = flx_gql_upload_dir() . '/' . $id . '.' . pathinfo( $name, PATHINFO_EXTENSION );
 	file_put_contents( $path, $bytes );
-	set_transient( 'flxgql_up_' . $id, array( 'path' => $path, 'name' => $name, 'mime' => $mime, 'size' => (int) filesize( $path ), 'user' => $user, 'context' => 'flx-certificates/file', 'secret' => wp_hash( $secret ), 'created' => time() ), HOUR_IN_SECONDS );
+	set_transient( 'flxgql_up_' . $id, array( 'path' => $path, 'name' => $name, 'mime' => $mime, 'size' => (int) filesize( $path ), 'user' => $user, 'context' => $context, 'secret' => wp_hash( $secret ), 'created' => time() ), HOUR_IN_SECONDS );
 	return $id . '.' . $secret;
 }
 
@@ -458,12 +458,22 @@ flxt_same( array( 'flxs_cert_export', 'a b&c', 'ACTIVE' ), array( $q['action'] ?
 
 // 2.3.0: the shell preloads the first queries of the start route (same variables as the screen).
 require_once FLXS_DIR . 'includes/admin/flux-ui.php';
-flxt_same( '{"first":20,"after":null,"filter":{}}', wp_json_encode( flxs_preload_for( 'records' )[0][1] ), 'preload: records keyed like the client (empty filter is {})' );
-flxt_same( array( array( 'FlxCertificateCreateConfig', array( 'certificateId' => null ) ) ), flxs_preload_for( 'new' ), 'preload: new certificate' );
-flxt_same( array( 'FlxCertificatePerson', array( 'id' => 5 ) ), flxs_preload_for( 'person:5' )[0], 'preload: a person' );
-flxt_same( array(), flxs_preload_for( 'queue' ), 'preload: an island page has no query' );
-$pre = graphql( array( 'query' => 'query($first:Int!,$after:String,$filter:FlxCertificateFilterInput){ flxCertificates(first:$first,after:$after,filter:$filter){ totalCount } }', 'variables' => flxs_preload_for( 'records' )[0][1] ) );
+flxt_same( '{"first":20,"after":null,"filter":{}}', wp_json_encode( flxs_preload_for( 'records' )[1][1] ), 'preload: records keyed like the client (empty filter is {})' );
+flxt_same( array( array( 'FlxCertificateShell', array() ), array( 'FlxCertificateCreateConfig', array( 'certificateId' => null ) ) ), flxs_preload_for( 'new' ), 'preload: new certificate' );
+flxt_same( array( 'FlxCertificatePerson', array( 'id' => 5 ) ), flxs_preload_for( 'person/5' )[1], 'preload: a person' );
+foreach ( array_merge( array_values( array_map( static fn( $x ) => $x[0], FLXS_Shell_Service::PAGES ) ), array( 'events/new', 'templates/1', 'queue?cert=5', 'logs?act=login' ) ) as $start ) {
+	$sets = flxs_preload_for( $start );
+	flxt_ok( count( $sets ) > 1, 'preload: ' . $start . ' has queries' );
+	foreach ( $sets as $set ) {
+		flxt_same( null, flxs_t_op( $set[0], (array) json_decode( (string) wp_json_encode( $set[1] ), true ), 1 )['errors'] ?? null, 'preload: ' . $start . ' runs ' . $set[0] );
+	}
+}
+$pre = graphql( array( 'query' => 'query($first:Int!,$after:String,$filter:FlxCertificateFilterInput){ flxCertificates(first:$first,after:$after,filter:$filter){ totalCount } }', 'variables' => flxs_preload_for( 'records' )[1][1] ) );
 flxt_same( null, $pre['errors'] ?? null, 'preload: the records variables run' );
+
+require __DIR__ . '/screens.php';
+flxs_screens_test( $admin, $sub, $tpl, $stamp );
+wp_set_current_user( $admin );
 
 // Merging two people (Flux CRM) moves certificates; the cached answers of the moved ones go.
 [ $keep_cert, $keep_person ] = flxs_t_make( $tpl, 'Keep ' . $stamp, 'keep-' . $stamp . '@example.test' );
@@ -624,6 +634,8 @@ $settings['staff_own_only'] = 0;
 update_option( 'flxs_settings', $settings );
 
 // Lookup. The honeypot does not spend a rate-limit slot. Ten accepted calls, then RATE_LIMITED.
+// A run within the same hour starts from zero.
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_flx\\_rl\\_%'" );
 $sentence = flxs_lookup_message();
 $pot      = flxs_t_op( 'FlxCertificateLookup', array( 'input' => array( 'contact' => 'holder-' . $stamp . '@example.test', 'website' => 'https://spam.test' ) ) );
 flxt_same( null, $pot['errors'] ?? null, 'lookup: honeypot is not an error' );

@@ -1,0 +1,8 @@
+query FlxCertificateBulkMeta {
+  flxCertificateBulkMeta {
+    templates { id name }
+    providers { channel id name }
+    siteName
+    organization
+  }
+}

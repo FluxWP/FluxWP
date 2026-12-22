@@ -1,0 +1,17 @@
+mutation FlxChatTestTurn($input: FlxChatTestTurnInput!) {
+  flxChatTestTurn(input: $input) {
+    replies { text auto image }
+    files { name data }
+    outbox { to name role text }
+    calls { tool args result ok }
+    trace
+    reaction
+    handoff
+    state
+    background { ...FlxChatTestBackgroundFields }
+    usage { ...FlxChatAiUsageFields }
+    userText
+    month { ...FlxChatMonthFields }
+    errors { code message field }
+  }
+}

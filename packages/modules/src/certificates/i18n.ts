@@ -12,6 +12,9 @@ import tr from './i18n/tr.json';
 
 const dicts: Record<string, Record<string, string>> = { tr, de, es, fr, 'pt-br': ptBr, ja, zh, ar, ru };
 
+/** Marks a text of a table that t() translates later, so that tools/i18n.py of the plugin finds it. */
+export const msg = (source: string): string => source;
+
 export type Translate = (source: string, ...args: (string | number)[]) => string;
 
 function fill(text: string, args: (string | number)[]): string {

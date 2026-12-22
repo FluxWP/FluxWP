@@ -78,7 +78,7 @@ html.flxa-dark .flxi-wrap { --flxi-mint: var(--flxa-accent-soft); --flxi-pd: var
 
 /* Araç çubuğu, arama */
 .flxi-toolbar { display: flex; gap: 10px; align-items: center; margin: 0 0 14px; flex-wrap: wrap; }
-.flxi-search { min-width: 260px; max-width: 100%; padding: 6px 12px !important; border-radius: 8px !important; border-color: #c9d8cf !important; }
+.flxi-search { min-width: 260px; max-width: 100%; padding: 6px 12px !important; border-radius: 8px !important; border-color: var(--flux-border, #c9d8cf) !important; }
 
 /* E-posta listesi */
 .flxi-list { margin: 0 -22px -20px; padding: 0; list-style: none; }
@@ -108,7 +108,7 @@ html.flxa-dark .flxi-wrap { --flxi-mint: var(--flxa-accent-soft); --flxi-pd: var
 /* Form alanları */
 .flxi-field { display: block; margin: 0 0 14px; border: 0; padding: 0; min-width: 0; }
 .flxi-field > span:first-child, .flxi-field > legend, .flxi-vars > span { display: block; font-weight: 600; color: var(--flxi-ink); margin-bottom: 5px; }
-.flxi-field input[type="text"], .flxi-field input[type="email"], .flxi-field input[type="url"], .flxi-field input[type="number"], .flxi-field input[type="password"], .flxi-field input[type="search"], .flxi-field select, .flxi-field textarea { width: 100%; max-width: 100%; border-radius: 8px; border-color: #c9d8cf; padding: 6px 10px; min-height: 36px; }
+.flxi-field input[type="text"], .flxi-field input[type="email"], .flxi-field input[type="url"], .flxi-field input[type="number"], .flxi-field input[type="password"], .flxi-field input[type="search"], .flxi-field select, .flxi-field textarea { width: 100%; max-width: 100%; border-radius: 8px; border-color: var(--flux-border, #c9d8cf); padding: 6px 10px; min-height: 36px; }
 .flxi-field textarea { line-height: 1.5; }
 .flxi-field input:focus, .flxi-field select:focus, .flxi-field textarea:focus, .flxi-search:focus { border-color: var(--flxi-p) !important; box-shadow: 0 0 0 1px var(--flxi-p) !important; }
 .flxi-field small { display: block; color: #6b7c86; margin-top: 4px; line-height: 1.45; }
@@ -120,7 +120,7 @@ html.flxa-dark .flxi-wrap { --flxi-mint: var(--flxa-accent-soft); --flxi-pd: var
 .flxi-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 12px; }
 .flxi-inline input[type="email"], .flxi-inline input[type="text"] { min-width: 240px; }
 .flxi-inline-form { display: inline; margin: 0; }
-.flxi-color input[type="color"] { width: 100%; height: 38px; padding: 2px; border-radius: 8px; border: 1px solid #c9d8cf; background: #fff; cursor: pointer; }
+.flxi-color input[type="color"] { width: 100%; height: 38px; padding: 2px; border-radius: 8px; border: 1px solid var(--flux-border, #c9d8cf); background: var(--flux-surface, #fff); cursor: pointer; }
 .flxi-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
 .flxi-status { color: #6b7c86; }
 .flxi-status.is-ok { color: var(--flxi-p); font-weight: 600; }
@@ -223,7 +223,7 @@ html.flxa-dark .flxi-msgpv.is-sms .flxi-msgpv__bubble { background: #26262a; col
 .flxi-subnav a { padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--flxi-line); text-decoration: none; color: var(--flxi-ink) !important; }
 .flxi-subnav a:hover { border-color: var(--flxi-p); }
 .flxi-sticky { position: sticky; bottom: 0; z-index: 5; margin: -6px 0 18px; padding: 12px 0; background: linear-gradient(rgba(240, 240, 241, 0), #f0f0f1 40%); }
-.flxi-media { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border: 1px dashed #c9d8cf; border-radius: 10px; background: #fff; }
+.flxi-media { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border: 1px dashed var(--flux-border, #c9d8cf); border-radius: 10px; background: var(--flux-surface, #fff); }
 .flxi-media img { max-height: 46px; max-width: 220px; }
 .flxi-media img[src=""], .flxi-media img:not([src]) { display: none; }
 .flxi-media--dark { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 78%, #000); }
@@ -250,7 +250,7 @@ html.flxa-dark .flxi-msgpv.is-sms .flxi-msgpv__bubble { background: #26262a; col
 .flxi-pager .page-numbers.current { background: var(--flxi-p); color: #fff; }
 
 /* Gönderim ilerlemesi */
-.flxi-bar { height: 10px; background: #e4efe8; border-radius: 999px; overflow: hidden; }
+.flxi-bar { height: 10px; background: var(--flux-press, #e4efe8); border-radius: 999px; overflow: hidden; }
 .flxi-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--flxi-p), var(--flxi-leaf)); border-radius: 999px; transition: width .5s; }
 .flxi-notice-inline { margin: 10px 0; padding: 9px 12px; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa; color: var(--flxi-amber); font-weight: 500; }
 .flxi-notice-inline[hidden] { display: none; }
@@ -311,7 +311,7 @@ html.flxa-dark .flxi-msgpv.is-sms .flxi-msgpv__bubble { background: #26262a; col
 	.flxi-sticky .button { width: 100%; }
 }
 .flxi-arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.flxi-art{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #DDE3E8;border-radius:12px;cursor:pointer;background:#F2F7F3;text-align:center;font-weight:600}
+.flxi-art{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--flux-border, #DDE3E8);border-radius:12px;cursor:pointer;background:var(--flux-surface2, #F2F7F3);text-align:center;font-weight:600}
 .flxi-art input{position:absolute;opacity:0;pointer-events:none}
 .flxi-art:has(input:checked){border-color:var(--flxa-accent, #1F2937);box-shadow:0 0 0 2px var(--flxa-accent, #1F2937)}
 .flxi-art__img{display:flex;align-items:flex-end;justify-content:center;height:34px;overflow:hidden}
@@ -405,16 +405,16 @@ html.flxa-dark .flxi-msgpv.is-sms .flxi-msgpv__bubble { background: #26262a; col
 .flxi-test__check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
 .flxi-test__check small { flex-basis: 100%; }
 .flxi-test__grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
-.flxi-test .flxi-field input[type="tel"] { width: 100%; border-radius: 8px; border-color: #c9d8cf; padding: 6px 10px; min-height: 36px; font-size: 15px; }
+.flxi-test .flxi-field input[type="tel"] { width: 100%; border-radius: 8px; border-color: var(--flux-border, #c9d8cf); padding: 6px 10px; min-height: 36px; font-size: 15px; }
 .flxi-test__scen { border: 0; padding: 0; margin: 0 0 14px; }
 .flxi-test__scen legend { font-weight: 600; color: var(--flxi-ink); margin-bottom: 6px; }
 .flxi-test__scen { display: flex; flex-wrap: wrap; gap: 8px; }
-.flxi-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #c9d8cf; border-radius: 999px; background: #fff; cursor: pointer; user-select: none; }
+.flxi-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--flux-border, #c9d8cf); border-radius: 999px; background: var(--flux-surface, #fff); cursor: pointer; user-select: none; }
 .flxi-chip input { position: absolute; opacity: 0; pointer-events: none; }
 .flxi-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .flxi-chip:has(input:checked) { background: var(--flxi-p); border-color: var(--flxi-p); color: #fff; }
 .flxi-chip:has(input:focus-visible) { outline: 2px solid var(--flxi-p); outline-offset: 2px; }
-.flxi-test [data-tpl-params] input { width: 100%; margin-top: 6px; border-radius: 8px; border-color: #c9d8cf; min-height: 34px; }
+.flxi-test [data-tpl-params] input { width: 100%; margin-top: 6px; border-radius: 8px; border-color: var(--flux-border, #c9d8cf); min-height: 34px; }
 .flxi-test__phone { border: 1px solid var(--flxi-line); border-radius: 18px; overflow: hidden; position: sticky; top: 0; }
 .flxi-test__phonehead { background: #075e54; color: #fff; padding: 10px 14px; font-weight: 600; }
 .flxi-test__chat { background: #efeae2; min-height: 280px; max-height: 52vh; overflow: auto; padding: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }

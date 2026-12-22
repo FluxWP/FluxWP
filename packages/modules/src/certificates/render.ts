@@ -4,6 +4,8 @@ export interface FlxsRenderApi {
   renderPdf: (config: unknown, values: Record<string, string>, meta: Record<string, string>, opts?: { preview?: boolean }) => Promise<Uint8Array>;
   renderToCanvas: (bytes: Uint8Array, canvas: HTMLCanvasElement, width?: number) => Promise<unknown>;
   toJpeg: (bytes: Uint8Array, width: number, quality: number) => Promise<{ blob: Blob; w: number; h: number }>;
+  loadPdfInfo: (url: string) => Promise<{ w: number; h: number; pages: number }>;
+  today: () => string;
   toShareImage: (bytes: Uint8Array, info: { title: string; name: string; org?: string }) => Promise<{ blob: Blob }>;
 }
 
@@ -41,10 +43,12 @@ function loadScript(src: string): Promise<void> {
 
 /** Loads the renderer scripts in order and publishes FLXS_RENDER. */
 export async function ensureRenderer(scripts: string[], configJson: string): Promise<FlxsRenderApi> {
+  // renderer.js keeps the object it finds when it loads: fill that one, so a font added since then is known too.
+  const config = (window.FLXS_RENDER ??= {});
   try {
-    window.FLXS_RENDER = JSON.parse(configJson) as Record<string, unknown>;
+    Object.assign(config, JSON.parse(configJson));
   } catch {
-    window.FLXS_RENDER = {};
+    // Without the config the renderer says what is missing.
   }
   for (const src of scripts) await loadScript(src);
   if (!window.FLXSRender) throw new Error('renderer');

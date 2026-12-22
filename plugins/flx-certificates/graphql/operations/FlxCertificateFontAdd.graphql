@@ -1,0 +1,6 @@
+mutation FlxCertificateFontAdd($input: FlxCertificateFontAddInput!) {
+  flxCertificateFontAdd(input: $input) {
+    settings { ...FlxCertificateSettingsAll }
+    errors { code field message }
+  }
+}

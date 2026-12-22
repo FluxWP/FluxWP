@@ -1,0 +1,25 @@
+query FlxCertificateStats($from: String, $to: String, $referrerId: Int, $templateId: Int, $eventId: Int) {
+  flxCertificateStats(from: $from, to: $to, referrerId: $referrerId, templateId: $templateId, eventId: $eventId) {
+    from
+    to
+    days
+    unit
+    saplings
+    certificates
+    people
+    newPeople
+    revoked
+    busiest { key saplings }
+    previousSaplings
+    previousCertificates
+    allSaplings
+    series { key saplings certificates }
+    weekdays { saplings certificates }
+    byReferrer { id name saplings certificates }
+    byTemplate { id name saplings certificates }
+    byEvent { id name saplings certificates }
+    event { id name status target }
+    top { id name phone saplings certificates }
+    deliveries { label sent failed waiting cancelled }
+  }
+}

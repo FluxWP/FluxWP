@@ -64,7 +64,8 @@ function flxs_system_checks() {
 
 	/* ---------- Kurulum ---------- */
 	$tables  = array( 'people', 'templates', 'certificates', 'batches', 'messages', 'providers', 'logs', 'events' );
-	$found   = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'flxs_' ) . '%' ) );
+	// People and events live in the shared FluxWP tables (flx_people, flx_events) since 2.0.0.
+	$found   = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'flx' ) . '%' ) );
 	$missing = array();
 	foreach ( $tables as $t ) {
 		if ( ! in_array( flxs_table( $t ), $found, true ) ) {

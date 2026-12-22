@@ -1,0 +1,3 @@
+query FlxChatPromptTemplates {
+  flxChatPromptTemplates { key label text }
+}

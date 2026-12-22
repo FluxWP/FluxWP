@@ -1,0 +1,7 @@
+mutation FlxCertificateEventSave($input: FlxCertificateEventSaveInput!) {
+  flxCertificateEventSave(input: $input) {
+    event { databaseId }
+    adopted
+    errors { code field message }
+  }
+}

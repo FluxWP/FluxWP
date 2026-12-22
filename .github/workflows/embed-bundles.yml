@@ -18,6 +18,7 @@ on:
       - 'tools/fluxapp/check-bundles.sh'
       - 'tools/fluxapp/verify-bundle.mjs'
       - 'tools/fluxapp/version-imports.sh'
+      - 'tools/fluxapp/scope-css.test.ts'
       - '.github/workflows/embed-bundles.yml'
 
 permissions:
@@ -36,5 +37,7 @@ jobs:
         with:
           node-version: 22
       - run: bun install --frozen-lockfile
+      - name: Bundle CSS stays inside the screen
+        run: bun test tools/fluxapp/scope-css.test.ts
       - name: Embedded bundles match the sources
         run: bash tools/fluxapp/check-bundles.sh "origin/${{ github.base_ref }}"

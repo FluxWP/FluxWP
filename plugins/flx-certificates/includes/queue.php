@@ -122,9 +122,7 @@ function flxs_enqueue( array $m ) {
 		return new WP_Error( 'flxs_db', 'Kuyruğa eklenemedi: ' . $wpdb->last_error );
 	}
 	$id = (int) $wpdb->insert_id;
-	if ( ! empty( $m['certificate_id'] ) ) {
-		FLXS_Records::purge_certificate( array( 'id' => (int) $m['certificate_id'] ) ); // The delivery counts of that certificate changed.
-	}
+	flxs_purge_message( $m );
 	if ( empty( $m['batch_id'] ) ) {
 		flxs_log(
 			'message_queued',
@@ -215,7 +213,7 @@ function flxs_queue_runner_name() {
 	if ( function_exists( 'as_schedule_single_action' ) ) {
 		return 'Action Scheduler';
 	}
-	return ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ? 'WP-Cron (sunucu cron\'u)' : 'WP-Cron';
+	return ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ? __( 'WP-Cron (server cron)', 'flx-certificates' ) : 'WP-Cron';
 }
 
 function flxs_acquire_lock( $ttl = 90 ) {
@@ -309,7 +307,7 @@ function flxs_process_message( $row ) {
 	$t        = flxs_table( 'messages' );
 	$provider = $row['provider_id'] ? flxs_get_provider( $row['provider_id'] ) : ( 'email' === $row['channel'] ? flxs_wpmail_provider() : null );
 	if ( ! $provider || ! $provider['active'] ) {
-		$res = array( 'ok' => false, 'error' => 'Sağlayıcı silinmiş ya da pasif.', 'retry' => false );
+		$res = array( 'ok' => false, 'error' => __( 'The connection was deleted or is not active.', 'flx-certificates' ), 'retry' => false );
 	} else {
 		$res = flxs_provider_send( $provider, $row );
 	}
@@ -338,6 +336,7 @@ function flxs_process_message( $row ) {
 			),
 			array( 'id' => $row['id'] )
 		);
+		flxs_purge_message( $row );
 		flxs_log( 'message_sent', 'message', $row['id'], $label, $ctx + array( 'external_id' => $res['external_id'] ), $who );
 		do_action( 'flxs_message_sent', $row, $res );
 		return true;
@@ -357,9 +356,18 @@ function flxs_process_message( $row ) {
 		),
 		array( 'id' => $row['id'] )
 	);
+	flxs_purge_message( $row );
 	flxs_log( $can_retry ? 'message_retry' : 'message_failed', 'message', $row['id'], $label . ' · ' . $res['error'], $ctx, $who );
 	do_action( 'flxs_message_failed', $row, $res, $can_retry );
 	return false;
+}
+
+/** Cached answers with this message in them: the queue and the delivery counts of its certificate. */
+function flxs_purge_message( $m ) {
+	FLXS_Records::purge( array( FLXS_Records::TAG_QUEUE ) );
+	if ( ! empty( $m['certificate_id'] ) ) {
+		FLXS_Records::purge_certificate( array( 'id' => (int) $m['certificate_id'] ) );
+	}
 }
 
 function flxs_get_message( $id ) {
@@ -373,12 +381,21 @@ function flxs_retry_message( $id ) {
 	if ( ! $m || ! in_array( $m['status'], array( 'failed', 'cancelled' ), true ) ) {
 		return false;
 	}
-	$wpdb->update(
-		flxs_table( 'messages' ),
-		array( 'status' => 'queued', 'scheduled_at' => flxs_now(), 'max_attempts' => (int) $m['attempts'] + max( 1, (int) flxs_setting( 'max_attempts' ) ), 'updated_at' => flxs_now() ),
-		array( 'id' => $id )
+	// Only the request that moves the row counts: a second click finds it queued already.
+	$moved = $wpdb->query(
+		$wpdb->prepare(
+			'UPDATE ' . flxs_table( 'messages' ) . " SET status = 'queued', scheduled_at = %s, max_attempts = %d, updated_at = %s WHERE id = %d AND status IN ('failed','cancelled')", // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			flxs_now(),
+			(int) $m['attempts'] + max( 1, (int) flxs_setting( 'max_attempts' ) ),
+			flxs_now(),
+			$id
+		)
 	);
-	flxs_log( 'message_retry', 'message', $id, 'Elle yeniden deneme · ' . $m['recipient_name'], array( 'recipient' => $m['recipient'] ) );
+	if ( 1 !== (int) $moved ) {
+		return false;
+	}
+	flxs_purge_message( $m );
+	flxs_log( 'message_retry', 'message', $id, __( 'Sent again by hand', 'flx-certificates' ) . ' · ' . $m['recipient_name'], array( 'recipient' => $m['recipient'] ) );
 	return true;
 }
 
@@ -388,7 +405,10 @@ function flxs_cancel_message( $id ) {
 	if ( ! $m || 'queued' !== $m['status'] ) {
 		return false;
 	}
-	$wpdb->update( flxs_table( 'messages' ), array( 'status' => 'cancelled', 'updated_at' => flxs_now() ), array( 'id' => $id, 'status' => 'queued' ) );
+	if ( 1 !== (int) $wpdb->update( flxs_table( 'messages' ), array( 'status' => 'cancelled', 'updated_at' => flxs_now() ), array( 'id' => $id, 'status' => 'queued' ) ) ) {
+		return false; // The queue took it in the meantime.
+	}
+	flxs_purge_message( $m );
 	flxs_log( 'message_cancelled', 'message', $id, $m['recipient_name'] . ' · ' . flxs_channel_label( $m['channel'] ), array( 'recipient' => $m['recipient'] ) );
 	return true;
 }
@@ -464,166 +484,7 @@ function flxs_query_messages( $args = array() ) {
  * @param bool  $dry  true: yalnızca önizleme
  */
 function flxs_bulk_send( array $spec, $dry = false ) {
-	global $wpdb;
-	$channel = $spec['channel'] ?? '';
-	if ( ! isset( flxs_channels()[ $channel ] ) ) {
-		return new WP_Error( 'flxs_channel', 'Kanal seçin.' );
-	}
-	$provider = flxs_resolve_provider( $channel, (int) ( $spec['provider_id'] ?? 0 ) );
-	if ( ! $provider ) {
-		return new WP_Error( 'flxs_no_provider', flxs_channel_label( $channel ) . ' için aktif sağlayıcı yok.' );
-	}
-	$subject = (string) ( $spec['subject'] ?? '' );
-	$body    = (string) ( $spec['body'] ?? '' );
-	$mode    = $spec['mode'] ?? 'certificates';
-	$items   = array();
-	$skipped = array();
-	$seen    = array();
-
-	if ( 'certificates' === $mode ) {
-		$ids = array_filter( array_map( 'intval', (array) ( $spec['certificate_ids'] ?? array() ) ) );
-		if ( ! $ids && ! empty( $spec['template_id'] ) ) {
-			$ids = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . flxs_table( 'certificates' ) . " WHERE template_id = %d AND status = 'active'", $spec['template_id'] ) ) );
-		}
-		foreach ( $ids as $id ) {
-			$cert = flxs_get_certificate( $id );
-			if ( ! $cert ) {
-				continue;
-			}
-			if ( 'revoked' === $cert['status'] ) {
-				$skipped[] = $cert['number'] . ': iptal edilmiş';
-				continue;
-			}
-			$m = flxs_build_certificate_message( $cert, $channel, array( 'subject' => $subject, 'body' => $body ) );
-			if ( is_wp_error( $m ) ) {
-				$skipped[] = $cert['number'] . ': ' . $m->get_error_message();
-				continue;
-			}
-			$items[] = $m;
-		}
-	} else {
-		$people = array();
-		if ( 'list' === $mode ) {
-			foreach ( preg_split( '/\r?\n/', (string) ( $spec['list'] ?? '' ) ) as $line ) {
-				$line = trim( $line );
-				if ( '' === $line ) {
-					continue;
-				}
-				$parts = array_map( 'trim', preg_split( '/[;,\t]/', $line ) );
-				$name  = '';
-				$addr  = '';
-				foreach ( $parts as $p ) {
-					if ( ( 'email' === $channel && is_email( $p ) ) || ( 'email' !== $channel && flxs_normalize_phone( $p ) ) ) {
-						$addr = $p;
-					} elseif ( '' !== $p ) {
-						$name = $p;
-					}
-				}
-				if ( ! $addr ) {
-					$skipped[] = $line . ': adres okunamadı';
-					continue;
-				}
-				$known = 'email' === $channel ? flxs_find_person_by_email( $addr ) : flxs_find_person_by_phone( $addr );
-				if ( $known ) {
-					$people[] = $known;
-				} else {
-					$people[] = array( 'id' => 0, 'name' => $name, 'phone' => flxs_normalize_phone( $addr ), 'email' => strtolower( $addr ) );
-				}
-			}
-		} else {
-			$pt  = flxs_table( 'people' );
-			$ct  = flxs_table( 'certificates' );
-			$ids = array_filter( array_map( 'intval', (array) ( $spec['person_ids'] ?? array() ) ) );
-			if ( $ids ) {
-				$people = $wpdb->get_results( "SELECT * FROM $pt WHERE id IN (" . implode( ',', $ids ) . ')', ARRAY_A );
-			} elseif ( ! empty( $spec['template_id'] ) ) {
-				$people = $wpdb->get_results( $wpdb->prepare( "SELECT DISTINCT p.* FROM $pt p INNER JOIN $ct c ON c.person_id = p.id WHERE c.template_id = %d AND c.status = 'active'", $spec['template_id'] ), ARRAY_A );
-			} else {
-				$people = $wpdb->get_results( "SELECT * FROM $pt p WHERE " . flxs_people_mine_sql( 'p' ) . ' ORDER BY p.id', ARRAY_A ); // phpcs:ignore
-			}
-		}
-		if ( '' === trim( $body ) ) {
-			return new WP_Error( 'flxs_body', 'Mesaj metni boş.' );
-		}
-		foreach ( $people as $p ) {
-			$addr = 'email' === $channel ? (string) $p['email'] : (string) $p['phone'];
-			if ( ! $addr ) {
-				$skipped[] = ( $p['name'] ? $p['name'] : '#' . $p['id'] ) . ': ' . ( 'email' === $channel ? 'e-posta yok' : 'telefon yok' );
-				continue;
-			}
-			$vars = array(
-				'ad_soyad' => $p['name'],
-				'ad'       => flxs_first_name( $p['name'] ),
-				'site'     => get_bloginfo( 'name' ),
-				'kurum'    => flxs_setting( 'org_name' ),
-				'link'     => '',
-				'buton'    => '',
-			);
-			if ( ! empty( $p['id'] ) ) {
-				$last = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . flxs_table( 'certificates' ) . " WHERE person_id = %d AND status = 'active' ORDER BY id DESC LIMIT 1", $p['id'] ), ARRAY_A );
-				if ( $last ) {
-					$vars['link']         = flxs_certificate_url( $last );
-					$vars['sertifika']    = $last['title'];
-					$vars['sertifika_no'] = $last['number'];
-					$vars['buton']        = 'email' === $channel ? '{buton}' : $vars['link'];
-				}
-			}
-			$items[] = array(
-				'recipient'      => $addr,
-				'recipient_name' => $p['name'],
-				'person_id'      => (int) $p['id'],
-				'certificate_id' => isset( $last ) && $last ? (int) $last['id'] : 0,
-				'subject'        => trim( flxs_fill( $subject, $vars ) ),
-				'body'           => trim( flxs_fill( $body, $vars ) ),
-			);
-			unset( $last );
-		}
-	}
-
-	// Aynı adrese aynı metni iki kez gönderme
-	$uniq = array();
-	foreach ( $items as $it ) {
-		$k = strtolower( $it['recipient'] ) . '|' . md5( $it['body'] );
-		if ( isset( $seen[ $k ] ) ) {
-			$skipped[] = $it['recipient_name'] . ': tekrar eden alıcı';
-			continue;
-		}
-		$seen[ $k ] = 1;
-		$uniq[]     = $it;
-	}
-	$items = $uniq;
-
-	if ( $dry ) {
-		$delay = (float) ( $provider['config']['delay'] ?? 0 );
-		return array(
-			'count'    => count( $items ),
-			'skipped'  => $skipped,
-			'samples'  => array_slice( $items, 0, 3 ),
-			'provider' => $provider['name'],
-			'duration' => $delay > 0 ? (int) ceil( count( $items ) * $delay ) : 0,
-		);
-	}
-	if ( ! $items ) {
-		return new WP_Error( 'flxs_empty', 'Gönderilecek alıcı yok.' . ( $skipped ? ' Atlanan: ' . count( $skipped ) : '' ) );
-	}
-
-	$name  = ! empty( $spec['name'] ) ? $spec['name'] : flxs_channel_label( $channel ) . ' toplu gönderim · ' . wp_date( 'd.m.Y H:i' );
-	$batch = flxs_create_batch( $name, $channel, $mode, array( 'provider' => $provider['name'], 'skipped' => $skipped ) );
-	$n     = 0;
-	foreach ( $items as $it ) {
-		$it['channel']     = $channel;
-		$it['provider_id'] = (int) $provider['id'];
-		$it['batch_id']    = $batch;
-		$it['source']      = 'bulk';
-		$r                 = flxs_enqueue( $it );
-		if ( ! is_wp_error( $r ) ) {
-			++$n;
-		}
-	}
-	$wpdb->update( flxs_table( 'batches' ), array( 'total' => $n ), array( 'id' => $batch ) );
-	flxs_log( 'batch_created', 'batch', $batch, sprintf( '%s · %d alıcı · %s', $name, $n, $provider['name'] ), array( 'mode' => $mode, 'channel' => $channel, 'skipped' => count( $skipped ) ) );
-	flxs_kick_queue();
-	return array( 'batch_id' => $batch, 'queued' => $n, 'skipped' => $skipped );
+	return FLXS_Bulk_Service::classic( FLXS_Bulk_Service::spec( $spec ), (bool) $dry );
 }
 
 function flxs_recent_batches( $limit = 5 ) {

@@ -399,55 +399,6 @@ final class FLXS_Certificate_Service {
 	}
 
 	/**
-	 * Admin-post bulk. Returns the redirect the classic handler used.
-	 *
-	 * @param int[] $ids Ids.
-	 * @return array{page:string,args:array<string,string>}
-	 */
-	public static function bulk_admin( array $ids, string $action, int $event, int $ref ): array {
-		$ids = array_values( array_filter( array_map( static fn ( $v ): int => FLXS_Val::int( $v ), $ids ) ) );
-		if ( ! $ids ) {
-			return array( 'page' => 'flxs', 'args' => array( 'flxs_err' => __( 'No certificates selected.', 'flx-certificates' ) ) );
-		}
-		if ( 0 === strpos( $action, 'send_' ) ) {
-			$ch = substr( $action, 5 );
-			if ( ! flxs_can_bulk() ) {
-				$n = 0;
-				foreach ( array_slice( $ids, 0, 20 ) as $id ) {
-					$c = flxs_get_certificate( $id );
-					if ( $c && flxs_user_can_edit_certificate( $c ) ) {
-						$r = flxs_send_certificate( $c, array( $ch ) );
-						$n += is_wp_error( $r[ $ch ] ?? null ) ? 0 : 1;
-					}
-				}
-				flxs_kick_queue();
-				return array( 'page' => 'flxs-kuyruk', 'args' => array( 'flxs_msg' => sprintf( __( '%d messages queued.', 'flx-certificates' ), $n ) ) );
-			}
-			return array( 'page' => 'flxs-toplu', 'args' => array( 'ids' => implode( ',', $ids ), 'channel' => $ch ) );
-		}
-		$n = 0;
-		foreach ( $ids as $id ) {
-			$c = flxs_get_certificate( $id );
-			if ( ! $c || ! flxs_user_can_edit_certificate( $c ) ) {
-				continue;
-			}
-			if ( 'revoke' === $action ) {
-				$n += flxs_set_certificate_status( $id, 'revoked' ) ? 1 : 0;
-			} elseif ( 'restore' === $action ) {
-				$n += flxs_set_certificate_status( $id, 'active' ) ? 1 : 0;
-			} elseif ( 'event' === $action ) {
-				$n += true === flxs_set_certificate_event( $id, $event ) ? 1 : 0;
-			} elseif ( 'ref' === $action ) {
-				$n += flxs_set_certificate_ref( $id, $ref ) ? 1 : 0;
-			} elseif ( 'delete' === $action && flxs_can_manage() ) {
-				$n += flxs_delete_certificate( $id ) ? 1 : 0;
-			}
-			self::changed( $c );
-		}
-		return array( 'page' => 'flxs', 'args' => array( 'flxs_msg' => sprintf( __( '%d certificates updated.', 'flx-certificates' ), $n ) ) );
-	}
-
-	/**
 	 * GraphQL bulk. Send-to-queue for staff without flxs_bulk; managers get the classic bulk address.
 	 *
 	 * @param int[] $ids Ids.
@@ -670,8 +621,8 @@ final class FLXS_Certificate_Service {
 				'active' => 'active' === ( $t['status'] ?? '' ),
 			);
 		}
-		$evn    = function_exists( 'flxs_event_counts' ) ? flxs_event_counts() : self::event_counts();
-		$refn   = function_exists( 'flxs_ref_counts' ) ? flxs_ref_counts() : self::ref_counts();
+		$evn    = self::event_counts();
+		$refn   = self::ref_counts();
 		$events = array();
 		foreach ( flxs_get_events() as $e ) {
 			$events[] = array(

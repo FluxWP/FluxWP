@@ -175,7 +175,7 @@ function flxs_stats( $args ) {
 
 	// Etiketler
 	foreach ( $by_ref as &$x ) {
-		$x['name'] = $x['id'] ? flxs_ref_label( $x['id'] ) : 'Referanssız';
+		$x['name'] = $x['id'] ? flxs_ref_label( $x['id'] ) : __( 'Without a referrer', 'flx-certificates' );
 	}
 	unset( $x );
 	$tpl_names = array();
@@ -183,11 +183,11 @@ function flxs_stats( $args ) {
 		$tpl_names[ (int) $tr['id'] ] = $tr['name'];
 	}
 	foreach ( $by_tpl as &$x ) {
-		$x['name'] = isset( $tpl_names[ $x['id'] ] ) ? $tpl_names[ $x['id'] ] : 'Silinmiş şablon';
+		$x['name'] = isset( $tpl_names[ $x['id'] ] ) ? $tpl_names[ $x['id'] ] : __( 'Deleted template', 'flx-certificates' );
 	}
 	unset( $x );
 	foreach ( $by_evt as &$x ) {
-		$x['name'] = $x['id'] ? ( flxs_event_label( $x['id'] ) ? flxs_event_label( $x['id'] ) : 'Silinmiş etkinlik' ) : 'Etkinliksiz';
+		$x['name'] = $x['id'] ? ( flxs_event_label( $x['id'] ) ? flxs_event_label( $x['id'] ) : __( 'Deleted event', 'flx-certificates' ) ) : __( 'Without an event', 'flx-certificates' );
 	}
 	unset( $x );
 	$sort = function ( $a, $b ) { return $b['fidan'] - $a['fidan'] ? $b['fidan'] - $a['fidan'] : $b['certs'] - $a['certs']; };

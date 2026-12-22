@@ -138,3 +138,5 @@ label.flx-chk.flx-chk, .flx-chk { position: relative; display: flex; align-items
 	html:not([data-flxfw-theme]) body.flx-dark { --flx-f-on: #111827; --flx-f-bg: #111827; --flx-f-line: #374151; --flx-f-ink: #F3F4F6; --flx-f-text: #D1D5DB; --flx-f-muted: #9CA3AF; --flx-f-ph: #6B7280; --flx-f-err: #F97066; --flx-f-err-bg: #2A1513; --flx-f-ok: #4ADE80; }
 }
 html.flxfw-dark, html.flxa-dark { --flx-f-on: #111827; --flx-f-bg: #111827; --flx-f-line: #374151; --flx-f-ink: #F3F4F6; --flx-f-text: #D1D5DB; --flx-f-muted: #9CA3AF; --flx-f-ph: #6B7280; --flx-f-err: #F97066; --flx-f-err-bg: #2A1513; --flx-f-ok: #4ADE80; }
+/* In the Flux Admin panel: the panel's own dark surfaces. */
+html.flxa-dark { --flx-f-bg: var(--flxa-surface, #111827); --flx-f-line: var(--flxa-border-strong, #374151); --flx-f-ink: var(--flxa-text, #F3F4F6); --flx-f-text: var(--flxa-text, #D1D5DB); --flx-f-muted: var(--flxa-muted, #9CA3AF); }

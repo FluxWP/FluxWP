@@ -1529,6 +1529,11 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 		box-shadow: 0 0 0 100vmax rgba(15, 23, 42, .38), 0 -8px 30px rgba(0, 0, 0, .18) !important;
 		animation: flxa-sheet-up .22s cubic-bezier(.2, .8, .2, 1);
 	}
+	/* Radix menüleri (ReUI DropdownMenu) transform ile taşınan bir sarmalayıcının içindedir; transform varken menünün "fixed"i
+	   ekrana değil sarmalayıcıya göredir (menü ince bir çubuğa dönüyordu). Telefonda sarmalayıcı da alta yerleşir. */
+	html body #wpbody [data-radix-popper-content-wrapper]:has(> [role=menu]:not(.flxa-nosheet)) {
+		inset: auto 0 0 !important; width: 100% !important; min-width: 0 !important; transform: none !important; z-index: 100120 !important;
+	}
 	html body #wpbody [role=menu]:not(.flxa-nosheet):not([aria-orientation=horizontal]):not([role=menu] [role=menu])::before,
 	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet):not([role=menu])::before {
 		content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--flxa-border, rgba(0, 0, 0, .18));

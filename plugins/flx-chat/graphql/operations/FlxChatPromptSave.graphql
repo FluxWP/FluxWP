@@ -1,0 +1,6 @@
+mutation FlxChatPromptSave($input: FlxChatPromptSaveInput!) {
+  flxChatPromptSave(input: $input) {
+    prompt { ...FlxChatPromptFields }
+    errors { code message field }
+  }
+}

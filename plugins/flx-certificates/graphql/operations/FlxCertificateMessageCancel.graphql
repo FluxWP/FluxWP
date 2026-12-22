@@ -1,0 +1,6 @@
+mutation FlxCertificateMessageCancel($input: FlxCertificateMessageCancelInput!) {
+  flxCertificateMessageCancel(input: $input) {
+    message { databaseId status }
+    errors { code field message }
+  }
+}
