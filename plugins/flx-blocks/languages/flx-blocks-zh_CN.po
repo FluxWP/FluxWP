@@ -83,7 +83,7 @@ msgid "Forms"
 msgstr "表格"
 
 msgid "Form"
-msgstr "形式"
+msgstr "表单"
 
 msgid "Form Archives"
 msgstr "档案"
@@ -188,10 +188,10 @@ msgid "Display lightbox image:"
 msgstr "显示光箱图像 :"
 
 msgid "Previous slide"
-msgstr "前li"
+msgstr "上一张幻灯片"
 
 msgid "Next slide"
-msgstr "下滑坡"
+msgstr "下一张幻灯片"
 
 msgid "Go to first slide"
 msgstr "跳转到第一张幻灯片"
@@ -212,10 +212,10 @@ msgid "Pause autoplay"
 msgstr "暂停自动播放"
 
 msgid "carousel"
-msgstr "carousel"
+msgstr "轮播"
 
 msgid "slide"
-msgstr "slide"
+msgstr "幻灯片"
 
 msgid "Select a slide to show"
 msgstr "选择li灯片以显示"
@@ -260,7 +260,7 @@ msgid "Progressbar Label"
 msgstr "进步栏标签"
 
 msgid "Play"
-msgstr "玩"
+msgstr "播放"
 
 msgid "Pause"
 msgstr "暂停"
@@ -416,7 +416,7 @@ msgid "Make a duplicate from this."
 msgstr "由此产生重复。"
 
 msgid "Duplicate"
-msgstr "重复"
+msgstr "复制"
 
 msgid "No post to duplicate has been supplied!"
 msgstr "没有提供重复的员额!"
@@ -747,13 +747,13 @@ msgid "Extra Small"
 msgstr "特别特别"
 
 msgid "Small"
-msgstr "小号"
+msgstr "小"
 
 msgid "Medium"
 msgstr "中等"
 
 msgid "Large"
-msgstr "大号"
+msgstr "大"
 
 msgid "Extra Large"
 msgstr "额外大"
@@ -1938,7 +1938,7 @@ msgid "form"
 msgstr "表格"
 
 msgid "button"
-msgstr "button"
+msgstr "按钮"
 
 msgid "icon"
 msgstr "图标"
@@ -1968,7 +1968,7 @@ msgid "Text"
 msgstr "文字"
 
 msgid "header"
-msgstr "header"
+msgstr "页眉"
 
 msgid "svg"
 msgstr "svg"
@@ -2647,3 +2647,1559 @@ msgstr "img"
 
 msgid "menu"
 msgstr "menu"
+
+msgid "People and care"
+msgstr "人与关怀"
+
+msgid "Places"
+msgstr "地点"
+
+msgid "Life and nature"
+msgstr "生活与自然"
+
+msgid "Money and work"
+msgstr "金钱与工作"
+
+msgid "Contact and time"
+msgstr "联系与时间"
+
+msgid "Things"
+msgstr "物品"
+
+msgid "Signs"
+msgstr "符号"
+
+msgid "Home page"
+msgstr "首页"
+
+msgid "About us"
+msgstr "关于我们"
+
+msgid "Contact"
+msgstr "联系我们"
+
+msgid "Donation page"
+msgstr "捐款页面"
+
+msgid "Legal text"
+msgstr "法律文本"
+
+msgid "FluxWP ready pages"
+msgstr "FluxWP 现成页面"
+
+msgid "Seven neighbours and one kitchen"
+msgstr "七位邻居，一间厨房"
+
+msgid "The first meals were cooked at home and carried by hand."
+msgstr "最初的饭菜在家里做好，再一份份送出去。"
+
+msgid "An association with members"
+msgstr "有了会员的协会"
+
+msgid "We were registered, opened our office and published our first yearly report."
+msgstr "我们完成注册，开设办公室，并发布了第一份年度报告。"
+
+msgid "The mobile clinic sets off"
+msgstr "流动诊所出发"
+
+msgid "A doctor and a nurse started visiting villages without a health centre."
+msgstr "一名医生和一名护士开始走访没有卫生站的村庄。"
+
+msgid "How we came here"
+msgstr "我们一路走来"
+
+msgid "Call, write or come by. We answer messages within one working day."
+msgstr "欢迎来电、来信或来访。我们会在一个工作日内回复。"
+
+msgid "Donate"
+msgstr "捐款"
+
+msgid "Choose a purpose and an amount. You get your receipt by e-mail straight away."
+msgstr "选择用途和金额，收据会立即通过电子邮件发送给您。"
+
+msgid "Privacy notice"
+msgstr "隐私声明"
+
+msgid "Which details we keep, why, for how long, and what you can ask of us."
+msgstr "我们保存哪些信息、为什么保存、保存多久，以及您可以向我们提出哪些要求。"
+
+msgid "Who is responsible"
+msgstr "负责方"
+
+msgid "Write the name, address and e-mail of the organisation here."
+msgstr "请在此填写机构的名称、地址和电子邮件。"
+
+msgid "What we collect"
+msgstr "我们收集什么"
+
+msgid "List the details each form asks for, and why it needs them."
+msgstr "请列出每个表单要求填写的信息以及原因。"
+
+msgid "How long we keep it"
+msgstr "保存多久"
+
+msgid "Say how long you keep each kind of detail, and which law asks for it."
+msgstr "请说明每类信息保存多久，以及依据哪项法律。"
+
+msgid "Your rights"
+msgstr "您的权利"
+
+msgid "Explain how somebody can see, correct or delete their details."
+msgstr "请说明如何查看、更正或删除自己的信息。"
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "此预览已过期、已被打开过，或属于其他人。请重新获取。"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Preview: this change is not saved. The link worked once; ask for a new one to see it again."
+msgstr "预览：此更改尚未保存。链接只能使用一次；要再次查看，请重新获取。"
+
+msgid "FluxWP sections: page opening"
+msgstr "FluxWP 区块：页面开头"
+
+msgid "FluxWP sections: content"
+msgstr "FluxWP 区块：内容"
+
+msgid "FluxWP sections: people and trust"
+msgstr "FluxWP 区块：人物与信任"
+
+msgid "FluxWP sections: donate and contact"
+msgstr "FluxWP 区块：捐款与联系"
+
+msgid "An object with field names is expected."
+msgstr "需要一个带字段名的对象。"
+
+msgid "There is no such field. Fields: %s"
+msgstr "没有这个字段。可用字段：%s"
+
+msgid "This field is required."
+msgstr "此字段为必填项。"
+
+msgid "A text is expected."
+msgstr "需要文本。"
+
+msgid "The text is too long: %1$d characters, at most %2$d."
+msgstr "文本过长：%1$d 个字符，最多 %2$d 个。"
+
+msgid "A list is expected."
+msgstr "需要一个列表。"
+
+msgid "The list has %1$d items; %2$d to %3$d are allowed."
+msgstr "列表有 %1$d 项；允许 %2$d 到 %3$d 项。"
+
+msgid "This value is not allowed. Use one of: %s"
+msgstr "不允许使用此值。请使用以下之一：%s"
+
+msgid "This value cannot be used here."
+msgstr "此处不能使用这个值。"
+
+msgid "There is no icon with this name."
+msgstr "没有这个名称的图标。"
+
+msgid "There is no image with this ID in the media library."
+msgstr "媒体库中没有此 ID 的图片。"
+
+msgid "There is no page with this ID."
+msgstr "没有此 ID 的页面。"
+
+msgid "Plain"
+msgstr "简洁"
+
+msgid "Small label"
+msgstr "小标签"
+
+msgid "A few words above the heading."
+msgstr "标题上方的几个字。"
+
+msgid "Introduction"
+msgstr "简介"
+
+msgid "Heading alignment"
+msgstr "标题对齐"
+
+msgid "Start"
+msgstr "起始位置"
+
+msgid "Center"
+msgstr "居中"
+
+msgid "Legal name"
+msgstr "法定名称"
+
+msgid "Tagline"
+msgstr "标语"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Founded"
+msgstr "成立时间"
+
+msgid "Registration number"
+msgstr "登记号码"
+
+msgid "Tax office"
+msgstr "税务机关"
+
+msgid "Tax number"
+msgstr "税号"
+
+msgid "Address"
+msgstr "地址"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Email"
+msgstr "电子邮件"
+
+msgid "Map"
+msgstr "地图"
+
+msgid "Bank"
+msgstr "银行"
+
+msgid "Account holder"
+msgstr "账户持有人"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Open the map"
+msgstr "打开地图"
+
+msgid "Play the video"
+msgstr "播放视频"
+
+msgid "(opens in a new tab)"
+msgstr "（在新标签页中打开）"
+
+msgid "Show the map"
+msgstr "显示地图"
+
+msgid "The map is loaded from Google when you click."
+msgstr "点击后才会从 Google 加载地图。"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Path"
+msgstr "页面路径"
+
+msgid "Section types"
+msgstr "区块类型"
+
+msgid "Read the sections of a page"
+msgstr "读取页面的区块"
+
+msgid "Preview a change of sections"
+msgstr "预览区块更改"
+
+msgid "Change the sections of a page"
+msgstr "更改页面的区块"
+
+msgid "Send the `base` value you got when reading the page."
+msgstr "请发送读取页面时得到的 `base` 值。"
+
+msgid "The change is not applied. Show the preview link to the person; it waits for approval."
+msgstr "更改尚未应用。请把预览链接给对方查看；正在等待批准。"
+
+msgid "Page colour"
+msgstr "页面颜色"
+
+msgid "Soft"
+msgstr "柔和"
+
+msgid "Brand colour"
+msgstr "品牌色"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Accent colour"
+msgstr "强调色"
+
+msgid "You are not allowed to edit this page."
+msgstr "您无权编辑此页面。"
+
+msgid "This kind of content has no sections."
+msgstr "此类内容没有区块。"
+
+msgid "The page has been changed since you read it. Read it again and repeat your change."
+msgstr "您读取之后页面已被更改。请重新读取并再次进行更改。"
+
+msgid "A list of 1 to %d operations is expected."
+msgstr "需要包含 1 到 %d 个操作的列表。"
+
+msgid "Unknown operation. Use add, update, move, remove or replace_all."
+msgstr "未知操作。请使用 add、update、move、remove 或 replace_all。"
+
+msgid "The page would be too large."
+msgstr "页面会变得过大。"
+
+msgid "%s: added"
+msgstr "%s：已添加"
+
+msgid "The type of this section is not available now, so it cannot be changed. It can be moved or removed."
+msgstr "此区块的类型目前不可用，因此无法更改。可以移动或移除。"
+
+msgid "The type of a section cannot be changed: remove it and add another."
+msgstr "区块的类型不能更改：请移除后添加新的区块。"
+
+msgid "%1$s: %2$s changed from “%3$s” to “%4$s”"
+msgstr "%1$s：%2$s从“%3$s”改为“%4$s”"
+
+msgid "Say where to: after, before or at."
+msgstr "请说明位置：after、before 或 at。"
+
+msgid "%1$s: moved from place %2$d to %3$d"
+msgstr "%1$s：从第 %2$d 位移到第 %3$d 位"
+
+msgid "%s: removed"
+msgstr "%s：已移除"
+
+msgid "A list of sections is expected."
+msgstr "需要区块列表。"
+
+msgid "%d other block: removed"
+msgid_plural "%d other blocks: removed"
+msgstr[0] "其他 %d 个块：已移除"
+
+msgid "A section is expected."
+msgstr "需要一个区块。"
+
+msgid "There is no section with this key. Keys on the page: %s"
+msgstr "没有使用此键的区块。页面上的键：%s"
+
+msgid "`at` is a number from 0, \"start\" or \"end\"."
+msgstr "`at` 是从 0 开始的数字、\"start\" 或 \"end\"。"
+
+msgid "There is no such section type. Types: %s"
+msgstr "没有这种区块类型。可用类型：%s"
+
+msgid "A key has small letters, digits and \"-\", and is used once on a page."
+msgstr "键由小写字母、数字和 \"-\" 组成，在一个页面上只能使用一次。"
+
+msgid "There is no such item in the list."
+msgstr "列表中没有这一项。"
+
+msgid "%1$s: %2$s was filled in"
+msgstr "%1$s：已填写%2$s"
+
+msgid "%1$s: %2$s was emptied"
+msgstr "%1$s：已清空%2$s"
+
+msgid "%1$s: %2$s changed"
+msgstr "%1$s：已更改%2$s"
+
+msgid "%1$s: the order of %2$s changed"
+msgstr "%1$s：已更改%2$s的顺序"
+
+msgid "%1$s, %3$s %2$d"
+msgstr "%1$s，%3$s %2$d"
+
+msgid "%1$s: %2$s “%3$s” was removed or changed"
+msgstr "%1$s：%2$s“%3$s”已移除或更改"
+
+msgid "%1$s: %2$s “%3$s” was added"
+msgstr "%1$s：已添加%2$s“%3$s”"
+
+msgid "“%1$s” (%2$s)"
+msgstr "“%1$s”（%2$s）"
+
+msgid "on"
+msgstr "开"
+
+msgid "off"
+msgstr "关"
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d 项"
+
+msgid "look"
+msgstr "外观"
+
+msgid "tone"
+msgstr "色调"
+
+msgid "space"
+msgstr "间距"
+
+msgid "visibility"
+msgstr "可见性"
+
+msgid "anchor"
+msgstr "锚点"
+
+msgid "%s has this page open in the editor now. Saving there will not take in this change."
+msgstr "%s 正在编辑器中打开此页面。如果在那里保存，此更改将会丢失。"
+
+msgid "Somebody"
+msgstr "某人"
+
+msgid "Bank account"
+msgstr "银行账户"
+
+msgid "Bank accounts"
+msgstr "银行账户"
+
+msgid "Accounts for bank transfers; read from the site's payment settings, so there is one place to change them."
+msgstr "用于转账的账户；从网站的支付设置中读取，因此只需在一处修改。"
+
+msgid "transfer"
+msgstr "转账"
+
+msgid "account"
+msgstr "账户"
+
+msgid "Cards"
+msgstr "卡片"
+
+msgid "Rows"
+msgstr "行"
+
+msgid "Note"
+msgstr "备注"
+
+msgid "What to write in the description of the transfer."
+msgstr "转账附言中应填写的内容。"
+
+msgid "Give by bank transfer"
+msgstr "通过银行转账捐款"
+
+msgid "Write <strong>your name and the purpose</strong> in the description. Send us your e-mail address if you want a receipt."
+msgstr "请在附言中写明<strong>您的姓名和捐款用途</strong>。如需收据，请把电子邮件地址发给我们。"
+
+msgid "Programmes, services or pages side by side, with a picture or an icon."
+msgstr "项目、服务或页面并排显示，配图片或图标。"
+
+msgid "services"
+msgstr "服务"
+
+msgid "programmes"
+msgstr "项目"
+
+msgid "features"
+msgstr "特点"
+
+msgid "Picture on top"
+msgstr "图片在上"
+
+msgid "Text only"
+msgstr "仅文字"
+
+msgid "Text on the picture"
+msgstr "文字在图片上"
+
+msgid "Card"
+msgstr "卡片"
+
+msgid "Picture"
+msgstr "图片"
+
+msgid "Title"
+msgstr "标题"
+
+msgid "Link"
+msgstr "链接"
+
+msgid "The whole card becomes clickable."
+msgstr "整张卡片都可以点击。"
+
+msgid "Link to all"
+msgstr "查看全部的链接"
+
+msgid "Columns"
+msgstr "列数"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Picture shape"
+msgstr "图片形状"
+
+msgid "Landscape"
+msgstr "横向"
+
+msgid "Square"
+msgstr "方形"
+
+msgid "Portrait"
+msgstr "纵向"
+
+msgid "What your support does"
+msgstr "您的支持能做什么"
+
+msgid "Four programmes, one address. Choose the one that is close to your heart."
+msgstr "四个项目，一个地址。选择您最关心的那一个。"
+
+msgid "Community kitchen"
+msgstr "社区厨房"
+
+msgid "A hot meal every weekday for 320 people, cooked and carried by volunteers."
+msgstr "每个工作日为 320 人提供热饭，由志愿者烹饪和配送。"
+
+msgid "About the kitchen"
+msgstr "了解厨房"
+
+msgid "Scholarships"
+msgstr "奖学金"
+
+msgid "Monthly support and a mentor for students, from ninth grade to graduation."
+msgstr "从九年级到毕业，为学生提供每月资助和一位导师。"
+
+msgid "About scholarships"
+msgstr "了解奖学金"
+
+msgid "Mobile clinic"
+msgstr "流动诊所"
+
+msgid "A doctor and a nurse visit eleven villages that have no health centre."
+msgstr "一名医生和一名护士走访十一个没有卫生站的村庄。"
+
+msgid "About the clinic"
+msgstr "了解诊所"
+
+msgid "Get directions"
+msgstr "获取路线"
+
+msgid "Address, phone and e-mail from the organisation profile, with a form or a map."
+msgstr "来自机构资料的地址、电话和电子邮件，并配有表单或地图。"
+
+msgid "address"
+msgstr "地址"
+
+msgid "phone"
+msgstr "电话"
+
+msgid "map"
+msgstr "地图"
+
+msgid "Details and form"
+msgstr "联系信息和表单"
+
+msgid "Details and map"
+msgstr "联系信息和地图"
+
+msgid "Details to show"
+msgstr "要显示的信息"
+
+msgid "Filled in once under Flux Setup › Organisation. Empty ones are not shown."
+msgstr "在 Flux Setup › 组织简介 中填写一次即可。空项不会显示。"
+
+msgid "More details"
+msgstr "更多信息"
+
+msgid "Detail"
+msgstr "信息"
+
+msgid "Heading of the form"
+msgstr "表单标题"
+
+msgid "Place on the map"
+msgstr "地图上的位置"
+
+msgid "An address or the name of the place. Empty: the address of the organisation. The map loads after a click."
+msgstr "地址或地点名称。留空则使用机构地址。点击后才加载地图。"
+
+msgid "Come by, call or write"
+msgstr "来访、来电或来信"
+
+msgid "The door is open on weekdays. The coffee is always on."
+msgstr "工作日大门敞开，咖啡一直都有。"
+
+msgid "Opening hours"
+msgstr "开放时间"
+
+msgid "Monday to Friday 09:00 – 18:00\nSaturday 10:00 – 14:00"
+msgstr "周一至周五 09:00 – 18:00\n周六 10:00 – 14:00"
+
+msgid "How to get here"
+msgstr "如何到达"
+
+msgid "Two minutes on foot from the central station, step-free entrance on the left."
+msgstr "从中央车站步行两分钟，左侧有无台阶入口。"
+
+msgid "Call to action"
+msgstr "行动号召"
+
+msgid "One sentence and one or two buttons, before visitors leave the page."
+msgstr "在访客离开页面之前，用一句话加一两个按钮。"
+
+msgid "banner"
+msgstr "横幅"
+
+msgid "donate"
+msgstr "捐款"
+
+msgid "Band"
+msgstr "色带"
+
+msgid "Box"
+msgstr "方框"
+
+msgid "On a picture"
+msgstr "在图片上"
+
+msgid "First button"
+msgstr "第一个按钮"
+
+msgid "Second button"
+msgstr "第二个按钮"
+
+msgid "One meal costs less than a coffee"
+msgstr "一顿饭比一杯咖啡还便宜"
+
+msgid "Join 1,240 people who give every month."
+msgstr "加入每月捐款的 1,240 人。"
+
+msgid "Give monthly"
+msgstr "每月捐款"
+
+msgid "Give once"
+msgstr "捐款一次"
+
+msgid "I give for"
+msgstr "捐款用途"
+
+msgid "You choose the amount on the next page."
+msgstr "金额在下一页选择。"
+
+msgid "%1$s of %2$s"
+msgstr "%1$s / %2$s"
+
+msgid "from %s"
+msgstr "%s 起"
+
+msgid "Donation form, cards of your donation types, or a quick choice of purpose and amount."
+msgstr "捐款表单、捐款类型卡片，或快速选择用途和金额。"
+
+msgid "donation"
+msgstr "捐款"
+
+msgid "gift"
+msgstr "礼物"
+
+msgid "campaign"
+msgstr "活动"
+
+msgid "Donation types"
+msgstr "捐款类型"
+
+msgid "Quick start"
+msgstr "快速开始"
+
+msgid "This section needs Flux Donate."
+msgstr "此区块需要 Flux Donate。"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "None chosen: every type that is open now."
+msgstr "未选择：显示目前开放的所有类型。"
+
+msgid "Donation type"
+msgstr "捐款类型"
+
+msgid "Where the cards lead. Empty: the page set in Flux Donate."
+msgstr "卡片链接到的页面。留空：使用 Flux Donate 中设置的页面。"
+
+msgid "Empty: the donation options of the shop, or the form linked to the donation type."
+msgstr "留空：使用商店的捐款选项，或与捐款类型关联的表单。"
+
+msgid "Reasons to trust"
+msgstr "信任的理由"
+
+msgid "Reason"
+msgstr "理由"
+
+msgid "Show how much was raised"
+msgstr "显示已筹金额"
+
+msgid "Choose what you want to support"
+msgstr "选择您想支持的项目"
+
+msgid "Your gift is used for the purpose you choose."
+msgstr "您的捐款将用于您选择的用途。"
+
+msgid "Your receipt arrives by e-mail straight away"
+msgstr "收据立即通过电子邮件送达"
+
+msgid "Payment on the bank's own secure page"
+msgstr "在银行自己的安全页面付款"
+
+msgid "Used within thirty days"
+msgstr "三十天内使用"
+
+msgid "Organisation details"
+msgstr "机构信息"
+
+msgid "Legal name, tax number, address: read from the organisation profile, so they are the same everywhere."
+msgstr "法定名称、税号、地址：从机构资料中读取，因此各处一致。"
+
+msgid "imprint"
+msgstr "机构声明"
+
+msgid "tax number"
+msgstr "税号"
+
+msgid "company"
+msgstr "公司"
+
+msgid "Table"
+msgstr "表格"
+
+msgid "More lines"
+msgstr "更多行"
+
+msgctxt "line of a list"
+msgid "Line"
+msgstr "行"
+
+msgid "Value"
+msgstr "值"
+
+msgid "Copy buttons"
+msgstr "复制按钮"
+
+msgid "Official details"
+msgstr "官方信息"
+
+msgid "For invoices, agreements and applications."
+msgstr "用于发票、协议和申请。"
+
+msgid "Board"
+msgstr "理事会"
+
+msgid "Seven members, elected every two years"
+msgstr "七名成员，每两年选举一次"
+
+msgid "Auditor"
+msgstr "审计"
+
+msgid "Independent auditor, report published every spring"
+msgstr "独立审计，报告每年春季公布"
+
+msgid "Questions and answers"
+msgstr "问与答"
+
+msgid "Frequent questions; the answers open on a click and search engines read them."
+msgstr "常见问题；点击即可展开答案，搜索引擎也能读取。"
+
+msgid "faq"
+msgstr "常见问题"
+
+msgid "help"
+msgstr "帮助"
+
+msgid "accordion"
+msgstr "手风琴"
+
+msgid "Beside the heading"
+msgstr "标题旁边"
+
+msgid "Boxes"
+msgstr "方框"
+
+msgid "Questions"
+msgstr "问题"
+
+msgid "Question"
+msgstr "问题"
+
+msgid "Answer"
+msgstr "答案"
+
+msgid "Leave an empty line to start a new paragraph."
+msgstr "空一行即开始新段落。"
+
+msgid "First answer open"
+msgstr "展开第一个答案"
+
+msgid "Before you give"
+msgstr "捐款之前"
+
+msgid "Do I get a receipt?"
+msgstr "我会收到收据吗？"
+
+msgid "Yes. It is sent by e-mail within minutes. If you give in cash or by bank transfer, write your e-mail address in the description."
+msgstr "会。几分钟内通过电子邮件发送。如果以现金或转账方式捐款，请在附言中写明电子邮件地址。"
+
+msgid "Can I stop a monthly gift?"
+msgstr "我可以停止每月捐款吗？"
+
+msgid "At any time, with one click in your account or with a short message to us. You do not have to give a reason."
+msgstr "随时可以，在账户中点击一下，或给我们发一条短消息即可，无需说明理由。"
+
+msgid "How much is spent on administration?"
+msgstr "行政开支占多少？"
+
+msgid "Eight percent last year: rent, bookkeeping and the bank. The kitchen, the clinic and the scholarships took the rest."
+msgstr "去年是百分之八：房租、记账和银行费用。其余用于厨房、诊所和奖学金。"
+
+msgid "Can my company give?"
+msgstr "我的公司可以捐款吗？"
+
+msgid "Yes. We send the documents your accountant needs. Write to us before a large transfer."
+msgstr "可以。我们会寄送您的会计所需的文件。大额转账前请先联系我们。"
+
+msgid "Free content"
+msgstr "自由内容"
+
+msgid "Any blocks you like, on the ground and with the space of a section."
+msgstr "任意块，配上区块的背景和间距。"
+
+msgid "blocks"
+msgstr "块"
+
+msgid "custom"
+msgstr "自定义"
+
+msgid "empty"
+msgstr "空白"
+
+msgid "Width"
+msgstr "宽度"
+
+msgid "Reading width"
+msgstr "阅读宽度"
+
+msgid "Full width"
+msgstr "全宽"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d / %2$d"
+
+msgid "Opening slides"
+msgstr "开场幻灯片"
+
+msgid "Up to six large pictures with text; visitors move them on, or they change by themselves."
+msgstr "最多六张带文字的大图；由访客翻动，或自动切换。"
+
+msgid "slider"
+msgstr "幻灯片切换"
+
+msgid "Picture beside the text"
+msgstr "图片在文字旁边"
+
+msgid "Slides"
+msgstr "幻灯片"
+
+msgctxt "picture of a slider"
+msgid "Slide"
+msgstr "幻灯片"
+
+msgid "Change by itself"
+msgstr "自动切换"
+
+msgid "Every seven seconds, with a pause button. Stops when somebody touches it, and never starts for people who asked for less motion."
+msgstr "每七秒一次，带暂停按钮。有人触碰时停止；对要求减少动画的访客不会自动开始。"
+
+msgid "Winter campaign"
+msgstr "冬季活动"
+
+msgid "A warm room for forty families"
+msgstr "为四十个家庭送去温暖的房间"
+
+msgid "We pay the heating of families with small children until the end of March."
+msgstr "我们为有幼儿的家庭支付取暖费，直到三月底。"
+
+msgid "Give heating support"
+msgstr "支持取暖"
+
+msgid "How families are chosen"
+msgstr "如何选择家庭"
+
+msgid "Volunteers"
+msgstr "志愿者"
+
+msgid "Two hours a week change a week"
+msgstr "每周两小时，改变一整周"
+
+msgid "Cook, drive, read aloud or keep the books. We find the place that suits you."
+msgstr "做饭、开车、朗读或记账，我们会找到适合您的位置。"
+
+msgid "Become a volunteer"
+msgstr "成为志愿者"
+
+msgid "Yearly report"
+msgstr "年度报告"
+
+msgid "Where every gift went last year"
+msgstr "去年每笔捐款的去向"
+
+msgid "Income, spending and the auditor's letter, on twenty-four pages."
+msgstr "收入、支出和审计函，共二十四页。"
+
+msgid "Read the report"
+msgstr "阅读报告"
+
+msgid "Opening"
+msgstr "开场"
+
+msgid "The first thing visitors see: a strong sentence, one or two buttons and a picture."
+msgstr "访客最先看到的部分：一句有力的话、一两个按钮和一张图片。"
+
+msgid "hero"
+msgstr "主视觉"
+
+msgid "welcome"
+msgstr "欢迎"
+
+msgid "Centred"
+msgstr "居中"
+
+msgid "Low"
+msgstr "较矮"
+
+msgid "Note under the buttons"
+msgstr "按钮下方的备注"
+
+msgid "Facts"
+msgstr "数据"
+
+msgid "Fact"
+msgstr "数据"
+
+msgid "Short numbers that build trust, in one row."
+msgstr "用一行简短的数字建立信任。"
+
+msgid "Number"
+msgstr "数字"
+
+msgid "What it is"
+msgstr "数字的含义"
+
+msgid "Side of the picture"
+msgstr "图片位置"
+
+msgid "After the text"
+msgstr "文字之后"
+
+msgid "Before the text"
+msgstr "文字之前"
+
+msgid "Neighbourhood solidarity association"
+msgstr "邻里互助协会"
+
+msgid "Nobody in this city should eat alone"
+msgstr "这座城市里，不该有人独自吃饭"
+
+msgid "We cook, carry and sit down together. Your gift becomes a hot meal, a school year or a doctor at the door."
+msgstr "我们做饭、送饭，也一起坐下来吃。您的捐款会变成一顿热饭、一年学业，或一次上门看诊。"
+
+msgid "See our work"
+msgstr "了解我们的工作"
+
+msgid "hot meals every weekday"
+msgstr "每个工作日的热饭"
+
+msgid "students with a scholarship"
+msgstr "获奖学金的学生"
+
+msgid "villages on the clinic route"
+msgstr "诊所路线上的村庄"
+
+msgid "List"
+msgstr "列表"
+
+msgid "Reasons, conditions or promises as a list that is quick to read."
+msgstr "理由、条件或承诺，列成易读的清单。"
+
+msgid "reasons"
+msgstr "理由"
+
+msgid "checklist"
+msgstr "清单"
+
+msgid "Ticks"
+msgstr "对勾"
+
+msgid "Numbers"
+msgstr "编号"
+
+msgid "Icons"
+msgstr "图标"
+
+msgid "Lines"
+msgstr "线条"
+
+msgid "What we promise"
+msgstr "我们的承诺"
+
+msgid "A receipt for every gift"
+msgstr "每笔捐款都有收据"
+
+msgid "It arrives by e-mail within minutes, also for cash."
+msgstr "几分钟内通过电子邮件送达，现金捐款也一样。"
+
+msgid "Open accounts"
+msgstr "账目公开"
+
+msgid "Income and spending are published every three months."
+msgstr "收入和支出每三个月公布一次。"
+
+msgid "Safe details"
+msgstr "信息安全"
+
+msgid "We never share a name or a number, and never publish a face without consent."
+msgstr "我们绝不透露姓名或号码，未经同意绝不公开任何人的面孔。"
+
+msgid "Your gift goes where you said"
+msgstr "您的捐款用在您指定的地方"
+
+msgid "When a goal is reached we ask before we move the rest."
+msgstr "达到目标后，我们会先询问，再把余款用于其他用途。"
+
+msgid "Page title"
+msgstr "页面标题"
+
+msgid "Heading and introduction of an inner page, with the path to it."
+msgstr "内页的标题和简介，并显示页面路径。"
+
+msgid "title"
+msgstr "标题"
+
+msgid "breadcrumb"
+msgstr "面包屑"
+
+msgid "Coloured band"
+msgstr "彩色色带"
+
+msgid "Show the path to the page"
+msgstr "显示页面路径"
+
+msgid "Nine neighbours, one kitchen and sixteen years. This is who we are and how we decide."
+msgstr "九位邻居、一间厨房、十六年。我们是谁，我们如何做决定。"
+
+msgid "People"
+msgstr "人物"
+
+msgid "The board, the team or the teachers, with a picture and a role."
+msgstr "理事会、团队或教师，配照片和职务。"
+
+msgid "team"
+msgstr "团队"
+
+msgid "board"
+msgstr "理事会"
+
+msgid "staff"
+msgstr "员工"
+
+msgid "Portraits"
+msgstr "肖像"
+
+msgid "Person"
+msgstr "人物"
+
+msgid "Role"
+msgstr "职务"
+
+msgid "About the person"
+msgstr "关于此人"
+
+msgid "An e-mail address or a profile."
+msgstr "电子邮件地址或个人主页。"
+
+msgid "The board"
+msgstr "理事会"
+
+msgid "Seven volunteers, elected by the members every two years. Nobody on the board is paid."
+msgstr "七名志愿者，由会员每两年选举一次。理事均不领取报酬。"
+
+msgid "Chair"
+msgstr "主席"
+
+msgid "Retired head teacher; started the scholarship fund."
+msgstr "退休校长；创立了奖学金基金。"
+
+msgid "Treasurer"
+msgstr "财务"
+
+msgid "Accountant; publishes the figures every three months."
+msgstr "会计师；每三个月公布一次账目。"
+
+msgid "Kitchen"
+msgstr "厨房"
+
+msgid "Has lit the stoves on Mondays since the first winter."
+msgstr "从第一个冬天起，每周一生火。"
+
+msgid "Clinic"
+msgstr "诊所"
+
+msgid "Family doctor; plans the route of the mobile clinic."
+msgstr "家庭医生；规划流动诊所的路线。"
+
+msgid "Untitled"
+msgstr "无标题"
+
+msgid "Latest posts"
+msgstr "最新文章"
+
+msgid "News, projects or any other posts; new ones appear by themselves."
+msgstr "新闻、项目或其他文章；新内容会自动出现。"
+
+msgid "news"
+msgstr "新闻"
+
+msgid "blog"
+msgstr "博客"
+
+msgid "articles"
+msgstr "文章"
+
+msgid "One large"
+msgstr "突出一篇"
+
+msgid "What to list"
+msgstr "要列出的内容"
+
+msgid "Show the date"
+msgstr "显示日期"
+
+msgid "Show the category"
+msgstr "显示分类"
+
+msgid "Show a summary"
+msgstr "显示摘要"
+
+msgid "News from the field"
+msgstr "一线消息"
+
+msgid "All news"
+msgstr "全部新闻"
+
+msgid "Text and picture"
+msgstr "文字和图片"
+
+msgid "A story, a programme or a promise beside a picture or a video."
+msgstr "一个故事、一个项目或一项承诺，旁边配图片或视频。"
+
+msgid "picture"
+msgstr "图片"
+
+msgid "video"
+msgstr "视频"
+
+msgid "about"
+msgstr "关于"
+
+msgid "Video"
+msgstr "视频"
+
+msgid "In a box"
+msgstr "在方框中"
+
+msgid "Points"
+msgstr "要点"
+
+msgid "Point"
+msgstr "要点"
+
+msgid "With a video: the picture shown before it plays."
+msgstr "有视频时：播放前显示的图片。"
+
+msgid "Caption"
+msgstr "说明文字"
+
+msgid "Who or what is in the picture, and where."
+msgstr "图片中是谁或是什么，以及在哪里。"
+
+msgid "A table that has not been cleared since 2009"
+msgstr "自 2009 年起从未收起的餐桌"
+
+msgid "Every weekday at six in the morning four volunteers light the stoves. By noon the pots are empty: 320 portions, half of them carried to the doors of people who cannot come."
+msgstr "每个工作日早上六点，四名志愿者点燃炉灶。到中午锅就空了：320 份饭，其中一半送到无法前来的人家门口。"
+
+msgid "The menu is written by a dietitian"
+msgstr "菜单由营养师制定"
+
+msgid "Nobody is asked why they came"
+msgstr "不会问任何人为什么来"
+
+msgid "The kitchen is open to visitors on Fridays"
+msgstr "厨房每周五对访客开放"
+
+msgid "Support the kitchen"
+msgstr "支持厨房"
+
+msgid "Cook with us"
+msgstr "和我们一起做饭"
+
+msgid "Steps"
+msgstr "步骤"
+
+msgid "How something works, or a history, step by step."
+msgstr "一步一步说明事情如何运作，或讲述一段历史。"
+
+msgid "process"
+msgstr "流程"
+
+msgid "how it works"
+msgstr "如何运作"
+
+msgid "timeline"
+msgstr "时间线"
+
+msgid "Side by side"
+msgstr "并排"
+
+msgid "Timeline"
+msgstr "时间线"
+
+msgid "Step"
+msgstr "步骤"
+
+msgid "Label instead of the number"
+msgstr "代替编号的标签"
+
+msgid "A year or a duration."
+msgstr "年份或时长。"
+
+msgid "How your gift travels"
+msgstr "您的捐款之旅"
+
+msgid "You choose"
+msgstr "您选择"
+
+msgid "A purpose and an amount, once or every month."
+msgstr "用途和金额，一次或每月。"
+
+msgid "We confirm"
+msgstr "我们确认"
+
+msgid "Your receipt arrives by e-mail straight away."
+msgstr "收据立即通过电子邮件送达。"
+
+msgid "It is used"
+msgstr "投入使用"
+
+msgid "Within thirty days, for the purpose you chose."
+msgstr "三十天内，用于您选择的用途。"
+
+msgid "You hear back"
+msgstr "您收到消息"
+
+msgid "With photos and the numbers, in the next report."
+msgstr "在下一份报告中，附照片和数字。"
+
+msgid "Last changed:"
+msgstr "最后更改："
+
+msgid "Print"
+msgstr "打印"
+
+msgid "Contents"
+msgstr "目录"
+
+msgid "Heading and text in a comfortable reading width; also for legal pages, with a table of contents."
+msgstr "宽度适合阅读的标题和文字；带目录，也适用于法律页面。"
+
+msgid "paragraph"
+msgstr "段落"
+
+msgid "legal"
+msgstr "法律"
+
+msgid "privacy"
+msgstr "隐私"
+
+msgid "One column"
+msgstr "一栏"
+
+msgid "Heading beside the text"
+msgstr "标题在文字旁边"
+
+msgid "Two columns"
+msgstr "两栏"
+
+msgid "Legal text with contents"
+msgstr "带目录的法律文本"
+
+msgid "Parts"
+msgstr "部分"
+
+msgid "Part"
+msgstr "部分"
+
+msgid "Subheading"
+msgstr "小标题"
+
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
+msgstr "空行开始新段落。以 \"- \" 开头的行会成为列表。"
+
+msgid "Link below the text"
+msgstr "文字下方的链接"
+
+msgid "Last changed"
+msgstr "最后更改"
+
+msgid "A date, as visitors should read it."
+msgstr "按访客看到的样子填写日期。"
+
+msgid "Print button"
+msgstr "打印按钮"
+
+msgid "A neighbourhood that looks after its own"
+msgstr "守望相助的社区"
+
+msgid "The association was founded by nine neighbours who shared one kitchen. Today it runs a community centre, a scholarship fund and a mobile clinic."
+msgstr "协会由共用一间厨房的九位邻居创立。如今它运营着一个社区中心、一个奖学金基金和一间流动诊所。"
+
+msgid "How we started"
+msgstr "我们如何开始"
+
+msgid "In the winter of 2009 a burst pipe left forty flats without heating. Neighbours cooked together for three weeks, and nobody wanted to stop when the heating came back.<br><br>The kitchen became a weekly table, the table became an association."
+msgstr "2009 年冬天，水管爆裂，四十户人家没有了暖气。邻居们一起做了三周的饭，暖气恢复后谁也不想停下来。<br><br>厨房变成了每周的餐桌，餐桌变成了协会。"
+
+msgid "How we work"
+msgstr "我们如何工作"
+
+msgid "Every request is visited by two volunteers. Decisions are taken by a board of seven that meets on the first Monday of the month, and the minutes are open to members."
+msgstr "每份申请都由两名志愿者上门了解。决定由七人理事会作出，理事会每月第一个星期一开会，会议记录向会员公开。"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "The sections could not be loaded."
+msgstr "无法加载区块。"
+
+msgid "Sections"
+msgstr "区块"
+
+msgid "Ready pages"
+msgstr "现成页面"
+
+msgid "Find a section"
+msgstr "查找区块"
+
+msgid "No section with these words."
+msgstr "没有包含这些词的区块。"
+
+msgid "Start with a ready page"
+msgstr "从现成页面开始"
+
+msgid "Add a section"
+msgstr "添加区块"
+
+msgid "Tone"
+msgstr "色调"
+
+msgid "Content"
+msgstr "内容"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Something is missing or too long"
+msgstr "有内容缺失或过长"
+
+msgid "Space above and below"
+msgstr "上下间距"
+
+msgid "Shown on"
+msgstr "显示于"
+
+msgid "All screens"
+msgstr "所有屏幕"
+
+msgid "Only large screens"
+msgstr "仅大屏幕"
+
+msgid "Only phones"
+msgstr "仅手机"
+
+msgid "The preview could not be drawn. Your text is safe."
+msgstr "无法生成预览。您的文字是安全的。"
+
+msgid "Nothing to show yet: fill in the fields on the right. Visitors see nothing here."
+msgstr "还没有可显示的内容：请填写右侧的字段。访客在这里看不到任何内容。"
+
+msgid "Duplicate section"
+msgstr "复制区块"
+
+msgid "Delete section"
+msgstr "删除区块"
+
+msgid "The preview is not up to date. Your text is safe."
+msgstr "预览不是最新的。您的文字是安全的。"
+
+msgid "Page section"
+msgstr "页面区块"
+
+msgid "Pick what this part of the page should be, or start with a ready page."
+msgstr "选择页面这一部分的用途，或从现成页面开始。"
+
+msgid "Section “%s” is not available"
+msgstr "区块“%s”不可用"
+
+msgid "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here."
+msgstr "显示它的主题或插件已关闭。所写内容会保留，并在重新启用后恢复；访客在这里看不到任何内容。"
+
+msgid "The sections could not be loaded. Your text is safe; reload the page to try again."
+msgstr "无法加载区块。您的文字是安全的；请重新加载页面再试一次。"
+
+msgid "Choose…"
+msgstr "选择…"
+
+msgid "How many"
+msgstr "数量"
+
+msgid "Order"
+msgstr "排序"
+
+msgid "Newest first"
+msgstr "最新的在前"
+
+msgid "Oldest first"
+msgstr "最早的在前"
+
+msgid "By title"
+msgstr "按标题"
+
+msgid "By page order"
+msgstr "按页面顺序"
+
+msgid "Only these categories"
+msgstr "仅限这些分类"
+
+msgid "Flux Donate has no donation types yet."
+msgstr "Flux Donate 还没有捐款类型。"
+
+msgid "There are no forms yet. Make one in Flux Forms."
+msgstr "还没有表单。请在 Flux Forms 中创建一个。"
+
+msgid "none"
+msgstr "无"
+
+msgid "Choose an icon"
+msgstr "选择图标"
+
+msgid "Remove the icon"
+msgstr "移除图标"
+
+msgid "Find an icon"
+msgstr "查找图标"
+
+msgid "No icon with this name."
+msgstr "没有这个名称的图标。"
+
+msgid "This page is not there any more, or is not public."
+msgstr "此页面已不存在或不是公开的。"
+
+msgid "choose a page or address"
+msgstr "选择页面或地址"
+
+msgid "Choose a page or address"
+msgstr "选择页面或地址"
+
+msgid "Remove the link"
+msgstr "移除链接"
+
+msgid "Words of the link"
+msgstr "链接文字"
+
+msgid "Open in a new tab"
+msgstr "在新标签页中打开"
+
+msgid "%1$s moved to place %2$d."
+msgstr "%1$s已移到第 %2$d 位。"
+
+msgid "%s deleted."
+msgstr "%s已删除。"
+
+msgid "Actions for %s"
+msgstr "%s 的操作"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "At most %d"
+msgstr "最多 %d"
+
+msgid "Add: %s"
+msgstr "添加：%s"
+
+msgid "You are not allowed to use the media library."
+msgstr "您无权使用媒体库。"
+
+msgid "Choose a picture"
+msgstr "选择图片"
+
+msgid "Point that stays visible"
+msgstr "始终可见的点"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Crop point"
+msgstr "裁剪中心"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "What the picture shows"
+msgstr "图片显示了什么"
+
+msgid "For people who cannot see it, and for search engines."
+msgstr "供看不到图片的人和搜索引擎使用。"
+
+msgid "Only decoration"
+msgstr "仅作装饰"
+
+msgid "YouTube or Vimeo address"
+msgstr "YouTube 或 Vimeo 地址"
+
+msgid "Only YouTube and Vimeo addresses work here."
+msgstr "此处只能使用 YouTube 和 Vimeo 地址。"
+
+msgid "Or choose a file"
+msgstr "或选择文件"
+
+msgid "Page sections"
+msgstr "页面区块"
+
+msgid "Build the page from ready designed sections; you only fill in words and pictures."
+msgstr "用设计好的区块搭建页面；您只需填写文字和图片。"
+
+msgid "Ready page"
+msgstr "现成页面"
+
+msgid "Formatting"
+msgstr "格式"
+
+msgid "Bold"
+msgstr "粗体"
+
+msgid "Italic"
+msgstr "斜体"
+
+msgid "%d characters too long: the end will be cut off."
+msgstr "超出 %d 个字符：末尾将被截断。"
+
+msgctxt "block title"
+msgid "Page section"
+msgstr "页面区块"
+
+msgctxt "block description"
+msgid "A ready designed part of a page: pick a type, fill in the words and pictures."
+msgstr "设计好的页面部分：选择类型，填写文字和图片。"
+
+msgctxt "block keyword"
+msgid "section"
+msgstr "区块"
+
+msgctxt "block keyword"
+msgid "page"
+msgstr "页面"

@@ -173,7 +173,7 @@ msgid "requires a unique entry and this value has already been used"
 msgstr "требует уникального ввода, и эта стоимость уже используется"
 
 msgid "Item"
-msgstr "Товар"
+msgstr "Элемент"
 
 msgid "Photo Gallery Carousel"
 msgstr "Фотогалерея"
@@ -191,7 +191,7 @@ msgid "Previous slide"
 msgstr "Предыдущий слайд"
 
 msgid "Next slide"
-msgstr "Следующий поворот"
+msgstr "Следующий слайд"
 
 msgid "Go to first slide"
 msgstr "Иди на первый слайд"
@@ -212,10 +212,10 @@ msgid "Pause autoplay"
 msgstr "Приостановить автопроигрывание"
 
 msgid "carousel"
-msgstr "Carousel"
+msgstr "карусель"
 
 msgid "slide"
-msgstr "slide"
+msgstr "слайд"
 
 msgid "Select a slide to show"
 msgstr "Выбери слайд, чтобы показать."
@@ -260,7 +260,7 @@ msgid "Progressbar Label"
 msgstr "Маркировка пропусков"
 
 msgid "Play"
-msgstr "Играть"
+msgstr "Воспроизвести"
 
 msgid "Pause"
 msgstr "Пауза"
@@ -1793,7 +1793,7 @@ msgid "Default"
 msgstr "По умолчанию"
 
 msgid "Name"
-msgstr "Имя"
+msgstr "Название"
 
 msgid "Custom"
 msgstr "Пользовательский"
@@ -1841,7 +1841,7 @@ msgid "Hover"
 msgstr "Hover"
 
 msgid "Normal"
-msgstr "Нормальный"
+msgstr "Обычный"
 
 msgid "Active"
 msgstr "Активный"
@@ -1970,7 +1970,7 @@ msgid "Text"
 msgstr "Текст"
 
 msgid "header"
-msgstr "Голова"
+msgstr "шапка"
 
 msgid "svg"
 msgstr "svg"
@@ -2649,3 +2649,1563 @@ msgstr "img"
 
 msgid "menu"
 msgstr "menu"
+
+msgid "People and care"
+msgstr "Люди и забота"
+
+msgid "Places"
+msgstr "Места"
+
+msgid "Life and nature"
+msgstr "Жизнь и природа"
+
+msgid "Money and work"
+msgstr "Деньги и работа"
+
+msgid "Contact and time"
+msgstr "Связь и время"
+
+msgid "Things"
+msgstr "Предметы"
+
+msgid "Signs"
+msgstr "Знаки"
+
+msgid "Home page"
+msgstr "Главная страница"
+
+msgid "About us"
+msgstr "О нас"
+
+msgid "Contact"
+msgstr "Контакты"
+
+msgid "Donation page"
+msgstr "Страница пожертвования"
+
+msgid "Legal text"
+msgstr "Юридический текст"
+
+msgid "FluxWP ready pages"
+msgstr "Готовые страницы FluxWP"
+
+msgid "Seven neighbours and one kitchen"
+msgstr "Семь соседей и одна кухня"
+
+msgid "The first meals were cooked at home and carried by hand."
+msgstr "Первые обеды готовили дома и разносили вручную."
+
+msgid "An association with members"
+msgstr "Объединение с участниками"
+
+msgid "We were registered, opened our office and published our first yearly report."
+msgstr "Мы зарегистрировались, открыли офис и выпустили первый годовой отчёт."
+
+msgid "The mobile clinic sets off"
+msgstr "Мобильная клиника отправляется в путь"
+
+msgid "A doctor and a nurse started visiting villages without a health centre."
+msgstr "Врач и медсестра начали объезжать сёла без медпункта."
+
+msgid "How we came here"
+msgstr "Как мы пришли сюда"
+
+msgid "Call, write or come by. We answer messages within one working day."
+msgstr "Звоните, пишите или приходите. Мы отвечаем в течение одного рабочего дня."
+
+msgid "Donate"
+msgstr "Пожертвовать"
+
+msgid "Choose a purpose and an amount. You get your receipt by e-mail straight away."
+msgstr "Выберите цель и сумму. Квитанция сразу придёт по электронной почте."
+
+msgid "Privacy notice"
+msgstr "Уведомление о конфиденциальности"
+
+msgid "Which details we keep, why, for how long, and what you can ask of us."
+msgstr "Какие данные мы храним, зачем, как долго и о чём вы можете нас попросить."
+
+msgid "Who is responsible"
+msgstr "Кто отвечает за данные"
+
+msgid "Write the name, address and e-mail of the organisation here."
+msgstr "Укажите здесь название, адрес и электронную почту организации."
+
+msgid "What we collect"
+msgstr "Что мы собираем"
+
+msgid "List the details each form asks for, and why it needs them."
+msgstr "Перечислите данные, которые запрашивает каждая форма, и зачем они нужны."
+
+msgid "How long we keep it"
+msgstr "Сколько мы храним данные"
+
+msgid "Say how long you keep each kind of detail, and which law asks for it."
+msgstr "Укажите, как долго хранятся разные данные и какой закон этого требует."
+
+msgid "Your rights"
+msgstr "Ваши права"
+
+msgid "Explain how somebody can see, correct or delete their details."
+msgstr "Объясните, как посмотреть, исправить или удалить свои данные."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Срок этого предпросмотра истёк, его уже открывали или он предназначен другому человеку. Запросите новый."
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Preview: this change is not saved. The link worked once; ask for a new one to see it again."
+msgstr "Предпросмотр: это изменение не сохранено. Ссылка сработала один раз; чтобы увидеть его снова, запросите новую."
+
+msgid "FluxWP sections: page opening"
+msgstr "Разделы FluxWP: начало страницы"
+
+msgid "FluxWP sections: content"
+msgstr "Разделы FluxWP: содержание"
+
+msgid "FluxWP sections: people and trust"
+msgstr "Разделы FluxWP: люди и доверие"
+
+msgid "FluxWP sections: donate and contact"
+msgstr "Разделы FluxWP: пожертвования и контакты"
+
+msgid "An object with field names is expected."
+msgstr "Ожидается объект с именами полей."
+
+msgid "There is no such field. Fields: %s"
+msgstr "Такого поля нет. Поля: %s"
+
+msgid "This field is required."
+msgstr "Это поле обязательно."
+
+msgid "A text is expected."
+msgstr "Ожидается текст."
+
+msgid "The text is too long: %1$d characters, at most %2$d."
+msgstr "Текст слишком длинный: %1$d символов, максимум %2$d."
+
+msgid "A list is expected."
+msgstr "Ожидается список."
+
+msgid "The list has %1$d items; %2$d to %3$d are allowed."
+msgstr "Элементов в списке: %1$d; допустимо от %2$d до %3$d."
+
+msgid "This value is not allowed. Use one of: %s"
+msgstr "Это значение недопустимо. Возможные значения: %s"
+
+msgid "This value cannot be used here."
+msgstr "Это значение нельзя использовать здесь."
+
+msgid "There is no icon with this name."
+msgstr "Значка с таким названием нет."
+
+msgid "There is no image with this ID in the media library."
+msgstr "В медиатеке нет изображения с этим ID."
+
+msgid "There is no page with this ID."
+msgstr "Нет страницы с этим ID."
+
+msgid "Plain"
+msgstr "Простой"
+
+msgid "Small label"
+msgstr "Надзаголовок"
+
+msgid "A few words above the heading."
+msgstr "Несколько слов над заголовком."
+
+msgid "Introduction"
+msgstr "Вступление"
+
+msgid "Heading alignment"
+msgstr "Выравнивание заголовка"
+
+msgid "Start"
+msgstr "По началу"
+
+msgid "Center"
+msgstr "По центру"
+
+msgid "Legal name"
+msgstr "Официальное название"
+
+msgid "Tagline"
+msgstr "Девиз"
+
+msgid "About"
+msgstr "О нас"
+
+msgid "Founded"
+msgstr "Год основания"
+
+msgid "Registration number"
+msgstr "Регистрационный номер"
+
+msgid "Tax office"
+msgstr "Налоговая инспекция"
+
+msgid "Tax number"
+msgstr "ИНН"
+
+msgid "Address"
+msgstr "Адрес"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Email"
+msgstr "Эл. почта"
+
+msgid "Map"
+msgstr "Карта"
+
+msgid "Bank"
+msgstr "Банк"
+
+msgid "Account holder"
+msgstr "Владелец счёта"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Open the map"
+msgstr "Открыть карту"
+
+msgid "Play the video"
+msgstr "Воспроизвести видео"
+
+msgid "(opens in a new tab)"
+msgstr "(откроется в новой вкладке)"
+
+msgid "Show the map"
+msgstr "Показать карту"
+
+msgid "The map is loaded from Google when you click."
+msgstr "Карта загружается с Google только после нажатия."
+
+msgid "Copied"
+msgstr "Скопировано"
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Path"
+msgstr "Путь к странице"
+
+msgid "Section types"
+msgstr "Типы разделов"
+
+msgid "Read the sections of a page"
+msgstr "Прочитать разделы страницы"
+
+msgid "Preview a change of sections"
+msgstr "Предпросмотр изменения разделов"
+
+msgid "Change the sections of a page"
+msgstr "Изменить разделы страницы"
+
+msgid "Send the `base` value you got when reading the page."
+msgstr "Отправьте значение `base`, полученное при чтении страницы."
+
+msgid "The change is not applied. Show the preview link to the person; it waits for approval."
+msgstr "Изменение не применено. Покажите человеку ссылку на предпросмотр; она ждёт одобрения."
+
+msgid "Page colour"
+msgstr "Цвет страницы"
+
+msgid "Soft"
+msgstr "Мягкий"
+
+msgid "Brand colour"
+msgstr "Цвет бренда"
+
+msgid "Dark"
+msgstr "Тёмный"
+
+msgid "Accent colour"
+msgstr "Акцентный цвет"
+
+msgid "You are not allowed to edit this page."
+msgstr "У вас нет прав на редактирование этой страницы."
+
+msgid "This kind of content has no sections."
+msgstr "У этого типа содержимого нет разделов."
+
+msgid "The page has been changed since you read it. Read it again and repeat your change."
+msgstr "Страница изменилась после того, как вы её прочитали. Прочитайте её снова и повторите изменение."
+
+msgid "A list of 1 to %d operations is expected."
+msgstr "Ожидается список от 1 до %d операций."
+
+msgid "Unknown operation. Use add, update, move, remove or replace_all."
+msgstr "Неизвестная операция. Используйте add, update, move, remove или replace_all."
+
+msgid "The page would be too large."
+msgstr "Страница станет слишком большой."
+
+msgid "%s: added"
+msgstr "%s: добавлено"
+
+msgid "The type of this section is not available now, so it cannot be changed. It can be moved or removed."
+msgstr "Тип этого раздела сейчас недоступен, поэтому изменить его нельзя. Его можно переместить или убрать."
+
+msgid "The type of a section cannot be changed: remove it and add another."
+msgstr "Тип раздела изменить нельзя: уберите его и добавьте другой."
+
+msgid "%1$s: %2$s changed from “%3$s” to “%4$s”"
+msgstr "%1$s: %2$s — было «%3$s», стало «%4$s»"
+
+msgid "Say where to: after, before or at."
+msgstr "Укажите место: after, before или at."
+
+msgid "%1$s: moved from place %2$d to %3$d"
+msgstr "%1$s: перемещено с места %2$d на %3$d"
+
+msgid "%s: removed"
+msgstr "%s: убрано"
+
+msgid "A list of sections is expected."
+msgstr "Ожидается список разделов."
+
+msgid "%d other block: removed"
+msgid_plural "%d other blocks: removed"
+msgstr[0] "%d другой блок: убран"
+msgstr[1] "%d других блока: убраны"
+msgstr[2] "%d других блоков: убраны"
+
+msgid "A section is expected."
+msgstr "Ожидается раздел."
+
+msgid "There is no section with this key. Keys on the page: %s"
+msgstr "Раздела с таким ключом нет. Ключи на странице: %s"
+
+msgid "`at` is a number from 0, \"start\" or \"end\"."
+msgstr "`at` — число от 0, \"start\" или \"end\"."
+
+msgid "There is no such section type. Types: %s"
+msgstr "Такого типа раздела нет. Типы: %s"
+
+msgid "A key has small letters, digits and \"-\", and is used once on a page."
+msgstr "Ключ состоит из строчных латинских букв, цифр и \"-\" и встречается на странице один раз."
+
+msgid "There is no such item in the list."
+msgstr "Такого элемента в списке нет."
+
+msgid "%1$s: %2$s was filled in"
+msgstr "%1$s: заполнено поле «%2$s»"
+
+msgid "%1$s: %2$s was emptied"
+msgstr "%1$s: очищено поле «%2$s»"
+
+msgid "%1$s: %2$s changed"
+msgstr "%1$s: изменено поле «%2$s»"
+
+msgid "%1$s: the order of %2$s changed"
+msgstr "%1$s: изменён порядок в списке «%2$s»"
+
+msgid "%1$s, %3$s %2$d"
+msgstr "%1$s, %3$s %2$d"
+
+msgid "%1$s: %2$s “%3$s” was removed or changed"
+msgstr "%1$s: %2$s «%3$s» — убрано или изменено"
+
+msgid "%1$s: %2$s “%3$s” was added"
+msgstr "%1$s: %2$s «%3$s» — добавлено"
+
+msgid "“%1$s” (%2$s)"
+msgstr "«%1$s» (%2$s)"
+
+msgid "on"
+msgstr "вкл."
+
+msgid "off"
+msgstr "выкл."
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d элемент"
+msgstr[1] "%d элемента"
+msgstr[2] "%d элементов"
+
+msgid "look"
+msgstr "вид"
+
+msgid "tone"
+msgstr "тон"
+
+msgid "space"
+msgstr "отступ"
+
+msgid "visibility"
+msgstr "видимость"
+
+msgid "anchor"
+msgstr "якорь"
+
+msgid "%s has this page open in the editor now. Saving there will not take in this change."
+msgstr "%s сейчас держит эту страницу открытой в редакторе. Если сохранить её там, это изменение пропадёт."
+
+msgid "Somebody"
+msgstr "Кто-то"
+
+msgid "Bank account"
+msgstr "Банковский счёт"
+
+msgid "Bank accounts"
+msgstr "Банковские счета"
+
+msgid "Accounts for bank transfers; read from the site's payment settings, so there is one place to change them."
+msgstr "Счета для переводов; берутся из настроек оплаты сайта, поэтому менять их нужно только в одном месте."
+
+msgid "transfer"
+msgstr "перевод"
+
+msgid "account"
+msgstr "счёт"
+
+msgid "Cards"
+msgstr "Карточки"
+
+msgid "Rows"
+msgstr "Строки"
+
+msgid "Note"
+msgstr "Примечание"
+
+msgid "What to write in the description of the transfer."
+msgstr "Что написать в назначении перевода."
+
+msgid "Give by bank transfer"
+msgstr "Пожертвовать банковским переводом"
+
+msgid "Write <strong>your name and the purpose</strong> in the description. Send us your e-mail address if you want a receipt."
+msgstr "Укажите в назначении <strong>своё имя и цель</strong>. Если нужна квитанция, пришлите нам адрес электронной почты."
+
+msgid "Programmes, services or pages side by side, with a picture or an icon."
+msgstr "Программы, услуги или страницы рядом друг с другом, с изображением или значком."
+
+msgid "services"
+msgstr "услуги"
+
+msgid "programmes"
+msgstr "программы"
+
+msgid "features"
+msgstr "преимущества"
+
+msgid "Picture on top"
+msgstr "Изображение сверху"
+
+msgid "Text only"
+msgstr "Только текст"
+
+msgid "Text on the picture"
+msgstr "Текст на изображении"
+
+msgid "Card"
+msgstr "Карточка"
+
+msgid "Picture"
+msgstr "Изображение"
+
+msgid "Title"
+msgstr "Заголовок"
+
+msgid "Link"
+msgstr "Ссылка"
+
+msgid "The whole card becomes clickable."
+msgstr "Нажать можно будет на всю карточку."
+
+msgid "Link to all"
+msgstr "Ссылка на все"
+
+msgid "Columns"
+msgstr "Колонки"
+
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Picture shape"
+msgstr "Форма изображения"
+
+msgid "Landscape"
+msgstr "Горизонтальная"
+
+msgid "Square"
+msgstr "Квадратная"
+
+msgid "Portrait"
+msgstr "Вертикальная"
+
+msgid "What your support does"
+msgstr "Что даёт ваша помощь"
+
+msgid "Four programmes, one address. Choose the one that is close to your heart."
+msgstr "Четыре программы, один адрес. Выберите ту, что вам ближе."
+
+msgid "Community kitchen"
+msgstr "Общая кухня"
+
+msgid "A hot meal every weekday for 320 people, cooked and carried by volunteers."
+msgstr "Горячий обед каждый будний день для 320 человек: готовят и развозят волонтёры."
+
+msgid "About the kitchen"
+msgstr "О кухне"
+
+msgid "Scholarships"
+msgstr "Стипендии"
+
+msgid "Monthly support and a mentor for students, from ninth grade to graduation."
+msgstr "Ежемесячная поддержка и наставник для учащихся, с девятого класса до выпуска."
+
+msgid "About scholarships"
+msgstr "О стипендиях"
+
+msgid "Mobile clinic"
+msgstr "Мобильная клиника"
+
+msgid "A doctor and a nurse visit eleven villages that have no health centre."
+msgstr "Врач и медсестра приезжают в одиннадцать сёл, где нет медпункта."
+
+msgid "About the clinic"
+msgstr "О клинике"
+
+msgid "Get directions"
+msgstr "Проложить маршрут"
+
+msgid "Address, phone and e-mail from the organisation profile, with a form or a map."
+msgstr "Адрес, телефон и почта из профиля организации, с формой или картой."
+
+msgid "address"
+msgstr "адрес"
+
+msgid "phone"
+msgstr "телефон"
+
+msgid "map"
+msgstr "карта"
+
+msgid "Details and form"
+msgstr "Контакты и форма"
+
+msgid "Details and map"
+msgstr "Контакты и карта"
+
+msgid "Details to show"
+msgstr "Какие данные показать"
+
+msgid "Filled in once under Flux Setup › Organisation. Empty ones are not shown."
+msgstr "Заполняются один раз в Flux Setup › Профиль организации. Пустые не показываются."
+
+msgid "More details"
+msgstr "Другие данные"
+
+msgid "Detail"
+msgstr "Данные"
+
+msgid "Heading of the form"
+msgstr "Заголовок формы"
+
+msgid "Place on the map"
+msgstr "Место на карте"
+
+msgid "An address or the name of the place. Empty: the address of the organisation. The map loads after a click."
+msgstr "Адрес или название места. Пусто: адрес организации. Карта загружается после нажатия."
+
+msgid "Come by, call or write"
+msgstr "Приходите, звоните или пишите"
+
+msgid "The door is open on weekdays. The coffee is always on."
+msgstr "По будням дверь открыта. Кофе есть всегда."
+
+msgid "Opening hours"
+msgstr "Часы работы"
+
+msgid "Monday to Friday 09:00 – 18:00\nSaturday 10:00 – 14:00"
+msgstr "Понедельник – пятница 09:00 – 18:00\nСуббота 10:00 – 14:00"
+
+msgid "How to get here"
+msgstr "Как добраться"
+
+msgid "Two minutes on foot from the central station, step-free entrance on the left."
+msgstr "Две минуты пешком от центрального вокзала, слева вход без ступеней."
+
+msgid "Call to action"
+msgstr "Призыв к действию"
+
+msgid "One sentence and one or two buttons, before visitors leave the page."
+msgstr "Одна фраза и одна-две кнопки, пока посетитель не ушёл со страницы."
+
+msgid "banner"
+msgstr "баннер"
+
+msgid "donate"
+msgstr "пожертвовать"
+
+msgid "Band"
+msgstr "Полоса"
+
+msgid "Box"
+msgstr "Рамка"
+
+msgid "On a picture"
+msgstr "На изображении"
+
+msgid "First button"
+msgstr "Первая кнопка"
+
+msgid "Second button"
+msgstr "Вторая кнопка"
+
+msgid "One meal costs less than a coffee"
+msgstr "Один обед дешевле чашки кофе"
+
+msgid "Join 1,240 people who give every month."
+msgstr "Присоединяйтесь к 1240 людям, которые помогают каждый месяц."
+
+msgid "Give monthly"
+msgstr "Помогать каждый месяц"
+
+msgid "Give once"
+msgstr "Помочь один раз"
+
+msgid "I give for"
+msgstr "Я жертвую на"
+
+msgid "You choose the amount on the next page."
+msgstr "Сумму вы выберете на следующей странице."
+
+msgid "%1$s of %2$s"
+msgstr "%1$s из %2$s"
+
+msgid "from %s"
+msgstr "от %s"
+
+msgid "Donation form, cards of your donation types, or a quick choice of purpose and amount."
+msgstr "Форма пожертвования, карточки видов пожертвований или быстрый выбор цели и суммы."
+
+msgid "donation"
+msgstr "пожертвование"
+
+msgid "gift"
+msgstr "подарок"
+
+msgid "campaign"
+msgstr "кампания"
+
+msgid "Donation types"
+msgstr "Виды пожертвований"
+
+msgid "Quick start"
+msgstr "Быстрый старт"
+
+msgid "This section needs Flux Donate."
+msgstr "Для этого раздела нужен Flux Donate."
+
+msgid "Type"
+msgstr "Вид"
+
+msgid "None chosen: every type that is open now."
+msgstr "Ничего не выбрано: все открытые сейчас виды."
+
+msgid "Donation type"
+msgstr "Вид пожертвования"
+
+msgid "Where the cards lead. Empty: the page set in Flux Donate."
+msgstr "Куда ведут карточки. Пусто: страница, заданная в Flux Donate."
+
+msgid "Empty: the donation options of the shop, or the form linked to the donation type."
+msgstr "Пусто: варианты пожертвования магазина или форма, связанная с видом пожертвования."
+
+msgid "Reasons to trust"
+msgstr "Причины доверять"
+
+msgid "Reason"
+msgstr "Причина"
+
+msgid "Show how much was raised"
+msgstr "Показать собранную сумму"
+
+msgid "Choose what you want to support"
+msgstr "Выберите, что вы хотите поддержать"
+
+msgid "Your gift is used for the purpose you choose."
+msgstr "Пожертвование пойдёт на выбранную вами цель."
+
+msgid "Your receipt arrives by e-mail straight away"
+msgstr "Квитанция сразу придёт по электронной почте"
+
+msgid "Payment on the bank's own secure page"
+msgstr "Оплата на защищённой странице банка"
+
+msgid "Used within thirty days"
+msgstr "Используется в течение тридцати дней"
+
+msgid "Organisation details"
+msgstr "Сведения об организации"
+
+msgid "Legal name, tax number, address: read from the organisation profile, so they are the same everywhere."
+msgstr "Официальное название, ИНН, адрес: берутся из профиля организации, поэтому везде одинаковы."
+
+msgid "imprint"
+msgstr "реквизиты"
+
+msgid "tax number"
+msgstr "инн"
+
+msgid "company"
+msgstr "компания"
+
+msgid "Table"
+msgstr "Таблица"
+
+msgid "More lines"
+msgstr "Дополнительные строки"
+
+msgctxt "line of a list"
+msgid "Line"
+msgstr "Строка"
+
+msgid "Value"
+msgstr "Значение"
+
+msgid "Copy buttons"
+msgstr "Кнопки копирования"
+
+msgid "Official details"
+msgstr "Официальные сведения"
+
+msgid "For invoices, agreements and applications."
+msgstr "Для счетов, договоров и заявок."
+
+msgid "Board"
+msgstr "Правление"
+
+msgid "Seven members, elected every two years"
+msgstr "Семь человек, выборы раз в два года"
+
+msgid "Auditor"
+msgstr "Аудит"
+
+msgid "Independent auditor, report published every spring"
+msgstr "Независимый аудит, отчёт выходит каждую весну"
+
+msgid "Questions and answers"
+msgstr "Вопросы и ответы"
+
+msgid "Frequent questions; the answers open on a click and search engines read them."
+msgstr "Частые вопросы; ответы открываются по нажатию, и их читают поисковые системы."
+
+msgid "faq"
+msgstr "частые вопросы"
+
+msgid "help"
+msgstr "помощь"
+
+msgid "accordion"
+msgstr "аккордеон"
+
+msgid "Beside the heading"
+msgstr "Рядом с заголовком"
+
+msgid "Boxes"
+msgstr "Рамки"
+
+msgid "Questions"
+msgstr "Вопросы"
+
+msgid "Question"
+msgstr "Вопрос"
+
+msgid "Answer"
+msgstr "Ответ"
+
+msgid "Leave an empty line to start a new paragraph."
+msgstr "Оставьте пустую строку, чтобы начать новый абзац."
+
+msgid "First answer open"
+msgstr "Первый ответ открыт"
+
+msgid "Before you give"
+msgstr "Перед пожертвованием"
+
+msgid "Do I get a receipt?"
+msgstr "Получу ли я квитанцию?"
+
+msgid "Yes. It is sent by e-mail within minutes. If you give in cash or by bank transfer, write your e-mail address in the description."
+msgstr "Да. Она приходит по электронной почте через несколько минут. Если вы жертвуете наличными или переводом, укажите в назначении адрес электронной почты."
+
+msgid "Can I stop a monthly gift?"
+msgstr "Можно ли остановить ежемесячное пожертвование?"
+
+msgid "At any time, with one click in your account or with a short message to us. You do not have to give a reason."
+msgstr "В любой момент: одним нажатием в личном кабинете или коротким сообщением нам. Объяснять причину не нужно."
+
+msgid "How much is spent on administration?"
+msgstr "Сколько уходит на управление?"
+
+msgid "Eight percent last year: rent, bookkeeping and the bank. The kitchen, the clinic and the scholarships took the rest."
+msgstr "Восемь процентов в прошлом году: аренда, бухгалтерия и банк. Остальное пошло на кухню, клинику и стипендии."
+
+msgid "Can my company give?"
+msgstr "Может ли пожертвовать моя компания?"
+
+msgid "Yes. We send the documents your accountant needs. Write to us before a large transfer."
+msgstr "Да. Мы пришлём документы, которые нужны вашей бухгалтерии. Напишите нам перед крупным переводом."
+
+msgid "Free content"
+msgstr "Свободное содержимое"
+
+msgid "Any blocks you like, on the ground and with the space of a section."
+msgstr "Любые блоки на фоне и с отступами раздела."
+
+msgid "blocks"
+msgstr "блоки"
+
+msgid "custom"
+msgstr "своё"
+
+msgid "empty"
+msgstr "пусто"
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Reading width"
+msgstr "Ширина для чтения"
+
+msgid "Full width"
+msgstr "Полная ширина"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d из %2$d"
+
+msgid "Opening slides"
+msgstr "Слайды в начале"
+
+msgid "Up to six large pictures with text; visitors move them on, or they change by themselves."
+msgstr "До шести больших изображений с текстом; посетитель листает их сам, или они сменяются автоматически."
+
+msgid "slider"
+msgstr "слайдер"
+
+msgid "Picture beside the text"
+msgstr "Изображение рядом с текстом"
+
+msgid "Slides"
+msgstr "Слайды"
+
+msgctxt "picture of a slider"
+msgid "Slide"
+msgstr "Слайд"
+
+msgid "Change by itself"
+msgstr "Сменять автоматически"
+
+msgid "Every seven seconds, with a pause button. Stops when somebody touches it, and never starts for people who asked for less motion."
+msgstr "Каждые семь секунд, с кнопкой паузы. Останавливается при касании и не запускается у тех, кто просил меньше движения."
+
+msgid "Winter campaign"
+msgstr "Зимняя кампания"
+
+msgid "A warm room for forty families"
+msgstr "Тёплая комната для сорока семей"
+
+msgid "We pay the heating of families with small children until the end of March."
+msgstr "Мы оплачиваем отопление семьям с маленькими детьми до конца марта."
+
+msgid "Give heating support"
+msgstr "Помочь с отоплением"
+
+msgid "How families are chosen"
+msgstr "Как выбирают семьи"
+
+msgid "Volunteers"
+msgstr "Волонтёры"
+
+msgid "Two hours a week change a week"
+msgstr "Два часа в неделю меняют неделю"
+
+msgid "Cook, drive, read aloud or keep the books. We find the place that suits you."
+msgstr "Готовьте, водите, читайте вслух или ведите учёт. Мы найдём дело, которое вам подойдёт."
+
+msgid "Become a volunteer"
+msgstr "Стать волонтёром"
+
+msgid "Yearly report"
+msgstr "Годовой отчёт"
+
+msgid "Where every gift went last year"
+msgstr "Куда пошло каждое пожертвование в прошлом году"
+
+msgid "Income, spending and the auditor's letter, on twenty-four pages."
+msgstr "Доходы, расходы и письмо аудитора на двадцати четырёх страницах."
+
+msgid "Read the report"
+msgstr "Читать отчёт"
+
+msgid "Opening"
+msgstr "Начало страницы"
+
+msgid "The first thing visitors see: a strong sentence, one or two buttons and a picture."
+msgstr "Первое, что видит посетитель: сильная фраза, одна-две кнопки и изображение."
+
+msgid "hero"
+msgstr "обложка"
+
+msgid "welcome"
+msgstr "приветствие"
+
+msgid "Centred"
+msgstr "По центру"
+
+msgid "Low"
+msgstr "Низкий"
+
+msgid "Note under the buttons"
+msgstr "Примечание под кнопками"
+
+msgid "Facts"
+msgstr "Цифры"
+
+msgid "Fact"
+msgstr "Цифра"
+
+msgid "Short numbers that build trust, in one row."
+msgstr "Короткие цифры в один ряд, которые вызывают доверие."
+
+msgid "Number"
+msgstr "Число"
+
+msgid "What it is"
+msgstr "Что это"
+
+msgid "Side of the picture"
+msgstr "Сторона изображения"
+
+msgid "After the text"
+msgstr "После текста"
+
+msgid "Before the text"
+msgstr "Перед текстом"
+
+msgid "Neighbourhood solidarity association"
+msgstr "Объединение взаимопомощи соседей"
+
+msgid "Nobody in this city should eat alone"
+msgstr "Никто в этом городе не должен есть в одиночестве"
+
+msgid "We cook, carry and sit down together. Your gift becomes a hot meal, a school year or a doctor at the door."
+msgstr "Мы готовим, развозим и садимся за стол вместе. Ваше пожертвование становится горячим обедом, учебным годом или врачом у двери."
+
+msgid "See our work"
+msgstr "Посмотреть нашу работу"
+
+msgid "hot meals every weekday"
+msgstr "горячих обедов каждый будний день"
+
+msgid "students with a scholarship"
+msgstr "учащихся получают стипендию"
+
+msgid "villages on the clinic route"
+msgstr "сёл на маршруте клиники"
+
+msgid "List"
+msgstr "Список"
+
+msgid "Reasons, conditions or promises as a list that is quick to read."
+msgstr "Причины, условия или обещания в виде списка, который легко прочитать."
+
+msgid "reasons"
+msgstr "причины"
+
+msgid "checklist"
+msgstr "чек-лист"
+
+msgid "Ticks"
+msgstr "Галочки"
+
+msgid "Numbers"
+msgstr "Номера"
+
+msgid "Icons"
+msgstr "Значки"
+
+msgid "Lines"
+msgstr "Линии"
+
+msgid "What we promise"
+msgstr "Что мы обещаем"
+
+msgid "A receipt for every gift"
+msgstr "Квитанция за каждое пожертвование"
+
+msgid "It arrives by e-mail within minutes, also for cash."
+msgstr "Приходит по электронной почте за несколько минут, даже если вы дали наличные."
+
+msgid "Open accounts"
+msgstr "Открытая отчётность"
+
+msgid "Income and spending are published every three months."
+msgstr "Доходы и расходы публикуются каждые три месяца."
+
+msgid "Safe details"
+msgstr "Данные под защитой"
+
+msgid "We never share a name or a number, and never publish a face without consent."
+msgstr "Мы никогда не передаём имена и номера и не публикуем лица без согласия."
+
+msgid "Your gift goes where you said"
+msgstr "Пожертвование идёт туда, куда вы сказали"
+
+msgid "When a goal is reached we ask before we move the rest."
+msgstr "Когда цель достигнута, мы спрашиваем, прежде чем направить остаток на другое."
+
+msgid "Page title"
+msgstr "Заголовок страницы"
+
+msgid "Heading and introduction of an inner page, with the path to it."
+msgstr "Заголовок и вступление внутренней страницы с путём к ней."
+
+msgid "title"
+msgstr "заголовок"
+
+msgid "breadcrumb"
+msgstr "навигационная цепочка"
+
+msgid "Coloured band"
+msgstr "Цветная полоса"
+
+msgid "Show the path to the page"
+msgstr "Показать путь к странице"
+
+msgid "Nine neighbours, one kitchen and sixteen years. This is who we are and how we decide."
+msgstr "Девять соседей, одна кухня и шестнадцать лет. Кто мы и как принимаем решения."
+
+msgid "People"
+msgstr "Люди"
+
+msgid "The board, the team or the teachers, with a picture and a role."
+msgstr "Правление, команда или преподаватели, с фотографией и ролью."
+
+msgid "team"
+msgstr "команда"
+
+msgid "board"
+msgstr "правление"
+
+msgid "staff"
+msgstr "сотрудники"
+
+msgid "Portraits"
+msgstr "Портреты"
+
+msgid "Person"
+msgstr "Человек"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "About the person"
+msgstr "О человеке"
+
+msgid "An e-mail address or a profile."
+msgstr "Адрес электронной почты или профиль."
+
+msgid "The board"
+msgstr "Правление"
+
+msgid "Seven volunteers, elected by the members every two years. Nobody on the board is paid."
+msgstr "Семь волонтёров, которых участники выбирают раз в два года. Никто в правлении не получает зарплату."
+
+msgid "Chair"
+msgstr "Председатель"
+
+msgid "Retired head teacher; started the scholarship fund."
+msgstr "В прошлом директор школы; основатель стипендиального фонда."
+
+msgid "Treasurer"
+msgstr "Казначей"
+
+msgid "Accountant; publishes the figures every three months."
+msgstr "Бухгалтер; публикует цифры каждые три месяца."
+
+msgid "Kitchen"
+msgstr "Кухня"
+
+msgid "Has lit the stoves on Mondays since the first winter."
+msgstr "С первой зимы растапливает плиты по понедельникам."
+
+msgid "Clinic"
+msgstr "Клиника"
+
+msgid "Family doctor; plans the route of the mobile clinic."
+msgstr "Семейный врач; планирует маршрут мобильной клиники."
+
+msgid "Untitled"
+msgstr "Без названия"
+
+msgid "Latest posts"
+msgstr "Последние записи"
+
+msgid "News, projects or any other posts; new ones appear by themselves."
+msgstr "Новости, проекты или другие записи; новые появляются сами."
+
+msgid "news"
+msgstr "новости"
+
+msgid "blog"
+msgstr "блог"
+
+msgid "articles"
+msgstr "статьи"
+
+msgid "One large"
+msgstr "Одна крупная"
+
+msgid "What to list"
+msgstr "Что показывать"
+
+msgid "Show the date"
+msgstr "Показывать дату"
+
+msgid "Show the category"
+msgstr "Показывать рубрику"
+
+msgid "Show a summary"
+msgstr "Показывать краткое описание"
+
+msgid "News from the field"
+msgstr "Новости с места"
+
+msgid "All news"
+msgstr "Все новости"
+
+msgid "Text and picture"
+msgstr "Текст и изображение"
+
+msgid "A story, a programme or a promise beside a picture or a video."
+msgstr "История, программа или обещание рядом с изображением или видео."
+
+msgid "picture"
+msgstr "изображение"
+
+msgid "video"
+msgstr "видео"
+
+msgid "about"
+msgstr "о нас"
+
+msgid "Video"
+msgstr "Видео"
+
+msgid "In a box"
+msgstr "В рамке"
+
+msgid "Points"
+msgstr "Пункты"
+
+msgid "Point"
+msgstr "Пункт"
+
+msgid "With a video: the picture shown before it plays."
+msgstr "Если есть видео: изображение до его запуска."
+
+msgid "Caption"
+msgstr "Подпись"
+
+msgid "Who or what is in the picture, and where."
+msgstr "Кто или что на изображении и где."
+
+msgid "A table that has not been cleared since 2009"
+msgstr "Стол, который не убирают с 2009 года"
+
+msgid "Every weekday at six in the morning four volunteers light the stoves. By noon the pots are empty: 320 portions, half of them carried to the doors of people who cannot come."
+msgstr "Каждый будний день в шесть утра четверо волонтёров растапливают плиты. К полудню кастрюли пусты: 320 порций, половину из них относят к дверям тех, кто не может прийти."
+
+msgid "The menu is written by a dietitian"
+msgstr "Меню составляет диетолог"
+
+msgid "Nobody is asked why they came"
+msgstr "Никого не спрашивают, почему он пришёл"
+
+msgid "The kitchen is open to visitors on Fridays"
+msgstr "По пятницам кухня открыта для гостей"
+
+msgid "Support the kitchen"
+msgstr "Поддержать кухню"
+
+msgid "Cook with us"
+msgstr "Готовить вместе с нами"
+
+msgid "Steps"
+msgstr "Шаги"
+
+msgid "How something works, or a history, step by step."
+msgstr "Как что-то устроено или история, шаг за шагом."
+
+msgid "process"
+msgstr "процесс"
+
+msgid "how it works"
+msgstr "как это работает"
+
+msgid "timeline"
+msgstr "хронология"
+
+msgid "Side by side"
+msgstr "Рядом"
+
+msgid "Timeline"
+msgstr "Хронология"
+
+msgid "Step"
+msgstr "Шаг"
+
+msgid "Label instead of the number"
+msgstr "Надпись вместо номера"
+
+msgid "A year or a duration."
+msgstr "Год или срок."
+
+msgid "How your gift travels"
+msgstr "Путь вашего пожертвования"
+
+msgid "You choose"
+msgstr "Вы выбираете"
+
+msgid "A purpose and an amount, once or every month."
+msgstr "Цель и сумму, один раз или каждый месяц."
+
+msgid "We confirm"
+msgstr "Мы подтверждаем"
+
+msgid "Your receipt arrives by e-mail straight away."
+msgstr "Квитанция сразу придёт по электронной почте."
+
+msgid "It is used"
+msgstr "Средства используются"
+
+msgid "Within thirty days, for the purpose you chose."
+msgstr "В течение тридцати дней, на выбранную вами цель."
+
+msgid "You hear back"
+msgstr "Вы получаете вести"
+
+msgid "With photos and the numbers, in the next report."
+msgstr "С фотографиями и цифрами, в следующем отчёте."
+
+msgid "Last changed:"
+msgstr "Последнее изменение:"
+
+msgid "Print"
+msgstr "Печать"
+
+msgid "Contents"
+msgstr "Содержание"
+
+msgid "Heading and text in a comfortable reading width; also for legal pages, with a table of contents."
+msgstr "Заголовок и текст удобной для чтения ширины; с оглавлением подходит и для юридических страниц."
+
+msgid "paragraph"
+msgstr "абзац"
+
+msgid "legal"
+msgstr "юридическое"
+
+msgid "privacy"
+msgstr "конфиденциальность"
+
+msgid "One column"
+msgstr "Одна колонка"
+
+msgid "Heading beside the text"
+msgstr "Заголовок рядом с текстом"
+
+msgid "Two columns"
+msgstr "Две колонки"
+
+msgid "Legal text with contents"
+msgstr "Юридический текст с оглавлением"
+
+msgid "Parts"
+msgstr "Части"
+
+msgid "Part"
+msgstr "Часть"
+
+msgid "Subheading"
+msgstr "Подзаголовок"
+
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
+msgstr "Пустая строка начинает новый абзац. Строки, начинающиеся с \"- \", становятся списком."
+
+msgid "Link below the text"
+msgstr "Ссылка под текстом"
+
+msgid "Last changed"
+msgstr "Последнее изменение"
+
+msgid "A date, as visitors should read it."
+msgstr "Дата в том виде, в каком её прочтёт посетитель."
+
+msgid "Print button"
+msgstr "Кнопка печати"
+
+msgid "A neighbourhood that looks after its own"
+msgstr "Район, где заботятся о своих"
+
+msgid "The association was founded by nine neighbours who shared one kitchen. Today it runs a community centre, a scholarship fund and a mobile clinic."
+msgstr "Объединение основали девять соседей, делившие одну кухню. Сегодня у него есть общественный центр, стипендиальный фонд и мобильная клиника."
+
+msgid "How we started"
+msgstr "Как всё началось"
+
+msgid "In the winter of 2009 a burst pipe left forty flats without heating. Neighbours cooked together for three weeks, and nobody wanted to stop when the heating came back.<br><br>The kitchen became a weekly table, the table became an association."
+msgstr "Зимой 2009 года из-за прорыва трубы сорок квартир остались без отопления. Соседи три недели готовили вместе, и когда тепло вернулось, никто не захотел останавливаться.<br><br>Кухня стала еженедельным столом, а стол — объединением."
+
+msgid "How we work"
+msgstr "Как мы работаем"
+
+msgid "Every request is visited by two volunteers. Decisions are taken by a board of seven that meets on the first Monday of the month, and the minutes are open to members."
+msgstr "По каждой просьбе выезжают двое волонтёров. Решения принимает правление из семи человек, которое собирается в первый понедельник месяца; протоколы открыты для участников."
+
+msgid "Try again"
+msgstr "Повторить"
+
+msgid "The sections could not be loaded."
+msgstr "Не удалось загрузить разделы."
+
+msgid "Sections"
+msgstr "Разделы"
+
+msgid "Ready pages"
+msgstr "Готовые страницы"
+
+msgid "Find a section"
+msgstr "Найти раздел"
+
+msgid "No section with these words."
+msgstr "Нет раздела с такими словами."
+
+msgid "Start with a ready page"
+msgstr "Начать с готовой страницы"
+
+msgid "Add a section"
+msgstr "Добавить раздел"
+
+msgid "Tone"
+msgstr "Тон"
+
+msgid "Content"
+msgstr "Содержимое"
+
+msgid "Look"
+msgstr "Вид"
+
+msgid "Something is missing or too long"
+msgstr "Чего-то не хватает, или текст слишком длинный"
+
+msgid "Space above and below"
+msgstr "Отступы сверху и снизу"
+
+msgid "Shown on"
+msgstr "Где показывать"
+
+msgid "All screens"
+msgstr "На всех экранах"
+
+msgid "Only large screens"
+msgstr "Только на больших экранах"
+
+msgid "Only phones"
+msgstr "Только на телефонах"
+
+msgid "The preview could not be drawn. Your text is safe."
+msgstr "Не удалось создать предпросмотр. Ваш текст в сохранности."
+
+msgid "Nothing to show yet: fill in the fields on the right. Visitors see nothing here."
+msgstr "Пока нечего показать: заполните поля справа. Посетители здесь ничего не видят."
+
+msgid "Duplicate section"
+msgstr "Дублировать раздел"
+
+msgid "Delete section"
+msgstr "Удалить раздел"
+
+msgid "The preview is not up to date. Your text is safe."
+msgstr "Предпросмотр устарел. Ваш текст в сохранности."
+
+msgid "Page section"
+msgstr "Раздел страницы"
+
+msgid "Pick what this part of the page should be, or start with a ready page."
+msgstr "Выберите, чем будет эта часть страницы, или начните с готовой страницы."
+
+msgid "Section “%s” is not available"
+msgstr "Раздел «%s» недоступен"
+
+msgid "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here."
+msgstr "Тема или плагин, который его выводит, отключён. Написанное сохраняется и вернётся вместе с ним; посетители здесь ничего не видят."
+
+msgid "The sections could not be loaded. Your text is safe; reload the page to try again."
+msgstr "Не удалось загрузить разделы. Ваш текст в сохранности; обновите страницу, чтобы попробовать снова."
+
+msgid "Choose…"
+msgstr "Выбрать…"
+
+msgid "How many"
+msgstr "Сколько"
+
+msgid "Order"
+msgstr "Порядок"
+
+msgid "Newest first"
+msgstr "Сначала новые"
+
+msgid "Oldest first"
+msgstr "Сначала старые"
+
+msgid "By title"
+msgstr "По заголовку"
+
+msgid "By page order"
+msgstr "По порядку страниц"
+
+msgid "Only these categories"
+msgstr "Только эти рубрики"
+
+msgid "Flux Donate has no donation types yet."
+msgstr "В Flux Donate пока нет видов пожертвований."
+
+msgid "There are no forms yet. Make one in Flux Forms."
+msgstr "Форм пока нет. Создайте форму в Flux Forms."
+
+msgid "none"
+msgstr "нет"
+
+msgid "Choose an icon"
+msgstr "Выбрать значок"
+
+msgid "Remove the icon"
+msgstr "Убрать значок"
+
+msgid "Find an icon"
+msgstr "Найти значок"
+
+msgid "No icon with this name."
+msgstr "Нет значка с таким названием."
+
+msgid "This page is not there any more, or is not public."
+msgstr "Этой страницы больше нет, или она не опубликована."
+
+msgid "choose a page or address"
+msgstr "выбрать страницу или адрес"
+
+msgid "Choose a page or address"
+msgstr "Выбрать страницу или адрес"
+
+msgid "Remove the link"
+msgstr "Убрать ссылку"
+
+msgid "Words of the link"
+msgstr "Текст ссылки"
+
+msgid "Open in a new tab"
+msgstr "Открывать в новой вкладке"
+
+msgid "%1$s moved to place %2$d."
+msgstr "%1$s: перемещено на место %2$d."
+
+msgid "%s deleted."
+msgstr "%s: удалено."
+
+msgid "Actions for %s"
+msgstr "Действия: %s"
+
+msgid "Move up"
+msgstr "Выше"
+
+msgid "Move down"
+msgstr "Ниже"
+
+msgid "At most %d"
+msgstr "Не более %d"
+
+msgid "Add: %s"
+msgstr "Добавить: %s"
+
+msgid "You are not allowed to use the media library."
+msgstr "У вас нет прав на использование медиатеки."
+
+msgid "Choose a picture"
+msgstr "Выбрать изображение"
+
+msgid "Point that stays visible"
+msgstr "Точка, которая всегда видна"
+
+msgid "Replace"
+msgstr "Заменить"
+
+msgid "Crop point"
+msgstr "Точка кадрирования"
+
+msgid "Remove"
+msgstr "Убрать"
+
+msgid "What the picture shows"
+msgstr "Что на изображении"
+
+msgid "For people who cannot see it, and for search engines."
+msgstr "Для тех, кто не может его увидеть, и для поисковых систем."
+
+msgid "Only decoration"
+msgstr "Только украшение"
+
+msgid "YouTube or Vimeo address"
+msgstr "Адрес YouTube или Vimeo"
+
+msgid "Only YouTube and Vimeo addresses work here."
+msgstr "Здесь работают только адреса YouTube и Vimeo."
+
+msgid "Or choose a file"
+msgstr "Или выбрать файл"
+
+msgid "Page sections"
+msgstr "Разделы страницы"
+
+msgid "Build the page from ready designed sections; you only fill in words and pictures."
+msgstr "Соберите страницу из готовых разделов; вам останется добавить только слова и изображения."
+
+msgid "Ready page"
+msgstr "Готовая страница"
+
+msgid "Formatting"
+msgstr "Форматирование"
+
+msgid "Bold"
+msgstr "Полужирный"
+
+msgid "Italic"
+msgstr "Курсив"
+
+msgid "%d characters too long: the end will be cut off."
+msgstr "Лишних символов: %d. Конец будет обрезан."
+
+msgctxt "block title"
+msgid "Page section"
+msgstr "Раздел страницы"
+
+msgctxt "block description"
+msgid "A ready designed part of a page: pick a type, fill in the words and pictures."
+msgstr "Готовая часть страницы: выберите тип, добавьте слова и изображения."
+
+msgctxt "block keyword"
+msgid "section"
+msgstr "раздел"
+
+msgctxt "block keyword"
+msgid "page"
+msgstr "страница"

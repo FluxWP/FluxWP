@@ -24,7 +24,7 @@ return array(
 		'items' => array(
 			'type'   => 'list',
 			'label'  => __( 'Slides', 'flx-blocks' ),
-			'item'   => __( 'Slide', 'flx-blocks' ),
+			'item'   => _x( 'Slide', 'picture of a slider', 'flx-blocks' ),
 			'min'    => 1,
 			'max'    => 6,
 			'fields' => array(

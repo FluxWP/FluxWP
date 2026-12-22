@@ -173,7 +173,7 @@ msgid "requires a unique entry and this value has already been used"
 msgstr "固有のエントリを必要とし、この値は既に使用されています"
 
 msgid "Item"
-msgstr "アイテム"
+msgstr "項目"
 
 msgid "Photo Gallery Carousel"
 msgstr "フォトギャラリー・カルーセル"
@@ -188,7 +188,7 @@ msgid "Display lightbox image:"
 msgstr "ライトボックス画像を表示します。"
 
 msgid "Previous slide"
-msgstr "以前のスライド"
+msgstr "前のスライド"
 
 msgid "Next slide"
 msgstr "次のスライド"
@@ -260,7 +260,7 @@ msgid "Progressbar Label"
 msgstr "プログレスバーラベル"
 
 msgid "Play"
-msgstr "遊ぶ"
+msgstr "再生"
 
 msgid "Pause"
 msgstr "一時停止"
@@ -416,7 +416,7 @@ msgid "Make a duplicate from this."
 msgstr "ここから重複して作成します。"
 
 msgid "Duplicate"
-msgstr "重複"
+msgstr "複製"
 
 msgid "No post to duplicate has been supplied!"
 msgstr "重複する投稿は提供されていません!"
@@ -1827,7 +1827,7 @@ msgid "Hover"
 msgstr "ホバー"
 
 msgid "Normal"
-msgstr "ノーマル"
+msgstr "標準"
 
 msgid "Active"
 msgstr "アクティブ"
@@ -2635,3 +2635,1559 @@ msgstr "イン"
 
 msgid "menu"
 msgstr "メニュー"
+
+msgid "People and care"
+msgstr "人とケア"
+
+msgid "Places"
+msgstr "場所"
+
+msgid "Life and nature"
+msgstr "暮らしと自然"
+
+msgid "Money and work"
+msgstr "お金と仕事"
+
+msgid "Contact and time"
+msgstr "連絡と時間"
+
+msgid "Things"
+msgstr "もの"
+
+msgid "Signs"
+msgstr "記号"
+
+msgid "Home page"
+msgstr "ホームページ"
+
+msgid "About us"
+msgstr "私たちについて"
+
+msgid "Contact"
+msgstr "お問い合わせ"
+
+msgid "Donation page"
+msgstr "寄付ページ"
+
+msgid "Legal text"
+msgstr "法的な文書"
+
+msgid "FluxWP ready pages"
+msgstr "FluxWP の完成ページ"
+
+msgid "Seven neighbours and one kitchen"
+msgstr "七人の隣人とひとつの台所"
+
+msgid "The first meals were cooked at home and carried by hand."
+msgstr "最初の食事は家で作られ、手で運ばれました。"
+
+msgid "An association with members"
+msgstr "会員のいる団体に"
+
+msgid "We were registered, opened our office and published our first yearly report."
+msgstr "登録を済ませ、事務所を開き、最初の年次報告書を発行しました。"
+
+msgid "The mobile clinic sets off"
+msgstr "移動診療所が出発"
+
+msgid "A doctor and a nurse started visiting villages without a health centre."
+msgstr "医師と看護師が、診療所のない村を訪ね始めました。"
+
+msgid "How we came here"
+msgstr "これまでの歩み"
+
+msgid "Call, write or come by. We answer messages within one working day."
+msgstr "お電話、メール、ご来所をお待ちしています。1 営業日以内にお返事します。"
+
+msgid "Donate"
+msgstr "寄付する"
+
+msgid "Choose a purpose and an amount. You get your receipt by e-mail straight away."
+msgstr "目的と金額をお選びください。領収書はすぐにメールで届きます。"
+
+msgid "Privacy notice"
+msgstr "プライバシーについて"
+
+msgid "Which details we keep, why, for how long, and what you can ask of us."
+msgstr "どの情報を、なぜ、いつまで保管するのか。そして、お求めいただけること。"
+
+msgid "Who is responsible"
+msgstr "管理責任者"
+
+msgid "Write the name, address and e-mail of the organisation here."
+msgstr "団体の名称、住所、メールアドレスをここに書いてください。"
+
+msgid "What we collect"
+msgstr "集める情報"
+
+msgid "List the details each form asks for, and why it needs them."
+msgstr "各フォームで尋ねる項目と、それが必要な理由を書いてください。"
+
+msgid "How long we keep it"
+msgstr "保管する期間"
+
+msgid "Say how long you keep each kind of detail, and which law asks for it."
+msgstr "情報の種類ごとに、保管期間と根拠となる法律を書いてください。"
+
+msgid "Your rights"
+msgstr "あなたの権利"
+
+msgid "Explain how somebody can see, correct or delete their details."
+msgstr "自分の情報を確認、訂正、削除する方法を説明してください。"
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "このプレビューは期限切れか、すでに開かれたか、別の人のものです。新しいものを依頼してください。"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Preview: this change is not saved. The link worked once; ask for a new one to see it again."
+msgstr "プレビュー：この変更は保存されていません。リンクは一度だけ有効です。もう一度見るには新しいリンクを依頼してください。"
+
+msgid "FluxWP sections: page opening"
+msgstr "FluxWP セクション：ページの冒頭"
+
+msgid "FluxWP sections: content"
+msgstr "FluxWP セクション：コンテンツ"
+
+msgid "FluxWP sections: people and trust"
+msgstr "FluxWP セクション：人と信頼"
+
+msgid "FluxWP sections: donate and contact"
+msgstr "FluxWP セクション：寄付とお問い合わせ"
+
+msgid "An object with field names is expected."
+msgstr "フィールド名を持つオブジェクトが必要です。"
+
+msgid "There is no such field. Fields: %s"
+msgstr "そのフィールドはありません。フィールド：%s"
+
+msgid "This field is required."
+msgstr "このフィールドは必須です。"
+
+msgid "A text is expected."
+msgstr "テキストが必要です。"
+
+msgid "The text is too long: %1$d characters, at most %2$d."
+msgstr "テキストが長すぎます：%1$d 文字（最大 %2$d 文字）。"
+
+msgid "A list is expected."
+msgstr "リストが必要です。"
+
+msgid "The list has %1$d items; %2$d to %3$d are allowed."
+msgstr "リストには %1$d 項目あります。使えるのは %2$d～%3$d 項目です。"
+
+msgid "This value is not allowed. Use one of: %s"
+msgstr "この値は使えません。次のいずれかを使ってください：%s"
+
+msgid "This value cannot be used here."
+msgstr "この値はここでは使えません。"
+
+msgid "There is no icon with this name."
+msgstr "この名前のアイコンはありません。"
+
+msgid "There is no image with this ID in the media library."
+msgstr "メディアライブラリにこの ID の画像はありません。"
+
+msgid "There is no page with this ID."
+msgstr "この ID のページはありません。"
+
+msgid "Plain"
+msgstr "シンプル"
+
+msgid "Small label"
+msgstr "小さなラベル"
+
+msgid "A few words above the heading."
+msgstr "見出しの上に置く短い言葉。"
+
+msgid "Introduction"
+msgstr "導入文"
+
+msgid "Heading alignment"
+msgstr "見出しの配置"
+
+msgid "Start"
+msgstr "先頭"
+
+msgid "Center"
+msgstr "中央"
+
+msgid "Legal name"
+msgstr "正式名称"
+
+msgid "Tagline"
+msgstr "キャッチフレーズ"
+
+msgid "About"
+msgstr "概要"
+
+msgid "Founded"
+msgstr "設立"
+
+msgid "Registration number"
+msgstr "登録番号"
+
+msgid "Tax office"
+msgstr "税務署"
+
+msgid "Tax number"
+msgstr "税務番号"
+
+msgid "Address"
+msgstr "住所"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Email"
+msgstr "メール"
+
+msgid "Map"
+msgstr "地図"
+
+msgid "Bank"
+msgstr "銀行"
+
+msgid "Account holder"
+msgstr "口座名義"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Open the map"
+msgstr "地図を開く"
+
+msgid "Play the video"
+msgstr "動画を再生"
+
+msgid "(opens in a new tab)"
+msgstr "（新しいタブで開きます）"
+
+msgid "Show the map"
+msgstr "地図を表示"
+
+msgid "The map is loaded from Google when you click."
+msgstr "地図はクリックすると Google から読み込まれます。"
+
+msgid "Copied"
+msgstr "コピーしました"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Path"
+msgstr "パンくずリスト"
+
+msgid "Section types"
+msgstr "セクションの種類"
+
+msgid "Read the sections of a page"
+msgstr "ページのセクションを読み取る"
+
+msgid "Preview a change of sections"
+msgstr "セクションの変更をプレビュー"
+
+msgid "Change the sections of a page"
+msgstr "ページのセクションを変更する"
+
+msgid "Send the `base` value you got when reading the page."
+msgstr "ページを読み取ったときに受け取った `base` の値を送ってください。"
+
+msgid "The change is not applied. Show the preview link to the person; it waits for approval."
+msgstr "変更はまだ適用されていません。プレビューのリンクを相手に見せてください。承認待ちです。"
+
+msgid "Page colour"
+msgstr "ページの色"
+
+msgid "Soft"
+msgstr "やわらかい色"
+
+msgid "Brand colour"
+msgstr "ブランドカラー"
+
+msgid "Dark"
+msgstr "ダーク"
+
+msgid "Accent colour"
+msgstr "アクセントカラー"
+
+msgid "You are not allowed to edit this page."
+msgstr "このページを編集する権限がありません。"
+
+msgid "This kind of content has no sections."
+msgstr "この種類のコンテンツにセクションはありません。"
+
+msgid "The page has been changed since you read it. Read it again and repeat your change."
+msgstr "読み取ったあとにページが変更されました。もう一度読み取り、変更をやり直してください。"
+
+msgid "A list of 1 to %d operations is expected."
+msgstr "1～%d 件の操作のリストが必要です。"
+
+msgid "Unknown operation. Use add, update, move, remove or replace_all."
+msgstr "不明な操作です。add、update、move、remove、replace_all のいずれかを使ってください。"
+
+msgid "The page would be too large."
+msgstr "ページが大きくなりすぎます。"
+
+msgid "%s: added"
+msgstr "%s：追加"
+
+msgid "The type of this section is not available now, so it cannot be changed. It can be moved or removed."
+msgstr "このセクションの種類は現在使えないため、変更できません。移動と削除はできます。"
+
+msgid "The type of a section cannot be changed: remove it and add another."
+msgstr "セクションの種類は変更できません。削除して別のものを追加してください。"
+
+msgid "%1$s: %2$s changed from “%3$s” to “%4$s”"
+msgstr "%1$s：%2$sを「%3$s」から「%4$s」に変更"
+
+msgid "Say where to: after, before or at."
+msgstr "場所を指定してください：after、before、at のいずれか。"
+
+msgid "%1$s: moved from place %2$d to %3$d"
+msgstr "%1$s：%2$d 番目から %3$d 番目に移動"
+
+msgid "%s: removed"
+msgstr "%s：削除"
+
+msgid "A list of sections is expected."
+msgstr "セクションのリストが必要です。"
+
+msgid "%d other block: removed"
+msgid_plural "%d other blocks: removed"
+msgstr[0] "その他のブロック %d 個：削除"
+
+msgid "A section is expected."
+msgstr "セクションが必要です。"
+
+msgid "There is no section with this key. Keys on the page: %s"
+msgstr "このキーのセクションはありません。ページ内のキー：%s"
+
+msgid "`at` is a number from 0, \"start\" or \"end\"."
+msgstr "`at` は 0 から始まる数、\"start\"、\"end\" のいずれかです。"
+
+msgid "There is no such section type. Types: %s"
+msgstr "そのセクションの種類はありません。種類：%s"
+
+msgid "A key has small letters, digits and \"-\", and is used once on a page."
+msgstr "キーには英小文字、数字、\"-\" を使い、1 ページに 1 回だけ使えます。"
+
+msgid "There is no such item in the list."
+msgstr "リストにその項目はありません。"
+
+msgid "%1$s: %2$s was filled in"
+msgstr "%1$s：%2$sを入力"
+
+msgid "%1$s: %2$s was emptied"
+msgstr "%1$s：%2$sを空にしました"
+
+msgid "%1$s: %2$s changed"
+msgstr "%1$s：%2$sを変更"
+
+msgid "%1$s: the order of %2$s changed"
+msgstr "%1$s：%2$sの順番を変更"
+
+msgid "%1$s, %3$s %2$d"
+msgstr "%1$s、%3$s %2$d"
+
+msgid "%1$s: %2$s “%3$s” was removed or changed"
+msgstr "%1$s：%2$s「%3$s」を削除または変更"
+
+msgid "%1$s: %2$s “%3$s” was added"
+msgstr "%1$s：%2$s「%3$s」を追加"
+
+msgid "“%1$s” (%2$s)"
+msgstr "「%1$s」（%2$s）"
+
+msgid "on"
+msgstr "オン"
+
+msgid "off"
+msgstr "オフ"
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d 項目"
+
+msgid "look"
+msgstr "見た目"
+
+msgid "tone"
+msgstr "色調"
+
+msgid "space"
+msgstr "余白"
+
+msgid "visibility"
+msgstr "表示"
+
+msgid "anchor"
+msgstr "アンカー"
+
+msgid "%s has this page open in the editor now. Saving there will not take in this change."
+msgstr "%s がこのページをエディターで開いています。そちらで保存されると、この変更は失われます。"
+
+msgid "Somebody"
+msgstr "誰か"
+
+msgid "Bank account"
+msgstr "銀行口座"
+
+msgid "Bank accounts"
+msgstr "銀行口座"
+
+msgid "Accounts for bank transfers; read from the site's payment settings, so there is one place to change them."
+msgstr "振込用の口座。サイトの支払い設定から読み込むため、変更は一か所で済みます。"
+
+msgid "transfer"
+msgstr "振込"
+
+msgid "account"
+msgstr "口座"
+
+msgid "Cards"
+msgstr "カード"
+
+msgid "Rows"
+msgstr "行"
+
+msgid "Note"
+msgstr "メモ"
+
+msgid "What to write in the description of the transfer."
+msgstr "振込の摘要に書いてもらう内容。"
+
+msgid "Give by bank transfer"
+msgstr "銀行振込で寄付する"
+
+msgid "Write <strong>your name and the purpose</strong> in the description. Send us your e-mail address if you want a receipt."
+msgstr "摘要に<strong>お名前と寄付の目的</strong>をお書きください。領収書が必要な方は、メールアドレスをお知らせください。"
+
+msgid "Programmes, services or pages side by side, with a picture or an icon."
+msgstr "プログラム、サービス、ページを画像やアイコンと一緒に並べます。"
+
+msgid "services"
+msgstr "サービス"
+
+msgid "programmes"
+msgstr "プログラム"
+
+msgid "features"
+msgstr "特長"
+
+msgid "Picture on top"
+msgstr "画像を上に"
+
+msgid "Text only"
+msgstr "テキストのみ"
+
+msgid "Text on the picture"
+msgstr "画像の上にテキスト"
+
+msgid "Card"
+msgstr "カード"
+
+msgid "Picture"
+msgstr "画像"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Link"
+msgstr "リンク"
+
+msgid "The whole card becomes clickable."
+msgstr "カード全体がクリックできるようになります。"
+
+msgid "Link to all"
+msgstr "一覧へのリンク"
+
+msgid "Columns"
+msgstr "列"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Picture shape"
+msgstr "画像の形"
+
+msgid "Landscape"
+msgstr "横長"
+
+msgid "Square"
+msgstr "正方形"
+
+msgid "Portrait"
+msgstr "縦長"
+
+msgid "What your support does"
+msgstr "ご支援でできること"
+
+msgid "Four programmes, one address. Choose the one that is close to your heart."
+msgstr "四つのプログラム、ひとつの窓口。心に響くものをお選びください。"
+
+msgid "Community kitchen"
+msgstr "地域の台所"
+
+msgid "A hot meal every weekday for 320 people, cooked and carried by volunteers."
+msgstr "平日は毎日、320 人に温かい食事を。ボランティアが作り、届けます。"
+
+msgid "About the kitchen"
+msgstr "台所について"
+
+msgid "Scholarships"
+msgstr "奨学金"
+
+msgid "Monthly support and a mentor for students, from ninth grade to graduation."
+msgstr "中学 3 年から卒業まで、毎月の支援と相談相手を。"
+
+msgid "About scholarships"
+msgstr "奨学金について"
+
+msgid "Mobile clinic"
+msgstr "移動診療所"
+
+msgid "A doctor and a nurse visit eleven villages that have no health centre."
+msgstr "医師と看護師が、診療所のない十一の村を訪ねます。"
+
+msgid "About the clinic"
+msgstr "診療所について"
+
+msgid "Get directions"
+msgstr "道順を見る"
+
+msgid "Address, phone and e-mail from the organisation profile, with a form or a map."
+msgstr "団体プロフィールの住所、電話、メールを、フォームや地図と一緒に表示します。"
+
+msgid "address"
+msgstr "住所"
+
+msgid "phone"
+msgstr "電話"
+
+msgid "map"
+msgstr "地図"
+
+msgid "Details and form"
+msgstr "連絡先とフォーム"
+
+msgid "Details and map"
+msgstr "連絡先と地図"
+
+msgid "Details to show"
+msgstr "表示する情報"
+
+msgid "Filled in once under Flux Setup › Organisation. Empty ones are not shown."
+msgstr "Flux Setup › 組織概要 で一度だけ入力します。空の項目は表示されません。"
+
+msgid "More details"
+msgstr "その他の情報"
+
+msgid "Detail"
+msgstr "情報"
+
+msgid "Heading of the form"
+msgstr "フォームの見出し"
+
+msgid "Place on the map"
+msgstr "地図上の場所"
+
+msgid "An address or the name of the place. Empty: the address of the organisation. The map loads after a click."
+msgstr "住所または場所の名前。空の場合は団体の住所。地図はクリック後に読み込まれます。"
+
+msgid "Come by, call or write"
+msgstr "ご来所、お電話、メールでどうぞ"
+
+msgid "The door is open on weekdays. The coffee is always on."
+msgstr "平日は開いています。コーヒーはいつでもあります。"
+
+msgid "Opening hours"
+msgstr "受付時間"
+
+msgid "Monday to Friday 09:00 – 18:00\nSaturday 10:00 – 14:00"
+msgstr "月曜～金曜 9:00～18:00\n土曜 10:00～14:00"
+
+msgid "How to get here"
+msgstr "アクセス"
+
+msgid "Two minutes on foot from the central station, step-free entrance on the left."
+msgstr "中央駅から徒歩 2 分。左側に段差のない入口があります。"
+
+msgid "Call to action"
+msgstr "行動の呼びかけ"
+
+msgid "One sentence and one or two buttons, before visitors leave the page."
+msgstr "訪問者がページを離れる前に、一文とボタンを一つか二つ。"
+
+msgid "banner"
+msgstr "バナー"
+
+msgid "donate"
+msgstr "寄付"
+
+msgid "Band"
+msgstr "帯"
+
+msgid "Box"
+msgstr "ボックス"
+
+msgid "On a picture"
+msgstr "画像の上"
+
+msgid "First button"
+msgstr "一つ目のボタン"
+
+msgid "Second button"
+msgstr "二つ目のボタン"
+
+msgid "One meal costs less than a coffee"
+msgstr "一食はコーヒー一杯より安い"
+
+msgid "Join 1,240 people who give every month."
+msgstr "毎月寄付する 1,240 人の仲間になりませんか。"
+
+msgid "Give monthly"
+msgstr "毎月寄付する"
+
+msgid "Give once"
+msgstr "一度だけ寄付する"
+
+msgid "I give for"
+msgstr "寄付の目的"
+
+msgid "You choose the amount on the next page."
+msgstr "金額は次のページで選びます。"
+
+msgid "%1$s of %2$s"
+msgstr "%2$s のうち %1$s"
+
+msgid "from %s"
+msgstr "%s から"
+
+msgid "Donation form, cards of your donation types, or a quick choice of purpose and amount."
+msgstr "寄付フォーム、寄付の種類のカード、または目的と金額をすばやく選ぶ欄。"
+
+msgid "donation"
+msgstr "寄付"
+
+msgid "gift"
+msgstr "贈り物"
+
+msgid "campaign"
+msgstr "キャンペーン"
+
+msgid "Donation types"
+msgstr "寄付の種類"
+
+msgid "Quick start"
+msgstr "クイックスタート"
+
+msgid "This section needs Flux Donate."
+msgstr "このセクションには Flux Donate が必要です。"
+
+msgid "Type"
+msgstr "種類"
+
+msgid "None chosen: every type that is open now."
+msgstr "選ばない場合：現在受付中のすべての種類。"
+
+msgid "Donation type"
+msgstr "寄付の種類"
+
+msgid "Where the cards lead. Empty: the page set in Flux Donate."
+msgstr "カードのリンク先。空の場合は Flux Donate で設定したページ。"
+
+msgid "Empty: the donation options of the shop, or the form linked to the donation type."
+msgstr "空の場合：ショップの寄付オプション、または寄付の種類に結び付いたフォーム。"
+
+msgid "Reasons to trust"
+msgstr "信頼できる理由"
+
+msgid "Reason"
+msgstr "理由"
+
+msgid "Show how much was raised"
+msgstr "集まった金額を表示"
+
+msgid "Choose what you want to support"
+msgstr "支援したいものをお選びください"
+
+msgid "Your gift is used for the purpose you choose."
+msgstr "ご寄付は、お選びいただいた目的に使われます。"
+
+msgid "Your receipt arrives by e-mail straight away"
+msgstr "領収書はすぐにメールで届きます"
+
+msgid "Payment on the bank's own secure page"
+msgstr "お支払いは銀行の安全なページで"
+
+msgid "Used within thirty days"
+msgstr "三十日以内に使われます"
+
+msgid "Organisation details"
+msgstr "団体の情報"
+
+msgid "Legal name, tax number, address: read from the organisation profile, so they are the same everywhere."
+msgstr "正式名称、税務番号、住所。団体プロフィールから読み込むため、どこでも同じ内容になります。"
+
+msgid "imprint"
+msgstr "運営者情報"
+
+msgid "tax number"
+msgstr "税務番号"
+
+msgid "company"
+msgstr "会社"
+
+msgid "Table"
+msgstr "表"
+
+msgid "More lines"
+msgstr "追加の行"
+
+msgctxt "line of a list"
+msgid "Line"
+msgstr "行"
+
+msgid "Value"
+msgstr "値"
+
+msgid "Copy buttons"
+msgstr "コピーボタン"
+
+msgid "Official details"
+msgstr "公式情報"
+
+msgid "For invoices, agreements and applications."
+msgstr "請求書、契約、申請用。"
+
+msgid "Board"
+msgstr "理事会"
+
+msgid "Seven members, elected every two years"
+msgstr "二年ごとに選ばれる七名"
+
+msgid "Auditor"
+msgstr "監査"
+
+msgid "Independent auditor, report published every spring"
+msgstr "独立した監査。報告書は毎年春に公開"
+
+msgid "Questions and answers"
+msgstr "よくある質問"
+
+msgid "Frequent questions; the answers open on a click and search engines read them."
+msgstr "よくある質問。答えはクリックで開き、検索エンジンも読み取ります。"
+
+msgid "faq"
+msgstr "faq"
+
+msgid "help"
+msgstr "ヘルプ"
+
+msgid "accordion"
+msgstr "アコーディオン"
+
+msgid "Beside the heading"
+msgstr "見出しの横"
+
+msgid "Boxes"
+msgstr "ボックス"
+
+msgid "Questions"
+msgstr "質問"
+
+msgid "Question"
+msgstr "質問"
+
+msgid "Answer"
+msgstr "答え"
+
+msgid "Leave an empty line to start a new paragraph."
+msgstr "空行を入れると新しい段落になります。"
+
+msgid "First answer open"
+msgstr "最初の答えを開いておく"
+
+msgid "Before you give"
+msgstr "寄付の前に"
+
+msgid "Do I get a receipt?"
+msgstr "領収書はもらえますか？"
+
+msgid "Yes. It is sent by e-mail within minutes. If you give in cash or by bank transfer, write your e-mail address in the description."
+msgstr "はい。数分でメールでお送りします。現金や振込の場合は、摘要にメールアドレスをお書きください。"
+
+msgid "Can I stop a monthly gift?"
+msgstr "毎月の寄付をやめられますか？"
+
+msgid "At any time, with one click in your account or with a short message to us. You do not have to give a reason."
+msgstr "いつでもやめられます。アカウントでワンクリック、または短いメッセージをお送りください。理由は不要です。"
+
+msgid "How much is spent on administration?"
+msgstr "運営費にはいくら使われていますか？"
+
+msgid "Eight percent last year: rent, bookkeeping and the bank. The kitchen, the clinic and the scholarships took the rest."
+msgstr "昨年は 8 パーセントでした。家賃、会計、銀行の費用です。残りは台所、診療所、奨学金に使われました。"
+
+msgid "Can my company give?"
+msgstr "会社として寄付できますか？"
+
+msgid "Yes. We send the documents your accountant needs. Write to us before a large transfer."
+msgstr "はい。経理に必要な書類をお送りします。高額の振込の前にご連絡ください。"
+
+msgid "Free content"
+msgstr "自由なコンテンツ"
+
+msgid "Any blocks you like, on the ground and with the space of a section."
+msgstr "お好きなブロックを、セクションの背景と余白で。"
+
+msgid "blocks"
+msgstr "ブロック"
+
+msgid "custom"
+msgstr "カスタム"
+
+msgid "empty"
+msgstr "空"
+
+msgid "Width"
+msgstr "幅"
+
+msgid "Reading width"
+msgstr "読みやすい幅"
+
+msgid "Full width"
+msgstr "全幅"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d / %2$d"
+
+msgid "Opening slides"
+msgstr "冒頭のスライド"
+
+msgid "Up to six large pictures with text; visitors move them on, or they change by themselves."
+msgstr "テキスト付きの大きな画像を最大六枚。訪問者が送るか、自動で切り替わります。"
+
+msgid "slider"
+msgstr "スライダー"
+
+msgid "Picture beside the text"
+msgstr "テキストの横に画像"
+
+msgid "Slides"
+msgstr "スライド"
+
+msgctxt "picture of a slider"
+msgid "Slide"
+msgstr "スライド"
+
+msgid "Change by itself"
+msgstr "自動で切り替える"
+
+msgid "Every seven seconds, with a pause button. Stops when somebody touches it, and never starts for people who asked for less motion."
+msgstr "7 秒ごと。一時停止ボタン付きです。触れると止まり、動きを減らす設定の人には始まりません。"
+
+msgid "Winter campaign"
+msgstr "冬のキャンペーン"
+
+msgid "A warm room for forty families"
+msgstr "四十世帯に暖かい部屋を"
+
+msgid "We pay the heating of families with small children until the end of March."
+msgstr "小さな子どものいる家庭の暖房費を三月末まで支援します。"
+
+msgid "Give heating support"
+msgstr "暖房を支援する"
+
+msgid "How families are chosen"
+msgstr "家庭の選び方"
+
+msgid "Volunteers"
+msgstr "ボランティア"
+
+msgid "Two hours a week change a week"
+msgstr "週に二時間が、一週間を変える"
+
+msgid "Cook, drive, read aloud or keep the books. We find the place that suits you."
+msgstr "料理、運転、読み聞かせ、会計。あなたに合う場所を一緒に見つけます。"
+
+msgid "Become a volunteer"
+msgstr "ボランティアになる"
+
+msgid "Yearly report"
+msgstr "年次報告書"
+
+msgid "Where every gift went last year"
+msgstr "昨年のご寄付の使いみち"
+
+msgid "Income, spending and the auditor's letter, on twenty-four pages."
+msgstr "収入、支出、監査の書簡を二十四ページに。"
+
+msgid "Read the report"
+msgstr "報告書を読む"
+
+msgid "Opening"
+msgstr "オープニング"
+
+msgid "The first thing visitors see: a strong sentence, one or two buttons and a picture."
+msgstr "訪問者が最初に見る部分。力強い一文、ボタンを一つか二つ、そして画像。"
+
+msgid "hero"
+msgstr "ヒーロー"
+
+msgid "welcome"
+msgstr "ようこそ"
+
+msgid "Centred"
+msgstr "中央揃え"
+
+msgid "Low"
+msgstr "低め"
+
+msgid "Note under the buttons"
+msgstr "ボタンの下のメモ"
+
+msgid "Facts"
+msgstr "数字"
+
+msgid "Fact"
+msgstr "数字"
+
+msgid "Short numbers that build trust, in one row."
+msgstr "信頼につながる短い数字を一列に。"
+
+msgid "Number"
+msgstr "数"
+
+msgid "What it is"
+msgstr "その意味"
+
+msgid "Side of the picture"
+msgstr "画像の位置"
+
+msgid "After the text"
+msgstr "テキストの後"
+
+msgid "Before the text"
+msgstr "テキストの前"
+
+msgid "Neighbourhood solidarity association"
+msgstr "地域の助け合い団体"
+
+msgid "Nobody in this city should eat alone"
+msgstr "この街で、誰もひとりで食べないように"
+
+msgid "We cook, carry and sit down together. Your gift becomes a hot meal, a school year or a doctor at the door."
+msgstr "作り、届け、一緒に食卓を囲みます。ご寄付は温かい食事に、一年分の学びに、玄関先の診察になります。"
+
+msgid "See our work"
+msgstr "活動を見る"
+
+msgid "hot meals every weekday"
+msgstr "平日毎日の温かい食事"
+
+msgid "students with a scholarship"
+msgstr "奨学生"
+
+msgid "villages on the clinic route"
+msgstr "診療所が巡る村"
+
+msgid "List"
+msgstr "リスト"
+
+msgid "Reasons, conditions or promises as a list that is quick to read."
+msgstr "理由、条件、約束を、すばやく読めるリストに。"
+
+msgid "reasons"
+msgstr "理由"
+
+msgid "checklist"
+msgstr "チェックリスト"
+
+msgid "Ticks"
+msgstr "チェック"
+
+msgid "Numbers"
+msgstr "番号"
+
+msgid "Icons"
+msgstr "アイコン"
+
+msgid "Lines"
+msgstr "線"
+
+msgid "What we promise"
+msgstr "私たちの約束"
+
+msgid "A receipt for every gift"
+msgstr "すべての寄付に領収書を"
+
+msgid "It arrives by e-mail within minutes, also for cash."
+msgstr "現金でも、数分でメールで届きます。"
+
+msgid "Open accounts"
+msgstr "開かれた会計"
+
+msgid "Income and spending are published every three months."
+msgstr "収入と支出を三か月ごとに公開します。"
+
+msgid "Safe details"
+msgstr "情報を守ります"
+
+msgid "We never share a name or a number, and never publish a face without consent."
+msgstr "名前や番号を他に渡すことはなく、同意なしに顔を公開することもありません。"
+
+msgid "Your gift goes where you said"
+msgstr "ご寄付は、ご指定の目的に"
+
+msgid "When a goal is reached we ask before we move the rest."
+msgstr "目標に達したら、残りを他に回す前にお尋ねします。"
+
+msgid "Page title"
+msgstr "ページタイトル"
+
+msgid "Heading and introduction of an inner page, with the path to it."
+msgstr "下層ページの見出しと導入文。ページまでの道筋も表示します。"
+
+msgid "title"
+msgstr "タイトル"
+
+msgid "breadcrumb"
+msgstr "パンくず"
+
+msgid "Coloured band"
+msgstr "色付きの帯"
+
+msgid "Show the path to the page"
+msgstr "ページまでの道筋を表示"
+
+msgid "Nine neighbours, one kitchen and sixteen years. This is who we are and how we decide."
+msgstr "九人の隣人、ひとつの台所、十六年。私たちが誰で、どう決めているか。"
+
+msgid "People"
+msgstr "人"
+
+msgid "The board, the team or the teachers, with a picture and a role."
+msgstr "理事会、チーム、先生を、写真と役割と一緒に。"
+
+msgid "team"
+msgstr "チーム"
+
+msgid "board"
+msgstr "理事会"
+
+msgid "staff"
+msgstr "スタッフ"
+
+msgid "Portraits"
+msgstr "ポートレート"
+
+msgid "Person"
+msgstr "人"
+
+msgid "Role"
+msgstr "役割"
+
+msgid "About the person"
+msgstr "この人について"
+
+msgid "An e-mail address or a profile."
+msgstr "メールアドレスまたはプロフィール。"
+
+msgid "The board"
+msgstr "理事会"
+
+msgid "Seven volunteers, elected by the members every two years. Nobody on the board is paid."
+msgstr "会員が二年ごとに選ぶ七人のボランティア。理事は全員無報酬です。"
+
+msgid "Chair"
+msgstr "理事長"
+
+msgid "Retired head teacher; started the scholarship fund."
+msgstr "元校長。奨学基金を始めました。"
+
+msgid "Treasurer"
+msgstr "会計"
+
+msgid "Accountant; publishes the figures every three months."
+msgstr "会計士。三か月ごとに数字を公開します。"
+
+msgid "Kitchen"
+msgstr "台所"
+
+msgid "Has lit the stoves on Mondays since the first winter."
+msgstr "最初の冬から、月曜日に火を入れています。"
+
+msgid "Clinic"
+msgstr "診療所"
+
+msgid "Family doctor; plans the route of the mobile clinic."
+msgstr "家庭医。移動診療所の行程を立てます。"
+
+msgid "Untitled"
+msgstr "無題"
+
+msgid "Latest posts"
+msgstr "最新の投稿"
+
+msgid "News, projects or any other posts; new ones appear by themselves."
+msgstr "ニュース、プロジェクト、その他の投稿。新しいものは自動で表示されます。"
+
+msgid "news"
+msgstr "ニュース"
+
+msgid "blog"
+msgstr "ブログ"
+
+msgid "articles"
+msgstr "記事"
+
+msgid "One large"
+msgstr "一つを大きく"
+
+msgid "What to list"
+msgstr "一覧にするもの"
+
+msgid "Show the date"
+msgstr "日付を表示"
+
+msgid "Show the category"
+msgstr "カテゴリーを表示"
+
+msgid "Show a summary"
+msgstr "要約を表示"
+
+msgid "News from the field"
+msgstr "現場からのニュース"
+
+msgid "All news"
+msgstr "すべてのニュース"
+
+msgid "Text and picture"
+msgstr "テキストと画像"
+
+msgid "A story, a programme or a promise beside a picture or a video."
+msgstr "物語、プログラム、約束を、画像や動画の横に。"
+
+msgid "picture"
+msgstr "画像"
+
+msgid "video"
+msgstr "動画"
+
+msgid "about"
+msgstr "概要"
+
+msgid "Video"
+msgstr "動画"
+
+msgid "In a box"
+msgstr "ボックスの中"
+
+msgid "Points"
+msgstr "ポイント"
+
+msgid "Point"
+msgstr "ポイント"
+
+msgid "With a video: the picture shown before it plays."
+msgstr "動画がある場合：再生前に表示する画像。"
+
+msgid "Caption"
+msgstr "キャプション"
+
+msgid "Who or what is in the picture, and where."
+msgstr "画像に写っている人やもの、そして場所。"
+
+msgid "A table that has not been cleared since 2009"
+msgstr "2009 年から片付いたことのない食卓"
+
+msgid "Every weekday at six in the morning four volunteers light the stoves. By noon the pots are empty: 320 portions, half of them carried to the doors of people who cannot come."
+msgstr "平日は毎朝六時、四人のボランティアが火を入れます。正午には鍋は空に。320 食の半分は、来られない人の玄関先へ届けられます。"
+
+msgid "The menu is written by a dietitian"
+msgstr "献立は栄養士が作ります"
+
+msgid "Nobody is asked why they came"
+msgstr "来た理由は誰にも尋ねません"
+
+msgid "The kitchen is open to visitors on Fridays"
+msgstr "金曜日は台所を見学できます"
+
+msgid "Support the kitchen"
+msgstr "台所を支援する"
+
+msgid "Cook with us"
+msgstr "一緒に料理する"
+
+msgid "Steps"
+msgstr "手順"
+
+msgid "How something works, or a history, step by step."
+msgstr "仕組みや歴史を、順を追って。"
+
+msgid "process"
+msgstr "流れ"
+
+msgid "how it works"
+msgstr "仕組み"
+
+msgid "timeline"
+msgstr "年表"
+
+msgid "Side by side"
+msgstr "横並び"
+
+msgid "Timeline"
+msgstr "年表"
+
+msgid "Step"
+msgstr "ステップ"
+
+msgid "Label instead of the number"
+msgstr "番号の代わりのラベル"
+
+msgid "A year or a duration."
+msgstr "年または期間。"
+
+msgid "How your gift travels"
+msgstr "ご寄付が届くまで"
+
+msgid "You choose"
+msgstr "選ぶ"
+
+msgid "A purpose and an amount, once or every month."
+msgstr "目的と金額を、一度だけ、または毎月。"
+
+msgid "We confirm"
+msgstr "確認する"
+
+msgid "Your receipt arrives by e-mail straight away."
+msgstr "領収書がすぐにメールで届きます。"
+
+msgid "It is used"
+msgstr "使われる"
+
+msgid "Within thirty days, for the purpose you chose."
+msgstr "三十日以内に、選んだ目的のために。"
+
+msgid "You hear back"
+msgstr "報告が届く"
+
+msgid "With photos and the numbers, in the next report."
+msgstr "次の報告書で、写真と数字と一緒に。"
+
+msgid "Last changed:"
+msgstr "最終更新："
+
+msgid "Print"
+msgstr "印刷"
+
+msgid "Contents"
+msgstr "目次"
+
+msgid "Heading and text in a comfortable reading width; also for legal pages, with a table of contents."
+msgstr "読みやすい幅の見出しと本文。目次付きで法的なページにも使えます。"
+
+msgid "paragraph"
+msgstr "段落"
+
+msgid "legal"
+msgstr "法的情報"
+
+msgid "privacy"
+msgstr "プライバシー"
+
+msgid "One column"
+msgstr "一段組み"
+
+msgid "Heading beside the text"
+msgstr "テキストの横に見出し"
+
+msgid "Two columns"
+msgstr "二段組み"
+
+msgid "Legal text with contents"
+msgstr "目次付きの法的文書"
+
+msgid "Parts"
+msgstr "部分"
+
+msgid "Part"
+msgstr "部分"
+
+msgid "Subheading"
+msgstr "小見出し"
+
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
+msgstr "空行で新しい段落になります。\"- \" で始まる行はリストになります。"
+
+msgid "Link below the text"
+msgstr "テキストの下のリンク"
+
+msgid "Last changed"
+msgstr "最終更新"
+
+msgid "A date, as visitors should read it."
+msgstr "訪問者に見せる形の日付。"
+
+msgid "Print button"
+msgstr "印刷ボタン"
+
+msgid "A neighbourhood that looks after its own"
+msgstr "互いを見守る街"
+
+msgid "The association was founded by nine neighbours who shared one kitchen. Today it runs a community centre, a scholarship fund and a mobile clinic."
+msgstr "この団体は、ひとつの台所を分け合った九人の隣人が設立しました。今では地域センター、奨学基金、移動診療所を運営しています。"
+
+msgid "How we started"
+msgstr "始まり"
+
+msgid "In the winter of 2009 a burst pipe left forty flats without heating. Neighbours cooked together for three weeks, and nobody wanted to stop when the heating came back.<br><br>The kitchen became a weekly table, the table became an association."
+msgstr "2009 年の冬、水道管の破裂で四十戸の暖房が止まりました。隣人たちは三週間一緒に料理をし、暖房が戻っても誰もやめようとしませんでした。<br><br>台所は週に一度の食卓になり、食卓は団体になりました。"
+
+msgid "How we work"
+msgstr "活動の進め方"
+
+msgid "Every request is visited by two volunteers. Decisions are taken by a board of seven that meets on the first Monday of the month, and the minutes are open to members."
+msgstr "すべての依頼を二人のボランティアが訪ねます。決定は毎月第一月曜日に集まる七人の理事会が行い、議事録は会員に公開されています。"
+
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgid "The sections could not be loaded."
+msgstr "セクションを読み込めませんでした。"
+
+msgid "Sections"
+msgstr "セクション"
+
+msgid "Ready pages"
+msgstr "完成ページ"
+
+msgid "Find a section"
+msgstr "セクションを探す"
+
+msgid "No section with these words."
+msgstr "この言葉のセクションはありません。"
+
+msgid "Start with a ready page"
+msgstr "完成ページから始める"
+
+msgid "Add a section"
+msgstr "セクションを追加"
+
+msgid "Tone"
+msgstr "色調"
+
+msgid "Content"
+msgstr "コンテンツ"
+
+msgid "Look"
+msgstr "見た目"
+
+msgid "Something is missing or too long"
+msgstr "足りない項目か、長すぎる項目があります"
+
+msgid "Space above and below"
+msgstr "上下の余白"
+
+msgid "Shown on"
+msgstr "表示する画面"
+
+msgid "All screens"
+msgstr "すべての画面"
+
+msgid "Only large screens"
+msgstr "大きな画面のみ"
+
+msgid "Only phones"
+msgstr "スマートフォンのみ"
+
+msgid "The preview could not be drawn. Your text is safe."
+msgstr "プレビューを表示できませんでした。テキストは無事です。"
+
+msgid "Nothing to show yet: fill in the fields on the right. Visitors see nothing here."
+msgstr "まだ表示するものがありません。右の項目を入力してください。訪問者にはここは何も見えません。"
+
+msgid "Duplicate section"
+msgstr "セクションを複製"
+
+msgid "Delete section"
+msgstr "セクションを削除"
+
+msgid "The preview is not up to date. Your text is safe."
+msgstr "プレビューは最新ではありません。テキストは無事です。"
+
+msgid "Page section"
+msgstr "ページセクション"
+
+msgid "Pick what this part of the page should be, or start with a ready page."
+msgstr "ページのこの部分を何にするか選ぶか、完成ページから始めてください。"
+
+msgid "Section “%s” is not available"
+msgstr "セクション「%s」は使えません"
+
+msgid "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here."
+msgstr "これを表示するテーマまたはプラグインが無効です。書いた内容は保管され、有効にすると戻ります。訪問者にはここは何も見えません。"
+
+msgid "The sections could not be loaded. Your text is safe; reload the page to try again."
+msgstr "セクションを読み込めませんでした。テキストは無事です。ページを再読み込みしてもう一度お試しください。"
+
+msgid "Choose…"
+msgstr "選択…"
+
+msgid "How many"
+msgstr "件数"
+
+msgid "Order"
+msgstr "並び順"
+
+msgid "Newest first"
+msgstr "新しい順"
+
+msgid "Oldest first"
+msgstr "古い順"
+
+msgid "By title"
+msgstr "タイトル順"
+
+msgid "By page order"
+msgstr "ページ順"
+
+msgid "Only these categories"
+msgstr "これらのカテゴリーのみ"
+
+msgid "Flux Donate has no donation types yet."
+msgstr "Flux Donate にはまだ寄付の種類がありません。"
+
+msgid "There are no forms yet. Make one in Flux Forms."
+msgstr "フォームはまだありません。Flux Forms で作成してください。"
+
+msgid "none"
+msgstr "なし"
+
+msgid "Choose an icon"
+msgstr "アイコンを選ぶ"
+
+msgid "Remove the icon"
+msgstr "アイコンを外す"
+
+msgid "Find an icon"
+msgstr "アイコンを探す"
+
+msgid "No icon with this name."
+msgstr "この名前のアイコンはありません。"
+
+msgid "This page is not there any more, or is not public."
+msgstr "このページはもう存在しないか、公開されていません。"
+
+msgid "choose a page or address"
+msgstr "ページまたはアドレスを選ぶ"
+
+msgid "Choose a page or address"
+msgstr "ページまたはアドレスを選ぶ"
+
+msgid "Remove the link"
+msgstr "リンクを外す"
+
+msgid "Words of the link"
+msgstr "リンクの文字"
+
+msgid "Open in a new tab"
+msgstr "新しいタブで開く"
+
+msgid "%1$s moved to place %2$d."
+msgstr "%1$sを %2$d 番目に移動しました。"
+
+msgid "%s deleted."
+msgstr "%sを削除しました。"
+
+msgid "Actions for %s"
+msgstr "%s の操作"
+
+msgid "Move up"
+msgstr "上へ移動"
+
+msgid "Move down"
+msgstr "下へ移動"
+
+msgid "At most %d"
+msgstr "最大 %d"
+
+msgid "Add: %s"
+msgstr "追加：%s"
+
+msgid "You are not allowed to use the media library."
+msgstr "メディアライブラリを使う権限がありません。"
+
+msgid "Choose a picture"
+msgstr "画像を選ぶ"
+
+msgid "Point that stays visible"
+msgstr "常に見える点"
+
+msgid "Replace"
+msgstr "置き換え"
+
+msgid "Crop point"
+msgstr "切り抜きの中心"
+
+msgid "Remove"
+msgstr "外す"
+
+msgid "What the picture shows"
+msgstr "画像の内容"
+
+msgid "For people who cannot see it, and for search engines."
+msgstr "画像を見られない人と検索エンジンのために。"
+
+msgid "Only decoration"
+msgstr "装飾のみ"
+
+msgid "YouTube or Vimeo address"
+msgstr "YouTube または Vimeo のアドレス"
+
+msgid "Only YouTube and Vimeo addresses work here."
+msgstr "ここで使えるのは YouTube と Vimeo のアドレスだけです。"
+
+msgid "Or choose a file"
+msgstr "またはファイルを選ぶ"
+
+msgid "Page sections"
+msgstr "ページセクション"
+
+msgid "Build the page from ready designed sections; you only fill in words and pictures."
+msgstr "デザイン済みのセクションでページを組み立てます。入れるのは言葉と画像だけです。"
+
+msgid "Ready page"
+msgstr "完成ページ"
+
+msgid "Formatting"
+msgstr "書式"
+
+msgid "Bold"
+msgstr "太字"
+
+msgid "Italic"
+msgstr "斜体"
+
+msgid "%d characters too long: the end will be cut off."
+msgstr "%d 文字超過：末尾が切り取られます。"
+
+msgctxt "block title"
+msgid "Page section"
+msgstr "ページセクション"
+
+msgctxt "block description"
+msgid "A ready designed part of a page: pick a type, fill in the words and pictures."
+msgstr "デザイン済みのページの一部。種類を選び、言葉と画像を入れます。"
+
+msgctxt "block keyword"
+msgid "section"
+msgstr "セクション"
+
+msgctxt "block keyword"
+msgid "page"
+msgstr "ページ"
