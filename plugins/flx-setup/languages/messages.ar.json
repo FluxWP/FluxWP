@@ -295,6 +295,7 @@
     "Automatic": "تلقائي",
     "Update backup retention is set on the Flux Backup settings page.": "وضع تحديث للاحتفاظ بالاحتياطيات على صفحة Flux Backup.",
     "Enter 1 to 365 days.": "أدخل من 1 إلى 365 يوماً",
+    "A page you chose is no longer on the site. Choose another one.": "إحدى الصفحات التي اخترتها لم تعد موجودة في الموقع. اختر صفحة أخرى.",
     "Pages": "الصفحات",
     "Admin": "لوحة الإدارة",
     "Patch not found.": "لم يتم العثور على التصحيح.",

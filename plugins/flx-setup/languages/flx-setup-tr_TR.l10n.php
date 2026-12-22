@@ -294,6 +294,7 @@ return array(
   'Automatic' => 'Otomatik',
   'Update backup retention is set on the Flux Backup settings page.' => 'Güncelleme yedeklerinin saklama süresi Flux Backup ayarlar sayfasında belirlenir.',
   'Enter 1 to 365 days.' => '1 ile 365 arası gün girin.',
+  'A page you chose is no longer on the site. Choose another one.' => 'Seçtiğiniz bir sayfa artık sitede yok. Başka bir sayfa seçin.',
   'Pages' => 'Sayfalar',
   'Admin' => 'Yönetim paneli',
   'Patch not found.' => 'Yama bulunamadı.',

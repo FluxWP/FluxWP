@@ -886,6 +886,9 @@ msgstr "Mettre à jour la rétention de sauvegarde est définie sur la page Para
 msgid "Enter 1 to 365 days."
 msgstr "Entrez 1 à 365 jours."
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "Une page choisie n’existe plus sur le site. Choisissez-en une autre."
+
 msgid "Pages"
 msgstr "Pages"
 

@@ -294,6 +294,7 @@ return array(
   'Automatic' => '自動',
   'Update backup retention is set on the Flux Backup settings page.' => 'バックアップの更新の保持は、Flux Backupの設定ページで設定します。',
   'Enter 1 to 365 days.' => '1日から365日。',
+  'A page you chose is no longer on the site. Choose another one.' => '選択したページはサイトにありません。別のページを選んでください。',
   'Pages' => 'ページ',
   'Admin' => '管理画面',
   'Patch not found.' => 'パッチが見つかりません。',

@@ -910,6 +910,9 @@ msgstr "وضع تحديث للاحتفاظ بالاحتياطيات على صف�
 msgid "Enter 1 to 365 days."
 msgstr "أدخل من 1 إلى 365 يوماً"
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "إحدى الصفحات التي اخترتها لم تعد موجودة في الموقع. اختر صفحة أخرى."
+
 msgid "Pages"
 msgstr "الصفحات"
 

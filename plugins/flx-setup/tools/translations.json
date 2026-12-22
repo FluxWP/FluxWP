@@ -2726,5 +2726,16 @@
   "zh": "%1$s：“purpose”必须是以下之一：%2$s。",
   "ar": "%1$s: يجب أن تكون \"purpose\" إحدى القيم: %2$s.",
   "ru": "%1$s: «purpose» должно быть одним из: %2$s."
+ },
+ "A page you chose is no longer on the site. Choose another one.": {
+  "tr": "Seçtiğiniz bir sayfa artık sitede yok. Başka bir sayfa seçin.",
+  "de": "Eine gewählte Seite gibt es nicht mehr. Wählen Sie eine andere.",
+  "es": "Una página elegida ya no está en el sitio. Elija otra.",
+  "fr": "Une page choisie n’existe plus sur le site. Choisissez-en une autre.",
+  "pt-br": "Uma página escolhida não está mais no site. Escolha outra.",
+  "ja": "選択したページはサイトにありません。別のページを選んでください。",
+  "zh": "您选择的页面已不在网站上。请选择其他页面。",
+  "ar": "إحدى الصفحات التي اخترتها لم تعد موجودة في الموقع. اختر صفحة أخرى.",
+  "ru": "Выбранной страницы больше нет на сайте. Выберите другую."
  }
 }

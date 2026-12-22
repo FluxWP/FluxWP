@@ -8,6 +8,6 @@
 
 1.10.0 (dal `t3/setup-react-screens`): Ön ayarlar (`flxk-presets`) ve kurulum sihirbazı (`flxk-wizard`) React + GraphQL. Klasik panel, `admin_post_flxk` işleyicisi (JSON indirme `flxk_export` kalır) ve `wp_ajax_flxk_onboarding_*` kaldırıldı. Sözleşme testi 172/172.
 
-1.11.0 (dal `t3/preset-sections`): bölümlü ön ayar sayfaları, sayfa bazında seçim, ön yüz önizlemesi, adım adım uygulama, bölüm değişikliklerinin onayı. Yeni: `flxSetupPresetContinue`, `flxSetupPresetPreviewLink`; önizleme ve uygulamaya `pages`, `siteData`, `variant`, `base`. Alan kaldırılmadı.
+1.11.0 (dal `t3/preset-sections`): bölümlü ön ayar sayfaları, sayfa bazında seçim, ön yüz önizlemesi, adım adım uygulama, bölüm değişikliklerinin onayı. Yeni: `flxSetupPresetContinue`, `flxSetupPresetPreviewLink`; önizleme ve uygulamaya `pages`, `siteData`, `variant`, `base`. Alan kaldırılmadı. Sözleşme testi 195/195 (bölüm denetimleri Flux Blocks etkinken çalışır).
 
 Açık borç: Flux GraphQL çalışmazken Paketler ekranının PHP yedeği (`FLXU_Admin::render()`) duruyor.

@@ -19,6 +19,8 @@ foreach ( array(
 	'FlxSetupPresetHistory'      => array(),
 	'FlxSetupPresetTools'        => array(),
 	'FlxSetupPresetApply'        => array( 'input' => array( 'kind' => 'PRESET', 'id' => 'x', 'selected' => array( 'wp:blogname' ) ) ),
+	'FlxSetupPresetContinue'     => array( 'input' => array( 'run' => 'x' ) ),
+	'FlxSetupPresetPreviewLink'  => array( 'input' => array( 'kind' => 'PRESET', 'id' => 'x', 'selected' => array(), 'target' => 'content:page:x' ) ),
 	'FlxSetupPresetRemove'       => array( 'input' => array( 'id' => 'x' ) ),
 	'FlxSetupPresetRevert'       => array( 'input' => array( 'run' => 'x' ) ),
 	'FlxSetupPresetUpdateSkip'   => array( 'input' => array( 'id' => 'x', 'update' => 'y' ) ),
@@ -153,6 +155,8 @@ $r = flxk_t_op( 'FlxSetupPresetApply', array( 'input' => $up + array( 'selected'
 flxt_same( 'Second title', get_option( 'flxqa_presets' )['title'], 'updates: applied' );
 flxt_same( true, flxk_t_op( 'FlxSetupPresetUpdateSkip', array( 'input' => array( 'id' => 'qa-contract', 'update' => '2026-02-skip' ) ), $admin )['data']['flxSetupPresetUpdateSkip']['ok'] ?? null, 'updates: skipped' );
 flxt_same( array(), $find()['updates'] ?? null, 'updates: none left' );
+
+require __DIR__ . '/preset-pages.php';
 
 // Patches: approve one, reject one.
 $one = flxk_patch_submit( array( 'settings' => array( 'flxqa_presets' => array( 'title' => 'From AI' ) ) ), 'ai', 'QA patch' );

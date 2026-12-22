@@ -886,6 +886,9 @@ msgstr "Actualizar la retención de copia de seguridad se establece en la págin
 msgid "Enter 1 to 365 days."
 msgstr "Entra 1 a 365 días."
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "Una página elegida ya no está en el sitio. Elija otra."
+
 msgid "Pages"
 msgstr "paginas"
 

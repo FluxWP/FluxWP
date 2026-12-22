@@ -294,6 +294,7 @@ return array(
   'Automatic' => 'Automático',
   'Update backup retention is set on the Flux Backup settings page.' => 'Atualizar a retenção de backup é definida na página de configurações de backup do Flux.',
   'Enter 1 to 365 days.' => 'Digite 1 a 365 dias.',
+  'A page you chose is no longer on the site. Choose another one.' => 'Uma página escolhida não está mais no site. Escolha outra.',
   'Pages' => 'Páginas',
   'Admin' => 'Administração',
   'Patch not found.' => 'Patch não encontrado.',

@@ -193,6 +193,10 @@ final class FLXK_Presets_Service {
 	public static function preview( string $kind, string $id, string $update = '', string $mode = 'apply', bool $same = false, array $more = array() ) {
 		$mode = 'fill' === $mode && 'preset' === $kind ? 'fill' : 'apply';
 		$more = self::more( $more );
+		$gone = 'preset' === $kind ? self::gone( $more['pages'] ) : null;
+		if ( null !== $gone ) {
+			return $gone;
+		}
 		if ( 'patch' === $kind && FLXK_Section_Patches_Service::handles( $id ) ) {
 			return self::section_patch( $id );
 		}
@@ -281,6 +285,20 @@ final class FLXK_Presets_Service {
 			'variant' => FLXK_Val::str( $more['variant'] ?? '' ),
 			'base'    => FLXK_Val::str( $more['base'] ?? '' ),
 		);
+	}
+
+	/**
+	 * A chosen page that is gone: the preset must not go somewhere else without a word.
+	 *
+	 * @param array<int|string,array{mode:string,id:int}> $pages Choices.
+	 */
+	private static function gone( array $pages ): ?WP_Error {
+		foreach ( $pages as $c ) {
+			if ( $c['id'] && in_array( $c['mode'], array( 'append', 'replace' ), true ) && ( 'page' !== get_post_type( $c['id'] ) || 'trash' === get_post_status( $c['id'] ) ) ) {
+				return self::error( 'page', __( 'A page you chose is no longer on the site. Choose another one.', 'flx-setup' ), 'INVALID_INPUT', 'pages' );
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -390,6 +408,10 @@ final class FLXK_Presets_Service {
 	 */
 	public static function preview_link( string $kind, string $id, string $update, string $mode, array $more, array $selected, array $force, string $target, bool $frame ) {
 		$more = self::more( $more );
+		$gone = 'preset' === $kind ? self::gone( $more['pages'] ) : null;
+		if ( null !== $gone ) {
+			return $gone;
+		}
 		$opts = array(
 			'mode'  => 'fill' === $mode && 'preset' === $kind ? 'fill' : 'apply',
 			'pages' => 'preset' === $kind ? self::pages_of( $id, $more ) : array(),
@@ -1120,6 +1142,10 @@ final class FLXK_Presets_Service {
 		@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$only = array_values( array_unique( array_merge( $selected, $force ) ) );
 		$more = self::more( $more );
+		$gone = 'preset' === $kind ? self::gone( $more['pages'] ) : null;
+		if ( null !== $gone ) {
+			return $gone;
+		}
 		$opts = array(
 			'mode'   => 'apply',
 			'force'  => $force,

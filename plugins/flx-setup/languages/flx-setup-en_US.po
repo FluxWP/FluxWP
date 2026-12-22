@@ -886,6 +886,9 @@ msgstr "Update backup retention is set on the Flux Backup settings page."
 msgid "Enter 1 to 365 days."
 msgstr "Enter 1 to 365 days."
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "A page you chose is no longer on the site. Choose another one."
+
 msgid "Pages"
 msgstr "Pages"
 

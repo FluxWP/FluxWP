@@ -892,6 +892,9 @@ msgstr "Обновленная информация о резервном уде
 msgid "Enter 1 to 365 days."
 msgstr "До 1-365 дней."
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "Выбранной страницы больше нет на сайте. Выберите другую."
+
 msgid "Pages"
 msgstr "Страницы"
 

@@ -294,6 +294,7 @@ return array(
   'Automatic' => 'Автоматический',
   'Update backup retention is set on the Flux Backup settings page.' => 'Обновленная информация о резервном удержании приводится на странице &quot; Flux Backup &quot; .',
   'Enter 1 to 365 days.' => 'До 1-365 дней.',
+  'A page you chose is no longer on the site. Choose another one.' => 'Выбранной страницы больше нет на сайте. Выберите другую.',
   'Pages' => 'Страницы',
   'Admin' => 'Админка',
   'Patch not found.' => 'Патч не найден.',

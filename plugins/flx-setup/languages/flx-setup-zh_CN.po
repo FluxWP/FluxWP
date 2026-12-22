@@ -880,6 +880,9 @@ msgstr "备份更新保留在Flux备用设施网页上。"
 msgid "Enter 1 to 365 days."
 msgstr "1至365天。"
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "您选择的页面已不在网站上。请选择其他页面。"
+
 msgid "Pages"
 msgstr "页数"
 

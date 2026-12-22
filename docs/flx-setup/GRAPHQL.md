@@ -44,7 +44,7 @@ mutation { flxSetupPresetContinue(input: { run: "…" }) { finished done total m
 ```
 
 - Sayfa seçimi (1.11.0): `pages[].mode` `NEW`, `APPEND`, `REPLACE`, `SKIP`, `UPDATE`. Önizleme öneriyi (`pages`) ve gerekçesini verir; uygulama aynı seçimle çağrılır. `siteData: true` sitede bulunan kurum bilgilerini de önerir. `variant` ön ayarın başlangıcıdır.
-- `base` önizlemenin parmak izidir; uygulamaya geri verilir. Site arada değiştiyse `CONFLICT` döner.
+- `base`: onay bekleyen bölüm değişikliğinin önizlemesinde sayfanın parmak izi; uygulamaya geri verilir. Sayfa arada değiştiyse `CONFLICT` (`base`) döner. Ön ayarda boştur: uygulama sitenin o anki haliyle yeniden karşılaştırır, elle değişen yine korunur.
 - Uygulama uzun sürerse `finished: false` döner; ekran `flxSetupPresetContinue` ile sürdürür. Yarıda kalan `flxSetupPresets.unfinished` alanındadır.
 - `flxSetupPresetPreviewLink`: gerçek ön yüzde önizleme; yalnız isteyen kullanıcı, 1 saat, bir kez. `before` sayfanın şimdiki adresidir.
 - Okuma: `flxSetupPresets`, `flxSetupPresetPreview`, `flxSetupPresetHistory(page)`, `flxSetupPresetTools`, `flxSetupProfile`.

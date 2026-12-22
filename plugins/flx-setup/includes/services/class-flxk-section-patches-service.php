@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * @phpstan-type SectionPatch array{id:string,post_id:int,ops:list<array<string,mixed>>,base:string,note:string,source:string}
+ * @phpstan-type SectionPatch array{id:string,post_id:int,ops:list<array<string,mixed>>,base:string,note:string,source:string,status:string}
  * @phpstan-type SectionRow array{target:string,op:int,what:string,detail:string,status:string,old:string,new:string}
  */
 final class FLXK_Section_Patches_Service {
@@ -39,6 +39,7 @@ final class FLXK_Section_Patches_Service {
 			'base'    => FLXK_Val::str( $p['base'] ?? '' ),
 			'note'    => FLXK_Val::str( $p['note'] ?? '' ),
 			'source'  => FLXK_Val::str( $p['source'] ?? '' ),
+			'status'  => FLXK_Val::str( $p['status'] ?? '' ),
 		);
 	}
 
@@ -125,7 +126,7 @@ final class FLXK_Section_Patches_Service {
 		$now    = FLXBK_Section_Service::base( $post->post_content );
 		$rows   = array();
 		$warn   = array();
-		$ops    = 'pending' === ( flxk_patches()[ $id ]['status'] ?? '' ) ? $p['ops'] : array(); // Nothing is left of a change that was decided.
+		$ops    = 'pending' === $p['status'] ? $p['ops'] : array(); // Nothing is left of a change that was decided.
 		if ( $ops && $now !== $p['base'] ) {
 			$warn[] = __( 'The page was changed after this was proposed. What you see is the difference to the page as it is now.', 'flx-setup' );
 		}

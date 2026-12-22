@@ -880,6 +880,9 @@ msgstr "バックアップの更新の保持は、Flux Backupの設定ページ�
 msgid "Enter 1 to 365 days."
 msgstr "1日から365日。"
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "選択したページはサイトにありません。別のページを選んでください。"
+
 msgid "Pages"
 msgstr "ページ"
 
