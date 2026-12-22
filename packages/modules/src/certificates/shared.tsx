@@ -1,6 +1,6 @@
 // Pieces the certificate pages share: the header slot (title, subtitle and buttons sit in the screen header, as the
 // classic flxs_admin_header printed them), the send-to-someone-else dialog and the small modal.
-import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { confirmDialog } from '@fluxwp/ui';
@@ -103,10 +103,26 @@ export const ask = confirmDialog;
 export const CHANNEL_NAME: Record<FlxCertificateChannel, string> = { EMAIL: 'E-mail', SMS: 'SMS', WHATSAPP: 'WhatsApp' };
 export const CHANNEL_ICON: Record<string, string> = { email: 'dashicons-email-alt', sms: 'dashicons-smartphone', whatsapp: 'dashicons-whatsapp' };
 
-export function Modal({ t, title, onClose, children }: { t: Translate; title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ t, title, wide, onClose, children }: { t: Translate; title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // Keyboard: focus starts inside, Escape closes, and the control that opened the dialog gets the focus back.
+  useEffect(() => {
+    const before = document.activeElement;
+    if (!box.current?.contains(before)) box.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close.current();
+    };
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('keydown', key);
+      if (before instanceof HTMLElement) before.focus();
+    };
+  }, []);
   return (
-    <div className="flxs-modal" role="dialog" aria-modal="true">
-      <div>
+    <div className={'flxs-modal' + (wide ? ' is-wide' : '')} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} tabIndex={-1}>
         <strong>{title}</strong>
         {children}
         <button type="button" className="button" onClick={onClose}>
@@ -141,7 +157,7 @@ export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate;
             })
             .then((res) => {
               const errs = res.flxCertificateSendTo?.errors ?? [];
-              const bad = res.flxCertificateSendTo?.results.find((r) => !r.ok);
+              const bad = res.flxCertificateSendTo?.results?.find((r) => !r.ok);
               if (errs.length || bad) onNotice({ kind: 'err', text: errs.map((er) => er.message).join(' ') || bad?.message || '' });
               else {
                 onNotice({ kind: 'ok', text: t('Queued.') });
@@ -204,6 +220,16 @@ export function LoadError({ t, error, onRetry }: { t: Translate; error: Error; o
       </button>
     </p>
   );
+}
+
+/**
+ * Forms copy the answer into their own state once, so they wait for a current one: a cached answer from before
+ * a save would put the old values back. True from the first current answer on.
+ */
+export function useCurrent(q: { data: unknown; isFetching: boolean; isStale: boolean; isError: boolean }): boolean {
+  const seen = useRef(false);
+  if (q.data && !q.isError && !(q.isFetching && q.isStale)) seen.current = true;
+  return seen.current;
 }
 
 /** Placeholder lines while the first answer is on its way. */

@@ -9,9 +9,61 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Uploads to the media library.
+ * Uploads to the media library, and the library itself for the picture and PDF pickers.
  */
 final class FLXS_Media_Service {
+
+	public const CONTEXT = 'flx-certificates/media';
+
+	/**
+	 * Pictures or PDFs of the media library, the newest first.
+	 *
+	 * @return array{total:int,items:list<array<string,mixed>>}
+	 */
+	public static function page( bool $pdf, string $search, int $offset, int $limit ): array {
+		$query = new WP_Query(
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'post_mime_type' => $pdf ? 'application/pdf' : 'image',
+				's'              => $search,
+				'posts_per_page' => max( 1, $limit ),
+				'offset'         => max( 0, $offset ),
+				'orderby'        => 'date ID',
+				'order'          => 'DESC',
+			)
+		);
+		$items = array();
+		foreach ( $query->posts as $post ) {
+			if ( $post instanceof WP_Post ) {
+				$items[] = self::item( $post->ID );
+			}
+		}
+		return array(
+			'total' => $query->found_posts,
+			'items' => $items,
+		);
+	}
+
+	/**
+	 * A media library file as the pickers show it.
+	 *
+	 * @return array{id:int,title:string,mimeType:string,url:string,thumbUrl:string,width:int,height:int}
+	 */
+	public static function item( int $id ): array {
+		$meta = FLXS_Val::row( wp_get_attachment_metadata( $id ) );
+		$url  = (string) wp_get_attachment_url( $id );
+		$img  = wp_attachment_is_image( $id );
+		return array(
+			'id'       => $id,
+			'title'    => FLXS_Val::str( get_post_field( 'post_title', $id ) ),
+			'mimeType' => (string) get_post_mime_type( $id ),
+			'url'      => $url,
+			'thumbUrl' => $img ? (string) ( wp_get_attachment_image_url( $id, 'medium' ) ?: $url ) : '',
+			'width'    => $img ? FLXS_Val::int( $meta['width'] ?? 0 ) : 0,
+			'height'   => $img ? FLXS_Val::int( $meta['height'] ?? 0 ) : 0,
+		);
+	}
 
 	/**
 	 * Takes an upload over and adds it to the media library.

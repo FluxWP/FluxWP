@@ -148,12 +148,12 @@ flx_gql_mutation(
 );
 
 $flxs_bulk_output = array(
-	'batchId' => array( 'type' => 'Int!', 'description' => __( 'Bulk send number.', 'flx-certificates' ) ),
-	'queued'  => array( 'type' => 'Int!', 'description' => __( 'Messages in the queue so far.', 'flx-certificates' ) ),
-	'skipped' => array( 'type' => 'Int!', 'description' => __( 'Recipients left out so far.', 'flx-certificates' ) ),
-	'total'   => array( 'type' => 'Int!', 'description' => __( 'Recipients.', 'flx-certificates' ) ),
-	'left'    => array( 'type' => 'Int!', 'description' => __( 'Recipients still to go. Call flxCertificateBulkStep until it is 0.', 'flx-certificates' ) ),
-	'busy'    => array( 'type' => 'Boolean!', 'description' => __( 'Another step of this send is running; ask again in a moment.', 'flx-certificates' ) ),
+	'batchId' => array( 'type' => 'Int', 'description' => __( 'Bulk send number.', 'flx-certificates' ) ),
+	'queued'  => array( 'type' => 'Int', 'description' => __( 'Messages in the queue so far.', 'flx-certificates' ) ),
+	'skipped' => array( 'type' => 'Int', 'description' => __( 'Recipients left out so far.', 'flx-certificates' ) ),
+	'total'   => array( 'type' => 'Int', 'description' => __( 'Recipients.', 'flx-certificates' ) ),
+	'left'    => array( 'type' => 'Int', 'description' => __( 'Recipients still to go. Call flxCertificateBulkStep until it is 0.', 'flx-certificates' ) ),
+	'busy'    => array( 'type' => 'Boolean', 'description' => __( 'Another step of this send is running; ask again in a moment.', 'flx-certificates' ) ),
 );
 
 flx_gql_mutation(

@@ -7,7 +7,7 @@ import type { FlxCertificateChannel, FlxCertificateSettingsQuery } from '@fluxwp
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
 import type { Translate } from './i18n';
-import { LoadError, Rich, Skeleton, ask, errText, useHead, type Notice } from './shared';
+import { LoadError, Rich, Skeleton, ask, errText, useCurrent, useHead, type Notice } from './shared';
 import { uploadFile } from './upload';
 
 type Data = FlxCertificateSettingsQuery['flxCertificateSettings'];
@@ -26,9 +26,10 @@ function formOf(d: Data): Form {
 
 export function Settings({ t, onNotice }: Props) {
   const q = useFlxQuery(FlxCertificateSettings, {});
+  const current = useCurrent(q);
   useHead(t('Certificate settings'));
-  if (q.isLoading) return <Skeleton t={t} rows={8} />;
-  if (!q.data) return <LoadError t={t} error={q.error ?? new Error(t('Something went wrong.'))} onRetry={() => void q.refetch()} />;
+  if (!current && q.isFetching) return <Skeleton t={t} rows={8} />;
+  if (!current || !q.data) return <LoadError t={t} error={q.error ?? new Error(t('Something went wrong.'))} onRetry={() => void q.refetch()} />;
   return <SettingsForm t={t} data={q.data.flxCertificateSettings} onNotice={onNotice} />;
 }
 

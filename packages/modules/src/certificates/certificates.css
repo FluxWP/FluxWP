@@ -43,3 +43,29 @@
 .flxs-app .flxs-bulk-progress{max-width:520px;margin:12px 0}
 .flxs-app .flxs-sample pre{overflow-wrap:anywhere}
 .flxs-app .flxs-plain .flxs-card__title:not(:first-child){margin-top:22px}
+
+/* Media picker */
+.flxs-modal.is-wide>div{width:min(860px,100%);max-height:calc(100vh - 32px)}
+.flxs-modal>div:focus{outline:none}
+.flxs-media__bar{display:flex;flex-wrap:wrap;gap:8px}
+.flxs-media__bar input[type=search]{flex:1;min-width:180px}
+.flxs-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;overflow:auto;min-height:160px;align-content:start;padding:3px}
+.flxs-media>p{grid-column:1/-1}
+.flxs-media>button{display:flex;flex-direction:column;gap:6px;min-width:0;padding:6px;border:1px solid var(--flux-border);border-radius:8px;background:var(--flux-surface);color:var(--flux-text);cursor:pointer;font:inherit;font-size:12px}
+.flxs-media>button:hover,.flxs-media>button:focus-visible{border-color:var(--flux-text);outline:2px solid var(--flux-text);outline-offset:-1px}
+.flxs-media img,.flxs-media .dashicons{width:100%;height:92px;object-fit:contain;border-radius:4px;background:color-mix(in srgb,var(--flux-text) 5%,transparent)}
+.flxs-media .dashicons{font-size:44px;line-height:92px;text-align:center}
+.flxs-media>button>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flxs-media__pages{display:flex;gap:10px;align-items:center;justify-content:center}
+
+/* Events */
+.flxs-app .flxs-siteform{max-width:860px}
+.flxs-app .flxs-field--narrow{max-width:320px}
+.flxs-app .flxs-field__error{color:var(--flux-danger);font-weight:600}
+.flxs-app .flxs-locqr__img img{display:block;width:100%;height:100%}
+/* A QR code needs a white ground, on a dark card too. */
+.flxs-app .flxs-locqr__img{background:#fff!important}
+.flxs-app .flxs-event{background:var(--flux-surface)}
+.flxs-app .flxs-event__nums div{background:color-mix(in srgb,var(--flux-text) 5%,transparent)}
+.flxs-app .flxs-badge--off{background:var(--flux-border);color:var(--flux-text)}
+.flxs-app .flxs-evimg__prev{background:color-mix(in srgb,var(--flux-text) 6%,transparent);color:var(--flux-text)}

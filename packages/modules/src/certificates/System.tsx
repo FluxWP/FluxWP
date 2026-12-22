@@ -37,8 +37,8 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
           onNotice({ kind: 'err', text: errText(r?.errors) || t('Something went wrong.') });
           break;
         }
-        created += r.created;
-        failed += r.failed;
+        created += r.created ?? 0;
+        failed += r.failed ?? 0;
         if (r.queued) {
           onNotice({ kind: 'ok', text: t('Queued') + ': ' + r.queued });
           break;

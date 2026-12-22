@@ -1,0 +1,6 @@
+mutation FlxCertificateEventSetStatus($input: FlxCertificateEventSetStatusInput!) {
+  flxCertificateEventSetStatus(input: $input) {
+    event { databaseId status pageUrl }
+    errors { field message }
+  }
+}

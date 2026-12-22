@@ -67,10 +67,10 @@ flx_gql_mutation(
 		'cap'         => flx_gql_any_cap( 'flxs_manage' ),
 		'input'       => array(),
 		'output'      => array(
-			'created' => array( 'type' => 'Int!', 'description' => __( 'Certificates whose files were made.', 'flx-certificates' ) ),
-			'failed'  => array( 'type' => 'Int!', 'description' => __( 'Certificates that could not be drawn.', 'flx-certificates' ) ),
-			'queued'  => array( 'type' => 'Int!', 'description' => __( 'Certificates handed to the background worker.', 'flx-certificates' ) ),
-			'left'    => array( 'type' => 'Int!', 'description' => __( 'Certificates that still miss a file.', 'flx-certificates' ) ),
+			'created' => array( 'type' => 'Int', 'description' => __( 'Certificates whose files were made.', 'flx-certificates' ) ),
+			'failed'  => array( 'type' => 'Int', 'description' => __( 'Certificates that could not be drawn.', 'flx-certificates' ) ),
+			'queued'  => array( 'type' => 'Int', 'description' => __( 'Certificates handed to the background worker.', 'flx-certificates' ) ),
+			'left'    => array( 'type' => 'Int', 'description' => __( 'Certificates that still miss a file.', 'flx-certificates' ) ),
 		),
 		'resolve'     => static fn() => FLXS_System_Service::render_missing(),
 	)

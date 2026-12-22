@@ -1,0 +1,32 @@
+query FlxCertificateEvent($id: Int!) {
+  flxCertificateEvent(id: $id) { ...FlxCertificateEventForm }
+  flxCertificateEventPages(eventId: $id) { databaseId title status }
+  flxCertificateEventsSummary { withoutEvent hasPages }
+}
+
+fragment FlxCertificateEventForm on FlxCertificateEvent {
+  databaseId
+  name
+  status
+  date
+  time
+  summary
+  imageId
+  imageUrl
+  target
+  baseCount
+  certificateSaplings
+  locationName
+  locationAnnounce
+  locationAddress
+  locationMap
+  locationHitsQr
+  locationHitsSite
+  locationUrl
+  locationQr
+  locationReady
+  pageId
+  pageUrl
+  pageEditUrl
+  note
+}

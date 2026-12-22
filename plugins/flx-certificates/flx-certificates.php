@@ -37,11 +37,13 @@ require_once FLXS_DIR . 'includes/services/class-flxs-settings-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-stats-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-queue-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-bulk-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-event-service.php';
 require_once FLXS_DIR . 'includes/install.php';
 require_once FLXS_DIR . 'includes/log.php';
 require_once FLXS_DIR . 'includes/people.php';
 require_once FLXS_DIR . 'includes/people-shared.php';
 require_once FLXS_DIR . 'includes/events-shared.php';
+require_once FLXS_DIR . 'includes/events-crm.php';
 require_once FLXS_DIR . 'includes/templates.php';
 require_once FLXS_DIR . 'includes/preset.php';
 require_once FLXS_DIR . 'includes/certificates.php';
@@ -91,7 +93,7 @@ add_action(
 		if ( ! function_exists( 'flx_gql_any_cap' ) ) {
 			return;
 		}
-		foreach ( array( 'schema', 'shell', 'logs', 'system', 'settings', 'events', 'stats', 'queue', 'bulk' ) as $flxs_part ) {
+		foreach ( array( 'schema', 'shell', 'logs', 'system', 'settings', 'events', 'stats', 'queue', 'bulk', 'media' ) as $flxs_part ) {
 			require_once FLXS_DIR . 'includes/graphql/' . $flxs_part . '.php';
 		}
 	}
@@ -173,6 +175,17 @@ add_filter(
 			'mimes'  => array(
 				'ttf' => 'font/ttf',
 				'otf' => 'font/otf',
+			),
+			'max_mb' => 15,
+		);
+		$contexts[ FLXS_Media_Service::CONTEXT ] = array(
+			'cap'    => static fn(): bool => flxs_can_manage(),
+			'mimes'  => array(
+				'jpg|jpeg' => 'image/jpeg',
+				'png'      => 'image/png',
+				'webp'     => 'image/webp',
+				'gif'      => 'image/gif',
+				'pdf'      => 'application/pdf',
 			),
 			'max_mb' => 15,
 		);

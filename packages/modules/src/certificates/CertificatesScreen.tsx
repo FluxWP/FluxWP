@@ -26,6 +26,7 @@ import { translator, type Translate } from './i18n';
 import { Bulk } from './Bulk';
 import { Create } from './Create';
 import { Dashboard } from './Dashboard';
+import { EventEditor, Events } from './Events';
 import { Logs } from './Logs';
 import { Queue } from './Queue';
 import { Settings } from './Settings';
@@ -35,7 +36,7 @@ import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, Modal, S
 import './certificates.css';
 
 /** Pages that are still PHP: the page prints the open one hidden and the screen shows it (flux-ui.php). */
-const ISLANDS = new Set(['events', 'templates']);
+const ISLANDS = new Set(['templates']);
 type Row = FlxCertificateRecordsQuery['flxCertificates']['nodes'][number];
 type PersonRow = FlxCertificateDirectoryQuery['flxCertificateDirectory']['nodes'][number];
 
@@ -178,6 +179,8 @@ function Certificates() {
               {name === 'people' && id === 'add' && <AddPerson t={t} onNotice={setNotice} onSaved={(person) => go('person/' + person, { kind: 'ok', text: t('Saved.') })} />}
               {name === 'person' && <PersonDetail key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
               {name === 'dashboard' && <Dashboard key={q.get('event') ?? ''} t={t} q={q} />}
+              {name === 'events' && !id && <Events t={t} tn={tn} q={q} onNotice={setNotice} />}
+              {name === 'events' && id && <EventEditor key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
               {name === 'queue' && <Queue t={t} tn={tn} q={q} onNotice={setNotice} />}
               {name === 'bulk' && <Bulk key={route.key} t={t} tn={tn} q={q} />}
               {name === 'logs' && <Logs t={t} q={q} />}
@@ -302,7 +305,7 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
   const quick = (row: Row, ch: 'WHATSAPP' | 'SMS' | 'EMAIL') =>
     void send.mutateAsync({ input: { id: row.databaseId, channels: [ch] } }).then((res) => {
       const p = res.flxCertificateSend;
-      const bad = p?.results.find((r) => !r.ok);
+      const bad = p?.results?.find((r) => !r.ok);
       if (p?.errors.length || bad) onNotice({ kind: 'err', text: p?.errors.map((e) => e.message).join(' ') || bad?.message || '' });
       else onNotice({ kind: 'ok', text: t('Queued.') });
       void refresh();

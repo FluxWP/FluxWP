@@ -206,11 +206,11 @@ type FlxCertificateBulkPayload {
   """
   errors: [FlxUserError!]!
   """Messages queued."""
-  queued: Int!
+  queued: Int
   """Classic bulk or queue address, or empty."""
-  redirect: String!
+  redirect: String
   """Rows changed."""
-  updated: Int!
+  updated: Int
 }
 
 """What a bulk send would do."""
@@ -282,9 +282,9 @@ input FlxCertificateBulkSendInput {
 """The payload for the flxCertificateBulkSend mutation."""
 type FlxCertificateBulkSendPayload {
   """Bulk send number."""
-  batchId: Int!
+  batchId: Int
   """Another step of this send is running; ask again in a moment."""
-  busy: Boolean!
+  busy: Boolean
   """
   If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
@@ -294,13 +294,13 @@ type FlxCertificateBulkSendPayload {
   """
   errors: [FlxUserError!]!
   """Recipients still to go. Call flxCertificateBulkStep until it is 0."""
-  left: Int!
+  left: Int
   """Messages in the queue so far."""
-  queued: Int!
+  queued: Int
   """Recipients left out so far."""
-  skipped: Int!
+  skipped: Int
   """Recipients."""
-  total: Int!
+  total: Int
 }
 
 """A recipient a bulk send leaves out."""
@@ -324,9 +324,9 @@ input FlxCertificateBulkStepInput {
 """The payload for the flxCertificateBulkStep mutation."""
 type FlxCertificateBulkStepPayload {
   """Bulk send number."""
-  batchId: Int!
+  batchId: Int
   """Another step of this send is running; ask again in a moment."""
-  busy: Boolean!
+  busy: Boolean
   """
   If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
   """
@@ -336,13 +336,13 @@ type FlxCertificateBulkStepPayload {
   """
   errors: [FlxUserError!]!
   """Recipients still to go. Call flxCertificateBulkStep until it is 0."""
-  left: Int!
+  left: Int
   """Messages in the queue so far."""
-  queued: Int!
+  queued: Int
   """Recipients left out so far."""
-  skipped: Int!
+  skipped: Int
   """Recipients."""
-  total: Int!
+  total: Int
 }
 
 """A delivery channel."""
@@ -472,7 +472,7 @@ type FlxCertificateDeletePayload {
   """
   clientMutationId: String
   """Deleted."""
-  deleted: Boolean!
+  deleted: Boolean
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
@@ -499,6 +499,78 @@ type FlxCertificateEdge {
   node: FlxCertificate!
 }
 
+"""An event certificates are collected under."""
+type FlxCertificateEvent {
+  """Saplings of donations without a certificate."""
+  baseCount: Int!
+  """Saplings of the certificates."""
+  certificateSaplings: Int!
+  """Valid certificates."""
+  certificates: Int!
+  """When it was closed."""
+  closedAt: FlxDateTime
+  """Event number."""
+  databaseId: Int!
+  """Day of the event (YYYY-MM-DD)."""
+  date: String
+  """Day of the event in words, or empty."""
+  dateLabel: String!
+  """First certificate."""
+  firstAt: FlxDateTime
+  """Picture in the media library; 0 without one."""
+  imageId: Int!
+  """Address of the picture, or empty."""
+  imageUrl: String!
+  """Last certificate."""
+  lastAt: FlxDateTime
+  """Address or directions."""
+  locationAddress: String!
+  """Day the place is announced (YYYY-MM-DD), or empty."""
+  locationAnnounce: String!
+  """Visits of the location link from the QR code."""
+  locationHitsQr: Int!
+  """Visits of the location link from the site."""
+  locationHitsSite: Int!
+  """The place in short, or empty."""
+  locationLabel: String!
+  """Map link."""
+  locationMap: String!
+  """Name of the place."""
+  locationName: String!
+  """QR code of the location link as SVG, or empty."""
+  locationQr: String!
+  """The location link opens a map. Until then it opens the event page."""
+  locationReady: Boolean!
+  """Counted location link for posters."""
+  locationUrl: String!
+  """Name."""
+  name: String!
+  """Internal note."""
+  note: String!
+  """Editor of the page, or empty."""
+  pageEditUrl: String!
+  """Page of the event on the site; 0 without one."""
+  pageId: Int!
+  """That page is published."""
+  pagePublished: Boolean!
+  """Address of the page, or empty."""
+  pageUrl: String!
+  """People with a valid certificate."""
+  people: Int!
+  """Saplings as a part of the target, 0 to 100."""
+  percent: Int!
+  """Saplings shown on the site: those of the certificates and baseCount."""
+  saplings: Int!
+  """State."""
+  status: FlxCertificateEventStatus!
+  """Short description for visitors."""
+  summary: String!
+  """Sapling target; 0 without one."""
+  target: Int!
+  """Time, as written."""
+  time: String!
+}
+
 """An event in a filter."""
 type FlxCertificateEventChoice {
   """Event."""
@@ -511,12 +583,186 @@ type FlxCertificateEventChoice {
   target: Int!
 }
 
+"""A page of the events."""
+type FlxCertificateEventConnection {
+  """Records with their cursors."""
+  edges: [FlxCertificateEventEdge!]!
+  """Records of this page."""
+  nodes: [FlxCertificateEvent!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""Input for the flxCertificateEventDelete mutation."""
+input FlxCertificateEventDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Event number."""
+  id: Int!
+}
+
+"""The payload for the flxCertificateEventDelete mutation."""
+type FlxCertificateEventDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """The event is deleted."""
+  deleted: Boolean
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""One FlxCertificateEvent in a list, with its cursor."""
+type FlxCertificateEventEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxCertificateEvent!
+}
+
+"""An event page of the site."""
+type FlxCertificateEventPage {
+  """Page number."""
+  databaseId: Int!
+  """State in words when it is not published, or empty."""
+  status: String!
+  """Title."""
+  title: String!
+}
+
+"""Input for the flxCertificateEventPublish mutation."""
+input FlxCertificateEventPublishInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Event number."""
+  id: Int!
+}
+
+"""The payload for the flxCertificateEventPublish mutation."""
+type FlxCertificateEventPublishPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The event after the change."""
+  event: FlxCertificateEvent
+}
+
+"""Input for the flxCertificateEventSave mutation."""
+input FlxCertificateEventSaveInput {
+  """New event: add the certificates without an event to it."""
+  adopt: Boolean
+  """Saplings of donations without a certificate."""
+  baseCount: Int
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Make a page on the site when none is linked."""
+  createPage: Boolean
+  """Day (YYYY-MM-DD). Empty clears it."""
+  date: String
+  """Event to change. A new one when left out."""
+  id: Int
+  """Picture from the media library. 0 takes it off."""
+  imageId: Int
+  """Address or directions."""
+  locationAddress: String
+  """Day the place is announced (YYYY-MM-DD)."""
+  locationAnnounce: String
+  """Map link or coordinates."""
+  locationMap: String
+  """Name of the place."""
+  locationName: String
+  """Name. Required for a new event."""
+  name: String
+  """Internal note."""
+  note: String
+  """Page of the event on the site. 0 unlinks it."""
+  pageId: Int
+  """Short description for visitors."""
+  summary: String
+  """Sapling target."""
+  target: Int
+  """Time, as written."""
+  time: String
+}
+
+"""The payload for the flxCertificateEventSave mutation."""
+type FlxCertificateEventSavePayload {
+  """Certificates that were added to the new event."""
+  adopted: Int
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The event after the change."""
+  event: FlxCertificateEvent
+}
+
+"""Input for the flxCertificateEventSetStatus mutation."""
+input FlxCertificateEventSetStatusInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Event number."""
+  id: Int!
+  """New state."""
+  status: FlxCertificateEventStatus!
+}
+
+"""The payload for the flxCertificateEventSetStatus mutation."""
+type FlxCertificateEventSetStatusPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The event after the change."""
+  event: FlxCertificateEvent
+}
+
 """State of an event."""
 enum FlxCertificateEventStatus {
   """Closed and archived."""
   CLOSED
   """Open."""
   OPEN
+}
+
+"""Number of events, and the certificates outside of them."""
+type FlxCertificateEventsSummary {
+  """Archived events."""
+  closed: Int!
+  """The theme has event pages."""
+  hasPages: Boolean!
+  """Open events."""
+  open: Int!
+  """Saplings of those certificates."""
+  saplingsWithoutEvent: Int!
+  """Valid certificates without an event."""
+  withoutEvent: Int!
 }
 
 """
@@ -708,9 +954,79 @@ type FlxCertificateLookupPayload {
   """
   errors: [FlxUserError!]!
   """The sentence shown on the page."""
-  message: String!
+  message: String
   """Accepted."""
-  ok: Boolean!
+  ok: Boolean
+}
+
+"""A picture or PDF in the media library."""
+type FlxCertificateMedia {
+  """Media library ID."""
+  databaseId: Int!
+  """Height in pixels; 0 for a PDF."""
+  height: Int!
+  """File type."""
+  mimeType: String!
+  """Small picture; empty for a PDF."""
+  thumbUrl: String!
+  """Title."""
+  title: String!
+  """Address of the file."""
+  url: String!
+  """Width in pixels; 0 for a PDF."""
+  width: Int!
+}
+
+"""Input for the flxCertificateMediaAdd mutation."""
+input FlxCertificateMediaAddInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Uploaded file."""
+  uploadId: String!
+}
+
+"""The payload for the flxCertificateMediaAdd mutation."""
+type FlxCertificateMediaAddPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The file in the media library."""
+  media: FlxCertificateMedia
+}
+
+"""A page of the media library."""
+type FlxCertificateMediaConnection {
+  """Records with their cursors."""
+  edges: [FlxCertificateMediaEdge!]!
+  """Records of this page."""
+  nodes: [FlxCertificateMedia!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxCertificateMedia in a list, with its cursor."""
+type FlxCertificateMediaEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxCertificateMedia!
+}
+
+"""Kind of a media library file."""
+enum FlxCertificateMediaKind {
+  """Pictures."""
+  IMAGE
+  """PDF files."""
+  PDF
 }
 
 """A message in the send queue."""
@@ -946,7 +1262,7 @@ type FlxCertificatePersonDeletePayload {
   """
   clientMutationId: String
   """Removed."""
-  deleted: Boolean!
+  deleted: Boolean
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
@@ -1136,17 +1452,17 @@ type FlxCertificateRenderMissingPayload {
   """
   clientMutationId: String
   """Certificates whose files were made."""
-  created: Int!
+  created: Int
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
   errors: [FlxUserError!]!
   """Certificates that could not be drawn."""
-  failed: Int!
+  failed: Int
   """Certificates that still miss a file."""
-  left: Int!
+  left: Int
   """Certificates handed to the background worker."""
-  queued: Int!
+  queued: Int
 }
 
 """Input for the flxCertificateSend mutation."""
@@ -1176,7 +1492,7 @@ type FlxCertificateSendPayload {
   """
   errors: [FlxUserError!]!
   """One result per channel."""
-  results: [FlxCertificateSendResult!]!
+  results: [FlxCertificateSendResult!]
 }
 
 """One channel of a send."""
@@ -1224,7 +1540,7 @@ type FlxCertificateSendToPayload {
   """
   errors: [FlxUserError!]!
   """Result."""
-  results: [FlxCertificateSendResult!]!
+  results: [FlxCertificateSendResult!]
 }
 
 """Input for the flxCertificateSetReferrer mutation."""
@@ -1391,6 +1707,52 @@ type FlxCertificateShell {
   eventsUrl: String
   """Pages the viewer can open, in tab order."""
   pages: [FlxCertificatePage!]!
+}
+
+"""How the events show on the site."""
+type FlxCertificateSite {
+  """Address of the donate button."""
+  donateUrl: String!
+  """Description of that section."""
+  eventsSubtitle: String!
+  """Title of that section."""
+  eventsTitle: String!
+  """The open events are on the home page."""
+  homeSection: Boolean!
+  """Number added to the total sapling counter."""
+  siteBaseCount: Int!
+}
+
+"""Input for the flxCertificateSiteSave mutation."""
+input FlxCertificateSiteSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Address of the donate button."""
+  donateUrl: String
+  """Description of that section."""
+  eventsSubtitle: String
+  """Title of that section."""
+  eventsTitle: String
+  """Show the open events on the home page."""
+  homeSection: Boolean
+  """Number added to the total sapling counter."""
+  siteBaseCount: Int
+}
+
+"""The payload for the flxCertificateSiteSave mutation."""
+type FlxCertificateSiteSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The settings after the change."""
+  site: FlxCertificateSite
 }
 
 """Dashboard figures of a period. Revoked certificates are not counted."""
@@ -1669,6 +2031,28 @@ extend type RootMutation {
     """Input for the flxCertificateDelete mutation"""
     input: FlxCertificateDeleteInput!
   ): FlxCertificateDeletePayload
+  """Deletes a closed event. Its certificates stay, without an event."""
+  flxCertificateEventDelete(
+    """Input for the flxCertificateEventDelete mutation"""
+    input: FlxCertificateEventDeleteInput!
+  ): FlxCertificateEventDeletePayload
+  """Makes, links or publishes the page of an event on the site."""
+  flxCertificateEventPublish(
+    """Input for the flxCertificateEventPublish mutation"""
+    input: FlxCertificateEventPublishInput!
+  ): FlxCertificateEventPublishPayload
+  """Creates an event, or changes the given fields of one."""
+  flxCertificateEventSave(
+    """Input for the flxCertificateEventSave mutation"""
+    input: FlxCertificateEventSaveInput!
+  ): FlxCertificateEventSavePayload
+  """
+  Closes an event (it goes to the archive and takes no new certificates) or reopens it.
+  """
+  flxCertificateEventSetStatus(
+    """Input for the flxCertificateEventSetStatus mutation"""
+    input: FlxCertificateEventSetStatusInput!
+  ): FlxCertificateEventSetStatusPayload
   """
   Adds an uploaded TTF or OTF font (upload context flx-certificates/font).
   """
@@ -1688,6 +2072,13 @@ extend type RootMutation {
     """Input for the flxCertificateLookup mutation"""
     input: FlxCertificateLookupInput!
   ): FlxCertificateLookupPayload
+  """
+  Adds an uploaded picture or PDF to the media library (upload context flx-certificates/media).
+  """
+  flxCertificateMediaAdd(
+    """Input for the flxCertificateMediaAdd mutation"""
+    input: FlxCertificateMediaAddInput!
+  ): FlxCertificateMediaAddPayload
   """Cancels a waiting message."""
   flxCertificateMessageCancel(
     """Input for the flxCertificateMessageCancel mutation"""
@@ -1749,6 +2140,13 @@ extend type RootMutation {
     """Input for the flxCertificateSettingsSave mutation"""
     input: FlxCertificateSettingsSaveInput!
   ): FlxCertificateSettingsSavePayload
+  """
+  Saves how the events show on the site. The fields left out keep their value.
+  """
+  flxCertificateSiteSave(
+    """Input for the flxCertificateSiteSave mutation"""
+    input: FlxCertificateSiteSaveInput!
+  ): FlxCertificateSiteSavePayload
   """Updates a certificate the viewer may edit."""
   flxCertificateUpdate(
     """Input for the flxCertificateUpdate mutation"""
@@ -1782,6 +2180,29 @@ extend type RootQuery {
     """Name, phone or e-mail."""
     search: String
   ): FlxCertificatePersonConnection!
+  """One event. Null for number 0 (a new event)."""
+  flxCertificateEvent(
+    """Event number."""
+    id: Int!
+  ): FlxCertificateEvent
+  """
+  Event pages of the site an event can be linked to: the newest 200 and the linked one.
+  """
+  flxCertificateEventPages(
+    """Event whose page is always in the list."""
+    eventId: Int
+  ): [FlxCertificateEventPage!]!
+  """Events in one state, the latest first."""
+  flxCertificateEvents(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """State. Open events when left out."""
+    status: FlxCertificateEventStatus
+  ): FlxCertificateEventConnection!
+  """Number of events, and the certificates outside of them."""
+  flxCertificateEventsSummary: FlxCertificateEventsSummary!
   """Who did what and when, newest first."""
   flxCertificateLogs(
     """Cursor to continue after (pageInfo.endCursor)."""
@@ -1796,6 +2217,17 @@ extend type RootQuery {
     """Filters."""
     filter: FlxCertificateLogFilterInput
   ): FlxCertificateLogsMeta!
+  """Pictures or PDFs of the media library, the newest first."""
+  flxCertificateMedia(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+    """Pictures when left out."""
+    kind: FlxCertificateMediaKind
+    """Part of the title."""
+    search: String
+  ): FlxCertificateMediaConnection!
   """Messages of the send queue the viewer may see, newest first."""
   flxCertificateMessages(
     """Cursor to continue after (pageInfo.endCursor)."""
@@ -1834,6 +2266,8 @@ extend type RootQuery {
   flxCertificateSettings: FlxCertificateSettings!
   """Pages of the Certificates screen for the viewer."""
   flxCertificateShell: FlxCertificateShell!
+  """How the events show on the site."""
+  flxCertificateSite: FlxCertificateSite!
   """Saplings, certificates, people and deliveries of a period."""
   flxCertificateStats(
     """Event; 0 for certificates without one."""

@@ -101,11 +101,13 @@ function Form({ t, tn, q, meta }: { t: Translate; tn: Tn; q: URLSearchParams; me
     setSending(true);
     try {
       let r = (await send.mutateAsync({ input: { message, requestId: request.current } })).flxCertificateBulkSend;
-      while (r && !r.errors.length) {
-        setProgress({ done: r.total - r.left, total: r.total });
-        if (r.left <= 0) {
+      while (r?.batchId && !r.errors.length) {
+        const left = r.left ?? 0;
+        const total = r.total ?? 0;
+        setProgress({ done: total - left, total });
+        if (left <= 0) {
           dirty.current = false;
-          if (alive.current) go(to('queue', { batch: r.batchId }), { kind: 'ok', text: tn('%d message was added to the queue.', '%d messages were added to the queue.', r.queued) });
+          if (alive.current) go(to('queue', { batch: r.batchId }), { kind: 'ok', text: tn('%d message was added to the queue.', '%d messages were added to the queue.', r.queued ?? 0) });
           return;
         }
         if (!alive.current) return; // The server finishes it.

@@ -18,8 +18,7 @@ defined( 'ABSPATH' ) || exit;
 function flxs_island_pages(): array {
 	return array_intersect_key(
 		array(
-			'flxs-etkinlikler' => 'flxs_page_events',
-			'flxs-sablonlar'   => 'flxs_page_templates',
+			'flxs-sablonlar' => 'flxs_page_templates',
 		),
 		FLXS_Shell_Service::pages()
 	);
@@ -209,6 +208,21 @@ function flxs_preload_for( string $start ): array {
 					'batchId' => $batch ? $batch : null,
 				),
 			);
+			break;
+		case 'events':
+			if ( isset( $path[1] ) ) {
+				$out[] = array( 'FlxCertificateEvent', array( 'id' => $id ) );
+				break;
+			}
+			$out[] = array(
+				'FlxCertificateEvents',
+				array(
+					'status' => 'arsiv' === $str( 'tab' ) ? 'CLOSED' : 'OPEN',
+					'first'  => 20,
+					'after'  => null,
+				),
+			);
+			$out[] = array( 'FlxCertificateSite', array() );
 			break;
 		case 'bulk':
 			$out[] = array( 'FlxCertificateBulkMeta', array() );

@@ -1,7 +1,7 @@
 // Sends one file to POST /flx/v1/upload and returns the uploadId a mutation takes.
 import type { ApiClient } from '@fluxwp/core';
 
-export type UploadContext = 'file' | 'font' | 'background' | 'image' | 'thumb' | 'template';
+export type UploadContext = 'file' | 'font' | 'media' | 'template';
 
 export async function uploadFile(client: ApiClient, context: UploadContext, blob: Blob, name: string): Promise<string> {
   const fd = new FormData();

@@ -85,3 +85,51 @@ function flxs_build_certificate_message( mixed $cert, mixed $channel, $overrides
  * @return string
  */
 function flxs_fill( mixed $text, array $vars ): string {}
+
+/** @return array<int, array<string, mixed>> */
+function flxs_event_totals(): array {}
+
+/**
+ * @param array<string, mixed> $e
+ * @return string
+ */
+function flxs_event_location_link( $e, mixed $src = 'qr' ): string {}
+
+/**
+ * @param array<string, mixed> $e
+ * @return string
+ */
+function flxs_event_map_target( $e ): string {}
+
+/** @return string */
+function flxs_event_map_url( mixed $v ): string {}
+
+/** @return string */
+function flxs_event_location_qr_svg( mixed $link ): string {}
+
+/**
+ * @param array<string, mixed> $data
+ * @return int|WP_Error
+ */
+function flxs_save_event( $data, mixed $id = 0 ): int|WP_Error {}
+
+/** @return bool */
+function flxs_set_event_status( mixed $id, mixed $status ): bool {}
+
+/** @return bool */
+function flxs_delete_event( mixed $id ): bool {}
+
+/** @return int */
+function flxs_event_ensure_post( mixed $id, mixed $publish = false ): int {}
+
+/** @return string */
+function flxs_tr_date( mixed $ymd, mixed $fmt = null ): string {}
+
+/** @return mixed */
+function flxs_site_opt( mixed $key ): mixed {}
+
+/**
+ * @param array<string, mixed> $data
+ * @return void
+ */
+function flxs_site_save( $data ): void {}
