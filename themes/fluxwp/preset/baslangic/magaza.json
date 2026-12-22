@@ -28,7 +28,8 @@
 				"tone": "soft",
 				"data": {
 					"heading": "Yeni ürünler",
-					"query": { "type": "product", "count": 4, "order": "newest" }
+					"query": { "type": "product", "count": 4, "order": "newest" },
+					"date": false
 				},
 				"anchor": "urunler"
 			},
