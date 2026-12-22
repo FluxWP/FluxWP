@@ -104,7 +104,8 @@ export class Ui {
             defaultValue={value}
             autoFocus
             onChange={(ev) => (cur = ev.target.value)}
-            onKeyDown={(ev) => ev.key === 'Enter' && (ok(), close())}
+            // Tuşun kendisi yutulur: pencere kapanınca odak düzenleyiciye döner, yoksa Enter seçili metni siler.
+            onKeyDown={(ev) => ev.key === 'Enter' && (ev.preventDefault(), ok(), close())}
           />
         ),
         actions: [{ label: tt("Cancel") }, { label: okLabel ?? tt("Save"), primary: true, onClick: ok }],
