@@ -214,19 +214,24 @@ add_filter(
  */
 function flxl_split_content( $content, $max = 5000 ) {
 	$content = (string) $content;
-	if ( strlen( $content ) <= $max ) {
+	$section = false !== strpos( $content, '<!-- wp:flx/section' );
+	if ( strlen( $content ) <= $max && ! $section ) {
 		return array( $content );
 	}
 	$blocks = has_blocks( $content ) ? parse_blocks( $content ) : array();
 	$parts  = array();
 	$buf    = '';
 	if ( $blocks ) {
+		// Bölümler (flx/section) kendi parçalarında toplanır: onların yalnız çevrilebilir alanları gönderilir.
+		$kind = null;
 		foreach ( $blocks as $b ) {
-			$s = serialize_block( $b );
-			if ( '' !== $buf && strlen( $buf ) + strlen( $s ) > $max ) {
+			$s   = serialize_block( $b );
+			$own = null === $b['blockName'] ? $kind : 'flx/section' === $b['blockName'];
+			if ( '' !== trim( $buf ) && ( strlen( $buf ) + strlen( $s ) > $max || ( null !== $kind && $own !== $kind ) ) ) {
 				$parts[] = $buf;
 				$buf     = '';
 			}
+			$kind = $own;
 			$buf .= $s;
 		}
 	} else {
@@ -292,6 +297,68 @@ function flxl_ai_translate_text( $text, $from, $to, $purpose = 'translate' ) {
 		return new WP_Error( 'flxl_ai_length', __( 'The AI answer was cut off.', 'flx-lang' ) );
 	}
 	return $out;
+}
+
+/**
+ * Bir içerik parçasını çevirir. Flux Blocks bölümlerinin metni blok özniteliğindedir: işaretleme modele hiç
+ * gitmez, şemada `translate` işaretli alanların metni JSON olarak çevrilip yerine konur. Kalan işaretleme
+ * (diğer bloklar, serbest bölümün içi) her zamanki gibi çevrilir.
+ *
+ * @return string|WP_Error
+ */
+function flxl_ai_translate_markup( $src, $from, $to ) {
+	$src     = (string) $src;
+	$strings = (array) apply_filters( 'flx_content_strings', array(), $src );
+	if ( false === strpos( $src, '<!-- wp:flx/section' ) ) {
+		return flxl_ai_translate_text( $src, $from, $to );
+	}
+	if ( $strings ) {
+		$keys = array_keys( $strings );
+		$send = array();
+		foreach ( array_values( $strings ) as $i => $text ) {
+			$send[ 't' . $i ] = $text;
+		}
+		$t = flxl_ai_translate_text( "Translate the values of this JSON object. Return only valid JSON with the same keys. Keep the HTML tags in a value. A translation should not be much longer than the original.\n" . wp_json_encode( $send, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), $from, $to );
+		if ( is_wp_error( $t ) ) {
+			return $t;
+		}
+		$j = json_decode( (string) preg_replace( '/^[^{]*|[^}]*$/', '', $t ), true );
+		if ( ! is_array( $j ) || array_diff_key( $send, $j ) ) {
+			return new WP_Error( 'flxl_ai_json', __( 'AI returned an empty answer.', 'flx-lang' ) );
+		}
+		$done = array();
+		foreach ( $keys as $i => $path ) {
+			if ( is_string( $j[ 't' . $i ] ) ) {
+				$done[ $path ] = $j[ 't' . $i ];
+			}
+		}
+		$src = (string) apply_filters( 'flx_content_set_strings', $src, $done );
+	}
+	// Bölümlerin dışında kalan metin: açılış yorumları yer tutucuyla değişir, model onlara dokunamaz.
+	$held = array();
+	$rest = (string) preg_replace_callback(
+		'/<!--\s+wp:flx\/section\s.*?-->/s',
+		static function ( $m ) use ( &$held ) {
+			$held[] = $m[0];
+			return '<!-- flxl:' . ( count( $held ) - 1 ) . ' -->';
+		},
+		$src
+	);
+	if ( '' === trim( wp_strip_all_tags( $rest ) ) ) {
+		return $src;
+	}
+	$t = flxl_ai_translate_text( $rest, $from, $to );
+	if ( is_wp_error( $t ) ) {
+		return $t;
+	}
+	foreach ( $held as $i => $comment ) {
+		$mark = '<!-- flxl:' . $i . ' -->';
+		if ( 1 !== substr_count( $t, $mark ) ) {
+			return $src; // İşaret kayboldu: bölümler çevrildi, geri kalanı kaynak dilde kalır.
+		}
+		$t = str_replace( $mark, $comment, $t );
+	}
+	return $t;
 }
 
 /**
@@ -390,7 +457,7 @@ function flxl_ai_job_step( $key, $step ) {
 	} else {
 		$i   = $step - 1;
 		$src = (string) ( $job['parts'][ $i ] ?? '' );
-		$t   = flxl_ai_translate_text( $src, $job['from'], $job['to'] );
+		$t   = flxl_ai_translate_markup( $src, $job['from'], $job['to'] );
 		if ( is_wp_error( $t ) ) {
 			if ( function_exists( 'flxai_is_account_error' ) && flxai_is_account_error( $t ) ) {
 				flxl_ai_job_failed( $key, $job );

@@ -10,7 +10,7 @@
 	padding:var(--s-pad) var(--_x);
 	background:var(--s-bg);
 	color:var(--s-fg);
-	overflow-wrap:break-word;
+	overflow-wrap:anywhere;
 }
 .flx-s.flx-s{margin-block:0}
 .flx-s *{box-sizing:border-box}
@@ -27,16 +27,16 @@
 /* Head */
 .flx-s__head{max-width:46rem;margin-block-end:clamp(2rem,1.5rem + 1.8vw,3.25rem)}
 .flx-s__head:last-child{margin-block-end:0}
-.flx-s__head.is-center{margin-inline:auto;text-align:center}
+.flx-s__head.is-center,.is-center .flx-s__intro{margin-inline:auto;text-align:center}
 .flx-s__eyebrow{margin-block-end:.75rem!important;color:var(--_at);font-size:.9375rem;font-weight:700;line-height:1.4}
 .flx-s .flx-s__title{font-size:clamp(1.75rem,1.3rem + 1.7vw,2.75rem);line-height:1.14;letter-spacing:-.015em}
-.flx-s__intro{color:var(--s-muted);font-size:clamp(1.0625rem,1rem + .3vw,1.25rem);line-height:1.6;text-wrap:pretty}
-.flx-s__title+.flx-s__intro{margin-block-start:1rem}
+.flx-s__intro{color:var(--s-muted);font-size:clamp(1.0625rem,1rem + .3vw,1.25rem);line-height:1.6}
+:is(.flx-s__intro,.flx-prose){max-width:54ch;text-wrap:pretty}
+.flx-s__title+.flx-s__intro{margin-block-start:1.125rem}
 [dir=rtl] .flx-s__title.flx-s__title{letter-spacing:0;line-height:1.35}
 
 /* The first heading of a page; head beside the content. */
 .flx-s .flx-xl{font-size:clamp(2.125rem,1.35rem + 3.2vw,3.75rem);line-height:1.08}
-.flx-xl+.flx-s__intro{margin-block-start:1.25rem}
 .flx-s__note{margin-block-start:1.25rem!important;color:var(--s-muted);font-size:.9375rem;line-height:1.5}
 .flx-duo{display:grid;gap:2rem clamp(2.5rem,6vw,6rem);align-items:start}
 .flx-duo>.flx-s__head{margin:0}
@@ -88,7 +88,7 @@ ul.flx-grid,ol.flx-grid{padding:0;list-style:none}
 .flx-s .flx-cover:focus-visible:after{outline:3px solid var(--_at);outline-offset:3px;border-radius:var(--s-radius)}
 
 /* Long text */
-.flx-prose{max-width:68ch;line-height:1.7;text-wrap:pretty}
+.flx-prose{line-height:1.7}
 .flx-prose>*+*{margin-block-start:1em}
 .flx-prose ul{padding-inline-start:1.25em}
 .flx-prose li+li{margin-block-start:.4em}

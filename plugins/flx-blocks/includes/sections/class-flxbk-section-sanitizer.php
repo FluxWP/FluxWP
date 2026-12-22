@@ -119,11 +119,11 @@ final class FLXBK_Section_Sanitizer {
 		}
 		switch ( $f['type'] ) {
 			case 'text':
-				return is_scalar( $value ) ? self::text( (string) $value, (int) $f['max'] ) : null;
+				return is_scalar( $value ) ? self::text( (string) $value, self::limit( $f ) ) : null;
 			case 'textarea':
-				return is_scalar( $value ) ? self::text( (string) $value, (int) $f['max'], true ) : null;
+				return is_scalar( $value ) ? self::text( (string) $value, self::limit( $f ), true ) : null;
 			case 'rich':
-				return is_scalar( $value ) ? self::rich( (string) $value, (int) $f['max'] ) : null;
+				return is_scalar( $value ) ? self::rich( (string) $value, self::limit( $f ) ) : null;
 			case 'number':
 				if ( ! is_numeric( $value ) || ! is_finite( (float) $value ) ) {
 					return null;
@@ -176,6 +176,16 @@ final class FLXBK_Section_Sanitizer {
 				return $items;
 		}
 		return null;
+	}
+
+	/**
+	 * Characters a stored text keeps. The form and problems() hold people to `max`; words that get translated
+	 * keep half as much again, so that a longer language is not cut in the middle of a sentence.
+	 *
+	 * @param array<string,mixed> $f Field.
+	 */
+	private static function limit( array $f ): int {
+		return (int) ( empty( $f['translate'] ) ? $f['max'] : ceil( $f['max'] * 1.5 ) );
 	}
 
 	/**

@@ -21,7 +21,7 @@ function flxseo_audit_post( $post ) {
 	$add     = function ( $level, $code, $msg ) use ( &$issues ) {
 		$issues[] = compact( 'level', 'code', 'msg' );
 	};
-	$content = $post->post_content;
+	$content = flxseo_readable( $post );
 	$text    = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( $content ) ) ) );
 	$words   = $text ? count( preg_split( '/\s+/u', $text ) ) : 0;
 	$title   = flxseo_get( $post->ID, 'title' );

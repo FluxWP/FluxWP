@@ -5,7 +5,7 @@
 .flx-crumbs{margin-block-end:clamp(1rem,.8rem + 1vw,1.75rem)}
 .flx-crumbs ol{display:flex;flex-wrap:wrap;align-items:center;padding:0;list-style:none;color:var(--s-muted);font-size:.9375rem}
 .flx-crumbs li{display:inline-flex;align-items:center;min-height:2.75rem}
-.flx-s .flx-crumbs a{display:inline-flex;align-items:center;min-height:2.75rem;color:inherit;text-decoration:none}
+.flx-s .flx-crumbs a{display:inline-flex;align-items:center;min-width:2.75rem;min-height:2.75rem;color:inherit;text-decoration:none}
 .flx-s .flx-crumbs a:hover{text-decoration:underline}
 .flx-crumbs .flx-ic{width:1em;height:1em;margin-inline:.5rem;opacity:.7}
 .flx-s-page-head.flx-look-image{padding:0}

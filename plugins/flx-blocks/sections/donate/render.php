@@ -21,7 +21,7 @@ $points = '' === $points ? '' : '<ul class="flx-give__points">' . $points . '</u
 if ( $s->is( 'form' ) ) {
 	$form = $s->donation_form( $slugs );
 	if ( '' !== $form ) {
-		echo '<div class="flx-duo flx-give__two">' . '<div>' . $s->head() . $points . '</div><div class="flx-give__form">' . $form . '</div></div>';
+		echo '<div class="flx-duo flx-give__two">' . '<div>' . $s->head() . $points . '</div><div class="flx-give__form ' . $s->paper() . '">' . $form . '</div></div>';
 	}
 	return;
 }

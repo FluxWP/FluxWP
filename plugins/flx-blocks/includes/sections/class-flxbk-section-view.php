@@ -645,6 +645,18 @@ final class FLXBK_Section_View {
 		return FLXBK_Section_Sources::form( (int) $this->value( $key ) );
 	}
 
+	/**
+	 * Classes of a box for something another plugin draws. On a strong ground the box takes the colours of the
+	 * base tone, because a form brings dark words for a light page.
+	 */
+	public function paper(): string {
+		if ( in_array( $this->c->tone, array( 'base', 'soft' ), true ) ) {
+			return 'flx-box';
+		}
+		FLXBK_Section_Assets::tone( 'base' );
+		return 'flx-box flx-tone-base';
+	}
+
 	/* ---------- Attributes ---------- */
 
 	/**

@@ -47,6 +47,36 @@ final class FLXBK_Section_Text {
 	}
 
 	/**
+	 * Filter flxseo_faq_items: the questions of the FAQ sections, for the page's FAQPage data.
+	 *
+	 * @param mixed $items Rows of ( question, answer ).
+	 * @param mixed $post  Post.
+	 * @return array<mixed>
+	 */
+	public static function questions( $items, $post = null ): array {
+		$items = is_array( $items ) ? $items : array();
+		if ( ! $post instanceof WP_Post || ! str_contains( $post->post_content, '"faq"' ) ) {
+			return $items;
+		}
+		FLXBK_Section_Block::replace(
+			$post->post_content,
+			static function ( array $attrs, string $comment ) use ( &$items ): string {
+				$clean = 'faq' === ( $attrs['type'] ?? '' ) ? FLXBK_Section_Sanitizer::attrs( $attrs ) : null;
+				foreach ( $clean['data']['items'] ?? array() as $row ) {
+					$plain    = static fn( string $html ): string => trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( str_replace( '<br>', ' ', $html ) ), ENT_QUOTES, 'UTF-8' ) ) );
+					$question = $row['question'] ?? '';
+					$answer   = $plain( $row['answer'] ?? '' );
+					if ( '' !== $question && '' !== $answer ) {
+						$items[] = array( $question, $answer );
+					}
+				}
+				return $comment;
+			}
+		);
+		return $items;
+	}
+
+	/**
 	 * One section.
 	 *
 	 * @param array<string,mixed> $clean Clean attributes.
@@ -86,7 +116,8 @@ final class FLXBK_Section_Text {
 				case 'text':
 				case 'textarea':
 				case 'rich':
-					$html = 'rich' === $f['type'] ? (string) $v : nl2br( esc_html( (string) $v ), false );
+					// A break stays a gap for readers that drop the tags.
+					$html = 'rich' === $f['type'] ? str_replace( array( '<br><br>', '<br>' ), array( "</p>\n<p>", "<br>\n" ), (string) $v ) : nl2br( esc_html( (string) $v ), false );
 					if ( 'text' === $f['type'] && in_array( $key, self::HEADINGS, true ) ) {
 						$out  .= '<h' . $level . '>' . $html . '</h' . $level . '>';
 						$below = min( 6, $level + 1 );

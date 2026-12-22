@@ -33,7 +33,7 @@ $list = '' === $rows ? '' : '<ul class="flx-reach' . ( $cards ? ' ' . esc_attr( 
 $side = '';
 if ( $s->is( 'split' ) ) {
 	$form = $s->form();
-	$side = '' === $form ? '' : '<div class="flx-reach__form flx-box">' . $s->subheading( 'formTitle', 'flx-reach__formtitle' ) . $form . '</div>';
+	$side = '' === $form ? '' : '<div class="flx-reach__form ' . $s->paper() . '">' . $s->subheading( 'formTitle', 'flx-reach__formtitle' ) . $form . '</div>';
 } elseif ( $s->is( 'map' ) ) {
 	$side = $s->map( 'place' );
 }

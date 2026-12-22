@@ -12,7 +12,7 @@
 .flx-map{display:grid;place-items:center;align-content:center;gap:1rem;min-height:22rem;padding:2rem;border-radius:var(--wp--custom--radius--media,24px);background:var(--_disc);border:1px solid var(--s-line);color:var(--s-head);text-align:center}
 .flx-map>.flx-ic{width:2.75rem;height:2.75rem;stroke-width:1.4;color:var(--_at)}
 .flx-map p{max-width:24rem;line-height:1.5}
-.flx-map small{color:var(--s-muted);font-size:.875rem}
+.flx-map small{font-size:.875rem}
 .flx-map:has(iframe){padding:0;overflow:hidden}
 .flx-map>iframe{aspect-ratio:auto;height:100%;min-height:22rem;border-radius:0}
 @media (min-width:960px){
