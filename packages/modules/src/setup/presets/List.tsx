@@ -10,6 +10,7 @@ import { Blocks, CircleX, Sparkles, TriangleAlert } from 'lucide-react';
 import { errorText } from '../shared';
 import { previewHash } from './route';
 import { useInstall, usePresets, useSend } from './shared';
+import { Unfinished } from './Unfinished';
 
 type Overview = FlxSetupPresetsQuery['flxSetupPresets'];
 type Preset = Overview['presets'][number];
@@ -59,8 +60,9 @@ export function PresetList() {
           </CardContent>
         </Card>
       )}
+      <Unfinished />
       {o.presets.map((p) => (
-        <PresetCard key={p.id} preset={p} />
+        <PresetCard key={p.id} preset={p} filled={o.siteFilled} />
       ))}
       <div ref={patches} id="yamalar">
         <PatchCard patches={o.patches} />
@@ -69,7 +71,7 @@ export function PresetList() {
   );
 }
 
-function PresetCard({ preset: p }: { preset: Preset }) {
+function PresetCard({ preset: p, filled }: { preset: Preset; filled: boolean }) {
   const { t, go, toast, refresh } = usePresets();
   const send = useSend();
   const [steps, install] = useInstall();
@@ -87,13 +89,13 @@ function PresetCard({ preset: p }: { preset: Preset }) {
       void refresh(true);
     }
   };
-  const requirements = async () => {
+  const requirements = async (plugins: readonly string[], variant = '') => {
     setFailed([]);
     setBusy('requirements');
     try {
-      const errors = await install([...p.missingPlugins]);
+      const errors = await install([...plugins]);
       // The server has the last word: it installs what is left and says why when something cannot be installed.
-      await send(FlxSetupPresetRequirements, { input: { id: p.id } }, (r) => r.flxSetupPresetRequirements).then(
+      await send(FlxSetupPresetRequirements, { input: { id: p.id, variant: variant || null } }, (r) => r.flxSetupPresetRequirements).then(
         () => toast(t('The missing plugins are installed and active.')),
         (e: unknown) => setFailed(errors.length ? errors : [errorText(e, t('The action could not be completed.'))]),
       );
@@ -105,7 +107,7 @@ function PresetCard({ preset: p }: { preset: Preset }) {
     }
   };
   const remove = async () => {
-    if (!(await confirmDialog(t('Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts.'), true))) return;
+    if (!(await confirmDialog(t('Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created go to the trash.'), true))) return;
     await run('remove', async () => (await send(FlxSetupPresetRemove, { input: { id: p.id } }, (r) => r.flxSetupPresetRemove)).message ?? t('Done.'));
   };
   const skip = (update: string) =>
@@ -113,6 +115,10 @@ function PresetCard({ preset: p }: { preset: Preset }) {
       await send(FlxSetupPresetUpdateSkip, { input: { id: p.id, update } }, (r) => r.flxSetupPresetUpdateSkip);
       return t('The update was skipped.');
     });
+
+  // On a site with its own content only what is empty is filled in, until someone asks for more in the preview.
+  const preview = (start: string) => go(previewHash({ kind: 'PRESET', id: p.id, update: '', mode: filled && !p.applied ? 'FILL' : 'APPLY', start }));
+  const used = p.applied ? p.variants.find((v) => v.id === p.variant) : undefined;
 
   return (
     <Card>
@@ -145,7 +151,7 @@ function PresetCard({ preset: p }: { preset: Preset }) {
             <AlertDescription>{t('Missing: %s. These parts are skipped.', p.missing.join(', '))}</AlertDescription>
             {p.missingPlugins.length > 0 && (
               <AlertAction>
-                <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={() => void requirements()}>
+                <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={() => void requirements(p.missingPlugins)}>
                   {t('Install and activate missing plugins')}
                 </Button>
               </AlertAction>
@@ -169,14 +175,38 @@ function PresetCard({ preset: p }: { preset: Preset }) {
             </AlertDescription>
           </Alert>
         )}
-        {!p.error && (
+        {used && <p className="flxkp-lead">{t('Start: %s', used.name)}</p>}
+        {!p.applied && p.variants.length > 0 && (
+          <section aria-label={t('Choose a start')}>
+            <h3 className="flxkp-h3">{t('Choose a start')}</h3>
+            <ul className="flxkp-items">
+              {p.variants.map((v) => (
+                <li key={v.id}>
+                  <div>
+                    <strong>{v.name}</strong>
+                    {v.description && <span>{v.description}</span>}
+                    {v.blocked && <span className="flxkp-warn">{t('It needs plugins that your administrator has to install first.')}</span>}
+                  </div>
+                  <div className="flxkp-row">
+                    {v.missingPlugins.length > 0 && (
+                      <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={() => void requirements(v.missingPlugins, v.id)}>
+                        {t('Install what it needs')}
+                      </Button>
+                    )}
+                    <Button type="button" size="sm" variant={v.id === p.variant ? 'default' : 'outline'} disabled={!!busy} onClick={() => preview(v.id)} aria-label={t('Preview %s', v.name)}>
+                      {t('Preview and apply')}
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {!p.error && (p.applied || !p.variants.length) && (
           <div className="flxkp-row">
-            <Button type="button" variant={p.applied ? 'outline' : 'default'} disabled={!!busy} onClick={() => go(previewHash({ kind: 'PRESET', id: p.id, update: '', mode: 'APPLY' }))}>
-              {p.applied ? t('Compare again') : t('Preview and apply')}
-            </Button>
-            {!p.applied && (
-              <Button type="button" variant="outline" disabled={!!busy} onClick={() => go(previewHash({ kind: 'PRESET', id: p.id, update: '', mode: 'FILL' }))}>
-                {t('Fill empty values only')}
+            {(p.applied || !p.variants.length) && (
+              <Button type="button" variant={p.applied && !p.newContent ? 'outline' : 'default'} disabled={!!busy} onClick={() => preview(p.applied ? p.variant : '')}>
+                {p.applied ? (p.newContent ? t('See what is new') : t('Compare again')) : t('Preview and apply')}
               </Button>
             )}
             {p.applied && (
@@ -249,7 +279,7 @@ function PatchCard({ patches }: { patches: readonly Patch[] }) {
               <li key={p.id}>
                 <div>
                   <strong>{p.title}</strong>
-                  <span>{[p.source, p.user, p.at].filter(Boolean).join(' · ')}</span>
+                  <span>{[p.page, p.client ? p.source + ' (' + p.client + ')' : p.source, p.user, p.at].filter(Boolean).join(' · ')}</span>
                 </div>
                 <div className="flxkp-row">
                   <Button type="button" size="sm" disabled={!!busy} onClick={() => go(previewHash({ kind: 'PATCH', id: p.id, update: '', mode: 'APPLY' }))}>

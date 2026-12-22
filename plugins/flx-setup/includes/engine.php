@@ -64,6 +64,17 @@ function flxk_theme_items( array $p ) {
 /* ---------- Yer tutucular ---------- */
 
 /**
+ * Sitenin kendi yazılar sayfası; ön ayarın boş yazılar sayfası ("purpose": "blog") onun yerine açılmaz. Yoksa 0.
+ */
+function flxk_own_blog( array $item ) {
+	if ( 'page' !== ( $item['type'] ?? '' ) || 'blog' !== ( $item['purpose'] ?? '' ) || ! empty( $item['body'] ) || isset( $item['sections'] ) ) {
+		return 0;
+	}
+	$id = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_for_posts' ) : 0;
+	return $id && 'publish' === get_post_status( $id ) && (string) get_post_meta( $id, '_flxk_key', true ) !== (string) ( $item['key'] ?? '' ) ? $id : 0;
+}
+
+/**
  * Bağlam: profil (sitedeki + şablondaki), oluşturulan kayıtların ID'leri.
  */
 function flxk_context( array $p, $preset_id = '', array $opts = array() ) {
@@ -80,11 +91,18 @@ function flxk_context( array $p, $preset_id = '', array $opts = array() ) {
 			$slugs[ ( $item['type'] ?? '' ) . ':' . ( $item['key'] ?? '' ) ] = $item['slug'];
 		}
 	}
+	$refs = '' === (string) $preset_id ? array() : FLXK_Sections_Service::refs( (string) $preset_id, $pages );
+	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
+		$own = is_array( $item ) ? flxk_own_blog( $item ) : 0;
+		if ( $own ) {
+			$refs['page'][ (string) $item['key'] ] = $own;
+		}
+	}
 	return array(
 		'slugs'   => $slugs, // Bağlantı, adresi anahtarından farklı olan mevcut sayfayı da bulur.
 		'preset'  => (string) $preset_id,
 		'profile' => flxk_merge( flxk_profile_all(), (array) ( $p['profile'] ?? array() ) ),
-		'refs'    => '' === (string) $preset_id ? array() : FLXK_Sections_Service::refs( (string) $preset_id, $pages ),
+		'refs'    => $refs,
 		'skipped' => $skipped,
 		'dry'     => false,
 		'dir'     => $p['dir'] ?? '',
@@ -591,6 +609,9 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 			$part = FLXK_Sections_Service::plan( (string) $preset_id, $item, $ctx, $st, $opts );
 			$ops  = array_merge( $ops, $part['ops'] );
 			$warn = array_merge( $warn, $part['warnings'] );
+			continue;
+		}
+		if ( flxk_own_blog( $item ) ) {
 			continue;
 		}
 		$T        = $imp[ $type ];

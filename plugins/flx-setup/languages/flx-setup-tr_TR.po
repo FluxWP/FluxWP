@@ -142,6 +142,15 @@ msgstr "Seçilen değişiklikler artık bulunamıyor. Ön izlemeyi yenileyin."
 msgid "Also select the required items: %s"
 msgstr "Gerekli öğeleri de seçin: %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "Önceki bir değişiklik yarıda kaldı. Önce onu sürdürün ya da geri alın."
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "Şu anda başka bir değişiklik uygulanıyor. Birkaç dakika sonra yeniden deneyin."
+
+msgid "Record not found."
+msgstr "Kayıt bulunamadı."
+
 msgid "Preset not found."
 msgstr "Ön ayar bulunamadı."
 
@@ -153,9 +162,6 @@ msgstr "%s etkinleştirildi."
 
 msgid "Settings synced (%s)"
 msgstr "Ayarlar eşitlendi (%s)"
-
-msgid "Record not found."
-msgstr "Kayıt bulunamadı."
 
 msgid "Exported from %1$s on %2$s."
 msgstr "%1$s sitesinden %2$s tarihinde çıkarıldı."
@@ -643,11 +649,32 @@ msgstr "\"%s\" bir liste olmalı."
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d]: \"type\" ve \"key\" gerekli."
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: ad zorunludur; anahtarında küçük harf, rakam, - ve _ kullanılır."
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: gizli alanlar (şifre, anahtar, token) şablonda olamaz."
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "\"%s\" ayarı ön ayarla yazılamaz."
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: \"sections\" yalnız sayfada ya da yazıda olabilir."
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: \"sections\" ya da \"body\" kullanın, ikisini birden değil."
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: \"sections\" en çok 60 bölümlük bir liste olmalı."
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" zorunludur; küçük harf, rakam, - ve _ kullanır ve bir sayfada bir kez geçer."
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: \"data\", alan adları olan bir nesne olmalı."
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: bilinmeyen alanlar: %2$s. Bir bölümün metinleri ve görselleri \"data\" içinde olur."
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s: \"%2$s\" alanı ayar şemasında yok; yazılır ama eklenti kullanmayabilir."
@@ -844,6 +871,9 @@ msgstr "Güncelleme yedeklerinin saklama süresi Flux Backup ayarlar sayfasında
 msgid "Enter 1 to 365 days."
 msgstr "1 ile 365 arası gün girin."
 
+msgid "Pages"
+msgstr "Sayfalar"
+
 msgid "Admin"
 msgstr "Yönetim paneli"
 
@@ -868,9 +898,6 @@ msgstr "Tema ayarları"
 msgid "%s settings"
 msgstr "%s ayarları"
 
-msgid "Pages"
-msgstr "Sayfalar"
-
 msgid "Menus"
 msgstr "Menüler"
 
@@ -889,6 +916,9 @@ msgstr "Renk paleti, yazı tipleri ve blok stilleri"
 msgid "The text is the same; the layout or other details differ."
 msgstr "Metin aynı; düzen ya da başka ayrıntılar farklı."
 
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "Ana sayfanın düzeniyle birlikte. Ana sayfanız yalnız bu seçilirse değişir."
+
 msgid "A page"
 msgstr "Bir sayfa"
 
@@ -900,6 +930,36 @@ msgstr "%s ön ayarının değeri. Uygulanınca o ön ayarın güncellemeleri bu
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
 msgstr "Çakışma: %s de bu değeri yazıyor, son uygulanan kazanır."
+
+msgid "From your site: %s"
+msgstr "Sitenizden: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "Bu bölümü siz sildiniz; kendiliğinden geri gelmez."
+
+msgid "The preset no longer has this section."
+msgstr "Bu bölüm ön ayarda artık yok."
+
+msgid "You changed this text or setting yourself."
+msgstr "Bu metni ya da ayarı siz değiştirdiniz."
+
+msgid "new page"
+msgstr "yeni sayfa"
+
+msgid "added below what is on your page"
+msgstr "sayfanızdakilerin altına eklenir"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "sayfanızın içeriğinin yerine geçer; eskisi sürümlerinde kalır"
+
+msgid "your own page stays as it is"
+msgstr "kendi sayfanız olduğu gibi kalır"
+
+msgid "you deleted this page; it is not made again"
+msgstr "bu sayfayı sildiniz; yeniden açılmaz"
+
+msgid "you changed this page yourself"
+msgstr "bu sayfayı siz değiştirdiniz"
 
 msgid "Site name"
 msgstr "Site adı"
@@ -1021,6 +1081,9 @@ msgstr "Eksik eklentiler kurulamadı. FluxWP Panel › Paketler'den kurun."
 msgid "Done."
 msgstr "Tamam."
 
+msgid "Step %1$d of %2$d is done."
+msgstr "%2$d adımın %1$d tanesi bitti."
+
 msgid "Applied: %d changes."
 msgstr "Uygulandı: %d değişiklik."
 
@@ -1090,6 +1153,105 @@ msgstr "Ön ayar kaydedilemedi: yükleme klasörüne yazılamıyor."
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr "\"%s\" içe aktarıldı. Önizleyip uygulayabilirsiniz."
 
+msgid "Only pages and posts have a preview."
+msgstr "Yalnız sayfa ve yazıların ön izlemesi vardır."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Bu ön izlemenin süresi doldu, daha önce açıldı ya da başka birine ait. Yenisini isteyin."
+
+msgid "Preview"
+msgstr "Önizle"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "Ön izleme: henüz hiçbir şey uygulanmadı. Bağlantı bir kez çalıştı; Ön ayarlar ekranından yeniden açın."
+
+msgid "Look"
+msgstr "Görünüm"
+
+msgid "Background"
+msgstr "Arka plan"
+
+msgid "Spacing"
+msgstr "Boşluk"
+
+msgid "Visibility"
+msgstr "Görünürlük"
+
+msgid "Link name"
+msgstr "Bağlantı adı"
+
+msgid "Change of the page \"%s\""
+msgstr "\"%s\" sayfasında değişiklik"
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "Bu değişikliğin sayfası artık yok. Değişikliği reddedin."
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "Bu değişikliğin sayfasını düzenleme yetkiniz yok."
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "Sayfa bölümleri için Flux Blocks gerekir; şu anda etkin değil."
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "Bu öneriden sonra sayfa değişti. Gördüğünüz, sayfanın şimdiki hâliyle arasındaki farktır."
+
+msgid "A part of this change no longer fits the page:"
+msgstr "Bu değişikliğin bir parçası artık sayfaya uymuyor:"
+
+msgid "New section"
+msgstr "Yeni bölüm"
+
+msgid "Section changes"
+msgstr "Bölüm değişir"
+
+msgid "Section moves"
+msgstr "Bölümün yeri değişir"
+
+msgid "Section is removed"
+msgstr "Bölüm kaldırılır"
+
+msgid "Everything on the page is replaced"
+msgstr "Sayfadaki her şey değişir"
+
+msgid "Place %s"
+msgstr "%s. sıra"
+
+msgid "Whole page"
+msgstr "Bütün sayfa"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "Sayfa bu arada değişti. Onaylamadan önce farka yeniden bakın."
+
+msgid "These parts do not work without the others:"
+msgstr "Bu parçalar diğerleri olmadan çalışmaz:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: bölümleri için Flux Blocks gerekir ve etkin değil; sayfa atlandı."
+
+msgid "Summary"
+msgstr "Özet"
+
+msgid "Parent page"
+msgstr "Üst sayfa"
+
+msgid "Page layout"
+msgstr "Sayfa düzeni"
+
+msgid "Featured image"
+msgstr "Öne çıkan görsel"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "bu sitede \"%s\" bölüm türü yok, atlandı."
+
+msgid "cannot be read, skipped."
+msgstr "okunamadı, atlandı."
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "sayfadaki bölüm kapalı bir eklentiye ait, atlandı."
+
+msgid "Order of the sections"
+msgstr "Bölümlerin sırası"
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] "Bağlı · %d paket"
@@ -1097,6 +1259,78 @@ msgstr[1] "Bağlı · %d paket"
 
 msgid "Leave empty to use the default server. https only."
 msgstr "Boş bırakılırsa varsayılan sunucu kullanılır. Yalnız https."
+
+msgid "chosen in the site's settings"
+msgstr "sitenin ayarlarında seçili"
+
+msgid "by its name"
+msgstr "adından bulundu"
+
+msgid "by its address"
+msgstr "adresinden bulundu"
+
+msgid "by its layout"
+msgstr "düzeninden bulundu"
+
+msgid "by what is on it"
+msgstr "içeriğinden bulundu"
+
+msgid "About page"
+msgstr "Hakkımızda sayfası"
+
+msgid "Contact page"
+msgstr "İletişim sayfası"
+
+msgid "Donation page"
+msgstr "Bağış sayfası"
+
+msgid "Privacy page"
+msgstr "Gizlilik sayfası"
+
+msgid "Cookie page"
+msgstr "Çerez sayfası"
+
+msgid "Shop page"
+msgstr "Mağaza sayfası"
+
+msgid "you kept your own page last time"
+msgstr "geçen sefer kendi sayfanızı tuttunuz"
+
+msgid "this preset made or filled it"
+msgstr "bu ön ayar oluşturdu ya da doldurdu"
+
+msgid "(no title)"
+msgstr "(başlıksız)"
+
+msgid "site name"
+msgstr "site adı"
+
+msgid "tagline"
+msgstr "slogan"
+
+msgid "site logo"
+msgstr "site logosu"
+
+msgid "site icon"
+msgstr "site simgesi"
+
+msgid "shop address"
+msgstr "mağaza adresi"
+
+msgid "sender of the shop emails"
+msgstr "mağaza e-postalarının göndereni"
+
+msgid "page \"%s\""
+msgstr "\"%s\" sayfası"
+
+msgid "header and footer"
+msgstr "üst ve alt alan"
+
+msgid "menu"
+msgstr "menü"
+
+msgid "widgets"
+msgstr "bileşenler"
 
 msgid "Upload a PNG, JPG, WebP or GIF."
 msgstr "PNG, JPG, WebP ya da GIF yükleyin."
@@ -1944,17 +2178,11 @@ msgstr "Yalnız boşları doldur"
 msgid "Compare again"
 msgstr "Yeniden karşılaştır"
 
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "Ön ayar kaldırılsın mı? Yazdığı ayarlar eski haline döner (elle değiştirdikleriniz kalır), oluşturduğu sayfalar taslağa alınır."
-
 msgid "Remove preset"
 msgstr "Ön ayarı kaldır"
 
 msgid "Pending updates"
 msgstr "Bekleyen güncellemeler"
-
-msgid "Preview"
-msgstr "Önizle"
 
 msgid "Skip"
 msgstr "Atla"

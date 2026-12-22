@@ -142,6 +142,15 @@ msgstr "選択した変更は、プレビューを更新しなくなりました
 msgid "Also select the required items: %s"
 msgstr "必要なアイテムも選択します。 %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "以前の変更が途中で止まっています。先に続行するか元に戻してください。"
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "別の変更を適用中です。数分後にもう一度お試しください。"
+
+msgid "Record not found."
+msgstr "レコードが見つかりません。"
+
 msgid "Preset not found."
 msgstr "プリセットが見つかりません。"
 
@@ -153,9 +162,6 @@ msgstr "%sが有効になりました。"
 
 msgid "Settings synced (%s)"
 msgstr "設定が同期されました (%s)"
-
-msgid "Record not found."
-msgstr "レコードが見つかりません。"
 
 msgid "Exported from %1$s on %2$s."
 msgstr "%1$sから%2$sにエクスポートされました。"
@@ -643,11 +649,32 @@ msgstr "「%s」はリストでなければなりません。"
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d]: 「タイプ」と「キー」は必須です。"
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: 名前は必須です。キーには小文字、数字、-、_ を使います。"
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: 秘密フィールド (パスワード、キー、トークン) をプリセットに含めることはできません。"
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "「%s」オプションはプリセットで書き込むことはできません。"
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: \"sections\" を持てるのはページか投稿だけです。"
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: \"sections\" か \"body\" のどちらか一方を使ってください。"
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: \"sections\" は最大 60 セクションのリストにしてください。"
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" は必須です。小文字、数字、-、_ を使い、1 ページに 1 回だけ使えます。"
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: \"data\" はフィールド名を持つオブジェクトにしてください。"
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: 不明なフィールド: %2$s。セクションの文章と画像は \"data\" に入れます。"
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s: \"%2$s\" は設定スキーマにありません。書かれていますが、プラグインはそれを使用しない可能性があります。"
@@ -838,6 +865,9 @@ msgstr "バックアップの更新の保持は、Flux Backupの設定ページ�
 msgid "Enter 1 to 365 days."
 msgstr "1日から365日。"
 
+msgid "Pages"
+msgstr "ページ"
+
 msgid "Admin"
 msgstr "管理画面"
 
@@ -862,9 +892,6 @@ msgstr "テーマ設定"
 msgid "%s settings"
 msgstr "%s の設定"
 
-msgid "Pages"
-msgstr "ページ"
-
 msgid "Menus"
 msgstr "メニュー"
 
@@ -883,6 +910,9 @@ msgstr "カラーパレット、フォント、ブロックスタイル"
 msgid "The text is the same; the layout or other details differ."
 msgstr "テキストは同じですが、レイアウトなどの詳細が異なります。"
 
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "ホームページのレイアウトも含みます。これを選んだときだけホームページが変わります。"
+
 msgid "A page"
 msgstr "固定ページ"
 
@@ -894,6 +924,36 @@ msgstr "%sプリセットの値。適用すると、そのプリセットの更�
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
 msgstr "競合:%sもこの値を書き込みます。最後に適用されたものが勝ちます。"
+
+msgid "From your site: %s"
+msgstr "サイトから: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "このセクションは削除済みです。自動では戻りません。"
+
+msgid "The preset no longer has this section."
+msgstr "プリセットにこのセクションはもうありません。"
+
+msgid "You changed this text or setting yourself."
+msgstr "この文章または設定はご自身で変更したものです。"
+
+msgid "new page"
+msgstr "新しいページ"
+
+msgid "added below what is on your page"
+msgstr "ページの内容の下に追加"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "ページの内容を置き換えます。元の内容はリビジョンに残ります"
+
+msgid "your own page stays as it is"
+msgstr "ご自身のページはそのまま残ります"
+
+msgid "you deleted this page; it is not made again"
+msgstr "このページは削除済みのため、再作成されません"
+
+msgid "you changed this page yourself"
+msgstr "このページはご自身で変更したものです"
 
 msgid "Site name"
 msgstr "サイト名"
@@ -1015,6 +1075,9 @@ msgstr "不足しているプラグインをインストールできませんで
 msgid "Done."
 msgstr "完了しました。"
 
+msgid "Step %1$d of %2$d is done."
+msgstr "%2$d ステップ中 %1$d まで完了しました。"
+
 msgid "Applied: %d changes."
 msgstr "適用:%dの変更。"
 
@@ -1084,12 +1147,183 @@ msgstr "プリセットを保存できませんでした。アップロードフ
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr "「%s」がインポートされました。プレビューして適用することができます。"
 
+msgid "Only pages and posts have a preview."
+msgstr "プレビューできるのはページと投稿だけです。"
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "このプレビューは期限切れか、すでに開かれたか、別の人のものです。新しく作り直してください。"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "プレビュー: まだ何も適用されていません。リンクは 1 回限りです。プリセット画面から開き直してください。"
+
+msgid "Look"
+msgstr "見た目"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Spacing"
+msgstr "余白"
+
+msgid "Visibility"
+msgstr "表示"
+
+msgid "Link name"
+msgstr "リンク名"
+
+msgid "Change of the page \"%s\""
+msgstr "ページ「%s」の変更"
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "この変更の対象ページはもうありません。変更を却下してください。"
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "この変更の対象ページを編集する権限がありません。"
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "ページセクションには Flux Blocks が必要ですが、有効になっていません。"
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "この提案の後にページが変更されました。表示しているのは現在のページとの差分です。"
+
+msgid "A part of this change no longer fits the page:"
+msgstr "この変更の一部は現在のページに合いません:"
+
+msgid "New section"
+msgstr "新しいセクション"
+
+msgid "Section changes"
+msgstr "セクションの変更"
+
+msgid "Section moves"
+msgstr "セクションの移動"
+
+msgid "Section is removed"
+msgstr "セクションの削除"
+
+msgid "Everything on the page is replaced"
+msgstr "ページ全体の置き換え"
+
+msgid "Place %s"
+msgstr "%s 番目"
+
+msgid "Whole page"
+msgstr "ページ全体"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "その間にページが変更されました。承認する前にもう一度差分を確認してください。"
+
+msgid "These parts do not work without the others:"
+msgstr "次の部分は他の部分なしでは機能しません:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: セクションに必要な Flux Blocks が有効ではないため、ページを省きました。"
+
+msgid "Summary"
+msgstr "概要"
+
+msgid "Parent page"
+msgstr "親ページ"
+
+msgid "Page layout"
+msgstr "ページレイアウト"
+
+msgid "Featured image"
+msgstr "アイキャッチ画像"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "セクションの種類「%s」はこのサイトにないため、スキップしました。"
+
+msgid "cannot be read, skipped."
+msgstr "読み取れないため、スキップしました。"
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "ページのセクションは停止中のプラグインのものなので、スキップしました。"
+
+msgid "Order of the sections"
+msgstr "セクションの順序"
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] "接続された%dパッケージ"
 
 msgid "Leave empty to use the default server. https only."
 msgstr "デフォルトのサーバーを使用するには、空のままにします。 httpsのみ。"
+
+msgid "chosen in the site's settings"
+msgstr "サイトの設定で選択済み"
+
+msgid "by its name"
+msgstr "名前から"
+
+msgid "by its address"
+msgstr "アドレスから"
+
+msgid "by its layout"
+msgstr "レイアウトから"
+
+msgid "by what is on it"
+msgstr "内容から"
+
+msgid "About page"
+msgstr "紹介ページ"
+
+msgid "Contact page"
+msgstr "お問い合わせページ"
+
+msgid "Donation page"
+msgstr "寄付ページ"
+
+msgid "Privacy page"
+msgstr "プライバシーページ"
+
+msgid "Cookie page"
+msgstr "Cookie ページ"
+
+msgid "Shop page"
+msgstr "ショップページ"
+
+msgid "you kept your own page last time"
+msgstr "前回はご自身のページを残しました"
+
+msgid "this preset made or filled it"
+msgstr "このプリセットが作成または入力したページ"
+
+msgid "(no title)"
+msgstr "(タイトルなし)"
+
+msgid "site name"
+msgstr "サイト名"
+
+msgid "tagline"
+msgstr "キャッチフレーズ"
+
+msgid "site logo"
+msgstr "サイトのロゴ"
+
+msgid "site icon"
+msgstr "サイトアイコン"
+
+msgid "shop address"
+msgstr "ショップの住所"
+
+msgid "sender of the shop emails"
+msgstr "ショップメールの送信元"
+
+msgid "page \"%s\""
+msgstr "ページ「%s」"
+
+msgid "header and footer"
+msgstr "ヘッダーとフッター"
+
+msgid "menu"
+msgstr "メニュー"
+
+msgid "widgets"
+msgstr "ウィジェット"
 
 msgid "Upload a PNG, JPG, WebP or GIF."
 msgstr "PNG、JPG、WebP、または GIF をアップロードします。"
@@ -1931,17 +2165,11 @@ msgstr "空の値のみを入力します"
 msgid "Compare again"
 msgstr "もう一度比較してください"
 
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "プリセットを削除しますか?書き込まれた設定は古い値に戻り (手動での変更はそのまま残ります)、作成されたページは下書きになります。"
-
 msgid "Remove preset"
 msgstr "プリセットを削除する"
 
 msgid "Pending updates"
 msgstr "保留中のアップデート"
-
-msgid "Preview"
-msgstr "プレビュー"
 
 msgid "Skip"
 msgstr "スキップ"

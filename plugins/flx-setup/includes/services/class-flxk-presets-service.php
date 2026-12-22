@@ -298,6 +298,17 @@ final class FLXK_Presets_Service {
 	}
 
 	/**
+	 * Where every page goes: what was asked, else what the preview says.
+	 *
+	 * @param PresetMore $more Choices.
+	 * @return array<string,array{mode:string,id:int}>
+	 */
+	private static function pages_of( string $id, array $more ): array {
+		$src = self::source( 'preset', $id, '', $more['variant'], $more['site'] );
+		return $src instanceof WP_Error ? array() : self::page_modes( FLXK_Site_Service::choices( $id, $src['data'], $more['pages'] ) );
+	}
+
+	/**
 	 * Details of the organisation that stand on the site while the profile is empty there.
 	 *
 	 * @return list<array{label:string,value:string,source:string}>
@@ -379,7 +390,7 @@ final class FLXK_Presets_Service {
 		$more = self::more( $more );
 		$opts = array(
 			'mode'  => 'fill' === $mode && 'preset' === $kind ? 'fill' : 'apply',
-			'pages' => $more['pages'],
+			'pages' => 'preset' === $kind ? self::pages_of( $id, $more ) : array(),
 			'force' => $force,
 			'only'  => array_values( array_unique( array_merge( $selected, $force ) ) ),
 		);
@@ -599,7 +610,7 @@ final class FLXK_Presets_Service {
 		$own = FLXK_Val::arr( $data['_site'] ?? array() );
 		if ( 'profile' === $section && isset( $own[ $rest ] ) ) {
 			/* translators: %s: where it was found, e.g. "site name" */
-			$note = trim( $note . ' ' . sprintf( __( 'From your site: %s.', 'flx-setup' ), FLXK_Val::str( $own[ $rest ] ) ) );
+			$detail = sprintf( __( 'From your site: %s', 'flx-setup' ), FLXK_Val::str( $own[ $rest ] ) );
 		}
 		return array(
 			'target'     => $target,
@@ -1108,7 +1119,7 @@ final class FLXK_Presets_Service {
 					$force,
 					$only,
 					array(
-						'pages'   => $more['pages'],
+						'pages'   => self::pages_of( $id, $more ),
 						'variant' => $more['variant'],
 						'site'    => $more['site'] ? self::site_values() : array(),
 						'budget'  => self::BUDGET,
@@ -1190,10 +1201,11 @@ final class FLXK_Presets_Service {
 	/**
 	 * Installs and activates the plugins a preset needs (what is left after the screen ran the package steps).
 	 *
+	 * @param string $variant Start of the preset; '' = the one that fits.
 	 * @return list<array{ok:bool,text:string}>|WP_Error
 	 */
-	public static function requirements( string $id ) {
-		$p = FLXK_Val::arr( flxk_get_preset( $id ) );
+	public static function requirements( string $id, string $variant = '' ) {
+		$p = FLXK_Val::arr( flxk_get_preset( $id, $variant ) );
 		if ( ! $p ) {
 			return self::error( 'preset', __( 'Preset not found.', 'flx-setup' ), 'NOT_FOUND', 'id' );
 		}

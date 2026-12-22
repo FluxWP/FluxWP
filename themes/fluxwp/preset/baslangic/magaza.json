@@ -1,0 +1,254 @@
+[
+	{
+		"type": "page",
+		"key": "ana-sayfa",
+		"title": "Ana Sayfa",
+		"purpose": "home",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "karsilama",
+				"type": "hero",
+				"look": "split",
+				"tone": "base",
+				"data": {
+					"eyebrow": "Yeni sezon",
+					"heading": "Günlük hayat için sade ürünler",
+					"intro": "Uzun ömürlü, kullanışlı ve özenle seçilmiş. Bu metin bir örnektir; mağazanızı kendi cümlenizle anlatın.",
+					"link": { "url": "#urunler", "label": "Alışverişe başla" },
+					"link2": { "page": "@page:hakkimizda", "label": "Bizi tanıyın" },
+					"image": "@media:ornek-3",
+					"side": "end"
+				}
+			},
+			{
+				"key": "urunler",
+				"type": "posts",
+				"look": "grid",
+				"tone": "soft",
+				"data": {
+					"heading": "Yeni ürünler",
+					"query": { "type": "product", "count": 4, "order": "newest" }
+				},
+				"anchor": "urunler"
+			},
+			{
+				"key": "guven",
+				"type": "list",
+				"look": "icon",
+				"tone": "base",
+				"data": {
+					"heading": "İçiniz rahat olsun",
+					"items": [
+						{ "icon": "truck", "title": "Özenli kargo", "text": "Ürünler korumalı pakette yola çıkar." },
+						{ "icon": "package", "title": "Kolay iade", "text": "Beğenmediğiniz ürünü geri gönderebilirsiniz." },
+						{ "icon": "shield-check", "title": "Güvenli ödeme", "text": "Kart bilgileriniz mağazada saklanmaz." }
+					]
+				}
+			},
+			{
+				"key": "biz",
+				"type": "split",
+				"look": "image",
+				"tone": "soft",
+				"data": {
+					"heading": "Az ama iyi",
+					"body": "Her ürünü önce kendimiz kullanıyoruz. Beğenmediğimizi satmıyoruz.",
+					"link": { "page": "@page:hakkimizda", "label": "Hikâyemiz" },
+					"image": "@media:ornek-1",
+					"side": "start"
+				}
+			},
+			{
+				"key": "yazilar",
+				"type": "posts",
+				"look": "grid",
+				"tone": "base",
+				"data": {
+					"heading": "Blog",
+					"query": { "type": "post", "count": 3, "order": "newest" },
+					"date": true,
+					"excerpt": true,
+					"link": { "page": "@page:blog", "label": "Bütün yazılar" }
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "band",
+				"tone": "primary",
+				"data": {
+					"heading": "Aradığınızı bulamadınız mı?",
+					"intro": "Yazın, birlikte bakalım.",
+					"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "hakkimizda",
+		"title": "Hakkımızda",
+		"purpose": "about",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Hakkımızda", "intro": "Günlük hayatı kolaylaştıran, uzun ömürlü ve sade ürünler seçiyoruz." }
+			},
+			{
+				"key": "hikaye",
+				"type": "split",
+				"look": "image",
+				"tone": "base",
+				"data": { "heading": "Hikâyemiz", "body": "Mağazanızın nasıl başladığını ve ürünleri nasıl seçtiğinizi anlatın. Bu metin bir örnektir.", "image": "@media:ornek-4", "side": "end" }
+			},
+			{
+				"key": "ilkeler",
+				"type": "list",
+				"look": "check",
+				"tone": "soft",
+				"data": {
+					"heading": "Ürünlerimizi nasıl seçiyoruz",
+					"items": [
+						{ "title": "Uzun ömür", "text": "Bir sezon değil, yıllarca kullanılacak ürünler." },
+						{ "title": "Sade tasarım", "text": "Gereksiz parça ve ambalaj yok." },
+						{ "title": "Açık bilgi", "text": "Malzeme ve bakım bilgisi her ürün sayfasında." }
+					]
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "kargo-iade",
+		"title": "Kargo ve iade",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Kargo ve iade", "intro": "Siparişinizin yola çıkışından iadeye kadar bilmeniz gerekenler." }
+			},
+			{
+				"key": "adimlar",
+				"type": "steps",
+				"look": "row",
+				"tone": "base",
+				"data": {
+					"heading": "Siparişiniz nasıl ulaşır",
+					"items": [
+						{ "title": "Sipariş", "text": "Ödemeniz onaylanınca size e-posta gelir." },
+						{ "title": "Hazırlık", "text": "Ürününüz kontrol edilip paketlenir." },
+						{ "title": "Kargo", "text": "Takip numarası e-postanıza gelir." }
+					]
+				}
+			},
+			{
+				"key": "sorular",
+				"type": "faq",
+				"look": "boxed",
+				"tone": "soft",
+				"data": {
+					"heading": "Sık sorulanlar",
+					"items": [
+						{ "question": "Kargo ne kadar sürer?", "answer": "Teslim süresini ve kargo ücretini burada kendi koşullarınıza göre yazın." },
+						{ "question": "İade nasıl yapılır?", "answer": "İade süresini ve adımlarını burada açıklayın. Cayma hakkı metniniz ayrı bir sayfadaysa oraya bağlantı verin." },
+						{ "question": "Ürün hasarlı geldi, ne yapmalıyım?", "answer": "Fotoğrafıyla birlikte bize yazın; en kısa sürede çözelim." }
+					]
+				}
+			},
+			{
+				"key": "cagri",
+				"type": "cta",
+				"look": "box",
+				"tone": "base",
+				"data": {
+					"heading": "Başka bir sorunuz mu var?",
+					"link": { "page": "@page:iletisim", "label": "Bize yazın" }
+				}
+			}
+		]
+	},
+	{
+		"type": "page",
+		"key": "iletisim",
+		"title": "İletişim",
+		"purpose": "contact",
+		"template": "page-full",
+		"sections": [
+			{
+				"key": "baslik",
+				"type": "page-head",
+				"look": "band",
+				"tone": "soft",
+				"data": { "crumbs": true, "heading": "Bize yazın", "intro": "Siparişiniz ya da ürünler hakkında bize yazabilirsiniz." }
+			},
+			{
+				"key": "iletisim",
+				"type": "contact",
+				"look": "split",
+				"tone": "base",
+				"data": {
+					"heading": "İletişim bilgileri",
+					"intro": "En hızlı cevabı e-posta ile alırsınız.",
+					"fields": [ "address", "phone", "whatsapp", "email" ]
+				}
+			},
+			{
+				"key": "sorular",
+				"type": "faq",
+				"look": "plain",
+				"tone": "soft",
+				"data": {
+					"heading": "Yazmadan önce",
+					"items": [
+						{ "question": "Siparişim nerede?", "answer": "Kargo e-postanızdaki takip numarasıyla bakabilirsiniz. Bulamazsanız sipariş numaranızı bize yazın." },
+						{ "question": "Toplu sipariş verebilir miyim?", "answer": "Evet. Ürünü ve adedi yazın, size fiyat verelim." }
+					]
+				}
+			}
+		]
+	},
+	{ "type": "page", "key": "blog", "title": "Blog", "purpose": "blog", "body": "" },
+	{
+		"type": "post",
+		"key": "hos-geldiniz",
+		"title": "Mağazamıza hoş geldiniz",
+		"excerpt": "Yeni mağazamız açıldı. İlk ürünlerimizi keşfedin.",
+		"sections": [
+			{
+				"key": "yazi",
+				"type": "text",
+				"look": "narrow",
+				"tone": "base",
+				"data": {
+					"items": [
+						{ "body": "Yeni mağazamız açıldı. İlk ürünlerimizi keşfedin, sorularınız için bize yazın." }
+					]
+				}
+			}
+		]
+	},
+	{ "type": "product", "key": "kanvas-canta", "name": "Kanvas çanta", "price": "450", "sku": "DEMO-001", "short": "Dayanıklı, yıkanabilir pamuk kanvas.", "image": "@media:urun-1" },
+	{ "type": "product", "key": "seramik-kupa", "name": "Seramik kupa", "price": "220", "sku": "DEMO-002", "short": "El yapımı, 350 ml.", "image": "@media:urun-2" },
+	{ "type": "product", "key": "not-defteri", "name": "Not defteri", "price": "160", "sku": "DEMO-003", "short": "A5, 120 sayfa, noktalı.", "image": "@media:urun-3" },
+	{ "type": "product", "key": "termos", "name": "Termos", "price": "690", "sku": "DEMO-004", "short": "Çelik, 12 saat sıcak tutar.", "image": "@media:urun-4" },
+	{
+		"type": "navigation",
+		"key": "ana-menu",
+		"title": "Ana menü",
+		"items": [
+			{ "label": "Ana Sayfa", "page": "@page:ana-sayfa" },
+			{ "label": "Hakkımızda", "page": "@page:hakkimizda" },
+			{ "label": "Kargo ve iade", "page": "@page:kargo-iade" },
+			{ "label": "Blog", "page": "@page:blog" },
+			{ "label": "İletişim", "page": "@page:iletisim" }
+		]
+	}
+]

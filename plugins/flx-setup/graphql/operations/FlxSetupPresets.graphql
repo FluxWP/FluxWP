@@ -16,13 +16,32 @@ query FlxSetupPresets {
         title
         description
       }
+      variants {
+        id
+        name
+        description
+        missingPlugins
+        blocked
+      }
+      variant
+      newContent
     }
     patches {
       id
       title
       source
       user
+      client
+      page
       at
     }
+    unfinished {
+      run
+      title
+      done
+      total
+      at
+    }
+    siteFilled
   }
 }

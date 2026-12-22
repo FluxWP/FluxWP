@@ -142,6 +142,15 @@ msgstr "The selected changes are no longer available. Refresh the preview."
 msgid "Also select the required items: %s"
 msgstr "Also select the required items: %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "An earlier change was interrupted. Continue it or undo it first."
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "Another change is being applied right now. Try again in a few minutes."
+
+msgid "Record not found."
+msgstr "Record not found."
+
 msgid "Preset not found."
 msgstr "Preset not found."
 
@@ -153,9 +162,6 @@ msgstr "%s activated."
 
 msgid "Settings synced (%s)"
 msgstr "Settings synced (%s)"
-
-msgid "Record not found."
-msgstr "Record not found."
 
 msgid "Exported from %1$s on %2$s."
 msgstr "Exported from %1$s on %2$s."
@@ -643,11 +649,32 @@ msgstr "\"%s\" must be a list."
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d]: \"type\" and \"key\" are required."
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: secret fields (password, key, token) cannot be in a preset."
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "The \"%s\" option cannot be written by a preset."
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: only a page or a post can have \"sections\"."
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: use \"sections\" or \"body\", not both."
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: \"sections\" must be a list of at most 60 sections."
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: \"data\" must be an object with field names."
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
@@ -844,6 +871,9 @@ msgstr "Update backup retention is set on the Flux Backup settings page."
 msgid "Enter 1 to 365 days."
 msgstr "Enter 1 to 365 days."
 
+msgid "Pages"
+msgstr "Pages"
+
 msgid "Admin"
 msgstr "Admin"
 
@@ -868,9 +898,6 @@ msgstr "Theme settings"
 msgid "%s settings"
 msgstr "%s settings"
 
-msgid "Pages"
-msgstr "Pages"
-
 msgid "Menus"
 msgstr "Menus"
 
@@ -889,6 +916,9 @@ msgstr "Colour palette, fonts and block styles"
 msgid "The text is the same; the layout or other details differ."
 msgstr "The text is the same; the layout or other details differ."
 
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "With the layout of the home page. Your home page changes only when this is selected."
+
 msgid "A page"
 msgstr "A page"
 
@@ -900,6 +930,36 @@ msgstr "Value of the %s preset. Once applied, that preset's updates will not ove
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
 msgstr "Conflict: %s also writes this value; the last one applied wins."
+
+msgid "From your site: %s"
+msgstr "From your site: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "You deleted this section; it does not come back by itself."
+
+msgid "The preset no longer has this section."
+msgstr "The preset no longer has this section."
+
+msgid "You changed this text or setting yourself."
+msgstr "You changed this text or setting yourself."
+
+msgid "new page"
+msgstr "new page"
+
+msgid "added below what is on your page"
+msgstr "added below what is on your page"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "replaces the content of your page; the old one stays in its revisions"
+
+msgid "your own page stays as it is"
+msgstr "your own page stays as it is"
+
+msgid "you deleted this page; it is not made again"
+msgstr "you deleted this page; it is not made again"
+
+msgid "you changed this page yourself"
+msgstr "you changed this page yourself"
 
 msgid "Site name"
 msgstr "Site name"
@@ -1021,6 +1081,9 @@ msgstr "The missing plugins could not be installed. Install them from FluxWP Pan
 msgid "Done."
 msgstr "Done."
 
+msgid "Step %1$d of %2$d is done."
+msgstr "Step %1$d of %2$d is done."
+
 msgid "Applied: %d changes."
 msgstr "Applied: %d changes."
 
@@ -1090,6 +1153,105 @@ msgstr "The preset could not be saved: the uploads folder is not writable."
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr "\"%s\" imported. You can preview and apply it."
 
+msgid "Only pages and posts have a preview."
+msgstr "Only pages and posts have a preview."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+
+msgid "Preview"
+msgstr "Preview"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+
+msgid "Look"
+msgstr "Look"
+
+msgid "Background"
+msgstr "Background"
+
+msgid "Spacing"
+msgstr "Spacing"
+
+msgid "Visibility"
+msgstr "Visibility"
+
+msgid "Link name"
+msgstr "Link name"
+
+msgid "Change of the page \"%s\""
+msgstr "Change of the page \"%s\""
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "The page of this change is no longer there. Reject the change."
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "You are not allowed to edit the page of this change."
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "Page sections need Flux Blocks, which is not active."
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+
+msgid "A part of this change no longer fits the page:"
+msgstr "A part of this change no longer fits the page:"
+
+msgid "New section"
+msgstr "New section"
+
+msgid "Section changes"
+msgstr "Section changes"
+
+msgid "Section moves"
+msgstr "Section moves"
+
+msgid "Section is removed"
+msgstr "Section is removed"
+
+msgid "Everything on the page is replaced"
+msgstr "Everything on the page is replaced"
+
+msgid "Place %s"
+msgstr "Place %s"
+
+msgid "Whole page"
+msgstr "Whole page"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "The page has been changed in the meantime. Look at the difference again before you approve."
+
+msgid "These parts do not work without the others:"
+msgstr "These parts do not work without the others:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: its sections need Flux Blocks, which is not active; the page was left out."
+
+msgid "Summary"
+msgstr "Summary"
+
+msgid "Parent page"
+msgstr "Parent page"
+
+msgid "Page layout"
+msgstr "Page layout"
+
+msgid "Featured image"
+msgstr "Featured image"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "the section type \"%s\" does not exist on this site, skipped."
+
+msgid "cannot be read, skipped."
+msgstr "cannot be read, skipped."
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "the section on the page belongs to a plugin that is off, skipped."
+
+msgid "Order of the sections"
+msgstr "Order of the sections"
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] "Connected · %d package"
@@ -1097,6 +1259,78 @@ msgstr[1] "Connected · %d packages"
 
 msgid "Leave empty to use the default server. https only."
 msgstr "Leave empty to use the default server. https only."
+
+msgid "chosen in the site's settings"
+msgstr "chosen in the site's settings"
+
+msgid "by its name"
+msgstr "by its name"
+
+msgid "by its address"
+msgstr "by its address"
+
+msgid "by its layout"
+msgstr "by its layout"
+
+msgid "by what is on it"
+msgstr "by what is on it"
+
+msgid "About page"
+msgstr "About page"
+
+msgid "Contact page"
+msgstr "Contact page"
+
+msgid "Donation page"
+msgstr "Donation page"
+
+msgid "Privacy page"
+msgstr "Privacy page"
+
+msgid "Cookie page"
+msgstr "Cookie page"
+
+msgid "Shop page"
+msgstr "Shop page"
+
+msgid "you kept your own page last time"
+msgstr "you kept your own page last time"
+
+msgid "this preset made or filled it"
+msgstr "this preset made or filled it"
+
+msgid "(no title)"
+msgstr "(no title)"
+
+msgid "site name"
+msgstr "site name"
+
+msgid "tagline"
+msgstr "tagline"
+
+msgid "site logo"
+msgstr "site logo"
+
+msgid "site icon"
+msgstr "site icon"
+
+msgid "shop address"
+msgstr "shop address"
+
+msgid "sender of the shop emails"
+msgstr "sender of the shop emails"
+
+msgid "page \"%s\""
+msgstr "page \"%s\""
+
+msgid "header and footer"
+msgstr "header and footer"
+
+msgid "menu"
+msgstr "menu"
+
+msgid "widgets"
+msgstr "widgets"
 
 msgid "Upload a PNG, JPG, WebP or GIF."
 msgstr "Upload a PNG, JPG, WebP or GIF."
@@ -1944,17 +2178,11 @@ msgstr "Fill empty values only"
 msgid "Compare again"
 msgstr "Compare again"
 
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-
 msgid "Remove preset"
 msgstr "Remove preset"
 
 msgid "Pending updates"
 msgstr "Pending updates"
-
-msgid "Preview"
-msgstr "Preview"
 
 msgid "Skip"
 msgstr "Skip"

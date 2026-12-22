@@ -270,6 +270,8 @@ final class FLXK_Preview_Service {
 		add_filter( 'redirect_canonical', '__return_false' );
 		if ( FLXK_Val::bool( $ask['frame'] ?? false ) ) {
 			add_filter( 'show_admin_bar', '__return_false', 999 );
+			add_filter( 'wp_lazy_loading_enabled', '__return_false', 999 );
+			add_action( 'wp_footer', array( self::class, 'calm' ), 99 );
 		} else {
 			add_action( 'wp_footer', array( self::class, 'bar' ), 99 );
 		}
@@ -367,6 +369,12 @@ final class FLXK_Preview_Service {
 				99
 			);
 		}
+	}
+
+	/** In the small picture: no banner or chat button over the page, nothing that waits to be scrolled to. */
+	public static function calm(): void {
+		echo '<style>*,*::before,*::after{animation:none!important;transition:none!important}</style>';
+		wp_print_inline_script_tag( 'addEventListener("load",function(){function f(){document.querySelectorAll("img").forEach(function(i){i.loading="eager"});document.querySelectorAll("body *").forEach(function(e){var c=getComputedStyle(e);if(c.position==="fixed"&&!e.closest("header")){e.style.setProperty("display","none","important")}if(+c.opacity===0&&e.closest("main")){e.style.setProperty("opacity","1","important");e.style.setProperty("transform","none","important")}})}f();setTimeout(f,600);setTimeout(f,1800)});' );
 	}
 
 	/** A line at the bottom that says this is not applied. */
