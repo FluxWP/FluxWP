@@ -19,6 +19,7 @@ on:
       - 'tools/fluxapp/verify-bundle.mjs'
       - 'tools/fluxapp/version-imports.sh'
       - 'tools/fluxapp/scope-css.test.ts'
+      - 'tools/ui/**'
       - '.github/workflows/embed-bundles.yml'
 
 permissions:
@@ -39,5 +40,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Bundle CSS stays inside the screen
         run: bun test tools/fluxapp/scope-css.test.ts
+      - name: Screens use the shared ReUI parts and panel colours
+        run: bun test tools/ui/reui.test.ts && bun tools/ui/reui.ts --check
       - name: Embedded bundles match the sources
         run: bash tools/fluxapp/check-bundles.sh "origin/${{ github.base_ref }}"
