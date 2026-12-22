@@ -15,7 +15,7 @@ return array(
 	'legal' => array( 'mode' => 'auto', 'size' => 2796, 'needs' => array( 'flx-legal' ) ),
 	'table' => array( 'mode' => 'auto', 'size' => 266, 'needs' => array( 'wp-block-table' ) ),
 	'about' => array( 'mode' => 'auto', 'size' => 3747, 'needs' => array( 'flx-about' ) ),
-	'contact' => array( 'mode' => 'auto', 'size' => 1068, 'needs' => array( 'flx-social', 'flx-contact', 'flx-s-site-header', 'flx-s-site-footer', 'flx-hd' ) ),
+	'contact' => array( 'mode' => 'auto', 'size' => 1387, 'needs' => array( 'flx-social', 'flx-contact', 'flx-s-site-header', 'flx-s-site-footer', 'flx-hd' ) ),
 	'search' => array( 'mode' => 'lazy', 'size' => 2334, 'needs' => array() ),
 	'cookie' => array( 'mode' => 'lazy', 'size' => 3512, 'needs' => array() ),
 	'woo' => array( 'mode' => 'auto', 'size' => 10974, 'needs' => array( '=woocommerce', '=woocommerce-page', 'woocommerce-notices', 'wc-block-components-notice', 'flx-shop-hero', 'flx-steps', 'flx-wc' ) ),

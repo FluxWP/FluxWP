@@ -12,7 +12,7 @@
 .flx-sf__end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 2rem;margin-block-start:clamp(2.5rem,2rem + 2vw,4rem);padding-block-start:1.25rem;border-block-start:1px solid var(--s-line);color:var(--s-muted);font-size:.875rem}
 .flx-s-site-footer.flx-s .flx-lang a.is-current{color:var(--s-head)}
 .flx-s-site-footer :is(.flx-lang a,.flx-credit){min-width:2.75rem;min-height:2.75rem}
-.flx-s-site-footer .flx-lang a{display:grid;place-items:center}
+.flx-s-site-footer.flx-s .flx-lang a{padding-block:0;line-height:2.75rem;text-align:center}
 .flx-sf__legal{display:flex;flex-wrap:wrap;gap:0 1.5rem;padding:0;list-style:none}
 .flx-s .flx-sf__legal a{display:block;padding-block:.75rem}
 .flx-s .flx-sf__legal a:not(:hover){color:inherit;text-decoration:none}

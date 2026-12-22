@@ -3,13 +3,13 @@
 .flx-s.flx-s-site-header{padding-block:0}
 .flx-s .flx-hd{--flx-ink:var(--s-head);--flx-primary:var(--_at);--flx-mint:var(--_disc);--flx-line:var(--s-line);background:none;box-shadow:none}
 .flx-s-site-header:is(:not(.flx-look-clear),.is-stuck){box-shadow:0 1px 0 var(--s-line)}
-.flx-s .flx-hd :is(a:not(.flx-btn),button){color:var(--s-head)}
+.flx-s .flx-hd :is(a,button):where(:not(.flx-btn)){color:var(--s-head)}
 .flx-s .flx-hd :is(.is-current,[class$=container-open]){background:var(--s-accent);color:var(--s-accent-fg);box-shadow:none}
 .flx-s .flx-hd [class$=container-open]:before{background:currentColor}
 /* Submenus and the menu panel lie on the page's own ground. */
 .flx-hd :is(.is-menu-open,.wp-block-navigation__submenu-container){
 	--flx-ink:var(--wp--preset--color--ink);--flx-primary:var(--wp--preset--color--primary);
-	--flx-mint:var(--wp--preset--color--mint);--flx-line:var(--wp--preset--color--line);--s-head:var(--flx-ink);
+	--flx-mint:var(--wp--preset--color--mint);--flx-line:var(--wp--preset--color--line);--s-head:var(--flx-ink);--_at:var(--flx-primary);
 }
 .flx-hd__row{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:5rem}
 .flx-hd nav a{min-width:2.75rem}
@@ -17,10 +17,6 @@
 .flx-s .flx-hd__go{max-width:13rem;min-height:2.75rem;padding:.4em 1.25em;line-height:1.2}
 .flx-header-part:has(.is-static){position:relative}
 
-/* Phones: the menu starts at the thumb, the close button stays under it. */
-.flx-hd [class$=dialog]{padding-block-end:6.5rem}
-.flx-hd .is-menu-open [class$=r-content]{margin-block-start:auto}
-.flx-s .flx-hd [class$=container-close]{position:fixed;top:auto!important;bottom:max(1.25rem,env(safe-area-inset-bottom));width:3.5rem;height:3.5rem;border-radius:50%}
 @media (max-width:1079px){
 	.flx-hd__side{display:none}
 	.flx-hd__row{gap:.75rem;min-height:4.25rem}

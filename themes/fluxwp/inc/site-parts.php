@@ -65,6 +65,29 @@ add_filter(
 	}
 );
 
+/*
+ * Flux Blocks switched off while the header or footer is made of sections: the theme's own part stands in, a site
+ * never loses its menu.
+ */
+add_filter(
+	'render_block_core/template-part',
+	static function ( $html, $block ) {
+		$slug = (string) ( $block['attrs']['slug'] ?? '' );
+		if ( ! in_array( $slug, array( 'header', 'footer' ), true ) || '' !== trim( wp_strip_all_tags( (string) $html ) ) || WP_Block_Type_Registry::get_instance()->is_registered( 'flx/section' ) ) {
+			return $html;
+		}
+		$saved = get_block_template( get_stylesheet() . '//' . $slug, 'wp_template_part' );
+		$file  = get_theme_file_path( 'parts/' . $slug . '.html' );
+		if ( ! $saved || ! has_block( 'flx/section', $saved->content ) || ! is_readable( $file ) ) {
+			return $html;
+		}
+		$part = do_blocks( (string) file_get_contents( $file ) );
+		return (string) preg_replace_callback( '#^\s*(<[a-z]+[^>]*>).*?(</[a-z]+>)\s*$#s', static fn( array $m ): string => $m[1] . $part . $m[2], (string) $html );
+	},
+	10,
+	2
+);
+
 /**
  * May the transparent header lie on the first section? Yes when the page starts with a section on which the words of
  * the header can be read: a picture under a light header, or a plain ground with enough contrast in light and dark.

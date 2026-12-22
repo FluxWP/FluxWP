@@ -1,5 +1,5 @@
 /*! part: contact
- * What the section header, footer and contact bar share (sections/): logo, social icons, contact details
+ * What the section header, footer and contact bar share (sections/): logo, menu panel, social icons, contact details
  * needs: flx-social flx-contact flx-s-site-header flx-s-site-footer flx-hd
  */
 :is(.flx-s-site-header,.flx-s-site-footer) .flx-logo a{display:flex;align-items:center;min-height:2.75rem;color:var(--s-head);font:800 1.25rem/1.2 var(--wp--preset--font-family--heading);text-decoration:none}
@@ -14,3 +14,7 @@
 .flx-s-site-footer .flx-contact{align-items:baseline;gap:.75rem;overflow-wrap:anywhere}
 .flx-s-site-footer :is(.flx-contact a,.flx-contact--address>span){display:block;padding-block:.6rem}
 .flx-s-site-footer .flx-contact .flx-ic{translate:0 .2em;color:var(--_at)}
+/* The menu panel of the section header on phones: links start at the thumb, the close button stays under them. */
+.flx-hd .is-menu-open [class$=dialog]{padding-block-end:6.5rem}
+.flx-hd .is-menu-open [class$=r-content]{margin-block-start:auto}
+.flx-s .flx-hd .is-menu-open [class$=container-close]{position:fixed;top:auto!important;bottom:max(1.25rem,env(safe-area-inset-bottom));width:3.5rem;height:3.5rem;border-radius:50%;z-index:2}
