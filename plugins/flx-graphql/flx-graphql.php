@@ -52,6 +52,7 @@ require_once FLXGQL_DIR . 'includes/kit/settings-types.php';
 require_once FLXGQL_DIR . 'includes/kit/caps.php';
 require_once FLXGQL_DIR . 'includes/kit/limits.php';
 require_once FLXGQL_DIR . 'includes/kit/persisted.php';
+require_once FLXGQL_DIR . 'includes/kit/parts.php';
 require_once FLXGQL_DIR . 'includes/kit/cache.php';
 require_once FLXGQL_DIR . 'includes/kit/cors.php';
 require_once FLXGQL_DIR . 'includes/upload.php';

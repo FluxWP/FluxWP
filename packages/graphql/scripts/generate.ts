@@ -3,6 +3,7 @@
 //   schema parts (scripts/parts.ts)                core.graphql + plugins|themes/<slug>/graphql/schema.graphql
 //   plugins/<slug>/graphql/operations/*.graphql    operations a plugin ships (queries + mutations); themes/<slug> likewise
 //   →  plugins/<slug>/graphql/persisted-queries.json   { sha256: document } read by Flux GraphQL (committed)
+//   →  plugins/<slug>/graphql/persisted-needs.json     { sha256: parts of the schema it needs } likewise (scripts/needs.ts)
 //   →  packages/graphql/src/generated/types.ts          schema + operation types (graphql-codegen)
 //   →  packages/graphql/src/generated/operations.ts     FlxOperation constants
 //   →  packages/graphql/schema/full.graphql             the assembled schema (for editors and diffs)
@@ -18,7 +19,8 @@ import { codegen } from '@graphql-codegen/core';
 import * as operations from '@graphql-codegen/typescript-operations';
 import { collectOperations, GenerateError, HEADER, manifests, operationsModule, type SourceFile } from './lib';
 import { readParts } from './io';
-import { assembleSdl } from './parts';
+import { needsManifests } from './needs';
+import { assembleSdl, type Part } from './parts';
 
 const pkg = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = resolve(pkg, '../..');
@@ -35,8 +37,10 @@ function graphqlFiles(dir: string): string[] {
 }
 
 let schemaSdl: string;
+let parts: Part[];
 try {
-  schemaSdl = assembleSdl(readParts(root));
+  parts = readParts(root);
+  schemaSdl = assembleSdl(parts);
 } catch (e) {
   console.error(`schema parts: ${(e as Error).message}`);
   process.exit(1);
@@ -68,6 +72,7 @@ try {
 
 const files = new Map<string, string>();
 for (const [plugin, json] of manifests(ops)) files.set(join(dirOf(plugin), 'graphql/persisted-queries.json'), json);
+for (const [plugin, json] of needsManifests(schema, parts, ops)) files.set(join(dirOf(plugin), 'graphql/persisted-needs.json'), json);
 
 const types = await codegen({
   filename: 'types.ts',
@@ -120,10 +125,12 @@ for (const [path, body] of files) {
 }
 // A plugin that no longer ships operations must not keep an old manifest.
 for (const { dir } of packageDirs()) {
-  const path = join(dir, 'graphql/persisted-queries.json');
-  if (existsSync(path) && !files.has(path)) {
-    console.error(`${check ? 'stale' : 'remove'}: ${relative(root, path)} (no operations left)`);
-    stale++;
+  for (const name of ['persisted-queries.json', 'persisted-needs.json']) {
+    const path = join(dir, 'graphql', name);
+    if (existsSync(path) && !files.has(path)) {
+      console.error(`${check ? 'stale' : 'remove'}: ${relative(root, path)} (no operations left)`);
+      stale++;
+    }
   }
 }
 if (!quiet) console.log(`${ops.length} operations from ${new Set(ops.map((o) => o.plugin)).size} plugins`);

@@ -2163,31 +2163,3 @@ if ( flxcm_gql_has_type( 'FlxContact' ) ) {
 		)
 	);
 }
-
-/**
- * A shop manager who can see the store may see the common fields of the customer person.
- * CRM-only fields keep their own capability check.
- */
-add_filter(
-	'flxcrm_gql_can_see_contact',
-	static function ( bool $ok, $contact, int $user_id ) {
-		if ( $ok ) {
-			return true;
-		}
-		$record = is_object( $contact ) && isset( $contact->contact ) ? $contact->contact : $contact;
-		if ( ! is_object( $record ) || ! isset( $record->email ) ) {
-			return (bool) $ok;
-		}
-		$uid = FLXCM_Val::int($user_id);
-		if ( ! user_can( $uid, 'view_woocommerce_reports' ) && ! user_can( $uid, 'manage_woocommerce' ) ) {
-			return false;
-		}
-		$email = FLXCM_Val::str($record->email);
-		if ( '' === $email ) {
-			return false;
-		}
-		return null !== FLXCM_Customers::by_email( $email );
-	},
-	10,
-	3
-);

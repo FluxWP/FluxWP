@@ -38,13 +38,12 @@ add_action(
 		if ( ! flx_gql_ready() ) {
 			return;
 		}
-		do_action( 'flx_gql_register_core' );
-		/**
-		 * Packages register their GraphQL types, queries and mutations here.
-		 *
-		 * @since 0.1.0
+		FLXGQL_Parts::register( 'flx_gql_register_core' );
+		/*
+		 * Packages register their GraphQL types, queries and mutations on `flx_gql_register` (0.1.0). Since 0.10.0
+		 * only the packages this request needs are called (kit/parts.php).
 		 */
-		do_action( 'flx_gql_register' );
+		FLXGQL_Parts::register( 'flx_gql_register' );
 	},
 	20
 );

@@ -5,6 +5,7 @@
  * - A persisted query manifest with FlxTestPing.
  * - Upload context flx-test/file (upload_files).
  * - flxTestEcho / flxTestFail fields for the kit contract tests.
+ * - X-Flxt-Parts: the parts of the schema an HTTP request was answered with (kit/parts.php).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -14,6 +15,16 @@ add_filter(
 	static function ( $m ) {
 		$m['flx-test'] = __DIR__ . '/flx-test-persisted.json';
 		return $m;
+	}
+);
+
+add_filter(
+	'graphql_response_headers_to_send',
+	static function ( $headers ) {
+		$parts = class_exists( 'FLXGQL_Parts' ) ? FLXGQL_Parts::current() ?? array( 'everything' ) : array();
+		sort( $parts );
+		$headers['X-Flxt-Parts'] = implode( ' ', $parts );
+		return $headers;
 	}
 );
 

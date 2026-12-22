@@ -988,10 +988,12 @@ function flx_admin_screen_print_preload( array $s, array $query ): void {
 		return;
 	}
 	$docs    = flx_gql_persisted()['queries'];
+	$items   = flx_admin_screen_preload_items( $s, $query );
 	$entries = array();
 	$t0      = null;
 	$budget  = $s['preload_budget'] > 0 ? $s['preload_budget'] : FLX_ADMIN_SCREEN_PRELOAD_BUDGET;
-	foreach ( flx_admin_screen_preload_items( $s, $query ) as $p ) {
+	FLXGQL_Parts::expect( array_map( static fn( array $p ): string => $docs[ $p['id'] ], $items ) ); // One schema for all of them.
+	foreach ( $items as $p ) {
 		// A slow query is left to the browser: the page itself must not wait long.
 		if ( null !== $t0 && microtime( true ) - $t0 > $budget ) {
 			break;

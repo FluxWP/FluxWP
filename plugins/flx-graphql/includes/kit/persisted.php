@@ -8,7 +8,8 @@
  *
  *     add_filter( 'flx_gql_persisted_manifests', fn( $m ) => $m + array( 'flx-tasks' => FLXG_DIR . 'graphql/persisted-queries.json' ) );
  *
- * Clients send `queryId=<sha256>` (GET for reads, cacheable) instead of the document.
+ * Clients send `queryId=<sha256>` (GET for reads, cacheable) instead of the document. persisted-needs.json next to it
+ * says which parts of the schema an operation needs besides its own package (kit/parts.php).
  *
  * Query mode (Settings › Flux GraphQL):
  *   strict  only documents from the manifests run over HTTP (default; the IDE, when on, still works for administrators)
@@ -24,10 +25,12 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registered manifests and their merged contents (cached until a manifest file changes).
  *
- * @return array{queries:array<string,string>,allow:array<string,bool>,files:array<string,string>}
+ * needs: parts of the schema each operation needs (space separated), only for packages that list them (parts).
+ *
+ * @return array{queries:array<string,string>,allow:array<string,bool>,needs:array<string,string>,parts:array<string,bool>,files:array<string,string>}
  */
 function flx_gql_persisted(): array {
-	/** @var array{queries:array<string,string>,allow:array<string,bool>,files:array<string,string>}|null $cache */
+	/** @var array{queries:array<string,string>,allow:array<string,bool>,needs:array<string,string>,parts:array<string,bool>,files:array<string,string>}|null $cache */
 	static $cache = null;
 	if ( null !== $cache ) {
 		return $cache;
@@ -43,46 +46,64 @@ function flx_gql_persisted(): array {
 	foreach ( flx_gql_arr( $filtered ) as $slug => $path ) {
 		if ( is_string( $path ) && is_readable( $path ) ) {
 			$files[ $slug ] = $path;
-			$sig[]          = $slug . ':' . $path . ':' . filemtime( $path ) . ':' . filesize( $path );
+			$needs          = flx_gql_needs_file( $path );
+			$sig[]          = $slug . ':' . $path . ':' . filemtime( $path ) . ':' . filesize( $path ) . ( '' !== $needs ? ':' . filemtime( $needs ) . ':' . filesize( $needs ) : '' );
 		}
 	}
 	sort( $sig );
 	$key    = 'flxgql_pq_' . md5( FLXGQL_VERSION . '|' . implode( '|', $sig ) );
 	$stored = get_transient( $key );
-	if ( is_array( $stored ) && is_array( $stored['queries'] ?? null ) && is_array( $stored['allow'] ?? null ) ) {
+	if ( is_array( $stored ) && is_array( $stored['queries'] ?? null ) && is_array( $stored['allow'] ?? null ) && is_array( $stored['needs'] ?? null ) && is_array( $stored['parts'] ?? null ) ) {
 		$cache = array(
 			'queries' => array_map( 'flx_gql_str', flx_gql_arr( $stored['queries'] ) ),
 			'allow'   => array_map( 'boolval', flx_gql_arr( $stored['allow'] ) ),
+			'needs'   => array_map( 'flx_gql_str', flx_gql_arr( $stored['needs'] ) ),
+			'parts'   => array_map( 'boolval', flx_gql_arr( $stored['parts'] ) ),
 			'files'   => $files,
 		);
 		return $cache;
 	}
 	$queries = array();
 	$allow   = array();
-	foreach ( $files as $path ) {
+	$needs   = array();
+	$parts   = array();
+	foreach ( $files as $slug => $path ) {
 		$json = json_decode( (string) file_get_contents( $path ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$file = flx_gql_needs_file( $path );
+		$list = '' !== $file ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( is_array( $list ) ) {
+			$parts[ $slug ] = true;
+		}
 		foreach ( is_array( $json ) ? $json : array() as $id => $doc ) {
 			if ( ! is_string( $id ) || ! is_string( $doc ) || ! preg_match( '/^[a-f0-9]{64}$/', $id ) ) {
 				continue;
 			}
-			$queries[ $id ]                       = $doc;
+			$queries[ $id ]                         = $doc;
 			$allow[ flx_gql_document_hash( $doc ) ] = true;
+			if ( is_array( $list ) ) {
+				$needs[ $id ] = trim( $slug . ' ' . flx_gql_str( $list[ $id ] ?? '' ) );
+			}
 		}
 	}
-	set_transient(
-		$key,
-		array(
-			'queries' => $queries,
-			'allow'   => $allow,
-		),
-		DAY_IN_SECONDS
-	);
 	$cache = array(
 		'queries' => $queries,
 		'allow'   => $allow,
-		'files'   => $files,
+		'needs'   => $needs,
+		'parts'   => $parts,
 	);
+	set_transient( $key, $cache, DAY_IN_SECONDS );
+	$cache['files'] = $files;
 	return $cache;
+}
+
+/**
+ * persisted-needs.json next to a persisted-queries.json ('' = the package does not ship one).
+ *
+ * @param string $path Path of persisted-queries.json.
+ */
+function flx_gql_needs_file( string $path ): string {
+	$file = dirname( $path ) . '/persisted-needs.json';
+	return is_readable( $file ) ? $file : '';
 }
 
 /**
