@@ -122,11 +122,12 @@ export function Settings() {
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const secret = (name: string) => data.flxAiSecrets.find((s) => s.name === name);
 
-  const KeyRow = ({ name }: { name: string }) => {
+  // A plain call, not a component: a component made anew on every render loses the focus after each typed character.
+  const keyRow = (name: string) => {
     const s = secret(name);
     if (!s) return null;
     return (
-      <Field label={t('%s API key', s.label)} hint={s.fromConfig ? t('Set in wp-config.php; remove it there.') : s.help || KEY_HELP(name, t) || undefined}>
+      <Field key={name} label={t('%s API key', s.label)} hint={s.fromConfig ? t('Set in wp-config.php; remove it there.') : s.help || KEY_HELP(name, t) || undefined}>
         <input
           className="flxai-input"
           type="password"
@@ -201,9 +202,7 @@ export function Settings() {
       )}
 
       <Card title={t('Providers')}>
-        {group('provider').map((s) => (
-          <KeyRow key={s.name} name={s.name} />
-        ))}
+        {group('provider').map((s) => keyRow(s.name))}
         <Field label={t('Anthropic workspace ID')} hint={t('Only needed when the key is not tied to a workspace (if the error asks for "anthropic-workspace-id").')}>
           <input className="flxai-input" value={form.anthropicWorkspace} placeholder="wrkspc_…" onChange={(e) => set('anthropicWorkspace', e.target.value)} />
         </Field>
@@ -336,9 +335,7 @@ export function Settings() {
 
       <Card title={t('Image and video generation')}>
         <p className="flxai-hint">{t('Plugins that generate images and video (Flux Studio etc.) use these keys. In automatic mode the first provider with a key for the model is used; a request that may have been charged is never resent to another provider. The spending limit and Logs apply here too.')}</p>
-        {group('media').map((s) => (
-          <KeyRow key={s.name} name={s.name} />
-        ))}
+        {group('media').map((s) => keyRow(s.name))}
         {(
           [
             ['mediaImageModel', 'IMAGE', t('Default image model')],
@@ -406,9 +403,7 @@ export function Settings() {
             {t('Allow the flxai_sh tool: shell-like commands (ls, grep, sed, jq, curl…) on the workspace files. No real processes; the workspace rules apply.')}
           </Check>
         </Field>
-        {group('web').map((s) => (
-          <KeyRow key={s.name} name={s.name} />
-        ))}
+        {group('web').map((s) => keyRow(s.name))}
         <Field label={t('Search provider')}>
           <select className="flxai-input" value={form.webProvider} onChange={(e) => set('webProvider', e.target.value)}>
             <option value="auto">{t('Automatic (the first provider with a key)')}</option>
