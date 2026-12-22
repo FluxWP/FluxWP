@@ -107,10 +107,6 @@
     "raw": 1,
     "colors": 2
   },
-  "setup": {
-    "raw": 1,
-    "colors": 7
-  },
   "social": {
     "raw": 148,
     "colors": 9
@@ -126,10 +122,6 @@
   "tasks": {
     "raw": 260,
     "colors": 109
-  },
-  "theme": {
-    "raw": 44,
-    "colors": 10
   },
   "whatsapp": {
     "raw": 7,
