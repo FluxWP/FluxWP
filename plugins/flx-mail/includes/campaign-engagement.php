@@ -215,30 +215,6 @@ function flxi_campaign_engagement( $id ) {
 	return $res;
 }
 
-/** Gönder ekranı: "40 ulaştı · 31 okudu · 6 cevap · 1 IPTAL" */
-function flxi_campaign_engagement_html( $id ) {
-	$e = flxi_campaign_engagement( $id );
-	if ( ! $e || ! $e['sent'] ) {
-		return '';
-	}
-	$parts = array();
-	foreach ( array(
-		/* translators: %s: sayı */
-		'delivered' => __( '%s reached', 'flx-mail' ),
-		/* translators: %s: sayı */
-		'read'      => __( '%s read', 'flx-mail' ),
-		/* translators: %s: sayı */
-		'replied'   => __( '%s replied', 'flx-mail' ),
-		/* translators: %s: sayı */
-		'optout'    => __( '%s opted out', 'flx-mail' ),
-	) as $k => $l ) {
-		if ( null !== $e[ $k ] ) {
-			$parts[] = '<span class="flxi-eng flxi-eng--' . esc_attr( $k ) . '">' . esc_html( sprintf( $l, number_format_i18n( $e[ $k ] ) ) ) . '</span>';
-		}
-	}
-	return $parts ? '<div class="flxi-muted flxi-eng-row">' . implode( ' · ', $parts ) . '</div>' : '';
-}
-
 add_filter(
 	'flxi_campaign_features',
 	function ( $f ) {

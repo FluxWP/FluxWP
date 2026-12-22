@@ -1830,5 +1830,13 @@ return array(
   'Daily limit reached' => 'الحد الأقصى اليومي',
   'Bulk WhatsApp paused: %s' => 'Bulk WhatsApp متوقفة: %s',
   'Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.' => 'وفشلت عدة رسائل من الطابور، وتم وقف إرسالها بالجملة لمدة 30 دقيقة، وتحقق من أن الرقم متصل؛ ويستمر التساؤل في حد ذاته.',
+  'This person is already on the list.' => 'هذا الشخص موجود في القائمة بالفعل.',
+  'Netgsm cancelled the scheduled messages.' => 'ألغت Netgsm الرسائل المجدولة.',
+  'The delivery report was requested. It arrives within a few minutes.' => 'طُلب تقرير التسليم. سيصل خلال بضع دقائق.',
+  'This email is being sent right now.' => 'يجري إرسال هذه الرسالة الآن.',
+  'The form is out of date. Reload the page and try again.' => 'النموذج قديم. أعد تحميل الصفحة وحاول مجددًا.',
+  'This send was already started. Check the queue before sending again.' => 'بدأ هذا الإرسال بالفعل. راجع قائمة الانتظار قبل الإرسال مجددًا.',
+  'This send was already started.' => 'بدأ هذا الإرسال بالفعل.',
+  'Layout not found.' => 'لم يُعثر على التخطيط.',
  ),
 );

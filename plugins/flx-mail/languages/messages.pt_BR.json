@@ -1010,6 +1010,14 @@
     "Hourly limit reached": "limite de hora em hora",
     "Daily limit reached": "Limite diário alcançado",
     "Bulk WhatsApp paused: %s": "Bulk WhatsApp pausado: %s",
-    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "Várias mensagens em uma linha falharam, então o envio em massa foi pausado por 30 minutos. Verifique se o número está conectado; a fila continua por si mesmo."
+    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "Várias mensagens em uma linha falharam, então o envio em massa foi pausado por 30 minutos. Verifique se o número está conectado; a fila continua por si mesmo.",
+    "This person is already on the list.": "Esta pessoa já está na lista.",
+    "Netgsm cancelled the scheduled messages.": "A Netgsm cancelou as mensagens agendadas.",
+    "The delivery report was requested. It arrives within a few minutes.": "O relatório de entrega foi solicitado. Ele chega em alguns minutos.",
+    "This email is being sent right now.": "Este e-mail está sendo enviado agora.",
+    "The form is out of date. Reload the page and try again.": "O formulário está desatualizado. Recarregue a página e tente de novo.",
+    "This send was already started. Check the queue before sending again.": "Este envio já foi iniciado. Verifique a fila antes de enviar de novo.",
+    "This send was already started.": "Este envio já foi iniciado.",
+    "Layout not found.": "Layout não encontrado."
   }
 }

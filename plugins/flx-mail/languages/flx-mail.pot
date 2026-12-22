@@ -2855,3 +2855,27 @@ msgstr ""
 
 msgid "Server test passed. Accounts added from the server: %d."
 msgstr ""
+
+msgid "This person is already on the list."
+msgstr ""
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr ""
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr ""
+
+msgid "This email is being sent right now."
+msgstr ""
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr ""
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr ""
+
+msgid "This send was already started."
+msgstr ""
+
+msgid "Layout not found."
+msgstr ""

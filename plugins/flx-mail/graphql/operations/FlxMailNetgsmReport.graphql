@@ -1,0 +1,6 @@
+mutation FlxMailNetgsmReport($input: FlxMailNetgsmReportInput!) {
+  flxMailNetgsmReport(input: $input) {
+    message
+    errors { code message field }
+  }
+}

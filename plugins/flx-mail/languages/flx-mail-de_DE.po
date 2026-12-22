@@ -3029,3 +3029,27 @@ msgstr "Masse WhatsApp paused: %s"
 
 msgid "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself."
 msgstr "Mehrere Nachrichten in einer Reihe scheiterten, so dass Massensender für 30 Minuten gepflastert wurde. Überprüfen Sie, dass die Anzahl verbunden ist; die Warteschlange geht an sich weiter."
+
+msgid "This person is already on the list."
+msgstr "Diese Person steht bereits auf der Liste."
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr "Netgsm hat die geplanten Nachrichten storniert."
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr "Der Zustellbericht wurde angefordert. Er kommt in wenigen Minuten."
+
+msgid "This email is being sent right now."
+msgstr "Diese E-Mail wird gerade gesendet."
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr "Das Formular ist veraltet. Laden Sie die Seite neu und versuchen Sie es erneut."
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr "Dieser Versand wurde bereits gestartet. Prüfen Sie die Warteschlange, bevor Sie erneut senden."
+
+msgid "This send was already started."
+msgstr "Dieser Versand wurde bereits gestartet."
+
+msgid "Layout not found."
+msgstr "Layout nicht gefunden."

@@ -10,6 +10,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * The blocklist, newest first (documented in API.md). The Blocklist screen reads the same service.
+ *
+ * @param array{type?: string, channel?: string, s?: string} $f type (block|optout), channel, s.
+ * @return list<array<string,mixed>> type, id, phone, email, channel, time (Unix), how, keyword, reason, said, log_id, chat_id, user_id.
+ */
+function flxi_blocklist_entries( array $f = array() ) {
+	return FLXI_Blocklist_Service::entries( (string) ( $f['type'] ?? '' ), (string) ( $f['channel'] ?? '' ), (string) ( $f['s'] ?? '' ) );
+}
+
 /** Bu kişiye bu kanaldan ileti gönderilmemeli mi? */
 function flxi_contact_blocked( $phone, $email, $channel ) {
 	$phone = trim( (string) $phone );

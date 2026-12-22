@@ -1,0 +1,5 @@
+query FlxMailCampaignNames($first: Int) {
+  flxMailCampaigns(first: $first) {
+    nodes { databaseId name status statusLabel }
+  }
+}

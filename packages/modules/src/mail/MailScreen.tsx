@@ -1,33 +1,35 @@
-// Communication: Settings, Templates, Log and System. Same screen in wp-admin and the FluxWP app.
-// Reads and writes go through the Flux Mail GraphQL operations. In wp-admin, Send, Queue and Blocklist are PHP
-// forms the page prints hidden ("island", flux-ui.php): the screen shows the open one. Connections is React.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+// Communication: Emails, Send, Queue, Log, Blocklist, Connections, Settings and System check. Same screen in wp-admin and the FluxWP app.
+// Reads and writes go through the Flux Mail GraphQL operations.
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, useFlxQuery, useFlxViewer } from '@fluxwp/graphql/react';
 import { FlxMailTemplate } from '@fluxwp/graphql/operations';
 import { Loading, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
+import { guardNavigation } from '../leaveGuard';
 import { translator } from './i18n';
-import { ISLANDS, MailContext, type MailCtx, type Page } from './common';
+import { adminHref, MailContext, type MailCtx, type Page } from './common';
+import { useSections } from './useSections';
 import { SettingsPage } from './Settings';
 import { TemplatesPage } from './Templates';
 import { LogsPage } from './Logs';
+import { BlocklistPage } from './Blocklist';
+import { QueuePage } from './Queue';
+import { draftDirty, newDraft, SendPage, type SendDraft } from './Send';
 import { SystemPage } from './System';
 import { ConnectionsPage } from './Connections';
 import './mail.css';
 import './flxi.css';
 import './reui.css';
+import './delivery.css';
 
 interface Route {
   page: Page;
   key: string | null;
-  status: string;
-  template: string;
-  campaign: string;
   section: string;
-  /** The whole query of the route (Connections: edit, type, copy, wa_connect …). */
-  qs: string;
+  /** The arguments of the route (log filters, queue campaign, connection flows …). */
+  q: URLSearchParams;
 }
 interface Toast {
   id: number;
@@ -35,44 +37,53 @@ interface Toast {
   kind: 'ok' | 'error';
 }
 
-const PAGES: Page[] = ['templates', 'send', 'queue', 'logs', 'blocklist', 'connections', 'settings', 'system'];
+/** wp-admin page of each tab. */
+const SLUGS: Record<Page, string> = {
+  templates: 'flxi',
+  send: 'flxi-gonder',
+  queue: 'flxi-kuyruk',
+  logs: 'flxi-kayitlar',
+  blocklist: 'flxi-kara-liste',
+  connections: 'flxi-baglantilar',
+  settings: 'flxi-ayarlar',
+  system: 'flxi-sistem',
+};
+const isPage = (v: string): v is Page => Object.prototype.hasOwnProperty.call(SLUGS, v);
+/** Address arguments of old links (admin.php?page=flxi-kayitlar&status=failed). PHP starts the screen on them. */
+const ARGS = ['key', 'status', 'template', 'campaign', 'type', 'channel', 's', 'edit', 'copy', 'wa_connect', 'wa_number', 'wac_setup'];
 
-function parseStart(start: string | undefined): Route {
-  if (!start) return { page: 'templates', key: null, status: '', template: '', campaign: '', section: '', qs: '' };
-  if (start.startsWith('edit:')) return { page: 'templates', key: start.slice(5), status: '', template: '', campaign: '', section: '', qs: '' };
-  const [path = '', qs = ''] = start.split('?');
-  const page = (PAGES as string[]).includes(path) ? (path as Page) : 'templates';
-  const params = new URLSearchParams(qs);
-  return {
-    page,
-    key: params.get('key'),
-    status: params.get('status') ?? '',
-    template: params.get('template') ?? '',
-    campaign: params.get('campaign') ?? '',
-    section: '',
-    qs,
-  };
+function parseRoute(hash: string, start: string | undefined): Route {
+  const local = hash.startsWith('#/');
+  const raw = local ? hash.slice(2) : start ?? '';
+  if (raw.startsWith('edit:')) return { page: 'templates', key: raw.slice(5), section: '', q: new URLSearchParams() };
+  const [path = '', qs = ''] = raw.split('?');
+  if (local && !isPage(path)) return parseRoute('', start);
+  const q = new URLSearchParams(qs);
+  return { page: isPage(path) ? path : 'templates', key: q.get('key'), section: local ? q.get('section') ?? '' : hash.replace(/^#/, ''), q };
 }
 
-function parseHash(start: string | undefined): Route {
-  const raw = window.location.hash.replace(/^#\/?/, '');
-  if (!raw) return parseStart(start);
-  const [path = '', qs = ''] = raw.split('?');
-  if ((PAGES as string[]).includes(path)) {
-    const params = new URLSearchParams(qs);
-    return {
-      page: path as Page,
-      key: params.get('key'),
-      status: params.get('status') ?? '',
-      template: params.get('template') ?? '',
-      campaign: params.get('campaign') ?? '',
-      section: '',
-      qs,
-    };
+/** The real address of a Mail address: the menu page of the tab, and a hash only when the tab has arguments. */
+function mailUrl(source: URL, initial: boolean): string | null {
+  const url = new URL(source);
+  const from = (Object.keys(SLUGS) as Page[]).find((p) => SLUGS[p] === url.searchParams.get('page'));
+  if (!from) return null;
+  const extra = [...url.searchParams].filter(([k]) => k !== 'page');
+  if (extra.length) {
+    if (!initial || extra.some(([k]) => !ARGS.includes(k))) return null;
+    url.search = '';
+    url.searchParams.set('page', SLUGS[from]);
+    if (!url.hash) url.hash = '#/' + from + '?' + new URLSearchParams(extra).toString();
   }
-  const base = parseStart(start);
-  if (!window.location.hash.startsWith('#/')) return { ...base, section: raw };
-  return base;
+  if (!url.hash) return url.href;
+  // An anchor of the open page (Settings sections) is the browser's.
+  if (!url.hash.startsWith('#/')) return url.searchParams.get('page') === new URL(window.location.href).searchParams.get('page') ? null : url.href;
+  const [path = '', qs = ''] = url.hash.slice(2).split('?');
+  if (!isPage(path)) return null;
+  // Flux Speed can own the system screen: then this tab has no menu page of its own.
+  if (path === 'system' && !document.querySelector('#adminmenu a[href*="page=flxi-sistem"]')) return url.href;
+  url.searchParams.set('page', SLUGS[path]);
+  if (!qs) url.hash = '';
+  return url.href;
 }
 
 export function MailScreen() {
@@ -92,45 +103,60 @@ function Mail() {
   const { i18n } = useTranslation();
   const t = useMemo(() => translator(i18n.language), [i18n.language]);
   const viewer = useFlxViewer();
-  const [route, setRoute] = useState<Route>(() => parseHash(host.startPage));
+  const root = useRef<HTMLDivElement>(null);
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash, host.startPage));
   const [toasts, setToasts] = useState<Toast[]>([]);
-
+  const wp = host.mode === 'wp';
+  // An unfinished send survives a look at another tab of this screen; leaving the screen asks first.
+  const [draft, setDraftState] = useState<SendDraft>(newDraft);
+  const latest = useRef(draft);
+  const setDraft = useCallback((next: SendDraft) => {
+    latest.current = next;
+    setDraftState(next);
+  }, []);
+  /** The navigator is about to open a tab of this screen: no question. */
+  const inside = useRef(false);
+  const shown = useRef(window.location.href);
   useEffect(() => {
-    const on = () => setRoute(parseHash(host.startPage));
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
-  }, [host.startPage]);
+    const onClick = (e: MouseEvent) => {
+      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href]') : null;
+      inside.current = a !== null && mailUrl(new URL(a.href), false) !== null;
+      if (inside.current) window.setTimeout(() => (inside.current = false), 0);
+    };
+    // Back and Forward have already changed the address when the navigator asks.
+    const stays = () => inside.current || (window.location.href !== shown.current && mailUrl(new URL(window.location.href), false) !== null);
+    const release = guardNavigation(() => draftDirty(latest.current) && !stays());
+    document.addEventListener('click', onClick, true);
+    return () => {
+      release();
+      document.removeEventListener('click', onClick, true);
+    };
+  }, []);
 
+  const open = useSections({
+    root,
+    wp,
+    start: host.startPage,
+    resolve: mailUrl,
+    show: (hash, start) => {
+      shown.current = window.location.href;
+      setRoute(parseRoute(hash, start));
+    },
+    load: (hash) => {
+      const [path = '', qs = ''] = hash.slice(2).split('?');
+      if (!isPage(path) || path === 'system') return false;
+      host.openUrl(adminHref(host.adminUrl, SLUGS[path]) + (qs ? '&' + qs : ''));
+      return true;
+    },
+  });
   const go = useCallback(
     (page: Page, query?: Record<string, string>) => {
-      const slug = ISLANDS[page];
-      if (slug) {
-        // The island arrives with its page only.
-        host.openUrl((host.adminUrl ?? '/wp-admin/') + 'admin.php?page=' + slug);
-        return;
-      }
-      const params = new URLSearchParams();
-      Object.entries(query ?? {}).forEach(([k, v]) => {
-        if (v) params.set(k, v);
-      });
-      const qs = params.toString();
-      // The editor scripts are enqueued on the templates page. Other Mail tabs can open without them.
-      if (page === 'templates' && host.mode === 'wp' && host.adminUrl && !(window as { wp?: { editor?: { initialize?: unknown } } }).wp?.editor?.initialize) {
-        host.openUrl(host.adminUrl + 'admin.php?page=flxi' + (qs ? '&' + qs : ''));
-        return;
-      }
-      window.location.hash = '/' + page + (qs ? '?' + qs : '');
-      setRoute({
-        page,
-        key: query?.key ?? null,
-        status: query?.status ?? '',
-        template: query?.template ?? '',
-        campaign: query?.campaign ?? '',
-        section: '',
-        qs,
-      });
+      const qs = new URLSearchParams(Object.entries(query ?? {}).filter(([, v]) => v)).toString();
+      inside.current = true;
+      open('#/' + page + (qs ? '?' + qs : ''));
+      inside.current = false;
     },
-    [host],
+    [open],
   );
 
   const toast = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
@@ -139,21 +165,16 @@ function Mail() {
     window.setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), kind === 'error' ? 7000 : 3500);
   }, []);
 
-  const ctx = useMemo<MailCtx>(() => ({ t, page: route.page, go, toast, logStatus: route.status }), [t, route.page, route.status, go, toast]);
+  const ctx = useMemo<MailCtx>(() => ({ t, page: route.page, go, toast, adminUrl: host.adminUrl, lang: i18n.language.replaceAll('_', '-') }), [t, route.page, go, toast, host.adminUrl, i18n.language]);
   const caps = viewer.data?.flxViewer.capabilities;
   const allowed = caps ? caps.includes('flxi_manage') || caps.includes('manage_options') : undefined;
 
-  const wp = host.mode === 'wp';
   const nav: { page: Page; label: string }[] = [
     { page: 'templates', label: t('Emails') },
-    ...(wp
-      ? [
-          { page: 'send' as Page, label: t('Send') },
-          { page: 'queue' as Page, label: t('Queue') },
-        ]
-      : []),
+    { page: 'send', label: t('Send') },
+    { page: 'queue', label: t('Queue') },
     { page: 'logs', label: t('Log') },
-    ...(wp ? [{ page: 'blocklist' as Page, label: t('Blocklist') }] : []),
+    { page: 'blocklist', label: t('Blocklist') },
     { page: 'connections', label: t('Connections') },
     { page: 'settings', label: t('Settings') },
     { page: 'system', label: t('System check') },
@@ -179,7 +200,7 @@ function Mail() {
   const tpl = useFlxQuery(FlxMailTemplate, { key: route.key ?? '' }, { enabled: route.page === 'templates' && !!route.key && allowed === true });
   const editing = route.page === 'templates' && route.key ? tpl.data?.flxMailTemplate : undefined;
   if (editing) {
-    const all = (host.adminUrl ?? '/wp-admin/') + 'admin.php?page=flxi';
+    const all = adminHref(host.adminUrl, 'flxi');
     head[0] = editing.label;
     head[1] = (
       <>
@@ -197,34 +218,25 @@ function Mail() {
       </>
     );
   }
-  const island = ISLANDS[route.page];
-  // Opened in place from another screen: the island is not on this page, load it.
-  useEffect(() => {
-    if (island && wp && !document.querySelector(`[data-flxi-island="${route.page}"]`)) location.assign((host.adminUrl ?? '/wp-admin/') + 'admin.php?page=' + island);
-  }, [island, wp, route.page, host.adminUrl]);
-
   return (
     <MailContext.Provider value={ctx}>
       <Screen<Page> className="flxmail-app flxi-wrap" width="wide" icon={host.appIcon} title={head[0]} subtitle={head[1]} tabs={nav.map((n) => ({ id: n.page, label: n.label }))} tab={route.page} onTab={(p) => go(p)}>
-        {island ? (
-          <IslandNode id={route.page} />
-        ) : (
+        {allowed === undefined ? <Loading /> : null}
+        {allowed === false ? <p className="flxmail-empty">{t('You cannot open this screen.')}</p> : null}
+        {allowed ? (
           <>
-            {allowed === undefined ? <Loading /> : null}
-            {allowed === false ? <p className="flxmail-empty">{t('You cannot open this screen.')}</p> : null}
-            {allowed ? (
-              <>
-                {route.page === 'templates' ? <TemplatesPage editKey={route.key} onEdit={(key) => go('templates', key ? { key } : undefined)} /> : null}
-                {route.page === 'logs' ? <LogsPage initialStatus={route.status} initialTemplate={route.template} initialCampaign={route.campaign} /> : null}
-                {route.page === 'settings' ? <SettingsPage section={route.section} /> : null}
-                {route.page === 'connections' ? <ConnectionsPage qs={route.qs} /> : null}
-                {route.page === 'system' ? <SystemPage /> : null}
-              </>
-            ) : null}
+            {route.page === 'templates' ? <TemplatesPage editKey={route.key} onEdit={(key) => go('templates', key ? { key } : undefined)} /> : null}
+            {route.page === 'logs' ? <LogsPage initialStatus={route.q.get('status') ?? ''} initialTemplate={route.q.get('template') ?? ''} initialCampaign={route.q.get('campaign') ?? ''} initialSearch={route.q.get('s') ?? ''} /> : null}
+            {route.page === 'send' ? <SendPage draft={draft} onDraft={setDraft} campaign={Math.max(0, Number(route.q.get('campaign')) || 0)} /> : null}
+            {route.page === 'queue' ? <QueuePage campaign={Math.max(0, Number(route.q.get('campaign')) || 0)} /> : null}
+            {route.page === 'blocklist' ? <BlocklistPage type={route.q.get('type') ?? ''} channel={route.q.get('channel') ?? ''} search={route.q.get('s') ?? ''} /> : null}
+            {route.page === 'settings' ? <SettingsPage section={route.section} /> : null}
+            {route.page === 'connections' ? <ConnectionsPage qs={route.q.toString()} /> : null}
+            {route.page === 'system' ? <SystemPage /> : null}
           </>
-        )}
+        ) : null}
       </Screen>
-      <div className="flxmail-toasts">
+      <div ref={root} className="flxmail-toasts">
         {toasts.map((x) => (
           <div key={x.id} role={x.kind === 'error' ? 'alert' : 'status'} className={'flxmail-toast' + (x.kind === 'error' ? ' is-error' : '')}>
             {x.text}
@@ -233,62 +245,4 @@ function Mail() {
       </div>
     </MailContext.Provider>
   );
-}
-
-// Keep the WordPress form nodes, names and handlers. Copy only presentation
-// from the registry controls rendered by wp-embed/scripts/mail-controls.tsx.
-function applyIslandControls(root: HTMLElement) {
-  const controls = document.querySelector<HTMLTemplateElement>('#flxi-controls')?.content;
-  if (!controls) return;
-  const fields = [
-    ['.button.button-primary', '[data-variant="default"]'],
-    ['.button', '[data-variant="outline"]'],
-    ['button.flxi-chip', '[data-variant="ghost"]'],
-    ['input:is([type="text"], [type="tel"], [type="email"], [type="search"], [type="url"], [type="datetime-local"])', 'input'],
-    ['textarea', 'textarea'], ['label.flxi-field', 'label'], ['select', 'select'],
-    ...['table', 'thead', 'tbody', 'tr', 'th', 'td'].map(tag => [tag === 'table' ? 'table.flxi-table' : '.flxi-table ' + tag, tag] as const),
-  ] as const;
-  for (const [selector, template] of fields) {
-    const source = controls.querySelector(template);
-    if (!source) continue;
-    for (const node of root.querySelectorAll(selector)) {
-      if (node.hasAttribute('data-slot') || node.closest('.wp-editor-wrap, .mce-container, .media-modal')) continue;
-      node.classList.add(...source.classList);
-      for (const attr of source.attributes) {
-        if (attr.name.startsWith('data-') && !node.hasAttribute(attr.name)) node.setAttribute(attr.name, attr.value);
-      }
-      if (template === 'select' && source.parentElement) {
-        const wrapper = source.parentElement.cloneNode(true) as HTMLElement;
-        node.replaceWith(wrapper);
-        wrapper.querySelector('select')!.replaceWith(node);
-      }
-    }
-  }
-}
-
-/** Moves the page's hidden island (flux-ui.php) into the screen while it is open. */
-function IslandNode({ id }: { id: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = document.querySelector<HTMLElement>(`[data-flxi-island="${CSS.escape(id)}"]`);
-    const home = el?.parentElement ?? null;
-    const box = ref.current;
-    if (!el || !box) return;
-    applyIslandControls(el);
-    box.appendChild(el);
-    // TinyMCE started while the island was hidden and kept its 100px minimum: give it the height of its textarea rows.
-    const fit = () =>
-      el.querySelectorAll<HTMLTextAreaElement>('textarea.wp-editor-area').forEach((ta) => {
-        const frame = el.querySelector<HTMLIFrameElement>('#' + CSS.escape(ta.id) + '_ifr');
-        const want = Math.round((ta.rows || 10) * 19.5 + 14);
-        if (frame && frame.offsetHeight < want) frame.style.height = want + 'px';
-      });
-    fit();
-    const late = window.setTimeout(fit, 400);
-    return () => {
-      window.clearTimeout(late);
-      if (home && el.parentElement === box) home.appendChild(el);
-    };
-  }, [id]);
-  return <div ref={ref} className="flxmail-islandslot" />;
 }

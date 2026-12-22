@@ -118,11 +118,25 @@ add_action(
 );
 
 /**
- * Taslağı gönderir.
+ * Taslağı gönderir. Aynı taslak için ikinci istek (çift tıklama, ikinci sekme, AI aracı) beklemeden döner:
+ * e-posta iki kez gitmez.
  *
- * @return array ok, error, mail_id
+ * @return array ok, error, mail_id (busy: şu an gönderiliyor; field: hatanın alanı)
  */
 function flxi_draft_send( $draft_id ) {
+	$lock  = 'flxi_draft_send_' . (int) $draft_id;
+	$token = flx_background_lock( $lock, 5 * MINUTE_IN_SECONDS );
+	if ( ! $token ) {
+		return array( 'ok' => false, 'busy' => true, 'error' => __( 'This email is being sent right now.', 'flx-mail' ) );
+	}
+	try {
+		return flxi_draft_send_now( $draft_id );
+	} finally {
+		flx_background_unlock( $lock, $token );
+	}
+}
+
+function flxi_draft_send_now( $draft_id ) {
 	$d = flxi_draft_get( $draft_id );
 	if ( ! $d ) {
 		return array( 'ok' => false, 'error' => __( 'Draft not found.', 'flx-mail' ) );
@@ -133,15 +147,15 @@ function flxi_draft_send( $draft_id ) {
 	$to = flxi_mime_addresses( $d['to_list'] );
 	$cc = flxi_mime_addresses( $d['cc_list'] );
 	if ( ! $to ) {
-		return array( 'ok' => false, 'error' => __( 'No recipient (To) or the address is invalid.', 'flx-mail' ) );
+		return array( 'ok' => false, 'field' => 'to', 'error' => __( 'No recipient (To) or the address is invalid.', 'flx-mail' ) );
 	}
 	if ( '' === trim( (string) $d['subject'] ) ) {
-		return array( 'ok' => false, 'error' => __( 'Subject is empty.', 'flx-mail' ) );
+		return array( 'ok' => false, 'field' => 'subject', 'error' => __( 'Subject is empty.', 'flx-mail' ) );
 	}
 	$limits = flxi_limits();
 	if ( $limits['recipients'] && count( $to ) + count( $cc ) > $limits['recipients'] ) {
 		/* translators: %s: sayı */
-		return array( 'ok' => false, 'error' => sprintf( __( 'An email can have at most %s recipients.', 'flx-mail' ), number_format_i18n( $limits['recipients'] ) ) );
+		return array( 'ok' => false, 'field' => 'to', 'error' => sprintf( __( 'An email can have at most %s recipients.', 'flx-mail' ), number_format_i18n( $limits['recipients'] ) ) );
 	}
 
 	$orig    = $d['reply_to_id'] ? flxi_mailbox_get( $d['reply_to_id'] ) : null;

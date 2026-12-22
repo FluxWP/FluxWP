@@ -6,26 +6,28 @@ import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxMailLog, FlxMailLogs } from '@fluxwp/graphql/operations';
 import { ListBar, ListPages, Loading, listPerPage } from '@fluxwp/ui';
 import { Badge, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
-import { errorText, MailDialog, useMail } from './common';
+import { cursorAt, errorText, MailDialog, useMail } from './common';
 
 const LIST = 'flxi-log';
-/** Offset cursor of flx_gql_paginate. */
-const cursorAt = (offset: number): string | undefined => (offset > 0 ? btoa('flxo:' + (offset - 1)) : undefined);
 
-export function LogsPage({ initialStatus = '', initialTemplate = '', initialCampaign = '' }: { initialStatus?: string; initialTemplate?: string; initialCampaign?: string }) {
+export function LogsPage({ initialStatus = '', initialTemplate = '', initialCampaign = '', initialSearch = '' }: { initialStatus?: string; initialTemplate?: string; initialCampaign?: string; initialSearch?: string }) {
   const { t } = useMail();
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  const [q, setQ] = useState(initialSearch);
   const [status, setStatus] = useState(initialStatus);
   const [channel, setChannel] = useState('');
   const [template, setTemplate] = useState(initialTemplate);
   const [campaign, setCampaign] = useState(initialCampaign);
-  const [per, setPer] = useState(() => listPerPage(LIST, 20));
+  const [per, setPer] = useState(() => Math.min(50, listPerPage(LIST, 20)));
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<number | null>(null);
   useEffect(() => setStatus(initialStatus), [initialStatus]);
   useEffect(() => setTemplate(initialTemplate), [initialTemplate]);
   useEffect(() => setCampaign(initialCampaign), [initialCampaign]);
+  useEffect(() => {
+    setSearch(initialSearch);
+    setQ(initialSearch);
+  }, [initialSearch]);
   useEffect(() => setPage(1), [q, status, channel, template, campaign, per]);
 
   const list = useFlxQuery(
@@ -141,13 +143,13 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
           </div>
         </Card>
       )}
-      <ListPages id={LIST} total={total} per={per} page={page} onPage={setPage} onPer={setPer} />
+      <ListPages id={LIST} total={total} per={per} page={page} onPage={setPage} onPer={setPer} options={[10, 20, 50]} />
       {open !== null ? <LogDialog id={open} onClose={() => setOpen(null)} /> : null}
     </div>
   );
 }
 
-function LogDialog({ id, onClose }: { id: number; onClose: () => void }) {
+export function LogDialog({ id, onClose }: { id: number; onClose: () => void }) {
   const { t } = useMail();
   const q = useFlxQuery(FlxMailLog, { id });
   const r = q.data?.flxMailLog;

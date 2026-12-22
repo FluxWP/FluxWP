@@ -3349,3 +3349,27 @@ msgstr "Sunucu ve hesap"
 
 msgid "Connection saved. Scan the QR to finish."
 msgstr "Bağlantı kaydedildi. Bitirmek için QR'ı tarayın."
+
+msgid "This person is already on the list."
+msgstr "Bu kişi zaten listede."
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr "Netgsm zamanlanan mesajları iptal etti."
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr "Teslim raporu istendi. Birkaç dakika içinde gelir."
+
+msgid "This email is being sent right now."
+msgstr "Bu e-posta şu anda gönderiliyor."
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr "Form eskimiş. Sayfayı yenileyip yeniden deneyin."
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr "Bu gönderim zaten başlatıldı. Yeniden göndermeden önce kuyruğa bakın."
+
+msgid "This send was already started."
+msgstr "Bu gönderim zaten başlatıldı."
+
+msgid "Layout not found."
+msgstr "Şablon bulunamadı."

@@ -1010,6 +1010,14 @@
     "Hourly limit reached": "時間制限あり",
     "Daily limit reached": "日数制限あり",
     "Bulk WhatsApp paused: %s": "巻物 WhatsApp 一時停止 %s",
-    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "数行のメッセージが失敗したので、一括送信が30分間停止し、番号が接続されていることを確認します。"
+    "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.": "数行のメッセージが失敗したので、一括送信が30分間停止し、番号が接続されていることを確認します。",
+    "This person is already on the list.": "この人はすでにリストにあります。",
+    "Netgsm cancelled the scheduled messages.": "Netgsm が予約メッセージを取り消しました。",
+    "The delivery report was requested. It arrives within a few minutes.": "配信レポートを要求しました。数分で届きます。",
+    "This email is being sent right now.": "このメールは現在送信中です。",
+    "The form is out of date. Reload the page and try again.": "フォームが古くなっています。ページを再読み込みしてやり直してください。",
+    "This send was already started. Check the queue before sending again.": "この送信はすでに開始されています。再送する前にキューを確認してください。",
+    "This send was already started.": "この送信はすでに開始されています。",
+    "Layout not found.": "レイアウトが見つかりません。"
   }
 }

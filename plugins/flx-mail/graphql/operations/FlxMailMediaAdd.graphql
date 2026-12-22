@@ -1,0 +1,6 @@
+mutation FlxMailMediaAdd($input: FlxMailMediaAddInput!) {
+  flxMailMediaAdd(input: $input) {
+    url
+    errors { code message field }
+  }
+}

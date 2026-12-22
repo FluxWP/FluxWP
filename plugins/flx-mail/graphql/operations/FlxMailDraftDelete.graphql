@@ -1,0 +1,6 @@
+mutation FlxMailDraftDelete($input: FlxMailDraftDeleteInput!) {
+  flxMailDraftDelete(input: $input) {
+    status { ...FlxMailMailboxStatus }
+    errors { field message code }
+  }
+}

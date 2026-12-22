@@ -3022,3 +3022,27 @@ msgstr "Bulk WhatsApp 暂停: %s"
 
 msgid "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself."
 msgstr "row中的一些信息没有成功,因此散装的发送时间为30分钟,检查数字是否相连;问题本身继续存在。"
+
+msgid "This person is already on the list."
+msgstr "此人已在列表中。"
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr "Netgsm 已取消预定的消息。"
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr "已请求送达报告，几分钟内会收到。"
+
+msgid "This email is being sent right now."
+msgstr "此邮件正在发送。"
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr "表单已过期。请刷新页面后重试。"
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr "此发送已开始。再次发送前请查看队列。"
+
+msgid "This send was already started."
+msgstr "此发送已开始。"
+
+msgid "Layout not found."
+msgstr "未找到布局。"
