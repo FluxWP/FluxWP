@@ -10,7 +10,6 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/flux-ui.php';
 require_once __DIR__ . '/page-send.php';
 require_once __DIR__ . '/page-queue.php';
-require_once __DIR__ . '/page-blocklist.php';
 require_once __DIR__ . '/page-connections.php';
 require_once __DIR__ . '/page-mailbox.php';
 

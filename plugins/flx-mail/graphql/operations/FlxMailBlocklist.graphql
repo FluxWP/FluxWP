@@ -1,0 +1,25 @@
+query FlxMailBlocklist($first: Int, $after: String, $type: FlxMailBlockKind, $channel: FlxMailChannel, $search: String) {
+  flxMailFullBlocks
+  flxMailBlocklist(first: $first, after: $after, type: $type, channel: $channel, search: $search) {
+    totalCount
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      id
+      databaseId
+      kind
+      channel
+      channelLabel
+      recipient
+      address
+      email
+      name
+      personUrl
+      chatUrl
+      at { ...FlxMailDate }
+      how
+      reason
+      said
+      lastSent { logId text at { ...FlxMailDate short } campaignId campaign source }
+    }
+  }
+}

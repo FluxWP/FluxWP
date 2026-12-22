@@ -1,0 +1,21 @@
+/* Blocklist, Queue and Send. The rest of the classic look comes from flxi.css and reui.css. */
+.flxmail .flxi-bl-toolbar { display: flex; justify-content: flex-end; margin: -4px 0 12px; }
+.flxmail .flxi-bl-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.flxmail .flxi-wrap .flxi-bl-form .flxi-field { margin: 0; }
+.flxmail .flxi-table--bl td { white-space: normal; }
+.flxmail .flxi-bl-name { font-weight: 600; text-decoration: none; }
+.flxmail .flxi-bl-sub { margin-top: 2px; }
+.flxmail .flxi-bl-detail { min-width: 240px; }
+.flxmail .flxi-bl-detail > div + div { margin-top: 4px; }
+.flxmail .flxi-bl-detail q { font-style: italic; }
+.flxmail .flxi-bl-k { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--flux-text-muted); margin-inline-end: 4px; }
+.flxmail .flxi-table td.flxi-bl-act { text-align: end; white-space: nowrap; }
+@media (max-width: 782px) {
+	.flxmail .flxi-bl-form { grid-template-columns: minmax(0, 1fr); }
+	.flxmail .flxi-table--bl thead { display: none; }
+	.flxmail .flxi-table--bl, .flxmail .flxi-table--bl tbody { display: block; }
+	.flxmail .flxi-table--bl tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--flux-border); }
+	.flxmail .flxi-table--bl td { display: block; border: 0; padding: 3px 0; min-width: 0; height: auto; }
+	.flxmail .flxi-table--bl td.flxi-nowrap { white-space: normal; }
+	.flxmail .flxi-table td.flxi-bl-act { text-align: start; }
+}

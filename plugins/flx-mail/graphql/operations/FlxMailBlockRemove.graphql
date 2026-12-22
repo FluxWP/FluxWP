@@ -1,0 +1,6 @@
+mutation FlxMailBlockRemove($input: FlxMailBlockRemoveInput!) {
+  flxMailBlockRemove(input: $input) {
+    message
+    errors { code message field }
+  }
+}

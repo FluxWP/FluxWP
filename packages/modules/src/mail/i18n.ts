@@ -22,3 +22,12 @@ export function translator(locale: string): Translate {
     return params ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m)) : text;
   };
 }
+
+/** Fills the WordPress placeholders of a text shared with PHP: %s, %d, %1$s … */
+export function fmt(text: string, ...args: (string | number)[]): string {
+  let i = 0;
+  return text.replace(/%(?:(\d+)\$)?[sd]/g, (m, pos: string | undefined) => {
+    const v = args[pos ? Number(pos) - 1 : i++];
+    return v === undefined ? m : String(v);
+  });
+}

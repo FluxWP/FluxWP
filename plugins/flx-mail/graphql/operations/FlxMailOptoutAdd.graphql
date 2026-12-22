@@ -1,0 +1,7 @@
+mutation FlxMailOptoutAdd($input: FlxMailOptoutAddInput!) {
+  flxMailOptoutAdd(input: $input) {
+    added
+    message
+    errors { code message field }
+  }
+}

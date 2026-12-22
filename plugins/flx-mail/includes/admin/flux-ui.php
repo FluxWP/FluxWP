@@ -41,7 +41,6 @@ function flxi_island_pages(): array {
 	return array(
 		'flxi-gonder'      => 'flxi_page_send',
 		'flxi-kuyruk'      => 'flxi_page_queue',
-		'flxi-kara-liste'  => 'flxi_page_blocklist',
 	);
 }
 
@@ -135,6 +134,22 @@ function flxi_flux_start(): string {
 			return 'logs?' . http_build_query( $q_args );
 		}
 	}
+	if ( 'blocklist' === $start ) {
+		$q_args = array();
+		foreach ( array( 'type' => array( 'block', 'optout' ), 'channel' => array( 'email', 'whatsapp', 'sms' ) ) as $k => $allowed ) {
+			$v = isset( $_GET[ $k ] ) ? sanitize_key( wp_unslash( $_GET[ $k ] ) ) : '';
+			if ( in_array( $v, $allowed, true ) ) {
+				$q_args[ $k ] = $v;
+			}
+		}
+		$v = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+		if ( '' !== $v ) {
+			$q_args['s'] = $v;
+		}
+		if ( $q_args ) {
+			return 'blocklist?' . http_build_query( $q_args );
+		}
+	}
 	if ( 'connections' === $start ) {
 		// Old links (system check, Flux Chat line health) keep working: edit=ID|new, type, copy, wa_connect, wa_number, wac_setup.
 		$q_args = array();
@@ -212,6 +227,17 @@ function flxi_preload_for( string $start ): array {
 				$vars['campaign'] = absint( $q['campaign'] );
 			}
 			return array( array( 'FlxMailLogs', $vars ) );
+		case 'blocklist':
+			$vars = array( 'first' => 20 );
+			foreach ( array( 'type', 'channel' ) as $k ) {
+				if ( isset( $q[ $k ] ) && is_string( $q[ $k ] ) && '' !== $q[ $k ] ) {
+					$vars[ $k ] = strtoupper( $q[ $k ] );
+				}
+			}
+			if ( isset( $q['s'] ) && is_string( $q['s'] ) && '' !== $q['s'] ) {
+				$vars['search'] = $q['s'];
+			}
+			return array( array( 'FlxMailBlocklist', $vars ) );
 		case 'settings':
 			return array( array( 'FlxMailSettings', array() ) );
 		case 'connections':

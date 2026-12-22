@@ -1,0 +1,6 @@
+mutation FlxMailOptoutRemove($input: FlxMailOptoutRemoveInput!) {
+  flxMailOptoutRemove(input: $input) {
+    message
+    errors { code message field }
+  }
+}

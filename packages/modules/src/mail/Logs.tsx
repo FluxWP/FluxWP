@@ -6,11 +6,9 @@ import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxMailLog, FlxMailLogs } from '@fluxwp/graphql/operations';
 import { ListBar, ListPages, Loading, listPerPage } from '@fluxwp/ui';
 import { Badge, Card, Input, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
-import { errorText, MailDialog, useMail } from './common';
+import { cursorAt, errorText, MailDialog, useMail } from './common';
 
 const LIST = 'flxi-log';
-/** Offset cursor of flx_gql_paginate. */
-const cursorAt = (offset: number): string | undefined => (offset > 0 ? btoa('flxo:' + (offset - 1)) : undefined);
 
 export function LogsPage({ initialStatus = '', initialTemplate = '', initialCampaign = '' }: { initialStatus?: string; initialTemplate?: string; initialCampaign?: string }) {
   const { t } = useMail();
@@ -147,7 +145,7 @@ export function LogsPage({ initialStatus = '', initialTemplate = '', initialCamp
   );
 }
 
-function LogDialog({ id, onClose }: { id: number; onClose: () => void }) {
+export function LogDialog({ id, onClose }: { id: number; onClose: () => void }) {
   const { t } = useMail();
   const q = useFlxQuery(FlxMailLog, { id });
   const r = q.data?.flxMailLog;

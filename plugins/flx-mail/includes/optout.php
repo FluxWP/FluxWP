@@ -413,36 +413,6 @@ function flxi_sent_pending( $phone, $body = null ) {
 	return false;
 }
 
-/* ------------------------------------------------------------------ */
-/* Yönetim: listeye elle ekle / çıkar                                  */
-/* ------------------------------------------------------------------ */
-
-add_action(
-	'admin_post_flxi_optout_add',
-	function () {
-		flxi_check( 'flxi_optout' );
-		$in = wp_unslash( $_POST ); // phpcs:ignore
-		$ch = sanitize_key( $in['channel'] ?? 'whatsapp' );
-		$ch = in_array( $ch, array( 'whatsapp', 'sms' ), true ) ? $ch : 'whatsapp';
-		$to = sanitize_text_field( $in['recipient'] ?? '' );
-		if ( '' === flxi_optout_key( $ch, $to ) ) {
-			flxi_redirect( flxi_admin_url( 'flxi-kara-liste' ), '', __( 'Enter a valid phone number.', 'flx-mail' ) );
-		}
-		flxi_optout_add( $ch, $to, '', 'admin', array( 'note' => $in['note'] ?? '' ) );
-		flxi_redirect( flxi_admin_url( 'flxi-kara-liste' ), __( 'Added to the opt-out list.', 'flx-mail' ) );
-	}
-);
-
-add_action(
-	'admin_post_flxi_optout_remove',
-	function () {
-		flxi_check( 'flxi_optout_remove' );
-		$in = wp_unslash( $_POST ); // phpcs:ignore
-		flxi_optout_remove( sanitize_key( $in['channel'] ?? '' ), sanitize_text_field( $in['recipient'] ?? '' ), 'admin' );
-		flxi_redirect( flxi_back( flxi_admin_url( 'flxi-kara-liste' ) ), __( 'Removed from the opt-out list. Promotional messages will be sent to this person again.', 'flx-mail' ) );
-	}
-);
-
 /** Bekleyen işaretteki kampanya (son 2 dk, bu numara ve metin). 0: yok. */
 function flxi_sending_campaign( $phone, $body = null ) {
 	$k = flxi_pending_key( $phone );

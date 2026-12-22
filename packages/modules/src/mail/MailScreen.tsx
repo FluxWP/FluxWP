@@ -9,25 +9,25 @@ import { FlxMailTemplate } from '@fluxwp/graphql/operations';
 import { Loading, Screen } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator } from './i18n';
-import { ISLANDS, MailContext, type MailCtx, type Page } from './common';
+import { adminHref, ISLANDS, MailContext, type MailCtx, type Page } from './common';
+import { useSections } from './useSections';
 import { SettingsPage } from './Settings';
 import { TemplatesPage } from './Templates';
 import { LogsPage } from './Logs';
+import { BlocklistPage } from './Blocklist';
 import { SystemPage } from './System';
 import { ConnectionsPage } from './Connections';
 import './mail.css';
 import './flxi.css';
 import './reui.css';
+import './delivery.css';
 
 interface Route {
   page: Page;
   key: string | null;
-  status: string;
-  template: string;
-  campaign: string;
   section: string;
-  /** The whole query of the route (Connections: edit, type, copy, wa_connect …). */
-  qs: string;
+  /** The arguments of the route (log filters, queue campaign, connection flows …). */
+  q: URLSearchParams;
 }
 interface Toast {
   id: number;
@@ -35,44 +35,53 @@ interface Toast {
   kind: 'ok' | 'error';
 }
 
-const PAGES: Page[] = ['templates', 'send', 'queue', 'logs', 'blocklist', 'connections', 'settings', 'system'];
+/** wp-admin page of each tab. */
+const SLUGS: Record<Page, string> = {
+  templates: 'flxi',
+  send: 'flxi-gonder',
+  queue: 'flxi-kuyruk',
+  logs: 'flxi-kayitlar',
+  blocklist: 'flxi-kara-liste',
+  connections: 'flxi-baglantilar',
+  settings: 'flxi-ayarlar',
+  system: 'flxi-sistem',
+};
+const isPage = (v: string): v is Page => Object.prototype.hasOwnProperty.call(SLUGS, v);
+/** Address arguments of old links (admin.php?page=flxi-kayitlar&status=failed). PHP starts the screen on them. */
+const ARGS = ['key', 'status', 'template', 'campaign', 'type', 'channel', 's', 'edit', 'copy', 'wa_connect', 'wa_number', 'wac_setup'];
 
-function parseStart(start: string | undefined): Route {
-  if (!start) return { page: 'templates', key: null, status: '', template: '', campaign: '', section: '', qs: '' };
-  if (start.startsWith('edit:')) return { page: 'templates', key: start.slice(5), status: '', template: '', campaign: '', section: '', qs: '' };
-  const [path = '', qs = ''] = start.split('?');
-  const page = (PAGES as string[]).includes(path) ? (path as Page) : 'templates';
-  const params = new URLSearchParams(qs);
-  return {
-    page,
-    key: params.get('key'),
-    status: params.get('status') ?? '',
-    template: params.get('template') ?? '',
-    campaign: params.get('campaign') ?? '',
-    section: '',
-    qs,
-  };
+function parseRoute(hash: string, start: string | undefined): Route {
+  const local = hash.startsWith('#/');
+  const raw = local ? hash.slice(2) : start ?? '';
+  if (raw.startsWith('edit:')) return { page: 'templates', key: raw.slice(5), section: '', q: new URLSearchParams() };
+  const [path = '', qs = ''] = raw.split('?');
+  if (local && !isPage(path)) return parseRoute('', start);
+  const q = new URLSearchParams(qs);
+  return { page: isPage(path) ? path : 'templates', key: q.get('key'), section: local ? q.get('section') ?? '' : hash.replace(/^#/, ''), q };
 }
 
-function parseHash(start: string | undefined): Route {
-  const raw = window.location.hash.replace(/^#\/?/, '');
-  if (!raw) return parseStart(start);
-  const [path = '', qs = ''] = raw.split('?');
-  if ((PAGES as string[]).includes(path)) {
-    const params = new URLSearchParams(qs);
-    return {
-      page: path as Page,
-      key: params.get('key'),
-      status: params.get('status') ?? '',
-      template: params.get('template') ?? '',
-      campaign: params.get('campaign') ?? '',
-      section: '',
-      qs,
-    };
+/** The real address of a Mail address: the menu page of the tab, and a hash only when the tab has arguments. */
+function mailUrl(source: URL, initial: boolean): string | null {
+  const url = new URL(source);
+  const from = (Object.keys(SLUGS) as Page[]).find((p) => SLUGS[p] === url.searchParams.get('page'));
+  if (!from) return null;
+  const extra = [...url.searchParams].filter(([k]) => k !== 'page');
+  if (extra.length) {
+    if (!initial || extra.some(([k]) => !ARGS.includes(k))) return null;
+    url.search = '';
+    url.searchParams.set('page', SLUGS[from]);
+    if (!url.hash) url.hash = '#/' + from + '?' + new URLSearchParams(extra).toString();
   }
-  const base = parseStart(start);
-  if (!window.location.hash.startsWith('#/')) return { ...base, section: raw };
-  return base;
+  if (!url.hash) return url.href;
+  // An anchor of the open page (Settings sections) is the browser's.
+  if (!url.hash.startsWith('#/')) return url.searchParams.get('page') === new URL(window.location.href).searchParams.get('page') ? null : url.href;
+  const [path = '', qs = ''] = url.hash.slice(2).split('?');
+  if (!isPage(path)) return null;
+  // Flux Speed can own the system screen: then this tab has no menu page of its own.
+  if (path === 'system' && !document.querySelector('#adminmenu a[href*="page=flxi-sistem"]')) return url.href;
+  url.searchParams.set('page', SLUGS[path]);
+  if (!qs) url.hash = '';
+  return url.href;
 }
 
 export function MailScreen() {
@@ -92,45 +101,36 @@ function Mail() {
   const { i18n } = useTranslation();
   const t = useMemo(() => translator(i18n.language), [i18n.language]);
   const viewer = useFlxViewer();
-  const [route, setRoute] = useState<Route>(() => parseHash(host.startPage));
+  const root = useRef<HTMLDivElement>(null);
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash, host.startPage));
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const wp = host.mode === 'wp';
 
-  useEffect(() => {
-    const on = () => setRoute(parseHash(host.startPage));
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
-  }, [host.startPage]);
-
+  const open = useSections({
+    root,
+    wp,
+    start: host.startPage,
+    resolve: mailUrl,
+    show: (hash, start) => setRoute(parseRoute(hash, start)),
+    load: (hash) => {
+      const [path = '', qs = ''] = hash.slice(2).split('?');
+      if (!isPage(path) || path === 'system') return false;
+      host.openUrl(adminHref(host.adminUrl, SLUGS[path]) + (qs ? '&' + qs : ''));
+      return true;
+    },
+  });
   const go = useCallback(
     (page: Page, query?: Record<string, string>) => {
       const slug = ISLANDS[page];
       if (slug) {
         // The island arrives with its page only.
-        host.openUrl((host.adminUrl ?? '/wp-admin/') + 'admin.php?page=' + slug);
+        host.openUrl(adminHref(host.adminUrl, slug));
         return;
       }
-      const params = new URLSearchParams();
-      Object.entries(query ?? {}).forEach(([k, v]) => {
-        if (v) params.set(k, v);
-      });
-      const qs = params.toString();
-      // The editor scripts are enqueued on the templates page. Other Mail tabs can open without them.
-      if (page === 'templates' && host.mode === 'wp' && host.adminUrl && !(window as { wp?: { editor?: { initialize?: unknown } } }).wp?.editor?.initialize) {
-        host.openUrl(host.adminUrl + 'admin.php?page=flxi' + (qs ? '&' + qs : ''));
-        return;
-      }
-      window.location.hash = '/' + page + (qs ? '?' + qs : '');
-      setRoute({
-        page,
-        key: query?.key ?? null,
-        status: query?.status ?? '',
-        template: query?.template ?? '',
-        campaign: query?.campaign ?? '',
-        section: '',
-        qs,
-      });
+      const qs = new URLSearchParams(Object.entries(query ?? {}).filter(([, v]) => v)).toString();
+      open('#/' + page + (qs ? '?' + qs : ''));
     },
-    [host],
+    [host, open],
   );
 
   const toast = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
@@ -139,11 +139,10 @@ function Mail() {
     window.setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), kind === 'error' ? 7000 : 3500);
   }, []);
 
-  const ctx = useMemo<MailCtx>(() => ({ t, page: route.page, go, toast, logStatus: route.status }), [t, route.page, route.status, go, toast]);
+  const ctx = useMemo<MailCtx>(() => ({ t, page: route.page, go, toast, adminUrl: host.adminUrl }), [t, route.page, go, toast, host.adminUrl]);
   const caps = viewer.data?.flxViewer.capabilities;
   const allowed = caps ? caps.includes('flxi_manage') || caps.includes('manage_options') : undefined;
 
-  const wp = host.mode === 'wp';
   const nav: { page: Page; label: string }[] = [
     { page: 'templates', label: t('Emails') },
     ...(wp
@@ -153,7 +152,7 @@ function Mail() {
         ]
       : []),
     { page: 'logs', label: t('Log') },
-    ...(wp ? [{ page: 'blocklist' as Page, label: t('Blocklist') }] : []),
+    { page: 'blocklist', label: t('Blocklist') },
     { page: 'connections', label: t('Connections') },
     { page: 'settings', label: t('Settings') },
     { page: 'system', label: t('System check') },
@@ -179,7 +178,7 @@ function Mail() {
   const tpl = useFlxQuery(FlxMailTemplate, { key: route.key ?? '' }, { enabled: route.page === 'templates' && !!route.key && allowed === true });
   const editing = route.page === 'templates' && route.key ? tpl.data?.flxMailTemplate : undefined;
   if (editing) {
-    const all = (host.adminUrl ?? '/wp-admin/') + 'admin.php?page=flxi';
+    const all = adminHref(host.adminUrl, 'flxi');
     head[0] = editing.label;
     head[1] = (
       <>
@@ -200,7 +199,7 @@ function Mail() {
   const island = ISLANDS[route.page];
   // Opened in place from another screen: the island is not on this page, load it.
   useEffect(() => {
-    if (island && wp && !document.querySelector(`[data-flxi-island="${route.page}"]`)) location.assign((host.adminUrl ?? '/wp-admin/') + 'admin.php?page=' + island);
+    if (island && wp && !document.querySelector(`[data-flxi-island="${route.page}"]`)) location.assign(adminHref(host.adminUrl, island));
   }, [island, wp, route.page, host.adminUrl]);
 
   return (
@@ -215,16 +214,17 @@ function Mail() {
             {allowed ? (
               <>
                 {route.page === 'templates' ? <TemplatesPage editKey={route.key} onEdit={(key) => go('templates', key ? { key } : undefined)} /> : null}
-                {route.page === 'logs' ? <LogsPage initialStatus={route.status} initialTemplate={route.template} initialCampaign={route.campaign} /> : null}
+                {route.page === 'logs' ? <LogsPage initialStatus={route.q.get('status') ?? ''} initialTemplate={route.q.get('template') ?? ''} initialCampaign={route.q.get('campaign') ?? ''} /> : null}
+                {route.page === 'blocklist' ? <BlocklistPage type={route.q.get('type') ?? ''} channel={route.q.get('channel') ?? ''} search={route.q.get('s') ?? ''} /> : null}
                 {route.page === 'settings' ? <SettingsPage section={route.section} /> : null}
-                {route.page === 'connections' ? <ConnectionsPage qs={route.qs} /> : null}
+                {route.page === 'connections' ? <ConnectionsPage qs={route.q.toString()} /> : null}
                 {route.page === 'system' ? <SystemPage /> : null}
               </>
             ) : null}
           </>
         )}
       </Screen>
-      <div className="flxmail-toasts">
+      <div ref={root} className="flxmail-toasts">
         {toasts.map((x) => (
           <div key={x.id} role={x.kind === 'error' ? 'alert' : 'status'} className={'flxmail-toast' + (x.kind === 'error' ? ' is-error' : '')}>
             {x.text}

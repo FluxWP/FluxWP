@@ -1,20 +1,26 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { useOverlay } from '@fluxwp/ui';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@fluxwp/ui/reui';
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '@fluxwp/ui/reui';
 import type { Translate } from './i18n';
 
 export type Page = 'templates' | 'send' | 'queue' | 'logs' | 'blocklist' | 'connections' | 'settings' | 'system';
 
 /** Pages PHP prints (the page sends them hidden; the screen shows them under its header): wp-admin slug. */
-export const ISLANDS: Partial<Record<Page, string>> = { send: 'flxi-gonder', queue: 'flxi-kuyruk', blocklist: 'flxi-kara-liste' };
+export const ISLANDS: Partial<Record<Page, string>> = { send: 'flxi-gonder', queue: 'flxi-kuyruk' };
 
 export interface MailCtx {
   t: Translate;
   page: Page;
   go: (page: Page, query?: Record<string, string>) => void;
   toast: (text: string, kind?: 'ok' | 'error') => void;
-  logStatus: string;
+  adminUrl: string | undefined;
 }
+
+/** Offset cursor of flx_gql_paginate. */
+export const cursorAt = (offset: number): string | undefined => (offset > 0 ? btoa('flxo:' + (offset - 1)) : undefined);
+
+/** Address of a wp-admin page. */
+export const adminHref = (adminUrl: string | undefined, page: string): string => (adminUrl ?? '/wp-admin/') + 'admin.php?page=' + page;
 
 export const MailContext = createContext<MailCtx | null>(null);
 
@@ -60,5 +66,23 @@ export function MailDialog({ title, className = '', onClose, children }: { title
         {children}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Asks before an action that cannot be taken back quietly. */
+export function ConfirmDialog({ title, text, yes, danger = false, busy = false, onYes, onClose }: { title: string; text: string; yes: string; danger?: boolean; busy?: boolean; onYes: () => void; onClose: () => void }) {
+  const { t } = useMail();
+  return (
+    <MailDialog className="flxi-confirm-dialog" title={title} onClose={onClose}>
+      <p>{text}</p>
+      <div className="flxi-actions">
+        <Button variant="outline" type="button" onClick={onClose}>
+          {t('Cancel')}
+        </Button>
+        <Button variant={danger ? 'destructive' : 'default'} type="button" disabled={busy} onClick={onYes}>
+          {yes}
+        </Button>
+      </div>
+    </MailDialog>
   );
 }
