@@ -31,6 +31,10 @@ final class FLXBK_Section_Block {
 		add_filter( 'flx_readable_content', array( 'FLXBK_Section_Text', 'readable' ), 10, 2 );
 		FLXBK_Section_Outline::init();
 		FLXBK_Section_Assets::init();
+		if ( is_admin() ) {
+			FLXBK_Section_Editor::init();
+		}
+		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'patterns_for_rest' ), 10, 3 );
 		if ( isset( $_GET['flx_section_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			FLXBK_Section_Preview::init();
 		}
@@ -48,6 +52,21 @@ final class FLXBK_Section_Block {
 				'variation_callback' => array( __CLASS__, 'variations' ),
 			)
 		);
+	}
+
+	/**
+	 * Filter: the editor may ask for the patterns over REST.
+	 *
+	 * @param mixed $result  Result.
+	 * @param mixed $server  Server.
+	 * @param mixed $request Request.
+	 * @return mixed
+	 */
+	public static function patterns_for_rest( $result, $server = null, $request = null ) {
+		if ( $request instanceof WP_REST_Request && '/wp/v2/block-patterns/patterns' === $request->get_route() && current_user_can( 'edit_posts' ) ) {
+			FLXBK_Section_Pages::patterns();
+		}
+		return $result;
 	}
 
 	/**

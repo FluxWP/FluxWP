@@ -292,8 +292,12 @@ final class FLXBK_Section_View {
 	 */
 	public function image( string $key = 'image', array $args = array() ): string {
 		$v = $this->value( $key );
+		$ratio = $args['ratio'] ?? '';
+		$style = preg_match( '#^\d+(\.\d+)?/\d+(\.\d+)?$#', $ratio ) ? ' style="aspect-ratio:' . $ratio . '"' : '';
+		$class = esc_attr( trim( 'flx-media ' . ( $args['class'] ?? '' ) ) );
 		if ( ! is_array( $v ) || ! wp_attachment_is_image( (int) $v['id'] ) ) {
-			return '';
+			// Visitors see no box; in the editor there is one to click on.
+			return $this->c->preview && isset( $this->fields[ $key ] ) ? '<div class="' . $class . ' flx-media--none" data-flx-f="' . esc_attr( $this->path . $key ) . '"' . $style . '>' . FLXBK_Section_Icons::svg( 'image' ) . '</div>' : '';
 		}
 		$attr = array(
 			'class'    => 'flx-media__img',
@@ -316,10 +320,8 @@ final class FLXBK_Section_View {
 		if ( $this->c->preview ) {
 			$attr['data-flx-f'] = $this->path . $key;
 		}
-		$img   = wp_get_attachment_image( (int) $v['id'], $args['size'] ?? 'large', false, $attr );
-		$ratio = $args['ratio'] ?? '';
-		$style = preg_match( '#^\d+(\.\d+)?/\d+(\.\d+)?$#', $ratio ) ? ' style="aspect-ratio:' . $ratio . '"' : '';
-		return '' === $img ? '' : '<div class="' . esc_attr( trim( 'flx-media ' . ( $args['class'] ?? '' ) ) ) . '"' . $style . '>' . $img . '</div>';
+		$img = wp_get_attachment_image( (int) $v['id'], $args['size'] ?? 'large', false, $attr );
+		return '' === $img ? '' : '<div class="' . $class . '"' . $style . '>' . $img . '</div>';
 	}
 
 	/**

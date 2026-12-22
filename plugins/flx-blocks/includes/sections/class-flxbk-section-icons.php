@@ -77,7 +77,7 @@ final class FLXBK_Section_Icons {
 	 *
 	 * @param string $name Name.
 	 */
-	private static function body( string $name ): string {
+	public static function body( string $name ): string {
 		foreach ( self::groups() as $icons ) {
 			if ( isset( $icons[ $name ] ) ) {
 				return (string) $icons[ $name ];
