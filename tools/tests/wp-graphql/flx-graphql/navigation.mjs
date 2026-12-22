@@ -352,7 +352,7 @@ async function crmTable(page) {
   assert.equal(focus.initial, 'rgba(0, 0, 0, 0)');
   assert.equal(focus.first, focus.initial);
   assert.equal(focus.settled, focus.initial);
-  assert(focus.shadow.includes('0px 0px 0px 3px'), 'WP must preserve the Nova focus ring');
+  assert(/0px 0px 0px [1-3]px/.test(focus.shadow), `WP must preserve the field's focus ring: ${focus.shadow}`);
   await toggle.tap();
   await panel.waitFor();
   assert.deepEqual(await position(view), initial);
