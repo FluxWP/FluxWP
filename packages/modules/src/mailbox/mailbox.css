@@ -267,7 +267,8 @@
 }
 /* The admin's bottom bar lies over the page; it hides while a field has the focus. */
 @media (max-width: 782px) {
-	html:not(.flxa-kb) body.flxa-has-bottom .flxm-compose__foot { bottom: calc(67px + env(safe-area-inset-bottom)); }
+	body.flxa-has-bottom .flxm-compose__foot { bottom: calc(67px + env(safe-area-inset-bottom)); }
+	html.flxa-kb .flxm-compose__foot { bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.flxm-skeleton span, .flxm-sync .is-turning { animation: none; }
