@@ -1,0 +1,3 @@
+query FlxChatReportPreview($rule: FlxChatReportInput!) {
+  flxChatReportPreview(rule: $rule)
+}

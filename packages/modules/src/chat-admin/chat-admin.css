@@ -66,10 +66,14 @@
 .flxca-groups .cn-select-trigger, .flxca-field > .cn-select-trigger { width: 100%; }
 .flxca-field > .cn-select-trigger { max-width: 420px; }
 
+/* Reports */
+.flxca-people { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); max-height: 260px; overflow: auto; }
+.flxca-report .flxca-line__head > .chk { margin-inline-start: auto; }
+
 /* Save bar */
-.flxca-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; }
+.flxca-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; margin-block-end: 52px; }
 /* The right end stays free for the round AI chat button of the admin page. */
-.flxca-save.is-dirty { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 20; padding: 10px 14px; padding-inline-end: 64px; border: 1px solid var(--flux-border); border-radius: var(--flux-radius-md); background: var(--flux-surface); box-shadow: 0 4px 18px rgb(0 0 0 / .12); }
+.flxca-save.is-dirty { position: sticky; margin-block-end: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 20; padding: 10px 14px; padding-inline-end: 64px; border: 1px solid var(--flux-border); border-radius: var(--flux-radius-md); background: var(--flux-surface); box-shadow: 0 4px 18px rgb(0 0 0 / .12); }
 .flxca-save__text { margin-inline-end: auto; font-size: 13px; font-weight: 600; color: var(--flux-text); }
 
 /* Model picker */

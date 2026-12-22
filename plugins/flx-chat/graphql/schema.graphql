@@ -1309,6 +1309,250 @@ type FlxChatReplyUsePayload {
   text: String!
 }
 
+"""Input for the flxChatReportAdd mutation."""
+input FlxChatReportAddInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxChatReportAdd mutation."""
+type FlxChatReportAddPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The new rule."""
+  id: String!
+  """Reports after the change."""
+  reports: FlxChatReports!
+}
+
+"""Who gets a report."""
+enum FlxChatReportAudience {
+  """Everyone who can receive reports."""
+  RECEIVE
+  """Selected people."""
+  USERS
+  """Those who can see the overall report."""
+  VIEW
+}
+
+"""What a report says."""
+enum FlxChatReportContent {
+  """Overall totals and per staff."""
+  GENERAL
+  """The person's own donations."""
+  OWN
+}
+
+"""A weekday."""
+type FlxChatReportDay {
+  """Name in the site language."""
+  label: String!
+  """1 Monday to 7 Sunday."""
+  value: Int!
+}
+
+"""Input for the flxChatReportDelete mutation."""
+input FlxChatReportDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Rule id."""
+  id: String!
+}
+
+"""The payload for the flxChatReportDelete mutation."""
+type FlxChatReportDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Reports after the change."""
+  reports: FlxChatReports!
+}
+
+"""How often a report goes out."""
+enum FlxChatReportFreq {
+  """"""
+  DAILY
+  """"""
+  MONTHLY
+  """"""
+  WEEKLY
+}
+
+"""The editable fields of a report rule."""
+input FlxChatReportInput {
+  """Scheduled."""
+  active: Boolean
+  """Who gets it."""
+  audience: FlxChatReportAudience
+  """What it says."""
+  content: FlxChatReportContent
+  """How often."""
+  freq: FlxChatReportFreq
+  """Rule id."""
+  id: String!
+  """Day of month."""
+  monthday: Int
+  """Closing lines."""
+  motivation: String
+  """Period."""
+  period: FlxChatReportPeriod
+  """HH:MM."""
+  time: String
+  """Name."""
+  title: String
+  """Selected people."""
+  users: [Int!]
+  """Day of week."""
+  weekday: Int
+}
+
+"""Period a report covers."""
+enum FlxChatReportPeriod {
+  """This month."""
+  MONTH
+  """"""
+  TODAY
+  """Last 7 days."""
+  WEEK
+  """"""
+  YESTERDAY
+}
+
+"""A person a report can be sent to."""
+type FlxChatReportPerson {
+  """User id."""
+  databaseId: Int!
+  """A WhatsApp number is saved on the profile."""
+  hasNumber: Boolean!
+  """Name."""
+  name: String!
+}
+
+"""A scheduled WhatsApp report."""
+type FlxChatReportRule {
+  """Scheduled."""
+  active: Boolean!
+  """Who gets it."""
+  audience: FlxChatReportAudience!
+  """What it says."""
+  content: FlxChatReportContent!
+  """How often."""
+  freq: FlxChatReportFreq!
+  """Rule id."""
+  id: String!
+  """Day of the last complete send. Null when never."""
+  lastSent: FlxDateTime
+  """Day of month, 1 to 28."""
+  monthday: Int!
+  """Closing lines, one per line."""
+  motivation: String!
+  """Period covered."""
+  period: FlxChatReportPeriod!
+  """People with a number and permission."""
+  recipientCount: Int!
+  """Send time, HH:MM, site time zone."""
+  time: String!
+  """Name."""
+  title: String!
+  """Selected people when the audience is USERS."""
+  users: [Int!]!
+  """Day of week, 1 Monday to 7 Sunday."""
+  weekday: Int!
+}
+
+"""Input for the flxChatReportSend mutation."""
+input FlxChatReportSendInput {
+  """next of the previous call."""
+  after: Int
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Rule id."""
+  id: String!
+  """Who gets it."""
+  mode: FlxChatReportSendMode!
+}
+
+"""Who a manual send goes to."""
+enum FlxChatReportSendMode {
+  """Every recipient, a few people per call (see next)."""
+  ALL
+  """Only the viewer."""
+  TEST
+}
+
+"""The payload for the flxChatReportSend mutation."""
+type FlxChatReportSendPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """People handled so far."""
+  done: Int
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Where to go on; null when everyone was handled."""
+  next: Int
+  """Messages sent by this call. Null when the request was refused."""
+  sent: Int
+  """Recipients."""
+  total: Int
+}
+
+"""The reports screen."""
+type FlxChatReports {
+  """Weekdays."""
+  days: [FlxChatReportDay!]!
+  """Flux Roles and Flux Donate are active, so reports can be sent."""
+  on: Boolean!
+  """People who can receive or view reports, at most 300."""
+  people: [FlxChatReportPerson!]!
+  """Rules."""
+  rules: [FlxChatReportRule!]!
+}
+
+"""Input for the flxChatReportsSave mutation."""
+input FlxChatReportsSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Rules."""
+  rules: [FlxChatReportInput!]!
+}
+
+"""The payload for the flxChatReportsSave mutation."""
+type FlxChatReportsSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Reports after the save."""
+  reports: FlxChatReports!
+}
+
 """A block in the contact panel of one chat."""
 type FlxChatSection {
   """Id."""
@@ -2272,6 +2516,30 @@ extend type RootMutation {
     """Input for the flxChatReplyUse mutation"""
     input: FlxChatReplyUseInput!
   ): FlxChatReplyUsePayload
+  """Add an inactive report rule."""
+  flxChatReportAdd(
+    """Input for the flxChatReportAdd mutation"""
+    input: FlxChatReportAddInput!
+  ): FlxChatReportAddPayload
+  """Delete a report rule."""
+  flxChatReportDelete(
+    """Input for the flxChatReportDelete mutation"""
+    input: FlxChatReportDeleteInput!
+  ): FlxChatReportDeletePayload
+  """
+  Send a saved report now: a test to the viewer, or to every recipient. A long list is sent in parts: call again with after = next until next is null.
+  """
+  flxChatReportSend(
+    """Input for the flxChatReportSend mutation"""
+    input: FlxChatReportSendInput!
+  ): FlxChatReportSendPayload
+  """
+  Save the report rules that are sent. Rules not in the list keep their value.
+  """
+  flxChatReportsSave(
+    """Input for the flxChatReportsSave mutation"""
+    input: FlxChatReportsSaveInput!
+  ): FlxChatReportsSavePayload
   """Saves the fields that are sent; the rest keep their value."""
   flxChatSettingsSave(
     """Input for the flxChatSettingsSave mutation"""
@@ -2344,6 +2612,15 @@ extend type RootQuery {
   ): FlxChatMessagePage!
   """Quick replies."""
   flxChatReplies: [FlxChatReply!]!
+  """
+  The text of a report as the viewer would get it, with the fields as typed. Saves and sends nothing.
+  """
+  flxChatReportPreview(
+    """The rule; fields left out keep their saved value."""
+    rule: FlxChatReportInput!
+  ): String!
+  """Report rules and the people they can reach."""
+  flxChatReports: FlxChatReports!
   """Settings. No API key and no webhook address."""
   flxChatSettings: FlxChatSettings!
   """The system check of the call center. Read only."""

@@ -103,6 +103,7 @@ add_action(
 	'admin_menu',
 	static function () {
 		flxc_admin_screen( 'flx-chat-ayarlar', 'flxc-settings', array( array( 'FlxChatSettings' ) ) );
+		flxc_admin_screen( 'flx-chat-raporlar', 'flxc-reports', array( array( 'FlxChatReports' ) ) );
 	},
 	21
 );

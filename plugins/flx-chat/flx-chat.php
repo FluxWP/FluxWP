@@ -30,6 +30,7 @@ require_once FLXC_DIR . 'includes/services/class-flxc-chat-service.php';
 require_once FLXC_DIR . 'includes/services/class-flxc-message-service.php';
 require_once FLXC_DIR . 'includes/services/class-flxc-desk-service.php';
 require_once FLXC_DIR . 'includes/services/class-flxc-settings-service.php';
+require_once FLXC_DIR . 'includes/services/class-flxc-report-service.php';
 require_once FLXC_DIR . 'includes/install.php';
 require_once FLXC_DIR . 'includes/connections.php';
 require_once FLXC_DIR . 'includes/evolution.php';
@@ -132,6 +133,7 @@ add_action(
 		}
 		require_once FLXC_DIR . 'includes/graphql/schema.php';
 		require_once FLXC_DIR . 'includes/graphql/schema-settings.php';
+		require_once FLXC_DIR . 'includes/graphql/schema-reports.php';
 	}
 );
 add_action(
