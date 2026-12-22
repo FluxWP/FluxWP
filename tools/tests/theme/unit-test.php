@@ -52,6 +52,8 @@ $is( array() === flx_brand_palette( array( 'accent' => '#ff0000' ) ), 'no primar
 $is( array() === flx_brand_palette( array( 'primary' => 'red;}' ) ), 'not a colour, no palette' );
 $given = flx_brand_palette( array( 'primary' => '#0a5', 'mint_soft' => '#fafafa', 'dark_primary' => '#123456' ) );
 $is( '#fafafa' === $given['palette']['mint-soft'] && '#123456' === $given['dark']['primary'], 'given colours are kept' );
+$pale = flx_brand_palette( array( 'primary' => '#0b5e6f', 'dark_primary' => '#2bb8c4' ) );
+$is( flx_color_contrast( '#ffffff', $pale['dark']['primary'] ) >= FLX_CONTRAST, 'a given dark primary carries white words' );
 
 /* 2. The palette reaches the page, under what was chosen by hand. */
 $profile = get_option( 'flx_profile' );

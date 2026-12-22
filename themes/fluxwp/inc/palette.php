@@ -5,8 +5,8 @@
  * `primary` (and `accent`, `secondary` when given) become the whole palette: the pressed shade, quiet grounds,
  * lines, headings, the dark-mode shades and the words on a button. Contrast is worked out here and brought to
  * at least 4.5:1, so a pale brand colour cannot make a button unreadable. Any other palette name in the profile
- * (`ink`, `text`, `mint`, `mint_soft`, `line`, `base`, `primary_dark`, `dark_primary`, `dark_accent` …) is taken
- * as it is.
+ * (`ink`, `text`, `mint`, `mint_soft`, `line`, `base`, `primary_dark`, `dark_accent` …) is taken as it is;
+ * `dark_primary` is darkened when white words on it could not be read.
  *
  * The result goes into the theme's layer of theme.json: what somebody chose in the Site Editor (colours or a
  * style variation) stays on top. A brand plugin (`flx-preset-*`) that makes its own palette is left alone;
@@ -137,7 +137,8 @@ function flx_brand_palette( array $colors ): array {
 	// Dark mode (parts/base.css, "Koyu mod"): the ground is the ink mixed with black.
 	$dark_surface = $given['dark-surface'] ?? flx_color_mix( $palette['ink'], '#000000', 0.55 );
 	$dark         = array(
-		'primary' => $given['dark-primary'] ?? flx_color_readable( flx_color_mix( $brand, '#ffffff', 0.85 ), '#ffffff' ),
+		// Buttons are written in white in dark mode, too: a colour that was given is brought to 4.5:1 like the main one.
+		'primary' => flx_color_readable( $given['dark-primary'] ?? flx_color_mix( $brand, '#ffffff', 0.85 ), '#ffffff' ),
 		'link'    => $given['dark-accent'] ?? flx_color_readable( flx_color_mix( $brand, '#ffffff', 0.45 ), $dark_surface, '#ffffff' ),
 	);
 	foreach ( array( 'bg', 'surface', 'ink', 'text', 'line', 'mint', 'mint-soft' ) as $name ) {
