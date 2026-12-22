@@ -1,11 +1,11 @@
 # FluxWP Panel (flx-setup): klasik → GraphQL eşlemesi
 
-Paket sürümü: 1.4.0 · Önek: `flxk_` (güncelleyici `flxu_`) · Sahip thread: Faz 1 / flx-setup · Durum: PR bekliyor
+Paket sürümü: 1.10.0 · Önek: `flxk_` (güncelleyici `flxu_`) · Sahip thread: Faz 1 / flx-setup · Durum: PR bekliyor
 
 ## Özet
 
-- Servisler: `includes/services/` (`FLXK_Packages_Service`, `FLXK_Settings_Service`, `FLXK_Wizard_Service`, `FLXK_System_Service`, `FLXK_Val`). Klasik işleyiciler ve GraphQL aynı servisi çağırır.
-- Kapsam dışı: **Ön ayarlar (Presets)** ekranı ve ön ayar motoru (ayrı iş), güncelleme sunucusu protokolü (REST), depo anahtarları (hiçbir alanda dönmez).
+- Servisler: `includes/services/` (`FLXK_Packages_Service`, `FLXK_Settings_Service`, `FLXK_Presets_Service`, `FLXK_Wizard_Service`, `FLXK_System_Service`, `FLXK_Val`). Klasik işleyiciler ve GraphQL aynı servisi çağırır.
+- Kapsam dışı: ön ayar motoru (servis onu çağırır, kural kopyalamaz), güncelleme sunucusu protokolü (REST), depo anahtarları (hiçbir alanda dönmez).
 - REST uçları: yok (güncelleme sunucusu istemcisi dışarıya konuşur). Yeni: ortak yükleme ucu bağlamı `flx-setup/logo`.
 
 ## AJAX / admin-post → GraphQL
@@ -20,11 +20,16 @@ Paket sürümü: 1.4.0 · Önek: `flxk_` (güncelleyici `flxu_`) · Sahip thread
 | `flxu_save` | `flxSetupSettingsSave` | `manage_options` |
 | `flxu_source` (add/remove/toggle/up) | `flxSetupSourceAdd`, `flxSetupSourceChange` | `manage_options` |
 | `flxu_backups` (sil / saklama) | `flxSetupBackupsDelete`, `flxSetupRetentionSave` | `manage_options` |
-| `flxk_onboarding_step` / `_updates` / `_logo` | `flxSetupWizardStep`, `flxSetupWizardUpdates`, `flxSetupWizardLogo` (+ yükleme ucu) | `install_plugins` (filtreli) |
+| `flxk_onboarding_step` / `_updates` / `_logo` (kaldırıldı) | `flxSetupWizard`, `flxSetupWizardStep`, `flxSetupWizardUpdates`, `flxSetupWizardLogo` (+ yükleme ucu) | `install_plugins` (filtreli) |
+| `flxk_tm_funnel` (kaldırıldı) | `flxSetupWizardReport` | aynı |
+| `admin_post_flxk`: uygula, geri al, kaldır, atla (kaldırıldı) | `flxSetupPresetApply`, `flxSetupPresetRevert`, `flxSetupPresetRemove`, `flxSetupPresetUpdateSkip` | `flxk_cap` |
+| `admin_post_flxk`: yama onay / ret, eksik eklentiler, içe aktarma, MCP ayarı (kaldırıldı) | `flxSetupPresetApply(kind: PATCH)`, `flxSetupPresetPatchReject`, `flxSetupPresetRequirements`, `flxSetupPresetImport`, `flxSetupPresetSettingsSave` | `flxk_cap` (+ `install_plugins`) |
+| `admin_post_flxk`: kurum profili (kaldırıldı) | `flxSetupProfile`, `flxSetupProfileSave` | `flxk_cap` |
+| `flxk_export` (admin-post) | kalır: dosya indirme, adresi `flxSetupPresetTools` verir | `flxk_cap` |
 
 ## Okuma
 
-`flxSetupOverview`, `flxSetupPackages` (connection, tab/search/onlyUpdates), `flxSetupPackage`, `flxSetupHistory`, `flxSetupSettings`, `flxSetupSources`, `flxSetupConnection`, `flxSetupSystemChecks`, `flxSetupGraphqlStatus`.
+`flxSetupOverview`, `flxSetupPackages` (connection, tab/search/onlyUpdates), `flxSetupPackage`, `flxSetupHistory`, `flxSetupSettings`, `flxSetupSources`, `flxSetupConnection`, `flxSetupSystemChecks`, `flxSetupGraphqlStatus`, `flxSetupPresets`, `flxSetupPresetPreview`, `flxSetupPresetHistory`, `flxSetupPresetTools`, `flxSetupProfile`, `flxSetupWizard`.
 
 ## Ekranlar
 
@@ -32,5 +37,5 @@ Paket sürümü: 1.4.0 · Önek: `flxk_` (güncelleyici `flxu_`) · Sahip thread
 |---|---|---|
 | Paketler (`flx-setup`) | `flxk-packages` | Varsayılan; kullanıcı meta `flxk_ui=classic` klasiğe alır. |
 | Ayarlar (`flx-setup-settings`) | `flxk-settings` | Aynı. |
-| Kurulum sihirbazı | vanilla JS (GraphQL istemcisi içinde) | Ayrı tam sayfa; GraphQL yoksa admin-ajax. |
-| Presets | — | Kapsam dışı. |
+| Kurulum sihirbazı (`flx-setup-wizard`) | `flxk-wizard` | `layout: full`. Flux GraphQL yoksa önce PHP hazırlık ekranı onu kurar. |
+| Ön ayarlar (`flx-setup-presets`, `flx-presets`) | `flxk-presets` | Sekmeler ve önizleme adresin `#/…` bölümünde; eski `tab`, `preview`, `mode`, `migration`, `patch`, `same` argümanları aynı yere açılır. Tema 0.10.12+ aynı panelleri Tema Ayarları'nda sekme olarak gösterir. |

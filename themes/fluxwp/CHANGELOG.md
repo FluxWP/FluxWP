@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 0.10.12
+
+- Tema Ayarları'nda Ön ayarlar, Kurum profili, Geçmiş ve Dışa / içe aktar artık aynı ekranın sekmeleri: geçiş anında, sayfa yenilenmez, yazdıklarınız kaybolmaz (FluxWP Panel 1.10.0 gerekir). Panel yoksa sekmeler görünmez.
+- Tema Ayarları ve Sistem Kontrolü ortak bileşenlere geçti; koyu görünüm ve telefon düzeni düzeldi. Kaydedilmemiş değişiklik varken sayfadan çıkarken uyarır.
+
 ## 0.10.11
 
 - Kayıt formundaki telefon alanı varsayılan ülkesini ziyaretçinin dilinden alır (Türkçe sayfada TR +90, İngilizcede ABD); önceden WooCommerce mağaza ülkesi (ABD) Türkçe sayfada da +1 açıyordu.
