@@ -25,7 +25,7 @@
 .flxt-choice{display:block;margin:0 0 10px}
 .flxt-choice input{margin-right:8px}
 .flxt-choice .flxt-desc{display:block;margin:2px 0 0;padding-inline-start:24px}
-.flxt-choice.is-disabled{opacity:.6}
+.flxt-choice.is-disabled{opacity:.85}
 .flxt-inline{display:flex;gap:8px;flex-wrap:wrap}
 .flxt-inline input{flex:1;min-width:150px}
 .flxt-color{display:flex;gap:8px;align-items:center}
@@ -48,7 +48,9 @@
 .flxt-logo img{display:block;height:24px;width:auto;max-width:min(342px,100%);min-width:0;object-fit:contain}
 .flxt-logo.is-chip img{height:22px;max-width:140px;padding:5px 10px;border-radius:6px;background:#fff}
 .flxt-logo button{border:0;border-radius:50%;width:22px;height:22px;line-height:20px;padding:0;cursor:pointer;background:#ffffff26;color:#fff;font-size:14px}
-.flxt-logo button:hover,.flxt-logo button:focus-visible{background:var(--flux-danger-solid,#b42318)}
+.flxt-logo button{transition:background-color .14s ease}
+.flxt-logo button:hover{background:var(--flux-danger-solid,#b42318)}
+.flxt-logo button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .flxt-logos-empty{color:#cdd5d6;font-style:italic}
 .flxt-logos-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
 /* System Check */

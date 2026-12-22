@@ -1,7 +1,7 @@
 // Tasarım token'ları. Web'de CSS değişkenine, RN'de tema objesine çevrilir.
 // Marka renkleri (primary/accent) brand.json'dan gelir ve buradaki varsayılanı ezer.
 
-import { brandTones, type BrandTones } from './tones';
+import { PLATES, brandTones, type BrandTones } from './tones';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -71,8 +71,10 @@ export function themeColors(mode: ThemeMode, brand: BrandColors): ThemeColors {
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
+type Plate = keyof (typeof PLATES)['light'];
+
 /** Flux Admin's variable for each tone. Its light / dark accent and its interaction tones are one set for the whole panel. */
-const ADMIN_TONES: Record<keyof BrandTones, string> = {
+const ADMIN_TONES: Record<Exclude<keyof BrandTones, Plate>, string> = {
   primary: '--flxa-accent',
   onPrimary: '--flxa-on-accent',
   primaryHover: '--flxa-accent-hover',
@@ -80,10 +82,6 @@ const ADMIN_TONES: Record<keyof BrandTones, string> = {
   primaryText: '--flxa-accent-strong',
   linkHover: '--flxa-link-hover',
   focus: '--flxa-focus',
-  hover: '--flxa-hover',
-  press: '--flxa-press',
-  selected: '--flxa-sel',
-  selectedHover: '--flxa-sel-hover',
   dangerSolid: '--flxa-danger',
   dangerSolidHover: '--flxa-danger-hover',
   onDanger: '--flxa-on-danger',
@@ -97,7 +95,9 @@ export function toCssVars(mode: ThemeMode, brand: BrandColors): Record<string, s
   const vars: Record<string, string> = {};
   for (const [k, v] of Object.entries(themeColors(mode, brand))) vars[`--flux-${kebab(k)}`] = v;
   const tones = brandTones(mode, brand);
-  for (const [k, v] of Object.entries(tones) as [keyof BrandTones, string][]) vars[`--flux-${kebab(k)}`] = `var(${ADMIN_TONES[k]}, ${v})`;
+  for (const [k, v] of Object.entries(ADMIN_TONES) as [keyof typeof ADMIN_TONES, string][]) vars[`--flux-${kebab(k)}`] = `var(${v}, ${tones[k]})`;
+  // Plates sit on the screen's own surface, which is not the panel's tinted one, so they are mixed here.
+  for (const [k, share] of Object.entries(PLATES[mode])) vars[`--flux-${kebab(k)}`] = `color-mix(in srgb, var(--flux-primary-text) ${Math.round(share * 100)}%, var(--flux-surface))`;
   vars['--flux-primary-contrast'] = vars['--flux-on-primary'] ?? brand.primaryContrast;
   for (const [k, v] of Object.entries(space)) vars[`--flux-space-${k}`] = `${v}px`;
   for (const [k, v] of Object.entries(radius)) vars[`--flux-radius-${k}`] = `${v}px`;

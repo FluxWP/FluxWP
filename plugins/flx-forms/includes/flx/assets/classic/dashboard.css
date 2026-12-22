@@ -32,7 +32,7 @@
 	.flxfd {
 		--flxfd-dark: oklch(from var(--flxfd-primary) min(l, .48) min(c, .19) h);
 		--flxfd-primary-hover: oklch(from var(--flxfd-primary) calc(l + clamp(-.05, (.42 - l) * 100, .09)) c h);
-		--flxfd-on: oklch(from var(--flxfd-primary) clamp(0, (.67 - l) * 1000, 1) 0 0);
+		--flxfd-on: oklch(from var(--flxfd-primary) clamp(0, (.65 - l) * 1000, 1) 0 0);
 		--flxfd-focus: oklch(from var(--flxfd-primary) min(l, .57) c h);
 	}
 	html.flxa-dark .flxfd {

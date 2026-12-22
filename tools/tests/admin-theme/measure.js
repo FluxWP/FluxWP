@@ -248,8 +248,12 @@
   }
   async function mode(dark) {
     const h = document.documentElement;
+    await new Promise((r) => setTimeout(r)); // the guard first sees our own class changes, still in the old mode
     if (h.classList.contains('flxa-html')) h.classList.toggle('flxa-dark', dark);
-    await new Promise((r) => setTimeout(r, 60));
+    // React screens repaint after the class changes, and the panel's dark guard runs 250 ms later.
+    await new Promise((r) => setTimeout(r, 420));
+    await new Promise((r) => requestIdleCallback(r, { timeout: 1500 }));
+    await new Promise((r) => setTimeout(r, 120));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     prepare();
   }
@@ -330,6 +334,16 @@
     const els = items.map((i) => i.el);
     for (const m of cfg.modes) {
       await mode(m === 'dark');
+      // The panel's dark guard repaints light boxes; a button filled with a light accent is not one of them.
+      if (m === 'dark') for (const el of document.querySelectorAll('#wpbody [style*="background-color"]')) {
+        const set = el.style.getPropertyValue('background-color');
+        if (!/^var\(--flxa-surface/.test(set) || !shown(el)) continue;
+        checks++;
+        el.style.removeProperty('background-color');
+        const c = parse(getComputedStyle(el).backgroundColor);
+        el.style.setProperty('background-color', set, 'important');
+        if (oklab(c).C > 0.09) report('lost', 'normal', { el, name: name(el) }, 'fill', m, 0, { fg: hex(c), bg: hex(parse(getComputedStyle(el).backgroundColor)) });
+      }
       for (const sc of cfg.schemes) {
         await scheme(sc, cfg.urls);
         const combo = `${m}/${sc}`, base = new Map();
@@ -367,7 +381,7 @@
               if (k.border !== b.k.border && parseFloat(cs(el).borderTopWidth) >= 1) best = Math.max(best, ratio(over(parse(cs(el).borderTopColor), around), around));
               if (k.bg !== b.k.bg) best = Math.max(best, ratio(bg, b.bg));
               // Rings drawn on a child or a label (switches, search boxes) count too.
-              if (best < 3) for (const q of [el.nextElementSibling, el.parentElement, el.firstElementChild]) if (q && q.nodeType === 1) for (const c of ring(q)) if (c[3] > 0.05) best = Math.max(best, ratio(over(c, behind(q.parentElement)[0]), behind(q.parentElement)[0]));
+              if (best < 3) for (const q of [el.nextElementSibling, el.firstElementChild, el.parentElement, el.parentElement?.parentElement, el.parentElement?.parentElement?.parentElement]) if (q && q.nodeType === 1) for (const c of ring(q)) if (c[3] > 0.05) best = Math.max(best, ratio(over(c, behind(q.parentElement)[0]), behind(q.parentElement)[0]));
               if (best < 2.95) report('focus', state, it, best < 1.05 ? 'none' : 'weak', combo, best, {});
             }
           }

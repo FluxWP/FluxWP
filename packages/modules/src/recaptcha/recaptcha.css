@@ -1,5 +1,5 @@
 /* reCAPTCHA on FluxWP tokens. */
-.flxrc-app{--c-bd:var(--flux-border);--c-mut:var(--flux-text-muted);--c-tx:var(--flux-text);--c-ac:var(--flux-primary);--c-ac-soft:color-mix(in srgb,var(--flux-primary) 10%,var(--flux-surface));--c-card:var(--flux-surface);--c-s2:var(--flux-surface2);--c-ok:var(--flux-success);--c-ok-s:color-mix(in srgb,var(--flux-success) 14%,var(--flux-surface));--c-info:color-mix(in srgb,var(--flux-info,#0369a1) 80%,var(--flux-text));--c-info-s:color-mix(in srgb,var(--flux-info,#0369a1) 12%,var(--flux-surface));--c-warn:color-mix(in srgb,var(--flux-warning) 70%,var(--flux-text));--c-warn-s:color-mix(in srgb,var(--flux-warning) 16%,var(--flux-surface));--c-bad:var(--flux-danger);--c-bad-s:color-mix(in srgb,var(--flux-danger) 12%,var(--flux-surface));--c-r:12px;color:var(--c-tx);font-size:14px;line-height:1.5}
+.flxrc-app{--c-bd:var(--flux-border);--c-mut:var(--flux-text-muted);--c-tx:var(--flux-text);--c-ac:var(--flux-primary);--c-ac-soft:color-mix(in srgb,var(--flux-primary) 10%,var(--flux-surface));--c-card:var(--flux-surface);--c-s2:var(--flux-surface2);--c-ok:color-mix(in srgb,var(--flux-success) 88%,var(--flux-text));--c-ok-s:color-mix(in srgb,var(--flux-success) 14%,var(--flux-surface));--c-info:color-mix(in srgb,var(--flux-info,#0369a1) 80%,var(--flux-text));--c-info-s:color-mix(in srgb,var(--flux-info,#0369a1) 12%,var(--flux-surface));--c-warn:color-mix(in srgb,var(--flux-warning) 70%,var(--flux-text));--c-warn-s:color-mix(in srgb,var(--flux-warning) 16%,var(--flux-surface));--c-bad:color-mix(in srgb,var(--flux-danger) 88%,var(--flux-text));--c-bad-s:color-mix(in srgb,var(--flux-danger) 12%,var(--flux-surface));--c-r:12px;color:var(--c-tx);font-size:14px;line-height:1.5}
 .flxrc-app *{box-sizing:border-box}
 .flxrc-app [hidden]{display:none!important}
 .flxrc-app a{color:var(--flux-primary-text,var(--c-ac))}
@@ -78,7 +78,7 @@
 .flxrc-rows{margin:0;padding:0;list-style:none;border:1px solid var(--c-bd);border-radius:10px;overflow:hidden}
 .flxrc-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:10px 14px;margin:0;border-top:1px solid var(--c-bd)}
 .flxrc-row:first-child{border-top:0}
-.flxrc-row.is-off{opacity:.6}
+.flxrc-row.is-off{opacity:.85}
 .flxrc-row__text{min-width:0}
 .flxrc-row__text small{display:block;color:var(--c-mut);font-size:12px;margin-top:1px;line-height:1.4}
 .flxrc-row__stat{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--c-mut);white-space:nowrap}

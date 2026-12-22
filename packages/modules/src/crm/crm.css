@@ -1,4 +1,4 @@
-.flxcrm-app{--c-bd:var(--flux-border);--c-bd2:color-mix(in srgb,var(--flux-border) 70%,var(--flux-text));--c-mut:var(--flux-text-muted);--c-tx:var(--flux-text);--c-ac:var(--flux-primary);--c-ac-soft:color-mix(in srgb,var(--flux-primary) 10%,transparent);--c-card:var(--flux-surface);--c-s2:var(--flux-surface2);--c-ok:var(--flux-success);--c-ok-s:color-mix(in srgb,var(--flux-success) 14%,transparent);--c-info:#0369a1;--c-info-s:color-mix(in srgb,#0369a1 12%,transparent);--c-warn:var(--flux-warning);--c-warn-s:color-mix(in srgb,var(--flux-warning) 16%,transparent);--c-bad:var(--flux-danger);--c-bad-s:color-mix(in srgb,var(--flux-danger) 12%,transparent);--c-r:12px;color:var(--c-tx);font-size:14px;line-height:1.5;padding-bottom:24px}
+.flxcrm-app{--c-bd:var(--flux-border);--c-bd2:color-mix(in srgb,var(--flux-border) 70%,var(--flux-text));--c-mut:var(--flux-text-muted);--c-tx:var(--flux-text);--c-ac:var(--flux-primary);--c-ac-soft:color-mix(in srgb,var(--flux-primary) 10%,transparent);--c-card:var(--flux-surface);--c-s2:var(--flux-surface2);--c-ok:color-mix(in srgb,var(--flux-success) 88%,var(--flux-text));--c-ok-s:color-mix(in srgb,var(--flux-success) 14%,transparent);--c-info:#0369a1;--c-info-s:color-mix(in srgb,#0369a1 12%,transparent);--c-warn:color-mix(in srgb,var(--flux-warning) 88%,var(--flux-text));--c-warn-s:color-mix(in srgb,var(--flux-warning) 16%,transparent);--c-bad:color-mix(in srgb,var(--flux-danger) 88%,var(--flux-text));--c-bad-s:color-mix(in srgb,var(--flux-danger) 12%,transparent);--c-r:12px;color:var(--c-tx);font-size:14px;line-height:1.5;padding-bottom:24px}
 .flxcrm-app a{color:var(--flux-primary-text,var(--c-ac))}
 .flxcrm-app a:where(:hover){color:var(--flux-link-hover)}
 .flxcrm-app button{cursor:pointer;font:inherit;color:inherit}
@@ -89,10 +89,10 @@
 .flxcrm-badge.is-warn{background:var(--c-warn-s);color:var(--c-warn)}
 .flxcrm-badge.is-bad{background:var(--c-bad-s);color:var(--c-bad)}
 .flxcrm-pills{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.flxcrm-role{--rc:#64748b;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.75;padding:0 9px;border-radius:99px;background:color-mix(in srgb,var(--rc) 13%,transparent);color:color-mix(in srgb,var(--rc) 80%,var(--c-tx));font-weight:600;white-space:nowrap}
+.flxcrm-role{--rc:#64748b;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.75;padding:0 9px;border-radius:99px;background:color-mix(in srgb,var(--rc) 13%,transparent);color:color-mix(in srgb,var(--rc) 60%,var(--c-tx));font-weight:600;white-space:nowrap}
 .flxcrm-role:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rc)}
 .flxcrm-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.flxcrm-tag{--tc:#64748b;display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:1.7;padding:0 7px;border-radius:6px;border:1px solid color-mix(in srgb,var(--tc) 35%,transparent);color:color-mix(in srgb,var(--tc) 85%,var(--c-tx))}
+.flxcrm-tag{--tc:#64748b;display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:1.7;padding:0 7px;border-radius:6px;border:1px solid color-mix(in srgb,var(--tc) 35%,transparent);color:color-mix(in srgb,var(--tc) 60%,var(--c-tx))}
 .flxcrm-tag a{color:inherit;text-decoration:none}
 .flxcrm-tag form{display:inline;margin:0}
 .flxcrm-tag button{border:0;background:none;padding:0 0 0 2px;color:inherit;cursor:pointer;display:inline-grid;opacity:.6}
@@ -103,7 +103,7 @@
 .flxcrm-addtag input{flex:1;min-width:0}
 /* Avatar */
 .flxcrm-avatar{--h:330;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:hsl(var(--h) 70% 92%);color:hsl(var(--h) 55% 32%);font-weight:650;font-size:13px;flex:none}
-.flxcrm-app.is-dark-avatar{background:hsl(var(--h) 35% 24%);color:hsl(var(--h) 70% 82%)}
+html.flxa-dark .flxcrm-avatar{background:hsl(var(--h) 35% 24%);color:hsl(var(--h) 70% 82%)}
 .flxcrm-avatar.is-sm{width:30px;height:30px;font-size:11.5px}
 .flxcrm-avatar.is-lg{width:64px;height:64px;font-size:22px}
 /* Listeler */
@@ -496,7 +496,7 @@ html.flxa-dark .flxcrm-evmsg__bubble{background:#202c33;color:#e9edef}
 .flxcrm-evdate{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:110px;line-height:1.1;color:var(--flux-primary-text,var(--c-ac))}
 .flxcrm-evdate b{font-size:34px;font-weight:700}
 .flxcrm-evdate span{font-size:14px;font-weight:600;text-transform:capitalize}
-.flxcrm-evdate small{font-size:12px;opacity:.75}
+.flxcrm-evdate small{font-size:12px;opacity:.9}
 .flxcrm-evcard__body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 10px;flex:1}
 .flxcrm-evcard__body .flxcrm-badge{align-self:flex-start}
 .flxcrm-evcard h2{margin:0;padding:0;font-size:16px;line-height:1.35}

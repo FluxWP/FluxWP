@@ -70,8 +70,15 @@ const BLACK = '#000000';
 /** Below this a colour already looks black: its hover has to go up, not down. */
 const NEAR_BLACK = 0.075;
 
+/** How much of the accent's text tone goes into a plate. Same shares as `--flxa-hover` … in plugins/flx-admin/assets/css/tokens.css. */
+export const PLATES = {
+  light: { hover: 0.07, press: 0.13, selected: 0.11, selectedHover: 0.16 },
+  dark: { hover: 0.08, press: 0.12, selected: 0.15, selectedHover: 0.2 },
+} as const satisfies Record<ThemeMode, Partial<Record<keyof BrandTones, number>>>;
+
 export function brandTones(mode: ThemeMode, brand: BrandColors, base: { surface: string; text: string } = palette[mode]): BrandTones {
   const dark = mode === 'dark';
+  const share = PLATES[mode];
   const away = dark ? WHITE : BLACK;
   // A brand colour that disappears on dark surfaces (near-black, deep blue) is lifted.
   const primary = dark ? reach(brand.primary, WHITE, base.surface, 3) : brand.primary;
@@ -86,10 +93,10 @@ export function brandTones(mode: ThemeMode, brand: BrandColors, base: { surface:
     primaryText: text,
     linkHover: mix(text, !dark && luminance(text) < NEAR_BLACK / 2 ? WHITE : away, 0.18),
     focus: reach(primary, away, dark ? base.surface : '#EEF0F4', 3.2),
-    hover: mix(base.surface, text, dark ? 0.09 : 0.07),
-    press: mix(base.surface, text, dark ? 0.15 : 0.13),
-    selected: mix(base.surface, text, dark ? 0.15 : 0.11),
-    selectedHover: mix(base.surface, text, dark ? 0.2 : 0.16),
+    hover: mix(base.surface, text, share.hover),
+    press: mix(base.surface, text, share.press),
+    selected: mix(base.surface, text, share.selected),
+    selectedHover: mix(base.surface, text, share.selectedHover),
     dangerSolid: danger,
     dangerSolidHover: mix(danger, BLACK, 0.12),
     onDanger: WHITE,

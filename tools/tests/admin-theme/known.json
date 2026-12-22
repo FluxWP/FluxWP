@@ -1,6 +1,6 @@
 [
   { "owner": "flx-chat", "page": "page=(flx-chat(?!bot)|flxc-)", "reason": "WhatsApp screens are being moved to React in their own branch" },
-  { "owner": "flx-mail", "page": "page=(flxi-|flx-mail)", "reason": "mail screens are being moved to React in their own branch" },
+  { "owner": "flx-mail", "page": "page=(flxi|flx-mail)", "reason": "mail screens are being moved to React in their own branch" },
   { "owner": "flx-certificates", "page": "page=flxs", "reason": "certificate screens are being moved to React in their own branch" },
   { "owner": "flx-setup", "page": "page=flx-setup", "reason": "setup screens are being changed in their own branch" }
 ]

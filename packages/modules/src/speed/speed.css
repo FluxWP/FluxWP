@@ -55,10 +55,8 @@
 .flxpf-row-err td{background:color-mix(in srgb,var(--flux-danger) 10%,transparent)!important}
 .flxpf-flag{display:inline-block;font-size:11px;line-height:18px;padding:0 6px;border-radius:9px;background:var(--flux-surface2);color:var(--flux-text);margin:1px 0;white-space:nowrap}
 .flxpf-flag-fatal,.flxpf-flag-error,.flxpf-flag-5xx,.flxpf-flag-db_error,.flxpf-flag-log_error{background:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)}
-.flxpf-flag-http_fail{background:var(--flux-danger-solid-hover);color:#fff}
+.flxpf-flag-http_fail{background:var(--flux-danger-solid-hover);color:var(--flux-on-danger)}
 .flxpf-flag-slow,.flxpf-flag-slow_query{background:var(--flux-warning);color:var(--flux-surface)}
-html.flxa-dark .flxpf-flag-slow,body.flx-dark .flxpf-flag-slow{background:color-mix(in srgb,var(--flux-warning) 55%,#000)}
-html.flxa-dark .flxpf-flag-slow_query,body.flx-dark .flxpf-flag-slow_query{background:color-mix(in srgb,var(--flux-warning) 55%,#000)}
 .flxpf-flag-profile{background:var(--flxpf-ac);color:var(--flux-primary-contrast,#fff)}
 .flxpf-empty{text-align:center;color:var(--flxpf-mut);padding:20px!important}
 .flxpf-pager{display:flex;gap:10px;align-items:center;margin:10px 0}
@@ -111,9 +109,8 @@ html.flxa-dark .flxpf-flag-slow_query,body.flx-dark .flxpf-flag-slow_query{backg
 .flxpf-badge.is-test{background:#fcf3dc;color:#7a5300}
 :is(body.flx-dark,html.flxa-dark) .flxpf-badge.is-test{background:#3a321b;color:#f0c86b}
 .flxpf-forced{color:var(--flux-warning);font-size:13px}
-.flxpf-sub{margin-top:10px;padding:10px 12px;background:#f6f7f7;border-radius:6px}
-:is(body.flx-dark,html.flxa-dark) .flxpf-sub{background:var(--flux-surface2)}
-.flxpf-ps-row:not(.is-on) .flxpf-sub{opacity:.6}
+.flxpf-sub{margin-top:10px;padding:10px 12px;background:var(--flux-surface2);border-radius:6px}
+.flxpf-ps-row:not(.is-on) .flxpf-sub{opacity:.85}
 .flxpf-sub legend{font-weight:600;margin-bottom:4px;width:100%;padding:0}
 .flxpf-sub p{margin:8px 0}
 .flxpf-sub label[for],.flxpf-card2 p>label[for]{display:inline-block;font-weight:600;margin-bottom:4px}

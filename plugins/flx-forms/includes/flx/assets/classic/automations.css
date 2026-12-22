@@ -31,7 +31,7 @@
 	.flxfa {
 		--flxfa-dark: oklch(from var(--flxfa-primary) min(l, .48) min(c, .19) h);
 		--flxfa-primary-hover: oklch(from var(--flxfa-primary) calc(l + clamp(-.05, (.42 - l) * 100, .09)) c h);
-		--flxfa-on: oklch(from var(--flxfa-primary) clamp(0, (.67 - l) * 1000, 1) 0 0);
+		--flxfa-on: oklch(from var(--flxfa-primary) clamp(0, (.65 - l) * 1000, 1) 0 0);
 		--flxfa-focus: oklch(from var(--flxfa-primary) min(l, .57) c h);
 	}
 	html.flxa-dark .flxfa {
@@ -109,10 +109,11 @@ html.flxa-dark .flxfa { --flxfa-mint: var(--flxa-accent-soft); }
 .flxfa-switch em { font-style: normal; font-weight: 700; color: var(--flxfa-ink); }
 
 /* starter */
-.flxfa-starter { display: flex; gap: 14px; padding: 18px; background: linear-gradient(135deg, var(--flxfa-mint), var(--flxfa-surface) 70%); }
+.flxfa-starter { display: flex; gap: 14px; padding: 18px; background: linear-gradient(135deg, var(--flxfa-mint), var(--flxa-surface, var(--flxfa-surface)) 70%); }
 .flxfa-starter__icon { flex: 0 0 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--flxfa-primary); color: var(--flxfa-on); }
 .flxfa-starter__icon .flxfa-ico { width: 24px; height: 24px; }
 .flxfa-starter h2 { margin: 0 0 4px; font-size: 16px; color: var(--flxfa-ink); }
+.flxfa-starter .flxfa-muted { color: color-mix(in srgb, var(--flxfa-muted) 45%, var(--flxa-text, var(--flxfa-ink))); }
 .flxfa-starter p { margin: 0 0 12px; max-width: 760px; }
 .flxfa-starter__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 

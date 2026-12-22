@@ -83,8 +83,8 @@ html.flxa-html.flxa-dark {
 	--flxa-danger-active: #AE2B21;
 	--flxa-success: #5BD083;
 	--flxa-card: color-mix(in srgb, var(--flxa-surface) 55%, var(--flxa-surface-2));
-	--flxa-hover: color-mix(in srgb, var(--flxa-accent-strong) 9%, var(--flxa-card));
-	--flxa-press: color-mix(in srgb, var(--flxa-accent-strong) 15%, var(--flxa-card));
+	--flxa-hover: color-mix(in srgb, var(--flxa-accent-strong) 8%, var(--flxa-card));
+	--flxa-press: color-mix(in srgb, var(--flxa-accent-strong) 12%, var(--flxa-card));
 	--flxa-sel: color-mix(in srgb, var(--flxa-accent-strong) 15%, var(--flxa-card));
 	--flxa-sel-hover: color-mix(in srgb, var(--flxa-accent-strong) 20%, var(--flxa-card));
 	--flxa-warn: #F0A35E;

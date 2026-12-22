@@ -132,10 +132,10 @@ body.flx-dark .flxan {
 .flxan-settings .flxan-roles label { display: inline-block; margin: 0 16px 6px 0; }
 .flxan-settings .flxan-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .flxan-settings .flxan-inline { margin: 12px 0; }
-.flxan.flx-reui .flxan-pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: #f0f0f1; color: #50575e; margin-left: 6px; vertical-align: middle; }
-.flxan.flx-reui .flxan-pill--ok { background: #e7f5ee; color: #137a43; }
-.flxan.flx-reui .flxan-pill--err { background: #fcf0f1; color: #b32d2e; }
-.flxan.flx-reui .flxan-pill--info { background: #f0f6fc; color: #2271b1; }
+.flxan.flx-reui .flxan-pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--flux-surface3, #f0f0f1); color: var(--flux-text, #50575e); margin-left: 6px; vertical-align: middle; }
+.flxan.flx-reui .flxan-pill--ok { background: color-mix(in srgb, var(--flux-success, #137a43) 12%, var(--flux-surface, #fff)); color: color-mix(in srgb, var(--flux-success, #137a43) 86%, var(--flux-text, #000)); }
+.flxan.flx-reui .flxan-pill--err { background: color-mix(in srgb, var(--flux-danger, #b32d2e) 10%, var(--flux-surface, #fff)); color: color-mix(in srgb, var(--flux-danger, #b32d2e) 90%, var(--flux-text, #000)); }
+.flxan.flx-reui .flxan-pill--info { background: color-mix(in srgb, var(--flux-info, #2271b1) 10%, var(--flux-surface, #fff)); color: color-mix(in srgb, var(--flux-info, #2271b1) 86%, var(--flux-text, #000)); }
 
 @media (max-width: 1100px) {
 	.flxan-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

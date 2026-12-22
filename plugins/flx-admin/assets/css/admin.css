@@ -514,7 +514,7 @@ body.flxa #dashboard-widgets .postbox:hover .handle-actions, body.flxa.flxa-edit
 /* ───────────────────────── Koyu tema: WordPress bileşenleri ───────────────────────── */
 
 html.flxa-dark body.flxa:not(.flxa-appmode) { color: var(--flxa-text); }
-html.flxa-dark body.flxa:not(.flxa-appmode) input:where(:not(.editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) select:where(:not(.editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) textarea:where(:not(.editor-styles-wrapper *)):disabled,
+html.flxa-dark body.flxa:not(.flxa-appmode) input:where(:not([type="checkbox"], [type="radio"], [type="range"], .editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) select:where(:not(.editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) textarea:where(:not(.editor-styles-wrapper *)):disabled,
 html.flxa-dark body.flxa:not(.flxa-appmode) input:where(:not(.editor-styles-wrapper *))[readonly] { background: var(--flxa-surface-2); color: var(--flxa-muted); border-color: var(--flxa-border); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .widefat .plugin-update-tr .update-message,
 html.flxa-dark body.flxa:not(.flxa-appmode) .plugins .active td, html.flxa-dark body.flxa:not(.flxa-appmode) .plugins .active th,
@@ -762,7 +762,7 @@ body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=r
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):checked::before { transform: scale(1); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox]:indeterminate::before { transform: scale(1); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--flxa-surface), 0 0 0 4px var(--flxa-focus); }
-body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):disabled { opacity: .5; cursor: default; }
+body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):where(:disabled) { opacity: .5; cursor: default; }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][aria-invalid=true], body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=radio][aria-invalid=true] { border-color: var(--flxa-danger, #B42318); background: color-mix(in srgb, var(--flxa-danger, #B42318) 10%, var(--flxa-surface)); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][role=switch] { width: 40px; height: 24px; min-width: 40px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--flxa-muted) 35%, var(--flxa-surface)); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][role=switch]::before { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); -webkit-mask: none; mask: none; transform: none; transition: transform .18s; }
@@ -1978,6 +1978,8 @@ body.flxa:not(.flxa-appmode) .theme-browser .theme.add-new-theme a:is(:hover, :f
 body.flxa.more-filters-opened .more-filters, body.flxa.more-filters-opened .more-filters:is(:hover, :focus),
 body.flxa.more-filters-opened .more-filters::before { background-color: var(--flxa-accent-wp); color: #fff; }
 
+body.flxa .edit-media-header button:disabled::before { color: #a7aaad; }
+
 /* 8. Keyboard focus: one ring for every control. The block editor and WordPress components draw their own. */
 body.flxa:not(.flxa-appmode, .block-editor-page) :is(a, button, summary, .button, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [role="option"], [tabindex="0"]):where(:not(.editor-styles-wrapper *, .components-button, .flx-reui [data-slot="dialog-content"])):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; box-shadow: none; }
 body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; }
@@ -1986,6 +1988,18 @@ body.flxa:not(.flxa-appmode, .block-editor-page) :is(.nav-tab, .health-check-tab
 /* fields: the edge takes the ring's colour and doubles */
 body.flxa:not(.flxa-appmode) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):where(:not(.editor-styles-wrapper *, .flxa-pal-in *, .flx-reui *, .components-base-control *)):focus-visible { outline: 1px solid var(--flxa-focus); outline-offset: 0; }
 body.flxa:not(.flxa-appmode) :is(input[type="range"], input[type="color"], input[type="file"]):where(:not(.editor-styles-wrapper *)):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; }
+/* the date and text fields of the shared brand kit put the ring on their box */
+body.flxa .flx-fld .flx-fld__box.flx-fld__box:is(:focus-within, :has(.flx-dt.is-open)) { border-color: var(--flxa-focus); box-shadow: 0 0 0 1px var(--flxa-focus); }
+/* WordPress components on dark: their own ring takes the button fill's tone, too dim as a line */
+html.flxa-dark body.flxa:not(.flxa-appmode, .block-editor-page, .site-editor-php) .components-button:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; }
+html.flxa-dark body.flx-blocks-style-library-page .flx-blocks-style-library__swatch-view-toggle-button { color: var(--flxa-muted); }
+html.flxa-dark body.flx-blocks-style-library-page .flx-blocks-style-library__swatch-view-toggle-button--pressed { background: var(--flxa-sel); color: var(--flxa-text); }
+
+/* The dark guard (admin.js, dgScan) repaints every light box and would also take a button filled with a light accent (yellow,
+   lime) for one. It leaves boxes with a background image alone, so accent fills carry an empty one: it paints nothing. */
+html.flxa-dark body.flxa #wpbody :is(.button-primary, .btn-primary, .is-primary, .cn-button-variant-default, .cn-button:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"]),
+	.page-numbers.current, .efb-dw-tab.active, .flxa-bar, .flxai-send, .flxai-chip.is-on, .flxdn-bars__track > span, .flxan-dw__split > span, .flxfa-starter__icon, .cn-switch, input[type="range"]) { background-image: linear-gradient(transparent, transparent); }
+html.flxa-dark body.flxa #wpbody input:is([type="checkbox"], [type="radio"]):checked { background-image: linear-gradient(transparent, transparent); }
 
 /* 9. Windows high contrast: colours are the system's, so a state needs a line */
 @media (forced-colors: active) {

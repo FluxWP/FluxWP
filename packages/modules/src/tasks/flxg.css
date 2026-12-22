@@ -89,7 +89,7 @@
    rengin kendi parlaklığından çıkar; siyaha yakın da olsa açık sarı da olsa okunur. */
 @supports (color: oklch(from red l c h)) {
 	.flxg, .flxg-pop, .flxg-sheet-shade, .flxg-toasts, .flxg-lightbox {
-		--accent-ink: oklch(from var(--accent) clamp(0, (.67 - l) * 1000, 1) 0 0);
+		--accent-ink: oklch(from var(--accent) clamp(0, (.65 - l) * 1000, 1) 0 0);
 		--accent-2: oklch(from var(--accent) calc(l + clamp(-.05, (.42 - l) * 100, .09)) c h);
 		--accent-t: oklch(from var(--accent) min(l, .48) min(c, .19) h);
 	}
@@ -98,7 +98,7 @@
 	[data-theme="dark"] .flxg-toasts,
 	[data-theme="dark"] .flxg-lightbox {
 		--accent: oklch(from var(--brand, var(--flxa-accent, #1F2937)) max(l, .6) c h);
-		--accent-ink: oklch(from var(--accent) clamp(0, (.67 - l) * 1000, 1) 0 0);
+		--accent-ink: oklch(from var(--accent) clamp(0, (.65 - l) * 1000, 1) 0 0);
 		--accent-2: oklch(from var(--accent) calc(l - .05) c h);
 		--accent-t: oklch(from var(--accent) max(l, .82) min(c, .11) h);
 	}
@@ -2099,7 +2099,9 @@ body.flxg-col-resizing, body.flxg-col-resizing * { cursor: col-resize !important
 /* ---------------- Renkli etiketlerde okunur yazı ---------------- */
 /* Durum, öncelik ve kişi renklerini kullanıcı seçer: açık renkte beyaz yazı kaybolmasın. */
 @supports (color: oklch(from red l c h)) {
-	.flxg-status, .flxg-choice, .flxg-gpill, .flxg-space-ic, .flxg-sdot { color: oklch(from var(--c, #64748b) clamp(0, (.67 - l) * 1000, 1) 0 0); }
+	.flxg-status, .flxg-choice, .flxg-gpill, .flxg-space-ic, .flxg-sdot { color: oklch(from var(--c, #64748b) clamp(0, (.6 - l) * 1000, 1) 0 0); }
+	.flxg-tag { color: oklch(from var(--c) min(l, .4) min(c, .15) h); }
+	.flxg[data-theme="dark"] .flxg-tag, .flxg-pop[data-theme="dark"] .flxg-tag { color: oklch(from var(--c) max(l, .82) min(c, .12) h); }
 	.flxg-prio { color: oklch(from var(--c) min(l, .5) c h); }
 	.flxg[data-theme="dark"] .flxg-prio, .flxg-pop[data-theme="dark"] .flxg-prio { color: oklch(from var(--c) max(l, .75) c h); }
 }

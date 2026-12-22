@@ -128,7 +128,7 @@
 .flxai-cbox textarea{border:0;outline:0;background:none;resize:none;color:inherit;font:inherit;min-height:30px;max-height:200px;padding:2px 2px;width:100%}
 .flxai-cbar{display:flex;align-items:center;gap:4px}
 .flxai-send{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:50%;background:var(--ac);color:var(--flux-primary-contrast,#fff);cursor:pointer}
-.flxai-send:disabled{opacity:.35;cursor:default}.flxai-send.is-stop{background:var(--flux-text);color:var(--flux-bg)}
+.flxai-send:disabled{opacity:.6;cursor:default}.flxai-send.is-stop{background:var(--flux-text);color:var(--flux-bg)}
 .flxai-chint{display:flex;align-items:center;gap:10px;margin-top:5px;color:var(--mut);font-size:12px;flex-wrap:wrap}
 .flxai-model{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mut);font:inherit;padding:0;cursor:pointer}
 button.flxai-model:hover{color:var(--flux-text)}.flxai-k.is-warn{color:var(--flux-warning)}

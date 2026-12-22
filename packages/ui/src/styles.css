@@ -393,7 +393,8 @@ input:is([type=checkbox],[type=radio]):checked, input:is([type=checkbox],[type=r
 input:is([type=checkbox],[type=radio]):checked::before { transform: scale(1); }
 input:is([type=checkbox],[type=radio])[type=checkbox]:indeterminate::before { transform: scale(1); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); }
 input:is([type=checkbox],[type=radio]):focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--flux-surface), 0 0 0 4px var(--flux-focus); }
-input:is([type=checkbox],[type=radio]):disabled { opacity: .5; cursor: default; }
+/* :where: a module that hides the input under its own drawn switch (opacity 0) keeps it hidden when disabled. */
+input:is([type=checkbox],[type=radio]):where(:disabled) { opacity: .5; cursor: default; }
 input:is([type=checkbox],[type=radio])[type=checkbox][aria-invalid=true], input:is([type=checkbox],[type=radio])[type=radio][aria-invalid=true] { border-color: var(--flux-danger); background: color-mix(in srgb, var(--flux-danger) 10%, var(--flux-surface)); }
 input:is([type=checkbox],[type=radio])[type=checkbox][role=switch] { width: 40px; height: 24px; min-width: 40px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--flux-text-muted) 35%, var(--flux-surface)); }
 input:is([type=checkbox],[type=radio])[type=checkbox][role=switch]::before { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); -webkit-mask: none; mask: none; transform: none; transition: transform .18s; }
@@ -467,7 +468,7 @@ input:is([type=checkbox],[type=radio])[type=checkbox][role=switch][aria-invalid=
 .flx-page__back{margin:2px 0 6px}.flx-page__back a{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px;text-decoration:none}
 
 /* SystemChecks: klasik flx_system_checks_render() stili, birebir. */
-.flxsc{--flxsc-ink:#111827;--flxsc-text:#4B5563;--flxsc-muted:#6B7280;--flxsc-line:#E5E7EB;--flxsc-surface:#fff;--flxsc-soft:#F8F9FB;--flxsc-ok:#0A6B46;--flxsc-ok-bg:#EAF5EE;--flxsc-warn:#7A4B00;--flxsc-warn-bg:#FFF7E6;--flxsc-err:#B32D2E;--flxsc-err-bg:#FCEDED;--flxsc-info:#234E73;--flxsc-info-bg:#E8F0F7;color:var(--flxsc-text);font-size:14px;max-width:1180px}
+.flxsc{--flxsc-ink:var(--flux-text);--flxsc-text:var(--flux-text);--flxsc-muted:var(--flux-text-muted);--flxsc-line:var(--flux-border);--flxsc-surface:var(--flux-surface);--flxsc-soft:var(--flux-surface2);--flxsc-ok:color-mix(in srgb,var(--flux-success) 86%,var(--flux-text));--flxsc-ok-bg:color-mix(in srgb,var(--flux-success) 11%,var(--flux-surface));--flxsc-warn:color-mix(in srgb,var(--flux-warning) 86%,var(--flux-text));--flxsc-warn-bg:color-mix(in srgb,var(--flux-warning) 11%,var(--flux-surface));--flxsc-err:color-mix(in srgb,var(--flux-danger) 86%,var(--flux-text));--flxsc-err-bg:color-mix(in srgb,var(--flux-danger) 11%,var(--flux-surface));--flxsc-info:color-mix(in srgb,var(--flux-info) 86%,var(--flux-text));--flxsc-info-bg:color-mix(in srgb,var(--flux-info) 11%,var(--flux-surface));color:var(--flxsc-text);font-size:14px;max-width:1180px}
 .flxsc *{box-sizing:border-box}
 .flxsc-intro{margin:0 0 14px;color:var(--flxsc-muted);max-width:760px}
 .flxsc-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 18px}
@@ -486,8 +487,9 @@ input:is([type=checkbox],[type=radio])[type=checkbox][role=switch][aria-invalid=
 .flxsc-s-info{color:var(--flxsc-info);background:var(--flxsc-info-bg)}
 .flxsc-when{color:var(--flxsc-muted);font-size:12.5px}
 .flxsc-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 14px;border-radius:9px;border:1px solid var(--flxsc-line);background:var(--flxsc-surface);color:var(--flxsc-ink);font-weight:700;text-decoration:none;cursor:pointer;font-size:13px}
-.flxsc-btn:hover,.flxsc-btn:focus{border-color:var(--flxsc-ok);color:var(--flxsc-ok)}
-.flxsc-btn:focus-visible{outline:2px solid var(--flxsc-ok);outline-offset:2px}
+.flxsc-btn{transition:background-color .14s ease}
+.flxsc-btn:hover{background:var(--flux-hover)}
+.flxsc-btn:focus-visible{outline:2px solid var(--flux-focus);outline-offset:2px}
 .flxsc-top .flxsc-btn{margin-left:auto}
 .flxsc-btn:disabled{opacity:.6;cursor:default}
 .flxsc-group{background:var(--flxsc-surface);border:1px solid var(--flxsc-line);border-radius:14px;margin:0 0 16px;overflow:hidden}

@@ -6,7 +6,7 @@
 /* Giriş ekranında tokens.css yüklenmez: vurgu tonları burada aynı formülle hesaplanır (bkz. docs/flx-admin/TEMA.md). */
 :root { --on: #fff; --hover: color-mix(in srgb, var(--flxa-accent, #1F2937) 88%, #000); --active: color-mix(in srgb, var(--flxa-accent, #1F2937) 78%, #000); --link: var(--text); --focus: var(--muted); }
 @supports (color: oklch(from red l c h)) {
-	:root { --on: oklch(from var(--flxa-accent) clamp(0, (.67 - l) * 1000, 1) 0 0); --hover: oklch(from var(--flxa-accent) calc(l + clamp(-.05, (.42 - l) * 100, .09)) c h); --active: oklch(from var(--flxa-accent) calc(l + clamp(-.1, (.42 - l) * 100, .15)) c h); --link: oklch(from var(--flxa-accent) min(l, .48) min(c, .19) h); --focus: oklch(from var(--flxa-accent) min(l, .57) c h); }
+	:root { --on: oklch(from var(--flxa-accent) clamp(0, (.65 - l) * 1000, 1) 0 0); --hover: oklch(from var(--flxa-accent) calc(l + clamp(-.05, (.42 - l) * 100, .09)) c h); --active: oklch(from var(--flxa-accent) calc(l + clamp(-.1, (.42 - l) * 100, .15)) c h); --link: oklch(from var(--flxa-accent) min(l, .48) min(c, .19) h); --focus: oklch(from var(--flxa-accent) min(l, .57) c h); }
 	@media (prefers-color-scheme: dark) { :root { --link: oklch(from var(--flxa-accent) max(l, .82) min(c, .11) h); --focus: oklch(from var(--flxa-accent) max(l, .7) c h); } }
 }
 body.login { background: var(--bg); color: var(--text); font-family: "FLXA Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
