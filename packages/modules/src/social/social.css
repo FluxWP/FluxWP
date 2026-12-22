@@ -154,7 +154,8 @@
 .flxsm-prow { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border: 1px solid var(--flux-border); border-radius: var(--flux-radius-md); background: var(--flux-surface); }
 .flxsm-prow:has(.flxsm-popen:hover) { background: var(--flux-hover); }
 .flxsm-prow.is-sel { border-color: var(--flux-primary-text); background: var(--flux-selected); }
-.flxsm-prow.is-sel [data-slot="badge"] { background-color: var(--flux-surface); }
+.flxsm-prow:is(.is-sel, :has(.flxsm-popen:hover)) [data-slot="badge"] { background-color: var(--flux-surface); }
+.flxsm-prow.is-sel .flxsm-pmeta { color: var(--flux-text); }
 .flxsm-prow > :is(.flxsm-pck, .flxsm-pmore, .flxsm-nets) { position: relative; z-index: 1; }
 .flxsm-pthumb { position: relative; display: grid; flex: none; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: var(--flux-radius-sm); background: var(--flux-surface3); color: var(--flux-text-muted); }
 .flxsm-pthumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -243,6 +244,7 @@
 .flxsm-apick { display: flex; flex-wrap: wrap; gap: 10px; padding: 3px; }
 .flx-reui.flxsm-app .flxsm-apick-b { position: relative; width: 46px; height: 46px; padding: 0; border: 2px solid transparent; border-radius: 50%; }
 .flx-reui.flxsm-app .flxsm-apick-b[aria-pressed="false"] > .flxsm-av { filter: grayscale(1); opacity: .6; }
+.flx-reui.flxsm-app .flxsm-apick-b[aria-pressed="false"] > .flxsm-av.is-letter { opacity: .85; }
 .flx-reui.flxsm-app .flxsm-apick-b[aria-pressed="true"] { border-color: var(--flux-primary-text); }
 .flx-reui.flxsm-app .flxsm-apick-b.is-bad { border-color: var(--flux-danger); }
 .flxsm-apick-b > .flxsm-net { position: absolute; inset-inline-end: -4px; bottom: -4px; }
@@ -266,6 +268,7 @@
 .flxsm-mtile-acts { position: absolute; inset-inline-end: 3px; top: 3px; display: flex; gap: 3px; }
 .flx-reui.flxsm-app .flxsm-mtile-acts > .cn-button { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--flxsm-shade); color: var(--flxsm-on-photo); }
 .flx-reui.flxsm-app .flxsm-mtile-acts > .cn-button:hover { background: var(--flxsm-net-ink-dark); }
+.flx-reui.flxsm-app .flxsm-mtile-acts > .cn-button:focus-visible { box-shadow: 0 0 0 2px var(--flxsm-on-photo) !important; }
 .flxsm-mkind { position: absolute; inset-inline-start: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 3px; min-height: 18px; padding: 0 5px; border-radius: 4px; background: var(--flxsm-shade); color: var(--flxsm-on-photo); font-size: 11px; }
 .flx-reui.flxsm-app .flxsm-madd { flex-direction: column; gap: 4px; border-style: dashed; background: transparent; color: var(--flux-text-muted); font-size: 12px; font-weight: 500; white-space: normal; }
 .flx-reui.flxsm-app .flxsm-madd:hover { background: var(--flux-hover); }
