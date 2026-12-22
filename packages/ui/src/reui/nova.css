@@ -2547,7 +2547,7 @@
 
 @supports (color: color-mix(in lab, red, red)) {
   .flx-reui .text-warning-foreground {
-    color: color-mix(in srgb, var(--flux-warning, #a04a06) 86%, var(--flux-text, #18181b));
+    color: color-mix(in srgb, var(--flux-warning, #a04a06) 78%, var(--flux-text, #18181b));
   }
 }
 

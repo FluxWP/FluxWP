@@ -222,10 +222,7 @@ export function Menu({ label, children }: { label: string; children: ReactNode }
           {label}
         </Button>
       </DropdownMenuTrigger>
-      {/* On phones flx-admin turns menus into bottom sheets with `position: fixed`; inside Radix's moved wrapper that leaves a thin strip. */}
-      <DropdownMenuContent align="end" className="flxa-nosheet">
-        {children}
-      </DropdownMenuContent>
+      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
     </DropdownMenu>
   );
 }

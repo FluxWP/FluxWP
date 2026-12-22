@@ -78,7 +78,7 @@
 .flxrc-rows{margin:0;padding:0;list-style:none;border:1px solid var(--c-bd);border-radius:10px;overflow:hidden}
 .flxrc-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:10px 14px;margin:0;border-top:1px solid var(--c-bd)}
 .flxrc-row:first-child{border-top:0}
-.flxrc-row.is-off{opacity:.85}
+.flxrc-row.is-off{background:var(--c-s2)}
 .flxrc-row__text{min-width:0}
 .flxrc-row__text small{display:block;color:var(--c-mut);font-size:12px;margin-top:1px;line-height:1.4}
 .flxrc-row__stat{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--c-mut);white-space:nowrap}

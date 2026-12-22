@@ -5,8 +5,10 @@
 - **Yapay zekâ asistanı, Ayarlar ve Raporlar hızlı ekrana geçti.** Çağrı Merkezi menüsündeki dört sayfa arasında geçişte sayfa artık yeniden yüklenmez; sekmeler anında açılır. Adresler, yetkiler ve eski bağlantılar aynı kaldı.
 - Ayarlar: sekme değiştirince yazdıklarınız kaybolmaz, değişiklik varken kaydet çubuğu altta sabit durur ve kaydetmeden ayrılırken uyarır. API anahtarları ekrana hiç gelmez; webhook adresi yalnız "Göster" düğmesiyle görünür.
 - Raporlar: önizleme kaydetmeden, yazdığınız hâliyle çıkar. "Şimdi herkese gönder" parça parça gider ve ilerlemeyi gösterir; 25 kişi sınırı kalktı.
+- Sohbet ekranında soluk yazılar, kişi baş harfleri ve klavye odağı açık ve koyu temada rahat okunur.
 - Asistan: test sohbeti, AI ile düzenleme, benchmark, hafıza ve arka plan sekmeleri telefonda da kullanılır. Canlı bilgiler 10 saniyede bir yenilenir, tarayıcı sekmesi gizliyken durur.
 - Sohbetler ekranı açıkken arka plan işleri (hafıza özeti, hatırlatıcı) GraphQL üzerinden de dürtülür; önceden yalnız REST istekleri dürtüyordu.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
 
 ## 1.91.3
 

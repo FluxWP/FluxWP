@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 2.70.0
+
+- Bağış, bağışçı, tür ve ayar sayfaları medya kütüphanesini ve telefon alanını beklemeden, sayfa yenilenmeden açılır.
+- Ziyaretçi sayfaları daha hafif: "Bağış seçenekleri" bloğunun bağış türleri yalnız editörde okunur; sözleşme ve gizlilik sayfaları her istekte değil, yalnız sayfa yayından kalkınca, silinince ya da değişince yeniden kontrol edilir.
+- Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+
 ## 2.69.3
 
 - Yüklenen dekontları yalnız oturum açmış sipariş sahibi ve yetkili personel görüntüleyebilir. Eski dosya bağlantıları kapatıldı. Bağış detayında dosyalar panel içinde açılır ve ödeme bilgileri kullanıcının dilinde gösterilir.

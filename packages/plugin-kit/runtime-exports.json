@@ -258,15 +258,19 @@
     "trimStart"
   ],
   "@fluxwp/tokens": [
+    "PLATES",
     "alpha",
+    "brandTones",
     "cleanColors",
     "contrast",
     "font",
     "luminance",
+    "mix",
     "nativeTheme",
     "onColor",
     "palette",
     "radius",
+    "rgb",
     "space",
     "themeColors",
     "themeFromConfig",
@@ -320,6 +324,7 @@
     "useOverlay",
     "usePageHead",
     "useScreenHead",
+    "useWpGlobal",
     "valueFree"
   ],
   "@fluxwp/graphql": [

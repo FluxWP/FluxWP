@@ -7,7 +7,10 @@
 - **Posta kutusu:** birden çok ileti seçip okundu, okunmadı ya da yıldızlı yapılabilir; klavye kısayolları (J/K, R, A, F, S, M, U, C, /, ?) eklendi; telefonda liste ve okuma ayrı adımdır. Taslak yazarken kendiliğinden kaydedilir, sayfadan çıkınca da kaybolmaz. Gelen e-postadaki dış görseller siz isteyene kadar yüklenmez.
 - **Kuyruk:** sayfa yalnız görünürken yenilenir (en sık 10 saniyede bir).
 - Kayıtlar sayfası `s` arama bağlantısını açar; posta kutusundaki "Kayıtlarda aç" ilgili kaydı bulur.
+- Açık bir vurgu renginde bağlantılar ve etiketler de okunur; koyu logo önizlemesi hep koyu zemindedir.
 - Klasik PHP görünümleri, form işleyicileri ve bunların JS/CSS dosyaları kaldırıldı. `flxi/v1` REST uçları durur.
+- Şablonlar sayfası WordPress düzenleyicisini beklemeden açılır; düzenleyici arkadan gelir.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
 
 ## 1.36.2
 
