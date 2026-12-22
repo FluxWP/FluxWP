@@ -91,6 +91,16 @@ type FlxCertificateAttachFilesPayload {
   errors: [FlxUserError!]!
 }
 
+"""What a certificate is printed on."""
+enum FlxCertificateBackgroundType {
+  """A picture."""
+  IMAGE
+  """A plain colour."""
+  NONE
+  """A PDF file."""
+  PDF
+}
+
 """A bulk send."""
 type FlxCertificateBatch {
   """Channel."""
@@ -491,6 +501,40 @@ type FlxCertificateDelivery {
   waiting: Int!
 }
 
+"""The ready-made e-cards a preset package brings."""
+type FlxCertificateEcards {
+  """Designs that are templates already."""
+  added: Int!
+  """Designs."""
+  total: Int!
+  """Signed address of the pictures as a zip file."""
+  zipUrl: String!
+}
+
+"""Input for the flxCertificateEcardsImport mutation."""
+input FlxCertificateEcardsImportInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxCertificateEcardsImport mutation."""
+type FlxCertificateEcardsImportPayload {
+  """Templates that were added or repaired."""
+  added: Int
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """State afterwards."""
+  ecards: FlxCertificateEcards
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
 """One FlxCertificate in a list, with its cursor."""
 type FlxCertificateEdge {
   """Opaque cursor of this record."""
@@ -765,6 +809,36 @@ type FlxCertificateEventsSummary {
   withoutEvent: Int!
 }
 
+"""Alignment of a field."""
+enum FlxCertificateFieldAlign {
+  """Centre."""
+  CENTER
+  """Left."""
+  LEFT
+  """Right."""
+  RIGHT
+}
+
+"""Kind of a template field."""
+enum FlxCertificateFieldType {
+  """A date."""
+  DATE
+  """A number."""
+  NUMBER
+  """The certificate number."""
+  NUMBER_AUTO
+  """QR code of the certificate link."""
+  QR
+  """One of several choices."""
+  SELECT
+  """Fixed text with placeholders; not in the form."""
+  STATIC
+  """One line of text."""
+  TEXT
+  """Text of several lines."""
+  TEXTAREA
+}
+
 """
 Narrows the certificate list. Counts and rows follow the viewer&#039;s own-records limit.
 """
@@ -817,6 +891,14 @@ type FlxCertificateFontAddPayload {
   errors: [FlxUserError!]!
   """The settings after the change."""
   settings: FlxCertificateSettings
+}
+
+"""A font fields can be printed with."""
+type FlxCertificateFontChoice {
+  """Font identifier."""
+  id: String!
+  """Name."""
+  name: String!
 }
 
 """Input for the flxCertificateFontDelete mutation."""
@@ -1905,6 +1987,308 @@ type FlxCertificateSystemCheck {
   status: FlxCertificateCheckStatus!
 }
 
+"""A certificate template: a background and the fields printed on it."""
+type FlxCertificateTemplate {
+  """Background."""
+  background: FlxCertificateTemplateBackground!
+  """Certificates made with it."""
+  certificates: Int!
+  """Template number."""
+  databaseId: Int!
+  """Date format, as in PHP."""
+  dateFormat: String!
+  """On the donation page."""
+  donor: FlxCertificateTemplateDonor!
+  """Signed address of the JSON download."""
+  exportUrl: String!
+  """Number of fields."""
+  fieldCount: Int!
+  """Fields, in the order of the form."""
+  fields: [FlxCertificateTemplateField!]!
+  """Its own message texts."""
+  messages: FlxCertificateTemplateMessages!
+  """Name in the dashboard."""
+  name: String!
+  """Page height in points."""
+  pageHeight: Float!
+  """Page width in points."""
+  pageWidth: Float!
+  """Link preview."""
+  share: FlxCertificateTemplateShare!
+  """State."""
+  status: FlxCertificateTemplateStatus!
+  """Small picture. Empty until the template is saved in the editor."""
+  thumbUrl: String!
+  """Title of the certificates."""
+  title: String!
+}
+
+"""What a certificate is printed on."""
+type FlxCertificateTemplateBackground {
+  """Colour without a file, #rrggbb."""
+  color: String!
+  """Name of the file, or empty."""
+  fileName: String!
+  """Kind."""
+  type: FlxCertificateBackgroundType!
+  """Address of the file, or empty."""
+  url: String!
+}
+
+"""What a certificate is printed on."""
+input FlxCertificateTemplateBackgroundInput {
+  """Colour without a file, #rrggbb."""
+  color: String!
+  """New file from the media library. The stored file stays when left out."""
+  mediaId: Int
+  """Kind."""
+  type: FlxCertificateBackgroundType!
+}
+
+"""A page of the templates."""
+type FlxCertificateTemplateConnection {
+  """Records with their cursors."""
+  edges: [FlxCertificateTemplateEdge!]!
+  """Records of this page."""
+  nodes: [FlxCertificateTemplate!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""Input for the flxCertificateTemplateDelete mutation."""
+input FlxCertificateTemplateDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Template number."""
+  id: Int!
+}
+
+"""The payload for the flxCertificateTemplateDelete mutation."""
+type FlxCertificateTemplateDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Number of the deleted template."""
+  deletedId: Int
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""The template on the donation page."""
+type FlxCertificateTemplateDonor {
+  """Heading it stands under."""
+  group: String!
+  """Order on that page."""
+  order: Int!
+  """Donors can choose it on the donation page."""
+  selectable: Boolean!
+}
+
+"""The template on the donation page."""
+input FlxCertificateTemplateDonorInput {
+  """Heading it stands under."""
+  group: String!
+  """Order on that page."""
+  order: Int!
+  """Donors can choose it on the donation page."""
+  selectable: Boolean!
+}
+
+"""Input for the flxCertificateTemplateDuplicate mutation."""
+input FlxCertificateTemplateDuplicateInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Template number."""
+  id: Int!
+}
+
+"""The payload for the flxCertificateTemplateDuplicate mutation."""
+type FlxCertificateTemplateDuplicatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The template as it is stored now."""
+  template: FlxCertificateTemplate
+}
+
+"""One FlxCertificateTemplate in a list, with its cursor."""
+type FlxCertificateTemplateEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxCertificateTemplate!
+}
+
+"""A field of a template."""
+type FlxCertificateTemplateField {
+  """Alignment."""
+  align: FlxCertificateFieldAlign!
+  """Colour, #rrggbb."""
+  color: String!
+  """Default value, or the fixed text."""
+  default: String!
+  """Printed on the certificate. Otherwise only in the form and in texts."""
+  draw: Boolean!
+  """Smaller letters when the text does not fit."""
+  fit: Boolean!
+  """Font identifier."""
+  font: String!
+  """Identifier inside the template."""
+  id: String!
+  """Placeholder key: {key} in texts."""
+  key: String!
+  """Label in the form."""
+  label: String!
+  """Letter spacing."""
+  letter: Float!
+  """Line height as a multiple of the font size."""
+  lineHeight: Float!
+  """Most lines."""
+  lines: Int!
+  """Choices, one per line."""
+  options: String!
+  """Page of the PDF; 0 is the first."""
+  page: Int!
+  """Hint in the form."""
+  placeholder: String!
+  """Must be filled in."""
+  required: Boolean!
+  """Font size."""
+  size: Float!
+  """Kind."""
+  type: FlxCertificateFieldType!
+  """Capital letters."""
+  upper: Boolean!
+  """Width; the side of a QR code."""
+  w: Float!
+  """Left edge."""
+  x: Float!
+  """Top edge."""
+  y: Float!
+}
+
+"""A field of a template."""
+input FlxCertificateTemplateFieldInput {
+  """Alignment."""
+  align: FlxCertificateFieldAlign!
+  """Colour, #rrggbb."""
+  color: String!
+  """Default value, or the fixed text."""
+  default: String!
+  """Printed on the certificate. Otherwise only in the form and in texts."""
+  draw: Boolean!
+  """Smaller letters when the text does not fit."""
+  fit: Boolean!
+  """Font identifier."""
+  font: String!
+  """Identifier inside the template."""
+  id: String!
+  """Placeholder key: {key} in texts."""
+  key: String!
+  """Label in the form."""
+  label: String!
+  """Letter spacing."""
+  letter: Float!
+  """Line height as a multiple of the font size."""
+  lineHeight: Float!
+  """Most lines."""
+  lines: Int!
+  """Choices, one per line."""
+  options: String!
+  """Page of the PDF; 0 is the first."""
+  page: Int!
+  """Hint in the form."""
+  placeholder: String!
+  """Must be filled in."""
+  required: Boolean!
+  """Font size."""
+  size: Float!
+  """Kind."""
+  type: FlxCertificateFieldType!
+  """Capital letters."""
+  upper: Boolean!
+  """Width; the side of a QR code."""
+  w: Float!
+  """Left edge."""
+  x: Float!
+  """Top edge."""
+  y: Float!
+}
+
+"""Input for the flxCertificateTemplateImport mutation."""
+input FlxCertificateTemplateImportInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Uploaded JSON file."""
+  uploadId: String!
+}
+
+"""The payload for the flxCertificateTemplateImport mutation."""
+type FlxCertificateTemplateImportPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The template as it is stored now."""
+  template: FlxCertificateTemplate
+}
+
+"""Message texts. An empty one is replaced by the text in the settings."""
+type FlxCertificateTemplateMessages {
+  """E-mail text."""
+  emailBody: String!
+  """E-mail subject."""
+  emailSubject: String!
+  """SMS text."""
+  sms: String!
+  """WhatsApp text."""
+  whatsapp: String!
+}
+
+"""Message texts. An empty one is replaced by the text in the settings."""
+input FlxCertificateTemplateMessagesInput {
+  """E-mail text."""
+  emailBody: String!
+  """E-mail subject."""
+  emailSubject: String!
+  """SMS text."""
+  sms: String!
+  """WhatsApp text."""
+  whatsapp: String!
+}
+
+"""What the template editor needs besides the template."""
+type FlxCertificateTemplateMeta {
+  """Fonts of the package and the uploaded ones."""
+  fonts: [FlxCertificateFontChoice!]!
+  """Message texts of the settings."""
+  messages: FlxCertificateTemplateMessages!
+  """FLXS_RENDER config as JSON."""
+  rendererConfig: String!
+  """Browser PDF renderer scripts, in order."""
+  rendererScripts: [String!]!
+}
+
 """A template the new-certificate screen can use."""
 type FlxCertificateTemplateOption {
   """Active."""
@@ -1917,6 +2301,128 @@ type FlxCertificateTemplateOption {
   name: String!
   """Preview image URL. Empty until the template is saved once."""
   thumb: String!
+}
+
+"""Input for the flxCertificateTemplateSave mutation."""
+input FlxCertificateTemplateSaveInput {
+  """Background."""
+  background: FlxCertificateTemplateBackgroundInput!
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Date format, as in PHP."""
+  dateFormat: String!
+  """On the donation page."""
+  donor: FlxCertificateTemplateDonorInput!
+  """All fields, in the order of the form."""
+  fields: [FlxCertificateTemplateFieldInput!]!
+  """Template to change; a new one when left out."""
+  id: Int
+  """Its own message texts."""
+  messages: FlxCertificateTemplateMessagesInput!
+  """Name in the dashboard."""
+  name: String!
+  """Page height in points."""
+  pageHeight: Float!
+  """Page width in points."""
+  pageWidth: Float!
+  """Link preview."""
+  share: FlxCertificateTemplateShareInput!
+  """State."""
+  status: FlxCertificateTemplateStatus!
+  """Title of the certificates."""
+  title: String!
+}
+
+"""The payload for the flxCertificateTemplateSave mutation."""
+type FlxCertificateTemplateSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The template as it is stored now."""
+  template: FlxCertificateTemplate
+}
+
+"""Input for the flxCertificateTemplateSetStatus mutation."""
+input FlxCertificateTemplateSetStatusInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Template number."""
+  id: Int!
+  """New state."""
+  status: FlxCertificateTemplateStatus!
+}
+
+"""The payload for the flxCertificateTemplateSetStatus mutation."""
+type FlxCertificateTemplateSetStatusPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The template as it is stored now."""
+  template: FlxCertificateTemplate
+}
+
+"""Preview of a shared certificate link."""
+type FlxCertificateTemplateShare {
+  """Text under it."""
+  description: String!
+  """Title of a shared link."""
+  title: String!
+}
+
+"""Preview of a shared certificate link."""
+input FlxCertificateTemplateShareInput {
+  """Text under it."""
+  description: String!
+  """Title of a shared link."""
+  title: String!
+}
+
+"""State of a template."""
+enum FlxCertificateTemplateStatus {
+  """Can be chosen for new certificates."""
+  ACTIVE
+  """Kept, but not offered."""
+  INACTIVE
+}
+
+"""Input for the flxCertificateTemplateThumb mutation."""
+input FlxCertificateTemplateThumbInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Template number."""
+  id: Int!
+  """Uploaded JPEG."""
+  uploadId: String!
+}
+
+"""The payload for the flxCertificateTemplateThumb mutation."""
+type FlxCertificateTemplateThumbPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The template as it is stored now."""
+  template: FlxCertificateTemplate
 }
 
 """Input for the flxCertificateUpdate mutation."""
@@ -2031,6 +2537,11 @@ extend type RootMutation {
     """Input for the flxCertificateDelete mutation"""
     input: FlxCertificateDeleteInput!
   ): FlxCertificateDeletePayload
+  """Adds the missing ready-made e-cards as inactive templates."""
+  flxCertificateEcardsImport(
+    """Input for the flxCertificateEcardsImport mutation"""
+    input: FlxCertificateEcardsImportInput!
+  ): FlxCertificateEcardsImportPayload
   """Deletes a closed event. Its certificates stay, without an event."""
   flxCertificateEventDelete(
     """Input for the flxCertificateEventDelete mutation"""
@@ -2147,6 +2658,42 @@ extend type RootMutation {
     """Input for the flxCertificateSiteSave mutation"""
     input: FlxCertificateSiteSaveInput!
   ): FlxCertificateSiteSavePayload
+  """Deletes a template no certificate was made with (CONFLICT otherwise)."""
+  flxCertificateTemplateDelete(
+    """Input for the flxCertificateTemplateDelete mutation"""
+    input: FlxCertificateTemplateDeleteInput!
+  ): FlxCertificateTemplateDeletePayload
+  """Makes an inactive copy."""
+  flxCertificateTemplateDuplicate(
+    """Input for the flxCertificateTemplateDuplicate mutation"""
+    input: FlxCertificateTemplateDuplicateInput!
+  ): FlxCertificateTemplateDuplicatePayload
+  """
+  Adds an exported template as an inactive one, with its background (upload context flx-certificates/template).
+  """
+  flxCertificateTemplateImport(
+    """Input for the flxCertificateTemplateImport mutation"""
+    input: FlxCertificateTemplateImportInput!
+  ): FlxCertificateTemplateImportPayload
+  """
+  Creates or changes a template. The small picture is sent afterwards with flxCertificateTemplateThumb.
+  """
+  flxCertificateTemplateSave(
+    """Input for the flxCertificateTemplateSave mutation"""
+    input: FlxCertificateTemplateSaveInput!
+  ): FlxCertificateTemplateSavePayload
+  """Makes a template active or inactive."""
+  flxCertificateTemplateSetStatus(
+    """Input for the flxCertificateTemplateSetStatus mutation"""
+    input: FlxCertificateTemplateSetStatusInput!
+  ): FlxCertificateTemplateSetStatusPayload
+  """
+  Sets the small picture the browser drew (upload context flx-certificates/thumb, JPEG).
+  """
+  flxCertificateTemplateThumb(
+    """Input for the flxCertificateTemplateThumb mutation"""
+    input: FlxCertificateTemplateThumbInput!
+  ): FlxCertificateTemplateThumbPayload
   """Updates a certificate the viewer may edit."""
   flxCertificateUpdate(
     """Input for the flxCertificateUpdate mutation"""
@@ -2180,6 +2727,8 @@ extend type RootQuery {
     """Name, phone or e-mail."""
     search: String
   ): FlxCertificatePersonConnection!
+  """The ready-made e-cards; null when no preset package brings them."""
+  flxCertificateEcards: FlxCertificateEcards
   """One event. Null for number 0 (a new event)."""
   flxCertificateEvent(
     """Event number."""
@@ -2287,6 +2836,20 @@ extend type RootQuery {
   System checks of the certificates. Run on every request; no outside call is made.
   """
   flxCertificateSystem: FlxCertificateSystem!
+  """One template; null when there is none."""
+  flxCertificateTemplate(
+    """Template number."""
+    id: Int!
+  ): FlxCertificateTemplate
+  """Fonts, default texts and the PDF renderer of the template editor."""
+  flxCertificateTemplateMeta: FlxCertificateTemplateMeta!
+  """Templates in their own order."""
+  flxCertificateTemplates(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Records per page (at most 50)."""
+    first: Int
+  ): FlxCertificateTemplateConnection!
   """
   Public verification. Unknown codes are empty. The fields are the ones the public page shows.
   """

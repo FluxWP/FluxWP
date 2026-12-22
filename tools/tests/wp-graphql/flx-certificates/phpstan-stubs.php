@@ -133,3 +133,36 @@ function flxs_site_opt( mixed $key ): mixed {}
  * @return void
  */
 function flxs_site_save( $data ): void {}
+
+/** @return array<string, array{label: string, url: string, subset: bool}> */
+function flxs_fonts(): array {}
+
+/** @return int */
+function flxs_save_template( mixed $id, mixed $name, mixed $config, mixed $status = 'active', mixed $sort = null ): int {}
+
+/** @return true|WP_Error */
+function flxs_delete_template( mixed $id ): bool|WP_Error {}
+
+/** @return string */
+function flxs_bundled_path( mixed $file, mixed $sub = '' ): string {}
+
+/**
+ * @param array<string, mixed> $bg
+ * @return string
+ */
+function flxs_background_url( $bg ): string {}
+
+/** @return array{dir: string, url: string} */
+function flxs_upload_dir(): array {}
+
+/** @return bool */
+function flxs_ecards_available(): bool {}
+
+/** @return array<int, string> */
+function flxs_fonzip_ecards(): array {}
+
+/** @return array<int, array<string, mixed>> */
+function flxs_fonzip_imported(): array {}
+
+/** @return array{0: int, 1: int} */
+function flxs_ecards_sync( mixed $add_missing = true, mixed $fix_old = true ): array {}

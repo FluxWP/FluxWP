@@ -19,7 +19,7 @@ import { DatePicker } from '@fluxwp/ui';
 import { useHost } from '../host';
 import type { Translate } from './i18n';
 import { bytesToBlob, ensureRenderer, mergePdfs, type FlxsRenderApi } from './render';
-import { Forward, HeadActions, Link, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice } from './shared';
+import { Forward, HeadActions, Link, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice, useDebounced } from './shared';
 import { uploadFile } from './upload';
 
 type Config = FlxCertificateCreateConfigQuery['flxCertificateCreateConfig'];
@@ -104,15 +104,6 @@ function save(key: string, v: unknown) {
 }
 /** A stored person's phone as typed in Turkey (0532…) or with its country code. */
 const typedPhone = (digits: string) => (!digits ? '' : digits.indexOf('90') === 0 ? '0' + digits.slice(2) : '+' + digits);
-
-function useDebounced<T>(value: T, ms: number): T {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(id);
-  }, [value, ms]);
-  return v;
-}
 
 export function Create({ t, id, onNotice, onNew }: { t: Translate; id?: number; onNotice: (n: Notice) => void; onNew: () => void }) {
   const cfg = useFlxQuery(FlxCertificateCreateConfig, { certificateId: id ?? null });

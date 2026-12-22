@@ -9,7 +9,6 @@ defined( 'ABSPATH' ) || exit;
  * aktif yapılınca bağış sayfasında seçilebilir. "İçe aktar" silinenleri yeniden ekler.
  */
 
-add_action( 'admin_post_flxs_ecards_import', 'flxs_handle_ecards_import' );
 add_action( 'admin_post_flxs_ecards_zip', 'flxs_handle_ecards_zip' );
 
 /** Tasarımlar: cid => başlık (sıra sitedekiyle aynı). */
@@ -262,22 +261,6 @@ function flxs_ecards_sync( $add_missing = true, $fix_old = true ) {
 	return array( $added, $fixed );
 }
 
-function flxs_handle_ecards_import() {
-	check_admin_referer( 'flxs_ecards_import' );
-	if ( ! flxs_can_manage() ) {
-		wp_die( esc_html__( 'Not allowed', 'flx-certificates' ) );
-	}
-	list( $added, $fixed ) = flxs_ecards_sync();
-	$args = array();
-	if ( $added || $fixed ) {
-		/* translators: %d: number of templates */
-		$args['flxs_msg'] = sprintf( __( '%d e-card designs were added as inactive templates. Designs you activate can be picked on the donation page.', 'flx-certificates' ), $added + $fixed );
-	} else {
-		$args['flxs_msg'] = __( 'All e-card designs are already added.', 'flx-certificates' );
-	}
-	flxs_redirect( 'flxs-sablonlar', $args );
-}
-
 /** E-kart görsellerini tek zip olarak indirir (tasarımı başka yerde incelemek için). */
 function flxs_handle_ecards_zip() {
 	check_admin_referer( 'flxs_ecards_zip' );
@@ -309,21 +292,4 @@ function flxs_handle_ecards_zip() {
 	);
 	wp_delete_file( $file );
 	exit;
-}
-
-/** Şablonlar sayfasındaki kart. */
-function flxs_ecards_box() {
-	if ( ! flxs_ecards_available() ) {
-		return;
-	}
-	$have  = flxs_fonzip_imported();
-	$total = count( flxs_fonzip_ecards() );
-	echo '<div class="flxs-card flxs-import"><strong>' . esc_html__( 'Ready-made e-cards', 'flx-certificates' ) . '</strong> <span class="flxs-muted">';
-	/* translators: 1: imported count, 2: total */
-	echo esc_html( sprintf( __( '(%1$d/%2$d added)', 'flx-certificates' ), count( $have ), $total ) ) . '</span> ';
-	if ( count( $have ) < $total ) {
-		echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flxs_ecards_import' ), 'flxs_ecards_import' ) ) . '" data-flx-confirm="' . esc_attr__( 'Add the missing e-card designs as inactive templates?', 'flx-certificates' ) . '">' . esc_html__( 'Import', 'flx-certificates' ) . '</a> ';
-	}
-	echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=flxs_ecards_zip' ), 'flxs_ecards_zip' ) ) . '">' . esc_html__( 'Download images as zip', 'flx-certificates' ) . '</a>';
-	echo '</div>';
 }

@@ -2,11 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/flux-ui.php';
-require_once __DIR__ . '/page-certificates.php';
 require_once __DIR__ . '/export.php';
-require_once __DIR__ . '/ecards.php';
-require_once __DIR__ . '/page-people.php';
-require_once __DIR__ . '/page-templates.php';
 
 add_action( 'admin_menu', 'flxs_admin_menu' );
 
@@ -81,148 +77,19 @@ add_action(
 	80
 );
 
-/* Eklenti sayfaları için ortak CSS/JS */
+/* The pages are one React screen with the classic markup: it brings its own script, this is the style sheet. */
 add_action( 'admin_enqueue_scripts', 'flxs_admin_assets' );
 
-function flxs_admin_assets( $hook ) {
+function flxs_admin_assets() {
 	$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : ''; // phpcs:ignore
-	if ( 0 !== strpos( $page, 'flxs' ) ) {
-		return;
-	}
-	wp_enqueue_style( 'flxs-admin', FLXS_URL . 'assets/css/admin.css', array(), FLXS_VERSION );
-	if ( ! isset( flxs_island_pages()[ $page ] ) && function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) {
-		return; // The React pages use the classic markup and styles; their scripts are the screen's own.
-	}
-	wp_enqueue_script( 'flxs-admin', FLXS_URL . 'assets/js/admin.js', array(), FLXS_VERSION, true );
-	wp_localize_script(
-		'flxs-admin',
-		'FLXS',
-		array(
-			'rest'      => esc_url_raw( rest_url( 'flx-certificates/v1/' ) ),
-			'nonce'     => wp_create_nonce( 'wp_rest' ),
-			'admin'     => admin_url( 'admin.php' ),
-			'providers' => flxs_provider_options_for_js(),
-			'connUrl'   => flxs_iletisim_active() ? admin_url( 'admin.php?page=flxi-baglantilar' ) : admin_url( 'plugins.php' ),
-			'connNone'  => flxs_iletisim_active() ? __( 'No connection in Flux Mail', 'flx-certificates' ) : __( 'Flux Mail is not active', 'flx-certificates' ),
-			'connAdd'   => flxs_iletisim_active() ? __( 'add', 'flx-certificates' ) : __( 'Plugins', 'flx-certificates' ),
-			'channels'  => flxs_channels(),
-			'statuses'  => flxs_status_labels(),
-			'manage'    => flxs_can_manage(),
-			'site'      => get_bloginfo( 'name' ),
-			'refs'      => 'flxs' === $page ? array_map( function ( $u ) { return array( 'id' => (int) $u->ID, 'name' => $u->display_name ); }, flxs_users_with_cap() ) : array(),
-		)
-	);
-	if ( in_array( $page, array( 'flxs-yeni', 'flxs-sablonlar' ), true ) ) {
-		flxs_register_renderer();
-		wp_enqueue_script( 'flxs-renderer' );
-	}
-	if ( 'flxs-yeni' === $page ) {
-		wp_enqueue_script( 'flxs-create', FLXS_URL . 'assets/js/create.js', array( 'flxs-admin', 'flxs-renderer' ), FLXS_VERSION, true );
-	}
-	if ( 'flxs-sablonlar' === $page && ( isset( $_GET['edit'] ) || isset( $_GET['new'] ) ) ) { // phpcs:ignore
-		wp_enqueue_media();
-		wp_enqueue_script( 'flxs-template-editor', FLXS_URL . 'assets/js/template-editor.js', array( 'flxs-admin', 'flxs-renderer' ), FLXS_VERSION, true );
-	}
-}
-
-/* ---------- Ortak görünüm yardımcıları ---------- */
-
-function flxs_admin_header( $title, $actions = array(), $sub = '' ) {
-	if ( flxs_is_island() ) {
-		// The screen shows this title, subtitle and buttons in its own header, as the classic page did.
-		echo '<div class="flxs-head flxs-head--island" data-title="' . esc_attr( $title ) . '" data-sub="' . esc_attr( wp_strip_all_tags( $sub ) ) . '"><div class="flxs-head__actions">';
-		foreach ( $actions as $a ) {
-			printf( '<a href="%s" class="button %s">%s</a> ', esc_url( $a['url'] ), esc_attr( $a['class'] ?? '' ), esc_html( $a['label'] ) );
-		}
-		echo '</div></div>';
-		flxs_admin_notices();
-		return;
-	}
-	echo '<div class="wrap flxs-wrap">';
-	echo '<div class="flxs-head"><div><h1 class="flxs-title">' . esc_html( $title ) . '</h1>';
-	if ( $sub ) {
-		echo '<p class="flxs-sub">' . wp_kses_post( $sub ) . '</p>';
-	}
-	echo '</div><div class="flxs-head__actions">';
-	foreach ( $actions as $a ) {
-		printf( '<a href="%s" class="button %s">%s</a> ', esc_url( $a['url'] ), esc_attr( $a['class'] ?? '' ), esc_html( $a['label'] ) );
-	}
-	echo '</div></div>';
-	flxs_admin_notices();
-}
-
-function flxs_admin_footer() {
-	if ( flxs_is_island() ) {
-		return;
-	}
-	echo '</div>';
-}
-
-/** admin-post işlemlerinden sonra gösterilecek mesajlar (?flxs_msg=...) */
-function flxs_admin_notices() {
-	$msg = isset( $_GET['flxs_msg'] ) ? sanitize_text_field( wp_unslash( $_GET['flxs_msg'] ) ) : ''; // phpcs:ignore
-	$err = isset( $_GET['flxs_err'] ) ? sanitize_text_field( wp_unslash( $_GET['flxs_err'] ) ) : ''; // phpcs:ignore
-	if ( $msg ) {
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $msg ) . '</p></div>';
-	}
-	if ( $err ) {
-		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( $err ) . '</p></div>';
+	if ( 0 === strpos( $page, 'flxs' ) ) {
+		wp_enqueue_style( 'flxs-admin', FLXS_URL . 'assets/css/admin.css', array(), FLXS_VERSION );
 	}
 }
 
 function flxs_redirect( $page, $args = array() ) {
 	wp_safe_redirect( add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) ) );
 	exit;
-}
-
-/* Liste ekranları: Flux Admin 1.2.0+ ortak liste lib'i (filtre çubuğu, sayfa başı, sayfalama); yoksa eski çıktı */
-function flxs_list_form_attrs( $key ) {
-	return function_exists( 'flxa_list_form_attrs' ) ? flxa_list_form_attrs( array( 'key' => $key ) ) : '';
-}
-
-function flxs_list_per_page( $key, $default ) {
-	return function_exists( 'flxa_list_per_page' ) ? (int) flxa_list_per_page( $key, $default ) : $default;
-}
-
-function flxs_list_pages( $total, $per_page, $current ) {
-	if ( function_exists( 'flxa_list_pagination' ) ) {
-		flxa_list_pagination( $total, $per_page, $current );
-	} else {
-		flxs_pagination( $total, $per_page, $current );
-	}
-}
-
-function flxs_pagination( $total, $per_page, $current ) {
-	$pages = (int) ceil( $total / max( 1, $per_page ) );
-	if ( $pages < 2 ) {
-		return;
-	}
-	echo '<div class="flxs-pages">';
-	echo paginate_links( // phpcs:ignore
-		array(
-			'base'      => add_query_arg( 'paged', '%#%' ),
-			'format'    => '',
-			'current'   => $current,
-			'total'     => $pages,
-			'prev_text' => '‹',
-			'next_text' => '›',
-		)
-	);
-	echo '<span class="flxs-pages__total">' . esc_html( sprintf( _n( '%d record', '%d records', (int) $total, 'flx-certificates' ), (int) $total ) ) . '</span></div>';
-}
-
-function flxs_status_badge( $status ) {
-	$labels = flxs_status_labels() + array( 'active' => __( 'Valid', 'flx-certificates' ), 'revoked' => __( 'Cancelled', 'flx-certificates' ), 'inactive' => __( 'Inactive', 'flx-certificates' ) );
-	return '<span class="flxs-pill flxs-pill--' . esc_attr( $status ) . '">' . esc_html( $labels[ $status ] ?? $status ) . '</span>';
-}
-
-function flxs_channel_icon( $channel ) {
-	$icons = array(
-		'email'    => 'dashicons-email-alt',
-		'sms'      => 'dashicons-smartphone',
-		'whatsapp' => 'dashicons-whatsapp',
-	);
-	return '<span class="dashicons ' . esc_attr( $icons[ $channel ] ?? 'dashicons-format-chat' ) . '" title="' . esc_attr( flxs_channel_label( $channel ) ) . '"></span>';
 }
 
 function flxs_get_param( $key, $default = '' ) {

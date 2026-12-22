@@ -1,5 +1,5 @@
-/* Certificates screen. The pages use the classic markup; the plugin's assets/css/admin.css styles them (records,
-   new certificate, people and the PHP islands alike). Only what the screen adds lives here. */
+/* Certificates screen. The pages use the classic markup; the plugin's assets/css/admin.css styles them.
+   Only what the screen adds lives here. */
 .flxs-app .flx-page__actions .flxs-head__actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .flxs-app .flxs-wrap{max-width:none}
 .flxs-notice{border:1px solid var(--flux-border);border-left:4px solid var(--flux-success);border-radius:6px;padding:8px 12px;margin:0 0 12px;background:var(--flux-surface)}
@@ -8,11 +8,6 @@
 .flxs-modal>div,.flxs-modal form{background:var(--flux-surface);color:var(--flux-text);border-radius:10px;display:flex;flex-direction:column;gap:8px}
 .flxs-modal>div{padding:16px;width:min(420px,100%)}
 .flxs-modal .flxs-field{display:flex;flex-direction:column;gap:4px}
-
-/* Islands: the PHP pages (dashboard, queue, bulk, templates, log, settings, system) under the shared header. */
-.flxs-islandslot{display:contents}
-.flxs-app .flxs-island{display:block;min-width:0}
-.flxs-app .flxs-head--island{display:none}
 
 /* Loading lines */
 .flxs-skel{display:flex;flex-direction:column;gap:12px}
@@ -69,3 +64,37 @@
 .flxs-app .flxs-event__nums div{background:color-mix(in srgb,var(--flux-text) 5%,transparent)}
 .flxs-app .flxs-badge--off{background:var(--flux-border);color:var(--flux-text)}
 .flxs-app .flxs-evimg__prev{background:color-mix(in srgb,var(--flux-text) 6%,transparent);color:var(--flux-text)}
+
+/* Templates */
+.flxs-app .flxs-tplcard,.flxs-app .flxs-fields li,.flxs-app .flxs-te__main{background:var(--flux-surface)}
+.flxs-app .flxs-tplcard__img,.flxs-app .flxs-bgfile,.flxs-app .flxs-te__bar{background:color-mix(in srgb,var(--flux-text) 5%,var(--flux-surface))}
+.flxs-app .flxs-tplcard__none{display:grid;place-items:center;gap:6px;padding:8px;color:var(--flux-text-muted)}
+.flxs-app .flxs-tplcard__acts .button-link{font-size:inherit}
+.flxs-app .flxs-tplcard__body>.flxs-muted{margin-top:4px}
+.flxs-app .flxs-import input[type=file]{max-width:100%}
+.flxs-app .flxs-empty{text-align:center}
+/* The page is paper: its ground stays light in both themes, only the desk under it follows the theme. */
+.flxs-app .flxs-te__stage{background:color-mix(in srgb,var(--flux-text) 7%,var(--flux-surface))}
+.flxs-app .flxs-te__main{min-width:0}
+.flxs-app .flxs-te__bar>.flxs-muted{flex:1 1 260px}
+.flxs-app .flxs-te__note{flex-basis:100%;margin:0;font-weight:600;color:color-mix(in srgb,var(--flux-success) 65%,var(--flux-text))}
+.flxs-app .flxs-te__note.is-error{color:color-mix(in srgb,var(--flux-danger) 65%,var(--flux-text))}
+.flxs-app .flxs-bgfile>span{min-width:0;overflow-wrap:anywhere}
+.flxs-app .flxs-fields li{padding:0 10px 0 0}
+.flxs-app .flxs-fields li.is-sel{background:color-mix(in srgb,var(--flux-text) 7%,var(--flux-surface))}
+.flxs-app .flxs-fields__lbl{flex:1;align-items:flex-start;gap:2px;padding:8px 0 8px 10px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.flxs-app .flxs-fields__lbl code,.flxs-app .flxs-fields__lbl small,.flxs-app .flxs-fields__acts button{color:var(--flux-text-muted)}
+.flxs-app .flxs-fields__acts{display:flex;flex:none}
+.flxs-app .flxs-fields__acts button{min-width:26px;min-height:26px}
+.flxs-app .flxs-fields__acts button:hover{color:var(--flux-text)}
+.flxs-app .flxs-fields__acts button:disabled{opacity:.35;cursor:default}
+.flxs-app .flxs-fields__lbl:focus-visible,.flxs-app .flxs-fields__acts button:focus-visible{outline:2px solid var(--flux-text);outline-offset:-2px;border-radius:8px}
+.flxs-app .flxs-box:focus{outline:none}
+.flxs-app .flxs-box:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.flxs-app .flxs-te input[type=color]{width:100%;min-width:44px;height:34px;padding:3px}
+@media (max-width:782px){.flxs-app .flxs-fields__acts button{min-width:34px;min-height:36px}}
+.flxs-app .flxs-te__size{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.flxs-app .flxs-te__size>:first-child{grid-column:1/-1}
+.flxs-app .flxs-te .flxs-card__head{margin-bottom:12px}
+.flxs-app .flxs-te .flxs-card__head .flxs-card__title{margin:0}
+.flxs-app input[type=file]::file-selector-button{margin-inline-end:10px;padding:6px 12px;border:1px solid var(--flux-border);border-radius:8px;background:var(--flux-surface);color:var(--flux-text);font:inherit;cursor:pointer}

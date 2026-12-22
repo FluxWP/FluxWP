@@ -232,6 +232,16 @@ export function useCurrent(q: { data: unknown; isFetching: boolean; isStale: boo
   return seen.current;
 }
 
+/** The value once it has stood still for a moment. */
+export function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(id);
+  }, [value, ms]);
+  return v;
+}
+
 /** Placeholder lines while the first answer is on its way. */
 export function Skeleton({ t, rows = 5 }: { t: Translate; rows?: number }) {
   return (

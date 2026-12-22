@@ -191,25 +191,12 @@ function flxs_rest_template_save( WP_REST_Request $r ) {
 }
 
 function flxs_rest_template_thumb( WP_REST_Request $r ) {
-	global $wpdb;
-	$t     = flxs_get_template( (int) $r['id'] );
 	$files = $r->get_file_params();
-	if ( ! $t || empty( $files['image']['tmp_name'] ) ) {
+	if ( ! flxs_get_template( (int) $r['id'] ) || empty( $files['image']['tmp_name'] ) ) {
 		return flxs_rest_error( 'Eksik.' );
 	}
-	$tmp = $files['image']['tmp_name'];
-	if ( "\xFF\xD8\xFF" !== (string) file_get_contents( $tmp, false, null, 0, 3 ) ) {
-		return flxs_rest_error( 'JPEG bekleniyor.' );
-	}
-	$up   = flxs_upload_dir();
-	wp_mkdir_p( $up['dir'] . '/sablon' );
-	$name = 'sablon/' . (int) $t['id'] . '-' . strtolower( wp_generate_password( 6, false ) ) . '.jpg';
-	copy( $tmp, $up['dir'] . '/' . $name );
-	if ( $t['thumb'] ) {
-		wp_delete_file( $up['dir'] . '/' . $t['thumb'] );
-	}
-	$wpdb->update( flxs_table( 'templates' ), array( 'thumb' => $name ), array( 'id' => $t['id'] ) );
-	return array( 'ok' => true, 'thumb' => $up['url'] . '/' . $name );
+	$url = FLXS_Template_Service::store_thumb( (int) $r['id'], $files['image']['tmp_name'] );
+	return is_wp_error( $url ) ? flxs_rest_error( $url ) : array( 'ok' => true, 'thumb' => $url );
 }
 
 function flxs_rest_queue_run( WP_REST_Request $r ) {

@@ -1,0 +1,6 @@
+mutation FlxCertificateTemplateDelete($input: FlxCertificateTemplateDeleteInput!) {
+  flxCertificateTemplateDelete(input: $input) {
+    deletedId
+    errors { field message }
+  }
+}

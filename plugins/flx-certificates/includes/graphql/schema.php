@@ -631,18 +631,6 @@ flx_gql_input(
 	)
 );
 
-/**
- * @param array<string,mixed> $t Template row.
- */
-function flxs_gql_template_thumb( array $t ): string {
-	$thumb = FLXS_Val::str( $t['thumb'] ?? '' );
-	if ( '' === $thumb ) {
-		return '';
-	}
-	$dir = flxs_upload_dir();
-	return FLXS_Val::str( is_array( $dir ) ? ( $dir['url'] ?? '' ) : '' ) . '/' . $thumb;
-}
-
 flx_gql_type(
 	'FlxCertificateTemplateOption',
 	array(
@@ -969,7 +957,7 @@ flx_gql_query(
 					'name'   => FLXS_Val::str($t['name']),
 					'active' => true,
 					'config' => (string) wp_json_encode( $t['config'] ),
-					'thumb'  => flxs_gql_template_thumb( $t ),
+					'thumb'  => FLXS_Template_Service::thumb_url( $t ),
 				);
 			}
 			if ( is_array( $edit ) && empty( $seen[ FLXS_Val::int($edit['template_id']) ] ) ) {
@@ -980,7 +968,7 @@ flx_gql_query(
 						'name'   => FLXS_Val::str($t['name']),
 						'active' => 'active' === ( $t['status'] ?? '' ),
 						'config' => (string) wp_json_encode( $t['config'] ),
-						'thumb'  => flxs_gql_template_thumb( $t ),
+						'thumb'  => FLXS_Template_Service::thumb_url( $t ),
 					);
 				}
 			}

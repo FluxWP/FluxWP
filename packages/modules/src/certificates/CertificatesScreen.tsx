@@ -1,7 +1,7 @@
 // Records, new certificate and people: the classic pages' layout (page-certificates.php, page-create.php,
 // page-people.php) with the classic markup, so the plugin's assets/css/admin.css styles them as before.
 // Reads and writes go through plugins/flx-certificates/graphql/operations; the other pages are in their own files.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ListBar, ListPages, Screen, listPerPage } from '@fluxwp/ui';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -31,12 +31,12 @@ import { Logs } from './Logs';
 import { Queue } from './Queue';
 import { Settings } from './Settings';
 import { System } from './System';
+import { TemplateEditor } from './TemplateEditor';
+import { Templates } from './Templates';
 import { PAGES, pathOf, tabOf, to, useRoute } from './routing';
-import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, Modal, ShellCtx, SlotCtx, admin, afterOf, useGo, useHead, type Head, type Notice } from './shared';
+import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, Modal, ShellCtx, SlotCtx, afterOf, useGo, useHead, type Head, type Notice } from './shared';
 import './certificates.css';
 
-/** Pages that are still PHP: the page prints the open one hidden and the screen shows it (flux-ui.php). */
-const ISLANDS = new Set(['templates']);
 type Row = FlxCertificateRecordsQuery['flxCertificates']['nodes'][number];
 type PersonRow = FlxCertificateDirectoryQuery['flxCertificateDirectory']['nodes'][number];
 
@@ -119,12 +119,6 @@ function Certificates() {
   const setHead = useCallback((h: Head) => setHeadState((cur) => (cur.title === h.title && cur.sub === h.sub ? cur : h)), []);
   const shell = useFlxQuery(FlxCertificateShell, {}).data?.flxCertificateShell;
   const { name, id, q } = route;
-  const island = ISLANDS.has(name) ? name : null;
-  // Opened in place from another page: the island is not on this page, load it.
-  useEffect(() => {
-    const page = Object.values(PAGES).find((p) => p.route === island)?.page;
-    if (page && host.mode === 'wp' && !document.querySelector(`[data-flxs-island="${island}"]`)) location.assign(admin(host.adminUrl, 'page=' + page));
-  }, [island, host.mode, host.adminUrl]);
   // The result of an action belongs to the page it was made on, or to the page it leads to (go's second argument).
   const at = name + '/' + id;
   const shown = useRef(at);
@@ -172,7 +166,6 @@ function Certificates() {
             onTab={go}
           >
             <div className="flxs-wrap flx-raw">
-              {island ? <IslandNode id={island} slot={slot} onHead={setHead} /> : null}
               {name === 'records' && <Records key={route.key} t={t} tn={tn} start={filterOf(q)} onNotice={setNotice} />}
               {name === 'new' && <Create key={id} t={t} id={Number(id) || undefined} onNotice={setNotice} onNew={() => go('new')} />}
               {name === 'people' && id !== 'add' && <People t={t} onNotice={setNotice} />}
@@ -182,6 +175,8 @@ function Certificates() {
               {name === 'events' && !id && <Events t={t} tn={tn} q={q} onNotice={setNotice} />}
               {name === 'events' && id && <EventEditor key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
               {name === 'queue' && <Queue t={t} tn={tn} q={q} onNotice={setNotice} />}
+              {name === 'templates' && !id && <Templates t={t} tn={tn} onNotice={setNotice} />}
+              {name === 'templates' && id && <TemplateEditor key={id} t={t} id={Number(id) || 0} />}
               {name === 'bulk' && <Bulk key={route.key} t={t} tn={tn} q={q} />}
               {name === 'logs' && <Logs t={t} q={q} />}
               {name === 'settings' && <Settings t={t} onNotice={setNotice} />}
@@ -193,30 +188,6 @@ function Certificates() {
     </GoCtx.Provider>
     </ShellCtx.Provider>
   );
-}
-
-/**
- * Moves the page's hidden island (flux-ui.php) into the screen while it is open. Its header
- * (flxs_admin_header: title, subtitle, buttons) goes to the screen header, as on the classic page.
- */
-function IslandNode({ id, slot, onHead }: { id: string; slot: HTMLElement | null; onHead: (h: Head) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = document.querySelector<HTMLElement>(`[data-flxs-island="${CSS.escape(id)}"]`);
-    const home = el?.parentElement ?? null;
-    const box = ref.current;
-    if (!el || !box) return;
-    box.appendChild(el);
-    const hd = el.querySelector<HTMLElement>('.flxs-head--island');
-    const acts = hd?.querySelector<HTMLElement>('.flxs-head__actions') ?? null;
-    if (hd) onHead({ title: hd.dataset.title || undefined, sub: hd.dataset.sub || undefined });
-    if (acts && slot) slot.appendChild(acts);
-    return () => {
-      if (acts && hd && acts.parentElement !== hd) hd.appendChild(acts);
-      if (home && el.parentElement === box) home.appendChild(el);
-    };
-  }, [id, slot, onHead]);
-  return <div ref={ref} className="flxs-islandslot" />;
 }
 
 /** One action in the classic "Actions" menu: a link, as page-certificates.php printed it. */

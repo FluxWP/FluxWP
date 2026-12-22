@@ -1,0 +1,6 @@
+mutation FlxCertificateTemplateSetStatus($input: FlxCertificateTemplateSetStatusInput!) {
+  flxCertificateTemplateSetStatus(input: $input) {
+    template { databaseId status }
+    errors { field message }
+  }
+}

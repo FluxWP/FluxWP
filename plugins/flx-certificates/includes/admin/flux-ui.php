@@ -10,25 +10,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * Pages that are still PHP (islands): page slug => classic callback.
- *
- * @return array<string,callable-string>
- */
-function flxs_island_pages(): array {
-	return array_intersect_key(
-		array(
-			'flxs-sablonlar' => 'flxs_page_templates',
-		),
-		FLXS_Shell_Service::pages()
-	);
-}
-
-/** Is the page being printed an island (its classic content goes into the screen)? */
-function flxs_is_island(): bool {
-	return ! empty( $GLOBALS['flxs_island'] );
-}
-
 /** Registers the pages on the shell (before the menu). */
 function flxs_register_screens(): void {
 	if ( ! function_exists( 'flx_admin_screen' ) ) {
@@ -224,6 +205,19 @@ function flxs_preload_for( string $start ): array {
 			);
 			$out[] = array( 'FlxCertificateSite', array() );
 			break;
+		case 'templates':
+			if ( isset( $path[1] ) ) {
+				$out[] = array( 'FlxCertificateTemplate', array( 'id' => $id ) );
+				break;
+			}
+			$out[] = array(
+				'FlxCertificateTemplates',
+				array(
+					'first' => 20,
+					'after' => null,
+				),
+			);
+			break;
 		case 'bulk':
 			$out[] = array( 'FlxCertificateBulkMeta', array() );
 			break;
@@ -258,26 +252,11 @@ function flxs_preload_for( string $start ): array {
 	return $out;
 }
 
-/** The menu callback of every Certificates page: the shell prints the screen (and the open island). */
+/** The menu callback of every Certificates page: the shell prints the screen. */
 function flxs_screen_page(): void {
-	if ( ! function_exists( 'flx_admin_screen_page' ) ) {
-		echo '<div class="wrap"><div class="notice notice-error"><p>' . esc_html__( 'Something went wrong.', 'flx-certificates' ) . ' (Flux GraphQL)</p></div></div>';
+	if ( function_exists( 'flx_admin_screen_page' ) ) {
+		flx_admin_screen_page();
 		return;
 	}
-	$page    = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'flxs'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$islands = flxs_island_pages();
-	$html    = '';
-	if ( isset( $islands[ $page ] ) ) {
-		$GLOBALS['flxs_island'] = true;
-		ob_start();
-		call_user_func( $islands[ $page ] );
-		$html = trim( (string) ob_get_clean() );
-		unset( $GLOBALS['flxs_island'] );
-	}
-	flx_admin_screen_page();
-	echo '<div id="flxs-islands" hidden>';
-	if ( '' !== $html ) {
-		echo '<div class="flxs-wrap flxs-island" data-flxs-island="' . esc_attr( FLXS_Shell_Service::PAGES[ $page ][0] ) . '">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the page's own escaped output
-	}
-	echo '</div>';
+	echo '<div class="wrap"><div class="notice notice-error"><p>' . esc_html__( 'Something went wrong.', 'flx-certificates' ) . ' (Flux GraphQL)</p></div></div>';
 }

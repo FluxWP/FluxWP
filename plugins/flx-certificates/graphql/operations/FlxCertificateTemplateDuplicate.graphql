@@ -1,0 +1,6 @@
+mutation FlxCertificateTemplateDuplicate($input: FlxCertificateTemplateDuplicateInput!) {
+  flxCertificateTemplateDuplicate(input: $input) {
+    template { databaseId name }
+    errors { field message }
+  }
+}
