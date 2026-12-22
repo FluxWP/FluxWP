@@ -1,6 +1,7 @@
 // The message box: autosizing text, attachments, "/" commands, model button, dictation, send / stop.
 import { ArrowUp, Cpu, Mic, Paperclip, Square } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Button, Textarea } from '@fluxwp/ui/reui';
 import { useAi } from '../common';
 import type { ChatApi } from './api';
 import { FileChip } from './Messages';
@@ -57,6 +58,7 @@ export interface ComposerProps {
 
 export function Composer(p: ComposerProps) {
   const { t } = useAi();
+  const listId = useId();
   const ta = useRef<HTMLTextAreaElement>(null);
   const fileIn = useRef<HTMLInputElement>(null);
   const [sel, setSel] = useState(0);
@@ -210,7 +212,7 @@ export function Composer(p: ComposerProps) {
       )}
       <div className="flxai-cbox">
         {open && (
-          <div className="flxai-slash" role="listbox">
+          <div className="flxai-slash" role="listbox" id={listId} aria-label={t('Commands')}>
             {!items.length && <div className="flxai-sl-empty">{t('No command found.')}</div>}
             {items.map((c, k) => {
               const g = c.group || 'apps';
@@ -219,7 +221,7 @@ export function Composer(p: ComposerProps) {
               return (
                 <div key={c.id}>
                   {head}
-                  <button type="button" className={'flxai-sl-i' + (k === idx ? ' is-sel' : '')} role="option" aria-selected={k === idx} onMouseEnter={() => setSel(k)} onClick={() => pick(c)}>
+                  <Button type="button" variant={k === idx ? 'secondary' : 'ghost'} size={null} className="flxai-sl-i" id={`${listId}-${k}`} role="option" tabIndex={-1} aria-selected={k === idx} onMouseEnter={() => setSel(k)} onClick={() => pick(c)}>
                     <span className="flxai-sl-t">
                       <b>
                         {c.title}
@@ -227,15 +229,17 @@ export function Composer(p: ComposerProps) {
                       </b>
                       {c.desc && <small>{c.desc}</small>}
                     </span>
-                  </button>
+                  </Button>
                 </div>
               );
             })}
           </div>
         )}
-        <textarea
+        <Textarea
           ref={ta}
           rows={1}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={open && items.length ? `${listId}-${idx}` : undefined}
           value={p.value}
           placeholder={t('Message the assistant…')}
           aria-label={t('Message')}
@@ -254,9 +258,9 @@ export function Composer(p: ComposerProps) {
           }}
         />
         <div className="flxai-cbar">
-          <button type="button" className="flxai-ibtn" title={t('Attach a file')} aria-label={t('Attach a file')} onClick={() => fileIn.current?.click()}>
-            <Paperclip size={16} />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" title={t('Attach a file')} aria-label={t('Attach a file')} onClick={() => fileIn.current?.click()}>
+            <Paperclip aria-hidden="true" />
+          </Button>
           <input
             ref={fileIn}
             type="file"
@@ -269,32 +273,32 @@ export function Composer(p: ComposerProps) {
             }}
           />
           {(R || srv) && (
-            <button type="button" className={'flxai-ibtn' + (rec || srvRec ? ' is-on' : '') + (busy ? ' is-busy' : '')} disabled={busy} aria-pressed={!!(rec || srvRec)} title={t('Dictate')} aria-label={t('Dictate')} onClick={dictate}>
-              <Mic size={16} />
-            </button>
+            <Button type="button" variant={rec || srvRec ? 'secondary' : 'ghost'} size="icon-sm" disabled={busy} aria-pressed={!!(rec || srvRec)} title={t('Dictate')} aria-label={t('Dictate')} onClick={dictate}>
+              <Mic aria-hidden="true" />
+            </Button>
           )}
           <span className="flxai-grow" />
-          <button type="button" className={'flxai-send' + (p.running ? ' is-stop' : '')} disabled={!p.running && !p.value.trim() && !p.files.length} aria-label={p.running ? t('Stop') : t('Send')} onClick={p.running ? p.onStop : p.onSend}>
-            {p.running ? <Square size={14} fill="currentColor" /> : <ArrowUp size={16} />}
-          </button>
+          <Button type="button" variant={p.running ? 'secondary' : 'default'} size="icon-sm" className="flxai-send" disabled={!p.running && !p.value.trim() && !p.files.length} title={p.running ? t('Stop') : t('Send')} aria-label={p.running ? t('Stop') : t('Send')} onClick={p.running ? p.onStop : p.onSend}>
+            {p.running ? <Square fill="currentColor" aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}
+          </Button>
         </div>
       </div>
       <div className="flxai-chint">
         {p.modelLabel &&
           (p.canPickModel ? (
-            <button type="button" className="flxai-model" title={t('Choose a model')} onClick={p.onPickModel}>
-              <Cpu size={13} /> <span>{p.modelLabel}</span>
-            </button>
+            <Button type="button" variant="ghost" size="xs" className="flxai-model" title={t('Choose a model')} onClick={p.onPickModel}>
+              <Cpu aria-hidden="true" /> <span>{p.modelLabel}</span>
+            </Button>
           ) : (
             <span className="flxai-model">
-              <Cpu size={13} /> <span>{p.modelLabel}</span>
+              <Cpu size={13} aria-hidden="true" /> <span>{p.modelLabel}</span>
             </span>
           ))}
-        <span className="flxai-k">
+        <span>
           {t('Enter sends, Shift+Enter adds a line')} · {t('/ commands')}
         </span>
-        {micErr && <span className="flxai-k is-warn">{t('Microphone permission was not granted.')}</span>}
-        {micMsg && <span className="flxai-k is-warn">{micMsg}</span>}
+        {micErr && <span className="flxai-err" role="alert">{t('Microphone permission was not granted.')}</span>}
+        {micMsg && <span className="flxai-err" role="alert">{micMsg}</span>}
       </div>
     </div>
   );

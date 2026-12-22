@@ -1,5 +1,6 @@
 // "Your approval is needed": the actions the assistant prepared, with a readable preview of every input.
-import { Check, ChevronDown, TriangleAlert, X } from 'lucide-react';
+import { Check, TriangleAlert, X } from 'lucide-react';
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Segmented } from '@fluxwp/ui/reui';
 import { useAi } from '../common';
 import { Markdown } from './Markdown';
 import { pretty } from './turns';
@@ -63,7 +64,7 @@ function Preview({ a, mermaid, widgets }: { a: Record<string, unknown>; mermaid:
         const v = String(a[k]);
         return (
           <div key={k} className="flxai-ap-text">
-            <label>{label(k)}</label>
+            <h4>{label(k)}</h4>
             <Markdown text={v.length > 12000 ? v.slice(0, 12000) + '\n\n…' : v} mermaid={mermaid} widgets={widgets} running={false} />
           </div>
         );
@@ -87,64 +88,65 @@ export function Approval({ pending, decisions, onDecision, onAll, onContinue, me
   const n = pending.length;
   const done = pending.filter((p) => decisions[p.id]).length;
   return (
-    <div className="flxai-approve">
-      <div className="flxai-approve-h">
-        <TriangleAlert size={18} />
-        <div>
-          <b>{t('Your approval is needed')}</b>
-          <p>{t('The assistant wants to make the changes below. None of them runs unless you approve it.')}</p>
-        </div>
-      </div>
-      {pending.map((p) => {
-        const d = decisions[p.id];
-        const a = p.args && typeof p.args === 'object' ? p.args : {};
-        return (
-          <div key={p.id} className="flxai-call">
-            <div className="flxai-call-h">
-              <div className="flxai-call-t">
-                {p.title}
-                <small>
-                  {p.name}
-                  {p.source ? ' · ' + p.source : ''}
-                </small>
+    <Card className="flxai-approve" role="region" aria-label={t('Your approval is needed')}>
+      <CardHeader>
+        <CardTitle className="flxai-row">
+          <TriangleAlert size={18} aria-hidden="true" /> {t('Your approval is needed')}
+        </CardTitle>
+        <CardDescription>{t('The assistant wants to make the changes below. None of them runs unless you approve it.')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {pending.map((p) => {
+          const a = p.args && typeof p.args === 'object' ? p.args : {};
+          return (
+            <div key={p.id} className="flxai-call">
+              <div className="flxai-call-h">
+                <div className="flxai-call-t">
+                  {p.title}
+                  <small>
+                    {p.name}
+                    {p.source ? ' · ' + p.source : ''}
+                  </small>
+                </div>
+                <Segmented<'' | 'approve' | 'reject'>
+                  value={decisions[p.id] ?? ''}
+                  onValueChange={(v) => v && onDecision(p.id, v)}
+                  options={[
+                    { value: 'reject', label: t('Reject'), icon: <X aria-hidden="true" /> },
+                    { value: 'approve', label: t('Approve'), icon: <Check aria-hidden="true" /> },
+                  ]}
+                  aria-label={p.title}
+                />
               </div>
-              <span className="flxai-seg">
-                <button type="button" className={d === 'reject' ? 'is-on is-no' : ''} aria-pressed={d === 'reject'} onClick={() => onDecision(p.id, 'reject')}>
-                  <X size={14} /> {t('Reject')}
-                </button>
-                <button type="button" className={d === 'approve' ? 'is-on' : ''} aria-pressed={d === 'approve'} onClick={() => onDecision(p.id, 'approve')}>
-                  <Check size={14} /> {t('Approve')}
-                </button>
-              </span>
+              <Preview a={a} mermaid={mermaid} widgets={widgets} />
+              {Object.keys(a).length > 0 && (
+                <details className="flxai-details">
+                  <summary className="flxai-note">{t('Data that will be sent')}</summary>
+                  <pre className="flxai-pre">{pretty(a)}</pre>
+                </details>
+              )}
             </div>
-            <Preview a={a} mermaid={mermaid} widgets={widgets} />
-            {Object.keys(a).length > 0 && (
-              <details className="flxai-args">
-                <summary>
-                  <ChevronDown size={14} /> {t('Data that will be sent')}
-                </summary>
-                <pre>{pretty(a)}</pre>
-              </details>
-            )}
-          </div>
-        );
-      })}
-      <div className="flxai-approve-f">
-        <span>{t('%1$s of %2$s decided', done, n)}</span>
+          );
+        })}
+      </CardContent>
+      <CardFooter className="flxai-row">
+        <span className="flxai-note flxai-grow" role="status">
+          {t('%1$s of %2$s decided', done, n)}
+        </span>
         {n > 1 && (
           <>
-            <button type="button" className="flxai-btn" onClick={() => onAll('reject')}>
+            <Button type="button" variant="outline" onClick={() => onAll('reject')}>
               {t('Reject all')}
-            </button>
-            <button type="button" className="flxai-btn" onClick={() => onAll('approve')}>
+            </Button>
+            <Button type="button" variant="outline" onClick={() => onAll('approve')}>
               {t('Approve all')}
-            </button>
+            </Button>
           </>
         )}
-        <button type="button" className="flxai-btn is-primary" disabled={done < n} onClick={onContinue}>
-          <Check size={14} /> {t('Continue')}
-        </button>
-      </div>
-    </div>
+        <Button type="button" disabled={done < n} onClick={onContinue}>
+          <Check aria-hidden="true" /> {t('Continue')}
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }

@@ -1,8 +1,9 @@
 // Workspace panel beside the chat: this chat's folder, the assistant's changes (commits and change requests with diffs), access settings.
 import { Check, ChevronRight, ExternalLink, File as FileIcon, Folder, GitCommit, GitPullRequest, RefreshCw, Shield, X, ArrowLeft } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { Loading, Modal } from '@fluxwp/ui';
-import { useAi } from '../common';
+import { Check as Choice, Loading } from '@fluxwp/ui';
+import { Alert, AlertDescription, Badge, Button, Field, Segmented, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@fluxwp/ui/reui';
+import { ConfirmDialog, useAi } from '../common';
 import type { ChatApi } from './api';
 import { Markdown } from './Markdown';
 import type { Boot, Change, ChangeFile, WsFile, WsItem, WsState } from './types';
@@ -82,8 +83,8 @@ function Diff({ f }: { f: ChangeFile }) {
     });
     return out;
   }, [f]);
-  if (!rows) return <div className="flxai-ws-empty">{t('The file is too large to show a diff.')}</div>;
-  if (!rows.length) return <div className="flxai-ws-empty">{t('No difference.')}</div>;
+  if (!rows) return <div className="flxai-empty">{t('The file is too large to show a diff.')}</div>;
+  if (!rows.length) return <div className="flxai-empty">{t('No difference.')}</div>;
   return (
     <div className="flxai-diff">
       {rows.map((r) => (
@@ -160,8 +161,9 @@ function Code({ boot, path, value, edit, onChange, onSave }: { boot: Boot | null
   if (lib) return <div ref={slot} className="flxai-cm" />;
   if (edit)
     return (
-      <textarea
+      <Textarea
         className="flxai-ws-edit"
+        aria-label={path}
         spellCheck={false}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -360,8 +362,8 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
 
   const tree = (items: WsItem[] | 'load' | { err: string } | undefined, depth: number): ReactElement | null => {
     if (items === 'load' || !items) return <Loading />;
-    if ('err' in items) return <div className="flxai-ws-empty">{items.err}</div>;
-    if (!items.length) return depth ? <div className="flxai-ws-row is-none" style={{ ['--d' as string]: depth }}>{t('Empty folder')}</div> : null;
+    if ('err' in items) return <div className="flxai-empty">{items.err}</div>;
+    if (!items.length) return depth ? <div className="flxai-ws-row flxai-note" style={{ ['--d' as string]: depth }}>{t('Empty folder')}</div> : null;
     return (
       <>
         {items.map((it) => {
@@ -369,9 +371,12 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
           const on = dir && open[it.path];
           return (
             <div key={it.path}>
-              <button
+              <Button
                 type="button"
-                className={'flxai-ws-row' + (dir ? ' is-dir' : '') + (on ? ' is-on' : '')}
+                variant="ghost"
+                size={null}
+                className="flxai-ws-row"
+                aria-expanded={dir ? !!on : undefined}
                 style={{ ['--d' as string]: depth }}
                 onClick={() => {
                   if (dir) {
@@ -384,7 +389,7 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
                 {dir ? <Folder size={14} /> : <FileIcon size={14} />}
                 <span className="nm">{it.name}</span>
                 <small>{dir ? (it.count != null ? it.count : '') : it.ago}</small>
-              </button>
+              </Button>
               {on && tree(kids[it.path], depth + 1)}
             </div>
           );
@@ -395,10 +400,23 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
 
   const opLabel = (op: string) => ({ add: t('added'), edit: t('changed'), delete: t('deleted') })[op] ?? op;
   const status = (c: Change) => {
-    const m: Record<string, [string, string]> = { open: [t('Waiting for approval'), 'warn'], merged: [t('Merged'), 'ok'], rejected: [t('Rejected'), ''], partial: [t('Partly merged'), 'ok'], done: [t('Saved'), ''] };
-    const x = m[c.status] ?? [c.status, ''];
-    return <span className={'flxai-pill ' + x[1]}>{x[0]}</span>;
+    const m: Record<string, [string, 'secondary' | 'warning-light' | 'success-light']> = {
+      open: [t('Waiting for approval'), 'warning-light'],
+      merged: [t('Merged'), 'success-light'],
+      rejected: [t('Rejected'), 'secondary'],
+      partial: [t('Partly merged'), 'success-light'],
+      done: [t('Saved'), 'secondary'],
+    };
+    const x = m[c.status];
+    return <Badge variant={x?.[1] ?? 'secondary'}>{x?.[0] ?? c.status}</Badge>;
   };
+  const inFiles = (href: string) => (
+    <Button asChild variant="ghost" size="icon-xs">
+      <a href={href} target="_blank" rel="noopener" title={t('Open in Flux Files')} aria-label={t('Open in Flux Files')}>
+        <ExternalLink aria-hidden="true" />
+      </a>
+    </Button>
+  );
 
   const filesTab = () => {
     if (!data) return null;
@@ -412,42 +430,32 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
       return (
         <>
           <div className="flxai-ws-path">
-            <button type="button" className="flxai-ibtn" title={t('Back')} aria-label={t('Back')} onClick={() => setView(null)}>
-              <ArrowLeft size={15} />
-            </button>
+            <Button type="button" variant="ghost" size="icon-xs" title={t('Back')} aria-label={t('Back')} onClick={() => setView(null)}>
+              <ArrowLeft aria-hidden="true" className="flxai-flip" />
+            </Button>
             <code>{view.path}</code>
-            {f?.files && (
-              <a className="flxai-ibtn" href={f.files} target="_blank" rel="noopener" title={t('Open in Flux Files')} aria-label={t('Open in Flux Files')}>
-                <ExternalLink size={14} />
-              </a>
-            )}
+            {f?.files && inFiles(f.files)}
           </div>
           {view.err ? (
-            <div className="flxai-ws-empty">{view.err}</div>
+            <div className="flxai-empty">{view.err}</div>
           ) : !f ? (
             <Loading />
           ) : (
             <>
               {(modes.length > 1 || f.editable) && (
                 <div className="flxai-ws-vbar">
-                  <div className="flxai-seg">
-                    {modes.map((m) => (
-                      <button key={m} type="button" className={view.mode === m ? 'is-on' : ''} onClick={() => setView({ ...view, mode: m })}>
-                        {{ preview: t('Preview'), code: t('Code'), edit: t('Edit') }[m]}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented size="sm" value={view.mode} onValueChange={(m) => setView({ ...view, mode: m })} options={modes.map((m) => ({ value: m, label: { preview: t('Preview'), code: t('Code'), edit: t('Edit') }[m] }))} aria-label={view.path} />
                   {view.mode === 'edit' && (
                     <>
-                      <span className="sp" />
+                      <span className="flxai-grow" />
                       {dirty && (
-                        <button type="button" className="flxai-btn" onClick={() => setView({ ...view, draft: null })}>
+                        <Button type="button" variant="outline" size="sm" onClick={() => setView({ ...view, draft: null })}>
                           {t('Discard')}
-                        </button>
+                        </Button>
                       )}
-                      <button type="button" className="flxai-btn is-primary" disabled={!dirty || busy} onClick={save}>
+                      <Button type="button" size="sm" disabled={!dirty || busy} onClick={save}>
                         {t('Save')}
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
@@ -456,9 +464,11 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
                 viewUrl ? (
                   <div className="flxai-ws-html">
                     <iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" title={view.path} src={viewUrl} />
-                    <a className="flxai-btn" href={viewUrl} target="_blank" rel="noopener">
-                      {t('Open full screen')}
-                    </a>
+                    <Button asChild variant="outline" size="sm">
+                      <a href={viewUrl} target="_blank" rel="noopener">
+                        {t('Open full screen')}
+                      </a>
+                    </Button>
                   </div>
                 ) : (
                   <Code boot={boot} path={view.path} value={f.content} edit={false} onChange={() => {}} onSave={() => {}} />
@@ -478,22 +488,21 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
         <div className="flxai-ws-path">
           <Folder size={14} />
           <code title={data.dir}>{data.dir}</code>
-          {data.files && (
-            <a className="flxai-ibtn" href={data.files} target="_blank" rel="noopener" title={t('Open in Flux Files')} aria-label={t('Open in Flux Files')}>
-              <ExternalLink size={14} />
-            </a>
-          )}
+          {data.files && inFiles(data.files)}
         </div>
-        {data.items && data.items.length ? <div className="flxai-ws-tree">{tree(data.items, 0)}</div> : <div className="flxai-ws-empty">{t('The folder is empty. Notes, reports and drafts the assistant writes show up here.')}</div>}
+        {data.items && data.items.length ? <div>{tree(data.items, 0)}</div> : <div className="flxai-empty">{t('The folder is empty. Notes, reports and drafts the assistant writes show up here.')}</div>}
         {data.access === 'workspace' && data.folders.length > 0 && (
           <>
-            <div className="flxai-ws-sub">{t('Allowed folders')}</div>
-            <div className="flxai-ws-tree">
+            <h3 className="flxai-subhead">{t('Allowed folders')}</h3>
+            <div>
               {data.folders.map((f) => (
                 <div key={f}>
-                  <button
+                  <Button
                     type="button"
-                    className={'flxai-ws-row is-dir' + (open[f] ? ' is-on' : '')}
+                    variant="ghost"
+                    size={null}
+                    className="flxai-ws-row"
+                    aria-expanded={!!open[f]}
                     style={{ ['--d' as string]: 0 }}
                     onClick={() => {
                       setOpen((o) => ({ ...o, [f]: !o[f] }));
@@ -505,7 +514,7 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
                     </span>
                     <Folder size={14} />
                     <span className="nm">{f}</span>
-                  </button>
+                  </Button>
                   {open[f] && tree(kids[f], 1)}
                 </div>
               ))}
@@ -524,9 +533,12 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
     const det = detail[c.id];
     return (
       <article key={c.id} className={'flxai-ch' + (live ? ' is-open' : '')}>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size={null}
           className="flxai-ch-h"
+          aria-expanded={!!openCh[c.id]}
           onClick={() => {
             const on = !openCh[c.id];
             setOpenCh({ ...openCh, [c.id]: on });
@@ -541,15 +553,15 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
             </small>
           </span>
           {status(c)}
-        </button>
+        </Button>
         {live && (
           <div className="flxai-ch-acts">
-            <button type="button" className="flxai-btn is-primary" disabled={busy} onClick={() => decide(c.id, true)}>
-              <Check size={14} /> {t('Merge')}
-            </button>
-            <button type="button" className="flxai-btn" disabled={busy} onClick={() => setAsking(c.id)}>
+            <Button type="button" size="sm" disabled={busy} onClick={() => decide(c.id, true)}>
+              <Check aria-hidden="true" /> {t('Merge')}
+            </Button>
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setAsking(c.id)}>
               {t('Reject')}
-            </button>
+            </Button>
           </div>
         )}
         {openCh[c.id] && (
@@ -557,24 +569,24 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
             {!det ? (
               <Loading />
             ) : 'err' in det ? (
-              <div className="flxai-ws-empty">{det.err}</div>
+              <div className="flxai-empty">{det.err}</div>
             ) : (
               det.files.map((f) => (
                 <div key={f.path} className="flxai-cf">
                   <div className="flxai-cf-h">
-                    <span className={'op ' + f.op}>{opLabel(f.op)}</span>
+                    <span className="flxai-note">{opLabel(f.op)}</span>
                     <code title={f.path}>
                       <bdi>{f.path}</bdi>
                     </code>
-                    {f.state && <span className={'flxai-pill ' + (f.state === 'merged' ? 'ok' : '')}>{f.state === 'merged' ? t('Merged') : t('Rejected')}</span>}
+                    {f.state && <Badge variant={f.state === 'merged' ? 'success-light' : 'secondary'}>{f.state === 'merged' ? t('Merged') : t('Rejected')}</Badge>}
                     {live && !f.state && (
-                      <span className="flxai-cf-a">
-                        <button type="button" className="flxai-link" disabled={busy} onClick={() => decide(c.id, true, f.path)}>
+                      <span className="flxai-row is-tight">
+                        <Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => decide(c.id, true, f.path)}>
                           {t('Merge this one')}
-                        </button>
-                        <button type="button" className="flxai-link" disabled={busy} onClick={() => decide(c.id, false, f.path)}>
+                        </Button>
+                        <Button type="button" variant="ghost" size="xs" disabled={busy} onClick={() => decide(c.id, false, f.path)}>
                           {t('Reject')}
-                        </button>
+                        </Button>
                       </span>
                     )}
                   </div>
@@ -593,35 +605,28 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
     return (
       <>
         <form
-          className="flxai-ws-set"
+          className="flxai-stack"
           onSubmit={(e) => {
             e.preventDefault();
             saveSettings();
           }}
         >
-          <p className="flxai-ws-sub">{data.task > 0 ? t("This task's file access") : t("This chat's file access")}</p>
-          <label className="flxai-opt">
-            <input type="radio" name="access" checked={access === 'workspace'} onChange={() => setAccess('workspace')} />
-            <span>
-              <b>{t('Its own folder only')}</b>
-              <small>{t('The assistant sees only this chat\'s folder and the folders you allow below.')}</small>
-            </span>
-          </label>
-          <label className="flxai-opt">
-            <input type="radio" name="access" checked={access === 'site'} onChange={() => setAccess('site')} />
-            <span>
-              <b>{t('Whole site readable')}</b>
-              <small>{t('The assistant can read the site\'s files; every file it wants to change comes to you as a change request.')}</small>
-            </span>
-          </label>
-          <label className="flxai-fl">
-            <b>{t('Allowed folders')}</b>
-            <textarea rows={3} placeholder="wp-content/themes/fluxwp" value={folders} onChange={(e) => setFolders(e.target.value)} />
-            <small>{t('One folder per line (relative to the site root). Changes in these folders come to you for approval too.')}</small>
-          </label>
-          <button type="submit" className="flxai-btn is-primary" disabled={busy}>
-            {t('Save')}
-          </button>
+          <Field group label={data.task > 0 ? t("This task's file access") : t("This chat's file access")}>
+            <Choice radio name="access" checked={access === 'workspace'} note={t('The assistant sees only this chat\'s folder and the folders you allow below.')} onChange={() => setAccess('workspace')}>
+              {t('Its own folder only')}
+            </Choice>
+            <Choice radio name="access" checked={access === 'site'} note={t('The assistant can read the site\'s files; every file it wants to change comes to you as a change request.')} onChange={() => setAccess('site')}>
+              {t('Whole site readable')}
+            </Choice>
+          </Field>
+          <Field label={t('Allowed folders')} help={t('One folder per line (relative to the site root). Changes in these folders come to you for approval too.')}>
+            <Textarea className="flxai-mono" rows={3} placeholder="wp-content/themes/fluxwp" value={folders} onChange={(e) => setFolders(e.target.value)} />
+          </Field>
+          <div>
+            <Button type="submit" disabled={busy}>
+              {t('Save')}
+            </Button>
+          </div>
         </form>
         <div className="flxai-ws-rules">
           <Shield size={16} />
@@ -642,75 +647,87 @@ export function Workspace({ api, boot, chatId, tab, setTab, focus, reloadKey, on
     );
   };
 
+  const big = (icon: ReactElement, text: string) => (
+    <div className="flxai-ws-big">
+      {icon}
+      <p>{text}</p>
+    </div>
+  );
+  const labels = { files: t('Files'), changes: t('Changes'), settings: t('Settings') };
+  const body = !chatId ? (
+    big(<Folder size={26} aria-hidden="true" />, t("Once the chat starts, this chat's folder and the assistant's changes show up here."))
+  ) : err && !data ? (
+    <Alert variant="destructive">
+      <AlertDescription>{err}</AlertDescription>
+    </Alert>
+  ) : !data ? (
+    <Loading />
+  ) : !data.ready ? (
+    big(<Folder size={26} aria-hidden="true" />, t('The workspace needs the Flux Files plugin. Install it from FluxWP Panel › Packages.'))
+  ) : tab === 'files' ? (
+    filesTab()
+  ) : tab === 'changes' ? (
+    data.changes.length ? (
+      data.changes.map(changeCard)
+    ) : (
+      big(<GitCommit size={26} aria-hidden="true" />, t("No changes yet. What the assistant writes to its own folder shows up as a commit, what it proposes for the site's files as a change request."))
+    )
+  ) : (
+    settingsTab()
+  );
+
   return (
-    <aside className="flxai-ws">
-      <div className="flxai-ws-head">
-        <div className="flxai-ws-tabs" role="tablist">
-          {(['files', 'changes', 'settings'] as const).map((k) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => { setTab(k); flash(''); }}>
-              {{ files: t('Files'), changes: t('Changes'), settings: t('Settings') }[k]}
-              {k === 'changes' && pending.length > 0 && <b>{pending.length}</b>}
-            </button>
-          ))}
+    <aside className="flxai-ws" aria-label={t('Workspace')}>
+      <Tabs
+        className="flxai-ws-tabs"
+        value={tab}
+        onValueChange={(k) => {
+          setTab(k as WsTab);
+          flash('');
+        }}
+      >
+        <div className="flxai-ws-head">
+          <TabsList aria-label={t('Workspace')}>
+            {(['files', 'changes', 'settings'] as const).map((k) => (
+              <TabsTrigger key={k} value={k}>
+                {labels[k]}
+                {k === 'changes' && pending.length > 0 && (
+                  <Badge variant="warning-light" size="sm">
+                    {pending.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <span className="flxai-grow" />
+          <Button type="button" variant="ghost" size="icon-xs" title={t('Refresh')} aria-label={t('Refresh')} onClick={() => chatId && api.ws(chatId).then(setData).catch((e: unknown) => setErr(msg(e)))}>
+            <RefreshCw aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-xs" title={t('Close')} aria-label={t('Close')} onClick={onClose}>
+            <X aria-hidden="true" />
+          </Button>
         </div>
-        <button type="button" className="flxai-ibtn" title={t('Refresh')} aria-label={t('Refresh')} onClick={() => chatId && api.ws(chatId).then(setData).catch((e: unknown) => setErr(msg(e)))}>
-          <RefreshCw size={14} />
-        </button>
-        <button type="button" className="flxai-ibtn" title={t('Close')} aria-label={t('Close')} onClick={onClose}>
-          <X size={15} />
-        </button>
-      </div>
-      <div className="flxai-ws-body">
-        {note && <div className="flxai-ws-note">{note}</div>}
-        {!chatId ? (
-          <div className="flxai-ws-empty is-big">
-            <Folder size={26} />
-            <p>{t("Once the chat starts, this chat's folder and the assistant's changes show up here.")}</p>
-          </div>
-        ) : err && !data ? (
-          <div className="flxai-ws-empty">{err}</div>
-        ) : !data ? (
-          <Loading />
-        ) : !data.ready ? (
-          <div className="flxai-ws-empty is-big">
-            <Folder size={26} />
-            <p>{t('The workspace needs the Flux Files plugin. Install it from FluxWP Panel › Packages.')}</p>
-          </div>
-        ) : tab === 'files' ? (
-          filesTab()
-        ) : tab === 'changes' ? (
-          data.changes.length ? (
-            data.changes.map(changeCard)
-          ) : (
-            <div className="flxai-ws-empty is-big">
-              <GitCommit size={26} />
-              <p>{t("No changes yet. What the assistant writes to its own folder shows up as a commit, what it proposes for the site's files as a change request.")}</p>
-            </div>
-          )
-        ) : (
-          settingsTab()
-        )}
-      </div>
+        <TabsContent value={tab} className="flxai-ws-body">
+          {note && (
+            <Alert variant="warning" role="status">
+              <AlertDescription>{note}</AlertDescription>
+            </Alert>
+          )}
+          {body}
+        </TabsContent>
+      </Tabs>
       {asking != null && (
-        <Modal title={t('Reject this change request?')} onClose={() => setAsking(null)}>
-          <p>{t('The files stay as they are; the assistant is told it was rejected.')}</p>
-          <div className="flxai-appr-acts">
-            <button type="button" className="flxai-btn" onClick={() => setAsking(null)}>
-              {t('Cancel')}
-            </button>
-            <button
-              type="button"
-              className="flxai-btn is-danger"
-              onClick={() => {
-                const id = asking;
-                setAsking(null);
-                decide(id, false);
-              }}
-            >
-              {t('Reject')}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={t('Reject this change request?')}
+          text={t('The files stay as they are; the assistant is told it was rejected.')}
+          action={t('Reject')}
+          onConfirm={() => {
+            const id = asking;
+            setAsking(null);
+            decide(id, false);
+          }}
+          onClose={() => setAsking(null)}
+        />
       )}
     </aside>
   );

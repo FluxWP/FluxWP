@@ -1,6 +1,7 @@
 // Small, safe Markdown for chat answers: headings, lists, tables, quotes, code, links, bold/italic.
 // Output is React elements (no raw HTML); links only to http(s), relative, anchors and mailto.
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, memo, type ReactNode } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { Widget } from './Widget';
 
 const INLINE = /`([^`\n]+)`|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<)]+)|\*\*([^*]+)\*\*|\*([^*\n]+)\*/g;
@@ -42,7 +43,8 @@ const LIST = /^\s*([-*+]|\d+[.)])\s+/;
 const ROW = /^\s*\|.*\|\s*$/;
 const cells = (r: string) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 
-export function Markdown({ text, mermaid, widgets, running }: { text: string; mermaid: string; widgets: boolean; running: boolean }) {
+/** While an answer streams only its own text is parsed again, not the earlier messages. */
+export const Markdown = memo(function Markdown({ text, mermaid, widgets, running }: { text: string; mermaid: string; widgets: boolean; running: boolean }) {
   const lines = text.replace(/\r/g, '').split('\n');
   const out: ReactNode[] = [];
   let i = 0;
@@ -90,16 +92,16 @@ export function Markdown({ text, mermaid, widgets, running }: { text: string; me
       i += 2;
       while (i < lines.length && ROW.test(lines[i] ?? '')) rows.push(cells(lines[i++] ?? ''));
       out.push(
-        <table key={k++}>
-          <thead>
-            <tr>{head.map((c, x) => <th key={x}>{inline(c)}</th>)}</tr>
-          </thead>
-          <tbody>
+        <Table key={k++}>
+          <TableHeader>
+            <TableRow>{head.map((c, x) => <TableHead key={x}>{inline(c)}</TableHead>)}</TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.map((r, y) => (
-              <tr key={y}>{r.map((c, x) => <td key={x}>{inline(c)}</td>)}</tr>
+              <TableRow key={y}>{r.map((c, x) => <TableCell key={x}>{inline(c)}</TableCell>)}</TableRow>
             ))}
-          </tbody>
-        </table>,
+          </TableBody>
+        </Table>,
       );
       continue;
     }
@@ -136,4 +138,4 @@ export function Markdown({ text, mermaid, widgets, running }: { text: string; me
     );
   }
   return <div className="flxai-md">{out}</div>;
-}
+});

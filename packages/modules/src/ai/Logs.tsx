@@ -1,157 +1,218 @@
 // Flux AI › Logs: every model request and tool call, filters, paging and the masked content.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FlxAiLogBody, FlxAiLogs } from '@fluxwp/graphql/operations';
-import type { FlxAiLogKind } from '@fluxwp/graphql/types';
+import type { FlxAiLogKind, FlxAiLogsQuery } from '@fluxwp/graphql/types';
 import { useFlxQuery } from '@fluxwp/graphql/react';
-import { Loading, Modal } from '@fluxwp/ui';
-import { Card, Pill, useAi } from './common';
+import { Check, DataTable, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
+import { Badge, Button, Label, Segmented, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { AiDialog, Failed, useAi, type AiT } from './common';
 
+type Row = FlxAiLogsQuery['flxAiLogs']['nodes'][number];
+
+const TABLE_ID = 'flxai-logs';
 const DAYS = [1, 7, 30, 90, 365];
+const DEFAULT_DAYS = 7;
+
+function logColumns({ t, num, usd, ms }: AiT, open: (id: number) => void): DataTableColumn<Row>[] {
+  return [
+    { id: 'time', label: t('Time'), locked: true, minPreset: 'simple', className: 'flxai-nowrap', render: (r) => r.time.label },
+    { id: 'where', label: t('Where'), minPreset: 'simple', render: (r) => [r.sourceLabel, r.purposeLabel].filter(Boolean).join(' · ') + (r.chatId ? ' #' + r.chatId : '') },
+    { id: 'who', label: t('Who'), render: (r) => (r.userId ? r.userName : t('System')) },
+    {
+      id: 'model',
+      label: t('Model / tool'),
+      minPreset: 'simple',
+      render: (r) => (
+        <div className="flxai-cell">
+          {r.kind === 'TOOL' ? (
+            <span>
+              <Badge variant="secondary">{t('tool')}</Badge> {r.tool}
+            </span>
+          ) : (
+            r.modelLabel
+          )}
+          {!r.ok && <small className="flxai-err">{r.errorLabel}</small>}
+        </div>
+      ),
+    },
+    { id: 'input', label: t('Input'), className: 'flxai-num', render: (r) => num(r.inTokens) },
+    { id: 'output', label: t('Output'), className: 'flxai-num', render: (r) => num(r.outTokens) },
+    { id: 'cache', label: t('Cache'), className: 'flxai-num', render: (r) => (r.cacheRead || r.cacheWrite ? `${num(r.cacheRead)} / ${num(r.cacheWrite)}` : '—') },
+    { id: 'duration', label: t('Duration'), className: 'flxai-num', render: (r) => ms(r.ms) },
+    { id: 'cost', label: t('Cost'), minPreset: 'simple', className: 'flxai-num', render: (r) => (r.kind === 'TOOL' ? '—' : usd(r.cost, 5) + (r.estimated ? ' ~' : '')) },
+    {
+      id: 'content',
+      label: t('Content'),
+      render: (r) =>
+        r.hasBody ? (
+          <Button type="button" variant="outline" size="xs" onClick={() => open(r.databaseId)}>
+            {t('Content')}
+          </Button>
+        ) : (
+          '—'
+        ),
+    },
+  ];
+}
 
 export function Logs() {
-  const { t, num, usd, ms } = useAi();
-  const [days, setDays] = useState(7);
+  const ai = useAi();
+  const { t, lang } = ai;
+  const [link] = useState(() => new URLSearchParams(window.location.search)); // "Logs" of a system: &days=30&source=…
+  const [days, setDays] = useState(() => (DAYS.includes(Number(link.get('days'))) ? Number(link.get('days')) : DEFAULT_DAYS));
   const [kind, setKind] = useState<FlxAiLogKind | ''>('');
-  const [source, setSource] = useState('');
+  const [source, setSource] = useState(() => link.get('source') ?? '');
   const [errorsOnly, setErrorsOnly] = useState(false);
-  const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const [page, setPage] = useState(1);
+  const [per, setPer] = useState(() => listPerPage(TABLE_ID, 50));
   const [body, setBody] = useState<number | null>(null);
-  const after = cursors[cursors.length - 1] ?? null;
-  const q = useFlxQuery(FlxAiLogs, { first: 50, after, days, kind: kind || null, source: source || null, errorsOnly }, { placeholderData: (p) => p });
-  const reset = () => setCursors([null]);
-  if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxai-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
-  const logs = q.data.flxAiLogs;
-  const page = cursors.length;
+  const after = page > 1 ? btoa('flxo:' + ((page - 1) * per - 1)) : null;
+  const q = useFlxQuery(FlxAiLogs, { first: per, after, days, kind: kind || null, source: source || null, errorsOnly }, { placeholderData: (p) => p });
+  const columns = useMemo(() => logColumns(ai, setBody), [t, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  const active = [kind, source, errorsOnly].filter(Boolean).length;
+
   return (
     <>
-      <div className="flxai-filters">
-        <select value={days} onChange={(e) => (setDays(Number(e.target.value)), reset())} aria-label={t('Period')}>
-          {DAYS.map((d) => (
-            <option key={d} value={d}>
-              {d === 1 ? t('24 hours') : t('%d days', d)}
-            </option>
-          ))}
-        </select>
-        <select value={kind} onChange={(e) => (setKind(e.target.value as FlxAiLogKind | ''), reset())} aria-label={t('Kind')}>
-          <option value="">{t('All')}</option>
-          <option value="MODEL">{t('Model requests')}</option>
-          <option value="TOOL">{t('Tool calls')}</option>
-        </select>
-        <select value={source} onChange={(e) => (setSource(e.target.value), reset())} aria-label={t('Source')}>
-          <option value="">{t('All systems')}</option>
-          {q.data.flxAiLogSources.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <label className="flxai-check">
-          <input type="checkbox" checked={errorsOnly} onChange={(e) => (setErrorsOnly(e.target.checked), reset())} /> {t('Errors only')}
-        </label>
-        <span className="flxai-muted">{t('%s records', num(logs.totalCount ?? 0))}</span>
-      </div>
-      {logs.nodes.length === 0 ? (
-        <p className="flxai-empty">{t('No records.')}</p>
-      ) : (
-        <Card>
-          <div className="flxai-tscroll">
-            <table className="flxai-table flxai-log">
-              <thead>
-                <tr>
-                  <th>{t('Time')}</th>
-                  <th>{t('Where')}</th>
-                  <th>{t('Who')}</th>
-                  <th>{t('Model / tool')}</th>
-                  <th className="num">{t('Input')}</th>
-                  <th className="num">{t('Output')}</th>
-                  <th className="num">{t('Cache')}</th>
-                  <th className="num">{t('Duration')}</th>
-                  <th className="num">{t('Cost')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {logs.nodes.map((r) => (
-                  <tr key={r.databaseId} className={r.ok ? '' : 'is-err'}>
-                    <td>{r.time.label}</td>
-                    <td>{[r.sourceLabel, r.purposeLabel].filter(Boolean).join(' · ') + (r.chatId ? ' #' + r.chatId : '')}</td>
-                    <td>{r.userId ? r.userName : t('System')}</td>
-                    <td>
-                      {r.kind === 'TOOL' ? (
-                        <>
-                          <Pill>{t('tool')}</Pill> {r.tool}
-                        </>
-                      ) : (
-                        r.modelLabel
-                      )}
-                      {!r.ok && <div className="flxai-err">{r.errorLabel}</div>}
-                    </td>
-                    <td className="num">{num(r.inTokens)}</td>
-                    <td className="num">{num(r.outTokens)}</td>
-                    <td className="num">{r.cacheRead || r.cacheWrite ? `${num(r.cacheRead)} / ${num(r.cacheWrite)}` : '—'}</td>
-                    <td className="num">{ms(r.ms)}</td>
-                    <td className="num">{r.kind === 'TOOL' ? '—' : usd(r.cost, 5) + (r.estimated ? ' ~' : '')}</td>
-                    <td>
-                      {r.hasBody && (
-                        <button type="button" className="flxai-btn is-small" onClick={() => setBody(r.databaseId)}>
-                          {t('Content')}
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="flxai-pager">
-            <button type="button" className="flxai-btn" disabled={page <= 1} onClick={() => setCursors((c) => c.slice(0, -1))}>
-              ‹
-            </button>
-            <span>{t('Page %s', num(page))}</span>
-            <button type="button" className="flxai-btn" disabled={!logs.pageInfo.hasNextPage} onClick={() => setCursors((c) => [...c, logs.pageInfo.endCursor ?? null])}>
-              ›
-            </button>
-          </p>
-          <p className="flxai-note">{t('Cache column: tokens read / written. "~" is estimated from the price list. Content: last outgoing messages and the incoming reply, shortened; e-mail, phone, IBAN and keys are masked.')}</p>
-        </Card>
-      )}
-      {body !== null && <BodyModal id={body} onClose={() => setBody(null)} />}
+      <DataTable<Row>
+        id={TABLE_ID}
+        label={t('Logs')}
+        locale={lang}
+        rows={q.data?.flxAiLogs.nodes ?? []}
+        rowId={(r) => String(r.databaseId)}
+        columns={columns}
+        filtersActive={active > 0 || days !== DEFAULT_DAYS}
+        busy={q.isFetching}
+        status={q.isLoading ? <Loading /> : q.isError ? <Failed error={q.error} /> : q.data?.flxAiLogs.nodes.length === 0 ? <p className="flxai-empty">{t('No records.')}</p> : undefined}
+        pagination={{
+          total: q.data?.flxAiLogs.totalCount ?? 0,
+          page,
+          per,
+          onPage: setPage,
+          onPer: (n) => {
+            setPer(n);
+            setPage(1);
+          },
+        }}
+        toolbar={({ filters }) => (
+          <ListFilters
+            id={TABLE_ID}
+            locale={lang}
+            search={false}
+            active={active}
+            onClear={
+              active
+                ? () => {
+                    setKind('');
+                    setSource('');
+                    setErrorsOnly(false);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            chips={
+              filters && (
+                <Segmented
+                  value={String(days)}
+                  onValueChange={(v) => {
+                    setDays(Number(v));
+                    setPage(1);
+                  }}
+                  options={DAYS.map((d) => ({ value: String(d), label: d === 1 ? t('24 hours') : t('%d days', d) }))}
+                  aria-label={t('Period')}
+                />
+              )
+            }
+            options={
+              filters && (
+                <Check
+                  checked={errorsOnly}
+                  onChange={(v) => {
+                    setErrorsOnly(v);
+                    setPage(1);
+                  }}
+                >
+                  {t('Errors only')}
+                </Check>
+              )
+            }
+          >
+            {filters && (
+              <>
+                <Label>
+                  {t('Kind')}
+                  <SelectField
+                    value={kind}
+                    onValueChange={(v) => {
+                      setKind(v as FlxAiLogKind | '');
+                      setPage(1);
+                    }}
+                    aria-label={t('Kind')}
+                  >
+                    <SelectOption value="">{t('All')}</SelectOption>
+                    <SelectOption value="MODEL">{t('Model requests')}</SelectOption>
+                    <SelectOption value="TOOL">{t('Tool calls')}</SelectOption>
+                  </SelectField>
+                </Label>
+                <Label>
+                  {t('Source')}
+                  <SelectField
+                    value={source}
+                    onValueChange={(v) => {
+                      setSource(v);
+                      setPage(1);
+                    }}
+                    aria-label={t('Source')}
+                  >
+                    <SelectOption value="">{t('All systems')}</SelectOption>
+                    {(q.data?.flxAiLogSources ?? []).map((s) => (
+                      <SelectOption key={s.id} value={s.id}>
+                        {s.label}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </Label>
+              </>
+            )}
+          </ListFilters>
+        )}
+      />
+      <p className="flxai-note">{t('Cache column: tokens read / written. "~" is estimated from the price list. Content: last outgoing messages and the incoming reply, shortened; e-mail, phone, IBAN and keys are masked.')}</p>
+      {body !== null && <LogContent id={body} onClose={() => setBody(null)} />}
     </>
   );
 }
 
-function BodyModal({ id, onClose }: { id: number; onClose: () => void }) {
+function LogContent({ id, onClose }: { id: number; onClose: () => void }) {
   const { t } = useAi();
   const q = useFlxQuery(FlxAiLogBody, { id });
   const b = q.data?.flxAiLogBody;
   return (
-    <Modal title={t('Content')} onClose={onClose} wide>
+    <AiDialog title={t('Content')} onClose={onClose} className="flxai-dialog is-wide">
       {q.isLoading && <Loading />}
-      {q.isError && <p className="flxai-err">{q.error.message}</p>}
+      {q.isError && <Failed error={q.error} />}
       {b && (
-        <div className="flxai-body">
+        <div className="flxai-stack">
           {b.request.map((m, i) => (
             <div key={i}>
               <strong>{m.role}</strong>
-              <pre>{m.text}</pre>
+              <pre className="flxai-pre">{m.text}</pre>
             </div>
           ))}
           {b.reply && (
             <div>
               <strong>{t('Reply')}</strong>
-              <pre>{b.reply}</pre>
+              <pre className="flxai-pre">{b.reply}</pre>
             </div>
           )}
           {b.toolCalls && (
             <div>
               <strong>{t('Tool calls')}</strong>
-              <pre>{b.toolCalls}</pre>
+              <pre className="flxai-pre">{b.toolCalls}</pre>
             </div>
           )}
-          {b.error && <pre className="flxai-err">{b.error}</pre>}
+          {b.error && <pre className="flxai-pre flxai-err">{b.error}</pre>}
         </div>
       )}
-    </Modal>
+    </AiDialog>
   );
 }

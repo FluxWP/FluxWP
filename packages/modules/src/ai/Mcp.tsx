@@ -1,14 +1,15 @@
 // Flux AI › MCP: switch the server and OAuth, create and revoke keys (shown once), connect an assistant, recent activity.
 // Everything goes over the flxAiMcp* operations.
 import { useQueryClient } from '@tanstack/react-query';
+import { Copy, X } from 'lucide-react';
 import { useState } from 'react';
 import { FlxAiMcp, FlxAiMcpKeyCreate, FlxAiMcpKeyRevoke, FlxAiMcpServerUpdate } from '@fluxwp/graphql/operations';
 import type { FlxAiMcpOverviewFieldsFragment } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import { Check, Loading, Modal } from '@fluxwp/ui';
+import { Check, Loading } from '@fluxwp/ui';
+import { Alert, AlertAction, AlertDescription, AlertTitle, Badge, Button, Field, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Card, NoticeBar, Pill, errText, useAi, type Notice, Lead } from './common';
-import { firstError } from './Skills';
+import { ConfirmDialog, Failed, Lead, NoticeBar, Section, errText, firstError, useAi, useLeaveGuard, type Notice } from './common';
 
 type Overview = FlxAiMcpOverviewFieldsFragment;
 type Key = Overview['keys'][number];
@@ -63,12 +64,15 @@ export function Mcp() {
     onError: fail,
   });
 
+  const server = q.data?.flxAiMcp.server;
+  const dirty = !!draft && !!server && (draft.enabled !== server.enabled || draft.oauth !== server.oauth);
+  useLeaveGuard(dirty);
+
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxai-notice is-error">{q.error?.message || t('The action could not be completed.')}</div>;
+  if (q.isError || !q.data) return <Failed error={q.error} />;
   const o = q.data.flxAiMcp;
   const s = o.server;
   const cur = draft ?? { enabled: s.enabled, oauth: s.oauth };
-  const dirty = !!draft && (draft.enabled !== s.enabled || draft.oauth !== s.oauth);
   const slug = (() => {
     // Same server name as the classic screen: the site name as a slug (my-wordpress-website), else the host name.
     const byName = (host.siteName ?? '')
@@ -91,190 +95,182 @@ export function Mcp() {
   };
   const pick = (n: string, on: boolean) => setLimit((l) => (on ? [...l, n] : l.filter((x) => x !== n)));
 
+  const code = (text: string) => (
+    <div className="flxai-code">
+      <pre>{text}</pre>
+      <Button type="button" variant="ghost" size="icon-xs" title={t('Copy')} aria-label={t('Copy')} onClick={() => copy(text)}>
+        <Copy aria-hidden="true" />
+      </Button>
+    </div>
+  );
+
   return (
     <>
       <NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />
       <Lead text={t('AI assistants such as Claude connect to this site over MCP (Model Context Protocol). Tools come from the installed FluxWP plugins (SEO, CRM, Mail, Speed…); Flux AI chat uses the same tools.')} />
-      {s.legacy && <div className="flxai-notice is-warn">{t('An old Flux SEO version is running its own MCP server. Update Flux SEO; keys and the setting move here automatically.')}</div>}
-      <Card title={t('1. Server')}>
-        <div className="flxai-mcp-switches">
-          <Check checked={cur.enabled} onChange={(v) => setDraft({ ...cur, enabled: v })}>
-            {t('MCP server enabled')}
-          </Check>
-          <Check checked={cur.oauth} onChange={(v) => setDraft({ ...cur, oauth: v })}>
-            {t('Sign in with OAuth: assistants connect with only the URL; the user signs in to WordPress and approves each connection')}
-          </Check>
-        </div>
-        <p>
-          <button type="button" className="flxai-btn is-primary" disabled={!dirty || toggle.isPending} onClick={() => toggle.mutate({ input: cur })}>
+      {s.legacy && (
+        <Alert variant="warning" role="status" className="flxai-notice">
+          <AlertDescription>{t('An old Flux SEO version is running its own MCP server. Update Flux SEO; keys and the setting move here automatically.')}</AlertDescription>
+        </Alert>
+      )}
+      <Section title={t('1. Server')}>
+        <Check checked={cur.enabled} onChange={(v) => setDraft({ ...cur, enabled: v })}>
+          {t('MCP server enabled')}
+        </Check>
+        <Check checked={cur.oauth} onChange={(v) => setDraft({ ...cur, oauth: v })}>
+          {t('Sign in with OAuth: assistants connect with only the URL; the user signs in to WordPress and approves each connection')}
+        </Check>
+        <div>
+          <Button type="button" disabled={!dirty || toggle.isPending} onClick={() => toggle.mutate({ input: cur })}>
             {t('Save')}
-          </button>
-        </p>
-        <p>
-          {t('Server URL')}: <code>{s.url}</code> <Pill kind={s.enabled ? 'ok' : undefined}>{s.enabled ? t('on') : t('off')}</Pill> {s.oauthActive && <Pill kind="ok">OAuth</Pill>}
+          </Button>
+        </div>
+        <p className="flxai-text">
+          {t('Server URL')}: <code>{s.url}</code> <Badge variant={s.enabled ? 'success-light' : 'secondary'}>{s.enabled ? t('on') : t('off')}</Badge> {s.oauthActive && <Badge variant="success-light">OAuth</Badge>}
         </p>
         {s.restUrl !== s.url && (
-          <p className="flxai-hint">
+          <p className="flxai-note">
             {t('The same server also answers at:')} <code>{s.restUrl}</code>
           </p>
         )}
-        <p className="flxai-hint">
+        <p className="flxai-note">
           {tn('%s tool is registered.', '%s tools are registered.', s.toolCount, num(s.toolCount))} <a href={`${adminUrl}admin.php?page=flx-ai-tools`}>{t('Tools')}</a>
         </p>
-      </Card>
+      </Section>
 
-      <Card title={t('2. Connections and keys')}>
-        <p className="flxai-hint">{t('The assistant works with the permissions of the user who created the key. New content is created as a draft; deleting only moves to trash.')}</p>
-        <p className="flxai-hint">
-          {t('Who can connect: users with the flxai_mcp capability. Roles that can edit posts have it by default, and administrators always do.')}{' '}
-          {s.rolesUrl && <a href={s.rolesUrl}>{t('Roles and access')}</a>}
+      <Section title={t('2. Connections and keys')}>
+        <p className="flxai-note">{t('The assistant works with the permissions of the user who created the key. New content is created as a draft; deleting only moves to trash.')}</p>
+        <p className="flxai-note">
+          {t('Who can connect: users with the flxai_mcp capability. Roles that can edit posts have it by default, and administrators always do.')} {s.rolesUrl && <a href={s.rolesUrl}>{t('Roles and access')}</a>}
         </p>
         {fresh && (
-          <div className="flxai-notice is-success flxai-mcp-fresh" role="status">
-            <div>
-              <strong>{t('New key (shown only now, copy it):')}</strong>
-              <div>
-                <code className="flxai-key">{fresh}</code>
-              </div>
-            </div>
-            <span className="flxai-tc-acts">
-              <button type="button" className="flxai-btn is-small" onClick={() => copy(fresh)}>
+          <Alert variant="success" role="status">
+            <AlertTitle>{t('New key (shown only now, copy it):')}</AlertTitle>
+            <AlertDescription>
+              <code className="flxai-key">{fresh}</code>
+            </AlertDescription>
+            <AlertAction>
+              <Button type="button" variant="outline" size="xs" onClick={() => copy(fresh)}>
                 {t('Copy')}
-              </button>
-              <button type="button" className="flxai-x" aria-label={t('Close')} onClick={() => setFresh('')}>
-                ×
-              </button>
-            </span>
-          </div>
+              </Button>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={t('Close')} onClick={() => setFresh('')}>
+                <X aria-hidden="true" />
+              </Button>
+            </AlertAction>
+          </Alert>
         )}
-        <p>
-          <input className="flxai-input flxai-keyname" value={name} maxLength={80} placeholder={t('e.g. Claude – Alex')} aria-label={t('Name')} onChange={(e) => setName(e.target.value)} />
-        </p>
-        <details className="flxai-mcp-scope">
+        <Field label={t('Name')}>
+          <Input className="flxai-medium" value={name} maxLength={80} placeholder={t('e.g. Claude – Alex')} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <details className="flxai-details">
           <summary>{t('Limit tools (optional)')}</summary>
-          <p className="flxai-hint">{t("If none is selected the key works with all of the user's permissions. If some are selected it only sees and runs those tools (e.g. only order_summary for a TV order board).")}</p>
-          <div className="flxai-mcp-scope-list">
+          <p className="flxai-note">{t("If none is selected the key works with all of the user's permissions. If some are selected it only sees and runs those tools (e.g. only order_summary for a TV order board).")}</p>
+          <div className="flxai-choices">
             {o.choices.map((c) => (
               <Check key={c.name} checked={limit.includes(c.name)} onChange={(v) => pick(c.name, v)}>
-                <code>{c.name}</code> {c.title} {c.readonly && <Pill>{t('reads')}</Pill>}
+                <code>{c.name}</code> {c.title} {c.readonly && <Badge variant="secondary">{t('reads')}</Badge>}
               </Check>
             ))}
           </div>
         </details>
-        <p>
-          <button type="button" className="flxai-btn" disabled={create.isPending} onClick={() => create.mutate({ input: { name, tools: limit } })}>
+        <div>
+          <Button type="button" variant="outline" disabled={create.isPending} onClick={() => create.mutate({ input: { name, tools: limit } })}>
             {t('Create new key')}
-          </button>
-        </p>
+          </Button>
+        </div>
         {o.keys.length > 0 && (
-          <div className="flxai-tscroll">
-            <table className="flxai-table">
-              <thead>
-                <tr>
-                  <th>{t('Name')}</th>
-                  <th>{t('User')}</th>
-                  <th>{t('Tools')}</th>
-                  <th>{t('Created')}</th>
-                  <th>{t('Last used')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {o.keys.map((k) => (
-                  <tr key={k.id}>
-                    <td>
-                      {k.name} {k.type === 'oauth' ? <Pill>OAuth</Pill> : <code>…{k.hint}</code>}
-                    </td>
-                    <td>
-                      {k.userLogin || '?'} {!k.canUse && <Pill kind="err">{t('No MCP access')}</Pill>}
-                    </td>
-                    <td>{k.tools.length ? <code>{k.tools.join(', ')}</code> : t('All')}</td>
-                    <td>{k.created.label}</td>
-                    <td>{k.lastUsed?.label ?? '—'}</td>
-                    <td>
-                      <button type="button" className="flxai-link is-danger" onClick={() => setAsking(k)}>
-                        {t('Revoke')}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Name')}</TableHead>
+                <TableHead>{t('User')}</TableHead>
+                <TableHead>{t('Tools')}</TableHead>
+                <TableHead>{t('Created')}</TableHead>
+                <TableHead>{t('Last used')}</TableHead>
+                <TableHead>{t('Actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {o.keys.map((k) => (
+                <TableRow key={k.id}>
+                  <TableCell>
+                    {k.name} {k.type === 'oauth' ? <Badge variant="secondary">OAuth</Badge> : <code>…{k.hint}</code>}
+                  </TableCell>
+                  <TableCell>
+                    {k.userLogin || '?'} {!k.canUse && <Badge variant="destructive-light">{t('No MCP access')}</Badge>}
+                  </TableCell>
+                  <TableCell>{k.tools.length ? <code>{k.tools.join(', ')}</code> : t('All')}</TableCell>
+                  <TableCell>{k.created.label}</TableCell>
+                  <TableCell>{k.lastUsed?.label ?? '—'}</TableCell>
+                  <TableCell>
+                    <Button type="button" variant="destructive" size="xs" onClick={() => setAsking(k)}>
+                      {t('Revoke')}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
-      </Card>
+      </Section>
 
-      <Card title={t('3. Connect an assistant')}>
+      <Section title={t('3. Connect an assistant')}>
         {s.oauthActive && (
           <>
-            <p>
+            <p className="flxai-text">
               <strong>Claude.ai, Claude Desktop, ChatGPT, Cursor, VS Code</strong> — {t('add a custom connector / MCP server with only this URL. You will sign in to WordPress and approve; no key needed:')}
             </p>
-            <pre className="flxai-code">{s.url}</pre>
-            <p className="flxai-hint">{t('With a key instead (clients without OAuth, devices, scripts):')}</p>
+            {code(s.url)}
+            <p className="flxai-note">{t('With a key instead (clients without OAuth, devices, scripts):')}</p>
           </>
         )}
-        <p>
+        <p className="flxai-text">
           <strong>Claude Desktop / Cursor</strong> (claude_desktop_config.json › mcpServers):
         </p>
-        <pre className="flxai-code">{json}</pre>
-        <p>
+        {code(json)}
+        <p className="flxai-text">
           <strong>Claude Code</strong>:
         </p>
-        <pre className="flxai-code">{`claude mcp add --transport http ${slug} ${s.url} --header "Authorization: Bearer ${keyShow}"`}</pre>
-        <p>
+        {code(`claude mcp add --transport http ${slug} ${s.url} --header "Authorization: Bearer ${keyShow}"`)}
+        <p className="flxai-text">
           <strong>{t('Other clients')}</strong> — {t('Send the key in the Authorization: Bearer header, or in the X-MCP-Key header. Do not put the key in the URL.')}
         </p>
-        <pre className="flxai-code">{'Authorization: Bearer ' + keyShow}</pre>
-        <p className="flxai-hint">{t('On Apache or LiteSpeed, if you see "Invalid key", add SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1 to .htaccess.')}</p>
-      </Card>
+        {code('Authorization: Bearer ' + keyShow)}
+        <p className="flxai-note">{t('On Apache or LiteSpeed, if you see "Invalid key", add SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1 to .htaccess.')}</p>
+      </Section>
 
       {o.log.length > 0 && (
-        <Card title={t('Recent activity')}>
-          <div className="flxai-tscroll">
-            <table className="flxai-table">
-              <thead>
-                <tr>
-                  <th>{t('Time')}</th>
-                  <th>{t('User')}</th>
-                  <th>{t('Tool')}</th>
-                  <th>{t('Target')}</th>
-                  <th>{t('Result')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {o.log.map((l, i) => (
-                  <tr key={i}>
-                    <td>{l.time.label}</td>
-                    <td>{l.userLogin || '?'}</td>
-                    <td>
-                      <code>{l.tool}</code>
-                    </td>
-                    <td>{l.target}</td>
-                    <td>
-                      <Pill kind={l.ok ? 'ok' : 'err'}>{l.ok ? '✓' : '✗'}</Pill>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <Section title={t('Recent activity')}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('Time')}</TableHead>
+                <TableHead>{t('User')}</TableHead>
+                <TableHead>{t('Tool')}</TableHead>
+                <TableHead>{t('Target')}</TableHead>
+                <TableHead>{t('Result')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {o.log.map((l, i) => (
+                <TableRow key={i}>
+                  <TableCell>{l.time.label}</TableCell>
+                  <TableCell>{l.userLogin || '?'}</TableCell>
+                  <TableCell>
+                    <code>{l.tool}</code>
+                  </TableCell>
+                  <TableCell>{l.target}</TableCell>
+                  <TableCell>
+                    <Badge variant={l.ok ? 'success-light' : 'destructive-light'}>{l.ok ? '✓' : '✗'}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Section>
       )}
 
-      {asking && (
-        <Modal title={t('Revoke')} onClose={() => setAsking(null)}>
-          <p>{t('Revoke "%s"? Assistants using it stop working.', asking.name)}</p>
-          <div className="flxai-appr-acts">
-            <button type="button" className="flxai-btn" onClick={() => setAsking(null)}>
-              {t('Cancel')}
-            </button>
-            <button type="button" className="flxai-btn is-danger" disabled={revoke.isPending} onClick={() => revoke.mutate({ input: { id: asking.id } })}>
-              {t('Revoke')}
-            </button>
-          </div>
-        </Modal>
-      )}
+      {asking && <ConfirmDialog title={t('Revoke')} text={t('Revoke "%s"? Assistants using it stop working.', asking.name)} action={t('Revoke')} busy={revoke.isPending} onConfirm={() => revoke.mutate({ input: { id: asking.id } })} onClose={() => setAsking(null)} />}
     </>
   );
 }

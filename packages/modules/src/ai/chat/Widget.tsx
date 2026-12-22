@@ -7,7 +7,7 @@ import { useAi } from '../common';
 const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
 const MAX_H = 2400;
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'unsafe-inline'";
-const CSS_VARS: Record<string, string> = { bg: '--flux-surface', surface: '--flux-surface2', text: '--flux-text', muted: '--mut', accent: '--ac', border: '--bd', warn: '--warn', danger: '--danger' };
+const CSS_VARS: Record<string, string> = { bg: '--flux-surface', surface: '--flux-surface2', text: '--flux-text', muted: '--flux-text-muted', accent: '--flux-primary', border: '--flux-border', warn: '--flux-warning', danger: '--flux-danger' };
 
 interface Mermaid {
   initialize(o: Record<string, unknown>): void;
@@ -68,7 +68,7 @@ export function Widget({ type, code, mermaid }: { type: 'widget' | 'mermaid'; co
     setFailed(false);
     const el = wrap.current;
     const root = el?.closest<HTMLElement>('[data-theme]') ?? el;
-    const cs = el ? getComputedStyle(root ?? el) : null;
+    const cs = el ? getComputedStyle(el) : null;
     const dark = root?.dataset.theme === 'dark';
     let vars = '';
     for (const [n, v] of Object.entries(CSS_VARS)) {
@@ -117,7 +117,7 @@ export function Widget({ type, code, mermaid }: { type: 'widget' | 'mermaid'; co
   if (failed)
     return (
       <>
-        <div className="flxai-wg-fail">{t('The graphic could not be drawn; its code:')}</div>
+        <div className="flxai-note">{t('The graphic could not be drawn; its code:')}</div>
         <pre>
           <code>{code}</code>
         </pre>
