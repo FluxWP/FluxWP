@@ -541,14 +541,26 @@ msgstr "サイトパッチ"
 msgid "theme %s"
 msgstr "テーマ%s"
 
+msgid "Added"
+msgstr "追加済み"
+
+msgid "Changed"
+msgstr "変更済み"
+
+msgid "Same"
+msgstr "同じ"
+
+msgid "Already filled, kept"
+msgstr "入力済みのため保持"
+
+msgid "Changed by hand, kept"
+msgstr "手動で変更済みのため保持"
+
 msgid "Will be added"
 msgstr "追加されます"
 
 msgid "Will change"
 msgstr "変わります"
-
-msgid "Same"
-msgstr "同じ"
 
 msgid "Filled, kept"
 msgstr "満たされた、維持された"
@@ -2206,9 +2218,6 @@ msgstr "まだ何も適用されていません。"
 
 msgid "Time"
 msgstr "時刻"
-
-msgid "Undo this change?"
-msgstr "この変更を元に戻しますか?"
 
 msgid "Export this site as a preset"
 msgstr "このサイトをプリセットとしてエクスポートする"

@@ -541,14 +541,26 @@ msgstr "Патчи сайта"
 msgid "theme %s"
 msgstr "тема %s"
 
+msgid "Added"
+msgstr "Добавлено"
+
+msgid "Changed"
+msgstr "Изменено"
+
+msgid "Same"
+msgstr "То же самое"
+
+msgid "Already filled, kept"
+msgstr "Уже заполнено, сохранено"
+
+msgid "Changed by hand, kept"
+msgstr "Изменено вручную, сохранено"
+
 msgid "Will be added"
 msgstr "Будет добавлено"
 
 msgid "Will change"
 msgstr "изменится"
-
-msgid "Same"
-msgstr "То же самое"
 
 msgid "Filled, kept"
 msgstr "Заполнено, сохранено"
@@ -2232,9 +2244,6 @@ msgstr "Пока ничего не применялось."
 
 msgid "Time"
 msgstr "Время"
-
-msgid "Undo this change?"
-msgstr "Отменить это изменение?"
 
 msgid "Export this site as a preset"
 msgstr "Экспортировать этот сайт как предустановку"

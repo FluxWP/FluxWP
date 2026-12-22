@@ -541,14 +541,26 @@ msgstr "Patches de site"
 msgid "theme %s"
 msgstr "tema %s"
 
+msgid "Added"
+msgstr "Adicionado"
+
+msgid "Changed"
+msgstr "Alterado"
+
+msgid "Same"
+msgstr "Igual"
+
+msgid "Already filled, kept"
+msgstr "Já preenchido, mantido"
+
+msgid "Changed by hand, kept"
+msgstr "Alterado à mão, mantido"
+
 msgid "Will be added"
 msgstr "Será adicionado"
 
 msgid "Will change"
 msgstr "Vai mudar"
-
-msgid "Same"
-msgstr "Igual"
 
 msgid "Filled, kept"
 msgstr "Preenchido, mantido"
@@ -2219,9 +2231,6 @@ msgstr "Nada aplicado ainda."
 
 msgid "Time"
 msgstr "Hora"
-
-msgid "Undo this change?"
-msgstr "Desfazer esta alteração?"
 
 msgid "Export this site as a preset"
 msgstr "Exporte este site como uma predefinição"

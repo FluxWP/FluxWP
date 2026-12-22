@@ -541,14 +541,26 @@ msgstr "Site yamaları"
 msgid "theme %s"
 msgstr "tema %s"
 
+msgid "Added"
+msgstr "Eklendi"
+
+msgid "Changed"
+msgstr "Değişti"
+
+msgid "Same"
+msgstr "Aynı"
+
+msgid "Already filled, kept"
+msgstr "Doluydu, korundu"
+
+msgid "Changed by hand, kept"
+msgstr "Elle değiştirilmişti, korundu"
+
 msgid "Will be added"
 msgstr "Eklenecek"
 
 msgid "Will change"
 msgstr "Değişecek"
-
-msgid "Same"
-msgstr "Aynı"
 
 msgid "Filled, kept"
 msgstr "Dolu, korunacak"
@@ -2231,9 +2243,6 @@ msgstr "Henüz bir şey uygulanmadı."
 
 msgid "Time"
 msgstr "Saat"
-
-msgid "Undo this change?"
-msgstr "Bu değişiklik geri alınsın mı?"
 
 msgid "Export this site as a preset"
 msgstr "Bu siteden şablon çıkar"

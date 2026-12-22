@@ -541,14 +541,26 @@ msgstr "Parches del sitio"
 msgid "theme %s"
 msgstr "tema %s"
 
+msgid "Added"
+msgstr "Añadido"
+
+msgid "Changed"
+msgstr "Cambiado"
+
+msgid "Same"
+msgstr "Lo mismo"
+
+msgid "Already filled, kept"
+msgstr "Ya tenía contenido, conservado"
+
+msgid "Changed by hand, kept"
+msgstr "Cambiado a mano, conservado"
+
 msgid "Will be added"
 msgstr "se agregará"
 
 msgid "Will change"
 msgstr "cambiará"
-
-msgid "Same"
-msgstr "Lo mismo"
 
 msgid "Filled, kept"
 msgstr "Lleno, mantenido"
@@ -2219,9 +2231,6 @@ msgstr "No se ha aplicado nada todavía."
 
 msgid "Time"
 msgstr "Hora"
-
-msgid "Undo this change?"
-msgstr "¿Deshacer este cambio?"
 
 msgid "Export this site as a preset"
 msgstr "Exportar este sitio como preestablecido"

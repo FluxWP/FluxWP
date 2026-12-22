@@ -546,8 +546,8 @@ final class FLXK_Presets_Service {
 				if ( isset( $op['part'] ) ) {
 					$what    = '';
 					$detail  = self::part_detail( $op );
-					$old_val = self::text( FLXK_Val::str( $old ) );
-					$new_val = self::text( FLXK_Val::str( $new ) );
+					$old_val = self::text( self::named( FLXK_Val::str( $old ), $data ) );
+					$new_val = self::text( self::named( FLXK_Val::str( $new ), $data ) );
 					break;
 				}
 				$new_arr = FLXK_Val::arr( $new );
@@ -654,6 +654,19 @@ final class FLXK_Presets_Service {
 	}
 
 	/* ---------- Values ---------- */
+
+	/**
+	 * References inside a text ("@page:contact") by the name of what they point to.
+	 *
+	 * @param array<string,mixed> $data The preset, update or patch.
+	 */
+	private static function named( string $text, array $data ): string {
+		return (string) preg_replace_callback(
+			'/@[a-z_]+:[A-Za-z0-9_\-\/]+/',
+			static fn( array $m ): string => self::value( $m[0], '', $data )['text'],
+			$text
+		);
+	}
 
 	/**
 	 * A stored value as the screen shows it.
@@ -1431,7 +1444,7 @@ final class FLXK_Presets_Service {
 			foreach ( FLXK_Val::arr( $e['counts'] ?? array() ) as $status => $n ) {
 				$counts[] = array(
 					'status' => $status,
-					'label'  => 'restored' === $status ? __( 'Restored', 'flx-setup' ) : FLXK_Val::str( flxk_status_label( $status ) ),
+					'label'  => 'restored' === $status ? __( 'Restored', 'flx-setup' ) : FLXK_Val::str( flxk_status_label( $status, true ) ),
 					'count'  => FLXK_Val::int( $n ),
 				);
 			}

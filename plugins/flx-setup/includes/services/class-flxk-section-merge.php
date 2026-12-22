@@ -409,8 +409,9 @@ final class FLXK_Section_Merge {
 			return implode( "\n", $lines );
 		}
 		$page = FLXK_Val::int( $v['page'] ?? 0 );
-		if ( $page || isset( $v['url'] ) ) {
-			$to = $page ? get_the_title( $page ) : FLXK_Val::str( $v['url'] ?? '' );
+		$ref  = ! $page && is_string( $v['page'] ?? null ) && str_starts_with( $v['page'], '@' ) ? $v['page'] : ''; // A page that is still to be made.
+		if ( $page || '' !== $ref || isset( $v['url'] ) ) {
+			$to = $page ? get_the_title( $page ) : ( '' !== $ref ? $ref : FLXK_Val::str( $v['url'] ?? '' ) );
 			return trim( FLXK_Val::str( $v['label'] ?? '' ) . ' → ' . $to, ' →' );
 		}
 		$image = FLXK_Val::int( $v['id'] ?? 0 );

@@ -103,8 +103,15 @@ function flxk_requirements_missing( array $p ) {
 	return $miss;
 }
 
-function flxk_status_label( $s ) {
-	$l = array(
+/** What an operation will do; $done: what it did (history). */
+function flxk_status_label( $s, $done = false ) {
+	$l = $done ? array(
+		'add'    => __( 'Added', 'flx-setup' ),
+		'change' => __( 'Changed', 'flx-setup' ),
+		'same'   => __( 'Same', 'flx-setup' ),
+		'keep'   => __( 'Already filled, kept', 'flx-setup' ),
+		'manual' => __( 'Changed by hand, kept', 'flx-setup' ),
+	) : array(
 		'add'    => __( 'Will be added', 'flx-setup' ),
 		'change' => __( 'Will change', 'flx-setup' ),
 		'same'   => __( 'Same', 'flx-setup' ),

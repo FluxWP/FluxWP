@@ -386,7 +386,7 @@
   "Turn on automatic updates": "自动更新",
   "Type": "类型",
   "Undo": "撤消",
-  "Undo this change?": "撤消此更改?",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "撤销此更改？已更改的内容将恢复原状，新建的页面会移至回收站。",
   "Unknown error.": "未知错误。",
   "Unsaved changes": "未保存的更改",
   "Up to date": "最新",

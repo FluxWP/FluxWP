@@ -541,14 +541,26 @@ msgstr "بقع الموقع"
 msgid "theme %s"
 msgstr "موضوع %s"
 
+msgid "Added"
+msgstr "تمت الإضافة"
+
+msgid "Changed"
+msgstr "تم التغيير"
+
+msgid "Same"
+msgstr "نفسه"
+
+msgid "Already filled, kept"
+msgstr "ممتلئ مسبقًا، تم الإبقاء عليه"
+
+msgid "Changed by hand, kept"
+msgstr "عُدّل يدويًا، تم الإبقاء عليه"
+
 msgid "Will be added"
 msgstr "سيتم إضافتها"
 
 msgid "Will change"
 msgstr "سوف تتغير"
-
-msgid "Same"
-msgstr "نفسه"
 
 msgid "Filled, kept"
 msgstr "ممتلئ، محفوظ"
@@ -2271,9 +2283,6 @@ msgstr "لم يتم تطبيق أي شيء حتى الآن."
 
 msgid "Time"
 msgstr "الوقت"
-
-msgid "Undo this change?"
-msgstr "هل تريد التراجع عن هذا التغيير؟"
 
 msgid "Export this site as a preset"
 msgstr "تصدير هذا الموقع كإعداد مسبق"

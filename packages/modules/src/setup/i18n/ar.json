@@ -386,7 +386,7 @@
   "Turn on automatic updates": "شغل التحديثات الآلية",
   "Type": "اكتب",
   "Undo": "تراجع",
-  "Undo this change?": "هل تريد التراجع عن هذا التغيير؟",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "هل تريد التراجع عن هذا التغيير؟ يعود ما تغيّر إلى حاله السابق، وتُنقل الصفحات التي أنشأها إلى سلة المهملات.",
   "Unknown error.": "خطأ غير معروف.",
   "Unsaved changes": "تغييرات غير محفوظة",
   "Up to date": "حتى الآن",

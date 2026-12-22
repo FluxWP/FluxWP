@@ -75,6 +75,29 @@ function flxk_own_blog( array $item ) {
 }
 
 /** Ön ayarın açmadığı, sitede karşılığı olan sayfalar: [ anahtar => ID ]. Bağlantılar onlara gider. */
+/**
+ * Değer tek başına bir gönderme ("@page:iletisim") ve gösterdiği şey ne sitede ne de bu planda var. Böyle bir değer
+ * yazılmaz: sahibinin seçtiği sayfa 0 ile silinmesin.
+ *
+ * @param mixed               $v   Ön ayardaki değer.
+ * @param mixed               $new Çözülmüş değer.
+ * @param array<string,mixed> $p   Planlanan ön ayar (parçası).
+ */
+function flxk_ref_missing( $v, $new, array $p ) {
+	if ( ! is_string( $v ) || ( $new !== $v && 0 !== $new ) || ! preg_match( '/^@([a-z_]+):(.+)$/', $v, $m ) ) {
+		return false;
+	}
+	if ( 'media' === $m[1] ) {
+		return ! isset( $p['media'][ $m[2] ] );
+	}
+	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
+		if ( is_array( $item ) && ( $item['type'] ?? '' ) === $m[1] && (string) ( $item['key'] ?? '' ) === $m[2] ) {
+			return false;
+		}
+	}
+	return true;
+}
+
 function flxk_own_pages( array $p ) {
 	$out = array();
 	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {
@@ -662,6 +685,9 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 		$exists = false !== get_option( $name, false );
 		$cur    = flxk_option_value( $name );
 		$new    = flxk_resolve( $v, $ctx );
+		if ( flxk_ref_missing( $v, $new, $p ) ) {
+			continue;
+		}
 		if ( 'WPLANG' === $name && '' !== $new && 'en_US' !== $new && ! in_array( $new, get_available_languages(), true ) ) {
 			/* translators: %s: dil kodu */
 			$warn[] = sprintf( __( 'The %s language pack is not installed; the site language was not set (Settings › General).', 'flx-setup' ), $new );
@@ -686,6 +712,9 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 			}
 			$cur   = flxk_path_get( $stored, $path, FLXK_ABSENT );
 			$new   = flxk_resolve( $v, $ctx );
+			if ( flxk_ref_missing( $v, $new, $p ) ) {
+				continue;
+			}
 			$new   = flxk_is_keyed_list( $new ) && FLXK_ABSENT !== $cur ? flxk_merge( $cur, $new ) : $new;
 			$same  = FLXK_ABSENT !== $cur && ( flxk_hash( $cur ) === flxk_hash( $new ) || ( is_scalar( $cur ) && is_scalar( $new ) && (string) $cur === (string) $new ) );
 			$ops[] = flxk_decide( $preset_id, 'option:' . $opt . ':' . $path, FLXK_ABSENT !== $cur, FLXK_ABSENT === $cur ? null : $cur, $new, $st, $opts, $same ) + array(
@@ -885,8 +914,8 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 			'full'   => isset( $opts['only'] ) ? $full_p : null,
 			'items'  => $items,
 			'opts'   => array_intersect_key( $opts, array_flip( array( 'mode', 'force', 'only', 'pages', 'whole' ) ) ) + array(
-				'slugs' => flxk_context( $p, '', array() )['slugs'],
-				'own'   => flxk_own_pages( $p ),
+				'slugs' => flxk_context( $p, '', $opts )['slugs'],
+				'own'   => $opts['own'] ?? flxk_own_pages( $p ),
 			),
 			'auto'   => ! empty( $meta['auto'] ),
 			'tries'  => 0,
@@ -1606,7 +1635,11 @@ function flxk_sync_preset( $id, $force = false ) {
 		flxk_save_state( $id, $st );
 	}
 	$part = flxk_settings_part( $p );
-	$opts = array( 'mode' => (string) ( $st['mode'] ?? 'apply' ) );
+	$opts = array(
+		'mode'  => (string) ( $st['mode'] ?? 'apply' ),
+		'slugs' => flxk_context( $p, '', array() )['slugs'], // Yalnız ayarlar yazılır; sayfalara giden göndermeler yine çözülür.
+		'own'   => flxk_own_pages( $p ),
+	);
 	$plan = flxk_plan( $id, $part, $opts );
 	$todo = array_filter(
 		$plan['ops'],

@@ -386,7 +386,7 @@
   "Turn on automatic updates": "Otomatik güncellemeyi aç",
   "Type": "Tür",
   "Undo": "Geri al",
-  "Undo this change?": "Bu değişiklik geri alınsın mı?",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "Bu değişiklik geri alınsın mı? Değiştirdikleri eski haline döner, eklediği sayfalar çöp kutusuna taşınır.",
   "Unknown error.": "Bilinmeyen hata.",
   "Unsaved changes": "Kaydedilmemiş değişiklikler",
   "Up to date": "Güncel",

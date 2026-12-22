@@ -386,7 +386,7 @@
   "Turn on automatic updates": "Activez les mises à jour automatiques",
   "Type": "Tapez",
   "Undo": "Annuler",
-  "Undo this change?": "Annuler cette modification ?",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "Annuler cette modification ? Ce qui a changé revient à son état précédent et les pages créées vont à la corbeille.",
   "Unknown error.": "Erreur inconnue.",
   "Unsaved changes": "Modifications non enregistrées",
   "Up to date": "À jour",

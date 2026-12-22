@@ -541,14 +541,26 @@ msgstr "Correctifs du site"
 msgid "theme %s"
 msgstr "thème %s"
 
+msgid "Added"
+msgstr "Ajouté"
+
+msgid "Changed"
+msgstr "Modifié"
+
+msgid "Same"
+msgstr "Idem"
+
+msgid "Already filled, kept"
+msgstr "Déjà rempli, conservé"
+
+msgid "Changed by hand, kept"
+msgstr "Modifié à la main, conservé"
+
 msgid "Will be added"
 msgstr "Sera ajouté"
 
 msgid "Will change"
 msgstr "Va changer"
-
-msgid "Same"
-msgstr "Idem"
 
 msgid "Filled, kept"
 msgstr "Rempli, conservé"
@@ -2219,9 +2231,6 @@ msgstr "Rien d'appliqué pour l'instant."
 
 msgid "Time"
 msgstr "Heure"
-
-msgid "Undo this change?"
-msgstr "Annuler cette modification ?"
 
 msgid "Export this site as a preset"
 msgstr "Exporter ce site en tant que préréglage"

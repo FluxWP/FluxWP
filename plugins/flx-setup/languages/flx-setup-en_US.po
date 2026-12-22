@@ -541,14 +541,26 @@ msgstr "Site patches"
 msgid "theme %s"
 msgstr "theme %s"
 
+msgid "Added"
+msgstr "Added"
+
+msgid "Changed"
+msgstr "Changed"
+
+msgid "Same"
+msgstr "Same"
+
+msgid "Already filled, kept"
+msgstr "Already filled, kept"
+
+msgid "Changed by hand, kept"
+msgstr "Changed by hand, kept"
+
 msgid "Will be added"
 msgstr "Will be added"
 
 msgid "Will change"
 msgstr "Will change"
-
-msgid "Same"
-msgstr "Same"
 
 msgid "Filled, kept"
 msgstr "Filled, kept"
@@ -2219,9 +2231,6 @@ msgstr "Nothing applied yet."
 
 msgid "Time"
 msgstr "Time"
-
-msgid "Undo this change?"
-msgstr "Undo this change?"
 
 msgid "Export this site as a preset"
 msgstr "Export this site as a preset"

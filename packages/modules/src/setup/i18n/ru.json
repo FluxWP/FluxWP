@@ -386,7 +386,7 @@
   "Turn on automatic updates": "Включите автоматические обновления",
   "Type": "Тип",
   "Undo": "Отменить",
-  "Undo this change?": "Отменить это изменение?",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "Отменить это изменение? Изменённое вернётся к прежнему виду, а созданные страницы переместятся в корзину.",
   "Unknown error.": "Неизвестная ошибка.",
   "Unsaved changes": "Несохранённые изменения",
   "Up to date": "Актуально",

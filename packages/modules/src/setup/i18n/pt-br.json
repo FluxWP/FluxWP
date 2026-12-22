@@ -386,7 +386,7 @@
   "Turn on automatic updates": "Ative atualizações automáticas",
   "Type": "Tipo",
   "Undo": "Desfazer",
-  "Undo this change?": "Desfazer esta alteração?",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "Desfazer esta alteração? O que mudou volta a ser como era e as páginas criadas vão para a lixeira.",
   "Unknown error.": "Erro desconhecido.",
   "Unsaved changes": "Alterações não salvas",
   "Up to date": "Atualizado",

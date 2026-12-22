@@ -386,7 +386,7 @@
   "Turn on automatic updates": "Automatische Updates aktivieren",
   "Type": "Typ",
   "Undo": "Rückgängig machen",
-  "Undo this change?": "Diese Änderung rückgängig machen?",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "Diese Änderung rückgängig machen? Alles Geänderte wird wiederhergestellt, neu erstellte Seiten kommen in den Papierkorb.",
   "Unknown error.": "Unbekannter Fehler.",
   "Unsaved changes": "Nicht gespeicherte Änderungen",
   "Up to date": "Auf dem neuesten Stand",

@@ -541,14 +541,26 @@ msgstr "网站补丁"
 msgid "theme %s"
 msgstr "主题%s"
 
+msgid "Added"
+msgstr "已添加"
+
+msgid "Changed"
+msgstr "已更改"
+
+msgid "Same"
+msgstr "一样"
+
+msgid "Already filled, kept"
+msgstr "已有内容，已保留"
+
+msgid "Changed by hand, kept"
+msgstr "已手动更改，已保留"
+
 msgid "Will be added"
 msgstr "将会添加"
 
 msgid "Will change"
 msgstr "会改变"
-
-msgid "Same"
-msgstr "一样"
 
 msgid "Filled, kept"
 msgstr "填满,保留"
@@ -2206,9 +2218,6 @@ msgstr "尚未应用任何内容。"
 
 msgid "Time"
 msgstr "时间"
-
-msgid "Undo this change?"
-msgstr "撤消此更改?"
 
 msgid "Export this site as a preset"
 msgstr "将此网站导出为预设"

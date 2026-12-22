@@ -386,7 +386,7 @@
   "Turn on automatic updates": "自動更新を有効にします。",
   "Type": "タイプ",
   "Undo": "元に戻す",
-  "Undo this change?": "この変更を元に戻しますか?",
+  "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": "この変更を元に戻しますか？変更された内容は元の状態に戻り、作成されたページはゴミ箱に移動します。",
   "Unknown error.": "不明なエラー。",
   "Unsaved changes": "未保存の変更",
   "Up to date": "最新の状態",

@@ -541,13 +541,25 @@ msgstr ""
 msgid "theme %s"
 msgstr ""
 
+msgid "Added"
+msgstr ""
+
+msgid "Changed"
+msgstr ""
+
+msgid "Same"
+msgstr ""
+
+msgid "Already filled, kept"
+msgstr ""
+
+msgid "Changed by hand, kept"
+msgstr ""
+
 msgid "Will be added"
 msgstr ""
 
 msgid "Will change"
-msgstr ""
-
-msgid "Same"
 msgstr ""
 
 msgid "Filled, kept"

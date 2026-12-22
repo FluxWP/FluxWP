@@ -2627,5 +2627,60 @@
   "zh": "页面放在哪里",
   "ar": "أين توضع الصفحات",
   "ru": "Куда поместить страницы"
+ },
+ "Added": {
+  "tr": "Eklendi",
+  "de": "Hinzugefügt",
+  "es": "Añadido",
+  "fr": "Ajouté",
+  "pt-br": "Adicionado",
+  "ja": "追加済み",
+  "zh": "已添加",
+  "ar": "تمت الإضافة",
+  "ru": "Добавлено"
+ },
+ "Changed": {
+  "tr": "Değişti",
+  "de": "Geändert",
+  "es": "Cambiado",
+  "fr": "Modifié",
+  "pt-br": "Alterado",
+  "ja": "変更済み",
+  "zh": "已更改",
+  "ar": "تم التغيير",
+  "ru": "Изменено"
+ },
+ "Already filled, kept": {
+  "tr": "Doluydu, korundu",
+  "de": "Bereits ausgefüllt, beibehalten",
+  "es": "Ya tenía contenido, conservado",
+  "fr": "Déjà rempli, conservé",
+  "pt-br": "Já preenchido, mantido",
+  "ja": "入力済みのため保持",
+  "zh": "已有内容，已保留",
+  "ar": "ممتلئ مسبقًا، تم الإبقاء عليه",
+  "ru": "Уже заполнено, сохранено"
+ },
+ "Changed by hand, kept": {
+  "tr": "Elle değiştirilmişti, korundu",
+  "de": "Von Hand geändert, beibehalten",
+  "es": "Cambiado a mano, conservado",
+  "fr": "Modifié à la main, conservé",
+  "pt-br": "Alterado à mão, mantido",
+  "ja": "手動で変更済みのため保持",
+  "zh": "已手动更改，已保留",
+  "ar": "عُدّل يدويًا، تم الإبقاء عليه",
+  "ru": "Изменено вручную, сохранено"
+ },
+ "Undo this change? What it changed goes back to how it was; pages it created move to the trash.": {
+  "tr": "Bu değişiklik geri alınsın mı? Değiştirdikleri eski haline döner, eklediği sayfalar çöp kutusuna taşınır.",
+  "de": "Diese Änderung rückgängig machen? Alles Geänderte wird wiederhergestellt, neu erstellte Seiten kommen in den Papierkorb.",
+  "es": "¿Deshacer este cambio? Lo que cambió vuelve a su estado anterior y las páginas creadas van a la papelera.",
+  "fr": "Annuler cette modification ? Ce qui a changé revient à son état précédent et les pages créées vont à la corbeille.",
+  "pt-br": "Desfazer esta alteração? O que mudou volta a ser como era e as páginas criadas vão para a lixeira.",
+  "ja": "この変更を元に戻しますか？変更された内容は元の状態に戻り、作成されたページはゴミ箱に移動します。",
+  "zh": "撤销此更改？已更改的内容将恢复原状，新建的页面会移至回收站。",
+  "ar": "هل تريد التراجع عن هذا التغيير؟ يعود ما تغيّر إلى حاله السابق، وتُنقل الصفحات التي أنشأها إلى سلة المهملات.",
+  "ru": "Отменить это изменение? Изменённое вернётся к прежнему виду, а созданные страницы переместятся в корзину."
  }
 }
