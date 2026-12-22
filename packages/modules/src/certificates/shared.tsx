@@ -1,12 +1,13 @@
 // Pieces the certificate pages share: the header slot (title, subtitle and buttons sit in the screen header, as the
 // classic flxs_admin_header printed them), the send-to-someone-else dialog and the small modal.
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { confirmDialog } from '@fluxwp/ui';
 import { FlxCertificateSendTo } from '@fluxwp/graphql/operations';
-import type { FlxCertificateChannel } from '@fluxwp/graphql/types';
+import type { FlxCertificateChannel, FlxCertificateShellQuery } from '@fluxwp/graphql/types';
 import type { Translate } from './i18n';
+import { href } from './routing';
 
 export type Notice = { kind: 'ok' | 'err'; text: string };
 export interface Head {
@@ -14,6 +15,43 @@ export interface Head {
   sub?: string;
 }
 export type Provider = { channel: FlxCertificateChannel; id: number; name: string };
+
+/** Pages of the viewer and the neighbouring packages' addresses. */
+export type Shell = FlxCertificateShellQuery['flxCertificateShell'];
+export const ShellCtx = createContext<Shell | null>(null);
+export const useShell = () => useContext(ShellCtx);
+
+/** Opens a path of this screen in place (routing.ts); the notice is shown on the page it leads to. */
+export const GoCtx = createContext<(path: string, notice?: Notice) => void>(() => undefined);
+export const useGo = () => useContext(GoCtx);
+
+/** Link to a path of this screen: a real address (new tab, copy), opened in place on a plain click. */
+export function Link({ to, className, children, label }: { to: string; className?: string; children: ReactNode; label?: string }) {
+  const go = useGo();
+  return (
+    <a
+      href={href(to)}
+      className={className}
+      aria-label={label}
+      onClick={(e: MouseEvent) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        go(to);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Messages of a payload's errors, joined; '' when there are none. */
+export const errText = (errors: ReadonlyArray<{ message: string }> | null | undefined): string => (errors ?? []).map((e) => e.message).join(' ');
+
+/** Cursor of the row before an offset (flx_gql_cursor). */
+export const afterOf = (offset: number) => (offset > 0 ? btoa('flxo:' + (offset - 1)) : null);
+
+/** Rows per page of the lists: a GraphQL page is at most 50. */
+export const PER_PAGE = [10, 20, 50];
 
 export const SlotCtx = createContext<HTMLElement | null>(null);
 export const HeadCtx = createContext<(h: Head) => void>(() => undefined);
@@ -152,5 +190,28 @@ export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate;
         </button>
       </form>
     </Modal>
+  );
+}
+
+/** The first load failed: what happened and a way to try again. */
+export function LoadError({ t, error, onRetry }: { t: Translate; error: Error; onRetry: () => void }) {
+  return (
+    <p className="flxs-notice is-error" role="alert">
+      {error.message || t('Something went wrong.')}{' '}
+      <button type="button" className="button button-small" onClick={onRetry}>
+        {t('Try again')}
+      </button>
+    </p>
+  );
+}
+
+/** Placeholder lines while the first answer is on its way. */
+export function Skeleton({ t, rows = 5 }: { t: Translate; rows?: number }) {
+  return (
+    <div className="flxs-card flxs-skel" role="status" aria-label={t('Loading…')}>
+      {Array.from({ length: rows }, (_, i) => (
+        <span key={i} style={{ width: 90 - ((i * 17) % 45) + '%' }} />
+      ))}
+    </div>
   );
 }

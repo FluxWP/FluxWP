@@ -198,3 +198,21 @@ function flxs_xlsx_write( $file, $sheet, $head, $rows ) {
 	$zip->close();
 	return true;
 }
+
+/* Log: CSV of the filters on the Logs page (FLXS_Log_Service::csv_url signs the address). */
+add_action( 'admin_post_flxs_logs_csv', 'flxs_handle_logs_csv' );
+
+function flxs_handle_logs_csv() {
+	check_admin_referer( 'flxs_logs_csv' );
+	if ( ! flxs_can_manage() ) {
+		wp_die( esc_html__( 'You do not have permission to download logs.', 'flx-certificates' ) );
+	}
+	flx_csv_stream(
+		'sertifika-log-' . gmdate( 'Ymd-His' ) . '.csv',
+		array( 'Tarih', 'Kullanıcı', 'İşlem', 'Nesne', 'Nesne ID', 'Açıklama', 'Detay', 'IP' ),
+		// "action" is admin-post's own argument; the filter is "act".
+		FLXS_Log_Service::csv_rows( FLXS_Log_Service::filter( array_diff_key( wp_unslash( $_GET ), array( 'action' => 1 ) ) ) ),
+		array( 'delimiter' => ';' )
+	);
+	exit;
+}

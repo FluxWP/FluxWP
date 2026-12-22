@@ -1,10 +1,9 @@
 <?php
 /**
  * The Certificates pages are one React screen (packages/modules/src/certificates, assets/flux/ via
- * tools/fluxapp/embed-sync.sh flx-certificates) on the Flux GraphQL shell (flx_admin_screen): 2.3.0 preloads
- * the first queries of the page, so it opens at once, and the classic view is gone. Records, New certificate
- * and People are React; the other pages are still PHP: the page prints the open one hidden ("island") and the
- * screen shows it under the shared header and tabs. Without Flux GraphQL the page says so.
+ * tools/fluxapp/embed-sync.sh flx-certificates) on the Flux GraphQL shell (flx_admin_screen). Each menu page
+ * starts on its own route and preloads the first queries of that route; between the pages the screen stays
+ * mounted (sectionNavigation.ts). Without Flux GraphQL the page says so.
  *
  * @package flx-certificates
  */
@@ -12,42 +11,23 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The React pages and the route each one starts on.
+ * Pages that are still PHP (islands): page slug => classic callback.
  *
- * @return array<string,string>
- */
-function flxs_react_pages(): array {
-	return array(
-		'flxs'         => 'records',
-		'flxs-yeni'    => 'new',
-		'flxs-kisiler' => 'people',
-	);
-}
-
-/**
- * The PHP pages (islands) this user can open: page slug => [route, classic callback].
- *
- * @return array<string,array{0:string,1:callable-string}>
+ * @return array<string,callable-string>
  */
 function flxs_island_pages(): array {
-	$out = array();
-	if ( flxs_can_dashboard() ) {
-		$out['flxs-dashboard'] = array( 'dashboard', 'flxs_page_dashboard' );
-	}
-	if ( flxs_can_manage() && ! function_exists( 'flxcrm_events_url' ) ) {
-		$out['flxs-etkinlikler'] = array( 'events', 'flxs_page_events' );
-	}
-	$out['flxs-kuyruk'] = array( 'queue', 'flxs_page_queue' );
-	if ( flxs_can_bulk() ) {
-		$out['flxs-toplu'] = array( 'bulk', 'flxs_page_bulk' );
-	}
-	if ( flxs_can_manage() ) {
-		$out['flxs-sablonlar'] = array( 'templates', 'flxs_page_templates' );
-		$out['flxs-kayitlar']  = array( 'logs', 'flxs_page_logs' );
-		$out['flxs-ayarlar']   = array( 'settings', 'flxs_page_settings' );
-		$out['flxs-sistem']    = array( 'system', 'flxs_page_system' );
-	}
-	return $out;
+	return array_intersect_key(
+		array(
+			'flxs-dashboard'   => 'flxs_page_dashboard',
+			'flxs-etkinlikler' => 'flxs_page_events',
+			'flxs-kuyruk'      => 'flxs_page_queue',
+			'flxs-toplu'       => 'flxs_page_bulk',
+			'flxs-sablonlar'   => 'flxs_page_templates',
+			'flxs-ayarlar'     => 'flxs_page_settings',
+			'flxs-sistem'      => 'flxs_page_system',
+		),
+		FLXS_Shell_Service::pages()
+	);
 }
 
 /** Is the page being printed an island (its classic content goes into the screen)? */
@@ -60,11 +40,7 @@ function flxs_register_screens(): void {
 	if ( ! function_exists( 'flx_admin_screen' ) ) {
 		return;
 	}
-	$pages = flxs_react_pages();
-	foreach ( flxs_island_pages() as $slug => $island ) {
-		$pages[ $slug ] = $island[0];
-	}
-	foreach ( $pages as $page => $route ) {
+	foreach ( FLXS_Shell_Service::pages() as $page => $route ) {
 		flx_admin_screen(
 			$page,
 			array(
@@ -76,47 +52,77 @@ function flxs_register_screens(): void {
 				'options'      => 'flxs_screen_options',
 				'start'        => $route,
 				'container_id' => 'flxs-app',
-				'preload'      => 'flxs_screen_preload',
+				'preload'      => static fn( $query ): array => flxs_preload_for( flxs_flux_start( $page, is_array( $query ) ? $query : array() ) ),
 			)
 		);
 	}
 }
 add_action( 'admin_menu', 'flxs_register_screens', 5 );
 
-/** startPage for the React screen. */
-function flxs_flux_start(): string {
-	// phpcs:disable WordPress.Security.NonceVerification.Recommended
-	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'flxs';
-	if ( isset( flxs_island_pages()[ $page ] ) ) {
-		return flxs_island_pages()[ $page ][0];
+/**
+ * The start path of a page: its route plus what the address asks for. Old deep links (?page=flxs-kuyruk&cert=5,
+ * ?page=flxs-kisiler&person=3, …) become the path the screen writes in the hash (queue?cert=5, person/3).
+ *
+ * @param string              $page  Page slug.
+ * @param array<mixed,mixed>  $query Query arguments of the page.
+ */
+function flxs_flux_start( string $page, array $query ): string {
+	$route = FLXS_Shell_Service::PAGES[ $page ][0] ?? 'records';
+	$get   = static function ( string $key ) use ( $query ): string {
+		$value = $query[ $key ] ?? '';
+		return is_scalar( $value ) ? sanitize_text_field( (string) $value ) : '';
+	};
+	// Address argument => filter in the path.
+	$filters = array(
+		'flxs'             => array( 'person', 's', 'status', 'event', 'ref', 'template', 'by' ),
+		'flxs-dashboard'   => array( 'event' ),
+		'flxs-etkinlikler' => array( 'tab' ),
+		'flxs-kuyruk'      => array( 's', 'channel', 'batch', 'cert', 'status' ),
+		'flxs-toplu'       => array( 'ids', 'people', 'channel' ),
+		'flxs-kayitlar'    => array( 'act', 'user', 'type', 'object', 'from', 'to', 's' ),
+	);
+	if ( 'flxs-yeni' === $page && absint( $get( 'id' ) ) ) {
+		return 'new/' . absint( $get( 'id' ) );
 	}
-	if ( 'flxs-yeni' === $page ) {
-		return ! empty( $_GET['id'] ) ? 'new:' . absint( $_GET['id'] ) : 'new';
+	if ( 'flxs-kisiler' === $page && absint( $get( 'person' ) ) ) {
+		return 'person/' . absint( $get( 'person' ) );
 	}
-	if ( 'flxs-kisiler' === $page ) {
-		if ( ! empty( $_GET['person'] ) ) {
-			return 'person:' . absint( $_GET['person'] );
+	if ( 'flxs-kisiler' === $page && '' !== $get( 'add' ) ) {
+		return 'people/add';
+	}
+	if ( 'flxs-etkinlikler' === $page && absint( $get( 'edit' ) ) ) {
+		return 'events/' . absint( $get( 'edit' ) );
+	}
+	if ( 'flxs-etkinlikler' === $page && '' !== $get( 'add' ) ) {
+		return 'events/new';
+	}
+	if ( 'flxs-sablonlar' === $page && absint( $get( 'edit' ) ) ) {
+		return 'templates/' . absint( $get( 'edit' ) );
+	}
+	if ( 'flxs-sablonlar' === $page && '' !== $get( 'new' ) ) {
+		return 'templates/new';
+	}
+	$keep = array();
+	foreach ( $filters[ $page ] ?? array() as $key ) {
+		if ( '' !== $get( $key ) ) {
+			$keep[ $key ] = $get( $key );
 		}
-		return ! empty( $_GET['add'] ) ? 'people:add' : 'people';
 	}
-	if ( ! empty( $_GET['person'] ) ) {
-		return 'records:' . absint( $_GET['person'] );
-	}
-	// phpcs:enable WordPress.Security.NonceVerification.Recommended
-	return 'records';
+	return $route . ( $keep ? '?' . http_build_query( $keep, '', '&', PHP_QUERY_RFC3986 ) : '' );
 }
 
 /**
  * Mount options besides what the shell adds.
  *
- * @param string $page Page slug.
+ * @param mixed $page Page slug.
  * @return array<string,mixed>
  */
 function flxs_screen_options( $page = '' ): array {
-	unset( $page );
-	$accent = function_exists( 'flxa_accent' ) ? (string) flxa_accent() : '#2c7a64';
+	$page    = is_string( $page ) ? $page : 'flxs';
+	$current = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$accent  = function_exists( 'flxa_accent' ) ? (string) flxa_accent() : '#2c7a64';
 	return array(
-		'startPage' => flxs_flux_start(),
+		'startPage' => flxs_flux_start( $page, $current === $page ? wp_unslash( $_GET ) : array() ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		'colors'    => array(
 			'primary'         => $accent,
 			'primaryContrast' => function_exists( 'flxa_on_color' ) ? (string) flxa_on_color( $accent ) : '#ffffff',
@@ -126,56 +132,75 @@ function flxs_screen_options( $page = '' ): array {
 }
 
 /**
- * @param mixed $query Query arguments of the page (unused: the start route comes from the address).
- * @return list<array{0:string,1:array<string,mixed>}>
- */
-function flxs_screen_preload( $query = array() ): array {
-	unset( $query );
-	return flxs_preload_for( flxs_flux_start() );
-}
-
-/**
- * The first queries of a start route, with the variables the screen sends (same store key).
+ * The first queries of a start path, with the variables the screen sends (same store key).
  *
- * @param string $start Start route.
+ * @param string $start Start path (records, person/3, queue?cert=5, …).
  * @return list<array{0:string,1:array<string,mixed>}>
  */
 function flxs_preload_for( string $start ): array {
-	if ( 'records' === $start ) {
-		return array(
-			array(
-				'FlxCertificateRecords',
+	$out   = array( array( 'FlxCertificateShell', array() ) );
+	$parts = explode( '?', $start, 2 );
+	$path  = explode( '/', $parts[0] );
+	$id    = absint( $path[1] ?? 0 );
+	$q     = array();
+	parse_str( $parts[1] ?? '', $q );
+	$str = static fn( string $key ): string => isset( $q[ $key ] ) && is_scalar( $q[ $key ] ) ? (string) $q[ $key ] : '';
+	switch ( $path[0] ) {
+		case 'records':
+			if ( ! array_diff_key( $q, array( 'person' => 1 ) ) ) {
+				$out[] = array(
+					'FlxCertificateRecords',
+					array(
+						'first'  => 20,
+						'after'  => null,
+						// The client keys an empty filter as {}.
+						'filter' => absint( $str( 'person' ) ) ? array( 'personId' => absint( $str( 'person' ) ) ) : (object) array(),
+					),
+				);
+			}
+			break;
+		case 'new':
+			$out[] = array( 'FlxCertificateCreateConfig', array( 'certificateId' => $id ? $id : null ) );
+			break;
+		case 'people':
+			if ( ! isset( $path[1] ) ) {
+				$out[] = array(
+					'FlxCertificateDirectory',
+					array(
+						'search' => '',
+						'first'  => 30,
+						'after'  => null,
+					),
+				);
+			}
+			break;
+		case 'person':
+			$out[] = array( 'FlxCertificatePerson', array( 'id' => $id ) );
+			$out[] = array( 'FlxCertificatePersonMessages', array( 'personId' => $id ) );
+			break;
+		case 'logs':
+			$filter = array_filter(
 				array(
-					'first'  => 20,
-					'after'  => null,
-					'filter' => (object) array(), // the client keys an empty filter as {}
-				),
-			),
-		);
-	}
-	if ( 'new' === $start ) {
-		return array( array( 'FlxCertificateCreateConfig', array( 'certificateId' => null ) ) );
-	}
-	if ( 'people' === $start ) {
-		return array(
-			array(
-				'FlxCertificateDirectory',
+					'action'     => sanitize_key( $str( 'act' ) ),
+					'userId'     => absint( $str( 'user' ) ),
+					'objectType' => sanitize_key( $str( 'type' ) ),
+					'objectId'   => absint( $str( 'object' ) ),
+					'from'       => $str( 'from' ),
+					'to'         => $str( 'to' ),
+					'search'     => $str( 's' ),
+				)
+			);
+			$out[]  = array(
+				'FlxCertificateLogs',
 				array(
-					'search' => '',
-					'first'  => 30,
+					'first'  => 50,
 					'after'  => null,
+					'filter' => $filter ? $filter : (object) array(),
 				),
-			),
-		);
+			);
+			break;
 	}
-	if ( 0 === strpos( $start, 'person:' ) && absint( substr( $start, 7 ) ) ) {
-		$id = absint( substr( $start, 7 ) );
-		return array(
-			array( 'FlxCertificatePerson', array( 'id' => $id ) ),
-			array( 'FlxCertificatePersonMessages', array( 'personId' => $id ) ),
-		);
-	}
-	return array();
+	return $out;
 }
 
 /** The menu callback of every Certificates page: the shell prints the screen (and the open island). */
@@ -190,19 +215,14 @@ function flxs_screen_page(): void {
 	if ( isset( $islands[ $page ] ) ) {
 		$GLOBALS['flxs_island'] = true;
 		ob_start();
-		call_user_func( $islands[ $page ][1] );
+		call_user_func( $islands[ $page ] );
 		$html = trim( (string) ob_get_clean() );
 		unset( $GLOBALS['flxs_island'] );
 	}
 	flx_admin_screen_page();
-	$tabs = array();
-	foreach ( $islands as $island ) {
-		$tabs[] = $island[0];
-	}
-	// The island tabs this user has (the screen adds them to its tabs) and the open island.
-	echo '<div id="flxs-islands" hidden data-tabs="' . esc_attr( (string) wp_json_encode( $tabs ) ) . '">';
+	echo '<div id="flxs-islands" hidden>';
 	if ( '' !== $html ) {
-		echo '<div class="flxs-wrap flxs-island" data-flxs-island="' . esc_attr( $islands[ $page ][0] ) . '">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the page's own escaped output
+		echo '<div class="flxs-wrap flxs-island" data-flxs-island="' . esc_attr( FLXS_Shell_Service::PAGES[ $page ][0] ) . '">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the page's own escaped output
 	}
 	echo '</div>';
 }

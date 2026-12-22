@@ -20,7 +20,7 @@ import { DatePicker } from '@fluxwp/ui';
 import { useHost } from '../host';
 import type { Translate } from './i18n';
 import { bytesToBlob, ensureRenderer, mergePdfs, type FlxsRenderApi } from './render';
-import { Forward, HeadActions, admin, ask, fmtPhone, normPhone, useHead, validEmail, type Notice } from './shared';
+import { Forward, HeadActions, Link, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice } from './shared';
 
 type Config = FlxCertificateCreateConfigQuery['flxCertificateCreateConfig'];
 type Tpl = Config['templates'][number];
@@ -146,6 +146,7 @@ type Edit = NonNullable<FlxCertificateOneQuery['flxCertificate']>;
 
 function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Config; edit: Edit | null; onNotice: (n: Notice) => void; onNew: () => void }) {
   const host = useHost();
+  const shell = useShell();
   const qc = useQueryClient();
   const { scope, client } = useGraphQL();
   const create = useFlxMutation(FlxCertificateCreate);
@@ -780,7 +781,7 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
                 t('Saplings are collected for this event; the Dashboard and the list show them by event.')
               ) : (
                 <>
-                  {t('No open event.')} {config.canManage ? <a href={admin(host.adminUrl, 'page=flxs-etkinlikler&add=1')}>{t('Create an event')}</a> : null}
+                  {t('No open event.')} {!config.canManage ? null : shell?.eventsUrl ? <a href={shell.eventsUrl + '&add=1'}>{t('Create an event')}</a> : <Link to="events/new">{t('Create an event')}</Link>}
                 </>
               )}
             </small>
@@ -1021,7 +1022,7 @@ function Form({ t, config, edit, onNotice, onNew }: { t: Translate; config: Conf
           </div>
           <p className="description">
             {queueText[0]}
-            <a href={admin(host.adminUrl, 'page=flxs-kuyruk')}>{t('Send queue')}</a>
+            <Link to="queue">{t('Send queue')}</Link>
             {queueText[1]}
           </p>
         </section>

@@ -13,7 +13,6 @@ require_once __DIR__ . '/page-queue.php';
 require_once __DIR__ . '/page-bulk.php';
 require_once __DIR__ . '/page-templates.php';
 require_once __DIR__ . '/page-settings.php';
-require_once __DIR__ . '/page-logs.php';
 
 add_action( 'admin_menu', 'flxs_admin_menu' );
 
@@ -97,7 +96,7 @@ function flxs_admin_assets( $hook ) {
 		return;
 	}
 	wp_enqueue_style( 'flxs-admin', FLXS_URL . 'assets/css/admin.css', array(), FLXS_VERSION );
-	if ( isset( flxs_react_pages()[ $page ] ) && function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) {
+	if ( ! isset( flxs_island_pages()[ $page ] ) && function_exists( 'flx_admin_screen_current' ) && '' !== flx_admin_screen_current() ) {
 		return; // The React pages use the classic markup and styles; their scripts are the screen's own.
 	}
 	wp_enqueue_script( 'flxs-admin', FLXS_URL . 'assets/js/admin.js', array(), FLXS_VERSION, true );

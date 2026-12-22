@@ -307,6 +307,92 @@ input FlxCertificateFilterInput {
   templateId: Int
 }
 
+"""One line of the audit log."""
+type FlxCertificateLog {
+  """Action key."""
+  action: String!
+  """Action name."""
+  actionLabel: String!
+  """When."""
+  at: FlxDateTime!
+  """Page of the certificate, when it still exists."""
+  certificateUrl: String
+  """Details as indented JSON. Keys and passwords are masked."""
+  context: String
+  """Line number."""
+  databaseId: Int!
+  """Address the request came from."""
+  ip: String!
+  """What happened."""
+  message: String!
+  """Record number."""
+  objectId: Int!
+  """Kind of record: certificate, message, template, …"""
+  objectType: String!
+  """Recipient of a message line."""
+  recipient: String
+  """When, with seconds, in the site time zone."""
+  time: String!
+  """Who, or the system."""
+  user: String!
+}
+
+"""An action the log can be filtered by."""
+type FlxCertificateLogAction {
+  """Action key."""
+  key: String!
+  """Action name."""
+  label: String!
+}
+
+"""A page of the audit log."""
+type FlxCertificateLogConnection {
+  """Records with their cursors."""
+  edges: [FlxCertificateLogEdge!]!
+  """Records of this page."""
+  nodes: [FlxCertificateLog!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxCertificateLog in a list, with its cursor."""
+type FlxCertificateLogEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxCertificateLog!
+}
+
+"""Audit log filters."""
+input FlxCertificateLogFilterInput {
+  """Action key."""
+  action: String
+  """First day (Y-m-d)."""
+  from: String
+  """Record number."""
+  objectId: Int
+  """Kind of record."""
+  objectType: String
+  """Text in the description or the details."""
+  search: String
+  """Last day (Y-m-d)."""
+  to: String
+  """User."""
+  userId: Int
+}
+
+"""Filter choices and the download address of the audit log."""
+type FlxCertificateLogsMeta {
+  """Actions."""
+  actions: [FlxCertificateLogAction!]!
+  """Signed CSV address for the same filters."""
+  exportUrl: String!
+  """Users of the certificates."""
+  users: [FlxCertificateChoice!]!
+}
+
 """Input for the flxCertificateLookup mutation."""
 input FlxCertificateLookupInput {
   """
@@ -349,6 +435,32 @@ type FlxCertificateMessagePreview {
   recipient: String!
   """queued, processing, sent, failed or cancelled."""
   status: String!
+}
+
+"""A page of the Certificates screen."""
+enum FlxCertificatePage {
+  """Bulk send."""
+  BULK
+  """Dashboard."""
+  DASHBOARD
+  """Events, when Flux CRM does not manage them."""
+  EVENTS
+  """Logs."""
+  LOGS
+  """New certificate."""
+  NEW
+  """People."""
+  PEOPLE
+  """Send queue."""
+  QUEUE
+  """All certificates."""
+  RECORDS
+  """Settings."""
+  SETTINGS
+  """System check."""
+  SYSTEM
+  """Templates."""
+  TEMPLATES
 }
 
 """
@@ -641,6 +753,16 @@ type FlxCertificateSetStatusPayload {
   errors: [FlxUserError!]!
 }
 
+"""What the Certificates screen needs on every page."""
+type FlxCertificateShell {
+  """WhatsApp and SMS connections in Flux Mail. Empty without Flux Mail."""
+  connectionsUrl: String
+  """Events screen of Flux CRM. Empty when this package manages the events."""
+  eventsUrl: String
+  """Pages the viewer can open, in tab order."""
+  pages: [FlxCertificatePage!]!
+}
+
 """Whether a certificate is valid."""
 enum FlxCertificateStatus {
   """Valid."""
@@ -828,6 +950,20 @@ extend type RootQuery {
     """Name, phone or e-mail."""
     search: String
   ): FlxCertificatePersonConnection!
+  """Who did what and when, newest first."""
+  flxCertificateLogs(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Filters."""
+    filter: FlxCertificateLogFilterInput
+    """Records per page (at most 50)."""
+    first: Int
+  ): FlxCertificateLogConnection!
+  """Filter choices of the audit log."""
+  flxCertificateLogsMeta(
+    """Filters."""
+    filter: FlxCertificateLogFilterInput
+  ): FlxCertificateLogsMeta!
   """People matching a search, at most 8, inside the viewer&#039;s scope."""
   flxCertificatePeople(
     """Name, phone or e-mail."""
@@ -848,6 +984,8 @@ extend type RootQuery {
     """Filters the Excel link follows."""
     filter: FlxCertificateFilterInput
   ): FlxCertificateRecordsMeta!
+  """Pages of the Certificates screen for the viewer."""
+  flxCertificateShell: FlxCertificateShell!
   """
   Public verification. Unknown codes are empty. The fields are the ones the public page shows.
   """

@@ -528,6 +528,21 @@ flx_gql_input(
 	)
 );
 
+/**
+ * Users a filter can offer.
+ *
+ * @return list<array{id:int,name:string}>
+ */
+function flxs_gql_user_choices(): array {
+	$out = array();
+	foreach ( flxs_users_with_cap() as $user ) {
+		if ( is_object( $user ) && isset( $user->ID, $user->display_name ) ) {
+			$out[] = array( 'id' => FLXS_Val::int( $user->ID ), 'name' => FLXS_Val::str( $user->display_name ) );
+		}
+	}
+	return $out;
+}
+
 flx_gql_type(
 	'FlxCertificateChoice',
 	array(

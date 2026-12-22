@@ -1,0 +1,161 @@
+// Audit log (page-logs.php): who did what and when, with filters and the CSV of the same filters.
+import { useMemo, useState } from 'react';
+import { DatePicker, ListBar, ListPages, listPerPage } from '@fluxwp/ui';
+import { useFlxQuery } from '@fluxwp/graphql/react';
+import { FlxCertificateLogs } from '@fluxwp/graphql/operations';
+import type { FlxCertificateLogFilterInput } from '@fluxwp/graphql/types';
+import type { Translate } from './i18n';
+import { to } from './routing';
+import { HeadActions, Link, LoadError, PER_PAGE, Skeleton, afterOf, useGo, useHead } from './shared';
+
+export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
+  const go = useGo();
+  const get = (k: string) => q.get(k) ?? '';
+  const [search, setSearch] = useState(get('s'));
+  const [per, setPer] = useState(() => listPerPage('flxs-logs', 50));
+  // The page number belongs to the filters it was opened with.
+  const filters = [...q].filter(([k, v]) => k !== 'paged' && v).map(([k, v]) => k + '=' + v).join('&');
+  const [at, setAt] = useState({ filters, page: Number(q.get('paged')) || 1 });
+  const page = at.filters === filters ? at.page : 1;
+  const filter = useMemo(() => {
+    const out: FlxCertificateLogFilterInput = {};
+    if (q.get('act')) out.action = q.get('act');
+    if (Number(q.get('user'))) out.userId = Number(q.get('user'));
+    if (q.get('type')) out.objectType = q.get('type');
+    if (Number(q.get('object'))) out.objectId = Number(q.get('object'));
+    if (q.get('from')) out.from = q.get('from');
+    if (q.get('to')) out.to = q.get('to');
+    if (q.get('s')) out.search = q.get('s');
+    return out;
+  }, [q]);
+  const list = useFlxQuery(FlxCertificateLogs, { first: per, after: afterOf((page - 1) * per), filter }, { placeholderData: (old) => old });
+  const rows = list.data?.flxCertificateLogs.nodes ?? [];
+  const meta = list.data?.flxCertificateLogsMeta;
+  useHead(t('Logs'), t('Who did what and when: certificates created, edited or revoked, the result of every message with its sender, and changes to connections and settings.'));
+  const set = (change: Record<string, string>) => go(to('logs', { ...Object.fromEntries(q), paged: '', ...change }));
+  return (
+    <>
+      <HeadActions>
+        {meta?.exportUrl ? (
+          <a href={meta.exportUrl} className="button">
+            {t('Download CSV')}
+          </a>
+        ) : null}
+      </HeadActions>
+      <ListBar
+        id="flxs-logs"
+        className="flxs-filters"
+        onSubmit={() => set({ s: search.trim() })}
+        onClear={
+          filters
+            ? () => {
+                setSearch('');
+                go('logs');
+              }
+            : undefined
+        }
+        search={<input type="search" value={search} placeholder={t('Search…')} aria-label={t('Search')} onChange={(e) => setSearch(e.target.value)} />}
+        searchLabel={false}
+        primary={
+          <>
+            <select aria-label={t('Action')} value={get('act')} onChange={(e) => set({ act: e.target.value })}>
+              <option value="">{t('All actions')}</option>
+              {meta?.actions.map((a) => (
+                <option key={a.key} value={a.key}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+            <select aria-label={t('User')} value={get('user')} onChange={(e) => set({ user: e.target.value })}>
+              <option value="">{t('All users')}</option>
+              {meta?.users.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
+            <div className="flxs-daterange">
+              <DatePicker value={get('from')} max={get('to') || undefined} quick={false} placeholder={t('From')} aria-label={t('From')} onChange={(v) => set({ from: v })} />
+              <span aria-hidden="true">–</span>
+              <DatePicker value={get('to')} min={get('from') || undefined} quick={false} placeholder={t('To')} aria-label={t('To')} onChange={(v) => set({ to: v })} />
+            </div>
+          </>
+        }
+      />
+      {list.isError ? <LoadError t={t} error={list.error} onRetry={() => void list.refetch()} /> : null}
+      {list.isLoading ? (
+        <Skeleton t={t} rows={8} />
+      ) : (
+        <table className="widefat flxs-table flxs-table--logs" aria-busy={list.isPlaceholderData}>
+          <thead>
+            <tr>
+              <th>{t('Time')}</th>
+              <th>{t('User')}</th>
+              <th>{t('Action')}</th>
+              <th>{t('Description')}</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {!rows.length ? (
+              <tr>
+                <td colSpan={5} className="flxs-empty">
+                  {t('No records.')}
+                </td>
+              </tr>
+            ) : null}
+            {rows.map((l) => (
+              <tr key={l.databaseId}>
+                <td data-label={t('Time')} className="flxs-nowrap">
+                  {l.time}
+                </td>
+                <td data-label={t('User')}>{l.user}</td>
+                <td data-label={t('Action')}>
+                  <span className={'flxs-act flxs-act--' + l.action}>{l.actionLabel}</span>
+                </td>
+                <td data-label={t('Description')}>
+                  {l.message}
+                  {l.certificateUrl ? (
+                    <>
+                      {' · '}
+                      <a href={l.certificateUrl} target="_blank" rel="noreferrer">
+                        {t('View certificate')}
+                      </a>
+                    </>
+                  ) : null}
+                  {l.recipient !== null ? (
+                    <>
+                      {' · '}
+                      <Link to={to('queue', { s: l.recipient ?? '' })}>{t('View in queue')}</Link>
+                    </>
+                  ) : null}
+                  {l.context ? (
+                    <details className="flxs-ctx">
+                      <summary>{t('Details')}</summary>
+                      <pre className="flxs-pre">{l.context}</pre>
+                    </details>
+                  ) : null}
+                </td>
+                <td data-label="IP" className="flxs-muted">
+                  {l.ip}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <ListPages
+        id="flxs-logs"
+        total={list.data?.flxCertificateLogs.totalCount ?? 0}
+        per={per}
+        page={page}
+        options={PER_PAGE}
+        onPage={(n) => setAt({ filters, page: n })}
+        onPer={(n) => {
+          setPer(n);
+          setAt({ filters, page: 1 });
+        }}
+      />
+    </>
+  );
+}
