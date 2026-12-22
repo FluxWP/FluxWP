@@ -468,7 +468,7 @@ function ListStatuses({ c, l }: { c: Ctx; l: FlxgList }) {
             <input className="flxg-color-in" type="color" defaultValue={s.color} onChange={(ev) => (s.color = ev.target.value)} />
             <input className="flxg-input is-sm" type="text" defaultValue={s.label} onChange={(ev) => (s.label = ev.target.value)} />
             <select className="flxg-input is-sm" defaultValue={s.type} onChange={(ev) => (s.type = ev.target.value as FlxgStatus['type'])}>
-              <option value="open">{tt("Light")}</option>
+              <option value="open">{tt("Not finished")}</option>
               <option value="done">{tt("Done")}</option>
             </select>
             <button type="button" className="flxg-icon-btn is-sm" disabled={arr.length < 2} aria-label={tt("Delete")} onClick={() => set(arr.filter((_, j) => j !== i))}>
