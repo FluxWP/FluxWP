@@ -6,18 +6,18 @@ import { ListBar, ListPages, listPerPage } from '@fluxwp/ui';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCertificateMessageCancel, FlxCertificateMessageRetry, FlxCertificateMessages, FlxCertificateQueueStep } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateMessageFilterInput, FlxCertificateMessageStatus, FlxCertificateMessagesQuery } from '@fluxwp/graphql/types';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { to } from './routing';
 import { CHANNEL_ICON, CHANNEL_NAME, Link, LoadError, PER_PAGE, Rich, Skeleton, afterOf, ask, errText, useGo, useHead, type Notice } from './shared';
 
 type Row = FlxCertificateMessagesQuery['flxCertificateMessages']['nodes'][number];
 type Batch = FlxCertificateMessagesQuery['flxCertificateQueue']['batches'][number];
 const STATUS: [FlxCertificateMessageStatus, 'queued' | 'processing' | 'sent' | 'failed' | 'cancelled', string][] = [
-  ['QUEUED', 'queued', 'Queued'],
-  ['PROCESSING', 'processing', 'Sending'],
-  ['SENT', 'sent', 'Sent'],
-  ['FAILED', 'failed', 'Failed'],
-  ['CANCELLED', 'cancelled', 'Cancelled'],
+  ['QUEUED', 'queued', msg('Queued')],
+  ['PROCESSING', 'processing', msg('Sending now')],
+  ['SENT', 'sent', msg('Sent')],
+  ['FAILED', 'failed', msg('Failed')],
+  ['CANCELLED', 'cancelled', msg('Cancelled')],
 ];
 const CHANNELS: FlxCertificateChannel[] = ['EMAIL', 'SMS', 'WHATSAPP'];
 /** Seconds between two looks at a queue where nothing is due. */

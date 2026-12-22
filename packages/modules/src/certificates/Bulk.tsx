@@ -5,7 +5,7 @@ import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateBulkMeta, FlxCertificateBulkPreview, FlxCertificateBulkSend, FlxCertificateBulkStep } from '@fluxwp/graphql/operations';
 import type { FlxCertificateBulkMessageInput, FlxCertificateBulkMetaQuery, FlxCertificateBulkMode, FlxCertificateBulkPreviewMutation, FlxCertificateChannel } from '@fluxwp/graphql/types';
 import { guardNavigation } from '../leaveGuard';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { to } from './routing';
 import { CHANNEL_ICON, CHANNEL_NAME, Link, LoadError, Rich, Skeleton, errText, useGo, useHead } from './shared';
 
@@ -14,9 +14,9 @@ type Plan = NonNullable<NonNullable<FlxCertificateBulkPreviewMutation['flxCertif
 type Tn = (single: string, plural: string, n: number) => string;
 const CHANNELS: FlxCertificateChannel[] = ['EMAIL', 'SMS', 'WHATSAPP'];
 const MODES: [FlxCertificateBulkMode, string][] = [
-  ['CERTIFICATES', 'Send certificate links to their holders'],
-  ['PEOPLE', 'Message registered people'],
-  ['LIST', 'To a list of numbers or email addresses'],
+  ['CERTIFICATES', msg('Send certificate links to their holders')],
+  ['PEOPLE', msg('Message registered people')],
+  ['LIST', msg('To a list of numbers or email addresses')],
 ];
 
 const idsOf = (value: string | null) => [...new Set((value ?? '').split(',').map(Number))].filter((n) => Number.isInteger(n) && n > 0);

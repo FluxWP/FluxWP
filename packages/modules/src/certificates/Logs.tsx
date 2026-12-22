@@ -114,27 +114,29 @@ export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
                   <span className={'flxs-act flxs-act--' + l.action}>{l.actionLabel}</span>
                 </td>
                 <td data-label={t('Description')}>
-                  {l.message}
-                  {l.certificateUrl ? (
-                    <>
-                      {' · '}
-                      <a href={l.certificateUrl} target="_blank" rel="noreferrer">
-                        {t('View certificate')}
-                      </a>
-                    </>
-                  ) : null}
-                  {l.recipient !== null ? (
-                    <>
-                      {' · '}
-                      <Link to={to('queue', { s: l.recipient ?? '' })}>{t('View in queue')}</Link>
-                    </>
-                  ) : null}
-                  {l.context ? (
-                    <details className="flxs-ctx">
-                      <summary>{t('Details')}</summary>
-                      <pre className="flxs-pre">{l.context}</pre>
-                    </details>
-                  ) : null}
+                  <div>
+                    {l.message}
+                    {l.certificateUrl ? (
+                      <>
+                        {' · '}
+                        <a href={l.certificateUrl} target="_blank" rel="noreferrer">
+                          {t('View certificate')}
+                        </a>
+                      </>
+                    ) : null}
+                    {l.recipient !== null ? (
+                      <>
+                        {' · '}
+                        <Link to={to('queue', { s: l.recipient ?? '' })}>{t('View in queue')}</Link>
+                      </>
+                    ) : null}
+                    {l.context ? (
+                      <details className="flxs-ctx">
+                        <summary>{t('Details')}</summary>
+                        <pre className="flxs-pre">{l.context}</pre>
+                      </details>
+                    ) : null}
+                  </div>
                 </td>
                 <td data-label="IP" className="flxs-muted">
                   {l.ip}

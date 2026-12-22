@@ -4,6 +4,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { FlxCertificatePage } from '@fluxwp/graphql/types';
 import { sectionNavigator, type SectionNavigator } from '../sectionNavigation';
+import { msg } from './i18n';
 
 export interface Route {
   name: string;
@@ -15,17 +16,17 @@ export interface Route {
 
 /** Route name, menu page and tab text of each page. */
 export const PAGES: Record<FlxCertificatePage, { route: string; page: string; label: string }> = {
-  RECORDS: { route: 'records', page: 'flxs', label: 'Certificates' },
-  NEW: { route: 'new', page: 'flxs-yeni', label: 'New certificate' },
-  PEOPLE: { route: 'people', page: 'flxs-kisiler', label: 'People' },
-  DASHBOARD: { route: 'dashboard', page: 'flxs-dashboard', label: 'Dashboard' },
-  EVENTS: { route: 'events', page: 'flxs-etkinlikler', label: 'Events' },
-  QUEUE: { route: 'queue', page: 'flxs-kuyruk', label: 'Send queue' },
-  BULK: { route: 'bulk', page: 'flxs-toplu', label: 'Bulk send' },
-  TEMPLATES: { route: 'templates', page: 'flxs-sablonlar', label: 'Templates' },
-  LOGS: { route: 'logs', page: 'flxs-kayitlar', label: 'Log' },
-  SETTINGS: { route: 'settings', page: 'flxs-ayarlar', label: 'Settings' },
-  SYSTEM: { route: 'system', page: 'flxs-sistem', label: 'System check' },
+  RECORDS: { route: 'records', page: 'flxs', label: msg('Certificates') },
+  NEW: { route: 'new', page: 'flxs-yeni', label: msg('New certificate') },
+  PEOPLE: { route: 'people', page: 'flxs-kisiler', label: msg('People') },
+  DASHBOARD: { route: 'dashboard', page: 'flxs-dashboard', label: msg('Dashboard') },
+  EVENTS: { route: 'events', page: 'flxs-etkinlikler', label: msg('Events') },
+  QUEUE: { route: 'queue', page: 'flxs-kuyruk', label: msg('Send queue') },
+  BULK: { route: 'bulk', page: 'flxs-toplu', label: msg('Bulk send') },
+  TEMPLATES: { route: 'templates', page: 'flxs-sablonlar', label: msg('Templates') },
+  LOGS: { route: 'logs', page: 'flxs-kayitlar', label: msg('Log') },
+  SETTINGS: { route: 'settings', page: 'flxs-ayarlar', label: msg('Settings') },
+  SYSTEM: { route: 'system', page: 'flxs-sistem', label: msg('System check') },
 };
 const LIST = Object.values(PAGES);
 

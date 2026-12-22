@@ -4,13 +4,13 @@ import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateRenderMissing, FlxCertificateSystem } from '@fluxwp/graphql/operations';
 import type { FlxCertificateCheckStatus, FlxCertificateSystemQuery } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { pathOf } from './routing';
 import { HeadActions, Link, LoadError, Skeleton, errText, useHead, useShell, type Notice } from './shared';
 
 type Check = FlxCertificateSystemQuery['flxCertificateSystem']['checks'][number];
 const ORDER: FlxCertificateCheckStatus[] = ['ERROR', 'WARNING', 'OK', 'INFO'];
-const NAME: Record<FlxCertificateCheckStatus, string> = { OK: 'OK', WARNING: 'Warning', ERROR: 'Error', INFO: 'Info' };
+const NAME: Record<FlxCertificateCheckStatus, string> = { OK: msg('OK'), WARNING: msg('Warning'), ERROR: msg('Error'), INFO: msg('Info') };
 const ICON: Record<FlxCertificateCheckStatus, string> = { OK: '✓', WARNING: '!', ERROR: '✕', INFO: 'i' };
 
 export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | null) => void }) {

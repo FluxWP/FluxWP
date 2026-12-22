@@ -6,7 +6,7 @@ import { FlxCertificateFontAdd, FlxCertificateFontDelete, FlxCertificateSettings
 import type { FlxCertificateChannel, FlxCertificateSettingsQuery } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { LoadError, Rich, Skeleton, ask, errText, useCurrent, useHead, type Notice } from './shared';
 import { uploadFile } from './upload';
 
@@ -14,9 +14,9 @@ type Data = FlxCertificateSettingsQuery['flxCertificateSettings'];
 type Form = Omit<Data, 'homeUrl' | 'cronUrl' | 'runner' | 'tablePrefix' | 'fonts' | '__typename'>;
 type Props = { t: Translate; onNotice: (n: Notice | null) => void };
 const CHANNELS: [FlxCertificateChannel, string][] = [
-  ['EMAIL', 'E-mail'],
-  ['SMS', 'SMS'],
-  ['WHATSAPP', 'WhatsApp'],
+  ['EMAIL', msg('E-mail')],
+  ['SMS', msg('SMS')],
+  ['WHATSAPP', msg('WhatsApp')],
 ];
 
 function formOf(d: Data): Form {

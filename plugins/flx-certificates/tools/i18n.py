@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Flux Certificates translations. Source strings are English (PHP __() and the React screen's t() / tn()).
+"""Flux Certificates translations. Source strings are English (PHP __() and the React screen's t() / tn();
+texts of a table that t() translates later are marked with msg()).
 
 Reads the existing packs, the screen dictionaries and tools/translations.json, which holds the strings that
 are newer than the packs: { "English": { "tr": "…", "de": "…", … } }. A plural is "one\\u0000many".
@@ -29,7 +30,7 @@ LOCALES = {'en': 'en_US', 'tr': 'tr_TR', 'de': 'de_DE', 'es': 'es_ES', 'fr': 'fr
 STR = r"""(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")"""
 SINGLE = re.compile(r"\b(?:__|_e|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(\s*" + STR + r"\s*,\s*'" + DOMAIN + "'", re.S)
 PLURAL = re.compile(r"\b_n\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,[^;]*?'" + DOMAIN + "'", re.S)
-JS_T = re.compile(r"\bt\(\s*" + STR, re.S)
+JS_T = re.compile(r"\b(?:t|msg)\(\s*" + STR, re.S)
 JS_TN = re.compile(r"\btn\(\s*" + STR + r"\s*,\s*" + STR, re.S)
 HOLDER = re.compile(r'%(?:\d+\$)?[sd]|\{[a-z_]+\}')
 

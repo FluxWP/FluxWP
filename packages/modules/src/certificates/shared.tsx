@@ -6,7 +6,7 @@ import { useFlxMutation } from '@fluxwp/graphql/react';
 import { confirmDialog } from '@fluxwp/ui';
 import { FlxCertificateSendTo } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateShellQuery } from '@fluxwp/graphql/types';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { href } from './routing';
 
 export type Notice = { kind: 'ok' | 'err'; text: string };
@@ -100,7 +100,7 @@ export const validEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(S
 /** flx-brand's dialog (no native confirm in wp-admin); the browser's one only outside it. */
 export const ask = confirmDialog;
 
-export const CHANNEL_NAME: Record<FlxCertificateChannel, string> = { EMAIL: 'E-mail', SMS: 'SMS', WHATSAPP: 'WhatsApp' };
+export const CHANNEL_NAME: Record<FlxCertificateChannel, string> = { EMAIL: msg('E-mail'), SMS: msg('SMS'), WHATSAPP: msg('WhatsApp') };
 export const CHANNEL_ICON: Record<string, string> = { email: 'dashicons-email-alt', sms: 'dashicons-smartphone', whatsapp: 'dashicons-whatsapp' };
 
 export function Modal({ t, title, wide, onClose, children }: { t: Translate; title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {

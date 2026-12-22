@@ -17,7 +17,7 @@ import {
 import type { FlxCertificateChannel, FlxCertificateCreateConfigQuery, FlxCertificateOneQuery } from '@fluxwp/graphql/types';
 import { DatePicker } from '@fluxwp/ui';
 import { useHost } from '../host';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { bytesToBlob, ensureRenderer, mergePdfs, type FlxsRenderApi } from './render';
 import { Forward, HeadActions, Link, admin, ask, fmtPhone, normPhone, useHead, useShell, validEmail, type Notice, useDebounced } from './shared';
 import { uploadFile } from './upload';
@@ -75,7 +75,7 @@ type Person = { databaseId: number; name: string; email?: string | null; phone?:
 
 const NOINPUT = ['static', 'qr', 'number_auto'];
 const CHANNELS: FlxCertificateChannel[] = ['WHATSAPP', 'SMS', 'EMAIL'];
-const STEP: Record<Step, string> = { wait: 'In line', save: 'Saving', pdf: 'Preparing the PDF', upload: 'Uploading', send: 'Queueing for sending', done: 'Ready', err: 'Error' };
+const STEP: Record<Step, string> = { wait: msg('In line'), save: msg('Saving'), pdf: msg('Preparing the PDF'), upload: msg('Uploading'), send: msg('Queueing for sending'), done: msg('Ready'), err: msg('Error') };
 
 let uidSeq = 0;
 const newRow = (d: Partial<Draft> = {}): Draft => ({ uid: ++uidSeq, personId: d.personId || 0, name: d.name || '', phone: d.phone || '', email: d.email || '', values: d.values || {}, result: null });

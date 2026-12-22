@@ -10,6 +10,7 @@ html.flxa-dark .flxs-wrap{--gd:var(--flxa-accent-strong);--ink:var(--flxa-text);
 .flxs-card__title small{font-weight:400;color:#7b8a93}
 .flxs-step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-size:12px}
 .flxs-count{font-weight:600;color:var(--g);font-size:12px;background:var(--mint);padding:2px 8px;border-radius:99px}
+.flxs-count:empty{display:none}
 .flxs-muted{color:#7b8a93;font-size:12px}
 .flxs-danger{color:#b32d2e!important}
 .flxs-err{color:#b32d2e;font-size:12px;margin-top:3px;max-width:380px;word-break:break-word}
@@ -441,3 +442,10 @@ html.flxa-dark .flxs-wrap{--gd:var(--flxa-accent-strong);--ink:var(--flxa-text);
 	.flxs-dash__dates .flx-dt { min-width:0; max-width:100%; height:auto; min-height:36px; }
 	.flxs-dash__dates .flx-dt .flx-dt__val { white-space:normal; font-size:12px; line-height:1.3; }
 }
+/* Status colours on the dark theme. */
+html.flxa-dark .flxs-chip,html.flxa-dark .flxs-sys__pill,html.flxa-dark .flxs-sys__ico{background:rgba(148,163,184,.16);color:var(--flxa-text)}
+html.flxa-dark .flxs-chip--sent,html.flxa-dark .flux-root .flxs-app .flxs-pill--sent,html.flxa-dark .flux-root .flxs-app .flxs-pill--active,html.flxa-dark .flxs-sys__pill--ok,html.flxa-dark .is-ok .flxs-sys__ico{background:rgba(52,211,153,.16);color:#6ee7b7}
+html.flxa-dark .flxs-chip--queued,html.flxa-dark .flux-root .flxs-app .flxs-pill--queued,html.flxa-dark .flux-root .flxs-app .flxs-pill--processing,html.flxa-dark .flxs-sys__pill--warning,html.flxa-dark .is-warning .flxs-sys__ico{background:rgba(251,191,36,.16);color:#fcd34d}
+html.flxa-dark .flxs-chip--failed,html.flxa-dark .flux-root .flxs-app .flxs-pill--failed,html.flxa-dark .flux-root .flxs-app .flxs-pill--revoked,html.flxa-dark .flxs-sys__pill--error,html.flxa-dark .is-error .flxs-sys__ico{background:rgba(248,113,113,.16);color:#fca5a5}
+html.flxa-dark .flxs-sys__pill--info,html.flxa-dark .is-info .flxs-sys__ico{background:rgba(96,165,250,.16);color:#93c5fd}
+html.flxa-dark .flxs-backdate.is-on{background:rgba(251,191,36,.1)}

@@ -22,7 +22,7 @@ import {
 } from '@fluxwp/graphql/operations';
 import type { FlxCertificateBulkAction, FlxCertificateDirectoryQuery, FlxCertificateFilterInput, FlxCertificateRecordsQuery, FlxCertificateStatus } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
-import { translator, type Translate } from './i18n';
+import { msg, translator, type Translate } from './i18n';
 import { Bulk } from './Bulk';
 import { Create } from './Create';
 import { Dashboard } from './Dashboard';
@@ -745,7 +745,7 @@ function AddPerson({ t, onNotice, onSaved }: { t: Translate; onNotice: (n: Notic
 }
 
 const STATUS_PILL: Record<string, string> = { ACTIVE: 'active', REVOKED: 'revoked' };
-const MSG_STATUS: Record<string, string> = { queued: 'Queued', processing: 'Sending now', sent: 'Sent', failed: 'Failed', cancelled: 'Cancelled' };
+const MSG_STATUS: Record<string, string> = { queued: msg('Queued'), processing: msg('Sending now'), sent: msg('Sent'), failed: msg('Failed'), cancelled: msg('Cancelled') };
 
 function PersonDetail({ t, id, onNotice }: { t: Translate; id: number; onNotice: (n: Notice) => void }) {
   const go = useGo();

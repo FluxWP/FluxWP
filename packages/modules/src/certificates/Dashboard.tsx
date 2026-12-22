@@ -5,7 +5,7 @@ import { DatePicker } from '@fluxwp/ui';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateStats, FlxCertificateStatsMeta } from '@fluxwp/graphql/operations';
 import type { FlxCertificateStatsQuery } from '@fluxwp/graphql/types';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { Bars, useTip, type Tip } from './chart';
 import { HeadActions, Link, LoadError, Skeleton, useHead } from './shared';
 
@@ -25,19 +25,19 @@ type Fmt = ReturnType<typeof formats>;
 /** The dashboard remembers its filters in this browser, under the name the classic page used. */
 const STORE = 'flxs_dash';
 const PRESETS: [string, string][] = [
-  ['today', 'Today'],
-  ['7', '7 days'],
-  ['30', '30 days'],
-  ['90', '90 days'],
-  ['month', 'This month'],
-  ['year', 'This year'],
-  ['all', 'All'],
+  ['today', msg('Today')],
+  ['7', msg('7 days')],
+  ['30', msg('30 days')],
+  ['90', msg('90 days')],
+  ['month', msg('This month')],
+  ['year', msg('This year')],
+  ['all', msg('All')],
 ];
 const STATUS: ['sent' | 'failed' | 'waiting' | 'cancelled', string][] = [
-  ['sent', 'Sent'],
-  ['failed', 'Failed'],
-  ['waiting', 'Waiting'],
-  ['cancelled', 'Cancelled'],
+  ['sent', msg('Sent')],
+  ['failed', msg('Failed')],
+  ['waiting', msg('Waiting')],
+  ['cancelled', msg('Cancelled')],
 ];
 
 function readFilters(event: string | null): Filters {
@@ -332,7 +332,7 @@ function Top({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
           {t('Average saplings')}
         </Kpi>
         <Kpi
-          label={t(month ? 'Busiest month' : 'Busiest day')}
+          label={month ? t('Busiest month') : t('Busiest day')}
           value={
             s.busiest ? (
               <>
@@ -375,17 +375,17 @@ function Main({ t, fmt, s, tip, metric, onMetric, table, onTable }: MainProps) {
   const month = s.unit === 'MONTH';
   let sum = 0;
   const rows = s.series.map((p) => ({ ...p, total: (sum += p.saplings) }));
-  const title = metric === 'fidan' ? (month ? 'Monthly saplings' : 'Daily saplings') : month ? 'Monthly certificates' : 'Daily certificates';
+  const title = metric === 'fidan' ? (month ? t('Monthly saplings') : t('Daily saplings')) : month ? t('Monthly certificates') : t('Daily certificates');
   const metrics: [Metric, string][] = [
-    ['fidan', 'Saplings'],
-    ['certs', 'Certificates'],
-    ['cum', 'Cumulative'],
+    ['fidan', msg('Saplings')],
+    ['certs', msg('Certificates')],
+    ['cum', msg('Cumulative')],
   ];
   return (
     <div className="flxs-card flxs-dash__main">
       <div className="flxs-card__head">
         <h2 className="flxs-card__title">
-          {metric === 'cum' ? t('Total saplings') : t(title)} <small>{period(fmt, s)}</small>
+          {metric === 'cum' ? t('Total saplings') : title} <small>{period(fmt, s)}</small>
         </h2>
         <div className="flxs-card__acts">
           <span className="flxs-seg flxs-seg--sm" role="group">
@@ -396,7 +396,7 @@ function Main({ t, fmt, s, tip, metric, onMetric, table, onTable }: MainProps) {
             ))}
           </span>
           <button type="button" className="button button-small" onClick={onTable}>
-            {t(table ? 'Chart' : 'Table')}
+            {table ? t('Chart') : t('Table')}
           </button>
         </div>
       </div>
@@ -405,7 +405,7 @@ function Main({ t, fmt, s, tip, metric, onMetric, table, onTable }: MainProps) {
           <table className="widefat striped flxs-dtable">
             <thead>
               <tr>
-                <th>{t(month ? 'Month' : 'Day')}</th>
+                <th>{month ? t('Month') : t('Day')}</th>
                 <th className="num">{t('Saplings')}</th>
                 <th className="num">{t('Certificates')}</th>
                 <th className="num">{t('Total saplings')}</th>
@@ -541,7 +541,7 @@ function download(t: Translate, s: Stats) {
   const counts = [t('Saplings'), t('Certificates')];
   const share = (title: string, list: Stats['byReferrer']): (string | number)[][] => [[], [title, ...counts], ...list.map((x) => [x.name, x.saplings, x.certificates])];
   const rows: (string | number)[][] = [
-    [t(s.unit === 'MONTH' ? 'Month' : 'Day'), ...counts],
+    [s.unit === 'MONTH' ? t('Month') : t('Day'), ...counts],
     ...s.series.map((x) => [x.key, x.saplings, x.certificates]),
     ...share(t('Referring staff'), s.byReferrer),
     ...share(t('Event'), s.byEvent),

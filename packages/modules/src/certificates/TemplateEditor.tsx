@@ -8,7 +8,7 @@ import { FlxCertificateTemplate, FlxCertificateTemplateSave, FlxCertificateTempl
 import type { FlxCertificateBackgroundType, FlxCertificateFieldAlign, FlxCertificateFieldType, FlxCertificateTemplateQuery, FlxCertificateTemplateStatus } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import { guardNavigation } from '../leaveGuard';
-import type { Translate } from './i18n';
+import { msg, type Translate } from './i18n';
 import { MediaPicker, type MediaFile } from './MediaPicker';
 import { ensureRenderer, type FlxsRenderApi } from './render';
 import { HeadActions, Link, LoadError, Skeleton, ask, errText, useCurrent, useDebounced, useGo, useHead, type Notice } from './shared';
@@ -25,14 +25,14 @@ interface Form extends Omit<Stored, 'databaseId' | 'background' | 'fields'> {
 }
 
 const TYPES: Record<FlxCertificateFieldType, string> = {
-  TEXT: 'Text',
-  TEXTAREA: 'Multi-line text',
-  DATE: 'Date',
-  NUMBER: 'Number',
-  SELECT: 'Choice list',
-  STATIC: 'Fixed text (with placeholders)',
-  NUMBER_AUTO: 'Certificate number (automatic)',
-  QR: 'QR code (certificate link)',
+  TEXT: msg('Text'),
+  TEXTAREA: msg('Multi-line text'),
+  DATE: msg('Date'),
+  NUMBER: msg('Numeric value'),
+  SELECT: msg('Choice list'),
+  STATIC: msg('Fixed text (with placeholders)'),
+  NUMBER_AUTO: msg('Certificate number (automatic)'),
+  QR: msg('QR code (certificate link)'),
 };
 const TYPE_LIST = Object.keys(TYPES) as FlxCertificateFieldType[];
 /** Types the person who makes a certificate fills in. */
@@ -41,10 +41,10 @@ const INPUTS: FlxCertificateFieldType[] = ['TEXT', 'TEXTAREA', 'DATE', 'NUMBER',
 const RESERVED = ['ad', 'soyad', 'link', 'kod', 'site', 'kurum', 'sertifika', 'buton'];
 const NAME_KEY = 'ad_soyad';
 const PRESETS: Array<[w: number, h: number, label: string]> = [
-  [841.89, 595.28, 'A4 landscape'],
-  [595.28, 841.89, 'A4 portrait'],
-  [1060.5, 1500, 'Canva portrait (1060×1500)'],
-  [1500, 1060.5, 'Canva landscape'],
+  [841.89, 595.28, msg('A4 landscape')],
+  [595.28, 841.89, msg('A4 portrait')],
+  [1060.5, 1500, msg('Canva portrait (1060×1500)')],
+  [1500, 1060.5, msg('Canva landscape')],
 ];
 /** Date formats with what the certificate prints: its month names are Turkish in every language. */
 const DATES: Array<[format: string, example: string]> = [
