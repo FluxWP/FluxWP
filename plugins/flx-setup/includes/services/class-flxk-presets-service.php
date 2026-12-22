@@ -15,9 +15,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * @phpstan-type PreviewColor array{name:string,value:string}
  * @phpstan-type PreviewValue array{kind:string,text:string,truncated:bool,colors:list<PreviewColor>,image:string}
- * @phpstan-type PreviewRow array{target:string,parent:string|null,what:string,detail:string,status:string,old:PreviewValue,new:PreviewValue,note:string}
+ * @phpstan-type PreviewRow array{target:string,parent:string|null,what:string,detail:string,status:string,old:PreviewValue,new:PreviewValue,note:string,canPreview:bool}
+ * @phpstan-type PresetMore array{pages:array<string,array{mode:string,id:int}>,site:bool,variant:string,base:string}
  * @phpstan-type PreviewGroup array{key:string,label:string,rows:list<PreviewRow>}
- * @phpstan-type PresetResult array{message:string,written:int,kept:int,remaining:int,restored:int,skipped:int,run:string,problems:list<string>}
+ * @phpstan-type PresetResult array{message:string,written:int,kept:int,remaining:int,restored:int,skipped:int,run:string,problems:list<string>,finished:bool,done:int,total:int}
  */
 final class FLXK_Presets_Service {
 
@@ -29,6 +30,9 @@ final class FLXK_Presets_Service {
 
 	/** What can be previewed and applied. */
 	public const KINDS = array( 'preset', 'update', 'patch' );
+
+	/** Seconds one request works on applying; the screen asks to go on until it is done. */
+	private const BUDGET = 8.0;
 
 	/** Kinds of history rows that have an undo record. */
 	private const UNDOABLE = array( 'base', 'migration', 'sync', 'patch' );
@@ -72,7 +76,7 @@ final class FLXK_Presets_Service {
 	/**
 	 * Installed presets and the patches that wait for approval.
 	 *
-	 * @return array{presets:list<array<string,mixed>>,patches:list<array<string,mixed>>}
+	 * @return array{presets:list<array<string,mixed>>,patches:list<array<string,mixed>>,unfinished:array<string,mixed>|null,siteFilled:bool}
 	 */
 	public static function overview(): array {
 		$queue   = FLXK_Val::strings( get_option( 'flxk_install_queue', array() ) );
@@ -86,16 +90,39 @@ final class FLXK_Presets_Service {
 			$note      = FLXK_Val::str( $p['note'] ?? '' );
 			$patches[] = array(
 				'id'     => (string) $id,
-				'title'  => '' !== $note ? $note : (string) $id,
+				'title'  => FLXK_Section_Patches_Service::handles( (string) $id ) ? FLXK_Section_Patches_Service::title( (string) $id ) : ( '' !== $note ? $note : (string) $id ),
 				'source' => self::source_name( FLXK_Val::str( $p['source'] ?? '' ) ),
 				'user'   => self::user_name( FLXK_Val::int( $p['user'] ?? 0 ) ),
+				'client' => FLXK_Val::str( $p['key'] ?? '' ),
+				'page'   => isset( $p['post_id'] ) ? get_the_title( FLXK_Val::int( $p['post_id'] ) ) : '',
 				'at'     => self::when( FLXK_Val::str( $p['at'] ?? '' ) ),
 			);
 		}
 		return array(
-			'presets' => $presets,
-			'patches' => $patches,
+			'presets'    => $presets,
+			'patches'    => $patches,
+			'unfinished' => self::unfinished(),
+			'siteFilled' => ! flxk_site_is_fresh(),
 		);
+	}
+
+	/**
+	 * The change that was interrupted, if any.
+	 *
+	 * @return array{run:string,title:string,done:int,total:int,at:string}|null
+	 */
+	private static function unfinished(): ?array {
+		foreach ( FLXK_Val::arr( flxk_unfinished() ) as $run => $u ) {
+			$u = FLXK_Val::arr( $u );
+			return array(
+				'run'   => $run,
+				'title' => FLXK_Val::str( $u['title'] ?? '' ),
+				'done'  => FLXK_Val::int( $u['done'] ?? 0 ),
+				'total' => FLXK_Val::int( $u['done'] ?? 0 ) + FLXK_Val::int( $u['left'] ?? 0 ),
+				'at'    => self::when( FLXK_Val::str( wp_date( 'Y-m-d H:i:s', FLXK_Val::int( $u['at'] ?? 0 ) ) ) ),
+			);
+		}
+		return null;
 	}
 
 	/**
@@ -118,7 +145,24 @@ final class FLXK_Presets_Service {
 				'description' => FLXK_Val::str( $m['desc'] ?? '' ),
 			);
 		}
+		$starts  = array();
+		$chosen  = '' === $error && ! empty( $p['variants'] ) ? FLXK_Val::str( FLXK_Val::arr( flxk_get_preset( $id ) )['variant'] ?? '' ) : '';
+		foreach ( '' === $error ? FLXK_Val::arr( $p['variants'] ?? array() ) : array() as $key => $v ) {
+			$v        = FLXK_Val::arr( $v );
+			$need     = FLXK_Val::strings( flxk_inactive_plugins( FLXK_Val::arr( FLXK_Val::arr( flxk_get_preset( $id, $key ) )['requires'] ?? array() ) ) );
+			$starts[] = array(
+				'id'             => $key,
+				'name'           => FLXK_Val::str( $v['name'] ?? null, $key ),
+				'description'    => FLXK_Val::str( $v['description'] ?? '' ),
+				'missingPlugins' => current_user_can( 'install_plugins' ) ? $need : array(),
+				'blocked'        => array() !== $need && ! current_user_can( 'install_plugins' ),
+			);
+		}
+		$written = FLXK_Val::str( $state['content_ver'] ?? '' );
 		return array(
+			'variants'       => $starts,
+			'variant'        => $chosen,
+			'newContent'     => $applied && '' !== $written && $written !== FLXK_Val::str( $p['version'] ?? '' ),
 			'id'             => $id,
 			'name'           => FLXK_Val::str( $p['name'] ?? '', $id ),
 			'description'    => FLXK_Val::str( $p['description'] ?? '' ),
@@ -143,24 +187,41 @@ final class FLXK_Presets_Service {
 	 * @param string $update Update (migration) id for kind "update".
 	 * @param string $mode   apply | fill (kind "preset" only).
 	 * @param bool   $same   Also list the values that are already the same.
-	 * @return array{title:string,mode:string,counts:array{add:int,change:int,manual:int,keep:int,same:int},warnings:list<string>,groups:list<PreviewGroup>}|WP_Error
+	 * @param array<string,mixed> $more pages, site, variant (kind "preset").
+	 * @return array{title:string,mode:string,counts:array{add:int,change:int,manual:int,keep:int,same:int},warnings:list<string>,groups:list<PreviewGroup>,pages:list<array<string,mixed>>,sitePages:list<array<string,mixed>>,details:list<array{label:string,value:string,source:string}>,base:string}|WP_Error
 	 */
-	public static function preview( string $kind, string $id, string $update = '', string $mode = 'apply', bool $same = false ) {
+	public static function preview( string $kind, string $id, string $update = '', string $mode = 'apply', bool $same = false, array $more = array() ) {
 		$mode = 'fill' === $mode && 'preset' === $kind ? 'fill' : 'apply';
-		$src  = self::source( $kind, $id, $update );
+		$more = self::more( $more );
+		if ( 'patch' === $kind && FLXK_Section_Patches_Service::handles( $id ) ) {
+			return self::section_patch( $id );
+		}
+		$src = self::source( $kind, $id, $update, $more['variant'], $more['site'] );
 		if ( $src instanceof WP_Error ) {
 			return $src;
 		}
-		$plan   = FLXK_Val::arr( flxk_plan( $src['owner'], $src['data'], array( 'mode' => $mode ) ) );
-		$counts = array_fill_keys( array( 'add', 'change', 'manual', 'keep', 'same' ), 0 );
-		$groups = array();
-		foreach ( FLXK_Val::rows( $plan['ops'] ?? array() ) as $op ) {
+		if ( $more['site'] ) {
+			$src['view']['_site'] = array_map( static fn( array $d ): string => $d['source'], FLXK_Site_Service::details() );
+		}
+		$choices = 'preset' === $kind ? FLXK_Site_Service::choices( $id, $src['data'], $more['pages'] ) : array();
+		$plan    = FLXK_Val::arr( flxk_plan( $src['owner'], $src['data'], array( 'mode' => $mode, 'pages' => self::page_modes( $choices ), 'whole' => 'preset' === $kind ) ) );
+		$counts  = array_fill_keys( array( 'add', 'change', 'manual', 'keep', 'same' ), 0 );
+		$groups  = array();
+		$ops     = FLXK_Val::rows( $plan['ops'] ?? array() );
+		$parents = array();
+		foreach ( $ops as $op ) {
+			$t = FLXK_Val::str( $op['target'] ?? '' );
+			if ( str_contains( $t, '#' ) && ( $same || 'same' !== ( $op['status'] ?? '' ) ) ) {
+				$parents[ explode( '#', $t )[0] ] = true;
+			}
+		}
+		foreach ( $ops as $op ) {
 			$status = FLXK_Val::str( $op['status'] ?? '' );
-			if ( ! isset( $counts[ $status ] ) ) {
-				continue;
+			if ( ! isset( $counts[ $status ] ) || ! empty( $op['tied'] ) ) {
+				continue; // "tied": comes with the home page setting, which is one row.
 			}
 			++$counts[ $status ];
-			if ( 'same' === $status && ! $same ) {
+			if ( 'same' === $status && ! $same && ! isset( $parents[ FLXK_Val::str( $op['target'] ?? '' ) ] ) ) {
 				continue;
 			}
 			list( $order, $key, $label ) = self::group( $op );
@@ -190,9 +251,139 @@ final class FLXK_Presets_Service {
 				'keep'   => $counts['keep'],
 				'same'   => $counts['same'],
 			),
-			'warnings' => FLXK_Val::strings( $plan['warnings'] ?? array() ),
-			'groups'   => $out,
+			'warnings'  => FLXK_Val::strings( $plan['warnings'] ?? array() ),
+			'groups'    => $out,
+			'pages'     => $choices,
+			'sitePages' => $choices ? FLXK_Site_Service::choosable() : array(),
+			'details'   => 'preset' === $kind ? self::own_details() : array(),
+			'base'      => '',
 		);
+	}
+
+	/**
+	 * Extra choices of the screen, checked.
+	 *
+	 * @param array<string,mixed> $more Input.
+	 * @return PresetMore
+	 */
+	private static function more( array $more ): array {
+		$pages = array();
+		foreach ( FLXK_Val::arr( $more['pages'] ?? array() ) as $key => $c ) {
+			$c    = FLXK_Val::arr( $c );
+			$mode = FLXK_Val::str( $c['mode'] ?? '' );
+			if ( in_array( $mode, FLXK_Sections_Service::MODES, true ) ) {
+				$pages[ $key ] = array( 'mode' => $mode, 'id' => max( 0, FLXK_Val::int( $c['id'] ?? 0 ) ) );
+			}
+		}
+		return array(
+			'pages'   => $pages,
+			'site'    => FLXK_Val::bool( $more['site'] ?? false ),
+			'variant' => FLXK_Val::str( $more['variant'] ?? '' ),
+			'base'    => FLXK_Val::str( $more['base'] ?? '' ),
+		);
+	}
+
+	/**
+	 * Choices as the engine takes them.
+	 *
+	 * @param list<array{key:string,title:string,purpose:string,mode:string,pageId:int,page:string,reason:string}> $choices Choices.
+	 * @return array<string,array{mode:string,id:int}>
+	 */
+	private static function page_modes( array $choices ): array {
+		$out = array();
+		foreach ( $choices as $c ) {
+			$out[ $c['key'] ] = array( 'mode' => $c['mode'], 'id' => 'new' === $c['mode'] ? 0 : $c['pageId'] );
+		}
+		return $out;
+	}
+
+	/**
+	 * Details of the organisation that stand on the site while the profile is empty there.
+	 *
+	 * @return list<array{label:string,value:string,source:string}>
+	 */
+	private static function own_details(): array {
+		$out = array();
+		foreach ( FLXK_Site_Service::details() as $path => $d ) {
+			$out[] = array(
+				'label'  => self::profile_label( $path ),
+				'value'  => is_int( $d['value'] ) ? basename( FLXK_Val::str( wp_get_attachment_url( $d['value'] ) ) ) : $d['value'],
+				'source' => $d['source'],
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Preview of a waiting change of sections: the page, below it what changes.
+	 *
+	 * @return array{title:string,mode:string,counts:array{add:int,change:int,manual:int,keep:int,same:int},warnings:list<string>,groups:list<PreviewGroup>,pages:list<array<string,mixed>>,sitePages:list<array<string,mixed>>,details:list<array{label:string,value:string,source:string}>,base:string}|WP_Error
+	 */
+	private static function section_patch( string $id ) {
+		$p = FLXK_Section_Patches_Service::preview( $id );
+		if ( $p instanceof WP_Error ) {
+			return $p;
+		}
+		$counts = array( 'add' => 0, 'change' => 0, 'manual' => 0, 'keep' => 0, 'same' => 0 );
+		$rows   = array(
+			array(
+				'target'     => $p['target'],
+				'parent'     => null,
+				'what'       => $p['page'],
+				'detail'     => __( 'Page', 'flx-setup' ) . ' · /' . $p['slug'] . '/',
+				'status'     => 'change',
+				'old'        => self::text( '' ),
+				'new'        => self::text( '' ),
+				'note'       => '',
+				'canPreview' => true,
+			),
+		);
+		foreach ( $p['rows'] as $r ) {
+			if ( isset( $counts[ $r['status'] ] ) ) {
+				++$counts[ $r['status'] ];
+			}
+			$rows[] = array(
+				'target'     => $r['target'],
+				'parent'     => $p['target'],
+				'what'       => $r['what'],
+				'detail'     => $r['detail'],
+				'status'     => $r['status'],
+				'old'        => self::text( $r['old'] ),
+				'new'        => self::text( $r['new'] ),
+				'note'       => '',
+				'canPreview' => false,
+			);
+		}
+		return array(
+			'title'     => $p['title'],
+			'mode'      => 'apply',
+			'counts'    => $counts,
+			'warnings'  => $p['warnings'],
+			'groups'    => $p['rows'] ? array( array( 'key' => 'pages', 'label' => __( 'Pages', 'flx-setup' ), 'rows' => $rows ) ) : array(),
+			'pages'     => array(),
+			'sitePages' => array(),
+			'details'   => array(),
+			'base'      => $p['base'],
+		);
+	}
+
+	/**
+	 * A link that shows a page of a preview on the real site.
+	 *
+	 * @param array<string,mixed> $more     pages, site, variant.
+	 * @param list<string>        $selected Rows that are chosen.
+	 * @param list<string>        $force    Kept rows that are chosen.
+	 * @return array{after:string,before:string}|WP_Error
+	 */
+	public static function preview_link( string $kind, string $id, string $update, string $mode, array $more, array $selected, array $force, string $target, bool $frame ) {
+		$more = self::more( $more );
+		$opts = array(
+			'mode'  => 'fill' === $mode && 'preset' === $kind ? 'fill' : 'apply',
+			'pages' => $more['pages'],
+			'force' => $force,
+			'only'  => array_values( array_unique( array_merge( $selected, $force ) ) ),
+		);
+		return FLXK_Preview_Service::link( $kind, $id, $update, $opts, array( 'site' => $more['site'], 'variant' => $more['variant'] ), $target, $frame );
 	}
 
 	/** Where a change came from. */
@@ -204,9 +395,11 @@ final class FLXK_Presets_Service {
 	 * The document behind a preview: title, owner of the plan, the preset / update / patch itself and what
 	 * its references are looked up in ("@media:logo" of an update may be a picture of the preset it belongs to).
 	 *
+	 * @param string $variant Start of the preset; '' = the one that fits.
+	 * @param bool   $site    Details of the site instead of the ones of the preset, where the profile is empty.
 	 * @return array{title:string,owner:string,data:array<string,mixed>,view:array<string,mixed>}|WP_Error
 	 */
-	private static function source( string $kind, string $id, string $update ) {
+	public static function source( string $kind, string $id, string $update, string $variant = '', bool $site = false ) {
 		if ( 'patch' === $kind ) {
 			$patch = FLXK_Val::arr( FLXK_Val::arr( flxk_patches() )[ $id ] ?? null );
 			if ( ! $patch ) {
@@ -220,7 +413,7 @@ final class FLXK_Presets_Service {
 				'view'  => FLXK_Val::arr( $patch['data'] ?? array() ),
 			);
 		}
-		$p = FLXK_Val::arr( flxk_get_preset( $id ) );
+		$p = FLXK_Val::arr( flxk_get_preset( $id, $variant ) );
 		if ( ! $p ) {
 			return self::error( 'preset', __( 'Preset not found.', 'flx-setup' ), 'NOT_FOUND', 'id' );
 		}
@@ -229,7 +422,7 @@ final class FLXK_Presets_Service {
 			return array(
 				'title' => $name,
 				'owner' => $id,
-				'data'  => FLXK_Val::arr( flxk_base_of( $p ) ),
+				'data'  => FLXK_Val::arr( flxk_with_site_details( FLXK_Val::arr( flxk_base_of( $p ) ), $site ? self::site_values() : array() ) ),
 				'view'  => $p,
 			);
 		}
@@ -247,6 +440,15 @@ final class FLXK_Presets_Service {
 				'content' => array_merge( FLXK_Val::rows( $m['content'] ?? array() ), FLXK_Val::rows( $p['content'] ?? array() ) ),
 			),
 		);
+	}
+
+	/**
+	 * Own details as the engine takes them.
+	 *
+	 * @return array<string,string|int>
+	 */
+	private static function site_values(): array {
+		return array_map( static fn( array $d ) => $d['value'], FLXK_Site_Service::details() );
 	}
 
 	/**
@@ -330,6 +532,13 @@ final class FLXK_Presets_Service {
 				break;
 			case 'content':
 				$type    = FLXK_Val::str( $op['type'] ?? '' );
+				if ( isset( $op['part'] ) ) {
+					$what    = '';
+					$detail  = self::part_detail( $op );
+					$old_val = self::text( FLXK_Val::str( $old ) );
+					$new_val = self::text( FLXK_Val::str( $new ) );
+					break;
+				}
 				$new_arr = FLXK_Val::arr( $new );
 				$what    = FLXK_Val::str( $new_arr['title'] ?? ( $new_arr['name'] ?? '' ) );
 				$what    = '' !== $what ? $what : FLXK_Val::str( $op['key'] ?? '' );
@@ -344,12 +553,15 @@ final class FLXK_Presets_Service {
 				}
 				$old_val = FLXK_Val::int( $op['id'] ?? 0 ) ? self::content( $type, FLXK_Val::arr( $old ) ) : self::text( '' );
 				$new_val = self::content( $type, $new_arr );
-				if ( $old_val === $new_val && 'same' !== FLXK_Val::str( $op['status'] ?? '' ) ) {
+				if ( ! empty( $op['page'] ) ) {
+					$detail .= self::place_detail( FLXK_Val::str( $op['place'] ?? '' ) );
+				} elseif ( $old_val === $new_val && 'same' !== FLXK_Val::str( $op['status'] ?? '' ) ) {
 					$detail = trim( $detail . ' · ' . __( 'The text is the same; the layout or other details differ.', 'flx-setup' ), ' ·' );
 				}
 				break;
 			case 'wp':
 				$what    = self::wp_label( $rest );
+				$detail  = 'page_on_front' === $rest ? __( 'With the layout of the home page. Your home page changes only when this is selected.', 'flx-setup' ) : '';
 				$hint    = self::wp_hint( $rest );
 				$old_val = self::value( $old, $hint, $data );
 				$new_val = self::value( $new, $hint, $data );
@@ -384,16 +596,50 @@ final class FLXK_Presets_Service {
 				/* translators: %s: preset name */
 				: sprintf( __( 'Conflict: %s also writes this value; the last one applied wins.', 'flx-setup' ), $other );
 		}
+		$own = FLXK_Val::arr( $data['_site'] ?? array() );
+		if ( 'profile' === $section && isset( $own[ $rest ] ) ) {
+			/* translators: %s: where it was found, e.g. "site name" */
+			$note = trim( $note . ' ' . sprintf( __( 'From your site: %s.', 'flx-setup' ), FLXK_Val::str( $own[ $rest ] ) ) );
+		}
 		return array(
-			'target' => $target,
-			'parent' => false === $hash ? null : $base,
-			'what'   => $what,
-			'detail' => $detail,
-			'status' => FLXK_Val::str( $op['status'] ?? '' ),
-			'old'    => $old_val,
-			'new'    => $new_val,
-			'note'   => $note,
+			'target'     => $target,
+			'parent'     => false === $hash ? null : $base,
+			'what'       => $what,
+			'detail'     => $detail,
+			'status'     => FLXK_Val::str( $op['status'] ?? '' ),
+			'old'        => $old_val,
+			'new'        => $new_val,
+			'note'       => $note,
+			'canPreview' => false === $hash && 'content' === $section && in_array( $op['type'] ?? '', array( 'page', 'post' ), true ) && 'skip' !== ( $op['place'] ?? '' ),
 		);
+	}
+
+	/**
+	 * Second line of a section.
+	 *
+	 * @param array<string,mixed> $op Plan entry.
+	 */
+	private static function part_detail( array $op ): string {
+		if ( ! empty( $op['gone'] ) && 'manual' === ( $op['status'] ?? '' ) ) {
+			return __( 'You deleted this section; it does not come back by itself.', 'flx-setup' );
+		}
+		if ( ! empty( $op['removed'] ) ) {
+			return __( 'The preset no longer has this section.', 'flx-setup' );
+		}
+		return isset( $op['leaf'] ) ? __( 'You changed this text or setting yourself.', 'flx-setup' ) : '';
+	}
+
+	/** Where a page of a preset goes, for its second line. */
+	private static function place_detail( string $place ): string {
+		$words = array(
+			'new'     => __( 'new page', 'flx-setup' ),
+			'append'  => __( 'added below what is on your page', 'flx-setup' ),
+			'replace' => __( 'replaces the content of your page; the old one stays in its revisions', 'flx-setup' ),
+			'skip'    => __( 'your own page stays as it is', 'flx-setup' ),
+			'gone'    => __( 'you deleted this page; it is not made again', 'flx-setup' ),
+			'manual'  => __( 'you changed this page yourself', 'flx-setup' ),
+		);
+		return isset( $words[ $place ] ) ? ' · ' . $words[ $place ] : '';
 	}
 
 	/* ---------- Values ---------- */
@@ -627,6 +873,15 @@ final class FLXK_Presets_Service {
 	}
 
 	/**
+	 * Address of a file of a preset; '' when it has none.
+	 *
+	 * @param array<mixed> $def "file" or "url".
+	 */
+	public static function file_url( array $def, string $dir ): string {
+		return self::preset_file( $def, $dir )['image'];
+	}
+
+	/**
 	 * A file of the preset: a picture when the preset folder is inside wp-content, else its name.
 	 *
 	 * @param array<mixed> $def "file" or "url".
@@ -830,20 +1085,35 @@ final class FLXK_Presets_Service {
 	 * @param string       $mode     apply | fill (kind "preset" only).
 	 * @param list<string> $selected Targets to write.
 	 * @param list<string> $force    Protected targets (changed by hand, kept) to write as well.
+	 * @param array<string,mixed> $more pages, site, variant (kind "preset"), base (kind "patch").
 	 * @return PresetResult|WP_Error
 	 */
-	public static function apply( string $kind, string $id, string $update, string $mode, array $selected, array $force ) {
+	public static function apply( string $kind, string $id, string $update, string $mode, array $selected, array $force, array $more = array() ) {
 		@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$only = array_values( array_unique( array_merge( $selected, $force ) ) );
+		$more = self::more( $more );
 		$opts = array(
-			'mode'  => 'apply',
-			'force' => $force,
-			'only'  => $only,
+			'mode'   => 'apply',
+			'force'  => $force,
+			'only'   => $only,
+			'base'   => $more['base'],
+			'budget' => self::BUDGET,
 		);
 		ob_start(); // A plugin that prints while its option is saved must not break the answer.
 		switch ( $kind ) {
 			case 'preset':
-				$res = flxk_apply_preset( $id, 'fill' === $mode ? 'fill' : 'apply', $force, $only );
+				$res = flxk_apply_preset(
+					$id,
+					'fill' === $mode ? 'fill' : 'apply',
+					$force,
+					$only,
+					array(
+						'pages'   => $more['pages'],
+						'variant' => $more['variant'],
+						'site'    => $more['site'] ? self::site_values() : array(),
+						'budget'  => self::BUDGET,
+					)
+				);
 				if ( ! is_wp_error( $res ) ) {
 					$left = array_diff( FLXK_Val::strings( get_option( 'flxk_install_queue', array() ) ), array( $id ) );
 					update_option( 'flxk_install_queue', array_values( $left ), false );
@@ -863,6 +1133,19 @@ final class FLXK_Presets_Service {
 	}
 
 	/**
+	 * Goes on with a change that needs more than one request, or that was interrupted.
+	 *
+	 * @return PresetResult|WP_Error
+	 */
+	public static function proceed( string $run ) {
+		@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		ob_start();
+		$res = flxk_run_continue( $run, self::BUDGET );
+		ob_end_clean();
+		return self::result( $res );
+	}
+
+	/**
 	 * Marks an update as skipped.
 	 *
 	 * @return true|WP_Error
@@ -876,7 +1159,7 @@ final class FLXK_Presets_Service {
 	}
 
 	/**
-	 * Takes a preset back: values it wrote return, values changed by hand stay, pages it made become drafts.
+	 * Takes a preset back: values it wrote return, values changed by hand stay, pages it made go to the trash.
 	 *
 	 * @return PresetResult|WP_Error
 	 */
@@ -962,6 +1245,8 @@ final class FLXK_Presets_Service {
 				'migration' => array( 'NOT_FOUND', 'update' ),
 				'run'       => array( 'NOT_FOUND', 'run' ),
 				'patch'     => array( 'CONFLICT', 'id' ),
+				'busy'       => array( 'CONFLICT', '' ),
+				'unfinished' => array( 'CONFLICT', '' ),
 			);
 			$data  = FLXK_Val::arr( $res->get_error_data() );
 			if ( ! isset( $data['graphql_code'] ) ) {
@@ -981,8 +1266,14 @@ final class FLXK_Presets_Service {
 			'skipped'   => is_array( $r['skipped'] ?? null ) ? count( $r['skipped'] ) : 0,
 			'run'       => FLXK_Val::str( $r['run'] ?? '' ),
 			'problems'  => FLXK_Val::strings( $r['errors'] ?? array() ),
+			'finished'  => ! isset( $r['finished'] ) || FLXK_Val::bool( $r['finished'] ),
+			'done'      => FLXK_Val::int( $r['done'] ?? 0 ),
+			'total'     => FLXK_Val::int( $r['total'] ?? 0 ),
 		);
-		if ( isset( $r['written'] ) ) {
+		if ( ! $out['finished'] ) {
+			/* translators: 1: steps done, 2: all steps */
+			$out['message'] = sprintf( __( 'Step %1$d of %2$d is done.', 'flx-setup' ), $out['done'], $out['total'] );
+		} elseif ( isset( $r['written'] ) ) {
 			/* translators: %d: number of changes */
 			$out['message'] = sprintf( __( 'Applied: %d changes.', 'flx-setup' ), $out['written'] );
 			if ( $out['kept'] ) {

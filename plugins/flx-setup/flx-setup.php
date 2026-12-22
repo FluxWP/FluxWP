@@ -45,12 +45,16 @@ require_once FLXK_DIR . 'includes/graphql.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-val.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-section-merge.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-sections-service.php';
+require_once FLXK_DIR . 'includes/services/class-flxk-section-patches-service.php';
+require_once FLXK_DIR . 'includes/services/class-flxk-site-service.php';
+require_once FLXK_DIR . 'includes/services/class-flxk-preview-service.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-packages-service.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-settings-service.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-wizard-service.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-presets-service.php';
 require_once FLXK_DIR . 'includes/services/class-flxk-system-service.php';
 require_once FLXK_DIR . 'includes/flux-ui.php';
+FLXK_Preview_Service::init();
 
 /*
  * GraphQL (Flux GraphQL 0.2.0+): schema only inside a GraphQL request, persisted operations of the Packages,

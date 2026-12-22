@@ -558,6 +558,12 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 		$ops[]                           = $op;
 	}
 
+	foreach ( (array) ( $opts['stand_in'] ?? array() ) as $type => $ids ) { // Önizleme: henüz olmayan sayfa ve görsellerin yerine geçenler.
+		foreach ( (array) $ids as $key => $id ) {
+			$ctx['refs'][ $type ][ $key ] = $id;
+		}
+	}
+
 	$all       = flxk_profile_all();
 	$effective = $all;
 	foreach ( flxk_flatten( (array) ( $p['profile'] ?? array() ) ) as $path => $v ) {
@@ -660,6 +666,7 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 		}
 	}
 
+	flxk_tie_front( $ops );
 	if ( isset( $opts['only'] ) ) {
 		foreach ( $ops as &$op ) {
 			$op['selected'] = in_array( $op['target'], (array) $opts['only'], true );
@@ -680,11 +687,44 @@ function flxk_plan( $preset_id, array $p, array $opts = array() ) {
 			}
 		}
 		unset( $op );
+		flxk_tie_front( $ops );
 	}
 	return array(
 		'ops'      => $ops,
 		'warnings' => array_values( array_unique( $warn ) ),
 	);
+}
+
+/** Ana sayfa seçimiyle birlikte gelenler: tek başına yazılırsa sitenin ana sayfası boş ya da yanlış görünür. */
+const FLXK_FRONT = array( 'wp:show_on_front', 'content:template:front-page' );
+
+/** Ana sayfa ayarı yazılıyorsa düzeni ve "ana sayfa bir sayfa olsun" ayarı da yazılır, yazılmıyorsa onlar da kalır. */
+function flxk_tie_front( array &$ops ) {
+	$lead = null;
+	foreach ( $ops as $op ) {
+		if ( 'wp:page_on_front' === $op['target'] ) {
+			$lead = $op;
+		}
+	}
+	if ( null === $lead || 'same' === $lead['status'] ) {
+		return;
+	}
+	foreach ( $ops as &$op ) {
+		if ( ! in_array( $op['target'], FLXK_FRONT, true ) || 'same' === $op['status'] ) {
+			continue;
+		}
+		$op['tied']  = true;
+		$op['apply'] = $lead['apply'];
+		if ( ! $lead['apply'] ) {
+			$op['status'] = 'manual' === $lead['status'] ? 'manual' : 'keep';
+		} elseif ( in_array( $op['status'], array( 'keep', 'manual' ), true ) ) {
+			$op['status'] = 'change';
+		}
+		if ( isset( $lead['selected'] ) ) {
+			$op['selected'] = $lead['selected'];
+		}
+	}
+	unset( $op );
 }
 
 /** Plan özeti: durum => sayı. */
@@ -747,6 +787,21 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 	if ( ! empty( $opts['pages'] ) ) {
 		$p = flxk_without_skipped( $p, $opts );
 	}
+	if ( isset( $p['wp']['page_on_front'] ) ) { // Adımlar ayrı ayrı planlanır: ana sayfayla gelenler burada belli olur.
+		foreach ( flxk_plan( $preset_id, $p, $opts )['ops'] as $op ) {
+			if ( empty( $op['tied'] ) ) {
+				continue;
+			}
+			if ( $op['apply'] ) {
+				$opts['only']  = isset( $opts['only'] ) ? array_merge( $opts['only'], array( $op['target'] ) ) : null;
+				$opts['force'] = true === ( $opts['force'] ?? null ) ? true : array_merge( (array) ( $opts['force'] ?? array() ), array( $op['target'] ) );
+			} elseif ( 'wp:show_on_front' === $op['target'] ) {
+				unset( $p['wp']['show_on_front'] );
+			} else {
+				unset( $p['theme']['templates']['front-page'] );
+			}
+		}
+	}
 	$open = flxk_unfinished();
 	if ( $open ) {
 		return new WP_Error( 'unfinished', __( 'An earlier change was interrupted. Continue it or undo it first.', 'flx-setup' ), array( 'run' => (string) array_key_first( $open ) ) );
@@ -788,6 +843,7 @@ function flxk_execute( $preset_id, array $p, array $opts = array(), array $meta 
 		'title'   => $meta['title'] ?? '',
 		'source'  => $meta['source'] ?? 'panel',
 		'mig'     => $meta['migration'] ?? '',
+		'patch'   => $meta['patch'] ?? '',
 		'backup'  => array(),
 		'created' => array(),
 		'written' => array(),
@@ -993,6 +1049,14 @@ function flxk_run_finish( array $run ) {
 			'status' => 'applied',
 		);
 		flxk_save_state( $preset_id, $st );
+	}
+	if ( ! empty( $run['patch'] ) ) {
+		$all = flxk_patches();
+		if ( isset( $all[ $run['patch'] ] ) ) {
+			$all[ $run['patch'] ]['status'] = $remaining ? 'pending' : 'applied';
+			$all[ $run['patch'] ]['run']    = $run['id'];
+			flxk_save_patches( $all );
+		}
 	}
 	unset( $run['job'] );
 	flxk_save_run( $run );
