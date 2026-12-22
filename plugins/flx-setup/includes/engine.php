@@ -1110,6 +1110,10 @@ function flxk_run_finish( array $run ) {
 			'at'     => current_time( 'mysql' ),
 			'status' => 'applied',
 		);
+		if ( empty( $st['content_ver'] ) && array_filter( (array) ( $p['content'] ?? array() ), array( 'FLXK_Sections_Service', 'handles' ) ) ) {
+			// Sayfalar bölümlere geçti: sonraki sürümlerin metinleri artık "Yenilikleri gör" ile sunulur.
+			$st['content_ver'] = (string) ( flxk_get_preset( $preset_id )['version'] ?? '' );
+		}
 		flxk_save_state( $preset_id, $st );
 	}
 	if ( ! empty( $run['patch'] ) ) {

@@ -154,6 +154,8 @@ Hangi option'da hangi alanın olduğu, türü ve varsayılanı `flx_settings_sch
 ```
 İlk kurulumda hepsi sırayla uygulanır. Sonra eklenenler panelde "bekleyen güncelleme" olarak listelenir (Önizle, Uygula, Atla). `auto: true` olanlar güncellemeden sonra kendiliğinden uygulanır. Elle değiştirilmiş değerler yine korunur. `id` bir kez yayınlandıktan sonra değişmez.
 
+**Eski sayfayı bölümlere çevirmek:** migration'da sayfayı aynı `key` ile `sections` olarak yazın (`auto` kapalı kalsın; tabandaki tanım da aynı dosya olabilir: `{ "$file": "pages/iletisim.json" }`). Ön ayarın `body` ile yazdığı ve dokunulmamış sayfanın içeriği değişir; başlığı, adresi, SEO alanları ve ID'si kalır. Elle düzenlenmiş sayfa ile sitenin kendi sayfası `manual` olarak listelenir, istenirse satırdan zorlanır. Menüye bağlı header / footer aynı migration'da `navigation` kaydından **sonra** `{ "type": "part", "key": "header", "body": … }` olarak yazılır, yoksa menünün ID'si henüz belli değildir.
+
 Bir migration belirli eklentilerin içerik türlerini ya da ayarlarını kullanıyorsa `"requires": {"plugins": ["flx-wiki"]}` yazın. Eklenti etkin değilse FluxWP Panel onu (gerekli eklentileriyle) kurup etkinleştirir ve migration'ı bekletir; eklenti etkin olduğunda uygulanır (`auto: true` ise kendiliğinden, sonraki istekte). Ön ayarın üstteki `requires` listesi yalnız uyarı ve panelde "Eksik eklentileri kur ve etkinleştir" düğmesidir.
 
 ## Yamalar (AI ve MCP)

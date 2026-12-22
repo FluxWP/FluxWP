@@ -200,6 +200,10 @@ final class FLXK_Sections_Service {
 			return array( 'mode' => FLXK_Val::str( flxk_target_hash( 'content:' . $type . ':' . $key ) ) === $owned ? 'replace' : 'manual', 'id' => $id, 'record' => null );
 		}
 		$filled = '' !== trim( FLXK_Val::str( get_post_field( 'post_content', $id, 'raw' ) ) );
+		if ( $filled && empty( $opts['whole'] ) ) {
+			// An update of the preset, and the page is the site's own: nobody chose to give it up.
+			return array( 'mode' => 'manual', 'id' => $id, 'record' => null );
+		}
 		return array( 'mode' => $filled && 'fill' === ( $opts['mode'] ?? '' ) ? 'skip' : 'replace', 'id' => $id, 'record' => null );
 	}
 
