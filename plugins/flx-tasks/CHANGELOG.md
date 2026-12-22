@@ -1,5 +1,12 @@
 # Flux Tasks — Değişiklikler
 
+## 0.20.6
+
+- Ekran tam sayfa düzenini koruyarak sayfa yenilenmeden açılıyor (Flux GraphQL 0.10.0 gerekir).
+- Etiket ve durum yazıları seçilen her renkte okunur.
+- Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
+
 ## 0.20.5
 
 - Tarayıcıya gönderilen statik dosyalar artık ortak /assets/ dizininde içerik değişene kadar sabit kalan adlarla yayımlanır. Eski dosya adreslerini kullanan sayfa ve CDN önbelleklerini güncellemeden sonra temizleyin.

@@ -8,6 +8,8 @@
 - **Kuyruk:** sayfa yalnız görünürken yenilenir (en sık 10 saniyede bir).
 - Kayıtlar sayfası `s` arama bağlantısını açar; posta kutusundaki "Kayıtlarda aç" ilgili kaydı bulur.
 - Klasik PHP görünümleri, form işleyicileri ve bunların JS/CSS dosyaları kaldırıldı. `flxi/v1` REST uçları durur.
+- Şablonlar sayfası WordPress düzenleyicisini beklemeden açılır; düzenleyici arkadan gelir.
+- Sayfalar daha az iş yükler: ayarlar tek sorguda okunur, eklentinin dosyaları her açılışta yeniden taranmaz, ekranın verisi yalnız gereken GraphQL şemasıyla hazırlanır (Flux GraphQL 0.10.0 ile).
 
 ## 1.36.2
 
