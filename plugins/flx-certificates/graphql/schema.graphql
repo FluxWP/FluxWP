@@ -216,11 +216,11 @@ type FlxCertificateBulkPayload {
   """
   errors: [FlxUserError!]!
   """Messages queued."""
-  queued: Int
+  queued: Int!
   """Classic bulk or queue address, or empty."""
-  redirect: String
+  redirect: String!
   """Rows changed."""
-  updated: Int
+  updated: Int!
 }
 
 """What a bulk send would do."""
@@ -482,7 +482,7 @@ type FlxCertificateDeletePayload {
   """
   clientMutationId: String
   """Deleted."""
-  deleted: Boolean
+  deleted: Boolean!
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
@@ -1036,9 +1036,9 @@ type FlxCertificateLookupPayload {
   """
   errors: [FlxUserError!]!
   """The sentence shown on the page."""
-  message: String
+  message: String!
   """Accepted."""
-  ok: Boolean
+  ok: Boolean!
 }
 
 """A picture or PDF in the media library."""
@@ -1344,7 +1344,7 @@ type FlxCertificatePersonDeletePayload {
   """
   clientMutationId: String
   """Removed."""
-  deleted: Boolean
+  deleted: Boolean!
   """
   Input problems to show next to the form fields. Empty when the mutation succeeded.
   """
@@ -1574,7 +1574,7 @@ type FlxCertificateSendPayload {
   """
   errors: [FlxUserError!]!
   """One result per channel."""
-  results: [FlxCertificateSendResult!]
+  results: [FlxCertificateSendResult!]!
 }
 
 """One channel of a send."""
@@ -1622,7 +1622,7 @@ type FlxCertificateSendToPayload {
   """
   errors: [FlxUserError!]!
   """Result."""
-  results: [FlxCertificateSendResult!]
+  results: [FlxCertificateSendResult!]!
 }
 
 """Input for the flxCertificateSetReferrer mutation."""

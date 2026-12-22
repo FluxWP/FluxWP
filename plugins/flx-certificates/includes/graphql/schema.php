@@ -1196,15 +1196,15 @@ flx_gql_mutation(
 		),
 		'output'      => array(
 			'updated'  => array(
-				'type' => 'Int', 'description' => __( 'Rows changed.', 'flx-certificates' ),
+				'type' => 'Int!', 'description' => __( 'Rows changed.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): int => is_array( $payload ) ? FLXS_Val::int( $payload['updated'] ?? 0 ) : 0,
 			),
 			'queued'   => array(
-				'type' => 'Int', 'description' => __( 'Messages queued.', 'flx-certificates' ),
+				'type' => 'Int!', 'description' => __( 'Messages queued.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): int => is_array( $payload ) ? FLXS_Val::int( $payload['queued'] ?? 0 ) : 0,
 			),
 			'redirect' => array(
-				'type' => 'String', 'description' => __( 'Classic bulk or queue address, or empty.', 'flx-certificates' ),
+				'type' => 'String!', 'description' => __( 'Classic bulk or queue address, or empty.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): string => is_array( $payload ) ? FLXS_Val::str( $payload['redirect'] ?? '' ) : '',
 			),
 		),
@@ -1226,7 +1226,7 @@ flx_gql_mutation(
 		),
 		'output'      => array(
 			'deleted' => array(
-				'type' => 'Boolean', 'description' => __( 'Deleted.', 'flx-certificates' ),
+				'type' => 'Boolean!', 'description' => __( 'Deleted.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): bool => is_array( $payload ) && ! empty( $payload['deleted'] ),
 			),
 		),
@@ -1250,7 +1250,7 @@ flx_gql_mutation(
 		),
 		'output'      => array(
 			'results' => array(
-				'type' => '[FlxCertificateSendResult!]', 'description' => __( 'One result per channel.', 'flx-certificates' ),
+				'type' => '[FlxCertificateSendResult!]!', 'description' => __( 'One result per channel.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): array => is_array( $payload ) && is_array( $payload['results'] ?? null ) ? $payload['results'] : array(),
 			),
 		),
@@ -1285,7 +1285,7 @@ flx_gql_mutation(
 		),
 		'output'      => array(
 			'results' => array(
-				'type' => '[FlxCertificateSendResult!]', 'description' => __( 'Result.', 'flx-certificates' ),
+				'type' => '[FlxCertificateSendResult!]!', 'description' => __( 'Result.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): array => is_array( $payload ) && is_array( $payload['results'] ?? null ) ? $payload['results'] : array(),
 			),
 		),
@@ -1383,7 +1383,7 @@ flx_gql_mutation(
 		),
 		'output'      => array(
 			'deleted' => array(
-				'type' => 'Boolean', 'description' => __( 'Removed.', 'flx-certificates' ),
+				'type' => 'Boolean!', 'description' => __( 'Removed.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): bool => is_array( $payload ) && ! empty( $payload['deleted'] ),
 			),
 		),
@@ -1406,11 +1406,11 @@ flx_gql_mutation(
 		),
 		'output'      => array(
 			'ok'      => array(
-				'type' => 'Boolean', 'description' => __( 'Accepted.', 'flx-certificates' ),
+				'type' => 'Boolean!', 'description' => __( 'Accepted.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): bool => is_array( $payload ) && ! empty( $payload['ok'] ),
 			),
 			'message' => array(
-				'type' => 'String', 'description' => __( 'The sentence shown on the page.', 'flx-certificates' ),
+				'type' => 'String!', 'description' => __( 'The sentence shown on the page.', 'flx-certificates' ),
 				'resolve' => static fn( $payload ): string => is_array( $payload ) ? FLXS_Val::str( $payload['message'] ?? '' ) : '',
 			),
 		),
