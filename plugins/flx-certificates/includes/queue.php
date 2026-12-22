@@ -215,7 +215,7 @@ function flxs_queue_runner_name() {
 	if ( function_exists( 'as_schedule_single_action' ) ) {
 		return 'Action Scheduler';
 	}
-	return ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ? 'WP-Cron (sunucu cron\'u)' : 'WP-Cron';
+	return ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ? __( 'WP-Cron (server cron)', 'flx-certificates' ) : 'WP-Cron';
 }
 
 function flxs_acquire_lock( $ttl = 90 ) {

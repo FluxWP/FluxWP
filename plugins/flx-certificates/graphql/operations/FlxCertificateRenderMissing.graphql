@@ -1,0 +1,9 @@
+mutation FlxCertificateRenderMissing($input: FlxCertificateRenderMissingInput!) {
+  flxCertificateRenderMissing(input: $input) {
+    created
+    failed
+    queued
+    left
+    errors { field message }
+  }
+}

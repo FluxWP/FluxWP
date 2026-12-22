@@ -155,6 +155,18 @@ enum FlxCertificateChannel {
   WHATSAPP
 }
 
+"""Result of a system check."""
+enum FlxCertificateCheckStatus {
+  """Does not work."""
+  ERROR
+  """For information."""
+  INFO
+  """In place."""
+  OK
+  """Works, needs attention."""
+  WARNING
+}
+
 """A template, event or referrer in a filter."""
 type FlxCertificateChoice {
   """Whether a template is active."""
@@ -623,6 +635,34 @@ type FlxCertificateRecordsMeta {
   templates: [FlxCertificateChoice!]!
 }
 
+"""Input for the flxCertificateRenderMissing mutation."""
+input FlxCertificateRenderMissingInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxCertificateRenderMissing mutation."""
+type FlxCertificateRenderMissingPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Certificates whose files were made."""
+  created: Int!
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Certificates that could not be drawn."""
+  failed: Int!
+  """Certificates that still miss a file."""
+  left: Int!
+  """Certificates handed to the background worker."""
+  queued: Int!
+}
+
 """Input for the flxCertificateSend mutation."""
 input FlxCertificateSendInput {
   """Channels."""
@@ -771,6 +811,32 @@ enum FlxCertificateStatus {
   REVOKED
 }
 
+"""State of the certificates setup."""
+type FlxCertificateSystem {
+  """Checks, by heading."""
+  checks: [FlxCertificateSystemCheck!]!
+  """Certificates without a PDF or an image that the server can make."""
+  missingFiles: Int!
+}
+
+"""One system check."""
+type FlxCertificateSystemCheck {
+  """Name of that page."""
+  actionLabel: String
+  """Page that solves it."""
+  actionUrl: String
+  """Heading the check is listed under."""
+  group: String!
+  """Check key."""
+  key: String!
+  """What is checked."""
+  label: String!
+  """Result in words."""
+  message: String!
+  """Result."""
+  status: FlxCertificateCheckStatus!
+}
+
 """A template the new-certificate screen can use."""
 type FlxCertificateTemplateOption {
   """Active."""
@@ -899,6 +965,13 @@ extend type RootMutation {
     """Input for the flxCertificatePersonSave mutation"""
     input: FlxCertificatePersonSaveInput!
   ): FlxCertificatePersonSavePayload
+  """
+  Makes the missing PDF and image of a few certificates. Call it again while some are left.
+  """
+  flxCertificateRenderMissing(
+    """Input for the flxCertificateRenderMissing mutation"""
+    input: FlxCertificateRenderMissingInput!
+  ): FlxCertificateRenderMissingPayload
   """Queues the certificate to its holder."""
   flxCertificateSend(
     """Input for the flxCertificateSend mutation"""
@@ -986,6 +1059,10 @@ extend type RootQuery {
   ): FlxCertificateRecordsMeta!
   """Pages of the Certificates screen for the viewer."""
   flxCertificateShell: FlxCertificateShell!
+  """
+  System checks of the certificates. Run on every request; no outside call is made.
+  """
+  flxCertificateSystem: FlxCertificateSystem!
   """
   Public verification. Unknown codes are empty. The fields are the ones the public page shows.
   """

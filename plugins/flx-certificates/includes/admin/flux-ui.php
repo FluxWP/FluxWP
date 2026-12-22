@@ -24,7 +24,6 @@ function flxs_island_pages(): array {
 			'flxs-toplu'       => 'flxs_page_bulk',
 			'flxs-sablonlar'   => 'flxs_page_templates',
 			'flxs-ayarlar'     => 'flxs_page_settings',
-			'flxs-sistem'      => 'flxs_page_system',
 		),
 		FLXS_Shell_Service::pages()
 	);
@@ -177,6 +176,9 @@ function flxs_preload_for( string $start ): array {
 		case 'person':
 			$out[] = array( 'FlxCertificatePerson', array( 'id' => $id ) );
 			$out[] = array( 'FlxCertificatePersonMessages', array( 'personId' => $id ) );
+			break;
+		case 'system':
+			$out[] = array( 'FlxCertificateSystem', array() );
 			break;
 		case 'logs':
 			$filter = array_filter(

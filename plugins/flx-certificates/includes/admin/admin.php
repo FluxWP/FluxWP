@@ -5,7 +5,6 @@ require_once __DIR__ . '/flux-ui.php';
 require_once __DIR__ . '/page-certificates.php';
 require_once __DIR__ . '/export.php';
 require_once __DIR__ . '/ecards.php';
-require_once __DIR__ . '/page-system.php';
 require_once __DIR__ . '/page-people.php';
 require_once __DIR__ . '/page-dashboard.php';
 require_once __DIR__ . '/page-events.php';

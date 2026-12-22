@@ -13,3 +13,15 @@ function flxs_can_dashboard(): bool {}
 
 /** @return bool */
 function flxs_iletisim_active(): bool {}
+
+/** @return list<array<string, mixed>> */
+function flxs_system_checks(): array {}
+
+/** @return bool */
+function flxs_render_available(): bool {}
+
+/** @return int|list<int> */
+function flxs_certificates_missing_files( mixed $limit = 0 ): int|array {}
+
+/** @return array{0: int, 1: int, 2: int} */
+function flxs_render_missing( mixed $limit = 25 ): array {}
