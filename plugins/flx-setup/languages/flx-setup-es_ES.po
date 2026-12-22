@@ -670,6 +670,9 @@ msgstr "%s: los campos secretos (contraseña, clave, token) no pueden estar en u
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "La opción \"%s\" no se puede escribir mediante un ajuste preestablecido."
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: «purpose» debe ser uno de: %2$s."
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr "%s: solo una página o una entrada puede tener \"sections\"."
 
@@ -924,6 +927,9 @@ msgstr "Entradas y otros contenidos"
 
 msgid "Colour palette, fonts and block styles"
 msgstr "Paleta de colores, fuentes y estilos de bloques"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "se muestra en lugar de su menú actual; el suyo no se borra"
 
 msgid "The text is the same; the layout or other details differ."
 msgstr "El texto es el mismo; cambian el diseño u otros detalles."

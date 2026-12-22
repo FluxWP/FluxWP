@@ -143,6 +143,9 @@ $bad = $v1; $bad['content'][0]['sections'][1]['key'] = 'intro';
 qa( is_wp_error( flxk_validate( $bad ) ), 'format: a key used twice on a page is refused' );
 $bad = $v1; $bad['content'][0]['sections'][1]['heading'] = 'x';
 qa( is_wp_error( flxk_validate( $bad ) ) && str_contains( flxk_validate( $bad )->get_error_message(), 'heading' ), 'format: a field outside "data" is refused and named' );
+$bad                          = $v1;
+$bad['content'][0]['purpose'] = 'landing';
+qa( is_wp_error( flxk_validate( $bad ) ) && str_contains( flxk_validate( $bad )->get_error_message(), 'home, about, contact' ), 'format: an unknown purpose is refused and the known ones are named' );
 
 /* ---------- A: empty site ---------- */
 $install( $v1 );

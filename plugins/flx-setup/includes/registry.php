@@ -286,6 +286,10 @@ function flxk_validate( array $p, $is_patch = false ) {
  * @return string[] hatalar
  */
 function flxk_validate_sections( array $c, $at ) {
+	if ( isset( $c['purpose'] ) && ! in_array( $c['purpose'], FLXK_Site_Service::purposes(), true ) ) {
+		/* translators: 1: yer, 2: geçerli değerler */
+		return array( sprintf( __( '%1$s: "purpose" must be one of: %2$s.', 'flx-setup' ), $at, implode( ', ', FLXK_Site_Service::purposes() ) ) );
+	}
 	if ( ! isset( $c['sections'] ) ) {
 		return array();
 	}

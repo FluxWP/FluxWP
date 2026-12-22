@@ -17,6 +17,9 @@ final class FLXK_Preview_Service {
 	/** Name of the token in the address. */
 	private const ARG = 'flx_preset_preview';
 
+	/** Added to a section preview of Flux Blocks: only its look changes, no bars and nothing that moves. */
+	private const FRAME = 'flx_frame';
+
 	/** IDs of what only exists in the preview start here. */
 	private const STAND_IN = 2000000000;
 
@@ -24,7 +27,16 @@ final class FLXK_Preview_Service {
 	public static function init(): void {
 		if ( isset( $_GET[ self::ARG ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the token is the check.
 			add_action( 'wp_loaded', array( self::class, 'open' ), 20 );
+		} elseif ( isset( $_GET[ self::FRAME ], $_GET['flx_section_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only; Flux Blocks checks the token.
+			self::frame();
 		}
+	}
+
+	/** The page is shown small, inside the screen. */
+	private static function frame(): void {
+		add_filter( 'show_admin_bar', '__return_false', 999 );
+		add_filter( 'wp_lazy_loading_enabled', '__return_false', 999 );
+		add_action( 'wp_footer', array( self::class, 'calm' ), 99 );
 	}
 
 	/**
@@ -53,7 +65,11 @@ final class FLXK_Preview_Service {
 			'frame'   => $frame,
 		);
 		if ( 'patch' === $kind && FLXK_Section_Patches_Service::handles( $id ) ) {
-			return FLXK_Section_Patches_Service::link( $id, FLXK_Val::strings( $opts['only'] ?? array() ) );
+			$link = FLXK_Section_Patches_Service::link( $id, FLXK_Val::strings( $opts['only'] ?? array() ) );
+			if ( $frame && is_array( $link ) ) {
+				$link['after'] = add_query_arg( self::FRAME, '1', $link['after'] );
+			}
+			return $link;
 		}
 		$page = self::page( $ask );
 		if ( $page instanceof WP_Error ) {
@@ -269,9 +285,7 @@ final class FLXK_Preview_Service {
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
 		add_filter( 'redirect_canonical', '__return_false' );
 		if ( FLXK_Val::bool( $ask['frame'] ?? false ) ) {
-			add_filter( 'show_admin_bar', '__return_false', 999 );
-			add_filter( 'wp_lazy_loading_enabled', '__return_false', 999 );
-			add_action( 'wp_footer', array( self::class, 'calm' ), 99 );
+			self::frame();
 		} else {
 			add_action( 'wp_footer', array( self::class, 'bar' ), 99 );
 		}

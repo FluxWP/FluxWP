@@ -670,6 +670,9 @@ msgstr "%s: لا يمكن أن تكون الحقول السرية (كلمة ال
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "لا يمكن كتابة الخيار \"%s\" بواسطة إعداد مسبق."
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: يجب أن تكون \"purpose\" إحدى القيم: %2$s."
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr "%s: يمكن أن تحتوي الصفحة أو المقالة فقط على \"sections\"."
 
@@ -948,6 +951,9 @@ msgstr "المقالات والمحتوى الآخر"
 
 msgid "Colour palette, fonts and block styles"
 msgstr "لوحة الألوان والخطوط وأنماط المكونات"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "تظهر بدل قائمتك الحالية، ولا تُحذف قائمتك"
 
 msgid "The text is the same; the layout or other details differ."
 msgstr "النص نفسه؛ يختلف التخطيط أو تفاصيل أخرى."

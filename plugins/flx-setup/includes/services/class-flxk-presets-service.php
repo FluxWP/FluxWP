@@ -336,19 +336,21 @@ final class FLXK_Presets_Service {
 			return $p;
 		}
 		$counts = array( 'add' => 0, 'change' => 0, 'manual' => 0, 'keep' => 0, 'same' => 0 );
+		$page   = array_filter( $p['rows'], static fn( array $r ): bool => 'same' !== $r['status'] ) ? 'change' : 'same';
 		$rows   = array(
 			array(
 				'target'     => $p['target'],
 				'parent'     => null,
 				'what'       => $p['page'],
 				'detail'     => __( 'Page', 'flx-setup' ) . ' · /' . $p['slug'] . '/',
-				'status'     => 'change',
+				'status'     => $page,
 				'old'        => self::text( '' ),
 				'new'        => self::text( '' ),
 				'note'       => '',
 				'canPreview' => true,
 			),
 		);
+		$counts[ $page ] += $p['rows'] ? 1 : 0;
 		foreach ( $p['rows'] as $r ) {
 			if ( isset( $counts[ $r['status'] ] ) ) {
 				++$counts[ $r['status'] ];
@@ -566,6 +568,8 @@ final class FLXK_Presets_Service {
 				$new_val = self::content( $type, $new_arr );
 				if ( ! empty( $op['page'] ) ) {
 					$detail .= self::place_detail( FLXK_Val::str( $op['place'] ?? '' ) );
+				} elseif ( 'navigation' === $type && 'add' === ( $op['status'] ?? '' ) && flxk_site_has_menu() ) {
+					$detail .= ' · ' . __( 'shown in place of the menu you have now; yours is not deleted', 'flx-setup' );
 				} elseif ( $old_val === $new_val && 'same' !== FLXK_Val::str( $op['status'] ?? '' ) ) {
 					$detail = trim( $detail . ' · ' . __( 'The text is the same; the layout or other details differ.', 'flx-setup' ), ' ·' );
 				}

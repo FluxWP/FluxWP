@@ -280,8 +280,8 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
         <Card>
           <Empty
             icon={<ListChecks size={28} aria-hidden="true" />}
-            title={filter ? t('No rows with this status') : t('Nothing to change')}
-            body={filter ? '' : t('The site already has every value.')}
+            title={filter ? t('No rows with this status') : of.kind === 'PATCH' ? t('Nothing is waiting here') : t('Nothing to change')}
+            body={filter ? '' : of.kind === 'PATCH' ? t('This change was already decided. What was applied is in the history.') : t('The site already has every value.')}
           />
         </Card>
       )}

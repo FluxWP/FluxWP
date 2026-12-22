@@ -125,11 +125,12 @@ final class FLXK_Section_Patches_Service {
 		$now    = FLXBK_Section_Service::base( $post->post_content );
 		$rows   = array();
 		$warn   = array();
-		if ( $now !== $p['base'] ) {
+		$ops    = 'pending' === ( flxk_patches()[ $id ]['status'] ?? '' ) ? $p['ops'] : array(); // Nothing is left of a change that was decided.
+		if ( $ops && $now !== $p['base'] ) {
 			$warn[] = __( 'The page was changed after this was proposed. What you see is the difference to the page as it is now.', 'flx-setup' );
 		}
 		$content = $post->post_content;
-		foreach ( $p['ops'] as $n => $op ) {
+		foreach ( $ops as $n => $op ) {
 			$r = FLXBK_Section_Service::apply( $content, array( $op ) );
 			if ( $r instanceof WP_Error ) {
 				$warn[] = __( 'A part of this change no longer fits the page:', 'flx-setup' ) . ' ' . $r->get_error_message();

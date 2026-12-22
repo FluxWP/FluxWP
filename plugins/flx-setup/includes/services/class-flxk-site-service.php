@@ -49,6 +49,15 @@ final class FLXK_Site_Service {
 		'donate'  => '/"type":"donate"|wp:flxb?\/(?:donat|bagis)|\[flxb_/',
 	);
 
+	/**
+	 * What a page of a preset can be for ("purpose").
+	 *
+	 * @return list<string>
+	 */
+	public static function purposes(): array {
+		return array_keys( self::WORDS );
+	}
+
 	/* ---------- Pages ---------- */
 
 	/**

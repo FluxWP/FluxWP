@@ -34,7 +34,7 @@ export function Unfinished() {
       <TriangleAlert />
       <AlertTitle className="flxkp-wrap">{t('A change was interrupted: %s', u.title)}</AlertTitle>
       <AlertDescription>
-        <p>{t('%1$d of %2$d steps are done (%3$s). Finish it or take it back; until then nothing else can be applied.', u.done, u.total, u.at)}</p>
+        <span>{t('%1$d of %2$d steps are done (%3$s). Finish it or take it back; until then nothing else can be applied.', u.done, u.total, u.at)}</span>
         {steps && <RunBar state={steps} t={t} />}
       </AlertDescription>
       <AlertAction>

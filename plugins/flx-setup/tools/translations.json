@@ -2682,5 +2682,49 @@
   "zh": "撤销此更改？已更改的内容将恢复原状，新建的页面会移至回收站。",
   "ar": "هل تريد التراجع عن هذا التغيير؟ يعود ما تغيّر إلى حاله السابق، وتُنقل الصفحات التي أنشأها إلى سلة المهملات.",
   "ru": "Отменить это изменение? Изменённое вернётся к прежнему виду, а созданные страницы переместятся в корзину."
+ },
+ "Nothing is waiting here": {
+  "tr": "Burada bekleyen bir şey yok",
+  "de": "Hier wartet nichts",
+  "es": "No hay nada pendiente aquí",
+  "fr": "Rien n’attend ici",
+  "pt-br": "Não há nada pendente aqui",
+  "ja": "ここに保留中のものはありません",
+  "zh": "这里没有待处理的内容",
+  "ar": "لا شيء في الانتظار هنا",
+  "ru": "Здесь ничего не ожидает"
+ },
+ "This change was already decided. What was applied is in the history.": {
+  "tr": "Bu değişiklik için karar verildi. Uygulananlar geçmişte görünür.",
+  "de": "Über diese Änderung wurde bereits entschieden. Was angewendet wurde, steht im Verlauf.",
+  "es": "Este cambio ya se decidió. Lo aplicado está en el historial.",
+  "fr": "Cette modification a déjà été traitée. Ce qui a été appliqué figure dans l’historique.",
+  "pt-br": "Esta alteração já foi decidida. O que foi aplicado está no histórico.",
+  "ja": "この変更はすでに処理済みです。適用された内容は履歴にあります。",
+  "zh": "此更改已处理。已应用的内容可在历史记录中查看。",
+  "ar": "سبق البت في هذا التغيير. ما طُبّق موجود في السجل.",
+  "ru": "По этому изменению решение уже принято. Применённое есть в истории."
+ },
+ "shown in place of the menu you have now; yours is not deleted": {
+  "tr": "şimdiki menünüzün yerine bu görünür; sizinki silinmez",
+  "de": "wird statt Ihres jetzigen Menüs gezeigt; Ihres wird nicht gelöscht",
+  "es": "se muestra en lugar de su menú actual; el suyo no se borra",
+  "fr": "affiché à la place de votre menu actuel ; le vôtre n’est pas supprimé",
+  "pt-br": "aparece no lugar do seu menu atual; o seu não é apagado",
+  "ja": "現在のメニューの代わりに表示されます（元のメニューは削除されません）",
+  "zh": "将代替您当前的菜单显示；您的菜单不会被删除",
+  "ar": "تظهر بدل قائمتك الحالية، ولا تُحذف قائمتك",
+  "ru": "показывается вместо вашего нынешнего меню; ваше не удаляется"
+ },
+ "%1$s: \"purpose\" must be one of: %2$s.": {
+  "tr": "%1$s: \"purpose\" şunlardan biri olmalı: %2$s.",
+  "de": "%1$s: „purpose“ muss einer dieser Werte sein: %2$s.",
+  "es": "%1$s: «purpose» debe ser uno de: %2$s.",
+  "fr": "%1$s : « purpose » doit être l’une de ces valeurs : %2$s.",
+  "pt-br": "%1$s: \"purpose\" deve ser um destes: %2$s.",
+  "ja": "%1$s：「purpose」は次のいずれかにしてください：%2$s。",
+  "zh": "%1$s：“purpose”必须是以下之一：%2$s。",
+  "ar": "%1$s: يجب أن تكون \"purpose\" إحدى القيم: %2$s.",
+  "ru": "%1$s: «purpose» должно быть одним из: %2$s."
  }
 }

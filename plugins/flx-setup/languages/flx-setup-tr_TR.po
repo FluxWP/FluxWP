@@ -670,6 +670,9 @@ msgstr "%s: gizli alanlar (şifre, anahtar, token) şablonda olamaz."
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "\"%s\" ayarı ön ayarla yazılamaz."
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: \"purpose\" şunlardan biri olmalı: %2$s."
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr "%s: \"sections\" yalnız sayfada ya da yazıda olabilir."
 
@@ -924,6 +927,9 @@ msgstr "Yazılar ve diğer içerik"
 
 msgid "Colour palette, fonts and block styles"
 msgstr "Renk paleti, yazı tipleri ve blok stilleri"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "şimdiki menünüzün yerine bu görünür; sizinki silinmez"
 
 msgid "The text is the same; the layout or other details differ."
 msgstr "Metin aynı; düzen ya da başka ayrıntılar farklı."

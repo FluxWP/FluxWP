@@ -670,6 +670,9 @@ msgstr "%s: Geheimfelder (Passwort, Schlüssel, Token) dürfen nicht in einer Vo
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "Die Option „%s“ kann nicht von einer Voreinstellung geschrieben werden."
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: „purpose“ muss einer dieser Werte sein: %2$s."
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr "%s: Nur eine Seite oder ein Beitrag kann \"sections\" haben."
 
@@ -924,6 +927,9 @@ msgstr "Beiträge und andere Inhalte"
 
 msgid "Colour palette, fonts and block styles"
 msgstr "Farbpalette, Schriften und Blockstile"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "wird statt Ihres jetzigen Menüs gezeigt; Ihres wird nicht gelöscht"
 
 msgid "The text is the same; the layout or other details differ."
 msgstr "Der Text ist gleich; Layout oder andere Details unterscheiden sich."

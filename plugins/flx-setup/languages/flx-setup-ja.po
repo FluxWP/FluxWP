@@ -670,6 +670,9 @@ msgstr "%s: 秘密フィールド (パスワード、キー、トークン) を�
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "「%s」オプションはプリセットで書き込むことはできません。"
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s：「purpose」は次のいずれかにしてください：%2$s。"
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr "%s: \"sections\" を持てるのはページか投稿だけです。"
 
@@ -918,6 +921,9 @@ msgstr "投稿とその他のコンテンツ"
 
 msgid "Colour palette, fonts and block styles"
 msgstr "カラーパレット、フォント、ブロックスタイル"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "現在のメニューの代わりに表示されます（元のメニューは削除されません）"
 
 msgid "The text is the same; the layout or other details differ."
 msgstr "テキストは同じですが、レイアウトなどの詳細が異なります。"

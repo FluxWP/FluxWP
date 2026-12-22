@@ -670,6 +670,9 @@ msgstr ""
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr ""
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr ""
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr ""
 
@@ -923,6 +926,9 @@ msgid "Posts and other content"
 msgstr ""
 
 msgid "Colour palette, fonts and block styles"
+msgstr ""
+
+msgid "shown in place of the menu you have now; yours is not deleted"
 msgstr ""
 
 msgid "The text is the same; the layout or other details differ."

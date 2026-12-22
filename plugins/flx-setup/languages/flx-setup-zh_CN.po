@@ -670,6 +670,9 @@ msgstr "%s:秘密字段(密码、密钥、令牌)不能位于预设中。"
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "“%s”选项不能由预设写入。"
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s：“purpose”必须是以下之一：%2$s。"
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr "%s：只有页面或文章可以有 \"sections\"。"
 
@@ -918,6 +921,9 @@ msgstr "文章和其他内容"
 
 msgid "Colour palette, fonts and block styles"
 msgstr "调色板、字体和区块样式"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "将代替您当前的菜单显示；您的菜单不会被删除"
 
 msgid "The text is the same; the layout or other details differ."
 msgstr "文字相同；布局或其他细节不同。"

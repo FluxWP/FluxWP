@@ -670,6 +670,9 @@ msgstr "%s: секретные поля (пароль, ключ, токен) н�
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "Опция «%s» не может быть записана с помощью предустановки."
 
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: «purpose» должно быть одним из: %2$s."
+
 msgid "%s: only a page or a post can have \"sections\"."
 msgstr "%s: \"sections\" может быть только у страницы или записи."
 
@@ -930,6 +933,9 @@ msgstr "Записи и другое содержимое"
 
 msgid "Colour palette, fonts and block styles"
 msgstr "Палитра, шрифты и стили блоков"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "показывается вместо вашего нынешнего меню; ваше не удаляется"
 
 msgid "The text is the same; the layout or other details differ."
 msgstr "Текст тот же; отличаются макет или другие детали."
