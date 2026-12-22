@@ -31,8 +31,10 @@ body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
 	display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 38px; padding: 0 14px;
 	border: 0; border-radius: 9px; background: transparent; color: var(--flxa-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
-.flxa-pf-tab:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
-.flxa-pf-tab.is-on { background: var(--flxa-accent-soft); color: var(--flxa-accent-strong); font-weight: 800; }
+.flxa-pf-tab, .flxa-pf-cbtn, .flxa-pf-reset { transition: background-color var(--flxa-t-color), color var(--flxa-t-color); }
+.flxa-pf-tab:hover { background: var(--flxa-hover); color: var(--flxa-text); }
+.flxa-pf-tab.is-on { background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 800; }
+.flxa-pf-tab.is-on:hover { background: var(--flxa-sel-hover); }
 .flxa-pf-tab:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; }
 
 /* Paneller + kartlar */
@@ -52,14 +54,14 @@ body.flxa-pf:not(.flxa-appmode) .wrap { max-width: 1040px; }
 .flxa-pf-ctools { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
 .flxa-pf-card:hover > .flxa-pf-ctools, .flxa-pf-ctools:focus-within { opacity: 1; }
 .flxa-pf-cbtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--flxa-muted); cursor: pointer; }
-.flxa-pf-cbtn:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+.flxa-pf-cbtn:hover { background: var(--flxa-hover); color: var(--flxa-text); }
 .flxa-pf-cbtn:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; }
 .flxa-pf-grip { cursor: grab; }
 .flxa-pf-grip { display: none; }
 @media (hover: hover) and (min-width: 901px) { .flxa-pf-grip { display: inline-flex; } }
 @media (hover: none) { .flxa-pf-ctools { opacity: 1; } }
 .flxa-pf-reset { flex: none; margin-left: auto; min-height: 38px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--flxa-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.flxa-pf-reset:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+.flxa-pf-reset:hover { background: var(--flxa-hover); color: var(--flxa-text); }
 .flxa-pf-card { background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: var(--flxa-radius); box-shadow: var(--flxa-shadow); padding: 4px 20px 8px; min-width: 0; container-type: inline-size; }
 .flxa-pf-card > .flxa-pf-card-title, .flxa-pf-card > h2, .flxa-pf-card > h3 { margin: 0 -20px; padding: 16px 20px 12px; font-size: 15px; font-weight: 800; letter-spacing: -.005em; color: var(--flxa-text); border-bottom: 1px solid var(--flxa-border); }
 .flxa-pf-card .form-table { margin: 0; border: 0; box-shadow: none; background: transparent; }
@@ -113,7 +115,7 @@ body.flxa-pf-pending #your-profile { visibility: hidden; animation: flxa-pf-reve
 .flxa-pf-av-pick { position: absolute; inset: 0; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(12, 13, 22, .45); color: #fff; cursor: pointer; opacity: 0; transition: opacity .15s; padding: 0; }
 .flxa-pf-av:hover .flxa-pf-av-pick, .flxa-pf-av-pick:focus-visible { opacity: 1; }
 .flxa-pf-av-del, .flxa-pf-av-style { position: absolute; z-index: 2; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid var(--flxa-surface); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity .15s; font: inherit; }
-.flxa-pf-av-del { top: -4px; right: -4px; background: var(--flxa-error); color: #fff; font-size: 16px; line-height: 1; }
+.flxa-pf-av-del { top: -4px; right: -4px; background: var(--flxa-danger); color: var(--flxa-on-danger); font-size: 16px; line-height: 1; }
 .flxa-pf-av-style { right: -4px; bottom: -2px; background: var(--flxa-surface-3); color: var(--flxa-text); }
 .flxa-pf-av:hover .flxa-pf-av-del, .flxa-pf-av:hover .flxa-pf-av-style, .flxa-pf-av-del:focus-visible, .flxa-pf-av-style:focus-visible { opacity: 1; }
 .flxa-pf-av [hidden] { display: none !important; }

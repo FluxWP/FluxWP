@@ -1,18 +1,24 @@
 /* Flux Admin · WhatsApp / Görevler ekranlarında uygulama geçiş düğmesi (sol kenar, dikey ortada). */
 .flxa-sw { position: fixed; left: 0; top: 50%; z-index: 100050; transform: translateY(-50%); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-.flxa-sw-tab { display: flex; align-items: center; justify-content: center; width: 14px; height: 56px; padding: 0; border: 0; border-radius: 0 10px 10px 0; background: rgba(20, 32, 26, .55); color: #fff; cursor: pointer; opacity: .55; transition: width .15s, opacity .15s; -webkit-tap-highlight-color: transparent; }
-.flxa-sw-tab:hover, .flxa-sw-tab:focus-visible, .flxa-sw.is-open .flxa-sw-tab { width: 22px; opacity: 1; outline: none; }
+.flxa-sw-tab { display: flex; align-items: center; justify-content: center; width: 14px; height: 56px; padding: 0; border: 0; border-radius: 0 10px 10px 0; background: rgba(20, 32, 26, .55); color: #fff; cursor: pointer; opacity: .75; transition: width .14s ease, opacity .14s ease; -webkit-tap-highlight-color: transparent; }
+.flxa-sw-tab:hover, .flxa-sw-tab:focus-visible, .flxa-sw.is-open .flxa-sw-tab { width: 22px; opacity: 1; outline: none; background: rgba(20, 32, 26, .85); }
+.flxa-sw-tab:focus-visible, .flxa-sw-menu a:focus-visible { outline: 2px solid var(--flxa-focus, #6B7280); outline-offset: 1px; }
 .flxa-sw-tab svg { width: 12px; height: 12px; }
 .flxa-sw-menu { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 12px 40px rgba(0, 0, 0, .22); min-width: 168px; }
 .flxa-sw-menu[hidden] { display: none; }
 .flxa-sw-menu a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #16181D; text-decoration: none; font-size: 14px; font-weight: 600; }
-.flxa-sw-menu a:hover, .flxa-sw-menu a:focus { background: #F0EFEC; outline: none; }
-.flxa-sw-menu a.is-current { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 13%, #fff); color: color-mix(in srgb, var(--flxa-accent, #1F2937) 78%, #000); }
-.flxa-sw-menu kbd { margin-left: auto; font: inherit; font-size: 11px; opacity: .55; }
+.flxa-sw-menu a { transition: background-color .14s ease; }
+.flxa-sw-menu a:hover { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 7%, #fff); }
+.flxa-sw-menu a.is-current { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 13%, #fff); color: #16181D; box-shadow: inset 3px 0 0 var(--flxa-accent, #1F2937); }
+.flxa-sw-menu a.is-current:hover { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 19%, #fff); }
+.flxa-sw-menu kbd { margin-left: auto; font: inherit; font-size: 11px; opacity: .8; }
 @media (prefers-color-scheme: dark) {
 	.flxa-sw-menu { background: #191B20; }
 	.flxa-sw-menu a { color: #E8E8EA; }
-	.flxa-sw-menu a:hover, .flxa-sw-menu a:focus { background: #22242A; }
-	.flxa-sw-menu a.is-current { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 30%, #0D0E13); color: color-mix(in srgb, var(--flxa-accent, #1F2937) 55%, #fff); }
+	.flxa-sw-menu a:hover { background: color-mix(in srgb, var(--flxa-accent, #9CA3AF) 9%, #22242A); }
+	.flxa-sw-menu a.is-current { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 26%, #191B20); color: #F4F4F6; }
+	.flxa-sw-menu a.is-current:hover { background: color-mix(in srgb, var(--flxa-accent, #1F2937) 34%, #22242A); }
 }
 @media (max-width: 782px) { .flxa-sw { top: auto; bottom: 120px; transform: none; } .flxa-sw-menu { top: auto; bottom: 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .flxa-sw-tab, .flxa-sw-menu a { transition: none; } }
+@media (forced-colors: active) { .flxa-sw-tab:focus-visible, .flxa-sw-menu a:is(:hover, :focus-visible, .is-current) { outline: 2px solid Highlight; } }
