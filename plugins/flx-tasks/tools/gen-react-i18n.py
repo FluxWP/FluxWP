@@ -28,10 +28,11 @@ for m in re.finditer(r"^\t\t'((?:[^'\\]|\\.)*)' => __\( '((?:[^'\\]|\\.)*)', 'fl
 TT = re.compile(r"""\btt\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
 used = set()
 for root in (SRC, os.path.join(REPO, 'packages/runtime/src/modules/tasks')):
-    for f in os.listdir(root):
-        if f.endswith(('.ts', '.tsx')):
-            for m in TT.finditer(open(os.path.join(root, f), encoding='utf-8').read()):
-                used.add(json.loads('"' + m.group(1) + '"') if m.group(1) is not None else unq(m.group(2)))
+    for folder, _, files in os.walk(root):
+        for f in files:
+            if f.endswith(('.ts', '.tsx')):
+                for m in TT.finditer(open(os.path.join(folder, f), encoding='utf-8').read()):
+                    used.add(json.loads('"' + m.group(1) + '"') if m.group(1) is not None else unq(m.group(2)))
 
 old = {k: json.load(open(os.path.join(SRC, k + '.json'), encoding='utf-8')) for k in LANGS}
 aliases = json.load(open(os.path.join(SRC, 'aliases.json'), encoding='utf-8'))

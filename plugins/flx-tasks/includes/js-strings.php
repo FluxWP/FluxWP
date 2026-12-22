@@ -87,6 +87,7 @@ function flxg_js_strings() {
 		'Sayfayı sil' => __( 'Delete page', 'flx-tasks' ),
 		'"{p}" sayfası ve {n} alt sayfası silinecek.' => __( '"{p}" and its {n} subpages will be deleted.', 'flx-tasks' ),
 		'"{p}" sayfası silinecek.' => __( '"{p}" will be deleted.', 'flx-tasks' ),
+		'Son düzenleme' => __( 'Last edited', 'flx-tasks' ),
 		'Son düzenleme: {n}, {t}' => __( 'Last edited by {n}, {t}', 'flx-tasks' ),
 		'yazıyor' => __( 'typing', 'flx-tasks' ),
 		'Düzenle' => __( 'Edit', 'flx-tasks' ),

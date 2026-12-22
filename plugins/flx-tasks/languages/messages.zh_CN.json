@@ -284,6 +284,7 @@
     "Delete page": "删除页面",
     "\"{p}\" and its {n} subpages will be deleted.": "“{p}”及其{n}子页面将被删除。",
     "\"{p}\" will be deleted.": "“{p}”将被删除。",
+    "Last edited": "最后编辑",
     "Last edited by {n}, {t}": "最后编辑者{n},{t}",
     "typing": "打字",
     "Edit": "编辑",

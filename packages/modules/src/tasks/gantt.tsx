@@ -4,10 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { FlxgGanttConfig, FlxgTask } from '@fluxwp/core';
 import { addDays, dayKey, parseDay, today, type FlxgEngine, type Group } from './engine';
 import { flxgLocale, tt } from './i18n';
-import { DateCalendar } from '@fluxwp/ui';
+import { Check, DateCalendar } from '@fluxwp/ui';
 import { Avatars, cv, debounce, Ic, pickPeople, PrioFlag, StatusPill, useYtg, type Ctx, type MenuItem } from './ui';
+import { Button, Segmented } from '@fluxwp/ui/reui';
 import { saveViewPart } from './views';
-import './gantt.css';
 
 type Zoom = NonNullable<FlxgGanttConfig['zoom']>;
 type G = Required<FlxgGanttConfig>;
@@ -81,10 +81,10 @@ export function cascade(tasks: Record<number, FlxgTask>, id: number, span: Span)
 }
 
 function barColor(e: FlxgEngine, t: FlxgTask, by: G['color']) {
-  if (by === 'priority') return e.priority(t.priority)?.color ?? '#94a3b8';
-  if (by === 'list') return e.list(t.list)?.color ?? '#94a3b8';
-  if (by === 'assignee') return (t.assignees[0] && e.S.users[t.assignees[0]]?.color) || '#94a3b8';
-  if (by === 'accent') return 'var(--accent)';
+  if (by === 'priority') return e.priority(t.priority)?.color ?? 'var(--flux-text-muted)';
+  if (by === 'list') return e.list(t.list)?.color ?? 'var(--flux-text-muted)';
+  if (by === 'assignee') return (t.assignees[0] && e.S.users[t.assignees[0]]?.color) || 'var(--flux-text-muted)';
+  if (by === 'accent') return 'var(--flux-primary)';
   return e.status(t).color;
 }
 
@@ -381,27 +381,25 @@ export function GanttView({ onQuick }: { onQuick: (extra: Record<string, string>
   const head = (
     <div className="flxg-gantt-head">
       <div className="flxg-cal-nav">
-        <button type="button" className={'flxg-icon-btn' + (sideOn ? ' is-on' : '')} title={tt("Task list")} aria-pressed={sideOn} onClick={() => (setSideOn(!sideOn), store('gantt-side', sideOn ? '0' : '1'))}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Task list")} title={tt("Task list")} aria-pressed={sideOn} onClick={() => (setSideOn(!sideOn), store('gantt-side', sideOn ? '0' : '1'))}>
           <Ic n="sidebar" s={17} />
-        </button>
-        <button type="button" className="flxg-btn is-sm" onClick={goToday}>
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={goToday}>
           {tt("Today")}
-        </button>
+        </Button>
       </div>
-      <div className="flxg-seg">
-        {(
-          [
-            ['day', tt("Day")],
-            ['week', tt("Week")],
-            ['month', tt("Month")],
-            ['quarter', tt("Quarter")],
-          ] as const
-        ).map((o) => (
-          <button key={o[0]} type="button" className={g.zoom === o[0] ? 'is-on' : ''} onClick={() => ((centerRef.current = centerDay()), setGantt(e, { zoom: o[0] }))}>
-            {o[1]}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        size="sm"
+        aria-label={tt("Gantt")}
+        value={g.zoom}
+        onValueChange={(zoom) => ((centerRef.current = centerDay()), setGantt(e, { zoom }))}
+        options={[
+          { value: 'day', label: tt("Day") },
+          { value: 'week', label: tt("Week") },
+          { value: 'month', label: tt("Month") },
+          { value: 'quarter', label: tt("Quarter") },
+        ]}
+      />
     </div>
   );
 
@@ -422,7 +420,7 @@ export function GanttView({ onQuick }: { onQuick: (extra: Record<string, string>
   return (
     <div className="flxg-gantt-wrap">
       {head}
-      <div ref={scrollRef} className={'flxg-gantt' + (drag?.moved ? ' is-dragging' : '') + (link ? ' is-linking' : '')} style={{ '--side': side + 'px', '--row': ROW + 'px' } as CSSProperties}>
+      <div ref={scrollRef} className={'flxg-gantt' + (drag?.moved ? ' is-dragging' : '') + (link ? ' is-linking' : '')} style={{ '--gantt-side': side + 'px', '--row': ROW + 'px' } as CSSProperties}>
         <div className="flxg-gantt-inner" style={{ width: side + W }}>
           <div className="flxg-gantt-hrow">
             {side > 0 && (
@@ -488,10 +486,10 @@ export function GanttView({ onQuick }: { onQuick: (extra: Record<string, string>
               <div className="flxg-gantt-empty" style={{ left: side }}>
                 <span>{tt("No tasks match.")}</span>
                 {e.scopeLists().some((l) => e.canList(l.id, 'edit')) && (
-                  <button type="button" className="flxg-btn is-sm" onClick={() => onQuick({ start: td, due: addDays(td, 2) })}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => onQuick({ start: td, due: addDays(td, 2) })}>
                     <Ic n="plus" s={14} />
                     {tt("Task")}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
@@ -553,12 +551,12 @@ function GroupRow({ r, side, W, span, xOf, px, onToggle }: { r: Extract<Row, { k
     <div className="flxg-gantt-row is-group">
       {side > 0 && (
         <div className="flxg-gantt-cell" style={{ width: side }}>
-          <button type="button" className={'flxg-gantt-caret' + (r.open ? ' is-open' : '')} aria-label={r.open ? tt("Collapse") : tt("Expand")} onClick={onToggle}>
+          <Button type="button" variant="ghost" size="icon-xs" className={'flxg-subcaret' + (r.open ? ' is-open' : '')} aria-expanded={r.open} aria-label={r.open ? tt("Collapse") : tt("Expand")} onClick={onToggle}>
             <Ic n="chevR" s={14} />
-          </button>
+          </Button>
           <span className="flxg-dot" style={{ background: r.g.color }} />
           <b className="flxg-gantt-gname">{r.g.label}</b>
-          <span className="flxg-gantt-count">{r.g.tasks.length}</span>
+          <span className="flxg-gcount">{r.g.tasks.length}</span>
         </div>
       )}
       <div className="flxg-gantt-track" style={{ width: W }}>
@@ -606,23 +604,23 @@ function TaskRow(o: {
     switch (k) {
       case 'assignees':
         return (
-          <button type="button" className="flxg-gantt-date" aria-label={tt("Assignee")} onClick={setPeople}>
-            {t.assignees.length ? <Avatars ids={t.assignees} size={20} max={2} /> : <span className="flxg-faint">–</span>}
-          </button>
+          <Button type="button" variant="ghost" size={null} className="flxg-gantt-date" aria-label={tt("Assignee")} onClick={setPeople}>
+            {t.assignees.length ? <Avatars ids={t.assignees} size={20} max={2} /> : <span className="flxg-muted">–</span>}
+          </Button>
         );
       case 'start':
       case 'due':
         return (
-          <button type="button" className="flxg-gantt-date" onClick={(ev) => setDate(ev, k)}>
+          <Button type="button" variant="ghost" size={null} className="flxg-gantt-date" aria-label={colLabel(k) + ': ' + short(t[k])} onClick={(ev) => setDate(ev, k)}>
             {short(t[k])}
-          </button>
+          </Button>
         );
       case 'duration':
         return days ? tt("{n}d", { n: days }) : '–';
       case 'status':
         return <StatusPill task={t} small />;
       case 'priority':
-        return t.priority ? <PrioFlag n={t.priority} /> : <span className="flxg-faint">–</span>;
+        return t.priority ? <PrioFlag n={t.priority} /> : <span className="flxg-muted">–</span>;
       case 'progress':
         return Math.round(prog * 100) + '%';
     }
@@ -634,16 +632,16 @@ function TaskRow(o: {
         <div className="flxg-gantt-cell" style={{ width: side }}>
           <span className="flxg-gantt-indent" style={{ width: r.depth * 16 }} />
           {r.kids > 0 ? (
-            <button type="button" className={'flxg-gantt-caret' + (r.open ? ' is-open' : '')} aria-label={r.open ? tt("Collapse") : tt("Expand")} onClick={o.onToggle}>
+            <Button type="button" variant="ghost" size="icon-xs" className={'flxg-subcaret' + (r.open ? ' is-open' : '')} aria-expanded={r.open} aria-label={r.open ? tt("Collapse") : tt("Expand")} onClick={o.onToggle}>
               <Ic n="chevR" s={14} />
-            </button>
+            </Button>
           ) : (
-            <span className="flxg-gantt-caret is-none" />
+            <span className="flxg-subcaret is-empty" />
           )}
           <span className="flxg-dot" style={{ background: st.color }} title={st.label} />
-          <button type="button" className={'flxg-gantt-title' + (done ? ' is-done' : '')} title={t.title} onClick={() => e.openTask(t.id)}>
+          <Button type="button" variant="ghost" size={null} className={'flxg-gantt-title' + (done ? ' is-done' : '')} title={t.title} onClick={() => e.openTask(t.id)}>
             {t.title}
-          </button>
+          </Button>
           {o.cols.map((k) => (
             <span key={k} className={'flxg-gantt-col is-' + k} style={{ width: COLW[k] }}>
               {cell(k)}
@@ -733,24 +731,19 @@ export function GanttPop() {
   const g = ganttCfg(e);
   const radio = <K extends 'color' | 'label'>(k: K, opts: [G[K], string][]) =>
     opts.map(([v, label]) => (
-      <label key={String(v)} className="flxg-switch-row">
-        <input type="radio" name={'flxg-gantt-' + k} checked={g[k] === v} onChange={() => setGantt(e, { [k]: v } as Partial<G>)} />
-        <span>{label}</span>
-      </label>
+      <Check key={String(v)} radio name={'flxg-gantt-' + k} checked={g[k] === v} onChange={() => setGantt(e, { [k]: v } as Partial<G>)}>
+        {label}
+      </Check>
     ));
   const sw = (k: 'weekends' | 'today' | 'deps' | 'resched' | 'subtasks' | 'undated' | 'progress', label: string, hint?: string) => (
-    <label key={k} className="flxg-switch-row">
-      <input type="checkbox" checked={!!g[k]} onChange={(ev) => setGantt(e, { [k]: ev.target.checked })} />
-      <span>
-        {hint ? <b>{label}</b> : label}
-        {hint && <small>{hint}</small>}
-      </span>
-    </label>
+    <Check key={k} checked={!!g[k]} onChange={(on) => setGantt(e, { [k]: on })} note={hint}>
+      {label}
+    </Check>
   );
   const all: G['cols'] = ['assignees', 'start', 'due', 'duration', 'status', 'priority', 'progress'];
   return (
-    <div className="flxg-fieldspop flxg-gantt-pop">
-      <div className="flxg-menu-head">{tt("Bar color")}</div>
+    <div className="flxg-fieldspop">
+      <div className="flxg-pop-head">{tt("Bar color")}</div>
       {radio('color', [
         ['status', tt("Status")],
         ['priority', tt("Priority")],
@@ -758,29 +751,28 @@ export function GanttPop() {
         ['assignee', tt("Assignee")],
         ['accent', tt("Single color")],
       ])}
-      <div className="flxg-menu-head">{tt("Task name on the bar")}</div>
+      <div className="flxg-pop-head">{tt("Task name on the bar")}</div>
       {radio('label', [
         ['inside', tt("Inside the bar")],
         ['right', tt("Next to the bar")],
         ['none', tt("Don't show")],
       ])}
-      <div className="flxg-menu-head">{tt("Task list columns")}</div>
+      <div className="flxg-pop-head">{tt("Task list columns")}</div>
       {all.map((k) => {
         const on = g.cols.includes(k);
         return (
-          <label key={k} className="flxg-switch-row">
-            <input type="checkbox" checked={on} onChange={() => setGantt(e, { cols: on ? g.cols.filter((x) => x !== k) : all.filter((x) => x === k || g.cols.includes(x)) })} />
-            <span>{colLabel(k)}</span>
-          </label>
+          <Check key={k} checked={on} onChange={() => setGantt(e, { cols: on ? g.cols.filter((x) => x !== k) : all.filter((x) => x === k || g.cols.includes(x)) })}>
+            {colLabel(k)}
+          </Check>
         );
       })}
-      <div className="flxg-menu-head">{tt("Display")}</div>
+      <div className="flxg-pop-head">{tt("Display")}</div>
       {sw('weekends', tt("Shade weekends"))}
       {sw('today', tt("Today line"))}
       {sw('progress', tt("Progress on the bar"), tt("Done subtasks fill the bar; a done task is full."))}
       {sw('subtasks', tt("Show subtasks"))}
       {sw('undated', tt("Show tasks without dates"))}
-      <div className="flxg-menu-head">{tt("Dependencies")}</div>
+      <div className="flxg-pop-head">{tt("Dependencies")}</div>
       {sw('deps', tt("Dependency arrows"), tt("Drag the dot at the end of a bar onto another task to link them."))}
       {sw('resched', tt("Move waiting tasks automatically"), tt("When a task ends later, the tasks waiting for it shift forward."))}
     </div>
@@ -805,14 +797,16 @@ function RangePick({ c, t, first }: { c: Ctx; t: FlxgTask; first: 'start' | 'due
   };
   return (
     <div className="flxg-gantt-range">
-      <div className="flxg-seg flxg-gantt-range-tabs">
-        {(['start', 'due'] as const).map((k) => (
-          <button key={k} type="button" className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>
-            <small>{k === 'start' ? tt("Start") : tt("Due")}</small>
-            <b>{short(v[k])}</b>
-          </button>
-        ))}
-      </div>
+      <Segmented
+        full
+        aria-label={tt("Dates")}
+        value={tab}
+        onValueChange={setTab}
+        options={[
+          { value: 'start', label: tt("Start") + ': ' + short(v.start) },
+          { value: 'due', label: tt("Due") + ': ' + short(v.due) },
+        ]}
+      />
       <DateCalendar
         key={tab}
         bare

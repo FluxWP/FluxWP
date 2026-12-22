@@ -1,5 +1,18 @@
 # Flux Tasks — Değişiklikler
 
+## 0.21.0
+
+- Bütün ekranlar panelin yeni ortak parçalarına geçti: düğmeler, alanlar, onay kutuları, menüler, pencereler, sekmeler, kartlar ve bildirimler öteki Flux ekranlarıyla aynı görünür ve aynı davranır. İşleyiş, veriler ve yetkiler değişmedi.
+- Görev penceresi masaüstünde pencere, telefonda tam ekran açılır; alanlar, alt görevler, dosyalar ve yorumlar daha düzenli durur.
+- Menüler ve pencereler klavyeyle tam kullanılır: ok tuşları, Enter ve Esc çalışır, kapanınca odak geldiği düğmeye döner. Ekran okuyucular simge düğmelerin adını okur.
+- Durum, öncelik ve etiket renkleri seçtiğiniz renkte kalır; üstlerindeki yazı ve onay işareti açık ve koyu temada her renkte okunur.
+- Ekranın kendi açık / koyu seçimi panelden farklı olduğunda menüler, pencereler ve onay kutuları da ekranın seçimine uyar.
+- Telefonda yan menü, alttan açılan menüler ve tarih seçici ekrana sığar; düğmeleri alt çubuğun altında kalmaz.
+- Ayarlar kaydedilmeden başka bir panel sayfasına geçilirken uyarı çıkar.
+- Düzeltildi: belge sayfası bağlantı hatası yüzünden açılamazsa hata yazısı artık belgenin içeriği olarak kaydedilmiyor.
+- Düzeltildi: belgede seçili yazıya bağlantı eklerken Enter'a basmak seçili yazıyı silmiyor.
+- Düzeltildi: durum türü seçiminde "Açık" yerine bazı dillerde "Light" (açık renk) yazıyordu; belge bilgisindeki "Son düzenleme" bazı dillerde çevrilmemişti.
+
 ## 0.20.6
 
 - Ekran tam sayfa düzenini koruyarak sayfa yenilenmeden açılıyor (Flux GraphQL 0.10.0 gerekir).

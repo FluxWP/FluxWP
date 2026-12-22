@@ -120,7 +120,7 @@
 		// Daha önce açılmış doküman beklemeden açılır; ağaç arkada tazelenir.
 		var dc = DC[docId];
 		if (dc) setup(dc);
-		else Y.clear(main).appendChild(Y.skeleton('list'));
+		else Y.clear(main).appendChild(Y.skeleton());
 		return Y.api('GET', 'docs/' + docId, undefined, dc ? { quiet: true } : null).then(function (d) {
 			DC[docId] = { doc: d.doc, role: d.role, pages: d.pages };
 			if (!dc) { setup(d); return; }
@@ -553,7 +553,7 @@
 			ghost.style.width = Math.min(r.width, 260) + 'px';
 			ghost.style.left = r.left + 'px';
 			ghost.style.top = r.top + 'px';
-			(Y.$('#flxg-app') || document.body).appendChild(ghost);
+			layerHost().appendChild(ghost);
 			Y.$$('.flxg-doc-prow', list).forEach(function (el) { if (inTree(el.dataset.id, p.id)) el.classList.add('is-dragging'); });
 			st = { row: row, page: p, ghost: ghost, dx: Math.min(x - r.left, 120), dy: y - r.top, ind: null, t: null, x: x, y: y };
 			list.classList.add('is-sorting');
@@ -820,7 +820,8 @@
 			if (!D || seq !== D.seq) return;
 			if (cached) { delete PC[pid]; if (e.status !== 404) { schedule(3000); return; } }
 			Y.fail(e);
-			D.ed.classList.remove('is-loading');
+			// Sayfa yüklenmedi: "is-loading" kalır ki hata metni içerik sayılıp kaydedilmesin.
+			D.ed.setAttribute('contenteditable', 'false');
 			Y.clear(D.ed).appendChild(h('.flxg-empty', h('p', e.message)));
 		});
 	}
@@ -1091,6 +1092,8 @@
 	 * ================================================================== */
 	/** Değişen bloklar: içerik farkı, sıra farkı (yalnız bilinen bloklar arasında), silinenler. */
 	function collect() {
+		// Sayfa daha yüklenmediyse (iskelet ya da yükleme hatası) kaydedilecek bir şey yoktur.
+		if (D.ed.classList.contains('is-loading')) return { ops: [], html: {}, order: [] };
 		normalize();
 		var ops = [];
 		var html = {};
@@ -2077,8 +2080,6 @@
 			showTip();
 		}
 		Y.pop(anchor, box, { inline: true, noFocus: true, cls: 'flxg-doc-slashpop', onClose: function () { tip.remove(); if (D) D.slash = null; } });
-		var root = Y.$('#flxg-app');
-		if (root && root.dataset.theme) tip.dataset.theme = root.dataset.theme;
 		layerHost().appendChild(tip);
 		D.slash = {
 			hi: hi,
@@ -2552,13 +2553,9 @@
 	 * Yapay zekâ (Flux AI üzerinden): üst çubuktaki genel düğme ve seçili metnin üstünde çıkan düğme.
 	 * Sonuç önce önizlenir; "Değiştir/Ekle" ile editöre normal düzenleme gibi yazılır (ortak düzenleme aynen çalışır).
 	 * ================================================================== */
-	/**
-	 * Yüzen kutuların (yapay zekâ paneli, ipuçları) konacağı yer. React ekranında stiller .flux-root altına
-	 * sınırlıdır; document.body'ye eklenen kutu stilsiz kalır (konumsuz, görünmez). Klasik WP sayfasında body.
-	 */
+	/** Yüzen kutuların (yapay zekâ paneli, ipuçları) konacağı yer: stiller ekranın kökü (.flx-reui) altında geçerlidir. */
 	function layerHost() {
-		var root = Y.$('#flxg-app');
-		return (root && root.closest && root.closest('.flux-root')) || root || document.body;
+		return (D && D.root && D.root.closest('.flx-reui')) || document.body;
 	}
 	function aiOn() { return !!(S.me && S.me.can && S.me.can.ai); }
 	/** Yapay zekâya yetkisi var ama Flux AI kurulu değil ya da anahtar/model yok: neden metni. */
@@ -2715,8 +2712,6 @@
 		AIS = st;
 		st.box = h('.flxg-doc-ai');
 		st.pop = h('.flxg-pop.flxg-doc-aipop', { role: 'dialog', 'aria-label': t('Yapay zekâ') }, st.box);
-		var root = Y.$('#flxg-app');
-		if (root && root.dataset.theme) st.pop.dataset.theme = root.dataset.theme;
 		st.pop.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); aiClose(); } });
 		layerHost().appendChild(st.pop);
 		var a = st.anchor.getBoundingClientRect();

@@ -1,23 +1,24 @@
 // Flux Tasks ana ekranı (WP assets/js/pages.js karşılığı): sol menü (Benim görevlerim, Bildirimler, proje ağacı),
-// görünüm sekmeleri, araç çubuğu, liste/pano/takvim, bildirim kutusu, görev penceresi. WP ile aynı tasarım (flxg.css).
+// görünüm sekmeleri, araç çubuğu, liste/pano/takvim, bildirim kutusu, görev penceresi. Görünüm ReUI parçalarından, düzen tasks.css'ten gelir.
 import { takeReplace } from './nav';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type FlxgList, type FlxgNotif, type FlxgView } from '@fluxwp/core';
+import { brand, type FlxgList, type FlxgNotif, type FlxgView } from '@fluxwp/core';
+import { useSiteTheme } from '@fluxwp/runtime';
 import { flxgGraphQL } from '@fluxwp/graphql/flx-tasks';
 import { useHost } from '../host';
 import { addDays, dayKey, rank, store, FlxgEngine, type FlxgDocRef, type FlxgPreload, type Route } from './engine';
-import { addMenu, folderMenu, listMenu, listSettings, spaceMenu, spaceModal, tree, treeDragProps, treeDropProps } from './admin';
+import { addMenu, folderMenu, listMenu, listSettings, Skel, spaceMenu, spaceModal, tree, treeDragProps, treeDropProps } from './admin';
 import { AiPanel, DashboardPage, openAI, ProfilePage, SettingsPage, themeMenu, useThemeMode } from './pages';
 import { DocPage, docMenu, newDoc, useDocBridge } from './docs';
 import { loadYtgLang, setYtgLang, tt, flxgLocale, ytgLangReady } from './i18n';
-import { ago, Avatar, fullTime, Ic, Layer, Ui, FlxgCtx, useYtg, type Ctx } from './ui';
+import { ago, Avatar, cls, cv, fullTime, Ic, Ui, FlxgCtx, useYtg, type Ctx } from './ui';
+import { Button, Segmented, Sheet, SheetContent, SheetTitle, Skeleton } from '@fluxwp/ui/reui';
+import { Layer } from './layer';
 import { BoardView, BulkBar, CalendarView, EmptyState, ListView, quickCreate, Toolbar } from './views';
 import { GanttView } from './gantt';
 import { TaskDrawer } from './TaskModal';
-import './flxg.css';
-
-const cls = (...a: (string | false | null | undefined | 0)[]) => a.filter(Boolean).join(' ');
+import './tasks.css';
 
 /* ---------------- Adres ⇄ yönlendirme (WP'de #/list/3/v/5/t/9, uygulamada yerel kayıt) ---------------- */
 function parseHash(h: string): Partial<Route> {
@@ -73,13 +74,17 @@ function takePreload(): FlxgPreload | null {
  */
 let kept: { e: FlxgEngine; scope: string; screens: number } | null = null;
 
+/**
+ * The screen's own light / dark switch. In wp-admin the choice goes to the host element: the embed sets the `--flux-*`
+ * values of that mode there, so the windows and menus follow too. FluxApp has no such host, see `AppTheme`.
+ */
 function useTheme(ref: React.RefObject<HTMLElement | null>) {
   const mode = useThemeMode();
+  const system = () => (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const read = () => {
     const el = ref.current?.parentElement?.closest<HTMLElement>('[data-theme]') ?? document.documentElement;
     const v = el.dataset.theme;
-    if (v === 'dark' || v === 'light') return v;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return v === 'dark' || v === 'light' ? v : system();
   };
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   useEffect(() => {
@@ -95,7 +100,34 @@ function useTheme(ref: React.RefObject<HTMLElement | null>) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const chosen = useRef(false);
+  useLayoutEffect(() => {
+    const host = ref.current?.parentElement?.closest<HTMLElement>('.flux-root');
+    if (!host) return;
+    if (mode !== 'auto') {
+      chosen.current = true;
+      host.dataset.theme = mode;
+    } else if (chosen.current) {
+      // Back to "System": the panel's mode, without the panel theme the device's.
+      chosen.current = false;
+      const page = document.documentElement.classList;
+      host.dataset.theme = page.contains('flxa-html') ? (page.contains('flxa-dark') ? 'dark' : 'light') : system();
+    }
+  }, [mode, ref]);
   return mode === 'auto' ? theme : mode;
+}
+
+/** FluxApp: puts the site theme of the screen's mode on the screen, which may differ from the app's. */
+function AppTheme({ root, theme }: { root: React.RefObject<HTMLElement | null>; theme: 'light' | 'dark' }) {
+  const { colors } = useSiteTheme(theme, brand.colors);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const vars = Object.entries({ ...colors, primaryContrast: colors.onPrimary }).map(([k, v]) => ['--flux-' + k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), v] as const);
+    vars.forEach(([k, v]) => el.style.setProperty(k, v));
+    return () => vars.forEach(([k]) => el.style.removeProperty(k));
+  }, [root, theme, colors]);
+  return null;
 }
 
 export function TasksScreen() {
@@ -187,13 +219,16 @@ export function TasksScreen() {
   return (
     <FlxgCtx.Provider value={c}>
       {langOk ? (
-        <Shell rootRef={rootRef} theme={theme} />
+        <>
+          <Shell rootRef={rootRef} theme={theme} />
+          {host.mode === 'app' && <AppTheme root={rootRef} theme={theme} />}
+        </>
       ) : (
-        <div ref={rootRef} className="flxg flxg-flux" data-theme={theme}>
+        <div ref={rootRef} className="flxg flx-reui" data-theme={theme}>
           <div className="flxg-shell">
             <SideSkeleton />
             <main className="flxg-main">
-              <Skeleton />
+              <PageSkeleton />
             </main>
           </div>
         </div>
@@ -254,36 +289,47 @@ function Shell({ rootRef, theme }: { rootRef: React.RefObject<HTMLDivElement | n
           <Ic n="x" s={34} />
         </div>
         <p>{S.error}</p>
-        <button type="button" className="flxg-btn" onClick={() => ((S.error = ''), void e.boot())}>
+        <Button type="button" variant="outline" onClick={() => ((S.error = ''), void e.boot())}>
           {tt("Try again")}
-        </button>
+        </Button>
       </div>
     );
-  else if (!S.ready) main = <Skeleton />;
+  else if (!S.ready) main = <PageSkeleton />;
   else if (S.route.page === 'inbox') main = <Inbox toggleSide={toggleSide} mobile={mobile} />;
   else if (S.route.page === 'dashboard') main = <DashboardPage Top={top} />;
   else if (S.route.page === 'settings') main = <SettingsPage Top={top} />;
   else if (S.route.page === 'profile') main = <ProfilePage Top={top} />;
-  else if (S.route.page === 'doc') main = <DocPage key={S.route.id} Top={top} toggleSide={toggleSide} />;
+  else if (S.route.page === 'doc') main = <DocPage key={S.route.id} skeleton={<PageSkeleton />} toggleSide={toggleSide} />;
   else main = <ScopePage toggleSide={toggleSide} mobile={mobile} />;
 
+  const side = <Side closeNav={closeNav} hide={() => setCol(true)} setW={setSideW} setResizing={setResizing} collapse={() => setCol(true)} />;
   return (
     <div
       ref={rootRef}
-      className={cls('flxg', 'flxg-flux', sideCol && 'side-collapsed', navOpen && 'nav-open', resizing && 'is-side-resizing')}
+      className={cls('flxg flx-reui', sideCol && 'side-collapsed', resizing && 'is-side-resizing')}
       data-theme={theme}
       style={sideW ? ({ ['--side-w' as string]: sideW + 'px' } as React.CSSProperties) : undefined}
       onPointerDown={() => e.touchInput()}
       onKeyDown={() => e.touchInput()}
     >
       <div className="flxg-shell">
-        {S.ready ? <Side closeNav={closeNav} hide={() => setCol(true)} setW={setSideW} setResizing={setResizing} collapse={() => setCol(true)} /> : <SideSkeleton />}
-        <div className="flxg-nav-shade" onClick={closeNav} />
+        {!S.ready ? (
+          <SideSkeleton />
+        ) : !mobile ? (
+          side
+        ) : (
+          <Sheet open={navOpen} onOpenChange={setNavOpen}>
+            <SheetContent side="left" showCloseButton={false} className="flxg-side-sheet" data-flxa-modal="" aria-describedby={undefined}>
+              <SheetTitle className="sr-only">{tt("Menu")}</SheetTitle>
+              {side}
+            </SheetContent>
+          </Sheet>
+        )}
         <main className="flxg-main">{main}</main>
       </div>
       {S.ready && <TaskDrawer />}
       {S.ready && <AiPanel embed={!!host.aiEmbed} dark={theme === 'dark'} />}
-      <Layer theme={theme} />
+      <Layer />
     </div>
   );
 }
@@ -316,26 +362,26 @@ function SideSkeleton() {
           <span className="flxg-nav-label">{tt("Notifications")}</span>
         </span>
       </nav>
-      <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="flxg-side-sk">
         {['45%', '70%', '62%', '74%', '58%'].map((w, i) => (
-          <span key={i} className="flxg-sk" style={{ display: 'block', width: w, height: i ? 14 : 10 }} />
+          <Skeleton key={i} style={{ width: w }} />
         ))}
       </div>
     </aside>
   );
 }
 
-function Skeleton() {
+function PageSkeleton() {
   return (
     <div className="flxg-content">
       <header className="flxg-top">
         <div className="flxg-top-title">
-          <span className="flxg-sk" style={{ display: 'block', width: 140, height: 18 }} />
+          <Skeleton />
         </div>
       </header>
-      <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="flxg-page-sk">
         {['35%', '80%', '72%', '86%', '64%', '78%'].map((w, i) => (
-          <span key={i} className="flxg-sk" style={{ display: 'block', width: w, height: i ? 16 : 24 }} />
+          <Skeleton key={i} style={{ width: w }} />
         ))}
       </div>
     </div>
@@ -392,9 +438,9 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
         {l.access === 'members' && <Ic n="lock" s={12} cls="flxg-lock" />}
       </a>
       {rank(l.role) >= 4 && (
-        <button type="button" className="flxg-icon-btn is-sm flxg-tree-more" aria-label={tt("List menu")} onClick={(ev) => listMenu(c, ev.currentTarget, l)}>
+        <Button type="button" variant="ghost" size="icon-sm" className="flxg-tree-more" aria-label={tt("List menu")} onClick={(ev) => listMenu(c, ev.currentTarget, l)}>
           <Ic n="dots" s={15} />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -405,9 +451,9 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
         <span className="flxg-tree-name">{d.title}</span>
       </a>
       {rank(d.role) >= 3 && (
-        <button type="button" className="flxg-icon-btn is-sm flxg-tree-more" aria-label={tt("Document menu")} onClick={(ev) => docMenu(c, ev.currentTarget, d)}>
+        <Button type="button" variant="ghost" size="icon-sm" className="flxg-tree-more" aria-label={tt("Document menu")} onClick={(ev) => docMenu(c, ev.currentTarget, d)}>
           <Ic n="dots" s={15} />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -429,12 +475,12 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
           <b>{tt("Tasks")}</b>
           <span>{host.siteName ?? ''}</span>
         </div>
-        <button type="button" className="flxg-icon-btn flxg-only-mobile" aria-label={tt("Close")} onClick={closeNav}>
+        <Button type="button" variant="ghost" size="icon-sm" className="flxg-only-mobile" aria-label={tt("Close")} onClick={closeNav}>
           <Ic n="x" s={18} />
-        </button>
-        <button type="button" className="flxg-icon-btn is-sm flxg-side-hide" title={tt("Hide sidebar")} aria-label={tt("Hide sidebar")} onClick={hide}>
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" className="flxg-side-hide" title={tt("Hide sidebar")} aria-label={tt("Hide sidebar")} onClick={hide}>
           <Ic n="sidebar" s={17} />
-        </button>
+        </Button>
       </div>
       <nav className="flxg-nav">
         <a className={cls('flxg-nav-item', r.page === 'home' && 'is-active')} href="#/home" onClick={(ev) => (ev.preventDefault(), go({ page: 'home' }))}>
@@ -447,10 +493,10 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
           {unread > 0 && <span className="flxg-count">{unread > 99 ? '99+' : unread}</span>}
         </a>
         {can?.ai && (
-          <button type="button" className="flxg-nav-item" onClick={() => (closeNav(), openAI())}>
+          <Button type="button" variant="ghost" size={null} className="flxg-nav-item" onClick={() => (closeNav(), openAI())}>
             <Ic n="sparkle" s={17} />
             <span className="flxg-nav-label">{tt("AI assistant")}</span>
-          </button>
+          </Button>
         )}
         {can?.manage && (
           <>
@@ -469,9 +515,9 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
         <div className="flxg-tree-head">
           <span>{tt("Projects")}</span>
           {can?.create && (
-            <button type="button" className="flxg-icon-btn is-sm" title={tt("New project")} onClick={() => spaceModal(c)}>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("New project")} title={tt("New project")} onClick={() => spaceModal(c)}>
               <Ic n="plus" s={15} />
-            </button>
+            </Button>
           )}
         </div>
         {S.spaces.map((sp) => {
@@ -485,20 +531,20 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
                 {...treeDropProps(c, { space: sp, folder: 0 })}
                 {...(canSort && rank(sp.role) >= 4 ? treeDragProps({ space: sp }, setTreeDrag) : {})}
               >
-                <button type="button" className="flxg-caret" aria-label={tt("Collapse")} onClick={() => tree.set('sp-open', sp.id, isCol)}>
+                <Button type="button" variant="ghost" size={null} className="flxg-caret" aria-label={isCol ? tt("Expand") : tt("Collapse")} aria-expanded={!isCol} onClick={() => tree.set('sp-open', sp.id, isCol)}>
                   <Ic n={isCol ? 'chevR' : 'chevD'} s={14} />
-                </button>
+                </Button>
                 <a className="flxg-tree-link" href={'#/space/' + sp.id} onClick={(ev) => (ev.preventDefault(), go({ page: 'space', id: sp.id }))}>
-                  <span className="flxg-space-ic" style={{ background: sp.color }}>
+                  <span className="flxg-space-ic" style={cv(sp.color)}>
                     {sp.name.slice(0, 1).toLocaleUpperCase('tr')}
                   </span>
                   <span className="flxg-tree-name">{sp.name}</span>
                   {sp.access === 'members' && <Ic n="lock" s={12} cls="flxg-lock" />}
                 </a>
                 {(canMake || rank(sp.role) >= 4) && (
-                  <button type="button" className="flxg-icon-btn is-sm flxg-tree-more" aria-label={tt("Project menu")} onClick={(ev) => spaceMenu(c, ev.currentTarget, sp, mkDoc)}>
+                  <Button type="button" variant="ghost" size="icon-sm" className="flxg-tree-more" aria-label={tt("Project menu")} onClick={(ev) => spaceMenu(c, ev.currentTarget, sp, mkDoc)}>
                     <Ic n="dots" s={15} />
-                  </button>
+                  </Button>
                 )}
               </div>
               {!isCol && (
@@ -511,17 +557,15 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
                     return (
                       <div key={f.id} className="flxg-folder">
                         <div className="flxg-tree-row is-folder" {...treeDropProps(c, { space: sp, folder: f.id })}>
-                          <button type="button" className="flxg-caret" onClick={() => tree.set('collapsed', fk, !fCol)}>
-                            <Ic n={fCol ? 'chevR' : 'chevD'} s={14} />
-                          </button>
-                          <span className="flxg-tree-link" onClick={() => tree.set('collapsed', fk, !fCol)}>
+                          <Button type="button" variant="ghost" size={null} className="flxg-tree-link" aria-expanded={!fCol} onClick={() => tree.set('collapsed', fk, !fCol)}>
+                            <Ic n={fCol ? 'chevR' : 'chevD'} s={14} cls="flxg-caret" />
                             <Ic n="folder" s={15} />
                             <span className="flxg-tree-name">{f.name}</span>
-                          </span>
+                          </Button>
                           {canMake && (
-                            <button type="button" className="flxg-icon-btn is-sm flxg-tree-more" onClick={(ev) => folderMenu(c, ev.currentTarget, f, sp, mkDoc)}>
+                            <Button type="button" variant="ghost" size="icon-sm" className="flxg-tree-more" aria-label={tt("Options")} onClick={(ev) => folderMenu(c, ev.currentTarget, f, sp, mkDoc)}>
                               <Ic n="dots" s={15} />
-                            </button>
+                            </Button>
                           )}
                         </div>
                         {!fCol && (
@@ -537,10 +581,10 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
                   {S.lists.filter((l) => l.space_id === sp.id && (!l.folder_id || !e.folder(l.folder_id))).map(listRow)}
                   {S.docs.filter((d) => d.space_id === sp.id && (!d.folder_id || !e.folder(d.folder_id))).map(docRow)}
                   {canMake && (
-                    <button type="button" className="flxg-tree-add" onClick={(ev) => addMenu(c, ev.currentTarget, sp.id, 0, mkDoc)}>
+                    <Button type="button" variant="ghost" size={null} className="flxg-tree-add" onClick={(ev) => addMenu(c, ev.currentTarget, sp.id, 0, mkDoc)}>
                       <Ic n="plus" s={14} />
                       {tt("Add")}
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
@@ -554,13 +598,15 @@ function Side({ closeNav, hide, setW, setResizing, collapse }: { closeNav: () =>
           <Avatar u={S.me} size={28} />
           <span>{S.me?.name}</span>
         </a>
-        <button type="button" className="flxg-icon-btn" title={tt("Theme")} onClick={(ev) => themeMenu(c, ev.currentTarget)}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("Theme")} title={tt("Theme")} onClick={(ev) => themeMenu(c, ev.currentTarget)}>
           <Ic n={mode === 'dark' ? 'moon' : 'sun'} s={17} />
-        </button>
+        </Button>
         {host.mode === 'wp' && host.adminUrl && (
-          <a className="flxg-icon-btn" href={host.adminUrl} title={tt("Back to WordPress admin")}>
-            <Ic n="back" s={17} />
-          </a>
+          <Button asChild variant="ghost" size="icon-sm">
+            <a aria-label={tt("Back to WordPress admin")} href={host.adminUrl} title={tt("Back to WordPress admin")}>
+              <Ic n="back" s={17} />
+            </a>
+          </Button>
         )}
       </div>
       <div
@@ -608,16 +654,18 @@ function TopBar({ title, extra, toggleSide, mobile }: { title: ReactNode; extra?
   const unread = e.S.unread;
   return (
     <header className="flxg-top">
-      <button type="button" className="flxg-icon-btn flxg-menu-btn" title={tt("Show sidebar")} aria-label={tt("Menu")} onClick={toggleSide}>
+      <Button type="button" variant="ghost" size="icon-sm" className="flxg-menu-btn" title={tt("Show sidebar")} aria-label={tt("Menu")} onClick={toggleSide}>
         <Ic n={mobile ? 'menu' : 'sidebar'} s={20} />
-      </button>
+      </Button>
       <div className="flxg-top-title">{title}</div>
       <div className="flxg-top-actions">
         {extra}
-        <a className="flxg-icon-btn flxg-only-mobile flxg-bell" href="#/inbox" aria-label={tt("Notifications")} onClick={(ev) => (ev.preventDefault(), void e.go({ page: 'inbox' }))}>
-          <Ic n="bell" s={19} />
-          {unread > 0 && <span className="flxg-dotbadge">{unread > 9 ? '9+' : unread}</span>}
-        </a>
+        <Button asChild variant="ghost" size="icon-sm" className="flxg-only-mobile flxg-bell">
+          <a href="#/inbox" aria-label={tt("Notifications")} onClick={(ev) => (ev.preventDefault(), void e.go({ page: 'inbox' }))}>
+            <Ic n="bell" s={19} />
+            {unread > 0 && <span className="flxg-dotbadge">{unread > 9 ? '9+' : unread}</span>}
+          </a>
+        </Button>
       </div>
     </header>
   );
@@ -636,7 +684,7 @@ function ScopeTitle() {
     const sp = e.space(sc.id);
     return (
       <div className="flxg-crumbs">
-        <span className="flxg-space-ic" style={{ background: sp?.color }}>
+        <span className="flxg-space-ic" style={cv(sp?.color)}>
           {sp?.name.slice(0, 1).toLocaleUpperCase('tr')}
         </span>
         <h1>{sp?.name}</h1>
@@ -752,25 +800,25 @@ function ScopePage({ toggleSide, mobile }: { toggleSide: () => void; mobile: boo
     <>
       {sc?.type === 'list' && rank(sc.role) >= 4 && (
         <>
-          <button type="button" className="flxg-btn is-ghost is-sm flxg-hide-sm" onClick={() => listSettings(c, sc.id, 'access')}>
+          <Button type="button" variant="ghost" size="sm" className="flxg-hide-sm" onClick={() => listSettings(c, sc.id, 'access')}>
             <Ic n="users" s={15} />
             {tt("Share")}
-          </button>
-          <button type="button" className="flxg-icon-btn" title={tt("List settings")} onClick={() => listSettings(c, sc.id, 'general')}>
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={tt("List settings")} title={tt("List settings")} onClick={() => listSettings(c, sc.id, 'general')}>
             <Ic n="settings" s={18} />
-          </button>
+          </Button>
         </>
       )}
       {S.me?.can.ai && (
-        <button type="button" className="flxg-icon-btn is-ai" title={tt("AI assistant")} onClick={() => openAI()}>
+        <Button type="button" variant="ghost" size="icon-sm" className="is-ai" aria-label={tt("AI assistant")} title={tt("AI assistant")} onClick={() => openAI()}>
           <Ic n="sparkle" s={18} />
-        </button>
+        </Button>
       )}
     </>
   );
 
   let content: ReactNode;
-  if (S.loading || !sc) content = <Skeleton />;
+  if (S.loading || !sc) content = <PageSkeleton />;
   else if (!v) content = <EmptyState />;
   else if (v.type === 'board') content = <BoardView />;
   else if (v.type === 'calendar') content = <CalendarView onQuick={(x) => quickCreate(c, x)} />;
@@ -785,23 +833,25 @@ function ScopePage({ toggleSide, mobile }: { toggleSide: () => void; mobile: boo
           {S.views.map((x) => {
             const on = v?.id === x.id;
             return (
-              <a key={x.id} className={cls('flxg-tab', on && 'is-on')} href="#" onClick={(ev) => (ev.preventDefault(), void e.go({ ...S.route, view: x.id }))}>
-                <Ic n={viewIcon(x.type)} s={15} />
-                <span>{x.name}</span>
-                {x.user_id > 0 && <Ic n="lock" s={11} cls="flxg-lock" />}
+              <span key={x.id} className={cls('flxg-tab', on && 'is-on')}>
+                <a href="#" aria-current={on ? 'page' : undefined} onClick={(ev) => (ev.preventDefault(), void e.go({ ...S.route, view: x.id }))}>
+                  <Ic n={viewIcon(x.type)} s={15} />
+                  <span>{x.name}</span>
+                  {x.user_id > 0 && <Ic n="lock" s={11} cls="flxg-lock" />}
+                </a>
                 {on && (
-                  <button type="button" className="flxg-tab-more" aria-label={tt("View menu")} onClick={(ev) => (ev.preventDefault(), ev.stopPropagation(), viewMenu(ev.currentTarget, x))}>
+                  <Button type="button" variant="ghost" size="icon-xs" aria-label={tt("View menu")} onClick={(ev) => viewMenu(ev.currentTarget, x)}>
                     <Ic n="chevD" s={13} />
-                  </button>
+                  </Button>
                 )}
-              </a>
+              </span>
             );
           })}
           {sc && (
-            <button type="button" className="flxg-tab is-add" onClick={(ev) => addView(ev.currentTarget)}>
+            <Button type="button" variant="ghost" size="sm" className="flxg-tab-add" onClick={(ev) => addView(ev.currentTarget)}>
               <Ic n="plus" s={15} />
               <span>{tt("View")}</span>
-            </button>
+            </Button>
           )}
         </div>
       </nav>
@@ -867,10 +917,12 @@ function Inbox({ toggleSide, mobile }: { toggleSide: () => void; mobile: boolean
     }
     const l = e.list(n.list);
     rows.push(
-      <button
+      <Button
         key={n.id}
         type="button"
-        className={cls('flxg-notif', !n.read && 'is-unread')}
+        variant="ghost"
+        size={null}
+        className={'flxg-notif' + (!n.read ? ' is-unread' : '')}
         onClick={() => {
           if (!n.read) {
             n.read = true;
@@ -911,7 +963,7 @@ function Inbox({ toggleSide, mobile }: { toggleSide: () => void; mobile: boolean
           </div>
         </div>
         {!n.read && <span className="flxg-unread-dot" />}
-      </button>,
+      </Button>,
     );
   }
   return (
@@ -926,21 +978,21 @@ function Inbox({ toggleSide, mobile }: { toggleSide: () => void; mobile: boolean
         mobile={mobile}
         extra={
           <>
-            <div className="flxg-seg">
-              {(
-                [
-                  ['all', tt("All")],
-                  ['unread', tt("Unread")],
-                ] as const
-              ).map(([k, label]) => (
-                <button key={k} type="button" className={filter === k ? 'is-on' : ''} onClick={() => (store.set('inbox-filter', k), setFilter(k))}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <button
+            <Segmented
+              size="sm"
+              aria-label={tt("Notifications")}
+              value={filter === 'unread' ? 'unread' : 'all'}
+              onValueChange={(k) => (store.set('inbox-filter', k), setFilter(k))}
+              options={[
+                { value: 'all', label: tt("All") },
+                { value: 'unread', label: tt("Unread") },
+              ]}
+            />
+            <Button
               type="button"
-              className="flxg-btn is-sm"
+              variant="outline"
+              size="sm"
+              aria-label={tt("Mark all as read")}
               onClick={() =>
                 e.api.read({ all: true }).then((r) => {
                   S.unread = r.unread;
@@ -952,14 +1004,17 @@ function Inbox({ toggleSide, mobile }: { toggleSide: () => void; mobile: boolean
             >
               <Ic n="check" s={14} />
               <span className="flxg-hide-sm">{tt("Mark all as read")}</span>
-            </button>
+            </Button>
           </>
         }
       />
       <div className="flxg-content is-page">
         <div className="flxg-page-inner">
+          {!loaded ? (
+            <Skel rows={5} />
+          ) : (
           <div className="flxg-inbox-list">
-            {loaded && !items.length ? (
+            {!items.length ? (
               <div className="flxg-empty">
                 <div className="flxg-empty-ic">
                   <Ic n="bell" s={34} />
@@ -970,11 +1025,12 @@ function Inbox({ toggleSide, mobile }: { toggleSide: () => void; mobile: boolean
               rows
             )}
             {more && (
-              <button type="button" className="flxg-btn flxg-more" onClick={() => void fetchMore(false, items)}>
+              <Button type="button" variant="outline" className="flxg-more" onClick={() => void fetchMore(false, items)}>
                 {tt("More")}
-              </button>
+              </Button>
             )}
           </div>
+          )}
         </div>
       </div>
     </>
