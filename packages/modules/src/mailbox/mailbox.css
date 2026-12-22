@@ -120,6 +120,7 @@
 .flxm-read a:not(.cn-button) { color: var(--flxm-mark); }
 .flxm-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 10px 0; border-block: 1px solid var(--flxm-line); }
 .flxm-aibox { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 12px 0; padding: 10px; background: var(--flxm-ai-bg); border: 1px solid var(--flxm-ai-line); border-radius: 12px; }
+.flxm-compose .flxm-aibox { scroll-margin-bottom: 150px; }
 .flxm-aibox textarea { flex: 1 1 260px; width: auto; min-height: 40px; resize: vertical; }
 .flxm-aibox small { flex-basis: 100%; color: var(--flux-text-muted); }
 .flxm-thread { margin: 14px 0 0; font-size: 13px; }

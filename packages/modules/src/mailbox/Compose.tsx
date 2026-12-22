@@ -24,6 +24,9 @@ interface Fields {
 const fieldsOf = (d: Draft): Fields => ({ to: d.to, cc: d.cc, subject: d.subject, body: d.body, layout: d.layout });
 const hasText = (html: string): boolean => /<img/i.test(html) || Boolean((new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').trim());
 
+/** Opened below the text: shown above the send bar. */
+const bringUp = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest' });
+
 /** Reads the draft, unless the server returned it a moment ago. */
 export function Compose({ id, fresh, onReview, onSent }: { id: number; fresh: Draft | null; onReview: (id: number) => void; onSent: (mailId: number) => void }) {
   const { t, go } = useMailbox();
@@ -331,7 +334,7 @@ function Form({ draft, onSent }: { draft: Draft; onSent: (mailId: number) => voi
           <RichText ref={editor} t={t} label={t('Content')} value={f.body} minHeight={240} disabled={busy} onChange={(body) => change({ body })} onImage={upload} />
           {draft.origin ? <p className="flxm-muted flxm-small">{t('The earlier conversation is added below the email automatically.')}</p> : null}
           {aiOpen ? (
-            <div className="flxm-aibox">
+            <div className="flxm-aibox" ref={bringUp}>
               <Textarea rows={2} autoFocus value={wish} disabled={ai.isPending} aria-label={fixing ? t('Fix with AI') : t('Write with AI')} placeholder={draft.origin ? t('Optional instruction: "thank them, invite them to the 11 November event"') : t('What should it say? e.g. "A short, warm tree-planting partnership offer to company X"')} onChange={(e) => setWish(e.target.value)} />
               <Button type="button" size="sm" disabled={busy || !status?.ai} onClick={() => void write()}>
                 <Sparkles /> {ai.isPending ? t('AI is writing…') : fixing ? t('Fix with AI') : t('Write with AI')}

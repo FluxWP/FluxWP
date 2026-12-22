@@ -207,14 +207,22 @@ function Mailbox() {
   const mark = useCallback<Mark>(
     async (ids, field, value, say = false) => {
       const patch = <M extends { databaseId: number }>(m: M): M => (ids.includes(m.databaseId) ? { ...m, [field === 'READ' ? 'read' : 'starred']: value } : m);
-      qc.setQueriesData<FlxMailMailboxQuery>({ queryKey: key(FlxMailMailbox) }, (d) => d && { flxMailMailbox: { ...d.flxMailMailbox, nodes: d.flxMailMailbox.nodes.map(patch) } });
-      qc.setQueriesData<FlxMailMailboxMessageQuery>({ queryKey: key(FlxMailMailboxMessage) }, (d) =>
-        d?.flxMailMailboxMessage ? { flxMailMailboxMessage: { ...d.flxMailMailboxMessage, message: patch(d.flxMailMailboxMessage.message), thread: d.flxMailMailboxMessage.thread.map(patch) } } : d,
-      );
+      const show = () => {
+        qc.setQueriesData<FlxMailMailboxQuery>({ queryKey: key(FlxMailMailbox) }, (d) => d && { flxMailMailbox: { ...d.flxMailMailbox, nodes: d.flxMailMailbox.nodes.map(patch) } });
+        qc.setQueriesData<FlxMailMailboxMessageQuery>({ queryKey: key(FlxMailMailboxMessage) }, (d) =>
+          d?.flxMailMailboxMessage ? { flxMailMailboxMessage: { ...d.flxMailMailboxMessage, message: patch(d.flxMailMailboxMessage.message), thread: d.flxMailMailboxMessage.thread.map(patch) } } : d,
+        );
+      };
+      show();
       try {
         const r = (await markOn({ input: { ids, field, value } })).flxMailMailboxMark;
         const err = payloadError(r?.errors);
         if (err) throw new Error(err);
+        // A list asked for before the change may arrive after it and show the old state: say it again and ask
+        // anew for what is still on its way. Lists not on screen are asked for when they are next opened.
+        show();
+        for (const queryKey of [key(FlxMailMailbox), key(FlxMailMailboxMessage)])
+          void qc.invalidateQueries({ queryKey, predicate: (q) => q.state.fetchStatus === 'fetching' || q.getObserversCount() === 0 });
         setStatus(r?.status);
         if (say) toast(t('Saved'));
         return true;
