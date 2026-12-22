@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentAccountSave } from '@fluxwp/graphql/operations';
-import { Check, DatePicker } from '@fluxwp/ui';
+import { Check } from '@fluxwp/ui';
+import { Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { CalendarDays, Landmark, UserRound } from 'lucide-react';
-import { Dialog, FieldGroup, InlineNotice, msg } from './components';
+import { DateField, FieldGroup, FormSheet, Note, useLeaveGuard } from '../parts';
+import { EditorButtons, msg } from './components';
 import type { Translate } from './i18n';
 import type { Ledger, LedgerAccount } from './types';
 
@@ -51,7 +53,9 @@ export function LedgerEditor({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
-  const [d, setD] = useState<Draft>(() => draftOf(account, data));
+  const [first] = useState<Draft>(() => draftOf(account, data));
+  const [d, setD] = useState<Draft>(first);
+  useLeaveGuard(d !== first);
   const [err, setErr] = useState('');
   const set = (patch: Partial<Draft>) => setD((o) => ({ ...o, ...patch }));
   const def = data.kindDefs.find((k) => k.key === d.kind);
@@ -92,136 +96,113 @@ export function LedgerEditor({
   };
 
   return (
-    <Dialog
-      t={t}
+    <FormSheet
       title={account ? t('Edit account') : t('New account')}
-      onClose={() => !save.isPending && onClose()}
-      wide
-      actions={
-        <>
-          <button type="button" className="btn-ghost" disabled={save.isPending} onClick={onClose}>
-            {t('Cancel')}
-          </button>
-          <button type="submit" form="flxpay-account-form" className="btn-primary" disabled={save.isPending}>
-            {save.isPending ? t('Saving…') : t('Save')}
-          </button>
-        </>
-      }
+      size="lg"
+      busy={save.isPending}
+      onClose={onClose}
+      footer={<EditorButtons t={t} form="flxpay-account-form" busy={save.isPending} onClose={onClose} />}
     >
       <form
         id="flxpay-account-form"
+        className="flxpt-stack"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           if (!save.isPending) submit();
         }}
       >
-        {account?.source && <InlineNotice kind="info">{t('Came from: %s.', account.source)}</InlineNotice>}
+        {account?.source && <Note>{t('Came from: %s.', account.source)}</Note>}
         <FieldGroup icon={Landmark} title={t('Account details')}>
-          <div className="flxpos-fields">
-            <label className="field flxpos-field">
-              <span>{t('Account type')}</span>
-              <select value={d.kind} onChange={(e) => set({ kind: e.currentTarget.value })}>
+          <div className="flxpt-fields">
+            <Field label={t('Account type')}>
+              <SelectField value={d.kind} onValueChange={(kind) => set({ kind })}>
                 {kinds.map((k) => (
-                  <option key={k.value} value={k.value}>
+                  <SelectOption key={k.value} value={k.value}>
                     {k.label}
-                  </option>
+                  </SelectOption>
                 ))}
-              </select>
-            </label>
+              </SelectField>
+            </Field>
             {def?.unit ? (
-              <label className="field flxpos-field">
-                <span>{t('Unit')}</span>
-                <input type="text" readOnly value={def.unitLabel || def.unit} />
-              </label>
+              <Field label={t('Unit')}>
+                <Input readOnly value={def.unitLabel || def.unit} />
+              </Field>
             ) : (
-              <label className="field flxpos-field">
-                <span>{t('Currency')}</span>
-                <select value={d.currency} onChange={(e) => set({ currency: e.currentTarget.value })}>
+              <Field label={t('Currency')}>
+                <SelectField value={d.currency} onValueChange={(currency) => set({ currency })}>
                   {(currencies.includes(d.currency) ? currencies : [d.currency, ...currencies]).map((c) => (
-                    <option key={c} value={c}>
+                    <SelectOption key={c} value={c}>
                       {c}
-                    </option>
+                    </SelectOption>
                   ))}
-                </select>
-              </label>
+                </SelectField>
+              </Field>
             )}
-            <label className="field flxpos-field">
-              <span>{t('Name')}</span>
-              <input type="text" value={d.name} placeholder={t('Empty: made from the type, bank and owner')} onChange={(e) => set({ name: e.currentTarget.value })} />
-            </label>
-            <label className="field flxpos-field">
-              <span>{def?.iban ? t('IBAN (required)') : t('IBAN')}</span>
-              <input
-                type="text"
-                className="code"
+            <Field label={t('Name')}>
+              <Input value={d.name} placeholder={t('Empty: made from the type, bank and owner')} onChange={(e) => set({ name: e.currentTarget.value })} />
+            </Field>
+            <Field label={def?.iban ? t('IBAN (required)') : t('IBAN')}>
+              <Input
+                className="flxpos-code"
                 autoComplete="off"
                 spellCheck={false}
                 value={d.iban}
                 placeholder="TR00 0000 0000 0000 0000 0000 00"
                 onChange={(e) => set({ iban: e.currentTarget.value.toUpperCase() })}
               />
-            </label>
-            <label className="field flxpos-field">
-              <span>{t('Bank')}</span>
-              <input type="text" value={d.bank} onChange={(e) => set({ bank: e.currentTarget.value })} />
-            </label>
-            <label className="field flxpos-field">
-              <span>{t('Name on the account')}</span>
-              <input type="text" value={d.holder} onChange={(e) => set({ holder: e.currentTarget.value })} />
-            </label>
+            </Field>
+            <Field label={t('Bank')}>
+              <Input value={d.bank} onChange={(e) => set({ bank: e.currentTarget.value })} />
+            </Field>
+            <Field label={t('Name on the account')}>
+              <Input value={d.holder} onChange={(e) => set({ holder: e.currentTarget.value })} />
+            </Field>
           </div>
         </FieldGroup>
         <FieldGroup icon={UserRound} title={t('Owner')}>
-          <div className="flxpos-fields">
-            <label className="field flxpos-field">
-              <span>{t('Owner type')}</span>
-              <select value={d.ownerType} onChange={(e) => set({ ownerType: e.currentTarget.value, ownerId: '' })}>
+          <div className="flxpt-fields">
+            <Field label={t('Owner type')}>
+              <SelectField value={d.ownerType} onValueChange={(ownerType) => set({ ownerType, ownerId: '' })}>
                 {data.ownerTypes.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <SelectOption key={o.value} value={o.value}>
                     {o.label}
-                  </option>
+                  </SelectOption>
                 ))}
-              </select>
-            </label>
+              </SelectField>
+            </Field>
             {d.ownerType !== 'site' && (
-              <label className="field flxpos-field">
-                <span>{d.ownerType === 'user' ? t('Staff member') : t('Organization or partner')}</span>
-                <select value={d.ownerId} onChange={(e) => set({ ownerId: e.currentTarget.value })}>
-                  <option value="">{t('Choose…')}</option>
+              <Field label={d.ownerType === 'user' ? t('Staff member') : t('Organization or partner')}>
+                <SelectField value={d.ownerId} onValueChange={(ownerId) => set({ ownerId })}>
+                  <SelectOption value="">{t('Choose…')}</SelectOption>
                   {owners.map((o) => (
-                    <option key={o.value} value={o.value}>
+                    <SelectOption key={o.value} value={o.value}>
                       {o.label}
-                    </option>
+                    </SelectOption>
                   ))}
-                </select>
-              </label>
+                </SelectField>
+              </Field>
             )}
           </div>
         </FieldGroup>
         <FieldGroup icon={CalendarDays} title={t('Opening and status')}>
-          <div className="flxpos-fields">
-            <label className="field flxpos-field">
-              <span>{t('Opening balance')}</span>
-              <input type="text" inputMode="decimal" value={d.opening} placeholder="0" onChange={(e) => set({ opening: e.currentTarget.value })} />
-            </label>
-            <label className="field flxpos-field">
-              <span>{t('Opening date')}</span>
-              <DatePicker value={d.openingAt} onChange={(v) => set({ openingAt: v })} />
-            </label>
-            <label className="field flxpos-field flxpay-wide">
-              <span>{t('Note')}</span>
-              <input type="text" value={d.note} onChange={(e) => set({ note: e.currentTarget.value })} />
-            </label>
+          <div className="flxpt-fields">
+            <Field label={t('Opening balance')}>
+              <Input inputMode="decimal" className="flxpos-money" value={d.opening} placeholder="0" onChange={(e) => set({ opening: e.currentTarget.value })} />
+            </Field>
+            <Field label={t('Opening date')}>
+              <DateField value={d.openingAt} placeholder={t('Choose…')} onChange={(openingAt) => set({ openingAt })} />
+            </Field>
+            <Field label={t('Note')} className="is-wide">
+              <Input value={d.note} onChange={(e) => set({ note: e.currentTarget.value })} />
+            </Field>
           </div>
-          <div className="flxpos-checks flxpay-gap">
-            <Check switch checked={d.active} onChange={(v) => set({ active: v })} note={t('Inactive accounts stay in history but are not offered for new payments.')}>
-              {t('Active')}
-            </Check>
-          </div>
+          <Check switch checked={d.active} onChange={(active) => set({ active })} note={t('Inactive accounts stay in history but are not offered for new payments.')}>
+            {t('Active')}
+          </Check>
         </FieldGroup>
-        {err && <InlineNotice kind="bad">{err}</InlineNotice>}
+        {err && <Note kind="bad">{err}</Note>}
       </form>
-    </Dialog>
+    </FormSheet>
   );
 }

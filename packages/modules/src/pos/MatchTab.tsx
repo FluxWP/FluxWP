@@ -2,20 +2,23 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxPaymentAccounts, FlxPaymentMatchDecide, FlxPaymentMatchScan, FlxPaymentMatches, FlxPaymentMoves } from '@fluxwp/graphql/operations';
-import { Loading } from '@fluxwp/ui';
-import { Check, ChevronLeft, ChevronRight, Combine, MessageCircleQuestionMark, ScanSearch, Sparkles, X } from 'lucide-react';
-import { Badge, Dialog, EmptyState, Failed, InlineNotice, Panel, msg } from './components';
+import { DataTable, ListFilters, Loading, PageActions, usePageHead, type DataTableColumn } from '@fluxwp/ui';
+import { Button, DropdownMenuItem, Field, SelectField, SelectOption, Segmented } from '@fluxwp/ui/reui';
+import { Check, Combine, MessageCircleQuestionMark, ScanSearch, Sparkles, X } from 'lucide-react';
+import { EmptyBox, FormDialog, Note, RowMenu, StatusBadge, type Tone } from '../parts';
+import { Amount, Failed, PAGE_SIZE, msg, payloadError } from './components';
 import type { Match, TabProps } from './types';
 
-const tones: Record<string, string> = {
-  draft: '',
-  asked: 'is-warn',
-  accepted: 'is-ok',
-  rejected: '',
-};
+const tones: Record<string, Tone> = { asked: 'warn', accepted: 'ok' };
 
 /** Payments › Matching: which open donation or order an incoming payment belongs to. Drafts until merged. */
 export function MatchTab({ t, say }: TabProps) {
+  usePageHead(
+    undefined,
+    t(
+      'The system compares incoming payments with open, unpaid donations and orders and suggests a match. Nothing changes until you merge it; when unsure, ask the staff member.',
+    ),
+  );
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const [status, setStatus] = useState('');
@@ -44,10 +47,8 @@ export function MatchTab({ t, say }: TabProps) {
   const decide = useFlxMutation(FlxPaymentMatchDecide, {
     onSuccess: (r) => {
       const p = r.flxPaymentMatchDecide;
-      if (!p || p.errors.length) {
-        const text = p?.errors.map((e) => e.message).join(' ') || t('The action could not be completed.');
-        return ask ? setErr(text) : say({ kind: 'bad', text });
-      }
+      const error = payloadError(p, t);
+      if (!p || error) return ask ? setErr(error) : say({ kind: 'bad', text: error });
       setAsk(null);
       reload();
       say({ kind: 'ok', text: p.message });
@@ -57,11 +58,8 @@ export function MatchTab({ t, say }: TabProps) {
   const scan = useFlxMutation(FlxPaymentMatchScan, {
     onSuccess: (r) => {
       const p = r.flxPaymentMatchScan;
-      if (!p || p.errors.length)
-        return say({
-          kind: 'bad',
-          text: p?.errors.map((e) => e.message).join(' ') || t('The action could not be completed.'),
-        });
+      const error = payloadError(p, t);
+      if (!p || error) return say({ kind: 'bad', text: error });
       reload();
       say({ kind: p.count ? 'ok' : 'warn', text: p.message });
     },
@@ -71,187 +69,196 @@ export function MatchTab({ t, say }: TabProps) {
   const busy = decide.isPending || scan.isPending;
   const open = (m: Match) => m.status === 'draft' || m.status === 'asked';
 
-  return (
-    <>
-      <Panel
-        icon={Combine}
-        title={t('Matching')}
-        description={t(
-          'The system compares incoming payments with open, unpaid donations and orders and suggests a match. Nothing changes until you merge it; when unsure, ask the staff member.',
-        )}
-        action={
-          canManage && (
-            <button type="button" className="btn-primary" disabled={busy} onClick={() => scan.mutate({ input: {} })}>
-              <ScanSearch size={16} aria-hidden="true" />
-              {scan.isPending ? t('Looking…') : t('Look for matches')}
-            </button>
-          )
-        }
-      >
-        <div className="flxpos-filters flxpay-filters">
-          <select
-            value={status}
-            aria-label={t('Status')}
-            onChange={(e) => {
-              setStatus(e.currentTarget.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('Waiting for a decision')}</option>
-            <option value="asked">{t('Asked to staff')}</option>
-            <option value="accepted">{t('Merged')}</option>
-            <option value="rejected">{t('Rejected')}</option>
-          </select>
-          {data && (
-            <span className="flxpos-muted">{data.ai ? t('Rules and AI suggest matches.') : t('Rules suggest matches; AI suggestions are off (Flux AI).')}</span>
+
+  const columns: DataTableColumn<Match>[] = [
+    {
+      id: 'payment',
+      label: t('Payment'),
+      className: 'flxpt-block',
+      render: (m) => (
+        <div className="flxpt-cell">
+          <Amount>{m.moveAmountLabel}</Amount>
+          <span>{m.moveParty || '—'}</span>
+          <small>{[m.moveDate, m.moveRef, m.moveAccount].filter(Boolean).join(' · ')}</small>
+          {m.moveNote && <small>{m.moveNote}</small>}
+        </div>
+      ),
+    },
+    {
+      id: 'score',
+      label: t('Score'),
+      minPreset: 'simple',
+      render: (m) => (
+        <div className="flxpt-cell">
+          <span className={'flxpay-score' + (m.score >= 75 ? ' is-high' : m.score >= 55 ? ' is-mid' : '')}>{m.score}</span>
+          {m.source === 'ai' && (
+            <StatusBadge>
+              <Sparkles aria-hidden="true" /> {t('AI')}
+            </StatusBadge>
           )}
         </div>
-        {q.isLoading ? (
-          <Loading />
-        ) : q.isError || !data ? (
-          <Failed t={t} error={q.error} />
-        ) : data.nodes.length === 0 ? (
-          <EmptyState
-            icon={Combine}
-            title={t('No suggestions.')}
-            body={t('Suggestions appear here by themselves when a payment comes in; "Look for matches" checks the last 60 days again.')}
-          />
-        ) : (
-          <div className="flxpay-matches">
-            {data.nodes.map((m) => (
-              <article key={m.databaseId} className="flxpay-match">
-                <div className="flxpay-match__side">
-                  <small className="flxpos-muted">{t('Payment')}</small>
-                  <strong className="flxpos-amount">{m.moveAmountLabel}</strong>
-                  <span>{m.moveParty || '—'}</span>
-                  <small className="flxpos-cell-sub">{[m.moveDate, m.moveRef, m.moveAccount].filter(Boolean).join(' · ')}</small>
-                  {m.moveNote && <small className="flxpos-cell-sub">{m.moveNote}</small>}
-                </div>
-                <div className="flxpay-match__mid">
-                  <span className={'flxpay-score' + (m.score >= 75 ? ' is-high' : m.score >= 55 ? ' is-mid' : '')}>{m.score}</span>
-                  {m.source === 'ai' && (
-                    <Badge>
-                      <Sparkles size={12} aria-hidden="true" /> {t('AI')}
-                    </Badge>
-                  )}
-                </div>
-                <div className="flxpay-match__side">
-                  <small className="flxpos-muted">{m.targetTypeLabel}</small>
-                  <strong>{m.targetUrl ? <a href={m.targetUrl}>{m.targetLabel}</a> : m.targetLabel}</strong>
-                  <span>{m.targetParty || '—'}</span>
-                  <small className="flxpos-cell-sub">{m.targetAmountLabel + (m.staffName ? ' · ' + m.staffName : '')}</small>
-                </div>
-                <ul className="flxpay-match__why">
-                  {m.reasons.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-                <div className="flxpay-match__foot">
-                  <Badge tone={tones[m.status] ?? ''}>{m.statusLabel}</Badge>
-                  {m.askedName && <small className="flxpos-muted">{t('asked to %s', m.askedName)}</small>}
-                  {canManage && open(m) && (
-                    <div className="flxpos-actions">
-                      <button
-                        type="button"
-                        className="btn-ghost small"
-                        disabled={busy}
-                        onClick={() =>
-                          decide.mutate({
-                            input: { id: m.databaseId, decision: 'reject' },
-                          })
-                        }
-                      >
-                        <X size={14} aria-hidden="true" />
-                        {t('Reject')}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-ghost small"
-                        disabled={busy}
-                        onClick={() => {
-                          setErr('');
-                          setUser(m.staffId);
-                          setAsk(m);
-                        }}
-                      >
-                        <MessageCircleQuestionMark size={14} aria-hidden="true" />
-                        {t('Ask staff')}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-primary small"
-                        disabled={busy}
-                        onClick={() =>
-                          decide.mutate({
-                            input: { id: m.databaseId, decision: 'accept' },
-                          })
-                        }
-                      >
-                        <Check size={14} aria-hidden="true" />
-                        {t('Merge')}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-        {data && data.pages > 1 && (
-          <div className="flxpos-pager">
-            <span className="flxpos-muted">{t('%1$d suggestions · page %2$d of %3$d', data.total, data.page, data.pages)}</span>
-            <button type="button" className="btn-ghost small" disabled={page < 2} onClick={() => setPage(page - 1)}>
-              <ChevronLeft size={16} aria-hidden="true" />
-              {t('Newer')}
-            </button>
-            <button type="button" className="btn-ghost small" disabled={page >= data.pages} onClick={() => setPage(page + 1)}>
-              {t('Older')}
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-      </Panel>
-      {ask && data && (
-        <Dialog
-          t={t}
-          title={t('Ask the staff member')}
-          onClose={() => !decide.isPending && setAsk(null)}
-          actions={
-            <>
-              <button type="button" className="btn-ghost" disabled={decide.isPending} onClick={() => setAsk(null)}>
-                {t('Cancel')}
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                disabled={decide.isPending || !user}
-                onClick={() =>
-                  decide.mutate({
-                    input: { id: ask.databaseId, decision: 'ask', user },
-                  })
-                }
+      ),
+    },
+    {
+      id: 'target',
+      label: t('Belongs to'),
+      minPreset: 'simple',
+      className: 'flxpt-block',
+      render: (m) => (
+        <div className="flxpt-cell">
+          <small>{m.targetTypeLabel}</small>
+          <strong>{m.targetUrl ? <a href={m.targetUrl}>{m.targetLabel}</a> : m.targetLabel}</strong>
+          <span>{m.targetParty || '—'}</span>
+          <small className="flxpt-tabular">{m.targetAmountLabel + (m.staffName ? ' · ' + m.staffName : '')}</small>
+        </div>
+      ),
+    },
+    {
+      id: 'reasons',
+      label: t('Reasons'),
+      className: 'flxpt-block',
+      render: (m) => (
+        <ul className="flxpay-why">
+          {m.reasons.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      id: 'status',
+      label: t('Status'),
+      minPreset: 'simple',
+      render: (m) => (
+        <div className="flxpt-cell">
+          <StatusBadge tone={tones[m.status]}>{m.statusLabel}</StatusBadge>
+          {m.askedName && <small>{t('asked to %s', m.askedName)}</small>}
+        </div>
+      ),
+    },
+  ];
+  if (canManage)
+    columns.push({
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      className: 'flxpt-num',
+      render: (m) =>
+        open(m) && (
+          <div className="flxpt-row is-tight is-end">
+            <Button type="button" size="sm" disabled={busy} onClick={() => decide.mutate({ input: { id: m.databaseId, decision: 'accept' } })}>
+              <Check aria-hidden="true" />
+              {t('Merge')}
+            </Button>
+            <RowMenu label={t('Actions')} name={m.moveRef} disabled={busy}>
+              <DropdownMenuItem
+                onSelect={() => {
+                  setErr('');
+                  setUser(m.staffId);
+                  setAsk(m);
+                }}
               >
-                <MessageCircleQuestionMark size={16} aria-hidden="true" />
+                <MessageCircleQuestionMark aria-hidden="true" />
+                {t('Ask staff')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => decide.mutate({ input: { id: m.databaseId, decision: 'reject' } })}>
+                <X aria-hidden="true" />
+                {t('Reject')}
+              </DropdownMenuItem>
+            </RowMenu>
+          </div>
+        ),
+    });
+
+  return (
+    <>
+      {canManage && (
+        <PageActions>
+          <Button type="button" disabled={busy} onClick={() => scan.mutate({ input: {} })}>
+            <ScanSearch aria-hidden="true" />
+            {scan.isPending ? t('Looking…') : t('Look for matches')}
+          </Button>
+        </PageActions>
+      )}
+      <DataTable<Match>
+        id="flxpay-matches"
+        label={t('Matching')}
+        rows={data?.nodes ?? []}
+        rowId={(m) => String(m.databaseId)}
+        columns={columns}
+        features={['pagination', 'resizing', 'reordering']}
+        busy={q.isFetching}
+        toolbar={() => (
+          <ListFilters
+            id="flxpay-matches"
+            chips={
+              <Segmented
+                aria-label={t('Status')}
+                value={status}
+                onValueChange={(v) => {
+                  setStatus(v);
+                  setPage(1);
+                }}
+                options={[
+                  { value: '', label: t('Waiting for a decision') },
+                  { value: 'asked', label: t('Asked to staff') },
+                  { value: 'accepted', label: t('Merged') },
+                  { value: 'rejected', label: t('Rejected') },
+                ]}
+              />
+            }
+          />
+        )}
+        {...(data
+          ? {
+              header: <span className="flxpt-muted">{data.ai ? t('Rules and AI suggest matches.') : t('Rules suggest matches; AI suggestions are off (Flux AI).')}</span>,
+            }
+          : {})}
+        status={
+          q.isLoading ? (
+            <Loading />
+          ) : q.isError || !data ? (
+            <Failed t={t} error={q.error} />
+          ) : data.nodes.length === 0 ? (
+            <EmptyBox
+              icon={Combine}
+              title={t('No suggestions.')}
+              body={t('Suggestions appear here by themselves when a payment comes in; "Look for matches" checks the last 60 days again.')}
+            />
+          ) : undefined
+        }
+        {...(data && data.pages > 1 ? { pagination: { total: data.total, per: PAGE_SIZE, page: data.page, onPage: setPage } } : {})}
+      />
+      {ask && data && (
+        <FormDialog
+          title={t('Ask the staff member')}
+          text={ask.question}
+          busy={decide.isPending}
+          onClose={() => setAsk(null)}
+          footer={
+            <>
+              <Button type="button" variant="outline" disabled={decide.isPending} onClick={() => setAsk(null)}>
+                {t('Cancel')}
+              </Button>
+              <Button type="button" disabled={decide.isPending || !user} onClick={() => decide.mutate({ input: { id: ask.databaseId, decision: 'ask', user } })}>
+                <MessageCircleQuestionMark aria-hidden="true" />
                 {t('Ask')}
-              </button>
+              </Button>
             </>
           }
         >
-          <p>{ask.question}</p>
-          <label className="field flxpos-field">
-            <span>{t('Staff member')}</span>
-            <select value={user} onChange={(e) => setUser(Number(e.currentTarget.value))}>
-              <option value={0}>{t('Choose…')}</option>
+          <Field label={t('Staff member')} help={t('The staff member gets a notification; their yes merges, their no rejects.')}>
+            <SelectField value={user} onValueChange={(v) => setUser(Number(v))}>
+              <SelectOption value={0}>{t('Choose…')}</SelectOption>
               {data.users.map((u) => (
-                <option key={u.value} value={Number(u.value)}>
+                <SelectOption key={u.value} value={u.value}>
                   {u.label}
-                </option>
+                </SelectOption>
               ))}
-            </select>
-          </label>
-          <p className="flxpos-muted">{t('The staff member gets a notification; their yes merges, their no rejects.')}</p>
-          {err && <InlineNotice kind="bad">{err}</InlineNotice>}
-        </Dialog>
+            </SelectField>
+          </Field>
+          {err && <Note kind="bad">{err}</Note>}
+        </FormDialog>
       )}
     </>
   );

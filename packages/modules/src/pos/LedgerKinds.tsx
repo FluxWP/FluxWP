@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentKindsSave } from '@fluxwp/graphql/operations';
 import { Check } from '@fluxwp/ui';
+import { Button, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { Plus, Trash2 } from 'lucide-react';
-import { Badge, Dialog, InlineNotice, msg } from './components';
+import { FormSheet, Note, StatusBadge } from '../parts';
+import { msg } from './components';
 import type { Translate } from './i18n';
 import type { LedgerKind } from './types';
 
@@ -61,109 +63,95 @@ export function LedgerKinds({
   };
 
   return (
-    <Dialog
-      t={t}
+    <FormSheet
       title={t('Account types')}
-      onClose={() => !save.isPending && onClose()}
-      wide
-      actions={
+      text={t(
+        'Add a type for anything else you keep (silver, cheque, crypto…). Give it a unit code when its amounts are not money (XAG, ADET); leave it empty and each account picks its currency. A switched off type is not offered for new accounts; its accounts stay.',
+      )}
+      size="xl"
+      busy={save.isPending}
+      onClose={onClose}
+      footer={
         <>
-          <button type="button" className="btn-ghost" disabled={save.isPending} onClick={onClose}>
+          <Button type="button" variant="outline" disabled={save.isPending} onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button type="button" className="btn-primary" disabled={save.isPending} onClick={submit}>
+          </Button>
+          <Button type="button" disabled={save.isPending} onClick={submit}>
             {save.isPending ? t('Saving…') : t('Save')}
-          </button>
+          </Button>
         </>
       }
     >
-      <p className="flxpos-muted">
-        {t(
-          'Add a type for anything else you keep (silver, cheque, crypto…). Give it a unit code when its amounts are not money (XAG, ADET); leave it empty and each account picks its currency. A switched off type is not offered for new accounts; its accounts stay.',
-        )}
-      </p>
-      <div className="flxpos-tablewrap">
-        <table className="flxpos-table flxpay-kinds">
-          <thead>
-            <tr>
-              <th scope="col">{t('Name')}</th>
-              <th scope="col">{t('Unit code')}</th>
-              <th scope="col">{t('Unit label')}</th>
-              <th scope="col">{t('IBAN required')}</th>
-              <th scope="col">{t('On')}</th>
-              <th scope="col">
-                <span className="flxpos-sr">{t('Actions')}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.key || 'new-' + i}>
-                <td data-label={t('Name')}>
-                  <input type="text" value={r.label} aria-label={t('Name')} onChange={(e) => put(i, { label: e.currentTarget.value })} />
-                  <small className="flxpos-cell-sub">
-                    {r.builtin && <Badge>{t('built-in')}</Badge>}
-                    {r.accounts > 0 && t('%d accounts', r.accounts)}
-                  </small>
-                </td>
-                <td data-label={t('Unit code')}>
-                  <input
-                    type="text"
-                    className="code"
-                    value={r.unit}
-                    maxLength={8}
-                    disabled={r.builtin || r.accounts > 0}
-                    placeholder={t('currency')}
-                    aria-label={t('Unit code')}
-                    onChange={(e) => put(i, { unit: e.currentTarget.value.toUpperCase() })}
-                  />
-                </td>
-                <td data-label={t('Unit label')}>
-                  <input
-                    type="text"
-                    value={r.unitLabel}
-                    disabled={!r.unit}
-                    aria-label={t('Unit label')}
-                    onChange={(e) => put(i, { unitLabel: e.currentTarget.value })}
-                  />
-                </td>
-                <td data-label={t('IBAN required')}>
-                  <Check checked={r.iban} disabled={r.builtin} onChange={(v) => put(i, { iban: v })}>
-                    <span className="flxpos-sr">{t('IBAN required')}</span>
-                  </Check>
-                </td>
-                <td data-label={t('On')}>
-                  <Check switch checked={r.active} onChange={(v) => put(i, { active: v })}>
-                    <span className="flxpos-sr">{t('On')}</span>
-                  </Check>
-                </td>
-                <td data-label={t('Actions')}>
-                  {!r.builtin && r.accounts === 0 && (
-                    <button
-                      type="button"
-                      className="icon-btn flxpos-danger"
-                      aria-label={t('Remove')}
-                      title={t('Remove')}
-                      onClick={() => setRows((o) => o.filter((_x, j) => j !== i))}
-                    >
-                      <Trash2 size={15} aria-hidden="true" />
-                    </button>
+      <Table className="flxpay-kinds" aria-label={t('Account types')}>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">{t('Name')}</TableHead>
+            <TableHead scope="col">{t('Unit code')}</TableHead>
+            <TableHead scope="col">{t('Unit label')}</TableHead>
+            <TableHead scope="col">{t('IBAN required')}</TableHead>
+            <TableHead scope="col">{t('On')}</TableHead>
+            <TableHead scope="col">
+              <span className="sr-only">{t('Actions')}</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r, i) => (
+            <TableRow key={r.key || 'new-' + i}>
+              <TableCell data-label={t('Name')}>
+                <div className="flxpt-cell">
+                  <Input value={r.label} aria-label={t('Name')} onChange={(e) => put(i, { label: e.currentTarget.value })} />
+                  {(r.builtin || r.accounts > 0) && (
+                    <span className="flxpt-row">
+                      {r.builtin && <StatusBadge>{t('built-in')}</StatusBadge>}
+                      {r.accounts > 0 && <small>{t('%d accounts', r.accounts)}</small>}
+                    </span>
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </div>
+              </TableCell>
+              <TableCell data-label={t('Unit code')}>
+                <Input
+                  className="flxpos-code"
+                  value={r.unit}
+                  maxLength={8}
+                  disabled={r.builtin || r.accounts > 0}
+                  placeholder={t('currency')}
+                  aria-label={t('Unit code')}
+                  onChange={(e) => put(i, { unit: e.currentTarget.value.toUpperCase() })}
+                />
+              </TableCell>
+              <TableCell data-label={t('Unit label')}>
+                <Input value={r.unitLabel} disabled={!r.unit} aria-label={t('Unit label')} onChange={(e) => put(i, { unitLabel: e.currentTarget.value })} />
+              </TableCell>
+              <TableCell data-label={t('IBAN required')}>
+                <Check checked={r.iban} disabled={r.builtin} aria-label={t('IBAN required')} onChange={(iban) => put(i, { iban })} />
+              </TableCell>
+              <TableCell data-label={t('On')}>
+                <Check switch checked={r.active} aria-label={t('On')} onChange={(active) => put(i, { active })} />
+              </TableCell>
+              <TableCell>
+                {!r.builtin && r.accounts === 0 && (
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Remove')} title={t('Remove')} onClick={() => setRows((o) => o.filter((_x, j) => j !== i))}>
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setRows((o) => [...o, { key: '', label: '', unit: '', unitLabel: '', iban: false, active: true, builtin: false, accounts: 0 }])}
+        >
+          <Plus aria-hidden="true" />
+          {t('Add type')}
+        </Button>
       </div>
-      <button
-        type="button"
-        className="btn-ghost small flxpay-gap"
-        onClick={() => setRows((o) => [...o, { key: '', label: '', unit: '', unitLabel: '', iban: false, active: true, builtin: false, accounts: 0 }])}
-      >
-        <Plus size={14} aria-hidden="true" />
-        {t('Add type')}
-      </button>
-      {err && <InlineNotice kind="bad">{err}</InlineNotice>}
-    </Dialog>
+      {err && <Note kind="bad">{err}</Note>}
+    </FormSheet>
   );
 }

@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentStatementImport } from '@fluxwp/graphql/operations';
-import { FileSpreadsheet, Upload } from 'lucide-react';
-import { Badge, Dialog, InlineNotice, msg } from './components';
+import { Button, Field, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Upload } from 'lucide-react';
+import { FileDrop, FormDialog, Note, StatusBadge, Steps, type Tone } from '../parts';
+import { Amount, msg } from './components';
 import type { Translate } from './i18n';
 import { readBase64 } from './ledger-files';
 import type { Ledger, StatementResult } from './types';
 
 const MAX = 5 * 1024 * 1024;
-const tones: Record<string, string> = {
-  new: 'is-ok',
-  same: '',
-  error: 'is-bad',
-};
+const tones: Record<string, Tone> = { new: 'ok', error: 'bad' };
 
 /** Upload a bank statement: every line is checked and shown, then the new lines become moves of the account. */
 export function StatementImport({ t, data, onClose, onDone }: { t: Translate; data: Ledger; onClose: () => void; onDone: (message: string) => void }) {
@@ -62,19 +60,36 @@ export function StatementImport({ t, data, onClose, onDone }: { t: Translate; da
   };
 
   return (
-    <Dialog
-      t={t}
+    <FormDialog
       title={t('Upload bank statement')}
-      onClose={() => !run.isPending && onClose()}
-      wide
-      actions={
+      size="lg"
+      busy={run.isPending}
+      onClose={onClose}
+      footer={
         <>
-          <button type="button" className="btn-ghost" disabled={run.isPending} onClick={onClose}>
+          <Button type="button" variant="outline" disabled={run.isPending} onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button
+          </Button>
+          {result && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={run.isPending}
+              onClick={() => {
+                setErr('');
+                setResult(null);
+              }}
+            >
+              {t('Back')}
+            </Button>
+          )}
+          {!result && file && (
+            <Button type="button" variant="outline" disabled={run.isPending} onClick={() => check(file, account, bank)}>
+              {t('Check the rows')}
+            </Button>
+          )}
+          <Button
             type="button"
-            className="btn-primary"
             disabled={!file || !result || result.created === 0 || run.isPending}
             onClick={() =>
               file &&
@@ -90,116 +105,122 @@ export function StatementImport({ t, data, onClose, onDone }: { t: Translate; da
               })
             }
           >
-            <Upload size={16} aria-hidden="true" />
+            <Upload aria-hidden="true" />
             {run.isPending && result ? t('Importing…') : t('Write %d lines', result?.created ?? 0)}
-          </button>
+          </Button>
         </>
       }
     >
-      <p className="flxpos-muted">
-        {t(
-          'Download the account movements from internet banking (xls, xlsx or CSV) and upload them. Money in becomes income, money out an expense; the sender and the bank number are read from the description. Lines already written are skipped. Incoming payments go to Matching.',
-        )}
-      </p>
-      <div className="flxpos-fields">
-        <label className="field flxpos-field">
-          <span>{t('Account')}</span>
-          <select
-            value={account}
-            onChange={(e) => {
-              const v = Number(e.currentTarget.value);
-              setAccount(v);
-              check(file, v, bank);
-            }}
-          >
-            <option value={0}>{t('Find by the IBAN in the file')}</option>
-            {banks.map((a) => (
-              <option key={a.databaseId} value={a.databaseId}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field flxpos-field">
-          <span>{t('Bank')}</span>
-          <select
-            value={bank}
-            onChange={(e) => {
-              const v = e.currentTarget.value;
-              setBank(v);
-              check(file, account, v);
-            }}
-          >
-            <option value="">{t('Recognize from the file')}</option>
-            {data.banks.map((b) => (
-              <option key={b.value} value={b.value}>
-                {b.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <label className="flxpay-drop flxpay-gap">
-        <FileSpreadsheet size={22} aria-hidden="true" />
-        <span>{file ? file.name : t('Choose a file')}</span>
-        <input type="file" accept=".xls,.xlsx,.csv,.htm,.html" onChange={(e) => void pick(e.currentTarget.files?.[0])} />
-      </label>
-      {run.isPending && !result && <p className="flxpos-muted">{t('Checking the rows…')}</p>}
+      <Steps items={[t('Choose a file'), t('Check and import')]} current={result ? 1 : 0} />
+      {!result && (
+        <>
+          <p className="flxpt-muted">
+            {t(
+              'Download the account movements from internet banking (xls, xlsx or CSV) and upload them. Money in becomes income, money out an expense; the sender and the bank number are read from the description. Lines already written are skipped. Incoming payments go to Matching.',
+            )}
+          </p>
+          <div className="flxpt-fields">
+            <Field label={t('Account')}>
+              <SelectField
+                value={account}
+                disabled={run.isPending}
+                onValueChange={(value) => {
+                  setAccount(Number(value));
+                  check(file, Number(value), bank);
+                }}
+              >
+                <SelectOption value={0}>{t('Find by the IBAN in the file')}</SelectOption>
+                {banks.map((a) => (
+                  <SelectOption key={a.databaseId} value={a.databaseId}>
+                    {a.name}
+                  </SelectOption>
+                ))}
+              </SelectField>
+            </Field>
+            <Field label={t('Bank')}>
+              <SelectField
+                value={bank}
+                disabled={run.isPending}
+                onValueChange={(value) => {
+                  setBank(value);
+                  check(file, account, value);
+                }}
+              >
+                <SelectOption value="">{t('Recognize from the file')}</SelectOption>
+                {data.banks.map((b) => (
+                  <SelectOption key={b.value} value={b.value}>
+                    {b.label}
+                  </SelectOption>
+                ))}
+              </SelectField>
+            </Field>
+          </div>
+          <FileDrop label={file ? file.name : t('Choose a file')} accept=".xls,.xlsx,.csv,.htm,.html" disabled={run.isPending} onFile={(f) => void pick(f)} />
+          {run.isPending && (
+            <p className="flxpt-muted" role="status">
+              {t('Checking the rows…')}
+            </p>
+          )}
+        </>
+      )}
       {result && (
         <>
-          <div className="flxpos-badges flxpay-gap">
-            <Badge>{result.bankLabel}</Badge>
-            <Badge>{result.accountName}</Badge>
-            <Badge tone="is-ok">{t('%d new', result.created)}</Badge>
-            <Badge>{t('%d already written', result.same)}</Badge>
-            {result.failed > 0 && <Badge tone="is-bad">{t('%d with errors', result.failed)}</Badge>}
+          <div className="flxpt-row">
+            {file && <strong>{file.name}</strong>}
+            <StatusBadge>{result.bankLabel}</StatusBadge>
+            <StatusBadge>{result.accountName}</StatusBadge>
+            <StatusBadge tone="ok">{t('%d new', result.created)}</StatusBadge>
+            <StatusBadge>{t('%d already written', result.same)}</StatusBadge>
+            {result.failed > 0 && <StatusBadge tone="bad">{t('%d with errors', result.failed)}</StatusBadge>}
           </div>
-          <div className="flxpos-tablewrap flxpay-preview">
-            <table className="flxpos-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Date')}</th>
-                  <th scope="col">{t('Amount')}</th>
-                  <th scope="col">{t('Sender / receiver')}</th>
-                  <th scope="col">{t('Description')}</th>
-                  <th scope="col">{t('Result')}</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="flxpt-scroll">
+            <Table aria-label={t('Upload bank statement')}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Date')}</TableHead>
+                  <TableHead scope="col" className="flxpt-num">
+                    {t('Amount')}
+                  </TableHead>
+                  <TableHead scope="col">{t('Sender / receiver')}</TableHead>
+                  <TableHead scope="col">{t('Description')}</TableHead>
+                  <TableHead scope="col">{t('Result')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {result.rows.map((r) => (
-                  <tr key={r.row}>
-                    <td data-label={t('Date')}>{r.date}</td>
-                    <td data-label={t('Amount')}>
-                      <strong className="flxpos-amount">{r.amountLabel}</strong>
-                    </td>
-                    <td data-label={t('Sender / receiver')}>
-                      {r.party || '—'}
-                      {r.partyIban && (
-                        <small className="flxpos-cell-sub">
-                          <code className="flxpay-iban">{r.partyIban}</code>
-                        </small>
-                      )}
-                      {r.bankRef && (
-                        <small className="flxpos-cell-sub">
-                          {t('Bank no')} <code>{r.bankRef}</code>
-                        </small>
-                      )}
-                    </td>
-                    <td data-label={t('Description')}>
+                  <TableRow key={r.row}>
+                    <TableCell className="flxpt-nowrap">{r.date}</TableCell>
+                    <TableCell className="flxpt-num">
+                      <Amount>{r.amountLabel}</Amount>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flxpt-cell">
+                        {r.party || '—'}
+                        {r.partyIban && <code className="flxpt-iban">{r.partyIban}</code>}
+                        {r.bankRef && (
+                          <small>
+                            {t('Bank no')} <code>{r.bankRef}</code>
+                          </small>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
                       <small>{r.description}</small>
-                    </td>
-                    <td data-label={t('Result')}>
-                      <Badge tone={tones[r.status] ?? ''}>{r.statusLabel}</Badge>
-                      {r.message && <small className="flxpos-cell-sub">{r.message}</small>}
-                    </td>
-                  </tr>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flxpt-cell">
+                        <StatusBadge tone={tones[r.status]}>{r.statusLabel}</StatusBadge>
+                        {r.message && <small>{r.message}</small>}
+                      </div>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </>
       )}
-      {err && <InlineNotice kind="bad">{err}</InlineNotice>}
-    </Dialog>
+      {err && <Note kind="bad">{err}</Note>}
+    </FormDialog>
   );
 }

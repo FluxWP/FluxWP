@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPaymentAccountsImport } from '@fluxwp/graphql/operations';
-import { FileSpreadsheet, Upload } from 'lucide-react';
-import { Badge, Dialog, InlineNotice, msg } from './components';
+import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { Upload } from 'lucide-react';
+import { FileDrop, FormDialog, Note, StatusBadge, Steps, type Tone } from '../parts';
+import { msg } from './components';
 import type { Translate } from './i18n';
 import { readBase64 } from './ledger-files';
 import type { ImportResult } from './types';
@@ -38,100 +40,111 @@ export function LedgerImport({ t, onClose, onDone }: { t: Translate; onClose: ()
       setErr(t('The file could not be read.'));
     }
   };
-  const labels: Record<string, [string, string]> = {
-    new: [t('new'), 'is-ok'],
-    update: [t('update'), 'is-warn'],
-    same: [t('no change'), ''],
-    error: [t('error'), 'is-bad'],
+  const labels: Record<string, [string, Tone?]> = {
+    new: [t('new'), 'ok'],
+    update: [t('update'), 'warn'],
+    same: [t('no change')],
+    error: [t('error'), 'bad'],
   };
   const writable = result ? result.created + result.updated : 0;
 
   return (
-    <Dialog
-      t={t}
+    <FormDialog
       title={t('Upload accounts from Excel')}
-      onClose={() => !run.isPending && onClose()}
-      wide
-      actions={
+      size="lg"
+      busy={run.isPending}
+      onClose={onClose}
+      footer={
         <>
-          <button type="button" className="btn-ghost" disabled={run.isPending} onClick={onClose}>
+          <Button type="button" variant="outline" disabled={run.isPending} onClick={onClose}>
             {t('Cancel')}
-          </button>
-          <button
+          </Button>
+          {result && (
+            <Button type="button" variant="outline" disabled={run.isPending} onClick={() => void pick(undefined)}>
+              {t('Back')}
+            </Button>
+          )}
+          <Button
             type="button"
-            className="btn-primary"
             disabled={!file || !result || writable === 0 || run.isPending}
             onClick={() => file && run.mutate({ input: { file: file.data, name: file.name, apply: true } })}
           >
-            <Upload size={16} aria-hidden="true" />
+            <Upload aria-hidden="true" />
             {run.isPending && result ? t('Importing…') : t('Import %d rows', writable)}
-          </button>
+          </Button>
         </>
       }
     >
-      <p className="flxpos-muted">
-        {t(
-          'Fill in the template (xlsx or CSV). Rows with an IBAN that is already saved update that account; an organization or partner that is not found by name is created. Nothing is written before you confirm.',
-        )}
-      </p>
-      <label className="flxpay-drop">
-        <FileSpreadsheet size={22} aria-hidden="true" />
-        <span>{file ? file.name : t('Choose a file')}</span>
-        <input
-          type="file"
-          accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-          onChange={(e) => void pick(e.currentTarget.files?.[0])}
-        />
-      </label>
-      {run.isPending && !result && <p className="flxpos-muted">{t('Checking the rows…')}</p>}
+      <Steps items={[t('Choose a file'), t('Check and import')]} current={result ? 1 : 0} />
+      {!result && (
+        <>
+          <p className="flxpt-muted">
+            {t(
+              'Fill in the template (xlsx or CSV). Rows with an IBAN that is already saved update that account; an organization or partner that is not found by name is created. Nothing is written before you confirm.',
+            )}
+          </p>
+          <FileDrop
+            label={file ? file.name : t('Choose a file')}
+            accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+            disabled={run.isPending}
+            onFile={(f) => void pick(f)}
+          />
+          {run.isPending && (
+            <p className="flxpt-muted" role="status">
+              {t('Checking the rows…')}
+            </p>
+          )}
+        </>
+      )}
       {result && (
         <>
-          <div className="flxpos-badges flxpay-gap">
-            <Badge tone="is-ok">{t('%d new', result.created)}</Badge>
-            <Badge tone="is-warn">{t('%d update', result.updated)}</Badge>
-            <Badge>{t('%d without change', result.same)}</Badge>
-            {result.failed > 0 && <Badge tone="is-bad">{t('%d with errors', result.failed)}</Badge>}
+          <div className="flxpt-row">
+            {file && <strong>{file.name}</strong>}
+            <StatusBadge tone="ok">{t('%d new', result.created)}</StatusBadge>
+            <StatusBadge tone="warn">{t('%d update', result.updated)}</StatusBadge>
+            <StatusBadge>{t('%d without change', result.same)}</StatusBadge>
+            {result.failed > 0 && <StatusBadge tone="bad">{t('%d with errors', result.failed)}</StatusBadge>}
           </div>
-          {result.failed > 0 && (
-            <InlineNotice kind="warn">{t('Rows with errors are skipped. Fix them in the file and upload it again, or import the rest now.')}</InlineNotice>
-          )}
-          <div className="flxpos-tablewrap flxpay-preview">
-            <table className="flxpos-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Row')}</th>
-                  <th scope="col">{t('Result')}</th>
-                  <th scope="col">{t('Account')}</th>
-                  <th scope="col">{t('IBAN')}</th>
-                  <th scope="col">{t('Owner')}</th>
-                  <th scope="col">{t('Note')}</th>
-                </tr>
-              </thead>
-              <tbody>
+          {result.failed > 0 && <Note kind="warn">{t('Rows with errors are skipped. Fix them in the file and upload it again, or import the rest now.')}</Note>}
+          <div className="flxpt-scroll">
+            <Table aria-label={t('Upload accounts from Excel')}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Row')}</TableHead>
+                  <TableHead scope="col">{t('Result')}</TableHead>
+                  <TableHead scope="col">{t('Account')}</TableHead>
+                  <TableHead scope="col">{t('IBAN')}</TableHead>
+                  <TableHead scope="col">{t('Owner')}</TableHead>
+                  <TableHead scope="col">{t('Note')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {result.rows.map((r) => {
-                  const [label, tone] = labels[r.action] ?? [r.action, ''];
+                  const [label, tone] = labels[r.action] ?? [r.action];
                   return (
-                    <tr key={r.line}>
-                      <td data-label={t('Row')}>{r.line}</td>
-                      <td data-label={t('Result')}>
-                        <Badge tone={tone}>{label}</Badge>
-                      </td>
-                      <td data-label={t('Account')}>
-                        {r.name || '—'}
-                        {r.kind && <small className="flxpos-cell-sub">{r.kind}</small>}
-                      </td>
-                      <td data-label={t('IBAN')}>{r.iban ? <code className="flxpay-iban">{r.iban}</code> : '—'}</td>
-                      <td data-label={t('Owner')}>{r.owner || '—'}</td>
-                      <td data-label={t('Note')}>{r.message}</td>
-                    </tr>
+                    <TableRow key={r.line}>
+                      <TableCell>{r.line}</TableCell>
+                      <TableCell>
+                        <StatusBadge tone={tone}>{label}</StatusBadge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flxpt-cell">
+                          {r.name || '—'}
+                          {r.kind && <small>{r.kind}</small>}
+                        </div>
+                      </TableCell>
+                      <TableCell>{r.iban ? <code className="flxpt-iban">{r.iban}</code> : '—'}</TableCell>
+                      <TableCell>{r.owner || '—'}</TableCell>
+                      <TableCell>{r.message}</TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </>
       )}
-      {err && <InlineNotice kind="bad">{err}</InlineNotice>}
-    </Dialog>
+      {err && <Note kind="bad">{err}</Note>}
+    </FormDialog>
   );
 }

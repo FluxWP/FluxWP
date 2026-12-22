@@ -3,8 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxPosAccounts, FlxPosSettingsUpdate } from '@fluxwp/graphql/operations';
 import { Check, Loading } from '@fluxwp/ui';
-import { CreditCard, Globe, SlidersHorizontal } from 'lucide-react';
-import { Failed, Panel, SaveBar, msg } from './components';
+import { Field, Input, SaveBar, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Section, useLeaveGuard } from '../parts';
+import { Failed, msg, payloadError } from './components';
 import type { AccountsData, Settings, TabProps } from './types';
 
 export function SettingsTab({ t, say }: TabProps) {
@@ -12,13 +13,14 @@ export function SettingsTab({ t, say }: TabProps) {
   const qc = useQueryClient();
   const q = useFlxQuery(FlxPosAccounts, {});
   const [d, setD] = useState<Settings | null>(null);
+  useLeaveGuard(!!d);
   const s = d ?? q.data?.flxPosSettings ?? null;
   const set = (patch: Partial<Settings>) => s && setD({ ...s, ...patch });
   const save = useFlxMutation(FlxPosSettingsUpdate, {
     onSuccess: (r) => {
       const p = r.flxPosSettingsUpdate;
-      if (!p || p.errors.length)
-        return say({ kind: 'bad', text: p?.errors.map((e) => e.message).join(' ') || t('The action could not be completed.') });
+      const error = payloadError(p, t);
+      if (!p || error) return say({ kind: 'bad', text: error });
       const old = qc.getQueryData<AccountsData>(flxQueryKey(scope, FlxPosAccounts, {}));
       if (old) qc.setQueryData<AccountsData>(flxQueryKey(scope, FlxPosAccounts, {}), { ...old, flxPosSettings: p.settings });
       setD(null);
@@ -51,91 +53,76 @@ export function SettingsTab({ t, say }: TabProps) {
       },
     });
   return (
-    <div className="flxpos-settings">
-      <Panel icon={CreditCard} title={t('Card payment at checkout')}>
-        <div className="flxpos-fields">
-          <label className="field flxpos-field">
-            <span>{t('Title')}</span>
-            <input type="text" value={s.cardTitle} onChange={(e) => set({ cardTitle: e.currentTarget.value })} />
-          </label>
-          <label className="field flxpos-field">
-            <span>{t('Description')}</span>
-            <input type="text" value={s.cardDesc} onChange={(e) => set({ cardDesc: e.currentTarget.value })} />
-          </label>
-          <label className="field flxpos-field">
-            <span>{t('Default POS account')}</span>
-            <select value={s.cardAccount} onChange={(e) => set({ cardAccount: e.currentTarget.value })}>
-              <option value="">{t('First active account')}</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field flxpos-field">
-            <span>{t('Payment page')}</span>
-            <select value={s.display} onChange={(e) => set({ display: e.currentTarget.value })}>
-              {s.displays.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </Panel>
-      {currencies.length > 1 && (
-        <Panel icon={Globe} title={t('Account per currency')} className="flxpos-routes">
-          <div className="flxpos-fields">
-            {currencies.map((c) => (
-              <label key={c} className="field flxpos-field">
-                <span>{c}</span>
-                <select
-                  value={route(c)}
-                  onChange={(e) => set({ routes: [...s.routes.filter((r) => r.value !== c), { value: c, label: e.currentTarget.value }] })}
-                >
-                  <option value="">{t('Default account')}</option>
-                  {accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+    <>
+      <Section title={t('Card payment at checkout')}>
+        <Field layout="row" label={t('Title')}>
+          <Input value={s.cardTitle} onChange={(e) => set({ cardTitle: e.currentTarget.value })} />
+        </Field>
+        <Field layout="row" label={t('Description')}>
+          <Input value={s.cardDesc} onChange={(e) => set({ cardDesc: e.currentTarget.value })} />
+        </Field>
+        <Field layout="row" label={t('Default POS account')}>
+          <SelectField value={s.cardAccount} onValueChange={(cardAccount) => set({ cardAccount })}>
+            <SelectOption value="">{t('First active account')}</SelectOption>
+            {accounts.map((a) => (
+              <SelectOption key={a.id} value={a.id}>
+                {a.name}
+              </SelectOption>
             ))}
-          </div>
-        </Panel>
+          </SelectField>
+        </Field>
+        <Field layout="row" label={t('Payment page')}>
+          <SelectField value={s.display} onValueChange={(display) => set({ display })}>
+            {s.displays.map((o) => (
+              <SelectOption key={o.value} value={o.value}>
+                {o.label}
+              </SelectOption>
+            ))}
+          </SelectField>
+        </Field>
+      </Section>
+      {currencies.length > 1 && (
+        <Section title={t('Account per currency')}>
+          {currencies.map((c) => (
+            <Field key={c} layout="row" label={c}>
+              <SelectField value={route(c)} onValueChange={(label) => set({ routes: [...s.routes.filter((r) => r.value !== c), { value: c, label }] })}>
+                <SelectOption value="">{t('Default account')}</SelectOption>
+                {accounts.map((a) => (
+                  <SelectOption key={a.id} value={a.id}>
+                    {a.name}
+                  </SelectOption>
+                ))}
+              </SelectField>
+            </Field>
+          ))}
+        </Section>
       )}
-      <Panel icon={SlidersHorizontal} title={t('Display and diagnostics')}>
-        <div className="flxpos-checks">
-          <Check
-            switch
-            checked={s.showBrands}
-            onChange={(v) => set({ showBrands: v })}
-            note={t('Visa, Mastercard and Troy logos next to the card number.')}
-          >
-            {t('Show card logos')}
-          </Check>
-          <Check
-            switch
-            checked={s.blockFallback}
-            onChange={(v) => set({ blockFallback: v })}
-            note={t('If the checkout block cannot show the card form, the customer goes to the payment page.')}
-          >
-            {t('Payment page fallback for the checkout block')}
-          </Check>
-          <Check
-            switch
-            checked={s.saveLog}
-            onChange={(v) => set({ saveLog: v })}
-            note={t('Provider requests and answers are kept for 7 days with the keys and card masked.')}
-          >
-            {t('Keep a technical log')}
-          </Check>
-        </div>
-      </Panel>
-      <SaveBar t={t} label={t('Save settings')} dirty={!!d} pending={save.isPending} onSave={submit} onReset={() => setD(null)} />
-    </div>
+      <Section title={t('Display and diagnostics')}>
+        <Check switch checked={s.showBrands} onChange={(showBrands) => set({ showBrands })} note={t('Visa, Mastercard and Troy logos next to the card number.')}>
+          {t('Show card logos')}
+        </Check>
+        <Check
+          switch
+          checked={s.blockFallback}
+          onChange={(blockFallback) => set({ blockFallback })}
+          note={t('If the checkout block cannot show the card form, the customer goes to the payment page.')}
+        >
+          {t('Payment page fallback for the checkout block')}
+        </Check>
+        <Check switch checked={s.saveLog} onChange={(saveLog) => set({ saveLog })} note={t('Provider requests and answers are kept for 7 days with the keys and card masked.')}>
+          {t('Keep a technical log')}
+        </Check>
+      </Section>
+      <SaveBar
+        label={t('Save settings')}
+        busyLabel={t('Saving…')}
+        busy={save.isPending}
+        dirty={!!d}
+        dirtyLabel={t('Unsaved changes')}
+        onSave={submit}
+        resetLabel={t('Undo')}
+        onReset={() => setD(null)}
+      />
+    </>
   );
 }

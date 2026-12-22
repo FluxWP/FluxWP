@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxPosAccountSave } from '@fluxwp/graphql/operations';
 import { Check } from '@fluxwp/ui';
+import { Button, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
 import { CreditCard, Globe, Info, KeyRound, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
-import { Dialog, FieldGroup, InlineNotice, msg } from './components';
+import { FieldGroup, FormSheet, Note, useLeaveGuard } from '../parts';
+import { EditorButtons, msg } from './components';
 import type { Translate } from './i18n';
 import type { Account, Provider, Settings } from './types';
 
@@ -55,7 +57,9 @@ export function AccountEditor({
   onClose: () => void;
   onSaved: (accounts: Account[], isNew: boolean) => void;
 }) {
-  const [d, setD] = useState<Draft>(() => draftOf(account, p));
+  const [first] = useState<Draft>(() => draftOf(account, p));
+  const [d, setD] = useState<Draft>(first);
+  useLeaveGuard(d !== first);
   const [err, setErr] = useState('');
   const set = (patch: Partial<Draft>) => setD((o) => ({ ...o, ...patch }));
   const save = useFlxMutation(FlxPosAccountSave, {
@@ -91,86 +95,69 @@ export function AccountEditor({
   const saved = (key: string) => account?.creds.find((c) => c.key === key);
   const cardCaps = p.caps.includes('installment');
   return (
-    <Dialog
-      t={t}
+    <FormSheet
       title={(account ? t('Edit POS account') : t('New POS account')) + ' · ' + p.name}
-      onClose={() => !save.isPending && onClose()}
-      wide
-      actions={
-        <>
-          <button type="button" className="btn-ghost" disabled={save.isPending} onClick={onClose}>
-            {t('Cancel')}
-          </button>
-          <button type="submit" form="flxpos-account-form" className="btn-primary" disabled={save.isPending}>
-            {save.isPending ? t('Saving…') : t('Save')}
-          </button>
-        </>
-      }
+      size="lg"
+      busy={save.isPending}
+      onClose={onClose}
+      footer={<EditorButtons t={t} form="flxpos-account-form" busy={save.isPending} onClose={onClose} />}
     >
       <form
         id="flxpos-account-form"
+        className="flxpt-stack"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           if (!save.isPending) submit();
         }}
       >
-        {p.notes && <InlineNotice kind="info">{p.notes}</InlineNotice>}
+        {p.notes && <Note>{p.notes}</Note>}
         <FieldGroup icon={KeyRound} title={t('Account details')}>
-          <div className="flxpos-fields">
-            <label className="field flxpos-field">
-              <span>{t('Name in the panel')}</span>
-              <input type="text" value={d.label} placeholder={p.name} onChange={(e) => set({ label: e.currentTarget.value })} />
-            </label>
+          <div className="flxpt-fields">
+            <Field label={t('Name in the panel')}>
+              <Input value={d.label} placeholder={p.name} onChange={(e) => set({ label: e.currentTarget.value })} />
+            </Field>
             {p.modes.length > 1 && (
-              <label className="field flxpos-field">
-                <span>{t('Payment model')}</span>
-                <select value={d.mode} onChange={(e) => set({ mode: e.currentTarget.value })}>
+              <Field label={t('Payment model')}>
+                <SelectField value={d.mode} onValueChange={(mode) => set({ mode })}>
                   {p.modes.map((m) => (
-                    <option key={m.value} value={m.value}>
+                    <SelectOption key={m.value} value={m.value}>
                       {m.label}
-                    </option>
+                    </SelectOption>
                   ))}
-                </select>
-              </label>
+                </SelectField>
+              </Field>
             )}
             {p.fields.map((f) => {
               const sv = saved(f.key);
               return (
-                <label key={f.key} className="field flxpos-field">
-                  <span>{f.label}</span>
-                  <input
+                <Field key={f.key} label={f.label} help={f.help || undefined}>
+                  <Input
                     type={f.secret ? 'password' : 'text'}
-                    className="code"
+                    className="flxpos-code"
                     autoComplete={f.secret ? 'new-password' : 'off'}
                     value={d.creds[f.key] ?? ''}
                     placeholder={f.secret && sv?.isSet ? t('Saved (%s). Leave empty to keep it.', sv.mask) : ''}
                     onChange={(e) => set({ creds: { ...d.creds, [f.key]: e.currentTarget.value } })}
                   />
-                  {f.help && <small>{f.help}</small>}
-                </label>
+                </Field>
               );
             })}
           </div>
         </FieldGroup>
         <FieldGroup icon={SlidersHorizontal} title={t('Account status')}>
-          <div className="flxpos-checks">
-            <Check switch checked={d.enabled} onChange={(v) => set({ enabled: v })} note={t('Customers can pay with this account.')}>
+          <div className="flxpt-fields">
+            <Check switch checked={d.enabled} onChange={(enabled) => set({ enabled })} note={t('Customers can pay with this account.')}>
               {t('On')}
             </Check>
-            <Check
-              switch
-              checked={d.test}
-              onChange={(v) => set({ test: v })}
-              note={t('Uses the provider test server; no real money moves.')}
-            >
+            <Check switch checked={d.test} onChange={(test) => set({ test })} note={t('Uses the provider test server; no real money moves.')}>
               {t('Test mode')}
             </Check>
           </div>
         </FieldGroup>
         {p.currencies.length > 1 && (
           <FieldGroup icon={Globe} title={t('Currencies (none chosen = all)')}>
-            <div className="flxpos-currencies">
+            <div className="flxpt-row">
               {p.currencies.map((c) => (
                 <Check
                   key={c}
@@ -185,10 +172,10 @@ export function AccountEditor({
         )}
         {cardCaps && (
           <FieldGroup icon={CreditCard} title={t('Installments')}>
-            <p className="flxpos-muted">{t('Extra charge in percent for each installment count. Empty table = single payment only.')}</p>
+            <p className="flxpt-muted">{t('Extra charge in percent for each installment count. Empty table = single payment only.')}</p>
             {d.installments.map((row, i) => (
-              <div key={i} className="flxpos-inst__row">
-                <input
+              <div key={i} className="flxpos-inst">
+                <Input
                   type="number"
                   min={2}
                   max={36}
@@ -199,69 +186,69 @@ export function AccountEditor({
                   }
                 />
                 <span>{t('installments')}</span>
-                <input
-                  type="text"
+                <Input
                   inputMode="decimal"
                   value={row.rate}
                   aria-label={t('Extra charge (%)')}
-                  onChange={(e) =>
-                    set({ installments: d.installments.map((x, j) => (j === i ? { ...x, rate: e.currentTarget.value } : x)) })
-                  }
+                  onChange={(e) => set({ installments: d.installments.map((x, j) => (j === i ? { ...x, rate: e.currentTarget.value } : x)) })}
                 />
                 <span>%</span>
-                <button
+                <Button
                   type="button"
-                  className="icon-btn flxpos-danger"
+                  variant="ghost"
+                  size="icon-sm"
                   aria-label={t('Remove')}
+                  title={t('Remove')}
                   onClick={() => set({ installments: d.installments.filter((_x, j) => j !== i) })}
                 >
-                  <Trash2 size={15} aria-hidden="true" />
-                </button>
+                  <Trash2 aria-hidden="true" />
+                </Button>
               </div>
             ))}
-            <button
-              type="button"
-              className="btn-ghost small"
-              onClick={() => set({ installments: [...d.installments, { count: (d.installments.at(-1)?.count ?? 1) + 1, rate: '0' }] })}
-            >
-              <Plus size={14} aria-hidden="true" />
-              {t('Add installment')}
-            </button>
-            <label className="field flxpos-field flxpos-field--inline">
-              <span>{t('Smallest amount with installments')}</span>
-              <input type="text" inputMode="decimal" value={d.instMin} onChange={(e) => set({ instMin: e.currentTarget.value })} />
-            </label>
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => set({ installments: [...d.installments, { count: (d.installments.at(-1)?.count ?? 1) + 1, rate: '0' }] })}
+              >
+                <Plus aria-hidden="true" />
+                {t('Add installment')}
+              </Button>
+            </div>
+            <div className="flxpt-fields">
+              <Field label={t('Smallest amount with installments')}>
+                <Input inputMode="decimal" className="flxpos-money" value={d.instMin} onChange={(e) => set({ instMin: e.currentTarget.value })} />
+              </Field>
+            </div>
           </FieldGroup>
         )}
         <FieldGroup icon={CreditCard} title={t('Card payment at checkout')}>
-          <div className="flxpos-fields">
-            <label className="field flxpos-field">
-              <span>{t('Name at checkout (optional)')}</span>
-              <input type="text" value={d.title} placeholder={settings.cardTitle} onChange={(e) => set({ title: e.currentTarget.value })} />
-            </label>
-            <label className="field flxpos-field">
-              <span>{t('Payment page')}</span>
-              <select value={d.display} onChange={(e) => set({ display: e.currentTarget.value })}>
-                <option value="">{t('General setting')}</option>
+          <div className="flxpt-fields">
+            <Field label={t('Name at checkout (optional)')}>
+              <Input value={d.title} placeholder={settings.cardTitle} onChange={(e) => set({ title: e.currentTarget.value })} />
+            </Field>
+            <Field label={t('Payment page')}>
+              <SelectField value={d.display} onValueChange={(display) => set({ display })}>
+                <SelectOption value="">{t('General setting')}</SelectOption>
                 {settings.displays.map((o) => (
-                  <option key={o.value} value={o.value}>
+                  <SelectOption key={o.value} value={o.value}>
                     {o.label}
-                  </option>
+                  </SelectOption>
                 ))}
-              </select>
-            </label>
+              </SelectField>
+            </Field>
           </div>
         </FieldGroup>
         {account?.notifyUrl && (
           <FieldGroup icon={Info} title={t('Provider notifications')}>
-            <label className="field flxpos-field">
-              <span>{t('Notification address (give it to the provider if it asks)')}</span>
-              <input type="text" className="code" readOnly value={account.notifyUrl} onFocus={(e) => e.currentTarget.select()} />
-            </label>
+            <Field label={t('Notification address (give it to the provider if it asks)')}>
+              <Input className="flxpos-code" readOnly value={account.notifyUrl} onFocus={(e) => e.currentTarget.select()} />
+            </Field>
           </FieldGroup>
         )}
-        {err && <InlineNotice kind="bad">{err}</InlineNotice>}
+        {err && <Note kind="bad">{err}</Note>}
       </form>
-    </Dialog>
+    </FormSheet>
   );
 }

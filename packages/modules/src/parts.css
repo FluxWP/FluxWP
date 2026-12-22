@@ -1,0 +1,67 @@
+/* Layout of the shared ReUI blocks (parts.tsx). Colours, borders and radii come from the panel tones. */
+.flxpt-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5}
+.flxpt-app>.flx-page__body,.flxpt-app .flx-sections__panel>.flx-page__body{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.flxpt-app .flx-page__body>.flx-data{margin-block:0}
+.flxpt-app :where(p,ul,ol,dl,h2,h3){margin:0}
+.flxpt-app a:not([data-slot]){color:var(--flux-primary-text)}
+.flxpt-app a:not([data-slot]):hover{color:var(--flux-link-hover)}
+.flxpt-app small{color:var(--flux-text-muted);font-size:12.5px;font-weight:400}
+.flxpt-app.flx-reui code{padding:0;background:none;color:inherit;font-family:var(--flux-font-mono,ui-monospace,monospace);font-size:12px}
+.flxpt-app .flxpt-muted{color:var(--flux-text-muted);font-size:13px}
+.flxpt-app .flxpt-iban{white-space:nowrap}
+.flxpt-app .flx-page__body>.flxpt-notice,.flxpt-app .flxpt-notice{margin-bottom:12px}
+.flxpt-app .flxpt-note{overflow-wrap:anywhere}
+.flxpt-app .flxpt-badge{max-width:100%}
+.flxpt-app .cn-card.flxpt-card{min-width:0}
+/* Stacks, rows and grids */
+.flxpt-stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);min-width:0}
+.flxpt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.flxpt-row.is-tight{flex-wrap:nowrap;gap:4px}
+.flxpt-row.is-end{justify-content:flex-end}
+.flxpt-app .cn-segmented:not([data-full]){justify-self:start;width:max-content;max-width:100%}
+.flxpt-app .flx-filters__chips>.cn-segmented{max-width:none}
+.flxpt-row>.is-last{margin-inline-start:auto}
+.flxpt-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px 18px;align-items:start}
+.flxpt-fields>.is-wide{grid-column:1/-1}
+.flxpt-group{display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--flux-border)}
+.flxpt-group:first-of-type{padding-top:0;border-top:0}
+.flxpt-group>h3{display:flex;align-items:center;gap:8px;color:var(--flux-text);font-size:14px;font-weight:600}
+.flxpt-group>h3>svg{color:var(--flux-text-muted)}
+.flxpt-empty{padding-block:20px}
+/* Table cells: a main line and smaller ones under it */
+.flxpt-cell{display:grid;gap:3px;justify-items:start;min-width:0;overflow-wrap:anywhere}
+.flxpt-app .flxpt-num{text-align:end}
+.flxpt-num .flxpt-cell{justify-items:end}
+.flxpt-app .flxpt-num small{white-space:nowrap}
+.flxpt-app .flxpt-amount{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flxpt-app .flxpt-nowrap{white-space:nowrap}
+.flxpt-app .cn-table-row.is-off .cn-table-cell{color:var(--flux-text-muted)}
+.flxpt-app .flxpt-scroll{max-height:50vh;overflow:auto;border:1px solid var(--flux-border);border-radius:var(--flux-radius-md)}
+/* Dialogs and side panels */
+.flxpt-app.flx-reui .flxpt-dialog{width:calc(100vw - 24px);max-width:460px}
+.flxpt-app.flx-reui .flxpt-dialog.is-md{max-width:620px}
+.flxpt-app.flx-reui .flxpt-dialog.is-lg{max-width:860px}
+.flxpt-app .flxpt-dialog>form{min-width:0}
+.flxpt-app.flx-reui .flxpt-sheet{gap:0;overflow:hidden}
+.flxpt-sheet__body{flex:1;align-content:start;padding:4px 16px 16px;overflow:auto;overscroll-behavior:contain}
+.flxpt-app .flxpt-sheet__foot{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0;border-top:1px solid var(--flux-border)}
+.flxpt-app .cn-button.flxpt-date{justify-content:flex-start;width:100%;font-weight:400}
+.flxpt-app .cn-button.flxpt-date[data-empty]{color:var(--flux-text-muted)}
+.flxpt-app.flx-reui .flxpt-calendar{width:auto;max-width:calc(100vw - 16px);max-height:var(--radix-popover-content-available-height);padding:0;overflow:auto}
+.flxpt-drop{position:relative;display:flex;align-items:center;gap:10px;padding:18px;border:1px dashed var(--flux-border);border-radius:var(--flux-radius-md);background:var(--flux-surface2);cursor:pointer}
+.flxpt-drop:hover{background:var(--flux-hover)}
+.flxpt-drop:focus-within{outline:2px solid var(--flux-focus);outline-offset:2px}
+.flxpt-app.flx-reui .flxpt-drop .cn-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.flxpt-app .flxpt-steps{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;color:var(--flux-text-muted);font-size:13px;list-style:none}
+.flxpt-steps>li{display:flex;align-items:center;gap:6px;margin:0}
+.flxpt-steps>li>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--flux-surface2);font-size:12px;font-variant-numeric:tabular-nums}
+.flxpt-steps>[aria-current]{color:var(--flux-text);font-weight:600}
+.flxpt-steps>[aria-current]>span{background:var(--flux-primary);color:var(--flux-primary-contrast)}
+/* Lists turn into cards on a phone: long texts get the whole line, short ones stay next to their label. */
+@media (max-width:782px){
+  .flxpt-app .flx-data__table .flxpt-cell{justify-items:end}
+  .flxpt-app .flx-data__table>tbody>tr>td.flxpt-block{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:2px;text-align:start}
+  .flxpt-app .flx-data__table>tbody>tr>td.flxpt-block .flxpt-cell{justify-items:start}
+}
+.flxpt-app .flxpt-tabular{font-variant-numeric:tabular-nums}
+[dir=rtl] .flxpt-flip{transform:scaleX(-1)}

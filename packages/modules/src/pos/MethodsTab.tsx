@@ -3,13 +3,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxPosMethods, FlxPosMethodsUpdate } from '@fluxwp/graphql/operations';
 import type { FlxPosMethodsQuery } from '@fluxwp/graphql/types';
-import { Check, Loading } from '@fluxwp/ui';
-import { ArrowDown, ArrowUp, CreditCard, GripVertical, Settings, Wallet } from 'lucide-react';
+import { Check, Loading, usePageHead } from '@fluxwp/ui';
+import { Button, Field, SaveBar, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { ArrowDown, ArrowUp, CreditCard, GripVertical, Settings } from 'lucide-react';
+import { EmptyBox, Note, Section, StatusBadge, useLeaveGuard, type Tone } from '../parts';
 import { CheckoutPreview } from './CheckoutPreview';
-import { Badge, EmptyState, Failed, InlineNotice, Panel, SaveBar, Tile, msg } from './components';
+import { Failed, msg } from './components';
 import type { Method, TabProps } from './types';
 
+const CAPS: Record<string, Tone> = { yes: 'ok', flux: 'ok', page: 'accent' };
+
 export function MethodsTab({ t, say }: TabProps) {
+  usePageHead(undefined, t('Drag or use the arrows to change the checkout order.'));
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const q = useFlxQuery(FlxPosMethods, {});
@@ -31,6 +36,8 @@ export function MethodsTab({ t, say }: TabProps) {
     },
     onError: (e) => say({ kind: 'bad', text: msg(e, t) }),
   });
+  const dirty = order !== null || Object.keys(on).length > 0 || card !== null;
+  useLeaveGuard(dirty);
 
   if (q.isLoading) return <Loading />;
   if (q.isError || !q.data) return <Failed t={t} error={q.error} />;
@@ -39,7 +46,6 @@ export function MethodsTab({ t, say }: TabProps) {
   const ids = (order ?? d.methods.map((m) => m.id)).filter((id) => byId.has(id));
   const list = ids.map((id) => byId.get(id) as Method);
   const enabled = (m: Method) => on[m.id] ?? m.enabled;
-  const dirty = order !== null || Object.keys(on).length > 0 || card !== null;
 
   const move = (id: string, to: number) => {
     const next = ids.filter((x) => x !== id);
@@ -75,9 +81,9 @@ export function MethodsTab({ t, say }: TabProps) {
 
   return (
     <div className="flxpos-grid">
-      <Panel icon={CreditCard} title={t('Payment methods')} description={t('Drag or use the arrows to change the checkout order.')}>
-        {d.blockCheckout && <InlineNotice kind="info">{t('The checkout page uses the WooCommerce checkout block.')}</InlineNotice>}
-        {list.length === 0 && <EmptyState icon={CreditCard} title={t('No payment methods found.')} />}
+      <Section title={t('Payment methods')}>
+        {d.blockCheckout && <Note>{t('The checkout page uses the WooCommerce checkout block.')}</Note>}
+        {list.length === 0 && <EmptyBox icon={CreditCard} title={t('No payment methods found.')} />}
         <ul className="flxpos-methods">
           {list.map((m, i) => (
             <li
@@ -93,61 +99,50 @@ export function MethodsTab({ t, say }: TabProps) {
               onDrop={(e) => onDrop(e, m.id)}
               onDragEnd={() => setDrag(null)}
             >
-              <span className="flxpos-grip" aria-hidden="true">
-                <GripVertical size={17} />
-              </span>
-              <Tile icon={m.offline ? Wallet : CreditCard} />
-              <div className="flxpos-method__body">
-                <div className="flxpos-method__title">
+              <GripVertical size={17} className="flxpos-grip" aria-hidden="true" />
+              <div className="flxpt-cell">
+                <span className="flxpt-row">
                   <strong>{m.title || m.methodTitle}</strong>
                   {m.title && m.methodTitle && m.title !== m.methodTitle && <small>{m.methodTitle}</small>}
-                  {m.flux && <Badge tone="is-accent">FluxWP</Badge>}
-                  {m.offline && <Badge>{t('offline')}</Badge>}
+                  {m.flux && <StatusBadge tone="accent">FluxWP</StatusBadge>}
+                  {m.offline && <StatusBadge>{t('offline')}</StatusBadge>}
                   {hidden(m) && enabled(m) && (
-                    <span className="flxpos-badge is-warn" title={t('Another card method is shown at checkout (one-card rule).')}>
+                    <StatusBadge tone="warn" title={t('Another card method is shown at checkout (one-card rule).')}>
                       {t('hidden by the card rule')}
-                    </span>
+                    </StatusBadge>
                   )}
-                </div>
+                </span>
                 {m.caps.length > 0 && (
-                  <div className="flxpos-caps">
+                  <span className="flxpos-caps">
                     {m.caps.map((c) => (
-                      <span
-                        key={c.key}
-                        className={'flxpos-cap is-' + c.state.toLowerCase()}
-                        title={[c.help, c.note].filter(Boolean).join(' · ')}
-                      >
-                        {c.label}
-                      </span>
+                      <StatusBadge key={c.key} tone={CAPS[c.state.toLowerCase()]} title={[c.help, c.note].filter(Boolean).join(' · ')}>
+                        {c.state.toLowerCase() === 'no' ? <s>{c.label}</s> : c.label}
+                      </StatusBadge>
                     ))}
-                  </div>
+                  </span>
                 )}
               </div>
-              <div className="flxpos-method__tools">
-                <button
+              <div className="flxpt-row is-tight">
+                <Button type="button" variant="ghost" size="icon-sm" disabled={i === 0} aria-label={t('Move up')} title={t('Move up')} onClick={() => move(m.id, i - 1)}>
+                  <ArrowUp aria-hidden="true" />
+                </Button>
+                <Button
                   type="button"
-                  className="icon-btn"
-                  disabled={i === 0}
-                  aria-label={t('Move up')}
-                  title={t('Move up')}
-                  onClick={() => move(m.id, i - 1)}
-                >
-                  <ArrowUp size={15} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="icon-btn"
+                  variant="ghost"
+                  size="icon-sm"
                   disabled={i === list.length - 1}
                   aria-label={t('Move down')}
                   title={t('Move down')}
                   onClick={() => move(m.id, i + 1)}
                 >
-                  <ArrowDown size={15} aria-hidden="true" />
-                </button>
+                  <ArrowDown aria-hidden="true" />
+                </Button>
                 {m.settingsUrl && (
-                  <a className="icon-btn" href={m.settingsUrl} aria-label={t('Settings')} title={t('Settings')}>
-                    <Settings size={15} aria-hidden="true" />
-                  </a>
+                  <Button asChild variant="ghost" size="icon-sm">
+                    <a href={m.settingsUrl} aria-label={t('Settings')} title={t('Settings')}>
+                      <Settings aria-hidden="true" />
+                    </a>
+                  </Button>
                 )}
                 <Check switch checked={enabled(m)} onChange={(v) => setOn({ ...on, [m.id]: v })} aria-label={m.title || m.methodTitle} />
               </div>
@@ -155,35 +150,38 @@ export function MethodsTab({ t, say }: TabProps) {
           ))}
         </ul>
         {d.cardChoices.length > 1 && (
-          <label className="field flxpos-field flxpos-card-rule">
-            <span>{t('Card payments at checkout')}</span>
-            <select value={card ?? d.cardMethod} onChange={(e) => setCard(e.currentTarget.value)}>
-              {d.cardChoices.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <small>
-              {d.cardMethodOwner === 'donate'
+          <Field
+            label={t('Card payments at checkout')}
+            help={
+              d.cardMethodOwner === 'donate'
                 ? t('Flux Donate rule: only one card method is shown so donors do not see two card forms.')
-                : t('Only one card method is shown so customers do not see two card forms.')}
-            </small>
-          </label>
+                : t('Only one card method is shown so customers do not see two card forms.')
+            }
+          >
+            <SelectField value={card ?? d.cardMethod} onValueChange={setCard}>
+              {d.cardChoices.map((o) => (
+                <SelectOption key={o.value} value={o.value}>
+                  {o.label}
+                </SelectOption>
+              ))}
+            </SelectField>
+          </Field>
         )}
         <SaveBar
-          t={t}
           label={t('Save')}
+          busyLabel={t('Saving…')}
+          busy={save.isPending}
           dirty={dirty}
-          pending={save.isPending}
+          dirtyLabel={t('Unsaved changes')}
           onSave={submit}
+          resetLabel={t('Undo')}
           onReset={() => {
             setOrder(null);
             setOn({});
             setCard(null);
           }}
         />
-      </Panel>
+      </Section>
       <CheckoutPreview t={t} methods={preview} selected={chosen?.id} onSelect={setPick} checkoutUrl={d.checkoutUrl} />
     </div>
   );
