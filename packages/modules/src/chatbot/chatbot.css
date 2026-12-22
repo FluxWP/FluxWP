@@ -24,6 +24,7 @@
 .flxcb .flxcb-choice{padding:10px 12px;border:1px solid var(--flux-border);border-radius:10px;overflow-wrap:break-word}
 .flxcb .flxcb-choice:hover{background:var(--flux-hover)}
 .flxcb .flxcb-choice:has(input:checked){border-color:var(--flux-primary-text);background:var(--flux-selected)}
+.flxcb .flxcb-choice:is(:active,:has(input:checked)) small{color:inherit}
 .flxcb-choice__t{display:flex;align-items:center;gap:6px;font-weight:600}
 .flxcb-choice__t>svg{flex:none;width:18px;height:18px;color:var(--flux-primary-text)}
 /* Colours and the avatar */
@@ -86,6 +87,7 @@
 .flxcb-iitem__last{flex:1;color:var(--flux-text-muted);font-size:12.5px}
 .flxcb-iitem__last em{color:var(--flux-primary-text);font-style:normal}
 .flxcb-iitem.is-unread .flxcb-iitem__last{color:var(--flux-text);font-weight:600}
+.flxcb .flxcb-iitem:is(:active,[aria-current]) :is(small,.flxcb-iitem__last){color:inherit}
 .flxcb-iav{position:relative;display:inline-flex;flex:none}
 .flxcb-iav>i{position:absolute;inset-block-end:0;inset-inline-end:0;width:10px;height:10px;border:2px solid var(--flux-surface);border-radius:50%;background:var(--flux-success)}
 .flxcb-iconv{display:flex;flex-direction:column;min-width:0;min-height:0}

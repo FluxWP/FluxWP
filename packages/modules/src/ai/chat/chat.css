@@ -17,6 +17,8 @@
 .flxai-app .flxai-si-main{display:grid;flex:1;grid-template-columns:minmax(0,1fr);gap:1px;justify-items:start;min-width:0;padding:7px 8px;border-radius:8px;text-align:start;white-space:nowrap}
 .flxai-si-t{display:flex;align-items:center;gap:6px;max-width:100%;font-weight:500}
 .flxai-si-t>span:last-child,.flxai-si-main>small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* Small text keeps its contrast on a chosen or pressed row. */
+.flxai-app :is(.flxai-si-main,.flxai-sl-i,.flxai-mrow,.flxai-ch-h,.flxai-sug,.flxai-chlink):is(:active,[aria-current=true],[aria-selected=true],[aria-pressed=true]) small{color:inherit}
 /* Conversation */
 .flxai-chatmain{display:flex;flex-direction:column;min-width:0;min-height:0}
 .flxai-chath,.flxai-ws-head{display:flex;align-items:center;gap:8px;min-height:49px;padding:8px 12px;border-bottom:1px solid var(--flux-border)}
