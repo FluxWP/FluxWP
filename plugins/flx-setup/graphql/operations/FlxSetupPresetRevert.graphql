@@ -1,0 +1,18 @@
+mutation FlxSetupPresetRevert($input: FlxSetupPresetRevertInput!) {
+  flxSetupPresetRevert(input: $input) {
+    message
+    written
+    kept
+    remaining
+    restored
+    skipped
+    run
+    problems
+    finished
+    done
+    total
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

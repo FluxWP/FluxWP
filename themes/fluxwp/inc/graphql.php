@@ -5,7 +5,8 @@
  * - The schema loads only inside a GraphQL request (lazy).
  * - Theme Settings and System Check open the same React screens as the FluxWP app (assets/flux/,
  *   tools/fluxapp/embed-sync.sh fluxwp). There are no classic pages: without Flux GraphQL (0.2.0+) or the
- *   bundle the page says it cannot open. The Presets tab of Theme Settings (Flux Setup) stays a PHP page.
+ *   bundle the page says it cannot open.
+ * - The presets of FluxWP Panel (1.10.0+) are tabs of Theme Settings; without it only the settings are there.
  *
  * @package fluxwp
  */
@@ -107,10 +108,37 @@ function flx_flux_options( $page = '' ) { // phpcs:ignore Generic.CodeAnalysis.U
 	);
 }
 
-/** Theme Settings opens the React screen except on its Presets tab (the Flux Setup panel). */
-function flx_flux_settings_ui() {
+/** FluxWP Panel has the presets as a React panel (1.10.0+): Theme Settings shows it in its own tabs. */
+function flx_presets_in_settings(): bool {
+	return class_exists( 'FLXK_Presets_Service' );
+}
+
+/*
+ * FluxWP Panel gives up its own Presets page only for a theme that shows them. 'screen' is the module of the tab;
+ * an older FluxWP Panel has no panel for it and keeps its page.
+ */
+add_action(
+	'after_setup_theme',
+	static function () {
+		if ( flx_presets_in_settings() ) {
+			add_theme_support( 'flx-setup-panel', array( 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar', 'screen' => 'flxt-theme-settings' ) );
+		}
+	},
+	20
+);
+
+/**
+ * First queries of Theme Settings: the settings, and the preset list when that tab is opened.
+ *
+ * @return list<array{0:string}>
+ */
+function flx_flux_settings_preload(): array {
 	$tab = isset( $_GET['bolum'] ) ? sanitize_key( wp_unslash( $_GET['bolum'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-	return 'onayarlar' !== $tab;
+	$out = array( array( 'FlxThemeSettings' ), array( 'FlxThemeMigrationSources' ) );
+	if ( 'onayarlar' === $tab && flx_presets_in_settings() ) {
+		$out[] = array( 'FlxSetupPresets' );
+	}
+	return $out;
 }
 
 // Flux GraphQL screen shell: first data printed by PHP, in-place navigation from the menu.
@@ -131,10 +159,10 @@ add_action(
 			'flx-ayarlar',
 			$base + array(
 				'module'       => 'flxt-theme-settings',
-				'enabled'      => 'flx_flux_settings_ui',
 				'container_id' => 'flx-theme-settings-app',
-				'preload'      => array( array( 'FlxThemeSettings' ), array( 'FlxThemeMigrationSources' ) ),
-				'enqueue'      => static fn () => wp_enqueue_media(), // Payment logos come from the media library.
+				'start_param'  => 'bolum',
+				'preload'      => 'flx_flux_settings_preload',
+				'enqueue'      => static fn () => wp_enqueue_media(), // Payment logos and the logo of the organisation profile.
 				'needs'        => array( 'wp.media' ),
 				'late'         => true, // In place the screen opens first, then the shell brings the media library.
 			)
@@ -175,7 +203,7 @@ function flx_flux_assets( $module, $page, $root_id ) {
 		flx_flux_options( $page )
 	);
 	if ( 'flxt-theme-settings' === $module ) {
-		wp_enqueue_media(); // Payment logos come from the media library.
+		wp_enqueue_media(); // Payment logos and the logo of the organisation profile.
 	}
 	wp_enqueue_style( 'flx-flux', get_theme_file_uri( 'assets/flux/flux-modules.css' ), array(), $ver );
 	wp_enqueue_script( 'flx-flux', get_theme_file_uri( 'assets/flux/flux-modules.js' ), array(), $ver, true );
@@ -209,15 +237,14 @@ function flx_flux_root( $root_id ) {
 	echo '</div>';
 }
 
-/* Assets are enqueued for the two pages only (not on the Presets tab, which stays a PHP page). */
+/* Assets are enqueued for the two pages only. */
 add_action(
 	'admin_enqueue_scripts',
 	static function ( $hook ) {
 		if ( ! flx_flux_available() ) {
 			return;
 		}
-		$tab = isset( $_GET['bolum'] ) ? sanitize_key( wp_unslash( $_GET['bolum'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( 'appearance_page_flx-ayarlar' === $hook && ! ( 'onayarlar' === $tab && function_exists( 'flxk_render_panel' ) ) ) {
+		if ( 'appearance_page_flx-ayarlar' === $hook ) {
 			flx_flux_assets( 'flxt-theme-settings', 'flx-ayarlar', 'flx-theme-settings-app' );
 		} elseif ( 'appearance_page_flx-sistem' === $hook ) {
 			flx_flux_assets( 'flxt-theme-system', 'flx-sistem', 'flx-theme-system-app' );

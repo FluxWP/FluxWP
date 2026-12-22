@@ -1,0 +1,8 @@
+mutation FlxSetupPresetSettingsSave($input: FlxSetupPresetSettingsSaveInput!) {
+  flxSetupPresetSettingsSave(input: $input) {
+    mcpDirect
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

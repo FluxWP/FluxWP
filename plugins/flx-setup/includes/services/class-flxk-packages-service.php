@@ -677,7 +677,7 @@ final class FLXK_Packages_Service {
 				}
 			}
 		}
-		$plan  = FLXU_Installer::plan( $slugs, $catalog, $rows );
+		$plan  = FLXU_Installer::plan( $slugs, $catalog, $rows, $activate );
 		$steps = array();
 		foreach ( FLXU_Installer::steps( $plan, $catalog, $activate ) as $st ) {
 			$st      = FLXK_Val::arr( $st );

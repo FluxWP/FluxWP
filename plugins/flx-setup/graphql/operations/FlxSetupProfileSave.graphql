@@ -1,0 +1,10 @@
+mutation FlxSetupProfileSave($input: FlxSetupProfileSaveInput!) {
+  flxSetupProfileSave(input: $input) {
+    fields {
+      ...FlxSetupProfileFields
+    }
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

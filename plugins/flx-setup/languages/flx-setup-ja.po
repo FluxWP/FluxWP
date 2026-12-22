@@ -1,20 +1,8 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ja\nPlural-Forms: nplurals=1; plural=0;\n"
 
-msgid "FluxWP packages."
-msgstr "FluxWP パッケージ。"
-
-msgid "Install and activate missing plugins"
-msgstr "不足しているプラグインをインストールして有効化する"
-
-msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
-msgstr "不足しているプラグインをインストールできませんでした。 FluxWP パネル › パッケージ からインストールします。"
-
 msgid "Presets"
 msgstr "プリセット"
-
-msgid "Preset applied to the empty site."
-msgstr "空のサイトに適用されるプリセット。"
 
 msgid "%s preset is ready. It was not applied automatically because the site has content: preview and apply it."
 msgstr "%sプリセットが準備されました。サイトにコンテンツがあるため、自動的には適用されませんでした。プレビューして適用してください。"
@@ -25,251 +13,110 @@ msgstr "プリセット:%1$d保留中のアップデート、%2$dパッチが承
 msgid "You are not allowed to do this."
 msgstr "これを行うことは許可されていません。"
 
-msgid "Done."
-msgstr "完了しました。"
-
-msgid "Applied: %d changes."
-msgstr "適用:%dの変更。"
-
-msgid "%d manually changed values were kept."
-msgstr "%d手動で変更した値は保持されました。"
-
-msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
-msgstr "元に戻す:%1$d。後で変更されたため、そのまま残しました:%2$d。"
-
-msgid "\"%s\" imported. You can preview and apply it."
-msgstr "「%s」がインポートされました。プレビューして適用することができます。"
-
-msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
-msgstr "インポートされたプリセットには「$file」参照を含めることはできません。ボディをインラインで記述するか、プリセットをプラグインとしてインストールします。"
-
-msgid "Organisation profile edited in the admin"
-msgstr "管理者で編集された組織プロファイル"
-
-msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
-msgstr "プリセットは、組織プロファイル、プラグイン設定、色、ヘッダー/フッター、テンプレート、ページ、メニューなどのサイトを 1 つのステップでセットアップします。管理者に加えた変更は決して上書きされません。更新はあなたの承認を得て、以下で 1 つずつ適用されます。"
-
-msgid "Organisation profile"
-msgstr "組織概要"
-
-msgid "History"
-msgstr "歴史"
-
-msgid "Export / import"
-msgstr "エクスポート/インポート"
-
-msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
-msgstr "プリセットはインストールされていません。プリセット プラグイン (例: Örnek Preset) をインストールするか、[エクスポート / インポート] タブから JSON をインポートします。"
-
-msgid "Invalid"
-msgstr "無効です"
-
-msgid "Applied · %s"
-msgstr "適用済み ·%s"
-
-msgid "Not applied"
-msgstr "適用されません"
-
-msgid "Missing: %s. These parts are skipped."
-msgstr "欠落:%s。これらの部分はスキップされます。"
-
-msgid "Preview and apply"
-msgstr "プレビューして適用する"
-
-msgid "Fill empty values only"
-msgstr "空の値のみを入力します"
-
-msgid "Compare again"
-msgstr "もう一度比較してください"
-
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "プリセットを削除しますか?書き込まれた設定は古い値に戻り (手動での変更はそのまま残ります)、作成されたページは下書きになります。"
-
-msgid "Remove preset"
-msgstr "プリセットを削除する"
-
-msgid "Pending updates"
-msgstr "保留中のアップデート"
-
-msgid "Preview"
-msgstr "プレビュー"
-
-msgid "Skip"
-msgstr "スキップ"
-
-msgid "Patches awaiting approval"
-msgstr "承認待ちのパッチ"
-
-msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
-msgstr "Flux AI チャットまたは外部 MCP クライアントからの変更提案は、ここで承認を待ちます。"
-
-msgid "Reject"
-msgstr "拒否する"
-
-msgid "Site patches"
-msgstr "サイトパッチ"
-
-msgid "theme %s"
-msgstr "テーマ%s"
-
-msgid "Will be added"
-msgstr "追加されます"
-
-msgid "Will change"
-msgstr "変わります"
-
-msgid "Same"
-msgstr "同じ"
-
-msgid "Filled, kept"
-msgstr "満たされた、維持された"
-
-msgid "Changed manually, skipped"
-msgstr "手動で変更、スキップされました"
-
-msgid "Media"
-msgstr "メディア"
-
-msgid "Content and theme"
-msgstr "内容とテーマ"
-
-msgid "WordPress settings"
-msgstr "WordPressの設定"
-
-msgid "Plugin settings"
-msgstr "プラグイン設定"
-
-msgid "Patch not found."
-msgstr "パッチが見つかりません。"
-
-msgid "Sync"
-msgstr "同期"
-
-msgid "Settings synced (%s)"
-msgstr "設定が同期されました (%s)"
-
-msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
-msgstr "%1$s: \"%2$s\" は設定スキーマにありません。書かれていますが、プラグインはそれを使用しない可能性があります。"
-
-msgid "Patch"
-msgstr "パッチ"
-
-msgid "Preset not found."
-msgstr "プリセットが見つかりません。"
-
-msgid "Apply"
-msgstr "適用"
-
-msgid "What"
-msgstr "何"
-
-msgid "Now"
-msgstr "今"
-
-msgid "Preset"
-msgstr "プリセット"
-
-msgid "Status"
-msgstr "ステータス"
-
-msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
-msgstr "%sプリセットの値。適用すると、そのプリセットの更新によって上書きされることはありません。"
-
-msgid "Conflict: %s also writes this value; the last one applied wins."
-msgstr "競合:%sもこの値を書き込みます。最後に適用されたものが勝ちます。"
-
-msgid "Apply anyway"
-msgstr "とにかく応募してください"
-
-msgid "Apply (%d changes)"
-msgstr "適用 (%dの変更)"
-
-msgid "Show unchanged rows too"
-msgstr "変更されていない行も表示"
-
-msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
-msgstr "組織のアイデンティティ。プラグインは、名前、署名、WhatsApp、IBAN、および同様の詳細をここから読み取ります。最初のインストール時にプリセットが設定されます。プリセットの更新によって、ここで変更した値が上書きされることはありません。"
-
-msgid "Save"
-msgstr "保存"
-
-msgid "Nothing applied yet."
-msgstr "まだ何も適用されていません。"
-
-msgid "Update"
-msgstr "アップデート"
-
-msgid "Undo"
-msgstr "元に戻す"
-
-msgid "Removal"
-msgstr "除去"
-
-msgid "Skipped"
-msgstr "スキップされました"
-
-msgid "Profile"
-msgstr "プロフィール"
-
-msgid "Time"
-msgstr "時刻"
-
-msgid "Action"
-msgstr "アクション"
-
-msgid "Source"
-msgstr "ソース"
-
-msgid "Result"
-msgstr "結果"
-
-msgid "Undo this change?"
-msgstr "この変更を元に戻しますか?"
-
-msgid "Export this site as a preset"
-msgstr "このサイトをプリセットとしてエクスポートする"
-
-msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
-msgstr "サイトの現在の状態を flx-preset/1 JSON ファイルとしてダウンロードします。パスワード、API キー、トークンなどのシークレットがファイルに書き込まれることはありません。"
-
-msgid "Styles, templates and parts"
-msgstr "スタイル、テンプレート、パーツ"
-
-msgid "Menus"
-msgstr "メニュー"
-
-msgid "Logo and site icon"
-msgstr "ロゴとサイトのアイコン"
-
-msgid "Pages"
-msgstr "ページ"
-
-msgid "Download JSON"
-msgstr "JSONをダウンロード"
-
-msgid "Import preset"
-msgstr "プリセットのインポート"
-
-msgid "Import"
-msgstr "インポート"
-
-msgid "An imported preset is not applied; preview and apply it in the Presets tab."
-msgstr "インポートされたプリセットは適用されません。 [プリセット] タブでプレビューして適用します。"
-
-msgid "AI and MCP"
-msgstr "AIとMCP"
-
-msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
-msgstr "Flux AI チャットおよび Flux MCP ツール (preset_schema、preset_export、preset_patch_preview、preset_patch_apply、preset_revert、preset_history) は、パッチを通じてサイトを編集します。チャットでは、すべてのパッチが適用される前に承認を求められます。"
-
-msgid "Apply patches from external MCP clients without waiting for approval"
-msgstr "承認を待たずに外部 MCP クライアントからパッチを適用します"
-
 msgid "More closing comments than opening ones."
 msgstr "冒頭のコメントよりも終了のコメントの方が多い。"
 
 msgid "Unregistered block: %s"
 msgstr "未登録ブロック:%s"
+
+msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
+msgstr "サインインリンクが切れました。 FluxWP\"."
+
+msgid "FluxWP did not return a key. Try again."
+msgstr "FluxWP 鍵は返せません。もう一度お試しください。"
+
+msgid "FluxWP could not be reached: %s"
+msgstr "FluxWP 手が届かなかったのです %s"
+
+msgid "FluxWP answered with HTTP %d."
+msgstr "FluxWP HTTPで答えます %d."
+
+msgid "This site is not connected to a FluxWP account."
+msgstr "本サイトは、接続していません。 FluxWP アカウント"
+
+msgid "Another request is renewing the session. Try again in a moment."
+msgstr "セッションの更新もお願い致します。もう一度お試しください。"
+
+msgid "The connection to your FluxWP account ended (%s). Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "FluxWP アカウントとの接続が終了しました (%s)。もう一度 FluxWP でログインしてください。それまで Flux Cloud の AI クレジットと有料の更新は停止します。"
+
+msgid "The connection to your FluxWP account ended. Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "FluxWP アカウントとの接続が終了しました。もう一度 FluxWP でログインしてください。それまで Flux Cloud の AI クレジットと有料の更新は停止します。"
+
+msgid "FluxWP account disconnected"
+msgstr "FluxWP アカウントの接続が切れました"
+
+msgid "Connecting failed. Try again."
+msgstr "接続が失敗した。もう一度やってみて。"
+
+msgid "Connected to your FluxWP account. Your plan's packages are on the Packages screen."
+msgstr "接続します。 FluxWP アカウント。プランのパッケージはパッケージ画面にある。"
+
+msgid "Connecting was cancelled on FluxWP."
+msgstr "FluxWP で接続がキャンセルされました。"
+
+msgid "Disconnected. Installed plugins keep working; updates of paid packages stop."
+msgstr "プラグインのインストールが継続し、有料パッケージの更新が停止します。"
+
+msgid "Plan information refreshed."
+msgstr "計画情報は更新されます。"
+
+msgid "FluxWP %1$s · %2$s"
+msgstr "FluxWP %1$s ・ %2$s"
+
+msgid "Subscription ended: the Free plan applies, paid updates are paused."
+msgstr "サブスクリプション終了:無料プランが適用され、有料の更新が一時停止されます。"
+
+msgid "Renews or ends on %s"
+msgstr "更新または終了します。 %s"
+
+msgid "Sets: %s"
+msgstr "セット:%s"
+
+msgid "%d sites connected"
+msgstr "%d 接続されたサイト"
+
+msgid "%1$d of %2$d sites"
+msgstr "%2$d サイトから %1$d まで"
+
+msgid "Checked %s"
+msgstr "%sをチェックしました "
+
+msgid "Connect your FluxWP account"
+msgstr "FluxWP アカウントを接続します。"
+
+msgid "Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card."
+msgstr "ログインまたはfluxwp.comでサインアップ: このサイトは、その更新キーとあなたの計画のパッケージを自動的に取得. 無料のプランは、カードを必要としません。"
+
+msgid "Manage account"
+msgstr "アカウント管理"
+
+msgid "Refresh"
+msgstr "リフレッシュ"
+
+msgid "Disconnect"
+msgstr "断線"
+
+msgid "Sign in with FluxWP"
+msgstr "サインインします。 FluxWP"
+
+msgid "Choose one of the listed periods."
+msgstr "リストの期間の1つを選択します。"
+
+msgid "FluxWP account"
+msgstr "FluxWP account"
+
+msgid "Connected, plan %s."
+msgstr "接続、%s を計画します。"
+
+msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
+msgstr "接続されていない。 FluxWP プランのパッケージを手に入れるためだ"
+
+msgid "Sign in again"
+msgstr "もう一度ログイン"
+
+msgid "Settings"
+msgstr "設定"
 
 msgid "Media file missing: %s"
 msgstr "メディア ファイルが見つかりません:%s"
@@ -286,14 +133,128 @@ msgstr "「%s」は書き込めません。スキップされます。"
 msgid "The %s language pack is not installed; the site language was not set (Settings › General)."
 msgstr "%s言語パックがインストールされていません。サイト言語が設定されていませんでした (設定 › 一般)。"
 
-msgid "Migration not found."
-msgstr "移行が見つかりません。"
+msgid "Select at least one change."
+msgstr "少なくとも1つの変更を選択します。"
+
+msgid "The selected changes are no longer available. Refresh the preview."
+msgstr "選択した変更は、プレビューを更新しなくなりました。"
+
+msgid "Also select the required items: %s"
+msgstr "必要なアイテムも選択します。 %s"
+
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "以前の変更が途中で止まっています。先に続行するか元に戻してください。"
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "別の変更を適用中です。数分後にもう一度お試しください。"
 
 msgid "Record not found."
 msgstr "レコードが見つかりません。"
 
+msgid "Preset not found."
+msgstr "プリセットが見つかりません。"
+
+msgid "Migration not found."
+msgstr "移行が見つかりません。"
+
+msgid "%s activated."
+msgstr "%sが有効になりました。"
+
+msgid "Settings synced (%s)"
+msgstr "設定が同期されました (%s)"
+
 msgid "Exported from %1$s on %2$s."
 msgstr "%1$sから%2$sにエクスポートされました。"
+
+msgid "JavaScript is required for this screen."
+msgstr "JavaScript この画面には必須です。"
+
+msgid "FluxWP Panel"
+msgstr "FluxWP パネル"
+
+msgid "Packages"
+msgstr "パッケージ"
+
+msgid "Update settings"
+msgstr "設定を更新する"
+
+msgid "Be found on Google"
+msgstr "Google で見つけられる"
+
+msgid "Watch from the panel how the site looks in Google search, how many people arrive, and how fast pages open. Google Site Kit brings Search Console, Analytics and PageSpeed into one screen."
+msgstr "パネルから、Google 検索でサイトがどのように表示されるか、何人のユーザーがアクセスするか、ページが開く速度を確認します。 Google Site Kit は、Search Console、Analytics、PageSpeed を 1 つの画面に統合します。"
+
+msgid "Install Google Site Kit"
+msgstr "Google サイト キットをインストールする"
+
+msgid "Activate Google Site Kit"
+msgstr "Google サイト キットを有効にする"
+
+msgid "Show your products on Google"
+msgstr "Google で商品を紹介する"
+
+msgid "Your Google account is connected. With Google for WooCommerce your products are listed for free on Google Shopping, Search, YouTube and Images; you can also run ads."
+msgstr "Google アカウントが接続されました。 Google for WooCommerce を使用すると、商品は Google ショッピング、検索、YouTube、画像に無料で掲載されます。広告を掲載することもできます。"
+
+msgid "Install Google for WooCommerce"
+msgstr "WooCommerce 用に Google をインストールする"
+
+msgid "Activate Google for WooCommerce"
+msgstr "WooCommerce 用に Google をアクティベートする"
+
+msgid "Not needed"
+msgstr "必要ありません"
+
+msgid "Try from Plugins › Add New"
+msgstr "プラグインから試す › 新規追加"
+
+msgid "Could not download %s from wordpress.org."
+msgstr "wordpress.org から%sをダウンロードできませんでした。"
+
+msgid "%1$s could not be installed: %2$s"
+msgstr "%1$sをインストールできませんでした:%2$s"
+
+msgid "Install Flux GraphQL"
+msgstr "Flux GraphQL をインストール"
+
+msgid "Activate Flux GraphQL"
+msgstr "Flux GraphQL を有効化"
+
+msgid "Flux GraphQL settings"
+msgstr "Flux GraphQL の設定"
+
+msgid "%1$s needs PHP %2$s or newer; this site runs PHP %3$s. Raise the PHP version in the hosting panel."
+msgstr "%1$s には PHP %2$s 以降が必要です。このサイトは PHP %3$s で動作しています。ホスティングのパネルで PHP のバージョンを上げてください。"
+
+msgid "%s cannot load its data because the Flux GraphQL server is not running. Open the Flux GraphQL settings to fix it."
+msgstr "Flux GraphQL サーバーが動作していないため、%s はデータを読み込めません。Flux GraphQL の設定を開いて修正してください。"
+
+msgid "%s needs Flux GraphQL to load its data. Install and activate it; it takes a few seconds."
+msgstr "%s がデータを読み込むには Flux GraphQL が必要です。インストールして有効化してください (数秒で終わります)。"
+
+msgid "PHP version"
+msgstr "PHP バージョン"
+
+msgid "PHP %s. FluxWP GraphQL packages run on it."
+msgstr "PHP %s。FluxWP の GraphQL パッケージはこのバージョンで動作します。"
+
+msgid "PHP %1$s. New FluxWP packages (Flux GraphQL and the packages that use it) need PHP %2$s or newer: raise it in the hosting panel."
+msgstr "PHP %1$s。新しい FluxWP パッケージ (Flux GraphQL とそれを使うパッケージ) には PHP %2$s 以降が必要です。ホスティングのパネルで上げてください。"
+
+msgid "Flux GraphQL %s is installed and working; no separate WPGraphQL conflict."
+msgstr "Flux GraphQL %s はインストール済みで動作しています。別途インストールされた WPGraphQL との競合はありません。"
+
+msgid "Flux GraphQL is active, but its GraphQL server is not running (usually an unsupported, separately installed WPGraphQL), so GraphQL screens are off."
+msgstr "Flux GraphQL は有効ですが、GraphQL サーバーが動作していません (多くの場合、別途インストールされた未対応の WPGraphQL が原因です)。GraphQL 画面はオフです。"
+
+msgid "These packages need Flux GraphQL, which is not active: %s. Their screens cannot load data."
+msgstr "次のパッケージには有効になっていない Flux GraphQL が必要です: %s。画面はデータを読み込めません。"
+
+msgid "Flux GraphQL is installed but not active. No active package needs it."
+msgstr "Flux GraphQL はインストールされていますが有効ではありません。必要とする有効なパッケージはありません。"
+
+msgid "Flux GraphQL"
+msgstr "Flux GraphQL"
 
 msgid "Page"
 msgstr "ページ"
@@ -325,8 +286,287 @@ msgstr "製品"
 msgid "Product not found."
 msgstr "製品が見つかりません。"
 
+msgid "Flux Updater is now part of FluxWP Panel; the old plugin was deactivated and its settings were kept. You can delete it from the Plugins screen."
+msgstr "Flux Updater は FluxWP パネルの一部になりました。古いプラグインは無効化され、その設定は保持されました。プラグイン画面から削除できます。"
+
+msgid "The screen files of FluxWP Panel are missing. Update or reinstall it."
+msgstr "FluxWP Panel の画面ファイルがありません。更新するか再インストールしてください。"
+
+msgid "Setup wizard"
+msgstr "セットアップウィザード"
+
+msgid "Checking the package list…"
+msgstr "パッケージ一覧を確認中…"
+
+msgid "Installing %s…"
+msgstr "%sをインストール中 ..."
+
+msgid "Activating %s…"
+msgstr "%sをアクティブ化しています ..."
+
+msgid "Opening the wizard…"
+msgstr "ウィザードを開いています…"
+
+msgid "Could not reach the server. Check your connection and try again."
+msgstr "サーバーに到達できませんでした。接続を確認して、もう一度試してください。"
+
+msgid "The update server has no package list for this site yet."
+msgstr "更新サーバーにはこのサイトのパッケージ一覧がまだありません。"
+
+msgid "Flux GraphQL was installed but does not run yet. Open Packages to see its state."
+msgstr "Flux GraphQL はインストールされましたが、まだ動作していません。「パッケージ」を開いて状態を確認してください。"
+
+msgid "Getting ready"
+msgstr "準備中"
+
+msgid "The setup wizard needs Flux GraphQL. It is installed once, in a few seconds."
+msgstr "セットアップウィザードには Flux GraphQL が必要です。一度だけ、数秒でインストールされます。"
+
+msgid "Try again"
+msgstr "もう一度試してください"
+
+msgid "The setup wizard needs JavaScript."
+msgstr "セットアップ ウィザードには JavaScript が必要です。"
+
+msgid "Go to the Packages screen."
+msgstr "「パッケージ」画面に移動します。"
+
+msgid "Blog"
+msgstr "ブログ"
+
+msgid "About us"
+msgstr "私たちについて"
+
+msgid "Tell visitors who you are and what you do."
+msgstr "あなたが誰で、何をしているのかを訪問者に伝えてください。"
+
+msgid "Add your address, phone and e-mail here."
+msgstr "ここに住所、電話番号、電子メールアドレスを追加します。"
+
+msgid "FAQ"
+msgstr "よくある質問"
+
+msgid "Add common questions and their answers here."
+msgstr "よくある質問とその回答をここに追加します。"
+
+msgid "Admin theme"
+msgstr "管理テーマ"
+
+msgid "Flux Admin: a redesigned admin panel with a command palette, mobile menu and light/dark mode."
+msgstr "Flux Admin: コマンド パレット、モバイル メニュー、ライト/ダーク モードを備えた再設計された管理パネル。"
+
+msgid "Store"
+msgstr "ストア"
+
+msgid "Flux Commerce: sales dashboard, customers, reports and bank transfer with receipts."
+msgstr "Flux Commerce: 販売ダッシュボード、顧客、レポート、領収書付き銀行振込。"
+
+msgid "Nonprofit and donations"
+msgstr "非営利と寄付"
+
+msgid "Flux Donate and Flux Certificates: donation types, a one-page checkout and a certificate in every donor's name."
+msgstr "Flux Donate と Flux Certificates: 寄付の種類、1 ページのチェックアウト、およびすべての寄付者の名前の証明書。"
+
+msgid "Other"
+msgstr "その他"
+
+msgid "Other FluxWP packages."
+msgstr "その他の FluxWP パッケージ。"
+
+msgid "Plugins"
+msgstr "プラグイン"
+
+msgid "FluxWP packages."
+msgstr "FluxWP パッケージ。"
+
+msgid "FluxWP demo"
+msgstr "FluxWP デモ"
+
+msgid "Sample home page, products and menus."
+msgstr "ホームページ、商品、メニューのサンプル。"
+
+msgid "Blank"
+msgstr "空白"
+
+msgid "Theme and colour only"
+msgstr "テーマと色のみ"
+
+msgid "Anthracite"
+msgstr "無煙炭"
+
+msgid "Blue"
+msgstr "ブルー"
+
+msgid "Teal"
+msgstr "ティール"
+
+msgid "Indigo"
+msgstr "インディゴ"
+
+msgid "Forest"
+msgstr "森"
+
+msgid "Calm and serious; fits anything."
+msgstr "穏やかで真剣。何にでも合います。"
+
+msgid "Trustworthy, corporate."
+msgstr "信頼できる企業。"
+
+msgid "Quiet and modern."
+msgstr "静かでモダン。"
+
+msgid "Lively; tech and education."
+msgstr "活気のある;テクノロジーと教育。"
+
+msgid "Nature; for nonprofits and foundations."
+msgstr "自然。非営利団体および財団向け。"
+
+msgid "Connect e-mail"
+msgstr "電子メールを接続する"
+
+msgid "Without SMTP, receipts and notifications are not delivered."
+msgstr "SMTP を使用しない場合、領収書と通知は配信されません。"
+
+msgid "Flux Mail › Settings"
+msgstr "Flux メール › 設定"
+
+msgid "Upload your logo"
+msgstr "ロゴをアップロードする"
+
+msgid "Used in the admin and in e-mails."
+msgstr "管理者や電子メールで使用されます。"
+
+msgid "Settings › Admin theme"
+msgstr "設定 › 管理テーマ"
+
+msgid "Add an AI key"
+msgstr "AIキーを追加する"
+
+msgid "Needed for assistants and AI tools."
+msgstr "アシスタントや AI ツールに必要です。"
+
+msgid "Flux AI & MCP › Settings"
+msgstr "Flux AI と MCP › 設定"
+
+msgid "Site name: %s"
+msgstr "サイト名:%s"
+
+msgid "Tagline: %s"
+msgstr "キャッチフレーズ:%s"
+
+msgid "Could not set the logo."
+msgstr "ロゴを設定できませんでした。"
+
+msgid "Logo set."
+msgstr "ロゴセット。"
+
+msgid "You are not allowed to create pages."
+msgstr "ページの作成は許可されていません。"
+
+msgid "Page: %s"
+msgstr "ページ:%s"
+
+msgid "No new pages."
+msgstr "新しいページはありません。"
+
+msgid "The FluxWP theme is not installed."
+msgstr "FluxWP テーマがインストールされていません。"
+
+msgid "You are not allowed to switch themes."
+msgstr "テーマを切り替えることはできません。"
+
+msgid "FluxWP theme is active."
+msgstr "FluxWP テーマはアクティブです。"
+
+msgid "No preset applied (Blank)."
+msgstr "プリセットが適用されていません (空白)。"
+
+msgid "You are not allowed to apply presets."
+msgstr "プリセットを適用することはできません。"
+
+msgid "The preset is already applied."
+msgstr "プリセットはすでに適用されています。"
+
+msgid "Preset not found. If the package is installed, apply it under Appearance › Presets."
+msgstr "プリセットが見つかりません。パッケージがインストールされている場合は、「外観」 > 「プリセット」で適用します。"
+
+msgid "%s preset applied."
+msgstr "%sプリセットが適用されました。"
+
+msgid "Usage data consent saved."
+msgstr "使用量データの同意が保存されました。"
+
+msgid "Usage data will not be sent."
+msgstr "使用状況データは送信されません。"
+
+msgid "Setup finished."
+msgstr "セットアップが完了しました。"
+
+msgid "Wizard skipped."
+msgstr "ウィザードはスキップされました。"
+
+msgid "Unknown action."
+msgstr "未知のアクション。"
+
+msgid "Colour unchanged."
+msgstr "色は変わらず。"
+
+msgid "You are not allowed to edit the appearance."
+msgstr "外観を編集することはできません。"
+
+msgid "The active theme does not support colour styles."
+msgstr "アクティブなテーマはカラー スタイルをサポートしていません。"
+
+msgid "The theme has no %s colour style."
+msgstr "テーマには%sカラー スタイルがありません。"
+
+msgid "Could not create the global styles record."
+msgstr "グローバル スタイル レコードを作成できませんでした。"
+
+msgid "Colour style: %s"
+msgstr "カラースタイル:%s"
+
 msgid "This patch has already been processed."
 msgstr "このパッチはすでに処理されています。"
+
+msgid "Patch"
+msgstr "パッチ"
+
+msgid "Preset applied to the empty site."
+msgstr "空のサイトに適用されるプリセット。"
+
+msgid "Site patches"
+msgstr "サイトパッチ"
+
+msgid "theme %s"
+msgstr "テーマ%s"
+
+msgid "Added"
+msgstr "追加済み"
+
+msgid "Changed"
+msgstr "変更済み"
+
+msgid "Same"
+msgstr "同じ"
+
+msgid "Already filled, kept"
+msgstr "入力済みのため保持"
+
+msgid "Changed by hand, kept"
+msgstr "手動で変更済みのため保持"
+
+msgid "Will be added"
+msgstr "追加されます"
+
+msgid "Will change"
+msgstr "変わります"
+
+msgid "Filled, kept"
+msgstr "満たされた、維持された"
+
+msgid "Changed manually, skipped"
+msgstr "手動で変更、スキップされました"
 
 msgid "Short name"
 msgstr "略称"
@@ -421,8 +661,8 @@ msgstr "「%s」はリストでなければなりません。"
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d]: 「タイプ」と「キー」は必須です。"
 
-msgid "content[%1$d]: no active plugin registers the \"%2$s\" type; it will be skipped."
-msgstr "content[%1$d]: 「%2$s」タイプを登録するアクティブなプラグインはありません。スキップされます。"
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: 名前は必須です。キーには小文字、数字、-、_ を使います。"
 
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: 秘密フィールド (パスワード、キー、トークン) をプリセットに含めることはできません。"
@@ -430,38 +670,158 @@ msgstr "%s: 秘密フィールド (パスワード、キー、トークン) を�
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "「%s」オプションはプリセットで書き込むことはできません。"
 
-msgid "Preset engine: sets up the site in one step from a preset file (preset.json) or changes it through approved patches. Organisation profile, plugin settings, global styles, templates, header/footer, pages, menus and media. Preview, apply, undo, migrations, export this site as a preset; approved edits from the Flux AI chat and Flux MCP."
-msgstr "プリセット エンジン: プリセット ファイル (preset.json) から 1 ステップでサイトをセットアップするか、承認されたパッチを通じてサイトを変更します。組織プロファイル、プラグイン設定、グローバル スタイル、テンプレート、ヘッダー/フッター、ページ、メニュー、メディア。このサイトをプレビュー、適用、元に戻し、移行し、プリセットとしてエクスポートします。 Flux AI チャットおよび Flux MCP からの承認済み編集。"
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s：「purpose」は次のいずれかにしてください：%2$s。"
 
-msgid "Settings"
-msgstr "設定"
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: \"sections\" を持てるのはページか投稿だけです。"
 
-msgid "Package not found."
-msgstr "パッケージが見つかりません。"
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: \"sections\" か \"body\" のどちらか一方を使ってください。"
 
-msgid "Installing %s"
-msgstr "%sのインストール"
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: \"sections\" は最大 60 セクションのリストにしてください。"
 
-msgid "FluxWP themes and plugins are updated from your own update server instead of wordpress.org. New versions appear on Dashboard › Updates as usual."
-msgstr "FluxWP のテーマとプラグインは、wordpress.org ではなく独自の更新サーバーから更新されます。新しいバージョンは、通常どおり [ダッシュボード] > [更新] に表示されます。"
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" は必須です。小文字、数字、-、_ を使い、1 ページに 1 回だけ使えます。"
 
-msgid "Settings saved and updates checked."
-msgstr "設定が保存され、アップデートがチェックされました。"
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: \"data\" はフィールド名を持つオブジェクトにしてください。"
 
-msgid "Updates checked."
-msgstr "アップデートをチェックしました。"
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: 不明なフィールド: %2$s。セクションの文章と画像は \"data\" に入れます。"
 
-msgid "Connected to the server as \"%1$s\". Last check: %2$s ago."
-msgstr "「%1$s」としてサーバーに接続されます。最終チェック:%2$s前。"
+msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
+msgstr "%1$s: \"%2$s\" は設定スキーマにありません。書かれていますが、プラグインはそれを使用しない可能性があります。"
 
-msgid "Packages"
-msgstr "パッケージ"
+msgid "Anonymous usage data"
+msgstr "匿名の使用状況データ"
 
-msgid "Package"
-msgstr "パッケージ"
+msgid "Sent."
+msgstr "送信されました。"
+
+msgid "Could not send. Check the URL and that the Flux Analytics telemetry hub is on at the target site."
+msgstr "送信できませんでした。 URL を確認し、ターゲット サイトで Flux Analytics テレメトリ ハブがオンになっていることを確認します。"
+
+msgid "Saved."
+msgstr "保存されました。"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Last sent %s. Sent at most once a day."
+msgstr "最後に送信された%s。最大で 1 日に 1 回送信されます。"
+
+msgid "Not sent yet. Sent at most once a day."
+msgstr "まだ送信されていません。最大で 1 日に 1 回送信されます。"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "Nothing is sent. Tick \"Help us improve the product\" to turn it on."
+msgstr "何も送信されません。 「製品の改善にご協力ください」にチェックを入れてオンにします。"
+
+msgid "Sent: a random install ID, WordPress and PHP version, site language, country (from the time zone or store country), active FluxWP plugins and theme, PHP errors from FluxWP (with paths, domain, emails and IPs removed), setup wizard progress and choices. Site address, IP, users and content are never sent."
+msgstr "送信: ランダムなインストール ID、WordPress と PHP のバージョン、サイト言語、国 (タイムゾーンまたはストアの国から)、アクティブな FluxWP プラグインとテーマ、FluxWP からの PHP エラー (パス、ドメイン、電子メール、および IP が削除されたもの)、セットアップ ウィザードの進行状況と選択肢。サイトアドレス、IP、ユーザー、コンテンツは決して送信されません。"
+
+msgid "Telemetry URL"
+msgstr "テレメトリ URL"
+
+msgid "Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only."
+msgstr "FluxWP に送信するには空のままにしておきます。独自のハブを実行するには、1 つのサイトで Flux Analytics › 設定 › テレメトリ ハブをオンにし、そのアドレスをここに貼り付けます。 httpsのみ。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Send now"
+msgstr "今すぐ送信"
+
+msgid "Show the data that will be sent"
+msgstr "送信されるデータを表示する"
+
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] "%dアップデートが利用可能"
+
+msgid "%d package activated."
+msgid_plural "%d packages activated."
+msgstr[0] "%dパッケージがアクティブ化されました。"
+
+msgid "%d package deactivated."
+msgid_plural "%d packages deactivated."
+msgstr[0] "%dパッケージが非アクティブ化されました。"
+
+msgid "%d package removed."
+msgid_plural "%d packages removed."
+msgstr[0] "%dパッケージが削除されました。"
+
+msgid "Automatic updates turned on for %d package."
+msgid_plural "Automatic updates turned on for %d packages."
+msgstr[0] "自動更新がオンになりました。 %d パッケージだ"
+
+msgid "Automatic updates turned off for %d package."
+msgid_plural "Automatic updates turned off for %d packages."
+msgstr[0] "自動更新がオフになりました。 %d パッケージだ"
+
+msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
+msgstr "アップデートエンジンは使用できません: 古いFlux Updaterプラグインはまだアクティブです。"
+
+msgid "Connected"
+msgstr "接続済み"
+
+msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
+msgstr "キーなしで接続 (%s): パブリック パッケージが利用可能です。プライベートパッケージのサイトキーを入力します。"
+
+msgid "Recognized by the server as \"%1$s\" (%2$s)."
+msgstr "サーバーによって「%1$s」 (%2$s) として認識されます。"
+
+msgid "Connection error"
+msgstr "接続エラー"
+
+msgid "Not checked yet"
+msgstr "まだチェックされていません"
+
+msgid "Connect to the server with \"Test connection\"."
+msgstr "「接続テスト」でサーバーに接続します。"
+
+msgid "Could not connect to the server."
+msgstr "サーバーに接続できませんでした。"
+
+msgid "The update server did not answer; the last known list is shown."
+msgstr "更新サーバーが応答しませんでした。最後に取得した一覧を表示しています。"
+
+msgid "All up to date ✓"
+msgstr "すべて最新です ✓"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "FluxWP"
+msgstr "FluxWP"
+
+msgid "Themes"
+msgstr "テーマ"
+
+msgid "WordPress & translations"
+msgstr "WordPress 訳"
+
+msgid "Theme"
+msgstr "テーマ"
+
+msgid "Folder"
+msgstr "フォルダー"
+
+msgid "Slug"
+msgstr "ナメクジ"
 
 msgid "Type"
 msgstr "タイプ"
+
+msgid "Plugin"
+msgstr "プラグイン"
+
+msgid "Category"
+msgstr "カテゴリ"
 
 msgid "Installed"
 msgstr "インストール済み"
@@ -469,48 +829,593 @@ msgstr "インストール済み"
 msgid "Latest version"
 msgstr "最新バージョン"
 
-msgid "Could not get the package list from the server. Enter the key and press \"Check now\"."
-msgstr "サーバーからパッケージリストを取得できませんでした。キーを入力して「今すぐ確認」を押してください。"
+msgid "Released"
+msgstr "リリース"
 
-msgid "Theme"
-msgstr "テーマ"
+msgid "Source"
+msgstr "ソース"
 
-msgid "Plugin"
-msgstr "プラグイン"
+msgid "Translation"
+msgstr "訳"
 
-msgid "Update available"
-msgstr "利用可能なアップデート"
+msgid "Core"
+msgstr "コア"
 
-msgid "Up to date"
-msgstr "最新の状態"
+msgid "General"
+msgstr "一般"
 
-msgid "Not installed"
-msgstr "インストールされていません"
+msgid "File"
+msgstr "ファイル"
 
-msgid "Install"
-msgstr "インストール"
+msgid "Author"
+msgstr "著者"
 
-msgid "Check now"
-msgstr "今すぐチェック"
+msgid "Status"
+msgstr "ステータス"
 
-msgid "Check for updates"
-msgstr "アップデートを確認する"
+msgid "Active"
+msgstr "アクティブ"
+
+msgid "Inactive"
+msgstr "非アクティブ"
+
+msgid "Automatic updates are turned off for this site."
+msgstr "本サイトは自動更新がオフになっています。"
+
+msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
+msgstr "スキップされました (すでにその状態、アクティブなテーマまたは FluxWP パネル):%s。"
+
+msgid "Failed: %s."
+msgstr "失敗:%s。"
+
+msgid "Package not found."
+msgstr "パッケージが見つかりません。"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Update backup retention is set on the Flux Backup settings page."
+msgstr "バックアップの更新の保持は、Flux Backupの設定ページで設定します。"
+
+msgid "Enter 1 to 365 days."
+msgstr "1日から365日。"
+
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "選択したページはサイトにありません。別のページを選んでください。"
+
+msgid "Pages"
+msgstr "ページ"
+
+msgid "Admin"
+msgstr "管理画面"
+
+msgid "Patch not found."
+msgstr "パッチが見つかりません。"
+
+msgid "Colours and type"
+msgstr "色と書体"
+
+msgid "Organisation details"
+msgstr "組織の情報"
+
+msgid "Images and files"
+msgstr "画像とファイル"
+
+msgid "WordPress settings"
+msgstr "WordPressの設定"
+
+msgid "Theme settings"
+msgstr "テーマ設定"
+
+msgid "%s settings"
+msgstr "%s の設定"
+
+msgid "Menus"
+msgstr "メニュー"
+
+msgid "Header and footer"
+msgstr "ヘッダーとフッター"
+
+msgid "Page layouts"
+msgstr "ページレイアウト"
+
+msgid "Posts and other content"
+msgstr "投稿とその他のコンテンツ"
+
+msgid "Colour palette, fonts and block styles"
+msgstr "カラーパレット、フォント、ブロックスタイル"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "現在のメニューの代わりに表示されます（元のメニューは削除されません）"
+
+msgid "The text is the same; the layout or other details differ."
+msgstr "テキストは同じですが、レイアウトなどの詳細が異なります。"
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "ホームページのレイアウトも含みます。これを選んだときだけホームページが変わります。"
+
+msgid "A page"
+msgstr "固定ページ"
+
+msgid "Latest posts"
+msgstr "最新の投稿"
+
+msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
+msgstr "%sプリセットの値。適用すると、そのプリセットの更新によって上書きされることはありません。"
+
+msgid "Conflict: %s also writes this value; the last one applied wins."
+msgstr "競合:%sもこの値を書き込みます。最後に適用されたものが勝ちます。"
+
+msgid "From your site: %s"
+msgstr "サイトから: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "このセクションは削除済みです。自動では戻りません。"
+
+msgid "The preset no longer has this section."
+msgstr "プリセットにこのセクションはもうありません。"
+
+msgid "You changed this text or setting yourself."
+msgstr "この文章または設定はご自身で変更したものです。"
+
+msgid "new page"
+msgstr "新しいページ"
+
+msgid "added below what is on your page"
+msgstr "ページの内容の下に追加"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "ページの内容を置き換えます。元の内容はリビジョンに残ります"
+
+msgid "your own page stays as it is"
+msgstr "ご自身のページはそのまま残ります"
+
+msgid "you deleted this page; it is not made again"
+msgstr "このページは削除済みのため、再作成されません"
+
+msgid "you changed this page yourself"
+msgstr "このページはご自身で変更したものです"
+
+msgid "Site name"
+msgstr "サイト名"
+
+msgid "What the home page shows"
+msgstr "ホームページに表示するもの"
+
+msgid "Home page"
+msgstr "ホームページ"
+
+msgid "Blog page"
+msgstr "ブログページ"
+
+msgid "Posts per page"
+msgstr "1ページの投稿数"
+
+msgid "Address format"
+msgstr "アドレスの形式"
+
+msgid "Site language"
+msgstr "サイトの言語"
+
+msgid "Time zone"
+msgstr "タイムゾーン"
+
+msgid "Date format"
+msgstr "日付の形式"
+
+msgid "Time format"
+msgstr "時刻の形式"
+
+msgid "First day of the week"
+msgstr "週の始まり"
+
+msgid "Site icon"
+msgstr "サイトアイコン"
+
+msgid "Privacy policy page"
+msgstr "プライバシーポリシーページ"
+
+msgid "WooCommerce: currency"
+msgstr "WooCommerce: 通貨"
+
+msgid "WooCommerce: terms page"
+msgstr "WooCommerce: 利用規約ページ"
+
+msgid "Accent colour"
+msgstr "アクセントカラー"
+
+msgid "Brand"
+msgstr "ブランド"
+
+msgid "Currency"
+msgstr "通貨"
+
+msgid "Currencies"
+msgstr "通貨"
+
+msgid "Dark"
+msgstr "ダーク"
+
+msgid "Default"
+msgstr "デフォルト"
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Features"
+msgstr "機能"
+
+msgid "Home page description"
+msgstr "ホームページの説明"
+
+msgid "Home page title"
+msgstr "ホームページのタイトル"
+
+msgid "Languages"
+msgstr "言語"
+
+msgid "Light"
+msgstr "ライト"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Share image"
+msgstr "共有画像"
+
+msgid "Organisation name"
+msgstr "組織名"
+
+msgid "Organisation type"
+msgstr "組織の種類"
+
+msgid "Primary colour"
+msgstr "メインカラー"
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Texts"
+msgstr "テキスト"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Version"
+msgstr "バージョン"
+
+msgid "Header"
+msgstr "ヘッダー"
+
+msgid "Footer"
+msgstr "フッター"
+
+msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
+msgstr "不足しているプラグインをインストールできませんでした。 FluxWP パネル › パッケージ からインストールします。"
+
+msgid "Done."
+msgstr "完了しました。"
+
+msgid "Step %1$d of %2$d is done."
+msgstr "%2$d ステップ中 %1$d まで完了しました。"
+
+msgid "Applied: %d changes."
+msgstr "適用:%dの変更。"
+
+msgid "%d manually changed values were kept."
+msgstr "%d手動で変更した値は保持されました。"
+
+msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
+msgstr "元に戻す:%1$d。後で変更されたため、そのまま残しました:%2$d。"
+
+msgid "Unknown field."
+msgstr "不明な項目です。"
+
+msgid "%s: write the colour as #RRGGBB."
+msgstr "%s: 色は #RRGGBB の形式で入力してください。"
+
+msgid "%s: this is not a valid address."
+msgstr "%s: 有効なアドレスではありません。"
+
+msgid "Choose an image from the media library."
+msgstr "メディアライブラリから画像を選んでください。"
+
+msgid "Organisation profile edited in the admin"
+msgstr "管理者で編集された組織プロファイル"
+
+msgid "Restored"
+msgstr "復元済み"
+
+msgid "Preset"
+msgstr "プリセット"
+
+msgid "Update"
+msgstr "アップデート"
+
+msgid "Sync"
+msgstr "同期"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Removal"
+msgstr "除去"
+
+msgid "Skipped"
+msgstr "スキップされました"
+
+msgid "Profile"
+msgstr "プロフィール"
+
+msgid "Organisation profile"
+msgstr "組織概要"
+
+msgid "Plugin settings"
+msgstr "プラグイン設定"
+
+msgid "Styles, templates and parts"
+msgstr "スタイル、テンプレート、パーツ"
+
+msgid "Logo and site icon"
+msgstr "ロゴとサイトのアイコン"
+
+msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
+msgstr "インポートされたプリセットには「$file」参照を含めることはできません。ボディをインラインで記述するか、プリセットをプラグインとしてインストールします。"
+
+msgid "The preset could not be saved: the uploads folder is not writable."
+msgstr "プリセットを保存できませんでした。アップロードフォルダーに書き込めません。"
+
+msgid "\"%s\" imported. You can preview and apply it."
+msgstr "「%s」がインポートされました。プレビューして適用することができます。"
+
+msgid "Only pages and posts have a preview."
+msgstr "プレビューできるのはページと投稿だけです。"
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "このプレビューは期限切れか、すでに開かれたか、別の人のものです。新しく作り直してください。"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "プレビュー: まだ何も適用されていません。リンクは 1 回限りです。プリセット画面から開き直してください。"
+
+msgid "Look"
+msgstr "見た目"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Spacing"
+msgstr "余白"
+
+msgid "Visibility"
+msgstr "表示"
+
+msgid "Link name"
+msgstr "リンク名"
+
+msgid "Change of the page \"%s\""
+msgstr "ページ「%s」の変更"
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "この変更の対象ページはもうありません。変更を却下してください。"
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "この変更の対象ページを編集する権限がありません。"
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "ページセクションには Flux Blocks が必要ですが、有効になっていません。"
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "この提案の後にページが変更されました。表示しているのは現在のページとの差分です。"
+
+msgid "A part of this change no longer fits the page:"
+msgstr "この変更の一部は現在のページに合いません:"
+
+msgid "New section"
+msgstr "新しいセクション"
+
+msgid "Section changes"
+msgstr "セクションの変更"
+
+msgid "Section moves"
+msgstr "セクションの移動"
+
+msgid "Section is removed"
+msgstr "セクションの削除"
+
+msgid "Everything on the page is replaced"
+msgstr "ページ全体の置き換え"
+
+msgid "Place %s"
+msgstr "%s 番目"
+
+msgid "Whole page"
+msgstr "ページ全体"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "その間にページが変更されました。承認する前にもう一度差分を確認してください。"
+
+msgid "These parts do not work without the others:"
+msgstr "次の部分は他の部分なしでは機能しません:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: セクションに必要な Flux Blocks が有効ではないため、ページを省きました。"
+
+msgid "Summary"
+msgstr "概要"
+
+msgid "Parent page"
+msgstr "親ページ"
+
+msgid "Page layout"
+msgstr "ページレイアウト"
+
+msgid "Featured image"
+msgstr "アイキャッチ画像"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "セクションの種類「%s」はこのサイトにないため、スキップしました。"
+
+msgid "cannot be read, skipped."
+msgstr "読み取れないため、スキップしました。"
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "ページのセクションは停止中のプラグインのものなので、スキップしました。"
+
+msgid "Order of the sections"
+msgstr "セクションの順序"
+
+msgid "Connected · %d package"
+msgid_plural "Connected · %d packages"
+msgstr[0] "接続された%dパッケージ"
+
+msgid "Leave empty to use the default server. https only."
+msgstr "デフォルトのサーバーを使用するには、空のままにします。 httpsのみ。"
+
+msgid "chosen in the site's settings"
+msgstr "サイトの設定で選択済み"
+
+msgid "by its name"
+msgstr "名前から"
+
+msgid "by its address"
+msgstr "アドレスから"
+
+msgid "by its layout"
+msgstr "レイアウトから"
+
+msgid "by what is on it"
+msgstr "内容から"
+
+msgid "About page"
+msgstr "紹介ページ"
+
+msgid "Contact page"
+msgstr "お問い合わせページ"
+
+msgid "Donation page"
+msgstr "寄付ページ"
+
+msgid "Privacy page"
+msgstr "プライバシーページ"
+
+msgid "Cookie page"
+msgstr "Cookie ページ"
+
+msgid "Shop page"
+msgstr "ショップページ"
+
+msgid "you kept your own page last time"
+msgstr "前回はご自身のページを残しました"
+
+msgid "this preset made or filled it"
+msgstr "このプリセットが作成または入力したページ"
+
+msgid "(no title)"
+msgstr "(タイトルなし)"
+
+msgid "site name"
+msgstr "サイト名"
+
+msgid "tagline"
+msgstr "キャッチフレーズ"
+
+msgid "site logo"
+msgstr "サイトのロゴ"
+
+msgid "site icon"
+msgstr "サイトアイコン"
+
+msgid "shop address"
+msgstr "ショップの住所"
+
+msgid "sender of the shop emails"
+msgstr "ショップメールの送信元"
+
+msgid "page \"%s\""
+msgstr "ページ「%s」"
+
+msgid "header and footer"
+msgstr "ヘッダーとフッター"
+
+msgid "menu"
+msgstr "メニュー"
+
+msgid "widgets"
+msgstr "ウィジェット"
+
+msgid "Upload a PNG, JPG, WebP or GIF."
+msgstr "PNG、JPG、WebP、または GIF をアップロードします。"
+
+msgid "%d backup deleted."
+msgid_plural "%d backups deleted."
+msgstr[0] "%dバックアップが削除されました。"
+
+msgid "%d expired backup deleted."
+msgid_plural "%d expired backups deleted."
+msgstr[0] "%d期限切れのバックアップが削除されました。"
+
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d日"
+
+msgid "Currently %1$d update backup, %2$s."
+msgid_plural "Currently %1$d update backups, %2$s."
+msgstr[0] "現在、%1$dはバックアップ%2$sを更新します。"
+
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] "%sレコード"
+
+msgid "Flux Packages"
+msgstr "フラックスパッケージ"
+
+msgid "No package selected to install or update."
+msgstr "インストールまたは更新するパッケージが選択されていません。"
+
+msgid "Back to updates"
+msgstr "更新情報に戻る"
+
+msgid "Installing %1$s version %2$s"
+msgstr "%1$sバージョン%2$sのインストール"
+
+msgid "Result"
+msgstr "結果"
+
+msgid "No records."
+msgstr "記録はありません。"
+
+msgid "Success ✓"
+msgstr "成功 ✓"
+
+msgid "version changed (%s)"
+msgstr "バージョンが変更されました (%s)"
+
+msgid "installed %s"
+msgstr "%sがインストールされました"
+
+msgid "install failed"
+msgstr "インストールに失敗しました"
+
+msgid "rolled back automatically (%s)"
+msgstr "自動的にロールバックされます (%s)"
+
+msgid "update failed (%s)"
+msgstr "更新に失敗しました (%s)"
+
+msgid "updated (%s)"
+msgstr "更新されました (%s)"
 
 msgid "Last check: %s"
 msgstr "最終チェック:%s"
 
-msgid "Checking…"
-msgstr "確認中..."
+msgid "%1$d packages, %2$d updates"
+msgstr "%1$dパッケージ、%2$dアップデート"
 
-msgid "Could not connect to the server."
-msgstr "サーバーに接続できませんでした。"
-
-msgid "%d update available"
-msgid_plural "%d updates available"
-msgstr[0] "%dアップデートが利用可能"
-
-msgid "All up to date ✓"
-msgstr "すべて最新です ✓"
+msgid "Test connection"
+msgstr "テスト接続"
 
 msgid "Connection"
 msgstr "接続"
@@ -520,9 +1425,6 @@ msgstr "サーバーURL"
 
 msgid "Set by the FLX_UPDATE_SERVER constant in wp-config.php."
 msgstr "wp-config.php の FLX_UPDATE_SERVER 定数によって設定されます。"
-
-msgid "Leave empty to use the default server. https only."
-msgstr "デフォルトのサーバーを使用するには、空のままにします。 httpsのみ。"
 
 msgid "Site key"
 msgstr "サイトキー"
@@ -536,128 +1438,8 @@ msgstr "保存済み (新しいキーを入力して変更します)"
 msgid "Remove key"
 msgstr "キーを削除します"
 
-msgid "Get it from the update server's admin panel (/admin) with \"Add site\". Give each site its own key."
-msgstr "アップデートサーバーの管理パネル(/admin)から「サイトの追加」で取得します。各サイトに独自のキーを与えます。"
-
-msgid "Automatic updates"
-msgstr "自動更新"
-
-msgid "Install new versions of FluxWP packages automatically"
-msgstr "新しいバージョンの FluxWP パッケージを自動的にインストールする"
-
-msgid "When this is off, WordPress's per-plugin \"Enable auto-updates\" setting applies."
-msgstr "これをオフにすると、WordPress のプラグインごとの「自動更新を有効にする」設定が適用されます。"
-
-msgid "Save and check"
-msgstr "保存して確認する"
-
-msgid "No site key entered."
-msgstr "サイトキーが入力されていません。"
-
-msgid "Could not reach the server: %s"
-msgstr "サーバーにアクセスできませんでした:%s"
-
-msgid "Invalid site key. Compare it with config.php on the server."
-msgstr "無効なサイトキーです。サーバー上の config.php と比較してください。"
-
-msgid "The server returned an unexpected response (HTTP %d)."
-msgstr "サーバーが予期しない応答 (HTTP%d) を返しました。"
-
-msgid "No notes for this version."
-msgstr "このバージョンに関するメモはありません。"
-
-msgid "Could not rename the package folder."
-msgstr "パッケージフォルダーの名前を変更できませんでした。"
-
-msgid "Update key"
-msgstr "更新キー"
-
-msgid "No site key entered; FluxWP packages will not receive updates."
-msgstr "サイトキーが入力されていません。 FluxWP パッケージはアップデートを受け取りません。"
-
-msgid "Not checked yet."
-msgstr "まだチェックされていません。"
-
-msgid "Server connection works. Last check: %s."
-msgstr "サーバー接続は機能します。最終チェック:%s。"
-
-msgid "Update server"
-msgstr "アップデートサーバー"
-
-msgid "FluxWP package updates"
-msgstr "FluxWP パッケージの更新"
-
-msgid "Waiting for update: %s"
-msgstr "更新を待っています:%s"
-
-msgid "Updates"
-msgstr "アップデート"
-
-msgid "Connected"
-msgstr "接続済み"
-
-msgid "Connection error"
-msgstr "接続エラー"
-
-msgid "Not connected"
-msgstr "接続されていません"
-
-msgid "Not checked yet"
-msgstr "まだチェックされていません"
-
-msgid "Recognized by the server as \"%1$s\" (%2$s)."
-msgstr "サーバーによって「%1$s」 (%2$s) として認識されます。"
-
-msgid "No site key entered. Get one from the update server's admin panel (/admin)."
-msgstr "サイトキーが入力されていません。更新サーバーの管理パネル (/admin) から取得します。"
-
-msgid "Connect to the server with \"Test connection\"."
-msgstr "「接続テスト」でサーバーに接続します。"
-
-msgid "Last check: %s ago"
-msgstr "最終チェック:%s前"
-
-msgid "%1$d packages, %2$d updates"
-msgstr "%1$dパッケージ、%2$dアップデート"
-
-msgid "Test connection"
-msgstr "テスト接続"
-
-msgid "Flux Packages"
-msgstr "フラックスパッケージ"
-
-msgid "Update settings"
-msgstr "設定を更新する"
-
-msgid "No package selected for update."
-msgstr "更新するパッケージが選択されていません。"
-
-msgid "Updating plugins"
-msgstr "プラグインの更新"
-
-msgid "Updating themes"
-msgstr "テーマの更新"
-
-msgid "Installing %1$s version %2$s"
-msgstr "%1$sバージョン%2$sのインストール"
-
-msgid "No records."
-msgstr "記録はありません。"
-
-msgid "Back to updates"
-msgstr "更新情報に戻る"
-
-msgid "version changed (%s)"
-msgstr "バージョンが変更されました (%s)"
-
-msgid "rolled back automatically (%s)"
-msgstr "自動的にロールバックされます (%s)"
-
-msgid "update failed (%s)"
-msgstr "更新に失敗しました (%s)"
-
-msgid "updated (%s)"
-msgstr "更新されました (%s)"
+msgid "Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with \"Add site\". Give each site its own key."
+msgstr "オプション。パブリックパッケージにはキーは必要ありません。プライベート パッケージの場合は、更新サーバー パネル (/admin) から「サイトの追加」を使用してパッケージを取得します。各サイトに独自のキーを与えます。"
 
 msgid "Post-update check"
 msgstr "アップデート後のチェック"
@@ -668,11 +1450,98 @@ msgstr "更新後もサイトが読み込まれることを確認してくださ
 msgid "Only HTTP 500 (critical error) triggers a rollback; network or firewall errors do not."
 msgstr "HTTP 500 (重大なエラー) のみがロールバックをトリガーします。ネットワークまたはファイアウォールのエラーは発生しません。"
 
-msgid "FluxWP packages"
-msgstr "FluxWP パッケージ"
+msgid "Automatic updates"
+msgstr "自動更新"
 
-msgid "Update selected"
-msgstr "選択したアップデート"
+msgid "Install new versions of FluxWP packages automatically"
+msgstr "新しいバージョンの FluxWP パッケージを自動的にインストールする"
+
+msgid "When this is off, WordPress's per-plugin \"Enable auto-updates\" setting applies."
+msgstr "これをオフにすると、WordPress のプラグインごとの「自動更新を有効にする」設定が適用されます。"
+
+msgid "Usage data"
+msgstr "使用状況データ"
+
+msgid "Help us improve FluxWP (send usage data)"
+msgstr "FluxWP の改善にご協力ください (使用状況データの送信)"
+
+msgid "Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time."
+msgstr "更新チェックでは常にサイト アドレスが送信されます。サーバーは IP から国も検索しますが、IP は保存しません (必須レコード)。オンにすると、更新チェックにより WordPress と PHP のバージョン、タイムゾーン、言語、および FluxWP プラグインのバージョンも送信され、エラーも匿名で送信されます。オフの場合、必要な更新のみが送信され、更新は同じように機能します。ここでいつでも同意を撤回できます。"
+
+msgid "KVKK Privacy Notice"
+msgstr "KVKK プライバシー通知"
+
+msgid "Privacy Policy"
+msgstr "プライバシーポリシー"
+
+msgid "Terms of Use"
+msgstr "利用規約"
+
+msgid "Save and check"
+msgstr "保存して確認する"
+
+msgid "Check for updates"
+msgstr "アップデートを確認する"
+
+msgid "Hide log"
+msgstr "ログを非表示にする"
+
+msgid "Settings saved and updates checked."
+msgstr "設定が保存され、アップデートがチェックされました。"
+
+msgid "Updates checked."
+msgstr "アップデートをチェックしました。"
+
+msgid "Retention saved and applied to existing update backups."
+msgstr "保存期間が保存され、既存の更新バックアップに適用されます。"
+
+msgid "Filter packages"
+msgstr "フィルタパッケージ"
+
+msgid "Updates available"
+msgstr "アップデートあり"
+
+msgid "Search plugins and themes"
+msgstr "プラグインやテーマを検索。"
+
+msgid "Search plugins and themes…"
+msgstr "プラグインやテーマを検索。"
+
+msgid "Only updates"
+msgstr "更新のみ"
+
+msgid "Plugins, themes and updates"
+msgstr "プラグイン、テーマ、アップデート"
+
+msgid "Activate installed"
+msgstr "インストール済みのアクティベーション"
+
+msgid "Install / update selected"
+msgstr "選択したインストール/アップデート"
+
+msgid "Bulk action"
+msgstr "一括アクション"
+
+msgid "Bulk actions"
+msgstr "一括操作"
+
+msgid "Activate"
+msgstr "アクティブ化する"
+
+msgid "Deactivate"
+msgstr "非アクティブ化"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Turn on automatic updates"
+msgstr "自動更新を有効にします。"
+
+msgid "Turn off automatic updates"
+msgstr "自動更新を無効にします。"
+
+msgid "Apply"
+msgstr "適用"
 
 msgid "Update all (%s)"
 msgstr "すべて更新 (%s)"
@@ -680,14 +1549,41 @@ msgstr "すべて更新 (%s)"
 msgid "Select all"
 msgstr "すべて選択"
 
-msgid "Could not get the package list. Enter the key in Settings and click \"Test connection\"."
-msgstr "パッケージリストを取得できませんでした。設定にキーを入力し、「接続のテスト」をクリックします。"
+msgid "Package"
+msgstr "パッケージ"
+
+msgid "Auto-update"
+msgstr "自動更新"
+
+msgid "The package list could not be fetched. Check the server address and key (if any) in Settings and press \"Test connection\"."
+msgstr "パッケージリストを取得できませんでした。設定でサーバーアドレスとキー(存在する場合)を確認し、「接続のテスト」を押します。"
+
+msgid "Source: %s"
+msgstr "出典:%s"
+
+msgid "available from %d sources"
+msgstr "%dソースから入手可能"
+
+msgid "Requires:"
+msgstr "必要なもの:"
+
+msgid "Installed, inactive"
+msgstr "インストール済み、非アクティブ"
+
+msgid "Not installed"
+msgstr "インストールされていません"
+
+msgid "Update available"
+msgstr "利用可能なアップデート"
+
+msgid "Up to date"
+msgstr "最新の状態"
+
+msgid "Install"
+msgstr "インストール"
 
 msgid "Change version"
 msgstr "バージョンを変更する"
-
-msgid "Version"
-msgstr "バージョン"
 
 msgid "older"
 msgstr "年上の"
@@ -701,11 +1597,83 @@ msgstr "最初にバックアップが作成されます。"
 msgid "Flux Backup is not installed: no backup will be taken."
 msgstr "Flux Backup がインストールされていません。バックアップは作成されません。"
 
+msgid "Nothing matches this filter."
+msgstr "このフィルターには何一つマッチしない。"
+
 msgid "WordPress updates"
 msgstr "WordPress のアップデート"
 
 msgid "FluxWP themes and plugins are updated from your own update server instead of wordpress.org."
 msgstr "FluxWP のテーマとプラグインは、wordpress.org ではなく独自の更新サーバーから更新されます。"
+
+msgid "Remove this source? Packages installed from it stay on the site; they just stop receiving updates."
+msgstr "このソースを削除しますか?そこからインストールされたパッケージはサイト上に残ります。更新の受信を停止するだけです。"
+
+msgid "Other sources"
+msgstr "その他の情報源"
+
+msgid "Packages are collected from these sources as well as the main server. If a package is in more than one source, it updates from the source it was installed from; if it is not installed, the source higher in the list wins."
+msgstr "パッケージは、メイン サーバーだけでなく、これらのソースからも収集されます。パッケージが複数のソースにある場合、パッケージはインストール元のソースから更新されます。インストールされていない場合は、リストの上位にあるソースが優先されます。"
+
+msgid "Source not added: %s"
+msgstr "ソースが追加されていません:%s"
+
+msgid "Source added and its packages loaded."
+msgstr "ソースが追加され、そのパッケージがロードされました。"
+
+msgid "Source removed."
+msgstr "ソースは削除されました。"
+
+msgid "Main server"
+msgstr "メインサーバー"
+
+msgid "Server"
+msgstr "サーバー"
+
+msgid "Set under Connection above"
+msgstr "上記の「接続」で設定します"
+
+msgid "Key saved"
+msgstr "キーが保存されました"
+
+msgid "GitHub (public)"
+msgstr "GitHub (パブリック)"
+
+msgid "Move up"
+msgstr "上に移動"
+
+msgid "Turn on"
+msgstr "オンにする"
+
+msgid "Turn off"
+msgstr "オフにする"
+
+msgid "Add source"
+msgstr "ソースを追加"
+
+msgid "A public GitHub repository (with <slug>.zip on its releases) or a FluxWP update-server address. https only."
+msgstr "パブリック GitHub リポジトリ (リリースには<slug>.zip が含まれます) または FluxWP 更新サーバー アドレス。 httpsのみ。"
+
+msgid "Taken from the address if empty"
+msgstr "空の場合はアドレスから取得"
+
+msgid "Optional"
+msgstr "オプション"
+
+msgid "Only for servers that require a key. The key is sent only to that server's address."
+msgstr "キーが必要なサーバーのみ。キーはそのサーバーのアドレスにのみ送信されます。"
+
+msgid "Code from this source runs on your site; only add sources you trust."
+msgstr "このソースのコードはサイト上で実行されます。信頼できるソースのみを追加してください。"
+
+msgid "Test and add"
+msgstr "テストして追加する"
+
+msgid "Could not reach %1$s: %2$s Its packages are shown from the last known data."
+msgstr "%1$sに到達できませんでした :%2$sそのパッケージは、最後の既知のデータから表示されます。"
+
+msgid "Sources"
+msgstr "情報源"
 
 msgid "A backup is taken before every update (Flux Backup)."
 msgstr "すべての更新の前にバックアップが作成されます (Flux バックアップ)。"
@@ -716,17 +1684,38 @@ msgstr "バックアップ"
 msgid "No backup before updates: the Flux Backup plugin is not installed or active."
 msgstr "更新前にバックアップがありません: Flux Backup プラグインがインストールされていないかアクティブではありません。"
 
-msgid "Activate"
-msgstr "アクティブ化する"
-
 msgid "Install Flux Backup"
 msgstr "Flux バックアップのインストール"
 
-msgid "No FluxWP package updates yet."
-msgstr "FluxWP パッケージの更新はまだありません。"
+msgid "Update backups are deleted automatically after"
+msgstr "アップデートのバックアップは次の後に自動的に削除されます。"
+
+msgid "."
+msgstr "。"
+
+msgid "Update backup retention is set on the %s page (with Flux Backup 1.2.0 you can also change it here)."
+msgstr "更新バックアップの保持期間は、%sページで設定されます (Flux Backup 1.2.0 では、ここで変更することもできます)。"
+
+msgid "Flux Backup settings"
+msgstr "Flux バックアップ設定"
+
+msgid "Delete all unlocked update backups? This cannot be undone."
+msgstr "ロックされていないアップデートのバックアップをすべて削除しますか?これを元に戻すことはできません。"
+
+msgid "Delete all"
+msgstr "すべて削除"
+
+msgid "History"
+msgstr "歴史"
+
+msgid "No updates yet."
+msgstr "まだアップデートはありません。"
 
 msgid "Date"
 msgstr "日付"
+
+msgid "Action"
+msgstr "アクション"
 
 msgid "By"
 msgstr "によって"
@@ -739,88 +1728,6 @@ msgstr "成功"
 
 msgid "Error"
 msgstr "エラー"
-
-msgid "Automatic"
-msgstr "自動"
-
-msgid "Open backup"
-msgstr "バックアップを開く"
-
-msgid "Install version %2$s of %1$s?"
-msgstr "%1$sのバージョン%2$sをインストールしますか?"
-
-msgid "Package did not change; the installation may have failed."
-msgstr "パッケージは変更されませんでした。インストールが失敗した可能性があります。"
-
-msgid "Success ✓"
-msgstr "成功 ✓"
-
-msgid "Rolled back to the previous version automatically."
-msgstr "自動的に前のバージョンにロールバックされます。"
-
-msgid "Previous version not found; restore it manually."
-msgstr "以前のバージョンが見つかりません。手動で復元してください。"
-
-msgid "This version is not on the server."
-msgstr "このバージョンはサーバー上にありません。"
-
-msgid "Package is not installed on this site."
-msgstr "このサイトにはパッケージがインストールされていません。"
-
-msgid "Before %1$s %2$s → %3$s"
-msgstr "%1$s前%2$s→%3$s"
-
-msgid "Backup failed, nothing was changed: %s"
-msgstr "バックアップが失敗しました。何も変更されませんでした:%s"
-
-msgid "Installation failed."
-msgstr "インストールに失敗しました。"
-
-msgid "The site failed after the update (HTTP 500: %s)."
-msgstr "更新後にサイトが失敗しました (HTTP 500:%s)。"
-
-msgid "Site check could not run (no connection)."
-msgstr "サイトチェックを実行できませんでした (接続なし)。"
-
-msgid "Site check returned HTTP %d; not treated as a failure."
-msgstr "サイトチェックで HTTP%dが返されました。失敗として扱われない。"
-
-msgid "%d backup deleted."
-msgid_plural "%d backups deleted."
-msgstr[0] "%dバックアップが削除されました。"
-
-msgid "Retention saved and applied to existing update backups."
-msgstr "保存期間が保存され、既存の更新バックアップに適用されます。"
-
-msgid "%d expired backup deleted."
-msgid_plural "%d expired backups deleted."
-msgstr[0] "%d期限切れのバックアップが削除されました。"
-
-msgid "Update backups are deleted automatically after"
-msgstr "アップデートのバックアップは次の後に自動的に削除されます。"
-
-msgid "%d day"
-msgid_plural "%d days"
-msgstr[0] "%d日"
-
-msgid "."
-msgstr "。"
-
-msgid "Flux Backup settings"
-msgstr "Flux バックアップ設定"
-
-msgid "Update backup retention is set on the %s page (with Flux Backup 1.2.0 you can also change it here)."
-msgstr "更新バックアップの保持期間は、%sページで設定されます (Flux Backup 1.2.0 では、ここで変更することもできます)。"
-
-msgid "Currently %1$d update backup, %2$s."
-msgid_plural "Currently %1$d update backups, %2$s."
-msgstr[0] "現在、%1$dはバックアップ%2$sを更新します。"
-
-msgid "Delete all unlocked update backups? This cannot be undone."
-msgstr "ロックされていないアップデートのバックアップをすべて削除しますか?これを元に戻すことはできません。"
-
-msgid "Delete all"
-msgstr "すべて削除"
 
 msgid "Deleted"
 msgstr "削除されました"
@@ -837,8 +1744,11 @@ msgstr "%sに削除されました"
 msgid "Open"
 msgstr "開く"
 
-msgid "Delete"
-msgstr "削除"
+msgid "Delete this backup? It also holds the backup of the other packages in the same bulk update. This cannot be undone."
+msgstr "このバックアップを削除しますか?また、同じ一括更新内の他のパッケージのバックアップも保持します。これを元に戻すことはできません。"
+
+msgid "Open backup"
+msgstr "バックアップを開く"
 
 msgid "Delete the selected update backups? This cannot be undone."
 msgstr "選択した更新バックアップを削除しますか?これを元に戻すことはできません。"
@@ -846,15 +1756,14 @@ msgstr "選択した更新バックアップを削除しますか?これを元�
 msgid "Delete selected backups"
 msgstr "選択したバックアップを削除します"
 
-msgid "%s item"
-msgid_plural "%s items"
-msgstr[0] "%sアイテム"
-
 msgid "First page"
 msgstr "最初のページ"
 
 msgid "Previous page"
 msgstr "前のページへ"
+
+msgid "%1$d of %2$d"
+msgstr "%2$dの%1$d"
 
 msgid "Next page"
 msgstr "次のページ"
@@ -862,44 +1771,32 @@ msgstr "次のページ"
 msgid "Last page"
 msgstr "最後のページ"
 
-msgid "%1$d of %2$d"
-msgstr "%2$dの%1$d"
+msgid "Close preview"
+msgstr "プレビューを閉じる"
 
-msgid "Delete this backup? It also holds the backup of the other packages in the same bulk update. This cannot be undone."
-msgstr "このバックアップを削除しますか?また、同じ一括更新内の他のパッケージのバックアップも保持します。これを元に戻すことはできません。"
+msgid "Open on website"
+msgstr "ウェブサイトで開く"
 
-msgid "No package selected to install or update."
-msgstr "インストールまたは更新するパッケージが選択されていません。"
+msgid "For full details and more examples, visit the website."
+msgstr "詳細とその他の例については、Web サイトをご覧ください。"
 
-msgid "installed %s"
-msgstr "%sがインストールされました"
+msgid "Example screenshots"
+msgstr "スクリーンショットの例"
 
-msgid "install failed"
-msgstr "インストールに失敗しました"
+msgid "No preview images are available yet."
+msgstr "プレビュー画像はまだありません。"
 
-msgid "Hide log"
-msgstr "ログを非表示にする"
+msgid "A short overview is not available yet."
+msgstr "短い概要はまだ公開されていません。"
 
-msgid "Show log"
-msgstr "ログを表示する"
-
-msgid "Activate installed"
-msgstr "インストール済みのアクティベーション"
-
-msgid "Install / update selected"
-msgstr "選択したインストール/アップデート"
-
-msgid "Requires:"
-msgstr "必要なもの:"
-
-msgid "Active"
-msgstr "アクティブ"
-
-msgid "Installed, inactive"
-msgstr "インストール済み、非アクティブ"
+msgid "Preview image %d"
+msgstr "プレビュー画像%d"
 
 msgid "%1$s requires %2$s (%3$s)."
 msgstr "%1$sには%2$s(%3$s) が必要です。"
+
+msgid "Checking…"
+msgstr "確認中..."
 
 msgid "not installed"
 msgstr "インストールされていません"
@@ -924,6 +1821,12 @@ msgstr "%1$sは選択解除されました。%2$sがないと機能しません�
 
 msgid "For %1$s these will also be installed and activated: %2$s. Continue?"
 msgstr "%1$sの場合、%2$sもインストールされ、アクティブ化されます。続く?"
+
+msgid "Install version %2$s of %1$s?"
+msgstr "%1$sのバージョン%2$sをインストールしますか?"
+
+msgid "Delete these packages from the site? Their files will be removed. %s"
+msgstr "これらのパッケージをサイトから削除しますか?それらのファイルは削除されます。%s"
 
 msgid "Preparing…"
 msgstr "準備中..."
@@ -955,20 +1858,20 @@ msgstr "サーバーが応答しませんでした (%s)。履歴とシステム�
 msgid "An install/update is running. Leaving the page may interrupt it."
 msgstr "インストール/アップデートが実行中です。ページを離れると中断される場合があります。"
 
-msgid "Installing %s…"
-msgstr "%sをインストール中 ..."
+msgid "Show log"
+msgstr "ログを表示する"
 
 msgid "Installing %s from wordpress.org…"
 msgstr "wordpress.org から%sをインストールしています..."
-
-msgid "Activating %s…"
-msgstr "%sをアクティブ化しています ..."
 
 msgid "Updating %s (backup first)…"
 msgstr "%sを更新中 (最初にバックアップ)..."
 
 msgid "Changing the version of %s (backup first)…"
 msgstr "%sのバージョンを変更しています (最初にバックアップ)..."
+
+msgid "Updating %s…"
+msgstr "%s を更新しました。"
 
 msgid "Installing…"
 msgstr "インストール中..."
@@ -985,38 +1888,86 @@ msgstr "バージョンを変更中..."
 msgid "Queued"
 msgstr "キューに入れられました"
 
+msgid "Retry failed ones"
+msgstr "失敗したものを再試行する"
+
 msgid "Done"
 msgstr "完了"
 
-msgid "(required by %s)"
-msgstr "(%sで必須)"
+msgid "The package is not installed."
+msgstr "パッケージがインストールされていません。"
 
-msgid "%1$s installed%2$s."
-msgstr "%1$sは%2$sをインストールしました。"
+msgid "%s was not updated: WordPress sees no update for it. Click \"Check for updates\" and try again."
+msgstr "%sは更新されませんでした: WordPress はそれに対する更新を認識しません。 「アップデートを確認」をクリックして、もう一度試してください。"
 
-msgid "%1$s was not activated: %2$s must be installed and active first."
-msgstr "%1$sがアクティブ化されませんでした。最初に%2$sをインストールしてアクティブにする必要があります。"
+msgid "Download failed: the temporary folder (%s) is not writable. Ask your host to check folder permissions."
+msgstr "ダウンロードに失敗しました:一時フォルダー(%s)に書き込めません。ホスティング会社にフォルダー権限の確認を依頼してください。"
 
-msgid "%1$s could not be activated: %2$s"
-msgstr "%1$sをアクティブ化できませんでした:%2$s"
+msgid "Download failed: the disk is full (%s free). Delete old backups (Flux Backup) or other large files, then try again."
+msgstr "ダウンロードに失敗しました:ディスクがいっぱいです(空き %s)。古いバックアップ(Flux Backup)などの大きなファイルを削除してから再試行してください。"
 
-msgid "%s activated."
-msgstr "%sが有効になりました。"
+msgid "Download failed: the file that arrived is not a zip (%s). A firewall or proxy may be changing the response, or the disk may be full."
+msgstr "ダウンロードに失敗しました:受信したファイルが zip ではありません(%s)。ファイアウォールやプロキシが応答を書き換えているか、ディスクがいっぱいの可能性があります。"
 
-msgid "%s: you are not allowed to install."
-msgstr "%s: インストールは許可されていません。"
+msgid "Download failed: the file could not be saved, the disk may be full (%s). Delete old backups (Flux Backup) or other large files, then try again."
+msgstr "ダウンロードに失敗しました:ファイルを保存できませんでした。ディスクがいっぱいの可能性があります(%s)。古いバックアップ(Flux Backup)などの大きなファイルを削除してから再試行してください。"
 
-msgid "Could not download %1$s from wordpress.org: %2$s"
-msgstr "%1$sを wordpress.org からダウンロードできませんでした:%2$s"
+msgid "Download failed: the connection timed out (%s)."
+msgstr "ダウンロードに失敗しました:接続がタイムアウトしました(%s)。"
 
-msgid "no download link"
-msgstr "ダウンロードリンクがありません"
+msgid "Download failed: the server could not be reached (%s)."
+msgstr "ダウンロードに失敗しました:サーバーに接続できません(%s)。"
 
-msgid "unknown error"
-msgstr "不明なエラー"
+msgid "The site key was refused or this package is not allowed for it. Check the key in FluxWP Panel › Settings."
+msgstr "サイトキーが拒否されたか、このパッケージはこのキーで許可されていません。FluxWP Panel › 設定 でキーを確認してください。"
 
-msgid "%1$s could not be installed: %2$s"
-msgstr "%1$sをインストールできませんでした:%2$s"
+msgid "This version is no longer on the server. Click \"Check for updates\" and try again."
+msgstr "このバージョンはサーバーにありません。「更新を確認」を押して再試行してください。"
+
+msgid "Too many requests in a short time. Wait a minute and try again."
+msgstr "短時間にリクエストが多すぎます。1分待ってから再試行してください。"
+
+msgid "The update server had a temporary error. Try again in a minute."
+msgstr "更新サーバーで一時的なエラーが発生しました。1分後に再試行してください。"
+
+msgid "Download failed (HTTP %1$d: %2$s). %3$s"
+msgstr "ダウンロードに失敗しました(HTTP %1$d: %2$s)。%3$s"
+
+msgid "Before updating %d packages"
+msgstr "%d パッケージを更新する前に"
+
+msgid "Package did not change; the installation may have failed."
+msgstr "パッケージは変更されませんでした。インストールが失敗した可能性があります。"
+
+msgid "Rolled back to the previous version automatically."
+msgstr "自動的に前のバージョンにロールバックされます。"
+
+msgid "Previous version not found; restore it manually."
+msgstr "以前のバージョンが見つかりません。手動で復元してください。"
+
+msgid "This version is not on the server."
+msgstr "このバージョンはサーバー上にありません。"
+
+msgid "Package is not installed on this site."
+msgstr "このサイトにはパッケージがインストールされていません。"
+
+msgid "Before %1$s %2$s → %3$s"
+msgstr "%1$s前%2$s→%3$s"
+
+msgid "Backup failed, nothing was changed: %s"
+msgstr "バックアップが失敗しました。何も変更されませんでした:%s"
+
+msgid "Installation failed."
+msgstr "インストールに失敗しました。"
+
+msgid "The site failed after the update (HTTP 500: %s)."
+msgstr "更新後にサイトが失敗しました (HTTP 500:%s)。"
+
+msgid "Site check could not run (no connection)."
+msgstr "サイトチェックを実行できませんでした (接続なし)。"
+
+msgid "Site check returned HTTP %d; not treated as a failure."
+msgstr "サイトチェックで HTTP%dが返されました。失敗として扱われない。"
 
 msgid "%s is already installed."
 msgstr "%sはすでにインストールされています。"
@@ -1036,102 +1987,35 @@ msgstr "%sがインストールされていないため、有効化できませ�
 msgid "%s is already active."
 msgstr "%sはすでにアクティブです。"
 
-msgid "Unknown action."
-msgstr "未知のアクション。"
+msgid "%1$s was not activated: %2$s must be installed and active first."
+msgstr "%1$sがアクティブ化されませんでした。最初に%2$sをインストールしてアクティブにする必要があります。"
 
-msgid "The package is not installed."
-msgstr "パッケージがインストールされていません。"
+msgid "%1$s could not be activated: %2$s"
+msgstr "%1$sをアクティブ化できませんでした:%2$s"
 
-msgid "%s was not updated: WordPress sees no update for it. Click \"Check for updates\" and try again."
-msgstr "%sは更新されませんでした: WordPress はそれに対する更新を認識しません。 「アップデートを確認」をクリックして、もう一度試してください。"
+msgid "%s: you are not allowed to install."
+msgstr "%s: インストールは許可されていません。"
 
-msgid "Source: %s"
-msgstr "出典:%s"
+msgid "Could not download %1$s from wordpress.org: %2$s"
+msgstr "%1$sを wordpress.org からダウンロードできませんでした:%2$s"
 
-msgid "available from %d sources"
-msgstr "%dソースから入手可能"
+msgid "no download link"
+msgstr "ダウンロードリンクがありません"
 
-msgid "Remove this source? Packages installed from it stay on the site; they just stop receiving updates."
-msgstr "このソースを削除しますか?そこからインストールされたパッケージはサイト上に残ります。更新の受信を停止するだけです。"
+msgid "unknown error"
+msgstr "不明なエラー"
 
-msgid "Off"
-msgstr "オフ"
+msgid "This FluxWP package address is not in the expected signed form, so it was not installed. Contact FluxWP support."
+msgstr "これは FluxWP パッケージアドレスは、期待される署名された形式ではありませんので、インストールされていませんでした。 FluxWP サポート"
 
-msgid "Connected · %d package"
-msgid_plural "Connected · %d packages"
-msgstr[0] "接続された%dパッケージ"
+msgid "The package signature could not be downloaded (%s). The package was not installed. Try again in a minute."
+msgstr "パッケージの署名がダウンロードできません(%s). パッケージがインストールされていませんでした. すぐに再度試してみてください。"
 
-msgid "Other sources"
-msgstr "その他の情報源"
+msgid "%1$s %2$s has no valid FluxWP signature (HTTP %3$d), so it was not installed. Check for updates later or contact FluxWP support."
+msgstr "%1$s %2$s は、有効な FluxWP シグネチャ(HTTP %3$d)がないので、インストールされていません。"
 
-msgid "Packages are collected from these sources as well as the main server. If a package is in more than one source, it updates from the source it was installed from; if it is not installed, the source higher in the list wins."
-msgstr "パッケージは、メイン サーバーだけでなく、これらのソースからも収集されます。パッケージが複数のソースにある場合、パッケージはインストール元のソースから更新されます。インストールされていない場合は、リストの上位にあるソースが優先されます。"
-
-msgid "Source not added: %s"
-msgstr "ソースが追加されていません:%s"
-
-msgid "Source added and its packages loaded."
-msgstr "ソースが追加され、そのパッケージがロードされました。"
-
-msgid "Source removed."
-msgstr "ソースは削除されました。"
-
-msgid "Name"
-msgstr "名前"
-
-msgid "Main server"
-msgstr "メインサーバー"
-
-msgid "Server"
-msgstr "サーバー"
-
-msgid "Set under Connection above"
-msgstr "上記の「接続」で設定します"
-
-msgid "Key saved"
-msgstr "キーが保存されました"
-
-msgid "GitHub (public)"
-msgstr "GitHub (パブリック)"
-
-msgid "Move up"
-msgstr "上に移動"
-
-msgid "Turn off"
-msgstr "オフにする"
-
-msgid "Turn on"
-msgstr "オンにする"
-
-msgid "Add source"
-msgstr "ソースを追加"
-
-msgid "A public GitHub repository (with <slug>.zip on its releases) or a FluxWP update-server address. https only."
-msgstr "パブリック GitHub リポジトリ (リリースには<slug>.zip が含まれます) または FluxWP 更新サーバー アドレス。 httpsのみ。"
-
-msgid "Taken from the address if empty"
-msgstr "空の場合はアドレスから取得"
-
-msgid "Optional"
-msgstr "オプション"
-
-msgid "Only for servers that require a key. The key is sent only to that server's address."
-msgstr "キーが必要なサーバーのみ。キーはそのサーバーのアドレスにのみ送信されます。"
-
-msgid "Code from this source runs on your site; only add sources you trust."
-msgstr "このソースのコードはサイト上で実行されます。信頼できるソースのみを追加してください。"
-
-msgid "Test and add"
-msgstr "テストして追加する"
-
-msgid "Could not reach %1$s: %2$s Its packages are shown from the last known data."
-msgstr "%1$sに到達できませんでした :%2$sそのパッケージは、最後の既知のデータから表示されます。"
-
-msgid "Sources"
-msgstr "情報源"
-
-msgid "Update source: %s"
-msgstr "更新元:%s"
+msgid "The FluxWP signature of %1$s %2$s does not match the downloaded file, so it was not installed. The package may have been changed on the way or on the server. Contact FluxWP support."
+msgstr "FluxWP の署名 %1$s %2$s は、ダウンロードしたファイルと一致しないため、インストールされていません。"
 
 msgid "The GitHub address is not in owner/repo form."
 msgstr "GitHub アドレスは所有者/リポジトリ形式ではありません。"
@@ -1154,14 +2038,11 @@ msgstr "このソースはすでにリストに含まれています。"
 msgid "The source could not be tested."
 msgstr "ソースをテストできませんでした。"
 
-msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
-msgstr "キーなしで接続 (%s): パブリック パッケージが利用可能です。プライベートパッケージのサイトキーを入力します。"
+msgid "Could not reach the server: %s"
+msgstr "サーバーにアクセスできませんでした:%s"
 
-msgid "Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with \"Add site\". Give each site its own key."
-msgstr "オプション。パブリックパッケージにはキーは必要ありません。プライベート パッケージの場合は、更新サーバー パネル (/admin) から「サイトの追加」を使用してパッケージを取得します。各サイトに独自のキーを与えます。"
-
-msgid "The package list could not be fetched. Check the server address and key (if any) in Settings and press \"Test connection\"."
-msgstr "パッケージリストを取得できませんでした。設定でサーバーアドレスとキー(存在する場合)を確認し、「接続のテスト」を押します。"
+msgid "The update server did not answer this time (%s). The last known package list is shown; it is checked again in a few minutes."
+msgstr "今回は更新サーバーが応答しませんでした (%s)。最後に取得したパッケージ一覧を表示しています。数分後に再確認します。"
 
 msgid "This server does not serve updates without a key; enter a site key."
 msgstr "このサーバーはキーなしでは更新を提供しません。サイトキーを入力します。"
@@ -1169,158 +2050,219 @@ msgstr "このサーバーはキーなしでは更新を提供しません。サ
 msgid "Invalid site key. Try it with \"Test an existing key\" in the update server panel (/admin)."
 msgstr "無効なサイトキーです。更新サーバーパネル (/admin) の「既存のキーのテスト」を試してください。"
 
-msgid "No key: only public packages are available."
-msgstr "キーなし: 公開パッケージのみが利用可能です。"
+msgid "The server returned an unexpected response (HTTP %d)."
+msgstr "サーバーが予期しない応答 (HTTP%d) を返しました。"
 
 msgid "The site key is disabled on the server; only public packages are available."
 msgstr "サイト キーはサーバー上で無効になっています。公開パッケージのみが利用可能です。"
 
-msgid "Bulk action"
-msgstr "一括アクション"
+msgid "Next attempt: %s."
+msgstr "次の試行:%s。"
 
-msgid "Bulk actions"
-msgstr "一括操作"
+msgid "Support and feedback: %s"
+msgstr "サポートとフィードバック:%s"
 
-msgid "Deactivate"
-msgstr "非アクティブ化"
+msgid "Update distribution is temporarily paused on the server. Nothing is wrong with your site; updates will resume when distribution is turned back on."
+msgstr "サーバー上で更新プログラムの配布が一時的に停止されています。あなたのサイトには何も問題はありません。配布が再びオンになると、更新が再開されます。"
 
-msgid "Inactive"
-msgstr "非アクティブ"
+msgid "The update server does not accept requests from this site's country. Contact the server administrator for access."
+msgstr "更新サーバーは、このサイトの国からのリクエストを受け付けていません。アクセスするにはサーバー管理者にお問い合わせください。"
 
-msgid "%d package activated."
-msgid_plural "%d packages activated."
-msgstr[0] "%dパッケージがアクティブ化されました。"
+msgid "The update server does not accept keyless requests from this site's country. Enter a site key or contact the server administrator."
+msgstr "アップデート サーバーは、このサイトの国からのキーレス リクエストを受け付けません。サイト キーを入力するか、サーバー管理者に問い合わせてください。"
 
-msgid "%d package deactivated."
-msgid_plural "%d packages deactivated."
-msgstr[0] "%dパッケージが非アクティブ化されました。"
+msgid "This server has turned off keyless updates. Enter a site key to keep receiving packages."
+msgstr "このサーバーはキーレスアップデートをオフにしています。引き続きパッケージを受信するには、サイト キーを入力してください。"
 
-msgid "%d package deleted."
-msgid_plural "%d packages deleted."
-msgstr[0] "%dパッケージが削除されました。"
+msgid "The site key is disabled on the server and keyless updates are off, so no packages are available. Ask the server administrator to re-enable the key."
+msgstr "サーバー上でサイト キーが無効になっており、キーレス アップデートがオフになっているため、利用可能なパッケージはありません。サーバー管理者にキーを再度有効にするよう依頼してください。"
 
-msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
-msgstr "スキップされました (すでにその状態、アクティブなテーマまたは FluxWP パネル):%s。"
+msgid "The server cannot respond right now (HTTP %d)."
+msgstr "サーバーは現在応答できません (HTTP%d)。"
 
-msgid "Failed: %s."
-msgstr "失敗:%s。"
+msgid "Distribution paused"
+msgstr "配信停止中"
 
-msgid "Delete these packages from the site? Their files will be removed. %s"
-msgstr "これらのパッケージをサイトから削除しますか?それらのファイルは削除されます。%s"
+msgid "Blocked in this region"
+msgstr "この地域ではブロックされています"
 
-msgid "Setup wizard"
-msgstr "セットアップウィザード"
+msgid "Site key required"
+msgstr "サイトキーが必要です"
 
-msgid "FluxWP demo"
-msgstr "FluxWP デモ"
+msgid "Site key disabled"
+msgstr "サイトキーが無効になっています"
 
-msgid "Sample home page, products and menus."
-msgstr "ホームページ、商品、メニューのサンプル。"
+msgid "No notes for this version."
+msgstr "このバージョンに関するメモはありません。"
 
-msgid "Blank"
-msgstr "空白"
+msgid "Could not rename the package folder."
+msgstr "パッケージフォルダーの名前を変更できませんでした。"
 
-msgid "Theme and colour only"
-msgstr "テーマと色のみ"
+msgid "Not checked yet."
+msgstr "まだチェックされていません。"
 
-msgid "Anthracite"
-msgstr "無煙炭"
+msgid "Server connection works. Last check: %s."
+msgstr "サーバー接続は機能します。最終チェック:%s。"
 
-msgid "Blue"
-msgstr "ブルー"
+msgid "No key: only public packages are available."
+msgstr "キーなし: 公開パッケージのみが利用可能です。"
 
-msgid "Teal"
-msgstr "ティール"
+msgid "Update server"
+msgstr "アップデートサーバー"
 
-msgid "Indigo"
-msgstr "インディゴ"
+msgid "Check now"
+msgstr "今すぐチェック"
 
-msgid "Forest"
-msgstr "森"
+msgid "Update source: %s"
+msgstr "更新元:%s"
 
-msgid "Connect e-mail"
-msgstr "電子メールを接続する"
+msgid "FluxWP package updates"
+msgstr "FluxWP パッケージの更新"
 
-msgid "Without SMTP, receipts and notifications are not delivered."
-msgstr "SMTP を使用しない場合、領収書と通知は配信されません。"
+msgid "Waiting for update: %s"
+msgstr "更新を待っています:%s"
 
-msgid "Flux Mail › Settings"
-msgstr "Flux メール › 設定"
+msgid "Updates"
+msgstr "アップデート"
 
-msgid "Upload your logo"
-msgstr "ロゴをアップロードする"
+msgid "%d update"
+msgid_plural "%d updates"
+msgstr[0] "%d 更新"
 
-msgid "Used in the admin and in e-mails."
-msgstr "管理者や電子メールで使用されます。"
+msgid "Translations"
+msgstr "翻訳"
 
-msgid "Settings › Admin theme"
-msgstr "設定 › 管理テーマ"
+msgid "New translations: %s"
+msgstr "新訳:%s"
 
-msgid "Add an AI key"
-msgstr "AIキーを追加する"
+msgid "All translations are up to date."
+msgstr "すべての翻訳は最新です。"
 
-msgid "Needed for assistants and AI tools."
-msgstr "アシスタントや AI ツールに必要です。"
+msgid "On for all FluxWP packages (FluxWP Panel › Settings)."
+msgstr "すべての FluxWP パッケージで有効です（FluxWP パネル › 設定）。"
 
-msgid "Flux AI & MCP › Settings"
-msgstr "Flux AI と MCP › 設定"
+msgid "No download available"
+msgstr "ダウンロードはできません。"
 
-msgid "The setup wizard needs JavaScript."
-msgstr "セットアップ ウィザードには JavaScript が必要です。"
+msgid "Not installed: %s"
+msgstr "未設置:%s"
 
-msgid "Go to the Packages screen."
-msgstr "「パッケージ」画面に移動します。"
+msgid "WordPress.org still offers a newer translation: %s. The file could not be written or the language folder is read-only."
+msgstr "WordPress .org は、新しい翻訳版 %s を提供しています。"
 
-msgid "Site name: %s"
-msgstr "サイト名:%s"
+msgid "%s updated."
+msgstr "%s を更新しました。"
 
-msgid "The FluxWP theme is not installed."
-msgstr "FluxWP テーマがインストールされていません。"
+msgid "Install and activate missing plugins"
+msgstr "不足しているプラグインをインストールして有効化する"
 
-msgid "You are not allowed to switch themes."
-msgstr "テーマを切り替えることはできません。"
+msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
+msgstr "プリセットは、組織プロファイル、プラグイン設定、色、ヘッダー/フッター、テンプレート、ページ、メニューなどのサイトを 1 つのステップでセットアップします。管理者に加えた変更は決して上書きされません。更新はあなたの承認を得て、以下で 1 つずつ適用されます。"
 
-msgid "FluxWP theme is active."
-msgstr "FluxWP テーマはアクティブです。"
+msgid "Export / import"
+msgstr "エクスポート/インポート"
 
-msgid "No preset applied (Blank)."
-msgstr "プリセットが適用されていません (空白)。"
+msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
+msgstr "プリセットはインストールされていません。プリセット プラグイン (例: Örnek Preset) をインストールするか、[エクスポート / インポート] タブから JSON をインポートします。"
 
-msgid "You are not allowed to apply presets."
-msgstr "プリセットを適用することはできません。"
+msgid "Invalid"
+msgstr "無効です"
 
-msgid "The preset is already applied."
-msgstr "プリセットはすでに適用されています。"
+msgid "Applied · %s"
+msgstr "適用済み ·%s"
 
-msgid "Preset not found. If the package is installed, apply it under Appearance › Presets."
-msgstr "プリセットが見つかりません。パッケージがインストールされている場合は、「外観」 > 「プリセット」で適用します。"
+msgid "Not applied"
+msgstr "適用されません"
 
-msgid "%s preset applied."
-msgstr "%sプリセットが適用されました。"
+msgid "Missing: %s. These parts are skipped."
+msgstr "欠落:%s。これらの部分はスキップされます。"
 
-msgid "Setup finished."
-msgstr "セットアップが完了しました。"
+msgid "Preview and apply"
+msgstr "プレビューして適用する"
 
-msgid "Wizard skipped."
-msgstr "ウィザードはスキップされました。"
+msgid "Fill empty values only"
+msgstr "空の値のみを入力します"
 
-msgid "Colour unchanged."
-msgstr "色は変わらず。"
+msgid "Compare again"
+msgstr "もう一度比較してください"
 
-msgid "You are not allowed to edit the appearance."
-msgstr "外観を編集することはできません。"
+msgid "Remove preset"
+msgstr "プリセットを削除する"
 
-msgid "The active theme does not support colour styles."
-msgstr "アクティブなテーマはカラー スタイルをサポートしていません。"
+msgid "Pending updates"
+msgstr "保留中のアップデート"
 
-msgid "The theme has no %s colour style."
-msgstr "テーマには%sカラー スタイルがありません。"
+msgid "Skip"
+msgstr "スキップ"
 
-msgid "Could not create the global styles record."
-msgstr "グローバル スタイル レコードを作成できませんでした。"
+msgid "Patches awaiting approval"
+msgstr "承認待ちのパッチ"
 
-msgid "Colour style: %s"
-msgstr "カラースタイル:%s"
+msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
+msgstr "Flux AI チャットまたは外部 MCP クライアントからの変更提案は、ここで承認を待ちます。"
+
+msgid "Reject"
+msgstr "拒否する"
+
+msgid "Media"
+msgstr "メディア"
+
+msgid "What"
+msgstr "何"
+
+msgid "Now"
+msgstr "今"
+
+msgid "Apply anyway"
+msgstr "とにかく応募してください"
+
+msgid "Show unchanged rows too"
+msgstr "変更されていない行も表示"
+
+msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
+msgstr "組織のアイデンティティ。プラグインは、名前、署名、WhatsApp、IBAN、および同様の詳細をここから読み取ります。最初のインストール時にプリセットが設定されます。プリセットの更新によって、ここで変更した値が上書きされることはありません。"
+
+msgid "Nothing applied yet."
+msgstr "まだ何も適用されていません。"
+
+msgid "Time"
+msgstr "時刻"
+
+msgid "Export this site as a preset"
+msgstr "このサイトをプリセットとしてエクスポートする"
+
+msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
+msgstr "サイトの現在の状態を flx-preset/1 JSON ファイルとしてダウンロードします。パスワード、API キー、トークンなどのシークレットがファイルに書き込まれることはありません。"
+
+msgid "Download JSON"
+msgstr "JSONをダウンロード"
+
+msgid "Import preset"
+msgstr "プリセットのインポート"
+
+msgid "Import"
+msgstr "インポート"
+
+msgid "An imported preset is not applied; preview and apply it in the Presets tab."
+msgstr "インポートされたプリセットは適用されません。 [プリセット] タブでプレビューして適用します。"
+
+msgid "AI and MCP"
+msgstr "AIとMCP"
+
+msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
+msgstr "Flux AI チャットおよび Flux MCP ツール (preset_schema、preset_export、preset_patch_preview、preset_patch_apply、preset_revert、preset_history) は、パッチを通じてサイトを編集します。チャットでは、すべてのパッチが適用される前に承認を求められます。"
+
+msgid "Apply patches from external MCP clients without waiting for approval"
+msgstr "承認を待たずに外部 MCP クライアントからパッチを適用します"
+
+msgid "Installing %s"
+msgstr "%sのインストール"
+
+msgid "Not connected"
+msgstr "接続されていません"
+
+msgid "FluxWP packages"
+msgstr "FluxWP パッケージ"
 
 msgid "Step %1$s of %2$s"
 msgstr "ステップ%2$sの%1$s"
@@ -1355,9 +2297,6 @@ msgstr "自分で設定します"
 msgid "About 3 minutes"
 msgstr "約3分"
 
-msgid "Plugins"
-msgstr "プラグイン"
-
 msgid "Updates first"
 msgstr "最初に更新します"
 
@@ -1378,9 +2317,6 @@ msgstr "FluxWP パネルが更新されました。新しいバージョンで�
 
 msgid "Updates could not be completed: %s Setup does not continue until the updates are done."
 msgstr "更新を完了できませんでした:%s更新が完了するまでセットアップは続行されません。"
-
-msgid "Try again"
-msgstr "もう一度試してください"
 
 msgid "Go to Packages"
 msgstr "パッケージに移動"
@@ -1403,9 +2339,6 @@ msgstr "これらを使用せずに続行します"
 msgid "Recommended"
 msgstr "おすすめ"
 
-msgid "Block theme with shop, donation and company page templates."
-msgstr "ショップ、寄付、会社のページテンプレートを含むブロックテーマ。"
-
 msgid "Appearance"
 msgstr "外観"
 
@@ -1420,9 +2353,6 @@ msgstr "色"
 
 msgid "The theme and plugins share this colour."
 msgstr "テーマとプラグインはこの色を共有します。"
-
-msgid "Site name"
-msgstr "サイト名"
 
 msgid "Also shown in e-mails and certificates."
 msgstr "電子メールや証明書にも表示されます。"
@@ -1517,47 +2447,8 @@ msgstr "FluxWP テーマ"
 msgid "Activating the theme"
 msgstr "テーマをアクティブ化する"
 
-msgid "Ready"
-msgstr "準備完了"
-
-msgid "Opening the final screen."
-msgstr "最終画面を開く。"
-
-msgid "Could not reach the server. Check your connection and try again."
-msgstr "サーバーに到達できませんでした。接続を確認して、もう一度試してください。"
-
 msgid "Could not reach the update server; the package list is empty. Check the server under FluxWP Panel › Settings. The theme and preset can still be applied."
 msgstr "更新サーバーに到達できませんでした。パッケージリストが空です。 FluxWP パネル › 設定 でサーバーを確認します。テーマとプリセットは引き続き適用できます。"
-
-msgid "Flux Updater is now part of FluxWP Panel; the old plugin was deactivated and its settings were kept. You can delete it from the Plugins screen."
-msgstr "Flux Updater は FluxWP パネルの一部になりました。古いプラグインは無効化され、その設定は保持されました。プラグイン画面から削除できます。"
-
-msgid "Store"
-msgstr "ストア"
-
-msgid "Flux Commerce: sales dashboard, customers, reports and bank transfer with receipts."
-msgstr "Flux Commerce: 販売ダッシュボード、顧客、レポート、領収書付き銀行振込。"
-
-msgid "Nonprofit and donations"
-msgstr "非営利と寄付"
-
-msgid "Flux Donate and Flux Certificates: donation types, a one-page checkout and a certificate in every donor's name."
-msgstr "Flux Donate と Flux Certificates: 寄付の種類、1 ページのチェックアウト、およびすべての寄付者の名前の証明書。"
-
-msgid "Admin theme"
-msgstr "管理テーマ"
-
-msgid "Flux Admin: a redesigned admin panel with a command palette, mobile menu and light/dark mode."
-msgstr "Flux Admin: コマンド パレット、モバイル メニュー、ライト/ダーク モードを備えた再設計された管理パネル。"
-
-msgid "Communication"
-msgstr "コミュニケーション"
-
-msgid "Other"
-msgstr "その他"
-
-msgid "Other FluxWP packages."
-msgstr "その他の FluxWP パッケージ。"
 
 msgid "Plugins · %1$s of %2$s"
 msgstr "プラグイン ·%1$s/%2$s"
@@ -1570,45 +2461,6 @@ msgstr "活性化する"
 
 msgid "The admin theme and the kind of site: a store or a nonprofit. Pick one kind; you can install the other later."
 msgstr "管理テーマとサイトの種類: 店舗または非営利団体。 1種類選んでください。もう一方は後でインストールできます。"
-
-msgid "Blog"
-msgstr "ブログ"
-
-msgid "About us"
-msgstr "私たちについて"
-
-msgid "FAQ"
-msgstr "よくある質問"
-
-msgid "Tell visitors who you are and what you do."
-msgstr "あなたが誰で、何をしているのかを訪問者に伝えてください。"
-
-msgid "Add your address, phone and e-mail here."
-msgstr "ここに住所、電話番号、電子メールアドレスを追加します。"
-
-msgid "Add common questions and their answers here."
-msgstr "よくある質問とその回答をここに追加します。"
-
-msgid "Upload a PNG, JPG, WebP or GIF."
-msgstr "PNG、JPG、WebP、または GIF をアップロードします。"
-
-msgid "Tagline: %s"
-msgstr "キャッチフレーズ:%s"
-
-msgid "Could not set the logo."
-msgstr "ロゴを設定できませんでした。"
-
-msgid "Logo set."
-msgstr "ロゴセット。"
-
-msgid "You are not allowed to create pages."
-msgstr "ページの作成は許可されていません。"
-
-msgid "Page: %s"
-msgstr "ページ:%s"
-
-msgid "No new pages."
-msgstr "新しいページはありません。"
 
 msgid "Identity"
 msgstr "アイデンティティ"
@@ -1637,26 +2489,8 @@ msgstr "選択したページは空で作成され、後で入力できるよう
 msgid "Donate"
 msgstr "寄付する"
 
-msgid "Latest posts"
-msgstr "最新の投稿"
-
 msgid "Home"
 msgstr "ホーム"
-
-msgid "Calm and serious; fits anything."
-msgstr "穏やかで真剣。何にでも合います。"
-
-msgid "Trustworthy, corporate."
-msgstr "信頼できる企業。"
-
-msgid "Quiet and modern."
-msgstr "静かでモダン。"
-
-msgid "Lively; tech and education."
-msgstr "活気のある;テクノロジーと教育。"
-
-msgid "Nature; for nonprofits and foundations."
-msgstr "自然。非営利団体および財団向け。"
 
 msgid "Your name and logo first, then preset, colour and pages. The preview on the right updates right away."
 msgstr "最初に名前とロゴ、次にプリセット、色、ページです。右側のプレビューはすぐに更新されます。"
@@ -1668,260 +2502,11 @@ msgstr "お問い合わせ"
 msgid "I accept the %1$s and %2$s; I have read the %3$s."
 msgstr "%1$sおよび%2$sを受け入れます。%3$sを読みました。"
 
-msgid "Terms of Use"
-msgstr "利用規約"
-
-msgid "Privacy Policy"
-msgstr "プライバシーポリシー"
-
-msgid "KVKK Privacy Notice"
-msgstr "KVKK プライバシー通知"
-
-msgid "Help us improve FluxWP (send usage data)"
-msgstr "FluxWP の改善にご協力ください (使用状況データの送信)"
-
 msgid "Optional. WordPress and PHP version, language and time zone, plus anonymous version and error data for FluxWP plugins. The site address and country are always recorded for updates (IPs are not stored). Updates work when this is off; change it under FluxWP Panel › Settings."
 msgstr "オプション。 WordPress と PHP のバージョン、言語、タイムゾーンに加え、FluxWP プラグインの匿名バージョンとエラー データ。サイトのアドレスと国は更新のために常に記録されます (IP は保存されません)。これがオフの場合、更新は機能します。 FluxWP パネル › 設定 で変更します。"
 
 msgid "Accept the terms to continue."
 msgstr "続行するには規約に同意してください。"
-
-msgid "Usage data consent saved."
-msgstr "使用量データの同意が保存されました。"
-
-msgid "Usage data will not be sent."
-msgstr "使用状況データは送信されません。"
-
-msgid "Usage data"
-msgstr "使用状況データ"
-
-msgid "Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time."
-msgstr "更新チェックでは常にサイト アドレスが送信されます。サーバーは IP から国も検索しますが、IP は保存しません (必須レコード)。オンにすると、更新チェックにより WordPress と PHP のバージョン、タイムゾーン、言語、および FluxWP プラグインのバージョンも送信され、エラーも匿名で送信されます。オフの場合、必要な更新のみが送信され、更新は同じように機能します。ここでいつでも同意を撤回できます。"
-
-msgid "Anonymous usage data"
-msgstr "匿名の使用状況データ"
-
-msgid "On"
-msgstr "オン"
-
-msgid "Sent."
-msgstr "送信されました。"
-
-msgid "Show the data that will be sent"
-msgstr "送信されるデータを表示する"
-
-msgid "Could not send. Check the URL and that the Flux Analytics telemetry hub is on at the target site."
-msgstr "送信できませんでした。 URL を確認し、ターゲット サイトで Flux Analytics テレメトリ ハブがオンになっていることを確認します。"
-
-msgid "Sent: a random install ID, WordPress and PHP version, site language, country (from the time zone or store country), active FluxWP plugins and theme, PHP errors from FluxWP (with paths, domain, emails and IPs removed), setup wizard progress and choices. Site address, IP, users and content are never sent."
-msgstr "送信: ランダムなインストール ID、WordPress と PHP のバージョン、サイト言語、国 (タイムゾーンまたはストアの国から)、アクティブな FluxWP プラグインとテーマ、FluxWP からの PHP エラー (パス、ドメイン、電子メール、および IP が削除されたもの)、セットアップ ウィザードの進行状況と選択肢。サイトアドレス、IP、ユーザー、コンテンツは決して送信されません。"
-
-msgid "Not sent yet. Sent at most once a day."
-msgstr "まだ送信されていません。最大で 1 日に 1 回送信されます。"
-
-msgid "Nothing is sent. Tick \"Help us improve the product\" to turn it on."
-msgstr "何も送信されません。 「製品の改善にご協力ください」にチェックを入れてオンにします。"
-
-msgid "Saved."
-msgstr "保存されました。"
-
-msgid "Last sent %s. Sent at most once a day."
-msgstr "最後に送信された%s。最大で 1 日に 1 回送信されます。"
-
-msgid "Telemetry URL"
-msgstr "テレメトリ URL"
-
-msgid "Send now"
-msgstr "今すぐ送信"
-
-msgid "Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only."
-msgstr "FluxWP に送信するには空のままにしておきます。独自のハブを実行するには、1 つのサイトで Flux Analytics › 設定 › テレメトリ ハブをオンにし、そのアドレスをここに貼り付けます。 httpsのみ。"
-
-msgid "Be found on Google"
-msgstr "Google で見つけられる"
-
-msgid "Watch from the panel how the site looks in Google search, how many people arrive, and how fast pages open. Google Site Kit brings Search Console, Analytics and PageSpeed into one screen."
-msgstr "パネルから、Google 検索でサイトがどのように表示されるか、何人のユーザーがアクセスするか、ページが開く速度を確認します。 Google Site Kit は、Search Console、Analytics、PageSpeed を 1 つの画面に統合します。"
-
-msgid "Install Google Site Kit"
-msgstr "Google サイト キットをインストールする"
-
-msgid "Activate Google Site Kit"
-msgstr "Google サイト キットを有効にする"
-
-msgid "Show your products on Google"
-msgstr "Google で商品を紹介する"
-
-msgid "Your Google account is connected. With Google for WooCommerce your products are listed for free on Google Shopping, Search, YouTube and Images; you can also run ads."
-msgstr "Google アカウントが接続されました。 Google for WooCommerce を使用すると、商品は Google ショッピング、検索、YouTube、画像に無料で掲載されます。広告を掲載することもできます。"
-
-msgid "Install Google for WooCommerce"
-msgstr "WooCommerce 用に Google をインストールする"
-
-msgid "Activate Google for WooCommerce"
-msgstr "WooCommerce 用に Google をアクティベートする"
-
-msgid "Not needed"
-msgstr "必要ありません"
-
-msgid "Could not download %s from wordpress.org."
-msgstr "wordpress.org から%sをダウンロードできませんでした。"
-
-msgid "Try from Plugins › Add New"
-msgstr "プラグインから試す › 新規追加"
-
-msgid "Next attempt: %s."
-msgstr "次の試行:%s。"
-
-msgid "Update distribution is temporarily paused on the server. Nothing is wrong with your site; updates will resume when distribution is turned back on."
-msgstr "サーバー上で更新プログラムの配布が一時的に停止されています。あなたのサイトには何も問題はありません。配布が再びオンになると、更新が再開されます。"
-
-msgid "The update server does not accept requests from this site's country. Contact the server administrator for access."
-msgstr "更新サーバーは、このサイトの国からのリクエストを受け付けていません。アクセスするにはサーバー管理者にお問い合わせください。"
-
-msgid "The update server does not accept keyless requests from this site's country. Enter a site key or contact the server administrator."
-msgstr "アップデート サーバーは、このサイトの国からのキーレス リクエストを受け付けません。サイト キーを入力するか、サーバー管理者に問い合わせてください。"
-
-msgid "This server has turned off keyless updates. Enter a site key to keep receiving packages."
-msgstr "このサーバーはキーレスアップデートをオフにしています。引き続きパッケージを受信するには、サイト キーを入力してください。"
-
-msgid "The site key is disabled on the server and keyless updates are off, so no packages are available. Ask the server administrator to re-enable the key."
-msgstr "サーバー上でサイト キーが無効になっており、キーレス アップデートがオフになっているため、利用可能なパッケージはありません。サーバー管理者にキーを再度有効にするよう依頼してください。"
-
-msgid "The server cannot respond right now (HTTP %d)."
-msgstr "サーバーは現在応答できません (HTTP%d)。"
-
-msgid "Distribution paused"
-msgstr "配信停止中"
-
-msgid "Blocked in this region"
-msgstr "この地域ではブロックされています"
-
-msgid "Site key required"
-msgstr "サイトキーが必要です"
-
-msgid "Site key disabled"
-msgstr "サイトキーが無効になっています"
-
-msgid "Support and feedback: %s"
-msgstr "サポートとフィードバック:%s"
-
-msgid "FluxWP Panel"
-msgstr "FluxWP パネル"
-
-msgid "Close preview"
-msgstr "プレビューを閉じる"
-
-msgid "Open on website"
-msgstr "ウェブサイトで開く"
-
-msgid "For full details and more examples, visit the website."
-msgstr "詳細とその他の例については、Web サイトをご覧ください。"
-
-msgid "Example screenshots"
-msgstr "スクリーンショットの例"
-
-msgid "No preview images are available yet."
-msgstr "プレビュー画像はまだありません。"
-
-msgid "A short overview is not available yet."
-msgstr "短い概要はまだ公開されていません。"
-
-msgid "Preview image %d"
-msgstr "プレビュー画像%d"
-
-msgid "%d package removed."
-msgid_plural "%d packages removed."
-msgstr[0] "%dパッケージが削除されました。"
-
-msgid "%s record"
-msgid_plural "%s records"
-msgstr[0] "%sレコード"
-
-msgid "%dthere is an update"
-msgid_plural "%dthere is an update"
-msgstr[0] "%d更新があります"
-
-msgid "%dpackage activated."
-msgid_plural "%dpackage activated."
-msgstr[0] "%dパッケージがアクティブ化されました。"
-
-msgid "%dpackage has been disabled."
-msgid_plural "%dpackage has been disabled."
-msgstr[0] "%dパッケージは無効になっています。"
-
-msgid "%dpackage removed."
-msgid_plural "%dpackage removed."
-msgstr[0] "%dパッケージが削除されました。"
-
-msgid "%dbackup deleted."
-msgid_plural "%dbackup deleted."
-msgstr[0] "%dバックアップが削除されました。"
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr "期限切れの%dバックアップが削除されました。期限切れの%dバックアップが削除されました。"
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgstr "接続済み ·%dパッケージ接続済み ·%dパッケージ"
-
-msgid "%dday"
-msgid_plural "%dday"
-msgstr[0] "%d日"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr "現在%1$d更新バックアップは%2$sです。現在、%1$d更新バックアップは%2$sです。"
-
-msgid "%sregistration"
-msgid_plural "%sregistration"
-msgstr[0] "%s登録"
-
-msgid "FluxWP's installation and update plugin. Installation wizard at first startup (introduction, plugin selection, appearance, installation); Brings FluxWP themes and plugins from the update server (default updater.fluxwp.com) to WordPress' update screen; The preset engine (preset.json) sets up the site in one step, replaces it with approved patches, and rolls it back."
-msgstr "FluxWP のインストールとプラグインの更新。初回起動時のインストール ウィザード (導入、プラグインの選択、外観、インストール)。FluxWP のテーマとプラグインを更新サーバー (デフォルトの updater.fluxwp.com) から WordPress の更新画面に表示します。プリセット エンジン (preset.json) は 1 ステップでサイトをセットアップし、承認されたパッチに置き換えてロールバックします。"
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgid_plural "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr[0] "期限切れの%dバックアップが削除されました。期限切れの%dバックアップが削除されました。"
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgid_plural "Connected ·%dpackage Connected ·%dpackage"
-msgstr[0] "接続済み ·%dパッケージ接続済み ·%dパッケージ"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgid_plural "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr[0] "現在%1$d更新バックアップは%2$sです。現在、%1$d更新バックアップは%2$sです。"
-
-msgid "Download failed: the temporary folder (%s) is not writable. Ask your host to check folder permissions."
-msgstr "ダウンロードに失敗しました:一時フォルダー(%s)に書き込めません。ホスティング会社にフォルダー権限の確認を依頼してください。"
-
-msgid "Download failed: the disk is full (%s free). Delete old backups (Flux Backup) or other large files, then try again."
-msgstr "ダウンロードに失敗しました:ディスクがいっぱいです(空き %s)。古いバックアップ(Flux Backup)などの大きなファイルを削除してから再試行してください。"
-
-msgid "Download failed: the file that arrived is not a zip (%s). A firewall or proxy may be changing the response, or the disk may be full."
-msgstr "ダウンロードに失敗しました:受信したファイルが zip ではありません(%s)。ファイアウォールやプロキシが応答を書き換えているか、ディスクがいっぱいの可能性があります。"
-
-msgid "Download failed: the file could not be saved, the disk may be full (%s). Delete old backups (Flux Backup) or other large files, then try again."
-msgstr "ダウンロードに失敗しました:ファイルを保存できませんでした。ディスクがいっぱいの可能性があります(%s)。古いバックアップ(Flux Backup)などの大きなファイルを削除してから再試行してください。"
-
-msgid "Download failed: the connection timed out (%s)."
-msgstr "ダウンロードに失敗しました:接続がタイムアウトしました(%s)。"
-
-msgid "Download failed: the server could not be reached (%s)."
-msgstr "ダウンロードに失敗しました:サーバーに接続できません(%s)。"
-
-msgid "The site key was refused or this package is not allowed for it. Check the key in FluxWP Panel › Settings."
-msgstr "サイトキーが拒否されたか、このパッケージはこのキーで許可されていません。FluxWP Panel › 設定 でキーを確認してください。"
-
-msgid "This version is no longer on the server. Click \"Check for updates\" and try again."
-msgstr "このバージョンはサーバーにありません。「更新を確認」を押して再試行してください。"
-
-msgid "Too many requests in a short time. Wait a minute and try again."
-msgstr "短時間にリクエストが多すぎます。1分待ってから再試行してください。"
-
-msgid "The update server had a temporary error. Try again in a minute."
-msgstr "更新サーバーで一時的なエラーが発生しました。1分後に再試行してください。"
-
-msgid "Download failed (HTTP %1$d: %2$s). %3$s"
-msgstr "ダウンロードに失敗しました(HTTP %1$d: %2$s)。%3$s"
 
 msgid "Select all changes"
 msgstr "変更をすべて選択します。"
@@ -1935,245 +2520,338 @@ msgstr "%sを選択します"
 msgid "Apply selected changes (%d)"
 msgstr "選択された変更(%d)を適用する"
 
-msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "サインインリンクが切れました。 FluxWP\"."
-
-msgid "FluxWP did not return a key. Try again."
-msgstr "FluxWP 鍵は返せません。もう一度お試しください。"
-
-msgid "FluxWP could not be reached: %s"
-msgstr "FluxWP 手が届かなかったのです %s"
-
-msgid "FluxWP answered with HTTP %d."
-msgstr "FluxWP HTTPで答えます %d."
-
-msgid "This site is not connected to a FluxWP account."
-msgstr "本サイトは、接続していません。 FluxWP アカウント"
-
-msgid "Another request is renewing the session. Try again in a moment."
-msgstr "セッションの更新もお願い致します。もう一度お試しください。"
-
-msgid "Connecting failed. Try again."
-msgstr "接続が失敗した。もう一度やってみて。"
-
-msgid "Connected to your FluxWP account. Your plan's packages are on the Packages screen."
-msgstr "接続します。 FluxWP アカウント。プランのパッケージはパッケージ画面にある。"
-
-msgid "Connecting was cancelled on FluxWP."
-msgstr "FluxWP で接続がキャンセルされました。"
-
-msgid "Disconnected. Installed plugins keep working; updates of paid packages stop."
-msgstr "プラグインのインストールが継続し、有料パッケージの更新が停止します。"
-
-msgid "Plan information refreshed."
-msgstr "計画情報は更新されます。"
-
-msgid "FluxWP %1$s · %2$s"
-msgstr "FluxWP %1$s ・ %2$s"
-
-msgid "Subscription ended: the Free plan applies, paid updates are paused."
-msgstr "サブスクリプション終了:無料プランが適用され、有料の更新が一時停止されます。"
-
-msgid "Renews or ends on %s"
-msgstr "更新または終了します。 %s"
-
-msgid "Sets: %s"
-msgstr "セット:%s"
-
-msgid "%d sites connected"
-msgstr "%d 接続されたサイト"
-
-msgid "%1$d of %2$d sites"
-msgstr "%2$d サイトから %1$d まで"
-
-msgid "Checked %s"
-msgstr "%sをチェックしました "
-
-msgid "Connect your FluxWP account"
-msgstr "FluxWP アカウントを接続します。"
-
-msgid "Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card."
-msgstr "ログインまたはfluxwp.comでサインアップ: このサイトは、その更新キーとあなたの計画のパッケージを自動的に取得. 無料のプランは、カードを必要としません。"
-
-msgid "Manage account"
-msgstr "アカウント管理"
-
-msgid "Refresh"
-msgstr "リフレッシュ"
-
-msgid "Disconnect"
-msgstr "断線"
-
-msgid "Sign in with FluxWP"
-msgstr "サインインします。 FluxWP"
-
-msgid "Choose one of the listed periods."
-msgstr "リストの期間の1つを選択します。"
-
-msgid "FluxWP account"
-msgstr "FluxWP account"
-
-msgid "Connected, plan %s."
-msgstr "接続、%s を計画します。"
-
-msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
-msgstr "接続されていない。 FluxWP プランのパッケージを手に入れるためだ"
-
-msgid "Select at least one change."
-msgstr "少なくとも1つの変更を選択します。"
-
-msgid "The selected changes are no longer available. Refresh the preview."
-msgstr "選択した変更は、プレビューを更新しなくなりました。"
-
-msgid "Also select the required items: %s"
-msgstr "必要なアイテムも選択します。 %s"
-
-msgid "JavaScript is required for this screen."
-msgstr "JavaScript この画面には必須です。"
-
 msgid "Contact"
 msgstr "お問い合わせ"
 
 msgid "The server asked us to slow down, trying again shortly…"
 msgstr "サーバーが減速して、すぐにもう一度試して欲しいと私たちに頼みました。"
 
-msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
-msgstr "アップデートエンジンは使用できません: 古いFlux Updaterプラグインはまだアクティブです。"
+msgid "Ön ayarlar"
+msgstr "プリセット"
 
-msgid "All"
-msgstr "すべて"
+msgid "Geçmiş"
+msgstr "歴史"
 
-msgid "FluxWP"
-msgstr "FluxWP"
+msgid "Hatalı"
+msgstr "無効です"
 
-msgid "Themes"
+msgid "Ön ayarı kaldır"
+msgstr "プリセットを削除する"
+
+msgid "Önizle"
+msgstr "プレビュー"
+
+msgid "Değişecek"
+msgstr "変わります"
+
+msgid "Aynı"
+msgstr "同じ"
+
+msgid "Medya"
+msgstr "メディア"
+
+msgid "WordPress ayarları"
+msgstr "WordPressの設定"
+
+msgid "Yama"
+msgstr "パッチ"
+
+msgid "Uygula"
+msgstr "申し込む"
+
+msgid "Ne"
+msgstr "何"
+
+msgid "Şu an"
+msgstr "今"
+
+msgid "Ön ayar"
+msgstr "プリセット"
+
+msgid "Durum"
+msgstr "ステータス"
+
+msgid "Güncelleme"
+msgstr "アップデート"
+
+msgid "Geri alma"
+msgstr "元に戻す"
+
+msgid "Kaldırma"
+msgstr "除去"
+
+msgid "Profil"
+msgstr "プロフィール"
+
+msgid "Zaman"
+msgstr "時間"
+
+msgid "İşlem"
+msgstr "アクション"
+
+msgid "Kaynak"
+msgstr "ソース"
+
+msgid "Sonuç"
+msgstr "結果"
+
+msgid "Geri al"
+msgstr "元に戻す"
+
+msgid "Bu siteden şablon çıkar"
+msgstr "このサイトをプリセットとしてエクスポートする"
+
+msgid "Sayfalar"
+msgstr "ページ"
+
+msgid "AI ve MCP"
+msgstr "AIとMCP"
+
+msgid "Sayfa"
+msgstr "ページ"
+
+msgid "Terim"
+msgstr "期間"
+
+msgid "Şablon"
+msgstr "テンプレート"
+
+msgid "Global stil"
+msgstr "グローバルスタイル"
+
+msgid "Ürün"
+msgstr "製品"
+
+msgid "Telefon"
+msgstr "電話"
+
+msgid "E-posta"
+msgstr "電子メール"
+
+msgid "Adres"
+msgstr "住所"
+
+msgid "Ayarlar"
+msgstr "設定"
+
+msgid "Paketler"
+msgstr "パッケージ"
+
+msgid "Paket"
+msgstr "パッケージ"
+
+msgid "Tür"
+msgstr "タイプ"
+
+msgid "Kurulu"
+msgstr "インストール済み"
+
+msgid "Tema"
 msgstr "テーマ"
 
-msgid "WordPress & translations"
-msgstr "WordPress 訳"
+msgid "Eklenti"
+msgstr "プラグイン"
 
-msgid "Folder"
-msgstr "フォルダー"
+msgid "Güncelleme var"
+msgstr "利用可能なアップデート"
 
-msgid "Slug"
-msgstr "ナメクジ"
+msgid "Güncelle"
+msgstr "アップデート"
 
-msgid "Category"
-msgstr "カテゴリ"
+msgid "Güncel"
+msgstr "最新の状態"
 
-msgid "Released"
-msgstr "リリース"
+msgid "Kurulu değil"
+msgstr "インストールされていません"
 
-msgid "Translation"
-msgstr "訳"
+msgid "Kur"
+msgstr "インストール"
 
-msgid "Core"
-msgstr "コア"
+msgid "Şimdi kontrol et"
+msgstr "今すぐチェック"
 
-msgid "General"
-msgstr "一般"
+msgid "Güncellemeleri kontrol et"
+msgstr "アップデートを確認する"
 
-msgid "File"
-msgstr "ファイル"
+msgid "Bağlantı"
+msgstr "接続"
 
-msgid "Author"
-msgstr "著者"
+msgid "Sunucu adresi"
+msgstr "サーバーURL"
 
-msgid "Automatic updates are turned off for this site."
-msgstr "本サイトは自動更新がオフになっています。"
-
-msgid "Automatic updates turned on for %d package."
-msgid_plural "Automatic updates turned on for %d packages."
-msgstr[0] "自動更新がオンになりました。 %d パッケージだ"
-
-msgid "Automatic updates turned off for %d package."
-msgid_plural "Automatic updates turned off for %d packages."
-msgstr[0] "自動更新がオフになりました。 %d パッケージだ"
-
-msgid "Update backup retention is set on the Flux Backup settings page."
-msgstr "バックアップの更新の保持は、Flux Backupの設定ページで設定します。"
-
-msgid "Enter 1 to 365 days."
-msgstr "1日から365日。"
-
-msgid "Filter packages"
-msgstr "フィルタパッケージ"
-
-msgid "Updates available"
-msgstr "アップデートあり"
-
-msgid "Search plugins and themes"
-msgstr "プラグインやテーマを検索。"
-
-msgid "Search plugins and themes…"
-msgstr "プラグインやテーマを検索。"
-
-msgid "Only updates"
-msgstr "更新のみ"
-
-msgid "Plugins, themes and updates"
-msgstr "プラグイン、テーマ、アップデート"
-
-msgid "Turn on automatic updates"
-msgstr "自動更新を有効にします。"
-
-msgid "Turn off automatic updates"
-msgstr "自動更新を無効にします。"
-
-msgid "Auto-update"
+msgid "Otomatik güncelleme"
 msgstr "自動更新"
 
-msgid "Nothing matches this filter."
-msgstr "このフィルターには何一つマッチしない。"
+msgid "Güncelleme sunucusu"
+msgstr "アップデートサーバー"
 
-msgid "No updates yet."
-msgstr "まだアップデートはありません。"
+msgid "Güncellemeler"
+msgstr "アップデート"
 
-msgid "Updating %s…"
-msgstr "%s を更新しました。"
+msgid "FluxWP paketleri"
+msgstr "FluxWP パッケージ"
 
-msgid "Retry failed ones"
-msgstr "失敗したものを再試行する"
+msgid "Sürüm değiştir"
+msgstr "バージョンを変更する"
 
-msgid "Before updating %d packages"
-msgstr "%d パッケージを更新する前に"
+msgid "Sürüm"
+msgstr "バージョン"
 
-msgid "This FluxWP package address is not in the expected signed form, so it was not installed. Contact FluxWP support."
-msgstr "これは FluxWP パッケージアドレスは、期待される署名された形式ではありませんので、インストールされていませんでした。 FluxWP サポート"
+msgid "eski"
+msgstr "年上の"
 
-msgid "The package signature could not be downloaded (%s). The package was not installed. Try again in a minute."
-msgstr "パッケージの署名がダウンロードできません(%s). パッケージがインストールされていませんでした. すぐに再度試してみてください。"
+msgid "Etkinleştir"
+msgstr "アクティブ化する"
 
-msgid "%1$s %2$s has no valid FluxWP signature (HTTP %3$d), so it was not installed. Check for updates later or contact FluxWP support."
-msgstr "%1$s %2$s は、有効な FluxWP シグネチャ(HTTP %3$d)がないので、インストールされていません。"
+msgid "Tarih"
+msgstr "日付"
 
-msgid "The FluxWP signature of %1$s %2$s does not match the downloaded file, so it was not installed. The package may have been changed on the way or on the server. Contact FluxWP support."
-msgstr "FluxWP の署名 %1$s %2$s は、ダウンロードしたファイルと一致しないため、インストールされていません。"
+msgid "Yedek"
+msgstr "バックアップ"
 
-msgid "Translations"
-msgstr "翻訳"
+msgid "Başarılı"
+msgstr "成功"
 
-msgid "New translations: %s"
-msgstr "新訳:%s"
+msgid "Hata"
+msgstr "エラー"
 
-msgid "All translations are up to date."
-msgstr "すべての翻訳は最新です。"
+msgid "Otomatik"
+msgstr "自動"
 
-msgid "%d update"
-msgid_plural "%d updates"
-msgstr[0] "%d 更新"
+msgid "Başarılı ✓"
+msgstr "成功 ✓"
 
-msgid "On for all FluxWP packages (FluxWP Panel › Settings)."
-msgstr "すべての FluxWP パッケージで有効です（FluxWP パネル › 設定）。"
+msgid "Güncelleme yedekleri"
+msgstr "アップデートのバックアップは次の後に自動的に削除されます。"
 
-msgid "No download available"
-msgstr "ダウンロードはできません。"
+msgid "Flux Backup ayarları"
+msgstr "Flux バックアップ設定"
 
-msgid "Not installed: %s"
-msgstr "未設置:%s"
+msgid "Aç"
+msgstr "開く"
 
-msgid "WordPress.org still offers a newer translation: %s. The file could not be written or the language folder is read-only."
-msgstr "WordPress .org は、新しい翻訳版 %s を提供しています。"
+msgid "Sil"
+msgstr "削除"
 
-msgid "%s updated."
-msgstr "%s を更新しました。"
+msgid "Etkin"
+msgstr "アクティブ"
+
+msgid "kurulu değil"
+msgstr "インストールされていません"
+
+msgid "Tamam"
+msgstr "完了"
+
+msgid "Kapalı"
+msgstr "オフ"
+
+msgid "Diğer kaynaklar"
+msgstr "その他の情報源"
+
+msgid "Ad"
+msgstr "名前"
+
+msgid "Ana sunucu"
+msgstr "メインサーバー"
+
+msgid "Sunucu"
+msgstr "サーバー"
+
+msgid "Kapat"
+msgstr "オフにする"
+
+msgid "Kaynaklar"
+msgstr "情報源"
+
+msgid "Toplu işlem"
+msgstr "一括アクション"
+
+msgid "Kaldır"
+msgstr "削除"
+
+msgid "Kurulum sihirbazı"
+msgstr "セットアップウィザード"
+
+msgid "Boş"
+msgstr "空白"
+
+msgid "Geri dönüş"
+msgstr "後で変更する"
+
+msgid "Eklentiler"
+msgstr "プラグイン"
+
+msgid "güncellendi"
+msgstr "更新されました"
+
+msgid "Temel"
+msgstr "必需品"
+
+msgid "Neyle başlayalım?"
+msgstr "何から始めるべきでしょうか?"
+
+msgid "Önerilen"
+msgstr "おすすめ"
+
+msgid "Görünüm"
+msgstr "外観"
+
+msgid "eklenti"
+msgstr "プラグイン"
+
+msgid "sayfa"
+msgstr "ページ"
+
+msgid "renk"
+msgstr "色"
+
+msgid "Geri"
+msgstr "戻る"
+
+msgid "Vazgeç"
+msgstr "キャンセル"
+
+msgid "kuruldu"
+msgstr "インストールされています"
+
+msgid "hata"
+msgstr "エラー"
+
+msgid "FluxWP teması"
+msgstr "FluxWP テーマ"
+
+msgid "Diğer"
+msgstr "その他"
+
+msgid "Değiştir"
+msgstr "変更"
+
+msgid "Kullanım Şartları"
+msgstr "利用規約"
+
+msgid "Gizlilik Politikası"
+msgstr "プライバシーポリシー"
+
+msgid "KVKK Aydınlatma Metni"
+msgstr "KVKK プライバシー通知"
+
+msgid "Kullanım verisi"
+msgstr "使用状況データ"
+
+msgid "Anonim kullanım verisi"
+msgstr "匿名の使用状況データ"
+
+msgid "Açık"
+msgstr "オン"
+
+msgid "Google'da bulunun"
+msgstr "Google で見つけられる"
+
+msgid "Ürünlerinizi Google'da gösterin"
+msgstr "Google で商品を紹介する"
+
+msgid "Gerekli değil"
+msgstr "必要ありません"
+
+msgid "FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır."
+msgstr "FluxWP のインストールとプラグインの更新。初回起動時のインストール ウィザード (導入、プラグインの選択、外観、インストール)。FluxWP のテーマとプラグインを更新サーバー (デフォルトの updater.fluxwp.com) から WordPress の更新画面に表示します。プリセット エンジン (preset.json) は 1 ステップでサイトをセットアップし、承認されたパッチに置き換えてロールバックします。"

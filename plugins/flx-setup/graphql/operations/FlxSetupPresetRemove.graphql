@@ -1,0 +1,18 @@
+mutation FlxSetupPresetRemove($input: FlxSetupPresetRemoveInput!) {
+  flxSetupPresetRemove(input: $input) {
+    message
+    written
+    kept
+    remaining
+    restored
+    skipped
+    run
+    problems
+    finished
+    done
+    total
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

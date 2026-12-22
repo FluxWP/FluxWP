@@ -1,8 +1,7 @@
-// FluxWP Panel connection form (server URL, site key, post-update check, automatic updates, usage data), in the
-// classic WordPress form-table layout. Settings shows it always; Packages shows it when the server cannot be
+// FluxWP Panel connection form (server URL, site key, post-update check, automatic updates, usage data). Settings shows it always; Packages shows it when the server cannot be
 // reached and no FluxWP package is listed.
 import { Check } from '@fluxwp/ui';
-import { Button, Card, Input } from '@fluxwp/ui/reui';
+import { Button, Card, CardContent, CardHeader, CardTitle, Field, Input } from '@fluxwp/ui/reui';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxSetupSettingsSave } from '@fluxwp/graphql/operations';
@@ -42,108 +41,89 @@ export function ConnectionForm({ s, onNotice }: { s: Settings; onNotice: (n: Not
     <Check checked={form[key]} onChange={(on) => setForm({ ...form, [key]: on })}>{label}</Check>
   );
   return (
-    <Card className="flxk-card flxk-connection">
-      <h2>{t('Connection')}</h2>
-      <form onSubmit={submit}>
-        <table className="form-table" role="presentation">
-          <tbody>
-            <tr>
-              <th scope="row">
-                <label htmlFor="flxu-server">{t('Server URL')}</label>
-              </th>
-              <td>
-                {s.serverFromConfig ? (
-                  <>
-                    <code>{s.effectiveServer}</code>
-                    <p className="description">{t('Set by the FLX_UPDATE_SERVER constant in wp-config.php.')}</p>
-                  </>
-                ) : (
-                  <>
-                    <Input type="url" id="flxu-server" className="regular-text" value={form.server} placeholder={s.defaultServer} onChange={(e) => setForm({ ...form, server: e.target.value })} />
-                    <p className="description">{t('Leave empty to use the default server. https only.')}</p>
-                  </>
-                )}
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <label htmlFor="flxu-key">{t('Site key')}</label>
-              </th>
-              <td>
-                {s.keyFromConfig ? (
-                  <>
-                    <code>••••••••</code>
-                    <p className="description">{t('Set by the FLX_UPDATE_KEY constant in wp-config.php.')}</p>
-                  </>
-                ) : (
-                  <>
-                    <Input
-                      type="password"
-                      id="flxu-key"
-                      className="regular-text"
-                      autoComplete="off"
-                      value={form.key}
-                      placeholder={s.hasKey ? t('Saved (type a new key to change it)') : 'flxu_…'}
-                      onChange={(e) => setForm({ ...form, key: e.target.value })}
-                    />
-                    {s.hasKey && (
-                      <Check checked={form.clearKey} onChange={(on) => setForm({ ...form, clearKey: on })}>
-                        {t('Remove key')}
-                      </Check>
-                    )}
-                    <p className="description">{t('Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with "Add site". Give each site its own key.')}</p>
-                  </>
-                )}
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">{t('Post-update check')}</th>
-              <td>
-                {check('health', t('Check that the site still loads after updating; roll the package back if it fails'))}
-                <p className="description">{t('Only HTTP 500 (critical error) triggers a rollback; network or firewall errors do not.')}</p>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">{t('Automatic updates')}</th>
-              <td>
-                {check('auto', t('Install new versions of FluxWP packages automatically'))}
-                <p className="description">{t('When this is off, WordPress\'s per-plugin "Enable auto-updates" setting applies.')}</p>
-              </td>
-            </tr>
-            {s.usageAvailable && (
-              <tr>
-                <th scope="row">{t('Usage data')}</th>
-                <td>
-                  {check('usage', t('Help us improve FluxWP (send usage data)'))}
-                  <p className="description">
-                    {t(
-                      'Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time.',
-                    )}
-                  </p>
-                  <p className="description">
-                    <a href={s.legal.kvkk} target="_blank" rel="noopener noreferrer">
-                      {t('KVKK Privacy Notice')}
-                    </a>{' '}
-                    ·{' '}
-                    <a href={s.legal.privacy} target="_blank" rel="noopener noreferrer">
-                      {t('Privacy Policy')}
-                    </a>{' '}
-                    ·{' '}
-                    <a href={s.legal.terms} target="_blank" rel="noopener noreferrer">
-                      {t('Terms of Use')}
-                    </a>
-                  </p>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        <p className="submit">
-          <Button variant="default" type="submit" className="flxk-btn is-primary" disabled={save.isPending}>
+    <Card>
+      <CardHeader>
+        <CardTitle role="heading" aria-level={2}>
+          {t('Connection')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form className="flxk-fields" onSubmit={submit}>
+          {s.serverFromConfig ? (
+            <Field layout="row" group label={t('Server URL')} help={t('Set by the FLX_UPDATE_SERVER constant in wp-config.php.')}>
+              <code>{s.effectiveServer}</code>
+            </Field>
+          ) : (
+            <Field layout="row" label={t('Server URL')} help={t('Leave empty to use the default server. https only.')}>
+              <Input type="url" value={form.server} placeholder={s.defaultServer} onChange={(e) => setForm({ ...form, server: e.target.value })} />
+            </Field>
+          )}
+          {s.keyFromConfig ? (
+            <Field layout="row" group label={t('Site key')} help={t('Set by the FLX_UPDATE_KEY constant in wp-config.php.')}>
+              <code>••••••••</code>
+            </Field>
+          ) : (
+            <Field
+              layout="row"
+              label={t('Site key')}
+              help={
+                <>
+                  {s.hasKey && (
+                    <Check checked={form.clearKey} onChange={(on) => setForm({ ...form, clearKey: on })}>
+                      {t('Remove key')}
+                    </Check>
+                  )}
+                  {t('Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with "Add site". Give each site its own key.')}
+                </>
+              }
+            >
+              <Input
+                type="password"
+                autoComplete="off"
+                value={form.key}
+                placeholder={s.hasKey ? t('Saved (type a new key to change it)') : 'flxu_…'}
+                onChange={(e) => setForm({ ...form, key: e.target.value })}
+              />
+            </Field>
+          )}
+          <Field layout="row" group label={t('Post-update check')} help={t('Only HTTP 500 (critical error) triggers a rollback; network or firewall errors do not.')}>
+            {check('health', t('Check that the site still loads after updating; roll the package back if it fails'))}
+          </Field>
+          <Field layout="row" group label={t('Automatic updates')} help={t('When this is off, WordPress\'s per-plugin "Enable auto-updates" setting applies.')}>
+            {check('auto', t('Install new versions of FluxWP packages automatically'))}
+          </Field>
+          {s.usageAvailable && (
+            <Field
+              layout="row"
+              group
+              label={t('Usage data')}
+              help={
+                <>
+                  {t(
+                    'Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time.',
+                  )}{' '}
+                  <a href={s.legal.kvkk} target="_blank" rel="noopener noreferrer">
+                    {t('KVKK Privacy Notice')}
+                  </a>{' '}
+                  ·{' '}
+                  <a href={s.legal.privacy} target="_blank" rel="noopener noreferrer">
+                    {t('Privacy Policy')}
+                  </a>{' '}
+                  ·{' '}
+                  <a href={s.legal.terms} target="_blank" rel="noopener noreferrer">
+                    {t('Terms of Use')}
+                  </a>
+                </>
+              }
+            >
+              {check('usage', t('Help us improve FluxWP (send usage data)'))}
+            </Field>
+          )}
+          <Button type="submit" className="flxk-save" disabled={save.isPending}>
             {t('Save and check')}
           </Button>
-        </p>
-      </form>
+        </form>
+      </CardContent>
     </Card>
   );
 }

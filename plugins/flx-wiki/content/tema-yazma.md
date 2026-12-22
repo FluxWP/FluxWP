@@ -56,7 +56,7 @@ FluxWP teması koyu modu `body.flx-dark` sınıfı ve `prefers-color-scheme: dar
 ```php
 add_theme_support( 'flx-theme' );   // FluxWP uyumlu tema
 add_theme_support( 'flx-credit' );  // altlıkta "Altyapı: FluxWP" imzası (blok kaldırılırsa yedek çubuk)
-add_theme_support( 'flx-setup-panel', array( 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar' ) );
+add_theme_support( 'flx-setup-panel', array( 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar', 'screen' => 'flxt-theme-settings' ) );
 ```
 
 ## Eklentinin tema içinde sayfa göstermesi

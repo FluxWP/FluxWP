@@ -33,8 +33,6 @@ function flx_setup() {
 	add_theme_support( 'flx-theme' );
 	// FluxWP signature in the footer (inc/flx-brand): adds a bar if the flx/credit block was removed.
 	add_theme_support( 'flx-credit' );
-	// Flux Setup'un Ön ayarlar ekranı Görünüm › Tema Ayarları › Ön ayarlar sekmesinde.
-	add_theme_support( 'flx-setup-panel', array( 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar' ) );
 }
 add_action( 'after_setup_theme', 'flx_setup' );
 

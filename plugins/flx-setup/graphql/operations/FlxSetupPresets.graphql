@@ -1,0 +1,47 @@
+query FlxSetupPresets {
+  flxSetupPresets {
+    presets {
+      id
+      name
+      description
+      version
+      error
+      applied
+      appliedAt
+      queued
+      missing
+      missingPlugins
+      updates {
+        id
+        title
+        description
+      }
+      variants {
+        id
+        name
+        description
+        missingPlugins
+        blocked
+      }
+      variant
+      newContent
+    }
+    patches {
+      id
+      title
+      source
+      user
+      client
+      page
+      at
+    }
+    unfinished {
+      run
+      title
+      done
+      total
+      at
+    }
+    siteFilled
+  }
+}

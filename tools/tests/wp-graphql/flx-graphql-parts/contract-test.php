@@ -118,9 +118,6 @@ $fine  = array(
 	// Flux Setup's wizard steps live in its admin file.
 	'admin_init',
 	'admin_menu',
-	'wp_ajax_flxk_onboarding_step',
-	'wp_ajax_flxk_onboarding_logo',
-	'wp_ajax_flxk_onboarding_updates',
 	// Flux Commerce without WooCommerce; with it, the main file adds them.
 	'flx_gql_cart_item_kind',
 	'woocommerce_store_api_product_quantity_editable',

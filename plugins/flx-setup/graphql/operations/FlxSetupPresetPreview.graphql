@@ -1,0 +1,54 @@
+query FlxSetupPresetPreview($kind: FlxSetupPresetKind!, $id: String!, $update: String, $mode: FlxSetupPresetMode, $same: Boolean, $pages: [FlxSetupPresetPageInput!], $siteData: Boolean, $variant: String) {
+  flxSetupPresetPreview(kind: $kind, id: $id, update: $update, mode: $mode, same: $same, pages: $pages, siteData: $siteData, variant: $variant) {
+    title
+    mode
+    counts {
+      add
+      change
+      manual
+      keep
+      same
+    }
+    warnings
+    groups {
+      key
+      label
+      rows {
+        target
+        parent
+        what
+        detail
+        status
+        note
+        canPreview
+        old {
+          ...FlxSetupPresetValueFields
+        }
+        new {
+          ...FlxSetupPresetValueFields
+        }
+      }
+    }
+    pages {
+      key
+      title
+      purpose
+      mode
+      pageId
+      page
+      reason
+    }
+    sitePages {
+      id
+      title
+      path
+      status
+    }
+    details {
+      label
+      value
+      source
+    }
+    base
+  }
+}

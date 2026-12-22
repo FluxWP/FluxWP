@@ -20,6 +20,8 @@ add_filter( 'flx_presets', function ( $p ) {
 	return $p;
 } );
 ```
+Sayfaları HTML ile değil `sections` ile yazın: tasarım Flux Blocks'tan gelir, ön ayarın yeni sürümü elle değişmemiş metinleri tek tek günceller. Farklı kurum türleri için `variants` (başlangıç) tanımlayın.
+
 İnce ön ayar eklentisi `flx-preset-<id>` adıyla `preset/preset.json` taşırsa filtre gerekmez. Etkinleşince `flxk_preset_activated( '<id>' )` çağırın: boş sitede kendiliğinden uygulanır.
 
 ## İçerik türü kaydetmek
@@ -70,6 +72,12 @@ Sanitize callback'iniz kısmi diziyle de çağrılabilir (ön ayar, AI, yama yal
 - `flx_preset_export_content` (`$content, $args`): kendi içerik türünüzü dışa aktarım listesine ekleyin.
 - `flx_preset_export` (`$preset, $args`): son hal.
 
+## Ön ayarları tema ayarlarında göstermek
+```php
+add_theme_support( 'flx-setup-panel', array( 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar', 'screen' => 'flxt-theme-settings' ) );
+```
+`screen`: sekmeyi gösteren React modülü (1.10.0). Bildirilirse Görünüm › Ön ayarlar menüden kalkar ve bağlantılar bu sekmeye gider. `screen` yoksa ekran kendi sayfasında kalır.
+
 ## Diğer kancalar
 | Kanca | Ne zaman |
 |---|---|
@@ -90,7 +98,7 @@ Sanitize callback'iniz kısmi diziyle de çağrılabilir (ön ayar, AI, yama yal
 `includes/telemetry.php`, sınıf `FLXK_Telemetry`. Açık rıza seçeneği `flxk_telemetry` (`'1'` = açık; yazan: sihirbaz ve Ayarlar). Kapalıyken hata işleyicisi kurulmaz, hiçbir şey gönderilmez.
 
 - Gönderim: günlük WP-Cron `flxk_telemetry_send`, `POST <telemetri adresi>` (option `flxk_telemetry_url`, boşsa `https://fluxwp.com/wp-json/flxan/v1/telemetry`; alıcı Flux Analytics telemetri merkezi). JSON, `v: 1`. Alanlar: `id` (32 hex, `flxk_telemetry_id`), `wp`, `php` (ana.alt), `locale`, `cc` (ülke kodu, saat diliminden ya da WooCommerce mağaza ülkesinden; IP kullanılmaz; boş olabilir), `multisite`, `panel`, `plugins` ve `themes` (slug => sürüm, yalnız FluxWP), `errors` (`p` slug, `k` plugin|theme, `v` sürüm, `t` E_* türü, `m` temizlenmiş mesaj, `f` paket içi yol, `l` satır, `n` sayı), `onboarding` (son sihirbaz çalıştırması: `out` done|skip|left, `max`/`total` adım, `at` son adım, `path`, `picked`, `dropped`, `rec_off`, `preset`, `style`, `secs`, `runs`).
-- Sihirbaz: `assets/onboarding/telemetry.js` DOM'u izler, çıkışta `wp_ajax_flxk_tm_funnel` ile siteye yazar (yalnız kutu açıksa saklanır, option `flxk_telemetry_funnel`).
+- Sihirbaz: ekran çıkışta özeti `flxSetupWizardReport` ile siteye yazar (yalnız kutu açıksa saklanır, option `flxk_telemetry_funnel`).
 - Ayarlar kartı `flxu_settings_after` kancasıyla basılır.
 - Yakalama: `set_error_handler` (önceki işleyici zincirlenir, `@` ile bastırılanlar alınmaz) + kapanışta `error_get_last()` ölümcül hataları; dosya `wp-content/plugins/flx-*` (ya da `flxu_known_slugs`) veya `themes/fluxwp*` altındaysa. Kuyruk `flxk_telemetry_queue` (en fazla 50 farklı hata, aynı hatanın sayacı 10 dakikada bir yazılır).
 - Filtreler: `flxk_telemetry_enabled` (bool), `flxk_telemetry_url`, `flxk_telemetry_payload` (array).
@@ -107,7 +115,7 @@ Ayarlar'daki "FluxWP ile giriş yap" kartı siteyi fluxwp.com hesabına bağlar 
 - `flxu_settings_before`: Ayarlar ekranının en üstüne kart eklemek için.
 
 ## PHP fonksiyonları
-`flxk_presets()`, `flxk_get_preset( $id )`, `flxk_plan( $id, $data, $opts )`, `flxk_apply_preset( $id, 'apply'|'fill' )`, `flxk_apply_migration( $id, $mig )`, `flxk_sync_preset( $id, $force )`, `flxk_settings_schema()`, `flxk_remove_preset( $id )`, `flxk_revert_run( $run )`, `flxk_export( $args )`, `flxk_patch_preview( $patch )`, `flxk_patch_submit( $patch, $source, $note )`, `flxk_patch_apply( $id_or_patch )`.
+`flxk_presets()`, `flxk_get_preset( $id, $variant )`, `flxk_plan( $id, $data, $opts )`, `flxk_apply_preset( $id, 'apply'|'fill', $force, $only, $opts )` (`$opts`: `variant`, `pages`, `budget`), `flxk_run_continue( $run )`, `flxk_unfinished()`, `flxk_apply_migration( $id, $mig )`, `flxk_sync_preset( $id, $force )`, `flxk_settings_schema()`, `flxk_remove_preset( $id )`, `flxk_revert_run( $run )`, `flxk_export( $args )`, `flxk_patch_preview( $patch )`, `flxk_patch_submit( $patch, $source, $note )`, `flxk_patch_apply( $id_or_patch )`.
 
 ## Yasal onay ve kullanım verisi
 - Sihirbazın ilk ekranında **Kullanım Şartları + Gizlilik Politikası** kabulü ve KVKK Aydınlatma Metni bilgisi zorunlu (Başlayalım ancak işaretlenince açılır). Kayıt `flxk_terms` = `{version, at, user}`; sürüm `FLXK_LEGAL_VERSION`. Sihirbaz atlanırsa onay kaydı olmaz, güncellemeler yine çalışır.
@@ -116,4 +124,4 @@ Ayarlar'daki "FluxWP ile giriş yap" kartı siteyi fluxwp.com hesabına bağlar 
 - Fonksiyonlar: `flxk_telemetry_enabled()`, `flxk_set_telemetry( bool )`, `flxk_accept_terms()`, `flxk_terms_accepted()`, `flxk_legal_urls()`.
 
 ## MCP / Flux AI araçları
-`preset_schema`, `preset_list`, `preset_export`, `preset_patch_preview`, `preset_patch_apply`, `preset_revert`, `preset_history` (Flux SEO'nun `flxseo_mcp_tools` filtresiyle; Flux AI sohbeti otomatik alır). Yetki: `flxk_cap`.
+`flxk_preset_schema`, `flxk_preset_list`, `flxk_preset_export`, `flxk_preset_patch_preview`, `flxk_preset_patch_apply`, `flxk_preset_revert`, `flxk_preset_history`, `flxk_site_gaps` (Flux SEO'nun `flxseo_mcp_tools` filtresiyle; Flux AI sohbeti otomatik alır). Yetki: `flxk_cap`. `flxk_site_gaps` eksik sayfaları ve hazır yamalarını verir, hiçbir şey yazmaz. Dış istemciden gelen bölüm değişiklikleri (`flxbk_section_patch`, `flxbk_section_set`) Ön ayarlar ekranında onay bekler.

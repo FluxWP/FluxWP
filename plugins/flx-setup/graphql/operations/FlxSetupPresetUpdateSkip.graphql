@@ -1,0 +1,8 @@
+mutation FlxSetupPresetUpdateSkip($input: FlxSetupPresetUpdateSkipInput!) {
+  flxSetupPresetUpdateSkip(input: $input) {
+    ok
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

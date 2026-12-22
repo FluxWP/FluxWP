@@ -1,6 +1,6 @@
 <?php
 /**
- * Test sitesi: kurum logosu yoksa ön yüzde FluxWP logosu (temanın demo ön ayarındaki dosyalar).
+ * Test sitesi: kurum logosu yoksa ön yüzde FluxWP logosu (demo-logo klasöründeki dosyalar).
  */
 add_filter(
 	'flx_logo_files',
@@ -8,7 +8,7 @@ add_filter(
 		if ( ! empty( $f['light'] ) ) {
 			return $f;
 		}
-		$u = get_template_directory_uri() . '/preset/assets/';
+		$u = content_url( 'mu-plugins/demo-logo/' );
 		return array( 'light' => $u . 'logo.svg', 'dark' => $u . 'logo-beyaz.svg', 'icon' => $u . 'ikon.svg', 'alt' => 'FluxWP' ) + (array) $f;
 	}
 );

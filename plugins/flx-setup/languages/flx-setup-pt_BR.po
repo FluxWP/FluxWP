@@ -1,20 +1,8 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: pt_BR\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "FluxWP packages."
-msgstr "Pacotes FluxWP."
-
-msgid "Install and activate missing plugins"
-msgstr "Instale e ative plug-ins ausentes"
-
-msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
-msgstr "Os plug-ins ausentes não puderam ser instalados. Instale-os em Painel FluxWP › Pacotes."
-
 msgid "Presets"
 msgstr "Predefinições"
-
-msgid "Preset applied to the empty site."
-msgstr "Predefinição aplicada ao site vazio."
 
 msgid "%s preset is ready. It was not applied automatically because the site has content: preview and apply it."
 msgstr "A predefinição %s está pronta. Não foi aplicado automaticamente porque o site possui conteúdo: visualize e aplique."
@@ -25,251 +13,110 @@ msgstr "Predefinições: atualizações pendentes %1$d, patches %2$d aguardando 
 msgid "You are not allowed to do this."
 msgstr "Você não tem permissão para fazer isso."
 
-msgid "Done."
-msgstr "Feito."
-
-msgid "Applied: %d changes."
-msgstr "Aplicado: alterações %d."
-
-msgid "%d manually changed values were kept."
-msgstr "%d Os valores alterados manualmente foram mantidos."
-
-msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
-msgstr "Desfeito: %1$d. Deixados intocados porque foram alterados posteriormente: %2$d."
-
-msgid "\"%s\" imported. You can preview and apply it."
-msgstr "\"%s\" importado. Você pode visualizá-lo e aplicá-lo."
-
-msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
-msgstr "Uma predefinição importada não pode conter referências \"$file\"; escreva corpos inline ou instale a predefinição como um plugin."
-
-msgid "Organisation profile edited in the admin"
-msgstr "Perfil da organização editado no administrador"
-
-msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
-msgstr "Uma predefinição configura o site em uma única etapa: perfil da organização, configurações do plugin, cores, cabeçalho/rodapé, modelos, páginas e menus. As alterações feitas no administrador nunca são substituídas; as atualizações são aplicadas abaixo, uma por uma, com sua aprovação."
-
-msgid "Organisation profile"
-msgstr "Perfil da organização"
-
-msgid "History"
-msgstr "História"
-
-msgid "Export / import"
-msgstr "Exportar/importar"
-
-msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
-msgstr "Nenhuma predefinição instalada. Instale um plugin predefinido (por exemplo, Örnek Preset) ou importe JSON da guia \"Exportar/importar\"."
-
-msgid "Invalid"
-msgstr "Inválido"
-
-msgid "Applied · %s"
-msgstr "Aplicado ·%s"
-
-msgid "Not applied"
-msgstr "Não aplicado"
-
-msgid "Missing: %s. These parts are skipped."
-msgstr "Faltando: %s. Essas partes são ignoradas."
-
-msgid "Preview and apply"
-msgstr "Visualizar e aplicar"
-
-msgid "Fill empty values only"
-msgstr "Preencha apenas valores vazios"
-
-msgid "Compare again"
-msgstr "Compare novamente"
-
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "Remover a predefinição? As configurações que ele escreveu voltam aos valores antigos (suas alterações manuais permanecem), as páginas criadas tornam-se rascunhos."
-
-msgid "Remove preset"
-msgstr "Remover predefinição"
-
-msgid "Pending updates"
-msgstr "Atualizações pendentes"
-
-msgid "Preview"
-msgstr "Visualização"
-
-msgid "Skip"
-msgstr "Pular"
-
-msgid "Patches awaiting approval"
-msgstr "Patches aguardando aprovação"
-
-msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
-msgstr "Propostas de alteração do chat do Flux AI ou de um cliente MCP externo aguardam aqui para aprovação."
-
-msgid "Reject"
-msgstr "Rejeitar"
-
-msgid "Site patches"
-msgstr "Patches de site"
-
-msgid "theme %s"
-msgstr "tema %s"
-
-msgid "Will be added"
-msgstr "Será adicionado"
-
-msgid "Will change"
-msgstr "Vai mudar"
-
-msgid "Same"
-msgstr "Igual"
-
-msgid "Filled, kept"
-msgstr "Preenchido, mantido"
-
-msgid "Changed manually, skipped"
-msgstr "Alterado manualmente, ignorado"
-
-msgid "Media"
-msgstr "Mídia"
-
-msgid "Content and theme"
-msgstr "Conteúdo e tema"
-
-msgid "WordPress settings"
-msgstr "Configurações do WordPress"
-
-msgid "Plugin settings"
-msgstr "Configurações do plug-in"
-
-msgid "Patch not found."
-msgstr "Patch não encontrado."
-
-msgid "Sync"
-msgstr "Sincronizar"
-
-msgid "Settings synced (%s)"
-msgstr "Configurações sincronizadas (%s)"
-
-msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
-msgstr "%1$s: \"%2$s\" não está no esquema de configurações; está escrito, mas o plugin não pode usá-lo."
-
-msgid "Patch"
-msgstr "Patches"
-
-msgid "Preset not found."
-msgstr "Predefinição não encontrada."
-
-msgid "Apply"
-msgstr "Aplicar"
-
-msgid "What"
-msgstr "O que"
-
-msgid "Now"
-msgstr "Agora"
-
-msgid "Preset"
-msgstr "Predefinido"
-
-msgid "Status"
-msgstr "Estado"
-
-msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
-msgstr "Valor da predefinição %s. Uma vez aplicada, as atualizações dessa predefinição não a substituirão."
-
-msgid "Conflict: %s also writes this value; the last one applied wins."
-msgstr "Conflito: %s também grava este valor; o último aplicado vence."
-
-msgid "Apply anyway"
-msgstr "Inscreva-se mesmo assim"
-
-msgid "Apply (%d changes)"
-msgstr "Aplicar (alterações %d)"
-
-msgid "Show unchanged rows too"
-msgstr "Mostrar linhas inalteradas também"
-
-msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
-msgstr "Identidade da organização. Os plug-ins leem o nome, assinatura, WhatsApp, IBAN e detalhes semelhantes aqui. A predefinição o preenche na primeira instalação; as atualizações predefinidas nunca substituem os valores alterados aqui."
-
-msgid "Save"
-msgstr "Salvar"
-
-msgid "Nothing applied yet."
-msgstr "Nada aplicado ainda."
-
-msgid "Update"
-msgstr "Atualizar"
-
-msgid "Undo"
-msgstr "Desfazer"
-
-msgid "Removal"
-msgstr "Remoção"
-
-msgid "Skipped"
-msgstr "Ignorado"
-
-msgid "Profile"
-msgstr "Perfil"
-
-msgid "Time"
-msgstr "Hora"
-
-msgid "Action"
-msgstr "Ação"
-
-msgid "Source"
-msgstr "Fonte"
-
-msgid "Result"
-msgstr "Resultado"
-
-msgid "Undo this change?"
-msgstr "Desfazer esta alteração?"
-
-msgid "Export this site as a preset"
-msgstr "Exporte este site como uma predefinição"
-
-msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
-msgstr "Baixa o estado atual do site como um arquivo JSON flx-preset/1. Segredos como senhas, chaves de API e tokens nunca são gravados no arquivo."
-
-msgid "Styles, templates and parts"
-msgstr "Estilos, modelos e peças"
-
-msgid "Menus"
-msgstr "Cardápios"
-
-msgid "Logo and site icon"
-msgstr "Logotipo e ícone do site"
-
-msgid "Pages"
-msgstr "Páginas"
-
-msgid "Download JSON"
-msgstr "Baixar JSON"
-
-msgid "Import preset"
-msgstr "Importar predefinição"
-
-msgid "Import"
-msgstr "Importar"
-
-msgid "An imported preset is not applied; preview and apply it in the Presets tab."
-msgstr "Uma predefinição importada não é aplicada; visualize e aplique-o na guia Predefinições."
-
-msgid "AI and MCP"
-msgstr "IA e MCP"
-
-msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
-msgstr "As ferramentas Flux AI chat e Flux MCP (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) editam o site por meio de patches. No chat todo patch pede aprovação antes de ser aplicado."
-
-msgid "Apply patches from external MCP clients without waiting for approval"
-msgstr "Aplique patches de clientes MCP externos sem esperar pela aprovação"
-
 msgid "More closing comments than opening ones."
 msgstr "Mais comentários finais do que iniciais."
 
 msgid "Unregistered block: %s"
 msgstr "Bloco não registrado: %s"
+
+msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
+msgstr "O link de login expirou. Comece novamente com \"Iniciar com FluxWP \"."
+
+msgid "FluxWP did not return a key. Try again."
+msgstr "FluxWP não retornou uma chave. Tente novamente."
+
+msgid "FluxWP could not be reached: %s"
+msgstr "FluxWP não pôde ser alcançado: %s"
+
+msgid "FluxWP answered with HTTP %d."
+msgstr "FluxWP respondeu com HTTP %d ."
+
+msgid "This site is not connected to a FluxWP account."
+msgstr "Este site não está conectado a uma conta FluxWP."
+
+msgid "Another request is renewing the session. Try again in a moment."
+msgstr "Outro pedido está renovando a sessão. Tente novamente em um momento."
+
+msgid "The connection to your FluxWP account ended (%s). Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "A conexão com sua conta FluxWP terminou (%s). Entre novamente com o FluxWP; até lá, os créditos de IA do Flux Cloud e as atualizações pagas ficam em espera."
+
+msgid "The connection to your FluxWP account ended. Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "A conexão com sua conta FluxWP terminou. Entre novamente com o FluxWP; até lá, os créditos de IA do Flux Cloud e as atualizações pagas ficam em espera."
+
+msgid "FluxWP account disconnected"
+msgstr "Conta FluxWP desconectada"
+
+msgid "Connecting failed. Try again."
+msgstr "Conectar falhou. Tente novamente."
+
+msgid "Connected to your FluxWP account. Your plan's packages are on the Packages screen."
+msgstr "Conectado à sua conta FluxWP. Os pacotes do seu plano estão na tela Pacotes."
+
+msgid "Connecting was cancelled on FluxWP."
+msgstr "A conexão foi cancelada em FluxWP ."
+
+msgid "Disconnected. Installed plugins keep working; updates of paid packages stop."
+msgstr "Desconectado. Plugins instalados continuam funcionando; atualizações de pacotes pagos param."
+
+msgid "Plan information refreshed."
+msgstr "InformaÃ§Ãμes do plano atualizadas."
+
+msgid "FluxWP %1$s · %2$s"
+msgstr "FluxWP %1$s · %2$s"
+
+msgid "Subscription ended: the Free plan applies, paid updates are paused."
+msgstr "A assinatura terminou: o plano gratuito se aplica, atualizações pagas são pausadas."
+
+msgid "Renews or ends on %s"
+msgstr "Renovações ou termina em %s"
+
+msgid "Sets: %s"
+msgstr "Conjuntos: %s"
+
+msgid "%d sites connected"
+msgstr "%d sites conectados"
+
+msgid "%1$d of %2$d sites"
+msgstr "%1$d de %2$d sites"
+
+msgid "Checked %s"
+msgstr "Verificado %s"
+
+msgid "Connect your FluxWP account"
+msgstr "Conecte sua conta FluxWP"
+
+msgid "Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card."
+msgstr "Inscreva-se ou inscreva-se no fluxwp.com: este site recebe sua chave de atualização e os pacotes do seu plano automaticamente."
+
+msgid "Manage account"
+msgstr "Gerenciar conta"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgid "Sign in with FluxWP"
+msgstr "Inicie sessão com FluxWP"
+
+msgid "Choose one of the listed periods."
+msgstr "Escolha um dos períodos listados."
+
+msgid "FluxWP account"
+msgstr "FluxWP account"
+
+msgid "Connected, plan %s."
+msgstr "Conectado, plano %s ."
+
+msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
+msgstr "Não conectado. Entre com FluxWP para obter os pacotes do seu plano."
+
+msgid "Sign in again"
+msgstr "Entrar novamente"
+
+msgid "Settings"
+msgstr "Configurações"
 
 msgid "Media file missing: %s"
 msgstr "Arquivo de mídia ausente: %s"
@@ -286,14 +133,128 @@ msgstr "\"%s\" não pode ser escrito, ignorado."
 msgid "The %s language pack is not installed; the site language was not set (Settings › General)."
 msgstr "O pacote de idiomas %s não está instalado; o idioma do site não foi definido (Configurações › Geral)."
 
-msgid "Migration not found."
-msgstr "Migração não encontrada."
+msgid "Select at least one change."
+msgstr "Selecione pelo menos uma mudança."
+
+msgid "The selected changes are no longer available. Refresh the preview."
+msgstr "As alterações selecionadas não estão mais disponíveis."
+
+msgid "Also select the required items: %s"
+msgstr "Selecione também os itens necessários: %s"
+
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "Uma alteração anterior foi interrompida. Continue ou desfaça-a primeiro."
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "Outra alteração está sendo aplicada agora. Tente novamente em alguns minutos."
 
 msgid "Record not found."
 msgstr "Registro não encontrado."
 
+msgid "Preset not found."
+msgstr "Predefinição não encontrada."
+
+msgid "Migration not found."
+msgstr "Migração não encontrada."
+
+msgid "%s activated."
+msgstr "%s ativado."
+
+msgid "Settings synced (%s)"
+msgstr "Configurações sincronizadas (%s)"
+
 msgid "Exported from %1$s on %2$s."
 msgstr "Exportado de %1$s em %2$s."
+
+msgid "JavaScript is required for this screen."
+msgstr "JavaScript é necessário para esta tela."
+
+msgid "FluxWP Panel"
+msgstr "Painel FluxWP"
+
+msgid "Packages"
+msgstr "Pacotes"
+
+msgid "Update settings"
+msgstr "Atualizar configurações"
+
+msgid "Be found on Google"
+msgstr "Seja encontrado no Google"
+
+msgid "Watch from the panel how the site looks in Google search, how many people arrive, and how fast pages open. Google Site Kit brings Search Console, Analytics and PageSpeed into one screen."
+msgstr "Observe no painel como o site fica na busca do Google, quantas pessoas chegam e a velocidade de abertura das páginas. O Google Site Kit reúne Search Console, Analytics e PageSpeed ​​em uma única tela."
+
+msgid "Install Google Site Kit"
+msgstr "Instale o Google Site Kit"
+
+msgid "Activate Google Site Kit"
+msgstr "Ativar o Google Site Kit"
+
+msgid "Show your products on Google"
+msgstr "Mostre seus produtos no Google"
+
+msgid "Your Google account is connected. With Google for WooCommerce your products are listed for free on Google Shopping, Search, YouTube and Images; you can also run ads."
+msgstr "Sua conta do Google está conectada. Com o Google for WooCommerce seus produtos são listados gratuitamente no Google Shopping, Pesquisa, YouTube e Imagens; você também pode veicular anúncios."
+
+msgid "Install Google for WooCommerce"
+msgstr "Instale o Google para WooCommerce"
+
+msgid "Activate Google for WooCommerce"
+msgstr "Ative o Google para WooCommerce"
+
+msgid "Not needed"
+msgstr "Não é necessário"
+
+msgid "Try from Plugins › Add New"
+msgstr "Experimente em Plugins › Adicionar novo"
+
+msgid "Could not download %s from wordpress.org."
+msgstr "Não foi possível baixar %s do wordpress.org."
+
+msgid "%1$s could not be installed: %2$s"
+msgstr "%1$s não pôde ser instalado: %2$s"
+
+msgid "Install Flux GraphQL"
+msgstr "Instalar Flux GraphQL"
+
+msgid "Activate Flux GraphQL"
+msgstr "Ativar Flux GraphQL"
+
+msgid "Flux GraphQL settings"
+msgstr "Configurações do Flux GraphQL"
+
+msgid "%1$s needs PHP %2$s or newer; this site runs PHP %3$s. Raise the PHP version in the hosting panel."
+msgstr "%1$s precisa do PHP %2$s ou mais recente; este site usa PHP %3$s. Aumente a versão do PHP no painel da hospedagem."
+
+msgid "%s cannot load its data because the Flux GraphQL server is not running. Open the Flux GraphQL settings to fix it."
+msgstr "%s não consegue carregar seus dados porque o servidor do Flux GraphQL não está funcionando. Abra as configurações do Flux GraphQL para corrigir."
+
+msgid "%s needs Flux GraphQL to load its data. Install and activate it; it takes a few seconds."
+msgstr "%s precisa do Flux GraphQL para carregar seus dados. Instale e ative; leva poucos segundos."
+
+msgid "PHP version"
+msgstr "Versão do PHP"
+
+msgid "PHP %s. FluxWP GraphQL packages run on it."
+msgstr "PHP %s. Os pacotes GraphQL do FluxWP funcionam nesta versão."
+
+msgid "PHP %1$s. New FluxWP packages (Flux GraphQL and the packages that use it) need PHP %2$s or newer: raise it in the hosting panel."
+msgstr "PHP %1$s. Os novos pacotes do FluxWP (Flux GraphQL e os pacotes que o usam) precisam do PHP %2$s ou mais recente: aumente no painel da hospedagem."
+
+msgid "Flux GraphQL %s is installed and working; no separate WPGraphQL conflict."
+msgstr "Flux GraphQL %s está instalado e funcionando; sem conflito com um WPGraphQL separado."
+
+msgid "Flux GraphQL is active, but its GraphQL server is not running (usually an unsupported, separately installed WPGraphQL), so GraphQL screens are off."
+msgstr "Flux GraphQL está ativo, mas seu servidor GraphQL não está funcionando (geralmente por um WPGraphQL separado e não suportado), então as telas GraphQL estão desligadas."
+
+msgid "These packages need Flux GraphQL, which is not active: %s. Their screens cannot load data."
+msgstr "Estes pacotes precisam do Flux GraphQL, que não está ativo: %s. Suas telas não conseguem carregar dados."
+
+msgid "Flux GraphQL is installed but not active. No active package needs it."
+msgstr "Flux GraphQL está instalado, mas não ativo. Nenhum pacote ativo precisa dele."
+
+msgid "Flux GraphQL"
+msgstr "Flux GraphQL"
 
 msgid "Page"
 msgstr "Página"
@@ -325,8 +286,287 @@ msgstr "Produto"
 msgid "Product not found."
 msgstr "Produto não encontrado."
 
+msgid "Flux Updater is now part of FluxWP Panel; the old plugin was deactivated and its settings were kept. You can delete it from the Plugins screen."
+msgstr "O Flux Updater agora faz parte do Painel FluxWP; o plugin antigo foi desativado e suas configurações foram mantidas. Você pode excluí-lo na tela Plugins."
+
+msgid "The screen files of FluxWP Panel are missing. Update or reinstall it."
+msgstr "Os arquivos de tela do FluxWP Panel estão faltando. Atualize-o ou reinstale-o."
+
+msgid "Setup wizard"
+msgstr "Assistente de configuração"
+
+msgid "Checking the package list…"
+msgstr "Verificando a lista de pacotes…"
+
+msgid "Installing %s…"
+msgstr "Instalando %s..."
+
+msgid "Activating %s…"
+msgstr "Ativando %s..."
+
+msgid "Opening the wizard…"
+msgstr "Abrindo o assistente…"
+
+msgid "Could not reach the server. Check your connection and try again."
+msgstr "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente."
+
+msgid "The update server has no package list for this site yet."
+msgstr "O servidor de atualização ainda não tem uma lista de pacotes para este site."
+
+msgid "Flux GraphQL was installed but does not run yet. Open Packages to see its state."
+msgstr "O Flux GraphQL foi instalado, mas ainda não está em execução. Abra Pacotes para ver o estado."
+
+msgid "Getting ready"
+msgstr "Preparando"
+
+msgid "The setup wizard needs Flux GraphQL. It is installed once, in a few seconds."
+msgstr "O assistente de configuração precisa do Flux GraphQL. Ele é instalado uma única vez, em poucos segundos."
+
+msgid "Try again"
+msgstr "Tente novamente"
+
+msgid "The setup wizard needs JavaScript."
+msgstr "O assistente de configuração precisa de JavaScript."
+
+msgid "Go to the Packages screen."
+msgstr "Vá para a tela Pacotes."
+
+msgid "Blog"
+msgstr "Blogue"
+
+msgid "About us"
+msgstr "Sobre nós"
+
+msgid "Tell visitors who you are and what you do."
+msgstr "Diga aos visitantes quem você é e o que faz."
+
+msgid "Add your address, phone and e-mail here."
+msgstr "Adicione seu endereço, telefone e e-mail aqui."
+
+msgid "FAQ"
+msgstr "Perguntas frequentes"
+
+msgid "Add common questions and their answers here."
+msgstr "Adicione perguntas comuns e suas respostas aqui."
+
+msgid "Admin theme"
+msgstr "Tema de administração"
+
+msgid "Flux Admin: a redesigned admin panel with a command palette, mobile menu and light/dark mode."
+msgstr "Flux Admin: um painel de administração redesenhado com paleta de comandos, menu móvel e modo claro/escuro."
+
+msgid "Store"
+msgstr "Loja"
+
+msgid "Flux Commerce: sales dashboard, customers, reports and bank transfer with receipts."
+msgstr "Flux Commerce: painel de vendas, clientes, relatórios e transferência bancária com recibos."
+
+msgid "Nonprofit and donations"
+msgstr "Organizações sem fins lucrativos e doações"
+
+msgid "Flux Donate and Flux Certificates: donation types, a one-page checkout and a certificate in every donor's name."
+msgstr "Flux Donate e Flux Certificates: tipos de doação, checkout de uma página e certificado em nome de cada doador."
+
+msgid "Other"
+msgstr "Outro"
+
+msgid "Other FluxWP packages."
+msgstr "Outros pacotes FluxWP."
+
+msgid "Plugins"
+msgstr "Plug-ins"
+
+msgid "FluxWP packages."
+msgstr "Pacotes FluxWP."
+
+msgid "FluxWP demo"
+msgstr "Demonstração FluxWP"
+
+msgid "Sample home page, products and menus."
+msgstr "Exemplo de página inicial, produtos e menus."
+
+msgid "Blank"
+msgstr "Em branco"
+
+msgid "Theme and colour only"
+msgstr "Apenas tema e cor"
+
+msgid "Anthracite"
+msgstr "Antracite"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Teal"
+msgstr "Azul-petróleo"
+
+msgid "Indigo"
+msgstr "Índigo"
+
+msgid "Forest"
+msgstr "Floresta"
+
+msgid "Calm and serious; fits anything."
+msgstr "Calmo e sério; cabe em qualquer coisa."
+
+msgid "Trustworthy, corporate."
+msgstr "Confiável, corporativo."
+
+msgid "Quiet and modern."
+msgstr "Silencioso e moderno."
+
+msgid "Lively; tech and education."
+msgstr "Animado; tecnologia e educação."
+
+msgid "Nature; for nonprofits and foundations."
+msgstr "Natureza; para organizações sem fins lucrativos e fundações."
+
+msgid "Connect e-mail"
+msgstr "Conectar e-mail"
+
+msgid "Without SMTP, receipts and notifications are not delivered."
+msgstr "Sem SMTP, os recibos e notificações não são entregues."
+
+msgid "Flux Mail › Settings"
+msgstr "Flux Mail › Configurações"
+
+msgid "Upload your logo"
+msgstr "Carregue seu logotipo"
+
+msgid "Used in the admin and in e-mails."
+msgstr "Usado no admin e em e-mails."
+
+msgid "Settings › Admin theme"
+msgstr "Configurações › Tema do administrador"
+
+msgid "Add an AI key"
+msgstr "Adicione uma chave AI"
+
+msgid "Needed for assistants and AI tools."
+msgstr "Necessário para assistentes e ferramentas de IA."
+
+msgid "Flux AI & MCP › Settings"
+msgstr "Flux AI e MCP › Configurações"
+
+msgid "Site name: %s"
+msgstr "Nome do site: %s"
+
+msgid "Tagline: %s"
+msgstr "Slogan: %s"
+
+msgid "Could not set the logo."
+msgstr "Não foi possível definir o logotipo."
+
+msgid "Logo set."
+msgstr "Conjunto de logotipo."
+
+msgid "You are not allowed to create pages."
+msgstr "Você não tem permissão para criar páginas."
+
+msgid "Page: %s"
+msgstr "Página: %s"
+
+msgid "No new pages."
+msgstr "Sem novas páginas."
+
+msgid "The FluxWP theme is not installed."
+msgstr "O tema FluxWP não está instalado."
+
+msgid "You are not allowed to switch themes."
+msgstr "Você não tem permissão para mudar de tema."
+
+msgid "FluxWP theme is active."
+msgstr "O tema FluxWP está ativo."
+
+msgid "No preset applied (Blank)."
+msgstr "Nenhuma predefinição aplicada (em branco)."
+
+msgid "You are not allowed to apply presets."
+msgstr "Você não tem permissão para aplicar predefinições."
+
+msgid "The preset is already applied."
+msgstr "A predefinição já está aplicada."
+
+msgid "Preset not found. If the package is installed, apply it under Appearance › Presets."
+msgstr "Predefinição não encontrada. Se o pacote estiver instalado, aplique-o em Aparência › Predefinições."
+
+msgid "%s preset applied."
+msgstr "Predefinição %s aplicada."
+
+msgid "Usage data consent saved."
+msgstr "Consentimento de uso de dados salvo."
+
+msgid "Usage data will not be sent."
+msgstr "Os dados de utilização não serão enviados."
+
+msgid "Setup finished."
+msgstr "Configuração concluída."
+
+msgid "Wizard skipped."
+msgstr "Assistente ignorado."
+
+msgid "Unknown action."
+msgstr "Ação desconhecida."
+
+msgid "Colour unchanged."
+msgstr "Cor inalterada."
+
+msgid "You are not allowed to edit the appearance."
+msgstr "Você não tem permissão para editar a aparência."
+
+msgid "The active theme does not support colour styles."
+msgstr "O tema ativo não oferece suporte a estilos de cores."
+
+msgid "The theme has no %s colour style."
+msgstr "O tema não possui estilo de cor %s."
+
+msgid "Could not create the global styles record."
+msgstr "Não foi possível criar o registro de estilos globais."
+
+msgid "Colour style: %s"
+msgstr "Estilo de cor: %s"
+
 msgid "This patch has already been processed."
 msgstr "Este patch já foi processado."
+
+msgid "Patch"
+msgstr "Patches"
+
+msgid "Preset applied to the empty site."
+msgstr "Predefinição aplicada ao site vazio."
+
+msgid "Site patches"
+msgstr "Patches de site"
+
+msgid "theme %s"
+msgstr "tema %s"
+
+msgid "Added"
+msgstr "Adicionado"
+
+msgid "Changed"
+msgstr "Alterado"
+
+msgid "Same"
+msgstr "Igual"
+
+msgid "Already filled, kept"
+msgstr "Já preenchido, mantido"
+
+msgid "Changed by hand, kept"
+msgstr "Alterado à mão, mantido"
+
+msgid "Will be added"
+msgstr "Será adicionado"
+
+msgid "Will change"
+msgstr "Vai mudar"
+
+msgid "Filled, kept"
+msgstr "Preenchido, mantido"
+
+msgid "Changed manually, skipped"
+msgstr "Alterado manualmente, ignorado"
 
 msgid "Short name"
 msgstr "Nome curto"
@@ -421,8 +661,8 @@ msgstr "\"%s\" deve ser uma lista."
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d]: \"type\" e \"key\" são obrigatórios."
 
-msgid "content[%1$d]: no active plugin registers the \"%2$s\" type; it will be skipped."
-msgstr "content[%1$d]: nenhum plugin ativo registra o tipo \"%2$s\"; ele será ignorado."
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: o nome é obrigatório e a chave usa letras minúsculas, dígitos, - e _."
 
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: campos secretos (senha, chave, token) não podem estar em uma predefinição."
@@ -430,38 +670,164 @@ msgstr "%s: campos secretos (senha, chave, token) não podem estar em uma predef
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "A opção \"%s\" não pode ser escrita por um preset."
 
-msgid "Preset engine: sets up the site in one step from a preset file (preset.json) or changes it through approved patches. Organisation profile, plugin settings, global styles, templates, header/footer, pages, menus and media. Preview, apply, undo, migrations, export this site as a preset; approved edits from the Flux AI chat and Flux MCP."
-msgstr "Mecanismo predefinido: configura o site em uma única etapa a partir de um arquivo predefinido (preset.json) ou altera-o por meio de patches aprovados. Perfil da organização, configurações de plugins, estilos globais, modelos, cabeçalho/rodapé, páginas, menus e mídia. Visualizar, aplicar, desfazer, migrações, exportar este site como preset; edições aprovadas do chat do Flux AI e do Flux MCP."
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: \"purpose\" deve ser um destes: %2$s."
 
-msgid "Settings"
-msgstr "Configurações"
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: só uma página ou um post pode ter \"sections\"."
 
-msgid "Package not found."
-msgstr "Pacote não encontrado."
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: use \"sections\" ou \"body\", não ambos."
 
-msgid "Installing %s"
-msgstr "Instalando %s"
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: \"sections\" deve ser uma lista de no máximo 60 seções."
 
-msgid "FluxWP themes and plugins are updated from your own update server instead of wordpress.org. New versions appear on Dashboard › Updates as usual."
-msgstr "Os temas e plug-ins do FluxWP são atualizados a partir do seu próprio servidor de atualização em vez do wordpress.org. Novas versões aparecem em Dashboard › Atualizações normalmente."
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" é obrigatório, usa letras minúsculas, dígitos, - e _, e aparece uma vez por página."
 
-msgid "Settings saved and updates checked."
-msgstr "Configurações salvas e atualizações verificadas."
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: \"data\" deve ser um objeto com nomes de campos."
 
-msgid "Updates checked."
-msgstr "Atualizações verificadas."
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: campos desconhecidos: %2$s. Os textos e imagens de uma seção ficam em \"data\"."
 
-msgid "Connected to the server as \"%1$s\". Last check: %2$s ago."
-msgstr "Conectado ao servidor como \"%1$s\". Última verificação: %2$s atrás."
+msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
+msgstr "%1$s: \"%2$s\" não está no esquema de configurações; está escrito, mas o plugin não pode usá-lo."
 
-msgid "Packages"
-msgstr "Pacotes"
+msgid "Anonymous usage data"
+msgstr "Dados de uso anônimos"
 
-msgid "Package"
-msgstr "Pacote"
+msgid "Sent."
+msgstr "Enviado."
+
+msgid "Could not send. Check the URL and that the Flux Analytics telemetry hub is on at the target site."
+msgstr "Não foi possível enviar. Verifique a URL e se o hub de telemetria do Flux Analytics está ativado no site de destino."
+
+msgid "Saved."
+msgstr "Salvo."
+
+msgid "On"
+msgstr "Ligado"
+
+msgid "Last sent %s. Sent at most once a day."
+msgstr "Último enviado %s. Enviado no máximo uma vez por dia."
+
+msgid "Not sent yet. Sent at most once a day."
+msgstr "Ainda não foi enviado. Enviado no máximo uma vez por dia."
+
+msgid "Off"
+msgstr "Desligado"
+
+msgid "Nothing is sent. Tick \"Help us improve the product\" to turn it on."
+msgstr "Nada é enviado. Marque \"Ajude-nos a melhorar o produto\" para ativá-lo."
+
+msgid "Sent: a random install ID, WordPress and PHP version, site language, country (from the time zone or store country), active FluxWP plugins and theme, PHP errors from FluxWP (with paths, domain, emails and IPs removed), setup wizard progress and choices. Site address, IP, users and content are never sent."
+msgstr "Enviado: um ID de instalação aleatório, versão do WordPress e PHP, idioma do site, país (do fuso horário ou país da loja), plugins e tema ativos do FluxWP, erros de PHP do FluxWP (com caminhos, domínio, e-mails e IPs removidos), progresso e opções do assistente de configuração. Endereço do site, IP, usuários e conteúdo nunca são enviados."
+
+msgid "Telemetry URL"
+msgstr "URL de telemetria"
+
+msgid "Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only."
+msgstr "Deixe em branco para enviar para o FluxWP. Para executar seu próprio hub, ative Flux Analytics › Configurações › Hub de telemetria em um site e cole esse endereço aqui. apenas https."
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Send now"
+msgstr "Enviar agora"
+
+msgid "Show the data that will be sent"
+msgstr "Mostrar os dados que serão enviados"
+
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] "Atualização %d disponível"
+msgstr[1] "Atualizações %d disponíveis"
+
+msgid "%d package activated."
+msgid_plural "%d packages activated."
+msgstr[0] "Pacote %d ativado."
+msgstr[1] "Pacotes %d ativados."
+
+msgid "%d package deactivated."
+msgid_plural "%d packages deactivated."
+msgstr[0] "Pacote %d desativado."
+msgstr[1] "Pacotes %d desativados."
+
+msgid "%d package removed."
+msgid_plural "%d packages removed."
+msgstr[0] "Pacote %d removido."
+msgstr[1] "Pacotes %d removidos."
+
+msgid "Automatic updates turned on for %d package."
+msgid_plural "Automatic updates turned on for %d packages."
+msgstr[0] "Atualizações automáticas ativadas para o pacote %d."
+msgstr[1] "Atualizações automáticas ativadas para pacotes %d."
+
+msgid "Automatic updates turned off for %d package."
+msgid_plural "Automatic updates turned off for %d packages."
+msgstr[0] "Atualizações automáticas desligadas para o pacote %d."
+msgstr[1] "Atualizações automáticas desligadas para pacotes %d."
+
+msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
+msgstr "O mecanismo de atualização não está disponível: o velho plugin Flux Updater ainda está ativo."
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
+msgstr "Conectado sem chave (%s): pacotes públicos estão disponíveis. Insira uma chave de site para pacotes privados."
+
+msgid "Recognized by the server as \"%1$s\" (%2$s)."
+msgstr "Reconhecido pelo servidor como \"%1$s\" (%2$s)."
+
+msgid "Connection error"
+msgstr "Erro de conexão"
+
+msgid "Not checked yet"
+msgstr "Ainda não verificado"
+
+msgid "Connect to the server with \"Test connection\"."
+msgstr "Conecte-se ao servidor com \"Testar conexão\"."
+
+msgid "Could not connect to the server."
+msgstr "Não foi possível conectar-se ao servidor."
+
+msgid "The update server did not answer; the last known list is shown."
+msgstr "O servidor de atualização não respondeu; a última lista conhecida é exibida."
+
+msgid "All up to date ✓"
+msgstr "Tudo atualizado ✓"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "FluxWP"
+msgstr "FluxWP"
+
+msgid "Themes"
+msgstr "Temas"
+
+msgid "WordPress & translations"
+msgstr "WordPress & traduções"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "Slug"
+msgstr "Lesma"
 
 msgid "Type"
 msgstr "Tipo"
+
+msgid "Plugin"
+msgstr "Plug-in"
+
+msgid "Category"
+msgstr "Categoria"
 
 msgid "Installed"
 msgstr "Instalado"
@@ -469,49 +835,599 @@ msgstr "Instalado"
 msgid "Latest version"
 msgstr "Versão mais recente"
 
-msgid "Could not get the package list from the server. Enter the key and press \"Check now\"."
-msgstr "Não foi possível obter a lista de pacotes do servidor. Digite a chave e pressione \"Verificar agora\"."
+msgid "Released"
+msgstr "Lançado"
 
-msgid "Theme"
-msgstr "Tema"
+msgid "Source"
+msgstr "Fonte"
 
-msgid "Plugin"
-msgstr "Plug-in"
+msgid "Translation"
+msgstr "Tradução"
 
-msgid "Update available"
-msgstr "Atualização disponível"
+msgid "Core"
+msgstr "Essencial"
 
-msgid "Up to date"
-msgstr "Atualizado"
+msgid "General"
+msgstr "Geral"
 
-msgid "Not installed"
-msgstr "Não instalado"
+msgid "File"
+msgstr "Arquivo"
 
-msgid "Install"
-msgstr "Instalar"
+msgid "Author"
+msgstr "Autor"
 
-msgid "Check now"
-msgstr "Verifique agora"
+msgid "Status"
+msgstr "Estado"
 
-msgid "Check for updates"
-msgstr "Verifique se há atualizações"
+msgid "Active"
+msgstr "Ativo"
+
+msgid "Inactive"
+msgstr "Inativo"
+
+msgid "Automatic updates are turned off for this site."
+msgstr "As atualizações automáticas são desligadas para este site."
+
+msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
+msgstr "Ignorado (já nesse estado, tema ativo ou Painel FluxWP): %s."
+
+msgid "Failed: %s."
+msgstr "Falha: %s."
+
+msgid "Package not found."
+msgstr "Pacote não encontrado."
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Update backup retention is set on the Flux Backup settings page."
+msgstr "Atualizar a retenção de backup é definida na página de configurações de backup do Flux."
+
+msgid "Enter 1 to 365 days."
+msgstr "Digite 1 a 365 dias."
+
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "Uma página escolhida não está mais no site. Escolha outra."
+
+msgid "Pages"
+msgstr "Páginas"
+
+msgid "Admin"
+msgstr "Administração"
+
+msgid "Patch not found."
+msgstr "Patch não encontrado."
+
+msgid "Colours and type"
+msgstr "Cores e tipografia"
+
+msgid "Organisation details"
+msgstr "Dados da organização"
+
+msgid "Images and files"
+msgstr "Imagens e arquivos"
+
+msgid "WordPress settings"
+msgstr "Configurações do WordPress"
+
+msgid "Theme settings"
+msgstr "Configurações do tema"
+
+msgid "%s settings"
+msgstr "Configurações de %s"
+
+msgid "Menus"
+msgstr "Cardápios"
+
+msgid "Header and footer"
+msgstr "Cabeçalho e rodapé"
+
+msgid "Page layouts"
+msgstr "Layouts de página"
+
+msgid "Posts and other content"
+msgstr "Posts e outros conteúdos"
+
+msgid "Colour palette, fonts and block styles"
+msgstr "Paleta de cores, fontes e estilos de blocos"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "aparece no lugar do seu menu atual; o seu não é apagado"
+
+msgid "The text is the same; the layout or other details differ."
+msgstr "O texto é o mesmo; o layout ou outros detalhes mudam."
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "Junto com o layout da página inicial. Sua página inicial só muda se isto estiver selecionado."
+
+msgid "A page"
+msgstr "Uma página"
+
+msgid "Latest posts"
+msgstr "Últimas postagens"
+
+msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
+msgstr "Valor da predefinição %s. Uma vez aplicada, as atualizações dessa predefinição não a substituirão."
+
+msgid "Conflict: %s also writes this value; the last one applied wins."
+msgstr "Conflito: %s também grava este valor; o último aplicado vence."
+
+msgid "From your site: %s"
+msgstr "Do seu site: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "Você excluiu esta seção; ela não volta sozinha."
+
+msgid "The preset no longer has this section."
+msgstr "A predefinição não tem mais esta seção."
+
+msgid "You changed this text or setting yourself."
+msgstr "Você mesmo alterou este texto ou ajuste."
+
+msgid "new page"
+msgstr "nova página"
+
+msgid "added below what is on your page"
+msgstr "adicionado abaixo do que há na sua página"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "substitui o conteúdo da sua página; o antigo fica nas revisões"
+
+msgid "your own page stays as it is"
+msgstr "sua própria página fica como está"
+
+msgid "you deleted this page; it is not made again"
+msgstr "você excluiu esta página; ela não é criada de novo"
+
+msgid "you changed this page yourself"
+msgstr "você mesmo alterou esta página"
+
+msgid "Site name"
+msgstr "Nome do site"
+
+msgid "What the home page shows"
+msgstr "O que a página inicial mostra"
+
+msgid "Home page"
+msgstr "Página inicial"
+
+msgid "Blog page"
+msgstr "Página do blog"
+
+msgid "Posts per page"
+msgstr "Posts por página"
+
+msgid "Address format"
+msgstr "Formato dos endereços"
+
+msgid "Site language"
+msgstr "Idioma do site"
+
+msgid "Time zone"
+msgstr "Fuso horário"
+
+msgid "Date format"
+msgstr "Formato de data"
+
+msgid "Time format"
+msgstr "Formato de hora"
+
+msgid "First day of the week"
+msgstr "Primeiro dia da semana"
+
+msgid "Site icon"
+msgstr "Ícone do site"
+
+msgid "Privacy policy page"
+msgstr "Página da política de privacidade"
+
+msgid "WooCommerce: currency"
+msgstr "WooCommerce: moeda"
+
+msgid "WooCommerce: terms page"
+msgstr "WooCommerce: página de termos"
+
+msgid "Accent colour"
+msgstr "Cor de destaque"
+
+msgid "Brand"
+msgstr "Marca"
+
+msgid "Currency"
+msgstr "Moeda"
+
+msgid "Currencies"
+msgstr "Moedas"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Default"
+msgstr "Padrão"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Features"
+msgstr "Recursos"
+
+msgid "Home page description"
+msgstr "Descrição da página inicial"
+
+msgid "Home page title"
+msgstr "Título da página inicial"
+
+msgid "Languages"
+msgstr "Idiomas"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Share image"
+msgstr "Imagem de compartilhamento"
+
+msgid "Organisation name"
+msgstr "Nome da organização"
+
+msgid "Organisation type"
+msgstr "Tipo de organização"
+
+msgid "Primary colour"
+msgstr "Cor principal"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Texts"
+msgstr "Textos"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Version"
+msgstr "Versão"
+
+msgid "Header"
+msgstr "Cabeçalho"
+
+msgid "Footer"
+msgstr "Rodapé"
+
+msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
+msgstr "Os plug-ins ausentes não puderam ser instalados. Instale-os em Painel FluxWP › Pacotes."
+
+msgid "Done."
+msgstr "Feito."
+
+msgid "Step %1$d of %2$d is done."
+msgstr "Etapa %1$d de %2$d concluída."
+
+msgid "Applied: %d changes."
+msgstr "Aplicado: alterações %d."
+
+msgid "%d manually changed values were kept."
+msgstr "%d Os valores alterados manualmente foram mantidos."
+
+msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
+msgstr "Desfeito: %1$d. Deixados intocados porque foram alterados posteriormente: %2$d."
+
+msgid "Unknown field."
+msgstr "Campo desconhecido."
+
+msgid "%s: write the colour as #RRGGBB."
+msgstr "%s: escreva a cor como #RRGGBB."
+
+msgid "%s: this is not a valid address."
+msgstr "%s: este endereço não é válido."
+
+msgid "Choose an image from the media library."
+msgstr "Escolha uma imagem da biblioteca de mídia."
+
+msgid "Organisation profile edited in the admin"
+msgstr "Perfil da organização editado no administrador"
+
+msgid "Restored"
+msgstr "Restaurado"
+
+msgid "Preset"
+msgstr "Predefinido"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Sync"
+msgstr "Sincronizar"
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "Removal"
+msgstr "Remoção"
+
+msgid "Skipped"
+msgstr "Ignorado"
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Organisation profile"
+msgstr "Perfil da organização"
+
+msgid "Plugin settings"
+msgstr "Configurações do plug-in"
+
+msgid "Styles, templates and parts"
+msgstr "Estilos, modelos e peças"
+
+msgid "Logo and site icon"
+msgstr "Logotipo e ícone do site"
+
+msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
+msgstr "Uma predefinição importada não pode conter referências \"$file\"; escreva corpos inline ou instale a predefinição como um plugin."
+
+msgid "The preset could not be saved: the uploads folder is not writable."
+msgstr "Não foi possível salvar a predefinição: a pasta de uploads não permite gravação."
+
+msgid "\"%s\" imported. You can preview and apply it."
+msgstr "\"%s\" importado. Você pode visualizá-lo e aplicá-lo."
+
+msgid "Only pages and posts have a preview."
+msgstr "Só páginas e posts têm prévia."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Esta prévia expirou, já foi aberta ou pertence a outra pessoa. Peça uma nova."
+
+msgid "Preview"
+msgstr "Visualização"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "Prévia: nada foi aplicado ainda. O link funcionou uma vez; abra de novo na tela Predefinições."
+
+msgid "Look"
+msgstr "Aparência"
+
+msgid "Background"
+msgstr "Fundo"
+
+msgid "Spacing"
+msgstr "Espaçamento"
+
+msgid "Visibility"
+msgstr "Visibilidade"
+
+msgid "Link name"
+msgstr "Nome do link"
+
+msgid "Change of the page \"%s\""
+msgstr "Alteração da página \"%s\""
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "A página desta alteração não existe mais. Rejeite a alteração."
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "Você não tem permissão para editar a página desta alteração."
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "As seções de página precisam do Flux Blocks, que não está ativo."
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "A página foi alterada depois desta proposta. O que você vê é a diferença em relação à página atual."
+
+msgid "A part of this change no longer fits the page:"
+msgstr "Uma parte desta alteração não se encaixa mais na página:"
+
+msgid "New section"
+msgstr "Nova seção"
+
+msgid "Section changes"
+msgstr "A seção muda"
+
+msgid "Section moves"
+msgstr "A seção muda de lugar"
+
+msgid "Section is removed"
+msgstr "A seção é removida"
+
+msgid "Everything on the page is replaced"
+msgstr "Tudo na página é substituído"
+
+msgid "Place %s"
+msgstr "Posição %s"
+
+msgid "Whole page"
+msgstr "Página inteira"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "A página foi alterada nesse meio-tempo. Veja a diferença de novo antes de aprovar."
+
+msgid "These parts do not work without the others:"
+msgstr "Estas partes não funcionam sem as outras:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: suas seções precisam do Flux Blocks, que não está ativo; a página foi deixada de fora."
+
+msgid "Summary"
+msgstr "Resumo"
+
+msgid "Parent page"
+msgstr "Página superior"
+
+msgid "Page layout"
+msgstr "Layout da página"
+
+msgid "Featured image"
+msgstr "Imagem destacada"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "o tipo de seção \"%s\" não existe neste site, ignorado."
+
+msgid "cannot be read, skipped."
+msgstr "não pode ser lido, ignorado."
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "a seção da página pertence a um plugin desativado, ignorada."
+
+msgid "Order of the sections"
+msgstr "Ordem das seções"
+
+msgid "Connected · %d package"
+msgid_plural "Connected · %d packages"
+msgstr[0] "Conectado · Pacote %d"
+msgstr[1] "Conectado · Pacotes %d"
+
+msgid "Leave empty to use the default server. https only."
+msgstr "Deixe em branco para usar o servidor padrão. apenas https."
+
+msgid "chosen in the site's settings"
+msgstr "escolhida nas configurações do site"
+
+msgid "by its name"
+msgstr "pelo nome"
+
+msgid "by its address"
+msgstr "pelo endereço"
+
+msgid "by its layout"
+msgstr "pelo layout"
+
+msgid "by what is on it"
+msgstr "pelo conteúdo"
+
+msgid "About page"
+msgstr "Página Sobre"
+
+msgid "Contact page"
+msgstr "Página de contato"
+
+msgid "Donation page"
+msgstr "Página de doação"
+
+msgid "Privacy page"
+msgstr "Página de privacidade"
+
+msgid "Cookie page"
+msgstr "Página de cookies"
+
+msgid "Shop page"
+msgstr "Página da loja"
+
+msgid "you kept your own page last time"
+msgstr "da última vez você manteve sua própria página"
+
+msgid "this preset made or filled it"
+msgstr "criada ou preenchida por esta predefinição"
+
+msgid "(no title)"
+msgstr "(sem título)"
+
+msgid "site name"
+msgstr "nome do site"
+
+msgid "tagline"
+msgstr "slogan"
+
+msgid "site logo"
+msgstr "logotipo do site"
+
+msgid "site icon"
+msgstr "ícone do site"
+
+msgid "shop address"
+msgstr "endereço da loja"
+
+msgid "sender of the shop emails"
+msgstr "remetente dos e-mails da loja"
+
+msgid "page \"%s\""
+msgstr "página \"%s\""
+
+msgid "header and footer"
+msgstr "cabeçalho e rodapé"
+
+msgid "menu"
+msgstr "menu"
+
+msgid "widgets"
+msgstr "widgets"
+
+msgid "Upload a PNG, JPG, WebP or GIF."
+msgstr "Carregue um PNG, JPG, WebP ou GIF."
+
+msgid "%d backup deleted."
+msgid_plural "%d backups deleted."
+msgstr[0] "Backup %d excluído."
+msgstr[1] "Backups %d excluídos."
+
+msgid "%d expired backup deleted."
+msgid_plural "%d expired backups deleted."
+msgstr[0] "%d backup expirado excluído."
+msgstr[1] "%d backups expirados excluídos."
+
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d dia"
+msgstr[1] "%d dias"
+
+msgid "Currently %1$d update backup, %2$s."
+msgid_plural "Currently %1$d update backups, %2$s."
+msgstr[0] "Atualmente %1$d atualiza backup, %2$s."
+msgstr[1] "Atualmente %1$d atualiza backups, %2$s."
+
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] "Registro %s"
+msgstr[1] "Registros %s"
+
+msgid "Flux Packages"
+msgstr "Pacotes de Fluxo"
+
+msgid "No package selected to install or update."
+msgstr "Nenhum pacote selecionado para instalação ou atualização."
+
+msgid "Back to updates"
+msgstr "Voltar para atualizações"
+
+msgid "Installing %1$s version %2$s"
+msgstr "Instalando %1$s versão %2$s"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "No records."
+msgstr "Sem registros."
+
+msgid "Success ✓"
+msgstr "Sucesso ✓"
+
+msgid "version changed (%s)"
+msgstr "versão alterada (%s)"
+
+msgid "installed %s"
+msgstr "instalado %s"
+
+msgid "install failed"
+msgstr "falha na instalação"
+
+msgid "rolled back automatically (%s)"
+msgstr "revertido automaticamente (%s)"
+
+msgid "update failed (%s)"
+msgstr "falha na atualização (%s)"
+
+msgid "updated (%s)"
+msgstr "atualizado (%s)"
 
 msgid "Last check: %s"
 msgstr "Última verificação: %s"
 
-msgid "Checking…"
-msgstr "Verificando..."
+msgid "%1$d packages, %2$d updates"
+msgstr "Pacotes %1$d, atualizações %2$d"
 
-msgid "Could not connect to the server."
-msgstr "Não foi possível conectar-se ao servidor."
-
-msgid "%d update available"
-msgid_plural "%d updates available"
-msgstr[0] "Atualização %d disponível"
-msgstr[1] "Atualizações %d disponíveis"
-
-msgid "All up to date ✓"
-msgstr "Tudo atualizado ✓"
+msgid "Test connection"
+msgstr "Conexão de teste"
 
 msgid "Connection"
 msgstr "Conexão"
@@ -521,9 +1437,6 @@ msgstr "URL do servidor"
 
 msgid "Set by the FLX_UPDATE_SERVER constant in wp-config.php."
 msgstr "Definido pela constante FLX_UPDATE_SERVER em wp-config.php."
-
-msgid "Leave empty to use the default server. https only."
-msgstr "Deixe em branco para usar o servidor padrão. apenas https."
 
 msgid "Site key"
 msgstr "Chave do site"
@@ -537,128 +1450,8 @@ msgstr "Salvo (digite uma nova chave para alterá-la)"
 msgid "Remove key"
 msgstr "Remover chave"
 
-msgid "Get it from the update server's admin panel (/admin) with \"Add site\". Give each site its own key."
-msgstr "Obtenha-o no painel de administração do servidor de atualização (/admin) com \"Adicionar site\". Dê a cada site sua própria chave."
-
-msgid "Automatic updates"
-msgstr "Atualizações automáticas"
-
-msgid "Install new versions of FluxWP packages automatically"
-msgstr "Instale novas versões de pacotes FluxWP automaticamente"
-
-msgid "When this is off, WordPress's per-plugin \"Enable auto-updates\" setting applies."
-msgstr "Quando esta opção está desativada, a configuração \"Ativar atualizações automáticas\" por plug-in do WordPress se aplica."
-
-msgid "Save and check"
-msgstr "Salve e verifique"
-
-msgid "No site key entered."
-msgstr "Nenhuma chave de site inserida."
-
-msgid "Could not reach the server: %s"
-msgstr "Não foi possível acessar o servidor: %s"
-
-msgid "Invalid site key. Compare it with config.php on the server."
-msgstr "Chave de site inválida. Compare-o com config.php no servidor."
-
-msgid "The server returned an unexpected response (HTTP %d)."
-msgstr "O servidor retornou uma resposta inesperada (HTTP %d)."
-
-msgid "No notes for this version."
-msgstr "Não há notas para esta versão."
-
-msgid "Could not rename the package folder."
-msgstr "Não foi possível renomear a pasta do pacote."
-
-msgid "Update key"
-msgstr "Chave de atualização"
-
-msgid "No site key entered; FluxWP packages will not receive updates."
-msgstr "Nenhuma chave de site inserida; Os pacotes FluxWP não receberão atualizações."
-
-msgid "Not checked yet."
-msgstr "Ainda não verificado."
-
-msgid "Server connection works. Last check: %s."
-msgstr "A conexão do servidor funciona. Última verificação: %s."
-
-msgid "Update server"
-msgstr "Servidor de atualização"
-
-msgid "FluxWP package updates"
-msgstr "Atualizações do pacote FluxWP"
-
-msgid "Waiting for update: %s"
-msgstr "Aguardando atualização: %s"
-
-msgid "Updates"
-msgstr "Atualizações"
-
-msgid "Connected"
-msgstr "Conectado"
-
-msgid "Connection error"
-msgstr "Erro de conexão"
-
-msgid "Not connected"
-msgstr "Não conectado"
-
-msgid "Not checked yet"
-msgstr "Ainda não verificado"
-
-msgid "Recognized by the server as \"%1$s\" (%2$s)."
-msgstr "Reconhecido pelo servidor como \"%1$s\" (%2$s)."
-
-msgid "No site key entered. Get one from the update server's admin panel (/admin)."
-msgstr "Nenhuma chave de site inserida. Obtenha um no painel de administração do servidor de atualização (/admin)."
-
-msgid "Connect to the server with \"Test connection\"."
-msgstr "Conecte-se ao servidor com \"Testar conexão\"."
-
-msgid "Last check: %s ago"
-msgstr "Última verificação: %s atrás"
-
-msgid "%1$d packages, %2$d updates"
-msgstr "Pacotes %1$d, atualizações %2$d"
-
-msgid "Test connection"
-msgstr "Conexão de teste"
-
-msgid "Flux Packages"
-msgstr "Pacotes de Fluxo"
-
-msgid "Update settings"
-msgstr "Atualizar configurações"
-
-msgid "No package selected for update."
-msgstr "Nenhum pacote selecionado para atualização."
-
-msgid "Updating plugins"
-msgstr "Atualizando plug-ins"
-
-msgid "Updating themes"
-msgstr "Atualizando temas"
-
-msgid "Installing %1$s version %2$s"
-msgstr "Instalando %1$s versão %2$s"
-
-msgid "No records."
-msgstr "Sem registros."
-
-msgid "Back to updates"
-msgstr "Voltar para atualizações"
-
-msgid "version changed (%s)"
-msgstr "versão alterada (%s)"
-
-msgid "rolled back automatically (%s)"
-msgstr "revertido automaticamente (%s)"
-
-msgid "update failed (%s)"
-msgstr "falha na atualização (%s)"
-
-msgid "updated (%s)"
-msgstr "atualizado (%s)"
+msgid "Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with \"Add site\". Give each site its own key."
+msgstr "Opcional. Pacotes públicos não precisam de chave; para pacotes privados, obtenha um no painel do servidor de atualização (/admin) com \"Adicionar site\". Dê a cada site sua própria chave."
 
 msgid "Post-update check"
 msgstr "Verificação pós-atualização"
@@ -669,11 +1462,98 @@ msgstr "Verifique se o site ainda carrega após a atualização; reverter o paco
 msgid "Only HTTP 500 (critical error) triggers a rollback; network or firewall errors do not."
 msgstr "Somente HTTP 500 (erro crítico) aciona uma reversão; erros de rede ou firewall, não."
 
-msgid "FluxWP packages"
-msgstr "Pacotes FluxWP"
+msgid "Automatic updates"
+msgstr "Atualizações automáticas"
 
-msgid "Update selected"
-msgstr "Atualização selecionada"
+msgid "Install new versions of FluxWP packages automatically"
+msgstr "Instale novas versões de pacotes FluxWP automaticamente"
+
+msgid "When this is off, WordPress's per-plugin \"Enable auto-updates\" setting applies."
+msgstr "Quando esta opção está desativada, a configuração \"Ativar atualizações automáticas\" por plug-in do WordPress se aplica."
+
+msgid "Usage data"
+msgstr "Dados de uso"
+
+msgid "Help us improve FluxWP (send usage data)"
+msgstr "Ajude-nos a melhorar o FluxWP (enviar dados de uso)"
+
+msgid "Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time."
+msgstr "As verificações de atualização sempre enviam o endereço do site; o servidor também procura o país a partir do IP e não armazena o IP (registro obrigatório). Quando ativado, as verificações de atualização também enviam a versão do WordPress e PHP, fuso horário e idioma, e as versões e erros do plugin FluxWP são enviados anonimamente. Quando desativado, apenas as atualizações necessárias são enviadas e as atualizações funcionam da mesma forma. Você pode retirar o consentimento aqui a qualquer momento."
+
+msgid "KVKK Privacy Notice"
+msgstr "Aviso de privacidade KVKK"
+
+msgid "Privacy Policy"
+msgstr "Política de Privacidade"
+
+msgid "Terms of Use"
+msgstr "Termos de Uso"
+
+msgid "Save and check"
+msgstr "Salve e verifique"
+
+msgid "Check for updates"
+msgstr "Verifique se há atualizações"
+
+msgid "Hide log"
+msgstr "Ocultar registro"
+
+msgid "Settings saved and updates checked."
+msgstr "Configurações salvas e atualizações verificadas."
+
+msgid "Updates checked."
+msgstr "Atualizações verificadas."
+
+msgid "Retention saved and applied to existing update backups."
+msgstr "Retenção salva e aplicada aos backups de atualização existentes."
+
+msgid "Filter packages"
+msgstr "Pacotes de filtro"
+
+msgid "Updates available"
+msgstr "Atualizações disponíveis"
+
+msgid "Search plugins and themes"
+msgstr "Pesquisar plugins e temas"
+
+msgid "Search plugins and themes…"
+msgstr "Pesquisa plugins e temas..."
+
+msgid "Only updates"
+msgstr "Apenas actualizações"
+
+msgid "Plugins, themes and updates"
+msgstr "Plugins, temas e atualizações"
+
+msgid "Activate installed"
+msgstr "Ativar instalado"
+
+msgid "Install / update selected"
+msgstr "Instalar/atualizar selecionado"
+
+msgid "Bulk action"
+msgstr "Ação em massa"
+
+msgid "Bulk actions"
+msgstr "Ações em massa"
+
+msgid "Activate"
+msgstr "Ativar"
+
+msgid "Deactivate"
+msgstr "Desativar"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Turn on automatic updates"
+msgstr "Ative atualizações automáticas"
+
+msgid "Turn off automatic updates"
+msgstr "Desligue atualizações automáticas"
+
+msgid "Apply"
+msgstr "Aplicar"
 
 msgid "Update all (%s)"
 msgstr "Atualizar tudo (%s)"
@@ -681,14 +1561,41 @@ msgstr "Atualizar tudo (%s)"
 msgid "Select all"
 msgstr "Selecionar tudo"
 
-msgid "Could not get the package list. Enter the key in Settings and click \"Test connection\"."
-msgstr "Não foi possível obter a lista de pacotes. Digite a chave em Configurações e clique em “Testar conexão”."
+msgid "Package"
+msgstr "Pacote"
+
+msgid "Auto-update"
+msgstr "Atualização automática"
+
+msgid "The package list could not be fetched. Check the server address and key (if any) in Settings and press \"Test connection\"."
+msgstr "A lista de pacotes não pôde ser obtida. Verifique o endereço e a chave do servidor (se houver) em Configurações e pressione “Testar conexão”."
+
+msgid "Source: %s"
+msgstr "Fonte: %s"
+
+msgid "available from %d sources"
+msgstr "disponível nas fontes %d"
+
+msgid "Requires:"
+msgstr "Requer:"
+
+msgid "Installed, inactive"
+msgstr "Instalado, inativo"
+
+msgid "Not installed"
+msgstr "Não instalado"
+
+msgid "Update available"
+msgstr "Atualização disponível"
+
+msgid "Up to date"
+msgstr "Atualizado"
+
+msgid "Install"
+msgstr "Instalar"
 
 msgid "Change version"
 msgstr "Alterar versão"
-
-msgid "Version"
-msgstr "Versão"
 
 msgid "older"
 msgstr "mais velho"
@@ -702,11 +1609,83 @@ msgstr "Um backup é feito primeiro."
 msgid "Flux Backup is not installed: no backup will be taken."
 msgstr "O Flux Backup não está instalado: nenhum backup será feito."
 
+msgid "Nothing matches this filter."
+msgstr "Nada combina com este filtro."
+
 msgid "WordPress updates"
 msgstr "Atualizações do WordPress"
 
 msgid "FluxWP themes and plugins are updated from your own update server instead of wordpress.org."
 msgstr "Os temas e plug-ins do FluxWP são atualizados a partir do seu próprio servidor de atualização em vez do wordpress.org."
+
+msgid "Remove this source? Packages installed from it stay on the site; they just stop receiving updates."
+msgstr "Remover esta fonte? Os pacotes instalados a partir dele permanecem no site; eles simplesmente param de receber atualizações."
+
+msgid "Other sources"
+msgstr "Outras fontes"
+
+msgid "Packages are collected from these sources as well as the main server. If a package is in more than one source, it updates from the source it was installed from; if it is not installed, the source higher in the list wins."
+msgstr "Os pacotes são coletados dessas fontes, bem como do servidor principal. Se um pacote estiver em mais de uma fonte, ele será atualizado a partir da fonte de onde foi instalado; se não estiver instalado, a fonte mais alta na lista vence."
+
+msgid "Source not added: %s"
+msgstr "Fonte não adicionada: %s"
+
+msgid "Source added and its packages loaded."
+msgstr "Fonte adicionada e seus pacotes carregados."
+
+msgid "Source removed."
+msgstr "Fonte removida."
+
+msgid "Main server"
+msgstr "Servidor principal"
+
+msgid "Server"
+msgstr "Servidor"
+
+msgid "Set under Connection above"
+msgstr "Definido em Conexão acima"
+
+msgid "Key saved"
+msgstr "Chave salva"
+
+msgid "GitHub (public)"
+msgstr "GitHub (público)"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Turn on"
+msgstr "Ligar"
+
+msgid "Turn off"
+msgstr "Desligue"
+
+msgid "Add source"
+msgstr "Adicionar fonte"
+
+msgid "A public GitHub repository (with <slug>.zip on its releases) or a FluxWP update-server address. https only."
+msgstr "Um repositório GitHub público (com<slug>.zip em suas versões) ou um endereço de servidor de atualização FluxWP. apenas https."
+
+msgid "Taken from the address if empty"
+msgstr "Retirado do endereço se estiver vazio"
+
+msgid "Optional"
+msgstr "Opcional"
+
+msgid "Only for servers that require a key. The key is sent only to that server's address."
+msgstr "Somente para servidores que exigem uma chave. A chave é enviada apenas para o endereço desse servidor."
+
+msgid "Code from this source runs on your site; only add sources you trust."
+msgstr "O código desta fonte é executado em seu site; adicione apenas fontes em que você confia."
+
+msgid "Test and add"
+msgstr "Teste e adicione"
+
+msgid "Could not reach %1$s: %2$s Its packages are shown from the last known data."
+msgstr "Não foi possível acessar %1$s: %2$s Seus pacotes são mostrados a partir dos últimos dados conhecidos."
+
+msgid "Sources"
+msgstr "Fontes"
 
 msgid "A backup is taken before every update (Flux Backup)."
 msgstr "Um backup é feito antes de cada atualização (Flux Backup)."
@@ -717,17 +1696,38 @@ msgstr "Cópias de segurança"
 msgid "No backup before updates: the Flux Backup plugin is not installed or active."
 msgstr "Nenhum backup antes das atualizações: o plugin Flux Backup não está instalado ou ativo."
 
-msgid "Activate"
-msgstr "Ativar"
-
 msgid "Install Flux Backup"
 msgstr "Instale o Flux Backup"
 
-msgid "No FluxWP package updates yet."
-msgstr "Nenhuma atualização do pacote FluxWP ainda."
+msgid "Update backups are deleted automatically after"
+msgstr "Os backups de atualização são excluídos automaticamente após"
+
+msgid "."
+msgstr "."
+
+msgid "Update backup retention is set on the %s page (with Flux Backup 1.2.0 you can also change it here)."
+msgstr "A retenção de backup de atualização é definida na página %s(com Flux Backup 1.2.0 você também pode alterá-la aqui)."
+
+msgid "Flux Backup settings"
+msgstr "Configurações de backup do Flux"
+
+msgid "Delete all unlocked update backups? This cannot be undone."
+msgstr "Excluir todos os backups de atualização desbloqueados? Isto não pode ser desfeito."
+
+msgid "Delete all"
+msgstr "Excluir tudo"
+
+msgid "History"
+msgstr "História"
+
+msgid "No updates yet."
+msgstr "Ainda não há actualizações."
 
 msgid "Date"
 msgstr "Data"
+
+msgid "Action"
+msgstr "Ação"
 
 msgid "By"
 msgstr "Por"
@@ -740,92 +1740,6 @@ msgstr "Sucesso"
 
 msgid "Error"
 msgstr "Erro"
-
-msgid "Automatic"
-msgstr "Automático"
-
-msgid "Open backup"
-msgstr "Abrir backup"
-
-msgid "Install version %2$s of %1$s?"
-msgstr "Instalar a versão %2$s do %1$s?"
-
-msgid "Package did not change; the installation may have failed."
-msgstr "O pacote não mudou; a instalação pode ter falhado."
-
-msgid "Success ✓"
-msgstr "Sucesso ✓"
-
-msgid "Rolled back to the previous version automatically."
-msgstr "Revertido para a versão anterior automaticamente."
-
-msgid "Previous version not found; restore it manually."
-msgstr "Versão anterior não encontrada; restaure-o manualmente."
-
-msgid "This version is not on the server."
-msgstr "Esta versão não está no servidor."
-
-msgid "Package is not installed on this site."
-msgstr "O pacote não está instalado neste site."
-
-msgid "Before %1$s %2$s → %3$s"
-msgstr "Antes de %1$s %2$s → %3$s"
-
-msgid "Backup failed, nothing was changed: %s"
-msgstr "Falha no backup, nada foi alterado: %s"
-
-msgid "Installation failed."
-msgstr "A instalação falhou."
-
-msgid "The site failed after the update (HTTP 500: %s)."
-msgstr "O site falhou após a atualização (HTTP 500: %s)."
-
-msgid "Site check could not run (no connection)."
-msgstr "A verificação do site não pôde ser executada (sem conexão)."
-
-msgid "Site check returned HTTP %d; not treated as a failure."
-msgstr "A verificação do site retornou HTTP %d; não tratado como um fracasso."
-
-msgid "%d backup deleted."
-msgid_plural "%d backups deleted."
-msgstr[0] "Backup %d excluído."
-msgstr[1] "Backups %d excluídos."
-
-msgid "Retention saved and applied to existing update backups."
-msgstr "Retenção salva e aplicada aos backups de atualização existentes."
-
-msgid "%d expired backup deleted."
-msgid_plural "%d expired backups deleted."
-msgstr[0] "%d backup expirado excluído."
-msgstr[1] "%d backups expirados excluídos."
-
-msgid "Update backups are deleted automatically after"
-msgstr "Os backups de atualização são excluídos automaticamente após"
-
-msgid "%d day"
-msgid_plural "%d days"
-msgstr[0] "%d dia"
-msgstr[1] "%d dias"
-
-msgid "."
-msgstr "."
-
-msgid "Flux Backup settings"
-msgstr "Configurações de backup do Flux"
-
-msgid "Update backup retention is set on the %s page (with Flux Backup 1.2.0 you can also change it here)."
-msgstr "A retenção de backup de atualização é definida na página %s(com Flux Backup 1.2.0 você também pode alterá-la aqui)."
-
-msgid "Currently %1$d update backup, %2$s."
-msgid_plural "Currently %1$d update backups, %2$s."
-msgstr[0] "Atualmente %1$d atualiza backup, %2$s."
-msgstr[1] "Atualmente %1$d atualiza backups, %2$s."
-
-msgid "Delete all unlocked update backups? This cannot be undone."
-msgstr "Excluir todos os backups de atualização desbloqueados? Isto não pode ser desfeito."
-
-msgid "Delete all"
-msgstr "Excluir tudo"
 
 msgid "Deleted"
 msgstr "Excluído"
@@ -842,8 +1756,11 @@ msgstr "Excluído em %s"
 msgid "Open"
 msgstr "Abrir"
 
-msgid "Delete"
-msgstr "Excluir"
+msgid "Delete this backup? It also holds the backup of the other packages in the same bulk update. This cannot be undone."
+msgstr "Excluir este backup? Ele também mantém o backup dos outros pacotes na mesma atualização em massa. Isto não pode ser desfeito."
+
+msgid "Open backup"
+msgstr "Abrir backup"
 
 msgid "Delete the selected update backups? This cannot be undone."
 msgstr "Excluir os backups de atualização selecionados? Isto não pode ser desfeito."
@@ -851,16 +1768,14 @@ msgstr "Excluir os backups de atualização selecionados? Isto não pode ser des
 msgid "Delete selected backups"
 msgstr "Excluir backups selecionados"
 
-msgid "%s item"
-msgid_plural "%s items"
-msgstr[0] "item %s"
-msgstr[1] "Itens %s"
-
 msgid "First page"
 msgstr "Primeira página"
 
 msgid "Previous page"
 msgstr "Página anterior"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d de %2$d"
 
 msgid "Next page"
 msgstr "Próxima página"
@@ -868,44 +1783,32 @@ msgstr "Próxima página"
 msgid "Last page"
 msgstr "Última página"
 
-msgid "%1$d of %2$d"
-msgstr "%1$d de %2$d"
+msgid "Close preview"
+msgstr "Fechar visualização"
 
-msgid "Delete this backup? It also holds the backup of the other packages in the same bulk update. This cannot be undone."
-msgstr "Excluir este backup? Ele também mantém o backup dos outros pacotes na mesma atualização em massa. Isto não pode ser desfeito."
+msgid "Open on website"
+msgstr "Aberto no site"
 
-msgid "No package selected to install or update."
-msgstr "Nenhum pacote selecionado para instalação ou atualização."
+msgid "For full details and more examples, visit the website."
+msgstr "Para detalhes completos e mais exemplos, visite o site."
 
-msgid "installed %s"
-msgstr "instalado %s"
+msgid "Example screenshots"
+msgstr "Capturas de tela de exemplo"
 
-msgid "install failed"
-msgstr "falha na instalação"
+msgid "No preview images are available yet."
+msgstr "Nenhuma imagem de visualização está disponível ainda."
 
-msgid "Hide log"
-msgstr "Ocultar registro"
+msgid "A short overview is not available yet."
+msgstr "Uma breve visão geral ainda não está disponível."
 
-msgid "Show log"
-msgstr "Mostrar registro"
-
-msgid "Activate installed"
-msgstr "Ativar instalado"
-
-msgid "Install / update selected"
-msgstr "Instalar/atualizar selecionado"
-
-msgid "Requires:"
-msgstr "Requer:"
-
-msgid "Active"
-msgstr "Ativo"
-
-msgid "Installed, inactive"
-msgstr "Instalado, inativo"
+msgid "Preview image %d"
+msgstr "Imagem de visualização %d"
 
 msgid "%1$s requires %2$s (%3$s)."
 msgstr "%1$s requer %2$s(%3$s)."
+
+msgid "Checking…"
+msgstr "Verificando..."
 
 msgid "not installed"
 msgstr "não instalado"
@@ -930,6 +1833,12 @@ msgstr "%1$s foi desmarcado: não funciona sem %2$s."
 
 msgid "For %1$s these will also be installed and activated: %2$s. Continue?"
 msgstr "Para %1$s estes também serão instalados e ativados: %2$s. Continuar?"
+
+msgid "Install version %2$s of %1$s?"
+msgstr "Instalar a versão %2$s do %1$s?"
+
+msgid "Delete these packages from the site? Their files will be removed. %s"
+msgstr "Excluir esses pacotes do site? Seus arquivos serão removidos.%s"
 
 msgid "Preparing…"
 msgstr "Preparando..."
@@ -961,20 +1870,20 @@ msgstr "O servidor não respondeu (%s). Verifique o histórico e as verificaçõ
 msgid "An install/update is running. Leaving the page may interrupt it."
 msgstr "Uma instalação/atualização está em execução. Sair da página pode interrompê-la."
 
-msgid "Installing %s…"
-msgstr "Instalando %s..."
+msgid "Show log"
+msgstr "Mostrar registro"
 
 msgid "Installing %s from wordpress.org…"
 msgstr "Instalando %s do wordpress.org..."
-
-msgid "Activating %s…"
-msgstr "Ativando %s..."
 
 msgid "Updating %s (backup first)…"
 msgstr "Atualizando %s(backup primeiro)..."
 
 msgid "Changing the version of %s (backup first)…"
 msgstr "Alterando a versão do %s(backup primeiro)..."
+
+msgid "Updating %s…"
+msgstr "Atualizando %s ..."
 
 msgid "Installing…"
 msgstr "Instalando..."
@@ -991,38 +1900,86 @@ msgstr "Alterando versão..."
 msgid "Queued"
 msgstr "Na fila"
 
+msgid "Retry failed ones"
+msgstr "Retirar falhados"
+
 msgid "Done"
 msgstr "Concluído"
 
-msgid "(required by %s)"
-msgstr "(exigido por %s)"
+msgid "The package is not installed."
+msgstr "O pacote não está instalado."
 
-msgid "%1$s installed%2$s."
-msgstr "%1$s instalado%2$s."
+msgid "%s was not updated: WordPress sees no update for it. Click \"Check for updates\" and try again."
+msgstr "%s não foi atualizado: o WordPress não vê nenhuma atualização para ele. Clique em “Verificar atualizações” e tente novamente."
 
-msgid "%1$s was not activated: %2$s must be installed and active first."
-msgstr "%1$s não foi ativado: %2$s deve ser instalado e ativado primeiro."
+msgid "Download failed: the temporary folder (%s) is not writable. Ask your host to check folder permissions."
+msgstr "Falha no download: a pasta temporária (%s) não tem permissão de escrita. Peça à sua hospedagem para verificar as permissões."
 
-msgid "%1$s could not be activated: %2$s"
-msgstr "%1$s não pôde ser ativado: %2$s"
+msgid "Download failed: the disk is full (%s free). Delete old backups (Flux Backup) or other large files, then try again."
+msgstr "Falha no download: o disco está cheio (%s livres). Exclua backups antigos (Flux Backup) ou outros arquivos grandes e tente novamente."
 
-msgid "%s activated."
-msgstr "%s ativado."
+msgid "Download failed: the file that arrived is not a zip (%s). A firewall or proxy may be changing the response, or the disk may be full."
+msgstr "Falha no download: o arquivo recebido não é um zip (%s). Um firewall ou proxy pode estar alterando a resposta, ou o disco pode estar cheio."
 
-msgid "%s: you are not allowed to install."
-msgstr "%s: você não tem permissão para instalar."
+msgid "Download failed: the file could not be saved, the disk may be full (%s). Delete old backups (Flux Backup) or other large files, then try again."
+msgstr "Falha no download: não foi possível salvar o arquivo, o disco pode estar cheio (%s). Exclua backups antigos (Flux Backup) ou outros arquivos grandes e tente novamente."
 
-msgid "Could not download %1$s from wordpress.org: %2$s"
-msgstr "Não foi possível baixar %1$s do wordpress.org: %2$s"
+msgid "Download failed: the connection timed out (%s)."
+msgstr "Falha no download: a conexão expirou (%s)."
 
-msgid "no download link"
-msgstr "sem link para download"
+msgid "Download failed: the server could not be reached (%s)."
+msgstr "Falha no download: não foi possível acessar o servidor (%s)."
 
-msgid "unknown error"
-msgstr "erro desconhecido"
+msgid "The site key was refused or this package is not allowed for it. Check the key in FluxWP Panel › Settings."
+msgstr "A chave do site foi recusada ou este pacote não é permitido para ela. Verifique a chave em FluxWP Panel › Configurações."
 
-msgid "%1$s could not be installed: %2$s"
-msgstr "%1$s não pôde ser instalado: %2$s"
+msgid "This version is no longer on the server. Click \"Check for updates\" and try again."
+msgstr "Esta versão não está mais no servidor. Clique em \"Verificar atualizações\" e tente novamente."
+
+msgid "Too many requests in a short time. Wait a minute and try again."
+msgstr "Muitas solicitações em pouco tempo. Aguarde um minuto e tente novamente."
+
+msgid "The update server had a temporary error. Try again in a minute."
+msgstr "O servidor de atualizações teve um erro temporário. Tente novamente em um minuto."
+
+msgid "Download failed (HTTP %1$d: %2$s). %3$s"
+msgstr "Falha no download (HTTP %1$d: %2$s). %3$s"
+
+msgid "Before updating %d packages"
+msgstr "Antes de atualizar os pacotes %d"
+
+msgid "Package did not change; the installation may have failed."
+msgstr "O pacote não mudou; a instalação pode ter falhado."
+
+msgid "Rolled back to the previous version automatically."
+msgstr "Revertido para a versão anterior automaticamente."
+
+msgid "Previous version not found; restore it manually."
+msgstr "Versão anterior não encontrada; restaure-o manualmente."
+
+msgid "This version is not on the server."
+msgstr "Esta versão não está no servidor."
+
+msgid "Package is not installed on this site."
+msgstr "O pacote não está instalado neste site."
+
+msgid "Before %1$s %2$s → %3$s"
+msgstr "Antes de %1$s %2$s → %3$s"
+
+msgid "Backup failed, nothing was changed: %s"
+msgstr "Falha no backup, nada foi alterado: %s"
+
+msgid "Installation failed."
+msgstr "A instalação falhou."
+
+msgid "The site failed after the update (HTTP 500: %s)."
+msgstr "O site falhou após a atualização (HTTP 500: %s)."
+
+msgid "Site check could not run (no connection)."
+msgstr "A verificação do site não pôde ser executada (sem conexão)."
+
+msgid "Site check returned HTTP %d; not treated as a failure."
+msgstr "A verificação do site retornou HTTP %d; não tratado como um fracasso."
 
 msgid "%s is already installed."
 msgstr "%s já está instalado."
@@ -1042,103 +1999,35 @@ msgstr "%s não está instalado, portanto não pôde ser ativado."
 msgid "%s is already active."
 msgstr "%s já está ativo."
 
-msgid "Unknown action."
-msgstr "Ação desconhecida."
+msgid "%1$s was not activated: %2$s must be installed and active first."
+msgstr "%1$s não foi ativado: %2$s deve ser instalado e ativado primeiro."
 
-msgid "The package is not installed."
-msgstr "O pacote não está instalado."
+msgid "%1$s could not be activated: %2$s"
+msgstr "%1$s não pôde ser ativado: %2$s"
 
-msgid "%s was not updated: WordPress sees no update for it. Click \"Check for updates\" and try again."
-msgstr "%s não foi atualizado: o WordPress não vê nenhuma atualização para ele. Clique em “Verificar atualizações” e tente novamente."
+msgid "%s: you are not allowed to install."
+msgstr "%s: você não tem permissão para instalar."
 
-msgid "Source: %s"
-msgstr "Fonte: %s"
+msgid "Could not download %1$s from wordpress.org: %2$s"
+msgstr "Não foi possível baixar %1$s do wordpress.org: %2$s"
 
-msgid "available from %d sources"
-msgstr "disponível nas fontes %d"
+msgid "no download link"
+msgstr "sem link para download"
 
-msgid "Remove this source? Packages installed from it stay on the site; they just stop receiving updates."
-msgstr "Remover esta fonte? Os pacotes instalados a partir dele permanecem no site; eles simplesmente param de receber atualizações."
+msgid "unknown error"
+msgstr "erro desconhecido"
 
-msgid "Off"
-msgstr "Desligado"
+msgid "This FluxWP package address is not in the expected signed form, so it was not installed. Contact FluxWP support."
+msgstr "Este endereço de pacote FluxWP não está no formulário assinado esperado, por isso não foi instalado."
 
-msgid "Connected · %d package"
-msgid_plural "Connected · %d packages"
-msgstr[0] "Conectado · Pacote %d"
-msgstr[1] "Conectado · Pacotes %d"
+msgid "The package signature could not be downloaded (%s). The package was not installed. Try again in a minute."
+msgstr "A assinatura do pacote não pode ser baixada ( %s ). O pacote não foi instalado."
 
-msgid "Other sources"
-msgstr "Outras fontes"
+msgid "%1$s %2$s has no valid FluxWP signature (HTTP %3$d), so it was not installed. Check for updates later or contact FluxWP support."
+msgstr "%1$s %2$s não tem assinatura válida FluxWP (HTTP %3$d ), por isso não foi instalado."
 
-msgid "Packages are collected from these sources as well as the main server. If a package is in more than one source, it updates from the source it was installed from; if it is not installed, the source higher in the list wins."
-msgstr "Os pacotes são coletados dessas fontes, bem como do servidor principal. Se um pacote estiver em mais de uma fonte, ele será atualizado a partir da fonte de onde foi instalado; se não estiver instalado, a fonte mais alta na lista vence."
-
-msgid "Source not added: %s"
-msgstr "Fonte não adicionada: %s"
-
-msgid "Source added and its packages loaded."
-msgstr "Fonte adicionada e seus pacotes carregados."
-
-msgid "Source removed."
-msgstr "Fonte removida."
-
-msgid "Name"
-msgstr "Nome"
-
-msgid "Main server"
-msgstr "Servidor principal"
-
-msgid "Server"
-msgstr "Servidor"
-
-msgid "Set under Connection above"
-msgstr "Definido em Conexão acima"
-
-msgid "Key saved"
-msgstr "Chave salva"
-
-msgid "GitHub (public)"
-msgstr "GitHub (público)"
-
-msgid "Move up"
-msgstr "Subir"
-
-msgid "Turn off"
-msgstr "Desligue"
-
-msgid "Turn on"
-msgstr "Ligar"
-
-msgid "Add source"
-msgstr "Adicionar fonte"
-
-msgid "A public GitHub repository (with <slug>.zip on its releases) or a FluxWP update-server address. https only."
-msgstr "Um repositório GitHub público (com<slug>.zip em suas versões) ou um endereço de servidor de atualização FluxWP. apenas https."
-
-msgid "Taken from the address if empty"
-msgstr "Retirado do endereço se estiver vazio"
-
-msgid "Optional"
-msgstr "Opcional"
-
-msgid "Only for servers that require a key. The key is sent only to that server's address."
-msgstr "Somente para servidores que exigem uma chave. A chave é enviada apenas para o endereço desse servidor."
-
-msgid "Code from this source runs on your site; only add sources you trust."
-msgstr "O código desta fonte é executado em seu site; adicione apenas fontes em que você confia."
-
-msgid "Test and add"
-msgstr "Teste e adicione"
-
-msgid "Could not reach %1$s: %2$s Its packages are shown from the last known data."
-msgstr "Não foi possível acessar %1$s: %2$s Seus pacotes são mostrados a partir dos últimos dados conhecidos."
-
-msgid "Sources"
-msgstr "Fontes"
-
-msgid "Update source: %s"
-msgstr "Fonte de atualização: %s"
+msgid "The FluxWP signature of %1$s %2$s does not match the downloaded file, so it was not installed. The package may have been changed on the way or on the server. Contact FluxWP support."
+msgstr "A assinatura FluxWP de %1$s %2$s não corresponde ao arquivo baixado, portanto não foi instalado. O pacote pode ter sido alterado no caminho ou no servidor."
 
 msgid "The GitHub address is not in owner/repo form."
 msgstr "O endereço do GitHub não está no formato proprietário/repositório."
@@ -1161,14 +2050,11 @@ msgstr "Esta fonte já está na lista."
 msgid "The source could not be tested."
 msgstr "A fonte não pôde ser testada."
 
-msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
-msgstr "Conectado sem chave (%s): pacotes públicos estão disponíveis. Insira uma chave de site para pacotes privados."
+msgid "Could not reach the server: %s"
+msgstr "Não foi possível acessar o servidor: %s"
 
-msgid "Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with \"Add site\". Give each site its own key."
-msgstr "Opcional. Pacotes públicos não precisam de chave; para pacotes privados, obtenha um no painel do servidor de atualização (/admin) com \"Adicionar site\". Dê a cada site sua própria chave."
-
-msgid "The package list could not be fetched. Check the server address and key (if any) in Settings and press \"Test connection\"."
-msgstr "A lista de pacotes não pôde ser obtida. Verifique o endereço e a chave do servidor (se houver) em Configurações e pressione “Testar conexão”."
+msgid "The update server did not answer this time (%s). The last known package list is shown; it is checked again in a few minutes."
+msgstr "O servidor de atualização não respondeu desta vez (%s). A última lista de pacotes conhecida é exibida; ela será verificada novamente em alguns minutos."
 
 msgid "This server does not serve updates without a key; enter a site key."
 msgstr "Este servidor não fornece atualizações sem chave; insira uma chave de site."
@@ -1176,161 +2062,220 @@ msgstr "Este servidor não fornece atualizações sem chave; insira uma chave de
 msgid "Invalid site key. Try it with \"Test an existing key\" in the update server panel (/admin)."
 msgstr "Chave de site inválida. Experimente com \"Testar uma chave existente\" no painel do servidor de atualização (/admin)."
 
-msgid "No key: only public packages are available."
-msgstr "Sem chave: apenas pacotes públicos estão disponíveis."
+msgid "The server returned an unexpected response (HTTP %d)."
+msgstr "O servidor retornou uma resposta inesperada (HTTP %d)."
 
 msgid "The site key is disabled on the server; only public packages are available."
 msgstr "A chave do site está desabilitada no servidor; apenas pacotes públicos estão disponíveis."
 
-msgid "Bulk action"
-msgstr "Ação em massa"
+msgid "Next attempt: %s."
+msgstr "Próxima tentativa: %s."
 
-msgid "Bulk actions"
-msgstr "Ações em massa"
+msgid "Support and feedback: %s"
+msgstr "Suporte e feedback: %s"
 
-msgid "Deactivate"
-msgstr "Desativar"
+msgid "Update distribution is temporarily paused on the server. Nothing is wrong with your site; updates will resume when distribution is turned back on."
+msgstr "A distribuição de atualizações está temporariamente pausada no servidor. Não há nada de errado com o seu site; as atualizações serão retomadas quando a distribuição for reativada."
 
-msgid "Inactive"
-msgstr "Inativo"
+msgid "The update server does not accept requests from this site's country. Contact the server administrator for access."
+msgstr "O servidor de atualização não aceita solicitações do país deste site. Entre em contato com o administrador do servidor para obter acesso."
 
-msgid "%d package activated."
-msgid_plural "%d packages activated."
-msgstr[0] "Pacote %d ativado."
-msgstr[1] "Pacotes %d ativados."
+msgid "The update server does not accept keyless requests from this site's country. Enter a site key or contact the server administrator."
+msgstr "O servidor de atualização não aceita solicitações sem chave do país deste site. Insira uma chave de site ou entre em contato com o administrador do servidor."
 
-msgid "%d package deactivated."
-msgid_plural "%d packages deactivated."
-msgstr[0] "Pacote %d desativado."
-msgstr[1] "Pacotes %d desativados."
+msgid "This server has turned off keyless updates. Enter a site key to keep receiving packages."
+msgstr "Este servidor desativou as atualizações sem chave. Insira uma chave de site para continuar recebendo pacotes."
 
-msgid "%d package deleted."
-msgid_plural "%d packages deleted."
-msgstr[0] "Pacote %d excluído."
-msgstr[1] "Pacotes %d excluídos."
+msgid "The site key is disabled on the server and keyless updates are off, so no packages are available. Ask the server administrator to re-enable the key."
+msgstr "A chave do site está desabilitada no servidor e as atualizações sem chave estão desativadas, portanto, nenhum pacote está disponível. Peça ao administrador do servidor para reativar a chave."
 
-msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
-msgstr "Ignorado (já nesse estado, tema ativo ou Painel FluxWP): %s."
+msgid "The server cannot respond right now (HTTP %d)."
+msgstr "O servidor não pode responder agora (HTTP %d)."
 
-msgid "Failed: %s."
-msgstr "Falha: %s."
+msgid "Distribution paused"
+msgstr "Distribuição pausada"
 
-msgid "Delete these packages from the site? Their files will be removed. %s"
-msgstr "Excluir esses pacotes do site? Seus arquivos serão removidos.%s"
+msgid "Blocked in this region"
+msgstr "Bloqueado nesta região"
 
-msgid "Setup wizard"
-msgstr "Assistente de configuração"
+msgid "Site key required"
+msgstr "Chave do site necessária"
 
-msgid "FluxWP demo"
-msgstr "Demonstração FluxWP"
+msgid "Site key disabled"
+msgstr "Chave do site desativada"
 
-msgid "Sample home page, products and menus."
-msgstr "Exemplo de página inicial, produtos e menus."
+msgid "No notes for this version."
+msgstr "Não há notas para esta versão."
 
-msgid "Blank"
-msgstr "Em branco"
+msgid "Could not rename the package folder."
+msgstr "Não foi possível renomear a pasta do pacote."
 
-msgid "Theme and colour only"
-msgstr "Apenas tema e cor"
+msgid "Not checked yet."
+msgstr "Ainda não verificado."
 
-msgid "Anthracite"
-msgstr "Antracite"
+msgid "Server connection works. Last check: %s."
+msgstr "A conexão do servidor funciona. Última verificação: %s."
 
-msgid "Blue"
-msgstr "Azul"
+msgid "No key: only public packages are available."
+msgstr "Sem chave: apenas pacotes públicos estão disponíveis."
 
-msgid "Teal"
-msgstr "Azul-petróleo"
+msgid "Update server"
+msgstr "Servidor de atualização"
 
-msgid "Indigo"
-msgstr "Índigo"
+msgid "Check now"
+msgstr "Verifique agora"
 
-msgid "Forest"
-msgstr "Floresta"
+msgid "Update source: %s"
+msgstr "Fonte de atualização: %s"
 
-msgid "Connect e-mail"
-msgstr "Conectar e-mail"
+msgid "FluxWP package updates"
+msgstr "Atualizações do pacote FluxWP"
 
-msgid "Without SMTP, receipts and notifications are not delivered."
-msgstr "Sem SMTP, os recibos e notificações não são entregues."
+msgid "Waiting for update: %s"
+msgstr "Aguardando atualização: %s"
 
-msgid "Flux Mail › Settings"
-msgstr "Flux Mail › Configurações"
+msgid "Updates"
+msgstr "Atualizações"
 
-msgid "Upload your logo"
-msgstr "Carregue seu logotipo"
+msgid "%d update"
+msgid_plural "%d updates"
+msgstr[0] "%d atualização"
+msgstr[1] "%d atualizações"
 
-msgid "Used in the admin and in e-mails."
-msgstr "Usado no admin e em e-mails."
+msgid "Translations"
+msgstr "Traduções"
 
-msgid "Settings › Admin theme"
-msgstr "Configurações › Tema do administrador"
+msgid "New translations: %s"
+msgstr "Novas traduções: %s"
 
-msgid "Add an AI key"
-msgstr "Adicione uma chave AI"
+msgid "All translations are up to date."
+msgstr "Todas as traduções estão atualizadas."
 
-msgid "Needed for assistants and AI tools."
-msgstr "Necessário para assistentes e ferramentas de IA."
+msgid "On for all FluxWP packages (FluxWP Panel › Settings)."
+msgstr "Em para todos os pacotes FluxWP ( Painel FluxWP › Configurações)."
 
-msgid "Flux AI & MCP › Settings"
-msgstr "Flux AI e MCP › Configurações"
+msgid "No download available"
+msgstr "Não há download disponível"
 
-msgid "The setup wizard needs JavaScript."
-msgstr "O assistente de configuração precisa de JavaScript."
+msgid "Not installed: %s"
+msgstr "Não instalado: %s"
 
-msgid "Go to the Packages screen."
-msgstr "Vá para a tela Pacotes."
+msgid "WordPress.org still offers a newer translation: %s. The file could not be written or the language folder is read-only."
+msgstr "WordPress .org ainda oferece uma tradução mais recente: %s . O arquivo não pode ser escrito ou a pasta de idioma é somente leitura."
 
-msgid "Site name: %s"
-msgstr "Nome do site: %s"
+msgid "%s updated."
+msgstr "%s Atualizado."
 
-msgid "The FluxWP theme is not installed."
-msgstr "O tema FluxWP não está instalado."
+msgid "Install and activate missing plugins"
+msgstr "Instale e ative plug-ins ausentes"
 
-msgid "You are not allowed to switch themes."
-msgstr "Você não tem permissão para mudar de tema."
+msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
+msgstr "Uma predefinição configura o site em uma única etapa: perfil da organização, configurações do plugin, cores, cabeçalho/rodapé, modelos, páginas e menus. As alterações feitas no administrador nunca são substituídas; as atualizações são aplicadas abaixo, uma por uma, com sua aprovação."
 
-msgid "FluxWP theme is active."
-msgstr "O tema FluxWP está ativo."
+msgid "Export / import"
+msgstr "Exportar/importar"
 
-msgid "No preset applied (Blank)."
-msgstr "Nenhuma predefinição aplicada (em branco)."
+msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
+msgstr "Nenhuma predefinição instalada. Instale um plugin predefinido (por exemplo, Örnek Preset) ou importe JSON da guia \"Exportar/importar\"."
 
-msgid "You are not allowed to apply presets."
-msgstr "Você não tem permissão para aplicar predefinições."
+msgid "Invalid"
+msgstr "Inválido"
 
-msgid "The preset is already applied."
-msgstr "A predefinição já está aplicada."
+msgid "Applied · %s"
+msgstr "Aplicado ·%s"
 
-msgid "Preset not found. If the package is installed, apply it under Appearance › Presets."
-msgstr "Predefinição não encontrada. Se o pacote estiver instalado, aplique-o em Aparência › Predefinições."
+msgid "Not applied"
+msgstr "Não aplicado"
 
-msgid "%s preset applied."
-msgstr "Predefinição %s aplicada."
+msgid "Missing: %s. These parts are skipped."
+msgstr "Faltando: %s. Essas partes são ignoradas."
 
-msgid "Setup finished."
-msgstr "Configuração concluída."
+msgid "Preview and apply"
+msgstr "Visualizar e aplicar"
 
-msgid "Wizard skipped."
-msgstr "Assistente ignorado."
+msgid "Fill empty values only"
+msgstr "Preencha apenas valores vazios"
 
-msgid "Colour unchanged."
-msgstr "Cor inalterada."
+msgid "Compare again"
+msgstr "Compare novamente"
 
-msgid "You are not allowed to edit the appearance."
-msgstr "Você não tem permissão para editar a aparência."
+msgid "Remove preset"
+msgstr "Remover predefinição"
 
-msgid "The active theme does not support colour styles."
-msgstr "O tema ativo não oferece suporte a estilos de cores."
+msgid "Pending updates"
+msgstr "Atualizações pendentes"
 
-msgid "The theme has no %s colour style."
-msgstr "O tema não possui estilo de cor %s."
+msgid "Skip"
+msgstr "Pular"
 
-msgid "Could not create the global styles record."
-msgstr "Não foi possível criar o registro de estilos globais."
+msgid "Patches awaiting approval"
+msgstr "Patches aguardando aprovação"
 
-msgid "Colour style: %s"
-msgstr "Estilo de cor: %s"
+msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
+msgstr "Propostas de alteração do chat do Flux AI ou de um cliente MCP externo aguardam aqui para aprovação."
+
+msgid "Reject"
+msgstr "Rejeitar"
+
+msgid "Media"
+msgstr "Mídia"
+
+msgid "What"
+msgstr "O que"
+
+msgid "Now"
+msgstr "Agora"
+
+msgid "Apply anyway"
+msgstr "Inscreva-se mesmo assim"
+
+msgid "Show unchanged rows too"
+msgstr "Mostrar linhas inalteradas também"
+
+msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
+msgstr "Identidade da organização. Os plug-ins leem o nome, assinatura, WhatsApp, IBAN e detalhes semelhantes aqui. A predefinição o preenche na primeira instalação; as atualizações predefinidas nunca substituem os valores alterados aqui."
+
+msgid "Nothing applied yet."
+msgstr "Nada aplicado ainda."
+
+msgid "Time"
+msgstr "Hora"
+
+msgid "Export this site as a preset"
+msgstr "Exporte este site como uma predefinição"
+
+msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
+msgstr "Baixa o estado atual do site como um arquivo JSON flx-preset/1. Segredos como senhas, chaves de API e tokens nunca são gravados no arquivo."
+
+msgid "Download JSON"
+msgstr "Baixar JSON"
+
+msgid "Import preset"
+msgstr "Importar predefinição"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "An imported preset is not applied; preview and apply it in the Presets tab."
+msgstr "Uma predefinição importada não é aplicada; visualize e aplique-o na guia Predefinições."
+
+msgid "AI and MCP"
+msgstr "IA e MCP"
+
+msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
+msgstr "As ferramentas Flux AI chat e Flux MCP (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) editam o site por meio de patches. No chat todo patch pede aprovação antes de ser aplicado."
+
+msgid "Apply patches from external MCP clients without waiting for approval"
+msgstr "Aplique patches de clientes MCP externos sem esperar pela aprovação"
+
+msgid "Installing %s"
+msgstr "Instalando %s"
+
+msgid "Not connected"
+msgstr "Não conectado"
+
+msgid "FluxWP packages"
+msgstr "Pacotes FluxWP"
 
 msgid "Step %1$s of %2$s"
 msgstr "Etapa %1$s de %2$s"
@@ -1365,9 +2310,6 @@ msgstr "Eu mesmo vou configurar"
 msgid "About 3 minutes"
 msgstr "Cerca de 3 minutos"
 
-msgid "Plugins"
-msgstr "Plug-ins"
-
 msgid "Updates first"
 msgstr "Atualizações primeiro"
 
@@ -1388,9 +2330,6 @@ msgstr "Painel FluxWP foi atualizado. Reabrindo o assistente na nova versão..."
 
 msgid "Updates could not be completed: %s Setup does not continue until the updates are done."
 msgstr "Não foi possível concluir as atualizações: %s A configuração não continua até que as atualizações sejam concluídas."
-
-msgid "Try again"
-msgstr "Tente novamente"
 
 msgid "Go to Packages"
 msgstr "Vá para Pacotes"
@@ -1413,9 +2352,6 @@ msgstr "Continue sem estes"
 msgid "Recommended"
 msgstr "Recomendado"
 
-msgid "Block theme with shop, donation and company page templates."
-msgstr "Tema de bloco com modelos de loja, doação e página da empresa."
-
 msgid "Appearance"
 msgstr "Aparência"
 
@@ -1430,9 +2366,6 @@ msgstr "Cor"
 
 msgid "The theme and plugins share this colour."
 msgstr "O tema e os plugins compartilham esta cor."
-
-msgid "Site name"
-msgstr "Nome do site"
 
 msgid "Also shown in e-mails and certificates."
 msgstr "Também mostrado em e-mails e certificados."
@@ -1527,47 +2460,8 @@ msgstr "Tema FluxWP"
 msgid "Activating the theme"
 msgstr "Ativando o tema"
 
-msgid "Ready"
-msgstr "Pronto"
-
-msgid "Opening the final screen."
-msgstr "Abrindo a tela final."
-
-msgid "Could not reach the server. Check your connection and try again."
-msgstr "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente."
-
 msgid "Could not reach the update server; the package list is empty. Check the server under FluxWP Panel › Settings. The theme and preset can still be applied."
 msgstr "Não foi possível acessar o servidor de atualização; a lista de pacotes está vazia. Verifique o servidor em Painel FluxWP › Configurações. O tema e a predefinição ainda podem ser aplicados."
-
-msgid "Flux Updater is now part of FluxWP Panel; the old plugin was deactivated and its settings were kept. You can delete it from the Plugins screen."
-msgstr "O Flux Updater agora faz parte do Painel FluxWP; o plugin antigo foi desativado e suas configurações foram mantidas. Você pode excluí-lo na tela Plugins."
-
-msgid "Store"
-msgstr "Loja"
-
-msgid "Flux Commerce: sales dashboard, customers, reports and bank transfer with receipts."
-msgstr "Flux Commerce: painel de vendas, clientes, relatórios e transferência bancária com recibos."
-
-msgid "Nonprofit and donations"
-msgstr "Organizações sem fins lucrativos e doações"
-
-msgid "Flux Donate and Flux Certificates: donation types, a one-page checkout and a certificate in every donor's name."
-msgstr "Flux Donate e Flux Certificates: tipos de doação, checkout de uma página e certificado em nome de cada doador."
-
-msgid "Admin theme"
-msgstr "Tema de administração"
-
-msgid "Flux Admin: a redesigned admin panel with a command palette, mobile menu and light/dark mode."
-msgstr "Flux Admin: um painel de administração redesenhado com paleta de comandos, menu móvel e modo claro/escuro."
-
-msgid "Communication"
-msgstr "Comunicação"
-
-msgid "Other"
-msgstr "Outro"
-
-msgid "Other FluxWP packages."
-msgstr "Outros pacotes FluxWP."
 
 msgid "Plugins · %1$s of %2$s"
 msgstr "Plug-ins ·%1$s de %2$s"
@@ -1580,45 +2474,6 @@ msgstr "ativando"
 
 msgid "The admin theme and the kind of site: a store or a nonprofit. Pick one kind; you can install the other later."
 msgstr "O tema administrativo e o tipo de site: uma loja ou uma organização sem fins lucrativos. Escolha um tipo; você pode instalar o outro mais tarde."
-
-msgid "Blog"
-msgstr "Blogue"
-
-msgid "About us"
-msgstr "Sobre nós"
-
-msgid "FAQ"
-msgstr "Perguntas frequentes"
-
-msgid "Tell visitors who you are and what you do."
-msgstr "Diga aos visitantes quem você é e o que faz."
-
-msgid "Add your address, phone and e-mail here."
-msgstr "Adicione seu endereço, telefone e e-mail aqui."
-
-msgid "Add common questions and their answers here."
-msgstr "Adicione perguntas comuns e suas respostas aqui."
-
-msgid "Upload a PNG, JPG, WebP or GIF."
-msgstr "Carregue um PNG, JPG, WebP ou GIF."
-
-msgid "Tagline: %s"
-msgstr "Slogan: %s"
-
-msgid "Could not set the logo."
-msgstr "Não foi possível definir o logotipo."
-
-msgid "Logo set."
-msgstr "Conjunto de logotipo."
-
-msgid "You are not allowed to create pages."
-msgstr "Você não tem permissão para criar páginas."
-
-msgid "Page: %s"
-msgstr "Página: %s"
-
-msgid "No new pages."
-msgstr "Sem novas páginas."
 
 msgid "Identity"
 msgstr "Identidade"
@@ -1647,26 +2502,8 @@ msgstr "As páginas selecionadas são criadas vazias para você preencher mais t
 msgid "Donate"
 msgstr "Doe"
 
-msgid "Latest posts"
-msgstr "Últimas postagens"
-
 msgid "Home"
 msgstr "Página inicial"
-
-msgid "Calm and serious; fits anything."
-msgstr "Calmo e sério; cabe em qualquer coisa."
-
-msgid "Trustworthy, corporate."
-msgstr "Confiável, corporativo."
-
-msgid "Quiet and modern."
-msgstr "Silencioso e moderno."
-
-msgid "Lively; tech and education."
-msgstr "Animado; tecnologia e educação."
-
-msgid "Nature; for nonprofits and foundations."
-msgstr "Natureza; para organizações sem fins lucrativos e fundações."
 
 msgid "Your name and logo first, then preset, colour and pages. The preview on the right updates right away."
 msgstr "Seu nome e logotipo primeiro, depois predefinição, cor e páginas. A visualização à direita é atualizada imediatamente."
@@ -1678,272 +2515,11 @@ msgstr "Contato"
 msgid "I accept the %1$s and %2$s; I have read the %3$s."
 msgstr "Aceito %1$s e %2$s; Eu li o %3$s."
 
-msgid "Terms of Use"
-msgstr "Termos de Uso"
-
-msgid "Privacy Policy"
-msgstr "Política de Privacidade"
-
-msgid "KVKK Privacy Notice"
-msgstr "Aviso de privacidade KVKK"
-
-msgid "Help us improve FluxWP (send usage data)"
-msgstr "Ajude-nos a melhorar o FluxWP (enviar dados de uso)"
-
 msgid "Optional. WordPress and PHP version, language and time zone, plus anonymous version and error data for FluxWP plugins. The site address and country are always recorded for updates (IPs are not stored). Updates work when this is off; change it under FluxWP Panel › Settings."
 msgstr "Opcional. Versão, idioma e fuso horário do WordPress e PHP, além de versão anônima e dados de erro para plug-ins FluxWP. O endereço do site e o país são sempre registrados para atualizações (os IPs não são armazenados). As atualizações funcionam quando está desativado; altere-o em Painel FluxWP › Configurações."
 
 msgid "Accept the terms to continue."
 msgstr "Aceite os termos para continuar."
-
-msgid "Usage data consent saved."
-msgstr "Consentimento de uso de dados salvo."
-
-msgid "Usage data will not be sent."
-msgstr "Os dados de utilização não serão enviados."
-
-msgid "Usage data"
-msgstr "Dados de uso"
-
-msgid "Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time."
-msgstr "As verificações de atualização sempre enviam o endereço do site; o servidor também procura o país a partir do IP e não armazena o IP (registro obrigatório). Quando ativado, as verificações de atualização também enviam a versão do WordPress e PHP, fuso horário e idioma, e as versões e erros do plugin FluxWP são enviados anonimamente. Quando desativado, apenas as atualizações necessárias são enviadas e as atualizações funcionam da mesma forma. Você pode retirar o consentimento aqui a qualquer momento."
-
-msgid "Anonymous usage data"
-msgstr "Dados de uso anônimos"
-
-msgid "On"
-msgstr "Ligado"
-
-msgid "Sent."
-msgstr "Enviado."
-
-msgid "Show the data that will be sent"
-msgstr "Mostrar os dados que serão enviados"
-
-msgid "Could not send. Check the URL and that the Flux Analytics telemetry hub is on at the target site."
-msgstr "Não foi possível enviar. Verifique a URL e se o hub de telemetria do Flux Analytics está ativado no site de destino."
-
-msgid "Sent: a random install ID, WordPress and PHP version, site language, country (from the time zone or store country), active FluxWP plugins and theme, PHP errors from FluxWP (with paths, domain, emails and IPs removed), setup wizard progress and choices. Site address, IP, users and content are never sent."
-msgstr "Enviado: um ID de instalação aleatório, versão do WordPress e PHP, idioma do site, país (do fuso horário ou país da loja), plugins e tema ativos do FluxWP, erros de PHP do FluxWP (com caminhos, domínio, e-mails e IPs removidos), progresso e opções do assistente de configuração. Endereço do site, IP, usuários e conteúdo nunca são enviados."
-
-msgid "Not sent yet. Sent at most once a day."
-msgstr "Ainda não foi enviado. Enviado no máximo uma vez por dia."
-
-msgid "Nothing is sent. Tick \"Help us improve the product\" to turn it on."
-msgstr "Nada é enviado. Marque \"Ajude-nos a melhorar o produto\" para ativá-lo."
-
-msgid "Saved."
-msgstr "Salvo."
-
-msgid "Last sent %s. Sent at most once a day."
-msgstr "Último enviado %s. Enviado no máximo uma vez por dia."
-
-msgid "Telemetry URL"
-msgstr "URL de telemetria"
-
-msgid "Send now"
-msgstr "Enviar agora"
-
-msgid "Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only."
-msgstr "Deixe em branco para enviar para o FluxWP. Para executar seu próprio hub, ative Flux Analytics › Configurações › Hub de telemetria em um site e cole esse endereço aqui. apenas https."
-
-msgid "Be found on Google"
-msgstr "Seja encontrado no Google"
-
-msgid "Watch from the panel how the site looks in Google search, how many people arrive, and how fast pages open. Google Site Kit brings Search Console, Analytics and PageSpeed into one screen."
-msgstr "Observe no painel como o site fica na busca do Google, quantas pessoas chegam e a velocidade de abertura das páginas. O Google Site Kit reúne Search Console, Analytics e PageSpeed ​​em uma única tela."
-
-msgid "Install Google Site Kit"
-msgstr "Instale o Google Site Kit"
-
-msgid "Activate Google Site Kit"
-msgstr "Ativar o Google Site Kit"
-
-msgid "Show your products on Google"
-msgstr "Mostre seus produtos no Google"
-
-msgid "Your Google account is connected. With Google for WooCommerce your products are listed for free on Google Shopping, Search, YouTube and Images; you can also run ads."
-msgstr "Sua conta do Google está conectada. Com o Google for WooCommerce seus produtos são listados gratuitamente no Google Shopping, Pesquisa, YouTube e Imagens; você também pode veicular anúncios."
-
-msgid "Install Google for WooCommerce"
-msgstr "Instale o Google para WooCommerce"
-
-msgid "Activate Google for WooCommerce"
-msgstr "Ative o Google para WooCommerce"
-
-msgid "Not needed"
-msgstr "Não é necessário"
-
-msgid "Could not download %s from wordpress.org."
-msgstr "Não foi possível baixar %s do wordpress.org."
-
-msgid "Try from Plugins › Add New"
-msgstr "Experimente em Plugins › Adicionar novo"
-
-msgid "Next attempt: %s."
-msgstr "Próxima tentativa: %s."
-
-msgid "Update distribution is temporarily paused on the server. Nothing is wrong with your site; updates will resume when distribution is turned back on."
-msgstr "A distribuição de atualizações está temporariamente pausada no servidor. Não há nada de errado com o seu site; as atualizações serão retomadas quando a distribuição for reativada."
-
-msgid "The update server does not accept requests from this site's country. Contact the server administrator for access."
-msgstr "O servidor de atualização não aceita solicitações do país deste site. Entre em contato com o administrador do servidor para obter acesso."
-
-msgid "The update server does not accept keyless requests from this site's country. Enter a site key or contact the server administrator."
-msgstr "O servidor de atualização não aceita solicitações sem chave do país deste site. Insira uma chave de site ou entre em contato com o administrador do servidor."
-
-msgid "This server has turned off keyless updates. Enter a site key to keep receiving packages."
-msgstr "Este servidor desativou as atualizações sem chave. Insira uma chave de site para continuar recebendo pacotes."
-
-msgid "The site key is disabled on the server and keyless updates are off, so no packages are available. Ask the server administrator to re-enable the key."
-msgstr "A chave do site está desabilitada no servidor e as atualizações sem chave estão desativadas, portanto, nenhum pacote está disponível. Peça ao administrador do servidor para reativar a chave."
-
-msgid "The server cannot respond right now (HTTP %d)."
-msgstr "O servidor não pode responder agora (HTTP %d)."
-
-msgid "Distribution paused"
-msgstr "Distribuição pausada"
-
-msgid "Blocked in this region"
-msgstr "Bloqueado nesta região"
-
-msgid "Site key required"
-msgstr "Chave do site necessária"
-
-msgid "Site key disabled"
-msgstr "Chave do site desativada"
-
-msgid "Support and feedback: %s"
-msgstr "Suporte e feedback: %s"
-
-msgid "FluxWP Panel"
-msgstr "Painel FluxWP"
-
-msgid "Close preview"
-msgstr "Fechar visualização"
-
-msgid "Open on website"
-msgstr "Aberto no site"
-
-msgid "For full details and more examples, visit the website."
-msgstr "Para detalhes completos e mais exemplos, visite o site."
-
-msgid "Example screenshots"
-msgstr "Capturas de tela de exemplo"
-
-msgid "No preview images are available yet."
-msgstr "Nenhuma imagem de visualização está disponível ainda."
-
-msgid "A short overview is not available yet."
-msgstr "Uma breve visão geral ainda não está disponível."
-
-msgid "Preview image %d"
-msgstr "Imagem de visualização %d"
-
-msgid "%d package removed."
-msgid_plural "%d packages removed."
-msgstr[0] "Pacote %d removido."
-msgstr[1] "Pacotes %d removidos."
-
-msgid "%s record"
-msgid_plural "%s records"
-msgstr[0] "Registro %s"
-msgstr[1] "Registros %s"
-
-msgid "%dthere is an update"
-msgid_plural "%dthere is an update"
-msgstr[0] "%dhá uma atualização"
-msgstr[1] "%dhá uma atualização"
-
-msgid "%dpackage activated."
-msgid_plural "%dpackage activated."
-msgstr[0] " Pacote %dativado."
-msgstr[1] " Pacote %dativado."
-
-msgid "%dpackage has been disabled."
-msgid_plural "%dpackage has been disabled."
-msgstr[0] " O pacote %dfoi desativado."
-msgstr[1] " O pacote %dfoi desativado."
-
-msgid "%dpackage removed."
-msgid_plural "%dpackage removed."
-msgstr[0] " Pacote %dremovido."
-msgstr[1] " Pacote %dremovido."
-
-msgid "%dbackup deleted."
-msgid_plural "%dbackup deleted."
-msgstr[0] "Backup %dexcluído."
-msgstr[1] "Backup %dexcluído."
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr "Backup%dexpirado excluído. Backup%dexpirado excluído."
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgstr "Conectado · Pacote %dConectado · Pacote %d"
-
-msgid "%dday"
-msgid_plural "%dday"
-msgstr[0] "%ddia"
-msgstr[1] "%ddia"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr "Atualmente, o backup de atualização do%1$dé%2$s. Atualmente, o backup de atualização do%1$dé%2$s."
-
-msgid "%sregistration"
-msgid_plural "%sregistration"
-msgstr[0] "Registro %s"
-msgstr[1] "Registro %s"
-
-msgid "FluxWP's installation and update plugin. Installation wizard at first startup (introduction, plugin selection, appearance, installation); Brings FluxWP themes and plugins from the update server (default updater.fluxwp.com) to WordPress' update screen; The preset engine (preset.json) sets up the site in one step, replaces it with approved patches, and rolls it back."
-msgstr "Plugin de instalação e atualização do FluxWP. Assistente de instalação na primeira inicialização (introdução, seleção do plug-in, aparência, instalação); Traz temas e plug-ins do FluxWP do servidor de atualização (padrão updater.fluxwp.com) para a tela de atualização do WordPress; O mecanismo predefinido (preset.json) configura o site em uma única etapa, substitui-o por patches aprovados e o reverte."
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgid_plural "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr[0] "Backup%dexpirado excluído. Backup%dexpirado excluído."
-msgstr[1] "Backup%dexpirado excluído. Backup%dexpirado excluído."
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgid_plural "Connected ·%dpackage Connected ·%dpackage"
-msgstr[0] "Conectado · Pacote %dConectado · Pacote %d"
-msgstr[1] "Conectado · Pacote %dConectado · Pacote %d"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgid_plural "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr[0] "Atualmente, o backup de atualização do%1$dé%2$s. Atualmente, o backup de atualização do%1$dé%2$s."
-msgstr[1] "Atualmente, o backup de atualização do%1$dé%2$s. Atualmente, o backup de atualização do%1$dé%2$s."
-
-msgid "Download failed: the temporary folder (%s) is not writable. Ask your host to check folder permissions."
-msgstr "Falha no download: a pasta temporária (%s) não tem permissão de escrita. Peça à sua hospedagem para verificar as permissões."
-
-msgid "Download failed: the disk is full (%s free). Delete old backups (Flux Backup) or other large files, then try again."
-msgstr "Falha no download: o disco está cheio (%s livres). Exclua backups antigos (Flux Backup) ou outros arquivos grandes e tente novamente."
-
-msgid "Download failed: the file that arrived is not a zip (%s). A firewall or proxy may be changing the response, or the disk may be full."
-msgstr "Falha no download: o arquivo recebido não é um zip (%s). Um firewall ou proxy pode estar alterando a resposta, ou o disco pode estar cheio."
-
-msgid "Download failed: the file could not be saved, the disk may be full (%s). Delete old backups (Flux Backup) or other large files, then try again."
-msgstr "Falha no download: não foi possível salvar o arquivo, o disco pode estar cheio (%s). Exclua backups antigos (Flux Backup) ou outros arquivos grandes e tente novamente."
-
-msgid "Download failed: the connection timed out (%s)."
-msgstr "Falha no download: a conexão expirou (%s)."
-
-msgid "Download failed: the server could not be reached (%s)."
-msgstr "Falha no download: não foi possível acessar o servidor (%s)."
-
-msgid "The site key was refused or this package is not allowed for it. Check the key in FluxWP Panel › Settings."
-msgstr "A chave do site foi recusada ou este pacote não é permitido para ela. Verifique a chave em FluxWP Panel › Configurações."
-
-msgid "This version is no longer on the server. Click \"Check for updates\" and try again."
-msgstr "Esta versão não está mais no servidor. Clique em \"Verificar atualizações\" e tente novamente."
-
-msgid "Too many requests in a short time. Wait a minute and try again."
-msgstr "Muitas solicitações em pouco tempo. Aguarde um minuto e tente novamente."
-
-msgid "The update server had a temporary error. Try again in a minute."
-msgstr "O servidor de atualizações teve um erro temporário. Tente novamente em um minuto."
-
-msgid "Download failed (HTTP %1$d: %2$s). %3$s"
-msgstr "Falha no download (HTTP %1$d: %2$s). %3$s"
 
 msgid "Select all changes"
 msgstr "Selecione todas as alterações"
@@ -1957,248 +2533,338 @@ msgstr "Selecione %s"
 msgid "Apply selected changes (%d)"
 msgstr "Aplicar alterações selecionadas ( %d )"
 
-msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "O link de login expirou. Comece novamente com \"Iniciar com FluxWP \"."
-
-msgid "FluxWP did not return a key. Try again."
-msgstr "FluxWP não retornou uma chave. Tente novamente."
-
-msgid "FluxWP could not be reached: %s"
-msgstr "FluxWP não pôde ser alcançado: %s"
-
-msgid "FluxWP answered with HTTP %d."
-msgstr "FluxWP respondeu com HTTP %d ."
-
-msgid "This site is not connected to a FluxWP account."
-msgstr "Este site não está conectado a uma conta FluxWP."
-
-msgid "Another request is renewing the session. Try again in a moment."
-msgstr "Outro pedido está renovando a sessão. Tente novamente em um momento."
-
-msgid "Connecting failed. Try again."
-msgstr "Conectar falhou. Tente novamente."
-
-msgid "Connected to your FluxWP account. Your plan's packages are on the Packages screen."
-msgstr "Conectado à sua conta FluxWP. Os pacotes do seu plano estão na tela Pacotes."
-
-msgid "Connecting was cancelled on FluxWP."
-msgstr "A conexão foi cancelada em FluxWP ."
-
-msgid "Disconnected. Installed plugins keep working; updates of paid packages stop."
-msgstr "Desconectado. Plugins instalados continuam funcionando; atualizações de pacotes pagos param."
-
-msgid "Plan information refreshed."
-msgstr "InformaÃ§Ãμes do plano atualizadas."
-
-msgid "FluxWP %1$s · %2$s"
-msgstr "FluxWP %1$s · %2$s"
-
-msgid "Subscription ended: the Free plan applies, paid updates are paused."
-msgstr "A assinatura terminou: o plano gratuito se aplica, atualizações pagas são pausadas."
-
-msgid "Renews or ends on %s"
-msgstr "Renovações ou termina em %s"
-
-msgid "Sets: %s"
-msgstr "Conjuntos: %s"
-
-msgid "%d sites connected"
-msgstr "%d sites conectados"
-
-msgid "%1$d of %2$d sites"
-msgstr "%1$d de %2$d sites"
-
-msgid "Checked %s"
-msgstr "Verificado %s"
-
-msgid "Connect your FluxWP account"
-msgstr "Conecte sua conta FluxWP"
-
-msgid "Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card."
-msgstr "Inscreva-se ou inscreva-se no fluxwp.com: este site recebe sua chave de atualização e os pacotes do seu plano automaticamente."
-
-msgid "Manage account"
-msgstr "Gerenciar conta"
-
-msgid "Refresh"
-msgstr "Atualizar"
-
-msgid "Disconnect"
-msgstr "Desconectar"
-
-msgid "Sign in with FluxWP"
-msgstr "Inicie sessão com FluxWP"
-
-msgid "Choose one of the listed periods."
-msgstr "Escolha um dos períodos listados."
-
-msgid "FluxWP account"
-msgstr "FluxWP account"
-
-msgid "Connected, plan %s."
-msgstr "Conectado, plano %s ."
-
-msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
-msgstr "Não conectado. Entre com FluxWP para obter os pacotes do seu plano."
-
-msgid "Select at least one change."
-msgstr "Selecione pelo menos uma mudança."
-
-msgid "The selected changes are no longer available. Refresh the preview."
-msgstr "As alterações selecionadas não estão mais disponíveis."
-
-msgid "Also select the required items: %s"
-msgstr "Selecione também os itens necessários: %s"
-
-msgid "JavaScript is required for this screen."
-msgstr "JavaScript é necessário para esta tela."
-
 msgid "Contact"
 msgstr "Contato"
 
 msgid "The server asked us to slow down, trying again shortly…"
 msgstr "O servidor pediu-nos para abrandar, tentando novamente em breve..."
 
-msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
-msgstr "O mecanismo de atualização não está disponível: o velho plugin Flux Updater ainda está ativo."
+msgid "Ön ayarlar"
+msgstr "Predefinições"
 
-msgid "All"
-msgstr "Todos"
+msgid "Geçmiş"
+msgstr "História"
 
-msgid "FluxWP"
-msgstr "FluxWP"
+msgid "Hatalı"
+msgstr "Inválido"
 
-msgid "Themes"
-msgstr "Temas"
+msgid "Ön ayarı kaldır"
+msgstr "Remover predefinição"
 
-msgid "WordPress & translations"
-msgstr "WordPress & traduções"
+msgid "Önizle"
+msgstr "Visualização"
 
-msgid "Folder"
-msgstr "Pasta"
+msgid "Değişecek"
+msgstr "Vai mudar"
 
-msgid "Slug"
-msgstr "Lesma"
+msgid "Aynı"
+msgstr "Igual"
 
-msgid "Category"
-msgstr "Categoria"
+msgid "Medya"
+msgstr "Mídia"
 
-msgid "Released"
-msgstr "Lançado"
+msgid "WordPress ayarları"
+msgstr "Configurações do WordPress"
 
-msgid "Translation"
-msgstr "Tradução"
+msgid "Yama"
+msgstr "Patch"
 
-msgid "Core"
-msgstr "Essencial"
+msgid "Uygula"
+msgstr "Aplicar"
 
-msgid "General"
-msgstr "Geral"
+msgid "Ne"
+msgstr "O que"
 
-msgid "File"
-msgstr "Arquivo"
+msgid "Şu an"
+msgstr "Agora"
 
-msgid "Author"
-msgstr "Autor"
+msgid "Ön ayar"
+msgstr "Predefinido"
 
-msgid "Automatic updates are turned off for this site."
-msgstr "As atualizações automáticas são desligadas para este site."
+msgid "Durum"
+msgstr "Estado"
 
-msgid "Automatic updates turned on for %d package."
-msgid_plural "Automatic updates turned on for %d packages."
-msgstr[0] "Atualizações automáticas ativadas para o pacote %d."
-msgstr[1] "Atualizações automáticas ativadas para pacotes %d."
+msgid "Güncelleme"
+msgstr "Atualizar"
 
-msgid "Automatic updates turned off for %d package."
-msgid_plural "Automatic updates turned off for %d packages."
-msgstr[0] "Atualizações automáticas desligadas para o pacote %d."
-msgstr[1] "Atualizações automáticas desligadas para pacotes %d."
+msgid "Geri alma"
+msgstr "Desfazer"
 
-msgid "Update backup retention is set on the Flux Backup settings page."
-msgstr "Atualizar a retenção de backup é definida na página de configurações de backup do Flux."
+msgid "Kaldırma"
+msgstr "Remoção"
 
-msgid "Enter 1 to 365 days."
-msgstr "Digite 1 a 365 dias."
+msgid "Profil"
+msgstr "Perfil"
 
-msgid "Filter packages"
-msgstr "Pacotes de filtro"
+msgid "Zaman"
+msgstr "Hora"
 
-msgid "Updates available"
-msgstr "Atualizações disponíveis"
+msgid "İşlem"
+msgstr "Ação"
 
-msgid "Search plugins and themes"
-msgstr "Pesquisar plugins e temas"
+msgid "Kaynak"
+msgstr "Fonte"
 
-msgid "Search plugins and themes…"
-msgstr "Pesquisa plugins e temas..."
+msgid "Sonuç"
+msgstr "Resultado"
 
-msgid "Only updates"
-msgstr "Apenas actualizações"
+msgid "Geri al"
+msgstr "Desfazer"
 
-msgid "Plugins, themes and updates"
-msgstr "Plugins, temas e atualizações"
+msgid "Bu siteden şablon çıkar"
+msgstr "Exporte este site como uma predefinição"
 
-msgid "Turn on automatic updates"
-msgstr "Ative atualizações automáticas"
+msgid "Sayfalar"
+msgstr "Páginas"
 
-msgid "Turn off automatic updates"
-msgstr "Desligue atualizações automáticas"
+msgid "AI ve MCP"
+msgstr "IA e MCP"
 
-msgid "Auto-update"
-msgstr "Atualização automática"
+msgid "Sayfa"
+msgstr "Página"
 
-msgid "Nothing matches this filter."
-msgstr "Nada combina com este filtro."
+msgid "Terim"
+msgstr "Prazo"
 
-msgid "No updates yet."
-msgstr "Ainda não há actualizações."
+msgid "Şablon"
+msgstr "Modelo"
 
-msgid "Updating %s…"
-msgstr "Atualizando %s ..."
+msgid "Global stil"
+msgstr "Estilos globais"
 
-msgid "Retry failed ones"
-msgstr "Retirar falhados"
+msgid "Ürün"
+msgstr "Produto"
 
-msgid "Before updating %d packages"
-msgstr "Antes de atualizar os pacotes %d"
+msgid "Telefon"
+msgstr "Telefone"
 
-msgid "This FluxWP package address is not in the expected signed form, so it was not installed. Contact FluxWP support."
-msgstr "Este endereço de pacote FluxWP não está no formulário assinado esperado, por isso não foi instalado."
+msgid "E-posta"
+msgstr "E-mail"
 
-msgid "The package signature could not be downloaded (%s). The package was not installed. Try again in a minute."
-msgstr "A assinatura do pacote não pode ser baixada ( %s ). O pacote não foi instalado."
+msgid "Adres"
+msgstr "Endereço"
 
-msgid "%1$s %2$s has no valid FluxWP signature (HTTP %3$d), so it was not installed. Check for updates later or contact FluxWP support."
-msgstr "%1$s %2$s não tem assinatura válida FluxWP (HTTP %3$d ), por isso não foi instalado."
+msgid "Ayarlar"
+msgstr "Configurações"
 
-msgid "The FluxWP signature of %1$s %2$s does not match the downloaded file, so it was not installed. The package may have been changed on the way or on the server. Contact FluxWP support."
-msgstr "A assinatura FluxWP de %1$s %2$s não corresponde ao arquivo baixado, portanto não foi instalado. O pacote pode ter sido alterado no caminho ou no servidor."
+msgid "Paketler"
+msgstr "Pacotes"
 
-msgid "Translations"
-msgstr "Traduções"
+msgid "Paket"
+msgstr "Pacote"
 
-msgid "New translations: %s"
-msgstr "Novas traduções: %s"
+msgid "Tür"
+msgstr "Tipo"
 
-msgid "All translations are up to date."
-msgstr "Todas as traduções estão atualizadas."
+msgid "Kurulu"
+msgstr "Instalado"
 
-msgid "%d update"
-msgid_plural "%d updates"
-msgstr[0] "%d atualização"
-msgstr[1] "%d atualizações"
+msgid "Tema"
+msgstr "Tema"
 
-msgid "On for all FluxWP packages (FluxWP Panel › Settings)."
-msgstr "Em para todos os pacotes FluxWP ( Painel FluxWP › Configurações)."
+msgid "Eklenti"
+msgstr "Plug-in"
 
-msgid "No download available"
-msgstr "Não há download disponível"
+msgid "Güncelleme var"
+msgstr "Atualização disponível"
 
-msgid "Not installed: %s"
-msgstr "Não instalado: %s"
+msgid "Güncelle"
+msgstr "Atualizar"
 
-msgid "WordPress.org still offers a newer translation: %s. The file could not be written or the language folder is read-only."
-msgstr "WordPress .org ainda oferece uma tradução mais recente: %s . O arquivo não pode ser escrito ou a pasta de idioma é somente leitura."
+msgid "Güncel"
+msgstr "Atualizado"
 
-msgid "%s updated."
-msgstr "%s Atualizado."
+msgid "Kurulu değil"
+msgstr "Não instalado"
+
+msgid "Kur"
+msgstr "Instalar"
+
+msgid "Şimdi kontrol et"
+msgstr "Verifique agora"
+
+msgid "Güncellemeleri kontrol et"
+msgstr "Verifique se há atualizações"
+
+msgid "Bağlantı"
+msgstr "Conexão"
+
+msgid "Sunucu adresi"
+msgstr "URL do servidor"
+
+msgid "Otomatik güncelleme"
+msgstr "Atualizações automáticas"
+
+msgid "Güncelleme sunucusu"
+msgstr "Servidor de atualização"
+
+msgid "Güncellemeler"
+msgstr "Atualizações"
+
+msgid "FluxWP paketleri"
+msgstr "Pacotes FluxWP"
+
+msgid "Sürüm değiştir"
+msgstr "Alterar versão"
+
+msgid "Sürüm"
+msgstr "Versão"
+
+msgid "eski"
+msgstr "mais velho"
+
+msgid "Etkinleştir"
+msgstr "Ativar"
+
+msgid "Tarih"
+msgstr "Data"
+
+msgid "Yedek"
+msgstr "Cópia de segurança"
+
+msgid "Başarılı"
+msgstr "Sucesso"
+
+msgid "Hata"
+msgstr "Erro"
+
+msgid "Otomatik"
+msgstr "Automático"
+
+msgid "Başarılı ✓"
+msgstr "Sucesso ✓"
+
+msgid "Güncelleme yedekleri"
+msgstr "Os backups de atualização são excluídos automaticamente após"
+
+msgid "Flux Backup ayarları"
+msgstr "Configurações de backup do Flux"
+
+msgid "Aç"
+msgstr "Abrir"
+
+msgid "Sil"
+msgstr "Excluir"
+
+msgid "Etkin"
+msgstr "Ativo"
+
+msgid "kurulu değil"
+msgstr "não instalado"
+
+msgid "Tamam"
+msgstr "Concluído"
+
+msgid "Kapalı"
+msgstr "Desligado"
+
+msgid "Diğer kaynaklar"
+msgstr "Outras fontes"
+
+msgid "Ad"
+msgstr "Nome"
+
+msgid "Ana sunucu"
+msgstr "Servidor principal"
+
+msgid "Sunucu"
+msgstr "Servidor"
+
+msgid "Kapat"
+msgstr "Desligue"
+
+msgid "Kaynaklar"
+msgstr "Fontes"
+
+msgid "Toplu işlem"
+msgstr "Ação em massa"
+
+msgid "Kaldır"
+msgstr "Excluir"
+
+msgid "Kurulum sihirbazı"
+msgstr "Assistente de configuração"
+
+msgid "Boş"
+msgstr "Em branco"
+
+msgid "Geri dönüş"
+msgstr "Alterar mais tarde"
+
+msgid "Eklentiler"
+msgstr "Plug-ins"
+
+msgid "güncellendi"
+msgstr "atualizado"
+
+msgid "Temel"
+msgstr "Fundamentos"
+
+msgid "Neyle başlayalım?"
+msgstr "Por onde devemos começar?"
+
+msgid "Önerilen"
+msgstr "Recomendado"
+
+msgid "Görünüm"
+msgstr "Aparência"
+
+msgid "eklenti"
+msgstr "plug-ins"
+
+msgid "sayfa"
+msgstr "páginas"
+
+msgid "renk"
+msgstr "cor"
+
+msgid "Geri"
+msgstr "Voltar"
+
+msgid "Vazgeç"
+msgstr "Cancelar"
+
+msgid "kuruldu"
+msgstr "instalado"
+
+msgid "hata"
+msgstr "erro"
+
+msgid "FluxWP teması"
+msgstr "Tema FluxWP"
+
+msgid "Diğer"
+msgstr "Outro"
+
+msgid "Değiştir"
+msgstr "Mudança"
+
+msgid "Kullanım Şartları"
+msgstr "Termos de Uso"
+
+msgid "Gizlilik Politikası"
+msgstr "Política de Privacidade"
+
+msgid "KVKK Aydınlatma Metni"
+msgstr "Aviso de privacidade KVKK"
+
+msgid "Kullanım verisi"
+msgstr "Dados de uso"
+
+msgid "Anonim kullanım verisi"
+msgstr "Dados de uso anônimos"
+
+msgid "Açık"
+msgstr "Ligado"
+
+msgid "Google'da bulunun"
+msgstr "Seja encontrado no Google"
+
+msgid "Ürünlerinizi Google'da gösterin"
+msgstr "Mostre seus produtos no Google"
+
+msgid "Gerekli değil"
+msgstr "Não é necessário"
+
+msgid "FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır."
+msgstr "Plugin de instalação e atualização do FluxWP. Assistente de instalação na primeira inicialização (introdução, seleção do plug-in, aparência, instalação); Traz temas e plug-ins do FluxWP do servidor de atualização (padrão updater.fluxwp.com) para a tela de atualização do WordPress; O mecanismo predefinido (preset.json) configura o site em uma única etapa, substitui-o por patches aprovados e o reverte."

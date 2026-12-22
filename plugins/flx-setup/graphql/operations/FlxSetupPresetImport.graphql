@@ -1,0 +1,9 @@
+mutation FlxSetupPresetImport($input: FlxSetupPresetImportInput!) {
+  flxSetupPresetImport(input: $input) {
+    id
+    message
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

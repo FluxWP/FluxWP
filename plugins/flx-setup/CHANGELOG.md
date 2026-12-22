@@ -1,5 +1,30 @@
 # Değişiklikler
 
+## 1.11.0
+
+- **Ön ayarlar var olan siteye de uygulanır.** Sayfa sayfa siz seçersiniz: yeni sayfa aç, sayfamın altına ekle, sayfamın içeriğini değiştir ya da kendi sayfam kalsın. Ana sayfa, hakkımızda, iletişim ve bağış gibi aynı işi gören sayfanız kendiliğinden bulunur ve siz seçmedikçe değişmez.
+- **Önizlemede bölümler tek tek görünür:** her sayfanın altında bölümleri, küçük bir görüntüsü ve "Önce / Sonra" bağlantıları var. "Sonra" sayfayı uygulamadan önce sitenizin gerçek ön yüzünde açar; bağlantı yalnız sizde ve bir kez çalışır.
+- **Metin metin güncelleme:** ön ayarın yeni sürümü yalnız dokunmadığınız metinleri ve görselleri yeniler. Değiştirdikleriniz, sildiğiniz bölümler, eklediğiniz bölümler ve sıranız korunur.
+- **Yarıda kalmaz:** uygulama adım adım ilerler. Sunucu keserse ekranda "Devam" ve "Geri al" çıkar.
+- **Geri alma eksiksiz:** sayfa içeriği, menü, ayarlar ve revizyonlar uygulamadan önceki haline döner. Oluşturulan sayfalar çöp kutusuna gider.
+- Kurum profiliniz boşsa sitenizdeki ad, slogan, logo, telefon, e-posta ve sosyal hesaplar önerilir.
+- Bir ön ayar birden çok başlangıç sunabilir (dernek, işletme, mağaza gibi).
+- Dışarıdaki yapay zekâ araçlarının (MCP) sayfa bölümlerinde yaptığı değişiklikler Ön ayarlar'da onayınızı bekler; bölüm bölüm bakıp bir kısmını onaylayabilirsiniz. Yeni `flxk_site_gaps` aracı eksik ya da boş sayfaları bulup önerir.
+- Ön ayarın sürümü değişince, sitede olmayan bir sayfayı gösteren ayar artık var olan seçimi (ör. yazılar sayfası) boşaltmaz.
+- Geçmiş yapılanı anlatır ("Eklendi", "Değişti").
+- Eski ön ayarlar değişmeden çalışır. Bölümlü sayfalar için Flux Blocks 0.6.0 gerekir.
+
+## 1.10.0
+
+- **Ön ayarlar ekranı yenilendi:** sayfa yenilenmeden açılır. Önizleme artık teknik tablo değil; değişiklikler Kurum bilgileri, Sayfalar, Menüler, Üst ve alt alan, Renkler ve yazı tipi, WordPress ayarları ve eklenti ayarları diye gruplanır. Renk örneğiyle, görsel küçük resimle gösterilir; teknik yol ayrıntıda durur. Tek tek ya da grup olarak seçilir, sonuç aynı ekranda görünür ve oradan geri alınır.
+- Elle değiştirdiğiniz ve dolu değerler kapalı gelir; isterseniz "yine de uygula" ile açarsınız.
+- Kurum profilinde renkler renk seçiciyle, sosyal hesaplar kendi alanlarıyla, logolar ortam kütüphanesinden düzenlenir. Kayıtlı bilgiler aynen korunur.
+- **Kurulum sihirbazı yenilendi:** aynı adımlar, telefonda ve koyu görünümde de düzgün. Hata veren paket ayrı gösterilir, "Yeniden dene" yalnız kalanları kurar.
+- Boş sitede sihirbaz önce kısa bir hazırlık ekranı gösterir ve Flux GraphQL'i kurar. Sunucuya ulaşılamazsa nedenini yazar.
+- Sihirbazda ve Paketler ekranında seçilen, kurulu ama kapalı paketler artık etkinleştirilir.
+- Tema Ayarları içindeki Ön ayarlar için tema 0.10.12 gerekir; daha eski temada ekran Görünüm › Ön ayarlar'da açılır. Eski bağlantılar çalışır.
+- Bağlantı ayarları formu ve on dilin çevirileri yenilendi; Rusça ve Arapça çoğul ekleri düzeldi.
+
 ## 1.9.3
 
 - Güncellemesi olan paketler önce, diğer kurulu paketler ikinci, kurulu olmayanlar son sırada gösterilir. Geçmiş tablosunda tüm kayıtlar aranabilir, sıralanabilir ve filtrelenebilir. Özet sayaçları her tabloda Görünüm menüsünden açılabilir.

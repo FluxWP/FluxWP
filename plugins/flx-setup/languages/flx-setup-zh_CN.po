@@ -1,20 +1,8 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: zh_CN\nPlural-Forms: nplurals=1; plural=0;\n"
 
-msgid "FluxWP packages."
-msgstr "FluxWP 软件包。"
-
-msgid "Install and activate missing plugins"
-msgstr "安装并激活缺少的插件"
-
-msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
-msgstr "无法安装缺少的插件。从 FluxWP 面板 › 软件包安装它们。"
-
 msgid "Presets"
 msgstr "预设"
-
-msgid "Preset applied to the empty site."
-msgstr "预设应用于空站点。"
 
 msgid "%s preset is ready. It was not applied automatically because the site has content: preview and apply it."
 msgstr "%s预设已准备就绪。它不会自动应用,因为该网站有内容:预览并应用它。"
@@ -25,251 +13,110 @@ msgstr "预设:%1$d待更新,%2$d补丁等待批准。"
 msgid "You are not allowed to do this."
 msgstr "你不可以这样做。"
 
-msgid "Done."
-msgstr "完成。"
-
-msgid "Applied: %d changes."
-msgstr "应用:%d更改。"
-
-msgid "%d manually changed values were kept."
-msgstr "保留%d手动更改的值。"
-
-msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
-msgstr "撤消:%1$d。保持不变,因为它们后来更改了:%2$d。"
-
-msgid "\"%s\" imported. You can preview and apply it."
-msgstr "已导入“%s”。您可以预览并应用它。"
-
-msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
-msgstr "导入的预设不能包含“$file”引用;内联编写主体或将预设安装为插件。"
-
-msgid "Organisation profile edited in the admin"
-msgstr "在管理员中编辑的组织资料"
-
-msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
-msgstr "预设可一步设置网站:组织配置文件、插件设置、颜色、页眉/页脚、模板、页面和菜单。您在管理中所做的更改永远不会被覆盖;经您批准后,更新将在下面一一应用。"
-
-msgid "Organisation profile"
-msgstr "组织简介"
-
-msgid "History"
-msgstr "历史"
-
-msgid "Export / import"
-msgstr "出口/进口"
-
-msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
-msgstr "没有安装预设。安装预设插件(例如 Örnek Preset)或从“导出/导入”选项卡导入 JSON。"
-
-msgid "Invalid"
-msgstr "无效"
-
-msgid "Applied · %s"
-msgstr "Applied ·%s"
-
-msgid "Not applied"
-msgstr "未应用"
-
-msgid "Missing: %s. These parts are skipped."
-msgstr "缺少:%s。这些部分被跳过。"
-
-msgid "Preview and apply"
-msgstr "预览并应用"
-
-msgid "Fill empty values only"
-msgstr "仅填充空值"
-
-msgid "Compare again"
-msgstr "再比较一下"
-
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "删除预设?它编写的设置会返回到原来的值(您的手动更改保留),它创建的页面会变成草稿。"
-
-msgid "Remove preset"
-msgstr "删除预设"
-
-msgid "Pending updates"
-msgstr "待更新"
-
-msgid "Preview"
-msgstr "预览"
-
-msgid "Skip"
-msgstr "跳过"
-
-msgid "Patches awaiting approval"
-msgstr "补丁等待批准"
-
-msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
-msgstr "来自 Flux AI 聊天或外部 MCP 客户端的更改提案在此等待批准。"
-
-msgid "Reject"
-msgstr "拒绝"
-
-msgid "Site patches"
-msgstr "网站补丁"
-
-msgid "theme %s"
-msgstr "主题%s"
-
-msgid "Will be added"
-msgstr "将会添加"
-
-msgid "Will change"
-msgstr "会改变"
-
-msgid "Same"
-msgstr "一样"
-
-msgid "Filled, kept"
-msgstr "填满,保留"
-
-msgid "Changed manually, skipped"
-msgstr "手动更改,跳过"
-
-msgid "Media"
-msgstr "媒体"
-
-msgid "Content and theme"
-msgstr "内容和主题"
-
-msgid "WordPress settings"
-msgstr "WordPress 设置"
-
-msgid "Plugin settings"
-msgstr "插件设置"
-
-msgid "Patch not found."
-msgstr "未找到补丁。"
-
-msgid "Sync"
-msgstr "同步"
-
-msgid "Settings synced (%s)"
-msgstr "设置已同步 (%s)"
-
-msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
-msgstr "%1$s:“%2$s”不在设置架构中;它已被写入,但插件可能不会使用它。"
-
-msgid "Patch"
-msgstr "补丁"
-
-msgid "Preset not found."
-msgstr "未找到预设。"
-
-msgid "Apply"
-msgstr "应用"
-
-msgid "What"
-msgstr "什么"
-
-msgid "Now"
-msgstr "现在"
-
-msgid "Preset"
-msgstr "预设"
-
-msgid "Status"
-msgstr "状态"
-
-msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
-msgstr "%s预设值。应用后,该预设的更新将不会覆盖它。"
-
-msgid "Conflict: %s also writes this value; the last one applied wins."
-msgstr "冲突:%s也写入这个值;最后应用的获胜。"
-
-msgid "Apply anyway"
-msgstr "反反反反反反反套用"
-
-msgid "Apply (%d changes)"
-msgstr "应用(%d更改)"
-
-msgid "Show unchanged rows too"
-msgstr "也显示未更改的行"
-
-msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
-msgstr "组织身份。插件从此处读取姓名、签名、WhatsApp、IBAN 和类似详细信息。首次安装时预设会填充它;预设更新永远不会覆盖您在此处更改的值。"
-
-msgid "Save"
-msgstr "保存"
-
-msgid "Nothing applied yet."
-msgstr "尚未应用任何内容。"
-
-msgid "Update"
-msgstr "更新"
-
-msgid "Undo"
-msgstr "撤消"
-
-msgid "Removal"
-msgstr "去除"
-
-msgid "Skipped"
-msgstr "跳过"
-
-msgid "Profile"
-msgstr "公司简介"
-
-msgid "Time"
-msgstr "时间"
-
-msgid "Action"
-msgstr "行动"
-
-msgid "Source"
-msgstr "来源"
-
-msgid "Result"
-msgstr "结果"
-
-msgid "Undo this change?"
-msgstr "撤消此更改?"
-
-msgid "Export this site as a preset"
-msgstr "将此网站导出为预设"
-
-msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
-msgstr "将站点的当前状态下载为 flx-preset/1 JSON 文件。密码、API 密钥和令牌等秘密永远不会写入文件。"
-
-msgid "Styles, templates and parts"
-msgstr "样式、模板和零件"
-
-msgid "Menus"
-msgstr "菜单"
-
-msgid "Logo and site icon"
-msgstr "标志和网站图标"
-
-msgid "Pages"
-msgstr "页数"
-
-msgid "Download JSON"
-msgstr "下载 JSON"
-
-msgid "Import preset"
-msgstr "导入预设"
-
-msgid "Import"
-msgstr "进口"
-
-msgid "An imported preset is not applied; preview and apply it in the Presets tab."
-msgstr "不应用导入的预设;预览并在“预设”选项卡中应用它。"
-
-msgid "AI and MCP"
-msgstr "人工智能和MCP"
-
-msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
-msgstr "Flux AI 聊天和 Flux MCP 工具(preset_schema、preset_export、preset_patch_preview、preset_patch_apply、preset_revert、preset_history)通过补丁编辑站点。在聊天中,每个补丁在应用之前都会请求批准。"
-
-msgid "Apply patches from external MCP clients without waiting for approval"
-msgstr "应用来自外部 MCP 客户端的补丁,无需等待批准"
-
 msgid "More closing comments than opening ones."
 msgstr "结束语多于开场白。"
 
 msgid "Unregistered block: %s"
 msgstr "未注册块:%s"
+
+msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
+msgstr "签名内链接过期。 重新开始“ 与 FluxWP 签入 FluxWP ” 。"
+
+msgid "FluxWP did not return a key. Try again."
+msgstr "FluxWP 没有回去 key。"
+
+msgid "FluxWP could not be reached: %s"
+msgstr "FluxWP 无法到达: %s"
+
+msgid "FluxWP answered with HTTP %d."
+msgstr "FluxWP 答复HTTP %d。"
+
+msgid "This site is not connected to a FluxWP account."
+msgstr "这个地点与一个地点没有联系 FluxWP 账户。"
+
+msgid "Another request is renewing the session. Try again in a moment."
+msgstr "另一项请求是延长会议,现在再次举行。"
+
+msgid "The connection to your FluxWP account ended (%s). Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "与您的 FluxWP 账户的连接已结束（%s）。请重新使用 FluxWP 登录；在此之前，Flux Cloud AI 额度和付费更新将暂停。"
+
+msgid "The connection to your FluxWP account ended. Sign in with FluxWP again; Flux Cloud AI credits and paid updates wait until then."
+msgstr "与您的 FluxWP 账户的连接已结束。请重新使用 FluxWP 登录；在此之前，Flux Cloud AI 额度和付费更新将暂停。"
+
+msgid "FluxWP account disconnected"
+msgstr "FluxWP 账户已断开连接"
+
+msgid "Connecting failed. Try again."
+msgstr "连接失败。 再试一次 。"
+
+msgid "Connected to your FluxWP account. Your plan's packages are on the Packages screen."
+msgstr "已连接到您的 FluxWP 账户。您的计划包包在软件包屏幕上。"
+
+msgid "Connecting was cancelled on FluxWP."
+msgstr "FluxWP 连接已取消 。"
+
+msgid "Disconnected. Installed plugins keep working; updates of paid packages stop."
+msgstr "互不相连,停滞不前的pl器不断工作;有偿包件的更新。"
+
+msgid "Plan information refreshed."
+msgstr "计划信息更新。"
+
+msgid "FluxWP %1$s · %2$s"
+msgstr "FluxWP %1$s;%2$s"
+
+msgid "Subscription ended: the Free plan applies, paid updates are paused."
+msgstr "截止时间:适用自由计划,有偿更新被暂停。"
+
+msgid "Renews or ends on %s"
+msgstr "更新或结束 %s"
+
+msgid "Sets: %s"
+msgstr "Sets: %s"
+
+msgid "%d sites connected"
+msgstr "%d 连接点"
+
+msgid "%1$d of %2$d sites"
+msgstr "%1$d of %2$d 地点"
+
+msgid "Checked %s"
+msgstr "已检查%s"
+
+msgid "Connect your FluxWP account"
+msgstr "Connect your FluxWP 账户"
+
+msgid "Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card."
+msgstr "签名或注册于talentwp.com: 此网站会自动获得更新键和您的计划的包件。 Free 计划不需要卡片 。"
+
+msgid "Manage account"
+msgstr "管理账户"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Disconnect"
+msgstr "Disconnect"
+
+msgid "Sign in with FluxWP"
+msgstr "签署日期:FluxWP"
+
+msgid "Choose one of the listed periods."
+msgstr "选择所列时期之一。"
+
+msgid "FluxWP account"
+msgstr "FluxWP account"
+
+msgid "Connected, plan %s."
+msgstr "连接,计划 %s."
+
+msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
+msgstr "未连接。 FluxWP to get the packages of your plan."
+
+msgid "Sign in again"
+msgstr "重新登录"
+
+msgid "Settings"
+msgstr "设置"
 
 msgid "Media file missing: %s"
 msgstr "媒体文件丢失:%s"
@@ -286,14 +133,128 @@ msgstr "“%s”不可写入,跳过。"
 msgid "The %s language pack is not installed; the site language was not set (Settings › General)."
 msgstr "%s语言包未安装;未设置网站语言(设置 > 常规)。"
 
-msgid "Migration not found."
-msgstr "未找到迁移。"
+msgid "Select at least one change."
+msgstr "至少选择一次改动。"
+
+msgid "The selected changes are no longer available. Refresh the preview."
+msgstr "所选择的改动已不复存在。"
+
+msgid "Also select the required items: %s"
+msgstr "并选择所需项目: %s"
+
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "之前的一项更改被中断。请先继续或撤销它。"
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "正在应用另一项更改。请几分钟后重试。"
 
 msgid "Record not found."
 msgstr "未找到记录。"
 
+msgid "Preset not found."
+msgstr "未找到预设。"
+
+msgid "Migration not found."
+msgstr "未找到迁移。"
+
+msgid "%s activated."
+msgstr "%s已激活。"
+
+msgid "Settings synced (%s)"
+msgstr "设置已同步 (%s)"
+
 msgid "Exported from %1$s on %2$s."
 msgstr "从%2$s上的%1$s导出。"
+
+msgid "JavaScript is required for this screen."
+msgstr "JavaScript 此 screen幕需要。"
+
+msgid "FluxWP Panel"
+msgstr "FluxWP面板"
+
+msgid "Packages"
+msgstr "套餐"
+
+msgid "Update settings"
+msgstr "更新设置"
+
+msgid "Be found on Google"
+msgstr "在 Google 上可以找到"
+
+msgid "Watch from the panel how the site looks in Google search, how many people arrive, and how fast pages open. Google Site Kit brings Search Console, Analytics and PageSpeed into one screen."
+msgstr "从面板上观察网站在 Google 搜索中的外观、访问人数以及页面打开速度。 Google Site Kit 将 Search Console、Analytics 和 PageSpeed 整合到一个屏幕中。"
+
+msgid "Install Google Site Kit"
+msgstr "安装 Google 站点工具包"
+
+msgid "Activate Google Site Kit"
+msgstr "激活 Google 站点工具包"
+
+msgid "Show your products on Google"
+msgstr "在 Google 上展示您的产品"
+
+msgid "Your Google account is connected. With Google for WooCommerce your products are listed for free on Google Shopping, Search, YouTube and Images; you can also run ads."
+msgstr "您的 Google 帐户已连接。通过 Google for WooCommerce,您的产品可以在 Google 购物、搜索、YouTube 和图片上免费列出;您还可以投放广告。"
+
+msgid "Install Google for WooCommerce"
+msgstr "安装 Google for WooCommerce"
+
+msgid "Activate Google for WooCommerce"
+msgstr "激活 Google for WooCommerce"
+
+msgid "Not needed"
+msgstr "不需要"
+
+msgid "Try from Plugins › Add New"
+msgstr "从插件尝试 › 添加新的"
+
+msgid "Could not download %s from wordpress.org."
+msgstr "无法从 wordpress.org 下载%s。"
+
+msgid "%1$s could not be installed: %2$s"
+msgstr "无法安装%1$s:%2$s"
+
+msgid "Install Flux GraphQL"
+msgstr "安装 Flux GraphQL"
+
+msgid "Activate Flux GraphQL"
+msgstr "启用 Flux GraphQL"
+
+msgid "Flux GraphQL settings"
+msgstr "Flux GraphQL 设置"
+
+msgid "%1$s needs PHP %2$s or newer; this site runs PHP %3$s. Raise the PHP version in the hosting panel."
+msgstr "%1$s 需要 PHP %2$s 或更高版本;本站运行的是 PHP %3$s。请在主机面板中升级 PHP 版本。"
+
+msgid "%s cannot load its data because the Flux GraphQL server is not running. Open the Flux GraphQL settings to fix it."
+msgstr "Flux GraphQL 服务器未运行,%s 无法加载数据。请打开 Flux GraphQL 设置进行修复。"
+
+msgid "%s needs Flux GraphQL to load its data. Install and activate it; it takes a few seconds."
+msgstr "%s 需要 Flux GraphQL 才能加载数据。请安装并启用它,只需几秒钟。"
+
+msgid "PHP version"
+msgstr "PHP 版本"
+
+msgid "PHP %s. FluxWP GraphQL packages run on it."
+msgstr "PHP %s。FluxWP GraphQL 包可在此版本上运行。"
+
+msgid "PHP %1$s. New FluxWP packages (Flux GraphQL and the packages that use it) need PHP %2$s or newer: raise it in the hosting panel."
+msgstr "PHP %1$s。新的 FluxWP 包(Flux GraphQL 及使用它的包)需要 PHP %2$s 或更高版本:请在主机面板中升级。"
+
+msgid "Flux GraphQL %s is installed and working; no separate WPGraphQL conflict."
+msgstr "Flux GraphQL %s 已安装并正常运行;没有与单独安装的 WPGraphQL 冲突。"
+
+msgid "Flux GraphQL is active, but its GraphQL server is not running (usually an unsupported, separately installed WPGraphQL), so GraphQL screens are off."
+msgstr "Flux GraphQL 已启用,但其 GraphQL 服务器未运行(通常是单独安装了不受支持的 WPGraphQL),因此 GraphQL 页面已关闭。"
+
+msgid "These packages need Flux GraphQL, which is not active: %s. Their screens cannot load data."
+msgstr "以下包需要未启用的 Flux GraphQL:%s。它们的页面无法加载数据。"
+
+msgid "Flux GraphQL is installed but not active. No active package needs it."
+msgstr "Flux GraphQL 已安装但未启用。没有已启用的包需要它。"
+
+msgid "Flux GraphQL"
+msgstr "Flux GraphQL"
 
 msgid "Page"
 msgstr "页面"
@@ -325,8 +286,287 @@ msgstr "产品展示"
 msgid "Product not found."
 msgstr "未找到产品。"
 
+msgid "Flux Updater is now part of FluxWP Panel; the old plugin was deactivated and its settings were kept. You can delete it from the Plugins screen."
+msgstr "Flux Updater 现在是 FluxWP Panel 的一部分;旧插件已停用并保留其设置。您可以从插件屏幕中将其删除。"
+
+msgid "The screen files of FluxWP Panel are missing. Update or reinstall it."
+msgstr "FluxWP Panel 的界面文件缺失。请更新或重新安装。"
+
+msgid "Setup wizard"
+msgstr "设置向导"
+
+msgid "Checking the package list…"
+msgstr "正在检查软件包列表…"
+
+msgid "Installing %s…"
+msgstr "正在安装%s..."
+
+msgid "Activating %s…"
+msgstr "激活%s..."
+
+msgid "Opening the wizard…"
+msgstr "正在打开向导…"
+
+msgid "Could not reach the server. Check your connection and try again."
+msgstr "无法到达服务器。检查您的连接并重试。"
+
+msgid "The update server has no package list for this site yet."
+msgstr "更新服务器还没有此网站的软件包列表。"
+
+msgid "Flux GraphQL was installed but does not run yet. Open Packages to see its state."
+msgstr "Flux GraphQL 已安装但尚未运行。请打开“软件包”查看其状态。"
+
+msgid "Getting ready"
+msgstr "正在准备"
+
+msgid "The setup wizard needs Flux GraphQL. It is installed once, in a few seconds."
+msgstr "设置向导需要 Flux GraphQL。只需安装一次，几秒即可完成。"
+
+msgid "Try again"
+msgstr "再试一次"
+
+msgid "The setup wizard needs JavaScript."
+msgstr "设置向导需要 JavaScript。"
+
+msgid "Go to the Packages screen."
+msgstr "转到包屏幕。"
+
+msgid "Blog"
+msgstr "博客"
+
+msgid "About us"
+msgstr "关于我们"
+
+msgid "Tell visitors who you are and what you do."
+msgstr "告诉访客您是谁以及您做什么。"
+
+msgid "Add your address, phone and e-mail here."
+msgstr "在此添加您的地址、电话和电子邮件。"
+
+msgid "FAQ"
+msgstr "常见问题解答"
+
+msgid "Add common questions and their answers here."
+msgstr "在此处添加常见问题及其答案。"
+
+msgid "Admin theme"
+msgstr "管理主题"
+
+msgid "Flux Admin: a redesigned admin panel with a command palette, mobile menu and light/dark mode."
+msgstr "Flux Admin:重新设计的管理面板,带有命令面板、移动菜单和明/暗模式。"
+
+msgid "Store"
+msgstr "商店"
+
+msgid "Flux Commerce: sales dashboard, customers, reports and bank transfer with receipts."
+msgstr "Flux Commerce:销售仪表板、客户、报告和带有收据的银行转账。"
+
+msgid "Nonprofit and donations"
+msgstr "非营利组织和捐赠"
+
+msgid "Flux Donate and Flux Certificates: donation types, a one-page checkout and a certificate in every donor's name."
+msgstr "Flux 捐赠和 Flux 证书:捐赠类型、一页结帐和每个捐赠者姓名的证书。"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Other FluxWP packages."
+msgstr "其他 FluxWP 软件包。"
+
+msgid "Plugins"
+msgstr "插件"
+
+msgid "FluxWP packages."
+msgstr "FluxWP 软件包。"
+
+msgid "FluxWP demo"
+msgstr "FluxWP 演示"
+
+msgid "Sample home page, products and menus."
+msgstr "示例主页、产品和菜单。"
+
+msgid "Blank"
+msgstr "空白"
+
+msgid "Theme and colour only"
+msgstr "仅主题和颜色"
+
+msgid "Anthracite"
+msgstr "Anthracite"
+
+msgid "Blue"
+msgstr "蓝色"
+
+msgid "Teal"
+msgstr "青色"
+
+msgid "Indigo"
+msgstr "靛蓝"
+
+msgid "Forest"
+msgstr "森林"
+
+msgid "Calm and serious; fits anything."
+msgstr "冷静、严肃;适合任何东西。"
+
+msgid "Trustworthy, corporate."
+msgstr "值得信赖,企业。"
+
+msgid "Quiet and modern."
+msgstr "安静而现代。"
+
+msgid "Lively; tech and education."
+msgstr "活泼;科技和教育。"
+
+msgid "Nature; for nonprofits and foundations."
+msgstr "自然;对于非营利组织和基金会。"
+
+msgid "Connect e-mail"
+msgstr "连接电子邮件"
+
+msgid "Without SMTP, receipts and notifications are not delivered."
+msgstr "如果没有 SMTP,则不会发送收据和通知。"
+
+msgid "Flux Mail › Settings"
+msgstr "Flux 邮件 › 设置"
+
+msgid "Upload your logo"
+msgstr "上传您的徽标"
+
+msgid "Used in the admin and in e-mails."
+msgstr "用于管理和电子邮件。"
+
+msgid "Settings › Admin theme"
+msgstr "设置 › 管理主题"
+
+msgid "Add an AI key"
+msgstr "添加 AI 密钥"
+
+msgid "Needed for assistants and AI tools."
+msgstr "助理和人工智能工具所需。"
+
+msgid "Flux AI & MCP › Settings"
+msgstr "Flux AI 和 MCP › 设置"
+
+msgid "Site name: %s"
+msgstr "站点名称:%s"
+
+msgid "Tagline: %s"
+msgstr "口号:%s"
+
+msgid "Could not set the logo."
+msgstr "无法设置徽标。"
+
+msgid "Logo set."
+msgstr "标志集。"
+
+msgid "You are not allowed to create pages."
+msgstr "您无权创建页面。"
+
+msgid "Page: %s"
+msgstr "页面:%s"
+
+msgid "No new pages."
+msgstr "没有新页面。"
+
+msgid "The FluxWP theme is not installed."
+msgstr "FluxWP 主题未安装。"
+
+msgid "You are not allowed to switch themes."
+msgstr "不允许您切换主题。"
+
+msgid "FluxWP theme is active."
+msgstr "FluxWP 主题已激活。"
+
+msgid "No preset applied (Blank)."
+msgstr "未应用预设(空白)。"
+
+msgid "You are not allowed to apply presets."
+msgstr "不允许您应用预设。"
+
+msgid "The preset is already applied."
+msgstr "预设已应用。"
+
+msgid "Preset not found. If the package is installed, apply it under Appearance › Presets."
+msgstr "未找到预设。如果安装了该软件包,请在“外观”>“预设”下应用它。"
+
+msgid "%s preset applied."
+msgstr "已应用%s预设。"
+
+msgid "Usage data consent saved."
+msgstr "已保存使用数据同意。"
+
+msgid "Usage data will not be sent."
+msgstr "使用数据将不会被发送。"
+
+msgid "Setup finished."
+msgstr "设置完成。"
+
+msgid "Wizard skipped."
+msgstr "向导跳过。"
+
+msgid "Unknown action."
+msgstr "未知的行动。"
+
+msgid "Colour unchanged."
+msgstr "颜色不变。"
+
+msgid "You are not allowed to edit the appearance."
+msgstr "您无权编辑外观。"
+
+msgid "The active theme does not support colour styles."
+msgstr "活动主题不支持颜色样式。"
+
+msgid "The theme has no %s colour style."
+msgstr "主题没有%s颜色样式。"
+
+msgid "Could not create the global styles record."
+msgstr "无法创建全局样式记录。"
+
+msgid "Colour style: %s"
+msgstr "颜色风格:%s"
+
 msgid "This patch has already been processed."
 msgstr "该补丁已被处理。"
+
+msgid "Patch"
+msgstr "补丁"
+
+msgid "Preset applied to the empty site."
+msgstr "预设应用于空站点。"
+
+msgid "Site patches"
+msgstr "网站补丁"
+
+msgid "theme %s"
+msgstr "主题%s"
+
+msgid "Added"
+msgstr "已添加"
+
+msgid "Changed"
+msgstr "已更改"
+
+msgid "Same"
+msgstr "一样"
+
+msgid "Already filled, kept"
+msgstr "已有内容，已保留"
+
+msgid "Changed by hand, kept"
+msgstr "已手动更改，已保留"
+
+msgid "Will be added"
+msgstr "将会添加"
+
+msgid "Will change"
+msgstr "会改变"
+
+msgid "Filled, kept"
+msgstr "填满,保留"
+
+msgid "Changed manually, skipped"
+msgstr "手动更改,跳过"
 
 msgid "Short name"
 msgstr "简称"
@@ -421,8 +661,8 @@ msgstr "“%s”必须是一个列表。"
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "内容[%d]:“类型”和“密钥”是必需的。"
 
-msgid "content[%1$d]: no active plugin registers the \"%2$s\" type; it will be skipped."
-msgstr "content[%1$d]:没有活动插件注册“%2$s”类型;它将被跳过。"
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s：必须有名称，其键使用小写字母、数字、- 和 _。"
 
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s:秘密字段(密码、密钥、令牌)不能位于预设中。"
@@ -430,38 +670,158 @@ msgstr "%s:秘密字段(密码、密钥、令牌)不能位于预设中。"
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "“%s”选项不能由预设写入。"
 
-msgid "Preset engine: sets up the site in one step from a preset file (preset.json) or changes it through approved patches. Organisation profile, plugin settings, global styles, templates, header/footer, pages, menus and media. Preview, apply, undo, migrations, export this site as a preset; approved edits from the Flux AI chat and Flux MCP."
-msgstr "预设引擎:从预设文件 (preset.json) 一步设置站点,或通过批准的补丁对其进行更改。组织配置文件、插件设置、全局样式、模板、页眉/页脚、页面、菜单和媒体。预览、应用、撤消、迁移、将此站点导出为预设;来自 Flux AI 聊天和 Flux MCP 的批准编辑。"
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s：“purpose”必须是以下之一：%2$s。"
 
-msgid "Settings"
-msgstr "设置"
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s：只有页面或文章可以有 \"sections\"。"
 
-msgid "Package not found."
-msgstr "找不到包。"
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s：请使用 \"sections\" 或 \"body\"，不要同时使用。"
 
-msgid "Installing %s"
-msgstr "安装%s"
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s：\"sections\" 必须是最多 60 个区块的列表。"
 
-msgid "FluxWP themes and plugins are updated from your own update server instead of wordpress.org. New versions appear on Dashboard › Updates as usual."
-msgstr "FluxWP 主题和插件是从您自己的更新服务器而不是 wordpress.org 更新的。新版本出现在仪表板上 › 照常更新。"
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s：必须有 \"key\"，使用小写字母、数字、- 和 _，且每页只能出现一次。"
 
-msgid "Settings saved and updates checked."
-msgstr "已保存设置并检查更新。"
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s：\"data\" 必须是带字段名的对象。"
 
-msgid "Updates checked."
-msgstr "检查更新。"
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s：未知字段：%2$s。区块的文字和图片应放在 \"data\" 中。"
 
-msgid "Connected to the server as \"%1$s\". Last check: %2$s ago."
-msgstr "作为“%1$s”连接到服务器。最后一次检查:%2$s前。"
+msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
+msgstr "%1$s:“%2$s”不在设置架构中;它已被写入,但插件可能不会使用它。"
 
-msgid "Packages"
-msgstr "套餐"
+msgid "Anonymous usage data"
+msgstr "匿名使用数据"
 
-msgid "Package"
-msgstr "套餐"
+msgid "Sent."
+msgstr "已发送。"
+
+msgid "Could not send. Check the URL and that the Flux Analytics telemetry hub is on at the target site."
+msgstr "无法发送。检查 URL 以及 Flux Analytics 遥测中心是否在目标站点上打开。"
+
+msgid "Saved."
+msgstr "已保存。"
+
+msgid "On"
+msgstr "开"
+
+msgid "Last sent %s. Sent at most once a day."
+msgstr "最后发送%s。每天最多发送一次。"
+
+msgid "Not sent yet. Sent at most once a day."
+msgstr "还没发送。每天最多发送一次。"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Nothing is sent. Tick \"Help us improve the product\" to turn it on."
+msgstr "没有发送任何内容。勾选“帮助我们改进产品”将其打开。"
+
+msgid "Sent: a random install ID, WordPress and PHP version, site language, country (from the time zone or store country), active FluxWP plugins and theme, PHP errors from FluxWP (with paths, domain, emails and IPs removed), setup wizard progress and choices. Site address, IP, users and content are never sent."
+msgstr "发送:随机安装 ID、WordPress 和 PHP 版本、站点语言、国家/地区(来自时区或商店国家/地区)、活动的 FluxWP 插件和主题、FluxWP 中的 PHP 错误(已删除路径、域、电子邮件和 IP)、安装向导进度和选择。站点地址、IP、用户和内容永远不会发送。"
+
+msgid "Telemetry URL"
+msgstr "遥测网址"
+
+msgid "Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only."
+msgstr "留空以发送到 FluxWP。要运行您自己的中心,请在一个站点上打开 Flux Analytics › 设置 › 遥测中心,然后将该地址粘贴到此处。仅限 https。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Send now"
+msgstr "立即发送"
+
+msgid "Show the data that will be sent"
+msgstr "显示将要发送的数据"
+
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] "%d可用更新"
+
+msgid "%d package activated."
+msgid_plural "%d packages activated."
+msgstr[0] "%d软件包已激活。"
+
+msgid "%d package deactivated."
+msgid_plural "%d packages deactivated."
+msgstr[0] "%d软件包已停用。"
+
+msgid "%d package removed."
+msgid_plural "%d packages removed."
+msgstr[0] "%d软件包已删除。"
+
+msgid "Automatic updates turned on for %d package."
+msgid_plural "Automatic updates turned on for %d packages."
+msgstr[0] "自动更新 %d 一揽子计划。"
+
+msgid "Automatic updates turned off for %d package."
+msgid_plural "Automatic updates turned off for %d packages."
+msgstr[0] "Automatic updates turned off for %d 一揽子计划。"
+
+msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
+msgstr "更新引.尚未到位:旧的Flux更新厂仍在运行中。"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
+msgstr "无需密钥即可连接 (%s):公共包可用。输入私有包的站点密钥。"
+
+msgid "Recognized by the server as \"%1$s\" (%2$s)."
+msgstr "服务器将其识别为“%1$s”(%2$s)。"
+
+msgid "Connection error"
+msgstr "连接错误"
+
+msgid "Not checked yet"
+msgstr "尚未检查"
+
+msgid "Connect to the server with \"Test connection\"."
+msgstr "使用“测试连接”连接到服务器。"
+
+msgid "Could not connect to the server."
+msgstr "无法连接到服务器。"
+
+msgid "The update server did not answer; the last known list is shown."
+msgstr "更新服务器未响应；显示的是上次获取的列表。"
+
+msgid "All up to date ✓"
+msgstr "全部是最新的 ✓"
+
+msgid "All"
+msgstr "全部"
+
+msgid "FluxWP"
+msgstr "FluxWP"
+
+msgid "Themes"
+msgstr "主题"
+
+msgid "WordPress & translations"
+msgstr "WordPress 译文"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Slug"
+msgstr "子弹"
 
 msgid "Type"
 msgstr "类型"
+
+msgid "Plugin"
+msgstr "插件"
+
+msgid "Category"
+msgstr "类别"
 
 msgid "Installed"
 msgstr "已安装"
@@ -469,48 +829,593 @@ msgstr "已安装"
 msgid "Latest version"
 msgstr "最新版本"
 
-msgid "Could not get the package list from the server. Enter the key and press \"Check now\"."
-msgstr "无法从服务器获取包列表。输入密钥并按“立即检查”。"
+msgid "Released"
+msgstr "释放"
 
-msgid "Theme"
-msgstr "主题"
+msgid "Source"
+msgstr "来源"
 
-msgid "Plugin"
-msgstr "插件"
+msgid "Translation"
+msgstr "翻译"
 
-msgid "Update available"
-msgstr "可用更新"
+msgid "Core"
+msgstr "核心"
 
-msgid "Up to date"
-msgstr "最新"
+msgid "General"
+msgstr "一般"
 
-msgid "Not installed"
-msgstr "未安装"
+msgid "File"
+msgstr "文件"
 
-msgid "Install"
-msgstr "安装"
+msgid "Author"
+msgstr "作者"
 
-msgid "Check now"
-msgstr "立即查看"
+msgid "Status"
+msgstr "状态"
 
-msgid "Check for updates"
-msgstr "检查更新"
+msgid "Active"
+msgstr "活跃"
+
+msgid "Inactive"
+msgstr "不活跃"
+
+msgid "Automatic updates are turned off for this site."
+msgstr "该网站的自动更新被撤销。"
+
+msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
+msgstr "已跳过(已处于该状态、活动主题或 FluxWP 面板):%s。"
+
+msgid "Failed: %s."
+msgstr "失败:%s。"
+
+msgid "Package not found."
+msgstr "找不到包。"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Update backup retention is set on the Flux Backup settings page."
+msgstr "备份更新保留在Flux备用设施网页上。"
+
+msgid "Enter 1 to 365 days."
+msgstr "1至365天。"
+
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "您选择的页面已不在网站上。请选择其他页面。"
+
+msgid "Pages"
+msgstr "页数"
+
+msgid "Admin"
+msgstr "后台"
+
+msgid "Patch not found."
+msgstr "未找到补丁。"
+
+msgid "Colours and type"
+msgstr "颜色与字体"
+
+msgid "Organisation details"
+msgstr "组织信息"
+
+msgid "Images and files"
+msgstr "图片和文件"
+
+msgid "WordPress settings"
+msgstr "WordPress 设置"
+
+msgid "Theme settings"
+msgstr "主题设置"
+
+msgid "%s settings"
+msgstr "%s 设置"
+
+msgid "Menus"
+msgstr "菜单"
+
+msgid "Header and footer"
+msgstr "页眉和页脚"
+
+msgid "Page layouts"
+msgstr "页面布局"
+
+msgid "Posts and other content"
+msgstr "文章和其他内容"
+
+msgid "Colour palette, fonts and block styles"
+msgstr "调色板、字体和区块样式"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "将代替您当前的菜单显示；您的菜单不会被删除"
+
+msgid "The text is the same; the layout or other details differ."
+msgstr "文字相同；布局或其他细节不同。"
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "连同首页布局。只有选中此项时，您的首页才会改变。"
+
+msgid "A page"
+msgstr "一个页面"
+
+msgid "Latest posts"
+msgstr "最新帖子"
+
+msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
+msgstr "%s预设值。应用后,该预设的更新将不会覆盖它。"
+
+msgid "Conflict: %s also writes this value; the last one applied wins."
+msgstr "冲突:%s也写入这个值;最后应用的获胜。"
+
+msgid "From your site: %s"
+msgstr "来自您的网站：%s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "您删除了此区块；它不会自动恢复。"
+
+msgid "The preset no longer has this section."
+msgstr "预设中已不再有此区块。"
+
+msgid "You changed this text or setting yourself."
+msgstr "此文字或设置是您自己修改的。"
+
+msgid "new page"
+msgstr "新页面"
+
+msgid "added below what is on your page"
+msgstr "添加到您页面现有内容的下方"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "替换您页面的内容；旧内容保留在修订版本中"
+
+msgid "your own page stays as it is"
+msgstr "您自己的页面保持不变"
+
+msgid "you deleted this page; it is not made again"
+msgstr "您删除了此页面；不会重新创建"
+
+msgid "you changed this page yourself"
+msgstr "此页面是您自己修改的"
+
+msgid "Site name"
+msgstr "站点名称"
+
+msgid "What the home page shows"
+msgstr "首页显示的内容"
+
+msgid "Home page"
+msgstr "首页"
+
+msgid "Blog page"
+msgstr "博客页面"
+
+msgid "Posts per page"
+msgstr "每页文章数"
+
+msgid "Address format"
+msgstr "地址格式"
+
+msgid "Site language"
+msgstr "网站语言"
+
+msgid "Time zone"
+msgstr "时区"
+
+msgid "Date format"
+msgstr "日期格式"
+
+msgid "Time format"
+msgstr "时间格式"
+
+msgid "First day of the week"
+msgstr "一周的第一天"
+
+msgid "Site icon"
+msgstr "网站图标"
+
+msgid "Privacy policy page"
+msgstr "隐私政策页面"
+
+msgid "WooCommerce: currency"
+msgstr "WooCommerce：货币"
+
+msgid "WooCommerce: terms page"
+msgstr "WooCommerce：条款页面"
+
+msgid "Accent colour"
+msgstr "强调色"
+
+msgid "Brand"
+msgstr "品牌"
+
+msgid "Currency"
+msgstr "货币"
+
+msgid "Currencies"
+msgstr "货币"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Description"
+msgstr "描述"
+
+msgid "Features"
+msgstr "功能"
+
+msgid "Home page description"
+msgstr "首页描述"
+
+msgid "Home page title"
+msgstr "首页标题"
+
+msgid "Languages"
+msgstr "语言"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Share image"
+msgstr "分享图片"
+
+msgid "Organisation name"
+msgstr "组织名称"
+
+msgid "Organisation type"
+msgstr "组织类型"
+
+msgid "Primary colour"
+msgstr "主色"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Texts"
+msgstr "文字"
+
+msgid "Title"
+msgstr "标题"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Header"
+msgstr "页眉"
+
+msgid "Footer"
+msgstr "页脚"
+
+msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
+msgstr "无法安装缺少的插件。从 FluxWP 面板 › 软件包安装它们。"
+
+msgid "Done."
+msgstr "完成。"
+
+msgid "Step %1$d of %2$d is done."
+msgstr "已完成第 %1$d 步，共 %2$d 步。"
+
+msgid "Applied: %d changes."
+msgstr "应用:%d更改。"
+
+msgid "%d manually changed values were kept."
+msgstr "保留%d手动更改的值。"
+
+msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
+msgstr "撤消:%1$d。保持不变,因为它们后来更改了:%2$d。"
+
+msgid "Unknown field."
+msgstr "未知字段。"
+
+msgid "%s: write the colour as #RRGGBB."
+msgstr "%s：请以 #RRGGBB 格式填写颜色。"
+
+msgid "%s: this is not a valid address."
+msgstr "%s：地址无效。"
+
+msgid "Choose an image from the media library."
+msgstr "请从媒体库中选择图片。"
+
+msgid "Organisation profile edited in the admin"
+msgstr "在管理员中编辑的组织资料"
+
+msgid "Restored"
+msgstr "已恢复"
+
+msgid "Preset"
+msgstr "预设"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Sync"
+msgstr "同步"
+
+msgid "Undo"
+msgstr "撤消"
+
+msgid "Removal"
+msgstr "去除"
+
+msgid "Skipped"
+msgstr "跳过"
+
+msgid "Profile"
+msgstr "公司简介"
+
+msgid "Organisation profile"
+msgstr "组织简介"
+
+msgid "Plugin settings"
+msgstr "插件设置"
+
+msgid "Styles, templates and parts"
+msgstr "样式、模板和零件"
+
+msgid "Logo and site icon"
+msgstr "标志和网站图标"
+
+msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
+msgstr "导入的预设不能包含“$file”引用;内联编写主体或将预设安装为插件。"
+
+msgid "The preset could not be saved: the uploads folder is not writable."
+msgstr "无法保存预设：上传文件夹不可写。"
+
+msgid "\"%s\" imported. You can preview and apply it."
+msgstr "已导入“%s”。您可以预览并应用它。"
+
+msgid "Only pages and posts have a preview."
+msgstr "只有页面和文章可以预览。"
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "此预览已过期、已被打开或属于他人。请重新获取。"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "预览：尚未应用任何内容。该链接只能使用一次；请从“预设”页面重新打开。"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Spacing"
+msgstr "间距"
+
+msgid "Visibility"
+msgstr "可见性"
+
+msgid "Link name"
+msgstr "链接名称"
+
+msgid "Change of the page \"%s\""
+msgstr "页面“%s”的更改"
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "此更改所涉及的页面已不存在。请拒绝该更改。"
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "您无权编辑此更改所涉及的页面。"
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "页面区块需要 Flux Blocks，但它未启用。"
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "此提议之后页面已被修改。您看到的是与当前页面的差异。"
+
+msgid "A part of this change no longer fits the page:"
+msgstr "此更改的一部分已不适用于该页面："
+
+msgid "New section"
+msgstr "新区块"
+
+msgid "Section changes"
+msgstr "区块更改"
+
+msgid "Section moves"
+msgstr "区块移动"
+
+msgid "Section is removed"
+msgstr "区块移除"
+
+msgid "Everything on the page is replaced"
+msgstr "页面上的全部内容将被替换"
+
+msgid "Place %s"
+msgstr "第 %s 位"
+
+msgid "Whole page"
+msgstr "整个页面"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "页面在此期间已被修改。批准前请再次查看差异。"
+
+msgid "These parts do not work without the others:"
+msgstr "这些部分离开其他部分无法使用："
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s：其区块需要未启用的 Flux Blocks；该页面已跳过。"
+
+msgid "Summary"
+msgstr "摘要"
+
+msgid "Parent page"
+msgstr "上级页面"
+
+msgid "Page layout"
+msgstr "页面布局"
+
+msgid "Featured image"
+msgstr "特色图片"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "此网站没有区块类型“%s”，已跳过。"
+
+msgid "cannot be read, skipped."
+msgstr "无法读取，已跳过。"
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "页面上的区块属于已停用的插件，已跳过。"
+
+msgid "Order of the sections"
+msgstr "区块顺序"
+
+msgid "Connected · %d package"
+msgid_plural "Connected · %d packages"
+msgstr[0] "已连接·%d包"
+
+msgid "Leave empty to use the default server. https only."
+msgstr "留空以使用默认服务器。仅限 https。"
+
+msgid "chosen in the site's settings"
+msgstr "在网站设置中选定"
+
+msgid "by its name"
+msgstr "根据名称"
+
+msgid "by its address"
+msgstr "根据地址"
+
+msgid "by its layout"
+msgstr "根据布局"
+
+msgid "by what is on it"
+msgstr "根据内容"
+
+msgid "About page"
+msgstr "关于页面"
+
+msgid "Contact page"
+msgstr "联系页面"
+
+msgid "Donation page"
+msgstr "捐赠页面"
+
+msgid "Privacy page"
+msgstr "隐私页面"
+
+msgid "Cookie page"
+msgstr "Cookie 页面"
+
+msgid "Shop page"
+msgstr "商店页面"
+
+msgid "you kept your own page last time"
+msgstr "上次您保留了自己的页面"
+
+msgid "this preset made or filled it"
+msgstr "由此预设创建或填充"
+
+msgid "(no title)"
+msgstr "（无标题）"
+
+msgid "site name"
+msgstr "网站名称"
+
+msgid "tagline"
+msgstr "副标题"
+
+msgid "site logo"
+msgstr "网站徽标"
+
+msgid "site icon"
+msgstr "网站图标"
+
+msgid "shop address"
+msgstr "商店地址"
+
+msgid "sender of the shop emails"
+msgstr "商店邮件的发件人"
+
+msgid "page \"%s\""
+msgstr "页面“%s”"
+
+msgid "header and footer"
+msgstr "页眉和页脚"
+
+msgid "menu"
+msgstr "菜单"
+
+msgid "widgets"
+msgstr "小工具"
+
+msgid "Upload a PNG, JPG, WebP or GIF."
+msgstr "上传 PNG、JPG、WebP 或 GIF。"
+
+msgid "%d backup deleted."
+msgid_plural "%d backups deleted."
+msgstr[0] "%d备份已删除。"
+
+msgid "%d expired backup deleted."
+msgid_plural "%d expired backups deleted."
+msgstr[0] "%d已删除过期备份。"
+
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d天"
+
+msgid "Currently %1$d update backup, %2$s."
+msgid_plural "Currently %1$d update backups, %2$s."
+msgstr[0] "当前%1$d更新备份、%2$s。"
+
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] "%s记录"
+
+msgid "Flux Packages"
+msgstr "助焊剂包"
+
+msgid "No package selected to install or update."
+msgstr "未选择要安装或更新的软件包。"
+
+msgid "Back to updates"
+msgstr "返回更新"
+
+msgid "Installing %1$s version %2$s"
+msgstr "安装%1$s版本%2$s"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "No records."
+msgstr "没有记录。"
+
+msgid "Success ✓"
+msgstr "成功 ✓"
+
+msgid "version changed (%s)"
+msgstr "版本已更改(%s)"
+
+msgid "installed %s"
+msgstr "已安装%s"
+
+msgid "install failed"
+msgstr "安装失败"
+
+msgid "rolled back automatically (%s)"
+msgstr "自动回滚(%s)"
+
+msgid "update failed (%s)"
+msgstr "更新失败(%s)"
+
+msgid "updated (%s)"
+msgstr "已更新(%s)"
 
 msgid "Last check: %s"
 msgstr "最后检查:%s"
 
-msgid "Checking…"
-msgstr "正在检查..."
+msgid "%1$d packages, %2$d updates"
+msgstr "%1$d软件包、%2$d更新"
 
-msgid "Could not connect to the server."
-msgstr "无法连接到服务器。"
-
-msgid "%d update available"
-msgid_plural "%d updates available"
-msgstr[0] "%d可用更新"
-
-msgid "All up to date ✓"
-msgstr "全部是最新的 ✓"
+msgid "Test connection"
+msgstr "测试连接"
 
 msgid "Connection"
 msgstr "连接方式"
@@ -520,9 +1425,6 @@ msgstr "服务器地址"
 
 msgid "Set by the FLX_UPDATE_SERVER constant in wp-config.php."
 msgstr "由 wp-config.php 中的 FLX_UPDATE_SERVER 常量设置。"
-
-msgid "Leave empty to use the default server. https only."
-msgstr "留空以使用默认服务器。仅限 https。"
 
 msgid "Site key"
 msgstr "站点密钥"
@@ -536,128 +1438,8 @@ msgstr "已保存(输入新密钥进行更改)"
 msgid "Remove key"
 msgstr "移除钥匙"
 
-msgid "Get it from the update server's admin panel (/admin) with \"Add site\". Give each site its own key."
-msgstr "使用“添加站点”从更新服务器的管理面板 (/admin) 获取它。为每个站点提供自己的密钥。"
-
-msgid "Automatic updates"
-msgstr "自动更新"
-
-msgid "Install new versions of FluxWP packages automatically"
-msgstr "自动安装新版本的 FluxWP 软件包"
-
-msgid "When this is off, WordPress's per-plugin \"Enable auto-updates\" setting applies."
-msgstr "关闭此功能后,WordPress 每个插件的“启用自动更新”设置将适用。"
-
-msgid "Save and check"
-msgstr "保存并检查"
-
-msgid "No site key entered."
-msgstr "未输入站点密钥。"
-
-msgid "Could not reach the server: %s"
-msgstr "无法到达服务器:%s"
-
-msgid "Invalid site key. Compare it with config.php on the server."
-msgstr "站点密钥无效。将其与服务器上的 config.php 进行比较。"
-
-msgid "The server returned an unexpected response (HTTP %d)."
-msgstr "服务器返回意外响应 (HTTP%d)。"
-
-msgid "No notes for this version."
-msgstr "此版本没有注释。"
-
-msgid "Could not rename the package folder."
-msgstr "无法重命名包文件夹。"
-
-msgid "Update key"
-msgstr "更新密钥"
-
-msgid "No site key entered; FluxWP packages will not receive updates."
-msgstr "未输入站点密钥; FluxWP 软件包不会收到更新。"
-
-msgid "Not checked yet."
-msgstr "尚未检查。"
-
-msgid "Server connection works. Last check: %s."
-msgstr "服务器连接有效。最后检查:%s。"
-
-msgid "Update server"
-msgstr "更新服务器"
-
-msgid "FluxWP package updates"
-msgstr "FluxWP 软件包更新"
-
-msgid "Waiting for update: %s"
-msgstr "等待更新:%s"
-
-msgid "Updates"
-msgstr "更新"
-
-msgid "Connected"
-msgstr "已连接"
-
-msgid "Connection error"
-msgstr "连接错误"
-
-msgid "Not connected"
-msgstr "未连接"
-
-msgid "Not checked yet"
-msgstr "尚未检查"
-
-msgid "Recognized by the server as \"%1$s\" (%2$s)."
-msgstr "服务器将其识别为“%1$s”(%2$s)。"
-
-msgid "No site key entered. Get one from the update server's admin panel (/admin)."
-msgstr "未输入站点密钥。从更新服务器的管理面板 (/admin) 获取一个。"
-
-msgid "Connect to the server with \"Test connection\"."
-msgstr "使用“测试连接”连接到服务器。"
-
-msgid "Last check: %s ago"
-msgstr "最后检查:%s前"
-
-msgid "%1$d packages, %2$d updates"
-msgstr "%1$d软件包、%2$d更新"
-
-msgid "Test connection"
-msgstr "测试连接"
-
-msgid "Flux Packages"
-msgstr "助焊剂包"
-
-msgid "Update settings"
-msgstr "更新设置"
-
-msgid "No package selected for update."
-msgstr "没有选择更新包。"
-
-msgid "Updating plugins"
-msgstr "更新插件"
-
-msgid "Updating themes"
-msgstr "更新主题"
-
-msgid "Installing %1$s version %2$s"
-msgstr "安装%1$s版本%2$s"
-
-msgid "No records."
-msgstr "没有记录。"
-
-msgid "Back to updates"
-msgstr "返回更新"
-
-msgid "version changed (%s)"
-msgstr "版本已更改(%s)"
-
-msgid "rolled back automatically (%s)"
-msgstr "自动回滚(%s)"
-
-msgid "update failed (%s)"
-msgstr "更新失败(%s)"
-
-msgid "updated (%s)"
-msgstr "已更新(%s)"
+msgid "Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with \"Add site\". Give each site its own key."
+msgstr "可选。公共包不需要密钥;对于私人软件包,请通过“添加站点”从更新服务器面板 (/admin) 获取一个。为每个站点提供自己的密钥。"
 
 msgid "Post-update check"
 msgstr "更新后检查"
@@ -668,11 +1450,98 @@ msgstr "检查更新后网站是否仍然加载;如果失败则回滚包"
 msgid "Only HTTP 500 (critical error) triggers a rollback; network or firewall errors do not."
 msgstr "只有HTTP 500(严重错误)才会触发回滚;网络或防火墙错误则不会。"
 
-msgid "FluxWP packages"
-msgstr "FluxWP 包"
+msgid "Automatic updates"
+msgstr "自动更新"
 
-msgid "Update selected"
-msgstr "更新所选内容"
+msgid "Install new versions of FluxWP packages automatically"
+msgstr "自动安装新版本的 FluxWP 软件包"
+
+msgid "When this is off, WordPress's per-plugin \"Enable auto-updates\" setting applies."
+msgstr "关闭此功能后,WordPress 每个插件的“启用自动更新”设置将适用。"
+
+msgid "Usage data"
+msgstr "使用数据"
+
+msgid "Help us improve FluxWP (send usage data)"
+msgstr "帮助我们改进 FluxWP(发送使用数据)"
+
+msgid "Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time."
+msgstr "更新检查始终发送站点地址;服务器还会根据 IP 查找国家/地区,并且不存储 IP(强制记录)。启用后,更新检查还会发送 WordPress 和 PHP 版本、时区和语言,并且 FluxWP 插件版本和错误会匿名发送。关闭时,仅发送需要的更新,并且更新的工作方式相同。您可以随时在此处撤回同意。"
+
+msgid "KVKK Privacy Notice"
+msgstr "KVKK 隐私声明"
+
+msgid "Privacy Policy"
+msgstr "隐私政策"
+
+msgid "Terms of Use"
+msgstr "使用条款"
+
+msgid "Save and check"
+msgstr "保存并检查"
+
+msgid "Check for updates"
+msgstr "检查更新"
+
+msgid "Hide log"
+msgstr "隐藏日志"
+
+msgid "Settings saved and updates checked."
+msgstr "已保存设置并检查更新。"
+
+msgid "Updates checked."
+msgstr "检查更新。"
+
+msgid "Retention saved and applied to existing update backups."
+msgstr "保留已保存并应用于现有更新备份。"
+
+msgid "Filter packages"
+msgstr "成套材料"
+
+msgid "Updates available"
+msgstr "现有最新情况"
+
+msgid "Search plugins and themes"
+msgstr "搜索虫害和主题"
+
+msgid "Search plugins and themes…"
+msgstr "搜索插件和主题..."
+
+msgid "Only updates"
+msgstr "只有更新"
+
+msgid "Plugins, themes and updates"
+msgstr "成果、主题和更新"
+
+msgid "Activate installed"
+msgstr "激活已安装"
+
+msgid "Install / update selected"
+msgstr "安装/更新所选"
+
+msgid "Bulk action"
+msgstr "批量操作"
+
+msgid "Bulk actions"
+msgstr "批量操作"
+
+msgid "Activate"
+msgstr "激活"
+
+msgid "Deactivate"
+msgstr "停用"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Turn on automatic updates"
+msgstr "自动更新"
+
+msgid "Turn off automatic updates"
+msgstr "自动更新"
+
+msgid "Apply"
+msgstr "应用"
 
 msgid "Update all (%s)"
 msgstr "全部更新 (%s)"
@@ -680,14 +1549,41 @@ msgstr "全部更新 (%s)"
 msgid "Select all"
 msgstr "选择全部"
 
-msgid "Could not get the package list. Enter the key in Settings and click \"Test connection\"."
-msgstr "无法获取包裹列表。在“设置”中输入密钥,然后单击“测试连接”。"
+msgid "Package"
+msgstr "套餐"
+
+msgid "Auto-update"
+msgstr "自动化日期"
+
+msgid "The package list could not be fetched. Check the server address and key (if any) in Settings and press \"Test connection\"."
+msgstr "无法获取包列表。检查“设置”中的服务器地址和密钥(如果有),然后按“测试连接”。"
+
+msgid "Source: %s"
+msgstr "来源:%s"
+
+msgid "available from %d sources"
+msgstr "可从%d来源获得"
+
+msgid "Requires:"
+msgstr "要求:"
+
+msgid "Installed, inactive"
+msgstr "已安装,未激活"
+
+msgid "Not installed"
+msgstr "未安装"
+
+msgid "Update available"
+msgstr "可用更新"
+
+msgid "Up to date"
+msgstr "最新"
+
+msgid "Install"
+msgstr "安装"
 
 msgid "Change version"
 msgstr "更改版本"
-
-msgid "Version"
-msgstr "版本"
 
 msgid "older"
 msgstr "较老的"
@@ -701,11 +1597,83 @@ msgstr "首先进行备份。"
 msgid "Flux Backup is not installed: no backup will be taken."
 msgstr "Flux Backup 未安装:不会进行备份。"
 
+msgid "Nothing matches this filter."
+msgstr "这条过.器没有什么同比。"
+
 msgid "WordPress updates"
 msgstr "WordPress 更新"
 
 msgid "FluxWP themes and plugins are updated from your own update server instead of wordpress.org."
 msgstr "FluxWP 主题和插件是从您自己的更新服务器而不是 wordpress.org 更新的。"
+
+msgid "Remove this source? Packages installed from it stay on the site; they just stop receiving updates."
+msgstr "删除这个源吗?从它安装的软件包保留在站点上;他们只是停止接收更新。"
+
+msgid "Other sources"
+msgstr "其他来源"
+
+msgid "Packages are collected from these sources as well as the main server. If a package is in more than one source, it updates from the source it was installed from; if it is not installed, the source higher in the list wins."
+msgstr "包是从这些来源以及主服务器收集的。如果某个软件包位于多个源中,它将从安装它的源进行更新;如果未安装,则列表中较高的源获胜。"
+
+msgid "Source not added: %s"
+msgstr "未添加来源:%s"
+
+msgid "Source added and its packages loaded."
+msgstr "添加源并加载其包。"
+
+msgid "Source removed."
+msgstr "来源已删除。"
+
+msgid "Main server"
+msgstr "主服务器"
+
+msgid "Server"
+msgstr "服务器"
+
+msgid "Set under Connection above"
+msgstr "在上面的连接下设置"
+
+msgid "Key saved"
+msgstr "密钥已保存"
+
+msgid "GitHub (public)"
+msgstr "GitHub(公开)"
+
+msgid "Move up"
+msgstr "向上移动"
+
+msgid "Turn on"
+msgstr "打开"
+
+msgid "Turn off"
+msgstr "关闭"
+
+msgid "Add source"
+msgstr "添加来源"
+
+msgid "A public GitHub repository (with <slug>.zip on its releases) or a FluxWP update-server address. https only."
+msgstr "公共 GitHub 存储库(其版本中包含<slug>.zip)或 FluxWP 更新服务器地址。仅限 https。"
+
+msgid "Taken from the address if empty"
+msgstr "如果地址为空则取自该地址"
+
+msgid "Optional"
+msgstr "可选"
+
+msgid "Only for servers that require a key. The key is sent only to that server's address."
+msgstr "仅适用于需要密钥的服务器。密钥仅发送到该服务器的地址。"
+
+msgid "Code from this source runs on your site; only add sources you trust."
+msgstr "来自此来源的代码在您的网站上运行;仅添加您信任的来源。"
+
+msgid "Test and add"
+msgstr "测试并添加"
+
+msgid "Could not reach %1$s: %2$s Its packages are shown from the last known data."
+msgstr "无法到达%1$s:%2$s其包根据最后的已知数据显示。"
+
+msgid "Sources"
+msgstr "来源"
 
 msgid "A backup is taken before every update (Flux Backup)."
 msgstr "每次更新之前都会进行备份(Flux 备份)。"
@@ -716,17 +1684,38 @@ msgstr "备份"
 msgid "No backup before updates: the Flux Backup plugin is not installed or active."
 msgstr "更新前无备份:Flux 备份插件未安装或未激活。"
 
-msgid "Activate"
-msgstr "激活"
-
 msgid "Install Flux Backup"
 msgstr "安装通量备份"
 
-msgid "No FluxWP package updates yet."
-msgstr "尚未有 FluxWP 软件包更新。"
+msgid "Update backups are deleted automatically after"
+msgstr "更新后备份会自动删除"
+
+msgid "."
+msgstr "。"
+
+msgid "Update backup retention is set on the %s page (with Flux Backup 1.2.0 you can also change it here)."
+msgstr "更新备份保留在%s页面上设置(对于 Flux Backup 1.2.0,您也可以在此处更改它)。"
+
+msgid "Flux Backup settings"
+msgstr "通量备份设置"
+
+msgid "Delete all unlocked update backups? This cannot be undone."
+msgstr "删除所有解锁的更新备份?此操作无法撤消。"
+
+msgid "Delete all"
+msgstr "全部删除"
+
+msgid "History"
+msgstr "历史"
+
+msgid "No updates yet."
+msgstr "尚未更新 。"
 
 msgid "Date"
 msgstr "日期"
+
+msgid "Action"
+msgstr "行动"
 
 msgid "By"
 msgstr "由"
@@ -739,88 +1728,6 @@ msgstr "成功"
 
 msgid "Error"
 msgstr "错误"
-
-msgid "Automatic"
-msgstr "自动"
-
-msgid "Open backup"
-msgstr "打开备份"
-
-msgid "Install version %2$s of %1$s?"
-msgstr "安装%1$s版本%2$s吗?"
-
-msgid "Package did not change; the installation may have failed."
-msgstr "包裹没有变化;安装可能失败。"
-
-msgid "Success ✓"
-msgstr "成功 ✓"
-
-msgid "Rolled back to the previous version automatically."
-msgstr "自动回滚到之前的版本。"
-
-msgid "Previous version not found; restore it manually."
-msgstr "未找到以前的版本;手动恢复它。"
-
-msgid "This version is not on the server."
-msgstr "该版本不在服务器上。"
-
-msgid "Package is not installed on this site."
-msgstr "此站点上未安装软件包。"
-
-msgid "Before %1$s %2$s → %3$s"
-msgstr "%1$s之前%2$s→%3$s"
-
-msgid "Backup failed, nothing was changed: %s"
-msgstr "备份失败,没有任何更改:%s"
-
-msgid "Installation failed."
-msgstr "安装失败。"
-
-msgid "The site failed after the update (HTTP 500: %s)."
-msgstr "更新后站点失败(HTTP 500:%s)。"
-
-msgid "Site check could not run (no connection)."
-msgstr "站点检查无法运行(无连接)。"
-
-msgid "Site check returned HTTP %d; not treated as a failure."
-msgstr "站点检查返回 HTTP%d;不被视为失败。"
-
-msgid "%d backup deleted."
-msgid_plural "%d backups deleted."
-msgstr[0] "%d备份已删除。"
-
-msgid "Retention saved and applied to existing update backups."
-msgstr "保留已保存并应用于现有更新备份。"
-
-msgid "%d expired backup deleted."
-msgid_plural "%d expired backups deleted."
-msgstr[0] "%d已删除过期备份。"
-
-msgid "Update backups are deleted automatically after"
-msgstr "更新后备份会自动删除"
-
-msgid "%d day"
-msgid_plural "%d days"
-msgstr[0] "%d天"
-
-msgid "."
-msgstr "。"
-
-msgid "Flux Backup settings"
-msgstr "通量备份设置"
-
-msgid "Update backup retention is set on the %s page (with Flux Backup 1.2.0 you can also change it here)."
-msgstr "更新备份保留在%s页面上设置(对于 Flux Backup 1.2.0,您也可以在此处更改它)。"
-
-msgid "Currently %1$d update backup, %2$s."
-msgid_plural "Currently %1$d update backups, %2$s."
-msgstr[0] "当前%1$d更新备份、%2$s。"
-
-msgid "Delete all unlocked update backups? This cannot be undone."
-msgstr "删除所有解锁的更新备份?此操作无法撤消。"
-
-msgid "Delete all"
-msgstr "全部删除"
 
 msgid "Deleted"
 msgstr "已删除"
@@ -837,8 +1744,11 @@ msgstr "已于%s删除"
 msgid "Open"
 msgstr "打开"
 
-msgid "Delete"
-msgstr "删除"
+msgid "Delete this backup? It also holds the backup of the other packages in the same bulk update. This cannot be undone."
+msgstr "删除这个备份吗?它还保存同一批量更新中其他包的备份。此操作无法撤消。"
+
+msgid "Open backup"
+msgstr "打开备份"
 
 msgid "Delete the selected update backups? This cannot be undone."
 msgstr "删除选定的更新备份吗?此操作无法撤消。"
@@ -846,15 +1756,14 @@ msgstr "删除选定的更新备份吗?此操作无法撤消。"
 msgid "Delete selected backups"
 msgstr "删除选定的备份"
 
-msgid "%s item"
-msgid_plural "%s items"
-msgstr[0] "%s项目"
-
 msgid "First page"
 msgstr "第一页"
 
 msgid "Previous page"
 msgstr "上一页"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d或%2$d"
 
 msgid "Next page"
 msgstr "下一页"
@@ -862,44 +1771,32 @@ msgstr "下一页"
 msgid "Last page"
 msgstr "最后一页"
 
-msgid "%1$d of %2$d"
-msgstr "%1$d或%2$d"
+msgid "Close preview"
+msgstr "关闭预览"
 
-msgid "Delete this backup? It also holds the backup of the other packages in the same bulk update. This cannot be undone."
-msgstr "删除这个备份吗?它还保存同一批量更新中其他包的备份。此操作无法撤消。"
+msgid "Open on website"
+msgstr "在网站上打开"
 
-msgid "No package selected to install or update."
-msgstr "未选择要安装或更新的软件包。"
+msgid "For full details and more examples, visit the website."
+msgstr "有关完整详细信息和更多示例,请访问该网站。"
 
-msgid "installed %s"
-msgstr "已安装%s"
+msgid "Example screenshots"
+msgstr "截图示例"
 
-msgid "install failed"
-msgstr "安装失败"
+msgid "No preview images are available yet."
+msgstr "目前还没有可用的预览图像。"
 
-msgid "Hide log"
-msgstr "隐藏日志"
+msgid "A short overview is not available yet."
+msgstr "目前还没有简短的概述。"
 
-msgid "Show log"
-msgstr "显示日志"
-
-msgid "Activate installed"
-msgstr "激活已安装"
-
-msgid "Install / update selected"
-msgstr "安装/更新所选"
-
-msgid "Requires:"
-msgstr "要求:"
-
-msgid "Active"
-msgstr "活跃"
-
-msgid "Installed, inactive"
-msgstr "已安装,未激活"
+msgid "Preview image %d"
+msgstr "预览图像%d"
 
 msgid "%1$s requires %2$s (%3$s)."
 msgstr "%1$s需要%2$s(%3$s)。"
+
+msgid "Checking…"
+msgstr "正在检查..."
 
 msgid "not installed"
 msgstr "未安装"
@@ -924,6 +1821,12 @@ msgstr "%1$s已取消选择:没有%2$s就无法工作。"
 
 msgid "For %1$s these will also be installed and activated: %2$s. Continue?"
 msgstr "对于%1$s,还将安装并激活这些:%2$s。继续?"
+
+msgid "Install version %2$s of %1$s?"
+msgstr "安装%1$s版本%2$s吗?"
+
+msgid "Delete these packages from the site? Their files will be removed. %s"
+msgstr "从网站上删除这些包吗?他们的文件将被删除。%s"
 
 msgid "Preparing…"
 msgstr "正在准备......"
@@ -955,20 +1858,20 @@ msgstr "服务器未响应 (%s)。检查历史记录和系统检查。"
 msgid "An install/update is running. Leaving the page may interrupt it."
 msgstr "安装/更新正在运行。离开页面可能会中断它。"
 
-msgid "Installing %s…"
-msgstr "正在安装%s..."
+msgid "Show log"
+msgstr "显示日志"
 
 msgid "Installing %s from wordpress.org…"
 msgstr "从 wordpress.org 安装%s..."
-
-msgid "Activating %s…"
-msgstr "激活%s..."
 
 msgid "Updating %s (backup first)…"
 msgstr "正在更新%s(先备份)..."
 
 msgid "Changing the version of %s (backup first)…"
 msgstr "更改%s的版本(先备份)..."
+
+msgid "Updating %s…"
+msgstr "Updating %s ..."
 
 msgid "Installing…"
 msgstr "正在安装..."
@@ -985,38 +1888,86 @@ msgstr "更改版本..."
 msgid "Queued"
 msgstr "排队"
 
+msgid "Retry failed ones"
+msgstr "重试失败失败者"
+
 msgid "Done"
 msgstr "完成"
 
-msgid "(required by %s)"
-msgstr "(%s要求)"
+msgid "The package is not installed."
+msgstr "该软件包未安装。"
 
-msgid "%1$s installed%2$s."
-msgstr "%1$s安装了%2$s。"
+msgid "%s was not updated: WordPress sees no update for it. Click \"Check for updates\" and try again."
+msgstr "%s未更新:WordPress 未发现任何更新。单击“检查更新”并重试。"
 
-msgid "%1$s was not activated: %2$s must be installed and active first."
-msgstr "%1$s未激活:必须首先安装并激活%2$s。"
+msgid "Download failed: the temporary folder (%s) is not writable. Ask your host to check folder permissions."
+msgstr "下载失败:临时文件夹(%s)不可写。请联系主机商检查文件夹权限。"
 
-msgid "%1$s could not be activated: %2$s"
-msgstr "%1$s无法激活:%2$s"
+msgid "Download failed: the disk is full (%s free). Delete old backups (Flux Backup) or other large files, then try again."
+msgstr "下载失败:磁盘已满(剩余 %s)。请删除旧备份(Flux Backup)或其他大文件后重试。"
 
-msgid "%s activated."
-msgstr "%s已激活。"
+msgid "Download failed: the file that arrived is not a zip (%s). A firewall or proxy may be changing the response, or the disk may be full."
+msgstr "下载失败:收到的文件不是 zip(%s)。可能是防火墙或代理修改了响应,或磁盘已满。"
 
-msgid "%s: you are not allowed to install."
-msgstr "%s:不允许您安装。"
+msgid "Download failed: the file could not be saved, the disk may be full (%s). Delete old backups (Flux Backup) or other large files, then try again."
+msgstr "下载失败:无法保存文件,磁盘可能已满(%s)。请删除旧备份(Flux Backup)或其他大文件后重试。"
 
-msgid "Could not download %1$s from wordpress.org: %2$s"
-msgstr "无法从 wordpress.org 下载%1$s:%2$s"
+msgid "Download failed: the connection timed out (%s)."
+msgstr "下载失败:连接超时(%s)。"
 
-msgid "no download link"
-msgstr "没有下载链接"
+msgid "Download failed: the server could not be reached (%s)."
+msgstr "下载失败:无法连接服务器(%s)。"
 
-msgid "unknown error"
-msgstr "未知错误"
+msgid "The site key was refused or this package is not allowed for it. Check the key in FluxWP Panel › Settings."
+msgstr "站点密钥被拒绝,或此软件包不允许该密钥使用。请在 FluxWP Panel › 设置 中检查密钥。"
 
-msgid "%1$s could not be installed: %2$s"
-msgstr "无法安装%1$s:%2$s"
+msgid "This version is no longer on the server. Click \"Check for updates\" and try again."
+msgstr "服务器上已没有此版本。请点击“检查更新”后重试。"
+
+msgid "Too many requests in a short time. Wait a minute and try again."
+msgstr "短时间内请求过多。请等待一分钟后重试。"
+
+msgid "The update server had a temporary error. Try again in a minute."
+msgstr "更新服务器出现临时错误。请一分钟后重试。"
+
+msgid "Download failed (HTTP %1$d: %2$s). %3$s"
+msgstr "下载失败(HTTP %1$d:%2$s)。%3$s"
+
+msgid "Before updating %d packages"
+msgstr "更新前 %d 包 包"
+
+msgid "Package did not change; the installation may have failed."
+msgstr "包裹没有变化;安装可能失败。"
+
+msgid "Rolled back to the previous version automatically."
+msgstr "自动回滚到之前的版本。"
+
+msgid "Previous version not found; restore it manually."
+msgstr "未找到以前的版本;手动恢复它。"
+
+msgid "This version is not on the server."
+msgstr "该版本不在服务器上。"
+
+msgid "Package is not installed on this site."
+msgstr "此站点上未安装软件包。"
+
+msgid "Before %1$s %2$s → %3$s"
+msgstr "%1$s之前%2$s→%3$s"
+
+msgid "Backup failed, nothing was changed: %s"
+msgstr "备份失败,没有任何更改:%s"
+
+msgid "Installation failed."
+msgstr "安装失败。"
+
+msgid "The site failed after the update (HTTP 500: %s)."
+msgstr "更新后站点失败(HTTP 500:%s)。"
+
+msgid "Site check could not run (no connection)."
+msgstr "站点检查无法运行(无连接)。"
+
+msgid "Site check returned HTTP %d; not treated as a failure."
+msgstr "站点检查返回 HTTP%d;不被视为失败。"
 
 msgid "%s is already installed."
 msgstr "%s已安装。"
@@ -1036,102 +1987,35 @@ msgstr "%s未安装,因此无法激活。"
 msgid "%s is already active."
 msgstr "%s已激活。"
 
-msgid "Unknown action."
-msgstr "未知的行动。"
+msgid "%1$s was not activated: %2$s must be installed and active first."
+msgstr "%1$s未激活:必须首先安装并激活%2$s。"
 
-msgid "The package is not installed."
-msgstr "该软件包未安装。"
+msgid "%1$s could not be activated: %2$s"
+msgstr "%1$s无法激活:%2$s"
 
-msgid "%s was not updated: WordPress sees no update for it. Click \"Check for updates\" and try again."
-msgstr "%s未更新:WordPress 未发现任何更新。单击“检查更新”并重试。"
+msgid "%s: you are not allowed to install."
+msgstr "%s:不允许您安装。"
 
-msgid "Source: %s"
-msgstr "来源:%s"
+msgid "Could not download %1$s from wordpress.org: %2$s"
+msgstr "无法从 wordpress.org 下载%1$s:%2$s"
 
-msgid "available from %d sources"
-msgstr "可从%d来源获得"
+msgid "no download link"
+msgstr "没有下载链接"
 
-msgid "Remove this source? Packages installed from it stay on the site; they just stop receiving updates."
-msgstr "删除这个源吗?从它安装的软件包保留在站点上;他们只是停止接收更新。"
+msgid "unknown error"
+msgstr "未知错误"
 
-msgid "Off"
-msgstr "关闭"
+msgid "This FluxWP package address is not in the expected signed form, so it was not installed. Contact FluxWP support."
+msgstr "This FluxWP 包件地址不是预期的签名形式,因此没有安装。 FluxWP support."
 
-msgid "Connected · %d package"
-msgid_plural "Connected · %d packages"
-msgstr[0] "已连接·%d包"
+msgid "The package signature could not be downloaded (%s). The package was not installed. Try again in a minute."
+msgstr "无法下载货包签字(%s),包件没有安装,一分钟就再次 installed。"
 
-msgid "Other sources"
-msgstr "其他来源"
+msgid "%1$s %2$s has no valid FluxWP signature (HTTP %3$d), so it was not installed. Check for updates later or contact FluxWP support."
+msgstr "%1$s %2$s 无有效 FluxWP 签署(HTTP) %3$d因而没有安装。 FluxWP support."
 
-msgid "Packages are collected from these sources as well as the main server. If a package is in more than one source, it updates from the source it was installed from; if it is not installed, the source higher in the list wins."
-msgstr "包是从这些来源以及主服务器收集的。如果某个软件包位于多个源中,它将从安装它的源进行更新;如果未安装,则列表中较高的源获胜。"
-
-msgid "Source not added: %s"
-msgstr "未添加来源:%s"
-
-msgid "Source added and its packages loaded."
-msgstr "添加源并加载其包。"
-
-msgid "Source removed."
-msgstr "来源已删除。"
-
-msgid "Name"
-msgstr "名称"
-
-msgid "Main server"
-msgstr "主服务器"
-
-msgid "Server"
-msgstr "服务器"
-
-msgid "Set under Connection above"
-msgstr "在上面的连接下设置"
-
-msgid "Key saved"
-msgstr "密钥已保存"
-
-msgid "GitHub (public)"
-msgstr "GitHub(公开)"
-
-msgid "Move up"
-msgstr "向上移动"
-
-msgid "Turn off"
-msgstr "关闭"
-
-msgid "Turn on"
-msgstr "打开"
-
-msgid "Add source"
-msgstr "添加来源"
-
-msgid "A public GitHub repository (with <slug>.zip on its releases) or a FluxWP update-server address. https only."
-msgstr "公共 GitHub 存储库(其版本中包含<slug>.zip)或 FluxWP 更新服务器地址。仅限 https。"
-
-msgid "Taken from the address if empty"
-msgstr "如果地址为空则取自该地址"
-
-msgid "Optional"
-msgstr "可选"
-
-msgid "Only for servers that require a key. The key is sent only to that server's address."
-msgstr "仅适用于需要密钥的服务器。密钥仅发送到该服务器的地址。"
-
-msgid "Code from this source runs on your site; only add sources you trust."
-msgstr "来自此来源的代码在您的网站上运行;仅添加您信任的来源。"
-
-msgid "Test and add"
-msgstr "测试并添加"
-
-msgid "Could not reach %1$s: %2$s Its packages are shown from the last known data."
-msgstr "无法到达%1$s:%2$s其包根据最后的已知数据显示。"
-
-msgid "Sources"
-msgstr "来源"
-
-msgid "Update source: %s"
-msgstr "更新来源:%s"
+msgid "The FluxWP signature of %1$s %2$s does not match the downloaded file, so it was not installed. The package may have been changed on the way or on the server. Contact FluxWP support."
+msgstr "The FluxWP 签字 %1$s %2$s 不能与下载的档案相匹配,因此没有安装,包件可能在服务器上或服务器上有所改动。 FluxWP support."
 
 msgid "The GitHub address is not in owner/repo form."
 msgstr "GitHub 地址不是所有者/存储库形式。"
@@ -1154,14 +2038,11 @@ msgstr "该来源已在列表中。"
 msgid "The source could not be tested."
 msgstr "无法测试来源。"
 
-msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
-msgstr "无需密钥即可连接 (%s):公共包可用。输入私有包的站点密钥。"
+msgid "Could not reach the server: %s"
+msgstr "无法到达服务器:%s"
 
-msgid "Optional. Public packages need no key; for private packages, get one from the update server panel (/admin) with \"Add site\". Give each site its own key."
-msgstr "可选。公共包不需要密钥;对于私人软件包,请通过“添加站点”从更新服务器面板 (/admin) 获取一个。为每个站点提供自己的密钥。"
-
-msgid "The package list could not be fetched. Check the server address and key (if any) in Settings and press \"Test connection\"."
-msgstr "无法获取包列表。检查“设置”中的服务器地址和密钥(如果有),然后按“测试连接”。"
+msgid "The update server did not answer this time (%s). The last known package list is shown; it is checked again in a few minutes."
+msgstr "更新服务器此次未响应（%s）。显示的是上次获取的软件包列表；几分钟后会再次检查。"
 
 msgid "This server does not serve updates without a key; enter a site key."
 msgstr "如果没有密钥,该服务器不提供更新;输入站点密钥。"
@@ -1169,158 +2050,219 @@ msgstr "如果没有密钥,该服务器不提供更新;输入站点密钥。"
 msgid "Invalid site key. Try it with \"Test an existing key\" in the update server panel (/admin)."
 msgstr "站点密钥无效。使用更新服务器面板 (/admin) 中的“测试现有密钥”进行尝试。"
 
-msgid "No key: only public packages are available."
-msgstr "无密钥:仅提供公共包。"
+msgid "The server returned an unexpected response (HTTP %d)."
+msgstr "服务器返回意外响应 (HTTP%d)。"
 
 msgid "The site key is disabled on the server; only public packages are available."
 msgstr "站点密钥在服务器上被禁用;仅提供公共包。"
 
-msgid "Bulk action"
-msgstr "批量操作"
+msgid "Next attempt: %s."
+msgstr "下一次尝试:%s。"
 
-msgid "Bulk actions"
-msgstr "批量操作"
+msgid "Support and feedback: %s"
+msgstr "支持和反馈:%s"
 
-msgid "Deactivate"
-msgstr "停用"
+msgid "Update distribution is temporarily paused on the server. Nothing is wrong with your site; updates will resume when distribution is turned back on."
+msgstr "服务器上的更新分发暂时暂停。您的网站没有任何问题;重新打开分发后,更新将恢复。"
 
-msgid "Inactive"
-msgstr "不活跃"
+msgid "The update server does not accept requests from this site's country. Contact the server administrator for access."
+msgstr "更新服务器不接受来自该站点所在国家/地区的请求。请联系服务器管理员获取访问权限。"
 
-msgid "%d package activated."
-msgid_plural "%d packages activated."
-msgstr[0] "%d软件包已激活。"
+msgid "The update server does not accept keyless requests from this site's country. Enter a site key or contact the server administrator."
+msgstr "更新服务器不接受来自该站点所在国家/地区的无密钥请求。输入站点密钥或联系服务器管理员。"
 
-msgid "%d package deactivated."
-msgid_plural "%d packages deactivated."
-msgstr[0] "%d软件包已停用。"
+msgid "This server has turned off keyless updates. Enter a site key to keep receiving packages."
+msgstr "该服务器已关闭无密钥更新。输入站点密钥以继续接收包裹。"
 
-msgid "%d package deleted."
-msgid_plural "%d packages deleted."
-msgstr[0] "%d软件包已删除。"
+msgid "The site key is disabled on the server and keyless updates are off, so no packages are available. Ask the server administrator to re-enable the key."
+msgstr "服务器上的站点密钥已禁用,并且无密钥更新已关闭,因此没有可用的软件包。请服务器管理员重新启用该密钥。"
 
-msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
-msgstr "已跳过(已处于该状态、活动主题或 FluxWP 面板):%s。"
+msgid "The server cannot respond right now (HTTP %d)."
+msgstr "服务器现在无法响应 (HTTP%d)。"
 
-msgid "Failed: %s."
-msgstr "失败:%s。"
+msgid "Distribution paused"
+msgstr "分发暂停"
 
-msgid "Delete these packages from the site? Their files will be removed. %s"
-msgstr "从网站上删除这些包吗?他们的文件将被删除。%s"
+msgid "Blocked in this region"
+msgstr "该地区被封锁"
 
-msgid "Setup wizard"
-msgstr "设置向导"
+msgid "Site key required"
+msgstr "需要站点密钥"
 
-msgid "FluxWP demo"
-msgstr "FluxWP 演示"
+msgid "Site key disabled"
+msgstr "站点密钥已禁用"
 
-msgid "Sample home page, products and menus."
-msgstr "示例主页、产品和菜单。"
+msgid "No notes for this version."
+msgstr "此版本没有注释。"
 
-msgid "Blank"
-msgstr "空白"
+msgid "Could not rename the package folder."
+msgstr "无法重命名包文件夹。"
 
-msgid "Theme and colour only"
-msgstr "仅主题和颜色"
+msgid "Not checked yet."
+msgstr "尚未检查。"
 
-msgid "Anthracite"
-msgstr "Anthracite"
+msgid "Server connection works. Last check: %s."
+msgstr "服务器连接有效。最后检查:%s。"
 
-msgid "Blue"
-msgstr "蓝色"
+msgid "No key: only public packages are available."
+msgstr "无密钥:仅提供公共包。"
 
-msgid "Teal"
-msgstr "青色"
+msgid "Update server"
+msgstr "更新服务器"
 
-msgid "Indigo"
-msgstr "靛蓝"
+msgid "Check now"
+msgstr "立即查看"
 
-msgid "Forest"
-msgstr "森林"
+msgid "Update source: %s"
+msgstr "更新来源:%s"
 
-msgid "Connect e-mail"
-msgstr "连接电子邮件"
+msgid "FluxWP package updates"
+msgstr "FluxWP 软件包更新"
 
-msgid "Without SMTP, receipts and notifications are not delivered."
-msgstr "如果没有 SMTP,则不会发送收据和通知。"
+msgid "Waiting for update: %s"
+msgstr "等待更新:%s"
 
-msgid "Flux Mail › Settings"
-msgstr "Flux 邮件 › 设置"
+msgid "Updates"
+msgstr "更新"
 
-msgid "Upload your logo"
-msgstr "上传您的徽标"
+msgid "%d update"
+msgid_plural "%d updates"
+msgstr[0] "%d 更新"
 
-msgid "Used in the admin and in e-mails."
-msgstr "用于管理和电子邮件。"
+msgid "Translations"
+msgstr "翻译"
 
-msgid "Settings › Admin theme"
-msgstr "设置 › 管理主题"
+msgid "New translations: %s"
+msgstr "新的译文:%s"
 
-msgid "Add an AI key"
-msgstr "添加 AI 密钥"
+msgid "All translations are up to date."
+msgstr "所有译文都更新。"
 
-msgid "Needed for assistants and AI tools."
-msgstr "助理和人工智能工具所需。"
+msgid "On for all FluxWP packages (FluxWP Panel › Settings)."
+msgstr "人人共享 FluxWP 包 件FluxWP 小组讨论。"
 
-msgid "Flux AI & MCP › Settings"
-msgstr "Flux AI 和 MCP › 设置"
+msgid "No download available"
+msgstr "无下载"
 
-msgid "The setup wizard needs JavaScript."
-msgstr "设置向导需要 JavaScript。"
+msgid "Not installed: %s"
+msgstr "未安装:%s"
 
-msgid "Go to the Packages screen."
-msgstr "转到包屏幕。"
+msgid "WordPress.org still offers a newer translation: %s. The file could not be written or the language folder is read-only."
+msgstr "WordPress .org 仍然提供新的译文:%s . 文档无法写成,或语言fold览。"
 
-msgid "Site name: %s"
-msgstr "站点名称:%s"
+msgid "%s updated."
+msgstr "%s 更新。"
 
-msgid "The FluxWP theme is not installed."
-msgstr "FluxWP 主题未安装。"
+msgid "Install and activate missing plugins"
+msgstr "安装并激活缺少的插件"
 
-msgid "You are not allowed to switch themes."
-msgstr "不允许您切换主题。"
+msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
+msgstr "预设可一步设置网站:组织配置文件、插件设置、颜色、页眉/页脚、模板、页面和菜单。您在管理中所做的更改永远不会被覆盖;经您批准后,更新将在下面一一应用。"
 
-msgid "FluxWP theme is active."
-msgstr "FluxWP 主题已激活。"
+msgid "Export / import"
+msgstr "出口/进口"
 
-msgid "No preset applied (Blank)."
-msgstr "未应用预设(空白)。"
+msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
+msgstr "没有安装预设。安装预设插件(例如 Örnek Preset)或从“导出/导入”选项卡导入 JSON。"
 
-msgid "You are not allowed to apply presets."
-msgstr "不允许您应用预设。"
+msgid "Invalid"
+msgstr "无效"
 
-msgid "The preset is already applied."
-msgstr "预设已应用。"
+msgid "Applied · %s"
+msgstr "Applied ·%s"
 
-msgid "Preset not found. If the package is installed, apply it under Appearance › Presets."
-msgstr "未找到预设。如果安装了该软件包,请在“外观”>“预设”下应用它。"
+msgid "Not applied"
+msgstr "未应用"
 
-msgid "%s preset applied."
-msgstr "已应用%s预设。"
+msgid "Missing: %s. These parts are skipped."
+msgstr "缺少:%s。这些部分被跳过。"
 
-msgid "Setup finished."
-msgstr "设置完成。"
+msgid "Preview and apply"
+msgstr "预览并应用"
 
-msgid "Wizard skipped."
-msgstr "向导跳过。"
+msgid "Fill empty values only"
+msgstr "仅填充空值"
 
-msgid "Colour unchanged."
-msgstr "颜色不变。"
+msgid "Compare again"
+msgstr "再比较一下"
 
-msgid "You are not allowed to edit the appearance."
-msgstr "您无权编辑外观。"
+msgid "Remove preset"
+msgstr "删除预设"
 
-msgid "The active theme does not support colour styles."
-msgstr "活动主题不支持颜色样式。"
+msgid "Pending updates"
+msgstr "待更新"
 
-msgid "The theme has no %s colour style."
-msgstr "主题没有%s颜色样式。"
+msgid "Skip"
+msgstr "跳过"
 
-msgid "Could not create the global styles record."
-msgstr "无法创建全局样式记录。"
+msgid "Patches awaiting approval"
+msgstr "补丁等待批准"
 
-msgid "Colour style: %s"
-msgstr "颜色风格:%s"
+msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
+msgstr "来自 Flux AI 聊天或外部 MCP 客户端的更改提案在此等待批准。"
+
+msgid "Reject"
+msgstr "拒绝"
+
+msgid "Media"
+msgstr "媒体"
+
+msgid "What"
+msgstr "什么"
+
+msgid "Now"
+msgstr "现在"
+
+msgid "Apply anyway"
+msgstr "反反反反反反反套用"
+
+msgid "Show unchanged rows too"
+msgstr "也显示未更改的行"
+
+msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
+msgstr "组织身份。插件从此处读取姓名、签名、WhatsApp、IBAN 和类似详细信息。首次安装时预设会填充它;预设更新永远不会覆盖您在此处更改的值。"
+
+msgid "Nothing applied yet."
+msgstr "尚未应用任何内容。"
+
+msgid "Time"
+msgstr "时间"
+
+msgid "Export this site as a preset"
+msgstr "将此网站导出为预设"
+
+msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
+msgstr "将站点的当前状态下载为 flx-preset/1 JSON 文件。密码、API 密钥和令牌等秘密永远不会写入文件。"
+
+msgid "Download JSON"
+msgstr "下载 JSON"
+
+msgid "Import preset"
+msgstr "导入预设"
+
+msgid "Import"
+msgstr "进口"
+
+msgid "An imported preset is not applied; preview and apply it in the Presets tab."
+msgstr "不应用导入的预设;预览并在“预设”选项卡中应用它。"
+
+msgid "AI and MCP"
+msgstr "人工智能和MCP"
+
+msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
+msgstr "Flux AI 聊天和 Flux MCP 工具(preset_schema、preset_export、preset_patch_preview、preset_patch_apply、preset_revert、preset_history)通过补丁编辑站点。在聊天中,每个补丁在应用之前都会请求批准。"
+
+msgid "Apply patches from external MCP clients without waiting for approval"
+msgstr "应用来自外部 MCP 客户端的补丁,无需等待批准"
+
+msgid "Installing %s"
+msgstr "安装%s"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "FluxWP packages"
+msgstr "FluxWP 包"
 
 msgid "Step %1$s of %2$s"
 msgstr "%2$s的步骤%1$s"
@@ -1355,9 +2297,6 @@ msgstr "我自己设置一下"
 msgid "About 3 minutes"
 msgstr "约3分钟"
 
-msgid "Plugins"
-msgstr "插件"
-
 msgid "Updates first"
 msgstr "先更新"
 
@@ -1378,9 +2317,6 @@ msgstr "FluxWP 面板已更新。在新版本上重新打开向导..."
 
 msgid "Updates could not be completed: %s Setup does not continue until the updates are done."
 msgstr "更新无法完成:%s更新完成后,安装程序才会继续。"
-
-msgid "Try again"
-msgstr "再试一次"
 
 msgid "Go to Packages"
 msgstr "前往套餐"
@@ -1403,9 +2339,6 @@ msgstr "没有这些继续"
 msgid "Recommended"
 msgstr "推荐"
 
-msgid "Block theme with shop, donation and company page templates."
-msgstr "带有商店、捐赠和公司页面模板的块主题。"
-
 msgid "Appearance"
 msgstr "外观"
 
@@ -1420,9 +2353,6 @@ msgstr "颜色"
 
 msgid "The theme and plugins share this colour."
 msgstr "主题和插件共享这种颜色。"
-
-msgid "Site name"
-msgstr "站点名称"
 
 msgid "Also shown in e-mails and certificates."
 msgstr "还显示在电子邮件和证书中。"
@@ -1517,47 +2447,8 @@ msgstr "FluxWP主题"
 msgid "Activating the theme"
 msgstr "激活主题"
 
-msgid "Ready"
-msgstr "准备好"
-
-msgid "Opening the final screen."
-msgstr "打开最终屏幕。"
-
-msgid "Could not reach the server. Check your connection and try again."
-msgstr "无法到达服务器。检查您的连接并重试。"
-
 msgid "Could not reach the update server; the package list is empty. Check the server under FluxWP Panel › Settings. The theme and preset can still be applied."
 msgstr "无法到达更新服务器;包列表为空。检查 FluxWP 面板 › 设置下的服务器。主题和预设仍然可以应用。"
-
-msgid "Flux Updater is now part of FluxWP Panel; the old plugin was deactivated and its settings were kept. You can delete it from the Plugins screen."
-msgstr "Flux Updater 现在是 FluxWP Panel 的一部分;旧插件已停用并保留其设置。您可以从插件屏幕中将其删除。"
-
-msgid "Store"
-msgstr "商店"
-
-msgid "Flux Commerce: sales dashboard, customers, reports and bank transfer with receipts."
-msgstr "Flux Commerce:销售仪表板、客户、报告和带有收据的银行转账。"
-
-msgid "Nonprofit and donations"
-msgstr "非营利组织和捐赠"
-
-msgid "Flux Donate and Flux Certificates: donation types, a one-page checkout and a certificate in every donor's name."
-msgstr "Flux 捐赠和 Flux 证书:捐赠类型、一页结帐和每个捐赠者姓名的证书。"
-
-msgid "Admin theme"
-msgstr "管理主题"
-
-msgid "Flux Admin: a redesigned admin panel with a command palette, mobile menu and light/dark mode."
-msgstr "Flux Admin:重新设计的管理面板,带有命令面板、移动菜单和明/暗模式。"
-
-msgid "Communication"
-msgstr "通讯"
-
-msgid "Other"
-msgstr "其他"
-
-msgid "Other FluxWP packages."
-msgstr "其他 FluxWP 软件包。"
 
 msgid "Plugins · %1$s of %2$s"
 msgstr "插件 ·%1$s或%2$s"
@@ -1570,45 +2461,6 @@ msgstr "激活"
 
 msgid "The admin theme and the kind of site: a store or a nonprofit. Pick one kind; you can install the other later."
 msgstr "管理主题和网站类型:商店或非营利组织。选择一种;您可以稍后安装另一个。"
-
-msgid "Blog"
-msgstr "博客"
-
-msgid "About us"
-msgstr "关于我们"
-
-msgid "FAQ"
-msgstr "常见问题解答"
-
-msgid "Tell visitors who you are and what you do."
-msgstr "告诉访客您是谁以及您做什么。"
-
-msgid "Add your address, phone and e-mail here."
-msgstr "在此添加您的地址、电话和电子邮件。"
-
-msgid "Add common questions and their answers here."
-msgstr "在此处添加常见问题及其答案。"
-
-msgid "Upload a PNG, JPG, WebP or GIF."
-msgstr "上传 PNG、JPG、WebP 或 GIF。"
-
-msgid "Tagline: %s"
-msgstr "口号:%s"
-
-msgid "Could not set the logo."
-msgstr "无法设置徽标。"
-
-msgid "Logo set."
-msgstr "标志集。"
-
-msgid "You are not allowed to create pages."
-msgstr "您无权创建页面。"
-
-msgid "Page: %s"
-msgstr "页面:%s"
-
-msgid "No new pages."
-msgstr "没有新页面。"
 
 msgid "Identity"
 msgstr "身份"
@@ -1637,26 +2489,8 @@ msgstr "所选页面将被创建为空,供您稍后填写。不会再次创建�
 msgid "Donate"
 msgstr "捐赠"
 
-msgid "Latest posts"
-msgstr "最新帖子"
-
 msgid "Home"
 msgstr "首页"
-
-msgid "Calm and serious; fits anything."
-msgstr "冷静、严肃;适合任何东西。"
-
-msgid "Trustworthy, corporate."
-msgstr "值得信赖,企业。"
-
-msgid "Quiet and modern."
-msgstr "安静而现代。"
-
-msgid "Lively; tech and education."
-msgstr "活泼;科技和教育。"
-
-msgid "Nature; for nonprofits and foundations."
-msgstr "自然;对于非营利组织和基金会。"
 
 msgid "Your name and logo first, then preset, colour and pages. The preview on the right updates right away."
 msgstr "首先是您的名称和徽标,然后是预设、颜色和页面。右侧的预览会立即更新。"
@@ -1668,260 +2502,11 @@ msgstr "联系方式"
 msgid "I accept the %1$s and %2$s; I have read the %3$s."
 msgstr "我接受%1$s和%2$s;我已阅读%3$s。"
 
-msgid "Terms of Use"
-msgstr "使用条款"
-
-msgid "Privacy Policy"
-msgstr "隐私政策"
-
-msgid "KVKK Privacy Notice"
-msgstr "KVKK 隐私声明"
-
-msgid "Help us improve FluxWP (send usage data)"
-msgstr "帮助我们改进 FluxWP(发送使用数据)"
-
 msgid "Optional. WordPress and PHP version, language and time zone, plus anonymous version and error data for FluxWP plugins. The site address and country are always recorded for updates (IPs are not stored). Updates work when this is off; change it under FluxWP Panel › Settings."
 msgstr "可选。 WordPress 和 PHP 版本、语言和时区,以及 FluxWP 插件的匿名版本和错误数据。始终记录站点地址和国家/地区以供更新(不存储 IP)。关闭时更新工作;在 FluxWP 面板 > 设置下更改它。"
 
 msgid "Accept the terms to continue."
 msgstr "接受条款以继续。"
-
-msgid "Usage data consent saved."
-msgstr "已保存使用数据同意。"
-
-msgid "Usage data will not be sent."
-msgstr "使用数据将不会被发送。"
-
-msgid "Usage data"
-msgstr "使用数据"
-
-msgid "Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time."
-msgstr "更新检查始终发送站点地址;服务器还会根据 IP 查找国家/地区,并且不存储 IP(强制记录)。启用后,更新检查还会发送 WordPress 和 PHP 版本、时区和语言,并且 FluxWP 插件版本和错误会匿名发送。关闭时,仅发送需要的更新,并且更新的工作方式相同。您可以随时在此处撤回同意。"
-
-msgid "Anonymous usage data"
-msgstr "匿名使用数据"
-
-msgid "On"
-msgstr "开"
-
-msgid "Sent."
-msgstr "已发送。"
-
-msgid "Show the data that will be sent"
-msgstr "显示将要发送的数据"
-
-msgid "Could not send. Check the URL and that the Flux Analytics telemetry hub is on at the target site."
-msgstr "无法发送。检查 URL 以及 Flux Analytics 遥测中心是否在目标站点上打开。"
-
-msgid "Sent: a random install ID, WordPress and PHP version, site language, country (from the time zone or store country), active FluxWP plugins and theme, PHP errors from FluxWP (with paths, domain, emails and IPs removed), setup wizard progress and choices. Site address, IP, users and content are never sent."
-msgstr "发送:随机安装 ID、WordPress 和 PHP 版本、站点语言、国家/地区(来自时区或商店国家/地区)、活动的 FluxWP 插件和主题、FluxWP 中的 PHP 错误(已删除路径、域、电子邮件和 IP)、安装向导进度和选择。站点地址、IP、用户和内容永远不会发送。"
-
-msgid "Not sent yet. Sent at most once a day."
-msgstr "还没发送。每天最多发送一次。"
-
-msgid "Nothing is sent. Tick \"Help us improve the product\" to turn it on."
-msgstr "没有发送任何内容。勾选“帮助我们改进产品”将其打开。"
-
-msgid "Saved."
-msgstr "已保存。"
-
-msgid "Last sent %s. Sent at most once a day."
-msgstr "最后发送%s。每天最多发送一次。"
-
-msgid "Telemetry URL"
-msgstr "遥测网址"
-
-msgid "Send now"
-msgstr "立即发送"
-
-msgid "Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only."
-msgstr "留空以发送到 FluxWP。要运行您自己的中心,请在一个站点上打开 Flux Analytics › 设置 › 遥测中心,然后将该地址粘贴到此处。仅限 https。"
-
-msgid "Be found on Google"
-msgstr "在 Google 上可以找到"
-
-msgid "Watch from the panel how the site looks in Google search, how many people arrive, and how fast pages open. Google Site Kit brings Search Console, Analytics and PageSpeed into one screen."
-msgstr "从面板上观察网站在 Google 搜索中的外观、访问人数以及页面打开速度。 Google Site Kit 将 Search Console、Analytics 和 PageSpeed 整合到一个屏幕中。"
-
-msgid "Install Google Site Kit"
-msgstr "安装 Google 站点工具包"
-
-msgid "Activate Google Site Kit"
-msgstr "激活 Google 站点工具包"
-
-msgid "Show your products on Google"
-msgstr "在 Google 上展示您的产品"
-
-msgid "Your Google account is connected. With Google for WooCommerce your products are listed for free on Google Shopping, Search, YouTube and Images; you can also run ads."
-msgstr "您的 Google 帐户已连接。通过 Google for WooCommerce,您的产品可以在 Google 购物、搜索、YouTube 和图片上免费列出;您还可以投放广告。"
-
-msgid "Install Google for WooCommerce"
-msgstr "安装 Google for WooCommerce"
-
-msgid "Activate Google for WooCommerce"
-msgstr "激活 Google for WooCommerce"
-
-msgid "Not needed"
-msgstr "不需要"
-
-msgid "Could not download %s from wordpress.org."
-msgstr "无法从 wordpress.org 下载%s。"
-
-msgid "Try from Plugins › Add New"
-msgstr "从插件尝试 › 添加新的"
-
-msgid "Next attempt: %s."
-msgstr "下一次尝试:%s。"
-
-msgid "Update distribution is temporarily paused on the server. Nothing is wrong with your site; updates will resume when distribution is turned back on."
-msgstr "服务器上的更新分发暂时暂停。您的网站没有任何问题;重新打开分发后,更新将恢复。"
-
-msgid "The update server does not accept requests from this site's country. Contact the server administrator for access."
-msgstr "更新服务器不接受来自该站点所在国家/地区的请求。请联系服务器管理员获取访问权限。"
-
-msgid "The update server does not accept keyless requests from this site's country. Enter a site key or contact the server administrator."
-msgstr "更新服务器不接受来自该站点所在国家/地区的无密钥请求。输入站点密钥或联系服务器管理员。"
-
-msgid "This server has turned off keyless updates. Enter a site key to keep receiving packages."
-msgstr "该服务器已关闭无密钥更新。输入站点密钥以继续接收包裹。"
-
-msgid "The site key is disabled on the server and keyless updates are off, so no packages are available. Ask the server administrator to re-enable the key."
-msgstr "服务器上的站点密钥已禁用,并且无密钥更新已关闭,因此没有可用的软件包。请服务器管理员重新启用该密钥。"
-
-msgid "The server cannot respond right now (HTTP %d)."
-msgstr "服务器现在无法响应 (HTTP%d)。"
-
-msgid "Distribution paused"
-msgstr "分发暂停"
-
-msgid "Blocked in this region"
-msgstr "该地区被封锁"
-
-msgid "Site key required"
-msgstr "需要站点密钥"
-
-msgid "Site key disabled"
-msgstr "站点密钥已禁用"
-
-msgid "Support and feedback: %s"
-msgstr "支持和反馈:%s"
-
-msgid "FluxWP Panel"
-msgstr "FluxWP面板"
-
-msgid "Close preview"
-msgstr "关闭预览"
-
-msgid "Open on website"
-msgstr "在网站上打开"
-
-msgid "For full details and more examples, visit the website."
-msgstr "有关完整详细信息和更多示例,请访问该网站。"
-
-msgid "Example screenshots"
-msgstr "截图示例"
-
-msgid "No preview images are available yet."
-msgstr "目前还没有可用的预览图像。"
-
-msgid "A short overview is not available yet."
-msgstr "目前还没有简短的概述。"
-
-msgid "Preview image %d"
-msgstr "预览图像%d"
-
-msgid "%d package removed."
-msgid_plural "%d packages removed."
-msgstr[0] "%d软件包已删除。"
-
-msgid "%s record"
-msgid_plural "%s records"
-msgstr[0] "%s记录"
-
-msgid "%dthere is an update"
-msgid_plural "%dthere is an update"
-msgstr[0] "%d有更新"
-
-msgid "%dpackage activated."
-msgid_plural "%dpackage activated."
-msgstr[0] "%d程序包已激活。"
-
-msgid "%dpackage has been disabled."
-msgid_plural "%dpackage has been disabled."
-msgstr[0] "%d程序包已被禁用。"
-
-msgid "%dpackage removed."
-msgid_plural "%dpackage removed."
-msgstr[0] "%d包已删除。"
-
-msgid "%dbackup deleted."
-msgid_plural "%dbackup deleted."
-msgstr[0] "%d备份已删除。"
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr "已删除过期的%d备份。已删除过期的%d备份。"
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgstr "已连接·%d包已连接·%d包"
-
-msgid "%dday"
-msgid_plural "%dday"
-msgstr[0] "%d天"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr "当前%1$d更新备份是%2$s。当前%1$d更新备份是%2$s。"
-
-msgid "%sregistration"
-msgid_plural "%sregistration"
-msgstr[0] "%s注册"
-
-msgid "FluxWP's installation and update plugin. Installation wizard at first startup (introduction, plugin selection, appearance, installation); Brings FluxWP themes and plugins from the update server (default updater.fluxwp.com) to WordPress' update screen; The preset engine (preset.json) sets up the site in one step, replaces it with approved patches, and rolls it back."
-msgstr "FluxWP 的安装和更新插件。第一次启动时的安装向导(介绍、插件选择、外观、安装);将 FluxWP 主题和插件从更新服务器(默认 updater.fluxwp.com)带到 WordPress 的更新屏幕;预设引擎(preset.json)一步设置站点,用批准的补丁替换它,然后回滚。"
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgid_plural "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr[0] "已删除过期的%d备份。已删除过期的%d备份。"
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgid_plural "Connected ·%dpackage Connected ·%dpackage"
-msgstr[0] "已连接·%d包已连接·%d包"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgid_plural "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr[0] "当前%1$d更新备份是%2$s。当前%1$d更新备份是%2$s。"
-
-msgid "Download failed: the temporary folder (%s) is not writable. Ask your host to check folder permissions."
-msgstr "下载失败:临时文件夹(%s)不可写。请联系主机商检查文件夹权限。"
-
-msgid "Download failed: the disk is full (%s free). Delete old backups (Flux Backup) or other large files, then try again."
-msgstr "下载失败:磁盘已满(剩余 %s)。请删除旧备份(Flux Backup)或其他大文件后重试。"
-
-msgid "Download failed: the file that arrived is not a zip (%s). A firewall or proxy may be changing the response, or the disk may be full."
-msgstr "下载失败:收到的文件不是 zip(%s)。可能是防火墙或代理修改了响应,或磁盘已满。"
-
-msgid "Download failed: the file could not be saved, the disk may be full (%s). Delete old backups (Flux Backup) or other large files, then try again."
-msgstr "下载失败:无法保存文件,磁盘可能已满(%s)。请删除旧备份(Flux Backup)或其他大文件后重试。"
-
-msgid "Download failed: the connection timed out (%s)."
-msgstr "下载失败:连接超时(%s)。"
-
-msgid "Download failed: the server could not be reached (%s)."
-msgstr "下载失败:无法连接服务器(%s)。"
-
-msgid "The site key was refused or this package is not allowed for it. Check the key in FluxWP Panel › Settings."
-msgstr "站点密钥被拒绝,或此软件包不允许该密钥使用。请在 FluxWP Panel › 设置 中检查密钥。"
-
-msgid "This version is no longer on the server. Click \"Check for updates\" and try again."
-msgstr "服务器上已没有此版本。请点击“检查更新”后重试。"
-
-msgid "Too many requests in a short time. Wait a minute and try again."
-msgstr "短时间内请求过多。请等待一分钟后重试。"
-
-msgid "The update server had a temporary error. Try again in a minute."
-msgstr "更新服务器出现临时错误。请一分钟后重试。"
-
-msgid "Download failed (HTTP %1$d: %2$s). %3$s"
-msgstr "下载失败(HTTP %1$d:%2$s)。%3$s"
 
 msgid "Select all changes"
 msgstr "选择所有变动"
@@ -1935,245 +2520,338 @@ msgstr "选择%s"
 msgid "Apply selected changes (%d)"
 msgstr "适当选择的变动(%d )"
 
-msgid "The sign-in link expired. Start again with \"Sign in with FluxWP\"."
-msgstr "签名内链接过期。 重新开始“ 与 FluxWP 签入 FluxWP ” 。"
-
-msgid "FluxWP did not return a key. Try again."
-msgstr "FluxWP 没有回去 key。"
-
-msgid "FluxWP could not be reached: %s"
-msgstr "FluxWP 无法到达: %s"
-
-msgid "FluxWP answered with HTTP %d."
-msgstr "FluxWP 答复HTTP %d。"
-
-msgid "This site is not connected to a FluxWP account."
-msgstr "这个地点与一个地点没有联系 FluxWP 账户。"
-
-msgid "Another request is renewing the session. Try again in a moment."
-msgstr "另一项请求是延长会议,现在再次举行。"
-
-msgid "Connecting failed. Try again."
-msgstr "连接失败。 再试一次 。"
-
-msgid "Connected to your FluxWP account. Your plan's packages are on the Packages screen."
-msgstr "已连接到您的 FluxWP 账户。您的计划包包在软件包屏幕上。"
-
-msgid "Connecting was cancelled on FluxWP."
-msgstr "FluxWP 连接已取消 。"
-
-msgid "Disconnected. Installed plugins keep working; updates of paid packages stop."
-msgstr "互不相连,停滞不前的pl器不断工作;有偿包件的更新。"
-
-msgid "Plan information refreshed."
-msgstr "计划信息更新。"
-
-msgid "FluxWP %1$s · %2$s"
-msgstr "FluxWP %1$s;%2$s"
-
-msgid "Subscription ended: the Free plan applies, paid updates are paused."
-msgstr "截止时间:适用自由计划,有偿更新被暂停。"
-
-msgid "Renews or ends on %s"
-msgstr "更新或结束 %s"
-
-msgid "Sets: %s"
-msgstr "Sets: %s"
-
-msgid "%d sites connected"
-msgstr "%d 连接点"
-
-msgid "%1$d of %2$d sites"
-msgstr "%1$d of %2$d 地点"
-
-msgid "Checked %s"
-msgstr "已检查%s"
-
-msgid "Connect your FluxWP account"
-msgstr "Connect your FluxWP 账户"
-
-msgid "Sign in or sign up on fluxwp.com: this site gets its update key and the packages of your plan automatically. The Free plan needs no card."
-msgstr "签名或注册于talentwp.com: 此网站会自动获得更新键和您的计划的包件。 Free 计划不需要卡片 。"
-
-msgid "Manage account"
-msgstr "管理账户"
-
-msgid "Refresh"
-msgstr "刷新"
-
-msgid "Disconnect"
-msgstr "Disconnect"
-
-msgid "Sign in with FluxWP"
-msgstr "签署日期:FluxWP"
-
-msgid "Choose one of the listed periods."
-msgstr "选择所列时期之一。"
-
-msgid "FluxWP account"
-msgstr "FluxWP account"
-
-msgid "Connected, plan %s."
-msgstr "连接,计划 %s."
-
-msgid "Not connected. Sign in with FluxWP to get the packages of your plan."
-msgstr "未连接。 FluxWP to get the packages of your plan."
-
-msgid "Select at least one change."
-msgstr "至少选择一次改动。"
-
-msgid "The selected changes are no longer available. Refresh the preview."
-msgstr "所选择的改动已不复存在。"
-
-msgid "Also select the required items: %s"
-msgstr "并选择所需项目: %s"
-
-msgid "JavaScript is required for this screen."
-msgstr "JavaScript 此 screen幕需要。"
-
 msgid "Contact"
 msgstr "联系方式"
 
 msgid "The server asked us to slow down, trying again shortly…"
 msgstr "服务器要求我们放慢,不久又一次尝试。"
 
-msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
-msgstr "更新引.尚未到位:旧的Flux更新厂仍在运行中。"
+msgid "Ön ayarlar"
+msgstr "预设"
 
-msgid "All"
-msgstr "全部"
+msgid "Geçmiş"
+msgstr "历史"
 
-msgid "FluxWP"
-msgstr "FluxWP"
+msgid "Hatalı"
+msgstr "无效"
 
-msgid "Themes"
+msgid "Ön ayarı kaldır"
+msgstr "删除预设"
+
+msgid "Önizle"
+msgstr "预览"
+
+msgid "Değişecek"
+msgstr "会改变"
+
+msgid "Aynı"
+msgstr "一样"
+
+msgid "Medya"
+msgstr "媒体"
+
+msgid "WordPress ayarları"
+msgstr "WordPress 设置"
+
+msgid "Yama"
+msgstr "补丁"
+
+msgid "Uygula"
+msgstr "申请"
+
+msgid "Ne"
+msgstr "什么"
+
+msgid "Şu an"
+msgstr "现在"
+
+msgid "Ön ayar"
+msgstr "预设"
+
+msgid "Durum"
+msgstr "状态"
+
+msgid "Güncelleme"
+msgstr "更新"
+
+msgid "Geri alma"
+msgstr "撤消"
+
+msgid "Kaldırma"
+msgstr "去除"
+
+msgid "Profil"
+msgstr "公司简介"
+
+msgid "Zaman"
+msgstr "时间"
+
+msgid "İşlem"
+msgstr "行动"
+
+msgid "Kaynak"
+msgstr "来源"
+
+msgid "Sonuç"
+msgstr "结果"
+
+msgid "Geri al"
+msgstr "撤消"
+
+msgid "Bu siteden şablon çıkar"
+msgstr "将此网站导出为预设"
+
+msgid "Sayfalar"
+msgstr "页数"
+
+msgid "AI ve MCP"
+msgstr "人工智能和MCP"
+
+msgid "Sayfa"
+msgstr "页面"
+
+msgid "Terim"
+msgstr "期限"
+
+msgid "Şablon"
+msgstr "模板"
+
+msgid "Global stil"
+msgstr "全局样式"
+
+msgid "Ürün"
+msgstr "产品展示"
+
+msgid "Telefon"
+msgstr "电话"
+
+msgid "E-posta"
+msgstr "电子邮件"
+
+msgid "Adres"
+msgstr "地址"
+
+msgid "Ayarlar"
+msgstr "设置"
+
+msgid "Paketler"
+msgstr "套餐"
+
+msgid "Paket"
+msgstr "套餐"
+
+msgid "Tür"
+msgstr "类型"
+
+msgid "Kurulu"
+msgstr "已安装"
+
+msgid "Tema"
 msgstr "主题"
 
-msgid "WordPress & translations"
-msgstr "WordPress 译文"
+msgid "Eklenti"
+msgstr "插件"
 
-msgid "Folder"
-msgstr "文件夹"
+msgid "Güncelleme var"
+msgstr "可用更新"
 
-msgid "Slug"
-msgstr "子弹"
+msgid "Güncelle"
+msgstr "更新"
 
-msgid "Category"
-msgstr "类别"
+msgid "Güncel"
+msgstr "最新"
 
-msgid "Released"
-msgstr "释放"
+msgid "Kurulu değil"
+msgstr "未安装"
 
-msgid "Translation"
-msgstr "翻译"
+msgid "Kur"
+msgstr "安装"
 
-msgid "Core"
-msgstr "核心"
+msgid "Şimdi kontrol et"
+msgstr "立即查看"
 
-msgid "General"
-msgstr "一般"
+msgid "Güncellemeleri kontrol et"
+msgstr "检查更新"
 
-msgid "File"
-msgstr "文件"
+msgid "Bağlantı"
+msgstr "连接方式"
 
-msgid "Author"
-msgstr "作者"
+msgid "Sunucu adresi"
+msgstr "服务器地址"
 
-msgid "Automatic updates are turned off for this site."
-msgstr "该网站的自动更新被撤销。"
-
-msgid "Automatic updates turned on for %d package."
-msgid_plural "Automatic updates turned on for %d packages."
-msgstr[0] "自动更新 %d 一揽子计划。"
-
-msgid "Automatic updates turned off for %d package."
-msgid_plural "Automatic updates turned off for %d packages."
-msgstr[0] "Automatic updates turned off for %d 一揽子计划。"
-
-msgid "Update backup retention is set on the Flux Backup settings page."
-msgstr "备份更新保留在Flux备用设施网页上。"
-
-msgid "Enter 1 to 365 days."
-msgstr "1至365天。"
-
-msgid "Filter packages"
-msgstr "成套材料"
-
-msgid "Updates available"
-msgstr "现有最新情况"
-
-msgid "Search plugins and themes"
-msgstr "搜索虫害和主题"
-
-msgid "Search plugins and themes…"
-msgstr "搜索插件和主题..."
-
-msgid "Only updates"
-msgstr "只有更新"
-
-msgid "Plugins, themes and updates"
-msgstr "成果、主题和更新"
-
-msgid "Turn on automatic updates"
+msgid "Otomatik güncelleme"
 msgstr "自动更新"
 
-msgid "Turn off automatic updates"
-msgstr "自动更新"
+msgid "Güncelleme sunucusu"
+msgstr "更新服务器"
 
-msgid "Auto-update"
-msgstr "自动化日期"
+msgid "Güncellemeler"
+msgstr "更新"
 
-msgid "Nothing matches this filter."
-msgstr "这条过.器没有什么同比。"
+msgid "FluxWP paketleri"
+msgstr "FluxWP 包"
 
-msgid "No updates yet."
-msgstr "尚未更新 。"
+msgid "Sürüm değiştir"
+msgstr "更改版本"
 
-msgid "Updating %s…"
-msgstr "Updating %s ..."
+msgid "Sürüm"
+msgstr "版本"
 
-msgid "Retry failed ones"
-msgstr "重试失败失败者"
+msgid "eski"
+msgstr "较老的"
 
-msgid "Before updating %d packages"
-msgstr "更新前 %d 包 包"
+msgid "Etkinleştir"
+msgstr "激活"
 
-msgid "This FluxWP package address is not in the expected signed form, so it was not installed. Contact FluxWP support."
-msgstr "This FluxWP 包件地址不是预期的签名形式,因此没有安装。 FluxWP support."
+msgid "Tarih"
+msgstr "日期"
 
-msgid "The package signature could not be downloaded (%s). The package was not installed. Try again in a minute."
-msgstr "无法下载货包签字(%s),包件没有安装,一分钟就再次 installed。"
+msgid "Yedek"
+msgstr "备份"
 
-msgid "%1$s %2$s has no valid FluxWP signature (HTTP %3$d), so it was not installed. Check for updates later or contact FluxWP support."
-msgstr "%1$s %2$s 无有效 FluxWP 签署(HTTP) %3$d因而没有安装。 FluxWP support."
+msgid "Başarılı"
+msgstr "成功"
 
-msgid "The FluxWP signature of %1$s %2$s does not match the downloaded file, so it was not installed. The package may have been changed on the way or on the server. Contact FluxWP support."
-msgstr "The FluxWP 签字 %1$s %2$s 不能与下载的档案相匹配,因此没有安装,包件可能在服务器上或服务器上有所改动。 FluxWP support."
+msgid "Hata"
+msgstr "错误"
 
-msgid "Translations"
-msgstr "翻译"
+msgid "Otomatik"
+msgstr "自动"
 
-msgid "New translations: %s"
-msgstr "新的译文:%s"
+msgid "Başarılı ✓"
+msgstr "成功 ✓"
 
-msgid "All translations are up to date."
-msgstr "所有译文都更新。"
+msgid "Güncelleme yedekleri"
+msgstr "更新后备份会自动删除"
 
-msgid "%d update"
-msgid_plural "%d updates"
-msgstr[0] "%d 更新"
+msgid "Flux Backup ayarları"
+msgstr "通量备份设置"
 
-msgid "On for all FluxWP packages (FluxWP Panel › Settings)."
-msgstr "人人共享 FluxWP 包 件FluxWP 小组讨论。"
+msgid "Aç"
+msgstr "打开"
 
-msgid "No download available"
-msgstr "无下载"
+msgid "Sil"
+msgstr "删除"
 
-msgid "Not installed: %s"
-msgstr "未安装:%s"
+msgid "Etkin"
+msgstr "活跃"
 
-msgid "WordPress.org still offers a newer translation: %s. The file could not be written or the language folder is read-only."
-msgstr "WordPress .org 仍然提供新的译文:%s . 文档无法写成,或语言fold览。"
+msgid "kurulu değil"
+msgstr "未安装"
 
-msgid "%s updated."
-msgstr "%s 更新。"
+msgid "Tamam"
+msgstr "完成"
+
+msgid "Kapalı"
+msgstr "关闭"
+
+msgid "Diğer kaynaklar"
+msgstr "其他来源"
+
+msgid "Ad"
+msgstr "名称"
+
+msgid "Ana sunucu"
+msgstr "主服务器"
+
+msgid "Sunucu"
+msgstr "服务器"
+
+msgid "Kapat"
+msgstr "关闭"
+
+msgid "Kaynaklar"
+msgstr "来源"
+
+msgid "Toplu işlem"
+msgstr "批量操作"
+
+msgid "Kaldır"
+msgstr "删除"
+
+msgid "Kurulum sihirbazı"
+msgstr "设置向导"
+
+msgid "Boş"
+msgstr "空白"
+
+msgid "Geri dönüş"
+msgstr "稍后更改"
+
+msgid "Eklentiler"
+msgstr "插件"
+
+msgid "güncellendi"
+msgstr "已更新"
+
+msgid "Temel"
+msgstr "必需品"
+
+msgid "Neyle başlayalım?"
+msgstr "我们应该从什么开始呢?"
+
+msgid "Önerilen"
+msgstr "推荐"
+
+msgid "Görünüm"
+msgstr "外观"
+
+msgid "eklenti"
+msgstr "插件"
+
+msgid "sayfa"
+msgstr "页面"
+
+msgid "renk"
+msgstr "颜色"
+
+msgid "Geri"
+msgstr "返回"
+
+msgid "Vazgeç"
+msgstr "取消"
+
+msgid "kuruldu"
+msgstr "已安装"
+
+msgid "hata"
+msgstr "错误"
+
+msgid "FluxWP teması"
+msgstr "FluxWP主题"
+
+msgid "Diğer"
+msgstr "其他"
+
+msgid "Değiştir"
+msgstr "改变"
+
+msgid "Kullanım Şartları"
+msgstr "使用条款"
+
+msgid "Gizlilik Politikası"
+msgstr "隐私政策"
+
+msgid "KVKK Aydınlatma Metni"
+msgstr "KVKK 隐私声明"
+
+msgid "Kullanım verisi"
+msgstr "使用数据"
+
+msgid "Anonim kullanım verisi"
+msgstr "Anonymous usage data"
+
+msgid "Açık"
+msgstr "开"
+
+msgid "Google'da bulunun"
+msgstr "在 Google 上可以找到"
+
+msgid "Ürünlerinizi Google'da gösterin"
+msgstr "在 Google 上展示您的产品"
+
+msgid "Gerekli değil"
+msgstr "不需要"
+
+msgid "FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır."
+msgstr "FluxWP 的安装和更新插件。第一次启动时的安装向导(介绍、插件选择、外观、安装);将 FluxWP 主题和插件从更新服务器(默认 updater.fluxwp.com)带到 WordPress 的更新屏幕;预设引擎(preset.json)一步设置站点,用批准的补丁替换它,然后回滚。"

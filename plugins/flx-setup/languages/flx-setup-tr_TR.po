@@ -4,9 +4,6 @@ msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: tr_TR\nPlural-Forms: 
 msgid "Presets"
 msgstr "Ön ayarlar"
 
-msgid "Preset applied to the empty site."
-msgstr "Ön ayar boş siteye uygulandı."
-
 msgid "%s preset is ready. It was not applied automatically because the site has content: preview and apply it."
 msgstr "%s ön ayarı hazır. Sitede içerik olduğu için kendiliğinden uygulanmadı: önizleyip uygulayın."
 
@@ -15,255 +12,6 @@ msgstr "Ön ayarlar: %1$d bekleyen güncelleme, %2$d onay bekleyen yama."
 
 msgid "You are not allowed to do this."
 msgstr "Yetkiniz yok."
-
-msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
-msgstr "Eksik eklentiler kurulamadı. FluxWP Panel › Paketler'den kurun."
-
-msgid "Done."
-msgstr "Tamam."
-
-msgid "Applied: %d changes."
-msgstr "Uygulandı: %d değişiklik."
-
-msgid "%d manually changed values were kept."
-msgstr "%d elle değiştirilmiş değer korundu."
-
-msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
-msgstr "Geri alındı: %1$d. Sonradan değiştirildiği için dokunulmayan: %2$d."
-
-msgid "\"%s\" imported. You can preview and apply it."
-msgstr "\"%s\" içe aktarıldı. Önizleyip uygulayabilirsiniz."
-
-msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
-msgstr "İçe aktarılan şablonda \"$file\" referansı olamaz; gövdeleri satır içi yazın ya da ön ayarı eklenti olarak kurun."
-
-msgid "Organisation profile edited in the admin"
-msgstr "Kurum profili panelden düzenlendi"
-
-msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
-msgstr "Ön ayar; kurum profili, eklenti ayarları, renkler, header/footer, şablonlar, sayfalar ve menülerle siteyi tek adımda kurar. Panelden yaptığınız değişikliklerin üzerine yazılmaz; güncellemeler aşağıda tek tek onayınızla uygulanır."
-
-msgid "Organisation profile"
-msgstr "Kurum profili"
-
-msgid "History"
-msgstr "Geçmiş"
-
-msgid "Export / import"
-msgstr "Dışa / içe aktar"
-
-msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
-msgstr "Kurulu ön ayar yok. Bir ön ayar eklentisi (ör. Örnek Preset) kurun ya da \"Dışa / içe aktar\" sekmesinden JSON içe aktarın."
-
-msgid "Invalid"
-msgstr "Hatalı"
-
-msgid "Applied · %s"
-msgstr "Uygulandı · %s"
-
-msgid "Not applied"
-msgstr "Uygulanmadı"
-
-msgid "Missing: %s. These parts are skipped."
-msgstr "Eksik: %s. Bu kısımlar atlanır."
-
-msgid "Install and activate missing plugins"
-msgstr "Eksik eklentileri kur ve etkinleştir"
-
-msgid "Preview and apply"
-msgstr "Önizle ve uygula"
-
-msgid "Fill empty values only"
-msgstr "Yalnız boşları doldur"
-
-msgid "Compare again"
-msgstr "Yeniden karşılaştır"
-
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "Ön ayar kaldırılsın mı? Yazdığı ayarlar eski haline döner (elle değiştirdikleriniz kalır), oluşturduğu sayfalar taslağa alınır."
-
-msgid "Remove preset"
-msgstr "Ön ayarı kaldır"
-
-msgid "Pending updates"
-msgstr "Bekleyen güncellemeler"
-
-msgid "Preview"
-msgstr "Önizle"
-
-msgid "Skip"
-msgstr "Atla"
-
-msgid "Patches awaiting approval"
-msgstr "Onay bekleyen yamalar"
-
-msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
-msgstr "Flux AI sohbetinden ya da dış MCP istemcisinden gelen değişiklik önerileri burada onay bekler."
-
-msgid "Reject"
-msgstr "Reddet"
-
-msgid "Site patches"
-msgstr "Site yamaları"
-
-msgid "theme %s"
-msgstr "tema %s"
-
-msgid "Will be added"
-msgstr "Eklenecek"
-
-msgid "Will change"
-msgstr "Değişecek"
-
-msgid "Same"
-msgstr "Aynı"
-
-msgid "Filled, kept"
-msgstr "Dolu, korunacak"
-
-msgid "Changed manually, skipped"
-msgstr "Elle değiştirilmiş, atlanacak"
-
-msgid "Media"
-msgstr "Medya"
-
-msgid "Content and theme"
-msgstr "İçerik ve tema"
-
-msgid "WordPress settings"
-msgstr "WordPress ayarları"
-
-msgid "Plugin settings"
-msgstr "Eklenti ayarları"
-
-msgid "Patch not found."
-msgstr "Yama bulunamadı."
-
-msgid "Patch"
-msgstr "Yama"
-
-msgid "Preset not found."
-msgstr "Ön ayar bulunamadı."
-
-msgid "Apply"
-msgstr "Uygula"
-
-msgid "Select all changes"
-msgstr "Tüm değişiklikleri seç"
-
-msgid "Select all protected values (overwrite)"
-msgstr "Korunan değerlerin tümünü seç (üzerine yaz)"
-
-msgid "What"
-msgstr "Ne"
-
-msgid "Now"
-msgstr "Şu an"
-
-msgid "Preset"
-msgstr "Ön ayar"
-
-msgid "Status"
-msgstr "Durum"
-
-msgid "Select %s"
-msgstr "%s seç"
-
-msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
-msgstr "%s ön ayarının değeri. Uygulanınca o ön ayarın güncellemeleri bunu ezmez."
-
-msgid "Conflict: %s also writes this value; the last one applied wins."
-msgstr "Çakışma: %s de bu değeri yazıyor, son uygulanan kazanır."
-
-msgid "Apply anyway"
-msgstr "Yine de uygula"
-
-msgid "Show unchanged rows too"
-msgstr "Aynı olanları da göster"
-
-msgid "Apply selected changes (%d)"
-msgstr "Seçilen değişiklikleri uygula (%d)"
-
-msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
-msgstr "Kurum kimliği. Eklentiler ad, imza, WhatsApp, IBAN gibi bilgileri buradan okur. Ön ayar ilk kurulumda doldurur; buradan değiştirdiğiniz değerlerin üzerine ön ayar güncellemeleri yazmaz."
-
-msgid "Save"
-msgstr "Kaydet"
-
-msgid "Nothing applied yet."
-msgstr "Henüz bir şey uygulanmadı."
-
-msgid "Update"
-msgstr "Güncelle"
-
-msgid "Sync"
-msgstr "Eşitleme"
-
-msgid "Undo"
-msgstr "Geri al"
-
-msgid "Removal"
-msgstr "Kaldırma"
-
-msgid "Skipped"
-msgstr "Atlandı"
-
-msgid "Profile"
-msgstr "Profil"
-
-msgid "Time"
-msgstr "Saat"
-
-msgid "Action"
-msgstr "İşlem"
-
-msgid "Source"
-msgstr "Kaynak"
-
-msgid "Result"
-msgstr "Sonuç"
-
-msgid "Undo this change?"
-msgstr "Bu değişiklik geri alınsın mı?"
-
-msgid "Export this site as a preset"
-msgstr "Bu siteden şablon çıkar"
-
-msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
-msgstr "Sitenin şu anki halini flx-preset/1 JSON dosyası olarak indirir. Şifre, API key ve token gibi gizli alanlar dosyaya yazılmaz."
-
-msgid "Styles, templates and parts"
-msgstr "Stil, şablon ve parçalar"
-
-msgid "Menus"
-msgstr "Menüler"
-
-msgid "Logo and site icon"
-msgstr "Logo ve site simgesi"
-
-msgid "Pages"
-msgstr "Sayfalar"
-
-msgid "Download JSON"
-msgstr "JSON indir"
-
-msgid "Import preset"
-msgstr "Şablon içe aktar"
-
-msgid "Import"
-msgstr "İçe aktar"
-
-msgid "An imported preset is not applied; preview and apply it in the Presets tab."
-msgstr "İçe aktarılan ön ayar uygulanmaz; Ön ayarlar sekmesinde önizleyip uygularsınız."
-
-msgid "AI and MCP"
-msgstr "AI ve MCP"
-
-msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
-msgstr "Flux AI sohbeti ve Flux MCP araçları (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) siteyi yamalarla düzenler. Sohbette her yama uygulanmadan önce onay ister."
-
-msgid "Apply patches from external MCP clients without waiting for approval"
-msgstr "Dış MCP istemcilerinin yamaları onay beklemeden uygulansın"
 
 msgid "More closing comments than opening ones."
 msgstr "Kapanış yorumu açılıştan fazla."
@@ -394,6 +142,18 @@ msgstr "Seçilen değişiklikler artık bulunamıyor. Ön izlemeyi yenileyin."
 msgid "Also select the required items: %s"
 msgstr "Gerekli öğeleri de seçin: %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "Önceki bir değişiklik yarıda kaldı. Önce onu sürdürün ya da geri alın."
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "Şu anda başka bir değişiklik uygulanıyor. Birkaç dakika sonra yeniden deneyin."
+
+msgid "Record not found."
+msgstr "Kayıt bulunamadı."
+
+msgid "Preset not found."
+msgstr "Ön ayar bulunamadı."
+
 msgid "Migration not found."
 msgstr "Migration bulunamadı."
 
@@ -402,9 +162,6 @@ msgstr "%s etkinleştirildi."
 
 msgid "Settings synced (%s)"
 msgstr "Ayarlar eşitlendi (%s)"
-
-msgid "Record not found."
-msgstr "Kayıt bulunamadı."
 
 msgid "Exported from %1$s on %2$s."
 msgstr "%1$s sitesinden %2$s tarihinde çıkarıldı."
@@ -532,6 +289,48 @@ msgstr "Ürün bulunamadı."
 msgid "Flux Updater is now part of FluxWP Panel; the old plugin was deactivated and its settings were kept. You can delete it from the Plugins screen."
 msgstr "Flux Updater artık FluxWP Panel'in parçası; eski eklenti kapatıldı, ayarları korundu. Eklentiler ekranından silebilirsiniz."
 
+msgid "The screen files of FluxWP Panel are missing. Update or reinstall it."
+msgstr "FluxWP Panel'in ekran dosyaları eksik. Eklentiyi güncelleyin ya da yeniden kurun."
+
+msgid "Setup wizard"
+msgstr "Kurulum sihirbazı"
+
+msgid "Checking the package list…"
+msgstr "Paket listesi kontrol ediliyor…"
+
+msgid "Installing %s…"
+msgstr "%s kuruluyor…"
+
+msgid "Activating %s…"
+msgstr "%s etkinleştiriliyor…"
+
+msgid "Opening the wizard…"
+msgstr "Sihirbaz açılıyor…"
+
+msgid "Could not reach the server. Check your connection and try again."
+msgstr "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
+
+msgid "The update server has no package list for this site yet."
+msgstr "Güncelleme sunucusunda bu site için henüz paket listesi yok."
+
+msgid "Flux GraphQL was installed but does not run yet. Open Packages to see its state."
+msgstr "Flux GraphQL kuruldu ama henüz çalışmıyor. Durumunu görmek için Paketler'i açın."
+
+msgid "Getting ready"
+msgstr "Hazırlanıyor"
+
+msgid "The setup wizard needs Flux GraphQL. It is installed once, in a few seconds."
+msgstr "Kurulum sihirbazı Flux GraphQL ister. Bir kez, birkaç saniyede kurulur."
+
+msgid "Try again"
+msgstr "Yeniden dene"
+
+msgid "The setup wizard needs JavaScript."
+msgstr "Kurulum sihirbazı JavaScript ister."
+
+msgid "Go to the Packages screen."
+msgstr "Paketler ekranına geçin."
+
 msgid "Blog"
 msgstr "Blog"
 
@@ -549,12 +348,6 @@ msgstr "Sık sorulan sorular"
 
 msgid "Add common questions and their answers here."
 msgstr "Sık gelen soruları ve cevaplarını buraya ekleyin."
-
-msgid "Upload a PNG, JPG, WebP or GIF."
-msgstr "PNG, JPG, WebP ya da GIF yükleyin."
-
-msgid "Setup wizard"
-msgstr "Kurulum sihirbazı"
 
 msgid "Admin theme"
 msgstr "Yönetim teması"
@@ -655,12 +448,6 @@ msgstr "Asistanlar ve AI araçları için gerekli."
 msgid "Flux AI & MCP › Settings"
 msgstr "Flux AI & MCP › Ayarlar"
 
-msgid "The setup wizard needs JavaScript."
-msgstr "Kurulum sihirbazı JavaScript ister."
-
-msgid "Go to the Packages screen."
-msgstr "Paketler ekranına geçin."
-
 msgid "Site name: %s"
 msgstr "Site adı: %s"
 
@@ -739,308 +526,56 @@ msgstr "Global stil kaydı oluşturulamadı."
 msgid "Colour style: %s"
 msgstr "Renk stili: %s"
 
-msgid "Step %1$s of %2$s"
-msgstr "Adım %1$s / %2$s"
-
-msgid "Welcome to FluxWP"
-msgstr "FluxWP'ye hoş geldiniz"
-
-msgid "Let's set up your site in three steps. Pick the plugins, choose the look, and FluxWP Panel installs the rest."
-msgstr "Sitenizi üç adımda kuralım. Eklentileri seçin, görünümü belirleyin; kurulumu FluxWP Panel yapar."
-
-msgid "%d plugins"
-msgstr "%d eklenti"
-
-msgid "Donations, forms, WhatsApp, e-mail, SEO and backups work from one admin."
-msgstr "Bağış, form, WhatsApp, e-posta, SEO ve yedek aynı panelde çalışır."
-
-msgid "Updates"
-msgstr "Güncellemeler"
-
-msgid "New versions appear on WordPress's Updates screen."
-msgstr "Yeni sürümler WordPress'in Güncellemeler ekranına gelir."
-
-msgid "Change later"
-msgstr "Geri dönüş"
-
-msgid "You can change the preset and colour later under Appearance › Theme settings."
-msgstr "Ön ayarı ve rengi sonra Görünüm › Tema Ayarları'ndan değiştirirsiniz."
-
-msgid "Get started"
-msgstr "Başlayalım"
-
-msgid "I accept the %1$s and %2$s; I have read the %3$s."
-msgstr "%1$s ve %2$s'nı kabul ediyorum; %3$s'ni okudum."
-
-msgid "Terms of Use"
-msgstr "Kullanım Şartları"
-
-msgid "Privacy Policy"
-msgstr "Gizlilik Politikası"
-
-msgid "KVKK Privacy Notice"
-msgstr "KVKK Aydınlatma Metni"
-
-msgid "Help us improve FluxWP (send usage data)"
-msgstr "Ürünü geliştirmemize yardımcı olun (kullanım verisi gönder)"
-
-msgid "Optional. WordPress and PHP version, language and time zone, plus anonymous version and error data for FluxWP plugins. The site address and country are always recorded for updates (IPs are not stored). Updates work when this is off; change it under FluxWP Panel › Settings."
-msgstr "İsteğe bağlı. WordPress ve PHP sürümü, dil ve saat dilimi ile FluxWP eklentilerinin anonim sürüm ve hata bilgisi. Site adresi ve ülke güncelleme için her zaman kaydedilir (IP saklanmaz). Kapalıyken de güncellemeler çalışır; FluxWP Panel › Ayarlar'dan değiştirebilirsiniz."
-
-msgid "Accept the terms to continue."
-msgstr "Devam etmek için şartları onaylayın."
-
-msgid "I'll set it up myself"
-msgstr "Kendim kurarım"
-
-msgid "About 3 minutes"
-msgstr "Yaklaşık 3 dakika"
-
-msgid "Plugins · %1$s of %2$s"
-msgstr "Eklentiler · %1$s / %2$s"
-
-msgid "%s packages queued"
-msgstr "%s paket sıraya alındı"
-
-msgid "activating"
-msgstr "etkinleştiriliyor"
-
-msgid "Select all"
-msgstr "Tümünü seç"
-
-msgid "Clear selection"
-msgstr "Seçimi temizle"
-
-msgid "Essentials"
-msgstr "Temel"
-
-msgid "What should we start with?"
-msgstr "Neyle başlayalım?"
-
-msgid "The admin theme and the kind of site: a store or a nonprofit. Pick one kind; you can install the other later."
-msgstr "Yönetim teması ve sitenin türü: mağaza ya da dernek. Türlerden biri seçilir; diğerini sonra da kurabilirsiniz."
-
-msgid "Continue without these"
-msgstr "Seçmeden devam et"
-
-msgid "Recommended"
-msgstr "Önerilen"
-
-msgid "Block theme with shop, donation and company page templates."
-msgstr "Blok tabanlı tema: mağaza, bağış ve kurumsal sayfa şablonları."
-
-msgid "Installed"
-msgstr "Kurulu"
-
-msgid "Appearance"
-msgstr "Görünüm"
-
-msgid "How should your site look?"
-msgstr "Siteniz nasıl görünsün?"
-
-msgid "Your name and logo first, then preset, colour and pages. The preview on the right updates right away."
-msgstr "Önce adınız ve logonuz, sonra ön ayar, renk ve sayfalar. Sağdaki önizleme hemen değişir."
-
-msgid "Pages and menus are created from it."
-msgstr "Sayfalar ve menüler buna göre oluşur."
-
-msgid "Colour"
-msgstr "Renk"
-
-msgid "The theme and plugins share this colour."
-msgstr "Tema ve eklentiler aynı rengi kullanır."
-
-msgid "Site name"
-msgstr "Site adı"
-
-msgid "Also shown in e-mails and certificates."
-msgstr "E-postalarda ve sertifikalarda da görünür."
-
-msgid "Identity"
-msgstr "Kimlik"
-
-msgid "Tagline"
-msgstr "Slogan"
-
-msgid "Shown under the name on the home page and in search results."
-msgstr "Ana sayfada ve arama sonuçlarında adın altında görünür."
-
-msgid "Logo"
-msgstr "Logo"
-
-msgid "A square or wide image (PNG, JPG, WebP). You can change it later."
-msgstr "Kare ya da yatay bir görsel (PNG, JPG, WebP). Sonra değiştirebilirsiniz."
-
-msgid "Upload logo"
-msgstr "Logo yükle"
-
-msgid "Change"
-msgstr "Değiştir"
-
-msgid "Delete"
-msgstr "Kaldır"
-
-msgid "Uploading…"
-msgstr "Yükleniyor…"
-
-msgid "Selected pages are created empty for you to fill in later. Existing pages are not created again."
-msgstr "Seçtikleriniz boş sayfa olarak açılır, içini sonra doldurursunuz. Var olan sayfalar tekrar açılmaz."
-
-msgid "Donate"
-msgstr "Bağış yap"
-
-msgid "Latest posts"
-msgstr "Son yazılar"
-
-msgid "Home"
-msgstr "Ana sayfa"
-
-msgid "Your site is ready"
-msgstr "Siteniz hazır"
-
-msgid "Plugins installed, preset and colour applied."
-msgstr "Eklentiler kuruldu, ön ayar ve renk uygulandı."
-
-msgid "Setup finished, some steps did not complete"
-msgstr "Kurulum bitti, bazı adımlar tamamlanmadı"
-
-msgid "The failed steps are below. You can try again from FluxWP Panel › Packages."
-msgstr "Hatalı adımlar aşağıda. FluxWP Panel › Paketler'den yeniden deneyebilirsiniz."
-
-msgid "plugins"
-msgstr "eklenti"
-
-msgid "pages"
-msgstr "sayfa"
-
-msgid "colour"
-msgstr "renk"
-
-msgid "Open site"
-msgstr "Siteyi aç"
-
-msgid "Go to dashboard"
-msgstr "Panele git"
-
-msgid "Back"
-msgstr "Geri"
-
-msgid "Continue"
-msgstr "Devam"
-
-msgid "Install"
-msgstr "Kur"
-
-msgid "Skip setup?"
-msgstr "Kurulum atlansın mı?"
-
-msgid "Nothing is installed. You can open the wizard later from FluxWP Panel › Setup wizard."
-msgstr "Hiçbir şey kurulmaz. Sihirbazı sonra FluxWP Panel › Kurulum sihirbazı'ndan açabilirsiniz."
-
-msgid "Cancel"
-msgstr "Vazgeç"
-
-msgid "%s plugins + FluxWP theme"
-msgstr "%s eklenti + FluxWP teması"
-
-msgid "%s plugins"
-msgstr "%s eklenti"
-
-msgid "Keep this tab open."
-msgstr "Sekmeyi kapatmayın."
-
-msgid "Updates first"
-msgstr "Önce güncellemeler"
-
-msgid "Your installed apps are being updated before setup, so everything is installed on the latest version."
-msgstr "Kuruluma geçmeden önce yüklü uygulamalar güncelleniyor. Böylece her şey en yeni sürümle kurulur."
-
-msgid "Checking for updates…"
-msgstr "Güncellemeler kontrol ediliyor…"
-
-msgid "updating"
-msgstr "güncelleniyor"
-
-msgid "updated"
-msgstr "güncellendi"
-
-msgid "FluxWP Panel was updated. Reopening the wizard on the new version…"
-msgstr "FluxWP Panel güncellendi. Sihirbaz yeni sürümle yeniden açılıyor…"
-
-msgid "Updates could not be completed: %s Setup does not continue until the updates are done."
-msgstr "Güncellemeler tamamlanamadı: %s Güncellemeler bitmeden kuruluma geçilmez."
-
-msgid "Try again"
-msgstr "Yeniden dene"
-
-msgid "Go to Packages"
-msgstr "Paketler ekranına git"
-
-msgid "Unknown error."
-msgstr "Bilinmeyen hata."
-
-msgid "queued"
-msgstr "sırada"
-
-msgid "installing"
-msgstr "kuruluyor"
-
-msgid "installed"
-msgstr "kuruldu"
-
-msgid "applying"
-msgstr "uygulanıyor"
-
-msgid "applied"
-msgstr "uygulandı"
-
-msgid "error"
-msgstr "hata"
-
-msgid "The server asked us to slow down, trying again shortly…"
-msgstr "Sunucu yavaşlamamızı istedi, birazdan yeniden deniyoruz…"
-
-msgid "Downloading packages"
-msgstr "Paketler indiriliyor"
-
-msgid "Installing plugins"
-msgstr "Eklentiler kuruluyor"
-
-msgid "Getting your site ready"
-msgstr "Siteniz sizin için hazırlanıyor"
-
-msgid "Creating pages and menus"
-msgstr "Sayfalar ve menüler oluşturuluyor"
-
-msgid "Almost there, final touches"
-msgstr "Az kaldı, son rötuşlar"
-
-msgid "FluxWP theme"
-msgstr "FluxWP teması"
-
-msgid "Activating the theme"
-msgstr "Tema etkinleştiriliyor"
-
-msgid "Ready"
-msgstr "Hazır"
-
-msgid "Opening the final screen."
-msgstr "Son ekran açılıyor."
-
-msgid "Could not reach the server. Check your connection and try again."
-msgstr "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
-
-msgid "Could not reach the update server; the package list is empty. Check the server under FluxWP Panel › Settings. The theme and preset can still be applied."
-msgstr "Güncelleme sunucusuna bağlanılamadı, paket listesi boş. FluxWP Panel › Ayarlar'dan sunucuyu kontrol edin; tema ve ön ayar yine de uygulanabilir."
-
 msgid "This patch has already been processed."
 msgstr "Bu yama zaten işlenmiş."
+
+msgid "Patch"
+msgstr "Yama"
+
+msgid "Preset applied to the empty site."
+msgstr "Ön ayar boş siteye uygulandı."
+
+msgid "Site patches"
+msgstr "Site yamaları"
+
+msgid "theme %s"
+msgstr "tema %s"
+
+msgid "Added"
+msgstr "Eklendi"
+
+msgid "Changed"
+msgstr "Değişti"
+
+msgid "Same"
+msgstr "Aynı"
+
+msgid "Already filled, kept"
+msgstr "Doluydu, korundu"
+
+msgid "Changed by hand, kept"
+msgstr "Elle değiştirilmişti, korundu"
+
+msgid "Will be added"
+msgstr "Eklenecek"
+
+msgid "Will change"
+msgstr "Değişecek"
+
+msgid "Filled, kept"
+msgstr "Dolu, korunacak"
+
+msgid "Changed manually, skipped"
+msgstr "Elle değiştirilmiş, atlanacak"
 
 msgid "Short name"
 msgstr "Kısa ad"
 
 msgid "Legal name"
 msgstr "Resmî ad"
+
+msgid "Tagline"
+msgstr "Slogan"
 
 msgid "Short introduction"
 msgstr "Kısa tanıtım"
@@ -1126,14 +661,35 @@ msgstr "\"%s\" bir liste olmalı."
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d]: \"type\" ve \"key\" gerekli."
 
-msgid "content[%1$d]: no active plugin registers the \"%2$s\" type; it will be skipped."
-msgstr "content[%1$d]: \"%2$s\" türünü kaydeden eklenti etkin değil, atlanacak."
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s: ad zorunludur; anahtarında küçük harf, rakam, - ve _ kullanılır."
 
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: gizli alanlar (şifre, anahtar, token) şablonda olamaz."
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "\"%s\" ayarı ön ayarla yazılamaz."
+
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s: \"purpose\" şunlardan biri olmalı: %2$s."
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s: \"sections\" yalnız sayfada ya da yazıda olabilir."
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s: \"sections\" ya da \"body\" kullanın, ikisini birden değil."
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s: \"sections\" en çok 60 bölümlük bir liste olmalı."
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s: \"key\" zorunludur; küçük harf, rakam, - ve _ kullanır ve bir sayfada bir kez geçer."
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s: \"data\", alan adları olan bir nesne olmalı."
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s: bilinmeyen alanlar: %2$s. Bir bölümün metinleri ve görselleri \"data\" içinde olur."
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s: \"%2$s\" alanı ayar şemasında yok; yazılır ama eklenti kullanmayabilir."
@@ -1174,11 +730,19 @@ msgstr "Telemetri adresi"
 msgid "Leave empty to send to FluxWP. To run your own hub, turn on Flux Analytics › Settings › Telemetry hub on one site and paste that address here. https only."
 msgstr "Boş bırakılırsa FluxWP'ye gider. Kendi merkezinizi kurmak için bir sitede Flux Analytics › Ayarlar › Telemetri merkezi'ni açın ve oradaki adresi buraya yazın. Yalnız https."
 
+msgid "Save"
+msgstr "Kaydet"
+
 msgid "Send now"
 msgstr "Şimdi gönder"
 
 msgid "Show the data that will be sent"
 msgstr "Gönderilecek veriyi göster"
+
+msgid "%d update available"
+msgid_plural "%d updates available"
+msgstr[0] "%d güncelleme mevcut"
+msgstr[1] "%d güncelleme mevcut"
 
 msgid "%d package activated."
 msgid_plural "%d packages activated."
@@ -1205,6 +769,593 @@ msgid_plural "Automatic updates turned off for %d packages."
 msgstr[0] "%d paketin otomatik güncellemesi kapatıldı."
 msgstr[1] "%d paketin otomatik güncellemesi kapatıldı."
 
+msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
+msgstr "Güncelleme motoru kullanılamıyor: eski Flux Updater eklentisi hâlâ etkin. Devre dışı bırakın."
+
+msgid "Connected"
+msgstr "Bağlı"
+
+msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
+msgstr "Anahtarsız bağlı (%s): public paketler geliyor. Private paketler için site anahtarı girin."
+
+msgid "Recognized by the server as \"%1$s\" (%2$s)."
+msgstr "Sunucuda \"%1$s\" olarak tanınıyor (%2$s)."
+
+msgid "Connection error"
+msgstr "Bağlantı hatası"
+
+msgid "Not checked yet"
+msgstr "Henüz kontrol edilmedi"
+
+msgid "Connect to the server with \"Test connection\"."
+msgstr "\"Bağlantıyı test et\" ile sunucuya bağlanın."
+
+msgid "Could not connect to the server."
+msgstr "Sunucuya bağlanılamadı."
+
+msgid "The update server did not answer; the last known list is shown."
+msgstr "Güncelleme sunucusu yanıt vermedi; son bilinen liste gösteriliyor."
+
+msgid "All up to date ✓"
+msgstr "Hepsi güncel ✓"
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "FluxWP"
+msgstr "FluxWP"
+
+msgid "Themes"
+msgstr "Temalar"
+
+msgid "WordPress & translations"
+msgstr "WordPress ve çeviriler"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Folder"
+msgstr "Klasör"
+
+msgid "Slug"
+msgstr "Kimlik"
+
+msgid "Type"
+msgstr "Tür"
+
+msgid "Plugin"
+msgstr "Eklenti"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Installed"
+msgstr "Kurulu"
+
+msgid "Latest version"
+msgstr "Son sürüm"
+
+msgid "Released"
+msgstr "Yayın tarihi"
+
+msgid "Source"
+msgstr "Kaynak"
+
+msgid "Translation"
+msgstr "Çeviri"
+
+msgid "Core"
+msgstr "Çekirdek"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "File"
+msgstr "Dosya"
+
+msgid "Author"
+msgstr "Geliştirici"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Active"
+msgstr "Etkin"
+
+msgid "Inactive"
+msgstr "Devre dışı"
+
+msgid "Automatic updates are turned off for this site."
+msgstr "Bu sitede otomatik güncellemeler kapalı."
+
+msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
+msgstr "Atlananlar (zaten bu durumda, etkin tema ya da FluxWP Panel): %s."
+
+msgid "Failed: %s."
+msgstr "Yapılamayanlar: %s."
+
+msgid "Package not found."
+msgstr "Paket bulunamadı."
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Update backup retention is set on the Flux Backup settings page."
+msgstr "Güncelleme yedeklerinin saklama süresi Flux Backup ayarlar sayfasında belirlenir."
+
+msgid "Enter 1 to 365 days."
+msgstr "1 ile 365 arası gün girin."
+
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "Seçtiğiniz bir sayfa artık sitede yok. Başka bir sayfa seçin."
+
+msgid "Pages"
+msgstr "Sayfalar"
+
+msgid "Admin"
+msgstr "Yönetim paneli"
+
+msgid "Patch not found."
+msgstr "Yama bulunamadı."
+
+msgid "Colours and type"
+msgstr "Renkler ve yazı tipi"
+
+msgid "Organisation details"
+msgstr "Kurum bilgileri"
+
+msgid "Images and files"
+msgstr "Görseller ve dosyalar"
+
+msgid "WordPress settings"
+msgstr "WordPress ayarları"
+
+msgid "Theme settings"
+msgstr "Tema ayarları"
+
+msgid "%s settings"
+msgstr "%s ayarları"
+
+msgid "Menus"
+msgstr "Menüler"
+
+msgid "Header and footer"
+msgstr "Üst ve alt alan"
+
+msgid "Page layouts"
+msgstr "Sayfa düzenleri"
+
+msgid "Posts and other content"
+msgstr "Yazılar ve diğer içerik"
+
+msgid "Colour palette, fonts and block styles"
+msgstr "Renk paleti, yazı tipleri ve blok stilleri"
+
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "şimdiki menünüzün yerine bu görünür; sizinki silinmez"
+
+msgid "The text is the same; the layout or other details differ."
+msgstr "Metin aynı; düzen ya da başka ayrıntılar farklı."
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "Ana sayfanın düzeniyle birlikte. Ana sayfanız yalnız bu seçilirse değişir."
+
+msgid "A page"
+msgstr "Bir sayfa"
+
+msgid "Latest posts"
+msgstr "Son yazılar"
+
+msgid "Value of the %s preset. Once applied, that preset's updates will not overwrite it."
+msgstr "%s ön ayarının değeri. Uygulanınca o ön ayarın güncellemeleri bunu ezmez."
+
+msgid "Conflict: %s also writes this value; the last one applied wins."
+msgstr "Çakışma: %s de bu değeri yazıyor, son uygulanan kazanır."
+
+msgid "From your site: %s"
+msgstr "Sitenizden: %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "Bu bölümü siz sildiniz; kendiliğinden geri gelmez."
+
+msgid "The preset no longer has this section."
+msgstr "Bu bölüm ön ayarda artık yok."
+
+msgid "You changed this text or setting yourself."
+msgstr "Bu metni ya da ayarı siz değiştirdiniz."
+
+msgid "new page"
+msgstr "yeni sayfa"
+
+msgid "added below what is on your page"
+msgstr "sayfanızdakilerin altına eklenir"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "sayfanızın içeriğinin yerine geçer; eskisi sürümlerinde kalır"
+
+msgid "your own page stays as it is"
+msgstr "kendi sayfanız olduğu gibi kalır"
+
+msgid "you deleted this page; it is not made again"
+msgstr "bu sayfayı sildiniz; yeniden açılmaz"
+
+msgid "you changed this page yourself"
+msgstr "bu sayfayı siz değiştirdiniz"
+
+msgid "Site name"
+msgstr "Site adı"
+
+msgid "What the home page shows"
+msgstr "Ana sayfada ne gösterilir"
+
+msgid "Home page"
+msgstr "Ana sayfa"
+
+msgid "Blog page"
+msgstr "Blog sayfası"
+
+msgid "Posts per page"
+msgstr "Sayfa başına yazı"
+
+msgid "Address format"
+msgstr "Adres biçimi"
+
+msgid "Site language"
+msgstr "Site dili"
+
+msgid "Time zone"
+msgstr "Saat dilimi"
+
+msgid "Date format"
+msgstr "Tarih biçimi"
+
+msgid "Time format"
+msgstr "Saat biçimi"
+
+msgid "First day of the week"
+msgstr "Haftanın ilk günü"
+
+msgid "Site icon"
+msgstr "Site simgesi"
+
+msgid "Privacy policy page"
+msgstr "Gizlilik politikası sayfası"
+
+msgid "WooCommerce: currency"
+msgstr "WooCommerce: para birimi"
+
+msgid "WooCommerce: terms page"
+msgstr "WooCommerce: koşullar sayfası"
+
+msgid "Accent colour"
+msgstr "Vurgu rengi"
+
+msgid "Brand"
+msgstr "Marka"
+
+msgid "Currency"
+msgstr "Para birimi"
+
+msgid "Currencies"
+msgstr "Para birimleri"
+
+msgid "Dark"
+msgstr "Koyu"
+
+msgid "Default"
+msgstr "Varsayılan"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Features"
+msgstr "Özellikler"
+
+msgid "Home page description"
+msgstr "Ana sayfa açıklaması"
+
+msgid "Home page title"
+msgstr "Ana sayfa başlığı"
+
+msgid "Languages"
+msgstr "Diller"
+
+msgid "Light"
+msgstr "Açık"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Share image"
+msgstr "Paylaşım görseli"
+
+msgid "Organisation name"
+msgstr "Kurum adı"
+
+msgid "Organisation type"
+msgstr "Kurum türü"
+
+msgid "Primary colour"
+msgstr "Ana renk"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Texts"
+msgstr "Metinler"
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Version"
+msgstr "Sürüm"
+
+msgid "Header"
+msgstr "Üst alan"
+
+msgid "Footer"
+msgstr "Alt alan"
+
+msgid "The missing plugins could not be installed. Install them from FluxWP Panel › Packages."
+msgstr "Eksik eklentiler kurulamadı. FluxWP Panel › Paketler'den kurun."
+
+msgid "Done."
+msgstr "Tamam."
+
+msgid "Step %1$d of %2$d is done."
+msgstr "%2$d adımın %1$d tanesi bitti."
+
+msgid "Applied: %d changes."
+msgstr "Uygulandı: %d değişiklik."
+
+msgid "%d manually changed values were kept."
+msgstr "%d elle değiştirilmiş değer korundu."
+
+msgid "Undone: %1$d. Left untouched because they changed later: %2$d."
+msgstr "Geri alındı: %1$d. Sonradan değiştirildiği için dokunulmayan: %2$d."
+
+msgid "Unknown field."
+msgstr "Bilinmeyen alan."
+
+msgid "%s: write the colour as #RRGGBB."
+msgstr "%s: rengi #RRGGBB biçiminde yazın."
+
+msgid "%s: this is not a valid address."
+msgstr "%s: geçerli bir adres değil."
+
+msgid "Choose an image from the media library."
+msgstr "Ortam kütüphanesinden bir görsel seçin."
+
+msgid "Organisation profile edited in the admin"
+msgstr "Kurum profili panelden düzenlendi"
+
+msgid "Restored"
+msgstr "Geri yüklendi"
+
+msgid "Preset"
+msgstr "Ön ayar"
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Sync"
+msgstr "Eşitleme"
+
+msgid "Undo"
+msgstr "Geri al"
+
+msgid "Removal"
+msgstr "Kaldırma"
+
+msgid "Skipped"
+msgstr "Atlandı"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Organisation profile"
+msgstr "Kurum profili"
+
+msgid "Plugin settings"
+msgstr "Eklenti ayarları"
+
+msgid "Styles, templates and parts"
+msgstr "Stil, şablon ve parçalar"
+
+msgid "Logo and site icon"
+msgstr "Logo ve site simgesi"
+
+msgid "An imported preset cannot contain \"$file\" references; write bodies inline or install the preset as a plugin."
+msgstr "İçe aktarılan şablonda \"$file\" referansı olamaz; gövdeleri satır içi yazın ya da ön ayarı eklenti olarak kurun."
+
+msgid "The preset could not be saved: the uploads folder is not writable."
+msgstr "Ön ayar kaydedilemedi: yükleme klasörüne yazılamıyor."
+
+msgid "\"%s\" imported. You can preview and apply it."
+msgstr "\"%s\" içe aktarıldı. Önizleyip uygulayabilirsiniz."
+
+msgid "Only pages and posts have a preview."
+msgstr "Yalnız sayfa ve yazıların ön izlemesi vardır."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Bu ön izlemenin süresi doldu, daha önce açıldı ya da başka birine ait. Yenisini isteyin."
+
+msgid "Preview"
+msgstr "Önizle"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "Ön izleme: henüz hiçbir şey uygulanmadı. Bağlantı bir kez çalıştı; Ön ayarlar ekranından yeniden açın."
+
+msgid "Look"
+msgstr "Görünüm"
+
+msgid "Background"
+msgstr "Arka plan"
+
+msgid "Spacing"
+msgstr "Boşluk"
+
+msgid "Visibility"
+msgstr "Görünürlük"
+
+msgid "Link name"
+msgstr "Bağlantı adı"
+
+msgid "Change of the page \"%s\""
+msgstr "\"%s\" sayfasında değişiklik"
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "Bu değişikliğin sayfası artık yok. Değişikliği reddedin."
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "Bu değişikliğin sayfasını düzenleme yetkiniz yok."
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "Sayfa bölümleri için Flux Blocks gerekir; şu anda etkin değil."
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "Bu öneriden sonra sayfa değişti. Gördüğünüz, sayfanın şimdiki hâliyle arasındaki farktır."
+
+msgid "A part of this change no longer fits the page:"
+msgstr "Bu değişikliğin bir parçası artık sayfaya uymuyor:"
+
+msgid "New section"
+msgstr "Yeni bölüm"
+
+msgid "Section changes"
+msgstr "Bölüm değişir"
+
+msgid "Section moves"
+msgstr "Bölümün yeri değişir"
+
+msgid "Section is removed"
+msgstr "Bölüm kaldırılır"
+
+msgid "Everything on the page is replaced"
+msgstr "Sayfadaki her şey değişir"
+
+msgid "Place %s"
+msgstr "%s. sıra"
+
+msgid "Whole page"
+msgstr "Bütün sayfa"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "Sayfa bu arada değişti. Onaylamadan önce farka yeniden bakın."
+
+msgid "These parts do not work without the others:"
+msgstr "Bu parçalar diğerleri olmadan çalışmaz:"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s: bölümleri için Flux Blocks gerekir ve etkin değil; sayfa atlandı."
+
+msgid "Summary"
+msgstr "Özet"
+
+msgid "Parent page"
+msgstr "Üst sayfa"
+
+msgid "Page layout"
+msgstr "Sayfa düzeni"
+
+msgid "Featured image"
+msgstr "Öne çıkan görsel"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "bu sitede \"%s\" bölüm türü yok, atlandı."
+
+msgid "cannot be read, skipped."
+msgstr "okunamadı, atlandı."
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "sayfadaki bölüm kapalı bir eklentiye ait, atlandı."
+
+msgid "Order of the sections"
+msgstr "Bölümlerin sırası"
+
+msgid "Connected · %d package"
+msgid_plural "Connected · %d packages"
+msgstr[0] "Bağlı · %d paket"
+msgstr[1] "Bağlı · %d paket"
+
+msgid "Leave empty to use the default server. https only."
+msgstr "Boş bırakılırsa varsayılan sunucu kullanılır. Yalnız https."
+
+msgid "chosen in the site's settings"
+msgstr "sitenin ayarlarında seçili"
+
+msgid "by its name"
+msgstr "adından bulundu"
+
+msgid "by its address"
+msgstr "adresinden bulundu"
+
+msgid "by its layout"
+msgstr "düzeninden bulundu"
+
+msgid "by what is on it"
+msgstr "içeriğinden bulundu"
+
+msgid "About page"
+msgstr "Hakkımızda sayfası"
+
+msgid "Contact page"
+msgstr "İletişim sayfası"
+
+msgid "Donation page"
+msgstr "Bağış sayfası"
+
+msgid "Privacy page"
+msgstr "Gizlilik sayfası"
+
+msgid "Cookie page"
+msgstr "Çerez sayfası"
+
+msgid "Shop page"
+msgstr "Mağaza sayfası"
+
+msgid "you kept your own page last time"
+msgstr "geçen sefer kendi sayfanızı tuttunuz"
+
+msgid "this preset made or filled it"
+msgstr "bu ön ayar oluşturdu ya da doldurdu"
+
+msgid "(no title)"
+msgstr "(başlıksız)"
+
+msgid "site name"
+msgstr "site adı"
+
+msgid "tagline"
+msgstr "slogan"
+
+msgid "site logo"
+msgstr "site logosu"
+
+msgid "site icon"
+msgstr "site simgesi"
+
+msgid "shop address"
+msgstr "mağaza adresi"
+
+msgid "sender of the shop emails"
+msgstr "mağaza e-postalarının göndereni"
+
+msgid "page \"%s\""
+msgstr "\"%s\" sayfası"
+
+msgid "header and footer"
+msgstr "üst ve alt alan"
+
+msgid "menu"
+msgstr "menü"
+
+msgid "widgets"
+msgstr "bileşenler"
+
+msgid "Upload a PNG, JPG, WebP or GIF."
+msgstr "PNG, JPG, WebP ya da GIF yükleyin."
+
 msgid "%d backup deleted."
 msgid_plural "%d backups deleted."
 msgstr[0] "%d yedek silindi."
@@ -1214,11 +1365,6 @@ msgid "%d expired backup deleted."
 msgid_plural "%d expired backups deleted."
 msgstr[0] "Süresi dolmuş %d yedek silindi."
 msgstr[1] "Süresi dolmuş %d yedek silindi."
-
-msgid "Connected · %d package"
-msgid_plural "Connected · %d packages"
-msgstr[0] "Bağlı · %d paket"
-msgstr[1] "Bağlı · %d paket"
 
 msgid "%d day"
 msgid_plural "%d days"
@@ -1238,26 +1384,17 @@ msgstr[1] "%s kayıt"
 msgid "Flux Packages"
 msgstr "Flux Paketleri"
 
-msgid "Connected"
-msgstr "Bağlı"
-
-msgid "Connection error"
-msgstr "Bağlantı hatası"
-
-msgid "Not checked yet"
-msgstr "Henüz kontrol edilmedi"
-
 msgid "No package selected to install or update."
 msgstr "Kurulacak ya da güncellenecek paket seçilmedi."
 
 msgid "Back to updates"
 msgstr "Güncellemelere dön"
 
-msgid "Package not found."
-msgstr "Paket bulunamadı."
-
 msgid "Installing %1$s version %2$s"
 msgstr "%1$s %2$s sürümü kuruluyor"
+
+msgid "Result"
+msgstr "Sonuç"
 
 msgid "No records."
 msgstr "Kayıt yok."
@@ -1286,15 +1423,6 @@ msgstr "güncellendi (%s)"
 msgid "Last check: %s"
 msgstr "Son kontrol: %s"
 
-msgid "Connected without a key (%s): public packages are available. Enter a site key for private packages."
-msgstr "Anahtarsız bağlı (%s): public paketler geliyor. Private paketler için site anahtarı girin."
-
-msgid "Recognized by the server as \"%1$s\" (%2$s)."
-msgstr "Sunucuda \"%1$s\" olarak tanınıyor (%2$s)."
-
-msgid "Connect to the server with \"Test connection\"."
-msgstr "\"Bağlantıyı test et\" ile sunucuya bağlanın."
-
 msgid "%1$d packages, %2$d updates"
 msgstr "%1$d paket, %2$d güncelleme"
 
@@ -1309,9 +1437,6 @@ msgstr "Sunucu adresi"
 
 msgid "Set by the FLX_UPDATE_SERVER constant in wp-config.php."
 msgstr "wp-config.php içindeki FLX_UPDATE_SERVER sabitinden geliyor."
-
-msgid "Leave empty to use the default server. https only."
-msgstr "Boş bırakılırsa varsayılan sunucu kullanılır. Yalnız https."
 
 msgid "Site key"
 msgstr "Site anahtarı"
@@ -1349,8 +1474,20 @@ msgstr "Kapalıyken WordPress'in eklenti başına \"Otomatik güncellemeyi etkin
 msgid "Usage data"
 msgstr "Kullanım verisi"
 
+msgid "Help us improve FluxWP (send usage data)"
+msgstr "Ürünü geliştirmemize yardımcı olun (kullanım verisi gönder)"
+
 msgid "Update checks always send the site address; the server also looks up the country from the IP and does not store the IP (mandatory record). When on, update checks also send the WordPress and PHP version, time zone and language, and FluxWP plugin versions and errors are sent anonymously. When off, only what updates need is sent and updates work the same. You can withdraw consent here at any time."
 msgstr "Güncelleme denetimi her zaman site adresini gönderir; sunucu ayrıca IP'den ülkeyi bulur ve IP'yi saklamaz (zorunlu kayıt). Açıkken WordPress ve PHP sürümü, saat dilimi ve dil eklenir; FluxWP eklentilerinin sürümleri ve hataları anonim olarak gönderilir. Kapalıyken yalnız güncelleme için gereken bilgi gider, güncellemeler aynı çalışır. İzni istediğiniz zaman buradan geri alabilirsiniz."
+
+msgid "KVKK Privacy Notice"
+msgstr "KVKK Aydınlatma Metni"
+
+msgid "Privacy Policy"
+msgstr "Gizlilik Politikası"
+
+msgid "Terms of Use"
+msgstr "Kullanım Şartları"
 
 msgid "Save and check"
 msgstr "Kaydet ve kontrol et"
@@ -1363,12 +1500,6 @@ msgstr "Kaydı gizle"
 
 msgid "Settings saved and updates checked."
 msgstr "Ayarlar kaydedildi ve kontrol yapıldı."
-
-msgid "Skipped (already in that state, active theme or FluxWP Panel): %s."
-msgstr "Atlananlar (zaten bu durumda, etkin tema ya da FluxWP Panel): %s."
-
-msgid "Failed: %s."
-msgstr "Yapılamayanlar: %s."
 
 msgid "Updates checked."
 msgstr "Güncellemeler kontrol edildi."
@@ -1412,47 +1543,32 @@ msgstr "Etkinleştir"
 msgid "Deactivate"
 msgstr "Devre dışı bırak"
 
+msgid "Delete"
+msgstr "Kaldır"
+
 msgid "Turn on automatic updates"
 msgstr "Otomatik güncellemeyi aç"
 
 msgid "Turn off automatic updates"
 msgstr "Otomatik güncellemeyi kapat"
 
+msgid "Apply"
+msgstr "Uygula"
+
 msgid "Update all (%s)"
 msgstr "Tümünü güncelle (%s)"
 
+msgid "Select all"
+msgstr "Tümünü seç"
+
 msgid "Package"
 msgstr "Paket"
-
-msgid "Latest version"
-msgstr "Son sürüm"
 
 msgid "Auto-update"
 msgstr "Otomatik güncelleme"
 
 msgid "The package list could not be fetched. Check the server address and key (if any) in Settings and press \"Test connection\"."
 msgstr "Sunucudan paket listesi alınamadı. Ayarlar'dan sunucu adresini ve (varsa) anahtarı kontrol edip \"Bağlantıyı test et\"e basın."
-
-msgid "Folder"
-msgstr "Klasör"
-
-msgid "Slug"
-msgstr "Kimlik"
-
-msgid "Type"
-msgstr "Tür"
-
-msgid "Theme"
-msgstr "Tema"
-
-msgid "Plugin"
-msgstr "Eklenti"
-
-msgid "Category"
-msgstr "Kategori"
-
-msgid "Released"
-msgstr "Yayın tarihi"
 
 msgid "Source: %s"
 msgstr "Kaynak: %s"
@@ -1463,17 +1579,11 @@ msgstr "%d kaynakta var"
 msgid "Requires:"
 msgstr "Gerekli:"
 
-msgid "Active"
-msgstr "Etkin"
-
 msgid "Installed, inactive"
 msgstr "Kurulu, etkin değil"
 
 msgid "Not installed"
 msgstr "Kurulu değil"
-
-msgid "Inactive"
-msgstr "Devre dışı"
 
 msgid "Update available"
 msgstr "Güncelleme var"
@@ -1481,11 +1591,11 @@ msgstr "Güncelleme var"
 msgid "Up to date"
 msgstr "Güncel"
 
+msgid "Install"
+msgstr "Kur"
+
 msgid "Change version"
 msgstr "Sürüm değiştir"
-
-msgid "Version"
-msgstr "Sürüm"
 
 msgid "older"
 msgstr "eski"
@@ -1525,9 +1635,6 @@ msgstr "Kaynak eklendi ve paketleri alındı."
 
 msgid "Source removed."
 msgstr "Kaynak silindi."
-
-msgid "Name"
-msgstr "Ad"
 
 msgid "Main server"
 msgstr "Ana sunucu"
@@ -1610,11 +1717,17 @@ msgstr "Kilitli olmayan tüm güncelleme yedekleri silinsin mi? Bu geri alınama
 msgid "Delete all"
 msgstr "Tümünü sil"
 
+msgid "History"
+msgstr "Geçmiş"
+
 msgid "No updates yet."
 msgstr "Henüz güncelleme yok."
 
 msgid "Date"
 msgstr "Tarih"
+
+msgid "Action"
+msgstr "İşlem"
 
 msgid "By"
 msgstr "Kim"
@@ -1627,9 +1740,6 @@ msgstr "Başarılı"
 
 msgid "Error"
 msgstr "Hata"
-
-msgid "Automatic"
-msgstr "Otomatik"
 
 msgid "Deleted"
 msgstr "Silindi"
@@ -1763,14 +1873,8 @@ msgstr "Kurulum/güncelleme sürüyor. Sayfadan ayrılırsanız yarım kalabilir
 msgid "Show log"
 msgstr "Kaydı göster"
 
-msgid "Installing %s…"
-msgstr "%s kuruluyor…"
-
 msgid "Installing %s from wordpress.org…"
 msgstr "%s wordpress.org'dan kuruluyor…"
-
-msgid "Activating %s…"
-msgstr "%s etkinleştiriliyor…"
 
 msgid "Updating %s (backup first)…"
 msgstr "%s güncelleniyor (önce yedek alınır)…"
@@ -2030,22 +2134,13 @@ msgstr "FluxWP paket güncellemeleri"
 msgid "Waiting for update: %s"
 msgstr "Güncelleme bekleyenler: %s"
 
+msgid "Updates"
+msgstr "Güncellemeler"
+
 msgid "%d update"
 msgid_plural "%d updates"
 msgstr[0] "%d güncelleme"
 msgstr[1] "%d güncelleme"
-
-msgid "All"
-msgstr "Tümü"
-
-msgid "FluxWP"
-msgstr "FluxWP"
-
-msgid "Themes"
-msgstr "Temalar"
-
-msgid "WordPress & translations"
-msgstr "WordPress ve çeviriler"
 
 msgid "Translations"
 msgstr "Çeviriler"
@@ -2056,26 +2151,8 @@ msgstr "Yeni çeviriler: %s"
 msgid "All translations are up to date."
 msgstr "Tüm çeviriler güncel."
 
-msgid "Core"
-msgstr "Çekirdek"
-
 msgid "On for all FluxWP packages (FluxWP Panel › Settings)."
 msgstr "Tüm FluxWP paketlerinde açık (FluxWP Panel › Ayarlar)."
-
-msgid "Automatic updates are turned off for this site."
-msgstr "Bu sitede otomatik güncellemeler kapalı."
-
-msgid "Translation"
-msgstr "Çeviri"
-
-msgid "File"
-msgstr "Dosya"
-
-msgid "Author"
-msgstr "Geliştirici"
-
-msgid "General"
-msgstr "Genel"
 
 msgid "No download available"
 msgstr "İndirme bağlantısı yok"
@@ -2089,28 +2166,362 @@ msgstr "WordPress.org hâlâ daha yeni çeviri bildiriyor: %s. Dosya yazılamad�
 msgid "%s updated."
 msgstr "%s güncellendi."
 
-msgid "%d update available"
-msgid_plural "%d updates available"
-msgstr[0] "%d güncelleme mevcut"
-msgstr[1] "%d güncelleme mevcut"
+msgid "A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval."
+msgstr "Ön ayar; kurum profili, eklenti ayarları, renkler, header/footer, şablonlar, sayfalar ve menülerle siteyi tek adımda kurar. Panelden yaptığınız değişikliklerin üzerine yazılmaz; güncellemeler aşağıda tek tek onayınızla uygulanır."
 
-msgid "The update engine is not available: the old Flux Updater plugin is still active. Deactivate it."
-msgstr "Güncelleme motoru kullanılamıyor: eski Flux Updater eklentisi hâlâ etkin. Devre dışı bırakın."
+msgid "Export / import"
+msgstr "Dışa / içe aktar"
 
-msgid "Could not connect to the server."
-msgstr "Sunucuya bağlanılamadı."
+msgid "No presets installed. Install a preset plugin (e.g. Örnek Preset) or import JSON from the \"Export / import\" tab."
+msgstr "Kurulu ön ayar yok. Bir ön ayar eklentisi (ör. Örnek Preset) kurun ya da \"Dışa / içe aktar\" sekmesinden JSON içe aktarın."
 
-msgid "The update server did not answer; the last known list is shown."
-msgstr "Güncelleme sunucusu yanıt vermedi; son bilinen liste gösteriliyor."
+msgid "Invalid"
+msgstr "Hatalı"
 
-msgid "All up to date ✓"
-msgstr "Hepsi güncel ✓"
+msgid "Applied · %s"
+msgstr "Uygulandı · %s"
 
-msgid "Update backup retention is set on the Flux Backup settings page."
-msgstr "Güncelleme yedeklerinin saklama süresi Flux Backup ayarlar sayfasında belirlenir."
+msgid "Not applied"
+msgstr "Uygulanmadı"
 
-msgid "Enter 1 to 365 days."
-msgstr "1 ile 365 arası gün girin."
+msgid "Missing: %s. These parts are skipped."
+msgstr "Eksik: %s. Bu kısımlar atlanır."
+
+msgid "Install and activate missing plugins"
+msgstr "Eksik eklentileri kur ve etkinleştir"
+
+msgid "Preview and apply"
+msgstr "Önizle ve uygula"
+
+msgid "Fill empty values only"
+msgstr "Yalnız boşları doldur"
+
+msgid "Compare again"
+msgstr "Yeniden karşılaştır"
+
+msgid "Remove preset"
+msgstr "Ön ayarı kaldır"
+
+msgid "Pending updates"
+msgstr "Bekleyen güncellemeler"
+
+msgid "Skip"
+msgstr "Atla"
+
+msgid "Patches awaiting approval"
+msgstr "Onay bekleyen yamalar"
+
+msgid "Change proposals from the Flux AI chat or an external MCP client wait here for approval."
+msgstr "Flux AI sohbetinden ya da dış MCP istemcisinden gelen değişiklik önerileri burada onay bekler."
+
+msgid "Reject"
+msgstr "Reddet"
+
+msgid "Media"
+msgstr "Medya"
+
+msgid "Select all changes"
+msgstr "Tüm değişiklikleri seç"
+
+msgid "Select all protected values (overwrite)"
+msgstr "Korunan değerlerin tümünü seç (üzerine yaz)"
+
+msgid "What"
+msgstr "Ne"
+
+msgid "Now"
+msgstr "Şu an"
+
+msgid "Select %s"
+msgstr "%s seç"
+
+msgid "Apply anyway"
+msgstr "Yine de uygula"
+
+msgid "Show unchanged rows too"
+msgstr "Aynı olanları da göster"
+
+msgid "Apply selected changes (%d)"
+msgstr "Seçilen değişiklikleri uygula (%d)"
+
+msgid "Organisation identity. Plugins read the name, signature, WhatsApp, IBAN and similar details from here. The preset fills it on first install; preset updates never overwrite values you change here."
+msgstr "Kurum kimliği. Eklentiler ad, imza, WhatsApp, IBAN gibi bilgileri buradan okur. Ön ayar ilk kurulumda doldurur; buradan değiştirdiğiniz değerlerin üzerine ön ayar güncellemeleri yazmaz."
+
+msgid "Nothing applied yet."
+msgstr "Henüz bir şey uygulanmadı."
+
+msgid "Time"
+msgstr "Saat"
+
+msgid "Export this site as a preset"
+msgstr "Bu siteden şablon çıkar"
+
+msgid "Downloads the site's current state as a flx-preset/1 JSON file. Secrets such as passwords, API keys and tokens are never written to the file."
+msgstr "Sitenin şu anki halini flx-preset/1 JSON dosyası olarak indirir. Şifre, API key ve token gibi gizli alanlar dosyaya yazılmaz."
+
+msgid "Download JSON"
+msgstr "JSON indir"
+
+msgid "Import preset"
+msgstr "Şablon içe aktar"
+
+msgid "Import"
+msgstr "İçe aktar"
+
+msgid "An imported preset is not applied; preview and apply it in the Presets tab."
+msgstr "İçe aktarılan ön ayar uygulanmaz; Ön ayarlar sekmesinde önizleyip uygularsınız."
+
+msgid "AI and MCP"
+msgstr "AI ve MCP"
+
+msgid "The Flux AI chat and Flux MCP tools (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) edit the site through patches. In the chat every patch asks for approval before it is applied."
+msgstr "Flux AI sohbeti ve Flux MCP araçları (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) siteyi yamalarla düzenler. Sohbette her yama uygulanmadan önce onay ister."
+
+msgid "Apply patches from external MCP clients without waiting for approval"
+msgstr "Dış MCP istemcilerinin yamaları onay beklemeden uygulansın"
+
+msgid "Step %1$s of %2$s"
+msgstr "Adım %1$s / %2$s"
+
+msgid "Welcome to FluxWP"
+msgstr "FluxWP'ye hoş geldiniz"
+
+msgid "Let's set up your site in three steps. Pick the plugins, choose the look, and FluxWP Panel installs the rest."
+msgstr "Sitenizi üç adımda kuralım. Eklentileri seçin, görünümü belirleyin; kurulumu FluxWP Panel yapar."
+
+msgid "%d plugins"
+msgstr "%d eklenti"
+
+msgid "Donations, forms, WhatsApp, e-mail, SEO and backups work from one admin."
+msgstr "Bağış, form, WhatsApp, e-posta, SEO ve yedek aynı panelde çalışır."
+
+msgid "New versions appear on WordPress's Updates screen."
+msgstr "Yeni sürümler WordPress'in Güncellemeler ekranına gelir."
+
+msgid "Change later"
+msgstr "Geri dönüş"
+
+msgid "You can change the preset and colour later under Appearance › Theme settings."
+msgstr "Ön ayarı ve rengi sonra Görünüm › Tema Ayarları'ndan değiştirirsiniz."
+
+msgid "Get started"
+msgstr "Başlayalım"
+
+msgid "I accept the %1$s and %2$s; I have read the %3$s."
+msgstr "%1$s ve %2$s'nı kabul ediyorum; %3$s'ni okudum."
+
+msgid "Optional. WordPress and PHP version, language and time zone, plus anonymous version and error data for FluxWP plugins. The site address and country are always recorded for updates (IPs are not stored). Updates work when this is off; change it under FluxWP Panel › Settings."
+msgstr "İsteğe bağlı. WordPress ve PHP sürümü, dil ve saat dilimi ile FluxWP eklentilerinin anonim sürüm ve hata bilgisi. Site adresi ve ülke güncelleme için her zaman kaydedilir (IP saklanmaz). Kapalıyken de güncellemeler çalışır; FluxWP Panel › Ayarlar'dan değiştirebilirsiniz."
+
+msgid "Accept the terms to continue."
+msgstr "Devam etmek için şartları onaylayın."
+
+msgid "I'll set it up myself"
+msgstr "Kendim kurarım"
+
+msgid "About 3 minutes"
+msgstr "Yaklaşık 3 dakika"
+
+msgid "Plugins · %1$s of %2$s"
+msgstr "Eklentiler · %1$s / %2$s"
+
+msgid "%s packages queued"
+msgstr "%s paket sıraya alındı"
+
+msgid "activating"
+msgstr "etkinleştiriliyor"
+
+msgid "Clear selection"
+msgstr "Seçimi temizle"
+
+msgid "Essentials"
+msgstr "Temel"
+
+msgid "What should we start with?"
+msgstr "Neyle başlayalım?"
+
+msgid "The admin theme and the kind of site: a store or a nonprofit. Pick one kind; you can install the other later."
+msgstr "Yönetim teması ve sitenin türü: mağaza ya da dernek. Türlerden biri seçilir; diğerini sonra da kurabilirsiniz."
+
+msgid "Continue without these"
+msgstr "Seçmeden devam et"
+
+msgid "Recommended"
+msgstr "Önerilen"
+
+msgid "Appearance"
+msgstr "Görünüm"
+
+msgid "How should your site look?"
+msgstr "Siteniz nasıl görünsün?"
+
+msgid "Your name and logo first, then preset, colour and pages. The preview on the right updates right away."
+msgstr "Önce adınız ve logonuz, sonra ön ayar, renk ve sayfalar. Sağdaki önizleme hemen değişir."
+
+msgid "Pages and menus are created from it."
+msgstr "Sayfalar ve menüler buna göre oluşur."
+
+msgid "Colour"
+msgstr "Renk"
+
+msgid "The theme and plugins share this colour."
+msgstr "Tema ve eklentiler aynı rengi kullanır."
+
+msgid "Also shown in e-mails and certificates."
+msgstr "E-postalarda ve sertifikalarda da görünür."
+
+msgid "Identity"
+msgstr "Kimlik"
+
+msgid "Shown under the name on the home page and in search results."
+msgstr "Ana sayfada ve arama sonuçlarında adın altında görünür."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "A square or wide image (PNG, JPG, WebP). You can change it later."
+msgstr "Kare ya da yatay bir görsel (PNG, JPG, WebP). Sonra değiştirebilirsiniz."
+
+msgid "Upload logo"
+msgstr "Logo yükle"
+
+msgid "Change"
+msgstr "Değiştir"
+
+msgid "Uploading…"
+msgstr "Yükleniyor…"
+
+msgid "Selected pages are created empty for you to fill in later. Existing pages are not created again."
+msgstr "Seçtikleriniz boş sayfa olarak açılır, içini sonra doldurursunuz. Var olan sayfalar tekrar açılmaz."
+
+msgid "Donate"
+msgstr "Bağış yap"
+
+msgid "Home"
+msgstr "Ana sayfa"
+
+msgid "Your site is ready"
+msgstr "Siteniz hazır"
+
+msgid "Plugins installed, preset and colour applied."
+msgstr "Eklentiler kuruldu, ön ayar ve renk uygulandı."
+
+msgid "Setup finished, some steps did not complete"
+msgstr "Kurulum bitti, bazı adımlar tamamlanmadı"
+
+msgid "The failed steps are below. You can try again from FluxWP Panel › Packages."
+msgstr "Hatalı adımlar aşağıda. FluxWP Panel › Paketler'den yeniden deneyebilirsiniz."
+
+msgid "plugins"
+msgstr "eklenti"
+
+msgid "pages"
+msgstr "sayfa"
+
+msgid "colour"
+msgstr "renk"
+
+msgid "Open site"
+msgstr "Siteyi aç"
+
+msgid "Go to dashboard"
+msgstr "Panele git"
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Continue"
+msgstr "Devam"
+
+msgid "Skip setup?"
+msgstr "Kurulum atlansın mı?"
+
+msgid "Nothing is installed. You can open the wizard later from FluxWP Panel › Setup wizard."
+msgstr "Hiçbir şey kurulmaz. Sihirbazı sonra FluxWP Panel › Kurulum sihirbazı'ndan açabilirsiniz."
+
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgid "%s plugins + FluxWP theme"
+msgstr "%s eklenti + FluxWP teması"
+
+msgid "%s plugins"
+msgstr "%s eklenti"
+
+msgid "Keep this tab open."
+msgstr "Sekmeyi kapatmayın."
+
+msgid "Updates first"
+msgstr "Önce güncellemeler"
+
+msgid "Your installed apps are being updated before setup, so everything is installed on the latest version."
+msgstr "Kuruluma geçmeden önce yüklü uygulamalar güncelleniyor. Böylece her şey en yeni sürümle kurulur."
+
+msgid "Checking for updates…"
+msgstr "Güncellemeler kontrol ediliyor…"
+
+msgid "updating"
+msgstr "güncelleniyor"
+
+msgid "updated"
+msgstr "güncellendi"
+
+msgid "FluxWP Panel was updated. Reopening the wizard on the new version…"
+msgstr "FluxWP Panel güncellendi. Sihirbaz yeni sürümle yeniden açılıyor…"
+
+msgid "Updates could not be completed: %s Setup does not continue until the updates are done."
+msgstr "Güncellemeler tamamlanamadı: %s Güncellemeler bitmeden kuruluma geçilmez."
+
+msgid "Go to Packages"
+msgstr "Paketler ekranına git"
+
+msgid "Unknown error."
+msgstr "Bilinmeyen hata."
+
+msgid "queued"
+msgstr "sırada"
+
+msgid "installing"
+msgstr "kuruluyor"
+
+msgid "installed"
+msgstr "kuruldu"
+
+msgid "applying"
+msgstr "uygulanıyor"
+
+msgid "applied"
+msgstr "uygulandı"
+
+msgid "error"
+msgstr "hata"
+
+msgid "The server asked us to slow down, trying again shortly…"
+msgstr "Sunucu yavaşlamamızı istedi, birazdan yeniden deniyoruz…"
+
+msgid "Downloading packages"
+msgstr "Paketler indiriliyor"
+
+msgid "Installing plugins"
+msgstr "Eklentiler kuruluyor"
+
+msgid "Getting your site ready"
+msgstr "Siteniz sizin için hazırlanıyor"
+
+msgid "Creating pages and menus"
+msgstr "Sayfalar ve menüler oluşturuluyor"
+
+msgid "Almost there, final touches"
+msgstr "Az kaldı, son rötuşlar"
+
+msgid "FluxWP theme"
+msgstr "FluxWP teması"
+
+msgid "Activating the theme"
+msgstr "Tema etkinleştiriliyor"
+
+msgid "Could not reach the update server; the package list is empty. Check the server under FluxWP Panel › Settings. The theme and preset can still be applied."
+msgstr "Güncelleme sunucusuna bağlanılamadı, paket listesi boş. FluxWP Panel › Ayarlar'dan sunucuyu kontrol edin; tema ve ön ayar yine de uygulanabilir."
 
 msgid "Where a package row belongs in the table."
 msgstr "Bir paket satırının tabloda ait olduğu yer."
@@ -3282,369 +3693,36 @@ msgstr "Medya kitaplığı id'si; logo adımına verin."
 msgid "Medium size image address."
 msgstr "Orta boy görsel adresi."
 
-msgid "New view"
-msgstr "Yeni görünüm"
-
-msgid "Open the new view (same features, works in the FluxWP app too)."
-msgstr "Yeni görünümü aç (aynı özellikler, FluxWP uygulamasında da çalışır)."
-
-msgid "Apply (%d changes)"
-msgstr "Uygula (%d değişiklik)"
-
-msgid "Preset engine: sets up the site in one step from a preset file (preset.json) or changes it through approved patches. Organisation profile, plugin settings, global styles, templates, header/footer, pages, menus and media. Preview, apply, undo, migrations, export this site as a preset; approved edits from the Flux AI chat and Flux MCP."
-msgstr "Ön ayar motoru: bir ön ayar şablonuyla (preset.json) siteyi tek adımda kurar ya da onaylı yamalarla değiştirir. Kurum profili, eklenti ayarları, global stil, şablonlar, header/footer, sayfalar, menüler ve medya. Önizle, uygula, geri al, migration'lar, bu siteden şablon çıkar; Flux AI sohbetinden ve Flux MCP'den onaylı düzenleme."
-
 msgid "Installing %s"
 msgstr "%s kuruluyor"
-
-msgid "FluxWP themes and plugins are updated from your own update server instead of wordpress.org. New versions appear on Dashboard › Updates as usual."
-msgstr "FluxWP tema ve eklentileri wordpress.org yerine kendi güncelleme sunucunuzdan güncellenir. Yeni sürümler Başlangıç › Güncellemeler ekranında her zamanki gibi görünür."
-
-msgid "Connected to the server as \"%1$s\". Last check: %2$s ago."
-msgstr "Sunucuya \"%1$s\" olarak bağlı. Son kontrol: %2$s önce."
-
-msgid "Could not get the package list from the server. Enter the key and press \"Check now\"."
-msgstr "Sunucudan paket listesi alınamadı. Anahtarı girip \"Şimdi kontrol et\"e basın."
-
-msgid "Get it from the update server's admin panel (/admin) with \"Add site\". Give each site its own key."
-msgstr "Güncelleme sunucusunun yönetim panelinde (/admin) \"Site ekle\" ile alınır. Her siteye ayrı anahtar verin."
-
-msgid "No site key entered."
-msgstr "Site anahtarı girilmemiş."
-
-msgid "Invalid site key. Compare it with config.php on the server."
-msgstr "Site anahtarı geçersiz. Sunucudaki config.php ile karşılaştırın."
-
-msgid "Update key"
-msgstr "Güncelleme anahtarı"
-
-msgid "No site key entered; FluxWP packages will not receive updates."
-msgstr "Site anahtarı girilmemiş; FluxWP paketleri güncelleme almaz."
 
 msgid "Not connected"
 msgstr "Bağlı değil"
 
-msgid "No site key entered. Get one from the update server's admin panel (/admin)."
-msgstr "Site anahtarı girilmemiş. Anahtarı güncelleme sunucusunun yönetim panelinden (/admin) alın."
-
-msgid "Last check: %s ago"
-msgstr "Son kontrol: %s önce"
-
-msgid "No package selected for update."
-msgstr "Güncellenecek paket seçilmedi."
-
-msgid "Updating plugins"
-msgstr "Eklentiler güncelleniyor"
-
-msgid "Updating themes"
-msgstr "Temalar güncelleniyor"
-
 msgid "FluxWP packages"
 msgstr "FluxWP paketleri"
 
-msgid "Update selected"
-msgstr "Seçilenleri güncelle"
-
-msgid "Could not get the package list. Enter the key in Settings and click \"Test connection\"."
-msgstr "Sunucudan paket listesi alınamadı. Ayarlar'dan anahtarı girip \"Bağlantıyı test et\"e basın."
-
-msgid "No FluxWP package updates yet."
-msgstr "Henüz FluxWP paket güncellemesi yapılmadı."
-
-msgid "%s item"
-msgid_plural "%s items"
-msgstr[0] "%s kayıt"
-msgstr[1] "%s kayıt"
-
-msgid "(required by %s)"
-msgstr "(%s için gerekli)"
-
-msgid "%1$s installed%2$s."
-msgstr "%1$s kuruldu%2$s."
-
-msgid "%d package deleted."
-msgid_plural "%d packages deleted."
-msgstr[0] "%d paket kaldırıldı."
-msgstr[1] "%d paket kaldırıldı."
-
-msgid "Communication"
+msgctxt "context_ac58193b5653"
+msgid "Contact"
 msgstr "İletişim"
-
-msgid "%dthere is an update"
-msgid_plural "%dthere is an update"
-msgstr[0] "%d güncelleme var"
-msgstr[1] "%d güncelleme var"
-
-msgid "%dpackage activated."
-msgid_plural "%dpackage activated."
-msgstr[0] "%d paket etkinleştirildi."
-msgstr[1] "%d paket etkinleştirildi."
-
-msgid "%dpackage has been disabled."
-msgid_plural "%dpackage has been disabled."
-msgstr[0] "%d paket devre dışı bırakıldı."
-msgstr[1] "%d paket devre dışı bırakıldı."
-
-msgid "%dpackage removed."
-msgid_plural "%dpackage removed."
-msgstr[0] "%d paket kaldırıldı."
-msgstr[1] "%d paket kaldırıldı."
-
-msgid "%dbackup deleted."
-msgid_plural "%dbackup deleted."
-msgstr[0] "%d yedek silindi."
-msgstr[1] "%d yedek silindi."
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr "Süresi dolmuş %d yedekleme silindi. Süresi dolmuş %d yedekleme silindi."
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgstr "Bağlandı · %d paket Bağlandı · %d paket"
-
-msgid "%dday"
-msgid_plural "%dday"
-msgstr[0] "%d gün"
-msgstr[1] "%d gün"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr "Şu anda %1$d güncelleme yedeği: %2$s . Şu anda %1$d güncelleme yedeği: %2$s ."
-
-msgid "%sregistration"
-msgid_plural "%sregistration"
-msgstr[0] "%s kayıt"
-msgstr[1] "%s kayıt"
-
-msgid "FluxWP's installation and update plugin. Installation wizard at first startup (introduction, plugin selection, appearance, installation); Brings FluxWP themes and plugins from the update server (default updater.fluxwp.com) to WordPress' update screen; The preset engine (preset.json) sets up the site in one step, replaces it with approved patches, and rolls it back."
-msgstr "FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır."
-
-msgid "Expired%dbackup deleted. Expired%dbackup deleted."
-msgid_plural "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr[0] "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr[1] "Expired%dbackup deleted. Expired%dbackup deleted."
-
-msgid "Connected ·%dpackage Connected ·%dpackage"
-msgid_plural "Connected ·%dpackage Connected ·%dpackage"
-msgstr[0] "Connected ·%dpackage Connected ·%dpackage"
-msgstr[1] "Connected ·%dpackage Connected ·%dpackage"
-
-msgid "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgid_plural "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr[0] "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr[1] "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
 
 msgid "Contact"
 msgstr "İletişim"
 
-msgid "[['%dthere is an update', 'tr']]"
-msgid_plural "[['%dthere is an update', 'tr']]"
-msgstr[0] "%d güncelleme var"
-msgstr[1] "%d güncelleme var"
-
-msgid "[['%dpackage activated.', 'tr']]"
-msgid_plural "[['%dpackage activated.', 'tr']]"
-msgstr[0] "%d paket etkinleştirildi."
-msgstr[1] "%d paket etkinleştirildi."
-
-msgid "[['%dpackage has been disabled.', 'tr']]"
-msgid_plural "[['%dpackage has been disabled.', 'tr']]"
-msgstr[0] "%d paket devre dışı bırakıldı."
-msgstr[1] "%d paket devre dışı bırakıldı."
-
-msgid "[['%dpackage removed.', 'tr']]"
-msgid_plural "[['%dpackage removed.', 'tr']]"
-msgstr[0] "%d paket kaldırıldı."
-msgstr[1] "%d paket kaldırıldı."
-
-msgid "[['%dbackup deleted.', 'tr']]"
-msgid_plural "[['%dbackup deleted.', 'tr']]"
-msgstr[0] "%d yedek silindi."
-msgstr[1] "%d yedek silindi."
-
-msgid "\\nExpired%dbackup deleted. Expired%dbackup deleted.\\n"
-msgstr "Süresi dolmuş %d yedekleme silindi. Süresi dolmuş %d yedekleme silindi."
-
-msgid "\\nConnected ·%dpackage Connected ·%dpackage\\n"
-msgstr "Bağlandı · %d paket Bağlandı · %d paket"
-
-msgid "[['%dday', 'tr']]"
-msgid_plural "[['%dday', 'tr']]"
-msgstr[0] "%d gün"
-msgstr[1] "%d gün"
-
-msgid "\\nCurrently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s.\\n"
-msgstr "Şu anda %1$d güncelleme yedeği: %2$s . Şu anda %1$d güncelleme yedeği: %2$s ."
-
-msgid "[['%sregistration', 'tr']]"
-msgid_plural "[['%sregistration', 'tr']]"
-msgstr[0] "%s kayıt"
-msgstr[1] "%s kayıt"
-
-msgid "[[\"FluxWP's installation and update plugin. Installation wizard at first startup (introduction, plugin selection, appearance, installation); Brings FluxWP themes and plugins from the update server (default updater.fluxwp.com) to WordPress' update screen; The preset engine (preset.json) sets up the site in one step, replaces it with approved patches, and rolls it back.\", 'tr']]"
-msgstr "FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır."
-
-msgid "\\nExpired%dbackup deleted. Expired%dbackup deleted.\\n"
-msgid_plural "\\nExpired%dbackup deleted. Expired%dbackup deleted.\\n"
-msgstr[0] "Expired%dbackup deleted. Expired%dbackup deleted."
-msgstr[1] "Expired%dbackup deleted. Expired%dbackup deleted."
-
-msgid "\\nConnected ·%dpackage Connected ·%dpackage\\n"
-msgid_plural "\\nConnected ·%dpackage Connected ·%dpackage\\n"
-msgstr[0] "Connected ·%dpackage Connected ·%dpackage"
-msgstr[1] "Connected ·%dpackage Connected ·%dpackage"
-
-msgid "\\nCurrently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s.\\n"
-msgid_plural "\\nCurrently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s.\\n"
-msgstr[0] "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-msgstr[1] "Currently%1$dupdate backup is%2$s. Currently%1$dupdate backup is%2$s."
-
-msgid "\\n%dgüncelleme var\\x00%dgüncelleme var\\n"
-msgid_plural "\\n%dgüncelleme var\\x00%dgüncelleme var\\n"
-msgstr[0] "%d güncelleme var"
-msgstr[1] "%d güncelleme var"
-
-msgid "\\n%dpaket etkinleştirildi.\\x00%dpaket etkinleştirildi.\\n"
-msgid_plural "\\n%dpaket etkinleştirildi.\\x00%dpaket etkinleştirildi.\\n"
-msgstr[0] "%d paket etkinleştirildi."
-msgstr[1] "%d paket etkinleştirildi."
-
-msgid "\\n%dpaket devre dışı bırakıldı.\\x00%dpaket devre dışı bırakıldı.\\n"
-msgid_plural "\\n%dpaket devre dışı bırakıldı.\\x00%dpaket devre dışı bırakıldı.\\n"
-msgstr[0] "%d paket devre dışı bırakıldı."
-msgstr[1] "%d paket devre dışı bırakıldı."
-
-msgid "\\n%dpaket kaldırıldı.\\x00%dpaket kaldırıldı.\\n"
-msgid_plural "\\n%dpaket kaldırıldı.\\x00%dpaket kaldırıldı.\\n"
-msgstr[0] "%d paket kaldırıldı."
-msgstr[1] "%d paket kaldırıldı."
-
-msgid "\\n%dyedek silindi.\\x00%dyedek silindi.\\n"
-msgid_plural "\\n%dyedek silindi.\\x00%dyedek silindi.\\n"
-msgstr[0] "%d yedek silindi."
-msgstr[1] "%d yedek silindi."
-
-msgid "\\n%dgün\\x00%dgün\\n"
-msgid_plural "\\n%dgün\\x00%dgün\\n"
-msgstr[0] "%d gün"
-msgstr[1] "%d gün"
-
-msgid "\\n%skayıt\\x00%skayıt\\n"
-msgid_plural "\\n%skayıt\\x00%skayıt\\n"
-msgstr[0] "%s kayıt"
-msgstr[1] "%s kayıt"
-
-msgid "FluxWP paketleri."
-msgstr "FluxWP paketleri."
-
-msgid "Eksik eklentileri kur ve etkinleştir"
-msgstr "Eksik eklentileri kur ve etkinleştir"
-
-msgid "Eksik eklentiler kurulamadı. FluxWP Panel › Paketler'den kurun."
-msgstr "Eksik eklentiler kurulamadı. FluxWP Panel › Paketler'den kurun."
-
 msgid "Ön ayarlar"
 msgstr "Ön ayarlar"
-
-msgid "Ön ayar boş siteye uygulandı."
-msgstr "Ön ayar boş siteye uygulandı."
-
-msgid "%s ön ayarı hazır. Sitede içerik olduğu için kendiliğinden uygulanmadı: önizleyip uygulayın."
-msgstr "%s ön ayarı hazır. Sitede içerik olduğu için kendiliğinden uygulanmadı: önizleyip uygulayın."
-
-msgid "Ön ayarlar: %1$d bekleyen güncelleme, %2$d onay bekleyen yama."
-msgstr "Ön ayarlar: %1$d bekleyen güncelleme, %2$d onay bekleyen yama."
-
-msgid "Bu işlem için yetkiniz yok."
-msgstr "Yetkiniz yok."
-
-msgid "Tamam."
-msgstr "Tamam."
-
-msgid "Uygulandı: %d değişiklik."
-msgstr "Uygulandı: %d değişiklik."
-
-msgid "%d elle değiştirilmiş değer korundu."
-msgstr "%d elle değiştirilmiş değer korundu."
-
-msgid "Geri alındı: %1$d. Sonradan değiştirildiği için dokunulmayan: %2$d."
-msgstr "Geri alındı: %1$d. Sonradan değiştirildiği için dokunulmayan: %2$d."
-
-msgid "\"%s\" içe aktarıldı. Önizleyip uygulayabilirsiniz."
-msgstr "\"%s\" içe aktarıldı. Önizleyip uygulayabilirsiniz."
-
-msgid "İçe aktarılan şablonda \"$file\" referansı olamaz; gövdeleri satır içi yazın ya da ön ayarı eklenti olarak kurun."
-msgstr "İçe aktarılan şablonda \"$file\" referansı olamaz; gövdeleri satır içi yazın ya da ön ayarı eklenti olarak kurun."
-
-msgid "Kurum profili panelden düzenlendi"
-msgstr "Kurum profili panelden düzenlendi"
-
-msgid "Ön ayar; kurum profili, eklenti ayarları, renkler, header/footer, şablonlar, sayfalar ve menülerle siteyi tek adımda kurar. Panelden yaptığınız değişikliklerin üzerine yazılmaz; güncellemeler aşağıda tek tek onayınızla uygulanır."
-msgstr "Ön ayar; kurum profili, eklenti ayarları, renkler, header/footer, şablonlar, sayfalar ve menülerle siteyi tek adımda kurar. Panelden yaptığınız değişikliklerin üzerine yazılmaz; güncellemeler aşağıda tek tek onayınızla uygulanır."
-
-msgid "Kurum profili"
-msgstr "Kurum profili"
 
 msgid "Geçmiş"
 msgstr "Geçmiş"
 
-msgid "Dışa / içe aktar"
-msgstr "Dışa / içe aktar"
-
-msgid "Kurulu ön ayar yok. Bir ön ayar eklentisi (ör. Örnek Preset) kurun ya da \"Dışa / içe aktar\" sekmesinden JSON içe aktarın."
-msgstr "Kurulu ön ayar yok. Bir ön ayar eklentisi (ör. Örnek Preset) kurun ya da \"Dışa / içe aktar\" sekmesinden JSON içe aktarın."
-
 msgid "Hatalı"
 msgstr "Hatalı"
-
-msgid "Uygulandı · %s"
-msgstr "Uygulandı · %s"
-
-msgid "Uygulanmadı"
-msgstr "Uygulanmadı"
-
-msgid "Eksik: %s. Bu kısımlar atlanır."
-msgstr "Eksik: %s. Bu kısımlar atlanır."
-
-msgid "Önizle ve uygula"
-msgstr "Önizle ve uygula"
-
-msgid "Yalnız boşları doldur"
-msgstr "Yalnız boşları doldur"
-
-msgid "Yeniden karşılaştır"
-msgstr "Yeniden karşılaştır"
-
-msgid "Ön ayar kaldırılsın mı? Yazdığı ayarlar eski haline döner (elle değiştirdikleriniz kalır), oluşturduğu sayfalar taslağa alınır."
-msgstr "Ön ayar kaldırılsın mı? Yazdığı ayarlar eski haline döner (elle değiştirdikleriniz kalır), oluşturduğu sayfalar taslağa alınır."
 
 msgid "Ön ayarı kaldır"
 msgstr "Ön ayarı kaldır"
 
-msgid "Bekleyen güncellemeler"
-msgstr "Bekleyen güncellemeler"
-
 msgid "Önizle"
 msgstr "Önizle"
-
-msgid "Atla"
-msgstr "Atla"
-
-msgid "Onay bekleyen yamalar"
-msgstr "Onay bekleyen yamalar"
-
-msgid "Flux AI sohbetinden ya da dış MCP istemcisinden gelen değişiklik önerileri burada onay bekler."
-msgstr "Flux AI sohbetinden ya da dış MCP istemcisinden gelen değişiklik önerileri burada onay bekler."
-
-msgid "Reddet"
-msgstr "Reddet"
-
-msgid "Site yamaları"
-msgstr "Site yamaları"
-
-msgid "tema %s"
-msgstr "tema %s"
-
-msgid "Eklenecek"
-msgstr "Eklenecek"
 
 msgid "Değişecek"
 msgstr "Değişecek"
@@ -3652,41 +3730,14 @@ msgstr "Değişecek"
 msgid "Aynı"
 msgstr "Aynı"
 
-msgid "Dolu, korunacak"
-msgstr "Dolu, korunacak"
-
-msgid "Elle değiştirilmiş, atlanacak"
-msgstr "Elle değiştirilmiş, atlanacak"
-
 msgid "Medya"
 msgstr "Medya"
-
-msgid "İçerik ve tema"
-msgstr "İçerik ve tema"
 
 msgid "WordPress ayarları"
 msgstr "WordPress ayarları"
 
-msgid "Eklenti ayarları"
-msgstr "Eklenti ayarları"
-
-msgid "Yama bulunamadı."
-msgstr "Yama bulunamadı."
-
-msgid "Eşitleme"
-msgstr "Eşitleme"
-
-msgid "Ayarlar eşitlendi (%s)"
-msgstr "Ayarlar eşitlendi (%s)"
-
-msgid "%1$s: \"%2$s\" alanı ayar şemasında yok; yazılır ama eklenti kullanmayabilir."
-msgstr "%1$s: \"%2$s\" alanı ayar şemasında yok; yazılır ama eklenti kullanmayabilir."
-
 msgid "Yama"
 msgstr "Yama"
-
-msgid "Ön ayar bulunamadı."
-msgstr "Ön ayar bulunamadı."
 
 msgid "Uygula"
 msgstr "Uygula"
@@ -3703,30 +3754,6 @@ msgstr "Ön ayar"
 msgid "Durum"
 msgstr "Durum"
 
-msgid "%s ön ayarının değeri. Uygulanınca o ön ayarın güncellemeleri bunu ezmez."
-msgstr "%s ön ayarının değeri. Uygulanınca o ön ayarın güncellemeleri bunu ezmez."
-
-msgid "Çakışma: %s de bu değeri yazıyor, son uygulanan kazanır."
-msgstr "Çakışma: %s de bu değeri yazıyor, son uygulanan kazanır."
-
-msgid "Yine de uygula"
-msgstr "Yine de uygula"
-
-msgid "Uygula (%d değişiklik)"
-msgstr "Uygula (%d değişiklik)"
-
-msgid "Aynı olanları da göster"
-msgstr "Aynı olanları da göster"
-
-msgid "Kurum kimliği. Eklentiler ad, imza, WhatsApp, IBAN gibi bilgileri buradan okur. Ön ayar ilk kurulumda doldurur; buradan değiştirdiğiniz değerlerin üzerine ön ayar güncellemeleri yazmaz."
-msgstr "Kurum kimliği. Eklentiler ad, imza, WhatsApp, IBAN gibi bilgileri buradan okur. Ön ayar ilk kurulumda doldurur; buradan değiştirdiğiniz değerlerin üzerine ön ayar güncellemeleri yazmaz."
-
-msgid "Kaydet"
-msgstr "Kaydet"
-
-msgid "Henüz bir şey uygulanmadı."
-msgstr "Henüz bir şey uygulanmadı."
-
 msgid "Güncelleme"
 msgstr "Güncelle"
 
@@ -3735,9 +3762,6 @@ msgstr "Geri al"
 
 msgid "Kaldırma"
 msgstr "Kaldırma"
-
-msgid "Atlandı"
-msgstr "Atlandı"
 
 msgid "Profil"
 msgstr "Profil"
@@ -3754,101 +3778,26 @@ msgstr "Kaynak"
 msgid "Sonuç"
 msgstr "Sonuç"
 
-msgid "Bu değişiklik geri alınsın mı?"
-msgstr "Bu değişiklik geri alınsın mı?"
-
 msgid "Geri al"
 msgstr "Geri al"
 
 msgid "Bu siteden şablon çıkar"
 msgstr "Bu siteden şablon çıkar"
 
-msgid "Sitenin şu anki halini flx-preset/1 JSON dosyası olarak indirir. Şifre, API key ve token gibi gizli alanlar dosyaya yazılmaz."
-msgstr "Sitenin şu anki halini flx-preset/1 JSON dosyası olarak indirir. Şifre, API key ve token gibi gizli alanlar dosyaya yazılmaz."
-
-msgid "Stil, şablon ve parçalar"
-msgstr "Stil, şablon ve parçalar"
-
-msgid "Menüler"
-msgstr "Menüler"
-
-msgid "Logo ve site simgesi"
-msgstr "Logo ve site simgesi"
-
 msgid "Sayfalar"
 msgstr "Sayfalar"
-
-msgid "JSON indir"
-msgstr "JSON indir"
-
-msgid "Şablon içe aktar"
-msgstr "Şablon içe aktar"
-
-msgid "İçe aktar"
-msgstr "İçe aktar"
-
-msgid "İçe aktarılan ön ayar uygulanmaz; Ön ayarlar sekmesinde önizleyip uygularsınız."
-msgstr "İçe aktarılan ön ayar uygulanmaz; Ön ayarlar sekmesinde önizleyip uygularsınız."
 
 msgid "AI ve MCP"
 msgstr "AI ve MCP"
 
-msgid "Flux AI sohbeti ve Flux MCP araçları (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) siteyi yamalarla düzenler. Sohbette her yama uygulanmadan önce onay ister."
-msgstr "Flux AI sohbeti ve Flux MCP araçları (preset_schema, preset_export, preset_patch_preview, preset_patch_apply, preset_revert, preset_history) siteyi yamalarla düzenler. Sohbette her yama uygulanmadan önce onay ister."
-
-msgid "Dış MCP istemcilerinin yamaları onay beklemeden uygulansın"
-msgstr "Dış MCP istemcilerinin yamaları onay beklemeden uygulansın"
-
-msgid "Kapanış yorumu açılıştan fazla."
-msgstr "Kapanış yorumu açılıştan fazla."
-
-msgid "Kayıtlı olmayan blok: %s"
-msgstr "Kayıtlı olmayan blok: %s"
-
-msgid "Medya dosyası yok: %s"
-msgstr "Medya dosyası yok: %s"
-
-msgid "Medya için \"file\" ya da \"url\" gerekli."
-msgstr "Medya için \"file\" ya da \"url\" gerekli."
-
-msgid "\"%s\" içerik türü bu sitede yok, atlandı."
-msgstr "\"%s\" içerik türü bu sitede yok, atlandı."
-
-msgid "\"%s\" yazılamaz, atlandı."
-msgstr "\"%s\" yazılamaz, atlandı."
-
-msgid "%s dil paketi kurulu değil; site dili ayarlanmadı (Ayarlar › Genel)."
-msgstr "%s dil paketi kurulu değil; site dili ayarlanmadı (Ayarlar › Genel)."
-
-msgid "Migration bulunamadı."
-msgstr "Migration bulunamadı."
-
-msgid "Kayıt bulunamadı."
-msgstr "Kayıt bulunamadı."
-
-msgid "%1$s sitesinden %2$s tarihinde çıkarıldı."
-msgstr "%1$s sitesinden %2$s tarihinde çıkarıldı."
-
 msgid "Sayfa"
 msgstr "Sayfa"
-
-msgid "Yazı"
-msgstr "Yazı"
 
 msgid "Terim"
 msgstr "Terim"
 
-msgid "Taksonomi yok: %s"
-msgstr "Taksonomi yok: %s"
-
-msgid "Menü"
-msgstr "Menü"
-
 msgid "Şablon"
 msgstr "Şablon"
-
-msgid "Şablon parçası"
-msgstr "Şablon parçası"
 
 msgid "Global stil"
 msgstr "Global stil"
@@ -3856,32 +3805,8 @@ msgstr "Global stil"
 msgid "Ürün"
 msgstr "Ürün"
 
-msgid "Ürün bulunamadı."
-msgstr "Ürün bulunamadı."
-
-msgid "Bu yama zaten işlenmiş."
-msgstr "Bu yama zaten işlenmiş."
-
-msgid "Kısa ad"
-msgstr "Kısa ad"
-
-msgid "Resmî ad"
-msgstr "Resmî ad"
-
-msgid "Slogan"
-msgstr "Slogan"
-
-msgid "Kısa tanıtım"
-msgstr "Kısa tanıtım"
-
-msgid "Mesaj imzası"
-msgstr "Mesaj imzası"
-
 msgid "Telefon"
 msgstr "Telefon"
-
-msgid "WhatsApp destek hattı"
-msgstr "WhatsApp destek hattı"
 
 msgid "E-posta"
 msgstr "E-posta"
@@ -3889,104 +3814,8 @@ msgstr "E-posta"
 msgid "Adres"
 msgstr "Adres"
 
-msgid "Harita linki"
-msgstr "Harita linki"
-
-msgid "Banka"
-msgstr "Banka"
-
-msgid "Hesap sahibi"
-msgstr "Hesap sahibi"
-
-msgid "Vergi dairesi"
-msgstr "Vergi dairesi"
-
-msgid "Vergi no"
-msgstr "Vergi no"
-
-msgid "Kuruluş yılı"
-msgstr "Kuruluş yılı"
-
-msgid "Logo (medya ID)"
-msgstr "Logo (medya ID)"
-
-msgid "Açık logo (medya ID)"
-msgstr "Açık logo (medya ID)"
-
-msgid "Site simgesi (medya ID)"
-msgstr "Site simgesi (medya ID)"
-
-msgid "Renkler"
-msgstr "Renkler"
-
-msgid "Sosyal medya"
-msgstr "Sosyal medya"
-
-msgid "Şablon dosyası okunamadı."
-msgstr "Şablon dosyası okunamadı."
-
-msgid "Şablon geçerli JSON değil: %s"
-msgstr "Şablon geçerli JSON değil: %s"
-
-msgid "Geçerli JSON değil: %s"
-msgstr "Geçerli JSON değil: %s"
-
-msgid "Dosya bulunamadı: %s"
-msgstr "Dosya bulunamadı: %s"
-
-msgid "\"format\" alanı \"%s\" olmalı."
-msgstr "\"format\" alanı \"%s\" olmalı."
-
-msgid "\"id\" küçük harf, rakam, - ve _ olmalı."
-msgstr "\"id\" küçük harf, rakam, - ve _ olmalı."
-
-msgid "\"name\" boş olamaz."
-msgstr "\"name\" boş olamaz."
-
-msgid "\"%s\" bir nesne olmalı."
-msgstr "\"%s\" bir nesne olmalı."
-
-msgid "\"%s\" bir liste olmalı."
-msgstr "\"%s\" bir liste olmalı."
-
-msgid "content[%d]: \"type\" ve \"key\" gerekli."
-msgstr "content[%d]: \"type\" ve \"key\" gerekli."
-
-msgid "content[%1$d]: \"%2$s\" türünü kaydeden eklenti etkin değil, atlanacak."
-msgstr "content[%1$d]: \"%2$s\" türünü kaydeden eklenti etkin değil, atlanacak."
-
-msgid "%s: gizli alanlar (şifre, anahtar, token) şablonda olamaz."
-msgstr "%s: gizli alanlar (şifre, anahtar, token) şablonda olamaz."
-
-msgid "\"%s\" ayarı ön ayarla yazılamaz."
-msgstr "\"%s\" ayarı ön ayarla yazılamaz."
-
-msgid "Ön ayar motoru: bir ön ayar şablonuyla (preset.json) siteyi tek adımda kurar ya da onaylı yamalarla değiştirir. Kurum profili, eklenti ayarları, global stil, şablonlar, header/footer, sayfalar, menüler ve medya. Önizle, uygula, geri al, migration'lar, bu siteden şablon çıkar; Flux AI sohbetinden ve Flux MCP'den onaylı düzenleme."
-msgstr "Ön ayar motoru: bir ön ayar şablonuyla (preset.json) siteyi tek adımda kurar ya da onaylı yamalarla değiştirir. Kurum profili, eklenti ayarları, global stil, şablonlar, header/footer, sayfalar, menüler ve medya. Önizle, uygula, geri al, migration'lar, bu siteden şablon çıkar; Flux AI sohbetinden ve Flux MCP'den onaylı düzenleme."
-
 msgid "Ayarlar"
 msgstr "Ayarlar"
-
-msgid "Yetkiniz yok."
-msgstr "Yetkiniz yok."
-
-msgid "Paket bulunamadı."
-msgstr "Paket bulunamadı."
-
-msgid "%s kuruluyor"
-msgstr "%s kuruluyor"
-
-msgid "FluxWP tema ve eklentileri wordpress.org yerine kendi güncelleme sunucunuzdan güncellenir. Yeni sürümler Başlangıç › Güncellemeler ekranında her zamanki gibi görünür."
-msgstr "FluxWP tema ve eklentileri wordpress.org yerine kendi güncelleme sunucunuzdan güncellenir. Yeni sürümler Başlangıç › Güncellemeler ekranında her zamanki gibi görünür."
-
-msgid "Ayarlar kaydedildi ve kontrol yapıldı."
-msgstr "Ayarlar kaydedildi ve kontrol yapıldı."
-
-msgid "Güncellemeler kontrol edildi."
-msgstr "Güncellemeler kontrol edildi."
-
-msgid "Sunucuya \"%1$s\" olarak bağlı. Son kontrol: %2$s önce."
-msgstr "Sunucuya \"%1$s\" olarak bağlı. Son kontrol: %2$s önce."
 
 msgid "Paketler"
 msgstr "Paketler"
@@ -3999,12 +3828,6 @@ msgstr "Tür"
 
 msgid "Kurulu"
 msgstr "Kurulu"
-
-msgid "Son sürüm"
-msgstr "Son sürüm"
-
-msgid "Sunucudan paket listesi alınamadı. Anahtarı girip \"Şimdi kontrol et\"e basın."
-msgstr "Sunucudan paket listesi alınamadı. Anahtarı girip \"Şimdi kontrol et\"e basın."
 
 msgid "Tema"
 msgstr "Tema"
@@ -4033,188 +3856,23 @@ msgstr "Şimdi kontrol et"
 msgid "Güncellemeleri kontrol et"
 msgstr "Güncellemeleri kontrol et"
 
-msgid "Son kontrol: %s"
-msgstr "Son kontrol: %s"
-
-msgid "Kontrol ediliyor…"
-msgstr "Kontrol ediliyor…"
-
-msgid "Sunucuya bağlanılamadı."
-msgstr "Sunucuya bağlanılamadı."
-
-msgid "Hepsi güncel ✓"
-msgstr "Hepsi güncel ✓"
-
 msgid "Bağlantı"
 msgstr "Bağlantı"
 
 msgid "Sunucu adresi"
 msgstr "Sunucu adresi"
 
-msgid "wp-config.php içindeki FLX_UPDATE_SERVER sabitinden geliyor."
-msgstr "wp-config.php içindeki FLX_UPDATE_SERVER sabitinden geliyor."
-
-msgid "Boş bırakılırsa varsayılan sunucu kullanılır. Yalnız https."
-msgstr "Boş bırakılırsa varsayılan sunucu kullanılır. Yalnız https."
-
-msgid "Site anahtarı"
-msgstr "Site anahtarı"
-
-msgid "wp-config.php içindeki FLX_UPDATE_KEY sabitinden geliyor."
-msgstr "wp-config.php içindeki FLX_UPDATE_KEY sabitinden geliyor."
-
-msgid "Kayıtlı (değiştirmek için yeni anahtarı yazın)"
-msgstr "Kayıtlı (değiştirmek için yeni anahtarı yazın)"
-
-msgid "Anahtarı sil"
-msgstr "Anahtarı sil"
-
-msgid "Güncelleme sunucusunun yönetim panelinde (/admin) \"Site ekle\" ile alınır. Her siteye ayrı anahtar verin."
-msgstr "Güncelleme sunucusunun yönetim panelinde (/admin) \"Site ekle\" ile alınır. Her siteye ayrı anahtar verin."
-
 msgid "Otomatik güncelleme"
 msgstr "Otomatik güncelleme"
-
-msgid "FluxWP paketlerinin yeni sürümleri kendiliğinden kurulsun"
-msgstr "FluxWP paketlerinin yeni sürümleri kendiliğinden kurulsun"
-
-msgid "Kapalıyken WordPress'in eklenti başına \"Otomatik güncellemeyi etkinleştir\" ayarı geçerlidir."
-msgstr "Kapalıyken WordPress'in eklenti başına \"Otomatik güncellemeyi etkinleştir\" ayarı geçerlidir."
-
-msgid "Kaydet ve kontrol et"
-msgstr "Kaydet ve kontrol et"
-
-msgid "Site anahtarı girilmemiş."
-msgstr "Site anahtarı girilmemiş."
-
-msgid "Sunucuya ulaşılamadı: %s"
-msgstr "Sunucuya ulaşılamadı: %s"
-
-msgid "Site anahtarı geçersiz. Sunucudaki config.php ile karşılaştırın."
-msgstr "Site anahtarı geçersiz. Sunucudaki config.php ile karşılaştırın."
-
-msgid "Sunucu beklenmeyen yanıt verdi (HTTP %d)."
-msgstr "Sunucu beklenmeyen yanıt verdi (HTTP %d)."
-
-msgid "Bu sürüm için not yok."
-msgstr "Bu sürüm için not yok."
-
-msgid "Paket klasörü yeniden adlandırılamadı."
-msgstr "Paket klasörü yeniden adlandırılamadı."
-
-msgid "Güncelleme anahtarı"
-msgstr "Güncelleme anahtarı"
-
-msgid "Site anahtarı girilmemiş; FluxWP paketleri güncelleme almaz."
-msgstr "Site anahtarı girilmemiş; FluxWP paketleri güncelleme almaz."
-
-msgid "Henüz kontrol yapılmadı."
-msgstr "Henüz kontrol yapılmadı."
-
-msgid "Sunucu bağlantısı çalışıyor. Son kontrol: %s."
-msgstr "Sunucu bağlantısı çalışıyor. Son kontrol: %s."
 
 msgid "Güncelleme sunucusu"
 msgstr "Güncelleme sunucusu"
 
-msgid "FluxWP paket güncellemeleri"
-msgstr "FluxWP paket güncellemeleri"
-
-msgid "Güncelleme bekleyenler: %s"
-msgstr "Güncelleme bekleyenler: %s"
-
 msgid "Güncellemeler"
 msgstr "Güncellemeler"
 
-msgid "Bağlı"
-msgstr "Bağlı"
-
-msgid "Bağlantı hatası"
-msgstr "Bağlantı hatası"
-
-msgid "Bağlı değil"
-msgstr "Bağlı değil"
-
-msgid "Henüz kontrol edilmedi"
-msgstr "Henüz kontrol edilmedi"
-
-msgid "Sunucuda \"%1$s\" olarak tanınıyor (%2$s)."
-msgstr "Sunucuda \"%1$s\" olarak tanınıyor (%2$s)."
-
-msgid "Site anahtarı girilmemiş. Anahtarı güncelleme sunucusunun yönetim panelinden (/admin) alın."
-msgstr "Site anahtarı girilmemiş. Anahtarı güncelleme sunucusunun yönetim panelinden (/admin) alın."
-
-msgid "\"Bağlantıyı test et\" ile sunucuya bağlanın."
-msgstr "\"Bağlantıyı test et\" ile sunucuya bağlanın."
-
-msgid "Son kontrol: %s önce"
-msgstr "Son kontrol: %s önce"
-
-msgid "%1$d paket, %2$d güncelleme"
-msgstr "%1$d paket, %2$d güncelleme"
-
-msgid "Bağlantıyı test et"
-msgstr "Bağlantıyı test et"
-
-msgid "Flux Paketleri"
-msgstr "Flux Paketleri"
-
-msgid "Güncelleme ayarları"
-msgstr "Güncelleme ayarları"
-
-msgid "Güncellenecek paket seçilmedi."
-msgstr "Güncellenecek paket seçilmedi."
-
-msgid "Eklentiler güncelleniyor"
-msgstr "Eklentiler güncelleniyor"
-
-msgid "Temalar güncelleniyor"
-msgstr "Temalar güncelleniyor"
-
-msgid "%1$s %2$s sürümü kuruluyor"
-msgstr "%1$s %2$s sürümü kuruluyor"
-
-msgid "Kayıt yok."
-msgstr "Kayıt yok."
-
-msgid "Güncellemelere dön"
-msgstr "Güncellemelere dön"
-
-msgid "sürüm değiştirildi (%s)"
-msgstr "sürüm değiştirildi (%s)"
-
-msgid "otomatik geri alındı (%s)"
-msgstr "otomatik geri alındı (%s)"
-
-msgid "güncelleme sorunlu (%s)"
-msgstr "güncelleme sorunlu (%s)"
-
-msgid "güncellendi (%s)"
-msgstr "güncellendi (%s)"
-
-msgid "Güncelleme sonrası kontrol"
-msgstr "Güncelleme sonrası kontrol"
-
-msgid "Güncellemeden sonra site açılıyor mu kontrol et; hata verirse paketi önceki sürüme döndür"
-msgstr "Güncellemeden sonra site açılıyor mu kontrol et; hata verirse paketi önceki sürüme döndür"
-
-msgid "Yalnız HTTP 500 (kritik hata) geri alınır; ağ veya güvenlik duvarı hataları geri alma sebebi sayılmaz."
-msgstr "Yalnız HTTP 500 (kritik hata) geri alınır; ağ veya güvenlik duvarı hataları geri alma sebebi sayılmaz."
-
 msgid "FluxWP paketleri"
 msgstr "FluxWP paketleri"
-
-msgid "Seçilenleri güncelle"
-msgstr "Seçilenleri güncelle"
-
-msgid "Tümünü güncelle (%s)"
-msgstr "Tümünü güncelle (%s)"
-
-msgid "Tümünü seç"
-msgstr "Tümünü seç"
-
-msgid "Sunucudan paket listesi alınamadı. Ayarlar'dan anahtarı girip \"Bağlantıyı test et\"e basın."
-msgstr "Sunucudan paket listesi alınamadı. Ayarlar'dan anahtarı girip \"Bağlantıyı test et\"e basın."
 
 msgid "Sürüm değiştir"
 msgstr "Sürüm değiştir"
@@ -4225,44 +3883,11 @@ msgstr "Sürüm"
 msgid "eski"
 msgstr "eski"
 
-msgid "Bu sürümü kur"
-msgstr "Bu sürümü kur"
-
-msgid "Önce yedek alınır."
-msgstr "Önce yedek alınır."
-
-msgid "Flux Backup kurulu değil: yedek alınmaz."
-msgstr "Flux Backup kurulu değil: yedek alınmaz."
-
-msgid "WordPress güncellemeleri"
-msgstr "WordPress güncellemeleri"
-
-msgid "FluxWP tema ve eklentileri wordpress.org yerine kendi güncelleme sunucunuzdan güncellenir."
-msgstr "FluxWP tema ve eklentileri wordpress.org yerine kendi güncelleme sunucunuzdan güncellenir."
-
-msgid "Her güncellemeden önce yedek alınır (Flux Backup)."
-msgstr "Her güncellemeden önce yedek alınır (Flux Backup)."
-
-msgid "Yedekler"
-msgstr "Yedekler"
-
-msgid "Güncelleme öncesi yedek alınmıyor: Flux Backup eklentisi kurulu ya da etkin değil."
-msgstr "Güncelleme öncesi yedek alınmıyor: Flux Backup eklentisi kurulu ya da etkin değil."
-
 msgid "Etkinleştir"
 msgstr "Etkinleştir"
 
-msgid "Flux Backup'i kur"
-msgstr "Flux Backup'i kur"
-
-msgid "Henüz FluxWP paket güncellemesi yapılmadı."
-msgstr "Henüz FluxWP paket güncellemesi yapılmadı."
-
 msgid "Tarih"
 msgstr "Tarih"
-
-msgid "Kim"
-msgstr "Kim"
 
 msgid "Yedek"
 msgstr "Yedek"
@@ -4276,80 +3901,14 @@ msgstr "Hata"
 msgid "Otomatik"
 msgstr "Otomatik"
 
-msgid "Yedeği aç"
-msgstr "Yedeği aç"
-
-msgid "%1$s için %2$s sürümü kurulsun mu?"
-msgstr "%1$s için %2$s sürümü kurulsun mu?"
-
-msgid "Paket değişmedi; kurulum başarısız olmuş olabilir."
-msgstr "Paket değişmedi; kurulum başarısız olmuş olabilir."
-
 msgid "Başarılı ✓"
 msgstr "Başarılı ✓"
-
-msgid "Önceki sürüme otomatik dönüldü."
-msgstr "Önceki sürüme otomatik dönüldü."
-
-msgid "Eski sürüm bulunamadı; elle geri yükleyin."
-msgstr "Eski sürüm bulunamadı; elle geri yükleyin."
-
-msgid "Bu sürüm sunucuda yok."
-msgstr "Bu sürüm sunucuda yok."
-
-msgid "Paket bu sitede kurulu değil."
-msgstr "Paket bu sitede kurulu değil."
-
-msgid "%1$s %2$s → %3$s öncesi"
-msgstr "%1$s %2$s → %3$s öncesi"
-
-msgid "Yedek alınamadı, işlem yapılmadı: %s"
-msgstr "Yedek alınamadı, işlem yapılmadı: %s"
-
-msgid "Kurulum başarısız."
-msgstr "Kurulum başarısız."
-
-msgid "Güncellemeden sonra site hata verdi (HTTP 500: %s)."
-msgstr "Güncellemeden sonra site hata verdi (HTTP 500: %s)."
-
-msgid "Site kontrolü yapılamadı (bağlantı kurulamadı)."
-msgstr "Site kontrolü yapılamadı (bağlantı kurulamadı)."
-
-msgid "Site kontrolü HTTP %d döndü; hata sayılmadı."
-msgstr "Site kontrolü HTTP %d döndü; hata sayılmadı."
-
-msgid "Saklama süresi kaydedildi; mevcut güncelleme yedeklerine de uygulandı."
-msgstr "Saklama süresi kaydedildi; mevcut güncelleme yedeklerine de uygulandı."
 
 msgid "Güncelleme yedekleri"
 msgstr "Güncelleme yedekleri"
 
-msgid "sonra otomatik silinir."
-msgstr "sonra otomatik silinir."
-
 msgid "Flux Backup ayarları"
 msgstr "Flux Backup ayarları"
-
-msgid "Güncelleme yedeklerinin saklama süresi %s sayfasından değiştirilir (Flux Backup 1.2.0 ile buradan da değiştirilebilir)."
-msgstr "Güncelleme yedeklerinin saklama süresi %s sayfasından değiştirilir (Flux Backup 1.2.0 ile buradan da değiştirilebilir)."
-
-msgid "Kilitli olmayan tüm güncelleme yedekleri silinsin mi? Bu geri alınamaz."
-msgstr "Kilitli olmayan tüm güncelleme yedekleri silinsin mi? Bu geri alınamaz."
-
-msgid "Tümünü sil"
-msgstr "Tümünü sil"
-
-msgid "Silindi"
-msgstr "Silindi"
-
-msgid "Kilitli yedekler otomatik silinmez."
-msgstr "Kilitli yedekler otomatik silinmez."
-
-msgid "Kilitli"
-msgstr "Kilitli"
-
-msgid "%s silinir"
-msgstr "%s silinir"
 
 msgid "Aç"
 msgstr "Aç"
@@ -4357,230 +3916,20 @@ msgstr "Aç"
 msgid "Sil"
 msgstr "Kaldır"
 
-msgid "Seçilen güncelleme yedekleri silinsin mi? Bu geri alınamaz."
-msgstr "Seçilen güncelleme yedekleri silinsin mi? Bu geri alınamaz."
-
-msgid "Seçili yedekleri sil"
-msgstr "Seçili yedekleri sil"
-
-msgid "İlk sayfa"
-msgstr "İlk sayfa"
-
-msgid "Önceki sayfa"
-msgstr "Önceki sayfa"
-
-msgid "Sonraki sayfa"
-msgstr "Sonraki sayfa"
-
-msgid "Son sayfa"
-msgstr "Son sayfa"
-
-msgid "%1$d / %2$d"
-msgstr "%1$d / %2$d"
-
-msgid "Bu yedek silinsin mi? Aynı toplu güncellemedeki diğer paketlerin yedeği de bu dosyadadır. Geri alınamaz."
-msgstr "Bu yedek silinsin mi? Aynı toplu güncellemedeki diğer paketlerin yedeği de bu dosyadadır. Geri alınamaz."
-
-msgid "Kurulacak ya da güncellenecek paket seçilmedi."
-msgstr "Kurulacak ya da güncellenecek paket seçilmedi."
-
-msgid "kuruldu %s"
-msgstr "kuruldu %s"
-
-msgid "kurulamadı"
-msgstr "kurulamadı"
-
-msgid "Kaydı gizle"
-msgstr "Kaydı gizle"
-
-msgid "Kaydı göster"
-msgstr "Kaydı göster"
-
-msgid "Kurulanları etkinleştir"
-msgstr "Kurulanları etkinleştir"
-
-msgid "Seçilenleri kur / güncelle"
-msgstr "Seçilenleri kur / güncelle"
-
-msgid "Gerekli:"
-msgstr "Gerekli:"
-
 msgid "Etkin"
 msgstr "Etkin"
-
-msgid "Kurulu, etkin değil"
-msgstr "Kurulu, etkin değil"
-
-msgid "%1$s için %2$s gerekli (%3$s)."
-msgstr "%1$s için %2$s gerekli (%3$s)."
 
 msgid "kurulu değil"
 msgstr "kurulu değil"
 
-msgid "kurulu, etkin değil"
-msgstr "kurulu, etkin değil"
-
-msgid "%s eklentisini de ekle"
-msgstr "%s eklentisini de ekle"
-
-msgid "Birlikte kurulacak / etkinleştirilecek:"
-msgstr "Birlikte kurulacak / etkinleştirilecek:"
-
-msgid "Çıkar"
-msgstr "Çıkar"
-
-msgid "%1$s seçimden çıkarıldı: %2$s olmadan çalışmaz."
-msgstr "%1$s seçimden çıkarıldı: %2$s olmadan çalışmaz."
-
-msgid "%1$s için şunlar da kurulup etkinleştirilecek: %2$s. Devam edilsin mi?"
-msgstr "%1$s için şunlar da kurulup etkinleştirilecek: %2$s. Devam edilsin mi?"
-
-msgid "Hazırlanıyor…"
-msgstr "Hazırlanıyor…"
-
-msgid "İşlem sürüyor, sayfadan ayrılmayın…"
-msgstr "İşlem sürüyor, sayfadan ayrılmayın…"
-
-msgid "Bitene kadar bu sayfadan ayrılmayın"
-msgstr "Bitene kadar bu sayfadan ayrılmayın"
-
-msgid "Yeniden başlat"
-msgstr "Yeniden başlat"
-
-msgid "Son değişiklikleri görmek için sayfayı yeniden başlatın."
-msgstr "Son değişiklikleri görmek için sayfayı yeniden başlatın."
-
-msgid "Uyarıyı kapat"
-msgstr "Uyarıyı kapat"
-
-msgid "Yapılacak bir şey yok."
-msgstr "Yapılacak bir şey yok."
-
-msgid "Bitti: %1$d başarılı, %2$d hatalı."
-msgstr "Bitti: %1$d başarılı, %2$d hatalı."
-
-msgid "Sunucu yanıt vermedi (%s). Geçmiş ve sistem kontrolüne bakın."
-msgstr "Sunucu yanıt vermedi (%s). Geçmiş ve sistem kontrolüne bakın."
-
-msgid "Kurulum/güncelleme sürüyor. Sayfadan ayrılırsanız yarım kalabilir."
-msgstr "Kurulum/güncelleme sürüyor. Sayfadan ayrılırsanız yarım kalabilir."
-
-msgid "%s kuruluyor…"
-msgstr "%s kuruluyor…"
-
-msgid "%s wordpress.org'dan kuruluyor…"
-msgstr "%s wordpress.org'dan kuruluyor…"
-
-msgid "%s etkinleştiriliyor…"
-msgstr "%s etkinleştiriliyor…"
-
-msgid "%s güncelleniyor (önce yedek alınır)…"
-msgstr "%s güncelleniyor (önce yedek alınır)…"
-
-msgid "%s sürümü değiştiriliyor (önce yedek alınır)…"
-msgstr "%s sürümü değiştiriliyor (önce yedek alınır)…"
-
-msgid "Kuruluyor…"
-msgstr "Kuruluyor…"
-
-msgid "Etkinleştiriliyor…"
-msgstr "Etkinleştiriliyor…"
-
-msgid "Güncelleniyor…"
-msgstr "Güncelleniyor…"
-
-msgid "Sürüm değiştiriliyor…"
-msgstr "Sürüm değiştiriliyor…"
-
-msgid "Sırada"
-msgstr "Sırada"
-
 msgid "Tamam"
 msgstr "Tamam"
-
-msgid "(%s için gerekli)"
-msgstr "(%s için gerekli)"
-
-msgid "%1$s kuruldu%2$s."
-msgstr "%1$s kuruldu%2$s."
-
-msgid "%1$s etkinleştirilmedi: önce %2$s kurulup etkinleştirilmeli."
-msgstr "%1$s etkinleştirilmedi: önce %2$s kurulup etkinleştirilmeli."
-
-msgid "%1$s etkinleştirilemedi: %2$s"
-msgstr "%1$s etkinleştirilemedi: %2$s"
-
-msgid "%s etkinleştirildi."
-msgstr "%s etkinleştirildi."
-
-msgid "%s: kurma yetkiniz yok."
-msgstr "%s: kurma yetkiniz yok."
-
-msgid "%1$s wordpress.org'dan alınamadı: %2$s"
-msgstr "%1$s wordpress.org'dan alınamadı: %2$s"
-
-msgid "indirme adresi yok"
-msgstr "indirme adresi yok"
-
-msgid "bilinmeyen hata"
-msgstr "bilinmeyen hata"
-
-msgid "%1$s kurulamadı: %2$s"
-msgstr "%1$s kurulamadı: %2$s"
-
-msgid "%s zaten kurulu."
-msgstr "%s zaten kurulu."
-
-msgid "%1$s %2$s kuruldu."
-msgstr "%1$s %2$s kuruldu."
-
-msgid "Bu eklenti hiçbir FluxWP paketinin gereksinimi değil."
-msgstr "Bu eklenti hiçbir FluxWP paketinin gereksinimi değil."
-
-msgid "%s wordpress.org'dan kuruldu."
-msgstr "%s wordpress.org'dan kuruldu."
-
-msgid "%s kurulu olmadığı için etkinleştirilemedi."
-msgstr "%s kurulu olmadığı için etkinleştirilemedi."
-
-msgid "%s zaten etkin."
-msgstr "%s zaten etkin."
-
-msgid "Bilinmeyen işlem."
-msgstr "Bilinmeyen işlem."
-
-msgid "Paket kurulu değil."
-msgstr "Paket kurulu değil."
-
-msgid "%s güncellenmedi: WordPress bu paket için güncelleme görmüyor. \"Güncellemeleri kontrol et\" deyip yeniden deneyin."
-msgstr "%s güncellenmedi: WordPress bu paket için güncelleme görmüyor. \"Güncellemeleri kontrol et\" deyip yeniden deneyin."
-
-msgid "Kaynak: %s"
-msgstr "Kaynak: %s"
-
-msgid "%d kaynakta var"
-msgstr "%d kaynakta var"
-
-msgid "Bu kaynak silinsin mi? Ondan kurulan paketler sitede kalır, yalnız güncelleme gelmez."
-msgstr "Bu kaynak silinsin mi? Ondan kurulan paketler sitede kalır, yalnız güncelleme gelmez."
 
 msgid "Kapalı"
 msgstr "Kapalı"
 
 msgid "Diğer kaynaklar"
 msgstr "Diğer kaynaklar"
-
-msgid "Paketler ana sunucuyla birlikte bu kaynaklardan da toplanır. Aynı paket birden çok kaynakta varsa kurulu olduğu kaynaktan güncellenir; kurulu değilse listede üstteki kaynak kazanır."
-msgstr "Paketler ana sunucuyla birlikte bu kaynaklardan da toplanır. Aynı paket birden çok kaynakta varsa kurulu olduğu kaynaktan güncellenir; kurulu değilse listede üstteki kaynak kazanır."
-
-msgid "Kaynak eklenmedi: %s"
-msgstr "Kaynak eklenmedi: %s"
-
-msgid "Kaynak eklendi ve paketleri alındı."
-msgstr "Kaynak eklendi ve paketleri alındı."
-
-msgid "Kaynak silindi."
-msgstr "Kaynak silindi."
 
 msgid "Ad"
 msgstr "Ad"
@@ -4591,296 +3940,32 @@ msgstr "Ana sunucu"
 msgid "Sunucu"
 msgstr "Sunucu"
 
-msgid "Yukarıdaki Bağlantı ayarı"
-msgstr "Yukarıdaki Bağlantı ayarı"
-
-msgid "Anahtar kayıtlı"
-msgstr "Anahtar kayıtlı"
-
-msgid "Yukarı"
-msgstr "Yukarı"
-
 msgid "Kapat"
 msgstr "Kapat"
-
-msgid "Kaynağı aç"
-msgstr "Kaynağı aç"
-
-msgid "Kaynak ekle"
-msgstr "Kaynak ekle"
-
-msgid "Public GitHub deposu (release'lerinde <slug>.zip olan) ya da FluxWP güncelleme sunucusu adresi. Yalnız https."
-msgstr "Public GitHub deposu (release'lerinde <slug>.zip olan) ya da FluxWP güncelleme sunucusu adresi. Yalnız https."
-
-msgid "Boşsa adresten alınır"
-msgstr "Boşsa adresten alınır"
-
-msgid "İsteğe bağlı"
-msgstr "İsteğe bağlı"
-
-msgid "Yalnız anahtar isteyen sunucularda. Anahtar sadece o sunucunun adresine gönderilir."
-msgstr "Yalnız anahtar isteyen sunucularda. Anahtar sadece o sunucunun adresine gönderilir."
-
-msgid "Bu kaynaktan gelen kod sitende çalışır; yalnız güvendiğin kaynağı ekle."
-msgstr "Bu kaynaktan gelen kod sitende çalışır; yalnız güvendiğin kaynağı ekle."
-
-msgid "Test et ve ekle"
-msgstr "Test et ve ekle"
-
-msgid "%1$s kaynağına ulaşılamadı: %2$s Bu kaynağın paketleri son bilinen veriden gösteriliyor."
-msgstr "%1$s kaynağına ulaşılamadı: %2$s Bu kaynağın paketleri son bilinen veriden gösteriliyor."
 
 msgid "Kaynaklar"
 msgstr "Kaynaklar"
 
-msgid "Güncelleme kaynağı: %s"
-msgstr "Güncelleme kaynağı: %s"
-
-msgid "GitHub adresi owner/repo biçiminde değil."
-msgstr "GitHub adresi owner/repo biçiminde değil."
-
-msgid "Kaynağa ulaşılamadı: %s"
-msgstr "Kaynağa ulaşılamadı: %s"
-
-msgid "Depo bulunamadı ya da public değil."
-msgstr "Depo bulunamadı ya da public değil."
-
-msgid "GitHub beklenmeyen yanıt verdi (HTTP %d)."
-msgstr "GitHub beklenmeyen yanıt verdi (HTTP %d)."
-
-msgid "Adres https:// ile başlamalı."
-msgstr "Adres  https://.  ile başlamalıdır"
-
-msgid "Bu kaynak zaten listede."
-msgstr "Bu kaynak zaten listede."
-
-msgid "Kaynak test edilemedi."
-msgstr "Kaynak test edilemedi."
-
-msgid "Anahtarsız bağlı (%s): public paketler geliyor. Private paketler için site anahtarı girin."
-msgstr "Anahtarsız bağlı (%s): public paketler geliyor. Private paketler için site anahtarı girin."
-
-msgid "İsteğe bağlı. Public paketler anahtarsız gelir; private paketler için güncelleme sunucusunun panelinde (/admin) \"Site ekle\" ile alınır. Her siteye ayrı anahtar verin."
-msgstr "İsteğe bağlı. Public paketler anahtarsız gelir; private paketler için güncelleme sunucusunun panelinde (/admin) \"Site ekle\" ile alınır. Her siteye ayrı anahtar verin."
-
-msgid "Sunucudan paket listesi alınamadı. Ayarlar'dan sunucu adresini ve (varsa) anahtarı kontrol edip \"Bağlantıyı test et\"e basın."
-msgstr "Sunucudan paket listesi alınamadı. Ayarlar'dan sunucu adresini ve (varsa) anahtarı kontrol edip \"Bağlantıyı test et\"e basın."
-
-msgid "Bu sunucu anahtarsız güncelleme vermiyor; site anahtarı girin."
-msgstr "Bu sunucu anahtarsız güncelleme vermiyor; site anahtarı girin."
-
-msgid "Site anahtarı geçersiz. Güncelleme sunucusunun panelinde (/admin) \"Var olan bir anahtarı test et\" ile deneyin."
-msgstr "Site anahtarı geçersiz. Güncelleme sunucusunun panelinde (/admin) \"Var olan bir anahtarı test et\" ile deneyin."
-
-msgid "Anahtar yok: yalnız public paketler gelir."
-msgstr "Anahtar yok: yalnız public paketler gelir."
-
-msgid "Site anahtarı sunucuda pasif; yalnız public paketler geliyor."
-msgstr "Site anahtarı sunucuda pasif; yalnız public paketler geliyor."
-
 msgid "Toplu işlem"
 msgstr "Toplu işlem"
-
-msgid "Toplu işlemler"
-msgstr "Toplu işlemler"
-
-msgid "Devre dışı bırak"
-msgstr "Devre dışı bırak"
 
 msgid "Kaldır"
 msgstr "Kaldır"
 
-msgid "Devre dışı"
-msgstr "Devre dışı"
-
-msgid "Atlananlar (zaten bu durumda, etkin tema ya da FluxWP Panel): %s."
-msgstr "Atlananlar (zaten bu durumda, etkin tema ya da FluxWP Panel): %s."
-
-msgid "Yapılamayanlar: %s."
-msgstr "Yapılamayanlar: %s."
-
-msgid "Şu paketler siteden kaldırılsın mı? Dosyaları silinir. %s"
-msgstr "Şu paketler siteden kaldırılsın mı? Dosyaları silinir. %s"
-
 msgid "Kurulum sihirbazı"
 msgstr "Kurulum sihirbazı"
-
-msgid "Örnek ana sayfa, ürünler ve menüler."
-msgstr "Örnek ana sayfa, ürünler ve menüler."
 
 msgid "Boş"
 msgstr "Boş"
 
-msgid "Yalnız tema ve renk"
-msgstr "Yalnız tema ve renk"
-
-msgid "Antrasit"
-msgstr "Antrasit"
-
-msgid "Mavi"
-msgstr "Mavi"
-
-msgid "Petrol"
-msgstr "Petrol"
-
-msgid "İndigo"
-msgstr "İndigo"
-
-msgid "Orman"
-msgstr "Orman"
-
-msgid "E-postayı bağlayın"
-msgstr "E-postayı bağlayın"
-
-msgid "SMTP olmadan bağış makbuzları ve bildirimler gitmez."
-msgstr "SMTP olmadan bağış makbuzları ve bildirimler gitmez."
-
-msgid "Flux Mail › Ayarlar"
-msgstr "Flux Mail › Ayarlar"
-
-msgid "Logonuzu yükleyin"
-msgstr "Logonuzu yükleyin"
-
-msgid "Panelde ve e-postalarda kullanılır."
-msgstr "Panelde ve e-postalarda kullanılır."
-
-msgid "Ayarlar › Yönetim teması"
-msgstr "Ayarlar › Yönetim teması"
-
-msgid "AI anahtarı ekleyin"
-msgstr "AI anahtarı ekleyin"
-
-msgid "Asistanlar ve AI araçları için gerekli."
-msgstr "Asistanlar ve AI araçları için gerekli."
-
-msgid "Flux AI & MCP › Ayarlar"
-msgstr "Flux AI & MCP › Ayarlar"
-
-msgid "Kurulum sihirbazı JavaScript ister."
-msgstr "Kurulum sihirbazı JavaScript ister."
-
-msgid "Paketler ekranına geçin."
-msgstr "Paketler ekranına geçin."
-
-msgid "Site adı: %s"
-msgstr "Site adı: %s"
-
-msgid "FluxWP teması kurulu değil."
-msgstr "FluxWP teması kurulu değil."
-
-msgid "Tema değiştirme yetkiniz yok."
-msgstr "Tema değiştirme yetkiniz yok."
-
-msgid "FluxWP teması etkin."
-msgstr "FluxWP teması etkin."
-
-msgid "Ön ayar uygulanmadı (Boş)."
-msgstr "Ön ayar uygulanmadı (Boş)."
-
-msgid "Ön ayar uygulama yetkiniz yok."
-msgstr "Ön ayar uygulama yetkiniz yok."
-
-msgid "Ön ayar zaten uygulanmış."
-msgstr "Ön ayar zaten uygulanmış."
-
-msgid "Ön ayar bulunamadı. Paketi kurulduysa Görünüm › Ön ayarlar'dan uygulayın."
-msgstr "Ön ayar bulunamadı. Paketi kurulduysa Görünüm › Ön ayarlar'dan uygulayın."
-
-msgid "%s ön ayarı uygulandı."
-msgstr "%s ön ayarı uygulandı."
-
-msgid "Kurulum tamamlandı."
-msgstr "Kurulum tamamlandı."
-
-msgid "Sihirbaz atlandı."
-msgstr "Sihirbaz atlandı."
-
-msgid "Renk değişmedi."
-msgstr "Renk değişmedi."
-
-msgid "Görünüm düzenleme yetkiniz yok."
-msgstr "Görünüm düzenleme yetkiniz yok."
-
-msgid "Etkin tema renk stillerini desteklemiyor."
-msgstr "Etkin tema renk stillerini desteklemiyor."
-
-msgid "%s renk stili temada yok."
-msgstr "%s renk stili temada yok."
-
-msgid "Global stil kaydı oluşturulamadı."
-msgstr "Global stil kaydı oluşturulamadı."
-
-msgid "Renk stili: %s"
-msgstr "Renk stili: %s"
-
-msgid "Adım %1$s / %2$s"
-msgstr "Adım %1$s / %2$s"
-
-msgid "FluxWP'ye hoş geldiniz"
-msgstr "FluxWP'ye hoş geldiniz"
-
-msgid "Sitenizi üç adımda kuralım. Eklentileri seçin, görünümü belirleyin; kurulumu FluxWP Panel yapar."
-msgstr "Sitenizi üç adımda kuralım. Eklentileri seçin, görünümü belirleyin; kurulumu FluxWP Panel yapar."
-
-msgid "%d eklenti"
-msgstr "%d eklenti"
-
-msgid "Bağış, form, WhatsApp, e-posta, SEO ve yedek aynı panelde çalışır."
-msgstr "Bağış, form, WhatsApp, e-posta, SEO ve yedek aynı panelde çalışır."
-
-msgid "Yeni sürümler WordPress'in Güncellemeler ekranına gelir."
-msgstr "Yeni sürümler WordPress'in Güncellemeler ekranına gelir."
-
 msgid "Geri dönüş"
 msgstr "Geri dönüş"
-
-msgid "Ön ayarı ve rengi sonra Görünüm › Tema Ayarları'ndan değiştirirsiniz."
-msgstr "Ön ayarı ve rengi sonra Görünüm › Tema Ayarları'ndan değiştirirsiniz."
-
-msgid "Başlayalım"
-msgstr "Başlayalım"
-
-msgid "Kendim kurarım"
-msgstr "Kendim kurarım"
-
-msgid "Yaklaşık 3 dakika"
-msgstr "Yaklaşık 3 dakika"
 
 msgid "Eklentiler"
 msgstr "Eklentiler"
 
-msgid "Önce güncellemeler"
-msgstr "Önce güncellemeler"
-
-msgid "Kuruluma geçmeden önce yüklü uygulamalar güncelleniyor. Böylece her şey en yeni sürümle kurulur."
-msgstr "Kuruluma geçmeden önce yüklü uygulamalar güncelleniyor. Böylece her şey en yeni sürümle kurulur."
-
-msgid "Güncellemeler kontrol ediliyor…"
-msgstr "Güncellemeler kontrol ediliyor…"
-
-msgid "güncelleniyor"
-msgstr "güncelleniyor"
-
 msgid "güncellendi"
 msgstr "güncellendi"
-
-msgid "FluxWP Panel güncellendi. Sihirbaz yeni sürümle yeniden açılıyor…"
-msgstr "FluxWP Panel güncellendi. Sihirbaz yeni sürümle yeniden açılıyor…"
-
-msgid "Güncellemeler tamamlanamadı: %s Güncellemeler bitmeden kuruluma geçilmez."
-msgstr "Güncellemeler tamamlanamadı: %s Güncellemeler bitmeden kuruluma geçilmez."
-
-msgid "Tekrar dene"
-msgstr "Yeniden dene"
-
-msgid "Paketler ekranına git"
-msgstr "Paketler ekranına git"
-
-msgid "Bilinmeyen hata."
-msgstr "Bilinmeyen hata."
-
-msgid "Seçimi temizle"
-msgstr "Seçimi temizle"
 
 msgid "Temel"
 msgstr "Temel"
@@ -4888,47 +3973,11 @@ msgstr "Temel"
 msgid "Neyle başlayalım?"
 msgstr "Neyle başlayalım?"
 
-msgid "Seçmeden devam et"
-msgstr "Seçmeden devam et"
-
 msgid "Önerilen"
 msgstr "Önerilen"
 
-msgid "Blok tabanlı tema: mağaza, bağış ve kurumsal sayfa şablonları."
-msgstr "Blok tabanlı tema: mağaza, bağış ve kurumsal sayfa şablonları."
-
 msgid "Görünüm"
 msgstr "Görünüm"
-
-msgid "Siteniz nasıl görünsün?"
-msgstr "Siteniz nasıl görünsün?"
-
-msgid "Sayfalar ve menüler buna göre oluşur."
-msgstr "Sayfalar ve menüler buna göre oluşur."
-
-msgid "Renk"
-msgstr "Renk"
-
-msgid "Tema ve eklentiler aynı rengi kullanır."
-msgstr "Tema ve eklentiler aynı rengi kullanır."
-
-msgid "Site adı"
-msgstr "Site adı"
-
-msgid "E-postalarda ve sertifikalarda da görünür."
-msgstr "E-postalarda ve sertifikalarda da görünür."
-
-msgid "Siteniz hazır"
-msgstr "Siteniz hazır"
-
-msgid "Eklentiler kuruldu, ön ayar ve renk uygulandı."
-msgstr "Eklentiler kuruldu, ön ayar ve renk uygulandı."
-
-msgid "Kurulum bitti, bazı adımlar tamamlanmadı"
-msgstr "Kurulum bitti, bazı adımlar tamamlanmadı"
-
-msgid "Hatalı adımlar aşağıda. FluxWP Panel › Paketler'den yeniden deneyebilirsiniz."
-msgstr "Hatalı adımlar aşağıda. FluxWP Panel › Paketler'den yeniden deneyebilirsiniz."
 
 msgid "eklenti"
 msgstr "eklenti"
@@ -4939,218 +3988,26 @@ msgstr "sayfa"
 msgid "renk"
 msgstr "renk"
 
-msgid "Siteyi aç"
-msgstr "Siteyi aç"
-
-msgid "Panele git"
-msgstr "Panele git"
-
 msgid "Geri"
 msgstr "Geri"
-
-msgid "Devam"
-msgstr "Devam"
-
-msgid "Kurulum atlansın mı?"
-msgstr "Kurulum atlansın mı?"
-
-msgid "Hiçbir şey kurulmaz. Sihirbazı sonra FluxWP Panel › Kurulum sihirbazı'ndan açabilirsiniz."
-msgstr "Hiçbir şey kurulmaz. Sihirbazı sonra FluxWP Panel › Kurulum sihirbazı'ndan açabilirsiniz."
 
 msgid "Vazgeç"
 msgstr "Vazgeç"
 
-msgid "%s eklenti + FluxWP teması"
-msgstr "%s eklenti + FluxWP teması"
-
-msgid "%s eklenti"
-msgstr "%s eklenti"
-
-msgid "Sekmeyi kapatmayın."
-msgstr "Sekmeyi kapatmayın."
-
-msgid "sırada"
-msgstr "sırada"
-
-msgid "kuruluyor"
-msgstr "kuruluyor"
-
 msgid "kuruldu"
 msgstr "kuruldu"
-
-msgid "uygulanıyor"
-msgstr "uygulanıyor"
-
-msgid "uygulandı"
-msgstr "uygulandı"
 
 msgid "hata"
 msgstr "hata"
 
-msgid "Paketler indiriliyor"
-msgstr "Paketler indiriliyor"
-
-msgid "Eklentiler kuruluyor"
-msgstr "Eklentiler kuruluyor"
-
-msgid "Siteniz sizin için hazırlanıyor"
-msgstr "Siteniz sizin için hazırlanıyor"
-
-msgid "Sayfalar ve menüler oluşturuluyor"
-msgstr "Sayfalar ve menüler oluşturuluyor"
-
-msgid "Az kaldı, son rötuşlar"
-msgstr "Az kaldı, son rötuşlar"
-
 msgid "FluxWP teması"
 msgstr "FluxWP teması"
-
-msgid "Tema etkinleştiriliyor"
-msgstr "Tema etkinleştiriliyor"
-
-msgid "Hazır"
-msgstr "Hazır"
-
-msgid "Son ekran açılıyor."
-msgstr "Son ekran açılıyor."
-
-msgid "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
-msgstr "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
-
-msgid "Güncelleme sunucusuna bağlanılamadı, paket listesi boş. FluxWP Panel › Ayarlar'dan sunucuyu kontrol edin; tema ve ön ayar yine de uygulanabilir."
-msgstr "Güncelleme sunucusuna bağlanılamadı, paket listesi boş. FluxWP Panel › Ayarlar'dan sunucuyu kontrol edin; tema ve ön ayar yine de uygulanabilir."
-
-msgid "Yeniden dene"
-msgstr "Yeniden dene"
-
-msgid "Flux Updater artık FluxWP Panel'in parçası; eski eklenti kapatıldı, ayarları korundu. Eklentiler ekranından silebilirsiniz."
-msgstr "Flux Updater artık FluxWP Panel'in parçası; eski eklenti kapatıldı, ayarları korundu. Eklentiler ekranından silebilirsiniz."
-
-msgid "Mağaza"
-msgstr "Mağaza"
-
-msgid "Flux Commerce: satış paneli, müşteriler, raporlar ve dekontlu Havale/EFT."
-msgstr "Flux Commerce: satış paneli, müşteriler, raporlar ve dekontlu Havale/EFT."
-
-msgid "Dernek ve bağış"
-msgstr "Dernek ve bağış"
-
-msgid "Flux Donate ve Flux Certificates: bağış türleri, tek sayfalık ödeme ve her bağışçıya adına sertifika."
-msgstr "Flux Donate ve Flux Certificates: bağış türleri, tek sayfalık ödeme ve her bağışçıya adına sertifika."
-
-msgid "Yönetim teması"
-msgstr "Yönetim teması"
-
-msgid "Flux Admin: yenilenmiş yönetim paneli, komut paleti, mobil menü ve açık/koyu tema."
-msgstr "Flux Admin: yenilenmiş yönetim paneli, komut paleti, mobil menü ve açık/koyu tema."
-
-msgid "İletişim"
-msgstr "İletişim"
 
 msgid "Diğer"
 msgstr "Diğer"
 
-msgid "Diğer FluxWP paketleri."
-msgstr "Diğer FluxWP paketleri."
-
-msgid "Eklentiler · %1$s / %2$s"
-msgstr "Eklentiler · %1$s / %2$s"
-
-msgid "%s paket sıraya alındı"
-msgstr "%s paket sıraya alındı"
-
-msgid "etkinleştiriliyor"
-msgstr "etkinleştiriliyor"
-
-msgid "Yönetim teması ve sitenin türü: mağaza ya da dernek. Türlerden biri seçilir; diğerini sonra da kurabilirsiniz."
-msgstr "Yönetim teması ve sitenin türü: mağaza ya da dernek. Türlerden biri seçilir; diğerini sonra da kurabilirsiniz."
-
-msgid "Hakkımızda"
-msgstr "Hakkımızda"
-
-msgid "Sık sorulan sorular"
-msgstr "Sık sorulan sorular"
-
-msgid "Kim olduğunuzu ve ne yaptığınızı burada anlatın."
-msgstr "Kim olduğunuzu ve ne yaptığınızı burada anlatın."
-
-msgid "Adres, telefon ve e-posta bilgilerinizi buraya yazın."
-msgstr "Adres, telefon ve e-posta bilgilerinizi buraya yazın."
-
-msgid "Sık gelen soruları ve cevaplarını buraya ekleyin."
-msgstr "Sık gelen soruları ve cevaplarını buraya ekleyin."
-
-msgid "PNG, JPG, WebP ya da GIF yükleyin."
-msgstr "PNG, JPG, WebP ya da GIF yükleyin."
-
-msgid "Slogan: %s"
-msgstr "Slogan: %s"
-
-msgid "Logo ayarlanamadı."
-msgstr "Logo ayarlanamadı."
-
-msgid "Logo ayarlandı."
-msgstr "Logo ayarlandı."
-
-msgid "Sayfa oluşturma yetkiniz yok."
-msgstr "Sayfa oluşturma yetkiniz yok."
-
-msgid "Sayfa: %s"
-msgstr "Sayfa: %s"
-
-msgid "Yeni sayfa yok."
-msgstr "Yeni sayfa yok."
-
-msgid "Kimlik"
-msgstr "Kimlik"
-
-msgid "Ana sayfada ve arama sonuçlarında adın altında görünür."
-msgstr "Ana sayfada ve arama sonuçlarında adın altında görünür."
-
-msgid "Kare ya da yatay bir görsel (PNG, JPG, WebP). Sonra değiştirebilirsiniz."
-msgstr "Kare ya da yatay bir görsel (PNG, JPG, WebP). Sonra değiştirebilirsiniz."
-
-msgid "Logo yükle"
-msgstr "Logo yükle"
-
 msgid "Değiştir"
 msgstr "Değiştir"
-
-msgid "Yükleniyor…"
-msgstr "Yükleniyor…"
-
-msgid "Seçtikleriniz boş sayfa olarak açılır, içini sonra doldurursunuz. Var olan sayfalar tekrar açılmaz."
-msgstr "Seçtikleriniz boş sayfa olarak açılır, içini sonra doldurursunuz. Var olan sayfalar tekrar açılmaz."
-
-msgid "Bağış yap"
-msgstr "Bağış yap"
-
-msgid "Son yazılar"
-msgstr "Son yazılar"
-
-msgid "Ana sayfa"
-msgstr "Ana sayfa"
-
-msgid "Sade ve ciddi, her işe uyar."
-msgstr "Sade ve ciddi, her işe uyar."
-
-msgid "Güven veren, kurumsal."
-msgstr "Güven veren, kurumsal."
-
-msgid "Sakin ve modern."
-msgstr "Sakin ve modern."
-
-msgid "Canlı, teknoloji ve eğitim."
-msgstr "Canlı, teknoloji ve eğitim."
-
-msgid "Doğa; dernek ve vakıflar için."
-msgstr "Doğa; dernek ve vakıflar için."
-
-msgid "Önce adınız ve logonuz, sonra ön ayar, renk ve sayfalar. Sağdaki önizleme hemen değişir."
-msgstr "Önce adınız ve logonuz, sonra ön ayar, renk ve sayfalar. Sağdaki önizleme hemen değişir."
-
-msgid "%1$s ve %2$s'nı kabul ediyorum; %3$s'ni okudum."
-msgstr "%1$s ve %2$s'nı kabul ediyorum; %3$s'ni okudum."
 
 msgid "Kullanım Şartları"
 msgstr "Kullanım Şartları"
@@ -5161,26 +4018,8 @@ msgstr "Gizlilik Politikası"
 msgid "KVKK Aydınlatma Metni"
 msgstr "KVKK Aydınlatma Metni"
 
-msgid "Ürünü geliştirmemize yardımcı olun (kullanım verisi gönder)"
-msgstr "Ürünü geliştirmemize yardımcı olun (kullanım verisi gönder)"
-
-msgid "İsteğe bağlı. WordPress ve PHP sürümü, dil ve saat dilimi ile FluxWP eklentilerinin anonim sürüm ve hata bilgisi. Site adresi ve ülke güncelleme için her zaman kaydedilir (IP saklanmaz). Kapalıyken de güncellemeler çalışır; FluxWP Panel › Ayarlar'dan değiştirebilirsiniz."
-msgstr "İsteğe bağlı. WordPress ve PHP sürümü, dil ve saat dilimi ile FluxWP eklentilerinin anonim sürüm ve hata bilgisi. Site adresi ve ülke güncelleme için her zaman kaydedilir (IP saklanmaz). Kapalıyken de güncellemeler çalışır; FluxWP Panel › Ayarlar'dan değiştirebilirsiniz."
-
-msgid "Devam etmek için şartları onaylayın."
-msgstr "Devam etmek için şartları onaylayın."
-
-msgid "Kullanım verisi izni kaydedildi."
-msgstr "Kullanım verisi izni kaydedildi."
-
-msgid "Kullanım verisi gönderilmeyecek."
-msgstr "Kullanım verisi gönderilmeyecek."
-
 msgid "Kullanım verisi"
 msgstr "Kullanım verisi"
-
-msgid "Güncelleme denetimi her zaman site adresini gönderir; sunucu ayrıca IP'den ülkeyi bulur ve IP'yi saklamaz (zorunlu kayıt). Açıkken WordPress ve PHP sürümü, saat dilimi ve dil eklenir; FluxWP eklentilerinin sürümleri ve hataları anonim olarak gönderilir. Kapalıyken yalnız güncelleme için gereken bilgi gider, güncellemeler aynı çalışır. İzni istediğiniz zaman buradan geri alabilirsiniz."
-msgstr "Güncelleme denetimi her zaman site adresini gönderir; sunucu ayrıca IP'den ülkeyi bulur ve IP'yi saklamaz (zorunlu kayıt). Açıkken WordPress ve PHP sürümü, saat dilimi ve dil eklenir; FluxWP eklentilerinin sürümleri ve hataları anonim olarak gönderilir. Kapalıyken yalnız güncelleme için gereken bilgi gider, güncellemeler aynı çalışır. İzni istediğiniz zaman buradan geri alabilirsiniz."
 
 msgid "Anonim kullanım verisi"
 msgstr "Anonim kullanım verisi"
@@ -5188,192 +4027,14 @@ msgstr "Anonim kullanım verisi"
 msgid "Açık"
 msgstr "Açık"
 
-msgid "Gönderildi."
-msgstr "Gönderildi."
-
-msgid "Gönderilecek veriyi göster"
-msgstr "Gönderilecek veriyi göster"
-
-msgid "Gönderilemedi. Adresi ve hedef sitede Flux Analytics telemetri merkezinin açık olduğunu kontrol edin."
-msgstr "Gönderilemedi. Adresi ve hedef sitede Flux Analytics telemetri merkezinin açık olduğunu kontrol edin."
-
-msgid "Gönderilen: rastgele kurulum kimliği, WordPress ve PHP sürümü, site dili, ülke (saat diliminden ya da mağaza ülkesinden), etkin FluxWP eklentileri ve teması, FluxWP kaynaklı PHP hataları (yollar, alan adı, e-posta ve IP silinmiş), kurulum sihirbazında ilerleme ve seçimler. Site adresi, IP, kullanıcı ve içerik gönderilmez."
-msgstr "Gönderilen: rastgele kurulum kimliği, WordPress ve PHP sürümü, site dili, ülke (saat diliminden ya da mağaza ülkesinden), etkin FluxWP eklentileri ve teması, FluxWP kaynaklı PHP hataları (yollar, alan adı, e-posta ve IP silinmiş), kurulum sihirbazında ilerleme ve seçimler. Site adresi, IP, kullanıcı ve içerik gönderilmez."
-
-msgid "Henüz gönderilmedi. Günde en fazla bir kez gönderilir."
-msgstr "Henüz gönderilmedi. Günde en fazla bir kez gönderilir."
-
-msgid "Hiçbir veri gönderilmez. \"Ürünü geliştirmemize yardımcı olun\" kutusunu işaretlerseniz açılır."
-msgstr "Hiçbir veri gönderilmez. \"Ürünü geliştirmemize yardımcı olun\" kutusunu işaretlerseniz açılır."
-
-msgid "Kaydedildi."
-msgstr "Kaydedildi."
-
-msgid "Son gönderim %s. Günde en fazla bir kez gönderilir."
-msgstr "Son gönderim %s. Günde en fazla bir kez gönderilir."
-
-msgid "Telemetri adresi"
-msgstr "Telemetri adresi"
-
-msgid "Şimdi gönder"
-msgstr "Şimdi gönder"
-
-msgid "Boş bırakılırsa FluxWP'ye gider. Kendi merkezinizi kurmak için bir sitede Flux Analytics › Ayarlar › Telemetri merkezi'ni açın ve oradaki adresi buraya yazın. Yalnız https."
-msgstr "Boş bırakılırsa FluxWP'ye gider. Kendi merkezinizi kurmak için bir sitede Flux Analytics › Ayarlar › Telemetri merkezi'ni açın ve oradaki adresi buraya yazın. Yalnız https."
-
 msgid "Google'da bulunun"
 msgstr "Google'da bulunun"
-
-msgid "Sitenizin Google aramalarında nasıl göründüğünü, kaç kişinin geldiğini ve sayfalarınızın ne kadar hızlı açıldığını panelden izleyin. Google Site Kit Search Console, Analytics ve PageSpeed'i tek ekranda toplar."
-msgstr "Sitenizin Google aramalarında nasıl göründüğünü, kaç kişinin geldiğini ve sayfalarınızın ne kadar hızlı açıldığını panelden izleyin. Google Site Kit Search Console, Analytics ve PageSpeed'i tek ekranda toplar."
-
-msgid "Google Site Kit'i kur"
-msgstr "Google Site Kit'i kur"
-
-msgid "Google Site Kit'i etkinleştir"
-msgstr "Google Site Kit'i etkinleştir"
 
 msgid "Ürünlerinizi Google'da gösterin"
 msgstr "Ürünlerinizi Google'da gösterin"
 
-msgid "Google hesabınız bağlı. Google for WooCommerce ile ürünleriniz Google Alışveriş, Arama, YouTube ve Görseller'de ücretsiz listelenir; isterseniz reklam da verebilirsiniz."
-msgstr "Google hesabınız bağlı. Google for WooCommerce ile ürünleriniz Google Alışveriş, Arama, YouTube ve Görseller'de ücretsiz listelenir; isterseniz reklam da verebilirsiniz."
-
-msgid "Google for WooCommerce'ı kur"
-msgstr "Google for WooCommerce'ı kur"
-
-msgid "Google for WooCommerce'ı etkinleştir"
-msgstr "Google for WooCommerce'ı etkinleştir"
-
 msgid "Gerekli değil"
 msgstr "Gerekli değil"
 
-msgid "%s wordpress.org'dan alınamadı."
-msgstr "%s wordpress.org'dan alınamadı."
-
-msgid "Eklentiler › Yeni ekle'den deneyin"
-msgstr "Eklentiler › Yeni ekle'den deneyin"
-
-msgid "Sonraki deneme: %s."
-msgstr "Sonraki deneme: %s."
-
-msgid "Güncelleme dağıtımı sunucuda geçici olarak durduruldu. Siteniz bir sorun yaşamıyor; dağıtım açılınca güncellemeler yeniden gelir."
-msgstr "Güncelleme dağıtımı sunucuda geçici olarak durduruldu. Siteniz bir sorun yaşamıyor; dağıtım açılınca güncellemeler yeniden gelir."
-
-msgid "Güncelleme sunucusu bu sitenin bulunduğu ülkeden gelen isteklere kapalı. Erişim için sunucu yöneticisiyle görüşün."
-msgstr "Güncelleme sunucusu bu sitenin bulunduğu ülkeden gelen isteklere kapalı. Erişim için sunucu yöneticisiyle görüşün."
-
-msgid "Güncelleme sunucusu bu sitenin bulunduğu ülkeden gelen anahtarsız isteklere kapalı. Site anahtarı girin ya da sunucu yöneticisiyle görüşün."
-msgstr "Güncelleme sunucusu bu sitenin bulunduğu ülkeden gelen anahtarsız isteklere kapalı. Site anahtarı girin ya da sunucu yöneticisiyle görüşün."
-
-msgid "Bu sunucu anahtarsız güncellemeyi kapattı. Paketleri almaya devam etmek için site anahtarı girin."
-msgstr "Bu sunucu anahtarsız güncellemeyi kapattı. Paketleri almaya devam etmek için site anahtarı girin."
-
-msgid "Site anahtarı sunucuda pasif ve anahtarsız güncelleme kapalı; hiçbir paket gelmiyor. Sunucu yöneticisinden anahtarı yeniden etkinleştirmesini isteyin."
-msgstr "Site anahtarı sunucuda pasif ve anahtarsız güncelleme kapalı; hiçbir paket gelmiyor. Sunucu yöneticisinden anahtarı yeniden etkinleştirmesini isteyin."
-
-msgid "Sunucu şu an yanıt veremiyor (HTTP %d)."
-msgstr "Sunucu şu an yanıt veremiyor (HTTP %d)."
-
-msgid "Dağıtım durduruldu"
-msgstr "Dağıtım durduruldu"
-
-msgid "Bölge engeli"
-msgstr "Bölge engeli"
-
-msgid "Site anahtarı gerekli"
-msgstr "Site anahtarı gerekli"
-
-msgid "Site anahtarı pasif"
-msgstr "Site anahtarı pasif"
-
-msgid "Destek ve öneri: %s"
-msgstr "Destek ve öneri: %s"
-
-msgid "%d güncelleme var"
-msgid_plural "%d güncelleme var"
-msgstr[0] "%d güncellemesi mevcut"
-msgstr[1] "%d güncellemeleri mevcut"
-
-msgid "%d paket etkinleştirildi."
-msgid_plural "%d paket etkinleştirildi."
-msgstr[0] "%d paketi etkinleştirildi."
-msgstr[1] "%d paketleri etkinleştirildi."
-
-msgid "%d paket devre dışı bırakıldı."
-msgid_plural "%d paket devre dışı bırakıldı."
-msgstr[0] "%d paketi devre dışı bırakıldı."
-msgstr[1] "%d paketleri devre dışı bırakıldı."
-
-msgid "%d paket kaldırıldı."
-msgid_plural "%d paket kaldırıldı."
-msgstr[0] "%d paketi kaldırıldı."
-msgstr[1] "%d paketleri kaldırıldı."
-
-msgid "%d yedek silindi."
-msgid_plural "%d yedek silindi."
-msgstr[0] "%d yedeklemesi silindi."
-msgstr[1] "%d yedeklemeleri silindi."
-
-msgid "Süresi dolan %d yedek silindi."
-msgid_plural "Süresi dolan %d yedek silindi."
-msgstr[0] "%d süresi dolmuş yedekleme silindi."
-msgstr[1] "%d süresi dolmuş yedeklemeler silindi."
-
-msgid "Bağlı · %d paket"
-msgid_plural "Bağlı · %d paket"
-msgstr[0] "Bağlandı · %d paket Bağlandı · %d paket"
-msgstr[1] "Bağlandı · %d paket Bağlandı · %d paket"
-
-msgid "%d gün"
-msgid_plural "%d gün"
-msgstr[0] "%d günü"
-msgstr[1] "%d gün"
-
-msgid "Şu an %1$d güncelleme yedeği, %2$s."
-msgid_plural "Şu an %1$d güncelleme yedeği, %2$s."
-msgstr[0] "Şu anda %1$d güncelleme yedeği, %2$s."
-msgstr[1] "Şu anda %1$d güncelleme yedeklemeleri, %2$s."
-
-msgid "%s kayıt"
-msgid_plural "%s kayıt"
-msgstr[0] "%s kaydı"
-msgstr[1] "%s kayıtları"
-
 msgid "FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır."
 msgstr "FluxWP'nin kurulum ve güncelleme eklentisi. İlk açılışta kurulum sihirbazı (tanıtım, eklenti seçimi, görünüm, kurulum); FluxWP tema ve eklentilerini güncelleme sunucusundan (varsayılan updater.fluxwp.com) WordPress'in güncelleme ekranına getirir; ön ayar motoru (preset.json) siteyi tek adımda kurar, onaylı yamalarla değiştirir, geri alır."
-
-msgid "%dgüncelleme var\\x00%dgüncelleme var"
-msgid_plural "%dgüncelleme var\\x00%dgüncelleme var"
-msgstr[0] "%d güncelleme var"
-msgstr[1] "%d güncelleme var"
-
-msgid "%dpaket etkinleştirildi.\\x00%dpaket etkinleştirildi."
-msgid_plural "%dpaket etkinleştirildi.\\x00%dpaket etkinleştirildi."
-msgstr[0] "%d paket etkinleştirildi."
-msgstr[1] "%d paket etkinleştirildi."
-
-msgid "%dpaket devre dışı bırakıldı.\\x00%dpaket devre dışı bırakıldı."
-msgid_plural "%dpaket devre dışı bırakıldı.\\x00%dpaket devre dışı bırakıldı."
-msgstr[0] "%d paket devre dışı bırakıldı."
-msgstr[1] "%d paket devre dışı bırakıldı."
-
-msgid "%dpaket kaldırıldı.\\x00%dpaket kaldırıldı."
-msgid_plural "%dpaket kaldırıldı.\\x00%dpaket kaldırıldı."
-msgstr[0] "%d paket kaldırıldı."
-msgstr[1] "%d paket kaldırıldı."
-
-msgid "%dyedek silindi.\\x00%dyedek silindi."
-msgid_plural "%dyedek silindi.\\x00%dyedek silindi."
-msgstr[0] "%d yedek silindi."
-msgstr[1] "%d yedek silindi."
-
-msgid "%dgün\\x00%dgün"
-msgid_plural "%dgün\\x00%dgün"
-msgstr[0] "%d gün"
-msgstr[1] "%d gün"
-
-msgid "%skayıt\\x00%skayıt"
-msgid_plural "%skayıt\\x00%skayıt"
-msgstr[0] "%s kayıt"
-msgstr[1] "%s kayıt"

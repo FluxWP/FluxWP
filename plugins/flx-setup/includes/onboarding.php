@@ -1,27 +1,26 @@
 <?php
 /**
- * Kurulum sihirbazı: FluxWP Panel ilk etkinleşince açılır, istenirse atlanır.
+ * Setup wizard: opens once when FluxWP Panel is first activated and can be skipped.
  *
- * Adımlar: tanıtım → eklenti seçimi → görünüm (ön ayar, renk, site adı) → kurulum → hazır.
- * Kurulum güncelleyicinin flxu_plan / flxu_step uçlarını kullanır (her paket ayrı istek; paylaşımlı
- * sunucuların süre sınırına takılmaz). Tema, renk, ön ayar ve site adı flxk_onboarding_step ile uygulanır.
+ * The screen is React (packages/modules/src/setup/wizard, module "flxk-wizard", registered in flux-ui.php) and reads
+ * and writes through GraphQL (FLXK_Wizard_Service, includes/graphql/wizard.php). On a new site Flux GraphQL is not
+ * there yet: FLXK_Wizard_Prepare installs it and opens the same address again. This class holds what the wizard
+ * offers (packages, presets, colours, pages) and what each step does.
  *
- * Durum: option flxk_onboarding = pending | done | skipped. Sihirbaz FluxWP Panel › Kurulum sihirbazı'ndan her zaman açılır.
+ * State: option flxk_onboarding = pending | done | skipped. FluxWP Panel › Setup wizard opens it at any time.
+ *
+ * @package FLX_Setup
  */
 
 defined( 'ABSPATH' ) || exit;
 
 final class FLXK_Onboarding {
 
-	const PAGE  = 'flx-setup-wizard';
-	const NONCE = 'flxk_onboarding';
+	const PAGE = 'flx-setup-wizard';
 
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 20 );
 		add_action( 'admin_init', array( __CLASS__, 'maybe_redirect' ), 20 );
-		add_action( 'wp_ajax_flxk_onboarding_step', array( __CLASS__, 'ajax_step' ) );
-		add_action( 'wp_ajax_flxk_onboarding_logo', array( __CLASS__, 'ajax_logo' ) );
-		add_action( 'wp_ajax_flxk_onboarding_updates', array( __CLASS__, 'ajax_updates' ) );
 	}
 
 	/** Sihirbazın "Sayfalar" sekmesindeki sayfalar: anahtar => [başlık, içerik]. */
@@ -40,31 +39,6 @@ final class FLXK_Onboarding {
 		);
 	}
 
-	/** Logo yükleme: Medya'ya ekler, kurulumda tema logosu yapılır. */
-	public static function ajax_logo(): void {
-		check_ajax_referer( self::NONCE, 'nonce' );
-		if ( ! current_user_can( self::cap() ) || ! current_user_can( 'upload_files' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'flx-setup' ) ), 403 );
-		}
-		$type = (string) ( $_FILES['logo']['type'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( empty( $_FILES['logo'] ) || ! in_array( $type, array( 'image/png', 'image/jpeg', 'image/webp', 'image/gif' ), true ) ) {
-			wp_send_json_error( array( 'message' => __( 'Upload a PNG, JPG, WebP or GIF.', 'flx-setup' ) ) );
-		}
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$id = media_handle_upload( 'logo', 0 );
-		if ( is_wp_error( $id ) ) {
-			wp_send_json_error( array( 'message' => $id->get_error_message() ) );
-		}
-		wp_send_json_success(
-			array(
-				'id'  => (int) $id,
-				'url' => (string) wp_get_attachment_image_url( $id, 'medium' ),
-			)
-		);
-	}
-
 	public static function cap(): string {
 		return (string) apply_filters( 'flxk_onboarding_cap', 'install_plugins' );
 	}
@@ -74,10 +48,16 @@ final class FLXK_Onboarding {
 	}
 
 	public static function menu(): void {
-		$hook = add_submenu_page( FLXU_Admin::SLUG, __( 'Setup wizard', 'flx-setup' ), __( 'Setup wizard', 'flx-setup' ), self::cap(), self::PAGE, '__return_null', 1 );
-		if ( $hook ) {
-			add_action( 'load-' . $hook, array( __CLASS__, 'render' ) );
+		add_submenu_page( FLXU_Admin::SLUG, __( 'Setup wizard', 'flx-setup' ), __( 'Setup wizard', 'flx-setup' ), self::cap(), self::PAGE, array( __CLASS__, 'page' ), 1 );
+	}
+
+	/** The wizard; without a working Flux GraphQL, the page that prepares it. */
+	public static function page(): void {
+		if ( function_exists( 'flx_admin_screen_render' ) && flx_admin_screen_render() ) {
+			return;
 		}
+		require_once FLXK_DIR . 'includes/onboarding-prepare.php';
+		FLXK_Wizard_Prepare::render();
 	}
 
 	/** Etkinleştirmeden hemen sonra bir kez sihirbaza götürür. */
@@ -356,172 +336,50 @@ final class FLXK_Onboarding {
 		);
 	}
 
-	/* ------------------------------------------------------------------ */
-	/* Ekran                                                               */
-	/* ------------------------------------------------------------------ */
-
 	/**
-	 * Persisted operations the wizard sends when Flux GraphQL runs (null: admin-ajax is used).
+	 * Everything the wizard shows. Asks the update server when the package list is old.
 	 *
-	 * @return array<string,mixed>|null
+	 * @return array<string,mixed>
 	 */
-	private static function gql_config(): ?array {
-		if ( ! function_exists( 'flx_gql_ready' ) || ! function_exists( 'flx_gql_all_caps' ) || ! flx_gql_ready() ) {
-			return null;
+	public static function data(): array {
+		$catalog = FLXU_Updater::instance()->catalog();
+		$status  = FLXU_Updater::status();
+		$pages   = array();
+		foreach ( self::page_defs() as $key => $d ) {
+			$pages[] = array( 'key' => $key, 'title' => $d[0] );
 		}
-		$ids = array();
-		foreach ( (array) json_decode( (string) file_get_contents( FLXK_DIR . 'graphql/persisted-queries.json' ), true ) as $id => $doc ) {
-			if ( is_string( $doc ) && preg_match( '/^(?:query|mutation) (Flx\w+)/', $doc, $m ) ) {
-				$ids[ $m[1] ] = (string) $id;
-			}
+		$next = array();
+		foreach ( self::next_steps() as $n ) {
+			$next[] = array(
+				'slug'  => $n[0],
+				'title' => $n[1],
+				'text'  => $n[2],
+				'where' => $n[3],
+				'url'   => $n[4],
+				'icon'  => (string) ( FLXU_Updater::icons( $n[0] )['svg'] ?? '' ),
+			);
 		}
 		return array(
-			'url'   => home_url( '/graphql' ),
-			'rest'  => rest_url(),
-			'nonce' => wp_create_nonce( 'wp_rest' ),
-			'ids'   => $ids,
+			'packages'   => self::plugins( $catalog, FLXU_Admin::rows( $catalog ) ),
+			'core'       => self::core(),
+			'groups'     => self::groups(),
+			'presets'    => self::presets( $catalog ),
+			'styles'     => self::styles(),
+			'theme'      => isset( $catalog['fluxwp'] ) || wp_get_theme( 'fluxwp' )->exists(),
+			'theme_icon' => (string) ( FLXU_Updater::icons( 'fluxwp' )['svg'] ?? '' ),
+			'legal'      => flxk_legal_urls(),
+			'usage'      => flxk_telemetry_enabled(),
+			'terms'      => ! empty( flxk_terms_accepted() ),
+			'pages'      => $pages,
+			'offline'    => ! $catalog,
+			'error'      => $catalog ? '' : (string) ( $status['error'] ?? '' ),
+			'next'       => $next,
 		);
-	}
-
-	public static function render(): void {
-		if ( ! current_user_can( self::cap() ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'flx-setup' ) );
-		}
-		$catalog = FLXU_Updater::instance()->catalog();
-		$rows    = FLXU_Admin::rows( $catalog );
-		$status  = FLXU_Updater::status();
-		$data    = array(
-			'ajax'      => admin_url( 'admin-ajax.php' ),
-			'gql'       => self::gql_config(),
-			'nonce'     => wp_create_nonce( self::NONCE ),
-			'flxuNonce' => wp_create_nonce( FLXU_Ajax::NONCE ),
-			'lang'      => self::lang(),
-			'plugins'   => self::plugins( $catalog, $rows ),
-			'core'      => array_map(
-				static function ( $c ) {
-					return array(
-						'key'   => (string) $c['key'],
-						'slugs' => array_values( (array) $c['slugs'] ),
-						'name'  => (string) $c['name'],
-						'desc'  => (string) $c['desc'],
-						'art'   => (string) ( $c['art'] ?? '' ),
-						'solo'  => ! empty( $c['solo'] ),
-					);
-				},
-				self::core()
-			),
-			'groups'    => array_map(
-				static function ( $g ) {
-					return array( 'key' => (string) $g['key'], 'name' => (string) $g['name'], 'lead' => (string) $g['lead'] );
-				},
-				self::groups()
-			),
-			'presets'   => self::presets( $catalog ),
-			'styles'    => self::styles(),
-			'theme'     => isset( $catalog['fluxwp'] ) || wp_get_theme( 'fluxwp' )->exists() ? 'fluxwp' : '',
-			'themeThumb' => (string) ( $catalog['fluxwp']['shots'][ self::lang() ] ?? ( $catalog['fluxwp']['shots']['en'] ?? '' ) ),
-			'themeIcon' => (string) ( FLXU_Updater::icons( 'fluxwp' )['svg'] ?? '' ),
-			'setupIcon' => FLXK_URL . 'assets/icon.svg',
-			'legal'     => flxk_legal_urls(),
-			'usage'     => flxk_telemetry_enabled(),
-			'terms'     => ! empty( flxk_terms_accepted() ),
-			'siteName'  => get_bloginfo( 'name' ),
-			'tagline'   => get_bloginfo( 'description' ),
-			'pageDefs'  => array_map(
-				static function ( $k, $d ) {
-					return array( 'key' => $k, 'title' => $d[0] );
-				},
-				array_keys( self::page_defs() ),
-				array_values( self::page_defs() )
-			),
-			'canUpload' => current_user_can( 'upload_files' ),
-			'host'      => wp_parse_url( home_url(), PHP_URL_HOST ),
-			'server'    => wp_parse_url( FLXU_Updater::server(), PHP_URL_HOST ),
-			'offline'   => ! $catalog,
-			'connError' => $catalog ? '' : (string) ( $status['error'] ?? '' ),
-			'home'      => home_url( '/' ),
-			'dashboard' => admin_url(),
-			'packages'  => FLXU_Admin::url(),
-			'next'      => array_map(
-				static function ( $n ) {
-					return array(
-						'slug'  => $n[0],
-						'title' => $n[1],
-						'text'  => $n[2],
-						'where' => $n[3],
-						'url'   => $n[4],
-						'icon'  => (string) ( FLXU_Updater::icons( $n[0] )['svg'] ?? '' ),
-					);
-				},
-				self::next_steps()
-			),
-			'i18n'      => self::strings(),
-		);
-		$ver = FLXK_VERSION;
-		$url = FLXK_URL . 'assets/onboarding/';
-		nocache_headers();
-		header( 'Content-Type: text/html; charset=utf-8' );
-		?><!doctype html>
-<html <?php language_attributes(); ?>>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title><?php echo esc_html( 'FluxWP Panel · ' . get_bloginfo( 'name' ) ); ?></title>
-<style>
-@font-face{font-family:"Geist";font-style:normal;font-weight:400 700;font-display:swap;src:url(<?php echo esc_url( $url . 'fonts/geist-latin-ext.woff2' ); ?>) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Geist";font-style:normal;font-weight:400 700;font-display:swap;src:url(<?php echo esc_url( $url . 'fonts/geist-latin.woff2' ); ?>) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Geist Mono";font-style:normal;font-weight:400 500;font-display:swap;src:url(<?php echo esc_url( $url . 'fonts/geist-mono-latin-ext.woff2' ); ?>) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Geist Mono";font-style:normal;font-weight:400 500;font-display:swap;src:url(<?php echo esc_url( $url . 'fonts/geist-mono-latin.woff2' ); ?>) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-</style>
-<link rel="stylesheet" href="<?php echo esc_url( $url . 'onboarding.css?ver=' . $ver ); ?>">
-</head>
-<body>
-<div id="flxk-ob" data-logo="<?php echo esc_url( $url . 'logo.svg' ); ?>"></div>
-<noscript><p style="padding:32px"><?php esc_html_e( 'The setup wizard needs JavaScript.', 'flx-setup' ); ?> <a href="<?php echo esc_url( FLXU_Admin::url() ); ?>"><?php esc_html_e( 'Go to the Packages screen.', 'flx-setup' ); ?></a></p></noscript>
-<script>window.FLXK_OB=<?php echo wp_json_encode( $data ); ?>;</script>
-<script src="<?php echo esc_url( $url . 'onboarding.js?ver=' . $ver ); ?>"></script>
-<?php if ( class_exists( 'FLXK_Telemetry' ) ) { FLXK_Telemetry::onboarding_script(); } ?>
-</body>
-</html>
-		<?php
-		exit;
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* AJAX: tema, renk, ön ayar, site adı, bitir / atla                    */
-	/* ------------------------------------------------------------------ */
-
-	public static function ajax_step(): void {
-		check_ajax_referer( self::NONCE, 'nonce' );
-		if ( ! current_user_can( self::cap() ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'flx-setup' ) ), 403 );
-		}
-		@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-		$kind  = sanitize_key( wp_unslash( $_POST['kind'] ?? '' ) );
-		$value = sanitize_text_field( wp_unslash( $_POST['value'] ?? '' ) );
-		ob_start();
-		$res = self::run( $kind, $value );
-		ob_end_clean();
-		wp_send_json_success( $res );
-	}
-
-	/**
-	 * Kuruluma başlamadan önce: sunucuya sorar, yüklü paketlerden güncellemesi bekleyenleri döndürür.
-	 * FluxWP Panel'in kendisi varsa en başta ve self: true ile gelir (güncellenince sihirbaz yeniden açılır).
-	 * Mantık FLXK_Wizard_Service'te (GraphQL ile ortak).
-	 */
-	public static function ajax_updates(): void {
-		check_ajax_referer( self::NONCE, 'nonce' );
-		if ( ! current_user_can( self::cap() ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'flx-setup' ) ), 403 );
-		}
-		wp_send_json_success( FLXK_Wizard_Service::updates() );
 	}
 
 	/**
 	 * Bir sihirbaz adımı (ad, slogan, logo, sayfalar, tema, renk, ön ayar, onay, bitir/atla).
-	 * Yetki denetimi çağıranda (cap()); FLXK_Wizard_Service ve ajax_step buradan geçer.
+	 * Yetki denetimi çağıranda (cap()); FLXK_Wizard_Service buradan geçer.
 	 *
 	 * @return array<string,mixed> ok, lines, pages?
 	 */
@@ -711,137 +569,6 @@ final class FLXK_Onboarding {
 					'text' => $text,
 				),
 			),
-		);
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* Metinler                                                            */
-	/* ------------------------------------------------------------------ */
-
-	private static function strings(): array {
-		return array(
-			'skip'       => __( 'Skip', 'flx-setup' ),
-			/* translators: 1: step, 2: total */
-			'step'       => __( 'Step %1$s of %2$s', 'flx-setup' ),
-			'i_h'        => __( 'Welcome to FluxWP', 'flx-setup' ),
-			'i_p'        => __( 'Let\'s set up your site in three steps. Pick the plugins, choose the look, and FluxWP Panel installs the rest.', 'flx-setup' ),
-			/* translators: %d: number of plugins */
-			'f1b'        => __( '%d plugins', 'flx-setup' ),
-			'f1s'        => __( 'Donations, forms, WhatsApp, e-mail, SEO and backups work from one admin.', 'flx-setup' ),
-			'f2b'        => __( 'Updates', 'flx-setup' ),
-			'f2s'        => __( 'New versions appear on WordPress\'s Updates screen.', 'flx-setup' ),
-			'f3b'        => __( 'Change later', 'flx-setup' ),
-			'f3s'        => __( 'You can change the preset and colour later under Appearance › Theme settings.', 'flx-setup' ),
-			'start'      => __( 'Get started', 'flx-setup' ),
-			/* translators: 1: Terms of Use link, 2: Privacy Policy link, 3: KVKK notice link */
-			'cTerms'     => __( 'I accept the %1$s and %2$s; I have read the %3$s.', 'flx-setup' ),
-			'cTermsL'    => __( 'Terms of Use', 'flx-setup' ),
-			'cPrivL'     => __( 'Privacy Policy', 'flx-setup' ),
-			'cKvkkL'     => __( 'KVKK Privacy Notice', 'flx-setup' ),
-			'cUsage'     => __( 'Help us improve FluxWP (send usage data)', 'flx-setup' ),
-			'cUsageS'    => __( 'Optional. WordPress and PHP version, language and time zone, plus anonymous version and error data for FluxWP plugins. The site address and country are always recorded for updates (IPs are not stored). Updates work when this is off; change it under FluxWP Panel › Settings.', 'flx-setup' ),
-			'cNeed'      => __( 'Accept the terms to continue.', 'flx-setup' ),
-			'skipSelf'   => __( 'I\'ll set it up myself', 'flx-setup' ),
-			'time'       => __( 'About 3 minutes', 'flx-setup' ),
-			/* translators: 1: category number, 2: category count */
-			'groupK'     => __( 'Plugins · %1$s of %2$s', 'flx-setup' ),
-			/* translators: %s: package count */
-			'wQueued'    => __( '%s packages queued', 'flx-setup' ),
-			'activating' => __( 'activating', 'flx-setup' ),
-			'selAll'     => __( 'Select all', 'flx-setup' ),
-			'selNone'    => __( 'Clear selection', 'flx-setup' ),
-			'coreK'      => __( 'Essentials', 'flx-setup' ),
-			'hBase'      => __( 'What should we start with?', 'flx-setup' ),
-			'leadBase'   => __( 'The admin theme and the kind of site: a store or a nonprofit. Pick one kind; you can install the other later.', 'flx-setup' ),
-			'noneBtn'    => __( 'Continue without these', 'flx-setup' ),
-			'recB'       => __( 'Recommended', 'flx-setup' ),
-			'themeDesc'  => __( 'Block theme with shop, donation and company page templates.', 'flx-setup' ),
-			'installedB' => __( 'Installed', 'flx-setup' ),
-			'k2'         => __( 'Appearance', 'flx-setup' ),
-			'h2'         => __( 'How should your site look?', 'flx-setup' ),
-			'lead2'      => __( 'Your name and logo first, then preset, colour and pages. The preview on the right updates right away.', 'flx-setup' ),
-			'preset'     => __( 'Preset', 'flx-setup' ),
-			'presetHint' => __( 'Pages and menus are created from it.', 'flx-setup' ),
-			'color'      => __( 'Colour', 'flx-setup' ),
-			'colorHint'  => __( 'The theme and plugins share this colour.', 'flx-setup' ),
-			'siteName'   => __( 'Site name', 'flx-setup' ),
-			'nameHint'   => __( 'Also shown in e-mails and certificates.', 'flx-setup' ),
-			'tabId'      => __( 'Identity', 'flx-setup' ),
-			'tabPreset'  => __( 'Preset', 'flx-setup' ),
-			'tabColor'   => __( 'Colour', 'flx-setup' ),
-			'tabPages'   => __( 'Pages', 'flx-setup' ),
-			'tagline'    => __( 'Tagline', 'flx-setup' ),
-			'taglineHint' => __( 'Shown under the name on the home page and in search results.', 'flx-setup' ),
-			'logo'       => __( 'Logo', 'flx-setup' ),
-			'logoHint'   => __( 'A square or wide image (PNG, JPG, WebP). You can change it later.', 'flx-setup' ),
-			'logoBtn'    => __( 'Upload logo', 'flx-setup' ),
-			'logoChange' => __( 'Change', 'flx-setup' ),
-			'logoRemove' => __( 'Delete', 'flx-setup' ),
-			'uploading'  => __( 'Uploading…', 'flx-setup' ),
-			'pagesHint'  => __( 'Selected pages are created empty for you to fill in later. Existing pages are not created again.', 'flx-setup' ),
-			'logoStep'   => __( 'Logo', 'flx-setup' ),
-			'pagesStep'  => __( 'Pages', 'flx-setup' ),
-			'tagStep'    => __( 'Tagline', 'flx-setup' ),
-			'shop'       => __( 'Store', 'flx-setup' ),
-			'donate'     => __( 'Donate', 'flx-setup' ),
-			'latest'     => __( 'Latest posts', 'flx-setup' ),
-			'home'       => __( 'Home', 'flx-setup' ),
-			'h4'         => __( 'Your site is ready', 'flx-setup' ),
-			'lead4'      => __( 'Plugins installed, preset and colour applied.', 'flx-setup' ),
-			'h4warn'     => __( 'Setup finished, some steps did not complete', 'flx-setup' ),
-			'lead4warn'  => __( 'The failed steps are below. You can try again from FluxWP Panel › Packages.', 'flx-setup' ),
-			'sumPk'      => __( 'plugins', 'flx-setup' ),
-			'sumPg'      => __( 'pages', 'flx-setup' ),
-			'sumSt'      => __( 'colour', 'flx-setup' ),
-			'viewSite'   => __( 'Open site', 'flx-setup' ),
-			'toDash'     => __( 'Go to dashboard', 'flx-setup' ),
-			'back'       => __( 'Back', 'flx-setup' ),
-			'next'       => __( 'Continue', 'flx-setup' ),
-			'install'    => __( 'Install', 'flx-setup' ),
-			'skipT'      => __( 'Skip setup?', 'flx-setup' ),
-			'skipP'      => __( 'Nothing is installed. You can open the wizard later from FluxWP Panel › Setup wizard.', 'flx-setup' ),
-			'stay'       => __( 'Cancel', 'flx-setup' ),
-			'skipYes'    => __( 'Skip', 'flx-setup' ),
-			/* translators: %s: number of plugins */
-			'selected'   => __( '%s plugins + FluxWP theme', 'flx-setup' ),
-			/* translators: %s: number of plugins */
-			'selectedNT' => __( '%s plugins', 'flx-setup' ),
-			'keep'       => __( 'Keep this tab open.', 'flx-setup' ),
-			'gH'         => __( 'Updates first', 'flx-setup' ),
-			'gP'         => __( 'Your installed apps are being updated before setup, so everything is installed on the latest version.', 'flx-setup' ),
-			'gCheck'     => __( 'Checking for updates…', 'flx-setup' ),
-			'gUpdating'  => __( 'updating', 'flx-setup' ),
-			'gUpdated'   => __( 'updated', 'flx-setup' ),
-			'gSelf'      => __( 'FluxWP Panel was updated. Reopening the wizard on the new version…', 'flx-setup' ),
-			/* translators: %s: error message */
-			'gErr'       => __( 'Updates could not be completed: %s Setup does not continue until the updates are done.', 'flx-setup' ),
-			'gRetry'     => __( 'Try again', 'flx-setup' ),
-			'gPk'        => __( 'Go to Packages', 'flx-setup' ),
-			'gUnknown'   => __( 'Unknown error.', 'flx-setup' ),
-			'waiting'    => __( 'queued', 'flx-setup' ),
-			'installing' => __( 'installing', 'flx-setup' ),
-			'installed'  => __( 'installed', 'flx-setup' ),
-			'applying'   => __( 'applying', 'flx-setup' ),
-			'applied'    => __( 'applied', 'flx-setup' ),
-			'failed'     => __( 'error', 'flx-setup' ),
-			'retryWait'  => __( 'The server asked us to slow down, trying again shortly…', 'flx-setup' ),
-			'msgs'       => array(
-				__( 'Downloading packages', 'flx-setup' ),
-				__( 'Installing plugins', 'flx-setup' ),
-				__( 'Getting your site ready', 'flx-setup' ),
-				__( 'Creating pages and menus', 'flx-setup' ),
-				__( 'Almost there, final touches', 'flx-setup' ),
-			),
-			'theme'      => __( 'FluxWP theme', 'flx-setup' ),
-			'presetStep' => __( 'Preset', 'flx-setup' ),
-			'styleStep'  => __( 'Colour', 'flx-setup' ),
-			'nameStep'   => __( 'Site name', 'flx-setup' ),
-			'activate'   => __( 'Activating the theme', 'flx-setup' ),
-			'doneMsg'    => __( 'Ready', 'flx-setup' ),
-			'doneSub'    => __( 'Opening the final screen.', 'flx-setup' ),
-			'netErr'     => __( 'Could not reach the server. Check your connection and try again.', 'flx-setup' ),
-			'offline'    => __( 'Could not reach the update server; the package list is empty. Check the server under FluxWP Panel › Settings. The theme and preset can still be applied.', 'flx-setup' ),
-			'retry'      => __( 'Try again', 'flx-setup' ),
 		);
 	}
 }
