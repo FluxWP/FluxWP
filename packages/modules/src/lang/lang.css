@@ -2,7 +2,8 @@
 .flxl-app{--flxl-bd:var(--flux-border);--flxl-mut:var(--flux-text-muted);--flxl-ac:var(--flux-primary);--flxl-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxl-app h2{font-size:16px;font-weight:600;margin:0 0 6px;display:block}
 .flxl-app h3{font-size:15px;font-weight:600;margin:0 0 6px}
-.flxl-app a{color:var(--flxl-ac)}
+.flxl-app a{color:var(--flux-primary-text,var(--flxl-ac))}
+.flxl-app a:where(:hover){color:var(--flux-link-hover)}
 .flxl-lead{font-size:14px;color:var(--flxl-mut);max-width:760px;margin:12px 0 16px}
 .flxl-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxl-card);border:1px solid var(--flxl-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:12px 0}
 .flxl-notice.is-error{border-left-color:var(--flux-danger)}
@@ -11,20 +12,25 @@
 .flxl-roles>.flxl-card{margin:0}
 .flxl-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
 .flxl-app select,.flxl-app input[type=text],.flxl-app input[type=number]{height:34px;padding:0 10px;border:1px solid var(--flxl-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px;max-width:100%}
-.flxl-app input:focus,.flxl-app select:focus{outline:2px solid color-mix(in srgb,var(--flxl-ac) 45%,transparent);outline-offset:0;border-color:var(--flxl-ac)}
+.flxl-app input:where(:not([type=checkbox],[type=radio])):focus,.flxl-app select:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
 .flxl-desc{margin:6px 0 0;color:var(--flxl-mut);font-size:13px;max-width:640px}
 .flxl-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .flxl-dirty{font-size:13px;color:var(--flxl-mut)}
 .flxl-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--flxl-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;white-space:nowrap}
-.flxl-btn:hover:not(:disabled){border-color:var(--flxl-ac)}
+.flxl-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxl-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxl-btn:active:not(:disabled){background:var(--flux-press)}
+.flxl-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)}
+.flxl-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
+.flxl-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff);font-weight:600}
+.flxl-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)}
 .flxl-btn.is-primary{background:var(--flxl-ac);border-color:var(--flxl-ac);color:var(--flux-primary-contrast,#fff);font-weight:600}
-.flxl-btn.is-danger{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff;font-weight:600}
 .flxl-btn.is-small{min-height:26px;padding:0 8px;font-size:12px}
 .flxl-muted{color:var(--flxl-mut)}
 .flxl-app h3{font-size:15px;font-weight:600;margin:14px 0 6px}
 .flxl-app h2{margin:22px 0 8px}
 .flxl-app textarea{width:min(100%,640px);padding:8px 10px;border:1px solid var(--flxl-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px}
-.flxl-app textarea:focus{outline:2px solid color-mix(in srgb,var(--flxl-ac) 45%,transparent);border-color:var(--flxl-ac)}
+.flxl-app textarea:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
 .flxl-table-wrap{padding:0;overflow:auto}
 .flxl-langs{width:100%;border-collapse:collapse}
 .flxl-langs th,.flxl-langs td{padding:10px 14px;border-bottom:1px solid var(--flxl-bd);text-align:left;vertical-align:middle;font-weight:400}

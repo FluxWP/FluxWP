@@ -22,8 +22,9 @@
   box-sizing: border-box;
 }
 .flxcm-app a {
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
 }
+.flxcm-app a:where(:hover){color:var(--flux-link-hover)}
 .flxcm-app button {
   cursor: pointer;
   font: inherit;
@@ -41,11 +42,11 @@
   min-height: 34px;
   max-width: 100%;
 }
-.flxcm-app input:focus,
+.flxcm-app input:where(:not([type=checkbox],[type=radio])):focus,
 .flxcm-app select:focus,
 .flxcm-app textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--flxcm-ac) 45%, transparent);
-  border-color: var(--flxcm-ac);
+  outline:1px solid var(--flux-focus);
+  border-color:var(--flux-focus);
 }
 .flxcm-i {
   flex: none;
@@ -95,9 +96,11 @@
   font-weight: 500;
   white-space: nowrap;
 }
-.flxcm-btn:hover:not(:disabled) {
-  border-color: var(--flxcm-ac);
-}
+.flxcm-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxcm-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxcm-btn:active:not(:disabled){background:var(--flux-press)}
+.flxcm-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)}
+.flxcm-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
 .flxcm-btn:disabled {
   opacity: 0.55;
   cursor: default;
@@ -109,10 +112,14 @@
   font-weight: 600;
 }
 .flxcm-btn.is-danger {
-  background: var(--flxcm-bad);
-  border-color: var(--flxcm-bad);
-  color: #fff;
-  font-weight: 600;
+	background: var(--flux-danger-solid);
+	border-color: var(--flux-danger-solid);
+	color: var(--flux-on-danger, #fff);
+	font-weight: 600;
+}
+.flxcm-btn.is-danger:hover:not(:disabled) {
+	background: var(--flux-danger-solid-hover);
+	border-color: var(--flux-danger-solid-hover);
 }
 .flxcm-btn.is-small {
   min-height: 28px;
@@ -128,7 +135,7 @@
   border-color: color-mix(in srgb, var(--flxcm-bad) 40%, transparent);
 }
 .flxcm-btn.is-delete:hover:not(:disabled) {
-  border-color: var(--flxcm-bad);
+	background: color-mix(in srgb, var(--flxcm-bad) 9%, var(--flux-surface));
 }
 .flxcm-table td.flxcm-acts {
   white-space: nowrap;
@@ -212,7 +219,7 @@
 }
 .flxcm-progress {
   background: var(--flxcm-ac-soft);
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
   border-radius: 10px;
   padding: 10px 14px;
   font-weight: 500;
@@ -272,7 +279,7 @@
   height: 34px;
   border-radius: 9px;
   background: var(--flxcm-ac-soft);
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
   flex: none;
 }
 .flxcm-kpis--6 .flxcm-kpi__icon {
@@ -513,7 +520,7 @@
   color: inherit;
 }
 .flxcm-list a:hover strong {
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
 }
 .flxcm-list__main {
   display: flex;
@@ -563,7 +570,7 @@
 }
 .flxcm-badge.is-vip {
   background: var(--flxcm-ac-soft);
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
 }
 
 .flxcm-quick {
@@ -586,7 +593,7 @@
 }
 .flxcm-quick__a:hover {
   border-color: var(--flxcm-ac);
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
 }
 
 .flxcm-toolbar {
@@ -722,7 +729,7 @@
   white-space: nowrap;
 }
 .flxcm-table tbody tr:hover {
-  background: color-mix(in srgb, var(--flxcm-s2) 55%, transparent);
+  background:var(--flux-hover);
 }
 
 .flxcm-who {
@@ -750,7 +757,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--flxcm-ac-soft);
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
   font-weight: 650;
   flex: none;
 }
@@ -763,7 +770,7 @@
   background: none;
   border: 0;
   padding: 0;
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
   cursor: pointer;
   font: inherit;
   text-align: left;
@@ -947,7 +954,7 @@
 .flxcm-ev.is-note .flxcm-ev__icon,
 .flxcm-ev.is-customer_note .flxcm-ev__icon {
   background: var(--flxcm-ac-soft);
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
 }
 .flxcm-ev__body {
   flex: 1;
@@ -1039,7 +1046,7 @@
   margin: 0 0 12px;
 }
 .flxcm-settings .flxcm-card h2 .flxcm-i {
-  color: var(--flxcm-ac);
+  color: var(--flux-primary-text,var(--flxcm-ac));
 }
 .flxcm-save {
   position: sticky;

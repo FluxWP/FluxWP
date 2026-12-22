@@ -2,7 +2,8 @@
 .flxai-app{--bd:var(--flux-border);--mut:var(--flux-text-muted);--ac:var(--flux-primary);--card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxai-app h2{font-size:16px;font-weight:600;margin:0 0 8px}
 .flxai-app h3{font-size:14px;font-weight:600;margin:12px 0 6px}
-.flxai-app a{color:var(--ac)}
+.flxai-app a{color:var(--flux-primary-text,var(--ac))}
+.flxai-app a:where(:hover){color:var(--flux-link-hover)}
 .flxai-lead{color:var(--mut);max-width:760px;margin:8px 0 14px}
 .flxai-muted,.flxai-note{color:var(--mut);font-size:12.5px}
 .flxai-empty{color:var(--mut);padding:8px 0}
@@ -34,7 +35,12 @@
 .flxai-seg button.is-on{background:var(--ac);color:var(--flux-primary-contrast,#fff)}
 .flxai-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text)!important;font-size:13px;cursor:pointer;text-decoration:none}
 .flxai-btn.is-small{min-height:26px;padding:0 8px;font-size:12px}
-.flxai-btn:hover:not(:disabled){border-color:var(--ac)}
+.flxai-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxai-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxai-btn:active:not(:disabled){background:var(--flux-press)}
+.flxai-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)!important}
+.flxai-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
+.flxai-btn.is-danger:hover:not(:disabled){background:color-mix(in srgb,var(--flux-danger) 9%,var(--flux-surface));color:var(--flux-danger)!important}
 .flxai-btn:disabled{opacity:.5;cursor:not-allowed}
 .flxai-tscroll{overflow:auto}
 .flxai-table{width:100%;border-collapse:collapse}
@@ -74,7 +80,7 @@ textarea.flxai-input{width:100%;max-width:560px}
 .flxai-check{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-inline-end:12px}
 .flxai-hint{color:var(--flux-muted,#6b7280);font-size:12px;line-height:1.5;margin:4px 0}
 .flxai-savebar{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 0;background:var(--flux-bg,#f4f2ee)}
-.flxai-btn.is-primary{background:var(--ac);border-color:var(--ac);color:#fff!important}
+.flxai-btn.is-primary{background:var(--ac);border-color:var(--ac);color:var(--flux-primary-contrast,#fff)!important}
 .flxai-test-img{display:block;max-width:min(100%,480px);margin-top:8px;border-radius:6px}
 @media (max-width:640px){.flxai-field{grid-template-columns:1fr}.flxai-field-label{padding-top:0}.flxai-input{min-width:0;width:100%}.flxai-input.is-small{width:100px}}
 
@@ -103,7 +109,7 @@ textarea.flxai-input{width:100%;max-width:560px}
 .flxai-tc-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
 .flxai-tc-prompt,.flxai-tc-err{margin-top:8px;font-size:13px}.flxai-tc-err{color:#dc2626}
 .flxai-tc-out{margin-top:8px}.flxai-tc-out summary{cursor:pointer;display:flex;gap:10px;align-items:baseline}
-.flxai-btn.is-danger{color:#dc2626!important}
+.flxai-btn.is-danger{color:var(--flux-danger)!important}
 .flxai-skill-slug{font-size:12px}
 .flxai-notice.is-warn{border-color:#d97706}
 .flxai-rcp{display:flex;flex-direction:column;gap:8px;width:100%}.flxai-rcp-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.flxai-rcp-res{display:flex;flex-wrap:wrap;gap:6px}
@@ -115,7 +121,7 @@ textarea.flxai-input{width:100%;max-width:560px}
 .flxai-skill.is-off{opacity:.65}
 .flxai-skill-desc{font-size:13px;margin:0;flex:1}
 .flxai-skill-meta,.flxai-skill-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.flxai-link{background:none;border:0;padding:0;color:var(--ac);cursor:pointer;font:inherit;text-decoration:underline}
+.flxai-link{background:none;border:0;padding:0;color:var(--flux-primary-text,var(--ac));cursor:pointer;font:inherit;text-decoration:underline}
 .flxai-link.is-danger{color:#dc2626}
 .flxai-table{width:100%;border-collapse:collapse;font-size:13px}
 .flxai-table th,.flxai-table td{text-align:left;padding:6px 8px;border-top:1px solid var(--bd);vertical-align:top}
