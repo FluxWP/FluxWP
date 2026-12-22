@@ -8,6 +8,7 @@
  * - flxBlocksSiteStyles: the site-wide CSS block pages share (load once per front end page).
  * - flxBlocksRender: render any block markup (pattern previews, drafts) for editors.
  * - Design library: patterns of this site and of linked libraries, sources and sharing.
+ * - Page sections (sections.php): types, a page as sections, changes with a preview.
  * - Block Editor dashboard: blocks on/off, editor widths, admin bar.
  *
  * The block editor itself and its internal REST routes are not part of this (docs/graphql/ISTISNALAR.md).
@@ -992,3 +993,7 @@ flx_gql_mutation(
 		},
 	)
 );
+
+/* ---------- Page sections ---------- */
+
+require_once __DIR__ . '/sections.php';

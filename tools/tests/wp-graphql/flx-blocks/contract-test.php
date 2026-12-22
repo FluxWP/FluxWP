@@ -18,7 +18,7 @@ foreach ( $flxbk_manifest as $doc ) {
 		$GLOBALS['flxbk_ops'][ $m[1] ] = $doc;
 	}
 }
-flxt_same( 13, count( $GLOBALS['flxbk_ops'] ), 'Flux Block Editor ships 13 persisted operations' );
+flxt_same( 16, count( $GLOBALS['flxbk_ops'] ), 'Flux Block Editor ships 16 persisted operations' );
 
 // The block definitions are read from one generated file; an old one would hide a change in a block.json.
 $flxbk_blocks = require FLXBK_PATH . 'build/blocks-manifest.php';
@@ -130,6 +130,49 @@ $r = flxbk_t_op( 'FlxBlocksRender', array( 'content' => 'x', 'postId' => $draft 
 flxt_same( 'FORBIDDEN', flxt_code( $r ), 'render: someone else\'s post as context → FORBIDDEN' );
 $r = flxbk_t_op( 'FlxBlocksRender', array( 'content' => str_repeat( 'a', FLXBK_Render_Service::MAX_MARKUP + 1 ) ), $author );
 flxt_same( 'INVALID_INPUT', flxt_code( $r ), 'render: too long → INVALID_INPUT' );
+
+// Page sections.
+$flxbk_sec = (int) wp_insert_post( wp_slash( array( 'post_title' => 'Sections', 'post_status' => 'publish', 'post_type' => 'page', 'post_author' => $admin, 'post_content' => '<!-- wp:flx/section {"type":"cards","key":"cards","data":{"heading":"Programmes","items":[{"title":"Kitchen"}]},"align":"full"} /-->' ) ) );
+$r = flxbk_t_op( 'FlxSectionTypes' );
+flxt_same( 'UNAUTHENTICATED', flxt_code( $r ), 'section types: visitor → UNAUTHENTICATED' );
+$r = flxbk_t_op( 'FlxSectionTypes', array(), $sub );
+flxt_same( 'FORBIDDEN', flxt_code( $r ), 'section types: subscriber → FORBIDDEN' );
+$r = flxbk_t_op( 'FlxSectionTypes', array( 'slug' => 'cards' ), $author );
+flxt_same( array( 'cards' ), array_column( $r['data']['flxSectionTypes'] ?? array(), 'slug' ), 'section types: one type', $r['errors'] ?? null );
+flxt_same( 'object', $r['data']['flxSectionTypes'][0]['jsonSchema']['type'] ?? null, 'section types: JSON Schema' );
+$r = flxbk_t_op( 'FlxPageSections', array( 'postId' => $flxbk_sec ) );
+flxt_same( 'UNAUTHENTICATED', flxt_code( $r ), 'page sections: visitor → UNAUTHENTICATED' );
+$r = flxbk_t_op( 'FlxPageSections', array( 'postId' => $flxbk_sec ), $author );
+flxt_same( 'FORBIDDEN', flxt_code( $r ), 'page sections: someone else\'s page → FORBIDDEN' );
+$r = flxbk_t_op( 'FlxPageSections', array( 'postId' => 99999999 ), $editor );
+flxt_same( 'NOT_FOUND', flxt_code( $r ), 'page sections: no such page → NOT_FOUND' );
+$r = flxbk_t_op( 'FlxPageSections', array( 'postId' => $flxbk_sec ), $editor );
+$p = $r['data']['flxPageSections'] ?? array();
+flxt_same( array( 'SECTION', 'cards', 'Programmes' ), array( $p['items'][0]['kind'] ?? null, $p['items'][0]['key'] ?? null, $p['items'][0]['data']['heading'] ?? null ), 'page sections: read by an editor', $r['errors'] ?? null );
+$flxbk_in = array(
+	'postId' => $flxbk_sec,
+	'ops'    => array(
+		array( 'op' => 'UPDATE', 'key' => 'cards', 'tone' => 'soft', 'data' => array( 'items.0.title' => 'Soup kitchen' ) ),
+		array( 'op' => 'ADD', 'type' => 'text', 'before' => 'cards', 'data' => array( 'heading' => 'First' ) ),
+	),
+);
+$r = flxbk_t_op( 'FlxPageSectionsPatch', array( 'input' => $flxbk_in + array( 'preview' => true ) ), $author );
+flxt_same( 'FORBIDDEN', flxt_code( $r ), 'page sections: change by another author → FORBIDDEN' );
+$r = flxbk_t_op( 'FlxPageSectionsPatch', array( 'input' => $flxbk_in + array( 'preview' => true ) ), $editor );
+$m = $r['data']['flxPageSectionsPatch'] ?? array();
+flxt_same( array( false, 3, array( 'text', 'cards' ), array() ), array( $m['written'] ?? null, count( $m['changes'] ?? array() ), array_column( $m['items'] ?? array(), 'key' ), $m['errors'] ?? array() ), 'page sections: dry by default, says what changes', $r );
+flxt_ok( str_contains( (string) ( $m['previewUrl'] ?? '' ), 'flx_section_preview=' ), 'page sections: preview link' );
+$r = flxbk_t_op( 'FlxPageSectionsPatch', array( 'input' => $flxbk_in + array( 'dry' => false, 'base' => 'old' ) ), $editor );
+flxt_same( 'CONFLICT', $r['data']['flxPageSectionsPatch']['errors'][0]['code'] ?? null, 'page sections: the page changed meanwhile → CONFLICT', $r );
+$r = flxbk_t_op( 'FlxPageSectionsPatch', array( 'input' => array( 'postId' => $flxbk_sec, 'ops' => array( array( 'op' => 'UPDATE', 'key' => 'cards', 'data' => array( 'items' => array( array( 'text' => 'x' ) ) ) ) ) ) ), $editor );
+flxt_same( array( 'INVALID_INPUT', 'ops.0.data.items.0.title' ), array( $r['data']['flxPageSectionsPatch']['errors'][0]['code'] ?? null, $r['data']['flxPageSectionsPatch']['errors'][0]['field'] ?? null ), 'page sections: a mistake is told with its field', $r );
+$r = flxbk_t_op( 'FlxPageSectionsPatch', array( 'input' => $flxbk_in + array( 'dry' => false, 'base' => $p['base'] ?? '' ) ), $editor );
+flxt_same( true, $r['data']['flxPageSectionsPatch']['written'] ?? null, 'page sections: written with the right base', $r );
+flxt_ok( str_contains( (string) get_post( $flxbk_sec )->post_content, 'Soup kitchen' ), 'page sections: saved' );
+$r = flxbk_t_op( 'FlxBlocksContentById', array( 'id' => (string) $flxbk_sec, 'withBlocks' => true ) );
+$c = $r['data']['contentNode']['flxBlocks'] ?? array();
+flxt_ok( str_contains( $c['html'] ?? '', 'flx-s-cards' ) && in_array( 'flx-section-cards', flxbk_t_handles( $c['styles'] ?? array() ), true ), 'page sections: a headless front end gets the HTML and its styles', flxbk_t_handles( $c['styles'] ?? array() ) );
+wp_delete_post( $flxbk_sec, true );
 
 // Design library.
 $mine = (int) wp_insert_post( array( 'post_title' => 'Flux test section', 'post_status' => 'publish', 'post_type' => 'wp_block', 'post_content' => $row( '_tm', '#123456' ) ) );
