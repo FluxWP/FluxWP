@@ -2648,3 +2648,1834 @@ msgstr "görsel"
 
 msgid "menu"
 msgstr "menü"
+
+msgid "A look or a tone a section can have."
+msgstr "Bir bölümün alabileceği görünüm ya da ton."
+
+msgid "Value to send."
+msgstr "Gönderilecek değer."
+
+msgid "Name for people."
+msgstr "İnsanlar için ad."
+
+msgid "A kind of section a page can be made of."
+msgstr "Bir sayfanın yapılabileceği bölüm türü."
+
+msgid "Name of the type (\"cards\")."
+msgstr "Türün adı (\"cards\")."
+
+msgid "What it is for."
+msgstr "Ne işe yaradığı."
+
+msgid "Icon name."
+msgstr "İkon adı."
+
+msgid "Group: intro, content, trust or action."
+msgstr "Grup: intro, content, trust ya da action."
+
+msgid "Where it comes from: flx-blocks, a theme or a preset."
+msgstr "Nereden geldiği: flx-blocks, tema ya da ön ayar."
+
+msgid "Words it is found by."
+msgstr "Aranınca bulunmasını sağlayan sözcükler."
+
+msgid "Looks; the first one is the default."
+msgstr "Görünümler; ilki varsayılandır."
+
+msgid "Colour tones; the first one is the default."
+msgstr "Renk tonları; ilki varsayılandır."
+
+msgid "Fields as the editor form shows them: type, label, help, limits, default, visibility."
+msgstr "Düzenleyici formundaki alanlar: tür, etiket, yardım, sınırlar, varsayılan, görünürlük."
+
+msgid "JSON Schema of `data`."
+msgstr "`data` için JSON şeması."
+
+msgid "Sample `data`."
+msgstr "Örnek `data`."
+
+msgid "Other blocks can be put inside it."
+msgstr "İçine başka bloklar konabilir."
+
+msgid "What it needs to show something; empty when nothing."
+msgstr "Bir şey göstermek için neye ihtiyaç duyduğu; gerekmiyorsa boş."
+
+msgid "What a part of a page is."
+msgstr "Sayfa parçasının ne olduğu."
+
+msgid "A section with data."
+msgstr "Verisi olan bir bölüm."
+
+msgid "Another block; only its name and a few words are given."
+msgstr "Başka bir blok; yalnız adı ve birkaç sözcüğü verilir."
+
+msgid "A part of a page, in order."
+msgstr "Sayfanın bir parçası, sırasıyla."
+
+msgid "Section or another block."
+msgstr "Bölüm ya da başka blok."
+
+msgid "Place on the page, from 0."
+msgstr "Sayfadaki sırası, 0’dan başlar."
+
+msgid "Name of the section on this page; empty for another block."
+msgstr "Bölümün bu sayfadaki adı; başka blokta boş."
+
+msgid "Block name."
+msgstr "Blok adı."
+
+msgid "Section type."
+msgstr "Bölüm türü."
+
+msgid "What people call it: its heading, else its type."
+msgstr "İnsanların ona verdiği ad: başlığı, yoksa türü."
+
+msgid "False when the plugin or theme that has this type is off."
+msgstr "Bu türü sağlayan eklenti ya da tema kapalıysa false."
+
+msgid "Look."
+msgstr "Görünüm."
+
+msgid "Tone."
+msgstr "Ton."
+
+msgid "Space above and below: none, s, m or l."
+msgstr "Üst ve alt boşluk: none, s, m ya da l."
+
+msgid "Hidden on mobile or desktop; empty: shown everywhere."
+msgstr "Mobilde ya da masaüstünde gizli; boşsa her yerde görünür."
+
+msgid "Anchor for links to it."
+msgstr "Bağlantılar için yer imi."
+
+msgid "Its data; the type says which fields there are."
+msgstr "Verisi; hangi alanların olduğunu tür söyler."
+
+msgid "Its words in one line."
+msgstr "Metni, tek satırda."
+
+msgid "A page as a list of sections."
+msgstr "Bölüm listesi olarak bir sayfa."
+
+msgid "Page ID."
+msgstr "Sayfa numarası."
+
+msgid "Page title."
+msgstr "Sayfa başlığı."
+
+msgid "Post status."
+msgstr "Yazı durumu."
+
+msgid "Post type."
+msgstr "Yazı türü."
+
+msgid "Address."
+msgstr "Adres."
+
+msgid "Fingerprint of the content; send it back when changing the page."
+msgstr "İçeriğin parmak izi; sayfayı değiştirirken geri gönderin."
+
+msgid "Sections and other blocks in order."
+msgstr "Bölümler ve diğer bloklar, sırasıyla."
+
+msgid "What happened to a section."
+msgstr "Bölüme ne olduğu."
+
+msgid "Added."
+msgstr "Eklendi."
+
+msgid "Changed."
+msgstr "Değişti."
+
+msgid "Moved."
+msgstr "Taşındı."
+
+msgid "Removed."
+msgstr "Kaldırıldı."
+
+msgid "One difference a change makes, in words."
+msgstr "Bir değişikliğin yarattığı tek fark, sözcüklerle."
+
+msgid "What happened."
+msgstr "Ne olduğu."
+
+msgid "Section; empty for other blocks."
+msgstr "Bölüm; diğer bloklarda boş."
+
+msgid "Field (\"items.2.title\"); empty for the whole section."
+msgstr "Alan (\"items.2.title\"); bölümün tamamıysa boş."
+
+msgid "In words."
+msgstr "Sözcüklerle."
+
+msgid "Old value, short."
+msgstr "Eski değer, kısa."
+
+msgid "New value, short."
+msgstr "Yeni değer, kısa."
+
+msgid "Operation on a page."
+msgstr "Sayfa üzerinde işlem."
+
+msgid "Add a section: type, look, tone, data and a place."
+msgstr "Bölüm ekle: tür, görünüm, ton, veri ve yer."
+
+msgid "Change a section: key and what changes."
+msgstr "Bölümü değiştir: anahtar ve değişenler."
+
+msgid "Move a section: key and a place."
+msgstr "Bölümü taşı: anahtar ve yer."
+
+msgid "Remove a section: key."
+msgstr "Bölümü kaldır: anahtar."
+
+msgid "Replace the whole content: sections."
+msgstr "İçeriğin tamamını değiştir: bölümler."
+
+msgid "A section of a new page."
+msgstr "Yeni bir sayfanın bölümü."
+
+msgid "Name of the section on this page."
+msgstr "Bölümün bu sayfadaki adı."
+
+msgid "Look; left out: the first one."
+msgstr "Görünüm; verilmezse ilki."
+
+msgid "Tone; left out: the first one."
+msgstr "Ton; verilmezse ilki."
+
+msgid "mobile, desktop or empty."
+msgstr "mobile, desktop ya da boş."
+
+msgid "Its data, as the JSON Schema of the type says."
+msgstr "Türün JSON şemasına uygun verisi."
+
+msgid "A change to a page. Which fields count depends on `op`."
+msgstr "Sayfada bir değişiklik. Hangi alanların geçerli olduğu `op` değerine bağlıdır."
+
+msgid "What to do."
+msgstr "Ne yapılacağı."
+
+msgid "Section to change; for ADD: the name of the new one."
+msgstr "Değişecek bölüm; ADD için yeni bölümün adı."
+
+msgid "Section type (ADD)."
+msgstr "Bölüm türü (ADD)."
+
+msgid "ADD: all data. UPDATE: only the fields that change; null clears one, \"items.2.title\" changes one field of an item."
+msgstr "ADD: verinin tamamı. UPDATE: yalnız değişen alanlar; null alanı boşaltır, \"items.2.title\" bir öğenin tek alanını değiştirir."
+
+msgid "Place: after this section."
+msgstr "Yer: bu bölümden sonra."
+
+msgid "Place: before this section."
+msgstr "Yer: bu bölümden önce."
+
+msgid "Place: number from 0."
+msgstr "Yer: 0’dan başlayan sıra."
+
+msgid "The new content (REPLACE_ALL)."
+msgstr "Yeni içerik (REPLACE_ALL)."
+
+msgid "Kinds of sections a page can be made of."
+msgstr "Bir sayfanın yapılabileceği bölüm türleri."
+
+msgid "Only this type."
+msgstr "Yalnız bu tür."
+
+msgid "A page as sections. The user must be able to edit it."
+msgstr "Bölümler olarak bir sayfa. Kullanıcının onu düzenleyebilmesi gerekir."
+
+msgid "Page or post ID."
+msgstr "Sayfa ya da yazı numarası."
+
+msgid "Changes the sections of a page, or (dry) only says what would change. The old content stays in the revisions."
+msgstr "Bir sayfanın bölümlerini değiştirir ya da (dry) yalnız neyin değişeceğini söyler. Eski içerik sürümlerde kalır."
+
+msgid "`base` of the page that was read; needed to write. A different one gives CONFLICT."
+msgstr "Okunan sayfanın `base` değeri; yazmak için gerekir. Farklıysa CONFLICT döner."
+
+msgid "Only check and say what would change (default: true)."
+msgstr "Yalnız denetle ve neyin değişeceğini söyle (varsayılan: true)."
+
+msgid "With dry: also make a link that shows the page with the change (once, for an hour, for this user)."
+msgstr "dry ile: sayfayı değişiklikle gösteren bir bağlantı da oluştur (bir kez, bir saat, bu kullanıcı için)."
+
+msgid "Operations, in order."
+msgstr "İşlemler, sırasıyla."
+
+msgid "The page was saved."
+msgstr "Sayfa kaydedildi."
+
+msgid "Fingerprint of the page now."
+msgstr "Sayfanın şimdiki parmak izi."
+
+msgid "What changes, in words."
+msgstr "Neyin değiştiği, sözcüklerle."
+
+msgid "What to know before saving, e.g. that somebody has the page open."
+msgstr "Kaydetmeden önce bilinmesi gerekenler; örneğin sayfayı bir başkasının açık tutması."
+
+msgid "The page after the change."
+msgstr "Değişiklikten sonraki sayfa."
+
+msgid "Preview link, when asked for."
+msgstr "İstendiyse önizleme bağlantısı."
+
+msgid "People and care"
+msgstr "İnsanlar ve destek"
+
+msgid "Places"
+msgstr "Mekânlar"
+
+msgid "Life and nature"
+msgstr "Yaşam ve doğa"
+
+msgid "Money and work"
+msgstr "Para ve iş"
+
+msgid "Contact and time"
+msgstr "İletişim ve zaman"
+
+msgid "Things"
+msgstr "Nesneler"
+
+msgid "Signs"
+msgstr "İşaretler"
+
+msgid "Home page"
+msgstr "Ana sayfa"
+
+msgid "About us"
+msgstr "Hakkımızda"
+
+msgid "Contact"
+msgstr "İletişim"
+
+msgid "Donation page"
+msgstr "Bağış sayfası"
+
+msgid "Legal text"
+msgstr "Yasal metin"
+
+msgid "FluxWP ready pages"
+msgstr "FluxWP hazır sayfaları"
+
+msgid "Seven neighbours and one kitchen"
+msgstr "Yedi komşu, bir mutfak"
+
+msgid "The first meals were cooked at home and carried by hand."
+msgstr "İlk yemekler evde pişti, elden ele taşındı."
+
+msgid "An association with members"
+msgstr "Üyeleri olan bir dernek"
+
+msgid "We were registered, opened our office and published our first yearly report."
+msgstr "Tescil edildik, ofisimizi açtık ve ilk faaliyet raporumuzu yayımladık."
+
+msgid "The mobile clinic sets off"
+msgstr "Gezici klinik yola çıktı"
+
+msgid "A doctor and a nurse started visiting villages without a health centre."
+msgstr "Bir doktor ve bir hemşire, sağlık ocağı olmayan köyleri ziyaret etmeye başladı."
+
+msgid "How we came here"
+msgstr "Buraya nasıl geldik"
+
+msgid "Call, write or come by. We answer messages within one working day."
+msgstr "Arayın, yazın ya da uğrayın. İletilere bir iş günü içinde yanıt veriyoruz."
+
+msgid "Donate"
+msgstr "Bağış yapın"
+
+msgid "Choose a purpose and an amount. You get your receipt by e-mail straight away."
+msgstr "Bir amaç ve tutar seçin. Makbuzunuz hemen e-postayla gelir."
+
+msgid "Privacy notice"
+msgstr "Aydınlatma metni"
+
+msgid "Which details we keep, why, for how long, and what you can ask of us."
+msgstr "Hangi bilgileri neden ve ne kadar süre tuttuğumuz, bizden neler isteyebileceğiniz."
+
+msgid "Who is responsible"
+msgstr "Veri sorumlusu"
+
+msgid "Write the name, address and e-mail of the organisation here."
+msgstr "Kuruluşun adını, adresini ve e-posta adresini buraya yazın."
+
+msgid "What we collect"
+msgstr "Neleri topluyoruz"
+
+msgid "List the details each form asks for, and why it needs them."
+msgstr "Her formda hangi bilgilerin istendiğini ve neden gerektiğini yazın."
+
+msgid "How long we keep it"
+msgstr "Ne kadar süre saklıyoruz"
+
+msgid "Say how long you keep each kind of detail, and which law asks for it."
+msgstr "Her tür bilgiyi ne kadar süre sakladığınızı ve bunu hangi yasanın istediğini yazın."
+
+msgid "Your rights"
+msgstr "Haklarınız"
+
+msgid "Explain how somebody can see, correct or delete their details."
+msgstr "Kişilerin kendi bilgilerini nasıl görebileceğini, düzelttirebileceğini ya da sildirebileceğini anlatın."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Bu önizlemenin süresi dolmuş, daha önce açılmış ya da başka birine ait. Yenisini isteyin."
+
+msgid "Preview"
+msgstr "Önizleme"
+
+msgid "Preview: this change is not saved. The link worked once; ask for a new one to see it again."
+msgstr "Önizleme: bu değişiklik kaydedilmedi. Bağlantı bir kez çalıştı; yeniden görmek için yenisini isteyin."
+
+msgid "FluxWP sections: page opening"
+msgstr "FluxWP bölümleri: sayfa açılışı"
+
+msgid "FluxWP sections: content"
+msgstr "FluxWP bölümleri: içerik"
+
+msgid "FluxWP sections: people and trust"
+msgstr "FluxWP bölümleri: kişiler ve güven"
+
+msgid "FluxWP sections: donate and contact"
+msgstr "FluxWP bölümleri: bağış ve iletişim"
+
+msgid "An object with field names is expected."
+msgstr "Alan adlarından oluşan bir nesne bekleniyor."
+
+msgid "There is no such field. Fields: %s"
+msgstr "Böyle bir alan yok. Alanlar: %s"
+
+msgid "This field is required."
+msgstr "Bu alan zorunlu."
+
+msgid "A text is expected."
+msgstr "Metin bekleniyor."
+
+msgid "The text is too long: %1$d characters, at most %2$d."
+msgstr "Metin çok uzun: %1$d karakter, en çok %2$d olabilir."
+
+msgid "A list is expected."
+msgstr "Liste bekleniyor."
+
+msgid "The list has %1$d items; %2$d to %3$d are allowed."
+msgstr "Listede %1$d öğe var; %2$d ile %3$d arası olabilir."
+
+msgid "This value is not allowed. Use one of: %s"
+msgstr "Bu değer kullanılamaz. Şunlardan biri olmalı: %s"
+
+msgid "This value cannot be used here."
+msgstr "Bu değer burada kullanılamaz."
+
+msgid "There is no icon with this name."
+msgstr "Bu adda bir ikon yok."
+
+msgid "There is no image with this ID in the media library."
+msgstr "Ortam kütüphanesinde bu numarada bir görsel yok."
+
+msgid "There is no page with this ID."
+msgstr "Bu numarada bir sayfa yok."
+
+msgid "Plain"
+msgstr "Sade"
+
+msgid "Small label"
+msgstr "Üst etiket"
+
+msgid "A few words above the heading."
+msgstr "Başlığın üstünde duran birkaç sözcük."
+
+msgid "Introduction"
+msgstr "Giriş metni"
+
+msgid "Heading alignment"
+msgstr "Başlık hizası"
+
+msgid "Start"
+msgstr "Başlangıç"
+
+msgid "Center"
+msgstr "Orta"
+
+msgid "Legal name"
+msgstr "Resmî ad"
+
+msgid "Tagline"
+msgstr "Slogan"
+
+msgid "About"
+msgstr "Hakkında"
+
+msgid "Founded"
+msgstr "Kuruluş yılı"
+
+msgid "Registration number"
+msgstr "Kütük numarası"
+
+msgid "Tax office"
+msgstr "Vergi dairesi"
+
+msgid "Tax number"
+msgstr "Vergi numarası"
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Email"
+msgstr "E-posta"
+
+msgid "Map"
+msgstr "Harita"
+
+msgid "Bank"
+msgstr "Banka"
+
+msgid "Account holder"
+msgstr "Hesap sahibi"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Open the map"
+msgstr "Haritayı aç"
+
+msgid "Play the video"
+msgstr "Videoyu oynat"
+
+msgid "(opens in a new tab)"
+msgstr "(yeni sekmede açılır)"
+
+msgid "Show the map"
+msgstr "Haritayı göster"
+
+msgid "The map is loaded from Google when you click."
+msgstr "Harita, tıkladığınızda Google’dan yüklenir."
+
+msgid "Copied"
+msgstr "Kopyalandı"
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Path"
+msgstr "Sayfa yolu"
+
+msgid "Section types"
+msgstr "Bölüm türleri"
+
+msgid "Read the sections of a page"
+msgstr "Bir sayfanın bölümlerini oku"
+
+msgid "Preview a change of sections"
+msgstr "Bölüm değişikliğini önizle"
+
+msgid "Change the sections of a page"
+msgstr "Bir sayfanın bölümlerini değiştir"
+
+msgid "Send the `base` value you got when reading the page."
+msgstr "Sayfayı okurken aldığınız `base` değerini gönderin."
+
+msgid "The change is not applied. Show the preview link to the person; it waits for approval."
+msgstr "Değişiklik uygulanmadı. Önizleme bağlantısını kişiye gösterin; onay bekliyor."
+
+msgid "Page colour"
+msgstr "Sayfa rengi"
+
+msgid "Soft"
+msgstr "Yumuşak"
+
+msgid "Brand colour"
+msgstr "Marka rengi"
+
+msgid "Dark"
+msgstr "Koyu"
+
+msgid "Accent colour"
+msgstr "Vurgu rengi"
+
+msgid "You are not allowed to edit this page."
+msgstr "Bu sayfayı düzenleme yetkiniz yok."
+
+msgid "This kind of content has no sections."
+msgstr "Bu içerik türünde bölüm bulunmaz."
+
+msgid "The page has been changed since you read it. Read it again and repeat your change."
+msgstr "Sayfa siz okuduktan sonra değişti. Yeniden okuyup değişikliğinizi tekrarlayın."
+
+msgid "A list of 1 to %d operations is expected."
+msgstr "1 ile %d arasında işlem içeren bir liste bekleniyor."
+
+msgid "Unknown operation. Use add, update, move, remove or replace_all."
+msgstr "Bilinmeyen işlem. add, update, move, remove ya da replace_all kullanın."
+
+msgid "The page would be too large."
+msgstr "Sayfa çok büyük olur."
+
+msgid "%s: added"
+msgstr "%s: eklendi"
+
+msgid "The type of this section is not available now, so it cannot be changed. It can be moved or removed."
+msgstr "Bu bölümün türü şu anda kullanılamıyor, bu yüzden değiştirilemez. Taşınabilir ya da kaldırılabilir."
+
+msgid "The type of a section cannot be changed: remove it and add another."
+msgstr "Bir bölümün türü değiştirilemez: kaldırıp yenisini ekleyin."
+
+msgid "%1$s: %2$s changed from “%3$s” to “%4$s”"
+msgstr "%1$s: %2$s “%3$s” iken “%4$s” oldu"
+
+msgid "Say where to: after, before or at."
+msgstr "Nereye konacağını söyleyin: after, before ya da at."
+
+msgid "%1$s: moved from place %2$d to %3$d"
+msgstr "%1$s: %2$d. sıradan %3$d. sıraya taşındı"
+
+msgid "%s: removed"
+msgstr "%s: kaldırıldı"
+
+msgid "A list of sections is expected."
+msgstr "Bölüm listesi bekleniyor."
+
+msgid "%d other block: removed"
+msgid_plural "%d other blocks: removed"
+msgstr[0] "%d başka blok: kaldırıldı"
+msgstr[1] "%d başka blok: kaldırıldı"
+
+msgid "A section is expected."
+msgstr "Bölüm bekleniyor."
+
+msgid "There is no section with this key. Keys on the page: %s"
+msgstr "Bu anahtarla bir bölüm yok. Sayfadaki anahtarlar: %s"
+
+msgid "`at` is a number from 0, \"start\" or \"end\"."
+msgstr "`at`, 0’dan başlayan bir sayı, \"start\" ya da \"end\" olmalı."
+
+msgid "There is no such section type. Types: %s"
+msgstr "Böyle bir bölüm türü yok. Türler: %s"
+
+msgid "A key has small letters, digits and \"-\", and is used once on a page."
+msgstr "Anahtar küçük harf, rakam ve \"-\" içerir ve bir sayfada bir kez kullanılır."
+
+msgid "There is no such item in the list."
+msgstr "Listede böyle bir öğe yok."
+
+msgid "%1$s: %2$s was filled in"
+msgstr "%1$s: %2$s dolduruldu"
+
+msgid "%1$s: %2$s was emptied"
+msgstr "%1$s: %2$s boşaltıldı"
+
+msgid "%1$s: %2$s changed"
+msgstr "%1$s: %2$s değişti"
+
+msgid "%1$s: the order of %2$s changed"
+msgstr "%1$s: %2$s sırası değişti"
+
+msgid "%1$s, %3$s %2$d"
+msgstr "%1$s, %3$s %2$d"
+
+msgid "%1$s: %2$s “%3$s” was removed or changed"
+msgstr "%1$s: %2$s “%3$s” kaldırıldı ya da değişti"
+
+msgid "%1$s: %2$s “%3$s” was added"
+msgstr "%1$s: %2$s “%3$s” eklendi"
+
+msgid "“%1$s” (%2$s)"
+msgstr "“%1$s” (%2$s)"
+
+msgid "on"
+msgstr "açık"
+
+msgid "off"
+msgstr "kapalı"
+
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d öğe"
+msgstr[1] "%d öğe"
+
+msgid "look"
+msgstr "görünüm"
+
+msgid "tone"
+msgstr "ton"
+
+msgid "space"
+msgstr "boşluk"
+
+msgid "visibility"
+msgstr "görünürlük"
+
+msgid "anchor"
+msgstr "yer imi"
+
+msgid "%s has this page open in the editor now. Saving there will not take in this change."
+msgstr "%s bu sayfayı şu anda düzenleyicide açık tutuyor. Orada kaydedilirse bu değişiklik kaybolur."
+
+msgid "Somebody"
+msgstr "Biri"
+
+msgid "Bank account"
+msgstr "Banka hesabı"
+
+msgid "Bank accounts"
+msgstr "Banka hesapları"
+
+msgid "Accounts for bank transfers; read from the site's payment settings, so there is one place to change them."
+msgstr "Havale için hesaplar; sitenin ödeme ayarlarından okunur, yani tek yerden değiştirilir."
+
+msgid "transfer"
+msgstr "havale"
+
+msgid "account"
+msgstr "hesap"
+
+msgid "Cards"
+msgstr "Kartlar"
+
+msgid "Rows"
+msgstr "Satırlar"
+
+msgid "Note"
+msgstr "Not"
+
+msgid "What to write in the description of the transfer."
+msgstr "Havale açıklamasına ne yazılacağı."
+
+msgid "Give by bank transfer"
+msgstr "Havaleyle bağış yapın"
+
+msgid "Write <strong>your name and the purpose</strong> in the description. Send us your e-mail address if you want a receipt."
+msgstr "Açıklamaya <strong>adınızı ve bağışın amacını</strong> yazın. Makbuz isterseniz e-posta adresinizi bize gönderin."
+
+msgid "Programmes, services or pages side by side, with a picture or an icon."
+msgstr "Programlar, hizmetler ya da sayfalar yan yana; görselle ya da ikonla."
+
+msgid "services"
+msgstr "hizmetler"
+
+msgid "programmes"
+msgstr "programlar"
+
+msgid "features"
+msgstr "özellikler"
+
+msgid "Picture on top"
+msgstr "Görsel üstte"
+
+msgid "Text only"
+msgstr "Yalnız metin"
+
+msgid "Text on the picture"
+msgstr "Metin görselin üstünde"
+
+msgid "Card"
+msgstr "Kart"
+
+msgid "Picture"
+msgstr "Görsel"
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Link"
+msgstr "Bağlantı"
+
+msgid "The whole card becomes clickable."
+msgstr "Kartın tamamı tıklanabilir olur."
+
+msgid "Link to all"
+msgstr "Tümüne bağlantı"
+
+msgid "Columns"
+msgstr "Sütunlar"
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Picture shape"
+msgstr "Görsel biçimi"
+
+msgid "Landscape"
+msgstr "Yatay"
+
+msgid "Square"
+msgstr "Kare"
+
+msgid "Portrait"
+msgstr "Dikey"
+
+msgid "What your support does"
+msgstr "Desteğiniz ne işe yarıyor"
+
+msgid "Four programmes, one address. Choose the one that is close to your heart."
+msgstr "Dört program, tek adres. Gönlünüze yakın olanı seçin."
+
+msgid "Community kitchen"
+msgstr "Aşevi"
+
+msgid "A hot meal every weekday for 320 people, cooked and carried by volunteers."
+msgstr "Her hafta içi 320 kişiye sıcak yemek; gönüllüler pişirir, gönüllüler taşır."
+
+msgid "About the kitchen"
+msgstr "Aşevini tanıyın"
+
+msgid "Scholarships"
+msgstr "Burslar"
+
+msgid "Monthly support and a mentor for students, from ninth grade to graduation."
+msgstr "Dokuzuncu sınıftan mezuniyete kadar öğrencilere aylık destek ve yol gösteren bir mentor."
+
+msgid "About scholarships"
+msgstr "Bursları tanıyın"
+
+msgid "Mobile clinic"
+msgstr "Gezici klinik"
+
+msgid "A doctor and a nurse visit eleven villages that have no health centre."
+msgstr "Bir doktor ve bir hemşire, sağlık ocağı olmayan on bir köyü ziyaret ediyor."
+
+msgid "About the clinic"
+msgstr "Kliniği tanıyın"
+
+msgid "Get directions"
+msgstr "Yol tarifi alın"
+
+msgid "Address, phone and e-mail from the organisation profile, with a form or a map."
+msgstr "Kurum profilindeki adres, telefon ve e-posta; yanında form ya da harita."
+
+msgid "address"
+msgstr "adres"
+
+msgid "phone"
+msgstr "telefon"
+
+msgid "map"
+msgstr "harita"
+
+msgid "Details and form"
+msgstr "Bilgiler ve form"
+
+msgid "Details and map"
+msgstr "Bilgiler ve harita"
+
+msgid "Details to show"
+msgstr "Gösterilecek bilgiler"
+
+msgid "Filled in once under Flux Setup › Organisation. Empty ones are not shown."
+msgstr "Flux Setup › Kurum profili ekranında bir kez doldurulur. Boş olanlar gösterilmez."
+
+msgid "More details"
+msgstr "Diğer bilgiler"
+
+msgid "Detail"
+msgstr "Bilgi"
+
+msgid "Heading of the form"
+msgstr "Formun başlığı"
+
+msgid "Place on the map"
+msgstr "Haritadaki yer"
+
+msgid "An address or the name of the place. Empty: the address of the organisation. The map loads after a click."
+msgstr "Bir adres ya da yerin adı. Boşsa kuruluşun adresi kullanılır. Harita tıklayınca yüklenir."
+
+msgid "Come by, call or write"
+msgstr "Uğrayın, arayın ya da yazın"
+
+msgid "The door is open on weekdays. The coffee is always on."
+msgstr "Kapımız hafta içi açık. Kahve her zaman hazır."
+
+msgid "Opening hours"
+msgstr "Çalışma saatleri"
+
+msgid "Monday to Friday 09:00 – 18:00\nSaturday 10:00 – 14:00"
+msgstr "Pazartesi – Cuma 09.00 – 18.00\nCumartesi 10.00 – 14.00"
+
+msgid "How to get here"
+msgstr "Nasıl gelinir"
+
+msgid "Two minutes on foot from the central station, step-free entrance on the left."
+msgstr "Merkez istasyondan yürüyerek iki dakika; solda basamaksız giriş var."
+
+msgid "Call to action"
+msgstr "Çağrı"
+
+msgid "One sentence and one or two buttons, before visitors leave the page."
+msgstr "Ziyaretçi sayfadan ayrılmadan önce bir cümle ve bir ya da iki düğme."
+
+msgid "banner"
+msgstr "afiş"
+
+msgid "donate"
+msgstr "bağış yap"
+
+msgid "Band"
+msgstr "Şerit"
+
+msgid "Box"
+msgstr "Kutu"
+
+msgid "On a picture"
+msgstr "Görsel üstünde"
+
+msgid "First button"
+msgstr "Birinci düğme"
+
+msgid "Second button"
+msgstr "İkinci düğme"
+
+msgid "One meal costs less than a coffee"
+msgstr "Bir öğün, bir kahveden ucuz"
+
+msgid "Join 1,240 people who give every month."
+msgstr "Her ay bağış yapan 1.240 kişiye katılın."
+
+msgid "Give monthly"
+msgstr "Her ay bağış yapın"
+
+msgid "Give once"
+msgstr "Bir kez bağış yapın"
+
+msgid "I give for"
+msgstr "Bağış amacım"
+
+msgid "You choose the amount on the next page."
+msgstr "Tutarı sonraki sayfada seçersiniz."
+
+msgid "%1$s of %2$s"
+msgstr "%1$s / %2$s"
+
+msgid "from %s"
+msgstr "%s tutarından başlayan"
+
+msgid "Donation form, cards of your donation types, or a quick choice of purpose and amount."
+msgstr "Bağış formu, bağış türlerinizin kartları ya da amaç ve tutar için hızlı seçim."
+
+msgid "donation"
+msgstr "bağış"
+
+msgid "gift"
+msgstr "hediye"
+
+msgid "campaign"
+msgstr "kampanya"
+
+msgid "Donation types"
+msgstr "Bağış türleri"
+
+msgid "Quick start"
+msgstr "Hızlı başlangıç"
+
+msgid "This section needs Flux Donate."
+msgstr "Bu bölüm için Flux Donate gerekir."
+
+msgid "Type"
+msgstr "Tür"
+
+msgid "None chosen: every type that is open now."
+msgstr "Hiçbiri seçilmezse şu anda açık olan bütün türler gösterilir."
+
+msgid "Donation type"
+msgstr "Bağış türü"
+
+msgid "Where the cards lead. Empty: the page set in Flux Donate."
+msgstr "Kartların açtığı sayfa. Boşsa Flux Donate’te seçilen sayfa kullanılır."
+
+msgid "Empty: the donation options of the shop, or the form linked to the donation type."
+msgstr "Boşsa mağazanın bağış seçenekleri ya da bağış türüne bağlı form kullanılır."
+
+msgid "Reasons to trust"
+msgstr "Güven nedenleri"
+
+msgid "Reason"
+msgstr "Neden"
+
+msgid "Show how much was raised"
+msgstr "Toplanan tutarı göster"
+
+msgid "Choose what you want to support"
+msgstr "Neyi desteklemek istediğinizi seçin"
+
+msgid "Your gift is used for the purpose you choose."
+msgstr "Bağışınız seçtiğiniz amaç için kullanılır."
+
+msgid "Your receipt arrives by e-mail straight away"
+msgstr "Makbuzunuz hemen e-postayla gelir"
+
+msgid "Payment on the bank's own secure page"
+msgstr "Ödeme, bankanın kendi güvenli sayfasında"
+
+msgid "Used within thirty days"
+msgstr "Otuz gün içinde kullanılır"
+
+msgid "Organisation details"
+msgstr "Kuruluş bilgileri"
+
+msgid "Legal name, tax number, address: read from the organisation profile, so they are the same everywhere."
+msgstr "Resmî ad, vergi numarası, adres: kurum profilinden okunur, böylece her yerde aynı olur."
+
+msgid "imprint"
+msgstr "künye"
+
+msgid "tax number"
+msgstr "vergi numarası"
+
+msgid "company"
+msgstr "şirket"
+
+msgid "Table"
+msgstr "Tablo"
+
+msgid "More lines"
+msgstr "Ek satırlar"
+
+msgctxt "line of a list"
+msgid "Line"
+msgstr "Satır"
+
+msgid "Value"
+msgstr "Değer"
+
+msgid "Copy buttons"
+msgstr "Kopyalama düğmeleri"
+
+msgid "Official details"
+msgstr "Resmî bilgiler"
+
+msgid "For invoices, agreements and applications."
+msgstr "Fatura, sözleşme ve başvurular için."
+
+msgid "Board"
+msgstr "Yönetim kurulu"
+
+msgid "Seven members, elected every two years"
+msgstr "İki yılda bir seçilen yedi üye"
+
+msgid "Auditor"
+msgstr "Denetçi"
+
+msgid "Independent auditor, report published every spring"
+msgstr "Bağımsız denetçi; rapor her bahar yayımlanır"
+
+msgid "Questions and answers"
+msgstr "Sorular ve yanıtlar"
+
+msgid "Frequent questions; the answers open on a click and search engines read them."
+msgstr "Sık sorulan sorular; yanıtlar tıklayınca açılır, arama motorları da okur."
+
+msgid "faq"
+msgstr "sss"
+
+msgid "help"
+msgstr "yardım"
+
+msgid "accordion"
+msgstr "akordiyon"
+
+msgid "Beside the heading"
+msgstr "Başlığın yanında"
+
+msgid "Boxes"
+msgstr "Kutular"
+
+msgid "Questions"
+msgstr "Sorular"
+
+msgid "Question"
+msgstr "Soru"
+
+msgid "Answer"
+msgstr "Yanıt"
+
+msgid "Leave an empty line to start a new paragraph."
+msgstr "Yeni paragraf için bir satır boş bırakın."
+
+msgid "First answer open"
+msgstr "İlk yanıt açık gelsin"
+
+msgid "Before you give"
+msgstr "Bağıştan önce"
+
+msgid "Do I get a receipt?"
+msgstr "Makbuz alır mıyım?"
+
+msgid "Yes. It is sent by e-mail within minutes. If you give in cash or by bank transfer, write your e-mail address in the description."
+msgstr "Evet. Birkaç dakika içinde e-postayla gönderilir. Nakit ya da havaleyle bağış yapıyorsanız açıklamaya e-posta adresinizi yazın."
+
+msgid "Can I stop a monthly gift?"
+msgstr "Aylık bağışı durdurabilir miyim?"
+
+msgid "At any time, with one click in your account or with a short message to us. You do not have to give a reason."
+msgstr "İstediğiniz zaman; hesabınızdan tek tıkla ya da bize kısa bir ileti yazarak. Neden belirtmeniz gerekmez."
+
+msgid "How much is spent on administration?"
+msgstr "Yönetim giderlerine ne kadar harcanıyor?"
+
+msgid "Eight percent last year: rent, bookkeeping and the bank. The kitchen, the clinic and the scholarships took the rest."
+msgstr "Geçen yıl yüzde sekiz: kira, muhasebe ve banka. Gerisi aşevine, kliniğe ve burslara gitti."
+
+msgid "Can my company give?"
+msgstr "Şirketim bağış yapabilir mi?"
+
+msgid "Yes. We send the documents your accountant needs. Write to us before a large transfer."
+msgstr "Evet. Muhasebenizin istediği belgeleri göndeririz. Büyük bir havaleden önce bize yazın."
+
+msgid "Free content"
+msgstr "Serbest içerik"
+
+msgid "Any blocks you like, on the ground and with the space of a section."
+msgstr "İstediğiniz bloklar, bir bölümün zemini ve boşluklarıyla."
+
+msgid "blocks"
+msgstr "bloklar"
+
+msgid "custom"
+msgstr "özel"
+
+msgid "empty"
+msgstr "boş"
+
+msgid "Width"
+msgstr "Genişlik"
+
+msgid "Reading width"
+msgstr "Okuma genişliği"
+
+msgid "Full width"
+msgstr "Tam genişlik"
+
+msgid "%1$d of %2$d"
+msgstr "%1$d / %2$d"
+
+msgid "Opening slides"
+msgstr "Açılış slaytları"
+
+msgid "Up to six large pictures with text; visitors move them on, or they change by themselves."
+msgstr "Metinli, büyük, en çok altı görsel; ziyaretçi ilerletir ya da kendiliğinden değişir."
+
+msgid "slider"
+msgstr "slayt gösterisi"
+
+msgid "Picture beside the text"
+msgstr "Görsel metnin yanında"
+
+msgid "Slides"
+msgstr "Slaytlar"
+
+msgctxt "picture of a slider"
+msgid "Slide"
+msgstr "Slayt"
+
+msgid "Change by itself"
+msgstr "Kendiliğinden değişsin"
+
+msgid "Every seven seconds, with a pause button. Stops when somebody touches it, and never starts for people who asked for less motion."
+msgstr "Yedi saniyede bir değişir, duraklatma düğmesi vardır. Dokunulunca durur; daha az hareket isteyen kişilerde hiç başlamaz."
+
+msgid "Winter campaign"
+msgstr "Kış kampanyası"
+
+msgid "A warm room for forty families"
+msgstr "Kırk aileye sıcak bir oda"
+
+msgid "We pay the heating of families with small children until the end of March."
+msgstr "Küçük çocuğu olan ailelerin ısınma giderini mart sonuna kadar karşılıyoruz."
+
+msgid "Give heating support"
+msgstr "Isınma desteği verin"
+
+msgid "How families are chosen"
+msgstr "Aileler nasıl seçiliyor"
+
+msgid "Volunteers"
+msgstr "Gönüllüler"
+
+msgid "Two hours a week change a week"
+msgstr "Haftada iki saat, bir haftayı değiştirir"
+
+msgid "Cook, drive, read aloud or keep the books. We find the place that suits you."
+msgstr "Yemek pişirin, araç kullanın, kitap okuyun ya da hesap tutun. Size uyan yeri birlikte buluruz."
+
+msgid "Become a volunteer"
+msgstr "Gönüllü olun"
+
+msgid "Yearly report"
+msgstr "Faaliyet raporu"
+
+msgid "Where every gift went last year"
+msgstr "Geçen yıl her bağış nereye gitti"
+
+msgid "Income, spending and the auditor's letter, on twenty-four pages."
+msgstr "Gelirler, giderler ve denetçinin mektubu, yirmi dört sayfada."
+
+msgid "Read the report"
+msgstr "Raporu okuyun"
+
+msgid "Opening"
+msgstr "Açılış"
+
+msgid "The first thing visitors see: a strong sentence, one or two buttons and a picture."
+msgstr "Ziyaretçinin ilk gördüğü yer: güçlü bir cümle, bir ya da iki düğme ve bir görsel."
+
+msgid "hero"
+msgstr "açılış"
+
+msgid "welcome"
+msgstr "karşılama"
+
+msgid "Centred"
+msgstr "Ortalı"
+
+msgid "Low"
+msgstr "Alçak"
+
+msgid "Note under the buttons"
+msgstr "Düğmelerin altındaki not"
+
+msgid "Facts"
+msgstr "Rakamlar"
+
+msgid "Fact"
+msgstr "Rakam"
+
+msgid "Short numbers that build trust, in one row."
+msgstr "Güven veren kısa rakamlar, tek sırada."
+
+msgid "Number"
+msgstr "Sayı"
+
+msgid "What it is"
+msgstr "Ne olduğu"
+
+msgid "Side of the picture"
+msgstr "Görselin yeri"
+
+msgid "After the text"
+msgstr "Metinden sonra"
+
+msgid "Before the text"
+msgstr "Metinden önce"
+
+msgid "Neighbourhood solidarity association"
+msgstr "Mahalle dayanışma derneği"
+
+msgid "Nobody in this city should eat alone"
+msgstr "Bu şehirde kimse yalnız yemesin"
+
+msgid "We cook, carry and sit down together. Your gift becomes a hot meal, a school year or a doctor at the door."
+msgstr "Pişiriyor, taşıyor, birlikte sofraya oturuyoruz. Bağışınız sıcak bir öğün, bir okul yılı ya da kapıya gelen bir doktor oluyor."
+
+msgid "See our work"
+msgstr "Çalışmalarımızı görün"
+
+msgid "hot meals every weekday"
+msgstr "hafta içi her gün sıcak yemek"
+
+msgid "students with a scholarship"
+msgstr "burslu öğrenci"
+
+msgid "villages on the clinic route"
+msgstr "klinik yolundaki köy"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Reasons, conditions or promises as a list that is quick to read."
+msgstr "Nedenler, koşullar ya da sözler; hızlı okunan bir liste olarak."
+
+msgid "reasons"
+msgstr "nedenler"
+
+msgid "checklist"
+msgstr "kontrol listesi"
+
+msgid "Ticks"
+msgstr "Onay işaretli"
+
+msgid "Numbers"
+msgstr "Numaralı"
+
+msgid "Icons"
+msgstr "İkonlu"
+
+msgid "Lines"
+msgstr "Çizgili"
+
+msgid "What we promise"
+msgstr "Sözümüz"
+
+msgid "A receipt for every gift"
+msgstr "Her bağışa makbuz"
+
+msgid "It arrives by e-mail within minutes, also for cash."
+msgstr "Birkaç dakika içinde e-postayla gelir; nakit bağışta da."
+
+msgid "Open accounts"
+msgstr "Açık hesap"
+
+msgid "Income and spending are published every three months."
+msgstr "Gelirler ve giderler üç ayda bir yayımlanır."
+
+msgid "Safe details"
+msgstr "Bilgileriniz güvende"
+
+msgid "We never share a name or a number, and never publish a face without consent."
+msgstr "Hiçbir adı ya da numarayı paylaşmayız, izinsiz hiçbir yüzü yayımlamayız."
+
+msgid "Your gift goes where you said"
+msgstr "Bağışınız dediğiniz yere gider"
+
+msgid "When a goal is reached we ask before we move the rest."
+msgstr "Hedefe ulaşılınca kalanı başka yere aktarmadan önce size sorarız."
+
+msgid "Page title"
+msgstr "Sayfa başlığı"
+
+msgid "Heading and introduction of an inner page, with the path to it."
+msgstr "İç sayfanın başlığı ve giriş metni, üstünde sayfa yoluyla."
+
+msgid "title"
+msgstr "başlık"
+
+msgid "breadcrumb"
+msgstr "sayfa yolu"
+
+msgid "Coloured band"
+msgstr "Renkli şerit"
+
+msgid "Show the path to the page"
+msgstr "Sayfa yolunu göster"
+
+msgid "Nine neighbours, one kitchen and sixteen years. This is who we are and how we decide."
+msgstr "Dokuz komşu, bir mutfak ve on altı yıl. Biz kimiz, nasıl karar veriyoruz."
+
+msgid "People"
+msgstr "Kişiler"
+
+msgid "The board, the team or the teachers, with a picture and a role."
+msgstr "Yönetim kurulu, ekip ya da öğretmenler; görsel ve görevle."
+
+msgid "team"
+msgstr "ekip"
+
+msgid "board"
+msgstr "kurul"
+
+msgid "staff"
+msgstr "çalışanlar"
+
+msgid "Portraits"
+msgstr "Portreler"
+
+msgid "Person"
+msgstr "Kişi"
+
+msgid "Role"
+msgstr "Görev"
+
+msgid "About the person"
+msgstr "Kişi hakkında"
+
+msgid "An e-mail address or a profile."
+msgstr "E-posta adresi ya da profil."
+
+msgid "The board"
+msgstr "Yönetim kurulu"
+
+msgid "Seven volunteers, elected by the members every two years. Nobody on the board is paid."
+msgstr "Üyelerin iki yılda bir seçtiği yedi gönüllü. Kurulda kimse ücret almaz."
+
+msgid "Chair"
+msgstr "Başkan"
+
+msgid "Retired head teacher; started the scholarship fund."
+msgstr "Emekli okul müdürü; burs fonunu kurdu."
+
+msgid "Treasurer"
+msgstr "Sayman"
+
+msgid "Accountant; publishes the figures every three months."
+msgstr "Mali müşavir; hesapları üç ayda bir yayımlar."
+
+msgid "Kitchen"
+msgstr "Mutfak"
+
+msgid "Has lit the stoves on Mondays since the first winter."
+msgstr "İlk kıştan beri pazartesileri ocakları yakıyor."
+
+msgid "Clinic"
+msgstr "Klinik"
+
+msgid "Family doctor; plans the route of the mobile clinic."
+msgstr "Aile hekimi; gezici kliniğin yolunu planlar."
+
+msgid "Untitled"
+msgstr "Başlıksız"
+
+msgid "Latest posts"
+msgstr "Son yazılar"
+
+msgid "News, projects or any other posts; new ones appear by themselves."
+msgstr "Haberler, projeler ya da başka yazılar; yenileri kendiliğinden görünür."
+
+msgid "news"
+msgstr "haberler"
+
+msgid "blog"
+msgstr "blog"
+
+msgid "articles"
+msgstr "yazılar"
+
+msgid "One large"
+msgstr "Biri büyük"
+
+msgid "What to list"
+msgstr "Ne listelensin"
+
+msgid "Show the date"
+msgstr "Tarihi göster"
+
+msgid "Show the category"
+msgstr "Kategoriyi göster"
+
+msgid "Show a summary"
+msgstr "Özeti göster"
+
+msgid "News from the field"
+msgstr "Sahadan haberler"
+
+msgid "All news"
+msgstr "Tüm haberler"
+
+msgid "Text and picture"
+msgstr "Metin ve görsel"
+
+msgid "A story, a programme or a promise beside a picture or a video."
+msgstr "Bir hikâye, bir program ya da bir söz; yanında görsel ya da video."
+
+msgid "picture"
+msgstr "görsel"
+
+msgid "video"
+msgstr "video"
+
+msgid "about"
+msgstr "hakkında"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "In a box"
+msgstr "Kutu içinde"
+
+msgid "Points"
+msgstr "Maddeler"
+
+msgid "Point"
+msgstr "Madde"
+
+msgid "With a video: the picture shown before it plays."
+msgstr "Video varsa: oynatılmadan önce görünen görsel."
+
+msgid "Caption"
+msgstr "Alt yazı"
+
+msgid "Who or what is in the picture, and where."
+msgstr "Görselde kimin ya da neyin olduğu ve yeri."
+
+msgid "A table that has not been cleared since 2009"
+msgstr "2009’dan beri kaldırılmayan bir sofra"
+
+msgid "Every weekday at six in the morning four volunteers light the stoves. By noon the pots are empty: 320 portions, half of them carried to the doors of people who cannot come."
+msgstr "Her hafta içi sabah altıda dört gönüllü ocakları yakıyor. Öğlene kadar tencereler boşalıyor: 320 porsiyon, yarısı gelemeyenlerin kapısına götürülüyor."
+
+msgid "The menu is written by a dietitian"
+msgstr "Menüyü diyetisyen yazıyor"
+
+msgid "Nobody is asked why they came"
+msgstr "Kimseye neden geldiği sorulmuyor"
+
+msgid "The kitchen is open to visitors on Fridays"
+msgstr "Mutfak cuma günleri ziyarete açık"
+
+msgid "Support the kitchen"
+msgstr "Mutfağa destek olun"
+
+msgid "Cook with us"
+msgstr "Bizimle pişirin"
+
+msgid "Steps"
+msgstr "Adımlar"
+
+msgid "How something works, or a history, step by step."
+msgstr "Bir işin nasıl yürüdüğü ya da bir geçmiş, adım adım."
+
+msgid "process"
+msgstr "süreç"
+
+msgid "how it works"
+msgstr "nasıl işler"
+
+msgid "timeline"
+msgstr "zaman çizelgesi"
+
+msgid "Side by side"
+msgstr "Yan yana"
+
+msgid "Timeline"
+msgstr "Zaman çizelgesi"
+
+msgid "Step"
+msgstr "Adım"
+
+msgid "Label instead of the number"
+msgstr "Numara yerine etiket"
+
+msgid "A year or a duration."
+msgstr "Bir yıl ya da süre."
+
+msgid "How your gift travels"
+msgstr "Bağışınızın yolculuğu"
+
+msgid "You choose"
+msgstr "Siz seçersiniz"
+
+msgid "A purpose and an amount, once or every month."
+msgstr "Bir amaç ve tutar; bir kez ya da her ay."
+
+msgid "We confirm"
+msgstr "Biz onaylarız"
+
+msgid "Your receipt arrives by e-mail straight away."
+msgstr "Makbuzunuz hemen e-postayla gelir."
+
+msgid "It is used"
+msgstr "Kullanılır"
+
+msgid "Within thirty days, for the purpose you chose."
+msgstr "Otuz gün içinde, seçtiğiniz amaç için."
+
+msgid "You hear back"
+msgstr "Haber alırsınız"
+
+msgid "With photos and the numbers, in the next report."
+msgstr "Sonraki raporda fotoğraflar ve rakamlarla."
+
+msgid "Last changed:"
+msgstr "Son değişiklik:"
+
+msgid "Print"
+msgstr "Yazdır"
+
+msgid "Contents"
+msgstr "İçindekiler"
+
+msgid "Heading and text in a comfortable reading width; also for legal pages, with a table of contents."
+msgstr "Rahat okunan genişlikte başlık ve metin; içindekiler listesiyle yasal sayfalar için de uygundur."
+
+msgid "paragraph"
+msgstr "paragraf"
+
+msgid "legal"
+msgstr "yasal"
+
+msgid "privacy"
+msgstr "gizlilik"
+
+msgid "One column"
+msgstr "Tek sütun"
+
+msgid "Heading beside the text"
+msgstr "Başlık metnin yanında"
+
+msgid "Two columns"
+msgstr "İki sütun"
+
+msgid "Legal text with contents"
+msgstr "İçindekiler listeli yasal metin"
+
+msgid "Parts"
+msgstr "Kısımlar"
+
+msgid "Part"
+msgstr "Kısım"
+
+msgid "Subheading"
+msgstr "Alt başlık"
+
+msgid "An empty line starts a new paragraph. Lines starting with \"- \" make a list."
+msgstr "Boş satır yeni paragraf başlatır. \"- \" ile başlayan satırlar liste olur."
+
+msgid "Link below the text"
+msgstr "Metnin altındaki bağlantı"
+
+msgid "Last changed"
+msgstr "Son değişiklik"
+
+msgid "A date, as visitors should read it."
+msgstr "Ziyaretçinin okuyacağı biçimde bir tarih."
+
+msgid "Print button"
+msgstr "Yazdır düğmesi"
+
+msgid "A neighbourhood that looks after its own"
+msgstr "Kendi insanına sahip çıkan bir mahalle"
+
+msgid "The association was founded by nine neighbours who shared one kitchen. Today it runs a community centre, a scholarship fund and a mobile clinic."
+msgstr "Dernek, tek bir mutfağı paylaşan dokuz komşu tarafından kuruldu. Bugün bir toplum merkezi, bir burs fonu ve bir gezici klinik yürütüyor."
+
+msgid "How we started"
+msgstr "Nasıl başladık"
+
+msgid "In the winter of 2009 a burst pipe left forty flats without heating. Neighbours cooked together for three weeks, and nobody wanted to stop when the heating came back.<br><br>The kitchen became a weekly table, the table became an association."
+msgstr "2009 kışında patlayan bir boru kırk daireyi ısıtmasız bıraktı. Komşular üç hafta birlikte yemek pişirdi; ısıtma geri geldiğinde kimse bırakmak istemedi.<br><br>Mutfak haftalık bir sofraya, sofra bir derneğe dönüştü."
+
+msgid "How we work"
+msgstr "Nasıl çalışıyoruz"
+
+msgid "Every request is visited by two volunteers. Decisions are taken by a board of seven that meets on the first Monday of the month, and the minutes are open to members."
+msgstr "Her başvuruyu iki gönüllü yerinde görür. Kararları, her ayın ilk pazartesi günü toplanan yedi kişilik kurul alır; tutanaklar üyelere açıktır."
+
+msgid "Try again"
+msgstr "Tekrar dene"
+
+msgid "The sections could not be loaded."
+msgstr "Bölümler yüklenemedi."
+
+msgid "Sections"
+msgstr "Bölümler"
+
+msgid "Ready pages"
+msgstr "Hazır sayfalar"
+
+msgid "Find a section"
+msgstr "Bölüm bul"
+
+msgid "No section with these words."
+msgstr "Bu sözcüklerle bölüm bulunamadı."
+
+msgid "Start with a ready page"
+msgstr "Hazır bir sayfayla başla"
+
+msgid "Add a section"
+msgstr "Bölüm ekle"
+
+msgid "Tone"
+msgstr "Ton"
+
+msgid "Content"
+msgstr "İçerik"
+
+msgid "Look"
+msgstr "Görünüm"
+
+msgid "Something is missing or too long"
+msgstr "Eksik ya da çok uzun alanlar var"
+
+msgid "Space above and below"
+msgstr "Üst ve alt boşluk"
+
+msgid "Shown on"
+msgstr "Nerede görünsün"
+
+msgid "All screens"
+msgstr "Tüm ekranlar"
+
+msgid "Only large screens"
+msgstr "Yalnız büyük ekranlar"
+
+msgid "Only phones"
+msgstr "Yalnız telefonlar"
+
+msgid "The preview could not be drawn. Your text is safe."
+msgstr "Önizleme çizilemedi. Metniniz güvende."
+
+msgid "Nothing to show yet: fill in the fields on the right. Visitors see nothing here."
+msgstr "Henüz gösterilecek bir şey yok: sağdaki alanları doldurun. Ziyaretçiler burada hiçbir şey görmez."
+
+msgid "Duplicate section"
+msgstr "Bölümü çoğalt"
+
+msgid "Delete section"
+msgstr "Bölümü sil"
+
+msgid "The preview is not up to date. Your text is safe."
+msgstr "Önizleme güncel değil. Metniniz güvende."
+
+msgid "Page section"
+msgstr "Sayfa bölümü"
+
+msgid "Pick what this part of the page should be, or start with a ready page."
+msgstr "Sayfanın bu kısmının ne olacağını seçin ya da hazır bir sayfayla başlayın."
+
+msgid "Section “%s” is not available"
+msgstr "“%s” bölümü kullanılamıyor"
+
+msgid "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here."
+msgstr "Bu bölümü çizen tema ya da eklenti kapalı. Yazılanlar saklanır ve o açılınca geri gelir; ziyaretçiler burada hiçbir şey görmez."
+
+msgid "The sections could not be loaded. Your text is safe; reload the page to try again."
+msgstr "Bölümler yüklenemedi. Metniniz güvende; yeniden denemek için sayfayı yenileyin."
+
+msgid "Choose…"
+msgstr "Seçin…"
+
+msgid "How many"
+msgstr "Kaç tane"
+
+msgid "Order"
+msgstr "Sıralama"
+
+msgid "Newest first"
+msgstr "Önce en yeni"
+
+msgid "Oldest first"
+msgstr "Önce en eski"
+
+msgid "By title"
+msgstr "Başlığa göre"
+
+msgid "By page order"
+msgstr "Sayfa sırasına göre"
+
+msgid "Only these categories"
+msgstr "Yalnız bu kategoriler"
+
+msgid "Flux Donate has no donation types yet."
+msgstr "Flux Donate’te henüz bağış türü yok."
+
+msgid "There are no forms yet. Make one in Flux Forms."
+msgstr "Henüz form yok. Flux Forms’ta bir tane oluşturun."
+
+msgid "none"
+msgstr "yok"
+
+msgid "Choose an icon"
+msgstr "İkon seç"
+
+msgid "Remove the icon"
+msgstr "İkonu kaldır"
+
+msgid "Find an icon"
+msgstr "İkon bul"
+
+msgid "No icon with this name."
+msgstr "Bu adda ikon yok."
+
+msgid "This page is not there any more, or is not public."
+msgstr "Bu sayfa artık yok ya da herkese açık değil."
+
+msgid "choose a page or address"
+msgstr "sayfa ya da adres seçin"
+
+msgid "Choose a page or address"
+msgstr "Sayfa ya da adres seçin"
+
+msgid "Remove the link"
+msgstr "Bağlantıyı kaldır"
+
+msgid "Words of the link"
+msgstr "Bağlantının yazısı"
+
+msgid "Open in a new tab"
+msgstr "Yeni sekmede aç"
+
+msgid "%1$s moved to place %2$d."
+msgstr "%1$s %2$d. sıraya taşındı."
+
+msgid "%s deleted."
+msgstr "%s silindi."
+
+msgid "Actions for %s"
+msgstr "%s için işlemler"
+
+msgid "Move up"
+msgstr "Yukarı taşı"
+
+msgid "Move down"
+msgstr "Aşağı taşı"
+
+msgid "At most %d"
+msgstr "En çok %d"
+
+msgid "Add: %s"
+msgstr "Ekle: %s"
+
+msgid "You are not allowed to use the media library."
+msgstr "Ortam kütüphanesini kullanma yetkiniz yok."
+
+msgid "Choose a picture"
+msgstr "Görsel seç"
+
+msgid "Point that stays visible"
+msgstr "Hep görünecek nokta"
+
+msgid "Replace"
+msgstr "Değiştir"
+
+msgid "Crop point"
+msgstr "Kırpma noktası"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "What the picture shows"
+msgstr "Görselde ne var"
+
+msgid "For people who cannot see it, and for search engines."
+msgstr "Göremeyen kişiler ve arama motorları için."
+
+msgid "Only decoration"
+msgstr "Yalnız süs"
+
+msgid "YouTube or Vimeo address"
+msgstr "YouTube ya da Vimeo adresi"
+
+msgid "Only YouTube and Vimeo addresses work here."
+msgstr "Burada yalnız YouTube ve Vimeo adresleri çalışır."
+
+msgid "Or choose a file"
+msgstr "Ya da dosya seç"
+
+msgid "Page sections"
+msgstr "Sayfa bölümleri"
+
+msgid "Build the page from ready designed sections; you only fill in words and pictures."
+msgstr "Sayfayı hazır tasarlanmış bölümlerle kurun; siz yalnız metinleri ve görselleri koyarsınız."
+
+msgid "Ready page"
+msgstr "Hazır sayfa"
+
+msgid "Formatting"
+msgstr "Biçim"
+
+msgid "Bold"
+msgstr "Kalın"
+
+msgid "Italic"
+msgstr "İtalik"
+
+msgid "%d characters too long: the end will be cut off."
+msgstr "%d karakter fazla: metnin sonu kesilecek."
+
+msgctxt "block title"
+msgid "Page section"
+msgstr "Sayfa bölümü"
+
+msgctxt "block description"
+msgid "A ready designed part of a page: pick a type, fill in the words and pictures."
+msgstr "Sayfanın hazır tasarlanmış bir parçası: tür seçin, metinleri ve görselleri doldurun."
+
+msgctxt "block keyword"
+msgid "section"
+msgstr "bölüm"
+
+msgctxt "block keyword"
+msgid "page"
+msgstr "sayfa"

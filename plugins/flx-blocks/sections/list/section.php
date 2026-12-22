@@ -24,7 +24,7 @@ return array(
 		'items'   => array(
 			'type'   => 'list',
 			'label'  => __( 'Lines', 'flx-blocks' ),
-			'item'   => __( 'Line', 'flx-blocks' ),
+			'item'   => _x( 'Line', 'line of a list', 'flx-blocks' ),
 			'min'    => 1,
 			'max'    => 24,
 			'fields' => array(

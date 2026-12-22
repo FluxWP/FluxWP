@@ -29,7 +29,7 @@ return array(
 		'items'  => array(
 			'type'   => 'list',
 			'label'  => __( 'More lines', 'flx-blocks' ),
-			'item'   => __( 'Line', 'flx-blocks' ),
+			'item'   => _x( 'Line', 'line of a list', 'flx-blocks' ),
 			'max'    => 12,
 			'fields' => array(
 				'label' => array(

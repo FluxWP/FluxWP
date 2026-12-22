@@ -17040,6 +17040,2906 @@
 "plural": ""
 },
 {
+"ctx": "",
+"id": "A look or a tone a section can have.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Value to send.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Name for people.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A kind of section a page can be made of.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Name of the type (\"cards\").",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What it is for.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Icon name.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Group: intro, content, trust or action.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Where it comes from: flx-blocks, a theme or a preset.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Words it is found by.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Looks; the first one is the default.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Colour tones; the first one is the default.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Fields as the editor form shows them: type, label, help, limits, default, visibility.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "JSON Schema of `data`.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Sample `data`.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Other blocks can be put inside it.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What it needs to show something; empty when nothing.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What a part of a page is.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A section with data.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Another block; only its name and a few words are given.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A part of a page, in order.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Section or another block.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Place on the page, from 0.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Name of the section on this page; empty for another block.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Section type.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What people call it: its heading, else its type.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "False when the plugin or theme that has this type is off.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Look.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Tone.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Space above and below: none, s, m or l.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Hidden on mobile or desktop; empty: shown everywhere.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Anchor for links to it.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Its data; the type says which fields there are.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Its words in one line.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A page as a list of sections.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Page ID.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Page title.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Post status.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Post type.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Address.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Fingerprint of the content; send it back when changing the page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Sections and other blocks in order.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What happened to a section.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Added.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Changed.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Moved.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Removed.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "One difference a change makes, in words.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What happened.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Section; empty for other blocks.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Field (\"items.2.title\"); empty for the whole section.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "In words.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Old value, short.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "New value, short.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Operation on a page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Add a section: type, look, tone, data and a place.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Change a section: key and what changes.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Move a section: key and a place.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Remove a section: key.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Replace the whole content: sections.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A section of a new page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Name of the section on this page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Look; left out: the first one.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Tone; left out: the first one.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "mobile, desktop or empty.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Its data, as the JSON Schema of the type says.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A change to a page. Which fields count depends on `op`.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What to do.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Section to change; for ADD: the name of the new one.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Section type (ADD).",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "ADD: all data. UPDATE: only the fields that change; null clears one, \"items.2.title\" changes one field of an item.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Place: after this section.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Place: before this section.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Place: number from 0.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The new content (REPLACE_ALL).",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Kinds of sections a page can be made of.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Only this type.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A page as sections. The user must be able to edit it.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Page or post ID.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Changes the sections of a page, or (dry) only says what would change. The old content stays in the revisions.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "`base` of the page that was read; needed to write. A different one gives CONFLICT.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Only check and say what would change (default: true).",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "With dry: also make a link that shows the page with the change (once, for an hour, for this user).",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Operations, in order.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The page was saved.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Fingerprint of the page now.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What changes, in words.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What to know before saving, e.g. that somebody has the page open.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The page after the change.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Preview link, when asked for.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "People and care",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Places",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Life and nature",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Money and work",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Contact and time",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Things",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Signs",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Home page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "About us",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Donation page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Legal text",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "FluxWP ready pages",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Seven neighbours and one kitchen",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The first meals were cooked at home and carried by hand.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "An association with members",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "We were registered, opened our office and published our first yearly report.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The mobile clinic sets off",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A doctor and a nurse started visiting villages without a health centre.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How we came here",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Call, write or come by. We answer messages within one working day.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Donate",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Choose a purpose and an amount. You get your receipt by e-mail straight away.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Privacy notice",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Which details we keep, why, for how long, and what you can ask of us.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Who is responsible",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Write the name, address and e-mail of the organisation here.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What we collect",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "List the details each form asks for, and why it needs them.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How long we keep it",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Say how long you keep each kind of detail, and which law asks for it.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Your rights",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Explain how somebody can see, correct or delete their details.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "This preview has expired, was already opened, or belongs to someone else. Ask for a new one.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Preview",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Preview: this change is not saved. The link worked once; ask for a new one to see it again.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "FluxWP sections: page opening",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "FluxWP sections: content",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "FluxWP sections: people and trust",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "FluxWP sections: donate and contact",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "An object with field names is expected.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There is no such field. Fields: %s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "This field is required.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A text is expected.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The text is too long: %1$d characters, at most %2$d.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A list is expected.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The list has %1$d items; %2$d to %3$d are allowed.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "This value is not allowed. Use one of: %s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "This value cannot be used here.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There is no icon with this name.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There is no image with this ID in the media library.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There is no page with this ID.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Plain",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Small label",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A few words above the heading.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Introduction",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Heading alignment",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Legal name",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Tagline",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "About",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Founded",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Registration number",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Tax office",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Tax number",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "WhatsApp",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Map",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Bank",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Account holder",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "IBAN",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Open the map",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Play the video",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "(opens in a new tab)",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Show the map",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The map is loaded from Google when you click.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Copied",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Copy",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Path",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Section types",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Read the sections of a page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Preview a change of sections",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Change the sections of a page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Send the `base` value you got when reading the page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The change is not applied. Show the preview link to the person; it waits for approval.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Page colour",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Soft",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Brand colour",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Accent colour",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "You are not allowed to edit this page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "This kind of content has no sections.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The page has been changed since you read it. Read it again and repeat your change.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A list of 1 to %d operations is expected.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Unknown operation. Use add, update, move, remove or replace_all.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The page would be too large.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%s: added",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The type of this section is not available now, so it cannot be changed. It can be moved or removed.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The type of a section cannot be changed: remove it and add another.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: %2$s changed from “%3$s” to “%4$s”",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Say where to: after, before or at.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: moved from place %2$d to %3$d",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%s: removed",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A list of sections is expected.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%d other block: removed",
+"plural": "%d other blocks: removed"
+},
+{
+"ctx": "",
+"id": "A section is expected.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There is no section with this key. Keys on the page: %s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "`at` is a number from 0, \"start\" or \"end\".",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There is no such section type. Types: %s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A key has small letters, digits and \"-\", and is used once on a page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There is no such item in the list.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: %2$s was filled in",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: %2$s was emptied",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: %2$s changed",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: the order of %2$s changed",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s, %3$s %2$d",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: %2$s “%3$s” was removed or changed",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s: %2$s “%3$s” was added",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "“%1$s” (%2$s)",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "on",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "off",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%d item",
+"plural": "%d items"
+},
+{
+"ctx": "",
+"id": "look",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "tone",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "space",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "visibility",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "anchor",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%s has this page open in the editor now. Saving there will not take in this change.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Somebody",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Bank account",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Bank accounts",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Accounts for bank transfers; read from the site's payment settings, so there is one place to change them.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "transfer",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "account",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Cards",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Note",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What to write in the description of the transfer.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Give by bank transfer",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Write <strong>your name and the purpose</strong> in the description. Send us your e-mail address if you want a receipt.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Programmes, services or pages side by side, with a picture or an icon.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "services",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "programmes",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "features",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Picture on top",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Text only",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Text on the picture",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Picture",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The whole card becomes clickable.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Link to all",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Automatic",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Picture shape",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Landscape",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Square",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Portrait",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What your support does",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Four programmes, one address. Choose the one that is close to your heart.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Community kitchen",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A hot meal every weekday for 320 people, cooked and carried by volunteers.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "About the kitchen",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Scholarships",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Monthly support and a mentor for students, from ninth grade to graduation.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "About scholarships",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Mobile clinic",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A doctor and a nurse visit eleven villages that have no health centre.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "About the clinic",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Get directions",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Address, phone and e-mail from the organisation profile, with a form or a map.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "address",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "phone",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "map",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Details and form",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Details and map",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Details to show",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Filled in once under Flux Setup › Organisation. Empty ones are not shown.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "More details",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Detail",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Heading of the form",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Place on the map",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "An address or the name of the place. Empty: the address of the organisation. The map loads after a click.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Come by, call or write",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The door is open on weekdays. The coffee is always on.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Opening hours",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Monday to Friday 09:00 – 18:00\nSaturday 10:00 – 14:00",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How to get here",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Two minutes on foot from the central station, step-free entrance on the left.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "One sentence and one or two buttons, before visitors leave the page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "banner",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "donate",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Band",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Box",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "On a picture",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "First button",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Second button",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "One meal costs less than a coffee",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Join 1,240 people who give every month.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Give monthly",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Give once",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "I give for",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "You choose the amount on the next page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s of %2$s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "from %s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Donation form, cards of your donation types, or a quick choice of purpose and amount.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "donation",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "gift",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "campaign",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Donation types",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Quick start",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "This section needs Flux Donate.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "None chosen: every type that is open now.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Donation type",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Where the cards lead. Empty: the page set in Flux Donate.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Empty: the donation options of the shop, or the form linked to the donation type.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Reasons to trust",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Reason",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Show how much was raised",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Choose what you want to support",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Your gift is used for the purpose you choose.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Your receipt arrives by e-mail straight away",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Payment on the bank's own secure page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Used within thirty days",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Organisation details",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Legal name, tax number, address: read from the organisation profile, so they are the same everywhere.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "imprint",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "tax number",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "company",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Table",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "More lines",
+"plural": ""
+},
+{
+"ctx": "line of a list",
+"id": "Line",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Value",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Copy buttons",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Official details",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "For invoices, agreements and applications.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Board",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Seven members, elected every two years",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Auditor",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Independent auditor, report published every spring",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Questions and answers",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Frequent questions; the answers open on a click and search engines read them.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "faq",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "help",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Beside the heading",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Boxes",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Questions",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Question",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Answer",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Leave an empty line to start a new paragraph.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "First answer open",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Before you give",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Do I get a receipt?",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Yes. It is sent by e-mail within minutes. If you give in cash or by bank transfer, write your e-mail address in the description.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Can I stop a monthly gift?",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "At any time, with one click in your account or with a short message to us. You do not have to give a reason.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How much is spent on administration?",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Eight percent last year: rent, bookkeeping and the bank. The kitchen, the clinic and the scholarships took the rest.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Can my company give?",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Yes. We send the documents your accountant needs. Write to us before a large transfer.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Free content",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Any blocks you like, on the ground and with the space of a section.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "blocks",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "custom",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "empty",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Reading width",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Full width",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$d of %2$d",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Opening slides",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Up to six large pictures with text; visitors move them on, or they change by themselves.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "slider",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Picture beside the text",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Slides",
+"plural": ""
+},
+{
+"ctx": "picture of a slider",
+"id": "Slide",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Change by itself",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Every seven seconds, with a pause button. Stops when somebody touches it, and never starts for people who asked for less motion.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Winter campaign",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A warm room for forty families",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "We pay the heating of families with small children until the end of March.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Give heating support",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How families are chosen",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Volunteers",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Two hours a week change a week",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Cook, drive, read aloud or keep the books. We find the place that suits you.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Become a volunteer",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Yearly report",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Where every gift went last year",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Income, spending and the auditor's letter, on twenty-four pages.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Read the report",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Opening",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The first thing visitors see: a strong sentence, one or two buttons and a picture.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "hero",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "welcome",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Centred",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Low",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Note under the buttons",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Facts",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Fact",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Short numbers that build trust, in one row.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What it is",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Side of the picture",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "After the text",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Before the text",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Neighbourhood solidarity association",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Nobody in this city should eat alone",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "We cook, carry and sit down together. Your gift becomes a hot meal, a school year or a doctor at the door.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "See our work",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "hot meals every weekday",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "students with a scholarship",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "villages on the clinic route",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "List",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Reasons, conditions or promises as a list that is quick to read.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "reasons",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "checklist",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Ticks",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Numbers",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Icons",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Lines",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What we promise",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A receipt for every gift",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "It arrives by e-mail within minutes, also for cash.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Open accounts",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Income and spending are published every three months.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Safe details",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "We never share a name or a number, and never publish a face without consent.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Your gift goes where you said",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "When a goal is reached we ask before we move the rest.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Page title",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Heading and introduction of an inner page, with the path to it.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "title",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "breadcrumb",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Coloured band",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Show the path to the page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Nine neighbours, one kitchen and sixteen years. This is who we are and how we decide.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "People",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The board, the team or the teachers, with a picture and a role.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "team",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "board",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "staff",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Portraits",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Person",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Role",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "About the person",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "An e-mail address or a profile.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The board",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Seven volunteers, elected by the members every two years. Nobody on the board is paid.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Chair",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Retired head teacher; started the scholarship fund.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Treasurer",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Accountant; publishes the figures every three months.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Kitchen",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Has lit the stoves on Mondays since the first winter.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Clinic",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Family doctor; plans the route of the mobile clinic.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Untitled",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Latest posts",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "News, projects or any other posts; new ones appear by themselves.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "news",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "articles",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "One large",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What to list",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Show the date",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Show the category",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Show a summary",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "News from the field",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "All news",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Text and picture",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A story, a programme or a promise beside a picture or a video.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "picture",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "video",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "about",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "In a box",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Points",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Point",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "With a video: the picture shown before it plays.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Who or what is in the picture, and where.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A table that has not been cleared since 2009",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Every weekday at six in the morning four volunteers light the stoves. By noon the pots are empty: 320 portions, half of them carried to the doors of people who cannot come.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The menu is written by a dietitian",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Nobody is asked why they came",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The kitchen is open to visitors on Fridays",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Support the kitchen",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Cook with us",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Steps",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How something works, or a history, step by step.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "process",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "how it works",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "timeline",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Side by side",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Timeline",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Step",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Label instead of the number",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A year or a duration.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How your gift travels",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "You choose",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A purpose and an amount, once or every month.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "We confirm",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Your receipt arrives by e-mail straight away.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "It is used",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Within thirty days, for the purpose you chose.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "You hear back",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "With photos and the numbers, in the next report.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Last changed:",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Print",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Contents",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Heading and text in a comfortable reading width; also for legal pages, with a table of contents.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "paragraph",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "legal",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "privacy",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "One column",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Heading beside the text",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Legal text with contents",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Parts",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Part",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Subheading",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "An empty line starts a new paragraph. Lines starting with \"- \" make a list.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Link below the text",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Last changed",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A date, as visitors should read it.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Print button",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "A neighbourhood that looks after its own",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The association was founded by nine neighbours who shared one kitchen. Today it runs a community centre, a scholarship fund and a mobile clinic.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How we started",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "In the winter of 2009 a burst pipe left forty flats without heating. Neighbours cooked together for three weeks, and nobody wanted to stop when the heating came back.<br><br>The kitchen became a weekly table, the table became an association.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How we work",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Every request is visited by two volunteers. Decisions are taken by a board of seven that meets on the first Monday of the month, and the minutes are open to members.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The sections could not be loaded.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Sections",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Ready pages",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Find a section",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "No section with these words.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Start with a ready page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Add a section",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Tone",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Look",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Something is missing or too long",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Space above and below",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Shown on",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "All screens",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Only large screens",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Only phones",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The preview could not be drawn. Your text is safe.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Nothing to show yet: fill in the fields on the right. Visitors see nothing here.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Duplicate section",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Delete section",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The preview is not up to date. Your text is safe.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Page section",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Pick what this part of the page should be, or start with a ready page.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Section “%s” is not available",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "The sections could not be loaded. Your text is safe; reload the page to try again.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Choose…",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "How many",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Order",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Newest first",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Oldest first",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "By title",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "By page order",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Only these categories",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Flux Donate has no donation types yet.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "There are no forms yet. Make one in Flux Forms.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "none",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Choose an icon",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Remove the icon",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Find an icon",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "No icon with this name.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "This page is not there any more, or is not public.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "choose a page or address",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Choose a page or address",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Remove the link",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Words of the link",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Open in a new tab",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%1$s moved to place %2$d.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%s deleted.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Actions for %s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Move up",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Move down",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "At most %d",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Add: %s",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "You are not allowed to use the media library.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Choose a picture",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Point that stays visible",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Crop point",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "What the picture shows",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "For people who cannot see it, and for search engines.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Only decoration",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "YouTube or Vimeo address",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Only YouTube and Vimeo addresses work here.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Or choose a file",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Page sections",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Build the page from ready designed sections; you only fill in words and pictures.",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Ready page",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "Formatting",
+"plural": ""
+},
+{
+"ctx": "",
+"id": "%d characters too long: the end will be cut off.",
+"plural": ""
+},
+{
+"ctx": "block title",
+"id": "Page section",
+"plural": ""
+},
+{
+"ctx": "block description",
+"id": "A ready designed part of a page: pick a type, fill in the words and pictures.",
+"plural": ""
+},
+{
+"ctx": "block keyword",
+"id": "section",
+"plural": ""
+},
+{
+"ctx": "block keyword",
+"id": "page",
+"plural": ""
+},
+{
 "ctx": "block title",
 "id": "Pane",
 "plural": ""

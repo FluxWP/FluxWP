@@ -1,0 +1,273 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "tr_TR",
+        "plural-forms": "nplurals=2; plural=(n != 1);"
+      },
+      "This field is required.": [
+        "Bu alan zorunlu."
+      ],
+      "Link": [
+        "Bağlantı"
+      ],
+      "What to list": [
+        "Ne listelensin"
+      ],
+      "Try again": [
+        "Tekrar dene"
+      ],
+      "The sections could not be loaded.": [
+        "Bölümler yüklenemedi."
+      ],
+      "Sections": [
+        "Bölümler"
+      ],
+      "Ready pages": [
+        "Hazır sayfalar"
+      ],
+      "Find a section": [
+        "Bölüm bul"
+      ],
+      "No section with these words.": [
+        "Bu sözcüklerle bölüm bulunamadı."
+      ],
+      "Start with a ready page": [
+        "Hazır bir sayfayla başla"
+      ],
+      "Add a section": [
+        "Bölüm ekle"
+      ],
+      "Tone": [
+        "Ton"
+      ],
+      "Content": [
+        "İçerik"
+      ],
+      "Look": [
+        "Görünüm"
+      ],
+      "Something is missing or too long": [
+        "Eksik ya da çok uzun alanlar var"
+      ],
+      "Space above and below": [
+        "Üst ve alt boşluk"
+      ],
+      "None": [
+        "Yok"
+      ],
+      "Small": [
+        "Küçük"
+      ],
+      "Normal": [
+        "Normal"
+      ],
+      "Large": [
+        "Büyük"
+      ],
+      "Shown on": [
+        "Nerede görünsün"
+      ],
+      "All screens": [
+        "Tüm ekranlar"
+      ],
+      "Only large screens": [
+        "Yalnız büyük ekranlar"
+      ],
+      "Only phones": [
+        "Yalnız telefonlar"
+      ],
+      "The preview could not be drawn. Your text is safe.": [
+        "Önizleme çizilemedi. Metniniz güvende."
+      ],
+      "Nothing to show yet: fill in the fields on the right. Visitors see nothing here.": [
+        "Henüz gösterilecek bir şey yok: sağdaki alanları doldurun. Ziyaretçiler burada hiçbir şey görmez."
+      ],
+      "Duplicate section": [
+        "Bölümü çoğalt"
+      ],
+      "Delete section": [
+        "Bölümü sil"
+      ],
+      "The preview is not up to date. Your text is safe.": [
+        "Önizleme güncel değil. Metniniz güvende."
+      ],
+      "Page section": [
+        "Sayfa bölümü"
+      ],
+      "Pick what this part of the page should be, or start with a ready page.": [
+        "Sayfanın bu kısmının ne olacağını seçin ya da hazır bir sayfayla başlayın."
+      ],
+      "Section “%s” is not available": [
+        "“%s” bölümü kullanılamıyor"
+      ],
+      "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here.": [
+        "Bu bölümü çizen tema ya da eklenti kapalı. Yazılanlar saklanır ve o açılınca geri gelir; ziyaretçiler burada hiçbir şey görmez."
+      ],
+      "The sections could not be loaded. Your text is safe; reload the page to try again.": [
+        "Bölümler yüklenemedi. Metniniz güvende; yeniden denemek için sayfayı yenileyin."
+      ],
+      "Choose…": [
+        "Seçin…"
+      ],
+      "How many": [
+        "Kaç tane"
+      ],
+      "Order": [
+        "Sıralama"
+      ],
+      "Newest first": [
+        "Önce en yeni"
+      ],
+      "Oldest first": [
+        "Önce en eski"
+      ],
+      "By title": [
+        "Başlığa göre"
+      ],
+      "By page order": [
+        "Sayfa sırasına göre"
+      ],
+      "Only these categories": [
+        "Yalnız bu kategoriler"
+      ],
+      "Flux Donate has no donation types yet.": [
+        "Flux Donate’te henüz bağış türü yok."
+      ],
+      "There are no forms yet. Make one in Flux Forms.": [
+        "Henüz form yok. Flux Forms’ta bir tane oluşturun."
+      ],
+      "none": [
+        "yok"
+      ],
+      "Choose an icon": [
+        "İkon seç"
+      ],
+      "Remove the icon": [
+        "İkonu kaldır"
+      ],
+      "Find an icon": [
+        "İkon bul"
+      ],
+      "No icon with this name.": [
+        "Bu adda ikon yok."
+      ],
+      "This page is not there any more, or is not public.": [
+        "Bu sayfa artık yok ya da herkese açık değil."
+      ],
+      "choose a page or address": [
+        "sayfa ya da adres seçin"
+      ],
+      "Choose a page or address": [
+        "Sayfa ya da adres seçin"
+      ],
+      "Remove the link": [
+        "Bağlantıyı kaldır"
+      ],
+      "Words of the link": [
+        "Bağlantının yazısı"
+      ],
+      "Open in a new tab": [
+        "Yeni sekmede aç"
+      ],
+      "%1$s moved to place %2$d.": [
+        "%1$s %2$d. sıraya taşındı."
+      ],
+      "%s deleted.": [
+        "%s silindi."
+      ],
+      "Actions for %s": [
+        "%s için işlemler"
+      ],
+      "Move up": [
+        "Yukarı taşı"
+      ],
+      "Move down": [
+        "Aşağı taşı"
+      ],
+      "Duplicate": [
+        "Çoğalt"
+      ],
+      "Delete": [
+        "Sil"
+      ],
+      "At most %d": [
+        "En çok %d"
+      ],
+      "Add: %s": [
+        "Ekle: %s"
+      ],
+      "You are not allowed to use the media library.": [
+        "Ortam kütüphanesini kullanma yetkiniz yok."
+      ],
+      "Choose a picture": [
+        "Görsel seç"
+      ],
+      "Point that stays visible": [
+        "Hep görünecek nokta"
+      ],
+      "Replace": [
+        "Değiştir"
+      ],
+      "Crop point": [
+        "Kırpma noktası"
+      ],
+      "Remove": [
+        "Kaldır"
+      ],
+      "What the picture shows": [
+        "Görselde ne var"
+      ],
+      "For people who cannot see it, and for search engines.": [
+        "Göremeyen kişiler ve arama motorları için."
+      ],
+      "Only decoration": [
+        "Yalnız süs"
+      ],
+      "YouTube or Vimeo address": [
+        "YouTube ya da Vimeo adresi"
+      ],
+      "Only YouTube and Vimeo addresses work here.": [
+        "Burada yalnız YouTube ve Vimeo adresleri çalışır."
+      ],
+      "Or choose a file": [
+        "Ya da dosya seç"
+      ],
+      "Page sections": [
+        "Sayfa bölümleri"
+      ],
+      "Build the page from ready designed sections; you only fill in words and pictures.": [
+        "Sayfayı hazır tasarlanmış bölümlerle kurun; siz yalnız metinleri ve görselleri koyarsınız."
+      ],
+      "Ready page": [
+        "Hazır sayfa"
+      ],
+      "Formatting": [
+        "Biçim"
+      ],
+      "Bold": [
+        "Kalın"
+      ],
+      "Italic": [
+        "İtalik"
+      ],
+      "%d characters too long: the end will be cut off.": [
+        "%d karakter fazla: metnin sonu kesilecek."
+      ],
+      "block title\u0004Page section": [
+        "Sayfa bölümü"
+      ],
+      "block description\u0004A ready designed part of a page: pick a type, fill in the words and pictures.": [
+        "Sayfanın hazır tasarlanmış bir parçası: tür seçin, metinleri ve görselleri doldurun."
+      ],
+      "block keyword\u0004section": [
+        "bölüm"
+      ],
+      "block keyword\u0004page": [
+        "sayfa"
+      ]
+    }
+  }
+}

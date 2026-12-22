@@ -1,0 +1,273 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "ar",
+        "plural-forms": "nplurals=6; plural=(n==0?0:n==1?1:n==2?2:n%100>=3&&n%100<=10?3:n%100>=11&&n%100<=99?4:5);"
+      },
+      "This field is required.": [
+        "هذا الحقل مطلوب."
+      ],
+      "Link": [
+        "الرابط"
+      ],
+      "What to list": [
+        "ما الذي يُعرض"
+      ],
+      "Try again": [
+        "حاول مرة أخرى"
+      ],
+      "The sections could not be loaded.": [
+        "تعذر تحميل الأقسام."
+      ],
+      "Sections": [
+        "الأقسام"
+      ],
+      "Ready pages": [
+        "صفحات جاهزة"
+      ],
+      "Find a section": [
+        "ابحث عن قسم"
+      ],
+      "No section with these words.": [
+        "لا يوجد قسم بهذه الكلمات."
+      ],
+      "Start with a ready page": [
+        "ابدأ بصفحة جاهزة"
+      ],
+      "Add a section": [
+        "أضف قسمًا"
+      ],
+      "Tone": [
+        "درجة اللون"
+      ],
+      "Content": [
+        "المحتوى"
+      ],
+      "Look": [
+        "المظهر"
+      ],
+      "Something is missing or too long": [
+        "هناك شيء ناقص أو طويل جدًا"
+      ],
+      "Space above and below": [
+        "المسافة في الأعلى والأسفل"
+      ],
+      "None": [
+        "لا شيء"
+      ],
+      "Small": [
+        "صغير"
+      ],
+      "Normal": [
+        "عادي"
+      ],
+      "Large": [
+        "كبير"
+      ],
+      "Shown on": [
+        "يظهر على"
+      ],
+      "All screens": [
+        "كل الشاشات"
+      ],
+      "Only large screens": [
+        "الشاشات الكبيرة فقط"
+      ],
+      "Only phones": [
+        "الهواتف فقط"
+      ],
+      "The preview could not be drawn. Your text is safe.": [
+        "تعذر رسم المعاينة. نصك محفوظ."
+      ],
+      "Nothing to show yet: fill in the fields on the right. Visitors see nothing here.": [
+        "لا شيء للعرض بعد: املأ الحقول الجانبية. لا يرى الزوار شيئًا هنا."
+      ],
+      "Duplicate section": [
+        "كرّر القسم"
+      ],
+      "Delete section": [
+        "احذف القسم"
+      ],
+      "The preview is not up to date. Your text is safe.": [
+        "المعاينة ليست محدّثة. نصك محفوظ."
+      ],
+      "Page section": [
+        "قسم صفحة"
+      ],
+      "Pick what this part of the page should be, or start with a ready page.": [
+        "اختر ما سيكون عليه هذا الجزء من الصفحة، أو ابدأ بصفحة جاهزة."
+      ],
+      "Section “%s” is not available": [
+        "القسم «%s» غير متاح"
+      ],
+      "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here.": [
+        "القالب أو الإضافة التي ترسمه معطّلة. يبقى ما كُتب محفوظًا ويعود معها؛ لا يرى الزوار شيئًا هنا."
+      ],
+      "The sections could not be loaded. Your text is safe; reload the page to try again.": [
+        "تعذر تحميل الأقسام. نصك محفوظ؛ أعد تحميل الصفحة للمحاولة مجددًا."
+      ],
+      "Choose…": [
+        "اختر…"
+      ],
+      "How many": [
+        "العدد"
+      ],
+      "Order": [
+        "الترتيب"
+      ],
+      "Newest first": [
+        "الأحدث أولًا"
+      ],
+      "Oldest first": [
+        "الأقدم أولًا"
+      ],
+      "By title": [
+        "حسب العنوان"
+      ],
+      "By page order": [
+        "حسب ترتيب الصفحات"
+      ],
+      "Only these categories": [
+        "هذه التصنيفات فقط"
+      ],
+      "Flux Donate has no donation types yet.": [
+        "لا توجد أنواع تبرع في Flux Donate بعد."
+      ],
+      "There are no forms yet. Make one in Flux Forms.": [
+        "لا توجد نماذج بعد. أنشئ نموذجًا في Flux Forms."
+      ],
+      "none": [
+        "لا شيء"
+      ],
+      "Choose an icon": [
+        "اختر أيقونة"
+      ],
+      "Remove the icon": [
+        "أزل الأيقونة"
+      ],
+      "Find an icon": [
+        "ابحث عن أيقونة"
+      ],
+      "No icon with this name.": [
+        "لا توجد أيقونة بهذا الاسم."
+      ],
+      "This page is not there any more, or is not public.": [
+        "لم تعد هذه الصفحة موجودة أو أنها غير عامة."
+      ],
+      "choose a page or address": [
+        "اختر صفحة أو عنوانًا"
+      ],
+      "Choose a page or address": [
+        "اختر صفحة أو عنوانًا"
+      ],
+      "Remove the link": [
+        "أزل الرابط"
+      ],
+      "Words of the link": [
+        "نص الرابط"
+      ],
+      "Open in a new tab": [
+        "افتح في تبويب جديد"
+      ],
+      "%1$s moved to place %2$d.": [
+        "نُقل %1$s إلى الموضع %2$d."
+      ],
+      "%s deleted.": [
+        "حُذف %s."
+      ],
+      "Actions for %s": [
+        "إجراءات %s"
+      ],
+      "Move up": [
+        "انقل إلى الأعلى"
+      ],
+      "Move down": [
+        "انقل إلى الأسفل"
+      ],
+      "Duplicate": [
+        "تكرار"
+      ],
+      "Delete": [
+        "حذف"
+      ],
+      "At most %d": [
+        "%d كحد أقصى"
+      ],
+      "Add: %s": [
+        "أضف: %s"
+      ],
+      "You are not allowed to use the media library.": [
+        "لا يُسمح لك باستخدام مكتبة الوسائط."
+      ],
+      "Choose a picture": [
+        "اختر صورة"
+      ],
+      "Point that stays visible": [
+        "النقطة التي تبقى ظاهرة"
+      ],
+      "Replace": [
+        "استبدال"
+      ],
+      "Crop point": [
+        "نقطة الاقتصاص"
+      ],
+      "Remove": [
+        "إزالة"
+      ],
+      "What the picture shows": [
+        "ما الذي تُظهره الصورة"
+      ],
+      "For people who cannot see it, and for search engines.": [
+        "لمن لا يستطيع رؤيتها ولمحركات البحث."
+      ],
+      "Only decoration": [
+        "للزينة فقط"
+      ],
+      "YouTube or Vimeo address": [
+        "عنوان YouTube أو Vimeo"
+      ],
+      "Only YouTube and Vimeo addresses work here.": [
+        "تعمل هنا عناوين YouTube وVimeo فقط."
+      ],
+      "Or choose a file": [
+        "أو اختر ملفًا"
+      ],
+      "Page sections": [
+        "أقسام الصفحة"
+      ],
+      "Build the page from ready designed sections; you only fill in words and pictures.": [
+        "ابنِ الصفحة من أقسام مصممة مسبقًا؛ ما عليك سوى إضافة الكلمات والصور."
+      ],
+      "Ready page": [
+        "صفحة جاهزة"
+      ],
+      "Formatting": [
+        "التنسيق"
+      ],
+      "Bold": [
+        "عريض"
+      ],
+      "Italic": [
+        "مائل"
+      ],
+      "%d characters too long: the end will be cut off.": [
+        "زيادة %d من الأحرف: ستُقطع النهاية."
+      ],
+      "block title\u0004Page section": [
+        "قسم صفحة"
+      ],
+      "block description\u0004A ready designed part of a page: pick a type, fill in the words and pictures.": [
+        "جزء مصمم مسبقًا من الصفحة: اختر نوعًا واملأ الكلمات والصور."
+      ],
+      "block keyword\u0004section": [
+        "قسم"
+      ],
+      "block keyword\u0004page": [
+        "صفحة"
+      ]
+    }
+  }
+}
