@@ -1,12 +1,15 @@
-// Flux Tasks ortak parçaları: simgeler, avatar, durum/öncelik/etiket/tarih, açılır kutu, menü, modal, bildirim balonu.
-// WP'deki assets/js/core.js ve views.js'teki karşılıklarıyla aynı sınıf adlarını üretir (flxg.css aynı kalır).
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+// Flux Tasks ortak parçaları: simgeler, avatar, durum/öncelik/etiket/tarih, seçiciler ve katmanın durumu (Ui).
+// Menü, kutu, pencere ve bildirimin görünümü layer.tsx'te, düzen tasks.css'te.
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { FlxgFile, FlxgTask, FlxgUser } from '@fluxwp/core';
 import { DateCalendar } from '@fluxwp/ui';
+import { Button, Input, Skeleton, type Toast } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { addDays, dayKey, parseDay, today, type FlxgEngine } from './engine';
 import { tt, flxgLocale } from './i18n';
+
+/** Sınıf adlarını birleştirir (boş olanlar atlanır). */
+export const cls = (...a: (string | false | null | undefined | 0)[]) => a.filter(Boolean).join(' ');
 
 /* ---------------- Bağlam ---------------- */
 export interface Ctx {
@@ -22,20 +25,23 @@ export function useYtg() {
 }
 
 /* ---------------- Açılır kutu / modal / balon durumu ---------------- */
-type PopOpts = { alignRight?: boolean; cls?: string; inline?: boolean; onClose?: () => void };
-type Pop = { anchor: HTMLElement; content: ReactNode; opts: PopOpts; key: number };
+export type MenuItem = { label?: string; icon?: string; swatch?: string; onClick?: () => void; danger?: boolean; checked?: boolean; disabled?: boolean; sep?: boolean; head?: string };
+type PopOpts = { alignRight?: boolean; cls?: string; inline?: boolean; label?: string; onClose?: () => void };
+/** Açık kutu: serbest içerik ya da menü satırları (`items`). */
+export type Pop = { anchor: HTMLElement; content?: ReactNode; items?: MenuItem[]; opts: PopOpts; key: number };
 type ModalAction = { label: string; primary?: boolean; danger?: boolean; onClick?: () => unknown };
-type ModalT = { id: number; title: string; body: ReactNode; actions?: ModalAction[]; wide?: boolean; onClose?: () => void };
-type Toast = { id: number; msg: string; error?: boolean; action?: { label: string; fn: () => void } };
+export type ModalT = { id: number; title: string; body: ReactNode; actions?: ModalAction[]; wide?: boolean; onClose?: () => void };
+type ToastOpts = { error?: boolean; action?: { label: string; fn: () => void } };
 
 export class Ui {
   pop: Pop | null = null;
   modals: ModalT[] = [];
-  toasts: Toast[] = [];
   lightbox: { files: FlxgFile[]; index: number } | null = null;
   private v = 0;
   private subs = new Set<() => void>();
   private seq = 0;
+  private show: Toast | null = null;
+  private waiting: Parameters<Toast>[] = [];
   subscribe = (f: () => void) => {
     this.subs.add(f);
     return () => this.subs.delete(f);
@@ -46,8 +52,11 @@ export class Ui {
     this.subs.forEach((f) => f());
   }
   openPop(anchor: HTMLElement, content: ReactNode, opts: PopOpts = {}) {
+    this.put({ anchor, content, opts });
+  }
+  private put(p: Omit<Pop, 'key'>) {
     this.closePop();
-    this.pop = { anchor, content, opts, key: ++this.seq };
+    this.pop = { ...p, key: ++this.seq };
     this.bump();
   }
   closePop = () => {
@@ -57,8 +66,8 @@ export class Ui {
     p.opts.onClose?.();
     this.bump();
   };
-  menu(anchor: HTMLElement, items: (MenuItem | null | false)[], opts?: PopOpts) {
-    this.openPop(anchor, <Menu items={items.filter(Boolean) as MenuItem[]} ui={this} />, opts);
+  menu(anchor: HTMLElement, items: (MenuItem | null | false | undefined | '' | 0)[], opts: PopOpts = {}) {
+    this.put({ anchor, items: items.filter(Boolean) as MenuItem[], opts });
   }
   modal(m: Omit<ModalT, 'id'>) {
     this.closePop();
@@ -99,10 +108,10 @@ export class Ui {
       close = this.modal({
         title,
         body: (
-          <input
-            className="flxg-input"
+          <Input
             defaultValue={value}
             autoFocus
+            aria-label={title}
             onChange={(ev) => (cur = ev.target.value)}
             // Tuşun kendisi yutulur: pencere kapanınca odak düzenleyiciye döner, yoksa Enter seçili metni siler.
             onKeyDown={(ev) => ev.key === 'Enter' && (ev.preventDefault(), ok(), close())}
@@ -113,14 +122,16 @@ export class Ui {
       });
     });
   }
-  toast(msg: string, o: { error?: boolean; action?: Toast['action'] } = {}) {
-    const id = ++this.seq;
-    this.toasts = [...this.toasts, { id, msg, ...o }];
-    this.bump();
-    setTimeout(() => {
-      this.toasts = this.toasts.filter((x) => x.id !== id);
-      this.bump();
-    }, o.error ? 6000 : 3500);
+  toast(msg: string, o: ToastOpts = {}) {
+    const args: Parameters<Toast> = [msg, { kind: o.error ? 'error' : 'ok', ...(o.action ? { action: { label: o.action.label, onClick: o.action.fn } } : {}) }];
+    if (this.show) this.show(...args);
+    else this.waiting.push(args);
+  }
+  /** Katman bağlanınca bekleyen iletiler de gösterilir. */
+  onToast(show: Toast) {
+    this.show = show;
+    this.waiting.splice(0).forEach((a) => show(...a));
+    return () => void (this.show === show && (this.show = null));
   }
   fail = (e: unknown) => this.toast(e instanceof Error ? e.message : String(e), { error: true });
 }
@@ -327,7 +338,7 @@ export async function downloadFile(e: FlxgEngine, f: FlxgFile) {
 }
 export function FileImg({ id, size, alt, onClick }: { id: number; size?: string; alt?: string; onClick?: () => void }) {
   const src = useFileSrc(id, size);
-  return src ? <img src={src} alt={alt ?? ''} loading="lazy" draggable={false} onClick={onClick} /> : <span className="flxg-sk" style={{ display: 'block', width: '100%', height: '100%' }} />;
+  return src ? <img src={src} alt={alt ?? ''} loading="lazy" draggable={false} onClick={onClick} /> : <Skeleton className="flxg-fill" />;
 }
 
 /* ---------------- Avatar, durum, öncelik, etiket, tarih ---------------- */
@@ -340,7 +351,7 @@ export function Avatar({ u, size = 24 }: { u?: FlxgUser | null; size?: number })
       </span>
     );
   return (
-    <span className="flxg-av" title={u.name} style={{ width: size, height: size, background: u.color, fontSize: Math.round(size * 0.42) }}>
+    <span className="flxg-av" title={u.name} style={{ width: size, height: size, ...cv(u.color), fontSize: Math.round(size * 0.42) }}>
       {u.initials}
       {u.avatar && !bad && <img src={u.avatar} alt="" loading="lazy" onError={() => setBad(true)} />}
     </span>
@@ -361,7 +372,7 @@ export function Avatars({ ids, size = 24, max = 3 }: { ids: number[]; size?: num
     </span>
   );
 }
-const cv = (c: string) => ({ '--c': c }) as CSSProperties;
+const cv = (c?: string) => ({ '--c': c }) as CSSProperties;
 export { cv };
 export function StatusPill({ task, small }: { task: FlxgTask; small?: boolean }) {
   const { e } = useYtg();
@@ -412,267 +423,41 @@ export function TagChips({ ids, max }: { ids: number[]; max?: number }) {
   );
 }
 
-/* ---------------- Menü ---------------- */
-export type MenuItem = { label?: string; icon?: string; swatch?: string; onClick?: () => void; danger?: boolean; checked?: boolean; disabled?: boolean; sep?: boolean; head?: string };
-function Menu({ items, ui }: { items: MenuItem[]; ui: Ui }) {
+/** Dosya seçtiren düğme. Yalnız `title` verilirse simge düğmesi olur. */
+export function FileButton({ icon, label, title, accept, multiple, onFiles }: { icon: string; label?: string; title?: string; accept?: string; multiple?: boolean; onFiles: (files: File[]) => void }) {
+  const input = useRef<HTMLInputElement>(null);
   return (
-    <div className="flxg-menu">
-      {items.map((it, i) =>
-        it.sep ? (
-          <div key={i} className="flxg-menu-sep" />
-        ) : it.head ? (
-          <div key={i} className="flxg-menu-head">
-            {it.head}
-          </div>
-        ) : (
-          <button
-            key={i}
-            type="button"
-            disabled={it.disabled}
-            className={'flxg-menu-item' + (it.danger ? ' is-danger' : '') + (it.checked ? ' is-on' : '')}
-            onClick={() => {
-              ui.closePop();
-              it.onClick?.();
-            }}
-          >
-            {it.swatch ? <span className="flxg-swatch" style={{ background: it.swatch }} /> : it.icon ? <Ic n={it.icon} /> : null}
-            <span>{it.label}</span>
-            {it.checked && <Ic n="check" s={14} cls="flxg-menu-check" />}
-          </button>
-        ),
-      )}
-    </div>
-  );
-}
-
-/* ---------------- Katman: açılır kutu, modal, balon, görsel önizleme ---------------- */
-export function Layer({ theme }: { theme: string }) {
-  const { ui, e } = useContext(FlxgCtx)!;
-  useSyncExternalStore(ui.subscribe, ui.version, ui.version);
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  return (
-    <div className="flxg-layer" ref={setHost}>
-      {host && ui.pop && <PopBox key={ui.pop.key} pop={ui.pop} ui={ui} theme={theme} />}
-      {ui.modals.map((m) => (
-        <ModalBox key={m.id} m={m} ui={ui} />
-      ))}
-      {ui.toasts.length > 0 &&
-        createPortal(
-          <div className="flxg-toasts" data-theme={theme}>
-            {ui.toasts.map((t) => (
-              <div key={t.id} className={'flxg-toast' + (t.error ? ' is-error' : '')}>
-                <span>{t.msg}</span>
-                {t.action && (
-                  <button type="button" className="flxg-toast-btn" onClick={t.action.fn}>
-                    {t.action.label}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>,
-          host ?? document.body,
-        )}
-      {ui.lightbox && <Lightbox e={e} ui={ui} />}
-    </div>
-  );
-}
-function PopBox({ pop, ui, theme }: { pop: Pop; ui: Ui; theme: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    const r = pop.anchor.getBoundingClientRect();
-    const w = el.offsetWidth;
-    const hh = el.offsetHeight;
-    let left = pop.opts.alignRight ? r.right - w : r.left;
-    left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
-    let top = r.bottom + 4;
-    if (top + hh > window.innerHeight - 8) top = Math.max(8, r.top - hh - 4);
-    setPos({ left, top });
-    const first = el.querySelector<HTMLInputElement>('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea');
-    if (first && !pop.opts.inline) setTimeout(() => first.focus(), 10);
-  }, [pop]);
-  useEffect(() => {
-    const down = (ev: MouseEvent) => {
-      const t = ev.target as Node;
-      if (ref.current?.contains(t) || pop.anchor.contains(t)) return;
-      ui.closePop();
-    };
-    const key = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
-        ev.stopPropagation();
-        ui.closePop();
-      }
-    };
-    document.addEventListener('mousedown', down, true);
-    document.addEventListener('keydown', key, true);
-    return () => {
-      document.removeEventListener('mousedown', down, true);
-      document.removeEventListener('keydown', key, true);
-    };
-  }, [pop, ui]);
-  return (
-    <div ref={ref} role="dialog" data-theme={theme} className={'flxg-pop' + (pop.opts.cls ? ' ' + pop.opts.cls : '')} style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: 0 }}>
-      {pop.content}
-    </div>
-  );
-}
-function ModalBox({ m, ui }: { m: ModalT; ui: Ui }) {
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const key = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape' && !ui.pop) {
-        ev.stopPropagation();
-        ui.closeModal(m.id);
-      }
-    };
-    document.addEventListener('keydown', key, true);
-    return () => document.removeEventListener('keydown', key, true);
-  }, [m, ui]);
-  return (
-    <div className="flxg-modal-shade" onMouseDown={(ev) => ev.target === ev.currentTarget && ui.closeModal(m.id)}>
-      <div className={'flxg-modal' + (m.wide ? ' is-wide' : '')} role="dialog" aria-modal="true" aria-label={m.title}>
-        <div className="flxg-modal-head">
-          <h2>{m.title}</h2>
-          <button type="button" className="flxg-icon-btn" aria-label={tt("Close")} onClick={() => ui.closeModal(m.id)}>
-            <Ic n="x" s={18} />
-          </button>
-        </div>
-        <div className="flxg-modal-body">{m.body}</div>
-        {m.actions && (
-          <div className="flxg-modal-foot">
-            {m.actions.map((a, i) => (
-              <button
-                key={i}
-                type="button"
-                disabled={busy}
-                className={'flxg-btn' + (a.primary ? ' is-primary' : '') + (a.danger ? ' is-danger' : '')}
-                onClick={() => {
-                  const r = a.onClick?.();
-                  if (r instanceof Promise) {
-                    setBusy(true);
-                    r.then(
-                      (ok) => (ok !== false ? ui.closeModal(m.id) : setBusy(false)),
-                      (er) => {
-                        setBusy(false);
-                        ui.fail(er);
-                      },
-                    );
-                    return;
-                  }
-                  if (r === false) return;
-                  ui.closeModal(m.id);
-                }}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-type Preview = { kind: 'image' | 'pdf' | 'video' | 'audio' | 'text' | 'none' | 'loading'; url: string; text: string; size: number };
-const TEXT_MAX = 400_000;
-/** Dosyanın önizlemesi: görsel doğrudan, diğerleri istemciden blob olarak çekilip türüne göre gösterilir. */
-function usePreview(e: FlxgEngine, f: FlxgFile): Preview {
-  const src = useFileSrc(f.image ? f.id : undefined);
-  const [p, setP] = useState<Preview>({ kind: 'loading', url: '', text: '', size: 0 });
-  useEffect(() => {
-    if (f.image) return;
-    let live = true;
-    let url = '';
-    setP({ kind: 'loading', url: '', text: '', size: 0 });
-    e.api.file(f.id).then(
-      async (b) => {
-        const type = (f.mime && f.mime !== 'image/*' ? f.mime : b.type || '').toLowerCase();
-        const k = fileKind(type, f.name);
-        let next: Preview = { kind: 'none', url: '', text: '', size: b.size };
-        if (k === 'image') next = { ...next, kind: 'image', url: (url = URL.createObjectURL(b)) };
-        else if (k === 'pdf') next = { ...next, kind: 'pdf', url: (url = URL.createObjectURL(b.type === 'application/pdf' ? b : new Blob([b], { type: 'application/pdf' }))) };
-        else if (k === 'video' || k === 'audio') next = { ...next, kind: k, url: (url = URL.createObjectURL(b)) };
-        else if (/^text\/(plain|markdown)|json|xml/.test(type) && b.size <= TEXT_MAX) next = { ...next, kind: 'text', text: await b.text() };
-        if (!live) return void (url && URL.revokeObjectURL(url));
-        setP(next);
-      },
-      () => live && setP({ kind: 'none', url: '', text: '', size: 0 }),
-    );
-    return () => {
-      live = false;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [e, f.id, f.image, f.mime, f.name]);
-  return f.image ? { kind: src ? 'image' : 'loading', url: src, text: '', size: f.size } : p;
-}
-function Lightbox({ e, ui }: { e: FlxgEngine; ui: Ui }) {
-  const lb = ui.lightbox!;
-  const [i, setI] = useState(lb.index);
-  const f = lb.files[i]!;
-  const pv = usePreview(e, f);
-  const close = () => {
-    ui.lightbox = null;
-    ui.bump();
-  };
-  useEffect(() => {
-    const key = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
-        ev.stopPropagation();
-        close();
-      }
-      if (ev.key === 'ArrowRight') setI((x) => (x + 1) % lb.files.length);
-      if (ev.key === 'ArrowLeft') setI((x) => (x - 1 + lb.files.length) % lb.files.length);
-    };
-    document.addEventListener('keydown', key, true);
-    return () => document.removeEventListener('keydown', key, true);
-  });
-  const dl = () => void downloadFile(e, f).catch(ui.fail);
-  return (
-    <div className="flxg-lightbox" onClick={(ev) => ev.target === ev.currentTarget && close()}>
-      <button type="button" className="flxg-lb-close" aria-label={tt("Close")} onClick={close}>
-        <Ic n="x" s={22} />
-      </button>
-      {lb.files.length > 1 && (
-        <>
-          <button type="button" className="flxg-lb-nav is-prev" onClick={() => setI((i - 1 + lb.files.length) % lb.files.length)}>
-            <Ic n="chevL" s={26} />
-          </button>
-          <button type="button" className="flxg-lb-nav is-next" onClick={() => setI((i + 1) % lb.files.length)}>
-            <Ic n="chevR" s={26} />
-          </button>
-        </>
-      )}
-      {pv.kind === 'image' && pv.url && <img src={pv.url} alt="" />}
-      {pv.kind === 'pdf' && <iframe className="flxg-lb-frame" src={pv.url} title={f.name} />}
-      {pv.kind === 'video' && <video className="flxg-lb-media" src={pv.url} controls autoPlay />}
-      {pv.kind === 'audio' && <audio className="flxg-lb-audio" src={pv.url} controls autoPlay />}
-      {pv.kind === 'text' && <pre className="flxg-lb-text">{pv.text}</pre>}
-      {pv.kind === 'none' && (
-        <div className="flxg-lb-none">
-          <Ic n="file" s={40} />
-          <strong>{tt("Preview not available")}</strong>
-          <span>{f.name}</span>
-          <button type="button" className="flxg-btn is-primary" onClick={dl}>
-            <Ic n="download" />
-            {tt("Download")}
-          </button>
-        </div>
-      )}
-      <div className="flxg-lb-cap">
-        <span>
-          {f.name}
-          {(f.size || pv.size) > 0 && ' · ' + bytes(f.size || pv.size)}
-        </span>
-        <button type="button" className="flxg-btn is-ghost" onClick={dl}>
-          <Ic n="download" />
-          {tt("Download")}
-        </button>
-      </div>
-    </div>
+    <>
+      <Button type="button" variant={label ? 'outline' : 'ghost'} size={label ? 'sm' : 'icon-sm'} title={title} aria-label={label ? undefined : title} onClick={() => input.current?.click()}>
+        <Ic n={icon} s={label ? 14 : 17} />
+        {label}
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        hidden
+        onChange={(ev) => {
+          const list = Array.from(ev.target.files ?? []);
+          ev.target.value = '';
+          onFiles(list);
+        }}
+      />
+    </>
   );
 }
 
 /* ---------------- Seçiciler ---------------- */
+/** Seçim listesinin satırı: seçiliyken işaretli. */
+export function PickItem({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <Button type="button" variant="ghost" size={null} className="flxg-pick-item" aria-pressed={on} onClick={onClick}>
+      {children}
+      {on && <Ic n="check" s={14} />}
+    </Button>
+  );
+}
 export function pickStatus(c: Ctx, anchor: HTMLElement, listId: number, current: string, onPick: (k: string) => void) {
   const l = c.e.list(listId);
   if (!l) return;
@@ -722,15 +507,14 @@ function PeoplePick({ c, selected, onChange, single }: { c: Ctx; selected: numbe
     .filter((u) => !nq || u.name.toLocaleLowerCase('tr').includes(nq));
   return (
     <div className="flxg-pick">
-      <input className="flxg-input is-sm" type="search" placeholder={tt("Search people…")} value={q} onChange={(ev) => setQ(ev.target.value)} />
+      <Input type="search" aria-label={tt("Search people…")} placeholder={tt("Search people…")} value={q} onChange={(ev) => setQ(ev.target.value)} />
       <div className="flxg-pick-list">
         {users.map((u) => {
           const on = sel.includes(u.id);
           return (
-            <button
+            <PickItem
               key={u.id}
-              type="button"
-              className={'flxg-pick-item' + (on ? ' is-on' : '')}
+              on={on}
               onClick={() => {
                 if (single) {
                   const n = on ? [] : [u.id];
@@ -745,8 +529,7 @@ function PeoplePick({ c, selected, onChange, single }: { c: Ctx; selected: numbe
             >
               <Avatar u={u} size={24} />
               <span>{u.name + (u.id === me ? ' (' + tt("me") + ')' : '')}</span>
-              {on && <Ic n="check" s={14} cls="flxg-menu-check" />}
-            </button>
+            </PickItem>
           );
         })}
         {!users.length && <div className="flxg-empty-sm">{tt("No results")}</div>}
@@ -762,6 +545,7 @@ function DatePick({ c, value, onPick, label }: { c: Ctx; value: string; onPick: 
   return (
     <DateCalendar
       bare
+      sheet={window.innerWidth <= 600}
       time
       quick
       locale={flxgLocale()}
@@ -798,9 +582,9 @@ function TagPick({ c, spaceId, selected, onChange }: { c: Ctx; spaceId: number; 
     }, ui.fail);
   return (
     <div className="flxg-pick">
-      <input
-        className="flxg-input is-sm"
+      <Input
         type="search"
+        aria-label={tt("Search or create a tag…")}
         placeholder={tt("Search or create a tag…")}
         value={q}
         onChange={(ev) => setQ(ev.target.value)}
@@ -810,10 +594,9 @@ function TagPick({ c, spaceId, selected, onChange }: { c: Ctx; spaceId: number; 
         {tags.map((tg) => {
           const on = sel.includes(tg.id);
           return (
-            <button
+            <PickItem
               key={tg.id}
-              type="button"
-              className={'flxg-pick-item' + (on ? ' is-on' : '')}
+              on={on}
               onClick={() => {
                 const n = on ? sel.filter((x) => x !== tg.id) : [...sel, tg.id];
                 setSel(n);
@@ -823,15 +606,14 @@ function TagPick({ c, spaceId, selected, onChange }: { c: Ctx; spaceId: number; 
               <span className="flxg-tag" style={cv(tg.color)}>
                 {tg.name}
               </span>
-              {on && <Ic n="check" s={14} cls="flxg-menu-check" />}
-            </button>
+            </PickItem>
           );
         })}
         {canCreate && (
-          <button type="button" className="flxg-pick-item is-create" onClick={() => void create()}>
+          <Button type="button" variant="ghost" size={null} className="flxg-pick-item is-create" onClick={() => void create()}>
             <Ic n="plus" />
             <span>{tt("Create: {n}", { n: q.trim() })}</span>
-          </button>
+          </Button>
         )}
         {!tags.length && !canCreate && <div className="flxg-empty-sm">{tt("No tags yet. Type to create one.")}</div>}
       </div>

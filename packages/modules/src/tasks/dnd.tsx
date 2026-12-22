@@ -114,7 +114,7 @@ export function useDragItem(id: number) {
   const d = useDraggable({ id: String(id), disabled });
   return {
     ref: d.setNodeRef,
-    props: { ...d.listeners, ...d.attributes, 'data-dnd-item': id, role: undefined, tabIndex: 0 } as Record<string, unknown>,
+    props: { ...d.listeners, 'data-dnd-item': id } as Record<string, unknown>,
     dragging: ctx.active === id,
   };
 }
