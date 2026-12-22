@@ -2,7 +2,7 @@
 /** Built by tools/css.py from the headers of assets/css/parts/*.css; do not edit. */
 defined( 'ABSPATH' ) || exit;
 return array(
-	'base' => array( 'mode' => 'always', 'size' => 39362, 'needs' => array() ),
+	'base' => array( 'mode' => 'always', 'size' => 39650, 'needs' => array() ),
 	'icons' => array( 'mode' => 'auto', 'size' => 4555, 'needs' => array( 'is-style-icon-' ) ),
 	'cards' => array( 'mode' => 'auto', 'size' => 4519, 'needs' => array( 'flx-card', 'flx-works', 'flx-noimg' ) ),
 	'slider' => array( 'mode' => 'auto', 'size' => 3325, 'needs' => array( 'flx-slider', 'flx-swiper', 'flx-quote', 'flx-stars' ) ),
@@ -15,6 +15,7 @@ return array(
 	'legal' => array( 'mode' => 'auto', 'size' => 2796, 'needs' => array( 'flx-legal' ) ),
 	'table' => array( 'mode' => 'auto', 'size' => 266, 'needs' => array( 'wp-block-table' ) ),
 	'about' => array( 'mode' => 'auto', 'size' => 3747, 'needs' => array( 'flx-about' ) ),
+	'contact' => array( 'mode' => 'auto', 'size' => 547, 'needs' => array( 'flx-social', 'flx-contact' ) ),
 	'search' => array( 'mode' => 'lazy', 'size' => 2334, 'needs' => array() ),
 	'cookie' => array( 'mode' => 'lazy', 'size' => 3512, 'needs' => array() ),
 	'woo' => array( 'mode' => 'auto', 'size' => 10974, 'needs' => array( '=woocommerce', '=woocommerce-page', 'woocommerce-notices', 'wc-block-components-notice', 'flx-shop-hero', 'flx-steps', 'flx-wc' ) ),

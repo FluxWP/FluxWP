@@ -276,6 +276,7 @@ require get_theme_file_path( 'inc/palette.php' );
 require get_theme_file_path( 'inc/links.php' );
 require get_theme_file_path( 'inc/fonts.php' );
 require get_theme_file_path( 'inc/logo.php' );
+require get_theme_file_path( 'inc/site-parts.php' );
 require get_theme_file_path( 'inc/hiz.php' );
 require get_theme_file_path( 'inc/erisim.php' );
 require get_theme_file_path( 'inc/onbellek.php' );

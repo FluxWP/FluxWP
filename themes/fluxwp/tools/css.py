@@ -27,7 +27,7 @@ CSS = os.path.join(ROOT, "assets", "css")
 PARTS = os.path.join(CSS, "parts")
 JS = os.path.join(ROOT, "assets", "js")
 ORDER = ["base", "icons", "cards", "slider", "sections", "page", "post", "news", "video", "donate", "legal", "table",
-         "about", "search", "cookie", "woo", "shop", "cart", "account", "login", "pay", "auth", "end"]
+         "about", "contact", "search", "cookie", "woo", "shop", "cart", "account", "login", "pay", "auth", "end"]
 BUDGET = {"base": 45 * 1024}
 JS_BUDGET = {"main": 8 * 1024}
 

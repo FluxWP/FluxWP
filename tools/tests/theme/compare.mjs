@@ -61,6 +61,7 @@ async function settle( page ) {
 const FREEZE = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}';
 
 async function shoot( page, dir, name, { full = true, styles = true, widths = WIDTHS } = {} ) {
+	await page.screenshot( { fullPage: full } ); // The first one may still lack pictures below the fold.
 	for ( const w of widths ) {
 		await page.setViewportSize( { width: w, height: 900 } );
 		for ( const sch of SCHEMES ) {
