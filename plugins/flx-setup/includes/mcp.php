@@ -214,7 +214,7 @@ function flxk_mcp_tools( $tools ) {
 		'aliases'     => array( 'preset_revert' ), // Flux Setup 0.x öneksiz adı.
 		'source'      => 'flx-setup',
 		'title'       => 'Değişikliği geri al',
-		'description' => 'flxk_preset_history\'deki bir çalıştırmayı (run) geri alır. Sonradan elle değiştirilen değerlere dokunmaz.',
+		'description' => 'flxk_preset_history\'deki bir çalıştırmayı (run) geri alır. Sonradan elle değiştirilen değerlere dokunmaz. Dış MCP\'den yalnız "MCP doğrudan uygulasın" açıkken çalışır.',
 		'cap'         => $cap,
 		'schema'      => array(
 			'type'       => 'object',
@@ -222,6 +222,12 @@ function flxk_mcp_tools( $tools ) {
 			'required'   => array( 'run' ),
 		),
 		'run'         => function ( $args ) {
+			if ( flxk_is_external_mcp() && ! flxk_settings()['mcp_direct'] ) { // Geri alma da siteyi değiştirir (oluşturulan sayfalar çöpe gider).
+				return array(
+					'error' => 'Dış istemci onaysız geri alamaz. Yönetici Görünüm › Ön ayarlar › Geçmiş\'ten geri alır.',
+					'url'   => flxk_admin_url(),
+				);
+			}
 			$r = flxk_revert_run( sanitize_text_field( (string) ( $args['run'] ?? '' ) ) );
 			return is_wp_error( $r ) ? array( 'error' => $r->get_error_message() ) : $r;
 		},

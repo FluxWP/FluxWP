@@ -74,7 +74,6 @@ function flxk_own_blog( array $item ) {
 	return $id && 'publish' === get_post_status( $id ) && (string) get_post_meta( $id, '_flxk_key', true ) !== (string) ( $item['key'] ?? '' ) ? $id : 0;
 }
 
-/** Ön ayarın açmadığı, sitede karşılığı olan sayfalar: [ anahtar => ID ]. Bağlantılar onlara gider. */
 /**
  * Değer tek başına bir gönderme ("@page:iletisim") ve gösterdiği şey ne sitede ne de bu planda var. Böyle bir değer
  * yazılmaz: sahibinin seçtiği sayfa 0 ile silinmesin.
@@ -98,6 +97,7 @@ function flxk_ref_missing( $v, $new, array $p ) {
 	return true;
 }
 
+/** Ön ayarın açmadığı, sitede karşılığı olan sayfalar: [ anahtar => ID ]. Bağlantılar onlara gider. */
 function flxk_own_pages( array $p ) {
 	$out = array();
 	foreach ( (array) ( $p['content'] ?? array() ) as $item ) {

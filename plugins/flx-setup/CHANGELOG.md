@@ -9,7 +9,7 @@
 - **Geri alma eksiksiz:** sayfa içeriği, menü, ayarlar ve revizyonlar uygulamadan önceki haline döner. Oluşturulan sayfalar çöp kutusuna gider.
 - Kurum profiliniz boşsa sitenizdeki ad, slogan, logo, telefon, e-posta ve sosyal hesaplar önerilir.
 - Bir ön ayar birden çok başlangıç sunabilir (dernek, işletme, mağaza gibi).
-- Dışarıdaki yapay zekâ araçlarının (MCP) sayfa bölümlerinde yaptığı değişiklikler Ön ayarlar'da onayınızı bekler; bölüm bölüm bakıp bir kısmını onaylayabilirsiniz. Yeni `flxk_site_gaps` aracı eksik ya da boş sayfaları bulup önerir.
+- Dışarıdaki yapay zekâ araçlarının (MCP) sayfa bölümlerinde yaptığı değişiklikler Ön ayarlar'da onayınızı bekler; bölüm bölüm bakıp bir kısmını onaylayabilirsiniz. Dış araçlar uygulanmış bir değişikliği de sizden habersiz geri alamaz. Yeni `flxk_site_gaps` aracı eksik ya da boş sayfaları bulup önerir.
 - Ön ayarın sürümü değişince, sitede olmayan bir sayfayı gösteren ayar artık var olan seçimi (ör. yazılar sayfası) boşaltmaz.
 - Geçmiş yapılanı anlatır ("Eklendi", "Değişti").
 - Eski ön ayarlar değişmeden çalışır. Bölümlü sayfalar için Flux Blocks 0.6.0 gerekir.
