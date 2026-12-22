@@ -412,12 +412,13 @@ input:is([type=checkbox],[type=radio])[type=checkbox][role=switch][aria-invalid=
 @media (pointer: coarse) { input:is([type=checkbox],[type=radio]) { width: 24px; height: 24px; min-width: 24px; } input[type=checkbox][role=switch] { width: 46px; height: 28px; min-width: 46px; } input[type=checkbox][role=switch]::before { width: 22px; height: 22px; } input[type=checkbox][role=switch]:checked::before { transform: translateX(18px); } input[type=radio]::before { width: 10px; height: 10px; } }
 @media (prefers-reduced-motion: reduce) { input:is([type=checkbox],[type=radio]), input:is([type=checkbox],[type=radio])::before { transition: none; } }
 /* Check bileşeni: etiketli onay kutusu / radyo / anahtar */
-.chk{display:flex;align-items:flex-start;gap:12px;margin:0;font-size:var(--flux-font-md);line-height:1.45;color:var(--flux-text);cursor:pointer;text-align:left}
-.chk input{margin:2px 0 0;flex:none}
+.chk{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:var(--flux-font-md);line-height:1.45;color:var(--flux-text);cursor:pointer;text-align:start}
+/* [type]: the admin theme gives every check box a margin of its own (Flux Admin admin.css). */
+.chk>input[type]{margin:2px 0 0;flex:none}
 .chk.is-disabled{cursor:default}
 .chk__text{flex:1 1 auto;min-width:0;padding-top:2px}
 .chk__text small{display:block;margin-top:2px;font-size:.86em;color:var(--flux-text-muted)}
-.chk__msg{margin:6px 0 0 36px;color:var(--flux-danger);font-size:var(--flux-font-sm);font-weight:700}
+.chk__msg{margin:6px 0 0;margin-inline-start:calc(var(--flux-check-size,20px) + 10px);color:var(--flux-danger);font-size:var(--flux-font-sm);font-weight:700}
 
 /* tarih seçici: React ekranlarında renkler --flux-* belirteçlerinden (koyu renkler date.css'te) */
 .flx-dp:not([data-theme=dark]),.flx-dp-shade:not([data-theme=dark]){--flx-dp-bg:var(--flux-surface,#fff);--flx-dp-ink:var(--flux-text,#0F172A);--flx-dp-muted:var(--flux-text-muted,#64748B);--flx-dp-line:var(--flux-border,#E2E6EC);--flx-dp-p:var(--flux-primary,#1F2937);--flx-dp-on:var(--flux-primary-contrast,#fff);--flx-dp-hov:var(--flux-hover,#F1F3F5)}

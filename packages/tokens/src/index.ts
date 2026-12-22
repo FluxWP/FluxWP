@@ -87,16 +87,35 @@ const ADMIN_TONES: Record<Exclude<keyof BrandTones, Plate>, string> = {
   onDanger: '--flxa-on-danger',
 };
 
+/** Flux Admin's variable for each surface and text colour, so a screen's cards and fields look like the rest of the panel. */
+const ADMIN_SURFACES = {
+  bg: '--flxa-bg',
+  surface: '--flxa-card',
+  surface2: '--flxa-surface-2',
+  surface3: '--flxa-surface-3',
+  border: '--flxa-border',
+  text: '--flxa-text',
+  textMuted: '--flxa-muted',
+  sidebar: '--flxa-side',
+  sidebarText: '--flxa-text',
+  sidebarActive: '--flxa-sel',
+} as const satisfies Partial<Record<ColorKey, string>>;
+
 /**
- * Web: `--flux-*` CSS değişkenleri. The brand colour and its tones follow Flux Admin when it dresses the page
- * (`var(--flxa-…)`); without it (or on a public page) the values computed from `brand` apply.
+ * Web: `--flux-*` CSS değişkenleri. Surfaces, text, the brand colour and its tones follow Flux Admin when it dresses
+ * the page (`var(--flxa-…)`); without it (or on a public page) the values computed from `brand` apply. `panel: false`
+ * keeps the computed values: a screen with its own light / dark switch that differs from the panel's.
  */
-export function toCssVars(mode: ThemeMode, brand: BrandColors): Record<string, string> {
+export function toCssVars(mode: ThemeMode, brand: BrandColors, panel = true): Record<string, string> {
   const vars: Record<string, string> = {};
-  for (const [k, v] of Object.entries(themeColors(mode, brand))) vars[`--flux-${kebab(k)}`] = v;
+  const put = (key: string, value: string, admin?: string) => {
+    vars[`--flux-${kebab(key)}`] = admin && panel ? `var(${admin}, ${value})` : value;
+  };
+  const colors = themeColors(mode, brand);
+  const surfaces: Partial<Record<string, string>> = ADMIN_SURFACES;
+  for (const [k, v] of Object.entries(colors)) put(k, v, surfaces[k]);
   const tones = brandTones(mode, brand);
-  for (const [k, v] of Object.entries(ADMIN_TONES) as [keyof typeof ADMIN_TONES, string][]) vars[`--flux-${kebab(k)}`] = `var(${v}, ${tones[k]})`;
-  // Plates sit on the screen's own surface, which is not the panel's tinted one, so they are mixed here.
+  for (const [k, v] of Object.entries(ADMIN_TONES) as [keyof typeof ADMIN_TONES, string][]) put(k, tones[k], v);
   for (const [k, share] of Object.entries(PLATES[mode])) vars[`--flux-${kebab(k)}`] = `color-mix(in srgb, var(--flux-primary-text) ${Math.round(share * 100)}%, var(--flux-surface))`;
   vars['--flux-primary-contrast'] = vars['--flux-on-primary'] ?? brand.primaryContrast;
   for (const [k, v] of Object.entries(space)) vars[`--flux-space-${k}`] = `${v}px`;

@@ -1854,6 +1854,11 @@
 		dgDone.forEach(function (x) { x[0].style.removeProperty(x[1]); if (x[2]) x[0].style.setProperty(x[1], x[2], x[3]); });
 		dgDone = [];
 	}
+	// A React screen colours itself from the panel's variables (docs/flx-admin/TEMA.md): correcting it costs a scan per
+	// update and leaves stale inline colours behind. Other content inside one (.flx-raw: PHP forms, previews) is still corrected.
+	function dgOwn(e) { return !!(e.closest && e.closest('.flux-root')) && !e.closest('.flx-raw'); }
+	// A small box with a colour of its own is a sample (palette, label colour): it shows that colour in both themes.
+	function dgSample(e, r) { return r.width <= 64 && r.height <= 64 && !!e.style.backgroundColor && !hasText(e); }
 	var SIDES = ['Top', 'Right', 'Bottom', 'Left'];
 	function inFlux(e) {
 		for (var x = e; x && x !== d.body; x = x.parentElement) {
@@ -1885,7 +1890,7 @@
 		var svgs = root.getElementsByTagName('svg'), n = Math.min(svgs.length, 400), budget = 4000;
 		for (var i = 0; i < n && budget > 0; i++) {
 			var sv = svgs[i];
-			if (sv.ownerSVGElement) continue; // iç içe svg, dıştaki ile taranır
+			if (sv.ownerSVGElement || dgOwn(sv)) continue; // iç içe svg, dıştaki ile taranır
 			var r = sv.getBoundingClientRect();
 			if (!r.width || !r.height) continue;
 			var eb = effBg(sv.parentElement || sv, darkBg);
@@ -1927,13 +1932,13 @@
 		var n = Math.min(list.length, 6000), todo = [], darkBg = [];
 		for (var i = 0; i < n; i++) {
 			var e = list[i];
-			if (DG_SKIP.test(e.tagName.toUpperCase()) || e instanceof SVGElement) continue;
+			if (DG_SKIP.test(e.tagName.toUpperCase()) || e instanceof SVGElement || dgOwn(e)) continue;
 			var cs = getComputedStyle(e);
 			if (cs.display === 'none') continue;
 			var bg = rgb(cs.backgroundColor);
 			if (bg && bg.a > 0.5 && lum(bg) > 0.8 && cs.backgroundImage === 'none') {
 				var r = e.getBoundingClientRect();
-				if (r.width * r.height > 900 || e.tagName === 'TD' || e.tagName === 'TR') {
+				if ((r.width * r.height > 900 && !dgSample(e, r)) || e.tagName === 'TD' || e.tagName === 'TR') {
 					todo.push([e, 'background-color', sat(bg) > 14 ? 'var(--flxa-surface-2)' : 'var(--flxa-surface)']);
 					darkBg.push(e);
 					var bc = rgb(cs.borderTopColor);
@@ -1976,11 +1981,13 @@
 		var list = [];
 		for (var i = 0; i < muts.length && list.length < 3000; i++) {
 			var m = muts[i];
+			if (dgOwn(m.target) && !(m.target.querySelector && m.target.querySelector('.flx-raw'))) continue;
 			if (m.type === 'attributes') { dgPush(list, m.target, true); continue; }
 			dgPush(list, m.target, false);
 			for (var j = 0; j < m.addedNodes.length; j++) dgPush(list, m.addedNodes[j], true);
 		}
 		if (list.length) dgScan(list);
+		return list.length > 0;
 	}
 	var dgT;
 	function dgLater() { clearTimeout(dgT); dgT = setTimeout(dgScan, 250); }
@@ -1991,8 +1998,7 @@
 		var wpb = d.getElementById('wpbody');
 		if (wpb) {
 			var dgMo = new MutationObserver(function (muts) {
-				if (!dgOn()) return;
-				dgChanged(muts);
+				if (!dgOn() || !dgChanged(muts)) return;
 				dgMo.takeRecords(); // korumanın kendi style yazımları yeniden tarama tetiklemesin
 				dgLater();
 			});
