@@ -4,6 +4,6 @@ mutation FlxCertificateRenderMissing($input: FlxCertificateRenderMissingInput!) 
     failed
     queued
     left
-    errors { field message }
+    errors { code field message }
   }
 }

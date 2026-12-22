@@ -1,6 +1,6 @@
 mutation FlxCertificateTemplateThumb($input: FlxCertificateTemplateThumbInput!) {
   flxCertificateTemplateThumb(input: $input) {
     template { databaseId thumbUrl }
-    errors { field message }
+    errors { code field message }
   }
 }

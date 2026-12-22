@@ -8,6 +8,6 @@ mutation FlxCertificateQueueStep($input: FlxCertificateQueueStepInput!) {
     adding
     counts { total queued processing sent failed cancelled }
     dueIn
-    errors { message }
+    errors { code field message }
   }
 }

@@ -1,6 +1,6 @@
 mutation FlxCertificateEcardsImport($input: FlxCertificateEcardsImportInput!) {
   flxCertificateEcardsImport(input: $input) {
     added
-    errors { field message }
+    errors { code field message }
   }
 }

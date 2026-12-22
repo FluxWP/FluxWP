@@ -1,6 +1,6 @@
 mutation FlxCertificateTemplateSave($input: FlxCertificateTemplateSaveInput!) {
   flxCertificateTemplateSave(input: $input) {
     template { databaseId }
-    errors { field message }
+    errors { code field message }
   }
 }

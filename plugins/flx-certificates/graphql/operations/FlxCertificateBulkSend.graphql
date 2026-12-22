@@ -6,6 +6,6 @@ mutation FlxCertificateBulkSend($input: FlxCertificateBulkSendInput!) {
     total
     left
     busy
-    errors { field message }
+    errors { code field message }
   }
 }

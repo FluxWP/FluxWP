@@ -2,6 +2,6 @@ mutation FlxCertificateEventSave($input: FlxCertificateEventSaveInput!) {
   flxCertificateEventSave(input: $input) {
     event { databaseId }
     adopted
-    errors { field message }
+    errors { code field message }
   }
 }

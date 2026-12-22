@@ -7,6 +7,6 @@ mutation FlxCertificateBulkPreview($input: FlxCertificateBulkPreviewInput!) {
       samples { recipient recipientName subject body }
       skipped { who reason }
     }
-    errors { field message }
+    errors { code field message }
   }
 }

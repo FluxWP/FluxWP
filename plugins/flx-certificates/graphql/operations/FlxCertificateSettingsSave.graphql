@@ -1,6 +1,6 @@
 mutation FlxCertificateSettingsSave($input: FlxCertificateSettingsSaveInput!) {
   flxCertificateSettingsSave(input: $input) {
     settings { ...FlxCertificateSettingsAll }
-    errors { field message }
+    errors { code field message }
   }
 }

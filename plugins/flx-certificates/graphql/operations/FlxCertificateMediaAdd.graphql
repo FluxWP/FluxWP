@@ -1,6 +1,6 @@
 mutation FlxCertificateMediaAdd($input: FlxCertificateMediaAddInput!) {
   flxCertificateMediaAdd(input: $input) {
     media { ...FlxCertificateMediaItem }
-    errors { field message }
+    errors { code field message }
   }
 }
