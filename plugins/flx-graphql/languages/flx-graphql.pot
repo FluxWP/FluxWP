@@ -12,167 +12,7 @@ msgid "Settings"
 msgstr ""
 
 #: includes/admin.php
-msgid "You do not have permission to do this."
-msgstr ""
-
-#: includes/admin.php
-msgid "One GraphQL API for the FluxWP plugins. Screens in wp-admin, the FluxWP desktop and mobile apps and a headless front end all read the same typed schema."
-msgstr ""
-
-#: includes/admin.php
-msgid "Settings saved."
-msgstr ""
-
-#: includes/admin.php
-msgid "The separate WPGraphQL plugin was deactivated; the built-in copy is in use."
-msgstr ""
-
-#: includes/admin.php
-msgid "Status"
-msgstr ""
-
-#: includes/admin.php
-msgid "Endpoint"
-msgstr ""
-
-#: includes/admin.php
-msgid "WPGraphQL"
-msgstr ""
-
-#: includes/admin.php
-msgid "%s (built in)"
-msgstr ""
-
-#: includes/admin.php
-msgid "%s (separate plugin)"
-msgstr ""
-
-#: includes/admin.php
-msgid "not loaded"
-msgstr ""
-
-#: includes/admin.php
-msgid "working"
-msgstr ""
-
-#: includes/admin.php
-msgid "off"
-msgstr ""
-
-#: includes/admin.php
-msgid "Known queries"
-msgstr ""
-
-#: includes/admin.php
-msgid "%1$d from %2$d packages"
-msgstr ""
-
-#: includes/admin.php
-msgid "Upload endpoint"
-msgstr ""
-
-#: includes/admin.php
 msgid "Use the Flux GraphQL version"
-msgstr ""
-
-#: includes/admin.php
-msgid "Open GraphiQL IDE"
-msgstr ""
-
-#: includes/admin.php
-msgid "Access"
-msgstr ""
-
-#: includes/admin.php
-msgid "Only queries shipped with FluxWP packages (recommended)"
-msgstr ""
-
-#: includes/admin.php
-msgid "Administrators may also send any query"
-msgstr ""
-
-#: includes/admin.php
-msgid "Anyone may send any query (public headless API)"
-msgstr ""
-
-#: includes/admin.php
-msgid "Which queries run"
-msgstr ""
-
-#: includes/admin.php
-msgid "Persisted queries keep the API small and let LiteSpeed cache public reads."
-msgstr ""
-
-#: includes/admin.php
-msgid "Front-end origins"
-msgstr ""
-
-#: includes/admin.php
-msgid "Sites allowed to call /graphql from the browser, one per line. This site is always allowed."
-msgstr ""
-
-#: includes/admin.php
-msgid "GraphiQL IDE for administrators"
-msgstr ""
-
-#: includes/admin.php
-msgid "Also lets administrators run any query while it is on."
-msgstr ""
-
-#: includes/admin.php
-msgid "Public schema introspection"
-msgstr ""
-
-#: includes/admin.php
-msgid "Administrators can always read the schema."
-msgstr ""
-
-#: includes/admin.php
-msgid "Debug messages for administrators"
-msgstr ""
-
-#: includes/admin.php
-msgid "Limits"
-msgstr ""
-
-#: includes/admin.php
-msgid "Deepest nesting"
-msgstr ""
-
-#: includes/admin.php
-msgid "Highest complexity"
-msgstr ""
-
-#: includes/admin.php
-msgid "Records per page"
-msgstr ""
-
-#: includes/admin.php
-msgid "Queries per batch"
-msgstr ""
-
-#: includes/admin.php
-msgid "Public cache"
-msgstr ""
-
-#: includes/admin.php
-msgid "sec"
-msgstr ""
-
-#: includes/admin.php
-msgid "Largest upload"
-msgstr ""
-
-#: includes/admin.php
-msgid "The FluxWP form fields could not load. Reinstall Flux GraphQL."
-msgstr ""
-
-#: includes/admin.php
-msgid "Shared hosting: keep the limits low. A query that goes over them is refused before it runs."
-msgstr ""
-
-#: includes/admin.php
-msgid "Save"
 msgstr ""
 
 #: includes/checks.php
@@ -225,6 +65,102 @@ msgstr ""
 
 #: includes/loader.php
 msgid "You are not allowed to manage plugins."
+msgstr ""
+
+#: includes/locale.php
+msgid "Select date"
+msgstr ""
+
+#: includes/locale.php
+msgid "Today"
+msgstr ""
+
+#: includes/locale.php
+msgid "Tomorrow"
+msgstr ""
+
+#: includes/locale.php
+msgid "Next week"
+msgstr ""
+
+#: includes/locale.php
+msgid "In 2 weeks"
+msgstr ""
+
+#: includes/locale.php
+msgid "This Friday"
+msgstr ""
+
+#: includes/locale.php
+msgid "No date"
+msgstr ""
+
+#: includes/locale.php
+msgid "Clear"
+msgstr ""
+
+#: includes/locale.php
+msgid "Cancel"
+msgstr ""
+
+#: includes/locale.php
+msgid "Apply"
+msgstr ""
+
+#: includes/locale.php
+msgid "Month"
+msgstr ""
+
+#: includes/locale.php
+msgid "Time"
+msgstr ""
+
+#: includes/locale.php
+msgid "Previous month"
+msgstr ""
+
+#: includes/locale.php
+msgid "Next month"
+msgstr ""
+
+#: includes/locale.php
+msgid "Previous year"
+msgstr ""
+
+#: includes/locale.php
+msgid "Next year"
+msgstr ""
+
+#: includes/locale.php
+msgid "Choose month"
+msgstr ""
+
+#: includes/locale.php
+msgid "Choose year"
+msgstr ""
+
+#: includes/locale.php
+msgid "OK"
+msgstr ""
+
+#: includes/locale.php
+msgid "Close"
+msgstr ""
+
+#: includes/locale.php
+msgid "Are you sure?"
+msgstr ""
+
+#: includes/locale.php
+msgid "Notice"
+msgstr ""
+
+#: includes/locale.php
+msgid "This cannot be undone."
+msgstr ""
+
+#: includes/locale.php
+msgid "To confirm, type %s"
 msgstr ""
 
 #: includes/screens.php
@@ -289,6 +225,534 @@ msgstr ""
 
 #: includes/upload.php
 msgid "The uploaded file was not found. Upload it again."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "The user making the request and what they may do."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Whether the request is signed in."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "User ID; empty for a visitor."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Display name; empty for a visitor."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Whether the user manages the site (manage_options)."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Capabilities from the FluxWP catalog that the user has."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Whether the user has this capability."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Capability name, e.g. flxg_use."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "A capability a FluxWP package checks."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "What the capability allows, in the user's language."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Group label (usually the package); empty when not given."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Package slug that declares it; empty when not given."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "Whether the current user has it."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "The user making the request. A visitor gets loggedIn false and no capabilities."
+msgstr ""
+
+#: includes/kit/caps.php
+msgid "The FluxWP capability catalog, with what the current user has."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Where a page sits in a list."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "More records follow this page."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Records come before this page."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Cursor of the first record on this page."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Cursor of the last record on this page; pass it as \"after\" for the next page."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "One %s in a list, with its cursor."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Opaque cursor of this record."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "The record."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "A page of %s records."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Records with their cursors."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Records of this page."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Paging information."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "All matching records (null when counting would be slow)."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Records per page (at most %d)."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "Cursor to continue after (pageInfo.endCursor)."
+msgstr ""
+
+#: includes/kit/connection.php
+msgid "The page cursor is not valid."
+msgstr ""
+
+#: includes/kit/errors.php
+msgid "Please sign in again."
+msgstr ""
+
+#: includes/kit/errors.php
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: includes/kit/errors.php
+msgid "The record was not found."
+msgstr ""
+
+#: includes/kit/errors.php
+msgid "Some fields are not valid."
+msgstr ""
+
+#: includes/kit/errors.php
+msgid "The record was changed by someone else. Reload and try again."
+msgstr ""
+
+#: includes/kit/errors.php
+msgid "Too many requests. Wait a moment and try again."
+msgstr ""
+
+#: includes/kit/errors.php
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: includes/kit/persisted.php
+msgid "This query is not known to the site. Update the app or the FluxWP packages."
+msgstr ""
+
+#: includes/kit/persisted.php
+msgid "Only queries shipped with FluxWP packages may run on this site."
+msgstr ""
+
+#: includes/kit/registry.php
+msgid "The ID is not valid."
+msgstr ""
+
+#: includes/kit/registry.php
+msgid "Global ID."
+msgstr ""
+
+#: includes/kit/registry.php
+msgid "Database ID."
+msgstr ""
+
+#: includes/kit/registry.php
+msgid "Input problems to show next to the form fields. Empty when the mutation succeeded."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "Panel settings of the installed FluxWP packages (from flx_settings_schema)."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "Panel settings of the installed FluxWP packages."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "Changes panel settings. Only the groups and fields you send are written."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "Settings after the change."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "This setting cannot be changed here."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "Changes to %s. Only the fields you send are changed."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "A list or object is expected."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "This choice is not available."
+msgstr ""
+
+#: includes/kit/settings-types.php
+msgid "Enter a colour like #1F6FEB."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Free-form JSON value (object, list, string, number or boolean)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "A problem with the input of a mutation, shown next to the form field."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Stable code: INVALID_INPUT, CONFLICT, …"
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Message in the user's language."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Input field (dotted path) the problem belongs to."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "A point in time with labels in the user's language."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "ISO 8601 in UTC (2026-11-15T14:59:00Z)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Unix timestamp."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Date and time for display, in the site time zone and the user's language."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Relative time for display (\"5 minutes ago\")."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Date only, in the site time zone and the user's language."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Compact date and time for tables (16.10.2026 14:24 in Turkish)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "An amount of money."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Amount in the currency unit (150.5)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "ISO 4217 code (TRY, USD)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Amount with the currency sign for display."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "A phone number."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "E.164 form (+905301234567); empty when the number is not valid."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Digits only (905301234567)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Number as entered, for display."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "A stored file."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "File ID (upload ID or the package's own ID)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "File name."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "MIME type."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Size in bytes."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Download address (may need the same sign-in)."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "The file is an image."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Thumbnail address for images."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "A person (donor, customer, contact). Flux CRM owns the record; other packages return it."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Person ID in the shared people table."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Full name."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "E-mail address."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Phone number."
+msgstr ""
+
+#: includes/kit/types.php
+msgid "Picture address."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Which queries run over HTTP."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Only queries shipped with FluxWP packages."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Administrators may also send any query."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Anyone may send any query."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Which WPGraphQL answers the requests."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "The copy inside Flux GraphQL."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "A separately installed WPGraphQL plugin."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "None is loaded."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Result of a check."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Works."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Works, but deserves a look."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Does not work."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "For information."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Settings of Flux GraphQL."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "The GraphiQL IDE is on; administrators may send any query while it is."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Visitors may read the schema."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Administrators get debug messages in the answers."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Deepest nesting of a query that FluxWP does not ship (3–50)."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Highest complexity of a query that FluxWP does not ship (100–20000)."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Most records one page of a list returns (10–100)."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Most queries in one request (1–50)."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Seconds a public read may be cached; 0 = never."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Other sites whose pages may call the endpoint."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Largest upload in megabytes (1–512)."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "A check of the GraphQL server."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Stable name of the check."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "What is checked, in the user's language."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Result."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "The result in words, in the user's language."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "State of the GraphQL server."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Address of the GraphQL API."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Address files are uploaded to."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Version of that WPGraphQL; empty when none is loaded."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Its version is one FluxWP works with."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Queries the active packages ship."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Active packages that ship queries."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Address of the GraphiQL IDE; empty while it is off."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "One-time address that deactivates the separate WPGraphQL plugin; empty when there is none or the user may not do that."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Checks of the server."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Changes the settings of Flux GraphQL. Fields you leave out stay as they are; numbers are kept inside their range."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Turn the GraphiQL IDE on or off."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Let visitors read the schema."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Send debug messages to administrators."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "Other sites whose pages may call the endpoint (https://www.example.com); replaces the list."
+msgstr ""
+
+#: includes/graphql/panel.php
+msgid "State of the server after the change."
 msgstr ""
 
 #: includes/woo/cart-schema.php
@@ -823,347 +1287,7 @@ msgstr ""
 msgid "The cart could not be changed. Please reload the page."
 msgstr ""
 
-#: includes/kit/caps.php
-msgid "The user making the request and what they may do."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Whether the request is signed in."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "User ID; empty for a visitor."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Display name; empty for a visitor."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Whether the user manages the site (manage_options)."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Capabilities from the FluxWP catalog that the user has."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Whether the user has this capability."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Capability name, e.g. flxg_use."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "A capability a FluxWP package checks."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "What the capability allows, in the user's language."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Group label (usually the package); empty when not given."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Package slug that declares it; empty when not given."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "Whether the current user has it."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "The user making the request. A visitor gets loggedIn false and no capabilities."
-msgstr ""
-
-#: includes/kit/caps.php
-msgid "The FluxWP capability catalog, with what the current user has."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Where a page sits in a list."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "More records follow this page."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Records come before this page."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Cursor of the first record on this page."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Cursor of the last record on this page; pass it as \"after\" for the next page."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "One %s in a list, with its cursor."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Opaque cursor of this record."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "The record."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "A page of %s records."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Records with their cursors."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Records of this page."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Paging information."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "All matching records (null when counting would be slow)."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Records per page (at most %d)."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "Cursor to continue after (pageInfo.endCursor)."
-msgstr ""
-
-#: includes/kit/connection.php
-msgid "The page cursor is not valid."
-msgstr ""
-
-#: includes/kit/errors.php
-msgid "Please sign in again."
-msgstr ""
-
-#: includes/kit/errors.php
-msgid "The record was not found."
-msgstr ""
-
-#: includes/kit/errors.php
-msgid "Some fields are not valid."
-msgstr ""
-
-#: includes/kit/errors.php
-msgid "The record was changed by someone else. Reload and try again."
-msgstr ""
-
-#: includes/kit/errors.php
-msgid "Too many requests. Wait a moment and try again."
-msgstr ""
-
-#: includes/kit/errors.php
-msgid "Something went wrong. Please try again."
-msgstr ""
-
-#: includes/kit/persisted.php
-msgid "This query is not known to the site. Update the app or the FluxWP packages."
-msgstr ""
-
-#: includes/kit/persisted.php
-msgid "Only queries shipped with FluxWP packages may run on this site."
-msgstr ""
-
-#: includes/kit/registry.php
-msgid "The ID is not valid."
-msgstr ""
-
-#: includes/kit/registry.php
-msgid "Global ID."
-msgstr ""
-
-#: includes/kit/registry.php
-msgid "Database ID."
-msgstr ""
-
-#: includes/kit/registry.php
-msgid "Input problems to show next to the form fields. Empty when the mutation succeeded."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "Panel settings of the installed FluxWP packages (from flx_settings_schema)."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "Panel settings of the installed FluxWP packages."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "Changes panel settings. Only the groups and fields you send are written."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "Settings after the change."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "This setting cannot be changed here."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "Changes to %s. Only the fields you send are changed."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "A list or object is expected."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "This choice is not available."
-msgstr ""
-
-#: includes/kit/settings-types.php
-msgid "Enter a colour like #1F6FEB."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Free-form JSON value (object, list, string, number or boolean)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "A problem with the input of a mutation, shown next to the form field."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Stable code: INVALID_INPUT, CONFLICT, …"
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Message in the user's language."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Input field (dotted path) the problem belongs to."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "A point in time with labels in the user's language."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "ISO 8601 in UTC (2026-11-15T14:59:00Z)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Unix timestamp."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Date and time for display, in the site time zone and the user's language."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Relative time for display (\"5 minutes ago\")."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Date only, in the site time zone and the user's language."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Compact date and time for tables (16.10.2026 14:24 in Turkish)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "An amount of money."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Amount in the currency unit (150.5)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "ISO 4217 code (TRY, USD)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Amount with the currency sign for display."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "A phone number."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "E.164 form (+905301234567); empty when the number is not valid."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Digits only (905301234567)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Number as entered, for display."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "A stored file."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "File ID (upload ID or the package's own ID)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "File name."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "MIME type."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Size in bytes."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Download address (may need the same sign-in)."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "The file is an image."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Thumbnail address for images."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "A person (donor, customer, contact). Flux CRM owns the record; other packages return it."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Person ID in the shared people table."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Full name."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "E-mail address."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Phone number."
-msgstr ""
-
-#: includes/kit/types.php
-msgid "Picture address."
+#: includes/services/class-flxgql-panel-service.php
+msgid "This is not a site address: %s. Write it like https://www.example.com, without a path."
 msgstr ""
 

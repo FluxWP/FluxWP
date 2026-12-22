@@ -1,0 +1,15 @@
+mutation FlxGraphqlSettingsUpdate($input: FlxGraphqlSettingsUpdateInput!) {
+  flxGraphqlSettingsUpdate(input: $input) {
+    settings {
+      ...FlxGraphqlSettingsFields
+    }
+    status {
+      ...FlxGraphqlStatusFields
+    }
+    errors {
+      code
+      message
+      field
+    }
+  }
+}

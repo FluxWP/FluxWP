@@ -14,6 +14,7 @@
  *   wp              WordPress types (posts, users, media, menus …), WPGraphQL's connections and mutations
  *   settings        FlxSettings… (kit/settings-types.php)
  *   cart            FlxCart… (woo/cart-schema.php)
+ *   panel           FlxGraphql… of the settings screen (graphql/panel.php)
  *
  * The root types, Node and the small shared types of the kit are always registered.
  *
@@ -320,6 +321,7 @@ final class FLXGQL_Parts {
 			$own = array(
 				'flx_gql_register_settings_types' => 'settings',
 				'flx_gql_register_cart_schema'    => 'cart',
+				'flx_gql_register_panel_schema'   => 'panel',
 			);
 			return is_string( $callback ) ? $own[ $callback ] ?? '' : '';
 		}

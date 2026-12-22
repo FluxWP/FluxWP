@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Rows of Flux GraphQL.
  *
- * @return array<int,array<string,string>>
+ * @return list<array<string,string>>
  */
 function flx_gql_check_rows(): array {
 	$source = __( 'Flux GraphQL', 'flx-graphql' );
@@ -93,11 +93,10 @@ add_action(
 		if ( 'external' !== $s['source'] || $s['ok'] || ! current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
-		$url = wp_nonce_url( admin_url( 'admin-post.php?action=flxgql_use_embedded' ), 'flxgql_use_embedded' );
 		echo '<div class="notice notice-error"><p>';
 		/* translators: %s: WPGraphQL version. */
 		echo esc_html( sprintf( __( 'Flux GraphQL: the separately installed WPGraphQL %s is not supported, so FluxWP GraphQL screens are off.', 'flx-graphql' ), '' !== $s['version'] ? $s['version'] : '?' ) );
-		echo ' <a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Use the Flux GraphQL version', 'flx-graphql' ) . '</a>';
+		echo ' <a class="button button-primary" href="' . esc_url( flx_gql_use_embedded_url() ) . '">' . esc_html__( 'Use the Flux GraphQL version', 'flx-graphql' ) . '</a>';
 		echo '</p></div>';
 	}
 );

@@ -1,0 +1,24 @@
+/* Settings › Flux GraphQL on FluxWP tokens; controls and cards come from ReUI. */
+.flxgq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.flxgq-form,.flxgq-stack{display:grid;gap:16px;min-width:0}
+.flxgq-notice{margin:0 0 16px}
+.flxgq-field{display:grid;gap:6px;min-width:0}
+.flxgq-field .cn-select-trigger{width:100%}
+.flxgq-hint,.flxgq-error{margin:0;color:var(--flux-text-muted);font-size:12.5px;line-height:1.5}
+.flxgq-error{color:var(--flux-danger)}
+.flxgq-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.flxgq-limits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.flxgq-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:0}
+.flxgq-facts dt{color:var(--flux-text-muted)}
+.flxgq-facts dd{margin:0;overflow-wrap:anywhere}
+.flxgq-facts code{padding:2px 6px;border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-family:var(--flux-font-mono,monospace);font-size:12.5px}
+.flxgq-checks{margin:0;padding:0;list-style:none}
+.flxgq-checks li{display:flex;gap:10px;margin:0;padding:12px 0;border-top:1px solid var(--flux-border);color:var(--flux-text-muted)}
+.flxgq-checks li:last-child{padding-bottom:0}
+.flxgq-checks svg{flex:none;margin-top:2px}
+.flxgq-checks div{display:grid;gap:2px;min-width:0}
+.flxgq-checks strong{color:var(--flux-text);font-weight:600}
+.flxgq-checks .is-ok svg{color:var(--flux-success)}
+.flxgq-checks .is-warning svg{color:var(--flux-warning)}
+.flxgq-checks .is-error svg{color:var(--flux-danger)}
+@media (max-width:480px){.flxgq-facts{grid-template-columns:minmax(0,1fr);gap:2px}.flxgq-facts dd{margin-bottom:8px}}

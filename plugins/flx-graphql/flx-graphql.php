@@ -62,7 +62,16 @@ require_once FLXGQL_DIR . 'includes/woo/class-flxgql-cart.php';
 require_once FLXGQL_DIR . 'includes/woo/cart-schema.php';
 FLXGQL_Store_Api::init();
 add_action( 'flx_gql_register_core', 'flx_gql_register_cart_schema', 40 );
+// Settings › Flux GraphQL.
+add_action( 'flx_gql_register_core', 'flx_gql_register_panel_schema', 50 );
 require_once FLXGQL_DIR . 'includes/checks.php';
+
+/**
+ * Registers the types of the settings screen.
+ */
+function flx_gql_register_panel_schema(): void {
+	require_once FLXGQL_DIR . 'includes/graphql/panel.php';
+}
 
 // WPGraphQL returns only a localized message. Mark this pre-execution rejection
 // so the navigator never replays a mutation on a resolver or permissions error.

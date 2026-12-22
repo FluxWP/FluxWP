@@ -541,6 +541,150 @@ type FlxFile {
   url: String
 }
 
+"""A check of the GraphQL server."""
+type FlxGraphqlCheck {
+  """Stable name of the check."""
+  id: String!
+  """What is checked, in the user&#039;s language."""
+  label: String!
+  """The result in words, in the user&#039;s language."""
+  message: String!
+  """Result."""
+  status: FlxGraphqlCheckStatus!
+}
+
+"""Result of a check."""
+enum FlxGraphqlCheckStatus {
+  """Does not work."""
+  ERROR
+  """For information."""
+  INFO
+  """Works."""
+  OK
+  """Works, but deserves a look."""
+  WARNING
+}
+
+"""Which queries run over HTTP."""
+enum FlxGraphqlQueryMode {
+  """Administrators may also send any query."""
+  ADMINS
+  """Anyone may send any query."""
+  OPEN
+  """Only queries shipped with FluxWP packages."""
+  STRICT
+}
+
+"""Settings of Flux GraphQL."""
+type FlxGraphqlSettings {
+  """Most queries in one request (1–50)."""
+  batchLimit: Int!
+  """Seconds a public read may be cached; 0 = never."""
+  cacheTtl: Int!
+  """Other sites whose pages may call the endpoint."""
+  corsOrigins: [String!]!
+  """Administrators get debug messages in the answers."""
+  debug: Boolean!
+  """The GraphiQL IDE is on; administrators may send any query while it is."""
+  ide: Boolean!
+  """Visitors may read the schema."""
+  introspection: Boolean!
+  """Highest complexity of a query that FluxWP does not ship (100–20000)."""
+  maxComplexity: Int!
+  """Deepest nesting of a query that FluxWP does not ship (3–50)."""
+  maxDepth: Int!
+  """Most records one page of a list returns (10–100)."""
+  maxPage: Int!
+  """Which queries run over HTTP."""
+  queryMode: FlxGraphqlQueryMode!
+  """Largest upload in megabytes (1–512)."""
+  uploadMaxMb: Int!
+}
+
+"""Input for the flxGraphqlSettingsUpdate mutation."""
+input FlxGraphqlSettingsUpdateInput {
+  """Most queries in one request (1–50)."""
+  batchLimit: Int
+  """Seconds a public read may be cached; 0 = never."""
+  cacheTtl: Int
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Other sites whose pages may call the endpoint (https://www.example.com); replaces the list.
+  """
+  corsOrigins: [String!]
+  """Send debug messages to administrators."""
+  debug: Boolean
+  """Turn the GraphiQL IDE on or off."""
+  ide: Boolean
+  """Let visitors read the schema."""
+  introspection: Boolean
+  """Highest complexity of a query that FluxWP does not ship (100–20000)."""
+  maxComplexity: Int
+  """Deepest nesting of a query that FluxWP does not ship (3–50)."""
+  maxDepth: Int
+  """Most records one page of a list returns (10–100)."""
+  maxPage: Int
+  """Which queries run over HTTP."""
+  queryMode: FlxGraphqlQueryMode
+  """Largest upload in megabytes (1–512)."""
+  uploadMaxMb: Int
+}
+
+"""The payload for the flxGraphqlSettingsUpdate mutation."""
+type FlxGraphqlSettingsUpdatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Settings after the change."""
+  settings: FlxGraphqlSettings!
+  """State of the server after the change."""
+  status: FlxGraphqlStatus!
+}
+
+"""Which WPGraphQL answers the requests."""
+enum FlxGraphqlSource {
+  """The copy inside Flux GraphQL."""
+  EMBEDDED
+  """A separately installed WPGraphQL plugin."""
+  EXTERNAL
+  """None is loaded."""
+  NONE
+}
+
+"""State of the GraphQL server."""
+type FlxGraphqlStatus {
+  """Checks of the server."""
+  checks: [FlxGraphqlCheck!]!
+  """Address of the GraphQL API."""
+  endpoint: String!
+  """Address of the GraphiQL IDE; empty while it is off."""
+  ideUrl: String
+  """Active packages that ship queries."""
+  packageCount: Int!
+  """Queries the active packages ship."""
+  queryCount: Int!
+  """Which WPGraphQL answers the requests."""
+  source: FlxGraphqlSource!
+  """Address files are uploaded to."""
+  uploadEndpoint: String!
+  """
+  One-time address that deactivates the separate WPGraphQL plugin; empty when there is none or the user may not do that.
+  """
+  useEmbeddedUrl: String
+  """Version of that WPGraphQL; empty when none is loaded."""
+  version: String
+  """Its version is one FluxWP works with."""
+  working: Boolean!
+}
+
 """An amount of money."""
 type FlxMoney {
   """Amount in the currency unit (150.5)."""
@@ -756,6 +900,13 @@ extend type RootMutation {
     input: FlxCartShippingRateSelectInput!
   ): FlxCartShippingRateSelectPayload
   """
+  Changes the settings of Flux GraphQL. Fields you leave out stay as they are; numbers are kept inside their range.
+  """
+  flxGraphqlSettingsUpdate(
+    """Input for the flxGraphqlSettingsUpdate mutation"""
+    input: FlxGraphqlSettingsUpdateInput!
+  ): FlxGraphqlSettingsUpdatePayload
+  """
   Changes panel settings. Only the groups and fields you send are written.
   """
   flxSettingsUpdate(
@@ -771,6 +922,10 @@ extend type RootQuery {
   The shopper&#039;s cart (Cart-Token session or the WooCommerce session cookie). Never cached.
   """
   flxCart: FlxCart!
+  """Settings of Flux GraphQL."""
+  flxGraphqlSettings: FlxGraphqlSettings!
+  """State of the GraphQL server."""
+  flxGraphqlStatus: FlxGraphqlStatus!
   """Panel settings of the installed FluxWP packages."""
   flxSettings: FlxSettings!
   """

@@ -204,6 +204,13 @@ function flx_gql_deactivate(): void {
 }
 
 /**
+ * Address of the action below, for a button.
+ */
+function flx_gql_use_embedded_url(): string {
+	return add_query_arg( '_wpnonce', wp_create_nonce( 'flxgql_use_embedded' ), admin_url( 'admin-post.php?action=flxgql_use_embedded' ) );
+}
+
+/**
  * Admin action: deactivate the separately installed WPGraphQL so the embedded copy loads.
  */
 add_action(

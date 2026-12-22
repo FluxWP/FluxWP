@@ -7,6 +7,7 @@
 //   wp         the types of WordPress itself (WPGraphQL core: Post, User, MediaItem …)
 //   settings   the types made from flx_settings_schema (FlxSettings…)
 //   cart       the WooCommerce cart types of Flux GraphQL (FlxCart…)
+//   panel      the types of the Flux GraphQL settings screen (FlxGraphql…)
 // What Flux GraphQL always registers (root types, Node, FlxPerson, FlxUserError, scalars …) is not listed.
 //
 // The package an operation belongs to is always loaded, so only operations that need something else are written:
@@ -63,6 +64,9 @@ export function ownership(parts: Part[]): Ownership {
 const ALWAYS = new Set(['RootQuery', 'RootMutation', 'Node']);
 const KIT = 'plugins/flx-graphql';
 
+/** Part of Flux GraphQL's own schema a type (FlxCart…) or root field (flxCart…) belongs to; '' = always there. */
+const kitPart = (name: string): string => (/^flxCart/i.test(name) ? 'cart' : /^flxGraphql/i.test(name) ? 'panel' : '');
+
 export class Needs {
   /** Part → parts its types refer to. */
   private readonly references = new Map<string, Set<string>>();
@@ -99,7 +103,7 @@ export class Needs {
     const owner = this.owners.types.get(name);
     if (owner === undefined) return ''; // A built-in scalar.
     if (owner === '') return name.startsWith('Flx') ? '' : 'wp';
-    if (owner === KIT) return name.startsWith('FlxCart') ? 'cart' : '';
+    if (owner === KIT) return kitPart(name);
     return owner.split('/')[1] ?? '';
   }
 
@@ -109,7 +113,7 @@ export class Needs {
     if (type.startsWith('FlxSettings') || (ALWAYS.has(type) && field.startsWith('flxSettings'))) return 'settings';
     const owner = this.owners.fields.get(`${type}.${field}`);
     if (owner === undefined || owner === '') return ALWAYS.has(type) ? (type === 'Node' ? '' : 'wp') : this.partOfType(type);
-    if (owner === KIT) return ALWAYS.has(type) && field.startsWith('flxCart') ? 'cart' : this.partOfType(type);
+    if (owner === KIT) return ALWAYS.has(type) ? kitPart(field) : this.partOfType(type);
     return owner.split('/')[1] ?? '';
   }
 

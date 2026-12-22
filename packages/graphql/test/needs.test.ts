@@ -16,6 +16,7 @@ type FlxBlocks { html: String! }
 type FlxSeo { title: String! }
 type FlxSettings { general: String }
 type FlxCart { total: String! }
+type FlxGraphqlSettings { maxPage: Int! }
 type FlxContact implements Node & FlxPerson { id: ID! name: String! }
 type FlxHolder implements FlxPerson { name: String! contact: FlxContact }
 type FlxTask implements Node { id: ID! title: String! owner: User person: FlxPerson contact: FlxContact }
@@ -30,6 +31,7 @@ type RootQuery {
   flxContact(id: ID!): FlxContact
   flxSettings: FlxSettings
   flxCart: FlxCart
+  flxGraphqlSettings: FlxGraphqlSettings
 }
 type RootMutation { flxTaskUpdate(input: FlxTaskUpdateInput!): FlxTaskUpdatePayload }
 `;
@@ -40,8 +42,10 @@ const owners: Record<string, string> = {
   FlxUserError: KIT,
   FlxSettings: KIT,
   FlxCart: KIT,
+  FlxGraphqlSettings: KIT,
   'RootQuery.flxSettings': KIT,
   'RootQuery.flxCart': KIT,
+  'RootQuery.flxGraphqlSettings': KIT,
   FlxBlocks: 'plugins/flx-blocks',
   'ContentNode.flxBlocks': 'plugins/flx-blocks',
   FlxSeo: 'plugins/flx-seo',
@@ -79,9 +83,10 @@ describe('what a shipped operation needs', () => {
     expect(of('query FlxA { post(id: 1) { flxSeo { title } } }')).toEqual(['flx-seo', 'flx-tasks', 'wp']);
   });
 
-  it('knows the generated settings and the cart', () => {
+  it('knows the generated settings, the cart and the settings screen of Flux GraphQL', () => {
     expect(of('query FlxA { flxSettings { general } }')).toEqual(['flx-tasks', 'settings']);
     expect(of('query FlxA { flxCart { total } }')).toEqual(['cart', 'flx-tasks']);
+    expect(of('query FlxA { flxGraphqlSettings { maxPage } }', 'flx-graphql')).toEqual(['panel']);
   });
 
   it('follows the variables: an input brings the packages of its fields', () => {

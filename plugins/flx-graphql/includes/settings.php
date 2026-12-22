@@ -67,6 +67,15 @@ function flx_gql_opt( string $key ) {
 }
 
 /**
+ * Whether a text is the address of a site (scheme, host and port), as front-end origins are given.
+ *
+ * @param string $text What was typed.
+ */
+function flx_gql_is_origin( string $text ): bool {
+	return 1 === preg_match( '#^https?://[a-z0-9.-]+(:\d+)?/?$#i', $text );
+}
+
+/**
  * Validates raw panel input into a settings array.
  *
  * @param array<string,mixed> $in Raw input.
@@ -81,9 +90,8 @@ function flx_gql_sanitize_settings( array $in ): array {
 
 	$origins = array();
 	foreach ( preg_split( '/[\s,]+/', flx_gql_str( $in['cors_origins'] ?? '' ) ) ?: array() as $o ) {
-		$o = untrailingslashit( trim( $o ) );
-		if ( preg_match( '#^https?://[a-z0-9.-]+(:\d+)?$#i', $o ) ) {
-			$origins[] = strtolower( $o );
+		if ( flx_gql_is_origin( $o ) ) {
+			$origins[] = strtolower( untrailingslashit( $o ) );
 		}
 	}
 

@@ -411,23 +411,30 @@ function flx_admin_screen_menu_item( string $page ): ?array {
 }
 
 /**
- * Label of the top-level menu item a screen sits under, as the left menu shows it (translated, renamed by
- * Flux Admin), without its count badge. Empty when the page is not in the menu.
+ * The name the left menu gives the package of a screen (translated, renamed by Flux Admin): the label of the
+ * top-level item it sits under, or its own label inside a WordPress menu (Settings, Users…), which names
+ * something else. Without its count badge; empty when the page is not in the menu.
  *
  * @param string $page Page slug.
  */
 function flx_admin_screen_menu_label( string $page ): string {
 	global $menu;
 	$entry = flx_admin_screen_menu_entry( $page );
-	$top   = $entry && '' !== $entry['parent'] ? $entry['parent'] : ( $entry['slug'] ?? $page );
-	foreach ( is_array( $menu ) ? $menu : array() as $it ) {
-		if ( is_array( $it ) && $top === flx_gql_str( $it[2] ?? '' ) ) {
-			// Count badges (<span class="awaiting-mod">3</span>) are not part of the name.
-			$label = (string) preg_replace( '#<span\b.*$#is', '', flx_gql_str( $it[0] ?? '' ) );
-			return trim( html_entity_decode( wp_strip_all_tags( $label ), ENT_QUOTES, 'UTF-8' ) );
+	$name  = null;
+	if ( $entry && str_ends_with( $entry['parent'], '.php' ) ) {
+		$name = $entry['item'][0] ?? '';
+	} else {
+		$top = $entry && '' !== $entry['parent'] ? $entry['parent'] : ( $entry['slug'] ?? $page );
+		foreach ( is_array( $menu ) ? $menu : array() as $it ) {
+			if ( is_array( $it ) && $top === flx_gql_str( $it[2] ?? '' ) ) {
+				$name = $it[0] ?? '';
+				break;
+			}
 		}
 	}
-	return '';
+	// Count badges (<span class="awaiting-mod">3</span>) are not part of the name.
+	$label = (string) preg_replace( '#<span\b.*$#is', '', flx_gql_str( $name ) );
+	return trim( html_entity_decode( wp_strip_all_tags( $label ), ENT_QUOTES, 'UTF-8' ) );
 }
 
 /**

@@ -1,5 +1,9 @@
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: tr_TR\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr ""
+"Project-Id-Version: Flux GraphQL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tr_TR\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Flux GraphQL"
 msgstr "Flux GraphQL"
@@ -7,128 +11,8 @@ msgstr "Flux GraphQL"
 msgid "Settings"
 msgstr "Ayarlar"
 
-msgid "You do not have permission to do this."
-msgstr "Bunu yapmaya yetkiniz yok."
-
-msgid "One GraphQL API for the FluxWP plugins. Screens in wp-admin, the FluxWP desktop and mobile apps and a headless front end all read the same typed schema."
-msgstr "FluxWP eklentileri için tek GraphQL API. wp-admin ekranları, FluxWP masaüstü ve mobil uygulamaları ve headless ön yüz aynı tipli şemayı okur."
-
-msgid "Settings saved."
-msgstr "Ayarlar kaydedildi."
-
-msgid "The separate WPGraphQL plugin was deactivated; the built-in copy is in use."
-msgstr "Ayrı WPGraphQL eklentisi devre dışı bırakıldı; yerleşik kopya kullanılıyor."
-
-msgid "Status"
-msgstr "Durum"
-
-msgid "Endpoint"
-msgstr "Adres"
-
-msgid "WPGraphQL"
-msgstr "WPGraphQL"
-
-msgid "%s (built in)"
-msgstr "%s (yerleşik)"
-
-msgid "%s (separate plugin)"
-msgstr "%s (ayrı eklenti)"
-
-msgid "not loaded"
-msgstr "yüklenmedi"
-
-msgid "working"
-msgstr "çalışıyor"
-
-msgid "off"
-msgstr "kapalı"
-
-msgid "Known queries"
-msgstr "Tanınan sorgular"
-
-msgid "%1$d from %2$d packages"
-msgstr "%2$d paketten %1$d"
-
-msgid "Upload endpoint"
-msgstr "Yükleme adresi"
-
 msgid "Use the Flux GraphQL version"
 msgstr "Flux GraphQL sürümünü kullan"
-
-msgid "Open GraphiQL IDE"
-msgstr "GraphiQL IDE'yi aç"
-
-msgid "Access"
-msgstr "Erişim"
-
-msgid "Only queries shipped with FluxWP packages (recommended)"
-msgstr "Yalnız FluxWP paketleriyle gelen sorgular (önerilen)"
-
-msgid "Administrators may also send any query"
-msgstr "Yöneticiler her sorguyu da gönderebilir"
-
-msgid "Anyone may send any query (public headless API)"
-msgstr "Herkes her sorguyu gönderebilir (herkese açık headless API)"
-
-msgid "Which queries run"
-msgstr "Hangi sorgular çalışır"
-
-msgid "Persisted queries keep the API small and let LiteSpeed cache public reads."
-msgstr "Kayıtlı sorgular API'yi dar tutar ve herkese açık okumaların LiteSpeed önbelleğine girmesini sağlar."
-
-msgid "Front-end origins"
-msgstr "Ön yüz adresleri"
-
-msgid "Sites allowed to call /graphql from the browser, one per line. This site is always allowed."
-msgstr "Tarayıcıdan /graphql çağırabilecek siteler, her satıra bir tane. Bu site her zaman izinlidir."
-
-msgid "GraphiQL IDE for administrators"
-msgstr "Yöneticiler için GraphiQL IDE"
-
-msgid "Also lets administrators run any query while it is on."
-msgstr "Açıkken yöneticiler her sorguyu da çalıştırabilir."
-
-msgid "Public schema introspection"
-msgstr "Herkese açık şema okuma (introspection)"
-
-msgid "Administrators can always read the schema."
-msgstr "Yöneticiler şemayı her zaman okuyabilir."
-
-msgid "Debug messages for administrators"
-msgstr "Yöneticiler için hata ayıklama mesajları"
-
-msgid "Limits"
-msgstr "Sınırlar"
-
-msgid "Deepest nesting"
-msgstr "En derin iç içelik"
-
-msgid "Highest complexity"
-msgstr "En yüksek karmaşıklık"
-
-msgid "Records per page"
-msgstr "Sayfa başına kayıt"
-
-msgid "Queries per batch"
-msgstr "Toplu istekte sorgu"
-
-msgid "Public cache"
-msgstr "Herkese açık önbellek"
-
-msgid "sec"
-msgstr "sn"
-
-msgid "Largest upload"
-msgstr "En büyük yükleme"
-
-msgid "The FluxWP form fields could not load. Reinstall Flux GraphQL."
-msgstr "FluxWP form alanları yüklenemedi. Flux GraphQL'i yeniden kurun."
-
-msgid "Shared hosting: keep the limits low. A query that goes over them is refused before it runs."
-msgstr "Paylaşımlı barındırmada sınırları düşük tutun. Sınırı aşan sorgu çalışmadan reddedilir."
-
-msgid "Save"
-msgstr "Kaydet"
 
 msgid "GraphQL server"
 msgstr "GraphQL sunucusu"
@@ -154,11 +38,6 @@ msgstr "GraphQL sorguları"
 msgid "Anyone may send any GraphQL query. Keep this only for a public headless front end; depth and complexity limits still apply."
 msgstr "Herkes her GraphQL sorgusunu gönderebilir. Bunu yalnız herkese açık bir headless ön yüz için açık tutun; derinlik ve karmaşıklık sınırları yine geçerlidir."
 
-msgid "Only queries shipped with FluxWP packages run (%d known)."
-msgid_plural "Only queries shipped with FluxWP packages run (%d known)."
-msgstr[0] "Yalnız FluxWP paketleriyle gelen sorgular çalışır (%d tanınan)."
-msgstr[1] "Yalnız FluxWP paketleriyle gelen sorgular çalışır (%d tanınan)."
-
 msgid "GraphQL types"
 msgstr "GraphQL tipleri"
 
@@ -167,6 +46,132 @@ msgstr "Bazı GraphQL alanları FluxWP kurallarına uymadığı için reddedildi
 
 msgid "Flux GraphQL: the separately installed WPGraphQL %s is not supported, so FluxWP GraphQL screens are off."
 msgstr "Flux GraphQL: ayrı kurulmuş WPGraphQL %s desteklenmiyor, bu yüzden FluxWP GraphQL ekranları kapalı."
+
+msgid "Only queries shipped with FluxWP packages run (%d known)."
+msgstr "Yalnız FluxWP paketleriyle gelen sorgular çalışır (%d tanınan)."
+
+msgid "You are not allowed to manage plugins."
+msgstr "Eklentileri yönetmeye yetkiniz yok."
+
+msgid "Select date"
+msgstr "Tarih seçin"
+
+msgid "Today"
+msgstr "Bugün"
+
+msgid "Tomorrow"
+msgstr "Yarın"
+
+msgid "Next week"
+msgstr "Gelecek hafta"
+
+msgid "In 2 weeks"
+msgstr "2 hafta sonra"
+
+msgid "This Friday"
+msgstr "Bu cuma"
+
+msgid "No date"
+msgstr "Tarih yok"
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgid "Apply"
+msgstr "Uygula"
+
+msgid "Month"
+msgstr "Ay"
+
+msgid "Time"
+msgstr "Saat"
+
+msgid "Previous month"
+msgstr "Önceki ay"
+
+msgid "Next month"
+msgstr "Sonraki ay"
+
+msgid "Previous year"
+msgstr "Önceki yıl"
+
+msgid "Next year"
+msgstr "Sonraki yıl"
+
+msgid "Choose month"
+msgstr "Ay seçin"
+
+msgid "Choose year"
+msgstr "Yıl seçin"
+
+msgid "OK"
+msgstr "Tamam"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Are you sure?"
+msgstr "Emin misiniz?"
+
+msgid "Notice"
+msgstr "Bilgi"
+
+msgid "This cannot be undone."
+msgstr "Bu işlem geri alınamaz."
+
+msgid "To confirm, type %s"
+msgstr "Onaylamak için %s yazın"
+
+msgid "This screen needs JavaScript."
+msgstr "Bu ekran JavaScript gerektirir."
+
+msgid "Loading the screen…"
+msgstr "Ekran yükleniyor…"
+
+msgid "A separately installed WPGraphQL plugin is active and FluxWP cannot use it. Deactivate it under Plugins; FluxWP has its own copy."
+msgstr "Ayrı kurulmuş bir WPGraphQL eklentisi etkin ve FluxWP onu kullanamıyor. Eklentiler sayfasından devre dışı bırakın; FluxWP kendi kopyasını taşır."
+
+msgid "Flux GraphQL is not ready on this site. Check Flux GraphQL under Plugins."
+msgstr "Flux GraphQL bu sitede hazır değil. Eklentiler sayfasında Flux GraphQL'i kontrol edin."
+
+msgid "The screen files of this plugin are missing. Update or reinstall the plugin."
+msgstr "Bu eklentinin ekran dosyaları eksik. Eklentiyi güncelleyin ya da yeniden kurun."
+
+msgid "If the plugin was just updated, the browser or site cache may still hold old files. Hard-reload the page (Ctrl/Cmd + Shift + R); if it persists, purge the site cache."
+msgstr "Eklenti yeni güncellendiyse tarayıcı ya da site önbelleği eski dosyaları tutuyor olabilir. Sayfayı sert yenileyin (Ctrl/Cmd + Shift + R); sürerse site önbelleğini temizleyin."
+
+msgid "This screen could not be loaded"
+msgstr "Bu ekran yüklenemedi"
+
+msgid "Reload page"
+msgstr "Sayfayı yenile"
+
+msgid "Uploads are not accepted for this screen."
+msgstr "Bu ekran için dosya yüklenemez."
+
+msgid "You do not have permission to upload files here."
+msgstr "Buraya dosya yüklemeye yetkiniz yok."
+
+msgid "Too many uploads. Wait a few minutes and try again."
+msgstr "Çok fazla yükleme. Birkaç dakika bekleyip yeniden deneyin."
+
+msgid "The file did not arrive. Try again."
+msgstr "Dosya ulaşmadı. Yeniden deneyin."
+
+msgid "The file is larger than %s."
+msgstr "Dosya %s boyutundan büyük."
+
+msgid "This file type is not allowed."
+msgstr "Bu dosya türüne izin verilmiyor."
+
+msgid "The file could not be saved on the server."
+msgstr "Dosya sunucuya kaydedilemedi."
+
+msgid "The uploaded file was not found. Upload it again."
+msgstr "Yüklenen dosya bulunamadı. Yeniden yükleyin."
 
 msgid "The user making the request and what they may do."
 msgstr "İsteği yapan kullanıcı ve yapabildikleri."
@@ -263,6 +268,9 @@ msgstr "Sayfa imleci geçerli değil."
 
 msgid "Please sign in again."
 msgstr "Lütfen yeniden giriş yapın."
+
+msgid "You do not have permission to do this."
+msgstr "Bunu yapmaya yetkiniz yok."
 
 msgid "The record was not found."
 msgstr "Kayıt bulunamadı."
@@ -426,56 +434,140 @@ msgstr "Telefon numarası."
 msgid "Picture address."
 msgstr "Resim adresi."
 
-msgid "You are not allowed to manage plugins."
-msgstr "Eklentileri yönetmeye yetkiniz yok."
+msgid "Which queries run over HTTP."
+msgstr "HTTP üzerinden hangi sorguların çalışacağı."
 
-msgid "This screen needs JavaScript."
-msgstr "Bu ekran JavaScript gerektirir."
+msgid "Only queries shipped with FluxWP packages."
+msgstr "Yalnız FluxWP paketleriyle gelen sorgular."
 
-msgid "Loading the screen…"
-msgstr "Ekran yükleniyor…"
+msgid "Administrators may also send any query."
+msgstr "Yöneticiler ayrıca istedikleri sorguyu gönderebilir."
 
-msgid "A separately installed WPGraphQL plugin is active and FluxWP cannot use it. Deactivate it under Plugins; FluxWP has its own copy."
-msgstr "Ayrı kurulmuş bir WPGraphQL eklentisi etkin ve FluxWP onu kullanamıyor. Eklentiler sayfasından devre dışı bırakın; FluxWP kendi kopyasını taşır."
+msgid "Anyone may send any query."
+msgstr "Herkes istediği sorguyu gönderebilir."
 
-msgid "Flux GraphQL is not ready on this site. Check Flux GraphQL under Plugins."
-msgstr "Flux GraphQL bu sitede hazır değil. Eklentiler sayfasında Flux GraphQL'i kontrol edin."
+msgid "Which WPGraphQL answers the requests."
+msgstr "İstekleri hangi WPGraphQL'in yanıtladığı."
 
-msgid "The screen files of this plugin are missing. Update or reinstall the plugin."
-msgstr "Bu eklentinin ekran dosyaları eksik. Eklentiyi güncelleyin ya da yeniden kurun."
+msgid "The copy inside Flux GraphQL."
+msgstr "Flux GraphQL'in içindeki kopya."
 
-msgid "If the plugin was just updated, the browser or site cache may still hold old files. Hard-reload the page (Ctrl/Cmd + Shift + R); if it persists, purge the site cache."
-msgstr "Eklenti yeni güncellendiyse tarayıcı ya da site önbelleği eski dosyaları tutuyor olabilir. Sayfayı sert yenileyin (Ctrl/Cmd + Shift + R); sürerse site önbelleğini temizleyin."
+msgid "A separately installed WPGraphQL plugin."
+msgstr "Ayrıca kurulmuş bir WPGraphQL eklentisi."
 
-msgid "This screen could not be loaded"
-msgstr "Bu ekran yüklenemedi"
+msgid "None is loaded."
+msgstr "Hiçbiri yüklü değil."
 
-msgid "Reload page"
-msgstr "Sayfayı yenile"
+msgid "Result of a check."
+msgstr "Bir kontrolün sonucu."
 
-msgid "Uploads are not accepted for this screen."
-msgstr "Bu ekran için dosya yüklenemez."
+msgid "Works."
+msgstr "Çalışıyor."
 
-msgid "You do not have permission to upload files here."
-msgstr "Buraya dosya yüklemeye yetkiniz yok."
+msgid "Works, but deserves a look."
+msgstr "Çalışıyor ama bakılması gerekir."
 
-msgid "Too many uploads. Wait a few minutes and try again."
-msgstr "Çok fazla yükleme. Birkaç dakika bekleyip yeniden deneyin."
+msgid "Does not work."
+msgstr "Çalışmıyor."
 
-msgid "The file did not arrive. Try again."
-msgstr "Dosya ulaşmadı. Yeniden deneyin."
+msgid "For information."
+msgstr "Bilgi için."
 
-msgid "The file is larger than %s."
-msgstr "Dosya %s boyutundan büyük."
+msgid "Settings of Flux GraphQL."
+msgstr "Flux GraphQL ayarları."
 
-msgid "This file type is not allowed."
-msgstr "Bu dosya türüne izin verilmiyor."
+msgid "The GraphiQL IDE is on; administrators may send any query while it is."
+msgstr "GraphiQL IDE açık; açık olduğu sürece yöneticiler istedikleri sorguyu gönderebilir."
 
-msgid "The file could not be saved on the server."
-msgstr "Dosya sunucuya kaydedilemedi."
+msgid "Visitors may read the schema."
+msgstr "Ziyaretçiler şemayı okuyabilir."
 
-msgid "The uploaded file was not found. Upload it again."
-msgstr "Yüklenen dosya bulunamadı. Yeniden yükleyin."
+msgid "Administrators get debug messages in the answers."
+msgstr "Yöneticiler yanıtlarda hata ayıklama iletilerini görür."
+
+msgid "Deepest nesting of a query that FluxWP does not ship (3–50)."
+msgstr "FluxWP ile gelmeyen bir sorgunun en derin iç içeliği (3–50)."
+
+msgid "Highest complexity of a query that FluxWP does not ship (100–20000)."
+msgstr "FluxWP ile gelmeyen bir sorgunun en yüksek karmaşıklığı (100–20000)."
+
+msgid "Most records one page of a list returns (10–100)."
+msgstr "Bir liste sayfasının döndürdüğü en çok kayıt (10–100)."
+
+msgid "Most queries in one request (1–50)."
+msgstr "Bir istekteki en çok sorgu (1–50)."
+
+msgid "Seconds a public read may be cached; 0 = never."
+msgstr "Herkese açık bir okumanın önbellekte kalacağı saniye; 0 = hiç."
+
+msgid "Other sites whose pages may call the endpoint."
+msgstr "Sayfaları uç noktayı çağırabilen diğer siteler."
+
+msgid "Largest upload in megabytes (1–512)."
+msgstr "Megabayt olarak en büyük yükleme (1–512)."
+
+msgid "A check of the GraphQL server."
+msgstr "GraphQL sunucusunun bir kontrolü."
+
+msgid "Stable name of the check."
+msgstr "Kontrolün değişmeyen adı."
+
+msgid "What is checked, in the user's language."
+msgstr "Kullanıcının dilinde, neyin kontrol edildiği."
+
+msgid "Result."
+msgstr "Sonuç."
+
+msgid "The result in words, in the user's language."
+msgstr "Kullanıcının dilinde, sonucun açıklaması."
+
+msgid "State of the GraphQL server."
+msgstr "GraphQL sunucusunun durumu."
+
+msgid "Address of the GraphQL API."
+msgstr "GraphQL API'sinin adresi."
+
+msgid "Address files are uploaded to."
+msgstr "Dosyaların yüklendiği adres."
+
+msgid "Version of that WPGraphQL; empty when none is loaded."
+msgstr "O WPGraphQL'in sürümü; hiçbiri yüklü değilse boş."
+
+msgid "Its version is one FluxWP works with."
+msgstr "Sürümü FluxWP ile çalışan bir sürüm."
+
+msgid "Queries the active packages ship."
+msgstr "Etkin paketlerle gelen sorgular."
+
+msgid "Active packages that ship queries."
+msgstr "Sorgu getiren etkin paketler."
+
+msgid "Address of the GraphiQL IDE; empty while it is off."
+msgstr "GraphiQL IDE'nin adresi; kapalıyken boş."
+
+msgid "One-time address that deactivates the separate WPGraphQL plugin; empty when there is none or the user may not do that."
+msgstr "Ayrı WPGraphQL eklentisini devre dışı bırakan tek kullanımlık adres; böyle bir eklenti yoksa ya da kullanıcının yetkisi yoksa boş."
+
+msgid "Checks of the server."
+msgstr "Sunucunun kontrolleri."
+
+msgid "Changes the settings of Flux GraphQL. Fields you leave out stay as they are; numbers are kept inside their range."
+msgstr "Flux GraphQL ayarlarını değiştirir. Verilmeyen alanlar olduğu gibi kalır; sayılar kendi aralığında tutulur."
+
+msgid "Turn the GraphiQL IDE on or off."
+msgstr "GraphiQL IDE'yi açar ya da kapatır."
+
+msgid "Let visitors read the schema."
+msgstr "Ziyaretçilerin şemayı okumasına izin verir."
+
+msgid "Send debug messages to administrators."
+msgstr "Yöneticilere hata ayıklama iletileri gönderir."
+
+msgid "Other sites whose pages may call the endpoint (https://www.example.com); replaces the list."
+msgstr "Sayfaları uç noktayı çağırabilen diğer siteler (https://www.example.com); listenin yerine geçer."
+
+msgid "State of the server after the change."
+msgstr "Değişiklikten sonra sunucunun durumu."
 
 msgid "A name and value shown under a cart line (variation attribute or line detail)."
 msgstr "Sepet satırının altında görünen ad ve değer (varyasyon özelliği ya da satır ayrıntısı)."
@@ -876,74 +968,6 @@ msgstr "Sepetinizin süresi doldu. Lütfen sayfayı yenileyin."
 msgid "The cart could not be changed. Please reload the page."
 msgstr "Sepet değiştirilemedi. Lütfen sayfayı yenileyin."
 
-msgid "Select date"
-msgstr "Tarih seçin"
+msgid "This is not a site address: %s. Write it like https://www.example.com, without a path."
+msgstr "Bu bir site adresi değil: %s. https://www.example.com gibi, yol eklemeden yazın."
 
-msgid "Today"
-msgstr "Bugün"
-
-msgid "Tomorrow"
-msgstr "Yarın"
-
-msgid "Next week"
-msgstr "Gelecek hafta"
-
-msgid "In 2 weeks"
-msgstr "2 hafta sonra"
-
-msgid "This Friday"
-msgstr "Bu cuma"
-
-msgid "No date"
-msgstr "Tarih yok"
-
-msgid "Clear"
-msgstr "Temizle"
-
-msgid "Cancel"
-msgstr "Vazgeç"
-
-msgid "Apply"
-msgstr "Uygula"
-
-msgid "Month"
-msgstr "Ay"
-
-msgid "Time"
-msgstr "Saat"
-
-msgid "Previous month"
-msgstr "Önceki ay"
-
-msgid "Next month"
-msgstr "Sonraki ay"
-
-msgid "Previous year"
-msgstr "Önceki yıl"
-
-msgid "Next year"
-msgstr "Sonraki yıl"
-
-msgid "Choose month"
-msgstr "Ay seçin"
-
-msgid "Choose year"
-msgstr "Yıl seçin"
-
-msgid "OK"
-msgstr "Tamam"
-
-msgid "Close"
-msgstr "Kapat"
-
-msgid "Are you sure?"
-msgstr "Emin misiniz?"
-
-msgid "Notice"
-msgstr "Bilgi"
-
-msgid "This cannot be undone."
-msgstr "Bu işlem geri alınamaz."
-
-msgid "To confirm, type %s"
-msgstr "Onaylamak için %s yazın"
