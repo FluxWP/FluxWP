@@ -1,7 +1,8 @@
 /* Theme Settings and System Check on FluxWP tokens (wp-admin and the app). */
 .flxt-app{--flxt-bd:var(--flux-border);--flxt-mut:var(--flux-text-muted);--flxt-ac:var(--flux-primary);--flxt-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxt-app h2{font-size:16px;font-weight:600;margin:0 0 6px;display:block}
-.flxt-app a{color:var(--flxt-ac)}
+.flxt-app a{color:var(--flux-primary-text,var(--flxt-ac))}
+.flxt-app a:where(:hover){color:var(--flux-link-hover)}
 .flxt-lead{color:var(--flxt-mut);max-width:760px;margin:12px 0 16px}
 .flxt-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxt-card);border:1px solid var(--flxt-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:12px 0}
 .flxt-notice.is-error{border-left-color:var(--flux-danger)}
@@ -16,7 +17,7 @@
 .flxt-app select{width:auto;min-width:min(220px,100%);height:34px;padding:0 10px}
 .flxt-app input[type=text],.flxt-app input[type=email]{height:34px;padding-block:0}
 .flxt-app textarea{min-height:76px;resize:vertical}
-.flxt-app input:focus,.flxt-app select:focus,.flxt-app textarea:focus{outline:2px solid color-mix(in srgb,var(--flxt-ac) 45%,transparent);outline-offset:0;border-color:var(--flxt-ac)}
+.flxt-app input:where(:not([type=checkbox],[type=radio])):focus,.flxt-app select:focus,.flxt-app textarea:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
 .flxt-app .is-invalid{border-color:var(--flux-danger)!important}
 .flxt-err{margin:6px 0 0;color:var(--flux-danger);font-size:13px}
 .flxt-code{font-family:var(--flux-font-mono,monospace)}
@@ -24,7 +25,7 @@
 .flxt-choice{display:block;margin:0 0 10px}
 .flxt-choice input{margin-right:8px}
 .flxt-choice .flxt-desc{display:block;margin:2px 0 0;padding-inline-start:24px}
-.flxt-choice.is-disabled{opacity:.6}
+.flxt-choice.is-disabled{opacity:.85}
 .flxt-inline{display:flex;gap:8px;flex-wrap:wrap}
 .flxt-inline input{flex:1;min-width:150px}
 .flxt-color{display:flex;gap:8px;align-items:center}
@@ -33,17 +34,23 @@
 .flxt-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .flxt-dirty{font-size:13px;color:var(--flxt-mut)}
 .flxt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--flxt-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;white-space:nowrap;text-decoration:none;cursor:pointer}
-.flxt-btn:hover:not(:disabled){border-color:var(--flxt-ac)}
+.flxt-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxt-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxt-btn:active:not(:disabled){background:var(--flux-press)}
+.flxt-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)}
+.flxt-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
 .flxt-btn.is-primary{background:var(--flxt-ac);border-color:var(--flxt-ac);color:var(--flux-primary-contrast,#fff);font-weight:600}
 .flxt-btn.is-small{min-height:26px;padding:0 8px;font-size:12px}
 .flxt-btn:disabled{opacity:.6;cursor:default}
 .flxt-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
-.flxt-logos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;border-radius:10px;background:#1f2b2c;min-height:44px;max-width:720px}
+.flxt-logos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;border-radius:10px;background:#1f2b2c;--flxa-focus:#fff;--flux-focus:#fff;min-height:44px;max-width:720px}
 .flxt-logo{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0}
 .flxt-logo img{display:block;height:24px;width:auto;max-width:min(342px,100%);min-width:0;object-fit:contain}
 .flxt-logo.is-chip img{height:22px;max-width:140px;padding:5px 10px;border-radius:6px;background:#fff}
 .flxt-logo button{border:0;border-radius:50%;width:22px;height:22px;line-height:20px;padding:0;cursor:pointer;background:#ffffff26;color:#fff;font-size:14px}
-.flxt-logo button:hover,.flxt-logo button:focus-visible{background:#d63638}
+.flxt-logo button{transition:background-color .14s ease}
+.flxt-logo button:hover{background:var(--flux-danger-solid,#b42318)}
+.flxt-logo button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .flxt-logos-empty{color:#cdd5d6;font-style:italic}
 .flxt-logos-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
 /* System Check */

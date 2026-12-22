@@ -172,6 +172,8 @@ it('persists keyboard widths and menu order independently of visibility and lock
   await click(find('[role=menuitem]'));
   expect(order()).toEqual(['name', 'phone', 'city']);
   expect(find('tbody td:first-child input')).toBeTruthy();
+  // The closing menu gives focus back on a timer; opening the next popover before that closes it again.
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
   await click(button('Görünüm'));
   await click(toggle('Telefon')!);
   expect(order()).toEqual(['name', 'city']);

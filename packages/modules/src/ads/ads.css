@@ -154,14 +154,19 @@
 
 
 /* Screen shell */
-.flxads.flxads-app a{color:var(--c-ac)}
+.flxads.flxads-app a{color:var(--flux-primary-text,var(--c-ac))}
 .flxads .flxads-badge{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--c-ac);color:var(--flux-primary-contrast,#fff);font-size:11px;line-height:18px;text-align:center}
 .flxads .flxads-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--c-card);border:1px solid var(--c-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:12px 0}
 .flxads .flxads-notice.is-error{border-left-color:var(--flux-danger)}
 .flxads .flxads-notice.is-info{border-left-color:var(--c-ac)}
 .flxads .flxads-x{font-size:18px;line-height:1;color:var(--c-mut)}
 .flxads .flxads-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--c-bd);border-radius:6px;background:var(--c-s2);color:var(--c-tx);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
-.flxads .flxads-btn:hover:not(:disabled){border-color:var(--c-ac)}
+.flxads .flxads-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxads .flxads-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxads .flxads-btn:active:not(:disabled){background:var(--flux-press)}
+.flxads .flxads-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)}
+.flxads .flxads-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
+.flxads .flxads-btn.is-danger:hover:not(:disabled){background:color-mix(in srgb,var(--flux-danger) 9%,var(--flux-surface));color:var(--flux-danger)}
 .flxads .flxads-btn:disabled{opacity:.6;cursor:not-allowed}
 .flxads .flxads-btn.is-primary{background:var(--c-ac);border-color:var(--c-ac);color:var(--flux-primary-contrast,#fff);font-weight:600}
 .flxads .flxads-btn.is-danger{background:transparent;border-color:var(--c-bad);color:var(--c-bad)}
@@ -173,7 +178,7 @@
 .flxads input,.flxads select,.flxads textarea{padding:0 10px;border:1px solid var(--c-bd);border-radius:6px;background:var(--flux-bg);color:var(--c-tx);font:inherit;font-size:14px;max-width:100%}
 .flxads textarea{padding:8px 10px}
 .flxads input[type=checkbox],.flxads input[type=radio]{padding:0;min-height:0;width:auto}
-.flxads input:focus,.flxads select:focus,.flxads textarea:focus{outline:2px solid color-mix(in srgb,var(--c-ac) 45%,transparent);border-color:var(--c-ac)}
+.flxads input:where(:not([type=checkbox],[type=radio])):focus,.flxads select:focus,.flxads textarea:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
 .flxads .flxads-settings .flxads-field input[type=text],.flxads .flxads-settings .flxads-field input[type=password]{max-width:460px;width:100%;min-height:36px}
 .flxads .flxads-row{position:relative}
 

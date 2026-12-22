@@ -6,7 +6,7 @@ const brand = { primary: '#111111', primaryContrast: '#ffffff', accent: '#222222
 describe('tokens', () => {
   it('marka rengi paleti ezer', () => {
     const v = toCssVars('light', brand);
-    expect(v['--flux-primary']).toBe('#111111');
+    expect(v['--flux-primary']).toBe('var(--flxa-accent, #111111)');
     expect(v['--flux-text-muted']).toBeDefined();
     expect(v['--flux-space-4']).toBe('16px');
   });

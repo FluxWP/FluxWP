@@ -1,12 +1,18 @@
 /* Flux Backup screen on FluxWP tokens. */
 .flxy-app{--flxy-bd:var(--flux-border);--flxy-mut:var(--flux-text-muted);--flxy-ac:var(--flux-primary);--flxy-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxy-app h2{font-size:13px;font-weight:600;color:var(--flxy-mut);margin:0 0 10px}
-.flxy-app a{color:var(--flxy-ac)}
+.flxy-app a{color:var(--flux-primary-text,var(--flxy-ac))}
+.flxy-app a:where(:hover){color:var(--flux-link-hover)}
 .flxy-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--flxy-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none!important}
-.flxy-btn:hover:not(:disabled){border-color:var(--flxy-ac)}
+.flxy-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxy-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxy-btn:active:not(:disabled){background:var(--flux-press)}
+.flxy-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)!important}
+.flxy-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
+.flxy-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)!important;font-weight:600}
+.flxy-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)!important}
 .flxy-btn:disabled{opacity:.55;cursor:not-allowed}
 .flxy-btn.is-primary{background:var(--flxy-ac);border-color:var(--flxy-ac);color:var(--flux-primary-contrast,#fff)!important;font-weight:600}
-.flxy-btn.is-danger{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff!important;font-weight:600}
 .flxy-btn.is-hero{min-height:40px;padding:0 18px;font-size:14px}
 .flxy-btn.is-small{min-height:26px;padding:0 8px;font-size:12px}
 .flxy-btn.is-active{background:var(--flxy-ac);border-color:var(--flxy-ac);color:var(--flux-primary-contrast,#fff)}
@@ -54,9 +60,9 @@
 .flxy-ev-warning{border-left-color:var(--flux-warning)!important}
 .flxy-ev-success{border-left-color:var(--flux-success)!important}
 .flxy-failed{color:var(--flux-danger)}
-.flxy-badge{display:inline-block;font-size:11px;font-weight:600;line-height:1.7;padding:0 8px;border-radius:99px;color:#fff;background:var(--c,#646970);white-space:nowrap}
+.flxy-badge{display:inline-block;font-size:11px;font-weight:600;line-height:1.7;padding:0 8px;border-radius:99px;color:#fff;color:oklch(from var(--c,#646970) clamp(0,(.6 - l)*1000,1) 0 0);background:var(--c,#646970);white-space:nowrap}
 .flxy-filters{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 12px;padding:0;list-style:none}
-.flxy-filters button{color:var(--flxy-ac);padding:2px 0}
+.flxy-filters button{color:var(--flux-primary-text,var(--flxy-ac));padding:2px 0}
 .flxy-filters button[aria-current=true]{color:var(--flux-text);font-weight:600}
 .flxy-filters span{color:var(--flxy-mut)}
 .flxy-filters__end{margin-left:auto}
@@ -90,7 +96,7 @@
 .flxy-app select,.flxy-app input[type=text],.flxy-app input[type=number],.flxy-app textarea{padding:0 10px;border:1px solid var(--flxy-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px;max-width:100%}
 .flxy-app select,.flxy-app input[type=text],.flxy-app input[type=number]{height:34px}
 .flxy-app textarea{padding:8px 10px;width:100%;font-family:var(--flux-font-mono,monospace);font-size:13px}
-.flxy-app input:focus,.flxy-app select:focus,.flxy-app textarea:focus{outline:2px solid color-mix(in srgb,var(--flxy-ac) 45%,transparent);border-color:var(--flxy-ac)}
+.flxy-app input:where(:not([type=checkbox],[type=radio])):focus,.flxy-app select:focus,.flxy-app textarea:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
 .flxy-small{width:90px}
 .flxy-choices{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;border:0;padding:0}
 .flxy-choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--flxy-bd);border-radius:8px;padding:10px 12px;cursor:pointer}
@@ -108,7 +114,7 @@
 .flxy-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 @media (max-width:1100px){.flxy-cards{grid-template-columns:1fr 1fr}.flxy-grid{grid-template-columns:1fr}}
 @media (max-width:782px){.flxy-cards{grid-template-columns:1fr}.flxy-field{grid-template-columns:1fr;gap:6px}.flxy-field>label,.flxy-field>b{padding-top:0}.flxy-meta{grid-template-columns:1fr}.flxy-table th,.flxy-table td{padding:8px}}
-.flxy-link{color:var(--flxy-ac);text-decoration:underline;text-underline-offset:2px;padding:0;text-align:left;cursor:pointer}.flxy-link:hover{text-decoration:underline}
+.flxy-link{color:var(--flux-primary-text,var(--flxy-ac));text-decoration:underline;text-underline-offset:2px;padding:0;text-align:left;cursor:pointer}.flxy-link:hover{text-decoration:underline}
 .flxy-contents{color:var(--flux-text-muted,#646970);font-size:12px;max-width:260px}
 /* Telefonda yedek listesi tablo değil kart: 8 sütun 390px'e sığmıyor, metin harf harf kırılıyordu. */
 @media (max-width:782px){

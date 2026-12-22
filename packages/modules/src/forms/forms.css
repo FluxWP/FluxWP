@@ -1,6 +1,6 @@
 /* Forms screen (Dashboard, Forms, Responses). Colours from @fluxwp/tokens, so light and dark follow the theme. */
 .flxfrm-app{--bd:var(--flux-border);--mut:var(--flux-text-muted);--ac:var(--flux-primary);--card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.45;padding:0 0 28px}
-.flxfrm-app a:not(.flx-raw *,.cn-button){color:var(--ac)}
+.flxfrm-app a:not(.flx-raw *,.cn-button){color:var(--flux-primary-text,var(--ac))}
 .flxfrm-app h2:not(.flx-raw *){font-size:15px;font-weight:600;margin:0 0 10px}
 .flxfrm-app textarea:not(.flxf-builder *,.flx-raw *){width:100%;box-sizing:border-box;margin:10px 0 8px;resize:vertical}
 .flxfrm-muted{color:var(--mut);font-size:12px}
@@ -8,7 +8,7 @@
 .flxfrm-clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 
 .flxfrm-link{text-align:start;gap:6px}
-.flxfrm-link:hover strong{color:var(--ac)}
+.flxfrm-link:hover strong{color:var(--flux-primary-text,var(--ac))}
 .flxfrm-code{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;cursor:copy}
 .flxfrm-badge{margin-inline-start:6px;vertical-align:middle}
 .flxfrm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
@@ -58,7 +58,7 @@ button.flxfrm-kpi:hover{border-color:var(--ac)}
 .flxfrm-recent{list-style:none;margin:0;padding:0}
 .flxfrm-recent li+li{border-top:1px solid var(--bd)}
 .flxfrm-recent button{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:none;border:0;padding:8px 2px;font:inherit;color:inherit;cursor:pointer;min-width:0}
-.flxfrm-recent button:hover strong{color:var(--ac)}
+.flxfrm-recent button:hover strong{color:var(--flux-primary-text,var(--ac))}
 .flxfrm-recent__top{display:flex;align-items:center;gap:8px}
 .flxfrm-recent__top .flxfrm-muted{margin-left:auto}
 
@@ -78,7 +78,7 @@ button.flxfrm-kpi:hover{border-color:var(--ac)}
 
 .flxfrm-toasts{position:fixed;right:16px;bottom:16px;z-index:100100;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px))}
 .flxfrm-toast{background:var(--flux-text);color:var(--flux-bg,#fff);padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.flxfrm-toast.is-error{background:var(--flux-danger);color:#fff}
+.flxfrm-toast.is-error{background:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)}
 
 @media (max-width:900px){
   .flxfrm-grid2,.flxfrm-grid2.is-entry{grid-template-columns:1fr}
@@ -126,7 +126,7 @@ button.flxfrm-kpi:hover{border-color:var(--ac)}
 .flxfrm-dot.is-info{background:var(--mut)}
 .flxfrm-inline input[type=password],.flxfrm-inline input[type=text]{min-width:0}
 
-.flxfrm-link.is-accent{color:var(--ac);font-size:13px}
+.flxfrm-link.is-accent{color:var(--flux-primary-text,var(--ac));font-size:13px}
 .flxfrm-grid2.is-tight{gap:10px}
 /* 2.10.0: builder (Forms › New form) */
 .flxfrm-builder__bar{position:sticky;top:32px;z-index:100;background:var(--flux-bg,var(--card));padding:8px 0}

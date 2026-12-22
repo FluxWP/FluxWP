@@ -1,6 +1,10 @@
 /* Flux App · OAuth onay sayfası: her şey tek kartta. Flux Admin giriş renkleri (--card, --text...) varsa onları kullanır. */
 .login-action-flxapp_authorize {
 	--flxapp-acc: var(--flxa-accent, #1F2937);
+	--flxapp-on: var(--on, #fff);
+	--flxapp-t: var(--link, var(--flxapp-acc));
+	--flxapp-hover: var(--hover, color-mix(in srgb, var(--flxapp-acc) 88%, #000));
+	--flxapp-focus: var(--focus, var(--flxapp-acc));
 	--flxapp-card: var(--card, #fff);
 	--flxapp-text: var(--text, #14201a);
 	--flxapp-muted: var(--muted, #56665c);
@@ -31,7 +35,7 @@
 .flxapp-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .flxapp-who strong { font-size: 14px; }
 .flxapp-who span { font-size: 12.5px; color: var(--flxapp-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flxapp-switch { flex: none; font-size: 13px; font-weight: 600; color: var(--flxapp-acc); text-decoration: none; }
+.flxapp-switch { flex: none; font-size: 13px; font-weight: 600; color: var(--flxapp-t); text-decoration: none; }
 .flxapp-switch:hover { text-decoration: underline; }
 .flxapp-points { margin: 0 0 20px; padding: 12px 14px 12px 32px; background: var(--flxapp-soft); border-radius: 12px; color: var(--flxapp-muted); font-size: 13px; }
 .flxapp-points li { margin: 0 0 4px; }
@@ -42,10 +46,10 @@
 	min-height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--flxapp-line); background: var(--flxapp-card); color: var(--flxapp-text);
 	font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s;
 }
-.flxapp-btn:hover { border-color: var(--flxapp-muted); }
-.flxapp-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--flxapp-acc) 35%, transparent); }
-.flxapp-btn.is-primary { background: var(--flxapp-acc); border-color: var(--flxapp-acc); color: #fff; }
-.flxapp-btn.is-primary:hover { background: color-mix(in srgb, var(--flxapp-acc) 85%, #000); }
+.flxapp-btn:hover { background: var(--flxapp-soft); }
+.flxapp-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--flxapp-card), 0 0 0 4px var(--flxapp-focus); }
+.flxapp-btn.is-primary { background: var(--flxapp-acc); border-color: var(--flxapp-acc); color: var(--flxapp-on); }
+.flxapp-btn.is-primary:hover { background: var(--flxapp-hover); }
 .flxapp-links { display: flex; justify-content: center; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--flxapp-line); font-size: 12.5px; color: var(--flxapp-muted); }
 .flxapp-links a { color: var(--flxapp-muted); text-decoration: none; }
-.flxapp-links a:hover { color: var(--flxapp-acc); text-decoration: underline; }
+.flxapp-links a:hover { color: var(--flxapp-t); text-decoration: underline; }

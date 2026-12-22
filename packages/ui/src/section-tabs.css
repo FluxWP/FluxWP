@@ -1,6 +1,7 @@
 /* These three treatments share the same semantic tabs, host palette, spacing and focus ring. */
 .flx-reui .flx-sections {
   --section-active: var(--flux-primary, #263449);
+  --section-accent: var(--flux-primary-text, var(--section-active));
   --section-ink: var(--flux-text, #172033);
   --section-muted: var(--flux-text-muted, #59677d);
   --section-line: var(--flux-border, #dce1e9);
@@ -53,13 +54,13 @@
   transition: color .14s, background-color .14s, border-color .14s, box-shadow .14s;
 }
 .flx-sections .flx-sections__list .flx-sections__tab::after { content: none; }
-.flx-sections .flx-sections__list .flx-sections__tab:hover { color: var(--section-ink); background: var(--flux-surface2); }
+.flx-sections .flx-sections__list .flx-sections__tab:hover { color: var(--section-ink); background: var(--flux-hover, var(--flux-surface2)); }
 .flx-sections .flx-sections__list .flx-sections__tab[aria-selected="true"] {
-  color: var(--section-active); font-weight: 650; box-shadow: none; background: transparent;
+  color: var(--section-accent); font-weight: 650; box-shadow: none; background: transparent;
 }
 .flx-sections .flx-sections__list .flx-sections__tab svg { flex: none; width: 16px; height: 16px; }
 .flx-sections .flx-sections__list .flx-sections__tab:focus-visible,
-.flx-sections .flx-sections__picker:focus-within { outline: 2px solid var(--section-active); outline-offset: -3px; }
+.flx-sections .flx-sections__picker:focus-within { outline: 2px solid var(--flux-focus, var(--section-active)); outline-offset: -3px; }
 .flx-sections__end { display: flex; gap: 6px; margin-inline-start: auto; padding-inline-start: 8px; }
 .flx-sections .flx-sections__bar .flx-sections__picker {
   flex: none; justify-content: center; width: 44px; height: 44px; padding: 0;
@@ -86,6 +87,7 @@
   background: var(--section-active); color: var(--flux-primary-contrast, white);
   box-shadow: 0 1px 3px #18223b26;
 }
+.flx-sections[data-style="segmented"] .flx-sections__list .flx-sections__tab[aria-selected="true"]:hover { background: var(--flux-primary-hover, var(--section-active)); }
 .flx-sections[data-style="segmented"] .flx-sections__tab[aria-selected="true"]:focus-visible { outline-color: currentColor; }
 .flx-sections[data-style="tiles"] .flx-sections__bar .flx-sections__list {
   display: grid; width: 100%; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); overflow: visible;
@@ -98,9 +100,9 @@
 .flx-sections[data-style="tiles"] .flx-sections__list .flx-sections__tab svg { width: 19px; height: 19px; }
 .flx-sections[data-style="tiles"] .flx-sections__list .flx-sections__tab[aria-selected="true"] {
   background: color-mix(in srgb, var(--section-active) 7%, var(--section-surface));
-  border-color: var(--section-active); box-shadow: inset 0 0 0 .5px var(--section-active);
+  border-color: var(--section-accent); box-shadow: inset 0 0 0 .5px var(--section-accent);
 }
-.flx-sections[data-style="tiles"] .flx-sections__tab:hover { border-color: var(--section-active); }
+.flx-sections[data-style="tiles"] .flx-sections__tab:hover { border-color: color-mix(in srgb, var(--section-accent) 40%, var(--section-line)); }
 .flx-sections[data-style="tiles"] .flx-tab__badge { position: absolute; inset-block-start: 5px; inset-inline-end: 5px; }
 .flx-sections .flx-sections__panel[hidden] { display: none; }
 .flx-sections .flx-sections__panel { min-width: 0; }
