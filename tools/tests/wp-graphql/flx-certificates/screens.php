@@ -10,7 +10,6 @@ function flxs_t_data( array $r, string $field ) {
 	return $r['data'][ $field ] ?? null;
 }
 
-/** Everything a stats answer counts, for before / after comparisons. */
 function flxs_t_field( array $extra = array() ): array {
 	return $extra + array( 'id' => '', 'key' => 'ad_soyad', 'label' => 'Name', 'type' => 'TEXT', 'default' => '', 'placeholder' => '', 'options' => '', 'required' => true, 'draw' => true, 'x' => 10, 'y' => 20, 'w' => 200, 'size' => 24, 'font' => 'Nunito', 'color' => '#112233', 'align' => 'CENTER', 'lines' => 1, 'lineHeight' => 1.3, 'fit' => true, 'upper' => false, 'letter' => 0, 'page' => 1 );
 }
@@ -298,13 +297,14 @@ function flxs_screens_test( int $admin, int $sub, int $tpl, string $stamp ): voi
 
 	// Secrets: a provider key never appears in what these pages read.
 	$secret = 'sk-contract-' . $stamp;
-	$plant  = static fn( $rows ) => array_map( static fn( $p ) => is_array( $p ) ? array( 'api_key' => $secret, 'config' => array( 'token' => $secret ) ) + $p : $p, (array) $rows );
-	add_filter( 'flxs_providers', $plant, 99 );
+	$wpdb->insert( flxs_table( 'providers' ), array( 'type' => 'smtp', 'channel' => 'email', 'name' => 'Contract SMTP ' . $stamp, 'config' => (string) wp_json_encode( array( 'host' => 'smtp.example.test', 'pass' => $secret ) ), 'active' => 1, 'created_at' => current_time( 'mysql', true ), 'updated_at' => current_time( 'mysql', true ) ) );
+	$prov = (int) $wpdb->insert_id;
 	$all = '';
 	foreach ( array( 'FlxCertificateSettings' => array(), 'FlxCertificateBulkMeta' => array(), 'FlxCertificateSystem' => array(), 'FlxCertificateMessages' => array( 'first' => 50 ), 'FlxCertificateLogs' => array( 'first' => 50 ), 'FlxCertificateShell' => array() ) as $op => $vars ) {
 		$all .= (string) wp_json_encode( flxs_t_op( $op, $vars, $admin ) );
 	}
-	remove_filter( 'flxs_providers', $plant, 99 );
+	$wpdb->delete( flxs_table( 'providers' ), array( 'id' => $prov ) );
+	flxt_ok( $prov > 0 && false !== strpos( $all, 'Contract SMTP ' . $stamp ), 'secrets: the planted connection is listed by name' );
 	flxt_ok( false === strpos( $all, $secret ) && false === strpos( $all, (string) wp_salt() ), 'secrets: no provider key and no salt in any answer' );
 
 	// Bulk send: preview, one batch per request id, parts, nobody twice.

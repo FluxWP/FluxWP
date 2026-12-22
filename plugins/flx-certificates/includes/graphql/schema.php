@@ -589,7 +589,7 @@ function flxs_gql_providers(): array {
 flx_gql_type(
 	'FlxCertificateMessagePreview',
 	array(
-		'description' => __( 'A message shown on a person. The queue screen is a later part.', 'flx-certificates' ),
+		'description' => __( 'A message shown on a person.', 'flx-certificates' ),
 		'fields'      => array(
 			'channel'       => array( 'type' => 'String!', 'description' => __( 'Channel.', 'flx-certificates' ) ),
 			'recipient'     => array( 'type' => 'String!', 'description' => __( 'Address it was sent to.', 'flx-certificates' ) ),

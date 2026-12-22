@@ -1211,7 +1211,7 @@ input FlxCertificateMessageFilterInput {
   status: FlxCertificateMessageStatus
 }
 
-"""A message shown on a person. The queue screen is a later part."""
+"""A message shown on a person."""
 type FlxCertificateMessagePreview {
   """When it was sent, or queued."""
   at: FlxDateTime
