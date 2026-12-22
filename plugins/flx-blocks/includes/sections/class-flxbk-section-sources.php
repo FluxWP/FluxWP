@@ -224,6 +224,8 @@ final class FLXBK_Section_Sources {
 		if ( ! function_exists( 'flxb_get_types' ) ) {
 			return array();
 		}
+		// Flux Donate reads these two one after the other; they are not loaded with every page.
+		wp_prime_option_caches( array( 'flxb_categories', 'flxb_settings' ) );
 		$rows = flxb_get_types(
 			array(
 				'status'   => 'open',
