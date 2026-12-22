@@ -1,0 +1,6 @@
+mutation FlxChatAssistantDocDelete($input: FlxChatAssistantDocDeleteInput!) {
+  flxChatAssistantDocDelete(input: $input) {
+    docs { ...FlxChatAssistantDocItem }
+    errors { code message field }
+  }
+}

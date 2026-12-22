@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider } from '@fluxwp/graphql/react';
 import { useOverlay } from '@fluxwp/ui';
-import { Alert, AlertDescription, Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '@fluxwp/ui/reui';
+import { Alert, AlertDescription, Button, Dialog, DialogContent, DialogHeader, DialogTitle, SelectField, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { X } from 'lucide-react';
 import { useHost } from '../host';
 import { loadTexts, translator, useTextsVersion } from './i18n';
@@ -65,16 +65,17 @@ export function useVisible(): boolean {
   return visible;
 }
 
-/** The open tab, kept in the address as ?tab= so a reload and a shared link open the same one. */
+/** The open tab, kept in the address as ?tab= so a reload and a shared link open the same one. Old #tab links work too. */
 export function useTab<Id extends string>(ids: readonly Id[], fallback: Id): [Id, (id: Id) => void] {
   const host = useHost();
   const known = (v: string | null | undefined): Id | undefined => ids.find((x) => x === v);
-  const [tab, setTab] = useState<Id>(() => known(host.startPage) ?? fallback);
+  const [tab, setTab] = useState<Id>(() => known(host.startPage) ?? known(window.location.hash.slice(1)) ?? fallback);
   const change = (next: Id) => {
     setTab(next);
     if (host.mode !== 'wp') return;
     const url = new URL(window.location.href);
     url.searchParams.set('tab', next);
+    url.hash = '';
     for (const k of ['groups', 'saved', 'err']) url.searchParams.delete(k);
     window.history.replaceState(window.history.state, '', url.toString());
   };
@@ -132,6 +133,29 @@ export function Field({ label, note, className, children }: { label?: ReactNode;
   );
 }
 
+/** A labelled select with typed values. */
+export function Choice<V extends string>({ label, note, disabled, value, options, onChange }: { label: string; note?: ReactNode; disabled?: boolean; value: V; options: [V, string][]; onChange: (v: V) => void }) {
+  return (
+    <Field label={label} note={note}>
+      {(id) => (
+        <SelectField
+          id={id}
+          value={value}
+          disabled={disabled}
+          onValueChange={(next) => {
+            const hit = options.find(([v]) => v === next);
+            if (hit) onChange(hit[0]);
+          }}
+        >
+          {options.map(([v, text]) => (
+            <SelectOption key={v} value={v}>{text}</SelectOption>
+          ))}
+        </SelectField>
+      )}
+    </Field>
+  );
+}
+
 /** A dialog that gives the focus back to the control it was opened from. */
 export function ChatDialog({ title, className = '', onClose, children }: { title: string; className?: string; onClose: () => void; children: ReactNode }) {
   const trigger = useRef<HTMLElement | null>(null);
@@ -179,6 +203,36 @@ export function SaveBar({ dirty, busy, onSave, onReset }: { dirty: boolean; busy
       <Button type="button" disabled={busy || !dirty} aria-busy={busy} onClick={onSave}>
         {busy ? t('Saving…') : t('Save')}
       </Button>
+    </div>
+  );
+}
+
+export interface TableLine {
+  key: string | number;
+  cells: ReactNode[];
+}
+/** A plain table that scrolls sideways when it does not fit. */
+export function DataRows({ head, lines, label }: { head: ReactNode[]; lines: TableLine[]; label: string }) {
+  return (
+    <div className="flxca-table" tabIndex={0} role="region" aria-label={label}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {head.map((x, i) => (
+              <TableHead key={i}>{x}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {lines.map((l) => (
+            <TableRow key={l.key}>
+              {l.cells.map((x, i) => (
+                <TableCell key={i}>{x}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }

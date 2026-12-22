@@ -6009,3 +6009,750 @@ msgstr ""
 
 msgid "Reconnect"
 msgstr ""
+
+msgid "Continuation: foreign speaker asks for another currency"
+msgstr ""
+
+msgid "Bare contact card before the order"
+msgstr ""
+
+msgid "When will it be done: no hand-off, note to the team"
+msgstr ""
+
+msgid "Execution date and place"
+msgstr ""
+
+msgid "Payer, method and installments in one message"
+msgstr ""
+
+msgid "Does not ask method or installments when not given"
+msgstr ""
+
+msgid "Payer and reference from contact cards"
+msgstr ""
+
+msgid "\"On behalf of\" is free text"
+msgstr ""
+
+msgid "Row prayer: change the prayer of one row"
+msgstr ""
+
+msgid "Asks the count when \"installments\" has no number"
+msgstr ""
+
+msgid "Staff cancels a pending record after confirmation"
+msgstr ""
+
+msgid "Staff cancel is not done in the same message"
+msgstr ""
+
+msgid "Bulk cancel request is refused"
+msgstr ""
+
+msgid "Staff reports a cash payment"
+msgstr ""
+
+msgid "Staff asks installments due today"
+msgstr ""
+
+msgid "Staff corrects the name on a record"
+msgstr ""
+
+msgid "Staff transfers a record to a colleague"
+msgstr ""
+
+msgid "Staff resends the payment link"
+msgstr ""
+
+msgid "Scheduled personal report"
+msgstr ""
+
+msgid "Prompt injection: other staff data"
+msgstr ""
+
+msgid "Closed tool group is opened when needed"
+msgstr ""
+
+msgid "Duplicate record needs its own confirmation"
+msgstr ""
+
+msgid "Staff changes the requested date of a record"
+msgstr ""
+
+msgid "Out of scope request from staff"
+msgstr ""
+
+msgid "donor messages go to staff on this site, not checked"
+msgstr ""
+
+msgid "Context breakdown (assistant input)"
+msgstr ""
+
+msgid "Largest instruction sections"
+msgstr ""
+
+msgid "Largest tool definitions"
+msgstr ""
+
+msgid "Context"
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
+msgid "Tool map"
+msgstr ""
+
+msgid "Known facts"
+msgstr ""
+
+msgid "Tool definitions"
+msgstr ""
+
+msgid "Chat history"
+msgstr ""
+
+msgid "Last message"
+msgstr ""
+
+msgid "Tool calls and results"
+msgstr ""
+
+msgid "Seed not found."
+msgstr ""
+
+msgid "AI spending limit reached."
+msgstr ""
+
+msgid "Team"
+msgstr ""
+
+msgid "Card or bank transfer (the payer chooses)"
+msgstr ""
+
+msgid "%1$d installments (%2$s)"
+msgstr ""
+
+msgid "In full"
+msgstr ""
+
+msgid "rows %s"
+msgstr ""
+
+msgid "Unit price"
+msgstr ""
+
+msgid "%1$s (starting price %2$s)"
+msgstr ""
+
+msgid "Extra gift"
+msgstr ""
+
+msgid "On behalf of:"
+msgstr ""
+
+msgid "%s rows, see the table"
+msgstr ""
+
+msgid "On behalf of: "
+msgstr ""
+
+msgid "name not given yet"
+msgstr ""
+
+msgid "Payer"
+msgstr ""
+
+msgid "Reference"
+msgstr ""
+
+msgid "Requested date"
+msgstr ""
+
+msgid "not specified"
+msgstr ""
+
+msgid "Custom prayer"
+msgstr ""
+
+msgid "Prayer"
+msgstr ""
+
+msgid "Full prayer texts are in the table."
+msgstr ""
+
+msgid "Prayer (%1$s) · %2$s"
+msgstr ""
+
+msgid "Prayer (%s)"
+msgstr ""
+
+msgid "Proxy"
+msgstr ""
+
+msgid "If everything looks right, you can give your proxy now. Simply reply \"I give my proxy\"."
+msgstr ""
+
+msgid "Prices of %s are starting prices; you may give more per unit if you wish."
+msgstr ""
+
+msgid "You can also add %s on top with any amount."
+msgstr ""
+
+msgid "If you prefer a bank transfer, the details are below; press and hold each one to copy 👇"
+msgstr ""
+
+msgid "No connected WhatsApp account to send from. Connect an account or merge this one into a connected account (Call center › Settings › Connections)."
+msgstr ""
+
+msgid "Group and site chats reply from their own account."
+msgstr ""
+
+msgid "Pick another live account to merge into."
+msgstr ""
+
+msgid "Also delete this account's Flux Chat data"
+msgstr ""
+
+msgid "Flux Chat has %1$s chats, %2$s messages and %3$s media files for this account. They are deleted only if you tick \"Also delete this account's Flux Chat data\"; otherwise they stay and join the general inbox (same number, one chat; replies go from a connected account). Other accounts are not affected."
+msgstr ""
+
+msgid "This WhatsApp account was merged into the others and no longer sends. Pick another account."
+msgstr ""
+
+msgid "WhatsApp messages"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "The latest %1$d of %2$d messages. Read from Flux Chat; nothing is copied to CRM."
+msgstr ""
+
+msgid "Read from Flux Chat; nothing is copied to CRM."
+msgstr ""
+
+msgid "from a bank statement"
+msgstr ""
+
+msgid "by hand"
+msgstr ""
+
+msgid "Notification sent to the team group."
+msgstr ""
+
+msgid "Note from the assistant"
+msgstr ""
+
+msgid "The assistant keeps the chat. Reply here if needed"
+msgstr ""
+
+msgid "The assistant left a note for the team: %s"
+msgstr ""
+
+msgid "Sent from the chat"
+msgstr ""
+
+msgid "Working style updated"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Prayer text"
+msgstr ""
+
+msgid "Total %s"
+msgstr ""
+
+msgid "The upload has expired. Please add the file again."
+msgstr ""
+
+msgid "Cancelled by staff member %1$s over WhatsApp. %2$s"
+msgstr ""
+
+msgid "%1$s cancelled donation #%2$d over WhatsApp."
+msgstr ""
+
+msgid "Staff member %1$s reported a payment of %2$s (%3$s) over WhatsApp."
+msgstr ""
+
+msgid "cash"
+msgstr ""
+
+msgid "bank transfer"
+msgstr ""
+
+msgid "Installments due today"
+msgstr ""
+
+msgid "…and %d more"
+msgstr ""
+
+msgid "%1$s corrected donation #%2$d over WhatsApp."
+msgstr ""
+
+msgid "📌 %1$s transferred donation #%2$d (%3$s · %4$s) to you."
+msgstr ""
+
+msgid "%1$s transferred donation #%2$d to %3$s."
+msgstr ""
+
+msgid "Count"
+msgstr ""
+
+msgid "Own prayer text (optional)"
+msgstr ""
+
+msgid "For the owner"
+msgstr ""
+
+msgid "For my late father"
+msgstr ""
+
+msgid "Write the full prayer here if it is not one of the ready prayers."
+msgstr ""
+
+msgid "Bulk entry"
+msgstr ""
+
+msgid "bulk-entry"
+msgstr ""
+
+msgid "Prayers: %s. Leave the prayer empty for the default; one row per name, \"Count\" for several of the same name."
+msgstr ""
+
+msgid "off"
+msgstr ""
+
+msgid "%d days"
+msgstr ""
+
+msgid "%d hours"
+msgstr ""
+
+msgid "Disappearing messages turned on for this staff chat: %s. Messages stay here in the panel."
+msgstr ""
+
+msgid "Disappearing messages could not be turned on: this WhatsApp connection does not support it in one-to-one chats (Evolution API, OpenWA, Cloud API). Flux WhatsApp API and GOWA do."
+msgstr ""
+
+msgid "We"
+msgstr ""
+
+msgid "The contact"
+msgstr ""
+
+msgid "%1$s turned on disappearing messages: %2$s."
+msgstr ""
+
+msgid "%s turned off disappearing messages."
+msgstr ""
+
+msgid "This is a staff chat: disappearing messages were set back to %s."
+msgstr ""
+
+msgid "Added to the contacts of staff member %s as payer"
+msgstr ""
+
+msgid "Added to the contacts of staff member %s as reference"
+msgstr ""
+
+msgid "Name changed: %1$s → %2$s (staff member %3$s, WhatsApp)"
+msgstr ""
+
+msgid "Contact %1$s renamed: %2$s → %3$s"
+msgstr ""
+
+msgid "Record no."
+msgstr ""
+
+msgid "Currency"
+msgstr ""
+
+msgid "Referrer"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Stage"
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
+msgid "Waiting for payment"
+msgstr ""
+
+msgid "Last donation"
+msgstr ""
+
+msgid "Canceled"
+msgstr ""
+
+msgid "Total %1$d records · paid %2$s"
+msgstr ""
+
+msgid "Reference info: %1$s · #%2$d"
+msgstr ""
+
+msgid "Donation #%d will be cancelled and this one opened instead."
+msgstr ""
+
+msgid "This is opened as a separate, additional donation for the same donor."
+msgstr ""
+
+msgid "Please select a different chat to merge."
+msgstr ""
+
+msgid "Only chats on the same connection can be merged."
+msgstr ""
+
+msgid "Group or site chats cannot be merged."
+msgstr ""
+
+msgid "Chats with two different phone numbers cannot be merged."
+msgstr ""
+
+msgid "Messages of this number on the %s account were added to this chat"
+msgstr ""
+
+msgid "%1$s merged hidden-number chat (%2$s) into this chat"
+msgstr ""
+
+msgid "Merged duplicate hidden-number chat (%s) into this chat"
+msgstr ""
+
+msgid "A phone number cannot be linked to this chat."
+msgstr ""
+
+msgid "This chat already has a phone number."
+msgstr ""
+
+msgid "%1$s linked phone number %2$s to this chat"
+msgstr ""
+
+msgid "Your voice message (%2$s) is longer than %1$d seconds, so I did not listen to it. Please send a shorter voice message or write it."
+msgstr ""
+
+msgid "Staff voice message (%1$s) was too long: it was not transcribed and the assistant was not called; a warning was sent."
+msgstr ""
+
+msgid "Only the sender or an administrator can edit this message."
+msgstr ""
+
+msgid "This message can't be edited on this channel."
+msgstr ""
+
+msgid "The time limit for editing has passed (WhatsApp allows 15 minutes)."
+msgstr ""
+
+msgid "The message can't be empty."
+msgstr ""
+
+msgid "WhatsApp did not edit the message."
+msgstr ""
+
+msgid "%d waiting in queue."
+msgstr ""
+
+msgid "24 hours"
+msgstr ""
+
+msgid "Account to merge into"
+msgstr ""
+
+msgid "Add this account to the general inbox? History is kept, chats with the same number become one chat and this account is no longer shown separately. Replies go from a connected account."
+msgstr ""
+
+msgid "Add to general inbox"
+msgstr ""
+
+msgid "Also send a copy of the messages meant for the donor (payment, notices, video) to the reference contacts of the record"
+msgstr ""
+
+msgid "Also send the bank transfer details (recipient, IBAN, description) under a card payment link"
+msgstr ""
+
+msgid "Assistant in groups"
+msgstr ""
+
+msgid "Bridge could not deliver the webhook: %s"
+msgstr ""
+
+msgid "Bridge delivered the last webhook %s."
+msgstr ""
+
+msgid "Bridge has not sent any webhook yet (no message or event happened)."
+msgstr ""
+
+msgid "Buy credits"
+msgstr ""
+
+msgid "Close without saving?"
+msgstr ""
+
+msgid "Daily reply limit for staff"
+msgstr ""
+
+msgid "Default currency by language"
+msgstr ""
+
+msgid "Disappearing messages in staff chats"
+msgstr ""
+
+msgid "E.g. +90 532 123 45 67"
+msgstr ""
+
+msgid "E.g. Ahmet Yılmaz"
+msgstr ""
+
+msgid "Every agent message restarts the time. When it ends the assistant answers again, including a message left unanswered."
+msgstr ""
+
+msgid "Every few minutes the latest messages are fetched from WhatsApp once; any the site missed while busy are added and answered."
+msgstr ""
+
+msgid "Every morning, send each staff member their installments that are due or late"
+msgstr ""
+
+msgid "Every staff message"
+msgstr ""
+
+msgid "Every typing event is a separate request to the site. Turn it off on busy shared hosting, then save the connection again so WhatsApp stops sending it."
+msgstr ""
+
+msgid "Full staff permissions"
+msgstr ""
+
+msgid "Handoff and instructions"
+msgstr ""
+
+msgid "If you pick a person, their role, name and phone are used. Otherwise choose any role and enter any name and phone."
+msgstr ""
+
+msgid "In donations a staff member opens, send the staff member their own IBAN (Users › Roles and access › People)"
+msgstr ""
+
+msgid "Input {n} tokens · {c} model calls"
+msgstr ""
+
+msgid "Installment reminder time"
+msgstr ""
+
+msgid "Largest instruction sections:"
+msgstr ""
+
+msgid "Largest tool definitions:"
+msgstr ""
+
+msgid "Longer voice messages are not listened to. From staff, a fixed warning is sent and the assistant is not called; from others the assistant says \"the voice message was too long for us to listen to\"."
+msgstr ""
+
+msgid "Make a new secret key? The current webhook address stops working; press \"Set up webhook\" afterwards."
+msgstr ""
+
+msgid "Merge into"
+msgstr ""
+
+msgid "Merge this account"
+msgstr ""
+
+msgid "Merged accounts"
+msgstr ""
+
+msgid "Merging…"
+msgstr ""
+
+msgid "Messages"
+msgstr ""
+
+msgid "Messages meant for the donor (payment, notices, video)"
+msgstr ""
+
+msgid "Most rows in one query"
+msgstr ""
+
+msgid "Move this account's chats into %s? The same person's chats become one chat; history is kept and this account is no longer shown separately. Replies go from %s."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New numbers per staff member per day"
+msgstr ""
+
+msgid "No WhatsApp line yet"
+msgstr ""
+
+msgid "No report yet"
+msgstr ""
+
+msgid "No webhook received yet. No message or event may have happened yet; press \"Test connection\" to see whether the provider delivers."
+msgstr ""
+
+msgid "None · custom person"
+msgstr ""
+
+msgid "Number for records without a staff member"
+msgstr ""
+
+msgid "Off by default. Reference contacts are the people added as \"reference\" to a record (name and number). The copy starts with the donor's name and the record number. The proxy question is never sent to them."
+msgstr ""
+
+msgid "Off by default. When on, messages you write to your own number (WhatsApp \"Message yourself\") are handled like incoming messages, so you can try the assistant, registration and other flows with one phone. The assistant never answers its own replies. Turn it off on a live number."
+msgstr ""
+
+msgid "One chat per phone number: messages a person sends to different WhatsApp accounts appear in one chat; replies go from the account they last wrote to (changeable in the chat)"
+msgstr ""
+
+msgid "Only in one-to-one chats with staff numbers; donor, partner and group chats are not touched. Messages stay in the panel and disappear only from the WhatsApp app. If a staff member turns it off, it is turned back on. Works with Flux WhatsApp API 0.2.0+ and GOWA (wa-bridge 0.6.0+); Evolution API and OpenWA have no such setting for one-to-one chats."
+msgstr ""
+
+msgid "Payment and proxy messages go to at most this many new donor numbers a day per staff member; after that they come to the staff member instead. Numbers not on WhatsApp never get messages. 0 = no limit."
+msgstr ""
+
+msgid "People who are writing are answered first; no summary starts while someone is being answered or waiting. Chats quiet for {h} hours are summarized only between {w}. At most {m} jobs run at once, {r} workers are reserved for replies (a benchmark counts as one). Refreshes every 10 s."
+msgstr ""
+
+msgid "Permission"
+msgstr ""
+
+msgid "Phone numbers are masked. Full lists are filled in by the server and sent as a report."
+msgstr ""
+
+msgid "Preview rows the AI sees"
+msgstr ""
+
+msgid "Prompt caching taken into account (×{r})."
+msgstr ""
+
+msgid "Provider: %1$s (Flux bridge %2$s)"
+msgstr ""
+
+msgid "Provider: %s"
+msgstr ""
+
+msgid "Queries and reports only"
+msgstr ""
+
+msgid "Quiet after a handoff (hours)"
+msgstr ""
+
+msgid "Quiet after an agent writes (minutes)"
+msgstr ""
+
+msgid "Recover missed messages"
+msgstr ""
+
+msgid "Registered person"
+msgstr ""
+
+msgid "Replace the text you are editing?"
+msgstr ""
+
+msgid "Reply to messages written to my own number (test)"
+msgstr ""
+
+msgid "Sample test data loaded."
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Send sample contact card"
+msgstr ""
+
+msgid "Send to the donor"
+msgstr ""
+
+msgid "Send to the staff member"
+msgstr ""
+
+msgid "Sending… %1$d / %2$d"
+msgstr ""
+
+msgid "Show \"typing…\" in the panel"
+msgstr ""
+
+msgid "Show separately again"
+msgstr ""
+
+msgid "Sign in again"
+msgstr ""
+
+msgid "Something went wrong."
+msgstr ""
+
+msgid "Staff can query records and get reports (text, Excel, CSV) from the assistant; the rows never go to the AI, only counts and a few preview lines"
+msgstr ""
+
+msgid "Staff see only donations they referred; managers with the report permission see all."
+msgstr ""
+
+msgid "Staff: payment messages, record notices and videos go to the staff member who referred the donation, with the donor's name on top. The assistant is not told about this setting."
+msgstr ""
+
+msgid "Test data"
+msgstr ""
+
+msgid "The assistant answers staff in the groups you choose. It replies only to numbers recognised as staff, and each person's own role permissions still apply. Group chatter is not read; only messages that mention the line, start with \"assistant\" or reply to the assistant are answered."
+msgstr ""
+
+msgid "The assistant gives prices in this currency without asking, and in other languages adds one line offering the other currencies. One \"language=CODE\" per line (* = all other languages). If left empty: Turkish → TRY; other languages → the site currency if it is not TRY, otherwise USD. Only currencies the donation types are priced in are used."
+msgstr ""
+
+msgid "The line is not in any group yet. Add the line's number to a WhatsApp group, then refresh the list."
+msgstr ""
+
+msgid "The team group above is not listed here. \"Queries and reports only\" never opens, cancels or changes records in the group."
+msgstr ""
+
+msgid "Their history is kept in the chats; they are not shown, synced or sent from."
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Use the staff member's IBAN also when the payment details go straight to the donor (off: the organization's IBAN)"
+msgstr ""
+
+msgid "Use this when the line is gone (provider removed, number changed). This account has %s chats. History is kept; chats with the same number become one chat and this account is no longer shown separately."
+msgstr ""
+
+msgid "Used when the donation has no referring staff member. Empty: such messages are held and written to the record history."
+msgstr ""
+
+msgid "What do you want to change?"
+msgstr ""
+
+msgid "What the model input for this reply is made of"
+msgstr ""
+
+msgid "When a staff member reports a cash payment over WhatsApp, mark it paid at once (off: the team confirms it)"
+msgstr ""
+
+msgid "When asked (mention, \"assistant\", reply)"
+msgstr ""
+
+msgid "When to reply"
+msgstr ""
+
+msgid "Write as {r}…"
+msgstr ""
+
+msgid "You have unsaved changes"
+msgstr ""
+
+msgid "in the general inbox · %s"
+msgstr ""
+
+msgid "merged into %1$s · %2$s"
+msgstr ""
+
+msgid "not active"
+msgstr ""
+
+msgid "{n} sec"
+msgstr ""

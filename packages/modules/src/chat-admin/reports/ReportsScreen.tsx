@@ -6,11 +6,11 @@ import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/gr
 import { FlxChatReportAdd, FlxChatReportDelete, FlxChatReportPreview, FlxChatReports, FlxChatReportsSave, FlxChatReportSend } from '@fluxwp/graphql/operations';
 import type { FlxChatReportAudience, FlxChatReportContent, FlxChatReportFreq, FlxChatReportPeriod, FlxChatReportsQuery } from '@fluxwp/graphql/types';
 import { Check, confirmDialog, Empty, Loading, Screen } from '@fluxwp/ui';
-import { Button, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
+import { Button, Input, Textarea } from '@fluxwp/ui/reui';
 import { Plus } from 'lucide-react';
 import { useHost } from '../../host';
 import { guardNavigation } from '../../leaveGuard';
-import { Block, ChatAdminRoot, errorText, Field, Note, NoticeBar, payloadError, SaveBar, useTexts, type Notice } from '../common';
+import { Block, ChatAdminRoot, Choice, errorText, Field, Note, NoticeBar, payloadError, SaveBar, useTexts, type Notice } from '../common';
 
 type Reports = FlxChatReportsQuery['flxChatReports'];
 type Saved = Reports['rules'][number];
@@ -229,27 +229,6 @@ function ReportCard({ saved, value: v, on, days, people, busy, onChange, onSend,
         <Button type="button" variant="destructive" disabled={busy !== ''} onClick={onDelete}>{t('Delete')}</Button>
       </div>
     </Block>
-  );
-}
-
-function Choice<V extends string>({ label, value, options, onChange }: { label: string; value: V; options: [V, string][]; onChange: (v: V) => void }) {
-  return (
-    <Field label={label}>
-      {(id) => (
-        <SelectField
-          id={id}
-          value={value}
-          onValueChange={(next) => {
-            const hit = options.find(([v]) => v === next);
-            if (hit) onChange(hit[0]);
-          }}
-        >
-          {options.map(([v, text]) => (
-            <SelectOption key={v} value={v}>{text}</SelectOption>
-          ))}
-        </SelectField>
-      )}
-    </Field>
   );
 }
 

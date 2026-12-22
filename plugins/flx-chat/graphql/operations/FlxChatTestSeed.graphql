@@ -1,0 +1,8 @@
+mutation FlxChatTestSeed($input: FlxChatTestSeedInput!) {
+  flxChatTestSeed(input: $input) {
+    shared
+    tabs { role label name phone }
+    message
+    errors { code message field }
+  }
+}

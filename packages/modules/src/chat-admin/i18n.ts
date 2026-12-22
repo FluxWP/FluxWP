@@ -52,19 +52,22 @@ const subscribe = (l: () => void) => {
 /** Changes when a language arrives. */
 export const useTextsVersion = (): number => useSyncExternalStore(subscribe, () => version);
 
-export type Translate = (source: string, ...args: (string | number)[]) => string;
+type Args = (string | number)[] | [vars: Record<string, string | number>];
+export type Translate = (source: string, ...args: Args) => string;
 
-/** printf-style %s / %d / %1$s placeholders. */
-function fill(text: string, args: (string | number)[]): string {
+/** printf-style %s / %d / %1$s placeholders, or {name} ones filled from one object. A {name} without a value stays as text. */
+function fill(text: string, args: Args): string {
+  const [first] = args;
+  if (typeof first === 'object') return text.replace(/\{(\w+)\}/g, (whole, name: string) => String(first[name] ?? whole));
   let i = 0;
   return args.length ? text.replace(/%(?:(\d+)\$)?[sd]/g, (_m, pos: string | undefined) => String(args[pos ? Number(pos) - 1 : i++] ?? '')) : text;
 }
 
-export function translator(locale: string): { t: Translate; tn: (single: string, plural: string, n: number, ...args: (string | number)[]) => string } {
+export function translator(locale: string): { t: Translate; tn: (single: string, plural: string, n: number, ...args: Args) => string } {
   const lang = normalizeLocale(locale);
   const d = dicts[lang] ?? {};
   const t: Translate = (source, ...args) => fill(d[source] ?? source, args);
-  const tn = (single: string, plural: string, n: number, ...args: (string | number)[]) => {
+  const tn = (single: string, plural: string, n: number, ...args: Args) => {
     const forms = (d[single + '\u0000' + plural] ?? '').split('\u0000');
     const text = gettextPlural(forms, lang, n) || (n === 1 ? single : plural);
     return fill(text, args);

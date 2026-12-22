@@ -1,0 +1,6 @@
+mutation FlxChatEditorSessionDelete($input: FlxChatEditorSessionDeleteInput!) {
+  flxChatEditorSessionDelete(input: $input) {
+    deletedId
+    errors { code message field }
+  }
+}

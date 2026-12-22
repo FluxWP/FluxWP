@@ -5208,3 +5208,96 @@ msgstr "寄付者がチャットで寄付 #%d の委任を承諾しました。"
 
 msgid "%1$s recorded the proxy of donation #%2$d."
 msgstr "%1$s が寄付 #%2$d の委任を記録しました。"
+
+msgid "Execution date and place"
+msgstr "実施日と場所"
+
+msgid "Seed not found."
+msgstr "テストデータが見つかりません。"
+
+msgid "from a bank statement"
+msgstr "銀行明細から"
+
+msgid "by hand"
+msgstr "手動"
+
+msgid "Please select a different chat to merge."
+msgstr "統合する別のチャットを選んでください。"
+
+msgid "Only chats on the same connection can be merged."
+msgstr "同じ接続のチャットだけを統合できます。"
+
+msgid "Group or site chats cannot be merged."
+msgstr "グループやサイトのチャットは統合できません。"
+
+msgid "Chats with two different phone numbers cannot be merged."
+msgstr "電話番号が異なる2つのチャットは統合できません。"
+
+msgid "%1$s merged hidden-number chat (%2$s) into this chat"
+msgstr "%1$sさんが番号非表示のチャット（%2$s）をこのチャットに統合しました"
+
+msgid "Merged duplicate hidden-number chat (%s) into this chat"
+msgstr "重複した番号非表示のチャット（%s）をこのチャットに統合しました"
+
+msgid "A phone number cannot be linked to this chat."
+msgstr "このチャットに電話番号を紐付けることはできません。"
+
+msgid "This chat already has a phone number."
+msgstr "このチャットにはすでに電話番号があります。"
+
+msgid "%1$s linked phone number %2$s to this chat"
+msgstr "%1$sさんが電話番号 %2$s をこのチャットに紐付けました"
+
+msgid "Close without saving?"
+msgstr "保存せずに閉じますか？"
+
+msgid "E.g. +90 532 123 45 67"
+msgstr "例: +90 532 123 45 67"
+
+msgid "E.g. Ahmet Yılmaz"
+msgstr "例: Ahmet Yılmaz"
+
+msgid "Handoff and instructions"
+msgstr "引き継ぎと指示"
+
+msgid "Make a new secret key? The current webhook address stops working; press \"Set up webhook\" afterwards."
+msgstr "新しい秘密キーを作成しますか？現在のWebhookアドレスは使えなくなります。その後「Webhook を設定する」を押してください。"
+
+msgid "Messages"
+msgstr "メッセージ"
+
+msgid "No WhatsApp line yet"
+msgstr "WhatsApp回線はまだありません"
+
+msgid "No report yet"
+msgstr "レポートはまだありません"
+
+msgid "People who are writing are answered first; no summary starts while someone is being answered or waiting. Chats quiet for {h} hours are summarized only between {w}. At most {m} jobs run at once, {r} workers are reserved for replies (a benchmark counts as one). Refreshes every 10 s."
+msgstr "書いている人が最初に答えられます。誰かが応答している間、または待っている間は要約は開始されません。{h}時間の静かなチャットは{w}の間でのみ要約されます。一度に実行できる{m}ジョブは最大で、{r}ワーカーは応答用に予約されています (ベンチマークは 1 つとしてカウントされます)。 10秒ごとに更新されます。"
+
+msgid "Replace the text you are editing?"
+msgstr "編集中のテキストを置き換えますか？"
+
+msgid "Saving…"
+msgstr "保存中…"
+
+msgid "Sending… %1$d / %2$d"
+msgstr "送信中… %1$d / %2$d"
+
+msgid "Something went wrong."
+msgstr "問題が発生しました。"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "What do you want to change?"
+msgstr "何を変更しますか？"
+
+msgid "You have unsaved changes"
+msgstr "保存されていない変更があります"
+
+msgid "not active"
+msgstr "無効"
+
+msgid "{n} sec"
+msgstr "{n} 秒"

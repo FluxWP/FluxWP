@@ -1,0 +1,9 @@
+query FlxChatMemoryStats {
+  flxChatMemoryStats {
+    people
+    facts
+    summaries
+    tokens
+    top { ...FlxChatMemoryPersonFields }
+  }
+}

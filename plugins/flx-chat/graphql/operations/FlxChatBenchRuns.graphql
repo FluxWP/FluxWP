@@ -1,0 +1,16 @@
+query FlxChatBenchRuns {
+  flxChatBenchRuns {
+    runs { ...FlxChatBenchRunFields }
+    totals {
+      runs
+      running
+      scenarios
+      passed
+      cost
+      tokensIn
+      tokensOut
+      models { model role runs calls tokensIn tokensOut cost passed scenarios }
+    }
+    month { ...FlxChatMonthFields }
+  }
+}

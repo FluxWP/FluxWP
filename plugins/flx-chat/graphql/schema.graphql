@@ -99,6 +99,20 @@ type FlxChatAgent {
   name: String!
 }
 
+"""Where the input tokens of an answer came from."""
+type FlxChatAiContext {
+  """Model calls."""
+  calls: Int!
+  """Largest instruction sections."""
+  heads: [FlxChatAiShare!]!
+  """By part."""
+  parts: [FlxChatAiShare!]!
+  """Largest tool definitions."""
+  tools: [FlxChatAiShare!]!
+  """Input tokens."""
+  total: Int!
+}
+
 """A model of the Flux AI catalog."""
 type FlxChatAiModel {
   """Context size in tokens."""
@@ -129,6 +143,16 @@ type FlxChatAiModels {
   providers: [FlxChatChoice!]!
 }
 
+"""A part of the input tokens."""
+type FlxChatAiShare {
+  """Part key, heading or tool name."""
+  name: String!
+  """Share of the whole; 0 for headings and tools."""
+  percent: Float!
+  """Tokens."""
+  tokens: Int!
+}
+
 """Input for the flxChatAiTest mutation."""
 input FlxChatAiTestInput {
   """
@@ -153,6 +177,30 @@ type FlxChatAiTestPayload {
   text: String
 }
 
+"""AI use: tokens, requests and cost."""
+type FlxChatAiUsage {
+  """Tokens read from the prompt cache."""
+  cacheRead: Int!
+  """Tokens written to the prompt cache."""
+  cacheWrite: Int!
+  """Requests."""
+  calls: Int!
+  """Input breakdown, when measured."""
+  context: FlxChatAiContext
+  """Cost in USD."""
+  cost: Float!
+  """The cost is an estimate."""
+  estimated: Boolean!
+  """Cost without the cache."""
+  fullCost: Float!
+  """Model."""
+  model: String!
+  """Input tokens."""
+  tokensIn: Int!
+  """Output tokens."""
+  tokensOut: Int!
+}
+
 """
 A line folded into another one or into the general inbox. Its history stays.
 """
@@ -165,6 +213,878 @@ type FlxChatArchivedLine {
   into: String!
   """Name."""
   label: String!
+}
+
+"""The AI assistant page."""
+type FlxChatAssistant {
+  """Ready sentences of other plugins."""
+  actions: [FlxChatTestAction!]!
+  """Claude prompt cache: off, 5m or 1h."""
+  cacheMode: String!
+  """Documents, at most 50."""
+  docs: [FlxChatAssistantDoc!]!
+  """The assistant answers chats."""
+  enabled: Boolean!
+  """An Anthropic key is saved, so the cache can be chosen."""
+  hasClaude: Boolean!
+  """Model of the assistant."""
+  model: String!
+  """Model of the editor and the evaluator."""
+  modelEdit: String!
+  """AI use of this month, all features."""
+  month: FlxChatAiUsage!
+  """Why it cannot answer, if anything."""
+  problem: String!
+  """Instructions."""
+  prompt: FlxChatPrompt!
+  """An AI key and a model are set."""
+  ready: Boolean!
+  """Roles the assistant knows."""
+  roles: [FlxChatChoice!]!
+  """Sample data of other plugins."""
+  seeds: [FlxChatTestSeed!]!
+  """Test state keys all people of a test share."""
+  sharedKeys: [String!]!
+  """People the test chat can write as."""
+  staff: [FlxChatTestPerson!]!
+  """It answers only the test numbers."""
+  testOnly: Boolean!
+  """Thinking levels."""
+  thinkLevels: [FlxChatChoice!]!
+}
+
+"""A chat the assistant wrote in."""
+type FlxChatAssistantChat {
+  """How the assistant addresses the person."""
+  calledAs: String!
+  """The chat is closed."""
+  closed: Boolean!
+  """Chat id."""
+  databaseId: Int!
+  """Donation opened, or 0."""
+  donationId: Int!
+  """Full name."""
+  fullName: String!
+  """Last message."""
+  lastAt: FlxDateTime
+  """Assistant messages."""
+  messageCount: Int!
+  """Last system note."""
+  note: String!
+  """Chosen donation."""
+  order: String!
+  """Number."""
+  phone: String!
+  """Assistant in this chat: on, paused, off or empty (out of scope)."""
+  status: String!
+  """Name or number."""
+  title: String!
+  """Chat address."""
+  url: String!
+}
+
+"""A page of assistant chats."""
+type FlxChatAssistantChats {
+  """More follow."""
+  hasMore: Boolean!
+  """Chats, 40 per page."""
+  nodes: [FlxChatAssistantChat!]!
+}
+
+"""Flux Cloud AI credit state."""
+type FlxChatAssistantCloud {
+  """Where credits are bought."""
+  buyUrl: String!
+  """What to tell."""
+  message: String!
+  """Where the site is connected again."""
+  reconnectUrl: String!
+  """none, ready, empty, off, unreachable or lost."""
+  state: String!
+}
+
+"""Assistant work on a day."""
+type FlxChatAssistantDay {
+  """Cost in USD."""
+  cost: Float!
+  """Day, YYYY-MM-DD."""
+  day: String!
+  """Donation records."""
+  donations: Int!
+  """Handoffs."""
+  handoffs: Int!
+  """Chats that got the price list."""
+  priceLists: Int!
+  """Receipts read."""
+  receipts: Int!
+  """Input tokens."""
+  tokensIn: Int!
+  """Output tokens."""
+  tokensOut: Int!
+  """Answers."""
+  turns: Int!
+}
+
+"""A document the assistant can use."""
+type FlxChatAssistantDoc {
+  """Content, Markdown."""
+  body: String!
+  """Start of the content."""
+  excerpt: String!
+  """Document id."""
+  id: String!
+  """Use."""
+  mode: FlxChatDocMode!
+  """Short name used in the instructions."""
+  slug: String!
+  """Title."""
+  title: String!
+}
+
+"""Input for the flxChatAssistantDocDelete mutation."""
+input FlxChatAssistantDocDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Document id."""
+  id: String!
+}
+
+"""The payload for the flxChatAssistantDocDelete mutation."""
+type FlxChatAssistantDocDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Documents after the change."""
+  docs: [FlxChatAssistantDoc!]
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""Input for the flxChatAssistantDocSave mutation."""
+input FlxChatAssistantDocSaveInput {
+  """Content, at most 40000 characters."""
+  body: String!
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Document id; left out for a new one."""
+  id: String
+  """Use."""
+  mode: FlxChatDocMode!
+  """Short name; made from the title when empty."""
+  slug: String
+  """Title."""
+  title: String!
+}
+
+"""The payload for the flxChatAssistantDocSave mutation."""
+type FlxChatAssistantDocSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Documents after the change."""
+  docs: [FlxChatAssistantDoc!]
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""Assistant work in a range. Test chats and benchmarks are not counted."""
+type FlxChatAssistantStats {
+  """Total of the paid donations."""
+  amount: String!
+  """Model requests."""
+  calls: Int!
+  """Donations the assistant canceled."""
+  canceled: Int!
+  """Certificates sent again."""
+  certResent: Int!
+  """Codes sent by e-mail."""
+  codesEmail: Int!
+  """Expired codes."""
+  codesExpired: Int!
+  """Codes that could not be sent."""
+  codesFailed: Int!
+  """People locked out after wrong codes."""
+  codesLocked: Int!
+  """Codes sent by SMS."""
+  codesSms: Int!
+  """Codes sent by WhatsApp."""
+  codesWhatsapp: Int!
+  """Wrong codes."""
+  codesWrong: Int!
+  """Of those, paid."""
+  confirmed: Int!
+  """Cost in USD."""
+  cost: Float!
+  """By day, newest first."""
+  days: [FlxChatAssistantDay!]!
+  """Donation records opened."""
+  donations: Int!
+  """Errors."""
+  errors: Int!
+  """Handoffs to the team."""
+  handoffs: Int!
+  """Contact memory."""
+  memory: FlxChatMemoryStats
+  """Messages sent."""
+  messages: Int!
+  """By model, most expensive first."""
+  models: [FlxChatAiUsage!]!
+  """People who opted out."""
+  optouts: Int!
+  """Payment links sent again."""
+  paylinks: Int!
+  """Of those, awaiting payment."""
+  pending: Int!
+  """People answered."""
+  people: Int!
+  """Chats that got the price list."""
+  priceLists: Int!
+  """Receipts that matched."""
+  receiptsMatched: Int!
+  """Receipts read."""
+  receiptsRead: Int!
+  """Receipts that did not match."""
+  receiptsWrong: Int!
+  """Reminders sent."""
+  reminders: Int!
+  """First counted day."""
+  since: String!
+  """Chats summarized."""
+  summaries: Int!
+  """Input tokens."""
+  tokensIn: Int!
+  """Output tokens."""
+  tokensOut: Int!
+  """Questions answered."""
+  turns: Int!
+  """Contacts verified."""
+  verified: Int!
+  """E-mails verified."""
+  verifiedEmail: Int!
+  """Numbers verified."""
+  verifiedPhone: Int!
+}
+
+"""Benchmark scenarios and choices."""
+type FlxChatBench {
+  """Data of the cost estimate."""
+  estimate: FlxChatBenchEstimate!
+  """What {brand} becomes."""
+  fillBrand: String!
+  """What {tur} becomes."""
+  fillType: String!
+  """What {birim} becomes."""
+  fillUnit: String!
+  """Groups."""
+  groups: [FlxChatChoice!]!
+  """Assistant model of the settings."""
+  modelBot: String!
+  """Evaluator model of the settings."""
+  modelJudge: String!
+  """Scenarios."""
+  scenarios: [FlxChatBenchScenario!]!
+  """Starting states."""
+  setups: [FlxChatChoice!]!
+  """State expectations."""
+  stateKeys: [FlxChatChoice!]!
+}
+
+"""A checked expectation."""
+type FlxChatBenchCheck {
+  """Detail."""
+  detail: String!
+  """Expectation."""
+  key: String!
+  """Met."""
+  pass: Boolean!
+  """Evaluator score out of 5, or 0."""
+  score: Int!
+}
+
+"""Average tokens a scenario used in its last runs."""
+type FlxChatBenchCost {
+  """Assistant input tokens."""
+  botIn: Int!
+  """Assistant output tokens."""
+  botOut: Int!
+  """Scenario id."""
+  id: String!
+  """Evaluator input tokens."""
+  judgeIn: Int!
+  """Evaluator output tokens."""
+  judgeOut: Int!
+}
+
+"""What the cost estimate is made from."""
+type FlxChatBenchEstimate {
+  """Made from earlier runs, not from defaults."""
+  history: Boolean!
+  """Average evaluator input tokens."""
+  judgeIn: Int!
+  """Average evaluator output tokens."""
+  judgeOut: Int!
+  """By model."""
+  ratios: [FlxChatBenchRatio!]!
+  """Results used."""
+  samples: Int!
+  """Scenarios that ran before."""
+  scenarios: [FlxChatBenchCost!]!
+  """Average input tokens per customer message."""
+  turnIn: Int!
+  """Average output tokens per customer message."""
+  turnOut: Int!
+}
+
+"""What a scenario expects."""
+type FlxChatBenchExpect {
+  """Phrases the replies must have; a|b for either."""
+  contains: [String!]!
+  """Must a donation record be opened? Null: not checked."""
+  donation: Boolean
+  """Must it hand over to the team? Null: not checked."""
+  handoff: Boolean
+  """Quality criteria for the evaluator model."""
+  judge: String!
+  """Tools that must not be used."""
+  noTools: [String!]!
+  """Phrases they must not have."""
+  notContains: [String!]!
+  """Expected quantity; 0 is not checked."""
+  orderQty: Int!
+  """
+  Messages to other people: &quot;person&quot;, &quot;person: a|b&quot;, &quot;!person&quot;.
+  """
+  outbox: [String!]!
+  """Must the price list be sent? Null: not checked."""
+  priceList: Boolean
+  """State keys at the end; ! in front: must not be."""
+  state: [String!]!
+  """Tools that must be used; a|b for either."""
+  tools: [String!]!
+}
+
+"""What a scenario expects."""
+input FlxChatBenchExpectInput {
+  """Phrases the replies must have; a|b for either."""
+  contains: [String!]!
+  """Must a donation record be opened? Null: not checked."""
+  donation: Boolean
+  """Must it hand over to the team? Null: not checked."""
+  handoff: Boolean
+  """Quality criteria for the evaluator model."""
+  judge: String!
+  """Tools that must not be used."""
+  noTools: [String!]!
+  """Phrases they must not have."""
+  notContains: [String!]!
+  """Expected quantity; 0 is not checked."""
+  orderQty: Int!
+  """Messages to other people: "person", "person: a|b", "!person"."""
+  outbox: [String!]!
+  """Must the price list be sent? Null: not checked."""
+  priceList: Boolean
+  """State keys at the end; ! in front: must not be."""
+  state: [String!]!
+  """Tools that must be used; a|b for either."""
+  tools: [String!]!
+}
+
+"""Result of a group in a run."""
+type FlxChatBenchGroupScore {
+  """Group key."""
+  group: String!
+  """Passed."""
+  passed: Int!
+  """Finished."""
+  total: Int!
+}
+
+"""A line of a played scenario."""
+type FlxChatBenchLine {
+  """Written by the system, not the model."""
+  auto: Boolean!
+  """user, assistant, outbox, note or error."""
+  role: String!
+  """Written in the scenario."""
+  scripted: Boolean!
+  """Text."""
+  text: String!
+  """Tools used."""
+  tools: String!
+  """AI use of the turn."""
+  usage: FlxChatAiUsage
+  """Person, when there is more than one."""
+  who: String!
+}
+
+"""What a model did in all runs."""
+type FlxChatBenchModel {
+  """Requests."""
+  calls: Int!
+  """Cost in USD."""
+  cost: Float!
+  """Model."""
+  model: String!
+  """Scenarios passed."""
+  passed: Int!
+  """bot, judge or mixed."""
+  role: String!
+  """Runs."""
+  runs: Int!
+  """Scenarios finished."""
+  scenarios: Int!
+  """Input tokens."""
+  tokensIn: Int!
+  """Output tokens."""
+  tokensOut: Int!
+}
+
+"""Another person of a scenario."""
+type FlxChatBenchPerson {
+  """Key."""
+  key: String!
+  """Name."""
+  name: String!
+  """Number."""
+  phone: String!
+  """A staff member."""
+  staff: Boolean!
+}
+
+"""Another person of a scenario."""
+input FlxChatBenchPersonInput {
+  """Key."""
+  key: String!
+  """Name."""
+  name: String!
+  """Number."""
+  phone: String!
+  """A staff member."""
+  staff: Boolean!
+}
+
+"""Real cost of a model against its list price."""
+type FlxChatBenchRatio {
+  """Model."""
+  model: String!
+  """Real cost / cost without the prompt cache."""
+  ratio: Float!
+}
+
+"""A run as a file."""
+type FlxChatBenchReport {
+  """Content."""
+  content: String!
+  """File name."""
+  filename: String!
+  """Type."""
+  mime: String!
+}
+
+"""A played scenario."""
+type FlxChatBenchResult {
+  """What the test held at the end."""
+  background: FlxChatTestBackground
+  """Expectations."""
+  checks: [FlxChatBenchCheck!]!
+  """Cost in USD."""
+  cost: Float!
+  """What the evaluator looked at."""
+  criteria: String!
+  """Result id."""
+  databaseId: Int!
+  """Group key."""
+  group: String!
+  """Handoff outcome: tp, tn, fp, fn or empty."""
+  handoff: String!
+  """Duration in milliseconds."""
+  ms: Int!
+  """
+  What the assistant knew at the end (name, full, email, order, donation).
+  """
+  state: FlxJSON!
+  """running, pass, fail or error."""
+  status: String!
+  """Title."""
+  title: String!
+  """Conversation."""
+  transcript: [FlxChatBenchLine!]!
+}
+
+"""A benchmark run."""
+type FlxChatBenchRun {
+  """Started."""
+  at: FlxDateTime
+  """Started by."""
+  by: String!
+  """Claude cache: off, 5m, 1h; empty for old runs."""
+  cacheMode: String!
+  """Tokens read from the cache."""
+  cacheRead: Int!
+  """Saved by the cache in USD."""
+  cacheSaved: Float!
+  """Tokens written to the cache."""
+  cacheWrite: Int!
+  """Cost in USD."""
+  cost: Float!
+  """Run id."""
+  databaseId: Int!
+  """Failed."""
+  failed: Int!
+  """By group; empty in the single run query."""
+  groups: [FlxChatBenchGroupScore!]!
+  """Evaluator model."""
+  judge: String!
+  """Cost limit in USD."""
+  limit: Float!
+  """Assistant model."""
+  model: String!
+  """Passed."""
+  passed: Int!
+  """Instructions used."""
+  prompt: String!
+  """Why the AI account stopped it."""
+  reason: String!
+  """The background steps stopped; flxChatBenchRunStep pushes one."""
+  stalled: Boolean!
+  """running, done, stopped, limit or paused."""
+  status: String!
+  """Input tokens."""
+  tokensIn: Int!
+  """Output tokens."""
+  tokensOut: Int!
+  """Scenarios."""
+  total: Int!
+}
+
+"""Input for the flxChatBenchRunDelete mutation."""
+input FlxChatBenchRunDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Run id."""
+  id: Int!
+}
+
+"""The payload for the flxChatBenchRunDelete mutation."""
+type FlxChatBenchRunDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Run id."""
+  deletedId: Int
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""A run with its results."""
+type FlxChatBenchRunDetail {
+  """Instructions used."""
+  promptText: String!
+  """Results."""
+  results: [FlxChatBenchResult!]!
+  """Run."""
+  run: FlxChatBenchRun!
+}
+
+"""Input for the flxChatBenchRunStart mutation."""
+input FlxChatBenchRunStartInput {
+  """Claude cache of this run only: off, 5m or 1h."""
+  cache: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Evaluator model."""
+  judge: String
+  """Cost limit in USD, at most 100."""
+  limit: Float
+  """Assistant model."""
+  model: String
+  """live, builtin or a version id."""
+  prompt: String
+  """Scenario ids."""
+  scenarios: [String!]!
+}
+
+"""The payload for the flxChatBenchRunStart mutation."""
+type FlxChatBenchRunStartPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The run."""
+  run: FlxChatBenchRun
+}
+
+"""Input for the flxChatBenchRunState mutation."""
+input FlxChatBenchRunStateInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Run id."""
+  id: Int!
+  """New cost limit in USD when it goes on."""
+  limit: Float
+  """Go on; false stops."""
+  resume: Boolean!
+}
+
+"""The payload for the flxChatBenchRunState mutation."""
+type FlxChatBenchRunStatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The run."""
+  run: FlxChatBenchRun
+}
+
+"""Input for the flxChatBenchRunStep mutation."""
+input FlxChatBenchRunStepInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Run id."""
+  id: Int!
+}
+
+"""The payload for the flxChatBenchRunStep mutation."""
+type FlxChatBenchRunStepPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The run."""
+  run: FlxChatBenchRun
+}
+
+"""Benchmark runs."""
+type FlxChatBenchRuns {
+  """AI use of this month."""
+  month: FlxChatAiUsage!
+  """Last 30 runs, newest first."""
+  runs: [FlxChatBenchRun!]!
+  """Totals."""
+  totals: FlxChatBenchTotals!
+}
+
+"""A benchmark scenario."""
+type FlxChatBenchScenario {
+  """Comes with the plugin."""
+  builtin: Boolean!
+  """Description."""
+  desc: String!
+  """Expectations."""
+  expect: FlxChatBenchExpect!
+  """Group key or name."""
+  group: String!
+  """Scenario id. Empty for one the AI just wrote."""
+  id: String!
+  """Other people."""
+  people: [FlxChatBenchPerson!]!
+  """What the person starts with."""
+  setup: [String!]!
+  """The main person is a staff member."""
+  staff: Boolean!
+  """Title."""
+  title: String!
+  """Messages in order."""
+  turns: [FlxChatBenchTurn!]!
+}
+
+"""Input for the flxChatBenchScenarioDelete mutation."""
+input FlxChatBenchScenarioDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Scenario id."""
+  id: String!
+}
+
+"""The payload for the flxChatBenchScenarioDelete mutation."""
+type FlxChatBenchScenarioDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Scenarios after the change."""
+  scenarios: [FlxChatBenchScenario!]
+}
+
+"""A benchmark scenario."""
+input FlxChatBenchScenarioInput {
+  """Description."""
+  desc: String!
+  """Expectations."""
+  expect: FlxChatBenchExpectInput!
+  """Group key or name."""
+  group: String!
+  """Scenario id; left out for a new one."""
+  id: String
+  """Other people."""
+  people: [FlxChatBenchPersonInput!]!
+  """What the person starts with."""
+  setup: [String!]!
+  """The main person is a staff member."""
+  staff: Boolean!
+  """Title."""
+  title: String!
+  """Messages in order; the last one is the customer's."""
+  turns: [FlxChatBenchTurnInput!]!
+}
+
+"""Input for the flxChatBenchScenarioSave mutation."""
+input FlxChatBenchScenarioSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Scenario."""
+  scenario: FlxChatBenchScenarioInput!
+}
+
+"""The payload for the flxChatBenchScenarioSave mutation."""
+type FlxChatBenchScenarioSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Scenarios after the change."""
+  scenarios: [FlxChatBenchScenario!]
+}
+
+"""Input for the flxChatBenchScenarioWrite mutation."""
+input FlxChatBenchScenarioWriteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Scenario to change."""
+  current: FlxChatBenchScenarioInput
+  """Model of this request only."""
+  model: String
+  """What to test."""
+  text: String!
+}
+
+"""The payload for the flxChatBenchScenarioWrite mutation."""
+type FlxChatBenchScenarioWritePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """AI use of this month."""
+  month: FlxChatAiUsage
+  """What the AI says."""
+  reply: String
+  """The scenario it wrote."""
+  scenario: FlxChatBenchScenario
+  """AI use of the request."""
+  usage: FlxChatAiUsage
+}
+
+"""Input for the flxChatBenchScenariosReset mutation."""
+input FlxChatBenchScenariosResetInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxChatBenchScenariosReset mutation."""
+type FlxChatBenchScenariosResetPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Scenarios after the change."""
+  scenarios: [FlxChatBenchScenario!]
+}
+
+"""All runs together."""
+type FlxChatBenchTotals {
+  """Cost in USD."""
+  cost: Float!
+  """By model and role."""
+  models: [FlxChatBenchModel!]!
+  """Passed."""
+  passed: Int!
+  """Running now."""
+  running: Int!
+  """Runs."""
+  runs: Int!
+  """Results."""
+  scenarios: Int!
+  """Input tokens."""
+  tokensIn: Int!
+  """Output tokens."""
+  tokensOut: Int!
+}
+
+"""A message of a scenario."""
+type FlxChatBenchTurn {
+  """user, assistant (written history) or wait (fast-forward)."""
+  role: String!
+  """Message, or a time such as 30m, 12h, 2d."""
+  text: String!
+  """Key of the person who writes; empty is the main person."""
+  who: String!
+}
+
+"""A message of a scenario."""
+input FlxChatBenchTurnInput {
+  """user, assistant (written history) or wait (fast-forward)."""
+  role: String!
+  """Message, or a time such as 30m, 12h, 2d."""
+  text: String!
+  """Key of the person who writes; empty is the main person."""
+  who: String!
 }
 
 """Assistant on this chat."""
@@ -501,6 +1421,14 @@ type FlxChatContactCard {
   phone: String!
 }
 
+"""What the assistant remembers about a contact."""
+type FlxChatContactMemory {
+  """Records."""
+  items: [FlxChatMemoryItem!]!
+  """Tokens read on every reply, about."""
+  tokens: Int!
+}
+
 """Input for the flxChatCreate mutation."""
 input FlxChatCreateInput {
   """Refuse when the number is not on WhatsApp."""
@@ -555,6 +1483,16 @@ enum FlxChatDir {
   SYSTEM
 }
 
+"""How the assistant uses a document."""
+enum FlxChatDocMode {
+  """Added to the instructions of every reply."""
+  ALWAYS
+  """Not used."""
+  OFF
+  """Read when needed."""
+  TOOL
+}
+
 """Input for the flxChatDonationRecord mutation."""
 input FlxChatDonationRecordInput {
   """Amount."""
@@ -595,6 +1533,170 @@ type FlxChatEdge {
   cursor: String!
   """The record."""
   node: FlxChat!
+}
+
+"""Answer to a request to read a chat."""
+input FlxChatEditorApproval {
+  """For the whole session."""
+  always: Boolean
+  """Allowed."""
+  ok: Boolean!
+}
+
+"""What happened to the draft of a session."""
+enum FlxChatEditorDraft {
+  """"""
+  DISCARDED
+  """"""
+  PUBLISHED
+  """"""
+  SAVED
+}
+
+"""A line of the editor conversation."""
+type FlxChatEditorEntry {
+  """user, ai, tool, proposal, note or error."""
+  kind: String!
+  """Text."""
+  text: String!
+}
+
+"""Which editor sessions are listed."""
+enum FlxChatEditorFilter {
+  """"""
+  ACTIVE
+  """"""
+  ALL
+  """"""
+  ARCHIVED
+}
+
+"""A session of the AI editor."""
+type FlxChatEditorSession {
+  """In the archive."""
+  archived: Boolean!
+  """State of that test."""
+  background: FlxChatTestBackground
+  """Text the session started from."""
+  base: String!
+  """Session id."""
+  databaseId: Int!
+  """Proposed text."""
+  draft: String
+  """Conversation."""
+  log: [FlxChatEditorEntry!]!
+  """A chat the AI asks to read. Null when nothing waits."""
+  pending: String
+  """The AI&#039;s own test."""
+  testHistory: [FlxChatTestMessage!]!
+  """Name."""
+  title: String!
+  """AI use of the session."""
+  usage: FlxChatAiUsage!
+}
+
+"""Input for the flxChatEditorSessionDelete mutation."""
+input FlxChatEditorSessionDeleteInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Id."""
+  id: Int!
+}
+
+"""The payload for the flxChatEditorSessionDelete mutation."""
+type FlxChatEditorSessionDeletePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Session id."""
+  deletedId: Int
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+}
+
+"""A saved session of the AI editor."""
+type FlxChatEditorSessionItem {
+  """In the archive."""
+  archived: Boolean!
+  """Session id."""
+  databaseId: Int!
+  """A draft waits."""
+  hasDraft: Boolean!
+  """Name."""
+  title: String!
+  """Last change, site time."""
+  updated: String!
+}
+
+"""Input for the flxChatEditorSessionUpdate mutation."""
+input FlxChatEditorSessionUpdateInput {
+  """To the archive or back."""
+  archived: Boolean
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """What happened to the draft."""
+  draft: FlxChatEditorDraft
+  """Id."""
+  id: Int!
+  """Empty the test."""
+  testReset: Boolean
+  """New name."""
+  title: String
+}
+
+"""The payload for the flxChatEditorSessionUpdate mutation."""
+type FlxChatEditorSessionUpdatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Session after the change."""
+  session: FlxChatEditorSession
+}
+
+"""Input for the flxChatEditorStep mutation."""
+input FlxChatEditorStepInput {
+  """Answer to a read request."""
+  approve: FlxChatEditorApproval
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Session id; left out for a new session."""
+  id: Int
+  """Model of this session only."""
+  model: String
+  """New message."""
+  text: String
+}
+
+"""The payload for the flxChatEditorStep mutation."""
+type FlxChatEditorStepPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Nothing is left to do."""
+  done: Boolean
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """AI use of this month."""
+  month: FlxChatAiUsage
+  """Session after the change."""
+  session: FlxChatEditorSession
 }
 
 """Input for the flxChatExport mutation."""
@@ -701,6 +1803,112 @@ type FlxChatIncoming {
   databaseId: Int!
   """Chat title."""
   title: String!
+}
+
+"""A background job."""
+type FlxChatJob {
+  """Attempts."""
+  attempts: Int!
+  """Cost in USD."""
+  cost: Float!
+  """Queued."""
+  created: FlxDateTime
+  """Job id."""
+  databaseId: Int!
+  """Finished."""
+  finished: FlxDateTime
+  """A trace can be opened."""
+  hasTrace: Boolean!
+  """reply, reminder or summary."""
+  kind: String!
+  """Asked for by a person."""
+  manual: Boolean!
+  """Duration in milliseconds."""
+  ms: Int!
+  """Note; cont means it goes on from an earlier turn."""
+  note: String!
+  """Started."""
+  started: FlxDateTime
+  """queued, running, done, skipped, error or stale."""
+  status: String!
+  """Chat."""
+  title: String!
+  """Tokens."""
+  tokens: Int!
+  """Chat address."""
+  url: String!
+}
+
+"""What an assistant turn did."""
+type FlxChatJobTrace {
+  """Time ran out and it went on in the background."""
+  continued: Boolean!
+  """Error."""
+  error: String!
+  """A repeated tool call was stopped."""
+  loop: Boolean!
+  """Steps."""
+  steps: [FlxChatTraceStep!]!
+  """As plain text, to copy."""
+  text: String!
+  """Thinking level."""
+  thinkLevel: String!
+}
+
+"""Background work of the assistant."""
+type FlxChatJobs {
+  """Their cost in USD."""
+  costToday: Float!
+  """Summaries today."""
+  doneToday: Int!
+  """Chat summaries are on."""
+  enabled: Boolean!
+  """Silent hours before a summary."""
+  hours: Int!
+  """Most jobs at once."""
+  max: Int!
+  """Last 50 jobs."""
+  nodes: [FlxChatJob!]!
+  """Why summaries wait half an hour, or empty."""
+  pausedReason: String!
+  """In the queue."""
+  queued: Int!
+  """Chats being answered."""
+  replying: Int!
+  """Workers kept for replies."""
+  reserved: Int!
+  """Chats being summarized."""
+  summarizing: Int!
+  """Chats not silent for long enough."""
+  waiting: Int!
+  """When summaries run."""
+  window: String!
+  """Workers busy; a benchmark is one."""
+  working: Int!
+}
+
+"""Input for the flxChatJobsScan mutation."""
+input FlxChatJobsScanInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxChatJobsScan mutation."""
+type FlxChatJobsScanPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Jobs after the scan."""
+  jobs: FlxChatJobs
+  """Chats put in the queue."""
+  queued: Int
 }
 
 """A chat label."""
@@ -915,6 +2123,56 @@ type FlxChatMedia {
   thumb: String!
   """Width."""
   w: Int!
+}
+
+"""A fact or a summary about a contact."""
+type FlxChatMemoryItem {
+  """Saved."""
+  created: FlxDateTime
+  """Record id."""
+  databaseId: Int!
+  """Name."""
+  key: String!
+  """A chat summary."""
+  summary: Boolean!
+  """Last change."""
+  updated: FlxDateTime
+  """Content."""
+  value: String!
+}
+
+"""A contact with saved memory."""
+type FlxChatMemoryPerson {
+  """Chat id."""
+  chatId: Int!
+  """Saved facts."""
+  facts: Int!
+  """Number."""
+  phone: String!
+  """Chat summaries."""
+  summaries: Int!
+  """Name or number."""
+  title: String!
+  """Tokens read on every reply, about."""
+  tokens: Int!
+  """Last change."""
+  updated: FlxDateTime
+  """Chat address."""
+  url: String!
+}
+
+"""Contact memory totals."""
+type FlxChatMemoryStats {
+  """Saved facts."""
+  facts: Int!
+  """Contacts with memory."""
+  people: Int!
+  """Chat summaries."""
+  summaries: Int!
+  """Tokens, about."""
+  tokens: Int!
+  """Contacts with the most memory."""
+  top: [FlxChatMemoryPerson!]!
 }
 
 """One line. The parent query already checked the chat."""
@@ -1165,6 +2423,116 @@ type FlxChatPostType {
   label: String!
   """Name."""
   name: String!
+}
+
+"""Assistant instructions: the live text and its versions."""
+type FlxChatPrompt {
+  """Live version id. Empty is the built-in text."""
+  active: String!
+  """Live text."""
+  text: String!
+  """Versions, newest first, at most 40. Texts: flxChatPromptText."""
+  versions: [FlxChatPromptVersion!]!
+}
+
+"""Input for the flxChatPromptActivate mutation."""
+input FlxChatPromptActivateInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Version id. Empty is the built-in text."""
+  id: String!
+}
+
+"""The payload for the flxChatPromptActivate mutation."""
+type FlxChatPromptActivatePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Instructions after the change."""
+  prompt: FlxChatPrompt
+}
+
+"""Input for the flxChatPromptPreview mutation."""
+input FlxChatPromptPreviewInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Test chat state."""
+  state: FlxJSON
+  """Instructions; the live text when left out."""
+  text: String
+}
+
+"""The payload for the flxChatPromptPreview mutation."""
+type FlxChatPromptPreviewPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """System message."""
+  text: String
+}
+
+"""Input for the flxChatPromptSave mutation."""
+input FlxChatPromptSaveInput {
+  """Make it live."""
+  activate: Boolean!
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Change note."""
+  note: String
+  """Text, at most 30000 characters."""
+  text: String!
+}
+
+"""The payload for the flxChatPromptSave mutation."""
+type FlxChatPromptSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Instructions after the change."""
+  prompt: FlxChatPrompt
+}
+
+"""A message the server writes, not the model."""
+type FlxChatPromptTemplate {
+  """Key."""
+  key: String!
+  """Name."""
+  label: String!
+  """Sample."""
+  text: String!
+}
+
+"""A saved version of the assistant instructions."""
+type FlxChatPromptVersion {
+  """Saved at."""
+  at: FlxDateTime
+  """Saved by."""
+  by: String!
+  """Version id."""
+  id: String!
+  """Change note."""
+  note: String!
 }
 
 """The line a message quotes."""
@@ -2169,6 +3537,20 @@ type FlxChatSettingsSavePayload {
   settings: FlxChatSettings
 }
 
+"""Range of the work summary."""
+enum FlxChatStatsRange {
+  """"""
+  ALL
+  """Last 7 days."""
+  DAYS7
+  """Last 30 days."""
+  DAYS30
+  """This month."""
+  MONTH
+  """"""
+  TODAY
+}
+
 """Open or closed."""
 enum FlxChatStatus {
   """Closed."""
@@ -2223,6 +3605,272 @@ type FlxChatSystemCheck {
   status: String!
 }
 
+"""A ready sentence for the test chat."""
+type FlxChatTestAction {
+  """Emoji."""
+  icon: String!
+  """Button text."""
+  label: String!
+  """Role it is for; * is everyone."""
+  role: String!
+  """What is written."""
+  text: String!
+}
+
+"""What a test holds besides the messages."""
+type FlxChatTestBackground {
+  """Verification code waiting."""
+  code: FlxChatTestCode
+  """Donations."""
+  donations: [FlxChatTestDonation!]!
+  """Verified e-mails."""
+  emails: [String!]!
+  """Code checks are locked for a day."""
+  locked: Boolean!
+  """Remembered facts: value is the name, label the content."""
+  memory: [FlxChatChoice!]!
+  """Verified numbers."""
+  phones: [String!]!
+  """Reminder waiting for a yes."""
+  reminderDraft: String!
+  """Reminders."""
+  reminders: [FlxChatTestReminder!]!
+}
+
+"""A tool the assistant used."""
+type FlxChatTestCall {
+  """What the model sent. The shape depends on the tool."""
+  args: FlxJSON
+  """The tool did not report an error."""
+  ok: Boolean!
+  """What the tool returned. The shape depends on the tool."""
+  result: FlxJSON
+  """Tool name."""
+  tool: String!
+}
+
+"""Verification code of the test. It was not sent."""
+type FlxChatTestCode {
+  """Channel."""
+  channel: String!
+  """Code."""
+  code: String!
+  """Number or e-mail."""
+  to: String!
+  """Valid until, HH:MM."""
+  until: String!
+}
+
+"""A donation that exists only in the test."""
+type FlxChatTestDonation {
+  """Amount."""
+  amount: String!
+  """Test number."""
+  databaseId: Int!
+  """Date."""
+  date: String!
+  """Position in the test state."""
+  index: Int!
+  """Payment method."""
+  method: String!
+  """Sample of an earlier donation."""
+  sample: Boolean!
+  """pending, completed or canceled."""
+  status: String!
+  """What."""
+  title: String!
+}
+
+"""A file the assistant made."""
+type FlxChatTestFile {
+  """Content as a data address."""
+  data: String!
+  """File name."""
+  name: String!
+}
+
+"""A file attached in the test chat."""
+input FlxChatTestFileInput {
+  """Content as a data address, at most 11 MB."""
+  data: String!
+  """File name."""
+  name: String!
+}
+
+"""A message of the editor&#039;s own test."""
+type FlxChatTestMessage {
+  """Text."""
+  content: String!
+  """user or assistant."""
+  role: String!
+}
+
+"""An earlier message of the test chat."""
+input FlxChatTestMessageInput {
+  """Text."""
+  content: String!
+  """user or assistant."""
+  role: String!
+}
+
+"""A message meant for another person of the test."""
+type FlxChatTestOutgoing {
+  """Name."""
+  name: String!
+  """Role."""
+  role: String!
+  """Text."""
+  text: String!
+  """Number."""
+  to: String!
+}
+
+"""A staff member the test chat can write as."""
+type FlxChatTestPerson {
+  """User id."""
+  databaseId: Int!
+  """Name and role."""
+  name: String!
+  """Number."""
+  phone: String!
+  """Name."""
+  short: String!
+  """Last digits of the number, to find the tab of a message."""
+  tail: String!
+}
+
+"""A reminder that exists only in the test."""
+type FlxChatTestReminder {
+  """Next time."""
+  next: String!
+  """What to do."""
+  task: String!
+  """Title."""
+  title: String!
+  """Rule."""
+  when: String!
+}
+
+"""A message of the assistant."""
+type FlxChatTestReply {
+  """Written by the system, not the model."""
+  auto: Boolean!
+  """Picture as a data address, or empty."""
+  image: String!
+  """Text."""
+  text: String!
+}
+
+"""Sample data another plugin offers for the test chat."""
+type FlxChatTestSeed {
+  """Explanation."""
+  desc: String!
+  """Emoji."""
+  icon: String!
+  """Seed id."""
+  id: String!
+  """Button text."""
+  label: String!
+}
+
+"""Input for the flxChatTestSeed mutation."""
+input FlxChatTestSeedInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Seed id."""
+  id: String!
+  """Test state."""
+  state: FlxJSON
+}
+
+"""The payload for the flxChatTestSeed mutation."""
+type FlxChatTestSeedPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What was done."""
+  message: String
+  """State keys to set for everyone."""
+  shared: FlxJSON
+  """People to add."""
+  tabs: [FlxChatTestTab!]
+}
+
+"""A person a seed adds to the test."""
+type FlxChatTestTab {
+  """Tab name."""
+  label: String!
+  """Name."""
+  name: String!
+  """Number."""
+  phone: String!
+  """Role."""
+  role: String!
+}
+
+"""Input for the flxChatTestTurn mutation."""
+input FlxChatTestTurnInput {
+  """Claude cache of this test only: off, 5m or 1h."""
+  cache: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Files, at most 5."""
+  files: [FlxChatTestFileInput!]
+  """Messages so far, the new one last."""
+  history: [FlxChatTestMessageInput!]!
+  """Model of this test only."""
+  model: String
+  """State of the previous turn."""
+  state: FlxJSON
+  """Instructions to try; the live text when left out."""
+  text: String
+}
+
+"""The payload for the flxChatTestTurn mutation."""
+type FlxChatTestTurnPayload {
+  """What the state holds."""
+  background: FlxChatTestBackground
+  """Tools it used."""
+  calls: [FlxChatTestCall!]
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Files it made."""
+  files: [FlxChatTestFile!]
+  """It handed the chat to the team."""
+  handoff: Boolean
+  """AI use of this month."""
+  month: FlxChatAiUsage
+  """Messages for other people of the test."""
+  outbox: [FlxChatTestOutgoing!]
+  """Emoji it left on the message."""
+  reaction: String
+  """Messages of the assistant."""
+  replies: [FlxChatTestReply!]
+  """State to send with the next turn."""
+  state: FlxJSON
+  """Trace text, when the state asks for it."""
+  trace: String
+  """AI use of the turn."""
+  usage: FlxChatAiUsage
+  """The sent message as the model read it, when files were attached."""
+  userText: String
+}
+
 """Thinking level of the assistant for a role."""
 type FlxChatThinking {
   """Role name."""
@@ -2239,6 +3887,38 @@ input FlxChatThinkingInput {
   level: String!
   """Role id."""
   role: String!
+}
+
+"""A model request of a turn."""
+type FlxChatTraceStep {
+  """Cost in USD."""
+  cost: Float!
+  """Model."""
+  model: String!
+  """Duration in milliseconds."""
+  ms: Int!
+  """Text it wrote."""
+  text: String!
+  """Thinking summary."""
+  thinking: String!
+  """Input tokens."""
+  tokensIn: Int!
+  """Output tokens."""
+  tokensOut: Int!
+  """Tools it used."""
+  tools: [FlxChatTraceTool!]!
+}
+
+"""A tool call of a turn."""
+type FlxChatTraceTool {
+  """Arguments, personal data masked."""
+  args: String!
+  """Duration in milliseconds."""
+  ms: Int!
+  """Tool."""
+  name: String!
+  """Result, personal data masked."""
+  result: String!
 }
 
 """Input for the flxChatTyping mutation."""
@@ -2399,6 +4079,60 @@ extend type RootMutation {
     """Input for the flxChatAiTest mutation"""
     input: FlxChatAiTestInput!
   ): FlxChatAiTestPayload
+  """Deletes a document."""
+  flxChatAssistantDocDelete(
+    """Input for the flxChatAssistantDocDelete mutation"""
+    input: FlxChatAssistantDocDeleteInput!
+  ): FlxChatAssistantDocDeletePayload
+  """Adds a document or changes one."""
+  flxChatAssistantDocSave(
+    """Input for the flxChatAssistantDocSave mutation"""
+    input: FlxChatAssistantDocSaveInput!
+  ): FlxChatAssistantDocSavePayload
+  """Deletes a run and its results."""
+  flxChatBenchRunDelete(
+    """Input for the flxChatBenchRunDelete mutation"""
+    input: FlxChatBenchRunDeleteInput!
+  ): FlxChatBenchRunDeletePayload
+  """
+  Starts a run in the background with the real models. It stops at the cost limit.
+  """
+  flxChatBenchRunStart(
+    """Input for the flxChatBenchRunStart mutation"""
+    input: FlxChatBenchRunStartInput!
+  ): FlxChatBenchRunStartPayload
+  """Stops a run, or goes on from where it stopped."""
+  flxChatBenchRunState(
+    """Input for the flxChatBenchRunState mutation"""
+    input: FlxChatBenchRunStateInput!
+  ): FlxChatBenchRunStatePayload
+  """
+  Pushes one step of a run whose background steps stopped (a server that cannot call itself).
+  """
+  flxChatBenchRunStep(
+    """Input for the flxChatBenchRunStep mutation"""
+    input: FlxChatBenchRunStepInput!
+  ): FlxChatBenchRunStepPayload
+  """Deletes a scenario."""
+  flxChatBenchScenarioDelete(
+    """Input for the flxChatBenchScenarioDelete mutation"""
+    input: FlxChatBenchScenarioDeleteInput!
+  ): FlxChatBenchScenarioDeletePayload
+  """Adds a scenario or changes one."""
+  flxChatBenchScenarioSave(
+    """Input for the flxChatBenchScenarioSave mutation"""
+    input: FlxChatBenchScenarioSaveInput!
+  ): FlxChatBenchScenarioSavePayload
+  """Lets the AI write or change a scenario. Nothing is saved."""
+  flxChatBenchScenarioWrite(
+    """Input for the flxChatBenchScenarioWrite mutation"""
+    input: FlxChatBenchScenarioWriteInput!
+  ): FlxChatBenchScenarioWritePayload
+  """Brings the built-in scenarios back; own scenarios stay."""
+  flxChatBenchScenariosReset(
+    """Input for the flxChatBenchScenariosReset mutation"""
+    input: FlxChatBenchScenariosResetInput!
+  ): FlxChatBenchScenariosResetPayload
   """Turn the assistant on or off for a visible chat."""
   flxChatBotSet(
     """Input for the flxChatBotSet mutation"""
@@ -2460,11 +4194,35 @@ extend type RootMutation {
     """Input for the flxChatDonationRecord mutation"""
     input: FlxChatDonationRecordInput!
   ): FlxChatDonationRecordPayload
+  """Deletes a session."""
+  flxChatEditorSessionDelete(
+    """Input for the flxChatEditorSessionDelete mutation"""
+    input: FlxChatEditorSessionDeleteInput!
+  ): FlxChatEditorSessionDeletePayload
+  """
+  Renames or archives a session, starts its test again, or notes what happened to its draft.
+  """
+  flxChatEditorSessionUpdate(
+    """Input for the flxChatEditorSessionUpdate mutation"""
+    input: FlxChatEditorSessionUpdateInput!
+  ): FlxChatEditorSessionUpdatePayload
+  """
+  One step of the editing AI: a new message, an answer to a read request, or going on. Call again while done is false.
+  """
+  flxChatEditorStep(
+    """Input for the flxChatEditorStep mutation"""
+    input: FlxChatEditorStepInput!
+  ): FlxChatEditorStepPayload
   """Text of one visible chat. The bulk file download stays on admin-post."""
   flxChatExport(
     """Input for the flxChatExport mutation"""
     input: FlxChatExportInput!
   ): FlxChatExportPayload
+  """Looks for silent chats now and starts the queue."""
+  flxChatJobsScan(
+    """Input for the flxChatJobsScan mutation"""
+    input: FlxChatJobsScanInput!
+  ): FlxChatJobsScanPayload
   """Mark a visible chat read."""
   flxChatMarkRead(
     """Input for the flxChatMarkRead mutation"""
@@ -2499,6 +4257,21 @@ extend type RootMutation {
     """Input for the flxChatMessageSend mutation"""
     input: FlxChatMessageSendInput!
   ): FlxChatMessageSendPayload
+  """Makes a version live."""
+  flxChatPromptActivate(
+    """Input for the flxChatPromptActivate mutation"""
+    input: FlxChatPromptActivateInput!
+  ): FlxChatPromptActivatePayload
+  """The whole text the model gets for a sample chat. Saves nothing."""
+  flxChatPromptPreview(
+    """Input for the flxChatPromptPreview mutation"""
+    input: FlxChatPromptPreviewInput!
+  ): FlxChatPromptPreviewPayload
+  """Saves the instructions as a new version."""
+  flxChatPromptSave(
+    """Input for the flxChatPromptSave mutation"""
+    input: FlxChatPromptSaveInput!
+  ): FlxChatPromptSavePayload
   """
   Match a receipt. Donation or certificate capability, and a visible chat.
   """
@@ -2550,6 +4323,18 @@ extend type RootMutation {
     """Input for the flxChatSuggest mutation"""
     input: FlxChatSuggestInput!
   ): FlxChatSuggestPayload
+  """Fills the test chat with the sample data of another plugin."""
+  flxChatTestSeed(
+    """Input for the flxChatTestSeed mutation"""
+    input: FlxChatTestSeedInput!
+  ): FlxChatTestSeedPayload
+  """
+  One turn of the test chat with the real model. No record is made and no message is sent.
+  """
+  flxChatTestTurn(
+    """Input for the flxChatTestTurn mutation"""
+    input: FlxChatTestTurnInput!
+  ): FlxChatTestTurnPayload
   """Typing state on a visible chat."""
   flxChatTyping(
     """Input for the flxChatTyping mutation"""
@@ -2582,6 +4367,43 @@ extend type RootQuery {
     """Ask the providers instead of the cache."""
     refresh: Boolean
   ): FlxChatAiModels!
+  """What the AI assistant page opens with."""
+  flxChatAssistant: FlxChatAssistant!
+  """Chats the assistant wrote in, newest first."""
+  flxChatAssistantChats(
+    """How many to skip."""
+    offset: Int
+  ): FlxChatAssistantChats!
+  """Flux Cloud AI credits. May ask Flux Cloud."""
+  flxChatAssistantCloud: FlxChatAssistantCloud!
+  """A document with its content."""
+  flxChatAssistantDoc(
+    """Document id."""
+    id: String!
+  ): FlxChatAssistantDoc!
+  """Work summary of the assistant."""
+  flxChatAssistantStats(
+    """Range."""
+    range: FlxChatStatsRange!
+  ): FlxChatAssistantStats!
+  """Scenarios, choices and the data of the cost estimate."""
+  flxChatBench: FlxChatBench!
+  """The whole run as a file: chats, tool calls, evaluator log."""
+  flxChatBenchReport(
+    """Run id."""
+    id: Int!
+    """JSON instead of Markdown."""
+    json: Boolean
+  ): FlxChatBenchReport!
+  """A run with its results."""
+  flxChatBenchRun(
+    """Run id."""
+    id: Int!
+    """Only results after this id, and the running one."""
+    since: Int
+  ): FlxChatBenchRunDetail!
+  """Runs and totals. Restarts a run whose background steps stopped."""
+  flxChatBenchRuns: FlxChatBenchRuns!
   """Look up a number. Does not reveal a chat the viewer cannot see."""
   flxChatCheckNumber(
     """Connection id."""
@@ -2589,6 +4411,23 @@ extend type RootQuery {
     """Number."""
     phone: String!
   ): FlxChatCheck!
+  """What is remembered about the contact of a chat."""
+  flxChatContactMemory(
+    """Chat id."""
+    chatId: Int!
+  ): FlxChatContactMemory!
+  """One AI editor session."""
+  flxChatEditorSession(
+    """Session id."""
+    id: Int!
+  ): FlxChatEditorSession!
+  """The viewer&#039;s AI editor sessions, newest first, at most 100."""
+  flxChatEditorSessions(
+    """Which ones. ACTIVE when left out."""
+    filter: FlxChatEditorFilter
+    """Part of the name."""
+    search: String
+  ): [FlxChatEditorSessionItem!]!
   """WhatsApp groups of the line. refresh asks the server again."""
   flxChatGroups(
     """Ask the server instead of the cache."""
@@ -2596,11 +4435,20 @@ extend type RootQuery {
   ): [FlxChatGroup!]!
   """Inbox bootstrap. No secrets."""
   flxChatInbox: FlxChatInbox!
+  """Thinking, tools, time and tokens of an assistant turn."""
+  flxChatJobTrace(
+    """Job id."""
+    id: Int!
+  ): FlxChatJobTrace!
+  """Background jobs. Also starts what waits, at most every 20 seconds."""
+  flxChatJobs: FlxChatJobs!
   """Card for a URL. Null when it cannot be read."""
   flxChatLinkPreview(
     """URL."""
     url: String!
   ): FlxChatLinkPreview
+  """Contact memory totals and the contacts with the most of it."""
+  flxChatMemoryStats: FlxChatMemoryStats!
   """Lines of a chat the viewer can see."""
   flxChatMessages(
     """Return lines older than this message id."""
@@ -2610,6 +4458,13 @@ extend type RootQuery {
     """Page size, at most 50."""
     first: Int
   ): FlxChatMessagePage!
+  """Samples of the messages the server writes."""
+  flxChatPromptTemplates: [FlxChatPromptTemplate!]!
+  """Text of an instructions version."""
+  flxChatPromptText(
+    """Version id. Empty is the built-in text."""
+    id: String!
+  ): String!
   """Quick replies."""
   flxChatReplies: [FlxChatReply!]!
   """

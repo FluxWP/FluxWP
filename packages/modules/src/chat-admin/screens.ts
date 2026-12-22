@@ -8,4 +8,5 @@ const texts = () => loadTexts(document.documentElement.lang || 'en');
 export const screens: ModuleScreens = {
   'flxc-settings': () => Promise.all([import('./settings/SettingsScreen'), texts()]).then(([m]) => ({ default: m.SettingsScreen })),
   'flxc-reports': () => Promise.all([import('./reports/ReportsScreen'), texts()]).then(([m]) => ({ default: m.ReportsScreen })),
+  'flxc-assistant': () => Promise.all([import('./assistant/AssistantScreen'), texts()]).then(([m]) => ({ default: m.AssistantScreen })),
 };

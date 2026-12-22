@@ -130,14 +130,14 @@ function ModelDialog({ title, value, emptyText, provider: first, tools, vision, 
   const options: Option[] = [];
   if (emptyText && !text) options.push({ id: '', title: emptyText, sub: t('Default'), right: '', free: false });
   for (const m of rows.slice(0, LIMIT)) {
-    const sub = [m.family, m.context ? t('{n} context').replace('{n}', contextText(m.context)) : '', m.tools ? t('tools') : '', m.vision ? t('vision') : ''];
+    const sub = [m.family, m.context ? t('{n} context', { n: contextText(m.context) }) : '', m.tools ? t('tools') : '', m.vision ? t('vision') : ''];
     options.push({ id: m.id, title: shortName(m), sub: sub.filter(Boolean).join(' · '), right: price(m, t), free: isFree(m) });
   }
   // An id that is not in the list (a model released today) can be typed by hand.
   const raw = query.trim().replace(/[^A-Za-z0-9._:/~@+-]/g, '');
   if (raw.length > 2 && /[/:-]/.test(raw) && !models.some((m) => m.id === raw)) {
     const id = provider === 'anthropic' && !raw.startsWith('claude:') ? 'claude:' + raw : raw;
-    options.push({ id, title: t('Use: {id}').replace('{id}', id), sub: t('Not in the list, ID entered manually'), right: '', free: false });
+    options.push({ id, title: t('Use: {id}', { id }), sub: t('Not in the list, ID entered manually'), right: '', free: false });
   }
 
   const keys = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -169,8 +169,8 @@ function ModelDialog({ title, value, emptyText, provider: first, tools, vision, 
           type="search"
           autoComplete="off"
           value={query}
-          placeholder={t('Search {n} models…').replace('{n}', num(all.length))}
-          aria-label={t('Search {n} models…').replace('{n}', num(all.length))}
+          placeholder={t('Search {n} models…', { n: num(all.length) })}
+          aria-label={t('Search {n} models…', { n: num(all.length) })}
           aria-controls="flxca-model-list"
           aria-activedescendant={active > -1 ? 'flxca-model-' + active : undefined}
           onChange={(e) => { setQuery(e.target.value); setActive(-1); }}
@@ -210,7 +210,7 @@ function ModelDialog({ title, value, emptyText, provider: first, tools, vision, 
               {o.id === value && <Check size={16} aria-hidden="true" />}
             </button>
           ))}
-        {rows.length > LIMIT && <p className="flxca-small">{t('{n} more models; narrow your search.').replace('{n}', num(rows.length - LIMIT))}</p>}
+        {rows.length > LIMIT && <p className="flxca-small">{t('{n} more models; narrow your search.', { n: num(rows.length - LIMIT) })}</p>}
         {!loading && !options.length && <p className="flxca-small">{error ? t('Could not load the model list:') + ' ' + errorText(error, t) : t('No matching model.')}</p>}
       </div>
       <p className="flxca-small">{t('Price: 1M tokens input / output')}</p>
