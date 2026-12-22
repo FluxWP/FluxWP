@@ -1,0 +1,8 @@
+query FlxCertificateStatsMeta {
+  flxCertificateStatsMeta {
+    ownOnly
+    referrers { id name }
+    templates { id name }
+    events { id name status }
+  }
+}

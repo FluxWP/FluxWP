@@ -6,7 +6,6 @@ require_once __DIR__ . '/page-certificates.php';
 require_once __DIR__ . '/export.php';
 require_once __DIR__ . '/ecards.php';
 require_once __DIR__ . '/page-people.php';
-require_once __DIR__ . '/page-dashboard.php';
 require_once __DIR__ . '/page-events.php';
 require_once __DIR__ . '/page-queue.php';
 require_once __DIR__ . '/page-bulk.php';
@@ -122,9 +121,6 @@ function flxs_admin_assets( $hook ) {
 	}
 	if ( 'flxs-etkinlikler' === $page && ( isset( $_GET['edit'] ) || isset( $_GET['add'] ) ) ) { // phpcs:ignore
 		wp_enqueue_media();
-	}
-	if ( 'flxs-dashboard' === $page ) {
-		wp_enqueue_script( 'flxs-dashboard', FLXS_URL . 'assets/js/dashboard.js', array( 'flxs-admin' ), FLXS_VERSION, true );
 	}
 	if ( 'flxs-yeni' === $page ) {
 		wp_enqueue_script( 'flxs-create', FLXS_URL . 'assets/js/create.js', array( 'flxs-admin', 'flxs-renderer' ), FLXS_VERSION, true );

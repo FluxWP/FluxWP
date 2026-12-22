@@ -18,7 +18,6 @@ defined( 'ABSPATH' ) || exit;
 function flxs_island_pages(): array {
 	return array_intersect_key(
 		array(
-			'flxs-dashboard'   => 'flxs_page_dashboard',
 			'flxs-etkinlikler' => 'flxs_page_events',
 			'flxs-kuyruk'      => 'flxs_page_queue',
 			'flxs-toplu'       => 'flxs_page_bulk',
@@ -175,6 +174,21 @@ function flxs_preload_for( string $start ): array {
 		case 'person':
 			$out[] = array( 'FlxCertificatePerson', array( 'id' => $id ) );
 			$out[] = array( 'FlxCertificatePersonMessages', array( 'personId' => $id ) );
+			break;
+		case 'dashboard':
+			$event = $str( 'event' );
+			$out[] = array( 'FlxCertificateStatsMeta', array() );
+			$out[] = array(
+				'FlxCertificateStats',
+				array(
+					// The last 30 days, or everything for an event (Dashboard.tsx starts the same way).
+					'from'       => '' === $event ? wp_date( 'Y-m-d', time() - 29 * DAY_IN_SECONDS ) : '',
+					'to'         => wp_date( 'Y-m-d' ),
+					'referrerId' => null,
+					'templateId' => null,
+					'eventId'    => '' === $event ? null : absint( $event ),
+				),
+			);
 			break;
 		case 'settings':
 			$out[] = array( 'FlxCertificateSettings', array() );

@@ -299,6 +299,26 @@ type FlxCertificateEdge {
   node: FlxCertificate!
 }
 
+"""An event in a filter."""
+type FlxCertificateEventChoice {
+  """Event."""
+  id: Int!
+  """Name."""
+  name: String!
+  """Open, or closed and archived."""
+  status: FlxCertificateEventStatus!
+  """Sapling goal; 0 when there is none."""
+  target: Int!
+}
+
+"""State of an event."""
+enum FlxCertificateEventStatus {
+  """Closed and archived."""
+  CLOSED
+  """Open."""
+  OPEN
+}
+
 """
 Narrows the certificate list. Counts and rows follow the viewer&#039;s own-records limit.
 """
@@ -965,6 +985,122 @@ type FlxCertificateShell {
   pages: [FlxCertificatePage!]!
 }
 
+"""Dashboard figures of a period. Revoked certificates are not counted."""
+type FlxCertificateStats {
+  """Saplings to date, whatever the period."""
+  allSaplings: Int!
+  """Day or month with the most saplings."""
+  busiest: FlxCertificateStatsPoint
+  """Per event."""
+  byEvent: [FlxCertificateStatsShare!]!
+  """Per referrer, most saplings first."""
+  byReferrer: [FlxCertificateStatsShare!]!
+  """Per template."""
+  byTemplate: [FlxCertificateStatsShare!]!
+  """Certificates, without the revoked ones."""
+  certificates: Int!
+  """Length in days."""
+  days: Int!
+  """Messages per channel."""
+  deliveries: [FlxCertificateStatsDelivery!]!
+  """The event the figures are filtered by."""
+  event: FlxCertificateEventChoice
+  """First day (Y-m-d)."""
+  from: String!
+  """People whose first certificate is in the period."""
+  newPeople: Int!
+  """People with a certificate."""
+  people: Int!
+  """Certificates of the period before."""
+  previousCertificates: Int!
+  """Saplings of the period before, of the same length."""
+  previousSaplings: Int!
+  """Revoked certificates."""
+  revoked: Int!
+  """Saplings."""
+  saplings: Int!
+  """Days or months of the period, empty ones included."""
+  series: [FlxCertificateStatsPoint!]!
+  """Last day (Y-m-d)."""
+  to: String!
+  """Ten people with the most saplings."""
+  top: [FlxCertificateStatsPerson!]!
+  """Step of the series."""
+  unit: FlxCertificateStatsUnit!
+  """Monday to Sunday."""
+  weekdays: [FlxCertificateStatsPoint!]!
+}
+
+"""Messages of one channel in the period."""
+type FlxCertificateStatsDelivery {
+  """Cancelled."""
+  cancelled: Int!
+  """Failed."""
+  failed: Int!
+  """Channel name."""
+  label: String!
+  """Sent."""
+  sent: Int!
+  """Queued or being sent."""
+  waiting: Int!
+}
+
+"""Filter choices of the dashboard."""
+type FlxCertificateStatsMeta {
+  """Events, open and archived."""
+  events: [FlxCertificateEventChoice!]!
+  """The viewer only sees the certificates they created."""
+  ownOnly: Boolean!
+  """Referring staff."""
+  referrers: [FlxCertificateChoice!]!
+  """Templates."""
+  templates: [FlxCertificateChoice!]!
+}
+
+"""One of the people with the most saplings in the period."""
+type FlxCertificateStatsPerson {
+  """Certificates, without the revoked ones."""
+  certificates: Int!
+  """Person."""
+  id: Int!
+  """Name."""
+  name: String!
+  """Masked phone number."""
+  phone: String!
+  """Saplings."""
+  saplings: Int!
+}
+
+"""Saplings and certificates of one day, month or weekday."""
+type FlxCertificateStatsPoint {
+  """Certificates, without the revoked ones."""
+  certificates: Int!
+  """Y-m-d, Y-m, or 1 (Monday) to 7."""
+  key: String!
+  """Saplings."""
+  saplings: Int!
+}
+
+"""Saplings and certificates of one referrer, template or event."""
+type FlxCertificateStatsShare {
+  """Certificates, without the revoked ones."""
+  certificates: Int!
+  """ID; 0 for certificates without one."""
+  id: Int!
+  """Name."""
+  name: String!
+  """Saplings."""
+  saplings: Int!
+}
+
+"""What one bar of the dashboard stands for."""
+enum FlxCertificateStatsUnit {
+  """A day."""
+  DAY
+  """A month (periods over 92 days)."""
+  MONTH
+}
+
 """Whether a certificate is valid."""
 enum FlxCertificateStatus {
   """Valid."""
@@ -1240,6 +1376,21 @@ extend type RootQuery {
   flxCertificateSettings: FlxCertificateSettings!
   """Pages of the Certificates screen for the viewer."""
   flxCertificateShell: FlxCertificateShell!
+  """Saplings, certificates, people and deliveries of a period."""
+  flxCertificateStats(
+    """Event; 0 for certificates without one."""
+    eventId: Int
+    """First day (Y-m-d); from the first certificate when empty."""
+    from: String
+    """Referrer; 0 for certificates without one."""
+    referrerId: Int
+    """Template."""
+    templateId: Int
+    """Last day (Y-m-d); today when empty."""
+    to: String
+  ): FlxCertificateStats!
+  """Filter choices of the dashboard."""
+  flxCertificateStatsMeta: FlxCertificateStatsMeta!
   """
   System checks of the certificates. Run on every request; no outside call is made.
   """

@@ -34,6 +34,7 @@ require_once FLXS_DIR . 'includes/services/class-flxs-log-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-system-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-media-service.php';
 require_once FLXS_DIR . 'includes/services/class-flxs-settings-service.php';
+require_once FLXS_DIR . 'includes/services/class-flxs-stats-service.php';
 require_once FLXS_DIR . 'includes/install.php';
 require_once FLXS_DIR . 'includes/log.php';
 require_once FLXS_DIR . 'includes/people.php';
@@ -88,7 +89,7 @@ add_action(
 		if ( ! function_exists( 'flx_gql_any_cap' ) ) {
 			return;
 		}
-		foreach ( array( 'schema', 'shell', 'logs', 'system', 'settings' ) as $flxs_part ) {
+		foreach ( array( 'schema', 'shell', 'logs', 'system', 'settings', 'events', 'stats' ) as $flxs_part ) {
 			require_once FLXS_DIR . 'includes/graphql/' . $flxs_part . '.php';
 		}
 	}

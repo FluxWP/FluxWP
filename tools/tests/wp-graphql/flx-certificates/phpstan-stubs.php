@@ -37,3 +37,15 @@ function flxs_queue_runner_name(): string {}
 
 /** @return void */
 function flxs_log( mixed $action, mixed $object_type = '', mixed $object_id = 0, mixed $message = '', mixed $context = array(), mixed $user_id = null ): void {}
+
+/**
+ * @param array<string, mixed> $args
+ * @return array<string, mixed>
+ */
+function flxs_stats( $args ): array {}
+
+/** @return bool */
+function flxs_dashboard_own_only(): bool {}
+
+/** @return list<array<string, mixed>> */
+function flxs_events_for_js( mixed $status = '' ): array {}

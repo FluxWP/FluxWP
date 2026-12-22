@@ -24,3 +24,9 @@
 .flxs-fontadd input[type=text]{max-width:240px}
 .flxs-settings .flxs-prefix>span:first-child{overflow-wrap:anywhere}
 .flxs-cron{overflow-wrap:anywhere}
+
+/* Dashboard: the classic colours were made for a white card */
+.flxs-app .flxs-chart .flxs-tick--avg{fill:var(--flux-text);stroke:var(--flux-surface)}
+.flxs-app .flxs-chart .flxs-dot{stroke:var(--flux-surface)}
+.flxs-app .flxs-delta.is-up{color:var(--flux-success)}
+.flxs-app .flxs-delta.is-down{color:var(--flux-danger)}
