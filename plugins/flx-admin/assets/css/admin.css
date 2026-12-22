@@ -22,11 +22,12 @@ body.flxa:not(.flxa-appmode) #wpcontent { padding-left: 28px; }
 body.flxa:not(.flxa-appmode) .wrap { margin: 14px 28px 0 0; color: var(--flxa-text); }
 body.flxa:not(.flxa-appmode) .wrap h1,
 body.flxa:not(.flxa-appmode) .wrap > h2:first-child { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: var(--flxa-text); }
-body.flxa:not(.flxa-appmode) h1:where(:not(.editor-styles-wrapper *)), body.flxa:not(.flxa-appmode) h2:where(:not(.editor-styles-wrapper *)), body.flxa:not(.flxa-appmode) h3:where(:not(.editor-styles-wrapper *)), body.flxa:not(.flxa-appmode) h4:where(:not(.editor-styles-wrapper *)) { color: var(--flxa-text); }
+/* The site editor's own navigation stays on black, so its titles keep WordPress's colour. */
+body.flxa:not(.flxa-appmode) h1:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)), body.flxa:not(.flxa-appmode) h2:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)), body.flxa:not(.flxa-appmode) h3:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)), body.flxa:not(.flxa-appmode) h4:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)) { color: var(--flxa-text); }
 /* Genel bağlantı rengi düşük özgüllükte (body.flxa a) ve düğme gibi görünen bağlantılar (.button, *-btn*, blok düğmeleri) hariç:
  * eklentinin kendi düğme/sekme rengi (ör. ".x a.is-on", ".x .x-btn-primary") her zaman geçerli kalsın. */
-body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *)):where(:not(.button, [class*="btn"], .wp-element-button)) { color: var(--flxa-accent-strong); }
-body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *)):where(:not(.button, [class*="btn"], .wp-element-button)):where(:hover, :active) { color: var(--flxa-link-hover); }
+body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)):where(:not(.button, [class*="btn"], .wp-element-button)) { color: var(--flxa-accent-strong); }
+body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)):where(:not(.button, [class*="btn"], .wp-element-button)):where(:hover, :active) { color: var(--flxa-link-hover); }
 /* Klasik alanların odak stili. ReUI kendi tema halkasını kullanır. */
 body.flxa:not(.flxa-appmode) :is(input:not([type=checkbox], [type=radio]), select, textarea):where(:not(.editor-styles-wrapper *, .flx-reui :is(.cn-input, .cn-native-select, .cn-textarea))):focus { box-shadow: none !important; outline: none; border-color: var(--flxa-accent) !important; }
 body.flxa:not(.flxa-appmode) .description,
@@ -1979,7 +1980,7 @@ body.flxa:not(.flxa-appmode) .theme-browser .theme.add-new-theme a:is(:hover, :f
 body.flxa.more-filters-opened .more-filters, body.flxa.more-filters-opened .more-filters:is(:hover, :focus),
 body.flxa.more-filters-opened .more-filters::before { background-color: var(--flxa-accent-wp); color: #fff; }
 
-body.flxa .edit-media-header button:disabled::before { color: #a7aaad; }
+body.flxa .edit-attachment-frame .edit-media-header [aria-disabled="true"]::before { color: #a7aaad; }
 
 /* 8. Keyboard focus: one ring for every control. The block editor and WordPress components draw their own. */
 body.flxa:not(.flxa-appmode, .block-editor-page) :is(a, button, summary, .button, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [role="option"], [tabindex="0"]):where(:not(.editor-styles-wrapper *, .components-button, .flx-reui [data-slot="dialog-content"])):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; box-shadow: none; }
@@ -1991,6 +1992,27 @@ body.flxa:not(.flxa-appmode) :is(input:not([type="checkbox"], [type="radio"], [t
 body.flxa:not(.flxa-appmode) :is(input[type="range"], input[type="color"], input[type="file"]):where(:not(.editor-styles-wrapper *)):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; }
 /* the date and text fields of the shared brand kit put the ring on their box */
 body.flxa .flx-fld .flx-fld__box.flx-fld__box:is(:focus-within, :has(.flx-dt.is-open)) { border-color: var(--flxa-focus); box-shadow: 0 0 0 1px var(--flxa-focus); }
+/* dialog, date picker and phone field of the shared brand kit: the panel's tones instead of fixed white and black mixes */
+body.flxa .flx-dlg .flx-dlg__icon { color: var(--flxa-accent-strong); }
+body.flxa .flx-dlg--danger .flx-dlg__icon { color: var(--flxa-error); }
+body.flxa .flx-dlg .flx-dlg__btn { transition: background-color var(--flxa-t-color), border-color var(--flxa-t-color); }
+body.flxa .flx-dlg .flx-dlg__btn:hover { background: var(--flxa-hover); }
+body.flxa .flx-dlg .flx-dlg__btn--ok { background: var(--flxa-accent); border-color: var(--flxa-accent); color: var(--flxa-on-accent); }
+body.flxa .flx-dlg .flx-dlg__btn--ok:hover { background: var(--flxa-accent-hover); border-color: var(--flxa-accent-hover); }
+body.flxa .flx-dlg--danger .flx-dlg__btn--ok { background: var(--flxa-danger); border-color: var(--flxa-danger); color: var(--flxa-on-danger); }
+body.flxa .flx-dlg--danger .flx-dlg__btn--ok:hover { background: var(--flxa-danger-hover); border-color: var(--flxa-danger-hover); }
+body.flxa .flx-dlg :is(.flx-dlg__btn, .flx-dlg__x):focus-visible { outline-color: var(--flxa-focus); }
+body.flxa .flx-dlg .flx-dlg__field input:focus { outline: 1px solid var(--flxa-focus); outline-offset: 0; border-color: var(--flxa-focus); }
+html.flxa-dark body.flxa .flx-dp.flx-dp[data-theme="dark"] {
+	--flx-dp-bg: var(--flxa-card); --flx-dp-ink: var(--flxa-text); --flx-dp-muted: var(--flxa-muted); --flx-dp-line: var(--flxa-border-strong);
+	--flx-dp-p: var(--flxa-accent); --flx-dp-on: var(--flxa-on-accent); --flx-dp-tint: var(--flxa-sel);
+}
+body.flxa .flx-dp.flx-dp { --flx-dp-hov: var(--flxa-hover); }
+body.flxa .flx-dp.flx-dp button:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; box-shadow: none; }
+body.flxa .flx-dp.flx-dp .flx-dp-act.is-main:hover { background: var(--flxa-accent-hover); color: var(--flxa-on-accent); filter: none; }
+body.flxa .flx-dp.flx-dp .flx-dp-in:focus-within { border-color: var(--flxa-focus); }
+body.flxa .flx-ph { --flx-ph-line: var(--flxa-border-strong); --flx-ph-bg: var(--flxa-surface); --flx-ph-soft: var(--flxa-hover); --flx-ph-ink: var(--flxa-text); --flx-ph-muted: var(--flxa-muted); --flx-ph-accent: var(--flxa-focus); }
+body.flxa .flx-ph :is(.flx-ph__cc:focus-visible, .flx-ph__num:focus-visible) { box-shadow: 0 0 0 1px var(--flxa-focus) !important; } /* the kit writes its own ring with !important */
 /* WordPress components on dark: their own ring takes the button fill's tone, too dim as a line */
 html.flxa-dark body.flxa:not(.flxa-appmode, .block-editor-page, .site-editor-php) .components-button:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; }
 html.flxa-dark body.flx-blocks-style-library-page .flx-blocks-style-library__swatch-view-toggle-button { color: var(--flxa-muted); }

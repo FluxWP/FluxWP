@@ -40,6 +40,9 @@ kbd{font-family:var(--flux-font-mono);font-size:11px;padding:1px 6px;border-radi
 
 /* Klavye odağı: her denetimde aynı halka. Bir bileşen kendi halkasını çizerse aynı renkle (--flux-focus) çizer. */
 :is(a,button,summary,[role=button],[role=tab],[role=menuitem],[role=option],[tabindex="0"]):where(:not(.flx-raw *)):focus-visible{outline:2px solid var(--flux-focus);outline-offset:2px}
+/* fields: the edge takes the ring's colour and doubles (same as admin.css; this one counts when Flux Admin's look is off) */
+:is(input:where(:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],.flx-fld__input)),select,textarea:where(:not(.flx-fld__input))):where(:not(.flx-raw *)):focus-visible{outline:1px solid var(--flux-focus);outline-offset:0;border-color:var(--flux-focus)}
+::placeholder{color:var(--flux-text-muted);opacity:1}
 
 /* buttons */
 .btn-primary,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--flux-radius-md);font-weight:600;transition:background-color .14s ease,border-color .14s ease,color .14s ease,opacity .14s ease}
