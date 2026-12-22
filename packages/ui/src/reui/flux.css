@@ -119,6 +119,8 @@
   font-family: var(--flux-font-family, inherit); border-style: solid; cursor: pointer;
 }
 .flx-reui .cn-tabs-trigger[data-state="inactive"] { background-color: transparent; }
+/* The generated 60 % foreground is too faint for some accents. */
+.flx-reui .cn-tabs-trigger[data-state="inactive"]:not(:hover) { color: var(--muted-foreground); }
 .flx-reui :is(.cn-tabs-trigger,.cn-tabs-content):focus-visible {
   outline: 2px solid var(--ring); outline-offset: -2px;
 }
