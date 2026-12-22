@@ -50,7 +50,7 @@ echo $s->head()
 	. '<ul class="flx-gal ' . esc_attr( $grid ? $cols : 'flx-gal--' . $s->look() ) . '">' . implode( '', $figures ) . '</ul>'
 	. ( $strip ? '</div>' : '' );
 if ( $s->on( 'large' ) && ! $s->preview() ) {
-	echo '<dialog class="flx-gal__show" aria-label="' . esc_attr__( 'Large picture', 'flx-blocks' ) . '"><img alt=""><p></p>'
+	echo '<dialog class="flx-gal__show" aria-label="' . esc_attr__( 'Large picture', 'flx-blocks' ) . '"><p></p>'
 		. '<button type="button" data-go="-1" aria-label="' . esc_attr__( 'Previous picture', 'flx-blocks' ) . '">' . $s->svg( 'chevron-left' ) . '</button>'
 		. '<button type="button" data-go="1" aria-label="' . esc_attr__( 'Next picture', 'flx-blocks' ) . '">' . $s->svg( 'chevron-right' ) . '</button>'
 		. '<button type="button" data-go="0" aria-label="' . esc_attr__( 'Close', 'flx-blocks' ) . '">' . $s->svg( 'x' ) . '</button></dialog>';

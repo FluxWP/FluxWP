@@ -1,6 +1,5 @@
 .flx-s.flx-s-site-footer{padding-block-end:1.5rem;font-size:1rem}
 .flx-s-site-footer .flx-logo img{height:3.5rem!important}
-.flx-s-site-footer .flx-logo a{color:var(--s-head);font:800 1.375rem/1.2 var(--wp--preset--font-family--heading);display:flex;align-items:center;min-height:2.75rem;text-decoration:none}
 .flx-sf__contact{display:grid;align-content:start;justify-items:start}
 .flx-sf__top{display:grid;gap:2.5rem 3rem}
 .flx-sf__brand p{max-width:38ch;margin-block-start:.75rem;color:var(--s-muted);line-height:1.6}
@@ -9,12 +8,11 @@
 .flx-s-site-footer .wp-block-navigation__container{gap:0}
 .flx-s .flx-sf__menu a{display:block;min-width:2.75rem;padding-block:.6rem;color:inherit}
 .flx-s .flx-sf__menu a:not(:hover){text-decoration:none}
-.flx-sf__contact .flx-contact{align-items:baseline;gap:.75rem;overflow-wrap:anywhere}
-.flx-sf__contact :is(a,.flx-contact--address>span){display:block;padding-block:.6rem}
-.flx-sf__contact .flx-ic{translate:0 .2em;color:var(--_at)}
 .flx-sf__brand .flx-social{margin-block-start:1.5rem}
 .flx-sf__end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 2rem;margin-block-start:clamp(2.5rem,2rem + 2vw,4rem);padding-block-start:1.25rem;border-block-start:1px solid var(--s-line);color:var(--s-muted);font-size:.875rem}
 .flx-s-site-footer.flx-s .flx-lang a.is-current{color:var(--s-head)}
+.flx-s-site-footer :is(.flx-lang a,.flx-credit){min-width:2.75rem;min-height:2.75rem}
+.flx-s-site-footer .flx-lang a{display:grid;place-items:center}
 .flx-sf__legal{display:flex;flex-wrap:wrap;gap:0 1.5rem;padding:0;list-style:none}
 .flx-s .flx-sf__legal a{display:block;padding-block:.75rem}
 .flx-s .flx-sf__legal a:not(:hover){color:inherit;text-decoration:none}

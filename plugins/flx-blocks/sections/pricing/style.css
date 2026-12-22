@@ -15,7 +15,7 @@
 .flx-price__note{max-width:68ch;margin-block-start:1.75rem!important;color:var(--s-muted);font-size:.9375rem;line-height:1.6}
 
 .flx-price__view{position:relative;overflow-x:auto}
-.flx-price__table{width:100%;min-width:40rem;border-collapse:collapse;text-align:center}
+.flx-price__table{width:100%;min-width:44rem;border-collapse:collapse;text-align:center}
 .flx-price__table :is(th,td){padding:1rem;border:0;border-block-end:1px solid var(--s-line);line-height:1.4}
 .flx-price__table thead :is(th,td){vertical-align:bottom;padding-block-end:1.5rem}
 .flx-price__table .flx-price__label{display:inline-block}
@@ -25,4 +25,5 @@
 .flx-price__table .is-best .flx-price__sum{color:var(--s-head)}
 .flx-price__table .flx-ic{color:var(--_at);font-size:1.15em}
 .flx-price__table .is-no{color:var(--s-muted);opacity:.6}
+.flx-price__table .flx-btn{padding-inline:1.1em;overflow-wrap:normal}
 .flx-price__table tfoot td{border:0;padding-block:1.5rem}

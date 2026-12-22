@@ -1,5 +1,5 @@
 .flx-table__view{position:relative;overflow-x:auto}
-.flx-table{width:100%;min-width:calc(var(--_n)*8.5rem);border-collapse:collapse;line-height:1.5;font-variant-numeric:tabular-nums}
+.flx-table{width:100%;min-width:calc(var(--_n)*9.5rem);border-collapse:collapse;line-height:1.5;font-variant-numeric:tabular-nums}
 .flx-table :is(th,td){padding:.95rem 1.1rem;border:0;border-block-end:1px solid var(--s-line);text-align:start;vertical-align:top;overflow-wrap:normal}
 .flx-table thead :is(th,td){border-block-end:2px solid var(--s-head);color:var(--s-head);font-weight:700;vertical-align:bottom}
 .flx-table tr>:first-child{position:sticky;inset-inline-start:0;z-index:1;min-width:7rem;max-width:46vw;overflow-wrap:anywhere;padding-inline-start:0;background:var(--s-bg);color:var(--s-head);font-weight:700}

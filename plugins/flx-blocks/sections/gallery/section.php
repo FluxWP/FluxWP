@@ -29,9 +29,8 @@ return array(
 			'max'    => 48,
 			'fields' => array(
 				'image' => array(
-					'type'     => 'image',
-					'label'    => __( 'Picture', 'flx-blocks' ),
-					'required' => true,
+					'type'  => 'image',
+					'label' => __( 'Picture', 'flx-blocks' ),
 				),
 				'title' => array(
 					'type'  => 'text',
@@ -75,5 +74,13 @@ return array(
 	'example'     => array(
 		'heading' => __( 'From the kitchen, the classroom and the road', 'flx-blocks' ),
 		'intro'   => __( 'Taken by our volunteers, with the consent of everyone you see.', 'flx-blocks' ),
+		'items'   => array(
+			array( 'title' => __( 'The kitchen before noon', 'flx-blocks' ) ),
+			array( 'title' => __( 'First lesson of the year', 'flx-blocks' ) ),
+			array( 'title' => __( 'The clinic on the road', 'flx-blocks' ) ),
+			array( 'title' => __( 'Packing the winter boxes', 'flx-blocks' ) ),
+			array( 'title' => __( 'Volunteers on a Friday', 'flx-blocks' ) ),
+			array( 'title' => __( 'The long table', 'flx-blocks' ) ),
+		),
 	),
 );

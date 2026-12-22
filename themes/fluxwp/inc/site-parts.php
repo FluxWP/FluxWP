@@ -65,13 +65,44 @@ add_filter(
 	}
 );
 
-/** The transparent header lies on the first section only when the page starts with one. */
+/**
+ * May the transparent header lie on the first section? Yes when the page starts with a section on which the words of
+ * the header can be read: a picture under a light header, or a plain ground with enough contrast in light and dark.
+ * Otherwise the header keeps its own ground, whatever was chosen.
+ *
+ * @param string $html Finished page (template-canvas.php makes it before wp_head()).
+ * @return string '' (no), 'flat' or 'picture'.
+ */
+function flx_clear_header_on( string $html ): string {
+	$main = strpos( $html, '<main' );
+	if ( false === $main || ! class_exists( 'FLXBK_Section_Tones' ) || ! preg_match( '/<section class="flx-s [^"]*flx-look-clear[^"]*flx-tone-([a-z]+)/', substr( $html, 0, $main ), $head ) ) {
+		return '';
+	}
+	// Wrappers and the hidden title may come first, nothing else.
+	if ( ! preg_match( '#^<main[^>]*>(?:\s*<div[^>]*>)*\s*(?:<h1 class="screen-reader-text">[^<]*</h1>)?\s*(<section class="flx-s [^"]*flx-tone-([a-z]+)[^>]*>(?:\s*<(?:div|ul|li)[^>]*>)*)#', substr( $html, $main, 6000 ), $first ) ) {
+		return '';
+	}
+	$picture = false !== strpos( $first[1], 'flx-over' );
+	if ( ! $picture && false !== strpos( $first[1], 'flx-fill' ) ) {
+		return ''; // A picture beside the words: half of the menu would lie on it.
+	}
+	foreach ( FLXBK_Section_Tones::colors() as $tones ) {
+		$words  = $tones[ $head[1] ]['head'] ?? '#000000';
+		$ground = $picture ? '#6c6e70' : ( $tones[ $first[2] ]['bg'] ?? '#ffffff' ); // The veil on a white picture.
+		if ( flx_color_contrast( flx_color_hex( $words ), flx_color_hex( $ground ) ) < 4.5 ) {
+			return '';
+		}
+	}
+	return $picture ? 'picture' : 'flat';
+}
 add_filter(
 	'body_class',
 	static function ( $classes ) {
-		$post = is_singular() ? get_queried_object() : null;
-		if ( $post instanceof WP_Post && 0 === strpos( ltrim( $post->post_content ), '<!-- wp:flx/section ' ) && flx_page_has_sections( $post ) ) {
-			$classes[] = 'flx-starts-section';
+		$html = $GLOBALS['template_html'] ?? '';
+		$on   = is_string( $html ) && false !== strpos( $html, 'flx-look-clear' ) ? flx_clear_header_on( $html ) : '';
+		if ( '' !== $on ) {
+			$classes[] = 'flx-clear-head';
+			$classes[] = 'flx-clear-head--' . $on;
 		}
 		return $classes;
 	}

@@ -1,12 +1,9 @@
 /* The header reads the tone; the theme's header rules (assets/css/parts/base.css) read these names. The menu's own
    buttons are found by the end of their class: wp-block-navigation__responsive-container-open, -close, -content. */
 .flx-s.flx-s-site-header{padding-block:0}
-.flx-s .flx-header.flx-hd{
-	--flx-ink:var(--s-head);--flx-primary:var(--_at);--flx-mint:var(--_disc);--flx-line:var(--s-line);
-	background:none;box-shadow:none;
-}
+.flx-s .flx-hd{--flx-ink:var(--s-head);--flx-primary:var(--_at);--flx-mint:var(--_disc);--flx-line:var(--s-line);background:none;box-shadow:none}
 .flx-s-site-header:is(:not(.flx-look-clear),.is-stuck){box-shadow:0 1px 0 var(--s-line)}
-.flx-s .flx-hd :is(.wp-block-navigation a,.flx-logo a,.flx-hs button,.flx-hs a,.flx-lang a,.wp-block-search button){color:var(--s-head)}
+.flx-s .flx-hd :is(a:not(.flx-btn),button){color:var(--s-head)}
 .flx-s .flx-hd :is(.is-current,[class$=container-open]){background:var(--s-accent);color:var(--s-accent-fg);box-shadow:none}
 .flx-s .flx-hd [class$=container-open]:before{background:currentColor}
 /* Submenus and the menu panel lie on the page's own ground. */
@@ -14,17 +11,16 @@
 	--flx-ink:var(--wp--preset--color--ink);--flx-primary:var(--wp--preset--color--primary);
 	--flx-mint:var(--wp--preset--color--mint);--flx-line:var(--wp--preset--color--line);--s-head:var(--flx-ink);
 }
-.flx-s .flx-hd .flx-logo a{display:flex;align-items:center;min-height:2.75rem;font:800 1.25rem/1.2 var(--wp--preset--font-family--heading);text-decoration:none}
 .flx-hd__row{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:5rem}
-.flx-hd .flx-mainnav a{min-width:2.75rem}
+.flx-hd nav a{min-width:2.75rem}
 .flx-hd__end,.flx-hd__side{display:flex;align-items:center;gap:.5rem}
-.flx-s .flx-hd__go{min-height:2.75rem;padding:.5em 1.25em;white-space:nowrap}
+.flx-s .flx-hd__go{max-width:13rem;min-height:2.75rem;padding:.4em 1.25em;line-height:1.2}
 .flx-header-part:has(.is-static){position:relative}
 
 /* Phones: the menu starts at the thumb, the close button stays under it. */
-.flx-hd .is-menu-open [class$=dialog]{box-sizing:border-box;padding-block-end:6.5rem}
-.flx-hd .is-menu-open [class$=container-content]{margin-block-start:auto}
-.flx-s .flx-hd .is-menu-open [class$=container-close]{position:fixed;top:auto!important;bottom:max(1.25rem,env(safe-area-inset-bottom));width:3.5rem;height:3.5rem;border-radius:50%;z-index:2}
+.flx-hd [class$=dialog]{padding-block-end:6.5rem}
+.flx-hd .is-menu-open [class$=r-content]{margin-block-start:auto}
+.flx-s .flx-hd [class$=container-close]{position:fixed;top:auto!important;bottom:max(1.25rem,env(safe-area-inset-bottom));width:3.5rem;height:3.5rem;border-radius:50%}
 @media (max-width:1079px){
 	.flx-hd__side{display:none}
 	.flx-hd__row{gap:.75rem;min-height:4.25rem}
@@ -42,9 +38,10 @@
 	.flx-look-center .flx-mainnav{grid-area:2/1/3/4;justify-self:center}
 }
 
-/* Transparent: only where the page starts with a section, and only until the page scrolls. */
-.flx-starts-section .flx-header-part:has(.flx-look-clear){margin-block-end:-5rem}
-.flx-starts-section .flx-look-clear:not(.is-stuck){background:none}
-.flx-starts-section:has(.flx-look-clear) main .flx-s:first-of-type{padding-block-start:calc(var(--s-pad) + 5rem)}
-@media (max-width:1079px){.flx-starts-section .flx-header-part:has(.flx-look-clear){margin-block-end:-4.25rem}}
-@media (scripting:none){.flx-header-part:has(.flx-look-clear){position:relative}}
+/* Transparent until the page scrolls, and only where its words can be read (flx_clear_header_on()). */
+.flx-clear-head .flx-header-part{margin-block-end:-5rem}
+.flx-clear-head .flx-header-part .flx-look-clear:not(.is-stuck){background:none;isolation:isolate}
+.flx-clear-head--picture .flx-look-clear:not(.is-stuck):before{content:"";position:absolute;inset:0 0 -1.5rem;z-index:-1;background:linear-gradient(#0a0c109e 70%,transparent)}
+.flx-clear-head--flat main .flx-s:first-of-type{padding-block-start:calc(var(--s-pad) + 5rem)}
+@media (max-width:1079px){.flx-clear-head .flx-header-part{margin-block-end:-4.25rem}}
+@media (scripting:none){.flx-clear-head .flx-header-part{position:relative}}

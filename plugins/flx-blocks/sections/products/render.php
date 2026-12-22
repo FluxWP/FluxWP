@@ -41,7 +41,7 @@ if ( ! $cards ) {
 $line  = $s->is( 'row' );
 $level = 'h' . ( $s->has( 'heading' ) ? min( 6, $s->level( true ) + 1 ) : 2 );
 echo $s->head() . ( $line ? '<div class="flx-products__view" role="region" tabindex="0" aria-label="' . esc_attr__( 'Products', 'flx-blocks' ) . '">' : '' )
-	. '<ul class="flx-products' . ( $line ? '' : ' ' . esc_attr( $s->grid( count( $cards ), 4 ) ) ) . '">';
+	. '<ul class="flx-products' . ( $line ? '' : ' ' . esc_attr( $s->grid( max( 3, count( $cards ) ), 4 ) ) ) . '">';
 foreach ( $cards as list( $product, $picture, $badge ) ) {
 	echo '<li><div class="flx-media" style="aspect-ratio:1/1">' . $picture . ( '' === $badge ? '' : '<span class="flx-products__badge">' . esc_html( $badge ) . '</span>' ) . '</div>'
 		. '<' . $level . ' class="flx-products__name"><a class="flx-cover" href="' . esc_url( $product->get_permalink() ) . '">' . esc_html( $product->get_name() ) . '</a></' . $level . '>'

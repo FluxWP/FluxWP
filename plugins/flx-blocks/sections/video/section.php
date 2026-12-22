@@ -28,9 +28,8 @@ return array(
 			'max'    => 12,
 			'fields' => array(
 				'video' => array(
-					'type'     => 'video',
-					'label'    => __( 'Video', 'flx-blocks' ),
-					'required' => true,
+					'type'  => 'video',
+					'label' => __( 'Video', 'flx-blocks' ),
 				),
 				'image' => array(
 					'type'  => 'image',
@@ -51,5 +50,10 @@ return array(
 	),
 	'example'     => array(
 		'heading' => __( 'A day in the kitchen', 'flx-blocks' ),
+		'items'   => array(
+			array( 'title' => __( 'From the first pot to the last plate', 'flx-blocks' ) ),
+			array( 'title' => __( 'A morning with the clinic', 'flx-blocks' ) ),
+			array( 'title' => __( 'What a scholarship changes', 'flx-blocks' ) ),
+		),
 	),
 );

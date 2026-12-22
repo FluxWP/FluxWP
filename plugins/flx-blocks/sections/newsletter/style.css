@@ -3,6 +3,6 @@
 .flx-nl__form{min-width:0}
 .flx-nl__body.flx-box{padding:1.25rem}
 .flx-nl__note{margin-block-start:.75rem!important;color:var(--s-muted);font-size:.9375rem;line-height:1.5}
-.flx-nl.flx-box{padding:clamp(1.5rem,1rem + 3vw,3.5rem);--s-head:var(--s-card-fg);--s-muted:var(--s-card-fg)}
+.flx-nl.flx-box{padding:clamp(1.5rem,1rem + 3vw,3.5rem)}
 .flx-look-band.flx-s-newsletter:not(.flx-pad-l){--s-pad:clamp(2.5rem,1.8rem + 3vw,4.5rem)}
 @media (min-width:960px){.flx-nl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}

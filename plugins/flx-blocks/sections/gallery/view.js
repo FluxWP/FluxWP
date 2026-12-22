@@ -1,12 +1,13 @@
 // Pictures in large: a native dialog (focus stays inside, Escape closes, focus goes back to the picture).
 for ( const box of document.querySelectorAll( '.flx-gal__show' ) ) {
 	const links = [ ...box.parentElement.querySelectorAll( '[data-flx-large]' ) ];
-	const img = box.querySelector( 'img' ), words = box.querySelector( 'p' );
+	const img = new Image(), words = box.querySelector( 'p' );
 	let now = 0;
 	const show = ( i ) => {
 		now = ( i + links.length ) % links.length;
 		const a = links[ now ], small = a.querySelector( 'img' );
 		img.src = a.href;
+		box.prepend( img );
 		img.width = a.dataset.w;
 		img.height = a.dataset.h;
 		img.alt = small ? small.alt : '';

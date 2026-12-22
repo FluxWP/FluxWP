@@ -14,7 +14,7 @@ foreach ( $s->items() as $item ) {
 	/* translators: %s: title of the video. */
 	$video = $item->video( 'video', 'image', '' === $title ? '' : sprintf( __( 'Play: %s', 'flx-blocks' ), $title ) );
 	if ( '' !== $video ) {
-		$cards[] = $video . $item->heading( 'title', 'flx-video__title' ) . ( $item->has( 'text' ) ? '<p class="flx-video__text">' . $item->text( 'text' ) . '</p>' : '' );
+		$cards[] = $video . $item->heading( 'title', 'flx-vid__title' ) . ( $item->has( 'text' ) ? '<p class="flx-vid__text">' . $item->text( 'text' ) . '</p>' : '' );
 	}
 	if ( $s->is( 'single' ) && $cards ) {
 		break;
@@ -25,7 +25,7 @@ if ( ! $cards ) {
 }
 echo $s->head();
 if ( $s->is( 'single' ) ) {
-	echo '<div class="flx-video">' . $cards[0] . '</div>';
+	echo '<div class="flx-vid">' . $cards[0] . '</div>';
 } else {
-	echo '<ul class="flx-video ' . esc_attr( $s->grid( count( $cards ), 3 ) ) . '"><li>' . implode( '</li><li>', $cards ) . '</li></ul>';
+	echo '<ul class="flx-vid ' . esc_attr( $s->grid( count( $cards ), 3 ) ) . '"><li>' . implode( '</li><li>', $cards ) . '</li></ul>';
 }

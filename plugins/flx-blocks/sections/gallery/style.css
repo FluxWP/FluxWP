@@ -6,8 +6,15 @@
 .flx-gal--mosaic :is(figure,a,.flx-media){height:100%}
 .flx-gal--mosaic figure{position:relative}
 .flx-gal--mosaic figcaption{position:absolute;inset:auto .5rem .5rem;margin:0;padding:.35rem .7rem;border-radius:calc(var(--s-radius)*.5);background:var(--s-bg);color:var(--s-fg);width:fit-content;max-width:calc(100% - 1rem);max-height:3.9rem;overflow:hidden;pointer-events:none}
-.flx-gal--mosaic li:nth-child(6n+1){grid-area:span 2/span 2}
-@media (min-width:782px){.flx-gal--mosaic{grid-template-columns:repeat(4,minmax(0,1fr))}.flx-gal--mosaic li:nth-child(6n+6){grid-column:span 2}.flx-gal--mosaic li:last-child:nth-child(6n+2){grid-area:span 2/span 2}}
+/* Five by five: a large one and four small ones. The last ones stretch, so that no row has a hole. */
+.flx-gal--mosaic li:nth-child(5n+1){grid-area:span 2/span 2}
+.flx-gal--mosaic li:last-child:nth-child(5n+2),.flx-gal--mosaic li:last-child:nth-child(5n+4){grid-column:span 2}
+@media (min-width:782px){
+	.flx-gal--mosaic{grid-template-columns:repeat(4,minmax(0,1fr))}
+	.flx-gal--mosaic li:last-child:nth-child(5n+1){grid-column:span 4}
+	.flx-gal--mosaic li:last-child:nth-child(5n+2){grid-row:span 2}
+	.flx-gal--mosaic li:last-child:nth-child(5n+3),.flx-gal--mosaic li:nth-child(5n+2):nth-last-child(2){grid-column:span 2}
+}
 /* Runs to the edge of the screen, so that the cut picture says "there is more". */
 .flx-gal__scroll{margin-inline:calc(-1*var(--_x));padding:6px var(--_x) 1rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--_x)}
 .flx-gal--strip{display:flex;gap:var(--s-gap)}
