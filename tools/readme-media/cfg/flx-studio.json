@@ -24,7 +24,7 @@
    "vh": 1000,
    "wait": 3500,
    "click": [
-    ".flxst-card"
+    ".flxst-open"
    ],
    "after": 1500
   },
@@ -34,7 +34,7 @@
    "vh": 1000,
    "wait": 3500,
    "click": [
-    ".flxst-mpick"
+    ".flxst-model"
    ],
    "after": 800
   },
@@ -44,8 +44,8 @@
    "vh": 1000,
    "wait": 3500,
    "click": [
-    ".flxst-btn.is-ghost:not(.flxst-enh)",
-    ".flxst-scrim textarea, [role=dialog] textarea"
+    ".flxst-acts button:has(.lucide-lightbulb)",
+    "[role=dialog] textarea"
    ],
    "after": 1000,
    "type": {
@@ -104,7 +104,7 @@
    "wait": 600
   },
   {
-   "click": ".flxst-mpick",
+   "click": ".flxst-model",
    "css": true,
    "wait": 1200
   },
@@ -113,22 +113,22 @@
    "wait": 500
   },
   {
-   "click": ".flxst-card",
+   "click": ".flxst-open",
    "css": true,
    "wait": 1600
   },
   {
-   "click": ".flxst-view-next",
+   "click": ".flxst-full .is-next",
    "css": true,
    "wait": 1200
   },
   {
-   "click": ".flxst-view-next",
+   "click": ".flxst-full .is-next",
    "css": true,
    "wait": 1200
   },
   {
-   "click": ".flxst-view-close",
+   "click": ".flxst-full .is-close",
    "css": true,
    "wait": 800
   },
