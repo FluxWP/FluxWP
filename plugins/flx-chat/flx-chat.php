@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Chat
  * Description:       WhatsApp (Evolution API) çağrı merkezi: gelen ve giden mesajları canlı görün, yeni sohbet başlatın, hazır cevaplar, etiketler, atama, dahili notlar, otomatik yanıtlar; sohbetten bağış (Flux Donate) ve sertifika (Flux Certificates) kaydı, dekont eşleştirme. OpenRouter ile yapay zekâ cevap önerisi ve otomatik bağış asistanı.
- * Version:           1.91.3
+ * Version:           1.93.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLXC_VERSION', '1.91.3' );
+define( 'FLXC_VERSION', '1.93.0' );
 define( 'FLXC_SYNC_OVERLAP_MS', 3000 ); // flxChatUpdates looks back this far (late-written rows).
 define( 'FLXC_DB_VERSION', '11' );
 define( 'FLXC_FILE', __FILE__ );
@@ -29,6 +29,7 @@ require_once FLXC_DIR . 'includes/services/class-flxc-val.php';
 require_once FLXC_DIR . 'includes/services/class-flxc-chat-service.php';
 require_once FLXC_DIR . 'includes/services/class-flxc-message-service.php';
 require_once FLXC_DIR . 'includes/services/class-flxc-desk-service.php';
+require_once FLXC_DIR . 'includes/services/class-flxc-settings-service.php';
 require_once FLXC_DIR . 'includes/install.php';
 require_once FLXC_DIR . 'includes/connections.php';
 require_once FLXC_DIR . 'includes/evolution.php';
@@ -93,7 +94,6 @@ require_once FLXC_DIR . 'includes/app.php';
 
 if ( is_admin() ) {
 	require_once FLXC_DIR . 'includes/admin.php';
-	require_once FLXC_DIR . 'includes/settings-page.php';
 }
 
 /*
@@ -131,6 +131,7 @@ add_action(
 			return;
 		}
 		require_once FLXC_DIR . 'includes/graphql/schema.php';
+		require_once FLXC_DIR . 'includes/graphql/schema-settings.php';
 	}
 );
 add_action(

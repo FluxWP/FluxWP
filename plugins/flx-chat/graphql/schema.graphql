@@ -99,6 +99,74 @@ type FlxChatAgent {
   name: String!
 }
 
+"""A model of the Flux AI catalog."""
+type FlxChatAiModel {
+  """Context size in tokens."""
+  context: Int!
+  """Family."""
+  family: String!
+  """Model id."""
+  id: String!
+  """Name."""
+  name: String!
+  """US dollars per million input tokens."""
+  priceIn: Float!
+  """US dollars per million output tokens."""
+  priceOut: Float!
+  """Provider."""
+  provider: String!
+  """Calls tools."""
+  tools: Boolean!
+  """Reads images."""
+  vision: Boolean!
+}
+
+"""Model catalog of Flux AI."""
+type FlxChatAiModels {
+  """Models."""
+  models: [FlxChatAiModel!]!
+  """Providers that are ready."""
+  providers: [FlxChatChoice!]!
+}
+
+"""Input for the flxChatAiTest mutation."""
+input FlxChatAiTestInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxChatAiTest mutation."""
+type FlxChatAiTestPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Milliseconds it took."""
+  ms: Int
+  """The model&#039;s answer."""
+  text: String
+}
+
+"""
+A line folded into another one or into the general inbox. Its history stays.
+"""
+type FlxChatArchivedLine {
+  """When."""
+  archivedAt: FlxDateTime
+  """Line id."""
+  id: String!
+  """Name of the line it was merged into. Empty for the general inbox."""
+  into: String!
+  """Name."""
+  label: String!
+}
+
 """Assistant on this chat."""
 enum FlxChatBot {
   """"""
@@ -107,6 +175,26 @@ enum FlxChatBot {
   ON
   """"""
   PAUSED
+}
+
+"""A WhatsApp group the assistant answers staff in."""
+type FlxChatBotGroup {
+  """Group id."""
+  id: String!
+  """read (queries and reports) or full."""
+  level: String!
+  """mention or all."""
+  trigger: String!
+}
+
+"""A group the assistant answers in. Groups left out are off."""
+input FlxChatBotGroupInput {
+  """Group id."""
+  id: String!
+  """read, full or empty for off."""
+  level: String!
+  """mention or all."""
+  trigger: String
 }
 
 """Input for the flxChatBotSet mutation."""
@@ -151,6 +239,14 @@ type FlxChatCheck {
   phoneFmt: String!
   """The number could be parsed."""
   valid: Boolean!
+}
+
+"""A value and its label."""
+type FlxChatChoice {
+  """Label."""
+  label: String!
+  """Value."""
+  value: String!
 }
 
 """Input for the flxChatClear mutation."""
@@ -203,6 +299,198 @@ type FlxChatConnection {
   pageInfo: FlxPageInfo!
   """All matching records (null when counting would be slow)."""
   totalCount: Int
+}
+
+"""Input for the flxChatConnectionArchive mutation."""
+input FlxChatConnectionArchiveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+  """Line to merge into. Empty is the general inbox."""
+  into: String
+}
+
+"""The payload for the flxChatConnectionArchive mutation."""
+type FlxChatConnectionArchivePayload {
+  """Chats moved."""
+  chats: Int
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Chats merged with an existing one."""
+  merged: Int
+  """Settings after the change."""
+  settings: FlxChatSettings
+}
+
+"""Input for the flxChatConnectionImport mutation."""
+input FlxChatConnectionImportInput {
+  """How many chats, 1 to 200. 30 when omitted."""
+  chats: Int
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+}
+
+"""The payload for the flxChatConnectionImport mutation."""
+type FlxChatConnectionImportPayload {
+  """Chats brought in."""
+  chats: Int
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Error. Empty when none."""
+  error: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Messages brought in."""
+  messages: Int
+  """The import ran."""
+  ok: Boolean
+}
+
+"""Input for the flxChatConnectionQr mutation."""
+input FlxChatConnectionQrInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+}
+
+"""The payload for the flxChatConnectionQr mutation."""
+type FlxChatConnectionQrPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Pairing code. Empty when none."""
+  code: String
+  """Error. Empty when none."""
+  error: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The server answered."""
+  ok: Boolean
+  """QR image, base64 or data address. Empty when none."""
+  qr: String
+  """Line state."""
+  state: String
+}
+
+"""Input for the flxChatConnectionStatus mutation."""
+input FlxChatConnectionStatusInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+}
+
+"""The payload for the flxChatConnectionStatus mutation."""
+type FlxChatConnectionStatusPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """State. Empty when unknown."""
+  state: String
+}
+
+"""Input for the flxChatConnectionTest mutation."""
+input FlxChatConnectionTestInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+}
+
+"""The payload for the flxChatConnectionTest mutation."""
+type FlxChatConnectionTestPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Result."""
+  result: FlxChatLineTest
+}
+
+"""Input for the flxChatConnectionUnarchive mutation."""
+input FlxChatConnectionUnarchiveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+}
+
+"""The payload for the flxChatConnectionUnarchive mutation."""
+type FlxChatConnectionUnarchivePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Settings after the change."""
+  settings: FlxChatSettings
+}
+
+"""Input for the flxChatConnectionWebhook mutation."""
+input FlxChatConnectionWebhookInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+}
+
+"""The payload for the flxChatConnectionWebhook mutation."""
+type FlxChatConnectionWebhookPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Error. Empty when none."""
+  error: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The server accepted it."""
+  ok: Boolean
 }
 
 """Shared contact card."""
@@ -361,6 +649,14 @@ enum FlxChatFilter {
   UNREAD
 }
 
+"""A WhatsApp group."""
+type FlxChatGroup {
+  """Group id."""
+  id: String!
+  """Group name."""
+  name: String!
+}
+
 """What the chat page needs to open. No secrets."""
 type FlxChatInbox {
   """Assignees."""
@@ -417,6 +713,26 @@ type FlxChatLabel {
   name: String!
 }
 
+"""A label. A blank id makes one from the name."""
+input FlxChatLabelInput {
+  """Color (hex)."""
+  color: String
+  """Id."""
+  id: String
+  """Name. A blank name drops the label."""
+  name: String!
+}
+
+"""A chat label."""
+type FlxChatLabelRule {
+  """Color (hex)."""
+  color: String!
+  """Id."""
+  id: String!
+  """Name."""
+  name: String!
+}
+
 """Preview of the latest line."""
 type FlxChatLastMessage {
   """Preview text."""
@@ -429,6 +745,98 @@ type FlxChatLastMessage {
   type: String!
   """Author name."""
   user: String!
+}
+
+"""
+A WhatsApp line. The API key is never returned; hasApiKey says whether one is saved.
+"""
+type FlxChatLine {
+  """Evolution API address (own details)."""
+  baseUrl: String!
+  """Chats of the line."""
+  chats: Int!
+  """An API key is saved."""
+  hasApiKey: Boolean!
+  """Line id."""
+  id: String!
+  """Instance name (own details)."""
+  instance: String!
+  """Name."""
+  label: String!
+  """Last webhook received. Null when none yet."""
+  lastWebhookAt: FlxDateTime
+  """Answers messages written to the line&#039;s own number (test)."""
+  selfChat: Boolean!
+  """
+  Where the details come from: own, flxi:&lt;id&gt; (Flux Mail) or flxs:&lt;id&gt; (Flux Certificates).
+  """
+  source: String!
+  """Source choices of this line."""
+  sources: [FlxChatChoice!]!
+  """
+  Last known state: open, connecting, close, missing or error. Empty when unknown.
+  """
+  state: String!
+  """Provider name. Empty when unknown."""
+  typeLabel: String!
+  """Messages can be sent from it now."""
+  usable: Boolean!
+  """Not a WhatsApp number (web chat); it cannot be merged."""
+  virtual: Boolean!
+}
+
+"""
+A line to keep. Lines left out of the list are removed; their chats stay.
+"""
+input FlxChatLineInput {
+  """
+  API key. Write-only: empty keeps the saved one, "__clear__" removes it.
+  """
+  apiKey: String
+  """Evolution API address (own details)."""
+  baseUrl: String
+  """Line id. Blank adds a new line."""
+  id: String
+  """Instance name (own details)."""
+  instance: String
+  """Name."""
+  label: String
+  """Answer messages written to the line's own number (test)."""
+  selfChat: Boolean
+  """own, flxi:<id> or flxs:<id>."""
+  source: String!
+}
+
+"""Result of a line check. The webhook address has its key hidden."""
+type FlxChatLineTest {
+  """Flux bridge version. Empty when there is no bridge."""
+  bridge: String!
+  """Error. Empty when none."""
+  error: String!
+  """When the bridge last delivered a webhook. Empty when never."""
+  hookAgo: String!
+  """Last delivery error of the bridge."""
+  hookError: String!
+  """The bridge reports its deliveries."""
+  hookKnown: Boolean!
+  """Webhooks waiting in the bridge."""
+  hookPending: Int!
+  """Provider name."""
+  label: String!
+  """The server answered."""
+  ok: Boolean!
+  """Provider id: evolution, flxwpapi, openwa or gowa."""
+  provider: String!
+  """Connection state."""
+  state: String!
+  """Messages on the server. -1 when unknown."""
+  stored: Int!
+  """Server version."""
+  version: String!
+  """The server sends to this site."""
+  webhookOk: Boolean!
+  """Address the server sends to, key hidden."""
+  webhookUrl: String!
 }
 
 """Card for a link in a message."""
@@ -749,6 +1157,16 @@ type FlxChatOrigin {
   url: String!
 }
 
+"""A public post type the assistant may search."""
+type FlxChatPostType {
+  """Searched when nothing is selected."""
+  auto: Boolean!
+  """Label."""
+  label: String!
+  """Name."""
+  name: String!
+}
+
 """The line a message quotes."""
 type FlxChatQuoted {
   """Author."""
@@ -913,6 +1331,600 @@ type FlxChatSectionItem {
   url: String!
 }
 
+"""
+Flux Chat settings. API keys and the webhook address are left out; see flxChatWebhookUrlReveal.
+"""
+type FlxChatSettings {
+  """Accent color (hex)."""
+  accent: String!
+  """Prefix agent replies with the agent name."""
+  agentSignature: Boolean!
+  """Agents can issue certificates."""
+  agentsCertificates: Boolean!
+  """Agents can record donations."""
+  agentsDonations: Boolean!
+  """Suggest a reply for each incoming message."""
+  aiAutoSuggest: Boolean!
+  """Extra instructions for suggestions."""
+  aiInstructions: String!
+  """Model for suggestions."""
+  aiModel: String!
+  """Model for voice notes."""
+  aiModelAudio: String!
+  """Model for the assistant."""
+  aiModelBot: String!
+  """Model for images."""
+  aiModelVision: String!
+  """AI provider."""
+  aiProvider: String!
+  """Temperature, 0 to 1."""
+  aiTemperature: Float!
+  """Merged accounts."""
+  archived: [FlxChatArchivedLine!]!
+  """Open days, 1 (Monday) to 7 (Sunday)."""
+  awayDays: [Int!]!
+  """Send an away message outside open hours."""
+  awayEnabled: Boolean!
+  """Closing time, HH:MM."""
+  awayEnd: String!
+  """Opening time, HH:MM."""
+  awayStart: String!
+  """Away message."""
+  awayText: String!
+  """Hours before the away message is sent to the same chat again."""
+  awayThrottle: Int!
+  """Bank transfer description."""
+  bankDesc: String!
+  """Bank account holder."""
+  bankHolder: String!
+  """Bank IBAN."""
+  bankIban: String!
+  """Bank transfer text."""
+  bankText: String!
+  """Tell the beneficiary about a certificate."""
+  benefCertNotify: Boolean!
+  """Beneficiary certificate message."""
+  benefCertText: String!
+  """Message after a payment."""
+  botAfterPayment: String!
+  """Message when a donation is cancelled."""
+  botCancelText: String!
+  """Hours of history the assistant reads."""
+  botContextHours: Int!
+  """Assistant replies per chat per day."""
+  botDailyLimit: Int!
+  """The assistant answers chats."""
+  botEnabled: Boolean!
+  """Message when the assistant cannot answer."""
+  botFallbackText: String!
+  """Seconds before the fallback message."""
+  botFallbackWait: Int!
+  """Groups the assistant answers in."""
+  botGroups: [FlxChatBotGroup!]!
+  """Message when a person takes over."""
+  botHandoffText: String!
+  """Words that hand the chat to a person."""
+  botHandoffWords: String!
+  """Extra assistant instructions."""
+  botInstructions: String!
+  """Default currency by language, one &quot;language=CODE&quot; per line."""
+  botLangCurrency: String!
+  """Message when the daily limit is reached."""
+  botLimitText: String!
+  """Most model steps in one answer."""
+  botMaxSteps: Int!
+  """Numbers told when a person is needed."""
+  botNotifyNumbers: String!
+  """Message when a contact opts out."""
+  botOptoutText: String!
+  """Hours the assistant stays quiet after a handoff."""
+  botPauseHours: Int!
+  """Minutes the assistant stays quiet after an agent writes, 1 to 43200."""
+  botPauseMinutes: Int!
+  """Per-person rules, one &quot;number, level, trace&quot; per line."""
+  botPersonRules: String!
+  """Quantities shown in the price list."""
+  botPresets: String!
+  """Text under the price list."""
+  botPriceFooter: String!
+  """A reaction on a question counts as yes or no."""
+  botReactionConfirm: Boolean!
+  """The assistant reacts to messages."""
+  botReactions: Boolean!
+  """Read receipts with AI."""
+  botReceiptAi: Boolean!
+  """Which chats the assistant answers: all, away or unassigned."""
+  botScope: String!
+  """Addresses the assistant must not share."""
+  botSiteExclude: String!
+  """The assistant searches the site."""
+  botSiteSearch: Boolean!
+  """Post types the assistant may search."""
+  botSiteTypes: [String!]!
+  """Assistant replies per staff chat per day."""
+  botStaffDailyLimit: Int!
+  """Test numbers."""
+  botTestNumbers: String!
+  """The assistant answers only the test numbers."""
+  botTestOnly: Boolean!
+  """Thinking level per role."""
+  botThink: [FlxChatThinking!]!
+  """Seconds an assistant turn may take."""
+  botTimeBudget: Int!
+  """Donation types the assistant offers. Empty is all open types."""
+  botTypes: [Int!]!
+  """The assistant reads voice notes."""
+  botVoice: Boolean!
+  """Longest voice note in seconds."""
+  botVoiceMax: Int!
+  """The assistant can show widgets."""
+  botWidgets: Boolean!
+  """Name shown in the panel."""
+  brandName: String!
+  """Show the quick action chips."""
+  chipsBar: Boolean!
+  """WhatsApp lines, without keys."""
+  connections: [FlxChatLine!]!
+  """Installed packages, choices and built-in texts."""
+  context: FlxChatSettingsContext!
+  """Delete all chat data when the plugin is removed."""
+  deleteData: Boolean!
+  """Hours a message can be deleted for everyone."""
+  deleteEveryoneHours: Int!
+  """Donation page address."""
+  donateUrl: String!
+  """Number for records without a staff member."""
+  donorMsgsPhone: String!
+  """Who gets the messages meant for the donor: staff or donor."""
+  donorMsgsTo: String!
+  """Verify the e-mail before records are shown."""
+  emailVerify: Boolean!
+  """Chat labels."""
+  labels: [FlxChatLabelRule!]!
+  """Hours of silence before a chat is summarized."""
+  memAfterHours: Int!
+  """Summarize chats into contact memory."""
+  memEnabled: Boolean!
+  """Night window start, HH:MM."""
+  memWindowFrom: String!
+  """Night window end, HH:MM."""
+  memWindowTo: String!
+  """Copy notifications to the group."""
+  mirrorEnabled: Boolean!
+  """WhatsApp group that gets a copy of notifications."""
+  mirrorGroup: String!
+  """Message for a paid donation."""
+  msgDonationDone: String!
+  """Message for a donation awaiting payment."""
+  msgDonationPending: String!
+  """Message sent with a receipt."""
+  msgReceipt: String!
+  """Send notifications to the group."""
+  notifyToGroup: Boolean!
+  """Send bank details under a card payment link."""
+  payBankWithCard: Boolean!
+  """Seconds between chat refreshes, 3 to 60."""
+  pollInterval: Int!
+  """Show typing in the panel."""
+  presenceOn: Boolean!
+  """Tell staff about referral certificates."""
+  refCertNotify: Boolean!
+  """Referral certificate message."""
+  refCertText: String!
+  """Copy donor messages to the reference contacts."""
+  refMsgs: Boolean!
+  """Tell staff about their referral donations."""
+  refNotify: Boolean!
+  """Send chat reminders."""
+  remEnabled: Boolean!
+  """Most reminders per run."""
+  remMax: Int!
+  """Reminder time, HH:MM."""
+  remTime: String!
+  """Agents see only chats assigned to them or to nobody."""
+  restrictAgents: Boolean!
+  """Send read receipts when a chat is opened."""
+  sendRead: Boolean!
+  """Show WhatsApp group chats."""
+  showGroups: Boolean!
+  """A cash payment reported by staff is marked paid at once."""
+  staffCashTrust: Boolean!
+  """Most certificates staff may issue at once."""
+  staffCertMax: Int!
+  """Disappearing messages in staff chats, in seconds: 0, 86400 or 604800."""
+  staffDisappearing: String!
+  """Message to a staff donor."""
+  staffDonorText: String!
+  """Use the staff IBAN also when details go to the donor."""
+  staffIbanDonor: Boolean!
+  """Send staff their due installments every morning."""
+  staffInstRemind: Boolean!
+  """Installment reminder time, HH:MM."""
+  staffInstTime: String!
+  """New donor numbers per staff member per day. 0 is no limit."""
+  staffNewNumbers: Int!
+  """Staff mode."""
+  staffOn: Boolean!
+  """Send staff their own IBAN for donations they open."""
+  staffOwnIban: Boolean!
+  """Most rows one query reads."""
+  staffQueryMax: Int!
+  """Staff can query records and get reports."""
+  staffQueryOn: Boolean!
+  """Preview rows the model sees."""
+  staffQueryPreview: Int!
+  """Recover messages the site missed."""
+  syncGapOn: Boolean!
+  """One chat per phone number across lines."""
+  unifyPhone: Boolean!
+  """Message after too many wrong codes."""
+  verifyFailText: String!
+  """Wrong codes allowed."""
+  verifyMaxFails: Int!
+  """Verification message."""
+  verifyMsg: String!
+  """Channel for phone codes: auto, whatsapp or sms."""
+  verifyPhoneChannel: String!
+  """Minutes a verification code is valid."""
+  verifyTtl: Int!
+  """Send a welcome message to new chats."""
+  welcomeEnabled: Boolean!
+  """Welcome message."""
+  welcomeText: String!
+  """Most background AI jobs at once."""
+  workersMax: Int!
+  """Background jobs kept free for live replies."""
+  workersReserved: Int!
+}
+
+"""
+What the settings screen needs to explain itself: installed packages, choices, built-in texts. Nothing secret.
+"""
+type FlxChatSettingsContext {
+  """People who use the call center."""
+  agents: [String!]!
+  """Flux AI is active."""
+  aiOn: Boolean!
+  """Why the assistant cannot reply. Empty when fine."""
+  aiProblem: String!
+  """Suggestion providers."""
+  aiProviders: [FlxChatChoice!]!
+  """A key and a model are ready."""
+  aiReady: Boolean!
+  """AI requests this month."""
+  aiUsageCalls: Int!
+  """Cost this month in US dollars."""
+  aiUsageCost: Float!
+  """Month of the usage figures, YYYY-MM. Empty when none."""
+  aiUsageMonth: String!
+  """Tokens this month."""
+  aiUsageTokens: Float!
+  """Flux Certificates is active."""
+  certificatesOn: Boolean!
+  """Flux Mail connections page."""
+  connectionsUrl: String!
+  """Built-in texts."""
+  defaults: FlxChatSettingsDefaults!
+  """Flux Donate is active."""
+  donateOn: Boolean!
+  """Open donation types."""
+  donationTypes: [FlxChatChoice!]!
+  """The assistant can draw images now."""
+  imagesOn: Boolean!
+  """Flux AI can render images."""
+  imagesPlugin: Boolean!
+  """Flux Mail provides the WhatsApp connections."""
+  mailOn: Boolean!
+  """Last problem posting to the team group. Empty when none."""
+  mirrorError: String!
+  """Source of a new line."""
+  newSource: String!
+  """Source choices of a new line."""
+  newSources: [FlxChatChoice!]!
+  """It is business hours now."""
+  openNow: Boolean!
+  """Public post types."""
+  postTypes: [FlxChatPostType!]!
+  """Price list as the assistant sends it."""
+  pricePreview: String!
+  """Flux Roles is active."""
+  rolesOn: Boolean!
+  """Site name."""
+  siteName: String!
+  """Thinking levels."""
+  thinkingLevels: [FlxChatChoice!]!
+  """Site time zone."""
+  timezone: String!
+}
+
+"""Built-in texts and values used when a setting is empty."""
+type FlxChatSettingsDefaults {
+  """Recipient."""
+  bankHolder: String!
+  """IBAN."""
+  bankIban: String!
+  """Bank details."""
+  bankText: String!
+  """Beneficiary certificate message."""
+  benefCertText: String!
+  """Cancellation question."""
+  cancelText: String!
+  """Donation page."""
+  donateUrl: String!
+  """Words that ask for a person."""
+  handoffWords: String!
+  """Donation received."""
+  msgDonationDone: String!
+  """Donation awaiting payment."""
+  msgDonationPending: String!
+  """Receipt confirmed."""
+  msgReceipt: String!
+  """Staff certificate message."""
+  refCertText: String!
+  """Verification failed."""
+  verifyFailText: String!
+  """Verification code message."""
+  verifyMsg: String!
+}
+
+"""Input for the flxChatSettingsSave mutation."""
+input FlxChatSettingsSaveInput {
+  """Accent color (hex)."""
+  accent: String
+  """Prefix agent replies with the agent name."""
+  agentSignature: Boolean
+  """Agents can issue certificates."""
+  agentsCertificates: Boolean
+  """Agents can record donations."""
+  agentsDonations: Boolean
+  """Suggest a reply for each incoming message."""
+  aiAutoSuggest: Boolean
+  """Extra instructions for suggestions."""
+  aiInstructions: String
+  """Model for suggestions."""
+  aiModel: String
+  """Model for voice notes."""
+  aiModelAudio: String
+  """Model for the assistant."""
+  aiModelBot: String
+  """Model for images."""
+  aiModelVision: String
+  """AI provider."""
+  aiProvider: String
+  """Temperature, 0 to 1."""
+  aiTemperature: Float
+  """Open days, 1 (Monday) to 7 (Sunday)."""
+  awayDays: [Int!]
+  """Send an away message outside open hours."""
+  awayEnabled: Boolean
+  """Closing time, HH:MM."""
+  awayEnd: String
+  """Opening time, HH:MM."""
+  awayStart: String
+  """Away message."""
+  awayText: String
+  """Hours before the away message is sent to the same chat again."""
+  awayThrottle: Int
+  """Bank transfer description."""
+  bankDesc: String
+  """Bank account holder."""
+  bankHolder: String
+  """Bank IBAN."""
+  bankIban: String
+  """Bank transfer text."""
+  bankText: String
+  """Tell the beneficiary about a certificate."""
+  benefCertNotify: Boolean
+  """Beneficiary certificate message."""
+  benefCertText: String
+  """Message after a payment."""
+  botAfterPayment: String
+  """Message when a donation is cancelled."""
+  botCancelText: String
+  """Hours of history the assistant reads."""
+  botContextHours: Int
+  """Assistant replies per chat per day."""
+  botDailyLimit: Int
+  """The assistant answers chats."""
+  botEnabled: Boolean
+  """Message when the assistant cannot answer."""
+  botFallbackText: String
+  """Seconds before the fallback message."""
+  botFallbackWait: Int
+  """Groups the assistant answers in. Replaces the list."""
+  botGroups: [FlxChatBotGroupInput!]
+  """Message when a person takes over."""
+  botHandoffText: String
+  """Words that hand the chat to a person."""
+  botHandoffWords: String
+  """Extra assistant instructions."""
+  botInstructions: String
+  """Default currency by language, one "language=CODE" per line."""
+  botLangCurrency: String
+  """Message when the daily limit is reached."""
+  botLimitText: String
+  """Most model steps in one answer."""
+  botMaxSteps: Int
+  """Numbers told when a person is needed."""
+  botNotifyNumbers: String
+  """Message when a contact opts out."""
+  botOptoutText: String
+  """Hours the assistant stays quiet after a handoff."""
+  botPauseHours: Int
+  """Minutes the assistant stays quiet after an agent writes, 1 to 43200."""
+  botPauseMinutes: Int
+  """Per-person rules, one per line."""
+  botPersonRules: String
+  """Quantities shown in the price list."""
+  botPresets: String
+  """Text under the price list."""
+  botPriceFooter: String
+  """A reaction on a question counts as yes or no."""
+  botReactionConfirm: Boolean
+  """The assistant reacts to messages."""
+  botReactions: Boolean
+  """Read receipts with AI."""
+  botReceiptAi: Boolean
+  """Which chats the assistant answers: all, away or unassigned."""
+  botScope: String
+  """Addresses the assistant must not share."""
+  botSiteExclude: String
+  """The assistant searches the site."""
+  botSiteSearch: Boolean
+  """Post types the assistant may search."""
+  botSiteTypes: [String!]
+  """Assistant replies per staff chat per day."""
+  botStaffDailyLimit: Int
+  """Test numbers."""
+  botTestNumbers: String
+  """The assistant answers only the test numbers."""
+  botTestOnly: Boolean
+  """Thinking level per role."""
+  botThink: [FlxChatThinkingInput!]
+  """Seconds an assistant turn may take."""
+  botTimeBudget: Int
+  """Donation types the assistant offers. Empty is all open types."""
+  botTypes: [Int!]
+  """The assistant reads voice notes."""
+  botVoice: Boolean
+  """Longest voice note in seconds."""
+  botVoiceMax: Int
+  """The assistant can show widgets."""
+  botWidgets: Boolean
+  """Name shown in the panel."""
+  brandName: String
+  """Show the quick action chips."""
+  chipsBar: Boolean
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """The lines to keep. Replaces the list."""
+  connections: [FlxChatLineInput!]
+  """Delete all chat data when the plugin is removed."""
+  deleteData: Boolean
+  """Hours a message can be deleted for everyone."""
+  deleteEveryoneHours: Int
+  """Donation page address."""
+  donateUrl: String
+  """Number for records without a staff member."""
+  donorMsgsPhone: String
+  """Who gets the messages meant for the donor: staff or donor."""
+  donorMsgsTo: String
+  """Verify the e-mail before records are shown."""
+  emailVerify: Boolean
+  """The labels to keep. Replaces the list."""
+  labels: [FlxChatLabelInput!]
+  """Hours of silence before a chat is summarized."""
+  memAfterHours: Int
+  """Summarize chats into contact memory."""
+  memEnabled: Boolean
+  """Night window start, HH:MM."""
+  memWindowFrom: String
+  """Night window end, HH:MM."""
+  memWindowTo: String
+  """Copy notifications to the group."""
+  mirrorEnabled: Boolean
+  """WhatsApp group that gets a copy of notifications."""
+  mirrorGroup: String
+  """Message for a paid donation."""
+  msgDonationDone: String
+  """Message for a donation awaiting payment."""
+  msgDonationPending: String
+  """Message sent with a receipt."""
+  msgReceipt: String
+  """Send notifications to the group."""
+  notifyToGroup: Boolean
+  """Send bank details under a card payment link."""
+  payBankWithCard: Boolean
+  """Seconds between chat refreshes, 3 to 60."""
+  pollInterval: Int
+  """Show typing in the panel."""
+  presenceOn: Boolean
+  """Tell staff about referral certificates."""
+  refCertNotify: Boolean
+  """Referral certificate message."""
+  refCertText: String
+  """Copy donor messages to the reference contacts."""
+  refMsgs: Boolean
+  """Tell staff about their referral donations."""
+  refNotify: Boolean
+  """Send chat reminders."""
+  remEnabled: Boolean
+  """Most reminders per run."""
+  remMax: Int
+  """Reminder time, HH:MM."""
+  remTime: String
+  """Agents see only chats assigned to them or to nobody."""
+  restrictAgents: Boolean
+  """Send read receipts when a chat is opened."""
+  sendRead: Boolean
+  """Show WhatsApp group chats."""
+  showGroups: Boolean
+  """A cash payment reported by staff is marked paid at once."""
+  staffCashTrust: Boolean
+  """Most certificates staff may issue at once."""
+  staffCertMax: Int
+  """Disappearing messages in staff chats, in seconds: 0, 86400 or 604800."""
+  staffDisappearing: String
+  """Message to a staff donor."""
+  staffDonorText: String
+  """Use the staff IBAN also when details go to the donor."""
+  staffIbanDonor: Boolean
+  """Send staff their due installments every morning."""
+  staffInstRemind: Boolean
+  """Installment reminder time, HH:MM."""
+  staffInstTime: String
+  """New donor numbers per staff member per day. 0 is no limit."""
+  staffNewNumbers: Int
+  """Staff mode."""
+  staffOn: Boolean
+  """Send staff their own IBAN for donations they open."""
+  staffOwnIban: Boolean
+  """Most rows one query reads."""
+  staffQueryMax: Int
+  """Staff can query records and get reports."""
+  staffQueryOn: Boolean
+  """Preview rows the model sees."""
+  staffQueryPreview: Int
+  """Recover messages the site missed."""
+  syncGapOn: Boolean
+  """One chat per phone number across lines."""
+  unifyPhone: Boolean
+  """Message after too many wrong codes."""
+  verifyFailText: String
+  """Wrong codes allowed."""
+  verifyMaxFails: Int
+  """Verification message."""
+  verifyMsg: String
+  """Channel for phone codes: auto, whatsapp or sms."""
+  verifyPhoneChannel: String
+  """Minutes a verification code is valid."""
+  verifyTtl: Int
+  """Send a welcome message to new chats."""
+  welcomeEnabled: Boolean
+  """Welcome message."""
+  welcomeText: String
+  """Most background AI jobs at once."""
+  workersMax: Int
+  """Background jobs kept free for live replies."""
+  workersReserved: Int
+}
+
+"""The payload for the flxChatSettingsSave mutation."""
+type FlxChatSettingsSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Settings after the change."""
+  settings: FlxChatSettings
+}
+
 """Open or closed."""
 enum FlxChatStatus {
   """Closed."""
@@ -947,6 +1959,42 @@ type FlxChatSuggestPayload {
   errors: [FlxUserError!]!
   """Suggestion. Null on failure."""
   text: String
+}
+
+"""One line of the system check."""
+type FlxChatSystemCheck {
+  """Text of the fix link."""
+  actionLabel: String!
+  """Where to fix it. Empty when none."""
+  actionUrl: String!
+  """Group."""
+  group: String!
+  """Id."""
+  id: String!
+  """What is checked."""
+  label: String!
+  """Result."""
+  message: String!
+  """ok, warning, error or info."""
+  status: String!
+}
+
+"""Thinking level of the assistant for a role."""
+type FlxChatThinking {
+  """Role name."""
+  label: String!
+  """off, low, medium or high."""
+  level: String!
+  """Role id."""
+  role: String!
+}
+
+"""Thinking level of a role."""
+input FlxChatThinkingInput {
+  """off, low, medium or high."""
+  level: String!
+  """Role id."""
+  role: String!
 }
 
 """Input for the flxChatTyping mutation."""
@@ -1073,7 +2121,40 @@ type FlxChatUsageDay {
   out: Int!
 }
 
+"""Input for the flxChatWebhookUrlReveal mutation."""
+input FlxChatWebhookUrlRevealInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Line id."""
+  id: String!
+  """Make a new key first. The old address stops working."""
+  renew: Boolean
+}
+
+"""The payload for the flxChatWebhookUrlReveal mutation."""
+type FlxChatWebhookUrlRevealPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Webhook address."""
+  url: String
+}
+
 extend type RootMutation {
+  """
+  Sends one short test message to the configured model. It spends a few tokens.
+  """
+  flxChatAiTest(
+    """Input for the flxChatAiTest mutation"""
+    input: FlxChatAiTestInput!
+  ): FlxChatAiTestPayload
   """Turn the assistant on or off for a visible chat."""
   flxChatBotSet(
     """Input for the flxChatBotSet mutation"""
@@ -1084,6 +2165,45 @@ extend type RootMutation {
     """Input for the flxChatClear mutation"""
     input: FlxChatClearInput!
   ): FlxChatClearPayload
+  """
+  Folds a line into another one or into the general inbox. The history stays; chats with the same number become one chat.
+  """
+  flxChatConnectionArchive(
+    """Input for the flxChatConnectionArchive mutation"""
+    input: FlxChatConnectionArchiveInput!
+  ): FlxChatConnectionArchivePayload
+  """Brings in the latest chats and their recent messages from the server."""
+  flxChatConnectionImport(
+    """Input for the flxChatConnectionImport mutation"""
+    input: FlxChatConnectionImportInput!
+  ): FlxChatConnectionImportPayload
+  """Asks for a pairing QR code. A line that is already open says so."""
+  flxChatConnectionQr(
+    """Input for the flxChatConnectionQr mutation"""
+    input: FlxChatConnectionQrInput!
+  ): FlxChatConnectionQrPayload
+  """Light state check of a line."""
+  flxChatConnectionStatus(
+    """Input for the flxChatConnectionStatus mutation"""
+    input: FlxChatConnectionStatusInput!
+  ): FlxChatConnectionStatusPayload
+  """
+  Asks the server for the line state, its webhook, provider and message count.
+  """
+  flxChatConnectionTest(
+    """Input for the flxChatConnectionTest mutation"""
+    input: FlxChatConnectionTestInput!
+  ): FlxChatConnectionTestPayload
+  """Shows a merged account separately again."""
+  flxChatConnectionUnarchive(
+    """Input for the flxChatConnectionUnarchive mutation"""
+    input: FlxChatConnectionUnarchiveInput!
+  ): FlxChatConnectionUnarchivePayload
+  """Points the server&#039;s webhook at this site."""
+  flxChatConnectionWebhook(
+    """Input for the flxChatConnectionWebhook mutation"""
+    input: FlxChatConnectionWebhookInput!
+  ): FlxChatConnectionWebhookPayload
   """Open a chat for a number."""
   flxChatCreate(
     """Input for the flxChatCreate mutation"""
@@ -1152,6 +2272,11 @@ extend type RootMutation {
     """Input for the flxChatReplyUse mutation"""
     input: FlxChatReplyUseInput!
   ): FlxChatReplyUsePayload
+  """Saves the fields that are sent; the rest keep their value."""
+  flxChatSettingsSave(
+    """Input for the flxChatSettingsSave mutation"""
+    input: FlxChatSettingsSaveInput!
+  ): FlxChatSettingsSavePayload
   """One suggested reply for a visible chat. Not a stream."""
   flxChatSuggest(
     """Input for the flxChatSuggest mutation"""
@@ -1169,6 +2294,13 @@ extend type RootMutation {
     """Input for the flxChatUpdate mutation"""
     input: FlxChatUpdateInput!
   ): FlxChatUpdatePayload
+  """
+  The address the WhatsApp server must send to. It carries the line&#039;s secret key, so it is only given here, on request.
+  """
+  flxChatWebhookUrlReveal(
+    """Input for the flxChatWebhookUrlReveal mutation"""
+    input: FlxChatWebhookUrlRevealInput!
+  ): FlxChatWebhookUrlRevealPayload
 }
 
 extend type RootQuery {
@@ -1177,6 +2309,11 @@ extend type RootQuery {
     """Global id or chat number."""
     id: ID!
   ): FlxChat
+  """Models of the Flux AI catalog. refresh asks the providers again."""
+  flxChatAiModels(
+    """Ask the providers instead of the cache."""
+    refresh: Boolean
+  ): FlxChatAiModels!
   """Look up a number. Does not reveal a chat the viewer cannot see."""
   flxChatCheckNumber(
     """Connection id."""
@@ -1184,6 +2321,11 @@ extend type RootQuery {
     """Number."""
     phone: String!
   ): FlxChatCheck!
+  """WhatsApp groups of the line. refresh asks the server again."""
+  flxChatGroups(
+    """Ask the server instead of the cache."""
+    refresh: Boolean
+  ): [FlxChatGroup!]!
   """Inbox bootstrap. No secrets."""
   flxChatInbox: FlxChatInbox!
   """Card for a URL. Null when it cannot be read."""
@@ -1202,6 +2344,10 @@ extend type RootQuery {
   ): FlxChatMessagePage!
   """Quick replies."""
   flxChatReplies: [FlxChatReply!]!
+  """Settings. No API key and no webhook address."""
+  flxChatSettings: FlxChatSettings!
+  """The system check of the call center. Read only."""
+  flxChatSystemChecks: [FlxChatSystemCheck!]!
   """
   Changes since a revision. Poll at 10 seconds or slower, and stop while the tab is hidden.
   """

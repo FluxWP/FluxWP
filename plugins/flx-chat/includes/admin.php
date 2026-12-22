@@ -37,7 +37,7 @@ function flxc_admin_menu() {
 	);
 	add_submenu_page( 'flx-chat', __( 'Chats', 'flx-chat' ), __( 'Chats', 'flx-chat' ), 'flxc_use', 'flx-chat', 'flxc_render_app' );
 	add_submenu_page( 'flx-chat', __( 'AI assistant', 'flx-chat' ), __( 'AI assistant', 'flx-chat' ), 'flxc_manage', 'flx-chat-asistan', 'flxc_render_studio' );
-	add_submenu_page( 'flx-chat', __( 'Call Center Settings', 'flx-chat' ), __( 'Settings', 'flx-chat' ), 'flxc_manage', 'flx-chat-ayarlar', 'flxc_render_settings' );
+	add_submenu_page( 'flx-chat', __( 'Call Center Settings', 'flx-chat' ), __( 'Settings', 'flx-chat' ), 'flxc_manage', 'flx-chat-ayarlar', 'flxc_render_app' );
 }
 
 /* Yöneticide flxc_use yetkisi olmasa da menüyü görsün (eklenti etkinleştirilmeden önceki roller için). */
@@ -97,6 +97,49 @@ add_action(
 	},
 	5
 );
+
+/* 1.93.0: the other pages of the menu are React screens too (packages/modules/src/chat-admin). */
+add_action(
+	'admin_menu',
+	static function () {
+		flxc_admin_screen( 'flx-chat-ayarlar', 'flxc-settings', array( array( 'FlxChatSettings' ) ) );
+	},
+	21
+);
+
+/**
+ * Registers a page of the call center on the Flux screen shell; ?tab= opens a tab.
+ *
+ * @param string $page    Menu slug.
+ * @param string $module  Screen id.
+ * @param array  $preload First queries: [ name, variables ].
+ */
+function flxc_admin_screen( $page, $module, array $preload ) {
+	if ( ! function_exists( 'flx_admin_screen' ) ) {
+		return;
+	}
+	flx_admin_screen(
+		$page,
+		array(
+			'module'      => $module,
+			'assets_dir'  => FLXC_DIR . 'assets/flux/',
+			'assets_url'  => FLXC_URL . 'assets/flux/',
+			'version'     => FLXC_VERSION,
+			'options'     => 'flxc_admin_screen_options',
+			'start_param' => 'tab',
+			'preload'     => $preload,
+		)
+	);
+}
+
+/**
+ * Mount options of the settings, reports and assistant screens.
+ *
+ * @return array<string,mixed>
+ */
+function flxc_admin_screen_options() {
+	return array( 'appIcon' => FLXC_URL . 'assets/icon.svg' );
+}
 
 /** The screen fills the content area below the admin bar, as the classic app did. */
 function flxc_screen_enqueue() {

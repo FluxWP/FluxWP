@@ -1,0 +1,6 @@
+mutation FlxChatConnectionStatus($input: FlxChatConnectionStatusInput!) {
+  flxChatConnectionStatus(input: $input) {
+    state
+    errors { code message field }
+  }
+}

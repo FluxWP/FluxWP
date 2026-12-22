@@ -1,0 +1,3 @@
+query FlxChatSystemChecks {
+  flxChatSystemChecks { id group label status message actionUrl actionLabel }
+}
