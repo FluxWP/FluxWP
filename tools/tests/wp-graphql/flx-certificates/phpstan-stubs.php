@@ -49,3 +49,24 @@ function flxs_dashboard_own_only(): bool {}
 
 /** @return list<array<string, mixed>> */
 function flxs_events_for_js( mixed $status = '' ): array {}
+
+/** @return array<string, mixed>|null */
+function flxs_get_provider( mixed $id ): ?array {}
+
+/** @return array<string, int> */
+function flxs_queue_counts( mixed $batch_id = 0, mixed $scope = false ): array {}
+
+/** @return list<array<string, mixed>> */
+function flxs_recent_batches( mixed $limit = 5 ): array {}
+
+/** @return array<string, mixed> */
+function flxs_run_queue( mixed $budget = null ): array {}
+
+/** @return array<string, mixed>|null */
+function flxs_get_message( mixed $id ): ?array {}
+
+/** @return bool */
+function flxs_retry_message( mixed $id ): bool {}
+
+/** @return bool */
+function flxs_cancel_message( mixed $id ): bool {}

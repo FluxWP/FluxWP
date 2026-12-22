@@ -91,6 +91,28 @@ type FlxCertificateAttachFilesPayload {
   errors: [FlxUserError!]!
 }
 
+"""A bulk send."""
+type FlxCertificateBatch {
+  """Channel."""
+  channel: FlxCertificateChannel!
+  """When it was started."""
+  createdAt: FlxDateTime
+  """Who started it."""
+  createdByName: String!
+  """Bulk send number."""
+  databaseId: Int!
+  """Messages that are finished: sent, failed or cancelled."""
+  done: Int!
+  """Failed."""
+  failed: Int!
+  """Name."""
+  name: String!
+  """Sent."""
+  sent: Int!
+  """Messages."""
+  total: Int!
+}
+
 """A bulk action on the records list."""
 enum FlxCertificateBulkAction {
   """"""
@@ -513,6 +535,106 @@ type FlxCertificateLookupPayload {
   ok: Boolean!
 }
 
+"""A message in the send queue."""
+type FlxCertificateMessage {
+  """Attempts so far."""
+  attempts: Int!
+  """Text. {buton} stands for the button of an e-mail."""
+  body: String!
+  """Certificate; 0 when it is about none."""
+  certificateId: Int!
+  """Channel."""
+  channel: FlxCertificateChannel!
+  """When it was queued."""
+  createdAt: FlxDateTime
+  """Who queued it."""
+  createdByName: String!
+  """Message number."""
+  databaseId: Int!
+  """Message number at the provider."""
+  externalId: String!
+  """Last error, or empty."""
+  lastError: String!
+  """Connection it is sent with."""
+  providerName: String!
+  """Phone number or e-mail address, for display."""
+  recipient: String!
+  """Recipient."""
+  recipientName: String!
+  """Answer of the provider as indented JSON."""
+  response: String
+  """When it is due."""
+  scheduledAt: FlxDateTime
+  """When it was sent."""
+  sentAt: FlxDateTime
+  """What queued it: manual, auto, bulk, …"""
+  source: String!
+  """State."""
+  status: FlxCertificateMessageStatus!
+  """E-mail subject."""
+  subject: String!
+  """Last change."""
+  updatedAt: FlxDateTime
+}
+
+"""Input for the flxCertificateMessageCancel mutation."""
+input FlxCertificateMessageCancelInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Message number."""
+  id: Int!
+}
+
+"""The payload for the flxCertificateMessageCancel mutation."""
+type FlxCertificateMessageCancelPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The message after the change."""
+  message: FlxCertificateMessage
+}
+
+"""A page of the send queue."""
+type FlxCertificateMessageConnection {
+  """Records with their cursors."""
+  edges: [FlxCertificateMessageEdge!]!
+  """Records of this page."""
+  nodes: [FlxCertificateMessage!]!
+  """Paging information."""
+  pageInfo: FlxPageInfo!
+  """All matching records (null when counting would be slow)."""
+  totalCount: Int
+}
+
+"""One FlxCertificateMessage in a list, with its cursor."""
+type FlxCertificateMessageEdge {
+  """Opaque cursor of this record."""
+  cursor: String!
+  """The record."""
+  node: FlxCertificateMessage!
+}
+
+"""Send queue filters."""
+input FlxCertificateMessageFilterInput {
+  """Bulk send."""
+  batchId: Int
+  """Certificate."""
+  certificateId: Int
+  """Channel."""
+  channel: FlxCertificateChannel
+  """Recipient, number or text."""
+  search: String
+  """State."""
+  status: FlxCertificateMessageStatus
+}
+
 """A message shown on a person. The queue screen is a later part."""
 type FlxCertificateMessagePreview {
   """When it was sent, or queued."""
@@ -525,6 +647,44 @@ type FlxCertificateMessagePreview {
   recipient: String!
   """queued, processing, sent, failed or cancelled."""
   status: String!
+}
+
+"""Input for the flxCertificateMessageRetry mutation."""
+input FlxCertificateMessageRetryInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Message number."""
+  id: Int!
+}
+
+"""The payload for the flxCertificateMessageRetry mutation."""
+type FlxCertificateMessageRetryPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The message after the change."""
+  message: FlxCertificateMessage
+}
+
+"""State of a message."""
+enum FlxCertificateMessageStatus {
+  """Cancelled."""
+  CANCELLED
+  """Failed."""
+  FAILED
+  """Being sent."""
+  PROCESSING
+  """Waiting."""
+  QUEUED
+  """Sent."""
+  SENT
 }
 
 """A page of the Certificates screen."""
@@ -683,6 +843,70 @@ input FlxCertificateProviderPick {
   channel: FlxCertificateChannel!
   """Provider id. 0 is the channel default."""
   id: Int!
+}
+
+"""State of the send queue."""
+type FlxCertificateQueue {
+  """The last four bulk sends."""
+  batches: [FlxCertificateBatch!]!
+  """Messages per state."""
+  counts: FlxCertificateQueueCounts!
+  """Seconds until the next message is due; null when nothing waits."""
+  dueIn: Int
+  """What sends in the background."""
+  runner: String!
+  """The background sender is scheduled."""
+  scheduled: Boolean!
+}
+
+"""Messages per state."""
+type FlxCertificateQueueCounts {
+  """Cancelled."""
+  cancelled: Int!
+  """Failed."""
+  failed: Int!
+  """Being sent."""
+  processing: Int!
+  """Waiting."""
+  queued: Int!
+  """Sent."""
+  sent: Int!
+  """All."""
+  total: Int!
+}
+
+"""Input for the flxCertificateQueueStep mutation."""
+input FlxCertificateQueueStepInput {
+  """Return the counts of this bulk send."""
+  batchId: Int
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+}
+
+"""The payload for the flxCertificateQueueStep mutation."""
+type FlxCertificateQueueStepPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Messages per state after the step."""
+  counts: FlxCertificateQueueCounts
+  """Another worker is sending; this step did nothing."""
+  deferred: Boolean!
+  """Seconds until the next message is due; null when nothing waits."""
+  dueIn: Int
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Not sent in this step."""
+  failed: Int!
+  """Messages handled in this step."""
+  processed: Int!
+  """Sent in this step."""
+  sent: Int!
 }
 
 """Filters for the records screen."""
@@ -1263,6 +1487,16 @@ extend type RootMutation {
     """Input for the flxCertificateLookup mutation"""
     input: FlxCertificateLookupInput!
   ): FlxCertificateLookupPayload
+  """Cancels a waiting message."""
+  flxCertificateMessageCancel(
+    """Input for the flxCertificateMessageCancel mutation"""
+    input: FlxCertificateMessageCancelInput!
+  ): FlxCertificateMessageCancelPayload
+  """Puts a failed or cancelled message back in the queue."""
+  flxCertificateMessageRetry(
+    """Input for the flxCertificateMessageRetry mutation"""
+    input: FlxCertificateMessageRetryInput!
+  ): FlxCertificateMessageRetryPayload
   """
   Deletes a person who has no certificates, or unlinks them when another package still uses the row. Managers only.
   """
@@ -1275,6 +1509,13 @@ extend type RootMutation {
     """Input for the flxCertificatePersonSave mutation"""
     input: FlxCertificatePersonSaveInput!
   ): FlxCertificatePersonSavePayload
+  """
+  Sends the messages that are due, for at most 15 seconds. Call it again while some wait.
+  """
+  flxCertificateQueueStep(
+    """Input for the flxCertificateQueueStep mutation"""
+    input: FlxCertificateQueueStepInput!
+  ): FlxCertificateQueueStepPayload
   """
   Makes the missing PDF and image of a few certificates. Call it again while some are left.
   """
@@ -1352,6 +1593,15 @@ extend type RootQuery {
     """Filters."""
     filter: FlxCertificateLogFilterInput
   ): FlxCertificateLogsMeta!
+  """Messages of the send queue the viewer may see, newest first."""
+  flxCertificateMessages(
+    """Cursor to continue after (pageInfo.endCursor)."""
+    after: String
+    """Filters."""
+    filter: FlxCertificateMessageFilterInput
+    """Records per page (at most 50)."""
+    first: Int
+  ): FlxCertificateMessageConnection!
   """People matching a search, at most 8, inside the viewer&#039;s scope."""
   flxCertificatePeople(
     """Name, phone or e-mail."""
@@ -1367,6 +1617,11 @@ extend type RootQuery {
     """Person ID."""
     personId: Int!
   ): [FlxCertificateMessagePreview!]!
+  """Counts of the send queue and the last bulk sends."""
+  flxCertificateQueue(
+    """Count one bulk send only."""
+    batchId: Int
+  ): FlxCertificateQueue!
   """Filter choices for the records screen."""
   flxCertificateRecordsMeta(
     """Filters the Excel link follows."""

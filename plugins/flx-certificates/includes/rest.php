@@ -222,18 +222,15 @@ function flxs_rest_queue_status( WP_REST_Request $r ) {
 	$out = array( 'counts' => flxs_queue_counts( (int) $r->get_param( 'batch' ), true ) );
 	if ( $ids ) {
 		global $wpdb;
-		$rows = $wpdb->get_results( 'SELECT id, status, last_error, channel, attempts, sent_at FROM ' . flxs_table( 'messages' ) . ' WHERE id IN (' . implode( ',', $ids ) . ')', ARRAY_A );
+		$rows = $wpdb->get_results( 'SELECT id, status, last_error, channel, attempts, sent_at FROM ' . flxs_table( 'messages' ) . ' WHERE id IN (' . implode( ',', $ids ) . ')' . ( flxs_scoped() ? ' AND ' . flxs_messages_scope_sql() : '' ), ARRAY_A );
 		$out['messages'] = $rows;
 	}
 	return $out;
 }
 
 function flxs_rest_message_op( WP_REST_Request $r ) {
-	$ok = 'retry' === $r['op'] ? flxs_retry_message( (int) $r['id'] ) : flxs_cancel_message( (int) $r['id'] );
-	if ( $ok && 'retry' === $r['op'] ) {
-		flxs_kick_queue();
-	}
-	return array( 'ok' => (bool) $ok );
+	$res = 'retry' === $r['op'] ? FLXS_Queue_Service::retry( (int) $r['id'] ) : FLXS_Queue_Service::cancel( (int) $r['id'] );
+	return array( 'ok' => ! is_wp_error( $res ) );
 }
 
 function flxs_rest_bulk( WP_REST_Request $r ) {

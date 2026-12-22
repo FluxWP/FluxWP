@@ -19,7 +19,6 @@ function flxs_island_pages(): array {
 	return array_intersect_key(
 		array(
 			'flxs-etkinlikler' => 'flxs_page_events',
-			'flxs-kuyruk'      => 'flxs_page_queue',
 			'flxs-toplu'       => 'flxs_page_bulk',
 			'flxs-sablonlar'   => 'flxs_page_templates',
 		),
@@ -187,6 +186,28 @@ function flxs_preload_for( string $start ): array {
 					'referrerId' => null,
 					'templateId' => null,
 					'eventId'    => '' === $event ? null : absint( $event ),
+				),
+			);
+			break;
+		case 'queue':
+			$enum   = static fn( string $value, array $known ): string => in_array( $value, $known, true ) ? strtoupper( $value ) : '';
+			$batch  = absint( $str( 'batch' ) );
+			$filter = array_filter(
+				array(
+					'status'        => $enum( $str( 'status' ), array( 'queued', 'processing', 'sent', 'failed', 'cancelled' ) ),
+					'channel'       => $enum( $str( 'channel' ), array( 'email', 'sms', 'whatsapp' ) ),
+					'batchId'       => $batch,
+					'certificateId' => absint( $str( 'cert' ) ),
+					'search'        => $str( 's' ),
+				)
+			);
+			$out[]  = array(
+				'FlxCertificateMessages',
+				array(
+					'first'   => 20,
+					'after'   => null,
+					'filter'  => $filter ? $filter : (object) array(),
+					'batchId' => $batch ? $batch : null,
 				),
 			);
 			break;

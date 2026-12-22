@@ -122,9 +122,7 @@ function flxs_enqueue( array $m ) {
 		return new WP_Error( 'flxs_db', 'Kuyruğa eklenemedi: ' . $wpdb->last_error );
 	}
 	$id = (int) $wpdb->insert_id;
-	if ( ! empty( $m['certificate_id'] ) ) {
-		FLXS_Records::purge_certificate( array( 'id' => (int) $m['certificate_id'] ) ); // The delivery counts of that certificate changed.
-	}
+	flxs_purge_message( $m );
 	if ( empty( $m['batch_id'] ) ) {
 		flxs_log(
 			'message_queued',
@@ -309,7 +307,7 @@ function flxs_process_message( $row ) {
 	$t        = flxs_table( 'messages' );
 	$provider = $row['provider_id'] ? flxs_get_provider( $row['provider_id'] ) : ( 'email' === $row['channel'] ? flxs_wpmail_provider() : null );
 	if ( ! $provider || ! $provider['active'] ) {
-		$res = array( 'ok' => false, 'error' => 'Sağlayıcı silinmiş ya da pasif.', 'retry' => false );
+		$res = array( 'ok' => false, 'error' => __( 'The connection was deleted or is not active.', 'flx-certificates' ), 'retry' => false );
 	} else {
 		$res = flxs_provider_send( $provider, $row );
 	}
@@ -338,6 +336,7 @@ function flxs_process_message( $row ) {
 			),
 			array( 'id' => $row['id'] )
 		);
+		flxs_purge_message( $row );
 		flxs_log( 'message_sent', 'message', $row['id'], $label, $ctx + array( 'external_id' => $res['external_id'] ), $who );
 		do_action( 'flxs_message_sent', $row, $res );
 		return true;
@@ -357,9 +356,18 @@ function flxs_process_message( $row ) {
 		),
 		array( 'id' => $row['id'] )
 	);
+	flxs_purge_message( $row );
 	flxs_log( $can_retry ? 'message_retry' : 'message_failed', 'message', $row['id'], $label . ' · ' . $res['error'], $ctx, $who );
 	do_action( 'flxs_message_failed', $row, $res, $can_retry );
 	return false;
+}
+
+/** Cached answers with this message in them: the queue and the delivery counts of its certificate. */
+function flxs_purge_message( $m ) {
+	FLXS_Records::purge( array( FLXS_Records::TAG_QUEUE ) );
+	if ( ! empty( $m['certificate_id'] ) ) {
+		FLXS_Records::purge_certificate( array( 'id' => (int) $m['certificate_id'] ) );
+	}
 }
 
 function flxs_get_message( $id ) {
@@ -373,12 +381,21 @@ function flxs_retry_message( $id ) {
 	if ( ! $m || ! in_array( $m['status'], array( 'failed', 'cancelled' ), true ) ) {
 		return false;
 	}
-	$wpdb->update(
-		flxs_table( 'messages' ),
-		array( 'status' => 'queued', 'scheduled_at' => flxs_now(), 'max_attempts' => (int) $m['attempts'] + max( 1, (int) flxs_setting( 'max_attempts' ) ), 'updated_at' => flxs_now() ),
-		array( 'id' => $id )
+	// Only the request that moves the row counts: a second click finds it queued already.
+	$moved = $wpdb->query(
+		$wpdb->prepare(
+			'UPDATE ' . flxs_table( 'messages' ) . " SET status = 'queued', scheduled_at = %s, max_attempts = %d, updated_at = %s WHERE id = %d AND status IN ('failed','cancelled')", // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			flxs_now(),
+			(int) $m['attempts'] + max( 1, (int) flxs_setting( 'max_attempts' ) ),
+			flxs_now(),
+			$id
+		)
 	);
-	flxs_log( 'message_retry', 'message', $id, 'Elle yeniden deneme · ' . $m['recipient_name'], array( 'recipient' => $m['recipient'] ) );
+	if ( 1 !== (int) $moved ) {
+		return false;
+	}
+	flxs_purge_message( $m );
+	flxs_log( 'message_retry', 'message', $id, __( 'Sent again by hand', 'flx-certificates' ) . ' · ' . $m['recipient_name'], array( 'recipient' => $m['recipient'] ) );
 	return true;
 }
 
@@ -388,7 +405,10 @@ function flxs_cancel_message( $id ) {
 	if ( ! $m || 'queued' !== $m['status'] ) {
 		return false;
 	}
-	$wpdb->update( flxs_table( 'messages' ), array( 'status' => 'cancelled', 'updated_at' => flxs_now() ), array( 'id' => $id, 'status' => 'queued' ) );
+	if ( 1 !== (int) $wpdb->update( flxs_table( 'messages' ), array( 'status' => 'cancelled', 'updated_at' => flxs_now() ), array( 'id' => $id, 'status' => 'queued' ) ) ) {
+		return false; // The queue took it in the meantime.
+	}
+	flxs_purge_message( $m );
 	flxs_log( 'message_cancelled', 'message', $id, $m['recipient_name'] . ' · ' . flxs_channel_label( $m['channel'] ), array( 'recipient' => $m['recipient'] ) );
 	return true;
 }

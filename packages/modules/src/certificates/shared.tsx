@@ -100,6 +100,7 @@ export const validEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(S
 /** flx-brand's dialog (no native confirm in wp-admin); the browser's one only outside it. */
 export const ask = confirmDialog;
 
+export const CHANNEL_NAME: Record<FlxCertificateChannel, string> = { EMAIL: 'E-mail', SMS: 'SMS', WHATSAPP: 'WhatsApp' };
 export const CHANNEL_ICON: Record<string, string> = { email: 'dashicons-email-alt', sms: 'dashicons-smartphone', whatsapp: 'dashicons-whatsapp' };
 
 export function Modal({ t, title, onClose, children }: { t: Translate; title: string; onClose: () => void; children: ReactNode }) {

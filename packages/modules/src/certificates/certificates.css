@@ -30,3 +30,9 @@
 .flxs-app .flxs-chart .flxs-dot{stroke:var(--flux-surface)}
 .flxs-app .flxs-delta.is-up{color:var(--flux-success)}
 .flxs-app .flxs-delta.is-down{color:var(--flux-danger)}
+
+/* State labels: readable on a light and on a dark card */
+.flxs-app .flxs-pill--sent,.flxs-app .flxs-pill--active{background:color-mix(in srgb,var(--flux-success) 14%,var(--flux-surface));color:color-mix(in srgb,var(--flux-success) 65%,var(--flux-text))}
+.flxs-app .flxs-pill--queued,.flxs-app .flxs-pill--processing{background:color-mix(in srgb,var(--flux-warning) 18%,var(--flux-surface));color:color-mix(in srgb,var(--flux-warning) 45%,var(--flux-text))}
+.flxs-app .flxs-pill--failed,.flxs-app .flxs-pill--revoked{background:color-mix(in srgb,var(--flux-danger) 14%,var(--flux-surface));color:color-mix(in srgb,var(--flux-danger) 65%,var(--flux-text))}
+.flxs-app .flxs-pill--cancelled,.flxs-app .flxs-pill--inactive{background:var(--flux-border);color:var(--flux-text)}

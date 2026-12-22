@@ -1,0 +1,6 @@
+mutation FlxCertificateMessageRetry($input: FlxCertificateMessageRetryInput!) {
+  flxCertificateMessageRetry(input: $input) {
+    message { databaseId status }
+    errors { field message }
+  }
+}

@@ -1,0 +1,43 @@
+query FlxCertificateMessages($first: Int!, $after: String, $filter: FlxCertificateMessageFilterInput, $batchId: Int) {
+  flxCertificateMessages(first: $first, after: $after, filter: $filter) {
+    nodes {
+      databaseId
+      channel
+      status
+      recipientName
+      recipient
+      providerName
+      subject
+      body
+      attempts
+      lastError
+      response
+      externalId
+      source
+      createdByName
+      certificateId
+      sentAt { short }
+      scheduledAt { short }
+      createdAt { short }
+      updatedAt { short }
+    }
+    totalCount
+  }
+  flxCertificateQueue(batchId: $batchId) {
+    counts { total queued processing sent failed cancelled }
+    batches {
+      databaseId
+      name
+      channel
+      total
+      done
+      sent
+      failed
+      createdByName
+      createdAt { short }
+    }
+    runner
+    scheduled
+    dueIn
+  }
+}

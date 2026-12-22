@@ -16,6 +16,9 @@ final class FLXS_Records {
 	public const TAG_LIST     = 'flx-certificates:list';
 	public const TAG_PEOPLE   = 'flx-certificates:people';
 	public const TAG_SETTINGS = 'flx-certificates:settings';
+	public const TAG_QUEUE    = 'flx-certificates:queue';
+	public const TAG_EVENTS   = 'flx-certificates:events';
+	public const TAG_TEMPLATES = 'flx-certificates:templates';
 
 	/**
 	 * A WP_Error the GraphQL layer maps to a stable code.

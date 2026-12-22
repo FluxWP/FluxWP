@@ -1,0 +1,11 @@
+mutation FlxCertificateQueueStep($input: FlxCertificateQueueStepInput!) {
+  flxCertificateQueueStep(input: $input) {
+    processed
+    sent
+    failed
+    deferred
+    counts { total queued processing sent failed cancelled }
+    dueIn
+    errors { message }
+  }
+}
