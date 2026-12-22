@@ -159,12 +159,17 @@ add_filter(
 );
 
 function flx_ayar_policy_url() {
-	$id = (int) flx_ayar( 'cookie_page' );
-	if ( ! $id || 'publish' !== get_post_status( $id ) ) {
-		$page = get_page_by_path( 'cerez-politikasi' );
-		$id   = $page && 'publish' === $page->post_status ? $page->ID : 0;
-	}
-	return $id ? get_permalink( $id ) : '';
+	return flx_page_url( // inc/links.php keeps the answer.
+		'cookie',
+		static function () {
+			$id = (int) flx_ayar( 'cookie_page' );
+			if ( ! $id || 'publish' !== get_post_status( $id ) ) {
+				$page = get_page_by_path( 'cerez-politikasi' );
+				$id   = $page && 'publish' === $page->post_status ? $page->ID : 0;
+			}
+			return $id ? (string) get_permalink( $id ) : '';
+		}
+	);
 }
 
 /* ---------- Yönetim sayfası ---------- */
@@ -392,7 +397,7 @@ function flx_cookie_footer() {
 	wp_print_inline_script_tag( 'window.flxConsent=' . wp_json_encode( $config ) . ';' );
 	wp_print_script_tag(
 		array(
-			'src'   => add_query_arg( 'ver', FLX_VERSION, get_theme_file_uri( 'assets/js/cerez.js' ) ),
+			'src'   => add_query_arg( 'ver', FLX_VERSION, get_theme_file_uri( 'assets/js/cerez.min.js' ) ),
 			'defer' => true,
 		)
 	);

@@ -1,0 +1,47 @@
+/*! part: cookie
+ * Cookie notice (cerez.js switches it on before the notice shows)
+ * lazy
+ * js: flx-cookie
+ */
+:root{
+  --flx-i-cookie:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5z'/%3E%3Cpath d='M8.5 11.5h.01M12 16h.01M15.5 13.5h.01'/%3E%3C/svg%3E");
+}
+
+/* ---------- v0.3.6: Çerez banner'ı ---------- */
+.flx-cookie-on .flx-cookie-open{display:block}
+.flx-cookie{position:fixed;z-index:9990;display:flex;gap:1rem;align-items:center;background:var(--flx-surface);color:var(--flx-text);border:1.5px solid var(--flx-line);box-shadow:0 24px 60px color-mix(in srgb,var(--flx-shade) 22%,transparent);font-size:var(--wp--preset--font-size--x-small);opacity:0;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.flx-cookie.is-visible{opacity:1;transform:none}
+.flx-cookie[hidden]{display:none}
+.flx-cookie--card{inset-inline-start:1.2rem;bottom:1.2rem;max-width:420px;border-radius:22px;padding:1.2rem 1.2rem 1.1rem;flex-wrap:wrap;align-items:flex-start}
+.flx-cookie--bar{inset-inline-start:0;inset-inline-end:0;bottom:0;border-radius:22px 22px 0 0;padding:1rem clamp(1rem,4vw,3rem);border-width:1.5px 0 0}
+.flx-cookie::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.06;background:var(--flx-primary);-webkit-mask:var(--flx-menu-pattern) 0 0/90px 90px repeat;mask:var(--flx-menu-pattern) 0 0/90px 90px repeat}
+.flx-cookie{--flx-menu-pattern:var(--flx-decoration-pattern)}
+.flx-cookie__icon{flex:none;width:2.6rem;height:2.6rem;border-radius:14px;background:var(--flx-mint);position:relative}
+.flx-cookie__icon::before{content:"";position:absolute;inset:.55rem;background:var(--flx-primary);-webkit-mask:var(--flx-i-cookie) center/contain no-repeat;mask:var(--flx-i-cookie) center/contain no-repeat}
+.flx-decoration--leaves .flx-cookie__icon::before{-webkit-mask-image:var(--flx-i-sprout);mask-image:var(--flx-i-sprout)}
+.flx-cookie__body{flex:1;min-width:0}
+.flx-cookie--card .flx-cookie__body{flex-basis:calc(100% - 3.8rem)}
+.flx-cookie__title{margin:0 0 .25rem;font-family:var(--wp--preset--font-family--heading);font-weight:800;font-size:1rem;color:var(--flx-ink)}
+.flx-cookie__text{margin:0;line-height:1.55}
+.flx-cookie__text a{color:var(--flx-primary);font-weight:700}
+.flx-cookie__actions{display:flex;gap:.5rem;flex:none}
+.flx-cookie--card .flx-cookie__actions{width:100%;justify-content:flex-end}
+.flx-cookie__btn{font:inherit;font-weight:800;cursor:pointer;border-radius:var(--flx-pill);padding:.65rem 1.2rem;border:1.5px solid var(--flx-primary);background:var(--flx-primary);color:#fff;transition:transform .2s,background .2s,box-shadow .2s}
+.flx-cookie__btn:hover{background:var(--flx-primary-dark);border-color:var(--flx-primary-dark);transform:translateY(-1px);box-shadow:0 8px 18px color-mix(in srgb,var(--flx-brand) 25%,transparent)}
+.flx-cookie__btn--ghost{background:var(--flx-surface);color:var(--flx-primary)}
+.flx-cookie__btn--ghost:hover{background:var(--flx-mint);color:var(--flx-primary-dark)}
+@media (max-width:600px){
+  .flx-cookie--card{inset-inline-start:.6rem;inset-inline-end:.6rem;bottom:.6rem;max-width:none}
+  .flx-cookie--bar{flex-wrap:wrap}
+  .flx-cookie__actions{width:100%}
+  .flx-cookie__btn{flex:1}
+}
+
+/* ---------- v0.4.3: Dark mode (cihaz koyu moddaysa; Tema Ayarları'ndan kapatılabilir) ---------- */
+@media (prefers-color-scheme:dark){
+  body.flx-dark .flx-cookie{border-color:var(--flx-line);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  body.flx-dark .flx-cookie__btn--ghost:hover{color:var(--flx-d-link)}
+}
+
+/* ---------- v0.5.42: yasal linkler İletişim sütununda; Çerez Politikası'nda tercih düğmesi ---------- */
+.flx-cookie-on .flx-cookie-open.flx-cookie-change{display:flex;margin:0 0 var(--wp--preset--spacing--40)}
