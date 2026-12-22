@@ -1,9 +1,10 @@
 // Flux Tasks dokümanları: WP'deki doküman editörü (plugins/flx-tasks/assets/js/docs.js) ve çekirdeği (core.js)
 // aynı dosyalardan yüklenir; tek kaynak, aynı davranış. Burada yalnız köprü var: motorun durumu (S), API istemcisi,
 // yönlendirme, açılır menü / pencere / bildirim React katmanına (ui.tsx) bağlanır.
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { FlxgFile, FlxgTask } from '@fluxwp/core';
 import { useHost, type ModuleHost } from '../host';
+import { reuiH } from './doc-dom';
 import { rank, between, norm, type FlxgDocRef, type Route } from './engine';
 import { flxgLocale, tt } from './i18n';
 import { navReplace } from './nav';
@@ -62,7 +63,7 @@ function DomNode({ node }: { node: Node }) {
       if (node.parentNode === el) el.removeChild(node);
     };
   }, [node]);
-  return <div ref={ref} style={{ display: 'contents' }} />;
+  return <div ref={ref} className="flxg-doc-host" />;
 }
 
 let loading: Promise<Legacy> | null = null;
@@ -94,6 +95,8 @@ function load(host: ModuleHost): Promise<Legacy> {
 
 function bridge(Y: Legacy) {
   const set = (k: string, f: Fn | unknown) => (Y[k] = f);
+  // Düzenleyicinin düğme ve alanları ReUI parçalarının sınıflarını alır.
+  Y.h = reuiH(Y.h);
   // Durum: o anki ekranın motoru (hesap değişince yeni motor; yakalanan nesne hep güncele bakar).
   const S = new Proxy({} as Record<string | symbol, unknown>, {
     get: (_, k) => (need().e.S as unknown as Record<string | symbol, unknown>)[k],
@@ -207,10 +210,11 @@ function useBlobImages(root: React.RefObject<HTMLElement | null>) {
 }
 
 /** Doküman sayfası: #/doc/<id>[/p/<sayfa>]. */
-export function DocPage({ Top, toggleSide }: { Top: (p: { title: ReactNode; extra?: ReactNode }) => ReactNode; toggleSide: () => void }) {
+export function DocPage({ skeleton, toggleSide }: { skeleton: ReactNode; toggleSide: () => void }) {
   const c = useYtg();
   const host = useHost();
   const main = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(!!window.FLXG?.showDoc);
   const r = c.e.S.route;
   cur.c = c;
   cur.host = host;
@@ -220,7 +224,9 @@ export function DocPage({ Top, toggleSide }: { Top: (p: { title: ReactNode; extr
     let live = true;
     load(host).then(
       (Y) => {
-        if (live && main.current) void Y.showDoc(main.current, r.id, r.pg ?? 0);
+        if (!live) return;
+        setReady(true);
+        if (main.current) void Y.showDoc(main.current, r.id, r.pg ?? 0);
       },
       (er: unknown) => c.ui.fail(er),
     );
@@ -232,13 +238,13 @@ export function DocPage({ Top, toggleSide }: { Top: (p: { title: ReactNode; extr
     const off = c.e.on('doc-remote', () => window.FLXG?.docSyncNow?.());
     return () => void off();
   }, [c]);
-  // İçeriği çekirdek kurar (React çocuk yok); yüklenene kadar WP ile aynı iskelet.
-  useLayoutEffect(() => {
-    const el = main.current;
-    if (el && !el.firstChild) el.innerHTML = '<div class="flxg-content"><div style="padding:24px;display:flex;flex-direction:column;gap:14px">' + ['35%', '80%', '72%', '86%'].map((w, i) => `<span class="flxg-sk" style="display:block;width:${w};height:${i ? 16 : 24}px"></span>`).join('') + '</div></div>';
-  }, []);
-  void Top;
-  return <div ref={main} className="flxg-doc-host" style={{ display: 'contents' }} />;
+  // İçeriği çekirdek kurar (React çocuk yok); yüklenene kadar ekranın iskeleti.
+  return (
+    <>
+      {!ready && skeleton}
+      <div ref={main} className="flxg-doc-host" />
+    </>
+  );
 }
 
 /** Kenar menüden: yeni doküman, doküman menüsü (çekirdek gerekirse önce yüklenir). */
