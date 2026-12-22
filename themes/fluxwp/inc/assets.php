@@ -138,7 +138,7 @@ function flx_register_css(): void {
 		}
 		wp_register_style( $handle, flx_asset_uri( 'css/parts/' . $name . '.min.css' ), array(), FLX_VERSION );
 		if ( ! $on ) {
-			wp_style_add_data( $handle, 'flx_later', $name );
+			wp_styles()->add_data( $handle, 'flx_later', $name );
 		}
 	}
 	wp_register_style( 'fluxwp', false, $deps, FLX_VERSION );
