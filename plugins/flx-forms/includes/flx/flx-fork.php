@@ -50,10 +50,32 @@ add_filter(
 );
 
 /* ---------- Lisans / CDN yoklama cron'ları çalışmasın ---------- */
+/** Üretici sunucusu için çalışan zamanlanmış işler; bu sürümde hiçbiri çalışmaz. */
+function flxf_fork_vendor_events() {
+	return array( 'emsfb_revalidate_license', 'emsfb_refresh_ir_cdn_status', 'emsfb_addon_recovery_event' );
+}
+
+/*
+ * Çekirdek bu işleri her istekte yoksa zamanlar. Baştan zamanlanmaz: "zamanla, sonra sil" yapılırsa her istekte
+ * (ön yüz dahil) `cron` seçeneği dört kez veritabanına yazılır.
+ */
+add_filter(
+	'pre_schedule_event',
+	function ( $pre, $event ) {
+		if ( null === $pre && is_object( $event ) && isset( $event->hook ) && in_array( $event->hook, flxf_fork_vendor_events(), true ) ) {
+			return true;
+		}
+		return $pre;
+	},
+	10,
+	2
+);
+
+/* Eski sürümlerden kalan kayıt bir kez silinir. */
 add_action(
 	'init',
 	function () {
-		foreach ( array( 'emsfb_revalidate_license', 'emsfb_refresh_ir_cdn_status', 'emsfb_addon_recovery_event' ) as $hook ) {
+		foreach ( flxf_fork_vendor_events() as $hook ) {
 			if ( wp_next_scheduled( $hook ) ) {
 				wp_clear_scheduled_hook( $hook );
 			}
