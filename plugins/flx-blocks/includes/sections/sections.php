@@ -22,3 +22,11 @@ spl_autoload_register(
 );
 
 FLXBK_Section_Block::init();
+
+add_action(
+	'rest_api_init',
+	static function (): void {
+		require_once __DIR__ . '/rest.php';
+	}
+);
+require_once __DIR__ . '/mcp.php';

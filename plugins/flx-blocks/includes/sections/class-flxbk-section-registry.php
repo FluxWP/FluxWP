@@ -20,6 +20,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Section type registry.
+ *
+ * @phpstan-import-type Definition from FLXBK_Section_Schema
  */
 final class FLXBK_Section_Registry {
 
@@ -29,7 +31,7 @@ final class FLXBK_Section_Registry {
 	/** @var array<string,array<string,mixed>|null> Compact types by slug. */
 	private static $types = array();
 
-	/** @var array<string,array<string,mixed>> Full definitions by slug. */
+	/** @var array<string,Definition> Full definitions by slug. */
 	private static $definitions = array();
 
 	/** @var array<string,array<string,mixed>> Manifests by folder. */
@@ -137,7 +139,7 @@ final class FLXBK_Section_Registry {
 	 * Full definition with words, for the editor, the service and MCP.
 	 *
 	 * @param string $slug Type.
-	 * @return array<string,mixed>|null
+	 * @return Definition|null
 	 */
 	public static function definition( string $slug ): ?array {
 		$locale = determine_locale();
@@ -184,7 +186,7 @@ final class FLXBK_Section_Registry {
 	 *
 	 * @param string $file File.
 	 * @param string $slug Type.
-	 * @return array<string,mixed>|null
+	 * @return Definition|null
 	 */
 	public static function load( string $file, string $slug ): ?array {
 		$def = is_readable( $file ) ? ( static fn( string $flx_file ) => require $flx_file )( $file ) : null;

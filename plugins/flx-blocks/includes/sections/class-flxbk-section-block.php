@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Section block.
+ *
+ * @phpstan-import-type Definition from FLXBK_Section_Schema
  */
 final class FLXBK_Section_Block {
 
@@ -29,6 +31,9 @@ final class FLXBK_Section_Block {
 		add_filter( 'flx_readable_content', array( 'FLXBK_Section_Text', 'readable' ), 10, 2 );
 		FLXBK_Section_Outline::init();
 		FLXBK_Section_Assets::init();
+		if ( isset( $_GET['flx_section_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			FLXBK_Section_Preview::init();
+		}
 	}
 
 	/**
@@ -75,7 +80,7 @@ final class FLXBK_Section_Block {
 	/**
 	 * Attributes of a type's sample.
 	 *
-	 * @param array<string,mixed> $def Definition.
+	 * @param Definition $def Definition.
 	 * @return array<string,mixed>
 	 */
 	public static function example( array $def ): array {

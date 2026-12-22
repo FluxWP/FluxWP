@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Field schema.
+ *
+ * @phpstan-type Definition array{slug:string,title:string,description:string,icon:string,category:string,keywords:list<string>,looks:array<string,array<string,mixed>>,tones:list<string>,fields:array<string,array<string,mixed>>,example:array<string,mixed>,inner:bool,wrap:bool,scripts:list<string>,fill:list<string>,requires:string,source?:string}
  */
 final class FLXBK_Section_Schema {
 
@@ -46,12 +48,16 @@ final class FLXBK_Section_Schema {
 	 *
 	 * @param string              $slug Type.
 	 * @param array<string,mixed> $def  What section.php returned.
-	 * @return array<string,mixed>
+	 * @return Definition
 	 */
 	public static function definition( string $slug, array $def ): array {
 		$looks = array();
 		foreach ( (array) ( $def['looks'] ?? array() ) as $key => $look ) {
-			$looks[ (string) $key ] = is_array( $look ) ? $look + array( 'label' => (string) $key ) : array( 'label' => (string) $look );
+			$row = array( 'label' => is_scalar( $look ) ? (string) $look : (string) $key );
+			foreach ( is_array( $look ) ? $look : array() as $name => $value ) {
+				$row[ (string) $name ] = $value;
+			}
+			$looks[ (string) $key ] = $row;
 		}
 		if ( ! $looks ) {
 			$looks = array( 'plain' => array( 'label' => __( 'Plain', 'flx-blocks' ) ) );
@@ -60,6 +66,10 @@ final class FLXBK_Section_Schema {
 		$fields = (array) ( $def['fields'] ?? array() );
 		if ( ! empty( $def['head'] ) ) {
 			$fields = array_merge( self::head_fields( is_array( $def['head'] ) ? $def['head'] : array() ), $fields );
+		}
+		$example = array();
+		foreach ( (array) ( $def['example'] ?? array() ) as $key => $value ) {
+			$example[ (string) $key ] = $value;
 		}
 		return array(
 			'slug'        => $slug,
@@ -71,7 +81,7 @@ final class FLXBK_Section_Schema {
 			'looks'       => $looks,
 			'tones'       => $tones ? $tones : self::TONES,
 			'fields'      => self::fields( $fields ),
-			'example'     => (array) ( $def['example'] ?? array() ),
+			'example'     => $example,
 			'inner'       => ! empty( $def['inner'] ),
 			'wrap'        => ! isset( $def['wrap'] ) || (bool) $def['wrap'],
 			'scripts'     => array_values( array_map( 'strval', (array) ( $def['scripts'] ?? array() ) ) ),
@@ -166,7 +176,7 @@ final class FLXBK_Section_Schema {
 	/**
 	 * What a page view needs of a definition: no words, nothing for the editor. This goes in the manifest.
 	 *
-	 * @param array<string,mixed> $def Filled in definition.
+	 * @param Definition $def Filled in definition.
 	 * @return array<string,mixed>
 	 */
 	public static function compact( array $def ): array {
