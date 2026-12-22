@@ -24,6 +24,14 @@ export function usePresetSections(): readonly Section<PresetsTab>[] {
   ];
 }
 
+/** What presets are, under the heading of the preset list. */
+export function usePresetsLead(): string {
+  const { t } = useSetup();
+  return t(
+    'A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval.',
+  );
+}
+
 /** The open tab or preview, without a heading. */
 export function PresetsBody({ route, go }: { route: PresetsRoute; go: (hash: string) => void }) {
   const { toast, toasts } = useToasts();
@@ -58,6 +66,7 @@ const OWN = ['page'];
 function Presets() {
   const host = useHost();
   const { t } = useSetup();
+  const lead = usePresetsLead();
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [address, go] = useScreenAddress(root, { own: OWN });
   const route = parsePresetsHash(address.hash) ?? { tab: 'presets', preview: null };
@@ -68,13 +77,7 @@ function Presets() {
         width="wide"
         icon={host.appIcon}
         title={t('Presets')}
-        subtitle={
-          route.tab === 'presets' && !route.preview
-            ? t(
-                'A preset sets up the site in one step: organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the admin are never overwritten; updates are applied below one by one with your approval.',
-              )
-            : ''
-        }
+        subtitle={route.tab === 'presets' && !route.preview ? lead : ''}
         sections={{
           label: t('Presets'),
           items: usePresetSections(),

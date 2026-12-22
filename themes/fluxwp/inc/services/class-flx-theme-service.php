@@ -173,7 +173,7 @@ final class FLX_Theme_Service {
 			woocommerce: class_exists( 'WooCommerce' ),
 			active_card_available: function_exists( 'flx_aktif_kart_html' ),
 			can_edit_scripts: $can_js,
-			presets_url: function_exists( 'flxk_render_panel' ) ? admin_url( 'themes.php?page=flx-ayarlar&bolum=onayarlar' ) : '',
+			presets_url: flx_presets_in_settings() ? admin_url( 'themes.php?page=flx-ayarlar&bolum=onayarlar' ) : '',
 			campaigns: $campaigns,
 			auth_style: 'split' === $o['auth_style'] ? 'split' : 'card',
 			auth_logo: (bool) $o['auth_logo'],
