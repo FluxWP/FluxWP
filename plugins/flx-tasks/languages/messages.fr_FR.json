@@ -284,6 +284,7 @@
     "Delete page": "Supprimer la page",
     "\"{p}\" and its {n} subpages will be deleted.": "\"{p}\" et ses sous-pages {n} seront supprimées.",
     "\"{p}\" will be deleted.": "\"{p}\" sera supprimé.",
+    "Last edited": "Dernière modification",
     "Last edited by {n}, {t}": "Dernière modification par {n}, {t}",
     "typing": "taper",
     "Edit": "Modifier",

@@ -301,5 +301,6 @@
  "Proje yöneticileri ({n}) her zaman erişir.": "Les administrateurs du projet ({n}) ont toujours accès.",
  "Yorum ekle": "Ajouter un commentaire",
  "Yorum ekle (Ctrl+Alt+M)": "Ajouter un commentaire (Ctrl+Alt+M)",
- "Çözülmemiş": "Ouverts"
+ "Çözülmemiş": "Ouverts",
+ "Son düzenleme": "Dernière modification"
 }

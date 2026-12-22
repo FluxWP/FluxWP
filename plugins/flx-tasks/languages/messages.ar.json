@@ -284,6 +284,7 @@
     "Delete page": "حذف الصفحة",
     "\"{p}\" and its {n} subpages will be deleted.": "سيتم حذف \"{p}\" وصفحاته الفرعية {n}.",
     "\"{p}\" will be deleted.": "سيتم حذف \"{p}\".",
+    "Last edited": "آخر تعديل",
     "Last edited by {n}, {t}": "التعديل الأخير تم بواسطة {n}, {t}",
     "typing": "الكتابة",
     "Edit": "تحرير",

@@ -301,5 +301,6 @@
  "Proje yöneticileri ({n}) her zaman erişir.": "Администраторы проекта ({n}) всегда имеют доступ.",
  "Yorum ekle": "Добавить комментарий",
  "Yorum ekle (Ctrl+Alt+M)": "Добавить комментарий (Ctrl+Alt+M)",
- "Çözülmemiş": "Открытые"
+ "Çözülmemiş": "Открытые",
+ "Son düzenleme": "Последнее изменение"
 }
