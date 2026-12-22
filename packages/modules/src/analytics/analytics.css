@@ -541,7 +541,7 @@ html.flxa-dark .flxan-kpi__ico, body.flx-dark .flxan-kpi__ico { background: colo
 .flxan.flx-reui .flxan-roles .cn-label { display: inline-flex; }
 .flxan.flx-reui .flxan-btn { height: auto; white-space: normal; }
 .flxan.flx-reui .flxan-btn--primary { color: var(--flxan-on-accent); background: var(--flxan-accent); }
-.flxan.flx-reui .flxan-btn--danger { color: white; background: var(--flxan-down); }
+.flxan.flx-reui .flxan-btn--danger { color: var(--flux-on-danger,#fff); background: var(--flux-danger-solid); }
 
 .flxan.flx-reui .flxan-seg .cn-button[aria-checked="true"] { background: var(--flxan-card); }
 .flxan.flx-reui :is(.tm-cc-a, .flxan-rcgo, .flxan-link-danger) { height: auto; padding: 0; border: 0; font-size: inherit; }

@@ -111,7 +111,7 @@
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.display === 'none') return false;
     if (/^rect\(/.test(s.clip) || /inset\((50|100)%/.test(s.clipPath)) return false;
-    for (let e = el; e && e.nodeType === 1; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05) return el.closest('tr,li') ? null : false;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05) return el.closest('tr,li') && !el.matches('input') ? null : false; // a transparent input sits over its own drawn switch
     return true;
   };
   const words = (el) => { let t = ''; for (const n of el.childNodes) if (n.nodeType === 3) t += n.data; return t.replace(/\s+/g, ' ').trim(); };

@@ -12,7 +12,8 @@
 .flxcrm-app .button.button-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
 .flxcrm-app .button:disabled{opacity:.55;cursor:default}
 .flxcrm-app .button-primary{background:var(--c-ac);border-color:var(--c-ac);color:var(--flux-primary-contrast,#fff);font-weight:600}
-.flxcrm-app .button-danger{background:var(--c-bad);border-color:var(--c-bad);color:#fff;font-weight:600}
+.flxcrm-app .button.button-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger)}
+.flxcrm-app .button-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff);font-weight:600}
 .flxcrm-app .button-small{min-height:28px;padding:0 10px;font-size:12px}
 .flxcrm-app .button-link{border:0;background:none;padding:0;color:var(--flux-primary-text,var(--c-ac));text-decoration:underline;display:inline-flex;align-items:center;gap:4px}
 .flxcrm-app .button-link.is-bad{color:var(--c-bad)}
@@ -369,7 +370,7 @@ form + .flxcrm-card{margin-top:16px}
 /* Events (0.11.0) */
 .flxcrm-subtabs{display:flex;gap:6px;margin:0 0 14px}
 .flxcrm-subtabs a{padding:6px 12px;border-radius:999px;border:1px solid var(--c-bd);text-decoration:none;color:inherit;background:var(--c-card);font-size:13px}
-.flxcrm-subtabs a.is-on{background:var(--c-ac);color:#fff;border-color:transparent}
+.flxcrm-subtabs a.is-on{background:var(--c-ac);color:var(--flux-primary-contrast,#fff);border-color:transparent}
 .flxcrm-subtabs b{font-weight:600;margin-left:4px;opacity:.75}
 .flxcrm-evstats{display:flex;flex-wrap:wrap;gap:18px;margin:10px 0 12px}
 .flxcrm-evstats>div{min-width:110px}
@@ -558,7 +559,7 @@ html.flxa-dark .flxcrm-evmsg__bubble{background:#202c33;color:#e9edef}
 .flxcrm-segtabs b{font-weight:600;opacity:.65}
 .flxcrm-segtabs--sm{margin:0;border:0}
 .flxcrm-segtabs--sm a{padding:4px 10px;border:1px solid var(--c-bd);border-radius:99px;margin:0}
-.flxcrm-segtabs--sm a.is-on{background:var(--c-ac);border-color:transparent;color:#fff}
+.flxcrm-segtabs--sm a.is-on{background:var(--c-ac);border-color:transparent;color:var(--flux-primary-contrast,#fff)}
 .flxcrm-sendlist{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
 .flxcrm-sendlist--active .flxcrm-sendcard{border-color:var(--c-info);box-shadow:0 0 0 3px var(--c-info-s)}
 .flxcrm-app .flxcrm-sendcard{position:relative;margin:0;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
@@ -598,7 +599,7 @@ html.flxa-dark .flxcrm-evmsg__bubble{background:#202c33;color:#e9edef}
 .flxcrm-sendrec__filter{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px}
 .flxcrm-sendrec__filter a{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--c-bd);background:var(--c-card);color:var(--c-tx);text-decoration:none;font-size:12.5px}
 .flxcrm-sendrec__filter a b{font-weight:600;opacity:.7}
-.flxcrm-sendrec__filter a.is-on{background:var(--c-ac);border-color:transparent;color:#fff}
+.flxcrm-sendrec__filter a.is-on{background:var(--c-ac);border-color:transparent;color:var(--flux-primary-contrast,#fff)}
 .flxcrm-sendrec__err{display:block;margin-top:3px;color:var(--c-bad);font-size:11.5px}
 .flxcrm-sendrec__pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 18px}
 .flxcrm-evlast li{padding:0}

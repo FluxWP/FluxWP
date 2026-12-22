@@ -78,7 +78,7 @@ button.flxfrm-kpi:hover{border-color:var(--ac)}
 
 .flxfrm-toasts{position:fixed;right:16px;bottom:16px;z-index:100100;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px))}
 .flxfrm-toast{background:var(--flux-text);color:var(--flux-bg,#fff);padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.flxfrm-toast.is-error{background:var(--flux-danger);color:#fff}
+.flxfrm-toast.is-error{background:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)}
 
 @media (max-width:900px){
   .flxfrm-grid2,.flxfrm-grid2.is-entry{grid-template-columns:1fr}

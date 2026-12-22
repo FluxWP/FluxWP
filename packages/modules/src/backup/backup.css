@@ -60,7 +60,7 @@
 .flxy-ev-warning{border-left-color:var(--flux-warning)!important}
 .flxy-ev-success{border-left-color:var(--flux-success)!important}
 .flxy-failed{color:var(--flux-danger)}
-.flxy-badge{display:inline-block;font-size:11px;font-weight:600;line-height:1.7;padding:0 8px;border-radius:99px;color:#fff;background:var(--c,#646970);white-space:nowrap}
+.flxy-badge{display:inline-block;font-size:11px;font-weight:600;line-height:1.7;padding:0 8px;border-radius:99px;color:#fff;color:oklch(from var(--c,#646970) clamp(0,(.67 - l)*1000,1) 0 0);background:var(--c,#646970);white-space:nowrap}
 .flxy-filters{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 12px;padding:0;list-style:none}
 .flxy-filters button{color:var(--flux-primary-text,var(--flxy-ac));padding:2px 0}
 .flxy-filters button[aria-current=true]{color:var(--flux-text);font-weight:600}

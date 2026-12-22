@@ -534,6 +534,6 @@ html body.flxa .wrap.flxfm-wrap { margin: 0; }
 .flxfm-ask-msg { margin: 0 0 12px; white-space: pre-line; }
 .flxfm-ask-in { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--f-bd, #e6e7eb); border-radius: 10px; background: var(--f-card, #fff); color: var(--f-tx, #16181d); font: inherit; }
 .flxfm-btn.is-danger { color: var(--f-bad, #c2410c); }
-.flxfm-modal .flxfm-btn.is-danger { color: #fff; background: var(--f-bad, #c2410c); border-color: transparent; }
+.flxfm-modal .flxfm-btn.is-danger { color: var(--flux-on-danger,#fff); background: var(--flux-danger-solid); border-color: transparent; }
 .flxfm-link { background: none; border: 0; padding: 0; color: var(--flux-primary-text,var(--f-ac, #4f46e5)); cursor: pointer; font: inherit; }
 .flux-root .flxfm { min-width: 0; }

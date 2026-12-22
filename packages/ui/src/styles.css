@@ -420,7 +420,8 @@ input:is([type=checkbox],[type=radio])[type=checkbox][role=switch][aria-invalid=
 .flx-dt:hover:not(:disabled){border-color:color-mix(in srgb,var(--flux-primary) 40%,var(--flux-border))}
 .flx-dt:focus-visible,.flx-dt.is-open{outline:none;border-color:var(--flux-focus);box-shadow:0 0 0 1px var(--flux-focus)}
 .flx-dt.is-empty .flx-dt__val{color:var(--flux-text-muted);opacity:1}
-.flx-dt:disabled{opacity:.55;cursor:default}
+.flx-dt:disabled{opacity:.6;cursor:default}
+.flx-dt .flx-dt__ico{opacity:.85}
 
 /* Ortak ekran kabuğu (Screen) ve sekmeler (Tabs): tüm modül ekranları aynı başlık, sekme, boşluk ve genişliği kullanır.
    Kenar boşlukları safe area'ya uyar; içerik taşarsa sayfa değil yalnız ilgili tablo/sekme kayar. */

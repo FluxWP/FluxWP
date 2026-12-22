@@ -21,6 +21,7 @@ const { values: o } = parseArgs({
     out: { type: 'string' },
     top: { type: 'string', default: '60' },
     rtl: { type: 'boolean', default: false },
+    strict: { type: 'boolean', default: false },
     'theme-off': { type: 'boolean', default: false },
   },
 });
@@ -31,6 +32,8 @@ if (!o.url || !o.path) {
 const base = new URL(o.url), only = new Set(o.only.split(',')), modes = o.modes.split(','), schemes = o.schemes.split(','), pageSchemes = (o['page-schemes'] || o.schemes).split(',');
 const accents = o.accents.split(',');
 const wanted = o.pages ? o.pages.split(',') : null, skip = o.skip ? o.skip.split(',') : [];
+// Screens another team owns: findings that show up only there are listed apart and do not fail the run.
+const known = JSON.parse(readFileSync(new URL('./known.json', import.meta.url), 'utf8')).map((k) => ({ ...k, re: new RegExp(k.page), sel: k.selector ? new RegExp(k.selector) : null, hits: 0 }));
 const measure = readFileSync(new URL('./measure.js', import.meta.url), 'utf8');
 const wp = (...a) => execFileSync(process.env.WP_CLI || 'wp', ['--path=' + o.path, '--skip-plugins', '--skip-themes', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const urls = Object.fromEntries(schemes.concat(pageSchemes).map((s) => [s, s === 'fresh' ? '' : `/wp-admin/css/colors/${s}/colors${o.rtl ? '-rtl' : ''}.min.css`]));
@@ -223,6 +226,11 @@ async function mouse(accent) {
 }
 
 await browser.close();
+const owned = [];
+for (const [k, r] of all) {
+  const hit = o.strict ? null : known.find((x) => r.where.every((w) => x.re.test(w)) && (!x.sel || x.sel.test(r.name)));
+  if (hit) { hit.hits++; owned.push({ ...r, owner: hit.owner }); all.delete(k); }
+}
 const rows = [...all.values()].sort((a, b) => b.where.length * b.combos.length - a.where.length * a.combos.length);
 const by = {};
 for (const r of rows) by[r.kind] = (by[r.kind] || 0) + 1;
@@ -231,9 +239,10 @@ for (const r of rows.slice(0, +o.top)) {
   console.log(`${r.kind.toUpperCase()} ${r.state} ${w.value}${w.need ? '<' + w.need : ''} ${w.fg ? `${w.fg} on ${w.bg}` : w.note || ''} [${w.combo}] x${r.combos.length}\n    ${r.name} :: ${r.part} "${r.text}"\n    ${r.where.slice(0, 4).join(', ')}${r.where.length > 4 ? ` +${r.where.length - 4}` : ''}`);
 }
 for (const n of [...new Set(notes)]) console.log('NOTE ' + n);
+for (const k of known.filter((x) => x.hits)) console.log(`KNOWN ${k.owner}: ${k.hits} (${k.reason})`);
 console.log(`\n${rows.length} problems ${JSON.stringify(by)}; ${checks} measurements, ${elements} elements, ${Math.round((Date.now() - started) / 1000)} s`);
 if (o.out) {
   mkdirSync(o.out, { recursive: true });
-  writeFileSync(path.join(o.out, 'admin-theme.json'), JSON.stringify({ rows: rows.map((r) => ({ ...r, count: r.combos.length, combos: r.combos.slice(0, 40) })), notes, checks, elements }, null, 1));
+  writeFileSync(path.join(o.out, 'admin-theme.json'), JSON.stringify({ rows: rows.map((r) => ({ ...r, count: r.combos.length, combos: r.combos.slice(0, 40) })), owned: owned.map((r) => ({ ...r, count: r.combos.length, combos: r.combos.slice(0, 10) })), notes, checks, elements }, null, 1));
 }
 process.exit(rows.length || notes.length ? 1 : 0);

@@ -54,7 +54,7 @@
 .flxsm-confirm{margin:0 0 12px}
 .flxsm-toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:100000}
 .flxsm-toast{background:var(--flux-text);color:var(--flux-bg);padding:10px 14px;border-radius:8px;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.flxsm-toast.is-error{background:var(--flux-danger);color:#fff}
+.flxsm-toast.is-error{background:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)}
 .flxsm-chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .flxsm-chk input{width:auto;min-height:0}
 .flxsm-chk small{display:block}
@@ -150,7 +150,7 @@
 .flxsm-apick-b.is-on{border-color:var(--ac);opacity:1}
 .flxsm-apick-b.is-bad{border-color:var(--flux-danger)}
 .flxsm-apick-b .flxsm-net{position:absolute;right:-2px;bottom:-2px}
-.flxsm-apick-ck{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--ac);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.flxsm-apick-ck{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--ac);color:var(--flux-primary-contrast,#fff);font-size:10px;display:flex;align-items:center;justify-content:center}
 .flxsm-ctabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--bd);margin:0 0 10px}
 .flxsm-ctab{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:0;border-bottom:2px solid transparent;background:none;white-space:nowrap;font-size:13px}
 .flxsm-ctab.is-on{border-bottom-color:var(--ac);font-weight:600}
@@ -201,7 +201,7 @@
 .flxsm-mp-i{position:relative;aspect-ratio:1;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:var(--flux-surface2)}
 .flxsm-mp-i.is-on{border-color:var(--ac)}
 .flxsm-mp-i img,.flxsm-mp-i video{width:100%;height:100%;object-fit:cover}
-.flxsm-mp-ck{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--ac);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.flxsm-mp-ck{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--ac);color:var(--flux-primary-contrast,#fff);font-size:11px;display:flex;align-items:center;justify-content:center}
 /* details */
 .flxsm-detail-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .flxsm-detail-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
