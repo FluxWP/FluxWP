@@ -490,6 +490,9 @@ msgstr "服务器计划任务"
 msgid "Log In"
 msgstr "登录"
 
+msgid "Log in or sign up"
+msgstr "登录或注册"
+
 msgid "Log in"
 msgstr "登录"
 
@@ -1300,64 +1303,49 @@ msgstr "公司简介"
 msgid "Blog"
 msgstr "博客"
 
-msgctxt "context_dd7eb423550c"
-msgid "Primary"
+msgid "context_dd7eb423550cPrimary"
 msgstr "小学"
 
-msgctxt "context_dd7eb423550c"
-msgid "Primary dark"
+msgid "context_dd7eb423550cPrimary dark"
 msgstr "原色暗"
 
-msgctxt "context_dd7eb423550c"
-msgid "Accent"
+msgid "context_dd7eb423550cAccent"
 msgstr "口音"
 
-msgctxt "context_dd7eb423550c"
-msgid "Heading"
+msgid "context_dd7eb423550cHeading"
 msgstr "标题"
 
-msgctxt "context_dd7eb423550c"
-msgid "Text"
+msgid "context_dd7eb423550cText"
 msgstr "文字"
 
-msgctxt "context_dd7eb423550c"
-msgid "Light background"
+msgid "context_dd7eb423550cLight background"
 msgstr "浅色背景"
 
-msgctxt "context_dd7eb423550c"
-msgid "Lighter background"
+msgid "context_dd7eb423550cLighter background"
 msgstr "较浅的背景"
 
-msgctxt "context_dd7eb423550c"
-msgid "Border"
+msgid "context_dd7eb423550cBorder"
 msgstr "边框"
 
-msgctxt "context_dd7eb423550c"
-msgid "White"
+msgid "context_dd7eb423550cWhite"
 msgstr "白色"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Indigo"
+msgid "context_5a4407eb92ceIndigo"
 msgstr "靛蓝"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Charcoal"
+msgid "context_5a4407eb92ceCharcoal"
 msgstr "木炭"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Blue"
+msgid "context_5a4407eb92ceBlue"
 msgstr "蓝色"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Forest"
+msgid "context_5a4407eb92ceForest"
 msgstr "森林"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Petrol"
+msgid "context_5a4407eb92cePetrol"
 msgstr "汽油"
 
-msgctxt "context_dd7eb423550c"
-msgid "Page background"
+msgid "context_dd7eb423550cPage background"
 msgstr "页面背景"
 
 msgid "Store dashboard, customers, sales report and bank transfer with receipt"
@@ -1426,8 +1414,14 @@ msgstr "亲手挑选的清单。 “返回自动”返回 iyzico 乐队和启用
 msgid "SVG or transparent PNG is best; colored logos are shown in a white box on a dark footer."
 msgstr "SVG 或透明 PNG 最好;彩色徽标显示在深色页脚上的白色框中。"
 
+msgid "\\n%s. Hostinger › PHP Yapılandırması\\'ndan 8.2 veya üstünü seçin.\\n"
+msgstr "%s。 Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin。"
+
 msgid "Background pattern"
 msgstr "背景图案"
+
+msgid "\\nDots\\n"
+msgstr "点"
 
 msgid "Leaves"
 msgstr "叶子"
@@ -1441,15 +1435,1733 @@ msgstr "新闻介绍"
 msgid "Latest news, updates and articles."
 msgstr "最新新闻、更新和文章。"
 
+msgid "\"Arama motorlarının bu siteyi dizine eklemesini engelle\" işaretli. Yayındaki sitede kaldırın."
+msgstr "选中“阻止搜索引擎索引此站点”。在实时站点上取消选中它。"
+
+msgid "%1$d kritik sorun var: %2$s"
+msgstr "%1$d严重问题:%2$s"
+
+msgid "%1$s etkin, v%2$s. Flux Donate anahtarları buradan okur."
+msgstr "%1$s处于活动状态,v%2$s。 Flux Donate 从中读取密钥。"
+
+msgid "%d sorun"
+msgstr "%d问题"
+
+msgid "%s etkin."
+msgstr "%s处于活动状态。"
+
+msgid "%s kurulu ama etkin değil. Flux Donate anahtarları kendi Ödemeler ayarından okur."
+msgstr "%s已安装但未激活。 Flux Donate 从其自己的付款设置中读取密钥。"
+
+msgid "%s. Hostinger › PHP Yapılandırması'ndan 8.1 veya üstünü seçin."
+msgstr "%s。在 Hostinger › PHP 配置下选择 8.1 或更高版本。"
+
+msgid "%s. Sertifika ve bağış tarihleri için İstanbul seçin."
+msgstr "%s。选择伊斯坦布尔,以便证书和捐赠日期正确。"
+
+msgid "(isteğe bağlı)"
+msgstr "(可选)"
+
+msgid "/projeler/ adres kuralı yok, 404 verebilir."
+msgstr "/projeler/ 重写规则丢失,可能返回 404。"
+
+msgid "1. Bağışını gönder"
+msgstr "1. 发送您的捐款"
+
+msgid "1. Kapsam"
+msgstr "1.范围"
+
+msgid "2. Fidanın toprakla buluşsun"
+msgstr "2. 你的树苗已被种植"
+
+msgid "3. Sertifikanı al"
+msgstr "3. 获取证书"
+
+msgid "Ad, e-posta ve şifrenizi güncelleyin."
+msgstr "更新您的姓名、电子邮件和密码。"
+
+msgid "Ailen için"
+msgstr "一棵树苗"
+
+msgid "Ailen İçin Fidan Dik"
+msgstr "为您的家人种植一棵树苗"
+
+msgid "Ailen İçin Fidan Dik: sevdiklerin adına bir fidan dik, geleceğe birlikte nefes olalım."
+msgstr "为家人种下一棵树苗:以亲人的名义种一棵树苗,让我们的未来有呼吸的空间。"
+
+msgid "Aktif Proje"
+msgstr "活跃项目"
+
+msgid "Aktif Projeler"
+msgstr "活跃项目"
+
+msgid "Aktif proje"
+msgstr "活跃项目"
+
+msgid "Alanya Ömer Özen Eğitim ve Araştırma İstasyonu (Orman Kampı)"
+msgstr "阿拉尼亚奥梅尔奥森教育研究站(森林营)"
+
+msgid "Alıcı adı"
+msgstr "收件人姓名"
+
+msgid "Ana sayfa"
+msgstr "首页"
+
+msgid "Ara"
+msgstr "搜索"
+
+msgid "Aradığınız sayfa taşınmış ya da kaldırılmış olabilir. Arama yapabilir veya ana sayfaya dönebilirsiniz."
+msgstr "您正在查找的页面可能已被移动或删除。您可以搜索或返回首页。"
+
+msgid "Arama motorları"
+msgstr "搜索引擎"
+
+msgid "Aç"
+msgstr "打开"
+
+msgid "Açık ama bağlı bir Çerez Politikası sayfası yok."
+msgstr "打开,但未链接 Cookie 政策页面。"
+
+msgid "Açık, Çerez Politikası sayfasına bağlı."
+msgstr "打开,链接到 Cookie 政策页面。"
+
+msgid "Açıklama"
+msgstr "参考"
+
+msgid "Ağaç Dikildi"
+msgstr "种植树木"
+
+msgid "Ağaç dikimlerinden atölyelere, temizlik hareketlerinden çevre bilincine kadar birçok etkinliğe birlikte katılalım."
+msgstr "从植树到工作坊,从清洁运动到环保意识,让我们一起参加许多活动。"
+
+msgid "Ağaç ve orman sevgisini yaymak için çalışıyoruz"
+msgstr "我们致力于传播对树木和森林的热爱"
+
+msgid "Aşağıdaki bilgileri tek tıkla kopyalayıp bankanızın uygulamasına yapıştırabilirsiniz."
+msgstr "一键复制以下详细信息并将其粘贴到您的银行应用程序中。"
+
+msgid "Basın Bültenleri"
+msgstr "新闻稿"
+
+msgid "Basında Biz"
+msgstr "在新闻界"
+
+msgid "Bağış"
+msgstr "捐赠"
+
+msgid "Bağış Yap"
+msgstr "捐赠"
+
+msgid "Bağış sayfası"
+msgstr "捐款页面"
+
+msgid "Bağış sayfasında fidan paketleri ve kartla bağış"
+msgstr "捐赠页面上的树苗包和卡片捐赠"
+
+msgid "Bağış türleri, fidan paketleri, kartla bağış ve bağışçılar"
+msgstr "捐赠类型、树苗包、捐赠卡和捐赠者"
+
+msgid "Bağış ve iletişim formları"
+msgstr "捐赠和联系表格"
+
+msgid "Bağış özetiniz aşağıda. Ayrıntılar e-posta adresinize de gönderildi."
+msgstr "您的捐款摘要如下。详细信息也已发送至您的电子邮件地址。"
+
+msgid "Bağış, KVKK, Çerez Politikası, Hesabım, Sepet ve Ödeme yayında."
+msgstr "捐赠、KVKK、Cookie 政策、我的帐户、购物车和结帐已发布。"
+
+msgid "Bağışladığım fidanlar nereye dikiliyor?"
+msgstr "我捐赠的树苗种植在哪里?"
+
+msgid "Bağışlar"
+msgstr "捐款"
+
+msgid "Bağışlar Sayfasına dön"
+msgstr "返回捐赠"
+
+msgid "Bağışlarınızı takip edin, adreslerinizi ve hesap bilgilerinizi tek yerden yönetin."
+msgstr "在一处跟踪您的捐款并管理您的地址和帐户详细信息。"
+
+msgid "Bağışlarınızı ve durumlarını görün."
+msgstr "查看您的捐款及其状态。"
+
+msgid "Bağışlarınızı, adreslerinizi ve hesap bilgilerinizi yönetmek için giriş yapın ya da birkaç saniyede hesap oluşturun."
+msgstr "登录以管理您的捐款、地址和帐户详细信息,或在几秒钟内创建一个帐户。"
+
+msgid "Bağışın, gönüllülerimizle birlikte gerçekleştirdiğimiz"
+msgstr "您的捐赠将成为一棵树苗"
+
+msgid "Bağışınızla yeni fidanlar dikiyor, yeşil alanları koruyoruz."
+msgstr "通过您的捐赠,我们种植新树苗并保护绿地。"
+
+msgid "Başkası adına fidan bağışlayabilir miyim?"
+msgstr "我可以代表别人捐赠树苗吗?"
+
+msgid "Beklenenden uzun süredir çalışmadı (5 dakikada bir olmalı)."
+msgstr "运行时间没有超过预期(应每 5 分钟运行一次)。"
+
+msgid "Bilgi"
+msgstr "信息"
+
+msgid "Bilgilerinizi girin, siparişinizi güvenle tamamlayın."
+msgstr "输入您的详细信息并安全地完成您的订单。"
+
+msgid "Bir fidan 150 TL. Açıklama kısmına “fidan bağışı” ve adınızı yazmanız yeterli. 🌿"
+msgstr "一棵树苗为 150 TL。只需在描述中写上“fidan bağışı”和您的名字即可。 🌿"
+
+msgid "Bir fidan 150 TL. Yukarıdaki IBAN’a Havale/EFT ile dilediğin kadar fidan için bağış yap. Açıklamaya “fidan bağışı” ve adını yaz."
+msgstr "一棵树苗为 150 TL。将银行转帐至上述 IBAN,即可购买任意数量的树苗。在描述中写下“fidan bağışı”和您的名字。"
+
+msgid "Bir fidan bağışı 150 TL’dir. Dilediğiniz sayıda fidan için bağış yapabilirsiniz; örneğin 5 fidan 750 TL, 10 fidan 1.500 TL."
+msgstr "一棵树苗捐赠额为 150 里拉。您可以捐赠任意数量的树苗;例如,5 棵树苗为 750 TL,10 棵树苗为 1,500 TL。"
+
+msgid "Bir fidan bağışı kaç TL?"
+msgstr "捐赠一棵树苗多少钱?"
+
+msgid "Bir fidan da senden olsun"
+msgstr "让一棵树苗属于你"
+
+msgid "Bir fidanın nasıl dikildiğini merak ediyorsan"
+msgstr "好奇树苗是如何种植的吗?看看我们的"
+
+msgid "Bir sayfa önbelleği etkin (WP_CACHE)."
+msgstr "页面缓存处于活动状态 (WP_CACHE)。"
+
+msgid "Birlikte"
+msgstr "一起"
+
+msgid "Birlikte Daha Büyük Bir Etki Yaratıyoruz"
+msgstr "我们共同创造更大的影响"
+
+msgid "Biz Kimiz"
+msgstr "我们是谁"
+
+msgid "Biz kimiz"
+msgstr "我们是谁"
+
+msgid "Bizden Haberler"
+msgstr "我们的新闻"
+
+msgid "Bize Ulaşın"
+msgstr "联系我们"
+
+msgid "Bize ulaşın"
+msgstr "联系我们"
+
+msgid "Bizi Takip Edin"
+msgstr "关注我们"
+
+msgid "Bol can suyu verin; gerekiyorsa bir destek kazığına gevşekçe bağlayın."
+msgstr "大量浇水;如果需要,将其松散地绑在支撑桩上。"
+
+msgid "Bu sayfa bulunamadı"
+msgstr "找不到页面"
+
+msgid "Bu sayfadaki IBAN’a Havale/EFT ile bağış gönderin, açıklamaya “fidan bağışı” ve adınızı yazın."
+msgstr "在此页面上向 IBAN 发送银行转帐,并在说明中写上“fidan bağışı”和您的姓名。"
+
+msgid "Bu sayfanın metni derneğin onaylı politika metniyle değiştirilecektir."
+msgstr "本页的文本将替换为协会批准的政策文本。"
+
+msgid "Bültenimize Katılın"
+msgstr "加入我们的时事通讯"
+
+msgid "Cron saatlerdir çalışmıyor. Hostinger'daki cron işini ve komut yolunu kontrol edin."
+msgstr "Cron 已经好几个小时没有运行了。检查 Hostinger 中的 cron 作业和命令路径。"
+
+msgid "DISABLE_WP_CRON açık: görevleri sunucu cron'u çalıştırıyor, ziyaretçi isteklerini yavaşlatmıyor."
+msgstr "DISABLE_WP_CRON 开启:任务从服务器 cron 运行,不会减慢访问者请求。"
+
+msgid "Daha fazla göster"
+msgstr "显示更多"
+
+msgid "Daha fazla yeşil alan, daha temiz hava ve daha güçlü topluluklarla doğayla uyumlu, sağlıklı ve yaşanabilir şehirler mümkün. Bugünden başlayarak, yarınlar için birlikte çalışıyoruz."
+msgstr "有了更多的绿色空间、更清洁的空气和更强大的社区,与自然和谐相处的健康宜居城市就有可能实现。从今天开始,我们一起为明天而努力。"
+
+msgid "Daha güçlü topluluk"
+msgstr "更强大的社区"
+
+msgid "Daha temiz hava"
+msgstr "空气更清洁"
+
+msgid "Daha temiz hava, daha yaşanabilir şehirler ve daha dirençli ormanlar için doğayı birlikte koruyor, yeşil alanları çoğaltıyoruz."
+msgstr "为了更清洁的空气、更宜居的城市和更有弹性的森林,我们共同保护自然并种植绿色空间。"
+
+msgid "Daha yaşanabilir şehirler için"
+msgstr "为了更宜居的城市"
+
+msgid "Daha yeşil bir Türkiye mümkün"
+msgstr "更环保的土耳其是可能的"
+
+msgid "Daha çok yeşil alan"
+msgstr "更多绿化空间"
+
+msgid "Dernek Tüzüğümüz"
+msgstr "我们的章程"
+
+msgid "Derneğimiz"
+msgstr "我们的协会"
+
+msgid "Derneğimizden haberler, duyurular ve makaleler."
+msgstr "我们协会的新闻、公告和文章。"
+
+msgid "Desteklerinle daha fazla ağaç, daha temiz yaşam alanları ve daha güçlü projelere katkı sağla."
+msgstr "在您的支持下,帮助我们种植更多树木,创造更清洁的生活空间并建设更强大的项目。"
+
+msgid "Devam Eden Etkinlikler"
+msgstr "正在进行的活动"
+
+msgid "Devam Eden Projelerimiz"
+msgstr "正在进行的项目"
+
+msgid "Devamını oku"
+msgstr "了解更多"
+
+msgid "Dil Seçici"
+msgstr "语言切换器"
+
+msgid "Dil seçimi"
+msgstr "语言选择"
+
+msgid "Diğer"
+msgstr "其他"
+
+msgid "Diğer etkinlikler"
+msgstr "其他活动"
+
+msgid "Doğal mirasımızı korumak ve daha yaşanabilir bir gelecek için çalışmalarımıza sen de katılabilirsin."
+msgstr "您也可以加入我们的工作,保护我们的自然遗产并建设更宜居的未来。"
+
+msgid "Doğaya katkının birçok yolu var"
+msgstr "回馈自然的方式有很多"
+
+msgid "Doğayla uyumlu bir şehir mümkün"
+msgstr "与自然和谐相处的城市是可能的"
+
+msgid "Doğru dikilen fidan yıllarca yaşar. Kısa videoda adım adım izleyin."
+msgstr "正确种植的树苗可以存活多年。一步步观看短视频。"
+
+msgid "Doğru dikilen fidan yıllarca yaşar. Videoda adım adım izleyin, kısaca şöyle:"
+msgstr "正确种植的树苗可以存活多年。一步步观看视频;简而言之:"
+
+msgid "Doğum günü, yeni doğan bir bebek, mezuniyet ya da bir yakının anısı… Sevdiklerin adına fidan bağışlayarak yıllarca yaşayacak bir hediye verebilirsin. Havale açıklamasına fidanın kimin adına dikileceğini yazman yeterli."
+msgstr "生日、新生儿、毕业典礼或对所爱之人的回忆......以某人的名义捐赠一棵树苗,送出一份可以保存多年的礼物。只需在转账说明中写下此人的姓名即可。"
+
+msgid "Doğum, düğün, mezuniyet ya da bir anma. Sevdiklerinizin adına dikilen her fidan, ormanlarımızda büyür."
+msgstr "出生、婚礼、毕业或纪念。以您亲人的名义种植的每一棵树苗都生长在我们的森林中。"
+
+msgid "Duyurular"
+msgstr "公告"
+
+msgid "Düz (?p=123) adres kullanılıyor. \"Yazı adı\" seçin."
+msgstr "使用普通 (?p=123) 地址。选择“帖子名称”。"
+
+msgid "Düzeltme"
+msgstr "修复"
+
+msgid "E-posta"
+msgstr "电子邮件"
+
+msgid "E-posta gönderimi"
+msgstr "电子邮件发送"
+
+msgid "E-posta ve telefon"
+msgstr "电子邮件和电话"
+
+msgid "Ekip görev takibi"
+msgstr "团队任务跟踪"
+
+msgid "Eklenti ara"
+msgstr "搜索插件"
+
+msgid "Eklenti yükle"
+msgstr "上传插件"
+
+msgid "Eklentiler"
+msgstr "插件"
+
+msgid "Eklentiler, zamanlanmış görevler ve temel ayarlar. Kırmızı satırlar sitenin bir bölümünün çalışmadığını, sarılar önerilen düzeltmeleri gösterir. Sayfa her açılışta yeniden kontrol eder."
+msgstr "插件、计划任务和关键设置。红色行表示该网站的部分内容无法正常工作;黄色行是建议修复。每次打开页面时都会重新检查。"
+
+msgid "Eklentilerin, cron'un ve ayarların durumunu %s ekranından görebilirsiniz."
+msgstr "在%s屏幕上查看插件、cron 和设置的状态。"
+
+msgid "Ekosistem koruma"
+msgstr "生态系统保护"
+
+msgid "Eksik ya da yayında değil: %s."
+msgstr "缺失或未发布:%s。"
+
+msgid "Etkin, v%1$s. Bu tema en az v%2$s ile test edildi; güncelleyin."
+msgstr "活动,v%1$s。该主题已使用 v%2$s或更高版本进行测试;请更新。"
+
+msgid "Etkin, v%s."
+msgstr "活动,v%s。"
+
+msgid "Etkinlik"
+msgstr "活动"
+
+msgid "Etkinlik Düzenlendi"
+msgstr "举办活动"
+
+msgid "Etkinliklerden, yeni projelerimizden ve yeşil yarınlardan haberdar olun."
+msgstr "及时了解我们的活动、新项目和绿色未来。"
+
+msgid "Etkinliğe Katıl"
+msgstr "参加活动"
+
+msgid "Evet. Bağışladığınız fidanlar, adınıza ya da belirttiğiniz kişinin adına düzenlenen bir fidan sertifikasıyla kayıt altına alınır."
+msgstr "是的。您捐赠的树苗会记录有以您的名字或您指定的人的名字签发的证书。"
+
+msgid "Evet. Havale/EFT açıklamasına “fidan bağışı” ile birlikte fidanın adına dikileceği kişinin adını yazmanız yeterli. Doğum günü, anma ya da hediye için güzel bir seçenek."
+msgstr "是的。在转账说明中写下“fidan bağışı”以及该人的姓名。生日、纪念或礼物的绝佳选择。"
+
+msgid "Evet. Kurumlar, okullar ve şirketler için toplu fidan bağışı ve birlikte fidan dikim etkinliği düzenliyoruz. Detaylar için iletişim sayfamızdan bize ulaşın."
+msgstr "是的。我们为机构、学校和公司组织大量树苗捐赠和联合植树活动。通过我们的联系页面联系我们了解详情。"
+
+msgid "Eğitim"
+msgstr "教育"
+
+msgid "Eğitim Etkinliklerimiz"
+msgstr "我们的教育活动"
+
+msgid "Fatura ve teslimat adreslerinizi düzenleyin."
+msgstr "编辑您的帐单和送货地址。"
+
+msgid "Fidan"
+msgstr "树苗"
+
+msgid "Fidan Bağışı"
+msgstr "树苗捐赠"
+
+msgid "Fidan Bağışı Yap"
+msgstr "捐赠一棵树苗"
+
+msgid "Fidan Dikim Etkinliklerimiz"
+msgstr "我们的植树活动"
+
+msgid "Fidan Dikim Videomuz"
+msgstr "我们的植树视频"
+
+msgid "Fidan Nasıl Dikilir?"
+msgstr "如何种植树苗"
+
+msgid "Fidan bağışları, Türkiye’nin farklı şehirlerinde düzenlediğimiz fidan dikim etkinliklerinde gönüllülerimizle birlikte toprakla buluşur. Her etkinliğin tarihi, konumu ve toplanan fidan sayısı"
+msgstr "我们的志愿者在我们在土耳其各地城市组织的植树活动中种植了捐赠的树苗。每次活动的日期、地点和树苗数量均公布在"
+
+msgid "Fidan bağışlarınızla yeni fidanlar dikiyor, yeşil alanları koruyor ve çevre eğitimlerini büyütüyoruz."
+msgstr "通过您捐赠的树苗,我们种植新树苗,保护绿色空间并发展我们的环境教育。"
+
+msgid "Fidan bağışı"
+msgstr "树苗捐赠"
+
+msgid "Fidan bağışı hakkında sık sorulan sorular"
+msgstr "树苗捐赠常见问题解答"
+
+msgid "Fidan bağışı için sertifika alabilir miyim?"
+msgstr "我可以获得树苗捐赠证书吗?"
+
+msgid "Fidan bağışı nasıl yapılır?"
+msgstr "如何捐赠树苗?"
+
+msgid "Fidan bağışı yap"
+msgstr "捐赠一棵树苗"
+
+msgid "Fidan bağışı yap, bir fidan da senden olsun"
+msgstr "捐赠一棵树苗,让一棵成为你的"
+
+msgid "Fidan dikebilir, bağış yapabilir ya da etkinliklerimize katılabilirsin."
+msgstr "您可以种植树苗、捐款或参加我们的活动。"
+
+msgid "Fidan dikim alanında el sallayan çocuklar"
+msgstr "孩子们在植树现场挥手致意"
+
+msgid "Fidan sertifikaları ve etkinlikler"
+msgstr "树苗证书和活动"
+
+msgid "Bağış ve sipariş bildirimlerini WhatsApp’tan da gönderebilmemiz için."
+msgstr "因此,我们还可以通过 WhatsApp 发送您的捐款和订单更新。"
+
+msgid "Fidanlar nerede dikiliyor?"
+msgstr "树苗种植在哪里?"
+
+msgid "Fidanlar, Türkiye’nin farklı şehirlerinde düzenlediğimiz fidan dikim etkinliklerinde dikilir. Etkinliklerin konumu ve tarihi etkinlikler sayfamızda duyurulur."
+msgstr "我们在土耳其各地城市组织的植树活动中种植了树苗。活动地点和日期已在我们的活动页面上公布。"
+
+msgid "Fidanlarıyla poz veren dede ve torunları"
+msgstr "祖父和孙子与树苗合影"
+
+msgid "Fidanı, kök boğazı toprak seviyesinde kalacak şekilde dik yerleştirin."
+msgstr "将树苗直立放置,使根颈与土壤齐平。"
+
+msgid "Formlar"
+msgstr "表格"
+
+msgid "GA4 ölçüm kimliği girilmemiş."
+msgstr "未输入 GA4 测量 ID。"
+
+msgid "Geciken görev"
+msgstr "逾期任务"
+
+msgid "Genel Merkez"
+msgstr "总公司"
+
+msgid "Genel ayarlar"
+msgstr "常规设置"
+
+msgid "Gerekli"
+msgstr "必填"
+
+msgid "Gerekli sayfalar"
+msgstr "所需页数"
+
+msgid "Gerçek cron"
+msgstr "服务器计划任务"
+
+msgid "Giriş Yap"
+msgstr "登录"
+
+msgid "Giriş yap"
+msgstr "登录"
+
+msgid "Gizlilik Sözleşmesi"
+msgstr "隐私协议"
+
+msgid "Gönüllü"
+msgstr "志愿者"
+
+msgid "Gönüllü Ol"
+msgstr "志愿者"
+
+msgid "Gönüllülerimizle birlikte Türkiye’nin dört bir yanında fidan dikim etkinlikleri düzenliyoruz. Takvimi inceleyin, yerinizi ayırın."
+msgstr "我们与我们的志愿者一起在土耳其各地组织植树活动。检查日历并保存您的位置。"
+
+msgid "Gönüllülük"
+msgstr "志愿服务"
+
+msgid "Gönüllülük, bağış, kurumsal iş birlikleri ve tüm sorularınız için buradayız."
+msgstr "我们随时为您提供志愿服务、捐赠、企业合作伙伴关系以及您的所有问题。"
+
+msgid "Görevler ziyaretçi geldikçe çalışıyor (WP-Cron). Ziyaret azken sertifika kuyruğu ve düzenli bağış yenilemeleri gecikir. Hostinger › Gelişmiş › Cron Jobs'a 5 dakikada bir şu komutu ekleyin: %s Sonra wp-config.php'ye define( 'DISABLE_WP_CRON', true ); yazın."
+msgstr "任务仅在访客到达时运行(WP-Cron)。由于流量很少,证书队列和定期捐赠更新都会延迟。在 Hostinger › Advanced › Cron Jobs 下添加此命令,每 5 分钟一次:%s然后添加 Define( 'DISABLE_WP_CRON', true );到 wp-config.php。"
+
+msgid "Güncelle"
+msgstr "更新"
+
+msgid "Güvenli ödeme · iyzico"
+msgstr "安全支付·iyzico"
+
+msgid "Güvenli ödeme · %s"
+msgstr "安全支付·%s"
+
+msgid "Güvenlik"
+msgstr "安全性"
+
+msgid "Haberler"
+msgstr "新闻动态"
+
+msgid "Hakkımızda"
+msgstr "关于我们"
+
+msgid "Hata"
+msgstr "错误"
+
+msgid "Havale / EFT ile Bağış"
+msgstr "通过银行转账捐款"
+
+msgid "Hazır güncellemeler"
+msgstr "现成的更新"
+
+msgid "Henüz MCP ile yapılmış bir düzeltme yok."
+msgstr "尚未通过 MCP 进行修复。"
+
+msgid "Henüz içerik bulunamadı."
+msgstr "尚未找到内容。"
+
+msgid "Henüz içerik yok."
+msgstr "还没有内容。"
+
+msgid "Henüz kayıt yok. Tema güncellemesinden sonraki ilk cron çalışmasında görünür; birkaç dakika sonra bu sayfayı yenileyin."
+msgstr "还没有记录。它出现在主题更新后第一次运行 cron 后;几分钟后重新加载此页面。"
+
+msgid "Hepsi en az bir kez uygulandı."
+msgstr "所有这些都至少应用过一次。"
+
+msgid "Her fidan, adına ya da sevdiğin birinin adına düzenlenen bir fidan sertifikasıyla kayıt altına alınır."
+msgstr "每棵树苗都记录有以您的名字或您所爱的人的名字颁发的证书。"
+
+msgid "Her şey yerinde"
+msgstr "一切都好"
+
+msgid "Hesabım"
+msgstr "我的帐户"
+
+msgid "Hesabım sayfasında Kayıt ol açık."
+msgstr "我的帐户已启用注册。"
+
+msgid "Hesabım sayfasında kayıt kapalı; yalnızca Giriş sekmesi görünür."
+msgstr "我的帐户已禁用注册;仅显示登录选项卡。"
+
+msgid "Hesabım, sepet ve ödeme sayfaları"
+msgstr "我的帐户、购物车和结账页面"
+
+msgid "Hesabın var mı? Giriş yaparak bağışlarını hesabından takip edebilirsin."
+msgstr "有帐户吗?登录以跟踪您帐户中的捐款。"
+
+msgid "Hesap oluşturma"
+msgstr "账户注册"
+
+msgid "Hesap ve Sepet"
+msgstr "帐户和购物车"
+
+msgid "Hiç uygulanmamış %1$d güncelleme var. Yeni kurulumda gerekmeyebilir; sitede ilgili sayfa eski görünüyorsa uygulayın. Liste: %2$s"
+msgstr "%1$d更新从未应用过。全新安装可能不需要它们;如果相关页面看起来已经过时,请应用一个。列表:%2$s"
+
+msgid "Hoş geldiniz"
+msgstr "欢迎"
+
+msgid "Hızlı Bağlantılar"
+msgstr "快速链接"
+
+msgid "KVKK"
+msgstr "隐私声明"
+
+msgid "KVKK Aydınlatma Metni"
+msgstr "KVKK 隐私声明"
+
+msgid "Kabul et"
+msgstr "接受"
+
+msgid "Kalıcı bağlantılar"
+msgstr "固定链接"
+
+msgid "Kampanya"
+msgstr "活动"
+
+msgid "Kapalı. Analiz çerezi kullanılıyorsa KVKK gereği açık olmalı."
+msgstr "关闭。如果使用分析 cookie,KVKK 要求将其打开。"
+
+msgid "Kapat"
+msgstr "关闭"
+
+msgid "Kart ile online fidan bağışı çok yakında açılacak."
+msgstr "网上树苗卡片捐赠即将推出。"
+
+msgid "Kart ile Ödeme"
+msgstr "刷卡支付"
+
+msgid "Kart ile ödeme yakında"
+msgstr "信用卡付款即将推出"
+
+msgid "Kartla bağış için bu sayfadaki bağış seçeneklerinden fidan paketini ya da tutarı seçip ödemeyi tamamlayın."
+msgstr "如需通过卡捐赠,请在此页面的捐赠选项中选择树苗包或金额并完成付款。"
+
+msgid "Katkı Yolları"
+msgstr "贡献方式"
+
+msgid "Kaydı aç"
+msgstr "启用注册"
+
+msgid "Kayıt Ol"
+msgstr "注册"
+
+msgid "Kayıt ol"
+msgstr "注册"
+
+msgid "Kayıtlı ödeme yöntemlerinizi yönetin."
+msgstr "管理您保存的付款方式。"
+
+msgid "Kitaplığımız"
+msgstr "我们的图书馆"
+
+msgid "Kişiye Eğitim Verildi"
+msgstr "受训人员"
+
+msgid "Kontrol: %s"
+msgstr "已检查:%s"
+
+msgid "Kopyala"
+msgstr "复制"
+
+msgid "Kopyalandı ✓"
+msgstr "已复制 ✓"
+
+msgid "Kullanıcı"
+msgstr "用户"
+
+msgid "Kuralları yenile"
+msgstr "刷新规则"
+
+msgid "Kurulu (v%s) ama etkin değil."
+msgstr "已安装 (v%s) 但未激活。"
+
+msgid "Kurulu değil."
+msgstr "未安装。"
+
+msgid "Kurum ya da okul olarak toplu fidan bağışı yapabilir miyiz?"
+msgstr "我们公司或学校可以批量捐赠树苗吗?"
+
+msgid "Kurumlar ve okullar için toplu fidan bağışı ve ortak dikim etkinlikleri için"
+msgstr "对于企业和学校的大量树苗捐赠和联合种植活动,"
+
+msgid "Kök topundan iki kat geniş ve derin bir çukur açın."
+msgstr "挖一个洞,其宽度和深度是根球的两倍。"
+
+msgid "Kısa video"
+msgstr "短视频"
+
+msgid "LiteSpeed Cache etkin, ama görsel lazy load açık. Tema görselleri zaten geciktiriyor; açık kalırsa görseller her yenilemede boş görünüp sonradan gelir. LiteSpeed Cache › Sayfa Optimizasyonu › Medya › Lazy Load: Kapalı."
+msgstr "LiteSpeed Cache 处于活动状态,但图像延迟加载已开启。主题已经延迟加载图像;两者都打开时,每次重新加载时图像都会显示为空白。 LiteSpeed 缓存 › 页面优化 › 媒体 › 延迟加载:关闭。"
+
+msgid "LiteSpeed Cache etkin."
+msgstr "LiteSpeed 缓存处于活动状态。"
+
+msgid "Makaleler"
+msgstr "文章"
+
+msgid "Mali Tablolar"
+msgstr "财务报表"
+
+msgid "Marka İş Birlikleri"
+msgstr "品牌合作伙伴"
+
+msgid "Mağaza"
+msgstr "商店"
+
+msgid "Merhaba %s, bağışların hesabına kaydedilir."
+msgstr "您好,%s,您的捐款已保存到您的帐户中。"
+
+msgid "Merhaba, %s"
+msgstr "你好,%s"
+
+msgid "Mesafeli Satış Sözleşmesi"
+msgstr "远程销售协议"
+
+msgid "Nasıl Katkı Sağlayabilirsiniz?"
+msgstr "您可以如何贡献?"
+
+msgid "Ne aramıştınız?"
+msgstr "你在找什么?"
+
+msgid "Okullar ve ailelerle düzenlediğimiz etkinliklerde çocuklar fidanı toprakla buluşturmayı ve ormanı korumayı öğreniyor."
+msgstr "在学校和家庭的活动中,孩子们学习如何种植树苗和保护森林。"
+
+msgid "Okullar, kurumlar ve gönüllülerle aynı sahada buluşuyor, her dikim gününü bir şenliğe dönüştürüyoruz."
+msgstr "我们在实地与学校、组织和志愿者会面,将每个种植日变成一个节日。"
+
+msgid "Okuma ayarları"
+msgstr "阅读设置"
+
+msgid "Onay"
+msgstr "确认"
+
+msgid "Online kredi ve banka kartı ile bağış altyapımız çok yakında hizmetinizde. Şimdilik Havale/EFT ile bağış yapabilirsiniz."
+msgstr "在线信用卡和借记卡捐款即将推出。目前您可以通过银行转账捐款。"
+
+msgid "Organizasyon Yapımız"
+msgstr "我们的组织"
+
+msgid "Orman"
+msgstr "森林"
+
+msgid "Orman koruma"
+msgstr "森林保护"
+
+msgid "Ormanda ağaca kuş yuvası asan görevli ve çocuklar"
+msgstr "护林员和孩子们在树上挂着鸟舍"
+
+msgid "Para birimi"
+msgstr "货币"
+
+msgid "Politika metnini buraya yazın."
+msgstr "在此填写政策文本。"
+
+msgid "Popüler:"
+msgstr "热门:"
+
+msgid "Proje ·"
+msgstr "项目·"
+
+msgid "Proje İş Birlikleri"
+msgstr "项目合作伙伴"
+
+msgid "Proje, haber, etkinlik ara…"
+msgstr "搜索项目、新闻、事件......"
+
+msgid "Projeler menüsünden proje ekleyin; burada otomatik listelenir."
+msgstr "从“项目”菜单添加项目;它们会自动列在这里。"
+
+msgid "Projelerimiz"
+msgstr "我们的项目"
+
+msgid "Projelerimizi Keşfet"
+msgstr "探索我们的项目"
+
+msgid "Projeyi incele"
+msgstr "查看项目"
+
+msgid "SEO, sitemap, schema ve tarayıcı önbelleği"
+msgstr "SEO、站点地图、架构和浏览器缓存"
+
+msgid "SMTP eklentisi yok. Sertifika ve bağış e-postaları spam'e düşebilir; WP Mail SMTP veya FluentSMTP ile dernek e-postasını bağlayın."
+msgstr "没有 SMTP 插件。证书和捐赠电子邮件可能会落入垃圾邮件;使用 WP Mail SMTP 或 FluentSMTP 连接关联邮箱。"
+
+msgid "Saat dilimi"
+msgstr "时区"
+
+msgid "Satın aldığınız dosyaları indirin."
+msgstr "下载您购买的文件。"
+
+msgid "Sayfa önbelleği"
+msgstr "页面缓存"
+
+msgid "Sayfa önbelleği yok. Hostinger'da LiteSpeed Cache eklentisini kurup açın; site belirgin hızlanır."
+msgstr "没有页面缓存。在 Hostinger 上安装并启用 LiteSpeed Cache;该网站明显变得更快。"
+
+msgid "Sayfalar ve tema"
+msgstr "页面和主题"
+
+msgid "Sepet"
+msgstr "购物车"
+
+msgid "Sepetinizi gözden geçirin; her alışveriş doğaya bir katkı."
+msgstr "检查您的购物车;每一次购买都是对自然的贡献。"
+
+msgid "Sevdiklerin adına bir fidan dik, geleceğe birlikte nefes olalım."
+msgstr "以您所爱之人的名义种下一棵树苗,让我们给未来呼吸的空间。"
+
+msgid "Sevdiklerin adına bir fidan dik, geleceğe birlikte nefes olalım. Projemizin tanıtım videosunu izle."
+msgstr "以您所爱之人的名义种下一棵树苗,让我们给未来呼吸的空间。观看我们的项目视频。"
+
+msgid "Sevdiklerin adına fidan bağışı"
+msgstr "为亲人捐赠一棵树苗"
+
+msgid "Sipariş adımları"
+msgstr "订购步骤"
+
+msgid "Sistem Kontrolü"
+msgstr "系统检查"
+
+msgid "Site Google'a açık."
+msgstr "该网站对 Google 可见。"
+
+msgid "Site Kurulumu"
+msgstr "站点设置"
+
+msgid "Site adresi http. Ödeme ve giriş için SSL açıp adresi https yapın."
+msgstr "站点地址使用http。启用S​​SL并将地址切换为https以进行支付和登录。"
+
+msgid "Site adresi https."
+msgstr "站点地址使用https。"
+
+msgid "Site ayarları"
+msgstr "站点设置"
+
+msgid "Site kurulumu"
+msgstr "站点设置"
+
+msgid "Sitede ara"
+msgstr "搜索网站"
+
+msgid "Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamak için ise yalnızca onay verirseniz analiz çerezleri kullanıyoruz."
+msgstr "我们使用基本 cookie 来使我们的网站正常运行,并使用分析 cookie 来了解访问情况(仅在您同意的情况下)。"
+
+msgid "Son Haberler"
+msgstr "最新消息"
+
+msgid "Son bağışlar"
+msgstr "最近的捐款"
+
+msgid "Son düzeltmeler (yapay zekâ / MCP)"
+msgstr "最近修复(AI / MCP)"
+
+msgid "Son çalışma"
+msgstr "最后一次运行"
+
+msgid "Sonbahar"
+msgstr "秋天"
+
+msgid "Sonraki"
+msgstr "下一步"
+
+msgid "Sonuç"
+msgstr "结果"
+
+msgid "TL IBAN"
+msgstr "尝试一下 IBAN"
+
+msgid "Tamam"
+msgstr "好的"
+
+msgid "Tamamlanan Projelerimiz"
+msgstr "已完成项目"
+
+msgid "Tek Seferlik ve Düzenli Bağış"
+msgstr "一次性和定期捐赠"
+
+msgid "Telefon"
+msgstr "电话"
+
+msgid "Telefon ekle"
+msgstr "添加电话"
+
+msgid "Telefon numaranı ekle, bildirimleri WhatsApp’tan da alabilirsin."
+msgstr "添加您的电话号码还可以通过 WhatsApp 接收更新。"
+
+msgid "Telefon numarası geçersiz görünüyor. Örnek: 0532 123 45 67"
+msgstr "该电话号码看起来无效。示例:+90 532 123 45 67"
+
+msgid "Telefonla bağış ve arama kayıtları"
+msgstr "电话捐赠和通话记录"
+
+msgid "Tema"
+msgstr "主题"
+
+msgid "Tema Ayarları"
+msgstr "主题设置"
+
+msgid "Temel Hedeflerimiz"
+msgstr "我们的核心目标"
+
+msgid "Temel kurulum hiç çalıştırılmadı; sayfalar ve menü eksik olabilir."
+msgstr "基本设置从未运行过;页面和菜单可能会丢失。"
+
+msgid "Temel kurulum çalıştırıldı."
+msgstr "基本设置已运行。"
+
+msgid "Temizlik Çalışması"
+msgstr "清理驱动器"
+
+msgid "Teslimat ve İade Şartları"
+msgstr "送货和退款政策"
+
+msgid "Teşekkürler, bağışınız alındı"
+msgstr "谢谢您的捐款已收到"
+
+msgid "Topluluğumuzdan"
+msgstr "来自我们的社区"
+
+msgid "TranslatePress, Polylang veya WPML ile eklenen dilleri gösterir. Tek dil varsa görünmez."
+msgstr "显示使用 TranslatePress、Polylang 或 WPML 添加的语言。当只有一种语言时隐藏。"
+
+msgid "Tüm Haberler"
+msgstr "所有新闻"
+
+msgid "Tüm Katkı Yolları"
+msgstr "所有贡献方式"
+
+msgid "Tüm Projeler"
+msgstr "所有项目"
+
+msgid "Tüm Çalışmalarımız"
+msgstr "我们所有的工作"
+
+msgid "Tümünü gör"
+msgstr "查看全部"
+
+msgid "Türkiye için"
+msgstr "对于土耳其来说,"
+
+msgid "Uyarı"
+msgstr "警告"
+
+msgid "Vakti 15 dakikadan fazla geçmiş %1$d görev var: %2$s"
+msgstr "%1$d任务逾期超过 15 分钟:%2$s"
+
+msgid "Vakti geçmiş görev yok."
+msgstr "没有逾期任务。"
+
+msgid "Vergi Muafiyeti"
+msgstr "免税"
+
+msgid "Videoyu oynat"
+msgstr "播放视频"
+
+msgid "WooCommerce hesap simgesi ve mini sepet. WooCommerce kapalıysa görünmez."
+msgstr "WooCommerce 帐户图标和迷你购物车。当 WooCommerce 不活动时隐藏。"
+
+msgid "WooCommerce para birimi %s. Türk lirası seçin."
+msgstr "WooCommerce 货币是%s。选择土耳其里拉。"
+
+msgid "Yakında"
+msgstr "即将推出"
+
+msgid "Yalnızca bunları göster (tekrar tıklayınca hepsi)"
+msgstr "仅显示这些(再次单击可显示全部)"
+
+msgid "Yalnızca zorunlu"
+msgstr "仅限必需品"
+
+msgid "Yayınlar"
+msgstr "刊物"
+
+msgid "Yazı adı yapısı; /projeler/ ve /etkinlikler/ adresleri tanımlı."
+msgstr "职位名称结构; /projeler/ 和 /etkinlikler/ 地址已注册。"
+
+msgid "Yazılar menüsünden haber ekleyin; burada otomatik listelenir."
+msgstr "从“帖子”菜单添加新闻;它们会自动列在这里。"
+
+msgid "Yeniden kontrol et"
+msgstr "再次检查"
+
+msgid "Yeşil Kütüphane"
+msgstr "绿色图书馆"
+
+msgid "YouTube'da izle"
+msgstr "在 YouTube 上观看"
+
+msgid "Yükleniyor…"
+msgstr "加载中..."
+
+msgid "Zaman"
+msgstr "时间"
+
+msgid "Zamanlanmış görevler (cron)"
+msgstr "计划任务(cron)"
+
+msgid "Ziyaret az olduğu için uzun süredir çalışmadı."
+msgstr "由于流量少,已经有一段时间没有运行了。"
+
+msgid "başladı"
+msgstr "已经开始"
+
+msgid "bir fidan"
+msgstr "为了你的家人"
+
+msgid "bir gelecek"
+msgstr "未来"
+
+msgid "bize ulaşın"
+msgstr "联系我们"
+
+msgid "daha yeşil"
+msgstr "更环保"
+
+msgid "dikim dönemi"
+msgstr "种植季节"
+
+msgid "dikiyor, birlikte büyütüyoruz"
+msgstr "我们种植和成长"
+
+msgid "doğayı"
+msgstr "自然"
+
+msgid "etkinlikler sayfamızda"
+msgstr "我们的活动页面"
+
+msgid "fidan dikim etkinliklerinde"
+msgstr "植树活动"
+
+msgid "fidan dikim videomuza"
+msgstr "植树视频"
+
+msgid "fidan nasıl dikilir"
+msgstr "如何种植树苗"
+
+msgid "fidana dönüşür."
+msgstr "我们和我们的志愿者一起坚持。"
+
+msgid "göz at."
+msgstr "。"
+
+msgid "iyzico eklentisi kurulu değil. Sorun değil: Flux Donate iyzico anahtarlarını kendi Ödemeler ayarından okur."
+msgstr "没有安装 iyzico 插件。这很好:Flux Donate 从其自己的付款设置中读取 iyzico 密钥。"
+
+msgid "iyzico ile Öde, Mastercard, Visa, American Express, Troy"
+msgstr "使用 iyzico、Mastercard、Visa、American Express、Troy 付款"
+
+msgid "keşfediyoruz"
+msgstr "带孩子"
+
+msgid "ormanların"
+msgstr "站立"
+
+msgid "rehberimize ve"
+msgstr "指南和我们的"
+
+msgid "v%s ve sonrası kendi kontrollerini bu ekrana ekler."
+msgstr "v%s以及稍后将他们自己的检查添加到此屏幕。"
+
+msgid "veya"
+msgstr "或"
+
+msgid "yanındayız"
+msgstr "在我们的森林旁"
+
+msgid "yayınlanır."
+msgstr "。"
+
+msgid "Çalışmalarımız"
+msgstr "我们的工作"
+
+msgid "Çerez Politikası"
+msgstr "Cookie 政策"
+
+msgid "Çerez banner'ı"
+msgstr "饼干横幅"
+
+msgid "Çerez banner'ı başlığı"
+msgstr "Cookie 横幅标题"
+
+msgid "Çerez banner'ı metni"
+msgstr "Cookie 横幅文本"
+
+msgid "Çerez banner'ı: kabul düğmesi"
+msgstr "Cookie 横幅:接受按钮"
+
+msgid "Çerez banner'ı: politika bağlantısı"
+msgstr "Cookie 横幅:政策链接"
+
+msgid "Çerez banner'ı: yalnızca zorunlu düğmesi"
+msgstr "Cookie 横幅:仅必要按钮"
+
+msgid "Çerez tercihlerini değiştir"
+msgstr "更改 cookie 首选项"
+
+msgid "Çerezleri kullanıyoruz"
+msgstr "我们使用cookies"
+
+msgid "Çevre eğitimi"
+msgstr "环境教育"
+
+msgid "Çocuk Koruma Politikası"
+msgstr "儿童保护政策"
+
+msgid "Çocuklarla"
+msgstr "探索"
+
+msgid "Çocuklarla birlikte toprağa fidan dikimi"
+msgstr "与孩子们一起种植一棵树苗"
+
+msgid "Çukuru toprakla doldurun, hava boşluğu kalmaması için hafifçe bastırın."
+msgstr "用土壤填充孔并轻轻按压,以免残留气穴。"
+
+msgid "Çıkış yap"
+msgstr "退出"
+
+msgid "Ödeme"
+msgstr "结帐"
+
+msgid "Ödemeler"
+msgstr "付款方式"
+
+msgid "Önce → Sonra"
+msgstr "之前→之后"
+
+msgid "Önceki"
+msgstr "上一页"
+
+msgid "Öne Çıkan"
+msgstr "精选"
+
+msgid "Öne Çıkan Projeler"
+msgstr "特色项目"
+
+msgid "Üye Aidatı ve Bağış"
+msgstr "会员费及捐款"
+
+msgid "Üç adımda doğaya bir fidan kazandır. Bağışların fidan dikim etkinliklerimizde fidana dönüşür."
+msgstr "三步给大自然一棵树苗。您的捐款将成为我们植树活动中的树苗。"
+
+msgid "İletişim"
+msgstr "联系方式"
+
+msgid "İlk fidan dikim etkinliğime arkadaşlarımla katıldım. Hem çok şey öğrendik hem de diktiğimiz fidanların büyüdüğünü görmek inanılmaz bir duygu."
+msgstr "我和朋友们一起参加了我的第一次植树活动。我们学到了很多东西,看着我们种下的树苗成长是一种不可思议的感觉。"
+
+msgid "İstanbul Şubemiz ve İl Temsilciliği"
+msgstr "我们的伊斯坦布尔分公司和省办事处"
+
+msgid "İstanbul Şubesi"
+msgstr "伊斯坦布尔分公司"
+
+msgid "İsteğe bağlı"
+msgstr "可选"
+
+msgid "Genel"
+msgstr "一般"
+
+msgid "Ön ayarlar"
+msgstr "预设"
+
+msgid "Ön ayar; kurum profili, eklenti ayarları, renkler, header/footer, şablonlar, sayfalar ve menülerle siteyi tek adımda kurar. Panelden yaptığınız değişikliklerin üzerine yazılmaz; güncellemeler tek tek onayınızla uygulanır."
+msgstr "预设可一步设置网站,包括组织配置文件、插件设置、颜色、页眉/页脚、模板、页面和菜单。您在面板中所做的更改永远不会被覆盖;经您批准后,更新将被一一应用。"
+
+msgid "Görünüm"
+msgstr "外观"
+
+msgid "Site türü"
+msgstr "站点类型"
+
+msgid "Mağaza: Siparişler, Mağazaya dön"
+msgstr "商店:订单、返回商店"
+
+msgid "Bağış: Bağışlar, Bağış Yap düğmesi, bağış sayfasına dönüş"
+msgstr "捐款:捐款,捐款按钮,返回捐款页面"
+
+msgid "Hesabım, sepet ve mobil menüdeki metinleri belirler."
+msgstr "设置“我的帐户”、购物车和移动菜单中的措辞。"
+
+msgid "Ayarları kaydet"
+msgstr "保存设置"
+
+msgid "Siparişlerinizi, adreslerinizi ve hesap bilgilerinizi yönetmek için giriş yapın ya da birkaç saniyede hesap oluşturun."
+msgstr "登录以管理您的订单、地址和帐户详细信息,或在几秒钟内创建帐户。"
+
+msgid "Siparişlerinizi takip edin, adreslerinizi ve hesap bilgilerinizi tek yerden yönetin."
+msgstr "在一处跟踪您的订单并管理您的地址和帐户详细信息。"
+
+msgid "Teşekkürler, siparişiniz alındı"
+msgstr "谢谢,您的订单已收到"
+
+msgid "Sipariş özetiniz aşağıda. Ayrıntılar e-posta adresinize de gönderildi."
+msgstr "您的订单摘要如下。详细信息也已发送到您的电子邮件地址。"
+
+msgid "Sepetinizi gözden geçirin, ardından ödemeye geçin."
+msgstr "检查您的购物车,然后继续结账。"
+
+msgid "Bağışa devam et"
+msgstr "继续捐赠"
+
+msgid "Bağış yap"
+msgstr "捐赠"
+
+msgid "Alışverişe devam et"
+msgstr "继续购物"
+
+msgid "Mağazaya git"
+msgstr "去商店"
+
+msgid "Siparişlerinizi ve durumlarını görün."
+msgstr "查看您的订单及其状态。"
+
+msgid "Son siparişler"
+msgstr "最近订单"
+
+msgid "Ürün, yazı, sayfa ara…"
+msgstr "搜索产品、帖子、页面..."
+
+msgid "Yazı adı yapısı."
+msgstr "帖子名称结构。"
+
+msgid "Hesabım, Sepet ve Ödeme yayında."
+msgstr "我的帐户、购物车和结帐已发布。"
+
+msgid "Tema ayarları kopyalandı (%d alan)."
+msgstr "已复制主题设置(%d字段)。"
+
+msgid "Ek CSS kopyalandı."
+msgstr "复制了额外的 CSS。"
+
+msgid "Site Editor kayıtları kopyalandı (%d şablon, parça ya da stil)."
+msgstr "已复制站点编辑器记录(%d模板、部分或样式)。"
+
+msgid "Taşınacak yeni bir şey yoktu."
+msgstr "没有什么新的东西可以迁移。"
+
+msgid "Yetkiniz yok."
+msgstr "你不可以这样做。"
+
+msgid "Eski temadan taşındı."
+msgstr "从以前的主题迁移。"
+
+msgid "Eski temadan taşı"
+msgstr "从以前的主题迁移"
+
+msgid "Eski temanın ayarlarını (logo, menüler, ek CSS) ve Site Editor'de kaydettiğiniz şablon, parça ve stilleri bu temaya kopyalar. Eski temaya dokunulmaz; bu temada aynı adlı kayıt varsa üzerine yazılmaz."
+msgstr "将先前主题的设置(徽标、菜单、附加 CSS)以及您在站点编辑器中保存的模板、部件和样式复制到此主题。之前的主题保持不变;该主题中具有相同名称的记录不会被覆盖。"
+
+msgid "%s temasından taşı"
+msgstr "从%s迁移"
+
+msgid "%1$s temasından yeniden taşı (son: %2$s)"
+msgstr "再次从%1$s迁移(最后:%2$s)"
+
+msgid "Yeni sezon"
+msgstr "新赛季"
+
+msgid "Günlük hayat için sade ve kaliteli ürünler"
+msgstr "适合日常生活的简单优质产品"
+
+msgid "Özenle seçilmiş ürünler, hızlı teslimat ve kolay iade."
+msgstr "精心挑选的产品,快速交货,轻松退货。"
+
+msgid "Alışverişe başla"
+msgstr "开始购物"
+
+msgid "Hızlı teslimat"
+msgstr "交货快捷"
+
+msgid "Siparişleriniz özenle paketlenir ve kısa sürede yola çıkar."
+msgstr "您的订单会经过精心包装并快速发货。"
+
+msgid "Kolay iade"
+msgstr "轻松退货"
+
+msgid "Beğenmediğiniz ürünü 14 gün içinde ücretsiz iade edebilirsiniz."
+msgstr "14 天内免费退回任何您不喜欢的产品。"
+
+msgid "Güvenli ödeme"
+msgstr "安全支付"
+
+msgid "Kartla ya da havale ile güvenle ödeme yapın."
+msgstr "通过银行卡或银行转账安全付款。"
+
+msgid "Öne çıkan ürünler"
+msgstr "特色产品"
+
+msgid "Tümünü gör →"
+msgstr "查看全部 →"
+
+msgid "Blogdan"
+msgstr "来自博客"
+
+msgid "Henüz yazı yok."
+msgstr "还没有帖子。"
+
+msgid "Son yazılar"
+msgstr "最近的帖子"
+
+msgid "Tüm ürünler"
+msgstr "所有产品"
+
+msgid "Kurumsal"
+msgstr "公司简介"
+
+msgid "Color nameAna renk"
+msgstr "小学"
+
+msgid "Color nameKoyu ana renk"
+msgstr "原色暗"
+
+msgid "Color nameVurgu"
+msgstr "口音"
+
+msgid "Color nameBaşlık"
+msgstr "标题"
+
+msgid "Color nameMetin"
+msgstr "文字"
+
+msgid "Color nameAçık zemin"
+msgstr "浅色背景"
+
+msgid "Color nameÇok açık zemin"
+msgstr "较浅的背景"
+
+msgid "Color nameÇizgi"
+msgstr "边框"
+
+msgid "Color nameBeyaz"
+msgstr "白色"
+
+msgid "Style variation nameİndigo"
+msgstr "靛蓝"
+
+msgid "Style variation nameAntrasit"
+msgstr "木炭"
+
+msgid "Style variation nameMavi"
+msgstr "蓝色"
+
+msgid "Style variation nameOrman"
+msgstr "森林"
+
+msgid "Style variation namePetrol"
+msgstr "汽油"
+
+msgid "Color nameSayfa zemini"
+msgstr "页面背景"
+
+msgid "Mağaza paneli, müşteriler, satış raporu ve dekontlu Havale/EFT"
+msgstr "商店仪表板、客户、销售报告和银行转账及收据"
+
+msgid "İletişim formları"
+msgstr "联系表格"
+
+msgid "WhatsApp sohbetleri ve arama kayıtları"
+msgstr "WhatsApp 聊天和通话记录"
+
+msgid "Görevler ziyaretçi geldikçe çalışıyor (WP-Cron). Ziyaret azken e-postalar ve zamanlanmış işler gecikir. Hostinger › Gelişmiş › Cron Jobs'a 5 dakikada bir şu komutu ekleyin: %s Sonra wp-config.php'ye define( 'DISABLE_WP_CRON', true ); yazın."
+msgstr "任务仅在访客到达时运行(WP-Cron)。由于流量低,电子邮件和预定作业都会延迟。在 Hostinger › Advanced › Cron Jobs:%s下每 5 分钟添加一次此命令,然后添加 Define( 'DISABLE_WP_CRON', true );到 wp-config.php。"
+
+msgid "%s. Sipariş, form ve e-posta saatleri için İstanbul seçin."
+msgstr "%s。选择伊斯坦布尔,以便订单、表格和电子邮件时间正确。"
+
+msgid "SMTP eklentisi yok. Site e-postaları spam'e düşebilir; WP Mail SMTP veya FluentSMTP ile kurum e-postanızı bağlayın."
+msgstr "没有 SMTP 插件。网站电子邮件可能会落入垃圾邮件;使用 WP Mail SMTP 或 FluentSMTP 连接您组织的电子邮件。"
+
+msgid "iyzico ile Öde · Mastercard · Visa · American Express · Troy"
+msgstr "使用 iyzico · 万事达卡 · Visa · 美国运通卡 · 特洛伊支付"
+
+msgid "Ödeme yöntemleri"
+msgstr "付款方式"
+
+msgid "Kaldır"
+msgstr "删除"
+
+msgid "Sola al"
+msgstr "向左移动"
+
+msgid "Ödeme logoları"
+msgstr "支付标志"
+
+msgid "Logoları ekle"
+msgstr "添加徽标"
+
+msgid "Logo yok: footer'da ödeme logosu gösterilmez."
+msgstr "无徽标:页脚不显示付款徽标。"
+
+msgid "Sanal POS sağlayıcılarının (iyzico, EsnekPOS vb.) sitede görünmesini istediği logolar. Footer'da gösterilir; başka bir yere [flx_odeme_logolari] kısa koduyla eklenir."
+msgstr "虚拟 POS 提供商(iyzico、EsnekPOS 等)希望在网站上显示徽标。显示在页脚中;使用 [flx_odeme_logolari] 短代码将它们添加到其他位置。"
+
+msgid "Logolar"
+msgstr "标志"
+
+msgid "Logo yükle"
+msgstr "上传徽标"
+
+msgid "Hazır logo"
+msgstr "内置标志"
+
+msgid "Hazır logo ekle…"
+msgstr "添加内置徽标..."
+
+msgid "Otomatiğe dön"
+msgstr "返回自动"
+
+msgid "Şu an otomatik: iyzico bandı ve etkin sanal POS eklentilerinin logoları. Bir logo ekleyip kaldırdığınızda liste sizin seçiminiz olur."
+msgstr "现在自动:iyzico 乐队和启用的虚拟 POS 插件的徽标。添加或删除徽标后,列表就是您自己的选择。"
+
+msgid "Elle seçilmiş liste. \"Otomatiğe dön\" ile iyzico bandı ve etkin sanal POS logolarına döner."
+msgstr "亲手挑选的清单。 “返回自动”返回 iyzico 乐队和启用的虚拟 POS 插件的徽标。"
+
+msgid "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
+msgstr "SVG 或透明 PNG 最好;彩色徽标显示在深色页脚上的白色框中。"
+
 msgid "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
 msgstr "%s。 Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin。"
 
 msgid "Dots"
 msgstr "点"
 
-#, php-format
-msgid "Güvenli ödeme · %s"
-msgstr "安全支付·%s"
+msgid "Site header"
+msgstr "网站页眉"
 
-msgid "Log in or sign up"
-msgstr "登录或注册"
+msgid "Logo, main menu, search, account and a button. For the Header template part."
+msgstr "标志、主菜单、搜索、账户和一个按钮。用于“页眉”模板部件。"
+
+msgid "header"
+msgstr "页眉"
+
+msgid "menu"
+msgstr "菜单"
+
+msgid "logo"
+msgstr "标志"
+
+msgid "Logo, menu and buttons in one row"
+msgstr "标志、菜单和按钮在一行"
+
+msgid "Logo in the middle, menu below"
+msgstr "标志居中，菜单在下方"
+
+msgid "Transparent on the first section"
+msgstr "在第一个区块上透明"
+
+msgid "Button"
+msgstr "按钮"
+
+msgid "The one thing visitors should do, such as donate. Hidden on small phones when there is no room."
+msgstr "希望访客做的一件事，例如捐款。小屏手机空间不足时隐藏。"
+
+msgid "Menu"
+msgstr "菜单"
+
+msgid "Number of a menu; 0 = the main menu of the site."
+msgstr "菜单编号；0 = 网站主菜单。"
+
+msgid "Stays at the top while scrolling"
+msgstr "滚动时保持在顶部"
+
+msgid "Account and cart"
+msgstr "账户和购物车"
+
+msgid "Languages"
+msgstr "语言"
+
+msgid "Pages"
+msgstr "页面"
+
+msgid "Site footer"
+msgstr "网站页脚"
+
+msgid "Logo, menus, contact details, social accounts and legal links. For the Footer template part."
+msgstr "标志、菜单、联系方式、社交账号和法律链接。用于“页脚”模板部件。"
+
+msgid "footer"
+msgstr "页脚"
+
+msgid "contact"
+msgstr "联系"
+
+msgid "Columns"
+msgstr "分栏"
+
+msgid "Simple, in the middle"
+msgstr "简洁，居中"
+
+msgid "Wide, with a call to action"
+msgstr "宽幅，带行动号召"
+
+msgid "Large sentence at the top. Empty: the tagline of the organisation."
+msgstr "顶部的大字句子。留空则使用机构标语。"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Empty: the description in the organisation profile."
+msgstr "留空则使用机构资料中的介绍。"
+
+msgid "Menus"
+msgstr "菜单"
+
+msgid "Contact details"
+msgstr "联系方式"
+
+msgid "From the organisation profile."
+msgstr "来自机构资料。"
+
+msgid "Address"
+msgstr "地址"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Social accounts"
+msgstr "社交账号"
+
+msgid "Small print"
+msgstr "小字说明"
+
+msgid "After the copyright line, such as a registration number."
+msgstr "位于版权行之后，例如登记号。"
+
+msgid "Good work starts with a conversation."
+msgstr "好的工作始于一次交谈。"
+
+msgid "Bar above the header"
+msgstr "页眉上方的条栏"
+
+msgid "Contact details and social accounts, or a short announcement. Scrolls away; the header stays."
+msgstr "联系方式和社交账号，或简短公告。滚动时移出，页眉保留。"
+
+msgid "announcement"
+msgstr "公告"
+
+msgid "Announcement"
+msgstr "公告"
+
+msgid "Link"
+msgstr "链接"
+
+msgid "Our office is closed on 1 January."
+msgstr "我们的办公室1月1日休息。"
+
+msgid "Opening hours"
+msgstr "开放时间"
+
+msgid "Secondary"
+msgstr "次要"
+
+msgid "Brand"
+msgstr "品牌"
+
+msgid "Header: classic"
+msgstr "页眉：经典"
+
+msgid "Header: logo in the middle"
+msgstr "页眉：标志居中"
+
+msgid "Header: contact bar and menu"
+msgstr "页眉：联系栏和菜单"
+
+msgid "Header: transparent, on the first section"
+msgstr "页眉：透明，覆盖第一个区块"
+
+msgid "Footer: columns"
+msgstr "页脚：分栏"
+
+msgid "Footer: simple"
+msgstr "页脚：简洁"
+
+msgid "Footer: wide, with a call to action"
+msgstr "页脚：宽幅，带行动号召"
+
+msgid "Automatic (%s)"
+msgstr "自动（%s）"
+
+msgid "Banner text; links allowed."
+msgstr "横幅文字；可包含链接。"
+
+msgid "Active campaign card"
+msgstr "当前活动卡片"
+
+msgid "Cookie banner layout"
+msgstr "Cookie 横幅布局"
+
+msgid "Active campaign"
+msgstr "当前活动"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "“即将上线”页面上公开显示的联系邮箱；留空则不显示。"
+
+msgid "Store notice message"
+msgstr "存储通知消息"
+
+msgid "Bank account: IBAN"
+msgstr "银行账户：IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "登录窗口：标志"
+
+msgid "Empty hides the link."
+msgstr "留空则不显示链接。"
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent：不使用 Cookie 加载并等待同意。after：仅在同意后加载。"
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop：网上商店（WooCommerce）。donation：捐款网站（Flux Donate）。"
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "登录窗口标题下方的文字；留空则不显示。"
+
+msgid "Cookie policy page"
+msgstr "Cookie 政策页面"
+
+msgid "Sign-in window: layout"
+msgstr "登录窗口：布局"
+
+msgid "Coming-soon contact email"
+msgstr "“即将上线”页面的联系邮箱"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto：跟随访客设备。off：始终浅色。"
+
+msgid "Dark mode"
+msgstr "深色模式"
+
+msgid "Archive pages"
+msgstr "归档页面"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card：单列。split：表单旁显示图片。"
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz：滚动时加载更多文章。numara：页码。"
+
+msgid "Scroll reveal animations."
+msgstr "滚动时的淡入动画。"
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "商店提示的标题；留空则按网站类型使用默认文字。"
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "“即将上线”页面的内容；留空则使用已翻译的默认文字。"
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card：角落卡片。bar：底部横条。"
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "“即将上线”页面的标题；留空则使用已翻译的默认文字。"
+
+msgid "Bank account: holder"
+msgstr "银行账户：户名"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "页面、Flux Wiki 和 WooCommerce 表头的颜色（#RRGGBB）；留空则使用调色板颜色。"
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "新闻页面顶部的文字；留空则使用已翻译的默认文字。"
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "表单旁的图片；没有时显示彩色面板。"
+
+msgid "Table header background"
+msgstr "表层背景"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "标题横幅、菜单和同意卡片的背景装饰。"
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics 与同意"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto：网站开放。coming-soon：访客只看到“即将上线”页面。store：仅商店页面显示提示（需要 WooCommerce）。"
+
+msgid "Small label on the picture; empty hides it."
+msgstr "图片上的小标签；留空则隐藏。"
+
+msgid "GA4 measurement ID"
+msgstr "GA4测量标识"
+
+msgid "Store notice title"
+msgstr "存储通知标题"
+
+msgid "Scroll animations"
+msgstr "滚动动动画"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN（TR + 24 位数字）；留空则清除。"
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "商店提示的内容；留空则按网站类型使用默认文字。"
+
+msgid "FluxWP theme settings"
+msgstr "FluxWP 主题设置"
+
+msgid "Sign-in window: picture"
+msgstr "登录窗口：图片"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "首次访问时显示 Cookie 横幅。"
+
+msgid "Coming-soon message"
+msgstr "来日后信息"
+
+msgid "Background decoration"
+msgstr "背景装饰"
+
+msgid "Coming-soon title"
+msgstr "来日日的标题"
+
+msgid "Site visibility"
+msgstr "现场能见度"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "登录窗口标题；留空则使用已翻译的默认文字。"
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "向通过银行转账付款的人显示。"
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "Google Analytics 4 衡量 ID（G-XXXXXXX）。"
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "在登录窗口顶部显示页眉标志。"
+
+msgid "Sign-in window: heading"
+msgstr "登录窗口：标题"
+
+msgid "Sign-in window: text under the heading"
+msgstr "登录窗口：标题下方文字"
+
+msgid "Sign-in window: picture label"
+msgstr "登录窗口：图片标签"
+
+msgid "Sign-in window: picture title"
+msgstr "登录窗口：图片标题"
+
+msgid "Sign-in window: picture text"
+msgstr "登录窗口：图片文字"

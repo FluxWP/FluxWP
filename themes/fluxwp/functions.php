@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback; no Flux Lang dependency.
 require_once __DIR__ . '/inc/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 
-define( 'FLX_VERSION', '0.10.12' ); // style.css Version ile aynı tutulur (CSS/JS önbelleği bununla yenilenir).
+define( 'FLX_VERSION', '0.11.0' ); // style.css Version ile aynı tutulur (CSS/JS önbelleği bununla yenilenir).
 
 /**
  * Theme supports.
@@ -21,7 +21,7 @@ define( 'FLX_VERSION', '0.10.12' ); // style.css Version ile aynı tutulur (CSS/
 function flx_setup() {
 	add_theme_support( 'wp-block-styles' );
 	add_theme_support( 'editor-styles' );
-	add_editor_style( 'assets/css/theme.css' );
+	add_editor_style( 'assets/css/theme.min.css' ); // Bütün parçalar bir arada (tools/css.py).
 
 	// WooCommerce: plugin kendi block template'lerini bu temanın header/footer'ı ile kullanır.
 	add_theme_support( 'woocommerce' );
@@ -40,17 +40,17 @@ add_action( 'after_setup_theme', 'flx_setup' );
  * Front-end assets.
  */
 function flx_assets() {
-	$css = file_exists( get_theme_file_path( 'assets/css/theme.min.css' ) ) ? 'assets/css/theme.min.css' : 'assets/css/theme.css';
-	wp_enqueue_style( 'fluxwp', get_theme_file_uri( $css ), array(), FLX_VERSION );
+	flx_register_css(); // Sayfanın parçaları: inc/assets.php.
+	wp_enqueue_style( 'fluxwp' );
 	wp_add_inline_style( 'fluxwp', flx_palette_css() );
 	wp_add_inline_style( 'fluxwp', flx_ayar_colors_css() );
 	wp_add_inline_style( 'fluxwp', flx_menu_brand_css() );
-	wp_enqueue_script( 'fluxwp', get_theme_file_uri( 'assets/js/main.js' ), array(), FLX_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	flx_enqueue_js();
 
 	// Swiper yalnızca sayfada slider varsa yüklenir (bkz. flx_enqueue_slider).
 	wp_register_style( 'swiper', get_theme_file_uri( 'assets/vendor/swiper/swiper-bundle.min.css' ), array(), '11.2.10' );
 	wp_register_script( 'swiper', get_theme_file_uri( 'assets/vendor/swiper/swiper-bundle.min.js' ), array(), '11.2.10', array( 'strategy' => 'defer', 'in_footer' => true ) );
-	wp_register_script( 'fluxwp-slider', get_theme_file_uri( 'assets/js/slider.js' ), array( 'swiper' ), FLX_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_register_script( 'fluxwp-slider', get_theme_file_uri( 'assets/js/slider.min.js' ), array( 'swiper' ), FLX_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 }
 
 /**
@@ -269,7 +269,12 @@ function flx_lazy_theme_images( $html, $block ) {
 }
 add_filter( 'render_block_core/image', 'flx_lazy_theme_images', 10, 2 );
 
+require get_theme_file_path( 'inc/assets.php' );
+require get_theme_file_path( 'inc/palette.php' );
+require get_theme_file_path( 'inc/links.php' );
+require get_theme_file_path( 'inc/fonts.php' );
 require get_theme_file_path( 'inc/logo.php' );
+require get_theme_file_path( 'inc/site-parts.php' );
 require get_theme_file_path( 'inc/hiz.php' );
 require get_theme_file_path( 'inc/erisim.php' );
 require get_theme_file_path( 'inc/onbellek.php' );

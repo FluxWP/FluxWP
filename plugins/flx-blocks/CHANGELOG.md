@@ -3,7 +3,7 @@
 ## 0.6.0
 
 - **Sayfa bölümleri (`flx/section`):** sayfa artık bölümlerden kurulabilir. Bir bölüm türünden, görünümünden, renk tonundan ve içeriğinden ibarettir; sayfada HTML durmaz. Tasarım eklentide (ya da temada) olduğu için iyileştirme bütün sayfalara güncellemeyle gelir. Mevcut sayfalar ve bloklar değişmez, hiçbir sayfaya kendiliğinden bölüm eklenmez.
-- **17 tür, 47 görünüm, 5 ton:** açılış, açılış slaytı, sayfa başlığı, metin, kartlar, yan yana, liste, bilgiler, adımlar, soru cevap, çağrı, kişiler, banka hesapları, iletişim, bağış, yazılar, serbest alan. Kurum bilgileri, banka hesapları, bağış türleri, formlar ve yazılar sitenin kendi kayıtlarından canlı gelir.
+- **29 tür, 72 görünüm, 5 ton:** açılış, açılış slaytı, sayfa başlığı, metin, kartlar, yan yana, liste, bilgiler, adımlar, soru cevap, çağrı, kişiler, banka hesapları, iletişim, bağış, yazılar, rakamlar, galeri, yorumlar, logolar, ürünler, form, bülten, sosyal hesaplar, fiyatlar, tablo, video, bilgilendirme, serbest alan. Kurum bilgileri, banka hesapları, bağış türleri, formlar ve yazılar sitenin kendi kayıtlarından canlı gelir.
 - **Düzenleyici:** her tür ekleyicide gerçek önizlemesiyle durur; tuvalde ön yüzün aynısı görünür. Önizlemede bir yazıya ya da karta tıklayınca sağda o alan açılır. Hazır sayfalar: ana sayfa, hakkımızda, iletişim, bağış, yasal metin.
 - **REST, GraphQL ve MCP** ile yönetim: türleri listele, sayfayı oku, değişikliği dene, önizle, uygula. Fark listesi insan dilinde; sayfa arada değiştiyse üzerine yazılmaz. MCP'den gelen değişiklik uygulanmaz, önizleme bağlantısı döner.
 - **Hız:** sayfada yalnız geçen türlerin stili yüklenir (tür başına en fazla 2,5 KB); jQuery ve kütüphane yok. Video ve harita yalnız tıklanınca başka siteye bağlanır.

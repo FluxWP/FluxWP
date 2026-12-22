@@ -1,0 +1,32 @@
+/*! part: end
+ * Rules that must come last: dark fields, scroll reveal, right-to-left
+ * always
+ */
+
+/* ---------- v0.4.3: Dark mode (cihaz koyu moddaysa; Tema Ayarları'ndan kapatılabilir) ---------- */
+@media (prefers-color-scheme:dark){
+  body.flx-dark .wp-block-separator:not(.flx-footer *){border-color:var(--flx-line)}
+  body.flx-dark :where(input,textarea,select){background:var(--flx-surface);color:var(--flx-ink);border-color:var(--flx-line)}
+}
+
+/* Kaydırma animasyonları (assets/js/main.js) */
+.flx-rv{opacity:0;transform:translate3d(0,28px,0);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1);will-change:opacity,transform}
+.flx-rv.flx-rv-in{opacity:1;transform:none}
+.flx-rv.wp-block-image,.flx-rv.flx-player,.flx-rv.wp-block-embed{transform:translate3d(0,28px,0) scale(.97)}
+.flx-rv.wp-block-image.flx-rv-in,.flx-rv.flx-player.flx-rv-in,.flx-rv.wp-block-embed.flx-rv-in{transform:none}
+@media (prefers-reduced-motion:reduce){.flx-rv{opacity:1!important;transform:none!important}}
+@media print{.flx-rv{opacity:1!important;transform:none!important}}
+
+/* Bölümler arası ferah ritim */
+:where(.wp-block-columns){gap:clamp(1.5rem,3vw,2.5rem)}
+:where(.wp-block-group.has-background){padding-inline:clamp(1.25rem,3vw,2.5rem)}
+
+/* Direction follows html[dir], including plain WordPress sites without Flux Lang. */
+:root[dir=rtl]{--wp--preset--font-family--body:Tahoma,Arial,sans-serif;--wp--preset--font-family--heading:Tahoma,Arial,sans-serif}
+html[dir=rtl] :is(h1,h2,h3,h4,h5,h6,.wp-block-navigation){letter-spacing:normal}
+:is(pre,code,kbd,samp,input[type=email],input[type=url],input[type=tel]){direction:ltr;unicode-bidi:isolate}
+pre,input:is([type=email],[type=url],[type=tel]){text-align:left}
+html[dir=rtl] :is(.flx-link-arrow a::after,.flx-btn-arrow .wp-block-button__link::after,.flx-card__body::after){scale:-1 1}
+html[dir=rtl] :is(.flx-swiper-prev,.flx-swiper-next){scale:-1 1}
+html[dir=rtl] :is(.flx-swiper-progress span,.flx-hero .swiper-pagination-bullet-active::after){transform-origin:right}
+html[dir=rtl] .flx-pay-logos{background-position:right center}

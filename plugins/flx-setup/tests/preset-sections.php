@@ -411,7 +411,7 @@ if ( is_file( $file ) ) {
 	foreach ( is_wp_error( $theme ) ? array() : array_keys( $theme['variants'] ) as $start ) {
 		$doc  = flxk_base_of( flxk_with_variant( $theme, $start ) );
 		$plan = flxk_plan( 'qa-sections', $doc, array( 'whole' => true ) );
-		$warn = array_filter( $plan['warnings'], static fn( $w ) => ! str_contains( $w, '"product"' ) );
+		$warn = array_filter( $plan['warnings'], static fn( $w ) => ! str_contains( $w, '"product"' ) && ( class_exists( 'WooCommerce' ) || ! str_contains( $w, 'WooCommerce' ) ) ); // Without a shop its section waits.
 		qa_same( array(), array_values( $warn ), 'F: ' . $start . ': every section type, field and icon exists' );
 		$keys = array();
 		foreach ( $doc['content'] as $c ) {

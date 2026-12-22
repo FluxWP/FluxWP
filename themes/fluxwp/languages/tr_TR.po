@@ -1,9 +1,6 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: tr_TR\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Güvenli ödeme · %s"
-msgstr "Güvenli ödeme · %s"
-
 msgid "\"Discourage search engines from indexing this site\" is checked. Uncheck it on the live site."
 msgstr "\"Arama motorlarının bu siteyi dizine eklemesini engelle\" işaretli. Yayındaki sitede kaldırın."
 
@@ -492,9 +489,6 @@ msgstr "Gerçek cron"
 
 msgid "Log In"
 msgstr "Giriş Yap"
-
-msgid "Log in or sign up"
-msgstr "Giriş yap veya hesap oluştur"
 
 msgid "Log in"
 msgstr "Giriş yap"
@@ -1417,14 +1411,8 @@ msgstr "Elle seçilmiş liste. \"Otomatiğe dön\" ile iyzico bandı ve etkin sa
 msgid "SVG or transparent PNG is best; colored logos are shown in a white box on a dark footer."
 msgstr "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
 
-msgid "\\n%s. Hostinger › PHP Yapılandırması\\'ndan 8.2 veya üstünü seçin.\\n"
-msgstr "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
-
 msgid "Background pattern"
 msgstr "Arka plan deseni"
-
-msgid "\\nDots\\n"
-msgstr "Dots"
 
 msgid "Leaves"
 msgstr "Yapraklar"
@@ -1437,6 +1425,906 @@ msgstr "Haberler açıklaması"
 
 msgid "Latest news, updates and articles."
 msgstr "Son haberler, güncellemeler ve yazılar."
+
+msgid "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
+msgstr "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
+
+msgid "Dots"
+msgstr "Dots"
+
+msgid "Site visibility"
+msgstr "Site görünürlüğü"
+
+msgid "Visibility"
+msgstr "Görünürlük"
+
+msgid "Live / follow WooCommerce"
+msgstr "Yayında / WooCommerce ayarını izle"
+
+msgid "Coming soon: entire site"
+msgstr "Yakında: tüm site"
+
+msgid "Entire-site mode hides public pages from visitors, including signed-in customers. Administrators and shop managers can keep working. Automatic mode keeps WooCommerce visibility settings and private preview links unchanged."
+msgstr "Tüm site modu, giriş yapmış müşteriler dahil ziyaretçilerden sayfaları gizler. Yöneticiler ve mağaza yöneticileri çalışmaya devam edebilir. Otomatik mod, WooCommerce görünürlük ayarlarını ve özel ön izleme bağlantılarını korur."
+
+msgid "Coming-soon title"
+msgstr "Yakında sayfası başlığı"
+
+msgid "Coming-soon message"
+msgstr "Yakında sayfası mesajı"
+
+msgid "Something good is on its way."
+msgstr "Güzel bir başlangıç çok yakında."
+
+msgid "We're putting the finishing touches on our website. Please check back soon."
+msgstr "Web sitemizde son hazırlıkları yapıyoruz. Çok yakında yeniden görüşmek üzere."
+
+msgid "Leave the title and message empty to use the translated defaults."
+msgstr "Varsayılan çevrilmiş metinleri kullanmak için başlığı ve mesajı boş bırakın."
+
+msgid "Public contact email"
+msgstr "Herkese açık iletişim e-postası"
+
+msgid "Optional. Only this address is shown; the administrator email stays private."
+msgstr "İsteğe bağlı. Yalnızca bu adres gösterilir; yönetici e-postası gizli kalır."
+
+msgid "Site coming soon"
+msgstr "Site yakında"
+
+msgid "Staff sign in"
+msgstr "Ekip girişi"
+
+msgid "Table header background"
+msgstr "Tablo başlığı zemini"
+
+msgid "Header cells of tables in pages, Wiki and WooCommerce. Pick a tone slightly darker than the page background. Leave empty to use the style colour."
+msgstr "Sayfalardaki, Wiki'deki ve WooCommerce'teki tabloların başlık hücreleri. Sayfa zemininden biraz koyu bir ton seçin. Boş bırakılırsa stil rengi kullanılır."
+
+msgid "Back to homepage"
+msgstr "Ana sayfaya dön"
+
+msgid "Signed in as %s"
+msgstr "%s olarak giriş yapıldı"
+
+msgid "Your account does not have access to the site yet. If you are on the team, ask a site administrator to grant your account access."
+msgstr "Hesabınızın siteye henüz erişimi yok. Ekipteyseniz bir site yöneticisinden hesabınıza erişim vermesini isteyin."
+
+msgid "Sign out"
+msgstr "Çıkış yap"
+
+msgid "Online donations open soon."
+msgstr "Online bağışlar yakında açılıyor."
+
+msgid "Our online store opens soon."
+msgstr "Online mağazamız yakında açılıyor."
+
+msgid "Live"
+msgstr "Yayında"
+
+msgid "Everyone can see the whole site."
+msgstr "Herkes sitenin tamamını görebilir."
+
+msgid "Visitors, including signed-in customers, only see the coming-soon page."
+msgstr "Giriş yapmış müşteriler dâhil ziyaretçiler yalnızca “çok yakında” sayfasını görür."
+
+msgid "Coming soon: store pages only"
+msgstr "Çok yakında: yalnız mağaza sayfaları"
+
+msgid "The site stays open. Shop, product, cart and checkout pages show a coming-soon notice inside the normal header and footer."
+msgstr "Site açık kalır. Mağaza, ürün, sepet ve ödeme sayfaları normal üst ve alt bölümle birlikte “çok yakında” uyarısı gösterir."
+
+msgid "Requires WooCommerce."
+msgstr "WooCommerce gerekir."
+
+msgid "Administrators, shop managers and editors keep seeing the site. This is the same setting as WooCommerce › Settings › Site visibility; changing either one updates the other, and WooCommerce private preview links keep working."
+msgstr "Yöneticiler, mağaza yöneticileri ve editörler siteyi görmeye devam eder. Bu ayar WooCommerce › Ayarlar › Site görünürlüğü ile aynıdır; birini değiştirmek diğerini günceller ve WooCommerce özel önizleme bağlantıları çalışır."
+
+msgid "Administrators and editors keep seeing the site."
+msgstr "Yöneticiler ve editörler siteyi görmeye devam eder."
+
+msgid "Store notice title"
+msgstr "Mağaza uyarısı başlığı"
+
+msgid "Store notice message"
+msgstr "Mağaza uyarısı mesajı"
+
+msgid "Leave the title and message empty to use the translated defaults. The wording follows the site type (shop or donations)."
+msgstr "Çevrilmiş varsayılanlar için başlık ve mesajı boş bırakın. İfade site türüne (mağaza ya da bağış) göre değişir."
+
+msgid "Store coming soon"
+msgstr "Mağaza yakında"
+
+msgid "JavaScript is required for this screen."
+msgstr "Bu ekran için JavaScript gerekir."
+
+msgid "New view"
+msgstr "Yeni görünüm"
+
+msgid "Open the new view (same features, works in the FluxWP app too)."
+msgstr "Yeni görünümü aç (aynı özellikler, FluxWP uygulamasında da çalışır)."
+
+msgid "Güvenli ödeme"
+msgstr "Güvenli ödeme"
+
+msgid "Güvenli ödeme · %s"
+msgstr "Güvenli ödeme · %s"
+
+msgid "This choice is not available."
+msgstr "Bu seçenek kullanılamıyor."
+
+msgid "The IBAN must be 26 characters starting with “TR”; it was not saved."
+msgstr "IBAN “TR” ile başlayan 26 karakter olmalı; kaydedilmedi."
+
+msgid "The GA4 measurement ID must look like “G-XXXXXXX”; it was not saved."
+msgstr "GA4 Ölçüm Kimliği “G-XXXXXXX” biçiminde olmalı; kaydedilmedi."
+
+msgid "Enter a colour like #F1F2F4."
+msgstr "#F1F2F4 gibi bir renk girin."
+
+msgid "Enter a valid email address."
+msgstr "Geçerli bir e-posta adresi girin."
+
+msgid "Only users who may add raw code can change this."
+msgstr "Bunu yalnızca ham kod ekleme yetkisi olan kullanıcılar değiştirebilir."
+
+msgid "Too many logos."
+msgstr "Çok fazla logo."
+
+msgid "This theme cannot be migrated."
+msgstr "Bu tema taşınamaz."
+
+msgid "Who sees the public site."
+msgstr "Herkese açık siteyi kimin gördüğü."
+
+msgid "Everyone sees the whole site."
+msgstr "Herkes sitenin tamamını görür."
+
+msgid "Visitors only see the coming-soon page."
+msgstr "Ziyaretçiler yalnızca “çok yakında” sayfasını görür."
+
+msgid "The site is open; store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "Site açıktır; mağaza sayfaları “çok yakında” uyarısı gösterir (WooCommerce gerekir)."
+
+msgid "Wording of My account, the cart and the mobile menu."
+msgstr "Hesabım, sepet ve mobil menüdeki ifadeler."
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "Başlık bantları, menüler ve onay kartlarının arka plan süsü."
+
+msgid "Dark mode of the public site."
+msgstr "Herkese açık sitenin koyu modu."
+
+msgid "Follows the visitor's device."
+msgstr "Ziyaretçinin cihazını izler."
+
+msgid "Always light."
+msgstr "Her zaman açık renk."
+
+msgid "How archive pages continue."
+msgstr "Arşiv sayfalarının devam şekli."
+
+msgid "Cookie banner layout."
+msgstr "Çerez banner'ı yerleşimi."
+
+msgid "How Google Analytics loads."
+msgstr "Google Analytics'in yüklenme şekli."
+
+msgid "Google tag in the head, cookie-free until consent (Consent Mode v2)."
+msgstr "Google etiketi head içinde, onaya kadar çerezsiz (Consent Mode v2)."
+
+msgid "Only after the visitor accepts."
+msgstr "Yalnızca ziyaretçi kabul ettikten sonra."
+
+msgid "Result of a System Check row."
+msgstr "Sistem Kontrolü satırının sonucu."
+
+msgid "A page or donation type offered in a select."
+msgstr "Seçim listesinde sunulan sayfa ya da bağış türü."
+
+msgid "Post or donation type ID."
+msgstr "Yazı ya da bağış türü kimliği."
+
+msgid "Name."
+msgstr "Ad."
+
+msgid "Theme Settings (Appearance › Theme Settings) with what the screen needs around them."
+msgstr "Tema Ayarları (Görünüm › Tema Ayarları) ve ekranın çevresinde ihtiyaç duyduğu bilgiler."
+
+msgid "Who sees the site. With WooCommerce this is the same setting as WooCommerce › Settings › Site visibility."
+msgstr "Siteyi kimin gördüğü. WooCommerce varsa WooCommerce › Ayarlar › Site görünürlüğü ile aynı ayardır."
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "Tüm site “çok yakında” başlığı; boşsa çevrilmiş varsayılan kullanılır."
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "Tüm site “çok yakında” mesajı; boşsa çevrilmiş varsayılan kullanılır."
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "Mağaza uyarısı başlığı; boşsa site türüne göre varsayılan kullanılır."
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "Mağaza uyarısı mesajı; boşsa site türüne göre varsayılan kullanılır."
+
+msgid "Default store-notice title for the site type."
+msgstr "Site türüne göre varsayılan mağaza uyarısı başlığı."
+
+msgid "Default store-notice message for the site type."
+msgstr "Site türüne göre varsayılan mağaza uyarısı mesajı."
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "“Çok yakında” sayfasında gösterilen herkese açık iletişim e-postası; boşsa gösterilmez."
+
+msgid "Shop or donation wording."
+msgstr "Mağaza ya da bağış ifadeleri."
+
+msgid "Background decoration."
+msgstr "Arka plan süsü."
+
+msgid "Table header colour (#RRGGBB); empty uses the style colour."
+msgstr "Tablo başlığı rengi (#RRGGBB); boşsa stil rengi kullanılır."
+
+msgid "News archive introduction; empty uses the translated default."
+msgstr "Haberler arşivi açıklaması; boşsa çevrilmiş varsayılan kullanılır."
+
+msgid "Scroll reveal animations."
+msgstr "Kaydırınca beliren animasyonlar."
+
+msgid "Archive pagination."
+msgstr "Arşiv sayfalama."
+
+msgid "Show the active project card under the home page slider."
+msgstr "Ana sayfada slider'ın altında aktif proje kartını göster."
+
+msgid "Donation type whose progress the card shows; 0 picks the first open type with a goal."
+msgstr "Kartın ilerlemesini gösterdiği bağış türü; 0 hedefi olan ilk açık türü seçer."
+
+msgid "Show the cookie banner on the first visit."
+msgstr "İlk ziyarette çerez banner'ını göster."
+
+msgid "Banner title."
+msgstr "Banner başlığı."
+
+msgid "Banner text; links allowed."
+msgstr "Banner metni; bağlantı kullanılabilir."
+
+msgid "Accept button label."
+msgstr "Kabul butonu metni."
+
+msgid "Necessary-only button label."
+msgstr "Yalnızca zorunlu butonu metni."
+
+msgid "Policy link label."
+msgstr "Politika bağlantısı metni."
+
+msgid "Cookie policy page ID; 0 finds /cerez-politikasi/."
+msgstr "Çerez politikası sayfası kimliği; 0 /cerez-politikasi/ sayfasını bulur."
+
+msgid "Banner layout."
+msgstr "Banner yerleşimi."
+
+msgid "Consent version; raising it asks everyone again."
+msgstr "Onay sürümü; artırılırsa herkese yeniden sorulur."
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX); empty when not set."
+msgstr "Google Analytics 4 Ölçüm Kimliği (G-XXXXXXX); ayarlı değilse boş."
+
+msgid "Extra code added after consent. Null for users who may not add raw code."
+msgstr "Onaydan sonra eklenen ek kod. Ham kod ekleme yetkisi olmayanlar için null."
+
+msgid "Account holder for Havale/EFT."
+msgstr "Havale/EFT hesap sahibi."
+
+msgid "IBAN without spaces; empty when not set."
+msgstr "Boşluksuz IBAN; ayarlı değilse boş."
+
+msgid "The account the site really shows when it is not this one (Flux Donate / WooCommerce transfer settings win); null when the same."
+msgstr "Bu hesap değilse sitenin gerçekte gösterdiği hesap (Flux Donate / WooCommerce havale ayarı önceliklidir); aynıysa null."
+
+msgid "WooCommerce is active (store-only coming soon needs it)."
+msgstr "WooCommerce etkin (yalnız mağaza “çok yakında” için gerekir)."
+
+msgid "The home page campaign card exists (Flux Donate)."
+msgstr "Ana sayfa kampanya kartı var (Flux Donate)."
+
+msgid "The user may save raw code in consentScripts."
+msgstr "Kullanıcı consentScripts alanına ham kod kaydedebilir."
+
+msgid "Presets tab of Theme Settings; null without Flux Setup."
+msgstr "Tema Ayarları'nın Ön ayarlar sekmesi; Flux Setup yoksa null."
+
+msgid "Donation types to pick the home page card from (the first 100); empty without Flux Donate."
+msgstr "Ana sayfa kartının seçileceği bağış türleri (ilk 100); Flux Donate yoksa boş."
+
+msgid "Theme Settings and the context the Theme Settings screen needs."
+msgstr "Tema Ayarları ve Tema Ayarları ekranının ihtiyaç duyduğu bilgiler."
+
+msgid "Changes Theme Settings. Only the fields you send change; nothing is written when any of them is invalid."
+msgstr "Tema Ayarları'nı değiştirir. Yalnız gönderdiğiniz alanlar değişir; biri geçersizse hiçbir şey yazılmaz."
+
+msgid "Who sees the site (also updates WooCommerce)."
+msgstr "Siteyi kimin gördüğü (WooCommerce de güncellenir)."
+
+msgid "Entire-site coming-soon title."
+msgstr "Tüm site “çok yakında” başlığı."
+
+msgid "Entire-site coming-soon message."
+msgstr "Tüm site “çok yakında” mesajı."
+
+msgid "Store-notice title."
+msgstr "Mağaza uyarısı başlığı."
+
+msgid "Store-notice message."
+msgstr "Mağaza uyarısı mesajı."
+
+msgid "Public contact email."
+msgstr "Herkese açık iletişim e-postası."
+
+msgid "Table header colour (#RRGGBB); empty clears it."
+msgstr "Tablo başlığı rengi (#RRGGBB); boş bırakılırsa temizlenir."
+
+msgid "News archive introduction."
+msgstr "Haberler arşivi açıklaması."
+
+msgid "Show the active project card on the home page."
+msgstr "Ana sayfada aktif proje kartını göster."
+
+msgid "Donation type ID of the card; 0 = automatic."
+msgstr "Kartın bağış türü kimliği; 0 = otomatik."
+
+msgid "Show the cookie banner."
+msgstr "Çerez banner'ını göster."
+
+msgid "Policy page ID; 0 = automatic."
+msgstr "Politika sayfası kimliği; 0 = otomatik."
+
+msgid "true asks every visitor again (raises the consent version)."
+msgstr "true her ziyaretçiye yeniden sorar (onay sürümünü artırır)."
+
+msgid "GA4 measurement ID (G-XXXXXXX); empty turns it off."
+msgstr "GA4 Ölçüm Kimliği (G-XXXXXXX); boşsa kapanır."
+
+msgid "Extra code added after consent; needs the unfiltered_html capability."
+msgstr "Onaydan sonra eklenen ek kod; unfiltered_html yetkisi gerekir."
+
+msgid "Account holder."
+msgstr "Hesap sahibi."
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN (TR + 24 rakam); boşsa temizlenir."
+
+msgid "The settings after the change; null when something was invalid."
+msgstr "Değişiklikten sonraki ayarlar; bir şey geçersizse null."
+
+msgid "A colour of the site palette."
+msgstr "Site renk paletinden bir renk."
+
+msgid "Palette slug (CSS variable --wp--preset--color--<slug>)."
+msgstr "Palet kısa adı (CSS değişkeni --wp--preset--color--<slug>)."
+
+msgid "CSS colour value."
+msgstr "CSS renk değeri."
+
+msgid "A font family of the site."
+msgstr "Sitenin bir yazı tipi ailesi."
+
+msgid "Font slug (CSS variable --wp--preset--font-family--<slug>)."
+msgstr "Yazı tipi kısa adı (CSS değişkeni --wp--preset--font-family--<slug>)."
+
+msgid "CSS font-family value."
+msgstr "CSS font-family değeri."
+
+msgid "Colours, fonts and the dark-mode switch of the public site, for headless front ends and the app."
+msgstr "Herkese açık sitenin renkleri, yazı tipleri ve koyu mod anahtarı; headless ön yüzler ve uygulama için."
+
+msgid "Colours: Site Editor changes over theme.json over WordPress defaults."
+msgstr "Renkler: Site Düzenleyici değişiklikleri, theme.json'ı, o da WordPress varsayılanlarını geçersiz kılar."
+
+msgid "Font families; empty when the theme declares none."
+msgstr "Yazı tipi aileleri; tema tanımlamıyorsa boş."
+
+msgid "The site follows the visitor's dark mode (false = always light)."
+msgstr "Site ziyaretçinin koyu modunu izler (false = her zaman açık renk)."
+
+msgid "Table header colour (#RRGGBB); empty uses the palette colour \"table-head\"."
+msgstr "Tablo başlığı rengi (#RRGGBB); boşsa paletteki \"table-head\" rengi kullanılır."
+
+msgid "Public design tokens of the site (palette, fonts, dark mode)."
+msgstr "Sitenin herkese açık tasarım değerleri (palet, yazı tipleri, koyu mod)."
+
+msgid "A payment or trust logo shown in the footer."
+msgstr "Alt bilgide gösterilen bir ödeme ya da güven logosu."
+
+msgid "Built-in key (iyzico …) or a:<attachment ID>."
+msgstr "Hazır anahtar (iyzico …) ya da a:<ek kimliği>."
+
+msgid "Image URL."
+msgstr "Görsel adresi."
+
+msgid "Shown in a white box on a dark footer."
+msgstr "Koyu alt bilgide beyaz kutu içinde gösterilir."
+
+msgid "The footer payment logos."
+msgstr "Alt bilgideki ödeme logoları."
+
+msgid "The list is automatic (iyzico band and the logos of enabled virtual POS plugins), not hand-picked."
+msgstr "Liste otomatik (iyzico bandı ve etkin sanal POS eklentilerinin logoları), elle seçilmemiş."
+
+msgid "Logos the footer shows, in order."
+msgstr "Alt bilginin sırayla gösterdiği logolar."
+
+msgid "Logos the theme and plugins provide."
+msgstr "Temanın ve eklentilerin sunduğu logolar."
+
+msgid "What the automatic list shows (the iyzico band and the logos of enabled virtual POS plugins)."
+msgstr "Otomatik listenin gösterdikleri (iyzico bandı ve etkin sanal POS eklentilerinin logoları)."
+
+msgid "Footer payment logos and the ones that can be added."
+msgstr "Alt bilgideki ödeme logoları ve eklenebilecek olanlar."
+
+msgid "Hand-picks the footer payment logos, or goes back to the automatic list."
+msgstr "Alt bilgideki ödeme logolarını elle seçer ya da otomatik listeye döner."
+
+msgid "Logo keys in order (built-in keys and a:<attachment ID>). Unknown keys are dropped."
+msgstr "Sıralı logo anahtarları (hazır anahtarlar ve a:<ek kimliği>). Bilinmeyen anahtarlar atılır."
+
+msgid "true returns to the automatic list; keys are then ignored."
+msgstr "true otomatik listeye döner; anahtarlar o zaman yok sayılır."
+
+msgid "The logos after the change."
+msgstr "Değişiklikten sonraki logolar."
+
+msgid "One row of the System Check."
+msgstr "Sistem Kontrolü'nün bir satırı."
+
+msgid "Check ID."
+msgstr "Kontrol kimliği."
+
+msgid "Package code; \"theme\" or empty for the theme."
+msgstr "Paket kodu; tema için \"theme\" ya da boş."
+
+msgid "Readable package name; null for the theme."
+msgstr "Okunur paket adı; tema için null."
+
+msgid "Group title."
+msgstr "Grup başlığı."
+
+msgid "What is checked."
+msgstr "Neyin kontrol edildiği."
+
+msgid "Result."
+msgstr "Sonuç."
+
+msgid "What was found; may be empty."
+msgstr "Bulunan durum; boş olabilir."
+
+msgid "Page that fixes it; null when there is none."
+msgstr "Düzelten sayfa; yoksa null."
+
+msgid "Button label for actionUrl; null for the default."
+msgstr "actionUrl düğmesinin metni; varsayılan için null."
+
+msgid "A fix applied through Flux AI / MCP."
+msgstr "Flux AI / MCP ile uygulanan bir düzeltme."
+
+msgid "When."
+msgstr "Ne zaman."
+
+msgid "User login."
+msgstr "Kullanıcı adı."
+
+msgid "The fix."
+msgstr "Düzeltme."
+
+msgid "Value sent; empty when none."
+msgstr "Gönderilen değer; yoksa boş."
+
+msgid "Value before."
+msgstr "Önceki değer."
+
+msgid "Value after."
+msgstr "Sonraki değer."
+
+msgid "The fix worked."
+msgstr "Düzeltme çalıştı."
+
+msgid "Result message."
+msgstr "Sonuç mesajı."
+
+msgid "The System Check: every plugin's checks plus the recent AI fixes. Run when asked."
+msgstr "Sistem Kontrolü: her eklentinin kontrolleri ve son yapay zekâ düzeltmeleri. İstenince çalışır."
+
+msgid "When the checks ran."
+msgstr "Kontrollerin çalıştığı an."
+
+msgid "Rows in group order, problems first inside a group."
+msgstr "Satırlar grup sırasıyla, grup içinde sorunlar önce."
+
+msgid "Flux SEO & MCP keeps a fix log."
+msgstr "SEO & MCP düzeltme günlüğü tutuyor."
+
+msgid "The last 20 fixes made through MCP, newest first."
+msgstr "MCP ile yapılan son 20 düzeltme, yeniden eskiye."
+
+msgid "Runs the System Check."
+msgstr "Sistem Kontrolü'nü çalıştırır."
+
+msgid "A previous theme whose settings, templates and styles can be copied to FluxWP."
+msgstr "Ayarları, şablonları ve stilleri FluxWP'ye kopyalanabilecek eski bir tema."
+
+msgid "Theme folder name."
+msgstr "Tema klasör adı."
+
+msgid "Last time it was migrated; null when never."
+msgstr "Son taşınma zamanı; hiç taşınmadıysa null."
+
+msgid "Previous themes that have data to copy (usually none)."
+msgstr "Kopyalanacak verisi olan eski temalar (çoğunlukla yok)."
+
+msgid "Copies the previous theme's settings, templates, parts and styles to this theme. The previous theme is not changed; same-named records here are not overwritten. Safe to repeat."
+msgstr "Eski temanın ayarlarını, şablonlarını, parçalarını ve stillerini bu temaya kopyalar. Eski tema değişmez; buradaki aynı adlı kayıtların üzerine yazılmaz. Tekrarlamak güvenlidir."
+
+msgid "Previous theme folder name (flxThemeMigrationSources.stylesheet)."
+msgstr "Eski tema klasör adı (flxThemeMigrationSources.stylesheet)."
+
+msgid "What was done."
+msgstr "Yapılanlar."
+
+msgid "Sign-in window: heading"
+msgstr "Giriş penceresi: başlık"
+
+msgid "Sign-in window: text under the heading"
+msgstr "Giriş penceresi: başlık altı metni"
+
+msgid "Sign-in window: picture label"
+msgstr "Giriş penceresi: resim etiketi"
+
+msgid "Sign-in window: picture title"
+msgstr "Giriş penceresi: resim başlığı"
+
+msgid "Sign-in window: picture text"
+msgstr "Giriş penceresi: resim metni"
+
+msgid "Flux GraphQL is not active, so FluxWP screens cannot open."
+msgstr "Flux GraphQL etkin değil, bu yüzden FluxWP ekranları açılamıyor."
+
+msgid "Log in or sign up"
+msgstr "Giriş yap veya hesap oluştur"
+
+msgid "or with email"
+msgstr "veya e-posta ile"
+
+msgid "Sign-in window layout."
+msgstr "Giriş penceresi düzeni."
+
+msgid "Single column card."
+msgstr "Tek sütunlu kart."
+
+msgid "Picture panel on the left, form on the right."
+msgstr "Solda resimli panel, sağda form."
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "Giriş penceresinin üstünde header logosu gösterilir."
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "Giriş penceresi başlığı; boşsa çevrilmiş varsayılan kullanılır."
+
+msgid "Translated default heading of the sign-in window."
+msgstr "Giriş penceresinin çevrilmiş varsayılan başlığı."
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "Giriş penceresi başlığının altındaki satır; boşsa gösterilmez."
+
+msgid "Picture of the split layout (attachment ID); 0 shows a colour panel."
+msgstr "Resimli düzenin resmi (ortam ID'si); 0 renkli panel gösterir."
+
+msgid "Preview URL of the picture; null without one."
+msgstr "Resmin önizleme adresi; resim yoksa null."
+
+msgid "Small label on the picture; empty hides it."
+msgstr "Resmin üstündeki küçük etiket; boşsa gösterilmez."
+
+msgid "Big line on the picture."
+msgstr "Resmin üstündeki büyük satır."
+
+msgid "Sentence on the picture."
+msgstr "Resmin üstündeki cümle."
+
+msgid "Line under the heading; empty shows none."
+msgstr "Başlığın altındaki satır; boşsa gösterilmez."
+
+msgid "Picture attachment ID; 0 removes it."
+msgstr "Resmin ortam ID'si; 0 kaldırır."
+
+msgid "Small label on the picture."
+msgstr "Resmin üstündeki küçük etiket."
+
+msgid "Choose your account in the Google window. If it does not open, allow pop-ups for this site."
+msgstr "Google penceresinde hesabınızı seçin. Pencere açılmadıysa bu sitede açılır pencerelere izin verin."
+
+msgid "Signing you in with Google. If you have no account yet, we are creating one."
+msgstr "Google ile giriş yapılıyor. Hesabınız yoksa sizin için oluşturuluyor."
+
+msgid "This is taking longer than usual. You can wait a little more or cancel and try again."
+msgstr "Bu her zamankinden uzun sürüyor. Biraz daha bekleyebilir ya da iptal edip tekrar deneyebilirsiniz."
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "terms of use"
+msgstr "kullanım şartlarını"
+
+msgid "privacy policy"
+msgstr "gizlilik ilkesini"
+
+msgid "I have read and accept the %1$s and the %2$s."
+msgstr "%1$s ve %2$s okudum, kabul ediyorum."
+
+msgid "Please accept the terms of use and the privacy policy to create an account."
+msgstr "Hesap oluşturmak için kullanım şartlarını ve gizlilik ilkesini kabul edin."
+
+msgid "Donations can't be completed online just yet. You can keep exploring the rest of the site in the meantime."
+msgstr "Bağışlar henüz online tamamlanamıyor. Bu arada sitenin geri kalanını gezmeye devam edebilirsiniz."
+
+msgid "Orders can't be placed online just yet. You can keep exploring the rest of the site in the meantime."
+msgstr "Siparişler henüz online verilemiyor. Bu arada sitenin geri kalanını gezmeye devam edebilirsiniz."
+
+msgid "Site header"
+msgstr "Site üst bölümü"
+
+msgid "Logo, main menu, search, account and a button. For the Header template part."
+msgstr "Logo, ana menü, arama, hesap ve bir düğme. Üst bölüm (Header) şablon parçası için."
+
+msgid "header"
+msgstr "üst bölüm"
+
+msgid "menu"
+msgstr "menü"
+
+msgid "logo"
+msgstr "logo"
+
+msgid "Logo, menu and buttons in one row"
+msgstr "Logo, menü ve düğmeler tek satırda"
+
+msgid "Logo in the middle, menu below"
+msgstr "Logo ortada, menü altında"
+
+msgid "Transparent on the first section"
+msgstr "İlk bölümün üstünde saydam"
+
+msgid "Button"
+msgstr "Düğme"
+
+msgid "The one thing visitors should do, such as donate. Hidden on small phones when there is no room."
+msgstr "Ziyaretçiden beklenen tek iş, örneğin bağış. Küçük telefonlarda yer kalmayınca gizlenir."
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Number of a menu; 0 = the main menu of the site."
+msgstr "Menü numarası; 0 = sitenin ana menüsü."
+
+msgid "Stays at the top while scrolling"
+msgstr "Kaydırırken üstte kalır"
+
+msgid "Account and cart"
+msgstr "Hesap ve sepet"
+
+msgid "Languages"
+msgstr "Diller"
+
+msgid "Pages"
+msgstr "Sayfalar"
+
+msgid "Site footer"
+msgstr "Site alt bölümü"
+
+msgid "Logo, menus, contact details, social accounts and legal links. For the Footer template part."
+msgstr "Logo, menüler, iletişim bilgileri, sosyal hesaplar ve yasal bağlantılar. Alt bölüm (Footer) şablon parçası için."
+
+msgid "footer"
+msgstr "alt bölüm"
+
+msgid "contact"
+msgstr "iletişim"
+
+msgid "Columns"
+msgstr "Sütunlar"
+
+msgid "Simple, in the middle"
+msgstr "Sade, ortada"
+
+msgid "Wide, with a call to action"
+msgstr "Geniş, çağrılı"
+
+msgid "Heading"
+msgstr "Başlık"
+
+msgid "Large sentence at the top. Empty: the tagline of the organisation."
+msgstr "Üstteki büyük cümle. Boşsa kurumun sloganı."
+
+msgid "About"
+msgstr "Hakkında"
+
+msgid "Empty: the description in the organisation profile."
+msgstr "Boşsa kurum profilindeki tanıtım."
+
+msgid "Menus"
+msgstr "Menüler"
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Contact details"
+msgstr "İletişim bilgileri"
+
+msgid "From the organisation profile."
+msgstr "Kurum profilinden gelir."
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Social accounts"
+msgstr "Sosyal hesaplar"
+
+msgid "Small print"
+msgstr "Küçük yazı"
+
+msgid "After the copyright line, such as a registration number."
+msgstr "Telif satırından sonra, örneğin sicil numarası."
+
+msgid "Good work starts with a conversation."
+msgstr "İyi işler bir sohbetle başlar."
+
+msgid "Bar above the header"
+msgstr "Üst bölümün üstündeki şerit"
+
+msgid "Contact details and social accounts, or a short announcement. Scrolls away; the header stays."
+msgstr "İletişim bilgileri ve sosyal hesaplar ya da kısa bir duyuru. Kaydırınca gider, üst bölüm kalır."
+
+msgid "announcement"
+msgstr "duyuru"
+
+msgid "Announcement"
+msgstr "Duyuru"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Link"
+msgstr "Bağlantı"
+
+msgid "Our office is closed on 1 January."
+msgstr "Ofisimiz 1 Ocak'ta kapalıdır."
+
+msgid "Opening hours"
+msgstr "Çalışma saatleri"
+
+msgid "Secondary"
+msgstr "İkincil"
+
+msgid "Brand"
+msgstr "Marka"
+
+msgid "Header: classic"
+msgstr "Üst bölüm: klasik"
+
+msgid "Header: logo in the middle"
+msgstr "Üst bölüm: logo ortada"
+
+msgid "Header: contact bar and menu"
+msgstr "Üst bölüm: iletişim şeridi ve menü"
+
+msgid "Header: transparent, on the first section"
+msgstr "Üst bölüm: saydam, ilk bölümün üstünde"
+
+msgid "Footer: columns"
+msgstr "Alt bölüm: sütunlar"
+
+msgid "Footer: simple"
+msgstr "Alt bölüm: sade"
+
+msgid "Footer: wide, with a call to action"
+msgstr "Alt bölüm: geniş, çağrılı"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto: site açık. coming-soon: ziyaretçiler yalnız “çok yakında” sayfasını görür. store: yalnız mağaza sayfaları “çok yakında” uyarısı gösterir (WooCommerce gerekir)."
+
+msgid "Coming-soon contact email"
+msgstr "Yakında sayfası e-postası"
+
+msgid "Background decoration"
+msgstr "Arka plan süsü"
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "Haberler sayfasının başındaki metin; boşsa çevrilmiş varsayılan kullanılır."
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "Sayfa, Flux Wiki ve WooCommerce tablolarında başlık satırının rengi (#RRGGBB); boşsa paletteki renk kullanılır."
+
+msgid "Empty hides the link."
+msgstr "Boşsa bağlantı gösterilmez."
+
+msgid "Cookie policy page"
+msgstr "Çerez Politikası sayfası"
+
+msgid "Cookie banner layout"
+msgstr "Çerez banner'ı yerleşimi"
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card: köşede kart. bar: altta şerit."
+
+msgid "GA4 measurement ID"
+msgstr "GA4 Ölçüm Kimliği"
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "Google Analytics 4 ölçüm kimliği (G-XXXXXXX)."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics ve onay"
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent: çerezsiz yüklenir, onayı bekler. after: yalnız onaydan sonra yüklenir."
+
+msgid "Dark mode"
+msgstr "Koyu mod"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto: ziyaretçinin cihazına uyar. off: her zaman açık renk."
+
+msgid "Scroll animations"
+msgstr "Kaydırma animasyonları"
+
+msgid "Archive pages"
+msgstr "Arşiv sayfaları"
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz: kaydırdıkça yeni yazılar gelir. numara: sayfa numaraları."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop: mağaza (WooCommerce). donation: bağış sitesi (Flux Donate)."
+
+msgid "Active campaign card"
+msgstr "Aktif kampanya kartı"
+
+msgid "Active campaign"
+msgstr "Aktif kampanya"
+
+msgid "Bank account: holder"
+msgstr "Banka hesabı: alıcı adı"
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "Havale ile ödeyenlere gösterilir."
+
+msgid "Bank account: IBAN"
+msgstr "Banka hesabı: IBAN"
+
+msgid "Sign-in window: layout"
+msgstr "Giriş penceresi: düzen"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card: tek sütun. split: formun yanında resim."
+
+msgid "Sign-in window: logo"
+msgstr "Giriş penceresi: logo"
+
+msgid "Sign-in window: picture"
+msgstr "Giriş penceresi: resim"
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "Formun yanındaki resim; yoksa renkli bir alan görünür."
+
+msgid "FluxWP theme settings"
+msgstr "FluxWP tema ayarları"
+
+msgid "\\n%s. Hostinger › PHP Yapılandırması\\'ndan 8.2 veya üstünü seçin.\\n"
+msgstr "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
+
+msgid "\\nDots\\n"
+msgstr "Dots"
 
 msgid "\"Arama motorlarının bu siteyi dizine eklemesini engelle\" işaretli. Yayındaki sitede kaldırın."
 msgstr "\"Arama motorlarının bu siteyi dizine eklemesini engelle\" işaretli. Yayındaki sitede kaldırın."
@@ -2701,9 +3589,6 @@ msgstr "Kolay iade"
 msgid "Beğenmediğiniz ürünü 14 gün içinde ücretsiz iade edebilirsiniz."
 msgstr "Beğenmediğiniz ürünü 14 gün içinde ücretsiz iade edebilirsiniz."
 
-msgid "Güvenli ödeme"
-msgstr "Güvenli ödeme"
-
 msgid "Kartla ya da havale ile güvenle ödeme yapın."
 msgstr "Kartla ya da havale ile güvenle ödeme yapın."
 
@@ -2838,636 +3723,3 @@ msgstr "Elle seçilmiş liste. \"Otomatiğe dön\" ile iyzico bandı ve etkin sa
 
 msgid "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
 msgstr "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
-
-msgid "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
-msgstr "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
-
-msgid "Dots"
-msgstr "Dots"
-
-msgid "Site visibility"
-msgstr "Site görünürlüğü"
-
-msgid "Visibility"
-msgstr "Görünürlük"
-
-msgid "Live / follow WooCommerce"
-msgstr "Yayında / WooCommerce ayarını izle"
-
-msgid "Coming soon: entire site"
-msgstr "Yakında: tüm site"
-
-msgid "Entire-site mode hides public pages from visitors, including signed-in customers. Administrators and shop managers can keep working. Automatic mode keeps WooCommerce visibility settings and private preview links unchanged."
-msgstr "Tüm site modu, giriş yapmış müşteriler dahil ziyaretçilerden sayfaları gizler. Yöneticiler ve mağaza yöneticileri çalışmaya devam edebilir. Otomatik mod, WooCommerce görünürlük ayarlarını ve özel ön izleme bağlantılarını korur."
-
-msgid "Coming-soon title"
-msgstr "Yakında sayfası başlığı"
-
-msgid "Coming-soon message"
-msgstr "Yakında sayfası mesajı"
-
-msgid "Something good is on its way."
-msgstr "Güzel bir başlangıç çok yakında."
-
-msgid "We're putting the finishing touches on our website. Please check back soon."
-msgstr "Web sitemizde son hazırlıkları yapıyoruz. Çok yakında yeniden görüşmek üzere."
-
-msgid "Leave the title and message empty to use the translated defaults."
-msgstr "Varsayılan çevrilmiş metinleri kullanmak için başlığı ve mesajı boş bırakın."
-
-msgid "Public contact email"
-msgstr "Herkese açık iletişim e-postası"
-
-msgid "Optional. Only this address is shown; the administrator email stays private."
-msgstr "İsteğe bağlı. Yalnızca bu adres gösterilir; yönetici e-postası gizli kalır."
-
-msgid "Site coming soon"
-msgstr "Site yakında"
-
-msgid "Staff sign in"
-msgstr "Ekip girişi"
-
-msgid "Table header background"
-msgstr "Tablo başlığı zemini"
-
-msgid "Header cells of tables in pages, Wiki and WooCommerce. Pick a tone slightly darker than the page background. Leave empty to use the style colour."
-msgstr "Sayfalardaki, Wiki'deki ve WooCommerce'teki tabloların başlık hücreleri. Sayfa zemininden biraz koyu bir ton seçin. Boş bırakılırsa stil rengi kullanılır."
-
-msgid "Live"
-msgstr "Yayında"
-
-msgid "Everyone can see the whole site."
-msgstr "Herkes sitenin tamamını görebilir."
-
-msgid "Visitors, including signed-in customers, only see the coming-soon page."
-msgstr "Giriş yapmış müşteriler dâhil ziyaretçiler yalnızca “çok yakında” sayfasını görür."
-
-msgid "Coming soon: store pages only"
-msgstr "Çok yakında: yalnız mağaza sayfaları"
-
-msgid "The site stays open. Shop, product, cart and checkout pages show a coming-soon notice inside the normal header and footer."
-msgstr "Site açık kalır. Mağaza, ürün, sepet ve ödeme sayfaları normal üst ve alt bölümle birlikte “çok yakında” uyarısı gösterir."
-
-msgid "Requires WooCommerce."
-msgstr "WooCommerce gerekir."
-
-msgid "Administrators, shop managers and editors keep seeing the site. This is the same setting as WooCommerce › Settings › Site visibility; changing either one updates the other, and WooCommerce private preview links keep working."
-msgstr "Yöneticiler, mağaza yöneticileri ve editörler siteyi görmeye devam eder. Bu ayar WooCommerce › Ayarlar › Site görünürlüğü ile aynıdır; birini değiştirmek diğerini günceller ve WooCommerce özel önizleme bağlantıları çalışır."
-
-msgid "Administrators and editors keep seeing the site."
-msgstr "Yöneticiler ve editörler siteyi görmeye devam eder."
-
-msgid "Store notice title"
-msgstr "Mağaza uyarısı başlığı"
-
-msgid "Store notice message"
-msgstr "Mağaza uyarısı mesajı"
-
-msgid "Leave the title and message empty to use the translated defaults. The wording follows the site type (shop or donations)."
-msgstr "Çevrilmiş varsayılanlar için başlık ve mesajı boş bırakın. İfade site türüne (mağaza ya da bağış) göre değişir."
-
-msgid "Store coming soon"
-msgstr "Mağaza yakında"
-
-msgid "Online donations open soon."
-msgstr "Online bağışlar yakında açılıyor."
-
-msgid "Our online store opens soon."
-msgstr "Online mağazamız yakında açılıyor."
-
-msgid "Donations can't be completed online just yet. You can keep exploring the rest of the site in the meantime."
-msgstr "Bağışlar henüz online tamamlanamıyor. Bu arada sitenin geri kalanını gezmeye devam edebilirsiniz."
-
-msgid "Orders can't be placed online just yet. You can keep exploring the rest of the site in the meantime."
-msgstr "Siparişler henüz online verilemiyor. Bu arada sitenin geri kalanını gezmeye devam edebilirsiniz."
-
-msgid "Back to homepage"
-msgstr "Ana sayfaya dön"
-
-msgid "Signed in as %s"
-msgstr "%s olarak giriş yapıldı"
-
-msgid "Your account does not have access to the site yet. If you are on the team, ask a site administrator to grant your account access."
-msgstr "Hesabınızın siteye henüz erişimi yok. Ekipteyseniz bir site yöneticisinden hesabınıza erişim vermesini isteyin."
-
-msgid "Sign out"
-msgstr "Çıkış yap"
-
-msgid "JavaScript is required for this screen."
-msgstr "Bu ekran için JavaScript gerekir."
-
-msgid "New view"
-msgstr "Yeni görünüm"
-
-msgid "Open the new view (same features, works in the FluxWP app too)."
-msgstr "Yeni görünümü aç (aynı özellikler, FluxWP uygulamasında da çalışır)."
-
-msgid "This choice is not available."
-msgstr "Bu seçenek kullanılamıyor."
-
-msgid "The IBAN must be 26 characters starting with “TR”; it was not saved."
-msgstr "IBAN “TR” ile başlayan 26 karakter olmalı; kaydedilmedi."
-
-msgid "The GA4 measurement ID must look like “G-XXXXXXX”; it was not saved."
-msgstr "GA4 Ölçüm Kimliği “G-XXXXXXX” biçiminde olmalı; kaydedilmedi."
-
-msgid "Enter a colour like #F1F2F4."
-msgstr "#F1F2F4 gibi bir renk girin."
-
-msgid "Enter a valid email address."
-msgstr "Geçerli bir e-posta adresi girin."
-
-msgid "Only users who may add raw code can change this."
-msgstr "Bunu yalnızca ham kod ekleme yetkisi olan kullanıcılar değiştirebilir."
-
-msgid "Too many logos."
-msgstr "Çok fazla logo."
-
-msgid "This theme cannot be migrated."
-msgstr "Bu tema taşınamaz."
-
-msgid "Who sees the public site."
-msgstr "Herkese açık siteyi kimin gördüğü."
-
-msgid "Everyone sees the whole site."
-msgstr "Herkes sitenin tamamını görür."
-
-msgid "Visitors only see the coming-soon page."
-msgstr "Ziyaretçiler yalnızca “çok yakında” sayfasını görür."
-
-msgid "The site is open; store pages show a coming-soon notice (needs WooCommerce)."
-msgstr "Site açıktır; mağaza sayfaları “çok yakında” uyarısı gösterir (WooCommerce gerekir)."
-
-msgid "Wording of My account, the cart and the mobile menu."
-msgstr "Hesabım, sepet ve mobil menüdeki ifadeler."
-
-msgid "Background decoration of title bands, menus and consent cards."
-msgstr "Başlık bantları, menüler ve onay kartlarının arka plan süsü."
-
-msgid "Dark mode of the public site."
-msgstr "Herkese açık sitenin koyu modu."
-
-msgid "Follows the visitor's device."
-msgstr "Ziyaretçinin cihazını izler."
-
-msgid "Always light."
-msgstr "Her zaman açık renk."
-
-msgid "How archive pages continue."
-msgstr "Arşiv sayfalarının devam şekli."
-
-msgid "Cookie banner layout."
-msgstr "Çerez banner'ı yerleşimi."
-
-msgid "How Google Analytics loads."
-msgstr "Google Analytics'in yüklenme şekli."
-
-msgid "Google tag in the head, cookie-free until consent (Consent Mode v2)."
-msgstr "Google etiketi head içinde, onaya kadar çerezsiz (Consent Mode v2)."
-
-msgid "Only after the visitor accepts."
-msgstr "Yalnızca ziyaretçi kabul ettikten sonra."
-
-msgid "Result of a System Check row."
-msgstr "Sistem Kontrolü satırının sonucu."
-
-msgid "A page or donation type offered in a select."
-msgstr "Seçim listesinde sunulan sayfa ya da bağış türü."
-
-msgid "Post or donation type ID."
-msgstr "Yazı ya da bağış türü kimliği."
-
-msgid "Name."
-msgstr "Ad."
-
-msgid "Theme Settings (Appearance › Theme Settings) with what the screen needs around them."
-msgstr "Tema Ayarları (Görünüm › Tema Ayarları) ve ekranın çevresinde ihtiyaç duyduğu bilgiler."
-
-msgid "Who sees the site. With WooCommerce this is the same setting as WooCommerce › Settings › Site visibility."
-msgstr "Siteyi kimin gördüğü. WooCommerce varsa WooCommerce › Ayarlar › Site görünürlüğü ile aynı ayardır."
-
-msgid "Entire-site coming-soon title; empty uses the translated default."
-msgstr "Tüm site “çok yakında” başlığı; boşsa çevrilmiş varsayılan kullanılır."
-
-msgid "Entire-site coming-soon message; empty uses the translated default."
-msgstr "Tüm site “çok yakında” mesajı; boşsa çevrilmiş varsayılan kullanılır."
-
-msgid "Store-notice title; empty uses the default for the site type."
-msgstr "Mağaza uyarısı başlığı; boşsa site türüne göre varsayılan kullanılır."
-
-msgid "Store-notice message; empty uses the default for the site type."
-msgstr "Mağaza uyarısı mesajı; boşsa site türüne göre varsayılan kullanılır."
-
-msgid "Default store-notice title for the site type."
-msgstr "Site türüne göre varsayılan mağaza uyarısı başlığı."
-
-msgid "Default store-notice message for the site type."
-msgstr "Site türüne göre varsayılan mağaza uyarısı mesajı."
-
-msgid "Public contact email shown on the coming-soon page; empty shows none."
-msgstr "“Çok yakında” sayfasında gösterilen herkese açık iletişim e-postası; boşsa gösterilmez."
-
-msgid "Shop or donation wording."
-msgstr "Mağaza ya da bağış ifadeleri."
-
-msgid "Background decoration."
-msgstr "Arka plan süsü."
-
-msgid "Table header colour (#RRGGBB); empty uses the style colour."
-msgstr "Tablo başlığı rengi (#RRGGBB); boşsa stil rengi kullanılır."
-
-msgid "News archive introduction; empty uses the translated default."
-msgstr "Haberler arşivi açıklaması; boşsa çevrilmiş varsayılan kullanılır."
-
-msgid "Scroll reveal animations."
-msgstr "Kaydırınca beliren animasyonlar."
-
-msgid "Archive pagination."
-msgstr "Arşiv sayfalama."
-
-msgid "Show the active project card under the home page slider."
-msgstr "Ana sayfada slider'ın altında aktif proje kartını göster."
-
-msgid "Donation type whose progress the card shows; 0 picks the first open type with a goal."
-msgstr "Kartın ilerlemesini gösterdiği bağış türü; 0 hedefi olan ilk açık türü seçer."
-
-msgid "Show the cookie banner on the first visit."
-msgstr "İlk ziyarette çerez banner'ını göster."
-
-msgid "Banner title."
-msgstr "Banner başlığı."
-
-msgid "Banner text; links allowed."
-msgstr "Banner metni; bağlantı kullanılabilir."
-
-msgid "Accept button label."
-msgstr "Kabul butonu metni."
-
-msgid "Necessary-only button label."
-msgstr "Yalnızca zorunlu butonu metni."
-
-msgid "Policy link label."
-msgstr "Politika bağlantısı metni."
-
-msgid "Cookie policy page ID; 0 finds /cerez-politikasi/."
-msgstr "Çerez politikası sayfası kimliği; 0 /cerez-politikasi/ sayfasını bulur."
-
-msgid "Banner layout."
-msgstr "Banner yerleşimi."
-
-msgid "Consent version; raising it asks everyone again."
-msgstr "Onay sürümü; artırılırsa herkese yeniden sorulur."
-
-msgid "Google Analytics 4 measurement ID (G-XXXXXXX); empty when not set."
-msgstr "Google Analytics 4 Ölçüm Kimliği (G-XXXXXXX); ayarlı değilse boş."
-
-msgid "Extra code added after consent. Null for users who may not add raw code."
-msgstr "Onaydan sonra eklenen ek kod. Ham kod ekleme yetkisi olmayanlar için null."
-
-msgid "Account holder for Havale/EFT."
-msgstr "Havale/EFT hesap sahibi."
-
-msgid "IBAN without spaces; empty when not set."
-msgstr "Boşluksuz IBAN; ayarlı değilse boş."
-
-msgid "The account the site really shows when it is not this one (Flux Donate / WooCommerce transfer settings win); null when the same."
-msgstr "Bu hesap değilse sitenin gerçekte gösterdiği hesap (Flux Donate / WooCommerce havale ayarı önceliklidir); aynıysa null."
-
-msgid "WooCommerce is active (store-only coming soon needs it)."
-msgstr "WooCommerce etkin (yalnız mağaza “çok yakında” için gerekir)."
-
-msgid "The home page campaign card exists (Flux Donate)."
-msgstr "Ana sayfa kampanya kartı var (Flux Donate)."
-
-msgid "The user may save raw code in consentScripts."
-msgstr "Kullanıcı consentScripts alanına ham kod kaydedebilir."
-
-msgid "Presets tab of Theme Settings; null without Flux Setup."
-msgstr "Tema Ayarları'nın Ön ayarlar sekmesi; Flux Setup yoksa null."
-
-msgid "Donation types to pick the home page card from (the first 100); empty without Flux Donate."
-msgstr "Ana sayfa kartının seçileceği bağış türleri (ilk 100); Flux Donate yoksa boş."
-
-msgid "Theme Settings and the context the Theme Settings screen needs."
-msgstr "Tema Ayarları ve Tema Ayarları ekranının ihtiyaç duyduğu bilgiler."
-
-msgid "Changes Theme Settings. Only the fields you send change; nothing is written when any of them is invalid."
-msgstr "Tema Ayarları'nı değiştirir. Yalnız gönderdiğiniz alanlar değişir; biri geçersizse hiçbir şey yazılmaz."
-
-msgid "Who sees the site (also updates WooCommerce)."
-msgstr "Siteyi kimin gördüğü (WooCommerce de güncellenir)."
-
-msgid "Entire-site coming-soon title."
-msgstr "Tüm site “çok yakında” başlığı."
-
-msgid "Entire-site coming-soon message."
-msgstr "Tüm site “çok yakında” mesajı."
-
-msgid "Store-notice title."
-msgstr "Mağaza uyarısı başlığı."
-
-msgid "Store-notice message."
-msgstr "Mağaza uyarısı mesajı."
-
-msgid "Public contact email."
-msgstr "Herkese açık iletişim e-postası."
-
-msgid "Table header colour (#RRGGBB); empty clears it."
-msgstr "Tablo başlığı rengi (#RRGGBB); boş bırakılırsa temizlenir."
-
-msgid "News archive introduction."
-msgstr "Haberler arşivi açıklaması."
-
-msgid "Show the active project card on the home page."
-msgstr "Ana sayfada aktif proje kartını göster."
-
-msgid "Donation type ID of the card; 0 = automatic."
-msgstr "Kartın bağış türü kimliği; 0 = otomatik."
-
-msgid "Show the cookie banner."
-msgstr "Çerez banner'ını göster."
-
-msgid "Policy page ID; 0 = automatic."
-msgstr "Politika sayfası kimliği; 0 = otomatik."
-
-msgid "true asks every visitor again (raises the consent version)."
-msgstr "true her ziyaretçiye yeniden sorar (onay sürümünü artırır)."
-
-msgid "GA4 measurement ID (G-XXXXXXX); empty turns it off."
-msgstr "GA4 Ölçüm Kimliği (G-XXXXXXX); boşsa kapanır."
-
-msgid "Extra code added after consent; needs the unfiltered_html capability."
-msgstr "Onaydan sonra eklenen ek kod; unfiltered_html yetkisi gerekir."
-
-msgid "Account holder."
-msgstr "Hesap sahibi."
-
-msgid "IBAN (TR + 24 digits); empty clears it."
-msgstr "IBAN (TR + 24 rakam); boşsa temizlenir."
-
-msgid "The settings after the change; null when something was invalid."
-msgstr "Değişiklikten sonraki ayarlar; bir şey geçersizse null."
-
-msgid "A colour of the site palette."
-msgstr "Site renk paletinden bir renk."
-
-msgid "Palette slug (CSS variable --wp--preset--color--<slug>)."
-msgstr "Palet kısa adı (CSS değişkeni --wp--preset--color--<slug>)."
-
-msgid "CSS colour value."
-msgstr "CSS renk değeri."
-
-msgid "A font family of the site."
-msgstr "Sitenin bir yazı tipi ailesi."
-
-msgid "Font slug (CSS variable --wp--preset--font-family--<slug>)."
-msgstr "Yazı tipi kısa adı (CSS değişkeni --wp--preset--font-family--<slug>)."
-
-msgid "CSS font-family value."
-msgstr "CSS font-family değeri."
-
-msgid "Colours, fonts and the dark-mode switch of the public site, for headless front ends and the app."
-msgstr "Herkese açık sitenin renkleri, yazı tipleri ve koyu mod anahtarı; headless ön yüzler ve uygulama için."
-
-msgid "Colours: Site Editor changes over theme.json over WordPress defaults."
-msgstr "Renkler: Site Düzenleyici değişiklikleri, theme.json'ı, o da WordPress varsayılanlarını geçersiz kılar."
-
-msgid "Font families; empty when the theme declares none."
-msgstr "Yazı tipi aileleri; tema tanımlamıyorsa boş."
-
-msgid "The site follows the visitor's dark mode (false = always light)."
-msgstr "Site ziyaretçinin koyu modunu izler (false = her zaman açık renk)."
-
-msgid "Table header colour (#RRGGBB); empty uses the palette colour \"table-head\"."
-msgstr "Tablo başlığı rengi (#RRGGBB); boşsa paletteki \"table-head\" rengi kullanılır."
-
-msgid "Public design tokens of the site (palette, fonts, dark mode)."
-msgstr "Sitenin herkese açık tasarım değerleri (palet, yazı tipleri, koyu mod)."
-
-msgid "A payment or trust logo shown in the footer."
-msgstr "Alt bilgide gösterilen bir ödeme ya da güven logosu."
-
-msgid "Built-in key (iyzico …) or a:<attachment ID>."
-msgstr "Hazır anahtar (iyzico …) ya da a:<ek kimliği>."
-
-msgid "Image URL."
-msgstr "Görsel adresi."
-
-msgid "Shown in a white box on a dark footer."
-msgstr "Koyu alt bilgide beyaz kutu içinde gösterilir."
-
-msgid "The footer payment logos."
-msgstr "Alt bilgideki ödeme logoları."
-
-msgid "The list is automatic (iyzico band and the logos of enabled virtual POS plugins), not hand-picked."
-msgstr "Liste otomatik (iyzico bandı ve etkin sanal POS eklentilerinin logoları), elle seçilmemiş."
-
-msgid "Logos the footer shows, in order."
-msgstr "Alt bilginin sırayla gösterdiği logolar."
-
-msgid "Logos the theme and plugins provide."
-msgstr "Temanın ve eklentilerin sunduğu logolar."
-
-msgid "What the automatic list shows (the iyzico band and the logos of enabled virtual POS plugins)."
-msgstr "Otomatik listenin gösterdikleri (iyzico bandı ve etkin sanal POS eklentilerinin logoları)."
-
-msgid "Footer payment logos and the ones that can be added."
-msgstr "Alt bilgideki ödeme logoları ve eklenebilecek olanlar."
-
-msgid "Hand-picks the footer payment logos, or goes back to the automatic list."
-msgstr "Alt bilgideki ödeme logolarını elle seçer ya da otomatik listeye döner."
-
-msgid "Logo keys in order (built-in keys and a:<attachment ID>). Unknown keys are dropped."
-msgstr "Sıralı logo anahtarları (hazır anahtarlar ve a:<ek kimliği>). Bilinmeyen anahtarlar atılır."
-
-msgid "true returns to the automatic list; keys are then ignored."
-msgstr "true otomatik listeye döner; anahtarlar o zaman yok sayılır."
-
-msgid "The logos after the change."
-msgstr "Değişiklikten sonraki logolar."
-
-msgid "One row of the System Check."
-msgstr "Sistem Kontrolü'nün bir satırı."
-
-msgid "Check ID."
-msgstr "Kontrol kimliği."
-
-msgid "Package code; \"theme\" or empty for the theme."
-msgstr "Paket kodu; tema için \"theme\" ya da boş."
-
-msgid "Readable package name; null for the theme."
-msgstr "Okunur paket adı; tema için null."
-
-msgid "Group title."
-msgstr "Grup başlığı."
-
-msgid "What is checked."
-msgstr "Neyin kontrol edildiği."
-
-msgid "Result."
-msgstr "Sonuç."
-
-msgid "What was found; may be empty."
-msgstr "Bulunan durum; boş olabilir."
-
-msgid "Page that fixes it; null when there is none."
-msgstr "Düzelten sayfa; yoksa null."
-
-msgid "Button label for actionUrl; null for the default."
-msgstr "actionUrl düğmesinin metni; varsayılan için null."
-
-msgid "A fix applied through Flux AI / MCP."
-msgstr "Flux AI / MCP ile uygulanan bir düzeltme."
-
-msgid "When."
-msgstr "Ne zaman."
-
-msgid "User login."
-msgstr "Kullanıcı adı."
-
-msgid "The fix."
-msgstr "Düzeltme."
-
-msgid "Value sent; empty when none."
-msgstr "Gönderilen değer; yoksa boş."
-
-msgid "Value before."
-msgstr "Önceki değer."
-
-msgid "Value after."
-msgstr "Sonraki değer."
-
-msgid "The fix worked."
-msgstr "Düzeltme çalıştı."
-
-msgid "Result message."
-msgstr "Sonuç mesajı."
-
-msgid "The System Check: every plugin's checks plus the recent AI fixes. Run when asked."
-msgstr "Sistem Kontrolü: her eklentinin kontrolleri ve son yapay zekâ düzeltmeleri. İstenince çalışır."
-
-msgid "When the checks ran."
-msgstr "Kontrollerin çalıştığı an."
-
-msgid "Rows in group order, problems first inside a group."
-msgstr "Satırlar grup sırasıyla, grup içinde sorunlar önce."
-
-msgid "Flux SEO & MCP keeps a fix log."
-msgstr "SEO & MCP düzeltme günlüğü tutuyor."
-
-msgid "The last 20 fixes made through MCP, newest first."
-msgstr "MCP ile yapılan son 20 düzeltme, yeniden eskiye."
-
-msgid "Runs the System Check."
-msgstr "Sistem Kontrolü'nü çalıştırır."
-
-msgid "A previous theme whose settings, templates and styles can be copied to FluxWP."
-msgstr "Ayarları, şablonları ve stilleri FluxWP'ye kopyalanabilecek eski bir tema."
-
-msgid "Theme folder name."
-msgstr "Tema klasör adı."
-
-msgid "Last time it was migrated; null when never."
-msgstr "Son taşınma zamanı; hiç taşınmadıysa null."
-
-msgid "Previous themes that have data to copy (usually none)."
-msgstr "Kopyalanacak verisi olan eski temalar (çoğunlukla yok)."
-
-msgid "Copies the previous theme's settings, templates, parts and styles to this theme. The previous theme is not changed; same-named records here are not overwritten. Safe to repeat."
-msgstr "Eski temanın ayarlarını, şablonlarını, parçalarını ve stillerini bu temaya kopyalar. Eski tema değişmez; buradaki aynı adlı kayıtların üzerine yazılmaz. Tekrarlamak güvenlidir."
-
-msgid "Previous theme folder name (flxThemeMigrationSources.stylesheet)."
-msgstr "Eski tema klasör adı (flxThemeMigrationSources.stylesheet)."
-
-msgid "What was done."
-msgstr "Yapılanlar."
-
-msgid "Sign-in window: heading"
-msgstr "Giriş penceresi: başlık"
-
-msgid "Sign-in window: text under the heading"
-msgstr "Giriş penceresi: başlık altı metni"
-
-msgid "Sign-in window: picture label"
-msgstr "Giriş penceresi: resim etiketi"
-
-msgid "Sign-in window: picture title"
-msgstr "Giriş penceresi: resim başlığı"
-
-msgid "Sign-in window: picture text"
-msgstr "Giriş penceresi: resim metni"
-
-msgid "Flux GraphQL is not active, so FluxWP screens cannot open."
-msgstr "Flux GraphQL etkin değil, bu yüzden FluxWP ekranları açılamıyor."
-
-msgid "or with email"
-msgstr "veya e-posta ile"
-
-msgid "Sign-in window layout."
-msgstr "Giriş penceresi düzeni."
-
-msgid "Single column card."
-msgstr "Tek sütunlu kart."
-
-msgid "Picture panel on the left, form on the right."
-msgstr "Solda resimli panel, sağda form."
-
-msgid "Show the header logo at the top of the sign-in window."
-msgstr "Giriş penceresinin üstünde header logosu gösterilir."
-
-msgid "Sign-in window heading; empty uses the translated default."
-msgstr "Giriş penceresi başlığı; boşsa çevrilmiş varsayılan kullanılır."
-
-msgid "Translated default heading of the sign-in window."
-msgstr "Giriş penceresinin çevrilmiş varsayılan başlığı."
-
-msgid "Line under the sign-in window heading; empty shows none."
-msgstr "Giriş penceresi başlığının altındaki satır; boşsa gösterilmez."
-
-msgid "Picture of the split layout (attachment ID); 0 shows a colour panel."
-msgstr "Resimli düzenin resmi (ortam ID'si); 0 renkli panel gösterir."
-
-msgid "Preview URL of the picture; null without one."
-msgstr "Resmin önizleme adresi; resim yoksa null."
-
-msgid "Small label on the picture; empty hides it."
-msgstr "Resmin üstündeki küçük etiket; boşsa gizlenir."
-
-msgid "Big line on the picture."
-msgstr "Resmin üstündeki büyük satır."
-
-msgid "Sentence on the picture."
-msgstr "Resmin üstündeki cümle."
-
-msgid "Line under the heading; empty shows none."
-msgstr "Başlığın altındaki satır; boşsa gösterilmez."
-
-msgid "Picture attachment ID; 0 removes it."
-msgstr "Resmin ortam ID'si; 0 kaldırır."
-
-msgid "Small label on the picture."
-msgstr "Resmin üstündeki küçük etiket."
-
-msgid "Choose your account in the Google window. If it does not open, allow pop-ups for this site."
-msgstr "Google penceresinde hesabınızı seçin. Pencere açılmadıysa bu sitede açılır pencerelere izin verin."
-
-msgid "Signing you in with Google. If you have no account yet, we are creating one."
-msgstr "Google ile giriş yapılıyor. Hesabınız yoksa sizin için oluşturuluyor."
-
-msgid "This is taking longer than usual. You can wait a little more or cancel and try again."
-msgstr "Bu her zamankinden uzun sürüyor. Biraz daha bekleyebilir ya da iptal edip tekrar deneyebilirsiniz."
-
-msgid "Cancel"
-msgstr "İptal"
-
-msgid "terms of use"
-msgstr "kullanım şartlarını"
-
-msgid "privacy policy"
-msgstr "gizlilik ilkesini"
-
-msgid "I have read and accept the %1$s and the %2$s."
-msgstr "%1$s ve %2$s okudum, kabul ediyorum."
-
-msgid "Please accept the terms of use and the privacy policy to create an account."
-msgstr "Hesap oluşturmak için kullanım şartlarını ve gizlilik ilkesini kabul edin."

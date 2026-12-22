@@ -33,14 +33,14 @@
       ],
       "fontFamilies": [
         {
-          "slug": "heading", "name": "Nunito", "fontFamily": "Nunito, 'Segoe UI', system-ui, sans-serif",
+          "slug": "heading", "name": "Nunito", "fontFamily": "Nunito, 'Nunito Fallback', 'Segoe UI', system-ui, sans-serif",
           "fontFace": [
             { "fontFamily": "Nunito", "fontWeight": "600 900", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/nunito-latin-ext.woff2"], "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF" },
             { "fontFamily": "Nunito", "fontWeight": "600 900", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/nunito-latin.woff2"], "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" }
           ]
         },
         {
-          "slug": "body", "name": "Nunito Sans", "fontFamily": "'Nunito Sans', 'Segoe UI', system-ui, sans-serif",
+          "slug": "body", "name": "Nunito Sans", "fontFamily": "'Nunito Sans', 'Nunito Sans Fallback', 'Segoe UI', system-ui, sans-serif",
           "fontFace": [
             { "fontFamily": "Nunito Sans", "fontWeight": "400 700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/nunitosans-latin-ext.woff2"], "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF" },
             { "fontFamily": "Nunito Sans", "fontWeight": "400 700", "fontStyle": "normal", "fontDisplay": "swap", "src": ["file:./assets/fonts/nunitosans-latin.woff2"], "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" }
@@ -60,7 +60,8 @@
         { "slug": "medium", "name": "Orta", "size": "1.0625rem", "fluid": false },
         { "slug": "large", "name": "Büyük", "size": "1.375rem", "fluid": { "min": "1.2rem", "max": "1.375rem" } },
         { "slug": "x-large", "name": "Çok büyük", "size": "2.25rem", "fluid": { "min": "1.75rem", "max": "2.25rem" } },
-        { "slug": "xx-large", "name": "Dev", "size": "3.5rem", "fluid": { "min": "2.4rem", "max": "3.5rem" } }
+        { "slug": "xx-large", "name": "Dev", "size": "3.5rem", "fluid": { "min": "2.4rem", "max": "3.5rem" } },
+        { "slug": "display", "name": "Vitrin", "size": "4.5rem", "fluid": { "min": "2.75rem", "max": "4.5rem" } }
       ]
     },
     "spacing": {
@@ -74,8 +75,25 @@
         { "slug": "70", "name": "XXL", "size": "clamp(4.5rem, 9vw, 7rem)" }
       ]
     },
+    "border": {
+      "radiusSizes": [
+        { "slug": "control", "name": "Alan", "size": "12px" },
+        { "slug": "card", "name": "Kart", "size": "16px" },
+        { "slug": "media", "name": "Görsel", "size": "24px" },
+        { "slug": "pill", "name": "Hap", "size": "999px" }
+      ]
+    },
+    "shadow": {
+      "presets": [
+        { "slug": "card", "name": "Kart", "shadow": "0 10px 30px rgba(17,24,39,.08)" },
+        { "slug": "raised", "name": "Yüksek", "shadow": "0 22px 48px rgba(17,24,39,.16)" }
+      ]
+    },
     "custom": {
-      "dark": { "primary": "#3B82F6", "link": "#93C5FD" }, "radius": { "card": "16px", "media": "24px" }, "shadow": { "card": "0 10px 30px rgba(17,24,39,.08)" } }
+      "dark": { "primary": "#3B82F6", "link": "#93C5FD" },
+      "radius": { "control": "12px", "card": "16px", "media": "24px", "pill": "999px" },
+      "shadow": { "card": "var(--wp--preset--shadow--card)" }
+    }
   },
   "styles": {
     "color": { "background": "var:preset|color|base", "text": "var:preset|color|text" },
@@ -90,7 +108,7 @@
       "link": { "color": { "text": "var:preset|color|primary" }, ":hover": { "color": { "text": "var:preset|color|primary-dark" } } },
       "button": {
         "color": { "background": "var:preset|color|primary", "text": "var:preset|color|white" },
-        "border": { "radius": "999px" },
+        "border": { "radius": "var:custom|radius|pill" },
         "typography": { "fontFamily": "var:preset|font-family|heading", "fontWeight": "700", "fontSize": "var:preset|font-size|small" },
         "spacing": { "padding": { "top": "0.8em", "bottom": "0.8em", "left": "1.7em", "right": "1.7em" } },
         ":hover": { "color": { "background": "var:preset|color|primary-dark" } }

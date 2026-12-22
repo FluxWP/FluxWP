@@ -4191,3 +4191,567 @@ msgstr "セクション"
 msgctxt "block keyword"
 msgid "page"
 msgstr "ページ"
+
+msgid "Two to six figures with a few words each. The numbers are in the page itself, not counted up by a script."
+msgstr "2〜6個の数字に短い説明を添えます。数字はページ内に直接書かれ、スクリプトでカウントアップしません。"
+
+msgid "statistics"
+msgstr "統計"
+
+msgid "figures"
+msgstr "数字"
+
+msgid "impact"
+msgstr "成果"
+
+msgid "As it should be read: 1,240 or 98%."
+msgstr "読ませたいとおりに：1,240 や 98%。"
+
+msgid "What it counts"
+msgstr "何の数字か"
+
+msgid "Explanation"
+msgstr "説明"
+
+msgid "Source or date"
+msgstr "出典または日付"
+
+msgid "Where the numbers come from, such as \"Annual report 2025\"."
+msgstr "数字の出どころ。例：「2025年度活動報告」。"
+
+msgid "A year in our neighbourhood"
+msgstr "私たちの町の一年"
+
+msgid "meals served"
+msgstr "提供した食事"
+
+msgid "Cooked on 254 weekdays."
+msgstr "254日の平日に調理しました。"
+
+msgid "students supported"
+msgstr "支援した学生"
+
+msgid "Nineteen of them graduated this summer."
+msgstr "うち19人がこの夏に卒業しました。"
+
+msgid "villages visited"
+msgstr "訪問した村"
+
+msgid "By the mobile clinic, twice a month."
+msgstr "移動診療車で月2回。"
+
+msgid "goes to the work"
+msgstr "が活動に使われます"
+
+msgid "Six percent pays for the office."
+msgstr "6%は事務所の運営費です。"
+
+msgid "Source: annual report, audited"
+msgstr "出典：監査済み年次報告"
+
+msgid "Gallery"
+msgstr "ギャラリー"
+
+msgid "Pictures side by side. A click shows one large; the arrow keys go to the next."
+msgstr "画像を並べて表示。クリックで拡大し、矢印キーで次へ進みます。"
+
+msgid "photos"
+msgstr "写真"
+
+msgid "pictures"
+msgstr "画像"
+
+msgid "album"
+msgstr "アルバム"
+
+msgid "Grid"
+msgstr "グリッド"
+
+msgid "Mosaic"
+msgstr "モザイク"
+
+msgid "Strip that scrolls sideways"
+msgstr "横にスクロールする帯"
+
+msgid "Pictures"
+msgstr "画像"
+
+msgid "Show large on click"
+msgstr "クリックで拡大"
+
+msgid "From the kitchen, the classroom and the road"
+msgstr "台所、教室、そして道中から"
+
+msgid "Taken by our volunteers, with the consent of everyone you see."
+msgstr "ボランティアが撮影。写っている全員の同意を得ています。"
+
+msgid "The kitchen before noon"
+msgstr "昼前の台所"
+
+msgid "First lesson of the year"
+msgstr "年度最初の授業"
+
+msgid "The clinic on the road"
+msgstr "移動中の診療車"
+
+msgid "Packing the winter boxes"
+msgstr "冬の支援箱を詰める"
+
+msgid "Volunteers on a Friday"
+msgstr "金曜日のボランティア"
+
+msgid "The long table"
+msgstr "長い食卓"
+
+msgid "Show picture %d large"
+msgstr "画像 %d を拡大"
+
+msgid "Large picture"
+msgstr "拡大画像"
+
+msgid "Previous picture"
+msgstr "前の画像"
+
+msgid "Next picture"
+msgstr "次の画像"
+
+msgid "Quotes"
+msgstr "お客様の声"
+
+msgid "What members, customers or volunteers say, with their name and role."
+msgstr "会員、顧客、ボランティアの言葉を名前と肩書き付きで紹介します。"
+
+msgid "testimonials"
+msgstr "推薦の声"
+
+msgid "reviews"
+msgstr "レビュー"
+
+msgid "opinions"
+msgstr "意見"
+
+msgid "One at a time"
+msgstr "1件ずつ"
+
+msgid "Quote"
+msgstr "コメント"
+
+msgid "What was said"
+msgstr "発言内容"
+
+msgid "Without quotation marks; they are added."
+msgstr "引用符は不要です。自動で付きます。"
+
+msgid "Who they are"
+msgstr "どのような人か"
+
+msgid "In their own words"
+msgstr "本人の言葉で"
+
+msgid "I came for the soup and stayed for the people. Now I cook on Thursdays."
+msgstr "スープを目当てに来て、人に惹かれて残りました。今は木曜に料理しています。"
+
+msgid "Elif, 41"
+msgstr "エリフ、41歳"
+
+msgid "Volunteer since 2019"
+msgstr "2019年からボランティア"
+
+msgid "The scholarship paid for my books. The mentor kept me at university when I wanted to give up."
+msgstr "奨学金で本を買えました。やめたくなったとき、メンターが大学に引き止めてくれました。"
+
+msgid "Mert, 23"
+msgstr "メルト、23歳"
+
+msgid "Engineer, former scholar"
+msgstr "エンジニア、元奨学生"
+
+msgid "They send a short report every spring. I know exactly what my gift did."
+msgstr "毎年春に短い報告が届きます。寄付が何に役立ったかよくわかります。"
+
+msgid "Anna, 58"
+msgstr "アンナ、58歳"
+
+msgid "Monthly donor"
+msgstr "毎月の寄付者"
+
+msgid "Previous quote"
+msgstr "前のコメント"
+
+msgid "Next quote"
+msgstr "次のコメント"
+
+msgid "Logos"
+msgstr "ロゴ"
+
+msgid "Partners, supporters or the press. Each logo can link to its owner."
+msgstr "パートナー、支援者、報道機関。各ロゴから相手のサイトへリンクできます。"
+
+msgid "partners"
+msgstr "パートナー"
+
+msgid "sponsors"
+msgstr "スポンサー"
+
+msgid "brands"
+msgstr "ブランド"
+
+msgid "Moving row"
+msgstr "流れる列"
+
+msgid "Logo"
+msgstr "ロゴ"
+
+msgid "Read out for the logo; shown when there is no picture."
+msgstr "ロゴの読み上げ用。画像がないときはこの文字を表示します。"
+
+msgid "White ground behind the logos"
+msgstr "ロゴの背景を白に"
+
+msgid "Keeps dark logos visible on coloured sections and in dark mode."
+msgstr "色付きセクションやダークモードでも濃い色のロゴが見えます。"
+
+msgid "We work with"
+msgstr "協力団体"
+
+msgid "City library"
+msgstr "市立図書館"
+
+msgid "Harbour bakery"
+msgstr "港のパン屋"
+
+msgid "North clinic"
+msgstr "北クリニック"
+
+msgid "Green transport"
+msgstr "グリーン運輸"
+
+msgid "Open school"
+msgstr "オープンスクール"
+
+msgid "Stop the movement"
+msgstr "動きを止める"
+
+msgid "Products"
+msgstr "商品"
+
+msgid "A live list from the shop: picture, name and price. Hidden and private products stay out."
+msgstr "ショップから自動で取得：画像、名前、価格。非表示・非公開の商品は出ません。"
+
+msgid "shop"
+msgstr "ショップ"
+
+msgid "store"
+msgstr "ストア"
+
+msgid "prices"
+msgstr "価格"
+
+msgid "Row that scrolls sideways"
+msgstr "横にスクロールする列"
+
+msgid "Which products"
+msgstr "表示する商品"
+
+msgid "From our shop"
+msgstr "ショップから"
+
+msgid "Every purchase pays for a meal."
+msgstr "お買い物1回が1食分になります。"
+
+msgid "Sale"
+msgstr "セール"
+
+msgid "Sold out"
+msgstr "売り切れ"
+
+msgid "A form made in Flux Forms, with a heading and a few words beside it."
+msgstr "Flux Forms で作ったフォームに、見出しと短い文を添えます。"
+
+msgid "application"
+msgstr "申し込み"
+
+msgid "contact"
+msgstr "連絡"
+
+msgid "survey"
+msgstr "アンケート"
+
+msgid "Below the heading"
+msgstr "見出しの下"
+
+msgid "In a box beside the text"
+msgstr "文章の横の枠内"
+
+msgid "Good to know"
+msgstr "知っておきたいこと"
+
+msgid "Apply for the scholarship"
+msgstr "奨学金に申し込む"
+
+msgid "It takes about ten minutes."
+msgstr "所要時間は約10分です。"
+
+msgid "Have your student certificate at hand."
+msgstr "在学証明書をご用意ください。"
+
+msgid "We answer within two weeks."
+msgstr "2週間以内にお返事します。"
+
+msgid "Choose a form."
+msgstr "フォームを選んでください。"
+
+msgid "Newsletter"
+msgstr "ニュースレター"
+
+msgid "A short sign-up form in one line with its heading. The form is made in Flux Forms (an e-mail field and the consent)."
+msgstr "見出しの横に短い登録フォーム。フォームは Flux Forms で作成します（メール欄と同意）。"
+
+msgid "sign up"
+msgstr "登録"
+
+msgid "e-mail list"
+msgstr "メールリスト"
+
+msgid "subscribe"
+msgstr "購読"
+
+msgid "Sign-up form"
+msgstr "登録フォーム"
+
+msgid "Small print"
+msgstr "小さな注記"
+
+msgid "How often you write and how to stop, with a link to the privacy page."
+msgstr "配信頻度と停止方法。プライバシーページへのリンク付き。"
+
+msgid "One letter a month"
+msgstr "月に一通の便り"
+
+msgid "What we did, what it cost and where help is needed."
+msgstr "活動内容、かかった費用、助けが必要な場所をお伝えします。"
+
+msgid "You can stop with one click in every letter."
+msgstr "毎号のメールからワンクリックで停止できます。"
+
+msgid "Social accounts"
+msgstr "SNSアカウント"
+
+msgid "The accounts of the organisation profile, as icons or as cards. Nothing is loaded from the networks."
+msgstr "団体プロフィールのアカウントをアイコンまたはカードで表示。SNSからは何も読み込みません。"
+
+msgid "follow"
+msgstr "フォロー"
+
+msgid "Cards with the account name"
+msgstr "アカウント名付きカード"
+
+msgid "Follow our work"
+msgstr "活動をフォロー"
+
+msgid "Photos from the kitchen, news from the road."
+msgstr "台所の写真と、道中からの便り。"
+
+msgid "Prices"
+msgstr "料金"
+
+msgid "Two to four packages with their price and what they include; as cards or as a comparison table."
+msgstr "2〜4つのプランを価格と内容付きで。カードまたは比較表。"
+
+msgid "packages"
+msgstr "パッケージ"
+
+msgid "plans"
+msgstr "プラン"
+
+msgid "membership"
+msgstr "会員"
+
+msgid "Comparison table"
+msgstr "比較表"
+
+msgid "Packages"
+msgstr "パッケージ"
+
+msgid "Package"
+msgstr "パッケージ"
+
+msgid "For whom"
+msgstr "対象"
+
+msgid "Price"
+msgstr "価格"
+
+msgid "With the currency, as it should be read."
+msgstr "通貨を含め、読ませたいとおりに。"
+
+msgid "Per"
+msgstr "単位"
+
+msgid "Such as \"a month\" or \"once\"."
+msgstr "例：「月額」「1回」。"
+
+msgid "What it includes"
+msgstr "含まれるもの"
+
+msgid "One per line. In the table, lines with the same words share a row."
+msgstr "1行に1つ。表では同じ文言の行がまとまります。"
+
+msgid "Point this one out"
+msgstr "これを目立たせる"
+
+msgid "Such as \"Most chosen\"."
+msgstr "例：「一番人気」。"
+
+msgid "Become a member"
+msgstr "会員になる"
+
+msgid "Members decide at the general meeting and keep the kitchen open all year."
+msgstr "会員は総会で決定に参加し、台所を一年中支えます。"
+
+msgid "Friend"
+msgstr "フレンド"
+
+msgid "a month"
+msgstr "月額"
+
+msgid "Become a friend"
+msgstr "フレンドになる"
+
+msgid "Member"
+msgstr "メンバー"
+
+msgid "Most chosen"
+msgstr "一番人気"
+
+msgid "Supporter"
+msgstr "サポーター"
+
+msgid "Become a supporter"
+msgstr "サポーターになる"
+
+msgid "Rows and columns: opening hours, dates, technical data, a comparison. On phones it scrolls sideways and the first column stays."
+msgstr "行と列：受付時間、日程、仕様、比較。スマートフォンでは横にスクロールし、最初の列は固定されます。"
+
+msgid "rows"
+msgstr "行"
+
+msgid "comparison"
+msgstr "比較"
+
+msgid "hours"
+msgstr "時間"
+
+msgid "Comparison with one column pointed out"
+msgstr "1列を強調した比較"
+
+msgid "Column titles"
+msgstr "列の見出し"
+
+msgid "Column"
+msgstr "列"
+
+msgid "Row"
+msgstr "行"
+
+msgid "Write + for yes and - for no. Columns without a title are not shown."
+msgstr "「はい」は +、「いいえ」は - と入力。見出しのない列は表示されません。"
+
+msgid "Column 1"
+msgstr "列 1"
+
+msgid "Column 2"
+msgstr "列 2"
+
+msgid "Column 3"
+msgstr "列 3"
+
+msgid "Column 4"
+msgstr "列 4"
+
+msgid "Column 5"
+msgstr "列 5"
+
+msgid "Column 6"
+msgstr "列 6"
+
+msgid "Column to point out"
+msgstr "強調する列"
+
+msgid "Below the table"
+msgstr "表の下"
+
+msgid "When you can reach us"
+msgstr "ご連絡いただける時間"
+
+msgid "Day"
+msgstr "曜日"
+
+msgid "Office"
+msgstr "事務所"
+
+msgid "Monday to Thursday"
+msgstr "月曜〜木曜"
+
+msgid "Friday"
+msgstr "金曜"
+
+msgid "Saturday"
+msgstr "土曜"
+
+msgid "Your own file, YouTube or Vimeo. The player loads only after a click, so visitors are not followed before."
+msgstr "自分のファイル、YouTube、Vimeo に対応。プレーヤーはクリック後に読み込まれ、それまで訪問者は追跡されません。"
+
+msgid "film"
+msgstr "映像"
+
+msgid "Videos"
+msgstr "動画"
+
+msgid "Picture before it plays"
+msgstr "再生前の画像"
+
+msgid "A day in the kitchen"
+msgstr "台所の一日"
+
+msgid "From the first pot to the last plate"
+msgstr "最初の鍋から最後の一皿まで"
+
+msgid "A morning with the clinic"
+msgstr "診療車との朝"
+
+msgid "What a scholarship changes"
+msgstr "奨学金が変えるもの"
+
+msgid "Play: %s"
+msgstr "再生：%s"
+
+msgid "Notice"
+msgstr "お知らせ"
+
+msgid "A short message that stands out: changed hours, an urgent appeal, a warning about fraud."
+msgstr "目を引く短いメッセージ：時間変更、緊急のお願い、詐欺への注意。"
+
+msgid "announcement"
+msgstr "告知"
+
+msgid "warning"
+msgstr "警告"
+
+msgid "urgent"
+msgstr "緊急"
+
+msgid "Information"
+msgstr "情報"
+
+msgid "We never ask for card details on the phone"
+msgstr "電話でカード情報をお聞きすることはありません"
+
+msgid "If somebody calls in our name and asks for money, hang up and tell us."
+msgstr "私たちを名乗ってお金を求める電話があれば、切ってお知らせください。"
+
+msgid "Report a call"
+msgstr "電話を報告する"
+
+msgid "Warning:"
+msgstr "警告："

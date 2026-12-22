@@ -490,6 +490,9 @@ msgstr "كرون الخادم"
 msgid "Log In"
 msgstr "تسجيل الدخول"
 
+msgid "Log in or sign up"
+msgstr "تسجيل الدخول أو إنشاء حساب"
+
 msgid "Log in"
 msgstr "تسجيل الدخول"
 
@@ -1300,64 +1303,49 @@ msgstr "الشركة"
 msgid "Blog"
 msgstr "مدونة"
 
-msgctxt "context_dd7eb423550c"
-msgid "Primary"
+msgid "context_dd7eb423550cPrimary"
 msgstr "الابتدائية"
 
-msgctxt "context_dd7eb423550c"
-msgid "Primary dark"
+msgid "context_dd7eb423550cPrimary dark"
 msgstr "الظلام الابتدائي"
 
-msgctxt "context_dd7eb423550c"
-msgid "Accent"
+msgid "context_dd7eb423550cAccent"
 msgstr "لهجة"
 
-msgctxt "context_dd7eb423550c"
-msgid "Heading"
+msgid "context_dd7eb423550cHeading"
 msgstr "العنوان"
 
-msgctxt "context_dd7eb423550c"
-msgid "Text"
+msgid "context_dd7eb423550cText"
 msgstr "نص"
 
-msgctxt "context_dd7eb423550c"
-msgid "Light background"
+msgid "context_dd7eb423550cLight background"
 msgstr "خلفية فاتحة"
 
-msgctxt "context_dd7eb423550c"
-msgid "Lighter background"
+msgid "context_dd7eb423550cLighter background"
 msgstr "خلفية أخف"
 
-msgctxt "context_dd7eb423550c"
-msgid "Border"
+msgid "context_dd7eb423550cBorder"
 msgstr "الحدود"
 
-msgctxt "context_dd7eb423550c"
-msgid "White"
+msgid "context_dd7eb423550cWhite"
 msgstr "أبيض"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Indigo"
+msgid "context_5a4407eb92ceIndigo"
 msgstr "نيلي"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Charcoal"
+msgid "context_5a4407eb92ceCharcoal"
 msgstr "فحم"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Blue"
+msgid "context_5a4407eb92ceBlue"
 msgstr "أزرق"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Forest"
+msgid "context_5a4407eb92ceForest"
 msgstr "غابة"
 
-msgctxt "context_5a4407eb92ce"
-msgid "Petrol"
+msgid "context_5a4407eb92cePetrol"
 msgstr "بنزين"
 
-msgctxt "context_dd7eb423550c"
-msgid "Page background"
+msgid "context_dd7eb423550cPage background"
 msgstr "خلفية الصفحة"
 
 msgid "Store dashboard, customers, sales report and bank transfer with receipt"
@@ -1426,8 +1414,14 @@ msgstr "قائمة مختارة بعناية. يعود \"العودة إلى ا�
 msgid "SVG or transparent PNG is best; colored logos are shown in a white box on a dark footer."
 msgstr "SVG أو PNG الشفاف هو الأفضل؛ تظهر الشعارات الملونة في مربع أبيض على تذييل داكن."
 
+msgid "\\n%s. Hostinger › PHP Yapılandırması\\'ndan 8.2 veya üstünü seçin.\\n"
+msgstr " %s . Hostinger › PHP الإصدار 8.2 متاح الآن."
+
 msgid "Background pattern"
 msgstr "نمط الخلفية"
+
+msgid "\\nDots\\n"
+msgstr "النقاط"
 
 msgid "Leaves"
 msgstr "أوراق"
@@ -1441,15 +1435,1733 @@ msgstr "مقدمة الأخبار"
 msgid "Latest news, updates and articles."
 msgstr "آخر الأخبار والتحديثات والمقالات."
 
+msgid "\"Arama motorlarının bu siteyi dizine eklemesini engelle\" işaretli. Yayındaki sitede kaldırın."
+msgstr "تم تحديد \"تثبيط محركات البحث عن فهرسة هذا الموقع\". قم بإلغاء تحديده على الموقع المباشر."
+
+msgid "%1$d kritik sorun var: %2$s"
+msgstr "القضايا الحرجة في %1$d: %2$s"
+
+msgid "%1$s etkin, v%2$s. Flux Donate anahtarları buradan okur."
+msgstr "%1$s نشط، v%2$s. يقرأ Flux Donate المفاتيح منه."
+
+msgid "%d sorun"
+msgstr "قضايا %d"
+
+msgid "%s etkin."
+msgstr "%s نشط."
+
+msgid "%s kurulu ama etkin değil. Flux Donate anahtarları kendi Ödemeler ayarından okur."
+msgstr "تم تثبيت %s ولكنه غير نشط. يقرأ Flux Donate المفاتيح من إعدادات المدفوعات الخاصة به."
+
+msgid "%s. Hostinger › PHP Yapılandırması'ndan 8.1 veya üstünü seçin."
+msgstr "%s. اختر 8.1 أو الأحدث ضمن Hostinger › PHP Configuration."
+
+msgid "%s. Sertifika ve bağış tarihleri için İstanbul seçin."
+msgstr "%s. اختر إسطنبول حتى تكون مواعيد الشهادة والتبرع صحيحة."
+
+msgid "(isteğe bağlı)"
+msgstr "(اختياري)"
+
+msgid "/projeler/ adres kuralı yok, 404 verebilir."
+msgstr "قاعدة /projeler/ إعادة الكتابة مفقودة وقد تُرجع 404."
+
+msgid "1. Bağışını gönder"
+msgstr "1. أرسل تبرعك"
+
+msgid "1. Kapsam"
+msgstr "1. النطاق"
+
+msgid "2. Fidanın toprakla buluşsun"
+msgstr "2. تم زرع شتلتك"
+
+msgid "3. Sertifikanı al"
+msgstr "3. احصل على شهادتك"
+
+msgid "Ad, e-posta ve şifrenizi güncelleyin."
+msgstr "قم بتحديث اسمك والبريد الإلكتروني وكلمة المرور."
+
+msgid "Ailen için"
+msgstr "شتلة"
+
+msgid "Ailen İçin Fidan Dik"
+msgstr "ازرع شتلة لعائلتك"
+
+msgid "Ailen İçin Fidan Dik: sevdiklerin adına bir fidan dik, geleceğe birlikte nefes olalım."
+msgstr "ازرع شتلة لعائلتك: ازرع شتلة باسم أحبائك ودعنا نمنح المستقبل مجالاً للتنفس."
+
+msgid "Aktif Proje"
+msgstr "مشروع نشط"
+
+msgid "Aktif Projeler"
+msgstr "المشاريع النشطة"
+
+msgid "Aktif proje"
+msgstr "مشروع نشط"
+
+msgid "Alanya Ömer Özen Eğitim ve Araştırma İstasyonu (Orman Kampı)"
+msgstr "محطة ألانيا عمر أوزن للتعليم والأبحاث (مخيم الغابة)"
+
+msgid "Alıcı adı"
+msgstr "اسم المستلم"
+
+msgid "Ana sayfa"
+msgstr "الصفحة الرئيسية"
+
+msgid "Ara"
+msgstr "بحث"
+
+msgid "Aradığınız sayfa taşınmış ya da kaldırılmış olabilir. Arama yapabilir veya ana sayfaya dönebilirsiniz."
+msgstr "ربما تم نقل الصفحة التي تبحث عنها أو إزالتها. يمكنك البحث أو العودة إلى الصفحة الرئيسية."
+
+msgid "Arama motorları"
+msgstr "محركات البحث"
+
+msgid "Aç"
+msgstr "مفتوح"
+
+msgid "Açık ama bağlı bir Çerez Politikası sayfası yok."
+msgstr "قيد التشغيل، ولكن لا توجد صفحة مرتبطة بسياسة ملفات تعريف الارتباط."
+
+msgid "Açık, Çerez Politikası sayfasına bağlı."
+msgstr "قيد التشغيل، مرتبط بصفحة سياسة ملفات تعريف الارتباط."
+
+msgid "Açıklama"
+msgstr "مرجع"
+
+msgid "Ağaç Dikildi"
+msgstr "الأشجار المزروعة"
+
+msgid "Ağaç dikimlerinden atölyelere, temizlik hareketlerinden çevre bilincine kadar birçok etkinliğe birlikte katılalım."
+msgstr "من زراعة الأشجار إلى ورش العمل، ومن حملات التنظيف إلى الوعي البيئي، دعونا نشارك في العديد من الأحداث معًا."
+
+msgid "Ağaç ve orman sevgisini yaymak için çalışıyoruz"
+msgstr "نعمل على نشر حب الأشجار والغابات"
+
+msgid "Aşağıdaki bilgileri tek tıkla kopyalayıp bankanızın uygulamasına yapıştırabilirsiniz."
+msgstr "انسخ التفاصيل أدناه بنقرة واحدة وألصقها في تطبيقك المصرفي."
+
+msgid "Basın Bültenleri"
+msgstr "البيانات الصحفية"
+
+msgid "Basında Biz"
+msgstr "في الصحافة"
+
+msgid "Bağış"
+msgstr "التبرع"
+
+msgid "Bağış Yap"
+msgstr "تبرع"
+
+msgid "Bağış sayfası"
+msgstr "صفحة التبرع"
+
+msgid "Bağış sayfasında fidan paketleri ve kartla bağış"
+msgstr "حزم الشتلة وبطاقات التبرعات على صفحة التبرع"
+
+msgid "Bağış türleri, fidan paketleri, kartla bağış ve bağışçılar"
+msgstr "أنواع التبرعات وحزم الشتلات والتبرعات بالبطاقات والمتبرعين"
+
+msgid "Bağış ve iletişim formları"
+msgstr "نماذج التبرع والاتصال"
+
+msgid "Bağış özetiniz aşağıda. Ayrıntılar e-posta adresinize de gönderildi."
+msgstr "ملخص التبرع الخاص بك أدناه. كما تم إرسال التفاصيل إلى عنوان بريدك الإلكتروني."
+
+msgid "Bağış, KVKK, Çerez Politikası, Hesabım, Sepet ve Ödeme yayında."
+msgstr "يتم نشر التبرع وKVKK وسياسة ملفات تعريف الارتباط وحسابي وعربة التسوق والخروج."
+
+msgid "Bağışladığım fidanlar nereye dikiliyor?"
+msgstr "أين سيتم زرع شتلاتي المتبرع بها؟"
+
+msgid "Bağışlar"
+msgstr "التبرعات"
+
+msgid "Bağışlar Sayfasına dön"
+msgstr "العودة إلى التبرعات"
+
+msgid "Bağışlarınızı takip edin, adreslerinizi ve hesap bilgilerinizi tek yerden yönetin."
+msgstr "تتبع تبرعاتك وإدارة عناوينك وتفاصيل حسابك في مكان واحد."
+
+msgid "Bağışlarınızı ve durumlarını görün."
+msgstr "انظر تبرعاتك وحالتها."
+
+msgid "Bağışlarınızı, adreslerinizi ve hesap bilgilerinizi yönetmek için giriş yapın ya da birkaç saniyede hesap oluşturun."
+msgstr "قم بتسجيل الدخول لإدارة تبرعاتك وعناوينك وتفاصيل حسابك، أو قم بإنشاء حساب في ثوانٍ."
+
+msgid "Bağışın, gönüllülerimizle birlikte gerçekleştirdiğimiz"
+msgstr "تبرعك يصبح شتلة في"
+
+msgid "Bağışınızla yeni fidanlar dikiyor, yeşil alanları koruyoruz."
+msgstr "بتبرعكم نزرع شتلات جديدة ونحمي المساحات الخضراء."
+
+msgid "Başkası adına fidan bağışlayabilir miyim?"
+msgstr "هل يمكنني التبرع بشتلة نيابة عن شخص آخر؟"
+
+msgid "Beklenenden uzun süredir çalışmadı (5 dakikada bir olmalı)."
+msgstr "لم يتم تشغيله لفترة أطول من المتوقع (يجب تشغيله كل 5 دقائق)."
+
+msgid "Bilgi"
+msgstr "معلومات"
+
+msgid "Bilgilerinizi girin, siparişinizi güvenle tamamlayın."
+msgstr "أدخل التفاصيل الخاصة بك وأكمل طلبك بشكل آمن."
+
+msgid "Bir fidan 150 TL. Açıklama kısmına “fidan bağışı” ve adınızı yazmanız yeterli. 🌿"
+msgstr "الشتلة الواحدة هي 150 ليرة تركية. فقط اكتب \"fidan bağışı\" واسمك في الوصف. 🌿"
+
+msgid "Bir fidan 150 TL. Yukarıdaki IBAN’a Havale/EFT ile dilediğin kadar fidan için bağış yap. Açıklamaya “fidan bağışı” ve adını yaz."
+msgstr "الشتلة الواحدة هي 150 ليرة تركية. قم بإرسال تحويل مصرفي إلى رقم الحساب المصرفي الدولي (IBAN) أعلاه لعدد الشتلات الذي تريده. اكتب \"fidan bağışı\" واسمك في الوصف."
+
+msgid "Bir fidan bağışı 150 TL’dir. Dilediğiniz sayıda fidan için bağış yapabilirsiniz; örneğin 5 fidan 750 TL, 10 fidan 1.500 TL."
+msgstr "التبرع بالشتلة الواحدة هو 150 ليرة تركية. يمكنك التبرع بأي عدد تريده من الشتلات؛ على سبيل المثال، 5 شتلات بسعر 750 ليرة تركية و10 شتلات بسعر 1500 ليرة تركية."
+
+msgid "Bir fidan bağışı kaç TL?"
+msgstr "كم هو التبرع بالشتلة الواحدة؟"
+
+msgid "Bir fidan da senden olsun"
+msgstr "دع شتلة واحدة تكون لك"
+
+msgid "Bir fidanın nasıl dikildiğini merak ediyorsan"
+msgstr "غريبة كيف يتم زرع شتلة؟ انظر لدينا"
+
+msgid "Bir sayfa önbelleği etkin (WP_CACHE)."
+msgstr "ذاكرة التخزين المؤقت للصفحة نشطة (WP_CACHE)."
+
+msgid "Birlikte"
+msgstr "معًا"
+
+msgid "Birlikte Daha Büyük Bir Etki Yaratıyoruz"
+msgstr "معًا نصنع تأثيرًا أكبر"
+
+msgid "Biz Kimiz"
+msgstr "من نحن"
+
+msgid "Biz kimiz"
+msgstr "من نحن"
+
+msgid "Bizden Haberler"
+msgstr "أخبار منا"
+
+msgid "Bize Ulaşın"
+msgstr "اتصل بنا"
+
+msgid "Bize ulaşın"
+msgstr "تواصل معنا"
+
+msgid "Bizi Takip Edin"
+msgstr "تابعنا"
+
+msgid "Bol can suyu verin; gerekiyorsa bir destek kazığına gevşekçe bağlayın."
+msgstr "الماء بسخاء. إذا لزم الأمر، اربطها بشكل غير محكم بحصة الدعم."
+
+msgid "Bu sayfa bulunamadı"
+msgstr "لم يتم العثور على الصفحة"
+
+msgid "Bu sayfadaki IBAN’a Havale/EFT ile bağış gönderin, açıklamaya “fidan bağışı” ve adınızı yazın."
+msgstr "أرسل حوالة مصرفية إلى رقم IBAN في هذه الصفحة واكتب “fidan bağışı” واسمك في الوصف."
+
+msgid "Bu sayfanın metni derneğin onaylı politika metniyle değiştirilecektir."
+msgstr "سيتم استبدال نص هذه الصفحة بنص السياسة المعتمدة للجمعية."
+
+msgid "Bültenimize Katılın"
+msgstr "انضم إلى نشرتنا الإخبارية"
+
+msgid "Cron saatlerdir çalışmıyor. Hostinger'daki cron işini ve komut yolunu kontrol edin."
+msgstr "لم يتم تشغيل كرون لساعات. تحقق من وظيفة cron ومسار الأمر في Hostinger."
+
+msgid "DISABLE_WP_CRON açık: görevleri sunucu cron'u çalıştırıyor, ziyaretçi isteklerini yavaşlatmıyor."
+msgstr "DISABLE_WP_CRON قيد التشغيل: يتم تشغيل المهام من الخادم cron ولا تؤدي إلى إبطاء طلبات الزائرين."
+
+msgid "Daha fazla göster"
+msgstr "عرض المزيد"
+
+msgid "Daha fazla yeşil alan, daha temiz hava ve daha güçlü topluluklarla doğayla uyumlu, sağlıklı ve yaşanabilir şehirler mümkün. Bugünden başlayarak, yarınlar için birlikte çalışıyoruz."
+msgstr "ومع المزيد من المساحات الخضراء، والهواء النظيف، والمجتمعات القوية، يصبح من الممكن إنشاء مدن صحية وصالحة للعيش في انسجام مع الطبيعة. بدءًا من اليوم، سنعمل معًا من أجل الغد."
+
+msgid "Daha güçlü topluluk"
+msgstr "مجتمع أقوى"
+
+msgid "Daha temiz hava"
+msgstr "هواء أنظف"
+
+msgid "Daha temiz hava, daha yaşanabilir şehirler ve daha dirençli ormanlar için doğayı birlikte koruyor, yeşil alanları çoğaltıyoruz."
+msgstr "ومن أجل هواء أنظف، ومدن أكثر ملاءمة للعيش، وغابات أكثر مرونة، نحمي الطبيعة معًا ونزرع المساحات الخضراء."
+
+msgid "Daha yaşanabilir şehirler için"
+msgstr "من أجل مدن أكثر ملائمة للعيش"
+
+msgid "Daha yeşil bir Türkiye mümkün"
+msgstr "من الممكن أن تصبح تركيا أكثر خضرة"
+
+msgid "Daha çok yeşil alan"
+msgstr "المزيد من المساحات الخضراء"
+
+msgid "Dernek Tüzüğümüz"
+msgstr "لوائحنا الداخلية"
+
+msgid "Derneğimiz"
+msgstr "جمعيتنا"
+
+msgid "Derneğimizden haberler, duyurular ve makaleler."
+msgstr "الأخبار والإعلانات والمقالات من جمعيتنا."
+
+msgid "Desteklerinle daha fazla ağaç, daha temiz yaşam alanları ve daha güçlü projelere katkı sağla."
+msgstr "بدعمكم، ساعدونا في زراعة المزيد من الأشجار، وإنشاء مساحات معيشة أنظف، وبناء مشاريع أقوى."
+
+msgid "Devam Eden Etkinlikler"
+msgstr "الأحداث الجارية"
+
+msgid "Devam Eden Projelerimiz"
+msgstr "المشاريع الجارية"
+
+msgid "Devamını oku"
+msgstr "اقرأ المزيد"
+
+msgid "Dil Seçici"
+msgstr "محول اللغة"
+
+msgid "Dil seçimi"
+msgstr "اختيار اللغة"
+
+msgid "Diğer"
+msgstr "أخرى"
+
+msgid "Diğer etkinlikler"
+msgstr "أحداث أخرى"
+
+msgid "Doğal mirasımızı korumak ve daha yaşanabilir bir gelecek için çalışmalarımıza sen de katılabilirsin."
+msgstr "يمكنك أيضًا الانضمام إلى عملنا لحماية تراثنا الطبيعي وبناء مستقبل أكثر ملاءمة للعيش."
+
+msgid "Doğaya katkının birçok yolu var"
+msgstr "هناك طرق عديدة لرد الجميل للطبيعة"
+
+msgid "Doğayla uyumlu bir şehir mümkün"
+msgstr "من الممكن إنشاء مدينة متناغمة مع الطبيعة"
+
+msgid "Doğru dikilen fidan yıllarca yaşar. Kısa videoda adım adım izleyin."
+msgstr "تعيش الشتلة المزروعة بشكل صحيح لسنوات. شاهد الفيديو القصير خطوة بخطوة."
+
+msgid "Doğru dikilen fidan yıllarca yaşar. Videoda adım adım izleyin, kısaca şöyle:"
+msgstr "تعيش الشتلة المزروعة بشكل صحيح لسنوات. شاهد الفيديو خطوة بخطوة؛ باختصار:"
+
+msgid "Doğum günü, yeni doğan bir bebek, mezuniyet ya da bir yakının anısı… Sevdiklerin adına fidan bağışlayarak yıllarca yaşayacak bir hediye verebilirsin. Havale açıklamasına fidanın kimin adına dikileceğini yazman yeterli."
+msgstr "عيد ميلاد، أو مولود جديد، أو تخرج، أو ذكرى من تحب... تبرع بشتلة باسم شخص ما وقدم هدية تدوم لسنوات. ما عليك سوى كتابة اسم الشخص في وصف النقل."
+
+msgid "Doğum, düğün, mezuniyet ya da bir anma. Sevdiklerinizin adına dikilen her fidan, ormanlarımızda büyür."
+msgstr "ولادة أو عرس أو تخرج أو ذكرى. كل شتلة تزرع باسم من تحب تنمو في غاباتنا."
+
+msgid "Duyurular"
+msgstr "إعلانات"
+
+msgid "Düz (?p=123) adres kullanılıyor. \"Yazı adı\" seçin."
+msgstr "يتم استخدام العناوين العادية (?p=123). اختر \"اسم المشاركة\"."
+
+msgid "Düzeltme"
+msgstr "إصلاح"
+
+msgid "E-posta"
+msgstr "البريد الإلكتروني"
+
+msgid "E-posta gönderimi"
+msgstr "تسليم البريد الإلكتروني"
+
+msgid "E-posta ve telefon"
+msgstr "البريد الإلكتروني والهاتف"
+
+msgid "Ekip görev takibi"
+msgstr "تتبع مهام الفريق"
+
+msgid "Eklenti ara"
+msgstr "البحث في الإضافات"
+
+msgid "Eklenti yükle"
+msgstr "تحميل البرنامج المساعد"
+
+msgid "Eklentiler"
+msgstr "الإضافات"
+
+msgid "Eklentiler, zamanlanmış görevler ve temel ayarlar. Kırmızı satırlar sitenin bir bölümünün çalışmadığını, sarılar önerilen düzeltmeleri gösterir. Sayfa her açılışta yeniden kontrol eder."
+msgstr "المكونات الإضافية والمهام المجدولة والإعدادات الرئيسية. تعني الصفوف الحمراء أن جزءًا من الموقع لا يعمل؛ يوصى بالصفوف الصفراء للإصلاحات. يتم إعادة فحص الصفحة في كل مرة يتم فتحها."
+
+msgid "Eklentilerin, cron'un ve ayarların durumunu %s ekranından görebilirsiniz."
+msgstr "اطلع على حالة المكونات الإضافية والكرون والإعدادات على شاشة %s."
+
+msgid "Ekosistem koruma"
+msgstr "حماية النظام البيئي"
+
+msgid "Eksik ya da yayında değil: %s."
+msgstr "مفقود أو لم يتم نشره: %s."
+
+msgid "Etkin, v%1$s. Bu tema en az v%2$s ile test edildi; güncelleyin."
+msgstr "نشط، الخامس%1$s. تم اختبار هذا المظهر باستخدام الإصدار v%2$s أو الإصدارات الأحدث؛ يرجى التحديث."
+
+msgid "Etkin, v%s."
+msgstr "نشط، الخامس%s."
+
+msgid "Etkinlik"
+msgstr "حدث"
+
+msgid "Etkinlik Düzenlendi"
+msgstr "الأحداث التي عقدت"
+
+msgid "Etkinliklerden, yeni projelerimizden ve yeşil yarınlardan haberdar olun."
+msgstr "ابق على اطلاع بأحداثنا ومشاريعنا الجديدة ومستقبل أكثر خضرة."
+
+msgid "Etkinliğe Katıl"
+msgstr "انضم إلى حدث"
+
+msgid "Evet. Bağışladığınız fidanlar, adınıza ya da belirttiğiniz kişinin adına düzenlenen bir fidan sertifikasıyla kayıt altına alınır."
+msgstr "نعم. يتم تسجيل شتلاتك المتبرع بها بشهادة صادرة باسمك أو باسم الشخص الذي تحدده."
+
+msgid "Evet. Havale/EFT açıklamasına “fidan bağışı” ile birlikte fidanın adına dikileceği kişinin adını yazmanız yeterli. Doğum günü, anma ya da hediye için güzel bir seçenek."
+msgstr "نعم. اكتب \"fidan bağışı\" مع اسم الشخص في وصف التحويل. خيار جميل لأعياد الميلاد أو النصب التذكارية أو الهدايا."
+
+msgid "Evet. Kurumlar, okullar ve şirketler için toplu fidan bağışı ve birlikte fidan dikim etkinliği düzenliyoruz. Detaylar için iletişim sayfamızdan bize ulaşın."
+msgstr "نعم. نقوم بتنظيم تبرعات كبيرة بالشتلات وفعاليات مشتركة لزراعة الأشجار للمؤسسات والمدارس والشركات. تواصل معنا عبر صفحة اتصل بنا لمعرفة التفاصيل."
+
+msgid "Eğitim"
+msgstr "التعليم"
+
+msgid "Eğitim Etkinliklerimiz"
+msgstr "فعالياتنا التعليمية"
+
+msgid "Fatura ve teslimat adreslerinizi düzenleyin."
+msgstr "قم بتحرير عناوين الفواتير والشحن الخاصة بك."
+
+msgid "Fidan"
+msgstr "شتلة"
+
+msgid "Fidan Bağışı"
+msgstr "التبرع بالشتلات"
+
+msgid "Fidan Bağışı Yap"
+msgstr "تبرع بشتلة"
+
+msgid "Fidan Dikim Etkinliklerimiz"
+msgstr "فعاليات زراعة الأشجار لدينا"
+
+msgid "Fidan Dikim Videomuz"
+msgstr "فيديو زراعة الأشجار لدينا"
+
+msgid "Fidan Nasıl Dikilir?"
+msgstr "كيفية زرع شتلة"
+
+msgid "Fidan bağışları, Türkiye’nin farklı şehirlerinde düzenlediğimiz fidan dikim etkinliklerinde gönüllülerimizle birlikte toprakla buluşur. Her etkinliğin tarihi, konumu ve toplanan fidan sayısı"
+msgstr "يتم زراعة الشتلات المتبرع بها مع متطوعينا في فعاليات زراعة الأشجار التي ننظمها في مدن في جميع أنحاء تركيا. يتم نشر تاريخ وموقع وعدد الشتلات لكل حدث"
+
+msgid "Fidan bağışlarınızla yeni fidanlar dikiyor, yeşil alanları koruyor ve çevre eğitimlerini büyütüyoruz."
+msgstr "من خلال تبرعاتكم بالشتلات، نزرع شتلات جديدة ونحمي المساحات الخضراء وننمي تعليمنا البيئي."
+
+msgid "Fidan bağışı"
+msgstr "التبرع بالشتلات"
+
+msgid "Fidan bağışı hakkında sık sorulan sorular"
+msgstr "الأسئلة الشائعة حول التبرع بالشتلات"
+
+msgid "Fidan bağışı için sertifika alabilir miyim?"
+msgstr "هل يمكنني الحصول على شهادة لتبرعي بالشتلات؟"
+
+msgid "Fidan bağışı nasıl yapılır?"
+msgstr "كيف أتبرع بشتلة؟"
+
+msgid "Fidan bağışı yap"
+msgstr "تبرع بشتلة"
+
+msgid "Fidan bağışı yap, bir fidan da senden olsun"
+msgstr "تبرع بشتلة، لتكن واحدة لك"
+
+msgid "Fidan dikebilir, bağış yapabilir ya da etkinliklerimize katılabilirsin."
+msgstr "يمكنك زراعة شتلة أو التبرع أو الانضمام إلى فعالياتنا."
+
+msgid "Fidan dikim alanında el sallayan çocuklar"
+msgstr "أطفال يلوحون في موقع زراعة الأشجار"
+
+msgid "Fidan sertifikaları ve etkinlikler"
+msgstr "شهادات شتلة والأحداث"
+
+msgid "Bağış ve sipariş bildirimlerini WhatsApp’tan da gönderebilmemiz için."
+msgstr "حتى نتمكن أيضًا من إرسال تحديثات تبرعك وطلبك عبر WhatsApp."
+
+msgid "Fidanlar nerede dikiliyor?"
+msgstr "أين يتم زرع الشتلات؟"
+
+msgid "Fidanlar, Türkiye’nin farklı şehirlerinde düzenlediğimiz fidan dikim etkinliklerinde dikilir. Etkinliklerin konumu ve tarihi etkinlikler sayfamızda duyurulur."
+msgstr "يتم زرع الشتلات في فعاليات زراعة الأشجار التي ننظمها في مدن في جميع أنحاء تركيا. يتم الإعلان عن أماكن وتواريخ الأحداث على صفحة الأحداث لدينا."
+
+msgid "Fidanlarıyla poz veren dede ve torunları"
+msgstr "جد وأحفاده يقفون مع شتلاتهم"
+
+msgid "Fidanı, kök boğazı toprak seviyesinde kalacak şekilde dik yerleştirin."
+msgstr "ضع الشتلة في وضع مستقيم، بحيث تكون طوق الجذر على مستوى التربة."
+
+msgid "Formlar"
+msgstr "النماذج"
+
+msgid "GA4 ölçüm kimliği girilmemiş."
+msgstr "لم يتم إدخال رقم تعريف قياس \"إحصاءات Google\"‏ 4."
+
+msgid "Geciken görev"
+msgstr "المهام المتأخرة"
+
+msgid "Genel Merkez"
+msgstr "المكتب الرئيسي"
+
+msgid "Genel ayarlar"
+msgstr "الإعدادات العامة"
+
+msgid "Gerekli"
+msgstr "مطلوب"
+
+msgid "Gerekli sayfalar"
+msgstr "الصفحات المطلوبة"
+
+msgid "Gerçek cron"
+msgstr "كرون الخادم"
+
+msgid "Giriş Yap"
+msgstr "تسجيل الدخول"
+
+msgid "Giriş yap"
+msgstr "تسجيل الدخول"
+
+msgid "Gizlilik Sözleşmesi"
+msgstr "اتفاقية الخصوصية"
+
+msgid "Gönüllü"
+msgstr "المتطوعين"
+
+msgid "Gönüllü Ol"
+msgstr "متطوع"
+
+msgid "Gönüllülerimizle birlikte Türkiye’nin dört bir yanında fidan dikim etkinlikleri düzenliyoruz. Takvimi inceleyin, yerinizi ayırın."
+msgstr "نقوم بالتعاون مع متطوعينا بتنظيم فعاليات زراعة الأشجار في جميع أنحاء تركيا. تحقق من التقويم واحفظ مكانك."
+
+msgid "Gönüllülük"
+msgstr "التطوع"
+
+msgid "Gönüllülük, bağış, kurumsal iş birlikleri ve tüm sorularınız için buradayız."
+msgstr "نحن هنا للعمل التطوعي والتبرعات وشراكات الشركات وجميع أسئلتك."
+
+msgid "Görevler ziyaretçi geldikçe çalışıyor (WP-Cron). Ziyaret azken sertifika kuyruğu ve düzenli bağış yenilemeleri gecikir. Hostinger › Gelişmiş › Cron Jobs'a 5 dakikada bir şu komutu ekleyin: %s Sonra wp-config.php'ye define( 'DISABLE_WP_CRON', true ); yazın."
+msgstr "يتم تشغيل المهام فقط عند وصول الزوار (WP-Cron). مع قلة حركة المرور، يتم تأخير قائمة انتظار الشهادات وتجديد التبرعات المتكررة. أضف هذا الأمر ضمن Hostinger › متقدم › Cron Jobs، كل 5 دقائق: %s ثم قم بإضافةتعريف( 'DISABLE_WP_CRON', true ); إلى wp-config.php."
+
+msgid "Güncelle"
+msgstr "تحديث"
+
+msgid "Güvenli ödeme · iyzico"
+msgstr "الدفع الآمن · iyzico"
+
+msgid "Güvenli ödeme · %s"
+msgstr "الدفع الآمن · %s"
+
+msgid "Güvenlik"
+msgstr "الأمن"
+
+msgid "Haberler"
+msgstr "أخبار"
+
+msgid "Hakkımızda"
+msgstr "معلومات عنا"
+
+msgid "Hata"
+msgstr "خطأ"
+
+msgid "Havale / EFT ile Bağış"
+msgstr "التبرع عن طريق التحويل البنكي"
+
+msgid "Hazır güncellemeler"
+msgstr "تحديثات جاهزة"
+
+msgid "Henüz MCP ile yapılmış bir düzeltme yok."
+msgstr "لم يتم إجراء أي إصلاحات من خلال MCP حتى الآن."
+
+msgid "Henüz içerik bulunamadı."
+msgstr "لم يتم العثور على محتوى حتى الآن."
+
+msgid "Henüz içerik yok."
+msgstr "لا يوجد محتوى بعد."
+
+msgid "Henüz kayıt yok. Tema güncellemesinden sonraki ilk cron çalışmasında görünür; birkaç dakika sonra bu sayfayı yenileyin."
+msgstr "لا يوجد سجل حتى الآن. يظهر بعد تشغيل cron الأول بعد تحديث السمة؛ قم بإعادة تحميل هذه الصفحة في بضع دقائق."
+
+msgid "Hepsi en az bir kez uygulandı."
+msgstr "وقد تم تطبيق كل ذلك مرة واحدة على الأقل."
+
+msgid "Her fidan, adına ya da sevdiğin birinin adına düzenlenen bir fidan sertifikasıyla kayıt altına alınır."
+msgstr "يتم تسجيل كل شتلة بشهادة صادرة باسمك أو باسم شخص تحبه."
+
+msgid "Her şey yerinde"
+msgstr "كل شيء جيد"
+
+msgid "Hesabım"
+msgstr "حسابي"
+
+msgid "Hesabım sayfasında Kayıt ol açık."
+msgstr "تم تمكين التسجيل على حسابي."
+
+msgid "Hesabım sayfasında kayıt kapalı; yalnızca Giriş sekmesi görünür."
+msgstr "تم تعطيل التسجيل في حسابي؛ يتم عرض علامة التبويب تسجيل الدخول فقط."
+
+msgid "Hesabım, sepet ve ödeme sayfaları"
+msgstr "صفحات حسابي وعربة التسوق والخروج"
+
+msgid "Hesabın var mı? Giriş yaparak bağışlarını hesabından takip edebilirsin."
+msgstr "هل لديك حساب؟ قم بتسجيل الدخول لتتبع تبرعاتك من حسابك."
+
+msgid "Hesap oluşturma"
+msgstr "تسجيل الحساب"
+
+msgid "Hesap ve Sepet"
+msgstr "الحساب والعربة"
+
+msgid "Hiç uygulanmamış %1$d güncelleme var. Yeni kurulumda gerekmeyebilir; sitede ilgili sayfa eski görünüyorsa uygulayın. Liste: %2$s"
+msgstr "لم يتم تطبيق تحديثات %1$d مطلقًا. التثبيت الجديد قد لا يحتاج إليها؛ قم بتطبيق واحدة إذا كانت الصفحة ذات الصلة تبدو قديمة. القائمة: %2$s"
+
+msgid "Hoş geldiniz"
+msgstr "مرحبًا"
+
+msgid "Hızlı Bağlantılar"
+msgstr "روابط سريعة"
+
+msgid "KVKK"
+msgstr "إشعار الخصوصية"
+
+msgid "KVKK Aydınlatma Metni"
+msgstr "إشعار خصوصية KVKK"
+
+msgid "Kabul et"
+msgstr "قبول"
+
+msgid "Kalıcı bağlantılar"
+msgstr "الروابط الدائمة"
+
+msgid "Kampanya"
+msgstr "حملة"
+
+msgid "Kapalı. Analiz çerezi kullanılıyorsa KVKK gereği açık olmalı."
+msgstr "إيقاف. إذا تم استخدام ملفات تعريف الارتباط التحليلية، فإن KVKK يتطلب تشغيلها."
+
+msgid "Kapat"
+msgstr "إغلاق"
+
+msgid "Kart ile online fidan bağışı çok yakında açılacak."
+msgstr "التبرعات بالبطاقات عبر الإنترنت للشتلات ستأتي قريبًا."
+
+msgid "Kart ile Ödeme"
+msgstr "الدفع عن طريق البطاقة"
+
+msgid "Kart ile ödeme yakında"
+msgstr "مدفوعات البطاقة قريبا"
+
+msgid "Kartla bağış için bu sayfadaki bağış seçeneklerinden fidan paketini ya da tutarı seçip ödemeyi tamamlayın."
+msgstr "للتبرع بالبطاقة، اختر باقة شتلة أو مبلغًا من خيارات التبرع في هذه الصفحة وأكمل عملية الدفع."
+
+msgid "Katkı Yolları"
+msgstr "طرق المساهمة"
+
+msgid "Kaydı aç"
+msgstr "تمكين التسجيل"
+
+msgid "Kayıt Ol"
+msgstr "قم بالتسجيل"
+
+msgid "Kayıt ol"
+msgstr "قم بالتسجيل"
+
+msgid "Kayıtlı ödeme yöntemlerinizi yönetin."
+msgstr "إدارة طرق الدفع المحفوظة الخاصة بك."
+
+msgid "Kitaplığımız"
+msgstr "مكتبتنا"
+
+msgid "Kişiye Eğitim Verildi"
+msgstr "الناس المدربين"
+
+msgid "Kontrol: %s"
+msgstr "تم الفحص: %s"
+
+msgid "Kopyala"
+msgstr "نسخ"
+
+msgid "Kopyalandı ✓"
+msgstr "منقول ✓"
+
+msgid "Kullanıcı"
+msgstr "المستخدم"
+
+msgid "Kuralları yenile"
+msgstr "تحديث القواعد"
+
+msgid "Kurulu (v%s) ama etkin değil."
+msgstr "مثبت (v%s) ولكنه غير نشط."
+
+msgid "Kurulu değil."
+msgstr "غير مثبت."
+
+msgid "Kurum ya da okul olarak toplu fidan bağışı yapabilir miyiz?"
+msgstr "هل يمكن لشركتنا أو مدرستنا التبرع بكميات كبيرة من الشتلات؟"
+
+msgid "Kurumlar ve okullar için toplu fidan bağışı ve ortak dikim etkinlikleri için"
+msgstr "للتبرعات بالجملة بالشتلات وفعاليات الزراعة المشتركة للشركات والمدارس،"
+
+msgid "Kök topundan iki kat geniş ve derin bir çukur açın."
+msgstr "احفر حفرة يبلغ عرضها وعمقها ضعف حجم كرة الجذر."
+
+msgid "Kısa video"
+msgstr "فيديو قصير"
+
+msgid "LiteSpeed Cache etkin, ama görsel lazy load açık. Tema görselleri zaten geciktiriyor; açık kalırsa görseller her yenilemede boş görünüp sonradan gelir. LiteSpeed Cache › Sayfa Optimizasyonu › Medya › Lazy Load: Kapalı."
+msgstr "LiteSpeed ​​Cache نشط، ولكن التحميل البطيء للصور قيد التشغيل. السمة تقوم بالفعل بتحميل الصور بشكل بطيء؛ مع تشغيل كليهما، تظهر الصور فارغة عند كل إعادة تحميل. LiteSpeed ​​​​Cache › تحسين الصفحة › الوسائط › التحميل البطيء: متوقف."
+
+msgid "LiteSpeed Cache etkin."
+msgstr "ذاكرة التخزين المؤقت LiteSpeed نشطة."
+
+msgid "Makaleler"
+msgstr "مقالات"
+
+msgid "Mali Tablolar"
+msgstr "البيانات المالية"
+
+msgid "Marka İş Birlikleri"
+msgstr "شراكات العلامة التجارية"
+
+msgid "Mağaza"
+msgstr "تسوق"
+
+msgid "Merhaba %s, bağışların hesabına kaydedilir."
+msgstr "مرحبًا %s، تم حفظ تبرعاتك في حسابك."
+
+msgid "Merhaba, %s"
+msgstr "مرحبًا، %s"
+
+msgid "Mesafeli Satış Sözleşmesi"
+msgstr "اتفاقية البيع عن بعد"
+
+msgid "Nasıl Katkı Sağlayabilirsiniz?"
+msgstr "كيف يمكنك المساهمة؟"
+
+msgid "Ne aramıştınız?"
+msgstr "ما الذي تبحث عنه؟"
+
+msgid "Okullar ve ailelerle düzenlediğimiz etkinliklerde çocuklar fidanı toprakla buluşturmayı ve ormanı korumayı öğreniyor."
+msgstr "وفي المناسبات مع المدارس والعائلات، يتعلم الأطفال كيفية زراعة شتلة وحماية الغابة."
+
+msgid "Okullar, kurumlar ve gönüllülerle aynı sahada buluşuyor, her dikim gününü bir şenliğe dönüştürüyoruz."
+msgstr "نلتقي بالمدارس والمنظمات والمتطوعين في الميدان ونحول كل يوم زراعة إلى مهرجان."
+
+msgid "Okuma ayarları"
+msgstr "إعدادات القراءة"
+
+msgid "Onay"
+msgstr "تأكيد"
+
+msgid "Online kredi ve banka kartı ile bağış altyapımız çok yakında hizmetinizde. Şimdilik Havale/EFT ile bağış yapabilirsiniz."
+msgstr "ستأتي التبرعات عبر الإنترنت ببطاقات الائتمان والخصم قريبًا جدًا. في الوقت الحالي يمكنك التبرع عن طريق التحويل البنكي."
+
+msgid "Organizasyon Yapımız"
+msgstr "منظمتنا"
+
+msgid "Orman"
+msgstr "غابة"
+
+msgid "Orman koruma"
+msgstr "حماية الغابات"
+
+msgid "Ormanda ağaca kuş yuvası asan görevli ve çocuklar"
+msgstr "حارس يعلق بيت الطيور على شجرة مع الأطفال"
+
+msgid "Para birimi"
+msgstr "العملة"
+
+msgid "Politika metnini buraya yazın."
+msgstr "اكتب نص السياسة هنا."
+
+msgid "Popüler:"
+msgstr "شعبية:"
+
+msgid "Proje ·"
+msgstr "المشروع ·"
+
+msgid "Proje İş Birlikleri"
+msgstr "شراكات المشروع"
+
+msgid "Proje, haber, etkinlik ara…"
+msgstr "بحث المشاريع والأخبار والأحداث ..."
+
+msgid "Projeler menüsünden proje ekleyin; burada otomatik listelenir."
+msgstr "إضافة مشاريع من قائمة المشاريع. يتم سردها هنا تلقائيا."
+
+msgid "Projelerimiz"
+msgstr "مشاريعنا"
+
+msgid "Projelerimizi Keşfet"
+msgstr "استكشف مشاريعنا"
+
+msgid "Projeyi incele"
+msgstr "عرض المشروع"
+
+msgid "SEO, sitemap, schema ve tarayıcı önbelleği"
+msgstr "تحسين محركات البحث وخريطة الموقع والمخطط وذاكرة التخزين المؤقت للمتصفح"
+
+msgid "SMTP eklentisi yok. Sertifika ve bağış e-postaları spam'e düşebilir; WP Mail SMTP veya FluentSMTP ile dernek e-postasını bağlayın."
+msgstr "لا يوجد البرنامج المساعد SMTP. قد تصل رسائل البريد الإلكتروني الخاصة بالشهادات والتبرعات إلى البريد العشوائي؛ قم بتوصيل صندوق بريد الارتباط بـ WP Mail SMTP أو FluentSMTP."
+
+msgid "Saat dilimi"
+msgstr "المنطقة الزمنية"
+
+msgid "Satın aldığınız dosyaları indirin."
+msgstr "قم بتنزيل الملفات التي اشتريتها."
+
+msgid "Sayfa önbelleği"
+msgstr "ذاكرة التخزين المؤقت للصفحة"
+
+msgid "Sayfa önbelleği yok. Hostinger'da LiteSpeed Cache eklentisini kurup açın; site belirgin hızlanır."
+msgstr "لا توجد ذاكرة تخزين مؤقت للصفحة. تثبيت وتمكين LiteSpeed ​​Cache على Hostinger؛ يصبح الموقع أسرع بشكل ملحوظ."
+
+msgid "Sayfalar ve tema"
+msgstr "الصفحات والموضوع"
+
+msgid "Sepet"
+msgstr "عربة"
+
+msgid "Sepetinizi gözden geçirin; her alışveriş doğaya bir katkı."
+msgstr "قم بمراجعة سلة التسوق الخاصة بك؛ كل عملية شراء هي مساهمة في الطبيعة."
+
+msgid "Sevdiklerin adına bir fidan dik, geleceğe birlikte nefes olalım."
+msgstr "ازرع شتلة باسم أحبائك ودعنا نمنح المجال للمستقبل للتنفس."
+
+msgid "Sevdiklerin adına bir fidan dik, geleceğe birlikte nefes olalım. Projemizin tanıtım videosunu izle."
+msgstr "ازرع شتلة باسم أحبائك ودعنا نمنح المجال للمستقبل للتنفس. شاهد فيديو مشروعنا."
+
+msgid "Sevdiklerin adına fidan bağışı"
+msgstr "تبرع بشتلة لشخص عزيز عليك"
+
+msgid "Sipariş adımları"
+msgstr "خطوات الطلب"
+
+msgid "Sistem Kontrolü"
+msgstr "فحص النظام"
+
+msgid "Site Google'a açık."
+msgstr "الموقع مرئي لجوجل."
+
+msgid "Site Kurulumu"
+msgstr "إعداد الموقع"
+
+msgid "Site adresi http. Ödeme ve giriş için SSL açıp adresi https yapın."
+msgstr "يستخدم عنوان الموقع http. قم بتمكين SSL وقم بتبديل العنوان إلى https للدفع وتسجيل الدخول."
+
+msgid "Site adresi https."
+msgstr "يستخدم عنوان الموقع https."
+
+msgid "Site ayarları"
+msgstr "إعدادات الموقع"
+
+msgid "Site kurulumu"
+msgstr "إعداد الموقع"
+
+msgid "Sitede ara"
+msgstr "ابحث في الموقع"
+
+msgid "Sitemizin düzgün çalışması için zorunlu çerezler, ziyaretleri anlamak için ise yalnızca onay verirseniz analiz çerezleri kullanıyoruz."
+msgstr "نحن نستخدم ملفات تعريف الارتباط الأساسية لتشغيل موقعنا، وملفات تعريف الارتباط التحليلية لفهم الزيارات فقط في حالة موافقتك."
+
+msgid "Son Haberler"
+msgstr "آخر الأخبار"
+
+msgid "Son bağışlar"
+msgstr "التبرعات الأخيرة"
+
+msgid "Son düzeltmeler (yapay zekâ / MCP)"
+msgstr "الإصلاحات الأخيرة (AI / MCP)"
+
+msgid "Son çalışma"
+msgstr "التشغيل الأخير"
+
+msgid "Sonbahar"
+msgstr "الخريف"
+
+msgid "Sonraki"
+msgstr "التالي"
+
+msgid "Sonuç"
+msgstr "النتيجة"
+
+msgid "TL IBAN"
+msgstr "جرب رقم الحساب المصرفي الدولي"
+
+msgid "Tamam"
+msgstr "حسنًا"
+
+msgid "Tamamlanan Projelerimiz"
+msgstr "المشاريع المنجزة"
+
+msgid "Tek Seferlik ve Düzenli Bağış"
+msgstr "التبرعات لمرة واحدة ومنتظمة"
+
+msgid "Telefon"
+msgstr "الهاتف"
+
+msgid "Telefon ekle"
+msgstr "إضافة هاتف"
+
+msgid "Telefon numaranı ekle, bildirimleri WhatsApp’tan da alabilirsin."
+msgstr "أضف رقم هاتفك لتلقي التحديثات أيضًا عبر WhatsApp."
+
+msgid "Telefon numarası geçersiz görünüyor. Örnek: 0532 123 45 67"
+msgstr "يبدو رقم الهاتف غير صالح. مثال: +90 532 123 45 67"
+
+msgid "Telefonla bağış ve arama kayıtları"
+msgstr "التبرعات الهاتفية وسجلات المكالمات"
+
+msgid "Tema"
+msgstr "الموضوع"
+
+msgid "Tema Ayarları"
+msgstr "إعدادات الموضوع"
+
+msgid "Temel Hedeflerimiz"
+msgstr "أهدافنا الأساسية"
+
+msgid "Temel kurulum hiç çalıştırılmadı; sayfalar ve menü eksik olabilir."
+msgstr "لم يتم تشغيل الإعداد الأساسي مطلقًا؛ قد تكون الصفحات والقائمة مفقودة."
+
+msgid "Temel kurulum çalıştırıldı."
+msgstr "تم تشغيل الإعداد الأساسي."
+
+msgid "Temizlik Çalışması"
+msgstr "محركات التنظيف"
+
+msgid "Teslimat ve İade Şartları"
+msgstr "سياسة التسليم واسترداد الأموال"
+
+msgid "Teşekkürler, bağışınız alındı"
+msgstr "شكرا لك، لقد تم استلام تبرعك"
+
+msgid "Topluluğumuzdan"
+msgstr "من مجتمعنا"
+
+msgid "TranslatePress, Polylang veya WPML ile eklenen dilleri gösterir. Tek dil varsa görünmez."
+msgstr "يعرض اللغات المضافة باستخدام TranslatePress، أو Polylang، أو WPML. مخفي عندما تكون هناك لغة واحدة فقط."
+
+msgid "Tüm Haberler"
+msgstr "كل الأخبار"
+
+msgid "Tüm Katkı Yolları"
+msgstr "جميع طرق المساهمة"
+
+msgid "Tüm Projeler"
+msgstr "جميع المشاريع"
+
+msgid "Tüm Çalışmalarımız"
+msgstr "جميع أعمالنا"
+
+msgid "Tümünü gör"
+msgstr "عرض الكل"
+
+msgid "Türkiye için"
+msgstr "بالنسبة لتركيا،"
+
+msgid "Uyarı"
+msgstr "تحذير"
+
+msgid "Vakti 15 dakikadan fazla geçmiş %1$d görev var: %2$s"
+msgstr "تأخرت مهام %1$d لأكثر من 15 دقيقة: %2$s"
+
+msgid "Vakti geçmiş görev yok."
+msgstr "لا توجد مهام متأخرة."
+
+msgid "Vergi Muafiyeti"
+msgstr "الإعفاء الضريبي"
+
+msgid "Videoyu oynat"
+msgstr "تشغيل الفيديو"
+
+msgid "WooCommerce hesap simgesi ve mini sepet. WooCommerce kapalıysa görünmez."
+msgstr "أيقونة حساب WooCommerce والعربة الصغيرة. مخفي عندما يكون WooCommerce غير نشط."
+
+msgid "WooCommerce para birimi %s. Türk lirası seçin."
+msgstr "عملة WooCommerce هي %s. اختر الليرة التركية."
+
+msgid "Yakında"
+msgstr "قريبا"
+
+msgid "Yalnızca bunları göster (tekrar tıklayınca hepsi)"
+msgstr "إظهار هذه فقط (انقر مرة أخرى للكل)"
+
+msgid "Yalnızca zorunlu"
+msgstr "أساسية فقط"
+
+msgid "Yayınlar"
+msgstr "المنشورات"
+
+msgid "Yazı adı yapısı; /projeler/ ve /etkinlikler/ adresleri tanımlı."
+msgstr "هيكل اسم المشاركة؛ تم تسجيل العناوين /projeler/ و/etkinlikler/."
+
+msgid "Yazılar menüsünden haber ekleyin; burada otomatik listelenir."
+msgstr "إضافة أخبار من قائمة المشاركات. يتم سردها هنا تلقائيا."
+
+msgid "Yeniden kontrol et"
+msgstr "تحقق مرة أخرى"
+
+msgid "Yeşil Kütüphane"
+msgstr "المكتبة الخضراء"
+
+msgid "YouTube'da izle"
+msgstr "شاهد على يوتيوب"
+
+msgid "Yükleniyor…"
+msgstr "جارٍ التحميل..."
+
+msgid "Zaman"
+msgstr "الوقت"
+
+msgid "Zamanlanmış görevler (cron)"
+msgstr "المهام المجدولة (كرون)"
+
+msgid "Ziyaret az olduğu için uzun süredir çalışmadı."
+msgstr "لم يتم تشغيله لفترة من الوقت بسبب انخفاض حركة المرور."
+
+msgid "başladı"
+msgstr "بدأ"
+
+msgid "bir fidan"
+msgstr "لعائلتك"
+
+msgid "bir gelecek"
+msgstr "المستقبل"
+
+msgid "bize ulaşın"
+msgstr "اتصل بنا"
+
+msgid "daha yeşil"
+msgstr "أكثر اخضرارا"
+
+msgid "dikim dönemi"
+msgstr "موسم الزراعة"
+
+msgid "dikiyor, birlikte büyütüyoruz"
+msgstr "نحن نزرع وننمو"
+
+msgid "doğayı"
+msgstr "الطبيعة"
+
+msgid "etkinlikler sayfamızda"
+msgstr "صفحة الأحداث لدينا"
+
+msgid "fidan dikim etkinliklerinde"
+msgstr "فعاليات زراعة الأشجار"
+
+msgid "fidan dikim videomuza"
+msgstr "فيديو زراعة الاشجار"
+
+msgid "fidan nasıl dikilir"
+msgstr "كيفية زرع شتلة"
+
+msgid "fidana dönüşür."
+msgstr "نعقد مع متطوعينا."
+
+msgid "göz at."
+msgstr "."
+
+msgid "iyzico eklentisi kurulu değil. Sorun değil: Flux Donate iyzico anahtarlarını kendi Ödemeler ayarından okur."
+msgstr "لم يتم تثبيت البرنامج المساعد iyzico. هذا جيد: يقرأ Flux Donate مفاتيح iyzico من إعدادات المدفوعات الخاصة به."
+
+msgid "iyzico ile Öde, Mastercard, Visa, American Express, Troy"
+msgstr "ادفع باستخدام iyzico وMastercard وVisa وAmerican Express وTroy"
+
+msgid "keşfediyoruz"
+msgstr "مع الأطفال"
+
+msgid "ormanların"
+msgstr "واقفاً"
+
+msgid "rehberimize ve"
+msgstr "دليل ولدينا"
+
+msgid "v%s ve sonrası kendi kontrollerini bu ekrana ekler."
+msgstr "v%s وقاموا لاحقًا بإضافة الشيكات الخاصة بهم إلى هذه الشاشة."
+
+msgid "veya"
+msgstr "أو"
+
+msgid "yanındayız"
+msgstr "بواسطة غاباتنا"
+
+msgid "yayınlanır."
+msgstr "."
+
+msgid "Çalışmalarımız"
+msgstr "عملنا"
+
+msgid "Çerez Politikası"
+msgstr "سياسة ملفات تعريف الارتباط"
+
+msgid "Çerez banner'ı"
+msgstr "راية ملفات تعريف الارتباط"
+
+msgid "Çerez banner'ı başlığı"
+msgstr "عنوان لافتة ملفات تعريف الارتباط"
+
+msgid "Çerez banner'ı metni"
+msgstr "نص شعار ملفات تعريف الارتباط"
+
+msgid "Çerez banner'ı: kabul düğmesi"
+msgstr "شعار ملفات تعريف الارتباط: زر القبول"
+
+msgid "Çerez banner'ı: politika bağlantısı"
+msgstr "شعار ملفات تعريف الارتباط: رابط السياسة"
+
+msgid "Çerez banner'ı: yalnızca zorunlu düğmesi"
+msgstr "لافتة ملفات تعريف الارتباط: الزر الوحيد الضروري"
+
+msgid "Çerez tercihlerini değiştir"
+msgstr "تغيير تفضيلات ملفات تعريف الارتباط"
+
+msgid "Çerezleri kullanıyoruz"
+msgstr "نحن نستخدم ملفات تعريف الارتباط"
+
+msgid "Çevre eğitimi"
+msgstr "التعليم البيئي"
+
+msgid "Çocuk Koruma Politikası"
+msgstr "سياسة حماية الطفل"
+
+msgid "Çocuklarla"
+msgstr "الاستكشاف"
+
+msgid "Çocuklarla birlikte toprağa fidan dikimi"
+msgstr "زرع شتلة مع الأطفال"
+
+msgid "Çukuru toprakla doldurun, hava boşluğu kalmaması için hafifçe bastırın."
+msgstr "املأ الحفرة بالتربة واضغط برفق حتى لا تبقى جيوب هوائية."
+
+msgid "Çıkış yap"
+msgstr "تسجيل الخروج"
+
+msgid "Ödeme"
+msgstr "الخروج"
+
+msgid "Ödemeler"
+msgstr "المدفوعات"
+
+msgid "Önce → Sonra"
+msgstr "قبل → بعد"
+
+msgid "Önceki"
+msgstr "السابق"
+
+msgid "Öne Çıkan"
+msgstr "مميز"
+
+msgid "Öne Çıkan Projeler"
+msgstr "مشاريع مميزة"
+
+msgid "Üye Aidatı ve Bağış"
+msgstr "رسوم العضوية والتبرع"
+
+msgid "Üç adımda doğaya bir fidan kazandır. Bağışların fidan dikim etkinliklerimizde fidana dönüşür."
+msgstr "امنح الطبيعة شتلة في ثلاث خطوات. تبرعاتك تصبح شتلات في فعاليات زراعة الأشجار لدينا."
+
+msgid "İletişim"
+msgstr "الاتصال"
+
+msgid "İlk fidan dikim etkinliğime arkadaşlarımla katıldım. Hem çok şey öğrendik hem de diktiğimiz fidanların büyüdüğünü görmek inanılmaz bir duygu."
+msgstr "لقد انضممت إلى أول فعالية لزراعة الأشجار مع أصدقائي. لقد تعلمنا الكثير، ومشاهدة الشتلات التي زرعناها وهي تنمو هو شعور لا يصدق."
+
+msgid "İstanbul Şubemiz ve İl Temsilciliği"
+msgstr "فرعنا في اسطنبول ومكتبنا الإقليمي"
+
+msgid "İstanbul Şubesi"
+msgstr "فرع اسطنبول"
+
+msgid "İsteğe bağlı"
+msgstr "اختياري"
+
+msgid "Genel"
+msgstr "عام"
+
+msgid "Ön ayarlar"
+msgstr "الإعدادات المسبقة"
+
+msgid "Ön ayar; kurum profili, eklenti ayarları, renkler, header/footer, şablonlar, sayfalar ve menülerle siteyi tek adımda kurar. Panelden yaptığınız değişikliklerin üzerine yazılmaz; güncellemeler tek tek onayınızla uygulanır."
+msgstr "يقوم الإعداد المسبق بإعداد الموقع في خطوة واحدة باستخدام الملف التعريفي للمؤسسة وإعدادات المكونات الإضافية والألوان والرأس/التذييل والقوالب والصفحات والقوائم. لا يتم الكتابة فوق التغييرات التي تجريها في اللوحة أبدًا؛ يتم تطبيق التحديثات واحدًا تلو الآخر بموافقتك."
+
+msgid "Görünüm"
+msgstr "المظهر"
+
+msgid "Site türü"
+msgstr "نوع الموقع"
+
+msgid "Mağaza: Siparişler, Mağazaya dön"
+msgstr "تسوق: الطلبات، العودة إلى المتجر"
+
+msgid "Bağış: Bağışlar, Bağış Yap düğmesi, bağış sayfasına dönüş"
+msgstr "التبرع: التبرعات، زر التبرع، العودة إلى صفحة التبرع"
+
+msgid "Hesabım, sepet ve mobil menüdeki metinleri belirler."
+msgstr "يضبط الصياغة في حسابي وسلة التسوق وقائمة الهاتف المحمول."
+
+msgid "Ayarları kaydet"
+msgstr "حفظ الإعدادات"
+
+msgid "Siparişlerinizi, adreslerinizi ve hesap bilgilerinizi yönetmek için giriş yapın ya da birkaç saniyede hesap oluşturun."
+msgstr "قم بتسجيل الدخول لإدارة طلباتك وعناوينك وتفاصيل حسابك، أو قم بإنشاء حساب في ثوانٍ."
+
+msgid "Siparişlerinizi takip edin, adreslerinizi ve hesap bilgilerinizi tek yerden yönetin."
+msgstr "تتبع طلباتك وإدارة عناوينك وتفاصيل حسابك في مكان واحد."
+
+msgid "Teşekkürler, siparişiniz alındı"
+msgstr "شكرا لك، لقد تم استلام طلبك"
+
+msgid "Sipariş özetiniz aşağıda. Ayrıntılar e-posta adresinize de gönderildi."
+msgstr "ملخص طلبك أدناه. تم إرسال التفاصيل أيضًا إلى عنوان بريدك الإلكتروني."
+
+msgid "Sepetinizi gözden geçirin, ardından ödemeye geçin."
+msgstr "قم بمراجعة سلة التسوق الخاصة بك، ثم انتقل إلى الخروج."
+
+msgid "Bağışa devam et"
+msgstr "استمر في التبرع"
+
+msgid "Bağış yap"
+msgstr "تبرع"
+
+msgid "Alışverişe devam et"
+msgstr "مواصلة التسوق"
+
+msgid "Mağazaya git"
+msgstr "اذهب إلى المتجر"
+
+msgid "Siparişlerinizi ve durumlarını görün."
+msgstr "انظر طلباتك وحالتها."
+
+msgid "Son siparişler"
+msgstr "الطلبات الأخيرة"
+
+msgid "Ürün, yazı, sayfa ara…"
+msgstr "البحث عن المنتجات والمشاركات والصفحات..."
+
+msgid "Yazı adı yapısı."
+msgstr "هيكل اسم المشاركة."
+
+msgid "Hesabım, Sepet ve Ödeme yayında."
+msgstr "تم نشر حسابي وسلة التسوق والخروج."
+
+msgid "Tema ayarları kopyalandı (%d alan)."
+msgstr "تم نسخ إعدادات السمة (حقول %d)."
+
+msgid "Ek CSS kopyalandı."
+msgstr "تم نسخ CSS الإضافي."
+
+msgid "Site Editor kayıtları kopyalandı (%d şablon, parça ya da stil)."
+msgstr "تم نسخ سجلات محرر الموقع (قوالب أو أجزاء أو أنماط %d)."
+
+msgid "Taşınacak yeni bir şey yoktu."
+msgstr "ولم يكن هناك جديد للهجرة."
+
+msgid "Yetkiniz yok."
+msgstr "لا يسمح لك أن تفعل هذا."
+
+msgid "Eski temadan taşındı."
+msgstr "هاجر من الموضوع السابق."
+
+msgid "Eski temadan taşı"
+msgstr "الهجرة من الموضوع السابق"
+
+msgid "Eski temanın ayarlarını (logo, menüler, ek CSS) ve Site Editor'de kaydettiğiniz şablon, parça ve stilleri bu temaya kopyalar. Eski temaya dokunulmaz; bu temada aynı adlı kayıt varsa üzerine yazılmaz."
+msgstr "ينسخ إعدادات السمة السابقة (الشعار والقوائم وCSS الإضافية) والقوالب والأجزاء والأنماط التي حفظتها في محرر الموقع إلى هذه السمة. الموضوع السابق لم يمس؛ لا تتم الكتابة فوق السجلات التي تحمل نفس الاسم في هذا الموضوع."
+
+msgid "%s temasından taşı"
+msgstr "الترحيل من %s"
+
+msgid "%1$s temasından yeniden taşı (son: %2$s)"
+msgstr "الترحيل من %1$s مرة أخرى (الأخير: %2$s)"
+
+msgid "Yeni sezon"
+msgstr "موسم جديد"
+
+msgid "Günlük hayat için sade ve kaliteli ürünler"
+msgstr "منتجات بسيطة وعالية الجودة للحياة اليومية"
+
+msgid "Özenle seçilmiş ürünler, hızlı teslimat ve kolay iade."
+msgstr "منتجات مختارة بعناية، توصيل سريع وإرجاع سهل."
+
+msgid "Alışverişe başla"
+msgstr "ابدأ بالتسوق"
+
+msgid "Hızlı teslimat"
+msgstr "تسليم سريع"
+
+msgid "Siparişleriniz özenle paketlenir ve kısa sürede yola çıkar."
+msgstr "يتم تعبئة طلباتك بعناية وشحنها بسرعة."
+
+msgid "Kolay iade"
+msgstr "عوائد سهلة"
+
+msgid "Beğenmediğiniz ürünü 14 gün içinde ücretsiz iade edebilirsiniz."
+msgstr "قم بإرجاع أي منتج لا يعجبك مجانًا خلال 14 يومًا."
+
+msgid "Güvenli ödeme"
+msgstr "الدفع الآمن"
+
+msgid "Kartla ya da havale ile güvenle ödeme yapın."
+msgstr "ادفع بشكل آمن عن طريق البطاقة أو التحويل المصرفي."
+
+msgid "Öne çıkan ürünler"
+msgstr "منتجات مميزة"
+
+msgid "Tümünü gör →"
+msgstr "شاهد الكل →"
+
+msgid "Blogdan"
+msgstr "من المدونة"
+
+msgid "Henüz yazı yok."
+msgstr "لا توجد مشاركات حتى الآن."
+
+msgid "Son yazılar"
+msgstr "المشاركات الأخيرة"
+
+msgid "Tüm ürünler"
+msgstr "جميع المنتجات"
+
+msgid "Kurumsal"
+msgstr "الشركة"
+
+msgid "Color nameAna renk"
+msgstr "الابتدائية"
+
+msgid "Color nameKoyu ana renk"
+msgstr "الظلام الابتدائي"
+
+msgid "Color nameVurgu"
+msgstr "لهجة"
+
+msgid "Color nameBaşlık"
+msgstr "العنوان"
+
+msgid "Color nameMetin"
+msgstr "نص"
+
+msgid "Color nameAçık zemin"
+msgstr "خلفية فاتحة"
+
+msgid "Color nameÇok açık zemin"
+msgstr "خلفية أخف"
+
+msgid "Color nameÇizgi"
+msgstr "الحدود"
+
+msgid "Color nameBeyaz"
+msgstr "أبيض"
+
+msgid "Style variation nameİndigo"
+msgstr "نيلي"
+
+msgid "Style variation nameAntrasit"
+msgstr "فحم"
+
+msgid "Style variation nameMavi"
+msgstr "أزرق"
+
+msgid "Style variation nameOrman"
+msgstr "غابة"
+
+msgid "Style variation namePetrol"
+msgstr "بنزين"
+
+msgid "Color nameSayfa zemini"
+msgstr "خلفية الصفحة"
+
+msgid "Mağaza paneli, müşteriler, satış raporu ve dekontlu Havale/EFT"
+msgstr "لوحة تحكم المتجر والعملاء وتقرير المبيعات والتحويل البنكي مع الإيصال"
+
+msgid "İletişim formları"
+msgstr "نماذج الاتصال"
+
+msgid "WhatsApp sohbetleri ve arama kayıtları"
+msgstr "محادثات الواتساب وسجلات المكالمات"
+
+msgid "Görevler ziyaretçi geldikçe çalışıyor (WP-Cron). Ziyaret azken e-postalar ve zamanlanmış işler gecikir. Hostinger › Gelişmiş › Cron Jobs'a 5 dakikada bir şu komutu ekleyin: %s Sonra wp-config.php'ye define( 'DISABLE_WP_CRON', true ); yazın."
+msgstr "يتم تشغيل المهام فقط عند وصول الزوار (WP-Cron). مع انخفاض حركة المرور، يتم تأخير رسائل البريد الإلكتروني والمهام المجدولة. أضف هذا الأمر كل 5 دقائق ضمن Hostinger › متقدم › Cron Jobs: %s ثم أضف Define( 'DISABLE_WP_CRON', true ); إلى wp-config.php."
+
+msgid "%s. Sipariş, form ve e-posta saatleri için İstanbul seçin."
+msgstr "%s. اختر إسطنبول بحيث تكون أوقات الطلب والنموذج والبريد الإلكتروني صحيحة."
+
+msgid "SMTP eklentisi yok. Site e-postaları spam'e düşebilir; WP Mail SMTP veya FluentSMTP ile kurum e-postanızı bağlayın."
+msgstr "لا يوجد البرنامج المساعد SMTP. قد تصل رسائل البريد الإلكتروني الخاصة بالموقع إلى رسائل غير مرغوب فيها؛ قم بتوصيل البريد الإلكتروني لمؤسستك باستخدام WP Mail SMTP أو FluentSMTP."
+
+msgid "iyzico ile Öde · Mastercard · Visa · American Express · Troy"
+msgstr "ادفع باستخدام iyzico · Mastercard · Visa · American Express · Troy"
+
+msgid "Ödeme yöntemleri"
+msgstr "طرق الدفع"
+
+msgid "Kaldır"
+msgstr "إزالة"
+
+msgid "Sola al"
+msgstr "تحرك لليسار"
+
+msgid "Ödeme logoları"
+msgstr "شعارات الدفع"
+
+msgid "Logoları ekle"
+msgstr "إضافة الشعارات"
+
+msgid "Logo yok: footer'da ödeme logosu gösterilmez."
+msgstr "لا توجد شعارات: لا يُظهر التذييل أي شعارات للدفع."
+
+msgid "Sanal POS sağlayıcılarının (iyzico, EsnekPOS vb.) sitede görünmesini istediği logolar. Footer'da gösterilir; başka bir yere [flx_odeme_logolari] kısa koduyla eklenir."
+msgstr "الشعارات التي يريدها موفرو نقاط البيع الافتراضية (iyzico، EsnekPOS، وما إلى ذلك) على الموقع. يظهر في التذييل؛ قم بإضافتها في أي مكان آخر باستخدام الرمز القصير [flx_odeme_logolari]."
+
+msgid "Logolar"
+msgstr "الشعارات"
+
+msgid "Logo yükle"
+msgstr "تحميل الشعار"
+
+msgid "Hazır logo"
+msgstr "شعار مدمج"
+
+msgid "Hazır logo ekle…"
+msgstr "إضافة شعار مدمج..."
+
+msgid "Otomatiğe dön"
+msgstr "العودة إلى التلقائي"
+
+msgid "Şu an otomatik: iyzico bandı ve etkin sanal POS eklentilerinin logoları. Bir logo ekleyip kaldırdığınızda liste sizin seçiminiz olur."
+msgstr "تلقائي الآن: نطاق iyzico وشعارات المكونات الإضافية الافتراضية لنقاط البيع. بمجرد إضافة شعار أو إزالته، تصبح القائمة من اختيارك."
+
+msgid "Elle seçilmiş liste. \"Otomatiğe dön\" ile iyzico bandı ve etkin sanal POS logolarına döner."
+msgstr "قائمة مختارة بعناية. يعود \"العودة إلى الوضع التلقائي\" إلى نطاق iyzico وشعارات المكونات الإضافية لنقاط البيع الافتراضية الممكّنة."
+
+msgid "SVG ya da şeffaf PNG önerilir; renkli logolar koyu footer'da beyaz kutu içinde gösterilir."
+msgstr "SVG أو PNG الشفاف هو الأفضل؛ تظهر الشعارات الملونة في مربع أبيض على تذييل داكن."
+
 msgid "%s. Hostinger › PHP Yapılandırması'ndan 8.2 veya üstünü seçin."
 msgstr " %s . Hostinger › PHP الإصدار 8.2 متاح الآن."
 
 msgid "Dots"
 msgstr "النقاط"
 
-#, php-format
-msgid "Güvenli ödeme · %s"
-msgstr "الدفع الآمن · %s"
+msgid "Site header"
+msgstr "رأس الموقع"
 
-msgid "Log in or sign up"
-msgstr "تسجيل الدخول أو إنشاء حساب"
+msgid "Logo, main menu, search, account and a button. For the Header template part."
+msgstr "الشعار والقائمة الرئيسية والبحث والحساب وزر. لجزء القالب «الرأس»."
+
+msgid "header"
+msgstr "رأس"
+
+msgid "menu"
+msgstr "قائمة"
+
+msgid "logo"
+msgstr "شعار"
+
+msgid "Logo, menu and buttons in one row"
+msgstr "الشعار والقائمة والأزرار في صف واحد"
+
+msgid "Logo in the middle, menu below"
+msgstr "الشعار في الوسط والقائمة أسفله"
+
+msgid "Transparent on the first section"
+msgstr "شفاف فوق القسم الأول"
+
+msgid "Button"
+msgstr "زر"
+
+msgid "The one thing visitors should do, such as donate. Hidden on small phones when there is no room."
+msgstr "الأمر الوحيد المطلوب من الزائر، مثل التبرع. يختفي في الهواتف الصغيرة عند ضيق المساحة."
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "Number of a menu; 0 = the main menu of the site."
+msgstr "رقم القائمة؛ 0 = القائمة الرئيسية للموقع."
+
+msgid "Stays at the top while scrolling"
+msgstr "يبقى في الأعلى عند التمرير"
+
+msgid "Account and cart"
+msgstr "الحساب والسلة"
+
+msgid "Languages"
+msgstr "اللغات"
+
+msgid "Pages"
+msgstr "الصفحات"
+
+msgid "Site footer"
+msgstr "تذييل الموقع"
+
+msgid "Logo, menus, contact details, social accounts and legal links. For the Footer template part."
+msgstr "الشعار والقوائم وبيانات الاتصال والحسابات الاجتماعية والروابط القانونية. لجزء القالب «التذييل»."
+
+msgid "footer"
+msgstr "تذييل"
+
+msgid "contact"
+msgstr "اتصال"
+
+msgid "Columns"
+msgstr "أعمدة"
+
+msgid "Simple, in the middle"
+msgstr "بسيط، في الوسط"
+
+msgid "Wide, with a call to action"
+msgstr "عريض، مع دعوة إلى إجراء"
+
+msgid "Large sentence at the top. Empty: the tagline of the organisation."
+msgstr "جملة كبيرة في الأعلى. إن تُركت فارغة: شعار المؤسسة اللفظي."
+
+msgid "About"
+msgstr "نبذة"
+
+msgid "Empty: the description in the organisation profile."
+msgstr "إن تُرك فارغًا: الوصف في ملف المؤسسة."
+
+msgid "Menus"
+msgstr "القوائم"
+
+msgid "Contact details"
+msgstr "بيانات الاتصال"
+
+msgid "From the organisation profile."
+msgstr "من ملف المؤسسة."
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "WhatsApp"
+msgstr "واتساب"
+
+msgid "Social accounts"
+msgstr "الحسابات الاجتماعية"
+
+msgid "Small print"
+msgstr "نص صغير"
+
+msgid "After the copyright line, such as a registration number."
+msgstr "بعد سطر حقوق النشر، مثل رقم التسجيل."
+
+msgid "Good work starts with a conversation."
+msgstr "العمل الجيد يبدأ بحوار."
+
+msgid "Bar above the header"
+msgstr "شريط فوق الرأس"
+
+msgid "Contact details and social accounts, or a short announcement. Scrolls away; the header stays."
+msgstr "بيانات الاتصال والحسابات الاجتماعية، أو إعلان قصير. يختفي عند التمرير ويبقى الرأس."
+
+msgid "announcement"
+msgstr "إعلان"
+
+msgid "Announcement"
+msgstr "إعلان"
+
+msgid "Link"
+msgstr "رابط"
+
+msgid "Our office is closed on 1 January."
+msgstr "مكتبنا مغلق في 1 يناير."
+
+msgid "Opening hours"
+msgstr "ساعات العمل"
+
+msgid "Secondary"
+msgstr "ثانوي"
+
+msgid "Brand"
+msgstr "العلامة"
+
+msgid "Header: classic"
+msgstr "الرأس: كلاسيكي"
+
+msgid "Header: logo in the middle"
+msgstr "الرأس: الشعار في الوسط"
+
+msgid "Header: contact bar and menu"
+msgstr "الرأس: شريط الاتصال والقائمة"
+
+msgid "Header: transparent, on the first section"
+msgstr "الرأس: شفاف فوق القسم الأول"
+
+msgid "Footer: columns"
+msgstr "التذييل: أعمدة"
+
+msgid "Footer: simple"
+msgstr "التذييل: بسيط"
+
+msgid "Footer: wide, with a call to action"
+msgstr "التذييل: عريض، مع دعوة إلى إجراء"
+
+msgid "Automatic (%s)"
+msgstr "تلقائي (%s)"
+
+msgid "Banner text; links allowed."
+msgstr "نص الشريط؛ الروابط مسموحة."
+
+msgid "Active campaign card"
+msgstr "بطاقة الحملة النشطة"
+
+msgid "Cookie banner layout"
+msgstr "تخطيط شريط ملفات الارتباط"
+
+msgid "Active campaign"
+msgstr "الحملة النشطة"
+
+msgid "Public contact email shown on the coming-soon page; empty shows none."
+msgstr "بريد التواصل العلني في صفحة «قريبًا»؛ إن تُرك فارغًا لا يظهر شيء."
+
+msgid "Store notice message"
+msgstr "رسالة الإشعار المخزن"
+
+msgid "Bank account: IBAN"
+msgstr "الحساب المصرفي: IBAN"
+
+msgid "Sign-in window: logo"
+msgstr "نافذة الدخول: الشعار"
+
+msgid "Empty hides the link."
+msgstr "إن تُرك فارغًا لا يظهر الرابط."
+
+msgid "consent: loads without cookies and waits for consent. after: loads only after consent."
+msgstr "consent: يُحمَّل دون ملفات ارتباط وينتظر الموافقة. after: لا يُحمَّل إلا بعد الموافقة."
+
+msgid "shop: online store (WooCommerce). donation: donation site (Flux Donate)."
+msgstr "shop: متجر إلكتروني (WooCommerce). donation: موقع تبرعات (Flux Donate)."
+
+msgid "Line under the sign-in window heading; empty shows none."
+msgstr "السطر أسفل عنوان نافذة الدخول؛ إن تُرك فارغًا لا يظهر شيء."
+
+msgid "Cookie policy page"
+msgstr "صفحة سياسة ملفات تعريف الارتباط"
+
+msgid "Sign-in window: layout"
+msgstr "نافذة الدخول: التخطيط"
+
+msgid "Coming-soon contact email"
+msgstr "بريد صفحة «قريبًا»"
+
+msgid "auto: follows the visitor’s device. off: always light."
+msgstr "auto: يتبع جهاز الزائر. off: فاتح دائمًا."
+
+msgid "Dark mode"
+msgstr "الوضع المظلم"
+
+msgid "Archive pages"
+msgstr "صفحات الأرشيف"
+
+msgid "card: one column. split: a picture beside the form."
+msgstr "card: عمود واحد. split: صورة بجانب النموذج."
+
+msgid "sonsuz: more posts load while scrolling. numara: page numbers."
+msgstr "sonsuz: تُحمَّل مقالات أخرى عند التمرير. numara: أرقام الصفحات."
+
+msgid "Scroll reveal animations."
+msgstr "حركات الظهور عند التمرير."
+
+msgid "Store-notice title; empty uses the default for the site type."
+msgstr "عنوان تنبيه المتجر؛ إن تُرك فارغًا يُستخدم النص الافتراضي لنوع الموقع."
+
+msgid "Entire-site coming-soon message; empty uses the translated default."
+msgstr "رسالة صفحة «قريبًا»؛ إن تُركت فارغة يُستخدم النص الافتراضي المترجم."
+
+msgid "card: a card in the corner. bar: a strip along the bottom."
+msgstr "card: بطاقة في الزاوية. bar: شريط في الأسفل."
+
+msgid "Entire-site coming-soon title; empty uses the translated default."
+msgstr "عنوان صفحة «قريبًا»؛ إن تُرك فارغًا يُستخدم النص الافتراضي المترجم."
+
+msgid "Bank account: holder"
+msgstr "الحساب المصرفي: صاحب الحساب"
+
+msgid "Colour of table headers in pages, Flux Wiki and WooCommerce (#RRGGBB); empty uses the palette."
+msgstr "لون رؤوس الجداول في الصفحات وFlux Wiki وWooCommerce ‏(#RRGGBB)؛ إن تُرك فارغًا يُستخدم لون اللوحة."
+
+msgid "Text at the top of the news page; empty uses the translated default."
+msgstr "النص أعلى صفحة الأخبار؛ إن تُرك فارغًا يُستخدم النص الافتراضي المترجم."
+
+msgid "Picture beside the form; without one a colour panel is shown."
+msgstr "صورة بجانب النموذج؛ من دونها تظهر لوحة ملوّنة."
+
+msgid "Table header background"
+msgstr "معلومات أساسية عن الجدول"
+
+msgid "Background decoration of title bands, menus and consent cards."
+msgstr "زخرفة خلفية أشرطة العناوين والقوائم وبطاقات الموافقة."
+
+msgid "Google Analytics and consent"
+msgstr "Google Analytics والموافقة"
+
+msgid "auto: the site is open. coming-soon: visitors only see the coming-soon page. store: only the store pages show a coming-soon notice (needs WooCommerce)."
+msgstr "auto: الموقع مفتوح. coming-soon: لا يرى الزوار إلا صفحة «قريبًا». store: صفحات المتجر وحدها تعرض تنبيهًا (يتطلب WooCommerce)."
+
+msgid "Small label on the picture; empty hides it."
+msgstr "وسم صغير فوق الصورة؛ إن تُرك فارغًا يختفي."
+
+msgid "GA4 measurement ID"
+msgstr "GA4 Me ID"
+
+msgid "Store notice title"
+msgstr "عنوان الإشعار المخزن"
+
+msgid "Scroll animations"
+msgstr "الصور المتحركة"
+
+msgid "IBAN (TR + 24 digits); empty clears it."
+msgstr "IBAN ‏(TR + 24 رقمًا)؛ تركه فارغًا يمسحه."
+
+msgid "Store-notice message; empty uses the default for the site type."
+msgstr "رسالة تنبيه المتجر؛ إن تُركت فارغة يُستخدم النص الافتراضي لنوع الموقع."
+
+msgid "FluxWP theme settings"
+msgstr "إعدادات قالب FluxWP"
+
+msgid "Sign-in window: picture"
+msgstr "نافذة الدخول: الصورة"
+
+msgid "Show the cookie banner on the first visit."
+msgstr "إظهار شريط ملفات الارتباط عند أول زيارة."
+
+msgid "Coming-soon message"
+msgstr "رسالة شهرية قادمة"
+
+msgid "Background decoration"
+msgstr "زخرفة الخلفية"
+
+msgid "Coming-soon title"
+msgstr "عنوان الموسم القادم"
+
+msgid "Site visibility"
+msgstr "الرؤية الموقعية"
+
+msgid "Sign-in window heading; empty uses the translated default."
+msgstr "عنوان نافذة الدخول؛ إن تُرك فارغًا يُستخدم النص الافتراضي المترجم."
+
+msgid "Shown to customers who pay by bank transfer."
+msgstr "يظهر لمن يدفع بالتحويل المصرفي."
+
+msgid "Google Analytics 4 measurement ID (G-XXXXXXX)."
+msgstr "معرّف القياس في Google Analytics 4 ‏(G-XXXXXXX)."
+
+msgid "Show the header logo at the top of the sign-in window."
+msgstr "إظهار شعار الرأس أعلى نافذة الدخول."
+
+msgid "Sign-in window: heading"
+msgstr "نافذة الدخول: العنوان"
+
+msgid "Sign-in window: text under the heading"
+msgstr "نافذة الدخول: النص أسفل العنوان"
+
+msgid "Sign-in window: picture label"
+msgstr "نافذة الدخول: وسم الصورة"
+
+msgid "Sign-in window: picture title"
+msgstr "نافذة الدخول: عنوان الصورة"
+
+msgid "Sign-in window: picture text"
+msgstr "نافذة الدخول: نص الصورة"

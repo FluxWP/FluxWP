@@ -3,7 +3,7 @@
  * Sayfa geçişlerini hızlandırma: tıklanmaya başlanan (fare basılı/dokunma) site içi link önceden indirilir
  * (Speculation Rules, prefetch + conservative). Fareyle üzerinden geçilen her linki tam sayfa olarak hazırlamak
  * (prerender + moderate) sunucuya ziyaret başına birkaç ek PHP isteği bindiriyor, paylaşımlı hostingde
- * işçi limitini doldurup siteyi kilitleyebiliyordu. Geçişte header yerinde kalır (CSS View Transitions, theme.css).
+ * işçi limitini doldurup siteyi kilitleyebiliyordu. Geçişte header yerinde kalır (CSS View Transitions, assets/css/parts/base.css).
  * Hesap, sepet, ödeme ve yönetim adresleri hariçtir.
  *
  * @package fluxwp
