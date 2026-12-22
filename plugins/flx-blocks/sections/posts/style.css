@@ -5,7 +5,7 @@
 .flx-feed__item.flx-box{display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s}
 .flx-feed__item.flx-box:hover{border-color:var(--_at)}
 .flx-feed__item .flx-media{aspect-ratio:3/2}
-.flx-box>.flx-media{border-radius:0}
+.flx-feed__item>.flx-media{border-radius:0}
 .flx-box>.flx-feed__body{padding:clamp(1.25rem,1rem + 1vw,1.75rem)}
 .flx-feed__meta{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-block-end:.4rem!important;color:var(--s-muted);font-size:.875rem;line-height:1.5}
 .flx-s .flx-feed__title{font-size:clamp(1.125rem,1.05rem + .35vw,1.3125rem);line-height:1.35}
@@ -13,11 +13,11 @@
 .flx-feed__item:hover .flx-feed__title a{text-decoration:underline;text-decoration-thickness:2px}
 .flx-feed__text{margin-block-start:.6rem!important;color:var(--s-muted);line-height:1.6}
 .flx-feed__item.is-row{padding-block:1.35rem;border-block-start:1px solid var(--s-line)}
-.is-big .flx-media{aspect-ratio:16/10;margin-block-end:1.25rem}
+.flx-feed .is-big .flx-media{aspect-ratio:16/10;margin-block-end:1.25rem}
 .flx-s .is-big .flx-feed__title{font-size:clamp(1.375rem,1.1rem + 1.3vw,2rem);line-height:1.2}
-.has-side .is-row:has(.flx-media){display:grid;grid-template-columns:minmax(0,1fr) 7rem;gap:1.25rem;align-items:start}
-.has-side .is-row .flx-media{order:2;aspect-ratio:1;border-radius:calc(var(--s-radius)*.6)}
-@media (max-width:959px){.has-side .is-big{padding-block-end:1.75rem}}
+.flx-feed.has-side .is-row:has(.flx-media){display:grid;grid-template-columns:minmax(0,1fr) 7rem;gap:1.25rem;align-items:start}
+.flx-feed.has-side .is-row .flx-media{order:2;aspect-ratio:1;border-radius:calc(var(--s-radius)*.6)}
+@media (max-width:959px){.flx-feed.has-side .is-big{padding-block-end:1.75rem}}
 @media (min-width:782px){
 	.flx-look-list .is-row .flx-feed__body{display:grid;grid-template-columns:minmax(7rem,11rem) minmax(0,1fr);column-gap:2rem}
 	.flx-look-list .is-row .flx-feed__body>*{grid-column:2}
@@ -25,8 +25,8 @@
 }
 @media (min-width:960px){
 	.flx-feed.has-side{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(2.5rem,5vw,5rem);align-content:start}
-	.has-side .is-big{grid-row:1/span 12}
-	.has-side .is-big+.is-row{padding-block-start:0;border:0}
+	.flx-feed.has-side .is-big{grid-row:1/span 12}
+	.flx-feed.has-side .is-big+.is-row{padding-block-start:0;border:0}
 }
 .flx-feed__none{display:grid;place-items:center;height:100%;background:var(--_disc);color:var(--s-muted)}
 .flx-feed__none .flx-ic{width:2.25rem;height:2.25rem;stroke-width:1.4}

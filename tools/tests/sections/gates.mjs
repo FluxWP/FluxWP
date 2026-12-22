@@ -78,6 +78,24 @@ if (on('html')) {
   }
 }
 
+/* A type looks the same alone and beside every other type: no stylesheet reaches into another section */
+if (on('styles')) {
+  const shape = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.flx-s')].map((s) => {
+    const first = s.firstElementChild, o = first?.getBoundingClientRect();
+    const key = [...s.classList].filter((c) => /^flx-(s|look)-/.test(c)).join(' ');
+    return [key, first ? [...first.querySelectorAll('*')].filter((e) => !e.closest('svg,form,style,script,.efb,.flx-crumbs') && e.offsetParent).map((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.className || e.tagName, Math.round(r.left - o.left), Math.round(r.top - o.top), Math.round(r.width), Math.round(r.height), c.borderRadius, c.fontSize, c.textAlign].join(' '); }) : []];
+  }).reverse()));
+  for (const w of [1360, 390]) {
+    const p = await open('showcase', { w }), together = await shape(p), out = [];
+    for (const slug of readdirSync(plugin + 'sections').filter((d) => existsSync(plugin + `sections/${d}/section.php`))) {
+      const q = await open(slug, { w });
+      for (const [key, rows] of Object.entries(await shape(q))) { const i = rows.findIndex((r, n) => r !== together[key]?.[n]); if (i >= 0) out.push(`${key}: “${rows[i]}” becomes “${together[key]?.[i]}”`); }
+      await q.done();
+    }
+    report(`styles: a type alone and with all others at ${w}px`, out); await p.done();
+  }
+}
+
 /* Touch */
 if (on('touch')) {
   for (const slug of ['showcase', 'home', 'bare']) { const p = await open(slug, { w: 390, h: 844 }); report(`touch: ${slug}: controls are at least 44px at 390px`, await run(p, 'touch')); await p.done(); }

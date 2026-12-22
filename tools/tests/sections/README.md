@@ -29,6 +29,7 @@ PW_CHROMIUM=/path/to/chromium node tools/tests/sections/gates.mjs --url $URL [--
 | `size` | `_base.css` 5 KB, a type's CSS 2.5 KB, a script 3 KB, editor bundle 60 KB |
 | `overflow` | no sideways scrolling and no cut words at 320, 390, 768, 1024, 1360, 1920 px, right to left too |
 | `html` | one H1, no heading level skipped, alt and size on pictures, ids, names, nesting, 54ch lines, no script errors |
+| `styles` | a type looks the same alone and beside every other type (no stylesheet reaches into another section) |
 | `touch` | controls of 44 px at 390 px; a link inside a sentence is exempt |
 | `contrast` | 4.5:1 (3:1 for large words), light and dark, 1360 and 390 px. Words on a picture are measured on a screenshot without the letters |
 | `motion` | layout shift under 0.02, transitions of 200 ms at most, nothing moves by itself with reduced motion |

@@ -15,9 +15,9 @@
 .flx-s-text.flx-look-legal .flx-text__part{scroll-margin-block-start:7rem}
 @media (min-width:960px){
 	.flx-s-text.flx-look-wide .flx-s__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,6rem)}
-	.flx-look-wide .flx-s__head{margin:0}
+	.flx-s-text.flx-look-wide .flx-s__head{margin:0}
 	.flx-s-text.flx-look-legal .flx-s__in{display:grid;grid-template-columns:17rem minmax(0,1fr);column-gap:clamp(2.5rem,6vw,6rem)}
-	.flx-look-legal .flx-s__head{grid-column:1/-1}
+	.flx-s-text.flx-look-legal .flx-s__head{grid-column:1/-1}
 	.flx-text__toc{align-self:start;position:sticky;top:7rem;max-height:calc(100vh - 8rem);overflow:auto;margin:0;padding-block:0;border:0}
 	.flx-text__toc a{padding-block:.35rem}
 	.flx-look-legal .flx-text__body{grid-column:1/-1}

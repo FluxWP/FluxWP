@@ -12,7 +12,7 @@
 .flx-head__stage{display:grid;align-items:end;min-height:clamp(22rem,52svh,32rem);padding:clamp(5rem,10vw,8rem) var(--_x) clamp(2rem,4vw,3.5rem)}
 .flx-head__stage .flx-s__in{position:relative;width:100%}
 @media (min-width:960px){
-	.flx-look-band .flx-s__head:has(.flx-s__title+.flx-s__intro){display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(2.5rem,6vw,6rem);align-items:end;max-width:none}
-	.flx-look-band .flx-s__head>*{grid-column:1}
-	.flx-look-band .flx-s__title+.flx-s__intro{grid-column:2;margin:0}
+	.flx-s-page-head.flx-look-band .flx-s__head:has(.flx-s__title+.flx-s__intro){display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(2.5rem,6vw,6rem);align-items:end;max-width:none}
+	.flx-s-page-head.flx-look-band .flx-s__head>*{grid-column:1}
+	.flx-s-page-head.flx-look-band .flx-s__title+.flx-s__intro{grid-column:2;margin:0}
 }
