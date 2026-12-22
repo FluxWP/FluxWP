@@ -1,13 +1,14 @@
 // Dashboard: saplings, certificates, people and deliveries of a period.
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DatePicker } from '@fluxwp/ui';
+import { DatePicker, Tabs } from '@fluxwp/ui';
+import { Button, Card, CardContent, SelectField, SelectGroup, SelectLabel, SelectOption, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateStats, FlxCertificateStatsMeta } from '@fluxwp/graphql/operations';
 import type { FlxCertificateStatsQuery } from '@fluxwp/graphql/types';
 import { msg, type Translate } from './i18n';
 import { Bars, useTip, type Tip } from './chart';
-import { HeadActions, Link, LoadError, Skeleton, useHead } from './shared';
+import { HeadActions, Link, LoadError, Section, Skeleton, useHead } from './shared';
 
 type Stats = FlxCertificateStatsQuery['flxCertificateStats'];
 type Metric = 'fidan' | 'certs' | 'cum';
@@ -127,66 +128,61 @@ export function Dashboard({ t, q }: { t: Translate; q: URLSearchParams }) {
   return (
     <>
       <HeadActions>
-        <Link to="new" className="button button-primary">
+        <Link variant="default" to="new">
           {t('New certificate')}
         </Link>
       </HeadActions>
       <div className={'flxs-dash' + (stats.isFetching ? ' is-busy' : '')} ref={box} aria-busy={stats.isFetching}>
         <div className="flxs-dash__filters">
-          <span className="flxs-seg flxs-seg--sm" role="group">
-            {PRESETS.map(([p, label]) => (
-              <button key={p} type="button" className={f.preset === p ? 'is-on' : undefined} aria-pressed={f.preset === p} onClick={() => set({ preset: p })}>
-                {t(label)}
-              </button>
-            ))}
-          </span>
+          <Tabs size="seg" items={PRESETS.map(([p, label]) => ({ id: p, label: t(label) }))} current={f.preset} onChange={(preset) => set({ preset })} />
           <span className="flxs-dash__dates">
             <DatePicker value={shownFrom} max={to || undefined} quick={false} placeholder={t('Start date')} aria-label={t('Start date')} onChange={(v) => set({ preset: 'custom', from: v, to })} />
             <span aria-hidden="true">–</span>
             <DatePicker value={to} min={shownFrom || undefined} quick={false} placeholder={t('End date')} aria-label={t('End date')} onChange={(v) => set({ preset: 'custom', from: shownFrom, to: v })} />
           </span>
           {events.length ? (
-            <select aria-label={t('Event')} value={f.event} onChange={(e) => set({ event: e.target.value, ...(Number(e.target.value) ? { preset: 'all' } : {}) })}>
-              <option value="">{t('All events')}</option>
+            <SelectField aria-label={t('Event')} value={f.event} onValueChange={(value) => set({ event: value, ...(Number(value) ? { preset: 'all' } : {}) })}>
+              <SelectOption value="">{t('All events')}</SelectOption>
               {open.map((e) => (
-                <option key={e.id} value={e.id}>
+                <SelectOption key={e.id} value={e.id}>
                   {e.name}
-                </option>
+                </SelectOption>
               ))}
               {archive.length ? (
-                <optgroup label={t('Archive')}>
+                <SelectGroup>
+                  <SelectLabel>{t('Archive')}</SelectLabel>
                   {archive.map((e) => (
-                    <option key={e.id} value={e.id}>
+                    <SelectOption key={e.id} value={e.id}>
                       {e.name}
-                    </option>
+                    </SelectOption>
                   ))}
-                </optgroup>
+                </SelectGroup>
               ) : null}
-              <option value="0">{t('Without an event')}</option>
-            </select>
+              <SelectOption value="0">{t('Without an event')}</SelectOption>
+            </SelectField>
           ) : null}
-          <select aria-label={t('Referring staff')} value={f.ref} onChange={(e) => set({ ref: e.target.value })}>
-            <option value="">{t('All staff')}</option>
-            <option value="0">{t('Without a referrer')}</option>
+          <SelectField aria-label={t('Referring staff')} value={f.ref} onValueChange={(value) => set({ ref: value })}>
+            <SelectOption value="">{t('All staff')}</SelectOption>
+            <SelectOption value="0">{t('Without a referrer')}</SelectOption>
             {meta?.referrers.map((r) => (
-              <option key={r.id} value={r.id}>
+              <SelectOption key={r.id} value={r.id}>
                 {r.name}
-              </option>
+              </SelectOption>
             ))}
-          </select>
+          </SelectField>
           {(meta?.templates.length ?? 0) > 1 ? (
-            <select aria-label={t('Template')} value={f.tpl} onChange={(e) => set({ tpl: e.target.value })}>
-              <option value="">{t('All templates')}</option>
+            <SelectField aria-label={t('Template')} value={f.tpl} onValueChange={(value) => set({ tpl: value })}>
+              <SelectOption value="">{t('All templates')}</SelectOption>
               {meta?.templates.map((r) => (
-                <option key={r.id} value={r.id}>
+                <SelectOption key={r.id} value={r.id}>
                   {r.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           ) : null}
-          <button type="button" className="button" disabled={!s} onClick={() => s && download(t, s)}>
+          <Button variant="outline" type="button" disabled={!s} onClick={() => s && download(t, s)}>
             <span className="dashicons dashicons-download" aria-hidden="true" /> CSV
-          </button>
+          </Button>
         </div>
         {stats.isError ? <LoadError t={t} error={new Error(t('Could not load data:') + ' ' + stats.error.message)} onRetry={() => void stats.refetch()} /> : null}
         {s ? (
@@ -194,7 +190,7 @@ export function Dashboard({ t, q }: { t: Translate; q: URLSearchParams }) {
             <Top t={t} fmt={fmt} s={s} />
             <Main t={t} fmt={fmt} s={s} tip={tip} metric={f.metric} onMetric={(metric) => set({ metric })} table={table} onTable={() => setTable(!table)} />
             <div className="flxs-dash__grid">
-              <Card title={t('Days of the week')} sub={t('Saplings by day of the week')}>
+              <Panel title={t('Days of the week')} sub={t('Saplings by day of the week')}>
                 {s.certificates ? (
                   <Bars
                     height={210}
@@ -207,25 +203,25 @@ export function Dashboard({ t, q }: { t: Translate; q: URLSearchParams }) {
                 ) : (
                   <Empty text={t('No data.')} />
                 )}
-              </Card>
-              <Card title={t('Deliveries')} sub={t('Channel and status')}>
+              </Panel>
+              <Panel title={t('Deliveries')} sub={t('Channel and status')}>
                 <Deliveries t={t} fmt={fmt} s={s} tip={tip} />
-              </Card>
-              <Card title={t('Referring staff')} sub={t('Saplings · certificates')}>
+              </Panel>
+              <Panel title={t('Referring staff')} sub={t('Saplings · certificates')}>
                 <Shares t={t} fmt={fmt} list={s.byReferrer} />
-              </Card>
-              <Card title={t('Templates')}>
+              </Panel>
+              <Panel title={t('Templates')}>
                 <Shares t={t} fmt={fmt} list={s.byTemplate} />
-              </Card>
+              </Panel>
               {!s.event && events.length ? (
-                <Card title={t('Events')} sub={t('Saplings · certificates')}>
+                <Panel title={t('Events')} sub={t('Saplings · certificates')}>
                   <Shares t={t} fmt={fmt} list={s.byEvent} />
-                </Card>
+                </Panel>
               ) : null}
             </div>
-            <Card title={t('Top sapling donors')} sub={t('Top 10')}>
+            <Panel title={t('Top sapling donors')} sub={t('Top 10')}>
               <TopPeople t={t} fmt={fmt} s={s} />
-            </Card>
+            </Panel>
           </div>
         ) : stats.isError ? null : (
           <Skeleton t={t} rows={8} />
@@ -236,14 +232,17 @@ export function Dashboard({ t, q }: { t: Translate; q: URLSearchParams }) {
   );
 }
 
-function Card({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
+function Panel({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
   return (
-    <div className="flxs-card">
-      <h2 className="flxs-card__title">
-        {title} {sub ? <small>{sub}</small> : null}
-      </h2>
+    <Section
+      title={
+        <>
+          {title} {sub ? <small>{sub}</small> : null}
+        </>
+      }
+    >
       {children}
-    </div>
+    </Section>
   );
 }
 
@@ -282,11 +281,13 @@ function Delta({ t, fmt, now, before }: { t: Translate; fmt: Fmt; now: number; b
 
 function Kpi({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
   return (
-    <div className="flxs-kpi">
-      <div className="flxs-kpi__label">{label}</div>
-      <div className="flxs-kpi__value">{value}</div>
-      <div className="flxs-kpi__sub">{children ?? '\u00a0'}</div>
-    </div>
+    <Card size="sm" className="flxs-kpi">
+      <CardContent>
+        <div className="flxs-kpi__label">{label}</div>
+        <div className="flxs-kpi__value">{value}</div>
+        <div className="flxs-kpi__sub">{children ?? '\u00a0'}</div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -301,9 +302,7 @@ function Top({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
   return (
     <div className="flxs-dash__top">
       <div className="flxs-hero">
-        <div className="flxs-hero__label">
-          {s.event ? s.event.name + (s.event.status === 'OPEN' ? '' : ' (' + t('archived') + ')') + ' · ' + t('Saplings collected') : t('Saplings gifted to date')}
-        </div>
+        <div className="flxs-hero__label">{s.event ? s.event.name + (s.event.status === 'OPEN' ? '' : ' (' + t('archived') + ')') + ' · ' + t('Saplings collected') : t('Saplings gifted to date')}</div>
         <div className="flxs-hero__value">{fmt.n(s.allSaplings)}</div>
         <div className="flxs-hero__sub">{t('%2$s saplings during %1$s', period(fmt, s), fmt.n(s.saplings))}</div>
         {s.event?.target ? (
@@ -382,46 +381,44 @@ function Main({ t, fmt, s, tip, metric, onMetric, table, onTable }: MainProps) {
     ['cum', msg('Cumulative')],
   ];
   return (
-    <div className="flxs-card flxs-dash__main">
-      <div className="flxs-card__head">
-        <h2 className="flxs-card__title">
+    <Section
+      className="flxs-dash__main"
+      title={
+        <>
           {metric === 'cum' ? t('Total saplings') : title} <small>{period(fmt, s)}</small>
-        </h2>
+        </>
+      }
+      end={
         <div className="flxs-card__acts">
-          <span className="flxs-seg flxs-seg--sm" role="group">
-            {metrics.map(([m, label]) => (
-              <button key={m} type="button" className={metric === m ? 'is-on' : undefined} aria-pressed={metric === m} onClick={() => onMetric(m)}>
-                {t(label)}
-              </button>
-            ))}
-          </span>
-          <button type="button" className="button button-small" onClick={onTable}>
+          <Tabs size="seg" items={metrics.map(([m, label]) => ({ id: m, label: t(label) }))} current={metric} onChange={onMetric} />
+          <Button variant="outline" size="sm" type="button" onClick={onTable}>
             {table ? t('Chart') : t('Table')}
-          </button>
+          </Button>
         </div>
-      </div>
+      }
+    >
       {table ? (
         <div className="flxs-dash__tablewrap">
-          <table className="widefat striped flxs-dtable">
-            <thead>
-              <tr>
-                <th>{month ? t('Month') : t('Day')}</th>
-                <th className="num">{t('Saplings')}</th>
-                <th className="num">{t('Certificates')}</th>
-                <th className="num">{t('Total saplings')}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="flxs-dtable">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{month ? t('Month') : t('Day')}</TableHead>
+                <TableHead className="num">{t('Saplings')}</TableHead>
+                <TableHead className="num">{t('Certificates')}</TableHead>
+                <TableHead className="num">{t('Total saplings')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => (
-                <tr key={r.key}>
-                  <td>{fmt.long(r.key, month)}</td>
-                  <td className="num">{fmt.n(r.saplings)}</td>
-                  <td className="num">{fmt.n(r.certificates)}</td>
-                  <td className="num">{fmt.n(r.total)}</td>
-                </tr>
+                <TableRow key={r.key}>
+                  <TableCell>{fmt.long(r.key, month)}</TableCell>
+                  <TableCell className="num">{fmt.n(r.saplings)}</TableCell>
+                  <TableCell className="num">{fmt.n(r.certificates)}</TableCell>
+                  <TableCell className="num">{fmt.n(r.total)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ) : s.certificates ? (
         <Bars
@@ -439,7 +436,7 @@ function Main({ t, fmt, s, tip, metric, onMetric, table, onTable }: MainProps) {
       ) : (
         <Empty text={t('No certificates in this period.')} />
       )}
-    </div>
+    </Section>
   );
 }
 
@@ -485,13 +482,7 @@ function Deliveries({ t, fmt, s, tip }: { t: Translate; fmt: Fmt; s: Stats; tip:
             <div className="flxs-hb__name">{m.label}</div>
             <div className="flxs-hb__track flxs-hb__track--stack">
               {STATUS.filter(([k]) => m[k]).map(([k, label]) => (
-                <span
-                  key={k}
-                  className={'flxs-st--' + k}
-                  style={{ width: (m[k] / max) * 100 + '%' }}
-                  onMouseMove={(e) => tip(m.label + ' · ' + t(label) + ': ' + fmt.n(m[k]), e)}
-                  onMouseLeave={() => tip(null)}
-                />
+                <span key={k} className={'flxs-st--' + k} style={{ width: (m[k] / max) * 100 + '%' }} onMouseMove={(e) => tip(m.label + ' · ' + t(label) + ': ' + fmt.n(m[k]), e)} onMouseLeave={() => tip(null)} />
               ))}
             </div>
             <div className="flxs-hb__val">
@@ -507,32 +498,32 @@ function Deliveries({ t, fmt, s, tip }: { t: Translate; fmt: Fmt; s: Stats; tip:
 function TopPeople({ t, fmt, s }: { t: Translate; fmt: Fmt; s: Stats }) {
   if (!s.top.length) return <Empty text={t('No people registered in this period.')} />;
   return (
-    <table className="widefat striped flxs-dtable flxs-top">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>{t('People')}</th>
-          <th className="ph">{t('Phone')}</th>
-          <th className="num">{t('Certificates')}</th>
-          <th className="num">{t('Saplings')}</th>
-        </tr>
-      </thead>
-      <tbody>
+    <Table className="flxs-dtable flxs-top">
+      <TableHeader>
+        <TableRow>
+          <TableHead>#</TableHead>
+          <TableHead>{t('People')}</TableHead>
+          <TableHead className="ph">{t('Phone')}</TableHead>
+          <TableHead className="num">{t('Certificates')}</TableHead>
+          <TableHead className="num">{t('Saplings')}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {s.top.map((p, i) => (
-          <tr key={p.id}>
-            <td>{i + 1}</td>
-            <td>
+          <TableRow key={p.id}>
+            <TableCell>{i + 1}</TableCell>
+            <TableCell>
               <Link to={'person/' + p.id}>{p.name}</Link>
-            </td>
-            <td className="flxs-muted ph">{p.phone}</td>
-            <td className="num">{fmt.n(p.certificates)}</td>
-            <td className="num">
+            </TableCell>
+            <TableCell className="flxs-muted ph">{p.phone}</TableCell>
+            <TableCell className="num">{fmt.n(p.certificates)}</TableCell>
+            <TableCell className="num">
               <b>{fmt.n(p.saplings)}</b>
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 

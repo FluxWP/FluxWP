@@ -1,12 +1,13 @@
 // System check (page-system.php): the plugin's own checks by heading, and the repair of missing certificate files.
 import { useState } from 'react';
+import { Button } from '@fluxwp/ui/reui';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateRenderMissing, FlxCertificateSystem } from '@fluxwp/graphql/operations';
 import type { FlxCertificateCheckStatus, FlxCertificateSystemQuery } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import { msg, type Translate } from './i18n';
 import { pathOf } from './routing';
-import { HeadActions, Link, LoadError, Skeleton, errText, useHead, useShell, type Notice } from './shared';
+import { HeadActions, Link, LoadError, Section, Skeleton, State, errText, useHead, useShell, type Notice } from './shared';
 
 type Check = FlxCertificateSystemQuery['flxCertificateSystem']['checks'][number];
 const ORDER: FlxCertificateCheckStatus[] = ['ERROR', 'WARNING', 'OK', 'INFO'];
@@ -59,31 +60,31 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
   const action = (c: Check) => {
     if (c.key === 'flxs_render' && data?.missingFiles)
       return (
-        <button type="button" className="button button-small" disabled={!!busy} onClick={() => void repair()}>
+        <Button variant="outline" size="sm" type="button" disabled={!!busy} onClick={() => void repair()}>
           {busy || t('Create missing files')}
-        </button>
+        </Button>
       );
     if (!c.actionUrl) return null;
     const path = host.mode === 'wp' ? pathOf(c.actionUrl) : null;
     if (path)
       return (
-        <Link to={path} className="button button-small">
+        <Link variant="outline" size="sm" to={path}>
           {c.actionLabel}
         </Link>
       );
     return (
-      <a className="button button-small" href={c.actionUrl}>
-        {c.actionLabel}
-      </a>
+      <Button asChild variant="outline" size="sm">
+        <a href={c.actionUrl}>{c.actionLabel}</a>
+      </Button>
     );
   };
 
   return (
     <>
       <HeadActions>
-        <button type="button" className="button" disabled={q.isFetching} onClick={() => void q.refetch()}>
+        <Button variant="outline" type="button" disabled={q.isFetching} onClick={() => void q.refetch()}>
           {q.isFetching ? t('Checking…') : t('Check again')}
-        </button>
+        </Button>
       </HeadActions>
       {q.isError ? <LoadError t={t} error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.isLoading ? <Skeleton t={t} rows={6} /> : null}
@@ -92,31 +93,30 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
           {ORDER.map((s) => {
             const n = checks.filter((c) => c.status === s).length;
             return n ? (
-              <span key={s} className={'flxs-sys__pill flxs-sys__pill--' + s.toLowerCase()}>
+              <State key={s} of={s.toLowerCase()} size="lg">
                 {n} {t(NAME[s])}
-              </span>
+              </State>
             ) : null;
           })}
           {shell?.connectionsUrl ? (
             <span className="flxs-sys__test">
-              <a className="button" href={shell.connectionsUrl}>
-                {t('Test WhatsApp/SMS connections')}
-              </a>
+              <Button asChild variant="outline">
+                <a href={shell.connectionsUrl}>{t('Test WhatsApp/SMS connections')}</a>
+              </Button>
             </span>
           ) : null}
         </div>
       ) : null}
       {groups.map((g) => (
-        <div className="flxs-card flxs-sys" key={g}>
-          <h2 className="flxs-card__title">{g}</h2>
+        <Section className="flxs-sys" key={g} title={g}>
           <ul className="flxs-sys__list">
             {checks
               .filter((c) => c.group === g)
               .map((c) => (
                 <li key={c.key} className={'flxs-sys__item is-' + c.status.toLowerCase()}>
-                  <span className="flxs-sys__ico" role="img" aria-label={t(NAME[c.status])}>
+                  <State of={c.status.toLowerCase()} className="flxs-sys__ico" role="img" aria-label={t(NAME[c.status])}>
                     {ICON[c.status]}
-                  </span>
+                  </State>
                   <div className="flxs-sys__body">
                     <strong>{c.label}</strong>
                     <p>{c.message}</p>
@@ -125,7 +125,7 @@ export function System({ t, onNotice }: { t: Translate; onNotice: (n: Notice | n
                 </li>
               ))}
           </ul>
-        </div>
+        </Section>
       ))}
     </>
   );

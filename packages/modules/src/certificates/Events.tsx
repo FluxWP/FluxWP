@@ -1,9 +1,10 @@
 // Events (page-events.php): certificates are collected under an event, and the site shows its counter. Used while
 // Flux CRM is not active; with it, the same events are on its own page.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { DatePicker, ListPages, listPerPage } from '@fluxwp/ui';
+import { Check, DatePicker, ListPages, listPerPage } from '@fluxwp/ui';
+import { Button, Card, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
   FlxCertificateEvent,
@@ -20,7 +21,7 @@ import { guardNavigation } from '../leaveGuard';
 import type { Translate } from './i18n';
 import { MediaPicker } from './MediaPicker';
 import { to } from './routing';
-import { HeadActions, Link, LoadError, PER_PAGE, Rich, Skeleton, afterOf, ask, errText, useCurrent, useGo, useHead, type Notice } from './shared';
+import { FieldError, HeadActions, Link, LoadError, PER_PAGE, Rich, Section, Skeleton, State, afterOf, ask, errText, useCurrent, useGo, useHead, type Notice } from './shared';
 
 type Row = FlxCertificateEventsQuery['flxCertificateEvents']['nodes'][number];
 type Full = NonNullable<FlxCertificateEventQuery['flxCertificateEvent']>;
@@ -51,16 +52,16 @@ export function Events({ t, tn, q, onNotice }: Props & { tn: Tn; q: URLSearchPar
   return (
     <>
       <HeadActions>
-        <Link to="events/new" className="button button-primary">
+        <Link variant="default" to="events/new">
           + {t('New event')}
         </Link>
       </HeadActions>
       {list.isError ? <LoadError t={t} error={list.error} onRetry={() => void list.refetch()} /> : null}
       <nav className="flxs-tabs" aria-label={t('Events')}>
-        <Link to="events" className={closed ? '' : 'is-on'}>
+        <Link to="events" variant={closed ? 'outline' : 'default'} size="sm" aria-current={closed ? undefined : 'page'}>
           {t('Open')} <b>{sum.open}</b>
         </Link>
-        <Link to={to('events', { tab: 'arsiv' })} className={closed ? 'is-on' : ''}>
+        <Link to={to('events', { tab: 'arsiv' })} variant={closed ? 'default' : 'outline'} size="sm" aria-current={closed ? 'page' : undefined}>
           {t('Archive')} <b>{sum.closed}</b>
         </Link>
       </nav>
@@ -71,7 +72,7 @@ export function Events({ t, tn, q, onNotice }: Props & { tn: Tn; q: URLSearchPar
           ))}
         </div>
       ) : (
-        <div className="flxs-card flxs-empty">
+        <Section className="flxs-empty">
           {closed ? (
             t('No event in the archive.')
           ) : (
@@ -79,7 +80,7 @@ export function Events({ t, tn, q, onNotice }: Props & { tn: Tn; q: URLSearchPar
               {t('No open event.')} <Link to="events/new">{t('Create an event')}</Link>
             </>
           )}
-        </div>
+        </Section>
       )}
       {total > PER_PAGE[0]! ? (
         <ListPages
@@ -152,13 +153,13 @@ function EventCard({ t, tn, e, canPublish, onNotice }: Props & { tn: Tn; e: Row;
     await act(async () => (await del.mutateAsync({ input: { id } })).flxCertificateEventDelete, t('Event deleted; its certificates are without an event.'));
   };
   return (
-    <div className={'flxs-event' + (closed ? ' is-closed' : '')} data-event={id} aria-busy={busy}>
+    <Card className={'flxs-event' + (closed ? ' is-closed' : '')} data-event={id} aria-busy={busy}>
       <div className="flxs-event__head">
         <div>
           <h3>{e.name}</h3>
           <div className="flxs-muted">{e.dateLabel || t('No date')}</div>
         </div>
-        <span className={'flxs-badge flxs-badge--' + (closed ? 'off' : 'on')}>{closed ? t('Archive') : t('Open')}</span>
+        <State of={closed ? 'closed' : 'active'}>{closed ? t('Archive') : t('Open')}</State>
       </div>
       <div className="flxs-event__nums">
         <div>
@@ -197,34 +198,36 @@ function EventCard({ t, tn, e, canPublish, onNotice }: Props & { tn: Tn; e: Row;
         </div>
       ) : null}
       <div className="flxs-event__acts">
-        <Link className="button button-small" to={to('dashboard', { event: id })}>
+        <Link variant="outline" size="sm" to={to('dashboard', { event: id })}>
           {t('Dashboard')}
         </Link>
-        <Link className="button button-small" to={to('records', { event: id })}>
+        <Link variant="outline" size="sm" to={to('records', { event: id })}>
           {t('Certificates')}
         </Link>
-        <Link className="button button-small" to={'events/' + id}>
+        <Link variant="outline" size="sm" to={'events/' + id}>
           {t('Edit')}
         </Link>
         {e.pagePublished ? (
-          <a className="button button-small" href={e.pageUrl} target="_blank" rel="noopener">
-            {t('View on the site')}
-          </a>
+          <Button asChild variant="outline" size="sm">
+            <a href={e.pageUrl} target="_blank" rel="noopener">
+              {t('View on the site')}
+            </a>
+          </Button>
         ) : canPublish ? (
-          <button type="button" className="button button-small button-primary" disabled={busy} onClick={() => void act(async () => (await publish.mutateAsync({ input: { id } })).flxCertificateEventPublish, t('The event page is live on the site.'))}>
+          <Button size="sm" type="button" disabled={busy} onClick={() => void act(async () => (await publish.mutateAsync({ input: { id } })).flxCertificateEventPublish, t('The event page is live on the site.'))}>
             {e.pageId ? t('Publish on the site') : t('Create a page on the site')}
-          </button>
+          </Button>
         ) : null}
-        <button type="button" className="button button-small" disabled={busy} onClick={() => void toggle()}>
+        <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void toggle()}>
           {closed ? t('Reopen') : t('Close and archive')}
-        </button>
+        </Button>
         {closed ? (
-          <button type="button" className="button button-small flxs-danger" disabled={busy} onClick={() => void remove()}>
+          <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void remove()}>
             {t('Delete')}
-          </button>
+          </Button>
         ) : null}
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -266,45 +269,46 @@ function SiteFields({ t, data, onNotice }: Props & { data: Site }) {
   };
   return (
     <form
-      className="flxs-card flxs-form flxs-siteform"
+      className="flxs-form flxs-siteform"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
-      <h2 className="flxs-card__title">{t('On the site')}</h2>
-      <label className="flxs-check">
-        <input type="checkbox" checked={form.homeSection} onChange={(e) => set({ homeSection: e.target.checked })} /> {t('Show the open events on the home page')} <small className="flxs-muted">{t('(right below the numbers strip)')}</small>
-      </label>
-      <div className="flxs-grid">
+      <Section title={t('On the site')}>
+        <Check checked={form.homeSection} onChange={(homeSection) => set({ homeSection })} note={t('(right below the numbers strip)')}>
+          {t('Show the open events on the home page')}
+        </Check>
+        <div className="flxs-grid">
+          <label className="flxs-field">
+            <span>{t('Section title')}</span>
+            <Input type="text" value={form.eventsTitle} onChange={(e) => set({ eventsTitle: e.target.value })} />
+          </label>
+          <label className="flxs-field">
+            <span>{t('Address of the donate button')}</span>
+            <Input type="text" value={form.donateUrl} placeholder="/bagis/" onChange={(e) => set({ donateUrl: e.target.value })} />
+          </label>
+        </div>
         <label className="flxs-field">
-          <span>{t('Section title')}</span>
-          <input type="text" value={form.eventsTitle} onChange={(e) => set({ eventsTitle: e.target.value })} />
+          <span>{t('Section description')}</span>
+          <Input type="text" value={form.eventsSubtitle} onChange={(e) => set({ eventsSubtitle: e.target.value })} />
         </label>
-        <label className="flxs-field">
-          <span>{t('Address of the donate button')}</span>
-          <input type="text" value={form.donateUrl} placeholder="/bagis/" onChange={(e) => set({ donateUrl: e.target.value })} />
+        <label className="flxs-field flxs-field--narrow">
+          <span>{t('Number added to the total sapling counter')}</span>
+          <Input type="number" min={0} value={form.siteBaseCount || ''} placeholder={t('e.g. %s', 125000)} onChange={(e) => set({ siteBaseCount: count(e.target.valueAsNumber) })} />
+          <small className="flxs-muted">
+            <Rich text={t('`[flxs_fidan_sayaci]` = this number + the saplings of all events.')} />
+          </small>
         </label>
-      </div>
-      <label className="flxs-field">
-        <span>{t('Section description')}</span>
-        <input type="text" value={form.eventsSubtitle} onChange={(e) => set({ eventsSubtitle: e.target.value })} />
-      </label>
-      <label className="flxs-field flxs-field--narrow">
-        <span>{t('Number added to the total sapling counter')}</span>
-        <input type="number" min={0} value={form.siteBaseCount || ''} placeholder={t('e.g. %s', 125000)} onChange={(e) => set({ siteBaseCount: count(e.target.valueAsNumber) })} />
-        <small className="flxs-muted">
-          <Rich text={t('`[flxs_fidan_sayaci]` = this number + the saplings of all events.')} />
-        </small>
-      </label>
-      <p className="description">
-        <Rich text={t('Shortcodes: `[flxs_etkinlikler]` section, `[flxs_etkinlikler arsiv="1"]` with the archive, `[flxs_etkinlik id="3"]` panel of one event, `[flxs_fidan_sayaci etkinlik="3"]` number.')} />
-      </p>
-      <p>
-        <button type="submit" className="button button-primary" disabled={save.isPending}>
-          {save.isPending ? t('Saving…') : t('Save')}
-        </button>
-      </p>
+        <p className="description">
+          <Rich text={t('Shortcodes: `[flxs_etkinlikler]` section, `[flxs_etkinlikler arsiv="1"]` with the archive, `[flxs_etkinlik id="3"]` panel of one event, `[flxs_fidan_sayaci etkinlik="3"]` number.')} />
+        </p>
+        <p>
+          <Button type="submit" disabled={save.isPending}>
+            {save.isPending ? t('Saving…') : t('Save')}
+          </Button>
+        </p>
+      </Section>
     </form>
   );
 }
@@ -356,7 +360,7 @@ export function EventEditor({ t, id, onNotice }: Props & { id: number }) {
   const current = useCurrent(q);
   const back = (
     <HeadActions>
-      <Link to="events" className="button">
+      <Link variant="outline" to="events">
         ← {t('Events')}
       </Link>
     </HeadActions>
@@ -447,10 +451,10 @@ function EventForm({ t, data, onNotice }: Props & { data: FlxCertificateEventQue
     >
       <div className="flxs-evform__grid">
         <div>
-          <Card title={t('Event')}>
+          <Section title={t('Event')}>
             <label className="flxs-field">
               <span>{t('Event name')} *</span>
-              <input {...text('name', t('e.g. %s', t('National Forestation Day')))} required />
+              <Input {...text('name', t('e.g. %s', t('National Forestation Day')))} required />
               {errors.name ? <FieldError>{errors.name}</FieldError> : null}
             </label>
             <div className="flxs-grid">
@@ -460,14 +464,14 @@ function EventForm({ t, data, onNotice }: Props & { data: FlxCertificateEventQue
               </div>
               <label className="flxs-field">
                 <span>{t('Time')}</span>
-                <input {...text('time', t('e.g. %s', '10:00'))} maxLength={20} />
+                <Input {...text('time', t('e.g. %s', '10:00'))} maxLength={20} />
               </label>
             </div>
             <label className="flxs-field">
               <span>
                 {t('Short description')} <small>{t('(shown on the card and at the top of the page)')}</small>
               </span>
-              <textarea rows={3} {...area('summary', t('e.g. %s', t('We plant the donated saplings together with our volunteers.')))} />
+              <Textarea rows={3} {...area('summary', t('e.g. %s', t('We plant the donated saplings together with our volunteers.')))} />
             </label>
             <div className="flxs-field">
               <span>{t('Picture')}</span>
@@ -480,20 +484,21 @@ function EventForm({ t, data, onNotice }: Props & { data: FlxCertificateEventQue
                   <i className="flxs-evimg__badge">{t('Date')}</i>
                 </div>
                 <div>
-                  <button type="button" className="button" onClick={() => setPicking(true)}>
+                  <Button variant="outline" type="button" onClick={() => setPicking(true)}>
                     {t('Choose a picture')}
-                  </button>{' '}
+                  </Button>{' '}
                   {form.imageId ? (
-                    <button
+                    <Button
+                      variant="destructive"
+                      size="sm"
                       type="button"
-                      className="button-link flxs-danger"
                       onClick={() => {
                         set({ imageId: 0 });
                         setImage('');
                       }}
                     >
                       {t('Remove')}
-                    </button>
+                    </Button>
                   ) : null}
                   <p className="description">{t('It becomes the featured image of the event page. Recommended size 1600 × 1000 px (16:10).')}</p>
                   <p className="description">
@@ -505,13 +510,13 @@ function EventForm({ t, data, onNotice }: Props & { data: FlxCertificateEventQue
               </div>
               {errors.imageId ? <FieldError>{errors.imageId}</FieldError> : null}
             </div>
-          </Card>
-          <Card title={t('Location')}>
+          </Section>
+          <Section title={t('Location')}>
             <p className="description">{t('Leave it empty while the place is not known. The site says “Location soon” and shows the day it will be announced.')}</p>
             <div className="flxs-grid">
               <label className="flxs-field">
                 <span>{t('Name of the place')}</span>
-                <input {...text('locationName', t('e.g. %s', t('City Forest')))} />
+                <Input {...text('locationName', t('e.g. %s', t('City Forest')))} />
               </label>
               <div className="flxs-field">
                 <span>{t('Announcement day of the location')}</span>
@@ -521,62 +526,66 @@ function EventForm({ t, data, onNotice }: Props & { data: FlxCertificateEventQue
             </div>
             <label className="flxs-field">
               <span>{t('Address or directions')}</span>
-              <textarea rows={2} {...area('locationAddress', t('Street, district; meeting point, parking, …'))} />
+              <Textarea rows={2} {...area('locationAddress', t('Street, district; meeting point, parking, …'))} />
             </label>
             <label className="flxs-field">
               <span>{t('Map link or coordinates')}</span>
-              <input {...text('locationMap', t('Google Maps link or 41.1612, 28.9271'))} />
+              <Input {...text('locationMap', t('Google Maps link or 41.1612, 28.9271'))} />
               {errors.locationMap ? <FieldError>{errors.locationMap}</FieldError> : null}
             </label>
             {e ? <LocationLink t={t} e={e} /> : null}
-          </Card>
+          </Section>
         </div>
         <div>
-          <Card title={t('Saplings')}>
+          <Section title={t('Saplings')}>
             <label className="flxs-field">
               <span>
                 {t('Target')} <small>{t('(optional)')}</small>
               </span>
-              <input {...number('target', t('e.g. %s', 2000))} />
+              <Input {...number('target', t('e.g. %s', 2000))} />
             </label>
             <label className="flxs-field">
               <span>
                 {t('Extra saplings')} <small>{t('(donations without a certificate)')}</small>
               </span>
-              <input {...number('baseCount', '0')} />
-              <small className="flxs-muted">{e ? t('Number shown on the site = saplings of the certificates (%s) + this number.', num(e.certificateSaplings)) : t('Number shown on the site = saplings of the certificates + this number.')}</small>
+              <Input {...number('baseCount', '0')} />
+              <small className="flxs-muted">
+                {e ? t('Number shown on the site = saplings of the certificates (%s) + this number.', num(e.certificateSaplings)) : t('Number shown on the site = saplings of the certificates + this number.')}
+              </small>
             </label>
-          </Card>
-          <Card title={t('Page on the site')}>
+          </Section>
+          <Section title={t('Page on the site')}>
             {hasPages ? (
               <>
                 <label className="flxs-field">
                   <span>{t('Event page')}</span>
-                  <select value={form.pageId} onChange={(ev) => set({ pageId: Number(ev.target.value) })}>
-                    <option value={0}>{t('— Not linked —')}</option>
+                  <SelectField value={form.pageId} onValueChange={(value) => set({ pageId: Number(value) })}>
+                    <SelectOption value={0}>{t('— Not linked —')}</SelectOption>
                     {data.flxCertificateEventPages.map((p) => (
-                      <option key={p.databaseId} value={p.databaseId}>
+                      <SelectOption key={p.databaseId} value={p.databaseId}>
                         {p.title}
                         {p.status ? ` (${p.status})` : ''}
-                      </option>
+                      </SelectOption>
                     ))}
-                  </select>
+                  </SelectField>
                 </label>
                 {!form.pageId ? (
-                  <label className="flxs-check">
-                    <input type="checkbox" checked={form.createPage} onChange={(ev) => set({ createPage: ev.target.checked })} /> {t('Create an event page on the site if none is linked (a page with the same name is linked instead)')}
-                  </label>
+                  <Check checked={form.createPage} onChange={(createPage) => set({ createPage })}>
+                    {t('Create an event page on the site if none is linked (a page with the same name is linked instead)')}
+                  </Check>
                 ) : null}
                 {e?.pageId && form.pageId === e.pageId ? (
                   <p>
                     {e.pageEditUrl ? (
-                      <a className="button" href={e.pageEditUrl}>
-                        {t('Edit the page content')}
-                      </a>
+                      <Button asChild variant="outline">
+                        <a href={e.pageEditUrl}>{t('Edit the page content')}</a>
+                      </Button>
                     ) : null}{' '}
-                    <a className="button" href={e.pageUrl} target="_blank" rel="noopener">
-                      {t('Open the page')}
-                    </a>
+                    <Button asChild variant="outline">
+                      <a href={e.pageUrl} target="_blank" rel="noopener">
+                        {t('Open the page')}
+                      </a>
+                    </Button>
                   </p>
                 ) : null}
                 <p className="description">{t('The sapling counter, target, date and location are added to the top of the page automatically. Write the long text and add photos in the page editor.')}</p>
@@ -586,25 +595,25 @@ function EventForm({ t, data, onNotice }: Props & { data: FlxCertificateEventQue
                 <Rich text={t('The theme has no “Events” content type. Use the shortcode `[flxs_etkinlikler]` for the event cards and `[flxs_etkinlik id="%s"]` for the panel.', e?.databaseId ?? 0)} />
               </p>
             )}
-          </Card>
-          <Card title={t('Internal note')}>
+          </Section>
+          <Section title={t('Internal note')}>
             <label className="flxs-field">
               <span>
                 {t('Note')} <small>{t('(not shown on the site)')}</small>
               </span>
-              <textarea rows={2} {...area('note', t('Partners, person in charge, …'))} />
+              <Textarea rows={2} {...area('note', t('Partners, person in charge, …'))} />
             </label>
             {!e && withoutEvent ? (
-              <label className="flxs-check">
-                <input type="checkbox" checked={form.adopt} onChange={(ev) => set({ adopt: ev.target.checked })} /> {t('Add the certificates without an event (%s) to this event', num(withoutEvent))}
-              </label>
+              <Check checked={form.adopt} onChange={(adopt) => set({ adopt })}>
+                {t('Add the certificates without an event (%s) to this event', num(withoutEvent))}
+              </Check>
             ) : null}
             <p>
-              <button type="submit" className="button button-primary button-large" disabled={save.isPending}>
+              <Button size="lg" type="submit" disabled={save.isPending}>
                 {save.isPending ? t('Saving…') : e ? t('Save') : t('Create the event')}
-              </button>
+              </Button>
             </p>
-          </Card>
+          </Section>
         </div>
       </div>
       {picking ? (
@@ -620,23 +629,6 @@ function EventForm({ t, data, onNotice }: Props & { data: FlxCertificateEventQue
         />
       ) : null}
     </form>
-  );
-}
-
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flxs-card">
-      <h2 className="flxs-card__title">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function FieldError({ children }: { children: string }) {
-  return (
-    <small className="flxs-field__error" role="alert">
-      {children}
-    </small>
   );
 }
 

@@ -2,7 +2,8 @@
 // assets/css/admin.css, which styles them.
 // Reads and writes go through plugins/flx-certificates/graphql/operations; the other pages are in their own files.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ListBar, ListPages, Screen, listPerPage } from '@fluxwp/ui';
+import { Check, ListBar, ListPages, Screen, listPerPage } from '@fluxwp/ui';
+import { Button, Input, SelectField, SelectOption, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@fluxwp/ui/reui';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
@@ -34,7 +35,7 @@ import { System } from './System';
 import { TemplateEditor } from './TemplateEditor';
 import { Templates } from './Templates';
 import { PAGES, pathOf, tabOf, to, useRoute } from './routing';
-import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, Menu, Modal, ShellCtx, SlotCtx, afterOf, useGo, useHead, type Head, type Notice } from './shared';
+import { CHANNEL_ICON, Forward, ask, GoCtx, HeadActions, HeadCtx, Link, List, Menu, MenuAction, MenuLink, Modal, Note, Section, ShellCtx, SlotCtx, State, afterOf, useGo, useHead, type Head, type Notice } from './shared';
 import './certificates.css';
 
 type Row = FlxCertificateRecordsQuery['flxCertificates']['nodes'][number];
@@ -141,67 +142,52 @@ function Certificates() {
   const tabs = (shell?.pages ?? []).map((p) => ({ id: PAGES[p].route, label: t(PAGES[p].label) }));
   return (
     <ShellCtx.Provider value={shell ?? null}>
-    <GoCtx.Provider value={go}>
-      <HeadCtx.Provider value={setHead}>
-        <SlotCtx.Provider value={slot}>
-          <Screen<string>
-            className="flxs-app"
-            width="wide"
-            icon={host.appIcon}
-            title={head.title || t('Certificates')}
-            subtitle={head.sub || undefined}
-            actions={<div className="flxs-head__actions" ref={setSlot} />}
-            notice={
-              notice ? (
-                <div className={'flxs-notice' + (notice.kind === 'err' ? ' is-error' : '')} role={notice.kind === 'err' ? 'alert' : 'status'}>
-                  {notice.text}{' '}
-                  <button type="button" className="button-link" onClick={() => setNotice(null)}>
-                    {t('Close')}
-                  </button>
-                </div>
-              ) : null
-            }
-            tabs={tabs}
-            tab={tabOf(name)}
-            onTab={go}
-          >
-            <div className="flxs-wrap flx-raw">
-              {name === 'records' && <Records key={route.key} t={t} tn={tn} start={filterOf(q)} onNotice={setNotice} />}
-              {name === 'new' && <Create key={id} t={t} id={Number(id) || undefined} onNotice={setNotice} onNew={() => go('new')} />}
-              {name === 'people' && id !== 'add' && <People t={t} onNotice={setNotice} />}
-              {name === 'people' && id === 'add' && <AddPerson t={t} onNotice={setNotice} onSaved={(person) => go('person/' + person, { kind: 'ok', text: t('Saved.') })} />}
-              {name === 'person' && <PersonDetail key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
-              {name === 'dashboard' && <Dashboard key={q.get('event') ?? ''} t={t} q={q} />}
-              {name === 'events' && !id && <Events t={t} tn={tn} q={q} onNotice={setNotice} />}
-              {name === 'events' && id && <EventEditor key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
-              {name === 'queue' && <Queue t={t} tn={tn} q={q} onNotice={setNotice} />}
-              {name === 'templates' && !id && <Templates t={t} tn={tn} onNotice={setNotice} />}
-              {name === 'templates' && id && <TemplateEditor key={id} t={t} id={Number(id) || 0} />}
-              {name === 'bulk' && <Bulk key={route.key} t={t} tn={tn} q={q} />}
-              {name === 'logs' && <Logs t={t} q={q} />}
-              {name === 'settings' && <Settings t={t} onNotice={setNotice} />}
-              {name === 'system' && <System t={t} onNotice={setNotice} />}
-            </div>
-          </Screen>
-        </SlotCtx.Provider>
-      </HeadCtx.Provider>
-    </GoCtx.Provider>
+      <GoCtx.Provider value={go}>
+        <HeadCtx.Provider value={setHead}>
+          <SlotCtx.Provider value={slot}>
+            <Screen<string>
+              className="flxs-app flx-reui"
+              width="wide"
+              icon={host.appIcon}
+              title={head.title || t('Certificates')}
+              subtitle={head.sub || undefined}
+              actions={<div className="flxs-head__actions" ref={setSlot} />}
+              notice={
+                notice ? (
+                  <Note kind={notice.kind}>
+                    <span>{notice.text}</span>
+                    <Button variant="ghost" size="sm" type="button" onClick={() => setNotice(null)}>
+                      {t('Close')}
+                    </Button>
+                  </Note>
+                ) : null
+              }
+              tabs={tabs}
+              tab={tabOf(name)}
+              onTab={go}
+            >
+              <div className="flxs-wrap flx-raw">
+                {name === 'records' && <Records key={route.key} t={t} tn={tn} start={filterOf(q)} onNotice={setNotice} />}
+                {name === 'new' && <Create key={id} t={t} id={Number(id) || undefined} onNotice={setNotice} onNew={() => go('new')} />}
+                {name === 'people' && id !== 'add' && <People t={t} onNotice={setNotice} />}
+                {name === 'people' && id === 'add' && <AddPerson t={t} onNotice={setNotice} onSaved={(person) => go('person/' + person, { kind: 'ok', text: t('Saved.') })} />}
+                {name === 'person' && <PersonDetail key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
+                {name === 'dashboard' && <Dashboard key={q.get('event') ?? ''} t={t} q={q} />}
+                {name === 'events' && !id && <Events t={t} tn={tn} q={q} onNotice={setNotice} />}
+                {name === 'events' && id && <EventEditor key={id} t={t} id={Number(id) || 0} onNotice={setNotice} />}
+                {name === 'queue' && <Queue t={t} tn={tn} q={q} onNotice={setNotice} />}
+                {name === 'templates' && !id && <Templates t={t} tn={tn} onNotice={setNotice} />}
+                {name === 'templates' && id && <TemplateEditor key={id} t={t} id={Number(id) || 0} />}
+                {name === 'bulk' && <Bulk key={route.key} t={t} tn={tn} q={q} />}
+                {name === 'logs' && <Logs t={t} q={q} />}
+                {name === 'settings' && <Settings t={t} onNotice={setNotice} />}
+                {name === 'system' && <System t={t} onNotice={setNotice} />}
+              </div>
+            </Screen>
+          </SlotCtx.Provider>
+        </HeadCtx.Provider>
+      </GoCtx.Provider>
     </ShellCtx.Provider>
-  );
-}
-
-/** One action in the classic "Actions" menu: a link. */
-function MenuAction({ onClick, children }: { onClick: () => void; children: string }) {
-  return (
-    <a
-      href="#"
-      onClick={(e) => {
-        e.preventDefault();
-        onClick();
-      }}
-    >
-      {children}
-    </a>
   );
 }
 
@@ -221,6 +207,11 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
   const [referrerId, setReferrerId] = useState(0);
   const [forward, setForward] = useState<Row | null>(null);
   const [refRow, setRefRow] = useState<Row | null>(null);
+  const [rowReferrer, setRowReferrer] = useState(0);
+  const editReferrer = (row: Row) => {
+    setRowReferrer(row.referrerId ?? 0);
+    setRefRow(row);
+  };
   const filter = useMemo(() => toFilter(applied), [applied]);
   const q = useFlxQuery(FlxCertificateRecords, { first: per, after: afterOf((page - 1) * per), filter }, { placeholderData: (old) => old });
   const bulk = useFlxMutation(FlxCertificateBulk);
@@ -285,12 +276,14 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
     <>
       <HeadActions>
         {meta?.exportUrl ? (
-          <a href={meta.exportUrl} className="button flxs-export">
-            {t('Download Excel')}
-            {total ? ` (${new Intl.NumberFormat(document.documentElement.lang || undefined).format(total)})` : ''}
-          </a>
+          <Button asChild variant="outline">
+            <a href={meta.exportUrl} className="flxs-export">
+              {t('Download Excel')}
+              {total ? ` (${new Intl.NumberFormat(document.documentElement.lang || undefined).format(total)})` : ''}
+            </a>
+          </Button>
         ) : null}{' '}
-        <Link to="new" className="button button-primary">
+        <Link variant="default" to="new">
           + {t('New certificate')}
         </Link>
       </HeadActions>
@@ -300,132 +293,131 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
         onSubmit={() => apply(draft)}
         onClear={more || applied.search || applied.status || applied.event !== '' ? () => apply(emptyFilter(start.person)) : undefined}
         moreActive={more}
-        search={<input type="search" value={draft.search} placeholder={t('Name, phone, email, certificate no…')} onChange={(e) => setDraft({ ...draft, search: e.target.value })} />}
+        search={<Input type="search" value={draft.search} placeholder={t('Name, phone, email, certificate no…')} onChange={(e) => setDraft({ ...draft, search: e.target.value })} />}
         primary={
           <>
-            <select aria-label={t('Status')} value={draft.status} onChange={(e) => apply({ ...draft, status: e.target.value as ListFilter['status'] })}>
-              <option value="">{t('All statuses')}</option>
-              <option value="ACTIVE">{t('Valid')}</option>
-              <option value="REVOKED">{t('Cancelled')}</option>
-            </select>
-            <select aria-label={t('Event')} value={draft.event} onChange={(e) => apply({ ...draft, event: e.target.value })}>
-              <option value="">{t('All events')}</option>
-              <option value="0">{t('No event (%d)', meta?.noEventCount ?? 0)}</option>
+            <SelectField aria-label={t('Status')} value={draft.status} onValueChange={(value) => apply({ ...draft, status: value as ListFilter['status'] })}>
+              <SelectOption value="">{t('All statuses')}</SelectOption>
+              <SelectOption value="ACTIVE">{t('Valid')}</SelectOption>
+              <SelectOption value="REVOKED">{t('Cancelled')}</SelectOption>
+            </SelectField>
+            <SelectField aria-label={t('Event')} value={draft.event} onValueChange={(value) => apply({ ...draft, event: value })}>
+              <SelectOption value="">{t('All events')}</SelectOption>
+              <SelectOption value="0">{t('No event (%d)', meta?.noEventCount ?? 0)}</SelectOption>
               {meta?.events.map((ev) => (
-                <option key={ev.id} value={ev.id}>
+                <SelectOption key={ev.id} value={ev.id}>
                   {ev.name}
                   {ev.status === 'CLOSED' ? ' · ' + t('archived') : ''} ({ev.count ?? 0})
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           </>
         }
         more={
           <>
-            <select aria-label={t('Template')} value={draft.template} onChange={(e) => apply({ ...draft, template: e.target.value })}>
-              <option value="">{t('All templates')}</option>
+            <SelectField aria-label={t('Template')} value={draft.template} onValueChange={(value) => apply({ ...draft, template: value })}>
+              <SelectOption value="">{t('All templates')}</SelectOption>
               {meta?.templates.map((tp) => (
-                <option key={tp.id} value={tp.id}>
+                <SelectOption key={tp.id} value={tp.id}>
                   {tp.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
-            <select aria-label={t('Referrer')} value={draft.ref} onChange={(e) => apply({ ...draft, ref: e.target.value })}>
-              <option value="">{t('All referrers')}</option>
-              <option value="0">{t('No referrer (%d)', meta?.noReferrerCount ?? 0)}</option>
+            </SelectField>
+            <SelectField aria-label={t('Referrer')} value={draft.ref} onValueChange={(value) => apply({ ...draft, ref: value })}>
+              <SelectOption value="">{t('All referrers')}</SelectOption>
+              <SelectOption value="0">{t('No referrer (%d)', meta?.noReferrerCount ?? 0)}</SelectOption>
               {meta?.referrers.map((u) => (
-                <option key={u.id} value={u.id}>
+                <SelectOption key={u.id} value={u.id}>
                   {u.name} ({u.count ?? 0})
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
             {!meta?.scoped && (
-              <select aria-label={t('Created by')} value={draft.by} onChange={(e) => apply({ ...draft, by: e.target.value })}>
-                <option value="">{t('Created by: anyone')}</option>
+              <SelectField aria-label={t('Created by')} value={draft.by} onValueChange={(value) => apply({ ...draft, by: value })}>
+                <SelectOption value="">{t('Created by: anyone')}</SelectOption>
                 {meta?.referrers.map((u) => (
-                  <option key={u.id} value={u.id}>
+                  <SelectOption key={u.id} value={u.id}>
                     {u.name}
-                  </option>
+                  </SelectOption>
                 ))}
-              </select>
+              </SelectField>
             )}
           </>
         }
       />
       <form className={picked.length ? 'flxs-has-sel' : undefined} onSubmit={(e) => e.preventDefault()}>
         <div className="flxs-bulkbar">
-          <select value={action} onChange={(e) => setAction(e.target.value as FlxCertificateBulkAction | '')}>
-            <option value="">{t('Bulk actions…')}</option>
-            <option value="SEND_WHATSAPP">{t('Send via WhatsApp')}</option>
-            <option value="SEND_SMS">{t('Send via SMS')}</option>
-            <option value="SEND_EMAIL">{t('Send via email')}</option>
-            <option value="REVOKE">{t('Revoke')}</option>
-            <option value="RESTORE">{t('Make valid')}</option>
-            <option value="EVENT">{t('Assign to event…')}</option>
-            <option value="REFERRER">{t('Assign referrer…')}</option>
-            {(meta?.canManage || canManageCap) && <option value="DELETE">{t('Delete permanently')}</option>}
-          </select>
+          <SelectField aria-label={t('Bulk actions…')} value={action} onValueChange={(value) => setAction(value as FlxCertificateBulkAction | '')}>
+            <SelectOption value="">{t('Bulk actions…')}</SelectOption>
+            <SelectOption value="SEND_WHATSAPP">{t('Send via WhatsApp')}</SelectOption>
+            <SelectOption value="SEND_SMS">{t('Send via SMS')}</SelectOption>
+            <SelectOption value="SEND_EMAIL">{t('Send via email')}</SelectOption>
+            <SelectOption value="REVOKE">{t('Revoke')}</SelectOption>
+            <SelectOption value="RESTORE">{t('Make valid')}</SelectOption>
+            <SelectOption value="EVENT">{t('Assign to event…')}</SelectOption>
+            <SelectOption value="REFERRER">{t('Assign referrer…')}</SelectOption>
+            {(meta?.canManage || canManageCap) && <SelectOption value="DELETE">{t('Delete permanently')}</SelectOption>}
+          </SelectField>
           {action === 'EVENT' && (
-            <select value={eventId} onChange={(e) => setEventId(Number(e.target.value))}>
-              <option value={0}>{t('— No event —')}</option>
+            <SelectField aria-label={t('Event')} value={eventId} onValueChange={(value) => setEventId(Number(value))}>
+              <SelectOption value={0}>{t('— No event —')}</SelectOption>
               {meta?.events
                 .filter((ev) => ev.status === 'OPEN')
                 .map((ev) => (
-                  <option key={ev.id} value={ev.id}>
+                  <SelectOption key={ev.id} value={ev.id}>
                     {ev.name}
-                  </option>
+                  </SelectOption>
                 ))}
-            </select>
+            </SelectField>
           )}
           {action === 'REFERRER' && (
-            <select value={referrerId} onChange={(e) => setReferrerId(Number(e.target.value))}>
-              <option value={0}>{t('— No referrer —')}</option>
+            <SelectField aria-label={t('Referrer')} value={referrerId} onValueChange={(value) => setReferrerId(Number(value))}>
+              <SelectOption value={0}>{t('— No referrer —')}</SelectOption>
               {meta?.referrers.map((u) => (
-                <option key={u.id} value={u.id}>
+                <SelectOption key={u.id} value={u.id}>
                   {u.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
           )}
-          <button type="button" className="button" onClick={() => void applyBulk()}>
+          <Button variant="outline" type="button" onClick={() => void applyBulk()}>
             {t('Apply')}
-          </button>
+          </Button>
         </div>
-        {q.isError && <p className="flxs-notice is-error">{q.error.message}</p>}
-        <table className="widefat flxs-table flxs-table--certs">
-          <thead>
-            <tr>
-              <td className="check-column">
-                <input type="checkbox" checked={rows.length > 0 && picked.length === rows.length} onChange={(e) => setPicked(e.target.checked ? rows.map((r) => r.databaseId) : [])} />
-              </td>
-              <th>{t('Certificate')}</th>
-              <th>{t('Person')}</th>
-              <th>{t('Event / Template')}</th>
-              <th>{t('Deliveries')}</th>
-              <th>{t('Referrer / Created by')}</th>
-              <th>{t('Status')}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+        {q.isError && <Note kind="err">{q.error.message}</Note>}
+        <List className="flxs-table--certs">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="flxs-check-col">
+                <Check aria-label={t('Select all')} checked={rows.length > 0 && picked.length === rows.length} indeterminate={picked.length > 0} onChange={(on) => setPicked(on ? rows.map((r) => r.databaseId) : [])} />
+              </TableHead>
+              <TableHead>{t('Certificate')}</TableHead>
+              <TableHead>{t('Person')}</TableHead>
+              <TableHead>{t('Event / Template')}</TableHead>
+              <TableHead>{t('Deliveries')}</TableHead>
+              <TableHead>{t('Referrer / Created by')}</TableHead>
+              <TableHead>{t('Status')}</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {!rows.length && !q.isLoading && (
-              <tr>
-                <td colSpan={8} className="flxs-empty">
-                  {t('No certificates yet.')}{' '}
-                  <Link to="new">{t('Create the first certificate')}</Link>
-                </td>
-              </tr>
+              <TableRow>
+                <TableCell colSpan={8} className="flxs-empty">
+                  {t('No certificates yet.')} <Link to="new">{t('Create the first certificate')}</Link>
+                </TableCell>
+              </TableRow>
             )}
             {rows.map((row) => {
               const who = personBits(row);
               const shown = row.holderName || who.name;
               const queue = to('queue', { cert: row.databaseId });
               return (
-                <tr key={row.id}>
-                  <th className="check-column">
-                    <input type="checkbox" checked={picked.includes(row.databaseId)} onChange={(e) => setPicked(e.target.checked ? [...picked, row.databaseId] : picked.filter((id) => id !== row.databaseId))} />
-                  </th>
-                  <td data-label={t('Certificate')}>
+                <TableRow key={row.id}>
+                  <TableCell className="flxs-check-col">
+                    <Check aria-label={row.number} checked={picked.includes(row.databaseId)} onChange={(on) => setPicked(on ? [...picked, row.databaseId] : picked.filter((id) => id !== row.databaseId))} />
+                  </TableCell>
+                  <TableCell data-label={t('Certificate')}>
                     <div className="flxs-cert-cell">
                       {row.imageUrl ? (
                         <a href={row.pageUrl} target="_blank" rel="noreferrer" className="flxs-thumb">
@@ -443,20 +435,20 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
                           {row.backdated ? (
                             <>
                               {' '}
-                              <span className="flxs-pill flxs-pill--muted">{t('backdated')}</span>
+                              <State of="muted">{t('backdated')}</State>
                             </>
                           ) : null}{' '}
                           · {tn('%d view', '%d views', row.views)}
                         </div>
                       </div>
                     </div>
-                  </td>
-                  <td data-label={t('Person')}>
+                  </TableCell>
+                  <TableCell data-label={t('Person')}>
                     {row.person?.databaseId ? <Link to={'person/' + row.person.databaseId}>{shown}</Link> : shown}
                     {who.name && shown !== who.name ? <div className="flxs-muted">{t('Registered person: %s', who.name)}</div> : null}
                     <div className="flxs-muted">{[who.phone, who.email].filter(Boolean).join(' · ')}</div>
-                  </td>
-                  <td data-label={t('Event')}>
+                  </TableCell>
+                  <TableCell data-label={t('Event')}>
                     {row.eventName ? (
                       <>
                         <strong>{row.eventName}</strong>
@@ -464,62 +456,62 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
                       </>
                     ) : null}
                     <span className="flxs-muted">{row.templateName}</span>
-                  </td>
-                  <td className="flxs-c-sends" data-label={t('Deliveries')}>
+                  </TableCell>
+                  <TableCell className="flxs-c-sends" data-label={t('Deliveries')}>
                     {!row.deliveries.length && <span className="flxs-muted flxs-c-none">–</span>}
                     {row.deliveries.map((d) => {
                       const ch = d.channel.toLowerCase();
                       const cls = d.failed && !d.sent ? 'failed' : d.waiting ? 'queued' : 'sent';
                       return (
                         <span key={d.channel}>
-                          <Link className={'flxs-chip flxs-chip--' + cls} to={queue}>
-                            <span className={'dashicons ' + (CHANNEL_ICON[ch] ?? 'dashicons-format-chat')} title={ch === 'email' ? t('E-mail') : ch === 'sms' ? 'SMS' : 'WhatsApp'}></span>
-                            {d.sent ? d.sent + '✓' : ''}
-                            {d.waiting ? ' ' + d.waiting + '…' : ''}
-                            {d.failed ? ' ' + d.failed + '✕' : ''}
-                          </Link>{' '}
+                          <State of={cls} asChild>
+                            <Link to={queue}>
+                              <span className={'dashicons ' + (CHANNEL_ICON[ch] ?? 'dashicons-format-chat')} title={ch === 'email' ? t('E-mail') : ch === 'sms' ? 'SMS' : 'WhatsApp'}></span>
+                              {d.sent ? d.sent + '✓' : ''}
+                              {d.waiting ? ' ' + d.waiting + '…' : ''}
+                              {d.failed ? ' ' + d.failed + '✕' : ''}
+                            </Link>
+                          </State>{' '}
                         </span>
                       );
                     })}
-                  </td>
-                  <td className="flxs-c-ref" data-label={t('Referrer')}>
+                  </TableCell>
+                  <TableCell className="flxs-c-ref" data-label={t('Referrer')}>
                     {row.referrerName ? <strong>{row.referrerName}</strong> : <span className="flxs-muted flxs-c-none">–</span>}
                     <div className="flxs-muted">{t('created by: %s', row.createdByName)}</div>
-                  </td>
-                  <td className="flxs-c-status" data-label={t('Status')}>
-                    <span className={'flxs-pill flxs-pill--' + (row.status === 'REVOKED' ? 'revoked' : 'active')}>{row.status === 'REVOKED' ? t('Cancelled') : t('Valid')}</span>
-                  </td>
-                  <td className="flxs-actions-cell">
+                  </TableCell>
+                  <TableCell className="flxs-c-status" data-label={t('Status')}>
+                    <State of={row.status === 'REVOKED' ? 'revoked' : 'active'}>{row.status === 'REVOKED' ? t('Cancelled') : t('Valid')}</State>
+                  </TableCell>
+                  <TableCell className="flxs-actions-cell">
                     <Menu label={t('Actions')}>
-                      <a href={row.pageUrl} target="_blank" rel="noreferrer">
-                        {t('Open page')}
-                      </a>
+                      <MenuLink href={row.pageUrl}>{t('Open page')}</MenuLink>
                       <MenuAction onClick={() => void navigator.clipboard.writeText(row.pageUrl).then(() => onNotice({ kind: 'ok', text: t('Copied.') }))}>{t('Copy link')}</MenuAction>
-                      {row.pdfUrl ? (
-                        <a href={row.pdfUrl} target="_blank" rel="noreferrer">
-                          {t('PDF')}
-                        </a>
-                      ) : null}
+                      {row.pdfUrl ? <MenuLink href={row.pdfUrl}>{t('PDF')}</MenuLink> : null}
                       {row.status === 'ACTIVE' && (
                         <>
                           <MenuAction onClick={() => quick(row, 'WHATSAPP')}>{t('Send via WhatsApp')}</MenuAction>
                           <MenuAction onClick={() => quick(row, 'SMS')}>{t('Send via SMS')}</MenuAction>
                           <MenuAction onClick={() => quick(row, 'EMAIL')}>{t('Send via email')}</MenuAction>
                           <MenuAction onClick={() => setForward(row)}>{t('Send to someone else…')}</MenuAction>
-                          {row.canEdit && <MenuAction onClick={() => setRefRow(row)}>{t('Update referrer…')}</MenuAction>}
+                          {row.canEdit && <MenuAction onClick={() => editReferrer(row)}>{t('Update referrer…')}</MenuAction>}
                         </>
                       )}
                       {row.canEdit && <MenuAction onClick={() => go('new/' + row.databaseId)}>{t('Edit')}</MenuAction>}
-                      {row.canEdit && row.status === 'ACTIVE' && <MenuAction onClick={() => void setStat(row, 'REVOKED')}>{t('Revoke')}</MenuAction>}
+                      {row.canEdit && row.status === 'ACTIVE' && (
+                        <MenuAction danger onClick={() => void setStat(row, 'REVOKED')}>
+                          {t('Revoke')}
+                        </MenuAction>
+                      )}
                       {row.canEdit && row.status === 'REVOKED' && <MenuAction onClick={() => void setStat(row, 'ACTIVE')}>{t('Make valid')}</MenuAction>}
-                      <Link to={queue}>{t('Delivery history')}</Link>
+                      <MenuLink to={queue}>{t('Delivery history')}</MenuLink>
                     </Menu>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </List>
       </form>
       <ListPages
         id="flxs-certs"
@@ -534,12 +526,11 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
       />
       {forward && meta && <Forward t={t} id={forward.databaseId} providers={meta.providers} onClose={() => setForward(null)} onNotice={onNotice} />}
       {refRow && meta && (
-        <Modal t={t} title={t('Update referrer…')} onClose={() => setRefRow(null)}>
+        <Modal title={t('Update referrer…')} onClose={() => setRefRow(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const id = Number(new FormData(e.currentTarget).get('ref'));
-              void referrer.mutateAsync({ input: { id: refRow.databaseId, referrerId: id } }).then((res) => {
+              void referrer.mutateAsync({ input: { id: refRow.databaseId, referrerId: rowReferrer } }).then((res) => {
                 if (res.flxCertificateSetReferrer?.errors.length) onNotice({ kind: 'err', text: res.flxCertificateSetReferrer.errors.map((er) => er.message).join(' ') });
                 else {
                   setRefRow(null);
@@ -548,17 +539,15 @@ function Records({ t, tn, start, onNotice }: { t: Translate; tn: (a: string, b: 
               });
             }}
           >
-            <select name="ref" defaultValue={refRow.referrerId}>
-              <option value={0}>{t('— No referrer —')}</option>
+            <SelectField aria-label={t('Referrer')} value={rowReferrer} onValueChange={(value) => setRowReferrer(Number(value))}>
+              <SelectOption value={0}>{t('— No referrer —')}</SelectOption>
               {meta.referrers.map((u) => (
-                <option key={u.id} value={u.id}>
+                <SelectOption key={u.id} value={u.id}>
                   {u.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
-            <button className="button button-primary" type="submit">
-              {t('Save')}
-            </button>
+            </SelectField>
+            <Button type="submit">{t('Save')}</Button>
           </form>
         </Modal>
       )}
@@ -577,14 +566,11 @@ function People({ t, onNotice }: { t: Translate; onNotice: (n: Notice) => void }
   const [channel, setChannel] = useState('whatsapp');
   const q = useFlxQuery(FlxCertificateDirectory, { search: applied, first: per, after: afterOf((page - 1) * per) }, { placeholderData: (old) => old });
   const rows: PersonRow[] = q.data?.flxCertificateDirectory.nodes ?? [];
-  useHead(
-    t('People'),
-    t('Everyone who received a certificate is listed here. A new certificate with the same phone or e-mail is linked to that person; people entered without contact details get a record of their own.'),
-  );
+  useHead(t('People'), t('Everyone who received a certificate is listed here. A new certificate with the same phone or e-mail is linked to that person; people entered without contact details get a record of their own.'));
   return (
     <>
       <HeadActions>
-        <Link to="people/add" className="button button-primary">
+        <Link variant="default" to="people/add">
           + {t('Add person')}
         </Link>
       </HeadActions>
@@ -595,19 +581,19 @@ function People({ t, onNotice }: { t: Translate; onNotice: (n: Notice) => void }
           setApplied(search);
           setPage(1);
         }}
-        search={<input type="search" value={search} placeholder={t('Name, phone or e-mail…')} onChange={(e) => setSearch(e.target.value)} />}
+        search={<Input type="search" value={search} placeholder={t('Name, phone or e-mail…')} onChange={(e) => setSearch(e.target.value)} />}
       />
       <form className={picked.length ? 'flxs-has-sel' : undefined} onSubmit={(e) => e.preventDefault()}>
         {canBulk && (
           <div className="flxs-bulkbar">
-            <select value={channel} onChange={(e) => setChannel(bulkChannel(e.target.value))}>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="sms">SMS</option>
-              <option value="email">{t('E-mail')}</option>
-            </select>
-            <button
+            <SelectField aria-label={t('Channel')} value={channel} onValueChange={(value) => setChannel(bulkChannel(value))}>
+              <SelectOption value="whatsapp">WhatsApp</SelectOption>
+              <SelectOption value="sms">SMS</SelectOption>
+              <SelectOption value="email">{t('E-mail')}</SelectOption>
+            </SelectField>
+            <Button
+              variant="outline"
               type="button"
-              className="button"
               onClick={() => {
                 if (!picked.length) {
                   onNotice({ kind: 'err', text: t('Nothing selected.') });
@@ -618,52 +604,52 @@ function People({ t, onNotice }: { t: Translate; onNotice: (n: Notice) => void }
               }}
             >
               {t('Message selected')}
-            </button>
+            </Button>
           </div>
         )}
-        <table className="widefat flxs-table">
-          <thead>
-            <tr>
-              <td className="check-column">
-                <input type="checkbox" checked={rows.length > 0 && picked.length === rows.length} onChange={(e) => setPicked(e.target.checked ? rows.map((r) => r.databaseId) : [])} />
-              </td>
-              <th>{t('Full name')}</th>
-              <th>{t('Phone')}</th>
-              <th>{t('E-mail')}</th>
-              <th>{t('Certificates count')}</th>
-              <th>{t('Added')}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <List>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="flxs-check-col">
+                <Check aria-label={t('Select all')} checked={rows.length > 0 && picked.length === rows.length} indeterminate={picked.length > 0} onChange={(on) => setPicked(on ? rows.map((r) => r.databaseId) : [])} />
+              </TableHead>
+              <TableHead>{t('Full name')}</TableHead>
+              <TableHead>{t('Phone')}</TableHead>
+              <TableHead>{t('E-mail')}</TableHead>
+              <TableHead>{t('Certificates count')}</TableHead>
+              <TableHead>{t('Added')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {!rows.length && !q.isLoading && (
-              <tr>
-                <td colSpan={6} className="flxs-empty">
+              <TableRow>
+                <TableCell colSpan={6} className="flxs-empty">
                   {t('No records.')}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
             {rows.map((p) => (
-              <tr key={p.id}>
-                <th className="check-column">
-                  <input type="checkbox" checked={picked.includes(p.databaseId)} onChange={(e) => setPicked(e.target.checked ? [...picked, p.databaseId] : picked.filter((id) => id !== p.databaseId))} />
-                </th>
-                <td data-label={t('Full name')}>
+              <TableRow key={p.id}>
+                <TableCell className="flxs-check-col">
+                  <Check aria-label={p.name} checked={picked.includes(p.databaseId)} onChange={(on) => setPicked(on ? [...picked, p.databaseId] : picked.filter((id) => id !== p.databaseId))} />
+                </TableCell>
+                <TableCell data-label={t('Full name')}>
                   <strong>
                     <Link to={'person/' + p.databaseId}>{p.name}</Link>
                   </strong>
-                </td>
-                <td data-label={t('Phone')}>{p.phone?.display}</td>
-                <td data-label={t('E-mail')}>{p.email}</td>
-                <td data-label={t('Certificates count')}>
+                </TableCell>
+                <TableCell data-label={t('Phone')}>{p.phone?.display}</TableCell>
+                <TableCell data-label={t('E-mail')}>{p.email}</TableCell>
+                <TableCell data-label={t('Certificates count')}>
                   <Link to={to('records', { person: p.databaseId })}>{p.certificateCount}</Link>
-                </td>
-                <td data-label={t('Added')}>
+                </TableCell>
+                <TableCell data-label={t('Added')}>
                   {(p.createdAt?.short || '').slice(0, 10)} · {p.createdByName}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </List>
       </form>
       <ListPages
         id="flxs-people"
@@ -681,23 +667,11 @@ function People({ t, onNotice }: { t: Translate; onNotice: (n: Notice) => void }
 }
 
 /** Classic flxs_person_form(): name, phone, e-mail on one row, the note below. */
-function PersonForm({
-  t,
-  id,
-  initial,
-  onNotice,
-  onSaved,
-}: {
-  t: Translate;
-  id?: number;
-  initial?: { name: string; phone: string; email: string; note: string };
-  onNotice: (n: Notice) => void;
-  onSaved: (id: number) => void;
-}) {
+function PersonForm({ t, id, initial, onNotice, onSaved }: { t: Translate; id?: number; initial?: { name: string; phone: string; email: string; note: string }; onNotice: (n: Notice) => void; onSaved: (id: number) => void }) {
   const save = useFlxMutation(FlxCertificatePersonSave);
   return (
     <form
-      className="flxs-card flxs-form"
+      className="flxs-form"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -708,29 +682,29 @@ function PersonForm({
         });
       }}
     >
-      <div className="flxs-grid">
+      <Section>
+        <div className="flxs-grid">
+          <label className="flxs-field">
+            <span>{t('Full name')} *</span>
+            <Input type="text" name="name" required defaultValue={initial?.name} />
+          </label>
+          <label className="flxs-field">
+            <span>{t('Phone')}</span>
+            <Input type="tel" name="phone" defaultValue={initial?.phone} placeholder="0532 123 45 67" />
+          </label>
+          <label className="flxs-field">
+            <span>{t('E-mail')}</span>
+            <Input type="email" name="email" defaultValue={initial?.email} />
+          </label>
+        </div>
         <label className="flxs-field">
-          <span>{t('Full name')} *</span>
-          <input type="text" name="name" required defaultValue={initial?.name} />
+          <span>{t('Note')}</span>
+          <Textarea name="note" rows={2} defaultValue={initial?.note} />
         </label>
-        <label className="flxs-field">
-          <span>{t('Phone')}</span>
-          <input type="tel" name="phone" defaultValue={initial?.phone} placeholder="0532 123 45 67" />
-        </label>
-        <label className="flxs-field">
-          <span>{t('E-mail')}</span>
-          <input type="email" name="email" defaultValue={initial?.email} />
-        </label>
-      </div>
-      <label className="flxs-field">
-        <span>{t('Note')}</span>
-        <textarea name="note" rows={2} defaultValue={initial?.note} />
-      </label>
-      <p>
-        <button className="button button-primary" type="submit">
-          {t('Save')}
-        </button>
-      </p>
+        <p>
+          <Button type="submit">{t('Save')}</Button>
+        </p>
+      </Section>
     </form>
   );
 }
@@ -753,15 +727,15 @@ function PersonDetail({ t, id, onNotice }: { t: Translate; id: number; onNotice:
   const certs = q.data?.flxCertificates;
   useHead(person?.name, person ? t('Registered: %s', [person.createdAt?.short, person.createdByName].filter(Boolean).join(' · ')) : undefined);
   if (q.isLoading) return null;
-  if (!person) return <p className="flxs-notice is-error">{t('Person not found.')}</p>;
+  if (!person) return <Note kind="err">{t('Person not found.')}</Note>;
   const list = msgs.data?.flxCertificatePersonMessages ?? [];
   return (
     <>
       <HeadActions>
-        <Link to="new" className="button button-primary">
+        <Link variant="default" to="new">
           + {t('Certificate for this person')}
         </Link>{' '}
-        <Link to="people" className="button">
+        <Link variant="outline" to="people">
           ← {t('People')}
         </Link>
       </HeadActions>
@@ -775,9 +749,10 @@ function PersonDetail({ t, id, onNotice }: { t: Translate; id: number; onNotice:
             onSaved={() => onNotice({ kind: 'ok', text: t('Updated.') })}
           />
           {canManage && (
-            <button
+            <Button
+              variant="destructive"
+              size="sm"
               type="button"
-              className="button-link flxs-danger"
               onClick={async () => {
                 const msg = t('Delete this person? A person with certificates cannot be deleted.');
                 if (!(await ask(msg, true))) return;
@@ -787,39 +762,33 @@ function PersonDetail({ t, id, onNotice }: { t: Translate; id: number; onNotice:
               }}
             >
               {t('Delete person')}
-            </button>
+            </Button>
           )}
         </div>
         <div>
-          <div className="flxs-card">
-            <h2 className="flxs-card__title">
-              {t('Certificates')} ({certs?.totalCount ?? 0})
-            </h2>
+          <Section title={`${t('Certificates')} (${certs?.totalCount ?? 0})`}>
             {!certs?.nodes.length && <p className="flxs-muted">{t('No certificates.')}</p>}
             {certs?.nodes.map((c) => (
               <div className="flxs-li" key={c.id}>
                 <a href={c.pageUrl} target="_blank" rel="noreferrer">
                   <strong>{c.number}</strong>
                 </a>{' '}
-                · {c.templateName} · {(c.createdAt?.short || '').slice(0, 10)} <span className={'flxs-pill flxs-pill--' + (STATUS_PILL[c.status] ?? 'active')}>{c.status === 'REVOKED' ? t('Cancelled') : t('Valid')}</span>
+                · {c.templateName} · {(c.createdAt?.short || '').slice(0, 10)} <State of={STATUS_PILL[c.status] ?? 'active'}>{c.status === 'REVOKED' ? t('Cancelled') : t('Valid')}</State>
               </div>
             ))}
-          </div>
-          <div className="flxs-card">
-            <h2 className="flxs-card__title">
-              {t('Messages sent')} ({list.length})
-            </h2>
+          </Section>
+          <Section title={`${t('Messages sent')} (${list.length})`}>
             {!list.length && <p className="flxs-muted">{t('No messages.')}</p>}
             {list.map((m, i) => {
               const ch = m.channel.toLowerCase();
               return (
                 <div className="flxs-li" key={i}>
-                  <span className={'dashicons ' + (CHANNEL_ICON[ch] ?? 'dashicons-format-chat')}></span> {m.recipient} · <span className={'flxs-pill flxs-pill--' + m.status}>{t(MSG_STATUS[m.status] ?? m.status)}</span> ·{' '}
-                  {m.at?.short} <span className="flxs-muted">{m.createdByName}</span>
+                  <span className={'dashicons ' + (CHANNEL_ICON[ch] ?? 'dashicons-format-chat')}></span> {m.recipient} · <State of={m.status}>{t(MSG_STATUS[m.status] ?? m.status)}</State> · {m.at?.short}{' '}
+                  <span className="flxs-muted">{m.createdByName}</span>
                 </div>
               );
             })}
-          </div>
+          </Section>
         </div>
       </div>
     </>

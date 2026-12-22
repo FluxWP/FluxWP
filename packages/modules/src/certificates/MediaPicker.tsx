@@ -1,12 +1,13 @@
 // Chooses a picture or a PDF from the media library, or adds one to it (the wp.media dialog of the classic pages).
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Button, Input } from '@fluxwp/ui/reui';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCertificateMedia, FlxCertificateMediaAdd } from '@fluxwp/graphql/operations';
 import type { FlxCertificateMediaKind, FlxCertificateMediaQuery } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import type { Translate } from './i18n';
-import { LoadError, Modal, afterOf, errText } from './shared';
+import { LoadError, Modal, Note, afterOf, errText } from './shared';
 import { uploadFile } from './upload';
 
 export type MediaFile = FlxCertificateMediaQuery['flxCertificateMedia']['nodes'][number];
@@ -50,9 +51,9 @@ export function MediaPicker({ t, kind, title, onPick, onClose }: { t: Translate;
     }
   };
   return (
-    <Modal t={t} title={title} wide onClose={onClose}>
+    <Modal title={title} wide onClose={onClose}>
       <div className="flxs-media__bar">
-        <input
+        <Input
           type="search"
           value={text}
           placeholder={t('Search the media library')}
@@ -65,9 +66,9 @@ export function MediaPicker({ t, kind, title, onPick, onClose }: { t: Translate;
           }}
           onBlur={() => text.trim() !== at.search && setAt({ search: text.trim(), page: 1 })}
         />
-        <button type="button" className="button button-primary" disabled={busy} onClick={() => input.current?.click()}>
+        <Button type="button" disabled={busy} onClick={() => input.current?.click()}>
           {busy ? t('Uploading…') : t('Upload a file')}
-        </button>
+        </Button>
         <input
           ref={input}
           type="file"
@@ -79,31 +80,27 @@ export function MediaPicker({ t, kind, title, onPick, onClose }: { t: Translate;
           }}
         />
       </div>
-      {error ? (
-        <p className="flxs-notice is-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Note kind="err">{error}</Note> : null}
       {list.isError ? <LoadError t={t} error={list.error} onRetry={() => void list.refetch()} /> : null}
       <div className="flxs-media" aria-busy={list.isFetching}>
         {list.isLoading ? <p className="flxs-muted">{t('Loading…')}</p> : null}
         {!list.isLoading && !files.length && !list.isError ? <p className="flxs-muted">{at.search ? t('Nothing matches.') : t('The media library has no such file yet. Upload one.')}</p> : null}
         {files.map((f) => (
-          <button key={f.databaseId} type="button" title={f.title} onClick={() => pick(f)}>
+          <Button variant="outline" size={null} key={f.databaseId} type="button" className="flxs-media__item" title={f.title} onClick={() => pick(f)}>
             {f.thumbUrl ? <img src={f.thumbUrl} alt="" loading="lazy" /> : <span className="dashicons dashicons-media-document" />}
             <span>{f.title}</span>
-          </button>
+          </Button>
         ))}
       </div>
       {pages > 1 ? (
         <div className="flxs-media__pages">
-          <button type="button" className="button button-small" disabled={at.page < 2} onClick={() => setAt({ ...at, page: at.page - 1 })}>
+          <Button variant="outline" size="sm" type="button" disabled={at.page < 2} onClick={() => setAt({ ...at, page: at.page - 1 })}>
             {t('Newer')}
-          </button>
+          </Button>
           <span>{t('%1$s / %2$s', at.page, pages)}</span>
-          <button type="button" className="button button-small" disabled={at.page >= pages} onClick={() => setAt({ ...at, page: at.page + 1 })}>
+          <Button variant="outline" size="sm" type="button" disabled={at.page >= pages} onClick={() => setAt({ ...at, page: at.page + 1 })}>
             {t('Older')}
-          </button>
+          </Button>
         </div>
       ) : null}
     </Modal>

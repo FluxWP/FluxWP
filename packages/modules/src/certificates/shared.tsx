@@ -1,9 +1,32 @@
 // Pieces the certificate pages share: the header slot (title, subtitle and buttons sit in the screen header, as the
 // classic flxs_admin_header printed them), the send-to-someone-else dialog and the small modal.
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useFlxMutation } from '@fluxwp/graphql/react';
-import { confirmDialog } from '@fluxwp/ui';
+import { Check, confirmDialog } from '@fluxwp/ui';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Input,
+  SelectField,
+  SelectOption,
+  Table,
+  Textarea,
+} from '@fluxwp/ui/reui';
 import { FlxCertificateSendTo } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateShellQuery } from '@fluxwp/graphql/types';
 import { msg, type Translate } from './i18n';
@@ -25,22 +48,96 @@ export const useShell = () => useContext(ShellCtx);
 export const GoCtx = createContext<(path: string, notice?: Notice) => void>(() => undefined);
 export const useGo = () => useContext(GoCtx);
 
-/** Link to a path of this screen: a real address (new tab, copy), opened in place on a plain click. */
-export function Link({ to, className, children, label }: { to: string; className?: string; children: ReactNode; label?: string }) {
+type ButtonLook = Pick<ComponentProps<typeof Button>, 'variant' | 'size'>;
+type LinkProps = Omit<ComponentProps<'a'>, 'href'> & ButtonLook & { to: string; label?: string };
+
+const inPlace = (go: (path: string) => void, to: string) => (e: MouseEvent) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  go(to);
+};
+
+/** Link to a path of this screen: a real address (new tab, copy), opened in place on a plain click. A variant makes it a button. */
+export function Link({ to, children, label, variant, size, className, ...rest }: LinkProps) {
   const go = useGo();
-  return (
-    <a
-      href={href(to)}
-      className={className}
-      aria-label={label}
-      onClick={(e: MouseEvent) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        go(to);
-      }}
-    >
+  const link = (cls?: string) => (
+    <a {...rest} href={href(to)} className={cls} aria-label={label} onClick={inPlace(go, to)}>
       {children}
     </a>
+  );
+  return variant ? (
+    <Button asChild variant={variant} size={size} className={className}>
+      {link()}
+    </Button>
+  ) : (
+    link(className)
+  );
+}
+
+/** Card with a title row; `end` sits at the right of the title. */
+export function Section({ title, end, className, children, ...rest }: { title?: ReactNode; end?: ReactNode } & Omit<ComponentProps<typeof Card>, 'title'>) {
+  return (
+    <Card {...rest} className={'flxs-card' + (className ? ' ' + className : '')}>
+      {title ? (
+        <CardHeader>
+          <CardTitle>
+            <h2>{title}</h2>
+          </CardTitle>
+          {end ? <CardAction>{end}</CardAction> : null}
+        </CardHeader>
+      ) : null}
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+const TONE: Record<string, ComponentProps<typeof Badge>['variant']> = {
+  sent: 'success-light',
+  active: 'success-light',
+  ok: 'success-light',
+  queued: 'warning-light',
+  processing: 'warning-light',
+  warning: 'warning-light',
+  failed: 'destructive-light',
+  revoked: 'destructive-light',
+  error: 'destructive-light',
+  info: 'info-light',
+};
+
+/** Table of a list page on a card of its own; on a phone its rows become cards (admin.css). */
+export function List({ className, ...rest }: ComponentProps<typeof Table>) {
+  return (
+    <Card className="flxs-list">
+      <Table {...rest} className={'flxs-table' + (className ? ' ' + className : '')} />
+    </Card>
+  );
+}
+
+/** State label (sent, queued, failed, valid, cancelled…). With `asChild` the label is a link. */
+export function State({ of, className, ...rest }: { of: string } & Omit<ComponentProps<typeof Badge>, 'variant'>) {
+  return <Badge radius="full" variant={TONE[of] ?? 'secondary'} className={'flxs-pill flxs-pill--' + of + (className ? ' ' + className : '')} {...rest} />;
+}
+
+/** Message box of the pages: a result, a warning or an error. */
+export function Note({ kind, children, className, ...rest }: { kind: 'ok' | 'err' | 'warn' | 'info' } & Omit<ComponentProps<typeof Alert>, 'variant'>) {
+  return (
+    <Alert
+      variant={({ ok: 'success', err: 'destructive', warn: 'warning', info: 'info' } as const)[kind]}
+      role={kind === 'err' ? 'alert' : 'status'}
+      className={'flxs-notice' + (kind === 'err' ? ' is-error' : '') + (className ? ' ' + className : '')}
+      {...rest}
+    >
+      {children}
+    </Alert>
+  );
+}
+
+/** What is wrong with one field, under it. */
+export function FieldError({ children }: { children: string }) {
+  return (
+    <small className="flxs-field__error" role="alert">
+      {children}
+    </small>
   );
 }
 
@@ -103,109 +200,69 @@ export const ask = confirmDialog;
 export const CHANNEL_NAME: Record<FlxCertificateChannel, string> = { EMAIL: msg('E-mail'), SMS: msg('SMS'), WHATSAPP: msg('WhatsApp') };
 export const CHANNEL_ICON: Record<string, string> = { email: 'dashicons-email-alt', sms: 'dashicons-smartphone', whatsapp: 'dashicons-whatsapp' };
 
-export function Modal({ t, title, wide, onClose, children }: { t: Translate; title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-  // Keyboard: focus starts inside, Escape closes, and the control that opened the dialog gets the focus back.
-  useEffect(() => {
-    const before = document.activeElement;
-    if (!box.current?.contains(before)) box.current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close.current();
-    };
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('keydown', key);
-      if (before instanceof HTMLElement) before.focus();
-    };
-  }, []);
+export function Modal({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
   return (
-    <div className={'flxs-modal' + (wide ? ' is-wide' : '')} role="dialog" aria-modal="true" aria-label={title}>
-      <div ref={box} tabIndex={-1}>
-        <strong>{title}</strong>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent aria-describedby={undefined} className={'flxs-modal' + (wide ? ' is-wide' : '')}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
         {children}
-        <button type="button" className="button" onClick={onClose}>
-          {t('Close')}
-        </button>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-/**
- * The "Actions" menu of a table row. The open list is fixed to the window, so the table does not clip it: under the
- * button, or above it when there is no room. It closes on a choice, on a click elsewhere with Escape, and when its
- * button is scrolled out of the window.
- */
+/** The "Actions" menu of a table row; the items are `MenuAction`s and `MenuLink`s. */
 export function Menu({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDetailsElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (!open) return undefined;
-    const button = box.current?.querySelector('summary');
-    const place = () => {
-      const el = list.current;
-      // On phones the panel shows the list as a sheet at the bottom of the window (flx-admin admin.css).
-      if (!el || !button || window.matchMedia('(max-width:782px)').matches) return;
-      const at = button.getBoundingClientRect();
-      const width = document.documentElement.clientWidth;
-      const height = window.innerHeight;
-      if (at.bottom < 0 || at.top > height) {
-        setOpen(false);
-        return;
-      }
-      const below = at.bottom + 4;
-      const above = at.top - el.offsetHeight - 4;
-      const top = below + el.offsetHeight <= height - 8 ? below : above > 8 ? above : Math.max(8, height - el.offsetHeight - 8);
-      // An ancestor with a transform moves the origin of fixed boxes; measure it instead of assuming 0,0.
-      el.style.left = el.style.top = '0px';
-      const origin = el.getBoundingClientRect();
-      el.style.left = Math.max(8, Math.min(at.right - el.offsetWidth, width - el.offsetWidth - 8)) - origin.left + 'px';
-      el.style.top = top - origin.top + 'px';
-    };
-    const outside = (e: PointerEvent) => {
-      if (e.target instanceof Node && !box.current?.contains(e.target)) setOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      button?.focus();
-    };
-    place();
-    window.addEventListener('scroll', place, true);
-    window.addEventListener('resize', place);
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', key);
-    return () => {
-      window.removeEventListener('scroll', place, true);
-      window.removeEventListener('resize', place);
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', key);
-    };
-  }, [open]);
   return (
-    <details ref={box} className="flxs-menu" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary className="button button-small">{label}</summary>
-      <div
-        ref={list}
-        className="flxs-menu__list is-fixed"
-        onClick={(e) => {
-          if (e.target instanceof Element && e.target.closest('a,button')) setOpen(false);
-        }}
-      >
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="flxs-menu">
+          {label}
+        </Button>
+      </DropdownMenuTrigger>
+      {/* On phones flx-admin turns menus into bottom sheets with `position: fixed`; inside Radix's moved wrapper that leaves a thin strip. */}
+      <DropdownMenuContent align="end" className="flxa-nosheet">
         {children}
-      </div>
-    </details>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function MenuAction({ onClick, danger, children }: { onClick: () => void; danger?: boolean; children: string }) {
+  return (
+    <DropdownMenuItem variant={danger ? 'destructive' : 'default'} onSelect={onClick}>
+      {children}
+    </DropdownMenuItem>
+  );
+}
+
+/** Menu item with an address: a file or page of its own (new tab), or with `to` a path of this screen. */
+export function MenuLink({ children, ...at }: { children: string } & ({ href: string } | { to: string })) {
+  const go = useGo();
+  return (
+    <DropdownMenuItem asChild>
+      {'to' in at ? (
+        <a href={href(at.to)} onClick={inPlace(go, at.to)}>
+          {children}
+        </a>
+      ) : (
+        <a href={at.href} target="_blank" rel="noreferrer">
+          {children}
+        </a>
+      )}
+    </DropdownMenuItem>
   );
 }
 
 export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate; id: number; providers: Provider[]; onClose: () => void; onNotice: (n: Notice) => void }) {
   const sendTo = useFlxMutation(FlxCertificateSendTo);
   const [channel, setChannel] = useState<FlxCertificateChannel>('WHATSAPP');
+  const [provider, setProvider] = useState('0');
+  const [save, setSave] = useState(true);
   return (
-    <Modal t={t} title={t('Send to someone else…')} onClose={onClose}>
+    <Modal title={t('Send to someone else…')} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -219,8 +276,8 @@ export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate;
                 name: String(fd.get('name') || ''),
                 subject: String(fd.get('subject') || '') || undefined,
                 body: String(fd.get('body') || '') || undefined,
-                provider: Number(fd.get('provider') || 0) || undefined,
-                save: fd.get('save') === 'on',
+                provider: Number(provider) || undefined,
+                save,
               },
             })
             .then((res) => {
@@ -234,45 +291,50 @@ export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate;
             });
         }}
       >
-        <select value={channel} onChange={(e) => setChannel(e.target.value as FlxCertificateChannel)}>
-          <option value="WHATSAPP">WhatsApp</option>
-          <option value="SMS">SMS</option>
-          <option value="EMAIL">{t('E-mail')}</option>
-        </select>
+        <SelectField
+          aria-label={t('Channel')}
+          value={channel}
+          onValueChange={(value) => {
+            setChannel(value as FlxCertificateChannel);
+            setProvider('0');
+          }}
+        >
+          <SelectOption value="WHATSAPP">WhatsApp</SelectOption>
+          <SelectOption value="SMS">SMS</SelectOption>
+          <SelectOption value="EMAIL">{t('E-mail')}</SelectOption>
+        </SelectField>
         <label className="flxs-field">
           {t('Recipient')}
-          <input name="to" required />
+          <Input name="to" required />
         </label>
         <label className="flxs-field">
           {t('Full name')}
-          <input name="name" />
+          <Input name="name" />
         </label>
         {channel === 'EMAIL' && (
           <label className="flxs-field">
-            {t('E-mail')}
-            <input name="subject" />
+            {t('Email subject')}
+            <Input name="subject" />
           </label>
         )}
         <label className="flxs-field">
           {t('Note')}
-          <textarea name="body" rows={3} />
+          <Textarea name="body" rows={3} />
         </label>
-        <select name="provider">
-          <option value="0">{t('Default')}</option>
+        <SelectField aria-label={t('Provider')} value={provider} onValueChange={setProvider}>
+          <SelectOption value="0">{t('Default')}</SelectOption>
           {providers
             .filter((p) => p.channel === channel && p.id)
             .map((p) => (
-              <option key={p.channel + p.id} value={p.id}>
+              <SelectOption key={p.channel + p.id} value={p.id}>
                 {p.name}
-              </option>
+              </SelectOption>
             ))}
-        </select>
-        <label>
-          <input type="checkbox" name="save" defaultChecked /> {t('Remember in the directory')}
-        </label>
-        <button className="button button-primary" type="submit">
-          {t('Send')}
-        </button>
+        </SelectField>
+        <Check checked={save} onChange={setSave}>
+          {t('Remember in the directory')}
+        </Check>
+        <Button type="submit">{t('Send')}</Button>
       </form>
     </Modal>
   );
@@ -281,12 +343,12 @@ export function Forward({ t, id, providers, onClose, onNotice }: { t: Translate;
 /** The first load failed: what happened and a way to try again. */
 export function LoadError({ t, error, onRetry }: { t: Translate; error: Error; onRetry: () => void }) {
   return (
-    <p className="flxs-notice is-error" role="alert">
-      {error.message || t('Something went wrong.')}{' '}
-      <button type="button" className="button button-small" onClick={onRetry}>
+    <Note kind="err">
+      <span>{error.message || t('Something went wrong.')}</span>
+      <Button variant="outline" size="sm" type="button" onClick={onRetry}>
         {t('Try again')}
-      </button>
-    </p>
+      </Button>
+    </Note>
   );
 }
 
@@ -313,11 +375,13 @@ export function useDebounced<T>(value: T, ms: number): T {
 /** Placeholder lines while the first answer is on its way. */
 export function Skeleton({ t, rows = 5 }: { t: Translate; rows?: number }) {
   return (
-    <div className="flxs-card flxs-skel" role="status" aria-label={t('Loading…')}>
-      {Array.from({ length: rows }, (_, i) => (
-        <span key={i} style={{ width: 90 - ((i * 17) % 45) + '%' }} />
-      ))}
-    </div>
+    <Section>
+      <div className="flxs-skel" role="status" aria-label={t('Loading…')}>
+        {Array.from({ length: rows }, (_, i) => (
+          <span key={i} style={{ width: 90 - ((i * 17) % 45) + '%' }} />
+        ))}
+      </div>
+    </Section>
   );
 }
 

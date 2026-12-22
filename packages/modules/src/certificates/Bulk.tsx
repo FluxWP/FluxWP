@@ -1,13 +1,15 @@
 // Bulk send (page-bulk.php): recipients, channel and text, a preview, then the send itself. The send is queued in
 // parts; when one fails, "Continue" goes on with the same batch and nobody gets the message twice.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check } from '@fluxwp/ui';
+import { Button, Card, Input, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateBulkMeta, FlxCertificateBulkPreview, FlxCertificateBulkSend, FlxCertificateBulkStep } from '@fluxwp/graphql/operations';
 import type { FlxCertificateBulkMessageInput, FlxCertificateBulkMetaQuery, FlxCertificateBulkMode, FlxCertificateBulkPreviewMutation, FlxCertificateChannel } from '@fluxwp/graphql/types';
 import { guardNavigation } from '../leaveGuard';
 import { msg, type Translate } from './i18n';
 import { to } from './routing';
-import { CHANNEL_ICON, CHANNEL_NAME, Link, LoadError, Rich, Skeleton, errText, useGo, useHead } from './shared';
+import { CHANNEL_ICON, CHANNEL_NAME, Link, LoadError, Note, Rich, Section, Skeleton, errText, useGo, useHead } from './shared';
 
 type Meta = FlxCertificateBulkMetaQuery['flxCertificateBulkMeta'];
 type Plan = NonNullable<NonNullable<FlxCertificateBulkPreviewMutation['flxCertificateBulkPreview']>['plan']>;
@@ -123,131 +125,132 @@ function Form({ t, tn, q, meta }: { t: Translate; tn: Tn; q: URLSearchParams; me
 
   return (
     <form
-      className="flxs-card flxs-form"
+      className="flxs-form"
       onSubmit={(e) => {
         e.preventDefault();
         if (!started) void show();
       }}
     >
       <fieldset className="flxs-plain" disabled={started}>
-        <h2 className="flxs-card__title">{t('Recipients')}</h2>
-        <div className="flxs-radios" role="radiogroup" aria-label={t('Recipients')}>
-          {MODES.map(([m, label]) => (
-            <label key={m}>
-              <input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} /> {t(label)}
-            </label>
-          ))}
-        </div>
-        {links ? (
-          certs.length ? (
-            <Chosen t={t} text={tn('%d certificate selected', '%d certificates selected', certs.length)} />
-          ) : (
-            <>
-              <label className="flxs-field">
-                <span>{t('Template (all valid certificates issued with this template)')}</span>
-                <select value={template} onChange={(e) => setTemplate(Number(e.target.value))}>
-                  {meta.templates.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p className="description">{t('To send only specific certificates, select them in the certificate list and choose a send action.')}</p>
-            </>
-          )
-        ) : null}
-        {mode === 'PEOPLE' ? (
-          people.length ? (
-            <Chosen t={t} text={tn('%d person selected', '%d people selected', people.length)} />
-          ) : (
-            <label className="flxs-field">
-              <span>{t('People')}</span>
-              <select value={holders} onChange={(e) => setHolders(Number(e.target.value))}>
-                <option value={0}>{t('All registered people')}</option>
-                {meta.templates.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {t('Holders of the “%s” certificate', x.name)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )
-        ) : null}
-        {mode === 'LIST' ? (
-          <label className="flxs-field">
-            <span>
-              <Rich text={t('List: one recipient per line, with a name if you like: `Full name; number`')} />
-            </span>
-            <textarea rows={6} value={lines} required placeholder={'0532 111 22 33\nAyşe Yılmaz; 0533 444 55 66\nornek@eposta.com'} onChange={(e) => setLines(e.target.value)} />
-          </label>
-        ) : null}
-
-        <h2 className="flxs-card__title">{t('How?')}</h2>
-        <div className="flxs-radios" role="radiogroup" aria-label={t('Channel')}>
-          {CHANNELS.map((c) => (
-            <label key={c}>
-              <input type="radio" name="channel" checked={channel === c} onChange={() => setChannel(c)} /> <span className={'dashicons ' + CHANNEL_ICON[c.toLowerCase()]} aria-hidden="true" /> {t(CHANNEL_NAME[c])}
-            </label>
-          ))}
-        </div>
-        <label className="flxs-field flxs-field--inline">
-          <span>{t('Provider')}</span>
-          <select value={message.providerId ?? 0} onChange={(e) => setProvider(Number(e.target.value))}>
-            <option value={0}>{t('Default')}</option>
-            {providers.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
+        <Section title={t('Recipients')}>
+          <div className="flxs-radios" role="radiogroup" aria-label={t('Recipients')}>
+            {MODES.map(([m, label]) => (
+              <Check key={m} radio name="mode" value={m} checked={mode === m} onChange={() => setMode(m)}>
+                {t(label)}
+              </Check>
             ))}
-          </select>
-        </label>
+          </div>
+          {links ? (
+            certs.length ? (
+              <Chosen t={t} text={tn('%d certificate selected', '%d certificates selected', certs.length)} />
+            ) : (
+              <>
+                <label className="flxs-field">
+                  <span>{t('Template (all valid certificates issued with this template)')}</span>
+                  <SelectField value={template} onValueChange={(value) => setTemplate(Number(value))}>
+                    {meta.templates.map((x) => (
+                      <SelectOption key={x.id} value={x.id}>
+                        {x.name}
+                      </SelectOption>
+                    ))}
+                  </SelectField>
+                </label>
+                <p className="description">{t('To send only specific certificates, select them in the certificate list and choose a send action.')}</p>
+              </>
+            )
+          ) : null}
+          {mode === 'PEOPLE' ? (
+            people.length ? (
+              <Chosen t={t} text={tn('%d person selected', '%d people selected', people.length)} />
+            ) : (
+              <label className="flxs-field">
+                <span>{t('People')}</span>
+                <SelectField value={holders} onValueChange={(value) => setHolders(Number(value))}>
+                  <SelectOption value={0}>{t('All registered people')}</SelectOption>
+                  {meta.templates.map((x) => (
+                    <SelectOption key={x.id} value={x.id}>
+                      {t('Holders of the “%s” certificate', x.name)}
+                    </SelectOption>
+                  ))}
+                </SelectField>
+              </label>
+            )
+          ) : null}
+          {mode === 'LIST' ? (
+            <label className="flxs-field">
+              <span>
+                <Rich text={t('List: one recipient per line, with a name if you like: `Full name; number`')} />
+              </span>
+              <Textarea rows={6} value={lines} required placeholder={'0532 111 22 33\nAyşe Yılmaz; 0533 444 55 66\nornek@eposta.com'} onChange={(e) => setLines(e.target.value)} />
+            </label>
+          ) : null}
+        </Section>
 
-        <h2 className="flxs-card__title">{t('Message')}</h2>
-        {links ? <p className="description">{t('Leave this blank to use the default certificate message from the template or settings.')}</p> : null}
-        {channel === 'EMAIL' ? (
-          <label className="flxs-field">
-            <span>{t('Subject')}</span>
-            <input type="text" value={shownSubject} onChange={(e) => setSubject(e.target.value)} />
+        <Section title={t('How?')}>
+          <div className="flxs-radios" role="radiogroup" aria-label={t('Channel')}>
+            {CHANNELS.map((c) => (
+              <Check key={c} radio name="channel" value={c} checked={channel === c} onChange={() => setChannel(c)}>
+                <span className={'dashicons ' + CHANNEL_ICON[c.toLowerCase()]} aria-hidden="true" /> {t(CHANNEL_NAME[c])}
+              </Check>
+            ))}
+          </div>
+          <label className="flxs-field flxs-field--inline">
+            <span>{t('Provider')}</span>
+            <SelectField value={message.providerId ?? 0} onValueChange={(value) => setProvider(Number(value))}>
+              <SelectOption value={0}>{t('Default')}</SelectOption>
+              {providers.map((p) => (
+                <SelectOption key={p.id} value={p.id}>
+                  {p.name}
+                </SelectOption>
+              ))}
+            </SelectField>
           </label>
-        ) : null}
-        <label className="flxs-field">
-          <span>{t('Text')}</span>
-          <textarea rows={6} value={shownBody} required={!links} onChange={(e) => setBody(e.target.value)} />
-        </label>
-        {channel === 'SMS' ? (
-          <p className="flxs-charcount flxs-muted">{t('%1$d characters · about %2$d SMS (changes when the placeholders are filled in)', shownBody.length, Math.max(1, Math.ceil(shownBody.length / 150)))}</p>
-        ) : null}
-        <p className="description">
-          <Rich text={t('Placeholders: `{ad}` `{ad_soyad}` `{soyad}` `{link}` `{sertifika}` `{sertifika_no}` `{tarih}` `{site}` · in e-mails `{buton}`. For people, `{link}` is their last certificate.')} />
-        </p>
-        <p>
-          <button className={'button' + (current ? '' : ' button-primary')} type="submit" disabled={preview.isPending}>
-            {preview.isPending ? t('Working it out…') : t('Preview')}
-          </button>
-        </p>
+        </Section>
+
+        <Section title={t('Message')}>
+          {links ? <p className="description">{t('Leave this blank to use the default certificate message from the template or settings.')}</p> : null}
+          {channel === 'EMAIL' ? (
+            <label className="flxs-field">
+              <span>{t('Subject')}</span>
+              <Input type="text" value={shownSubject} onChange={(e) => setSubject(e.target.value)} />
+            </label>
+          ) : null}
+          <label className="flxs-field">
+            <span>{t('Text')}</span>
+            <Textarea rows={6} value={shownBody} required={!links} onChange={(e) => setBody(e.target.value)} />
+          </label>
+          {channel === 'SMS' ? <p className="flxs-charcount flxs-muted">{t('%1$d characters · about %2$d SMS (changes when the placeholders are filled in)', shownBody.length, Math.max(1, Math.ceil(shownBody.length / 150)))}</p> : null}
+          <p className="description">
+            <Rich text={t('Placeholders: `{ad}` `{ad_soyad}` `{soyad}` `{link}` `{sertifika}` `{sertifika_no}` `{tarih}` `{site}` · in e-mails `{buton}`. For people, `{link}` is their last certificate.')} />
+          </p>
+          <p>
+            <Button variant={current ? 'outline' : 'default'} type="submit" disabled={preview.isPending}>
+              {preview.isPending ? t('Working it out…') : t('Preview')}
+            </Button>
+          </p>
+        </Section>
       </fieldset>
       <div className="flxs-bulk-out" aria-live="polite">
-        {error ? (
-          <p className="flxs-notice is-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        {current ? <Outcome t={t} tn={tn} plan={current} /> : null}
-        {progress ? (
-          <div className="flxs-bulk-progress">
-            <div className="flxs-bar" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label={t('Adding to the queue')}>
-              <span style={{ width: (progress.total ? (100 * progress.done) / progress.total : 0) + '%' }} />
-            </div>
-            <p className="flxs-muted">{t('%1$d of %2$d recipients are in the queue. You can leave this page; the rest is added in the background.', progress.done, progress.total)}</p>
-          </div>
-        ) : null}
-        {current?.count ? (
-          <p>
-            <button type="button" className="button button-primary" disabled={sending} onClick={() => void start()}>
-              {sending ? t('Adding to the queue…') : started || error ? t('Continue') : tn('Add %d message to the queue', 'Add %d messages to the queue', current.count)}
-            </button>
-          </p>
+        {error ? <Note kind="err">{error}</Note> : null}
+        {current ? (
+          <Section title={t('Preview')}>
+            <Outcome t={t} tn={tn} plan={current} />
+            {progress ? (
+              <div className="flxs-bulk-progress">
+                <div className="flxs-bar" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label={t('Adding to the queue')}>
+                  <span style={{ width: (progress.total ? (100 * progress.done) / progress.total : 0) + '%' }} />
+                </div>
+                <p className="flxs-muted">{t('%1$d of %2$d recipients are in the queue. You can leave this page; the rest is added in the background.', progress.done, progress.total)}</p>
+              </div>
+            ) : null}
+            {current.count ? (
+              <p>
+                <Button type="button" disabled={sending} onClick={() => void start()}>
+                  {sending ? t('Adding to the queue…') : started || error ? t('Continue') : tn('Add %d message to the queue', 'Add %d messages to the queue', current.count)}
+                </Button>
+              </p>
+            ) : null}
+          </Section>
         ) : null}
       </div>
     </form>
@@ -273,11 +276,11 @@ function Outcome({ t, tn, plan }: { t: Translate; tn: Tn; plan: Plan }) {
       {plan.samples.length ? (
         <div className="flxs-samples">
           {plan.samples.map((m, i) => (
-            <div key={i} className="flxs-sample">
+            <Card key={i} size="sm" className="flxs-sample">
               <div className="flxs-sample__to">{[m.recipientName, m.recipient].filter(Boolean).join(' · ')}</div>
               {m.subject ? <div className="flxs-sample__subj">{m.subject}</div> : null}
               <pre>{m.body.replaceAll('{buton}', '[' + t('View certificate') + ']')}</pre>
-            </div>
+            </Card>
           ))}
         </div>
       ) : null}

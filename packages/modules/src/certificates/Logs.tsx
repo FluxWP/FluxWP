@@ -1,12 +1,13 @@
 // Audit log (page-logs.php): who did what and when, with filters and the CSV of the same filters.
 import { useMemo, useState } from 'react';
 import { DatePicker, ListBar, ListPages, listPerPage } from '@fluxwp/ui';
+import { Button, Input, SelectField, SelectOption, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxCertificateLogs } from '@fluxwp/graphql/operations';
 import type { FlxCertificateLogFilterInput } from '@fluxwp/graphql/types';
 import type { Translate } from './i18n';
 import { to } from './routing';
-import { HeadActions, Link, LoadError, PER_PAGE, Skeleton, afterOf, useGo, useHead } from './shared';
+import { HeadActions, Link, List, LoadError, PER_PAGE, Skeleton, afterOf, useGo, useHead } from './shared';
 
 export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
   const go = useGo();
@@ -14,7 +15,10 @@ export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
   const [search, setSearch] = useState(get('s'));
   const [per, setPer] = useState(() => listPerPage('flxs-logs', 50));
   // The page number belongs to the filters it was opened with.
-  const filters = [...q].filter(([k, v]) => k !== 'paged' && v).map(([k, v]) => k + '=' + v).join('&');
+  const filters = [...q]
+    .filter(([k, v]) => k !== 'paged' && v)
+    .map(([k, v]) => k + '=' + v)
+    .join('&');
   const [at, setAt] = useState({ filters, page: Number(q.get('paged')) || 1 });
   const page = at.filters === filters ? at.page : 1;
   const filter = useMemo(() => {
@@ -37,9 +41,9 @@ export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
     <>
       <HeadActions>
         {meta?.exportUrl ? (
-          <a href={meta.exportUrl} className="button">
-            {t('Download CSV')}
-          </a>
+          <Button asChild variant="outline">
+            <a href={meta.exportUrl}>{t('Download CSV')}</a>
+          </Button>
         ) : null}
       </HeadActions>
       <ListBar
@@ -54,26 +58,26 @@ export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
               }
             : undefined
         }
-        search={<input type="search" value={search} placeholder={t('Search…')} aria-label={t('Search')} onChange={(e) => setSearch(e.target.value)} />}
+        search={<Input type="search" value={search} placeholder={t('Search…')} aria-label={t('Search')} onChange={(e) => setSearch(e.target.value)} />}
         searchLabel={false}
         primary={
           <>
-            <select aria-label={t('Action')} value={get('act')} onChange={(e) => set({ act: e.target.value })}>
-              <option value="">{t('All actions')}</option>
+            <SelectField aria-label={t('Action')} value={get('act')} onValueChange={(value) => set({ act: value })}>
+              <SelectOption value="">{t('All actions')}</SelectOption>
               {meta?.actions.map((a) => (
-                <option key={a.key} value={a.key}>
+                <SelectOption key={a.key} value={a.key}>
                   {a.label}
-                </option>
+                </SelectOption>
               ))}
-            </select>
-            <select aria-label={t('User')} value={get('user')} onChange={(e) => set({ user: e.target.value })}>
-              <option value="">{t('All users')}</option>
+            </SelectField>
+            <SelectField aria-label={t('User')} value={get('user')} onValueChange={(value) => set({ user: value })}>
+              <SelectOption value="">{t('All users')}</SelectOption>
               {meta?.users.map((u) => (
-                <option key={u.id} value={u.id}>
+                <SelectOption key={u.id} value={u.id}>
                   {u.name}
-                </option>
+                </SelectOption>
               ))}
-            </select>
+            </SelectField>
             <div className="flxs-daterange">
               <DatePicker value={get('from')} max={get('to') || undefined} quick={false} placeholder={t('From')} aria-label={t('From')} onChange={(v) => set({ from: v })} />
               <span aria-hidden="true">–</span>
@@ -86,34 +90,34 @@ export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
       {list.isLoading ? (
         <Skeleton t={t} rows={8} />
       ) : (
-        <table className="widefat flxs-table flxs-table--logs" aria-busy={list.isPlaceholderData}>
-          <thead>
-            <tr>
-              <th>{t('Time')}</th>
-              <th>{t('User')}</th>
-              <th>{t('Action')}</th>
-              <th>{t('Description')}</th>
-              <th>IP</th>
-            </tr>
-          </thead>
-          <tbody>
+        <List className="flxs-table--logs" aria-busy={list.isPlaceholderData}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('Time')}</TableHead>
+              <TableHead>{t('User')}</TableHead>
+              <TableHead>{t('Action')}</TableHead>
+              <TableHead>{t('Description')}</TableHead>
+              <TableHead>IP</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {!rows.length ? (
-              <tr>
-                <td colSpan={5} className="flxs-empty">
+              <TableRow>
+                <TableCell colSpan={5} className="flxs-empty">
                   {t('No records.')}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : null}
             {rows.map((l) => (
-              <tr key={l.databaseId}>
-                <td data-label={t('Time')} className="flxs-nowrap">
+              <TableRow key={l.databaseId}>
+                <TableCell data-label={t('Time')} className="flxs-nowrap">
                   {l.time}
-                </td>
-                <td data-label={t('User')}>{l.user}</td>
-                <td data-label={t('Action')}>
+                </TableCell>
+                <TableCell data-label={t('User')}>{l.user}</TableCell>
+                <TableCell data-label={t('Action')}>
                   <span className={'flxs-act flxs-act--' + l.action}>{l.actionLabel}</span>
-                </td>
-                <td data-label={t('Description')}>
+                </TableCell>
+                <TableCell data-label={t('Description')}>
                   <div>
                     {l.message}
                     {l.certificateUrl ? (
@@ -137,14 +141,14 @@ export function Logs({ t, q }: { t: Translate; q: URLSearchParams }) {
                       </details>
                     ) : null}
                   </div>
-                </td>
-                <td data-label="IP" className="flxs-muted">
+                </TableCell>
+                <TableCell data-label="IP" className="flxs-muted">
                   {l.ip}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </List>
       )}
       <ListPages
         id="flxs-logs"

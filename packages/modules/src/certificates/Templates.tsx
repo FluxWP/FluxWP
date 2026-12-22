@@ -3,19 +3,13 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ListPages, listPerPage } from '@fluxwp/ui';
+import { Button, Card, Input } from '@fluxwp/ui/reui';
 import { useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
-import {
-  FlxCertificateEcardsImport,
-  FlxCertificateTemplateDelete,
-  FlxCertificateTemplateDuplicate,
-  FlxCertificateTemplateImport,
-  FlxCertificateTemplateSetStatus,
-  FlxCertificateTemplates,
-} from '@fluxwp/graphql/operations';
+import { FlxCertificateEcardsImport, FlxCertificateTemplateDelete, FlxCertificateTemplateDuplicate, FlxCertificateTemplateImport, FlxCertificateTemplateSetStatus, FlxCertificateTemplates } from '@fluxwp/graphql/operations';
 import type { FlxCertificateTemplatesQuery } from '@fluxwp/graphql/types';
 import { useHost } from '../host';
 import type { Translate } from './i18n';
-import { HeadActions, Link, LoadError, PER_PAGE, Skeleton, afterOf, ask, errText, useGo, useHead, type Notice } from './shared';
+import { HeadActions, Link, LoadError, PER_PAGE, Section, Skeleton, State, afterOf, ask, errText, useGo, useHead, type Notice } from './shared';
 import { uploadFile } from './upload';
 
 type Tn = (single: string, plural: string, n: number) => string;
@@ -55,16 +49,13 @@ export function Templates({ t, tn, onNotice }: Props) {
   const rows = list.data?.flxCertificateTemplates.nodes ?? [];
   const total = list.data?.flxCertificateTemplates.totalCount ?? 0;
   const ecards = list.data?.flxCertificateEcards;
-  useHead(
-    t('Templates'),
-    t('A template is a background (a PDF or a picture) and the fields printed on it. Upload the PDF you made in Canva or elsewhere and drag the name, the date and the other fields into place.'),
-  );
+  useHead(t('Templates'), t('A template is a background (a PDF or a picture) and the fields printed on it. Upload the PDF you made in Canva or elsewhere and drag the name, the date and the other fields into place.'));
   if (list.isLoading) return <Skeleton t={t} rows={8} />;
   if (!list.data) return <LoadError t={t} error={list.error ?? new Error(t('Something went wrong.'))} onRetry={() => void list.refetch()} />;
   return (
     <>
       <HeadActions>
-        <Link to="templates/new" className="button button-primary">
+        <Link variant="default" to="templates/new">
           + {t('New template')}
         </Link>
       </HeadActions>
@@ -72,16 +63,16 @@ export function Templates({ t, tn, onNotice }: Props) {
       {rows.length ? (
         <div className="flxs-tplgrid" aria-busy={list.isFetching}>
           {rows.map((row) => (
-            <Card key={row.databaseId} t={t} tn={tn} row={row} onNotice={onNotice} />
+            <TemplateCard key={row.databaseId} t={t} tn={tn} row={row} onNotice={onNotice} />
           ))}
         </div>
       ) : (
-        <div className="flxs-card flxs-empty">
+        <Section className="flxs-empty">
           <p>{t('There is no template yet. Certificates are made from a template.')}</p>
-          <Link to="templates/new" className="button button-primary">
+          <Link variant="default" to="templates/new">
             {t('Create the first template')}
           </Link>
-        </div>
+        </Section>
       )}
       {total > PER_PAGE[0]! ? (
         <ListPages
@@ -103,7 +94,7 @@ export function Templates({ t, tn, onNotice }: Props) {
   );
 }
 
-function Card({ t, tn, row, onNotice }: Props & { row: Row }) {
+function TemplateCard({ t, tn, row, onNotice }: Props & { row: Row }) {
   const go = useGo();
   const { busy, run } = useRun(t, onNotice);
   const duplicate = useFlxMutation(FlxCertificateTemplateDuplicate);
@@ -130,7 +121,7 @@ function Card({ t, tn, row, onNotice }: Props & { row: Row }) {
     });
   };
   return (
-    <article className={'flxs-tplcard' + (active ? '' : ' is-off')}>
+    <Card role="article" className={'flxs-tplcard' + (active ? '' : ' is-off')}>
       <Link to={'templates/' + id} className="flxs-tplcard__img" label={t('Edit') + ': ' + row.name}>
         {row.thumbUrl ? (
           <img src={row.thumbUrl} alt="" loading="lazy" />
@@ -142,33 +133,37 @@ function Card({ t, tn, row, onNotice }: Props & { row: Row }) {
         )}
       </Link>
       <div className="flxs-tplcard__body">
-        <strong>{row.name}</strong> <span className={'flxs-pill flxs-pill--' + (active ? 'active' : 'inactive')}>{active ? t('Active') : t('Inactive')}</span>
+        <strong>{row.name}</strong> <State of={active ? 'active' : 'inactive'}>{active ? t('Active') : t('Inactive')}</State>
         {row.donor.selectable ? (
           <>
             {' '}
-            <span className="flxs-pill flxs-pill--sent">{t('On donation page')}</span>
+            <State of="info">{t('On donation page')}</State>
           </>
         ) : null}
         <div className="flxs-muted">
           {tn('%s field', '%s fields', row.fieldCount)} · {tn('%s certificate', '%s certificates', row.certificates)}
         </div>
         <div className="flxs-tplcard__acts">
-          <Link to={'templates/' + id}>{t('Edit')}</Link>
-          <button type="button" className="button-link" disabled={busy} onClick={() => void copy()}>
+          <Link variant="outline" size="sm" to={'templates/' + id}>
+            {t('Edit')}
+          </Link>
+          <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void copy()}>
             {t('Duplicate')}
-          </button>
-          <button type="button" className="button-link" disabled={busy} onClick={() => void toggle()}>
+          </Button>
+          <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void toggle()}>
             {active ? t('Make inactive') : t('Make active')}
-          </button>
-          <a href={row.exportUrl} download>
-            {t('Export')}
-          </a>
-          <button type="button" className="button-link flxs-danger" disabled={busy} onClick={() => void del()}>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href={row.exportUrl} download>
+              {t('Export')}
+            </a>
+          </Button>
+          <Button variant="destructive" size="sm" type="button" disabled={busy} onClick={() => void del()}>
             {t('Delete')}
-          </button>
+          </Button>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }
 
@@ -184,17 +179,19 @@ function EcardsBox({ t, ecards, onNotice }: { t: Translate; ecards: Ecards; onNo
     });
   };
   return (
-    <div className="flxs-card flxs-import">
+    <Section className="flxs-import">
       <strong>{t('Ready-made e-cards')}</strong> <span className="flxs-muted">{t('(%1$d/%2$d added)', ecards.added, ecards.total)}</span>
       {ecards.added < ecards.total ? (
-        <button type="button" className="button" disabled={busy} onClick={() => void start()}>
+        <Button variant="outline" type="button" disabled={busy} onClick={() => void start()}>
           {busy ? t('Importing…') : t('Import')}
-        </button>
+        </Button>
       ) : null}
-      <a className="button" href={ecards.zipUrl} download>
-        {t('Download images as zip')}
-      </a>
-    </div>
+      <Button asChild variant="outline">
+        <a href={ecards.zipUrl} download>
+          {t('Download images as zip')}
+        </a>
+      </Button>
+    </Section>
   );
 }
 
@@ -219,17 +216,18 @@ function ImportBox({ t, onNotice }: { t: Translate; onNotice: Props['onNotice'] 
   };
   return (
     <form
-      className="flxs-card flxs-import"
       onSubmit={(e) => {
         e.preventDefault();
         void start();
       }}
     >
-      <strong>{t('Import template')}</strong> <span className="flxs-muted">{t('(the “Export” file of another site, with its background)')}</span>
-      <input ref={input} type="file" accept=".json,application/json" aria-label={t('Template file')} />
-      <button type="submit" className="button" disabled={busy}>
-        {busy ? t('Importing…') : t('Import')}
-      </button>
+      <Section className="flxs-import">
+        <strong>{t('Import template')}</strong> <span className="flxs-muted">{t('(the “Export” file of another site, with its background)')}</span>
+        <Input ref={input} type="file" accept=".json,application/json" aria-label={t('Template file')} />
+        <Button variant="outline" type="submit" disabled={busy}>
+          {busy ? t('Importing…') : t('Import')}
+        </Button>
+      </Section>
     </form>
   );
 }

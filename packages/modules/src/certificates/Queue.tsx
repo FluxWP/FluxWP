@@ -3,12 +3,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ListBar, ListPages, listPerPage } from '@fluxwp/ui';
+import { Button, Card, Input, SelectField, SelectOption, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxCertificateMessageCancel, FlxCertificateMessageRetry, FlxCertificateMessages, FlxCertificateQueueStep } from '@fluxwp/graphql/operations';
 import type { FlxCertificateChannel, FlxCertificateMessageFilterInput, FlxCertificateMessageStatus, FlxCertificateMessagesQuery } from '@fluxwp/graphql/types';
 import { msg, type Translate } from './i18n';
 import { to } from './routing';
-import { CHANNEL_ICON, CHANNEL_NAME, Link, LoadError, PER_PAGE, Rich, Skeleton, afterOf, ask, errText, useGo, useHead, type Notice } from './shared';
+import { CHANNEL_ICON, CHANNEL_NAME, Link, List, LoadError, PER_PAGE, Rich, Skeleton, State, afterOf, ask, errText, useGo, useHead, type Notice } from './shared';
 
 type Row = FlxCertificateMessagesQuery['flxCertificateMessages']['nodes'][number];
 type Batch = FlxCertificateMessagesQuery['flxCertificateQueue']['batches'][number];
@@ -42,7 +43,10 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
   const get = (k: string) => q.get(k) ?? '';
   const [search, setSearch] = useState(get('s'));
   const [per, setPer] = useState(() => listPerPage('flxs-queue', 20));
-  const filters = [...q].filter(([k, v]) => k !== 'paged' && v).map(([k, v]) => k + '=' + v).join('&');
+  const filters = [...q]
+    .filter(([k, v]) => k !== 'paged' && v)
+    .map(([k, v]) => k + '=' + v)
+    .join('&');
   const [at, setAt] = useState({ filters, page: Number(q.get('paged')) || 1 });
   const page = at.filters === filters ? at.page : 1;
   const filter = useMemo(() => filterOf(q), [q]);
@@ -80,7 +84,8 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
     try {
       const r = await run();
       if (r?.deferred) onNotice({ kind: 'ok', text: t('Another process is sending the queue right now.') });
-      else if (r) onNotice({ kind: 'ok', text: r.added ? tn('%d recipient was added to the queue.', '%d recipients were added to the queue.', r.added) : r.processed ? t('%1$s sent, %2$s failed.', r.sent, r.failed) : t('Nothing is due yet.') });
+      else if (r)
+        onNotice({ kind: 'ok', text: r.added ? tn('%d recipient was added to the queue.', '%d recipients were added to the queue.', r.added) : r.processed ? t('%1$s sent, %2$s failed.', r.sent, r.failed) : t('Nothing is due yet.') });
     } catch (e) {
       onNotice({ kind: 'err', text: e instanceof Error ? e.message : t('Something went wrong.') });
     }
@@ -103,19 +108,19 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
         </div>
       ) : null}
       <div className="flxs-tabs">
-        <Link to={link({ status: '' })} className={get('status') ? '' : 'is-on'}>
+        <Link to={link({ status: '' })} variant={get('status') ? 'outline' : 'default'} size="sm" aria-current={get('status') ? undefined : 'page'}>
           {t('All')} <b>{queue.counts.total}</b>
         </Link>
         {STATUS.map(([, key, label]) => (
-          <Link key={key} to={link({ status: key })} className={'flxs-tab--' + key + (get('status') === key ? ' is-on' : '')}>
+          <Link key={key} to={link({ status: key })} variant={get('status') === key ? 'default' : 'outline'} size="sm" aria-current={get('status') === key ? 'page' : undefined}>
             {t(label)} <b>{queue.counts[key]}</b>
           </Link>
         ))}
         <span className="flxs-tabs__right" aria-live="polite">
           {pending ? (
-            <button type="button" className="button button-small" disabled={running} onClick={() => void processNow()}>
+            <Button variant="outline" size="sm" type="button" disabled={running} onClick={() => void processNow()}>
               {running ? t('Sending…') : t('Process now')}
-            </button>
+            </Button>
           ) : null}
         </span>
       </div>
@@ -131,99 +136,98 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
               }
             : undefined
         }
-        search={<input type="search" value={search} placeholder={t('Recipient, number, text…')} aria-label={t('Search')} onChange={(e) => setSearch(e.target.value)} />}
+        search={<Input type="search" value={search} placeholder={t('Recipient, number, text…')} aria-label={t('Search')} onChange={(e) => setSearch(e.target.value)} />}
         searchLabel={false}
         primary={
-          <select aria-label={t('Channel')} value={get('channel')} onChange={(e) => go(link({ channel: e.target.value }))}>
-            <option value="">{t('All channels')}</option>
+          <SelectField aria-label={t('Channel')} value={get('channel')} onValueChange={(value) => go(link({ channel: value }))}>
+            <SelectOption value="">{t('All channels')}</SelectOption>
             {CHANNELS.map((c) => (
-              <option key={c} value={c.toLowerCase()}>
+              <SelectOption key={c} value={c.toLowerCase()}>
                 {t(CHANNEL_NAME[c])}
-              </option>
+              </SelectOption>
             ))}
-          </select>
+          </SelectField>
         }
       />
-      <table className="widefat flxs-table flxs-table--queue" aria-busy={list.isPlaceholderData}>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>{t('Recipient')}</th>
-            <th>{t('Channel')}</th>
-            <th>{t('Status')}</th>
-            <th>{t('Time')}</th>
-            <th>{t('Sender')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
+      <List className="flxs-table--queue" aria-busy={list.isPlaceholderData}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>#</TableHead>
+            <TableHead>{t('Recipient')}</TableHead>
+            <TableHead>{t('Channel')}</TableHead>
+            <TableHead>{t('Status')}</TableHead>
+            <TableHead>{t('Time')}</TableHead>
+            <TableHead>{t('Sender')}</TableHead>
+            <TableHead />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {!rows.length ? (
-            <tr>
-              <td colSpan={7} className="flxs-empty">
+            <TableRow>
+              <TableCell colSpan={7} className="flxs-empty">
                 {t('No messages.')}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ) : null}
           {rows.map((m) => {
             const [, key, label] = STATUS.find(([s]) => s === m.status) ?? STATUS[0]!;
             const shown = open.includes(m.databaseId);
             return (
               <Fragment key={m.databaseId}>
-                <tr>
-                  <td data-label="#">{m.databaseId}</td>
-                  <td data-label={t('Recipient')}>
+                <TableRow>
+                  <TableCell data-label="#">{m.databaseId}</TableCell>
+                  <TableCell data-label={t('Recipient')}>
                     <div>
                       <strong>{m.recipientName || '–'}</strong>
                       <div className="flxs-muted">{m.recipient}</div>
                     </div>
-                  </td>
-                  <td data-label={t('Channel')}>
+                  </TableCell>
+                  <TableCell data-label={t('Channel')}>
                     <span className={'dashicons ' + CHANNEL_ICON[m.channel.toLowerCase()]} title={t(CHANNEL_NAME[m.channel])} /> {m.providerName}
-                  </td>
-                  <td data-label={t('Status')}>
+                  </TableCell>
+                  <TableCell data-label={t('Status')}>
                     <div>
-                      <span className={'flxs-pill flxs-pill--' + key}>{t(label)}</span>{' '}
-                      {m.attempts > 1 || (m.status === 'QUEUED' && m.attempts) ? <span className="flxs-muted">{t('Attempt %d', m.attempts)}</span> : null}
+                      <State of={key}>{t(label)}</State> {m.attempts > 1 || (m.status === 'QUEUED' && m.attempts) ? <span className="flxs-muted">{t('Attempt %d', m.attempts)}</span> : null}
                       {m.lastError ? <div className="flxs-err">{m.lastError}</div> : null}
                     </div>
-                  </td>
-                  <td data-label={t('Time')} className="flxs-muted">
+                  </TableCell>
+                  <TableCell data-label={t('Time')} className="flxs-muted">
                     <div>
                       {m.status === 'SENT' ? t('Sent %s', m.sentAt?.short ?? '–') : m.status === 'QUEUED' ? t('Due %s', m.scheduledAt?.short ?? '–') : (m.updatedAt?.short ?? '–')}
                       <div>{t('Added %s', m.createdAt?.short ?? '–')}</div>
                     </div>
-                  </td>
-                  <td data-label={t('Sender')}>
+                  </TableCell>
+                  <TableCell data-label={t('Sender')}>
                     {m.createdByName}
                     <div className="flxs-muted">{m.source}</div>
-                  </td>
-                  <td className="flxs-actions-cell">
-                    <button type="button" className="button button-small" aria-expanded={shown} onClick={() => setOpen(shown ? open.filter((i) => i !== m.databaseId) : [...open, m.databaseId])}>
+                  </TableCell>
+                  <TableCell className="flxs-actions-cell">
+                    <Button variant="outline" size="sm" type="button" aria-expanded={shown} onClick={() => setOpen(shown ? open.filter((i) => i !== m.databaseId) : [...open, m.databaseId])}>
                       {t('Details')}
-                    </button>{' '}
+                    </Button>{' '}
                     {m.status === 'FAILED' || m.status === 'CANCELLED' ? (
-                      <button type="button" className="button button-small" disabled={busy === m.databaseId} onClick={() => void sendAgain(m)}>
+                      <Button variant="outline" size="sm" type="button" disabled={busy === m.databaseId} onClick={() => void sendAgain(m)}>
                         {t('Try again')}
-                      </button>
+                      </Button>
                     ) : m.status === 'QUEUED' ? (
-                      <button type="button" className="button button-small" disabled={busy === m.databaseId} onClick={() => void stop(m)}>
+                      <Button variant="outline" size="sm" type="button" disabled={busy === m.databaseId} onClick={() => void stop(m)}>
                         {t('Cancel')}
-                      </button>
+                      </Button>
                     ) : null}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
                 {shown ? (
-                  <tr className="flxs-detail">
-                    <td colSpan={7}>
+                  <TableRow className="flxs-detail">
+                    <TableCell colSpan={7}>
                       <Detail t={t} m={m} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : null}
               </Fragment>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </List>
       <ListPages
         id="flxs-queue"
         total={list.data?.flxCertificateMessages.totalCount ?? 0}
@@ -243,18 +247,20 @@ export function Queue({ t, tn, q, onNotice }: { t: Translate; tn: (single: strin
 
 function BatchCard({ tn, b, to: path }: { tn: (single: string, plural: string, n: number) => string; b: Batch; to: string }) {
   return (
-    <Link to={path} className="flxs-batch">
-      <div className="flxs-batch__name">
-        <span className={'dashicons ' + CHANNEL_ICON[b.channel.toLowerCase()]} aria-hidden="true" /> {b.name}
-      </div>
-      <div className="flxs-bar">
-        <span style={{ width: (b.total ? Math.round((100 * b.done) / (b.total + b.left)) : 0) + '%' }} />
-      </div>
-      <div className="flxs-muted">
-        {b.done}/{b.total} · {b.sent} ✓ · {b.failed} ✕ · {b.createdByName} · {b.createdAt?.short}
-        {b.left ? <div>{tn('%d recipient is still being added', '%d recipients are still being added', b.left)}</div> : null}
-      </div>
-    </Link>
+    <Card size="sm" className="flxs-batch">
+      <Link to={path}>
+        <div className="flxs-batch__name">
+          <span className={'dashicons ' + CHANNEL_ICON[b.channel.toLowerCase()]} aria-hidden="true" /> {b.name}
+        </div>
+        <div className="flxs-bar">
+          <span style={{ width: (b.total ? Math.round((100 * b.done) / (b.total + b.left)) : 0) + '%' }} />
+        </div>
+        <div className="flxs-muted">
+          {b.done}/{b.total} · {b.sent} ✓ · {b.failed} ✕ · {b.createdByName} · {b.createdAt?.short}
+          {b.left ? <div>{tn('%d recipient is still being added', '%d recipients are still being added', b.left)}</div> : null}
+        </div>
+      </Link>
+    </Card>
   );
 }
 

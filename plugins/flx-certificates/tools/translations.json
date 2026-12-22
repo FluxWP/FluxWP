@@ -3190,5 +3190,16 @@
  },
  "%d open event has a published page.\u0000%d open events have published pages.": {
   "tr": "%d açık etkinliğin sayfası sitede yayında.\u0000%d açık etkinliğin sayfası sitede yayında."
+ },
+ "Select all": {
+  "tr": "Tümünü seç",
+  "de": "Alle auswählen",
+  "es": "Seleccionar todo",
+  "fr": "Tout sélectionner",
+  "pt-br": "Selecionar tudo",
+  "ja": "すべて選択",
+  "zh": "全选",
+  "ar": "تحديد الكل",
+  "ru": "Выбрать все"
  }
 }
