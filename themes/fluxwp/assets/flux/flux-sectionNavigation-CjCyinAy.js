@@ -1,0 +1,1 @@
+function e(){let e=window.FlxScreens;return typeof e?.bindSections==`function`?e:void 0}export{e as t};
