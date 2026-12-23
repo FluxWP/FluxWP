@@ -1,5 +1,6 @@
-import { cloneElement, createContext, isValidElement, useContext, useId, useState, type ReactNode } from 'react';
-import { Alert, AlertDescription, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, SelectField, Textarea } from '@fluxwp/ui/reui';
+import { createContext, useContext, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { Button } from '@fluxwp/ui/reui';
+import { Note, type Tone } from '../parts';
 import type { Translate } from './i18n';
 
 export type Page = 'dashboard' | 'forms' | 'responses' | 'settings' | 'create' | 'payments' | 'automations' | 'system' | 'addons';
@@ -69,20 +70,7 @@ export function typeLabel(type: string, t: Translate): string {
   return map[type] ?? type;
 }
 
-/** A labelled form row. */
-export function Field({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
-  const id = useId();
-  const control = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === Textarea || children.type === SelectField);
-  return (
-    <div className="flxfrm-field">
-      {control ? <Label className="flxfrm-field__label" htmlFor={id}>{label}</Label> : <span className="flxfrm-field__label">{label}</span>}
-      {control ? cloneElement(children, { id }) : children}
-      {note ? <span className="flxfrm-muted">{note}</span> : null}
-    </div>
-  );
-}
-
-/** Copies text and says so. */
+/** Copies text and says so; without clipboard access it shows the text. */
 export async function copyText(text: string, toast: FormsCtx['toast'], t: Translate): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
@@ -92,62 +80,56 @@ export async function copyText(text: string, toast: FormsCtx['toast'], t: Transl
   }
 }
 
-export function FormsError({ children }: { children: ReactNode }) {
+/** The page could not be read. */
+export function FormsError({ error, retry }: { error: unknown; retry?: () => void }) {
+  const { t } = useForms();
   return (
-    <Alert variant="destructive">
-      <AlertDescription>{children}</AlertDescription>
-    </Alert>
+    <Note
+      kind="bad"
+      action={
+        retry ? (
+          <Button type="button" variant="outline" size="sm" onClick={retry}>
+            {t('Try again')}
+          </Button>
+        ) : undefined
+      }
+    >
+      {errorText(error, t('Something went wrong.'))}
+    </Note>
   );
 }
 
-export function toneVariant(tone?: string | null) {
+/** Tone of a state the server names (is-ok, pending, failed…). */
+export function toneOf(tone?: string | null): Tone | undefined {
   switch (tone?.replace(/^is-/, '')) {
-    case 'ok': return 'success-light';
+    case 'ok': return 'ok';
     case 'warning':
-    case 'pending': return 'warning-light';
+    case 'pending': return 'warn';
     case 'failed':
-    case 'error': return 'destructive-light';
-    case 'info': return 'info-light';
-    default: return 'secondary';
+    case 'error': return 'bad';
+    case 'info': return 'info';
+    default: return undefined;
   }
 }
 
-interface FormsDialogProps {
-  title: string;
-  description: string;
-  onClose: () => void;
-  children: ReactNode;
+/** A plain click on a link of this screen; a new tab still gets the address. */
+export function follow(open: () => void) {
+  return (e: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; preventDefault: () => void }) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    open();
+  };
 }
 
-export function FormsDialog({ title, description, onClose, children }: FormsDialogProps) {
-  // Actions can originate from several different rows, without a single DialogTrigger.
-  const [trigger] = useState(() => document.activeElement);
-  return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent
-        onCloseAutoFocus={(event) => {
-          if (trigger instanceof HTMLElement && trigger.isConnected) {
-            event.preventDefault();
-            trigger.focus({ preventScroll: true });
-          }
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>{children}</DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-export function ConfirmDelete({ title, description, onClose, onConfirm }: Omit<FormsDialogProps, 'children'> & { onConfirm: () => void }) {
-  const { t } = useForms();
-  return (
-    <FormsDialog title={title} description={description} onClose={onClose}>
-      <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
-      <Button type="button" variant="destructive" onClick={() => { onClose(); onConfirm(); }}>{title}</Button>
-    </FormsDialog>
-  );
+/** Rows of a list that grows with "Load more": the first page replaces them, a later one is added. */
+export function useGrowing<R extends { databaseId: number }>(nodes: readonly R[] | undefined, readAt: number, more: boolean): [R[], Dispatch<SetStateAction<R[]>>] {
+  const [rows, setRows] = useState<R[]>([]);
+  useEffect(() => {
+    if (!nodes) return;
+    setRows((shown) => {
+      const seen = new Set<number>();
+      return (more ? [...shown, ...nodes] : [...nodes]).filter((r) => (seen.has(r.databaseId) ? false : (seen.add(r.databaseId), true)));
+    });
+  }, [readAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  return [rows, setRows];
 }
