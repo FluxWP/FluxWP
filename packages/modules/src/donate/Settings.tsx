@@ -3,7 +3,7 @@
 // their own PHP forms: the page prints the open one hidden ("island", FLXB_Admin_Settings_Service) and it is
 // moved into place here; another such tab opens with the page.
 // PHP preloads the settings (FLXB_Admin::preload_settings()).
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import {
@@ -48,6 +48,28 @@ function useSave() {
   };
 }
 
+const KeepCtx = createContext<(dirty: boolean) => void>(() => {});
+
+/** `useDirty()` of a tab's form: while something in it is not saved, the tab stays mounted behind the others. */
+function useTabDirty(value: unknown): [boolean, () => void] {
+  const keep = useContext(KeepCtx);
+  const state = useDirty(value);
+  const dirty = state[0];
+  useEffect(() => keep(dirty), [dirty, keep]);
+  return state;
+}
+
+function TabBox({ id, hidden, onKeep, children }: { id: string; hidden: boolean; onKeep: (id: string, dirty: boolean) => void; children: ReactNode }) {
+  const keep = useCallback((dirty: boolean) => onKeep(id, dirty), [id, onKeep]);
+  return (
+    <KeepCtx.Provider value={keep}>
+      <div className="flx-stack" hidden={hidden}>
+        {children}
+      </div>
+    </KeepCtx.Provider>
+  );
+}
+
 export function Settings({ query, notice }: { query: string; notice: ReactNode }) {
   const host = useHost();
   const { t, open } = useDonate();
@@ -76,21 +98,18 @@ export function Settings({ query, notice }: { query: string; notice: ReactNode }
     setTab(id);
   };
 
-  let body: ReactNode;
-  if (!s) body = q.isError ? <Failed retry={() => void q.refetch()} /> : <Loading />;
-  else if (tab === 'organisation') body = <Organisation s={s} />;
-  else if (tab === 'categories') body = <Categories s={s} />;
-  else if (tab === 'kurban') body = <Tracking s={s} />;
-  else if (tab === 'tabs') body = <XTabs s={s} />;
-  else if (tab === 'import') body = <Backfill s={s} />;
-  else if (tab === 'general') body = <General s={s} island={start === 'general'} />;
-  else
-    body =
-      tab === start ? (
-        <IslandNode id={'settings-' + tab} />
-      ) : (
-        <Note>{t('Open this page in wp-admin.')}</Note>
-      );
+  const [kept, setKept] = useState<readonly string[]>([]);
+  const onKeep = useCallback((id: string, dirty: boolean) => setKept((d) => (d.includes(id) === dirty ? d : dirty ? [...d, id] : d.filter((x) => x !== id))), []);
+
+  const content = (s: S, id: string): ReactNode => {
+    if (id === 'organisation') return <Organisation s={s} />;
+    if (id === 'categories') return <Categories s={s} />;
+    if (id === 'kurban') return <Tracking s={s} />;
+    if (id === 'tabs') return <XTabs s={s} />;
+    if (id === 'import') return <Backfill s={s} />;
+    if (id === 'general') return <General s={s} island={start === 'general'} />;
+    return id === start ? <IslandNode id={'settings-' + id} /> : <Note>{t('Open this page in wp-admin.')}</Note>;
+  };
 
   return (
     <Screen<string>
@@ -103,7 +122,17 @@ export function Settings({ query, notice }: { query: string; notice: ReactNode }
       tab={tab}
       onTab={onTab}
     >
-      {body}
+      {s ? (
+        [...new Set([...kept, tab])].sort().map((id) => (
+          <TabBox key={id} id={id} hidden={id !== tab} onKeep={onKeep}>
+            {content(s, id)}
+          </TabBox>
+        ))
+      ) : q.isError ? (
+        <Failed retry={() => void q.refetch()} />
+      ) : (
+        <Loading />
+      )}
     </Screen>
   );
 }
@@ -120,7 +149,7 @@ function General({ s, island }: { s: S; island: boolean }) {
     moduleReports: s.moduleReports,
     moduleKurban: s.moduleKurban,
   }));
-  const [dirty, saved] = useDirty(v);
+  const [dirty, saved] = useTabDirty(v);
   const save = useFlxMutation(FlxDonationSettingsGeneral, {
     onSuccess: (r) => {
       if (!done(r.flxDonationSettingsGeneral)) return;
@@ -199,7 +228,7 @@ function Organisation({ s }: { s: S }) {
   const { t } = useDonate();
   const { done, fail } = useSave();
   const [v, setV] = useState(() => ({ orgName: s.orgName, logoId: s.logoId, logoUrl: s.logoUrl, primaryColor: s.primaryColor, receiptText: s.receiptText, footerText: s.footerText }));
-  const [dirty, saved] = useDirty(v);
+  const [dirty, saved] = useTabDirty(v);
   const save = useFlxMutation(FlxDonationSettingsOrganisation, { onSuccess: (r) => void (done(r.flxDonationSettingsOrganisation) && saved()), onError: fail });
   const media = useWpGlobal<WpMedia>('wp.media');
   const pick = async () => {
@@ -272,7 +301,7 @@ function Categories({ s }: { s: S }) {
   const { t, tn } = useDonate();
   const { done, fail } = useSave();
   const [rows, setRows] = useState(() => s.categories.map((c) => ({ key: c.key, label: c.label, used: c.used })));
-  const [dirty, saved] = useDirty(rows);
+  const [dirty, saved] = useTabDirty(rows);
   const save = useFlxMutation(FlxDonationSettingsCategories, { onSuccess: (r) => void (done(r.flxDonationSettingsCategories) && saved()), onError: fail });
   const set = (i: number, p: Partial<{ key: string; label: string }>) => setRows((d) => d.map((x, j) => (j === i ? { ...x, ...p } : x)));
   return (
@@ -317,7 +346,7 @@ function Tracking({ s }: { s: S }) {
   const [lock, setLock] = useState(s.consentLock);
   const [labels, setLabels] = useState<Record<string, string>>(() => Object.fromEntries(s.labels.map((l) => [l.key, l.value])));
   const [proxy, setProxy] = useState(s.proxyText);
-  const [dirty, saved] = useDirty({ early, close, lock, labels, proxy });
+  const [dirty, saved] = useTabDirty({ early, close, lock, labels, proxy });
   const save = useFlxMutation(FlxDonationSettingsTrack, { onSuccess: (r) => void (done(r.flxDonationSettingsTrack) && saved()), onError: fail });
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -381,7 +410,7 @@ function XTabs({ s }: { s: S }) {
   const { t, tn } = useDonate();
   const { done, fail } = useSave();
   const [json, setJson] = useState(s.tabsJson);
-  const [dirty, saved] = useDirty(json);
+  const [dirty, saved] = useTabDirty(json);
   const save = useFlxMutation(FlxDonationSettingsTabs, { onSuccess: (r) => void (done(r.flxDonationSettingsTabs) && saved()), onError: fail });
   return (
     <div className="flxdn-grid is-wide">

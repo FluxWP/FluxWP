@@ -180,7 +180,7 @@ function Report({ v, go, notice }: { v: Extract<View, { page: 'reports' }>; go: 
 
 function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice: ReactNode }) {
   const host = useHost();
-  const { t, told } = useDonate();
+  const { t, told, open } = useDonate();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const q = useFlxQuery(FlxDonateReportSource, { id });
@@ -217,8 +217,10 @@ function Editor({ id, go, notice }: { id: string; go: (v: View) => void; notice:
     },
     onError: fail,
   });
-  const back = { label: t('Reports'), onClick: () => go({ page: 'reports', id, period: '', from: '', to: '' }) };
   const [dirty, saved] = useDirty(json !== null && json !== s?.json);
+  const report: View = { page: 'reports', id, period: '', from: '', to: '' };
+  // An unsaved text goes through the address, so that the browser asks before it is left.
+  const back = { label: t('Reports'), onClick: () => (dirty && host.mode === 'wp' ? open(location.pathname + address(report)) : go(report)) };
   if (!s) {
     return (
       <Screen className="flxdn" width="wide" icon={host.appIcon} title={t('Reports')} backButton={back} notice={notice}>

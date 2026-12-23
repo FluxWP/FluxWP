@@ -77,7 +77,9 @@ function Donate() {
       }
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const ctx = useMemo<Ctx>(() => ({ t, tn, lang: i18n.language, told, open: host.openUrl }), [t, tn, i18n.language, told, host.openUrl]);
+  // A whole address: with unsaved changes the host leaves a link to the browser, and takes a relative one for another site.
+  const open = useCallback((url: string) => host.openUrl(host.mode === 'wp' ? new URL(url, location.href).href : url), [host]);
+  const ctx = useMemo<Ctx>(() => ({ t, tn, lang: i18n.language, told, open }), [t, tn, i18n.language, told, open]);
   const box = <NoticeBar notice={notice && { kind: notice.kind === 'ok' ? 'ok' : 'bad', text: notice.text }} close={t('Dismiss')} onClose={() => setNotice(null)} />;
   return (
     <DonateCtx.Provider value={ctx}>
