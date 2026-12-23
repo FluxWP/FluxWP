@@ -42,6 +42,7 @@ fragment FlxChatFields on FlxChat {
 fragment FlxChatMessageFields on FlxChatMessage {
   databaseId
   chatId
+  wa
   dir
   type
   body
@@ -55,6 +56,23 @@ fragment FlxChatMessageFields on FlxChatMessage {
   rev
   edited
   deleted
+  deletion {
+    scope
+    by
+    at {
+      label
+      relative
+    }
+    empty
+  }
+  revokeUntil {
+    timestamp
+  }
+  linkPreviewSkipped
+  rcheck {
+    verdict
+    summary
+  }
   media {
     ptt
     ready
