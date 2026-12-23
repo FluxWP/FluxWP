@@ -104,8 +104,10 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
   const editor = useRef<EditorApi>(null);
 
   /* ----------------------------------------------------------------- state */
+  // The address as it was opened: the folder effect below writes its own hash over it.
+  const opened = useRef(location.hash);
   const start = useMemo(() => {
-    const m = /^#path=(.*)$/.exec(location.hash);
+    const m = /^#path=(.*)$/.exec(opened.current);
     let p = '';
     if (m) {
       try {
@@ -793,7 +795,7 @@ function Files({ t, onSettings }: { t: Translate; onSettings: () => void }) {
 
   /* ----------------------------------------------------------- hash modes */
   useEffect(() => {
-    const h = location.hash;
+    const h = opened.current;
     if (h === '#settings') setModal({ k: 'settings' });
     if (h === '#trash') setMode('trash');
     if (h === '#activity') setMode('log');
