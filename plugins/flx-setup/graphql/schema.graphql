@@ -1256,9 +1256,7 @@ type FlxSetupPresetRow {
   detail: String!
   """Value after applying."""
   new: FlxSetupPresetValue!
-  """
-  What to know about it: another preset writes the same value, or it was found on this site; empty when there is nothing.
-  """
+  """Another preset writes the same value; empty when none does."""
   note: String!
   """Value now."""
   old: FlxSetupPresetValue!
