@@ -51,12 +51,6 @@ class Flx_Blocks_Tableofcontents_Block extends Flx_Blocks_Abstract_Block impleme
 		return self::$instance;
 	}
 
-	public function __construct() {
-		parent::__construct();
-
-		add_filter( 'rank_math/researches/toc_plugins', array( $this, 'toc_filter_rankmath' ) );
-	}
-
 	/**
 	 * Builds CSS for block.
 	 *
@@ -312,17 +306,6 @@ class Flx_Blocks_Tableofcontents_Block extends Flx_Blocks_Abstract_Block impleme
 	}
 
 	/**
-	 * Filter to add plugins to the TOC list.
-	 *
-	 * @param array $toc_plugins TOC plugins.
-	 */
-	public function toc_filter_rankmath( $toc_plugins ) {
-		$toc_plugins['flx-blocks/flx-blocks.php'] = 'Flux Block Editor';
-
-		return $toc_plugins;
-	}
-
-	/**
 	 * The editor paints the title and the list inline, and the list's columns, style and
 	 * link style are classes the render builds from the attributes, so every style value
 	 * goes through the overlay. What the block does with the headings (which to list, the
@@ -381,5 +364,3 @@ class Flx_Blocks_Tableofcontents_Block extends Flx_Blocks_Abstract_Block impleme
 	}
 
 }
-
-Flx_Blocks_Tableofcontents_Block::get_instance();

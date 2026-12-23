@@ -3,6 +3,7 @@
 namespace FluxWP\Blocks\Design_Tokens\Projection\Css_Var;
 
 use FluxWP\Blocks\Design_Tokens\Projection\Css_Projectors;
+use FluxWP\Blocks\Design_Tokens\Projection\Provider as Projection_Provider;
 use FluxWP\Blocks\Core\Provider as Provider_Contract;
 
 /**
@@ -23,11 +24,14 @@ final class Provider extends Provider_Contract {
 		$this->container->singleton( Projector::class );
 
 		// Contribute this projector's editor CSS to the combined projected-CSS endpoint.
-		/** @var Css_Projectors $projectors */
-		$projectors = $this->container->get( Css_Projectors::class );
-		/** @var Projector $projector */
-		$projector = $this->container->get( Projector::class );
-		$projectors->add( $projector );
+		$this->container->after(
+			Css_Projectors::class,
+			function ( Css_Projectors $projectors ): void {
+				/** @var Projector $projector */
+				$projector = $this->container->get( Projector::class );
+				$projectors->add( $projector );
+			}
+		);
 
 		// Front end: append our declarations to the global-variables handle (KB enqueues at 90).
 		add_action( 'wp_enqueue_scripts', $this->container->callback( Projector::class, 'enqueue_front_end' ), 100 );
@@ -35,7 +39,7 @@ final class Provider extends Provider_Contract {
 		// Editor: the editor-styles handle is registered at admin_init priority 1 and wired as a
 		// wp-block-library dependency at priority 2. Appending at priority 5 ensures the handle
 		// exists and keeps that dependency, which is what gives editor-iframe coverage for free.
-		add_action( 'admin_init', $this->container->callback( Projector::class, 'enqueue_editor' ), 5 );
+		add_action( 'admin_init', Projection_Provider::in_editor( $this->container->callback( Projector::class, 'enqueue_editor' ) ), 5 );
 
 		// Legacy color palette (init.php applies this filter in both editor and front-end functions).
 		// Merge semantics: the bridge overrides only token-claimed slots; everything else passes through.

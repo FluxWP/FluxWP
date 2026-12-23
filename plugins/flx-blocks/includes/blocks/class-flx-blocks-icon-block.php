@@ -132,5 +132,3 @@ class Flx_Blocks_Icon_Block extends Flx_Blocks_Abstract_Block implements Support
 		return [];
 	}
 }
-
-Flx_Blocks_Icon_Block::get_instance();

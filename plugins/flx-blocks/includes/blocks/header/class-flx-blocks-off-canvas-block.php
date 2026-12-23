@@ -24,7 +24,6 @@ class Flx_Blocks_Off_Canvas_Block extends Flx_Blocks_Abstract_Block {
 	 */
 	private static $instance = null;
 
-
 	/**
 	 * Block name within this namespace.
 	 *
@@ -55,19 +54,6 @@ class Flx_Blocks_Off_Canvas_Block extends Flx_Blocks_Abstract_Block {
 
 		return self::$instance;
 	}
-
-	/**
-	 * On init startup register the block.
-	 */
-	public function on_init() {
-		register_block_type(
-			FLXBK_PATH . 'build/blocks/header/children/off-canvas/block.json',
-			array(
-				'render_callback' => array( $this, 'render_css' ),
-			)
-		);
-	}
-
 
 	/**
 	 * Builds CSS for block.
@@ -300,5 +286,3 @@ class Flx_Blocks_Off_Canvas_Block extends Flx_Blocks_Abstract_Block {
 		return $html;
 	}
 }
-
-Flx_Blocks_Off_Canvas_Block::get_instance();

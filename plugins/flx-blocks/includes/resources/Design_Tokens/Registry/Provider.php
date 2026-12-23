@@ -2,7 +2,7 @@
 
 namespace FluxWP\Blocks\Design_Tokens\Registry;
 
-use FluxWP\Blocks\Design_Tokens\Database\Token_Store;
+use FluxWP\Blocks\Design_Tokens\Signals;
 use FluxWP\Blocks\Design_Tokens\Registry\Baseline\Json_Baseline_Document;
 use FluxWP\Blocks\Design_Tokens\Registry\Contracts\Baseline_Document;
 use FluxWP\Blocks\Core\Provider as Provider_Contract;
@@ -56,21 +56,33 @@ final class Provider extends Provider_Contract {
 
 		$this->load_helper();
 
-		// Declarations carry __() labels/groups, so they must not be evaluated before init or WordPress
-		// fires the _load_textdomain_just_in_time notice. register() runs on plugins_loaded, so defer the
-		// declaration load (and the guard that runs once tokens are in) to init. Early priority keeps the
-		// registry populated before any consumer (admin UI, projectors, resolver) reads it.
+		// The registry is filled when it is first asked for, so a request that never reads a token never
+		// loads the declarations. Declarations carry __() labels/groups, so they must not be evaluated
+		// before init or WordPress fires the _load_textdomain_just_in_time notice: a registry asked for
+		// earlier is filled when init starts.
 		//
-		// The guard validates the registered tokens, so it must run after register_declarations. The
-		// later priority makes that ordering explicit rather than relying on same-priority insertion order.
+		// The guard validates the registered tokens, so it must run after register_declarations.
 		//
-		// The guard is one-shot at init:1 — v1 is central-declarations-only, so tokens declared by
-		// third parties on a later hook (init:2+) skip baseline validation and is_active() is not
-		// re-checked. Re-validating late registrations is out of scope until the real baseline lands.
-		add_action( 'init', [ $this, 'register_declarations' ], 0 );
-		add_action( 'init', [ $this, 'sync_user_primitives' ], 0 );
-		add_action( 'init', [ $this, 'guard_baseline' ], 1 );
-		add_action( Token_Store::changed_action(), [ $this, 'sync_user_primitives_on_change' ], 0 );
+		// The guard is one-shot — v1 is central-declarations-only, so tokens declared by third parties
+		// skip baseline validation and is_active() is not re-checked. Re-validating late registrations
+		// is out of scope until the real baseline lands.
+		$this->container->after(
+			Token_Registry::class,
+			function (): void {
+				$fill = function (): void {
+					$this->register_declarations();
+					$this->sync_user_primitives();
+					$this->guard_baseline();
+				};
+
+				if ( did_action( 'init' ) ) {
+					$fill();
+				} else {
+					add_action( 'init', $fill, 0 );
+				}
+			}
+		);
+		add_action( Signals::TOKENS_CHANGED, [ $this, 'sync_user_primitives_on_change' ], 0 );
 	}
 
 	/**
@@ -87,7 +99,7 @@ final class Provider extends Provider_Contract {
 	/**
 	 * The single declaration point — registers each declared token / preset bindings against the registry.
 	 *
-	 * Reads declarations.php as data and registers via the container. Hooked on init (priority 0) because
+	 * Reads declarations.php as data and registers via the container. Never before init, because
 	 * declarations carry __() strings that must not resolve before the textdomain is available.
 	 *
 	 *

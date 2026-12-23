@@ -290,5 +290,3 @@ class Flx_Blocks_Submit_Block extends Flx_Blocks_Advanced_Form_Input_Block {
 		return $css->css_output();
 	}
 }
-
-Flx_Blocks_Submit_Block::get_instance();

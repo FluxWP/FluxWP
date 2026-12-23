@@ -1040,5 +1040,3 @@ class Flx_Blocks_Testimonials_Block extends Flx_Blocks_Abstract_Block implements
 		];
 	}
 }
-
-Flx_Blocks_Testimonials_Block::get_instance();

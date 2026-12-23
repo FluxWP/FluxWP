@@ -115,5 +115,3 @@ class Flx_Blocks_Select_Block extends Flx_Blocks_Advanced_Form_Input_Block {
 		return $content;
 	}
 }
-
-Flx_Blocks_Select_Block::get_instance();

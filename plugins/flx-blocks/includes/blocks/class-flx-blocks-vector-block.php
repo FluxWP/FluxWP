@@ -143,5 +143,3 @@ class Flx_Blocks_Vector_Block extends Flx_Blocks_Abstract_Block {
 		return $svg_content;
 	}
 } 
-
-Flx_Blocks_Vector_Block::get_instance();

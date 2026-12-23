@@ -284,17 +284,6 @@ class Flx_Blocks_CSS {
 		}
 		return self::$instance;
 	}
-	/**
-	 * Class Constructor.
-	 */
-	public function __construct() {
-		// Styles are static: one print hook for every instance, or the whole sheet is printed twice.
-		static $hooked = false;
-		if ( ! $hooked ) {
-			$hooked = true;
-			add_action( 'wp_enqueue_scripts', array( $this, 'frontend_block_css' ), 180 );
-		}
-	}
 
 	/**
 	 * Render block CSS helper function
@@ -3326,4 +3315,3 @@ class Flx_Blocks_CSS {
 		];
 	}
 }
-Flx_Blocks_CSS::get_instance();

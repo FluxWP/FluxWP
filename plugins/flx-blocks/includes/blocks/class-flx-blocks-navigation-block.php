@@ -607,5 +607,3 @@ class Flx_Blocks_Navigation_Block extends Flx_Blocks_Abstract_Block {
 		return implode( ' ', $normalized_attributes );
 	}
 }
-
-Flx_Blocks_Navigation_Block::get_instance();

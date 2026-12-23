@@ -2,6 +2,7 @@
 
 namespace FluxWP\Blocks\Design_Tokens\Database;
 
+use FluxWP\Blocks\Design_Tokens\Signals;
 use FluxWP\Blocks\Utils\Cast;
 
 /**
@@ -33,7 +34,7 @@ final class Active_Token_Library_Store {
 	 *             selection moving, not a library's contents changing.
 	 *
 	 */
-	private const CHANGED_ACTION = 'flxbk_design_tokens_active_library_changed';
+	private const CHANGED_ACTION = Signals::LIBRARY_CHANGED;
 
 	/**
 	 * The sole gateway to the fxb_design_tokens table, used to validate that a stored

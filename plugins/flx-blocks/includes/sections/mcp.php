@@ -7,6 +7,7 @@
  * link. Who approves it and where is up to the filters `flxbk_section_pending` (store the change, give back
  * its ID) and `flxbk_section_mcp_direct` (true: apply at once).
  *
+ * @flx-lazy flxseo_mcp_tools, rest_pre_dispatch
  * @package flx-blocks
  */
 

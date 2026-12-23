@@ -304,5 +304,3 @@ class Flx_Blocks_Accordion_Block extends Flx_Blocks_Abstract_Block {
 		}
 	}
 }
-
-Flx_Blocks_Accordion_Block::get_instance();

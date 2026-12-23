@@ -10,7 +10,7 @@ use FluxWP\Blocks\Design_Tokens\Registry\Token_Registry;
  * block-editor canvas when a preset (or, later, a token value) changes without a reload.
  *
  * Each source's `editor_css()` is the unguarded builder; the enqueue-context gate (the block-editor page
- * check) stays in each `enqueue_editor()` and does not apply off a block-editor page request, so it is
+ * check) stays in Provider::in_editor() and does not apply off a block-editor page request, so it is
  * deliberately not repeated here. This aggregator applies the one gate that still matters: a deactivated
  * registry projects nothing, so it returns ''. The sources are concatenated in the order the Projection
  * provider supplies them, which mirrors the load-time enqueue — the token vars first (the foundation the

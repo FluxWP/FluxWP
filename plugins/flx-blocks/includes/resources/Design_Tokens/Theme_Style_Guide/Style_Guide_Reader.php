@@ -3,6 +3,7 @@
 
 namespace FluxWP\Blocks\Design_Tokens\Theme_Style_Guide;
 
+use FluxWP\Blocks\Design_Tokens\Signals;
 use FluxWP\Blocks\Design_Tokens\Theme_Style_Guide\Contracts\Style_Guide_Source;
 use FluxWP\Blocks\Utils\Cast;
 
@@ -25,7 +26,7 @@ final class Style_Guide_Reader implements Style_Guide_Source {
 	 *
 	 * @var string
 	 */
-	private const PALETTE_OPTION = 'flxbk_global_palette';
+	private const PALETTE_OPTION = Signals::PALETTE_OPTION;
 
 	/**
 	 * The theme's accessor function; returns its Template_Tags proxy.

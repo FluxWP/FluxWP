@@ -7,7 +7,6 @@ use FluxWP\Blocks\Design_Tokens\Projection\Contracts\Abstract_Css_Projector;
 use FluxWP\Blocks\Design_Tokens\Projection\Media_Queries;
 use FluxWP\Blocks\Design_Tokens\Registry\Token_Registry;
 use FluxWP\Blocks\Design_Tokens\Resolver\Token_Resolver;
-use FluxWP\Blocks\Design_Tokens\Utils\Location;
 use Throwable;
 use FluxWP\Blocks\Design_Tokens\Resolver\Effective_Version;
 
@@ -111,24 +110,13 @@ final class Projector extends Abstract_Css_Projector {
 	/**
 	 * Append the projected CSS to the editor global-styles handle.
 	 *
-	 * Only runs on requests where the block editor will load its scripts, determined
-	 * by matching known editor page slugs. Can be overridden with the
-	 * `flxbk_load_editor_token_vars` filter.
+	 * Hooked through Projection\Provider::in_editor(), which runs it only where the block editor loads.
 	 *
 	 *
 	 * @return void
 	 */
 	public function enqueue_editor(): void {
 		if ( ! $this->is_active() ) {
-			return;
-		}
-
-		/**
-		 * Whether to append the token CSS to the editor global-styles handle.
-		 *
-		 * @param bool $load True on known block-editor page slugs.
-		 */
-		if ( ! apply_filters( 'flxbk_load_editor_token_vars', Location::is_block_editor() ) ) {
 			return;
 		}
 

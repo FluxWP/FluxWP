@@ -323,5 +323,3 @@ class Flx_Blocks_Show_More_Block extends Flx_Blocks_Abstract_Block implements Su
 		];
 	}
 }
-
-Flx_Blocks_Show_More_Block::get_instance();

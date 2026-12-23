@@ -359,5 +359,3 @@ class Flx_Blocks_Table_Block extends Flx_Blocks_Abstract_Block implements Suppor
 		];
 	}
 }
-
-Flx_Blocks_Table_Block::get_instance();

@@ -39,7 +39,7 @@ class Flx_Blocks_Navigation_CPT_Controller {
 		if( is_admin() && class_exists( 'Flx_Blocks_Duplicate_Post' ) ) {
 			new Flx_Blocks_Duplicate_Post( $this->post_type );
 		}
-		if( is_admin() && class_exists( 'Flx_Blocks_Cpt_Import_Export' ) ) {
+		if ( is_admin() && ! wp_doing_ajax() && class_exists( 'Flx_Blocks_Cpt_Import_Export' ) ) {
 			new Flx_Blocks_Cpt_Import_Export( $this->post_type );
 		}
 	}

@@ -118,7 +118,7 @@ final class Projector {
 	}
 
 	/**
-	 * Once-per-request reconcile. Bound to the boot pass (low priority on init) and may be re-entered by
+	 * Once-per-request reconcile. Bound to the first moment the option is used (wp_enqueue_scripts, admin_init) and may be re-entered by
 	 * on_tokens_changed(); the per-request guard keeps it to one pass unless a write forces a re-sync.
 	 *
 	 *
@@ -141,7 +141,7 @@ final class Projector {
 	 * @return void
 	 */
 	public function on_tokens_changed(): void {
-		$this->reconciled_this_request = true; // A write supersedes the boot pass for this request.
+		$this->reconciled_this_request = true; // A write supersedes the pass of this request.
 		$this->sync();
 	}
 

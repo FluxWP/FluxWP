@@ -2,6 +2,7 @@
 
 namespace FluxWP\Blocks\Design_Tokens\Theme_Style_Guide;
 
+use FluxWP\Blocks\Design_Tokens\Signals;
 use FluxWP\Blocks\Design_Tokens\Theme_Style_Guide\Contracts\Style_Guide_Source;
 use FluxWP\Blocks\Core\Provider as Provider_Contract;
 
@@ -33,7 +34,7 @@ final class Provider extends Provider_Contract {
 		$flush = $this->container->callback( Style_Guide_Overlay::class, 'flush' );
 
 		foreach ( [ 'add_option_', 'update_option_', 'delete_option_' ] as $prefix ) {
-			add_action( $prefix . Style_Guide_Reader::get_palette_option_key(), $flush, 10 );
+			add_action( $prefix . Signals::PALETTE_OPTION, $flush, 10 );
 		}
 	}
 }

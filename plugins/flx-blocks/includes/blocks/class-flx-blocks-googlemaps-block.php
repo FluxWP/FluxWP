@@ -353,5 +353,3 @@ class Flx_Blocks_Googlemaps_Block extends Flx_Blocks_Abstract_Block {
 
 
 }
-
-Flx_Blocks_Googlemaps_Block::get_instance();

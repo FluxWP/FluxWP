@@ -125,14 +125,6 @@ class Flx_Blocks_Abstract_Block {
 	];
 
 	/**
-	 * Class Constructor.
-	 */
-	public function __construct() {
-		add_action( 'init', [ $this, 'on_init' ], 20 );
-		add_filter( 'flxbk_blocks_to_generate_post_css', [ $this, 'add_block_to_post_generate_css' ] );
-	}
-
-	/**
 	 * The block type name, e.g. `flx/singlebtn`.
 	 *
 	 *
@@ -151,37 +143,6 @@ class Flx_Blocks_Abstract_Block {
 	 */
 	public function get_slug(): string {
 		return $this->block_name;
-	}
-
-	/**
-	 * On init startup register the block.
-	 */
-	public function on_init() {
-		if ( $this->should_register() ) {
-			register_block_type(
-				FLXBK_PATH . 'build/blocks/' . $this->block_name . '/block.json',
-				[
-					'render_callback' => [ $this, 'render_css' ],
-					'editor_script'   => 'flx-blocks-' . $this->block_name,
-					'editor_style'    => 'flx-blocks-' . $this->block_name,
-				]
-			);
-		}
-	}
-
-	/**
-	 * Add Class name to list of blocks to render in header.
-	 *
-	 * @param array $block_class_array the blocks that are registered to be rendered.
-	 */
-	public function add_block_to_post_generate_css( $block_class_array ) {
-		if ( $this->should_register() ) {
-			if ( ! isset( $block_class_array[ $this->namespace . '/' . $this->block_name ] ) ) {
-				$block_class_array[ $this->namespace . '/' . $this->block_name ] = 'Flx_Blocks_' . str_replace( ' ', '_', ucwords( str_replace( '-', ' ', $this->block_name ) ) ) . '_Block';
-			}
-		}
-
-		return $block_class_array;
 	}
 
 	/**
@@ -767,24 +728,6 @@ class Flx_Blocks_Abstract_Block {
 		}
 
 		return $this->default_attributes_cache[ $cache_key ];
-	}
-
-	/**
-	 * Return if this block should register itself. (can override for things like blocks in two plugins)
-	 *
-	 * @return boolean
-	 */
-	public function should_register() {
-		return true;
-	}
-
-	/**
-	 * Get the current blocks pro version. Useful for mocking in tests that rely the on KBP_VERSION constant.
-	 *
-	 * @return string|null
-	 */
-	protected function get_pro_version() {
-		return defined( 'KBP_VERSION' ) ? KBP_VERSION : null;
 	}
 
 	/**

@@ -4,6 +4,7 @@ namespace FluxWP\Blocks\Design_Tokens\Database;
 
 use FluxWP\Blocks\Core\Database\Query;
 use FluxWP\Blocks\Core\Database\Query_Exception as DatabaseQueryException;
+use FluxWP\Blocks\Design_Tokens\Signals;
 use FluxWP\Blocks\Utils\Cast;
 
 /**
@@ -25,7 +26,7 @@ final class Token_Store extends Query {
 	 * @var string Action fired after any write so projectors and caches can react.
 	 *
 	 */
-	private const CHANGED_ACTION = 'flxbk_design_tokens_changed';
+	private const CHANGED_ACTION = Signals::TOKENS_CHANGED;
 
 	/**
 	 * @var string Action fired after a save overwrites a library's existing document,
@@ -36,14 +37,14 @@ final class Token_Store extends Query {
 	 *             archived for a save that did not happen.
 	 *
 	 */
-	private const SUPERSEDED_ACTION = 'flxbk_design_tokens_superseded';
+	private const SUPERSEDED_ACTION = Signals::TOKENS_SUPERSEDED;
 
 	/**
 	 * @var string Action fired after a library's row is deleted, carrying the slug, so
 	 *             consumers (the history store) can drop the library's related state.
 	 *
 	 */
-	private const DELETED_ACTION = 'flxbk_design_tokens_deleted';
+	private const DELETED_ACTION = Signals::TOKENS_DELETED;
 
 	/**
 	 * @var string The default token library slug, the always-present canonical library.

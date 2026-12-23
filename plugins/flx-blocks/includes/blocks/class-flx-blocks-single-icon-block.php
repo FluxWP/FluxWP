@@ -219,5 +219,3 @@ class Flx_Blocks_Single_Icon_Block extends Flx_Blocks_Abstract_Block implements 
 		return [ 'background', 'hBackground', 'border', 'hBorder', 'borderRadius', 'borderWidth', 'padding', 'tabletPadding', 'mobilePadding', 'paddingUnit' ];
 	}
 }
-
-Flx_Blocks_Single_Icon_Block::get_instance();

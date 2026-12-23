@@ -28,13 +28,6 @@ class FXB_Ajax_Form {
 		}
 		return self::$instance;
 	}
-	/**
-	 * Class Constructor.
-	 */
-	public function __construct() {
-		add_action( 'wp_ajax_fxb_process_ajax_submit', array( $this, 'process_ajax' ) );
-		add_action( 'wp_ajax_nopriv_fxb_process_ajax_submit', array( $this, 'process_ajax' ) );
-	}
 
 	/**
 	 * Process the form submit.
@@ -787,4 +780,3 @@ class FXB_Ajax_Form {
 		return $form_args;
 	}
 }
-FXB_Ajax_Form::get_instance();

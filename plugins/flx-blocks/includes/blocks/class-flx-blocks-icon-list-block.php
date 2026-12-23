@@ -204,5 +204,3 @@ class Flx_Blocks_Iconlist_Block extends Flx_Blocks_Abstract_Block {
 	}
 
 }
-
-Flx_Blocks_Iconlist_Block::get_instance();

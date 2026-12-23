@@ -3,6 +3,7 @@
 namespace FluxWP\Blocks\Design_Tokens\Projection\Block_Default_Css;
 
 use FluxWP\Blocks\Design_Tokens\Projection\Css_Projectors;
+use FluxWP\Blocks\Design_Tokens\Projection\Provider as Projection_Provider;
 use FluxWP\Blocks\Core\Provider as Provider_Contract;
 
 /**
@@ -22,11 +23,14 @@ final class Provider extends Provider_Contract {
 		$this->container->singleton( Projector::class );
 
 		// Contribute this projector's editor CSS to the combined projected-CSS endpoint.
-		/** @var Css_Projectors $projectors */
-		$projectors = $this->container->get( Css_Projectors::class );
-		/** @var Projector $projector */
-		$projector = $this->container->get( Projector::class );
-		$projectors->add( $projector );
+		$this->container->after(
+			Css_Projectors::class,
+			function ( Css_Projectors $projectors ): void {
+				/** @var Projector $projector */
+				$projector = $this->container->get( Projector::class );
+				$projectors->add( $projector );
+			}
+		);
 
 		// Front end: append after the token vars (100) and preset overrides (110). These are low-specificity
 		// defaults, so a per-instance value KB renders later still wins regardless of order.
@@ -34,6 +38,6 @@ final class Provider extends Provider_Contract {
 
 		// Editor: append at admin_init priority 20, after the editor-styles handle is registered (1) and the
 		// Css_Var (5) and preset (10) projectors, so the default CSS follows the token vars on the same handle.
-		add_action( 'admin_init', $this->container->callback( Projector::class, 'enqueue_editor' ), 20 );
+		add_action( 'admin_init', Projection_Provider::in_editor( $this->container->callback( Projector::class, 'enqueue_editor' ) ), 20 );
 	}
 }

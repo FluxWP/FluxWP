@@ -39,24 +39,24 @@ final class Site_Styles_Provider extends Provider {
 			static function (): Supported_Blocks {
 				return new Supported_Blocks(
 					[
-						Flx_Blocks_Advancedbtn_Block::get_instance(),
-						Flx_Blocks_Singlebtn_Block::get_instance(),
-						Flx_Blocks_Icon_Block::get_instance(),
-						Flx_Blocks_Single_Icon_Block::get_instance(),
-						Flx_Blocks_Spacer_Block::get_instance(),
-						Flx_Blocks_Show_More_Block::get_instance(),
-						Flx_Blocks_Column_Block::get_instance(),
-						Flx_Blocks_Rowlayout_Block::get_instance(),
-						Flx_Blocks_Countup_Block::get_instance(),
-						Flx_Blocks_Infobox_Block::get_instance(),
-						Flx_Blocks_Countdown_Block::get_instance(),
-						Flx_Blocks_Table_Block::get_instance(),
-						Flx_Blocks_Posts_Block::get_instance(),
-						Flx_Blocks_Progress_Bar_Block::get_instance(),
-						Flx_Blocks_Testimonials_Block::get_instance(),
-						Flx_Blocks_Testimonial_Block::get_instance(),
-						Flx_Blocks_Tableofcontents_Block::get_instance(),
-						Flx_Blocks_Advancedheading_Block::get_instance(),
+						'flx/advancedbtn'     => Flx_Blocks_Advancedbtn_Block::class,
+						'flx/singlebtn'       => Flx_Blocks_Singlebtn_Block::class,
+						'flx/icon'            => Flx_Blocks_Icon_Block::class,
+						'flx/single-icon'     => Flx_Blocks_Single_Icon_Block::class,
+						'flx/spacer'          => Flx_Blocks_Spacer_Block::class,
+						'flx/show-more'       => Flx_Blocks_Show_More_Block::class,
+						'flx/column'          => Flx_Blocks_Column_Block::class,
+						'flx/rowlayout'       => Flx_Blocks_Rowlayout_Block::class,
+						'flx/countup'         => Flx_Blocks_Countup_Block::class,
+						'flx/infobox'         => Flx_Blocks_Infobox_Block::class,
+						'flx/countdown'       => Flx_Blocks_Countdown_Block::class,
+						'flx/table'           => Flx_Blocks_Table_Block::class,
+						'flx/posts'           => Flx_Blocks_Posts_Block::class,
+						'flx/progress-bar'    => Flx_Blocks_Progress_Bar_Block::class,
+						'flx/testimonials'    => Flx_Blocks_Testimonials_Block::class,
+						'flx/testimonial'     => Flx_Blocks_Testimonial_Block::class,
+						'flx/tableofcontents' => Flx_Blocks_Tableofcontents_Block::class,
+						'flx/advancedheading' => Flx_Blocks_Advancedheading_Block::class,
 					]
 				);
 			}
@@ -64,7 +64,7 @@ final class Site_Styles_Provider extends Provider {
 		$this->container->singleton( Store::class, Store::class );
 		$this->container->singleton( Overlay::class, Overlay::class );
 
-		// On init: the provider registers before flxbk_init() loads the block classes the registry holds.
+		// On init, so a plugin that filters the mode or the blocks has loaded.
 		add_action(
 			'init',
 			function (): void {

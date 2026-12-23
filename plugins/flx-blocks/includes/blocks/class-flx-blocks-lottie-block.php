@@ -50,16 +50,6 @@ class Flx_Blocks_Lottie_Block extends Flx_Blocks_Abstract_Block {
 	protected $has_style = true;
 
 	/**
-	 * Hooks the save-time sanitizing of external animation URLs.
-	 *
-	 */
-	public function __construct() {
-		parent::__construct();
-
-		add_filter( 'wp_insert_post_data', [ $this, 'strip_external_urls_on_save' ] );
-	}
-
-	/**
 	 * Instance Control
 	 */
 	public static function get_instance() {
@@ -415,5 +405,3 @@ class Flx_Blocks_Lottie_Block extends Flx_Blocks_Abstract_Block {
 		return $blocks;
 	}
 }
-
-Flx_Blocks_Lottie_Block::get_instance();

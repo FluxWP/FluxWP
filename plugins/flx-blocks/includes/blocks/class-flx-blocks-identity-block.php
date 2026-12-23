@@ -196,5 +196,3 @@ class Flx_Blocks_Identity_Block extends Flx_Blocks_Abstract_Block {
 		wp_register_script( 'flx-blocks-header-sticky-image', FLXBK_URL . 'includes/assets/js/fxb-header-sticky-image.min.js', array(), FLXBK_VERSION, true );
 	}
 }
-
-Flx_Blocks_Identity_Block::get_instance();

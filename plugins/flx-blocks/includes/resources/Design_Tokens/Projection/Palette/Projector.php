@@ -10,7 +10,6 @@ use FluxWP\Blocks\Design_Tokens\Registry\Token_Registry;
 use FluxWP\Blocks\Design_Tokens\Resolver\Effective_Palettes;
 use FluxWP\Blocks\Design_Tokens\Resolver\Effective_Version;
 use FluxWP\Blocks\Design_Tokens\Resolver\Token_Resolver;
-use FluxWP\Blocks\Design_Tokens\Utils\Location;
 use Throwable;
 
 /**
@@ -136,7 +135,7 @@ final class Projector extends Abstract_Css_Projector {
 	/**
 	 * Append the palette switch layer to the editor global-styles handle.
 	 *
-	 * Shares the Css_Var projector's editor gate (the same page check and filter), so the palette layer and
+	 * Shares the editor gate of the other projectors (Projection\Provider::in_editor()), so the palette layer and
 	 * the token vars load together in the editor or not at all.
 	 *
 	 *
@@ -144,11 +143,6 @@ final class Projector extends Abstract_Css_Projector {
 	 */
 	public function enqueue_editor(): void {
 		if ( ! $this->registry->is_active() ) {
-			return;
-		}
-
-		/** This filter is documented in includes/resources/Design_Tokens/Projection/Css_Var/Projector.php */
-		if ( ! apply_filters( 'flxbk_load_editor_token_vars', Location::is_block_editor() ) ) {
 			return;
 		}
 

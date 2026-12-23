@@ -66,7 +66,7 @@ final class User_Data_Filter {
 
 		$fse_mode = flxbk_is_fse_mode();
 
-		foreach ( array_keys( $this->blocks->all() ) as $block_name ) {
+		foreach ( $this->blocks->names() as $block_name ) {
 			if ( ! isset( $data['styles']['blocks'][ $block_name ] ) ) {
 				continue;
 			}

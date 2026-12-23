@@ -99,6 +99,9 @@ function flxbk_post_block_get_excerpt_length() {
  *
  */
 function flxbk_add_global_gutenberg_inline_styles() {
+	if ( wp_doing_ajax() ) {
+		return; // No editor there; the token scales below would load the whole token system.
+	}
 	global $content_width;
 	// The fluid font-size scale is owned by the design-tokens baseline; retrieve it so the shipped clamp()
 	// values are not duplicated here. Empty when token projection is unavailable, leaving the filter intact.

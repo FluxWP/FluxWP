@@ -24,21 +24,39 @@ final class Supported_Blocks {
 	private const ALWAYS_EXCLUDED = [ 'uniqueID', 'anchor', 'inQueryBlock', 'noCustomDefaults', 'metadata', 'lock', 'className', 'flxbkDynamic', 'fxbPreset', 'fxbPalette' ];
 
 	/**
-	 * Block name => block.
+	 * Block name => the block's class. A class is loaded when its block is asked for.
 	 *
 	 *
-	 * @var array<string, Supports_Site_Styles>
+	 * @var array<string, class-string>
 	 */
-	private array $blocks = [];
+	private array $classes;
 
 	/**
 	 *
-	 * @param Supports_Site_Styles[] $blocks The supported blocks.
+	 * @param array<string, class-string> $classes Block name => class with a `get_instance()` that returns a `Supports_Site_Styles`.
 	 */
-	public function __construct( array $blocks ) {
-		foreach ( $blocks as $block ) {
-			$this->blocks[ $block->get_name() ] = $block;
-		}
+	public function __construct( array $classes ) {
+		$this->classes = $classes;
+	}
+
+	/**
+	 *
+	 * @return list<string> The block names.
+	 */
+	public function names(): array {
+		return array_keys( $this->classes );
+	}
+
+	/**
+	 * The slug of a block, as in its `flxbk_<slug>_render_block_attributes` filter.
+	 *
+	 *
+	 * @param string $block_name Block name, e.g. `flx/singlebtn`.
+	 *
+	 * @return string e.g. `singlebtn`.
+	 */
+	public static function slug( string $block_name ): string {
+		return substr( $block_name, (int) strpos( $block_name, '/' ) + 1 );
 	}
 
 	/**
@@ -46,7 +64,7 @@ final class Supported_Blocks {
 	 * @return array<string, Supports_Site_Styles> Block name => block.
 	 */
 	public function all(): array {
-		return $this->blocks;
+		return array_filter( array_combine( $this->names(), array_map( [ $this, 'get' ], $this->names() ) ) );
 	}
 
 	/**
@@ -56,7 +74,10 @@ final class Supported_Blocks {
 	 * @return Supports_Site_Styles|null The block, null when it isn't supported.
 	 */
 	public function get( string $block_name ): ?Supports_Site_Styles {
-		return $this->blocks[ $block_name ] ?? null;
+		$class = $this->classes[ $block_name ] ?? null;
+		$block = null !== $class && is_callable( [ $class, 'get_instance' ] ) ? $class::get_instance() : null;
+
+		return $block instanceof Supports_Site_Styles ? $block : null;
 	}
 
 	/**

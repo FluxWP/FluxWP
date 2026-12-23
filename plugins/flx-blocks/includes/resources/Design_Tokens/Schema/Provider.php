@@ -24,7 +24,7 @@ final class Provider extends Provider_Contract {
 		// decoded-schema cache, so a schema shipped with a new plugin build invalidates it automatically.
 		$this->container->singleton(
 			Dtcg_Schema::class,
-			new Dtcg_Schema( __DIR__ . '/dtcg.schema.json', FLXBK_VERSION )
+			static fn(): Dtcg_Schema => new Dtcg_Schema( __DIR__ . '/dtcg.schema.json', FLXBK_VERSION )
 		);
 	}
 }

@@ -24,7 +24,6 @@ class Flx_Blocks_Off_Canvas_Trigger_Block extends Flx_Blocks_Abstract_Block {
 	 */
 	private static $instance = null;
 
-
 	/**
 	 * Block name within this namespace.
 	 *
@@ -55,19 +54,6 @@ class Flx_Blocks_Off_Canvas_Trigger_Block extends Flx_Blocks_Abstract_Block {
 
 		return self::$instance;
 	}
-
-	/**
-	 * On init startup register the block.
-	 */
-	public function on_init() {
-		register_block_type(
-			FLXBK_PATH . 'build/blocks/header/children/off-canvas-trigger/block.json',
-			array(
-				'render_callback' => array( $this, 'render_css' ),
-			)
-		);
-	}
-
 
 	/**
 	 * Builds CSS for block.
@@ -124,7 +110,6 @@ class Flx_Blocks_Off_Canvas_Trigger_Block extends Flx_Blocks_Abstract_Block {
 
 		return $css->css_output();
 	}
-
 
 	/**
 	 * Build up the dynamic styles for a size.
@@ -225,5 +210,3 @@ class Flx_Blocks_Off_Canvas_Trigger_Block extends Flx_Blocks_Abstract_Block {
 		wp_register_script( 'flx-blocks-' . $this->block_name, FLXBK_URL . 'includes/assets/js/fxb-off-canvas-trigger.min.js', array(), FLXBK_VERSION, true );
 	}
 }
-
-Flx_Blocks_Off_Canvas_Trigger_Block::get_instance();
