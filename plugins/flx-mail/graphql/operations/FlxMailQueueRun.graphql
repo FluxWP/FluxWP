@@ -1,0 +1,12 @@
+mutation FlxMailQueueRun($input: FlxMailQueueRunInput!) {
+  flxMailQueueRun(input: $input) {
+    processed
+    sent
+    failed
+    left
+    deferred
+    pausedUntil { ...FlxMailDate }
+    pausedText
+    errors { code message field }
+  }
+}

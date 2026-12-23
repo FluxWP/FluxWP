@@ -1831,5 +1831,13 @@ return array(
   'Daily limit reached' => '每日津贴',
   'Bulk WhatsApp paused: %s' => 'Bulk WhatsApp 暂停: %s',
   'Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.' => 'row中的一些信息没有成功,因此散装的发送时间为30分钟,检查数字是否相连;问题本身继续存在。',
+  'This person is already on the list.' => '此人已在列表中。',
+  'Netgsm cancelled the scheduled messages.' => 'Netgsm 已取消预定的消息。',
+  'The delivery report was requested. It arrives within a few minutes.' => '已请求送达报告，几分钟内会收到。',
+  'This email is being sent right now.' => '此邮件正在发送。',
+  'The form is out of date. Reload the page and try again.' => '表单已过期。请刷新页面后重试。',
+  'This send was already started. Check the queue before sending again.' => '此发送已开始。再次发送前请查看队列。',
+  'This send was already started.' => '此发送已开始。',
+  'Layout not found.' => '未找到布局。',
  ),
 );

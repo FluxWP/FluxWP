@@ -1,0 +1,14 @@
+query FlxMailQueue($campaign: Int, $first: Int, $after: String) {
+  flxMailQueue(campaign: $campaign, first: $first, after: $after) {
+    campaign { ...FlxMailCampaign }
+    counts { status label count }
+    rows {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes { databaseId recipient name channel channelLabel status statusLabel attempts jobId error at { ...FlxMailDate } }
+    }
+    batches { token jobId checkedAt { ...FlxMailDate } error canReport canCancel }
+    events { at { ...FlxMailDate } event detail }
+    worker
+  }
+}

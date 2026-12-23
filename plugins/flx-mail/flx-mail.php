@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Flux Mail
  * Description: Sitenin tüm e-postaları tek yerde: gönderen adı/adresi (bilgi@ / no-reply@), SMTP, logolu ve mobil uyumlu kurumsal şablonlar, WordPress + WooCommerce + FluxWP eklentilerinin e-postalarını görme, düzenleme, açma/kapama, gönderim kayıtları, tekil ve toplu gönderim. WhatsApp (Evolution API) ve SMS (Netgsm) bağlantıları da burada; diğer eklentiler ortak API ile kullanır.
- * Version: 1.36.2
+ * Version: 1.37.0
  * Requires at least: 6.2
  * Requires PHP: 8.1
  * Requires Plugins: flx-graphql
@@ -20,7 +20,7 @@ require_once __DIR__ . '/languages/locale-loader.php'; // Native locale fallback
 require_once __DIR__ . '/includes/flx-brand/loader.php'; // FluxWP signature (tools/brand).
 require_once __DIR__ . '/includes/flx-background.php'; // Portable worker support (tools/background).
 
-define( 'FLXI_VERSION', '1.36.2' );
+define( 'FLXI_VERSION', '1.37.0' );
 define( 'FLXI_DB_VERSION', '5' );
 define( 'FLXI_FILE', __FILE__ );
 define( 'FLXI_DIR', plugin_dir_path( __FILE__ ) );
@@ -33,6 +33,10 @@ require_once FLXI_DIR . 'includes/services/class-flxi-template-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-log-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-delivery-service.php';
 require_once FLXI_DIR . 'includes/services/class-flxi-system-service.php';
+require_once FLXI_DIR . 'includes/services/class-flxi-blocklist-service.php';
+require_once FLXI_DIR . 'includes/services/class-flxi-campaign-service.php';
+require_once FLXI_DIR . 'includes/services/class-flxi-media-service.php';
+require_once FLXI_DIR . 'includes/services/class-flxi-mailbox-service.php';
 require_once FLXI_DIR . 'includes/install.php';
 require_once FLXI_DIR . 'includes/layout.php';
 require_once FLXI_DIR . 'includes/templates.php';
@@ -113,8 +117,12 @@ add_action(
 		}
 		require_once FLXI_DIR . 'includes/graphql/schema.php';
 		require_once FLXI_DIR . 'includes/graphql/connections.php';
+		require_once FLXI_DIR . 'includes/graphql/delivery.php';
+		require_once FLXI_DIR . 'includes/graphql/mailbox.php';
 		flxi_gql_register();
 		flxi_gql_register_connections();
+		flxi_gql_register_delivery();
+		flxi_gql_register_mailbox();
 	}
 );
 add_filter(
@@ -149,6 +157,22 @@ add_filter(
 				'png'          => 'image/png',
 			),
 			'max_mb' => 5,
+		);
+		// Image, video or file of a WhatsApp send.
+		$contexts['flx-mail/media'] = array(
+			'cap'    => static fn(): bool => (bool) flxi_can_manage(),
+			'mimes'  => array(
+				'jpg|jpeg|jpe' => 'image/jpeg',
+				'png'          => 'image/png',
+				'webp'         => 'image/webp',
+				'gif'          => 'image/gif',
+				'mp4|m4v'      => 'video/mp4',
+				'mp3|m4a|m4b'  => 'audio/mpeg',
+				'pdf'          => 'application/pdf',
+				'docx'         => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+				'xlsx'         => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			),
+			'max_mb' => 64,
 		);
 		return $contexts;
 	}

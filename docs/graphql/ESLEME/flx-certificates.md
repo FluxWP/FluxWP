@@ -1,6 +1,6 @@
 # Flux PDF & Certificates (flx-certificates): REST → GraphQL eşlemesi
 
-Paket sürümü: 2.2.0. Önek: `flxs_` · Dal: `gql/flx-certificates-1` · Durum: kayıtlar, kişiler ve herkese açık doğrulama GraphQL’de; kalan ekranlar sonraki bölümler. `Requires PHP` 7.4’ten 8.1’e çıkar. `flx_settings_schema` kaydı yok; ayarlar `flxs_settings` ve `flxs_site` seçeneklerinde.
+Paket sürümü: 2.7.0. Önek: `flxs_` · Durum: bütün yönetim ekranları GraphQL’de. Aşağıdaki envanter 2.2.0 koduna göre yazıldı (satır numaraları o sürümün); 2.7.0’da uygulanan adlar ve plandan sapmalar en sondaki “Uygulanan (2.7.0)” bölümündedir. `Requires PHP` 7.4’ten 8.1’e çıkar. `flx_settings_schema` kaydı yok; ayarlar `flxs_settings` ve `flxs_site` seçeneklerinde.
 
 Satır sayıları (GraphQL’e bağlanan / istisna):
 
@@ -291,6 +291,29 @@ Envanter `02f12cb8` üzerinde doğrulandı. Klasik kod bu PR’da değişmez.
 - Kuyruk adımı aynı koddan geçer: `flx_background_run` kilidi, `UPDATE … WHERE status = 'queued'` claim (`queue.php:241-270`), 10 dakikadır `processing` kalanın geri alınması (`:247`). `flxCertificateRenderMissing` `flx_bg_time_left()` bitince erken çıkar (`render.php:213` bugün bakmaz; mutation bakacak).
 - Etkinlik ekranı sahibi kararı değil: CRM varken CRM, yokken klasik sayfa borç olarak kalır.
 
-## Açık borç
+## Uygulanan (2.7.0)
 
-CRM yokken etkinlik sayfası klasik kalır. #333 merge olunca CRM bileşeni burada yeniden kullanılır; CRUD kopyalanmaz.
+Şema `includes/graphql/` altında konuya göre dosyalara bölündü: `schema.php` (kayıt, kişi, doğrulama), `shell.php`, `stats.php`, `events.php`, `queue.php`, `bulk.php`, `templates.php`, `media.php`, `logs.php`, `settings.php`, `system.php`. İş mantığı `includes/services/`.
+
+Plandan sapmalar:
+
+| Plan | Uygulanan | Neden |
+|---|---|---|
+| Sekme listesi mount `options` | `flxCertificateShell` (`pages`, bağlantı adresi) | Kabuk `options` değerini ekrana taşımıyor (`apps/wp-embed`); liste ilk sorgularla birlikte önceden yüklenir |
+| `flxCertificateSystemChecks` | `flxCertificateSystem` | Tek nesne: gruplar, sayılar, saat |
+| `flxCertificateQueue(batch, ids)` | `flxCertificateQueue(batchId)` | `ids` yalnız yeni sertifika penceresindeydi, o da mesaj listesini kullanır |
+| `flxCertificateBulkPreview` sorgu | mutation | Alıcı listesi uzun olabilir, adrese ve önbelleğe girmemeli |
+| `flxCertificateBulkSend` tek seferde | `flxCertificateBulkSend` + `flxCertificateBulkStep` | Uzun liste parça parça kuyruğa alınır; `requestId` aynı gönderimin ikinci kez başlamasını engeller |
+| Şablon okuma `flxs_use` | `flxs_manage` | Düzenleyici verisi yalnız yönetici içindir; oluşturma ve filtre listeleri `flxCertificateCreateConfig` / `flxCertificateRecordsMeta` ile gelir |
+| `defaultProviderIds` ayarı | yok | Formda alan yoktu, değeri Flux Mail yazar |
+| `flxCertificateStats` + `flxCertificateOverview` | `flxCertificateStats` + `flxCertificateStatsMeta` | Pano `overview` ucunu kullanmıyordu; REST ucu FluxApp için duruyor |
+| CRM yokken etkinlikler klasik | React (`flxCertificateEvents…`) | Görev kararı: sıfır PHP ekranı. CRM varken sayfa yine CRM’e gider |
+| Mutation çıktısı non-null | alanlar nullable (`errors` hariç) | Doğrulama hatasında alan boş döner; non-null alan hatayı “Internal server error” yapıyordu |
+
+Planda olmayan ekler: `flxCertificateEventsSummary`, `flxCertificateEventPages`, `flxCertificateLogsMeta`, `flxCertificateBulkMeta`, `flxCertificateTemplateMeta`, `flxCertificateEcards`, `flxCertificateMedia` ve `flxCertificateMediaAdd` (`wp.media` yerine).
+
+Kaldırılan admin-post adresleri: `flxs_tpl_action`, `flxs_tpl_import`, `flxs_ecards_import`, `flxs_settings_save`, `flxs_font_add`, `flxs_font_del`, `flxs_event_save`, `flxs_event_status`, `flxs_event_delete`, `flxs_event_page`, `flxs_cert_bulk`, `flxs_person_save`, `flxs_person_delete`, `flxs_people_bulk`. Kalanlar: `flxs_cert_export`, `flxs_logs_csv`, `flxs_tpl_export` (yeni ad), `flxs_ecards_zip`, `flxs_render_missing`, `flxs_site_save` (nedenleri `docs/graphql/durum/flx-certificates.md`).
+
+Kapsam: toplu gönderim ve mesaj tekrar/iptal, `flxs_own_ref` ve `staff_own_only` kısıtını hem GraphQL’de hem REST’te uygular (yukarıdaki inceleme notundaki boşluk kapandı).
+
+GraphQL’e açılmayan REST uçları (FluxApp ve öteki eklentiler kullanıyor, duruyor): `/overview`, `/recipients`, `/certificates/{id}/message` okuma, `/providers/{id}/test`.

@@ -14,7 +14,7 @@ Edit only `tools/brand/flx-brand/`, then copy to all packages (also bump `versio
 python3 tools/brand/sync.py . ../wp-extras
 ```
 
-`--check` writes nothing. It compares `loader.php`, `core.php` and `phone/` with this source (extra files inside a copy's `phone/` included) and a missing `require_once`, prints the differing paths and exits 1:
+`--check` writes nothing. It compares `loader.php`, `options.php`, `core.php` and `phone/` with this source (extra files inside a copy's `phone/` included) and a missing `require_once`, prints the differing paths and exits 1:
 
 ```sh
 python3 tools/brand/sync.py --check . ../wp-extras
@@ -167,6 +167,14 @@ and symlinks are excluded. New browser-readable formats and directories must als
 covered by the publisher's allowlist and the server rules. For imported attachments
 only `_flxk_media` records and their exact image sizes qualify.
 
+Since 1.11.2 the published names are kept in the `flx_asset_names` transient. A file whose
+size, modification time and inode change time are unchanged is not read again; before this
+every page hashed all of its assets, including the complete chunk folder of each plugin
+(about 160 ms for a panel screen and 30 ms for a public page on a fast machine). A changed
+file or dependency, a missing copy and another auth salt are noticed on the next request. A
+chunk folder is identified by `chunks.json` and `flux-modules.js` and checked again every hour.
+Deleting the transient is always safe.
+
 ### Deployment
 
 * Give PHP write access to `ABSPATH/assets/` and serve it at the WordPress site URL.
@@ -201,3 +209,27 @@ python3 tools/brand/sync.py --check . ../wp-extras
 php tools/brand/tests/assets.php
 php tools/brand/tests/assets.php . ../wp-extras
 ```
+
+## Options read together (1.12.0)
+
+WordPress reads the autoloaded options with one query. Every other option, also one that does not exist, costs
+a query of its own the first time a request asks for it. With all packages active that was 73 small queries on a
+public page, 193 on the dashboard and 70 on a GraphQL request. `options.php` remembers which options the requests
+of one kind always ask for and reads them with one query when the first package loads.
+
+- Kinds: public page (`front`), `login`, `admin`, `ajax`, `rest`, `graphql`. REST loads the routes of every package,
+  a GraphQL request only the packages it needs, so they have separate lists. Cron, WP-CLI, XML-RPC and multisite are
+  left alone.
+- Learning: six requests of a kind are watched (`pre_option`), and the names all of them but one asked for are kept
+  in the autoloaded option `flx_boot_options`. The sample in between is `flx_boot_sample`. The list is checked again
+  every week, after an update and when the active plugins or the theme change; the old list stays in use meanwhile.
+- Not kept: options a watched request wrote, names of locks, queues, cursors and timers, the time a job last ran,
+  transients that only mark something, values over 64 KB. Those are read at the moment they are used, as before.
+- Only names are stored, never values. The values go into WordPress' own options cache
+  (`wp_prime_option_caches()`), so `get_option()`, `update_option()` and an object cache behave as always.
+- Off: `define( 'FLX_BOOT_OPTIONS', false );`. Deleting both options is safe.
+
+`options.php` is loaded by the first copy that runs (like the shared phone field, the newest is not chosen: options
+are needed before all copies are known). Keep it compatible with older copies of `loader.php`.
+
+Checks: `php tools/brand/tests/options.php`.

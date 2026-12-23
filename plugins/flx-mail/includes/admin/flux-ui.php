@@ -1,10 +1,8 @@
 <?php
 /**
  * The Communication pages are one React screen (packages/modules/src/mail, assets/flux/ via
- * tools/fluxapp/embed-sync.sh flx-mail) on the Flux GraphQL shell (flx_admin_screen): 1.24.0 preloads the
- * first queries of the page, so it opens at once, and the classic view is gone. Send, Queue and Blocklist
- * are still PHP forms: the page prints the open one hidden ("island") and the screen shows it under the
- * shared header and tabs. Connections is React since 1.35.0. Without Flux GraphQL the page says so.
+ * tools/fluxapp/embed-sync.sh flx-mail) on the Flux GraphQL shell (flx_admin_screen). The page carries the
+ * answers of its first queries, so it opens at once. Without Flux GraphQL the page says so.
  *
  * @package flx-mail
  */
@@ -32,27 +30,9 @@ function flxi_screen_pages(): array {
 	return $pages;
 }
 
-/**
- * The pages PHP prints (islands) and their classic callbacks.
- *
- * @return array<string,callable-string> Page slug => callback.
- */
-function flxi_island_pages(): array {
-	return array(
-		'flxi-gonder'      => 'flxi_page_send',
-		'flxi-kuyruk'      => 'flxi_page_queue',
-		'flxi-kara-liste'  => 'flxi_page_blocklist',
-	);
-}
-
 /** The current admin page slug. */
 function flxi_current_page(): string {
 	return isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-}
-
-/** Is the page being printed an island (its classic content goes into the screen)? */
-function flxi_is_island(): bool {
-	return ! empty( $GLOBALS['flxi_island'] );
 }
 
 /** Registers the pages on the shell (before the menu). */
@@ -73,6 +53,7 @@ function flxi_register_screens(): void {
 				'start'        => $route,
 				'container_id' => 'flxi-app',
 				'needs'        => 'templates' === $route ? array( 'wp.editor.initialize' ) : array(),
+				'late'         => true, // The editor is in one template's form: the screen opens without waiting for it.
 				'preload'      => static function ( array $query ) use ( $route ): array {
 					// A menu target uses its own tab. Direct links keep their filters and template key.
 					$items = $query ? flxi_screen_preload( $query ) : flxi_preload_for( $route );
@@ -85,26 +66,78 @@ function flxi_register_screens(): void {
 }
 add_action( 'admin_menu', 'flxi_register_screens', 5 );
 
-// PHP forms require the page's own HTML, scripts and styles. Skip the intermediate React mount.
-add_filter(
-	'flx_admin_screen_route',
-	static function ( $route, $page ) {
-		if ( isset( flxi_island_pages()[ $page ] ) ) {
-			$route['pageLoad'] = true;
-		}
-		return $route;
-	},
-	10,
-	2
-);
-
-/** The classic send form uses the media picker. React settings use a file input. */
-function flxi_screen_enqueue(): void {
-	$page = flxi_current_page();
-	if ( 'flxi-gonder' === $page ) {
-		wp_enqueue_media();
+/** Registers the Mailbox, a menu page and screen of its own (packages/modules/src/mailbox). */
+function flxi_register_mailbox_screen(): void {
+	if ( ! function_exists( 'flx_admin_screen' ) ) {
+		return;
 	}
-	if ( 'flxi' === $page && function_exists( 'wp_enqueue_editor' ) ) {
+	flx_admin_screen(
+		'flxi-posta',
+		array(
+			'module'       => 'flxi-mailbox',
+			'assets_dir'   => FLXI_DIR . 'assets/flux/',
+			'assets_url'   => FLXI_URL . 'assets/flux/',
+			'version'      => FLXI_VERSION,
+			'enabled'      => '__return_true',
+			'options'      => static fn(): array => array_merge( flxi_screen_base_options(), array( 'startPage' => flxi_mailbox_start() ) ),
+			'start'        => 'inbox',
+			'container_id' => 'flxi-mailbox',
+			'preload'      => static fn( array $query ): array => array_merge( array( array( 'FlxViewer' ) ), flxi_mailbox_preload( $query ? flxi_mailbox_start() : 'inbox' ) ),
+		)
+	);
+}
+add_action( 'admin_menu', 'flxi_register_mailbox_screen', 5 );
+
+/**
+ * The route the Mailbox starts on. Old links keep working: id (an email), taslak (a draft), view=layouts and
+ * compose=1&to=… (a new email).
+ */
+function flxi_mailbox_start(): string {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$id    = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0;
+	$draft = isset( $_GET['taslak'] ) ? absint( wp_unslash( $_GET['taslak'] ) ) : 0;
+	$view  = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+	if ( $draft > 0 ) {
+		return 'drafts/' . $draft;
+	}
+	if ( $id > 0 ) {
+		return 'inbox/' . $id;
+	}
+	if ( ! empty( $_GET['compose'] ) ) {
+		$to = isset( $_GET['to'] ) ? sanitize_text_field( wp_unslash( $_GET['to'] ) ) : '';
+		return 'compose' . ( '' !== $to ? '?' . http_build_query( array( 'to' => $to ) ) : '' );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	return 'layouts' === $view ? 'layouts' : 'inbox';
+}
+
+/**
+ * First queries of a Mailbox route, with the variables the screen sends.
+ *
+ * @param string $start Route: inbox, inbox/12, drafts/5, layouts, compose?to=….
+ * @return list<array{0:string,1:array<string,mixed>}>
+ */
+function flxi_mailbox_preload( string $start ): array {
+	$out  = array( array( 'FlxMailMailboxStatus', array() ) );
+	$path = explode( '/', explode( '?', $start, 2 )[0], 2 );
+	$id   = absint( $path[1] ?? 0 );
+	if ( 'layouts' === $path[0] ) {
+		$out[] = array( 'FlxMailLayouts', array( 'first' => 50 ) );
+	} elseif ( 'drafts' === $path[0] ) {
+		$out[] = array( 'FlxMailDrafts', array( 'status' => 'DRAFT', 'first' => 40 ) );
+		$out[] = array( 'FlxMailLayouts', array( 'first' => 50 ) );
+	} else {
+		$out[] = array( 'FlxMailMailbox', array( 'folder' => 'INBOX', 'first' => 40 ) );
+		if ( $id > 0 ) {
+			$out[] = array( 'FlxMailMailboxMessage', array( 'id' => $id ) );
+		}
+	}
+	return $out;
+}
+
+/** The email editor (Emails) is the WordPress editor. */
+function flxi_screen_enqueue(): void {
+	if ( 'flxi' === flxi_current_page() && function_exists( 'wp_enqueue_editor' ) ) {
 		wp_enqueue_editor();
 	}
 }
@@ -117,11 +150,16 @@ function flxi_flux_start(): string {
 	if ( '' !== $key && 'templates' === $start ) {
 		return 'edit:' . $key;
 	}
+	if ( 'queue' === $start || 'send' === $start ) {
+		$camp = isset( $_GET['campaign'] ) ? absint( wp_unslash( $_GET['campaign'] ) ) : 0;
+		return $camp > 0 ? $start . '?campaign=' . $camp : $start;
+	}
 	if ( 'logs' === $start ) {
 		$q_args = array();
 		$st     = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
 		$tpl    = isset( $_GET['template'] ) ? sanitize_text_field( wp_unslash( $_GET['template'] ) ) : '';
 		$camp   = isset( $_GET['campaign'] ) ? absint( wp_unslash( $_GET['campaign'] ) ) : 0;
+		$find   = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
 		if ( '' !== $st ) {
 			$q_args['status'] = $st;
 		}
@@ -131,8 +169,27 @@ function flxi_flux_start(): string {
 		if ( $camp > 0 ) {
 			$q_args['campaign'] = (string) $camp;
 		}
+		if ( '' !== $find ) {
+			$q_args['s'] = $find;
+		}
 		if ( $q_args ) {
 			return 'logs?' . http_build_query( $q_args );
+		}
+	}
+	if ( 'blocklist' === $start ) {
+		$q_args = array();
+		foreach ( array( 'type' => array( 'block', 'optout' ), 'channel' => array( 'email', 'whatsapp', 'sms' ) ) as $k => $allowed ) {
+			$v = isset( $_GET[ $k ] ) ? sanitize_key( wp_unslash( $_GET[ $k ] ) ) : '';
+			if ( in_array( $v, $allowed, true ) ) {
+				$q_args[ $k ] = $v;
+			}
+		}
+		$v = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+		if ( '' !== $v ) {
+			$q_args['s'] = $v;
+		}
+		if ( $q_args ) {
+			return 'blocklist?' . http_build_query( $q_args );
 		}
 	}
 	if ( 'connections' === $start ) {
@@ -153,26 +210,25 @@ function flxi_flux_start(): string {
 }
 
 /**
- * Mount options besides what the shell adds.
+ * Mount options of the Communication pages besides what the shell adds.
  *
  * @param string $page Page slug.
  * @return array<string,mixed>
  */
 function flxi_screen_options( $page = '' ): array {
 	unset( $page );
-	$accent  = function_exists( 'flxa_accent' ) ? (string) flxa_accent() : '#2c7a64';
-	$islands = array();
-	foreach ( array_keys( flxi_island_pages() ) as $slug ) {
-		$islands[ flxi_screen_pages()[ $slug ] ] = flxi_admin_url( $slug );
-	}
+	return array_merge( array( 'startPage' => flxi_flux_start() ), flxi_screen_base_options() );
+}
+
+/** @return array<string,mixed> Colors and icon of both screens. */
+function flxi_screen_base_options(): array {
+	$accent = function_exists( 'flxa_accent' ) ? (string) flxa_accent() : '#2c7a64';
 	return array(
-		'startPage' => flxi_flux_start(),
-		'colors'    => array(
+		'colors'  => array(
 			'primary'         => $accent,
 			'primaryContrast' => function_exists( 'flxa_on_color' ) ? (string) flxa_on_color( $accent ) : '#ffffff',
 		),
-		'appIcon'   => FLXI_URL . 'assets/icon.svg',
-		'islands'   => $islands,
+		'appIcon' => FLXI_URL . 'assets/icon.svg',
 	);
 }
 
@@ -211,7 +267,29 @@ function flxi_preload_for( string $start ): array {
 			if ( isset( $q['campaign'] ) && is_string( $q['campaign'] ) && absint( $q['campaign'] ) ) {
 				$vars['campaign'] = absint( $q['campaign'] );
 			}
+			if ( isset( $q['s'] ) && is_string( $q['s'] ) && '' !== $q['s'] ) {
+				$vars['search'] = $q['s'];
+			}
 			return array( array( 'FlxMailLogs', $vars ) );
+		case 'send':
+			return array( array( 'FlxMailSendForm', array() ), array( 'FlxMailCampaigns', array( 'first' => 20 ) ) );
+		case 'queue':
+			$vars = array( 'first' => 50 );
+			if ( isset( $q['campaign'] ) && is_string( $q['campaign'] ) && absint( $q['campaign'] ) ) {
+				$vars['campaign'] = absint( $q['campaign'] );
+			}
+			return array( array( 'FlxMailCampaignNames', array( 'first' => 30 ) ), array( 'FlxMailQueue', $vars ) );
+		case 'blocklist':
+			$vars = array( 'first' => 20 );
+			foreach ( array( 'type', 'channel' ) as $k ) {
+				if ( isset( $q[ $k ] ) && is_string( $q[ $k ] ) && '' !== $q[ $k ] ) {
+					$vars[ $k ] = strtoupper( $q[ $k ] );
+				}
+			}
+			if ( isset( $q['s'] ) && is_string( $q['s'] ) && '' !== $q['s'] ) {
+				$vars['search'] = $q['s'];
+			}
+			return array( array( 'FlxMailBlocklist', $vars ) );
 		case 'settings':
 			return array( array( 'FlxMailSettings', array() ) );
 		case 'connections':
@@ -222,7 +300,7 @@ function flxi_preload_for( string $start ): array {
 	return array();
 }
 
-/** The menu callback: the shell prints the screen (and the open island). */
+/** The menu callback: the shell prints the screen. */
 function flxi_screen_page(): void {
 	if ( ! flxi_can_manage() ) {
 		wp_die( esc_html__( 'You do not have permission.', 'flx-mail' ), '', array( 'response' => 403 ) );
@@ -231,21 +309,7 @@ function flxi_screen_page(): void {
 		echo '<div class="wrap"><div class="notice notice-error"><p>' . esc_html__( 'Error', 'flx-mail' ) . ': Flux GraphQL</p></div></div>';
 		return;
 	}
-	$page = flxi_current_page();
-	$cb   = flxi_island_pages()[ $page ] ?? '';
-	$html = '';
-	if ( '' !== $cb ) {
-		$GLOBALS['flxi_island'] = true;
-		ob_start();
-		call_user_func( $cb );
-		$html = trim( (string) ob_get_clean() );
-		unset( $GLOBALS['flxi_island'] );
-	}
 	flx_admin_screen_page();
-	if ( '' !== $html ) {
-		require __DIR__ . '/reui-controls.php';
-		echo '<div id="flxi-islands" hidden><div class="flxi-wrap flxi-island" data-flxi-island="' . esc_attr( flxi_screen_pages()[ $page ] ) . '">' . $html . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the page's own escaped output
-	}
 }
 
 add_filter(
@@ -259,6 +323,15 @@ add_filter(
 			'url'     => admin_url( 'admin.php?page=flxi' ),
 			'api'     => home_url( '/graphql' ),
 			'icon'    => 'mail',
+			'version' => FLXI_VERSION,
+		);
+		$m['flxi-mailbox'] = array(
+			'title'   => __( 'Mailbox', 'flx-mail' ),
+			'cap'     => 'flxi_manage',
+			'menu'    => 'flxi-posta',
+			'url'     => admin_url( 'admin.php?page=flxi-posta' ),
+			'api'     => home_url( '/graphql' ),
+			'icon'    => 'inbox',
 			'version' => FLXI_VERSION,
 		);
 		return $m;

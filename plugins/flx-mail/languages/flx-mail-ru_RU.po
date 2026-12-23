@@ -3036,3 +3036,27 @@ msgstr "Bulk WhatsApp - Не знаю. %s"
 
 msgid "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself."
 msgstr "Несколько сообщений в ряде не поступило, поэтому пересылка была произведена в течение 30 минут."
+
+msgid "This person is already on the list."
+msgstr "Этот человек уже в списке."
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr "Netgsm отменил запланированные сообщения."
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr "Отчёт о доставке запрошен. Он придёт через несколько минут."
+
+msgid "This email is being sent right now."
+msgstr "Это письмо сейчас отправляется."
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr "Форма устарела. Обновите страницу и попробуйте снова."
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr "Эта отправка уже запущена. Проверьте очередь, прежде чем отправлять снова."
+
+msgid "This send was already started."
+msgstr "Эта отправка уже запущена."
+
+msgid "Layout not found."
+msgstr "Макет не найден."

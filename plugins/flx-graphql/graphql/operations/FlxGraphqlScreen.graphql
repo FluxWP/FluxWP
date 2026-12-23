@@ -1,0 +1,9 @@
+# Settings › Flux GraphQL: the settings and the state of the server.
+query FlxGraphqlScreen {
+  flxGraphqlSettings {
+    ...FlxGraphqlSettingsFields
+  }
+  flxGraphqlStatus {
+    ...FlxGraphqlStatusFields
+  }
+}

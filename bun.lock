@@ -100,7 +100,7 @@
     },
     "apps/wp-embed": {
       "name": "@fluxwp/wp-embed",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@fluxwp/core": "workspace:*",
         "@fluxwp/manifest": "workspace:*",
@@ -198,7 +198,7 @@
     },
     "packages/panel": {
       "name": "@fluxwp/panel",
-      "version": "0.3.11",
+      "version": "0.3.12",
       "dependencies": {
         "@fluxwp/core": "workspace:*",
         "@fluxwp/graphql": "workspace:*",
@@ -297,14 +297,14 @@
     },
     "packages/tokens": {
       "name": "@fluxwp/tokens",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "devDependencies": {
         "vitest": "^5.0.5",
       },
     },
     "packages/ui": {
       "name": "@fluxwp/ui",
-      "version": "0.11.1",
+      "version": "0.12.0",
       "dependencies": {
         "@fluxwp/core": "workspace:*",
         "@fluxwp/tokens": "workspace:*",

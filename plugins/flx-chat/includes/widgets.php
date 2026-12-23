@@ -86,6 +86,7 @@ function flxc_widget_send( $chat, $code, $delay = 0, array $args = array() ) {
 		flxc_system_message( $chat, __( 'The assistant\'s image could not be sent: ', 'flx-chat' ) . $png->get_error_message() );
 		return false;
 	}
+	require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 	$tmp = wp_tempnam( 'flxc-widget.png' );
 	if ( ! $tmp || false === file_put_contents( $tmp, $png['data'] ) ) { // phpcs:ignore
 		return false;

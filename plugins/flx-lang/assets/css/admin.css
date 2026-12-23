@@ -34,11 +34,13 @@
 .flxl-badge.is-missing {
 	border-style: dashed;
 	background: transparent;
-	color: #2271b1;
+	color: var(--flxa-accent-strong, #2271b1);
+	transition: background-color .14s ease;
 }
 .flxl-badge.is-missing:hover,
 .flxl-badge.is-missing:focus {
-	background: #f0f6fc;
+	background: var(--flxa-hover, #f0f6fc);
+	color: var(--flxa-accent-strong, #135e96);
 }
 .flxl-badge.is-shared {
 	background: #f0f6fc;

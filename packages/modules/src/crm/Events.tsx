@@ -27,7 +27,7 @@ import type {
   FlxGatheringKind,
   FlxGatheringStatus,
 } from '@fluxwp/graphql/types';
-import { DatePicker, Loading } from '@fluxwp/ui';
+import { DatePicker, Loading, useWpGlobal } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { Modal, badgeTone, Card, Empty, Head, Ic, errText, href, useCrm, type Route } from './ui';
 
@@ -62,8 +62,9 @@ interface WpMediaFrame {
   open(): void;
   state(): { get(key: 'selection'): { first(): { toJSON(): WpAttachment } } };
 }
-interface WpWithMedia {
-  media?(opts: { title: string; button: { text: string }; multiple: boolean; library?: { type: string } }): WpMediaFrame;
+interface WpMedia {
+  (opts: { title: string; button: { text: string }; multiple: boolean; library?: { type: string } }): WpMediaFrame;
+  attachment?: (id: number) => { fetch: () => Promise<unknown>; get: (k: string) => unknown };
 }
 
 export function Events({ route, go }: { route: Route; go: (to: string) => void }) {
@@ -959,10 +960,11 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
       crm.fail(err);
     }
   };
-  const pick = () => {
-    const wp = (window as unknown as { wp?: WpWithMedia }).wp;
-    const frame = wp?.media?.({ title: t('Photo, video or file'), button: { text: t('Use this file') }, multiple: false });
-    if (!frame) return;
+  const media = useWpGlobal<WpMedia>('wp.media');
+  const pick = async () => {
+    const open = await media.load();
+    if (!open) return;
+    const frame = open({ title: t('Photo, video or file'), button: { text: t('Use this file') }, multiple: false });
     frame.on('select', () => {
       const file = frame.state().get('selection').first().toJSON();
       setMediaUploadId('');
@@ -1049,7 +1051,7 @@ function Composer({ id, name, data, go }: { id: number; name: string; data: Mess
               {mediaUploadId ? <span>{mediaUrl}</span> : mediaUrl ? <img src={mediaUrl} alt="" /> : <span>{t('None')}</span>}
             </div>
             <p>
-              <Button variant="outline" type="button" disabled={uploading} onClick={pick}>
+              <Button variant="outline" type="button" disabled={uploading} onClick={() => void pick()}>
                 {t('Choose from media')}
               </Button>
               <Button variant="outline" type="button" disabled={uploading} onClick={() => fileInput.current?.click()}>
@@ -1295,23 +1297,28 @@ function EventImage({ value, onChange }: { value: string; onChange: (v: string) 
   const { t } = useCrm();
   const [url, setUrl] = useState('');
   const id = Number(value) || 0;
+  const { load } = useWpGlobal<WpMedia>('wp.media');
   useEffect(() => {
     if (!id) {
       setUrl('');
       return;
     }
-    const wpm = (window as unknown as { wp?: { media?: { attachment?: (id: number) => { fetch: () => Promise<unknown>; get: (k: string) => unknown } } } }).wp?.media;
-    const a = wpm?.attachment?.(id);
-    if (!a) return;
-    void a.fetch().then(() => {
+    let on = true;
+    void load().then(async (media) => {
+      const a = media?.attachment?.(id);
+      if (!a) return;
+      await a.fetch();
       const sizes = a.get('sizes') as Record<string, { url: string }> | undefined;
-      setUrl(sizes?.medium?.url ?? String(a.get('url') ?? ''));
+      if (on) setUrl(sizes?.medium?.url ?? String(a.get('url') ?? ''));
     });
-  }, [id]);
-  const pick = () => {
-    const wp = (window as unknown as { wp?: WpWithMedia }).wp;
-    const frame = wp?.media?.({ title: t('Event image'), button: { text: t('Use this image') }, multiple: false, library: { type: 'image' } });
-    if (!frame) return;
+    return () => {
+      on = false;
+    };
+  }, [id, load]);
+  const pick = async () => {
+    const open = await load();
+    if (!open) return;
+    const frame = open({ title: t('Event image'), button: { text: t('Use this image') }, multiple: false, library: { type: 'image' } });
     frame.on('select', () => {
       const a = frame.state().get('selection').first().toJSON();
       onChange(String(a.id));
@@ -1323,7 +1330,7 @@ function EventImage({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="flxcrm-evimg">
       <div className="flxcrm-evimg__prev">{url ? <img src={url} alt="" /> : <span>{t('No image')}</span>}</div>
       <p>
-        <Button variant="outline" type="button" onClick={pick}>
+        <Button variant="outline" type="button" onClick={() => void pick()}>
           {t('Choose image')}
         </Button>{' '}
         {id ? (

@@ -100,19 +100,23 @@ final class FLXU_Installer {
 	/**
 	 * Seçimi gerekli eklentilerle tamamlar ve sıralar.
 	 *
-	 * @param string[] $slugs  Seçilen katalog paketleri (kurulacak ya da güncellenecek).
+	 * @param string[] $slugs    Seçilen katalog paketleri (kurulacak ya da güncellenecek).
+	 * @param bool     $activate Kurulu ama etkin olmayan seçili eklentiler de etkinleştirilsin (deps'e girer).
 	 * @return array install (sıralı katalog slug'ları), update, deps (sıralı, katalog dışı ya da kurulu-etkin değil), added (otomatik eklenenler: slug => isteyen paket adı)
 	 */
-	public static function plan( array $slugs, array $catalog, array $rows ): array {
+	public static function plan( array $slugs, array $catalog, array $rows, bool $activate = false ): array {
 		$state = array();
 		foreach ( $rows as $r ) {
 			$state[ $r['slug'] ] = $r['state'];
 		}
 		$installed = self::installed_plugins();
 		$selected  = array();
+		$sleeping  = array();
 		foreach ( $slugs as $s ) {
 			if ( isset( $state[ $s ] ) && in_array( $state[ $s ], array( 'missing', 'update' ), true ) ) {
 				$selected[ $s ] = true;
+			} elseif ( $activate && isset( $catalog[ $s ], $installed[ $s ] ) && empty( $installed[ $s ]['active'] ) ) {
+				$sleeping[ $s ] = true;
 			}
 		}
 
@@ -136,7 +140,7 @@ final class FLXU_Installer {
 			}
 			$order[] = $slug;
 		};
-		foreach ( array_keys( $selected ) as $s ) {
+		foreach ( array_keys( $selected + $sleeping ) as $s ) {
 			$visit( $s, '' );
 		}
 

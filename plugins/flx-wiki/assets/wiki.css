@@ -140,7 +140,7 @@
 .flxwk-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--wk-line);background:var(--wk-surface);color:var(--wk-ink)!important;font-family:inherit;font-weight:600;font-size:.84rem;line-height:1;padding:8px 12px;border-radius:10px;cursor:pointer;list-style:none;text-decoration:none!important;transition:background .15s,border-color .15s}
 .flxwk-btn:hover{background:var(--wk-soft);border-color:color-mix(in srgb,var(--wk-ink) 22%,var(--wk-line))}
 .flxwk-btn.is-accent{background:var(--wk-accent);border-color:var(--wk-accent);color:#fff!important}
-.flxwk-btn.is-accent:hover{background:color-mix(in srgb,var(--wk-accent) 85%,#000)}
+.flxwk-btn.is-accent:hover{background:color-mix(in srgb,var(--wk-accent) 88%,#000)}
 .flxwk-btn.is-ghost{border-color:transparent;background:transparent}
 .flxwk-btn.is-done{border-color:#16a34a;color:#16a34a!important}
 .flxwk-menu{position:relative}

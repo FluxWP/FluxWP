@@ -520,6 +520,36 @@ final class Token_Store extends Query {
 	}
 
 	/**
+	 * Read every library with one query and remember the rows for this request.
+	 *
+	 * Start-up needs the list of libraries and the document of each one. Asked separately that is a query
+	 * for the list and one per library, on every request of the site; the rows answer both.
+	 *
+	 *
+	 * @return string[] The slug of every stored library, ordered by slug.
+	 */
+	public function load_all(): array {
+		$rows = $this->qb()
+					->orderBy( 'slug', 'ASC' )
+					->getAll( ARRAY_A );
+
+		$slugs = [];
+
+		foreach ( $rows as $row ) {
+			$slug    = Cast::to_string( $row['slug'] ?? '' );
+			$slugs[] = $slug;
+
+			$this->remember_row( $slug, $row );
+		}
+
+		if ( ! in_array( self::DEFAULT_SLUG, $slugs, true ) ) {
+			$this->remember_row( self::DEFAULT_SLUG, null );
+		}
+
+		return $slugs;
+	}
+
+	/**
 	 * Whether a token library has a stored row.
 	 *
 	 * A library with no row renders entirely from baseline; the default library may legitimately have no
@@ -593,11 +623,7 @@ final class Token_Store extends Query {
 	 * @return array<string, mixed>|null The row, or null when the library has none.
 	 */
 	private function row( string $slug ): ?array {
-		$can_cache = function_exists( 'wp_cache_add_non_persistent_groups' );
-
-		if ( $can_cache ) {
-			wp_cache_add_non_persistent_groups( [ self::ROW_CACHE_GROUP ] );
-
+		if ( $this->can_remember_rows() ) {
 			$found  = false;
 			$cached = wp_cache_get( $this->row_cache_key( $slug ), self::ROW_CACHE_GROUP, false, $found );
 
@@ -612,12 +638,41 @@ final class Token_Store extends Query {
 
 		$row = is_array( $row ) ? $row : null;
 
-		if ( $can_cache ) {
+		$this->remember_row( $slug, $row );
+
+		return $row;
+	}
+
+	/**
+	 * Whether rows can be kept for this request only (see {@see self::row()}).
+	 *
+	 *
+	 * @return bool
+	 */
+	private function can_remember_rows(): bool {
+		if ( ! function_exists( 'wp_cache_add_non_persistent_groups' ) ) {
+			return false;
+		}
+
+		wp_cache_add_non_persistent_groups( [ self::ROW_CACHE_GROUP ] );
+
+		return true;
+	}
+
+	/**
+	 * Keep a row, or the fact that a library has none, for the rest of this request.
+	 *
+	 *
+	 * @param string                    $slug The token library slug.
+	 * @param array<string, mixed>|null $row  The row, or null when the library has none.
+	 *
+	 * @return void
+	 */
+	private function remember_row( string $slug, ?array $row ): void {
+		if ( $this->can_remember_rows() ) {
 			// Wrapped, so a missing row is a cache hit rather than the false a miss returns.
 			wp_cache_set( $this->row_cache_key( $slug ), [ 'row' => $row ], self::ROW_CACHE_GROUP );
 		}
-
-		return $row;
 	}
 
 	/**

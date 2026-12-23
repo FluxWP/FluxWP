@@ -11,106 +11,106 @@ msgid "You do not have permission to do this."
 msgstr "ليس لديك الإذن للقيام بذلك."
 
 msgid "One GraphQL API for the FluxWP plugins. Screens in wp-admin, the FluxWP desktop and mobile apps and a headless front end all read the same typed schema."
-msgstr "واحد GraphQL API من أجل FluxWP المزلاجات، المزلاجات في السائل المنوي FluxWP حواسيب مكتبية و تطبيقات متنقلة ونهاية لا رأس لها كلها تقرأ نفس الكيمياء"
+msgstr "واجهة GraphQL واحدة لإضافات FluxWP. شاشات wp-admin وتطبيقات FluxWP لسطح المكتب والجوال والواجهة الأمامية المنفصلة تقرأ جميعها المخطط نفسه."
 
 msgid "Settings saved."
 msgstr "تم حفظ الإعدادات."
 
 msgid "The separate WPGraphQL plugin was deactivated; the built-in copy is in use."
-msgstr "وقد تم تعطيل اللوغين المنفصل عن WPGraphQL؛ ويجري استخدام النسخة المدمجة."
+msgstr "تم إيقاف إضافة WPGraphQL المنفصلة، والنسخة المدمجة هي المستخدمة الآن."
 
 msgid "Status"
 msgstr "الحالة"
 
 msgid "Endpoint"
-msgstr "نقطة النهاية"
+msgstr "عنوان الواجهة"
 
 msgid "WPGraphQL"
 msgstr "WPGraphQL"
 
 msgid "%s (built in)"
-msgstr "%s (مبنية)"
+msgstr "%s (مدمج)"
 
 msgid "%s (separate plugin)"
-msgstr "%s (مضخة منفصلة)"
+msgstr "%s (إضافة منفصلة)"
 
 msgid "not loaded"
-msgstr "غير محشوة"
+msgstr "غير محمّل"
 
 msgid "working"
-msgstr "العمل"
+msgstr "يعمل"
 
 msgid "off"
-msgstr "خارج"
+msgstr "متوقف"
 
 msgid "Known queries"
-msgstr "الاستفسارات المعروفة"
+msgstr "الاستعلامات المعروفة"
 
 msgid "%1$d from %2$d packages"
-msgstr "%1$d من %2$d رزمة"
+msgstr "%1$d من %2$d حزمة"
 
 msgid "Upload endpoint"
-msgstr "نقطة النهاية"
+msgstr "عنوان رفع الملفات"
 
 msgid "Use the Flux GraphQL version"
-msgstr "إستخدم نسخة Flux GraphQL"
+msgstr "استخدام نسخة Flux GraphQL"
 
 msgid "Open GraphiQL IDE"
-msgstr "فتح بيئة GraphiQL"
+msgstr "فتح GraphiQL IDE"
 
 msgid "Access"
 msgstr "الوصول"
 
 msgid "Only queries shipped with FluxWP packages (recommended)"
-msgstr "فقط الاستفسارات التي تم شحنها FluxWP حزم (التوصية)"
+msgstr "الاستعلامات المرفقة مع حزم FluxWP فقط (موصى به)"
 
 msgid "Administrators may also send any query"
-msgstr "ويجوز لمديري البرامج أيضا أن يرسلوا أي استفسارات"
+msgstr "يمكن للمديرين أيضًا إرسال أي استعلام"
 
 msgid "Anyone may send any query (public headless API)"
-msgstr "يمكن لأي شخص أن يرسل أي استفسار (العلني رقم API)"
+msgstr "يمكن لأي شخص إرسال أي استعلام (واجهة عامة لموقع أمامي منفصل)"
 
 msgid "Which queries run"
-msgstr "أيّ استفسارات تجري"
+msgstr "الاستعلامات المسموح بتشغيلها"
 
 msgid "Persisted queries keep the API small and let LiteSpeed cache public reads."
-msgstr "الاستفسارات المؤجلة تبقي API صغير ودع (ليت سبيد) يقرأ علناً"
+msgstr "الاستعلامات المحفوظة تُبقي الواجهة صغيرة وتتيح لـ LiteSpeed تخزين القراءات العامة مؤقتًا."
 
 msgid "Front-end origins"
-msgstr "الأصول الأمامية"
+msgstr "عناوين الواجهة الأمامية"
 
 msgid "Sites allowed to call /graphql from the browser, one per line. This site is always allowed."
-msgstr "ويسمح للمواقع بالاتصال بـ (الغرافيكل) من المصفوف، وواحد لكل خط، وهذا الموقع مسموح به دائماً."
+msgstr "المواقع المسموح لها باستدعاء /graphql من المتصفح، عنوان واحد في كل سطر. هذا الموقع مسموح به دائمًا."
 
 msgid "GraphiQL IDE for administrators"
-msgstr "الرسم البياني للمديرين"
+msgstr "GraphiQL IDE للمديرين"
 
 msgid "Also lets administrators run any query while it is on."
-msgstr "أيضاً دع المديرون يُجريون أيّ استفسار بينما هو مُباشر."
+msgstr "ما دام مفعّلًا يمكن للمديرين أيضًا تشغيل أي استعلام."
 
 msgid "Public schema introspection"
-msgstr "التفتيش العام للكيماويات"
+msgstr "إتاحة المخطط للعموم"
 
 msgid "Administrators can always read the schema."
-msgstr "ويمكن لمديري البرنامج دائما قراءة المخطط."
+msgstr "يمكن للمديرين قراءة المخطط دائمًا."
 
 msgid "Debug messages for administrators"
-msgstr "رسائل مديونية للمديرين"
+msgstr "رسائل التصحيح للمديرين"
 
 msgid "Limits"
-msgstr "حدود"
+msgstr "الحدود"
 
 msgid "Deepest nesting"
-msgstr "أذكى مضايقات"
+msgstr "أقصى عمق للتداخل"
 
 msgid "Highest complexity"
-msgstr "أكبر قدر من التعقيد"
+msgstr "أقصى تعقيد"
 
 msgid "Records per page"
-msgstr "المحاضر في الصفحة"
+msgstr "السجلات في كل صفحة"
 
 msgid "Queries per batch"
-msgstr "الكمية لكل دفعة"
+msgstr "الاستعلامات في كل دفعة"
 
 msgid "Public cache"
 msgstr "المخبأ العام"
@@ -131,13 +131,13 @@ msgid "Save"
 msgstr "حفظ"
 
 msgid "GraphQL server"
-msgstr "خادم رقم GraphQL"
+msgstr "خادم GraphQL"
 
 msgid "Flux GraphQL settings"
 msgstr "Flux GraphQL settings"
 
 msgid "Built-in WPGraphQL %s is running."
-msgstr "بنّاء في WPGraphQL %s يجري."
+msgstr "نسخة WPGraphQL %s المدمجة تعمل."
 
 msgid "A separately installed WPGraphQL %1$s is running instead of the built-in %2$s. It works, but its updates are not tested with FluxWP. Use the built-in copy unless another plugin needs the separate one."
 msgstr "ويجرى تشغيل WPGraphQL %1$s على حدة بدلا من البناء في %2$s، ولكن تحديثاته لا يختبر برقم FluxWP."
@@ -149,19 +149,19 @@ msgid "The built-in WPGraphQL files are missing. Reinstall Flux GraphQL from Flu
 msgstr "ملفات الفريق العامل المُنشأة مفقودة، إعادة تركيبه من طراز Flux GraphQL من FluxWP"
 
 msgid "GraphQL queries"
-msgstr "GraphQL استفسارات"
+msgstr "استعلامات GraphQL"
 
 msgid "Anyone may send any GraphQL query. Keep this only for a public headless front end; depth and complexity limits still apply."
-msgstr "يمكن لأي شخص أن يرسل أي استفسار رقم GraphQL، ولا يبق هذا إلا لنهاية عامة لا رأس لها؛ ولا تزال هناك حدود للعمق والتعقيد."
+msgstr "يمكن لأي شخص إرسال أي استعلام GraphQL. أبقِ هذا الإعداد فقط لواجهة أمامية عامة منفصلة؛ وتظل حدود العمق والتعقيد سارية."
 
 msgid "Only queries shipped with FluxWP packages run (%d known)."
 msgid_plural "Only queries shipped with FluxWP packages run (%d known)."
-msgstr[0] "فقط الاستفسارات التي تم شحنها FluxWP طرود جاهزة%d معروفة."
-msgstr[1] "فقط الاستفسارات التي تم شحنها FluxWP طرود جاهزة%d معروفة."
-msgstr[2] "فقط الاستفسارات التي تم شحنها FluxWP طرود جاهزة%d معروفة."
-msgstr[3] "فقط الاستفسارات التي تم شحنها FluxWP طرود جاهزة%d معروفة."
-msgstr[4] "فقط الاستفسارات التي تم شحنها FluxWP طرود جاهزة%d معروفة."
-msgstr[5] "فقط الاستفسارات التي تم شحنها FluxWP طرود جاهزة%d معروفة."
+msgstr[0] "تعمل فقط الاستعلامات المرفقة مع حزم FluxWP (المعروف منها %d)."
+msgstr[1] "تعمل فقط الاستعلامات المرفقة مع حزم FluxWP (المعروف منها %d)."
+msgstr[2] "تعمل فقط الاستعلامات المرفقة مع حزم FluxWP (المعروف منها %d)."
+msgstr[3] "تعمل فقط الاستعلامات المرفقة مع حزم FluxWP (المعروف منها %d)."
+msgstr[4] "تعمل فقط الاستعلامات المرفقة مع حزم FluxWP (المعروف منها %d)."
+msgstr[5] "تعمل فقط الاستعلامات المرفقة مع حزم FluxWP (المعروف منها %d)."
 
 msgid "GraphQL types"
 msgstr "GraphQL أنواع"
@@ -927,3 +927,24 @@ msgstr "لا يمكن التراجع عن هذا الإجراء."
 
 msgid "To confirm, type %s"
 msgstr "اكتب %s للتأكيد"
+
+msgid "The settings could not be saved."
+msgstr "تعذر حفظ الإعدادات."
+
+msgid "The settings could not be loaded."
+msgstr "تعذر تحميل الإعدادات."
+
+msgid "Unsaved changes"
+msgstr "توجد تغييرات غير محفوظة"
+
+msgid "Public cache (seconds)"
+msgstr "التخزين المؤقت العام (بالثواني)"
+
+msgid "Largest upload (MB)"
+msgstr "أكبر ملف للرفع (MB)"
+
+msgid "Nesting and complexity limit only the queries FluxWP does not ship; one that goes over them is refused before it runs. Keep them low on shared hosting."
+msgstr "يحد التداخل والتعقيد من الاستعلامات غير المرفقة مع FluxWP فقط، وما يتجاوزهما يُرفض قبل تشغيله. أبقِهما منخفضين على الاستضافة المشتركة."
+
+msgid "This is not a site address: %s. Write it like https://www.example.com, without a path."
+msgstr "هذا ليس عنوان موقع: %s. اكتبه مثل https://www.example.com من دون مسار."

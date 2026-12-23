@@ -1,0 +1,6 @@
+mutation FlxMailLayoutSave($input: FlxMailLayoutSaveInput!) {
+  flxMailLayoutSave(input: $input) {
+    layout { ...FlxMailLayout }
+    errors { field message code }
+  }
+}

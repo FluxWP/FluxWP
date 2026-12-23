@@ -1,0 +1,79 @@
+query FlxSetupWizard {
+  flxSetupWizard {
+    siteName
+    tagline
+    host
+    termsAccepted
+    usageData
+    legal {
+      terms
+      privacy
+      kvkk
+    }
+    offline
+    connectionError
+    hasTheme
+    themeIcon
+    setupIcon
+    logo
+    canUpload
+    packages {
+      slug
+      name
+      desc
+      recommended
+      icon
+      thumb
+      active
+      core
+      group
+    }
+    core {
+      key
+      slugs
+      name
+      desc
+      art
+      solo
+    }
+    groups {
+      key
+      name
+      lead
+    }
+    presets {
+      id
+      name
+      desc
+      package
+      needsTheme
+    }
+    styles {
+      key
+      name
+      desc
+      primary
+      primaryDark
+      accent
+      tint
+      tintSoft
+      line
+      ink
+    }
+    pages {
+      key
+      title
+    }
+    nextSteps {
+      slug
+      title
+      text
+      where
+      url
+      icon
+    }
+    homeUrl
+    dashboardUrl
+    packagesUrl
+  }
+}

@@ -35,7 +35,7 @@
 .flxcrm-app.flx-reui .flxcrm-callout { align-items: flex-start; }
 .flxcrm-app.flx-reui .flxcrm-callout .cn-button { margin-inline-start: 6px; }
 .flxcrm-app.flx-reui :is(.flxcrm-role, .flxcrm-tag) { height: auto; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.flxcrm-app.flx-reui .flxcrm-role { background: color-mix(in srgb, var(--rc) 13%, transparent); color: color-mix(in srgb, var(--rc) 80%, var(--c-tx)); }
+.flxcrm-app.flx-reui .flxcrm-role { background: color-mix(in srgb, var(--rc) 13%, transparent); color: color-mix(in srgb, var(--rc) 60%, var(--c-tx)); }
 .flxcrm-app.flx-reui .flxcrm-tag { color: color-mix(in srgb, var(--tc) 85%, var(--c-tx)); border-color: color-mix(in srgb, var(--tc) 35%, transparent); }
 .flxcrm-app.flx-reui .flxcrm-tag .cn-button { width: 20px; height: 20px; color: inherit; padding: 0; }
 .flxcrm-app.flx-reui .flxcrm-chip { border: 1px solid var(--c-bd); border-radius: 99px; }
@@ -49,7 +49,7 @@
 .flxcrm-app.flx-reui .cn-button:is(.flxcrm-btn-bad, .is-bad):hover { background: var(--c-bad-s); }
 .flxcrm-app.flx-reui .flxcrm-evcard__foot .cn-button { max-width: 100%; white-space: normal; height: auto; min-height: 30px; overflow-wrap: anywhere; }
 .flxcrm-app.flx-reui .cn-button-variant-link { height: auto; padding: 0; }
-.flxcrm-app.flx-reui .cn-button-variant-link:not(.is-bad) { color: var(--c-ac); }
+.flxcrm-app.flx-reui .cn-button-variant-link:not(.is-bad, :hover) { color: var(--flux-primary-text); }
 
 /* Labels enclosing a field stack vertically. Checkbox, radio and colour
    controls retain their native keyboard and form behavior. */

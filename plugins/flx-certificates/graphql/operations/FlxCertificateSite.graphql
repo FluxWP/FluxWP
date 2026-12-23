@@ -1,0 +1,11 @@
+query FlxCertificateSite {
+  flxCertificateSite { ...FlxCertificateSiteAll }
+}
+
+fragment FlxCertificateSiteAll on FlxCertificateSite {
+  homeSection
+  eventsTitle
+  eventsSubtitle
+  donateUrl
+  siteBaseCount
+}

@@ -1,6 +1,9 @@
 // Account theme = palette + brand colors + config.theme (site: WordPress theme.json + Flux Admin + preset,
 // derived on the server, plan §8.2) + white-label overrides. Web: toCssVars(); RN: Unistyles themes.
 import { font, palette, radius as baseRadius, space, type BrandColors } from './index';
+import { brandTones, contrast, onColor, rgb, type BrandTones } from './tones';
+
+export { contrast, luminance, onColor } from './tones';
 
 /** Colors a site config may set (flx-app-config/1 `theme.light|dark`). */
 export interface ThemeColorsInput {
@@ -30,7 +33,7 @@ export interface ThemeConfigInput {
 
 export type Mode = 'light' | 'dark';
 
-export interface AppThemeColors {
+export interface AppThemeColors extends Omit<BrandTones, 'primary' | 'onPrimary'> {
   bg: string;
   surface: string;
   surface2: string;
@@ -78,32 +81,6 @@ export function cleanColors(input: unknown): ThemeColorsInput {
   return out;
 }
 
-function rgb(hex: string): [number, number, number] | null {
-  let h = hex.replace('#', '');
-  if (h.length === 3 || h.length === 4) h = h.slice(0, 3).replace(/./g, (c) => c + c);
-  if (h.length !== 6 && h.length !== 8) return null;
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-}
-
-/** WCAG relative luminance 0..1. */
-export function luminance(color: string): number {
-  const c = rgb(color);
-  if (!c) return 0.5;
-  const [r, g, b] = c.map((x) => {
-    const s = x / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-export function contrast(a: string, b: string): number {
-  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m) as [number, number];
-  return (x + 0.05) / (y + 0.05);
-}
-
-/** Text color on a background (same rule as Flux Admin flxa_on_color). */
-export const onColor = (bg: string): string => (contrast(bg, '#FFFFFF') >= contrast(bg, '#14171C') ? '#FFFFFF' : '#14171C');
-
 export function alpha(color: string, a: number): string {
   const c = rgb(color);
   return c ? `rgba(${c[0]},${c[1]},${c[2]},${a})` : color;
@@ -140,7 +117,9 @@ export function themeFromConfig({ mode, brand, config, overrides }: ThemeInput):
   // A dark brand primary disappears on dark surfaces when the site sends no dark tone.
   if (mode === 'dark' && !over.primary && !site.primary && contrast(primary, p.bg) < 3) primary = '#818CF8';
   const surface = pick('surface', p.surface);
+  const onPrimary = over.onPrimary ?? site.onPrimary ?? (primary === brand.primary ? brand.primaryContrast : onColor(primary));
   const colors: AppThemeColors = {
+    ...brandTones(mode, { primary, primaryContrast: onPrimary, accent: brand.accent }, { surface, text: pick('text', p.text) }),
     bg: pick('bg', p.bg),
     surface,
     surface2: pick('surface2', p.surface2),
@@ -157,7 +136,7 @@ export function themeFromConfig({ mode, brand, config, overrides }: ThemeInput):
     surface3: p.surface3,
     overlay: p.overlay,
     primary,
-    onPrimary: over.onPrimary ?? site.onPrimary ?? (primary === brand.primary ? brand.primaryContrast : onColor(primary)),
+    onPrimary,
     primarySoft: alpha(primary, mode === 'dark' ? 0.22 : 0.1),
     accent: pick('accent', brand.accent),
   };

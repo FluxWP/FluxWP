@@ -70,6 +70,12 @@ Sanitize callback'iniz kısmi diziyle de çağrılabilir (ön ayar, AI, yama yal
 - `flx_preset_export_content` (`$content, $args`): kendi içerik türünüzü dışa aktarım listesine ekleyin.
 - `flx_preset_export` (`$preset, $args`): son hal.
 
+## Ön ayarları tema ayarlarında göstermek
+```php
+add_theme_support( 'flx-setup-panel', array( 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar', 'screen' => 'flxt-theme-settings' ) );
+```
+`screen`: sekmeyi gösteren React modülü (1.10.0). Bildirilirse Görünüm › Ön ayarlar menüden kalkar ve bağlantılar bu sekmeye gider. `screen` yoksa ekran kendi sayfasında kalır.
+
 ## Diğer kancalar
 | Kanca | Ne zaman |
 |---|---|
@@ -90,7 +96,7 @@ Sanitize callback'iniz kısmi diziyle de çağrılabilir (ön ayar, AI, yama yal
 `includes/telemetry.php`, sınıf `FLXK_Telemetry`. Açık rıza seçeneği `flxk_telemetry` (`'1'` = açık; yazan: sihirbaz ve Ayarlar). Kapalıyken hata işleyicisi kurulmaz, hiçbir şey gönderilmez.
 
 - Gönderim: günlük WP-Cron `flxk_telemetry_send`, `POST <telemetri adresi>` (option `flxk_telemetry_url`, boşsa `https://fluxwp.com/wp-json/flxan/v1/telemetry`; alıcı Flux Analytics telemetri merkezi). JSON, `v: 1`. Alanlar: `id` (32 hex, `flxk_telemetry_id`), `wp`, `php` (ana.alt), `locale`, `cc` (ülke kodu, saat diliminden ya da WooCommerce mağaza ülkesinden; IP kullanılmaz; boş olabilir), `multisite`, `panel`, `plugins` ve `themes` (slug => sürüm, yalnız FluxWP), `errors` (`p` slug, `k` plugin|theme, `v` sürüm, `t` E_* türü, `m` temizlenmiş mesaj, `f` paket içi yol, `l` satır, `n` sayı), `onboarding` (son sihirbaz çalıştırması: `out` done|skip|left, `max`/`total` adım, `at` son adım, `path`, `picked`, `dropped`, `rec_off`, `preset`, `style`, `secs`, `runs`).
-- Sihirbaz: `assets/onboarding/telemetry.js` DOM'u izler, çıkışta `wp_ajax_flxk_tm_funnel` ile siteye yazar (yalnız kutu açıksa saklanır, option `flxk_telemetry_funnel`).
+- Sihirbaz: ekran çıkışta özeti `flxSetupWizardReport` ile siteye yazar (yalnız kutu açıksa saklanır, option `flxk_telemetry_funnel`).
 - Ayarlar kartı `flxu_settings_after` kancasıyla basılır.
 - Yakalama: `set_error_handler` (önceki işleyici zincirlenir, `@` ile bastırılanlar alınmaz) + kapanışta `error_get_last()` ölümcül hataları; dosya `wp-content/plugins/flx-*` (ya da `flxu_known_slugs`) veya `themes/fluxwp*` altındaysa. Kuyruk `flxk_telemetry_queue` (en fazla 50 farklı hata, aynı hatanın sayacı 10 dakikada bir yazılır).
 - Filtreler: `flxk_telemetry_enabled` (bool), `flxk_telemetry_url`, `flxk_telemetry_payload` (array).

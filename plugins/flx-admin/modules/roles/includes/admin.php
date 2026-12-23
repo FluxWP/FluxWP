@@ -83,6 +83,8 @@ add_action(
 				'version'      => FLXR_VERSION,
 				'options'      => 'flxr_screen_options',
 				'needs'        => function_exists( 'flx_phone_enqueue' ) ? array( 'flxPhone' ) : array(),
+				'late'         => true, // The number field is in the user window: the list opens without waiting for it.
+				'styles'       => function_exists( 'flx_phone_url' ) ? array( flx_phone_url( 'phone.css' ) ) : array(),
 				'container_id' => 'flxr-users-app',
 				'wrap_class'   => 'flxr-wrap',
 				'preload'      => static function ( array $query ) {

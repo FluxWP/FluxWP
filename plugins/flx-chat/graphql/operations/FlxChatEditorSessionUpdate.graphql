@@ -1,0 +1,6 @@
+mutation FlxChatEditorSessionUpdate($input: FlxChatEditorSessionUpdateInput!) {
+  flxChatEditorSessionUpdate(input: $input) {
+    session { ...FlxChatEditorSessionFields }
+    errors { code message field }
+  }
+}

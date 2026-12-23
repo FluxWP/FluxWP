@@ -1,0 +1,133 @@
+/* Flux parts in the ReUI look (field, segmented, colour, save bar, stat, progress, skeleton, toasts).
+   Colours only from the panel tones: docs/flx-admin/TEMA.md. */
+.flx-reui .cn-field { display: grid; gap: 6px; min-width: 0; margin: 0; }
+.flx-reui .cn-field-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.flx-reui .cn-field-head .cn-label { display: inline; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--foreground); }
+.flx-reui .cn-field-required { margin-inline-start: 3px; color: var(--destructive); }
+.flx-reui .cn-field-body { display: grid; gap: 6px; min-width: 0; }
+.flx-reui .cn-field-body > :is(.cn-select-trigger, .cn-native-select-wrapper, .cn-input, .cn-textarea) { width: 100%; }
+.flx-reui .cn-field-body > :is(.cn-segmented, .cn-color-field, .cn-button) { justify-self: start; }
+.flx-reui .cn-field-body > .cn-segmented[data-full] { justify-self: stretch; }
+.flx-reui :is(.cn-field-help, .cn-field-error) { font-size: 12.5px; line-height: 1.5; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.flx-reui .cn-field-error { color: var(--destructive); font-weight: 600; }
+@media (min-width: 783px) {
+  .flx-reui .cn-field[data-layout="row"] { grid-template-columns: minmax(130px, 220px) minmax(0, 1fr); gap: 6px 24px; align-items: start; }
+  .flx-reui .cn-field[data-layout="row"] .cn-field-head { align-items: center; min-height: var(--flux-control-h); }
+}
+
+.flx-reui .cn-segmented {
+  display: inline-flex; gap: 2px; max-width: 100%; height: var(--flux-control-h); padding: 3px; box-sizing: border-box;
+  border-radius: var(--radius-lg); background: var(--muted); overflow: auto hidden; scrollbar-width: none;
+}
+.flx-reui .cn-segmented[data-size="sm"] { height: calc(var(--flux-control-h) - 6px); padding: 2px; }
+.flx-reui .cn-segmented[data-full] { display: flex; }
+.flx-reui .cn-segmented-item { position: relative; display: flex; flex: 0 0 auto; margin: 0; }
+.flx-reui .cn-segmented[data-full] .cn-segmented-item { flex: 1 1 0; min-width: 0; }
+/* The radio itself stays: it only becomes the clear click area of its option. */
+.flx-reui .cn-segmented .cn-segmented-item > input[type="radio"]:not([role="switch"]) {
+  position: absolute; inset: 0; display: block; width: 100%; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0;
+  border: 0; border-radius: inherit; background: none; box-shadow: none; opacity: 0; cursor: pointer; appearance: none;
+}
+.flx-reui .cn-segmented-item > input::before { content: none !important; }
+.flx-reui .cn-segmented-item > span {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-width: 0; padding: 0 12px; box-sizing: border-box;
+  border-radius: calc(var(--radius-lg) - 3px); color: var(--muted-foreground); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  transition: background-color .14s ease, color .14s ease;
+}
+.flx-reui .cn-segmented[data-size="sm"] .cn-segmented-item > span { padding: 0 9px; font-size: 12.5px; }
+.flx-reui .cn-segmented-item > span > svg { flex: none; width: 16px; height: 16px; }
+.flx-reui .cn-segmented-item > input:hover:not(:checked, :disabled) + span { background: var(--flux-press); color: var(--foreground); }
+.flx-reui .cn-segmented-item > input:checked + span { background: var(--background); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+/* On dark the surface is darker than the track: the chosen option is lifted instead. */
+.flx-reui .cn-segmented-item > input:checked + span:where([data-theme="dark"] *) { background: color-mix(in srgb, var(--foreground) 15%, var(--background)); }
+.flx-reui .cn-segmented-item > input:focus-visible + span { box-shadow: 0 0 0 2px var(--ring); }
+.flx-reui .cn-segmented-item > input:disabled { cursor: not-allowed; }
+.flx-reui .cn-segmented-item > input:disabled + span { opacity: .55; }
+
+.flx-reui .cn-color-field { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.flx-reui .cn-color-field > input[type="color"] {
+  flex: none; width: var(--flux-control-h); min-width: 0; height: var(--flux-control-h); min-height: 0; margin: 0; padding: 4px; box-sizing: border-box;
+  border: 1px solid var(--input); border-radius: var(--radius-lg); background: var(--background); cursor: pointer; appearance: none;
+}
+.flx-reui .cn-color-field > input[type="color"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.flx-reui .cn-color-field > input[type="color"]:disabled { opacity: .55; cursor: not-allowed; }
+/* Empty: the colour of the default, shown as such. */
+.flx-reui .cn-color-field > input[type="color"][data-empty] { border-style: dashed; }
+.flx-reui .cn-color-field > input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.flx-reui .cn-color-field > input[type="color"]::-webkit-color-swatch { border: 0; border-radius: calc(var(--radius-lg) - 5px); }
+.flx-reui .cn-color-field > input[type="color"]::-moz-color-swatch { border: 0; border-radius: calc(var(--radius-lg) - 5px); }
+.flx-reui .cn-color-field > .cn-input { flex: 0 1 108px; width: 108px; font-variant-numeric: tabular-nums; }
+
+.flx-reui .cn-save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; padding-block: 12px; }
+.flx-reui .cn-save-bar[data-dirty] {
+  position: sticky; inset-block-end: 0; z-index: 20;
+  background: linear-gradient(to top, var(--flux-bg, var(--background)) 72%, transparent);
+}
+.flx-reui .cn-save-bar-note { color: var(--muted-foreground); font-size: 13px; }
+
+.flx-reui .cn-stat-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.flx-reui .cn-stat {
+  --stat: var(--foreground);
+  display: grid; align-content: start; gap: 4px; min-width: 0; margin: 0; padding: 14px 16px; box-sizing: border-box; text-align: start; font: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); color: var(--foreground);
+}
+.flx-reui .cn-stat[data-tone="success"] { --stat: var(--flux-success); }
+.flx-reui .cn-stat[data-tone="warning"] { --stat: var(--flux-warning); }
+.flx-reui .cn-stat[data-tone="danger"] { --stat: var(--flux-danger); }
+.flx-reui .cn-stat-label { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.flx-reui .cn-stat-label > svg { flex: none; width: 15px; height: 15px; }
+.flx-reui .cn-stat-value { color: var(--stat); font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.flx-reui .cn-stat-note { color: var(--muted-foreground); font-size: 12.5px; line-height: 1.4; }
+.flx-reui button.cn-stat { cursor: pointer; transition: background-color .14s ease, border-color .14s ease; }
+.flx-reui button.cn-stat:hover { background: var(--flux-hover); }
+.flx-reui button.cn-stat:active { background: var(--flux-press); }
+.flx-reui button.cn-stat[aria-pressed="true"] { background: var(--flux-selected); border-color: var(--flux-primary-text); }
+.flx-reui button.cn-stat:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.flx-reui .cn-progress { display: block; width: 100%; height: 6px; overflow: hidden; border-radius: 99px; background: var(--flux-press, var(--muted)); }
+.flx-reui .cn-progress > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width .2s ease; }
+.flx-reui .cn-progress[data-tone="success"] > span { background: var(--flux-success); }
+.flx-reui .cn-progress[data-tone="warning"] > span { background: var(--flux-warning); }
+.flx-reui .cn-progress[data-tone="danger"] > span { background: var(--flux-danger-solid, var(--flux-danger)); }
+.flx-reui .cn-progress[data-indeterminate] > span { width: 38%; animation: flxru-progress 1.3s ease-in-out infinite; }
+@keyframes flxru-progress { from { transform: translateX(-105%); } to { transform: translateX(270%); } }
+
+.flx-reui .cn-skeleton { display: block; min-height: 1em; border-radius: var(--radius-sm); background: var(--flux-press, var(--muted)); animation: flxru-pulse 1.6s ease-in-out infinite; }
+@keyframes flxru-pulse { 50% { opacity: .5; } }
+
+/* Above dialogs and sheets (100101): their actions report here too. */
+.flx-reui .cn-toasts {
+  position: fixed; inset-block-end: 20px; inset-inline-end: 20px; z-index: 100110; display: grid; justify-items: end; gap: 8px;
+  max-width: min(420px, calc(100vw - 32px)); pointer-events: none;
+}
+.flx-reui .cn-toast {
+  display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 10px 8px 10px 14px; box-sizing: border-box; pointer-events: auto;
+  border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); color: var(--foreground);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .16); font-size: 13.5px; line-height: 1.4; animation: flxru-toast .18s ease-out;
+}
+.flx-reui .cn-toast > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.flx-reui .cn-toast > svg { flex: none; color: var(--flux-success); }
+.flx-reui .cn-toast[data-kind="error"] > svg { color: var(--flux-danger); }
+.flx-reui .cn-toast[data-kind="info"] > svg { color: var(--flux-info); }
+.flx-reui .cn-toast > .cn-button { flex: none; }
+@keyframes flxru-toast { from { opacity: 0; transform: translateY(8px); } }
+/* The tint of a selected row and the tint of a soft badge add up: the badge gets the plain surface. */
+.flx-reui .cn-table-row[data-state="selected"] [data-slot="badge"][data-variant$="-light"] { background-color: var(--flux-surface); }
+
+@media (max-width: 782px) {
+  .flx-reui .cn-toasts { inset-inline: 16px; justify-items: center; max-width: none; }
+  /* The panel's bottom bar lies over the page and hides while a field has the focus. */
+  body.flxa-has-bottom .flx-reui .cn-toasts { inset-block-end: calc(76px + env(safe-area-inset-bottom)); }
+  body.flxa-has-bottom .flx-reui .cn-save-bar[data-dirty] { inset-block-end: calc(67px + env(safe-area-inset-bottom)); }
+  html.flxa-kb .flx-reui .cn-save-bar[data-dirty] { inset-block-end: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flx-reui :is(.cn-skeleton, .cn-toast) { animation: none; }
+  .flx-reui .cn-progress[data-indeterminate] > span { width: 100%; opacity: .45; animation: none; }
+  .flx-reui :is(.cn-progress > span, .cn-segmented-item > span, button.cn-stat) { transition: none; }
+}
+@media (forced-colors: active) {
+  .flx-reui .cn-segmented-item > input:checked + span { outline: 2px solid Highlight; outline-offset: -2px; }
+  .flx-reui .cn-progress { border: 1px solid CanvasText; }
+  .flx-reui .cn-progress > span { background: Highlight; forced-color-adjust: none; }
+}

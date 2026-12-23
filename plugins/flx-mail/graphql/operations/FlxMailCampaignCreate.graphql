@@ -1,0 +1,8 @@
+mutation FlxMailCampaignCreate($input: FlxMailCampaignCreateInput!) {
+  flxMailCampaignCreate(input: $input) {
+    campaign { ...FlxMailCampaign }
+    message
+    repeated
+    errors { code message field }
+  }
+}

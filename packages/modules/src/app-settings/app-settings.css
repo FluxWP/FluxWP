@@ -2,7 +2,8 @@
 .flxas-app{--flxas-bd:var(--flux-border);--flxas-mut:var(--flux-text-muted);--flxas-ac:var(--flux-primary);--flxas-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxas-app h2{font-size:16px;font-weight:600;margin:22px 0 8px;display:block}
 .flxas-app h3{font-size:14px;font-weight:600;margin:14px 0 4px}
-.flxas-app a{color:var(--flxas-ac)}
+.flxas-app a{color:var(--flux-primary-text,var(--flxas-ac))}
+.flxas-app a:where(:hover){color:var(--flux-link-hover)}
 .flxas-lead{font-size:14px;color:var(--flxas-mut);max-width:760px;margin:12px 0 16px}
 .flxas-desc{margin:6px 0 0;color:var(--flxas-mut);font-size:13px;max-width:700px}
 .flxas-muted{color:var(--flxas-mut)}
@@ -33,17 +34,22 @@
 .flxas-app select,.flxas-app input[type=text],.flxas-app input[type=number],.flxas-app input[type=url],.flxas-app input[type=password],.flxas-app textarea{border:1px solid var(--flxas-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px;max-width:100%}
 .flxas-app select,.flxas-app input[type=text],.flxas-app input[type=number],.flxas-app input[type=url],.flxas-app input[type=password]{height:34px;padding:0 10px}
 .flxas-app textarea{padding:8px 10px}
-.flxas-app input:focus,.flxas-app select:focus,.flxas-app textarea:focus{outline:2px solid color-mix(in srgb,var(--flxas-ac) 45%,transparent);outline-offset:0;border-color:var(--flxas-ac)}
+.flxas-app input:where(:not([type=checkbox],[type=radio])):focus,.flxas-app select:focus,.flxas-app textarea:focus{outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
 .flxas-num{width:90px}
 .flxas-wide{width:min(520px,100%)}
 .flxas-select{max-width:220px}
 .flxas-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .flxas-dirty{font-size:13px;color:var(--flxas-mut)}
 .flxas-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--flxas-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text)!important;font-size:13px;text-decoration:none;white-space:nowrap}
-.flxas-btn:hover:not(:disabled){border-color:var(--flxas-ac)}
+.flxas-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxas-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxas-btn:active:not(:disabled){background:var(--flux-press)}
+.flxas-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)!important}
+.flxas-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
+.flxas-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)!important;font-weight:600}
+.flxas-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)!important}
 .flxas-btn.is-primary{background:var(--flxas-ac);border-color:var(--flxas-ac);color:var(--flux-primary-contrast,#fff)!important;font-weight:600}
-.flxas-btn.is-danger{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff!important;font-weight:600}
-.flxas-link{background:none;border:0;padding:0;font-size:13px;text-decoration:underline;color:var(--flxas-ac)}
+.flxas-link{background:none;border:0;padding:0;font-size:13px;text-decoration:underline;color:var(--flux-primary-text,var(--flxas-ac))}
 .flxas-link.is-danger{color:var(--flux-danger)}
 .flxas-table-wrap{padding:0;overflow:auto}
 .flxas-table{width:100%;border-collapse:collapse}
@@ -64,7 +70,7 @@
 .flxas-switch span[aria-hidden]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .flxas-switch input:checked+span{background:var(--flxas-ac)}
 .flxas-switch input:checked+span::after{transform:translateX(18px)}
-.flxas-switch input:focus-visible+span{outline:2px solid var(--flxas-ac);outline-offset:2px}
+.flxas-switch input:focus-visible+span{outline:2px solid var(--flux-focus,var(--flxas-ac));outline-offset:2px}
 .flxas-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
 .flxas-confirm{margin:0 0 16px}
 .flxas-modal-actions{display:flex;justify-content:flex-end;gap:8px}

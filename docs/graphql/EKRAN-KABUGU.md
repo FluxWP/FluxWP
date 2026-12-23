@@ -1,17 +1,26 @@
 # WordPress yönetim panelinde ekran geçişleri
 
-Flux GraphQL 0.9.0 ve Flux Admin 1.21.0 ile kayıtlı satır içi React ekranları arasında geçerken
-WordPress'in üst çubuğu ve menüsü yerinde kalır. İlk bağlantı doğrudan açıldığında PHP ilk sorguların
-sonuçlarını HTML'e ekler. Arayüzü tarayıcıda React çizer. Aynı belge içinde sonraki ekranı
-`plugins/flx-graphql/assets/js/screens.js` hazırlar. Mobil menü ve Ctrl+K da aynı yolu kullanır.
+Kayıtlı React ekranları arasında geçerken WordPress'in üst çubuğu ve menüsü yerinde kalır, sayfa yeniden
+yüklenmez. İlk bağlantı doğrudan açıldığında PHP ilk sorguların sonuçlarını HTML'e ekler. Arayüzü tarayıcıda
+React çizer. Aynı belge içinde sonraki ekranı `plugins/flx-graphql/assets/js/screens.js` hazırlar. Mobil menü ve
+Ctrl+K da aynı yolu kullanır.
+
+Flux GraphQL 0.10.0 ve Flux Admin 1.24.0 ile kalan engeller de kalktı: tam sayfa ekranlar (Görevler, Studio, Sosyal
+Medya), WordPress'in kendi araçlarını isteyen ekranlar (medya kitaplığı, klasik editör, renk seçici, telefon alanı) ve
+menü adresi kayıt adından farklı olan sayfalar da yerinde açılır.
 
 ## Ortak dosyalar ve bağımsız güncellemeler
 
 Flux Admin, dağıttığı modüllerin giriş dosyasını, React'i ve ortak CSS'i uyumlu paketlerle paylaşır.
 Her eklentinin kendi dosyaları dağıtımda kalır. `flx_admin_screen_assets()` hem doğrudan açılışta hem de
-menü bağlantıları hazırlanırken aynı seçimi yapar. Eklenti sürümü ve kendi `chunks.json` dosyasının
-SHA-256 özeti, Admin'in `chunks.json` içindeki `peers` kaydıyla eşleşmelidir. Sürüm değişmişse, ekran
-ortak pakette yoksa veya gereken bir dosya eksikse eklenti kendi dosyalarını kullanır.
+menü bağlantıları hazırlanırken aynı seçimi yapar. Ortak dosyalar şu iki durumda kullanılır:
+
+- Eklentinin derlemesi Admin'inkiyle aynıysa (`chunks.json` içindeki giriş dosyası ve CSS özeti; ikisi de içerikten
+  hesaplanır). Aynı commit'ten yayımlanan paketlerde hep böyledir.
+- Admin'in derlemesi eklentinin bu derlemesini tanıyorsa (`peers`: sürüm + SHA-256): Admin'deki ekran o zaman aynı ya da
+  daha yenidir. Daha eski bir eklentide yeni ekranın istediği alan bulunmayabileceği için eski sürüm eşleşmez.
+
+Ekran ortak pakette yoksa veya gereken bir dosya eksikse eklenti kendi dosyalarını kullanır.
 `@fluxwp/plugin-kit` ekranları kendi kayıtlarını Flux GraphQL üzerinden yüklemeye devam eder.
 
 Birden çok eklentiyi birlikte hazırlarken önce diğer eklentileri, en son Flux Admin'i derleyin.
@@ -62,21 +71,29 @@ Filtrenin ikinci parametresi etkin ekranın kısa adıdır.
    `flx_gql_screen_queries` içinde `<modül>|<başlangıç sayfası>` anahtarıyla saklanır (ekran başına 10,
    en çok 60 ekran). Sonraki açılışta açık `preload` listesine eklenip PHP'de çalışır. İlk sorgu
    sonrasında diğer sorguları başlatmak için varsayılan süre 0,8 saniyedir.
-5. **Parça önyükleme (0.5.0).** `embed-sync.sh` Vite manifest'inden `chunks.json` `preload`
+5. **Eksik araçlar (0.10.0).** Ekranın `needs` / `wants` ile saydığı bir araç (örneğin `wp.media`) açık belgede yoksa
+   gezgin, ekranın kendi sayfasını `X-Flux-Screen-Parts: 1` başlığıyla ister. WordPress o sayfayı her zamanki gibi
+   kurar; bağımlılıklar, çeviriler, şablonlar ve yetkiler bir sayfa yüklemesindekiyle aynıdır, yalnız ekranın kendisi ve
+   verisi basılmaz (`includes/screen-parts.php`). Gezgin, belgede bulunmayan betik, stil ve şablonları sayfanın sırasıyla
+   ekler; aynı araç bir oturumda bir kez iner. `late` ekran bunu beklemeden görünür.
+6. **Parça önyükleme (0.5.0).** `embed-sync.sh` Vite manifest'inden `chunks.json` `preload`
    alanını yazar (`entry`: girişin statik parçaları, `screens.<modül>`: ekranın parçaları;
    `tools/fluxapp/embed-preload.mjs`). Kabuk bunları `<link rel="modulepreload">` olarak `<head>`'e basar:
    parçalar sırayla değil birlikte iner.
-6. **Tek giriş.** Parça derlemesinde giriş adı hash taşır (`flux-modules-<hash>.js`); `flux-modules.js`
+7. **Tek giriş.** Parça derlemesinde giriş adı hash taşır (`flux-modules-<hash>.js`); `flux-modules.js`
    yalnız onu yeniden dışa veren tek satırlık dosyadır. Böylece `?ver=` ile yüklenen giriş ve parçaların
    import ettiği giriş aynı modüldür (önceden 510 KB giriş iki kez çalışıyordu, iki ayrı depo oluşuyordu).
-7. **Batch.** Aynı tick'te başlayan sorgular tek WPGraphQL batch POST'unda gider (en çok 10). Tek sorgu
+8. **Batch.** Aynı tick'te başlayan sorgular tek WPGraphQL batch POST'unda gider (en çok 10). Tek sorgu
    persisted GET kalır.
+9. **Şema parçaları (0.10.0).** İstek yalnız gönderdiği işlemlerin ihtiyaç duyduğu paketlerin şemasını kurar
+   (`includes/kit/parts.php`, KURALLAR.md §8). Ekranın `preload` sorguları da aynı yoldan geçer.
 
 ## Paket kuralları
 
 - Ekran sayfası `flx_admin_screen( $page, $args )` ile kaydedilir (`admin_menu`, menü eklendikten sonra,
   öncelik 20). Pakete özel `<script type="module">` / inline mount / bundle enqueue YAZILMAZ.
-- Sayfa callback'i: `if ( <yeni görünüm açık> && flx_admin_screen_render() ) { return; }` sonra klasik ekran.
+- Sayfa callback'i `flx_admin_screen_page()`. Arkasında klasik ekran yoktur: ekran açılamıyorsa (GraphQL hazır değil,
+  paket dosyası eksik) sayfa nedenini yazar ve yenileme önerir.
 - `preload`: ekranın ilk açılışta çalıştırdığı sorgular, `array( array( 'FlxOp', $vars ) )`. Değişkenler
   ekranın `useFlxQuery`'ye verdiğiyle **aynı** olmalı (anahtar aynı olmazsa preload boşa gider).
   Ağır / kullanıcıya göre değişken sorgu preload'a konmaz.
@@ -86,12 +103,17 @@ Filtrenin ikinci parametresi etkin ekranın kısa adıdır.
   kabuktan gelir.
 - `enabled`: kullanıcının yeni görünümü açık mı (callable). Sayfaya değil kullanıcı tercihine bakmalı;
   yoksa route listesine girmez.
-- `layout => 'full'` (wp-admin'i örten ekran, örn. Flux Tasks): kendi kabuğu olduğu için SPA geçişine
-  girmez, her zaman sayfa olarak açılır. Diğer ekranlardan ona link normal yüklemedir.
-- Ekranın ihtiyaç duyduğu klasik script'ler `scripts`, sayfada olması gereken global'ler `needs`
-  (noktalı yol olabilir: `wp.media`; sayfada yoksa link normal yüklenir). Sayfaya özel enqueue `enqueue`.
-- PHP'nin oluşturduğu bir öğe gerekiyorsa `needs_element` alanına öğenin kimliğini `#` olmadan yazın.
-  Sayfaya özel form ve betikler için `flx_admin_screen_route` filtresinde `pageLoad` seçilebilir.
+- `layout => 'full'` (wp-admin'in içerik alanını örten ekran, örn. Flux Tasks) da yerinde açılır; gövde sınıflarını
+  (`body_class`) kabuk ekler ve kaldırır.
+- `scripts`: ekran mount olmadan yüklenen klasik betikler. `styles`: ekranın paketi dışında gereken klasik stiller;
+  yalnız ekran açıkken etkindir. `enqueue`: ekranın kendi sayfa yüklemesinde çalışan işlev (mount seçeneği döndürebilir).
+- `needs`: ekranın sayfasının getirdiği global'ler (noktalı yol olabilir: `wp.media`, `flxPhone`). Açık belgede yoksa
+  gezgin onları getirir. `late => true`: ekran beklemeden açılır, araç arkadan gelir. `wants`: yalnız kullanılınca
+  istenen global'ler. React tarafında `window.wp` doğrudan okunmaz; `@fluxwp/ui` içindeki
+  `useWpGlobal( 'wp.media' )` → `{ value, can, load }`: `can` doğruysa düğme gösterilir, tıklanınca `load()` aracı getirir.
+- `needs_element`: PHP'nin bastığı bir öğenin kimliği (`#` olmadan). Bu ekranlar sayfa olarak açılır; yeni ekranda
+  kullanılmaz. `flx_admin_screen_route` filtresinde `pageLoad` da yalnız geçiş dönemi içindir.
+- `container_id`: ekran öğesinin kimliği (başka kodun stili ona bağlıysa).
 - Kaydedilmemiş düzenlemeleri korumak için `guardNavigation` kullanın. Bu yardımcı hem tarayıcının
   `beforeunload` olayını hem de sayfa içi geçişteki `flx-screens:before` olayını dinler.
 - `wrap_class`: satır içi ekranın `.wrap`'ine eklenen sınıf (paketin eski CSS seçicileri için).
@@ -106,11 +128,15 @@ Filtrenin ikinci parametresi etkin ekranın kısa adıdır.
 - FluxWP dışındaki eklentiler ortak runtime üzerinde çalışır (`flux-screens.js`): EKLENTI-EKRANLARI.md.
 - Kabuğu kapatmak için: `add_filter( 'flx_admin_screens_navigation', '__return_false' );`.
 - Route'a ek bilgi: `flx_admin_screen_route` filtresi (`$route, $page`), olayda `detail.route` olarak gelir.
-- `$route['pageLoad'] = true`: o ekrana girerken ve ondan çıkarken gezgin sayfayı normal yükler. wp-admin'in kendi
-  kabuğunu değiştiren ekranlar için (Flux Admin uygulama modu: Çağrı Merkezi, Görevler — sol menü ikon şeridi,
-  `flxa-appmode folded` gövde sınıfları yalnız sunucuda basılır).
-- Seçeneklerde `menuTitle`: paketin sol menüdeki üst öğe adı (rozetsiz). `Screen` ürün adıyla ("Flux …") verilen
-  başlığı bununla gösterir.
+- `$route['pageLoad'] = true`: o ekrana girerken ve ondan çıkarken gezgin sayfayı normal yükler. Flux Admin uygulama
+  modunda (Mesajlar, Görevler, Studio, Sosyal Medya) artık gerekmez: route'ta `flxaApp` gelir, menüyü ikon şeridine
+  `assets/js/admin.js` çevirir. Yalnız "uygulama şeridi" ayarı kapalıyken bu ekranlar sayfa olarak açılır.
+- Seçeneklerde `menuTitle`: ekranın sol menüdeki adı (`flx_admin_screen_menu_label()`, rozetsiz). Paketin kendi üst
+  menüsü varsa onun adı, ekran bir WordPress menüsünün (Ayarlar, Araçlar, Kullanıcılar…) altındaysa kendi adıdır. `Screen`
+  ürün adıyla ("Flux …") verilen başlığı bununla gösterir; başlığı ekranda ikinci kez basmayın.
+- Menüdeki adres kayıt adından farklı yazılmışsa (büyük harf, ek argüman, düzenlenmiş menü) route yine bulunur.
+- Uzun kimlik listesi HTML'i şişirmesin diye route'lar sorguları numarayla gösterir; numaraların karşılığı
+  `FlxScreensConfig.queries` içindedir. Elle route yazmayın.
 
 ## Dil
 
@@ -128,9 +154,36 @@ Giriş için `WP_ADMIN_USER` ve `WP_ADMIN_PASSWORD` ortam değişkenleri kullan�
 mobil menüyü, geri ve ileri geçişlerini, kaydedilmemiş değişiklik uyarısını, ortak dosyaları, Ctrl+K'yı
 ve geciken sorgularda görünen içeriği denetler.
 
+Ortak dosya denetimi dosya adlarını okur; sitede `define( 'FLX_PUBLIC_ASSETS', false );` olsun.
+
 `tools/tests/wp-graphql/flx-graphql/contract-test.php`: preload anahtarı TS ile aynı, kayıt, bundle id,
 render çıktısı, route listesi, navigation filtresi, parça listesi, öğrenilen sorgular (kullanıcı başına,
-doğrulama, birleşme), `learn` seçenekleri, `wrap_class`.
+doğrulama, birleşme), `learn` seçenekleri, `wrap_class`, eksik araç isteği, menü adı.
+`tools/tests/wp-graphql/flx-graphql-parts/`: her kayıtlı işlem kendi parçalarıyla ve bütün şemayla aynı cevabı verir.
+
+## 0.10.0 ölçümü
+
+Bütün paketler ve tema etkin, 121 menü bağlantısı, yerel test sitesi. "Yerinde": sayfa yenilenmeden açılan bağlantı.
+
+| | Önce | Sonra |
+|---|---:|---:|
+| Yerinde açılan menü bağlantısı | 78 | 102 |
+| Ziyaret edilmiş ekrana dönüş (ortanca) | — | 41–45 ms |
+| Panel sayfasının HTML'i | 356 KB | 280 KB |
+| Gezgin yapılandırması (`FlxScreensConfig`) | 163 KB | 91,5 KB |
+| Ortak dosya adlarını hesaplama (sayfa başına CPU) | ~160 ms | ~2 ms |
+
+Şema parçaları, aynı sitede sırayla açık / kapalı (GraphQL isteğinin CPU süresi, ms):
+
+| Ekranın ilk sorguları | Bütün şema | Parçalar |
+|---|---:|---:|
+| SEO | 185 | 64 |
+| CRM | 122 | 62 |
+| Bağış özeti | 274 | 97 |
+| Kurulum | 395 | 241 |
+| Flux Speed | 278 | 108 |
+
+Bağış özeti sayfasının tepe belleği 57,9 MB'tan 29,8 MB'a, SEO sayfasınınki 58,1 MB'tan 29 MB'a indi.
 
 ## Panel geçişleri için yerel ölçüm (Flux GraphQL 0.9.0)
 

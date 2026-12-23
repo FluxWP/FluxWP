@@ -26,6 +26,10 @@ for t in "$here"/*/contract-test.php; do
   [ -f "$args_file" ] && extra=($(grep -v '^#' "$args_file"))
   $WP eval-file "$t" --path="$site" "${extra[@]}" || fail=1
 done
+# Tests that need several PHP processes: tools/tests/wp-graphql/<name>/process-test.sh <site>
+for t in "$here"/*/process-test.sh; do
+  [ -f "$t" ] && { bash "$t" "$site" || fail=1; }
+done
 bash "$here/http-test.sh" "$site" "http://127.0.0.1:$port" || fail=1
 # Package HTTP tests: tools/tests/wp-graphql/<slug>/http-test.sh <site> <url>
 for t in "$here"/*/http-test.sh; do

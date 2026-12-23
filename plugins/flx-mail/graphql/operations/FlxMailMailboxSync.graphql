@@ -1,0 +1,9 @@
+mutation FlxMailMailboxSync($input: FlxMailMailboxSyncInput!) {
+  flxMailMailboxSync(input: $input) {
+    added
+    more
+    error
+    status { ...FlxMailMailboxStatus }
+    errors { field message code }
+  }
+}

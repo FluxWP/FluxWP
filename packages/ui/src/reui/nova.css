@@ -60,7 +60,6 @@
 
 .flx-reui {
   --color-black: #000;
-  --color-white: #fff;
   --spacing: .25rem;
   --container-sm: 24rem;
   --text-xs: .75rem;
@@ -198,18 +197,9 @@
 
 .flx-reui .cn-button:focus-visible {
   border-color: var(--ring);
-  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
+  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(2px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
-}
-
-.flx-reui .cn-button:focus-visible {
   --flxru-ring-color: var(--ring);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
-  }
 }
 
 .flx-reui .cn-button:active:not([aria-haspopup]) {
@@ -265,14 +255,12 @@
 
 @media (hover: hover) {
   .flx-reui .cn-button-variant-default:hover {
-    background-color: var(--flux-primary, #4338ca);
+    background-color: var(--flux-primary-hover);
   }
+}
 
-  @supports (color: color-mix(in lab, red, red)) {
-    .flx-reui .cn-button-variant-default:hover {
-      background-color: color-mix(in oklab, var(--flux-primary, #4338ca) 80%, transparent);
-    }
-  }
+.flx-reui .cn-button-variant-default:active {
+  background-color: var(--flux-primary-active);
 }
 
 .flx-reui .cn-button-variant-outline {
@@ -282,7 +270,7 @@
 
 @media (hover: hover) {
   .flx-reui .cn-button-variant-outline:hover {
-    background-color: var(--flux-surface2, #f4f4f5);
+    background-color: var(--flux-hover, #f3f3f6);
   }
 }
 
@@ -292,8 +280,12 @@
   }
 }
 
+.flx-reui .cn-button-variant-outline:active {
+  background-color: var(--flux-press);
+}
+
 .flx-reui .cn-button-variant-outline[aria-expanded="true"] {
-  background-color: var(--flux-surface2, #f4f4f5);
+  background-color: var(--flux-hover, #f3f3f6);
   color: var(--flux-text, #18181b);
 }
 
@@ -313,13 +305,7 @@
 
 @media (hover: hover) {
   .flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *):hover {
-    background-color: var(--flux-border, #d4d4d8);
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .flx-reui .cn-button-variant-outline:where([data-theme="dark"] *, .flxa-dark *):hover {
-      background-color: color-mix(in oklab, var(--flux-border, #d4d4d8) 50%, transparent);
-    }
+    background-color: var(--flux-hover, #f3f3f6);
   }
 }
 
@@ -335,8 +321,18 @@
 
   @supports (color: color-mix(in lab, red, red)) {
     .flx-reui .cn-button-variant-secondary:hover {
-      background-color: color-mix(in oklch,var(--secondary),var(--foreground) 5%);
+      background-color: color-mix(in oklab,var(--secondary),var(--flux-primary-text) 8%);
     }
+  }
+}
+
+.flx-reui .cn-button-variant-secondary:active {
+  background-color: var(--secondary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .flx-reui .cn-button-variant-secondary:active {
+    background-color: color-mix(in oklab,var(--secondary),var(--flux-primary-text) 14%);
   }
 }
 
@@ -347,7 +343,7 @@
 
 @media (hover: hover) {
   .flx-reui .cn-button-variant-ghost:hover {
-    background-color: var(--flux-surface2, #f4f4f5);
+    background-color: var(--flux-hover, #f3f3f6);
   }
 }
 
@@ -357,21 +353,13 @@
   }
 }
 
-.flx-reui .cn-button-variant-ghost[aria-expanded="true"] {
-  background-color: var(--flux-surface2, #f4f4f5);
-  color: var(--flux-text, #18181b);
+.flx-reui .cn-button-variant-ghost:active {
+  background-color: var(--flux-press);
 }
 
-@media (hover: hover) {
-  .flx-reui .cn-button-variant-ghost:where([data-theme="dark"] *, .flxa-dark *):hover {
-    background-color: var(--flux-surface2, #f4f4f5);
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .flx-reui .cn-button-variant-ghost:where([data-theme="dark"] *, .flxa-dark *):hover {
-      background-color: color-mix(in oklab, var(--flux-surface2, #f4f4f5) 50%, transparent);
-    }
-  }
+.flx-reui .cn-button-variant-ghost[aria-expanded="true"] {
+  background-color: var(--flux-hover, #f3f3f6);
+  color: var(--flux-text, #18181b);
 }
 
 .flx-reui .cn-button-variant-destructive {
@@ -395,28 +383,23 @@
 
   @supports (color: color-mix(in lab, red, red)) {
     .flx-reui .cn-button-variant-destructive:hover {
-      background-color: color-mix(in oklab, var(--flux-danger, #b42318) 20%, transparent);
+      background-color: color-mix(in oklab, var(--flux-danger, #b42318) 16%, transparent);
     }
   }
 }
 
 .flx-reui .cn-button-variant-destructive:focus-visible {
   border-color: var(--flux-danger, #b42318);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button-variant-destructive:focus-visible {
-    border-color: color-mix(in oklab, var(--flux-danger, #b42318) 40%, transparent);
-  }
-}
-
-.flx-reui .cn-button-variant-destructive:focus-visible {
   --flxru-ring-color: var(--flux-danger, #b42318);
 }
 
+.flx-reui .cn-button-variant-destructive:active {
+  background-color: var(--flux-danger, #b42318);
+}
+
 @supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button-variant-destructive:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-danger, #b42318) 20%, transparent);
+  .flx-reui .cn-button-variant-destructive:active {
+    background-color: color-mix(in oklab, var(--flux-danger, #b42318) 22%, transparent);
   }
 }
 
@@ -442,19 +425,15 @@
   }
 }
 
-.flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):focus-visible {
-  --flxru-ring-color: var(--flux-danger, #b42318);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-button-variant-destructive:where([data-theme="dark"] *, .flxa-dark *):focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--flux-danger, #b42318) 40%, transparent);
-  }
-}
-
 .flx-reui .cn-button-variant-link {
-  color: var(--flux-primary, #4338ca);
+  color: var(--flux-primary-text);
   text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .flx-reui .cn-button-variant-link:hover {
+    color: var(--flux-link-hover);
+  }
 }
 
 @media (hover: hover) {
@@ -847,18 +826,9 @@
 
 .flx-reui .cn-input:focus-visible {
   border-color: var(--ring);
-  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
+  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(2px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
-}
-
-.flx-reui .cn-input:focus-visible {
   --flxru-ring-color: var(--ring);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-input:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
-  }
 }
 
 .flx-reui .cn-input:disabled {
@@ -985,18 +955,9 @@
 
 .flx-reui .cn-native-select:focus-visible {
   border-color: var(--ring);
-  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
+  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(2px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
-}
-
-.flx-reui .cn-native-select:focus-visible {
   --flxru-ring-color: var(--ring);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-native-select:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
-  }
 }
 
 .flx-reui .cn-native-select[aria-invalid="true"] {
@@ -1243,18 +1204,18 @@
 
 @media (hover: hover) {
   .flx-reui .cn-table-row:hover {
-    background-color: var(--flux-surface2, #f4f4f5);
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .flx-reui .cn-table-row:hover {
-      background-color: color-mix(in oklab, var(--flux-surface2, #f4f4f5) 50%, transparent);
-    }
+    background-color: var(--flux-hover, #f3f3f6);
   }
 }
 
 .flx-reui .cn-table-row[data-state="selected"] {
-  background-color: var(--flux-surface2, #f4f4f5);
+  background-color: var(--flux-selected);
+}
+
+@media (hover: hover) {
+  .flx-reui .cn-table-row[data-state="selected"]:hover {
+    background-color: var(--flux-selected-hover);
+  }
 }
 
 .flx-reui .cn-table-row-aria[data-selected] {
@@ -1387,18 +1348,9 @@
 
 .flx-reui .cn-textarea:focus-visible {
   border-color: var(--ring);
-  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
+  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(2px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
-}
-
-.flx-reui .cn-textarea:focus-visible {
   --flxru-ring-color: var(--ring);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-textarea:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
-  }
 }
 
 .flx-reui .cn-textarea:disabled {
@@ -1495,18 +1447,9 @@
 
 .flx-reui .cn-select-trigger:focus-visible {
   border-color: var(--ring);
-  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(3px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
+  --flxru-ring-shadow: var(--flxru-ring-inset, ) 0 0 0 calc(2px + var(--flxru-ring-offset-width)) var(--flxru-ring-color, currentcolor);
   box-shadow: var(--flxru-inset-shadow), var(--flxru-inset-ring-shadow), var(--flxru-ring-offset-shadow), var(--flxru-ring-shadow), var(--flxru-shadow);
-}
-
-.flx-reui .cn-select-trigger:focus-visible {
   --flxru-ring-color: var(--ring);
-}
-
-@supports (color: color-mix(in lab, red, red)) {
-  .flx-reui .cn-select-trigger:focus-visible {
-    --flxru-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
-  }
 }
 
 .flx-reui .cn-select-trigger[aria-invalid="true"] {
@@ -1659,7 +1602,7 @@
 }
 
 .flx-reui .cn-select-item:focus {
-  background-color: var(--flux-surface2, #f4f4f5);
+  background-color: var(--flux-hover, #f3f3f6);
   color: var(--flux-text, #18181b);
 }
 
@@ -1789,7 +1732,7 @@
 }
 
 .flx-reui .cn-dropdown-menu-item:focus {
-  background-color: var(--flux-surface2, #f4f4f5);
+  background-color: var(--flux-hover, #f3f3f6);
   color: var(--flux-text, #18181b);
 }
 
@@ -2522,12 +2465,26 @@
   color: canvastext;
 }
 
+.flx-reui .text-\[var\(--flux-primary-text\)\] {
+  color: var(--flux-primary-text);
+}
+
+.flx-reui .text-background {
+  color: var(--flux-surface, white);
+}
+
 .flx-reui .text-card-foreground {
   color: var(--flux-text, #18181b);
 }
 
 .flx-reui .text-destructive-foreground {
   color: var(--flux-danger, #b42318);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .flx-reui .text-destructive-foreground {
+    color: color-mix(in srgb, var(--flux-danger, #b42318) 86%, var(--flux-text, #18181b));
+  }
 }
 
 .flx-reui .text-focus-foreground {
@@ -2552,16 +2509,18 @@
   color: var(--flux-info, #1d5fa8);
 }
 
+@supports (color: color-mix(in lab, red, red)) {
+  .flx-reui .text-info-foreground {
+    color: color-mix(in srgb, var(--flux-info, #1d5fa8) 86%, var(--flux-text, #18181b));
+  }
+}
+
 .flx-reui .text-invert-foreground {
   color: var(--flux-surface, white);
 }
 
 .flx-reui .text-muted-foreground {
   color: var(--flux-text-muted, #52525b);
-}
-
-.flx-reui .text-primary {
-  color: var(--flux-primary, #4338ca);
 }
 
 .flx-reui .text-primary-foreground {
@@ -2576,12 +2535,20 @@
   color: var(--flux-success, #1f7a4d);
 }
 
+@supports (color: color-mix(in lab, red, red)) {
+  .flx-reui .text-success-foreground {
+    color: color-mix(in srgb, var(--flux-success, #1f7a4d) 86%, var(--flux-text, #18181b));
+  }
+}
+
 .flx-reui .text-warning-foreground {
   color: var(--flux-warning, #a04a06);
 }
 
-.flx-reui .text-white {
-  color: var(--color-white);
+@supports (color: color-mix(in lab, red, red)) {
+  .flx-reui .text-warning-foreground {
+    color: color-mix(in srgb, var(--flux-warning, #a04a06) 78%, var(--flux-text, #18181b));
+  }
 }
 
 .flx-reui .outline-hidden {
@@ -2791,6 +2758,10 @@
 
 .flx-reui .disabled\:opacity-50:disabled {
   opacity: .5;
+}
+
+.flx-reui .disabled\:opacity-60:disabled {
+  opacity: .6;
 }
 
 .flx-reui .has-aria-expanded\:bg-muted\/50:has([aria-expanded="true"]) {
@@ -3098,16 +3069,8 @@
   }
 }
 
-.flx-reui .dark\:text-destructive:where([data-theme="dark"] *, .flxa-dark *) {
-  color: var(--flux-danger, #b42318);
-}
-
 .flx-reui .dark\:text-focus:where([data-theme="dark"] *, .flxa-dark *) {
   color: var(--flux-primary, #4338ca);
-}
-
-.flx-reui .dark\:text-info:where([data-theme="dark"] *, .flxa-dark *) {
-  color: var(--flux-info, #1d5fa8);
 }
 
 .flx-reui .dark\:text-invert-foreground:where([data-theme="dark"] *, .flxa-dark *) {
@@ -3116,18 +3079,6 @@
 
 .flx-reui .dark\:text-muted-foreground:where([data-theme="dark"] *, .flxa-dark *) {
   color: var(--flux-text-muted, #52525b);
-}
-
-.flx-reui .dark\:text-primary:where([data-theme="dark"] *, .flxa-dark *) {
-  color: var(--flux-primary, #4338ca);
-}
-
-.flx-reui .dark\:text-success:where([data-theme="dark"] *, .flxa-dark *) {
-  color: var(--flux-success, #1f7a4d);
-}
-
-.flx-reui .dark\:text-warning:where([data-theme="dark"] *, .flxa-dark *) {
-  color: var(--flux-warning, #a04a06);
 }
 
 @media (hover: hover) {

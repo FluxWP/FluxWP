@@ -22,17 +22,14 @@ body.flxa:not(.flxa-appmode) #wpcontent { padding-left: 28px; }
 body.flxa:not(.flxa-appmode) .wrap { margin: 14px 28px 0 0; color: var(--flxa-text); }
 body.flxa:not(.flxa-appmode) .wrap h1,
 body.flxa:not(.flxa-appmode) .wrap > h2:first-child { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: var(--flxa-text); }
-body.flxa:not(.flxa-appmode) h1:where(:not(.editor-styles-wrapper *)), body.flxa:not(.flxa-appmode) h2:where(:not(.editor-styles-wrapper *)), body.flxa:not(.flxa-appmode) h3:where(:not(.editor-styles-wrapper *)), body.flxa:not(.flxa-appmode) h4:where(:not(.editor-styles-wrapper *)) { color: var(--flxa-text); }
+/* The site editor's own navigation stays on black, so its titles keep WordPress's colour. */
+body.flxa:not(.flxa-appmode) h1:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)), body.flxa:not(.flxa-appmode) h2:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)), body.flxa:not(.flxa-appmode) h3:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)), body.flxa:not(.flxa-appmode) h4:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)) { color: var(--flxa-text); }
 /* Genel bağlantı rengi düşük özgüllükte (body.flxa a) ve düğme gibi görünen bağlantılar (.button, *-btn*, blok düğmeleri) hariç:
  * eklentinin kendi düğme/sekme rengi (ör. ".x a.is-on", ".x .x-btn-primary") her zaman geçerli kalsın. */
-body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *)):where(:not(.button, [class*="btn"], .wp-element-button)) { color: var(--flxa-accent-strong); }
-body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *)):where(:not(.button, [class*="btn"], .wp-element-button)):where(:hover, :active) { color: var(--flxa-accent-hover); }
-body.flxa:not(.flxa-appmode) a:where(:not(.editor-styles-wrapper *)):focus,
-body.flxa:not(.flxa-appmode) .button:focus { box-shadow: none; outline: none; }
-body.flxa:not(.flxa-appmode) a:where(:not(.editor-styles-wrapper *)):focus-visible,
-body.flxa:not(.flxa-appmode) .button:focus-visible { box-shadow: 0 0 0 2px var(--flxa-focus) !important; outline: none; }
+body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)):where(:not(.button, [class*="btn"], .wp-element-button)) { color: var(--flxa-accent-strong); }
+body.flxa:where(:not(.flxa-appmode)) a:where(:not(.editor-styles-wrapper *, .edit-site-layout__sidebar-region *)):where(:not(.button, [class*="btn"], .wp-element-button)):where(:hover, :active) { color: var(--flxa-link-hover); }
 /* Klasik alanların odak stili. ReUI kendi tema halkasını kullanır. */
-body.flxa:not(.flxa-appmode) :is(input, select, textarea):where(:not(.editor-styles-wrapper *, .flx-reui :is(.cn-input, .cn-native-select, .cn-textarea, [type=checkbox], [type=radio]))):focus { box-shadow: none !important; outline: none; border-color: var(--flxa-accent) !important; }
+body.flxa:not(.flxa-appmode) :is(input:not([type=checkbox], [type=radio]), select, textarea):where(:not(.editor-styles-wrapper *, .flx-reui :is(.cn-input, .cn-native-select, .cn-textarea))):focus { box-shadow: none !important; outline: none; border-color: var(--flxa-accent) !important; }
 body.flxa:not(.flxa-appmode) .description,
 body.flxa:not(.flxa-appmode) p:where(:not(.editor-styles-wrapper *)).description,
 body.flxa:not(.flxa-appmode) .form-table td .description { color: var(--flxa-muted); }
@@ -40,20 +37,12 @@ body.flxa:not(.flxa-appmode) code:where(:not(.editor-styles-wrapper *)), body.fl
 body.flxa:not(.flxa-appmode) hr:where(:not(.editor-styles-wrapper *)) { border-color: var(--flxa-border); }
 body.flxa:not(.flxa-appmode) .page-title-action,
 body.flxa:not(.flxa-appmode) .wrap .page-title-action { border-radius: var(--flxa-r, 10px); border: 1px solid var(--flxa-border); background: var(--flxa-surface); color: var(--flxa-text); padding: 6px 12px; top: -2px; font-weight: 600; }
-body.flxa:not(.flxa-appmode) .wrap .page-title-action:hover { background: var(--flxa-surface-2); border-color: var(--flxa-border-strong); color: var(--flxa-text); }
 
 /* Düğmeler */
 body.flxa:not(.flxa-appmode) .button,
 body.flxa:not(.flxa-appmode) .button-secondary { border-radius: var(--flxa-r, 10px); border-color: var(--flxa-border-strong); background: var(--flxa-surface); color: var(--flxa-text); min-height: 34px; line-height: 32px; padding: 0 14px; font-weight: 600; }
-body.flxa:not(.flxa-appmode) .button:hover,
-body.flxa:not(.flxa-appmode) .button-secondary:hover { background: var(--flxa-surface-2); border-color: var(--flxa-border-strong); color: var(--flxa-text); }
 body.flxa:not(.flxa-appmode) .button-primary,
 body.flxa:not(.flxa-appmode) .button.button-primary { background: var(--flxa-accent); border-color: var(--flxa-accent); color: var(--flxa-on-accent); }
-body.flxa:not(.flxa-appmode) .button-primary:hover,
-body.flxa:not(.flxa-appmode) .button.button-primary:hover,
-body.flxa:not(.flxa-appmode) .button-primary:focus { background: var(--flxa-accent-hover); border-color: var(--flxa-accent-hover); color: var(--flxa-on-accent); }
-body.flxa:not(.flxa-appmode) .button-link { color: var(--flxa-accent-strong); }
-body.flxa:not(.flxa-appmode) .button-link-delete, body.flxa:not(.flxa-appmode) a:where(:not(.editor-styles-wrapper *)).submitdelete { color: var(--flxa-error); }
 body.flxa:not(.flxa-appmode) .button.button-small { min-height: 28px; line-height: 26px; padding: 0 10px; }
 body.flxa:not(.flxa-appmode) .button.button-hero { border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); }
 
@@ -100,7 +89,7 @@ body.flxa:not(.flxa-appmode) .postbox .handle-order-higher,
 body.flxa:not(.flxa-appmode) .postbox .handle-order-lower,
 body.flxa:not(.flxa-appmode) .postbox .handlediv { color: var(--flxa-muted); border-radius: var(--flxa-r-sm, 8px); }
 body.flxa:not(.flxa-appmode) .notice, body.flxa:not(.flxa-appmode) div.updated, body.flxa:not(.flxa-appmode) div.error { border-left-width: 4px; }
-body.flxa:not(.flxa-appmode) .notice-success, body.flxa:not(.flxa-appmode) div.updated { border-left-color: var(--flxa-accent); }
+body.flxa:not(.flxa-appmode) .notice-success, body.flxa:not(.flxa-appmode) div.updated { border-left-color: var(--flxa-success); }
 body.flxa:not(.flxa-appmode) .notice-warning { border-left-color: var(--flxa-warn); }
 body.flxa:not(.flxa-appmode) .notice-error, body.flxa:not(.flxa-appmode) div.error { border-left-color: var(--flxa-error); }
 body.flxa:not(.flxa-appmode) .notice-info { border-left-color: var(--flxa-info); }
@@ -118,7 +107,6 @@ body.flxa:not(.flxa-appmode) .striped > tbody > :nth-child(odd),
 body.flxa:not(.flxa-appmode) ul.striped > :nth-child(odd),
 body.flxa:not(.flxa-appmode) .alternate { background: var(--flxa-surface); }
 body.flxa:not(.flxa-appmode) .striped > tbody > :nth-child(even) { background: color-mix(in srgb, var(--flxa-surface-2) 45%, var(--flxa-surface)); }
-body.flxa:not(.flxa-appmode) .wp-list-table tbody tr:hover { background: color-mix(in srgb, var(--flxa-surface-2) 70%, var(--flxa-surface)); }
 body.flxa:not(.flxa-appmode) .wp-list-table .row-actions span a { color: var(--flxa-accent-strong); }
 body.flxa:not(.flxa-appmode) .widefat .check-column { border-top-color: var(--flxa-border); }
 body.flxa:not(.flxa-appmode) .wp-list-table .column-primary strong a, body.flxa:not(.flxa-appmode) .row-title { color: var(--flxa-text); font-weight: 700; }
@@ -131,7 +119,6 @@ body.flxa:not(.flxa-appmode) .form-table { border-radius: var(--flxa-radius); }
 /* Sekmeler */
 body.flxa:not(.flxa-appmode) .nav-tab-wrapper, body.flxa:not(.flxa-appmode) .wrap h2.nav-tab-wrapper { border-bottom: 1px solid var(--flxa-border); }
 body.flxa:not(.flxa-appmode) .nav-tab { border: 0; background: transparent; color: var(--flxa-muted); font-weight: 600; margin-left: 0; margin-right: 4px; padding: 8px 14px; border-radius: var(--flxa-r, 10px) 10px 0 0; border-bottom: 2px solid transparent; }
-body.flxa:not(.flxa-appmode) .nav-tab:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
 body.flxa:not(.flxa-appmode) .nav-tab-active, body.flxa:not(.flxa-appmode) .nav-tab-active:hover, body.flxa:not(.flxa-appmode) .nav-tab-active:focus { background: transparent; color: var(--flxa-text); border-bottom-color: var(--flxa-accent); margin-bottom: -1px; }
 
 /* Ekran seçenekleri / yardım */
@@ -146,36 +133,13 @@ body.flxa:not(.flxa-appmode) #wpfooter a { color: var(--flxa-muted); }
 /* ───────────────────────── Üst çubuk ───────────────────────── */
 
 body.flxa #wpadminbar { background: var(--flxa-side); border-bottom: 1px solid var(--flxa-border); box-sizing: border-box; color: var(--flxa-text); }
-body.flxa #wpadminbar .ab-item,
-body.flxa #wpadminbar a.ab-item,
-body.flxa #wpadminbar > #wp-toolbar span.ab-label,
-body.flxa #wpadminbar > #wp-toolbar span.noticon { color: var(--flxa-text); }
-body.flxa #wpadminbar .ab-icon::before,
-body.flxa #wpadminbar .ab-item::before,
-body.flxa #wpadminbar #adminbarsearch::before { color: var(--flxa-muted); }
-body.flxa #wpadminbar .ab-top-menu > li:hover > .ab-item,
-body.flxa #wpadminbar .ab-top-menu > li.hover > .ab-item,
-body.flxa #wpadminbar:not(.mobile) .ab-top-menu > li > .ab-item:focus,
-body.flxa #wpadminbar .ab-top-menu > li > .ab-item:focus { background: var(--flxa-surface-2); color: var(--flxa-text); }
-body.flxa #wpadminbar:not(.mobile) > #wp-toolbar li:hover span.ab-label,
-body.flxa #wpadminbar:not(.mobile) li:hover .ab-icon::before,
-body.flxa #wpadminbar:not(.mobile) li:hover .ab-item::before { color: var(--flxa-text); }
 body.flxa #wpadminbar .menupop .ab-sub-wrapper,
 body.flxa #wpadminbar .shortlink-input { background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); box-shadow: var(--flxa-shadow-lg); overflow: hidden; }
-body.flxa #wpadminbar .ab-submenu .ab-item,
-body.flxa #wpadminbar .quicklinks .menupop ul li a,
-body.flxa #wpadminbar .quicklinks .menupop ul li .ab-item { color: var(--flxa-text); }
-body.flxa #wpadminbar .quicklinks .menupop ul li a:hover,
-body.flxa #wpadminbar .quicklinks .menupop ul li a:focus { color: var(--flxa-accent-strong); background: var(--flxa-surface-2); }
-body.flxa #wpadminbar .quicklinks .menupop ul.ab-sub-secondary,
-body.flxa #wpadminbar .quicklinks .menupop ul.ab-sub-secondary .ab-submenu { background: var(--flxa-surface-2); }
-body.flxa #wpadminbar #wp-admin-bar-user-info .display-name, body.flxa #wpadminbar #wp-admin-bar-user-info .username { color: var(--flxa-text); }
 body.flxa #wpadminbar .ab-label.awaiting-mod, body.flxa #wpadminbar .update-plugins .ab-label { display: inline-block; min-width: 18px; height: 18px; padding: 0 6px; margin-left: 4px; border-radius: 9px; line-height: 18px !important; font-size: 11px; font-weight: 700; text-align: center; vertical-align: middle; background: var(--flxa-accent); color: var(--flxa-on-accent); }
 body.flxa #wpadminbar .ab-label.awaiting-mod.count-0 { display: none; }
 body.flxa #wpadminbar #wp-admin-bar-my-account.with-avatar > a img { border-radius: 50%; border: 0; background: none; }
 body.flxa #wpadminbar .flxa-ab-btn > .ab-item { display: flex !important; align-items: center; justify-content: center; min-width: 36px; padding: 0 8px !important; }
-body.flxa #wpadminbar .flxa-ab-btn .flxa-ico { display: block; color: var(--flxa-muted); }
-body.flxa #wpadminbar .flxa-ab-btn:hover .flxa-ico { color: var(--flxa-text); }
+body.flxa #wpadminbar .flxa-ab-btn .flxa-ico { display: block; }
 
 /* ───────────────────────── Sol menü ───────────────────────── */
 
@@ -234,41 +198,21 @@ body.flxa #adminmenu li.flxa-lic div.wp-menu-image::before {
 }
 body.flxa #adminmenu li.flxa-lic div.wp-menu-image img { display: none; }
 
-body.flxa #adminmenu li.menu-top:hover > a.menu-top,
-body.flxa #adminmenu li.opensub > a.menu-top,
-body.flxa #adminmenu li > a.menu-top:focus { background: var(--flxa-surface-2); color: var(--flxa-text); }
-body.flxa #adminmenu li.menu-top:hover div.wp-menu-image::before,
-body.flxa #adminmenu li.opensub div.wp-menu-image::before { color: var(--flxa-text); }
-body.flxa #adminmenu li.current a.menu-top,
-body.flxa #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu,
-body.flxa #adminmenu li.wp-has-current-submenu .wp-submenu .wp-submenu-head,
-body.flxa .folded #adminmenu li.current.menu-top { background: var(--flxa-accent-soft); color: var(--flxa-accent-strong); font-weight: 700; }
-body.flxa #adminmenu li.current div.wp-menu-image::before,
-body.flxa #adminmenu li.wp-has-current-submenu div.wp-menu-image::before,
-body.flxa #adminmenu a.current:hover div.wp-menu-image::before,
-body.flxa #adminmenu li.wp-has-current-submenu a:focus div.wp-menu-image::before,
-body.flxa #adminmenu li.wp-has-current-submenu.opensub div.wp-menu-image::before { color: var(--flxa-accent-strong); }
 
 /* Alt menüler: açılır akordeon (geniş menüde) */
 body.flxa:not(.folded) #adminmenu .wp-submenu {
 	position: static !important; top: auto !important; left: auto !important; margin: 0 !important; display: none;
-	width: auto !important; min-width: 0 !important; padding: 2px 0 6px 30px !important; box-shadow: none !important; background: transparent !important; border: 0;
+	width: auto !important; min-width: 0 !important; padding: 2px 0 6px 30px !important; box-shadow: none !important; border: 0;
 }
 body.flxa:not(.folded) #adminmenu li.wp-has-current-submenu > .wp-submenu,
 body.flxa:not(.folded) #adminmenu li.flxa-open > .wp-submenu { display: block; }
 body.flxa:not(.folded) #adminmenu .wp-submenu-head,
 body.flxa:not(.folded) #adminmenu .wp-submenu .wp-first-item.wp-submenu-head { display: none; }
-body.flxa #adminmenu .wp-submenu a { color: var(--flxa-muted); font-size: 13px; line-height: 18px; padding: 6px 10px !important; border-radius: var(--flxa-r-sm, 8px); margin: 1px 0; }
-body.flxa #adminmenu .wp-submenu a:hover,
-body.flxa #adminmenu .wp-submenu a:focus { color: var(--flxa-text); background: var(--flxa-surface-2); box-shadow: none; }
-body.flxa #adminmenu .wp-submenu li.current a,
-body.flxa #adminmenu .wp-submenu li.current a:hover,
-body.flxa #adminmenu .wp-submenu li.current a:focus { color: var(--flxa-accent-strong); font-weight: 700; }
+body.flxa #adminmenu .wp-submenu a { font-size: 13px; line-height: 18px; padding: 6px 10px !important; border-radius: var(--flxa-r-sm, 8px); margin: 1px 0; }
 body.flxa #adminmenu .flxa-subtoggle {
 	position: absolute; right: 6px; top: 7px; width: 26px; height: 26px; border: 0; border-radius: var(--flxa-r-sm, 8px); padding: 0;
-	background: transparent; color: var(--flxa-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .15s;
+	display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
-body.flxa #adminmenu .flxa-subtoggle:hover { background: var(--flxa-surface-3); color: var(--flxa-text); }
 body.flxa #adminmenu li.flxa-open > .flxa-subtoggle { transform: rotate(90deg); }
 body.flxa #adminmenu li.flxa-has-toggle > a.menu-top { padding-right: 36px; }
 @media screen and (min-width: 783px) {
@@ -278,9 +222,7 @@ body.flxa #adminmenu li.flxa-has-toggle > a.menu-top { padding-right: 36px; }
 /* Rozetler */
 body.flxa #adminmenu .awaiting-mod,
 body.flxa #adminmenu .update-plugins,
-body.flxa #adminmenu .menu-counter { background: var(--flxa-accent); color: var(--flxa-on-accent); min-width: 18px; height: 18px; line-height: 18px; border-radius: 9px; padding: 0 6px; font-size: 11px; font-weight: 700; box-sizing: border-box; }
-body.flxa #adminmenu li.current a .awaiting-mod,
-body.flxa #adminmenu li a.wp-has-current-submenu .update-plugins { background: var(--flxa-accent); color: var(--flxa-on-accent); }
+body.flxa #adminmenu .menu-counter { min-width: 18px; height: 18px; line-height: 18px; border-radius: 9px; padding: 0 6px; font-size: 11px; font-weight: 700; box-sizing: border-box; }
 
 /* Grup başlıkları */
 body.flxa #adminmenu li.wp-menu-separator { height: auto; margin: 14px 0 4px; padding: 0 10px; cursor: default; background: transparent; }
@@ -290,9 +232,7 @@ body.flxa #adminmenu > li.flxa-group:first-of-type { margin-top: 2px; }
 
 /* Menü başı */
 body.flxa #adminmenu li.flxa-side-head { display: flex; flex-direction: column; gap: 12px; padding: 0 0 8px; margin: 0 0 4px; list-style: none; }
-.flxa-brand { display: flex; align-items: center; gap: 10px; padding: 2px 4px; text-decoration: none; color: var(--flxa-text) !important; border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); }
-.flxa-brand:focus { box-shadow: none; }
-.flxa-brand:focus-visible { box-shadow: 0 0 0 2px var(--flxa-focus); }
+.flxa-brand { display: flex; align-items: center; gap: 10px; padding: 2px 4px; text-decoration: none; border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); }
 .flxa-brand-logo { width: 36px; height: 36px; border-radius: var(--flxa-r, 10px); object-fit: cover; flex: none; }
 .flxa-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .flxa-brand-text strong { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -306,26 +246,22 @@ body.flxa #adminmenu li.flxa-side-head { display: flex; flex-direction: column; 
 .flxa-app .flxa-badge { position: absolute; top: -5px; right: -3px; }
 .flxa-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--flxa-accent); color: var(--flxa-on-accent); font-size: 10px; font-weight: 800; line-height: 1; font-style: normal; }
 .flxa-badge[hidden] { display: none; }
-.flxa-search { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--flxa-border); border-radius: var(--flxa-r, 10px); background: var(--flxa-surface); color: var(--flxa-muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-.flxa-search:hover { border-color: var(--flxa-border-strong); color: var(--flxa-text); }
+.flxa-search { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--flxa-border); border-radius: var(--flxa-r, 10px); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .flxa-search span { flex: 1; }
 .flxa-search kbd { font: inherit; font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--flxa-border); background: transparent; color: var(--flxa-muted); }
 
 /* Menü sonu */
 body.flxa #adminmenu li.flxa-side-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--flxa-border); display: flex; flex-direction: column; gap: 4px; list-style: none; }
-.flxa-side-link { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--flxa-r, 10px); color: var(--flxa-muted) !important; font-size: 13px; font-weight: 600; text-decoration: none; }
-.flxa-side-link:hover { background: var(--flxa-surface-2); color: var(--flxa-text) !important; }
+.flxa-side-link { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--flxa-r, 10px); font-size: 13px; font-weight: 600; text-decoration: none; }
 .flxa-user { display: flex; align-items: center; gap: 6px; }
-.flxa-user-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--flxa-r, 10px); color: var(--flxa-text) !important; text-decoration: none; }
-.flxa-user-link:hover { background: var(--flxa-surface-2); }
+.flxa-user-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--flxa-r, 10px); text-decoration: none; }
 .flxa-avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; }
 .flxa-user-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .flxa-user-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .flxa-user-text small { font-size: 11px; color: var(--flxa-muted); }
 .flxa-icon-btn { width: 38px; height: 38px; flex: none; border-radius: var(--flxa-r, 10px); border: 1px solid var(--flxa-border); background: transparent; color: var(--flxa-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .flxa-icon-btn:hover { background: var(--flxa-surface-2); }
-body.flxa #collapse-button { color: var(--flxa-muted); font-size: 13px; padding: 8px 10px; border-radius: var(--flxa-r, 10px); width: 100%; display: flex; align-items: center; gap: 8px; height: auto; }
-body.flxa #collapse-button:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+body.flxa #collapse-button { font-size: 13px; padding: 8px 10px; border-radius: var(--flxa-r, 10px); width: 100%; display: flex; align-items: center; gap: 8px; height: auto; }
 body.flxa #collapse-button .collapse-button-icon { width: 20px; height: 20px; }
 body.flxa #collapse-button .collapse-button-label { top: 0; padding: 0; }
 body.flxa #collapse-menu { margin: 4px 0 0; }
@@ -347,7 +283,7 @@ body.flxa #collapse-menu { margin: 4px 0 0; }
 	body.flxa.folded .flxa-user { flex-direction: column; }
 	body.flxa.folded .flxa-user-link { padding: 4px; }
 	body.flxa.folded #adminmenu li.flxa-group .separator::after { content: "" !important; height: 1px; background: var(--flxa-border); }
-	body.flxa.folded #adminmenu .wp-submenu { left: calc(var(--flxa-rail-w) - 10px) !important; background: var(--flxa-surface) !important; border: 1px solid var(--flxa-border); border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); box-shadow: var(--flxa-shadow-lg) !important; padding: 6px !important; min-width: 200px !important; }
+	body.flxa.folded #adminmenu .wp-submenu { left: calc(var(--flxa-rail-w) - 10px) !important; border: 1px solid var(--flxa-border); border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); box-shadow: var(--flxa-shadow-lg) !important; padding: 6px !important; min-width: 200px !important; }
 	body.flxa.folded #adminmenu .wp-submenu-head { display: block; padding: 6px 10px; font-weight: 700; color: var(--flxa-text); border-radius: var(--flxa-r-sm, 8px); }
 }
 
@@ -365,7 +301,7 @@ body.flxa #collapse-menu { margin: 4px 0 0; }
 	body.flxa.auto-fold .flxa-search, body.flxa.auto-fold .flxa-side-link, body.flxa.auto-fold #collapse-button { justify-content: center; padding-left: 0; padding-right: 0; }
 	body.flxa.auto-fold .flxa-user { flex-direction: column; }
 	body.flxa.auto-fold #adminmenu li.flxa-group .separator::after { content: "" !important; height: 1px; background: var(--flxa-border); }
-	body.flxa.auto-fold #adminmenu .wp-submenu { display: block; margin: 0 !important; left: calc(var(--flxa-rail-w) - 10px) !important; background: var(--flxa-surface) !important; border: 1px solid var(--flxa-border); border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); box-shadow: var(--flxa-shadow-lg) !important; padding: 6px !important; min-width: 200px !important; }
+	body.flxa.auto-fold #adminmenu .wp-submenu { display: block; margin: 0 !important; left: calc(var(--flxa-rail-w) - 10px) !important; border: 1px solid var(--flxa-border); border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); box-shadow: var(--flxa-shadow-lg) !important; padding: 6px !important; min-width: 200px !important; }
 		body.flxa.auto-fold #adminmenu .wp-submenu-head { display: block; padding: 6px 10px; font-weight: 700; color: var(--flxa-text); }
 	body.flxa.auto-fold #adminmenu .flxa-subtoggle { display: none; }
 }
@@ -409,7 +345,7 @@ body.flxa #collapse-menu { margin: 4px 0 0; }
 	body.flxa.auto-fold #adminmenu, body.flxa.auto-fold #adminmenu li.menu-top { width: auto; }
 	body.flxa #adminmenu a.menu-top { min-height: 46px; font-size: 15px; }
 	body.flxa.auto-fold #adminmenu div.wp-menu-name { position: static; }
-	body.flxa #adminmenu .wp-submenu { position: static !important; display: none; padding: 2px 0 6px 30px !important; box-shadow: none !important; background: transparent !important; border: 0; width: auto !important; }
+	body.flxa #adminmenu .wp-submenu { position: static !important; display: none; padding: 2px 0 6px 30px !important; box-shadow: none !important; border: 0; width: auto !important; }
 	body.flxa #adminmenu li.wp-has-current-submenu > .wp-submenu,
 	body.flxa #adminmenu li.flxa-open > .wp-submenu,
 	body.flxa #adminmenu li.opensub > .wp-submenu { display: block; top: auto !important; }
@@ -441,7 +377,7 @@ body.flxa #collapse-menu { margin: 4px 0 0; }
 	.flxa-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.flxa-tab.is-current { color: var(--flxa-accent-strong) !important; font-weight: 800; }
 	.flxa-tab.is-current .flxa-tab-ico { background: var(--flxa-accent-soft); }
-	.flxa-tab:active .flxa-tab-ico { background: var(--flxa-surface-2); }
+	.flxa-tab:active .flxa-tab-ico { background: var(--flxa-press); }
 
 	body.flxa .wp-list-table { border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); }
 	body.flxa #screen-meta { margin-right: 14px; }
@@ -457,9 +393,7 @@ body.flxa.index-php #wpbody-content > .wrap > h1:first-child { display: none; }
 .flxa-hero h1 { margin: 0; padding: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--flxa-text); }
 .flxa-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .flxa-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border-radius: var(--flxa-r, 10px); border: 1px solid var(--flxa-border); background: var(--flxa-surface); color: var(--flxa-text) !important; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
-.flxa-btn:hover { background: var(--flxa-surface-2); }
 .flxa-btn-primary { background: var(--flxa-accent); border-color: var(--flxa-accent); color: var(--flxa-on-accent) !important; font-weight: 700; }
-.flxa-btn-primary:hover { background: var(--flxa-accent-hover); }
 .flxa-btn[aria-expanded="true"] { background: var(--flxa-accent-soft); border-color: transparent; color: var(--flxa-accent-strong) !important; }
 .flxa-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
 .flxa-stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: calc(var(--flxa-radius, 14px) + 16px - 14px); border: 1px solid var(--flxa-border); background: var(--flxa-surface); color: var(--flxa-text) !important; text-decoration: none; box-shadow: var(--flxa-shadow); transition: border-color .15s, transform .15s; }
@@ -494,7 +428,7 @@ body.flxa #dashboard-widgets .postbox .inside { margin: 0; padding: 4px 18px 16p
 body.flxa #dashboard-widgets .meta-box-sortables { min-height: 0; }
 body.flxa.flxa-editing #dashboard-widgets .postbox { outline: 2px dashed var(--flxa-border-strong); outline-offset: 2px; cursor: move; }
 body.flxa.flxa-editing #dashboard-widgets .meta-box-sortables { min-height: 120px; outline: 2px dashed var(--flxa-border); border-radius: calc(var(--flxa-radius, 14px) + 16px - 14px); }
-body.flxa #dashboard-widgets .postbox .handle-actions { opacity: .5; transition: opacity .15s; }
+body.flxa #dashboard-widgets .postbox .handle-actions { opacity: .75; transition: opacity .15s; }
 body.flxa #dashboard-widgets .postbox:hover .handle-actions, body.flxa.flxa-editing #dashboard-widgets .postbox .handle-actions { opacity: 1; }
 
 .flxa-chart { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding-top: 8px; border-bottom: 1px solid var(--flxa-border); }
@@ -534,7 +468,7 @@ body.flxa #dashboard-widgets .postbox:hover .handle-actions, body.flxa.flxa-edit
 .flxa-dot.is-error { background: var(--flxa-error); }
 .flxa-quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
 .flxa-quick-item { display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); border: 1px solid var(--flxa-border); color: var(--flxa-text) !important; text-decoration: none; font-size: 14px; font-weight: 600; }
-.flxa-quick-item:hover { border-color: var(--flxa-accent); background: var(--flxa-accent-soft); }
+.flxa-quick-item:hover { border-color: color-mix(in srgb, var(--flxa-accent-strong) 35%, var(--flxa-border)); background: var(--flxa-hover); }
 .flxa-quick-item .flxa-ico { color: var(--flxa-accent-strong); flex: none; }
 .flxa-quick-item.is-add { border-style: dashed; color: var(--flxa-muted) !important; }
 
@@ -581,10 +515,7 @@ body.flxa #dashboard-widgets .postbox:hover .handle-actions, body.flxa.flxa-edit
 /* ───────────────────────── Koyu tema: WordPress bileşenleri ───────────────────────── */
 
 html.flxa-dark body.flxa:not(.flxa-appmode) { color: var(--flxa-text); }
-html.flxa-dark body.flxa:not(.flxa-appmode) .wp-core-ui .button-secondary:disabled,
-html.flxa-dark body.flxa:not(.flxa-appmode) .button[disabled],
-html.flxa-dark body.flxa:not(.flxa-appmode) .button:disabled { background: var(--flxa-surface-2) !important; color: var(--flxa-muted) !important; border-color: var(--flxa-border) !important; }
-html.flxa-dark body.flxa:not(.flxa-appmode) input:where(:not(.editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) select:where(:not(.editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) textarea:where(:not(.editor-styles-wrapper *)):disabled,
+html.flxa-dark body.flxa:not(.flxa-appmode) input:where(:not([type="checkbox"], [type="radio"], [type="range"], .editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) select:where(:not(.editor-styles-wrapper *)):disabled, html.flxa-dark body.flxa:not(.flxa-appmode) textarea:where(:not(.editor-styles-wrapper *)):disabled,
 html.flxa-dark body.flxa:not(.flxa-appmode) input:where(:not(.editor-styles-wrapper *))[readonly] { background: var(--flxa-surface-2); color: var(--flxa-muted); border-color: var(--flxa-border); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .widefat .plugin-update-tr .update-message,
 html.flxa-dark body.flxa:not(.flxa-appmode) .plugins .active td, html.flxa-dark body.flxa:not(.flxa-appmode) .plugins .active th,
@@ -625,7 +556,17 @@ html.flxa-dark body.flxa:not(.flxa-appmode) img.emoji { filter: none; }
 html.flxa-dark body.flxa:not(.flxa-appmode) .wp-list-table .is-expanded td:not(.hidden) { background: inherit; }
 html.flxa-dark body.flxa:not(.flxa-appmode) #wp-auth-check-wrap #wp-auth-check { background: var(--flxa-surface); }
 html.flxa-dark body.flxa:not(.flxa-appmode) .postbox .inside .count, html.flxa-dark body.flxa:not(.flxa-appmode) .main { color: var(--flxa-text); }
-html.flxa-dark body.flxa:not(.flxa-appmode) #dashboard_right_now li a::before, html.flxa-dark body.flxa:not(.flxa-appmode) #dashboard_right_now li span::before { color: var(--flxa-muted); }
+/* active plugins: the accent's own tint instead of WordPress's blue */
+body.flxa:not(.flxa-appmode) .plugins tr.active :is(td, th) { background-color: color-mix(in srgb, var(--flxa-accent-strong) 4%, var(--flxa-surface)); }
+/* WordPress writes these with an id; without this the dark theme waits for the script that repaints fixed colours. */
+body.flxa #dashboard-widgets :is(h3, h4), body.flxa #dashboard_quick_press :is(.drafts h2, .no-drafts p) { color: var(--flxa-text); }
+body.flxa #dashboard_activity :is(#future-posts, #published-posts) li:nth-child(odd), body.flxa #dashboard_activity #the-comment-list .comment-item, body.flxa #dashboard_right_now .sub { background-color: var(--flxa-surface-2); }
+body.flxa #dashboard_activity :is(#future-posts li, #published-posts li, .no-activity p, .subsubsub li, .subsubsub .count, .comment-meta), body.flxa #dashboard-widgets :is(.rssSummary, .rss-date, .drafts li time), body.flxa #dashboard_right_now .sub { color: var(--flxa-muted); }
+body.flxa:not(.flxa-appmode) #dashboard_right_now li :is(a, span) > svg,
+body.flxa:not(.flxa-appmode) #dashboard_right_now li a::before, body.flxa:not(.flxa-appmode) #dashboard_right_now li span::before { color: var(--flxa-muted); }
+/* Secondary texts WordPress prints in a fixed grey */
+html.flxa-dark body.flxa:not(.flxa-appmode) :is(#dashboard_activity li > span, .form-wrap p, .form-field p, .row-actions, .edit-term-notes, .howto, .nonessential, .plugin-title .row-actions span):where(:not(.editor-styles-wrapper *)) { color: var(--flxa-muted); }
+html.flxa-dark body.flxa:not(.flxa-appmode) .comment-grey-bubble::before { color: var(--flxa-muted); }
 
 /* Hareket azaltma */
 @media (prefers-reduced-motion: reduce) {
@@ -670,7 +611,6 @@ body.flxa #adminmenu li.flxa-side-head .flxa-search { grid-column: 1 / -1; }
 body.flxa #adminmenu a.flxa-brand { display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; line-height: 1.2; padding: 2px 4px; }
 body.flxa #adminmenu a.flxa-brand .flxa-brand-text { display: flex; flex-direction: column; align-items: flex-start; }
 .flxa-fold-btn { width: 32px; height: 32px; border: 0; border-radius: var(--flxa-r-sm, 8px); background: transparent; color: var(--flxa-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-.flxa-fold-btn:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
 body.flxa #collapse-menu { display: none !important; }
 @media screen and (min-width: 783px) {
 	body.flxa.folded #adminmenu li.flxa-side-head { grid-template-columns: 1fr; justify-items: center; }
@@ -689,7 +629,6 @@ body.flxa #collapse-menu { display: none !important; }
 /* Genişlik tutamacı */
 .flxa-resizer { position: fixed; top: var(--wp-admin--admin-bar--height, 32px); bottom: 0; left: var(--flxa-side-w); transform: translateX(-50%); width: 12px; cursor: col-resize; z-index: 9991; touch-action: none; }
 .flxa-resizer::before { content: ""; position: absolute; top: calc(50% - 18px); left: 4px; width: 4px; height: 36px; border-radius: 4px; background: var(--flxa-border-strong); }
-.flxa-resizer:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -3px; }
 .flxa-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 5px; width: 1px; background: transparent; transition: background .15s; }
 .flxa-resizer:hover::after, html.flxa-resizing .flxa-resizer::after { background: var(--flxa-accent); width: 2px; }
 html.flxa-resizing, html.flxa-resizing * { cursor: col-resize !important; user-select: none !important; }
@@ -702,8 +641,6 @@ body.flxa.folded .flxa-resizer { display: none; }
 /* Grup başlıkları: tıkla aç/kapat */
 body.flxa #adminmenu li.flxa-gh { display: flex; align-items: center; gap: 6px; padding: 5px 10px; margin: 10px 0 2px; border-radius: var(--flxa-r-sm, 8px); cursor: pointer; user-select: none; }
 body.flxa #adminmenu li.flxa-gh .separator { flex: 1; min-width: 0; }
-body.flxa #adminmenu li.flxa-gh:hover { background: var(--flxa-surface-2); }
-body.flxa #adminmenu li.flxa-gh:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--flxa-focus); }
 .flxa-gchev { display: inline-flex; color: var(--flxa-muted); transform: rotate(90deg); transition: transform .15s; }
 .flxa-gchev .flxa-ico { width: 14px; height: 14px; }
 li.flxa-gh.is-closed .flxa-gchev { transform: none; }
@@ -723,14 +660,14 @@ body.flxa #adminmenu a.menu-top[draggable="true"] { cursor: grab; }
 .flxa-ctx { position: fixed; z-index: 100150; min-width: 210px; margin: 0; padding: 5px; list-style: none; background: var(--flxa-surface); color: var(--flxa-text); border: 1px solid var(--flxa-border); border-radius: var(--flxa-r, 10px); box-shadow: var(--flxa-shadow-lg); font-family: var(--flxa-font); }
 .flxa-ctx li { margin: 0; }
 .flxa-ctx button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--flxa-r-sm, 8px); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
-.flxa-ctx button:hover, .flxa-ctx button:focus { background: var(--flxa-surface-2); outline: none; }
+.flxa-ctx button:hover, .flxa-ctx button:focus { background: var(--flxa-hover); }
 .flxa-ctx button .flxa-ico { color: var(--flxa-muted); flex: none; }
 .flxa-ctx-sep { height: 1px; margin: 4px 6px !important; background: var(--flxa-border); }
 
 /* Hızlı işlemler çubuğu */
 .flxa-qa { display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
 .flxa-qa-item { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border-radius: var(--flxa-r, 10px); border: 1px solid var(--flxa-border); background: var(--flxa-surface); color: var(--flxa-text) !important; font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: var(--flxa-shadow); transition: border-color .15s, background .15s; }
-.flxa-qa-item:hover { border-color: var(--flxa-accent); background: var(--flxa-accent-soft); }
+.flxa-qa-item:hover { border-color: color-mix(in srgb, var(--flxa-accent-strong) 35%, var(--flxa-border)); background: var(--flxa-hover); }
 .flxa-qa-ico { width: 28px; height: 28px; border-radius: var(--flxa-r-sm, 8px); background: var(--flxa-accent-soft); color: var(--flxa-accent-strong); display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .flxa-qa-item:hover .flxa-qa-ico { background: var(--flxa-accent); color: var(--flxa-on-accent); }
 .flxa-qa-item.is-add { border-style: dashed; box-shadow: none; color: var(--flxa-muted) !important; }
@@ -820,7 +757,7 @@ body.flxa #wpbody-content input[type=text]:hover, body.flxa #wpbody-content inpu
 body.flxa #wpbody-content input[type=url]:hover, body.flxa #wpbody-content input[type=password]:hover, body.flxa #wpbody-content input[type=number]:hover,
 body.flxa #wpbody-content input[type=tel]:hover, body.flxa #wpbody-content input[type=date]:hover, body.flxa #wpbody-content input[type=datetime-local]:hover,
 body.flxa #wpbody-content input[type=time]:hover, body.flxa #wpbody-content input[type=month]:hover, body.flxa #wpbody-content input:not([type]):hover, body.flxa #wpbody-content select:hover, body.flxa #wpbody-content textarea:hover { border-color: color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-border-strong)); }
-body.flxa #wpbody-content :is(input, select, textarea):focus:where(:not(.flx-reui :is(.cn-input, .cn-native-select, .cn-textarea, [type=checkbox], [type=radio]))) { border-color: var(--flxa-accent) !important; }
+body.flxa #wpbody-content :is(input:not([type=checkbox], [type=radio]), select, textarea):focus:where(:not(.flx-reui :is(.cn-input, .cn-native-select, .cn-textarea))) { border-color: var(--flxa-accent) !important; }
 
 /* Flux onay kutusu, radyo ve anahtar (flx-brand 1.7.0 ile aynı görünüm): A = yuvarlak köşeli dolgu; role="switch" = anahtar. */
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]) { -webkit-appearance: none; appearance: none; position: relative; display: inline-grid; place-content: center; flex: none; width: 20px; height: 20px; min-width: 20px; min-height: 0; margin: 0 6px 0 0; padding: 0; vertical-align: middle; border: 1.5px solid var(--flxa-border-strong); border-radius: 6px; background: var(--flxa-surface); box-shadow: none; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; }
@@ -831,8 +768,9 @@ body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=r
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):checked, body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox]:indeterminate { background: var(--flxa-accent); border-color: var(--flxa-accent); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):checked::before { transform: scale(1); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox]:indeterminate::before { transform: scale(1); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E"); }
-body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):focus-visible { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--flxa-accent) 25%, transparent); }
-body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):disabled { opacity: .5; cursor: default; }
+body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--flxa-surface), 0 0 0 4px var(--flxa-focus); }
+body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):where(:disabled) { opacity: .6; cursor: default; }
+body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio]):disabled:checked::before { opacity: 1; }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][aria-invalid=true], body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=radio][aria-invalid=true] { border-color: var(--flxa-danger, #B42318); background: color-mix(in srgb, var(--flxa-danger, #B42318) 10%, var(--flxa-surface)); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][role=switch] { width: 40px; height: 24px; min-width: 40px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--flxa-muted) 35%, var(--flxa-surface)); }
 body.flxa input:where(:not(.editor-styles-wrapper *)):is([type=checkbox],[type=radio])[type=checkbox][role=switch]::before { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); -webkit-mask: none; mask: none; transform: none; transition: transform .18s; }
@@ -948,10 +886,6 @@ html.flxa-dark body.flxa:not(.flxa-appmode) .components-select-control__input,
 html.flxa-dark body.flxa:not(.flxa-appmode) .components-input-control__container { background: var(--flxa-surface-2) !important; color: var(--flxa-text) !important; }
 /* Alt menü arka planı WordPress renk şemasından (Modern, Mavi…) bağımsız */
 body.flxa #adminmenu { --flxa-sub-bg: transparent; }
-body.flxa #adminmenu li.menu-top .wp-submenu,
-body.flxa #adminmenu li.wp-has-current-submenu .wp-submenu,
-body.flxa #adminmenu li.wp-has-current-submenu.opensub .wp-submenu,
-body.flxa #adminmenu a.wp-has-current-submenu:focus + .wp-submenu { background: var(--flxa-sub-bg) !important; }
 @media screen and (min-width: 783px) {
 	body.flxa.folded #adminmenu { --flxa-sub-bg: var(--flxa-surface); }
 }
@@ -970,7 +904,6 @@ body.flxa #adminmenu a.wp-has-current-submenu:focus + .wp-submenu { background: 
 	body.flxa:not(.flxa-appmode) #screen-meta-links { margin: 14px 28px 0 0; display: flex; gap: 8px; float: right; position: relative; z-index: 5; }
 	body.flxa:not(.flxa-appmode) #screen-meta-links .screen-meta-toggle { margin: 0; float: none; top: 0; }
 	body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings { border: 1px solid var(--flxa-border); border-radius: var(--flxa-r, 10px); height: 34px; line-height: 32px; padding: 0 10px 0 14px; font-size: 13px; font-weight: 600; }
-	body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings:hover, body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings:focus { background: var(--flxa-surface-2); color: var(--flxa-text); }
 	body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings::after { top: 0; line-height: 32px; }
 }
 @media screen and (min-width: 783px) {
@@ -980,24 +913,9 @@ body.flxa #adminmenu a.wp-has-current-submenu:focus + .wp-submenu { background: 
 @media screen and (max-width: 782px) {
 	body.flxa .flxa-hero-actions #screen-meta-links { display: none; }
 }
-/* WordPress renk şemalarının (Modern, Mavi, Okyanus…) hover/odak renklerini sıfırla */
-body.flxa #adminmenu li.menu-top,
-body.flxa #adminmenu li.menu-top:hover,
-body.flxa #adminmenu li.opensub,
-body.flxa #adminmenu li.wp-has-current-submenu,
-body.flxa #adminmenu li.current,
-body.flxa #adminmenu li.flxa-side-head, body.flxa #adminmenu li.flxa-side-head:hover,
-body.flxa #adminmenu li.flxa-side-foot, body.flxa #adminmenu li.flxa-side-foot:hover { background-color: var(--flxa-side) !important; }
-body.flxa #adminmenu li.menu-top:hover, body.flxa #adminmenu li.opensub, body.flxa #adminmenu li.wp-has-current-submenu, body.flxa #adminmenu li.current { background-color: transparent !important; }
-body.flxa #adminmenu li.flxa-side-head a, body.flxa #adminmenu li.flxa-side-head button,
-body.flxa #adminmenu li.flxa-side-foot a, body.flxa #adminmenu li.flxa-side-foot button { box-shadow: none; }
-body.flxa #adminmenu li.flxa-side-head a.flxa-brand, body.flxa #adminmenu li.flxa-side-head a.flxa-brand:hover, body.flxa #adminmenu li.flxa-side-head a.flxa-brand:focus { background: transparent !important; color: var(--flxa-text) !important; }
-body.flxa #adminmenu li.flxa-side-foot a, body.flxa #adminmenu li.flxa-side-foot a:focus { background-color: transparent; }
-body.flxa #adminmenu li.flxa-side-foot a:hover { background-color: var(--flxa-surface-2) !important; color: var(--flxa-text) !important; }
-body.flxa #adminmenu li.flxa-side-head a:focus-visible, body.flxa #adminmenu li.flxa-side-foot a:focus-visible, body.flxa #adminmenu a.menu-top:focus-visible { box-shadow: 0 0 0 2px var(--flxa-focus) !important; outline: none; }
 /* Alt menüde "Diğer" */
 body.flxa #adminmenu .wp-submenu:not(.flxa-sub-open) > li.flxa-sub-rare { display: none; }
-body.flxa #adminmenu .wp-submenu > li.flxa-sub-more > a { display: flex !important; align-items: center; gap: 6px; color: var(--flxa-muted); font-size: 12px; font-weight: 600; }
+body.flxa #adminmenu .wp-submenu > li.flxa-sub-more > a { display: flex !important; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
 body.flxa #adminmenu .wp-submenu > li.flxa-sub-more .flxa-sub-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--flxa-surface-2); font-size: 11px; line-height: 18px; text-align: center; }
 body.flxa #adminmenu .wp-submenu > li.flxa-sub-more .flxa-sub-chev { display: inline-flex; margin-left: auto; transition: transform .15s; }
 body.flxa #adminmenu .wp-submenu > li.flxa-sub-more .flxa-sub-chev svg { width: 14px; height: 14px; }
@@ -1074,26 +992,22 @@ html body .flxa-pal .flxa-pal-in input[type=search], html body .flxa-pal .flxa-p
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu .ab-icon { display: none !important; }
 	html body.flxa #wpadminbar #wp-admin-bar-flxa-more .ab-submenu > li > .ab-item::before { display: none !important; }
 }
-body.flxa #adminmenu a.menu-top:focus:not(:focus-visible), body.flxa #adminmenu .wp-submenu a:focus:not(:focus-visible) { box-shadow: none !important; }
 
 /* Daraltılmış menü: kapalı grup tek "•••" simgesi, üzerine gelince sağda liste */
 .flxa-gmore { display: none; }
 @media screen and (min-width: 783px) {
 	body.flxa.folded #adminmenu li.flxa-gh.is-closed .separator { display: none; }
-	body.flxa.folded #adminmenu li.flxa-gh.is-closed .flxa-gmore { display: flex; align-items: center; justify-content: center; width: 100%; height: 38px; border-radius: var(--flxa-r-sm, 8px); color: var(--flxa-muted); }
-	body.flxa.folded #adminmenu li.flxa-gh.is-closed:hover .flxa-gmore, body.flxa.folded #adminmenu li.flxa-gh.is-open .flxa-gmore { background: var(--flxa-surface-2); color: var(--flxa-text); }
+	body.flxa.folded #adminmenu li.flxa-gh.is-closed .flxa-gmore { display: flex; align-items: center; justify-content: center; width: 100%; height: 38px; border-radius: var(--flxa-r-sm, 8px); }
 }
 @media screen and (min-width: 783px) and (max-width: 960px) {
 	body.flxa.auto-fold #adminmenu li.flxa-gh.is-closed .separator { display: none; }
-	body.flxa.auto-fold #adminmenu li.flxa-gh.is-closed .flxa-gmore { display: flex; align-items: center; justify-content: center; width: 100%; height: 38px; border-radius: var(--flxa-r-sm, 8px); color: var(--flxa-muted); }
-	body.flxa.auto-fold #adminmenu li.flxa-gh.is-closed:hover .flxa-gmore, body.flxa.auto-fold #adminmenu li.flxa-gh.is-open .flxa-gmore { background: var(--flxa-surface-2); color: var(--flxa-text); }
+	body.flxa.auto-fold #adminmenu li.flxa-gh.is-closed .flxa-gmore { display: flex; align-items: center; justify-content: center; width: 100%; height: 38px; border-radius: var(--flxa-r-sm, 8px); }
 }
 .flxa-gmore .flxa-ico { width: 20px; height: 20px; }
 #flxa-gfly { position: fixed; z-index: 100080; display: none; min-width: 210px; max-width: 280px; max-height: calc(100vh - 16px); overflow-y: auto; padding: 6px; background: var(--flxa-surface); border: 1px solid var(--flxa-border); border-radius: calc(var(--flxa-radius, 14px) + 12px - 14px); box-shadow: var(--flxa-shadow-lg); font-family: var(--flxa-font); }
 #flxa-gfly.is-on { display: block; }
 #flxa-gfly .flxa-gfly-head { padding: 6px 10px; font-weight: 700; font-size: 13px; color: var(--flxa-text); }
-#flxa-gfly a.flxa-gfly-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--flxa-r-sm, 8px); color: var(--flxa-text); text-decoration: none; font-size: 13px; line-height: 1.3; box-shadow: none; }
-#flxa-gfly a.flxa-gfly-item:hover, #flxa-gfly a.flxa-gfly-item:focus-visible { background: var(--flxa-surface-2); color: var(--flxa-text); outline: none; }
+#flxa-gfly a.flxa-gfly-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--flxa-r-sm, 8px); text-decoration: none; font-size: 13px; line-height: 1.3; }
 #flxa-gfly .flxa-gfly-ico { flex: 0 0 20px; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; float: none; padding: 0; margin: 0; color: var(--flxa-muted); background-size: 20px auto; background-repeat: no-repeat; background-position: center; }
 #flxa-gfly .flxa-gfly-ico::before { padding: 0; font-size: 20px; width: 20px; height: 20px; line-height: 20px; color: inherit; }
 #flxa-gfly .flxa-gfly-ico img, #flxa-gfly .flxa-gfly-ico svg { width: 20px; height: 20px; padding: 0; opacity: 1; }
@@ -1105,7 +1019,7 @@ body.flxa #adminmenu a.menu-top:focus:not(:focus-visible), body.flxa #adminmenu 
 
 /* Arama paleti: kapat düğmesi */
 .flxa-pal-x { flex: none; width: 36px; height: 36px; margin-right: -6px; border: 0; border-radius: var(--flxa-r-sm, 8px); background: transparent; color: var(--flxa-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-.flxa-pal-x:hover, .flxa-pal-x:focus-visible { background: var(--flxa-surface-2); color: var(--flxa-text); outline: none; }
+.flxa-pal-x:hover, .flxa-pal-x:focus-visible { background: var(--flxa-hover); color: var(--flxa-text); }
 .flxa-pal-x .flxa-ico { width: 20px; height: 20px; }
 @media screen and (max-width: 782px) {
 	/* Mobil: yanlışlıkla yakınlaştırma yok (çift dokunma), arama tam ekran ve çentik alanını korur */
@@ -1158,16 +1072,16 @@ body.flxa #adminmenu li.flxa-noweb { display: none !important; }
 /* ═════════ 1.4.0 Sol menü: sabit kutucuklar + grup kartları ═════════
  * Menü zemini hafif gri; her grup beyaz bir kart. Sabitlenenler (varsayılan: Başlangıç, Çağrı Merkezi, Görevler, Bağışlar)
  * üstte 2 sütun kutucuk. Kapalı gruplar tek satır (ad + öğe sayısı). Altta kişi kartı ve tema seçici. */
-html.flxa-html { --flxa-side: color-mix(in srgb, var(--flxa-accent) 4%, #F2F3F7); --flxa-card: #FFFFFF; --flxa-card-b: color-mix(in srgb, var(--flxa-accent) 7%, #E5E7EE); }
-html.flxa-html.flxa-dark { --flxa-side: color-mix(in srgb, var(--flxa-accent) 6%, #0F1016); --flxa-card: color-mix(in srgb, var(--flxa-surface) 55%, var(--flxa-surface-2)); --flxa-card-b: color-mix(in srgb, var(--flxa-accent) 10%, #22252E); }
+html.flxa-html { --flxa-side: color-mix(in srgb, var(--flxa-accent) 4%, #F2F3F7); --flxa-card-b: color-mix(in srgb, var(--flxa-accent) 7%, #E5E7EE); }
+html.flxa-html.flxa-dark { --flxa-side: color-mix(in srgb, var(--flxa-accent) 6%, #0F1016); --flxa-card-b: color-mix(in srgb, var(--flxa-accent) 10%, #22252E); }
 body.flxa #adminmenuwrap { border-right-color: var(--flxa-card-b); }
 
 /* Öğe simgesi: renkli küçük kutu */
 body.flxa #adminmenu li.menu-top { --flxa-t: #64748B; }
-body.flxa #adminmenu li.flxa-lic-grid, body.flxa #adminmenu li.flxa-lic-chat, body.flxa #adminmenu li.flxa-lic-heart, body.flxa #adminmenu li.flxa-lic-refresh { --flxa-t: #16A34A; }
+body.flxa #adminmenu li.flxa-lic-grid, body.flxa #adminmenu li.flxa-lic-chat, body.flxa #adminmenu li.flxa-lic-heart, body.flxa #adminmenu li.flxa-lic-refresh { --flxa-t: #15803D; }
 body.flxa #adminmenu li.flxa-lic-leaf { --flxa-t: #15803D; }
 body.flxa #adminmenu li.flxa-lic-check { --flxa-t: #7C3AED; }
-body.flxa #adminmenu li.flxa-lic-medal { --flxa-t: #CA8A04; }
+body.flxa #adminmenu li.flxa-lic-medal { --flxa-t: #A16207; }
 body.flxa #adminmenu li.flxa-lic-form { --flxa-t: #0891B2; }
 body.flxa #adminmenu li.flxa-lic-bag, body.flxa #adminmenu li.flxa-lic-box { --flxa-t: #9333EA; }
 body.flxa #adminmenu li.flxa-lic-calendar { --flxa-t: #C2410C; }
@@ -1216,13 +1130,11 @@ body.flxa #adminmenu li.flxa-letter div.wp-menu-image::before { width: 26px; hei
 /* Grup kartı: başlık (ayraç) kartın üstü, son öğe kartın altı */
 html body.flxa #adminmenu li.flxa-gh {
 	margin: 10px 0 0; padding: 10px 12px 4px 14px; border-radius: 12px 12px 0 0; gap: 6px;
-	background: var(--flxa-card) !important; border: 1px solid var(--flxa-card-b); border-bottom: 0;
+	border: 1px solid var(--flxa-card-b); border-bottom: 0;
 }
-html body.flxa #adminmenu li.flxa-gh:hover { background: var(--flxa-card) !important; }
-html body.flxa #adminmenu li.flxa-gh:hover .separator::after { color: var(--flxa-text); }
 html body.flxa #adminmenu li.flxa-group .separator::after { font-size: 10.5px; letter-spacing: .07em; }
 html body.flxa #adminmenu > li.menu-top:not(.flxa-pin) {
-	margin: 0; padding: 0 6px; border-radius: 0; background-color: var(--flxa-card) !important;
+	margin: 0; padding: 0 6px; border-radius: 0;
 	border-left: 1px solid var(--flxa-card-b); border-right: 1px solid var(--flxa-card-b);
 }
 html body.flxa #adminmenu > li.menu-top.flxa-glast:not(.flxa-pin) { padding-bottom: 6px; border-radius: 0 0 12px 12px; border-bottom: 1px solid var(--flxa-card-b); }
@@ -1250,13 +1162,12 @@ html body.flxa #adminmenu li.flxa-gh.flxa-gpins { display: none; }
 }
 @media screen and (min-width: 783px) and (max-width: 960px) {
 }
-html body.flxa #adminmenu > li.flxa-pin { margin: 0 0 8px; padding: 0; border: 0; background: transparent !important; }
+html body.flxa #adminmenu > li.flxa-pin { margin: 0 0 8px; padding: 0; border: 0; }
 html body.flxa #adminmenu > li.flxa-pin > a.menu-top {
 	position: relative; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
 	min-height: 78px; height: 100%; padding: 10px 10px 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 650; line-height: 1.25;
-	background: var(--flxa-card); border: 1px solid var(--flxa-card-b); box-sizing: border-box;
+	border: 1px solid var(--flxa-card-b); box-sizing: border-box;
 }
-html body.flxa #adminmenu > li.flxa-pin > a.menu-top:hover { background: var(--flxa-card); border-color: var(--flxa-border-strong); }
 html body.flxa #adminmenu > li.flxa-pin div.wp-menu-image { width: 30px; height: 30px; border-radius: 9px; --flxa-logo-s: 30px; }
 html body.flxa #adminmenu > li.flxa-pin div.wp-menu-image::before { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
 html body.flxa #adminmenu > li.flxa-pin.flxa-lic div.wp-menu-image::before { -webkit-mask-size: 18px 18px; mask-size: 18px 18px; }
@@ -1266,40 +1177,34 @@ html body.flxa #adminmenu > li.flxa-pin:not(.flxa-pin-wide) > .flxa-subtoggle { 
 @media screen and (min-width: 961px) { html body.flxa:not(.folded) #adminmenu > li.flxa-pin:not(.flxa-pin-wide) > .wp-submenu { display: none !important; } }
 @media screen and (max-width: 782px) { html body.flxa #adminmenu > li.flxa-pin:not(.flxa-pin-wide) > .wp-submenu { display: none !important; } }
 html body.flxa #adminmenu > li.flxa-pin.current > a.menu-top, html body.flxa #adminmenu > li.flxa-pin.wp-has-current-submenu > a.menu-top {
-	background: var(--flxa-card); color: var(--flxa-text); border-color: color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-card-b)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--flxa-accent) 35%, transparent);
+	border-color: color-mix(in srgb, var(--flxa-accent-strong) 45%, var(--flxa-card-b));
 }
 /* Açık sayfanın alt menüsü olan kutucuk: tam satır kart */
-html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide { background: var(--flxa-card) !important; border: 1px solid color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-card-b)); border-radius: 12px; padding: 4px 6px 6px; }
-html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide > a.menu-top { height: auto; flex-direction: row; align-items: center; justify-content: flex-start; min-height: 40px; padding: 5px 8px; border: 0; box-shadow: none; background: transparent; }
+html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide { border: 1px solid color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-card-b)); border-radius: 12px; padding: 4px 6px 6px; }
+html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide > a.menu-top { height: auto; flex-direction: row; align-items: center; justify-content: flex-start; min-height: 40px; padding: 5px 8px; border: 0; }
 html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide div.wp-menu-name .awaiting-mod, html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide div.wp-menu-name .update-plugins { position: static; }
 html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide div.wp-menu-name { width: auto; flex: 1; }
 html body.flxa #adminmenu > li.flxa-pin.flxa-pin-wide .wp-submenu { padding-left: 38px !important; }
 
 /* Arama: kart gibi */
-html body.flxa #adminmenu li.flxa-side-head .flxa-search { background: var(--flxa-card); border-color: var(--flxa-card-b); border-radius: 11px; }
-html body.flxa #adminmenu li.flxa-side-head .flxa-fold-btn { width: 32px; height: 32px; border-radius: 9px; background: var(--flxa-card); border: 1px solid var(--flxa-card-b); color: var(--flxa-muted); }
-html body.flxa #adminmenu li.flxa-side-head .flxa-fold-btn:hover { color: var(--flxa-text); border-color: var(--flxa-border-strong); }
+html body.flxa #adminmenu li.flxa-side-head .flxa-search { border-color: var(--flxa-card-b); border-radius: 11px; }
+html body.flxa #adminmenu li.flxa-side-head .flxa-fold-btn { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--flxa-card-b); }
 
 /* Alt kısım: kişi kartı + tema seçici */
 html body.flxa #adminmenu li.flxa-side-foot { border-top: 0; padding-top: 10px; }
 html body.flxa #adminmenu li.flxa-side-foot .flxa-side-link { padding: 6px 10px; font-size: 12.5px; }
 html body.flxa .flxa-user { background: var(--flxa-card); border: 1px solid var(--flxa-card-b); border-radius: 12px; padding: 6px 8px 6px 6px; gap: 8px; }
 html body.flxa .flxa-user-link { padding: 2px; }
-html body.flxa #adminmenu li.flxa-side-foot a.flxa-user-link:hover { background: transparent !important; }
-html body.flxa .flxa-user-link:hover .flxa-user-text strong { color: var(--flxa-accent-strong); }
 html body.flxa .flxa-avatar { width: 34px; height: 34px; }
 
 
 /* Daraltılmış menü: sabitlenenler simge, her grup tek simge (üstüne gelince öğeleri yanda) */
 @media screen and (min-width: 783px) {
 	body.flxa.folded #adminmenu > li.flxa-pin div.wp-menu-name .awaiting-mod, body.flxa.folded #adminmenu > li.flxa-pin div.wp-menu-name .update-plugins { position: absolute; left: auto; top: 0; right: 4px; }
-	body.flxa.folded #adminmenu li.flxa-gh.is-closed:hover .flxa-gmore, body.flxa.folded #adminmenu li.flxa-gh.is-open .flxa-gmore { background: var(--flxa-card); color: var(--flxa-accent-strong); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
-	body.flxa.folded #adminmenu li.flxa-gh.has-current .flxa-gmore { color: var(--flxa-accent-strong); background: color-mix(in srgb, var(--flxa-accent) 12%, transparent); }
 	body.flxa.folded .flxa-user { background: transparent; border: 0; padding: 0; }
-	body.flxa.folded #adminmenu li.flxa-side-head .flxa-search { border: 0; background: transparent; }
+	body.flxa.folded #adminmenu li.flxa-side-head .flxa-search { border: 0; }
 }
 @media screen and (min-width: 783px) and (max-width: 960px) {
-	body.flxa.auto-fold #adminmenu li.flxa-gh.has-current .flxa-gmore { color: var(--flxa-accent-strong); background: color-mix(in srgb, var(--flxa-accent) 12%, transparent); }
 	body.flxa.auto-fold .flxa-user { background: transparent; border: 0; padding: 0; }
 }
 /* Daraltılmış menüdeki grup listesinde de renkli simge kutusu */
@@ -1316,40 +1221,20 @@ html body.flxa .flxa-avatar { width: 34px; height: 34px; }
 	body.flxa.folded #adminmenu .wp-submenu::before { content: ""; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; background: var(--flxa-surface); border-left: 1px solid var(--flxa-border); border-bottom: 1px solid var(--flxa-border); transform: rotate(45deg); border-radius: 0 0 0 3px; }
 	/* Alt menüsü olmayan öğede (yalnız başlık) açılır kart yok: adı ipucu olarak çıkar */
 	body.flxa.folded #adminmenu li.menu-top:not(.wp-has-submenu) > .wp-submenu { display: none !important; }
-	body.flxa.folded #adminmenu li.menu-top.opensub > a.menu-top, body.flxa.folded #adminmenu li.menu-top:hover > a.menu-top { background: var(--flxa-card); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
 }
 @media screen and (max-width: 782px) {
 	html body.flxa #adminmenu > li.menu-top:not(.flxa-pin) > a.menu-top { min-height: 44px; }
 	html body.flxa #adminmenu > li.menu-top:not(.flxa-pin) > .flxa-subtoggle { top: 2px; right: 8px; width: 40px; height: 40px; }
 }
 @media screen and (min-width: 961px), screen and (max-width: 782px) {
-	html body.flxa:not(.folded) #adminmenu > li.menu-top > .wp-submenu, html body.flxa:not(.folded) #adminmenu > li.menu-top > .wp-submenu li { background: transparent !important; }
-}
+	}
 
 /* ═════════ 1.4.1 ═════════ */
-:root { --flxa-hover: color-mix(in srgb, var(--flxa-accent) 6%, var(--flxa-card, #fff)); --flxa-sel: color-mix(in srgb, var(--flxa-accent) 10%, var(--flxa-card, #fff)); }
-html.flxa-dark { --flxa-hover: color-mix(in srgb, var(--flxa-accent) 10%, var(--flxa-card)); --flxa-sel: color-mix(in srgb, var(--flxa-accent) 18%, var(--flxa-card)); }
-/* Hafif üzerine gelme: koyu gri yerine çok açık yeşil, yumuşak geçiş */
-html body.flxa #adminmenu a.menu-top, html body.flxa #adminmenu .wp-submenu a, #flxa-gfly a.flxa-gfly-item { transition: background-color .15s ease, color .15s ease; }
-html body.flxa #adminmenu > li.menu-top:not(.flxa-pin):hover > a.menu-top,
-html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).opensub > a.menu-top,
-html body.flxa #adminmenu > li.menu-top:not(.flxa-pin) > a.menu-top:focus { background: var(--flxa-hover); color: var(--flxa-text); }
-html body.flxa #adminmenu .wp-submenu a:hover, html body.flxa #adminmenu .wp-submenu a:focus { background: var(--flxa-hover); color: var(--flxa-text); }
-#flxa-gfly a.flxa-gfly-item:hover, #flxa-gfly a.flxa-gfly-item:focus-visible { background: var(--flxa-hover); }
-html body.flxa #adminmenu > li.flxa-pin:not(.flxa-pin-wide) > a.menu-top:hover { background: var(--flxa-hover); border-color: color-mix(in srgb, var(--flxa-accent) 25%, var(--flxa-card-b)); }
-html body.flxa #adminmenu li.flxa-gh.is-closed:hover { background: var(--flxa-hover) !important; border-color: var(--flxa-card-b); }
-@media screen and (min-width: 783px) {
-	body.flxa.folded #adminmenu li.menu-top.opensub > a.menu-top, body.flxa.folded #adminmenu li.menu-top:hover > a.menu-top { background: var(--flxa-hover); box-shadow: none; }
-	body.flxa.folded #adminmenu li.flxa-gh.is-closed:hover .flxa-gmore, body.flxa.folded #adminmenu li.flxa-gh.is-open .flxa-gmore { background: var(--flxa-hover); box-shadow: none; }
-}
 /* ReUI Nova SidebarMenuSub / SidebarMenuSubButton on WordPress menu markup.
    Keep the accordion and the mobile Sheet on the same active-row treatment. */
 html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).current > a.menu-top,
 html body.flxa #adminmenu > li.menu-top:not(.flxa-pin).wp-has-current-submenu > a.menu-top {
-	background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600;
-}
-html body.flxa #adminmenu > li.wp-has-current-submenu:not(.flxa-pin, .flxa-sub-shut):has(.wp-submenu li.current) > a.menu-top:not(:hover, :focus) {
-	background: transparent; color: var(--flxa-text);
+	font-weight: 600;
 }
 html body.flxa #adminmenu .wp-submenu li > a {
 	display: flex; align-items: center; gap: 8px; min-width: 0; border-radius: 6px;
@@ -1357,9 +1242,8 @@ html body.flxa #adminmenu .wp-submenu li > a {
 html body.flxa #adminmenu .wp-submenu li.current > a,
 html body.flxa #adminmenu .wp-submenu li > a[aria-current="page"],
 #flxa-gfly a.flxa-gfly-item[aria-current="page"] {
-	background: var(--flxa-sel); color: var(--flxa-accent-strong); font-weight: 600;
+	font-weight: 600;
 }
-html body.flxa #adminmenu .wp-submenu a:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -2px; }
 /* Inline submenus only. A folded menu uses a separate flyout. */
 @media screen and (min-width: 961px) {
 	body.flxa:not(.folded) #adminmenu { --flxa-sub-inline: 1; }
@@ -1394,19 +1278,14 @@ html body.flxa #adminmenu li.flxa-group .separator::after { font-weight: 500; }
 html body.flxa #adminmenu li.flxa-gh.is-closed .separator::after { font-weight: 500; }
 html body.flxa #adminmenu li.flxa-gh.is-closed .flxa-gcount { font-weight: 500; }
 /* "Menüyü düzenle" menünün en sonunda (sabit değil) */
-body.flxa #adminmenu > li.flxa-side-edit { order: 89; list-style: none; margin: 10px 0 6px; padding: 0; background-color: var(--flxa-side) !important; }
+body.flxa #adminmenu > li.flxa-side-edit { order: 89; list-style: none; margin: 10px 0 6px; padding: 0; }
 html body.flxa #adminmenu li.flxa-side-edit .flxa-side-link { padding: 8px 12px; font-size: 12.5px; border-radius: 10px; }
-html body.flxa #adminmenu li.flxa-side-edit .flxa-side-link:hover { background: var(--flxa-hover) !important; color: var(--flxa-text) !important; }
 @media screen and (min-width: 783px) {
 	body.flxa.folded #adminmenu li.flxa-side-edit .flxa-side-link { justify-content: center; padding: 10px 0; }
 }
 /* Altta çıkış düğmesi */
-.flxa-logout-btn.flxa-icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 0; background: transparent; color: var(--flxa-muted) !important; text-decoration: none; }
-.flxa-logout-btn.flxa-icon-btn:hover { background: color-mix(in srgb, var(--flxa-error) 10%, transparent) !important; color: var(--flxa-error) !important; }
+.flxa-logout-btn.flxa-icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 0; text-decoration: none; }
 .flxa-logout-btn .flxa-ico { width: 17px; height: 17px; }
-/* WordPress'in üzerine gelince soldaki koyu çizgisi yok */
-html body.flxa #adminmenu li.menu-top:hover > a.menu-top, html body.flxa #adminmenu li.opensub > a.menu-top, html body.flxa #adminmenu li > a.menu-top:focus:not(:focus-visible),
-html body.flxa #adminmenu .wp-submenu a:hover, html body.flxa #adminmenu .wp-submenu a:focus:not(:focus-visible) { box-shadow: none !important; }
 #flxa-gfly .flxa-gfly-bg { background-size: 18px 18px; background-color: var(--flxa-surface-2); }
 html body.flxa #adminmenu .flxa-user .flxa-logout-btn { display: inline-flex !important; align-self: center; align-items: center; justify-content: center; }
 /* Dar ekranda (otomatik daralma) ve daraltılmış menüde alt menü kartı yalnız üzerine gelinen öğede açılır.
@@ -1421,8 +1300,6 @@ html body.flxa #adminmenu .flxa-user .flxa-logout-btn { display: inline-flex !im
 	body.flxa.auto-fold #adminmenu li.menu-top:not(.wp-has-submenu) > .wp-submenu { display: none !important; }
 	body.flxa.auto-fold #adminmenu .wp-submenu { overflow: visible; margin-left: 14px !important; }
 	body.flxa.auto-fold #adminmenu .wp-submenu::before { content: ""; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; background: var(--flxa-surface); border-left: 1px solid var(--flxa-border); border-bottom: 1px solid var(--flxa-border); transform: rotate(45deg); border-radius: 0 0 0 3px; }
-	body.flxa.auto-fold #adminmenu li.menu-top.opensub > a.menu-top, body.flxa.auto-fold #adminmenu li.menu-top:hover > a.menu-top { background: var(--flxa-hover); box-shadow: none; }
-	body.flxa.auto-fold #adminmenu li.flxa-gh.is-closed:hover .flxa-gmore, body.flxa.auto-fold #adminmenu li.flxa-gh.is-open .flxa-gmore { background: var(--flxa-hover); color: var(--flxa-accent-strong); }
 	body.flxa.auto-fold #adminmenu li.flxa-side-edit .flxa-side-link { justify-content: center; padding: 10px 0; }
 }
 
@@ -1457,13 +1334,6 @@ body.flxa #adminmenu div.wp-menu-image.flxa-svgmask::before {
 	background-color: var(--flxa-t, var(--flxa-muted));
 }
 
-/* Dokunmatik ekranda yan menü: dokunulan öğede hover/odak rengi takılı kalmaz; yalnız geçerli sayfa vurgulu */
-@media (hover: none) {
-	html body.flxa #adminmenu > li.menu-top:not(.flxa-pin):not(.opensub):hover > a.menu-top,
-	html body.flxa #adminmenu > li.menu-top:not(.flxa-pin) > a.menu-top:focus:not(:focus-visible),
-	html body.flxa #adminmenu .wp-submenu li:not(.current) > a:hover,
-	html body.flxa #adminmenu .wp-submenu li:not(.current) > a:focus:not(:focus-visible) { background: transparent; }
-}
 /* Telefonda yan menü açıkken AI düğmesi menünün üstüne binmez */
 @media screen and (max-width: 782px) {
 	body.flxa:has(#wpwrap.wp-responsive-open) #flxai-host { visibility: hidden; }
@@ -1472,7 +1342,7 @@ body.flxa #adminmenu div.wp-menu-image.flxa-svgmask::before {
 /* 1.7.0: tema düğmesinin menüsü (Açık / Koyu / Sistem). Tıklama açık ↔ koyu yapar. */
 body.flxa #wpadminbar #wp-admin-bar-flxa-mode .ab-sub-wrapper { min-width: 200px; right: 0; left: auto; }
 body.flxa #wpadminbar #wp-admin-bar-flxa-mode .flxa-mode-opt > .ab-item { display: flex !important; align-items: center; gap: 10px; height: auto; min-height: 34px; line-height: 1.3 !important; padding: 4px 12px !important; }
-body.flxa #wpadminbar #wp-admin-bar-flxa-mode .flxa-mode-opt .flxa-ico { color: var(--flxa-muted); flex: none; }
+body.flxa #wpadminbar #wp-admin-bar-flxa-mode .flxa-mode-opt .flxa-ico { flex: none; }
 body.flxa #wpadminbar #wp-admin-bar-flxa-mode .flxa-mode-opt .flxa-mode-l { flex: 1; }
 body.flxa #wpadminbar #wp-admin-bar-flxa-mode .flxa-mode-opt .flxa-ico:last-child { visibility: hidden; color: var(--flxa-accent-strong, var(--flxa-accent)); }
 body.flxa #wpadminbar #wp-admin-bar-flxa-mode .flxa-mode-opt.is-on .flxa-ico:last-child { visibility: visible; }
@@ -1527,11 +1397,8 @@ html.flxa-dark body.flxa:not(.flxa-appmode) .googlesitekit-logo__logo-text :is(p
 #flxa-gfly .flxa-gfly-head { flex: none; padding: 12px 14px 8px; text-transform: none; letter-spacing: normal; font-size: 13px; }
 #flxa-gfly .flxa-gfly-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 6px; scrollbar-width: thin; }
 #flxa-gfly a.flxa-gfly-item { min-height: 38px; box-sizing: border-box; }
-#flxa-gfly a.flxa-gfly-item[aria-current=page] { background: var(--flxa-accent-soft); color: var(--flxa-accent-strong); }
-#flxa-gfly a.flxa-gfly-item:focus-visible { outline: 2px solid var(--flxa-accent); outline-offset: -2px; }
 #flxa-gfly.is-right-rail::before { left: auto; right: -7px; border-left: 0; border-bottom: 0; border-top: 1px solid var(--flxa-border); border-right: 1px solid var(--flxa-border); }
 #flxa-gfly.is-right-rail::after { left: auto; right: -22px; }
-.flxa-fold-btn:focus-visible { outline: 2px solid var(--flxa-accent); outline-offset: 2px; }
 
 /* ───────────────────────── Tarih seçici (ortak flx-brand date/, flxDate) ─────────────────────────
  * input[type=date] görünmez kalır; yerine dropdown ile aynı görünen .flxa-date düğmesi gelir, takvim ortak .flx-dp. */
@@ -1544,7 +1411,6 @@ body.flxa .flxa-date {
 }
 body.flxa .flxa-date:hover { border-color: color-mix(in srgb, var(--flxa-accent) 45%, var(--flxa-border-strong)); }
 body.flxa .flxa-date:focus, body.flxa .flxa-date.is-open { outline: none; border-color: var(--flxa-accent); }
-body.flxa .flxa-date:focus-visible { box-shadow: 0 0 0 2px var(--flxa-focus); }
 body.flxa .flxa-date.is-empty .flxa-date-val { color: var(--flxa-muted); }
 body.flxa .flxa-date.is-invalid { border-color: var(--flxa-error); }
 body.flxa .flxa-date:disabled, body.flxa .flxa-date.is-readonly { background-color: var(--flxa-surface-2); color: var(--flxa-muted); cursor: default; }
@@ -1562,7 +1428,7 @@ body.flxa #wpadminbar #wp-admin-bar-flxa-notices > .ab-item { position: relative
 body.flxa #wpadminbar #wp-admin-bar-flxa-notices.has-err .flxa-ico,
 body.flxa #wpadminbar #wp-admin-bar-flxa-notices > .ab-item.has-err .flxa-ico { color: var(--flxa-error); }
 body.flxa #wpadminbar .flxa-ntc-badge { position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; pointer-events: none; }
-body.flxa #wpadminbar .flxa-ntc-badge.is-err { background: var(--flxa-error); color: #fff; }
+body.flxa #wpadminbar .flxa-ntc-badge.is-err { background: var(--flxa-danger); color: var(--flxa-on-danger); }
 body.flxa #wpadminbar .flxa-ntc-badge[hidden] { display: none; }
 body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none !important; } /* Flux App ayarları zil penceresinin dişlisinde */
 
@@ -1573,16 +1439,16 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-peek.is-out { opacity: 0; transform: translateY(-6px); }
 @keyframes flxa-peek-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .flxa-ntc-peek-x { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--flxa-muted); cursor: pointer; }
-.flxa-ntc-peek-x:hover, .flxa-ntc-peek-x:focus-visible { background: var(--flxa-accent-soft); color: var(--flxa-text); outline: none; }
+.flxa-ntc-peek-x:hover, .flxa-ntc-peek-x:focus-visible { background: var(--flxa-hover); color: var(--flxa-text); }
 .flxa-ntc-peek-x .flxa-ico { width: 14px; height: 14px; }
 .flxa-ntc-peek-t { position: absolute; top: 9px; left: 14px; font-weight: 600; font-size: 13px; }
 .flxa-ntc-peek-card { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-left: 3px solid var(--flxa-info); border-radius: 8px; background: var(--flxa-surface2, transparent); color: inherit; font: 13px/1.4 var(--flxa-font); text-align: left; cursor: pointer; }
-.flxa-ntc-peek-card:hover, .flxa-ntc-peek-card:focus-visible { background: var(--flxa-accent-soft); outline: none; }
+.flxa-ntc-peek-card:hover, .flxa-ntc-peek-card:focus-visible { background: var(--flxa-hover); }
 .flxa-ntc-peek-card.is-error { border-left-color: var(--flxa-error); }
 .flxa-ntc-peek-card.is-warning { border-left-color: var(--flxa-warn); }
 .flxa-ntc-peek-src { color: var(--flxa-muted); font-size: 11px; font-weight: 600; }
 .flxa-ntc-peek-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.flxa-ntc-peek-more { align-self: flex-start; padding: 2px 4px; border: 0; background: none; color: var(--flxa-accent); font: 600 12px/1.4 var(--flxa-font); cursor: pointer; }
+.flxa-ntc-peek-more { align-self: flex-start; padding: 2px 4px; border: 0; background: none; color: var(--flxa-accent-strong); font: 600 12px/1.4 var(--flxa-font); cursor: pointer; }
 .flxa-ntc-peek-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--flxa-accent); transform-origin: left; animation: flxa-peek-bar linear forwards; }
 .flxa-ntc-peek.is-paused .flxa-ntc-peek-bar { animation-play-state: paused; }
 @keyframes flxa-peek-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
@@ -1591,7 +1457,7 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-head > strong { flex: 1; font-size: 15px; font-weight: 700; }
 .flxa-ntc-acts { display: flex; align-items: center; gap: 4px; }
 .flxa-ntc-act { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 32px; justify-content: center; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--flxa-muted); font: 600 13px/1 var(--flxa-font); text-decoration: none; cursor: pointer; }
-.flxa-ntc-act:hover, .flxa-ntc-act:focus-visible { background: var(--flxa-accent-soft); color: var(--flxa-text); outline: none; }
+.flxa-ntc-act:hover, .flxa-ntc-act:focus-visible { background: var(--flxa-hover); color: var(--flxa-text); }
 .flxa-ntc-act[hidden] { display: none; }
 .flxa-ntc-list { overflow-y: auto; overscroll-behavior: contain; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .flxa-ntc-pop .flxa-ntc-list { flex: 1 1 auto; min-height: 0; }
@@ -1601,7 +1467,7 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 
 /* Uyarıların kendisi: eklentinin HTML'i olduğu gibi, kart görünümünde */
 .flxa-ntc-list > .flxa-ntc { position: relative; display: block !important; margin: 0 !important; padding: 10px 36px 10px 14px !important; border: 1px solid var(--flxa-border) !important; border-left: 4px solid var(--flxa-info) !important; border-radius: 10px !important; background: var(--flxa-surface) !important; color: var(--flxa-text) !important; box-shadow: none !important; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; max-width: none !important; width: auto !important; box-sizing: border-box; }
-.flxa-ntc-list > .flxa-ntc.notice-success, .flxa-ntc-list > .flxa-ntc.updated { border-left-color: #1a7f37 !important; }
+.flxa-ntc-list > .flxa-ntc.notice-success, .flxa-ntc-list > .flxa-ntc.updated { border-left-color: var(--flxa-success) !important; }
 .flxa-ntc-list > .flxa-ntc.notice-warning, .flxa-ntc-list > .flxa-ntc.update-nag { border-left-color: var(--flxa-warn) !important; }
 .flxa-ntc-list > .flxa-ntc.notice-error, .flxa-ntc-list > .flxa-ntc.error { border-left-color: var(--flxa-error) !important; }
 .flxa-ntc-list > .flxa-ntc p { margin: 4px 0 !important; padding: 0 !important; font-size: 13px !important; }
@@ -1615,9 +1481,9 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-list > .flxa-ntc[hidden] { display: none !important; }
 .flxa-ntc-list > .flxa-ntc.is-muted { opacity: .6; border-left-color: var(--flxa-border-strong) !important; }
 .flxa-ntc-mute { display: block; margin: 6px 0 2px; padding: 0; border: 0; background: none; color: var(--flxa-muted); font: 500 12px/1.4 var(--flxa-font); text-align: left; cursor: pointer; }
-.flxa-ntc-mute:hover, .flxa-ntc-mute:focus-visible { color: var(--flxa-text); text-decoration: underline; outline: none; }
+.flxa-ntc-mute:hover, .flxa-ntc-mute:focus-visible { color: var(--flxa-text); text-decoration: underline; }
 .flxa-ntc-list > .flxa-ntc > p.flxa-ntc-from { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 0; padding: 0; color: var(--flxa-muted); font: 500 12px/1.4 var(--flxa-font); }
-.flxa-ntc-from a { color: var(--flxa-accent); text-decoration: none; }
+.flxa-ntc-from a { color: var(--flxa-accent-strong); text-decoration: none; }
 .flxa-ntc-from a:hover, .flxa-ntc-from a:focus-visible { text-decoration: underline; }
 .flxa-ntc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 16px; border-top: 1px solid var(--flxa-border); color: var(--flxa-muted); font: 500 13px/1.3 var(--flxa-font); flex: none; }
 .flxa-ntc-foot[hidden] { display: none; }
@@ -1628,7 +1494,7 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 .flxa-ntc-x { position: absolute; top: 6px; right: 6px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--flxa-muted); cursor: pointer; opacity: 0; transition: opacity .12s, background .12s; }
 .flxa-ntc-x .flxa-ico { width: 15px; height: 15px; }
 .flxa-ntc-list > .flxa-ntc:hover > .flxa-ntc-x, .flxa-ntc-list > .flxa-ntc:focus-within > .flxa-ntc-x { opacity: 1; }
-.flxa-ntc-x:hover, .flxa-ntc-x:focus-visible { background: var(--flxa-accent-soft); color: var(--flxa-text); outline: none; }
+.flxa-ntc-x:hover, .flxa-ntc-x:focus-visible { background: var(--flxa-hover); color: var(--flxa-text); }
 @media (hover: none) { .flxa-ntc-x { opacity: 1; } }
 .flxa-ntc-list > .flxa-ntc.is-gone { opacity: 0; transform: translateX(12px); transition: opacity .2s, transform .2s; }
 
@@ -1662,6 +1528,11 @@ body.flxa.flxa-ntc-on #wpadminbar li#wp-admin-bar-flxapp-webpush { display: none
 		background: var(--flxa-surface, var(--flux-surface, #fff)) !important; color: var(--flxa-text, var(--flux-text, inherit));
 		box-shadow: 0 0 0 100vmax rgba(15, 23, 42, .38), 0 -8px 30px rgba(0, 0, 0, .18) !important;
 		animation: flxa-sheet-up .22s cubic-bezier(.2, .8, .2, 1);
+	}
+	/* Radix menüleri (ReUI DropdownMenu) transform ile taşınan bir sarmalayıcının içindedir; transform varken menünün "fixed"i
+	   ekrana değil sarmalayıcıya göredir (menü ince bir çubuğa dönüyordu). Telefonda sarmalayıcı da alta yerleşir. */
+	html body #wpbody [data-radix-popper-content-wrapper]:has(> [role=menu]:not(.flxa-nosheet)) {
+		inset: auto 0 0 !important; width: 100% !important; min-width: 0 !important; transform: none !important; z-index: 100120 !important;
 	}
 	html body #wpbody [role=menu]:not(.flxa-nosheet):not([aria-orientation=horizontal]):not([role=menu] [role=menu])::before,
 	html body #wpbody details[open] > :is([class*="menu"], [class*="pop"], [class*="drop"]):not(summary):not(.flxa-nosheet):not([role=menu])::before {
@@ -1804,7 +1675,7 @@ body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { res
 		display: flex; align-items: center; justify-content: center; gap: 0; width: 100%; padding-inline: 0;
 	}
 	html body.flxa.folded #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu) > a.menu-top {
-		position: relative; overflow: visible; background: transparent !important; box-shadow: none;
+		position: relative; overflow: visible;
 	}
 	html body.flxa.folded #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu) > a.menu-top::before {
 		content: ""; position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
@@ -1814,13 +1685,13 @@ body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { res
 	html body.flxa.folded #adminmenu > li.flxa-pin:is(.current, .wp-has-current-submenu) > a.menu-top::before { left: -1px; }
 	html body.flxa.folded #adminmenu li.flxa-gh.is-closed .flxa-gmore { height: 20px; }
 	/* Açık sayfanın alt menüsü olan kutucuk (pin-wide) daralmışken tam satır kart olmaz: ortalı simge; sağ boşluk/kart kenarı simgeyi kaydırıp kesmesin. */
-	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide { background: transparent !important; border: 0; padding: 0; border-radius: 0; }
+	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide { border: 0; padding: 0; border-radius: 0; }
 	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide > a.menu-top,
 	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide.flxa-has-toggle > a.menu-top { flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 10px 0; overflow: visible; }
 	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide > .flxa-subtoggle { display: none !important; }
 	html body.flxa.folded #adminmenu > li.flxa-pin.flxa-pin-wide div.wp-menu-name { flex: none; width: 100%; }
 	html body.flxa.folded #adminmenu > li.flxa-pin:is(.current, .wp-has-current-submenu) > a.menu-top {
-		background: var(--flxa-card) !important; border: 1px solid var(--flxa-card-b);
+		border: 1px solid var(--flxa-card-b);
 	}
 	/* Üst kısım açıkken de daralmışken de aynı yükseklikte (126 px): logo, daralt düğmesi ve arama alt alta, sıkı. */
 	html body.flxa.folded #adminmenu li.flxa-side-head { row-gap: 4px; }
@@ -1840,7 +1711,7 @@ body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { res
 		display: flex; align-items: center; justify-content: center; gap: 0; width: 100%; padding-inline: 0;
 	}
 	html body.flxa.auto-fold #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu) > a.menu-top {
-		position: relative; overflow: visible; background: transparent !important; box-shadow: none;
+		position: relative; overflow: visible;
 	}
 	html body.flxa.auto-fold #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu) > a.menu-top::before {
 		content: ""; position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
@@ -1850,13 +1721,13 @@ body.flxa:not(.flxa-appmode) #wpbody-content textarea:not(.wp-editor-area) { res
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin:is(.current, .wp-has-current-submenu) > a.menu-top::before { left: -1px; }
 	html body.flxa.auto-fold #adminmenu li.flxa-gh.is-closed .flxa-gmore { height: 20px; }
 	/* Açık sayfanın alt menüsü olan kutucuk (pin-wide) daralmışken tam satır kart olmaz: ortalı simge; sağ boşluk/kart kenarı simgeyi kaydırıp kesmesin. */
-	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide { background: transparent !important; border: 0; padding: 0; border-radius: 0; }
+	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide { border: 0; padding: 0; border-radius: 0; }
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide > a.menu-top,
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide.flxa-has-toggle > a.menu-top { flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 10px 0; overflow: visible; }
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide > .flxa-subtoggle { display: none !important; }
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin.flxa-pin-wide div.wp-menu-name { flex: none; width: 100%; }
 	html body.flxa.auto-fold #adminmenu > li.flxa-pin:is(.current, .wp-has-current-submenu) > a.menu-top {
-		background: var(--flxa-card) !important; border: 1px solid var(--flxa-card-b);
+		border: 1px solid var(--flxa-card-b);
 	}
 	/* Üst kısım açıkken de daralmışken de aynı yükseklikte (126 px): logo, daralt düğmesi ve arama alt alta, sıkı. */
 	html body.flxa.auto-fold #adminmenu li.flxa-side-head { row-gap: 4px; }
@@ -1874,11 +1745,8 @@ body.flxa #adminmenu div.wp-menu-image.flxa-svgmask > svg,
 body.flxa #adminmenu div.wp-menu-image.svg-icon { color: var(--flxa-t, var(--flxa-muted)); }
 body.flxa #adminmenu div.wp-menu-image.svg-icon > svg { display: block; width: 18px; height: 18px; flex: none; }
 body.flxa #adminmenu li:not(.flxa-lic):not(.flxa-letter) div.wp-menu-image.svg-icon::before { content: none !important; }
-body.flxa #wpadminbar .ab-icon.svg-icon { color: var(--flxa-muted); float: none; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+body.flxa #wpadminbar .ab-icon.svg-icon { float: none; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 body.flxa #wpadminbar .ab-icon.svg-icon svg { width: 20px; height: 20px; display: block; }
-body.flxa #wpadminbar:not(.mobile) li:hover > .ab-item .ab-icon.svg-icon,
-body.flxa #wpadminbar .ab-top-menu > li > .ab-item:focus .ab-icon.svg-icon { color: var(--flxa-text); }
-body.flxa #wpadminbar .quicklinks li div.blavatar { color: var(--flxa-muted); }
 body.flxa #collapse-button .collapse-button-icon svg { width: 20px; height: 20px; display: block; }
 @media screen and (max-width: 782px) {
 	html body.flxa #wpadminbar #wp-toolbar > ul > li > .ab-item .ab-icon.svg-icon { width: 52px; height: 46px; margin: 0 !important; padding: 0 !important; }
@@ -1930,8 +1798,7 @@ body.flxa #flxa-sidebar-portal #adminmenuwrap {
 	border-radius: 10px; padding: 0; border: 1px solid var(--flxa-card-b);
 	color: var(--flxa-muted); background: var(--flxa-card); cursor: pointer;
 }
-#flxa-sidebar-portal .flxa-sidebar-close:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
-#flxa-sidebar-portal .flxa-sidebar-close:focus-visible { outline: 2px solid var(--flxa-accent); outline-offset: 2px; }
+#flxa-sidebar-portal .flxa-sidebar-close:hover { background: var(--flxa-hover); color: var(--flxa-text); }
 #flxa-sidebar-portal .flxa-resizer,
 body.flxa:has(#flxa-sidebar-portal .flxa-sidebar-sheet) #flxa-scrim { display: none; }
 
@@ -1945,4 +1812,233 @@ body.flxa:has(#flxa-sidebar-portal .flxa-sidebar-sheet) #flxa-scrim { display: n
 #flxa-sidebar-portal [data-slot="sheet-overlay"][data-state="closed"] { animation: flxa-reui-fade-out .18s ease-in forwards; }
 @media (prefers-reduced-motion: reduce) {
 	#flxa-sidebar-portal [data-state] { animation: none !important; }
+}
+/* ═════════ Durumlar: üzerine gelme, basılı, seçili, odak (tek yer) ═════════ 
+ * Values: tokens.css (--flxa-hover, -press, -sel, -sel-hover, -accent-hover, -accent-active, -focus, -t-color).
+ * States and the reasoning: docs/flx-admin/TEMA.md. Test: tools/tests/admin-theme.
+ *
+ * Menu and admin bar. WordPress ships nine colour schemes whose rules name every state of the menu
+ * (up to "#adminmenu .wp-has-current-submenu.opensub .wp-submenu li.current a:hover": 1 id, 5 classes) and new versions add more.
+ * Answering them one by one always misses one. So here a state never sets a colour, only the variables --m-* / --b-*, which no
+ * scheme knows; one "paint" rule per part reads them. The paint selectors carry ":is(#adminmenu, #_._._._._._._._._._)":
+ * the second branch matches nothing, but :is() takes its weight (1 id, 9 classes), more than any scheme rule can reach.
+ * A plugin that colours its own item by id ("#adminmenu #toplevel_page_x", "#wpadminbar #wp-admin-bar-x") still wins.
+ * The state selectors sit in :where(): order alone decides, last one wins. */
+
+/* 1. Menu: which state has which colours */
+:where(#adminmenu, #flxa-gfly) :where(a, button, .flxa-gmore) { --m-fg: var(--flxa-text); --m-bg: transparent; --m-ring: none; }
+:where(#adminmenu) :where(.wp-submenu a, .flxa-side-link, .flxa-subtoggle, .flxa-fold-btn, .flxa-search, .flxa-logout-btn, #collapse-button, .flxa-gmore) { --m-fg: var(--flxa-muted); }
+:where(#adminmenu) :where(.flxa-search, .flxa-fold-btn, .flxa-pin:not(.flxa-pin-wide) > a.menu-top) { --m-bg: var(--flxa-card); }
+:where(#adminmenu > li) { --m-li: transparent; }
+:where(#adminmenu) > :where(.flxa-gh, .menu-top:not(.flxa-pin), .flxa-pin-wide) { --m-li: var(--flxa-card); }
+:where(#adminmenu) > :where(.flxa-side-head, .flxa-side-foot, .flxa-side-edit) { --m-li: var(--flxa-side); }
+/* selected; when the selected page is listed below its parent, only the page is filled */
+:where(#adminmenu) :where(li.current > a.menu-top, li.wp-has-current-submenu > a.menu-top, .wp-submenu li.current > a, .wp-submenu a[aria-current="page"]),
+:where(#flxa-gfly) :where(a[aria-current="page"]) { --m-fg: var(--flxa-accent-strong); --m-bg: var(--flxa-sel); }
+:where(#adminmenu) > :where(li.wp-has-current-submenu:not(.flxa-sub-shut):has(.wp-submenu li.current), li.flxa-pin-wide) > :where(a.menu-top) { --m-fg: var(--flxa-text); --m-bg: transparent; }
+:where(#adminmenu) > :where(li.flxa-pin:not(.flxa-pin-wide):is(.current, .wp-has-current-submenu)) > :where(a.menu-top) { --m-fg: var(--flxa-text); --m-bg: var(--flxa-card); --m-ring: 0 0 0 1px color-mix(in srgb, var(--flxa-accent-strong) 35%, transparent); }
+:where(#adminmenu) :where(li.flxa-gh.has-current) :where(.flxa-gmore) { --m-fg: var(--flxa-accent-strong); --m-bg: var(--flxa-sel); }
+/* folded: the icon's own strip marks the selected page */
+@media screen and (min-width: 783px) {
+	:where(body.folded #adminmenu) > :where(li:not(.flxa-pin):is(.current, .wp-has-current-submenu)) > :where(a.menu-top) { --m-bg: transparent; }
+	:where(body.folded #adminmenu) > :where(li.flxa-pin) > :where(a.menu-top) { --m-bg: var(--flxa-card); --m-ring: none; }
+	:where(body.folded #adminmenu) > :where(li.flxa-pin-wide) { --m-li: transparent; }
+	:where(body.folded #adminmenu) :where(.flxa-search) { --m-bg: transparent; }
+}
+@media screen and (min-width: 783px) and (max-width: 960px) {
+	:where(body.auto-fold #adminmenu) > :where(li:not(.flxa-pin):is(.current, .wp-has-current-submenu)) > :where(a.menu-top) { --m-bg: transparent; }
+	:where(body.auto-fold #adminmenu) > :where(li.flxa-pin) > :where(a.menu-top) { --m-bg: var(--flxa-card); --m-ring: none; }
+	:where(body.auto-fold #adminmenu) > :where(li.flxa-pin-wide) { --m-li: transparent; }
+	:where(body.auto-fold #adminmenu) :where(.flxa-search) { --m-bg: transparent; }
+}
+/* pointer on it (a touch leaves no hover behind), its flyout open, or keyboard focus */
+:where(#adminmenu, #flxa-gfly) :where(a, button):where(:focus-visible),
+:where(#adminmenu) > :where(li.is-open) > :where(a.menu-top, .flxa-gmore) { --m-fg: var(--flxa-text); --m-bg: var(--flxa-hover); }
+@media (hover: hover) {
+	:where(#adminmenu, #flxa-gfly) :where(a, button):where(:hover),
+	:where(#adminmenu) > :where(li.flxa-gh.is-closed:hover) > :where(.flxa-gmore) { --m-fg: var(--flxa-text); --m-bg: var(--flxa-hover); }
+	:where(#adminmenu) > :where(li.flxa-gh.is-closed:hover) { --m-li: var(--flxa-hover); }
+}
+@media screen and (min-width: 783px) { :where(body.folded #adminmenu) > :where(li.menu-top:hover, li.opensub) > :where(a.menu-top) { --m-fg: var(--flxa-text); --m-bg: var(--flxa-hover); } }
+@media screen and (min-width: 783px) and (max-width: 960px) { :where(body.auto-fold #adminmenu) > :where(li.menu-top:hover, li.opensub) > :where(a.menu-top) { --m-fg: var(--flxa-text); --m-bg: var(--flxa-hover); } }
+:where(#adminmenu) :where(.wp-submenu li.current > a, .wp-submenu a[aria-current="page"], li.current:not(.flxa-pin) > a.menu-top):where(:hover, :focus-visible),
+:where(#flxa-gfly) :where(a[aria-current="page"]):where(:hover, :focus-visible) { --m-fg: var(--flxa-accent-strong); --m-bg: var(--flxa-sel-hover); }
+:where(#adminmenu, #flxa-gfly) :where(a, button):where(:active) { --m-bg: var(--flxa-press); }
+/* not rows: the brand has no plate, the person card is one already, signing out is red */
+:where(#adminmenu) :where(.flxa-brand, .flxa-user-link) { --m-bg: transparent; }
+:where(#adminmenu) :where(.flxa-user-link):where(:hover, :focus-visible) { --m-fg: var(--flxa-accent-strong); }
+:where(#adminmenu) :where(.flxa-logout-btn):where(:hover, :focus-visible, :active) { --m-fg: var(--flxa-error); --m-bg: var(--flxa-error-soft); }
+
+/* 2. Menu: paint */
+body.flxa :is(#adminmenu, #flxa-gfly, #_._._._._._._._._._) :is(a, button, .flxa-gmore):not(.flxa-app) {
+	color: var(--m-fg); background-color: var(--m-bg); box-shadow: var(--m-ring);
+	transition: color var(--flxa-t-color), background-color var(--flxa-t-color), border-color var(--flxa-t-color), transform .15s;
+}
+body.flxa :is(#adminmenu, #flxa-gfly, #_._._._._._._._._._) :is(a, button, li.flxa-gh):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -2px; }
+body.flxa :is(#adminmenu, #_._._._._._._._._._) > li { color: var(--flxa-text); background-color: var(--m-li); }
+body.flxa :is(#adminmenu, #adminmenuback, #adminmenuwrap, #_._._._._._._._._._) { background-color: var(--flxa-side); }
+body.flxa :is(#adminmenu, #_._._._._._._._._._) .wp-submenu { background-color: var(--flxa-sub-bg); }
+body.flxa :is(#adminmenu, #_._._._._._._._._._) .wp-submenu .wp-submenu-head { color: var(--flxa-text); background-color: transparent; box-shadow: none; }
+body.flxa :is(#adminmenu, #_._._._._._._._._._) li.wp-has-submenu::after { border-right-color: var(--flxa-sub-bg); }
+body.flxa :is(#adminmenu, #_._._._._._._._._._) div.wp-menu-image { color: #fff; } /* on its own coloured tile, in both modes */
+body.flxa :is(#adminmenu, #flxa-gfly, #_._._._._._._._._._) :is(.awaiting-mod, .update-plugins, .menu-counter) { color: var(--flxa-on-accent); background-color: var(--flxa-accent); }
+@media (hover: hover) { body.flxa #adminmenu li.flxa-gh:hover .separator::after { color: var(--flxa-text); } }
+
+/* 3. Admin bar: the same in two steps */
+:where(#wpadminbar) { --b-fg: var(--flxa-text); --b-ico: var(--flxa-muted); --b-bg: transparent; }
+:where(#wpadminbar) :where(.ab-item) { --b-fg: var(--flxa-text); --b-ico: var(--flxa-muted); --b-bg: transparent; }
+:where(#wpadminbar) :where(li:hover > .ab-item, li.hover > .ab-item, .ab-item:focus) { --b-ico: var(--flxa-text); --b-bg: var(--flxa-hover); }
+:where(#wpadminbar) :where(.ab-item):where(:active) { --b-bg: var(--flxa-press); }
+:where(#wpadminbar) :where(#wp-admin-bar-recovery-mode .ab-item) { --b-fg: var(--flxa-warn); --b-ico: var(--flxa-warn); --b-bg: var(--flxa-warn-soft); }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) { color: var(--flxa-text); background-color: var(--flxa-side); }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) :is(.ab-item, .menupop ul li a, #wp-admin-bar-menu-toggle a) { color: var(--b-fg); background-color: var(--b-bg); transition: color var(--flxa-t-color), background-color var(--flxa-t-color); }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) .ab-top-menu > li { background-color: transparent; }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) :is(.ab-icon, .blavatar, .ab-item > .flxa-ico),
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) .ab-item::before,
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) .ab-item::after,
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) .ab-icon::before,
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) #adminbarsearch::before,
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) #wp-admin-bar-menu-toggle .ab-icon { color: var(--b-ico); }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) > #wp-toolbar :is(span.ab-label:not(.awaiting-mod, .flxa-badge), span.noticon) { color: inherit; }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) .menupop .ab-sub-wrapper { background-color: var(--flxa-surface); }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) .quicklinks .menupop :is(ul.ab-sub-secondary, ul.ab-sub-secondary .ab-submenu) { background-color: var(--flxa-surface-2); }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) #wp-admin-bar-user-info :is(.display-name, .howdy, .username) { color: inherit; }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) #wp-admin-bar-recovery-mode { background-color: var(--flxa-warn-soft); }
+body.flxa :is(#wpadminbar, #_._._._._._._._._._) :is(a, .ab-item):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -2px; }
+body.flxa #wpadminbar #wp-admin-bar-flxa-notices > .ab-item.has-err .flxa-ico { color: var(--flxa-error); }
+
+/* 4. Page: WordPress's own accent. Components, core buttons and fields read these; the colour scheme only fills them in when Flux Admin is off. */
+body.flxa.flxa {
+	--wp-admin-theme-color: var(--flxa-accent-wp);
+	--wp-admin-theme-color-darker-10: color-mix(in srgb, var(--flxa-accent-wp) 92%, var(--flxa-text));
+	--wp-admin-theme-color-darker-20: color-mix(in srgb, var(--flxa-accent-wp) 84%, var(--flxa-text));
+}
+
+/* 5. Buttons. Quiet ones change their plate, never their text; filled ones move one tone. */
+body.flxa:not(.flxa-appmode) :is(.button, .button-secondary, .page-title-action, .flxa-btn, .show-settings, .flxa-pf-cbtn, .flxa-pf-reset) { transition: color var(--flxa-t-color), background-color var(--flxa-t-color), border-color var(--flxa-t-color), box-shadow var(--flxa-t-color); }
+body.flxa:not(.flxa-appmode) :is(.button, .button-secondary, .page-title-action, .flxa-btn):is(:hover, :focus),
+body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings:is(:hover, :focus) { background: var(--flxa-hover); border-color: color-mix(in srgb, var(--flxa-accent-strong) 30%, var(--flxa-border-strong)); color: var(--flxa-text); box-shadow: none; }
+body.flxa:not(.flxa-appmode) :is(.button, .button-secondary, .page-title-action, .flxa-btn):active,
+body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings:active { background: var(--flxa-press); border-color: color-mix(in srgb, var(--flxa-accent-strong) 30%, var(--flxa-border-strong)); color: var(--flxa-text); box-shadow: none; }
+body.flxa:not(.flxa-appmode) .button.active:not(.button-primary),
+body.flxa:not(.flxa-appmode) :is(.button:not(.button-primary)[aria-pressed="true"], .flxa-btn[aria-expanded="true"]),
+body.flxa:not(.flxa-appmode) #screen-meta-links .screen-meta-active.show-settings { background: var(--flxa-sel); border-color: color-mix(in srgb, var(--flxa-accent-strong) 45%, var(--flxa-border-strong)); color: var(--flxa-accent-strong); }
+body.flxa:not(.flxa-appmode) .button.active:not(.button-primary):hover,
+body.flxa:not(.flxa-appmode) :is(.button:not(.button-primary)[aria-pressed="true"], .flxa-btn[aria-expanded="true"]):hover { background: var(--flxa-sel-hover); }
+body.flxa:not(.flxa-appmode) :is(.button-primary, .button.button-primary, .flxa-btn.flxa-btn-primary):is(:hover, :focus) { background: var(--flxa-accent-hover); border-color: var(--flxa-accent-hover); color: var(--flxa-on-accent); }
+body.flxa:not(.flxa-appmode) :is(.button-primary, .button.button-primary, .flxa-btn.flxa-btn-primary):focus:not(:hover) { background: var(--flxa-accent); border-color: var(--flxa-accent); }
+body.flxa:not(.flxa-appmode) :is(.button-primary, .button.button-primary, .flxa-btn.flxa-btn-primary):active { background: var(--flxa-accent-active); border-color: var(--flxa-accent-active); color: var(--flxa-on-accent); }
+body.flxa:not(.flxa-appmode) :is(.button, .button-secondary, .button-primary):is(:disabled, .disabled, .button-disabled, [aria-disabled="true"]) { background: var(--flxa-surface-2); border-color: var(--flxa-border); color: color-mix(in srgb, var(--flxa-muted) 75%, var(--flxa-surface-2)); box-shadow: none; text-shadow: none; cursor: default; }
+/* text buttons */
+body.flxa:not(.flxa-appmode) .button-link { color: var(--flxa-accent-strong); background: transparent; border-color: transparent; }
+body.flxa:not(.flxa-appmode) :is(.button-link, .button.button-link):is(:hover, :focus, :active) { color: var(--flxa-link-hover); background: transparent; border-color: transparent; box-shadow: none; }
+body.flxa:not(.flxa-appmode) :is(.button-link-delete, .button-link.button-link-delete, .delete-link, a.submitdelete, .row-actions .delete a, .row-actions .trash a, .row-actions .spam a, .delete-attachment, .trash-attachment, a.delete-theme):where(:not(.editor-styles-wrapper *)) { color: var(--flxa-error); }
+body.flxa:not(.flxa-appmode) :is(.button-link-delete, .button-link.button-link-delete, .delete-link, a.submitdelete, .row-actions .delete a, .row-actions .trash a, .row-actions .spam a, .delete-attachment, .trash-attachment, a.delete-theme):where(:not(.editor-styles-wrapper *)):is(:hover, :focus, :active) { color: color-mix(in srgb, var(--flxa-error) 82%, var(--flxa-text)); }
+body.flxa:not(.flxa-appmode) :is(.button.button-link-delete, .button-danger, .button.delete-theme):is(:hover, :focus) { background: var(--flxa-error-soft); border-color: color-mix(in srgb, var(--flxa-error) 45%, var(--flxa-border-strong)); color: var(--flxa-error); }
+
+/* 6. Tabs, filters, rows */
+body.flxa:not(.flxa-appmode) :is(.nav-tab, .health-check-tab, .privacy-settings-tab, .filter-links li > a, .subsubsub a, .media-router .media-menu-item, .media-menu .media-menu-item, .tablenav-pages a, .handlediv, .handle-order-higher, .handle-order-lower, .notice-dismiss, .view-switch a) { transition: color var(--flxa-t-color), background-color var(--flxa-t-color), border-color var(--flxa-t-color); }
+body.flxa:not(.flxa-appmode) .nav-tab:is(:hover, :focus):not(.nav-tab-active) { background: var(--flxa-hover); color: var(--flxa-text); }
+body.flxa:not(.flxa-appmode) :is(.health-check-tab, .privacy-settings-tab) { color: var(--flxa-muted); }
+body.flxa:not(.flxa-appmode) :is(.health-check-tab, .privacy-settings-tab):is(.active, :hover, :focus) { color: var(--flxa-text); }
+body.flxa:not(.flxa-appmode) :is(.health-check-tab, .privacy-settings-tab):hover { background: var(--flxa-hover); }
+body.flxa:not(.flxa-appmode) .health-check-accordion-trigger:is(:hover, :focus, :active) { background: var(--flxa-hover); color: var(--flxa-text); }
+body.flxa:not(.flxa-appmode) .contextual-help-tabs a:hover { color: var(--flxa-link-hover); }
+body.flxa:not(.flxa-appmode) :is(.health-check-tab, .privacy-settings-tab).active { box-shadow: inset 0 -3px var(--flxa-accent-strong); }
+body.flxa:not(.flxa-appmode) .filter-links li > a:is(:hover, :focus) { color: var(--flxa-accent-strong); }
+body.flxa:not(.flxa-appmode) :is(.filter-links .current, .theme-section.current, .theme-filter.current) { border-bottom-color: var(--flxa-accent-strong); color: var(--flxa-text); }
+body.flxa:not(.flxa-appmode) .subsubsub a:is(:hover, :focus) { color: var(--flxa-accent-strong); }
+body.flxa:not(.flxa-appmode) .tablenav .tablenav-pages a:is(:hover, :focus) { background: var(--flxa-hover); color: var(--flxa-text); border-color: color-mix(in srgb, var(--flxa-accent-strong) 30%, var(--flxa-border-strong)); }
+body.flxa:not(.flxa-appmode) .tablenav-pages-navspan { background: var(--flxa-surface-2); color: color-mix(in srgb, var(--flxa-muted) 75%, var(--flxa-surface-2)); }
+body.flxa:not(.flxa-appmode) .wp-list-table tbody > tr { transition: background-color var(--flxa-t-color); }
+@media (hover: hover) { body.flxa:not(.flxa-appmode) .wp-list-table tbody > tr:not(.inline-edit-row, .no-items, .plugin-update-tr):hover { background: color-mix(in srgb, var(--flxa-hover) 60%, var(--flxa-surface)); } }
+body.flxa:not(.flxa-appmode) .view-switch a::before { color: var(--flxa-muted); }
+body.flxa:not(.flxa-appmode) .view-switch a:is(:hover, :focus)::before { color: var(--flxa-text); }
+body.flxa:not(.flxa-appmode) .view-switch a.current::before { color: var(--flxa-accent-strong); }
+body.flxa:not(.flxa-appmode) .sorting-indicator::before { color: var(--flxa-muted); }
+body.flxa:not(.flxa-appmode) :is(.sorted a, .sortable a:hover, .sortable a:focus) .sorting-indicator::before { color: var(--flxa-text); }
+body.flxa:not(.flxa-appmode) :is(.handlediv, .handle-order-higher, .handle-order-lower, .notice-dismiss, #screen-meta-links .show-settings) :is(.toggle-indicator, .order-higher-indicator, .order-lower-indicator)::before,
+body.flxa:not(.flxa-appmode) .notice-dismiss::before { color: var(--flxa-muted); }
+body.flxa:not(.flxa-appmode) :is(.handlediv, .handle-order-higher, .handle-order-lower, .notice-dismiss):is(:hover, :focus) :is(.toggle-indicator, .order-higher-indicator, .order-lower-indicator)::before,
+body.flxa:not(.flxa-appmode) .notice-dismiss:is(:hover, :focus)::before { color: var(--flxa-text); }
+
+body.flxa:not(.flxa-appmode) .wp-filter .drawer-toggle::before { color: inherit; }
+body.flxa :is(.edit-media-header button, .theme-overlay .theme-header button):is(:disabled, .disabled)::before { color: color-mix(in srgb, var(--flxa-muted) 60%, var(--flxa-surface)); }
+body.flxa .media-modal { color: var(--flxa-text); }
+body.flxa:not(.flxa-appmode) .theme-browser .theme.add-new-theme .theme-name { color: var(--flxa-muted); }
+body.flxa:not(.flxa-appmode) .theme-browser .theme.add-new-theme span::after { color: var(--flxa-surface); background: var(--flxa-muted); }
+body.flxa:not(.flxa-appmode) .theme-browser .theme.add-new-theme a:is(:hover, :focus) span::after { color: var(--flxa-surface); background: var(--flxa-accent-strong); }
+html.flxa-dark body.flxa .theme-overlay .theme-header button:not(.disabled)::before { color: var(--flxa-muted); }
+body.flxa .theme-overlay .theme-header button:not(.disabled):is(:hover, :focus) { background: var(--flxa-hover); border-color: var(--flxa-border); }
+body.flxa .theme-overlay .theme-header button:not(.disabled):is(:hover, :focus)::before { color: var(--flxa-text); }
+html.flxa-dark body.flxa .theme-overlay :is(.theme-version, .theme-author, .theme-tags, .theme-description, .parent-theme) { color: var(--flxa-muted); }
+
+/* 7. What else a colour scheme paints: highlights, media, themes, pointers, chosen suggestions */
+body.flxa .wp-core-ui .wp-ui-primary, body.flxa.wp-core-ui .wp-ui-primary,
+body.flxa.wp-core-ui .wp-ui-highlight { color: var(--flxa-on-accent); background-color: var(--flxa-accent); }
+body.flxa.wp-core-ui :is(.wp-ui-text-primary, .wp-ui-text-highlight) { color: var(--flxa-accent-strong); }
+body.flxa :is(.media-item .bar, .media-progress-bar div) { background-color: var(--flxa-accent-wp); }
+body.flxa .wp-pointer .wp-pointer-content h3 { background-color: var(--flxa-accent-wp); border-color: var(--flxa-accent-wp); color: #fff; }
+body.flxa .wp-pointer .wp-pointer-content h3::before { color: var(--flxa-accent-wp); }
+body.flxa .wp-pointer:is(.wp-pointer-top, .wp-pointer-undefined) :is(.wp-pointer-arrow, .wp-pointer-arrow-inner) { border-bottom-color: var(--flxa-accent-wp); }
+body.flxa .wp-tags-autocomplete :is(.ui-state-focus, [aria-selected="true"]) { background-color: var(--flxa-accent-wp); color: #fff; }
+body.flxa .details.attachment { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 7px var(--flxa-accent-wp); }
+body.flxa .attachment.details .check { background-color: var(--flxa-accent-wp); box-shadow: 0 0 0 1px #fff, 0 0 0 2px var(--flxa-accent-wp); }
+body.flxa .media-selection .attachment.selection.details .thumbnail { box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--flxa-accent-wp); }
+body.flxa:not(.flxa-appmode) .theme-browser .theme.active .theme-name { background: var(--flxa-sel); color: var(--flxa-text); box-shadow: none; }
+body.flxa:not(.flxa-appmode) .theme-browser .theme.add-new-theme a:is(:hover, :focus)::after { background: var(--flxa-hover); }
+body.flxa:not(.flxa-appmode) .theme-browser .theme.add-new-theme a:is(:hover, :focus) .theme-name { color: var(--flxa-accent-strong); }
+body.flxa.more-filters-opened .more-filters, body.flxa.more-filters-opened .more-filters:is(:hover, :focus),
+body.flxa.more-filters-opened .more-filters::before { background-color: var(--flxa-accent-wp); color: #fff; }
+
+body.flxa .edit-attachment-frame .edit-media-header [aria-disabled="true"]::before { color: #a7aaad; }
+
+/* 8. Keyboard focus: one ring for every control. The block editor and WordPress components draw their own. */
+body.flxa:not(.flxa-appmode, .block-editor-page) :is(a, button, summary, .button, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [role="option"], [tabindex="0"]):where(:not(.editor-styles-wrapper *, .components-button, .flx-reui [data-slot="dialog-content"])):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; box-shadow: none; }
+body.flxa:not(.flxa-appmode) #screen-meta-links .show-settings:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; }
+body.flxa:not(.flxa-appmode, .block-editor-page) :is(.nav-tab, .health-check-tab, .privacy-settings-tab, [role="menuitem"], [role="option"], .flxa-ctx button, .flxa-pal-item, .flxa-ntc-peek-card, .flxa-resizer):focus-visible { outline-offset: -2px; }
+:is(.flxa-tab, .flxa-ctx button, .flxa-ntc-act, .flxa-ntc-x, .flxa-ntc-peek-x, .flxa-ntc-peek-card, .flxa-ntc-peek-more, .flxa-pal-x, .flxa-app):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: -2px; }
+/* fields: the edge takes the ring's colour and doubles */
+body.flxa:not(.flxa-appmode) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):where(:not(.editor-styles-wrapper *, .flxa-pal-in *, .flx-reui *, .components-base-control *)):focus-visible { outline: 1px solid var(--flxa-focus); outline-offset: 0; }
+body.flxa:not(.flxa-appmode) :is(input[type="range"], input[type="color"], input[type="file"]):where(:not(.editor-styles-wrapper *)):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; }
+/* the date and text fields of the shared brand kit put the ring on their box */
+body.flxa .flx-fld .flx-fld__box.flx-fld__box:is(:focus-within, :has(.flx-dt.is-open)) { border-color: var(--flxa-focus); box-shadow: 0 0 0 1px var(--flxa-focus); }
+/* dialog, date picker and phone field of the shared brand kit: the panel's tones instead of fixed white and black mixes */
+body.flxa .flx-dlg .flx-dlg__icon { color: var(--flxa-accent-strong); }
+body.flxa .flx-dlg--danger .flx-dlg__icon { color: var(--flxa-error); }
+body.flxa .flx-dlg .flx-dlg__btn { transition: background-color var(--flxa-t-color), border-color var(--flxa-t-color); }
+body.flxa .flx-dlg .flx-dlg__btn:hover { background: var(--flxa-hover); }
+body.flxa .flx-dlg .flx-dlg__btn--ok { background: var(--flxa-accent); border-color: var(--flxa-accent); color: var(--flxa-on-accent); }
+body.flxa .flx-dlg .flx-dlg__btn--ok:hover { background: var(--flxa-accent-hover); border-color: var(--flxa-accent-hover); }
+body.flxa .flx-dlg--danger .flx-dlg__btn--ok { background: var(--flxa-danger); border-color: var(--flxa-danger); color: var(--flxa-on-danger); }
+body.flxa .flx-dlg--danger .flx-dlg__btn--ok:hover { background: var(--flxa-danger-hover); border-color: var(--flxa-danger-hover); }
+body.flxa .flx-dlg :is(.flx-dlg__btn, .flx-dlg__x):focus-visible { outline-color: var(--flxa-focus); }
+body.flxa .flx-dlg .flx-dlg__field input:focus { outline: 1px solid var(--flxa-focus); outline-offset: 0; border-color: var(--flxa-focus); }
+html.flxa-dark body.flxa .flx-dp.flx-dp[data-theme="dark"] {
+	--flx-dp-bg: var(--flxa-card); --flx-dp-ink: var(--flxa-text); --flx-dp-muted: var(--flxa-muted); --flx-dp-line: var(--flxa-border-strong);
+	--flx-dp-p: var(--flxa-accent); --flx-dp-on: var(--flxa-on-accent); --flx-dp-tint: var(--flxa-sel);
+}
+body.flxa .flx-dp.flx-dp { --flx-dp-hov: var(--flxa-hover); }
+body.flxa .flx-dp.flx-dp button:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; box-shadow: none; }
+body.flxa .flx-dp.flx-dp .flx-dp-act.is-main:hover { background: var(--flxa-accent-hover); color: var(--flxa-on-accent); filter: none; }
+body.flxa .flx-dp.flx-dp .flx-dp-in:focus-within { border-color: var(--flxa-focus); }
+body.flxa .flx-ph { --flx-ph-line: var(--flxa-border-strong); --flx-ph-bg: var(--flxa-surface); --flx-ph-soft: var(--flxa-hover); --flx-ph-ink: var(--flxa-text); --flx-ph-muted: var(--flxa-muted); --flx-ph-accent: var(--flxa-focus); }
+body.flxa .flx-ph :is(.flx-ph__cc:focus-visible, .flx-ph__num:focus-visible) { box-shadow: 0 0 0 1px var(--flxa-focus) !important; } /* the kit writes its own ring with !important */
+/* WordPress components on dark: their own ring takes the button fill's tone, too dim as a line */
+html.flxa-dark body.flxa:not(.flxa-appmode, .block-editor-page, .site-editor-php) .components-button:focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 1px; }
+html.flxa-dark body.flx-blocks-style-library-page .flx-blocks-style-library__swatch-view-toggle-button { color: var(--flxa-muted); }
+html.flxa-dark body.flx-blocks-style-library-page .flx-blocks-style-library__swatch-view-toggle-button--pressed { background: var(--flxa-sel); color: var(--flxa-text); }
+
+/* The dark guard (admin.js, dgScan) repaints every light box and would also take a button filled with a light accent (yellow,
+   lime) for one. It leaves boxes with a background image alone, so accent fills carry an empty one: it paints nothing. */
+html.flxa-dark body.flxa #wpbody :is(.button-primary, .btn-primary, .is-primary, .cn-button-variant-default, .cn-button:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"]),
+	.page-numbers.current, .efb-dw-tab.active, .flxa-bar, .flxai-send, .flxai-chip.is-on, [class*="__track"] span, .flxan-dw__split > span, .flxfa-starter__icon, .cn-switch, input[type="range"]) { background-image: linear-gradient(transparent, transparent); }
+html.flxa-dark body.flxa #wpbody input:is([type="checkbox"], [type="radio"]):checked { background-image: linear-gradient(transparent, transparent); }
+
+/* 9. Windows high contrast: colours are the system's, so a state needs a line */
+@media (forced-colors: active) {
+	body.flxa :is(a, button, summary, input, select, textarea, [role="button"], [role="tab"], [role="switch"], [tabindex="0"]):focus-visible { outline: 2px solid Highlight; }
+	body.flxa #adminmenu :is(li.current > a, .wp-submenu a[aria-current="page"]), body.flxa .nav-tab-active, body.flxa #flxa-gfly a[aria-current="page"] { outline: 1px solid Highlight; outline-offset: -1px; }
+	body.flxa #adminmenu :is(a, button):hover, body.flxa :is(.button, .nav-tab):hover { outline: 1px solid ButtonText; outline-offset: -1px; }
+	body.flxa :is(input[type="checkbox"], input[type="radio"]) { forced-color-adjust: none; }
 }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Commerce
  * Description:       WooCommerce mağazası için satış paneli, müşteriler, aylık/yıllık abonelikler, satış raporları, dekont yüklemeli Havale/EFT, sade ödeme sayfası, ücretsiz kargo çubuğu, Google Merchant ürün feed'i ve WhatsApp/e-posta bildirimleri.
- * Version:           0.9.3
+ * Version:           0.9.4
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce, flx-graphql, flx-payment
@@ -27,7 +27,7 @@ if ( defined( 'FLXCM_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXCM_VERSION', '0.9.3' );
+define( 'FLXCM_VERSION', '0.9.4' );
 define( 'FLXCM_DB_VERSION', 2 );
 define( 'FLXCM_FILE', __FILE__ );
 define( 'FLXCM_DIR', plugin_dir_path( __FILE__ ) );
@@ -217,6 +217,33 @@ add_action(
 		require_once FLXCM_DIR . 'includes/graphql/schema.php';
 	},
 	20
+);
+/*
+ * A shop manager who can see the store may see the common fields of the customer person. CRM-only fields keep their
+ * own capability check. Here and not in the schema file: Flux CRM asks this in requests that use no shop type.
+ */
+add_filter(
+	'flxcrm_gql_can_see_contact',
+	static function ( $ok, $contact, $user_id ) {
+		if ( $ok ) {
+			return true;
+		}
+		$record = is_object( $contact ) && isset( $contact->contact ) ? $contact->contact : $contact;
+		if ( ! is_object( $record ) || ! isset( $record->email ) ) {
+			return (bool) $ok;
+		}
+		$uid = FLXCM_Val::int( $user_id );
+		if ( ! user_can( $uid, 'view_woocommerce_reports' ) && ! user_can( $uid, 'manage_woocommerce' ) ) {
+			return false;
+		}
+		$email = FLXCM_Val::str( $record->email );
+		if ( '' === $email ) {
+			return false;
+		}
+		return null !== FLXCM_Customers::by_email( $email );
+	},
+	10,
+	3
 );
 add_filter(
 	'flx_gql_persisted_manifests',

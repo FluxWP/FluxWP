@@ -1,0 +1,16 @@
+query FlxMailSendForm {
+  flxMailSendForm {
+    channels { channel label connected }
+    sources { key label }
+    connections { databaseId channel name type isDefault header turkish iys state number profile }
+    senderInfo
+    senderNoreply
+    siteName
+    siteUrl
+    optoutWhatsapp
+    optoutSms
+    now
+    utcOffset
+    timezone
+  }
+}

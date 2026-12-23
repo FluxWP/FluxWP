@@ -9,7 +9,7 @@ import type { FlxFormsBuilderTemplatesQuery } from '@fluxwp/graphql/types';
 import { useFlxMutation, useFlxQuery } from '@fluxwp/graphql/react';
 import { FlxFormsBuilderForm, FlxFormsBuilderSave, FlxFormsBuilderTemplates } from '@fluxwp/graphql/operations';
 import { Loading } from '@fluxwp/ui';
-import { FormsError, FormsDialog, copyText, errorText, typeLabel, useForms } from './common';
+import { BUILDER_SLUG, FormsError, FormsDialog, copyText, errorText, typeLabel, useForms } from './common';
 
 type Structure = unknown[];
 
@@ -30,10 +30,18 @@ declare global {
   }
 }
 
-/** The block editor is on this page (wp-admin Forms › New form). */
-export function builderHere(): boolean {
+/** The block editor is here (wp-admin Forms › New form). */
+function builderHere(): boolean {
   return typeof window !== 'undefined' && !!window.flxfBuilder;
 }
+
+/** The builder can open right here: in wp-admin only on its own page, which turns the editor's stylesheets on. */
+export function builderPage(wp: boolean): boolean {
+  return builderHere() && (!wp || new URLSearchParams(window.location.search).get('page') === BUILDER_SLUG);
+}
+
+/** The form is in the hash, not in the query: that way the screen shell opens the page in place. */
+export const builderUrl = (admin: string, form?: number): string => admin + 'admin.php?page=' + BUILDER_SLUG + (form ? '#/create?form=' + form : '');
 
 type Template = FlxFormsBuilderTemplatesQuery['flxFormsBuilderTemplates'][number];
 

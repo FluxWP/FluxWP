@@ -1,6 +1,6 @@
 /* SEO forms and content recommendations */
 .flxseo-app.flx-reui{color:var(--flux-text);font-size:14px;line-height:1.5;min-width:0}
-.flxseo-app a:not([data-slot=button]),.flxseo-suggestions a{color:var(--flux-primary)}
+.flxseo-app a:not([data-slot=button]),.flxseo-suggestions a{color:var(--flux-primary-text,var(--flux-primary))}
 .flxseo-app.flx-reui .flxseo-notice{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;overflow-wrap:anywhere}
 .flxseo-app.flx-reui .flxseo-form>[data-slot=alert]{margin:0 var(--card-spacing);width:auto}
 .flxseo-app [data-slot=alert],.flxseo-suggestions [data-slot=alert]{border-style:solid;overflow-wrap:anywhere}
@@ -93,7 +93,7 @@
 .flxseo-au .au-f[hidden]{display:none}
 .flxseo-au .au-f summary{display:flex;gap:10px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none;flex-wrap:wrap}
 .flxseo-au .au-f summary::-webkit-details-marker{display:none}
-.flxseo-au .au-f summary:focus-visible{outline:2px solid var(--au-info);outline-offset:2px}
+.flxseo-au .au-f summary:focus-visible{outline:2px solid var(--flux-focus,var(--au-info));outline-offset:2px}
 .flxseo-au .au-f__title{font-weight:600;flex:1 1 280px}
 .flxseo-au .au-f__detail{font-weight:400;color:var(--au-muted)}
 .flxseo-au .au-f__body{padding:0 14px 12px 14px;border-top:1px solid var(--au-border)}

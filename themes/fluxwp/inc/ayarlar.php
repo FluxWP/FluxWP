@@ -277,27 +277,9 @@ function flx_ayar_sanitize( $in ) {
 	return $out;
 }
 
+/** Appearance › Theme Settings: the shared React screen, with the presets of FluxWP Panel as further tabs. */
 function flx_ayar_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$bolum = sanitize_key( $_GET['bolum'] ?? 'genel' );
-	// Presets tab (Flux Setup panel) stays a PHP page; everything else is the shared React screen.
-	if ( 'onayarlar' === $bolum && function_exists( 'flxk_render_panel' ) ) {
-		?>
-		<div class="wrap flxk">
-			<h1><?php esc_html_e( 'Theme Settings', 'fluxwp' ); ?></h1>
-			<nav class="nav-tab-wrapper">
-				<a class="nav-tab" href="<?php echo esc_url( admin_url( 'themes.php?page=flx-ayarlar' ) ); ?>"><?php esc_html_e( 'General', 'fluxwp' ); ?></a>
-				<a class="nav-tab nav-tab-active" href="<?php echo esc_url( admin_url( 'themes.php?page=flx-ayarlar&bolum=onayarlar' ) ); ?>"><?php esc_html_e( 'Presets', 'fluxwp' ); ?></a>
-			</nav>
-			<?php
-			echo '<p class="flxk-lead">' . esc_html__( 'A preset sets up the site in one step with the organisation profile, plugin settings, colours, header/footer, templates, pages and menus. Changes you make in the panel are never overwritten; updates are applied one by one with your approval.', 'fluxwp' ) . '</p>';
-			flxk_render_panel();
-			?>
-		</div>
-		<?php
 		return;
 	}
 	flx_flux_root( 'flx-theme-settings-app' );

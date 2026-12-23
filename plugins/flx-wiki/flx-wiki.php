@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux Wiki
  * Description:       Sitede /wiki altında geliştirici wiki'si: Markdown sayfalar, bölümler, sayfa ağacı ve içindekiler, ayrıntılı anlık arama, SEO uyumlu çıktı. LLM dostu: her sayfa .md olarak açılır ve kopyalanır, /wiki/llms.txt ve llms-full.txt, ChatGPT / Claude'da aç. Flux AI ile "Wiki'ye sor" ve MCP araçları (ara, oku, listele, yaz). Eklenti ve tema yazma, eklentileri AI destekli yapma rehberleriyle gelir.
- * Version:           0.5.3
+ * Version:           0.5.4
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  flx-graphql
@@ -25,7 +25,7 @@ if ( defined( 'FLXWK_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXWK_VERSION', '0.5.3' );
+define( 'FLXWK_VERSION', '0.5.4' );
 define( 'FLXWK_FILE', __FILE__ );
 define( 'FLXWK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXWK_URL', plugin_dir_url( __FILE__ ) );
@@ -112,7 +112,7 @@ register_activation_hook(
 		flxwk_register_types();
 		flxwk_rewrite_rules();
 		flush_rewrite_rules();
-		update_option( 'flxwk_flush', FLXWK_VERSION, false );
+		update_option( 'flxwk_rewrite', FLXWK_VERSION, true );
 		if ( ! get_option( 'flxwk_seeded' ) ) {
 			flxwk_seed_import( false );
 			update_option( 'flxwk_seeded', FLXWK_VERSION, false );
@@ -126,13 +126,17 @@ register_deactivation_hook(
 	}
 );
 
-/* Sürüm değişince kalıcı bağlantılar yeniden yazılır (yeni kural eklenmiş olabilir). */
+/*
+ * Kalıcı bağlantı kuralları sürüm değişince (yeni kural eklenmiş olabilir) ve wiki adresinin kökü değişince
+ * (flxwk_settings_written() değeri boşaltır) bir kez yeniden yazılır. Her istekte okunduğu için otomatik yüklenir.
+ */
 add_action(
 	'init',
 	function () {
-		if ( get_option( 'flxwk_flush' ) !== FLXWK_VERSION ) {
+		if ( get_option( 'flxwk_rewrite' ) !== FLXWK_VERSION ) {
 			flush_rewrite_rules( false );
-			update_option( 'flxwk_flush', FLXWK_VERSION, false );
+			update_option( 'flxwk_rewrite', FLXWK_VERSION, true );
+			delete_option( 'flxwk_flush' ); // 0.5.3 ve öncesinin işareti.
 		}
 	},
 	99

@@ -62,8 +62,8 @@ final class FLXU_Admin {
 		);
 		add_submenu_page( self::SLUG, __( 'Flux Packages', 'flx-setup' ), __( 'Packages', 'flx-setup' ), 'update_plugins', self::SLUG, array( $this, 'render' ) );
 		if ( function_exists( 'flxk_cap' ) && current_user_can( flxk_cap() ) ) {
-			// Ön ayarlar ekranı Görünüm altında (ya da tema ayarlarında) kalır; buradan kısayol.
-			add_submenu_page( self::SLUG, __( 'Presets', 'flx-setup' ), __( 'Presets', 'flx-setup' ), flxk_cap(), 'flx-setup-presets', '__return_null' );
+			// Görünüm altındaki (ya da tema ayarlarındaki) Ön ayarlar ekranının aynısı; burada da yerinde açılır.
+			add_submenu_page( self::SLUG, __( 'Presets', 'flx-setup' ), __( 'Presets', 'flx-setup' ), flxk_cap(), 'flx-setup-presets', 'flxk_render_page' );
 		}
 		add_submenu_page( self::SLUG, __( 'Update settings', 'flx-setup' ), __( 'Settings', 'flx-setup' ), 'manage_options', self::SETTINGS_SLUG, array( $this, 'render_settings' ) );
 	}
@@ -74,7 +74,7 @@ final class FLXU_Admin {
 		echo '<style>#toplevel_page_' . esc_attr( self::SLUG ) . ' .wp-menu-image{background:url(' . esc_url( $url ) . ') center/20px 20px no-repeat}</style>';
 	}
 
-	/** Eski adresler: Ayarlar › Flux Updater (1.0.x), admin.php?page=flx-updater(-ayarlar), FluxWP Panel › Ön ayarlar kısayolu. */
+	/** Eski adresler: Ayarlar › Flux Updater (1.0.x), admin.php?page=flx-updater(-ayarlar). */
 	public function redirect_old_url(): void {
 		global $pagenow;
 		$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -85,10 +85,6 @@ final class FLXU_Admin {
 		if ( 'admin.php' === $pagenow && in_array( $page, array( 'flx-updater', 'flx-updater-ayarlar' ), true ) ) {
 			$args = array_map( 'sanitize_text_field', wp_unslash( array_diff_key( $_GET, array( 'page' => 1 ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 			wp_safe_redirect( self::url( $args, 'flx-updater' === $page ? self::SLUG : self::SETTINGS_SLUG ) );
-			exit;
-		}
-		if ( 'admin.php' === $pagenow && 'flx-setup-presets' === $page && function_exists( 'flxk_admin_url' ) ) {
-			wp_safe_redirect( flxk_admin_url() );
 			exit;
 		}
 	}

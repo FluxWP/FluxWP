@@ -217,17 +217,18 @@
 			if (active) a.setAttribute('aria-current', 'page');
 			else a.removeAttribute('aria-current');
 		});
-		var chat = page === 'flx-chat', pref = B.chatRail, classes = d.body.classList;
-		if (!pref || chat === classes.contains('flxa-appmode')) return;
-		// A direct inbox entry starts with the PHP preferences. Subsequent visits
-		// remember any panel fold changes without writing them back as chat preferences.
-		if (chat) {
+		// App mode: Chat, Tasks, Studio… next to the menu, which turns into a rail.
+		var app = !!(event.detail.route && event.detail.route.flxaApp), pref = B.appRail, classes = d.body.classList;
+		if (!pref || app === classes.contains('flxa-appmode')) return;
+		// An app opened directly starts with the PHP preferences. Subsequent visits
+		// remember any panel fold changes without writing them back as app preferences.
+		if (app) {
 			pref.folded = classes.contains('folded');
 			pref.auto = classes.contains('auto-fold');
 		}
-		classes.toggle('flxa-appmode', chat);
-		classes.toggle('folded', chat ? !html.classList.contains('flxa-app-open') : pref.folded);
-		classes.toggle('auto-fold', !chat && pref.auto);
+		classes.toggle('flxa-appmode', app);
+		classes.toggle('folded', app ? !html.classList.contains('flxa-app-open') : pref.folded);
+		classes.toggle('auto-fold', !app && pref.auto);
 		window.dispatchEvent(new Event('resize'));
 	});
 	var amenu = d.getElementById('adminmenu');
@@ -258,7 +259,7 @@
 	   kart görünümüne geçer, onlara dokunulmaz). Sonradan çizilen tablolar için hafif bir gözlemci var. */
 	(function () {
 		var root = d.getElementById('wpbody-content');
-		if (!root || (!B.chatRail && d.body.classList.contains('flxa-appmode'))) return;
+		if (!root || (!B.appRail && d.body.classList.contains('flxa-appmode'))) return;
 		var t = 0;
 		function scan() {
 			t = 0;
@@ -1747,10 +1748,23 @@
 			var on = window.innerWidth <= 782 && (kbFocus || shrunk);
 			if (html.classList.contains('flxa-kb') !== on) html.classList.toggle('flxa-kb', on);
 		};
-		d.addEventListener('focusin', function (e) { kbFocus = !!(e.target.matches && e.target.matches(KB_SEL)); kbSet(); });
-		d.addEventListener('focusout', function () {
-			setTimeout(function () { var a = d.activeElement; kbFocus = !!(a && a.matches && a.matches(KB_SEL)); kbSet(); }, 60);
+		/* Alandan çıkınca bar hemen geri gelmez: dokunulan düğme (ör. Kaydet) tıklama bitmeden yerinden kayar, dokunuş boşa giderdi */
+		var kbTimer = 0, kbDown = false;
+		var kbLeave = function () {
+			clearTimeout(kbTimer);
+			kbTimer = setTimeout(function () {
+				if (kbDown) return kbLeave();
+				var a = d.activeElement;
+				kbFocus = !!(a && a.matches && a.matches(KB_SEL));
+				kbSet();
+			}, 120);
+		};
+		d.addEventListener('pointerdown', function () { kbDown = true; }, true);
+		['pointerup', 'pointercancel', 'dragend'].forEach(function (n) { d.addEventListener(n, function () { kbDown = false; }, true); });
+		d.addEventListener('focusin', function (e) {
+			if (e.target.matches && e.target.matches(KB_SEL)) { clearTimeout(kbTimer); kbFocus = true; kbSet(); } else kbLeave();
 		});
+		d.addEventListener('focusout', kbLeave);
 		if (window.visualViewport) window.visualViewport.addEventListener('resize', kbSet);
 	}
 
@@ -1827,11 +1841,22 @@
 		var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
 		return { r: p[0] * k, g: p[1] * k, b: p[2] * k, a: p.length > 3 ? p[3] : 1 };
 	}
+	// A gradient over the whole box is its background too: the average of the gradient's colours.
+	function gradBg(cs) {
+		var all = /gradient\(/.test(cs.backgroundImage) && /^(auto|cover|100%( 100%)?)$/.test(cs.backgroundSize) ? cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/g) : null;
+		var list = (all || []).map(rgb).filter(Boolean);
+		return list.length ? list.reduce(function (s, c) {
+			['r', 'g', 'b', 'a'].forEach(function (k) { s[k] += c[k] / list.length; });
+			return s;
+		}, { r: 0, g: 0, b: 0, a: 0 }) : null;
+	}
 	// Yazının gerçekte üstünde durduğu zemin: ilk opak arka plan. Koyulaştırılacaksa null (koyu sayılır).
 	function effBg(e, dark) {
 		for (var x = e; x && x !== d.body; x = x.parentElement) {
 			if (dark.indexOf(x) !== -1) return null;
-			var b = rgb(getComputedStyle(x).backgroundColor);
+			var cs = getComputedStyle(x), b = gradBg(cs);
+			if (b && b.a > 0.5) return b;
+			b = rgb(cs.backgroundColor);
 			if (b && b.a > 0.5) return b;
 		}
 		return null;
@@ -1853,6 +1878,11 @@
 		dgDone.forEach(function (x) { x[0].style.removeProperty(x[1]); if (x[2]) x[0].style.setProperty(x[1], x[2], x[3]); });
 		dgDone = [];
 	}
+	// A React screen colours itself from the panel's variables (docs/flx-admin/TEMA.md): correcting it costs a scan per
+	// update and leaves stale inline colours behind. Other content inside one (.flx-raw: PHP forms, previews) is still corrected.
+	function dgOwn(e) { return !!(e.closest && e.closest('.flux-root')) && !e.closest('.flx-raw'); }
+	// A small box with a colour of its own is a sample (palette, label colour): it shows that colour in both themes.
+	function dgSample(e, r) { return r.width <= 64 && r.height <= 64 && !!e.style.backgroundColor && !hasText(e); }
 	var SIDES = ['Top', 'Right', 'Bottom', 'Left'];
 	function inFlux(e) {
 		for (var x = e; x && x !== d.body; x = x.parentElement) {
@@ -1884,7 +1914,7 @@
 		var svgs = root.getElementsByTagName('svg'), n = Math.min(svgs.length, 400), budget = 4000;
 		for (var i = 0; i < n && budget > 0; i++) {
 			var sv = svgs[i];
-			if (sv.ownerSVGElement) continue; // iç içe svg, dıştaki ile taranır
+			if (sv.ownerSVGElement || dgOwn(sv)) continue; // iç içe svg, dıştaki ile taranır
 			var r = sv.getBoundingClientRect();
 			if (!r.width || !r.height) continue;
 			var eb = effBg(sv.parentElement || sv, darkBg);
@@ -1926,13 +1956,13 @@
 		var n = Math.min(list.length, 6000), todo = [], darkBg = [];
 		for (var i = 0; i < n; i++) {
 			var e = list[i];
-			if (DG_SKIP.test(e.tagName.toUpperCase()) || e instanceof SVGElement) continue;
+			if (DG_SKIP.test(e.tagName.toUpperCase()) || e instanceof SVGElement || dgOwn(e)) continue;
 			var cs = getComputedStyle(e);
 			if (cs.display === 'none') continue;
 			var bg = rgb(cs.backgroundColor);
 			if (bg && bg.a > 0.5 && lum(bg) > 0.8 && cs.backgroundImage === 'none') {
 				var r = e.getBoundingClientRect();
-				if (r.width * r.height > 900 || e.tagName === 'TD' || e.tagName === 'TR') {
+				if ((r.width * r.height > 900 && !dgSample(e, r)) || e.tagName === 'TD' || e.tagName === 'TR') {
 					todo.push([e, 'background-color', sat(bg) > 14 ? 'var(--flxa-surface-2)' : 'var(--flxa-surface)']);
 					darkBg.push(e);
 					var bc = rgb(cs.borderTopColor);
@@ -1975,11 +2005,13 @@
 		var list = [];
 		for (var i = 0; i < muts.length && list.length < 3000; i++) {
 			var m = muts[i];
+			if (dgOwn(m.target) && !(m.target.querySelector && m.target.querySelector('.flx-raw'))) continue;
 			if (m.type === 'attributes') { dgPush(list, m.target, true); continue; }
 			dgPush(list, m.target, false);
 			for (var j = 0; j < m.addedNodes.length; j++) dgPush(list, m.addedNodes[j], true);
 		}
 		if (list.length) dgScan(list);
+		return list.length > 0;
 	}
 	var dgT;
 	function dgLater() { clearTimeout(dgT); dgT = setTimeout(dgScan, 250); }
@@ -1990,8 +2022,7 @@
 		var wpb = d.getElementById('wpbody');
 		if (wpb) {
 			var dgMo = new MutationObserver(function (muts) {
-				if (!dgOn()) return;
-				dgChanged(muts);
+				if (!dgOn() || !dgChanged(muts)) return;
 				dgMo.takeRecords(); // korumanın kendi style yazımları yeniden tarama tetiklemesin
 				dgLater();
 			});

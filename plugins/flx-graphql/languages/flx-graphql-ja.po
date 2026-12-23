@@ -11,16 +11,16 @@ msgid "You do not have permission to do this."
 msgstr "これを行う権限がありません。"
 
 msgid "One GraphQL API for the FluxWP plugins. Screens in wp-admin, the FluxWP desktop and mobile apps and a headless front end all read the same typed schema."
-msgstr "一つ GraphQL API です FluxWP plugins.wp-admin の画面 FluxWP デスクトップとモバイルアプリとヘッドレスフロントエンドはすべて、同じタイプスキーマを読みます。"
+msgstr "FluxWP プラグイン共通の GraphQL API です。wp-admin の画面、FluxWP のデスクトップ・モバイルアプリ、ヘッドレスのフロントエンドが同じ型付きスキーマを読み込みます。"
 
 msgid "Settings saved."
-msgstr "設定が保存されました。"
+msgstr "設定を保存しました。"
 
 msgid "The separate WPGraphQL plugin was deactivated; the built-in copy is in use."
-msgstr "別のWPGraphQLプラグインが無効になっており、組み込みコピーが使用されている。"
+msgstr "別途インストールされた WPGraphQL プラグインを無効化しました。内蔵版を使用しています。"
 
 msgid "Status"
-msgstr "ステータス"
+msgstr "状態"
 
 msgid "Endpoint"
 msgstr "エンドポイント"
@@ -29,31 +29,31 @@ msgid "WPGraphQL"
 msgstr "WP GraphQL"
 
 msgid "%s (built in)"
-msgstr "%s (内蔵)"
+msgstr "%s（内蔵）"
 
 msgid "%s (separate plugin)"
-msgstr "%s(別プラグイン)"
+msgstr "%s（別プラグイン）"
 
 msgid "not loaded"
-msgstr "ロードされない"
+msgstr "未読み込み"
 
 msgid "working"
-msgstr "働いている"
+msgstr "稼働中"
 
 msgid "off"
-msgstr "オフ"
+msgstr "停止中"
 
 msgid "Known queries"
-msgstr "既知のクエリ"
+msgstr "登録済みクエリ"
 
 msgid "%1$d from %2$d packages"
-msgstr "%1$d %2$d パッケージから"
+msgstr "%2$d 個のパッケージから %1$d 件"
 
 msgid "Upload endpoint"
-msgstr "エンドポイントのアップロード"
+msgstr "アップロード用エンドポイント"
 
 msgid "Use the Flux GraphQL version"
-msgstr "フラックスを使用する GraphQL バージョン"
+msgstr "Flux GraphQL の内蔵版を使う"
 
 msgid "Open GraphiQL IDE"
 msgstr "GraphiQL IDE を開く"
@@ -62,55 +62,55 @@ msgid "Access"
 msgstr "アクセス"
 
 msgid "Only queries shipped with FluxWP packages (recommended)"
-msgstr "は、お問い合わせのみ。 FluxWP パッケージ(推奨)"
+msgstr "FluxWP パッケージに含まれるクエリのみ（推奨）"
 
 msgid "Administrators may also send any query"
-msgstr "管理者は任意のクエリーを送信することもできます。"
+msgstr "管理者は任意のクエリも送信できる"
 
 msgid "Anyone may send any query (public headless API)"
-msgstr "誰でもクエリー(パブリック ヘッドレス)を送信できます。 API)"
+msgstr "誰でも任意のクエリを送信できる（公開ヘッドレス API）"
 
 msgid "Which queries run"
-msgstr "どのクエリを実行するか"
+msgstr "実行するクエリ"
 
 msgid "Persisted queries keep the API small and let LiteSpeed cache public reads."
-msgstr "永続化クエリは、保たれる API LiteSpeed が公開読み込みをキャッシュします。"
+msgstr "登録済みクエリにすると API を小さく保て、LiteSpeed が公開データの読み取りをキャッシュできます。"
 
 msgid "Front-end origins"
-msgstr "フロントエンドの起源"
+msgstr "フロントエンドのアドレス"
 
 msgid "Sites allowed to call /graphql from the browser, one per line. This site is always allowed."
-msgstr "ブラウザから/graphqlを呼び出すことができるサイト、1行につき1つ。"
+msgstr "ブラウザーから /graphql を呼び出せるサイトを 1 行に 1 件入力します。このサイトは常に許可されます。"
 
 msgid "GraphiQL IDE for administrators"
-msgstr "管理者向けのGraphiQL IDE"
+msgstr "管理者向け GraphiQL IDE"
 
 msgid "Also lets administrators run any query while it is on."
-msgstr "また、管理者が実行中に任意のクエリを実行できます。"
+msgstr "オンの間、管理者は任意のクエリも実行できます。"
 
 msgid "Public schema introspection"
-msgstr "公開スキーマのイントロスペクション"
+msgstr "スキーマを公開する"
 
 msgid "Administrators can always read the schema."
-msgstr "管理者はスキーマを常に読み取ることができます。"
+msgstr "管理者はいつでもスキーマを読めます。"
 
 msgid "Debug messages for administrators"
 msgstr "管理者向けデバッグメッセージ"
 
 msgid "Limits"
-msgstr "限界"
+msgstr "制限"
 
 msgid "Deepest nesting"
-msgstr "奥深い巣"
+msgstr "ネストの上限"
 
 msgid "Highest complexity"
-msgstr "複雑性が最も高い"
+msgstr "複雑度の上限"
 
 msgid "Records per page"
-msgstr "ページごとのレコード"
+msgstr "1 ページの件数"
 
 msgid "Queries per batch"
-msgstr "バッチあたりのクエリ"
+msgstr "1 バッチのクエリ数"
 
 msgid "Public cache"
 msgstr "キャッシュ"
@@ -137,7 +137,7 @@ msgid "Flux GraphQL settings"
 msgstr "Flux GraphQL settings"
 
 msgid "Built-in WPGraphQL %s is running."
-msgstr "WPGraphQL 内蔵 %s 走っているのです"
+msgstr "内蔵の WPGraphQL %s が稼働しています。"
 
 msgid "A separately installed WPGraphQL %1$s is running instead of the built-in %2$s. It works, but its updates are not tested with FluxWP. Use the built-in copy unless another plugin needs the separate one."
 msgstr "別設のWPGraphQL %1$s 内蔵ではなく %2$s機能しますが、更新はテストされていません FluxWP別のプラグインが別のプラグインを必要とする場合を除き、組み込みのコピーを使用してください。"
@@ -152,11 +152,11 @@ msgid "GraphQL queries"
 msgstr "GraphQL クエリ"
 
 msgid "Anyone may send any GraphQL query. Keep this only for a public headless front end; depth and complexity limits still apply."
-msgstr "誰でも送信できます。 GraphQL クエリこれは、パブリックヘッドレスフロントエンドでのみ維持する。"
+msgstr "誰でも任意の GraphQL クエリを送信できます。公開ヘッドレスのフロントエンドがある場合だけこの設定にしてください。深さと複雑度の上限は引き続き適用されます。"
 
 msgid "Only queries shipped with FluxWP packages run (%d known)."
 msgid_plural "Only queries shipped with FluxWP packages run (%d known)."
-msgstr[0] "は、お問い合わせのみ。 FluxWP packages は、%d 知られている)。"
+msgstr[0] "FluxWP パッケージに含まれるクエリだけが実行されます（登録済み %d 件）。"
 
 msgid "GraphQL types"
 msgstr "GraphQL タイプ"
@@ -943,3 +943,24 @@ msgstr "この操作は取り消せません。"
 
 msgid "To confirm, type %s"
 msgstr "確認するには %s と入力してください"
+
+msgid "The settings could not be saved."
+msgstr "設定を保存できませんでした。"
+
+msgid "The settings could not be loaded."
+msgstr "設定を読み込めませんでした。"
+
+msgid "Unsaved changes"
+msgstr "未保存の変更があります"
+
+msgid "Public cache (seconds)"
+msgstr "公開キャッシュ（秒）"
+
+msgid "Largest upload (MB)"
+msgstr "アップロードの上限（MB）"
+
+msgid "Nesting and complexity limit only the queries FluxWP does not ship; one that goes over them is refused before it runs. Keep them low on shared hosting."
+msgstr "ネストと複雑度の上限は、FluxWP に含まれないクエリだけに適用されます。上限を超えたクエリは実行前に拒否されます。共用サーバーでは低めにしてください。"
+
+msgid "This is not a site address: %s. Write it like https://www.example.com, without a path."
+msgstr "サイトのアドレスではありません: %s。https://www.example.com のように、パスを付けずに入力してください。"

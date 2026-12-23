@@ -3022,3 +3022,27 @@ msgstr "巻物 WhatsApp 一時停止 %s"
 
 msgid "Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself."
 msgstr "数行のメッセージが失敗したので、一括送信が30分間停止し、番号が接続されていることを確認します。"
+
+msgid "This person is already on the list."
+msgstr "この人はすでにリストにあります。"
+
+msgid "Netgsm cancelled the scheduled messages."
+msgstr "Netgsm が予約メッセージを取り消しました。"
+
+msgid "The delivery report was requested. It arrives within a few minutes."
+msgstr "配信レポートを要求しました。数分で届きます。"
+
+msgid "This email is being sent right now."
+msgstr "このメールは現在送信中です。"
+
+msgid "The form is out of date. Reload the page and try again."
+msgstr "フォームが古くなっています。ページを再読み込みしてやり直してください。"
+
+msgid "This send was already started. Check the queue before sending again."
+msgstr "この送信はすでに開始されています。再送する前にキューを確認してください。"
+
+msgid "This send was already started."
+msgstr "この送信はすでに開始されています。"
+
+msgid "Layout not found."
+msgstr "レイアウトが見つかりません。"

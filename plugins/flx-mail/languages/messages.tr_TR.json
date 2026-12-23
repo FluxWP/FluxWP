@@ -1022,7 +1022,15 @@
     "The session, message history and contacts are deleted on the server; adding it again needs a QR scan.": "Oturum, mesaj geçmişi ve kişiler sunucuda da silinir; yeniden eklemek için QR taramak gerekir.",
     "Import contacts to CRM": "Kişileri CRM'e aktar",
     "Off by default. When on, messages you write to your own number (WhatsApp \"Message yourself\") are handled like incoming messages, so you can try the assistant, registration and other flows with one phone. The assistant never answers its own replies. Turn it off on a live number.": "Varsayılan kapalı. Açıkken kendi numaranıza yazdığınız mesajlar (WhatsApp'ta \"Kendinize mesaj\") gelen mesaj gibi işlenir; asistanı, kaydı ve diğer akışları tek telefonla deneyebilirsiniz. Asistan kendi cevabına cevap vermez. Canlı numarada kapalı bırakın.",
-    "Reply to messages written to my own number (test)": "Kendi numaramıza yazılanlara cevap ver (test)"
+    "Reply to messages written to my own number (test)": "Kendi numaramıza yazılanlara cevap ver (test)",
+    "This person is already on the list.": "Bu kişi zaten listede.",
+    "Netgsm cancelled the scheduled messages.": "Netgsm zamanlanan mesajları iptal etti.",
+    "The delivery report was requested. It arrives within a few minutes.": "Teslim raporu istendi. Birkaç dakika içinde gelir.",
+    "This email is being sent right now.": "Bu e-posta şu anda gönderiliyor.",
+    "The form is out of date. Reload the page and try again.": "Form eskimiş. Sayfayı yenileyip yeniden deneyin.",
+    "This send was already started. Check the queue before sending again.": "Bu gönderim zaten başlatıldı. Yeniden göndermeden önce kuyruğa bakın.",
+    "This send was already started.": "Bu gönderim zaten başlatıldı.",
+    "Layout not found.": "Şablon bulunamadı."
   },
     "Each row is one line. Press \"Connect\" to link a WhatsApp number or see its status.": "Her satır bir hattır. WhatsApp numarasını bağlamak ya da durumunu görmek için \"Bağlan\"a basın.",
     "Add connection": "Bağlantı ekle",

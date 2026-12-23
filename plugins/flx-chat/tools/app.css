@@ -5,7 +5,7 @@ html.flxc-lock #wpfooter, html.flxc-lock .notice, html.flxc-lock #screen-meta-li
 
 #flxc-app {
 	--flxc-accent: #00a884;
-	--flxc-accent-ink: #008069;
+	--flxc-accent-ink: #007a64;
 	--flxc-accent-soft: #e7fce3;
 	--flxc-bg: #eae6df;
 	--flxc-panel: #ffffff;
@@ -18,7 +18,7 @@ html.flxc-lock #wpfooter, html.flxc-lock .notice, html.flxc-lock #screen-meta-li
 	--flxc-sys: #ffeecd;
 	--flxc-text: #111b21;
 	--flxc-text-2: #3b4a54;
-	--flxc-muted: #667781;
+	--flxc-muted: #5b6b74;
 	--flxc-line: #e9edef;
 	--flxc-hover: #f5f6f6;
 	--flxc-active: #f0f2f5;
@@ -61,7 +61,8 @@ html.flxc-lock #wpfooter, html.flxc-lock .notice, html.flxc-lock #screen-meta-li
 	--flxc-sys: #182229;
 	--flxc-text: #e9edef;
 	--flxc-text-2: #d1d7db;
-	--flxc-muted: #8696a0;
+	--flxc-muted: #94a3ac;
+	--flxc-danger: #f15c6d;
 	--flxc-line: #222d34;
 	--flxc-hover: #202c33;
 	--flxc-active: #2a3942;
@@ -89,7 +90,8 @@ html.flxc-lock #wpfooter, html.flxc-lock .notice, html.flxc-lock #screen-meta-li
 		--flxc-sys: #182229;
 		--flxc-text: #e9edef;
 		--flxc-text-2: #d1d7db;
-		--flxc-muted: #8696a0;
+		--flxc-muted: #94a3ac;
+		--flxc-danger: #f15c6d;
 		--flxc-line: #222d34;
 		--flxc-hover: #202c33;
 		--flxc-active: #2a3942;

@@ -37,14 +37,15 @@ Our packages live in a private GitHub repository and are not on WordPress.org. W
 ## Features
 
 ### Setup wizard
-- Presentation-style: every step fits one landscape screen, no scrolling; steps slide sideways. Steps: intro › theme and site type (store or nonprofit, pick one) › plugins by category, one screen each › appearance › install › done. **Skip** at any time; open it again from **FluxWP Panel › Setup wizard**.
+- One full-screen step at a time, on a computer or a phone, light or dark. Steps: intro › theme and site type (store or nonprofit, pick one) › plugins by category, one screen each › appearance › install › done. **Skip** at any time; open it again from **FluxWP Panel › Setup wizard**.
 - Appearance step in tabs with a fixed live preview on the right: **Identity** (site name, tagline, logo upload), **Preset**, **Colour** (each style shown as a small site) and **Pages** (Blog, About us, Contact, FAQ).
 - **What should we start with?** The FluxWP theme and Flux Commerce on their own screen, both recommended, with a quiet **Continue without these**. Then the other plugins with a screenshot and one line each; recommended ones are ticked.
 - Appearance: preset (FluxWP demo, installed preset packages or Blank), one of the theme's colour styles with a live preview, and the site name.
-- Install: one row per package (finished rows sharp, upcoming ones blurred), a console log and progress. Required plugins such as WooCommerce come from WordPress.org. Failed steps are listed at the end.
+- Install: one row per package (finished rows sharp, upcoming ones blurred), a console log and progress. Required plugins such as WooCommerce come from WordPress.org. Failed steps are listed at the end and can be tried again.
+- On an empty site the wizard first installs Flux GraphQL; if the update server cannot be reached it says why.
 
 ### Presets
-- Choose rows before applying. **Select all changes** selects normal changes; a separate **Select all protected values (overwrite)** checkbox explicitly opts into overwriting manual values. Apply buttons are available above and below the table. Only selected targets are written; incomplete patches and migrations remain pending.
+- The preview groups changes in plain words (organisation, pages, menus, header and footer, colours and type, WordPress and plugin settings) with colours and images shown. Choose whole groups or single rows; values you changed by hand stay off until you choose them. Only selected rows are written; incomplete patches and updates stay pending. The result and **Undo** appear on the same screen.
 - One `preset.json` sets up the organisation profile, plugin settings, colours and fonts, header/footer, templates, pages, menus and media.
 - Preview, apply and undo; your manual edits are kept; preset migrations are applied one by one. Several presets on one site.
 - Export the site as a preset; AI and MCP tools (`preset_schema`, `preset_export`, `preset_patch_preview`, `preset_patch_apply`, `preset_revert`).

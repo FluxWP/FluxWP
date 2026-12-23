@@ -12,7 +12,7 @@ For each package: <pkg>/includes|inc/flx-brand/{loader.php,core.php} is overwrit
 import os, sys, glob, shutil
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flx-brand')
-FILES = ('loader.php', 'core.php', 'people.php', 'events.php', 'http.php')  # 1.10.0: http.php
+FILES = ('loader.php', 'core.php', 'people.php', 'events.php', 'http.php', 'options.php')  # 1.10.0: http.php, 1.12.0: options.php
 DIRS = ('phone', 'field', 'dialog', 'date', 'assets')  # 1.11.0: static asset publisher
 MARK = 'flx-brand/loader.php'
 

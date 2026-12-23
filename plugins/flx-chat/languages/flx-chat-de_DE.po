@@ -5208,3 +5208,96 @@ msgstr "Der Spender hat im Chat die Vollmacht für Spende #%d erteilt."
 
 msgid "%1$s recorded the proxy of donation #%2$d."
 msgstr "%1$s hat die Vollmacht für Spende #%2$d erfasst."
+
+msgid "Execution date and place"
+msgstr "Datum und Ort der Durchführung"
+
+msgid "Seed not found."
+msgstr "Testdaten nicht gefunden."
+
+msgid "from a bank statement"
+msgstr "aus einem Kontoauszug"
+
+msgid "by hand"
+msgstr "von Hand"
+
+msgid "Please select a different chat to merge."
+msgstr "Bitte wählen Sie einen anderen Chat zum Zusammenführen."
+
+msgid "Only chats on the same connection can be merged."
+msgstr "Nur Chats derselben Verbindung können zusammengeführt werden."
+
+msgid "Group or site chats cannot be merged."
+msgstr "Gruppen- und Website-Chats können nicht zusammengeführt werden."
+
+msgid "Chats with two different phone numbers cannot be merged."
+msgstr "Chats mit zwei verschiedenen Telefonnummern können nicht zusammengeführt werden."
+
+msgid "%1$s merged hidden-number chat (%2$s) into this chat"
+msgstr "%1$s hat den Chat mit verborgener Nummer (%2$s) mit diesem Chat zusammengeführt"
+
+msgid "Merged duplicate hidden-number chat (%s) into this chat"
+msgstr "Doppelter Chat mit verborgener Nummer (%s) wurde mit diesem Chat zusammengeführt"
+
+msgid "A phone number cannot be linked to this chat."
+msgstr "Mit diesem Chat kann keine Telefonnummer verknüpft werden."
+
+msgid "This chat already has a phone number."
+msgstr "Dieser Chat hat bereits eine Telefonnummer."
+
+msgid "%1$s linked phone number %2$s to this chat"
+msgstr "%1$s hat die Telefonnummer %2$s mit diesem Chat verknüpft"
+
+msgid "Close without saving?"
+msgstr "Ohne Speichern schließen?"
+
+msgid "E.g. +90 532 123 45 67"
+msgstr "Z. B. +90 532 123 45 67"
+
+msgid "E.g. Ahmet Yılmaz"
+msgstr "Z. B. Ahmet Yılmaz"
+
+msgid "Handoff and instructions"
+msgstr "Übergabe und Anweisungen"
+
+msgid "Make a new secret key? The current webhook address stops working; press \"Set up webhook\" afterwards."
+msgstr "Neuen geheimen Schlüssel erstellen? Die aktuelle Webhook-Adresse funktioniert dann nicht mehr; klicken Sie danach auf „Webhook einrichten“."
+
+msgid "Messages"
+msgstr "Nachrichten"
+
+msgid "No WhatsApp line yet"
+msgstr "Noch keine WhatsApp-Leitung"
+
+msgid "No report yet"
+msgstr "Noch kein Bericht"
+
+msgid "People who are writing are answered first; no summary starts while someone is being answered or waiting. Chats quiet for {h} hours are summarized only between {w}. At most {m} jobs run at once, {r} workers are reserved for replies (a benchmark counts as one). Refreshes every 10 s."
+msgstr "Wer schreibt, dem wird zuerst geantwortet; Es wird keine Zusammenfassung gestartet, während jemand beantwortet wird oder wartet. Chats, die für {h} Stunden ruhig waren, werden nur zwischen {w} zusammengefasst. Bei den meisten {m}-Jobs, die gleichzeitig ausgeführt werden, sind {r}-Worker für Antworten reserviert (ein Benchmark zählt als einer). Wird alle 10 s aktualisiert."
+
+msgid "Replace the text you are editing?"
+msgstr "Den Text ersetzen, den Sie gerade bearbeiten?"
+
+msgid "Saving…"
+msgstr "Wird gespeichert…"
+
+msgid "Sending… %1$d / %2$d"
+msgstr "Wird gesendet… %1$d / %2$d"
+
+msgid "Something went wrong."
+msgstr "Etwas ist schiefgelaufen."
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "What do you want to change?"
+msgstr "Was möchten Sie ändern?"
+
+msgid "You have unsaved changes"
+msgstr "Sie haben nicht gespeicherte Änderungen"
+
+msgid "not active"
+msgstr "nicht aktiv"
+
+msgid "{n} sec"
+msgstr "{n} Sek."

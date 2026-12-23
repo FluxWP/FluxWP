@@ -370,7 +370,7 @@ final class FLXHL_Frontend_Service {
 			$cors,
 			flxhl_home(),
 			function_exists( 'graphql_get_endpoint_url' ) ? flxhl_str( graphql_get_endpoint_url() ) : home_url( '/graphql' ),
-			admin_url( 'admin.php?page=flx-graphql' ),
+			admin_url( 'options-general.php?page=flx-graphql' ),
 			$persist,
 			function_exists( 'flxl_languages' ),
 			FLXHL_Revalidate_Service::log(),

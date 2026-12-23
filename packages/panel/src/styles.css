@@ -92,7 +92,7 @@ html,body,#root{overflow:hidden;overscroll-behavior:none}
 .page.narrow{max-width:760px}
 .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}
 .page-head p{margin:4px 0 0}
-.page-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--flux-radius-md);background:var(--flux-surface2);color:var(--flux-primary)}
+.page-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--flux-radius-md);background:var(--flux-surface2);color:var(--flux-primary-text,var(--flux-primary))}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:14px}
 .card{background:var(--flux-surface);border:1px solid var(--flux-border);border-radius:var(--flux-radius-lg);padding:16px;display:flex;flex-direction:column;gap:6px;min-height:112px}
 .card.clickable{cursor:pointer}
@@ -155,7 +155,7 @@ html.flux-resizing,html.flux-resizing *{cursor:col-resize!important;user-select:
 .nav-pin.wide .badge{position:static}
 .nav-pin-sub{width:100%;display:flex;flex-direction:column;gap:2px;padding-left:46px;overflow:hidden}
 .nav-pin-sub .nav-child{display:flex;align-items:center;gap:6px;height:36px;font-size:var(--flux-font-md)}
-.nav-pin-sub .nav-child.active{color:var(--flux-primary);font-weight:600}
+.nav-pin-sub .nav-child.active{color:var(--flux-primary-text,var(--flux-primary));font-weight:600}
 .nav-group{background:var(--flux-surface);border:1px solid var(--flux-border);border-radius:var(--flux-radius-lg);padding:4px 6px 6px}
 .nav-group-head{width:100%;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--flux-text-muted);text-align:left}
 .nav-group-head svg{transition:transform .2s ease}

@@ -67,6 +67,12 @@ function takePreload(): FlxgPreload | null {
   return taken;
 }
 
+/**
+ * wp-admin: another Flux screen opens in this one's place, and Tasks, its usage dashboard and its settings are three
+ * menu pages. The next visit takes the same data over: it shows at once and only picks up what changed.
+ */
+let kept: { e: FlxgEngine; scope: string; screens: number } | null = null;
+
 function useTheme(ref: React.RefObject<HTMLElement | null>) {
   const mode = useThemeMode();
   const read = () => {
@@ -98,7 +104,7 @@ export function TasksScreen() {
   setYtgLang(i18n.language);
   const rootRef = useRef<HTMLDivElement>(null);
   const theme = useTheme(rootRef);
-  const c = useMemo<Ctx>(() => {
+  const c = useMemo<Ctx & { open?: Partial<Route> }>(() => {
     const fromWp = () => {
       if (location.hash.length > 2) return parseHash(location.hash);
       if (host.startPage === 'dashboard' || host.startPage === 'settings') return { page: host.startPage } as Partial<Route>;
@@ -112,7 +118,9 @@ export function TasksScreen() {
     // wp-admin: the plugin printed the first data into the page (flxg_print_preload); read it once.
     const pre = host.mode === 'wp' ? takePreload() : null;
     const initial = host.mode === 'wp' ? fromWp() : (store.json<Partial<Route>>('route-' + host.scope) ?? {});
-    const e = new FlxgEngine(flxgGraphQL(host.client), initial);
+    const again = host.mode === 'wp' && !pre && kept?.scope === host.scope && kept.e.S.ready ? kept.e : null;
+    const e = again ?? new FlxgEngine(flxgGraphQL(host.client), initial);
+    if (again) e.api = flxgGraphQL(host.client);
     const ui = new Ui();
     e.onError = ui.fail;
     let firstRoute = false;
@@ -137,13 +145,21 @@ export function TasksScreen() {
         e.S.ready = false;
       }
     }
-    return { e, ui };
+    return { e, ui, open: again ? initial : undefined };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [host.client, host.scope]);
   useEffect(() => {
     taken = null; // Mounted: a later mount (navigator) loads fresh.
+    if (host.mode === 'wp') kept = { e: c.e, scope: host.scope, screens: kept?.e === c.e ? kept.screens + 1 : 1 };
+    if (c.open) {
+      // The last visit's data: open what this address asks for and pick up what changed.
+      c.e.S.q = '';
+      c.e.S.selected = {};
+      c.e.resume();
+      void c.e.go(c.open);
+    }
     // Started from the page's data: only load what it did not hold, then keep in sync.
-    if (c.e.hydrated && c.e.S.ready) void c.e.start();
+    else if (c.e.hydrated && c.e.S.ready) void c.e.start();
     // Shown again after being kept hidden (app): the data is still here, only pick up changes.
     else if (c.e.S.ready) c.e.resume();
     else void c.e.boot();
@@ -155,9 +171,11 @@ export function TasksScreen() {
     return () => {
       window.removeEventListener('hashchange', onHash);
       document.removeEventListener('visibilitychange', vis);
+      // The next Tasks page mounts before this one goes: it may be using the same data by now.
+      if (kept?.e === c.e && --kept.screens > 0) return;
       c.e.dispose();
     };
-  }, [c, host.mode, host.realtime]);
+  }, [c, host.mode, host.realtime, host.scope]);
 
   // A language other than English / Turkish: its words load beside the first data (one small file).
   const langOk = ytgLangReady(i18n.language);

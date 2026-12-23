@@ -16,7 +16,7 @@ import {
   FlxDonationSettingsTrack,
 } from '@fluxwp/graphql/operations';
 import type { FlxDonateSettingsQuery } from '@fluxwp/graphql/types';
-import { Check, Loading, Screen } from '@fluxwp/ui';
+import { Check, Loading, Screen, useWpGlobal } from '@fluxwp/ui';
 import { Button, Card, CardDescription, CardHeader, CardTitle, Input, Label, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
 import { Go, Ico, useDonate } from './shared';
@@ -213,10 +213,11 @@ function Organisation({ s }: { s: S }) {
   const { done, fail } = useSave();
   const [v, setV] = useState(() => ({ orgName: s.orgName, logoId: s.logoId, logoUrl: s.logoUrl, primaryColor: s.primaryColor, receiptText: s.receiptText, footerText: s.footerText }));
   const save = useFlxMutation(FlxDonationSettingsOrganisation, { onSuccess: (r) => void done(r.flxDonationSettingsOrganisation), onError: fail });
-  const media = typeof window !== 'undefined' ? (window as { wp?: { media?: WpMedia } }).wp?.media : undefined;
-  const pick = () => {
-    if (!media) return;
-    const fr = media({ title: t('Choose a logo'), multiple: false, library: { type: 'image' } });
+  const media = useWpGlobal<WpMedia>('wp.media');
+  const pick = async () => {
+    const open = await media.load();
+    if (!open) return;
+    const fr = open({ title: t('Choose a logo'), multiple: false, library: { type: 'image' } });
     fr.on('select', () => {
       const a = fr.state().get('selection').first().toJSON();
       setV((d) => ({ ...d, logoId: a.id, logoUrl: a.sizes?.medium?.url ?? a.url }));
@@ -247,8 +248,8 @@ function Organisation({ s }: { s: S }) {
             <span className="flxdn-label">{t('Logo')}</span>
             <div className="flxdn-media">
               {v.logoUrl ? <img alt="" src={v.logoUrl} /> : null}
-              {media ? (
-                <Button variant="outline" size="sm" type="button" onClick={pick}>
+              {media.can ? (
+                <Button variant="outline" size="sm" type="button" onClick={() => void pick()}>
                   {t('Choose logo')}
                 </Button>
               ) : null}

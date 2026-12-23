@@ -1,0 +1,7 @@
+mutation FlxMailCampaignStop($input: FlxMailCampaignStopInput!) {
+  flxMailCampaignStop(input: $input) {
+    message
+    campaign { ...FlxMailCampaign }
+    errors { code message field }
+  }
+}

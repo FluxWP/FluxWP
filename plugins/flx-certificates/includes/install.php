@@ -14,6 +14,7 @@ function flxs_activate() {
 function flxs_deactivate() {
 	wp_clear_scheduled_hook( 'flxs_queue_tick' );
 	wp_clear_scheduled_hook( 'flxs_daily' );
+	wp_unschedule_hook( FLXS_Bulk_Service::HOOK );
 	flush_rewrite_rules();
 }
 
@@ -41,7 +42,6 @@ function flxs_migrate_templates() {
 			add_action( 'init', 'flxs_migrate_templates', 20 );
 			return;
 		}
-		require_once FLXS_DIR . 'includes/admin/ecards.php';
 		// 3 (1.5.0): 1.4.1'in indirdiği filigranlı e-kartlar temiz görsel ve doğru isim alanlarıyla güncellenir
 		// 4 (1.6.1): 16 e-kart şablonlarda hazır gelir, pasif (aktif yapılınca bağış sayfasında seçilebilir)
 		if ( $done < 4 ) {

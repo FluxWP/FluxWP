@@ -2,79 +2,111 @@
   "mode": "chunks",
   "entry": "flux-modules.js",
   "files": [
-    "flux-Chart-Dt7UhYUy.js",
-    "flux-ConnectionForm-ClHCKoVJ.js",
-    "flux-Subscriptions-B0Fb9XDU.js",
-    "flux-admin-CCriAxI2.js",
-    "flux-ads-aTTp9WR5.js",
-    "flux-ai-BpV8O4bk.js",
-    "flux-analytics-A_F8e2HS.js",
-    "flux-analytics-D6lqKDLS.js",
-    "flux-analytics-DXKHOoji.js",
-    "flux-analytics-RejnumXe.js",
-    "flux-app-settings-CeUpbE4f.js",
-    "flux-app-settings-DVYGzBku.js",
-    "flux-app-settings-DwRcHom4.js",
-    "flux-arrow-up-right-CGAFpfza.js",
-    "flux-backup-DlmSRjpL.js",
-    "flux-blocks-vLlpDyfN.js",
-    "flux-calendar-days-O5H6Zgjm.js",
-    "flux-certificates-8mCuYnP2.js",
-    "flux-chatbot-7Chcsj1m.js",
-    "flux-chatbot-BeROt5bN.js",
-    "flux-chatbot-Dr050I3m.js",
-    "flux-client-CJowHZfi.js",
-    "flux-coins-DMOJ5TZk.js",
-    "flux-commerce-BZSnmQPH.js",
+    "flux-Chart-Dya3Fjt0.js",
+    "flux-ConnectionForm-LbjrecXF.js",
+    "flux-ModelPicker-D0oYSFjT.js",
+    "flux-Subscriptions-HUnk5zNV.js",
+    "flux-admin-CgGcYA5U.js",
+    "flux-ads-bZ9EKEbh.js",
+    "flux-ai-HCMDLB5k.js",
+    "flux-analytics-BIXf_uYB.js",
+    "flux-analytics-BJ7GsMuo.js",
+    "flux-analytics-Bi0zoFf-.js",
+    "flux-analytics-D9hCnP-1.js",
+    "flux-app-settings-CU9dEMaT.js",
+    "flux-app-settings-DYSgmDS1.js",
+    "flux-app-settings-WYcDmZrx.js",
+    "flux-arrow-left-right-B4CsGzA8.js",
+    "flux-arrow-up-right-DndCCV7z.js",
+    "flux-backup-DprL9HW1.js",
+    "flux-blocks-DY9vS3Bw.js",
+    "flux-brain-BdyVEAJW.js",
+    "flux-calendar-days-dowYanJ2.js",
+    "flux-certificates-jrQzgMXl.js",
+    "flux-chat-admin-B7cPJwP7.js",
+    "flux-chat-admin-BwWLuR8F.js",
+    "flux-chat-admin-CI2YhaG4.js",
+    "flux-chat-admin-CiuBeK1f.js",
+    "flux-chat-admin-CtF2J6Lg.js",
+    "flux-chat-admin-D9la8bmT.js",
+    "flux-chat-admin-DiUx2pcs.js",
+    "flux-chat-admin-DolY8__5.js",
+    "flux-chat-admin-ElF_3Rzt.js",
+    "flux-chat-admin-X9Aj4mrG.js",
+    "flux-chat-admin-_RxiXg4-.js",
+    "flux-chat-admin-_hY2pGnz.js",
+    "flux-chat-admin-kANslarp.js",
+    "flux-chat-admin-qJ3IdUWu.js",
+    "flux-chat-admin-uBVBku59.js",
+    "flux-chatbot-D6FWi2t1.js",
+    "flux-chatbot-DgUcWFZ2.js",
+    "flux-chatbot-RCm80TLj.js",
+    "flux-client-53LtyDgS.js",
+    "flux-coins-DjjbTCML.js",
+    "flux-commerce-D28YGnBy.js",
+    "flux-common-CLHHsnoF.js",
     "flux-confirm-CCLg7IPn.js",
     "flux-core-BX2zscRD.js",
-    "flux-core.esm-DxpR24oP.js",
-    "flux-crm-D_LDY-W7.js",
-    "flux-deferred-DygB3q2g.js",
+    "flux-core.esm-Cvml4qRh.js",
+    "flux-crm-BGyizcOD.js",
+    "flux-deferred-KkN0Ae01.js",
     "flux-defineProperty-BbfpZ9Tg.js",
     "flux-doc-comments-qOIWdJh_.js",
     "flux-docs-DG7geWO0.js",
-    "flux-donate-C8uuqAJI.js",
-    "flux-donate-DILvVCCz.js",
-    "flux-donate-DtlbdrOK.js",
+    "flux-donate-BPcJRgB0.js",
+    "flux-donate-C1ZGFqAo.js",
+    "flux-donate-Cy9JQu6C.js",
     "flux-feed-FC5dEzdW.js",
-    "flux-files-CJ_23k75.js",
-    "flux-forms-ChT7L87W.js",
+    "flux-file-up-D3YDvf2H.js",
+    "flux-files-CCAJUvHj.js",
+    "flux-flask-conical-DHYHzpHQ.js",
+    "flux-forms-h11Ko8fg.js",
     "flux-gettext-plural-jRKnE4dK.js",
-    "flux-grip-vertical-G6Ce1vM4.js",
-    "flux-headless-B2VuxCr4.js",
-    "flux-host-BpKrTTYg.js",
-    "flux-jsx-runtime-de8dDx6i.js",
-    "flux-landmark-DKrHo_NO.js",
-    "flux-lang-Bma0opjO.js",
+    "flux-graphql-BEe3VG3z.js",
+    "flux-grip-vertical-CrHcYvw9.js",
+    "flux-headless-Cd75c6a6.js",
+    "flux-host-BY_4qxUd.js",
+    "flux-image-plus-Cxa-mVeU.js",
+    "flux-jsx-runtime-BVQXJMCF.js",
+    "flux-landmark-nE2mXcA6.js",
+    "flux-lang-CZTmh-NZ.js",
     "flux-leaveGuard-D5XC457H.js",
-    "flux-lib-CgIi0GAq.js",
-    "flux-mail-CgIEfwkb.js",
-    "flux-migrate-HFFJiOsA.js",
-    "flux-modules-B_7bsCZj.js",
+    "flux-lib-t9BSPulC.js",
+    "flux-link-2-RsyzAVlh.js",
+    "flux-mail-silUbnv0.js",
+    "flux-mailbox-CU5OdKs4.js",
+    "flux-migrate-BawL2ape.js",
+    "flux-modules-FrzuEDRv.js",
     "flux-modules.css",
     "flux-modules.js",
-    "flux-operations-BaE2QAeW.js",
-    "flux-paperclip-BSBhZzCB.js",
-    "flux-pencil-64cDfK37.js",
-    "flux-ports-C-mJkuf1.js",
-    "flux-pos-SOPzVd1y.js",
-    "flux-react-IRPAhIAR.js",
-    "flux-recaptcha-TvWyWPXj.js",
-    "flux-reui-CEvSnq-E.js",
-    "flux-review-DjXQYIa_.js",
-    "flux-roles-C2rjxwSw.js",
-    "flux-roles-D0e6aL8n.js",
-    "flux-roles-DZRoI2wi.js",
-    "flux-seo-BICyJFs7.js",
-    "flux-setup-B3GLvRja.js",
-    "flux-setup-Cd6tdCVK.js",
-    "flux-sidebar-BvM37zqs.js",
-    "flux-social-3jvGx4xw.js",
-    "flux-speed-BKuXBsyu.js",
-    "flux-sticky-note-DxITXzq1.js",
-    "flux-store-CPbLM6ZY.js",
-    "flux-studio-BBh7SLDe.js",
+    "flux-operations-Dci7BqR9.js",
+    "flux-paperclip-DQxPKw_g.js",
+    "flux-parts-CRtdGHSw.js",
+    "flux-pencil-DBFksqaq.js",
+    "flux-ports-C4EdkLxu.js",
+    "flux-pos-kVQJyumV.js",
+    "flux-preload-helper-khBccGFq.js",
+    "flux-react-CionPdLY.js",
+    "flux-recaptcha-sS1u2pOn.js",
+    "flux-reui-BZYtn-X0.js",
+    "flux-review-59foG7FC.js",
+    "flux-roles-D4XgEMVW.js",
+    "flux-roles-bdfnB2jt.js",
+    "flux-roles-k6oFU3dP.js",
+    "flux-sectionNavigation-CjCyinAy.js",
+    "flux-seo-Dvhkc-9a.js",
+    "flux-setup-BlgDXaWl.js",
+    "flux-setup-CUiyIFFZ.js",
+    "flux-setup-CVk31VFS.js",
+    "flux-setup-b8h_zYoh.js",
+    "flux-shared-5nGup6CP.js",
+    "flux-shared-Dq6cIALv.js",
+    "flux-sidebar-nDKjqzAL.js",
+    "flux-social-jc0QzDIa.js",
+    "flux-speed-I-wjl6Qn.js",
+    "flux-sticky-note-bndPOjZP.js",
+    "flux-store-ClwTKAc1.js",
+    "flux-studio-tHPUP2OB.js",
     "flux-tasks--ayLS6cT.js",
     "flux-tasks-1UV2IXyt.js",
     "flux-tasks-B-cU-I8c.js",
@@ -84,499 +116,563 @@
     "flux-tasks-BU1nLvV4.js",
     "flux-tasks-BZ0dvmWD.js",
     "flux-tasks-BafaiWiM.js",
-    "flux-tasks-BkzQcVIO.js",
     "flux-tasks-C26LieM6.js",
     "flux-tasks-CXn0Et8U.js",
     "flux-tasks-CitxYQ5R.js",
     "flux-tasks-CkDX5dOX.js",
+    "flux-tasks-DM9aLJN2.js",
     "flux-tasks-Das5d55d.js",
     "flux-tasks-Dy-nBYW3.js",
     "flux-tasks-M7Vo35Md.js",
-    "flux-tasks-qkkzYsb9.js",
+    "flux-tasks-agyDoAH7.js",
     "flux-tasks-tyrlI6oS.js",
-    "flux-theme-BQK7Tdnd.js",
-    "flux-theme-CS5k70hs.js",
-    "flux-theme-wcr-Jz2G.js",
-    "flux-useMutation-Dqn7phC5.js",
-    "flux-useQuery-5C3uycb4.js",
-    "flux-useTranslation-BbZDqw3I.js",
-    "flux-whatsapp-DXcI7UIv.js",
-    "flux-wiki-BgzCOZkS.js"
+    "flux-theme-B5VBDSYd.js",
+    "flux-theme-BHFYWa55.js",
+    "flux-theme-D2_5_2i5.js",
+    "flux-undo-2-C9kfppBG.js",
+    "flux-upload-WWKE-sFo.js",
+    "flux-useMutation-C9GU14ao.js",
+    "flux-useQuery-CD6ikAHq.js",
+    "flux-useTranslation-8GO416ex.js",
+    "flux-user-round-D2g2cM23.js",
+    "flux-whatsapp-CVRMu4kl.js",
+    "flux-wiki-ChkAZ8TP.js"
   ],
-  "main": "flux-modules-B_7bsCZj.js",
+  "main": "flux-modules-FrzuEDRv.js",
   "preload": {
     "entry": [
-      "flux-modules-B_7bsCZj.js",
-      "flux-jsx-runtime-de8dDx6i.js",
-      "flux-host-BpKrTTYg.js",
-      "flux-reui-CEvSnq-E.js",
+      "flux-modules-FrzuEDRv.js",
+      "flux-preload-helper-khBccGFq.js",
+      "flux-jsx-runtime-BVQXJMCF.js",
+      "flux-host-BY_4qxUd.js",
+      "flux-reui-BZYtn-X0.js",
       "flux-defineProperty-BbfpZ9Tg.js",
-      "flux-client-CJowHZfi.js",
-      "flux-useQuery-5C3uycb4.js",
-      "flux-store-CPbLM6ZY.js",
-      "flux-ports-C-mJkuf1.js",
+      "flux-gettext-plural-jRKnE4dK.js",
+      "flux-client-53LtyDgS.js",
+      "flux-useQuery-CD6ikAHq.js",
+      "flux-store-ClwTKAc1.js",
+      "flux-ports-C4EdkLxu.js",
       "flux-feed-FC5dEzdW.js"
     ],
     "screens": {
       "flxa-admin": [
-        "flux-admin-CCriAxI2.js",
+        "flux-admin-CgGcYA5U.js",
         "flux-leaveGuard-D5XC457H.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js",
-        "flux-grip-vertical-G6Ce1vM4.js"
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-grip-vertical-CrHcYvw9.js"
       ],
       "flxads-ads": [
-        "flux-ads-aTTp9WR5.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-ads-bZ9EKEbh.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "flxai-admin": [
-        "flux-ai-BpV8O4bk.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-gettext-plural-jRKnE4dK.js",
-        "flux-deferred-DygB3q2g.js",
-        "flux-paperclip-BSBhZzCB.js",
-        "flux-pencil-64cDfK37.js"
+        "flux-ai-HCMDLB5k.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-deferred-KkN0Ae01.js",
+        "flux-paperclip-DQxPKw_g.js",
+        "flux-brain-BdyVEAJW.js",
+        "flux-pencil-DBFksqaq.js",
+        "flux-undo-2-C9kfppBG.js"
       ],
       "flxan-stats": [
-        "flux-analytics-D6lqKDLS.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-lib-CgIi0GAq.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-deferred-DygB3q2g.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-analytics-BJ7GsMuo.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-lib-t9BSPulC.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-deferred-KkN0Ae01.js"
       ],
       "flxan-journeys": [
-        "flux-analytics-DXKHOoji.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-lib-CgIi0GAq.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-deferred-DygB3q2g.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-analytics-BIXf_uYB.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-lib-t9BSPulC.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-deferred-KkN0Ae01.js"
       ],
       "flxan-settings": [
-        "flux-analytics-RejnumXe.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-lib-CgIi0GAq.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-deferred-DygB3q2g.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-analytics-D9hCnP-1.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-lib-t9BSPulC.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-deferred-KkN0Ae01.js"
       ],
       "flxan-telemetry": [
-        "flux-analytics-A_F8e2HS.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-lib-CgIi0GAq.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-deferred-DygB3q2g.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-analytics-Bi0zoFf-.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-lib-t9BSPulC.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-deferred-KkN0Ae01.js"
       ],
       "flxapp-settings": [
-        "flux-app-settings-DwRcHom4.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-app-settings-DVYGzBku.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-app-settings-DYSgmDS1.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-app-settings-WYcDmZrx.js",
+        "flux-useTranslation-8GO416ex.js"
       ],
       "flxapp-access": [
-        "flux-app-settings-CeUpbE4f.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-app-settings-DVYGzBku.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-app-settings-CU9dEMaT.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-app-settings-WYcDmZrx.js"
       ],
       "flxy-backup": [
-        "flux-backup-DlmSRjpL.js",
+        "flux-backup-DprL9HW1.js",
         "flux-leaveGuard-D5XC457H.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js",
-        "flux-deferred-DygB3q2g.js"
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-deferred-KkN0Ae01.js"
       ],
       "flxbk-dashboard": [
-        "flux-blocks-vLlpDyfN.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js"
+        "flux-blocks-DY9vS3Bw.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "flxs-certificates": [
-        "flux-certificates-8mCuYnP2.js",
-        "flux-useTranslation-BbZDqw3I.js",
+        "flux-certificates-jrQzgMXl.js",
         "flux-confirm-CCLg7IPn.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js"
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-leaveGuard-D5XC457H.js",
+        "flux-sectionNavigation-CjCyinAy.js"
       ],
       "flxcb-inbox": [
-        "flux-chatbot-7Chcsj1m.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-paperclip-BSBhZzCB.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-chatbot-Dr050I3m.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-chatbot-RCm80TLj.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-paperclip-DQxPKw_g.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-chatbot-DgUcWFZ2.js"
       ],
       "flxcb-settings": [
-        "flux-chatbot-BeROt5bN.js",
+        "flux-chatbot-D6FWi2t1.js",
         "flux-leaveGuard-D5XC457H.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-chatbot-Dr050I3m.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-chatbot-DgUcWFZ2.js"
       ],
       "flxcm-store": [
-        "flux-commerce-BZSnmQPH.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-coins-DMOJ5TZk.js",
-        "flux-landmark-DKrHo_NO.js",
-        "flux-sticky-note-DxITXzq1.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js"
+        "flux-commerce-D28YGnBy.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-coins-DjjbTCML.js",
+        "flux-landmark-nE2mXcA6.js",
+        "flux-sticky-note-bndPOjZP.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "crm": [
-        "flux-crm-D_LDY-W7.js",
-        "flux-calendar-days-O5H6Zgjm.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js",
-        "flux-coins-DMOJ5TZk.js",
-        "flux-pencil-64cDfK37.js",
-        "flux-sticky-note-DxITXzq1.js"
+        "flux-crm-BGyizcOD.js",
+        "flux-calendar-days-dowYanJ2.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-coins-DjjbTCML.js",
+        "flux-link-2-RsyzAVlh.js",
+        "flux-pencil-DBFksqaq.js",
+        "flux-sticky-note-bndPOjZP.js",
+        "flux-sectionNavigation-CjCyinAy.js"
       ],
       "flxb-donate": [
-        "flux-donate-C8uuqAJI.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
+        "flux-donate-Cy9JQu6C.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-deferred-KkN0Ae01.js",
         "flux-confirm-CCLg7IPn.js",
-        "flux-deferred-DygB3q2g.js",
-        "flux-gettext-plural-jRKnE4dK.js",
-        "flux-Subscriptions-B0Fb9XDU.js",
-        "flux-arrow-up-right-CGAFpfza.js"
+        "flux-Subscriptions-HUnk5zNV.js",
+        "flux-arrow-up-right-DndCCV7z.js"
       ],
       "flxfm-files": [
-        "flux-files-CJ_23k75.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
+        "flux-files-CCAJUvHj.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
         "flux-leaveGuard-D5XC457H.js"
       ],
       "flxf-forms": [
-        "flux-forms-ChT7L87W.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
+        "flux-forms-h11Ko8fg.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-leaveGuard-D5XC457H.js"
+      ],
+      "flxgql-settings": [
+        "flux-graphql-BEe3VG3z.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
         "flux-leaveGuard-D5XC457H.js"
       ],
       "flxhl-headless": [
-        "flux-headless-B2VuxCr4.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-headless-Cd75c6a6.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "flxl-lang": [
-        "flux-lang-Bma0opjO.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-lang-CZTmh-NZ.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "flxi-mail": [
-        "flux-mail-CgIEfwkb.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js"
+        "flux-mail-silUbnv0.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-leaveGuard-D5XC457H.js",
+        "flux-upload-WWKE-sFo.js",
+        "flux-image-plus-Cxa-mVeU.js",
+        "flux-link-2-RsyzAVlh.js",
+        "flux-undo-2-C9kfppBG.js",
+        "flux-sectionNavigation-CjCyinAy.js"
+      ],
+      "flxi-mailbox": [
+        "flux-mailbox-CU5OdKs4.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-confirm-CCLg7IPn.js",
+        "flux-leaveGuard-D5XC457H.js",
+        "flux-upload-WWKE-sFo.js",
+        "flux-image-plus-Cxa-mVeU.js",
+        "flux-link-2-RsyzAVlh.js",
+        "flux-undo-2-C9kfppBG.js",
+        "flux-sectionNavigation-CjCyinAy.js",
+        "flux-paperclip-DQxPKw_g.js"
       ],
       "flxm-migrate": [
-        "flux-migrate-HFFJiOsA.js",
-        "flux-useTranslation-BbZDqw3I.js",
+        "flux-migrate-BawL2ape.js",
+        "flux-useTranslation-8GO416ex.js",
         "flux-confirm-CCLg7IPn.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js"
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "flxpos-pos": [
-        "flux-pos-SOPzVd1y.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-landmark-DKrHo_NO.js",
-        "flux-pencil-64cDfK37.js",
-        "flux-calendar-days-O5H6Zgjm.js",
-        "flux-arrow-up-right-CGAFpfza.js",
-        "flux-grip-vertical-G6Ce1vM4.js"
+        "flux-pos-kVQJyumV.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-arrow-left-right-B4CsGzA8.js",
+        "flux-landmark-nE2mXcA6.js",
+        "flux-flask-conical-DHYHzpHQ.js",
+        "flux-pencil-DBFksqaq.js",
+        "flux-calendar-days-dowYanJ2.js",
+        "flux-user-round-D2g2cM23.js",
+        "flux-arrow-up-right-DndCCV7z.js",
+        "flux-file-up-D3YDvf2H.js",
+        "flux-grip-vertical-CrHcYvw9.js"
       ],
       "flxrc-recaptcha": [
-        "flux-recaptcha-TvWyWPXj.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-recaptcha-sS1u2pOn.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "flxb-review": [
-        "flux-review-DjXQYIa_.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-sticky-note-DxITXzq1.js"
+        "flux-review-59foG7FC.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-sticky-note-bndPOjZP.js"
       ],
       "flxr-users": [
-        "flux-roles-D0e6aL8n.js",
-        "flux-useTranslation-BbZDqw3I.js",
+        "flux-roles-D4XgEMVW.js",
+        "flux-useTranslation-8GO416ex.js",
         "flux-confirm-CCLg7IPn.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-roles-C2rjxwSw.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-roles-bdfnB2jt.js"
       ],
       "flxr-roles": [
-        "flux-roles-DZRoI2wi.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-roles-C2rjxwSw.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-roles-k6oFU3dP.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-roles-bdfnB2jt.js"
       ],
       "flxseo-seo": [
-        "flux-seo-BICyJFs7.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-deferred-DygB3q2g.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-arrow-up-right-CGAFpfza.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-seo-Dvhkc-9a.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-deferred-KkN0Ae01.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-arrow-up-right-DndCCV7z.js"
       ],
       "flxk-packages": [
-        "flux-setup-Cd6tdCVK.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-ConnectionForm-ClHCKoVJ.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-setup-CVk31VFS.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-ConnectionForm-LbjrecXF.js",
+        "flux-shared-Dq6cIALv.js",
+        "flux-useTranslation-8GO416ex.js"
+      ],
+      "flxk-presets": [
+        "flux-setup-CUiyIFFZ.js",
+        "flux-shared-Dq6cIALv.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-confirm-CCLg7IPn.js",
+        "flux-undo-2-C9kfppBG.js",
+        "flux-shared-5nGup6CP.js",
+        "flux-sectionNavigation-CjCyinAy.js",
+        "flux-image-plus-Cxa-mVeU.js",
+        "flux-leaveGuard-D5XC457H.js",
+        "flux-file-up-D3YDvf2H.js"
       ],
       "flxk-settings": [
-        "flux-setup-B3GLvRja.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-ConnectionForm-ClHCKoVJ.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-setup-b8h_zYoh.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-shared-Dq6cIALv.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-ConnectionForm-LbjrecXF.js"
+      ],
+      "flxk-wizard": [
+        "flux-setup-BlgDXaWl.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-shared-Dq6cIALv.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-leaveGuard-D5XC457H.js",
+        "flux-shared-5nGup6CP.js",
+        "flux-arrow-up-right-DndCCV7z.js",
+        "flux-image-plus-Cxa-mVeU.js"
       ],
       "flxsm-social": [
-        "flux-social-3jvGx4xw.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js"
+        "flux-social-jc0QzDIa.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ],
       "flxp-speed": [
-        "flux-speed-BKuXBsyu.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-speed-I-wjl6Qn.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-useTranslation-8GO416ex.js"
       ],
       "studio": [
-        "flux-studio-BBh7SLDe.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-deferred-DygB3q2g.js"
+        "flux-studio-tHPUP2OB.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-deferred-KkN0Ae01.js"
       ],
       "flxg-tasks": [
-        "flux-tasks-BkzQcVIO.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-core.esm-DxpR24oP.js",
-        "flux-deferred-DygB3q2g.js"
+        "flux-tasks-DM9aLJN2.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-core.esm-Cvml4qRh.js",
+        "flux-deferred-KkN0Ae01.js"
       ],
       "flxt-theme-settings": [
-        "flux-theme-BQK7Tdnd.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-theme-wcr-Jz2G.js"
+        "flux-theme-B5VBDSYd.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-leaveGuard-D5XC457H.js",
+        "flux-setup-CUiyIFFZ.js",
+        "flux-shared-Dq6cIALv.js",
+        "flux-confirm-CCLg7IPn.js",
+        "flux-undo-2-C9kfppBG.js",
+        "flux-shared-5nGup6CP.js",
+        "flux-sectionNavigation-CjCyinAy.js",
+        "flux-image-plus-Cxa-mVeU.js",
+        "flux-file-up-D3YDvf2H.js",
+        "flux-theme-BHFYWa55.js"
       ],
       "flxt-theme-system": [
-        "flux-theme-CS5k70hs.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-theme-wcr-Jz2G.js"
+        "flux-theme-D2_5_2i5.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-theme-BHFYWa55.js",
+        "flux-image-plus-Cxa-mVeU.js"
       ],
       "flxc-inbox": [
-        "flux-whatsapp-DXcI7UIv.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-useTranslation-BbZDqw3I.js"
+        "flux-whatsapp-CVRMu4kl.js",
+        "flux-operations-Dci7BqR9.js",
+        "flux-useTranslation-8GO416ex.js"
       ],
       "flxwk-wiki": [
-        "flux-wiki-BgzCOZkS.js",
-        "flux-useTranslation-BbZDqw3I.js",
-        "flux-react-IRPAhIAR.js",
-        "flux-useMutation-Dqn7phC5.js",
-        "flux-operations-BaE2QAeW.js",
-        "flux-gettext-plural-jRKnE4dK.js"
+        "flux-wiki-ChkAZ8TP.js",
+        "flux-useTranslation-8GO416ex.js",
+        "flux-react-CionPdLY.js",
+        "flux-useMutation-C9GU14ao.js",
+        "flux-operations-Dci7BqR9.js"
       ]
     }
   },
+  "css": "23852d4aff9febe3",
   "peers": {
     "flx-ads": {
-      "version": "0.10.7",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.10.8",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-ai": {
-      "version": "0.38.8",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.38.9",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-analytics": {
-      "version": "0.9.1",
-      "digest": "0a8d7ef558071944432687734bb05fb71be403e4930dfaea11ab6c7aba73a4a9"
+      "version": "0.9.2",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-app": {
-      "version": "0.11.2",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.11.3",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-backup": {
-      "version": "1.8.10",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "1.8.11",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-blocks": {
-      "version": "0.5.8",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.5.9",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-certificates": {
-      "version": "2.6.3",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "2.7.0",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-chat": {
-      "version": "1.91.3",
-      "digest": "fb07876ce6bf436920a3aa5890650a5436fb76cbb5db8b4d0f34dc4e59add124"
+      "version": "1.93.0",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-chatbot": {
-      "version": "0.7.5",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.7.7",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-commerce": {
-      "version": "0.9.3",
-      "digest": "51a03d95cf49667fd4baa5c8b8ad936c695b83e33d6e7e4fe63b4e5918701bb2"
+      "version": "0.9.4",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-crm": {
-      "version": "0.16.2",
-      "digest": "ce0598667262879daf28531b87d3c3d23e033f6093d658b7b9abec9b528b0e27"
+      "version": "0.16.3",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-donate": {
-      "version": "2.69.3",
-      "digest": "51a03d95cf49667fd4baa5c8b8ad936c695b83e33d6e7e4fe63b4e5918701bb2"
+      "version": "2.70.0",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-files": {
-      "version": "0.4.6",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.4.7",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-forms": {
-      "version": "2.14.1",
-      "digest": "0a8d7ef558071944432687734bb05fb71be403e4930dfaea11ab6c7aba73a4a9"
+      "version": "2.14.2",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
+    },
+    "flx-graphql": {
+      "version": "0.10.0",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-headless": {
-      "version": "0.3.7",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.3.8",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-lang": {
-      "version": "0.5.7",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.5.8",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-mail": {
-      "version": "1.36.2",
-      "digest": "51a03d95cf49667fd4baa5c8b8ad936c695b83e33d6e7e4fe63b4e5918701bb2"
+      "version": "1.37.0",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-migrate": {
-      "version": "0.3.2",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.3.3",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-payment": {
-      "version": "1.0.5",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "1.0.6",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-recaptcha": {
-      "version": "0.5.7",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.5.8",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-seo": {
-      "version": "1.18.1",
-      "digest": "0a8d7ef558071944432687734bb05fb71be403e4930dfaea11ab6c7aba73a4a9"
+      "version": "1.18.2",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-setup": {
-      "version": "1.9.3",
-      "digest": "51a03d95cf49667fd4baa5c8b8ad936c695b83e33d6e7e4fe63b4e5918701bb2"
+      "version": "1.10.0",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-social": {
-      "version": "0.6.3",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.6.4",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-speed": {
-      "version": "0.12.5",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.12.6",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-studio": {
-      "version": "0.8.6",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.8.7",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-tasks": {
-      "version": "0.20.5",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.20.6",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "flx-wiki": {
-      "version": "0.5.3",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.5.4",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     },
     "fluxwp": {
-      "version": "0.10.10",
-      "digest": "ab7a9dd3492def81a72ed27917b473e5744a7af1821a6a92201c4582c07e6ef9"
+      "version": "0.10.12",
+      "digest": "3becd5cf762602d0f1b7e92744523febf44cddf40dac846b2269a130b0ce9bf4"
     }
   }
 }

@@ -221,6 +221,7 @@ final class FLXY_Breakdown {
 	 * Satır sayısı INSERT içindeki "),(" ayraçlarından sayılır (değer içinde aynı dizi geçerse fazla sayabilir).
 	 */
 	private static function scan_dump( ZipArchive $zip ): array {
+		require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 		$tmp = wp_tempnam( 'flxy-bd' );
 		$in  = $zip->getStream( 'database.sql.gz' );
 		if ( ! $in || ! $tmp ) {

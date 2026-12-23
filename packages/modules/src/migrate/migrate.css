@@ -2,10 +2,15 @@
 .flxm-app{--flxm-bd:var(--flux-border);--flxm-mut:var(--flux-text-muted);--flxm-ac:var(--flux-primary);--flxm-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxm-app h2{font-size:15px;font-weight:600;margin:0}
 .flxm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid var(--flxm-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none!important}
-.flxm-btn:hover:not(:disabled){border-color:var(--flxm-ac)}
+.flxm-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxm-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxm-btn:active:not(:disabled){background:var(--flux-press)}
+.flxm-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)!important}
+.flxm-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
+.flxm-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)!important;font-weight:600}
+.flxm-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)!important}
 .flxm-btn:disabled{opacity:.55;cursor:not-allowed}
 .flxm-btn.is-primary{background:var(--flxm-ac);border-color:var(--flxm-ac);color:var(--flux-primary-contrast,#fff)!important;font-weight:600}
-.flxm-btn.is-danger{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff!important;font-weight:600}
 .flxm-btn.is-small{min-height:32px;padding:0 10px;font-size:12px}
 .flxm-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxm-card);border:1px solid var(--flxm-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:0 0 14px}
 .flxm-notice.is-error{border-left-color:var(--flux-danger)}
@@ -22,9 +27,9 @@
 .flxm-empty{color:var(--flxm-mut);margin:8px 0}
 .flxm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .flxm-badge{display:inline-block;font-size:11px;font-weight:600;line-height:1.7;padding:0 8px;border-radius:99px;color:var(--flux-text);background:var(--flux-surface2);border:1px solid var(--flxm-bd);white-space:nowrap}
-.flxm-badge.is-ok{background:var(--flux-success);border-color:var(--flux-success);color:#fff}
-.flxm-badge.is-bad{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff}
-.flxm-badge.is-warn{background:var(--flux-warning);border-color:var(--flux-warning);color:#fff}
+.flxm-badge.is-ok{background:var(--flux-success);border-color:var(--flux-success);color:var(--flux-surface)}
+.flxm-badge.is-bad{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)}
+.flxm-badge.is-warn{background:var(--flux-warning);border-color:var(--flux-warning);color:var(--flux-surface)}
 .flxm-badge.is-info{background:var(--flxm-ac);border-color:var(--flxm-ac);color:var(--flux-primary-contrast,#fff)}
 .flxm-progress{height:10px;background:var(--flux-surface2);border-radius:6px;overflow:hidden;margin:6px 0}
 .flxm-progress span{display:block;height:100%;background:var(--flxm-ac);transition:width .3s}

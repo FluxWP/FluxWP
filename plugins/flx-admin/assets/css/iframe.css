@@ -49,9 +49,13 @@ html.flxa-html body.iframe .update-messages p { color: var(--flxa-muted); }
 html.flxa-html body.iframe .button,
 html.flxa-html body.iframe .button-secondary { background: var(--flxa-surface); color: var(--flxa-text); border-color: var(--flxa-border-strong); border-radius: 8px; }
 html.flxa-html body.iframe .button:hover,
-html.flxa-html body.iframe .button-secondary:hover { background: var(--flxa-surface-2); color: var(--flxa-text); }
+html.flxa-html body.iframe .button-secondary:hover { background: var(--flxa-hover); color: var(--flxa-text); border-color: var(--flxa-border-strong); }
+html.flxa-html body.iframe .button:active { background: var(--flxa-press); }
 html.flxa-html body.iframe .button-primary { background: var(--flxa-accent); color: var(--flxa-on-accent); border-color: var(--flxa-accent); }
-html.flxa-html body.iframe .button-primary:hover { background: var(--flxa-accent-hover); color: var(--flxa-on-accent); }
+html.flxa-html body.iframe .button-primary:hover { background: var(--flxa-accent-hover); color: var(--flxa-on-accent); border-color: transparent; }
+html.flxa-html body.iframe .button-primary:active { background: var(--flxa-accent-active); }
+html.flxa-html body.iframe :is(a, button, .button, summary):focus-visible { outline: 2px solid var(--flxa-focus); outline-offset: 2px; box-shadow: none; }
+html.flxa-html body.iframe :is(input, select, textarea):focus { border-color: var(--flxa-focus); box-shadow: 0 0 0 1px var(--flxa-focus); outline: none; }
 html.flxa-html body.iframe .button-disabled,
 html.flxa-html body.iframe .button:disabled { background: var(--flxa-surface-2) !important; color: var(--flxa-muted) !important; border-color: var(--flxa-border) !important; }
 

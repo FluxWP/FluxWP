@@ -1,0 +1,15 @@
+mutation FlxSetupPresetApply($input: FlxSetupPresetApplyInput!) {
+  flxSetupPresetApply(input: $input) {
+    message
+    written
+    kept
+    remaining
+    restored
+    skipped
+    run
+    problems
+    errors {
+      ...FlxSetupErrors
+    }
+  }
+}

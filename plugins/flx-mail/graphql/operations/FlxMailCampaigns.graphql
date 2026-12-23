@@ -1,0 +1,10 @@
+query FlxMailCampaigns($first: Int, $after: String) {
+  flxMailCampaigns(first: $first, after: $after) {
+    totalCount
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      ...FlxMailCampaign
+      engagement { delivered read replied optout }
+    }
+  }
+}

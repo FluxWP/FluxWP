@@ -27,7 +27,7 @@
   color: inherit; font: inherit; text-align: inherit; white-space: normal; gap: 5px; padding: 3px 0;
 }
 .flx-data .flx-data__sort svg { width: 14px; height: 14px; }
-.flx-data__table [aria-sort] .flx-data__sort svg { color: var(--primary); }
+.flx-data__table [aria-sort] .flx-data__sort svg { color: var(--flux-primary-text, var(--primary)); }
 .flx-data__check label { display: flex; align-items: center; gap: 8px; }
 .flx-data__check label span { display: none; }
 .flx-data .flx-data__check input, .flx-reui .flx-data__dialog input[type=checkbox] {
@@ -104,7 +104,7 @@
 }
 .flx-data__summary > :first-child { box-shadow: none; }
 .flx-data__summary strong { font-size: 20px; color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
-.flx-data__summary button:is(:hover,[aria-pressed=true]),.flx-data__actions > [aria-expanded=true] { background: var(--muted); }
+.flx-data__summary button:is(:hover,[aria-pressed=true]),.flx-data__actions > [aria-expanded=true] { background: var(--accent); }
 .flx-data__summary button { cursor: pointer; }
 .flx-data.flx-reui .flx-data__table > thead { border-block: 1px solid var(--border); }
 .flx-data.flx-reui .flx-data__table > thead .cn-table-head { height: 34px; font-size: 12px; }

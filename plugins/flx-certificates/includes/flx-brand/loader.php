@@ -18,9 +18,15 @@ if ( ! isset( $GLOBALS['flx_brand_copies'] ) || ! is_array( $GLOBALS['flx_brand_
 	$GLOBALS['flx_brand_copies'] = array();
 }
 $GLOBALS['flx_brand_copies'][] = array(
-	'version' => '1.11.1',
+	'version' => '1.12.0',
 	'file'    => __DIR__ . '/core.php',
 );
+
+// 1.12.0: loads the options every request reads with one query; the first copy that has the file does it.
+if ( ! function_exists( 'flx_boot_options_load' ) && is_readable( __DIR__ . '/options.php' ) ) {
+	require_once __DIR__ . '/options.php';
+	flx_boot_options_load();
+}
 
 if ( ! function_exists( 'flx_brand_boot' ) ) {
 	/** Loads the newest registered core.php once. */

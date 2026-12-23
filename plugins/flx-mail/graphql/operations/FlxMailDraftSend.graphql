@@ -1,0 +1,7 @@
+mutation FlxMailDraftSend($input: FlxMailDraftSendInput!) {
+  flxMailDraftSend(input: $input) {
+    mailId
+    status { ...FlxMailMailboxStatus }
+    errors { field message code }
+  }
+}

@@ -1,6 +1,6 @@
 <?php
 /**
- * FluxWP Panel screens (Packages, Settings) as the shared React screens (assets/flux/, built with
+ * FluxWP Panel screens (Packages, Presets, Settings) as the shared React screens (assets/flux/, built with
  * tools/fluxapp/embed-sync.sh flx-setup). Whenever Flux GraphQL (0.2.0+) runs, only the React screen opens;
  * there is no classic view to switch to. Flux Setup is what installs Flux GraphQL, so without it the PHP
  * page stays as the recovery path: the notice with the install button (flxk_graphql_notice) and the
@@ -58,17 +58,34 @@ add_action(
 		if ( ! function_exists( 'flx_admin_screen' ) || ! flxk_flux_available() ) {
 			return;
 		}
-		foreach ( array( 'flx-setup' => 'flxk-packages', 'flx-setup-settings' => 'flxk-settings' ) as $page => $module ) {
+		$screens = array(
+			'flx-setup'          => array( 'flxk-packages', 'flxk_packages_preload' ),
+			'flx-setup-settings' => array( 'flxk-settings', array( array( 'FlxSetupSettingsScreen' ) ) ),
+			'flx-setup-presets'  => array( 'flxk-presets', array( array( 'FlxSetupPresets' ) ) ),
+		);
+		if ( ! flxk_panel_in_theme() ) { // Else the address only forwards to the tab in the theme settings.
+			$screens['flx-presets'] = $screens['flx-setup-presets'];
+		}
+		$screens['flx-setup-wizard'] = array( 'flxk-wizard', array( array( 'FlxSetupWizard' ) ) );
+		foreach ( $screens as $page => list( $module, $preload ) ) {
+			$media = 'flxk-presets' === $module ? array(
+				'needs'   => array( 'wp.media' ), // Logo picker of the organisation profile; the screen opens without it.
+				'late'    => true,
+				'enqueue' => static function (): void {
+					wp_enqueue_media();
+				},
+			) : array();
 			flx_admin_screen(
 				$page,
-				array(
+				$media + array(
+					'layout'         => 'flxk-wizard' === $module ? 'full' : 'inline',
 					'module'         => $module,
 					'assets_dir'     => FLXK_DIR . 'assets/flux/',
 					'assets_url'     => FLXK_URL . 'assets/flux/',
 					'version'        => FLXK_VERSION,
 					'options'        => 'flxk_flux_options',
 					'container_id'   => 'flxk-app',
-					'preload'        => 'flxk-packages' === $module ? 'flxk_packages_preload' : array( array( 'FlxSetupSettingsScreen' ) ),
+					'preload'        => $preload,
 					'wrap_class'     => 'flxk-wrap',
 					// The table is built once for the overview and reused: preloading it beats a second request on a slow host.
 					'preload_budget' => 4.0,
@@ -78,6 +95,10 @@ add_action(
 	},
 	20
 );
+
+// The wizard has its own header; Flux Admin must not add the package logo to its headings. The address is written out:
+// FLXK_Onboarding is only loaded in the dashboard, and Flux Admin asks this in GraphQL and WP-CLI requests too.
+add_filter( 'flxa_page_head_skip', static fn( $skip ): array => array_merge( (array) $skip, array( 'flx-setup-wizard' ) ) );
 
 /**
  * First queries of the Packages screen, printed into the page: the overview, every page of the package
@@ -111,7 +132,7 @@ function flxk_packages_preload(): array {
 /**
  * Enqueues the bundle and mounts a module in #flxk-app.
  *
- * @param string $module Module id (flxk-packages|flxk-settings).
+ * @param string $module Module id (flxk-packages|flxk-presets|flxk-settings).
  * @param string $page   Admin page slug (unused, kept for callers).
  */
 function flxk_flux_assets( string $module, string $page ): void {

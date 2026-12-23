@@ -18,10 +18,17 @@
 	menu.className = 'flxa-sw-menu';
 	menu.hidden = true;
 	menu.setAttribute('aria-label', B.label);
+	function mark() {
+		B.apps.forEach(function (a, i) {
+			var l = menu.children[i];
+			l.classList.toggle('is-current', !!a.active);
+			if (a.active) l.setAttribute('aria-current', 'page');
+			else l.removeAttribute('aria-current');
+		});
+	}
 	B.apps.forEach(function (a, i) {
 		var l = d.createElement('a');
 		l.href = a.url;
-		if (a.active) { l.className = 'is-current'; l.setAttribute('aria-current', 'page'); }
 		l.innerHTML = a.icon;
 		var s = d.createElement('span');
 		s.textContent = a.label;
@@ -37,16 +44,24 @@
 		if (e.key === 'Escape') set(false);
 		if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
 			var a = B.apps[+e.key - 1];
-			if (a && !a.active) { e.preventDefault(); location.href = a.url; }
+			if (a && !a.active) {
+				e.preventDefault();
+				if (!(window.FlxScreens && window.FlxScreens.go(a.url))) location.href = a.url;
+			}
 		}
 	});
 	wrap.appendChild(tab);
 	wrap.appendChild(menu);
-	if (B.inlineChat) {
-		wrap.hidden = !d.body.classList.contains('flxc-page');
+	mark();
+	// Panel screens and apps open in the same document: only apps show the switch.
+	if (B.inline) {
+		wrap.hidden = !d.body.classList.contains('flxa-appmode');
 		d.addEventListener('flx-screens:navigate', function (e) {
+			var app = e.detail.route.flxaApp || '';
 			set(false);
-			wrap.hidden = e.detail.page !== 'flx-chat';
+			wrap.hidden = !app;
+			B.apps.forEach(function (a) { a.active = a.id === app; });
+			mark();
 		});
 	}
 	d.body.appendChild(wrap);

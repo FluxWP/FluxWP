@@ -96,6 +96,11 @@ export function collectOperations(schema: GraphQLSchema, files: SourceFile[]): O
         definitions: [node, ...[...used.values()].sort((a, b) => a.name.value.localeCompare(b.name.value))],
       };
       for (const err of validate(schema, doc)) problems.push(`${path}: ${err.message}`);
+      visit(doc, {
+        Field(f) {
+          if (f.name.value === '__schema' || f.name.value === '__type') problems.push(`${path}: introspection is not available to shipped operations`);
+        },
+      });
       const printed = print(stripLocations(doc));
       out.push({ plugin, name, kind: node.operation as 'query' | 'mutation', document: printed, id: sha256(printed), path });
     }

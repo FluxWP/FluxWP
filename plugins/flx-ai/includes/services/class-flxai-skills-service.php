@@ -297,6 +297,7 @@ final class FLXAI_Skills_Service {
 			if ( false === $bytes || strlen( $bytes ) > 20 * MB_IN_BYTES ) {
 				return new WP_Error( 'flxai_skill_import', __( 'The file could not be read.', 'flx-ai' ), array( 'graphql_code' => 'INVALID_INPUT', 'field' => 'contentBase64' ) );
 			}
+			require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 			$tmp = wp_tempnam( sanitize_file_name( $name ) );
 			file_put_contents( $tmp, $bytes ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			$r = flxai_skill_import_file( $tmp, sanitize_file_name( $name ) );

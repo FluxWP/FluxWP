@@ -1849,5 +1849,13 @@ return array(
   '%s read' => '%s read',
   '%s replied' => '%s replied',
   '%s opted out' => '%s opted out',
+  'This person is already on the list.' => 'This person is already on the list.',
+  'Netgsm cancelled the scheduled messages.' => 'Netgsm cancelled the scheduled messages.',
+  'The delivery report was requested. It arrives within a few minutes.' => 'The delivery report was requested. It arrives within a few minutes.',
+  'This email is being sent right now.' => 'This email is being sent right now.',
+  'The form is out of date. Reload the page and try again.' => 'The form is out of date. Reload the page and try again.',
+  'This send was already started. Check the queue before sending again.' => 'This send was already started. Check the queue before sending again.',
+  'This send was already started.' => 'This send was already started.',
+  'Layout not found.' => 'Layout not found.',
  ),
 );

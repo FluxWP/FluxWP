@@ -1,0 +1,6 @@
+mutation FlxChatConnectionArchive($input: FlxChatConnectionArchiveInput!) {
+  flxChatConnectionArchive(input: $input) {
+    chats merged settings { ...FlxChatSettingsFields }
+    errors { code message field }
+  }
+}

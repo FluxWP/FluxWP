@@ -32,7 +32,7 @@ The generic `flxSettings { themeSettings }` from `flx_settings_schema` stays for
 
 ## Screens
 
-`flxt-theme-settings` and `flxt-theme-system` (`packages/modules/src/theme`), default in wp-admin (Appearance), the classic page stays one click away ("Classic view", per-user choice). FluxApp registers both through `flxapp_modules`. Logo upload uses `wp.media`, so it works in wp-admin only.
+`flxt-theme-settings` and `flxt-theme-system` (`packages/modules/src/theme`), the only screens of Appearance › Theme Settings and System Check. With FluxWP Panel 1.10.0+ Theme Settings also shows the presets, organisation profile, history and export / import (`?page=flx-ayarlar&bolum=onayarlar#/…`) as tabs, on FluxWP Panel's own operations; `presetsUrl` is empty without it. FluxApp registers both through `flxapp_modules`. Logo upload uses `wp.media`, so it works in wp-admin only.
 
 ## Tests
 

@@ -1,7 +1,7 @@
 /* Wiki screen on FluxWP tokens. */
 .flxw-app{--flxw-bd:var(--flux-border);--flxw-mut:var(--flux-text-muted);--flxw-ac:var(--flux-primary);--flxw-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxw-app h2:where(:not(.flx-raw *)){font-size:16px;font-weight:600;margin:0 0 8px;display:block}
-.flxw-app a:where(:not(.flx-raw *)){color:var(--flxw-ac)}
+.flxw-app a:where(:not(.flx-raw *)){color:var(--flux-primary-text,var(--flxw-ac))}
 .flxw-app code:where(:not(.flx-raw *)){background:none;border:0;padding:0;font-family:var(--flux-font-mono,monospace);font-size:12px}
 .flxw-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .flxw-notice{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--flxw-card);border:1px solid var(--flxw-bd);border-left:4px solid var(--flux-success);border-radius:6px;padding:10px 12px;margin:12px 0}
@@ -17,7 +17,7 @@
 .flxw-app select:where(:not(.flx-raw *)),.flxw-app input[type=text]:where(:not(.flx-raw *)),.flxw-app input[type=number]:where(:not(.flx-raw *)),.flxw-app input:not([type]):where(:not(.flx-raw *)),.flxw-app input[type=search]:where(:not(.flx-raw *)),.flxw-app textarea:where(:not(.flx-raw *)){border:1px solid var(--flxw-bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit;font-size:14px;max-width:100%}
 .flxw-app select:where(:not(.flx-raw *)),.flxw-app input[type=text]:where(:not(.flx-raw *)),.flxw-app input[type=number]:where(:not(.flx-raw *)),.flxw-app input:not([type]):where(:not(.flx-raw *)),.flxw-app input[type=search]:where(:not(.flx-raw *)){height:34px;padding:0 10px}
 .flxw-app textarea:where(:not(.flx-raw *)){padding:8px 10px}
-.flxw-app input:focus:where(:not(.flx-raw *)),.flxw-app select:focus:where(:not(.flx-raw *)),.flxw-app textarea:focus:where(:not(.flx-raw *)){outline:2px solid color-mix(in srgb,var(--flxw-ac) 45%,transparent);outline-offset:0;border-color:var(--flxw-ac)}
+.flxw-app input:where(:not([type=checkbox],[type=radio])):focus:where(:not(.flx-raw *)),.flxw-app select:focus:where(:not(.flx-raw *)),.flxw-app textarea:focus:where(:not(.flx-raw *)){outline:1px solid var(--flux-focus);border-color:var(--flux-focus)}
 .flxw-text{width:100%;max-width:560px}
 .flxw-num{width:90px}
 .flxw-limit,.flxw-width{width:110px}
@@ -29,11 +29,16 @@
 .flxw-empty{color:var(--flxw-mut);padding:12px 0;margin:0}
 .flxw-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
 .flxw-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--flxw-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text)!important;font-size:13px;white-space:nowrap;text-decoration:none}
-.flxw-btn:hover:not(:disabled){border-color:var(--flxw-ac)}
+.flxw-btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.flxw-btn:hover:not(:disabled){background:var(--flux-hover)}
+.flxw-btn:active:not(:disabled){background:var(--flux-press)}
+.flxw-btn.is-primary:hover:not(:disabled){background:var(--flux-primary-hover);border-color:var(--flux-primary-hover);color:var(--flux-primary-contrast,#fff)!important}
+.flxw-btn.is-primary:active:not(:disabled){background:var(--flux-primary-active);border-color:var(--flux-primary-active)}
+.flxw-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger,#fff)!important;font-weight:600}
+.flxw-btn.is-danger:hover:not(:disabled){background:var(--flux-danger-solid-hover);border-color:var(--flux-danger-solid-hover);color:var(--flux-on-danger,#fff)!important}
 .flxw-btn:disabled{opacity:.55;cursor:not-allowed}
 .flxw-btn.is-primary{background:var(--flxw-ac);border-color:var(--flxw-ac);color:var(--flux-primary-contrast,#fff)!important;font-weight:600}
-.flxw-btn.is-danger{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff!important;font-weight:600}
-.flxw-link{padding:0;background:none;border:0;color:var(--flxw-ac);font:inherit;text-align:left;text-decoration:underline;cursor:pointer}
+.flxw-link{padding:0;background:none;border:0;color:var(--flux-primary-text,var(--flxw-ac));font:inherit;text-align:left;text-decoration:underline;cursor:pointer}
 .flxw-link.is-danger{color:var(--flux-danger)}
 .flxw-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .flxw-filters input{flex:1;min-width:200px}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Flux GraphQL
  * Description:       Shared GraphQL API for FluxWP plugins: an embedded, pinned WPGraphQL, the Flux GraphQL kit (typed registration, permissions, errors, pagination, persisted queries, cache tags) and one upload endpoint for every package.
- * Version:           0.9.4
+ * Version:           0.10.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            FluxWP
@@ -23,7 +23,7 @@ if ( defined( 'FLXGQL_VERSION' ) ) {
 	return;
 }
 
-define( 'FLXGQL_VERSION', '0.9.4' );
+define( 'FLXGQL_VERSION', '0.10.0' );
 define( 'FLXGQL_FILE', __FILE__ );
 define( 'FLXGQL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLXGQL_URL', plugin_dir_url( __FILE__ ) );
@@ -52,6 +52,7 @@ require_once FLXGQL_DIR . 'includes/kit/settings-types.php';
 require_once FLXGQL_DIR . 'includes/kit/caps.php';
 require_once FLXGQL_DIR . 'includes/kit/limits.php';
 require_once FLXGQL_DIR . 'includes/kit/persisted.php';
+require_once FLXGQL_DIR . 'includes/kit/parts.php';
 require_once FLXGQL_DIR . 'includes/kit/cache.php';
 require_once FLXGQL_DIR . 'includes/kit/cors.php';
 require_once FLXGQL_DIR . 'includes/upload.php';
@@ -61,7 +62,16 @@ require_once FLXGQL_DIR . 'includes/woo/class-flxgql-cart.php';
 require_once FLXGQL_DIR . 'includes/woo/cart-schema.php';
 FLXGQL_Store_Api::init();
 add_action( 'flx_gql_register_core', 'flx_gql_register_cart_schema', 40 );
+// Settings › Flux GraphQL.
+add_action( 'flx_gql_register_core', 'flx_gql_register_panel_schema', 50 );
 require_once FLXGQL_DIR . 'includes/checks.php';
+
+/**
+ * Registers the types of the settings screen.
+ */
+function flx_gql_register_panel_schema(): void {
+	require_once FLXGQL_DIR . 'includes/graphql/panel.php';
+}
 
 // WPGraphQL returns only a localized message. Mark this pre-execution rejection
 // so the navigator never replays a mutation on a resolver or permissions error.

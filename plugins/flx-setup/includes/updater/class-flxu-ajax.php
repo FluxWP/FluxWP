@@ -30,6 +30,7 @@ final class FLXU_Ajax {
 				'pending' => $res['pending'],
 				'label'   => $res['checkedLabel'],
 				'summary' => $res['summary'],
+				'error'   => (string) ( FLXU_Updater::status()['error'] ?? '' ),
 			)
 		);
 	}

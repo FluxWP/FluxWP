@@ -37,13 +37,15 @@ Paketlerimiz özel bir GitHub deposunda duruyor, WordPress.org'da yok. FluxWP Pa
 ## Özellikler
 
 ### Kurulum sihirbazı
-- Sunum düzeni: her adım tek yatay ekrana sığar, kaydırma yok; adımlar yana kayar. Adımlar: tanıtım › tema ve site türü (mağaza ya da dernek, biri seçilir) › kategori kategori eklentiler, her biri ayrı ekran › görünüm › kurulum › bitti. İstediğiniz an **Atla**; sonra **FluxWP Panel › Kurulum sihirbazı**'ndan yeniden açılır.
+- Her seferinde tam ekran tek adım; bilgisayarda ve telefonda, açık ve koyu. Adımlar: tanıtım › tema ve site türü (mağaza ya da dernek, biri seçilir) › kategori kategori eklentiler, her biri ayrı ekran › görünüm › kurulum › bitti. İstediğiniz an **Atla**; sonra **FluxWP Panel › Kurulum sihirbazı**'ndan yeniden açılır.
 - Görünüm adımı sekmeli, sağda sabit canlı önizleme: **Kimlik** (site adı, slogan, logo yükleme), **Ön ayar**, **Renk** (her stil küçük bir site olarak) ve **Sayfalar** (Blog, Hakkımızda, İletişim, SSS).
 - **Neyle başlayalım?** FluxWP teması ve Flux Commerce kendi ekranında, ikisi de önerilen; altta sade bir **Seçmeden devam et**. Sonra ekran görüntüsü ve tek satır açıklamalı diğer eklentiler; önerilenler işaretli.
 - Görünüm: ön ayar (FluxWP demo, kurulu ön ayar paketleri ya da Boş), canlı önizlemeli tema renk stili ve site adı.
-- Kurulum: paket başına bir satır (bitenler net, sıradakiler bulanık), konsol kaydı ve ilerleme. WooCommerce gibi gerekli eklentiler WordPress.org'dan gelir. Hatalı adımlar sonda listelenir.
+- Kurulum: paket başına bir satır (bitenler net, sıradakiler bulanık), konsol kaydı ve ilerleme. WooCommerce gibi gerekli eklentiler WordPress.org'dan gelir. Hatalı adımlar sonda listelenir ve yeniden denenebilir.
+- Boş sitede sihirbaz önce Flux GraphQL'i kurar; güncelleme sunucusuna ulaşılamazsa nedenini yazar.
 
 ### Ön ayarlar
+- Önizleme değişiklikleri düz dille gruplar (kurum, sayfalar, menüler, üst ve alt alan, renk ve yazı, WordPress ve eklenti ayarları); renkler ve görseller görünür. Grup ya da satır seçersiniz; elle değiştirdiğiniz değerler siz seçmedikçe kapalı kalır. Yalnız seçilenler yazılır. Sonuç ve **Geri al** aynı ekrandadır.
 - Tek `preset.json` kurum profilini, eklenti ayarlarını, renk ve yazı tiplerini, header/footer'ı, şablonları, sayfaları, menüleri ve medyayı kurar.
 - Önizle, uygula, geri al; elle yaptığınız değişiklikler korunur; ön ayar geçişleri tek tek uygulanır. Bir sitede birden fazla ön ayar.
 - Siteyi ön ayar olarak dışa aktarma; AI ve MCP araçları (`preset_schema`, `preset_export`, `preset_patch_preview`, `preset_patch_apply`, `preset_revert`).

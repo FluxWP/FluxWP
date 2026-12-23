@@ -1,0 +1,22 @@
+query FlxCertificateLogs($first: Int!, $after: String, $filter: FlxCertificateLogFilterInput) {
+  flxCertificateLogs(first: $first, after: $after, filter: $filter) {
+    nodes {
+      databaseId
+      time
+      user
+      action
+      actionLabel
+      message
+      context
+      ip
+      certificateUrl
+      recipient
+    }
+    totalCount
+  }
+  flxCertificateLogsMeta(filter: $filter) {
+    actions { key label }
+    users { id name }
+    exportUrl
+  }
+}

@@ -662,6 +662,592 @@ enum FlxSetupPackageTab {
   THEMES
 }
 
+"""A preset on this site."""
+type FlxSetupPreset {
+  """It was applied to this site."""
+  applied: Boolean!
+  """Date it was applied, in the user&#039;s language."""
+  appliedAt: String!
+  """What it sets up."""
+  description: String!
+  """Why the file cannot be used; empty when it can."""
+  error: String!
+  """Preset id."""
+  id: String!
+  """Requirements this site does not meet, as text."""
+  missing: [String!]!
+  """
+  Plugins to install or activate first; empty when the user may not install plugins.
+  """
+  missingPlugins: [String!]!
+  """Name."""
+  name: String!
+  """Its plugin was activated and it waits to be previewed."""
+  queued: Boolean!
+  """Pending updates, oldest first."""
+  updates: [FlxSetupPresetUpdate!]!
+  """Version of the preset file."""
+  version: String!
+}
+
+"""Input for the flxSetupPresetApply mutation."""
+input FlxSetupPresetApplyInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Keys of kept values to overwrite as well."""
+  force: [String!]
+  """Preset id, or the patch id for a patch."""
+  id: String!
+  """What to apply."""
+  kind: FlxSetupPresetKind!
+  """Mode for a preset (default: APPLY)."""
+  mode: FlxSetupPresetMode
+  """Keys of the changes to write."""
+  selected: [String!]!
+  """Update id when applying an update."""
+  update: String
+}
+
+"""The payload for the flxSetupPresetApply mutation."""
+type FlxSetupPresetApplyPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Values changed by hand that were kept."""
+  kept: Int
+  """Result in one line."""
+  message: String
+  """What could not be written."""
+  problems: [String!]
+  """Changes that were not selected; the update or patch stays pending."""
+  remaining: Int
+  """Values put back."""
+  restored: Int
+  """Id to undo this change with; null when there is nothing to undo."""
+  run: String
+  """Values left alone because they changed later."""
+  skipped: Int
+  """Values written."""
+  written: Int
+}
+
+"""A named colour."""
+type FlxSetupPresetColor {
+  """Name."""
+  name: String!
+  """CSS colour."""
+  value: String!
+}
+
+"""A status and how often it occurred."""
+type FlxSetupPresetCount {
+  """Number of values."""
+  count: Int!
+  """Status in the user&#039;s language."""
+  label: String!
+  """Status key."""
+  status: String!
+}
+
+"""Number of changes by status."""
+type FlxSetupPresetCounts {
+  """New."""
+  add: Int!
+  """Will change."""
+  change: Int!
+  """Kept."""
+  keep: Int!
+  """Changed by hand."""
+  manual: Int!
+  """Already the same."""
+  same: Int!
+}
+
+"""A record of the preset history."""
+type FlxSetupPresetEvent {
+  """What happened, in the user&#039;s language."""
+  action: String!
+  """When, in the user&#039;s language."""
+  at: String!
+  """It can still be undone."""
+  canUndo: Boolean!
+  """Values by status."""
+  counts: [FlxSetupPresetCount!]!
+  """base, migration, sync, patch, revert, remove, skip or profile."""
+  kind: String!
+  """Name of the preset."""
+  preset: String!
+  """Id of the change; empty when it has none."""
+  run: String!
+  """PANEL, AI, MCP or CLI."""
+  source: String!
+  """Details."""
+  title: String!
+  """Who did it; empty when unknown."""
+  user: String!
+}
+
+"""
+Changes that belong together (pages, colours, settings of one plugin…).
+"""
+type FlxSetupPresetGroup {
+  """Group key."""
+  key: String!
+  """Heading."""
+  label: String!
+  """Changes."""
+  rows: [FlxSetupPresetRow!]!
+}
+
+"""A page of the preset history, newest first."""
+type FlxSetupPresetHistory {
+  """This page."""
+  page: Int!
+  """Number of pages."""
+  pages: Int!
+  """Records (20 per page)."""
+  rows: [FlxSetupPresetEvent!]!
+  """All records."""
+  total: Int!
+}
+
+"""Input for the flxSetupPresetImport mutation."""
+input FlxSetupPresetImportInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Content of preset.json."""
+  json: String!
+}
+
+"""The payload for the flxSetupPresetImport mutation."""
+type FlxSetupPresetImportPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Id of the preset."""
+  id: String
+  """Result in one line."""
+  message: String
+}
+
+"""What a preview or an apply is about."""
+enum FlxSetupPresetKind {
+  """A change AI or an outside client proposed."""
+  PATCH
+  """The whole preset."""
+  PRESET
+  """One pending update of an applied preset."""
+  UPDATE
+}
+
+"""How a preset treats values the site already has."""
+enum FlxSetupPresetMode {
+  """Existing values change to the ones of the preset."""
+  APPLY
+  """Only empty values are filled in."""
+  FILL
+}
+
+"""Presets of this site and the changes that wait for approval."""
+type FlxSetupPresetOverview {
+  """Waiting changes, newest first."""
+  patches: [FlxSetupPresetPatch!]!
+  """Presets the theme and plugins bring, and imported ones."""
+  presets: [FlxSetupPreset!]!
+}
+
+"""A proposed change that waits for approval."""
+type FlxSetupPresetPatch {
+  """When, in the user&#039;s language."""
+  at: String!
+  """Patch id."""
+  id: String!
+  """Who proposed it: AI, MCP or PANEL."""
+  source: String!
+  """Its note."""
+  title: String!
+  """User it was proposed for; empty when unknown."""
+  user: String!
+}
+
+"""Input for the flxSetupPresetPatchReject mutation."""
+input FlxSetupPresetPatchRejectInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Patch id."""
+  id: String!
+}
+
+"""The payload for the flxSetupPresetPatchReject mutation."""
+type FlxSetupPresetPatchRejectPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """It is rejected."""
+  ok: Boolean
+}
+
+"""What applying would do."""
+type FlxSetupPresetPreview {
+  """Number of changes by status."""
+  counts: FlxSetupPresetCounts!
+  """Changes, grouped."""
+  groups: [FlxSetupPresetGroup!]!
+  """Mode the plan was made with."""
+  mode: FlxSetupPresetMode!
+  """Preset, update or patch."""
+  title: String!
+  """What the site cannot take."""
+  warnings: [String!]!
+}
+
+"""Input for the flxSetupPresetRemove mutation."""
+input FlxSetupPresetRemoveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Preset id."""
+  id: String!
+}
+
+"""The payload for the flxSetupPresetRemove mutation."""
+type FlxSetupPresetRemovePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Values changed by hand that were kept."""
+  kept: Int
+  """Result in one line."""
+  message: String
+  """What could not be written."""
+  problems: [String!]
+  """Changes that were not selected; the update or patch stays pending."""
+  remaining: Int
+  """Values put back."""
+  restored: Int
+  """Id to undo this change with; null when there is nothing to undo."""
+  run: String
+  """Values left alone because they changed later."""
+  skipped: Int
+  """Values written."""
+  written: Int
+}
+
+"""Input for the flxSetupPresetRequirements mutation."""
+input FlxSetupPresetRequirementsInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Preset id."""
+  id: String!
+}
+
+"""The payload for the flxSetupPresetRequirements mutation."""
+type FlxSetupPresetRequirementsPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """What happened."""
+  lines: [FlxSetupLine!]
+}
+
+"""Input for the flxSetupPresetRevert mutation."""
+input FlxSetupPresetRevertInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Id of the change."""
+  run: String!
+}
+
+"""The payload for the flxSetupPresetRevert mutation."""
+type FlxSetupPresetRevertPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """Values changed by hand that were kept."""
+  kept: Int
+  """Result in one line."""
+  message: String
+  """What could not be written."""
+  problems: [String!]
+  """Changes that were not selected; the update or patch stays pending."""
+  remaining: Int
+  """Values put back."""
+  restored: Int
+  """Id to undo this change with; null when there is nothing to undo."""
+  run: String
+  """Values left alone because they changed later."""
+  skipped: Int
+  """Values written."""
+  written: Int
+}
+
+"""One change of a preview."""
+type FlxSetupPresetRow {
+  """Second line: type, address or what the setting does."""
+  detail: String!
+  """Value after applying."""
+  new: FlxSetupPresetValue!
+  """Another preset writes the same value; empty when none does."""
+  note: String!
+  """Value now."""
+  old: FlxSetupPresetValue!
+  """
+  Key of the item this is a part of (a section of a page); null for a whole item.
+  """
+  parent: String
+  """What applying does."""
+  status: FlxSetupPresetStatus!
+  """Technical key; send it back to apply the change."""
+  target: String!
+  """Name in plain words."""
+  what: String!
+}
+
+"""A part an export can hold."""
+type FlxSetupPresetSection {
+  """Section key."""
+  key: String!
+  """Label."""
+  label: String!
+}
+
+"""Input for the flxSetupPresetSettingsSave mutation."""
+input FlxSetupPresetSettingsSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Apply without approval."""
+  mcpDirect: Boolean!
+}
+
+"""The payload for the flxSetupPresetSettingsSave mutation."""
+type FlxSetupPresetSettingsSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The setting now."""
+  mcpDirect: Boolean
+}
+
+"""What applying does to one value."""
+enum FlxSetupPresetStatus {
+  """New: the site has nothing there."""
+  ADD
+  """The value changes."""
+  CHANGE
+  """Has a value and only empty ones are filled in; kept unless forced."""
+  KEEP
+  """Changed by hand after the preset wrote it; kept unless forced."""
+  MANUAL
+  """Already the same."""
+  SAME
+}
+
+"""Export options and the setting for outside clients."""
+type FlxSetupPresetTools {
+  """Signed download address of this user; add sections[] and pages=1."""
+  exportUrl: String!
+  """Outside MCP clients may apply changes without approval."""
+  mcpDirect: Boolean!
+  """Parts to choose from."""
+  sections: [FlxSetupPresetSection!]!
+}
+
+"""A pending update of an applied preset."""
+type FlxSetupPresetUpdate {
+  """What it brings."""
+  description: String!
+  """Update id."""
+  id: String!
+  """Title."""
+  title: String!
+}
+
+"""Input for the flxSetupPresetUpdateSkip mutation."""
+input FlxSetupPresetUpdateSkipInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Preset id."""
+  id: String!
+  """Update id."""
+  update: String!
+}
+
+"""The payload for the flxSetupPresetUpdateSkip mutation."""
+type FlxSetupPresetUpdateSkipPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """It is skipped."""
+  ok: Boolean
+}
+
+"""A value as the preview shows it. Secrets are never shown."""
+type FlxSetupPresetValue {
+  """Colours of a palette."""
+  colors: [FlxSetupPresetColor!]!
+  """Picture address; empty when there is none."""
+  image: String!
+  """How to show it."""
+  kind: FlxSetupPresetValueKind!
+  """Text."""
+  text: String!
+  """The text was cut because it is very long."""
+  truncated: Boolean!
+}
+
+"""How to show a value."""
+enum FlxSetupPresetValueKind {
+  """On or off; the text says which."""
+  BOOL
+  """A structured value as JSON."""
+  CODE
+  """One colour; the text is its code."""
+  COLOR
+  """A palette."""
+  COLORS
+  """No value."""
+  EMPTY
+  """A picture; the text is its file name."""
+  IMAGE
+  """Text, may have several lines."""
+  TEXT
+}
+
+"""A field of the organisation profile."""
+type FlxSetupProfileField {
+  """Address of the chosen image."""
+  image: String!
+  """Entries of a colour or address field."""
+  items: [FlxSetupProfileItem!]!
+  """Field key."""
+  key: String!
+  """Form field to show."""
+  kind: FlxSetupProfileFieldKind!
+  """Label."""
+  label: String!
+  """Value of a text or image field."""
+  value: String!
+}
+
+"""New value of a profile field."""
+input FlxSetupProfileFieldInput {
+  """All entries of a colour or address field."""
+  items: [FlxSetupProfileItemInput!]
+  """Field key."""
+  key: String!
+  """Value of a text or image field."""
+  value: String
+}
+
+"""Form field of an organisation detail."""
+enum FlxSetupProfileFieldKind {
+  """Named colours (items)."""
+  COLORS
+  """Media library image (value: attachment id)."""
+  IMAGE
+  """Named addresses (items)."""
+  LINKS
+  """One line of text."""
+  TEXT
+  """Several lines of text."""
+  TEXTAREA
+}
+
+"""A named colour or address of the organisation."""
+type FlxSetupProfileItem {
+  """Name (primary, instagram…)."""
+  key: String!
+  """Colour or address."""
+  value: String!
+}
+
+"""A named colour or address."""
+input FlxSetupProfileItemInput {
+  """Name (primary, instagram…)."""
+  key: String!
+  """Colour (#RRGGBB) or address; empty removes it."""
+  value: String!
+}
+
+"""Input for the flxSetupProfileSave mutation."""
+input FlxSetupProfileSaveInput {
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Fields to change."""
+  fields: [FlxSetupProfileFieldInput!]!
+}
+
+"""The payload for the flxSetupProfileSave mutation."""
+type FlxSetupProfileSavePayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The profile after the change."""
+  fields: [FlxSetupProfileField!]
+}
+
 """A plugin a package needs."""
 type FlxSetupRequirement {
   """It is a FluxWP package (else it comes from wordpress.org)."""
@@ -1104,6 +1690,92 @@ type FlxSetupVersion {
   version: String!
 }
 
+"""Everything the setup wizard shows."""
+type FlxSetupWizard {
+  """The user can upload a logo."""
+  canUpload: Boolean!
+  """Why; empty when there is a list."""
+  connectionError: String!
+  """Cards of the first choice."""
+  core: [FlxSetupWizardCard!]!
+  """Admin dashboard."""
+  dashboardUrl: String!
+  """Package groups in order."""
+  groups: [FlxSetupWizardGroup!]!
+  """The FluxWP theme can be installed or is there."""
+  hasTheme: Boolean!
+  """Site address."""
+  homeUrl: String!
+  """Site host name."""
+  host: String!
+  """Legal texts."""
+  legal: FlxSetupWizardLegal!
+  """FluxWP logo."""
+  logo: String!
+  """Tasks to suggest at the end."""
+  nextSteps: [FlxSetupWizardNext!]!
+  """The update server gave no package list."""
+  offline: Boolean!
+  """Packages."""
+  packages: [FlxSetupWizardPackage!]!
+  """Packages screen."""
+  packagesUrl: String!
+  """Starter pages."""
+  pages: [FlxSetupWizardPage!]!
+  """Presets."""
+  presets: [FlxSetupWizardPreset!]!
+  """Icon of FluxWP Panel; also the placeholder of a missing icon."""
+  setupIcon: String!
+  """Site name."""
+  siteName: String!
+  """Colour styles."""
+  styles: [FlxSetupWizardStyle!]!
+  """Tagline."""
+  tagline: String!
+  """The terms were accepted before."""
+  termsAccepted: Boolean!
+  """Icon of the theme."""
+  themeIcon: String!
+  """Usage data consent."""
+  usageData: Boolean!
+}
+
+"""A card of the first choice; it selects its packages together."""
+type FlxSetupWizardCard {
+  """Image address; empty to use the preview of its first package."""
+  art: String!
+  """What it gives."""
+  desc: String!
+  """Key."""
+  key: String!
+  """Name."""
+  name: String!
+  """Packages it selects."""
+  slugs: [String!]!
+  """Chosen on its own. Of the other cards only one is on at a time."""
+  solo: Boolean!
+}
+
+"""A group of packages; each one is a step."""
+type FlxSetupWizardGroup {
+  """Key."""
+  key: String!
+  """One sentence about it."""
+  lead: String!
+  """Name."""
+  name: String!
+}
+
+"""Addresses of the legal texts."""
+type FlxSetupWizardLegal {
+  """KVKK Privacy Notice."""
+  kvkk: String!
+  """Privacy Policy."""
+  privacy: String!
+  """Terms of Use."""
+  terms: String!
+}
+
 """Input for the flxSetupWizardLogo mutation."""
 input FlxSetupWizardLogoInput {
   """
@@ -1128,6 +1800,126 @@ type FlxSetupWizardLogoPayload {
   errors: [FlxUserError!]!
   """Medium size image address."""
   url: String
+}
+
+"""What to do after the setup, for a chosen package."""
+type FlxSetupWizardNext {
+  """Icon address; empty for a placeholder."""
+  icon: String!
+  """Package it belongs to."""
+  slug: String!
+  """Why."""
+  text: String!
+  """Task."""
+  title: String!
+  """Address of the setting."""
+  url: String!
+  """Where the setting is."""
+  where: String!
+}
+
+"""How a wizard run ended."""
+enum FlxSetupWizardOutcome {
+  """Finished."""
+  DONE
+  """The page was closed before the end."""
+  LEFT
+  """Skipped with the skip button."""
+  SKIP
+}
+
+"""A package the wizard offers."""
+type FlxSetupWizardPackage {
+  """Installed and active on this site."""
+  active: Boolean!
+  """Belongs to a card of the first choice."""
+  core: Boolean!
+  """One sentence about it."""
+  desc: String!
+  """Key of the group it is listed in."""
+  group: String!
+  """Icon address; empty for a placeholder."""
+  icon: String!
+  """Name."""
+  name: String!
+  """Selected from the start."""
+  recommended: Boolean!
+  """Package slug."""
+  slug: String!
+  """Preview image address; empty for a placeholder."""
+  thumb: String!
+  """Latest version."""
+  version: String!
+}
+
+"""A starter page."""
+type FlxSetupWizardPage {
+  """Key; the PAGES step takes a comma separated list."""
+  key: String!
+  """Page title."""
+  title: String!
+}
+
+"""A preset the wizard offers."""
+type FlxSetupWizardPreset {
+  """What it creates."""
+  desc: String!
+  """Preset id; blank for none."""
+  id: String!
+  """Name."""
+  name: String!
+  """Comes with the FluxWP theme."""
+  needsTheme: Boolean!
+  """Package that brings it; empty when it is on the site already."""
+  package: String!
+}
+
+"""Input for the flxSetupWizardReport mutation."""
+input FlxSetupWizardReportInput {
+  """
+  The same run was reported before (the wizard reports at every step); it is not counted twice.
+  """
+  again: Boolean
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Cards and packages selected first and taken out later."""
+  dropped: [String!]
+  """Number of the furthest step, from 0."""
+  furthest: Int!
+  """Name of the furthest step."""
+  furthestStep: String!
+  """How it ended."""
+  outcome: FlxSetupWizardOutcome!
+  """Step names in the order they were seen."""
+  path: [String!]
+  """Selected cards and packages."""
+  picked: [String!]
+  """Chosen preset."""
+  preset: String
+  """Suggested cards and packages that were taken out."""
+  recommendedOff: [String!]
+  """Length of the run, rounded to ten seconds."""
+  seconds: Int
+  """Chosen colour style."""
+  style: String
+  """Number of steps."""
+  total: Int!
+}
+
+"""The payload for the flxSetupWizardReport mutation."""
+type FlxSetupWizardReportPayload {
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """It was kept."""
+  stored: Boolean
 }
 
 """Input for the flxSetupWizardStep mutation."""
@@ -1182,6 +1974,30 @@ type FlxSetupWizardStepPayload {
   ok: Boolean
   """Published pages after the step, when it changes them."""
   pages: Int
+}
+
+"""A colour style of the FluxWP theme."""
+type FlxSetupWizardStyle {
+  """Accent colour."""
+  accent: String!
+  """Where it fits."""
+  desc: String!
+  """Heading colour."""
+  ink: String!
+  """Key; value of the STYLE step."""
+  key: String!
+  """Line colour."""
+  line: String!
+  """Name."""
+  name: String!
+  """Main colour."""
+  primary: String!
+  """Main colour, darker."""
+  primaryDark: String!
+  """Tinted surface."""
+  tint: String!
+  """Lighter tinted surface."""
+  tintSoft: String!
 }
 
 """An installed package that has an update before the wizard starts."""
@@ -1268,6 +2084,61 @@ extend type RootMutation {
     input: FlxSetupManageInput!
   ): FlxSetupManagePayload
   """
+  Applies the selected changes of a preset, an update or a patch. The result carries the id to undo it with.
+  """
+  flxSetupPresetApply(
+    """Input for the flxSetupPresetApply mutation"""
+    input: FlxSetupPresetApplyInput!
+  ): FlxSetupPresetApplyPayload
+  """Adds a preset from its JSON to the list. Nothing is applied."""
+  flxSetupPresetImport(
+    """Input for the flxSetupPresetImport mutation"""
+    input: FlxSetupPresetImportInput!
+  ): FlxSetupPresetImportPayload
+  """Rejects a proposed change."""
+  flxSetupPresetPatchReject(
+    """Input for the flxSetupPresetPatchReject mutation"""
+    input: FlxSetupPresetPatchRejectInput!
+  ): FlxSetupPresetPatchRejectPayload
+  """
+  Takes a preset back: values it wrote return to what they were, values changed by hand stay, pages it made become drafts.
+  """
+  flxSetupPresetRemove(
+    """Input for the flxSetupPresetRemove mutation"""
+    input: FlxSetupPresetRemoveInput!
+  ): FlxSetupPresetRemovePayload
+  """
+  Installs and activates the plugins a preset needs that are still missing.
+  """
+  flxSetupPresetRequirements(
+    """Input for the flxSetupPresetRequirements mutation"""
+    input: FlxSetupPresetRequirementsInput!
+  ): FlxSetupPresetRequirementsPayload
+  """Undoes one applied change. Values that changed later are left alone."""
+  flxSetupPresetRevert(
+    """Input for the flxSetupPresetRevert mutation"""
+    input: FlxSetupPresetRevertInput!
+  ): FlxSetupPresetRevertPayload
+  """
+  Lets outside MCP clients apply changes at once, or makes them wait for approval.
+  """
+  flxSetupPresetSettingsSave(
+    """Input for the flxSetupPresetSettingsSave mutation"""
+    input: FlxSetupPresetSettingsSaveInput!
+  ): FlxSetupPresetSettingsSavePayload
+  """Skips a pending update of a preset; it is not offered again."""
+  flxSetupPresetUpdateSkip(
+    """Input for the flxSetupPresetUpdateSkip mutation"""
+    input: FlxSetupPresetUpdateSkipInput!
+  ): FlxSetupPresetUpdateSkipPayload
+  """
+  Saves fields of the organisation profile. Fields left out stay as they are.
+  """
+  flxSetupProfileSave(
+    """Input for the flxSetupProfileSave mutation"""
+    input: FlxSetupProfileSaveInput!
+  ): FlxSetupProfileSavePayload
+  """
   Sets how long update backups are kept and applies it to the existing ones.
   """
   flxSetupRetentionSave(
@@ -1316,6 +2187,13 @@ extend type RootMutation {
     """Input for the flxSetupWizardLogo mutation"""
     input: FlxSetupWizardLogoInput!
   ): FlxSetupWizardLogoPayload
+  """
+  Keeps the anonymous summary of a wizard run for the next usage report; ignored without the usage data consent.
+  """
+  flxSetupWizardReport(
+    """Input for the flxSetupWizardReport mutation"""
+    input: FlxSetupWizardReportInput!
+  ): FlxSetupWizardReportPayload
   """
   Runs one step of the setup wizard (site name, tagline, logo, pages, theme, colour, preset, consent, finish or skip).
   """
@@ -1385,6 +2263,30 @@ extend type RootQuery {
     """
     wpKeys: [String!]
   ): [FlxSetupStep!]!
+  """What presets, updates and patches changed."""
+  flxSetupPresetHistory(
+    """Page, from 1 (20 records per page)."""
+    page: Int
+  ): FlxSetupPresetHistory!
+  """What applying a preset, an update or a patch would do. Writes nothing."""
+  flxSetupPresetPreview(
+    """Preset id, or the patch id for a patch."""
+    id: String!
+    """What to preview."""
+    kind: FlxSetupPresetKind!
+    """Mode for a preset (default: APPLY)."""
+    mode: FlxSetupPresetMode
+    """Also list the values that are already the same."""
+    same: Boolean
+    """Update id when previewing an update."""
+    update: String
+  ): FlxSetupPresetPreview!
+  """Export options and the setting for outside clients."""
+  flxSetupPresetTools: FlxSetupPresetTools!
+  """Presets of this site and the changes that wait for approval."""
+  flxSetupPresets: FlxSetupPresetOverview!
+  """The organisation profile that presets and plugins read."""
+  flxSetupProfile: [FlxSetupProfileField!]!
   """Connection and update settings."""
   flxSetupSettings: FlxSetupSettings!
   """The main update server and the other sources, in priority order."""
@@ -1395,4 +2297,8 @@ extend type RootQuery {
   flxSetupSystemChecks: [FlxSetupSystemCheck!]!
   """Anonymous usage data card."""
   flxSetupTelemetry: FlxSetupTelemetry!
+  """
+  What the setup wizard offers on this site. Asks the update server when the package list is old.
+  """
+  flxSetupWizard: FlxSetupWizard!
 }

@@ -1830,5 +1830,13 @@ return array(
   'Daily limit reached' => 'Límite diario alcanzado',
   'Bulk WhatsApp paused: %s' => 'Bulk WhatsApp se detuvo: %s',
   'Several messages in a row failed, so bulk sending was paused for 30 minutes. Check that the number is connected; the queue continues by itself.' => 'Varios mensajes en una fila fallaron, por lo que el envío masivo se detuvo durante 30 minutos. Compruebe que el número está conectado; la cola continúa por sí misma.',
+  'This person is already on the list.' => 'Esta persona ya está en la lista.',
+  'Netgsm cancelled the scheduled messages.' => 'Netgsm canceló los mensajes programados.',
+  'The delivery report was requested. It arrives within a few minutes.' => 'Se solicitó el informe de entrega. Llegará en unos minutos.',
+  'This email is being sent right now.' => 'Este correo se está enviando ahora mismo.',
+  'The form is out of date. Reload the page and try again.' => 'El formulario está desactualizado. Recargue la página e inténtelo de nuevo.',
+  'This send was already started. Check the queue before sending again.' => 'Este envío ya se inició. Revise la cola antes de volver a enviar.',
+  'This send was already started.' => 'Este envío ya se inició.',
+  'Layout not found.' => 'Diseño no encontrado.',
  ),
 );

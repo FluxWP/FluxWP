@@ -45,7 +45,16 @@ function flx_public_assets( $text ) {
 			$up = wp_get_upload_dir();
 			$uploads = array( 'url' => $up['baseurl'], 'dir' => $up['basedir'], 'paths' => 'flxk_public_media_path' );
 		}
-		$publishers[ $site ] = new FLX_Asset_Publisher( $roots, $directory, $site, wp_salt( 'auth' ), $uploads );
+		// Without the names of earlier requests every page reads and hashes hundreds of files again.
+		$publisher           = new FLX_Asset_Publisher( $roots, $directory, $site, wp_salt( 'auth' ), $uploads, get_transient( 'flx_asset_names' ) );
+		$publishers[ $site ] = $publisher;
+		// The page itself is rewritten when the output buffers close (shutdown, priority 1).
+		add_action( 'shutdown', static function () use ( $publisher ) {
+			$names = $publisher->cache();
+			if ( $names ) {
+				set_transient( 'flx_asset_names', $names, MONTH_IN_SECONDS );
+			}
+		}, 9999 );
 	}
 	return $publishers[ $site ]->rewrite( $text );
 }

@@ -235,29 +235,35 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
     [d, t],
   );
 
+  // Reads the file again into its open tab. Unsaved text stays, unless it is forced.
+  const reload = useCallback(
+    (path: string, force: boolean) => {
+      const tb = tabsRef.current.find((x) => x.path === path);
+      if (!tb) return;
+      void client.request(FlxFilesFile, { path }).then((r) => {
+        const f = r.flxFilesFile;
+        const cm = cms.current.get(tb.id);
+        if (cm && (force || !tb.dirty)) cm.setValue(f.content ?? '');
+        patch(tb.id, { info: f.item, hash: f.hash, saved: f.content ?? '', dirty: force || !tb.dirty ? false : tb.dirty });
+      });
+    },
+    [client, patch],
+  );
+
   useImperativeHandle(
     ref,
     () => ({
       open,
       closeTabs: (paths) => tabsRef.current.filter((tb) => paths.some((x) => tb.path === x || tb.path.startsWith(x + '/'))).forEach((tb) => void closeTab(tb, true)),
       retarget: (from, to) => setTabs((l) => l.map((tb) => (tb.path === from || tb.path.startsWith(from + '/') ? { ...tb, path: to + tb.path.slice(from.length), name: base(to + tb.path.slice(from.length)) } : tb))),
-      reload: (path, force) => {
-        const tb = tabsRef.current.find((x) => x.path === path);
-        if (!tb) return;
-        void client.request(FlxFilesFile, { path }).then((r) => {
-          const f = r.flxFilesFile;
-          const cm = cms.current.get(tb.id);
-          if (cm && (force || !tb.dirty)) cm.setValue(f.content ?? '');
-          patch(tb.id, { info: f.item, hash: f.hash, saved: f.content ?? '', dirty: force || !tb.dirty ? false : tb.dirty });
-        });
-      },
+      reload,
       dirty: () => tabsRef.current.some((x) => x.dirty),
       tabValue: (path) => {
         const tb = tabsRef.current.find((x) => x.path === path);
         return tb ? cms.current.get(tb.id)?.getValue() : undefined;
       },
     }),
-    [open, closeTab, client, patch],
+    [open, closeTab, reload],
   );
 
   useEffect(() => {
@@ -469,9 +475,7 @@ export const FilesEditor = forwardRef<EditorApi, Props>(function FilesEditor(p, 
           t={t}
           onClose={() => setVersions(null)}
           onRestored={() => {
-            const path = versions;
-            const tb = tabsRef.current.find((x) => x.path === path);
-            if (tb) void load(tb.id, tb.path).then(() => cms.current.get(tb.id)?.setValue(''));
+            reload(versions, true);
             p.onChanged();
           }}
         />
@@ -530,10 +534,11 @@ function Pane({ tab, visible, ro, register, onDirty, onCursor, onSave, onFind }:
       el.innerHTML = '';
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Saved content changed (after a save or a reload): recompute dirty.
+  // Saved content changed (after a save or a reload): the mark follows the tab. A reload sets the text before
+  // the new saved content arrives here, so the editor alone would think the text is unsaved.
   useEffect(() => {
     dirty.current = tab.dirty;
-  }, [tab.dirty]);
+  }, [tab.dirty, tab.saved]);
   useEffect(() => {
     if (visible) setTimeout(() => host.current?.querySelector<HTMLElement>('.CodeMirror, textarea')?.dispatchEvent(new Event('focus')), 0);
   }, [visible]);

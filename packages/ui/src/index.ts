@@ -15,6 +15,7 @@ export { openSanitizedLink, sanitizeHtml } from './sanitize';
 export { useOverlay } from './overlay';
 export { MenuIcon } from './MenuIcon';
 export { WpEditor, type WpEditorProps } from './WpEditor';
+export { useWpGlobal, type WpGlobal } from './wpGlobal';
 export { Screen, ScreenDefaults, Tabs, type ScreenProps, type ScreenBack, type TabsProps, type TabItem } from './Screen';
 export { useScreenHead, ScreenHeadProvider, usePageHead, PageActions, type PageHead } from './ScreenHead';
 export { confirmDialog } from './confirm';

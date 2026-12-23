@@ -21,7 +21,7 @@ Yok. Tema REST ya da AJAX kaydetmiyor.
 
 | Sayfa (`page=`) | Ne gösterir | Kullandığı sorgular | İstemci ekranı |
 |---|---|---|---|
-| `flx-ayarlar` (Tema Ayarları, `inc/ayarlar.php:165`) | Renk, font, logo, başlık, sayfa/menü ayarları, ön ayar | `flxThemeSettings`, `flxThemeSettingsUpdate`, `flxThemeGlobalStyles` (aşağıda) | `theme/settings` |
+| `flx-ayarlar` (Tema Ayarları, `inc/ayarlar.php`; `bolum=onayarlar` ön ayar sekmeleri, FluxWP Panel 1.10.0+) | Renk, font, logo, başlık, sayfa/menü ayarları, ön ayar | `flxThemeSettings`, `flxThemeSettingsUpdate`, `flxThemeGlobalStyles` (aşağıda) | `theme/settings` |
 | `flx-sistem` (Sistem Kontrolü, `inc/sistem.php:481`) | Sistem denetimi, uyarılar, düzeltme | `flxSystemChecks`, `flxSystemFixRun` (belirsiz: ortak sistem kontrolü kuralı, bkz. flx-seo `flxSeoSystemChecks`) | `theme/system` |
 
 ## Ayarlar (`flx_settings_schema`)

@@ -1,6 +1,6 @@
-// Test against a local site from tools/tests/wp-graphql/site.sh with Flux Admin, CRM, SEO,
-// Analytics, Speed and Tasks enabled and the standard administrator menu.
-// Activate Chat with the Flux Admin app rail enabled to also exercise its in-place navigation.
+// Test against a local site from tools/tests/wp-graphql/site.sh with Flux Admin (app rail on), CRM, SEO,
+// Analytics, Speed and Tasks enabled and the standard administrator menu. define( 'FLX_PUBLIC_ASSETS', false )
+// keeps the file names sharedAssets() reads. Activate Chat and Users to also exercise their screens.
 // node tools/tests/wp-graphql/flx-graphql/navigation.mjs http://127.0.0.1:8890
 // WP_ADMIN_USER and WP_ADMIN_PASSWORD override the fixture account. PW_CHROMIUM selects Chromium.
 import assert from 'node:assert/strict';
@@ -164,7 +164,7 @@ async function desktop(page) {
 
   const before = await page.evaluate(() => location.href);
   assert(await page.evaluate(() => [
-    'admin.php?page=flx-tasks', 'admin.php?page=flx-crm-contacts&id=1',
+    'admin.php?page=flx-no-such-screen', 'admin.php?page=flx-crm-contacts&id=1',
     'admin.php?page=flx-crm&action=edit', 'admin.php?page=flx-crm&_wpnonce=test', 'index.php',
   ].every((href) => !window.FlxScreens.go(href))));
   assert.equal(await page.evaluate(() => {
@@ -352,7 +352,7 @@ async function crmTable(page) {
   assert.equal(focus.initial, 'rgba(0, 0, 0, 0)');
   assert.equal(focus.first, focus.initial);
   assert.equal(focus.settled, focus.initial);
-  assert(focus.shadow.includes('0px 0px 0px 3px'), 'WP must preserve the Nova focus ring');
+  assert(/0px 0px 0px [1-3]px/.test(focus.shadow), `WP must preserve the field's focus ring: ${focus.shadow}`);
   await toggle.tap();
   await panel.waitFor();
   assert.deepEqual(await position(view), initial);
@@ -371,22 +371,66 @@ async function crmTable(page) {
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
 }
 
-async function chatRail(page) {
+// Apps cover the page beside the folded menu. They open in place, one after another, and leave nothing behind.
+async function appRail(page) {
   await openSeo(page);
-  if (!(await page.evaluate(() => !!window.FlxScreensConfig.routes['flx-chat']))) return;
-  assert(await page.evaluate(() => !!window.FLXA.chatRail), 'Enable the app rail in the local test fixture');
-  const original = await page.evaluate(() => document.body.classList.contains('folded'));
-  await menu(page, 'flx-chat').click();
-  await expectScreen(page, 'flx-chat');
-  await page.locator('body.flxa-appmode.flxc-page #flxc-app').waitFor();
-  assert.equal(await page.locator('#flxa-bottom a[aria-current="page"][href*="flx-chat"]').count(), 1);
+  assert(await page.evaluate(() => !!window.FLXA.appRail), 'Enable the app rail in the local test fixture');
+  const folded = () => page.evaluate(() => document.body.classList.contains('folded'));
+  const original = await folded();
+  const app = async (slug, selector) => {
+    await expectScreen(page, slug);
+    await page.locator(selector).first().waitFor();
+    const box = await page.locator('.flx-screen').boundingBox();
+    const view = page.viewportSize();
+    assert(box && Math.abs(box.x + box.width - view.width) < 1 && Math.abs(box.y + box.height - view.height) < 1, `${slug} must fill the page`);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).paddingTop), '0px');
+    assert(await folded());
+    assert.equal(await page.locator('.flx-screen').count(), 1);
+  };
+  await menu(page, 'flx-tasks').click();
+  await app('flx-tasks', 'html.flx-screen-full body.flxa-appmode.flxg-page .flx-screen');
+  if (await page.evaluate(() => !!window.FlxScreensConfig.routes['flx-chat'])) {
+    await menu(page, 'flx-chat').evaluate((link) => link.click());
+    await expectScreen(page, 'flx-chat');
+    await page.locator('body.flxa-appmode.flxc-page:not(.flxg-page) #flxc-app').waitFor();
+    assert.equal(await page.locator('#flxa-bottom a[aria-current="page"][href*="flx-chat"]').count(), 1);
+    await page.goBack();
+    await app('flx-tasks', 'html.flx-screen-full body.flxa-appmode.flxg-page:not(.flxc-page) .flx-screen');
+  }
   await page.goBack();
   await expectScreen(page, 'flxseo');
-  assert.equal(await page.locator('body.flxa-appmode,body.flxc-page').count(), 0);
-  assert.equal(await page.evaluate(() => document.body.classList.contains('folded')), original);
+  assert.equal(await page.locator('html.flx-screen-full, body.flxa-appmode, body.flxg-page, body.flxc-page').count(), 0);
+  assert.equal(await folded(), original);
+  assert.equal(await page.locator('.wrap.flx-screen-wrap > .flx-screen').count(), 1);
   await page.goForward();
-  await expectScreen(page, 'flx-chat');
-  await page.locator('body.flxa-appmode.flxc-page #flxc-app').waitFor();
+  await app('flx-tasks', 'html.flx-screen-full body.flxa-appmode.flxg-page .flx-screen');
+}
+
+// The media library belongs to one page's load. The navigator takes it from that page when the screen asks for it.
+async function pageParts(page) {
+  const asked = [];
+  page.on('request', (r) => { if (r.headers()['x-flux-screen-parts']) asked.push(new URL(r.url()).searchParams.get('page')); });
+  await openSeo(page);
+  assert.equal(await page.evaluate(() => !!window.wp?.media), false, 'SEO does not load the media library');
+  await page.evaluate(() => { window.testCore = window.wp?.i18n; });
+  assert(await page.evaluate(() => window.FlxScreens.go('admin.php?page=flx-crm-events')));
+  await expectScreen(page, 'flx-crm-events');
+  assert.deepEqual(await page.evaluate(async () => [
+    window.FlxScreens.can('wp.media'), window.FlxScreens.can('noSuchThing'),
+    await window.FlxScreens.need('noSuchThing'), await window.FlxScreens.need('wp.media'), typeof window.wp.media,
+  ]), [true, false, false, true, 'function']);
+  await page.evaluate(() => window.wp.media({ title: 'Navigation test' }).open());
+  await page.locator('.media-modal').first().waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => {
+    const src = [...document.scripts].map((s) => s.src.split('?')[0]).filter(Boolean);
+    return src.length - new Set(src).size;
+  }), 0, 'A script must not run twice');
+  await page.goBack();
+  await expectScreen(page, 'flxseo');
+  await page.goForward();
+  await expectScreen(page, 'flx-crm-events');
+  assert.deepEqual(asked, ['flx-crm-events'], 'The parts of a page are read once');
 }
 
 async function mobile(page) {
@@ -394,19 +438,14 @@ async function mobile(page) {
   for (const slug of ['flx-analytics', 'flxseo', 'flx-tasks']) {
     await page.locator('[data-flxa-drawer]').first().tap();
     await menu(page, slug).tap();
-    if (slug === 'flx-tasks') {
-      await page.waitForURL('**/admin.php?page=flx-tasks');
-      assert(await page.evaluate(() => !window.testMenu), 'Tasks needs a new document');
-    } else {
-      await expectScreen(page, slug);
-      assert(await page.evaluate(() => !document.documentElement.classList.contains('flxa-drawer-on')));
-      if (slug === 'flx-analytics') {
-        // The graph can be below the fold on a phone. Scrolling to its reserved space must draw it.
-        // The placeholder is replaced as soon as the graph loads, so scroll it in the same DOM task.
-        await page.locator('.flx-screen .flx-chart').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
-        await page.waitForFunction(() => Array.from(document.querySelectorAll('.flx-screen canvas'))
-          .some((canvas) => canvas.width > 0 && canvas.height > 0));
-      }
+    await expectScreen(page, slug);
+    assert(await page.evaluate(() => !document.documentElement.classList.contains('flxa-drawer-on')));
+    if (slug === 'flx-analytics') {
+      // The graph can be below the fold on a phone. Scrolling to its reserved space must draw it.
+      // The placeholder is replaced as soon as the graph loads, so scroll it in the same DOM task.
+      await page.locator('.flx-screen .flx-chart').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('.flx-screen canvas'))
+        .some((canvas) => canvas.width > 0 && canvas.height > 0));
     }
   }
 }
@@ -422,7 +461,7 @@ try {
   ]);
   const storageState = await login.context().storageState();
   await login.close();
-  for (const check of [nonceRecovery, desktop, sharedAssets, crmTabs, crmTable, mobile, chatRail, sidebarResize]) {
+  for (const check of [nonceRecovery, desktop, sharedAssets, crmTabs, crmTable, mobile, appRail, pageParts, sidebarResize]) {
     const touch = check === mobile || check === crmTable;
     const viewport = touch ? { width: 390, height: 844 } : { width: 1440, height: 900 };
     const page = await browser.newPage({ storageState, viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });

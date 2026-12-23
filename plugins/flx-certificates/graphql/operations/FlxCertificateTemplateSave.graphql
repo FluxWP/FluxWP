@@ -1,0 +1,6 @@
+mutation FlxCertificateTemplateSave($input: FlxCertificateTemplateSaveInput!) {
+  flxCertificateTemplateSave(input: $input) {
+    template { databaseId }
+    errors { code field message }
+  }
+}

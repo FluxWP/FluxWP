@@ -93,7 +93,7 @@ const EMPTY_SECRETS: Record<SecretKey, string> = {
 };
 
 export function SettingsPage({ section = '' }: { section?: string }) {
-  const { t, toast } = useMail();
+  const { t, toast, go } = useMail();
   const host = useHost();
   const { scope } = useGraphQL();
   const qc = useQueryClient();
@@ -760,7 +760,7 @@ export function SettingsPage({ section = '' }: { section?: string }) {
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey) return;
               e.preventDefault();
-              host.openUrl((host.adminUrl ?? '') + 'admin.php?page=flxi-kara-liste&type=optout');
+              go('blocklist', { type: 'optout' });
             }}
           >
             {t('See the list on the Blocklist page')}

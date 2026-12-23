@@ -12,9 +12,9 @@
   --muted-foreground: var(--flux-text-muted, #52525b);
   --border: var(--flux-border, #e4e4e7);
   --input: var(--flux-border, #d4d4d8);
-  --ring: oklch(0.708 0 0);
+  --ring: var(--flux-focus, #4338ca);
   --destructive: var(--flux-danger, #b42318);
-  --accent: var(--flux-surface2, #f6f6f7);
+  --accent: var(--flux-hover, #f3f3f6);
   --accent-foreground: var(--flux-text, #18181b);
   --secondary: var(--flux-surface3, #efeff0);
   --foreground: var(--flux-text, #18181b);
@@ -23,7 +23,6 @@
   --radius-lg: var(--flux-radius-md, 10px);
   --radius-xl: var(--flux-radius-lg, 14px);
 }
-.flx-reui:where([data-theme="dark"] *, .flxa-dark *, [data-theme="dark"]) { --ring: oklch(0.556 0 0); }
 .flx-reui :where([data-slot]) { box-sizing: border-box; border-color: var(--flux-border, #e4e4e7); }
 .flx-reui :is(.cn-input,.cn-textarea,.cn-native-select,.cn-select-trigger,.cn-button) {
   font-family: var(--flux-font-family, inherit); box-sizing: border-box; box-shadow: none;
@@ -75,6 +74,8 @@
   min-height: 32px; cursor: pointer; white-space: normal; overflow-wrap: anywhere;
 }
 .flx-reui :is(.cn-select-item,.cn-dropdown-menu-item)[data-disabled] { cursor: not-allowed; }
+/* A link in a menu is a menu item like the others, not accent text. */
+.flx-reui a.cn-dropdown-menu-item:not([data-variant="destructive"],:focus) { color: inherit; text-decoration: none; }
 .flx-reui .cn-select-item { padding-inline: 8px 32px; }
 .flx-reui .cn-select-item-indicator { right: auto; inset-inline-end: 8px; }
 .flx-reui .cn-button { cursor: pointer; font-weight: 600; text-decoration: none; }
@@ -106,7 +107,7 @@
 }
 .flx-reui input:is([type="checkbox"],[type="radio"]):not([role="switch"],[aria-invalid="true"]):focus-visible {
   outline: 2px solid transparent;
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
 }
 .flx-reui .cn-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .flx-reui .cn-table-row { border-bottom-style: solid; }
@@ -119,7 +120,7 @@
 }
 .flx-reui .cn-tabs-trigger[data-state="inactive"] { background-color: transparent; }
 .flx-reui :is(.cn-tabs-trigger,.cn-tabs-content):focus-visible {
-  outline: 2px solid var(--flux-primary, #4338ca); outline-offset: -2px;
+  outline: 2px solid var(--ring); outline-offset: -2px;
 }
 .flx-reui [data-slot="badge"] { border-style: solid; }
 .flx-reui :is(.cn-sheet-overlay,.cn-dialog-overlay) { z-index: 100100; background: var(--flux-overlay, rgba(6,7,14,.45)); }

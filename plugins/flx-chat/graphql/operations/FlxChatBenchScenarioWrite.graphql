@@ -1,0 +1,9 @@
+mutation FlxChatBenchScenarioWrite($input: FlxChatBenchScenarioWriteInput!) {
+  flxChatBenchScenarioWrite(input: $input) {
+    reply
+    scenario { ...FlxChatBenchScenarioFields }
+    usage { ...FlxChatAiUsageFields }
+    month { ...FlxChatMonthFields }
+    errors { code message field }
+  }
+}

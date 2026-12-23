@@ -276,15 +276,6 @@ function flxi_campaign_recipients( $id, array $args = array() ) {
 	return array( 'rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => max( 1, (int) ceil( $total / $per ) ) );
 }
 
-/** "Tahmini bitiş: 13 Kasım 15:40 (yaklaşık 2 saat)" */
-function flxi_campaign_eta_label( $eta ) {
-	if ( ! $eta ) {
-		return '';
-	}
-	/* translators: 1: tarih saat, 2: "2 saat sonra" gibi */
-	return sprintf( __( 'Estimated finish: %1$s (%2$s)', 'flx-mail' ), flx_date( $eta, 'datetime' ), flx_time_ago( $eta ) );
-}
-
 add_filter(
 	'flxi_campaign_features',
 	function ( $f ) {
@@ -292,36 +283,3 @@ add_filter(
 	},
 	20
 );
-
-add_action(
-	'admin_post_flxi_pause_campaign',
-	function () {
-		flxi_check( 'flxi_pause_campaign' );
-		$id = (int) ( $_POST['id'] ?? 0 ); // phpcs:ignore
-		flxi_pause_campaign( $id );
-		flxi_redirect( flxi_back( flxi_admin_url( 'flxi-gonder' ) ), __( 'Sending paused. Press Resume to continue where it stopped.', 'flx-mail' ) );
-	}
-);
-
-add_action(
-	'admin_post_flxi_resume_campaign',
-	function () {
-		flxi_check( 'flxi_resume_campaign' );
-		$id = (int) ( $_POST['id'] ?? 0 ); // phpcs:ignore
-		flxi_resume_campaign( $id );
-		flxi_redirect( flxi_back( flxi_admin_url( 'flxi-gonder' ) ), __( 'Sending resumed.', 'flx-mail' ) );
-	}
-);
-
-/** Gönder ekranı geçmişinde: tahmini bitiş + Duraklat / Devam et. */
-function flxi_campaign_actions_html( array $r ) {
-	$data = (array) json_decode( (string) ( $r['data'] ?? '' ), true );
-	if ( ! empty( $data['paused'] ) && 'paused' === $r['status'] ) {
-		return flxi_post_button( 'flxi_resume_campaign', array( 'id' => (int) $r['id'] ), __( 'Resume', 'flx-mail' ), '', 'button button-small' );
-	}
-	if ( ! in_array( $r['status'], array( 'queued', 'running' ), true ) || ! empty( $data['stopped'] ) ) {
-		return '';
-	}
-	$eta = flxi_campaign_eta( (int) $r['id'] );
-	return ( $eta ? '<div class="flxi-muted flxi-eta">' . esc_html( flxi_campaign_eta_label( $eta ) ) . '</div>' : '' ) . flxi_post_button( 'flxi_pause_campaign', array( 'id' => (int) $r['id'] ), __( 'Pause', 'flx-mail' ), '', 'button button-small' );
-}

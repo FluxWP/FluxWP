@@ -528,6 +528,21 @@ flx_gql_input(
 	)
 );
 
+/**
+ * Users a filter can offer.
+ *
+ * @return list<array{id:int,name:string}>
+ */
+function flxs_gql_user_choices(): array {
+	$out = array();
+	foreach ( flxs_users_with_cap() as $user ) {
+		if ( is_object( $user ) && isset( $user->ID, $user->display_name ) ) {
+			$out[] = array( 'id' => FLXS_Val::int( $user->ID ), 'name' => FLXS_Val::str( $user->display_name ) );
+		}
+	}
+	return $out;
+}
+
 flx_gql_type(
 	'FlxCertificateChoice',
 	array(
@@ -574,7 +589,7 @@ function flxs_gql_providers(): array {
 flx_gql_type(
 	'FlxCertificateMessagePreview',
 	array(
-		'description' => __( 'A message shown on a person. The queue screen is a later part.', 'flx-certificates' ),
+		'description' => __( 'A message shown on a person.', 'flx-certificates' ),
 		'fields'      => array(
 			'channel'       => array( 'type' => 'String!', 'description' => __( 'Channel.', 'flx-certificates' ) ),
 			'recipient'     => array( 'type' => 'String!', 'description' => __( 'Address it was sent to.', 'flx-certificates' ) ),
@@ -615,18 +630,6 @@ flx_gql_input(
 		),
 	)
 );
-
-/**
- * @param array<string,mixed> $t Template row.
- */
-function flxs_gql_template_thumb( array $t ): string {
-	$thumb = FLXS_Val::str( $t['thumb'] ?? '' );
-	if ( '' === $thumb ) {
-		return '';
-	}
-	$dir = flxs_upload_dir();
-	return FLXS_Val::str( is_array( $dir ) ? ( $dir['url'] ?? '' ) : '' ) . '/' . $thumb;
-}
 
 flx_gql_type(
 	'FlxCertificateTemplateOption',
@@ -954,7 +957,7 @@ flx_gql_query(
 					'name'   => FLXS_Val::str($t['name']),
 					'active' => true,
 					'config' => (string) wp_json_encode( $t['config'] ),
-					'thumb'  => flxs_gql_template_thumb( $t ),
+					'thumb'  => FLXS_Template_Service::thumb_url( $t ),
 				);
 			}
 			if ( is_array( $edit ) && empty( $seen[ FLXS_Val::int($edit['template_id']) ] ) ) {
@@ -965,7 +968,7 @@ flx_gql_query(
 						'name'   => FLXS_Val::str($t['name']),
 						'active' => 'active' === ( $t['status'] ?? '' ),
 						'config' => (string) wp_json_encode( $t['config'] ),
-						'thumb'  => flxs_gql_template_thumb( $t ),
+						'thumb'  => FLXS_Template_Service::thumb_url( $t ),
 					);
 				}
 			}

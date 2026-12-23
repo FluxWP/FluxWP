@@ -6239,3 +6239,96 @@ msgstr "%1$s (başlangıç fiyatı %2$s)"
 
 msgid "Extra gift"
 msgstr "Ek bağış"
+
+msgid "Execution date and place"
+msgstr "Gerçekleştirme tarihi ve yeri"
+
+msgid "Seed not found."
+msgstr "Örnek veri bulunamadı."
+
+msgid "from a bank statement"
+msgstr "banka hesap özetinden"
+
+msgid "by hand"
+msgstr "elle"
+
+msgid "Please select a different chat to merge."
+msgstr "Birleştirmek için başka bir sohbet seçin."
+
+msgid "Only chats on the same connection can be merged."
+msgstr "Yalnız aynı bağlantıdaki sohbetler birleştirilebilir."
+
+msgid "Group or site chats cannot be merged."
+msgstr "Grup ve site sohbetleri birleştirilemez."
+
+msgid "Chats with two different phone numbers cannot be merged."
+msgstr "Telefon numaraları farklı iki sohbet birleştirilemez."
+
+msgid "%1$s merged hidden-number chat (%2$s) into this chat"
+msgstr "%1$s, numarası gizli sohbeti (%2$s) bu sohbetle birleştirdi"
+
+msgid "Merged duplicate hidden-number chat (%s) into this chat"
+msgstr "Numarası gizli yinelenen sohbet (%s) bu sohbetle birleştirildi"
+
+msgid "A phone number cannot be linked to this chat."
+msgstr "Bu sohbete telefon numarası bağlanamaz."
+
+msgid "This chat already has a phone number."
+msgstr "Bu sohbetin zaten bir telefon numarası var."
+
+msgid "%1$s linked phone number %2$s to this chat"
+msgstr "%1$s bu sohbete %2$s telefon numarasını bağladı"
+
+msgid "Close without saving?"
+msgstr "Kaydetmeden kapatılsın mı?"
+
+msgid "E.g. +90 532 123 45 67"
+msgstr "Ör. +90 532 123 45 67"
+
+msgid "E.g. Ahmet Yılmaz"
+msgstr "Ör. Ahmet Yılmaz"
+
+msgid "Handoff and instructions"
+msgstr "Devir ve talimat"
+
+msgid "Make a new secret key? The current webhook address stops working; press \"Set up webhook\" afterwards."
+msgstr "Yeni gizli anahtar üretilsin mi? Şimdiki webhook adresi çalışmaz olur; ardından \"Webhook'u kur\" düğmesine basın."
+
+msgid "Messages"
+msgstr "Mesajlar"
+
+msgid "No WhatsApp line yet"
+msgstr "Henüz WhatsApp hattı yok"
+
+msgid "No report yet"
+msgstr "Henüz rapor yok"
+
+msgid "People who are writing are answered first; no summary starts while someone is being answered or waiting. Chats quiet for {h} hours are summarized only between {w}. At most {m} jobs run at once, {r} workers are reserved for replies (a benchmark counts as one). Refreshes every 10 s."
+msgstr "Önce yazan kişilere cevap verilir; cevap yazılan ya da sırada bekleyen kişi varken özet başlamaz. {h} saat sessiz kalan sohbetler yalnız {w} arasında özetlenir. Aynı anda en fazla {m} iş çalışır, {r} işçi yalnız cevaplara ayrılır (benchmark bir iş sayılır). 10 sn'de bir yenilenir."
+
+msgid "Replace the text you are editing?"
+msgstr "Düzenlediğiniz metin değiştirilsin mi?"
+
+msgid "Saving…"
+msgstr "Kaydediliyor…"
+
+msgid "Sending… %1$d / %2$d"
+msgstr "Gönderiliyor… %1$d / %2$d"
+
+msgid "Something went wrong."
+msgstr "Bir şeyler ters gitti."
+
+msgid "Undo"
+msgstr "Geri al"
+
+msgid "What do you want to change?"
+msgstr "Neyi değiştirmek istiyorsunuz?"
+
+msgid "You have unsaved changes"
+msgstr "Kaydedilmemiş değişiklikler var"
+
+msgid "not active"
+msgstr "etkin değil"
+
+msgid "{n} sec"
+msgstr "{n} sn"

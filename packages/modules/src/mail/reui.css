@@ -1,8 +1,8 @@
-/* Registry controls use the same theme as the WordPress islands and the dialogs
+/* Registry controls use the same theme as the screen and the dialogs
  * that Radix mounts next to the screen. Keep the actual email and message colors. */
 .flxmail.flx-reui .flxi-wrap {
 	--flxi-p: var(--flux-primary);
-	--flxi-pd: var(--flux-primary);
+	--flxi-pd: var(--flux-primary-text);
 	--flxi-ink: var(--flux-text);
 	--flxi-text: var(--flux-text-muted);
 	--flxi-mint: var(--flux-surface2);
@@ -56,7 +56,8 @@
 .flxmail .flxi-wrap .flxi-field :is(.cn-input, .cn-native-select, [data-slot=select-trigger], .cn-textarea) { border-color: var(--flux-border); }
 .flxmail .flxi-wrap .flxi-inline .cn-input { width: auto; flex: 1 1 200px; min-width: 0; }
 .flxmail .flxi-wrap .flxi-search.cn-input:not(:focus) { border-color: var(--flux-border) !important; }
-.flxmail .flxi-wrap .flxi-media--dark .cn-button-variant-link { color: white; }
+.flxmail .flxi-wrap .flxi-media--dark { --ring: #fff; background: #14171c; border-color: #3a3f4a; }
+.flxmail .flxi-wrap .flxi-media--dark .cn-button-variant-link { color: #fff; }
 .flxmail .flxi-wrap .flxi-chip.cn-button { padding: 4px 10px; border-radius: 999px; }
 .flxmail .flxi-wrap .flxmail-note { display: block; margin: 10px 0 14px; line-height: 1.55; border-style: solid; }
 .flxmail .flxi-wrap .flxi-notice[data-slot="alert"] { display: flex; gap: 8px; border-style: solid; }
@@ -81,16 +82,6 @@
 .flxmail .flxi-dialog .flxi-test__foot { background: var(--flux-surface); }
 .flxmail .flxmail-toasts { z-index: 100110; pointer-events: none; }
 
-/* These forms belong to WordPress. Leave editor controls and widget internals alone. */
-.flxmail .flxi-island :is(.flxi-queue-toolbar, .flxi-field, .flxi-inline) :is(select, input[type="text"], input[type="email"], input[type="search"]):not([data-slot], .wp-editor-wrap *) {
-	background-color: var(--flux-surface); border-color: var(--flux-border); color: var(--flux-text); border-radius: var(--flux-radius-sm); min-height: 36px;
-}
-.flxmail .flxi-island .button:not([data-slot], .wp-editor-wrap *) {
-	border-radius: var(--flux-radius-sm); background: var(--flux-surface); border-color: var(--flux-border); color: var(--flux-text); min-height: 34px;
-}
-.flxmail .flxi-island .button.button-primary:not([data-slot], .wp-editor-wrap *) {
-	background: var(--flux-primary); border-color: var(--flux-primary); color: var(--flux-primary-contrast);
-}
 @media (max-width: 782px) {
 	.flxmail .flxi-wrap .flxi-card.cn-card:not(.flxi-card--flush) { padding: 16px; }
 	.flxmail .flxi-wrap .cn-button:not(.flxi-stat) { max-width: 100%; white-space: normal; height: auto; min-height: 32px; overflow-wrap: anywhere; }

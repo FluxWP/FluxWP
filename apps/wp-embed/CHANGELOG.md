@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5
+- CSS scoping lives in `scope-css.ts` with its own test. Conditions on the page (`html.flxa-dark`, `:is(body.a, html.b)`, `html:not(.a) body.b`) stay in front of `.flux-root`; before, such rules never matched or always did.
+- The mount follows Flux Admin's light / dark switch: a screen in the panel's mode uses the panel's surfaces, one in the other mode the plain palette. Nothing is written when nothing changed.
+
 ## 0.3.4
 - Mount options carry the host extras a module screen can use: `siteName`, `adminUrl`, `appIcon`, `accent` (sets `--brand`), `aiEmbed`, `startPage` and `classicUrl`.
 - CSS prefixing keeps `html.<class>` / `body.<class>` conditions (`body.flxg-dragging *` becomes `body.flxg-dragging .flux-root *`). Before, such rules applied all the time inside `.flux-root`.

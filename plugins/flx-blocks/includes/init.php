@@ -309,6 +309,18 @@ function flxbk_check_for_old_wp_block_category_filter() {
 	}
 }
 add_action( 'init', 'flxbk_check_for_old_wp_block_category_filter' );
+
+/**
+ * Block definitions come from one PHP file (WordPress 6.7+), which PHP keeps compiled in memory. Without it
+ * every request opens and decodes sixty block.json files. Written by tools/blocks-manifest.php.
+ */
+function flxbk_register_block_manifest(): void {
+	$file = FLXBK_PATH . 'build/blocks-manifest.php';
+	if ( function_exists( 'wp_register_block_metadata_collection' ) && is_readable( $file ) ) {
+		wp_register_block_metadata_collection( FLXBK_PATH . 'build/blocks', $file );
+	}
+}
+add_action( 'init', 'flxbk_register_block_manifest', 19 ); // The blocks register at 20.
 /**
  * Add block category for Flux Block Editor.
  *

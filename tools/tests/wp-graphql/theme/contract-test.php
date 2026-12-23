@@ -193,6 +193,14 @@ $m = flxth_op( 'FlxThemeMigrate', array( 'input' => array( 'source' => 'oldtheme
 flxt_ok( empty( $m['errors'] ), 'migrate: safe to repeat' );
 delete_option( 'theme_mods_oldtheme' );
 
+// Presets are tabs of Theme Settings only while FluxWP Panel (1.10.0+) is active; its own page then steps back.
+$url    = flxth_op( 'FlxThemeSettings', array(), $admin )['data']['flxThemeSettings']['presetsUrl'] ?? null;
+$panel  = function_exists( 'flxk_panel_in_theme' ) ? flxk_panel_in_theme() : null;
+$active = class_exists( 'FLXK_Presets_Service' );
+flxt_same( $active ? admin_url( 'themes.php?page=flx-ayarlar&bolum=onayarlar' ) : '', (string) $url, 'presets: the address of the tab, empty without FluxWP Panel' );
+flxt_same( $active, null !== $panel, 'presets: FluxWP Panel gives up its own page for the tab' );
+flxt_same( $active, current_theme_supports( 'flx-setup-panel' ), 'presets: theme support is declared only with the React panel' );
+
 // The schema is lazy: no GraphQL schema is loaded on a plain request, and the service stays usable.
 flxt_ok( class_exists( 'FLX_Theme_Service' ) && function_exists( 'flx_ayar' ), 'service: loaded without a GraphQL request' );
 

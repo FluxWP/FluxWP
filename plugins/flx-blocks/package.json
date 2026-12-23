@@ -5,8 +5,8 @@
 	"license": "GPL-2.0-or-later",
 	"packageManager": "bun@1.4.4",
 	"scripts": {
-		"build": "wp-scripts build && gulp build && gulp fseStyles",
-		"build:js": "wp-scripts build",
+		"build": "wp-scripts build && gulp build && gulp fseStyles && php tools/blocks-manifest.php",
+		"build:js": "wp-scripts build && php tools/blocks-manifest.php",
 		"build:css": "gulp build && gulp fseStyles",
 		"start": "wp-scripts start",
 		"lint-js": "wp-scripts lint-js"

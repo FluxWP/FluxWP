@@ -1,7 +1,7 @@
 // Forms: Dashboard, Forms, Responses, Settings, New form (the builder), Payments, Automations, System check and
 // Add-ons. Same screen in wp-admin and the FluxWP app; data over the flxForms* GraphQL operations. The builder needs
-// the block editor, which only its wp-admin page (Forms › New form) loads: elsewhere its tab opens that page.
-// includes/flx/flux-ui.php lists the tabs this user has.
+// the block editor, which belongs to its wp-admin page (Forms › New form): its tab opens that page, in place when the
+// screen shell can bring the editor. includes/flx/flux-ui.php lists the tabs this user has.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createGraphQLClient } from '@fluxwp/graphql';
@@ -9,7 +9,7 @@ import { FlxGraphQLProvider, useFlxViewer } from '@fluxwp/graphql/react';
 import { Loading, Screen, ScreenHeadProvider, useScreenHead } from '@fluxwp/ui';
 import { useHost } from '../host';
 import { translator } from './i18n';
-import { BUILDER_SLUG, FormsContext, MENU_PAGES, REACT_PAGES, type FormsCtx, type Page, type Route, type RouteOpts } from './common';
+import { FormsContext, MENU_PAGES, REACT_PAGES, type FormsCtx, type Page, type Route, type RouteOpts } from './common';
 import { DashboardPage } from './Dashboard';
 import { FormsPage } from './FormsList';
 import { ResponsesPage } from './Responses';
@@ -18,7 +18,7 @@ import { PaymentsPage } from './Payments';
 import { AutomationsPage } from './Automations';
 import { SystemPage } from './System';
 import { AddonsPage } from './Addons';
-import { BuilderPage, builderHere } from './Builder';
+import { BuilderPage, builderPage, builderUrl } from './Builder';
 import './forms.css';
 
 interface Toast {
@@ -68,11 +68,11 @@ function Forms() {
   const head = useScreenHead();
   const wp = host.mode === 'wp';
   const admin = host.adminUrl ?? '/wp-admin/';
-  // The other pages this user may open: PHP lists them on #flxf-islands (data-tabs).
-  const islands = useMemo<Page[]>(() => {
-    const raw = typeof document !== 'undefined' ? document.getElementById('flxf-islands')?.dataset.tabs : undefined;
-    return (raw ?? '').split(',').filter((x): x is Page => (MENU_PAGES as string[]).includes(x));
-  }, []);
+  // The other pages this user may open (flxf_screen_options()).
+  const more = useMemo<Page[]>(() => {
+    const raw = host.data?.tabs;
+    return Array.isArray(raw) ? raw.filter((x): x is Page => (MENU_PAGES as unknown[]).includes(x)) : [];
+  }, [host.data]);
 
   useEffect(() => {
     const on = () => setRoute(current(host.startPage));
@@ -82,8 +82,8 @@ function Forms() {
 
   const go = useCallback(
     (page: Page, opts?: RouteOpts) => {
-      if (page === 'create' && !builderHere()) {
-        host.openUrl(admin + 'admin.php?page=' + BUILDER_SLUG + (opts?.form ? '&form=' + opts.form : ''));
+      if (page === 'create' && !builderPage(wp)) {
+        host.openUrl(builderUrl(admin, opts?.form));
         return;
       }
       const params = new URLSearchParams();
@@ -95,7 +95,7 @@ function Forms() {
       window.location.hash = '/' + page + (qs ? '?' + qs : '');
       setRoute({ page, form: opts?.form ?? 0, entry: opts?.entry ?? 0, flow: opts?.flow ?? 0, tab: opts?.tab ?? '' });
     },
-    [host, admin],
+    [host, admin, wp],
   );
 
   const toast = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
@@ -110,10 +110,10 @@ function Forms() {
   const v = viewer.data?.flxViewer;
   const allowed = v ? v.isAdmin || v.capabilities.includes('Emsfb') : undefined;
   // wp-admin: a link to the builder (#/create) on another Forms page opens the builder's page.
-  const island = wp && route.page === 'create' && !builderHere();
+  const elsewhere = wp && route.page === 'create' && !builderPage(wp);
   useEffect(() => {
-    if (island) host.openUrl(admin + 'admin.php?page=' + BUILDER_SLUG + (route.form ? '&form=' + route.form : ''));
-  }, [island, host, admin, route.form]);
+    if (elsewhere) host.openUrl(builderUrl(admin, route.form));
+  }, [elsewhere, host, admin, route.form]);
 
   const tabs: { id: Page; label: string }[] = [
     { id: 'dashboard', label: t('Dashboard') },
@@ -130,7 +130,7 @@ function Forms() {
   ];
   // wp-admin: the pages in this user's Forms menu. The app: the React ones an administrator may open.
   const appPages: Page[] = v?.isAdmin ? ['payments', 'automations', 'addons'] : [];
-  for (const [id, label] of extra) if (wp ? islands.includes(id) : appPages.includes(id)) tabs.push({ id, label });
+  for (const [id, label] of extra) if (wp ? more.includes(id) : appPages.includes(id)) tabs.push({ id, label });
 
   return (
     <FormsContext.Provider value={ctx}>
@@ -146,7 +146,7 @@ function Forms() {
           tab={route.page}
           onTab={(p) => go(p)}
         >
-          {island ? (
+          {elsewhere ? (
             <Loading />
           ) : (
             <>

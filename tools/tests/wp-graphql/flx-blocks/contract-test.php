@@ -20,6 +20,22 @@ foreach ( $flxbk_manifest as $doc ) {
 }
 flxt_same( 13, count( $GLOBALS['flxbk_ops'] ), 'Flux Block Editor ships 13 persisted operations' );
 
+// The block definitions are read from one generated file; an old one would hide a change in a block.json.
+$flxbk_blocks = require FLXBK_PATH . 'build/blocks-manifest.php';
+$flxbk_old    = array();
+$flxbk_folder = array();
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( FLXBK_PATH . 'build/blocks', FilesystemIterator::SKIP_DOTS ) ) as $f ) {
+	if ( 'block.json' === $f->getFilename() ) {
+		$flxbk_folder[ basename( $f->getPath() ) ][] = json_decode( (string) file_get_contents( $f->getPathname() ), true );
+	}
+}
+foreach ( $flxbk_folder as $name => $files ) {
+	if ( ( 1 === count( $files ) ? $files[0] : null ) !== ( $flxbk_blocks[ $name ] ?? null ) ) {
+		$flxbk_old[] = $name;
+	}
+}
+flxt_same( array(), array_merge( $flxbk_old, array_keys( array_diff_key( $flxbk_blocks, $flxbk_folder ) ) ), 'build/blocks-manifest.php matches the block.json files (else run php plugins/flx-blocks/tools/blocks-manifest.php)' );
+
 /** Runs an operation; the result as it reaches a client (JSON). */
 function flxbk_t_op( string $name, array $vars = array(), int $user = 0 ): array {
 	$GLOBALS['flxbk_raw'] = (string) wp_json_encode( flxt_gql( $GLOBALS['flxbk_ops'][ $name ], $vars, $user ) );

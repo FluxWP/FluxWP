@@ -1,0 +1,28 @@
+query FlxCertificateSettings {
+  flxCertificateSettings { ...FlxCertificateSettingsAll }
+}
+
+fragment FlxCertificateSettingsAll on FlxCertificateSettings {
+  slug
+  orgName
+  codeLength
+  numberFormat
+  noindex
+  messageSms
+  messageWhatsapp
+  emailSubject
+  emailBody
+  queueBatch
+  maxAttempts
+  staffBulk
+  staffOwnOnly
+  lookupEnabled
+  lookupChannels
+  logRetentionDays
+  deleteOnUninstall
+  homeUrl
+  cronUrl
+  runner
+  tablePrefix
+  fonts { databaseId label }
+}

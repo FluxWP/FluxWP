@@ -1,5 +1,8 @@
 # @fluxwp/panel
 
+## 0.3.12
+- Page icons and the active sub-page use the text-safe accent, readable with light brand colours.
+
 ## 0.3.11
 - Settings › About shows the panel bundle (built in, or the short id of the OTA update) and the device code for the beta list (click copies it) when the platform reports `panelBundle()` (desktop 0.4.0).
 - Screens of plugins kept outside this repository (built with `@fluxwp/plugin-kit`, `export const screens` in `plugins/<slug>/screens/index.ts`) open natively when a build copies them to `extras/<slug>/screens/` (the desktop OTA workflow does, `tools/fluxapp/desktop-extras.mjs`). They load lazily; an id that `@fluxwp/modules` already has wins. Without that folder nothing changes.

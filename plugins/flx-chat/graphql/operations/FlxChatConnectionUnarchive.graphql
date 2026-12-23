@@ -1,0 +1,6 @@
+mutation FlxChatConnectionUnarchive($input: FlxChatConnectionUnarchiveInput!) {
+  flxChatConnectionUnarchive(input: $input) {
+    settings { ...FlxChatSettingsFields }
+    errors { code message field }
+  }
+}

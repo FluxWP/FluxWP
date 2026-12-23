@@ -11,7 +11,9 @@ function flxk_cap() {
 }
 
 /**
- * Ön ayarlar ekranı tema ayarlarının içinde mi? Tema `add_theme_support( 'flx-setup-panel', [ 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar' ] )` der.
+ * Ön ayarlar ekranı tema ayarlarının içinde mi? Tema `add_theme_support( 'flx-setup-panel', [ 'page' => 'flx-ayarlar', 'arg' => 'bolum', 'value' => 'onayarlar', 'screen' => 'flxt-theme-settings' ] )` der.
+ * `screen`: sekmeyi gösteren React modülü. Onu vermeyen tema (0.10.11 ve öncesi) sekmeyi PHP ile çiziyordu; o çizim
+ * kalktığı için ekran Görünüm › Ön ayarlar'da kendi başına açılır.
  *
  * @return array{page:string,arg:string,value:string}|null
  */
@@ -21,6 +23,9 @@ function flxk_panel_in_theme() {
 	}
 	$s = get_theme_support( 'flx-setup-panel' );
 	$s = is_array( $s ) && isset( $s[0] ) && is_array( $s[0] ) ? $s[0] : array();
+	if ( empty( $s['screen'] ) ) {
+		return null;
+	}
 	return array(
 		'page'  => sanitize_key( $s['page'] ?? 'flx-ayarlar' ),
 		'arg'   => sanitize_key( $s['arg'] ?? 'bolum' ),

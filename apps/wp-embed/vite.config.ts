@@ -7,6 +7,7 @@
 import { defineConfig, type UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import prefixer from 'postcss-prefix-selector';
+import { scopeSelector } from './scope-css.ts';
 
 const runtime = process.env.FLUX_EMBED_RUNTIME === '1';
 const split = runtime || process.env.FLUX_EMBED_CHUNKS === '1';
@@ -21,15 +22,7 @@ export default defineConfig(({ command }) => ({
         prefixer({
           prefix: '.flux-root',
           ignoreFiles: [/index\.html/],
-          transform: (prefix: string, selector: string, prefixed: string) => {
-            // html.durum / body.durum: sayfa sınıfı koşulu korunur (yoksa kural hep geçerli olur), öneki ardından gelir.
-            const state = /^((?:html|body)(?:\.[\w-]+)+)(?=$|[\s>+~,*])(.*)$/.exec(selector);
-            if (state) return state[2]!.trim() ? `${state[1]} ${prefix} ${state[2]!.trim()}` : `${state[1]} ${prefix}`;
-            if (/^(html|body|:root|#root)\b/.test(selector)) return selector.replace(/^(html|body|:root|#root)(\.[\w-]+)*/, prefix);
-            if (selector.startsWith('.flux-root')) return selector;
-            if (selector === '*' || selector.startsWith('*')) return `${prefix} ${selector}, ${prefix}`;
-            return prefixed;
-          },
+          transform: scopeSelector,
         }),
       ],
     },

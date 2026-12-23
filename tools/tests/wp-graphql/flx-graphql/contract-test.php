@@ -20,6 +20,7 @@ flxt_same( '{}', flx_admin_screen_stable_vars( null ), 'no variables = {}' );
 flxt_same( '{}', flx_admin_screen_stable_vars( array() ), 'empty variables = {}' );
 flxt_same( '{"a":{"c":null,"d":"x/y"},"b":1}', flx_admin_screen_stable_vars( array( 'b' => 1, 'a' => array( 'd' => 'x/y', 'c' => null ) ) ), 'keys sorted, slashes as is' );
 flxt_same( '{"filter":{"range":"DAYS_30"},"kpi":true,"minutes":30}', flx_admin_screen_stable_vars( array( 'minutes' => 30, 'kpi' => true, 'filter' => array( 'range' => 'DAYS_30' ) ) ), 'nested input' );
+flxt_same( '{"filter":{},"in":[]}', flx_admin_screen_stable_vars( json_decode( '{"in":[],"filter":{}}' ) ), 'an empty input object stays an object, an empty list a list' );
 
 // A screen with a stand-in bundle.
 $dir = trailingslashit( get_temp_dir() ) . 'flxt-screen-' . wp_rand() . '/';
@@ -71,10 +72,14 @@ flx_admin_screen(
 		'start'       => 'home',
 		'wrap_class'  => 'flxt-wrap',
 		'needs_element' => 'flxt-islands',
+		'needs'       => array( 'wp.media' ),
+		'wants'       => static fn ( string $page ): array => array( 'flxtChat', 'wp.media', $page ),
+		'late'        => true,
+		'styles'      => array( 'https://example.org/phone.css?ver=1', '' ),
 		'preload'     => array( array( 'FlxViewer' ), array( 'FlxNoSuchOperation' ) ),
 	)
 );
-flx_admin_screen( 'flxt-screen-other', array( 'module' => 'flxt-other', 'assets_dir' => $dir, 'assets_url' => 'https://example.org/flux/', 'layout' => 'full' ) );
+flx_admin_screen( 'flxt-screen-other', array( 'module' => 'flxt-other', 'assets_dir' => $dir, 'assets_url' => 'https://example.org/flux/', 'layout' => 'full', 'body_class' => 'flxt-full' ) );
 flx_admin_screen( 'flxt-broken', array( 'module' => '' ) );
 flxt_same( array( 'flxt-screen', 'flxt-screen-other' ), array_keys( flx_admin_screens() ), 'registration needs module and assets' );
 
@@ -109,8 +114,15 @@ flx_admin_screen_learn( 'flxt-test|audit', array( $other . ':{"b":1,"a":2}', 'no
 $learned = flx_admin_screen_learned( 'flxt-test|audit' );
 flxt_same( array( $other . ':{"a":2,"b":1}', $ids['FlxViewer'] . ':{}' ), array_column( $learned, 'key' ), 'unknown ids dropped, variables sorted, duplicates once' );
 $merged = flx_admin_screen_preload_items( $s, array( 'tab' => 'audit' ) );
-flxt_same( array( $ids['FlxViewer'] . ':{}', $other . ':{"a":2,"b":1}' ), array_column( $merged, 'key' ), 'explicit preload first, then what was learned' );
+flxt_same( array_column( $learned, 'key' ), array_column( $merged, 'key' ), 'another start page asks for what it used, not for the list of the first page' );
+flxt_same( array( $ids['FlxViewer'] . ':{}' ), array_column( flx_admin_screen_preload_items( $s, array( 'tab' => 'other' ) ), 'key' ), 'and for the explicit list until something was learned' );
 flxt_same( 1, count( flx_admin_screen_preload_items( $s, array( 'tab' => 'home' ) ) ), 'another start page has its own learned list' );
+flx_admin_screen_learn( 'flxt-test|home', array( $other . ':{"filter":{}}' ) );
+flxt_same( array( $ids['FlxViewer'] . ':{}', $other . ':{"filter":{}}' ), array_column( flx_admin_screen_preload_items( $s, array() ), 'key' ), 'first page: explicit preload first, then what was learned; {} stays {}' );
+flx_admin_screen_learn( 'flxt-test|home', array() );
+flxt_same( array( 'audit' ), flx_admin_screen_starts( 'flxt-screen', $s ), 'start pages this user has opened' );
+$GLOBALS['submenu']['flxt-screen'][] = array( 'Links', 'manage_options', 'flxt-screen&tab=links', 'Links' );
+flxt_same( array( 'links', 'audit' ), flx_admin_screen_starts( 'flxt-screen', $s ), 'and the ones the menu links to' );
 wp_set_current_user( 0 );
 flxt_same( array(), flx_admin_screen_learned( 'flxt-test|audit' ), 'learned per user' );
 wp_set_current_user( $admin );
@@ -146,19 +158,35 @@ flxt_same( 'audit', $opts['startPage'] ?? '', 'start page from the start argumen
 flxt_same( 'https://example.org/classic', $opts['classicUrl'] ?? '', 'package options are merged' );
 flxt_same( wp_create_nonce( 'wp_rest' ), $opts['nonce'] ?? '', 'REST nonce' );
 flxt_same( 'flxt-test|audit', $opts['learn']['key'] ?? '', 'learn key in the mount options' );
-flxt_same( array_column( $merged, 'key' ), $opts['learn']['known'] ?? null, 'learn: what the page preloaded' );
+flxt_same( array_column( $merged, 'key' ), $opts['learn']['known'] ?? null, 'learn: what the page asked for' );
 flxt_ok( false !== strpos( (string) ( $opts['learn']['url'] ?? '' ), 'admin-ajax.php' ), 'learn URL' );
 flxt_ok( false !== strpos( $html, 'class="wrap flx-screen-wrap flxt-wrap"' ), 'wrap_class on the inline wrap' );
 
 flxt_ok( (bool) preg_match( '#window\.FlxScreensConfig=(\{.*?\});</script>#s', $html, $c ), 'navigator routes are printed' );
 $cfg = json_decode( $c[1] ?? '{}', true );
-flxt_same( array( 'flxt-screen' ), array_keys( (array) ( $cfg['routes'] ?? array() ) ), 'full-layout screens are not routes (they load as pages)' );
-flxt_same( 'admin.php', $cfg['routes']['flxt-screen']['file'] ?? '', 'route file' );
-flxt_same( 'tab', $cfg['routes']['flxt-screen']['startParam'] ?? '', 'route start argument' );
-flxt_same( $items[0]['key'], $cfg['routes']['flxt-screen']['preload'][0]['key'] ?? '', 'route preload keys match' );
-flxt_same( 'flxt-islands', $cfg['routes']['flxt-screen']['needsElement'] ?? '', 'the route requires its PHP-rendered element' );
-flxt_same( 'flxt-wrap', $cfg['routes']['flxt-screen']['wrapClass'] ?? '', 'navigation restores the package wrapper' );
-$route_id = $cfg['routes']['flxt-screen']['bundle']['id'];
+$route = (array) ( $cfg['routes']['flxt-screen'] ?? array() );
+$full  = (array) ( $cfg['routes']['flxt-screen-other'] ?? array() );
+flxt_same( array( 'flxt-screen', 'flxt-screen-other' ), array_keys( (array) ( $cfg['routes'] ?? array() ) ), 'every screen of the menu is a route' );
+flxt_same( array( 'full', 'flxt-full' ), array( $full['layout'] ?? '', $full['bodyClass'] ?? '' ), 'full layout and its body class' );
+flxt_same( false, isset( $route['layout'] ), 'what a route does not use is not printed' );
+flxt_same( 'admin.php', $route['file'] ?? '', 'route file' );
+flxt_same( 'tab', $route['startParam'] ?? '', 'route start argument' );
+$key_of = static fn ( $n ): string => (string) ( $cfg['queries'][ $n ]['key'] ?? '' );
+flxt_same( array( $items[0]['key'] ), array_map( $key_of, $route['preload'] ?? array() ), 'route preload: numbers in the table of queries' );
+flxt_same( array( 'links', 'audit' ), array_keys( $route['tabs'] ?? array() ), 'each start page has its own list' );
+flxt_same( array_column( $merged, 'key' ), array_map( $key_of, $route['tabs']['audit'] ?? array() ), 'the learned one' );
+$keys = array_column( $cfg['queries'], 'key' );
+flxt_same( array_values( array_unique( $keys ) ), $keys, 'a query is printed once' );
+flxt_same( 'flxt-islands', $route['needsElement'] ?? '', 'the route requires its PHP-rendered element' );
+flxt_same( array( 'wp.media' ), $route['needs'] ?? null, 'what has to be there' );
+flxt_same( array( 'wp.media', 'flxtChat', 'flxt-screen' ), $route['parts'] ?? null, 'what the page can bring: needs and wants, once each' );
+flxt_same( true, $route['late'] ?? null, 'the screen does not wait for it' );
+flxt_same( array( 'https://example.org/phone.css?ver=1' ), $route['styles'] ?? null, 'classic stylesheets of the page' );
+flxt_same( 'flxt-wrap', $route['wrapClass'] ?? '', 'navigation restores the package wrapper' );
+flxt_same( array( 'theme' ), array_values( array_intersect( array_keys( $cfg['opts'] ), array( 'theme' ) ) ), 'shared mount options are printed once' );
+flxt_same( false, isset( $route['opts']['nonce'] ) || isset( $route['opts']['graphql'] ), 'and not in every route' );
+flxt_same( 'https://example.org/classic', $route['opts']['classicUrl'] ?? '', 'the package options are in its route' );
+$route_id = $cfg['bundles'][ $route['bundle'] ]['id'];
 flxt_same( array( 'flux-react-a1.js', 'flux-test-b2.js' ), $cfg['chunks'][ $route_id ]['flxt-test'] ?? null, 'safe chunks are grouped by bundle and module' );
 flxt_ok( false === strpos( $html, '</script><' . 'script>alert' ), 'JSON is script-safe' );
 
@@ -192,7 +220,46 @@ $absent['module'] = 'flxt-partial';
 flxt_same( $absent, flx_admin_screen_assets( $absent ), 'incomplete host build uses the working local module' );
 $older            = $peer;
 $older['version'] = '0.9.0';
-flxt_same( $older, flx_admin_screen_assets( $older ), 'a different PHP version with identical assets keeps its own UI' );
+flxt_same( $older, flx_admin_screen_assets( $older ), 'an older version keeps its own UI: it may lack the fields of the newer screens' );
+$newer            = $peer;
+$newer['version'] = '1.0.1';
+flxt_same( $newer, flx_admin_screen_assets( $newer ), 'without a stylesheet hash only the known version is compatible' );
+// Manifests are read once per request: other cases stand in their own folders.
+$build = static function ( string $slug, array $peer_cfg, array $host_peer, string $version ) use ( $dir, $s ): array {
+	$own  = $dir . 'case-' . $slug . '/' . $slug . '/assets/flux/';
+	$host = $dir . 'case-' . $slug . '/host/';
+	wp_mkdir_p( $own );
+	wp_mkdir_p( $host );
+	$raw = (string) wp_json_encode( $peer_cfg );
+	file_put_contents( $own . 'chunks.json', $raw );
+	foreach ( array( 'flux-modules.js', 'flux-modules.css', 'screen.js' ) as $f ) {
+		file_put_contents( $host . $f, '' );
+	}
+	file_put_contents( $host . 'chunks.json', wp_json_encode( array(
+		'main'    => 'flux-modules-new.js',
+		'css'     => 'c2',
+		'preload' => array( 'screens' => array( 'flxt-test' => array( 'screen.js' ) ) ),
+		'peers'   => $host_peer ? array( $slug => $host_peer + array( 'digest' => hash( 'sha256', $raw ) ) ) : array(),
+	) ) );
+	$use = static fn () => array( 'dir' => $host, 'url' => 'https://example.org/host/', 'version' => '3.0' );
+	add_filter( 'flx_admin_screen_shared_bundle', $use, 999 );
+	$got = flx_admin_screen_assets( array_merge( $s, array( 'assets_dir' => $own, 'version' => $version ) ) );
+	remove_filter( 'flx_admin_screen_shared_bundle', $use, 999 );
+	foreach ( array( $own, $host ) as $folder ) {
+		array_map( 'unlink', glob( $folder . '*' ) ?: array() );
+	}
+	foreach ( array( $own, dirname( $own ), dirname( $own, 2 ), $host, dirname( $host ) ) as $folder ) {
+		rmdir( $folder );
+	}
+	return array( $got['assets_dir'] === $host, $got['version'] );
+};
+$same = array( 'main' => 'flux-modules-new.js', 'css' => 'c2' );
+$old  = array( 'main' => 'flux-modules-old.js', 'css' => 'c1' );
+flxt_same( array( true, '3.0' ), $build( 'same', $same, array(), '0.1.0' ), 'the same build is shared whatever the version, also when the host does not know the package' );
+flxt_same( array( false, '1.0.0' ), $build( 'styles', array( 'css' => 'c3' ) + $same, array(), '1.0.0' ), 'other styles: another build' );
+flxt_same( array( true, '3.0' ), $build( 'later', $old, array( 'version' => '1.0.0' ), '1.2.0' ), 'a later version that still ships the known build shares the host' );
+flxt_same( array( false, '0.9.0' ), $build( 'earlier', $old, array( 'version' => '1.0.0' ), '0.9.0' ), 'an earlier one does not' );
+flxt_same( array( false, '1.2.0' ), $build( 'unknown', $old, array(), '1.2.0' ), 'an unknown build keeps its own entry' );
 file_put_contents( $peer_dir . 'flux-screens.js', 'export {};' );
 flxt_same( $peer, flx_admin_screen_assets( $peer ), 'plugin-kit keeps its own screens' );
 $new               = $peer;
@@ -208,6 +275,17 @@ foreach ( array( $host_dir, $peer_dir, $new['assets_dir'] ) as $folder ) {
 		$folder = dirname( $folder );
 	}
 }
+
+// The navigator asks for what only this page loads: the page without the screen, its data and the routes.
+$flxt_server                         = $_SERVER;
+$_SERVER['HTTP_X_FLUX_SCREEN_PARTS'] = '1';
+$_SERVER['REQUEST_METHOD']           = 'GET';
+ob_start();
+$printed = flx_admin_screen_render();
+flxt_same( array( true, '' ), array( $printed, (string) ob_get_clean() ), 'a parts request prints no screen' );
+$_SERVER['REQUEST_METHOD'] = 'POST';
+flxt_same( false, flx_admin_screen_parts_request(), 'only reads ask for parts' );
+$_SERVER = $flxt_server;
 
 // A user who turned the new view off: not a screen, no routes for it.
 $on = false;
@@ -247,8 +325,9 @@ flx_admin_screen_render();
 $html = (string) ob_get_clean();
 preg_match( '#window\.FlxScreensConfig=(\{.*?\});</script>#s', $html, $c );
 $route = json_decode( $c[1] ?? '{}', true )['routes']['flxt-plugin'] ?? array();
-flxt_same( 'flx-runtime', $route['bundle']['id'] ?? null, 'plugin route bundle id' );
-flxt_same( true, '' !== ( $route['bundle']['screensId'] ?? '' ), 'plugin route names its screens bundle' );
+$bundle = json_decode( $c[1] ?? '{}', true )['bundles'][ $route['bundle'] ?? '' ] ?? array();
+flxt_same( 'flx-runtime', $bundle['id'] ?? null, 'plugin route bundle id' );
+flxt_same( true, '' !== ( $bundle['screensId'] ?? '' ), 'plugin route names its screens bundle' );
 flxt_same( true, str_contains( $html, 'function go(){return;' ), 'FluxModules does not take a plugin screen' );
 array_map( 'unlink', glob( $pdir . '*' ) ?: array() ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 rmdir( $pdir ); // phpcs:ignore WordPress.WP.AlternativeFunctions

@@ -1,0 +1,3 @@
+query FlxMailDraft($id: Int!) {
+  flxMailDraft(id: $id) { ...FlxMailDraft }
+}

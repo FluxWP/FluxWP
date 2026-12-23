@@ -22,16 +22,18 @@ function flxs_cert_filter_args() {
 	);
 }
 
-/** Geçerli filtrelerle Excel indirme adresi. */
-function flxs_cert_export_url() {
-	$keep = array();
-	foreach ( array( 's', 'template', 'status', 'by', 'person', 'ref', 'event' ) as $k ) {
-		$v = flxs_get_param( $k );
-		if ( '' !== $v ) {
-			$keep[ $k ] = $v;
-		}
+/** Mesaj sayıları: sertifika => kanal => durum => adet. */
+function flxs_cert_message_summary( $ids ) {
+	global $wpdb;
+	if ( ! $ids ) {
+		return array();
 	}
-	return wp_nonce_url( add_query_arg( array_merge( array( 'action' => 'flxs_cert_export' ), $keep ), admin_url( 'admin-post.php' ) ), 'flxs_cert_export' );
+	$rows = $wpdb->get_results( 'SELECT certificate_id, channel, status, COUNT(*) n FROM ' . flxs_table( 'messages' ) . ' WHERE certificate_id IN (' . implode( ',', array_map( 'intval', $ids ) ) . ') GROUP BY certificate_id, channel, status', ARRAY_A );
+	$out  = array();
+	foreach ( $rows as $r ) {
+		$out[ $r['certificate_id'] ][ $r['channel'] ][ $r['status'] ] = (int) $r['n'];
+	}
+	return $out;
 }
 
 function flxs_handle_cert_export() {
@@ -107,6 +109,7 @@ function flxs_handle_cert_export() {
 
 	/* translators: file name prefix of the certificate Excel export */
 	$name = sanitize_file_name( _x( 'certificates', 'context_e363ab036dc9', 'flx-certificates' ) . '-' . wp_date( 'Y-m-d-Hi' ) . '.xlsx' );
+	require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 	$file = wp_tempnam( $name );
 	$ok   = flxs_xlsx_write( $file, __( 'Certificates', 'flx-certificates' ), $head, $rows );
 	if ( is_wp_error( $ok ) ) {
@@ -197,4 +200,42 @@ function flxs_xlsx_write( $file, $sheet, $head, $rows ) {
 	}
 	$zip->close();
 	return true;
+}
+
+/* Log: CSV of the filters on the Logs page (FLXS_Log_Service::csv_url signs the address). */
+add_action( 'admin_post_flxs_logs_csv', 'flxs_handle_logs_csv' );
+
+function flxs_handle_logs_csv() {
+	check_admin_referer( 'flxs_logs_csv' );
+	if ( ! flxs_can_manage() ) {
+		wp_die( esc_html__( 'You do not have permission to download logs.', 'flx-certificates' ) );
+	}
+	flx_csv_stream(
+		'sertifika-log-' . gmdate( 'Ymd-His' ) . '.csv',
+		array( 'Tarih', 'Kullanıcı', 'İşlem', 'Nesne', 'Nesne ID', 'Açıklama', 'Detay', 'IP' ),
+		// "action" is admin-post's own argument; the filter is "act".
+		FLXS_Log_Service::csv_rows( FLXS_Log_Service::filter( array_diff_key( wp_unslash( $_GET ), array( 'action' => 1 ) ) ) ),
+		array( 'delimiter' => ';' )
+	);
+	exit;
+}
+
+/* A template with its background as one JSON file (FLXS_Template_Service signs the address). */
+add_action( 'admin_post_flxs_tpl_export', 'flxs_handle_tpl_export' );
+
+function flxs_handle_tpl_export() {
+	$id = absint( $_GET['id'] ?? 0 );
+	check_admin_referer( 'flxs_tpl_export_' . $id );
+	if ( ! flxs_can_manage() ) {
+		wp_die( esc_html__( 'Not allowed', 'flx-certificates' ) );
+	}
+	$file = FLXS_Template_Service::export( $id );
+	if ( ! $file ) {
+		wp_die( esc_html__( 'Template not found.', 'flx-certificates' ), '', array( 'response' => 404 ) );
+	}
+	nocache_headers();
+	header( 'Content-Type: application/json; charset=utf-8' );
+	header( 'Content-Disposition: attachment; filename="' . $file['name'] . '"' );
+	echo wp_json_encode( $file['data'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	exit;
 }

@@ -1,0 +1,14 @@
+query FlxCertificateEvents($status: FlxCertificateEventStatus!, $first: Int!, $after: String) {
+  flxCertificateEvents(status: $status, first: $first, after: $after) {
+    totalCount
+    nodes {
+      databaseId name status dateLabel target baseCount saplings certificates people percent
+      firstAt { day }
+      lastAt { day }
+      closedAt { day }
+      locationLabel locationHitsQr locationHitsSite
+      pageId pagePublished pageUrl note
+    }
+  }
+  flxCertificateEventsSummary { open closed withoutEvent saplingsWithoutEvent hasPages }
+}

@@ -47,3 +47,5 @@ jobs:
           php tools/brand/tests/secret.php
           php tools/brand/tests/job.php
           php tools/brand/tests/http.php
+          php tools/brand/tests/assets.php
+          php tools/brand/tests/options.php

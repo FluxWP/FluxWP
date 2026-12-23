@@ -153,3 +153,36 @@ fragment FlxCartFields on FlxCart {
     cartPageUrl
   }
 }
+
+# Settings › Flux GraphQL.
+fragment FlxGraphqlSettingsFields on FlxGraphqlSettings {
+  queryMode
+  ide
+  introspection
+  debug
+  maxDepth
+  maxComplexity
+  maxPage
+  batchLimit
+  cacheTtl
+  corsOrigins
+  uploadMaxMb
+}
+
+fragment FlxGraphqlStatusFields on FlxGraphqlStatus {
+  endpoint
+  uploadEndpoint
+  source
+  version
+  working
+  queryCount
+  packageCount
+  ideUrl
+  useEmbeddedUrl
+  checks {
+    id
+    label
+    status
+    message
+  }
+}

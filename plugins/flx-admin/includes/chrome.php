@@ -67,31 +67,35 @@ function flxa_app_rail() {
 	return flxa_enabled() && '' !== flxa_app_screen() && (bool) flxa_setting( 'app_rail' );
 }
 
-/** Chat can reuse a Flux document only when both views have the same WordPress menu. */
+/**
+ * Apps (Chat, Tasks, Studio…) and panel screens can open in the same document: the menu is the same, app mode only
+ * turns it into a rail (assets/js/admin.js). Without the rail an app page has no panel shell at all and loads as a page.
+ */
+function flxa_inline_apps(): bool {
+	return function_exists( 'flx_admin_screen_current' ) && flxa_shell_on() && flxa_setting( 'app_rail' ) && '' !== flx_admin_screen_current();
+}
+
+/** Page body class of the inbox: its stylesheet is scoped to it and has to be there before the inbox opens in place. */
 function flxa_inline_chat(): bool {
-	return function_exists( 'flxc_screen_enqueue' ) && function_exists( 'flx_admin_screen_current' )
-		&& flxa_shell_on() && flxa_setting( 'app_rail' ) && current_user_can( 'flxc_use' )
-		&& 'whatsapp' === flxa_app_screen_of( 'flx-chat' )
-		&& in_array( flxa_app_screen(), array( '', 'whatsapp' ), true )
-		&& '' !== flx_admin_screen_current() && flx_admin_screen_usable( 'flx-chat' );
+	return function_exists( 'flxc_screen_enqueue' ) && flxa_inline_apps() && current_user_can( 'flxc_use' )
+		&& '' !== flxa_app_screen_of( 'flx-chat' ) && flx_admin_screen_usable( 'flx-chat' );
 }
 
 function flxa_enqueue() {
 	if ( ! flxa_enabled() ) {
 		return;
 	}
-	$chat = flxa_inline_chat();
-	if ( $chat && 'flx-chat' !== flx_admin_screen_current() ) {
-		// The inbox's small, body-class-scoped stylesheet normally runs only on direct entry.
+	$inline = flxa_inline_apps();
+	if ( flxa_inline_chat() && 'flx-chat' !== flx_admin_screen_current() ) {
 		flxc_screen_enqueue();
 	}
-	if ( '' !== flxa_app_screen() || $chat ) {
+	if ( '' !== flxa_app_screen() || $inline ) {
 		if ( flxa_setting( 'app_switcher' ) && count( flxa_apps() ) > 1 ) {
 			wp_enqueue_style( 'flxa-switch', FLXA_URL . 'assets/css/switch.css', array(), FLXA_VERSION );
 			wp_enqueue_script( 'flxa-switch', FLXA_URL . 'assets/js/switch.js', array(), FLXA_VERSION, true );
-			wp_localize_script( 'flxa-switch', 'FLXA_SWITCH', flxa_switch_boot( $chat ) );
+			wp_localize_script( 'flxa-switch', 'FLXA_SWITCH', flxa_switch_boot( $inline ) );
 		}
-		if ( ! $chat && ! flxa_app_rail() ) {
+		if ( ! $inline && ! flxa_app_rail() ) {
 			return;
 		}
 	}
@@ -107,7 +111,7 @@ function flxa_enqueue() {
 	// Skip only core's automatic enqueue. Other plugins can still request the registered dependencies.
 	if ( flxa_setting( 'palette' ) && function_exists( 'flx_admin_screen_current' ) && function_exists( 'wp_enqueue_command_palette_assets' ) ) {
 		$page = flx_admin_screen_current();
-		if ( '' !== $page && ( '' === flxa_app_screen() || $chat ) && ! apply_filters( 'flxa_use_core_command_palette', false, $page ) ) {
+		if ( '' !== $page && ( '' === flxa_app_screen() || $inline ) && ! apply_filters( 'flxa_use_core_command_palette', false, $page ) ) {
 			remove_action( 'admin_enqueue_scripts', 'wp_enqueue_command_palette_assets' );
 		}
 	}
@@ -115,8 +119,9 @@ function flxa_enqueue() {
 	wp_enqueue_style( 'flxa-admin', FLXA_URL . 'assets/css/admin.css', array( 'common', 'admin-menu', 'dashboard', 'flxa-tokens' ), FLXA_VERSION );
 	wp_enqueue_script( 'flxa-admin', FLXA_URL . 'assets/js/admin.js', array( 'heartbeat' ), FLXA_VERSION, true );
 	$boot = flxa_boot();
-	if ( $chat ) {
-		$boot['chatRail'] = array(
+	if ( $inline ) {
+		// The panel's own menu state, for leaving an app that was opened directly.
+		$boot['appRail'] = array(
 			'folded' => 'f' === get_user_setting( 'mfold' ),
 			'auto'   => ! get_user_setting( 'unfold' ),
 		);
@@ -261,7 +266,7 @@ function flxa_boot() {
 	);
 }
 
-function flxa_switch_boot( bool $chat = false ) {
+function flxa_switch_boot( bool $inline = false ) {
 	$apps = array();
 	foreach ( flxa_apps() as $id => $a ) {
 		$apps[] = array(
@@ -269,13 +274,13 @@ function flxa_switch_boot( bool $chat = false ) {
 			'label'  => $a['label'],
 			'url'    => $a['url'],
 			'icon'   => flxa_icon( $a['icon'], 20 ),
-			'active' => ( $chat ? 'whatsapp' : flxa_app_screen() ) === $id,
+			'active' => flxa_app_screen() === $id,
 		);
 	}
 	return array(
-		'apps'       => $apps,
-		'label'      => __( 'Switch app', 'flx-admin' ),
-		'inlineChat' => $chat,
+		'apps'   => $apps,
+		'label'  => __( 'Switch app', 'flx-admin' ),
+		'inline' => $inline,
 	);
 }
 

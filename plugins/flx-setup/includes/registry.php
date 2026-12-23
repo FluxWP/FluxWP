@@ -75,11 +75,6 @@ function flxk_presets( $fresh = false ) {
 	return $cache;
 }
 
-/** Son doğrulamanın uyarıları (engellemeyen). */
-function flxk_validate_warnings() {
-	return isset( $GLOBALS['flxk_last_warnings'] ) ? (array) $GLOBALS['flxk_last_warnings'] : array();
-}
-
 function flxk_get_preset( $id ) {
 	$all = flxk_presets();
 	return isset( $all[ $id ] ) && empty( $all[ $id ]['error'] ) ? $all[ $id ] : null;
@@ -165,8 +160,7 @@ function flxk_safe_path( $dir, $rel ) {
 
 /** Temel doğrulama. Ayrıntılı şema: schema/flx-preset.schema.json. */
 function flxk_validate( array $p, $is_patch = false ) {
-	$errors   = array();
-	$warnings = array();
+	$errors = array();
 	if ( ( $p['format'] ?? '' ) !== FLXK_FORMAT ) {
 		/* translators: %s: beklenen format */
 		$errors[] = sprintf( __( '"format" must be "%s".', 'flx-setup' ), FLXK_FORMAT );
@@ -191,14 +185,10 @@ function flxk_validate( array $p, $is_patch = false ) {
 			$errors[] = sprintf( __( '"%s" must be a list.', 'flx-setup' ), $k );
 		}
 	}
-	$types = array_keys( flxk_importers() );
 	foreach ( (array) ( $p['content'] ?? array() ) as $i => $c ) {
 		if ( empty( $c['type'] ) || empty( $c['key'] ) ) {
 			/* translators: %d: sıra */
 			$errors[] = sprintf( __( 'content[%d]: "type" and "key" are required.', 'flx-setup' ), $i );
-		} elseif ( ! in_array( $c['type'], $types, true ) ) {
-			/* translators: 1: sıra, 2: tür */
-			$warnings[] = sprintf( __( 'content[%1$d]: no active plugin registers the "%2$s" type; it will be skipped.', 'flx-setup' ), $i, $c['type'] );
 		}
 	}
 	foreach ( (array) ( $p['settings'] ?? array() ) as $opt => $vals ) {
@@ -213,7 +203,6 @@ function flxk_validate( array $p, $is_patch = false ) {
 			$errors[] = sprintf( __( 'The "%s" option cannot be written by a preset.', 'flx-setup' ), $opt );
 		}
 	}
-	$GLOBALS['flxk_last_warnings'] = $warnings;
 	return $errors ? new WP_Error( 'invalid', implode( "\n", $errors ) ) : true;
 }
 

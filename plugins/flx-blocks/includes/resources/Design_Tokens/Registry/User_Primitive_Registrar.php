@@ -95,8 +95,7 @@ final class User_Primitive_Registrar {
 	 * @return string[]
 	 */
 	private function slugs(): array {
-		$slugs = array_column( $this->store->list_stores(), 'slug' );
-		$slugs = array_values( array_diff( $slugs, [ Token_Store::default_slug() ] ) );
+		$slugs = array_values( array_diff( $this->store->load_all(), [ Token_Store::default_slug() ] ) );
 
 		array_unshift( $slugs, Token_Store::default_slug() );
 

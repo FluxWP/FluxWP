@@ -1,0 +1,6 @@
+mutation FlxMailDraftPreview($input: FlxMailDraftPreviewInput!) {
+  flxMailDraftPreview(input: $input) {
+    html
+    errors { field message code }
+  }
+}

@@ -1,0 +1,6 @@
+mutation FlxMailBlockAdd($input: FlxMailBlockAddInput!) {
+  flxMailBlockAdd(input: $input) {
+    message
+    errors { code message field }
+  }
+}

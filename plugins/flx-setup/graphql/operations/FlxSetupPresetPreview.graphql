@@ -1,0 +1,32 @@
+query FlxSetupPresetPreview($kind: FlxSetupPresetKind!, $id: String!, $update: String, $mode: FlxSetupPresetMode, $same: Boolean) {
+  flxSetupPresetPreview(kind: $kind, id: $id, update: $update, mode: $mode, same: $same) {
+    title
+    mode
+    counts {
+      add
+      change
+      manual
+      keep
+      same
+    }
+    warnings
+    groups {
+      key
+      label
+      rows {
+        target
+        parent
+        what
+        detail
+        status
+        note
+        old {
+          ...FlxSetupPresetValueFields
+        }
+        new {
+          ...FlxSetupPresetValueFields
+        }
+      }
+    }
+  }
+}

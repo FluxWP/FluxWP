@@ -1,0 +1,6 @@
+mutation FlxChatAssistantDocSave($input: FlxChatAssistantDocSaveInput!) {
+  flxChatAssistantDocSave(input: $input) {
+    docs { ...FlxChatAssistantDocItem }
+    errors { code message field }
+  }
+}

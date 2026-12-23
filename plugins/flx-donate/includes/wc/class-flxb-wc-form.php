@@ -26,6 +26,7 @@ final class FLXB_WC_Form {
 	public static function init() {
 		add_shortcode( 'flx_bagis_secenekleri', array( __CLASS__, 'shortcode' ) );
 		add_action( 'init', array( __CLASS__, 'register_block' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_data' ) );
 		add_action( 'wp_loaded', array( __CLASS__, 'handle_add' ), 25 );
 	}
 
@@ -41,24 +42,6 @@ final class FLXB_WC_Form {
 
 	public static function register_block() {
 		wp_register_script( 'flxb-wc-block-editor', FLXB_URL . 'assets/wc/block-editor.js', array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render', 'wp-i18n' ), FLXB_VERSION, true );
-		$types = array();
-		foreach ( flxb_get_types( array( 'status' => 'visible', 'progress' => false ) ) as $t ) {
-			$types[] = array( 'value' => $t['slug'], 'label' => $t['title'] );
-		}
-		wp_localize_script(
-			'flxb-wc-block-editor',
-			'FLXB_WC_BLOCK',
-			array(
-				'title'    => __( 'Donation options', 'flx-donate' ),
-				'desc'     => __( 'Sapling packages, causes and free-amount donations; added to the cart and paid with WooCommerce.', 'flx-donate' ),
-				'tab'       => __( 'Tab shown first', 'flx-donate' ),
-				'first'     => __( 'The first one', 'flx-donate' ),
-				'types'     => __( 'Donation types', 'flx-donate' ),
-				'typesHelp' => __( 'None chosen = the types marked "Show in the Donation options block".', 'flx-donate' ),
-				'typeList' => $types,
-				'settings' => __( 'Prices and options: Donations › Donation types. Certificates and cart: Donations › Settings › WooCommerce.', 'flx-donate' ),
-			)
-		);
 		register_block_type(
 			'flx-wc-bagis/secenekler',
 			array(
@@ -83,6 +66,28 @@ final class FLXB_WC_Form {
 						)
 					);
 				},
+			)
+		);
+	}
+
+	/** Texts and the donation types for the block's editor controls; only editors read the types. */
+	public static function editor_data() {
+		$types = array();
+		foreach ( flxb_get_types( array( 'status' => 'visible', 'progress' => false ) ) as $t ) {
+			$types[] = array( 'value' => $t['slug'], 'label' => $t['title'] );
+		}
+		wp_localize_script(
+			'flxb-wc-block-editor',
+			'FLXB_WC_BLOCK',
+			array(
+				'title'    => __( 'Donation options', 'flx-donate' ),
+				'desc'     => __( 'Sapling packages, causes and free-amount donations; added to the cart and paid with WooCommerce.', 'flx-donate' ),
+				'tab'       => __( 'Tab shown first', 'flx-donate' ),
+				'first'     => __( 'The first one', 'flx-donate' ),
+				'types'     => __( 'Donation types', 'flx-donate' ),
+				'typesHelp' => __( 'None chosen = the types marked "Show in the Donation options block".', 'flx-donate' ),
+				'typeList' => $types,
+				'settings' => __( 'Prices and options: Donations › Donation types. Certificates and cart: Donations › Settings › WooCommerce.', 'flx-donate' ),
 			)
 		);
 	}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+- **Menüdeki ekranlar sayfa yenilenmeden açılır.** Tam sayfa düzenli ekranlar (Görevler, Studio, Sosyal Medya) ile medya kütüphanesi, düzenleyici, renk seçici ya da telefon alanı isteyen ekranlar da artık yerinde açılıyor. Gereken betik bir kez, kullanılacağı zaman gelir; ekran onu beklemez.
+- **Şema parçaları:** bir GraphQL isteği yalnız gönderdiği işlemlerin ihtiyaç duyduğu paketlerin şemasını kurar. Panel sayfaları ve veri istekleri belirgin biçimde daha az işlemci ve bellek kullanır. Eski davranışa dönmek için: `define( 'FLX_GQL_PARTS', false );`
+- **Ayarlar › Flux GraphQL** yenilendi: sayfa yenilenmeden açılır, kaydedilmemiş değişiklikte uyarır, yanlış adresi alanın yanında söyler. Tarayıcı eski sürümdeyse sistem kontrolleri düz sayfada görünür.
+- Derinlik ve karmaşıklık sınırları yalnız elle yazılan sorgular için geçerli; FluxWP'nin kendi sorguları bu sınırlara takılmaz.
+- WordPress menülerinin (Ayarlar, Araçlar) altındaki FluxWP ekranları üst menünün değil kendi adını başlık yapar.
+- Başka eklentilerin ekranlarının kullandığı ortak runtime güncel bileşen ve renklerle yeniden derlendi.
+- Ortak çekirdek (Flux Brand 1.12.0): ayarlar her istekte tek sorguda okunur, yayımlanan dosya adları istekler arasında hatırlanır.
+
 ## 0.9.4
 
 - Panelde sonradan açılan ayrıntıların ve tarihlerin yönetici hesabının dilinde gösterilmesi sağlandı.

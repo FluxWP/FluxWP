@@ -1,0 +1,7 @@
+mutation FlxChatJobsScan($input: FlxChatJobsScanInput!) {
+  flxChatJobsScan(input: $input) {
+    queued
+    jobs { ...FlxChatJobsFields }
+    errors { code message field }
+  }
+}

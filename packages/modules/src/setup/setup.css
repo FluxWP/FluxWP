@@ -2,7 +2,6 @@
 .flxk-app{--flxk-bd:var(--flux-border);--flxk-mut:var(--flux-text-muted);--flxk-ac:var(--flxa-accent,var(--flux-primary));--flxk-on-ac:var(--flxa-on-accent,var(--flux-primary-contrast,#fff));--flxk-card:var(--flux-surface);color:var(--flux-text);font-size:14px;line-height:1.5}
 .flxk-app h2:where(:not(.flx-raw *)){font-size:18px;font-weight:600;margin:24px 0 8px}
 .flxk-app h3:where(:not(.flx-raw *)){font-size:15px;font-weight:600;margin:18px 0 6px}
-.flxk-app a:where(:not(.flx-raw *)){color:var(--flxk-ac)}
 .flxk-app code:where(:not(.flx-raw *)){font-family:var(--flux-font-mono,monospace);font-size:12px}
 .flxk-lead,.flxk-desc{color:var(--flxk-mut);font-size:13px;max-width:760px;margin:6px 0}
 .flxk-muted{color:var(--flxk-mut)}.flxk-bad{color:var(--flux-danger)}
@@ -24,12 +23,12 @@
 @keyframes flxk-pulse{50%{opacity:.2}}
 .flxk-pkg{display:flex;align-items:center;gap:12px}
 .flxk-pkg img,.flxk-pkg__ph{width:40px;height:40px;border-radius:9px;flex:none;object-fit:cover}
-.flxk-pkg__ph{display:inline-flex;align-items:center;justify-content:center;background:hsl(var(--flxk-h,220) 55% 92%);color:hsl(var(--flxk-h,220) 45% 34%);font-size:17px;font-weight:600;text-transform:uppercase}
+.flxk-pkg__ph{display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,hsl(var(--flxk-h,220) 60% 50%) 18%,var(--flux-surface));color:color-mix(in srgb,hsl(var(--flxk-h,220) 60% 50%) 40%,var(--flux-text));font-size:17px;font-weight:600;text-transform:uppercase}
 .flxk-pkg__main{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .flxk-name{font:inherit;font-weight:600;color:var(--flxa-info,#2271b1);padding:0;text-align:start;cursor:pointer}.flxk-name:hover{text-decoration:underline}
 .flxk-tags{display:flex;flex-wrap:wrap;gap:4px}
 .flxk-tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:600;line-height:17px;background:var(--flux-surface2);color:var(--flxk-mut);border:1px solid var(--flxk-bd)}
-.flxk-tag.is-flux{background:color-mix(in srgb,var(--flxk-ac) 14%,transparent);color:var(--flxk-ac);border-color:transparent}
+.flxk-tag.is-flux{background:color-mix(in srgb,var(--flxk-ac) 14%,transparent);color:var(--flux-primary-text);border-color:transparent}
 .flxk-tag.is-cat{background:transparent;color:var(--flux-text)}
 .flxk-req.is-ok{color:var(--flux-success)}.flxk-req.is-missing{color:var(--flux-danger);font-weight:600}
 .flxk-badge{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--flux-surface2);color:var(--flxk-mut);font-size:12px;margin-right:6px}
@@ -42,12 +41,12 @@
 .flxk-bulk{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-inline-size:100%;padding-inline-start:12px;border-inline-start:1px solid var(--flxk-bd);box-sizing:border-box}
 .flxk-bulk .cn-select-trigger{min-inline-size:0}
 .flxk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid var(--flxk-bd);border-radius:6px;background:var(--flux-surface2);color:var(--flux-text);font-size:13px;white-space:nowrap;text-decoration:none}
-.flxk-btn:hover:not(:disabled){border-color:var(--flxk-ac)}.flxk-btn:disabled{opacity:.5;cursor:not-allowed}
+.flxk-btn:hover:not(:disabled){border-color:var(--flxk-ac)}
 /* Accent follows Flux Admin (light / dark accent) in wp-admin; the FluxWP app passes its own primary colour. */
 .flxk-btn.is-primary{background:var(--flxk-ac);border-color:var(--flxk-ac);color:var(--flxk-on-ac);font-weight:600}
-.flxk-btn.is-danger{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff;font-weight:600}
+.flxk-btn.is-danger{background:var(--flux-danger-solid);border-color:var(--flux-danger-solid);color:var(--flux-on-danger);font-weight:600}
 .flxk-btn.is-danger-outline{color:var(--flux-danger)}
-.flxk-linkbtn{color:var(--flxk-ac);font-size:13px;text-decoration:underline;padding:0 6px}.flxk-linkbtn.is-danger{color:var(--flux-danger)}
+.flxk-linkbtn{color:var(--flux-primary-text);font-size:13px;text-decoration:underline;padding:0 6px}.flxk-linkbtn.is-danger{color:var(--flux-danger)}
 .flxk-spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--flxk-bd);border-top-color:var(--flxk-ac);animation:flxk-spin .8s linear infinite;display:inline-block}
 @keyframes flxk-spin{to{transform:rotate(360deg)}}
 .flxk-status{display:flex;align-items:center;gap:14px;background:var(--flxk-card);border:1px solid var(--flxk-bd);border-left:4px solid var(--flux-warning);border-radius:6px;padding:14px 16px;margin:16px 0}
@@ -75,6 +74,7 @@
   .flxk-backup-actions{justify-content:flex-end}
 }
 .flxk-form{display:flex;flex-direction:column;gap:14px}
+.flxk-fields{display:grid;gap:18px;min-width:0}.flxk-fields .flxk-save{justify-self:start}.flxk-fields .cn-field-help .chk{margin-bottom:6px}
 .flxk-field{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:start}
 .flxk-field>label,.flxk-label{font-weight:600;padding-top:6px}
 .flxk-field input[type=url],.flxk-field input[type=text],.flxk-field input[type=password]{width:100%;max-width:420px}
@@ -95,7 +95,7 @@
 }
 /* FluxWP account card (Sign in with FluxWP) */
 .flxk-cloud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--flxk-card);border:1px solid var(--flxk-bd);border-radius:10px;padding:14px 16px;margin:0 0 16px}
-.flxk-cloud__logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,#38bdf8,#0369a1)}
+.flxk-cloud__logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;--flxk-cloud-a:#38bdf8;--flxk-cloud-b:#0369a1;--flxk-cloud-ink:#fff;color:var(--flxk-cloud-ink);background:linear-gradient(135deg,var(--flxk-cloud-a),var(--flxk-cloud-b))}
 .flxk-cloud__body{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .flxk-cloud__body span{color:var(--flxk-mut);font-size:13px}
 .flxk-cloud__err{color:var(--flux-danger)}
@@ -105,20 +105,20 @@
 .flxk-cloud.is-dismissible{position:relative;padding-right:44px}
 .flxk-cloud__close{position:absolute;top:8px;right:8px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--flxk-mut);cursor:pointer;padding:0}
 .flxk-cloud__close:hover{background:var(--flxk-bd);color:var(--flux-text)}
-.flxk-cloud__close:focus-visible{outline:2px solid var(--flxk-ac);outline-offset:1px}
+.flxk-cloud__close:focus-visible{outline:2px solid var(--flux-focus);outline-offset:1px}
 .flxk-cloud__again{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px}
 .flxk-cloud__again select{min-height:28px;font-size:12px;padding:0 24px 0 8px;max-width:100%}
 .flxk-cloud-hidden{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;margin:0 0 16px;padding:8px 12px;border:1px dashed var(--flxk-bd);border-radius:10px}
 .flxk-btnrow{display:flex;gap:8px;flex-wrap:wrap}
 .flxk-details{margin-top:12px}
-.flxk-details summary{cursor:pointer;color:var(--flxk-ac);font-size:13px}
+.flxk-details summary{cursor:pointer;color:var(--flux-primary-text);font-size:13px}
 .flxk-details pre{max-height:360px;overflow:auto;background:var(--flux-surface2);border-radius:8px;padding:10px;white-space:pre-wrap;font-size:12px;margin:8px 0 0}
 .flxk-btn.is-ghost{background:transparent;border-color:transparent}.flxk-btn.is-ghost:hover{background:var(--flux-surface2)}
 .flxk-field .flxk-check-label{white-space:normal}
 /* Packages, classic layout (FluxWP Panel before React) */
 .flxk-head{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .flxk-btn.flxk-head__check{padding:0 14px;border-radius:8px;background:var(--flux-surface);font-weight:600}
-.flxk-checked{color:var(--flxk-mut);font-size:13px}.flxk-checked.is-ok{color:color-mix(in srgb,#1e8e3e 80%,var(--flux-text))}.flxk-checked.is-err{color:var(--flux-danger)}
+.flxk-checked{color:var(--flxk-mut);font-size:13px}.flxk-checked.is-ok{color:color-mix(in srgb,var(--flux-success) 80%,var(--flux-text))}.flxk-checked.is-err{color:var(--flux-danger)}
 .notice.flxk-gcard{display:flex;align-items:center;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;padding:20px 24px;margin:16px 0;border:1px solid var(--flux-border);border-radius:12px;background:var(--flux-surface)}
 .flxk-gcard__body{flex:1 1 420px;min-width:0}
 .flxk-app .flxk-gcard h2{margin:0 0 6px;padding:0;font-size:15px;line-height:1.4;color:var(--flux-text)}
@@ -127,16 +127,14 @@
 @media (max-width:600px){.flxk-gcard__act{width:100%}.flxk-gcard__act .cn-button{flex:1;text-align:center}}
 .flxk-status{border-radius:12px;flex-wrap:wrap}.flxk-status__title{font-size:15px}
 .flxk-status.is-error .flxk-dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--flux-danger) 12%,var(--flux-surface))}
-.flxk-classic .form-table{margin-top:0}
 .flxk-act{display:inline-flex;align-items:center;gap:4px;color:var(--flxk-mut);font-size:13px}
 .flxk-pkg__ph.is-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--flux-surface2);color:var(--flxk-mut);font-size:22px}
 .flxk-strip{border-radius:4px}
-.flxk-strip.is-ok{background:color-mix(in srgb,#1e8e3e 12%,var(--flux-surface));color:color-mix(in srgb,#1e8e3e 70%,var(--flux-text))}
+.flxk-strip.is-ok{background:color-mix(in srgb,var(--flux-success) 12%,var(--flux-surface));color:color-mix(in srgb,var(--flux-success) 70%,var(--flux-text))}
 .flxk-strip.is-ok a{color:inherit}
 .flxk-wplink{margin:12px 0}.flxk-wplink a{text-decoration:underline}
 @media(max-width:782px){.flxk-head{align-items:stretch}}
 .flxk-btn.is-primary:disabled{background:var(--flux-surface2);border-color:var(--flxk-bd);color:var(--flxk-mut);font-weight:400;opacity:1}
-.flxk-btn:disabled{opacity:1;color:var(--flxk-mut)}
 .flxk-empty-msg{padding:10px 14px}
 .flxk-keep>.dashicons{color:var(--flxa-info,#2271b1)}
 /* Keep the bulk controls reachable on narrow screens. */
@@ -153,8 +151,7 @@
 @media(max-width:480px){
   .flxk-status>.flxk-btn{width:100%}
   .flxk-status__body{flex-basis:calc(100% - 32px)}
-  .flxk-app.flx-reui .flxk-connection .chk,.flxk-app.flx-reui .flxk-field .chk{white-space:normal}
-  .flxk-app.flx-reui .flxk-connection .description{overflow-wrap:anywhere}
+  .flxk-app.flx-reui .flxk-field .chk{white-space:normal}
 }
 .flxk-filter{grid-column:1/3;grid-row:2;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
 .flxk-search{position:relative;flex:1 1 190px;min-width:0;max-width:300px}
@@ -167,6 +164,7 @@
 .flxk-action-list,.flxk-detail-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .flxk-app .flxk-row.is-update{box-shadow:inset 3px 0 var(--flux-warning)}
 .flxk-app .flxk-row.is-sel{background:color-mix(in srgb,var(--flxk-ac) 8%,var(--flux-surface))}
+.flxk-app :is(.flxk-row.is-sel,.flxk-row.is-current) [data-slot=badge]{background:var(--flux-surface)} /* The tint of the row and of the badge add up. */
 .flxk-app .flxk-pkg__main>strong{max-width:100%}
 .flxk-app .flxk-detail{display:flex;flex-direction:column;overflow:hidden;gap:0}
 .flxk-detail-nav{padding-inline-end:32px;font-size:12px;color:var(--flxk-mut);margin-bottom:10px}

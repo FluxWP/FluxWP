@@ -11,13 +11,13 @@ msgid "You do not have permission to do this."
 msgstr "Sie haben dazu keine Berechtigung."
 
 msgid "One GraphQL API for the FluxWP plugins. Screens in wp-admin, the FluxWP desktop and mobile apps and a headless front end all read the same typed schema."
-msgstr "Ein GraphQL API für die FluxWP Plugins. Bildschirme in wp-admin, die FluxWP Desktop- und Mobile-Apps und ein kopfloses Frontend lesen das gleiche Musterschema."
+msgstr "Eine GraphQL-API für die FluxWP-Plugins. Die Ansichten in wp-admin, die FluxWP-Apps für Desktop und Mobilgeräte und ein Headless-Frontend lesen alle dasselbe typisierte Schema."
 
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
 
 msgid "The separate WPGraphQL plugin was deactivated; the built-in copy is in use."
-msgstr "Das separate WPGraphQL Plugin wurde deaktiviert; die eingebaute Kopie ist im Einsatz."
+msgstr "Das separate WPGraphQL-Plugin wurde deaktiviert; die eingebaute Version ist im Einsatz."
 
 msgid "Status"
 msgstr "Status"
@@ -32,13 +32,13 @@ msgid "%s (built in)"
 msgstr "%s (eingebaut)"
 
 msgid "%s (separate plugin)"
-msgstr "%s (separate Plugin)"
+msgstr "%s (separates Plugin)"
 
 msgid "not loaded"
 msgstr "nicht geladen"
 
 msgid "working"
-msgstr "arbeiten"
+msgstr "läuft"
 
 msgid "off"
 msgstr "aus"
@@ -47,70 +47,70 @@ msgid "Known queries"
 msgstr "Bekannte Abfragen"
 
 msgid "%1$d from %2$d packages"
-msgstr "%1$d von %2$d Paketen"
+msgstr "%1$d aus %2$d Paketen"
 
 msgid "Upload endpoint"
-msgstr "Endpunkt für den Hochladen"
+msgstr "Upload-Endpunkt"
 
 msgid "Use the Flux GraphQL version"
-msgstr "Verwenden Sie die Flux GraphQL Version"
+msgstr "Version von Flux GraphQL verwenden"
 
 msgid "Open GraphiQL IDE"
-msgstr "Offene GraphiQL IDE"
+msgstr "GraphiQL-IDE öffnen"
 
 msgid "Access"
-msgstr "Zugang"
+msgstr "Zugriff"
 
 msgid "Only queries shipped with FluxWP packages (recommended)"
-msgstr "Nur Anfragen mit FluxWP Paketen (empfohlen)"
+msgstr "Nur Abfragen, die mit FluxWP-Paketen ausgeliefert werden (empfohlen)"
 
 msgid "Administrators may also send any query"
-msgstr "Administratoren können auch jede Anfrage senden"
+msgstr "Administratoren dürfen zusätzlich beliebige Abfragen senden"
 
 msgid "Anyone may send any query (public headless API)"
-msgstr "Jeder kann jede Anfrage senden (öffentliche headless API )"
+msgstr "Alle dürfen beliebige Abfragen senden (öffentliche Headless-API)"
 
 msgid "Which queries run"
 msgstr "Welche Abfragen laufen"
 
 msgid "Persisted queries keep the API small and let LiteSpeed cache public reads."
-msgstr "Persistierte Abfragen halten die API klein und lassen LiteSpeed öffentlich lesen."
+msgstr "Gespeicherte Abfragen halten die API klein und lassen LiteSpeed öffentliche Lesezugriffe zwischenspeichern."
 
 msgid "Front-end origins"
-msgstr "Vor-End-Ursprünge"
+msgstr "Frontend-Adressen"
 
 msgid "Sites allowed to call /graphql from the browser, one per line. This site is always allowed."
-msgstr "Seiten erlaubt, /graphql vom Browser, eine pro Zeile zu rufen. Diese Seite ist immer erlaubt."
+msgstr "Websites, die /graphql aus dem Browser aufrufen dürfen, eine pro Zeile. Diese Website ist immer erlaubt."
 
 msgid "GraphiQL IDE for administrators"
-msgstr "GraphiQL IDE für Administratoren"
+msgstr "GraphiQL-IDE für Administratoren"
 
 msgid "Also lets administrators run any query while it is on."
-msgstr "Außerdem können Administratoren jede Anfrage ausführen, während es auf ist."
+msgstr "Solange sie eingeschaltet ist, dürfen Administratoren auch beliebige Abfragen ausführen."
 
 msgid "Public schema introspection"
-msgstr "Introspektion des öffentlichen Schemas"
+msgstr "Schema öffentlich lesbar"
 
 msgid "Administrators can always read the schema."
 msgstr "Administratoren können das Schema immer lesen."
 
 msgid "Debug messages for administrators"
-msgstr "Debug-Nachrichten für Administratoren"
+msgstr "Debug-Meldungen für Administratoren"
 
 msgid "Limits"
-msgstr "Grenzen"
+msgstr "Grenzwerte"
 
 msgid "Deepest nesting"
-msgstr "Tiefstes Nesting"
+msgstr "Tiefste Verschachtelung"
 
 msgid "Highest complexity"
 msgstr "Höchste Komplexität"
 
 msgid "Records per page"
-msgstr "Aufzeichnungen pro Seite"
+msgstr "Datensätze pro Seite"
 
 msgid "Queries per batch"
-msgstr "Abfragen pro Charge"
+msgstr "Abfragen pro Stapel"
 
 msgid "Public cache"
 msgstr "Öffentlicher Cache"
@@ -131,13 +131,13 @@ msgid "Save"
 msgstr "Speichern"
 
 msgid "GraphQL server"
-msgstr "GraphQL Server"
+msgstr "GraphQL-Server"
 
 msgid "Flux GraphQL settings"
 msgstr "Flux GraphQL settings"
 
 msgid "Built-in WPGraphQL %s is running."
-msgstr "Eingebautes WPGraphQL %s läuft."
+msgstr "Das eingebaute WPGraphQL %s läuft."
 
 msgid "A separately installed WPGraphQL %1$s is running instead of the built-in %2$s. It works, but its updates are not tested with FluxWP. Use the built-in copy unless another plugin needs the separate one."
 msgstr "Ein separat installierter WPGraphQL %1$s läuft statt des eingebauten %2$s. Es funktioniert, aber seine Updates werden nicht mit FluxWP getestet. Verwenden Sie die eingebaute Kopie, es sei denn, ein anderes Plugin benötigt das separate."
@@ -149,15 +149,15 @@ msgid "The built-in WPGraphQL files are missing. Reinstall Flux GraphQL from Flu
 msgstr "Die eingebauten WPGraphQL-Dateien fehlen. Reinstallieren Sie Flux GraphQL von FluxWP Panel › Pakete."
 
 msgid "GraphQL queries"
-msgstr "GraphQL Abfragen"
+msgstr "GraphQL-Abfragen"
 
 msgid "Anyone may send any GraphQL query. Keep this only for a public headless front end; depth and complexity limits still apply."
-msgstr "Jeder kann eine GraphQL Abfrage senden. Halten Sie dies nur für ein öffentliches kopfloses vorderes Ende; Tiefe und Komplexitätsgrenzen gelten immer noch."
+msgstr "Alle dürfen beliebige GraphQL-Abfragen senden. Lassen Sie das nur für ein öffentliches Headless-Frontend an; die Grenzwerte für Tiefe und Komplexität gelten weiterhin."
 
 msgid "Only queries shipped with FluxWP packages run (%d known)."
 msgid_plural "Only queries shipped with FluxWP packages run (%d known)."
-msgstr[0] "Nur Anfragen, die mit FluxWP Paketen versendet werden, laufen ab ( %d bekannt)."
-msgstr[1] "Nur Anfragen, die mit FluxWP Paketen versendet werden, laufen ab ( %d bekannt)."
+msgstr[0] "Es laufen nur Abfragen, die mit FluxWP-Paketen ausgeliefert werden (%d bekannt)."
+msgstr[1] "Es laufen nur Abfragen, die mit FluxWP-Paketen ausgeliefert werden (%d bekannt)."
 
 msgid "GraphQL types"
 msgstr "GraphQL Typen"
@@ -938,3 +938,24 @@ msgstr "Dieser Vorgang kann nicht rückgängig gemacht werden."
 
 msgid "To confirm, type %s"
 msgstr "Geben Sie zur Bestätigung %s ein"
+
+msgid "The settings could not be saved."
+msgstr "Die Einstellungen konnten nicht gespeichert werden."
+
+msgid "The settings could not be loaded."
+msgstr "Die Einstellungen konnten nicht geladen werden."
+
+msgid "Unsaved changes"
+msgstr "Nicht gespeicherte Änderungen"
+
+msgid "Public cache (seconds)"
+msgstr "Öffentlicher Cache (Sekunden)"
+
+msgid "Largest upload (MB)"
+msgstr "Größter Upload (MB)"
+
+msgid "Nesting and complexity limit only the queries FluxWP does not ship; one that goes over them is refused before it runs. Keep them low on shared hosting."
+msgstr "Verschachtelung und Komplexität begrenzen nur Abfragen, die nicht von FluxWP stammen; wer sie überschreitet, wird vor der Ausführung abgelehnt. Auf Shared Hosting niedrig halten."
+
+msgid "This is not a site address: %s. Write it like https://www.example.com, without a path."
+msgstr "Das ist keine Website-Adresse: %s. Schreiben Sie sie wie https://www.example.com, ohne Pfad."

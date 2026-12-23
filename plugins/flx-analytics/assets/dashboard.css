@@ -8,7 +8,7 @@ html.flxa-dark .flxan-dw, body.flx-dark .flxan-dw { --c: color-mix(in srgb, var(
 .flxan-dw__now > div, .flxan-dw__nums > div { display: flex; flex-direction: column; }
 .flxan-dw__nums b { font-size: 22px; line-height: 1.2; }
 .flxan-dw span { color: var(--mut); font-size: 12px; }
-.flxan-dw__big { font-size: 38px; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+.flxan-dw__big { font-size: 38px; line-height: 1; color: var(--flxa-accent-strong, var(--c)); font-variant-numeric: tabular-nums; }
 .flxan-dw__mid { font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .flxan-dw__dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-bottom: 4px; animation: flxan-dwp 2s infinite; }
 @keyframes flxan-dwp { 0% { box-shadow: 0 0 0 0 rgba(31, 138, 91, .5); } 70% { box-shadow: 0 0 0 7px rgba(31, 138, 91, 0); } 100% { box-shadow: 0 0 0 0 rgba(31, 138, 91, 0); } }
