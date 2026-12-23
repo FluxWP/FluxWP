@@ -89,7 +89,7 @@ function Dashboard() {
         current: tab,
         onChange: setTab,
       }}
-      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />}
+      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />}
     >
       {tab === 'blocks' && <Blocks types={d.flxBlocksBlockTypes} t={t} onNotice={setNotice} />}
       {tab === 'library' && <Library data={d} t={t} onNotice={setNotice} onConfirm={setConfirm} />}
@@ -104,7 +104,7 @@ function Dashboard() {
             },
           }}
           onClose={() => setConfirm(null)}
-          t={t}
+          cancelLabel={t('Cancel')}
         />
       )}
     </Screen>

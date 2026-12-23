@@ -35,12 +35,9 @@ export interface PanelConfirm {
   action: string;
   run: () => void;
 }
-/** The module's own translator: it must know "Close" and "Cancel". */
-type T = (source: string) => string;
-
 const VARIANT = { success: 'success', warning: 'warning', error: 'destructive' } as const;
 
-export function NoticeBar({ notice, onClose, t }: { notice: PanelNotice | null; onClose: () => void; t: T }) {
+export function NoticeBar({ notice, onClose, closeLabel }: { notice: PanelNotice | null; onClose: () => void; closeLabel: string }) {
   if (!notice) return null;
   const Icon = notice.kind === 'success' ? CircleCheck : TriangleAlert;
   return (
@@ -48,7 +45,7 @@ export function NoticeBar({ notice, onClose, t }: { notice: PanelNotice | null; 
       <Icon aria-hidden="true" />
       <AlertDescription>{notice.text}</AlertDescription>
       <AlertAction>
-        <Button type="button" variant="ghost" size="icon-xs" aria-label={t('Close')} onClick={onClose}>
+        <Button type="button" variant="ghost" size="icon-xs" aria-label={closeLabel} onClick={onClose}>
           <X aria-hidden="true" />
         </Button>
       </AlertAction>
@@ -109,12 +106,12 @@ export function PanelDialog({ title, text, wide, className, onClose, children }:
 }
 
 /** Asks before something is deleted, revoked or reset. */
-export function ConfirmDialog({ confirm, busy, onClose, t }: { confirm: PanelConfirm; busy?: boolean; onClose: () => void; t: T }) {
+export function ConfirmDialog({ confirm, busy, onClose, cancelLabel }: { confirm: PanelConfirm; busy?: boolean; onClose: () => void; cancelLabel: string }) {
   return (
     <PanelDialog title={confirm.title ?? confirm.action} text={confirm.text} onClose={onClose}>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          {t('Cancel')}
+          {cancelLabel}
         </Button>
         <Button type="button" variant="destructive" disabled={busy} onClick={confirm.run}>
           {confirm.action}

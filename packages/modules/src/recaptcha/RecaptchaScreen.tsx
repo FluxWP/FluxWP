@@ -284,7 +284,7 @@ function Recaptcha() {
       icon={host.appIcon}
       title={t('reCAPTCHA')}
       subtitle={t('Protects login, registration, comments, checkout, donations and form submissions from bots with Google reCAPTCHA. Choose below which forms to protect.')}
-      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />}
+      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />}
     >
       {st.state === 'OFF' ? (
         <Callout>

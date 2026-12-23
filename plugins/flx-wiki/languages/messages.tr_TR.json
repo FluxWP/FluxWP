@@ -313,6 +313,8 @@
     "Page the visitor is reading; its content is used first.": "Ziyaretçinin okuduğu sayfa; içeriği önce kullanılır.",
     "The answer.": "Cevap.",
     "Imports the bundled guides: missing pages are added, pages nobody edited are updated.": "Paketle gelen kılavuzları içe aktarır: eksik sayfalar eklenir, kimsenin düzenlemediği sayfalar güncellenir.",
-    "What was created, updated and skipped.": "Nelerin oluşturulduğu, güncellendiği ve atlandığı."
+    "What was created, updated and skipped.": "Nelerin oluşturulduğu, güncellendiği ve atlandığı.",
+    "Unsaved changes": "Kaydedilmemiş değişiklikler",
+    "Actions": "İşlemler"
   }
 }

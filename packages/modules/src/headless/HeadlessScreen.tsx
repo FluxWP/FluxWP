@@ -204,7 +204,7 @@ function Headless() {
           {t('Add front end')}
         </Button>
       }
-      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} t={t} />}
+      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />}
     >
       <StatGroup>
         <Stat icon={<Globe aria-hidden="true" />} label={t('Front ends')} value={String(active.length)} note={tn('%d added', '%d added', s.frontends.length, s.frontends.length)} tone={active.length ? 'default' : 'warning'} />
@@ -371,7 +371,7 @@ function Headless() {
           }}
           busy={remove.isPending}
           onClose={() => setRemoving(null)}
-          t={t}
+          cancelLabel={t('Cancel')}
         />
       )}
     </Screen>
