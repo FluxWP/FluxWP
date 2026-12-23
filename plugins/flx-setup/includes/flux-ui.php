@@ -66,7 +66,7 @@ add_action(
 		if ( ! flxk_panel_in_theme() ) { // Else the address only forwards to the tab in the theme settings.
 			$screens['flx-presets'] = $screens['flx-setup-presets'];
 		}
-		$screens[ FLXK_Onboarding::PAGE ] = array( 'flxk-wizard', array( array( 'FlxSetupWizard' ) ) );
+		$screens['flx-setup-wizard'] = array( 'flxk-wizard', array( array( 'FlxSetupWizard' ) ) );
 		foreach ( $screens as $page => list( $module, $preload ) ) {
 			$media = 'flxk-presets' === $module ? array(
 				'needs'   => array( 'wp.media' ), // Logo picker of the organisation profile; the screen opens without it.
@@ -96,8 +96,9 @@ add_action(
 	20
 );
 
-// The wizard has its own header; Flux Admin must not add the package logo to its headings.
-add_filter( 'flxa_page_head_skip', static fn( $skip ): array => array_merge( (array) $skip, array( FLXK_Onboarding::PAGE ) ) );
+// The wizard has its own header; Flux Admin must not add the package logo to its headings. The address is written out:
+// FLXK_Onboarding is only loaded in the dashboard, and Flux Admin asks this in GraphQL and WP-CLI requests too.
+add_filter( 'flxa_page_head_skip', static fn( $skip ): array => array_merge( (array) $skip, array( 'flx-setup-wizard' ) ) );
 
 /**
  * First queries of the Packages screen, printed into the page: the overview, every page of the package
