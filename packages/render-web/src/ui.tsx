@@ -1,8 +1,10 @@
 // Confirm, prompt and toast. The runtime calls these; both the desktop panel and wp-embed render <RenderOverlays />.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { create } from 'zustand';
 import type { FormField } from '@fluxwp/manifest';
 import type { ConfirmRequest, RendererUI } from '@fluxwp/runtime';
+import { Check, Select, useOpener, useOverlay } from '@fluxwp/ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, Input, SelectField, SelectOption, Textarea, useToasts } from '@fluxwp/ui/reui';
 
 interface ConfirmState extends ConfirmRequest {
   resolve: (ok: boolean) => void;
@@ -23,11 +25,11 @@ interface ToastState {
 interface OverlayStore {
   confirm: ConfirmState | null;
   prompt: PromptState | null;
+  /** Messages not shown yet; <RenderOverlays /> takes them. */
   toasts: ToastState[];
   ask: (req: ConfirmRequest) => Promise<boolean>;
   askPrompt: (req: { title: string; fields: FormField[] }) => Promise<Record<string, unknown> | null>;
   push: (message: string, tone: 'ok' | 'error') => void;
-  dismiss: (id: number) => void;
 }
 
 let toastSeq = 0;
@@ -46,12 +48,7 @@ export const overlayStore = create<OverlayStore>((set, get) => ({
       get().prompt?.resolve(null);
       set({ prompt: { ...req, resolve } });
     }),
-  push: (message, tone) => {
-    const id = ++toastSeq;
-    set({ toasts: [...get().toasts, { id, message, tone }].slice(-4) });
-    setTimeout(() => get().dismiss(id), 4200);
-  },
-  dismiss: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+  push: (message, tone) => set({ toasts: [...get().toasts, { id: ++toastSeq, message, tone }] }),
 }));
 
 /** Renderer UI port. `t` translates the Cancel / fallback labels. */
@@ -73,90 +70,131 @@ export function webUI(t: (key: string) => string): RendererUI {
   };
 }
 
-function FieldInputs({ fields, onChange }: { fields: FormField[]; onChange: (v: Record<string, unknown>) => void }) {
-  const [values, setValues] = useState<Record<string, unknown>>(() => Object.fromEntries(fields.map((f) => [f.name, f.default ?? (f.type === 'switch' ? false : '')])));
-  useEffect(() => onChange(values), [values, onChange]);
+type Values = Record<string, unknown>;
+
+/** More options than this get a list with a search box. */
+const LONG_LIST = 12;
+
+/** One choice out of the options of a manifest field; the empty row clears it. */
+export function Choice({ value, onChange, options, empty = '', ...props }: {
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly { value: string; label: string }[];
+  empty?: string;
+  'aria-invalid'?: boolean;
+  'aria-required'?: boolean;
+} & Pick<ComponentProps<typeof SelectField>, 'id' | 'disabled' | 'className' | 'aria-label' | 'aria-describedby'>) {
+  if (options.length > LONG_LIST) return <Select {...props} value={value} onChange={onChange} options={[{ value: '', label: empty }, ...options]} />;
+  return (
+    <SelectField {...props} value={value} onValueChange={onChange}>
+      <SelectOption value="">{empty}</SelectOption>
+      {options.filter((o) => o.value !== '').map((o) => <SelectOption key={o.value} value={o.value}>{o.label}</SelectOption>)}
+    </SelectField>
+  );
+}
+
+function PromptFields({ fields, values, onChange }: { fields: FormField[]; values: Values; onChange: (name: string, value: unknown) => void }) {
   return (
     <div className="fx-stack">
-      {fields.map((f) => (
-        <label key={f.name} className="fx-field">
-          <span>{f.label}</span>
-          {f.type === 'textarea' ? (
-            <textarea value={String(values[f.name] ?? '')} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} />
-          ) : f.type === 'switch' ? (
-            <input type="checkbox" checked={!!values[f.name]} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.checked }))} />
-          ) : f.type === 'select' && Array.isArray(f.options) ? (
-            <select value={String(values[f.name] ?? '')} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}>
-              <option value="" />
-              {f.options.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          ) : (
-            <input value={String(values[f.name] ?? '')} onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))} />
-          )}
-        </label>
-      ))}
+      {fields.map((f) => {
+        const value = String(values[f.name] ?? '');
+        if (f.type === 'switch') return <Check key={f.name} switch checked={!!values[f.name]} onChange={(on) => onChange(f.name, on)}>{f.label}</Check>;
+        return (
+          <Field key={f.name} label={f.label}>
+            {f.type === 'textarea' ? (
+              <Textarea value={value} rows={3} onChange={(e) => onChange(f.name, e.target.value)} />
+            ) : f.type === 'select' && Array.isArray(f.options) ? (
+              <Choice value={value} onChange={(v) => onChange(f.name, v)} options={f.options} />
+            ) : (
+              <Input value={value} onChange={(e) => onChange(f.name, e.target.value)} />
+            )}
+          </Field>
+        );
+      })}
     </div>
+  );
+}
+
+function ConfirmDialog({ req, t, onClose }: { req: ConfirmState; t: (key: string) => string; onClose: (ok: boolean) => void }) {
+  const opener = useOpener();
+  // The embedded web view lies above the page: it steps aside while the question is open.
+  useEffect(() => useOverlay.getState().pushOverlay(), []);
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose(false)}>
+      <DialogContent ref={opener.ref} role="alertdialog" className="fx-dialog" showCloseButton={false} onCloseAutoFocus={opener.restore} {...(req.body ? {} : { 'aria-describedby': undefined })}>
+        <DialogHeader>
+          <DialogTitle>{req.title}</DialogTitle>
+          {req.body && <DialogDescription>{req.body}</DialogDescription>}
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onClose(false)}>{t('desktop.cancel')}</Button>
+          <Button type="button" variant={req.tone === 'danger' ? 'destructive' : 'default'} onClick={() => onClose(true)}>{req.ok || t('action.confirm')}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PromptDialog({ req, t, onClose }: { req: PromptState; t: (key: string) => string; onClose: (v: Values | null) => void }) {
+  const opener = useOpener();
+  const [values, setValues] = useState<Values>(() => Object.fromEntries(req.fields.map((f) => [f.name, f.default ?? (f.type === 'switch' ? false : '')])));
+  useEffect(() => useOverlay.getState().pushOverlay(), []);
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose(null)}>
+      <DialogContent ref={opener.ref} className="fx-dialog" showCloseButton={false} aria-describedby={undefined} onCloseAutoFocus={opener.restore}>
+        <form
+          className="fx-stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onClose(values);
+          }}
+        >
+          <DialogHeader><DialogTitle>{req.title}</DialogTitle></DialogHeader>
+          <PromptFields fields={req.fields} values={values} onChange={(name, value) => setValues((v) => ({ ...v, [name]: value }))} />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onClose(null)}>{t('desktop.cancel')}</Button>
+            <Button type="submit">{t('action.confirm')}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 export function RenderOverlays({ t }: { t: (key: string) => string }) {
   const confirm = overlayStore((s) => s.confirm);
   const prompt = overlayStore((s) => s.prompt);
-  const toasts = overlayStore((s) => s.toasts);
-  const [promptValues, setPromptValues] = useState<Record<string, unknown>>({});
-  useEffect(() => setPromptValues({}), [prompt?.title]);
-
-  const closeConfirm = (ok: boolean) => {
-    confirm?.resolve(ok);
-    overlayStore.setState({ confirm: null });
-  };
-  const closePrompt = (v: Record<string, unknown> | null) => {
-    prompt?.resolve(v);
-    overlayStore.setState({ prompt: null });
-  };
+  const waiting = overlayStore((s) => s.toasts);
+  const { toast, toasts } = useToasts();
+  useEffect(() => {
+    if (!waiting.length) return;
+    for (const item of waiting) toast(item.message, item.tone);
+    overlayStore.setState({ toasts: [] });
+  }, [waiting, toast]);
 
   return (
-    <>
+    <div className="fx-overlays flx-reui">
       {confirm && (
-        <div className="fx-overlay" role="presentation" onMouseDown={() => closeConfirm(false)}>
-          <div className="fx-dialog" role="alertdialog" aria-labelledby="fx-confirm-title" onMouseDown={(e) => e.stopPropagation()}>
-            <h2 id="fx-confirm-title">{confirm.title}</h2>
-            {confirm.body && <p>{confirm.body}</p>}
-            <div className="fx-row">
-              <button type="button" className="fx-btn" onClick={() => closeConfirm(false)}>{t('desktop.cancel')}</button>
-              <button type="button" className={confirm.tone === 'danger' ? 'fx-btn danger' : 'fx-btn primary'} onClick={() => closeConfirm(true)}>{confirm.ok || t('action.confirm')}</button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          req={confirm}
+          t={t}
+          onClose={(ok) => {
+            confirm.resolve(ok);
+            overlayStore.setState({ confirm: null });
+          }}
+        />
       )}
       {prompt && (
-        <div className="fx-overlay" role="presentation" onMouseDown={() => closePrompt(null)}>
-          <form
-            className="fx-dialog"
-            role="dialog"
-            aria-label={prompt.title}
-            onMouseDown={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
-              e.preventDefault();
-              closePrompt(promptValues);
-            }}
-          >
-            <h2>{prompt.title}</h2>
-            <FieldInputs fields={prompt.fields} onChange={setPromptValues} />
-            <div className="fx-row">
-              <button type="button" className="fx-btn" onClick={() => closePrompt(null)}>{t('desktop.cancel')}</button>
-              <button type="submit" className="fx-btn primary">{t('action.confirm')}</button>
-            </div>
-          </form>
-        </div>
+        <PromptDialog
+          req={prompt}
+          t={t}
+          onClose={(v) => {
+            prompt.resolve(v);
+            overlayStore.setState({ prompt: null });
+          }}
+        />
       )}
-      <div className="fx-toasts" aria-live="polite">
-        {toasts.map((item) => (
-          <button key={item.id} type="button" className={'fx-toast ' + item.tone} onClick={() => overlayStore.getState().dismiss(item.id)}>{item.message}</button>
-        ))}
-      </div>
-    </>
+      {toasts}
+    </div>
   );
 }

@@ -1,36 +1,35 @@
 // Detail and dashboard sections. Values are already resolved by the runtime controllers.
-import type { DashboardScreen, DetailScreen as DetailModel, Manifest } from '@fluxwp/manifest';
+import type { ReactNode } from 'react';
+import type { DashboardScreen, DetailScreen as DetailModel, Manifest, Tone } from '@fluxwp/manifest';
 import { useDashboardController, useDetailController, useRenderer, type SectionView } from '@fluxwp/runtime';
-import { Icon, openSanitizedLink, sanitizeHtml } from '@fluxwp/ui';
+import { openSanitizedLink, sanitizeHtml } from '@fluxwp/ui';
+import { Alert, AlertDescription, Badge, Card, CardContent, CardHeader, CardTitle, Stat, StatGroup, type StatProps } from '@fluxwp/ui/reui';
+import { ActionButton, HeadActions } from './actions';
+import { Waiting } from './blank';
+
+const STAT_TONE: Partial<Record<Tone, StatProps['tone']>> = { ok: 'success', warn: 'warning', danger: 'danger' };
+const NOTE_TONE = { ok: 'success', warn: 'warning', danger: 'destructive', info: 'info', accent: 'info', default: 'default', muted: 'default' } as const;
 
 export function DetailScreen({ manifest, screen, params }: { manifest: Manifest; screen: DetailModel; params: Record<string, string> }) {
   const c = useDetailController(manifest, screen, params);
   const { t } = useRenderer();
   return (
-    <div className="fx-screen">
+    <div className="fx-screen flx-reui">
       <header className="fx-head">
         <div>
           <h1>{c.header?.title || c.title}</h1>
           {c.header?.subtitle && <p className="fx-muted">{c.header.subtitle}</p>}
         </div>
-        <div className="fx-row">
-          {c.headerActions.map((a) => (
-            <button key={a.id} type="button" className={a.tone === 'danger' ? 'fx-btn danger' : 'fx-btn'} disabled={c.running === a.id} onClick={() => void c.runAction(a.id)}>
-              {a.icon && <Icon name={a.icon} size={15} />} {a.label}
-            </button>
-          ))}
-        </div>
+        <HeadActions actions={c.headerActions} running={c.running} onRun={(id) => void c.runAction(id)} />
       </header>
       <div className="fx-body">
-        {c.loading && <div className="fx-skel" />}
-        {c.stale && <p className="fx-note">{t('desktop.offline')}</p>}
-        {c.error && !c.sections.length && <p className="fx-error">{t('states.errorTitle')}</p>}
+        {c.loading && <Waiting />}
+        {c.stale && <Alert role="status"><AlertDescription>{t('desktop.offline')}</AlertDescription></Alert>}
+        {c.error && !c.sections.length && <Alert variant="destructive"><AlertDescription>{t('states.errorTitle')}</AlertDescription></Alert>}
         <Sections sections={c.sections} run={(id) => void c.runAction(id)} />
         {c.footerActions.length > 0 && (
           <div className="fx-footer">
-            {c.footerActions.map((a) => (
-              <button key={a.id} type="button" className={a.tone === 'danger' ? 'fx-btn danger' : 'fx-btn primary'} onClick={() => void c.runAction(a.id)}>{a.label}</button>
-            ))}
+            {c.footerActions.map((a) => <ActionButton key={a.id} action={a} primary onRun={(id) => void c.runAction(id)} />)}
           </div>
         )}
       </div>
@@ -42,14 +41,23 @@ export function DashboardScreenView({ manifest, screen, params }: { manifest: Ma
   const c = useDashboardController(manifest, screen, params);
   const { t } = useRenderer();
   return (
-    <div className="fx-screen">
+    <div className="fx-screen flx-reui">
       <header className="fx-head"><h1>{c.title}</h1></header>
       <div className="fx-body">
-        {c.loading && <div className="fx-skel" />}
-        {c.error && <p className="fx-error">{t('states.errorTitle')}</p>}
+        {c.loading && <Waiting />}
+        {c.error && <Alert variant="destructive"><AlertDescription>{t('states.errorTitle')}</AlertDescription></Alert>}
         <Sections sections={c.sections} run={(id) => void c.runAction(id)} />
       </div>
     </div>
+  );
+}
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card>
+      {title && <CardHeader><CardTitle>{title}</CardTitle></CardHeader>}
+      <CardContent>{children}</CardContent>
+    </Card>
   );
 }
 
@@ -59,22 +67,15 @@ function Sections({ sections, run }: { sections: SectionView[]; run: (id: string
       {sections.map((s, i) => {
         if (s.type === 'stats') {
           return (
-            <div key={i} className="fx-stats">
-              {s.items.map((item) => (
-                <button key={item.label} type="button" className={'fx-stat ' + item.tone} disabled={!item.press} onClick={() => item.press?.()}>
-                  <span>{item.label}</span>
-                  <strong>{item.value}</strong>
-                  {item.sub && <small>{item.sub}</small>}
-                </button>
-              ))}
-            </div>
+            <StatGroup key={i}>
+              {s.items.map((item) => <Stat key={item.label} label={item.label} value={item.value} note={item.sub} tone={STAT_TONE[item.tone]} onClick={item.press ?? undefined} />)}
+            </StatGroup>
           );
         }
         if (s.type === 'fields') {
           return (
-            <section key={i} className="fx-card">
-              {s.title && <h2>{s.title}</h2>}
-              <dl>
+            <Part key={i} title={s.title}>
+              <dl className="fx-facts">
                 {s.fields.map((f) => (
                   <div key={f.label}>
                     <dt>{f.label}</dt>
@@ -82,53 +83,41 @@ function Sections({ sections, run }: { sections: SectionView[]; run: (id: string
                   </div>
                 ))}
               </dl>
-            </section>
+            </Part>
           );
         }
-        if (s.type === 'notice') return <p key={i} className={'fx-note ' + s.tone}>{s.text}</p>;
+        if (s.type === 'notice') return <Alert key={i} role="note" variant={NOTE_TONE[s.tone]}><AlertDescription>{s.text}</AlertDescription></Alert>;
         if (s.type === 'chips') {
           return (
-            <section key={i} className="fx-card">
-              {s.title && <h2>{s.title}</h2>}
-              <div className="fx-row">{s.chips.map((c) => <span key={c.text} className="fx-chip" style={c.color ? { borderColor: c.color } : undefined}>{c.text}</span>)}</div>
-            </section>
+            <Part key={i} title={s.title}>
+              <div className="fx-row">{s.chips.map((c) => <Badge key={c.text} variant="outline" radius="full" style={c.color ? { borderColor: c.color } : undefined}>{c.text}</Badge>)}</div>
+            </Part>
           );
         }
         if (s.type === 'timeline') {
           return (
-            <section key={i} className="fx-card">
-              {s.title && <h2>{s.title}</h2>}
+            <Part key={i} title={s.title}>
               <ol className="fx-time">
                 {s.items.map((item, n) => (
                   <li key={n}><strong>{item.title}</strong> {item.at && <small>{item.at}</small>} {item.body && <p>{item.body}</p>}</li>
                 ))}
               </ol>
-            </section>
+            </Part>
           );
         }
         if (s.type === 'content') {
           return (
-            <section key={i} className="fx-card">
-              {s.title && <h2>{s.title}</h2>}
-              {s.format === 'html' ? <div onClick={openSanitizedLink} dangerouslySetInnerHTML={{ __html: sanitizeHtml(s.value) }} /> : <p className="fx-pre">{s.value}</p>}
-            </section>
+            <Part key={i} title={s.title}>
+              {s.format === 'html' ? <div className="fx-html" onClick={openSanitizedLink} dangerouslySetInnerHTML={{ __html: sanitizeHtml(s.value) }} /> : <p className="fx-pre">{s.value}</p>}
+            </Part>
           );
         }
-        if (s.type === 'actions') {
-          return (
-            <div key={i} className="fx-row">
-              {s.actions.map((a) => <button key={a.id} type="button" className="fx-btn" onClick={() => run(a.id)}>{a.label}</button>)}
-            </div>
-          );
-        }
+        if (s.type === 'actions') return <div key={i} className="fx-row">{s.actions.map((a) => <ActionButton key={a.id} action={a} onRun={run} />)}</div>;
         if (s.type === 'list') {
           return (
-            <section key={i} className="fx-card">
-              {s.title && <h2>{s.title}</h2>}
-              {s.rows.map((row) => (
-                <div key={row.key} className="fx-line"><strong>{row.title}</strong><span>{row.subtitle}</span></div>
-              ))}
-            </section>
+            <Part key={i} title={s.title}>
+              {s.rows.map((row) => <div key={row.key} className="fx-line"><strong>{row.title}</strong><span>{row.subtitle}</span></div>)}
+            </Part>
           );
         }
         return null;
