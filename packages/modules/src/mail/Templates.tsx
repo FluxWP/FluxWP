@@ -3,16 +3,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { FlxMailTemplateFragment } from '@fluxwp/graphql/types';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxMailPreview, FlxMailTemplate, FlxMailTemplateReset, FlxMailTemplateUpdate, FlxMailTemplates, FlxMailTestSend } from '@fluxwp/graphql/operations';
-import { Loading, WpEditor } from '@fluxwp/ui';
-import { Badge, Button, Card, CardTitle, Input, Label, SelectField, SelectOption } from '@fluxwp/ui/reui';
+import { Check, Loading, WpEditor } from '@fluxwp/ui';
+import { Button, Field, Input, SaveBar, SelectField, SelectOption, Stat, StatGroup } from '@fluxwp/ui/reui';
+import { Lock } from 'lucide-react';
 import { useHost } from '../host';
-import { errorText, MailDialog, payloadError, useMail } from './common';
+import { ConfirmDialog, EmptyBox, Section, StatusBadge, useLeaveGuard } from '../parts';
+import { errorText, LoadError, payloadError, useMail } from './common';
 import { Preview, type Device } from './Preview';
 
 type Row = FlxMailTemplateFragment;
 
 export function TemplatesPage({ editKey, onEdit }: { editKey: string | null; onEdit: (key: string | null) => void }) {
-  const { t, go } = useMail();
+  const { t, go, lang } = useMail();
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const list = useFlxQuery(FlxMailTemplates, { search: q || undefined, first: 50 });
@@ -23,7 +25,7 @@ export function TemplatesPage({ editKey, onEdit }: { editKey: string | null; onE
 
   if (editKey) return <Editor templateKey={editKey} onBack={() => onEdit(null)} />;
   if (list.isLoading) return <Loading />;
-  if (list.isError) return <p className="flxmail-bad">{errorText(list.error, t('Something went wrong.'))}</p>;
+  if (list.isError) return <LoadError error={list.error} retry={() => void list.refetch()} />;
   const stats = list.data?.flxMailLogStats;
   const nodes = list.data?.flxMailTemplates.nodes ?? [];
   const groups: { name: string; rows: Row[] }[] = [];
@@ -36,47 +38,48 @@ export function TemplatesPage({ editKey, onEdit }: { editKey: string | null; onE
 
   const local = (stats?.senderEmail ?? '').split('@')[0] ?? '';
   return (
-    <div>
+    <>
       {stats ? (
-        <div className="flxi-stats">
-          <Button variant="outline" type="button" className="flxi-stat" onClick={() => go('logs', { status: 'sent' })}>
-            <span className="flxi-stat__n">{stats.sent.toLocaleString()}</span>
-            <span className="flxi-stat__l">{t('sent (7 days)')}</span>
-          </Button>
-          <Button variant="outline" type="button" className={'flxi-stat' + (stats.failed ? ' flxi-stat--bad' : '')} onClick={() => go('logs', { status: 'failed' })}>
-            <span className="flxi-stat__n">{stats.failed.toLocaleString()}</span>
-            <span className="flxi-stat__l">{t('failed')}</span>
-          </Button>
-          <Button variant="outline" type="button" className="flxi-stat" onClick={() => go('logs', { status: 'blocked' })}>
-            <span className="flxi-stat__n">{stats.blocked.toLocaleString()}</span>
-            <span className="flxi-stat__l">{t('not sent because disabled')}</span>
-          </Button>
-          <Button variant="outline" type="button" className="flxi-stat flxi-stat--wide" title={`${stats.senderName} <${stats.senderEmail}> · ${stats.method}`} onClick={() => go('settings')}>
-            <span className="flxi-stat__l">{t('Sender')}</span>
-            <span className="flxi-stat__v">{stats.senderName}</span>
-            <span className="flxi-stat__e">{stats.senderEmail}</span>
-            <span className="flxi-stat__l flxi-stat__m">{stats.method}</span>
-          </Button>
-        </div>
+        <StatGroup>
+          <Stat label={t('sent (7 days)')} value={stats.sent.toLocaleString(lang)} onClick={() => go('logs', { status: 'sent' })} />
+          <Stat label={t('failed')} value={stats.failed.toLocaleString(lang)} tone={stats.failed ? 'danger' : 'default'} onClick={() => go('logs', { status: 'failed' })} />
+          <Stat label={t('not sent because disabled')} value={stats.blocked.toLocaleString(lang)} onClick={() => go('logs', { status: 'blocked' })} />
+          <Stat
+            className="flxmail-sender"
+            label={t('Sender')}
+            value={stats.senderName}
+            note={
+              <>
+                {stats.senderEmail}
+                <br />
+                {stats.method}
+              </>
+            }
+            onClick={() => go('settings')}
+          />
+        </StatGroup>
       ) : null}
-      <div className="flxi-toolbar">
-        <Input type="search" className="flxi-search" value={search} placeholder={t('Search emails…')} aria-label={t('Search emails')} onChange={(e) => setSearch(e.target.value)} />
-      </div>
+      <Input type="search" className="flxmail-search" value={search} placeholder={t('Search emails…')} aria-label={t('Search emails')} onChange={(e) => setSearch(e.target.value)} />
+      {groups.length ? null : <EmptyBox title={t('No emails found')} />}
       {groups.map((g) => (
-        <Card key={g.name} className="flxi-card flxi-group">
-          <CardTitle role="heading" aria-level={2} className="flxi-card__title">
-            {g.name} <Badge radius="full" variant="secondary">{g.rows.length.toLocaleString()}</Badge>
-          </CardTitle>
-          <ul className="flxi-list">
+        <Section
+          key={g.name}
+          title={
+            <>
+              {g.name} <StatusBadge>{g.rows.length.toLocaleString(lang)}</StatusBadge>
+            </>
+          }
+        >
+          <ul className="flxmail-list">
             {g.rows.map((row) => (
               <TemplateRow key={row.key} row={row} onEdit={onEdit} local={local} />
             ))}
           </ul>
-        </Card>
+        </Section>
       ))}
-      {list.data?.flxMailTemplates.pageInfo.hasNextPage ? <p className="flxi-muted">{t('Showing the first 50. Narrow the search to see the rest.')}</p> : null}
-      <p className="flxi-muted flxi-foot-note">{t('When a plugin not in the list sends an email for the first time, it is added here automatically.')}</p>
-    </div>
+      {list.data?.flxMailTemplates.pageInfo.hasNextPage ? <p className="flxpt-muted">{t('Showing the first 50. Narrow the search to see the rest.')}</p> : null}
+      <p className="flxpt-muted">{t('When a plugin not in the list sends an email for the first time, it is added here automatically.')}</p>
+    </>
   );
 }
 
@@ -89,58 +92,46 @@ function TemplateRow({ row, onEdit, local }: { row: Row; onEdit: (key: string | 
   const woo = row.kind === 'WOOCOMMERCE';
   const noreply = row.sender === 'NOREPLY';
   const open = () => (woo && row.wooUrl ? host.openUrl(row.wooUrl) : onEdit(row.key));
+  const setEnabled = (enabled: boolean) =>
+    void toggle
+      .mutateAsync({ input: { key: row.key, enabled, toggleOnly: true } })
+      .then((r) => {
+        const err = payloadError(r.flxMailTemplateUpdate?.errors);
+        if (err) toast(err, 'error');
+        else void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxMailTemplates) });
+      })
+      .catch((err) => toast(errorText(err, t('Something went wrong.')), 'error'));
   return (
-    <li className={'flxi-row' + (row.enabled ? '' : ' is-off') + (toggle.isPending ? ' is-saving' : '')}>
-      <div className="flxi-row__toggle">
+    <li className="flxmail-row" aria-busy={toggle.isPending}>
+      <div className="flxmail-row__toggle">
         {row.canDisable ? (
-          <Label className="flxi-switch">
-            <input
-              type="checkbox"
-              checked={row.enabled}
-              aria-label={t('%s enabled').replace('%s', row.label)}
-              disabled={toggle.isPending}
-              onChange={(e) =>
-                void toggle
-                  .mutateAsync({ input: { key: row.key, enabled: e.target.checked, toggleOnly: true } })
-                  .then((r) => {
-                    const err = payloadError(r.flxMailTemplateUpdate?.errors);
-                    if (err) toast(err, 'error');
-                    else void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxMailTemplates) });
-                  })
-                  .catch((err) => toast(errorText(err, t('Something went wrong.')), 'error'))
-              }
-            />
-            <span className="flxi-switch__track" aria-hidden="true" />
-          </Label>
+          <Check switch checked={row.enabled} disabled={toggle.isPending} aria-label={t('%s enabled').replace('%s', row.label)} onChange={setEnabled} />
         ) : (
-          <span className="flxi-lock dashicons dashicons-lock" title={t('Cannot be disabled')} />
+          <span role="img" title={t('Cannot be disabled')} aria-label={t('Cannot be disabled')}>
+            <Lock size={16} aria-hidden="true" />
+          </span>
         )}
       </div>
-      <div className="flxi-row__main">
-        <Button variant="link" type="button" className="flxi-row__title" onClick={() => open()}>
+      <div className="flxpt-cell">
+        <Button variant="link" size={null} type="button" className="flxpt-link" onClick={open}>
           {row.label}
         </Button>
-        {row.description ? <div className="flxi-row__desc">{row.description}</div> : null}
+        {row.description ? <span className="flxpt-muted">{row.description}</span> : null}
       </div>
-      <div className="flxi-row__meta">
-        {row.audience ? <Badge radius="full" variant="secondary">{row.audience}</Badge> : null}
-        <Badge radius="full" variant={noreply ? 'secondary' : 'success-light'}>{noreply ? 'no-reply' : local + '@'}</Badge>
-        {row.enabled ? null : <Badge radius="full" variant="outline">{t('Disabled')}</Badge>}
+      <div className="flxpt-row">
+        {row.audience ? <StatusBadge>{row.audience}</StatusBadge> : null}
+        <StatusBadge tone={noreply ? undefined : 'ok'}>{noreply ? 'no-reply' : local + '@'}</StatusBadge>
+        {row.enabled ? null : <StatusBadge tone="warn">{t('Disabled')}</StatusBadge>}
       </div>
-      <div className="flxi-row__actions">
-        {woo && row.wooUrl ? (
-          <Button variant="outline" type="button" onClick={() => host.openUrl(row.wooUrl ?? '')}>
-            {t('Edit in WooCommerce')}
-          </Button>
-        ) : (
-          <Button variant="outline" type="button" onClick={() => onEdit(row.key)}>
-            {row.editable ? t('Edit') : t('Settings')}
-          </Button>
-        )}
-      </div>
+      <Button variant="outline" size="sm" type="button" onClick={open}>
+        {woo && row.wooUrl ? t('Edit in WooCommerce') : row.editable ? t('Edit') : t('Settings')}
+      </Button>
     </li>
   );
 }
+
+/** The editor rewrites the markup it is given (paragraphs, line breaks): that alone is not a change. */
+const bare = (html: string): string => html.replace(/<\/?p[^>]*>|<br\s*\/?>|&nbsp;|\s+/g, '');
 
 function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => void }) {
   const { t, toast } = useMail();
@@ -203,15 +194,31 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
     return () => window.clearTimeout(timer);
   }, [sig, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const dirty =
+    !!row &&
+    ready === row.key &&
+    (enabled !== row.enabled ||
+      sender !== row.sender ||
+      wrap !== !!row.wrap ||
+      subject !== (row.subject ?? '') ||
+      heading !== (row.heading ?? '') ||
+      bare(body) !== bare(row.body ?? '') ||
+      buttonText !== (row.buttonText ?? '') ||
+      buttonUrl !== (row.buttonUrl ?? ''));
+  useLeaveGuard(dirty);
+
   if (q.isLoading) return <Loading />;
+  if (q.isError && !row) return <LoadError error={q.error} retry={() => void q.refetch()} />;
   if (!row)
     return (
-      <p>
-        {t('No emails found')}{' '}
-        <Button variant="link" size="sm" type="button" className="flxmail-link" onClick={onBack}>
-          {t('All emails')}
-        </Button>
-      </p>
+      <>
+        <EmptyBox title={t('No emails found')} />
+        <div className="flxpt-row">
+          <Button variant="outline" type="button" onClick={onBack}>
+            {t('All emails')}
+          </Button>
+        </div>
+      </>
     );
 
   const insert = (token: string) => {
@@ -235,114 +242,118 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
     }
   };
 
+  const sendTest = () =>
+    void test
+      .mutateAsync({ input: { key: row.key } })
+      .then((r) => toast(payloadError(r.flxMailTestSend?.errors) || (r.flxMailTestSend?.ok ? t('Sent') : r.flxMailTestSend?.error || t('Could not send.')), r.flxMailTestSend?.ok ? 'ok' : 'error'))
+      .catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'));
+  const restore = () =>
+    void reset
+      .mutateAsync({ input: { key: row.key } })
+      .then((r) => {
+        const err = payloadError(r.flxMailTemplateReset?.errors);
+        if (err) {
+          toast(err, 'error');
+          return;
+        }
+        const tpl = r.flxMailTemplateReset?.template;
+        if (tpl) applyRow(tpl);
+        else setReady('');
+        void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxMailTemplate, { key: row.key }) });
+        void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxMailTemplates) });
+        toast(t('Default content restored.'));
+        setConfirmReset(false);
+      })
+      .catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'));
+
   return (
     <>
-      <div className={'flxi-editor' + (row.editable ? '' : ' flxi-editor--simple')}>
-        <div className="flxi-editor__form">
-          <Card className="flxi-card">
-            {row.description ? <p className="flxi-muted">{row.description}</p> : null}
-            {row.lastSubject ? <p className="flxi-muted">{t('Last subject: {s}', { s: row.lastSubject })}</p> : null}
-            <div className="flxi-inline">
-              {row.canDisable ? (
-                <Label className="flxi-switch">
-                  <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-                  <span className="flxi-switch__track" aria-hidden="true" />
-                  <span className="flxi-switch__label">{t('Send this email')}</span>
-                </Label>
-              ) : (
-                <Badge radius="full" variant="secondary">
-                  <span className="dashicons dashicons-lock" /> {t('Always sent')}
-                </Badge>
-              )}
+      <div className={row.editable ? 'flxmail-split' : 'flxmail-narrow'}>
+        <Section>
+          {row.description ? <p className="flxpt-muted">{row.description}</p> : null}
+          {row.lastSubject ? <p className="flxpt-muted">{t('Last subject: {s}', { s: row.lastSubject })}</p> : null}
+          {row.canDisable ? (
+            <Check switch checked={enabled} onChange={setEnabled}>
+              {t('Send this email')}
+            </Check>
+          ) : (
+            <div className="flxpt-row">
+              <StatusBadge>
+                <Lock aria-hidden="true" /> {t('Always sent')}
+              </StatusBadge>
             </div>
-            <Label className="flxi-field">
-              <span>{t('Send from')}</span>
-              <SelectField value={sender} onValueChange={(next) => setSender(next === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
-                <SelectOption value="INFO">{row.senderInfo}</SelectOption>
-                <SelectOption value="NOREPLY">
-                  {row.senderNoreply} · {t('no reply expected')}
-                </SelectOption>
-              </SelectField>
-            </Label>
+          )}
+          <Field label={t('Send from')}>
+            <SelectField value={sender} onValueChange={(next) => setSender(next === 'NOREPLY' ? 'NOREPLY' : 'INFO')}>
+              <SelectOption value="INFO">{row.senderInfo}</SelectOption>
+              <SelectOption value="NOREPLY">
+                {row.senderNoreply} · {t('no reply expected')}
+              </SelectOption>
+            </SelectField>
+          </Field>
+          {row.editable ? (
+            <>
+              <Field label={t('Subject')}>
+                <Input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} />
+              </Field>
+              <Field label={t('Heading')} help={t('The large heading inside the email.')}>
+                <Input type="text" value={heading} onChange={(e) => setHeading(e.target.value)} />
+              </Field>
+              <Field group label={t('Content')}>
+                <WpEditor id="flxi_body" value={body} onChange={setBody} label={t('Content')} />
+              </Field>
+              <div className="flxpt-fields">
+                <Field label={t('Button text')} help={t('If empty, the button is not shown.')}>
+                  <Input type="text" value={buttonText} onChange={(e) => setButtonText(e.target.value)} />
+                </Field>
+                <Field label={t('Button link')}>
+                  <Input type="text" value={buttonUrl} onChange={(e) => setButtonUrl(e.target.value)} />
+                </Field>
+              </div>
+              {row.vars?.length ? (
+                <Field group label={t('Variables (click to insert at the cursor)')}>
+                  <div className="flxpt-row">
+                    {row.vars.map((v) => (
+                      <Button variant="secondary" size="xs" key={v.name} type="button" title={v.description} onClick={() => insert('{' + v.name + '}')}>
+                        {'{' + v.name + '}'}
+                      </Button>
+                    ))}
+                  </div>
+                </Field>
+              ) : null}
+            </>
+          ) : (
+            <Check switch checked={wrap} onChange={setWrap}>
+              {t('Wrap in branded template (logo, organization details). HTML emails with their own design are left untouched.')}
+            </Check>
+          )}
+          <SaveBar
+            label={t('Save')}
+            busyLabel={t('Saving…')}
+            busy={save.isPending}
+            dirty={dirty}
+            dirtyLabel={t('Unsaved changes')}
+            onSave={() => void persist().catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'))}
+          >
             {row.editable ? (
               <>
-                <Label className="flxi-field">
-                  <span>{t('Subject')}</span>
-                  <Input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} />
-                </Label>
-                <Label className="flxi-field">
-                  <span>{t('Heading')}</span>
-                  <Input type="text" value={heading} onChange={(e) => setHeading(e.target.value)} />
-                  <small>{t('The large heading inside the email.')}</small>
-                </Label>
-                <div className="flxi-field">
-                  <span>{t('Content')}</span>
-                  <WpEditor id="flxi_body" value={body} onChange={setBody} label={t('Content')} />
-                </div>
-                <div className="flxi-grid2">
-                  <Label className="flxi-field">
-                    <span>{t('Button text')}</span>
-                    <Input type="text" value={buttonText} onChange={(e) => setButtonText(e.target.value)} />
-                    <small>{t('If empty, the button is not shown.')}</small>
-                  </Label>
-                  <Label className="flxi-field">
-                    <span>{t('Button link')}</span>
-                    <Input type="text" value={buttonUrl} onChange={(e) => setButtonUrl(e.target.value)} />
-                  </Label>
-                </div>
-                {row.vars?.length ? (
-                  <div className="flxi-vars">
-                    <span>{t('Variables (click to insert at the cursor)')}</span>
-                    <div className="flxi-chips">
-                      {row.vars.map((v) => (
-                        <Button variant="secondary" size="sm" key={v.name} type="button" className="flxi-chip" title={v.description} onClick={() => insert('{' + v.name + '}')}>
-                          {'{' + v.name + '}'}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
+                <Button variant="outline" type="button" disabled={test.isPending} onClick={sendTest}>
+                  {t('Send me a test')}
+                </Button>
+                <Button variant="ghost" type="button" onClick={() => setConfirmReset(true)}>
+                  {t('Reset to default')}
+                </Button>
               </>
-            ) : (
-              <Label className="flxi-switch">
-                <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} />
-                <span className="flxi-switch__track" aria-hidden="true" />
-                <span className="flxi-switch__label">{t('Wrap in branded template (logo, organization details). HTML emails with their own design are left untouched.')}</span>
-              </Label>
-            )}
-            <div className="flxi-actions">
-              <Button size="lg" type="button" disabled={save.isPending} onClick={() => void persist().catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'))}>
-                {t('Save')}
-              </Button>
-              {row.editable ? (
-                <>
-                  <Button variant="outline" size="lg"
-                    type="button"
-                    disabled={test.isPending}
-                    onClick={() =>
-                      void test
-                        .mutateAsync({ input: { key: row.key } })
-                        .then((r) => toast(payloadError(r.flxMailTestSend?.errors) || (r.flxMailTestSend?.ok ? t('Sent') : r.flxMailTestSend?.error || t('Could not send.')), r.flxMailTestSend?.ok ? 'ok' : 'error'))
-                        .catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'))
-                    }
-                  >
-                    {t('Send me a test')}
-                  </Button>
-                  <Button variant="link" size="sm" type="button" className="flxi-link-danger" onClick={() => setConfirmReset(true)}>
-                    {t('Reset to default')}
-                  </Button>
-                </>
-              ) : null}
-            </div>
-          </Card>
-        </div>
+            ) : null}
+          </SaveBar>
+        </Section>
         {row.editable ? (
-          <div className="flxi-editor__preview">
+          <div className="flxmail-split__side">
             <Preview
               head={
-                <div className="flxi-preview__subject">
-                  <span className="flxi-muted">{t('Subject:')}</span> <strong>{subjectLine}</strong>
-                </div>
+                <>
+                  <span className="flxpt-muted">{t('Subject:')}</span> <strong>{subjectLine}</strong>
+                </>
               }
               html={html}
               device={device}
@@ -354,39 +365,15 @@ function Editor({ templateKey, onBack }: { templateKey: string; onBack: () => vo
         ) : null}
       </div>
       {confirmReset ? (
-        <MailDialog className="flxi-confirm-dialog" title={t('Reset to default')} onClose={() => setConfirmReset(false)}>
-          <p>{t('Reset content to default?')}</p>
-          <div className="flxi-actions">
-            <Button variant="outline" type="button" onClick={() => setConfirmReset(false)}>
-              {t('Cancel')}
-            </Button>
-            <Button variant="destructive"
-              type="button"
-              disabled={reset.isPending}
-              onClick={() =>
-                void reset
-                  .mutateAsync({ input: { key: row.key } })
-                  .then((r) => {
-                    const err = payloadError(r.flxMailTemplateReset?.errors);
-                    if (err) {
-                      toast(err, 'error');
-                      return;
-                    }
-                    const tpl = r.flxMailTemplateReset?.template;
-                    if (tpl) applyRow(tpl);
-                    else setReady('');
-                    void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxMailTemplate, { key: row.key }) });
-                    void qc.invalidateQueries({ queryKey: flxQueryKey(scope, FlxMailTemplates) });
-                    toast(t('Default content restored.'));
-                    setConfirmReset(false);
-                  })
-                  .catch((e) => toast(errorText(e, t('Something went wrong.')), 'error'))
-              }
-            >
-              {t('Reset to default')}
-            </Button>
-          </div>
-        </MailDialog>
+        <ConfirmDialog
+          title={t('Reset to default')}
+          text={t('Reset content to default?')}
+          cancel={t('Cancel')}
+          action={t('Reset to default')}
+          busy={reset.isPending}
+          onConfirm={restore}
+          onClose={() => setConfirmReset(false)}
+        />
       ) : null}
     </>
   );

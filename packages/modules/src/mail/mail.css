@@ -1,88 +1,144 @@
-.flxmail-app{--bd:var(--flux-border);--mut:var(--flux-text-muted);--ac:var(--flux-primary);--card:var(--flux-surface);color:var(--flux-text)}
-.flxmail-app :where(*){box-sizing:border-box}
-.flxmail-app :where(h2){font-size:16px;font-weight:600;margin:0 0 8px}
-.flxmail-app :where(h3){font-size:14px;font-weight:600;margin:16px 0 8px}
-.flxmail-app :where(a),.flxmail-link{color:var(--flux-primary-text);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
-.flxmail-app :where(button){font:inherit;color:inherit;cursor:pointer}
-.flxmail-app :where(input:not([type="checkbox"]):not([type="radio"]):not([class*="flxi-"]):not(.flxa-list *):not(.flxi-field *):not(.flxi-inline *),select:not(.flxa-list *):not(.flxi-field *):not(.flxi-inline *),textarea:not(.flxi-field *):not(.wp-editor-wrap *)){width:100%;min-height:34px;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--flux-bg);color:var(--flux-text);font:inherit}
-.flxmail-app :where(input[type="checkbox"],input[type="radio"]){accent-color:var(--ac)}
-.flxmail-app :where(textarea){resize:vertical}
-.flxmail-app :where(input:not([type="checkbox"]):not([type="radio"]):focus,select:focus,textarea:focus){outline:2px solid color-mix(in srgb,var(--ac) 45%,transparent);border-color:var(--ac)}
-.flxmail-card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px;margin:0 0 16px}
-.flxmail-muted{color:var(--mut)}
-.flxmail-bad{color:var(--flux-danger)}
-.flxmail-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid var(--bd);border-radius:6px;background:var(--flux-surface2);white-space:nowrap}
-.flxmail-btn.is-primary{background:var(--ac);border-color:var(--ac);color:var(--flux-primary-contrast,#fff);font-weight:600}
-.flxmail-btn.is-danger{background:var(--flux-danger);border-color:var(--flux-danger);color:#fff;font-weight:600}
-.flxmail-btn:disabled{opacity:.55;cursor:not-allowed}
-.flxmail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
-.flxmail-field{display:flex;flex-direction:column;gap:4px;margin:0 0 12px}
-.flxmail-field>span,.flxmail-field>legend{font-weight:600}
-.flxmail-check{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px}
-.flxmail-check input{width:auto;min-height:0;margin-top:3px}
-.flxmail-grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.flxmail-grid3{display:grid;grid-template-columns:1fr 120px 160px;gap:0 12px}
-.flxmail-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 12px}
-.flxmail-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0 12px}
-.flxmail-color>label{display:flex;flex-direction:column;gap:4px}.flxmail-color>label>span{font-weight:600}.flxmail-color small,.flxmail-color .flxmail-link{font-size:12px}
-.flxmail-subnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.flxmail-subnav a,.flxmail-subnav button{padding:4px 8px;border-radius:99px;background:var(--flux-surface2);border:0;color:var(--flux-primary-text);text-decoration:none}
-.flxmail-seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden;margin:0 0 12px}
-.flxmail-seg button{padding:6px 12px;background:none;border:0;border-right:1px solid var(--bd)}
-.flxmail-seg button:last-child{border-right:0}
-.flxmail-seg button.is-on{background:var(--ac);color:var(--flux-primary-contrast,#fff)}
-.flxmail-callout{padding:10px 12px;border-radius:8px;background:var(--flux-surface2);margin:0 0 12px}
-.flxmail-callout.is-error{border-left:4px solid var(--flux-danger)}
-.flxmail-callout.is-warning{border-left:4px solid var(--flux-warning)}
-.flxmail-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.flxmail-inline input,.flxmail-inline select{width:auto;min-width:180px}
-.flxmail-dl{display:grid;grid-template-columns:80px 1fr;gap:6px 10px}
-.flxmail-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:16px}
-.flxmail-preview iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;background:#fff}
-.flxmail-preview iframe.is-phone{max-width:390px}
-.flxmail-preview-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
-.flxmail-logo{max-width:160px;max-height:64px;object-fit:contain}
-.flxmail-arts{display:flex;flex-wrap:wrap;gap:8px}
-.flxmail-art{display:flex;align-items:center;gap:6px}
-.flxmail-art input{width:auto}
-.flxmail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
-.flxmail-stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);text-align:left}
-.flxmail-stat span{font-size:20px;font-weight:600}
-.flxmail-stat.is-bad{border-color:var(--flux-danger)}
-.flxmail-stat.is-wide span{font-size:12px;font-weight:500;color:var(--mut)}
-.flxmail-search{max-width:320px;margin:0 0 12px}
-.flxmail-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.flxmail-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
-.flxmail-row>input{width:auto;min-height:0;justify-self:start}
-.flxmail-row.is-off{opacity:.65}
-.flxmail-meta{display:flex;flex-wrap:wrap;gap:4px}
-.flxmail-badge{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--flux-surface2);font-size:12px}
-.flxmail-badge.is-sent,.flxmail-row.is-ok .flxmail-badge{background:color-mix(in srgb,var(--flux-success) 18%,transparent)}
-.flxmail-badge.is-failed,.flxmail-row.is-error .flxmail-badge{background:color-mix(in srgb,var(--flux-danger) 16%,transparent);color:var(--flux-danger)}
-.flxmail-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
-.flxmail-filters input,.flxmail-filters select{width:auto;min-width:140px}
-.flxmail-table{width:100%;border-collapse:collapse}
-.flxmail-table th,.flxmail-table td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}
-.flxmail-table tr{cursor:pointer}
-.flxmail-body{width:100%;height:360px;border:1px solid var(--bd);border-radius:8px}
-.flxmail-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,460px);gap:16px;align-items:start}
-.flxmail-chips{display:flex;flex-wrap:wrap;gap:6px}
-.flxmail-toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:100000}
-.flxmail-toast{background:var(--flux-text);color:var(--flux-bg);padding:10px 14px;border-radius:8px;max-width:360px}
-.flxmail-toast.is-error{background:var(--flux-danger);color:#fff}
-.flxmail-sr{position:absolute;width:1px;height:1px;overflow:hidden}
-@media (max-width:720px){
-  .flxmail-grid2,.flxmail-grid3,.flxmail-grid4,.flxmail-split,.flxmail-editor,.flxmail-stats{grid-template-columns:1fr}
-  .flxmail-row{grid-template-columns:auto minmax(0,1fr)}
-  .flxmail-row>.flxmail-meta,.flxmail-row>.flxmail-btn{grid-column:2;justify-self:start}
+/* Flux Mail (Communication) screens: layout only. Controls, cards, tables and dialogs come from @fluxwp/ui/reui,
+   shared blocks from ../parts. Messages and emails keep the look they have on the phone, in every theme. */
+.flxmail-app{
+  --chat-wa:#25d366;--chat-wa-soft:#e7f8ee;--chat-wa-ink:#128c4b;
+  --wa-head:#075e54;--wa-bg:#efeae2;--wa-in:#fff;--wa-out:#d9fdd3;--wa-ink:#111b21;--wa-soft:#5b6b74;--wa-link:#026a93;
+  --sms-head:#eceef2;--sms-bg:#fff;--sms-in:#e9e9eb;--sms-out:#0a6cd6;--sms-ink:#111827;--sms-soft:#5a6170;
+  --mail-paper:#fff;--mail-dark:#0f1a14;--mail-desk:#e4ebe7;--phone-frame:#111827;--logo-dark:#14171c;
+  --bubble-bad:#fde7e7;--bubble-bad-ink:#a3180f;--on-dark:#fff;
 }
-
-/* Klasik wp-admin metni (13px) ve klasik liste çubuğu: arama kalan genişliği alır. */
-.flxmail-app.flxi-wrap{font-size:13px;line-height:1.4}
-.flxi-filters.flxa-list .flxa-list__search{flex:1 1 auto;max-width:none}
-.flux-root .flxmail-app.flxi-wrap :is(.flxi-field,.flxi-inline,.flxi-toolbar) :is(input:not([type="checkbox"]):not([type="radio"]),select){font-size:14px;line-height:2}
-.flux-root .flxmail-app.flxi-wrap :is(.flxi-field,.flxi-inline) textarea{font-size:14px;line-height:1.42857143}
-/* The shell resets buttons and fields (.flux-root button/textarea); the classic WordPress editor keeps its own look and height. */
-.flux-root .flxmail-app .wp-switch-editor{float:left;box-sizing:content-box;position:relative;top:1px;background:#f0f0f1;color:#646970;font-size:13px;line-height:1.46153846;height:20px;margin:5px 0 0 5px;padding:3px 8px 4px;border:1px solid #dcdcde}
-.flux-root .flxmail-app .html-active .switch-html,.flux-root .flxmail-app .tmce-active .switch-tmce{background:#f6f7f7;color:#50575e;border-bottom-color:#f6f7f7}
-.flux-root .flxmail-app .wp-editor-area{font-family:Consolas,Monaco,monospace;font-size:13px;padding:10px;margin:1px 0 0;line-height:150%;border:0;min-height:0}
+.flxmail-app :is(.flxmail-ok){color:var(--flux-success)}
+.flxmail-app .flxmail-bad{color:var(--flux-danger)}
+.flxmail-app .flxmail-break{overflow-wrap:anywhere}
+.flxmail-app .cn-table-cell.flxmail-break{white-space:normal}
+.flxmail-app .cn-table-cell.flxmail-details{min-width:220px;white-space:normal}
+.flxmail-anchor{scroll-margin-top:60px}
+.flxmail-app .flxmail-narrow{width:100%;max-width:760px}
+.flxmail-app .cn-input.flxmail-search{max-width:360px}
+.flxmail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.flxmail-center{display:flex;justify-content:center;padding-bottom:16px}
+.flxmail-app .flxmail-note__btn{margin-top:8px}
+.flxmail-app .flxmail-inline{flex:1 1 200px;width:auto;min-width:0;max-width:300px}
+.flxmail-app .flxmail-pick{flex:0 1 360px;min-width:0}
+.flxmail-pair{display:flex;gap:8px;min-width:0}
+.flxmail-pair>.cn-input{flex:1;min-width:0}
+.flxmail-filters{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.flxmail-app .flxmail-filters>[data-slot=select-trigger]{width:auto;min-width:140px}
+/* Form next to its preview */
+.flxmail-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,460px);align-items:start;gap:16px}
+.flxmail-split__side{position:sticky;top:46px;min-width:0}
+/* Lists of a card: emails, lines, accounts */
+.flxmail-app .flxmail-list{display:grid;gap:0;padding:0;list-style:none}
+.flxmail-list>li{min-width:0;margin:0;padding-block:12px;border-top:1px solid var(--flux-border)}
+.flxmail-list>li:first-child{padding-top:0;border-top:0}
+.flxmail-list>li:last-child{padding-bottom:0}
+.flxmail-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;gap:6px 12px}
+.flxmail-row__toggle{display:grid;place-items:center;color:var(--flux-text-muted)}
+.flxmail-conn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+.flxmail-pickrow{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+.flxmail-server{display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--flux-border)}
+.flxmail-server:first-child{padding-top:0;border-top:0}
+.flxmail-server__head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:var(--flux-radius-md);background:var(--flux-surface2)}
+.flxmail-server__head>svg{flex:none;color:var(--flux-text-muted)}
+.flxmail-server__head>.flxpt-cell{flex:1 1 180px}
+.flxmail-server>.flxmail-list{padding-inline:12px}
+.flxmail-app .flxmail-sender .cn-stat-value{font-size:15px}
+/* The whole row opens the message; the button in it is what the keyboard reaches. */
+.flxmail-app .flxmail-clickable{position:relative;cursor:pointer}
+.flxmail-app .flxmail-open::after{content:"";position:absolute;inset:0}
+.flxmail-app .flxmail-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}
+.flxmail-dl>dt{color:var(--flux-text-muted)}
+.flxmail-dl>dd{margin:0;overflow-wrap:anywhere}
+.flxmail-log iframe{width:100%;height:min(56vh,560px);border:1px solid var(--flux-border);border-radius:var(--flux-radius-md);background:var(--mail-paper);color-scheme:light}
+.flxmail-app .flxmail-foot{margin-inline-end:auto;align-self:center}
+/* Settings */
+.flxmail-logo{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--flux-border);border-radius:var(--flux-radius-md);background:var(--mail-paper)}
+.flxmail-logo[data-dark]{background:var(--logo-dark)}
+.flxmail-logo>img{display:block;max-width:200px;max-height:46px}
+.flxmail-arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.flxmail-app .flxmail-arts>.chk{align-items:flex-end;margin:0;padding:10px;border:1px solid var(--flux-border);border-radius:var(--flux-radius-md)}
+.flxmail-app .flxmail-arts>.chk:has(input:checked){border-color:var(--flux-primary-text);box-shadow:0 0 0 1px var(--flux-primary-text)}
+.flxmail-art{display:flex;align-items:flex-end;height:34px;overflow:hidden}
+.flxmail-art>img{display:block;width:100%;height:auto}
+.flxmail-quota{display:grid;gap:14px}
+.flxmail-quota>.flxpt-stack{gap:6px}
+/* Send and queue */
+.flxmail-sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px 16px}
+.flxmail-count{display:grid;gap:4px;font-weight:600;overflow-wrap:anywhere}
+.flxmail-count>p{min-height:1.5em}
+.flxmail-count>ul{padding-inline-start:18px;font-weight:400;list-style:disc}
+.flxmail-count.is-empty>p{color:var(--flux-warning)}
+.flxmail-app .flxmail-split .flx-dt-wrap{display:block;max-width:320px}
+.flxmail-app .flxmail-split .flx-dt{width:100%}
+.flxmail-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.flxmail-app .flxmail-events{display:grid;max-height:400px;padding:0;overflow:auto;list-style:none;font-size:13px}
+.flxmail-events>li{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding-block:8px;border-top:1px solid var(--flux-border);overflow-wrap:anywhere}
+.flxmail-events>li:first-child{border-top:0}
+.flxmail-events time{min-width:140px;color:var(--flux-text-muted)}
+/* Email preview: the frame is the email itself */
+.flxmail-app .flxmail-preview{min-width:0}
+.flxmail-app .flxmail-preview__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.flxmail-preview__head{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.flxmail-preview__frame{display:flex;justify-content:center;max-height:calc(100vh - 210px);overflow:auto;border:1px solid var(--flux-border);border-radius:var(--flux-radius-md);background:var(--mail-paper)}
+.flxmail-preview__frame>iframe{display:block;flex:none;width:100%;min-height:420px;border:0;background:var(--mail-paper);color-scheme:light}
+.flxmail-preview__frame[data-device=phone]{padding:16px 0;background:var(--mail-desk)}
+.flxmail-preview__frame[data-device=phone]>iframe{width:375px;max-width:calc(100% - 24px);border-radius:22px;box-shadow:0 0 0 8px var(--phone-frame)}
+.flxmail-preview__frame[data-device=dark]>iframe{background:var(--mail-dark)}
+.flxmail-preview[aria-busy=true] .flxmail-preview__frame{opacity:.65}
+/* WhatsApp and SMS as on the phone */
+.flxmail-app .flxmail-phone{--head:var(--wa-head);--head-ink:var(--on-dark);--chat:var(--wa-bg);--in:var(--wa-in);--out:var(--wa-out);--out-ink:var(--wa-ink);--ink:var(--wa-ink);--soft:var(--wa-soft);gap:0;min-width:0;padding:0;overflow:hidden;border:1px solid var(--flux-border);border-radius:var(--flux-radius-lg)}
+.flxmail-app .flxmail-phone[data-channel=sms]{--head:var(--sms-head);--head-ink:var(--sms-ink);--chat:var(--sms-bg);--in:var(--sms-in);--out:var(--sms-out);--out-ink:var(--on-dark);--ink:var(--sms-ink);--soft:var(--sms-soft);--wa-link:inherit}
+.flxmail-phone__head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--head);color:var(--head-ink);font-weight:600}
+.flxmail-phone__head>span:last-child{display:grid;min-width:0;font-size:13px;font-weight:400;overflow-wrap:anywhere}
+.flxmail-phone__head strong{font-size:14px;font-weight:600}
+.flxmail-phone__avatar{display:grid;flex:none;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--head-ink) 20%,transparent)}
+.flxmail-phone__chat{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:260px;max-height:52vh;padding:14px;overflow:auto;background:var(--chat);color:var(--ink)}
+.flxmail-app .flxmail-phone__empty{margin:auto;color:var(--soft);text-align:center}
+.flxmail-bubble{max-width:86%;padding:7px 9px 5px;border-radius:2px 10px 10px;background:var(--in);color:var(--ink);font-size:14px;line-height:1.42}
+.flxmail-bubble.is-out{align-self:flex-end;border-radius:10px 2px 10px 10px;background:var(--out);color:var(--out-ink)}
+.flxmail-bubble.is-out .flxmail-bubble__time,.flxmail-bubble__doc{color:color-mix(in srgb,var(--out-ink) 80%,var(--out))}
+.flxmail-bubble[data-state=err]{background:var(--bubble-bad);color:var(--wa-ink)}
+.flxmail-bubble__text{white-space:pre-wrap;overflow-wrap:anywhere}
+.flxmail-bubble__text u{color:var(--wa-link)}
+.flxmail-bubble__time{display:block;margin-top:2px;color:var(--soft);font-size:11px;text-align:end}
+.flxmail-app .flxmail-bubble__error{margin-top:4px;padding-top:4px;border-top:1px solid;color:var(--bubble-bad-ink);font-size:12.5px}
+.flxmail-bubble>img{display:block;width:240px;max-width:100%;margin-bottom:4px;border-radius:6px}
+.flxmail-bubble>audio{width:230px;max-width:100%;height:36px}
+.flxmail-bubble__doc{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12.5px}
+.flxmail-phone__meter{padding:14px}
+.flxmail-app .flxmail-notes{display:grid;gap:6px;padding-inline-start:16px;color:var(--flux-text-muted);font-size:13px;list-style:disc}
+.flxmail-notes>[data-kind=warn]{color:var(--flux-warning)}
+.flxmail-notes>[data-kind=bad]{color:var(--flux-danger);font-weight:600}
+/* Connections */
+.flxmail-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:12px}
+.flxmail-app .cn-button.flxmail-type{align-items:flex-start;justify-content:flex-start;gap:12px;height:auto;padding:14px;color:var(--flux-text);line-height:1.45;text-align:start;white-space:normal}
+.flxmail-type__icon{display:grid;flex:none;place-items:center;width:42px;height:42px;border-radius:var(--flux-radius-md);background:var(--flux-surface2)}
+.flxmail-type__icon[data-channel=whatsapp]{background:var(--chat-wa-soft);color:var(--chat-wa-ink)}
+.flxmail-more>summary{padding-block:6px;font-weight:600;cursor:pointer}
+.flxmail-more[open]>summary{margin-bottom:10px}
+.flxmail-app .flxmail-limits{margin-top:6px;padding-inline-start:18px;list-style:disc}
+.flxmail-app .flxmail-steps{padding-inline-start:20px;list-style:decimal}
+.flxmail-qr{justify-self:center;box-sizing:border-box;width:264px;max-width:100%;height:auto;padding:8px;border:1px solid var(--flux-border);border-radius:var(--flux-radius-lg);background:var(--mail-paper);image-rendering:pixelated}
+.flxmail-app .flxmail-code{justify-self:center;padding:16px 20px;border:1px dashed var(--flux-border);border-radius:var(--flux-radius-lg);background:var(--flux-surface2);font:700 28px/1.2 var(--flux-font-mono,ui-monospace,monospace);letter-spacing:.12em;direction:ltr}
+.flxmail-hooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:6px 16px;max-height:280px;overflow:auto}
+.flxmail-scenarios{display:flex;flex-wrap:wrap;gap:8px 18px}
+.flxmail-test{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:18px}
+/* The classic WordPress editor keeps its own look: the panel resets its buttons and fields. */
+.flux-root .flxmail-app .wp-switch-editor{position:relative;top:1px;float:left;box-sizing:content-box;height:20px;margin:5px 0 0 5px;padding:3px 8px 4px;border:1px solid var(--flux-border);background:var(--flux-surface2);color:var(--flux-text-muted);font-size:13px;line-height:1.46}
+.flux-root .flxmail-app :is(.html-active .switch-html,.tmce-active .switch-tmce){border-bottom-color:transparent;color:var(--flux-text)}
+.flux-root .flxmail-app .wp-editor-area{min-height:0;margin:1px 0 0;padding:10px;border:0;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.5}
+@media (max-width:1100px){
+  .flxmail-split{grid-template-columns:minmax(0,1fr)}
+  .flxmail-split__side{position:static}
+  .flxmail-preview__frame{max-height:none}
+}
+@media (max-width:782px){
+  .flxmail-top{flex-wrap:wrap}
+  .flxmail-row{grid-template-columns:36px minmax(0,1fr)}
+  .flxmail-row>:nth-child(n+3){grid-column:2;justify-self:start}
+  .flxmail-conn,.flxmail-test{grid-template-columns:minmax(0,1fr)}
+  .flxmail-app .flxmail-filters>[data-slot=select-trigger]{flex:1 1 130px}
+  .flxmail-server>.flxmail-list{padding-inline:0}
+  .flxmail-pair{flex-wrap:wrap}
+  .flxmail-pair>.cn-input{flex-basis:200px}
+}

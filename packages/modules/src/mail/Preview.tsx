@@ -1,9 +1,11 @@
-// Classic email preview box (.flxi-preview): desktop / phone / dark switch, "Download PDF", and a frame that grows with the email.
+// Email preview: desktop / phone / dark switch, "Download PDF", and a frame that grows with the email.
+// The frame shows the email itself; the panel's theme never paints it.
 import { useRef, useState, type ReactNode } from 'react';
 import { useFlxMutation } from '@fluxwp/graphql/react';
 import { FlxMailPreviewPdf } from '@fluxwp/graphql/operations';
 import type { FlxMailPreviewPdfInput } from '@fluxwp/graphql/types';
-import { Button, Card } from '@fluxwp/ui/reui';
+import { FileDown, Monitor, Moon, Smartphone } from 'lucide-react';
+import { Button, Card, CardContent, CardHeader, Segmented } from '@fluxwp/ui/reui';
 import { useMail } from './common';
 
 export type Device = 'desktop' | 'phone' | 'dark';
@@ -69,26 +71,33 @@ export function Preview({
   };
 
   return (
-    <Card aria-busy={busy} className={'flxi-preview' + (busy ? ' is-loading' : '')}>
-      <div className="flxi-preview__bar">
-        {head}
-        <div className="flxi-seg" role="group">
-          {(['desktop', 'phone', 'dark'] as const).map((d) => (
-            <Button variant="ghost" size="icon-sm" key={d} type="button" className={device === d ? 'is-active' : ''} aria-pressed={device === d} onClick={() => onDevice(d)}>
-              <span className={'dashicons dashicons-' + (d === 'desktop' ? 'desktop' : d === 'phone' ? 'smartphone' : 'admin-appearance')} />
-              <span className="screen-reader-text">{t(d === 'desktop' ? 'Desktop' : d === 'phone' ? 'Phone' : 'Dark mode')}</span>
-            </Button>
-          ))}
+    <Card aria-busy={busy} className="flxmail-preview">
+      <CardHeader className="flxmail-preview__bar">
+        <div className="flxmail-preview__head">{head}</div>
+        <div className="flxpt-row">
+          <Segmented<Device>
+            size="sm"
+            aria-label={t('Preview')}
+            value={device}
+            onValueChange={onDevice}
+            options={[
+              { value: 'desktop', icon: <Monitor aria-hidden="true" />, title: t('Desktop') },
+              { value: 'phone', icon: <Smartphone aria-hidden="true" />, title: t('Phone') },
+              { value: 'dark', icon: <Moon aria-hidden="true" />, title: t('Dark mode') },
+            ]}
+          />
+          <Button variant="outline" size="sm" type="button" disabled={wait} onClick={download}>
+            <FileDown aria-hidden="true" />
+            {wait ? t('Preparing PDF…') : t('Download PDF')}
+          </Button>
         </div>
-        <Button variant="outline" type="button" className="flxi-pdf-btn" disabled={wait} onClick={download}>
-          <span className="dashicons dashicons-pdf" aria-hidden="true" />
-          {wait ? t('Preparing PDF…') : t('Download PDF')}
-        </Button>
-      </div>
-      <div className={'flxi-preview__frame' + (device === 'phone' ? ' is-mobile' : device === 'dark' ? ' is-dark' : '')}>
-        <iframe ref={frame} title={t('Email preview')} sandbox="allow-same-origin" srcDoc={shown} onLoad={fit} />
-      </div>
-      {note ? <p className="flxi-muted flxi-preview__note">{note}</p> : null}
+      </CardHeader>
+      <CardContent className="flxpt-stack">
+        <div className="flxmail-preview__frame" data-device={device}>
+          <iframe ref={frame} title={t('Email preview')} sandbox="allow-same-origin" srcDoc={shown} onLoad={fit} />
+        </div>
+        {note ? <p className="flxpt-muted">{note}</p> : null}
+      </CardContent>
     </Card>
   );
 }
