@@ -1,0 +1,273 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "ru_RU",
+        "plural-forms": "nplurals=3; plural=(n%10==1&&n%100!=11?0:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?1:2);"
+      },
+      "This field is required.": [
+        "Это поле обязательно."
+      ],
+      "Link": [
+        "Ссылка"
+      ],
+      "What to list": [
+        "Что показывать"
+      ],
+      "Try again": [
+        "Повторить"
+      ],
+      "The sections could not be loaded.": [
+        "Не удалось загрузить разделы."
+      ],
+      "Sections": [
+        "Разделы"
+      ],
+      "Ready pages": [
+        "Готовые страницы"
+      ],
+      "Find a section": [
+        "Найти раздел"
+      ],
+      "No section with these words.": [
+        "Нет раздела с такими словами."
+      ],
+      "Start with a ready page": [
+        "Начать с готовой страницы"
+      ],
+      "Add a section": [
+        "Добавить раздел"
+      ],
+      "Tone": [
+        "Тон"
+      ],
+      "Content": [
+        "Содержимое"
+      ],
+      "Look": [
+        "Вид"
+      ],
+      "Something is missing or too long": [
+        "Чего-то не хватает, или текст слишком длинный"
+      ],
+      "Space above and below": [
+        "Отступы сверху и снизу"
+      ],
+      "None": [
+        "Нет"
+      ],
+      "Small": [
+        "Маленький"
+      ],
+      "Normal": [
+        "Обычный"
+      ],
+      "Large": [
+        "Большой"
+      ],
+      "Shown on": [
+        "Где показывать"
+      ],
+      "All screens": [
+        "На всех экранах"
+      ],
+      "Only large screens": [
+        "Только на больших экранах"
+      ],
+      "Only phones": [
+        "Только на телефонах"
+      ],
+      "The preview could not be drawn. Your text is safe.": [
+        "Не удалось создать предпросмотр. Ваш текст в сохранности."
+      ],
+      "Nothing to show yet: fill in the fields on the right. Visitors see nothing here.": [
+        "Пока нечего показать: заполните поля справа. Посетители здесь ничего не видят."
+      ],
+      "Duplicate section": [
+        "Дублировать раздел"
+      ],
+      "Delete section": [
+        "Удалить раздел"
+      ],
+      "The preview is not up to date. Your text is safe.": [
+        "Предпросмотр устарел. Ваш текст в сохранности."
+      ],
+      "Page section": [
+        "Раздел страницы"
+      ],
+      "Pick what this part of the page should be, or start with a ready page.": [
+        "Выберите, чем будет эта часть страницы, или начните с готовой страницы."
+      ],
+      "Section “%s” is not available": [
+        "Раздел «%s» недоступен"
+      ],
+      "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here.": [
+        "Тема или плагин, который его выводит, отключён. Написанное сохраняется и вернётся вместе с ним; посетители здесь ничего не видят."
+      ],
+      "The sections could not be loaded. Your text is safe; reload the page to try again.": [
+        "Не удалось загрузить разделы. Ваш текст в сохранности; обновите страницу, чтобы попробовать снова."
+      ],
+      "Choose…": [
+        "Выбрать…"
+      ],
+      "How many": [
+        "Сколько"
+      ],
+      "Order": [
+        "Порядок"
+      ],
+      "Newest first": [
+        "Сначала новые"
+      ],
+      "Oldest first": [
+        "Сначала старые"
+      ],
+      "By title": [
+        "По заголовку"
+      ],
+      "By page order": [
+        "По порядку страниц"
+      ],
+      "Only these categories": [
+        "Только эти рубрики"
+      ],
+      "Flux Donate has no donation types yet.": [
+        "В Flux Donate пока нет видов пожертвований."
+      ],
+      "There are no forms yet. Make one in Flux Forms.": [
+        "Форм пока нет. Создайте форму в Flux Forms."
+      ],
+      "none": [
+        "нет"
+      ],
+      "Choose an icon": [
+        "Выбрать значок"
+      ],
+      "Remove the icon": [
+        "Убрать значок"
+      ],
+      "Find an icon": [
+        "Найти значок"
+      ],
+      "No icon with this name.": [
+        "Нет значка с таким названием."
+      ],
+      "This page is not there any more, or is not public.": [
+        "Этой страницы больше нет, или она не опубликована."
+      ],
+      "choose a page or address": [
+        "выбрать страницу или адрес"
+      ],
+      "Choose a page or address": [
+        "Выбрать страницу или адрес"
+      ],
+      "Remove the link": [
+        "Убрать ссылку"
+      ],
+      "Words of the link": [
+        "Текст ссылки"
+      ],
+      "Open in a new tab": [
+        "Открывать в новой вкладке"
+      ],
+      "%1$s moved to place %2$d.": [
+        "%1$s: перемещено на место %2$d."
+      ],
+      "%s deleted.": [
+        "%s: удалено."
+      ],
+      "Actions for %s": [
+        "Действия: %s"
+      ],
+      "Move up": [
+        "Выше"
+      ],
+      "Move down": [
+        "Ниже"
+      ],
+      "Duplicate": [
+        "Дублировать"
+      ],
+      "Delete": [
+        "Удалить"
+      ],
+      "At most %d": [
+        "Не более %d"
+      ],
+      "Add: %s": [
+        "Добавить: %s"
+      ],
+      "You are not allowed to use the media library.": [
+        "У вас нет прав на использование медиатеки."
+      ],
+      "Choose a picture": [
+        "Выбрать изображение"
+      ],
+      "Point that stays visible": [
+        "Точка, которая всегда видна"
+      ],
+      "Replace": [
+        "Заменить"
+      ],
+      "Crop point": [
+        "Точка кадрирования"
+      ],
+      "Remove": [
+        "Убрать"
+      ],
+      "What the picture shows": [
+        "Что на изображении"
+      ],
+      "For people who cannot see it, and for search engines.": [
+        "Для тех, кто не может его увидеть, и для поисковых систем."
+      ],
+      "Only decoration": [
+        "Только украшение"
+      ],
+      "YouTube or Vimeo address": [
+        "Адрес YouTube или Vimeo"
+      ],
+      "Only YouTube and Vimeo addresses work here.": [
+        "Здесь работают только адреса YouTube и Vimeo."
+      ],
+      "Or choose a file": [
+        "Или выбрать файл"
+      ],
+      "Page sections": [
+        "Разделы страницы"
+      ],
+      "Build the page from ready designed sections; you only fill in words and pictures.": [
+        "Соберите страницу из готовых разделов; вам останется добавить только слова и изображения."
+      ],
+      "Ready page": [
+        "Готовая страница"
+      ],
+      "Formatting": [
+        "Форматирование"
+      ],
+      "Bold": [
+        "Полужирный"
+      ],
+      "Italic": [
+        "Курсив"
+      ],
+      "%d characters too long: the end will be cut off.": [
+        "Лишних символов: %d. Конец будет обрезан."
+      ],
+      "block title\u0004Page section": [
+        "Раздел страницы"
+      ],
+      "block description\u0004A ready designed part of a page: pick a type, fill in the words and pictures.": [
+        "Готовая часть страницы: выберите тип, добавьте слова и изображения."
+      ],
+      "block keyword\u0004section": [
+        "раздел"
+      ],
+      "block keyword\u0004page": [
+        "страница"
+      ]
+    }
+  }
+}

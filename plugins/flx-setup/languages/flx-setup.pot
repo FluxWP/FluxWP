@@ -142,19 +142,28 @@ msgstr ""
 msgid "Also select the required items: %s"
 msgstr ""
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr ""
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr ""
+
+msgid "Record not found."
+msgstr ""
+
 msgid "Preset not found."
 msgstr ""
 
 msgid "Migration not found."
 msgstr ""
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr ""
+
 msgid "%s activated."
 msgstr ""
 
 msgid "Settings synced (%s)"
-msgstr ""
-
-msgid "Record not found."
 msgstr ""
 
 msgid "Exported from %1$s on %2$s."
@@ -535,13 +544,25 @@ msgstr ""
 msgid "theme %s"
 msgstr ""
 
+msgid "Added"
+msgstr ""
+
+msgid "Changed"
+msgstr ""
+
+msgid "Same"
+msgstr ""
+
+msgid "Already filled, kept"
+msgstr ""
+
+msgid "Changed by hand, kept"
+msgstr ""
+
 msgid "Will be added"
 msgstr ""
 
 msgid "Will change"
-msgstr ""
-
-msgid "Same"
 msgstr ""
 
 msgid "Filled, kept"
@@ -643,10 +664,34 @@ msgstr ""
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr ""
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr ""
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr ""
 
 msgid "The \"%s\" option cannot be written by a preset."
+msgstr ""
+
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr ""
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr ""
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr ""
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr ""
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr ""
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr ""
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
 msgstr ""
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
@@ -844,6 +889,12 @@ msgstr ""
 msgid "Enter 1 to 365 days."
 msgstr ""
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
 msgid "Admin"
 msgstr ""
 
@@ -868,9 +919,6 @@ msgstr ""
 msgid "%s settings"
 msgstr ""
 
-msgid "Pages"
-msgstr ""
-
 msgid "Menus"
 msgstr ""
 
@@ -886,7 +934,13 @@ msgstr ""
 msgid "Colour palette, fonts and block styles"
 msgstr ""
 
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr ""
+
 msgid "The text is the same; the layout or other details differ."
+msgstr ""
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
 msgstr ""
 
 msgid "A page"
@@ -899,6 +953,36 @@ msgid "Value of the %s preset. Once applied, that preset's updates will not over
 msgstr ""
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
+msgstr ""
+
+msgid "From your site: %s"
+msgstr ""
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr ""
+
+msgid "The preset no longer has this section."
+msgstr ""
+
+msgid "You changed this text or setting yourself."
+msgstr ""
+
+msgid "new page"
+msgstr ""
+
+msgid "added below what is on your page"
+msgstr ""
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr ""
+
+msgid "your own page stays as it is"
+msgstr ""
+
+msgid "you deleted this page; it is not made again"
+msgstr ""
+
+msgid "you changed this page yourself"
 msgstr ""
 
 msgid "Site name"
@@ -1021,6 +1105,9 @@ msgstr ""
 msgid "Done."
 msgstr ""
 
+msgid "Step %1$d of %2$d is done."
+msgstr ""
+
 msgid "Applied: %d changes."
 msgstr ""
 
@@ -1090,12 +1177,183 @@ msgstr ""
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr ""
 
+msgid "Only pages and posts have a preview."
+msgstr ""
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr ""
+
+msgid "Look"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Spacing"
+msgstr ""
+
+msgid "Visibility"
+msgstr ""
+
+msgid "Link name"
+msgstr ""
+
+msgid "Change of the page \"%s\""
+msgstr ""
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr ""
+
+msgid "You are not allowed to edit the page of this change."
+msgstr ""
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr ""
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr ""
+
+msgid "A part of this change no longer fits the page:"
+msgstr ""
+
+msgid "New section"
+msgstr ""
+
+msgid "Section changes"
+msgstr ""
+
+msgid "Section moves"
+msgstr ""
+
+msgid "Section is removed"
+msgstr ""
+
+msgid "Everything on the page is replaced"
+msgstr ""
+
+msgid "Place %s"
+msgstr ""
+
+msgid "Whole page"
+msgstr ""
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr ""
+
+msgid "These parts do not work without the others:"
+msgstr ""
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Parent page"
+msgstr ""
+
+msgid "Page layout"
+msgstr ""
+
+msgid "Featured image"
+msgstr ""
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr ""
+
+msgid "cannot be read, skipped."
+msgstr ""
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr ""
+
+msgid "Order of the sections"
+msgstr ""
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "Leave empty to use the default server. https only."
+msgstr ""
+
+msgid "chosen in the site's settings"
+msgstr ""
+
+msgid "by its name"
+msgstr ""
+
+msgid "by its address"
+msgstr ""
+
+msgid "by its layout"
+msgstr ""
+
+msgid "by what is on it"
+msgstr ""
+
+msgid "About page"
+msgstr ""
+
+msgid "Contact page"
+msgstr ""
+
+msgid "Donation page"
+msgstr ""
+
+msgid "Privacy page"
+msgstr ""
+
+msgid "Cookie page"
+msgstr ""
+
+msgid "Shop page"
+msgstr ""
+
+msgid "you kept your own page last time"
+msgstr ""
+
+msgid "this preset made or filled it"
+msgstr ""
+
+msgid "(no title)"
+msgstr ""
+
+msgid "site name"
+msgstr ""
+
+msgid "tagline"
+msgstr ""
+
+msgid "site logo"
+msgstr ""
+
+msgid "site icon"
+msgstr ""
+
+msgid "shop address"
+msgstr ""
+
+msgid "sender of the shop emails"
+msgstr ""
+
+msgid "page \"%s\""
+msgstr ""
+
+msgid "header and footer"
+msgstr ""
+
+msgid "menu"
+msgstr ""
+
+msgid "widgets"
 msgstr ""
 
 msgid "Upload a PNG, JPG, WebP or GIF."

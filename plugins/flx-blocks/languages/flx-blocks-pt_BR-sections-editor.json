@@ -1,0 +1,273 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "pt_BR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      "This field is required.": [
+        "Este campo é obrigatório."
+      ],
+      "Link": [
+        "Link"
+      ],
+      "What to list": [
+        "O que listar"
+      ],
+      "Try again": [
+        "Tentar novamente"
+      ],
+      "The sections could not be loaded.": [
+        "Não foi possível carregar as seções."
+      ],
+      "Sections": [
+        "Seções"
+      ],
+      "Ready pages": [
+        "Páginas prontas"
+      ],
+      "Find a section": [
+        "Buscar uma seção"
+      ],
+      "No section with these words.": [
+        "Nenhuma seção com essas palavras."
+      ],
+      "Start with a ready page": [
+        "Começar com uma página pronta"
+      ],
+      "Add a section": [
+        "Adicionar uma seção"
+      ],
+      "Tone": [
+        "Tom"
+      ],
+      "Content": [
+        "Conteúdo"
+      ],
+      "Look": [
+        "Aparência"
+      ],
+      "Something is missing or too long": [
+        "Falta algo ou há texto longo demais"
+      ],
+      "Space above and below": [
+        "Espaço acima e abaixo"
+      ],
+      "None": [
+        "Nenhum"
+      ],
+      "Small": [
+        "Pequeno"
+      ],
+      "Normal": [
+        "Normal"
+      ],
+      "Large": [
+        "Grande"
+      ],
+      "Shown on": [
+        "Aparece em"
+      ],
+      "All screens": [
+        "Todas as telas"
+      ],
+      "Only large screens": [
+        "Só telas grandes"
+      ],
+      "Only phones": [
+        "Só celulares"
+      ],
+      "The preview could not be drawn. Your text is safe.": [
+        "Não foi possível gerar a prévia. Seu texto está seguro."
+      ],
+      "Nothing to show yet: fill in the fields on the right. Visitors see nothing here.": [
+        "Ainda não há nada para mostrar: preencha os campos à direita. Os visitantes não veem nada aqui."
+      ],
+      "Duplicate section": [
+        "Duplicar seção"
+      ],
+      "Delete section": [
+        "Excluir seção"
+      ],
+      "The preview is not up to date. Your text is safe.": [
+        "A prévia não está atualizada. Seu texto está seguro."
+      ],
+      "Page section": [
+        "Seção de página"
+      ],
+      "Pick what this part of the page should be, or start with a ready page.": [
+        "Escolha o que esta parte da página deve ser ou comece com uma página pronta."
+      ],
+      "Section “%s” is not available": [
+        "A seção “%s” não está disponível"
+      ],
+      "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here.": [
+        "O tema ou plugin que a exibe está desativado. O que foi escrito fica guardado e volta com ele; os visitantes não veem nada aqui."
+      ],
+      "The sections could not be loaded. Your text is safe; reload the page to try again.": [
+        "Não foi possível carregar as seções. Seu texto está seguro; recarregue a página para tentar de novo."
+      ],
+      "Choose…": [
+        "Escolher…"
+      ],
+      "How many": [
+        "Quantos"
+      ],
+      "Order": [
+        "Ordem"
+      ],
+      "Newest first": [
+        "Mais recentes primeiro"
+      ],
+      "Oldest first": [
+        "Mais antigos primeiro"
+      ],
+      "By title": [
+        "Por título"
+      ],
+      "By page order": [
+        "Pela ordem das páginas"
+      ],
+      "Only these categories": [
+        "Só estas categorias"
+      ],
+      "Flux Donate has no donation types yet.": [
+        "O Flux Donate ainda não tem tipos de doação."
+      ],
+      "There are no forms yet. Make one in Flux Forms.": [
+        "Ainda não há formulários. Crie um no Flux Forms."
+      ],
+      "none": [
+        "nenhum"
+      ],
+      "Choose an icon": [
+        "Escolher um ícone"
+      ],
+      "Remove the icon": [
+        "Remover o ícone"
+      ],
+      "Find an icon": [
+        "Buscar um ícone"
+      ],
+      "No icon with this name.": [
+        "Nenhum ícone com este nome."
+      ],
+      "This page is not there any more, or is not public.": [
+        "Esta página não existe mais ou não é pública."
+      ],
+      "choose a page or address": [
+        "escolher uma página ou endereço"
+      ],
+      "Choose a page or address": [
+        "Escolher uma página ou endereço"
+      ],
+      "Remove the link": [
+        "Remover o link"
+      ],
+      "Words of the link": [
+        "Texto do link"
+      ],
+      "Open in a new tab": [
+        "Abrir em nova aba"
+      ],
+      "%1$s moved to place %2$d.": [
+        "%1$s: movido para a posição %2$d."
+      ],
+      "%s deleted.": [
+        "%s: excluído."
+      ],
+      "Actions for %s": [
+        "Ações para %s"
+      ],
+      "Move up": [
+        "Mover para cima"
+      ],
+      "Move down": [
+        "Mover para baixo"
+      ],
+      "Duplicate": [
+        "Duplicar"
+      ],
+      "Delete": [
+        "Excluir"
+      ],
+      "At most %d": [
+        "No máximo %d"
+      ],
+      "Add: %s": [
+        "Adicionar: %s"
+      ],
+      "You are not allowed to use the media library.": [
+        "Você não tem permissão para usar a biblioteca de mídia."
+      ],
+      "Choose a picture": [
+        "Escolher uma imagem"
+      ],
+      "Point that stays visible": [
+        "Ponto que fica visível"
+      ],
+      "Replace": [
+        "Substituir"
+      ],
+      "Crop point": [
+        "Ponto de corte"
+      ],
+      "Remove": [
+        "Remover"
+      ],
+      "What the picture shows": [
+        "O que a imagem mostra"
+      ],
+      "For people who cannot see it, and for search engines.": [
+        "Para quem não pode vê-la e para os buscadores."
+      ],
+      "Only decoration": [
+        "Só decoração"
+      ],
+      "YouTube or Vimeo address": [
+        "Endereço do YouTube ou Vimeo"
+      ],
+      "Only YouTube and Vimeo addresses work here.": [
+        "Só endereços do YouTube e do Vimeo funcionam aqui."
+      ],
+      "Or choose a file": [
+        "Ou escolher um arquivo"
+      ],
+      "Page sections": [
+        "Seções de página"
+      ],
+      "Build the page from ready designed sections; you only fill in words and pictures.": [
+        "Monte a página com seções já desenhadas; você só preenche textos e imagens."
+      ],
+      "Ready page": [
+        "Página pronta"
+      ],
+      "Formatting": [
+        "Formatação"
+      ],
+      "Bold": [
+        "Negrito"
+      ],
+      "Italic": [
+        "Itálico"
+      ],
+      "%d characters too long: the end will be cut off.": [
+        "%d caracteres a mais: o final será cortado."
+      ],
+      "block title\u0004Page section": [
+        "Seção de página"
+      ],
+      "block description\u0004A ready designed part of a page: pick a type, fill in the words and pictures.": [
+        "Uma parte da página já desenhada: escolha um tipo e preencha textos e imagens."
+      ],
+      "block keyword\u0004section": [
+        "seção"
+      ],
+      "block keyword\u0004page": [
+        "página"
+      ]
+    }
+  }
+}

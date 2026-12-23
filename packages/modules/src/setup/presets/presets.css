@@ -49,6 +49,30 @@
 .flxkp-note{display:flex;gap:6px;color:var(--flux-warning);font-size:12.5px;line-height:1.4}
 .flxkp-note svg{flex:none;margin-top:2px}
 .flxkp-target{margin-top:4px;padding:2px 6px;border-radius:5px;background:var(--flux-surface2);color:var(--flux-text-muted);font-size:11.5px;overflow-wrap:anywhere}
+.flxkp-item__values[data-new]{grid-template-columns:minmax(0,1fr)}
+.flxkp-page{border-top:1px solid var(--flux-border)}
+.flxkp-page__head{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:12px 16px}
+.flxkp-page__head .chk{margin:0}
+.flxkp-page__body{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:0 8px;padding:0 0 12px}
+.flxkp-page__body[data-plain]{grid-template-columns:minmax(0,1fr)}
+.flxkp-page__text{padding:4px 16px 4px 50px}
+.flxkp-page .flxkp-item[data-part]{grid-template-columns:20px minmax(130px,1fr) minmax(0,2fr) minmax(112px,auto)}
+.flxkp-shot{padding:4px 16px 0 0}
+.flxkp-shot__frame{position:relative;height:172px;overflow:hidden;border:1px solid var(--flux-border);border-radius:8px;background:var(--flux-surface2)}
+.flxkp-shot__frame iframe{position:absolute;inset:0 auto auto 0;max-width:none;border:0;transform-origin:0 0;pointer-events:none;background:var(--flux-surface)}
+.flxkp-shot__frame>p{margin:0;padding:12px}
+.flxkp-shot__links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.flxkp-shot__links svg{width:12px;height:12px}
+.flxkp-places,.flxkp-details{margin:0;padding:0;list-style:none}
+.flxkp-places>li{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr);gap:6px 16px;align-items:center;margin:0;padding:9px 0;border-top:1px solid var(--flux-border)}
+.flxkp-places>li:first-child{border-top:0}
+.flxkp-places__what,.flxkp-places__how{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;overflow-wrap:anywhere}
+.flxkp-details{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 20px}
+.flxkp-details[data-off]{opacity:.55}
+.flxkp-details dt{color:var(--flux-text-muted);font-size:12px}
+.flxkp-details dd{margin:0;overflow-wrap:anywhere}
+.flxkp-details small{color:var(--flux-text-muted)}
+.flxkp-bar>.flxkp-progress{flex:1 0 100%}
 .flx-reui .flxkp-more{width:100%;border-top:1px solid var(--flux-border);border-radius:0}
 .flxkp-swatch{display:inline-block;flex:none;width:20px;height:20px;border:1px solid var(--flux-border);border-radius:6px;vertical-align:middle}
 .flxkp-color{display:inline-flex;align-items:center;gap:8px}
@@ -100,6 +124,13 @@
   body.flxa-has-bottom .flxkp-bar{bottom:calc(67px + env(safe-area-inset-bottom))} /* Flux Admin's bar at the bottom of a phone. */
   .flxkp-item,.flxkp-item[data-part]{grid-template-columns:20px minmax(0,1fr);padding:12px}
   .flxkp-item[data-part]{padding-inline-start:26px}
+  .flxkp-page .flxkp-item[data-part]{grid-template-columns:20px minmax(0,1fr)}
+  .flxkp-page__head{padding:12px}
+  .flxkp-page__body{grid-template-columns:minmax(0,1fr)}
+  .flxkp-page__text{padding-inline-start:12px}
+  .flxkp-shot{order:-1;padding:0 12px 8px}
+  .flxkp-shot__frame{height:210px}
+  .flxkp-places>li{grid-template-columns:minmax(0,1fr)}
   .flxkp-item__what{grid-column:2}
   .flxkp-item__values{grid-column:2;margin-top:4px}
   .flxkp-item__status{grid-column:2;flex-flow:row wrap;align-items:center;justify-content:space-between;margin-top:4px}

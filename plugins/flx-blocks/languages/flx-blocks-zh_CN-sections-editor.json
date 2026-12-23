@@ -1,0 +1,273 @@
+{
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "zh_CN",
+        "plural-forms": "nplurals=1; plural=0;"
+      },
+      "This field is required.": [
+        "此字段为必填项。"
+      ],
+      "Link": [
+        "链接"
+      ],
+      "What to list": [
+        "要列出的内容"
+      ],
+      "Try again": [
+        "重试"
+      ],
+      "The sections could not be loaded.": [
+        "无法加载区块。"
+      ],
+      "Sections": [
+        "区块"
+      ],
+      "Ready pages": [
+        "现成页面"
+      ],
+      "Find a section": [
+        "查找区块"
+      ],
+      "No section with these words.": [
+        "没有包含这些词的区块。"
+      ],
+      "Start with a ready page": [
+        "从现成页面开始"
+      ],
+      "Add a section": [
+        "添加区块"
+      ],
+      "Tone": [
+        "色调"
+      ],
+      "Content": [
+        "内容"
+      ],
+      "Look": [
+        "外观"
+      ],
+      "Something is missing or too long": [
+        "有内容缺失或过长"
+      ],
+      "Space above and below": [
+        "上下间距"
+      ],
+      "None": [
+        "无"
+      ],
+      "Small": [
+        "小"
+      ],
+      "Normal": [
+        "正常"
+      ],
+      "Large": [
+        "大"
+      ],
+      "Shown on": [
+        "显示于"
+      ],
+      "All screens": [
+        "所有屏幕"
+      ],
+      "Only large screens": [
+        "仅大屏幕"
+      ],
+      "Only phones": [
+        "仅手机"
+      ],
+      "The preview could not be drawn. Your text is safe.": [
+        "无法生成预览。您的文字是安全的。"
+      ],
+      "Nothing to show yet: fill in the fields on the right. Visitors see nothing here.": [
+        "还没有可显示的内容：请填写右侧的字段。访客在这里看不到任何内容。"
+      ],
+      "Duplicate section": [
+        "复制区块"
+      ],
+      "Delete section": [
+        "删除区块"
+      ],
+      "The preview is not up to date. Your text is safe.": [
+        "预览不是最新的。您的文字是安全的。"
+      ],
+      "Page section": [
+        "页面区块"
+      ],
+      "Pick what this part of the page should be, or start with a ready page.": [
+        "选择页面这一部分的用途，或从现成页面开始。"
+      ],
+      "Section “%s” is not available": [
+        "区块“%s”不可用"
+      ],
+      "The theme or plugin that draws it is off. What was written is kept and comes back with it; visitors see nothing here.": [
+        "显示它的主题或插件已关闭。所写内容会保留，并在重新启用后恢复；访客在这里看不到任何内容。"
+      ],
+      "The sections could not be loaded. Your text is safe; reload the page to try again.": [
+        "无法加载区块。您的文字是安全的；请重新加载页面再试一次。"
+      ],
+      "Choose…": [
+        "选择…"
+      ],
+      "How many": [
+        "数量"
+      ],
+      "Order": [
+        "排序"
+      ],
+      "Newest first": [
+        "最新的在前"
+      ],
+      "Oldest first": [
+        "最早的在前"
+      ],
+      "By title": [
+        "按标题"
+      ],
+      "By page order": [
+        "按页面顺序"
+      ],
+      "Only these categories": [
+        "仅限这些分类"
+      ],
+      "Flux Donate has no donation types yet.": [
+        "Flux Donate 还没有捐款类型。"
+      ],
+      "There are no forms yet. Make one in Flux Forms.": [
+        "还没有表单。请在 Flux Forms 中创建一个。"
+      ],
+      "none": [
+        "无"
+      ],
+      "Choose an icon": [
+        "选择图标"
+      ],
+      "Remove the icon": [
+        "移除图标"
+      ],
+      "Find an icon": [
+        "查找图标"
+      ],
+      "No icon with this name.": [
+        "没有这个名称的图标。"
+      ],
+      "This page is not there any more, or is not public.": [
+        "此页面已不存在或不是公开的。"
+      ],
+      "choose a page or address": [
+        "选择页面或地址"
+      ],
+      "Choose a page or address": [
+        "选择页面或地址"
+      ],
+      "Remove the link": [
+        "移除链接"
+      ],
+      "Words of the link": [
+        "链接文字"
+      ],
+      "Open in a new tab": [
+        "在新标签页中打开"
+      ],
+      "%1$s moved to place %2$d.": [
+        "%1$s已移到第 %2$d 位。"
+      ],
+      "%s deleted.": [
+        "%s已删除。"
+      ],
+      "Actions for %s": [
+        "%s 的操作"
+      ],
+      "Move up": [
+        "上移"
+      ],
+      "Move down": [
+        "下移"
+      ],
+      "Duplicate": [
+        "复制"
+      ],
+      "Delete": [
+        "删除"
+      ],
+      "At most %d": [
+        "最多 %d"
+      ],
+      "Add: %s": [
+        "添加：%s"
+      ],
+      "You are not allowed to use the media library.": [
+        "您无权使用媒体库。"
+      ],
+      "Choose a picture": [
+        "选择图片"
+      ],
+      "Point that stays visible": [
+        "始终可见的点"
+      ],
+      "Replace": [
+        "替换"
+      ],
+      "Crop point": [
+        "裁剪中心"
+      ],
+      "Remove": [
+        "移除"
+      ],
+      "What the picture shows": [
+        "图片显示了什么"
+      ],
+      "For people who cannot see it, and for search engines.": [
+        "供看不到图片的人和搜索引擎使用。"
+      ],
+      "Only decoration": [
+        "仅作装饰"
+      ],
+      "YouTube or Vimeo address": [
+        "YouTube 或 Vimeo 地址"
+      ],
+      "Only YouTube and Vimeo addresses work here.": [
+        "此处只能使用 YouTube 和 Vimeo 地址。"
+      ],
+      "Or choose a file": [
+        "或选择文件"
+      ],
+      "Page sections": [
+        "页面区块"
+      ],
+      "Build the page from ready designed sections; you only fill in words and pictures.": [
+        "用设计好的区块搭建页面；您只需填写文字和图片。"
+      ],
+      "Ready page": [
+        "现成页面"
+      ],
+      "Formatting": [
+        "格式"
+      ],
+      "Bold": [
+        "粗体"
+      ],
+      "Italic": [
+        "斜体"
+      ],
+      "%d characters too long: the end will be cut off.": [
+        "超出 %d 个字符：末尾将被截断。"
+      ],
+      "block title\u0004Page section": [
+        "页面区块"
+      ],
+      "block description\u0004A ready designed part of a page: pick a type, fill in the words and pictures.": [
+        "设计好的页面部分：选择类型，填写文字和图片。"
+      ],
+      "block keyword\u0004section": [
+        "区块"
+      ],
+      "block keyword\u0004page": [
+        "页面"
+      ]
+    }
+  }
+}

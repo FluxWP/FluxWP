@@ -86,6 +86,19 @@ function flx_mobile_menu_actions( $html ) {
 }
 add_filter( 'render_block_core/navigation', 'flx_mobile_menu_actions' );
 
+/** Word on the button that opens the menu (parts/base.css), in the visitor's language. */
+add_filter(
+	'render_block_core/navigation',
+	static function ( $html ) {
+		$tags = new WP_HTML_Tag_Processor( (string) $html );
+		if ( ! $tags->next_tag( array( 'class_name' => 'wp-block-navigation__responsive-container-open' ) ) ) {
+			return $html;
+		}
+		$tags->set_attribute( 'data-label', __( 'Menu', 'fluxwp' ) );
+		return $tags->get_updated_html();
+	}
+);
+
 /**
  * WooCommerce kendi hesap/sepet bloklarını header'a otomatik ekliyor (menü ile arama arasına,
  * birbirinden uzak). Tema bunları "Hesap ve Sepet" bloğu ile kendisi yerleştirir.

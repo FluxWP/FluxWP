@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 1.18.3
+
+- Flux Blocks sayfa bölümlerinin yazıları ve görselleri okunur: otomatik açıklama, paylaşım görseli, SEO kontrolü (başlıklar, alt metinler, kelime sayısı) ve soru cevap bölümünden FAQ verisi. Başka eklentiler `flxseo_faq_items` filtresiyle soru ekleyebilir.
+- Bölümle başlayan sayfada başlık (H1) bölümün içindedir; SEO kontrolü bunu artık hata saymıyor.
+
 ## 1.18.2
 
 - Ekranlar panelin renklerini birebir kullanıyor: düğme, menü, sekme ve satırların üzerinde, basılı, seçili ve odak halleri her yerde aynı. Koyu temada kart ve alanlar çevresiyle aynı tonda; telefonda açılır menüler alttan tam genişlikte açılır.

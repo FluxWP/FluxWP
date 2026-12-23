@@ -3,29 +3,26 @@
 import { useMemo, useState } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useFlxQuery } from '@fluxwp/graphql/react';
-import { FlxSetupPresetApply, FlxSetupPresetPreview, FlxSetupPresetRevert } from '@fluxwp/graphql/operations';
+import { FlxSetupPresetApply, FlxSetupPresetPreview, FlxSetupPresetRevert, FlxSetupPresets } from '@fluxwp/graphql/operations';
 import type { FlxSetupPresetPreviewQuery, FlxSetupPresetStatus } from '@fluxwp/graphql/types';
 import { Check, Empty } from '@fluxwp/ui';
-import { Alert, AlertAction, AlertDescription, AlertTitle, Badge, Button, Card, Segmented, Skeleton, Stat, StatGroup, type BadgeProps } from '@fluxwp/ui/reui';
-import { ArrowLeft, ArrowRight, ChevronDown, CircleCheck, CircleX, ListChecks, TriangleAlert, Undo2 } from 'lucide-react';
+import { Alert, AlertAction, AlertDescription, AlertTitle, Button, Card, Segmented, Skeleton, Stat, StatGroup } from '@fluxwp/ui/reui';
+import { ArrowLeft, ChevronDown, CircleCheck, CircleX, ListChecks, TriangleAlert, Undo2 } from 'lucide-react';
 import { errorText } from '../shared';
-import type { Translate } from '../i18n';
+import { PresetChoices, type PageChoices } from './Choices';
+import { PageBlock, type LinkAsk } from './Page';
 import { previewHash, tabHash, type PreviewOf } from './route';
-import { Refused, usePresets, useSend } from './shared';
-import { Swatch, Value, type PreviewRow } from './Value';
+import { isProtected, Row, statusLabel, type RowProps } from './Row';
+import { RunBar } from './RunBar';
+import { Refused, useFollow, usePresets, useSend } from './shared';
+import { Unfinished } from './Unfinished';
+import { Swatch, type PreviewRow } from './Value';
 
 type Group = FlxSetupPresetPreviewQuery['flxSetupPresetPreview']['groups'][number];
 type Result = { kind: 'success' | 'error'; text: string; run: string | null; problems: readonly string[]; missing: readonly PreviewRow[] };
 
 /** A group longer than this starts with only its first rows. */
 const FIRST_ROWS = 10;
-
-/** Kept values: written only when someone asks for each of them. */
-const isProtected = (r: PreviewRow) => r.status === 'MANUAL' || r.status === 'KEEP';
-
-const BADGE: Record<FlxSetupPresetStatus, NonNullable<BadgeProps['variant']>> = { ADD: 'success-light', CHANGE: 'primary-light', MANUAL: 'warning-light', KEEP: 'outline', SAME: 'outline' };
-const statusLabel = (s: FlxSetupPresetStatus, t: Translate): string =>
-  s === 'ADD' ? t('Will be added') : s === 'CHANGE' ? t('Will change') : s === 'MANUAL' ? t('Changed manually, skipped') : s === 'KEEP' ? t('Filled, kept') : t('Same');
 
 export function PresetPreview({ of }: { of: PreviewOf }) {
   const { t, go, toast, refresh } = usePresets();
@@ -37,8 +34,16 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
   const [forced, setForced] = useState<ReadonlySet<string>>(new Set());
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState<'' | 'apply' | 'undo'>('');
-  const vars = { kind: of.kind, id: of.id, update: of.update || null, mode: of.mode, same: same || null };
-  const q = useFlxQuery(FlxSetupPresetPreview, vars, { placeholderData: keepPreviousData, staleTime: 0 });
+  const [places, setPlaces] = useState<PageChoices>({});
+  const [ownDetails, setOwnDetails] = useState<boolean | null>(null);
+  const [steps, follow] = useFollow();
+  const overview = useFlxQuery(FlxSetupPresets, {});
+  const preset = of.kind === 'PRESET' ? overview.data?.flxSetupPresets.presets.find((x) => x.id === of.id) : undefined;
+  // A site with content of its own is asked first, with its own name and address filled in; an empty one takes the preset as it is.
+  const siteData = of.kind === 'PRESET' && (ownDetails ?? overview.data?.flxSetupPresets.siteFilled ?? false);
+  const choices = of.kind === 'PRESET' ? { pages: Object.entries(places).map(([key, c]) => ({ key, mode: c.mode, pageId: c.pageId || null })), siteData, variant: of.start || null } : {};
+  const vars = { kind: of.kind, id: of.id, update: of.update || null, mode: of.mode, same: same || null, pages: null, siteData: null, variant: null, ...choices };
+  const q = useFlxQuery(FlxSetupPresetPreview, vars, { placeholderData: keepPreviousData, staleTime: 0, enabled: of.kind !== 'PRESET' || !overview.isLoading });
   const p = q.data?.flxSetupPresetPreview;
   const rows = useMemo(() => (p?.groups ?? []).flatMap((g) => g.rows), [p]);
 
@@ -49,24 +54,32 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
     for (const r of list) {
       if (isProtected(r)) nextForced[on ? 'add' : 'delete'](r.target);
       else nextOut[on ? 'delete' : 'add'](r.target);
+      // A section needs the page it stands on.
+      if (on && r.parent) nextOut.delete(r.parent);
     }
     setOut(nextOut);
     setForced(nextForced);
   };
   const chosen = rows.filter(isOn);
+  const ask: LinkAsk = {
+    kind: of.kind,
+    id: of.id,
+    update: of.update || null,
+    mode: of.mode,
+    selected: chosen.filter((x) => !isProtected(x)).map((x) => x.target),
+    force: chosen.filter(isProtected).map((x) => x.target),
+    // Every page goes along, so what is written is what is shown here.
+    ...(of.kind === 'PRESET' ? { ...choices, pages: (p?.pages ?? []).map((x) => ({ key: x.key, mode: x.mode, pageId: x.pageId || null })) } : {}),
+  };
 
   const apply = async () => {
     setBusy('apply');
     setResult(null);
     try {
-      const force = chosen.filter(isProtected).map((r) => r.target);
-      const r = await send(
-        FlxSetupPresetApply,
-        { input: { kind: of.kind, id: of.id, update: of.update || null, mode: of.mode, selected: chosen.filter((x) => !isProtected(x)).map((x) => x.target), force } },
-        (x) => x.flxSetupPresetApply,
-      );
+      const r = await follow(() => send(FlxSetupPresetApply, { input: { ...ask, base: p?.base || null } }, (x) => x.flxSetupPresetApply));
       setResult({ kind: 'success', text: r.message ?? t('Done.'), run: r.run ?? null, problems: r.problems ?? [], missing: [] });
       setForced(new Set());
+      setPlaces({});
       setFilter(null);
     } catch (e) {
       const text = errorText(e, t('The action could not be completed.'));
@@ -99,6 +112,15 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
         <ArrowLeft />
       </Button>
       <h2>{p?.title ?? t('Preview')}</h2>
+      {preset && preset.variants.length > 1 && (
+        <Segmented
+          aria-label={t('Start')}
+          value={of.start || preset.variant}
+          disabled={!!busy}
+          onValueChange={(start) => go(previewHash({ ...of, start, same }))}
+          options={preset.variants.map((v) => ({ value: v.id, label: v.name, title: v.description }))}
+        />
+      )}
       {of.kind === 'PRESET' && (
         <Segmented
           aria-label={t('How to treat existing values')}
@@ -122,6 +144,7 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
     return (
       <div className="flxkp-stack">
         {head}
+        <Unfinished />
         {q.error ? (
           <Alert variant="destructive">
             <CircleX />
@@ -155,13 +178,18 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
     if (s === 'SAME') setSame(true);
     setFilter(s);
   };
-  const groups = p.groups.map((g) => ({ ...g, rows: filter ? g.rows.filter((r) => r.status === filter) : g.rows })).filter((g) => g.rows.length);
+  // A section that passes the filter brings its page along, as its heading.
+  const passes = (g: Group, r: PreviewRow) => r.status === filter || g.rows.some((x) => x.parent === r.target && x.status === filter);
+  const groups = p.groups.map((g) => ({ ...g, rows: filter ? g.rows.filter((r) => passes(g, r)) : g.rows })).filter((g) => g.rows.length);
   const changes = rows.filter((r) => r.status === 'ADD' || r.status === 'CHANGE');
-  const kept = rows.filter(isProtected);
+  const left = new Set(p.pages.filter((x) => x.mode === 'SKIP').map((x) => 'content:page:' + x.key));
+  const locked = (r: PreviewRow) => left.has(r.target);
+  const kept = rows.filter((r) => isProtected(r) && !locked(r));
 
   return (
     <div className="flxkp-stack" aria-busy={q.isFetching}>
       {head}
+      {!busy && <Unfinished />}
       {result && (
         <Alert variant={result.kind === 'success' ? 'success' : 'destructive'} role={result.kind === 'success' ? 'status' : 'alert'}>
           {result.kind === 'success' ? <CircleCheck /> : <CircleX />}
@@ -202,6 +230,7 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
           )}
         </Alert>
       )}
+      <PresetChoices preview={p} choices={places} onPage={(key, c) => setPlaces({ ...places, [key]: c })} siteData={siteData} onSiteData={setOwnDetails} busy={!!busy || q.isPlaceholderData} t={t} />
       <StatGroup>
         {counts.map(([s, n]) =>
           n || s === 'ADD' || s === 'CHANGE' ? (
@@ -245,19 +274,20 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
         </Check>
       </div>
       {groups.map((g) => (
-        <PreviewGroup key={g.key + (filter ?? '')} group={g} isOn={isOn} setRows={setRows} busy={!!busy} t={t} />
+        <PreviewGroup key={g.key + (filter ?? '')} group={g} ask={ask} isOn={isOn} setRows={setRows} locked={locked} busy={!!busy} t={t} />
       ))}
       {!groups.length && !q.isFetching && (
         <Card>
           <Empty
             icon={<ListChecks size={28} aria-hidden="true" />}
-            title={filter ? t('No rows with this status') : t('Nothing to change')}
-            body={filter ? '' : t('The site already has every value.')}
+            title={filter ? t('No rows with this status') : of.kind === 'PATCH' ? t('Nothing is waiting here') : t('Nothing to change')}
+            body={filter ? '' : of.kind === 'PATCH' ? t('This change was already decided. What was applied is in the history.') : t('The site already has every value.')}
           />
         </Card>
       )}
       {(changes.length > 0 || kept.length > 0) && (
         <div className="flxkp-bar">
+          {steps && <RunBar state={steps} t={t} />}
           <Button type="button" disabled={!!busy || !chosen.length || q.isPlaceholderData} onClick={() => void apply()}>
             {busy === 'apply' ? t('Applying…') : t('Apply selected changes (%d)', chosen.length)}
           </Button>
@@ -274,21 +304,14 @@ export function PresetPreview({ of }: { of: PreviewOf }) {
   );
 }
 
-interface RowProps {
-  isOn: (r: PreviewRow) => boolean;
-  setRows: (list: readonly PreviewRow[], on: boolean) => void;
-  busy: boolean;
-  t: Translate;
-}
-
-function PreviewGroup({ group: g, ...row }: RowProps & { group: Group }) {
+function PreviewGroup({ group: g, ask, ...row }: RowProps & { group: Group; ask: LinkAsk }) {
   const { isOn, setRows, busy, t } = row;
   const [open, setOpen] = useState(true);
-  const [all, setAll] = useState(g.rows.length <= FIRST_ROWS + 3);
+  const [all, setAll] = useState(g.rows.filter((r) => !r.parent).length <= FIRST_ROWS + 3);
   const colors = g.rows.filter((r) => r.new.kind === 'COLOR' && !r.note);
-  // A part of a page follows its page, whatever order the preset file has them in.
+  // A part of a page stands below its page, whatever order the preset file has them in.
   const rest = g.rows.filter((r) => !colors.includes(r));
-  const list = rest.filter((r) => !r.parent || !rest.some((x) => x.target === r.parent)).flatMap((r) => [r, ...rest.filter((x) => x.parent === r.target)]);
+  const list = rest.filter((r) => !r.parent || !rest.some((x) => x.target === r.parent));
   const changes = g.rows.filter((r) => r.status === 'ADD' || r.status === 'CHANGE');
   const on = g.rows.filter(isOn).length;
   const shown = all ? list : list.slice(0, FIRST_ROWS);
@@ -315,9 +338,10 @@ function PreviewGroup({ group: g, ...row }: RowProps & { group: Group }) {
               ))}
             </div>
           )}
-          {shown.map((r) => (
-            <Row key={r.target} row={r} {...row} />
-          ))}
+          {shown.map((r) => {
+            const parts = rest.filter((x) => x.parent === r.target);
+            return parts.length || r.canPreview ? <PageBlock key={r.target} page={r} parts={parts} ask={ask} {...row} /> : <Row key={r.target} row={r} {...row} />;
+          })}
           {!all && (
             <Button type="button" variant="ghost" className="flxkp-more" onClick={() => setAll(true)}>
               {t('Show %d more', list.length - FIRST_ROWS)}
@@ -326,50 +350,6 @@ function PreviewGroup({ group: g, ...row }: RowProps & { group: Group }) {
         </>
       )}
     </Card>
-  );
-}
-
-function Row({ row: r, isOn, setRows, busy, t }: RowProps & { row: PreviewRow }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="flxkp-item" data-status={r.status} data-part={r.parent ? '' : undefined} data-off={r.status !== 'SAME' && !isOn(r) ? '' : undefined}>
-      <div className="flxkp-item__pick">
-        {!isProtected(r) && r.status !== 'SAME' && <Check checked={isOn(r)} disabled={busy} aria-label={t('Select %s', r.what)} onChange={(v) => setRows([r], v)} />}
-      </div>
-      <div className="flxkp-item__what">
-        <Button type="button" variant="ghost" size={null} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <strong>{r.what}</strong>
-          <ChevronDown className={open ? 'flxkp-up' : ''} aria-hidden="true" />
-        </Button>
-        {r.detail && <span className="flxkp-muted">{r.detail}</span>}
-        {r.note && (
-          <span className="flxkp-note">
-            <TriangleAlert size={14} aria-hidden="true" />
-            {r.note}
-          </span>
-        )}
-        {open && <code className="flxkp-target">{r.target}</code>}
-      </div>
-      <div className="flxkp-item__values">
-        <div>
-          <span className="flxkp-label">{t('Now')}</span>
-          <Value value={r.old} t={t} />
-        </div>
-        <ArrowRight size={16} aria-hidden="true" />
-        <div>
-          <span className="flxkp-label">{t('New')}</span>
-          <Value value={r.new} t={t} />
-        </div>
-      </div>
-      <div className="flxkp-item__status">
-        <Badge variant={BADGE[r.status]}>{statusLabel(r.status, t)}</Badge>
-        {isProtected(r) && (
-          <Check checked={isOn(r)} disabled={busy} onChange={(v) => setRows([r], v)}>
-            {t('Apply anyway')}
-          </Check>
-        )}
-      </div>
-    </div>
   );
 }
 

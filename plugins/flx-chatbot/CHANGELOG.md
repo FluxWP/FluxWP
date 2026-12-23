@@ -5,6 +5,10 @@
 - Ayarlar ve Site sohbetleri ekranları panelin ortak bileşenlerine geçti: alanlar, anahtarlar, seçim kartları, düğmeler, etiketler ve onay pencereleri diğer FluxWP ekranlarıyla aynı görünür ve klavyeyle aynı çalışır. Önizlemedeki sohbet penceresi değişmedi; ziyaretçinin gördüğü renkleri gösterir.
 - Site sohbetleri: telefonda sohbet başlığı düğmelerin altında kalmaz, sohbet listesi alınamazsa neden görünür, yanıt gönderilince yazı alanı eski boyuna döner. Arapça mesajlar kendi yönünde dizilir.
 
+## 0.7.8
+
+- Sohbet botu Flux Blocks sayfa bölümlerindeki yazıları da okur; bölümlerle kurulan sayfalar bilgi kaynağı olarak eksik kalmaz.
+
 ## 0.7.7
 
 - Ayarlar ekranı medya kütüphanesini beklemeden, sayfa yenilenmeden açılır.

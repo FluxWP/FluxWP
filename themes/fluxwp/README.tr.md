@@ -25,6 +25,18 @@
 
 **Yayında / WooCommerce ayarını izle** seçeneği tema engelini kaldırır. WooCommerce'in *yalnızca mağaza sayfaları* seçeneği diğer sayfaları açık bırakır; kısıtlanan sayfalar ortak tasarımı kullanır, özel ön izleme bağlantıları çalışır. Yönetim, giriş, REST/AJAX ve ödeme bildirimleri normal çalışır. Bu özellik ön yüz bekleme sayfasıdır; özel dosya saklama veya erişim yetkilendirmesinin yerine geçmez. Görünürlük ve metin kaydedilince desteklenen sayfa önbellekleri temizlenir.
 
+## Üst bölüm, alt bölüm ve bölümlü sayfalar
+
+Flux Blocks 0.6 ve sonrasıyla **Site Düzenleyici › Desenler › Üst bölüm / Alt bölüm** altında hazır düzenler vardır: üst bölüm *klasik*, *logo ortada*, *iletişim şeridi ve menü*, *saydam*; alt bölüm *sütunlar*, *sade*, *geniş*. Yazılar ve iletişim bilgileri kurum profilinden, menüler WordPress'ten gelir. Siz değiştirmedikçe site kendi üst ve alt bölümünü korur; Flux Blocks kapalıysa temanınkiler gösterilir. Saydam üst bölüm, ilk bölümün üstüne yalnız yazıları okunabiliyorsa gelir.
+
+`flx/section` bloklarından kurulan sayfa tam genişlik şablonuyla açılır ve her zaman tek H1 taşır.
+
+## Renkler, stiller ve betikler
+
+- Kurum profilindeki renkler, en az 4,5:1 kontrastla site paletine dönüşür. **Stiller**'de elle seçilen her şey önceliklidir. `flx_brand_palette` filtresiyle kapatılır.
+- CSS `assets/css/parts/*.css`, JS `assets/js/*.js` içinde yazılır; sayfaların yüklediği dosyaları `python3 tools/css.py` üretir (denetim için `--check`). Sayfaya `base` ve sınıf adları HTML'inde geçen parçalar gelir. Kurallar `tools/css.py` ve `inc/assets.php` başında yazılıdır.
+- `tools/tests/theme`, bir değişikliğin önce ve sonra görünüşünü karşılaştırır.
+
 ## Ön ayarlar
 
 [FluxWP Panel](../../plugins/flx-setup/README.tr.md) etkinken **Görünüm › Tema Ayarları › Ön ayarlar** bir ön ayar (`flx-preset/1`) uygular: kurum profili, ayarlar, şablonlar, header, footer, desenler, sayfalar, ürünler ve menüler. Ön ayar tüm siteyi yeniden kurabilir; örneğin [FluxWP Extras](https://github.com/FluxWP/wp-extras) ön ayarları bu temayı dernek sitesine çevirir. Ön ayar güncellemeleri elle yaptığınız değişikliklerin üzerine yazmaz.

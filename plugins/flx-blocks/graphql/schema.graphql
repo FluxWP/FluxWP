@@ -414,6 +414,246 @@ type FlxBlocksSiteStyles {
   styles: [FlxBlocksAsset!]!
 }
 
+"""A part of a page, in order."""
+type FlxPageItem {
+  """Anchor for links to it."""
+  anchor: String!
+  """Its data; the type says which fields there are."""
+  data: FlxJSON!
+  """Hidden on mobile or desktop; empty: shown everywhere."""
+  hide: String!
+  """Place on the page, from 0."""
+  index: Int!
+  """Name of the section on this page; empty for another block."""
+  key: String!
+  """Section or another block."""
+  kind: FlxPageItemKind!
+  """False when the plugin or theme that has this type is off."""
+  known: Boolean!
+  """Look."""
+  look: String!
+  """Block name."""
+  name: String!
+  """Space above and below: none, s, m or l."""
+  pad: String!
+  """Its words in one line."""
+  summary: String!
+  """What people call it: its heading, else its type."""
+  title: String!
+  """Tone."""
+  tone: String!
+  """Section type."""
+  type: String!
+}
+
+"""What a part of a page is."""
+enum FlxPageItemKind {
+  """Another block; only its name and a few words are given."""
+  BLOCK
+  """A section with data."""
+  SECTION
+}
+
+"""A page as a list of sections."""
+type FlxPageSections {
+  """Fingerprint of the content; send it back when changing the page."""
+  base: String!
+  """Sections and other blocks in order."""
+  items: [FlxPageItem!]!
+  """Page ID."""
+  postId: Int!
+  """Post type."""
+  postType: String!
+  """Post status."""
+  status: String!
+  """Page title."""
+  title: String!
+  """Address."""
+  url: String!
+}
+
+"""Input for the flxPageSectionsPatch mutation."""
+input FlxPageSectionsPatchInput {
+  """
+  `base` of the page that was read; needed to write. A different one gives CONFLICT.
+  """
+  base: String
+  """
+  This is an ID that can be passed to a mutation by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """Only check and say what would change (default: true)."""
+  dry: Boolean
+  """Operations, in order."""
+  ops: [FlxSectionOpInput!]!
+  """Page or post ID."""
+  postId: Int!
+  """
+  With dry: also make a link that shows the page with the change (once, for an hour, for this user).
+  """
+  preview: Boolean
+}
+
+"""The payload for the flxPageSectionsPatch mutation."""
+type FlxPageSectionsPatchPayload {
+  """Fingerprint of the page now."""
+  base: String
+  """What changes, in words."""
+  changes: [FlxSectionChange!]!
+  """
+  If a &#039;clientMutationId&#039; input is provided to the mutation, it will be returned as output on the mutation. This ID can be used by the client to track the progress of mutations and catch possible duplicate mutation submissions.
+  """
+  clientMutationId: String
+  """
+  Input problems to show next to the form fields. Empty when the mutation succeeded.
+  """
+  errors: [FlxUserError!]!
+  """The page after the change."""
+  items: [FlxPageItem!]!
+  """Preview link, when asked for."""
+  previewUrl: String
+  """What to know before saving, e.g. that somebody has the page open."""
+  warnings: [String!]!
+  """The page was saved."""
+  written: Boolean!
+}
+
+"""One difference a change makes, in words."""
+type FlxSectionChange {
+  """New value, short."""
+  after: String!
+  """Old value, short."""
+  before: String!
+  """Section; empty for other blocks."""
+  key: String!
+  """What happened."""
+  kind: FlxSectionChangeKind!
+  """In words."""
+  message: String!
+  """Field (&quot;items.2.title&quot;); empty for the whole section."""
+  path: String!
+}
+
+"""What happened to a section."""
+enum FlxSectionChangeKind {
+  """Added."""
+  ADD
+  """Moved."""
+  MOVE
+  """Removed."""
+  REMOVE
+  """Changed."""
+  UPDATE
+}
+
+"""A look or a tone a section can have."""
+type FlxSectionChoice {
+  """Value to send."""
+  key: String!
+  """Name for people."""
+  label: String!
+}
+
+"""A section of a new page."""
+input FlxSectionInput {
+  """Anchor for links to it."""
+  anchor: String
+  """Its data, as the JSON Schema of the type says."""
+  data: FlxJSON
+  """mobile, desktop or empty."""
+  hide: String
+  """Name of the section on this page."""
+  key: String
+  """Look; left out: the first one."""
+  look: String
+  """Space above and below: none, s, m or l."""
+  pad: String
+  """Tone; left out: the first one."""
+  tone: String
+  """Section type."""
+  type: String!
+}
+
+"""A change to a page. Which fields count depends on `op`."""
+input FlxSectionOpInput {
+  """Place: after this section."""
+  after: String
+  """Anchor for links to it."""
+  anchor: String
+  """Place: number from 0."""
+  at: Int
+  """Place: before this section."""
+  before: String
+  """
+  ADD: all data. UPDATE: only the fields that change; null clears one, "items.2.title" changes one field of an item.
+  """
+  data: FlxJSON
+  """mobile, desktop or empty."""
+  hide: String
+  """Section to change; for ADD: the name of the new one."""
+  key: String
+  """Look; left out: the first one."""
+  look: String
+  """What to do."""
+  op: FlxSectionOpKind!
+  """Space above and below: none, s, m or l."""
+  pad: String
+  """The new content (REPLACE_ALL)."""
+  sections: [FlxSectionInput!]
+  """Tone; left out: the first one."""
+  tone: String
+  """Section type (ADD)."""
+  type: String
+}
+
+"""Operation on a page."""
+enum FlxSectionOpKind {
+  """Add a section: type, look, tone, data and a place."""
+  ADD
+  """Move a section: key and a place."""
+  MOVE
+  """Remove a section: key."""
+  REMOVE
+  """Replace the whole content: sections."""
+  REPLACE_ALL
+  """Change a section: key and what changes."""
+  UPDATE
+}
+
+"""A kind of section a page can be made of."""
+type FlxSectionType {
+  """Group: intro, content, trust or action."""
+  category: String!
+  """What it is for."""
+  description: String!
+  """Sample `data`."""
+  example: FlxJSON!
+  """
+  Fields as the editor form shows them: type, label, help, limits, default, visibility.
+  """
+  fields: FlxJSON!
+  """Icon name."""
+  icon: String!
+  """Other blocks can be put inside it."""
+  inner: Boolean!
+  """JSON Schema of `data`."""
+  jsonSchema: FlxJSON!
+  """Words it is found by."""
+  keywords: [String!]!
+  """Looks; the first one is the default."""
+  looks: [FlxSectionChoice!]!
+  """What it needs to show something; empty when nothing."""
+  note: String!
+  """Name of the type (&quot;cards&quot;)."""
+  slug: ID!
+  """Where it comes from: flx-blocks, a theme or a preset."""
+  source: String!
+  """Name for people."""
+  title: String!
+  """Colour tones; the first one is the default."""
+  tones: [FlxSectionChoice!]!
+}
+
 extend interface ContentNode {
   """
   The blocks of this content rendered as on the site, with the CSS and files the page needs. Null when the content is password protected.
@@ -483,6 +723,13 @@ extend type RootMutation {
     """Input for the flxBlocksSettingsUpdate mutation"""
     input: FlxBlocksSettingsUpdateInput!
   ): FlxBlocksSettingsUpdatePayload
+  """
+  Changes the sections of a page, or (dry) only says what would change. The old content stays in the revisions.
+  """
+  flxPageSectionsPatch(
+    """Input for the flxPageSectionsPatch mutation"""
+    input: FlxPageSectionsPatchInput!
+  ): FlxPageSectionsPatchPayload
 }
 
 extend type RootQuery {
@@ -523,4 +770,14 @@ extend type RootQuery {
   Site-wide styles block pages share. Load once per page, before the content styles.
   """
   flxBlocksSiteStyles: FlxBlocksSiteStyles!
+  """A page as sections. The user must be able to edit it."""
+  flxPageSections(
+    """Page or post ID."""
+    postId: Int!
+  ): FlxPageSections!
+  """Kinds of sections a page can be made of."""
+  flxSectionTypes(
+    """Only this type."""
+    slug: String
+  ): [FlxSectionType!]!
 }

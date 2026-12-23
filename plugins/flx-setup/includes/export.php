@@ -65,6 +65,7 @@ function flxk_export( array $args = array() ) {
 		}
 	}
 
+	$used     = array(); // Bölümlerde kullanılan görseller.
 	$page_ref = function ( $id ) {
 		$p = $id ? get_post( (int) $id ) : null;
 		return $p ? '@page:' . $p->post_name : 0;
@@ -145,8 +146,9 @@ function flxk_export( array $args = array() ) {
 					'type'  => 'page',
 					'key'   => $pg->post_name,
 					'title' => $pg->post_title,
-					'body'  => $pg->post_content,
 				);
+				$rows = in_array( 'media', $s, true ) ? FLXK_Sections_Service::export( $pg->post_content, $used ) : null;
+				$item[ $rows ? 'sections' : 'body' ] = $rows ? $rows : $pg->post_content;
 				$tpl  = get_page_template_slug( $pg );
 				if ( $tpl ) {
 					$item['template'] = $tpl;
@@ -174,7 +176,7 @@ function flxk_export( array $args = array() ) {
 	}
 
 	if ( in_array( 'media', $s, true ) ) {
-		$media = array();
+		$media = $used;
 		foreach ( array(
 			'logo' => get_theme_mod( 'custom_logo' ),
 			'icon' => get_option( 'site_icon' ),

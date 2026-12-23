@@ -142,20 +142,29 @@ msgstr "Les changements sélectionnés ne sont plus disponibles. Rafraîchissez 
 msgid "Also select the required items: %s"
 msgstr "Sélectionnez également les éléments requis: %s"
 
+msgid "An earlier change was interrupted. Continue it or undo it first."
+msgstr "Une modification précédente a été interrompue. Poursuivez-la ou annulez-la d'abord."
+
+msgid "Another change is being applied right now. Try again in a few minutes."
+msgstr "Une autre modification est en cours d'application. Réessayez dans quelques minutes."
+
+msgid "Record not found."
+msgstr "Enregistrement introuvable."
+
 msgid "Preset not found."
 msgstr "Préréglage introuvable."
 
 msgid "Migration not found."
 msgstr "Migration introuvable."
 
+msgid "This update needs the following, active and up to date: %s. Update them in FluxWP Panel › Packages, then try again."
+msgstr "Cette mise à jour nécessite les éléments suivants, actifs et à jour : %s. Mettez-les à jour dans le panneau FluxWP › Packages, puis réessayez."
+
 msgid "%s activated."
 msgstr "%s activé."
 
 msgid "Settings synced (%s)"
 msgstr "Paramètres synchronisés (%s)"
-
-msgid "Record not found."
-msgstr "Enregistrement introuvable."
 
 msgid "Exported from %1$s on %2$s."
 msgstr "Exporté de %1$s sur %2$s."
@@ -535,14 +544,26 @@ msgstr "Correctifs du site"
 msgid "theme %s"
 msgstr "thème %s"
 
+msgid "Added"
+msgstr "Ajouté"
+
+msgid "Changed"
+msgstr "Modifié"
+
+msgid "Same"
+msgstr "Idem"
+
+msgid "Already filled, kept"
+msgstr "Déjà rempli, conservé"
+
+msgid "Changed by hand, kept"
+msgstr "Modifié à la main, conservé"
+
 msgid "Will be added"
 msgstr "Sera ajouté"
 
 msgid "Will change"
 msgstr "Va changer"
-
-msgid "Same"
-msgstr "Idem"
 
 msgid "Filled, kept"
 msgstr "Rempli, conservé"
@@ -643,11 +664,35 @@ msgstr "\"%s\" doit être une liste."
 msgid "content[%d]: \"type\" and \"key\" are required."
 msgstr "content[%d] : \"type\" et \"clé\" sont requis."
 
+msgid "variants.%s: a name is required, and its key uses lowercase letters, digits, - and _."
+msgstr "variants.%s : un nom est requis et sa clé utilise des minuscules, des chiffres, - et _."
+
 msgid "%s: secret fields (password, key, token) cannot be in a preset."
 msgstr "%s: les champs secrets (mot de passe, clé, token) ne peuvent pas être dans un preset."
 
 msgid "The \"%s\" option cannot be written by a preset."
 msgstr "L'option \"%s\" ne peut pas être écrite par un preset."
+
+msgid "%1$s: \"purpose\" must be one of: %2$s."
+msgstr "%1$s : « purpose » doit être l’une de ces valeurs : %2$s."
+
+msgid "%s: only a page or a post can have \"sections\"."
+msgstr "%s : seule une page ou un article peut avoir \"sections\"."
+
+msgid "%s: use \"sections\" or \"body\", not both."
+msgstr "%s : utilisez \"sections\" ou \"body\", pas les deux."
+
+msgid "%s: \"sections\" must be a list of at most 60 sections."
+msgstr "%s : \"sections\" doit être une liste de 60 sections au plus."
+
+msgid "%s: \"key\" is required, uses lowercase letters, digits, - and _, and is used once on a page."
+msgstr "%s : \"key\" est requis, utilise des minuscules, des chiffres, - et _, et n'apparaît qu'une fois par page."
+
+msgid "%s: \"data\" must be an object with field names."
+msgstr "%s : \"data\" doit être un objet avec des noms de champs."
+
+msgid "%1$s: unknown fields: %2$s. The texts and pictures of a section go in \"data\"."
+msgstr "%1$s : champs inconnus : %2$s. Les textes et images d'une section vont dans \"data\"."
 
 msgid "%1$s: \"%2$s\" is not in the settings schema; it is written but the plugin may not use it."
 msgstr "%1$s: \"%2$s\" n'est pas dans le schéma des paramètres ; il est écrit mais le plugin ne peut pas l'utiliser."
@@ -844,6 +889,12 @@ msgstr "Mettre à jour la rétention de sauvegarde est définie sur la page Para
 msgid "Enter 1 to 365 days."
 msgstr "Entrez 1 à 365 jours."
 
+msgid "A page you chose is no longer on the site. Choose another one."
+msgstr "Une page choisie n’existe plus sur le site. Choisissez-en une autre."
+
+msgid "Pages"
+msgstr "Pages"
+
 msgid "Admin"
 msgstr "Administration"
 
@@ -868,9 +919,6 @@ msgstr "Réglages du thème"
 msgid "%s settings"
 msgstr "Réglages de %s"
 
-msgid "Pages"
-msgstr "Pages"
-
 msgid "Menus"
 msgstr "Menus"
 
@@ -886,8 +934,14 @@ msgstr "Articles et autres contenus"
 msgid "Colour palette, fonts and block styles"
 msgstr "Palette de couleurs, polices et styles de blocs"
 
+msgid "shown in place of the menu you have now; yours is not deleted"
+msgstr "affiché à la place de votre menu actuel ; le vôtre n’est pas supprimé"
+
 msgid "The text is the same; the layout or other details differ."
 msgstr "Le texte est identique ; la mise en page ou d'autres détails diffèrent."
+
+msgid "With the layout of the home page. Your home page changes only when this is selected."
+msgstr "Avec la mise en page de l'accueil. Votre page d'accueil ne change que si ceci est sélectionné."
 
 msgid "A page"
 msgstr "Une page"
@@ -900,6 +954,36 @@ msgstr "Valeur du préréglage %s. Une fois appliquées, les mises à jour de ce
 
 msgid "Conflict: %s also writes this value; the last one applied wins."
 msgstr "Conflit : %s écrit également cette valeur ; le dernier appliqué gagne."
+
+msgid "From your site: %s"
+msgstr "De votre site : %s"
+
+msgid "You deleted this section; it does not come back by itself."
+msgstr "Vous avez supprimé cette section ; elle ne revient pas d'elle-même."
+
+msgid "The preset no longer has this section."
+msgstr "Le préréglage n'a plus cette section."
+
+msgid "You changed this text or setting yourself."
+msgstr "Vous avez modifié ce texte ou ce réglage vous-même."
+
+msgid "new page"
+msgstr "nouvelle page"
+
+msgid "added below what is on your page"
+msgstr "ajouté sous le contenu de votre page"
+
+msgid "replaces the content of your page; the old one stays in its revisions"
+msgstr "remplace le contenu de votre page ; l'ancien reste dans ses révisions"
+
+msgid "your own page stays as it is"
+msgstr "votre propre page reste telle quelle"
+
+msgid "you deleted this page; it is not made again"
+msgstr "vous avez supprimé cette page ; elle n'est pas recréée"
+
+msgid "you changed this page yourself"
+msgstr "vous avez modifié cette page vous-même"
 
 msgid "Site name"
 msgstr "Nom du site"
@@ -1021,6 +1105,9 @@ msgstr "Les plugins manquants n'ont pas pu être installés. Installez-les à pa
 msgid "Done."
 msgstr "Terminé."
 
+msgid "Step %1$d of %2$d is done."
+msgstr "Étape %1$d sur %2$d terminée."
+
 msgid "Applied: %d changes."
 msgstr "Appliqué : modifications %d."
 
@@ -1090,6 +1177,105 @@ msgstr "Le préréglage n'a pas pu être enregistré : le dossier des télévers
 msgid "\"%s\" imported. You can preview and apply it."
 msgstr "\"%s\" importé. Vous pouvez le prévisualiser et l'appliquer."
 
+msgid "Only pages and posts have a preview."
+msgstr "Seuls les pages et les articles ont un aperçu."
+
+msgid "This preview has expired, was already opened, or belongs to someone else. Ask for a new one."
+msgstr "Cet aperçu a expiré, a déjà été ouvert ou appartient à quelqu'un d'autre. Demandez-en un nouveau."
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Preview: nothing is applied yet. The link worked once; open it again from the Presets screen."
+msgstr "Aperçu : rien n'est encore appliqué. Le lien a servi une fois ; rouvrez-le depuis l'écran Préréglages."
+
+msgid "Look"
+msgstr "Apparence"
+
+msgid "Background"
+msgstr "Arrière-plan"
+
+msgid "Spacing"
+msgstr "Espacement"
+
+msgid "Visibility"
+msgstr "Visibilité"
+
+msgid "Link name"
+msgstr "Nom du lien"
+
+msgid "Change of the page \"%s\""
+msgstr "Modification de la page \"%s\""
+
+msgid "The page of this change is no longer there. Reject the change."
+msgstr "La page de cette modification n'existe plus. Refusez la modification."
+
+msgid "You are not allowed to edit the page of this change."
+msgstr "Vous n'avez pas le droit de modifier la page de cette modification."
+
+msgid "Page sections need Flux Blocks, which is not active."
+msgstr "Les sections de page nécessitent Flux Blocks, qui n'est pas actif."
+
+msgid "The page was changed after this was proposed. What you see is the difference to the page as it is now."
+msgstr "La page a été modifiée après cette proposition. Vous voyez la différence avec la page actuelle."
+
+msgid "A part of this change no longer fits the page:"
+msgstr "Une partie de cette modification ne correspond plus à la page :"
+
+msgid "New section"
+msgstr "Nouvelle section"
+
+msgid "Section changes"
+msgstr "La section change"
+
+msgid "Section moves"
+msgstr "La section se déplace"
+
+msgid "Section is removed"
+msgstr "La section est supprimée"
+
+msgid "Everything on the page is replaced"
+msgstr "Tout le contenu de la page est remplacé"
+
+msgid "Place %s"
+msgstr "Position %s"
+
+msgid "Whole page"
+msgstr "Page entière"
+
+msgid "The page has been changed in the meantime. Look at the difference again before you approve."
+msgstr "La page a été modifiée entre-temps. Regardez de nouveau la différence avant d'approuver."
+
+msgid "These parts do not work without the others:"
+msgstr "Ces parties ne fonctionnent pas sans les autres :"
+
+msgid "%s: its sections need Flux Blocks, which is not active; the page was left out."
+msgstr "%s : ses sections nécessitent Flux Blocks, qui n'est pas actif ; la page a été laissée de côté."
+
+msgid "Summary"
+msgstr "Résumé"
+
+msgid "Parent page"
+msgstr "Page parente"
+
+msgid "Page layout"
+msgstr "Mise en page"
+
+msgid "Featured image"
+msgstr "Image mise en avant"
+
+msgid "the section type \"%s\" does not exist on this site, skipped."
+msgstr "le type de section \"%s\" n'existe pas sur ce site, ignoré."
+
+msgid "cannot be read, skipped."
+msgstr "illisible, ignoré."
+
+msgid "the section on the page belongs to a plugin that is off, skipped."
+msgstr "la section de la page appartient à une extension désactivée, ignorée."
+
+msgid "Order of the sections"
+msgstr "Ordre des sections"
+
 msgid "Connected · %d package"
 msgid_plural "Connected · %d packages"
 msgstr[0] "Connecté · Forfait %d"
@@ -1097,6 +1283,78 @@ msgstr[1] "Connecté · Forfaits %d"
 
 msgid "Leave empty to use the default server. https only."
 msgstr "Laissez vide pour utiliser le serveur par défaut. https uniquement."
+
+msgid "chosen in the site's settings"
+msgstr "choisie dans les réglages du site"
+
+msgid "by its name"
+msgstr "d'après son nom"
+
+msgid "by its address"
+msgstr "d'après son adresse"
+
+msgid "by its layout"
+msgstr "d'après sa mise en page"
+
+msgid "by what is on it"
+msgstr "d'après son contenu"
+
+msgid "About page"
+msgstr "Page À propos"
+
+msgid "Contact page"
+msgstr "Page de contact"
+
+msgid "Donation page"
+msgstr "Page de don"
+
+msgid "Privacy page"
+msgstr "Page de confidentialité"
+
+msgid "Cookie page"
+msgstr "Page des cookies"
+
+msgid "Shop page"
+msgstr "Page de la boutique"
+
+msgid "you kept your own page last time"
+msgstr "la dernière fois, vous avez gardé votre page"
+
+msgid "this preset made or filled it"
+msgstr "créée ou remplie par ce préréglage"
+
+msgid "(no title)"
+msgstr "(sans titre)"
+
+msgid "site name"
+msgstr "nom du site"
+
+msgid "tagline"
+msgstr "slogan"
+
+msgid "site logo"
+msgstr "logo du site"
+
+msgid "site icon"
+msgstr "icône du site"
+
+msgid "shop address"
+msgstr "adresse de la boutique"
+
+msgid "sender of the shop emails"
+msgstr "expéditeur des e-mails de la boutique"
+
+msgid "page \"%s\""
+msgstr "page \"%s\""
+
+msgid "header and footer"
+msgstr "en-tête et pied de page"
+
+msgid "menu"
+msgstr "menu"
+
+msgid "widgets"
+msgstr "widgets"
 
 msgid "Upload a PNG, JPG, WebP or GIF."
 msgstr "Téléchargez un fichier PNG, JPG, WebP ou GIF."
@@ -1944,17 +2202,11 @@ msgstr "Remplissez uniquement les valeurs vides"
 msgid "Compare again"
 msgstr "Comparez à nouveau"
 
-msgid "Remove the preset? Settings it wrote go back to their old values (your manual changes stay), pages it created become drafts."
-msgstr "Supprimer le préréglage ? Les paramètres écrits reviennent à leurs anciennes valeurs (vos modifications manuelles restent), les pages créées deviennent des brouillons."
-
 msgid "Remove preset"
 msgstr "Supprimer le préréglage"
 
 msgid "Pending updates"
 msgstr "Mises à jour en attente"
-
-msgid "Preview"
-msgstr "Aperçu"
 
 msgid "Skip"
 msgstr "Sauter"
@@ -1991,9 +2243,6 @@ msgstr "Rien d'appliqué pour l'instant."
 
 msgid "Time"
 msgstr "Heure"
-
-msgid "Undo this change?"
-msgstr "Annuler cette modification ?"
 
 msgid "Export this site as a preset"
 msgstr "Exporter ce site en tant que préréglage"

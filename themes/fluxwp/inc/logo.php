@@ -88,8 +88,8 @@ function flx_header_preload() {
 	} elseif ( '' !== $f['light'] ) {
 		printf( '<link rel="preload" as="image" href="%s" fetchpriority="high">' . "\n", esc_url( $f['light'] ) );
 	}
-	foreach ( array( 'nunito-latin.woff2', 'nunitosans-latin.woff2' ) as $font ) {
-		printf( '<link rel="preload" as="font" type="font/woff2" href="%s" crossorigin>' . "\n", esc_url( get_theme_file_uri( 'assets/fonts/' . $font ) ) );
+	foreach ( flx_first_fonts( flx_page_html() ) as $font ) {
+		printf( '<link rel="preload" as="font" type="font/woff2" href="%s" crossorigin>' . "\n", esc_url( $font ) );
 	}
 }
 add_action( 'wp_head', 'flx_header_preload', 1 );

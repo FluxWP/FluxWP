@@ -11,6 +11,7 @@ Prefix `flxl_`. Varsayılan dil `tr` (adreste öneksiz), diğer diller `/<kod>/`
 | Ayarlar | seçenek `flxl_settings` |
 | Görsel | `_flxl_alt_<dil>`, `_flxl_caption_<dil>`, `_flxl_variant_<dil>` (ek ID) |
 | Terim | term meta `_flxl_name_<dil>`, `_flxl_desc_<dil>` |
+| Paylaşılan sayfaların metinleri | seçenek `flxl_words`: `dil => [ varsayılan dildeki metin => karşılığı ]` |
 | Sipariş | `_flxl_lang` (siparişin verildiği dil) |
 
 ## Fonksiyonlar
@@ -33,6 +34,8 @@ flxl_order_language( $order );      // siparişin dili
 flxl_switcher( [ 'style' => 'code|name|flag' ] ); // dil seçici HTML
 flxl_set_image_language_data( $att_id, 'en', [ 'alt', 'caption', 'variant_id' ] );
 flxl_set_term_translation( $term_id, 'en', $name, $desc );
+flxl_word( 'About us', 'lv' );      // paylaşılan sayfadaki bir metnin karşılığı ('' = yok)
+flxl_save_words( 'lv', [ 'About us' => 'Par mums' ] ); // sitenin sözlüğü; boş değer siler
 ```
 
 `WP_Query` argümanı: `'flxl_lang' => 'en'` (yalnız o dil, yedek yok) ya da `'all'`. Ön yüz sorguları istek diline göre kendiliğinden süzülür.
@@ -43,6 +46,7 @@ flxl_set_term_translation( $term_id, 'en', $name, $desc );
 |---|---|
 | `flxl_post_types` | Çevrilen içerik türleri |
 | `flxl_shared_post_ids` | Her dilde aynı olan sayfa ID'leri (varsayılan: WC sepet/ödeme/hesabım) |
+| `flxl_word` | `( $karsilik, $metin, $dil )` paylaşılan sayfadaki bölüm metninin ya da menü adının karşılığı; sitenin sözlüğünde yoksa sorulur (ön ayar kataloğu) |
 | `flxl_copy_meta_skip` | Çeviri oluşturulurken kopyalanmayan meta anahtarları |
 | `flxl_text_fields` | Dile göre girilen site metinleri: `anahtar => [option, key?, textarea?, label?]` (ör. tema alt bilgi metni) |
 | `flxl_hreflang` | `( $code, $locale )` hreflang değeri |
@@ -64,7 +68,7 @@ Eylemler: `flxl_post_language_set ( $id, $code )`, `flxl_translation_saved ( $id
 ## MCP / Flux AI araçları
 
 `flxl_languages`, `flxl_untranslated`, `flxl_translations`, `flxl_save_translation`, `flxl_set_language`,
-`flxl_image_language`, `flxl_term_translation`, `flxl_site_texts`.
+`flxl_image_language`, `flxl_term_translation`, `flxl_site_texts`, `flxl_shared_texts`.
 Flux SEO çekirdek araçları sarılır: `list_content` (`lang`, satırda `lang`/`translations`), `get_content`
 (`lang`, `translations`), `create_content` (`lang`, `translation_of`), `update_content` (`lang`).
 

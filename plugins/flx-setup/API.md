@@ -20,6 +20,8 @@ add_filter( 'flx_presets', function ( $p ) {
 	return $p;
 } );
 ```
+Sayfaları HTML ile değil `sections` ile yazın: tasarım Flux Blocks'tan gelir, ön ayarın yeni sürümü elle değişmemiş metinleri tek tek günceller. Farklı kurum türleri için `variants` (başlangıç) tanımlayın.
+
 İnce ön ayar eklentisi `flx-preset-<id>` adıyla `preset/preset.json` taşırsa filtre gerekmez. Etkinleşince `flxk_preset_activated( '<id>' )` çağırın: boş sitede kendiliğinden uygulanır.
 
 ## İçerik türü kaydetmek
@@ -113,7 +115,7 @@ Ayarlar'daki "FluxWP ile giriş yap" kartı siteyi fluxwp.com hesabına bağlar 
 - `flxu_settings_before`: Ayarlar ekranının en üstüne kart eklemek için.
 
 ## PHP fonksiyonları
-`flxk_presets()`, `flxk_get_preset( $id )`, `flxk_plan( $id, $data, $opts )`, `flxk_apply_preset( $id, 'apply'|'fill' )`, `flxk_apply_migration( $id, $mig )`, `flxk_sync_preset( $id, $force )`, `flxk_settings_schema()`, `flxk_remove_preset( $id )`, `flxk_revert_run( $run )`, `flxk_export( $args )`, `flxk_patch_preview( $patch )`, `flxk_patch_submit( $patch, $source, $note )`, `flxk_patch_apply( $id_or_patch )`.
+`flxk_presets()`, `flxk_get_preset( $id, $variant )`, `flxk_plan( $id, $data, $opts )`, `flxk_apply_preset( $id, 'apply'|'fill', $force, $only, $opts )` (`$opts`: `variant`, `pages`, `budget`), `flxk_run_continue( $run )`, `flxk_unfinished()`, `flxk_apply_migration( $id, $mig )`, `flxk_sync_preset( $id, $force )`, `flxk_settings_schema()`, `flxk_remove_preset( $id )`, `flxk_revert_run( $run )`, `flxk_export( $args )`, `flxk_patch_preview( $patch )`, `flxk_patch_submit( $patch, $source, $note )`, `flxk_patch_apply( $id_or_patch )`.
 
 ## Yasal onay ve kullanım verisi
 - Sihirbazın ilk ekranında **Kullanım Şartları + Gizlilik Politikası** kabulü ve KVKK Aydınlatma Metni bilgisi zorunlu (Başlayalım ancak işaretlenince açılır). Kayıt `flxk_terms` = `{version, at, user}`; sürüm `FLXK_LEGAL_VERSION`. Sihirbaz atlanırsa onay kaydı olmaz, güncellemeler yine çalışır.
@@ -122,4 +124,4 @@ Ayarlar'daki "FluxWP ile giriş yap" kartı siteyi fluxwp.com hesabına bağlar 
 - Fonksiyonlar: `flxk_telemetry_enabled()`, `flxk_set_telemetry( bool )`, `flxk_accept_terms()`, `flxk_terms_accepted()`, `flxk_legal_urls()`.
 
 ## MCP / Flux AI araçları
-`preset_schema`, `preset_list`, `preset_export`, `preset_patch_preview`, `preset_patch_apply`, `preset_revert`, `preset_history` (Flux SEO'nun `flxseo_mcp_tools` filtresiyle; Flux AI sohbeti otomatik alır). Yetki: `flxk_cap`.
+`flxk_preset_schema`, `flxk_preset_list`, `flxk_preset_export`, `flxk_preset_patch_preview`, `flxk_preset_patch_apply`, `flxk_preset_revert`, `flxk_preset_history`, `flxk_site_gaps` (Flux SEO'nun `flxseo_mcp_tools` filtresiyle; Flux AI sohbeti otomatik alır). Yetki: `flxk_cap`. `flxk_site_gaps` eksik sayfaları ve hazır yamalarını verir, hiçbir şey yazmaz. Dış istemciden gelen bölüm değişiklikleri (`flxbk_section_patch`, `flxbk_section_set`) Ön ayarlar ekranında onay bekler. `flxk_preset_revert` dış istemciden yalnız `flxk_settings.mcp_direct` açıkken çalışır.

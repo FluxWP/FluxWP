@@ -15,6 +15,8 @@ export interface PreviewOf {
   mode: 'APPLY' | 'FILL';
   /** Unchanged rows are listed too. */
   same?: boolean;
+  /** Start of the preset; without it the one that fits the site. */
+  start?: string;
 }
 
 export interface PresetsRoute {
@@ -42,14 +44,14 @@ export function parsePresetsHash(hash: string): PresetsRoute | null {
   const kind = name === 'preset' ? 'PRESET' : name === 'update' ? 'UPDATE' : name === 'patch' ? 'PATCH' : null;
   if (!kind || !id || (kind === 'UPDATE' && !update)) return null;
   const args = new URLSearchParams(query);
-  return { tab: 'presets', preview: { kind, id, update, mode: kind === 'PRESET' && args.get('mode') === 'fill' ? 'FILL' : 'APPLY', same: args.has('same') } };
+  return { tab: 'presets', preview: { kind, id, update, mode: kind === 'PRESET' && args.get('mode') === 'fill' ? 'FILL' : 'APPLY', same: args.has('same'), start: kind === 'PRESET' ? (args.get('start') ?? '') : '' } };
 }
 
 export const tabHash = (tab: PresetsTab): string => (tab === 'presets' ? '#/presets' : '#/' + tab);
 
 export function previewHash(p: PreviewOf): string {
   const id = encodeURIComponent(p.id);
-  const args = [p.kind === 'PRESET' && p.mode === 'FILL' ? 'mode=fill' : '', p.same ? 'same=1' : ''].filter(Boolean).join('&');
+  const args = [p.kind === 'PRESET' && p.mode === 'FILL' ? 'mode=fill' : '', p.kind === 'PRESET' && p.start ? 'start=' + encodeURIComponent(p.start) : '', p.same ? 'same=1' : ''].filter(Boolean).join('&');
   const path = p.kind === 'PATCH' ? 'patch/' + id : p.kind === 'UPDATE' ? 'update/' + id + '/' + encodeURIComponent(p.update) : 'preset/' + id;
   return '#/' + path + (args ? '?' + args : '');
 }

@@ -1,0 +1,11 @@
+.flx-form__body{min-width:0;max-width:46rem}
+.flx-s-form .flx-s__head.is-center+.flx-form__body{margin-inline:auto}
+.flx-form__body.flx-box{padding:clamp(1.25rem,.8rem + 2vw,2.5rem)}
+.flx-form__know{display:grid;gap:.75rem;margin-block-start:1.75rem;padding:0;list-style:none;line-height:1.55}
+.flx-form__know li{display:flex;gap:.75rem;overflow-wrap:anywhere}
+.flx-form__know .flx-ic{margin-block-start:.18em;color:var(--_at)}
+@media (min-width:960px){
+	.flx-s-form.flx-look-boxed .flx-s__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,6rem);align-items:start}
+	.flx-s-form.flx-look-boxed .flx-form__body{max-width:none}
+	.flx-s-form.flx-look-boxed .flx-form__body:first-child{grid-column:1/-1;max-width:46rem}
+}

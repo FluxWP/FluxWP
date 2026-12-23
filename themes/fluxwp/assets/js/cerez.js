@@ -51,8 +51,12 @@
 
 	function show() {
 		if (!box) return;
-		box.hidden = false;
-		requestAnimationFrame(function () { box.classList.add('is-visible'); });
+		// Stil sayfada kapalı durur (inc/assets.php): önce o açılır, biçimsiz görünmez.
+		var st = window.flxLater ? flxLater.style('cookie') : { then: function (f) { f(); } };
+		st.then(function () {
+			box.hidden = false;
+			requestAnimationFrame(function () { box.classList.add('is-visible'); });
+		});
 	}
 	function hide() {
 		if (!box) return;

@@ -1,0 +1,1 @@
+.wp-block-table :where(th,td){border-color:var(--flx-line)}.wp-block-table thead{border-bottom-color:var(--flx-line)}.wp-block-table table{background:var(--flx-surface)}.wp-block-table :where(th){background:var(--flx-table-head);color:var(--flx-ink);font-weight:700}

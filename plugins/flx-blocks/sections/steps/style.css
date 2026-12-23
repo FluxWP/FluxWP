@@ -1,0 +1,27 @@
+.flx-s .flx-way{display:grid;padding:0;list-style:none}
+.flx-way li{position:relative;min-width:0}
+.flx-way__n{display:inline-grid;place-items:center;position:relative;z-index:1;width:3rem;height:3rem;border-radius:50%;background:var(--s-accent);color:var(--s-accent-fg);font-size:1.125rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.flx-way__n.is-word{width:auto;height:auto;min-height:2rem;padding:.35rem .85rem;border-radius:1rem;font-size:.9375rem;font-weight:700;line-height:1.3}
+.flx-s .flx-way__title{font-size:clamp(1.125rem,1.05rem + .35vw,1.3125rem);line-height:1.3}
+.flx-way__text{margin-block-start:.4rem!important;color:var(--s-muted);line-height:1.6}
+.flx-way li:before{content:"";position:absolute;background:var(--s-line)}
+.flx-way li:last-child:before{display:none}
+.flx-way li{display:grid;grid-template-columns:3rem minmax(0,1fr);column-gap:1.25rem;padding-block-end:2.25rem}
+.flx-way li:last-child{padding-block-end:0}
+.flx-way li:before{inset-block:0;inset-inline-start:calc(1.5rem - 1px);width:2px}
+.flx-way__body{padding-block-start:.65rem}
+.flx-way li:has(.is-word){display:block;padding-inline-start:4.25rem}
+.flx-way li:has(.is-word):after{content:"";position:absolute;inset-inline-start:.95rem;inset-block-start:.45rem;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--s-accent)}
+@media (min-width:960px){
+	.flx-way[class*="--"]{grid-template-columns:repeat(var(--_n,4),minmax(0,1fr));gap:3rem var(--s-gap)}
+	.flx-way--1{--_n:1}.flx-way--2{--_n:2}.flx-way--3{--_n:3}
+	.flx-way[class*="--"] li.flx-way,.flx-way[class*="--"] li{display:block;padding:0}
+	.flx-way[class*="--"] li:before{inset-block:1.5rem auto;inset-inline:0 calc(var(--s-gap)*-1);width:auto;height:2px}
+	.flx-way[class*="--"] li:after{display:none}
+	.flx-way[class*="--"] .flx-way__body{padding-block-start:1.25rem}
+	.flx-look-timeline .flx-way li:has(.is-word){display:grid;grid-template-columns:7rem minmax(0,1fr);column-gap:4rem;padding-inline-start:0}
+	.flx-look-timeline .flx-way li:has(.is-word) .flx-way__n{justify-self:end;align-self:start}
+	.flx-look-timeline .flx-way li:has(.is-word):before{inset-inline-start:9rem}
+	.flx-look-timeline .flx-way li:has(.is-word):after{inset-inline-start:8.5rem}
+	.flx-look-timeline .flx-way li:has(.is-word) .flx-way__body{padding-block-start:.25rem}
+}
