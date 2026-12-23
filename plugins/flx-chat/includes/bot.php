@@ -1009,6 +1009,7 @@ function flxc_bot_turn( $chat ) {
 		if ( '' === $path && ! empty( $f['data'] ) && preg_match( '/^data:[^;,]+(?:;[^;,]+)*;base64,(.+)$/s', (string) $f['data'], $dm ) ) {
 			$bin = base64_decode( $dm[1], true );
 			if ( false !== $bin && strlen( $bin ) <= 16 * MB_IN_BYTES ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 				$tmp = wp_tempnam( sanitize_file_name( (string) $f['name'] ) );
 				if ( $tmp && false !== file_put_contents( $tmp, $bin ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 					$path = $tmp;

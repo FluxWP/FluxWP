@@ -109,6 +109,7 @@ function flxs_handle_cert_export() {
 
 	/* translators: file name prefix of the certificate Excel export */
 	$name = sanitize_file_name( _x( 'certificates', 'context_e363ab036dc9', 'flx-certificates' ) . '-' . wp_date( 'Y-m-d-Hi' ) . '.xlsx' );
+	require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(): only the panel's own pages load it.
 	$file = wp_tempnam( $name );
 	$ok   = flxs_xlsx_write( $file, __( 'Certificates', 'flx-certificates' ), $head, $rows );
 	if ( is_wp_error( $ok ) ) {
