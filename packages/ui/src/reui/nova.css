@@ -932,8 +932,6 @@
   width: 100%;
   min-width: 0;
   padding-block: var(--spacing);
-  padding-right: calc(var(--spacing) * 8);
-  padding-left: calc(var(--spacing) * 2.5);
   font-size: var(--text-sm);
   line-height: var(--flxru-leading, var(--text-sm--line-height));
   transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --flxru-gradient-from, --flxru-gradient-via, --flxru-gradient-to;
@@ -942,6 +940,8 @@
   -webkit-user-select: none;
   user-select: none;
   background-color: #0000;
+  padding-inline-start: calc(var(--spacing) * 2.5);
+  padding-inline-end: calc(var(--spacing) * 8);
 }
 
 .flx-reui .cn-native-select ::selection, .flx-reui .cn-native-select::selection {
@@ -1025,13 +1025,13 @@
 }
 
 .flx-reui .cn-native-select-icon {
-  top: 50%;
-  right: calc(var(--spacing) * 2.5);
+  inset-inline-end: calc(var(--spacing) * 2.5);
   width: calc(var(--spacing) * 4);
   height: calc(var(--spacing) * 4);
   --flxru-translate-y: calc(calc(1 / 2 * 100%) * -1);
   translate: var(--flxru-translate-x) var(--flxru-translate-y);
   color: var(--flux-text-muted, #52525b);
+  top: 50%;
 }
 
 .flx-reui .cn-sheet-overlay {
@@ -1779,6 +1779,38 @@
 
 .flx-reui :is(.cn-dropdown-menu-item[data-variant="destructive"] > *):is(svg) {
   color: var(--flux-danger, #b42318);
+}
+
+.flx-reui .cn-dropdown-menu-sub-trigger {
+  gap: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-md);
+  padding-inline: calc(var(--spacing) * 1.5);
+  padding-block: var(--spacing);
+  font-size: var(--text-sm);
+  line-height: var(--flxru-leading, var(--text-sm--line-height));
+}
+
+.flx-reui .cn-dropdown-menu-sub-trigger:focus {
+  background-color: var(--flux-hover, #f3f3f6);
+  color: var(--flux-text, #18181b);
+}
+
+.flx-reui :is(.cn-dropdown-menu-sub-trigger:not([data-variant="destructive"]):focus *) {
+  color: var(--flux-text, #18181b);
+}
+
+.flx-reui .cn-dropdown-menu-sub-trigger[data-inset] {
+  padding-left: calc(var(--spacing) * 7);
+}
+
+.flx-reui .cn-dropdown-menu-sub-trigger:is([data-state="open"], [data-open]) {
+  background-color: var(--flux-hover, #f3f3f6);
+  color: var(--flux-text, #18181b);
+}
+
+.flx-reui .cn-dropdown-menu-sub-trigger svg:not([class*="size-"]) {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
 }
 
 .flx-reui .cn-dropdown-menu-label {

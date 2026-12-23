@@ -3,7 +3,7 @@ import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, SelectField,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, SelectField,
   SelectGroup, SelectLabel, SelectOption, Sheet, SheetContent, SheetDescription, SheetTitle,
 } from './reui';
 
@@ -122,4 +122,43 @@ it('does not pick the item that slides under the pointer while the menu opens', 
   await send(find('button'), 'pointerdown', 50);
   await send(find('[role=menuitem]'), 'pointerup', 120);
   expect(onSelect).toHaveBeenCalledTimes(2);
+});
+
+it('opens a submenu beside the menu, and inside it on a phone', async () => {
+  const onSelect = vi.fn();
+  const menu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger>Dosya</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>Taşı</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem onSelect={onSelect}>Arşiv</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  const item = (text: string) => [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find((el) => el.textContent === text)!;
+  await act(async () => root.render(menu));
+  await key(find('button'), 'Enter');
+  await key(item('Taşı'), 'ArrowRight');
+  expect(document.querySelectorAll('[role=menu]')).toHaveLength(2);
+  await key(item('Arşiv'), 'Enter');
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  expect(find('[role=menu]')).toBeNull();
+
+  const wide = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ matches: query.includes('782px'), addEventListener() {}, removeEventListener() {} })) as unknown as typeof wide;
+  try {
+    await act(async () => root.render(<div key="phone">{menu}</div>));
+    await key(find('button'), 'Enter');
+    await key(item('Taşı'), 'Enter');
+    expect(document.querySelectorAll('[role=menu]')).toHaveLength(1);
+    expect(item('Taşı').getAttribute('aria-expanded')).toBe('true');
+    await key(item('Arşiv'), 'Enter');
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  } finally {
+    window.matchMedia = wide;
+  }
 });

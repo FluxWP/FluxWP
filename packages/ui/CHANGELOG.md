@@ -9,6 +9,8 @@
 - `PhoneField`: ReUI düğmesi ve alanı; yeni `placeholder`.
 - `confirmDialog`: `Dialog` ya da `Sheet` açıkken sorulan soru tıklamayı ve Esc'i kendisi alır; arkadaki pencere kapanmaz, soru ikinci kez açılmaz.
 - `SaveBar`: yeni `disabled` (değişiklik var ama henüz kaydedilemez).
+- `DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`: menü içinde menü. Geniş ekranda yanda açılır; telefonda alttan açılan menünün içinde, başlığının altında açılır.
+- `NativeSelect`: ok simgesi ve iç boşluk sağdan sola dillerde doğru tarafta.
 - `ColorField`: `pattern` ile formun kabul ettiği renk kodu verilebilir; tarayıcı başka yazıyla kaydı durdurur. Renk kodu sağdan sola dillerde de soldan sağa yazılır.
 
 ## 0.12.0
