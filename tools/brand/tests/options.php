@@ -196,7 +196,14 @@ $GLOBALS['ajax'] = true;
 flxt_request( '/wp-admin/admin-ajax.php', $page, true );
 $GLOBALS['ajax'] = false;
 $s               = $db['flx_boot_sample'][0];
-flxt_ok( array( 'login', 'api', 'admin', 'ajax' ) === array_keys( $s ) && 2 === $s['api']['n'], 'login, API, admin and admin-ajax requests have lists of their own' );
+flxt_ok( array( 'login', 'rest', 'graphql', 'admin', 'ajax' ) === array_keys( $s ), 'login, REST, GraphQL, admin and admin-ajax requests have lists of their own' );
+$_GET = array( 'graphql' => '' );
+flxt_request( '/index.php?graphql', $page );
+$_GET = array( 'rest_route' => '/wp/v2/posts' );
+flxt_request( '/index.php?rest_route=/wp/v2/posts', $page );
+$_GET = array();
+$s    = $db['flx_boot_sample'][0];
+flxt_ok( 2 === $s['graphql']['n'] && 2 === $s['rest']['n'], 'also on a site with plain permalinks' );
 
 $db['active_plugins'][0][] = 'flx-tasks/flx-tasks.php';
 $watched = 0;

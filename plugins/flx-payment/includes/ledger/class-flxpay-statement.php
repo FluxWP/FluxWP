@@ -58,7 +58,7 @@ final class FLXPAY_Statement {
 		if ( ! in_array( $ext, array( 'xls', 'xlsx', 'csv', 'txt', 'htm', 'html' ), true ) ) {
 			return new WP_Error( 'flxpay_statement', __( 'Ekstre .xls, .xlsx ya da .csv olmalı.', 'flx-payment' ) );
 		}
-		$file = wp_tempnam( 'flxpay-statement.' . $ext );
+		$file = FLXPAY_Sheet::temp( 'flxpay-statement.' . $ext );
 		file_put_contents( $file, (string) $bytes ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$rows = FLXPAY_Statement_Sheet::read( $file, (string) $name );
 		wp_delete_file( $file );

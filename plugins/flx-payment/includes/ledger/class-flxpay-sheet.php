@@ -11,6 +11,14 @@ defined( 'ABSPATH' ) || exit;
 
 final class FLXPAY_Sheet {
 
+	/** Empty temporary file. GraphQL runs outside wp-admin, where WordPress has not loaded wp_tempnam() yet. */
+	public static function temp( string $name ): string {
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		return wp_tempnam( $name );
+	}
+
 	/**
 	 * One-sheet xlsx. $head: [title, width, type?] type: date (UTC mysql) | int; the other cells are text.
 	 *
@@ -88,7 +96,7 @@ final class FLXPAY_Sheet {
 	 * @return string|WP_Error
 	 */
 	public static function bytes( $sheet, $head, $rows ) {
-		$file = wp_tempnam( 'flxpay-sheet.xlsx' );
+		$file = self::temp( 'flxpay-sheet.xlsx' );
 		$res  = self::write( $file, $sheet, $head, $rows );
 		if ( is_wp_error( $res ) ) {
 			wp_delete_file( $file );
@@ -109,7 +117,7 @@ final class FLXPAY_Sheet {
 		if ( ! in_array( $ext, array( 'xlsx', 'csv', 'txt', 'tsv' ), true ) ) {
 			return new WP_Error( 'flxpay_sheet', __( 'Yalnız .xlsx ya da .csv dosyası.', 'flx-payment' ) );
 		}
-		$file = wp_tempnam( 'flxpay-sheet.' . $ext );
+		$file = self::temp( 'flxpay-sheet.' . $ext );
 		file_put_contents( $file, (string) $bytes ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$res = 'xlsx' === $ext ? self::read_xlsx( $file, 5000 ) : self::read_csv( $file, 5000 );
 		wp_delete_file( $file );
