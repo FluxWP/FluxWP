@@ -13,6 +13,7 @@
 #   DB_MODE      mysql (CI) | sqlite (yerel; SQLITE_PLUGIN_DIR gerekli)
 #   DB_USER/DB_PASS/DB_HOST  mysql bilgileri (varsayılan root/root/127.0.0.1)
 #   WP_VERSION   varsayılan latest
+#   KEEP_SITES   1 = test siteleri silinmez (hata ayıklama)
 set -uo pipefail
 
 dir="${1%/}"; new_zip="$2"; prev_zip="${3:-}"
@@ -25,6 +26,7 @@ ROOT="${TEST_ROOT:-/tmp/flx-test}"
 DB_MODE="${DB_MODE:-mysql}"
 CACHE="$ROOT/cache"
 mkdir -p "$CACHE"
+PAGES="$(mktemp -d)"; trap 'rm -rf "$PAGES"' EXIT
 fail=0
 
 log()  { echo "  · $*"; }
@@ -111,6 +113,13 @@ fresh_site() {
 
 stop_site() { kill "$SERVER_PID" 2>/dev/null; wait "$SERVER_PID" 2>/dev/null; }
 
+# Test sitesi ve veritabanı silinir: çok paketli yayında makinenin diski dolmasın. KEEP_SITES=1 saklar.
+drop_site() {
+  [ -z "${KEEP_SITES:-}" ] && [ -n "${SITE:-}" ] && [ -d "$SITE" ] || return 0
+  [ "$DB_MODE" = sqlite ] || $WP db drop --yes --path="$SITE" >/dev/null 2>&1 || true
+  rm -rf "$SITE" "$SITE.server.log"
+}
+
 install_pkg() { # install_pkg <zip>  (üstüne kurar: WordPress güncelleyicisinin aynısı)
   if [ "$TYPE" = theme ]; then
     $WP theme install "$1" --force --activate --path="$SITE" 2>&1 | grep -E "^(Success|Error|Warning: The)" | tail -1
@@ -121,7 +130,7 @@ install_pkg() { # install_pkg <zip>  (üstüne kurar: WordPress güncelleyicisin
 
 check_page() { # check_page <yol> [cookie]
   local out code
-  out="$(mktemp)"
+  out="$(mktemp "$PAGES/XXXXXX")"
   code="$(curl -s -o "$out" -w '%{http_code}' --max-time 60 ${2:+-H "Cookie: $2"} "$URL$1")"
   local slug=""
   case "$1" in *admin.php\?page=*) slug="${1##*page=}" ;; esac
@@ -220,6 +229,7 @@ if [ -n "$prev_zip" ] && [ -f "$prev_zip" ]; then
   assert_active "güncelleme sonrası"
   smoke "güncelleme sonrası"
   stop_site
+  drop_site
 fi
 
 echo "-- temiz kurulum: $VERSION"
@@ -228,6 +238,7 @@ log "kurulum: $(install_pkg "$new_zip")"
 assert_active "temiz kurulum"
 smoke "temiz kurulum"
 stop_site
+drop_site
 
 if [ "$fail" = 1 ]; then
   echo "✗ $SLUG $VERSION testten geçmedi"
