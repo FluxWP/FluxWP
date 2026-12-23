@@ -1,5 +1,6 @@
 // Shared pieces of the Backups screen: the context the panels use, byte formatting, the type badge.
-import { createContext, useContext } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { Alert, AlertAction, AlertDescription, Badge, Card, CardAction, CardContent, CardHeader, CardTitle } from '@fluxwp/ui/reui';
 import type { FlxBackupHealthFieldsFragment, FlxBackupJobFieldsFragment, FlxBackupRowFragment } from '@fluxwp/graphql/types';
 import type { Translate } from './i18n';
 
@@ -42,11 +43,42 @@ export function bytes(n: number, lang: string): string {
   return new Intl.NumberFormat(lang, { maximumFractionDigits: i ? 1 : 0 }).format(v) + ' ' + (u[i] ?? 'B');
 }
 
-export function Badge({ label, color }: { label: string; color: string }) {
+/** The colour of a type or a section, as the server and the charts use it. */
+export function Dot({ color }: { color: string }) {
+  return <i className="flxy-dot" style={{ background: color }} aria-hidden="true" />;
+}
+
+export function TypeBadge({ label, color }: { label: string; color: string }) {
   return (
-    <span className="flxy-badge" style={{ ['--c' as string]: color }}>
+    <Badge variant="outline" className="flxy-type">
+      <Dot color={color} />
       {label}
-    </span>
+    </Badge>
+  );
+}
+
+/** A message in the page. */
+export function Note({ tone, role, children, action }: { tone: 'success' | 'warning' | 'destructive' | 'default'; role?: 'alert' | 'status' | 'note'; children: ReactNode; action?: ReactNode }) {
+  return (
+    <Alert variant={tone} role={role ?? (tone === 'destructive' ? 'alert' : 'status')}>
+      <AlertDescription>{children}</AlertDescription>
+      {action && <AlertAction>{action}</AlertAction>}
+    </Alert>
+  );
+}
+
+/** One titled block of a page. */
+export function Section({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle role="heading" aria-level={2}>
+          {title}
+        </CardTitle>
+        {actions && <CardAction className="flxy-acts">{actions}</CardAction>}
+      </CardHeader>
+      <CardContent className="flxy-stack">{children}</CardContent>
+    </Card>
   );
 }
 

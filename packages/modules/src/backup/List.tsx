@@ -1,21 +1,98 @@
 // Backups › Backups (list with filters, bulk delete, lock, upload) and the detail page with the size breakdown.
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
+import { ChevronDown, ChevronRight, Lock, LockOpen, RefreshCw } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFlxMutation, useFlxQuery, useGraphQL, flxQueryKey } from '@fluxwp/graphql/react';
 import { FlxBackupDetail, FlxBackupList, FlxBackupLock } from '@fluxwp/graphql/operations';
 import type { FlxBackupDetailQuery, FlxBackupType } from '@fluxwp/graphql/types';
-import { Loading } from '@fluxwp/ui';
-import { Badge, bytes, useBackup, type Row } from './shared';
+import { DataTable, Empty, ListFilters, Loading, listPerPage, type DataTableColumn } from '@fluxwp/ui';
+import { Button, Segmented, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
+import { bytes, Dot, Note, Section, TypeBadge, useBackup, type Ctx, type Row } from './shared';
 
+const TABLE_ID = 'flxy-backups';
 const PAGE = 20;
 
+function columnsOf(c: Pick<Ctx, 't' | 'go' | 'busy' | 'openRestore' | 'askDelete'>, locking: boolean, onLock: (r: Row) => void): DataTableColumn<Row>[] {
+  const { t, go, busy, openRestore, askDelete } = c;
+  return [
+    {
+      id: 'backup',
+      label: t('Backup'),
+      minPreset: 'simple',
+      render: (r) => (
+        <div className="flxy-cell">
+          <Button type="button" variant="link" size={null} className="flxy-title" onClick={() => go(`detail:${r.id}`)}>
+            {r.title}
+          </Button>
+          {r.status === 'FAILED' && <small className="flxy-failed">{r.error || t('Failed')}</small>}
+          {r.status === 'RUNNING' && <small>{r.progress || t('Running…')}</small>}
+          {r.label && r.label !== r.title && <small>{r.label}</small>}
+        </div>
+      ),
+    },
+    { id: 'type', label: t('Type'), minPreset: 'simple', render: (r) => <TypeBadge label={r.typeLabel} color={r.typeColor} /> },
+    { id: 'date', label: t('Date'), minPreset: 'simple', className: 'flxy-nowrap', render: (r) => <span title={r.created?.label}>{r.created?.relative}</span> },
+    { id: 'contents', label: t('Contents'), className: 'flxy-contents', render: (r) => r.contents.join(', ') || '—' },
+    { id: 'size', label: t('Size'), minPreset: 'simple', className: 'flxy-num', render: (r) => (r.status === 'OK' ? r.sizeLabel : '—') },
+    {
+      id: 'keep',
+      label: t('Retention'),
+      render: (r) => (
+        <span className="flxy-keep">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="flxy-lock"
+            disabled={r.status !== 'OK' || locking}
+            title={r.locked ? t('Locked: never deleted automatically. Click to unlock.') : t('Lock: the quota and retention period will not delete this backup.')}
+            aria-label={r.locked ? t('Locked: never deleted automatically. Click to unlock.') : t('Lock: the quota and retention period will not delete this backup.')}
+            aria-pressed={r.locked}
+            onClick={() => onLock(r)}
+          >
+            {r.locked ? <Lock aria-hidden="true" /> : <LockOpen aria-hidden="true" />}
+          </Button>
+          {r.keepLabel}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      label: t('Actions'),
+      locked: true,
+      minPreset: 'simple',
+      render: (r) => (
+        <div className="flxy-acts">
+          {r.status === 'OK' && (
+            <>
+              <Button asChild variant="outline" size="sm">
+                <a href={r.downloadUrl}>{t('Download')}</a>
+              </Button>
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => openRestore(r)}>
+                {t('Restore')}
+              </Button>
+            </>
+          )}
+          {r.status !== 'RUNNING' && (
+            <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => askDelete([r.id])}>
+              {t('Delete')}
+            </Button>
+          )}
+        </div>
+      ),
+    },
+  ];
+}
+
 export function BackupList() {
-  const { t, tn, lang, go, openRestore, askDelete, failed, busy, refresh } = useBackup();
-  const [type, setType] = useState<FlxBackupType | null>(null);
-  const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const ctx = useBackup();
+  const { t, lang, askDelete, failed, busy } = ctx;
+  const [type, setType] = useState<FlxBackupType | ''>('');
+  const [page, setPage] = useState(1);
+  const [per, setPer] = useState(() => listPerPage(TABLE_ID, PAGE));
   const [sel, setSel] = useState<Set<string>>(new Set());
-  const after = cursors[cursors.length - 1] ?? null;
-  const q = useFlxQuery(FlxBackupList, { first: PAGE, after, type });
+  const after = page > 1 ? btoa('flxo:' + ((page - 1) * per - 1)) : null;
+  const q = useFlxQuery(FlxBackupList, { first: per, after, type: type || null }, { placeholderData: (old) => old });
   const { scope } = useGraphQL();
   const qc = useQueryClient();
   const lock = useFlxMutation(FlxBackupLock, {
@@ -26,170 +103,106 @@ export function BackupList() {
     },
     onError: failed,
   });
+  // The context is new with every step of a running job; the table only needs what changes a row.
+  const columns = useMemo(() => columnsOf(ctx, lock.isPending, (r) => lock.mutate({ input: { id: r.id, locked: !r.locked } })), [t, busy, lock.isPending]); // eslint-disable-line react-hooks/exhaustive-deps
   if (q.isLoading) return <Loading />;
-  if (q.isError || !q.data) return <div className="flxy-notice is-error">{q.error?.message || t('An error occurred.')}</div>;
+  if (q.isError || !q.data) return <Note tone="destructive">{q.error?.message || t('An error occurred.')}</Note>;
   const rows = q.data.flxBackups?.nodes ?? [];
   const counts = q.data.flxBackupCounts;
-  const info = q.data.flxBackups?.pageInfo;
   const nf = new Intl.NumberFormat(lang);
-  const pick = (tp: FlxBackupType | null) => {
-    setType(tp);
-    setCursors([null]);
+  const turn = (n: number) => {
+    setPage(n);
     setSel(new Set());
   };
-  const all = rows.length > 0 && rows.every((r) => sel.has(r.id));
   return (
     <>
-      <ul className="flxy-filters">
-        <li>
-          <button type="button" aria-current={type === null} onClick={() => pick(null)}>
-            {t('All')} <span>({nf.format(counts.all)})</span>
-          </button>
-        </li>
-        {counts.types.map((c) => (
-          <li key={c.type}>
-            <button type="button" aria-current={type === c.type} onClick={() => pick(c.type)}>
-              {c.label} <span>({nf.format(c.count)})</span>
-            </button>
-          </li>
-        ))}
-        <li className="flxy-filters__end">
-          <span className="flxy-muted">{t('Total %s', counts.usedLabel)}</span>{' '}
-          <button type="button" disabled={q.isFetching} onClick={() => void q.refetch()}>
+      <div className="flxy-listinfo">
+        <p className="flxy-sub">{t('Backups are stored in %s. Hostinger does not include this folder in its own backups: download important backups to your computer.', q.data.flxBackupHealth.folder)}</p>
+        <span className="flxy-acts">
+          <strong>{t('Total %s', counts.usedLabel)}</strong>
+          <Button type="button" variant="outline" size="sm" disabled={q.isFetching} onClick={() => void q.refetch()}>
+            <RefreshCw aria-hidden="true" />
             {t('Refresh list')}
-          </button>
-        </li>
-      </ul>
-      <p className="flxy-sub">{t('Backups are stored in %s. Hostinger does not include this folder in its own backups: download important backups to your computer.', q.data.flxBackupHealth.folder)}</p>
-      {sel.size > 0 && (
-        <div className="flxy-bulk">
-          <button type="button" className="flxy-btn is-danger" disabled={busy} onClick={() => askDelete([...sel], () => setSel(new Set()))}>
-            {t('Delete selected')} ({nf.format(sel.size)})
-          </button>
-        </div>
-      )}
-      <div className="flxy-card flxy-tablewrap">
-        <table className="flxy-table flxy-table--list">
-          <thead>
-            <tr>
-              <th scope="col" style={{ width: 28 }}>
-                <input type="checkbox" aria-label={t('Select all')} checked={all} onChange={(e) => setSel(e.target.checked ? new Set(rows.filter((r) => r.status !== 'RUNNING').map((r) => r.id)) : new Set())} />
-              </th>
-              <th scope="col">{t('Backup')}</th>
-              <th scope="col">{t('Type')}</th>
-              <th scope="col">{t('Date')}</th>
-              <th scope="col">{t('Contents')}</th>
-              <th scope="col" className="num">
-                {t('Size')}
-              </th>
-              <th scope="col">{t('Retention')}</th>
-              <th scope="col">
-                <span className="flxy-sr">{t('Actions')}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={8} className="flxy-empty">
-                  {t('No backups.')}
-                </td>
-              </tr>
-            )}
-            {rows.map((r) => (
-              <RowView key={r.id} r={r} sel={sel.has(r.id)} onSel={(on) => setSel((o) => { const n = new Set(o); if (on) n.add(r.id); else n.delete(r.id); return n; })} go={go} />
-            ))}
-          </tbody>
-        </table>
+          </Button>
+        </span>
       </div>
-      {(cursors.length > 1 || info?.hasNextPage) && (
-        <div className="flxy-bulk" style={{ marginTop: 12 }}>
-          <button type="button" className="flxy-btn" disabled={cursors.length < 2} onClick={() => setCursors((c) => c.slice(0, -1))}>
-            ‹
-          </button>
-          <span className="flxy-muted">{nf.format(q.data.flxBackups?.totalCount ?? rows.length)}</span>
-          <button type="button" className="flxy-btn" disabled={!info?.hasNextPage} onClick={() => setCursors((c) => [...c, info?.endCursor ?? null])}>
-            ›
-          </button>
-        </div>
-      )}
+      <DataTable<Row>
+        id={TABLE_ID}
+        label={t('Backups')}
+        locale={lang}
+        rows={rows}
+        rowId={(r) => r.id}
+        columns={columns}
+        filtersActive={type !== ''}
+        busy={q.isFetching}
+        status={rows.length === 0 ? <Empty title={t('No backups.')} /> : undefined}
+        toolbar={({ filters }) => (
+          <ListFilters
+            id={TABLE_ID}
+            locale={lang}
+            chips={
+              filters && (
+                <Segmented<FlxBackupType | ''>
+                  aria-label={t('Type')}
+                  value={type}
+                  onValueChange={(v) => {
+                    setType(v);
+                    turn(1);
+                  }}
+                  options={[{ value: '' as const, label: `${t('All')} (${nf.format(counts.all)})` }, ...counts.types.map((c) => ({ value: c.type, label: `${c.label} (${nf.format(c.count)})` }))]}
+                />
+              )
+            }
+          />
+        )}
+        selection={{
+          selected: sel,
+          onChange: setSel,
+          label: (r) => t('Select') + ': ' + r.title,
+          allowed: (r) => r.status !== 'RUNNING',
+          actions: (
+            <div className="flxy-acts">
+              <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => askDelete([...sel], () => setSel(new Set()))}>
+                {t('Delete selected')} ({nf.format(sel.size)})
+              </Button>
+            </div>
+          ),
+        }}
+        pagination={{
+          total: q.data.flxBackups?.totalCount ?? rows.length,
+          page,
+          per,
+          onPage: turn,
+          onPer: (n) => {
+            setPer(n);
+            turn(1);
+          },
+        }}
+      />
     </>
   );
-
-  function RowView({ r, sel: on, onSel, go: nav }: { r: Row; sel: boolean; onSel: (on: boolean) => void; go: (p: `detail:${string}`) => void }) {
-    const running = r.status === 'RUNNING';
-    return (
-      <tr>
-        <td>
-          <input type="checkbox" aria-label={t('Select')} checked={on} disabled={running} onChange={(e) => onSel(e.target.checked)} />
-        </td>
-        <td>
-          <button type="button" className="flxy-link" onClick={() => nav(`detail:${r.id}`)}>
-            {r.title}
-          </button>
-          {r.status === 'FAILED' && <small className="flxy-failed">{r.error || t('Failed')}</small>}
-          {running && <small>{r.progress || t('Running…')}</small>}
-          {r.label && r.label !== r.title && <small>{r.label}</small>}
-        </td>
-        <td className="flxy-c-type">
-          <Badge label={r.typeLabel} color={r.typeColor} />
-        </td>
-        <td className="flxy-c-date" title={r.created?.label}>{r.created?.relative}</td>
-        <td className="flxy-contents">{r.contents.join(', ') || '—'}</td>
-        <td className="num flxy-c-size">{r.status === 'OK' ? r.sizeLabel : '—'}</td>
-        <td className="flxy-c-keep">
-          <button
-            type="button"
-            className={'flxy-lock flxy-link' + (r.locked ? ' is-on' : '')}
-            disabled={r.status !== 'OK' || lock.isPending}
-            title={r.locked ? t('Locked: never deleted automatically. Click to unlock.') : t('Lock: the quota and retention period will not delete this backup.')}
-            aria-pressed={r.locked}
-            onClick={() => lock.mutate({ input: { id: r.id, locked: !r.locked } })}
-          >
-            {r.locked ? '🔒' : '🔓'}
-          </button>{' '}
-          <span className="flxy-muted">{r.keepLabel}</span>
-        </td>
-        <td className="flxy-c-actions">
-          <div className="flxy-actions">
-            {r.status === 'OK' && (
-              <>
-                <a className="flxy-btn is-small" href={r.downloadUrl}>
-                  {t('Download')}
-                </a>
-                <button type="button" className="flxy-btn is-small" disabled={busy} onClick={() => openRestore(r)}>
-                  {t('Restore')}
-                </button>
-              </>
-            )}
-            {!running && (
-              <button type="button" className="flxy-btn is-small" disabled={busy} onClick={() => askDelete([r.id])}>
-                {t('Delete')}
-              </button>
-            )}
-          </div>
-        </td>
-      </tr>
-    );
-  }
 }
 
 type Detail = NonNullable<FlxBackupDetailQuery['flxBackup']>;
 
 export function BackupDetail({ id, onGone }: { id: string; onGone: () => void }) {
-  const { t, tn, lang, go, openRestore, askDelete, busy } = useBackup();
+  const { t, tn, lang, openRestore, askDelete, busy } = useBackup();
   const q = useFlxQuery(FlxBackupDetail, { id });
   const [zip, setZip] = useState(false);
   if (q.isLoading) return <Loading />;
   const b: Detail | null | undefined = q.data?.flxBackup;
   if (q.isError || !b) {
     return (
-      <div className="flxy-notice is-error">
-        <span>{q.error?.message || t('Backup not found.')}</span>
-        <button type="button" className="flxy-link" onClick={onGone}>
-          {t('All backups')}
-        </button>
-      </div>
+      <Note
+        tone="destructive"
+        action={
+          <Button type="button" variant="outline" size="sm" onClick={onGone}>
+            {t('All backups')}
+          </Button>
+        }
+      >
+        {q.error?.message || t('Backup not found.')}
+      </Note>
     );
   }
   const nf = new Intl.NumberFormat(lang);
@@ -197,36 +210,32 @@ export function BackupDetail({ id, onGone }: { id: string; onGone: () => void })
   const total = br ? (zip ? br.zip : br.raw) : 0;
   return (
     <>
-      <p>
-        <button type="button" className="flxy-link" onClick={() => go('list')}>
-          ‹ {t('All backups')}
-        </button>
-      </p>
-      <section className="flxy-card" style={{ marginBottom: 16 }}>
-        <div className="flxy-card-head">
-          <h2 style={{ fontSize: 18, color: 'inherit' }}>{b.title}</h2>
-          <div className="flxy-actions">
+      <Section
+        title={b.title}
+        actions={
+          <>
             {b.status === 'OK' && (
               <>
-                <a className="flxy-btn" href={b.downloadUrl}>
-                  {t('Download')}
-                </a>
-                <button type="button" className="flxy-btn" disabled={busy} onClick={() => openRestore(b)}>
+                <Button asChild variant="outline">
+                  <a href={b.downloadUrl}>{t('Download')}</a>
+                </Button>
+                <Button type="button" variant="outline" disabled={busy} onClick={() => openRestore(b)}>
                   {t('Restore')}
-                </button>
+                </Button>
               </>
             )}
             {b.status !== 'RUNNING' && (
-              <button type="button" className="flxy-btn" disabled={busy} onClick={() => askDelete([b.id], onGone)}>
+              <Button type="button" variant="destructive" disabled={busy} onClick={() => askDelete([b.id], onGone)}>
                 {t('Delete')}
-              </button>
+              </Button>
             )}
-          </div>
-        </div>
+          </>
+        }
+      >
         <dl className="flxy-meta">
           <dt>{t('Type')}</dt>
           <dd>
-            <Badge label={b.typeLabel} color={b.typeColor} />
+            <TypeBadge label={b.typeLabel} color={b.typeColor} />
           </dd>
           <dt>{t('Date')}</dt>
           <dd>{b.created?.label}</dd>
@@ -265,51 +274,54 @@ export function BackupDetail({ id, onGone }: { id: string; onGone: () => void })
             </>
           )}
         </dl>
-      </section>
-      {b.status === 'RUNNING' && <p className="flxy-empty">{t('The backup is running; details will appear here when it finishes.')}</p>}
-      {b.status === 'OK' && !br && <p className="flxy-empty">{t('The backup file could not be read; the size breakdown cannot be shown.')}</p>}
+      </Section>
+      {b.status === 'RUNNING' && <Empty title={t('The backup is running; details will appear here when it finishes.')} />}
+      {b.status === 'OK' && !br && <Empty title={t('The backup file could not be read; the size breakdown cannot be shown.')} />}
       {br && (
-        <section className="flxy-card">
-          <div className="flxy-card-head">
-            <h2>{t('Size breakdown')}</h2>
-            <div className="flxy-range" role="group" aria-label={t('Measure')}>
-              <button type="button" className={'flxy-btn' + (!zip ? ' is-active' : '')} aria-pressed={!zip} onClick={() => setZip(false)}>
-                {t('Original size')}
-              </button>
-              <button type="button" className={'flxy-btn' + (zip ? ' is-active' : '')} aria-pressed={zip} onClick={() => setZip(true)}>
-                {t('In archive')}
-              </button>
-            </div>
-          </div>
+        <Section
+          title={t('Size breakdown')}
+          actions={
+            <Segmented
+              size="sm"
+              aria-label={t('Measure')}
+              value={zip ? 'zip' : 'raw'}
+              onValueChange={(v) => setZip(v === 'zip')}
+              options={[
+                { value: 'raw', label: t('Original size') },
+                { value: 'zip', label: t('In archive') },
+              ]}
+            />
+          }
+        >
           <p className="flxy-sub">{t('Original size: the size of the files on the site (for the database, the size of the SQL dump). In archive: the compressed size inside the zip. Images and videos are already compressed, so they do not get smaller in the archive.')}</p>
-          <table className="flxy-table">
-            <thead>
-              <tr>
-                <th scope="col">{t('Section')}</th>
-                <th scope="col" className="num">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t('Section')}</TableHead>
+                <TableHead scope="col" className="flxy-num">
                   {t('Files / rows')}
-                </th>
-                <th scope="col" className="num">
+                </TableHead>
+                <TableHead scope="col" className="flxy-num">
                   {zip ? t('Size in archive') : t('Original size')}
-                </th>
-                <th scope="col">{t('Share')}</th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+                <TableHead scope="col">{t('Share')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {br.categories.map((c) => (
                 <Category key={c.key} c={c} zip={zip} total={total} lang={lang} />
               ))}
-              <tr>
-                <th scope="row">{t('Total %s', '')}</th>
-                <td />
-                <td className="num">
-                  <b>{bytes(total, lang)}</b>
-                </td>
-                <td />
-              </tr>
-            </tbody>
-          </table>
-        </section>
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableHead scope="row">{t('Total %s', '')}</TableHead>
+                <TableCell />
+                <TableCell className="flxy-num">{bytes(total, lang)}</TableCell>
+                <TableCell />
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </Section>
       )}
     </>
   );
@@ -318,52 +330,52 @@ export function BackupDetail({ id, onGone }: { id: string; onGone: () => void })
 function Category({ c, zip, total, lang }: { c: NonNullable<Detail['breakdown']>['categories'][number]; zip: boolean; total: number; lang: string }) {
   const { t, tn } = useBackup();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLTableRowElement>(null);
   const size = zip ? c.zip : c.raw;
   const nf = new Intl.NumberFormat(lang);
   const pct = total > 0 ? (100 * size) / total : 0;
   const count = c.isDatabase ? tn('%s row', '%s rows', c.count, nf.format(c.count)) : tn('%s file', '%s files', c.count, nf.format(c.count));
+  const share = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 });
   return (
-    <>
-      <tr ref={ref} className="flxy-cat">
-        <td>
+    <Fragment>
+      <TableRow>
+        <TableCell>
           {c.items.length > 0 ? (
-            <button type="button" className="flxy-link" aria-expanded={open} onClick={() => setOpen(!open)}>
-              <span className="flxy-twisty">{open ? '▾' : '▸'}</span>
-              <i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: c.color, marginRight: 6 }} />
+            <Button type="button" variant="ghost" size="sm" className="flxy-cat" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" className="flxy-flip" />}
+              <Dot color={c.color} />
               {c.label}
-            </button>
+            </Button>
           ) : (
-            <>
-              <i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: c.color, margin: '0 6px 0 16px' }} />
+            <span className="flxy-cat is-leaf">
+              <Dot color={c.color} />
               {c.label}
-            </>
+            </span>
           )}
-        </td>
-        <td className="num">{count}</td>
-        <td className="num">{bytes(size, lang)}</td>
-        <td>
+        </TableCell>
+        <TableCell className="flxy-num">{count}</TableCell>
+        <TableCell className="flxy-num">{bytes(size, lang)}</TableCell>
+        <TableCell className="flxy-nowrap">
           <span className="flxy-share" style={{ width: Math.max(2, pct) * 0.8, background: c.color }} />
-          {nf.format(Math.round(pct * 10) / 10)}%
-        </td>
-      </tr>
+          {share.format(pct / 100)}
+        </TableCell>
+      </TableRow>
       {open &&
         c.items.map((i) => (
-          <tr key={i.name} className="flxy-sub-row">
-            <td>{i.label}</td>
-            <td className="num">{nf.format(i.count)}</td>
-            <td className="num">{bytes(zip ? i.zip : i.raw, lang)}</td>
-            <td />
-          </tr>
+          <TableRow key={i.name} className="flxy-sub-row">
+            <TableCell>{i.label}</TableCell>
+            <TableCell className="flxy-num">{nf.format(i.count)}</TableCell>
+            <TableCell className="flxy-num">{bytes(zip ? i.zip : i.raw, lang)}</TableCell>
+            <TableCell />
+          </TableRow>
         ))}
       {open && c.moreCount > 0 && (
-        <tr className="flxy-sub-row">
-          <td>{tn('%s other item', '%s other items', c.moreItems, nf.format(c.moreItems))}</td>
-          <td className="num">{nf.format(c.moreCount)}</td>
-          <td className="num">{bytes(zip ? c.moreZip : c.moreRaw, lang)}</td>
-          <td />
-        </tr>
+        <TableRow className="flxy-sub-row">
+          <TableCell>{tn('%s other item', '%s other items', c.moreItems, nf.format(c.moreItems))}</TableCell>
+          <TableCell className="flxy-num">{nf.format(c.moreCount)}</TableCell>
+          <TableCell className="flxy-num">{bytes(zip ? c.moreZip : c.moreRaw, lang)}</TableCell>
+          <TableCell />
+        </TableRow>
       )}
-    </>
+    </Fragment>
   );
 }
