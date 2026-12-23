@@ -19,8 +19,7 @@
 .flxas-colors .cn-field{grid-template-columns:7rem minmax(0,1fr);align-items:center}
 .flxas-tabs{display:grid;gap:8px;padding:0;list-style:none}
 .flxas-tabs>li{display:grid;grid-template-columns:1rem minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin:0}
-.flxas-tabs>li>select{width:100%;min-width:0}
-@media (max-width:782px){.flxas-tabs>li{grid-template-columns:1rem repeat(3,minmax(0,1fr))}.flxas-tabs>li>select{grid-column:2/-1}.flxas-tabs>li>select+*{grid-column-start:2}}
+@media (max-width:782px){.flxas-tabs>li{grid-template-columns:1rem repeat(3,minmax(0,1fr))}.flxas-tabs>li>.flxpp-select{grid-column:2/-1}.flxas-tabs>li>.flxpp-select+*{grid-column-start:2}}
 @media (min-width:1280px){.flxas-appearance{grid-template-columns:minmax(0,1fr) 340px}.flxas-app .cn-card.flxas-preview{position:sticky;top:46px}}
 /* The preview is a drawing of the app in the site's own colours (--p, --bg, --sf, --tx come from the settings). */
 .flxas-devices{--flxas-frame:#1d2327;display:flex;flex-wrap:wrap;gap:12px;font-size:9px;line-height:1.4}

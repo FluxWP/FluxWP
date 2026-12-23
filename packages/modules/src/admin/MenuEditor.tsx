@@ -6,9 +6,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAdminMenuLayoutsSave, FlxAdminMenuScreen } from '@fluxwp/graphql/operations';
 import type { FlxAdminMenuLayoutInput, FlxAdminMenuScreenQuery } from '@fluxwp/graphql/types';
-import { Check, Loading, Select } from '@fluxwp/ui';
+import { Check, Loading } from '@fluxwp/ui';
 import { Badge, Button, Input, SaveBar, SelectField, SelectOption } from '@fluxwp/ui/reui';
-import { Callout, Section, type PanelNotice } from '../panelParts';
+import { Callout, SearchSelect, Section, type PanelNotice } from '../panelParts';
 import type { Translate } from './i18n';
 import { MenuSvg } from './MenuIcons';
 
@@ -367,7 +367,7 @@ function Editor({ t, data, onDirty, onNotice, onOpenCaps }: PanelProps & { data:
           <Section title={t('Mobile bottom bar')}>
             <p className="flxpp-note">{t('Up to 4 shortcuts; the fifth button "More" opens the side panel.')}</p>
             {[0, 1, 2, 3].map((k) => (
-              <Select
+              <SearchSelect
                 key={k}
                 aria-label={t('Mobile bottom bar') + ' ' + (k + 1)}
                 value={cur.bottom[k] ?? ''}

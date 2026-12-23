@@ -9,7 +9,7 @@
 .flxr-who>span:not(.avatar){display:grid;min-width:0;overflow-wrap:anywhere}
 .flxr-who strong{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600}
 .flxr-bulk{gap:8px 16px;padding:10px 12px;border-top:1px solid var(--flux-border)}
-.flxr-bulk select{width:13rem;max-width:100%}
+.flxr-bulk .flxpp-select{width:13rem;max-width:100%}
 @media (min-width:783px){.flxr-list td[data-column]{white-space:nowrap}}
 /* User window: the title, the status and the buttons stay; the details scroll. */
 .flx-reui .cn-dialog-content.flxr-view{display:flex;flex-direction:column;overflow:hidden}
@@ -23,7 +23,7 @@
 .flxr-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
 .flxr-info>svg{flex:none;width:18px;height:18px;color:var(--flux-text-muted)}
 .flxr-info__text{display:grid;justify-items:start;flex:1 1 200px;gap:2px;min-width:0;overflow-wrap:anywhere}
-.flxr-info>.flxr-access{width:13rem;max-width:100%}
+.flxr-info>.flxr-access.flxpp-select{width:13rem;max-width:100%}
 .flxr-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px 16px;align-items:start}
 .flxr-foot>.is-links{margin-inline-end:auto}
 /* The shared phone widget (phone.css) takes the look of the other inputs. */

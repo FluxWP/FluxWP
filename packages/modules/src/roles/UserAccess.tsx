@@ -6,9 +6,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRolesScreen, FlxUserActivity, FlxUsersPassword, FlxUsersScreen, FlxUsersSetAccess } from '@fluxwp/graphql/operations';
 import { KeyRound, Monitor, Smartphone } from 'lucide-react';
-import { Check, Select, type SelectOption } from '@fluxwp/ui';
+import { Check, type SelectOption } from '@fluxwp/ui';
 import { Badge, Button, DialogFooter, Field, Input } from '@fluxwp/ui/reui';
-import { Callout, PanelDialog } from '../panelParts';
+import { Callout, PanelDialog, SearchSelect } from '../panelParts';
 import type { Translate } from './i18n';
 import { InfoGroup, InfoRow } from './InfoRow';
 import type { Notice, UserRow } from './UserForm';
@@ -72,7 +72,7 @@ function AccessRow({ t, user, which, access, onNotice }: { t: Translate; user: U
         access.fixed ? (
           <span className="flxpp-note">{t('Always on for administrators')}</span>
         ) : (
-          <Select className="flxr-access" value={access.override} onChange={(v) => run([user.databaseId], which, v)} options={accessOptions(t, access.default)} disabled={busy || !!user.accessBlock} aria-label={label} />
+          <SearchSelect className="flxr-access" value={access.override} onChange={(v) => run([user.databaseId], which, v)} options={accessOptions(t, access.default)} disabled={busy || !!user.accessBlock} aria-label={label} />
         )
       }
     >
@@ -168,7 +168,7 @@ export function PasswordDialog({ t, ids, name, hasPhone = true, hasEmail = true,
           </Field>
         )}
         <Field label={mode === 'temp' ? t('Send the sign-in details') : t('Send by')}>
-          <Select value={send} onChange={(v) => setSend(v as '' | 'whatsapp' | 'email')} options={sendOptions} aria-label={t('Send by')} />
+          <SearchSelect value={send} onChange={(v) => setSend(v as '' | 'whatsapp' | 'email')} options={sendOptions} aria-label={t('Send by')} />
         </Field>
         {error && <Callout kind="error">{error}</Callout>}
         <DialogFooter>

@@ -8,10 +8,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
 import { FileSpreadsheet, Upload } from 'lucide-react';
-import { Check, Select, type SelectOption } from '@fluxwp/ui';
+import { Check, type SelectOption } from '@fluxwp/ui';
 import { Badge, Button, DialogFooter, Field, Progress, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Callout, PanelDialog } from '../panelParts';
+import { Callout, PanelDialog, SearchSelect } from '../panelParts';
 import type { Translate } from './i18n';
 import type { Notice, RoleChoice } from './UserForm';
 
@@ -182,7 +182,7 @@ export function UsersImport({ t, roles, onClose, onNotice }: { t: Translate; rol
             {fileName && <span className="flxpp-note">{fileName}</span>}
           </div>
           <Field label={t('Role of new users without a role in the file')} className="flxr-imp__role">
-            <Select
+            <SearchSelect
               value={defaultRole}
               onChange={(v) => {
                 setDefaultRole(v);

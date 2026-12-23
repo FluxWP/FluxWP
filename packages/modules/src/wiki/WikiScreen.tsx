@@ -23,10 +23,10 @@ import {
   FlxWikiTree,
 } from '@fluxwp/graphql/operations';
 import type { FlxSettingsWikiInput, FlxWikiPageStatus, FlxWikiPagesQuery, FlxWikiScreenQuery } from '@fluxwp/graphql/types';
-import { Check, DataTable, Empty, ListFilters, listPerPage, Loading, sanitizeHtml, Screen, Select, type DataTableColumn } from '@fluxwp/ui';
+import { Check, DataTable, Empty, ListFilters, listPerPage, Loading, sanitizeHtml, Screen, type DataTableColumn } from '@fluxwp/ui';
 import { Badge, Button, ColorField, Field, Input, Label, SaveBar, Segmented, SelectField, SelectOption, Textarea } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Callout, ConfirmDialog, NoticeBar, Section, useLeaveGuard, type PanelConfirm, type PanelNotice } from '../panelParts';
+import { Callout, ConfirmDialog, NoticeBar, SearchSelect, Section, useLeaveGuard, type PanelConfirm, type PanelNotice } from '../panelParts';
 import { translator, type Translate } from './i18n';
 import './wiki.css';
 
@@ -925,7 +925,7 @@ function Editor({
             <Input value={f.slug} onChange={(e) => set('slug', e.currentTarget.value)} />
           </Field>
           <Field id="flxw-parent" label={t('Parent page')} error={fieldErr.parent}>
-            <Select
+            <SearchSelect
               value={f.parent}
               onChange={(x) => set('parent', x)}
               options={[{ value: '0', label: t('(top level)') }, ...parents.map((e) => ({ value: String(e.page.databaseId), label: '— '.repeat(e.depth) + e.page.title }))]}

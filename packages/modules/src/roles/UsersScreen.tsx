@@ -10,10 +10,10 @@ import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRolesScreen, FlxUsersScreen, FlxUsersSetRole } from '@fluxwp/graphql/operations';
-import { Avatar, DataTable, Empty, ListFilters, Loading, Screen, Select, listPerPage, type DataTableColumn, type SelectOption } from '@fluxwp/ui';
+import { Avatar, DataTable, Empty, ListFilters, Loading, Screen, listPerPage, type DataTableColumn, type SelectOption } from '@fluxwp/ui';
 import { Badge, Button, Label } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
-import { Callout, NoticeBar } from '../panelParts';
+import { Callout, NoticeBar, SearchSelect } from '../panelParts';
 import { CopyButton } from './CopyButton';
 import { translator, type Translate } from './i18n';
 import { UserForm, type Notice, type RoleChoice, type UserRow } from './UserForm';
@@ -168,13 +168,13 @@ function Users() {
     <div className="flxr-bulk flxpp-row" role="region" aria-label={t('Bulk action')}>
       <strong>{t('%s selected', selected.size.toLocaleString(i18n.language))}</strong>
       <div className="flxpp-row">
-        <Select value={bulkRole} onChange={setBulkRole} options={bulkOptions} placeholder={t('Change role to…')} aria-label={t('Change role to…')} />
+        <SearchSelect value={bulkRole} onChange={setBulkRole} options={bulkOptions} placeholder={t('Change role to…')} aria-label={t('Change role to…')} />
         <Button type="button" variant="outline" disabled={!bulkRole || setRoleMut.isPending} onClick={() => setRoleMut.mutate({ input: { ids, role: bulkRole } })}>
           {t('Change')}
         </Button>
       </div>
       <div className="flxpp-row">
-        <Select
+        <SearchSelect
           value={bulkAccess}
           onChange={setBulkAccess}
           placeholder={t('Access…')}
@@ -301,12 +301,12 @@ function Users() {
                   {orgs && (
                     <Label>
                       {t('Organization')}
-                      <Select value={String(org)} onChange={(v) => setOrg(Number(v))} options={orgOptions} aria-label={t('Organization')} />
+                      <SearchSelect value={String(org)} onChange={(v) => setOrg(Number(v))} options={orgOptions} aria-label={t('Organization')} />
                     </Label>
                   )}
                   <Label>
                     {t('Status')}
-                    <Select value={status} onChange={(v) => setStatus(v as Status)} options={statusOptions} aria-label={t('Status')} />
+                    <SearchSelect value={status} onChange={(v) => setStatus(v as Status)} options={statusOptions} aria-label={t('Status')} />
                   </Label>
                 </>
               )}
@@ -345,7 +345,7 @@ function userColumns(t: Translate, lang: string, orgs: boolean, open: (u: UserRo
       locked: true,
       sortKey: 'name',
       render: (u, visible) => (
-        <Button type="button" variant="ghost" size={null} className="flxr-who" onClick={() => open(u)}>
+        <Button type="button" variant={null} size={null} className="flxr-who" onClick={() => open(u)}>
           <Avatar name={u.name} size={34} />
           <span>
             <strong>

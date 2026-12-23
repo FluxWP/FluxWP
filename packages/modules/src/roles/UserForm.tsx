@@ -10,9 +10,9 @@ import { flxQueryKey, useFlxMutation, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRoleOrgCreate, FlxRolePersonSave, FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
 import type { FlxUserRowFragment } from '@fluxwp/graphql/types';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Check, PhoneField, Select, readPhone, type SelectOption } from '@fluxwp/ui';
+import { Avatar, Check, PhoneField, readPhone, type SelectOption } from '@fluxwp/ui';
 import { Badge, Button, DialogFooter, Field, Input } from '@fluxwp/ui/reui';
-import { Callout, NoticeBar, PanelDialog } from '../panelParts';
+import { Callout, NoticeBar, PanelDialog, SearchSelect } from '../panelParts';
 import { CopyButton } from './CopyButton';
 import type { Translate } from './i18n';
 import { InfoGroup, InfoRow } from './InfoRow';
@@ -269,7 +269,7 @@ function UserEdit({
               error={errorOf('role')}
               help={user?.admin ? (f.role === KEEP_ROLE ? user.roleNames.join(', ') : f.role !== 'administrator' ? t('This administrator will lose administrator access.') : undefined) : undefined}
             >
-              <Select value={f.role} onChange={(v) => set('role', v)} options={roleOptions} aria-label={t('Role')} />
+              <SearchSelect value={f.role} onChange={(v) => set('role', v)} options={roleOptions} aria-label={t('Role')} />
             </Field>
           )}
         </div>
@@ -278,7 +278,7 @@ function UserEdit({
             <h3 className="flxpp-sub">{t('Staff details')}</h3>
             {orgs && (
               <Field label={t('Organization')} error={errorOf('org')} group>
-                <Select value={f.org} onChange={(v) => set('org', v)} options={orgOptions} aria-label={t('Organization')} />
+                <SearchSelect value={f.org} onChange={(v) => set('org', v)} options={orgOptions} aria-label={t('Organization')} />
                 {f.org === NEW_ORG && <Input type="text" aria-label={t('Organization name')} placeholder={t('Organization name')} value={newOrg} onChange={(e) => setNewOrg(e.currentTarget.value)} />}
               </Field>
             )}

@@ -1,8 +1,8 @@
 // Shared parts of the panel's own settings screens (Admin, Users & Roles, Application, Wiki, Headless, reCAPTCHA,
 // Blocks): notice, titled card, dialogs and the unsaved-changes guard. Controls come from @fluxwp/ui/reui.
 import { useEffect, type ReactNode, type RefObject } from 'react';
-import { CircleCheck, TriangleAlert, X } from 'lucide-react';
-import { useOverlay } from '@fluxwp/ui';
+import { ChevronDown, CircleCheck, TriangleAlert, X } from 'lucide-react';
+import { Select, useOverlay, type SelectProps } from '@fluxwp/ui';
 import {
   Alert,
   AlertAction,
@@ -118,6 +118,16 @@ export function ConfirmDialog({ confirm, busy, onClose, cancelLabel }: { confirm
         </Button>
       </DialogFooter>
     </PanelDialog>
+  );
+}
+
+/** The searchable select (long lists), drawn and focused like the other fields of the page. */
+export function SearchSelect({ className, ...props }: SelectProps) {
+  return (
+    <span className={'cn-native-select-wrapper flxpp-select' + (className ? ' ' + className : '')}>
+      <Select {...props} className="cn-native-select" />
+      <ChevronDown aria-hidden="true" className="cn-native-select-icon" />
+    </span>
   );
 }
 

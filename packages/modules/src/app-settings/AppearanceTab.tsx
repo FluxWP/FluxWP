@@ -5,9 +5,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxAppAdminAppearance, FlxAppAdminAppearanceSave } from '@fluxwp/graphql/operations';
 import type { FlxAppAdminAppearanceQuery } from '@fluxwp/graphql/types';
-import { Check, Loading, Select } from '@fluxwp/ui';
+import { Check, Loading } from '@fluxwp/ui';
 import { ColorField, Field, Input, SelectField, SelectOption } from '@fluxwp/ui/reui';
-import { Section } from '../panelParts';
+import { SearchSelect, Section } from '../panelParts';
 import { FormSave, Lead, LoadError, payloadError, useScreen } from './common';
 
 type Ap = FlxAppAdminAppearanceQuery['flxAppAdminAppearance'];
@@ -218,7 +218,7 @@ export function AppearanceTab() {
               </SelectField>
             </Field>
             <Field id="flxas-mhome" label={t('Home screen')}>
-              <Select value={draft.mHome} onChange={(v) => set('mHome', v)} options={targets(draft.mHome, t('Home'))} />
+              <SearchSelect value={draft.mHome} onChange={(v) => set('mHome', v)} options={targets(draft.mHome, t('Home'))} />
             </Field>
             <Field label={t('Top bar')}>
               <SelectField value={draft.topStyle} onValueChange={(v) => set('topStyle', v)}>
@@ -245,7 +245,7 @@ export function AppearanceTab() {
                 return (
                   <li key={i}>
                     <span className="flxpp-note">{i + 1}</span>
-                    <Select aria-label={n + t('Menu')} value={tab.target} onChange={(v) => patchTab(i, { target: v })} options={targets(tab.target, '—')} />
+                    <SearchSelect aria-label={n + t('Menu')} value={tab.target} onChange={(v) => patchTab(i, { target: v })} options={targets(tab.target, '—')} />
                     <Input placeholder={t('Label')} aria-label={n + t('Label')} value={tab.label} onChange={(e) => patchTab(i, { label: e.currentTarget.value })} />
                     <Input placeholder={t('Icon (home, chat…)')} aria-label={n + t('Icon (home, chat…)')} value={tab.icon} onChange={(e) => patchTab(i, { icon: e.currentTarget.value })} />
                     <Input placeholder={t('Badge')} aria-label={n + t('Badge')} value={tab.badge} onChange={(e) => patchTab(i, { badge: e.currentTarget.value })} />
@@ -259,7 +259,7 @@ export function AppearanceTab() {
         <Section title={t('Desktop')}>
           <div className="flxas-fields">
             <Field id="flxas-dhome" label={t('Home screen')}>
-              <Select value={draft.dHome} onChange={(v) => set('dHome', v)} options={targets(draft.dHome, t('Home'))} />
+              <SearchSelect value={draft.dHome} onChange={(v) => set('dHome', v)} options={targets(draft.dHome, t('Home'))} />
             </Field>
           </div>
           <Check checked={draft.dSwitcher} onChange={(v) => set('dSwitcher', v)}>
@@ -268,7 +268,7 @@ export function AppearanceTab() {
           <p className="flxpp-note">{t("The sidebar follows the role's Flux Admin menu layout (pins and groups). Shortcuts always shown in the command palette (⌘K):")}</p>
           <div className="flxas-fields">
             {draft.commands.map((c, i) => (
-              <Select key={i} aria-label={'⌘K ' + String(i + 1)} value={c} onChange={(v) => set('commands', draft.commands.map((x, j) => (j === i ? v : x)))} options={targets(c, '—')} />
+              <SearchSelect key={i} aria-label={'⌘K ' + String(i + 1)} value={c} onChange={(v) => set('commands', draft.commands.map((x, j) => (j === i ? v : x)))} options={targets(c, '—')} />
             ))}
           </div>
         </Section>
