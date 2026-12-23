@@ -1,16 +1,20 @@
 // Users (1.9.0): every WordPress user of the site in one table, in place of WordPress's users.php list. Role filter
-// with counts, search, organization filter, sortable columns, a column picker (WhatsApp number, organization, IBAN,
-// referral link …), bulk role change and pages. "Add user" and a row open the one shared user window (UserForm);
+// with counts, search, organization and status filters, bulk role change; columns, sorting and pages come from the
+// shared DataTable. "Add user" and a row open the one shared user window (UserForm);
 // WordPress's user-new.php comes here with ?new=1. Data and writes go through the Flux Roles GraphQL operations.
 // 1.11.0: account status (Active / Inactive filter, Status and Last sign-in columns, bulk Make inactive / active).
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Download, Lock, LockOpen, Upload, UserPlus, Users as UsersIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { createGraphQLClient } from '@fluxwp/graphql';
 import { FlxGraphQLProvider, flxQueryKey, useFlxMutation, useFlxQuery, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRolesScreen, FlxUsersScreen, FlxUsersSetRole } from '@fluxwp/graphql/operations';
-import { Avatar, Check, Empty, Icon, ListBar, ListPages, Loading, Screen, Select, Tabs, listPerPage, type SelectOption } from '@fluxwp/ui';
+import { Avatar, DataTable, Empty, ListFilters, Loading, Screen, Select, listPerPage, type DataTableColumn, type SelectOption } from '@fluxwp/ui';
+import { Badge, Button, Label } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Callout, NoticeBar } from '../panelParts';
+import { CopyButton } from './CopyButton';
 import { translator, type Translate } from './i18n';
 import { UserForm, type Notice, type RoleChoice, type UserRow } from './UserForm';
 import { StatusBadge, ago, useSetActive, when } from './UserStatus';
@@ -23,8 +27,7 @@ type Status = '' | 'active' | 'inactive';
 type Sort = 'name' | 'email' | 'login' | 'registered';
 const PER_ID = 'flxr-users';
 const COLS_KEY = 'flxr-users-cols';
-const DEFAULT_COLS: Col[] = ['email', 'phone', 'role', 'org', 'lastLogin', 'registered'];
-const ALL = '_all';
+const COLS: Col[] = ['login', 'email', 'phone', 'role', 'org', 'iban', 'status', 'lastLogin', 'registered', 'referral'];
 
 /** Start values from the address (wp-admin: users.php?s=…&role=… is redirected here with the same arguments). */
 function startParams() {
@@ -33,14 +36,17 @@ function startParams() {
   return { s: p.get('s') ?? '', role: p.get('role') ?? '', status: (st === 'active' || st === 'inactive' ? st : '') as Status, isNew: p.get('new') === '1', update: p.get('update') ?? '' };
 }
 
-function savedCols(): Col[] {
+/** Columns picked before the table moved to the shared DataTable (1.25.0): handed over to it once. */
+function keepColumns() {
   try {
-    const v = JSON.parse(localStorage.getItem(COLS_KEY) || 'null') as unknown;
-    if (Array.isArray(v)) return v.filter((x): x is Col => typeof x === 'string');
+    const old = JSON.parse(localStorage.getItem(COLS_KEY) || 'null') as unknown;
+    if (!Array.isArray(old)) return;
+    const view = 'flx-data-v1:' + PER_ID;
+    if (!localStorage.getItem(view)) localStorage.setItem(view, JSON.stringify({ preset: 'standard', columns: Object.fromEntries(COLS.map((c) => [c, old.includes(c)])) }));
+    localStorage.removeItem(COLS_KEY);
   } catch {
     /* storage off */
   }
-  return DEFAULT_COLS;
 }
 
 export function UsersScreen() {
@@ -69,9 +75,8 @@ function Users() {
   // First page = the variables PHP preloads (admin.php flxr_users_preload_vars), so the table paints with data.
   const [per, setPer] = useState(() => (start.s || start.role || start.status ? 20 : listPerPage(PER_ID, 20)));
   const [page, setPage] = useState(1);
-  const [cols, setCols] = useState<Col[]>(savedCols);
-  const [picker, setPicker] = useState(false);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
+  useState(keepColumns);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkRole, setBulkRole] = useState('');
   const [open, setOpen] = useState<UserRow | 'new' | null>(start.isNew ? 'new' : null);
   const [importing, setImporting] = useState(false);
@@ -123,10 +128,203 @@ function Users() {
   const orgs = d?.flxRoleOrgs ?? null;
   const rows = d?.flxUsers.nodes ?? [];
   const total = d?.flxUsers.totalCount ?? 0;
-  const shown = useMemo(() => cols.filter((c) => c !== 'org' || orgs), [cols, orgs]);
   const defaultRole = roles.find((r) => r.key === 'subscriber' && r.assignable)?.key ?? roles.find((r) => r.assignable)?.key ?? '';
 
-  const colLabel: Record<Col, string> = {
+  const columns = useMemo(() => userColumns(t, i18n.language, !!orgs, setOpen), [t, i18n.language, orgs]);
+
+  if (!d)
+    return q.isError ? (
+      <div className="flxpp-app flx-reui">
+        <Callout kind="error">{q.error?.message || t('The action could not be completed.')}</Callout>
+      </div>
+    ) : (
+      <Loading />
+    );
+
+  const counted = roles.filter((r) => r.count > 0 || r.key === role);
+  const ids = [...selected].map(Number);
+  const panelActive = Number(!!org) + Number(!!status);
+  const filtered = !!(search || role || panelActive);
+  const inactive = d.flxUserInactiveCount;
+  const statusOptions: SelectOption[] = [
+    { value: '', label: t('All statuses') },
+    { value: 'active', label: t('Active') },
+    { value: 'inactive', label: t('Inactive') + (inactive ? ' (' + inactive.toLocaleString(i18n.language) + ')' : '') },
+  ];
+  const orgOptions: SelectOption[] = orgs ? [{ value: '0', label: t('All organizations') }, ...orgs.map((o) => ({ value: String(o.id), label: o.name })), { value: '-1', label: t('Without organization') }] : [];
+  const bulkOptions: SelectOption[] = roles.filter((r) => r.assignable).map((r) => ({ value: r.key, label: r.label, group: r.flux ? t('Staff roles') : t('Other roles') }));
+
+  /** A click anywhere on a row opens the user, as its name does. */
+  const rowClick = (e: MouseEvent<HTMLElement>) => {
+    const el = e.target as HTMLElement;
+    const tr = el.closest<HTMLElement>('tbody > tr');
+    if (!tr || el.closest('a,button,label,input,select') || window.getSelection()?.toString()) return;
+    const who = tr.querySelector<HTMLElement>('.flxr-who');
+    who?.focus(); // The focus comes back to the row when the window closes.
+    who?.click();
+  };
+
+  const bulkActions = (
+    <div className="flxr-bulk flxpp-row" role="region" aria-label={t('Bulk action')}>
+      <strong>{t('%s selected', selected.size.toLocaleString(i18n.language))}</strong>
+      <div className="flxpp-row">
+        <Select value={bulkRole} onChange={setBulkRole} options={bulkOptions} placeholder={t('Change role to…')} aria-label={t('Change role to…')} />
+        <Button type="button" variant="outline" disabled={!bulkRole || setRoleMut.isPending} onClick={() => setRoleMut.mutate({ input: { ids, role: bulkRole } })}>
+          {t('Change')}
+        </Button>
+      </div>
+      <div className="flxpp-row">
+        <Select
+          value={bulkAccess}
+          onChange={setBulkAccess}
+          placeholder={t('Access…')}
+          aria-label={t('Access…')}
+          options={[
+            { value: 'panel:on', label: t('WordPress panel: on'), group: t('WordPress panel') },
+            { value: 'panel:off', label: t('WordPress panel: off'), group: t('WordPress panel') },
+            { value: 'panel:', label: t('WordPress panel: as the role'), group: t('WordPress panel') },
+            { value: 'app:on', label: t('App: on'), group: t('App') },
+            { value: 'app:off', label: t('App: off'), group: t('App') },
+            { value: 'app:', label: t('App: as the role'), group: t('App') },
+          ]}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!bulkAccess || setAccess.busy}
+          onClick={() => {
+            const [which, value] = bulkAccess.split(':') as ['panel' | 'app', string];
+            setAccess.run(ids, which, value);
+            setBulkAccess('');
+          }}
+        >
+          {t('Apply')}
+        </Button>
+      </div>
+      <div className="flxpp-row">
+        <Button type="button" variant="destructive" disabled={setActive.busy} onClick={() => setActive.run(ids, false)}>
+          <Lock aria-hidden="true" />
+          {t('Make inactive')}
+        </Button>
+        <Button type="button" variant="outline" disabled={setActive.busy} onClick={() => setActive.run(ids, true)}>
+          <LockOpen aria-hidden="true" />
+          {t('Make active')}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => setBulkPw(true)}>
+          {t('Password…')}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => setSelected(new Set())}>
+          {t('Cancel')}
+        </Button>
+      </div>
+    </div>
+  );
+
+  const chip = (key: string, label: string, count: number) => (
+    <Button key={key} type="button" size="sm" variant={role === key ? 'secondary' : 'ghost'} aria-pressed={role === key} onClick={() => setRole(key)}>
+      {label}
+      <Badge variant={role === key ? 'default' : 'outline'} size="sm" radius="full">
+        {count.toLocaleString(i18n.language)}
+      </Badge>
+    </Button>
+  );
+
+  return (
+    <Screen
+      className="flxpp-app flxr-users flx-reui"
+      width="full"
+      icon={host.appIcon}
+      title={t('Users')}
+      subtitle={t('Everyone with an account on the site. Choose the columns you need; a row opens the user.')}
+      actions={
+        <>
+          <Button type="button" variant="outline" disabled={xl.busy} onClick={() => void xl.download({ search, role, org, orderby: sort.by, order: sort.dir })}>
+            <Download aria-hidden="true" />
+            {t('Download users')}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setImporting(true)}>
+            <Upload aria-hidden="true" />
+            {t('Import users')}
+          </Button>
+          <Button type="button" onClick={() => setOpen('new')}>
+            <UserPlus aria-hidden="true" />
+            {t('Add user')}
+          </Button>
+        </>
+      }
+      notice={<NoticeBar notice={notice} onClose={() => setNotice(null)} closeLabel={t('Close')} />}
+    >
+      <div className="flxr-list" onClick={rowClick}>
+        <DataTable<UserRow, Sort>
+          id={PER_ID}
+          label={t('Users')}
+          locale={i18n.language}
+          rows={rows}
+          rowId={(u) => String(u.databaseId)}
+          columns={columns}
+          sort={{ key: sort.by, direction: sort.dir, onChange: (by) => setSort({ by, dir: sort.by === by && sort.dir === 'ASC' ? 'DESC' : 'ASC' }) }}
+          selection={{ selected, onChange: setSelected, label: (u) => u.name, allowed: (u) => !u.isSelf && !u.admin, actions: bulkActions }}
+          pagination={{ total, page, per, onPage: setPage, onPer: setPer }}
+          searchActive={!!search}
+          filtersActive={!!role || panelActive > 0}
+          busy={q.isFetching}
+          status={
+            rows.length ? null : <Empty icon={<UsersIcon size={28} aria-hidden="true" />} title={filtered ? t('Nobody matches.') : t('No users yet.')} />
+          }
+          toolbar={({ search: showSearch, filters: showFilters }) => (
+            <ListFilters
+              id={PER_ID}
+              locale={i18n.language}
+              active={panelActive}
+              onClear={panelActive ? () => (setOrg(0), setStatus('')) : undefined}
+              chips={
+                showFilters && (
+                  <div className="flxpp-row flxr-chips" role="group" aria-label={t('Role')}>
+                    {chip('', t('All'), d.flxUserCount)}
+                    {counted.map((r) => chip(r.key, r.label, r.count))}
+                  </div>
+                )
+              }
+              search={
+                showSearch && {
+                  label: t('Search'),
+                  placeholder: t('Search by name, e-mail or number'),
+                  value: typed,
+                  onChange: setTyped,
+                  onSubmit: () => setSearch(typed.trim()),
+                  onClear: typed || search ? () => (setTyped(''), setSearch('')) : undefined,
+                }
+              }
+            >
+              {showFilters && (
+                <>
+                  {orgs && (
+                    <Label>
+                      {t('Organization')}
+                      <Select value={String(org)} onChange={(v) => setOrg(Number(v))} options={orgOptions} aria-label={t('Organization')} />
+                    </Label>
+                  )}
+                  <Label>
+                    {t('Status')}
+                    <Select value={status} onChange={(v) => setStatus(v as Status)} options={statusOptions} aria-label={t('Status')} />
+                  </Label>
+                </>
+              )}
+            </ListFilters>
+          )}
+        />
+      </div>
+
+      {setActive.dialog}
+      {bulkPw && <PasswordDialog t={t} ids={ids} onClose={() => setBulkPw(false)} onNotice={setNotice} onDone={() => setSelected(new Set())} />}
+      {importing && <UsersImport t={t} roles={roles} onClose={() => setImporting(false)} onNotice={setNotice} />}
+      {open && <UserForm key={open === 'new' ? 'new' : open.databaseId} t={t} user={open === 'new' ? null : (rows.find((r) => r.databaseId === open.databaseId) ?? open)} roles={roles} orgs={orgs} defaultRole={defaultRole} onClose={() => setOpen(null)} onNotice={setNotice} />}
+    </Screen>
+  );
+}
+
+function userColumns(t: Translate, lang: string, orgs: boolean, open: (u: UserRow) => void): DataTableColumn<UserRow, Sort>[] {
+  const labels: Record<Col, string> = {
     login: t('Username'),
     email: t('E-mail'),
     phone: t('WhatsApp number'),
@@ -138,230 +336,36 @@ function Users() {
     registered: t('Registered'),
     referral: t('Referral link'),
   };
-  const sortable: Partial<Record<Col | 'name', Sort>> = { name: 'name', login: 'login', email: 'email', registered: 'registered' };
-  const toggleCol = (c: Col, on: boolean) => {
-    const next = (Object.keys(colLabel) as Col[]).filter((k) => (k === c ? on : cols.includes(k)));
-    setCols(next);
-    try {
-      localStorage.setItem(COLS_KEY, JSON.stringify(next));
-    } catch {
-      /* storage off */
-    }
-  };
-  const head = (key: Col | 'name', label: string) => {
-    const by = sortable[key];
-    if (!by) return label;
-    const on = sort.by === by;
-    return (
-      <button type="button" className={'flxr-sort' + (on ? ' is-on' : '')} onClick={() => setSort({ by, dir: on && sort.dir === 'ASC' ? 'DESC' : 'ASC' })} aria-sort={on ? (sort.dir === 'ASC' ? 'ascending' : 'descending') : undefined}>
-        {label}
-        <span aria-hidden="true">{on ? (sort.dir === 'ASC' ? '↑' : '↓') : '↕'}</span>
-      </button>
-    );
-  };
-
-  if (!d) return q.isError ? <div className="flxr-app"><div className="flxr-notice is-error">{q.error?.message || t('The action could not be completed.')}</div></div> : <Loading />;
-
-  const counted = roles.filter((r) => r.count > 0 || r.key === role);
-  const selectable = rows.filter((r) => !r.isSelf && !r.admin);
-  const allOn = selectable.length > 0 && selectable.every((r) => selected.has(r.databaseId));
-  const filtered = !!(search || role || org || status);
-  const inactive = d.flxUserInactiveCount;
-  const statusOptions: SelectOption[] = [
-    { value: '', label: t('All statuses') },
-    { value: 'active', label: t('Active') },
-    { value: 'inactive', label: t('Inactive') + (inactive ? ' (' + inactive.toLocaleString(i18n.language) + ')' : '') },
+  const sortKeys: Partial<Record<Col, Sort>> = { login: 'login', email: 'email', registered: 'registered' };
+  const extra: Col[] = ['login', 'iban', 'status', 'referral'];
+  return [
+    {
+      id: 'name',
+      label: t('Name'),
+      locked: true,
+      sortKey: 'name',
+      render: (u, visible) => (
+        <Button type="button" variant="ghost" size={null} className="flxr-who" onClick={() => open(u)}>
+          <Avatar name={u.name} size={34} />
+          <span>
+            <strong>
+              {u.name}
+              {u.isSelf && <Badge variant="outline">{t('You')}</Badge>}
+              {!u.active && !visible.has('status') && <StatusBadge t={t} active={false} />}
+            </strong>
+            {!visible.has('login') && <span className="flxpp-note">@{u.login}</span>}
+          </span>
+        </Button>
+      ),
+    },
+    ...COLS.filter((c) => c !== 'org' || orgs).map((c): DataTableColumn<UserRow, Sort> => ({
+      id: c,
+      label: labels[c],
+      ...(sortKeys[c] ? { sortKey: sortKeys[c] } : {}),
+      ...(extra.includes(c) ? { minPreset: 'detailed' as const } : {}),
+      render: (u) => <Cell c={c} u={u} t={t} lang={lang} />,
+    })),
   ];
-  const orgOptions: SelectOption[] = orgs ? [{ value: '0', label: t('All organizations') }, ...orgs.map((o) => ({ value: String(o.id), label: o.name })), { value: '-1', label: t('Without organization') }] : [];
-  const bulkOptions: SelectOption[] = roles.filter((r) => r.assignable).map((r) => ({ value: r.key, label: r.label, group: r.flux ? t('Staff roles') : t('Other roles') }));
-
-  return (
-    <Screen
-      className="flxr-app flxr-users"
-      width="full"
-      icon={host.appIcon}
-      title={t('Users')}
-      subtitle={t('Everyone with an account on the site. Choose the columns you need; a row opens the user.')}
-      actions={
-        <>
-          <button type="button" className="flxr-btn" disabled={xl.busy} onClick={() => void xl.download({ search, role, org, orderby: sort.by, order: sort.dir })}>
-            {t('Download users')}
-          </button>
-          <button type="button" className="flxr-btn" onClick={() => setImporting(true)}>
-            {t('Import users')}
-          </button>
-          <button type="button" className="flxr-btn is-primary" onClick={() => setOpen('new')}>
-            + {t('Add user')}
-          </button>
-        </>
-      }
-      notice={
-        notice && (
-          <div className={'flxr-notice is-' + notice.kind} role={notice.kind === 'error' ? 'alert' : 'status'}>
-            <span>{notice.text}</span>
-            <button type="button" className="flxr-x" aria-label={t('Close')} onClick={() => setNotice(null)}>
-              ×
-            </button>
-          </div>
-        )
-      }
-    >
-      <Tabs<string>
-        size="seg"
-        label={t('Role')}
-        current={role || ALL}
-        onChange={(id) => setRole(id === ALL ? '' : id)}
-        items={[{ id: ALL, label: t('All'), badge: d.flxUserCount.toLocaleString(i18n.language) }, ...counted.map((r) => ({ id: r.key, label: r.label, badge: r.count.toLocaleString(i18n.language) }))]}
-        className="flxr-rolebar"
-      />
-
-      <ListBar
-        id={PER_ID}
-        searchLabel={false}
-        onSubmit={() => setSearch(typed.trim())}
-        onClear={filtered ? () => (setTyped(''), setSearch(''), setRole(''), setOrg(0), setStatus('')) : undefined}
-        search={<input type="search" value={typed} onChange={(e) => setTyped(e.currentTarget.value)} placeholder={t('Search by name, e-mail or number')} aria-label={t('Search')} />}
-        primary={
-          <>
-            {orgs && <Select value={String(org)} onChange={(v) => setOrg(Number(v))} options={orgOptions} aria-label={t('Organization')} />}
-            <Select value={status} onChange={(v) => setStatus(v as Status)} options={statusOptions} aria-label={t('Status')} />
-            <ColumnPicker t={t} open={picker} setOpen={setPicker} cols={cols} labels={colLabel} hide={orgs ? [] : ['org']} onToggle={toggleCol} />
-          </>
-        }
-      />
-
-      {selected.size > 0 && (
-        <div className="flxr-bulk" role="region" aria-label={t('Bulk action')}>
-          <strong>{t('%s selected', selected.size)}</strong>
-          <Select value={bulkRole} onChange={setBulkRole} options={bulkOptions} placeholder={t('Change role to…')} aria-label={t('Change role to…')} />
-          <button type="button" className="flxr-btn" disabled={!bulkRole || setRoleMut.isPending} onClick={() => setRoleMut.mutate({ input: { ids: [...selected], role: bulkRole } })}>
-            {t('Change')}
-          </button>
-          <span className="flxr-bulk__sep" aria-hidden="true" />
-          <button type="button" className="flxr-btn is-danger-text" disabled={setActive.busy} onClick={() => void setActive.run([...selected], false)}>
-            <Icon name="lock" size={15} /> {t('Make inactive')}
-          </button>
-          <button type="button" className="flxr-btn" disabled={setActive.busy} onClick={() => void setActive.run([...selected], true)}>
-            <Icon name="unlock" size={15} /> {t('Make active')}
-          </button>
-          <span className="flxr-bulk__sep" aria-hidden="true" />
-          <Select
-            value={bulkAccess}
-            onChange={setBulkAccess}
-            placeholder={t('Access…')}
-            aria-label={t('Access…')}
-            options={[
-              { value: 'panel:on', label: t('WordPress panel: on'), group: t('WordPress panel') },
-              { value: 'panel:off', label: t('WordPress panel: off'), group: t('WordPress panel') },
-              { value: 'panel:', label: t('WordPress panel: as the role'), group: t('WordPress panel') },
-              { value: 'app:on', label: t('App: on'), group: t('App') },
-              { value: 'app:off', label: t('App: off'), group: t('App') },
-              { value: 'app:', label: t('App: as the role'), group: t('App') },
-            ]}
-          />
-          <button
-            type="button"
-            className="flxr-btn"
-            disabled={!bulkAccess || setAccess.busy}
-            onClick={() => {
-              const [which, value] = bulkAccess.split(':') as ['panel' | 'app', string];
-              setAccess.run([...selected], which, value);
-              setBulkAccess('');
-            }}
-          >
-            {t('Apply')}
-          </button>
-          <button type="button" className="flxr-btn" onClick={() => setBulkPw(true)}>
-            {t('Password…')}
-          </button>
-          <button type="button" className="flxr-btn is-link" onClick={() => setSelected(new Set())}>
-            {t('Cancel')}
-          </button>
-        </div>
-      )}
-      {bulkPw && <PasswordDialog t={t} ids={[...selected]} onClose={() => setBulkPw(false)} onNotice={setNotice} onDone={() => setSelected(new Set())} />}
-
-      {!rows.length ? (
-        <div className="flxr-card">
-          <Empty icon={<Icon name="users" size={28} />} title={filtered ? t('Nobody matches.') : t('No users yet.')} />
-        </div>
-      ) : (
-        <div className={'flxr-card flxr-utable-wrap' + (q.isFetching ? ' is-busy' : '')}>
-          <table className="flxr-utable">
-            <thead>
-              <tr>
-                <th className="flxr-ucheck">
-                  <Check checked={allOn} indeterminate={selected.size > 0 && !allOn} aria-label={t('Select all')} onChange={(on) => setSelected(on ? new Set(selectable.map((r) => r.databaseId)) : new Set())} />
-                </th>
-                <th scope="col">{head('name', t('Name'))}</th>
-                {shown.map((c) => (
-                  <th key={c} scope="col" className={'flxr-c-' + c}>
-                    {head(c, colLabel[c])}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((u) => (
-                <tr key={u.databaseId} className={[selected.has(u.databaseId) ? 'is-on' : '', u.active ? '' : 'is-inactive'].filter(Boolean).join(' ') || undefined} onClick={(e) => !(e.target as HTMLElement).closest('a,button,label,input') && setOpen(u)}>
-                  <td className="flxr-ucheck">
-                    {!u.isSelf && !u.admin && (
-                      <Check
-                        checked={selected.has(u.databaseId)}
-                        aria-label={u.name}
-                        onChange={(on) =>
-                          setSelected((s) => {
-                            const n = new Set(s);
-                            if (on) n.add(u.databaseId);
-                            else n.delete(u.databaseId);
-                            return n;
-                          })
-                        }
-                      />
-                    )}
-                  </td>
-                  <td className="flxr-uname" data-label={t('Name')}>
-                    <button type="button" className="flxr-uwho" onClick={() => setOpen(u)}>
-                      <Avatar name={u.name} size={34} />
-                      <span>
-                        <strong>
-                          {u.name}
-                          {u.isSelf && <span className="flxr-badge">{t('You')}</span>}
-                          {!u.active && <StatusBadge t={t} active={false} />}
-                        </strong>
-                        <small>@{u.login}</small>
-                      </span>
-                    </button>
-                  </td>
-                  {shown.map((c) => (
-                    <td key={c} className={'flxr-c-' + c} data-label={colLabel[c]}>
-                      <Cell c={c} u={u} t={t} lang={i18n.language} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {total > 0 && (
-        <ListPages
-          total={total}
-          per={per}
-          page={page}
-          onPage={setPage}
-          id={PER_ID}
-          onPer={(n) => {
-            setPer(n);
-          }}
-          locale={i18n.language}
-        />
-      )}
-
-      {importing && <UsersImport t={t} roles={roles} onClose={() => setImporting(false)} onNotice={setNotice} />}
-      {open && <UserForm key={open === 'new' ? 'new' : open.databaseId} t={t} user={open === 'new' ? null : (rows.find((r) => r.databaseId === open.databaseId) ?? open)} roles={roles} orgs={orgs} defaultRole={defaultRole} onClose={() => setOpen(null)} onNotice={setNotice} />}
-    </Screen>
-  );
 }
 
 function Cell({ c, u, t, lang }: { c: Col; u: UserRow; t: Translate; lang: string }): ReactNode {
@@ -369,93 +373,24 @@ function Cell({ c, u, t, lang }: { c: Col; u: UserRow; t: Translate; lang: strin
     case 'login':
       return u.login;
     case 'email':
-      return u.email ? <a href={'mailto:' + u.email}>{u.email}</a> : <span className="flxr-muted">—</span>;
+      return u.email ? <a href={'mailto:' + u.email}>{u.email}</a> : '—';
     case 'phone':
-      return u.phone ? <a href={'https://wa.me/' + (u.phone.e164 ?? '').replace(/\D+/g, '')} target="_blank" rel="noreferrer">{showPhone(u.phone.e164 || u.phone.display)}</a> : <span className="flxr-muted">—</span>;
+      return u.phone ? <a href={'https://wa.me/' + (u.phone.e164 ?? '').replace(/\D+/g, '')} target="_blank" rel="noreferrer">{showPhone(u.phone.e164 || u.phone.display)}</a> : '—';
     case 'role':
-      return u.roleNames.length ? u.roleNames.map((n) => <span key={n} className="flxr-badge">{n}</span>) : <span className="flxr-muted">{t('No role')}</span>;
+      return u.roleNames.length ? <span className="flxpp-row">{u.roleNames.map((n) => <Badge key={n} variant="secondary">{n}</Badge>)}</span> : <span className="flxpp-note">{t('No role')}</span>;
     case 'org':
-      return u.org ? u.org.name : <span className="flxr-muted">—</span>;
+      return u.org ? u.org.name : '—';
     case 'iban':
-      return u.iban ? <span className="flxr-mono" title={u.iban}>…{u.iban.replace(/\s+/g, '').slice(-4)}</span> : <span className="flxr-muted">—</span>;
+      return u.iban ? <span className="flxpp-mono" title={u.iban}>…{u.iban.replace(/\s+/g, '').slice(-4)}</span> : '—';
     case 'status':
       return <StatusBadge t={t} active={u.active} />;
     case 'lastLogin':
-      return u.lastLogin ? <time title={when(u.lastLogin, lang)}>{ago(u.lastLogin, lang)}</time> : <span className="flxr-muted">{t('Never')}</span>;
+      return u.lastLogin ? <time title={when(u.lastLogin, lang)}>{ago(u.lastLogin, lang)}</time> : <span className="flxpp-note">{t('Never')}</span>;
     case 'registered':
       return u.registered ? new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(u.registered)) : '—';
     case 'referral':
-      return u.referralLink ? <CopyLink t={t} link={u.referralLink} /> : <span className="flxr-muted">—</span>;
+      return u.referralLink ? <CopyButton t={t} text={u.referralLink} label={t('Referral link')} /> : '—';
   }
-}
-
-function CopyLink({ t, link }: { t: Translate; link: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      className="flxr-btn is-small"
-      title={link}
-      onClick={() =>
-        void navigator.clipboard?.writeText(link).then(() => {
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        })
-      }
-    >
-      {done ? t('Copied') : t('Copy')}
-    </button>
-  );
-}
-
-function ColumnPicker({
-  t,
-  open,
-  setOpen,
-  cols,
-  labels,
-  hide,
-  onToggle,
-}: {
-  t: Translate;
-  open: boolean;
-  setOpen: (v: boolean) => void;
-  cols: Col[];
-  labels: Record<Col, string>;
-  hide: Col[];
-  onToggle: (c: Col, on: boolean) => void;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
-    };
-  }, [open, setOpen]);
-  return (
-    <div className="flxr-cols" ref={box}>
-      <button type="button" className="button flxr-cols__btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="sliders" size={15} /> {t('Columns')}
-      </button>
-      {open && (
-        <div className="flxr-cols__pop" role="group" aria-label={t('Columns')}>
-          {(Object.keys(labels) as Col[])
-            .filter((c) => !hide.includes(c))
-            .map((c) => (
-              <Check key={c} checked={cols.includes(c)} onChange={(on) => onToggle(c, on)}>
-                {labels[c]}
-              </Check>
-            ))}
-        </div>
-      )}
-    </div>
-  );
 }
 
 /** +90 555 111 22 33 for Turkish numbers; other countries as saved. */

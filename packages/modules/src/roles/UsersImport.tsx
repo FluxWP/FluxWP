@@ -2,12 +2,16 @@
 // template, and the import window: choose a file → the server reads it and plans every row (new, update, unchanged,
 // conflict) without writing → "Add and update" writes it in small steps. Talks to the Flux Roles REST routes
 // (flx-roles/v1/users/…): the file bytes do not fit GraphQL.
-import { useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { flxQueryKey, useGraphQL } from '@fluxwp/graphql/react';
 import { FlxRolesScreen, FlxUsersScreen } from '@fluxwp/graphql/operations';
-import { Check, Modal, Select, type SelectOption } from '@fluxwp/ui';
+import { FileSpreadsheet, Upload } from 'lucide-react';
+import { Check, Select, type SelectOption } from '@fluxwp/ui';
+import { Badge, Button, DialogFooter, Field, Progress, Stat, StatGroup, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@fluxwp/ui/reui';
 import { useHost } from '../host';
+import { Callout, PanelDialog } from '../panelParts';
 import type { Translate } from './i18n';
 import type { Notice, RoleChoice } from './UserForm';
 
@@ -75,8 +79,12 @@ const STATUS_LABEL = (t: Translate): Record<Status, string> => ({
   error: t('Conflict'),
 });
 
+const BADGE = { new: 'success-light', update: 'info-light', same: 'secondary', skip: 'secondary', error: 'destructive-light' } as const;
+const TONE = { new: 'success', update: 'default', same: 'default', skip: 'default', error: 'danger' } as const;
+
 export function UsersImport({ t, roles, onClose, onNotice }: { t: Translate; roles: RoleChoice[]; onClose: () => void; onNotice: (n: Notice) => void }) {
   const host = useHost();
+  const { i18n } = useTranslation();
   const qc = useQueryClient();
   const { scope } = useGraphQL();
   const dl = useUsersDownload(t, onNotice);
@@ -90,6 +98,7 @@ export function UsersImport({ t, roles, onClose, onNotice }: { t: Translate; rol
   const [error, setError] = useState('');
   const [only, setOnly] = useState<Status | ''>('');
   const [run, setRun] = useState<Applied | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
 
   const preview = async (file: File | null, token: string, role: string, upd: boolean) => {
     setBusy(true);
@@ -157,159 +166,149 @@ export function UsersImport({ t, roles, onClose, onNotice }: { t: Translate; rol
   };
 
   return (
-    <Modal title={t('Import users')} onClose={busy ? () => undefined : close} wide>
-      <div className="flxr-pform flxr-imp">
-        {!finished && (
-          <>
-            <p className="flxr-muted">{t('Upload an Excel (.xlsx) or CSV file. Nothing is saved until you check the list and press the button.')}</p>
-            <div className="flxr-imp__file">
-              <label className="flxr-btn is-primary">
-                {fileName ? t('Choose another file') : t('Choose file')}
-                <input type="file" accept=".xlsx,.csv,.tsv,.txt" hidden onChange={pick} disabled={busy} />
-              </label>
-              <button type="button" className="flxr-btn" onClick={() => void dl.template()} disabled={dl.busy}>
-                {t('Download template')}
-              </button>
-              {fileName && <span className="flxr-muted flxr-imp__name">{fileName}</span>}
-            </div>
-            <div className="flxr-imp__opts">
-              <label className="flxr-imp__opt">
-                <span>{t('Role of new users without a role in the file')}</span>
-                <Select
-                  value={defaultRole}
-                  onChange={(v) => {
-                    setDefaultRole(v);
-                    again(v, update);
-                  }}
-                  options={roleOptions}
-                  aria-label={t('Role')}
-                />
-              </label>
-              <Check
-                checked={update}
-                onChange={(on) => {
-                  setUpdate(on);
-                  again(defaultRole, on);
-                }}
-              >
-                {t('Update users that already exist')}
-              </Check>
-              <Check checked={notify} onChange={setNotify}>
-                {t('Send new users the e-mail to set their password')}
-              </Check>
-            </div>
-          </>
-        )}
-
-        {error && (
-          <div className="flxr-notice is-error" role="alert">
-            <span>{error}</span>
+    <PanelDialog title={t('Import users')} text={finished ? undefined : t('Upload an Excel (.xlsx) or CSV file. Nothing is saved until you check the list and press the button.')} wide className="flxr-imp" onClose={busy ? () => undefined : close}>
+      {!finished && (
+        <>
+          <div className="flxpp-row">
+            <input ref={picker} type="file" accept=".xlsx,.csv,.tsv,.txt" hidden onChange={pick} disabled={busy} />
+            <Button type="button" variant={plan ? 'outline' : 'default'} disabled={busy} onClick={() => picker.current?.click()}>
+              <Upload aria-hidden="true" />
+              {fileName ? t('Choose another file') : t('Choose file')}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => void dl.template()} disabled={dl.busy}>
+              <FileSpreadsheet aria-hidden="true" />
+              {t('Download template')}
+            </Button>
+            {fileName && <span className="flxpp-note">{fileName}</span>}
           </div>
-        )}
-        {busy && !run && <p className="flxr-muted">{t('Reading the file…')}</p>}
+          <Field label={t('Role of new users without a role in the file')} className="flxr-imp__role">
+            <Select
+              value={defaultRole}
+              onChange={(v) => {
+                setDefaultRole(v);
+                again(v, update);
+              }}
+              options={roleOptions}
+              aria-label={t('Role')}
+            />
+          </Field>
+          <div className="flxr-choices">
+            <Check
+              checked={update}
+              onChange={(on) => {
+                setUpdate(on);
+                again(defaultRole, on);
+              }}
+            >
+              {t('Update users that already exist')}
+            </Check>
+            <Check checked={notify} onChange={setNotify}>
+              {t('Send new users the e-mail to set their password')}
+            </Check>
+          </div>
+        </>
+      )}
 
-        {plan && !finished && (
-          <>
-            <div className="flxr-imp__counts" role="group" aria-label={t('Rows by result')}>
+      {error && <Callout kind="error">{error}</Callout>}
+      {busy && !run && (
+        <p className="flxpp-note" role="status">
+          {t('Reading the file…')}
+        </p>
+      )}
+
+      {plan && !finished && (
+        <>
+          <div role="group" aria-label={t('Rows by result')}>
+            <StatGroup>
               {(['new', 'update', 'same', 'skip', 'error'] as Status[])
                 .filter((s) => plan.counts[s] > 0)
                 .map((s) => (
-                  <button key={s} type="button" className={'flxr-imp__chip is-' + s + (only === s ? ' is-on' : '')} onClick={() => setOnly(only === s ? '' : s)}>
-                    <strong>{plan.counts[s]}</strong> {labels[s]}
-                  </button>
+                  <Stat key={s} label={labels[s]} value={plan.counts[s].toLocaleString(i18n.language)} tone={TONE[s]} active={only === s} onClick={() => setOnly(only === s ? '' : s)} />
                 ))}
-            </div>
-            {plan.orgsNew.length > 0 && (
-              <p className="flxr-imp__note">
-                {t('These organizations do not exist yet and will be added: %s', plan.orgsNew.join(', '))}
-              </p>
-            )}
-            {plan.notes.map((n) => (
-              <p key={n} className="flxr-imp__note">
-                {n}
-              </p>
-            ))}
-            <div className="flxr-imp__list">
-              <table className="flxr-utable">
-                <thead>
-                  <tr>
-                    <th scope="col">{t('Row')}</th>
-                    <th scope="col">{t('Result')}</th>
-                    <th scope="col">{t('Name')}</th>
-                    <th scope="col">{t('E-mail')}</th>
-                    <th scope="col">{t('WhatsApp number')}</th>
-                    <th scope="col">{t('Role')}</th>
-                    <th scope="col">{t('Organization')}</th>
-                    <th scope="col">{t('Note')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((i) => (
-                    <tr key={i.n} className={'is-' + i.status}>
-                      <td data-label={t('Row')}>{i.n}</td>
-                      <td data-label={t('Result')}>
-                        <span className={'flxr-imp__st is-' + i.status}>{labels[i.status]}</span>
-                      </td>
-                      <td data-label={t('Name')}>{i.name || '—'}</td>
-                      <td data-label={t('E-mail')}>{i.email || '—'}</td>
-                      <td data-label={t('WhatsApp number')}>{i.phone || '—'}</td>
-                      <td data-label={t('Role')}>{i.role || '—'}</td>
-                      <td data-label={t('Organization')}>
-                        {i.org || '—'}
-                        {i.orgNew && <span className="flxr-badge is-wait">{t('New')}</span>}
-                      </td>
-                      <td data-label={t('Note')}>
-                        {i.errors.length > 0 ? <span className="flxr-imp__err">{i.errors.join(' ')}</span> : i.status === 'update' ? t('Changes: %s', i.changes.join(', ')) : ''}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {plan.counts.error > 0 && <p className="flxr-muted">{t('Rows with a conflict are left out; fix them in the file and upload it again if you need them.')}</p>}
-          </>
-        )}
-
-        {run && (
-          <div className="flxr-imp__done" role="status">
-            {!finished && (
-              <p>
-                {t('Writing… %s of %s', Math.min(run.next, run.total), run.total)}
-              </p>
-            )}
-            {finished && (
-              <>
-                <p>
-                  <strong>{t('Import finished: %s added, %s updated.', run.created, run.updated)}</strong>
-                </p>
-                {run.failed.length > 0 && (
-                  <>
-                    <p className="flxr-imp__err">{t('%s rows could not be saved:', run.failed.length)}</p>
-                    <ul className="flxr-imp__fail">
-                      {run.failed.map((f) => (
-                        <li key={f.n}>
-                          {t('Row %s', f.n)} {f.name && '· ' + f.name} — {f.msg}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </>
-            )}
+            </StatGroup>
           </div>
-        )}
+          {plan.orgsNew.length > 0 && <Callout>{t('These organizations do not exist yet and will be added: %s', plan.orgsNew.join(', '))}</Callout>}
+          {plan.notes.map((n) => (
+            <Callout key={n}>{n}</Callout>
+          ))}
+          <div className="flxr-imp__list" tabIndex={0} role="group" aria-label={t('Rows by result')}>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t('Row')}</TableHead>
+                  <TableHead scope="col">{t('Result')}</TableHead>
+                  <TableHead scope="col">{t('Name')}</TableHead>
+                  <TableHead scope="col">{t('E-mail')}</TableHead>
+                  <TableHead scope="col">{t('WhatsApp number')}</TableHead>
+                  <TableHead scope="col">{t('Role')}</TableHead>
+                  <TableHead scope="col">{t('Organization')}</TableHead>
+                  <TableHead scope="col">{t('Note')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {shown.map((i) => (
+                  <TableRow key={i.n}>
+                    <TableCell>{i.n}</TableCell>
+                    <TableCell>
+                      <Badge variant={BADGE[i.status]}>{labels[i.status]}</Badge>
+                    </TableCell>
+                    <TableCell>{i.name || '—'}</TableCell>
+                    <TableCell>{i.email || '—'}</TableCell>
+                    <TableCell>{i.phone || '—'}</TableCell>
+                    <TableCell>{i.role || '—'}</TableCell>
+                    <TableCell>
+                      {i.org || '—'} {i.orgNew && <Badge variant="warning-light">{t('New')}</Badge>}
+                    </TableCell>
+                    <TableCell className="flxr-imp__note">{i.errors.length > 0 ? i.errors.join(' ') : i.status === 'update' ? t('Changes: %s', i.changes.join(', ')) : ''}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          {plan.counts.error > 0 && <p className="flxpp-note">{t('Rows with a conflict are left out; fix them in the file and upload it again if you need them.')}</p>}
+        </>
+      )}
 
-        <div className="flxr-modal-actions">
-          <button type="button" className="flxr-btn" onClick={close} disabled={busy}>
-            {finished ? t('Close') : t('Cancel')}
-          </button>
+      {run && (
+        <div className="flxpp-stack" role="status">
           {!finished && (
-            <button type="button" className="flxr-btn is-primary" disabled={busy || writes === 0} onClick={() => void apply()}>
-              {writes > 0 ? t('Import %s users', writes) : t('Import')}
-            </button>
+            <>
+              <p>{t('Writing… %s of %s', Math.min(run.next, run.total), run.total)}</p>
+              <Progress value={Math.min(run.next, run.total)} max={run.total} aria-label={t('Import users')} />
+            </>
+          )}
+          {finished && (
+            <>
+              <p>
+                <strong>{t('Import finished: %s added, %s updated.', run.created, run.updated)}</strong>
+              </p>
+              {run.failed.length > 0 && (
+                <Callout kind="error">
+                  {t('%s rows could not be saved:', run.failed.length)}
+                  <ul className="flxr-imp__fail">
+                    {run.failed.map((f) => (
+                      <li key={f.n}>
+                        {t('Row %s', f.n)} {f.name && '· ' + f.name} — {f.msg}
+                      </li>
+                    ))}
+                  </ul>
+                </Callout>
+              )}
+            </>
           )}
         </div>
-      </div>
-    </Modal>
+      )}
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={close} disabled={busy}>
+          {finished ? t('Close') : t('Cancel')}
+        </Button>
+        {!finished && (
+          <Button type="button" disabled={busy || writes === 0} onClick={() => void apply()}>
+            {writes > 0 ? t('Import %s users', writes) : t('Import')}
+          </Button>
+        )}
+      </DialogFooter>
+    </PanelDialog>
   );
 }
