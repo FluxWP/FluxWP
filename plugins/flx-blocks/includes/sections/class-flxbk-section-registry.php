@@ -133,7 +133,7 @@ final class FLXBK_Section_Registry {
 	}
 
 	/** The order types are listed in; others follow by name. */
-	const ORDER = array( 'hero', 'hero-slider', 'page-head', 'text', 'cards', 'split', 'list', 'steps', 'facts', 'stats', 'people', 'quotes', 'logos', 'gallery', 'video', 'table', 'pricing', 'posts', 'products', 'faq', 'donate', 'bank', 'contact', 'form', 'newsletter', 'social', 'cta', 'notice', 'free' );
+	const ORDER = array( 'hero', 'hero-slider', 'page-head', 'text', 'cards', 'split', 'list', 'steps', 'facts', 'stats', 'people', 'quotes', 'logos', 'gallery', 'video', 'table', 'pricing', 'posts', 'events', 'products', 'faq', 'donate', 'bank', 'contact', 'form', 'newsletter', 'social', 'cta', 'notice', 'free' );
 
 	/**
 	 * Full definition with words, for the editor, the service and MCP.

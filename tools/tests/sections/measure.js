@@ -97,7 +97,8 @@ window.flxGate = (() => {
       const out = [];
       for (const s of sections()) for (const el of s.querySelectorAll('a,button,summary,input,select,textarea,[role=button]')) {
         if (!shown(el) || srOnly(el) || foreign(el)) continue;
-        let r = el.getBoundingClientRect();
+        // The words around a radio button or a tick box are part of it.
+        let r = (el.matches('[type=radio],[type=checkbox]') && el.closest('label') || el).getBoundingClientRect();
         // The clickable area can be a ::after over the whole card.
         const a = getComputedStyle(el, '::after');
         if (a.content !== 'none' && a.position === 'absolute' && getComputedStyle(el).position === 'static') { let p = el.parentElement; while (p && getComputedStyle(p).position === 'static') p = p.parentElement; if (p) r = p.getBoundingClientRect(); }

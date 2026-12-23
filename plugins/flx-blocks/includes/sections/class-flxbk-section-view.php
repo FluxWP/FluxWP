@@ -599,6 +599,45 @@ final class FLXBK_Section_View {
 	}
 
 	/**
+	 * Events, the next one first. Not escaped.
+	 *
+	 * @param string $when  "all", "upcoming" or "past".
+	 * @param int    $count Most events.
+	 * @return list<array{name:string,date:string,time:string,date_words:string,day:string,month:string,away:string,url:string,image_id:int,summary:string,place:string,place_url:string,goal:int,done:int,unit:string,past:bool}>
+	 */
+	public function events( string $when = 'all', int $count = 3 ): array {
+		return FLXBK_Section_Sources::events( $when, $count );
+	}
+
+	/**
+	 * Packages of the price list the site keeps elsewhere, as items of the list; the typed ones when there are none.
+	 *
+	 * @param string $key Field of type `list`.
+	 * @return list<FLXBK_Section_View>
+	 */
+	public function prices( string $key = 'items' ): array {
+		$fields = $this->fields[ $key ]['fields'] ?? array();
+		$live   = FLXBK_Section_Sources::prices(
+			$fields,
+			(int) ( $this->fields[ $key ]['max'] ?? 4 ),
+			array(
+				'key'  => $this->c->key,
+				'look' => $this->c->look,
+			)
+		);
+		if ( ! $live ) {
+			return $this->items( $key );
+		}
+		$c          = clone $this->c;
+		$c->preview = false; // These words are not in a field of the editor.
+		$out        = array();
+		foreach ( $live as $i => $row ) {
+			$out[] = new self( $fields, $row, $c, '', $this, $i );
+		}
+		return $out;
+	}
+
+	/**
 	 * Donation types that take gifts now. Not escaped; the shape is flxb_get_type()'s.
 	 *
 	 * @param list<string> $slugs    Only these, in this order; empty = all.

@@ -4515,3 +4515,106 @@ msgstr "أبلغ عن مكالمة"
 
 msgid "Warning:"
 msgstr "تحذير:"
+
+msgid "Events"
+msgstr "الفعاليات"
+
+msgid "Events with their date, place and goal; an event that is over moves to the past ones by itself."
+msgstr "فعاليات بتاريخها ومكانها وهدفها، والفعالية المنتهية تنتقل تلقائياً إلى الفعاليات السابقة."
+
+msgid "calendar"
+msgstr "تقويم"
+
+msgid "date"
+msgstr "تاريخ"
+
+msgid "meeting"
+msgstr "اجتماع"
+
+msgid "Which events"
+msgstr "أي الفعاليات"
+
+msgid "Upcoming, then past"
+msgstr "القادمة ثم السابقة"
+
+msgid "Only upcoming"
+msgstr "القادمة فقط"
+
+msgid "Only past"
+msgstr "السابقة فقط"
+
+msgid "Number of events"
+msgstr "عدد الفعاليات"
+
+msgid "Button of an upcoming event"
+msgstr "زر الفعالية القادمة"
+
+msgid "Such as \"Donate\" or \"Join\". A past event has no button."
+msgstr "مثل «تبرع» أو «شارك». لا يظهر زر للفعالية السابقة."
+
+msgid "Show the goal and how far it is"
+msgstr "إظهار الهدف ومدى التقدم"
+
+msgid "Join us"
+msgstr "شاركنا"
+
+msgid "All events"
+msgstr "كل الفعاليات"
+
+msgid "Past event"
+msgstr "فعالية سابقة"
+
+msgid "The place will be announced"
+msgstr "سيُعلن عن المكان"
+
+msgid "Goal: %s"
+msgstr "الهدف: %s"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Take the packages from the price list of the site"
+msgstr "أخذ الباقات من قائمة أسعار الموقع"
+
+msgid "When a plugin offers one, its names and prices are shown and follow it. Otherwise the packages below are."
+msgstr "إذا وفّرت إضافة قائمة أسعار ظهرت أسماؤها وأسعارها وتغيّرت معها، وإلا تظهر الباقات أدناه."
+
+msgid "Price for a year"
+msgstr "السعر لسنة"
+
+msgid "With both prices, visitors choose between monthly and yearly."
+msgstr "عند وجود السعرين يختار الزائر بين الشهري والسنوي."
+
+msgid "Per, for a year"
+msgstr "وحدة السعر السنوي"
+
+msgid "Such as \"a year\"."
+msgstr "مثل «سنويًا»."
+
+msgid "Words beside \"Yearly\""
+msgstr "النص بجانب «سنوي»"
+
+msgid "Such as \"2 months free\"."
+msgstr "مثل «شهران مجاناً»."
+
+msgid "2 months free"
+msgstr "شهران مجاناً"
+
+msgid "a year"
+msgstr "سنويًا"
+
+msgid "Payment"
+msgstr "الدفع"
+
+msgid "Monthly"
+msgstr "شهري"
+
+msgid "Yearly"
+msgstr "سنوي"
+
+msgctxt "date of an event"
+msgid "l, F j, Y"
+msgstr "l، j F Y"

@@ -183,6 +183,166 @@ final class FLXBK_Section_Sources {
 		return trim( chunk_split( strtoupper( (string) preg_replace( '/[^A-Za-z0-9]/', '', $iban ) ), 4, ' ' ) );
 	}
 
+	/* ---------- Events ---------- */
+
+	/**
+	 * Events for visitors (Flux Certificates): the next one first, then the past ones, newest first. An event is
+	 * past when its day is over or when it was closed.
+	 *
+	 * @param string $when  "all", "upcoming" or "past".
+	 * @param int    $count Most events.
+	 * @return list<array{name:string,date:string,time:string,date_words:string,day:string,month:string,away:string,url:string,image_id:int,summary:string,place:string,place_url:string,goal:int,done:int,unit:string,past:bool}>
+	 */
+	public static function events( string $when = 'all', int $count = 3 ): array {
+		$count = max( 1, min( 12, $count ) );
+		$rows  = array();
+		if ( function_exists( 'flxs_get_events' ) && function_exists( 'flxs_event_public' ) ) {
+			$known = array();
+			foreach ( flxs_get_events() as $e ) {
+				if ( is_array( $e ) ) {
+					$known[] = $e + array( '_date' => $e['event_date'] ?? '', '_closed' => 'closed' === ( $e['status'] ?? '' ) );
+				}
+			}
+			foreach ( self::events_in_order( $known, $when, $count ) as $e ) { // Only those shown are read in full.
+				$p      = flxs_event_public( $e );
+				$place  = (string) $p['loc_name'];
+				$rows[] = array(
+					'name'      => $p['name'],
+					'date'      => $p['date'],
+					'time'      => $p['time'],
+					'closed'    => 'closed' === $p['status'],
+					'url'       => self::page_url( (int) $e['post_id'] ),
+					'image_id'  => $p['img_id'],
+					'summary'   => $p['summary'],
+					'place'     => '' !== $place ? $place : wp_trim_words( (string) $p['loc_addr'], 8 ),
+					'place_url' => $p['loc_link'],
+					'goal'      => $p['target'],
+					'done'      => $p['fidan'],
+					'unit'      => function_exists( 'flxs_fidan_word' ) ? flxs_fidan_word( $p['fidan'], 'closed' === $p['status'] ) : '',
+				);
+			}
+		}
+		/**
+		 * Filters the events an `events` section shows: rows with name, date (Y-m-d), time (H:i), closed, url,
+		 * image_id, summary, place, place_url, goal, done and unit ("saplings collected").
+		 */
+		$rows  = (array) apply_filters( 'flx_section_events', $rows, $when, $count );
+		$clean = array();
+		foreach ( $rows as $e ) {
+			$get = static fn( string $k ): string => is_array( $e ) && isset( $e[ $k ] ) && is_scalar( $e[ $k ] ) ? trim( (string) $e[ $k ] ) : '';
+			if ( '' === $get( 'name' ) ) {
+				continue;
+			}
+			$date    = 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $get( 'date' ) ) && '0000-00-00' !== $get( 'date' ) ? $get( 'date' ) : '';
+			$clean[] = array(
+				'name'      => $get( 'name' ),
+				'date'      => $date,
+				'time'      => 1 === preg_match( '/^([01]\d|2[0-3]):[0-5]\d/', $get( 'time' ), $m ) ? $m[0] : '',
+				'url'       => $get( 'url' ),
+				'image_id'  => wp_attachment_is_image( (int) $get( 'image_id' ) ) ? (int) $get( 'image_id' ) : 0,
+				'summary'   => wp_strip_all_tags( $get( 'summary' ) ),
+				'place'     => $get( 'place' ),
+				'place_url' => $get( 'place_url' ),
+				'goal'      => max( 0, (int) $get( 'goal' ) ),
+				'done'      => max( 0, (int) $get( 'done' ) ),
+				'unit'      => $get( 'unit' ),
+				'_date'     => $date,
+				'_closed'   => in_array( $get( 'closed' ), array( '1', 'yes', 'true' ), true ),
+			);
+		}
+		$out   = array();
+		$today = current_time( 'Y-m-d' );
+		foreach ( self::events_in_order( $clean, $when, $count ) as $e ) {
+			$at    = '' !== $e['date'] ? (int) strtotime( $e['date'] . ' 12:00:00 UTC' ) : 0;
+			$words = static fn( string $format ): string => $at ? (string) wp_date( $format, $at, new DateTimeZone( 'UTC' ) ) : '';
+			$past  = self::event_is_past( $e, $today );
+			$away  = '';
+			if ( ! $past && $at ) {
+				$away = $e['date'] === $today ? __( 'Today', 'flx-blocks' ) : ( function_exists( 'flx_time_ago' ) ? (string) flx_time_ago( $at, (int) strtotime( $today . ' 12:00:00 UTC' ) ) : '' );
+			}
+			$out[] = array(
+				'name'       => $e['name'],
+				'date'       => $e['date'],
+				'time'       => $e['time'],
+				/* translators: Date of an event with the day of the week, as PHP writes dates. */
+				'date_words' => $words( _x( 'l, F j, Y', 'date of an event', 'flx-blocks' ) ),
+				'day'        => $words( 'j' ),
+				'month'      => $words( 'M' ),
+				'away'       => $away,
+				'url'        => $e['url'],
+				'image_id'   => $e['image_id'],
+				'summary'    => $e['summary'],
+				'place'      => $e['place'],
+				'place_url'  => $e['place_url'],
+				'goal'       => $e['goal'],
+				'done'       => $e['done'],
+				'unit'       => $e['unit'],
+				'past'       => $past,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Is the event over?
+	 *
+	 * @param array<string,mixed> $e     Event with `_date` and `_closed`.
+	 * @param string              $today Day in the site's time zone.
+	 */
+	private static function event_is_past( array $e, string $today ): bool {
+		return ! empty( $e['_closed'] ) || ( ! empty( $e['_date'] ) && is_string( $e['_date'] ) && $e['_date'] < $today );
+	}
+
+	/**
+	 * The events asked for, in the order visitors see them.
+	 *
+	 * @template T of array<string,mixed>
+	 * @param list<T> $rows  Events with `_date` and `_closed`.
+	 * @param string  $when  "all", "upcoming" or "past".
+	 * @param int     $count Most events.
+	 * @return list<T>
+	 */
+	private static function events_in_order( array $rows, string $when, int $count ): array {
+		$today = current_time( 'Y-m-d' );
+		$date  = static fn( array $e ): string => is_string( $e['_date'] ?? null ) ? $e['_date'] : '';
+		$next  = array_values( array_filter( $rows, static fn( array $e ): bool => ! self::event_is_past( $e, $today ) ) );
+		$past  = array_values( array_filter( $rows, static fn( array $e ): bool => self::event_is_past( $e, $today ) ) );
+		usort( $next, static fn( array $a, array $b ): int => ( '' === $date( $a ) ) <=> ( '' === $date( $b ) ) ?: strcmp( $date( $a ), $date( $b ) ) ); // Without a date: last.
+		usort( $past, static fn( array $a, array $b ): int => strcmp( $date( $b ), $date( $a ) ) );
+		return array_slice( 'upcoming' === $when ? $next : ( 'past' === $when ? $past : array_merge( $next, $past ) ), 0, $count );
+	}
+
+	/* ---------- Prices ---------- */
+
+	/**
+	 * Packages of a price list kept somewhere else (a shop, a catalogue), for a `pricing` section that asks for
+	 * them. The rows are cleaned like data typed in the section: names of the fields are the same.
+	 *
+	 * @param array<string,array<string,mixed>> $fields Schema of an item.
+	 * @param int                               $max    Most packages.
+	 * @param array{key:string,look:string}     $where  Key and look of the section: one page may show two lists.
+	 * @return list<array<string,mixed>>
+	 */
+	public static function prices( array $fields, int $max, array $where ): array {
+		/**
+		 * Filters the packages of a `pricing` section with "live prices" on. None: the packages typed in the
+		 * section are shown.
+		 */
+		$rows = (array) apply_filters( 'flx_section_prices', array(), $where );
+		$out  = array();
+		foreach ( $rows as $row ) {
+			$row = is_array( $row ) ? $row : array();
+			if ( is_array( $row['features'] ?? null ) ) {
+				$row['features'] = implode( "\n", array_filter( $row['features'], 'is_scalar' ) );
+			}
+			$row = FLXBK_Section_Sanitizer::data( $fields, $row );
+			if ( isset( $row['title'] ) && count( $out ) < $max ) {
+				$out[] = $row;
+			}
+		}
+		return $out;
+	}
+
 	/* ---------- Forms ---------- */
 
 	/**
