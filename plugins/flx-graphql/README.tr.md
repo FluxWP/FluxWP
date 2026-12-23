@@ -9,6 +9,9 @@
 **Tüm FluxWP eklentileri için tek, tipli GraphQL API; WPGraphQL içinde gelir.**<br>
 wp-admin ekranları, FluxWP masaüstü ve mobil uygulamaları ve headless ön yüz aynı şemayı okur. Flux GraphQL test edilmiş, sabitlenmiş bir WPGraphQL kopyası ve her paketin tiplerini, yetkilerini ve hatalarını aynı tutan küçük bir kit taşır.
 
+[![flx-graphql.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--graphql.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-graphql/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-graphql-v0&expanded=true)
+
 [![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
 [![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v3+](https://img.shields.io/badge/lisans-GPL--3.0--or--later-blue)](LICENSE)
@@ -54,7 +57,7 @@ Her FluxWP eklentisi kendi REST uçlarını, yanıt biçimini ve hata metinlerin
 
 Gereksinim: WordPress 6.5+, PHP 8.1+. WPGraphQL'i ayrıca kurmayın, içinde gelir.
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasındaki son `flx-graphql-v*` sürümünden `flx-graphql.zip`'i indirin ya da **FluxWP Panel › Paketler**'den kurun.
+1. [flx-graphql.zip](https://updater.fluxwp.com/v1/download/flx-graphql/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-graphql-v0&expanded=true) altında) ya da **FluxWP Panel › Paketler**'den kurun.
 2. **Eklentiler › Yeni Ekle › Eklenti Yükle**, zip'i seçip **Etkinleştir**.
 3. **Ayarlar › Flux GraphQL**: durum kartına bakın. Varsayılanlar paylaşımlı hosting'e uygundur.
 

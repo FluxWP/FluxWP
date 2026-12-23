@@ -9,8 +9,11 @@
 **Sign-in and API layer for the FluxWP desktop and mobile app, and OAuth for AI assistants.**<br>
 Flux App lets the FluxWP desktop and mobile app (and MCP clients such as Claude) sign in to the site with "Log in": OAuth 2.0 with PKCE, personal API keys, and one-time codes for donors. It also tells the app what to show: a role-based menu, native screens registered by the other FluxWP plugins, counters and shortcuts, all managed from one Application page.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![Download flx-app.zip](https://img.shields.io/badge/Download-flx--app.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-app/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-app-v0&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![OAuth](https://img.shields.io/badge/OAuth%202.0-PKCE%20%C2%B7%20RFC%208414%2F9728-0a7cff)
 ![Platforms](https://img.shields.io/badge/app-macOS%20%C2%B7%20Windows%20%C2%B7%20iOS%20%C2%B7%20Android-2fbf8f)
@@ -68,11 +71,11 @@ A phone or desktop app for a WordPress site usually means application passwords 
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. The FluxWP desktop/mobile app or an MCP client. Optional: Flux Admin (menu per platform, bottom bar), Flux Call Center (codes by WhatsApp), Flux Roles.
+Requirements: WordPress 6.5+, PHP 8.1+. The FluxWP desktop/mobile app or an MCP client. Optional: Flux Admin (menu per platform, bottom bar), Flux Call Center (codes by WhatsApp), Flux Roles.
 
 **From a zip**
 
-1. Download `flx-app.zip` from the latest `flx-app-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-app.zip](https://updater.fluxwp.com/v1/download/flx-app/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-app-v0&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

@@ -9,8 +9,11 @@
 **Sitenize benzeyen, ödeme ve otomasyonları içinde sürükle-bırak formlar.**<br>
 Flux Forms, Easy Form Builder'ın tüm özellikleri açık ve dışarıya hiçbir şey göndermeyen fork'udur. 50'den fazla alan türüyle iletişim, anket, destek ve fidan bağışı formları kurun, ödeme alın, yanıtları Dashboard'da izleyin; bağış ödenince otomasyonlar sertifikayı oluşturup göndersin.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![flx-forms.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--forms.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Fork](https://img.shields.io/badge/fork-Easy%20Form%20Builder%204.2-2fbf8f)
 ![Telemetri yok](https://img.shields.io/badge/telemetri-yok-333)
@@ -71,11 +74,11 @@ Form eklentileri genelde işe yarayan kısımları (ödeme, koşullu mantık, do
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+.
+Gereksinimler: WordPress 6.5+, PHP 8.1+.
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-forms-v*` sürümünden `flx-forms.zip`'i indirin.
+1. [flx-forms.zip](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

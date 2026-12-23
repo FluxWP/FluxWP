@@ -9,8 +9,11 @@
 **A calm, modern WordPress admin that works as well on a phone as on a desktop.**<br>
 Flux Admin redesigns the WordPress dashboard: a grouped sidebar you can edit per role, a mobile bottom bar, automatic light and dark themes, a command palette, live counters and an installable app (PWA). Turn it off and the standard WordPress admin comes back; no content or permission changes.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![Download flx-admin.zip](https://img.shields.io/badge/Download-flx--admin.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-admin/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-admin-v1&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![PWA](https://img.shields.io/badge/PWA-installable-2fbf8f)
 ![Dark mode](https://img.shields.io/badge/theme-light%20%7C%20dark%20%7C%20auto-333)
@@ -71,11 +74,11 @@ Our volunteers and staff use WordPress mostly from their phones, and the stock a
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+.
+Requirements: WordPress 6.5+, PHP 8.1+.
 
 **From a zip**
 
-1. Download `flx-admin.zip` from the latest `flx-admin-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-admin.zip](https://updater.fluxwp.com/v1/download/flx-admin/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-admin-v1&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

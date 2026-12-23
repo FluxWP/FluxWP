@@ -1,5 +1,8 @@
 # Flux Payment
 
+[![Download flx-payment.zip](https://img.shields.io/badge/Download-flx--payment.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-payment/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-payment-v1&expanded=true)
+
 Every payment of the site in one place, and one virtual POS for WooCommerce. Flux Payment takes the place of Flux POS
 (same settings, accounts and transactions; the old plugin is only deactivated).
 

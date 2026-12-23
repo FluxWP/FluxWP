@@ -1,5 +1,8 @@
 # Flux reCAPTCHA
 
+[![Download flx-recaptcha.zip](https://img.shields.io/badge/Download-flx--recaptcha.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-recaptcha/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-recaptcha-v0&expanded=true)
+
 Protects login, registration, lost password, comments, WooCommerce account and checkout, Flux Donate donation form and
 Flux Forms submissions from bots with Google reCAPTCHA v3 (invisible) or v2 (checkbox). Pick the forms to protect in the panel.
 

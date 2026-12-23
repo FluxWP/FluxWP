@@ -1,5 +1,8 @@
 # Flux Migrate
 
+[![Download flx-migrate.zip](https://img.shields.io/badge/Download-flx--migrate.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-migrate/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-migrate-v0&expanded=true)
+
 Switches a site established with old package names to FluxWP names. The name mapping is in `map.json` , there is no fixed name in the plugin code.
 
 ## How it works

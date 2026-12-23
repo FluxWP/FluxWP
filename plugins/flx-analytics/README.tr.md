@@ -9,8 +9,11 @@
 **Kim geldi, nereden geldi, bağışa kadar ne kadar ilerledi: kişisel veri toplamadan görün.**<br>
 WordPress için gizlilik öncelikli istatistik eklentisi: ziyaretçiler, sayfalar, kaynaklar, bağış hunisi, ziyaretçi yolculukları, referans bağlantıları ve canlı görünüm. Veriler kendi veritabanınızda kalır; yapay zekâ asistanları MCP ile okuyabilir.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![flx-analytics.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--analytics.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-analytics/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-analytics-v0&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![Lisans: GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Çerezsiz](https://img.shields.io/badge/çerezsiz-IP%20saklanmaz-2fbf8f)
 ![MCP](https://img.shields.io/badge/yapay%20zekâ-MCP%20araçları-7d64ff)
@@ -85,11 +88,11 @@ Google Analytics ağır, çerez uyarısı ister ve ziyaretçi verisini üçünc�
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+. WooCommerce isteğe bağlı (yalnız bağış olayları için gerekir).
+Gereksinimler: WordPress 6.5+, PHP 8.1+. WooCommerce isteğe bağlı (yalnız bağış olayları için gerekir).
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-analytics-v*` sürümünden `flx-analytics.zip`'i indirin.
+1. [flx-analytics.zip](https://updater.fluxwp.com/v1/download/flx-analytics/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-analytics-v0&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

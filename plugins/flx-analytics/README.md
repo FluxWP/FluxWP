@@ -9,8 +9,11 @@
 **See who visits, where they come from and how far they get toward a donation, without collecting personal data.**<br>
 A privacy-first analytics plugin for WordPress: visitors, pages, sources, a donation funnel, visitor journeys, referral links and a live view. Data stays in your own database, and AI assistants can read it over MCP.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![Download flx-analytics.zip](https://img.shields.io/badge/Download-flx--analytics.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-analytics/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-analytics-v0&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Cookieless](https://img.shields.io/badge/cookieless-no%20IP%20stored-2fbf8f)
 ![MCP](https://img.shields.io/badge/AI-MCP%20tools-7d64ff)
@@ -85,11 +88,11 @@ Google Analytics is heavy, needs a cookie banner and sends your visitors' data t
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. WooCommerce is optional (needed only for donation events).
+Requirements: WordPress 6.5+, PHP 8.1+. WooCommerce is optional (needed only for donation events).
 
 **From a zip**
 
-1. Download `flx-analytics.zip` from the latest `flx-analytics-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-analytics.zip](https://updater.fluxwp.com/v1/download/flx-analytics/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-analytics-v0&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

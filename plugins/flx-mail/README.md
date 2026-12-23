@@ -9,8 +9,11 @@
 **Every e-mail the site sends, its mailbox, and its WhatsApp and SMS lines in one place.**<br>
 Flux Contact replaces "WordPress <wordpress@…>" with your organisation: a sender name and address, SMTP, a branded mobile-friendly template for every WordPress, WooCommerce and FluxWP e-mail, a log of everything sent, single and bulk sending, and a mailbox for bilgi@ with AI replies. WhatsApp (Evolution API, Flux WPAPI, Cloud API) and SMS (Netgsm) connections live here too, and other plugins send through them.
 
+[![Download flx-mail.zip](https://img.shields.io/badge/Download-flx--mail.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-mail/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-mail-v1&expanded=true)
+
 [![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Channels](https://img.shields.io/badge/channels-e--mail%20%C2%B7%20WhatsApp%20%C2%B7%20SMS-2fbf8f)
 ![MCP](https://img.shields.io/badge/AI-MCP%20tools-7d64ff)
@@ -68,11 +71,11 @@ Out of the box, WordPress sends plain text from `wordpress@your-host`, every plu
 
 ## Installation
 
-Requirements: WordPress 6.2+, PHP 7.4+. An e-mail account for bilgi@ (and optionally no-reply@). Optional: an Evolution API 2.3+ or Flux WPAPI server for WhatsApp, a Netgsm account for SMS, Flux AI for AI replies, Flux Call Center for the block list.
+Requirements: WordPress 6.2+, PHP 8.1+. An e-mail account for bilgi@ (and optionally no-reply@). Optional: an Evolution API 2.3+ or Flux WPAPI server for WhatsApp, a Netgsm account for SMS, Flux AI for AI replies, Flux Call Center for the block list.
 
 **From a zip**
 
-1. Download `flx-mail.zip` from the latest `flx-mail-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-mail.zip](https://updater.fluxwp.com/v1/download/flx-mail/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-mail-v1&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

@@ -9,8 +9,11 @@
 **A personal certificate, a share link and a PDF for every sapling gifted.**<br>
 Flux PDF & Certificates creates sapling donation certificates, e-cards and participation documents from your own designs, gives each one a verified page with a PDF and a share image, and sends it by WhatsApp, SMS or e-mail. Events, referral staff and a live dashboard show where every sapling came from.
 
+[![Download flx-certificates.zip](https://img.shields.io/badge/Download-flx--certificates.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-certificates/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-certificates-v2&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![PDF](https://img.shields.io/badge/PDF-server%20%2B%20browser-2fbf8f)
 ![Channels](https://img.shields.io/badge/send-WhatsApp%20%C2%B7%20SMS%20%C2%B7%20e--mail-333)
@@ -77,11 +80,11 @@ A thank-you certificate is often the only thing a donor keeps, and the one thing
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+. Pretty permalinks. For WhatsApp/SMS/e-mail delivery: Flux Contact.
+Requirements: WordPress 6.4+, PHP 8.1+. Pretty permalinks. For WhatsApp/SMS/e-mail delivery: Flux Contact.
 
 **From a zip**
 
-1. Download `flx-certificates.zip` from the latest `flx-certificates-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-certificates.zip](https://updater.fluxwp.com/v1/download/flx-certificates/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-certificates-v2&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

@@ -9,8 +9,11 @@
 **Drag-and-drop forms that look like your site, with payments and automations built in.**<br>
 Flux Forms is our fork of Easy Form Builder with every feature unlocked and nothing phoning home. Build contact, survey, support and sapling donation forms with 50+ field types, take payments, follow responses on a dashboard and let automations create and send a certificate when a donation is paid.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![Download flx-forms.zip](https://img.shields.io/badge/Download-flx--forms.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip)<br>
+[All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Fork](https://img.shields.io/badge/fork%20of-Easy%20Form%20Builder%204.2-2fbf8f)
 ![No telemetry](https://img.shields.io/badge/telemetry-none-333)
@@ -71,11 +74,11 @@ Form plugins usually lock the useful parts (payments, conditional logic, file up
 
 ## Installation
 
-Requirements: WordPress 6.4+, PHP 7.4+.
+Requirements: WordPress 6.5+, PHP 8.1+.
 
 **From a zip**
 
-1. Download `flx-forms.zip` from the latest `flx-forms-v*` release on the [Releases](https://github.com/FluxWP/fluxwp/releases) page.
+1. Download [flx-forms.zip](https://updater.fluxwp.com/v1/download/flx-forms/latest.zip) (always the newest version; older ones are under [All versions](https://github.com/FluxWP/FluxWP/releases?q=flx-forms-v2&expanded=true)).
 2. **Plugins › Add New › Upload Plugin**, choose the zip, then **Activate**.
 
 **With FluxWP Panel** (recommended on our sites)

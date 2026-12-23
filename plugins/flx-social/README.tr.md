@@ -9,8 +9,11 @@
 **Sosyal medya gönderilerini WordPress'ten planlayın, onaylayın, paylaşın.**<br>
 Flux Social sitenin içinde çalışan bir sosyal medya planlayıcıdır: Facebook, Instagram, YouTube, X, LinkedIn, TikTok, Pinterest, Google İşletme ve WhatsApp hesaplarını bağlayın; bir kez yazıp hesap başına ayrı metin verin, takvimde zamanlayın, gönderileri onaydan geçirin, paylaşım, etkileşim ve takipçileri tek panoda görün. Mixpost ya da Postiz sunucusu gerekmez.
 
-[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![flx-social.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--social.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-social/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-social-v0&expanded=true)
+
+[![WordPress 6.5+](https://img.shields.io/badge/WordPress-6.5%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![Ağlar](https://img.shields.io/badge/ağ-9-1877f2)
 ![MCP](https://img.shields.io/badge/yapay%20zekâ-MCP%20araçları-7d64ff)
@@ -71,11 +74,11 @@ Mixpost ve Postiz gibi kendi sunucunuzda çalışan planlayıcılar ayrı sunucu
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+. PHP sodium ve HTTPS. Bağlayacağınız her ağ için bir geliştirici uygulaması (Meta, Google, X, LinkedIn, TikTok, Pinterest). İsteğe bağlı: Flux AI (yazım yardımı), Flux Studio (görsel), Flux Mail ya da Flux Chat (WhatsApp), Flux Roles (yetkiler).
+Gereksinimler: WordPress 6.5+, PHP 8.1+. PHP sodium ve HTTPS. Bağlayacağınız her ağ için bir geliştirici uygulaması (Meta, Google, X, LinkedIn, TikTok, Pinterest). İsteğe bağlı: Flux AI (yazım yardımı), Flux Studio (görsel), Flux Mail ya da Flux Chat (WhatsApp), Flux Roles (yetkiler).
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-social-v*` sürümünden `flx-social.zip`'i indirin.
+1. [flx-social.zip](https://updater.fluxwp.com/v1/download/flx-social/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-social-v0&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)

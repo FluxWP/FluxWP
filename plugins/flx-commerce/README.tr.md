@@ -9,8 +9,11 @@
 **Her WooCommerce mağazası için satış paneli, müşteriler ve daha iyi bir ödeme sayfası.**<br>
 Flux Commerce WooCommerce'in üzerine, küçük bir mağazanın her gün baktığı şeyleri ekler: bir bakışta ciro ve siparişler, tekrar gelen müşteriler, okunur bir satış raporu ve müşterinin sitede ödeyip dekontunu yükleyebildiği Havale/EFT. Her mağaza kullanabilir; içinde bağışa özgü bir şey yoktur.
 
+[![flx-commerce.zip indir](https://img.shields.io/badge/%C4%B0ndir-flx--commerce.zip-2ea44f?style=for-the-badge&logo=wordpress&logoColor=white)](https://updater.fluxwp.com/v1/download/flx-commerce/latest.zip)<br>
+[Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-commerce-v0&expanded=true)
+
 [![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-21759b?logo=wordpress&logoColor=white)](https://wordpress.org)
-[![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](https://www.php.net)
 [![GPL v2+](https://img.shields.io/badge/lisans-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 ![WooCommerce](https://img.shields.io/badge/WooCommerce-8.0%2B-ea580c)
 ![HPOS](https://img.shields.io/badge/HPOS-uyumlu-ea580c)
@@ -84,11 +87,11 @@ WooCommerce'in kendi analizi güçlü ama okuması yavaş ve arka plan işi iste
 
 ## Kurulum
 
-Gereksinimler: WordPress 6.4+, PHP 7.4+. WooCommerce 8.0+. İsteğe bağlı: WhatsApp bağlantılı Flux Mail, Flux Admin.
+Gereksinimler: WordPress 6.4+, PHP 8.1+. WooCommerce 8.0+. İsteğe bağlı: WhatsApp bağlantılı Flux Mail, Flux Admin.
 
 **Zip ile**
 
-1. [Releases](https://github.com/FluxWP/fluxwp/releases) sayfasında en son `flx-commerce-v*` sürümünden `flx-commerce.zip`'i indirin.
+1. [flx-commerce.zip](https://updater.fluxwp.com/v1/download/flx-commerce/latest.zip) dosyasını indirin (hep en yeni sürüm; eskiler [Tüm sürümler](https://github.com/FluxWP/FluxWP/releases?q=flx-commerce-v0&expanded=true) altında).
 2. **Eklentiler › Yeni ekle › Eklenti yükle**, zip'i seçin, sonra **Etkinleştir**.
 
 **FluxWP Panel ile** (sitelerimizde önerilen)
